@@ -15,6 +15,11 @@ Sicherheitshinweise der Versionsseite (aus dem internen Versionsregister); `tool
 
 ## [Unreleased]
 
+## [v1.0.918] – 2026-10-05
+
+### Hinzugefügt
+- Die Vorsorgevollmacht als Datei nach dem Medizinischen Informationsobjekt Patientenkurzakte 1.0.0 der
+
 ## [v1.0.917] – 2026-10-05
 
 ### Hinzugefügt
