@@ -10,7 +10,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-gJt38nbc/mODmei3FPfjxTiou3mH7Hod1qP517LVLCA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-p0cVyOVzZ0JzQthKL4bwTFgbIkyPzQRx66GhSvVtRqE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -8353,10 +8353,10 @@ const FELDKATALOG = Object.freeze([
   ["advanceCare.ownAdditionalSituation","advanceCare","Eigene Beschreibung der Anwendungssituation","Your own description of the situation"],
   ["advanceCare.lifeSustainingMeasures","advanceCare","Lebenserhaltende Maßnahmen","Life-sustaining measures"],
   ["advanceCare.painAndSymptomTreatment","advanceCare","Schmerz- und Symptombehandlung","Pain and symptom management"],
-  ["advanceCare.acceptsLifeShorteningFromPain","advanceCare","Lebensverkürzung in Kauf","Acceptance of a shortened life"],
+  ["advanceCare.acceptsLifeShorteningFromPain","advanceCare","Lebensverkürzung durch Schmerzbehandlung in Kauf nehmen","Acceptance of a shortened life"],
   ["advanceCare.artificialNutritionAndHydration","advanceCare","Künstliche Ernährung und Flüssigkeitszufuhr","Artificial nutrition and hydration"],
-  ["advanceCare.resuscitationInDescribedSituations","advanceCare","Wiederbelebung (oben beschriebene Situationen)","Resuscitation (situations described above)"],
-  ["advanceCare.emergencyDoctorNotified","advanceCare","Notarzt-Hinweis","Emergency physician notice"],
+  ["advanceCare.resuscitationInDescribedSituations","advanceCare","Wiederbelebung in den oben beschriebenen Situationen","Resuscitation (situations described above)"],
+  ["advanceCare.emergencyDoctorNotified","advanceCare","Hinweis an den Notarzt","Emergency physician notice"],
   ["advanceCare.resuscitationInAllCases","advanceCare","Wiederbelebung (alle Fälle)","Resuscitation (all cases)"],
   ["advanceCare.artificialVentilation","advanceCare","Künstliche Beatmung","Artificial ventilation"],
   ["advanceCare.dialysis","advanceCare","Dialyse","Dialysis"],
@@ -8367,18 +8367,18 @@ const FELDKATALOG = Object.freeze([
   ["advanceCare.supportFromChurchOrCommunity","advanceCare","Beistand durch Vertreter/in folgender Kirche oder Weltanschauungsgemeinschaft","Support from a representative of the following church or religious or philosophical community"],
   ["advanceCare.hospiceSupport","advanceCare","Hospizlicher Beistand","Hospice support"],
   ["advanceCare.confidentialityWaiverFor","advanceCare","Entbindung von der Schweigepflicht gegenüber folgenden Personen","Release from the duty of confidentiality toward the following people"],
-  ["advanceCare.whoseViewMattersIfUnregulated","advanceCare","Besondere Bedeutung (ungeregelte Situationen)","Particular weight (situations not covered)"],
+  ["advanceCare.whoseViewMattersIfUnregulated","advanceCare","Wessen Meinung zählt, wenn etwas nicht geregelt ist","Particular weight (situations not covered)"],
   ["advanceCare.whoseViewMattersOtherPersonName","advanceCare","Andere Person (Name)","Other person (name)"],
-  ["advanceCare.whoseViewMattersIfDeviatingWill","advanceCare","Besondere Bedeutung (abweichende Willensäußerung)","Particular weight (differing expression of will)"],
+  ["advanceCare.whoseViewMattersIfDeviatingWill","advanceCare","Wessen Meinung zählt, wenn Ihr Wille abzuweichen scheint","Particular weight (differing expression of will)"],
   ["advanceCare.whoseViewMattersIfDeviatingOther","advanceCare","Andere Person (Name)","Other person (name)"],
   ["advanceCare.personalValuesOrFurtherDocuments","advanceCare","Wertvorstellungen / sonstige Unterlagen","Values / other documents"],
   ["advanceCare.organDonationDecision","advanceCare","Organspende","Organ donation"],
-  ["advanceCare.priorityIfOrganDonationConflict","advanceCare","Vorrang bei Konflikt (Organspende vs. Patientenverfügung)","Priority in case of conflict (organ donation vs. living will)"],
+  ["advanceCare.priorityIfOrganDonationConflict","advanceCare","Vorrang, wenn Organspende und Patientenverfügung sich widersprechen","Priority in case of conflict (organ donation vs. living will)"],
   ["advanceCare.waivesFurtherMedicalInformation","advanceCare","Verzicht auf weitere ärztliche Aufklärung","Waiver of further medical disclosure"],
   ["advanceCare.informationOrCounsellingReceived","advanceCare","Informiert bei/durch","Informed at/by"],
   ["advanceCare.counsellingBy","advanceCare","Beraten lassen durch","Advised by"],
   ["advanceCare.validityDuration","advanceCare","Gültigkeit","Validity"],
-  ["advanceCare.validityDurationDeadline","advanceCare","Frist","Time limit"],
+  ["advanceCare.validityDurationDeadline","advanceCare","Dauer der Befristung","Time limit"],
 ].map((z) => Object.freeze({ kennung: z[0], bereich: z[1], label: z[2], labelEn: z[3] })));
 /* FELDKATALOG:END */
 
@@ -8697,6 +8697,10 @@ function rechtsraumKennung(wert) {
   }
   return teile.sort().join(',');
 }
+const TEXTSATZ_REGEL_FORM = Object.freeze({
+  waehrung: /^[A-Z]{3}$/,                                   // ISO 4217
+  sprachkennung: /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/,        // BCP 47, konservativ
+});
 const _TAG_ODER_REFERENZ = /<[A-Za-z\/!?]|&(?:#|[A-Za-z][A-Za-z0-9]*;)|"/;
 function _istReinerText(wert) { return typeof wert === 'string' && !_TAG_ODER_REFERENZ.test(wert); }
 const _MODUL_SPRACHE_FORM = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
@@ -8914,6 +8918,14 @@ function validateRechtsraumModul(modul) {
   if (listenGrund) return listenGrund;   // die Kennung des verletzten Schlüssels ('codeListen' | 'felder')
   if (_rechtsraumRegelnGrund(modul)) return 'regeln';
   return '';
+}
+const _RR_REGELN_SCHLUESSEL = Object.freeze(['waehrung']);
+function _rechtsraumRegelnGrund(modul) {
+  if (modul.regeln === undefined) return false;
+  const r = modul.regeln;
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return true;
+  for (const k of Object.keys(r)) if (_RR_REGELN_SCHLUESSEL.indexOf(k) < 0) return true;
+  return r.waehrung !== undefined && !(typeof r.waehrung === 'string' && TEXTSATZ_REGEL_FORM.waehrung.test(r.waehrung));
 }
 const _RR_LISTE_SCHLUESSEL = Object.freeze(['systemId', 'uri', 'version', 'kuerzel', 'lizenz', 'status', 'hinweis', 'daten']);
 const _RR_LISTENEINTRAG_SCHLUESSEL = Object.freeze(['code', 'anzeigeName', 'iso3166Alpha2', 'hinweis', 'gueltigBis', 'pidSonderwert', 'lesehilfeSchluessel']);

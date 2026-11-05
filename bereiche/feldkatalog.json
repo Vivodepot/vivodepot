@@ -30,7 +30,7 @@
     {
       "kennung": "advanceCare.acceptsLifeShorteningFromPain",
       "bereich": "advanceCare",
-      "label": "Lebensverkürzung in Kauf",
+      "label": "Lebensverkürzung durch Schmerzbehandlung in Kauf nehmen",
       "template": null
     },
     {
@@ -42,13 +42,13 @@
     {
       "kennung": "advanceCare.resuscitationInDescribedSituations",
       "bereich": "advanceCare",
-      "label": "Wiederbelebung (oben beschriebene Situationen)",
+      "label": "Wiederbelebung in den oben beschriebenen Situationen",
       "template": null
     },
     {
       "kennung": "advanceCare.emergencyDoctorNotified",
       "bereich": "advanceCare",
-      "label": "Notarzt-Hinweis",
+      "label": "Hinweis an den Notarzt",
       "template": null
     },
     {
@@ -114,7 +114,7 @@
     {
       "kennung": "advanceCare.whoseViewMattersIfUnregulated",
       "bereich": "advanceCare",
-      "label": "Besondere Bedeutung (ungeregelte Situationen)",
+      "label": "Wessen Meinung zählt, wenn etwas nicht geregelt ist",
       "template": null
     },
     {
@@ -126,7 +126,7 @@
     {
       "kennung": "advanceCare.whoseViewMattersIfDeviatingWill",
       "bereich": "advanceCare",
-      "label": "Besondere Bedeutung (abweichende Willensäußerung)",
+      "label": "Wessen Meinung zählt, wenn Ihr Wille abzuweichen scheint",
       "template": null
     },
     {
@@ -150,7 +150,7 @@
     {
       "kennung": "advanceCare.priorityIfOrganDonationConflict",
       "bereich": "advanceCare",
-      "label": "Vorrang bei Konflikt (Organspende vs. Patientenverfügung)",
+      "label": "Vorrang, wenn Organspende und Patientenverfügung sich widersprechen",
       "template": null
     },
     {
@@ -180,7 +180,7 @@
     {
       "kennung": "advanceCare.validityDurationDeadline",
       "bereich": "advanceCare",
-      "label": "Frist",
+      "label": "Dauer der Befristung",
       "template": null
     }
   ]
