@@ -1,7 +1,7 @@
 {
   "hinweis": "ERZEUGT von einem nicht öffentlichen Werkzeug aus vivodepot.html SEKTOREN und den nicht öffentlichen Bereichs-Vorlagen. Nicht von Hand bearbeiten — Kern und Template-Dateien sind die Quelle. Der Template-Generator liest von hier, damit eine Anfrage nur Kennungen nennen kann, die es gibt. `template` nennt die Herkunftsdatei, `null` heißt: kommt noch aus dem Kern, nicht aus einem eigenen Template.",
   "schluesselraum": "kennung",
-  "anzahl": 30,
+  "anzahl": 46,
   "felder": [
     {
       "kennung": "advanceCare.applicableSituations",
@@ -182,6 +182,118 @@
       "bereich": "advanceCare",
       "label": "Dauer der Befristung",
       "template": null
+    },
+    {
+      "kennung": "people.person",
+      "bereich": "people",
+      "label": "Menschen, die mir wichtig sind",
+      "template": null,
+      "textSchluessel": "menschenRegister.label"
+    },
+    {
+      "kennung": "people.person/name",
+      "bereich": "people",
+      "label": "Name im Depot",
+      "template": null,
+      "textSchluessel": "menschenRegister/name.label"
+    },
+    {
+      "kennung": "people.person/familyName",
+      "bereich": "people",
+      "label": "Familienname",
+      "template": null,
+      "textSchluessel": "menschenRegister/familyName.label"
+    },
+    {
+      "kennung": "people.person/givenName",
+      "bereich": "people",
+      "label": "Vornamen",
+      "template": null,
+      "textSchluessel": "menschenRegister/givenName.label"
+    },
+    {
+      "kennung": "people.person/relationship",
+      "bereich": "people",
+      "label": "Rolle / Beziehung",
+      "template": null,
+      "textSchluessel": "menschenRegister/beziehung.label"
+    },
+    {
+      "kennung": "people.person/birthDate",
+      "bereich": "people",
+      "label": "Geburtsdatum",
+      "template": null,
+      "textSchluessel": "menschenRegister/birthDate.label"
+    },
+    {
+      "kennung": "people.person/birthYear",
+      "bereich": "people",
+      "label": "Geburtsjahr (falls der Tag unbekannt ist)",
+      "template": null,
+      "textSchluessel": "menschenRegister/yearOfBirthIfTheExactDayIs.label"
+    },
+    {
+      "kennung": "people.person/birthPlace",
+      "bereich": "people",
+      "label": "Geburtsort",
+      "template": null,
+      "textSchluessel": "menschenRegister/birthPlace.label"
+    },
+    {
+      "kennung": "people.person/telephone",
+      "bereich": "people",
+      "label": "Telefon",
+      "template": null,
+      "textSchluessel": "menschenRegister/tel.label"
+    },
+    {
+      "kennung": "people.person/email",
+      "bereich": "people",
+      "label": "E-Mail",
+      "template": null,
+      "textSchluessel": "menschenRegister/email.label"
+    },
+    {
+      "kennung": "people.person/street",
+      "bereich": "people",
+      "label": "Straße",
+      "template": null,
+      "textSchluessel": "menschenRegister/street.label"
+    },
+    {
+      "kennung": "people.person/houseNumber",
+      "bereich": "people",
+      "label": "Hausnummer",
+      "template": null,
+      "textSchluessel": "menschenRegister/houseNumber.label"
+    },
+    {
+      "kennung": "people.person/postalCode",
+      "bereich": "people",
+      "label": "Postleitzahl",
+      "template": null,
+      "textSchluessel": "menschenRegister/postalCode.label"
+    },
+    {
+      "kennung": "people.person/city",
+      "bereich": "people",
+      "label": "Ort",
+      "template": null,
+      "textSchluessel": "menschenRegister/city.label"
+    },
+    {
+      "kennung": "people.person/institution",
+      "bereich": "people",
+      "label": "Wo arbeitet diese Person?",
+      "template": null,
+      "textSchluessel": "menschenRegister/institution.label"
+    },
+    {
+      "kennung": "people.person/deceased",
+      "bereich": "people",
+      "label": "Verstorben",
+      "template": null,
+      "textSchluessel": "strings:kontaktVerstorbenLabel.text"
     }
   ]
 }
