@@ -50,6 +50,27 @@ function registryEigenschaften(V) {
 const NUR_AM_AUSGABEWEG = Object.freeze(['ohneAuswahl', 'kategorie', 'eudiw', 'nurExport', 'nurImport',
   'sensibelOpt', 'toastLeerFn', 'toastLeer', 'zurueckgehaltenFn', 'mime', 'endung', 'dateibasis']);
 
+/* In wie vielen Zeilen steht ein Zugriff `.<eig>` hinter einem Auslöser (Bedingung, Filter, Verknüpfung)?
+
+   IN LINEARER ZEIT. Bis dahin prüfte ein einziges Muster die Zeile:
+     (if\s*\(|\.filter\(|\.find\(|\.some\(|\?|&&|\|\|)[^\n]*\.<eig>\b
+   Hinter JEDEM Auslöser lief `[^\n]*` bis ans Zeilenende, also quadratisch mit der Zeilenlänge, und der Kern trägt
+   eingebettete Bibliotheken in Zeilen von über einer Million Zeichen. Gemessen: rund 9 s je Eigenschaft, rund 100 s je
+   Messung; tests/ausgabewege-nach-zweck.test.js misst sechsmal.
+   Dieselbe Aussage in zwei Schritten: der ERSTE Auslöser der Zeile, und dahinter irgendwo der Zugriff. Das genügt, weil
+   kein Auslöser im Inneren eines anderen beginnt: jeder spätere endet hinter dem ersten, und was hinter einem späteren
+   steht, steht auch hinter dem ersten. Die Probe hält das bisherige Muster als Messlatte. */
+const AUSLOESER = /if\s*\(|\.filter\(|\.find\(|\.some\(|\?|&&|\|\|/;
+function verzweigteZeilen(text, eig) {
+  const zugriff = new RegExp('\\.' + eig + '\\b', 'g');
+  return text.split('\n').filter((z) => {
+    const erster = AUSLOESER.exec(z);
+    if (!erster) return false;
+    zugriff.lastIndex = erster.index + erster[0].length;
+    return zugriff.test(z);
+  }).length;
+}
+
 function verzweigungen(V) {
   const text = kernCode();
   const vorhanden = new Set(registryEigenschaften(V));
@@ -60,8 +81,7 @@ function verzweigungen(V) {
        Entscheidung, auch wenn kein `if` davorsteht. Ohne sie fiel `eudiw` beim ersten Lauf
        durch — und ein Sucher, der eine echte Verzweigung übersieht, macht sein „nichts
        gefunden" wertlos. */
-    const muster = new RegExp('(if\\s*\\(|\\.filter\\(|\\.find\\(|\\.some\\(|\\?|&&|\\|\\|)[^\\n]*\\.' + eig + '\\b');
-    const treffer = text.split('\n').filter((z) => muster.test(z)).length;
+    const treffer = verzweigteZeilen(text, eig);
     if (treffer) raus[eig] = treffer;
   }
   return raus;
@@ -173,5 +193,5 @@ if (require.main === module) {
   }
 }
 
-module.exports = { messen, bericht, laufen, WEGE, registryEigenschaften, verzweigungen, docxWege,
+module.exports = { messen, bericht, laufen, WEGE, registryEigenschaften, verzweigungen, verzweigteZeilen, docxWege,
   GELESEN, VERARBEITET, MITGENOMMEN };
