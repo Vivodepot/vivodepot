@@ -8,12 +8,16 @@
    Gemessen: ein Durchgang rund 190 s, die Testdatei mit drei Durchgängen über eine halbe Stunde Rechenzeit auf einem Kern,
    mehr als jede andere Datei der Suite.
    Diese Probe hält zweierlei: die neue Zerlegung liefert Eintrag für Eintrag dasselbe wie die bisherige (REFERENZ, hier
-   unverändert aufbewahrt), und ein Text, an dem die bisherige Minuten brauchte, ist in Sekundenbruchteilen zerlegt. */
+   unverändert aufbewahrt), und ein Text, an dem die bisherige Minuten brauchte, ist in Sekundenbruchteilen zerlegt.
+   Rot-Beweis: zwei gezielt verdorbene Fassungen der Zerlegung (die innere Regel einer Medienabfrage übersprungen, die
+   Zeile nicht gezählt) fallen am Vergleich mit der Messlatte durch. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { deklarationen, funde } = require('../tools/css-tote-html-regeln.js');
+const Module = require('node:module');
+const WERKZEUG_PFAD = path.join(__dirname, '..', 'tools', 'css-tote-html-regeln.js');
+const { deklarationen, funde } = require(WERKZEUG_PFAD);
 
 /* Die Fassung bis dahin, Wort für Wort: die Messlatte der Gleichheit. */
 function referenz(text) {
@@ -95,6 +99,32 @@ test('[Zerlegung] lange klammerfreie Läufe und viele Deklarationen: in linearer
   assert.equal(d.length, 4000);
   assert.deepEqual(d[3999], { selektor: '.r3999', eigenschaft: 'farbe', zeile: 6 + 3 * 3999 + 1 });   // die Zeile der öffnenden Klammer, wie bisher
   assert.ok(ms < FRIST_MS, 'die Zerlegung brauchte ' + ms.toFixed(0) + ' ms (Frist ' + FRIST_MS + ' ms); sie wächst wieder quadratisch');
+});
+
+/* Das Werkzeug mit einer ersetzten Zeile, im Speicher übersetzt; die Datei auf der Platte bleibt, wie sie ist. */
+function verdorbenesWerkzeug(alt, neu) {
+  const text = fs.readFileSync(WERKZEUG_PFAD, 'utf8');
+  const verdorben = text.replace(alt, neu);
+  assert.notEqual(verdorben, text, 'die Zeile „' + alt + '“ steht nicht mehr so im Werkzeug; der Rot-Beweis hätte nichts verändert');
+  const m = new Module(WERKZEUG_PFAD, module);
+  m.filename = WERKZEUG_PFAD;
+  m.paths = Module._nodeModulePaths(path.dirname(WERKZEUG_PFAD));
+  m._compile(verdorben, WERKZEUG_PFAD);
+  return m.exports;
+}
+const abweichendeFaelle = (zerlegung) => Object.entries(FAELLE)
+  .filter(([, text]) => JSON.stringify(zerlegung(text)) !== JSON.stringify(referenz(text))).map(([name]) => name);
+
+test('[Rot-Beweis] eine Zerlegung, die hinter einer Medienabfrage die innere Regel überspringt, fällt am Vergleich durch', () => {
+  const kaputt = verdorbenesWerkzeug("if (text[zu] === '{') { anfang = auf + 1; continue; }", "if (text[zu] === '{') { anfang = zu + 1; continue; }");
+  const rot = abweichendeFaelle(kaputt.deklarationen);
+  assert.ok(rot.includes('Medienabfrage mit innerer Regel'), 'die verdorbene Fassung fiel nicht auf; abweichend nur: ' + rot.join(', '));
+});
+
+test('[Rot-Beweis] eine Zerlegung, die die Zeile nicht zählt, fällt am Vergleich durch', () => {
+  const kaputt = verdorbenesWerkzeug('    return zeile;\n', '    return 1;\n');
+  const rot = abweichendeFaelle(kaputt.deklarationen);
+  assert.ok(rot.includes('mehrzeilige Rümpfe, Zeilen zählen'), 'die verdorbene Fassung fiel nicht auf; abweichend nur: ' + rot.join(', '));
 });
 
 test('[Zerlegung] funde() meldet die tote html-Regel wie bisher, mit ihrer Zeile', () => {
