@@ -82,12 +82,34 @@ function ausgenommen(rel, adresse, domain, inhaltHash) {
   return AUSNAHMEN_TESTS.some((a) => (a.praefix && rel.startsWith(a.praefix)) || (a.sha256 && a.sha256 === inhaltHash)
     || (a.adresse && a.adresse === adresse.toLowerCase()) || (a.domain && a.domain === domain.toLowerCase()));
 }
+/* Jede Adresse eines Textes mit ihrer Domain, in der Reihenfolge des Textes: dieselben Treffer wie `text.matchAll(ADRESSE)`,
+   aber vom At-Zeichen aus gesucht statt von jedem Zeichen aus (der Grund steht unten bei den Proben des Suchers).
+   Der Lokalteil ist der Lauf seiner Zeichen unmittelbar vor dem At-Zeichen, ohne führende Punkte und nicht auf einen Punkt
+   endend; er reicht nie in den vorigen Treffer zurück. Die Domain liest derselbe Ausdruck wie im Muster, ab dem At-Zeichen. */
+const LOKAL_ZEICHEN = /[A-Za-z0-9._%+-]/;
+const DOMAIN_AB_HIER = /[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/y;
+function adressen(text) {
+  const raus = [];
+  let frei = 0;   // das Ende des vorigen Treffers
+  for (let at = text.indexOf('@'); at >= 0; at = text.indexOf('@', at + 1)) {
+    let anfang = at;
+    while (anfang > frei && LOKAL_ZEICHEN.test(text[anfang - 1])) anfang--;
+    while (anfang < at && text[anfang] === '.') anfang++;
+    if (anfang === at || text[at - 1] === '.') continue;
+    DOMAIN_AB_HIER.lastIndex = at + 1;
+    const domain = DOMAIN_AB_HIER.exec(text);
+    if (!domain) continue;
+    frei = DOMAIN_AB_HIER.lastIndex;
+    raus.push({ adresse: text.slice(anfang, frei), domain: domain[0] });
+  }
+  return raus;
+}
 function adressFunde(text, rel) {
   const raus = [];
   const inhaltHash = require('node:crypto').createHash('sha256').update(text, 'utf8').digest('hex');
-  for (const m of text.matchAll(ADRESSE)) {
-    if (RESERVIERT.test(m[1]) || ausgenommen(rel, m[0], m[1], inhaltHash)) continue;
-    raus.push(rel + ': ' + m[0]);
+  for (const { adresse, domain } of adressen(text)) {
+    if (RESERVIERT.test(domain) || ausgenommen(rel, adresse, domain, inhaltHash)) continue;
+    raus.push(rel + ': ' + adresse);
   }
   return raus;
 }
@@ -132,4 +154,47 @@ test('[Beispiel-Domain·Ausnahme·Inhalt·Rot-Beweis] eine Ausnahme über die SH
     // Eine dritte Datei mit derselben Adresse, aber anderem Inhalt bleibt rot: die Ausnahme gilt dem Inhalt, nicht der Adresse.
     assert.equal(ausgenommen('tests/fixtures/dritte.json', 'probe@example.com', 'example.com', sha('{ "anderes": 1 }\n')), false, 'dritte Datei: nicht ausgenommen');
   } finally { AUSNAHMEN_TESTS.pop(); }
+});
+
+/* ── Der Sucher selbst: dieselben Treffer wie das Muster ADRESSE, in linearer Zeit ─────────────────────────
+   Das Muster setzt an JEDEM Zeichen eines Laufs aus Buchstaben und Ziffern neu an und läuft bis an dessen Ende, ehe es
+   merkt, dass kein `@` folgt: quadratisch mit der Lauflänge, und tests/ trägt eingebettete Schriften, Schlüssel und Bilder
+   in Läufen von Hunderttausenden Zeichen. Gemessen: 19 s für den einen Durchgang über tests/. */
+const referenzAdressen = (text) => [...text.matchAll(ADRESSE)].map((m) => ({ adresse: m[0], domain: m[1] }));
+
+test('[Beispiel-Domain·Sucher] dieselben Treffer wie das Muster, an Grenzfällen', () => {
+  // `#` steht für das At-Zeichen: ausgeschrieben fände die Probe über tests/ diese Zeilen selbst.
+  const faelle = [
+    'a#b.de', 'x a#b.de y', 'a.b#c.de', '.a#b.de', 'a.#b.de', '..a..b#c.de', '.#b.de', '#b.de', 'a#', 'a#b', 'a#b.d', 'a#b.de.',
+    'a#b.de#c.de', 'a#b.de c#d.de', 'a#b.dec#d.de', 'a##b.de', 'a#b..de', 'a#-b.de', 'a#b-.de', 'a#b.c.d.ef', 'a#b.de1', 'a#b.d1e',
+    'a+b%c_d-e#f.gh', 'ä#b.de', 'aä#b.de', 'äa#b.de', 'a#bä.de', 'a b#c.de', 'a\nb#c.de', "ziel: 'Person.#art.tief'", '',
+    'a#b.de,c#d.de;e#f.gh', '<a#b.de>', 'mailto:a#b.de?x=y#z.de', 'a#b.de.c#d.ef', 'x.y.z#a.b.c.de#e.fg', 'a.b.c#d', '###', 'a#b.de#',
+  ].map((t) => t.replace(/#/g, '@'));
+  for (const text of faelle) assert.deepEqual(adressen(text), referenzAdressen(text), JSON.stringify(text));
+  assert.ok(faelle.filter((t) => referenzAdressen(t).length).length > 15, 'die Grenzfälle treffen kaum: die Probe misst dann nichts');
+});
+
+test('[Beispiel-Domain·Sucher] dieselben Treffer wie das Muster, an zufällig gebauten Texten', () => {
+  let s = 20261202;
+  const zufall = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) % n; };
+  const VORRAT = ['a', 'b', 'Z', '9', '_', '%', '+', '-', '.', '@', '@', '@', ' ', '.de', '.org', 'x.y', 'ä', '\n'];
+  let treffer = 0;
+  for (let i = 0; i < 3000; i++) {
+    let text = '';
+    for (let j = zufall(24); j >= 0; j--) text += VORRAT[zufall(VORRAT.length)];
+    const soll = referenzAdressen(text);
+    treffer += soll.length;
+    assert.deepEqual(adressen(text), soll, JSON.stringify(text));
+  }
+  assert.ok(treffer > 100, 'die gewürfelten Texte treffen kaum (' + treffer + '): die Probe misst dann nichts');
+});
+
+test('[Beispiel-Domain·Sucher] ein langer Lauf ohne Adresse: in linearer Zeit durchsucht', () => {
+  /* 80.000 Zeichen wie aus einer eingebetteten Schrift, die Adresse erst ganz am Ende. Das Muster braucht dafür Sekunden. */
+  const text = 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo'.repeat(2300) + ' ' + ['probe', 'example.de'].join('@');
+  const start = process.hrtime.bigint();
+  const gefunden = adressen(text);
+  const ms = Number(process.hrtime.bigint() - start) / 1e6;
+  assert.deepEqual(gefunden, [{ adresse: ['probe', 'example.de'].join('@'), domain: 'example.de' }]);
+  assert.ok(ms < 500, 'der Sucher brauchte ' + ms.toFixed(0) + ' ms (Frist 500 ms); er wächst wieder quadratisch mit der Lauflänge');
 });
