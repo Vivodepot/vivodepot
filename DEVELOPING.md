@@ -74,6 +74,7 @@ npm ci
 | `npm run test:e2e:install` | once: downloads the Chromium browser for Playwright |
 | `npm run test:e2e` | the browser journeys (Playwright, Chromium), including accessibility scans |
 | `npm run test:konformitaet` | conformity checks: cryptographic test vectors (incl. Wycheproof for Ed25519), the offline guarantee, key handling, accessibility (axe) |
+| `make` | all three layers one after the other, installing the dependencies and browsers first; `make unit`, `make e2e` and `make konformitaet` run one layer (see the `Makefile`) |
 
 ### Tests that run only in the private repository
 
