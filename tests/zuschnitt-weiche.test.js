@@ -40,6 +40,27 @@ test('[Zuschnitt-Weiche·Rot-Beweis] dieselbe Kanon-Wurzel mit der öffentlichen
   try { assert.equal(W.imOeffentlichenZuschnitt(o), true); } finally { fs.rmSync(o, { recursive: true, force: true }); }
 });
 
+/* Die Weiche liest nur den Kopf der Wurzeldatei (KOPF_BYTES), wie wurzelIstOeffentlich; Grund und Messung stehen dort
+   (tools/lib/wurzel-kopfzeile.js, tests/vorlage-aufloesen.test.js). */
+test('[Zuschnitt-Weiche] die öffentliche Zeile zählt nur im Kopf der Wurzeldatei, und die Weiche liest die Datei nicht ganz', () => {
+  const hinten = wurzelMit(KERN_QUELLE.slice(0, 200) + '\n<!-- ' + 'x'.repeat(W.KOPF_BYTES) + ' -->\n' + W.wurzelKopfzeileOeffentlich('v1.0.1') + '\n');
+  const vorn = wurzelMit(W.wurzelKopfzeileSetzen(KERN_QUELLE));
+  const echt = fs.readFileSync;
+  const ganzGelesen = [];
+  fs.readFileSync = function readFileSync(ziel, ...a) {
+    if (typeof ziel === 'string' && path.basename(ziel) === W.WURZEL_KOPFZEILE.datei) ganzGelesen.push(ziel);
+    return echt.call(this, ziel, ...a);
+  };
+  let hintenGefunden, vornGefunden;
+  try {
+    hintenGefunden = W.imOeffentlichenZuschnitt(hinten);
+    vornGefunden = W.imOeffentlichenZuschnitt(vorn);
+  } finally { fs.readFileSync = echt; for (const o of [hinten, vorn]) fs.rmSync(o, { recursive: true, force: true }); }
+  assert.equal(hintenGefunden, false, 'die Weiche fand die öffentliche Zeile hinter dem Kopf');
+  assert.equal(vornGefunden, true);
+  assert.deepEqual(ganzGelesen, [], 'die Weiche hat die Wurzeldatei ganz gelesen');
+});
+
 const STELLEN = Object.freeze({
   'tests/kern-testflaeche.test.js': 2,          // Ratsche (Zahl der Specs), Klasse (Tiefe der Helfer)
   'tests/navicon-alle-seiten.test.js': 1,       // Zahl der Wurzel-Seiten (zuschnitt-privat: öffentlich zurückgehalten)
