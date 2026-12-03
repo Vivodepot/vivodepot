@@ -63,8 +63,20 @@ function ohneKommentare(text) {
 function ohneZeichenketten(text) {
   return text.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, "''");
 }
-function nennt(text, name) {
-  return new RegExp('(?<![\\w$.])' + name.replace(/\$/g, '\\$') + '\\b').test(ohneZeichenketten(text)) || new RegExp('\\.' + name.replace(/\$/g, '\\$') + '\\(').test(text);
+/* Die Namen, die ein Text nennt, einmal ausgezählt statt je Frage neu gesucht (am Baum rund 770.000 Fragen an rund 4.200
+   Texte). `frei` sind die Wörter außerhalb der Zeichenketten, vor denen weder Wortzeichen noch `$` noch Punkt steht;
+   `mitglied` die Namen zwischen einem Punkt und der öffnenden Klammer. */
+function nennungen(text) {
+  return {
+    text,
+    frei: new Set(ohneZeichenketten(text).match(/(?<![\w$.])\w+/g) || []),
+    mitglied: new Set(Array.from(text.matchAll(/\.([\w$]+)\(/g), (m) => m[1])),
+  };
+}
+function nennt(nennung, name) {
+  if (!name.includes('$')) return nennung.frei.has(name) || nennung.mitglied.has(name);
+  // Ein Name mit `$` endet nicht an einer Wortgrenze wie die übrigen; für ihn bleibt die Suche im Text.
+  return new RegExp('(?<![\\w$.])' + name.replace(/\$/g, '\\$') + '\\b').test(ohneZeichenketten(nennung.text)) || nennung.mitglied.has(name);
 }
 
 /* Jeder Aufruf einer Funktion samt Argumenten, über Klammerzählung. Die Erklärung der Funktion zählt nicht. */
@@ -155,6 +167,12 @@ function klassePruefen({ dateien, lesen, grenze = TIEFEN_GRENZE }) {
   let abgelaufen = { tiefe: 0, kette: [] };
   const vorhanden = new Set(dateien);
   const zerlegt = new Map();
+  // Je verschiedenem Text eine Auszählung; `ausgezaehlt` hält fest, wie viele es wurden.
+  const auszaehlungen = new Map();
+  const genannt = (text) => {
+    if (!auszaehlungen.has(text)) auszaehlungen.set(text, nennungen(text));
+    return auszaehlungen.get(text);
+  };
   const modul = (f) => {
     if (!zerlegt.has(f)) {
       const text = ohneKommentare(lesen(f));
@@ -166,6 +184,12 @@ function klassePruefen({ dateien, lesen, grenze = TIEFEN_GRENZE }) {
       zerlegt.set(f, { text, teile: abschnitte(text), helfer: geladeneHelfer(f, text, vorhanden), ausfuhr, bauwerkzeug: istBauwerkzeug(f, text) });
     }
     return zerlegt.get(f);
+  };
+  // Der Rumpf eines geladenen Helfers ist für jede Datei, die ihn lädt, derselbe: einmal je Helfer geschnitten.
+  const geladenerRumpf = (h) => {
+    const m = modul(h);
+    if (m.geladen === undefined) m.geladen = ohneHauptlauf(m.teile.get(RUMPF));
+    return m.geladen;
   };
   function ketten(start) {
     // Knoten: [datei, abschnitt]; die Startdatei zählt als Ganzes.
@@ -180,14 +204,14 @@ function klassePruefen({ dateien, lesen, grenze = TIEFEN_GRENZE }) {
       if (!fund.bedient && bedient(k.text)) { fund.bedient = k.kette; fund.bedientSpur = k.spur; }
       const ziele = [];
       if (k.abschnitt) { // innerhalb desselben Helfers: genannte Geschwisterfunktionen
-        for (const [name, text] of modul(k.datei).teile) if (name !== RUMPF && name !== k.abschnitt && nennt(k.text, name)) ziele.push({ datei: k.datei, abschnitt: name, text, kette: k.kette, spur: [...k.spur, k.datei + '#' + name] });
+        for (const [name, text] of modul(k.datei).teile) if (name !== RUMPF && name !== k.abschnitt && nennt(genannt(k.text), name)) ziele.push({ datei: k.datei, abschnitt: name, text, kette: k.kette, spur: [...k.spur, k.datei + '#' + name] });
       }
       for (const h of modul(k.datei).helfer) {
         if (modul(h).bauwerkzeug) continue;
         for (const [name, roh] of modul(h).teile) {
-          const text = name === RUMPF ? ohneHauptlauf(roh) : roh;
+          const text = name === RUMPF ? geladenerRumpf(h) : roh;
           if (name !== RUMPF && modul(h).ausfuhr && !modul(h).ausfuhr.has(name)) continue;
-          if (name === RUMPF || nennt(k.text, name)) ziele.push({ datei: h, abschnitt: name, text, kette: k.kette[k.kette.length - 1] === h ? k.kette : [...k.kette, h], spur: [...k.spur, h + '#' + name] });
+          if (name === RUMPF || nennt(genannt(k.text), name)) ziele.push({ datei: h, abschnitt: name, text, kette: k.kette[k.kette.length - 1] === h ? k.kette : [...k.kette, h], spur: [...k.spur, h + '#' + name] });
         }
       }
       for (const z of ziele) { const schluessel = z.datei + '#' + z.abschnitt; if (!gesehen.has(schluessel)) { gesehen.add(schluessel); schlange.push(z); } }
@@ -202,6 +226,7 @@ function klassePruefen({ dateien, lesen, grenze = TIEFEN_GRENZE }) {
     if (r.baut && r.bedient) funde.push({ datei: f, ausnahme: marke ? marke[1].replace(/\s*\*\/\s*$/, '').trim() : null, baut: r.baut, bedient: r.bedient, bautSpur: r.bautSpur, bedientSpur: r.bedientSpur, tiefe: Math.max(r.baut.length, r.bedient.length) - 1 });
   }
   funde.abgelaufen = abgelaufen;
+  funde.ausgezaehlt = auszaehlungen.size;
   return funde;
 }
 
@@ -227,4 +252,4 @@ if (require.main === module) {
   process.exit(offen.length ? 1 : 0);
 }
 
-module.exports = { TIEFEN_GRENZE, SCHNITT, BAUT_AUSSER_TESTFASSUNG, BAUT_IMMER, AUSNAHME_MARKE, AUSNAHME_NUR_BEI, aufrufe, klassePruefen, amRepo, baut, bedient, abschnitte, ohneHauptlauf, RUMPF };
+module.exports = { TIEFEN_GRENZE, SCHNITT, BAUT_AUSSER_TESTFASSUNG, BAUT_IMMER, AUSNAHME_MARKE, AUSNAHME_NUR_BEI, aufrufe, klassePruefen, amRepo, baut, bedient, abschnitte, ohneHauptlauf, nennungen, nennt, RUMPF };
