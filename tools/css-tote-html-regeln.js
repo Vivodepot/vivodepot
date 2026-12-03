@@ -28,16 +28,43 @@ const REPO = path.join(__dirname, '..');
 const DATEI = path.resolve(arg('datei', path.join(REPO, 'vivodepot.html')));
 
 /* Jede Deklaration mit ihrem Selektor und ihrer Zeile. Die Zerlegung ist grob,
-   aber pruefbar: Selektor { Rumpf }, und der Rumpf enthaelt `eigenschaft: wert;`. */
+   aber pruefbar: Selektor { Rumpf }, und der Rumpf enthaelt `eigenschaft: wert;`.
+
+   IN LINEARER ZEIT. Bis dahin zerlegte das Muster `([^{}]+)\{([^{}]*)\}` den Text, und die Zeile je Deklaration wurde aus
+   dem ganzen Text davor gezaehlt. Beides wuchs quadratisch, sobald der Text mehr war als ein Stylesheet: das Muster setzt in
+   jedem klammerfreien Lauf, der nicht auf `{` endet, an jedem Zeichen neu an (eingebettete Schriften, Bibliotheken), und
+   tests/mit-modul/css-spezifitaet-und-mobile-schrift.test.js gibt die ganze Anwendung herein. Gemessen: rund 190 s je
+   Durchgang, die Testdatei ueber eine halbe Stunde. Dieselben Treffer findet ein Gang von Klammer zu Klammer:
+     ein Block ist ein nicht leerer klammerfreier Lauf, dann `{`, dann ein klammerfreier Rumpf, dann `}`;
+     endet der Lauf auf `}` oder folgt auf `{` wieder `{`, beginnt der naechste Lauf hinter dieser Klammer.
+   Die Zeile wird von der letzten Stelle aus weitergezaehlt, denn die Stellen steigen. Das Ergebnis ist Eintrag fuer Eintrag
+   das bisherige; die Probe haelt die bisherige Fassung als Messlatte: tests/css-tote-html-regeln-zerlegung.test.js. */
 function deklarationen(text) {
   const raus = [];
-  const zeileVon = (pos) => text.slice(0, pos).split('\n').length;
-  for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const klammer = /[{}]/g;
+  const naechsteKlammer = (ab) => { klammer.lastIndex = ab; const m = klammer.exec(text); return m ? m.index : -1; };
+  let gezaehltBis = 0;
+  let zeile = 1;
+  const zeileVon = (pos) => {
+    for (let i = text.indexOf('\n', gezaehltBis); i >= 0 && i < pos; i = text.indexOf('\n', i + 1)) zeile++;
+    gezaehltBis = pos;
+    return zeile;
+  };
+  let anfang = 0;
+  for (;;) {
+    const auf = naechsteKlammer(anfang);
+    if (auf < 0) break;
+    if (auf === anfang || text[auf] === '}') { anfang = auf + 1; continue; }   // leerer Lauf, oder der Lauf endet auf `}`
+    const zu = naechsteKlammer(auf + 1);
+    if (zu < 0) break;
+    if (text[zu] === '{') { anfang = auf + 1; continue; }                       // geschachtelt: der innere Lauf ist der naechste Anwaerter
+    const rumpf = text.slice(auf + 1, zu);
     // Kommentare vor dem Selektor gehören nicht zu ihm (sonst wäre `/* … */ :root` kein :root).
-    const selektor = m[1].replace(/\/\*[\s\S]*?\*\//g, '').trim().replace(/\s+/g, ' ');
+    const selektor = text.slice(anfang, auf).replace(/\/\*[\s\S]*?\*\//g, '').trim().replace(/\s+/g, ' ');
+    anfang = zu + 1;
     if (!selektor || selektor.startsWith('@')) continue;
-    for (const d of m[2].matchAll(/(^|;)\s*([a-zA-Z-][\w-]*)\s*:/g)) {
-      raus.push({ selektor, eigenschaft: d[2], zeile: zeileVon(m.index + m[1].length + d.index) });
+    for (const d of rumpf.matchAll(/(^|;)\s*([a-zA-Z-][\w-]*)\s*:/g)) {
+      raus.push({ selektor, eigenschaft: d[2], zeile: zeileVon(auf + d.index) });
     }
   }
   return raus;

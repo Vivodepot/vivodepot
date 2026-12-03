@@ -436,4 +436,97 @@ test('[Kern-Testfläche·Klasse·Rot-Beweis] am Baum: ohne die Testfassung im ge
   assert.ok(ohne('tests/e2e/durchklick-abnahme-helpers.js').includes('tests/e2e/durchklick-abnahme-geburtsdatum-schreibwege.spec.js'), 'E2E-Ordner sind eingeschlossen');
 });
 
+/* ── Nennung: je Text einmal ausgezählt ─────────────────────────────────────────────────────────────────────────────────────────
+   Ob ein Text eine Funktion nennt, fragt die Prüfung am Baum rund 770.000-mal, an rund 4.200 verschiedenen Texten. Bis zum
+   03.12.2026 suchte jede Frage ihren Namen neu im ganzen Text, samt neuem Herausnehmen der Zeichenketten: 8 Milliarden Zeichen
+   je Lauf, und diese Datei läuft die Prüfung mehrmals. Jetzt zählt die Prüfung die Namen eines Textes einmal aus
+   (KLASSE.nennungen) und fragt die Auszählung (KLASSE.nennt). Messlatte ist die Suche je Name, hier wörtlich aufbewahrt. */
+function referenzNennt(text, name) {
+  const ohneZeichenketten = (s) => s.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, "''");
+  return new RegExp('(?<![\\w$.])' + name.replace(/\$/g, '\\$') + '\\b').test(ohneZeichenketten(text)) || new RegExp('\\.' + name.replace(/\$/g, '\\$') + '\\(').test(text);
+}
+const NENN_NAMEN = ['bauen', 'bau', 'h1', '_hilf', 'oeffne$', '$oeffne', 'a$b', 'x'];
+/* Abweichungen der Auszählung von der Messlatte, als lesbare Zeilen; leer heißt: gleich. */
+function nennAbweichungen(werkzeug, texte, namen = NENN_NAMEN) {
+  const raus = [];
+  for (const text of texte) {
+    const nennung = werkzeug.nennungen(text);
+    for (const name of namen) {
+      const soll = referenzNennt(text, name);
+      if (werkzeug.nennt(nennung, name) !== soll) raus.push(`${name} in ${JSON.stringify(text.slice(0, 80))}: Messlatte ${soll}`);
+    }
+  }
+  return raus;
+}
+const NENN_FAELLE = [
+  '', 'bauen', 'bauen();', ' bauen ', 'bauen2()', 'vorbauen()', '_bauen()', 'bauen_()', '$bauen()', 'bauen$()', 'bau()',
+  'x.bauen', 'x.bauen()', 'x.bauen ()', 'x.bauen2()', 'x . bauen()', 'x?.bauen()', 'x.y.bauen()', '.bauen(', '..bauen',
+  "'bauen'", '"bauen"', "'bauen()' + bauen", "'x.bauen()'", '"x.bauen("', '`bauen`', "'unvollendet bauen", "'mit \\' bauen'",
+  "'zeile\nbauen'", '// bauen', 'bauen\n', '\nbauen', 'a,bauen,b', '[bauen]', '{bauen}', 'bauen:1', '!bauen', 'h1(h1)', 'xh1', 'h1x', 'h10',
+  '_hilf()', 'x._hilf()', '__hilf()', 'oeffne$', 'oeffne$()', 'oeffne$x', 'x.oeffne$()', 'x.oeffne$', '$oeffne', '$oeffne()', 'x$oeffne',
+  'x.$oeffne()', 'a$b', 'a$b()', 'a$bc', 'xa$b', 'x.a$b(', 'a$', 'x', 'x()', 'xx', 'x.x', 'x.x(', '9x', 'x9', 'größex', 'xö', 'öx', 'ö.x(',
+];
+/* Erfundene Texte aus Bausteinen, in fester Folge (mulberry32): jede Wiederholung prüft dieselben Texte. */
+function nennZufallstexte(anzahl) {
+  let s = 20261203;
+  const zufall = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const bausteine = [...NENN_NAMEN, 'vor', '2', '_', '$', '.', '(', ')', ' ', '\n', "'", '"', '\\', ';', ',', '=', 'ö', 'return ', 'x.', '.x('];
+  return Array.from({ length: anzahl }, () => Array.from({ length: 1 + Math.floor(zufall() * 9) }, () => bausteine[Math.floor(zufall() * bausteine.length)]).join(''));
+}
+test('[Kern-Testfläche·Klasse·Nennung] die Auszählung eines Textes nennt genau die Namen, die die Suche je Name findet', () => {
+  assert.deepEqual(nennAbweichungen(KLASSE, NENN_FAELLE), []);
+  const zufall = nennZufallstexte(4000);
+  assert.deepEqual(nennAbweichungen(KLASSE, zufall), []);
+  // Die Messung trägt nur, wenn die erfundenen Texte beide Antworten oft genug hervorbringen.
+  const ja = zufall.reduce((n, text) => n + NENN_NAMEN.filter((name) => referenzNennt(text, name)).length, 0);
+  assert.ok(ja > 1500 && zufall.length * NENN_NAMEN.length - ja > 1500, `die erfundenen Texte nennen ${ja}-mal einen Namen und ${zufall.length * NENN_NAMEN.length - ja}-mal keinen`);
+});
+test('[Kern-Testfläche·Klasse·Nennung] an echten Helfern: jede Funktion gegen jeden Funktionsnamen ihrer Datei', () => {
+  const repo = path.join(__dirname, '..');
+  let paare = 0;
+  for (const datei of ['tests/e2e/helpers.js', 'tests/produkt-test-backen.js', 'tools/testflaeche-klasse-pruefen.js', 'tools/lib/wurzel-kopfzeile.js']) {
+    const teile = KLASSE.abschnitte(fs.readFileSync(path.join(repo, datei), 'utf8'));
+    const namen = [...teile.keys()].filter((n) => n !== KLASSE.RUMPF);
+    assert.ok(namen.length >= 3, `${datei} zerfällt in ${namen.length} Funktionen; die Messung braucht mehrere`);
+    assert.deepEqual(nennAbweichungen(KLASSE, [...teile.values()], namen), [], datei);
+    paare += teile.size * namen.length;
+  }
+  assert.ok(paare > 1000, `gemessen an ${paare} Paaren aus Text und Name`);
+});
+test('[Kern-Testfläche·Klasse·Nennung] die Prüfung zählt jeden Text einmal aus, nicht je gefragtem Namen einmal', () => {
+  // Eine Probe und ein Helfer mit vierzig Funktionen, deren jede die nächste ruft: die Prüfung erreicht alle vierzig und fragt
+  // je erreichter Funktion nach jedem der vierzig Namen.
+  const funktionen = 40;
+  const rumpf = Array.from({ length: funktionen }, (_, i) => `function f${i}() {\n  return ${i + 1 < funktionen ? `f${i + 1}()` : '1'};\n}\n`).join('');
+  const dateien = {
+    'tests/probe.test.js': "const { f0 } = require('./helfer.js');\nf0();\n",
+    'tests/helfer.js': `${rumpf}module.exports = { ${Array.from({ length: funktionen }, (_, i) => 'f' + i).join(', ')} };\n`,
+  };
+  const funde = KLASSE.klassePruefen({ dateien: Object.keys(dateien), lesen: (f) => dateien[f] });
+  // Verschiedene Texte gibt es höchstens: je Datei das Ganze und den Modulrumpf, dazu jede Funktion.
+  const texte = 2 * Object.keys(dateien).length + funktionen;
+  assert.ok(funde.ausgezaehlt >= funktionen, `die Prüfung hat ${funde.ausgezaehlt} Texte ausgezählt; sie erreicht alle ${funktionen} Funktionen`);
+  assert.ok(funde.ausgezaehlt <= texte, `die Prüfung hat ${funde.ausgezaehlt}-mal ausgezählt, bei höchstens ${texte} verschiedenen Texten`);
+});
+/* Das Werkzeug mit einer veränderten Zeile, geladen ohne die Datei anzufassen. */
+function verdorbenesWerkzeug(alt, neu) {
+  const Module = require('node:module');
+  const pfad = require.resolve('../tools/testflaeche-klasse-pruefen.js');
+  const text = fs.readFileSync(pfad, 'utf8').replace(/^#!.*\n/, '\n');
+  assert.ok(text.includes(alt), `die Zeile ${JSON.stringify(alt)} steht nicht im Werkzeug; der Rot-Beweis hätte nichts verändert`);
+  const m = new Module(pfad, module);
+  m.filename = pfad;
+  m.paths = Module._nodeModulePaths(path.dirname(pfad));
+  m._compile(text.replace(alt, neu), pfad);
+  return m.exports;
+}
+test('[Kern-Testfläche·Klasse·Nennung·Rot-Beweis] eine Auszählung ohne die Namen hinter einem Punkt, und eine, die Wortteile mitzählt, fallen an der Messlatte auf', () => {
+  const ohneMitglieder = verdorbenesWerkzeug('mitglied: new Set(Array.from(text.matchAll(', 'mitglied: new Set(Array.from([].values(');
+  assert.ok(nennAbweichungen(ohneMitglieder, NENN_FAELLE).some((z) => z.startsWith('bauen in "x.bauen()"')), 'ohne die Namen hinter einem Punkt fehlt x.bauen()');
+  const mitWortteilen = verdorbenesWerkzeug('(?<![\\w$.])\\w+/g', '\\w+/g');
+  const abweichungen = nennAbweichungen(mitWortteilen, NENN_FAELLE);
+  assert.ok(abweichungen.some((z) => z.startsWith('bauen in "x.bauen"')), 'ohne den Blick vor das Wort gilt x.bauen als Nennung');
+  assert.ok(abweichungen.some((z) => z.startsWith('bauen in "$bauen()"')), 'ohne den Blick vor das Wort gilt $bauen als Nennung');
+});
+
 module.exports = { codeListenFunde, regionFunde, erzeugnisFunde, specsMitTestflaeche };

@@ -79,6 +79,75 @@ test('[Zweck] `mime` ist kein Entscheidungs-Eingang, sondern der Blob-Typ', () =
     '`mime` wird jetzt als Entscheidung gelesen — dann ist Zug 0 neu zu stellen');
 });
 
+/* ══ Der Zähler selbst: dieselben Treffer, in linearer Zeit ═══════════════ */
+
+/* Das Muster des Zählers bis dahin, Wort für Wort: die Messlatte der Gleichheit. Es wuchs quadratisch mit der Zeilenlänge:
+   hinter JEDEM Auslöser einer Zeile lief `[^\n]*` bis ans Zeilenende, und der Kern trägt eingebettete Bibliotheken in Zeilen
+   von über einer Million Zeichen. Gemessen: rund 9 s je Eigenschaft, rund 100 s je Messung, diese Datei über 700 s. */
+function referenzZeilen(text, eig) {
+  const muster = new RegExp('(if\\s*\\(|\\.filter\\(|\\.find\\(|\\.some\\(|\\?|&&|\\|\\|)[^\\n]*\\.' + eig + '\\b');
+  return text.split('\n').filter((z) => muster.test(z)).length;
+}
+
+test('[Zweck·Zähler] dieselben Treffer wie das bisherige Muster, an Grenzfällen', () => {
+  const zeilen = [
+    'if (f.eudiw) x();', 'if(f.eudiw)x()', 'if   \t (a) { b = c.eudiw }', 'f.eudiw; if (a) b()', 'x = f.eudiw',
+    'liste.filter((f) => f.eudiw)', 'f.eudiw.filter(g)', 'liste.find(f => f.eudiw && g)', 'liste.some(f=>f.eudiw)',
+    'a ? b.eudiw : c', 'b.eudiw ? a : c', 'a && b.eudiw', 'b.eudiw && a', 'a &&& b.eudiw', 'a || b.eudiw', 'b.eudiw || a',
+    'a | b.eudiw', 'a & b.eudiw', 'wenn (f.eudiw)', 'gif (f.eudiw)', 'if (f.eudiwx)', 'if (f.eudiw_)', 'if (f.eudiw)',
+    'if (f.xeudiw)', 'if (f . eudiw)', 'if (feudiw)', 'if (f.eudiw.eudiw)', '?.eudiw', 'a?.eudiw', '.eudiw?', '&&.eudiw',
+    'if (', 'if', '', '.eudiw', 'if (a) {} // .eudiw', 'if (a) x.Eudiw', '.filter(.eudiw', '.filter (f.eudiw)',
+    '.find', 'x.some(y) ; z.eudiw', 'x.eudiw; y.some(z)', 'a ? b : c ? d.eudiw : e', 'a.eudiw ? b : c.eudiw',
+  ];
+  for (const z of zeilen) {
+    assert.equal(M.verzweigteZeilen(z, 'eudiw'), referenzZeilen(z, 'eudiw'), JSON.stringify(z));
+  }
+  const alle = zeilen.join('\n');
+  assert.equal(M.verzweigteZeilen(alle, 'eudiw'), referenzZeilen(alle, 'eudiw'));
+  assert.ok(referenzZeilen(alle, 'eudiw') > 10, 'die Grenzfälle treffen kaum: die Probe misst dann nichts');
+});
+
+test('[Zweck·Zähler] dieselben Treffer wie das bisherige Muster, an zufällig gebauten Zeilen', () => {
+  let s = 20261202;
+  const zufall = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) % n; };
+  const VORRAT = ['if', ' ', '(', '.filter(', '.find(', '.some(', '?', '&', '&&', '|', '||', '.mime', '.mimex', 'mime', '.', 'a', ';', '\n', '\n'];
+  let gesamt = 0;
+  for (let i = 0; i < 600; i++) {
+    let text = '';
+    for (let j = zufall(40); j >= 0; j--) text += VORRAT[zufall(VORRAT.length)];
+    const soll = referenzZeilen(text, 'mime');
+    gesamt += soll;
+    assert.equal(M.verzweigteZeilen(text, 'mime'), soll, JSON.stringify(text));
+  }
+  assert.ok(gesamt > 100, 'die gewürfelten Zeilen treffen kaum (' + gesamt + '): die Probe misst dann nichts');
+});
+
+test('[Zweck·Zähler] dieselben Treffer wie das bisherige Muster, an den Zeilen des echten Kerns', () => {
+  /* Die überlangen Zeilen (eingebettete Bibliotheken) bleiben hier draußen: an ihnen braucht die Messlatte Sekunden je
+     Eigenschaft. Was sie auszeichnet, viele Auslöser in einer Zeile, steht in der Frist-Probe darunter. */
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { entkommentiert } = require('../tools/nur-vom-test-erreicht-pruefen.js');
+  const text = entkommentiert(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'))
+    .split('\n').filter((z) => z.length < 5000).join('\n');
+  assert.ok(text.length > 1000000, 'der Kern hat kaum kurze Zeilen; die Probe misst dann nichts');
+  for (const eig of ['ohneAuswahl', 'kategorie', 'eudiw', 'toastLeer', 'toastLeerFn', 'zurueckgehaltenFn', 'mime', 'endung', 'dateibasis']) {
+    assert.equal(M.verzweigteZeilen(text, eig), referenzZeilen(text, eig), eig);
+  }
+});
+
+test('[Zweck·Zähler] eine überlange Zeile voller Auslöser: in linearer Zeit gezählt', () => {
+  /* 60.000 Auslöser in einer Zeile von 360.000 Zeichen, der gesuchte Zugriff ganz am Ende und in einer zweiten Zeile gar
+     nicht. Das bisherige Muster braucht dafür viele Sekunden. */
+  const lang = 'a?b:c;'.repeat(60000);
+  const text = lang + 'x.mime\n' + lang + 'x.mimex\n' + 'x.mime' + lang;
+  const start = process.hrtime.bigint();
+  const n = M.verzweigteZeilen(text, 'mime');
+  const ms = Number(process.hrtime.bigint() - start) / 1e6;
+  assert.equal(n, 1);
+  assert.ok(ms < 1000, 'der Zähler brauchte ' + ms.toFixed(0) + ' ms (Frist 1000 ms); er wächst wieder quadratisch mit der Zeilenlänge');
+});
+
 /* ══ Zug 2 ═══════════════════════════════════════════════════════════════ */
 
 test('[Zweck·Zug 2] jeder Weg trägt einen Zweck oder wird als offen BENANNT', () => {

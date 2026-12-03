@@ -127,14 +127,20 @@ async function depotAnlegen(page, { name = 'Maria Mustermann', pw = 'e2e-passwor
   await eigenesPasswortWaehlen(page);                               // Zielbild 01: das Passwort-Feld steht erst beim eigenen Passwort da
   await page.fill('#id-pw', pw);
   await page.fill('#id-pw2', pw);                                   // Bestätigung (Pflicht, == pw)
-  await page.click('#m-ok');
   // Zug 1 (Auftrag „Depot ist Datei", 08.08.2026): der Anlege-Weg holt jetzt ein Dateiziel VOR
   // dem Anlegen. Auf FSA (Default-Attrappe aus oeffneApp) läuft das ohne sichtbaren Dialog durch;
-  // hat ein Test FSA bewusst abgeschaltet, fragt hier EINMALIG der Nicht-FSA-Namens-Dialog
+  // hat ein Test FSA bewusst abgeschaltet, fragt EINMALIG der Nicht-FSA-Namens-Dialog
   // (#datei-name) — kurz warten, ob er erscheint, dann mit dem vorgeschlagenen Namen bestätigen.
-  const dateiName = page.locator('#datei-name');
-  if (await dateiName.waitFor({ state: 'visible', timeout: 1500 }).then(() => true).catch(() => false)) {
-    await page.click('#m-ok');
+  // Welcher der beiden Wege gilt, fragt der Helfer die Seite VOR dem Bestätigen, mit der Frage der Anwendung
+  // (hatDateiSpeichernPicker im Kern). Bis dahin wartete er auch mit FSA 1,5 s auf den Namens-Dialog, der dann nie
+  // kommt: bei jedem Anlegen jeder Reise. Wächter: tests/e2e-anlegen-ohne-leerlauf.test.js.
+  const mitDateiDialogDesBrowsers = await page.evaluate(() => 'showSaveFilePicker' in window);
+  await page.click('#m-ok');
+  if (!mitDateiDialogDesBrowsers) {
+    const dateiName = page.locator('#datei-name');
+    if (await dateiName.waitFor({ state: 'visible', timeout: 1500 }).then(() => true).catch(() => false)) {
+      await page.click('#m-ok');
+    }
   }
   await page.waitForSelector('#tb-pw-hinweis', { state: 'hidden' }); // reale Sitzung: Onboarding-Hinweis weg
   await page.waitForSelector('#app.an', { state: 'attached' });

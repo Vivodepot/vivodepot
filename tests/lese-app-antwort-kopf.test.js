@@ -87,7 +87,13 @@ test('[Lese-App·Fokus] im Fokus der Demo bleibt „von der Person angegeben" je
   const fs = require('node:fs');
   const path = require('node:path');
   const LESEN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const regel = (LESEN.match(/([^{}]*vorfuehrung-fokus[^{}]*)\{\s*display:\s*none;\s*\}/g) || []).join('\n');
+  /* Die Regeln, die im Fokus ausblenden: ein Selektor mit `vorfuehrung-fokus` vor `{ display: none; }`. Vom Block aus
+     rückwärts bis zur letzten Klammer gelesen. Das Muster `([^{}]*vorfuehrung-fokus[^{}]*)\{…\}` fand dasselbe, setzte aber
+     in jedem klammerfreien Lauf der Lese-App (eingebettete Daten) an jedem Zeichen neu an: rund 300 s für diese eine Probe. */
+  const regel = [...LESEN.matchAll(/\{\s*display:\s*none;\s*\}/g)].map((m) => {
+    const vor = LESEN.slice(0, m.index);
+    return vor.slice(Math.max(vor.lastIndexOf('{'), vor.lastIndexOf('}')) + 1) + m[0];
+  }).filter((r) => r.slice(0, r.indexOf('{')).includes('vorfuehrung-fokus')).join('\n');
   assert.ok(regel.includes('.sheet-aktionen'), 'die Regel, die im Fokus ausblendet, ist gefunden');
   assert.doesNotMatch(regel, /vorfuehrung-fokus \.antwort-herkunft\b/, 'der Herkunftsvermerk wird nicht ausgeblendet');
   assert.doesNotMatch(regel, /#antwort-herkunft-zaehlung/, 'die Zählung wird nicht ausgeblendet');
