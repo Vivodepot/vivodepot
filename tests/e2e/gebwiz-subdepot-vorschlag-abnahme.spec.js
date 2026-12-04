@@ -8,7 +8,7 @@
    Sub-Depot-Dialog (flowKindSubDepotAnlegen); kein Name → kein Vorschlag.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, einmalDialogeSchliessen, datumSetzen, assistentWeiter, assistentFertig } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, einmalDialogeSchliessen, datumSetzen, assistentWeiter, assistentFertig } = require('./helpers');
 
 // Wizard „Geburt eines Kindes" über den echten Anlass-Weg starten (Sidebar → Anlass-Auswahl).
 async function gebwizStarten(page) {
@@ -46,7 +46,7 @@ test('Geburts-Assistent mit genanntem Namen → Kind-Eintrag entsteht → Sub-De
   });
 
   // Sub-Depot-Vorschlag erscheint NACH dem Fertig-Toast.
-  await expect(page.locator('#modal-titel')).toContainText('Eigenes Depot für Ihr Kind?');
+  await expect(page.locator('#modal-titel')).toContainText('Eigenes Depot für das Kind');
   await expect(page.locator('#modal-inhalt')).toContainText('Mia Musterfrau');
 
   await page.click('#m-ok');   // „Ja, Depot anlegen"

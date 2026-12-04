@@ -1,13 +1,353 @@
 {
-  "hinweis": "Texte der Feldseiten des Feldregisters je Sprache. Gelesen von tools/lib/feldregister-adressen.js (pruefstand, Feldseite). Platzhalter in geschweiften Klammern. Eine neue Sprache ist ein neuer Schlüssel je Text.",
+  "hinweis": "Texte der Feldseiten des Feldregisters je Sprache. Gelesen von tools/lib/feldregister-adressen.js (pruefstand) und tools/lib/feldregister-seiten.js (Abschnitt seiten: Start-, Bereichs-, Eintrags- und Abholseite). Platzhalter in geschweiften Klammern. Eine neue Sprache ist ein neuer Schlüssel je Text.",
   "texte": {
-    "fassung": { "de": "Fassung {fassung}", "en": "version {fassung}" },
-    "erfasst": { "de": "erfasst von {wer} am {datum}", "en": "recorded by {wer} on {datum}" },
-    "zuPruefen": { "de": "erfasst von {wer} am {datum}, zur Prüfung offen", "en": "recorded by {wer} on {datum}, open for review" },
-    "strittig": { "de": "erfasst von {wer} am {datum}, strittig", "en": "recorded by {wer} on {datum}, disputed" },
-    "bestaetigt": { "de": "bestätigt von {wer} am {datum}", "en": "confirmed by {wer} on {datum}" }
+    "fassung": {
+      "de": "Fassung {fassung}",
+      "en": "version {fassung}"
+    },
+    "erfasst": {
+      "de": "erfasst von {wer} am {datum}",
+      "en": "recorded by {wer} on {datum}"
+    },
+    "zuPruefen": {
+      "de": "erfasst von {wer} am {datum}, zur Prüfung offen",
+      "en": "recorded by {wer} on {datum}, open for review"
+    },
+    "strittig": {
+      "de": "erfasst von {wer} am {datum}, strittig",
+      "en": "recorded by {wer} on {datum}, disputed"
+    },
+    "bestaetigt": {
+      "de": "bestätigt von {wer} am {datum}",
+      "en": "confirmed by {wer} on {datum}"
+    }
   },
   "erfasser": {
-    "vivodepot-redaktion": { "de": "der Vivodepot-Redaktion", "en": "the Vivodepot editors" }
+    "vivodepot-redaktion": {
+      "de": "der Vivodepot-Redaktion",
+      "en": "the Vivodepot editors"
+    }
+  },
+  "darstellung": {
+    "hinweis": "Einstellungen der Seiten. bereichKacheln: felderzahl (nur die Zahl der Felder) oder zuordnung (dazu die Zahl der Felder mit Zuordnung und ein Balken).",
+    "bereichKacheln": "felderzahl"
+  },
+  "seiten": {
+    "titel": {
+      "de": "Feldregister",
+      "en": "Field register"
+    },
+    "lead": {
+      "de": "Wie heißt eine Angabe in den Standards? Ein Depot ist bei Vivodepot die Datei, in der eine Person ihre Angaben selbst hält. Für jedes Feld eines Depots steht hier, welchem Feld es in einem Standard entspricht, wie genau, nach welcher Fassung und wer die Zuordnung erfasst hat.",
+      "en": "What is a piece of information called in the standards? At Vivodepot, a depot is the file in which a person keeps their own information. For every field of a depot, this register states which field of a standard it corresponds to, how closely, in which version, and who recorded the mapping."
+    },
+    "sucheLabel": {
+      "de": "Feld oder Zielfeld suchen",
+      "en": "Search a field or target field"
+    },
+    "sucheBeispiel": {
+      "de": "z. B. Geburtsdatum, birthDate, identity.birthDate",
+      "en": "e.g. date of birth, birthDate, identity.birthDate"
+    },
+    "sucheHinweis": {
+      "de": "Findet Bezeichnungen, Kennungen und Zielfelder der Standards. Die Suche läuft in Ihrem Browser; nichts wird gesendet.",
+      "en": "Finds labels, identifiers and target fields of the standards. The search runs in your browser; nothing is sent."
+    },
+    "sucheKeinTreffer": {
+      "de": "Kein Treffer.",
+      "en": "No match."
+    },
+    "sucheTreffer": {
+      "de": "Treffer",
+      "en": "matches"
+    },
+    "bereiche": {
+      "de": "Bereiche",
+      "en": "Areas"
+    },
+    "standards": {
+      "de": "Standards",
+      "en": "Standards"
+    },
+    "standardsLead": {
+      "de": "Je Standard die Fassung, auf die sich die Zuordnungen beziehen, und der Stand dieser Registerfassung. „Noch nicht erfasst“ heißt: noch nicht bearbeitet, nicht: es gibt keine Entsprechung.",
+      "en": "For each standard, the version the mappings refer to and the state in this edition of the register. “Not yet recorded” means not yet worked on, not that there is no equivalent."
+    },
+    "schluessel": {
+      "de": "Abkürzungen",
+      "en": "Abbreviations"
+    },
+    "felder": {
+      "de": "Felder",
+      "en": "fields"
+    },
+    "zugeordnet": {
+      "de": "zugeordnet",
+      "en": "mapped"
+    },
+    "zuordnungen": {
+      "de": "Zuordnungen",
+      "en": "mappings"
+    },
+    "felderZugeordnet": {
+      "de": "Felder zugeordnet",
+      "en": "fields mapped"
+    },
+    "stand": {
+      "de": "Fassung vom {datum} · Kern {kern} · {anzahl} Kennungen in {bereiche} Bereichen · {zuordnungen} Zuordnungen",
+      "en": "Edition of {datum} · core {kern} · {anzahl} identifiers in {bereiche} areas · {zuordnungen} mappings"
+    },
+    "abholen": {
+      "de": "Herunterladen mit Prüfsumme",
+      "en": "Download with checksum"
+    },
+    "lizenz": {
+      "de": "Kennungen, Bezeichnungen und Zuordnungen frei unter CC0 1.0",
+      "en": "Identifiers, labels and mappings dedicated to the public domain under CC0 1.0"
+    },
+    "bereichLead": {
+      "de": "{anzahl} Felder. Je Standard ein Platz; ○ heißt noch nicht erfasst, hier kann ergänzt werden.",
+      "en": "{anzahl} fields. One place per standard; ○ means not yet recorded, a mapping can be added here."
+    },
+    "feld": {
+      "de": "Feld",
+      "en": "Field"
+    },
+    "zBestaetigt": {
+      "de": "bestätigt",
+      "en": "confirmed"
+    },
+    "zErfasst": {
+      "de": "erfasst",
+      "en": "recorded"
+    },
+    "zZuPruefen": {
+      "de": "zu prüfen",
+      "en": "to be checked"
+    },
+    "zStrittig": {
+      "de": "strittig",
+      "en": "disputed"
+    },
+    "zLeer": {
+      "de": "noch nicht erfasst",
+      "en": "not yet recorded"
+    },
+    "eintragKurz": {
+      "de": "Standards: {standards} · erfasst: {erfasst} · bestätigt: {bestaetigt} · zu prüfen: {pruefen} · noch nicht erfasst: {leer}",
+      "en": "standards: {standards} · recorded: {erfasst} · confirmed: {bestaetigt} · to be checked: {pruefen} · not yet recorded: {leer}"
+    },
+    "entsprechungen": {
+      "de": "Entsprechungen in den Standards",
+      "en": "Mappings to the standards"
+    },
+    "spStandard": {
+      "de": "Standard",
+      "en": "Standard"
+    },
+    "spZiel": {
+      "de": "Zielfeld",
+      "en": "Target field"
+    },
+    "spGrad": {
+      "de": "Grad",
+      "en": "Degree"
+    },
+    "spFassung": {
+      "de": "Fassung",
+      "en": "Version"
+    },
+    "spErfasst": {
+      "de": "Erfasst",
+      "en": "Recorded"
+    },
+    "spBestaetigt": {
+      "de": "Bestätigt",
+      "en": "Confirmed"
+    },
+    "spZustand": {
+      "de": "Bearbeitungsstand",
+      "en": "Review status"
+    },
+    "gExakt": {
+      "de": "= exakt",
+      "en": "exact"
+    },
+    "gNaeherung": {
+      "de": "≈ nah",
+      "en": "close"
+    },
+    "gEng": {
+      "de": "Ziel enger",
+      "en": "target narrower"
+    },
+    "gWeit": {
+      "de": "Ziel weiter",
+      "en": "target broader"
+    },
+    "kennung": {
+      "de": "Kennung",
+      "en": "Identifier"
+    },
+    "adresse": {
+      "de": "Adresse",
+      "en": "Address"
+    },
+    "bereich": {
+      "de": "Bereich",
+      "en": "Area"
+    },
+    "status": {
+      "de": "Status",
+      "en": "Status"
+    },
+    "ganzesRegister": {
+      "de": "Ganzes Register",
+      "en": "Whole register"
+    },
+    "abholseite": {
+      "de": "Abholseite mit Prüfsummen",
+      "en": "download page with checksums"
+    },
+    "pdfQr": {
+      "de": "Adresse dieses Eintrags",
+      "en": "Address of this entry"
+    },
+    "maschinenlesbar": {
+      "de": "Dieser Eintrag als Datei",
+      "en": "This entry as a file"
+    },
+    "verweistAuf": {
+      "de": "Verweist auf",
+      "en": "Refers to"
+    },
+    "nachfolger": {
+      "de": "Nachfolger",
+      "en": "Successor"
+    },
+    "abholTitel": {
+      "de": "Fassung vom {datum}",
+      "en": "Edition of {datum}"
+    },
+    "abholLead": {
+      "de": "{anzahl} Kennungen · {zuordnungen} Zuordnungen · Kern {kern}",
+      "en": "{anzahl} identifiers · {zuordnungen} mappings · core {kern}"
+    },
+    "doiFassung": {
+      "de": "Zitieren mit DOI (Titel wie hinterlegt): {herausgeber} ({jahr}): {titel}. Zenodo. {doi}",
+      "en": "Cite with DOI: {herausgeber} ({jahr}): {titel}. Zenodo. {doi}"
+    },
+    "doiKonzept": {
+      "de": "Alle Fassungen, immer die jüngste: {doi}",
+      "en": "All editions, always the latest: {doi}"
+    },
+    "zitieren": {
+      "de": "Zitieren: Vivodepot GmbH, Feldregister, Fassung vom {datum}. Feste Adresse dieser Fassung:",
+      "en": "Cite as: Vivodepot GmbH, Field register, edition of {datum}. Permanent address of this edition:"
+    },
+    "spDatei": {
+      "de": "Datei",
+      "en": "File"
+    },
+    "spWofuer": {
+      "de": "Wofür",
+      "en": "Purpose"
+    },
+    "spPruefsumme": {
+      "de": "Prüfsumme (SHA-256)",
+      "en": "Checksum (SHA-256)"
+    },
+    "dJson": {
+      "de": "Feldregister als JSON",
+      "en": "Field register as JSON"
+    },
+    "dJsonWofuer": {
+      "de": "Kennungen, Bereiche, Bezeichnungen und Status; für Programme",
+      "en": "Identifiers, areas, labels and status; for programs"
+    },
+    "dJsonld": {
+      "de": "Feldregister als JSON-LD (SKOS)",
+      "en": "Field register as JSON-LD (SKOS)"
+    },
+    "dJsonldWofuer": {
+      "de": "dasselbe als Begriffsschema mit den Entsprechungen; für Linked Data",
+      "en": "the same as a concept scheme with the mappings; for linked data"
+    },
+    "dSssom": {
+      "de": "Zuordnungen als SSSOM 1.0.0 (TSV)",
+      "en": "Mappings as SSSOM 1.0.0 (TSV)"
+    },
+    "dSssomWofuer": {
+      "de": "alle Zuordnungen mit Grad, Stufe, Begründung, Datum und Fassung des Zielstandards",
+      "en": "all mappings with degree, stage, justification, date and version of the target standard"
+    },
+    "dPdf": {
+      "de": "Zuordnungen als PDF",
+      "en": "Mappings as PDF"
+    },
+    "dPdfWofuer": {
+      "de": "Übersicht zum Lesen, Drucken und Zitieren",
+      "en": "overview for reading, printing and citing"
+    },
+    "herunterladen": {
+      "de": "Herunterladen",
+      "en": "Download"
+    },
+    "pruefen": {
+      "de": "Ob eine Datei unverändert ist, zeigt der Befehl shasum -a 256 <datei>: stimmt die Ausgabe mit der Zeile oben überein, ist es die Datei dieser Fassung.",
+      "en": "To check that a file is unchanged, run shasum -a 256 <file>: if the output matches the line above, it is the file of this edition."
+    },
+    "qrUnter": {
+      "de": "Diese Seite als QR-Code",
+      "en": "This page as a QR code"
+    },
+    "alleFassungen": {
+      "de": "Die Dateien in der Wurzel des Registers sind immer die der jüngsten Fassung.",
+      "en": "The files at the root of the register are always those of the latest edition."
+    },
+    "kopieTitel": {
+      "de": "Gespeicherte Kopie · Saved copy",
+      "en": ""
+    },
+    "kopieDe": {
+      "de": "Diese Datei hat der Browser von der Seite des Feldregisters gespeichert. Das Feldregister steht unter https://register.vivodepot.de/.",
+      "en": ""
+    },
+    "kopieEn": {
+      "de": "",
+      "en": "The browser saved this file from a page of the field register. The field register is available at https://register.vivodepot.de/."
+    },
+    "ueber": {
+      "de": "Über das Register",
+      "en": "About the register"
+    },
+    "kennungAbsatz": {
+      "de": "Eine Kennung bezeichnet dauerhaft dieselbe Angabe. Wer eine Vorlage erstellt, verweist darauf, statt ein eigenes Feld zu beschreiben. So bleibt eine Angabe auffindbar, auch wenn der Anbieter wechselt.",
+      "en": "An identifier always denotes the same item. Whoever builds a template refers to it instead of describing a field of their own, so an item stays findable even when the provider changes."
+    },
+    "undurchsichtig": {
+      "de": "Eine Kennung ist ein Name zum Wiederfinden, nicht zum Übersetzen: ihre Bedeutung steht in den Beschriftungen, auf Deutsch und auf Englisch.",
+      "en": "An identifier is a name to look up, not to translate: its meaning is carried by the labels, given in German and English."
+    },
+    "statusErklaerung": {
+      "de": "Jeder Eintrag trägt einen Status: permanent gilt unverändert; deprecated gilt noch, wird aber nicht mehr empfohlen; obsoleted ist abgelöst, der Nachfolger steht daneben. Eine Kennung wird nie gelöscht, nur deaktiviert.",
+      "en": "Every entry carries a status: permanent applies unchanged; deprecated still applies but is discouraged; obsoleted has been superseded, and its successor is shown alongside it. An identifier is never deleted, only inactivated."
+    },
+    "vorschlagTitel": {
+      "de": "Neue Kennung vorschlagen",
+      "en": "Propose a new identifier"
+    },
+    "vorschlag": {
+      "de": "Fehlt eine Angabe, die eine Vorlage braucht, wird sie vorgeschlagen und nicht selbst erfunden. Der Vorschlag geht per E-Mail an register@vivodepot.de; der Eingang wird automatisch bestätigt. Über die Aufnahme entscheidet die Vivodepot GmbH binnen höchstens fünf Arbeitstagen. Wird die Kennung freigegeben, gilt sie ab diesem Zeitpunkt, ohne auf eine neue Fassung dieses Registers zu warten.",
+      "en": "If a template needs a field this register does not carry yet, it gets proposed, not invented on the spot. Send the proposal by e-mail to register@vivodepot.de; receipt is confirmed automatically. Vivodepot GmbH decides within five business days at the latest. Once approved, the identifier applies immediately, without waiting for the next edition of this register."
+    },
+    "vorschlagStudio": {
+      "de": "Zusammengestellt und geprüft wird der Vorschlag im",
+      "en": "The proposal is put together and checked in the"
+    },
+    "zuordnungenAbsatz": {
+      "de": "Die Zuordnungen zu den {namen} stehen als Tabelle im Format SSSOM 1.0.0. Jede Zeile nennt Stufe, Datum und die Fassung des Zielstandards, dazu eine Begründung des Grades, wo sie aus den Definitionen beider Seiten belegt ist, und bei der Stufe „zu prüfen“, worin die Definitionen vom Grad abweichen. Von der Gegenseite stehen die Adresse und im Kommentar eine eigene Umschreibung ihrer Definition; Beschriftungen und Definitionstexte werden nicht übernommen.",
+      "en": "The mappings to the {namen} are published as an SSSOM 1.0.0 table. Each row states its stage, date and the version of the target standard, and a justification of the degree where the definitions on both sides support one, or, at the stage “to be checked”, where the definitions depart from the degree. Of the other side, the address is given and, in the comment, a paraphrase of its definition; labels and definition texts are not copied."
+    }
   }
 }

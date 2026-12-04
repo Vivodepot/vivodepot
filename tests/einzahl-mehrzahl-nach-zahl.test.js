@@ -41,6 +41,7 @@ const AUFRUFE = [
   ['strings:fassungenAutomatischHinweis.text', "nachZahl(vergleich.automatisch.length, STRINGS.fassungenAutomatischHinweisEinzahl, STRINGS.fassungenAutomatischHinweis)"],
   ['strings:fassungenAutomatischHinweis.text', "nachZahl(r.uebernommen, STRINGS.fassungenAutomatischHinweisEinzahl, STRINGS.fassungenAutomatischHinweis)"],
   ['strings:moduleEinlassenUnvollstaendig.text', "nachZahl(r.verloreneZuordnungen || 0, STRINGS.moduleEinlassenUnvollstaendigEinzahl, STRINGS.moduleEinlassenUnvollstaendig)"],
+  ['strings:importFragenGleich.text', "nachZahl(ab.gleich.length, STRINGS.importFragenGleichEinzahl, STRINGS.importFragenGleich)"],
   ['dokument.uebersetzungOffen', "nachZahl(_offen, textLesen('dokument.uebersetzungOffenEinzahl'), textLesen('dokument.uebersetzungOffen'))"],
 ];
 function kernMaengel(kern) {

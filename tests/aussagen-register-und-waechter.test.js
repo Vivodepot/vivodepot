@@ -202,14 +202,14 @@ test('[W-aussagen · Gate] Grundlinie statt Nulltoleranz — und ein UNGEMESSENE
 test('[W-aussagen · Rot-Beweis] eine weitergewanderte Zahl lässt das Gate anschlagen', () => {
   // Anker bis 11.09.2026 in STANDARDS.md (Block „Umfang der Erhebung") — mit dem Block
   // entfallen („Standzahlen raus"). docs/konformitaet-quellen.md:29 nennt
-  // die Zahl der Sektoren weiterhin, als Teil der Liste gescannter Sichten, und trägt den Anker seither. Die Zahl selbst
-  // liest die Probe aus der Datei: sie folgt dem Kern (13 bis U2-ADR-479, seither 14).
+  // die Zahl der Sektoren bis 08.11.2026 als Teil der Liste gescannter Sichten. Seither steht dort „die Lebensbereiche“ ohne Zahl
+  // (Außentexte nennen keine Zahl, die je Ausgabe aus Modulen wechselt); die Probe pflanzt die falsche Zahl an genau diese Stelle.
   const QUELLDATEI = path.join(REPO, 'docs', 'konformitaet-quellen.md');
   const original = fs.readFileSync(QUELLDATEI, 'utf8');
-  const anker = (original.match(/\b\d+ Sektoren\b/) || ['(kein Anker)'])[0];
+  const anker = 'Zuhause · die Lebensbereiche ·';
   assert.equal(original.split(anker).length - 1, 1, 'Vorbedingung: der Anker kommt genau einmal vor');
   const tmp = path.join(os.tmpdir(), 'aussagen-probe-' + process.pid + '-konformitaet-quellen.md');
-  fs.writeFileSync(tmp, original.replace(anker, '9 Sektoren'));
+  fs.writeFileSync(tmp, original.replace(anker, 'Zuhause · 9 Sektoren ·'));
   try {
     const r = A.pruefen(REPO, { dokument: tmp });
     assert.ok(r.funde.length > A.grundlinieLesen().anzahl,

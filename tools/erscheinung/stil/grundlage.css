@@ -48,6 +48,9 @@
      derselbe, nur übersehen. Gefunden hat sie nicht die Aufmerksamkeit, sondern
      der erweiterte Geltungsbereich der Messung (`body` statt `#content`). */
   html.dark-mode .regal-karte-titel,
+  html.dark-mode [data-eintrag-hinzufuegen],   /* Art Hinzufügen am Kern (28.11.2026): grüne Schrift, nachts aufgehellt */
+  html.dark-mode .feld-verweis-sprung,   /* Kurzzeile mit Sprung in eine andere Rubrik: grüne Schrift, nachts aufgehellt */
+  html.dark-mode .vd-plus,
   html.dark-mode .deckblatt-name,
   html.dark-mode .anlass .ico,
   /* Übersicht als Startseite (17.11.2026): Kürzel, Herkunft und Marke tragen salbei-dunkel als Text
@@ -107,6 +110,8 @@
   html.dark-mode :is(.btn-sek, .btn[data-doku-neu-add]) { color: var(--salbei-nacht); border-color: var(--salbei-nacht); }
   /* Das Standard-Schild trägt Text UND Rahmen in --salbei-dunkel — beide mit. */
   html.dark-mode .doku-std-badge { color: var(--salbei-nacht); border-color: var(--salbei-nacht); }
+  html.dark-mode .dok-liste-ort-ico { color: var(--salbei-nacht); }
+  html.dark-mode .dok-liste-karte-kopf .btn-dezent { color: var(--salbei-nacht); }
   html.dark-mode .geruest-zwischentitel, html.dark-mode .geruest-info { color: var(--salbei-nacht); }
   html.dark-mode .ueber-abschnitt h2 { color: var(--salbei-nacht); }
   /* Der Foto-Platzhalter trägt einen LITERALEN Wert (#765c30), den kein Theme
@@ -156,11 +161,10 @@
        unveraendert die Vorgabe. Nur die BASIS, nicht die "gesperrten Inter"-Regeln
        (.welcome-wort, .wizard-zeile-frage — UX-Konzept §9/§12), die bleiben bewusst unberuehrt. */
     font-family: var(--vd-branding-schriftart, var(--font-inter));
-    color: var(--ink);
     background: var(--cream);
-    font-size: var(--fs-role-text);
-    line-height: 1.55;
   }
+  /* GESTALTUNG-ELEMENT:fliesstext — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  body, .vd-text { font-size: var(--fs-role-text); font-weight: var(--fw-regular); color: var(--ink); line-height: var(--zh-text); }
   /* IOS-BUTTON-BLAU (23.09.2026): ohne gesetzte Farbe nimmt iOS-Safari für <button> das System-Blau — und jedes SVG darin mit
      stroke="currentColor" (die Symbole der Bereichskacheln) wurde blau; Chromium erbt. `color: inherit` gibt nur die Textfarbe des
      Elternelements weiter, keine neue Farbe. Element-Selektor: jede Klasse mit eigener Farbe (.btn-*, Modus-Farben) gewinnt weiter. */
@@ -200,6 +204,24 @@
   .karte, .vd-karte { background: var(--white); border: var(--karte-rahmen); border-radius: var(--radius-6); box-shadow: none; }
   .logo { font-family: var(--font-narrativ); font-size: var(--fs-role-anzeige); color: var(--salbei-dunkel); margin: 0; }
   .logo-sub { color: var(--ink3); font-size: var(--fs-role-text); margin: var(--space-2) 0 var(--space-6) 0; }
+  /* Logo-Verläufe: die Farben setzt das Erscheinungsbild (--logo-gold-*, --logo-gruen-*), das Zeichen trägt nur die Stufe (28.11.2026). */
+  .logo-v1 { stop-color: var(--logo-gold-1); } .logo-v2 { stop-color: var(--logo-gold-2); } .logo-v3 { stop-color: var(--logo-gold-3); }
+  .logo-v4 { stop-color: var(--logo-gruen-1); } .logo-v5 { stop-color: var(--logo-gruen-2); } .logo-v6 { stop-color: var(--logo-gruen-3); }
+  /* Abstand zum Vorgänger und gleich breite Spalten statt style= (S1, 28.11.2026). */
+  .vd-abstand-2 { margin-top: var(--space-2); } .vd-abstand-3 { margin-top: var(--space-3); } .vd-abstand-4 { margin-top: var(--space-4); }
+  .vd-spalte-gleich { flex: 1; }
+  /* S3 (28.11.2026): die Farbe einer Sub-Depot-Karte und des Farbkreises im Anlege-Dialog kommt aus dem Ton (data-sd-akzent),
+     nicht aus style=. Je Ton der Palette (SUBDEPOT_PALETTE im Kern) eine Regel; ein freier oder Partner-Wert setzt die vier Werte
+     zur Laufzeit (subDepotHexAnwenden). Probe: tests/subdepot-akzent-ohne-inline-stil.test.js. */
+  [data-sd-akzent="ton"] { --sd-akzent: var(--ton); --sd-akzent-text: var(--ton-text); --sd-akzent-linie: var(--ton-linie); --sd-akzent-stark: color-mix(in srgb, var(--ton) 45%, var(--ink)); }
+  [data-sd-akzent="altrose"] { --sd-akzent: var(--altrose); --sd-akzent-text: var(--altrose-text); --sd-akzent-linie: var(--altrose-linie); --sd-akzent-stark: color-mix(in srgb, var(--altrose) 45%, var(--ink)); }
+  [data-sd-akzent="nebel"] { --sd-akzent: var(--nebel); --sd-akzent-text: var(--nebel-text); --sd-akzent-linie: var(--nebel-linie); --sd-akzent-stark: color-mix(in srgb, var(--nebel) 45%, var(--ink)); }
+  [data-sd-akzent="kiesel"] { --sd-akzent: var(--kiesel); --sd-akzent-text: var(--kiesel-text); --sd-akzent-linie: var(--kiesel-linie); --sd-akzent-stark: color-mix(in srgb, var(--kiesel) 45%, var(--ink)); }
+  [data-sd-akzent="malve"] { --sd-akzent: var(--malve); --sd-akzent-text: var(--malve-text); --sd-akzent-linie: var(--malve-linie); --sd-akzent-stark: color-mix(in srgb, var(--malve) 45%, var(--ink)); }
+  [data-sd-akzent="pfirsich"] { --sd-akzent: var(--pfirsich); --sd-akzent-text: var(--pfirsich-text); --sd-akzent-linie: var(--pfirsich-linie); --sd-akzent-stark: color-mix(in srgb, var(--pfirsich) 45%, var(--ink)); }
+  [data-sd-akzent="hellblau"] { --sd-akzent: var(--hellblau); --sd-akzent-text: var(--hellblau-text); --sd-akzent-linie: var(--hellblau-linie); --sd-akzent-stark: color-mix(in srgb, var(--hellblau) 45%, var(--ink)); }
+  [data-sd-akzent="rose"] { --sd-akzent: var(--rose); --sd-akzent-text: var(--rose-text); --sd-akzent-linie: var(--rose-linie); --sd-akzent-stark: color-mix(in srgb, var(--rose) 45%, var(--ink)); }
+  .farb-kreis[data-sd-akzent], .farb-kreis[data-sd-akzent-hex] { background: var(--sd-akzent); color: var(--sd-akzent-text); }
   /* ── Aufgeräumter Einstiegs-/Willkommensbereich (eine ruhige vertikale Ordnung) ──
      Ein Typrhythmus: Titel moderat (nicht wuchtig), Fließtext eine Größe, ein
      Spacing-Schritt (--space-5) zwischen den Blöcken. Knöpfe einheitlich (gleiche
@@ -282,9 +304,10 @@
      die Silhouette gleicht sich an, die Funktion (Autocomplete-Liste darunter) bleibt unverändert. */
   .suche-feld { position: relative; margin: 0 var(--space-5) var(--space-5); }
   .suche-feld input {
-    padding: var(--space-2) var(--space-4); border: var(--feld-rahmen-dialog);
-    border-radius: var(--radius-pill); background: var(--white); color: var(--ink);
+    padding: var(--space-2) var(--space-4); color: var(--ink);
   }
+  /* GESTALTUNG-ELEMENT:suchfeld — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .suche-feld input, .vd-suche { min-height: var(--feld-hoehe); border: 1px solid var(--feld-kante); border-radius: var(--radius-4); background: var(--white); font-size: var(--fs-role-wert); }
   /* A104 Teil 1, Klasse B (05.08.2026) — WCAG 2.5.5 AAA Touch-Ziel. Gemessen: 268×36, in
      sieben Ansichten dasselbe globale Element (EIN Suchfeld, oben in der Sidebar). Unbedingt,
      nicht an `pointer:coarse` gebunden — die Sidebar wächst einmalig und überall, kleinstes
@@ -295,11 +318,12 @@
   .suche-feld #suche-eingabe { padding-left: calc(var(--space-3) + var(--space-5)); }
   .suche-vorschlaege {
     position: absolute; z-index: 60; left: 0; right: 0; top: calc(100% + 3px);
-    margin: 0; padding: 0; list-style: none; background: var(--white); border: 1px solid var(--line);
-    border-radius: var(--radius-sm); box-shadow: var(--schatten-aufklapp); overflow: hidden;
+    margin: 0; padding: 0; list-style: none; overflow: hidden;
     /* Mit Gruppen und Pfaden (U-8) wird die Liste länger als der Bildschirm; sie endet darin und rollt selbst (16.11.2026). */
     max-height: 70vh; overflow-y: auto;
   }
+  /* GESTALTUNG-ELEMENT:vorschlagsliste — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .suche-vorschlaege, .vd-vorschlaege { background: var(--white); border-radius: var(--radius-4); box-shadow: var(--schatten-ebene); }
   .suche-vorschlaege[hidden] { display: none; }
   .suche-vorschlaege li[data-idx] {
     min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -357,8 +381,11 @@
     .tb-suche-platz .suche-feld.suche-offen {
       position: fixed; z-index: 160; top: calc(var(--space-5) * 3); left: 0; right: 0; margin: 0 auto;
       width: min(40rem, calc(100vw - 2 * var(--space-5)));
-      border-radius: var(--radius-kachel); background: var(--white); box-shadow: var(--schatten-aufklapp);
     }
+    /* GESTALTUNG-ELEMENT:suchpalette — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .tb-suche-platz .suche-feld.suche-offen, .vd-palette { width: var(--mass-palette); background: var(--white); border-radius: var(--radius-8); box-shadow: var(--schatten-dialog); }
+    /* Die Breite bleibt im Kern: 40rem wie die Art, aber nie breiter als der Schirm abzüglich Rand (Probe U8a). */
+    .tb-suche-platz .suche-feld.suche-offen { width: min(40rem, calc(100vw - 2 * var(--space-5))); }
     .tb-suche-platz .suche-feld.suche-offen::before {
       content: ""; position: fixed; inset: 0; z-index: -1; background: var(--schleier-modal);
     }
@@ -449,7 +476,7 @@
 
   .btn, .vd-knopf--haupt { display: inline-flex; align-items: center; gap: var(--space-2); }
   /* GESTALTUNG-ELEMENT:knopf-haupt — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
-  .btn, .vd-knopf--haupt, .vd-knopf--neben { background: var(--salbei-dunkel); color: var(--auf-akzent); border: 1px solid var(--salbei-dunkel); border-radius: var(--radius-5); padding: var(--abstand-1-5) var(--abstand-3); font-size: var(--fs-role-text); min-height: var(--ziel); font-weight: var(--fw-medium); }
+  .btn, .vd-knopf--haupt, .vd-knopf--neben { background: var(--salbei-dunkel); color: var(--auf-akzent); border: 1px solid var(--salbei-dunkel); border-radius: var(--radius-5); padding: var(--abstand-1-5) var(--abstand-3); font-size: var(--fs-role-text); min-height: var(--treffer-knopf); font-weight: var(--fw-medium); }
   .btn:hover { background: var(--btn-hover); }   /* Kontrast-Klasse: war --salbei-mid, heller als die Ruhefläche, Schrift 3,15:1 */
   /* GESTALTUNG-ELEMENT:knopf-neben — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
   :is(.btn-sek, .btn[data-doku-neu-add]), .vd-knopf--neben { background: var(--white); color: var(--ink); border: 1px solid var(--line); }
@@ -465,9 +492,9 @@
      spezifischere Regel oben gewinnt. Ziel-Größe ≥ 44px bleibt (ältere Zielgruppe). */
   .btn-vertretung { background: transparent; color: var(--vm-akzent-stark); border: 2px solid var(--vm-linie); }
   .btn-vertretung:hover { background: color-mix(in srgb, var(--vm-linie) 14%, transparent); }
-  .btn-klein { padding: var(--space-2) var(--space-4); font-size: var(--fs-role-hilfe); min-height: 44px; }
+  .btn-klein { padding: var(--space-2) var(--space-4); font-size: var(--fs-role-hilfe); min-height: var(--treffer-knopf); }
   .btn-dezent { background: none; border: none; color: var(--ink2); font-size: var(--fs-role-hilfe);
-    text-decoration: underline; padding: var(--space-2) 0; min-height: 44px; }
+    text-decoration: underline; padding: var(--space-2) 0; min-height: var(--treffer-knopf); }
   .btn-dezent:hover { color: var(--vm-chrome); }
   .verwaltete-sicht .btn-sek { color: var(--vm-chrome); border-color: var(--vm-chrome); }
   .verwaltete-sicht .btn-sek:hover { background: var(--btn-sek-hover); }
@@ -501,6 +528,11 @@
     font-size: var(--fs-role-text); font-weight: var(--fw-bold); letter-spacing: var(--ls-depot-name); text-transform: none;
     overflow-wrap: anywhere; }
   .sd-kopf .sd-kopf-name .leer { color: inherit; opacity: 0.85; }
+  /* Sub-Depots: Aufbau, der vorher als style= im Kern stand (Design-Gegenlesung 30.11.2026: Aufbau ohne Art, Abstände als Token) */
+  .sd-bildzeile { display: flex; justify-content: space-between; max-width: 720px; margin: var(--space-2) auto var(--space-6); font-size: var(--fs-role-hilfe); color: var(--ink2); text-align: center; }
+  .sd-gedimmt { opacity: 0.55; }
+  .sd-knopfreihe { margin-top: var(--space-3); display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
+  label[for="shl-url"] { display: block; margin-top: var(--space-3); }
   /* D47 (2026-06-10) — ZURÜCKGENOMMEN, U2-ADR-236 (03.09.2026): der Primär-Button war absichtlich
      mit der Sub-Depot-Farbe GEFÜLLT. Nicht falsch entschieden — von der allgemeinen Fläche→Rand-
      Regel (27.08.2026, Bruch C) überholt, die bei den Sub-Depots selbst nie nachgezogen wurde.
@@ -513,7 +545,7 @@
   html.dark-mode .btn-dezent { color: var(--dezent-nacht); }
 
   /* ── App-Hülle ────────────────────────────────────────────────── */
-  #app { display: none; grid-template-columns: 268px 1fr; grid-template-rows: 56px 1fr; height: 100vh; }
+  #app { display: none; grid-template-columns: 268px 1fr; grid-template-rows: var(--mass-kopfleiste) 1fr; height: 100vh; }
   #app.an { display: grid; }
   .topbar {
     /* U2-ADR-297 (05.09.2026): Fall 2 — ein Produkt mit Vor-Depot-Konfiguration füllt die
@@ -530,6 +562,10 @@
        dann darüber, „Sicherungskopie erstellen“ war nicht klickbar. Dieselbe Ebene wie auf dem Handy (sticky, 95). */
     position: relative; z-index: 95;
   }
+  /* Fläche und Schrift der Elementart kopfleiste: eine Marken-Kopfzeile (U2-ADR-297) setzt sie, sonst weiß mit Tinte. */
+  :root { --kopf-flaeche: var(--vd-branding-topbar-primaer, var(--white)); --kopf-text: var(--vd-branding-topbar-text, var(--ink)); }
+  /* GESTALTUNG-ELEMENT:kopfleiste — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  html:not(.high-contrast) #app:not(.modus-vollmacht) .topbar, .vd-kopfleiste { background: var(--kopf-flaeche); color: var(--kopf-text); border-bottom: 1px solid var(--line); box-shadow: none; }
   /* Logo (Struktur-Spec §3): Bildmarke auf cremefarbenem Plättchen + Wortzug. Ganzes Element = Home-Klick. */
   .topbar .marke { display: inline-flex; align-items: center; gap: var(--space-2);
     background: none; border: none; cursor: pointer; padding: var(--space-1) var(--space-2);
@@ -558,9 +594,12 @@
      (das würde mit dem Sub-Depot-Akzent mitziehen). Das eingehängte Depot nennt die Kontextzeile
      (#sub-kontextzeile). */
   .depot-pille { display: inline-flex; align-items: center; gap: var(--space-2);
-    background: color-mix(in srgb, var(--auf-akzent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--auf-akzent) 25%, transparent);
-    border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3);
-    font-size: var(--fs-role-hilfe); color: var(--auf-akzent); cursor: pointer; white-space: nowrap; }
+    font-size: var(--fs-role-hilfe); cursor: pointer; white-space: nowrap; }
+  /* GESTALTUNG-ELEMENT:depot-pille — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .depot-pille, .vd-depot-pille { min-height: var(--feld-hoehe); border: 1px solid var(--line); border-radius: var(--radius-rund); padding: 0 var(--abstand-3); background: var(--white); }
+  /* Im Hochkontrast bleibt die Kopfleiste dunkel; die Pille bleibt dort durchscheinend mit heller Schrift wie vor der Art
+     (Kampagne Ebene 4, Kontrast). Profil Dummy nimmt Hochkontrast ebenso aus. */
+  html.high-contrast .depot-pille { background: color-mix(in srgb, var(--auf-akzent) 12%, transparent); border-color: color-mix(in srgb, var(--auf-akzent) 25%, transparent); color: var(--auf-akzent); }
   /* Hier stand `min-height: 24px` bis zum 15.08.2026 (A247, Glied 1). Der Wert war TOT: die
      A47-Sammelregel weiter unten (`.a11y-btn, .btn-mini, … .depot-pille, … { min-width: 44px;
      min-height: 44px }`) hat dieselbe Spezifität und steht später, gewinnt also. Gemessen statt
@@ -680,6 +719,8 @@
      Derselbe --akzent-papier-Mechanismus wie .nav-item.aktiv, hier auf die ganze Navigation
      erweitert statt nur den aktiven Eintrag. */
   .sidebar { background: var(--papier-bereich); color: var(--ink); padding: var(--space-4) 0; overflow-y: auto; border-right: 1px solid var(--line); border-left: var(--akzent-rand) solid var(--akzent-papier); }
+  /* GESTALTUNG-ELEMENT:seitenleiste — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  html:not(.high-contrast) #app:not(.modus-vollmacht) #sidebar, .vd-seitenleiste { background: var(--flaeche-neutral); border-right: 1px solid var(--line); }
   /* Gesamtbild-UX-Konzept, Abschnitt A (27.08.2026): Gewicht 500 + Sperrung 0.09em (statt 0.07em)
      ergänzt — Ebene 0 (Rubrik) muss sich von Ebene 1 (Cluster, jetzt fett) klar absetzen. */
   .sidebar .gruppe-titel { font-size: var(--fs-role-hilfe); font-weight: var(--fw-medium); text-transform: var(--label-schreibung); letter-spacing: var(--ls-label-nav); color: var(--ink3); padding: 6px var(--space-5) var(--abstand-1); }   /* --ink3 auf --papier-bereich: 4,75:1 hell / 6,42:1 Nacht / 15,13:1 Hochkontrast */
@@ -821,8 +862,10 @@
        blieb. min-height traegt die Grenze jetzt ausdruecklich; align-items:center oben
        haelt den Inhalt vertikal mittig, auch wenn min-height den Kasten ueber den
        Inhalt hinaus streckt. box-sizing:border-box (global) heisst: die 44px meinen die
-       Aussenkante, nicht den Inhaltskasten. */
-    min-height: 44px;
+       Aussenkante, nicht den Inhaltskasten.
+       Bildblatt 25.11.2026, B 6: am Rechner nach dem Dummy (Navigationszeile rund 32 px), am Handy und mit dem Finger 44 px —
+       der Wert steht als --treffer-zeile in der Definition (tools/erscheinung/definition.json, grundwerte.treffer). */
+    min-height: var(--treffer-zeile);
   }
   .nav-item:hover { background: var(--flaeche-hover); }
   /* Gesamtbild-UX-Konzept, Leitgrammatik (27.08.2026, gilt A–C): „aktiv/relevant" trägt überall
@@ -840,6 +883,8 @@
      Akzentträger (dieselbe Trennung wie überall sonst: Text auf hellem Grund bleibt --ink-nah,
      nur Rand/Fläche tragen den Kontext-Akzent). */
   .nav-item.aktiv { border-left-color: var(--akzent-papier); color: var(--salbei-dunkel); font-weight: var(--fw-semibold); }
+  /* GESTALTUNG-ELEMENT:seitenleisten-zeile-aktiv — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  html:not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv, .vd-seitenleisten-zeile--aktiv { background: var(--white); color: var(--ink); box-shadow: var(--schatten-ring); border-left-color: transparent; font-weight: var(--fw-semibold); border-radius: var(--radius-md); }
   .nav-item .ico { flex: 0 0 auto; opacity: 0.9; }
   /* Zahl am Bereich in der Seitenleiste (U-3, Umbau nach dem Desktop-Dummy): rechtsbündig, leise. */
   .nav-item .z { margin-left: auto; font-size: var(--fs-role-hilfe); color: var(--ink2); font-variant-numeric: tabular-nums; }
@@ -851,14 +896,18 @@
   .sidebar .nav-label-bild { min-width: 0; max-width: 100%; height: auto; }
   .sidebar .nav-label .nav-label-wer { color: var(--fuss-schrift); font-size: var(--fs-role-hilfe); }
   /* Seite „Einlesen“ (Umbau U-6): Ablagefläche mit gestricheltem Rand; Erkannt-Zeile über der Vorschau. */
-  .einlesen-ablage { margin: var(--space-4) 0; padding: var(--space-5) var(--space-4); border: 2px dashed var(--line); border-radius: var(--radius-md); text-align: center; }
+  .einlesen-ablage { margin: var(--space-4) 0; text-align: center; }
+  /* GESTALTUNG-ELEMENT:ablage — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .einlesen-ablage, .vd-ablage { border: 2px dashed var(--salbei-rand); border-radius: var(--radius-8); background: var(--white); padding: var(--abstand-5-5); color: var(--ink2); }
   .einlesen-ablage.ueber { border-color: var(--akzent); }
   .einlesen-zeile { margin: 0 0 var(--space-4); }
   .einlesen-erkannt { margin: 0 0 var(--space-3); padding: 0 0 var(--space-3); border-bottom: 1px solid var(--line); }
   /* Übersicht (Umbau U-3): Abschnitte mit Kopf, Karten mit Zeilen, Anlass-Kacheln im Raster, unten „Zuletzt geändert“ neben der Karte für den Ernstfall; Punkt an „Übersicht“. */
   .uebersicht-abschnitt { margin: var(--space-5) 0 0; }
   .uebersicht-kopf { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
-  .uebersicht-kopf h2 { margin: 0; font-size: var(--fs-role-abschnitt); }
+  .uebersicht-kopf h2 { margin: 0; }
+  /* GESTALTUNG-ELEMENT:ueberschrift-2 — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .uebersicht-kopf h2, .vd-h2 { font-size: var(--fs-role-abschnitt); font-weight: var(--fw-semibold); color: var(--ink); }
   .uebersicht-kopf .btn-text { margin-left: auto; }
   .uebersicht-karte { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--white); }
   .uebersicht-zeile { display: flex; align-items: center; gap: var(--space-3); width: 100%; padding: var(--space-3) var(--space-4); border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); text-align: left; font: inherit; }
@@ -875,12 +924,20 @@
   .uebersicht-quelle { width: 24px; height: 24px; border-radius: var(--radius-sm); }
   /* Eigene Angabe: das Feld bleibt für die Bündigkeit, ohne Zeichen und ohne Fläche (Entscheidung 17.11.2026). */
   .uebersicht-quelle:empty { background: transparent; }
-  .uebersicht-marke { display: inline-flex; align-items: center; padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: var(--fs-role-hilfe); font-weight: var(--fw-semibold); background: var(--salbei-light); color: var(--salbei-dunkel); }
-  .uebersicht-marke.warten { background: var(--flaeche-hinweis); color: var(--ink); }
+  .uebersicht-marke { display: inline-flex; align-items: center; font-weight: var(--fw-semibold); }
+  /* GESTALTUNG-ELEMENT:status-marke — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .uebersicht-marke, .vd-marke, .vd-marke--ok, .vd-marke--warten, .vd-marke--fehlt { font-size: var(--fs-role-hilfe); border-radius: var(--radius-rund); padding: var(--abstand-0-5) var(--abstand-2); background: var(--flaeche-neutral); color: var(--ink3); }
+  /* GESTALTUNG-ELEMENT:status-marke-ok — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .uebersicht-marke:not(.warten), .vd-marke--ok { background: var(--salbei-light); color: var(--link); }
+  /* GESTALTUNG-ELEMENT:status-marke-warten — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .uebersicht-marke.warten, .vd-marke--warten { background: var(--flaeche-warnung); color: var(--warten-text); }
   .uebersicht-av.warten { background: var(--flaeche-hinweis); color: var(--ink); }   /* U-3b (D29): Zahl der wartenden Dateien wie die Marke daneben */
   .uebersicht-anlaesse { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-3); }
-  .uebersicht-kachel { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--white); color: var(--ink); text-align: left; font: inherit; }
-  .uebersicht-kachel:hover { background: var(--flaeche-hover); }
+  .uebersicht-kachel { display: flex; flex-direction: column; gap: var(--space-1); color: var(--ink); text-align: left; font: inherit; }
+  /* GESTALTUNG-ELEMENT:kachel — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .uebersicht-kachel, .vd-kachel { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-6); padding: var(--abstand-3-5); min-height: var(--mass-kachel); cursor: pointer; }
+  /* GESTALTUNG-ELEMENT:kachel-darueber — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .uebersicht-kachel:hover, .vd-kachel:hover { border-color: var(--salbei-rand); box-shadow: var(--schatten-ebene); }
   .uebersicht-unten { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-5); }
   .uebersicht-unten > .uebersicht-abschnitt:only-child { grid-column: 1 / -1; }
   .uebersicht-akut { padding: var(--space-3) var(--space-4); }
@@ -1148,6 +1205,38 @@
   /* U2-ADR-024: dezente Fuß-Notiz unter der Mappe (oben abgesetzt, gedämpft) statt prominente Zahl. */
   .mappe-groesse-fuss { color: var(--ink2); font-size: var(--fs-role-hilfe); margin: var(--space-5) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line); opacity: 0.85; }
   .mappe-liste { display: flex; flex-direction: column; gap: var(--space-2); }
+  /* Liste „Dokumente“ und Reihe im Bereich (Wagen D2, Tafeln 4 und 9, 30.11.2026). Die Zeilen tragen die Mappe-Klassen dazu. */
+  .dok-liste-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-3); }
+  .dok-liste-chip { cursor: pointer; color: var(--ink2); }
+  .dok-liste-chip.an { background: var(--salbei-dunkel); border-color: var(--salbei-dunkel); color: var(--white); }
+  .dok-liste-gruppe { font-size: var(--fs-role-hilfe); font-weight: var(--fw-semibold); color: var(--ink3);
+    text-transform: var(--label-schreibung); margin: var(--space-4) 0 var(--space-2); }   /* Versalien nur über das Erscheinungsbild (heute: uppercase, Dummy: none) */
+  .dok-liste-zeile { align-items: center; }
+  .dok-liste-symbol { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; padding: var(--space-2);
+    color: var(--salbei-dunkel); background: var(--salbei-light); border-radius: var(--radius-klein); }
+  .dok-liste-pfeil { margin-left: auto; color: var(--ink3); display: inline-flex; }
+  .dok-liste-meta { display: flex; align-items: center; gap: var(--space-1); }
+  .dok-liste-punkt { flex: 0 0 auto; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); }
+  .dok-liste-punkt-rot { background: var(--ampel-rot); }
+  .dok-liste-punkt-gelb { background: var(--ampel-gelb); }
+  html.high-contrast .dok-liste-punkt-rot { background: var(--ampel-rot-hc); }
+  html.high-contrast .dok-liste-punkt-gelb { background: var(--ampel-gelb-hc); }
+  .dok-liste-ort-ico { display: inline-flex; color: var(--salbei-dunkel); }
+  .dok-liste-karte-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+  .dok-liste-karte-kopf .btn-dezent { color: var(--salbei-dunkel); font-weight: var(--fw-semibold); }
+  .dok-liste-reihe { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .dok-liste-kachel { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); width: calc(var(--space-8) + var(--space-5)); cursor: pointer;
+    background: none; border: none; padding: 0; font: inherit; color: var(--ink); text-align: center; }
+  .dok-liste-kachel-bild { display: flex; align-items: center; justify-content: center; width: 100%; height: calc(var(--space-8) + var(--space-6));
+    background: var(--salbei-light); color: var(--salbei-dunkel); border-radius: var(--radius-klein); }
+  .dok-liste-kachel-name { font-size: var(--fs-role-hilfe); hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+  .dok-liste-plus { justify-content: flex-start; }
+  .dok-liste-karte-titel { margin: 0; }
+  .dok-liste-karte-kopf { margin: 0 0 var(--space-3); }
+  .dok-liste-chip-trenner { width: var(--space-3); }
+  .dok-liste-kachel .dok-liste-symbol { background: none; }
+  html.dark-mode .dok-liste-symbol, html.dark-mode .dok-liste-kachel-bild, html.dark-mode .dok-liste-plus { color: var(--salbei-nacht); }
+  html.dark-mode .dok-liste-chip.an { background: var(--salbei-nacht); border-color: var(--salbei-nacht); color: var(--cream); }
   .mappe-eintrag { display: flex; align-items: flex-start; gap: var(--space-3);
     background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md);
     padding: var(--space-3) var(--space-4); }
@@ -1182,8 +1271,12 @@
   /* Herausgegeben (U-10, Dummy D64): eine Tabelle Wann | An | Was | Format | Ansehen. Am Telefon läuft sie quer im eigenen Kasten. */
   #uebergabe-liste-host { overflow-x: auto; }
   .uebergabe-tabelle { border-collapse: collapse; width: 100%; font-size: var(--fs-role-text); }
-  .uebergabe-tabelle th { text-align: left; font-size: var(--fs-role-label); font-weight: var(--fw-semibold); color: var(--ink2); padding: var(--abstand-2) var(--abstand-3); border-bottom: 1px solid var(--line); }
-  .uebergabe-tabelle td { padding: var(--abstand-3); border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--ink); }
+  .uebergabe-tabelle th { text-align: left; }
+  /* GESTALTUNG-ELEMENT:tabelle-kopf — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .uebergabe-tabelle th, .vd-tabelle-kopf { font-size: var(--fs-role-hilfe); font-weight: var(--fw-semibold); color: var(--ink2); padding: var(--abstand-2-5) var(--abstand-4); border-bottom: 1px solid var(--line); }
+  .uebergabe-tabelle td { vertical-align: middle; color: var(--ink); }
+  /* GESTALTUNG-ELEMENT:tabelle-zelle — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .uebergabe-tabelle td, .vd-tabelle-zelle { padding: var(--abstand-2-5) var(--abstand-4); border-bottom: 1px solid var(--line-feiner); }
   .uebergabe-tabelle .uebergabe-wann, .uebergabe-tabelle .uebergabe-format { color: var(--ink2); white-space: nowrap; }
   .uebergabe-tabelle .uebergabe-ansehen { text-align: right; }
   /* S-7c: im schmalen Umbruch (bis 767 px) wird jede Zeile eine Karte. Der Spaltenname steht als eigenes Element über dem Wert (die Stil-Regeln
@@ -1207,6 +1300,12 @@
   .mappe-detail-felder dd { margin: 0; }
   .uebergabe-detail dt { color: var(--ink2); font-size: var(--fs-role-label); margin: var(--abstand-2) 0 0; }
   .uebergabe-detail dd { margin: 0; }
+  /* Struktur je Sektion (Nachtrag U2-ADR-076, 02.11.2026): Einträge bündig unter der Überschrift, ohne Aufzählungspunkt; Kopfzeile gedämpft;
+     das Narrativ im Aufklapper eingerückt. */
+  .mappe-narrativ .fhir-struktur-liste { list-style: none; margin: 0 0 var(--space-2); padding: 0; }
+  .mappe-narrativ .fhir-struktur-liste li { margin: 0 0 var(--abstand-1-5); }
+  .mappe-narrativ .fhir-kopf { color: var(--ink3); margin: 0 0 var(--space-2); }
+  .mappe-narrativ .doku-mehr > .fhir-narrativ-inhalt { padding-left: var(--space-4); }
   /* Upload-Modal (Schritt 3) */
   .mappe-vorschau { display: block; max-width: 100%; max-height: 220px; border-radius: var(--radius-md); border: 1px solid var(--line); margin: 0 0 var(--space-4); object-fit: contain; }
   .mappe-bereich-wahl { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); }
@@ -1215,6 +1314,25 @@
   .mappe-bereich-opt.aktiv { background: var(--salbei-dunkel); color: var(--auf-akzent); border-color: var(--salbei-dunkel); }
   .mappe-sensibel-zeile { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-role-hilfe); color: var(--ink2); margin-bottom: var(--space-2); }
   .mappe-sensibel-zeile input { width: auto; margin: 0; }
+  /* Mappe M1 (14.11.2026): viele Unterlagen in einem Zug — eine Zeile je Datei, darunter die nicht abgelegten; die Mappe als Ziehfläche. */
+  .mappe-mehrere-liste { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+  .mappe-mehrere-zeile, .mappe-mehrere-abgewiesen { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3);
+    border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .mappe-mehrere-zeile[hidden] { display: none; }
+  .mappe-mehrere-bild { flex: none; width: 48px; height: 48px; border-radius: var(--radius-sm); object-fit: cover; }
+  .mappe-mehrere-symbol { display: inline-flex; align-items: center; justify-content: center; background: var(--salbei-light); color: var(--ink2); }
+  .mappe-mehrere-angaben { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+  .mappe-mehrere-name { margin: 0; font-size: var(--fs-role-hilfe); color: var(--ink2); overflow-wrap: anywhere; }
+  .mappe-mehrere-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+  /* gegen `.modal label` (block) und `.modal input` (volle Breite, Polster, Abstand unten): das Kästchen steht klein neben „sensibel“,
+     Beschriftung und Bereich ohne Abstand darunter, die Lücke trägt das gap der Zeile. */
+  .modal .mappe-mehrere-wahl .mappe-sensibel-zeile { display: flex; margin: 0; }
+  .modal .mappe-mehrere-wahl .mappe-sensibel-zeile input { flex: none; margin: 0; padding: 0; min-height: 0; }
+  .modal .mappe-mehrere-angaben .mappe-mehrere-besch, .modal .mappe-mehrere-angaben .mappe-mehrere-bereich { margin: 0; }
+  .mappe-mehrere-abgewiesen { flex-direction: column; gap: var(--space-1); }
+  .mappe-mehrere-abgewiesen .einst-hint { margin: 0; }
+  .mappe-mehrere-abgewiesen-titel { margin: 0 0 var(--space-2); font-weight: var(--fw-semibold); color: var(--ink); }
+  .mappe-ziehen-aktiv { outline: 2px dashed var(--salbei-dunkel); outline-offset: var(--space-2); border-radius: var(--radius-md); }
   /* ref:mappe-Lese-Anzeige (Schritt 4) */
   .mappe-ref { display: inline-flex; align-items: center; gap: var(--space-2); }
   .mappe-ref-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); }
@@ -1231,15 +1349,11 @@
      weiterhin `<h2>` (Prüftermine, Mappe, Übergabe-Protokoll u. a., keine Bereichs-Sichten im
      Sinn des Befunds) — dieselbe Formatierung für beide, damit keine der beiden Gruppen ihre
      Schrift/Farbe/Abstand verliert. */
-  .bereich-kopf h1, .bereich-kopf h2 { font-family: var(--font-inter); font-weight: var(--fw-semibold); letter-spacing: var(--ls-titel); color: var(--salbei-dunkel); margin: 0; font-size: var(--fs-role-titel); line-height: 1.2; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .bereich-kopf h1, .bereich-kopf h2 { letter-spacing: var(--ls-titel); margin: 0; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   /* GESTALTUNG-ELEMENT:ueberschrift-1 — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
-  .vd-h1 { font-family: var(--font-inter); font-weight: var(--fw-titel); line-height: var(--zh-titel); color: var(--ink); font-size: var(--fs-role-titel); }
-  /* GESTALTUNG-ELEMENT:ueberschrift-2 — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
-  .vd-h2 { font-size: var(--fs-role-abschnitt); font-weight: var(--fw-semibold); color: var(--ink); }
+  .bereich-kopf h1, .bereich-kopf h2, .vd-h1 { font-family: var(--font-inter); font-weight: var(--fw-titel); line-height: var(--zh-titel); color: var(--ink); font-size: var(--fs-role-titel); }
   /* GESTALTUNG-ELEMENT:ueberschrift-3 — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
-  .vd-h3 { font-size: var(--fs-role-gruppe); font-weight: var(--fw-semibold); color: var(--ink); }
-  /* GESTALTUNG-ELEMENT:fliesstext — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
-  .vd-text { font-size: var(--fs-role-text); font-weight: var(--fw-regular); color: var(--ink); line-height: var(--zh-text); }
+  .geruest-gruppe-titel, .vd-h3 { font-size: var(--fs-role-gruppe); font-weight: var(--fw-semibold); color: var(--ink); }
   /* fokusAufBereichsUeberschrift() setzt den Fokus programmatisch (tabindex="-1") nach jedem
      Sektor-Wechsel — sichtbarer Ring, damit auch sehende Tastatur-Nutzerinnen den Wechsel
      bemerken, nicht nur Screenreader. BEWUSST `:focus`, nicht `:focus-visible` (anders als die
@@ -1276,9 +1390,13 @@
   .bereich-liste-zahl { font-weight: var(--fw-regular); color: var(--ink2); font-variant-numeric: tabular-nums; }
   .bereich-liste-zeilen { list-style: none; margin: 0; padding: 0; }
   .bereich-liste-zeilen li + li { border-top: 1px solid var(--line); }
-  .bereich-liste-zeile { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); width: 100%; text-align: left; background: none; border: 0; padding: var(--space-3) var(--space-4); font: inherit; color: var(--ink); cursor: pointer; }
+  .bereich-liste-zeile { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); width: 100%; text-align: left; background: none; border: 0; font: inherit; color: var(--ink); cursor: pointer; }
+  /* GESTALTUNG-ELEMENT:handy-liste-zeile — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .bereich-liste-zeile, .vd-bliste-zeile { min-height: var(--mass-zeile-schmal); border-bottom: 1px solid var(--line); padding: 0 var(--abstand-4); }
   .bereich-liste-zeile:hover { background: var(--flaeche-neutral); }
-  .bereich-liste-zeile[aria-current="true"] { background: var(--salbei-light); }
+  /* Auswahl: weiße Karte mit Rahmen ringsum, wie die Rubrik in der Seitenleiste und die Navigationszeile (Bildblatt 25.11.2026 nach dem Dummy; vorher Kante in Salbei dunkel, Entscheidung 24.11.2026, Fassung A). */
+  .bereich-liste-zeile[aria-current="true"] { background: var(--white); box-shadow: 0 0 0 1px var(--line); border-radius: var(--radius-md); font-weight: var(--fw-semibold); }
+  .bereich-liste-stand { font-size: var(--fs-role-hilfe); color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .bereich-liste-titel { font-size: var(--fs-role-text); font-weight: var(--fw-semibold); }
   .bereich-liste-inhalt { font-size: var(--fs-role-hilfe); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .bereich-detail > .sektion:not([data-rubrik-offen]) { display: none; }
@@ -1288,6 +1406,27 @@
   /* Dazu fällt der Rahmen des Abschnitts um die Karte weg — auch gegen den Profil-Rahmen `#app .sektion` (dummy.css), der die Abflachung unten gleich stark und später überschreibt. */
   html #app .eintragebereich .bereich-detail > .sektion:has(.feldgruppen-karte[data-rubrik-offen]) { background: none; border: 0; box-shadow: none; padding: 0; margin-top: 0; }
   @media (max-width: 767px) { .eintragebereich { grid-template-columns: minmax(0, 1fr); } }
+  /* AP 3 Bereichsseite, Variante 1 (Entscheidung 24.11.2026): ab 768 px stehen die Rubriken in der Seitenleiste unter dem offenen Bereich
+     (.nav-rubriken, _seitenleisteRubrikenZeichnen); die Liste im Inhalt und das Inhaltsverzeichnis darüber entfallen, die gewählte Rubrik
+     steht in voller Breite. Am Handy bleibt die Liste mit Stand der Einstieg, die Unterliste der Seitenleiste entfällt dort. */
+  @media (min-width: 768px) {
+    .eintragebereich { grid-template-columns: minmax(0, 1fr); }
+    .eintragebereich > .bereich-liste { display: none; }
+    .content-narrow:has(> .eintragebereich) > .toc { display: none; }
+  }
+  /* Bildblatt 25.11.2026 (Dummy 13.11.): die Rubriken tragen dieselbe Formatvorlage wie die Navigationszeile, die gewählte als weiße Karte mit Rahmen ringsum (#sidebar .nav-item.aktiv in stil/dummy.css), ohne Strich links; Höhe am Rechner --treffer-zeile, am Handy --treffer (B 6). */
+  .nav-rubriken { list-style: none; margin: var(--space-1) 0 var(--space-2) var(--space-5); padding: 0; }
+  .nav-rubrik { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%; text-align: left; background: none; border: 0; border-radius: var(--radius-md); padding: var(--abstand-1-5) var(--abstand-2-5); font: inherit; cursor: pointer; }
+  /* GESTALTUNG-ELEMENT:abschnitt-zeile — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .nav-rubrik, .vd-abschnitt-zeile { min-height: var(--mass-zeile-klein); font-size: var(--fs-role-label); color: var(--ink); }
+  .nav-rubrik:hover { background: var(--flaeche-hover); }
+  .nav-rubrik[aria-current="true"] { background: var(--white); color: var(--ink); }
+  /* GESTALTUNG-ELEMENT:abschnitt-zeile-aktiv — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .nav-rubrik[aria-current="true"], .vd-abschnitt-zeile[aria-current="true"] { box-shadow: var(--schatten-linie-aktiv); font-weight: var(--fw-semibold); }
+  /* Titel bricht um, der Stand bleibt ganz stehen: nichts in der Seitenleiste wird abgeschnitten. */
+  .nav-rubrik-titel { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .nav-rubrik-stand { font-size: var(--fs-role-hilfe); font-weight: var(--fw-regular); color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; flex: 0 0 auto; }
+  @media (max-width: 767px) { .nav-rubriken { display: none; } }
   /* U-4 (D46/H04): am Handy erst die Liste, dann das Detail mit Zurück */
   .bereich-detail-zurueck { display: none; }
   .bereich-detail-zurueck .ico svg { transform: scaleX(-1); }
@@ -1295,9 +1434,12 @@
     .eintragebereich:not([data-detail-offen]) > .bereich-detail { display: none; }
     .eintragebereich[data-detail-offen] > .bereich-liste { display: none; }
     .bereich-liste-zeile { min-height: calc(var(--treffer) + var(--space-2)); flex-direction: row; align-items: center; gap: var(--space-3); }
-    .bereich-liste-titel { flex-shrink: 0; }
+    /* Titel und Unterzeile teilen sich die Zeile und brechen zwischen Wörtern um. Ein langes Wort trennt die Silbentrennung der Sprache
+       (lang am Dokument), nicht ein Bruch an beliebiger Stelle („Ausweisdokume|nte“, 02.12.2026). Probe: tests/bereichsliste-umbruch-wort.test.js. */
+    .bereich-liste-titel { flex: 0 1 auto; }
     /* Am Handy bricht die Unterzeile um, statt mit Auslassungspunkten abzubrechen („Art der Buchführun…“). */
-    .bereich-liste-inhalt { margin-left: auto; text-align: right; color: var(--ink2); min-width: 0; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+    .bereich-liste-titel + .bereich-liste-stand { margin-left: auto; }
+    .bereich-liste-inhalt { margin-left: auto; text-align: right; color: var(--ink2); flex: 0 1 auto; white-space: normal; overflow: visible; overflow-wrap: break-word; hyphens: auto; }
     .bereich-detail-zurueck { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--treffer); border: 0; background: none; color: var(--ink); padding: 0 var(--space-2) 0 0; font: inherit; font-weight: var(--fw-semibold); cursor: pointer; margin: 0 0 var(--space-2); }
   }
   /* U-4 Schritt 2 (Dummy): das Detail ist flach. Der Abschnitt um die offene Rubrik trägt keinen eigenen Rand und keinen Schatten,
@@ -1307,8 +1449,16 @@
   html #app .eintragebereich .bereich-detail > .sektion { background: none; border: 0; box-shadow: none; padding: 0; margin-top: 0; }
   html:not(.high-contrast) #app .eintragebereich .bereich-detail .feldgruppen-karte { border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: none; }
   html.high-contrast #app .eintragebereich .bereich-detail .feldgruppen-karte { box-shadow: none; }
+  /* Kartenrand (Entscheid 02.12.2026, Bilder bei 1440 px): ein Abschnitt, der selbst als Karte steht (Personenliste in „Meine Menschen“,
+     „Auch in anderen Bereichen hinterlegt“, „Dokumente in diesem Bereich“), trägt denselben Innenabstand wie die Karte einer Rubrik.
+     Salbei mit Glas legt .sektion ohne Seitenabstand an, das Profil des Dummys zeichnet Fläche und Rand wieder (#app .sektion), den
+     Abstand nicht: Text und Knöpfe lagen am Rand. Ein Abschnitt um eine Rubrik-Karte bleibt ohne Abstand, die Karte trägt ihn selbst.
+     Probe: tests/an-kartenrand-felder.test.js. */
+  html:not(.high-contrast) #app .content .sektion:not(:has(.feldgruppen-karte)) { padding: var(--abstand-gruppe-innen, var(--space-5)); }
   /* Anlass als Aufgabenliste (U-5 Schritt 1): links „Dazu gehört“ mit Haken, rechts der Kasten „Herausgeben“; schmal untereinander. */
   .anlass-brotkrumen { margin: 0 0 var(--space-2); }
+  /* GESTALTUNG-ELEMENT:weg — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .anlass-brotkrumen, .vd-weg { font-size: var(--fs-role-hilfe); color: var(--ink2); }
   .anlass-raster { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; margin: 0 0 var(--space-5); }
   .anlass-teil-titel { margin-top: 0; }
   .anlass-aufgaben { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
@@ -1380,7 +1530,9 @@
   .toc-liste a:hover { background: color-mix(in srgb, var(--salbei-light) 70%, var(--salbei-mid)); }
   /* U2-ADR-009: aufklappbarer „mehr"-Block für Modul-Felder; eingebaut und template-gestellt nutzen dasselbe Render-Ziel. */
   .mehr-block { margin-top: var(--space-3); }
-  .mehr-block > summary { cursor: pointer; color: var(--ink2); font-size: var(--fs-role-hilfe); padding: var(--space-2) 0; list-style: none; }
+  .mehr-block > summary { padding: var(--space-2) 0; list-style: none; }
+  /* GESTALTUNG-ELEMENT:aufklapper — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .mehr-block > summary, .vd-aufklapper { color: var(--link); font-size: var(--fs-role-knopf); min-height: var(--treffer); cursor: pointer; }
   .mehr-block > summary::-webkit-details-marker { display: none; }
   .mehr-block > summary::before { content: "▸ "; color: var(--ink3); }
   .mehr-block[open] > summary::before { content: "▾ "; }
@@ -1435,6 +1587,10 @@
   .gueltigkeit-zeile--eingebettet { grid-column: -2 / -1; margin-left: 0; padding-left: 0; border-left: 0; }
   /* Einleitungen und Hinweise stehen aufrecht (Zielbild S4, Abnahme v979 Nr. 9); auch die Handschrift-Anleitung im Notfallblatt (.nfb-hand) steht aufrecht, als Leiste. */
   .sektion-hint { color: var(--ink2); font-size: var(--fs-role-hilfe); font-style: normal; margin: 0 0 var(--space-3); }
+  /* P03-ABSTAND (04.11.2026): zwischen zwei Auszugskarten deutlich mehr Luft als zwischen ihren Knöpfen, sonst gehört der Titel der
+     nächsten Karte optisch zur Karte darüber. Ebenso vor der Zwischenüberschrift und nach der letzten Karte. */
+  .auszug-karte + .auszug-karte, .auszug-karte + .auszug-persoenlich-titel { margin-top: var(--space-5); }
+  .auszug-karte:last-child { margin-bottom: var(--space-5); }
   /* Pflichtfeld-Markierung: dezenter Stern; Pflicht ist die Ausnahme, kein Block-Symbol. */
   .feld-pflicht-marker { color: var(--ink3); margin-left: var(--space-1); }
   /* UX-Spec VII: Pausen-Erlaubnis als Abschluss-Zeile pro Bereich. */
@@ -1445,9 +1601,9 @@
   /* Bereich-Aktionsleiste — Bearbeiten/Fertig direkt oben, leicht zu finden. */
   .bereich-aktionen { display: flex; justify-content: flex-end; gap: var(--space-3); margin: 0 0 var(--space-4); }
   /* „Fertig"-Aktionsleiste (Bearbeiten-Modus, ganz unten): ruhiger Umriss-Knopf, inhaltsbreit
-     rechtsbündig. ≥44px Touch-Ziel bleibt garantiert. */
+     rechtsbündig. Höhe wie jeder Knopf (--treffer-knopf: am Rechner nach dem Dummy, am Handy und mit dem Finger 44 px). */
   .bereich-aktionen--fertig { margin-top: var(--space-5); }
-  .bereich-aktionen--fertig .btn { min-height: 44px; }
+  .bereich-aktionen--fertig .btn { min-height: var(--treffer-knopf); }
   /* Beispiel-Platzhalter in Inputs (UX-Spec V „weiche Einladungen") — dezent, kursiv, deutlich
      kleiner und blasser als die normale Schrift; verschwindet beim Tippen. */
   /* K4 Zug 3 (10.08.2026) — 50 Felddefinitionen laufen über EINEN Renderer und erscheinen ohne
@@ -1475,7 +1631,7 @@
      in --ink3 sah ein leeres Feld mit Beispiel („Lindenweg 4“) ausgefüllt aus. Zwei Drittel Wertfarbe auf der Feldfläche hält WCAG 1.4.3
      (hell ≥ 4,8:1); nachts reicht gut die Hälfte (≥ 4,9:1). Proben: tests/platzhalter-beispiel-vorsatz.test.js, tests/platzhalter-leer-sichtbar.test.js. */
   input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--ink) 65%, var(--feld-flaeche)); font-style: italic; font-size: inherit; opacity: 1; }
-  html.dark-mode input::placeholder, html.dark-mode textarea::placeholder { color: color-mix(in srgb, var(--ink) 55%, var(--feld-flaeche)); }
+  html.dark-mode input::placeholder, html.dark-mode textarea::placeholder { color: color-mix(in srgb, var(--ink) 50%, var(--feld-flaeche)); }
   /* Sektor-Einführungstext — die erste Stimme pro Bereich. Serife (Erzählung), dezent. */
   /* Untertitel unter dem Seitentitel: 17 px in text-2 (--ink2), nicht kursiv (Zielbild S4, Abnahme v979 Nr. 7; Zielbild Schrift, Rolle Einleitung). */
   .sektor-intro { color: var(--ink2); font-family: var(--font-inter); font-style: normal; font-size: var(--fs-role-einleitung); line-height: 1.5; margin: 0 0 var(--space-4); white-space: pre-line; }
@@ -1507,6 +1663,8 @@
      Knopf steht als letztes, alleinstehendes Kind direkt hier. Dasselbe Muster hatte .refm-add
      ("+ Person hinzufügen") schon gelöst; hier fehlte es noch. */
   [data-eintrag-hinzufuegen] { align-self: flex-start; }
+  /* GESTALTUNG-ELEMENT:hinzufuegen — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  [data-eintrag-hinzufuegen], .vd-plus { min-height: var(--mass-zeile-klein); border: 1px solid var(--feld-kante); border-radius: var(--radius-4); color: var(--salbei-dunkel); font-weight: var(--fw-semibold); font-size: var(--fs-role-label); background: var(--white); }
   /* Layout-Fix F1 (16.07.2026, Geräte-Abnahme): wächst in der Flex-Zeile, damit die Knöpfe
      rechts abgesetzt bleiben statt am Namen zu kleben; min-width:0 erlaubt sauberen Umbruch
      bei langen Namen statt Überlauf. */
@@ -1540,7 +1698,9 @@
      und Knopfgruppe, damit sie nicht aneinanderkleben ("Frau Schenk[Bearbeiten]"). */
   /* K1: mit .menschen-register .liste-eintrag zusammengelegt (dieselbe Begründung wie oben bei
      .liste-eintrag-zusammenfassung). */
-  .liste-eintraege li, .menschen-register .liste-eintrag { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-1) 0; }
+  .liste-eintraege li, .menschen-register .liste-eintrag { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+  /* GESTALTUNG-ELEMENT:eintrag — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .liste-eintraege li, .menschen-register .liste-eintrag, .vd-eintrag { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-4); padding: var(--abstand-3); }
   /* refMehrfach-Anzeige ab zwei Einträgen (feldWertHTML, 02.08.2026) — schlichte nummerierte Liste,
      kein eigenes Knopf-Layout wie .liste-eintraege nötig (reine Anzeige, kein Bearbeiten-Zustand). */
   .refm-anzeige-liste { margin: 0; padding-left: 1.4em; }
@@ -1728,7 +1888,18 @@
      background-repeat/-position/-size auf ihren Ausgangswert zurück (Anfangswert: repeat) und
      kachelt damit den eigenen Pfeil (real gesehen, K4 Zug 5 Bildvergleich) — die Kurzform
      würde die eigene Pfeil-Regel darüber unbeabsichtigt wieder aufheben. */
-  .feld-zeile input, .feld-zeile select { font-family: inherit; font-size: var(--fs-role-wert); padding: var(--space-2); border: var(--feld-rahmen); border-radius: var(--radius-feld); width: 100%; background-color: var(--feld-flaeche); min-height: var(--feld-hoehe); color: var(--ink); }
+  /* Die Eingaben der Assistenten und jede .feld-input (z. B. Suche und Name in „Selbst zusammenstellen“) folgen demselben Feldmuster:
+     Innenabstand und Feldhöhe; vorher standen sie flach, der Platzhalter am Rand (Entscheid 03.12.2026). */
+  input.feld-input, select.feld-input, .wizard-eingabe input:not([type="checkbox"]):not([type="radio"]), .wizard-eingabe select, .feld-zeile input, .feld-zeile select { font-family: inherit; font-size: var(--fs-role-wert); padding: var(--space-2); border: var(--feld-rahmen); border-radius: var(--radius-feld); width: 100%; background-color: var(--feld-flaeche); min-height: var(--feld-hoehe); color: var(--ink); }
+  /* Mehrzeiliges Feld wie das einzeilige daneben (Entscheid 02.12.2026): derselbe Innenabstand und dieselbe Mindesthöhe; vorher lag der Text
+     am Rand des Felds („Versorger-Wechsel & Adressänderungen“). Ziehen nur in der Höhe, damit das Feld die Spalte nicht sprengt. */
+  textarea.feld-input, .wizard-eingabe textarea, .feld-zeile textarea { padding: var(--space-2); min-height: calc(var(--feld-hoehe) * 2); line-height: var(--zh-text); resize: vertical; }
+  /* Schalter „auch im Druck“ an einem Blatt (Entscheid 02.12.2026): eine ruhige Zeile unter der Feldzeile, in der Spalte des Werts, für
+     gezogene Bereichszeilen und eigene Felder gleich. Vorher stand das Kästchen unter der Beschriftung oder in ihr und brach sie um.
+     Das Kästchen trägt die allgemeine Größe und Häkchenfarbe (input[type="checkbox"]). Schmal steht die Zeile wie das Feld darüber. */
+  .blatt-druck-zeile { display: grid; grid-template-columns: 200px 1fr; column-gap: var(--space-3); padding: 0 0 var(--abstand-1); }
+  .blatt-druck-zeile > .blatt-druck { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink2); font-size: var(--fs-role-hilfe); cursor: pointer; }
+  .blatt-druck-zeile > .blatt-druck > input[type="checkbox"] { flex: none; margin: 0; }
   /* §3.4 Strich-Gruppierung — nur CSS-Definitionen, Markup-Umstellung folgt separat. */
   .gruppe { border-left: 2px solid var(--line); padding-left: 14px; background: transparent; }
   .zeile { padding: 11px 0; border-bottom: 1px solid var(--line-feiner); }
@@ -1739,8 +1910,8 @@
      geteilt — genau die Art Drift, die `--gold-tint` (s. `.einst-version-hinweis`) schon einmal
      produziert hat. Eine gemeinsame Regel für die drei Marken-Eigenschaften (Fläche/Rand/Rundung);
      die jeweils eigenen Layout-Eigenschaften (Polsterung/Abstand/Schrift) bleiben pro Klasse unten
-     stehen — keine sichtbare Änderung, derselbe Rechenweg wie zuvor. */
-  .hinweis-box, .install-empfehlung, .d37-namensbanner, .sprach-luecke { background: var(--flaeche-hinweis); border: 1px solid var(--gold); border-radius: var(--radius-md); }
+     stehen — keine sichtbare Änderung, derselbe Rechenweg wie zuvor. Seit 27.11.2026 steht die gemeinsame Regel als Elementart
+     hinweisbox in der Gestaltungsdefinition (Marke GESTALTUNG-ELEMENT:hinweisbox unten). */
   /* Gesamtbild-UX-Konzept, Abschnitt D (27.08.2026) — wirkte „sehr massiv": voller Rahmen raus,
      schmale linke Randlinie rein (dieselbe Grammatik wie Sidebar/Bereichs-Kopf/Feldgruppenkarte),
      Innenabstand verkleinert. Überschreibt die geteilte Basisregel oben (background/border/
@@ -1755,9 +1926,8 @@
      denselben Stand gezogen — die eigenen Layout-Eigenschaften (Polsterung/Abstand/Schrift) jeder
      Klasse bleiben unangetastet, exakt das Leitprinzip aus dem Kommentar oben ("Rahmen/Farbe/
      Rundung gehört auf gemeinsame Tokens, Inhalts-/Layout-Unterschiede dürfen bestehen bleiben"). */
-  .hinweis-box, .install-empfehlung, .d37-namensbanner, .sprach-luecke {
-    background: var(--salbei-light); border: none; border-left: var(--akzent-rand) solid var(--gold); border-radius: var(--radius-sm);
-  }
+  /* GESTALTUNG-ELEMENT:hinweisbox — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .hinweis-box, .install-empfehlung, .d37-namensbanner, .sprach-luecke, .vd-hinweisbox { background: var(--flaeche-hinweis); border: 1px solid var(--salbei-rand); border-radius: var(--radius-6); }
   .hinweis-box {
     padding: var(--space-2) var(--space-3); font-size: var(--fs-role-hilfe); color: var(--ink2); margin: var(--space-4) 0;
   }
@@ -1812,11 +1982,16 @@
   html .btn:is([disabled], :disabled):is(:hover, :active) { background: var(--salbei-light); color: var(--ink2); }
   .btn-laeuft { position: relative; }
   .btn-laeuft::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: var(--space-2);
-    vertical-align: -2px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+    vertical-align: -2px; border: 2px solid currentColor; border-right-color: transparent; border-radius: var(--radius-pill);
     animation: vd-spin 0.7s linear infinite; }
   @keyframes vd-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .btn-laeuft::before { animation: none; } }
-  .leer-platzhalter { color: var(--ink); font-family: var(--font-inter); font-style: normal; padding: var(--space-6); text-align: center; }
+  /* GESTALTUNG-ELEMENT:leerzustand — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .leer-platzhalter, .vd-leerzustand { background: var(--white); border: 1px dashed var(--feld-kante); border-radius: var(--radius-6); padding: var(--abstand-5); color: var(--ink2); }
+  /* Die Textfarbe bleibt im Kern --ink (Schrift in drei Rollen, eigene Probe). */
+  .leer-platzhalter { font-family: var(--font-inter); font-style: normal; text-align: center; color: var(--ink); }
+  /* Folgt der Leerzustand auf einen Knopf oder Text, steht er mit Abstand darunter; er klebt nicht an ihm (Entscheid 03.12.2026). */
+  * + :is(.leer-platzhalter, .vd-leerzustand) { margin-top: var(--space-4); }
   /* C04 (31.10.2026): das Schloss an jeder Karte sagt, dass das Sub-Depot ein eigenes Passwort hat; der Satz steht nicht mehr im Leerzustand. */
   .sd-kopf { display: flex; align-items: center; gap: var(--space-2); }
   .sd-kopf .sd-kopf-name { flex: 1; min-width: 0; }
@@ -1956,7 +2131,9 @@
   
 
   /* Modal + Toast */
-  #modal-rueck { position: fixed; inset: 0; background: var(--schleier-modal); display: none; align-items: center; justify-content: center; z-index: 200; padding: var(--space-5); overflow-y: auto; }
+  #modal-rueck { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 200; padding: var(--space-5); overflow-y: auto; }
+  /* GESTALTUNG-ELEMENT:schleier — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  #modal-rueck, .vd-schleier { background: var(--schleier-modal); }
   #modal-rueck.an { display: flex; }
   /* Dialog nie höher als der Schirm; langer Inhalt (z. B. Foto-/Dokument-Upload mit Vorschau,
      Beschriftung und Bereichswahl) scrollt INNERHALB des Dialogs — so bleiben „Speichern" und
@@ -1984,13 +2161,15 @@
   /* I02 (Muster 03): der Kopf trägt links oben das Schließen-Kreuz, daneben den Titel. Das Kreuz ist eine ruhige Fläche mit 44 px Zielgröße, kein Rahmen. */
   .modal-kopf { display: flex; align-items: flex-start; gap: var(--space-2); flex: 0 0 auto; }
   .modal-kopf h3 { flex: 1 1 auto; min-width: 0; padding-top: var(--space-2); }
-  .modal-x { position: relative; flex: 0 0 auto; width: var(--ziel); height: var(--ziel); margin: calc(-1 * var(--space-2)) 0 0 calc(-1 * var(--space-2)); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink2); cursor: pointer; }
+  .modal-x { position: relative; flex: 0 0 auto; margin: calc(-1 * var(--space-2)) 0 0 calc(-1 * var(--space-2)); padding: 0; cursor: pointer; }
+  /* GESTALTUNG-ELEMENT:symbolknopf — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .modal-x, .vd-symbolknopf { min-width: var(--treffer); min-height: var(--treffer); border: 1px solid var(--feld-kante); border-radius: var(--radius-4); background: var(--white); color: var(--ink); }
   .modal-x::before, .modal-x::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--space-4); height: 2px; border-radius: var(--radius-pill); background: currentColor; }
   .modal-x::before { transform: translate(-50%, -50%) rotate(45deg); }
   .modal-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
   .modal-x[hidden], .modal-verwerfen[hidden] { display: none; }
   .modal-x:hover { background: color-mix(in srgb, var(--ink2) 10%, transparent); }
-  .modal-aktionen[hidden] { display: none; }
+  .modal-aktionen[hidden], .modal-aktionen .btn[hidden] { display: none; }
   /* I02: die Rückfrage „Ihre Eingaben verwerfen?“ steht unten an der Stelle der Knöpfe (Muster 15: „Weiter bearbeiten · Verwerfen“). */
   .modal-verwerfen { flex: 0 0 auto; margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--line); }
   .modal-verwerfen p { margin: 0; font-weight: var(--fw-semibold); }
@@ -2016,7 +2195,9 @@
      nur die vorhandenen Funktions-Tokens (--line neutral, --warning Bernstein, --success Grün). */
   .pw-staerke { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-role-hilfe); color: var(--ink2); margin: calc(-1 * var(--space-3)) 0 var(--space-4); }
   .pw-staerke[hidden] { display: none; }
-  .pw-vorschlag { margin: calc(-1 * var(--space-2)) 0 var(--space-4); }
+  /* Der Knopf „Passwort vorschlagen“ steht mit Abstand unter dem Passwortfeld; ein negativer Abstand zog ihn über dessen Unterkante
+     (Sicht Wiederherstellungs-Code, Entscheid 03.12.2026). */
+  .pw-vorschlag { margin: var(--space-2) 0 var(--space-4); }
   .pw-vorschlag-anzeige[hidden], .pw-eigen-hinweis[hidden] { display: none; }
   .pw-vorschlag-woerter { font-size: var(--fs-role-gruppe); font-weight: var(--fw-semibold); letter-spacing: var(--ls-abschnitt); margin: var(--space-3) 0 var(--space-2); }
   .pw-vorschlag-woerter span { white-space: nowrap; }
@@ -2037,6 +2218,29 @@
   .pw-eigen-weg[hidden] { display: none; }
   /* GESTALTUNG-ELEMENT:knopf-text — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
   .btn-text, .vd-knopf--text { background: none; border: none; padding: 0; font: inherit; font-weight: var(--fw-medium); color: var(--salbei-dunkel); text-decoration: none; cursor: pointer; }
+  /* Segment (Umschalter mit aria-pressed, etwa die Sprachwahl): Lese-App, Studio und neue Stellen hängen an den .vd-Klassen. */
+  /* Status-Marke, Wahlkarte und Link: Lese-App, Studio, Register und neue Stellen hängen an den .vd-Klassen. */
+  /* GESTALTUNG-ELEMENT:status-marke-fehlt — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .vd-marke--fehlt { background: var(--fehler-flaeche); color: var(--error); }
+  /* GESTALTUNG-ELEMENT:wahlkarte — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .vd-wahlkarte { border: 1px solid var(--line); border-radius: var(--radius-6); padding: var(--abstand-2-5) var(--abstand-3); background: var(--white); cursor: pointer; }
+  /* GESTALTUNG-ELEMENT:wahlkarte-gewaehlt — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .vd-wahlkarte:has(:checked) { border-color: var(--salbei-dunkel); background: var(--salbei-light); }
+  /* Kachel, Schleier, Ablage, Tabelle, Leerzustand, Symbolknopf, Aufklapper, Weg, Blättern: für die .vd-Klassen. */
+  /* GESTALTUNG-ELEMENT:fortschritt — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .vd-fortschritt { height: var(--mass-fortschritt); background: var(--flaeche-neutral); border-radius: var(--radius-1); }
+  /* GESTALTUNG-ELEMENT:fortschritt-balken — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .vd-fortschritt-balken { height: var(--mass-fortschritt); background: var(--salbei-dunkel); border-radius: var(--radius-1); }
+  /* GESTALTUNG-ELEMENT:blaettern — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .vd-blaettern { background: none; border: none; color: var(--link); font-weight: var(--fw-semibold); padding: var(--abstand-1-5) 0; }
+  /* GESTALTUNG-ELEMENT:ankreuz — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .vd-ankreuz { accent-color: var(--salbei-dunkel); width: var(--mass-symbol); height: var(--mass-symbol); cursor: pointer; }
+  /* GESTALTUNG-ELEMENT:raster — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .vd-felder { display: grid; grid-template-columns: var(--raster-spalten); gap: var(--abstand-4); }
+  /* GESTALTUNG-ELEMENT:raster-voll — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .vd-ganze-zeile { grid-column: var(--raster-voll); }
+  /* GESTALTUNG-ELEMENT:wiederholgruppe — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .liste-eintraege, .vd-liste { display: grid; gap: var(--abstand-2); }
   .btn-text:hover { text-decoration: underline; }
   html.dark-mode .btn-text, html.dark-mode .vd-knopf--text { color: var(--salbei-nacht); }
   .pw-vorschlag-aktionen { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); margin: 0; }
@@ -2113,6 +2317,15 @@
     .infoblatt.tb-save-blatt { position: absolute; top: calc(100% + var(--space-2)); left: var(--space-4); z-index: 60; width: min(22rem, calc(100vw - 2 * var(--space-4))); margin: 0; white-space: normal; }
   .infoblatt .infoblatt-titel { font-weight: var(--fw-semibold); font-size: var(--fs-role-text); }
   .infoblatt .btn { margin-top: var(--space-1); }
+  /* Warnblatt am Speicherstatus: der Hauptknopf gefüllt, daneben „Später“ als leiser Textknopf in der Schriftfarbe des Blatts (Tag und Nacht lesbar). */
+  .tb-save-blatt-aktionen { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+  .tb-save-blatt-aktionen .btn-text { min-height: var(--ziel); margin-top: var(--space-1); padding: 0 var(--space-2); color: inherit; }
+  /* Das Blatt hängt im Kopf; die Kopfregel der Profile macht dort jeden .btn weiß mit Rand. Im Blatt bleibt der Hauptknopf gefüllt. */
+  /* Im Kopf steht --auf-akzent auf Tinte (Profil-Regel der Kopfzeile); die Schrift des Hauptknopfs nimmt darum die helle Farbe direkt:
+     am Tag --white, in der Nacht --ink (beide gleich dem --auf-akzent außerhalb des Kopfs). */
+  #tb-save-warn-blatt .btn { border: none; background: var(--salbei-dunkel); color: var(--white); }
+  html.dark-mode #tb-save-warn-blatt .btn { color: var(--ink); }
+  #tb-save-warn-blatt .btn:hover { background: var(--btn-hover); }
   html.dark-mode .infoblatt { background: var(--ink); color: var(--white); }
   /* Einstellungen-Dialog (Bruch B) */
   .einst-abschnitt { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
@@ -2180,10 +2393,16 @@
      ist ein Angebot, keine Aufforderung — und es steht unter dem Feld, zu dem es gehört. */
   .blatt-vorschlag { margin: 0 0 var(--space-3) var(--space-3); border-left: 2px solid var(--line); padding-left: var(--space-3); }
   .blatt-vorschlag-hinweis { margin-bottom: var(--space-2); }
-  .einst-knopfreihe { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
-  .einst-opt { background: var(--white); color: var(--ink2); border: none; border-left: 1px solid var(--line); padding: var(--space-2) var(--space-3); font-size: var(--fs-role-hilfe); min-height: 36px; }
-  .einst-opt:first-child { border-left: none; }
-  .einst-opt.aktiv { background: var(--salbei-dunkel); color: var(--auf-akzent); }
+  .einst-knopfreihe { display: inline-flex; gap: 0; }
+  /* GESTALTUNG-ELEMENT:segment — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .einst-knopfreihe, .vd-segment { border: 1px solid var(--line); border-radius: var(--radius-5); overflow: hidden; }
+  .einst-opt { min-height: 36px; }
+  /* GESTALTUNG-ELEMENT:segment-knopf — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .einst-opt, .vd-segment-knopf { background: var(--white); color: var(--ink); border: none; border-right: 1px solid var(--line); padding: var(--abstand-1-5) var(--abstand-2-5); font-size: var(--fs-role-knopf); }
+  /* GESTALTUNG-ELEMENT:segment-knopf-letzter — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .einst-opt:last-child, .vd-segment-knopf:last-child { border-right: none; }
+  /* GESTALTUNG-ELEMENT:segment-knopf-gewaehlt — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .einst-opt.aktiv, .vd-segment-knopf[aria-pressed="true"] { background: var(--salbei-light); font-weight: var(--fw-semibold); }
   /* Muster 20 (Eins aus 2 bis 4): gleich breite Teile. Die Knopfreihe füllt die Zeile, jeder Teil nimmt denselben Anteil. */
   .einst-knopfreihe.gleich-breit { display: flex; width: 100%; }
   .einst-knopfreihe.gleich-breit > .einst-opt { flex: 1 1 0; min-width: 0; }
@@ -2193,10 +2412,13 @@
      zum Klicken auffordert. Kein bestehendes Schalter-Muster im Kern (grep: kein Treffer für
      .schalter/.switch/role="switch") — echte Spur+Knopf-Optik, neu, mit bestehenden Token. */
   .einst-schalter { background: none; border: none; padding: 0; cursor: pointer; display: inline-block; }
-  .einst-schalter-spur { display: inline-block; width: 44px; height: 24px; border-radius: var(--radius-pill); background: var(--line); position: relative; transition: background 0.15s ease; vertical-align: middle; }
-  .einst-schalter-knopf { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--schalter-knopf-flaeche); box-shadow: var(--schatten-schalter-knopf); transition: left 0.15s ease; }
-  .einst-schalter[aria-pressed="true"] .einst-schalter-spur { background: var(--salbei-dunkel); }
-  .einst-schalter[aria-pressed="true"] .einst-schalter-knopf { left: 22px; }
+  .einst-schalter-spur { display: inline-block; position: relative; transition: background 0.15s ease; vertical-align: middle; }
+  /* GESTALTUNG-ELEMENT:schalter — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .einst-schalter-spur, .vd-schalter { width: var(--mass-schalter-breite); height: var(--mass-schalter-hoehe); border-radius: var(--radius-rund); background: var(--feld-kante); cursor: pointer; }
+  .einst-schalter-knopf { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--schalter-knopf-flaeche); box-shadow: var(--schatten-schalter-knopf); transition: left 0.15s ease; }
+  /* GESTALTUNG-ELEMENT:schalter-an — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .einst-schalter[aria-pressed="true"] .einst-schalter-spur, .vd-schalter[aria-checked="true"] { background: var(--salbei-dunkel); }
+  .einst-schalter[aria-pressed="true"] .einst-schalter-knopf { left: 16px; }   /* Spur 34 px (--mass-schalter-breite), Knopf 16, Rand 2 */
   /* Frischer-Blick-Fund 27.08.2026: lag vorher bei z-index:300, also ÜBER #modal-rueck (200) —
      bei mehreren gleichzeitigen Toasts (z.B. Blackbox-Export) konnten sie die Aktions-Knöpfe
      eines offenen, sicherheitsrelevanten Dialogs verdecken. Anders als beim Banner-Stapel-Fund
@@ -2214,10 +2436,10 @@
      Accessibility-Tree fielen). Bisher gab es dafür keine wiederverwendbare Klasse im Bestand —
      die einzigen aria-live-Regionen (Passwort-Stärke) sind bewusst sichtbar. */
   
-  /* D44: fester moderater Radius (12px) statt Pillen-Radius (--radius-pill = 999px) — sonst wird
-     der Toast bei MEHRZEILIGEM Text oval/rund. Mit 12px bleibt er auch mehrzeilig ein sauberes
-     Rechteck mit weichen Ecken. Reine Form, keine Farb-/Markenänderung. */
-  .toast { background: var(--ink); color: var(--white); padding: var(--space-3) var(--space-5); border-radius: var(--radius-toast); box-shadow: var(--shadow-medium); font-size: var(--fs-role-hilfe); }
+  /* D44: fester moderater Radius statt Pillen-Radius, damit der Toast auch mehrzeilig ein Rechteck bleibt. Seit 27.11.2026 steht
+     die Regel als Elementart meldung in der Gestaltungsdefinition (Dummy: Rundung 8, Polster 10/16). */
+  /* GESTALTUNG-ELEMENT:meldung — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .toast, .vd-meldung { background: var(--ink); color: var(--white); padding: var(--abstand-2-5) var(--abstand-4); border-radius: var(--radius-6); box-shadow: none; font-size: var(--fs-role-text); }
   /* (27.08.2026): Klick schließt jetzt (s. ui.toast) —:not(.toast-tipp), weil ein
      Toast MIT Knopf (aktion) schon eine eigene Handlung trägt; die Fläche bleibt dort bewusst
      ohne Klick-Zusage, sonst konkurriert ein Flächen-Klick mit dem Knopf. */
@@ -2365,10 +2587,14 @@
      eingeführt wurde, nicht als aktuelle Zusage. Die Produktentscheidung ist eine Zielgruppen-Frage
      (ältere Bürgerin, auch am Desktop-Mauszeiger), keine Korrektur der WCAG-Zusage — 2.5.8 AA mit
      24 px bleibt unverändert die Basis, unabhängig von dieser Zeile. */
+  /* Bildblatt 25.11.2026, B 6: Knöpfe und Navigationszeilen am Rechner im Maß des Dummys (--treffer-knopf rund 34 px,
+     --treffer-zeile rund 32 px), am Handy und mit dem Finger 44 px; das ersetzt für diese beiden am Rechner die 44 px vom
+     05.08.2026. Symbolknöpfe, Pillen, Menü, Auswahl und Schalter behalten 44 px. */
   .a11y-btn, .btn-mini,
-  .tb-menue, .nav-item, .anlass, .depot-pille, .tb-save-knopf,
-  .btn, .btn-klein, .btn-dezent,
+  .tb-menue, .anlass, .depot-pille, .tb-save-knopf,
   .mappe-bereich-opt, .einst-opt, .einst-schalter { min-width: var(--ziel); min-height: var(--ziel); }
+  .btn, .btn-klein, .btn-dezent { min-width: var(--ziel); min-height: var(--treffer-knopf); }
+  .nav-item { min-width: var(--ziel); min-height: var(--treffer-zeile); }
   /* Vorlesen pro Sicht — dezenter Knopf in der Aktionsleiste, gleiche Größe wie die anderen. */
   .vorlese-knopf[aria-pressed="true"] { background: var(--salbei-dunkel); color: var(--auf-akzent); border-color: var(--salbei-dunkel); }
   /* Diktier-Hinweis (Tastatur-Mikrofon) — unaufdringliche, bürgernahe Zeile im Bearbeiten-Modus. */
@@ -2405,7 +2631,7 @@
   /* Die Knopfreihe darf umbrechen und schrumpfen, statt rechts aus dem Schritt zu laufen
      (auch bei Browser-Zoom oder sehr schmalem Fenster) — kein seitliches Abschneiden. */
   .wizard-aktionen-rechts { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; min-width: 0; }
-  .wizard-aktionen .btn { min-height: 44px; min-width: 0; }
+  .wizard-aktionen .btn { min-height: var(--treffer-knopf); min-width: 0; }
   /* Sub-Modus (Schieferblau): die Frage folgt der Modus-Farbe wie andere Titel. */
   #app.modus-vollmacht .content .wizard-zeile-frage { color: var(--vm-chrome-tief); }
   #app.modus-vollmacht .content .wizard-fortschritt-text { color: var(--vm-chrome-tief); }
@@ -2471,9 +2697,36 @@
   .chip { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-role-hilfe);
     padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-pill);
     background: var(--salbei-light); }
+  .chip:has(.chip-dosis-feld) { flex-wrap: wrap; }
+  .chip-dosis-feld { flex: 1 0 100%; order: 1; min-width: 0; }
+  /* Ein Chip mit offenen Unterangaben wird zur Karte (Entscheid 03.12.2026): Ecken wie die übrigen Karten, volle Zeilenbreite, der Name
+     bricht nur an Wortgrenzen, die Unterangaben stehen darunter. Gilt für jeden Chip, dessen Feld Unterangaben trägt (chipAngaben im Template). */
+  .chip:has(.chip-angaben-feld) { display: flex; flex-wrap: wrap; flex: 1 1 100%; box-sizing: border-box; max-width: 100%;
+    border-radius: var(--radius-md); padding: var(--space-2) var(--space-7) var(--space-2) var(--space-3); position: relative; }
+  .chip:has(.chip-angaben-feld) > .chip-weg { position: absolute; top: var(--space-2); right: var(--space-2); }
+  .chip-angaben-feld input[type="text"] { width: 10em; max-width: 100%; box-sizing: border-box; }
+  .chip:has(.chip-angaben-feld) .feld-code.code-amtlich { overflow-wrap: break-word; }
+  .chip-angaben-feld { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3);
+    flex: 1 0 100%; order: 1; min-width: 0; }
+  .chip-angaben-feld > label { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .chip-dosis-eingabe { width: 8em; max-width: 70%; margin-left: var(--space-2); box-sizing: border-box; font: inherit; background: var(--white); }
+  /* Die Dosis steht als helles Feld auf dem Chip: die Feldfläche der Vorlage feld-eingabe (A 1 b, getönt) läge sonst dunkler als der Chip.
+     Gleiche Grundform wie die Vorlage plus die Klasse, damit die Fläche hier gewinnt; Rahmen und Rundung bleiben aus der Vorlage. */
+  html:not(.high-contrast) :is(.content, .modal) input.chip-dosis-eingabe:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]) { background-color: var(--white); }
   .chip-weg { background: none; border: none; color: var(--ink3); cursor: pointer; font-size: var(--fs-role-text);
     line-height: 1; padding: 0; min-width: 24px; min-height: 24px; }
   .chip-eingabe-zeile { display: flex; gap: var(--space-2); align-items: center; }
+  /* W6b (U2-ADR-465 Nachtrag): „Was diese Datei enthält“ vor dem Speichern eines Format-Moduls. Zugeklappt; der Pfeil steht hinter
+     dem Titel und dreht beim Öffnen nach unten (Gestaltungsleitung 05.11.2026). Der Chip je Zeile steht im Kern. */
+  .format-inhalt { margin-top: var(--space-3); }
+  .format-inhalt > summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--treffer); cursor: pointer; }
+  .format-inhalt > summary::-webkit-details-marker { display: none; }
+  .format-inhalt-pfeil { display: inline-block; transition: transform 0.15s ease; }
+  .format-inhalt[open] > summary .format-inhalt-pfeil { transform: rotate(90deg); }
+  .format-inhalt-liste { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+  .format-inhalt-liste > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+  .format-inhalt-name { flex: 1 1 12rem; }
+  .format-inhalt-wert { overflow-wrap: anywhere; }
   .chip-eingabe { flex: 1 1 auto; min-width: 0; }
   /* Nachtragen in Anfrage und Zusammenstellen (Befund ANFRAGE-NACHTRAGEN-CODELISTE, 19.10.2026): dort steht der Editor des
      Feldtyps ausserhalb einer `.feld-zeile`, und die Chip-Eingabe fiel auf die native Höhe zurück (gemessen 170 × 21 px, axe
@@ -2484,6 +2737,23 @@
     background-color: var(--feld-flaeche); min-height: var(--feld-hoehe); color: var(--ink); }
   .chip-uebernehmen { color: var(--salbei-dunkel); border-color: var(--salbei-mid); background: var(--salbei-light); font-weight: var(--fw-bold); }
   .chip-uebernehmen[hidden] { display: none; }
+  /* Medikation als Liste (D38/D39, Desktop-Dummy „Medikation“): je Medikament eine Zeile mit Medikament, Stärke und Wann; die Chip-Form
+     wird zur Zeile, die übrigen Angaben stehen klein darunter. Die Felder stehen im Feldraster (.vd-felder): Medikament über die ganze Zeile,
+     Stärke und Wann daneben, am Handy alle untereinander. */
+  .medikation-liste .med-eintraege { flex-direction: column; flex-wrap: nowrap; }
+  .medikation-liste .chip.med-eintrag { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: var(--space-1) var(--space-2); padding: var(--space-2); border-radius: var(--radius-feld); background: none; font-size: inherit; }
+  .med-zeile { display: grid; }   /* das Raster selbst kommt aus .vd-felder */
+  .med-zeile input { min-width: 0; }
+  .med-weitere { grid-column: 1 / -1; font-size: var(--fs-role-hilfe); color: var(--ink3); }
+  .med-neue-zeile { display: grid; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .med-neue-zeile[hidden], .medikation-liste [data-med-hinzufuegen][hidden] { display: none; }
+  /* Die neue Zeile beschriftet jedes Feld sichtbar (Entscheid 03.12.2026): ein Platzhalter verschwindet beim Tippen. */
+  .med-feld-rahmen { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .med-feld-etikett { color: var(--ink2); font-size: var(--fs-role-hilfe); }
+  /* Kurzzeile eines Feldes aus einer anderen Rubrik (Medikation in „Im Notfall“): der Wert als Verweis, ein Klick öffnet die Rubrik. */
+  .feld-verweis-sprung { background: none; border: none; padding: 0; min-height: 24px; font: inherit; color: var(--salbei-dunkel);
+    text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
   /* ── iOS-Auto-Zoom-Schutz ───────────────────────────────────────────────────
      Safari/iOS zoomt beim Antippen eines Eingabefelds automatisch ein, sobald das
@@ -2551,6 +2821,13 @@
      derselben Regel mitgefasst (bislang eine einzige Stelle im Kern, ungeprüft, aber derselbe
      native Mangel aus demselben Grund). */
   input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; }
+  /* Häkchen in der Markenfarbe (Entscheid 02.12.2026): ohne accent-color stand das Kästchen eines Felds („Familienname zuerst anzeigen“) im
+     Systemblau. Derselbe Wert wie die Vorlage ankreuz (.vd-ankreuz); Stellen mit eigener accent-color behalten sie über ihre Spezifität. */
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--salbei-dunkel); }
+  /* Nachtmodus (02.12.2026, Bild KBV-PKA): ein leeres Kästchen blieb im Nachtmodus grell weiß, denn die Seite meldet dem Browser kein
+     dunkles Farbschema und das native Kästchen nimmt keine Hintergrundfarbe an. `color-scheme: dark` gibt Kästchen und Optionsknopf die
+     dunkle Feldfläche des Browsers; die Häkchenfarbe (accent-color) bleibt die der jeweiligen Stelle. Kein neuer Farbwert. */
+  html.dark-mode input[type="checkbox"], html.dark-mode input[type="radio"] { color-scheme: dark; }
   /* K4 Zug 3 (10.08.2026) — `appearance` bislang ungesetzt: `select` blieb Systemdarstellung
      mit Systempfeil und -fokus, in jedem Browser anders. `appearance: none` entfernt beides,
      also ein eigener Pfeil. Kein CSS-`mask` (dafür bräuchte es einen echten Hintergrund
@@ -2621,7 +2898,9 @@
   .feld-mehrfach-pill {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 32px; padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-pill); border: 1px solid var(--line);
+    /* Rund ist die Pille nur, solange sie eine Zeile hat: der Radius ist die halbe Höhe einer Zeile; eine lange Wahl bricht in ein
+       gerundetes Rechteck um und läuft nicht über den Rand eines Ovals (Entscheid 03.12.2026). */
+    border-radius: min(var(--radius-pill), calc(0.5lh + var(--space-1))); border: 1px solid var(--line);
     background: var(--white); color: var(--ink);
     font: inherit; font-size: var(--fs-role-hilfe); font-weight: var(--fw-regular); cursor: pointer;
   }
@@ -2698,6 +2977,12 @@
      @media print die App aus und druckt nur das Blatt. Bewusst hochkontrastig schwarz-auf-weiß. */
   #pv-dok-overlay { position: fixed; inset: 0; z-index: 400; background: var(--dok-grund);
     overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  /* Befund DIALOG-UNTER-DOKUMENT (01.12.2026): ein Dokument im Vollbild (400) lag über dem Dialog (#modal-rueck, 200). Die Frage beim
+     Sichern als PDF („Ja“ für die Datenfassung) öffnete darunter und war nicht zu klicken; Meldungen (210) blieben unsichtbar. Ist ein
+     solches Blatt offen, liegen Dialog und Meldungen darüber, in derselben Reihenfolge wie ohne Blatt. Probe: tests/e2e/s9-dokument-datei.spec.js. */
+  body:has(> #pv-dok-overlay, > #hilfe-overlay) #modal-rueck { z-index: 410; }
+  body:has(> #pv-dok-overlay, > #hilfe-overlay) #toast-host,
+  body:has(> #pv-dok-overlay, > #hilfe-overlay) .banner-stapel { z-index: 420; }
   .pv-dok-toolbar { position: sticky; top: 0; z-index: 2; background: var(--dok-leiste);
     border-bottom: 1px solid var(--line); padding: var(--space-3) var(--space-4);
     display: flex; gap: var(--space-3); align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
@@ -2813,14 +3098,17 @@
        Rand, nur mobil. #app.an bekommt Zusatzraum unten, damit der Inhalt nicht unter der
        fixierten Leiste verschwindet. */
     .bottom-tabs { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
-      background: var(--papier-bereich); border-top: 1px solid var(--line);
       padding: var(--space-2) var(--space-1); padding-bottom: max(var(--space-2), env(safe-area-inset-bottom)); }
-    .bt-tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      background: none; border: none; color: var(--ink3); font-size: var(--fs-role-hilfe); padding: var(--space-1);
-      /* Feste Tab-Höhe (74px minus padding-top und 1px Oberkante): die Leiste ist so hoch, wie #app.an, .banner-stapel und
-         #toast-host unten mit 74px rechnen, egal ob eine Beschriftung ein- oder zweizeilig steht. Probe: feldhinweis-und-meldung. */
-      min-height: calc(74px - var(--space-2) - 1px); justify-content: center; }
-    .bt-tab.aktiv { color: var(--salbei-dunkel); font-weight: var(--fw-semibold); }
+    /* GESTALTUNG-ELEMENT:tab-leiste — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .bottom-tabs, .vd-tab-leiste { background: var(--white); border-top: 1px solid var(--line); }
+    /* GESTALTUNG-ELEMENT:tab — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .bt-tab, .vd-tab, .vd-tab--aktiv { background: none; border: none; color: var(--ink3); font-size: var(--fs-role-hilfe); }
+    .bt-tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-1);
+      /* Feste Tab-Höhe (--mass-tabs minus padding-top und 1px Oberkante): die Leiste ist so hoch, wie #app.an, .banner-stapel und
+         #toast-host unten mit --mass-tabs rechnen, egal ob eine Beschriftung ein- oder zweizeilig steht. Probe: feldhinweis-und-meldung. */
+      min-height: calc(var(--mass-tabs) - var(--space-2) - 1px); justify-content: center; }
+    /* GESTALTUNG-ELEMENT:tab-aktiv — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .bt-tab.aktiv, .vd-tab--aktiv { color: var(--salbei-dunkel); font-weight: var(--fw-semibold); box-shadow: var(--schatten-band-aktiv); }
     /* Code-Review 25.08.2026 (Fund 1): der reservierte Content-Abstand stand als blanke „64px" da,
        ohne Herleitung — und traf nicht einmal die tatsächliche Balkenhöhe ohne Inset (per Playwright
        an 375×812 gemessen: .bottom-tabs ist 78px hoch, nicht 64px). Auf Geräten mit Home-Indicator
@@ -2833,12 +3121,15 @@
        .bottom-tabs selbst für sein eigenes padding-bottom nutzt (max(var(--space-2),
        env(safe-area-inset-bottom))) — dadurch trifft der reservierte Abstand die reale Balkenhöhe
        exakt, egal ob Inset 0 ist (Android, ältere iPhones) oder ~34px (Home-Indicator). */
-    #app.an { padding-bottom: calc(74px + max(var(--space-2), env(safe-area-inset-bottom))); }
+    /* Meldungs-Platz (TOAST-VERDECKT-375): unter dem Inhalt bleibt ein fester Streifen für eine Meldung frei, die über der Tab-Leiste steht.
+       Er steht immer da, nicht erst mit der Meldung — dann springt der Leseort weder beim Kommen noch beim Gehen, und am Seitenende
+       liegt die letzte Zeile über der Meldung statt darunter. */
+    #app.an { padding-bottom: calc(var(--mass-tabs) + max(var(--space-2), env(safe-area-inset-bottom)) + var(--mass-meldungsplatz)); }
     /* Befund Studio 17.11.2026 (375): ein ins Bild gerolltes Ziel (Fokus mit der Tastatur, Vorlesen, scrollIntoView) landete an der
        Unterkante und lag unter der festen Leiste; die Leiste fing den Klick ab. scroll-padding-bottom hält beim Rollen genau die Höhe
        der Leiste frei (derselbe Ausdruck wie #app.an) und 8 px Luft; den Abstand am Seitenende trägt #app.an.
        Probe: tests/e2e/leiste-unten-verdeckt-kein-ziel.spec.js. */
-    html:has(#app.an) { scroll-padding-bottom: calc(74px + max(var(--space-2), env(safe-area-inset-bottom)) + var(--space-2)); }
+    html:has(#app.an) { scroll-padding-bottom: calc(var(--mass-tabs) + max(var(--space-2), env(safe-area-inset-bottom)) + var(--space-2)); }
     /* Code-Review 25.08.2026 (Fund 2): .banner-stapel (Zeile ~883, z-index:200, fixed bottom:0)
        lag GENAU auf derselben Kante wie .bottom-tabs (z-index:150, ebenfalls fixed bottom:0) —
        beide sind volle Breite an derselben Position, ein sichtbares Banner deckte die
@@ -2853,11 +3144,15 @@
        .banner-stapel — #basis-ablauf-banner, #sw-update-banner, #wiedereinstieg-banner — sind
        ohnehin dismissbar mit eigenem ×-Knopf und default hidden; die Navigation wäre also nie
        DAUERHAFT verdeckt gewesen, aber auch kurzzeitig nicht akzeptabel für eine Haupt-Navigation.) */
-    .banner-stapel { bottom: calc(74px + max(var(--space-2), env(safe-area-inset-bottom))); }
+    .banner-stapel { bottom: calc(var(--mass-tabs) + max(var(--space-2), env(safe-area-inset-bottom))); }
     /* Meldungen (Toasts) stehen über der Tab-Leiste, 8 px darüber (Zielbild Schritt 1, Nachtrag 30.10.2026): derselbe Ausdruck
        für die reale Balkenhöhe wie #app.an und .banner-stapel, plus var(--space-2). Nur in der App; bei offenem Dialog bleiben
        sie oben (Regel am #toast-host weiter oben). */
-    body:has(#app.an):not(:has(#modal-rueck.an)) #toast-host { bottom: calc(74px + max(var(--space-2), env(safe-area-inset-bottom)) + var(--space-2)); }
+    body:has(#app.an):not(:has(#modal-rueck.an)) #toast-host { bottom: calc(var(--mass-tabs) + max(var(--space-2), env(safe-area-inset-bottom)) + var(--space-2)); }
+    /* Bei Handybreite füllt die Meldung die Breite zwischen den Rändern des Inhalts (16 px); mittig schmal gesetzt umbrach sie in drei bis vier Zeilen und wurde so hoch wie der freie Streifen unter dem Inhalt. */
+    /* 01.12.2026: nur ohne offenen Dialog; bei offenem Dialog steht die Meldung oben mittig (Regel weiter oben), in voller Breite deckte sie dort einen Dialogknopf (meldungen-ueber-dem-weichzeichner, 390). */
+    body:not(:has(#modal-rueck.an)) #toast-host { left: var(--space-4); right: var(--space-4); transform: none; }
+    #toast-host .toast { max-width: none; }
     .content { padding: var(--space-4); overflow: visible; }   /* 390 px: links und rechts gleich 16 px (Zielbild S4, Abnahme v979 Nr. 12) */
     .content-narrow, .wizard-sicht { max-width: 100%; }
     .topbar { position: sticky; top: 0; z-index: 95; }
@@ -3013,6 +3308,8 @@
     /* .liste-eintrag-form .feld-zeile-sub ist seit Layout-Fix F3/F5 (16.07.2026) bereits
        unconditional 1fr (siehe Basis-Regel) — hier nicht mehr nötig. */
     .feld-zeile { grid-template-columns: 1fr; gap: var(--space-1); }
+    .blatt-druck-zeile { grid-template-columns: 1fr; }
+    .blatt-druck-zeile > .blatt-druck { grid-column: 1; }
     /* .feld-ref-picker ist seit Layout-Fix F2 (16.07.2026) bereits unconditional flex-wrap. */
     /* .inline-neu ist seit der Namensfeld-Nachbesserung (16.07.2026) bereits unconditional
        flex-wrap (siehe Basis-Regel) — hier nicht mehr nötig. */
@@ -3202,6 +3499,38 @@
   .doku-mehr > summary::-webkit-details-marker { display: none; }
   .doku-mehr > summary::before { content: "▸ "; color: var(--ink3); }
   .doku-mehr[open] > summary::before { content: "▾ "; }
+  /* Dokument hinzufügen (Wagen D1, 30.11.2026; Konzept dokumente-einfach-v4, Tafeln 2, 3, 7): drei Wege mit einem Aussehen,
+     das Symbol zeigt den Weg. Auf Handybreite stehen sie untereinander, ab 480 px nebeneinander. Chips für „Wo liegt es?“
+     und „An Prüfung erinnern“; der gewählte Abstand zeigt sich gedrückt. Touch-Ziel ≥44px. */
+  .dok-hinzu-wege { display: grid; grid-template-columns: 1fr; gap: var(--space-2); margin: 0 0 var(--space-3); }
+  @media (min-width: 768px) { .dok-hinzu-wege { grid-template-columns: repeat(3, 1fr); } }
+  .dok-hinzu-weg { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--treffer);
+    font-size: var(--fs-role-hilfe); }
+  .dok-hinzu-weg[aria-expanded="true"] { background: var(--salbei-light); border-color: var(--salbei-dunkel); }
+  html.dark-mode .dok-hinzu-weg[aria-expanded="true"] { border-color: var(--ink2); }
+  /* D3: ein gesperrter Weg („Ablageort notieren“ ohne Bereich) tritt zurück statt die Fläche des geöffneten Wegs zu erben. */
+  .dok-hinzu-weg:disabled, html.dark-mode .dok-hinzu-weg:disabled { background: transparent; border: 1px dashed var(--ink3); color: var(--ink3); }
+  .dok-hinzu-ort { margin: 0 0 var(--space-3); }
+  .dok-hinzu-ortfeld .doku-label { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .dok-hinzu-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; }
+  /* Rand und Auswahl halten 3:1 (gemessen 30.11.2026: --ink3 auf Fläche 4,5–6,4:1; gewählt hell 5,7:1, dunkel --ink2 7,7:1). */
+  .dok-hinzu-chip { min-height: var(--treffer); padding: var(--space-1) var(--space-3); cursor: pointer; color: var(--ink); background: var(--white); border-color: var(--ink3); }
+  .dok-hinzu-chip[aria-pressed="true"] { background: var(--salbei-light); border-color: var(--salbei-dunkel); font-weight: var(--fw-semibold); }
+  html.dark-mode .dok-hinzu-chip[aria-pressed="true"] { border-color: var(--ink2); }
+  /* Speichern im Ablageort-Weg: Hauptknopf über die volle Breite (Lage bei der Stelle; Form aus der Vorlage vd-knopf--haupt). */
+  .dok-hinzu-speichern { width: 100%; justify-content: center; }
+  .dok-hinzu-datei { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
+  .dok-hinzu-dateiname { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+  .dok-hinzu-imdepot { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-role-hilfe); color: var(--ink2); }
+  .dok-hinzu-bereich { margin: 0; }
+  /* Strukturprüfung gegen die IG (Mappe-Vorschau): der Chip ist der Aufklapper, darunter die Pfade. */
+  .ig-chip-abweichung { border-color: var(--warning); background: transparent; }
+  .ig-befund-inhalt { padding-left: var(--space-4); font-size: var(--fs-role-hilfe); }
+  .ig-befund-titel { margin: var(--space-2) 0 var(--space-1); color: var(--ink2); }
+  .ig-befund-liste { list-style: none; margin: 0; padding: 0; }
+  .ig-befund-liste li { margin: 0 0 var(--abstand-1-5); overflow-wrap: anywhere; }
+  .ig-befund-liste code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: inherit; color: var(--ink2); }
+  .ig-fassung { white-space: nowrap; }
   .doku-felder-block { margin: var(--space-3) 0 0; }
   .doku-felder-titel { font-size: var(--fs-role-hilfe); color: var(--ink2); margin: 0 0 var(--space-1); }
   /* Liste angelegter Dokumente: eine Karte je Dokument (UX-Befund 14.09.2026 — vorher zwei
@@ -3361,7 +3690,7 @@
   html.vorfuehrung-hand #vorfuehrung-schleife .vorfuehrung-karte { pointer-events: auto; }
   .vorfuehrung-schritt { font-size: var(--fs-role-hilfe); color: var(--ink2); margin: 0 0 var(--space-1); }
   .vorfuehrung-leiste { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-top: var(--space-2); }
-  .vorfuehrung-leiste .btn { min-height: 44px; }
+  .vorfuehrung-leiste .btn { min-height: var(--treffer-knopf); }
   /* Anfrage: die Angabe und darunter, leiser, wozu sie gefragt ist — sichtbar getrennt, in jeder Ansicht, nicht nur in der Demo. */
   .anfrage-wozu { display: block; color: var(--ink2); margin-top: 2px; }
   /* U-9 (Desktop-Dummy, 16.11.2026): je Angabe Name, Wert und Zweck links, der Schalter rechts; die Brotkrume leise über dem Titel. */
@@ -3454,7 +3783,8 @@
   /* „Depot verlassen" im Hover: --ink3 auf --flaeche-hover 4,03:1 */
   .sidebar .nav-item-klein:hover { color: var(--ink2); }
   /* Verweise ohne eigene Regel nahmen die Browser-Farbe: Nacht 1,65:1, aktiv 3,88–4,0:1 */
-  a { color: var(--link); }
+  /* GESTALTUNG-ELEMENT:link — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  a, .vd-link { color: var(--link); text-decoration: underline; }
   /* „Einrichten →" in der Kopfzeile: Bernstein auf der hellen Hinweisfläche 2,09:1 (Hell), 2,03:1 (Hochkontrast) */
   .tb-pw-hinweis .tb-pw-cta, .tb-pw-hinweis .tb-pw-cta-kurz { color: var(--ink); }
   /* Fehlerzeile im Dialog, Nacht: --error auf dunklem Grund 2,85:1 */
@@ -3512,8 +3842,10 @@
   .datum-teil { display: flex; flex-direction: column; gap: var(--abstand-1); margin: 0; }
   .datum-teil-name { color: var(--ink3, var(--ink)); font-size: var(--fs-role-hilfe); line-height: 1.4; font-weight: var(--fw-regular); }
   .datum-teil > input[data-datum-teil] { width: 100%; min-width: 0; min-height: var(--feld-hoehe); text-align: left; font-variant-numeric: tabular-nums; }
-  .datum-teil--t, .datum-teil--m { width: 5.5ch; min-width: 5.5ch; }
-  .datum-teil--j { width: 8ch; min-width: 8ch; }
+  /* GESTALTUNG-ELEMENT:datum-teil — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .datum-teil--t, .datum-teil--m, .vd-datum-teil { width: var(--mass-datum-teil); min-width: var(--mass-datum-teil); }
+  /* GESTALTUNG-ELEMENT:datum-jahr — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
+  .datum-teil--j, .vd-datum-jahr { width: var(--mass-datum-jahr); min-width: var(--mass-datum-jahr); }
   /* Bereichsgerüst v2 (Renderer: bereichGeruestHTML): Gruppen als Flächen statt Linien, nur Tokens. Zwischentitel gliedern innerhalb
      einer Gruppe, der Zähler zählt nur sichtbare Felder, Info-Zeichen klappt den Erklärtext am Feld auf, „Weitere Angaben“ und die Einträge
      einer Liste klappen auf. Gruppe B hält Menschen als Zeilen, D Dokumente als Karten im Raster, E abgeleitete Fristzeilen. */
@@ -3524,7 +3856,7 @@
   .geruest-gruppe-kopf::-webkit-details-marker { display: none; }
   .geruest-gruppe-kopf::after { content: '▾'; color: var(--ink3); transition: transform 0.15s ease; }
   .geruest-gruppe[open] > .geruest-gruppe-kopf::after { transform: rotate(180deg); }
-  .geruest-gruppe-titel { font-size: var(--fs-role-gruppe); font-weight: var(--fw-semibold); color: var(--ink); min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+  .geruest-gruppe-titel { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
   .geruest-zaehler { font-size: var(--fs-role-hilfe); font-weight: var(--fw-regular); color: var(--ink3); font-variant-numeric: tabular-nums; }
   .geruest-gruppe-koerper { padding: 0 var(--space-4) var(--space-4); }
   .geruest-abschnitt + .geruest-abschnitt { margin-top: var(--space-4); }
@@ -3586,18 +3918,22 @@
   @media (max-width: 767px) { :root { --fs-role-anzeige: 1.75rem; --fs-role-titel: 1.625rem; --fs-role-text: 1rem; --fs-role-wert: 1rem; --fs-role-label: 0.9375rem; --fs-role-knopf: 1rem; --fs-role-nav: 1rem; } }
   /* GESTALTUNG-DEFINITION:BEGIN — erzeugt aus tools/erscheinung/definition.json durch tools/gestaltung-definition.js; nicht von Hand ändern */
   :root {
-    --abstand-1: 0.25rem; --abstand-2: 0.5rem; --abstand-3: 0.75rem; --abstand-4: 1rem; --abstand-5: 1.5rem; --abstand-6: 2rem; --abstand-7: 2.5rem; --abstand-0-5: 0.125rem; --abstand-1-5: 0.375rem; --abstand-2-5: 0.625rem; --abstand-3-5: 0.875rem; --abstand-4-2: 1.125rem; --abstand-4-5: 1.25rem; --abstand-5-5: 1.75rem;
+    --abstand-1: 0.25rem; --abstand-2: 0.5rem; --abstand-3: 0.75rem; --abstand-4: 1rem; --abstand-5: 1.5rem; --abstand-6: 2rem; --abstand-7: 2.5rem; --abstand-0-5: 0.125rem; --abstand-1-5: 0.375rem; --abstand-2-5: 0.625rem; --abstand-3-5: 0.875rem; --abstand-4-2: 1.125rem; --abstand-4-5: 1.25rem; --abstand-4-7: 1.375rem; --abstand-5-5: 1.75rem; --abstand-5-7: 1.875rem; --abstand-7-5: 3.75rem;
     --radius-1: 2px; --radius-2: 3px; --radius-3: 4px; --radius-4: 6px; --radius-5: 7px; --radius-6: 8px; --radius-7: 10px; --radius-8: 12px; --radius-9: 14px; --radius-10: 16px; --radius-rund: 999px; --radius-kreis: 50%;
-    --treffer: 44px;
+    --treffer: 44px; --treffer-knopf: 34px; --treffer-zeile: 32px;
     --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-titel: 650; --fw-bold: 700;
     --zh-eng: 1; --zh-titel: 1.25; --zh-text: 1.45;
     --dauer-kurz: .1s; --dauer-mittel: .15s; --dauer-lang: .18s;
-    --schatten-ebene: 0 1px 2px rgba(20,30,20,.06), 0 4px 16px rgba(20,30,20,.06); --schatten-dialog: 0 20px 60px rgba(0,0,0,.2); --schatten-ring: 0 0 0 1px var(--line); --schatten-band: inset 0 3px 0 var(--person);
-    --mass-kopfleiste: 52px; --mass-seitenleiste: 248px; --mass-textspalte: 280px; --mass-inhalt-max: 1180px; --mass-marke: 224px; --mass-listenspalte: 300px; --mass-seitenkasten: 340px; --mass-notfallkarte: 360px; --mass-direktfeld: 420px; --mass-suche: 520px; --mass-dialog: 620px; --mass-palette: 640px; --mass-dialog-rumpf: 460px; --mass-zeile-klein: 36px; --mass-zeile-schmal: 48px; --mass-listenknopf-schmal: 56px; --mass-tabs: 60px; --mass-kachel: 96px; --mass-fortschritt: 4px; --mass-symbol: 16px; --mass-logo: 22px; --mass-avatar: 24px;
+    --schatten-ebene: 0 1px 2px rgba(20,30,20,.06), 0 4px 16px rgba(20,30,20,.06); --schatten-dialog: 0 20px 60px rgba(0,0,0,.2); --schatten-ring: 0 0 0 1px var(--line); --schatten-band: inset 0 3px 0 var(--person); --schatten-band-aktiv: inset 0 3px 0 var(--salbei-dunkel); --schatten-linie-aktiv: inset 2px 0 0 var(--salbei-dunkel);
+    --mass-kopfleiste: 52px; --mass-seitenleiste: 248px; --mass-textspalte: 280px; --mass-inhalt-max: 1180px; --mass-marke: 224px; --mass-listenspalte: 300px; --mass-seitenkasten: 340px; --mass-notfallkarte: 360px; --mass-direktfeld: 420px; --mass-suche: 520px; --mass-dialog: 620px; --mass-palette: 640px; --mass-dialog-rumpf: 460px; --mass-zeile-klein: 36px; --mass-zeile-schmal: 48px; --mass-listenknopf-schmal: 56px; --mass-tabs: 60px; --mass-meldungsplatz: 88px; --mass-kachel: 96px; --mass-fortschritt: 4px; --mass-symbol: 16px; --mass-logo: 22px; --mass-avatar: 24px; --mass-wortmarke-einzug: 62px; --mass-kachel-zeichen: 66px; --mass-kachel-pfeil: 48px; --mass-kachel-etikett: 104px; --mass-werkzeugleiste: 196px; --mass-schalter-breite: 34px; --mass-schalter-hoehe: 20px; --mass-datum-teil: 56px; --mass-datum-jahr: 80px;
     --zeichen-herkunft-eingelesen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V9l9-5 9 5v12'/%3E%3Cpath d='M8 21v-7h8v7'/%3E%3Cpath d='M2 21h20'/%3E%3C/svg%3E");
+    --zeichen-herkunft-vorlage: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z'/%3E%3Cpath d='M12 22V12'/%3E%3Cpolyline points='3.29 7 12 12 20.71 7'/%3E%3Cpath d='m7.5 4.27 9 5.15'/%3E%3C/svg%3E");
     --feld-toenung: rgba(79,101,57,.07);
+    --raster-spalten: repeat(2, minmax(0, 1fr)); --raster-voll: 1 / -1;
   }
   :root.dark-mode { --feld-toenung: rgba(255,255,255,.07); }
+  @media (max-width: 767px), (pointer: coarse) { :root { --treffer-knopf: var(--treffer); --treffer-zeile: var(--treffer); } }
+  @media (max-width: 767px) { :root { --raster-spalten: minmax(0, 1fr); } }
   /* GESTALTUNG-DEFINITION:END */
   /* GESTALTUNG-VORLAGEN:BEGIN — erzeugt aus tools/erscheinung/definition.json (Schicht 3) durch tools/gestaltung-definition.js; nicht von Hand ändern */
   /* feld-eingabe */
@@ -3669,6 +4005,16 @@
   html.dark-mode #modal-rueck .modal:has(#whc-angebot) #whc-fehler { color: var(--feld-fehler-schrift); }
   #modal-rueck .modal:has(#whc-angebot) #whc-kontrolle-hinweis:has(~ #whc-fehler:not([hidden])) { display: none; }
   #modal-rueck .modal:has(#whc-angebot) #whc-kontrolle:has(~ #whc-fehler:not([hidden])) { border-bottom: 2px solid var(--error); }
+  /* Ankunft über eine Anfrage (Befund ANFRAGE-EINSTIEG-OHNE-EIGENES-DEPOT, 18.11.2026), nach der Startseite des Dummys: „Depot anlegen“
+     als Hauptknopf, „Mein Depot öffnen“ als Nebenknopf, gleich breit nebeneinander; „Abbrechen“ als Textknopf darunter; schmal (bis 767 px)
+     untereinander in voller Breite, der Hauptknopf zuerst. */
+  #modal-rueck .modal:has([data-zwei-wege]) .modal-aktionen { flex-wrap: wrap; }
+  #modal-rueck .modal:has([data-zwei-wege]) .modal-aktionen #m-ok { order: 1; flex: 1 1 0; justify-content: center; }
+  #modal-rueck .modal:has([data-zwei-wege]) .modal-aktionen #m-zweit { order: 2; flex: 1 1 0; justify-content: center; }
+  #modal-rueck .modal:has([data-zwei-wege]) .modal-aktionen #m-abbr { order: 3; flex: 1 0 100%; justify-content: center; border: 0; background: transparent; }
+  @media (max-width: 767px) {
+    #modal-rueck .modal:has([data-zwei-wege]) .modal-aktionen #m-zweit, #modal-rueck .modal:has([data-zwei-wege]) .modal-aktionen #m-ok { flex: 1 0 100%; min-height: var(--ziel-gross); }
+  }
   /* Dummy 11.11.2026, D86 (17.11.2026): ein Fenster mit `blatt: true` steht schmal als Blatt unten: angedockt, volle Breite, nur die oberen Ecken gerundet. */
   @media (max-width: 767px) {
     #modal-rueck:has(.modal-blatt) { padding: 0; align-items: flex-end; }
@@ -3696,7 +4042,7 @@
   .erledigen .sektor-intro { font-size: var(--fs-role-einleitung); color: var(--ink2); }
   .erledigen-whc { display: flex; align-items: center; gap: var(--space-4); margin: var(--space-6) 0 0; padding: var(--space-4) 18px; background: var(--salbei-light); border-radius: var(--radius-flaeche); color: var(--ink); }
   .erledigen-whc p { margin: 0; flex: 1 1 auto; min-width: 0; font-size: var(--fs-role-text); line-height: 1.5; }
-  .erledigen-whc .btn { flex: 0 0 auto; min-height: 44px; padding: 0 22px; border: 0; border-radius: var(--radius-pill); background: var(--flaeche-hover); color: var(--ink); font-weight: var(--fw-semibold); white-space: nowrap; }
+  .erledigen-whc .btn { flex: 0 0 auto; min-height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill); background: var(--flaeche-hover); color: var(--ink); font-weight: var(--fw-semibold); white-space: nowrap; }
   .erledigen .klasse-titel { font-size: var(--fs-role-abschnitt); font-weight: var(--fw-semibold); text-transform: none; letter-spacing: normal; color: var(--ink); margin: 40px 0 var(--space-4); line-height: 1.3; }
   .erledigen .anlass-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: var(--space-3); }
   .anlass.anlass-seite { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--space-1); border: 0; border-radius: var(--radius-kachel); padding: var(--space-4) 18px; background: var(--white); box-shadow: var(--schatten-kachel); }

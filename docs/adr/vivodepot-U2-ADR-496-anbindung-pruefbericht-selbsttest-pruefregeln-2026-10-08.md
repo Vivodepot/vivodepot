@@ -4,7 +4,7 @@
 **Kategorie:** KONFORMITÄT, HERKUNFT
 **Linie:** U2
 **Bezug:** U2-ADR-483 (Vorprüfung im Studio, Einlass-Regeln) · U2-ADR-400 (White Label: Reichweite und Herkunftsort), von dieser ADR in einem Punkt geändert
-**Status heute:** gilt als Festlegung. Die Prüfregeln sind veröffentlicht, gelandet am 11.10.2026 mit 4832c16db und 99ea2e47c (Klausel zu den Prüfregeln erfüllt). Die Anzeigeregeln sind noch nicht veröffentlicht (Klausel offen).
+**Status heute:** gilt als Festlegung. Die Prüfregeln sind veröffentlicht, gelandet am 11.10.2026 mit 4832c16db und 99ea2e47c (Klausel zu den Prüfregeln erfüllt). Die Anzeigeregeln sind veröffentlicht seit 28.11.2026 (docs/pruefregeln/anzeigeregeln.json, Klausel erfüllt).
 
 ## Frage
 
@@ -29,7 +29,7 @@ Hersteller und Einrichtungen wollen wissen und zeigen, dass ihr System mit Vivod
 ## Folgen
 
 - Die Prüfregeln brauchen eine öffentliche Fundstelle (Seite oder Datei im Repository); bis dahin sagen Außentexte nicht, sie seien veröffentlicht.
-- Die Fundstelle der Prüfregeln seit 11.10.2026: `docs/pruefregeln/pruefregeln.md` (lesbar) und `docs/pruefregeln/pruefregeln.json` (maschinenlesbar, Schema `docs/pruefregeln/pruefregeln-schema.json`). Selbst prüfen: `node tools/vorlage-pruefen.js --dokument <datei.json>`. Für die Anzeigeregeln gilt der Satz davor weiter.
+- Die Fundstelle der Prüfregeln seit 11.10.2026: `docs/pruefregeln/pruefregeln.md` (lesbar) und `docs/pruefregeln/pruefregeln.json` (maschinenlesbar, Schema `docs/pruefregeln/pruefregeln-schema.json`). Selbst prüfen: `node tools/vorlage-pruefen.js --dokument <datei.json>`. Die Fundstelle der Anzeigeregeln seit 28.11.2026: `docs/pruefregeln/anzeigeregeln.md` (lesbar) und `docs/pruefregeln/anzeigeregeln.json` (maschinenlesbar, Schema `docs/pruefregeln/anzeigeregeln-schema.json`).
 
 ```yaml
 konformitaet:
@@ -50,11 +50,16 @@ konformitaet:
       - tests/pruefregeln-auffindbar.test.js "[Prüfregeln·Auffindbar·Rot-Beweis] ein fehlender oder ins Leere zeigender Link fällt auf"
   - aussage: >-
       Die Anzeigeregeln für Vorlagen sind öffentlich auffindbar.
-    zustand: offen
-    frist: 2026-11-30
+    zustand: erfuellt
     bedingung: Gemessen ist, welche Stelle der Bürger-App Reihenfolge und Darstellung von Vorlagen verschiedener Herausgeber bestimmt, und entschieden ist die neutrale Reihenfolge der Herausgeber; danach liegen die Anzeigeregeln als Datei neben den Prüfregeln, mit einer Probe gegen den Anzeigeweg der Bürger-App
     eigentuemer: Design
-    herkunft: U2-ADR-496 (Festlegung 08.10.2026); gemessen am 10.10.2026: im Repository und im Studio keine öffentliche Seite mit Anzeigeregeln; Register und Website nicht geprüft. Stand 18.10.2026: docs/pruefregeln/ regelt Annahme und Ablehnung, keine Anzeige; das Schema der Prüfregeln kennt kein Anzeige-Feld.
+    herkunft: U2-ADR-496 (Festlegung 08.10.2026); gemessen am 10.10.2026: im Repository und im Studio keine öffentliche Seite mit Anzeigeregeln; Register und Website nicht geprüft. Stand 18.10.2026: docs/pruefregeln/ regelt Annahme und Ablehnung, keine Anzeige; das Schema der Prüfregeln kennt kein Anzeige-Feld. Erfüllt am 28.11.2026: docs/pruefregeln/anzeigeregeln.json (Schema anzeigeregeln-schema.json, lesbar anzeigeregeln.md); die vier Listen (mit dem Vorsorge-Regal) ordnen über vorlagenAnzeigeOrdnen nach Anlass und Herausgeber alphabetisch, in der Übersicht steht der Anlass als Zwischenüberschrift; Ablehnungsgründe stehen sichtbar da.
+    pruefung:
+      - tests/mit-modul/anzeigeregeln-gegen-kern.test.js "[Anzeigeregeln·Datei] passt zum Schema und nennt die Regeln, jede Stelle steht im Kern"
+      - tests/mit-modul/anzeigeregeln-gegen-kern.test.js "[Anzeigeregeln·Ordnung] die Übersicht der Vorlagen steht nach Anlass, dann Herausgeber alphabetisch"
+      - tests/mit-modul/anzeigeregeln-gegen-kern.test.js "[Anzeigeregeln·Ordnung·Rot-Beweis] die Einfüge-Reihenfolge fällt durch dieselbe Prüfung"
+      - tests/mit-modul/anzeigeregeln-gegen-kern.test.js "[Anzeigeregeln·Grund] ein nicht übernommenes Blatt für Angehörige zeigt Art und Grund"
+      - tests/mit-modul/anzeigeregeln-gegen-kern.test.js "[Anzeigeregeln·Anlass sichtbar] die Vorlagenliste trägt je Anlass eine Zwischenüberschrift aus dem Bereich"
 ```
 
 

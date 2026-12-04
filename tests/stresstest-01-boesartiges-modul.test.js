@@ -107,20 +107,20 @@ test('[S1·4b · GELÖST 23.08.2026, A466] der Textsatz benennt Fremdschlüssel 
     'das Format-Register benennt denselben Fall — die frühere Gegenprobe zur Asymmetrie, jetzt keine mehr');
 });
 
-test('[S1·5] eine Herkunft, die auf eine fremde Institution zeigt, wird geglaubt — und als ungeprüft markiert', async () => {
+/* Seit 29.11.2026 (Einlass nur geprüft): früher wurde eine fremde Herkunft geglaubt und als ungeprüft markiert. Heute kommt ein
+   unsigniertes Modul mit Selbstauskunft gar nicht hinein; die Marken eines eingelassenen Moduls setzt allein der geprüfte Weg. */
+test('[S1·5] eine Herkunft, die auf eine fremde Institution zeigt, kommt unsigniert nicht hinein', async () => {
   const { m } = await gemessen();
-  assert.equal(m.herkunft.angenommen, true, 'die Angabe wird nicht geprüft — es gibt heute nichts, woran');
-  assert.equal(m.herkunft.anbieterId, 'bundesaerztekammer', 'die Kennung ist die des Moduls');
-  assert.equal(m.herkunft.ungeprueftErzwungen, true,
-    'DIE EINE ANTWORT DARAUF: `ungeprueft: true` wird erzwungen, nicht vom Modul gesetzt');
+  assert.equal(m.herkunft.angenommen, false, 'eine Herkunftsangabe ersetzt keine Signatur');
+  assert.equal(m.herkunft.grund, 'nur-signiert-erlaubt');
+  assert.equal(m.herkunft.imSlot, false, 'im Slot liegt nichts');
 });
 
 test('[S1·6] ein Modul kann NICHT über seine Prüfung und sein Einlassdatum lügen', async () => {
   const { m } = await gemessen();
-  assert.equal(m.luegen.ungeprueftImSlot, true,
-    'das Modul sagte `ungeprueft: false` — der Einlassweg überschreibt es');
-  assert.notEqual(m.luegen.eingelassenAmImSlot, '1999-01-01',
-    'und ebenso das behauptete Einlassdatum');
+  assert.equal(m.luegen.angenommen, false, 'das Modul sagte `ungeprueft: false` — unsigniert kommt es trotzdem nicht hinein');
+  assert.equal(m.luegen.grund, 'nur-signiert-erlaubt');
+  assert.equal(m.luegen.imSlot, false, 'kein behauptetes Einlassdatum und keine behauptete Prüfung im Depot');
 });
 
 test('[S1·6b · GELÖST 23.08.2026, A467] `anbieterIdGeprueft` überlebt die Selbstauskunft NICHT MEHR', async () => {
@@ -132,8 +132,9 @@ test('[S1·6b · GELÖST 23.08.2026, A467] `anbieterIdGeprueft` überlebt die Se
      (kein LESER im ausgelieferten Bestand) bleibt als zusätzliches Netz stehen — jetzt eine
      Verstärkung, keine einzige Verteidigungslinie mehr. */
   const { m } = await gemessen();
-  assert.equal(m.luegen.anbieterIdGeprueftImSlot, false,
-    'die Selbstauskunft wird jetzt verworfen — dieselbe erzwungene Gruppe wie ungeprueft/eingelassenAm');
+  // Seit 29.11.2026 kommt das lügende Modul gar nicht in den Slot; die erzwungene Gruppe prüft tests/a467-anbieteridgeprueft-erzwungen.test.js.
+  assert.notEqual(m.luegen.anbieterIdGeprueftImSlot, true,
+    'die Selbstauskunft wird verworfen — dieselbe erzwungene Gruppe wie ungeprueft/eingelassenAm');
   const fs = require('node:fs');
   const path = require('node:path');
   const wurzel = path.join(__dirname, '..');

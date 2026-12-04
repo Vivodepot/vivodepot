@@ -21,8 +21,8 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
 const REPO = path.join(__dirname, '..');
-const HEUTE = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-heute-modul.json'), 'utf8'));
-const INTER_BILD = HEUTE.schriften.find((s) => s.woff2 && s.stil === 'normal');
+const AB_WERK = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
+const INTER_BILD = AB_WERK.schriften.find((s) => s.woff2 && s.stil === 'normal');
 
 function wurzel() {
   const werte = {};
@@ -64,7 +64,7 @@ test('[Schriftart] die Ab-Werk-Marke behält ihre Schrift', () => {
 });
 
 test('[Schriftart] ein Profil, das Barlow als Bildschirm-Schnitt trägt, lässt Barlow zu', () => {
-  const modul = Object.assign({}, HEUTE, { schriften: HEUTE.schriften.concat([Object.assign({}, INTER_BILD, { familie: 'Barlow' })]) });
+  const modul = Object.assign({}, AB_WERK, { schriften: AB_WERK.schriften.concat([Object.assign({}, INTER_BILD, { familie: 'Barlow' })]) });
   const V = ladeKern({ erscheinungsbildModul: modul }).V;
   assert.equal(V.ERSCHEINUNGSBILD.gueltig, true, 'Vorbedingung: das Profil ist gültig');
   assert.equal(V.brandingModulPruefen(MODUL('Barlow')).branding.schriftart, 'Barlow');

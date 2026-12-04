@@ -5,6 +5,7 @@
    ist an der Primärquelle nicht geregelt (SIX Terms of Use, abgerufen 03.10.2026; tools/code-listen-freigaben.json).
    Gegen die amtliche Liste prüft tools/codelisten-amtlich-abgleich.js --iso4217 <list-one.xml>. */
 const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);   // nur-privat: s. tests/helfer/nur-privat.js
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -116,7 +117,7 @@ test('[ISO 4217·Anzeige·Rot] ein Sprachmodul ohne den Eintrag zeigt den Code',
   V.akteurSelbstErklaeren('T');
   const en = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'textsatz-en-modul.json'), 'utf8'));
   const texte = { ...en.texte }; delete texte['codeliste:iso4217/EUR.anzeige'];
-  const r = V.modulEinlassen(JSON.stringify({ modulTyp: 'textsatz', moduleVersion: 1, sprache: 'it', texte }));
+  const r = (await einlassenSigniert(V, JSON.stringify({ modulTyp: 'textsatz', moduleVersion: 1, sprache: 'it', texte })));
   assert.ok(r.angenommen, 'Vorbedingung: das Modul ohne den Eintrag wird angenommen');
   V._textsatzModuleAusDepotAnmelden(V.getData());
   V.getData().textsprache = 'it';

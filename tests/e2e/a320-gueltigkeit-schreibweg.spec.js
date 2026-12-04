@@ -13,7 +13,7 @@
    Eingabe, die nichts speicherte — gerendert, aber nie verdrahtet.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, datumSetzen } = require('./helpers.js');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, datumSetzen } = require('./helpers.js');
 
 test('[A320] im Bereich steht die Eingabe UND sie schreibt', async ({ page }) => {
   await oeffneApp(page);

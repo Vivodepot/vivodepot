@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════
    Studio nach dem Sichern wie der freigegebene Dummy vom 14.11.2026
    ─────────────────────────────────────────────────────────────────
@@ -19,7 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(GEN_PATH, 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 function funktion(name) {
   const i = HTML.search(new RegExp('(?:async )?function ' + name + '\\('));
   if (i < 0) return '';

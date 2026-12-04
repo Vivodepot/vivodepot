@@ -20,7 +20,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { ladeKern } = require('./load-kern.js');
 
-const LABOR = path.join(__dirname, '..', 'tools', 'vorfuehrung', 'patientin', 'laborbefund-ca125.json');
+const LABOR = path.join(__dirname, '..', 'tools', 'vorfuehrung', 'patientin', 'laborbefund-hba1c.json');
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const ressourcen = (b, typ) => ((b && b.entry) || []).map((x) => x.resource).filter((r) => r && r.resourceType === typ);
 
@@ -108,7 +108,7 @@ test('[EU-Lab·Person] nur für einen EU-Laborbefund: ein Entlassbrief ergibt ke
   assert.ok(id, 'Vorbedingung: Entlassbrief eingelesen');
   assert.throws(() => V.euLabDokumentDerPerson(id), /eu-lab-kein-original/);
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  assert.match(kern, /if \(e\.autoritativ && e\.inhalt && e\.gepruefteIG === FHIR_LAB_DOC_IG\) \{\n\s+koerperHTML \+= '<button type="button" class="btn btn-sek" data-mappe-eu-lab-person=/);
+  assert.match(kern, /if \(e\.autoritativ && e\.inhalt && _igSelbesPaket\(e\.gepruefteIG, FHIR_LAB_DOC_IG\)\) \{\n\s+koerperHTML \+= '<button type="button" class="btn btn-sek" data-mappe-eu-lab-person=/);
   assert.match(kern, /data-mappe-eu-lab-person\]'\); if \(bEl\) bEl\.onclick = \(\) => mappeAktivBestaetigen\(_aktivFunde, \(\) => flowMappeEuLabDerPersonHerunterladen\(id\)\)/);
 });
 

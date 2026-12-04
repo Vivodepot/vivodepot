@@ -1,0 +1,573 @@
+{
+  "modulTyp": "bereich",
+  "moduleVersion": 1,
+  "herkunft": "vivodepot",
+  "sprache": "de",
+  "kennung": "vivodepot/identity-pro",
+  "fassung": 1,
+  "bereiche": {
+    "identity": {
+      "id": "identity",
+      "format": "SD_JWT_VC",
+      "icon": "user",
+      "merkmale": [
+        "ankerIdentitaet"
+      ],
+      "rollen": {
+        "ankerNameFelder": [
+          "givenName",
+          "familyName",
+          "secondLastName",
+          "displayFamilyNameFirst"
+        ],
+        "familienstandFeld": "maritalStatus",
+        "telefonFeld": "telephone",
+        "emailFeld": "email",
+        "adresseFelder": [
+          "street",
+          "houseNumber",
+          "postalCode",
+          "city"
+        ]
+      },
+      "exporte": [
+        {
+          "format": "sd-jwt-vc-identitaet",
+          "labelSchluessel": "exportIdentitaetLabel"
+        },
+        {
+          "format": "vcard-identitaet",
+          "labelSchluessel": "exportVcardLabel"
+        }
+      ],
+      "wizards": [
+        "heirwiz",
+        "umzwiz"
+      ],
+      "deckblatt": {
+        "fotoFeld": "profilePhotoCoverPage",
+        "nameFelder": [
+          "givenName",
+          "familyName",
+          "secondLastName"
+        ]
+      },
+      "standardDokumente": [
+        {
+          "typ": "national-id-card",
+          "name": "Testtext 1",
+          "empfRhythmusMonate": null,
+          "hinweis": "Testtext 2",
+          "felder": [
+            {
+              "sektorId": "identity",
+              "feldId": "idDocuments",
+              "unterfeldId": "validUntil"
+            }
+          ]
+        },
+        {
+          "typ": "residence-permit",
+          "name": "Testtext 3",
+          "empfRhythmusMonate": null,
+          "vorlaufTage": 90,
+          "hinweis": "Testtext 4",
+          "felder": [
+            {
+              "sektorId": "identity",
+              "feldId": "residencePermit",
+              "unterfeldId": "validUntil"
+            }
+          ]
+        }
+      ],
+      "sektionen": [
+        {
+          "id": "die-firma",
+          "felder": [
+            {
+              "id": "tpl_legal_form",
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "einzelunternehmen"
+                },
+                {
+                  "wert": "freier_beruf"
+                },
+                {
+                  "wert": "personengesellschaft"
+                },
+                {
+                  "wert": "kapitalgesellschaft"
+                },
+                {
+                  "wert": "verein_stiftung"
+                },
+                {
+                  "wert": "andere_form"
+                }
+              ]
+            },
+            {
+              "id": "tpl_legal_form_exact",
+              "typ": "text"
+            },
+            {
+              "id": "tpl_zustaendiges_registergericht",
+              "typ": "text"
+            },
+            {
+              "id": "tpl_registernummer",
+              "typ": "text"
+            },
+            {
+              "id": "tpl_domestic_business_address",
+              "typ": "text"
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "felder": [
+            {
+              "id": "givenName",
+              "typ": "text"
+            },
+            {
+              "id": "familyName",
+              "typ": "text"
+            },
+            {
+              "id": "secondLastName",
+              "typ": "text"
+            },
+            {
+              "id": "academicDegree",
+              "typ": "text",
+              "ebene": "modul"
+            },
+            {
+              "id": "displayFamilyNameFirst",
+              "typ": "checkbox"
+            },
+            {
+              "id": "birthDate",
+              "typ": "datum",
+              "keineZukunft": true,
+              "datumJahrMin": 1900
+            },
+            {
+              "id": "yearOfBirthIfTheExactDayIs",
+              "typ": "text",
+              "eingabeTyp": "numeric"
+            },
+            {
+              "id": "telephone",
+              "typ": "text",
+              "eingabeTyp": "tel"
+            },
+            {
+              "id": "street",
+              "typ": "text"
+            },
+            {
+              "id": "houseNumber",
+              "typ": "text"
+            },
+            {
+              "id": "postalCode",
+              "typ": "text"
+            },
+            {
+              "id": "city",
+              "typ": "text"
+            },
+            {
+              "id": "streetAddress",
+              "typ": "text",
+              "nurMitWert": true,
+              "nurAnzeige": true,
+              "ersetztDurch": [
+                "street",
+                "houseNumber"
+              ]
+            },
+            {
+              "id": "postcodeCity",
+              "typ": "text",
+              "nurMitWert": true,
+              "nurAnzeige": true,
+              "ersetztDurch": [
+                "postalCode",
+                "city"
+              ]
+            },
+            {
+              "id": "email",
+              "typ": "text",
+              "eingabeTyp": "email"
+            },
+            {
+              "id": "nationality",
+              "privat": true,
+              "sensibel": true,
+              "typ": "text"
+            },
+            {
+              "id": "birthName",
+              "privat": true,
+              "sensibel": true,
+              "typ": "text"
+            },
+            {
+              "id": "birthPlace",
+              "privat": true,
+              "typ": "text"
+            },
+            {
+              "id": "gender",
+              "privat": true,
+              "sensibel": true,
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "m"
+                },
+                {
+                  "wert": "w"
+                },
+                {
+                  "wert": "d"
+                },
+                {
+                  "wert": "x"
+                },
+                {
+                  "wert": "k"
+                }
+              ]
+            },
+            {
+              "id": "maritalStatus",
+              "privat": true,
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "ledig"
+                },
+                {
+                  "wert": "verh"
+                },
+                {
+                  "wert": "elp"
+                },
+                {
+                  "wert": "getrennt"
+                },
+                {
+                  "wert": "geschieden"
+                },
+                {
+                  "wert": "verwitwet"
+                }
+              ]
+            },
+            {
+              "id": "maritalPropertyRegime",
+              "privat": true,
+              "typ": "auswahl",
+              "sichtbarWenn": {
+                "feld": "maritalStatus",
+                "wert": [
+                  "verh",
+                  "elp"
+                ]
+              },
+              "optionen": [
+                {
+                  "wert": "zugewinn"
+                },
+                {
+                  "wert": "guetertrenn"
+                },
+                {
+                  "wert": "guetergem"
+                }
+              ]
+            },
+            {
+              "id": "dateOfSeparation",
+              "privat": true,
+              "typ": "datum",
+              "keineZukunft": true,
+              "sichtbarWenn": {
+                "feld": "maritalStatus",
+                "wert": [
+                  "getrennt",
+                  "geschieden"
+                ]
+              }
+            },
+            {
+              "id": "choiceOfNameAfterMarriage",
+              "privat": true,
+              "typ": "auswahl",
+              "sichtbarWenn": {
+                "feld": "maritalStatus",
+                "wert": [
+                  "verh",
+                  "elp"
+                ]
+              },
+              "optionen": [
+                {
+                  "wert": "ehename_meiner"
+                },
+                {
+                  "wert": "ehename_partner"
+                },
+                {
+                  "wert": "eigener_name"
+                },
+                {
+                  "wert": "begleitname"
+                }
+              ]
+            },
+            {
+              "id": "choiceOfNameAfterMarriage2",
+              "privat": true,
+              "typ": "text",
+              "sichtbarWenn": {
+                "feld": "maritalStatus",
+                "wert": [
+                  "verh",
+                  "elp"
+                ]
+              }
+            },
+            {
+              "id": "idDocuments",
+              "privat": true,
+              "typ": "liste",
+              "unterFelder": [
+                {
+                  "id": "system",
+                  "typ": "text"
+                },
+                {
+                  "id": "documentNumber",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "issuedOn",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "validUntil",
+                  "sensibel": true,
+                  "typ": "datum"
+                }
+              ]
+            },
+            {
+              "id": "residencePermitType",
+              "privat": true,
+              "sensibel": true,
+              "typ": "text",
+              "vorschlaege": [
+                "Testtext 5",
+                "Testtext 6",
+                "Testtext 7",
+                "Testtext 8",
+                "Testtext 9",
+                "Testtext 10"
+              ]
+            },
+            {
+              "id": "residencePermit",
+              "privat": true,
+              "typ": "liste",
+              "unterFelder": [
+                {
+                  "id": "system",
+                  "typ": "text"
+                },
+                {
+                  "id": "number",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "issuedOn",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "validUntil",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "responsibleImmigration",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "fileReferenceNumber",
+                  "sensibel": true,
+                  "typ": "text"
+                }
+              ]
+            },
+            {
+              "id": "profilePhotoCoverPage",
+              "privat": true,
+              "typ": "ref",
+              "entitaet": "mappe"
+            },
+            {
+              "id": "furtherDetails",
+              "typ": "text",
+              "ebene": "modul"
+            },
+            {
+              "id": "taxClass",
+              "privat": true,
+              "sensibel": true,
+              "typ": "auswahl",
+              "ebene": "modul",
+              "optionen": [
+                {
+                  "wert": "I"
+                },
+                {
+                  "wert": "II"
+                },
+                {
+                  "wert": "III"
+                },
+                {
+                  "wert": "IV"
+                },
+                {
+                  "wert": "IV_faktor"
+                },
+                {
+                  "wert": "V"
+                },
+                {
+                  "wert": "VI"
+                }
+              ]
+            },
+            {
+              "id": "taxClassEarlierEntry",
+              "privat": true,
+              "typ": "text",
+              "ebene": "modul"
+            },
+            {
+              "id": "reRegistrationWithTheResidents",
+              "privat": true,
+              "typ": "text",
+              "ebene": "modul"
+            }
+          ]
+        },
+        {
+          "id": "fruehere-namen",
+          "felder": [
+            {
+              "id": "formerNames",
+              "privat": true,
+              "typ": "liste",
+              "unterFelder": [
+                {
+                  "id": "name",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "usedUntil",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "reason",
+                  "sensibel": true,
+                  "typ": "auswahl",
+                  "optionen": [
+                    {
+                      "wert": "heirat"
+                    },
+                    {
+                      "wert": "scheidung"
+                    },
+                    {
+                      "wert": "namensaenderung"
+                    },
+                    {
+                      "wert": "adoption"
+                    },
+                    {
+                      "wert": "einbuergerung"
+                    },
+                    {
+                      "wert": "personenstand"
+                    },
+                    {
+                      "wert": "transkription"
+                    },
+                    {
+                      "wert": "sonstiges"
+                    }
+                  ]
+                },
+                {
+                  "id": "note",
+                  "typ": "hinweis",
+                  "sichtbarWenn": {
+                    "feld": "reason",
+                    "wert": "personenstand"
+                  }
+                },
+                {
+                  "id": "proofStorageLocation",
+                  "sensibel": true,
+                  "typ": "text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "civil-status-certificates",
+          "felder": [
+            {
+              "id": "birthCertificateStorage",
+              "privat": true,
+              "typ": "text",
+              "sensibel": true
+            },
+            {
+              "id": "marriageCertificateStorage",
+              "privat": true,
+              "typ": "text",
+              "sensibel": true
+            },
+            {
+              "id": "familyRegisterBookStorage",
+              "privat": true,
+              "typ": "text",
+              "sensibel": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

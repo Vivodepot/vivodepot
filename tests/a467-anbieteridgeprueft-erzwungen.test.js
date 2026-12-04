@@ -15,28 +15,39 @@
    Nur wenn `modulEinlassen` seinen eigenen dritten Parameter (die GEPRÜFTE
    Quelle, noch ungenutzt) bekommt, wird sie auf `true` gehoben.
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 
-test('[A467] eine Selbstauskunft `anbieterIdGeprueft: true` wird beim Einlass verworfen', () => {
+/* Seit 29.11.2026 (Einlass nur geprüft, U2-ADR-145/499 Nachtrag) weist der Knopf ein unsigniertes Modul ab. Die Selbstauskunft
+   kann darum gar nicht mehr wirken; über den geprüften Weg kommt die Kennung aus dem Zertifikat, nicht aus dem Modul. */
+test('[A467] eine Selbstauskunft `anbieterIdGeprueft: true` wird beim Einlass verworfen', async () => {
   const { V } = ladeKern();
+  const roh = JSON.stringify({ modulTyp: 'textsatz', sprache: 'hu', moduleVersion: 1,
+    texte: {}, anbieterId: 'vivodepot-gmbh', anbieterIdGeprueft: true });
   const d = V.leeresDepot();
-  const r = V.modulEinlassen(JSON.stringify({ modulTyp: 'textsatz', sprache: 'hu', moduleVersion: 1,
-    texte: {}, anbieterId: 'vivodepot-gmbh', anbieterIdGeprueft: true }), d);
-  assert.equal(r.angenommen, true, 'das Modul wird trotzdem angenommen — nur die Behauptung fällt');
-  assert.equal(d.textsatzModule[0].anbieterIdGeprueft, false,
-    'die Selbstauskunft überlebt nicht — dieselbe erzwungene Gruppe wie ungeprueft/eingelassenAm');
-  assert.equal(d.textsatzModule[0].anbieterId, 'vivodepot-gmbh',
-    'die Kennung selbst bleibt (geglaubt, aber als ungeprüft markiert) — Gegenprobe zu [S1·5]');
+  const r = V.modulEinlassen(roh, d);
+  assert.equal(r.angenommen, false, 'unsigniert: die Behauptung hebt den Einlass nicht');
+  assert.equal(r.grund, 'nur-signiert-erlaubt');
+  assert.equal((d.textsatzModule || []).length, 0, 'nichts eingelassen');
+  const g = V.leeresDepot();
+  const rg = await einlassenSigniert(V, roh, g, { anbieterId: 'institution/a467-zertifikat' });
+  assert.equal(rg.angenommen, true, rg.grund || '');
+  assert.equal(g.textsatzModule[0].anbieterId, 'institution/a467-zertifikat',
+    'die Kennung kommt aus dem Zertifikat, nicht aus der Selbstauskunft — Gegenprobe zu [S1·5]');
 });
 
-test('[A467] ein Modul OHNE jede Angabe bekommt trotzdem anbieterIdGeprueft:false, nicht undefined', () => {
+test('[A467] ein Modul OHNE jede Angabe wird weder unsigniert noch mit leerer Herkunft eingelassen', () => {
+  /* Vor dem 29.11.2026 bekam es anbieterIdGeprueft:false. Heute gibt es den Zustand „eingelassen, ungeprüft“ über den Knopf nicht
+     mehr: eine leere Herkunft zählt nicht als geprüft (V.modulEinlassen, Tor vor der erzwungenen Gruppe). */
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  V.modulEinlassen(JSON.stringify({ modulTyp: 'textsatz', sprache: 'hu', moduleVersion: 1, texte: {} }), d);
-  assert.equal(d.textsatzModule[0].anbieterIdGeprueft, false,
-    'ein explizites false, kein stilles Fehlen — sonst könnte ein späterer Lesecode "falsy heißt ungeprüft" annehmen und sich irren, sobald jemand undefined mit false verwechselt');
+  const roh = JSON.stringify({ modulTyp: 'textsatz', sprache: 'hu', moduleVersion: 1, texte: {} });
+  assert.equal(V.modulEinlassen(roh, d).grund, 'nur-signiert-erlaubt', 'unsigniert: abgewiesen');
+  assert.equal(V.modulEinlassen(roh, d, '').grund, 'nur-signiert-erlaubt', 'leere Herkunft: abgewiesen');
+  assert.equal(V.modulEinlassen(roh, d, '   ').grund, 'nur-signiert-erlaubt', 'nur Leerzeichen: abgewiesen');
+  assert.equal((d.textsatzModule || []).length, 0);
 });
 
 test('[A467·Gegenprobe] der geprüfte Quelle-Weg (dritter Parameter) hebt die Marke weiterhin auf true', () => {

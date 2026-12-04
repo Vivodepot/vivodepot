@@ -302,17 +302,19 @@ aussage:   Ein entferntes Feld steht im Alt-Label-Register — allgemein,
            über alle künftigen Entfernungen. Für diesen Branch ist es
            bereits durch tests/alt-label-register.test.js gedeckt.
 zustand:   offen
-frist:     2026-11-27
+frist:     2026-12-31
 bedingung: Integritäts-Registry steht (Prüf-Architektur, Strang B)
            Frist am 28.10.2026 neu gesetzt, vorher 2026-10-31; Eigentümer Strang Prüfregeln; Abnahme Registry-Zweig durch Probe gebunden.
+           Frist am 28.11.2026 neu gesetzt, vorher 2026-11-27; Grund: Launch-Modus 22.11.: kein neues Prüfwerkzeug bzw. Posten nicht auf der Launch-Liste; Befund 28.11.2026 Der allgemeine Teil hängt an der nicht gebauten Registry; Eigentümer Prüfregeln.
 ```
 
 ```konformitaet
 aussage:   Ab RC entfernt keine Migration ein vom Bürger erfasstes Feld
            ohne Übernahme des Werts.
-zustand:   offen
-frist:     2026-11-27
-bedingung: erstes ausgeliefertes Depot in fremder Hand. Am 31.10.2026 wird
+zustand:   geprüft
+pruefung:  tests/migration-keine-neuen-waisen.test.js#[KeineWaisen] JEDE Stufe der Kette loescht keinen Buergerwert (U2-ADR-108)
+bedingung: erfüllt am 28.11.2026: Depots sind seit der Veröffentlichung in fremder Hand, die Regel gilt; gemessen, dass jede
+           Migrationsstufe bis SCHEMA_VERSION_AKTUELL in tests/fixtures/migrations-stufen.js steht. Vorher: erstes ausgeliefertes Depot in fremder Hand. Am 31.10.2026 wird
            entschieden, ob ein RC-Datum absehbar ist; wenn ja, wird die
            Frist darauf gezogen, wenn nein, die Klausel neu gefasst.
            Frist am 28.10.2026 neu gesetzt, vorher 2026-10-31; Eigentümer Projektleitung; Abnahme Entscheidung der Projektleitung, in dieser ADR vermerkt.

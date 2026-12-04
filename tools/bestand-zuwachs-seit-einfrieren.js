@@ -136,6 +136,9 @@ const ZUWACHS = Object.freeze([
   { bereich: 'identitaet', sektion: 'person', feld: 'houseNumber', unterfeld: null, art: 'feld', adr: 'U2-ADR-467' },
   { bereich: 'identitaet', sektion: 'person', feld: 'postalCode', unterfeld: null, art: 'feld', adr: 'U2-ADR-467' },
   { bereich: 'identitaet', sektion: 'person', feld: 'city', unterfeld: null, art: 'feld', adr: 'U2-ADR-467' },
+  // Bereichsgerüst Z04 (31.10.2026): das Ausweichfeld der Zusammenführung des Netto-Einkommens (assets.yourOwnIncomeNetMonthly →
+  // education.netMonthlyIncome); die vier wirtschaftlichen Felder oben und die übrigen sieben Felder von assets laufen über FELD_UMZUEGE.
+  { bereich: 'finance', sektion: 'einkommen-belastungen', feld: 'formerNetMonthlyIncome', unterfeld: null, art: 'feld', adr: 'U2-ADR-517' },
   // U2-ADR-471 (Schema 92) — die Anschrift des Ablageorts am Vorsorge-Instrument in vier Teilen, für die KBV-Patientenkurzakte.
   { bereich: 'advanceCare', sektion: 'meine-vorsorge', feld: 'provisionInstruments', unterfeld: 'storageStreet', art: 'feld', adr: 'U2-ADR-471' },
   { bereich: 'advanceCare', sektion: 'meine-vorsorge', feld: 'provisionInstruments', unterfeld: 'storageHouseNumber', art: 'feld', adr: 'U2-ADR-471' },
@@ -169,6 +172,9 @@ const ZUWACHS = Object.freeze([
   { bereich: 'socialInsurance', sektion: 'schwerbehinderung-pflege', feld: 'reducedRateProofs', unterfeld: null, art: 'feld', adr: 'U2-ADR-527' },
   ...['reductionPurpose', 'reductionValidUntil', 'document'].map((unterfeld) =>
     ({ bereich: 'socialInsurance', sektion: 'schwerbehinderung-pflege', feld: 'reducedRateProofs', unterfeld, art: 'feld', adr: 'U2-ADR-527' })),
+  { bereich: 'pets', sektion: 'pets', feld: 'pets', unterfeld: 'chipNumber', art: 'feld', adr: 'U2-ADR-479' },
+  { bereich: 'pets', sektion: 'pets', feld: 'pets', unterfeld: null, art: 'zeile', adr: 'U2-ADR-479' },
+  { bereich: 'advanceCare', sektion: 'meine-vorsorge', feld: 'provisionInstruments', unterfeld: 'organDonationDecisionPerson', art: 'feld', adr: 'U2-ADR-440' },   // Organspende, Entscheidung übertragen (§ 2 Abs. 2 S. 1, § 4 Abs. 3 TPG)
 ]);
 
 // Sicht 1 — der eingefrorene BEREICHSBESTAND: benannte Feld-Stellen, nie Array-Positionen.

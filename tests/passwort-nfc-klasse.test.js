@@ -38,13 +38,13 @@
        Kern-Schnittstelle (depotAnlegen, depotLaden …), die selbst normalisiert.
    Im gepinnten Krypto-Block steht keine Stelle, die NFC bräuchte: er leitet nur ab, was die Hülle ihm reicht.
 
-   DIE LESE-APP SPIEGELT DEN KERN (Wort Krypto 2, 18.10.2026): erst NFC, dann genau einmal NFD, wenn sich NFD und NFC
+   DIE LESE-APP SPIEGELT DEN KERN (Entscheid 18.10.2026, Kryptografie): erst NFC, dann genau einmal NFD, wenn sich NFD und NFC
    unterscheiden — sie ist nie strenger als der Kern, der denselben Rückfall für Bestände von vor B1 trägt. Die Proben öffnen
    eine v3- und eine v4-Datei des Kerns mit der NFD-Form, und einen Bestand, der nur mit NFD aufgeht (Kern-Ableitung mit dem
    NFD-Passwort, wie vor B1), mit der NFC-Eingabe. Die Dateien entstehen in der Probe mit dem Kern; eingefrorene Bytes einer
    v3-Datei mit Umlaut-Passwort liegen im Repo nicht.
 
-   .vdkey-HÜLLE (Wort Krypto 2, 18.10.2026): schützen mit NFC; öffnen erst NFC, dann genau einmal die rohe Eingabe, nur wenn sie
+   .vdkey-HÜLLE (Entscheid 18.10.2026, Kryptografie): schützen mit NFC; öffnen erst NFC, dann genau einmal die rohe Eingabe, nur wenn sie
    sich von NFC unterscheidet. Proben: eine Hülle wie von vor dem Fix (NFD-Passphrase, geschützt mit einer Kopie ohne NFC) öffnet;
    eine neue Hülle ist unter NFC geschützt; ein falsches Passwort scheitert an beiden Versuchen; ohne Unterschied gibt es keinen
    zweiten (gezählt an den PBKDF2-Ableitungen); Rot-Beweis ohne Rückfall.
@@ -193,7 +193,7 @@ test('[Passwort-NFC·Lese-App·NFD-Bestand·Rot-Beweis] ohne den NFD-Rückfall b
   await assert.rejects(() => alt.leseDepotUmschlag(JSON.parse(JSON.stringify(u)), PW_NFC), 'Sub ohne Rückfall');
 });
 
-/* Der Kern zieht gleich (Wort Krypto 2, 18.10.2026): erst NFC, dann genau einmal NFD, wenn NFD ≠ NFC — gleich, wie getippt wurde. */
+/* Der Kern zieht gleich (Entscheid 18.10.2026, Kryptografie): erst NFC, dann genau einmal NFD, wenn NFD ≠ NFC — gleich, wie getippt wurde. */
 const KERN_ALTE_BEDINGUNG = [
   ["    if (typeof password !== 'string') throw e1;\n", "    if (typeof password !== 'string' || password === nfc) throw e1;\n"],
   ["    if (typeof subPasswort !== 'string') throw e1;\n", "    if (typeof subPasswort !== 'string' || subPasswort === nfc) throw e1;\n"],
@@ -315,7 +315,7 @@ const AUSNAHMEN = Object.freeze({
   '_passwortSessionZurueckdrehen|VdCrypto.setupSession|pwAltNfc': 'Parameter; der einzige Aufrufer (passwortWechselDurchfuehren) reicht '
     + 'altNfc = normalizePassword(pwAlt).',
   'leseDepotUmschlag|VdCrypto.setupSession|pw': 'Lese-App, Spiegel von depotLaden: pw kommt aus _mitNfcDannNfd (erst NFC, dann genau einmal '
-    + 'NFD, wenn sie sich unterscheiden; Wort Krypto 2, 18.10.2026).',
+    + 'NFD, wenn sie sich unterscheiden; Entscheid 18.10.2026, Kryptografie).',
   'entschluesseleSchluesselJwk|deriveKey|p': 'Die Schleife versucht erst NFC, dann genau einmal die rohe Eingabe, wenn sie sich unterscheidet: '
     + 'eine .vdkey-Hülle von vor dem 18.10.2026 trägt die Passphrase so, wie sie getippt war.',
 });

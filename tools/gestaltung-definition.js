@@ -42,7 +42,7 @@ const MARKE_ANFANG = 'GESTALTUNG-DEFINITION:BEGIN';
 const MARKE_ENDE = 'GESTALTUNG-DEFINITION:END';
 // Größenleiter des Stilsatzes „dummy“ (U-G): Stufen stehen in tools/groessenleiter.json unter `profile.dummy`, der Block wird erzeugt.
 const LEITER = path.join(REPO, 'tools', 'groessenleiter.json');
-const DUMMY_STIL = path.join(REPO, 'tools', 'erscheinung', 'stil', 'dummy.css');
+const DUMMY_STIL = path.join(REPO, 'tools', 'erscheinung', 'stil', 'dummy.css');   // zuschnitt-privat: die Stil-Datei bleibt drinnen; fehlt sie, schreibt das Werkzeug den Block dort nicht
 const LEITER_MARKE_ANFANG = 'GROESSENLEITER-DUMMY:BEGIN';
 const LEITER_MARKE_ENDE = 'GROESSENLEITER-DUMMY:END';
 // Hinter diese Zeile (Ende der Größenleiter) setzt `--schreiben` den Block, solange er noch fehlt.
@@ -124,6 +124,11 @@ function definitionPruefen(def, wurzel = REPO) {
     }
   }
   if (!g.treffer || g.treffer.token !== '--treffer' || !/^\d+px$/.test(String(g.treffer.wert))) fehler.push('grundwerte.treffer: --treffer in px');
+  // Bildblatt 25.11.2026, B 6: Trefferhöhe am Rechner je Art (--treffer-…), nie über --treffer; am Handy und mit dem Finger gilt --treffer
+  for (const b of (g.treffer && g.treffer.breit) || []) {
+    if (!/^--treffer-[a-z]+$/.test(String(b.token))) fehler.push('grundwerte.treffer.breit: Name ' + b.token + ' (erwartet --treffer-…)');
+    if (!/^\d+px$/.test(String(b.wert)) || parseInt(b.wert, 10) > parseInt(g.treffer.wert, 10) || parseInt(b.wert, 10) < 24) fehler.push('grundwerte.treffer.breit: ' + b.token + ' in px, zwischen 24 und --treffer');
+  }
   // Maße des Aufbaus (Nachtrag U-G, 15.11.2026): benannte Längen in px, Namen --mass-…; die Zahl steht nur hier
   if (g.masse !== undefined) {
     const ms = Array.isArray(g.masse) ? g.masse : [];
@@ -135,6 +140,13 @@ function definitionPruefen(def, wurzel = REPO) {
       if (gesehenM.has(m.token)) fehler.push('grundwerte.masse: doppelter Name ' + m.token);
       gesehenM.add(m.token);
     }
+  }
+  // Raster (27.11.2026, Elementart raster): Spaltenzahl breit und schmal als ganze Zahlen; der Erzeuger schreibt daraus
+  // --raster-spalten (breit, darunter am Handy schmal) und --raster-voll (eine Stelle über alle Spalten).
+  if (g.raster !== undefined) {
+    const r = g.raster || {};
+    if (r.token !== '--raster-spalten' || r.voll_token !== '--raster-voll') fehler.push('grundwerte.raster: Namen --raster-spalten und --raster-voll');
+    if (!Number.isInteger(r.breit) || !Number.isInteger(r.schmal) || r.schmal < 1 || r.breit < r.schmal || r.breit > 4) fehler.push('grundwerte.raster: breit und schmal ganzzahlig, 1 ≤ schmal ≤ breit ≤ 4');
   }
   // Zeichen (Nachtrag Herkunft A2, 17.11.2026): benannte Bildzeichen als SVG-Kontur, Namen --zeichen-…; das Zeichen steht nur hier.
   // Die Stilquelle nimmt es als Maske (mask-image), die Farbe kommt aus dem Text. Erlaubt ist nur reine Kontur: kein Skript,
@@ -150,9 +162,10 @@ function definitionPruefen(def, wurzel = REPO) {
       gesehenZ.add(z.token);
     }
   }
-  // Umbruchpunkte: zwei, lückenlos (schmal bis N, breit ab N+1)
+  // Umbruchpunkte: schmal bis N, breit ab N+1 (lückenlos); dazu dreispaltig ab M > N+1
   const u = g.umbrueche || {};
   if (!Number.isInteger(u.schmal_bis_px) || u.breit_ab_px !== u.schmal_bis_px + 1) fehler.push('grundwerte.umbrueche: schmal_bis_px und breit_ab_px = schmal_bis_px + 1');
+  if (u.dreispaltig_ab_px !== undefined && !(Number.isInteger(u.dreispaltig_ab_px) && u.dreispaltig_ab_px > u.breit_ab_px)) fehler.push('grundwerte.umbrueche: dreispaltig_ab_px ganzzahlig und über breit_ab_px');
   // Farben: jeder Name in jeder Quelle deklariert
   const f = g.farben || {};
   const farbNamen = f.namen || [];
@@ -174,7 +187,7 @@ function definitionPruefen(def, wurzel = REPO) {
     for (const ton of pe.toene || []) for (const suf of ['', '-text', '-linie']) { const n = '--' + ton + suf; if (!/^--[a-z0-9-]+$/.test(n) || !deklariert(t, n)) fehler.push(`grundwerte.person: ${n} ist in ${q} nicht deklariert`); }
   }
   // Schicht 2: je Bedeutung mindestens ein Token; Verweis löst in Schicht 1 auf; keine Zahl, kein Farbwert
-  const grundNamen = new Set([...farbNamen, ...ABSTAENDE, ...zwischenNamen(g), ...radienNamen(g), '--treffer']);
+  const grundNamen = new Set([...farbNamen, ...ABSTAENDE, ...zwischenNamen(g), ...radienNamen(g), '--treffer', ...((g.treffer && g.treffer.breit) || []).map((b) => b.token)]);
   const tokens = b.token || [];
   for (const art of BEDEUTUNGEN) if (!tokens.some((t) => t.bedeutung === art)) fehler.push('bedeutung: keine Token für ' + art);
   const gesehen = new Set();
@@ -261,7 +274,7 @@ function vorlagenPruefenImCss(css, def) {
    in die Zeile direkt nach der Marke „GESTALTUNG-ELEMENT:<art>“. Die Marke steht dort, wo die Regel vorher stand, damit die
    Kaskade gleich bleibt (Abwandlungen weiter unten gewinnen wie bisher). Werte: Verweise, 0, none und die Schlüsselwörter unten;
    als Maß nur die Haarlinie 1px/2px. Lage und Abstand nach außen bleiben bei der Stelle. */
-const ELEMENT_TEIL = '(?:var\\(--[a-z][a-z0-9-]*\\)|0|none|transparent|inherit|normal|solid|pointer|1px|2px)';
+const ELEMENT_TEIL = '(?:var\\(--[a-z][a-z0-9-]*\\)|0|none|transparent|inherit|normal|solid|pointer|hidden|underline|dashed|grid|1px|2px)';
 const ELEMENT_WERT = new RegExp('^' + ELEMENT_TEIL + '(?: ' + ELEMENT_TEIL + ')*$');
 const ELEMENT_MARKE = (art) => '/* GESTALTUNG-ELEMENT:' + art + ' — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */';
 function elementePruefen(el) {
@@ -286,8 +299,9 @@ function elementePruefen(el) {
   return f;
 }
 /* Eine Abwandlung (`basis: <art>`) trägt nur, was sie ändert; ihre .vd-Klasse steht darum mit in der Regel der Basis. */
+const _vdTeil = (e) => String(e.selektor).split(',').map((x) => x.trim()).find((x) => /\.vd-[a-z0-9-]+/.test(x));
 const _vdKlasse = (e) => { const k = String(e.selektor).match(/\.vd-[a-z0-9-]+/g) || []; return k.length === 1 ? k[0] : null; };
-function _mitAbwandlungen(e, alle) { const ab = (alle || []).filter((x) => x.basis === e.art).map(_vdKlasse).filter(Boolean); return ab.length ? e.selektor + ', ' + ab.join(', ') : e.selektor; }
+function _mitAbwandlungen(e, alle) { const ab = [...new Set((alle || []).filter((x) => x.basis === e.art).map(_vdKlasse).filter(Boolean))].filter((k) => !e.selektor.split(',').map((x) => x.trim()).includes(k)); return ab.length ? e.selektor + ', ' + ab.join(', ') : e.selektor; }
 function elementZeile(e, alle) { return '  ' + _mitAbwandlungen(e, alle) + ' { ' + Object.entries(e.regeln).map(([k, w]) => `${k}: ${w};`).join(' ') + ' }'; }
 function elementeEinsetzen(css, def) {
   const el = def.vorlagen && def.vorlagen.elemente;
@@ -330,7 +344,10 @@ function _tokenSammeln(css, ziel) {
       if (!ebene) continue;
       for (const d of _dekl(t.innen)) { const m = /^(--[a-z0-9-]+)\s*:\s*([\s\S]+)$/i.exec(d); if (m) ziel[ebene][m[1]] = m[2].trim(); }
     } else if (t.art === 'at-block' && t.name === 'media' && /max-width:\s*767px/.test(t.kopf)) {
-      const innen = { hell: {}, dunkel: {} }; _tokenSammeln(t.innen, innen); Object.assign(ziel.handy, innen.hell);
+      // Eine Bedingung mit „(pointer: coarse)“ (Trefferflächen) gilt auch am Tablet mit Finger: sie bleibt eine eigene Ebene, sonst
+      // überdeckte der lokale Wert der Wurzel die :root-Regel am iPad (Studio, 27.11.2026: Knopf 35 statt 44 px).
+      const innen = { hell: {}, dunkel: {} }; _tokenSammeln(t.innen, innen);
+      Object.assign(/pointer:\s*coarse/.test(t.kopf) ? ziel.grob : ziel.handy, innen.hell);
     } else if (t.art === 'at-block' && (t.name === 'layer' || t.name === 'supports')) _tokenSammeln(t.innen, ziel);
   }
 }
@@ -342,26 +359,33 @@ function formatePruefen(def) {
 function vorlagenBacken({ def = definitionLaden(), modul = path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), wurzel = '.vd-formate' } = {}) {
   if (!/^\.[a-z][a-z0-9-]*$/.test(wurzel)) throw new Error('Wurzelklasse ungültig: ' + wurzel);
   const m = typeof modul === 'string' ? JSON.parse(fs.readFileSync(modul, 'utf8')) : modul;
-  const tok = { hell: Object.assign({}, m.basis), dunkel: Object.assign({}, m.dunkel), handy: {} };
+  const tok = { hell: Object.assign({}, m.basis), dunkel: Object.assign({}, m.dunkel), handy: {}, grob: {} };
   for (const css of Object.values(m.stil || {})) _tokenSammeln(css, tok);
   const regeln = [];
   for (const a of def.vorlagen.arten) { if (!a.klasse) throw new Error('vorlagen.arten: ' + a.art + ' ohne klasse'); regeln.push({ art: a.art, sel: a.klasse, r: a.regeln }); }
   for (const e of def.vorlagen.elemente || []) {
     const ab = (def.vorlagen.elemente || []).filter((x) => x.basis === e.art).map(_vdKlasse);
-    regeln.push({ art: e.art, sel: ab.length ? ':is(' + [_vdKlasse(e), ...ab].join(', ') + ')' : _vdKlasse(e), r: e.regeln });
+    // Eine Abwandlung mit Zustand (etwa [aria-pressed="true"] oder :last-child) behält im Block ihren ganzen Teil mit der .vd-Klasse.
+    const eigen = e.basis !== undefined ? _vdTeil(e) : _vdKlasse(e);
+    const alle = [...new Set([eigen, ...ab])];
+    regeln.push({ art: e.art, sel: alle.length > 1 ? ':is(' + alle.join(', ') + ')' : eigen, r: e.regeln });
   }
   const noetig = new Set(); const offen = [];
   for (const g of regeln) for (const w of Object.values(g.r)) offen.push(..._verweise(w));
   while (offen.length) {
     const n = offen.pop(); if (noetig.has(n)) continue; noetig.add(n);
-    for (const ebene of ['hell', 'dunkel', 'handy']) if (tok[ebene][n] != null) offen.push(..._verweise(tok[ebene][n]));
+    for (const ebene of ['hell', 'dunkel', 'handy', 'grob']) if (tok[ebene][n] != null) offen.push(..._verweise(tok[ebene][n]));
   }
-  const fehlt = [...noetig].filter((n) => tok.hell[n] == null);
+  // Ein Verweis mit Rückfallwert (var(--x, …), etwa die Markenfarbe einer Kopfzeile) ist ein Haken für ein Branding: er darf ohne Wert bleiben.
+  const mitRueckfall = new Set();
+  for (const ebene of ['hell', 'dunkel', 'handy', 'grob']) for (const w of Object.values(tok[ebene])) for (const m2 of String(w).matchAll(/var\((--[a-z0-9-]+)\s*,/gi)) mitRueckfall.add(m2[1]);
+  const fehlt = [...noetig].filter((n) => tok.hell[n] == null && !mitRueckfall.has(n));
   if (fehlt.length) throw new Error('VD-FORMATE: Token ohne Wert im Modul: ' + fehlt.join(', '));
   const liste = (ebene) => [...noetig].sort().filter((n) => tok[ebene][n] != null && (ebene === 'hell' || tok[ebene][n] !== tok.hell[n])).map((n) => `${n}: ${tok[ebene][n]};`).join(' ');
   const z = [`/* VD-FORMATE — gebacken aus tools/erscheinung/definition.json (vorlagen) und ${m.id ? 'Erscheinungsbild ' + m.id : 'dem Erscheinungsbild-Modul'} durch tools/gestaltung-definition.js --backen; nicht von Hand ändern */`];
   z.push(`${wurzel} { ${liste('hell')} }`);
   const h = liste('handy'); if (h) z.push(`@media (max-width: 767px) { ${wurzel} { ${h} } }`);
+  const g = liste('grob'); if (g) z.push(`@media (max-width: 767px), (pointer: coarse) { ${wurzel} { ${g} } }`);
   const d = liste('dunkel'); if (d) z.push(`html.dark-mode ${wurzel}, ${wurzel}.vd-dunkel { ${d} }`);
   for (const g of regeln) z.push(`${wurzel} ${g.sel} { ${Object.entries(g.r).map(([k, w]) => `${k}: ${w};`).join(' ')} }`);
   return z.join('\n') + '\n';
@@ -410,6 +434,7 @@ function zeichenDataUrl(svg) {
 }
 
 /* ── Block bauen ──────────────────────────────────────────────────────────────────────────────────────────── */
+function _spalten(n) { return n === 1 ? 'minmax(0, 1fr)' : `repeat(${n}, minmax(0, 1fr))`; }
 function zahlText(n) { return String(Math.round(n * 10000) / 10000); }
 function blockBauen(def, wurzel = REPO) {
   const g = def.grundwerte;
@@ -422,13 +447,16 @@ function blockBauen(def, wurzel = REPO) {
     '  :root {',
     '    ' + abstand.join(' '),
     '    ' + radius.join(' '),
-    `    ${g.treffer.token}: ${g.treffer.wert};`,
+    `    ${g.treffer.token}: ${g.treffer.wert};` + (g.treffer.breit || []).map((b) => ` ${b.token}: ${b.wert};`).join(''),
     ...Object.keys(GRUPPEN).filter((k) => g[k]).map((k) => '    ' + g[k].map((e) => `${e.token}: ${e.wert};`).join(' ')),
     ...(g.masse ? ['    ' + g.masse.map((m) => `${m.token}: ${m.wert};`).join(' ')] : []),
     ...(g.zeichen ? g.zeichen.map((z) => `    ${z.token}: ${zeichenDataUrl(z.svg)};`) : []),
     ...(g.feldtoenung ? [`    ${g.feldtoenung.token}: ${g.feldtoenung.hell};`] : []),
+    ...(g.raster ? [`    ${g.raster.token}: ${_spalten(g.raster.breit)}; ${g.raster.voll_token}: 1 / -1;`] : []),
     '  }',
     ...(g.feldtoenung ? [`  :root.dark-mode { ${g.feldtoenung.token}: ${g.feldtoenung.nacht}; }`] : []),
+    ...(g.treffer.breit && g.treffer.breit.length ? [`  @media (max-width: ${g.umbrueche.schmal_bis_px}px), (pointer: coarse) { :root { ${g.treffer.breit.map((b) => `${b.token}: var(${g.treffer.token});`).join(' ')} } }`] : []),
+    ...(g.raster && g.raster.schmal !== g.raster.breit ? [`  @media (max-width: ${g.umbrueche.schmal_bis_px}px) { :root { ${g.raster.token}: ${_spalten(g.raster.schmal)}; } }`] : []),
     `  /* ${MARKE_ENDE} */`,
   ];
   return zeilen.join('\n');

@@ -97,15 +97,22 @@ test('[Link senden·Auszug] der Weg des importierten Originals bleibt: _jweCompa
   assert.equal(bytes.toString('utf8'), '{"resourceType":"Bundle"}');
 });
 
-test('[Link senden·Auszug] der Schalter steht seit L1b an; auszugLinkTeile rufen nur die Antwort, der Anlass-Auszug und die Patient Summary', () => {
+test('[Link senden·Auszug] der Schalter steht seit L1b an; auszugLinkTeile rufen nur die Antwort, der Anlass-Auszug, die Patient Summary und die Demo-Station', () => {
   const { V } = ladeKern();
   assert.equal(V.LINK_SENDEN_FUER_AUSZUEGE, true);   // L1b, 19.10.2026: Oberfläche gebaut, Vorschau freigegeben, Beleg im Repo
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
   // die Definition, antwortLinkTeile, der Anlass-Auszug (tests/link-senden-antwort.test.js) und die Patient Summary
-  // (flowGesundheitFhirExport, L2 02.11.2026, tests/link-senden-patient-summary.test.js; freigegeben für genau diesen Aufrufer)
-  assert.equal((kern.match(/auszugLinkTeile\(/g) || []).length, 4, 'auszugLinkTeile hat einen Aufrufer mehr als geprüft');
+  // (flowGesundheitFhirExport, L2 02.11.2026, tests/link-senden-patient-summary.test.js; freigegeben für genau diesen Aufrufer).
+  // Seit 28.11.2026 (Regel Maschine, PDF, QR; Wort der Abstimmung je Aufrufer) dazu: ISiK (flowIsikExport), die Registry-Formate
+  // (_formatExportDownload, tests/format-export-drei-wege.test.js), das Gesprächsblatt (gespraechsblattHerausgeben,
+  // tests/gespraechsblatt-drei-wege.test.js) und der Widerruf (uebergabeWiderrufHerausgeben, tests/widerruf-drei-wege.test.js).
+  // Dazu die Demo-Station „Link senden“ (_vorfuehrungLinkSendenIps, 05.11.2026: nur in der Vorführung, Beispiel-Adresse, kein Upload).
+  // Seit 02.12.2026 gehen die Registry-Formate, ISiK und KBV-PKA über einen Helfer an der Quelle (_herausgabeDreiWege,
+  // tests/export-drei-wege-alle-formate.test.js); er ersetzt die zwei Aufrufer _formatExportDownload und flowIsikExport.
+  assert.equal((kern.match(/auszugLinkTeile\(/g) || []).length, 8, 'auszugLinkTeile hat einen Aufrufer mehr als geprüft');
   const ruft = [...kern.matchAll(/(?<!function )auszugLinkTeile\(/g)].map((m) => ([...kern.slice(0, m.index).matchAll(/^(?:async )?function\s+([A-Za-z0-9_]+)\s*\(/gm)].pop() || [])[1]);
-  assert.deepEqual(ruft.sort(), ['antwortLinkTeile', 'flowAnlassExport', 'flowGesundheitFhirExport'], 'wer auszugLinkTeile ruft');
+  assert.deepEqual(ruft.sort(), ['_herausgabeDreiWege', '_vorfuehrungLinkSendenIps', 'antwortLinkTeile', 'flowAnlassExport', 'flowGesundheitFhirExport',
+    'gespraechsblattHerausgeben', 'uebergabeWiderrufHerausgeben'], 'wer auszugLinkTeile ruft');
 });
 
 test('[Link senden·Auszug·Rot-Beweis] ein Text-Umweg veränderte eine PDF: die Gleichheitsprobe fiele', () => {

@@ -88,10 +88,6 @@ There are three ways into the app:
 - **Built into a product.** Whoever builds a product of their own includes modules when the
   product is built; see [`../../DEVELOPING.md`](../../DEVELOPING.md).
 
-**Current state:** in the published app, adding modules through the interface is switched off,
-for signed and unsigned modules alike, while the protection work on loading is finished
-(`SELBST_EINLASS_GESPERRT` in `vivodepot.html`). Until then, use step 2 to check your module.
-
 ## What a module cannot do
 
 - run code or load anything from the network;

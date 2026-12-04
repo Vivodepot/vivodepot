@@ -21,7 +21,7 @@
          MEHRERE Werte, über die echte Oberfläche (erster Eintrag im Bereich, zweiter als Zeile), nicht `sektorFeldSetzen`
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, rubrikOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, rubrikOeffnen } = require('./helpers');
 
 test('[A497·1] ein angedocktes Bereichs-Modul erscheint als eigener Sektor in der Sidebar', async ({ page }) => {
   await oeffneApp(page);

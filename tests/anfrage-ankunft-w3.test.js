@@ -53,7 +53,8 @@ test('[W3 · Ankunft] der erste Bildschirm nennt Stelle, Zweck und die Angaben m
   assert.match(f, /titel: STRINGS\.anfrageAnkunftTitel\.replace\('\{von\}', von\)/);
   assert.match(f, /escapeHTML\(String\(schritte\.anfrage\.zweck/);
   assert.match(f, /<ul id="anfrage-einstieg-angaben"><li>' \+ escapeHTML\(angaben\)\.replace\(\/\\n\/g, '<\/li><li>'\) \+ '<\/li><\/ul>'/, 'erst maskiert, dann Listenpunkte');
-  assert.match(f, /const angaben = schritte\.schritte\.map\(\(x\) => String\(x\.label \|\| x\.kennung\)/, 'Namen der Angaben, keine Zahl');
+  // Seit 30.11.2026 (Sammelname mit laufender Nummer): fehlen mehrere Beschriftungen, nummeriert anzeigeNamenListe den Sammelnamen.
+  assert.match(f, /const angaben = anzeigeNamenListe\(schritte\.schritte\.map\(\(x\) => x\.label\), STRINGS\.anzeigeSammelFeld\)/, 'Namen der Angaben, keine Zahl');
   assert.doesNotMatch(f, /anfrage-einstieg-zahl/, 'keine nackte Zahl mehr');
   assert.match(f, /flowDepotAnlegen\(\(\) => weiter\(true\), 'anfrage'\)/);
 });
@@ -67,9 +68,9 @@ test('[W3 · Anlegen] auf dem Anfrage-Weg kein Code-Schritt und kein Notfall-Dia
   assert.doesNotMatch(zweig[1], /wiederherstellungAnbieten|anlegenCodeSchritt|notfallblattAnbieten|fortsetzen\b/, 'Anfrage-Weg: keiner der Dialoge');
   const ohne = /const ohneAngebot = (\(\) => \{[^\n]*\});/.exec(f);
   assert.ok(ohne && /pw = null;/.test(ohne[1]) && !/const p = pw|wiederherstellungAnbieten|anlegenCodeSchritt/.test(ohne[1]), 'die Fortsetzung des Anfrage-Wegs reicht das Passwort nicht weiter');
-  assert.ok(f.indexOf(zweig[0]) < f.indexOf('if (webkitTabMitFrist()) _dateiNachAnlegenAnbieten(fortsetzen); else fortsetzen();'), 'der Zweig steht vor dem allgemeinen Weg');
+  assert.ok(f.indexOf(zweig[0]) < f.indexOf('\n      fortsetzen();\n'), 'der Zweig steht vor dem allgemeinen Weg');
   // S2 (31.10.2026): andere Wege gehen in Schritt 2 mit dem Code; das Passwort-Blatt steht dort, kein Dialog danach.
-  assert.match(f, /const fortsetzen = \(\) => \{ if \(fortgesetzt\) return; fortgesetzt = true; const p = pw; pw = null; anlegenCodeSchritt\(p, exportErinnerungFreigeben\); \};/, 'andere Wege: Schritt 2');
+  assert.match(f, /const fortsetzen = \(\) => \{ if \(fortgesetzt\) return; fortgesetzt = true; const p = pw; pw = null; anlegenCodeSchritt\(p, nachCode\); \};/, 'andere Wege: Schritt 2');
 });
 test('[W3 · Anlegen · Rot-Beweis] fehlt der Zweig oder reicht er das Passwort weiter, fällt die Prüfung', () => {
   const f = rumpf('function flowDepotAnlegen(');

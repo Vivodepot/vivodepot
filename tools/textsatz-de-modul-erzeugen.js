@@ -157,7 +157,8 @@ function baueModul() {
     moduleVersion: 1,
     anbieterId: 'vivodepot',
     texte,
-    /* Wörtlicher Spiegel von TEXTSATZ_REGELN_EINGEBAUT im Kern (vivodepot.html). WAEHRUNG
+    /* Die deutschen Regeln. Bis 05.10.2026 ein wörtlicher Spiegel von TEXTSATZ_REGELN_EINGEBAUT im Kern; seither ist der
+       eingebaute Satz für Datum und Trenner neutral (Befund SPRACHREGELN-NICHT-ANGEWENDET), und Deutsch steht allein HIER. WAEHRUNG
        ausgelassen — sie hängt am Rechtsraum, nicht an der Sprache (dieselbe Begründung wie im
        EN-Modul, dort ausführlich).
 

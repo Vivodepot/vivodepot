@@ -81,7 +81,7 @@ test('[Beschriftung·Platzhalter·Rot-Beweis] ein Platzhalter mit unbekanntem Sc
 test('[Beschriftung·Platzhalter] ein unbekannter Schlüssel bleibt SICHTBAR stehen, ein Zirkel hängt nicht', () => {
   kernMit([
     [`"strings:welcomeDateiOeffnen.text":"Schon ein Depot? Datei öffnen"`, `"strings:welcomeDateiOeffnen.text":"Knopf {beschriftung:einstUpdateSchritt3}"`],
-    [`"strings:navWeitergeben.text":"Daten herausgeben"`, `"strings:navWeitergeben.text":"Daten {beschriftung:gibtEsNicht}"`],
+    [`"strings:navWeitergeben.text":"Weitergabe"`, `"strings:navWeitergeben.text":"Daten {beschriftung:gibtEsNicht}"`],
   ], (V) => {
     assert.ok(V.STRINGS.einstGesamtExportWegweiser.includes('{beschriftung:gibtEsNicht}'), 'der unbekannte Schlüssel steht sichtbar da, kein stilles Leer: ' + V.STRINGS.einstGesamtExportWegweiser);
     const zirkel = V.STRINGS.einstUpdateSchritt3;   // einstUpdateSchritt3 → welcomeDateiOeffnen → einstUpdateSchritt3 …

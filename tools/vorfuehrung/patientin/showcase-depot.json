@@ -1,36 +1,32 @@
 {
   "format": "showcaseDepot/1",
-  "owner": "Katrin Mustermann",
-  "hinweis": "Erfundene Beispielperson für die Vorführung „Patientin“ (Frauenklinik). Feldkennungen in der Schreibweise des Kerns. Kein Name, keine Anschrift, keine Nummer realer Herkunft; Befunde unter documents sind selbst erzeugt (befunde-erzeugen.js). Die Auswahl der Medikamente ist ein Beispiel für eine Vorführung, keine Therapieaussage.",
+  "owner": "Helga Mustermann",
+  "hinweis": "Erfundene Beispielperson für die Vorführung „Patientin“ (Diabetologie). Feldkennungen in der Schreibweise des Kerns. Kein Name, keine Anschrift, keine Nummer realer Herkunft; Befunde unter documents sind selbst erzeugt (befunde-erzeugen.js). Die Auswahl der Diagnosen und Medikamente ist ein Beispiel für eine Vorführung, keine Therapieaussage.",
   "people": [
-    { "key": "ehemann", "name": "Tobias Mustermann", "beziehung": "Ehemann", "tel": "+49 30 23125010" },
-    { "key": "tochter", "name": "Mia", "beziehung": "Tochter", "yearOfBirthIfTheExactDayIs": "2014" },
-    { "key": "hausarzt", "name": "Praxis am Beispielplatz", "fachrichtung": "Allgemeinmedizin", "tel": "+49 30 23125011", "adresse": "Beispielplatz 1, 10000 Beispielstadt" },
-    { "key": "arbeitgeber", "name": "Beispiel Planungsbüro GmbH", "tel": "+49 30 23125012" }
+    { "key": "ehemann", "name": "Werner Mustermann", "beziehung": "Ehemann", "tel": "+49 30 23125061" },
+    { "key": "tochter", "name": "Lena", "beziehung": "Tochter", "yearOfBirthIfTheExactDayIs": "2009" },
+    { "key": "hausarzt", "name": "Hausarztpraxis Beispielweg", "fachrichtung": "Allgemeinmedizin", "tel": "+49 30 23125062", "adresse": "Beispielweg 3, 20000 Beispielstadt" },
+    { "key": "arbeitgeber", "name": "Beispiel Logistik AG", "tel": "+49 30 23125063" }
   ],
   "institutions": [
     { "key": "kasse", "name": "Beispielkasse", "art": "krankenkasse" },
-    { "key": "klinik", "name": "Klinik am Beispielufer, Frauenklinik", "art": "krankenhaus", "tel": "+49 30 23125013" },
+    { "key": "klinik", "name": "Beispielklinik Nord, Diabetologie", "art": "krankenhaus", "tel": "+49 30 23125064" },
     { "key": "versorgungsamt", "name": "Versorgungsamt Beispielstadt", "art": "behoerde" }
   ],
   "fields": {
-    "identity.givenName": "Katrin",
+    "identity.givenName": "Helga",
     "identity.familyName": "Mustermann",
-    "identity.birthDate": "1979-05-09",
+    "identity.birthDate": "1961-10-23",
     "people.spouseOrCivilPartner": { "person": "ehemann" },
     "health.healthInsurance": { "institution": "kasse" },
     "health.generalPractitioner": { "person": "hausarzt" },
     "health.emergencyContacts": [{ "person": "ehemann" }],
-    "health.chronicConditionsDiagnoses": [{ "codeListe": "icd10", "text": "Bösartige Neubildung des Ovars" }],
-    "health.medicationOngoing": [
-      { "codeListe": "atc", "text": "Carboplatin" },
-      { "codeListe": "atc", "text": "Paclitaxel" },
-      { "codeListe": "atc", "text": "Ondansetron" }
-    ],
-    "health.allergiesMedicationFoodOther": [{ "codeListe": "snomedAllergen", "text": "Allergie gegen Penicillin" }],
-    "health.ongoingTreatmentNext": "Therapie in der onkologischen Ambulanz der Klinik am Beispielufer, sechs Termine; Anschlussrehabilitation beantragt",
+    "health.chronicConditionsDiagnoses": [{ "codeListe": "icd10", "text": "Diabetes mellitus, Typ 2: Ohne Komplikationen: Nicht als entgleist bezeichnet" }, { "codeListe": "icd10", "text": "Essentielle Hypertonie, nicht näher bezeichnet: Ohne Angabe einer hypertensiven Krise" }],
+    "health.medicationOngoing": [{ "codeListe": "atc", "text": "Metformin" }, { "codeListe": "atc", "text": "Ramipril" }],
+    "health.allergiesMedicationFoodOther": [{ "codeListe": "snomedAllergen", "text": "Allergie gegen Erdnuss" }],
+    "health.ongoingTreatmentNext": "Diabetes-Schulung in der Ambulanz der Beispielklinik Nord, vier Termine; Kontrolle beim Hausarzt in vier Wochen",
     "education.employer": { "person": "arbeitgeber" },
-    "assets.additionalTypesOfIncome": ["krankengeld"],
+    "finance.additionalTypesOfIncome": ["krankengeld"],
     "advanceCare.applicableSituations": ["sterbeprozess", "endstadium"],
     "advanceCare.lifeSustainingMeasures": "unterlassen",
     "advanceCare.painAndSymptomTreatment": "mit_daempfung",
@@ -52,15 +48,15 @@
       { "instrument": "living-will", "form": "privat", "storageLocation": "Ordner „Vorsorge“, Schreibtisch" }
     ],
     "administration.ongoingAdministrativeCases": [
-      { "authority": "Beispielkasse", "typeOfCase": "Krankengeld", "start": "2026-07-27", "direction": "bekomme", "frequency": "monatlich" },
-      { "authority": "Versorgungsamt Beispielstadt", "typeOfCase": "Antrag auf Schwerbehindertenausweis", "start": "2026-08-10", "deadline": "2026-10-15", "note": "Befundberichte der Klinik nachreichen" },
-      { "authority": "Beispiel Planungsbüro GmbH", "typeOfCase": "Arbeitsunfähigkeit mitgeteilt", "start": "2026-06-15" }
+      { "authority": "Beispielkasse", "typeOfCase": "Krankengeld", "start": "2026-09-14", "direction": "bekomme", "frequency": "monatlich" },
+      { "authority": "Versorgungsamt Beispielstadt", "typeOfCase": "Antrag auf Schwerbehindertenausweis", "start": "2026-09-07", "deadline": "2026-10-30", "note": "Entlassbrief und Laborbefund der Klinik beilegen" },
+      { "authority": "Beispiel Logistik AG", "typeOfCase": "Arbeitsunfähigkeit mitgeteilt", "start": "2026-08-03" }
     ]
   },
   "freigegeben": ["health.healthInsurance", "health.medicationOngoing", "health.allergiesMedicationFoodOther"],
   "documents": [
-    { "datei": "laborbefund-ca125.json", "autoritativ": true, "datum": "2026-09-02" },
-    { "datei": "entlassbrief.json", "autoritativ": true, "datum": "2026-06-24" },
-    { "datei": "pathologiebefund.pdf", "mime": "application/pdf", "beschriftung": "Pathologischer Befund", "bereich": "health", "datum": "2026-06-22" }
+    { "datei": "laborbefund-hba1c.json", "autoritativ": true, "datum": "2026-08-04" },
+    { "datei": "entlassbrief.json", "autoritativ": true, "datum": "2026-08-09" },
+    { "datei": "augenbefund.pdf", "mime": "application/pdf", "beschriftung": "Augenärztlicher Befund", "bereich": "health", "datum": "2026-08-06" }
   ]
 }

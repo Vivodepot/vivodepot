@@ -31,7 +31,7 @@ test('[Hilfe-Lesen·Inhalt] mit den gelieferten Antworten trägt das Modell alle
 test('[Hilfe-Lesen·Rendering] die Übersicht zeigt Titel und alle vier Fragen-Blöcke mit Antwort', () => {
   const { V } = ladeLesen();
   const html = V.hilfeEmpfaengerinHTML();
-  assert.match(html, /<h1>Hilfe<\/h1>/);
+  assert.match(html, /<h1 class="vd-h1">Hilfe<\/h1>/);
   assert.equal((html.match(/hilfe-frage/g) || []).length, 4, 'alle vier Fragen müssen erscheinen, keine ausgelassen');
   assert.match(html, /Sie sehen eine Zusammenstellung/, 'die Antwort zu wasIstDas muss im Text stehen');
 });

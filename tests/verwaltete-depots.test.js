@@ -77,15 +77,17 @@ test('renderVerwalteteDepots — Bruch C: keine depotUUID als sichtbarer Text/La
   assert.ok(html.includes('data-sub="e9146357-aaaa-bbbb-cccc-1234567890ab"'), 'UUID intern als Schlüssel');
 });
 
-test('renderVerwalteteDepots — Bruch D: Grundlage-Zeile, Leerwert ohne T2', async () => {
+test('renderVerwalteteDepots — Bruch D: Grundlage-Zeile nur, wo die Grundlage lesbar ist', async () => {
   const { V, document } = ladeKern();
   await V.depotAnlegen(PW);
   V.akteurSelbstErklaeren('Inhaberin');
   legeVerwaltetesDepot(V);
   V.oeffneVerwaltung();
   let html = document.getElementById('content').innerHTML;
-  assert.ok(html.includes('<div class="feld-label">Grundlage</div>'), 'Grundlage-Zeile da');
-  assert.ok(html.includes('hinter dem Passwort dieses Depots'), 'versiegelt: E1-Satz statt Leerwert-Behauptung');
+  // SUBDEPOT-KARTE-GRUNDLAGE-WIDERSPRUCH (03.11.2026): versiegelt keine Grundlage-Zeile, das Schloss sagt genug
+  // (Probe beider Zustände: tests/subdepot-karte-grundlage.test.js).
+  assert.ok(!html.includes('<div class="feld-label">Grundlage</div>'), 'versiegelt: keine Grundlage-Zeile');
+  assert.ok(!html.includes('hinter dem Passwort dieses Depots'), 'versiegelt: kein zweiter Satz zur Grundlage');
   // Die alte technische „Typ: Verwaltet"-Zeile ist weg (Titel „Verwaltete Depots" bleibt erlaubt).
   assert.ok(!html.includes('<div class="feld-label">Typ</div>'), 'keine technische Typ-Zeile mehr');
 
@@ -125,8 +127,11 @@ test('[Frischer-Blick·Fund] renderVerwalteteDepots — "Wieder aufnehmen" bleib
   legeVerwaltetesDepot(V, { status: 'uebergeben-archiviert', archiviertAm: '2026-08-01T00:00:00.000Z' });
   V.oeffneVerwaltung();
   const html = document.getElementById('content').innerHTML;
-  const opaI = html.indexOf('opacity:.55');
+  // Die Dimmung steht als Klasse im Stilmodul (keine Inline-Stile), nicht mehr als opacity im Markup.
+  const opaI = html.indexOf('class="sd-gedimmt"');
   assert.ok(opaI > -1, 'die gedimmte Fläche muss existieren (Vorbedingung)');
+  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'tools', 'erscheinung', 'stil', 'grundlage.css'), 'utf8'),
+    /\.sd-gedimmt\s*\{\s*opacity:\s*0?\.55;/, 'die Klasse dimmt die Fläche');
   const btnI = html.indexOf('data-reaktivieren');
   assert.ok(btnI > opaI, 'Vorbedingung: der Knopf steht im Markup nach der Dimmungs-Deklaration');
   // Strukturprüfung ohne echtes DOM (dieser Test-Harnisch liefert nur ein Attrappen-`document` —

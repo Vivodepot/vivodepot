@@ -4,7 +4,7 @@
    schliesst.test.js) prüft nur die Quellcode-Verdrahtung; die reale Entfernung braucht ein
    echtes DOM (der jsdom-Stub in tests/load-kern.js sammelt appendChild-Kinder bewusst nicht). */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 test('ein einfacher Toast (ohne aktion) verschwindet sofort per Klick, nicht erst nach dem Timeout', async ({ page }) => {
   await oeffneApp(page);

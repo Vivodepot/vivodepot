@@ -1,0 +1,163 @@
+{
+  "resourceType": "Bundle",
+  "type": "document",
+  "identifier": {
+    "system": "urn:vivodepot:eigenprobe",
+    "value": "urn:uuid:eigenprobe-struktur-hdr-0001"
+  },
+  "meta": {
+    "profile": [
+      "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr"
+    ]
+  },
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:eigenprobe-struktur-hdr-0001-comp",
+      "resource": {
+        "resourceType": "Composition",
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "34105-7"
+            }
+          ]
+        },
+        "title": "Entlassbrief Eigenprobe",
+        "date": "2026-10-20",
+        "subject": {
+          "reference": "urn:uuid:hdr-p1"
+        },
+        "author": [
+          {
+            "reference": "urn:uuid:hdr-o1"
+          }
+        ],
+        "encounter": {
+          "reference": "urn:uuid:hdr-e1"
+        },
+        "section": [
+          {
+            "title": "Verlauf",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8648-8"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Komplikationsloser Verlauf.</div>"
+            }
+          },
+          {
+            "title": "Diagnosen bei Entlassung",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11535-2"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Siehe Diagnosen.</div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:hdr-c1"
+              }
+            ]
+          },
+          {
+            "title": "Weiteres Vorgehen",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "18776-5"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Kontrolle in vier Wochen.</div>"
+            },
+            "entry": [
+              {
+                "reference": "https://fremd.example/fhir/CarePlan/9"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:hdr-p1",
+      "resource": {
+        "resourceType": "Patient",
+        "name": [
+          {
+            "family": "Beispiel",
+            "given": [
+              "Erika"
+            ]
+          }
+        ],
+        "birthDate": "1961-04-02"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:hdr-o1",
+      "resource": {
+        "resourceType": "Organization",
+        "name": "Testklinik Musterhausen"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:hdr-e1",
+      "resource": {
+        "resourceType": "Encounter",
+        "status": "finished",
+        "class": {
+          "code": "IMP",
+          "display": "inpatient encounter"
+        },
+        "period": {
+          "start": "2026-10-12",
+          "end": "2026-10-20"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:hdr-c1",
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "code": "resolved",
+              "display": "Resolved"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+              "version": "2026",
+              "code": "J18.9",
+              "display": "Pneumonie, nicht näher bezeichnet"
+            }
+          ],
+          "text": "Lungenentzündung <script>alert(1)</script>"
+        },
+        "onsetDateTime": "2026-10-11"
+      }
+    }
+  ]
+}

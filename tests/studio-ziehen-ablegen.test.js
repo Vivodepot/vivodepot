@@ -15,9 +15,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'), { tabellen: true }).replace(/\/\* STUDIO-TEXTSATZ:BEGIN[\s\S]*?\/\* STUDIO-TEXTSATZ:END \*\//, '');   // Tabellen: die Kennungen der Symbolknöpfe stehen als Texte da
 const nativ = (x) => JSON.parse(JSON.stringify(x));
+const ECHT = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');   // die echte Datei (mit Kennungen): nur die geladenen Rot-Beweis-Fassungen gehen von ihr aus; die Lesefassung ist nicht ladbar
+const ersetztEcht = (alt, neu) => { assert.ok(ECHT.includes(alt), 'Vorbedingung: die Stelle steht noch so da: ' + alt.slice(0, 60)); return ECHT.replace(alt, neu); };
 const ersetzt = (alt, neu) => { assert.ok(HTML.includes(alt), 'Vorbedingung: die Stelle steht noch so da: ' + alt.slice(0, 70)); return HTML.replace(alt, neu); };
 const KAT = (V, kennung) => { const i = V.FELDKATALOG.findIndex((k) => k.kennung === kennung); assert.ok(i >= 0, kennung); return i; };
 const DREI = ['identity.familyName', 'identity.givenName', 'identity.birthDate'];
@@ -39,10 +42,10 @@ test('[Ziehen · „+“] „+“ setzt ans Ende, in der Folge des Antippens (ni
   assert.equal(V.STATE.felder.length, 3, 'zweimal derselbe Baustein');
 });
 test('[Ziehen · „+“ · Rot-Beweis] ein „+“, das vorn einsetzt, fällt auf; ohne die Prüfung entsteht ein Doppel', () => {
-  const a = ladeGenerator({ html: ersetzt('  if (pos == null) pos = STATE.felder.length;\n  pos = Math.max(0, Math.min(pos, STATE.felder.length));', '  if (pos == null) pos = 0;\n  pos = Math.max(0, Math.min(pos, STATE.felder.length));') });
+  const a = ladeGenerator({ html: ersetztEcht('  if (pos == null) pos = STATE.felder.length;\n  pos = Math.max(0, Math.min(pos, STATE.felder.length));', '  if (pos == null) pos = 0;\n  pos = Math.max(0, Math.min(pos, STATE.felder.length));') });
   a.V.spracheFuerProbeSetzen('de');
   assert.notDeepEqual(flaecheMit(a.V, DREI), NAMEN(a.V, DREI));
-  const b = ladeGenerator({ html: ersetzt('  const da = vorhandenesRegisterfeld(basis);\n  if (da >= 0) {', '  const da = -1;\n  if (da >= 0) {') });
+  const b = ladeGenerator({ html: ersetztEcht('  const da = vorhandenesRegisterfeld(basis);\n  if (da >= 0) {', '  const da = -1;\n  if (da >= 0) {') });
   b.V.spracheFuerProbeSetzen('de');
   assert.equal(flaecheMit(b.V, [DREI[0], DREI[0]]).length, 2);
 });
@@ -65,7 +68,7 @@ test('[Ziehen · Arbeitsfläche] Ablegen auf eine Karte setzt dorthin, auf die f
   assert.deepEqual(namen(), [kat(DREI[0]), kat(DREI[2])]);
 });
 test('[Ziehen · Arbeitsfläche · Rot-Beweis] ein Ablegen, das die Stelle verwirft, und ein Menü ohne Wirkung fallen auf', () => {
-  const alt = ersetzt('feldEinfuegen(feldAusKatalog(d.idx), z.karte ? z.index : null);   // in die leere Fläche: ans Ende', 'feldEinfuegen(feldAusKatalog(d.idx), null);');
+  const alt = ersetztEcht('feldEinfuegen(feldAusKatalog(d.idx), z.karte ? z.index : null);   // in die leere Fläche: ans Ende', 'feldEinfuegen(feldAusKatalog(d.idx), null);');
   const { V } = ladeGenerator({ html: alt }); V.spracheFuerProbeSetzen('de'); V.STATE.felder = [];
   V.dndAblegen({ art: 'kat', idx: KAT(V, DREI[0]) }, { index: 0, karte: null });
   V.dndAblegen({ art: 'kat', idx: KAT(V, DREI[1]) }, { index: 0, karte: {}, vor: true });
@@ -76,17 +79,17 @@ test('[Ziehen · Arbeitsfläche · Rot-Beweis] ein Ablegen, das die Stelle verwi
 const KARTEN_QUELLE = (h) => h.slice(h.indexOf('function rendereFelder()'), h.indexOf('function verschiebe('));
 test('[Ziehen · Karte] das Menü steht immer da und trägt Bearbeiten, Nach oben, Nach unten, Entfernen; Antippen öffnet das Blatt nicht', () => {
   const q = KARTEN_QUELLE(HTML);
-  /* Dummy 14.11.2026: rechts kleine Symbolknöpfe ✎ ↑ ↓ ✕, je mit Namen für Vorlesegeräte und 44 px Fläche. */
+  /* Dummy 14.11.2026: rechts kleine Symbolknöpfe ✎ ↑ ↓ ✕, je mit Namen für Vorlesegeräte und der Trefferfläche --treffer (44 px). */
   for (const t of ["symbol(' vk-bearbeiten', 'Feld bearbeiten', 'Edit field', '✎'", "symbol('', 'Feld nach oben', 'Move field up', '↑'", "symbol('', 'Feld nach unten', 'Move field down', '↓'", "symbol(' gefahr', 'Feld löschen', 'Delete field', '✕'"]) assert.ok(q.includes(t), t);
-  assert.ok(q.includes("'aria-label': L(de, en)"), 'jeder Symbolknopf trägt seinen Namen');
+  assert.ok(q.includes("'aria-label': T(kennung)"), 'jeder Symbolknopf trägt seinen Namen');
   assert.ok(!/karte\.addEventListener\('click'/.test(q), 'ein Klick auf die Karte öffnet das Bearbeitungsblatt');
   assert.match(HTML, /#tpl-felder \.vk > \.vk-aktionen:not\(\.bk-aktionen\) \{ position: absolute;[^}]*display: flex;/);
-  assert.match(HTML, /\.vk-symbol \{ min-width: 44px; min-height: 44px;/);
+  assert.match(HTML, /\.vk-symbol \{ min-width: var\(--treffer\); min-height: var\(--treffer\);/);
 });
 test('[Ziehen · Karte · Rot-Beweis] das frühere Klick-Öffnen und ein Menü nur bei Hover fallen auf', () => {
   const alt = HTML.replace("    karte.addEventListener('keydown', (e) => {", "    karte.addEventListener('click', () => { if (!probierenAn) oeffneEditor(i); });\n    karte.addEventListener('keydown', (e) => {");
   assert.ok(/karte\.addEventListener\('click'/.test(KARTEN_QUELLE(alt)));
-  const hover = HTML.replace('transform: translateY(-50%); display: flex; gap: 2px;', 'transform: translateY(-50%); display: none; gap: 2px;');
+  const hover = HTML.replace('transform: translateY(-50%); display: flex; gap: var(--abstand-0-5);', 'transform: translateY(-50%); display: none; gap: var(--abstand-0-5);');
   assert.doesNotMatch(hover, /#tpl-felder \.vk > \.vk-aktionen:not\(\.bk-aktionen\) \{ position: absolute;[^}]*display: flex;/);
 });
 test('[Ziehen · Finger] Halten und Ziehen ist an Bausteinliste und Karten der Arbeitsfläche gebunden', () => {

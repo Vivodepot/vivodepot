@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════════════════
    Studio · Neugestaltung A+ mit Glas, Wagen S1 (08.10.2026): der Eingang „Was möchten Sie anbieten?“
    ─────────────────────────────────────────────────────────────────────────────
@@ -21,7 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 
 function eingangVon(html) {
   const a = html.indexOf('<details class="start-weitere" id="start-weitere">');
@@ -135,9 +136,11 @@ test('[Eingang · 6 · Rot-Beweis] ohne Bindung von „Weitere Möglichkeiten ze
   assert.ok(!kopie.includes("an('start-module', 'click', () => modulOeffnen());"));
 });
 
-test('[Eingang · Glas] die Kacheln sind Glasflächen (Region STUDIO-ERSCHEINUNG)', () => {
+/* Die Fläche der Kacheln kommt aus dem Ab-Werk-Modul der vier Produkte (Region STUDIO-ERSCHEINUNG, tools/studio-erscheinung-backen.js);
+   ob das Modul Glas trägt oder eine deckende Fläche, entscheidet das Modul, nicht das Studio. */
+test('[Eingang · Fläche] die Kacheln tragen die Fläche des Moduls (Region STUDIO-ERSCHEINUNG)', () => {
   const region = HTML.slice(HTML.indexOf('/* STUDIO-ERSCHEINUNG:BEGIN'), HTML.indexOf('/* STUDIO-ERSCHEINUNG:END */'));
-  assert.match(region, /\n\.kachel, [^{]*\{ background: rgba\(255,255,255,\.62\); -webkit-backdrop-filter: blur\(10px\); backdrop-filter: blur\(10px\); \}/);
+  assert.match(region, /\n\.kachel, [^{]*\{ background: [^;]+;[^}]*backdrop-filter: [^;]+; \}/);
 });
 
 /* ── (7) Schmale Bildschirme: die Kacheln bleiben kompakt (10.10.2026) ─────────────────────────────────────────────────

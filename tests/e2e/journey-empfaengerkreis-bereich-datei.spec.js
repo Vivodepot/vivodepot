@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {
-  KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, oeffneApp, depotAnlegen, fsaStandardAttrappeEinrichten,
+  KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, oeffneApp, depotAnlegenSchnell: depotAnlegen, fsaStandardAttrappeEinrichten,
 } = require('./helpers.js');
 
 const ANKER_PW = 'anker-pw-journey-a-2026';

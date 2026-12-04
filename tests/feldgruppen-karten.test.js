@@ -236,20 +236,23 @@ describe('[SEKTION_STATUSKARTEN_CLUSTER] ausbildung-beruf', () => {
 describe('[SEKTION_STATUSKARTEN_CLUSTER] notfall-aerzte', () => {
   // 28 → 32 (29.09.2026, U2-ADR-455): die vier NFD-Felder im Cluster „Im Notfall“, weiter sechs Cluster.
   // 32 → 33 Felder, sechs → sieben Cluster (02.11.2026, U2-ADR-518): die Karte „Forschung“ mit den Forschungsentscheidungen.
-  test('sieben Cluster, jedes der 33 Felder genau einmal zugeordnet', () => {
+  // sieben → acht Cluster, weiter 33 Felder (17.11.2026, Desktop-Dummy „Medikation“): die Karte „Medikation“ mit den laufenden Medikamenten,
+  // „Im Notfall“ zeigt sie als Kurzzeile (tests/rubrik-medikation.test.js).
+  // Seit 02.12.2026 trägt der Abschnitt seine Karten im Bereichs-Template (`karten`); die Tabelle des Kerns nennt ihn nicht mehr.
+  test('acht Cluster, jedes der 33 Felder genau einmal zugeordnet', () => {
     const { V } = ladeKern();
-    const cluster = V.SEKTION_STATUSKARTEN_CLUSTER['notfall-aerzte'];
-    assert.equal(cluster.length, 7);
+    const cluster = V.SEKTOR_BY_ID.health.sektionen.find((s) => s.id === 'notfall-aerzte').karten;
+    assert.equal(cluster.length, 8);
     const alle = cluster.flatMap(c => c.felder);
     assert.equal(new Set(alle).size, alle.length);
     assert.equal(alle.length, 33);
   });
-  test('renderSektor notfall-aerzte zeigt sieben Statuskarten', async () => {
+  test('renderSektor notfall-aerzte zeigt acht Statuskarten', async () => {
     const k = ladeKern();
     await k.V.depotAnlegen('pw'); k.V.akteurSelbstErklaeren('Tester');
     k.V.oeffneSektor('health');
     const html = k.document.getElementById('content').innerHTML;
-    assert.equal((html.match(/<details class="feldgruppen-karte"/g) || []).length, 7);
+    assert.equal((html.match(/<details class="feldgruppen-karte"/g) || []).length, 8);
     assert.match(html, /Im Notfall/);
     assert.match(html, /Krankenversicherung/);
   });
@@ -295,14 +298,16 @@ describe('[SEKTION_STATUSKARTEN_CLUSTER] konten-steuern-vorsorge', () => {
     assert.equal(new Set(alle).size, alle.length);
     assert.equal(alle.length, 22);
   });
-  test('renderSektor finanzen zeigt sechs Statuskarten für konten-steuern-vorsorge', async () => {
+  test('renderSektor finanzen zeigt sechs Statuskarten für konten-steuern-vorsorge und eine für einkommen-belastungen', async () => {
     const k = ladeKern();
     await k.V.depotAnlegen('pw'); k.V.akteurSelbstErklaeren('Tester');
     k.V.oeffneSektor('finance');
     const html = k.document.getElementById('content').innerHTML;
-    assert.equal((html.match(/<details class="feldgruppen-karte"/g) || []).length, 6);
+    // 6 → 7 (U2-ADR-517): der Abschnitt einkommen-belastungen (aus dem aufgelösten Bereich assets) steht als eigene Karte.
+    assert.equal((html.match(/<details class="feldgruppen-karte"/g) || []).length, 7);
     assert.match(html, /Vermögen &amp; Nachlass/);
     assert.match(html, /Altersvorsorge/);
+    assert.equal((html.match(/feldgruppen-karte-titel">Einkommen und Belastungen</g) || []).length, 1);
   });
 });
 
@@ -539,12 +544,14 @@ describe('[SEKTION_STATUSKARTEN_CLUSTER] wohnen', () => {
     }
   });
 
-  test('renderSektor wohnen zeigt zwei Statuskarten', async () => {
+  test('renderSektor wohnen zeigt zwei Statuskarten und eine für haushalt', async () => {
     const k = ladeKern();
     await k.V.depotAnlegen('pw'); k.V.akteurSelbstErklaeren('Tester');
     k.V.oeffneSektor('housing');
     const html = k.document.getElementById('content').innerHTML;
-    assert.equal((html.match(/<details class="feldgruppen-karte"/g) || []).length, 2);
+    // 2 → 3 (U2-ADR-517): der Abschnitt haushalt (aus dem aufgelösten Bereich assets) steht als eigene Karte.
+    assert.equal((html.match(/<details class="feldgruppen-karte"/g) || []).length, 3);
+    assert.equal((html.match(/feldgruppen-karte-titel">Haushalt</g) || []).length, 1);
     assert.match(html, /Hauptwohnung/);
     assert.match(html, /Weitere Wohnungen/);
   });

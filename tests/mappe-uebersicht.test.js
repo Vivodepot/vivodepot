@@ -63,7 +63,7 @@ test('Übersicht listet Einträge mit Bereich-Label, Größe, Datum (tt.mm.jj) u
   assert.ok(html.includes('Vorsorge &amp; Recht') || html.includes('Vorsorge'), 'Sektor-Bereich-Label');
   assert.ok(html.includes(V.STRINGS.mappeBereichAllgemein), 'Default-Bereich „Allgemein"');
   assert.ok(html.includes(V.STRINGS.mappeSensibel), 'sensibel-Marker');
-  assert.ok(html.includes('2.0 MB'), 'Größe lesbar');
+  assert.ok(html.includes('2,0 MB'), 'Größe lesbar, mit dem Dezimaltrenner des Produkts (privat-de)');
   // Datum im Kurzformat tt.mm.jj.
   assert.ok(/\d{2}\.\d{2}\.\d{2}/.test(html), 'Datum tt.mm.jj');
 });

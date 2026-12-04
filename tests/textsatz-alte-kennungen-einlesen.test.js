@@ -101,7 +101,9 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
   x: 'kmz5gD4oi4pZe0CdR7FhXahRnjZqrAkKCe0VNskNf60',
   key_ops: ['sign'], ext: true,
 });
-const OPTS = Object.freeze({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x }), jetzt: '2026-08-23T12:00:00Z' });
+// Seit 29.11.2026 (Einlass nur geprüft) gehört der Vermerk der Proben-Signierstelle dazu (tests/helfer/modul-signiert-einlassen.js).
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
+const OPTS = Object.freeze(Object.assign({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x }), jetzt: '2026-08-23T12:00:00Z' }, SIGNIERSTELLE_OPTS));
 async function signiertesBuendel(V, modul) {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pubJwk = await webcrypto.subtle.exportKey('jwk', kp.publicKey);
@@ -112,7 +114,7 @@ async function signiertesBuendel(V, modul) {
     credentialSubject: { anbieterId: 'institution/alt-kennung-probe', anbieterTyp: 'institution/test', anbieterName: 'Test-Anbieter', publicKeyJwk: pubJwk },
   };
   const signieren = async (nutzlast, jwk) => V._signJWS(nutzlast, await V._jwsImportSignKey(jwk), {});
-  return { providerCredentialJws: await signieren(zert, SENTINEL_PRIVATE_JWK), modulSignaturJws: await signieren(modul, privJwk) };
+  return vermerkAnhaengen(V, { providerCredentialJws: await signieren(zert, SENTINEL_PRIVATE_JWK), modulSignaturJws: await signieren(modul, privJwk) }, SENTINEL_PRIVATE_JWK);
 }
 const ALT_MODUL = Object.freeze({ modulTyp: 'textsatz', sprache: 'en', moduleVersion: 1,
   texte: Object.freeze({ 'identitaet.vorname.label': 'First name (signed)' }) });

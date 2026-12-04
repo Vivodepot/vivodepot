@@ -29,7 +29,7 @@ const PW = 'zugang-zum-recht-vorfuehrung-2026';
 const FIXTURE_DIR = path.join(__dirname, '..', 'fixtures', 'vorfuehrung-zugang-zum-recht');
 const SHOT_DIR = 'test-results/vorfuehrung-zugang-zum-recht';
 
-async function vorfuehrlauf(page, { depotDatei, spracheLabel, schrittPrefix, produktUrl, zurWahl = null }) {
+async function vorfuehrlauf(page, { depotDatei, spracheLabel, schrittPrefix, produktUrl }) {
   let n = 0;
   const shot = async (name) => {
     n += 1;
@@ -62,19 +62,17 @@ async function vorfuehrlauf(page, { depotDatei, spracheLabel, schrittPrefix, pro
   // 2c · Wahl beim Öffnen (Schutz-Wagen; vorher die Sperre v885): die Vorführ-Depots sind im Produkt ihrer Sprache ab Werk gebaut
   // und tragen kein Modul im Einlass-Fach — es erscheint keine Wahl (vorher trug die englische Datei ein Sprachmodul eines
   // Zwischenstands, und der Hinweis lag auf einem langsamen Rechner über dem Knopf). Jede Fixture-Depotdatei hält das in Node:
-  // eine nicht öffentliche Probe. Der Fall `zurWahl`: eine Altdatei mit absichtlich eingelassenem Modul — die Wahl wird
+  // eine nicht öffentliche Probe. Der Fall der Altdatei (vorher `zurWahl`): eine Datei mit absichtlich eingelassenem Modul — die Wahl wurde
   // erwartet, ihr Inhalt geprüft, und sie wird ohne das Modul geschlossen, nicht abgewartet.
-  if (zurWahl) {
-    const wahl = page.locator('#erweiterung-wahl-liste');
-    await expect(wahl, 'Wahl für das mitgebrachte Modul (' + spracheLabel + ')').toBeVisible({ timeout: 15000 });
-    await expect(wahl).toContainText(zurWahl);
-    await page.click('#modal-rueck #m-zweit');   // „Ohne diese Erweiterungen öffnen“
-  }
-  await expect(page.locator('#erweiterung-wahl-liste'), 'keine (weitere) Wahl (' + spracheLabel + ')').toHaveCount(0);
+  // NACHTRAG 30.11.2026 (Einlass nur signiert, U2-ADR-145/499): die Wahl beim Öffnen entfällt, auch für die Altdatei.
+  // Ihr unsigniertes Modul wirkt nicht und bleibt in der Datei; das halten die Einheitsproben zum Altbestand fest. Hier zählt der
+  // Weg über die Oberfläche: keine Wahl, der Auszug bleibt englisch.
+  await expect(page.locator('#erweiterung-wahl-liste'), 'keine Wahl (' + spracheLabel + ')').toHaveCount(0);
 
-  // 3 · Sektor „Vermögen" — der Zielsektor des Beratungshilfe-Auszugs.
-  await oeffneSektor(page, 'assets');
-  await shot('sektor-vermoegen');
+  // 3 · Sektor „Wohnen" — der Zielsektor des Beratungshilfe-Auszugs (Logikmodul `sektor: "housing"`; vorher „Vermögen“, bis der Bereich
+  //     assets aufgelöst wurde, U2-ADR-517, 30.11.2026).
+  await oeffneSektor(page, 'housing');
+  await shot('sektor-wohnen');
 
   // 4 · Der Beratungshilfe-Auszug ist ab Werk da, ohne Einlass — Knopf sichtbar.
   const knopf = page.locator('[data-zugang-recht-dokument]');
@@ -138,7 +136,7 @@ test('Beratungshilfe-Auszug — EN: derselbe Weg geht auf Englisch genauso durch
 async function auszugImFrischenDepot(page, produktUrl) {
   await oeffneApp(page, { url: produktUrl });
   await depotAnlegen(page);
-  await oeffneSektor(page, 'assets');
+  await oeffneSektor(page, 'housing');
   const knopf = page.locator('[data-zugang-recht-dokument]');
   await expect(knopf, 'Beratungshilfe-Auszug-Knopf im frischen Depot des Produkts').toBeVisible();
   await knopf.click();
@@ -147,10 +145,9 @@ async function auszugImFrischenDepot(page, produktUrl) {
   return overlay;
 }
 
-test('Beratungshilfe-Auszug — Wahlfall: die englische Altdatei mit eingelassenem Sprachmodul zeigt die Wahl, ohne Wahl bleibt der Auszug englisch', async ({ page }) => {
-  // Die Wahl nennt das mitgebrachte Modul mit Art und Sprache, in der Benutzersicht ohne technische Namen (seit v921:
-  // strings:modulArtTextsatz „Labels“ · Sprachname „English“, vorher „textsatz · en“).
-  const overlay = await vorfuehrlauf(page, { depotDatei: 'altdatei-demo-en-2026-09-10.vivodepot', spracheLabel: 'EN-Altdatei', schrittPrefix: 'en-alt', produktUrl: KERN_URL_PRIVAT_EN, zurWahl: 'Labels · English' });
+test('Beratungshilfe-Auszug — Altdatei: die englische Datei mit eingelassenem unsigniertem Sprachmodul öffnet ohne Wahl, der Auszug bleibt englisch', async ({ page }) => {
+  // Seit „Einlass nur signiert“ (30.11.2026) wirkt das unsignierte Modul der Altdatei nicht und steht nicht zur Wahl; es bleibt in der Datei.
+  const overlay = await vorfuehrlauf(page, { depotDatei: 'altdatei-demo-en-2026-09-10.vivodepot', spracheLabel: 'EN-Altdatei', schrittPrefix: 'en-alt', produktUrl: KERN_URL_PRIVAT_EN });
   await expect(overlay).toContainText('About the applicant');
   await expect(overlay).toContainText('First name? Elisabeth');
 });

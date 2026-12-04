@@ -77,7 +77,8 @@
         "text": "Die KBV gibt die maschinenlesbaren Definitionen der PKA 1.0.0 (Profile, Extensions, CodeSystems, ValueSets) unter Apache-2.0 heraus: kassenaerztliche-bundesvereinigung/MIOParser, Commit 0f39da3c86212d63885bf221dfb772f691a794e3, src/Definitions/KBV/PKA/1.0.0, je Datei mit dem Kopf „The KBV licenses this file to you under the Apache License, Version 2.0“; Repo-Lizenz laut GitHub-API Apache-2.0 (nachgesehen 01.10.2026). Das FHIR-Paket selbst trägt kein license-Feld und dient nur der Prüfung. Die SNOMED-Konzepte der Ausgabe sind aktive GPS-Konzepte (tools/snomed-freigabe.json)."
       },
       "richtung": [
-        "schreiben"
+        "schreiben",
+        "lesen"
       ],
       "bereich": "gesundheit",
       "status": "teilweise",
@@ -89,7 +90,9 @@
         "fhir-ips",
         "kbv-pka"
       ],
-      "importwege": [],
+      "importwege": [
+        "kbv-pka"
+      ],
       "bezuege": null,
       "grund": "Geschrieben werden der Weglauf-Code im IPS-Flag (health.wanderingRisk) und, seit U2-ADR-471, die Vorsorgevollmacht als DPE-Bundle (Persönliche Erklärungen, gegen das Paket validiert: tools/kbv-pka-validieren.js). Noch nicht: die Patientenverfügung im DPE (dasselbe Muster, Folgeposten) und der Notfalldatensatz (NFD). Der nachkoordinierte SNOMED-Ausdruck des ValueSets KBV_VS_MIO_NFD_Runaway_Risk bleibt draußen (GPS-Nutzungsmuster: keine Beziehungen). Die KBV rät von einer bundesweiten Umsetzung der PKA 1.0.0 ab, weil sie überarbeitet wird — Wiedervorlage in U2-ADR-471, eine neue Fassung meldet tools/kbv-pka-fassung-pruefen.js.",
       "pruefer": "tools/kbv-pka-validieren.js"
@@ -138,7 +141,8 @@
         "text": "Apache-2.0, Quell-Repo github.com/gematik/spec-ISiK-Basismodul, Tag v.6.0.0, Commit 4386cc1f5dfa286fe09ffde1c85f1867203c19df (U2-ADR-468 Nr. 6). Die Anzeigetexte von KDL und IHE-D stehen in keiner Datei des Repos."
       },
       "richtung": [
-        "schreiben"
+        "schreiben",
+        "lesen"
       ],
       "bereich": "gesundheit",
       "status": "teilweise",
@@ -146,7 +150,9 @@
       "exportwege": [
         "isik"
       ],
-      "importwege": [],
+      "importwege": [
+        "isik"
+      ],
       "bezuege": null,
       "grund": "Der Kern schreibt zwei DocumentReferences nach ISiKDokumentenMetadaten (U2-ADR-468, v863). Validator-Lauf gegen de.gematik.isik#6.0.0 im Konformitätslauf tests/konformitaet/externe-validatoren.mjs (validator_cli, offline, eigener Sammelaufruf nur mit dem ISiK-Paket), Fälle isik-vollmacht-urschrift und isik-ips (gültig), isik-ohne-status und isik-ohne-kdl (ungültig); dazu einzeln tools/isik-validieren.js. Die amtlichen Anzeigetexte kommen nur zur Laufzeit aus dem lokalen Paket-Cache — fehlt dort ein Paket, sind die ISiK-Fälle UNGEMESSEN. Darum teilweise, nicht echt: ohne Cache ist das Urteil nicht reproduzierbar beschaffbar. Interne Probe: tests/isik-dokumente.test.js.",
       "pruefer": "tests/konformitaet/externe-validatoren.mjs"
@@ -203,6 +209,62 @@
       "bezuege": null,
       "grund": "Das Original mit Verwahrungsnachweis (verwahrungsNachweisBundle, flowMappeVerwahrungHerunterladen; U2-ADR-444); kein Eintrag in EXPORT_FORMATE. Geprüft im Konformitätslauf mit dem HL7-Validator: Fälle verwahrung-laborbefund und verwahrung-entlassbrief gültig, verwahrung-ohne-target ungültig. Läuft nicht in npm test, nur mit beschafftem Validator.",
       "pruefer": "tests/konformitaet/externe-validatoren.mjs"
+    },
+    {
+      "id": "fhir-r4-questionnaire",
+      "name": "FHIR R4 Questionnaire",
+      "version": "4.0.1",
+      "herausgeber": "HL7 International",
+      "quelle": {
+        "url": "https://hl7.org/fhir/R4/questionnaire.html",
+        "abgerufen": "2026-11-28"
+      },
+      "lizenz": {
+        "status": "geprueft",
+        "text": "CC0 („No Rights Reserved“), https://hl7.org/fhir/R4/license.html (abgerufen 28.11.2026)."
+      },
+      "richtung": [
+        "lesen",
+        "schreiben"
+      ],
+      "bereich": "querschnitt",
+      "status": "teilweise",
+      "artefakte": [],
+      "exportwege": [],
+      "importwege": [
+        "vivodepot-gespraechsblatt-eigen"
+      ],
+      "bezuege": null,
+      "grund": "Gesprächsblatt: offene Fragen an eine Stelle oder einen Menschen als Fragebogen; die Probe hält die Elemente und Invarianten des R4 Questionnaire, ein Validator-Lauf ist noch nicht eingehängt.",
+      "pruefer": "tests/gespraechsblatt-drei-wege.test.js"
+    },
+    {
+      "id": "fhir-r4-questionnaireresponse",
+      "name": "FHIR R4 QuestionnaireResponse",
+      "version": "4.0.1",
+      "herausgeber": "HL7 International",
+      "quelle": {
+        "url": "https://hl7.org/fhir/R4/questionnaireresponse.html",
+        "abgerufen": "2026-11-30"
+      },
+      "lizenz": {
+        "status": "geprueft",
+        "text": "CC0 („No Rights Reserved“), https://hl7.org/fhir/R4/license.html (abgerufen 28.11.2026)."
+      },
+      "richtung": [
+        "lesen",
+        "schreiben"
+      ],
+      "bereich": "querschnitt",
+      "status": "teilweise",
+      "artefakte": [],
+      "exportwege": [],
+      "importwege": [
+        "fhir-questionnaire-response"
+      ],
+      "bezuege": null,
+      "grund": "Antworten auf ein Gesprächsblatt: der linkId frage-<frage-id> trägt die Frage zurück, die Antworten (valueString) gehen nach der Vorschau über frageBeantworten ins Depot; Abweichendes als Konflikt, eine Antwort ohne Frage angezeigt. Die Probe hält den Rundweg, ein Validator-Lauf ist nicht eingehängt. Schreiben: S-6a (neu aufgesetzt 30.11.2026): Nennt die Anfrage kein Format, trägt die Antwort ihre Angaben als QuestionnaireResponse (antwortStandardDatei) als Zieldatei; PDF (Anhang, QR) und Lese-App führen sie über den Weg jeder Zieldatei. Die Probe hält die Elemente der R4-Ressource; ein Validator-Lauf ist noch nicht eingehängt. (Probe des Schreibwegs: tests/studio-antwort-questionnaireresponse.test.js.)",
+      "pruefer": "tests/einlesen-questionnaire-antwort.test.js"
     }
   ]
 }

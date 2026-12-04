@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════════════════════════════════
    Studio · Wagen S-G (10.11.2026): Eingaben nicht ohne Warnung verlieren (S1), Schrittwechsel in den Blick (S3)
    ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -16,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(GEN_PATH, 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 
 /* Ein Studio im DOM-Stub, dessen Klick-Handler aufrufbar sind. */
 function studio() {

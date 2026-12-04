@@ -198,7 +198,7 @@ test('[Signierte Antwort·ohne Kennung] Schlüsseldatei ohne Kennung: kein Abgle
   const html = document.getElementById('app').innerHTML;
   assert.ok(html.includes(L.STRINGS.antwortSignaturSachsatz.replace('{stelle}', 'klinik/andere')), '„Signiert für ‹aud›“ steht da');
   assert.ok(html.includes('data-abgleich="ohne"'));
-  assert.ok(!/geprüft|verifiziert/.test(/<p class="hint" id="antwort-signatur-sachsatz"[^>]*>([^<]*)</.exec(html)[1]));
+  assert.ok(!/geprüft|verifiziert/.test(/<p class="hint vd-hinweis" id="antwort-signatur-sachsatz"[^>]*>([^<]*)</.exec(html)[1]));
 });
 
 test('[Signierte Antwort·Einmalpasswort] auf dem Passwortweg gibt es keinen Abgleich; die Signatur wird geprüft, aud nur angezeigt', async () => {
@@ -296,7 +296,7 @@ test('[Signierte Antwort·Übergang] eine Antwort ohne Signatur öffnet sich wie
   assert.ok(html.includes(L.STRINGS.antwortOhneSignatur), 'der Sachsatz steht auf dem Blatt');
   const zeile = /<p class="([^"]*)" id="antwort-signatur"[^>]*>/.exec(html);
   assert.ok(zeile, 'die Zeile steht da');
-  assert.equal(zeile[1], 'hint antwort-signatur', 'Sachangabe, kein Warnstil');
+  assert.equal(zeile[1], 'hint antwort-signatur vd-hinweis', 'Sachangabe, kein Warnstil');
   assert.ok(html.includes('Hedwig'), 'der Inhalt steht da');
 });
 

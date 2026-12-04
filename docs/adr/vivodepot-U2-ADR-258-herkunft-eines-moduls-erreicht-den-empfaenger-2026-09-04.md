@@ -5,7 +5,7 @@
 **Status heute:** gilt — `modulHerkunftBerechnen`/`modulHerkunftGiltAlsGeprueft` im Kern und
 als Spiegel in der Lese-App, Datensatz-Schlüssel `modulHerkunft`, Segment im PDF-Fuß,
 sichtbarer Block in beiden Lese-App-Sichten, `unbekannt`-Stand in der Kern-Anzeige;
-`tests/u2-adr-258-herkunft-sichtbar.test.js` grün.
+`tests/u2-adr-258-herkunft-sichtbar.test.js` grün; Nachtrag 08.11.2026: nicht gewählte Module nach außen nur gezählt.
 **Entscheidung:** Nachtrag am 04.09.2026
 (Stationen PDF/Datensatz von „optional" auf gleichrangig gehoben, Semantik der Abwesenheit,
 Abgrenzung gegen Zwang).
@@ -140,6 +140,28 @@ Modul-Formen — die Aussage folgt aus einer Messung, nicht aus der Absicht.
 Die Lese-App zählt **ausdrücklich auch Register mit, die sie selbst gar nicht auswertet**
 (Bereiche, Situationen, Assistenten, Formate …). Ein Modul, das den Inhalt des Depots geformt
 hat, gehört in die Herkunftsangabe, auch wenn der Empfänger seine Wirkung hier nicht sieht.
+
+## Nachtrag 08.11.2026: Ein nicht gewähltes Modul reist nur als Zahl
+
+Seit der Wahl im Depot (VD-SEC-009) wirkt ein mitgereistes Modul erst, wenn die Person es gewählt hat. Ein nicht
+gewähltes Modul hat den Inhalt eines Dokuments nicht geformt. Die Herkunftsangabe zählt es trotzdem als „ungeprüft“,
+denn die Angabe darf nur herabstufen. Bis zu diesem Nachtrag trug sie auch seine Kennung nach außen: in den
+Datensatz (`modulHerkunft.module[].kennung`) und damit in die Antwort auf eine Anfrage. Eine Kennung wie der Name eines
+Bereichs sagt der empfangenden Stelle etwas über die Person, das zum Dokument nichts beiträgt.
+
+**Entscheidung:** Nach außen steht ein nicht gewähltes Modul nur als Zahl. Der Zählstand (`ungeprueft`) bleibt
+unverändert, damit die Angabe weiter nur herabstuft und `modulHerkunftGiltAlsGeprueft` dasselbe Urteil fällt. Die
+Einträge in `module` tragen für ein nicht gewähltes Modul keine `kennung`. Die Zahl steht in einem eigenen Feld, und ein
+Leser, der das Feld nicht kennt, verliert nichts. Im Gerät, also in den Einstellungen und in der Wahl, bleibt die
+Kennung sichtbar, denn dort entscheidet die Person selbst.
+
+**Was gleich bleibt:** „Nicht abschaltbar“ gilt weiter. Es gibt keinen Schalter und keine Option, die die Zahl
+unterdrückt. Die Semantik der Abwesenheit gilt ebenfalls: Ein fremder Datensatz ohne die Zahl gilt als nicht geprüft.
+Ein gewähltes Modul reist wie bisher mit Kennung, weil es das Dokument geformt hat.
+
+**Probe:** jeder Ausgabeweg mit `modulHerkunft`: Datensatz, Antwort auf eine Anfrage und jeder weitere Weg, den die Probe
+findet. Darin steht keine Kennung eines nicht gewählten Moduls, nur die Zahl. Der Rot-Beweis ist ein Kern, der die
+Kennung wieder mitgibt; er fällt.
 
 ## Folgen
 

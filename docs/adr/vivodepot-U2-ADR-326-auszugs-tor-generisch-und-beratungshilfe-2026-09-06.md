@@ -371,3 +371,19 @@ für jede Vorlage mit Karte.
 **Grenzen.** In den Pro-Produkten haben die zwei Vorlagen keinen Bereich, an dem eine Karte hängt; dort führen Suche
 und Hilfe zum Auszug. Die Lese-App zeigt die Zeile an der Karte nicht. Der englische Name des Vorhabens ist aus dem
 Namen des amtlichen Quellcodes hergeleitet, nicht aus einer amtlichen englischen Seite.
+
+## Nachtrag 31.10.2026 · Die Heimat des Beratungshilfe-Auszugs zieht nach Wohnen
+
+Der Bereich `assets` („Vermögen und Einkommen“), in dem Abschnitt 6 die Felder des Beratungshilfe-Auszugs angelegt hat,
+entfällt (U2-ADR-517). Die elf Felder ziehen um, keines wird gestrichen:
+- Haushalt und Wohnkosten nach Wohnen, Abschnitt „Haushalt“;
+- Einkommensarten, Einkommen weiterer Personen, Belastungen und Unterhalt nach Finanzen;
+- das eigene Netto-Einkommen zu `education.netMonthlyIncome`.
+
+**Was sich an diesem ADR ändert.** Der Auszug liest seine sieben Felder unter den neuen Kennungen. Seine Karte hängt am
+Abschnitt „Haushalt“ in Wohnen statt an `einkommen-wohnsituation`. Abschnitt 6 bleibt im Grundsatz gültig: Die Felder
+gehören ins Bürgermodul, nicht in die Vorlage. Nur ihr Bereich ändert sich.
+
+**Probe.** `tests/z04-assets-aufloesen-kein-verlust.test.js` hält, dass beim Umzug kein Wert verloren geht. Die Proben
+des Auszugs (`tests/logikmodul-auszug-tor.test.js`, `tests/lese-app-zugang-zum-recht-auszug.test.js`) laufen auf den neuen
+Kennungen.

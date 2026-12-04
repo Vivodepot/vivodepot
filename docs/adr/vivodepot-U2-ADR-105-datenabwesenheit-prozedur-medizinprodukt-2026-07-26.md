@@ -162,6 +162,23 @@ herkunft: invariante
 pruefung: tests/n2-zug1-ips-nilknown-waechter.test.js#alle fünf leeren IPS-Sektionen tragen
 ```
 
+## Nachtrag 03.11.2026 — Impfungen als IPS-Sektion „Immunizations"
+
+`health.vaccinations` ging bisher nicht in den IPS-Export. Jetzt steht es als EIN `Immunization` (Immunization-uv-ips,
+hl7.fhir.uv.ips#2.0.0) in der Sektion `sectionImmunizations` (LOINC 11369-6). Dieselbe Mechanik wie Stück 1: das Feld ist
+Freitext, darum kein Splitten, `vaccineCode` nur als Text, und `occurrence[x]` (1..1, in IPS auf dateTime eingeschränkt) trägt
+`dataAbsentReason: unknown`, weil ein Datum im Text nicht sicher steht. Die Sektion ist im Profil freiwillig (0..1) und steht
+nur bei einem Eintrag; das Feld ist sensibel und geht nur mit Freigabe hinaus. Gegen den HL7-Validator 6.9.12 mit
+hl7.fhir.uv.ips#2.0.0 am 03.11.2026: 0 Fehler. Der Golden Master der Ausgabewege wächst nur um diese Sektion und ihren Eintrag.
+
+```konformitaet
+aussage:  Ein eingetragenes Impffeld steht im IPS als ein Immunization in der Sektion 11369-6, mit dataAbsentReason am
+          Datum statt eines geratenen Werts; ohne Eintrag oder ohne Freigabe keine Sektion.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/fhir-ips-impfungen.test.js#[IPS·Impfungen] die Impfung steht als EIN Immunization in der Sektion 11369-6, nach den Regeln des Profils
+```
+
 ---
 
 *Vivodepot GmbH · Berlin · 26.07.2026 (Stück 2: 09.08.2026)*

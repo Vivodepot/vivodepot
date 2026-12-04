@@ -99,7 +99,8 @@ for (const produkt of ['privat-de', 'pro-de']) {
   const skip = baubar(produkt) ? false : 'öffentlich kein Pro-Produkt (' + produkt + ' wird nicht gebaut)';
   test('[Karte·alle] ' + produkt + ': in jedem Bereich steht jede Gruppe in einer Karte, keine lose, keine Überschrift doppelt', { skip }, async () => {
     const bereiche = await rendern(produkt);
-    assert.ok(bereiche.length >= (produkt === 'privat-de' ? 14 : 6), 'Positivkontrolle: die Bereiche sind gerendert (' + bereiche.length + ')');
+    // 14 → 13 (U2-ADR-517): der Bereich assets ist aufgelöst, seine Abschnitte stehen als Karten in finance und housing.
+    assert.ok(bereiche.length >= (produkt === 'privat-de' ? 13 : 6), 'Positivkontrolle: die Bereiche sind gerendert (' + bereiche.length + ')');
     const funde = bereiche.flatMap((b) => kartenFunde(b.id, b.html, b.ohne));
     assert.deepEqual(funde, []);
     const abschnitteZahl = bereiche.reduce((n, b) => n + abschnitte(b.html).length, 0);

@@ -35,10 +35,10 @@ const { ladeKern } = require('./load-kern.js');
 /* ══ Die vier reservierten Listen — Werte fest, gegen den bisherigen
    `<Array>.map(...)`-Stand geprüft ════════════════════════════════════ */
 
-test('[Entkopplung] BEREICH_IDS_EINGEBAUT trägt exakt die vierzehn nativen Sektor-IDs (U2-ADR-479: pets), in Datei-Reihenfolge', () => {
+test('[Entkopplung] BEREICH_IDS_EINGEBAUT trägt exakt die dreizehn nativen Sektor-IDs (U2-ADR-479: pets; Bereichsgerüst Z04, 31.10.2026: ohne assets), in Datei-Reihenfolge', () => {
   const { V } = ladeKern();
   assert.deepEqual(V.BEREICH_IDS_EINGEBAUT, [
-    'identity', 'people', 'mobility', 'finance', 'assets', 'health',
+    'identity', 'people', 'mobility', 'finance', 'health',
     'education', 'socialInsurance', 'advanceCare', 'administration', 'housing', 'emergencyPreparedness',
     'pets', 'personal',   // pets vor personal (U2-ADR-041: personal steht am Ende)
   ]);
@@ -64,7 +64,8 @@ test('[Entkopplung·neu] EREIGNIS_ACHSE_TRIPEL_EINGEBAUT trägt alle 33 nativen 
   // 33 → 34 (27.09.2026, U2-ADR-438): advanceCare.supportPerson, als Kontakt ausgenommen.
   // 34 → 36 (22.10.2026, U2-ADR-479): die zwei Tier-Kontakte standen für Pro auch unter identity; 36 → 34 (23.10.2026, Pro P2): der Übergang ist gegangen.
   // 34 → 35 (02.11.2026, U2-ADR-518): die Vertrauensperson der Datenspende nach dem Tod, reagiert auf Familienstand und Tod.
-  assert.equal(V.EREIGNIS_ACHSE_TRIPEL_EINGEBAUT.length, 35);
+  // 35 → 36 (01.12.2026): die Person, der die Entscheidung zur Organspende übertragen ist, reagiert auf Familienstand und Tod.
+  assert.equal(V.EREIGNIS_ACHSE_TRIPEL_EINGEBAUT.length, 36);
   const ausDenFeldern = V.EREIGNIS_ACHSE_FELDER.map((e) => e.sektorId + '.' + e.feldId + '.' + (e.unterFeldId || ''));
   assert.deepEqual(V.EREIGNIS_ACHSE_TRIPEL_EINGEBAUT.slice().sort(), ausDenFeldern.slice().sort(),
     'die feste Liste muss exakt dieselben Tripel tragen wie EREIGNIS_ACHSE_FELDER selbst');

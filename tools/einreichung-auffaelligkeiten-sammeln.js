@@ -74,7 +74,9 @@ async function sammeln(roh) {
     await V.depotAnlegen('einreichung-auffaelligkeiten-scratch');
     V.akteurSelbstErklaeren('Sammel-Schritt');
     const d = V.getData();
-    const raus = V.modulEinlassen(JSON.stringify(roh), d);
+    /* Seit 29.11.2026 (Einlass nur geprüft) weist der Einlass jedes unsignierte Modul ab, bevor er den Inhalt prüft. Gesammelt
+       werden hier die Auffälligkeiten des Inhalts; die Herkunft prüft die Signierstelle. Darum mit simulierter Herkunft. */
+    const raus = V.modulEinlassen(JSON.stringify(roh), d, 'einreichung/sammeln');
     return ausModulEinlassen(raus);
   }
   if (roh && Array.isArray(roh.felder)) {

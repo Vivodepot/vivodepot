@@ -295,7 +295,13 @@ const EXPORT_HOOK = `
   codeChipInhaltHTML: (typeof codeChipInhaltHTML === 'function' ? codeChipInhaltHTML : undefined),
   codeChipKlartext: (typeof codeChipKlartext === 'function' ? codeChipKlartext : undefined),
   anlassAusgabeStandard: (typeof anlassAusgabeStandard !== 'undefined' ? anlassAusgabeStandard : undefined),
+  kurzakteAnlassId: (typeof kurzakteAnlassId === 'function' ? kurzakteAnlassId : undefined),
+  kurzakteAnlassFuerBereich: (typeof kurzakteAnlassFuerBereich === 'function' ? kurzakteAnlassFuerBereich : undefined),
   _ipsAnlassSektionen: (typeof _ipsAnlassSektionen === 'function' ? _ipsAnlassSektionen : undefined),
+  ipsPdfModell: (typeof ipsPdfModell === 'function' ? ipsPdfModell : undefined),
+  ipsPdfAusgeben: (typeof ipsPdfAusgeben === 'function' ? ipsPdfAusgeben : undefined),
+  _ipsEintragZeile: (typeof _ipsEintragZeile === 'function' ? _ipsEintragZeile : undefined),
+  _fhirRessourceAlsChip: (typeof _fhirRessourceAlsChip === 'function' ? _fhirRessourceAlsChip : undefined),
   blackboxDateiname: (typeof blackboxDateiname === 'function' ? blackboxDateiname : undefined),
   feldAusgabeBeschriftung: (typeof feldAusgabeBeschriftung === 'function' ? feldAusgabeBeschriftung : undefined),
   // Ein Personen-Wähler (30.10.2026, Befund UX-PERSONENWAEHLER-DREIFACH); ältere Kerne kennen sie nicht.
@@ -308,6 +314,8 @@ const EXPORT_HOOK = `
   subDepotWiderspruchErfassen: (typeof subDepotWiderspruchErfassen === 'function' ? subDepotWiderspruchErfassen : undefined),
   subDepotWiderspruchEntfernen: (typeof subDepotWiderspruchEntfernen === 'function' ? subDepotWiderspruchEntfernen : undefined),
   prueftermineWidersprueche: (typeof prueftermineWidersprueche === 'function' ? prueftermineWidersprueche : undefined),
+  subDepotOffeneWidersprueche: (typeof subDepotOffeneWidersprueche === 'function' ? subDepotOffeneWidersprueche : undefined),
+  subDepotEigenenWiderspruchErfassen: (typeof subDepotEigenenWiderspruchErfassen === 'function' ? subDepotEigenenWiderspruchErfassen : undefined),   // 07.11.2026, ältere Kerne kennen sie nicht
   subDepotVorsorgeAnweisungSetzen: (typeof subDepotVorsorgeAnweisungSetzen === 'function' ? subDepotVorsorgeAnweisungSetzen : undefined),
   flowSubDepotVorsorgeAnweisung: (typeof flowSubDepotVorsorgeAnweisung === 'function' ? flowSubDepotVorsorgeAnweisung : undefined),
   prueftermineVorsorgeAnweisungen: (typeof prueftermineVorsorgeAnweisungen === 'function' ? prueftermineVorsorgeAnweisungen : undefined),
@@ -316,6 +324,11 @@ const EXPORT_HOOK = `
   flowMappeVerwahrungHerunterladen: (typeof flowMappeVerwahrungHerunterladen === 'function' ? flowMappeVerwahrungHerunterladen : undefined),
   euLabDokumentDerPerson: (typeof euLabDokumentDerPerson === 'function' ? euLabDokumentDerPerson : undefined),
   flowMappeEuLabDerPersonHerunterladen: (typeof flowMappeEuLabDerPersonHerunterladen === 'function' ? flowMappeEuLabDerPersonHerunterladen : undefined),
+  flowMappeMedDokumentPdf: (typeof flowMappeMedDokumentPdf === 'function' ? flowMappeMedDokumentPdf : undefined),
+  fhirDokumentPdfModell: (typeof fhirDokumentPdfModell === 'function' ? fhirDokumentPdfModell : undefined),
+  mappeMedDokumentPdfTemplate: (typeof mappeMedDokumentPdfTemplate === 'function' ? mappeMedDokumentPdfTemplate : undefined),
+  MED_DOK_TYPEN: (typeof MED_DOK_TYPEN !== 'undefined' ? MED_DOK_TYPEN : undefined),
+  mappeEintrag: (typeof mappeEintrag === 'function' ? mappeEintrag : undefined),
   prueftermineUebergaben: (typeof prueftermineUebergaben === 'function' ? prueftermineUebergaben : undefined),
   _volljaehrigAm: (typeof _volljaehrigAm === 'function' ? _volljaehrigAm : undefined),
   kindDateiEinrichten: (typeof kindDateiEinrichten === 'function' ? kindDateiEinrichten : undefined),
@@ -406,6 +419,15 @@ const EXPORT_HOOK = `
   subDepotBlackboxExportieren, depotDateiAusUmschlag: (typeof depotDateiAusUmschlag !== 'undefined' ? depotDateiAusUmschlag : undefined),   // S8 (v970); ältere Schnappschüsse kennen sie nicht
   subDepotAushaengen, subDepotReaktivieren, verwaltungAktiv,
   uebergabeProtokollEintragen, uebergabeProtokollLoeschen,
+  // Freigabe zurücknehmen (02.11.2026, Nachtrag U2-ADR-120/183). typeof-abgesichert (ältere Kerne).
+  uebergabeAblageLesen: (typeof uebergabeAblageLesen !== 'undefined' ? uebergabeAblageLesen : undefined),
+  uebergabeAblageVermerken: (typeof uebergabeAblageVermerken !== 'undefined' ? uebergabeAblageVermerken : undefined),
+  uebergabeAngabenErgaenzen: (typeof uebergabeAngabenErgaenzen !== 'undefined' ? uebergabeAngabenErgaenzen : undefined),
+  uebergabeAblageErgebnisSetzen: (typeof uebergabeAblageErgebnisSetzen !== 'undefined' ? uebergabeAblageErgebnisSetzen : undefined),
+  uebergabeFreigabeZuruecknehmenAdresse: (typeof uebergabeFreigabeZuruecknehmenAdresse !== 'undefined' ? uebergabeFreigabeZuruecknehmenAdresse : undefined),
+  uebergabeLoeschenWarnungText: (typeof uebergabeLoeschenWarnungText !== 'undefined' ? uebergabeLoeschenWarnungText : undefined),
+  flowUebergabeFreigabeZuruecknehmen: (typeof flowUebergabeFreigabeZuruecknehmen !== 'undefined' ? flowUebergabeFreigabeZuruecknehmen : undefined),
+  flowUebergabeAngabenErgaenzen: (typeof flowUebergabeAngabenErgaenzen !== 'undefined' ? flowUebergabeAngabenErgaenzen : undefined),
   // Herausgegeben auf allen Wegen (25.10.2026): die gemeinsame Nachfrage nach einer Weitergabe. typeof-abgesichert (ältere Kerne).
   uebergabeProtokollNachExportErfassen: (typeof uebergabeProtokollNachExportErfassen === 'function' ? uebergabeProtokollNachExportErfassen : undefined),
   _nachWeitergabeNachfragen: (typeof _nachWeitergabeNachfragen === 'function' ? _nachWeitergabeNachfragen : undefined),
@@ -448,12 +470,14 @@ const EXPORT_HOOK = `
   formatAnhangKandidaten: (typeof formatAnhangKandidaten !== 'undefined' ? formatAnhangKandidaten : undefined),
   _formatAnhangWahl: (typeof _formatAnhangWahl !== 'undefined' ? _formatAnhangWahl : undefined),
   _formatAnhangRolleText: (typeof _formatAnhangRolleText !== 'undefined' ? _formatAnhangRolleText : undefined),
+  pdfArchivXmp: (typeof pdfArchivXmp !== 'undefined' ? pdfArchivXmp : undefined),
+  _pdfDatumAlsXmp: (typeof _pdfDatumAlsXmp !== 'undefined' ? _pdfDatumAlsXmp : undefined),
   bedingungAbschnittHTML: (typeof bedingungAbschnittHTML !== 'undefined' ? bedingungAbschnittHTML : undefined),
   flowErbscheinXmlSichern: (typeof flowErbscheinXmlSichern !== 'undefined' ? flowErbscheinXmlSichern : undefined),
   empfaengerDateiHerausgeben: (typeof empfaengerDateiHerausgeben !== 'undefined' ? empfaengerDateiHerausgeben : undefined),
     // U2-ADR-120 — eigenständig, s. Kommentar am Kern
   flowUebergabeProtokollManuellErfassen, flowUebergabeProtokollLoeschen, _uebergabeFelderHTML,
-  renderUebergabeProtokoll, oeffneUebergabeProtokoll, uebergabeProtokollZeileHTML, uebergabeEintragAnsehen: (typeof uebergabeEintragAnsehen === 'function' ? uebergabeEintragAnsehen : undefined), uebergabeFormatText: (typeof uebergabeFormatText === 'function' ? uebergabeFormatText : undefined),
+  renderUebergabeProtokoll, oeffneUebergabeProtokoll, uebergabeProtokollZeileHTML, uebergabeEintragAnsehen: (typeof uebergabeEintragAnsehen === 'function' ? uebergabeEintragAnsehen : undefined), uebergabeEintragBlattHTML: (typeof uebergabeEintragBlattHTML === 'function' ? uebergabeEintragBlattHTML : undefined), uebergabeBlattTitel: (typeof uebergabeBlattTitel === 'function' ? uebergabeBlattTitel : undefined), uebergabeFormatText: (typeof uebergabeFormatText === 'function' ? uebergabeFormatText : undefined),
   // Verlauf eines Sub-Depots (25.10.2026), s. Kommentar am Kern
   subDepotVorgangText: (typeof subDepotVorgangText !== 'undefined' ? subDepotVorgangText : undefined),
   subDepotVerlaufModell: (typeof subDepotVerlaufModell !== 'undefined' ? subDepotVerlaufModell : undefined),
@@ -498,6 +522,8 @@ const EXPORT_HOOK = `
   subDepotAkzentIstHex: (typeof subDepotAkzentIstHex !== 'undefined' ? subDepotAkzentIstHex : undefined),
   subDepotAkzentFarbe: (typeof subDepotAkzentFarbe !== 'undefined' ? subDepotAkzentFarbe : undefined),
   naechsterFreierAkzent, farbwahlAuswahlHTML,
+  subDepotAkzentAttr: (typeof subDepotAkzentAttr !== 'undefined' ? subDepotAkzentAttr : undefined),   // ab 28.11.2026; ältere Kerne in Rot-Beweisen
+  subDepotHexAnwenden: (typeof subDepotHexAnwenden !== 'undefined' ? subDepotHexAnwenden : undefined),
   subDepotNeuVersiegeln, subKontextBetreten, subKontextVerlassen,
   subDepotNieBetreten: (typeof subDepotNieBetreten !== 'undefined' ? subDepotNieBetreten : undefined),
   aktiverSubName, imSubKontext, ankerDaten,
@@ -588,6 +614,10 @@ const EXPORT_HOOK = `
   vorDepotVorlagenVerworfen: (typeof _vorDepotVorlagenVerworfen !== 'undefined' ? (() => _vorDepotVorlagenVerworfen) : undefined),
   anfrageVorlagenfeldPruefen: (typeof anfrageVorlagenfeldPruefen !== 'undefined' ? anfrageVorlagenfeldPruefen : undefined),
   anfrageAntwortDatensatzGeprueft: (typeof anfrageAntwortDatensatzGeprueft !== 'undefined' ? anfrageAntwortDatensatzGeprueft : undefined),
+  sterbefallGeschlechtModell: (typeof sterbefallGeschlechtModell !== 'undefined' ? sterbefallGeschlechtModell : undefined),
+  sterbefallGeschlechtUebernehmen: (typeof sterbefallGeschlechtUebernehmen !== 'undefined' ? sterbefallGeschlechtUebernehmen : undefined),
+  sterbefallGeschlechtKopfHTML: (typeof sterbefallGeschlechtKopfHTML !== 'undefined' ? sterbefallGeschlechtKopfHTML : undefined),
+  XPS_GESCHLECHT: (typeof XPS_GESCHLECHT !== 'undefined' ? XPS_GESCHLECHT : undefined),
   ANTWORT_ZIELDATEI_KANAELE: (typeof ANTWORT_ZIELDATEI_KANAELE !== 'undefined' ? ANTWORT_ZIELDATEI_KANAELE : undefined),
   _antwortZieldateiKanal: (typeof _antwortZieldateiKanal !== 'undefined' ? _antwortZieldateiKanal : undefined),
   XPS_STERBEFALL_ZUORDNUNG: (typeof XPS_STERBEFALL_ZUORDNUNG !== 'undefined' ? XPS_STERBEFALL_ZUORDNUNG : undefined),
@@ -610,14 +640,18 @@ const EXPORT_HOOK = `
   // Studio W3 — Endbildschirm und das einmal nachgeholte Absichern-Angebot
   anfrageEndeModell: (typeof anfrageEndeModell === 'function' ? anfrageEndeModell : undefined),
   antwortKopieModell: (typeof antwortKopieModell !== 'undefined' ? antwortKopieModell : undefined),
+  anzeigeNamenListe: (typeof anzeigeNamenListe === 'function' ? anzeigeNamenListe : undefined),
   antwortKopiePdfAusgeben: (typeof antwortKopiePdfAusgeben !== 'undefined' ? antwortKopiePdfAusgeben : undefined),
   antwortPdfModell: (typeof antwortPdfModell !== 'undefined' ? antwortPdfModell : undefined),
+  // S-6a (16.11.2026, neu aufgesetzt 30.11.2026): die Antwort im Standard (FHIR R4 QuestionnaireResponse) als Zieldatei.
+  antwortQuestionnaireResponse: (typeof antwortQuestionnaireResponse !== 'undefined' ? antwortQuestionnaireResponse : undefined),
+  antwortStandardDatei: (typeof antwortStandardDatei !== 'undefined' ? antwortStandardDatei : undefined),
   antwortPdfAusgeben: (typeof antwortPdfAusgeben !== 'undefined' ? antwortPdfAusgeben : undefined),
   antwortPdfQr: (typeof antwortPdfQr !== 'undefined' ? antwortPdfQr : undefined),
   _antwortSterbefallAbschnitte: (typeof _antwortSterbefallAbschnitte !== 'undefined' ? _antwortSterbefallAbschnitte : undefined),
   zeichneAntwortKopiePdf: (typeof zeichneAntwortKopiePdf !== 'undefined' ? zeichneAntwortKopiePdf : undefined),
   _anfrageAbsichernNachholen: (typeof _anfrageAbsichernNachholen === 'function' ? _anfrageAbsichernNachholen : undefined),
-  anfrageEintragFuerId, oeffneAnfrage, renderAnfrage, flowAnfrageEmpfangen, flowAnfrageAntworten,
+  anfrageEintragFuerId, oeffneAnfrage, renderAnfrage, anfrageZahlen: (typeof anfrageZahlen === 'function' ? anfrageZahlen : undefined), anfrageZahlenHTML: (typeof anfrageZahlenHTML === 'function' ? anfrageZahlenHTML : undefined), flowAnfrageEmpfangen, flowAnfrageAntworten,
   flowAnfrageEinstieg, anfrageAusAdresseVielleicht,
   anfrageAusKompakt: (typeof anfrageAusKompakt === 'function' ? anfrageAusKompakt : undefined),
   anfrageAusTextAsync: (typeof anfrageAusTextAsync === 'function' ? anfrageAusTextAsync : undefined),
@@ -707,6 +741,18 @@ const EXPORT_HOOK = `
   // Fragen am Eintrag (U2-ADR-523)
   FRAGEN_ZIELFELDER: (typeof FRAGEN_ZIELFELDER !== 'undefined' ? FRAGEN_ZIELFELDER : undefined),
   frageAnlegen: (typeof frageAnlegen !== 'undefined' ? frageAnlegen : undefined),
+  dokumentOrt: (typeof dokumentOrt !== 'undefined' ? dokumentOrt : undefined),
+  dokumentOrtSetzen: (typeof dokumentOrtSetzen !== 'undefined' ? dokumentOrtSetzen : undefined),
+  dokumentArt: (typeof dokumentArt !== 'undefined' ? dokumentArt : undefined),
+  dokumenteVerwaisteAufnehmen: (typeof dokumenteVerwaisteAufnehmen !== 'undefined' ? dokumenteVerwaisteAufnehmen : undefined),
+  dokumenteListe: (typeof dokumenteListe !== 'undefined' ? dokumenteListe : undefined),
+  ablageorteBenutzt: (typeof ablageorteBenutzt !== 'undefined' ? ablageorteBenutzt : undefined),
+  // Wagen D1 „Hinzufügen“ (30.11.2026): typeof, weil ältere Kerne (opts.htmlPfad) sie nicht tragen.
+  dokumentHinzufuegenSpeichern: (typeof dokumentHinzufuegenSpeichern !== 'undefined' ? dokumentHinzufuegenSpeichern : undefined),
+  dokumentHinzufuegenBlattHTML: (typeof dokumentHinzufuegenBlattHTML !== 'undefined' ? dokumentHinzufuegenBlattHTML : undefined),
+  dokumentOrtFeldHTML: (typeof dokumentOrtFeldHTML !== 'undefined' ? dokumentOrtFeldHTML : undefined),
+  dokumentErinnernHTML: (typeof dokumentErinnernHTML !== 'undefined' ? dokumentErinnernHTML : undefined),
+  dokumentHinzufuegenFehlerText: (typeof dokumentHinzufuegenFehlerText !== 'undefined' ? dokumentHinzufuegenFehlerText : undefined),
   frageBeantworten: (typeof frageBeantworten !== 'undefined' ? frageBeantworten : undefined),
   frageEntfernen: (typeof frageEntfernen !== 'undefined' ? frageEntfernen : undefined),
   fragenOffen: (typeof fragenOffen !== 'undefined' ? fragenOffen : undefined),
@@ -718,6 +764,11 @@ const EXPORT_HOOK = `
   gespraechsblattModell: (typeof gespraechsblattModell !== 'undefined' ? gespraechsblattModell : undefined),
   gespraechsblattAusschnittVorgabe: (typeof gespraechsblattAusschnittVorgabe !== 'undefined' ? gespraechsblattAusschnittVorgabe : undefined),
   gespraechsblattHTML: (typeof gespraechsblattHTML !== 'undefined' ? gespraechsblattHTML : undefined),
+  gespraechsblattQuestionnaire: (typeof gespraechsblattQuestionnaire !== 'undefined' ? gespraechsblattQuestionnaire : undefined),
+  gespraechsblattPdfAusgeben: (typeof gespraechsblattPdfAusgeben !== 'undefined' ? gespraechsblattPdfAusgeben : undefined),
+  gespraechsblattHerausgeben: (typeof gespraechsblattHerausgeben !== 'undefined' ? gespraechsblattHerausgeben : undefined),
+  uebergabeWiderrufDatensatz: (typeof uebergabeWiderrufDatensatz !== 'undefined' ? uebergabeWiderrufDatensatz : undefined),
+  uebergabeWiderrufHerausgeben: (typeof uebergabeWiderrufHerausgeben !== 'undefined' ? uebergabeWiderrufHerausgeben : undefined),
   flowFragenDialog: (typeof flowFragenDialog !== 'undefined' ? flowFragenDialog : undefined),
   flowGespraechsblatt: (typeof flowGespraechsblatt !== 'undefined' ? flowGespraechsblatt : undefined),
   renderBlattOverlay: (typeof renderBlattOverlay !== 'undefined' ? renderBlattOverlay : undefined),
@@ -725,12 +776,21 @@ const EXPORT_HOOK = `
   _fragenDialogHTML: (typeof _fragenDialogHTML !== 'undefined' ? _fragenDialogHTML : undefined),
   institutionReferenzStellen, flowInstitutionBearbeiten,   // A210 (Auftragskette 14.08.2026, Glied 9)
   RECHTSGRUNDLAGEN_VERTRETUNG,
+  VERTRETUNG_ART_LABEL: (typeof VERTRETUNG_ART_LABEL !== 'undefined' ? VERTRETUNG_ART_LABEL : undefined),
+  GRUNDLAGE_AUS_SCHUTZBEFOHLENEN: (typeof GRUNDLAGE_AUS_SCHUTZBEFOHLENEN !== 'undefined' ? GRUNDLAGE_AUS_SCHUTZBEFOHLENEN : undefined),
+  GRUNDLAGE_OHNE_VORBELEGUNG: (typeof GRUNDLAGE_OHNE_VORBELEGUNG !== 'undefined' ? GRUNDLAGE_OHNE_VORBELEGUNG : undefined),
   entitaetAnzeige, PERSON_ROLLEN, INSTITUTION_ART, CROSS_SEKTOR_FELDER,
   bankvollmachtAnzeige, bankvollmachtVorschlag,
   MAPPE_BEREICH_DEFAULT, mappeEintragHinzufuegen, mappeEintrag, mappeName, mappeEntfernen,
   // U2-ADR-045/048 — autoritative Original-Ablage (eu-lab-Laborbefund + eu-hdr-Entlassbrief verbatim)
   importAutoritativDokument, _istAutoritativesMedDokument, _autoritativesMedDokumentTyp, _medDokAussteller,
   FHIR_LAB_DOC_IG, FHIR_HDR_DOC_IG, FHIR_IPS_DOC_IG,
+  _igStrukturPruefen: (typeof _igStrukturPruefen !== 'undefined' ? _igStrukturPruefen : undefined),   // Nachtrag U2-ADR-045: Strukturprüfung offline
+  _igBefundHTML: (typeof _igBefundHTML !== 'undefined' ? _igBefundHTML : undefined),
+  // Neuschnitt FHIR-Prüfer (02.12.2026): die Prüfmodule je Art statt des festen Regelauszugs; typeof, weil ältere Kerne sie nicht tragen.
+  pruefmoduleDerArt: (typeof pruefmoduleDerArt === 'function' ? pruefmoduleDerArt : undefined),
+  _igStrukturBefund: (typeof _igStrukturBefund === 'function' ? _igStrukturBefund : undefined),
+  IG_REGELAUSZUG: (typeof IG_REGELAUSZUG !== 'undefined' ? IG_REGELAUSZUG : undefined),
   // Bildungsnachweise halten (P3 Holder) — ein fremd ausgestelltes EDC als Original
   EDC_AP_KONTEXT: (typeof EDC_AP_KONTEXT !== 'undefined' ? EDC_AP_KONTEXT : undefined),
   // Open Badges 3.0 halten (U2-ADR-445)
@@ -742,8 +802,17 @@ const EXPORT_HOOK = `
   flowMappeOriginalHerunterladen,
   _fhirNarrativeSicher, _fhirDokumentNarrativeHTML, _fhirDokumentNarrativObjekt,   // U2-ADR-076: FHIR-Narrative-Renderer + Sanitizer + Alles-oder-nichts
   _fhirObservationHTML, _fhirDokumentAnsichtHTML,     // U2-ADR-076 Nachtrag: Observation-Darstellung + kombiniert
+  // U2-ADR-076 Nachtrag 02.11.2026: Struktur je Sektion — typeof, weil ältere Kerne (htmlPfad) sie nicht tragen.
+  _fhirSektionStruktur: (typeof _fhirSektionStruktur !== 'undefined' ? _fhirSektionStruktur : undefined),
+  FHIR_STRUKTUR_HOECHSTENS: (typeof FHIR_STRUKTUR_HOECHSTENS !== 'undefined' ? FHIR_STRUKTUR_HOECHSTENS : undefined),
+  FHIR_STRUKTUR_TIEFE: (typeof FHIR_STRUKTUR_TIEFE !== 'undefined' ? FHIR_STRUKTUR_TIEFE : undefined),
+  FHIR_STRUKTUR_SEKTIONEN: (typeof FHIR_STRUKTUR_SEKTIONEN !== 'undefined' ? FHIR_STRUKTUR_SEKTIONEN : undefined),
+  _fhirZeileHTML: (typeof _fhirZeileHTML !== 'undefined' ? _fhirZeileHTML : undefined),
   // U2-ADR-047 — SHL-Provider (Offline-Teil): JWE + shlink:/-Payload; Upload = offener Stub
   _jweCompactDir, shlProviderPayload, shlUriBauen, shlDateiHochladen, shlProviderErzeugen, SHL_URI_PRAEFIX,
+  MARKEN_ADRESSEN: (typeof MARKEN_ADRESSEN !== 'undefined' ? MARKEN_ADRESSEN : undefined),
+  ablageRueckgabeLesen: (typeof ablageRueckgabeLesen !== 'undefined' ? ablageRueckgabeLesen : undefined),
+  shlLinkAusRueckgabe: (typeof shlLinkAusRueckgabe !== 'undefined' ? shlLinkAusRueckgabe : undefined),
   // „Link senden“ für jeden Auszug (v932): typeof-abgesichert, weil Proben auch ältere Kernfassungen laden
   _shlTeile: (typeof _shlTeile !== 'undefined' ? _shlTeile : undefined),
   auszugLinkTeile: (typeof auszugLinkTeile !== 'undefined' ? auszugLinkTeile : undefined),
@@ -751,6 +820,7 @@ const EXPORT_HOOK = `
   antwortTraegtSignatur: (typeof antwortTraegtSignatur !== 'undefined' ? antwortTraegtSignatur : undefined),
   antwortLinkTeile: (typeof antwortLinkTeile !== 'undefined' ? antwortLinkTeile : undefined),
   _ausgabeWegWaehlen: (typeof _ausgabeWegWaehlen !== 'undefined' ? _ausgabeWegWaehlen : undefined),
+  _herausgabeDreiWege: (typeof _herausgabeDreiWege !== 'undefined' ? _herausgabeDreiWege : undefined),
   // Antwort als QR-Serie (tests/mit-modul/antwort-qr-rundlauf.test.js)
   antwortQrTeile: (typeof antwortQrTeile !== 'undefined' ? antwortQrTeile : undefined),
   qrTeileBilderHTML: (typeof qrTeileBilderHTML !== 'undefined' ? qrTeileBilderHTML : undefined),
@@ -805,6 +875,16 @@ const EXPORT_HOOK = `
   ybZeichenFuerQuelle: (typeof ybZeichenFuerQuelle !== 'undefined' ? ybZeichenFuerQuelle : undefined),
   depotGroesseBytes, groesseLesbar, oeffneMappe, renderMappe, mappeBereichLabel,
   oeffnePrueftermine, renderPrueftermine,
+  // Wagen D2: typeof, weil ältere Kerne (opts.htmlPfad, Rot-Beweis in tests/feld-hinweis-verknuepft.test.js) sie nicht tragen.
+  oeffneDokumente: (typeof oeffneDokumente === 'function' ? oeffneDokumente : undefined),
+  renderDokumente: (typeof renderDokumente === 'function' ? renderDokumente : undefined),
+  dokumenteListeHTML: (typeof dokumenteListeHTML === 'function' ? dokumenteListeHTML : undefined),
+  dokumenteKarteHTML: (typeof dokumenteKarteHTML === 'function' ? dokumenteKarteHTML : undefined),
+  dokListeNeuBlattHTML: (typeof dokListeNeuBlattHTML === 'function' ? dokListeNeuBlattHTML : undefined),   // Wagen D3
+  // Befund P11 (01.11.2026): Eintrag „Auszüge und Vorlagen“; typeof, weil ältere Kerne (opts.htmlPfad) sie nicht tragen.
+  oeffneAuszuege: (typeof oeffneAuszuege === 'function' ? oeffneAuszuege : undefined),
+  renderAuszuege: (typeof renderAuszuege === 'function' ? renderAuszuege : undefined),
+  auszuegeEintragAngezeigt: (typeof auszuegeEintragAngezeigt === 'function' ? auszuegeEintragAngezeigt : undefined),
   prueftermineDokumente, prueftermineDokumenteOhneTermin, prueftermineSektionHTML, prueftermineSpringeZuDokument, verdrahtePrueftermine,
   mappeListeHTML, mappeSuche, flowMappeVorschau, mappeGueltigBis: (typeof mappeGueltigBis === 'function' ? mappeGueltigBis : undefined),
   // PDF ansehen (17.11.2026): die Seiten eines PDF im Depot als Bild. typeof, weil ältere Kerne (opts.htmlPfad) sie nicht tragen.
@@ -822,9 +902,18 @@ const EXPORT_HOOK = `
   _mappeInhaltAlsQuelle: (typeof _mappeInhaltAlsQuelle === 'function' ? _mappeInhaltAlsQuelle : undefined),
   MAPPE_MAX_KANTE, MAPPE_JPEG_QUALITAET, bildSkalierungsMasse, dataUrlGroesse,
   importPlanAbweisungText: (typeof importPlanAbweisungText !== 'undefined' ? importPlanAbweisungText : undefined),
-  MAPPE_MAX_BYTES, dataUrlZuBlob, mappeDateiAufnehmen, flowMappeOriginalHerunterladen, flowMappeEigenesHerunterladen,
+  SHL_MAPPE_MAX_BYTES: (typeof SHL_MAPPE_MAX_BYTES !== 'undefined' ? SHL_MAPPE_MAX_BYTES : undefined),   // Mappe M1 (14.11.2026): nur der Link-Weg
+  mappeFreierPlatzBytes: (typeof mappeFreierPlatzBytes === 'function' ? mappeFreierPlatzBytes : undefined),
+  mappeDateienAufnehmen: (typeof mappeDateienAufnehmen === 'function' ? mappeDateienAufnehmen : undefined),
+  mappeAbweisungText: (typeof mappeAbweisungText === 'function' ? mappeAbweisungText : undefined),
+  flowMappeMehrere: (typeof flowMappeMehrere === 'function' ? flowMappeMehrere : undefined),
+  flowMappeDateienAblegen: (typeof flowMappeDateienAblegen === 'function' ? flowMappeDateienAblegen : undefined),
+  dataUrlZuBlob, mappeDateiAufnehmen, flowMappeOriginalHerunterladen, flowMappeEigenesHerunterladen,
   // „Speichergrenzen" (12.08.2026): Gesamt-Depot-Warnschwelle/harte Grenze.
   MAPPE_GESAMT_WARNSCHWELLE_BYTES, MAPPE_GESAMT_HARTE_GRENZE_BYTES,
+  EINGANG_DATEI_MAX_BYTES: (typeof EINGANG_DATEI_MAX_BYTES !== 'undefined') ? EINGANG_DATEI_MAX_BYTES : undefined,
+  SICHERUNG_DATEI_MAX_BYTES: (typeof SICHERUNG_DATEI_MAX_BYTES !== 'undefined') ? SICHERUNG_DATEI_MAX_BYTES : undefined,
+  eingangDateiZuGross: (typeof eingangDateiZuGross === 'function') ? eingangDateiZuGross : undefined,
   mappeBereichKnopfreiheHTML, flowMappeMetadaten, mappeVorschlag, mappeRefAnzeigeHTML,
   feldWertHTML, feldInputHTML,
   crossSektorAnmelden,
@@ -843,6 +932,7 @@ const EXPORT_HOOK = `
   akutZeileHTML,
   situationFeldSetzen, liesSituation, renderSituation, situationSektorZeileHTML,
   feldWertText, situationModell, situationPdfMeta, flowSituationPdf, pdfFussText,
+  flowSituationJson: (typeof flowSituationJson === 'function' ? flowSituationJson : undefined),
   vollDepotModell, vollDepotPdfMeta, zeichneVollDepotPdf, flowVollDepotPdf,
   zeichneSituationPdf,
   // Zielbild S6 (31.10.2026): Fuß auf drei Zeilen, geschützte Telefonnummern, Pflichtzeilen der Notfallkarte.
@@ -853,6 +943,7 @@ const EXPORT_HOOK = `
   notfallZeileBeschriftung: (typeof notfallZeileBeschriftung === 'function' ? notfallZeileBeschriftung : undefined),
   notfallZeilenGeordnet: (typeof notfallZeilenGeordnet === 'function' ? notfallZeilenGeordnet : undefined),
   _notfallKartePflichtZeilen: (typeof _notfallKartePflichtZeilen === 'function' ? _notfallKartePflichtZeilen : undefined),
+  notfallBetriebHTML: (typeof notfallBetriebHTML === 'function' ? notfallBetriebHTML : undefined),   // Zusicherungs-Anker (30.11.2026)
   // Eingebettete Datenfassung im PDF — reine Textbaustein-Helfer hier (node:test, schnell);
   // der Anhang selbst braucht echtes jsPDF, s. tests/e2e/pdf-datenfassung-anhang.spec.js.
   _pdfUtf8AlsBinaerstring: (typeof _pdfUtf8AlsBinaerstring !== 'undefined' ? _pdfUtf8AlsBinaerstring : undefined),
@@ -1020,9 +1111,13 @@ const EXPORT_HOOK = `
   getWizardState: () => ({ aktiverWizardId, wizardSchrittIndex, wizardFehlerGrund }),
   // Format-Export (Teil 3)
   EXPORT_FORMATE, EXPORT_FORMAT_BY_ID, vollExportJSON, exportDateiname,
+  formatAusgabeErzeugen: (typeof formatAusgabeErzeugen === 'function' ? formatAusgabeErzeugen : undefined),
+  _vcardMenschenPdfModell: (typeof _vcardMenschenPdfModell === 'function' ? _vcardMenschenPdfModell : undefined),
+  _dokumentPersonEinbetten: (typeof _dokumentPersonEinbetten === 'function' ? _dokumentPersonEinbetten : undefined),
   formatExportInhalt, flowFormatExport,
   // 17.09.2026 (Rundlauf): der Ausgabeweg eines Registry-Formats und seine Leer-Prüfung; typeof für ältere Kerne
   _formatExportDownload: (typeof _formatExportDownload === 'function' ? _formatExportDownload : undefined),
+  _formatInhaltKnoten: (typeof _formatInhaltKnoten === 'function' ? _formatInhaltKnoten : undefined),   // U2-ADR-465 Nachtrag (W6b)
   _credentialOhneClaims: (typeof _credentialOhneClaims === 'function' ? _credentialOhneClaims : undefined),
   // Format-Import (Import-Welle 1) — Spiegelbild der Export-Schicht
   IMPORT_FORMATE, IMPORT_FORMAT_BY_ID, importFormateFuerSektor, _sdJwtVctErkenner,
@@ -1057,7 +1152,7 @@ const EXPORT_HOOK = `
   sdJwtKompaktLesen: (typeof sdJwtKompaktLesen === 'function' ? sdJwtKompaktLesen : undefined),
   // 1E Basistemplate-Signatur (U2-ADR-040)
   verifiziereTemplateKette, basisVorlagenVerifizieren, _basisVorlageSichtbar, _gepruefteBasisVorlagen,
-  _verifiziereTemplateSignatur, STANDARD_VORLAGEN_CERTS,
+  _verifiziereTemplateSignatur, STANDARD_VORLAGEN_CERTS, _basisCertFuer: (typeof _basisCertFuer === 'function' ? _basisCertFuer : undefined),
   _modulPruefstufeAusZertifikat: (typeof _modulPruefstufeAusZertifikat === 'function' ? _modulPruefstufeAusZertifikat : undefined),
   _kanonischJSON, _basisInhalt, _basisInhaltMatcht, STANDARD_VORLAGEN,
   // U2-ADR-505 — die Dokumente materialisieren sich aus einem eigenen Ab-Werk-Slot (Muster AB_WERK_RECHTSRAUM_DE/U2-ADR-382),
@@ -1181,7 +1276,7 @@ const EXPORT_HOOK = `
   parseVCards, _vcardIdentitaetFelder, _vcardMenschenEintraege, _bdayZuIso,
   // C7: parseICS/_icsFelder/_icsDatumZuIso entfallen — ICS-Import entfernt (reiner Export)
   _sdJwtClaims, _sdJwtIdentitaetFelder, _sdJwtFinanzenFelder, _sdJwtSozialversicherungFelder,
-  _fhirRessourcen, _fhirIpsFelder, _xoevFelder, _fimFelder, _edciFelder,
+  _fhirRessourcen, _fhirIpsFelder, FHIR_GESCHLECHT_AMTLICH: (typeof FHIR_GESCHLECHT_AMTLICH !== 'undefined' ? FHIR_GESCHLECHT_AMTLICH : undefined), _xoevFelder, _fimFelder, _edciFelder,
   _vollDepotParsen, _vollDepotFelder,
   // Format-Import (Import-Welle 2) — externe EINLESE-Standards (nurImport)
   parseXML, _xmlLocalName, _xmlDecode, _xKind, _xKinder, _xPfad, _xText, _xTextPfad, _xTief, _xmlDatumIso,
@@ -1196,8 +1291,14 @@ const EXPORT_HOOK = `
   _b16ZielExistiert: (typeof _b16ZielExistiert !== 'undefined') ? _b16ZielExistiert : undefined,
   B16_FELD_MAPPING, B16_SUB, B16_IGNORE, B16_INSTRUMENT_IMPORT, B16_ERKANNTE_SCHLUESSEL, _b16HatMerkmal,
   importFormatErkennen, flowImportAuto,
+  _einlesenUeberEintrag: (typeof _einlesenUeberEintrag === 'function') ? _einlesenUeberEintrag : undefined,
+  fragenAntwortenAbgleich: (typeof fragenAntwortenAbgleich === 'function') ? fragenAntwortenAbgleich : undefined,
+  importAbweichungZeile: (typeof importAbweichungZeile === 'function') ? importAbweichungZeile : undefined,
   // QR (Teil 3.3, U2-ADR-077: QR = Kontakte-vCard, kein Gesundheitsdatum)
-  NOTFALL_KERN_FELDER, notfallKernModell, notfallKontakteVcard, flowNotfallQR,
+  NOTFALL_KERN_FELDER, notfallKernModell, notfallKontakteVcard, flowNotfallQR, notfallIpsBundle: (typeof notfallIpsBundle === 'function' ? notfallIpsBundle : undefined),
+  flowNotfallAusgeben: (typeof flowNotfallAusgeben === 'function' ? flowNotfallAusgeben : undefined),
+  notfallKontakte: (typeof notfallKontakte === 'function' ? notfallKontakte : undefined),
+  notfallKontakteVcard4: (typeof notfallKontakteVcard4 === 'function' ? notfallKontakteVcard4 : undefined),
   // U-7 (Schema 101): typeof-abgesichert, ältere Kerne kennen die Namen nicht.
   NOTFALL_KARTE_SCHALTER: (typeof NOTFALL_KARTE_SCHALTER !== 'undefined' ? NOTFALL_KARTE_SCHALTER : undefined),
   NOTFALL_KARTE_VORGABE: (typeof NOTFALL_KARTE_VORGABE !== 'undefined' ? NOTFALL_KARTE_VORGABE : undefined),
@@ -1214,6 +1315,8 @@ const EXPORT_HOOK = `
   // Aktive Inhalte in einer Ausgabe (16.10.2026, AUSGABE-AKTIVE-INHALTE-UNGEPRUEFT); typeof-abgesichert für ältere Kerne.
   ausgabeInhaltPruefen: (typeof ausgabeInhaltPruefen === 'function' ? ausgabeInhaltPruefen : undefined),
   pdfBlobGeprueft: (typeof pdfBlobGeprueft === 'function' ? pdfBlobGeprueft : undefined),
+  pdfAusgabeBlob: (typeof pdfAusgabeBlob === 'function' ? pdfAusgabeBlob : undefined),
+  pdfAusgabeVorgang: (typeof pdfAusgabeVorgang === 'function' ? pdfAusgabeVorgang : undefined),
   mappeAktiveInhalte: (typeof mappeAktiveInhalte === 'function' ? mappeAktiveInhalte : undefined),
   mappeAktivBestaetigen: (typeof mappeAktivBestaetigen === 'function' ? mappeAktivBestaetigen : undefined),
   // Format-Profile (Teil 3.5)
@@ -1380,6 +1483,10 @@ const EXPORT_HOOK = `
   whcCodeZeigen: (typeof whcCodeZeigen !== 'undefined' ? whcCodeZeigen : undefined),
   anlegenCodeSchritt: (typeof anlegenCodeSchritt !== 'undefined' ? anlegenCodeSchritt : undefined),
   _whcEntfernenFragen: (typeof _whcEntfernenFragen !== 'undefined' ? _whcEntfernenFragen : undefined),
+  zugangGeaendertDateiFuehren: (typeof zugangGeaendertDateiFuehren !== 'undefined' ? zugangGeaendertDateiFuehren : undefined),
+  whcEingerichtetMeldung: (typeof whcEingerichtetMeldung !== 'undefined' ? whcEingerichtetMeldung : undefined),
+  dateiOhneCodeFaellig: (typeof dateiOhneCodeFaellig !== 'undefined' ? dateiOhneCodeFaellig : undefined),
+  dateiOhneCodeHinweisVielleichtZeigen: (typeof dateiOhneCodeHinweisVielleichtZeigen !== 'undefined' ? dateiOhneCodeHinweisVielleichtZeigen : undefined),
   whcAbschnittHTML: (typeof whcAbschnittHTML !== 'undefined' ? whcAbschnittHTML : undefined),
   WHC_FELD: (typeof WHC_FELD !== 'undefined' ? WHC_FELD : undefined),
   WHC_STELLEN: (typeof WHC_STELLEN !== 'undefined' ? WHC_STELLEN : undefined),
@@ -1430,6 +1537,7 @@ const EXPORT_HOOK = `
   _kreisGeschuetzteAngaben: (typeof _kreisGeschuetzteAngaben !== 'undefined' ? _kreisGeschuetzteAngaben : undefined),
   empfaengerDateiErzeugen, empfaengerDateiname, EMPFAENGER_PW_MIN,
   empfaengerkreiseListe, empfaengerkreisFinden, empfaengerkreisSetzen, empfaengerkreisEntfernen,
+  empfaengerkreisVerengtGesehen: (typeof empfaengerkreisVerengtGesehen !== 'undefined' ? empfaengerkreisVerengtGesehen : undefined),
   empfaengerkreisAusgabeVermerken, empfaengerDateiHerausgeben, empfaengerkreiseAbschnittHTML,
   empfaengerkreisFachEinrichten, empfaengerkreisFachEntfernen, empfaengerkreisHatFach,
   // Befund FACH-IMPORT-MATERIAL-UEBERNOMMEN (05.10.2026): typeof-abgesichert, ältere Kerne kennen beide Namen nicht.
@@ -1438,6 +1546,9 @@ const EXPORT_HOOK = `
   empfaengerkreisGiltBisVorschlaege: (typeof empfaengerkreisGiltBisVorschlaege === 'function' ? empfaengerkreisGiltBisVorschlaege : undefined),
   fachAbgelaufen: (typeof fachAbgelaufen === 'function' ? fachAbgelaufen : undefined),
   _delegationsRecht: (typeof _delegationsRecht === 'function' ? _delegationsRecht : undefined),
+  _aktuelleVertretungsArt: (typeof _aktuelleVertretungsArt === 'function' ? _aktuelleVertretungsArt : undefined),
+  subDepotGrundlageSetzen: (typeof subDepotGrundlageSetzen === 'function' ? subDepotGrundlageSetzen : undefined),
+  _delExportGrundlageHTML: (typeof _delExportGrundlageHTML === 'function' ? _delExportGrundlageHTML : undefined),
   // Beziehungscode beim Anlegen (05.11.2026)
   flowDelegationsExportEntscheid: (typeof flowDelegationsExportEntscheid === 'function' ? flowDelegationsExportEntscheid : undefined),
   _beziehungZuLesen: (typeof _beziehungZuLesen === 'function' ? _beziehungZuLesen : undefined),
@@ -1445,6 +1556,7 @@ const EXPORT_HOOK = `
   _beziehungsAuswahlFuellen: (typeof _beziehungsAuswahlFuellen === 'function' ? _beziehungsAuswahlFuellen : undefined),
   _beziehungsText: (typeof _beziehungsText === 'function' ? _beziehungsText : undefined),   // EN-BEZIEHUNGSLISTE-DEUTSCH (18.11.2026)
   _jaNeinOptionen: (typeof _jaNeinOptionen === 'function' ? _jaNeinOptionen : undefined),   // Teil D sprachluecken-messen (19.11.2026)
+  _mappeBereichAuswahlHTML: (typeof _mappeBereichAuswahlHTML === 'function' ? _mappeBereichAuswahlHTML : undefined),   // Teil D sprachluecken-messen (Mappe M1)
   instrumentZeileOptionen: (typeof instrumentZeileOptionen === 'function' ? instrumentZeileOptionen : undefined),   // Teil D sprachluecken-messen (19.11.2026)
   _auswahlPlatzhalterHTML: (typeof _auswahlPlatzhalterHTML === 'function' ? _auswahlPlatzhalterHTML : undefined),   // Teil D sprachluecken-messen (19.11.2026)
   _auswahlEntfernenHTML: (typeof _auswahlEntfernenHTML === 'function' ? _auswahlEntfernenHTML : undefined),   // Teil D sprachluecken-messen (19.11.2026)
@@ -1453,7 +1565,12 @@ const EXPORT_HOOK = `
   subDepotVollmachtSetzen: (typeof subDepotVollmachtSetzen === 'function' ? subDepotVollmachtSetzen : undefined),
   vertretungsGrundlageMitVollmacht: (typeof vertretungsGrundlageMitVollmacht === 'function' ? vertretungsGrundlageMitVollmacht : undefined),
   _vollmachtAuswahlFuellen: (typeof _vollmachtAuswahlFuellen === 'function' ? _vollmachtAuswahlFuellen : undefined),
+  _grundlageAuswahlFuellen: (typeof _grundlageAuswahlFuellen === 'function' ? _grundlageAuswahlFuellen : undefined),
+  _karteSubAenderungSichern: (typeof _karteSubAenderungSichern === 'function' ? _karteSubAenderungSichern : undefined),
+  _karteSubStand: (typeof _karteSubStand === 'function' ? _karteSubStand : undefined),
+  _subMigrationFehler: (typeof _subMigrationFehler !== 'undefined' ? _subMigrationFehler : undefined),
   VERTRETUNG_ROLECODES: (typeof VERTRETUNG_ROLECODES !== 'undefined' ? VERTRETUNG_ROLECODES : undefined),
+  _vertretungsArt: (typeof _vertretungsArt !== 'undefined' ? _vertretungsArt : undefined),
   _ortHinweisFuerUmschlag,   // F5 Zug 1 (21.08.2026): der Torwaechter des Ort-Hinweises
   _empfaengerFaecherFuerSchreibweg, _zerfallAttrappe, _zerfallEintragLesen,
   _zerfallLaengenPruefen: (typeof _zerfallLaengenPruefen === 'function' ? _zerfallLaengenPruefen : undefined),
@@ -1616,6 +1733,7 @@ const EXPORT_HOOK = `
   fassungAnzeige: (typeof fassungAnzeige !== 'undefined' ? fassungAnzeige : undefined),
   _ueberHinweiseAbschnitteHTML: (typeof _ueberHinweiseAbschnitteHTML !== 'undefined' ? _ueberHinweiseAbschnitteHTML : undefined),
   _ueberStandardsHTML: (typeof _ueberStandardsHTML !== 'undefined' ? _ueberStandardsHTML : undefined),
+  _ueberNachweiseHTML: (typeof _ueberNachweiseHTML !== 'undefined' ? _ueberNachweiseHTML : undefined),
   herkunftsortHTML: (typeof herkunftsortHTML !== 'undefined' ? herkunftsortHTML : undefined),
   ueberHinweiseVorDepotZeileHTML: (typeof ueberHinweiseVorDepotZeileHTML !== 'undefined' ? ueberHinweiseVorDepotZeileHTML : undefined),
   ueberHinweiseVorDepotZeigen: (typeof ueberHinweiseVorDepotZeigen !== 'undefined' ? ueberHinweiseVorDepotZeigen : undefined),
@@ -1644,6 +1762,7 @@ const EXPORT_HOOK = `
   feldPruefIntervallHinweisHTML: (typeof feldPruefIntervallHinweisHTML !== 'undefined' ? feldPruefIntervallHinweisHTML : undefined),
   // U2-ADR-168 — Rücknahme Stufe A/B. Gleicher Guard-Grund.
   importierteVorlagenUebersicht: (typeof importierteVorlagenUebersicht !== 'undefined' ? importierteVorlagenUebersicht : undefined),
+  vorlagenAnzeigeOrdnen: (typeof vorlagenAnzeigeOrdnen !== 'undefined' ? vorlagenAnzeigeOrdnen : undefined),
   vorlageWerteLeeren: (typeof vorlageWerteLeeren !== 'undefined' ? vorlageWerteLeeren : undefined),
   // U2-ADR-169 — Bereichssatz-Auswahl im Anlage-Weg. Gleicher Guard-Grund.
   _bereichssatzAuswahlHTML: (typeof _bereichssatzAuswahlHTML !== 'undefined' ? _bereichssatzAuswahlHTML : undefined),
@@ -1918,8 +2037,13 @@ const EXPORT_HOOK = `
   _markeKnopfName: (typeof _markeKnopfName !== 'undefined' ? _markeKnopfName : undefined),
   NAV_FLACH_BIS: (typeof NAV_FLACH_BIS !== 'undefined' ? NAV_FLACH_BIS : undefined),   // Navigation A (05.10.2026)
   _feldUmzuegeAnwenden: (typeof _feldUmzuegeAnwenden !== 'undefined' ? _feldUmzuegeAnwenden : undefined),
+  // F5 (30.11.2026): Umzugs-Reste; typeof, weil ältere Kerne (opts.htmlPfad) sie nicht tragen.
+  umzugsResteModell: (typeof umzugsResteModell !== 'undefined' ? umzugsResteModell : undefined),
+  umzugsResteHTML: (typeof umzugsResteHTML !== 'undefined' ? umzugsResteHTML : undefined),
   _feldUmzugKennung: (typeof _feldUmzugKennung !== 'undefined' ? _feldUmzugKennung : undefined),
   FELD_UMZUEGE: (typeof FELD_UMZUEGE !== 'undefined' ? FELD_UMZUEGE : undefined),
+  BEREICHE_AUFGELOEST: (typeof BEREICHE_AUFGELOEST !== 'undefined' ? BEREICHE_AUFGELOEST : undefined),   // Befund Z04-VERWEISE-ASSETS
+  _aufgeloesterZielbereich: (typeof _aufgeloesterZielbereich !== 'undefined' ? _aufgeloesterZielbereich : undefined),
   _markeDomain: (typeof _markeDomain !== 'undefined' ? _markeDomain : undefined),
   _markePlatzhalterAufloesen: (typeof _markePlatzhalterAufloesen !== 'undefined' ? _markePlatzhalterAufloesen : undefined),
   // 34.7 (Angaben am Herkunftsort): die Ergänzungen der Ausgangsprüfung sind sichtbar, keine stille Reparatur (tests/herkunftsort-invariante.test.js).
@@ -1972,6 +2096,16 @@ const EXPORT_HOOK = `
   _markeFarbePrimaerRgb: (typeof _markeFarbePrimaerRgb !== 'undefined' ? _markeFarbePrimaerRgb : undefined),
   _markeFarbeSekundaerRgb: (typeof _markeFarbeSekundaerRgb !== 'undefined' ? _markeFarbeSekundaerRgb : undefined),
   _dateiNamePraefix: (typeof _dateiNamePraefix !== 'undefined' ? _dateiNamePraefix : undefined),
+  _dateinameWort: (typeof _dateinameWort !== 'undefined' ? _dateinameWort : undefined),
+  _exportDateinameBasis: (typeof _exportDateinameBasis !== 'undefined' ? _exportDateinameBasis : undefined),
+  _dokumentDateibasisWort: (typeof _dokumentDateibasisWort !== 'undefined' ? _dokumentDateibasisWort : undefined),
+  exportDateiname: (typeof exportDateiname !== 'undefined' ? exportDateiname : undefined),
+  _widerrufDateiname: (typeof _widerrufDateiname !== 'undefined' ? _widerrufDateiname : undefined),
+  empfaengerDateiname: (typeof empfaengerDateiname !== 'undefined' ? empfaengerDateiname : undefined),
+  chipAusEingabe: (typeof chipAusEingabe !== 'undefined' ? chipAusEingabe : undefined),
+  fhirIpsBundle: (typeof fhirIpsBundle !== 'undefined' ? fhirIpsBundle : undefined),
+  EXPORT_FORMATE: (typeof EXPORT_FORMATE !== 'undefined' ? EXPORT_FORMATE : undefined),
+  sektorFeldSetzen: (typeof sektorFeldSetzen !== 'undefined' ? sektorFeldSetzen : undefined),
   VIVODEPOT_HERKUNFT_LINK: (typeof VIVODEPOT_HERKUNFT_LINK !== 'undefined' ? VIVODEPOT_HERKUNFT_LINK : undefined),
   QUELLCODE_LINK: (typeof QUELLCODE_LINK !== 'undefined' ? QUELLCODE_LINK : undefined),
   DATENSCHUTZ_LINK: (typeof DATENSCHUTZ_LINK !== 'undefined' ? DATENSCHUTZ_LINK : undefined),
@@ -2035,6 +2169,19 @@ const EXPORT_HOOK = `
   _textsatzOrteBegehen,
   textsatzRegeln, textsatzSchreibrichtungAnwenden, textsatzSprachkennungAnwenden, TEXTSATZ_REGEL_FORM,
   TEXTSATZ_REGELN_EINGEBAUT, TEXTSATZ_REGELN_ERLAUBT, _textsatzRegelnPruefen,
+  // Die Formatstelle (05.10.2026, Befund SPRACHREGELN-NICHT-ANGEWENDET) — typeof-gesichert für ältere Kerne.
+  datumAnzeigen: (typeof datumAnzeigen !== 'undefined' ? datumAnzeigen : undefined),
+  datumAnzeigenAusDate: (typeof datumAnzeigenAusDate !== 'undefined' ? datumAnzeigenAusDate : undefined),
+  uhrzeitAnzeigen: (typeof uhrzeitAnzeigen !== 'undefined' ? uhrzeitAnzeigen : undefined),
+  zeitpunktAnzeigen: (typeof zeitpunktAnzeigen !== 'undefined' ? zeitpunktAnzeigen : undefined),
+  zahlAnzeigen: (typeof zahlAnzeigen !== 'undefined' ? zahlAnzeigen : undefined),
+  rechtsraumRegeln: (typeof rechtsraumRegeln !== 'undefined' ? rechtsraumRegeln : undefined),
+  _rechtsraumRegelnGrund: (typeof _rechtsraumRegelnGrund !== 'undefined' ? _rechtsraumRegelnGrund : undefined),
+  rechtstextDatumAnzeigen: (typeof rechtstextDatumAnzeigen !== 'undefined' ? rechtstextDatumAnzeigen : undefined),
+  _pvDatumLesbar: (typeof _pvDatumLesbar !== 'undefined' ? _pvDatumLesbar : undefined),
+  _personalienSatz: (typeof _personalienSatz !== 'undefined' ? _personalienSatz : undefined),
+  standKurz: (typeof standKurz !== 'undefined' ? standKurz : undefined),
+  datumMonatJahr: (typeof datumMonatJahr !== 'undefined' ? datumMonatJahr : undefined),
   // Dokument-Panel (U2-ADR-014, Stufe 2/Einheit 3) — Render + Standard-Übernahme-Helfer
   dokumentPanelHTML, dokumentAusStandard, _dokumentRhythmusOptionenHTML, verdrahteDokumentPanel,
   // Eintrag-Bezug (Auftrag M3, 11.08.2026) — Zeilen-Diskriminant-Auflösung für Standard-Doks
@@ -2095,7 +2242,7 @@ const EXPORT_HOOK = `
   _lebenslageHinweiseAusModulen: (typeof _lebenslageHinweiseAusModulen === 'function' ? _lebenslageHinweiseAusModulen : undefined),   // Lebenslage-Hinweise aus dem Rechtsraum-Modul (16.10.2026)
   _rechtsraumLebenslageHinweise: (typeof _rechtsraumLebenslageHinweise === 'function' ? _rechtsraumLebenslageHinweise : undefined),
   get aktiveLageId() { return aktiveLageId; },
-  istCodierterWert, _codeEintraege, chipAusEingabe, chipListeMitNeuem,
+  istCodierterWert, _codeEintraege, chipAusEingabe, chipMitDosis: (typeof chipMitDosis === 'function' ? chipMitDosis : undefined), chipAngabenDef: (typeof chipAngabenDef === 'function' ? chipAngabenDef : undefined), chipMitUnterangaben: (typeof chipMitUnterangaben === 'function' ? chipMitUnterangaben : undefined), chipUnterangabenAnzeige: (typeof chipUnterangabenAnzeige === 'function' ? chipUnterangabenAnzeige : undefined), _ipsZuordnung: (typeof _ipsZuordnung === 'function' ? _ipsZuordnung : undefined), _ipsZuordnungZurueck: (typeof _ipsZuordnungZurueck === 'function' ? _ipsZuordnungZurueck : undefined), _kalenderDatum: (typeof _kalenderDatum === 'function' ? _kalenderDatum : undefined), chipListeMitNeuem,
   bmpXmlLesen: (typeof bmpXmlLesen !== 'undefined' ? bmpXmlLesen : undefined),
   bmpSeitenZusammenfuehren: (typeof bmpSeitenZusammenfuehren !== 'undefined' ? bmpSeitenZusammenfuehren : undefined),
   bmpEintragText: (typeof bmpEintragText !== 'undefined' ? bmpEintragText : undefined),
@@ -2144,6 +2291,7 @@ const EXPORT_HOOK = `
   // _istZusicherungsKennung in tests/load-lesen.js.
   ZUSICHERUNGS_SCHLUESSEL_KERN: (typeof ZUSICHERUNGS_SCHLUESSEL_KERN !== 'undefined' ? ZUSICHERUNGS_SCHLUESSEL_KERN : undefined),
   SCHUTZ_SCHLUESSEL_KERN: (typeof SCHUTZ_SCHLUESSEL_KERN !== 'undefined' ? SCHUTZ_SCHLUESSEL_KERN : undefined),
+  textElement: (typeof textElement === 'function' ? textElement : undefined),
   _istSchutzKennung: (typeof _istSchutzKennung === 'function' ? _istSchutzKennung : undefined),
   _TEXTSATZ_INTERN_VOLL: (typeof _TEXTSATZ_INTERN_VOLL !== 'undefined' ? _TEXTSATZ_INTERN_VOLL : undefined),
   _TEXTSATZ_SIGNIERT_VOLL: (typeof _TEXTSATZ_SIGNIERT_VOLL !== 'undefined' ? _TEXTSATZ_SIGNIERT_VOLL : undefined),
@@ -2153,9 +2301,12 @@ const EXPORT_HOOK = `
   _modulRezeptFingerabdruck: (typeof _modulRezeptFingerabdruck === 'function' ? _modulRezeptFingerabdruck : undefined),
   // Haftung C (HAFTUNG-C-FEHLT-IM-DOKUMENT-PDF, 07.10.2026): abgesichert, weil Proben auch Kerne von vor dem Fix laden.
   _dokFussHaftungMitMarke: (typeof _dokFussHaftungMitMarke === 'function' ? _dokFussHaftungMitMarke : undefined),
+  _datenFussHaftungMitMarke: (typeof _datenFussHaftungMitMarke === 'function' ? _datenFussHaftungMitMarke : undefined),
   _dokFussSegmente: (typeof _dokFussSegmente === 'function' ? _dokFussSegmente : undefined),
   _textsatzPruefstufeFuerSchutz: (typeof _textsatzPruefstufeFuerSchutz === 'function' ? _textsatzPruefstufeFuerSchutz : undefined),
   _depotModuleNichtGewaehltMarkieren: (typeof _depotModuleNichtGewaehltMarkieren === 'function' ? _depotModuleNichtGewaehltMarkieren : undefined),
+  _bereicheNichtWirksam: (typeof _bereicheNichtWirksam === 'function' ? _bereicheNichtWirksam : undefined),
+  _bereichNichtWirksamHTML: (typeof _bereichNichtWirksamHTML === 'function' ? _bereichNichtWirksamHTML : undefined),
   _depotModulNichtGewaehlt: (typeof _depotModulNichtGewaehlt === 'function' ? _depotModulNichtGewaehlt : undefined),
   _depotModuleWirksam: (typeof _depotModuleWirksam === 'function' ? _depotModuleWirksam : undefined),
   _abWerkGleich: (typeof _abWerkGleich === 'function' ? _abWerkGleich : undefined),
@@ -2171,6 +2322,7 @@ const EXPORT_HOOK = `
      Die echte Prüfung belegt tests/ladepruefung-alle-modultypen.test.js. */
   /* Schutz-Wagen S6: ein Ergebnis setzen wie die Ladeprüfung, gebunden an den Inhalt zur Setzzeit (_modulBelegMerken). */
   _modulBelegAlsGeprueftSetzen: (m, r) => { _modulBelegMerken(m, r); return m; },
+  _herausgeberNameAusZertifikat: (typeof _herausgeberNameAusZertifikat === 'function' ? _herausgeberNameAusZertifikat : undefined),
   _modulFingerabdruck: (typeof _modulFingerabdruck !== 'undefined' ? _modulFingerabdruck : undefined),
   get _MODUL_BELEG_GEPRUEFT() { return (typeof _MODUL_BELEG_GEPRUEFT !== 'undefined' ? _MODUL_BELEG_GEPRUEFT : undefined); },
   _istZusicherungsKennung: (typeof _istZusicherungsKennung === 'function' ? _istZusicherungsKennung : undefined),
@@ -2200,10 +2352,15 @@ const EXPORT_HOOK = `
   textLesen: (typeof textLesen !== 'undefined' ? textLesen : undefined),
   textsatzSpracheAktiv: (typeof textsatzSpracheAktiv !== 'undefined' ? textsatzSpracheAktiv : undefined),
   ipsExportSprachen: (typeof ipsExportSprachen !== 'undefined' ? ipsExportSprachen : undefined),
+  // Grund leerer IPS-Pflichtabschnitte, eine Quelle für Bündel und Oberfläche (02.12.2026); typeof für ältere Kerne (opts.htmlPfad).
+  ipsSektionLeergrund: (typeof ipsSektionLeergrund !== 'undefined' ? ipsSektionLeergrund : undefined),
+  ipsSektionenLeergrund: (typeof ipsSektionenLeergrund !== 'undefined' ? ipsSektionenLeergrund : undefined),
   ipsUebersetzungGeprueft: (typeof ipsUebersetzungGeprueft !== 'undefined' ? ipsUebersetzungGeprueft : undefined),
   ipsExportSpracheWaehlen: (typeof ipsExportSpracheWaehlen !== 'undefined' ? ipsExportSpracheWaehlen : undefined),
   isikDokumente: (typeof isikDokumente !== 'undefined' ? isikDokumente : undefined),
   kbvPkaVollmacht: (typeof kbvPkaVollmacht !== 'undefined' ? kbvPkaVollmacht : undefined),
+  kbvPkaLesen: (typeof kbvPkaLesen !== 'undefined' ? kbvPkaLesen : undefined),
+  isikLesen: (typeof isikLesen !== 'undefined' ? isikLesen : undefined),
   kbvPkaExportBundles: (typeof kbvPkaExportBundles !== 'undefined' ? kbvPkaExportBundles : undefined),
   klartextHinweisVorSpeichern: (typeof klartextHinweisVorSpeichern !== 'undefined' ? klartextHinweisVorSpeichern : undefined),
   KBV_PKA_ANSCHRIFT: (typeof KBV_PKA_ANSCHRIFT !== 'undefined' ? KBV_PKA_ANSCHRIFT : undefined),
@@ -2219,6 +2376,7 @@ const EXPORT_HOOK = `
   isikErlaubnisFehlt: (typeof isikErlaubnisFehlt !== 'undefined' ? isikErlaubnisFehlt : undefined),
   flowIsikExport: (typeof flowIsikExport !== 'undefined' ? flowIsikExport : undefined),
   flowKbvPkaExport: (typeof flowKbvPkaExport !== 'undefined' ? flowKbvPkaExport : undefined),
+  kbvPkaKennungen: (typeof kbvPkaKennungen !== 'undefined' ? kbvPkaKennungen : undefined),
   IPS_BEGRIFFE: (typeof IPS_BEGRIFFE !== 'undefined' ? IPS_BEGRIFFE : undefined),
   ipsBegriffeAnmelden: (typeof ipsBegriffeAnmelden !== 'undefined' ? ipsBegriffeAnmelden : undefined),
   _browserFragtNachDauerspeicher: (typeof _browserFragtNachDauerspeicher !== 'undefined' ? _browserFragtNachDauerspeicher : undefined),
@@ -2229,6 +2387,9 @@ const EXPORT_HOOK = `
   _sprachWahlHTML: (typeof _sprachWahlHTML !== 'undefined' ? _sprachWahlHTML : undefined),
   _textsatzModuleAusDepotAnmelden: (typeof _textsatzModuleAusDepotAnmelden !== 'undefined' ? _textsatzModuleAusDepotAnmelden : undefined),
   feldDefFuer: (typeof feldDefFuer !== 'undefined' ? feldDefFuer : undefined),
+  _eintragStempel: (typeof _eintragStempel !== 'undefined' ? _eintragStempel : undefined),
+  _chipAenderungen: (typeof _chipAenderungen !== 'undefined' ? _chipAenderungen : undefined),
+  _chipKennungenNachtragen: (typeof _chipKennungenNachtragen !== 'undefined' ? _chipKennungenNachtragen : undefined),
   _liesSektorWertText: (typeof _liesSektorWertText !== 'undefined' ? _liesSektorWertText : undefined),   // Ausgabe-Tor-Wächter (d)
   rechtsraumCodefeld: (typeof rechtsraumCodefeld !== 'undefined' ? rechtsraumCodefeld : undefined),   // U2-ADR-482: W-4-Form rechtsraumCode
   // U2-ADR-363 (Zug 2, 07.09.2026) — Ab-Werk-Sprachmodule: Registry als Getter/Setter (ein

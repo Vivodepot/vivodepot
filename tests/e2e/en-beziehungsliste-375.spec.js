@@ -5,7 +5,7 @@
    Gemessen an den Optionen der Auswahl im echten Dialog; das Bild der geöffneten Liste geht als Anhang mit.
    Die Node-Probe tests/en-beziehungsliste.test.js trägt den Rot-Beweis und den Wächter gegen die Klasse. */
 const { test, expect } = require('@playwright/test');
-const { KERN_URL_PRIVAT_EN, oeffneApp, depotAnlegen } = require('./helpers');
+const { KERN_URL_PRIVAT_EN, oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 const DEUTSCH = /\b(Ich|bin|dieser|Person|Kind|Andere|Beziehung|Schwester|Bruder|Großeltern|Enkel|Nichte|Neffe|Tante|Onkel|Freund|Ehepartner|Lebens)/;
 

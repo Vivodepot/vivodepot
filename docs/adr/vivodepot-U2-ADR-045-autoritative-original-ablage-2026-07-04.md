@@ -86,3 +86,32 @@ sie beim Reload ohne Datei-Save verloren).
 **Tests:** die zwei Pins umgeschrieben (autoritativ ist **entfernbar**); neu: Skalar-Überleben nach dem
 Löschen (kein stiller Verlust) + `ref:mappe`-Dereferenzierung (`profilfoto`) trifft nur Verweise, nicht
 Skalare. Suite **1346/0**, Block-Pin `8d31c678…` byte-identisch, PV-Golden 42/42, SW-Cache-Bump. **Kein Push.**
+
+## Nachtrag (2026-11-02) — Strukturprüfung gegen die IG im Produkt, offline, nicht blockierend
+
+**Anlass:** Der Satz unter „Konsequenzen“ — `gepruefteIG` ist die deklarierte Ziel-IG, keine Laufzeit-Validierung — hielt
+eine Lücke fest, die außen anders beschrieben war: Vivodepot prüft eingelesene Dokumente gegen die IG. Die Regel
+„Demonstriert heißt: gehört ins Produkt“ schließt die Lücke im Produkt, nicht im Außentext.
+
+**Entscheidung:**
+- Ein autoritatives Dokument (EU Lab 2.0.0, HDR 0.1.0-ballot, IPS 2.0.0) prüft der Kern offline gegen einen
+  Regelauszug der IG (`_igStrukturPruefen`). Die Mappe-Vorschau berechnet den Befund beim Anzeigen aus dem gespeicherten
+  Original und zeigt ihn als Chip mit aufklappbarer Pfadliste (`_igBefundHTML`); am Eintrag wird nichts gespeichert, also
+  gilt das auch für früher eingelesene Dokumente. Die Prüfung **blockiert nichts**. Das Original bleibt verbatim und
+  read-only wie bisher.
+- **Reichweite der Aussage:** Struktur — Kardinalität, fixed/pattern, Scheiben (Diskriminator value/pattern/type/profile),
+  Zieltypen von Verweisen, Profile der Bündel-Einträge. **Nicht** geprüft: Terminologie-Bindungen, FHIRPath-Constraints,
+  Inhalte von Erweiterungen. Die Suite prüft mit dem HL7-Validator ebenfalls ohne Terminologie-Server (`-tx n/a`). Der
+  Chip sagt „Struktur geprüft“ mit IG und Version (bei HDR mit „ballot“), nie „validiert“.
+- Was nicht entscheidbar ist (Verweis nach außen, Scheibe mit Zuordnung über Terminologie, Profil nicht im Auszug), steht
+  im Befund als „ungeprüft“, nicht als bestanden. Ein Bündel ohne bekanntes Profil bekommt keine Aussage.
+- **Daten:** Region `IG-REGELAUSZUG` im Kern, byte-gleich mit `tools/ig-regelauszug.json`, beide erzeugt von
+  `tools/ig-regelauszug-bauen.js` aus den gepinnten FHIR-Paketen. Übernommen werden nur Regeln aus Paketen mit
+  `license: CC0-1.0`; erreicht der Bau ein Profil aus einem Paket anderer Lizenz, bricht er ab. Erweiterungen werden nicht
+  verfolgt. Je Paket stehen Name, Fassung, Lizenz und SHA-256 im Auszug.
+- Kein `eval`, kein `new Function`, keine Netzladung (Kern-CSP unverändert).
+
+**Proben:** `tests/ig-validierung-im-kern.test.js` (Rot-Beweis: leere Regeln lassen den fehlenden Titel durch;
+Gleichlauf mit den Suite-Fällen des HL7-Validators an den Vorführdokumenten), `tests/ig-regelauszug-bauen.test.js`
+(Abbruch bei einem erreichten Profil mit Fremdlizenz; Rot-Beweis: dasselbe Fremdpaket mit CC0 würde übernommen).
+Gleichheit von Region und Datei: `tests/ig-validierung-im-kern.test.js` [IG-Prüfung·Region].

@@ -9,6 +9,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { hebeWert, hebeHtml } = require('./helfer/texte-sachlich-heben.js');
 const { ladeKern } = require('./load-kern.js');
 
 const PW = 'pw';
@@ -495,13 +496,13 @@ test('Blatt Arzt: rendert mit gezogenem Medikamenten-Wert + eigenes Feld sichtba
   assert.ok(html.includes('Meine Fragen an die Ärztin'), 'eigenes Feld sichtbar');
 });
 
-/* ── Blatt 6: Einfach so — weil es Zeit wird (reine Linse, keine eigenen Felder) ── */
+/* ── Blatt 6: Ohne besonderen Anlass (reine Linse, keine eigenen Felder) ── */
 
 test('Blatt Einfach so: reine Linse — nur sektor-gezogen, KEINE eigenen Felder', () => {
   const { V } = ladeKern();
   const s = V.SITUATION_BY_ID['einfach-so'];
   assert.ok(s, 'Einfach-so-Situation existiert');
-  assert.equal(s.titel, 'Einfach so — weil es Zeit wird');
+  assert.equal(hebeWert(s.titel), 'Ohne besonderen Anlass');   // Texte sachlich 28.11.2026: der Ab-Werk-Stand der Situation trägt den früheren Titel, gehoben über die Paare
   assert.equal(s.modus, 'eigen');
   const alle = s.bloecke.flatMap(b => b.eintraege);
   // Das Unterscheidungsmerkmal: keine eigenen Felder, reine Linse.
@@ -520,10 +521,10 @@ test('Blatt Einfach so: reine Linse — nur sektor-gezogen, KEINE eigenen Felder
   // Digital-Zugang-Zeile in Block 2 (Passwort-Manager aus Verwaltung).
   assert.ok(alle.some(e => e.quelle === 'administration' && e.feld === 'passwordManager'), 'Digital-Zugang-Zeile');
   // Drei ruhige Blöcke.
-  const titel = s.bloecke.map(b => b.titel);
-  assert.ok(titel.includes('Wer Sie sind'), 'Block 1');
+  const titel = s.bloecke.map(b => hebeWert(b.titel));   // Texte sachlich 28.11.2026, s. o.
+  assert.ok(titel.includes('Persönliche Angaben'), 'Block 1');
   assert.ok(titel.includes('Im Ernstfall wichtig'), 'Block 2');
-  assert.ok(titel.includes('Was geregelt sein sollte'), 'Block 3');
+  assert.ok(titel.includes('Zu regelnde Punkte'), 'Block 3');
 });
 
 test('Blatt Einfach so: rendert als Lese-Sicht mit Click-Through, kein Bearbeiten-eigenes-Feld', async () => {
@@ -533,7 +534,7 @@ test('Blatt Einfach so: rendert als Lese-Sicht mit Click-Through, kein Bearbeite
   V.sektorFeldSetzen('identity', 'givenName', 'Maria');
   V.renderSituation('einfach-so');
   const html = document.getElementById('content').innerHTML;
-  assert.ok(html.includes('Einfach so — weil es Zeit wird'), 'Titel');
+  assert.ok(hebeHtml(html).includes('Ohne besonderen Anlass'), 'Titel');   // Texte sachlich 28.11.2026, s. o.
   assert.ok(html.includes('Maria'), 'gezogener Identitäts-Wert');
   assert.ok(html.includes('data-klick-sektor="identity"'), 'Click-Through in den Bereich');
   assert.ok(html.includes('data-klick-sektor="administration"') && html.includes('data-klick-feld="passwordManager"'),

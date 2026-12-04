@@ -43,6 +43,17 @@ const EN = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'textsatz-en-modu
    Ausgenommen sind nur drei PDF- und Dokument-Wege, die im Paket für die menschenlesbaren Ausgaben folgen (vergeben, nicht im
    Bildschirm-Wagen). Kommentare zählen nicht. */
 const RUECKFALL = /\.label \|\| [a-zA-Z_$]+\.(id|feld|feldId)\b|'\(ohne Kennung\)'|label: feldId\b|return String\(feldId\);|\blabel \|\| feldId\b|\(fdef\.label \|\| fdef\.id\)|rechtsraumName \|\| blatt\.rechtsraum\b/;
+/* KENNUNG-RUECKFALL-BREITER (07.10.2026): die enge Form oben fasste weder die Klammerform „(x && x.label) || feldId“ noch einen
+   Rückfall auf „x.typ“, „lageId“, „k.id“ hinter „.titel“ oder „.name“. Die breite Form fasst jede Beschriftung (.label, .titel, .name,
+   auch mit „)“ davor), auf die per „||“ ein Bezeichner folgt, der auf id, feld, kennung, quelle, key, schluessel, code oder typ endet.
+   Ersatz in der Benutzersicht ist anzeigeName(name, STRINGS.anzeigeSammel…): der Name, sonst ein Sammelname, nie die Kennung. */
+const RUECKFALL_BREIT = /\.(?:label|titel|name)\)? \|\| \(?(?!STRINGS\b|String\b|escape)([a-zA-Z_$][\w$]*(?:\.[\w$]+)*)/g;
+const KENNUNG_ENDE = /(?:id|Id|ID|feld|kennung|Kennung|quelle|key|schluessel|code|typ)$/;
+function breitTrifft(z) {
+  RUECKFALL_BREIT.lastIndex = 0; let x;
+  while ((x = RUECKFALL_BREIT.exec(z))) if (KENNUNG_ENDE.test(x[1])) return true;
+  return false;
+}
 const RUECKFALL_AUSNAHMEN = Object.freeze({
   situationModell: 'PDF der Lebenslage (menschenlesbare Ausgabe, vergeben an das PDF-Paket, folge5)',
   _datensatzAusEintraegen: 'PDF zum Anlass (menschenlesbare Ausgabe, vergeben an das PDF-Paket, folge5)',
@@ -54,7 +65,7 @@ function rueckfaelle(kern) {
   kern.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).split('\n').forEach((zeile) => {
     const z = zeile.replace(/(^|[^:'"\\])\/\/.*$/, '$1');
     const m = /^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/.exec(z); if (m) fn = m[1];
-    if (RUECKFALL.test(z) && !RUECKFALL_AUSNAHMEN[fn]) aus.push(fn);
+    if ((RUECKFALL.test(z) || breitTrifft(z)) && !RUECKFALL_AUSNAHMEN[fn]) aus.push(fn);
   });
   return aus;
 }
@@ -85,6 +96,15 @@ test('[Benutzersicht·Rot-Beweis] jeder frühere Wortlaut ist rot', () => {
   assert.deepEqual(rueckfaelle('function probe() {\n  const label = feld.label || feldId;\n}'), ['probe'], 'die Klasse greift');
   assert.deepEqual(rueckfaelle('function probe2() {\n  return String(feldId);\n}\nfunction probe3() {\n  x = { label: feldId };\n}'), ['probe2', 'probe3'], 'auch Rückgabe und Ersatzobjekt');
   assert.deepEqual(rueckfaelle('function situationModell() {\n  x = { label: f.label || f.id };\n}'), [], 'die benannte Ausnahme bleibt frei');
+  // KENNUNG-RUECKFALL-BREITER: Rot-Beweis je Form, die die enge Form nicht fasste.
+  for (const form of ['return (feld && feld.label) || z.ort.feldId;', 'const name = (sek && sek.label) || doc.typ || x;', "titel: lage.name || lageId,",
+    'titel: def.titel || def.id,', "String((k && (k.name || k.id)) || '–')", 'label: ld.label || lid,', 'String(x.label || x.kennung)', 'escapeHTML(d.name || d.typ)']) {
+    assert.deepEqual(rueckfaelle('function probeBreit() {\n  ' + form + '\n}'), ['probeBreit'], 'nicht erkannt: ' + form);
+  }
+  // Gegenprobe: der Ersatz und ein Rückfall auf einen Text sind frei.
+  for (const frei of ['label: anzeigeName(ld.label, STRINGS.anzeigeSammelFeld),', 'x = f.label || STRINGS.prueftermineNamenlos;', 'name: p.name || p.vorname,']) {
+    assert.deepEqual(rueckfaelle('function probeFrei() {\n  ' + frei + '\n}'), [], 'fälschlich erkannt: ' + frei);
+  }
   const alt = Object.assign({}, DE, { 'strings:moduleEinlassenOk.text': 'Erweiterung eingelesen: {typ} · {kennung}' });
   assert.deepEqual(funde(KERN, alt), ['Modul-Typ und -Kennung in Meldungen']);
   for (const w of ['Erweiterung ohne Namen · eingelassen am {datum}', 'Extension without a name · added on {datum}']) {
@@ -100,9 +120,9 @@ test('[Benutzersicht·Protokoll] die Kennung eines abgewiesenen Feldes ohne Besc
   const { V, document } = ladeKern();
   await V.depotAnlegen('benutzersicht-protokoll-1');
   const KENNUNG = 'probeKennungOhneName';
-  const r = V.buergermodulSektorErsetzen('assets', [{ sektorId: 'assets', sektionId: 'einkommen-wohnsituation', feldId: KENNUNG, unterVon: null, feld: { id: KENNUNG, typ: 'text' } }]);
+  const r = V.buergermodulSektorErsetzen('mobility', [{ sektorId: 'mobility', sektionId: 'fahrzeuge-fuehrerschein', feldId: KENNUNG, unterVon: null, feld: { id: KENNUNG, typ: 'text' } }]);
   assert.ok((r.verworfen || []).some((v) => v.name === KENNUNG), 'Voraussetzung: das Feld wurde abgewiesen und steht im Protokoll');
-  V.renderSektor('assets');
+  V.renderSektor('mobility');
   const bereich = document.getElementById('content').innerHTML;
   assert.ok(bereich.length > 200, 'Voraussetzung: der Bereich wurde gezeichnet');
   assert.ok(!sichtbarerText(bereich).includes(KENNUNG) && !bereich.includes(KENNUNG), 'nicht im Bereich');

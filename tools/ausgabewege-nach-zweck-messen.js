@@ -50,8 +50,18 @@ function registryEigenschaften(V) {
 const NUR_AM_AUSGABEWEG = Object.freeze(['ohneAuswahl', 'kategorie', 'eudiw', 'nurExport', 'nurImport',
   'sensibelOpt', 'toastLeerFn', 'toastLeer', 'zurueckgehaltenFn', 'mime', 'endung', 'dateibasis']);
 
-function verzweigungen(V) {
-  const text = kernCode();
+const BEDINGUNG = /if\s*\(|\.filter\(|\.find\(|\.some\(|\?|&&|\|\|/;
+/* Die Zeile entscheidet an `.eig`, wenn VOR der letzten Fundstelle eine Bedingung steht — linear in der Zeilenlänge
+   (Probe [Zweck·Linear] in tests/ausgabewege-nach-zweck.test.js). */
+function zeileVerzweigt(z, eig) {
+  if (!z.includes('.' + eig)) return false;
+  const zugriff = new RegExp('\\.' + eig + '\\b', 'g');
+  let letzte = -1;
+  for (const m of z.matchAll(zugriff)) letzte = m.index;
+  return letzte >= 0 && BEDINGUNG.test(z.slice(0, letzte));
+}
+
+function verzweigungen(V, text = kernCode()) {
   const vorhanden = new Set(registryEigenschaften(V));
   const raus = {};
   for (const eig of NUR_AM_AUSGABEWEG) {
@@ -60,8 +70,11 @@ function verzweigungen(V) {
        Entscheidung, auch wenn kein `if` davorsteht. Ohne sie fiel `eudiw` beim ersten Lauf
        durch — und ein Sucher, der eine echte Verzweigung übersieht, macht sein „nichts
        gefunden" wertlos. */
-    const muster = new RegExp('(if\\s*\\(|\\.filter\\(|\\.find\\(|\\.some\\(|\\?|&&|\\|\\|)[^\\n]*\\.' + eig + '\\b');
-    const treffer = text.split('\n').filter((z) => muster.test(z)).length;
+    /* Dieselbe Frage wie `(Bedingung)[^\n]*\.eig\b`, in linearer Zeit (30.11.2026): Die Form mit führender Alternative und
+       `[^\n]*` prüfte auf einer Zeile von 1,4 MB (gebündelte Bibliothek) jede Fundstelle von `?` oder `&&` bis zum Zeilenende,
+       quadratisch, Minuten unter Last. Eine Zeile trifft genau dann, wenn VOR dem letzten `.eig` eine Bedingung steht; der
+       Teil vor der letzten Fundstelle enthält alle früheren. Gefunden wird dasselbe, auch in der Bibliothekszeile. */
+    const treffer = text.split('\n').filter((z) => zeileVerzweigt(z, eig)).length;
     if (treffer) raus[eig] = treffer;
   }
   return raus;
@@ -173,5 +186,5 @@ if (require.main === module) {
   }
 }
 
-module.exports = { messen, bericht, laufen, WEGE, registryEigenschaften, verzweigungen, docxWege,
+module.exports = { messen, bericht, laufen, WEGE, registryEigenschaften, verzweigungen, zeileVerzweigt, BEDINGUNG, docxWege,
   GELESEN, VERARBEITET, MITGENOMMEN };

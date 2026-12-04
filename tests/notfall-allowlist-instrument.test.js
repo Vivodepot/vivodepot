@@ -55,7 +55,7 @@ function depotMitAllemBelegt(instrumente) {
 test('§5b Nachweispflicht: JEDES Allowlist-Feld kommt am Notfall-Pfad an', () => {
   const { V } = ladeKern();
   V.setData(depotMitAllemBelegt([
-    { id: 'p1', instrument: 'living-will', organDonation: 'ja', storageLocation: 'beim Hausarzt', dateOfLastChange: '2025-06-01' },
+    { id: 'p1', instrument: 'living-will', organDonation: 'person', organDonationDecisionPerson: { ref: '', override: 'Paula Person' }, storageLocation: 'beim Hausarzt', dateOfLastChange: '2025-06-01' },
     // N2 Zug 3: zweites Instrument, damit `bevollmaechtigter` (typ enduring-power-of-attorney) einen
     // eigenen Selektor-Treffer hat — dieselbe genauEine-Regel wie beim Patientenverfügung-Typ.
     // v845 (01.10.2026): der Ablageort der Vorsorgevollmacht steht seit dem Nachtrag zu §5 ebenfalls auf der Karte.
@@ -73,7 +73,9 @@ test('§5b Nachweispflicht: JEDES Allowlist-Feld kommt am Notfall-Pfad an', () =
   // Die zwei umgestellten Instrument-Felder — der eigentliche Gegenstand dieses Umbaus.
   assert.ok(werte.includes('beim Hausarzt'),
     'Ablageort der Patientenverfügung kommt NICHT am Notfall-Pfad an — stilles Nichts auf dem Notfall-Blatt (§5b)');
-  assert.ok(/ja/i.test(werte), 'Organspende kommt NICHT am Notfall-Pfad an (§5b)');
+  assert.ok(/bestimmte Person entscheidet/.test(werte), 'Organspende kommt NICHT am Notfall-Pfad an (§5b)');
+  // 18.10.2026: die Person, der die Entscheidung übertragen ist (§ 4 Abs. 3 TPG).
+  assert.ok(werte.includes('Paula Person'), 'die benannte Person der Organspende fehlt am Notfall-Pfad');
 
   // N2 Zug 3 („Drei Verdrahtungen", 08.08.2026) — fünf neue Allowlist-Felder, jedes
   // einzeln nachgewiesen, nicht nur die Feldzahl erhöht.
@@ -108,7 +110,7 @@ test('§5b Nachweispflicht: JEDES Allowlist-Feld kommt am Notfall-Pfad an', () =
   assert.ok(werte.includes('verlässt nachts die Wohnung'), 'Umstände der Weglaufgefährdung fehlen am Notfall-Pfad');
 
   // Die Allowlist ist vollständig abgedeckt: kein Eintrag ohne Nachweis oben.
-  assert.equal(V.NOTFALL_KERN_FELDER.length, 28, 'Allowlist-Umfang geändert — jede Änderung braucht einen Nachweis oben (zuletzt v845: der Ablageort der Vorsorgevollmacht)');
+  assert.equal(V.NOTFALL_KERN_FELDER.length, 29, 'Allowlist-Umfang geändert — jede Änderung braucht einen Nachweis oben (zuletzt 18.10.2026: die benannte Person der Organspende; davor v845: der Ablageort der Vorsorgevollmacht)');
 });
 
 test('§5a zwei Zeilen desselben Typs → GENAU EIN Wert im Klartext, nicht zwei', () => {

@@ -7,7 +7,7 @@
    (Bedienmuster 12, weitereAngabenHTML), ohne Dialog. Die Eingaben des ersten Eintrags tragen einen eigenen Namensraum (data-eintrag-*): sie sind kein Bereichsfeld,
    werden nie als solches gespeichert und kollidieren mit keiner Kennung des Bereichs. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, rubrikOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, rubrikOeffnen } = require('./helpers');
 
 async function bereitsicht(page, sektor) {
   await oeffneApp(page);
@@ -187,19 +187,22 @@ test('[Hinzufügen·Zeile] gefüllte Liste: „Weiteres … hinzufügen“ öffn
   expect(nummern).toEqual(['E2E-ZEILE-1', 'E2E-ZEILE-2']);
 });
 
-test('[Hinzufügen·Chip] Medikamente: leer die Eingabe, ab einem Medikament „Weiteres Medikament hinzufügen“, der Klick zeigt die Eingabe', async ({ page }) => {
+test('[Hinzufügen·Chip] Medikamente: leer die Zeile, ab einem Medikament „Weiteres Medikament hinzufügen“, der Klick zeigt die Zeile', async ({ page }) => {
+  // Medikation ist eine Liste mit Medikament, Stärke und Wann je Zeile (Desktop-Dummy „Medikation“); die neue Zeile tritt an die Stelle der Chip-Eingabe.
   await bereitsicht(page, 'health');
-  const feld = page.locator('#content [data-chip-liste="medicationOngoing"]');
-  await expect(feld.locator('[data-chip-weitere]'), 'leer: kein Zweitknopf').toHaveCount(0);
-  await feld.locator('input[data-chip-eingabe]').fill('Beispielol 1-0-0');
-  await feld.locator('button[data-chip-uebernehmen]').click();
+  const feld = page.locator('#content [data-medikation-liste]');
+  const neu = feld.locator('[data-med-neu-zeile]');
+  const weiter = feld.locator('[data-med-hinzufuegen]');
+  await expect(weiter, 'leer: kein Zweitknopf').toBeHidden();
+  await expect(neu, 'leer: die Zeile steht offen').toBeVisible();
+  await neu.locator('[data-med-neu="name"]').fill('Beispielol');
+  await neu.locator('[data-med-neu-speichern]').click();
   await oeffneSektor(page, 'identity');
   await oeffneSektor(page, 'health');
   await page.evaluate(() => document.querySelectorAll('#content details').forEach((d) => { d.open = true; }));
-  const weiter = feld.locator('[data-chip-weitere="medicationOngoing"]');
   await expect(weiter).toHaveText('Weiteres Medikament hinzufügen');
-  await expect(feld.locator('input[data-chip-eingabe]')).toBeHidden();
+  await expect(neu).toBeHidden();
   await weiter.click();
-  await expect(feld.locator('input[data-chip-eingabe]')).toBeVisible();
-  await expect(feld.locator('input[data-chip-eingabe]')).toBeFocused();
+  await expect(neu).toBeVisible();
+  await expect(neu.locator('[data-med-neu="name"]')).toBeFocused();
 });

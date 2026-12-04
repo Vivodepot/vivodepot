@@ -35,11 +35,25 @@ function kindUmgebung(env = process.env) {
   return e;
 }
 
-/* Nimmt die Lauf-Variablen aus `env` heraus und gibt zurück, was dort stand (zum Zurücksetzen). */
+/* Nimmt die Lauf-Variablen aus `env` heraus und gibt zurück, was dort stand (zum Zurücksetzen). Den abgelegten Platz merkt
+   sich dieser Prozess (ABGELEGT), nicht seine Umgebung: Kinder erben ihn nicht, nur platzAusweis() reicht ihn gezielt weiter. */
+const PLATZ_VARIABLEN = Object.freeze(['VD_SUITE_PLATZ_GEHALTEN', 'VD_KLEIN_GEHALTEN']);
+const ABGELEGT = {};
 function laufVariablenAblegen(env = process.env) {
   const vorher = {};
   for (const k of LAUF_VARIABLEN) if (k in env) { vorher[k] = env[k]; delete env[k]; }
+  if (env === process.env) for (const k of PLATZ_VARIABLEN) if (k in vorher) ABGELEGT[k] = vorher[k];
   return vorher;
 }
 
-module.exports = { LAUF_VARIABLEN, istTestdatei, kindUmgebung, laufVariablenAblegen };
+/* PLATZ-AUSWEIS (03.12.2026, Befund: die Befund-Ratsche startet für eine E2E-Probe selbst playwright; die Sperre in
+   tools/lib/e2e-platz-sperre.js ließ diesen Start nicht durch, weil die Testdatei den Platz des äußeren Laufs abgelegt hatte):
+   die Platz-Variablen des äußeren Laufs, für ein Werkzeug, das in seinem Namen einen Browser startet. Aus `env`, sonst aus
+   dem, was dieser Prozess abgelegt hat. Kein Platz gehalten: leer — die Sperre greift dann wie vorgesehen. */
+function platzAusweis(env = process.env, abgelegt = ABGELEGT) {
+  const aus = {};
+  for (const k of PLATZ_VARIABLEN) { const w = env[k] || abgelegt[k]; if (w) aus[k] = w; }
+  return aus;
+}
+
+module.exports = { LAUF_VARIABLEN, PLATZ_VARIABLEN, istTestdatei, kindUmgebung, laufVariablenAblegen, platzAusweis };

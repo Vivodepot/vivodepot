@@ -32,7 +32,7 @@ test('Feld-Defs: fünf Listen mit den erwarteten Unterfeldern; Alt-Slots weg', (
   const erwartet = {
     vehicles: ['mobility', 'registrationPlate,vehicleRegistrationDocument,leaseAgreementStorageLocation'],
     creditCards: ['finance', 'providerLast4Digits,validUntil'],
-    pets: ['pets', 'petNameSpecies,emergencyCarePersonContact,vetNameContact,medication,otherNotes'],
+    pets: ['pets', 'petNameSpecies,chipNumber,emergencyCarePersonContact,vetNameContact,medication,otherNotes'],
     personalLettersWordsToPeople: ['personal', 'toWhom,words'],
     furtherHomes: ['housing', 'streetHouseNumber,postcodeCity,ownedOrRented,propertyManagement,landlordPhone,landlordEmail,serviceCharges,rentalDepositBankAmount,tenancyAgreementStorage,tenancyAgreementFixedTermUntil,specialLivingSituation'],
   };

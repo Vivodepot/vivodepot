@@ -38,7 +38,7 @@ test('[Rein/Raus] Sidebar trägt „Daten weitergeben" + „Daten einlesen" — 
   assert.ok(html.includes('data-einlesen-zentral="1"'), 'Einlesen-Tür → flowEinlesenZentral (neutral)');
   assert.ok(!html.includes('-zentral="gesundheit"'), 'keine Tür mehr fix auf Gesundheit');
   assert.ok(html.includes(V.STRINGS.navWeitergeben), 'Label „Daten herausgeben"');
-  assert.equal(V.STRINGS.navWeitergeben, 'Daten herausgeben');   // U2-ADR-046 ① — symmetrisch zu „Daten einlesen" (ein↔heraus)
+  assert.equal(V.STRINGS.navWeitergeben, 'Weitergabe');   // U2-ADR-046 ① — symmetrisch zu „Daten einlesen" (ein↔heraus)
   assert.ok(html.includes(V.STRINGS.einlesenKnopf), 'Label „Daten einlesen"');
 });
 

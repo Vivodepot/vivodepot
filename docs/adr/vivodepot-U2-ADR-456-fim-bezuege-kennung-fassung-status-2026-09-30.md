@@ -29,6 +29,10 @@ Entscheidung vom 07.10.2026: keine technischen Markierungen in der Benutzersicht
 
 Die FITKO hat am 04.11.2026 telefonisch Auskunft gegeben, dass jeder die Inhalte nutzen darf; die Inhaberin hat am 08.11.2026 entschieden, danach zu verfahren (U2-ADR-465, Nachtrag 08.11.2026). Die Bedingung aus Punkt 1 ist damit erfüllt: `fimNamenFreigabe` in `bereiche/bezuege.json` trägt Datum und Beleg. Namen dürfen nun in die Tabelle, in die Region und in den Export; die Werkzeuge aus Punkt 7 lassen sie ohne Umbau zu. Die Namen einzutragen ist ein eigener Schritt; bis dahin bleibt `name` leer. Der alte Text von Punkt 1 bleibt als Verlauf stehen.
 
+## Nachtrag 10.11.2026 — die Namen sind eingetragen
+
+Jede FIM-Zeile in `bereiche/bezuege.json` trägt den Namen des Bausteins aus der gepinnten Fassung. `tools/bezuege-erheben.js --namen-schreiben` trägt ihn ein, und das Werkzeug meldet einen abweichenden oder fehlenden Namen. Die Region im Kern und der Export `fim-json` tragen ihn mit. Die Sätze über eine ausstehende Zustimmung sind aus den Werkzeugen und dem Standards-Register entfernt.
+
 ## Was diese Entscheidung nicht leistet
 
 Sie liefert kein Datenschema einer Verwaltungsleistung und keine Prüfung gegen dessen XSD (U2-ADR-442, eigener Schritt). Sie sagt nichts über die Werte-Entsprechung bei Feldern mit Wertelisten (Staatsangehörigkeit, Familienstand, Geschlecht); diese stehen darum als `naeherung`. Der Import liest die `felder` noch nicht zurück. Für Doktorgrad und Land gibt es kein Depot-Feld.

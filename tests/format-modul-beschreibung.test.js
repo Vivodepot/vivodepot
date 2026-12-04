@@ -12,6 +12,7 @@
    eingebaute Satz NICHT kennt · und eine Probe wird ROT, wenn ein Modul
    ausführbaren Code einschleusen könnte.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -52,10 +53,10 @@ test('[Glied 7·Vorbedingung] der eingebaute Satz erkennt das fremde Dokument ni
 
 /* ══ Rot-Beleg 1 · ein Modul AUS EINER DATEI liest ein fremdes Dokument ══ */
 
-test('[Glied 7·Rot 1] ein eingelassenes Format-Modul erkennt und liest ein Dokument, das der Kern nicht kennt', () => {
+test('[Glied 7·Rot 1] ein eingelassenes Format-Modul erkennt und liest ein Dokument, das der Kern nicht kennt', async () => {
   const V = frisch();
   // Der Rohtext einer Datei — derselbe Weg, den der Einlassknopf fährt (U2-ADR-145).
-  const r = V.modulEinlassen(JSON.stringify(FREMDER_KANAL));
+  const r = (await einlassenSigniert(V, JSON.stringify(FREMDER_KANAL)));
   assert.equal(r.angenommen, true, r.grund || '');
   assert.equal(r.typ, 'format');
   assert.equal(r.kennung, 'pid-fremd');
@@ -80,7 +81,7 @@ test('[Glied 7·Rot 1] ein eingelassenes Format-Modul erkennt und liest ein Doku
 
 /* ══ Rot-Beleg 2 · ausführbarer Code kommt NICHT durch ══════════════════ */
 
-test('[Glied 7·Rot 2] ein Modul mit einem Funktionswert wird verworfen — an JEDER Stelle des Baums', () => {
+test('[Glied 7·Rot 2] ein Modul mit einem Funktionswert wird verworfen — an JEDER Stelle des Baums', async () => {
   const V = frisch();
   const stellen = [
     ['erkennen als Funktion', (m) => { m.erkennen = () => true; }],
@@ -102,7 +103,7 @@ test('[Glied 7·Rot 2] ein Modul mit einem Funktionswert wird verworfen — an J
   }
 });
 
-test('[Glied 7·Rot 2b] ein Modul, das über einen Pfad an die Prototypenkette will, wird verworfen', () => {
+test('[Glied 7·Rot 2b] ein Modul, das über einen Pfad an die Prototypenkette will, wird verworfen', async () => {
   const V = frisch();
   for (const pfad of ['__proto__', 'constructor.prototype', 'a.__proto__.b']) {
     const m = JSON.parse(JSON.stringify(FREMDER_KANAL));
@@ -115,7 +116,7 @@ test('[Glied 7·Rot 2b] ein Modul, das über einen Pfad an die Prototypenkette w
     }
   }
   // Und ein Dokument, das den Prototyp mitschickt, verändert nichts am Kanal.
-  assert.equal(V.modulEinlassen(JSON.stringify(FREMDER_KANAL)).angenommen, true);
+  assert.equal((await einlassenSigniert(V, JSON.stringify(FREMDER_KANAL))).angenommen, true);
   const def = V.importFormatFuerId('pid-fremd');
   const plan = def.parse(JSON.stringify({ doctype: 'urn:beispiel:pid', nachweis: { vn: 'Mira', __proto__: { nn: 'geschmuggelt' } } }));
   assert.deepEqual(plan.felder, [{ sektorId: 'identity', feldId: 'givenName', wert: 'Mira' }],
@@ -251,10 +252,10 @@ test('[Glied 7] ein Modul erfindet kein Feld und keinen Bereich', () => {
     'sie wird NAMENTLICH ausgewiesen, nicht still geschluckt');
 });
 
-test('[Glied 7] ein kaputtes Modul ist ein Befund, kein Absturz — und hinterlässt keine Spur', () => {
+test('[Glied 7] ein kaputtes Modul ist ein Befund, kein Absturz — und hinterlässt keine Spur', async () => {
   const V = frisch();
   for (const roh of ['', '{', 'null', '[]', '{"modulTyp":"format"}', JSON.stringify({ modulTyp: 'format', sprache: 'de', moduleVersion: 0, format: 'x' })]) {
-    const r = V.modulEinlassen(roh);
+    const r = (await einlassenSigniert(V, roh));
     assert.equal(r.angenommen, false, 'kein Modul: ' + roh);
     assert.ok(typeof r.grund === 'string' && r.grund, 'es gibt einen benennbaren Grund');
   }
@@ -263,7 +264,7 @@ test('[Glied 7] ein kaputtes Modul ist ein Befund, kein Absturz — und hinterl�
 
 /* ══ Die Exportseite — derselbe Schnitt ═════════════════════════════════ */
 
-test('[Glied 7] dieselbe Beschreibung trägt die Exportseite — über denselben Motor', () => {
+test('[Glied 7] dieselbe Beschreibung trägt die Exportseite — über denselben Motor', async () => {
   const V = frisch();
   const d = V.getData();
   d.sektoren.identity = Object.assign({}, d.sektoren.identity, { givenName: 'Mira', familyName: 'Sandoval' });
@@ -274,7 +275,7 @@ test('[Glied 7] dieselbe Beschreibung trägt die Exportseite — über denselben
     sektor: 'identity', label: 'Ausgabe für eine fremde Stelle', leser: 'json', quelle: 'nachweis',
     zuordnung: [{ feld: 'givenName', ziel: 'vn' }, { feld: 'familyName', ziel: 'nn' }],
   };
-  const r = V.modulEinlassen(JSON.stringify(modul));
+  const r = (await einlassenSigniert(V, JSON.stringify(modul)));
   assert.equal(r.angenommen, true, r.grund || '');
   const kanal = V.exportFormatFuerId('pid-fremd-export');
   assert.ok(kanal, 'der Export-Kanal ist über seine Kennung auffindbar');
@@ -321,21 +322,23 @@ test('[Glied 7] die FORM des Pfades wird weiter geprüft — ein verbotenes Teil
 
 /* ══ Aktualisieren statt Einfrieren — wie bei Textsatz und Rechtsraum ═══ */
 
-test('[Glied 7] ein Modul desselben Formats ersetzt den Bestand nur bei höherer moduleVersion', () => {
+test('[Glied 7] ein Modul desselben Formats ersetzt den Bestand nur bei höherer moduleVersion', async () => {
   const V = frisch();
-  V.modulEinlassen(JSON.stringify(FREMDER_KANAL));
+  (await einlassenSigniert(V, JSON.stringify(FREMDER_KANAL)));
   const v1 = Object.assign({}, FREMDER_KANAL, { moduleVersion: 1, sprache: 'de', label: 'alt' });
   const v2 = Object.assign({}, FREMDER_KANAL, { moduleVersion: 2, sprache: 'de', label: 'neu' });
-  V.modulEinlassen(JSON.stringify(v1));
+  (await einlassenSigniert(V, JSON.stringify(v1)));
   assert.equal(V.getData().formatModule.length, 1, 'kein zweiter Eintrag derselben Kennung');
   assert.equal(V.getData().formatModule[0].label, FREMDER_KANAL.label, 'gleiche Version ersetzt nicht');
-  V.modulEinlassen(JSON.stringify(v2));
+  (await einlassenSigniert(V, JSON.stringify(v2)));
   assert.equal(V.getData().formatModule[0].label, 'neu', 'höhere Version ersetzt');
 });
 
-test('[Glied 7] die Marke reist am Modul mit — der eingelassene Kanal steht im sichtbaren Hinweis', () => {
+test('[Glied 7] die Marke reist am Modul mit — der eingelassene Kanal steht im sichtbaren Hinweis', async () => {
   const V = frisch();
-  V.modulEinlassen(JSON.stringify(FREMDER_KANAL));
+  // Einlass nur signiert (29.11.2026): unsigniert abgewiesen; geprüfte Herkunft ohne Beleg simuliert.
+  assert.equal(V.modulEinlassen(JSON.stringify(FREMDER_KANAL)).grund, 'nur-signiert-erlaubt');
+  assert.equal(V.modulEinlassen(JSON.stringify(FREMDER_KANAL), undefined, 'probe/format-modul-beschreibung').angenommen, true);
   const offen = V.eingelasseneModule();
   assert.ok(offen.some(m => m.typ === 'format' && m.kennung === 'pid-fremd'),
     'das vierte Register wird vom EINEN Hinweis mitgezählt, ohne eigenen Weg');
@@ -432,11 +435,11 @@ test('[Glied 7·codeliste·Rot-Beweis] ohne die Verschärfung schriebe ein Modul
     assert.equal(nationalitaetGelesen(V, 'deutsch', {}), 'deutsch');
   } finally { fsCl.rmSync(pfad, { force: true }); }
 });
-test('[Glied 7·codeliste] die Ausgabe trägt dieselben Codes wie die PID — alle oder keine', () => {
+test('[Glied 7·codeliste] die Ausgabe trägt dieselben Codes wie die PID — alle oder keine', async () => {
   const V = frisch();
   const m = { modulTyp: 'format', sprache: 'de', moduleVersion: 1, format: 'pid-codeliste-aus', richtung: 'export', sektor: 'identity',
     label: 'Ausgabe', leser: 'json', quelle: 'claims', zuordnung: [{ feld: 'givenName', ziel: 'given_name' }, { feld: 'nationality', ziel: 'nationalities', codeliste: true }] };
-  const r = V.modulEinlassen(JSON.stringify(m));
+  const r = (await einlassenSigniert(V, JSON.stringify(m)));
   assert.equal(r.angenommen, true, r.grund || '');
   V.akteurSelbstErklaeren('Tester');
   const baue = (wert) => {

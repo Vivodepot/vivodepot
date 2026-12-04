@@ -202,8 +202,10 @@ async function signiertEinlassen(V, modul) {
     issuer: 'did:web:vivodepot.de', issuanceDate: '2026-01-01T00:00:00Z', expirationDate: '2027-01-01T00:00:00Z',
     credentialSubject: { anbieterId: 'institution/test-anbieter', anbieterTyp: 'institution/test', anbieterName: 'Test-Anbieter', publicKeyJwk: anbieter.pub },
   };
-  const buendel = JSON.stringify({ providerCredentialJws: await signieren(zertifikat, anker.priv), modulSignaturJws: await signieren(modul, anbieter.priv) });
-  return V.modulEinlassenGeprueft(buendel, undefined, { ankerJwk: anker.pub, jetzt: EINLASS_JETZT });
+  // Einlass nur signiert (29.11.2026): das Bündel trägt den Vermerk der Proben-Signierstelle unter demselben Wegwerf-Anker.
+  const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require(path.join(REPO, 'tests', 'helfer', 'modul-signiert-einlassen.js'));
+  const buendel = JSON.stringify(await vermerkAnhaengen(V, { providerCredentialJws: await signieren(zertifikat, anker.priv), modulSignaturJws: await signieren(modul, anbieter.priv) }, anker.priv));
+  return V.modulEinlassenGeprueft(buendel, undefined, { ankerJwk: anker.pub, jetzt: EINLASS_JETZT, ...SIGNIERSTELLE_OPTS });
 }
 
 /** Schreibt die Datei, die der Kern über `modul` aus einem Probe-Depot erzeugt. `ohne` lässt Felder leer; `sensibel`
@@ -230,8 +232,10 @@ export async function kernDatei(modul, name, { ohne = [], werte = probeWerte(), 
   let kanal;
   if (einlass) {
     // Der Weg der Person: das Modul kommt als signiertes Bündel über den geprüften Einlass ins Depot, der Kanal aus der
-    // Liste der Ausgabeformate. Mit `signiert: false` geht es unsigniert über den einfachen Einlass (Rot-Beweis).
-    const r = signiert ? await signiertEinlassen(V, modul) : V.modulEinlassen(JSON.stringify(modul));
+    // Liste der Ausgabeformate. Mit `signiert: false` liegt es ohne Beleg im Depot (Rot-Beweis): seit „Einlass nur signiert“
+    // (29.11.2026) weist der einfache Einlass ein unsigniertes Modul ab, darum kommt es mit gesetzter Herkunft, aber ohne
+    // geprüfte Signatur herein — der Kanal darf daraus nicht entstehen.
+    const r = signiert ? await signiertEinlassen(V, modul) : V.modulEinlassen(JSON.stringify(modul), undefined, 'probe/kosit-ohne-beleg');
     gruende.push({ einlass: !!(r && r.angenommen), grund: (r && r.grund) || null });
     kanal = V.alleExportFormate().find((k) => k.id === modul.format) || null;
     if (!kanal) return null;

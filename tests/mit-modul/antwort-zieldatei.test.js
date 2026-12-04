@@ -99,8 +99,12 @@ test('[Antwort·Zieldatei] ohne passendes Modul, mit Anhang oder Vertreter: ein 
   } else {
     assert.deepEqual(vertreter.zieldatei, { format: 'stelle-probe-vertreter', grund: 'format-liest-am-filter-vorbei' });
   }
+  // Ohne antwort.format trägt die Antwort ihre Angaben im Standard (HL7 FHIR R4 QuestionnaireResponse, ANTWORT IM STANDARD
+  // im Kern, Probe tests/studio-antwort-questionnaireresponse.test.js), nie eine Datei eines Moduls.
   const ohne = await antwort(V, anfrage(['identity.givenName']));
-  assert.equal(ohne.zieldatei, undefined, 'ohne antwort.format keine Datei');
+  assert.equal(ohne.zieldatei.format, 'fhir-r4-questionnaireresponse', 'ohne antwort.format die Datei im Standard');
+  assert.equal(JSON.parse(ohne.zieldatei.inhalt).resourceType, 'QuestionnaireResponse');
+  assert.deepEqual(schemaFehler(ohne), []);
 });
 
 test('[Antwort·Zieldatei] die Anfrage-Prüfung nimmt antwort.format nur in Kennungsform', () => {

@@ -25,20 +25,25 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 
+/* Seit 29.11.2026 (Einlass nur geprüft) weist der Knopf ein unsigniertes Modul ab. Gemessen wird die Kennzeichnung darum an einem
+   Modul mit simulierter geprüfter Herkunft ohne Beleg (drittes Argument): es wirkt, ist aber nicht nachgeprüft. */
+const OHNE_BELEG = 'probe/a485-kammer';
+
 function frisch() {
   const { V } = ladeKern();
   V.setData(V.leeresDepot());
   return V;
 }
 
-test('[A485·Beleg] ein Kammer-Bereichsmodul erscheint in der sichtbaren Kennzeichnung — Datenweg', () => {
+test('[A485·Beleg] ein Kammer-Bereichsmodul erscheint in der sichtbaren Kennzeichnung — Datenweg', async () => {
   const V = frisch();
   const d = V.getData();
   const modul = {
     modulTyp: 'bereich', herkunft: 'kammer-p18-beleg', sprache: 'de', moduleVersion: 1,
     bereiche: { 'zz-kammerbereich': { label: 'Kammer-Testbereich', felder: {} } },
   };
-  const ergebnis = V.modulEinlassen(JSON.stringify(modul), d);
+  assert.equal(V.modulEinlassen(JSON.stringify(modul), d).grund, 'nur-signiert-erlaubt', 'unsigniert: abgewiesen');
+  const ergebnis = V.modulEinlassen(JSON.stringify(modul), d, OHNE_BELEG);
   assert.equal(ergebnis.angenommen, true, 'Kammer-Modul wird angenommen: ' + ergebnis.grund);
   V.setData(d);
   V._bereichsModuleAusDepotAnmelden(V.getData());
@@ -48,14 +53,14 @@ test('[A485·Beleg] ein Kammer-Bereichsmodul erscheint in der sichtbaren Kennzei
     'das Kammer-Bereichsmodul muss in der Liste der ungeprüften Module erscheinen');
 });
 
-test('[A485·Beleg] … und im tatsächlich gerenderten Einstellungen-HTML, nicht nur im Datenweg', () => {
+test('[A485·Beleg] … und im tatsächlich gerenderten Einstellungen-HTML, nicht nur im Datenweg', async () => {
   const V = frisch();
   const d = V.getData();
   const modul = {
     modulTyp: 'bereich', herkunft: 'kammer-p18-beleg', sprache: 'de', moduleVersion: 1,
     bereiche: { 'zz-kammerbereich': { label: 'Kammer-Testbereich', felder: {} } },
   };
-  V.modulEinlassen(JSON.stringify(modul), d);
+  V.modulEinlassen(JSON.stringify(modul), d, OHNE_BELEG);
   V.setData(d);
   V._bereichsModuleAusDepotAnmelden(V.getData());
 

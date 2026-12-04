@@ -4,7 +4,7 @@
    Rot-Beweis: ohne Klick auf „Rückgängig“ bleibt der Chip weg (die Probe unterscheidet beide Wege). */
 const { test, expect } = require('@playwright/test');
 test.use({ viewport: { width: Number(process.env.VD_VP_B) || 1280, height: Number(process.env.VD_VP_H) || 800 } });   // Bildbreite für den Bericht (390 / 1024)
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
 async function chip(page, wert) {
   const eingabe = page.locator('[data-chip-liste="chronicConditionsDiagnoses"] input[data-chip-eingabe]');

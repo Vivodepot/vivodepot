@@ -13,6 +13,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
+const { einlassenSigniert, probeOpts } = require('./helfer/modul-signiert-einlassen.js');
 const { vorDepotAusliefern } = require('./helfer/vor-depot-ausliefern.js');
 
 // Im Kanon alle vier; im öffentlichen Zuschnitt nur die baubaren (tools/lib/vier-produkte.js, PRODUKTE).
@@ -40,15 +41,17 @@ async function fremdesDepotOeffnen(produkt, module) {
   const Q = ladeKern({ produkt }).V;
   await Q.depotAnlegen(PW);
   Q.akteurSelbstErklaeren('Fremd');
-  const d = JSON.parse(JSON.stringify(Q.getData()));
-  d.textsatzModule = (d.textsatzModule || []).concat(module);
-  d.textsprache = sprachTag(produkt);
-  Q.setData(d);
+  /* Seit 29.11.2026 (Einlass nur geprüft) wirkt ein mitgereistes Modul nur, wenn es signiert hereinkam und beim Öffnen nachgeprüft
+     ist; die Wahl entfällt. Die Module kommen darum über den Proben-Helfer herein, geöffnet wird mit demselben Test-Anker. */
+  for (const m of module) {
+    const r = await einlassenSigniert(Q, m, Q.getData());
+    assert.equal(r.angenommen, true, 'Vorbedingung: das Modul ist signiert eingelassen — ' + (r.grund || ''));
+  }
+  Q.getData().textsprache = sprachTag(produkt);
   const umschlag = await Q.depotSerialisieren();
   const V = ladeKern({ produkt }).V;
   const basis = waehrungLesen(V);
-  await V.depotLaden(JSON.parse(JSON.stringify(umschlag)), PW);
-  V.depotModuleWaehlen(V.nichtGewaehlteDepotModule().map((g) => g.modul));
+  await V.depotLaden(JSON.parse(JSON.stringify(umschlag)), PW, await probeOpts());
   return { V, basis };
 }
 

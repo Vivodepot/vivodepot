@@ -26,7 +26,7 @@
    mehr, ersetzt durch `.click()`/`toHaveAttribute('aria-pressed', …)`.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers');
 
 test('KI-Verfügung über die Instrument-Liste anlegen: ki_zweck bleibt nach dem Speichern erhalten', async ({ page }) => {
   await oeffneApp(page);

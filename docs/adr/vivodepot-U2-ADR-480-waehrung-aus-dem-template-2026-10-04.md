@@ -14,7 +14,7 @@ Bis hierher stand `waehrung: 'EUR'` als eingebauter Wert im Gerüst (`TEXTSATZ_R
 ## Entscheidung
 
 1. **Das Gerüst trägt keine Währung.** `waehrung` fällt aus `TEXTSATZ_REGELN_EINGEBAUT` in Kern und Lese-App. Der Regel-Prüfer prüft gegen die Schlüssel von `TEXTSATZ_REGELN_ERLAUBT`: ein Sprachmodul darf `regeln.waehrung` weiter setzen (es/Ecuador → USD), in der Form ISO 4217.
-2. **Das Rechtsraum-Template trägt sie.** Ein Rechtsraum-Modul darf `regeln` mit genau `waehrung` (ISO-4217-Form) führen; ein anderer Schlüssel oder eine andere Form weist das ganze Modul ab (`validateRechtsraumModul` → `'regeln'`, Schema `regeln`). Das DE-Template trägt `"regeln": { "waehrung": "EUR" }`.
+2. **Das Rechtsraum-Template trägt sie.** Ein Rechtsraum-Modul darf `regeln` mit `waehrung` (ISO-4217-Form) führen; ein anderer Schlüssel oder eine andere Form weist das ganze Modul ab (`validateRechtsraumModul` → `'regeln'`, Schema `regeln`). Das DE-Template trägt `"regeln": { "waehrung": "EUR", … }`. Nachtrag 30.10.2026: Dasselbe Objekt trägt die Formatregeln des Rechtsraums aus U2-ADR-484 (`datumsformat`, `dezimaltrenner`, `tausendertrenner`, geschlossene Werteliste wie im Sprachmodul). Erlaubt sind genau diese vier Schlüssel (`_RR_REGELN_SCHLUESSEL`), geprüft an einer Stelle (`_rechtsraumRegelnGrund`).
 3. **Eine Lesestelle: `textsatzWaehrung()`.** (1) `regeln.waehrung` des Sprachmoduls der aktiven Sprache und des aktiven Rechtsraums — nur von Modulen, deren Währungsregel der Schutz-Wagen S4 durchlässt (ab Werk, Vor-Depot, intern nachgeprüft); sonst (2) das Rechtsraum-Template, allein aus der Ab-Werk-Saat: (a) des eigenen Rechtsraums der Person (`data.rechtsraum`) — fehlt dafür ein Ab-Werk-Template, ist das Ergebnis `null`, nicht die Währung der Zusammenstellung; (b) sonst das Template des Rechtsraums der Zusammenstellung (`_rechtsraumModulDerZusammenstellung`, U2-ADR-504 §3; kein oder mehrere Rechtsraum-Module: `null`); sonst (3) `null`. Ein eingelassenes Rechtsraum-Template ändert die Währung erst mit der ausdrücklichen Wahl (Wagen Rechtsraum-Wahl). `textsatzWaehrung` liest `_rechtsraumDerZusammenstellung()` nicht selbst, sondern über das schon gelistete `_rechtsraumModulDerZusammenstellung()`; die Positivliste der Leser in `tools/rechtsraum-zusammenstellung-leser-pruefen.js` (`LESER`) bleibt darum unverändert.
 4. **ELSTER** trägt die Währung an seiner Format-Definition (`IMPORT_FORMATE`, `waehrung: 'EUR'`); `_elsterFelder` liest sie, wenn die Datei keine nennt. Ein Format ohne `waehrung` hängt keine an.
 5. **Studio:** die Vorlage `notariat` heißt `Vermögenswert` (ohne `(EUR)`); die Währung trägt ein Code der Liste ISO 4217 (`codeSystem: 'urn:iso:std:iso:4217'`).
@@ -45,11 +45,12 @@ konformitaet:
       - tests/waehrung-aus-dem-template.test.js "[U2-ADR-480·Stufe 1] ein zugelassenes Sprachmodul mit regeln.waehrung geht dem Template vor"
       - tests/waehrung-fest.test.js "[Währung·Wächter] den eingebauten Wert gibt es in keiner Kopie mehr, und niemand außer textsatzWaehrung() liest die Regel"
   - aussage: >-
-      Ein Rechtsraum-Modul führt in regeln nur waehrung in ISO-4217-Form; sonst fällt das ganze Modul.
+      Ein Rechtsraum-Modul führt in regeln nur waehrung in ISO-4217-Form und die Formatregeln aus U2-ADR-484 mit Werten aus
+      ihrer Liste; ein anderer Schlüssel oder eine andere Form, und das ganze Modul fällt.
     zustand: erfuellt
     herkunft: U2-ADR-480 (04.10.2026)
     pruefung:
-      - tests/waehrung-aus-dem-template.test.js "[U2-ADR-480·Template] `regeln` am Rechtsraum-Modul: nur waehrung, nur ISO-4217-Form — sonst fällt das ganze Modul"
+      - tests/waehrung-aus-dem-template.test.js "[U2-ADR-480·Template] `regeln` am Rechtsraum-Modul: nur bekannte Schlüssel, Währung in ISO-4217-Form — sonst fällt das ganze Modul"
   - aussage: >-
       Ein selbst eingelassenes Sprachmodul ändert die Währung nicht; der Wegfall der Gerüst-Währung ändert keine Ausgabe in
       den vier Produkten.

@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 const { dialogAbbrechen } = require('./durchklick-abnahme-helpers.js');
-const { oeffneApp, depotAnlegen, oeffneSektor, setzeFeld } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, setzeFeld, ausgabeWegHerunterladen } = require('./helpers');
 
 const ARTIFACTS = path.join(__dirname, '.artifacts');
 if (!fs.existsSync(ARTIFACTS)) fs.mkdirSync(ARTIFACTS, { recursive: true });
@@ -29,8 +29,7 @@ test('vcard-identitaet: unverändert korrekt — Auswahl greift, wie vor diesem 
   await modal.locator('input.export-haken[data-feld="telephone"]').uncheck();   // Telefon abhaken (Häkchen in Gruppen, 17.11.2026)
 
   const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.click('#m-ok'),
+    page.waitForEvent('download'), (async () => { await page.click('#m-ok'); await ausgabeWegHerunterladen(page); })()
   ]);
   const inhalt = fs.readFileSync(await download.path(), 'utf8');
   expect(inhalt).toContain('FN:Maria Mustermann');
@@ -60,8 +59,7 @@ test('vcard-menschen: NACHHER — Dialog wird übersprungen, Download läuft ehr
   await page.evaluate(() => window.__vdOeffentlich.personHinzufuegen({ name: 'Peter Nachbar', tel: '0891112233', beziehung: 'Nachbar' }));
 
   const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-menschen')),
+    page.waitForEvent('download'), (async () => { await page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-menschen')); await ausgabeWegHerunterladen(page); })()
   ]);
   // U2-ADR-120: NACH jedem erfolgreichen Download öffnet sich unabhängig davon der
   // Übergabe-Protokoll-Nachtrag („Wem haben Sie das gegeben?") — das ist die bestehende,
@@ -91,8 +89,7 @@ test('ics-vorsorge: NACHHER — Dialog wird übersprungen, Download läuft ehrli
   await oeffneApp(page);
   await depotAnlegen(page);
   const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.evaluate(() => window.__vdOeffentlich.flowFormatExport('ics-vorsorge')),
+    page.waitForEvent('download'), (async () => { await page.evaluate(() => window.__vdOeffentlich.flowFormatExport('ics-vorsorge')); await ausgabeWegHerunterladen(page); })()
   ]);
   const nachModal = await page.locator('#modal-inhalt').innerHTML();
   expect(nachModal).not.toContain('data-feld=');

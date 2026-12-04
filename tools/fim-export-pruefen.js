@@ -38,6 +38,13 @@ function exportPruefen(exp, tabelle, lock) {
     if (b.fest !== !nichtFest(z.status)) befunde.push(ort + ': fest=' + b.fest + ' passt nicht zum Status „' + z.status + '"');
     if (b.name !== undefined && !freigabe) befunde.push(ort + ': Name ohne belegte fimNamenFreigabe');
     else if (b.name !== undefined && b.name !== (z.name === undefined ? null : z.name)) befunde.push(ort + ': Name „' + b.name + '" steht so nicht in der Tabelle');
+    // Code-Weg (Befund FIM-WERT-SPRACHABHAENGIG): eine Zeile mit Liste gibt nur Codes dieser Zeile aus, mit der Listen-URI.
+    if (z.codeliste !== f.codeliste) befunde.push(ort + ': codeliste „' + f.codeliste + '", gepinnt „' + z.codeliste + '"');
+    if (z.codes) {
+      const erlaubt = new Set(Object.values(z.codes));
+      const werte = Array.isArray(f.wert) && z.mehrfach ? f.wert : [f.wert];
+      for (const w of werte) if (!erlaubt.has(w)) befunde.push(ort + ': Wert „' + w + '" ist kein Code dieser Zeile');
+    }
   }
   return befunde;
 }

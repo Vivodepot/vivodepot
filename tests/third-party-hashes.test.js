@@ -49,8 +49,8 @@ function historieVonEintrag4Da() {
   try { execFileSync('git', ['cat-file', '-e', 'a1d5660d4^{commit}'], { cwd: REPO, env: gitEnv, stdio: 'ignore' }); return true; } catch (_) { return false; }
 }
 
-test('Rot-Beweis: ein Hash um ein Zeichen verändert wird gefunden — je Art (inline-Block, Datei, Git-Historie)', () => {
-  for (const muster of [/(SHA-256 \(inline-Block\): )([0-9a-f])/, /(Inter-Bold-pdf-subset\.ttf\s+)([0-9a-f])/]) {
+test('Rot-Beweis: ein Hash um ein Zeichen verändert wird gefunden — je Art (inline-Block, Datei, base64-Region, Git-Historie)', () => {
+  for (const muster of [/(SHA-256 \(inline-Block\): )([0-9a-f])/, /(Inter-Bold-pdf-subset\.ttf\s+)([0-9a-f])/, /(Region PDF-ICC-B64 im Kern[\s\S]*?SHA-256: )([0-9a-f])/]) {
     const t = TEXT.replace(muster, (_, a, c) => a + (c === '0' ? '1' : '0'));
     assert.notEqual(t, TEXT, String(muster));
     assert.equal(pruefen({ text: t, kern: KERN, gitShow: gitShowAusRepo }).befunde.length, 1, String(muster));

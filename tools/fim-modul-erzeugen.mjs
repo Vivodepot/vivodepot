@@ -204,11 +204,12 @@ export function modulErzeugen(xsdText, zuordnung) {
     if (!hatFest && e.teil) eintrag.teil = e.teil;
     eintraege.push(eintrag);
   }
+  if (typeof zuordnung.fassung !== 'string' || !zuordnung.fassung.trim()) fehler.push('die Zuordnung nennt keine `fassung` des Schemas (sie wird die Angabe `standard` des Moduls)');
   if (fehler.length) return { fehler, luecken };
   const modul = {
     modulTyp: 'format', moduleVersion: zuordnung.moduleVersion || 1, sprache: zuordnung.sprache || 'de',
     format: zuordnung.format, richtung: 'export', schreiber: 'xml@1', sektor: zuordnung.sektor, label: zuordnung.label,
-    wurzel: wurzel.name, namensraum: ns,
+    wurzel: wurzel.name, namensraum: ns, standard: { register: 'fim-leistungsschema', fassung: zuordnung.fassung },
   };
   if (typeof zuordnung.hinweis === 'string' && zuordnung.hinweis.trim()) modul.hinweis = zuordnung.hinweis;
   modul.zuordnung = eintraege;
@@ -279,11 +280,12 @@ export function modulErzeugenJson(schema, zuordnung) {
     if (!hatFest && e.teil) eintrag.teil = e.teil;
     eintraege.push(eintrag);
   }
+  if (typeof zuordnung.fassung !== 'string' || !zuordnung.fassung.trim()) fehler.push('die Zuordnung nennt keine `fassung` des Schemas (sie wird die Angabe `standard` des Moduls)');
   if (fehler.length) return { fehler, luecken };
   const modul = {
     modulTyp: 'format', moduleVersion: zuordnung.moduleVersion || 1, sprache: zuordnung.sprache || 'de',
     format: zuordnung.format, richtung: 'export', schreiber: 'json@1', sektor: zuordnung.sektor, label: zuordnung.label,
-    schemaUri: schema.$id, zuordnung: eintraege,
+    schemaUri: schema.$id, standard: { register: 'fim-leistungsschema-json', fassung: zuordnung.fassung }, zuordnung: eintraege,
   };
   return { modul, luecken, fehler: [] };
 }

@@ -38,9 +38,18 @@ function codeZeilen(text) {
 const FASSUNGSLITERAL = /['"`][^'"`\n]*(?:\bv1\.\d|-rc\b|\brc\.\d)[^'"`\n]*['"`]/;
 const V_DAVOR = /['"`]v['"`]\s*\+\s*BUILD_VERSION/;
 
+// Ausnahme, benannt (U2-ADR-514, Wort der Gegenlesung 04.11.2026), mit zwei Grenzen: nur in der erzeugten Zeile
+// `const VORLAGEN_HINWEIS = Object.freeze(` und nur das Literal der Umstellungsfassung aus tools/vorlagen-hinweis.json. Der Rechtstext
+// nennt sie als festen Stichtag, nicht als laufende Fassung. Jede andere Fassungsnummer in der Zeile und dasselbe Literal anderswo bleiben Fund.
+const STICHTAG = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'vorlagen-hinweis.json'), 'utf8')).fassung;
+function ohneStichtag(z) {
+  return /^const VORLAGEN_HINWEIS = Object\.freeze\(/.test(z) ? z.split(STICHTAG).join('Fassung') : z;
+}
+
 function funde(text) {
   return codeZeilen(text)
-    .filter(({ z }) => (FASSUNGSLITERAL.test(z) || V_DAVOR.test(z)) && !/^\s*const BUILD_VERSION = /.test(z) && !/<title>/.test(z))
+    .map(({ nr, z }) => ({ nr, z, g: ohneStichtag(z) }))
+    .filter(({ g }) => (FASSUNGSLITERAL.test(g) || V_DAVOR.test(g)) && !/^\s*const BUILD_VERSION = /.test(g) && !/<title>/.test(g))
     .map(({ nr, z }) => nr + ': ' + z.trim().slice(0, 120));
 }
 
@@ -48,6 +57,13 @@ const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
 
 test('[Versionsname] BUILD_VERSION ist die einzige Stelle im Kern-Code, die einen Fassungsnamen trägt', () => {
   assert.deepEqual(funde(KERN), []);
+});
+
+test('[Versionsname·Stichtag·Rot-Beweis] die Ausnahme gilt nur für das Literal der Quelle und nur in der Zeile des Hinweises', () => {
+  const zeile = 'const VORLAGEN_HINWEIS = Object.freeze({ kennung: "LicenseRef-Vivodepot-Vorlagen", fassung: "' + STICHTAG + '", gesamt: "vor Fassung ' + STICHTAG + '" });';
+  assert.deepEqual(funde(zeile), [], 'Positivkontrolle: der Stichtag in der Zeile des Hinweises');
+  assert.equal(funde(zeile.replace('gesamt: "vor Fassung', 'gesamt: "v1.0.9999 vor Fassung')).length, 1, 'eine andere Fassungsnummer in dieser Zeile ist Fund');
+  assert.equal(funde("  const titel = 'Stand " + STICHTAG + "';").length, 1, 'dasselbe Literal an anderer Stelle ist Fund');
 });
 
 test('[Versionsname] der statische <title> ist genau „Vivodepot · “ + BUILD_VERSION', () => {

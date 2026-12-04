@@ -41,10 +41,13 @@ function block(text) {
   if (a < 0 || e < a || text.indexOf(ANFANG, a + 1) >= 0) return null;
   return text.slice(a, e + ENDE.length);
 }
+let _sicherungsGrenze = null;
+const sicherungsGrenze = () => (_sicherungsGrenze == null ? (_sicherungsGrenze = ladeKern().V.SICHERUNG_DATEI_MAX_BYTES) : _sicherungsGrenze);
 function ausfuehren(quelle) {
-  const kontext = { TextDecoder, ReadableStream, DecompressionStream };
+  // Die Depot-Grenze steht außerhalb des Blocks (Kern: SICHERUNG_DATEI_MAX_BYTES, Lese-App: erzeugte Region LESE-GRENZEN).
+  const kontext = { TextDecoder, ReadableStream, DecompressionStream, SICHERUNG_DATEI_MAX_BYTES: sicherungsGrenze() };
   vm.createContext(kontext);
-  vm.runInContext(quelle + '\n;globalThis.__PA__ = { pdfAnhaengeLesen, PDF_ANHANG_MAX_BYTES, PDF_ANHANG_HOECHSTZAHL, PDF_EINGANG_MAX_BYTES, _pdfAnhangGrenzen };', kontext);
+  vm.runInContext(quelle + '\n;globalThis.__PA__ = { pdfAnhaengeLesen, PDF_ANHANG_MAX_BYTES, PDF_ANHANG_HOECHSTZAHL, EINGANG_DATEI_MAX_BYTES, _pdfAnhangGrenzen };', kontext);
   return kontext.__PA__;
 }
 const lesen = () => DATEIEN.map((d) => fs.readFileSync(path.join(WURZEL, d), 'utf8'));
@@ -250,9 +253,11 @@ test('[Grenze] Grenzen lassen sich nur senken; die Größengrenze trägt das gr�
     { anzahl: pa.PDF_ANHANG_HOECHSTZAHL, bytes: pa.PDF_ANHANG_MAX_BYTES });
   // Umschlag-Faktor ~1,35 (Base64 + JSON-Hülle), s. den Kommentar an MAPPE_GESAMT_HARTE_GRENZE_BYTES im Kern.
   assert.equal(typeof V.MAPPE_GESAMT_HARTE_GRENZE_BYTES, 'number');
-  assert.ok(pa.PDF_ANHANG_MAX_BYTES >= Math.ceil(V.MAPPE_GESAMT_HARTE_GRENZE_BYTES * 1.35), 'Grenze unter dem größten Depot');
-  assert.ok(pa.PDF_EINGANG_MAX_BYTES > pa.PDF_ANHANG_MAX_BYTES, 'die PDF darf den größten Anhang samt Seiten tragen');
-  assert.ok(pa.PDF_EINGANG_MAX_BYTES < 512 * 1024 * 1024, 'unter der Zeichenketten-Grenze des Browsers');
+  // Ein Anhang kann ein Depot sein: die Grenze ist die einer Depot-Datei (zweimal Base64 plus Hülle liegt darunter).
+  assert.ok(pa.PDF_ANHANG_MAX_BYTES >= Math.ceil(Math.ceil(V.MAPPE_GESAMT_HARTE_GRENZE_BYTES * 4 / 3) * 4 / 3) + 1024 * 1024, 'Grenze nicht unter dem größten Depot');
+  assert.equal(pa.PDF_ANHANG_MAX_BYTES, V.SICHERUNG_DATEI_MAX_BYTES, 'dieselbe Quelle wie sicherungDateiZuGross');
+  assert.ok(pa.EINGANG_DATEI_MAX_BYTES > pa.PDF_ANHANG_MAX_BYTES, 'die PDF darf den größten Anhang samt Seiten tragen');
+  assert.ok(pa.EINGANG_DATEI_MAX_BYTES < 512 * 1024 * 1024, 'unter der Zeichenketten-Grenze des Browsers');
 });
 
 test('[Grenze·Rot-Beweis] eine Fassung ohne die Größengrenze nimmt den übergroßen Anhang und den aufgeblähten Strom an', async () => {
@@ -285,7 +290,7 @@ function mitZaehler(quelle) {
       this.readable = innen.readable.pipeThrough(new TransformStream({ transform(c, s) { zaehler.bytes += c.length; s.enqueue(c); } }));
     }
   }
-  const kontext = { TextDecoder, ReadableStream, DecompressionStream: ZaehlendeEntpackung };
+  const kontext = { TextDecoder, ReadableStream, DecompressionStream: ZaehlendeEntpackung, SICHERUNG_DATEI_MAX_BYTES: sicherungsGrenze() };
   vm.createContext(kontext);
   vm.runInContext(quelle + '\n;globalThis.__PA__ = { pdfAnhaengeLesen };', kontext);
   return { pa: kontext.__PA__, zaehler };

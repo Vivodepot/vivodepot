@@ -19,43 +19,11 @@
   },
   {
    "datei": "vivodepot.html",
-   "text": "const r = await kdlEinlesen(f.name, new Uint8Array(await f.arrayBuffer()));"
-  },
-  {
-   "datei": "vivodepot.html",
    "text": "const bytes = new Uint8Array(await blob.arrayBuffer());"
   },
   {
    "datei": "vivodepot.html",
-   "text": "const buf = await datei.arrayBuffer();"
-  },
-  {
-   "datei": "vivodepot.html",
-   "text": "const buf = await datei.arrayBuffer();"
-  },
-  {
-   "datei": "vivodepot.html",
    "text": "text = await f.text();"
-  },
-  {
-   "datei": "vivodepot.html",
-   "text": "if (!roh.trim() && datei && datei.files && datei.files[0]) roh = await datei.files[0].text();"
-  },
-  {
-   "datei": "vivodepot.html",
-   "text": "try { roh = JSON.parse(magicStrippen(await datei.text()).json); } catch (_) { verstecken(); return; }"
-  },
-  {
-   "datei": "vivodepot.html",
-   "text": "try { umschlag = JSON.parse(magicStrippen(await datei.text()).json); } catch (_) { verstecken(); return; }"
-  },
-  {
-   "datei": "vivodepot.html",
-   "text": "try { umschlag = JSON.parse(magicStrippen(await datei.text()).json); } catch (e) { zeigeFehler(vorDepotText('dateiNichtLesbar')); return; }"
-  },
-  {
-   "datei": "vivodepot.html",
-   "text": "if (datei) umschlag = umschlagEntpacken(JSON.parse(magicStrippen(await datei.text()).json));"
   },
   {
    "datei": "vivodepot.html",
@@ -68,18 +36,6 @@
   {
    "datei": "vivodepot.html",
    "text": "r.readAsDataURL(file);"
-  },
-  {
-   "datei": "vivodepot.html",
-   "text": "try { roh = JSON.parse(magicStrippen(await datei.text()).json); }"
-  },
-  {
-   "datei": "vivodepot.html",
-   "text": "reader.readAsText(f);"
-  },
-  {
-   "datei": "vivodepot-lesen.html",
-   "text": "reader.readAsText(datei);"
   },
   {
    "datei": "vivodepot-lesen.html",
@@ -100,6 +56,10 @@
   {
    "datei": "vivodepot-studio.html",
    "text": "try { const text = await datei.text(); return roh ? text : JSON.parse(text); } catch (e) { return undefined; }"
+  },
+  {
+   "datei": "vivodepot-studio.html",
+   "text": "const bytes = new Uint8Array(await blob.arrayBuffer());"
   }
  ]
 }

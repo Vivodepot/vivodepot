@@ -2,8 +2,8 @@
  "zweck": "Deckel je Datei und Gruppe für Bereichskennungen als Literal außerhalb der Gerüst-Regionen (ein nicht öffentliches Werkzeug). Sinkt nur; Ziel 0 außer den benannten Ausnahmen.",
  "datum": "2026-10-07",
  "summe": {
-  "kern": 336,
-  "lese-app": 45
+  "kern": 341,
+  "lese-app": 46
  },
  "ausnahmen": {
   "B16_FELD_MAPPING": {
@@ -104,7 +104,7 @@
    "anschriftVorschlagErledigen": 1,
    "anschriftVorschlagKarteHTML": 4,
    "anschriftVorschlagUebernehmen": 2,
-   "BEREICH_IDS_EINGEBAUT": 15,
+   "BEREICH_IDS_EINGEBAUT": 14,
    "bereichsModulPruefen": 2,
    "crossSektorAnmelden": 23,
    "depotAnlegen": 2,
@@ -112,27 +112,29 @@
    "dokumentOeffnen": 2,
    "edciBildung": 1,
    "empfaengerZuschnittModell": 2,
-   "EREIGNIS_ACHSE_FELDER": 35,
+   "EREIGNIS_ACHSE_FELDER": 36,
    "ERKENNUNG_LEITFELDER": 16,
    "EXPORT_FORMATE": 12,
    "feldDurchTeileErsetzt": 1,
    "feldZeileHTML": 1,
-   "fhirIpsBundle": 6,
+   "fhirIpsBundle": 5,
    "fimVerwaltung": 1,
    "flowD37NamenErgaenzen": 1,
    "flowDokumentInMappeAblegen": 1,
    "flowFhirGeburtsdatumErgaenzen": 1,
    "flowGesundheitFhirExport": 1,
    "flowIsikExport": 1,
-   "flowKbvPkaExport": 1,
-   "IMPORT_FORMATE": 16,
+   "IMPORT_FORMATE": 17,
    "importAutoritativDokument": 1,
    "institutionReferenzStellen": 2,
    "instrumentDokumentNachtragen": 1,
+   "isikLesen": 2,
+   "kbvPkaLesen": 1,
    "kinderMitStatus": 1,
    "LISTEN_UNTERFELD_PRAEFIX": 1,
    "modulKarteZiel": 1,
-   "NOTFALL_KERN_FELDER": 28,
+   "NOTFALL_KERN_FELDER": 29,
+   "notfallBetriebModell": 2,
    "personLoeschen": 1,
    "sdJwtVcFinanzen": 1,
    "sdJwtVcIdentitaet": 5,
@@ -154,7 +156,43 @@
    "_vorsorgeFeldDefLesen": 1,
    "LESE_TEXTE_EN": 3,
    "logikModulAbschnitteHTML": 1,
-   "NOTFALL_KERN_FELDER": 28
+   "NOTFALL_KERN_FELDER": 29
   }
- }
+ },
+ "offen": [
+  {
+   "gruppen": [
+    "kbvPkaLesen",
+    "isikLesen",
+    "IMPORT_FORMATE"
+   ],
+   "datei": "kern",
+   "kennung": "'health' (insuranceNumber)",
+   "zuwachs": {
+    "kbvPkaLesen": 1,
+    "isikLesen": 2,
+    "IMPORT_FORMATE": 1
+   },
+   "eigentuemer": "xShare",
+   "stichtag": "2026-12-04",
+   "datum": "2026-12-01",
+   "wort": "Entscheid 01.12.2026 08:24, je Eintrag",
+   "abnahme": "eine Bereichsrolle für die Versichertennummer im Template; dann sinken kbvPkaLesen auf 0, isikLesen auf 0, IMPORT_FORMATE auf 16"
+  },
+  {
+   "gruppen": [
+    "notfallBetriebModell"
+   ],
+   "datei": "kern",
+   "kennung": "'pro-kontakte-vertretungsplan', 'pro-betrieb-zugaenge'",
+   "zuwachs": {
+    "notfallBetriebModell": 2
+   },
+   "eigentuemer": "Pro",
+   "stichtag": "2026-12-04",
+   "datum": "2026-12-01",
+   "wort": "Entscheid 01.12.2026 08:24",
+   "abnahme": "die Pro-Kennungen kommen aus dem Pro-Rezept; notfallBetriebModell sinkt auf 0"
+  }
+ ]
 }

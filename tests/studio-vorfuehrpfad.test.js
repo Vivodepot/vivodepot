@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
    Studio auf dem Weg einer Vorführung: was am iPad hakte, ohne Umweg (Prüfung 14.10.2026; Nachtrag U2-ADR-493)
    ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -20,8 +21,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const OHNE_TABELLE = (h) => h.replace(/\/\* STUDIO-TEXTSATZ:BEGIN[\s\S]*?\/\* STUDIO-TEXTSATZ:END \*\//, '');   // die eingebettete Texttabelle trägt jeden Text ein zweites Mal; die Proben lesen nur die Stellen im Markup und Code
+const HTML = OHNE_TABELLE(studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8')));
 const nativ = (x) => JSON.parse(JSON.stringify(x));
+const ECHT = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');   // die echte Datei (mit Kennungen): nur die geladenen Rot-Beweis-Fassungen gehen von ihr aus; die Lesefassung ist nicht ladbar
+const ersetztEcht = (alt, neu) => { assert.ok(ECHT.includes(alt), 'Vorbedingung: die Stelle steht noch so da: ' + alt.slice(0, 60)); return ECHT.replace(alt, neu); };
 const ersetzt = (alt, neu) => { assert.ok(HTML.includes(alt), 'Vorbedingung: die Stelle steht noch so da: ' + alt.slice(0, 60)); return HTML.replace(alt, neu); };
 
 /* ── (1) „Ihr Zeichen“ ─────────────────────────────────────────────────────────────────────────────────────── */
@@ -38,7 +42,7 @@ test('[Vorführpfad · Zeichen] der Vorschlag ist Platzhalter: Getipptes ersetzt
   assert.equal(V.anfrageAssistentState().anfrage.vorgang, 'MA-117');
 });
 test('[Vorführpfad · Zeichen · Rot-Beweis] mit dem Vorschlag als Text hängt Getipptes an', () => {
-  const { V } = ladeGenerator({ html: ersetzt("vorgang: '', vorgangVorschlag: 'Anfrage-' + _aaHeute(),", "vorgang: 'Anfrage-' + _aaHeute(), vorgangVorschlag: '',") });
+  const { V } = ladeGenerator({ html: ersetztEcht("vorgang: '', vorgangVorschlag: 'Anfrage-' + _aaHeute(),", "vorgang: 'Anfrage-' + _aaHeute(), vorgangVorschlag: '',") });
   V.anfrageAssistentNeu();
   tippeZeichen(V, 'MA-117');
   assert.match(V.anfrageAssistentState().anfrage.vorgang, /^Anfrage-\d{4}-\d{2}-\d{2}MA-117$/);
@@ -95,10 +99,10 @@ test('[Vorführpfad · Kennungen] ab Werk eingeklappt, über den Schalter erreic
   assert.doesNotMatch(aus, /identity\.|_kennung/, 'die Vorlage trägt keine Kennung, wie bisher');
 });
 test('[Vorführpfad · Kennungen · Rot-Beweis] eine ab Werk sichtbare Kennung fällt auf, und eine Vorlage, die vom Schalter abhängt, ist nicht byte-gleich', () => {
-  const sichtbar = ladeGenerator({ html: ersetzt('let paletteKennungenZeigen = false;', 'let paletteKennungenZeigen = true;') }).V;
+  const sichtbar = ladeGenerator({ html: ersetztEcht('let paletteKennungenZeigen = false;', 'let paletteKennungenZeigen = true;') }).V;
   assert.notEqual(sichtbar.paletteKennungKlein('identity.givenName'), null);
   const alt = '  return { feldname: katalogLabel(k), bereich:';
-  const abhaengig = ladeGenerator({ html: ersetzt(alt, "  return { hilfetext: paletteKennungenZeigen ? k.kennung : '', feldname: katalogLabel(k), bereich:") }).V;
+  const abhaengig = ladeGenerator({ html: ersetztEcht(alt, "  return { hilfetext: paletteKennungenZeigen ? k.kennung : '', feldname: katalogLabel(k), bereich:") }).V;
   assert.notEqual(templatesMit(abhaengig, false), templatesMit(abhaengig, true));
 });
 
@@ -136,42 +140,43 @@ test('[Vorführpfad · Beispiele] jedes Beispiel besteht die Vorprüfung, und ke
   }
 });
 test('[Vorführpfad · Beispiele · Rot-Beweis] ohne die vier neuen Beispiele ist Gesundheit mehr als ein Drittel, und eine Kachel ohne Beispiel fällt auf', () => {
-  const a = HTML.indexOf('  verein: {\n'), e = HTML.indexOf('  pflegeheim: {\n');
+  const a = ECHT.indexOf('  verein: {\n'), e = ECHT.indexOf('  pflegeheim: {\n');
   assert.ok(a > 0 && e > a, 'Vorbedingung: die neuen Beispiele stehen vor pflegeheim');
-  const ohne = HTML.slice(0, a) + HTML.slice(e);
+  const ohne = ECHT.slice(0, a) + ECHT.slice(e);
   const { V } = ladeGenerator({ html: ohne });
   const b = beispielBefunde(V, ohne);
   assert.ok(b.some((x) => /^Gesundheit 2 von 3$/.test(x)), b.join(' | '));
   assert.ok(b.some((x) => x === 'Kachel ohne Beispiel: verein'), b.join(' | '));
 });
 
-/* ── (5) Erscheinungsbild ohne Signatur: Hinweis mit Folge ──────────────────────────────────────────────────── */
-const SIGNIERT_ZWEIG = 'if (umschlag.modulSignaturJws)';
-const FOLGE_DE = /erst angewendet, wenn es signiert und von Vivodepot bestätigt ist/;
-const FOLGE_EN = /applied only once it is signed and confirmed by Vivodepot/;
-function brandingKoerper(html) {
-  const a = html.indexOf('async function brandingErzeugen(');
+/* ── (5) Modul-Knopf ohne Schlüssel: Hinweis mit dem Weg, keine rote Fehlermeldung ────────────────────────────────────────
+   Seit 29.11.2026 entsteht an keinem Modul-Knopf eine Datei ohne Schlüssel (Einlass nur signiert); der eine Ausgang
+   modulAntragAusgeben sagt das und führt zu Angaben und Schlüssel. Das galt vorher nur für das Erscheinungsbild (iPad, 14.10.2026). */
+function ausgangKoerper(html) {
+  const a = html.indexOf('async function modulAntragAusgeben(');
   return html.slice(a, html.indexOf('\n}\n', a));
 }
-test('[Vorführpfad · Erscheinungsbild] ohne Signatur ein Hinweis mit der Folge und dem Weg, keine rote Fehlermeldung; die Regel bleibt', () => {
+const OHNE_SCHLUESSEL = "    ergBox.className = 'meldung warn';\n    ergBox.appendChild(el('strong', { text: modulOhneSchluesselSatz(state) }));";
+test('[Vorführpfad · Modul ohne Schlüssel] ein Hinweis und der Knopf zu Angaben und Schlüssel, keine rote Fehlermeldung', () => {
   const { V } = ladeGenerator();
-  V.spracheFuerProbeSetzen('de'); assert.match(V.brandingOhneSignaturSatz(), FOLGE_DE);
-  V.spracheFuerProbeSetzen('en'); assert.match(V.brandingOhneSignaturSatz(), FOLGE_EN);
   V.spracheFuerProbeSetzen('de');
-  const k = brandingKoerper(HTML);
-  const sonst = k.slice(k.indexOf(SIGNIERT_ZWEIG));
-  assert.match(sonst, /ergBox\.className = 'meldung warn';\s*\n\s*ergBox\.appendChild\(el\('strong', \{ text: brandingOhneSignaturSatz\(\) \}\)\)/);
-  assert.match(sonst, /id: 'bd-angaben'/, 'der Knopf zu Angaben und Schlüssel');
-  assert.doesNotMatch(sonst.slice(0, sonst.indexOf('if (pruefung.warnungen.length)')), /meldung fehler/);
-  // Die Regel: ein Erscheinungsbild geht nur geprüft ein. Hier nur, dass der Einlass dasselbe Urteil fällt wie bisher.
-  assert.match(k, /const einlass = einlassUrteil\('branding', baueBrandingModul\(state\)\);/);
+  assert.equal(V.modulOhneSchluesselSatz({}), 'Bitte füllen Sie zuerst die Angaben zur Einrichtung aus.');
+  assert.equal(V.modulOhneSchluesselSatz({ anbieter: {} }), 'Kein Schlüssel im Speicher: laden Sie die Schlüsseldatei.');
+  V.spracheFuerProbeSetzen('en');
+  assert.equal(V.modulOhneSchluesselSatz({ anbieter: {} }), 'No key in memory: load the key file.');
+  V.spracheFuerProbeSetzen('de');
+  const k = ausgangKoerper(HTML);
+  assert.ok(k.includes(OHNE_SCHLUESSEL), 'der Hinweis steht im Ausgang');
+  assert.match(k, /'-angaben'/, 'der Knopf zu Angaben und Schlüssel');
+  assert.doesNotMatch(k.slice(0, k.indexOf(OHNE_SCHLUESSEL)), /return fehler\(/, 'vor dem Hinweis keine rote Meldung');
+  for (const h of ['institutionsArtErzeugen', 'bereichErzeugen', 'wizardErzeugen', 'logikmodulErzeugen', 'sprachmodulErzeugen', 'rechtsraumErzeugen', 'formatErzeugen', 'brandingErzeugen']) {
+    const a = HTML.indexOf('async function ' + h + '(');
+    assert.match(HTML.slice(a, HTML.indexOf('\n}\n', a)), /await modulAntragAusgeben\(ev, ergBox, state, /, h + ' geht über den einen Ausgang');
+  }
 });
-test('[Vorführpfad · Erscheinungsbild · Rot-Beweis] die frühere rote Meldung ohne Folge fällt auf', () => {
-  const alt = ersetzt("    ergBox.className = 'meldung warn';\n    ergBox.appendChild(el('strong', { text: brandingOhneSignaturSatz() }));",
-    "    ergBox.className = 'meldung fehler';\n    ergBox.appendChild(el('strong', { text: 'Modul ohne Signatur.' }));");
-  const k = brandingKoerper(alt);
-  const ohneSignatur = k.slice(k.indexOf(SIGNIERT_ZWEIG));
-  assert.doesNotMatch(ohneSignatur, /ergBox\.className = 'meldung warn';/);
+test('[Vorführpfad · Modul ohne Schlüssel · Rot-Beweis] eine rote Meldung ohne Weg fällt auf', () => {
+  const alt = ersetzt(OHNE_SCHLUESSEL, "    ergBox.className = 'meldung fehler';\n    ergBox.appendChild(el('strong', { text: 'Kein Schlüssel.' }));");
+  assert.ok(!ausgangKoerper(alt).includes(OHNE_SCHLUESSEL));
 });
 
 /* ── (6) Bearbeiten im Editor erhält die Unterfelder einer Liste ─────────────────────────────────────────────── */
@@ -196,7 +201,7 @@ test('[Vorführpfad · Editor] ein umbenanntes Listenfeld behält seine Unterfel
 });
 test('[Vorführpfad · Editor · Rot-Beweis] ohne die Übernahme der Unterfelder verliert die Liste sie beim Umbenennen', () => {
   const zeile = "  if (roh.feldtyp === 'liste' && vorher && Array.isArray(vorher.unterFelder)) roh.unterFelder = vorher.unterFelder.map((u) => Object.assign({}, u));\n";
-  const { V, document } = ladeGenerator({ html: ersetzt(zeile, '') });
+  const { V, document } = ladeGenerator({ html: ersetztEcht(zeile, '') });
   const f = listeBearbeiten(V, document);
   assert.equal((f.unterFelder || []).length, 0);
 });
@@ -243,7 +248,7 @@ test('[Vorführpfad · Feldordnung] ein Feld per + steht dort, wo es abgelegt wi
 });
 test('[Vorführpfad · Feldordnung · Rot-Beweis] mit dem früheren Einordnen nach Katalog rückt das Finanzfeld ans Ende (Marke Rot-Beweis)', () => {
   const zeile = '  if (pos == null) pos = STATE.felder.length;\n';
-  const { V } = ladeGenerator({ html: ersetzt(zeile, '  if (pos == null && basis && basis._kennung) pos = einordnungsIndex(STATE.felder, basis);\n' + zeile) });
+  const { V } = ladeGenerator({ html: ersetztEcht(zeile, '  if (pos == null && basis && basis._kennung) pos = einordnungsIndex(STATE.felder, basis);\n' + zeile) });
   V.spracheFuerProbeSetzen('de');
   assert.equal(vierPerPlus(V)[3].split(':')[0], 'finance');
   assert.notEqual(vierPerPlus(V)[1].split(':')[0], 'finance');
@@ -272,7 +277,7 @@ test('[Vorführpfad · Feldordnung] „Nach Themen ordnen“: Bereiche in fester
   assert.match(HTML, /feldEinfuegen\(feldAusKatalog\(d\.idx\), z\.karte \? z\.index : null\)/);
 });
 test('[Vorführpfad · Feldordnung · Rot-Beweis] ein Ordnen, das nichts ordnet, fällt auf', () => {
-  const alt = ersetzt("  return felder.map((f, i) => ({ f, i, r: feldRang(f) })).sort((x, y) => feldRangVergleich(x.r, y.r) || x.i - y.i).map((x) => x.f);",
+  const alt = ersetztEcht("  return felder.map((f, i) => ({ f, i, r: feldRang(f) })).sort((x, y) => feldRangVergleich(x.r, y.r) || x.i - y.i).map((x) => x.f);",
     '  return felder.slice();');
   const { V } = ladeGenerator({ html: alt });
   assert.equal(nativ(V.felderNachBereichen(gemischt(V)))[0].bereich, 'finance');
@@ -294,7 +299,7 @@ test('[Vorführpfad · Feldordnung] ein Registerfeld, das schon da ist, wird nic
   assert.match(document.getElementById('tpl-csv-status').textContent, /is already in the template/);
 });
 test('[Vorführpfad · Feldordnung · Rot-Beweis] ohne die Prüfung entsteht ein zweiter „Vorname“', () => {
-  const { V } = ladeGenerator({ html: ersetzt('  const da = vorhandenesRegisterfeld(basis);\n', '  const da = -1;\n') });
+  const { V } = ladeGenerator({ html: ersetztEcht('  const da = vorhandenesRegisterfeld(basis);\n', '  const da = -1;\n') });
   V.STATE.felder = [];
   const vor = KAT(V, 'identity.givenName');
   V.feldEinfuegen(V.feldAusKatalog(vor), null); V.feldEinfuegen(V.feldAusKatalog(vor), null);

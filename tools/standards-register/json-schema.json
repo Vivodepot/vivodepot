@@ -144,6 +144,38 @@
       }
     },
     {
+      "id": "vivodepot-antwort-jws",
+      "name": "Vivodepot-Antwort an eine Stelle, signiert (JWS)",
+      "version": "eigenes Format über JWS (RFC 7515), EdDSA (RFC 8037), typ vivodepot-antwort+jwt",
+      "herausgeber": "Vivodepot",
+      "quelle": {
+        "url": "https://vivodepot.de/",
+        "abgerufen": "2026-11-30"
+      },
+      "lizenz": {
+        "status": "geprueft",
+        "text": "Eigenes Format von Vivodepot (EUPL-1.2 wie das Repo)."
+      },
+      "richtung": [
+        "schreiben",
+        "lesen"
+      ],
+      "bereich": "querschnitt",
+      "status": "kein-standard-vorhanden",
+      "artefakte": [],
+      "exportwege": [],
+      "importwege": [
+        "vivodepot-antwort-eigen"
+      ],
+      "bezuege": null,
+      "grund": "Die signierte Antwort an eine Stelle (antwortSignieren, Schlüssel je Stelle); der Rahmen JWS ist RFC 7515, der Inhalt eigen. Gelesen wird sie zurück über den Eintrag vivodepot-antwort-eigen, nur mit dem Schlüssel, den das offene Depot für die Stelle selbst ableitet (eigeneAntwortPruefen).",
+      "pruefer": "tests/einlesen-eigene-ausgaben.test.js",
+      "seite": {
+        "name": "{marke}-Antwort an eine Stelle, signiert (JWS)",
+        "herausgeber": "{marke}"
+      }
+    },
+    {
       "id": "vivodepot-vereinbarung-angebot",
       "name": "Vivodepot-Vereinbarungsangebot (Text, auch als QR)",
       "version": "eigenes Textformat mit Präfix VEREINBARUNG_PRAEFIX",
@@ -182,16 +214,23 @@
         "text": "Eigenes Format von Vivodepot (EUPL-1.2 wie das Repo)."
       },
       "richtung": [
-        "schreiben"
+        "schreiben",
+        "lesen"
       ],
       "bereich": "querschnitt",
       "status": "kein-standard-vorhanden",
       "artefakte": [],
       "exportwege": [],
-      "importwege": [],
+      "importwege": [
+        "vivodepot-vereinbarung-bedingung"
+      ],
       "bezuege": null,
-      "grund": "Die Vereinbarung als Begleitdatei (_vereinbarungBegleitdateiSichern über vereinbarungBegleitdaten). Probe: „[Begleitdaten] dieselbe Prüfsumme wie im Protokoll, kein Depot-Feld“. Kein Eintrag in EXPORT_FORMATE, darum bleibt exportwege leer; der Prüfer ist eine eigene Probe, kein Fremdwerkzeug.",
-      "pruefer": "tests/vereinbarung-bedingung-reist-mit.test.js"
+      "grund": "Die Vereinbarung als Begleitdatei (_vereinbarungBegleitdateiSichern über vereinbarungBegleitdaten). Probe: „[Begleitdaten] dieselbe Prüfsumme wie im Protokoll, kein Depot-Feld“. Kein Eintrag in EXPORT_FORMATE, darum bleibt exportwege leer; der Prüfer ist eine eigene Probe, kein Fremdwerkzeug. Gelesen wird sie über den Eintrag vivodepot-vereinbarung-bedingung (Ablage als eigenes Dokument); Probe: tests/einlesen-eigene-ausgaben.test.js.",
+      "pruefer": "tests/vereinbarung-bedingung-reist-mit.test.js",
+      "seite": {
+        "name": "{marke}-Vereinbarung als Begleitdatei (JSON)",
+        "herausgeber": "{marke}"
+      }
     },
     {
       "id": "vivodepot-blackbox",
@@ -282,16 +321,23 @@
         "text": "Eigenes Format von Vivodepot (EUPL-1.2 wie das Repo)."
       },
       "richtung": [
+        "lesen",
         "schreiben"
       ],
       "bereich": "querschnitt",
       "status": "kein-standard-vorhanden",
       "artefakte": [],
       "exportwege": [],
-      "importwege": [],
+      "importwege": [
+        "vivodepot-datensatz"
+      ],
       "bezuege": null,
       "grund": "Der Anlass-Auszug als JSON-Datei (flowAnlassExport schreibt den Datensatz aus anlassAusgaben, also anlassDatensatz). Probe: „[DATENSATZ-ROH·Klasse] kein Datensatz-Ausgang trägt eine zurückgehaltene Angabe — über alle Kennungen, alle Anlässe, alle eingebauten Exporte“. Kein Eintrag in EXPORT_FORMATE, darum bleibt exportwege leer; der Prüfer ist eine eigene Probe, kein Fremdwerkzeug.",
-      "pruefer": "tests/datensatz-roh-zurueckhaltung.test.js"
+      "pruefer": "tests/datensatz-roh-zurueckhaltung.test.js",
+      "seite": {
+        "name": "{marke}-Anlass-Auszug (JSON)",
+        "herausgeber": "{marke}"
+      }
     },
     {
       "id": "vivodepot-vorsorgedokument-html",
@@ -328,8 +374,8 @@
         "abgerufen": "2026-10-14"
       },
       "lizenz": {
-        "status": "genehmigung-noetig",
-        "text": "Wie fim-leistungsschema (tools/standards-register/xml-xsd.json): für die Inhalte der FIM-Bausteine ist keine Lizenz ausgewiesen. Schema-Struktur und Feldnamen stehen nur im eingelassenen Format-Modul und im gepinnten JSON-Schema außerhalb des Repos (U2-ADR-456, U2-ADR-465). Der Prüfer Ajv ist MIT (node_modules/ajv/LICENSE)."
+        "status": "geprueft",
+        "text": "Wie fim-leistungsschema (tools/standards-register/xml-xsd.json): Jeder darf die Inhalte der FIM-Bausteine nutzen (Auskunft der FITKO vom 04.11.2026; U2-ADR-456 und U2-ADR-465, Nachträge vom 08.11.2026). Der Prüfer Ajv ist MIT (node_modules/ajv/LICENSE)."
       },
       "richtung": [
         "schreiben"

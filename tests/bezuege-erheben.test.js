@@ -138,9 +138,32 @@ test('[Bezüge·FIM·Rot-Beweis] falsche Fassung, falscher Status, nicht feste F
 test('[Bezüge·FIM] mit belegter fimNamenFreigabe darf ein Name stehen — der Wächter hält nur, solange die Freigabe fehlt', () => {
   const e = fixture();
   e.tabelle = kopie(e.tabelle);
-  e.tabelle.zeilen.find((z) => z.ziel === 'F99000001').name = 'erfundener Feldname';
-  e.tabelle.fimNamenFreigabe = { datum: '2026-10-14', beleg: 'Entscheidungsblatt, Zeile der Zustimmung' };
+  e.tabelle.zeilen.find((z) => z.ziel === 'F99000001').name = 'Probefeld';
+  e.tabelle.fimNamenFreigabe = { datum: '2026-10-14', beleg: 'erfundener Beleg' };
   assert.deepEqual(B.erheben(e).befunde, []);
+});
+
+test('[Bezüge·FIM·Name] der Name kommt aus der gepinnten Quelle und wird eingetragen', () => {
+  const e = fixture();
+  e.tabelle = kopie(e.tabelle);
+  const r = B.erheben(e);
+  assert.equal(r.datensaetze['fim-probe'].elemente.F99000001.name, 'Probefeld');
+  assert.equal(B.namenEintragen(e.tabelle, r.datensaetze), 1);
+  assert.equal(e.tabelle.zeilen.find((z) => z.ziel === 'F99000001').name, 'Probefeld');
+  assert.equal(B.namenEintragen(e.tabelle, r.datensaetze), 0);
+  const x = '<a:datenfeld><a:identifikation><a:id>F1</a:id><a:version>1</a:version></a:identifikation><a:name>A &amp; B</a:name></a:datenfeld>';
+  assert.equal(B.xdfElemente(x).elemente.F1.name, 'A & B');
+});
+
+// Rot-Beweis: ein abweichender Name und ein fehlender Name sind je ein Befund, sobald die Nutzung belegt ist.
+test('[Bezüge·FIM·Name·Rot-Beweis] abweichender und fehlender Name werden gemeldet', () => {
+  const e = fixture();
+  e.tabelle = kopie(e.tabelle);
+  e.tabelle.fimNamenFreigabe = { datum: '2026-10-14', beleg: 'erfundener Beleg' };
+  const z = e.tabelle.zeilen.find((y) => y.ziel === 'F99000001');
+  assert.deepEqual(B.erheben(e).befunde.map((b) => b.art), ['name-fehlt']);
+  z.name = 'Anderer Name';
+  assert.deepEqual(B.erheben(e).befunde.map((b) => b.art), ['name-weicht-ab']);
 });
 
 test('[Bezüge·FIM·echt] bereiche/bezuege.json: keine FIM-Zeile trägt einen Namen, solange fimNamenFreigabe leer ist; jede FIM-Zeile hat Fassung und Status', () => {
@@ -151,6 +174,7 @@ test('[Bezüge·FIM·echt] bereiche/bezuege.json: keine FIM-Zeile trägt einen N
   const gepinnt = new Map(lock.quellen.find((q) => q.datensatz === 'fim-baukasten').dateien.map((d) => [d.kennung, d]));
   for (const z of fim) {
     if (!(tabelle.fimNamenFreigabe && tabelle.fimNamenFreigabe.beleg)) assert.ok(!z.name, z.kennung + ' trägt einen Namen ohne Freigabe');
+    else assert.ok(z.name, z.kennung + ' trägt keinen Namen');
     const d = gepinnt.get(z.ziel);
     assert.ok(d, z.ziel + ' ist nicht gepinnt');
     assert.equal(z.fassung, d.fassung, z.kennung + ': Fassung');

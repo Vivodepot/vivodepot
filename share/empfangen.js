@@ -157,6 +157,9 @@ function spracheSetzen(neu) {
   });
   btnDe.setAttribute('aria-pressed', String(neu === 'de'));
   btnEn.setAttribute('aria-pressed', String(neu === 'en'));
+  // Die gewählte Sprache trägt den Hauptknopf, die andere den Nebenknopf (Formatvorlagen, wie in der Lese-App).
+  btnDe.className = neu === 'de' ? 'vd-knopf--haupt' : 'vd-knopf--neben';
+  btnEn.className = neu === 'en' ? 'vd-knopf--haupt' : 'vd-knopf--neben';
   if (teile) befundZeigen();
   if (klartext) ergebnisZeigen();
   if (auftrag) auftragZeigen();
@@ -361,6 +364,25 @@ function binaerDatei(bytes) {
   return { inhalt, typ, endung: BINAER_ENDUNGEN[typ] };
 }
 
+/* Der Name der gespeicherten Datei (30.11.2026). Ein signiertes Modul-Bündel aus dem Studio (application/json mit
+   modulSignaturJws und providerCredentialJws, U2-ADR-499) heißt nach Modultyp und Herkunft aus der Nutzlast der Modulsignatur,
+   damit es als Modul erkennbar ist. Der Name ist nur Anzeige, geprüft wird erst beim Einlass in der Anwendung; er trägt nur
+   [a-z0-9-]. Alles andere bleibt bei freigabe-<Datum>. Probe: „[SHL·Abholseite·Modul]“. */
+function freigabeDateiname(binaer, datum) {
+  const rest = 'freigabe-' + datum + '.' + binaer.endung;
+  if (binaer.typ !== 'application/json') return rest;
+  let b, n;
+  try { b = JSON.parse(new TextDecoder().decode(binaer.inhalt)); } catch (e) { return rest; }
+  if (!b || typeof b !== 'object' || typeof b.modulSignaturJws !== 'string' || typeof b.providerCredentialJws !== 'string') return rest;
+  try {
+    const teil = b.modulSignaturJws.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    n = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(teil + '='.repeat((4 - (teil.length % 4)) % 4)), (c) => c.charCodeAt(0))));
+  } catch (e) { n = null; }
+  const sicher = (x) => String(typeof x === 'string' ? x : '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  const teile = n && typeof n === 'object' ? [sicher(n.modulTyp), sicher(n.herkunft)].filter(Boolean) : [];
+  return 'vivodepot-modul-' + (teile.length ? teile.join('-') : datum) + '.json';
+}
+
 function ergebnisZeigen() {
   /* Das Manifest sichtbar hinschreiben, nicht nur zum Speichern anbieten. Für die Bürgerin
      ist es Transparenz: sie sieht, was der fremde Server geantwortet hat. In einem
@@ -430,7 +452,7 @@ speichernKnopf.addEventListener('click', () => {
   if (!klartext) return;
   const binaer = binaerDatei(klartext);
   if (binaer) {
-    dateiGeben(binaer.inhalt, 'freigabe-' + new Date().toISOString().slice(0, 10) + '.' + binaer.endung, binaer.typ);
+    dateiGeben(binaer.inhalt, freigabeDateiname(binaer, new Date().toISOString().slice(0, 10)), binaer.typ);
     return;
   }
   dateiGeben(klartext, 'freigabe-' + new Date().toISOString().slice(0, 10) + '.json',
@@ -484,7 +506,7 @@ function auftragZeigen() {
   zeile(liste, t().feld.weg, istDirektweg(auftrag) ? t()['auftrag-weg-direkt'] : t().weg.manifest);
   document.getElementById('auftrag').hidden = false;
   // Im Auftragsmodus gibt es kein Einfügefeld und keinen Hinweis dazu: kein zweiter Weg daneben.
-  linkEingabe.closest('.kasten').hidden = true;
+  linkEingabe.closest('.vd-karte').hidden = true;
   document.querySelector('[data-t="nicht-klicken"]').hidden = true;
 }
 
@@ -502,7 +524,7 @@ async function auftragAusfuehren() {
     auftrag.quelle.postMessage({ typ: 'vd-shl-geholt', fassung: 1, id: auftrag.id, jwe },
       auftrag.herkunft && auftrag.herkunft !== 'null' ? auftrag.herkunft : '*');
     meldung.textContent = t()['auftrag-fertig'];
-    meldung.className = 'hinweis';
+    meldung.className = 'vd-hinweis';
     knopf.hidden = true;
     document.getElementById('auftrag-datei-knopf').hidden = false;
   } catch (e) {

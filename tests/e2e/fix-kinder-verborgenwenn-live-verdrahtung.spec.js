@@ -32,7 +32,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
 const { dialogAbbrechen } = require('./durchklick-abnahme-helpers.js');
-const { oeffneApp, depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers.js');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers.js');
 
 test('[U2-ADR-202 · Sichtbarkeit] die Kinder-Liste blendet den jeweils anderen Zweig live um, nicht erst nach dem Neu-Öffnen', async ({ page }) => {
   await oeffneApp(page);

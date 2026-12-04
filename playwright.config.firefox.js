@@ -18,6 +18,8 @@
    `npx playwright test --config=playwright.config.firefox.js`.
    ════════════════════════════════════════════════════════════════════════ */
 const { defineConfig, devices } = require('@playwright/test');
+// Kein Browser-Lauf ohne Suite-Platz außerhalb von CI (Befund BELEG-E2E-OHNE-PLATZEINTRAG) — s. tools/lib/e2e-platz-sperre.js.
+require('./tools/lib/e2e-platz-sperre.js').sperren();
 // U2-ADR-470: geschriebene HTML-Kopien (Rot-Beweise) tragen die passenden CSP-Hashes — s. tools/lib/csp-beim-schreiben.js.
 require('./tools/lib/csp-beim-schreiben.js').einhaengen();
 const path = require('node:path');

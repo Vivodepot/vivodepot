@@ -9,7 +9,7 @@
    „Mein Depot“ behält ihren eigenen Punkt; daneben einzeilig „● <Name>“ im Ton, nur „Geöffnet:“ entfällt, ein langer Name endet auf „…“.
    Nachtrag GL 05.11.2026 (2): Bleibt vom Namen nur ein Rest wie „So…“ (360 px), steht nur der Tonpunkt; der volle Name als title. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 const PW = 'e2e-passwort-123';
 

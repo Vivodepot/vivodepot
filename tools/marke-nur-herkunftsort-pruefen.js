@@ -144,6 +144,9 @@ function klassifizieren(eintrag) {
   if (datei === 'vivodepot-lesen.html' && /const URHEBER_LESEN\b/.test(kontext)) {
     return 'Herkunftsort der Lese-App — die Urheberin (Konstante URHEBER_LESEN, Fuß der Hilfe-Sicht, Anker data-herkunftsort); Name, kein Satz, nicht im Textsatz (tests/lese-app-herkunftsort.test.js).';
   }
+  if (/const VORLAGEN_HINWEIS\b|LicenseRef-Vivodepot-Vorlagen|© Vivodepot GmbH|Vivodepot GmbH (stammt|erlaubt|\.)|originates from Vivodepot GmbH|consent of Vivodepot GmbH|permits Vivodepot GmbH|der Vivodepot GmbH|Vivodepot Pro (gibt|may|only)/.test(kontext)) {
+    return 'Lizenzhinweis der Vorlagen (U2-ADR-514) — Kennung LicenseRef-Vivodepot-Vorlagen und Rechteinhaberin im freigegebenen Wortlaut, DAUERHAFTE Region VORLAGEN-HINWEIS (tools/vorlagen-hinweis.json), in Kern und Lese-App byte-gleich; Name der Rechteinhaberin, nie brandbar (tests/vorlagen-hinweis.test.js).';
+  }
   if (/const HERKUNFTSORT_ANGABEN\b|name: 'Vivodepot GmbH', marke: 'Vivodepot'/.test(kontext)) {
     return 'Herkunftsort — der erzeugte Block HERKUNFTSORT_ANGABEN (tools/herkunftsort-angaben.json): Name und Marke der Urheberin, DAUERHAFTE Region, in Kern und Lese-App byte-gleich (34.7, eine Quelle); ersetzt die Klartexte in den Sprachmodulen.';
   }

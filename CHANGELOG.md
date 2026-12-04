@@ -19,6 +19,58 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1077] – 2026-12-02
+
+### Hinzugefügt
+- Medikation: Die laufende Medikation steht in einer eigenen Rubrik als Liste mit Medikament, Stärke und Zeitpunkt. Eine eingetragene Stärke steht im Export nach HL7 FHIR IPS. Die Lese-App zeigt die Medikation als eigene Karte direkt nach „Im Notfall“.
+- Patientenkurzakte: Die Suche findet „Patientenkurzakte“ als Anlass; ein Feldtreffer springt direkt zum Feld. Beim Herausgeben nennt die Patientenkurzakte die Angaben zur Identität (Name, Geburtsdatum), zeigt, was nicht dabei ist, und bietet an, es doch mitzugeben.
+- Über-Seite: Ein neuer Abschnitt „Nachweise“ nennt als ersten Eintrag das xShare Industry Label in Silber.
+
+### Geändert
+- Fenster: Am Handy öffnet jedes Fenster als Blatt von unten.
+- Entfernen: Der Knopf „Entfernen“ in den Zeilen von Unterlagen, Mappe und Einträgen steht in Warnfarbe am rechten Zeilenrand. Fragt Vivodepot vor einem unumkehrbaren Entfernen nach, ist „Abbrechen“ dort der Hauptknopf.
+- Felder: Kästchen und Auswahlknöpfe tragen die Farbe des Erscheinungsbilds. Der Schalter „auch im Druck“ steht als eigene Zeile unter der Angabe. Am Handy trennt die Bereichsliste lange Wörter nach Silben.
+- Studio: Jeder Text des Studios kommt aus einem Sprachmodul.
+
+### Behoben
+- Ein Sichern ohne Eingabe ändert die Herkunft der Angaben nicht.
+- In der englischen Fassung tragen Dateinamen kein deutsches Wort mehr.
+
+## [v1.0.1076] – 2026-12-02
+
+### Hinzugefügt
+- Ausgaben in drei Wegen: ISiK, die KBV-Patientenkurzakte, das Gesprächsblatt, die Registry-Formate und der Widerruf führen jetzt in dieselbe Wahl wie die Gesundheitsausgabe: die Datei im anwendbaren Standard, das PDF mit der Datenfassung als Anhang und der Link mit QR-Code. Die Patientenkurzakte steht als PDF in der Ausgabewahl. Für die Patientenkurzakte bietet die Übersicht die sensiblen Pflichtangaben zum Anhaken an: Versichertennummer, Geschlecht und Anschrift des Ablageorts; Sie haken an, was mitgeht. vCard und ICS gibt es auch als PDF.
+- Eingelesene medizinische Dokumente: Ein eingelesenes FHIR-Dokument in der Mappe hat den Knopf „Als PDF“. Im PDF steht alles, was die Ansicht zeigt.
+- Einlesen aus PDF: Trägt eine PDF eine eingebettete Datei in einem Einlese-Format, liest Vivodepot sie wie die Datei selbst ein und legt die PDF zusätzlich als Dokument ab. Bringt ein Datensatz Personen mit, wählen Sie je Person, ob ein vorhandener Eintrag gemeint ist oder ein neuer entsteht.
+- PDF-Ausgaben: Jede PDF-Ausgabe der App ist eine Archivfassung (PDF/A). Bereichs- und Gesamt-PDF tragen die Datei im anwendbaren Standard und die Datenfassung als Anhang; eine eigene Seite zeigt, was eingebettet ist.
+- Impfungen: Eine eingetragene Impfung steht im Export nach HL7 FHIR IPS.
+- Geschlecht im Personenregister nach den amtlichen Werten der Codeliste aus XPersonenstand, mit dem neuen Wert „im Register ohne Geschlechtseintrag“. Das Feld ist sensibel und geht nur mit Freigabe hinaus.
+- Haustiere: Jedes Tier hat ein Feld „Chipnummer“.
+- Dokumente: „Dokument hinzufügen“ bietet die Wege und „An Prüfung erinnern“ im Rhythmus jedes Jahr, alle 3 oder alle 10 Jahre. Die Dokumentliste zeigt Symbol, Kurzangaben und Kacheln; zwischen den Dokumenten führt eine eigene Navigation.
+- Übergabe: Eine Freigabe lässt sich zurücknehmen, solange die Stelle sie noch nicht abgerufen hat.
+- Vorlagen: Vorlagen stehen nach Anlass geordnet, darin nach Herausgeber; jeder Anlass hat eine eigene Zwischenüberschrift.
+- Lese-App: Eine geöffnete Antwort lässt sich als PDF sichern und als QR-Serie zeigen.
+- Studio: Eine eingegangene Antwort lässt sich als Datei (HL7 FHIR QuestionnaireResponse) und als PDF speichern und als QR zeigen. Module gehen als Antragsdatei an die Signierstelle, als Datei, PDF und QR-Code. Eine Anfrage, die nicht in einen QR-Code passt, erscheint als Serie „Teil i von n“, dazu gibt es einen Aushang als PDF.
+
+### Geändert
+- Bereiche: Die Angaben aus „Vermögen und Einkommen“ stehen jetzt bei „Wohnen & Eigentum“, „Finanzen & Zahlungen“ und „Bildung & Beruf“. Beim Öffnen zieht jedes Depot um; jede Angabe kommt an ihrem neuen Ort an.
+- Pro: Der Bereich Betrieb ist in eigene Bereiche geteilt, mit einem Vertretungsplan samt Erreichbarkeit. Ein bestehendes Depot zeigt jede Angabe an ihrem neuen Ort.
+- Herkunft je Eintrag: Bei Allergien, Dauermedikation und Diagnosen trägt jeder Eintrag seine eigene Herkunft. Ein selbst ergänzter Eintrag neben eingelesenen bleibt als eigene Angabe erkennbar.
+- Gestaltung: Die Bereichsseite zeigt ihre Abschnitte mit Stand in der Seitenleiste. Am Rechner haben Knöpfe und Navigationszeilen ein festes, kompaktes Maß; am Handy bleibt jede Trefferfläche groß genug für den Finger. Auswahlfelder sehen aus wie Freitextfelder.
+- Nachtmodus: Die Schrift ist etwas heller; die grauen Beispieltexte in leeren Feldern lesen sich dadurch gut. Leere Kästchen stehen auf der dunklen Feldfläche.
+- Texte: Überschriften, Beschriftungen, Feldfragen und Knöpfe sind sachlich und in gängigen Begriffen formuliert, auf Deutsch und Englisch. Wo „Werte“ eine Angabe meinte, steht jetzt „Daten“ oder „Angaben“.
+- Depot anlegen: Wer den Schritt mit dem Wiederherstellungs-Code verlässt, ohne den Code abzutippen, liest danach, dass noch kein Code eingerichtet ist und was das bei einem vergessenen Passwort heißt. Ein Passwort-Vorschlag enthält kein Wort zweimal.
+- Lese-App: Formate, Tag- und Nachtansicht und die Sprachwahl folgen den Modulen. Die Seitenleiste zeigt lange Bereichsnamen.
+
+### Behoben
+- Der Dialog „Freigabe-Link einlesen“ schließt nach dem Empfang.
+- Das Lösch-Fenster eines geteilten Eintrags bietet an, die Freigabe zurückzunehmen.
+- Der gedruckte Fuß der KI-Verfügung trägt den Formhinweis statt „Anlage zu einem Testament“.
+- Ein Blatt druckt eine geschützte Angabe nur, wenn Sie sie mit „auch im Druck“ freigeben, und nennt vor dem Druck die Zahl der Angaben, die nicht gedruckt werden.
+- Pro zeigt Knöpfe nur für Vorsorge-Dokumente, die Pro enthält.
+- Die Lese-App zeigt das Personenregister einer englischen Datei auf Englisch.
+- Im Studio bricht ein langer Feldname um.
+
 ## [v1.0.1074] – 2026-11-27
 
 ### Hinzugefügt

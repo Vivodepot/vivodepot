@@ -40,7 +40,7 @@ zu schreiben und ohne ältere Vorlagen auszusperren?
    Angabe oder ist sie unbekannt, lädt die Vorlage und die Import-Vorschau sagt sichtbar „Lizenz der Vorlage nicht erkannt“. Eine
    erkannte Angabe nennt Kennung und Rechteinhaber. Abweisen ist Sache der Signierstelle: Sie nimmt keine unbekannte Kennung an.
 6. **Dateikopf** (Teil 2): Quelle und alle Produkte tragen denselben Kopf, `EUPL-1.2 AND LicenseRef-Vivodepot-Vorlagen`, mit einer
-   Zeile, die abgrenzt, welche Regionen dem Hinweis folgen; im öffentlichen Stand sind diese Regionen leer. Der Wortlaut des Hinweises
+   Zeile, die abgrenzt, welche Regionen dem Hinweis folgen; diese Regionen können im öffentlichen Stand Vorlagentext tragen; er folgt auch dort dem Hinweis. Der Wortlaut des Hinweises
    steht in der Datei, die nichts nachlädt.
 
 ## Folgen

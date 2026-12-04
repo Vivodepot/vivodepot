@@ -90,7 +90,7 @@ function fundstelleAus(v) {
 /* Die Prüfung. `opts`:
      regeln                — der Inhalt von docs/pruefregeln/pruefregeln.json
      regelnFingerabdruck   — SHA-256 der Regeldatei, vom Aufrufer gerechnet (diese Datei liest sie nicht)
-     kern                  — { fassung, fingerabdruck, registerTypen, nurGeprueft, einlassen(modul), registerPruefen(typ, modul),
+     kern                  — { fassung, fingerabdruck, registerTypen, nurGeprueft, einlassen(modul, alsSigniert), registerPruefen(typ, modul),
                                designPruefen(modul), vorlagePruefen(vorlage), anfragePruefen(anfrage) }
      schemaPruefen         — optional: (art, dokument) → null (nicht geprüft) | [] | [{ fundstelle, text }]
      fingerabdruck         — optional: (dokument) → Zeichenkette
@@ -175,13 +175,19 @@ function pruefeEinreichung(dokument, opts) {
     if (typeof kern.einlassen !== 'function') return fehlt(art);
     let r = kern.einlassen(modul);
     if (!r || typeof r !== 'object' || typeof r.angenommen !== 'boolean') return unerwartet(art);
-    /* Ein Register, das nur signierte Module einlässt: die Form wird trotzdem geprüft, der Hinweis steht daneben. */
+    /* Die Bürger-App lässt Module nur mit geprüfter Signatur ein (seit 29.11.2026 jedes Register): die Form wird trotzdem
+       geprüft, auf dem Weg, den ein signiertes Modul nimmt, der Hinweis steht daneben. Ohne diesen Weg die reine Registerprüfung. */
     if (!r.angenommen && r.grund === 'nur-signiert-erlaubt') {
       zeile('allgemein.nur-signiert-erlaubt');
-      if (typeof kern.registerPruefen !== 'function') return fehlt(art);
-      const p = kern.registerPruefen(art, modul);
-      if (!p || typeof p !== 'object' || typeof p.gueltig !== 'boolean') return unerwartet(art);
-      r = { angenommen: p.gueltig, grund: p.grund, verworfene: p.verworfene || [] };
+      const s = kern.einlassen(modul, true);
+      if (s && typeof s === 'object' && typeof s.angenommen === 'boolean' && s.grund !== 'nur-signiert-erlaubt') {
+        r = s;
+      } else {
+        if (typeof kern.registerPruefen !== 'function') return fehlt(art);
+        const p = kern.registerPruefen(art, modul);
+        if (!p || typeof p !== 'object' || typeof p.gueltig !== 'boolean') return unerwartet(art);
+        r = { angenommen: p.gueltig, grund: p.grund, verworfene: p.verworfene || [] };
+      }
     }
     verworfene(art, r.verworfene, 'modulEinlassen');
     if (!r.angenommen) {

@@ -107,6 +107,13 @@
         "toolbarHinweis": {
           "type": "string"
         },
+        "leereFragen": {
+          "description": "`sammeln`: der Auszug druckt nur beantwortete Fragen und nennt die übrigen gesammelt am Ende.",
+          "type": "string",
+          "enum": [
+            "sammeln"
+          ]
+        },
         "karte": {
           "$ref": "#/$defs/karte"
         }

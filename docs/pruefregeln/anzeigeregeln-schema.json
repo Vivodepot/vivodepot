@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/anzeigeregeln-schema.json",
+  "title": "Vivodepot Anzeigeregeln",
+  "description": "Die Regeln, nach denen die Bürger-App Vorlagen verschiedener Herausgeber anzeigt und ordnet. Maßstab ist die App; jede Regel nennt die Stelle, die sie umsetzt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "fassung", "stand", "grundsatz", "massstab", "geltung", "regeln", "grenzen"],
+  "$defs": {
+    "text": { "type": "object", "additionalProperties": false, "required": ["de", "en"], "properties": { "de": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } } }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "vivodepot-anzeigeregeln" },
+    "fassung": { "type": "integer", "minimum": 1 },
+    "stand": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "grundsatz": { "$ref": "#/$defs/text" },
+    "massstab": { "$ref": "#/$defs/text" },
+    "geltung": { "$ref": "#/$defs/text" },
+    "grenzen": { "$ref": "#/$defs/text" },
+    "regeln": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["kennung", "satz", "stelle"],
+        "properties": {
+          "kennung": { "type": "string", "pattern": "^anzeige\\.[a-z][a-z0-9-]*$" },
+          "satz": { "$ref": "#/$defs/text" },
+          "stelle": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

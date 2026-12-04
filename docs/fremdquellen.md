@@ -234,7 +234,7 @@ nächsten Prüfer nicht, WORAUF er achten soll. Ein benannter Anlass tut das.
   - § 1358 (Ehegattennotvertretung): `vivodepot.html:5357,7537,8051` (u. a.),
     `vivodepot-lesen.html:1523`
   - § 1782 (Sorgerechtsverfügung): `vivodepot-lesen.html:2466`
-  - § 1814 (gesetzliche Betreuung): `vivodepot-lesen.html:1521,1522,2120,2458`
+  - § 1814 (rechtliche Betreuung): `vivodepot-lesen.html:1521,1522,2120,2458`
   - § 1829 (Gesundheitssorge, ärztliche Eingriffe): `vivodepot-lesen.html:2146`
   - § 1831 (freiheitsentziehende Unterbringung/Maßnahmen): `vivodepot-lesen.html:2152,2155`
   - § 1832 (ärztliche Zwangsmaßnahmen): `vivodepot-lesen.html:2158,2161`

@@ -19,7 +19,7 @@
    klicken (UI-Klick), Verschwinden belegen.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { inLeisteKlicken, oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { inLeisteKlicken, oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
 test('Ereignis-Achse: Familienstandswechsel markiert die Vollmacht, „Bleibt, wie es ist" nimmt den Anlass wieder', async ({ page }) => {
   const fehler = [];

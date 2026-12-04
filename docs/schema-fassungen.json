@@ -82,6 +82,25 @@
      "blob": "d25ac9dac44e303c15f0b295d04cd45bd8df5541",
      "shaKanon": "c8bbb78196d27ef81547146a79b1c67b32db7633cd08b3d7c5e621d32be6039c",
      "shaAusgeliefert": "68b3dc335c1511ff311dee248ddfa676332b8d989ee139c0e5068ba98a53ab01"
+    },
+    {
+     "n": 6,
+     "adresse": "https://vivodepot.de/schemas/antwort/6.json",
+     "blob": "83ef66edaae121f83352f29858be17afbfb921a7",
+     "shaKanon": "f1741052b440f281aacd5c89621777b5b6750081f9a891a6cf49aed8509f4217",
+     "shaAusgeliefert": "011360bd7dd9753da56f3a81d7e794cea84c0011f179191bb839149eac1ffd72"
+    }
+   ]
+  },
+  "anzeigeregeln": {
+   "adresse": "https://vivodepot.de/schemas/anzeigeregeln-schema.json",
+   "fassungen": [
+    {
+     "n": 1,
+     "adresse": "https://vivodepot.de/schemas/anzeigeregeln/1.json",
+     "blob": "e2fab9633b81588967c2e91d90aa888544911434",
+     "shaKanon": "315dd001456bfcb6e9d506963a46bb46689febdcf098d2fec13e7567302b74da",
+     "shaAusgeliefert": "e628cf5c15762dcba71d7bcf90ed748d053c7745bf11f3e229afbfc3527a5e11"
     }
    ]
   },
@@ -106,6 +125,13 @@
      "blob": "7a107992ec0bbcca04e2899311fdb2e4633ec3bb",
      "shaKanon": "3ebe1edb6c162c44555329c9b2aed680b900fd90e015d154742a007f243b50f3",
      "shaAusgeliefert": "b3c384506f2bd23066712e7cabafb39cb340c040d09e48e54ad08f3163e66d09"
+    },
+    {
+     "n": 2,
+     "adresse": "https://vivodepot.de/schemas/bereich-modul/2.json",
+     "blob": "796317262328f1ff44ec39c06d605b327f776a36",
+     "shaKanon": "01a805d3c8455edbab8e983659ebd6fc4d25b8b608f0ffa2a479f179749263b5",
+     "shaAusgeliefert": "d1334e2d9d627e34cf246e17c584d25429849c0491be909a4378de8e10dce062"
     }
    ]
   },
@@ -177,6 +203,20 @@
      "blob": "fd8c6f99c143c411548bf41a1a69868f76df8fe5",
      "shaKanon": "4dbc84f59e9d46f856003b93afcd7fc7c9e351c3f0507a09b187db6716bb41d6",
      "shaAusgeliefert": "134626baff3fa467494e2f50555c006b6aaea4e18fbbd74463f32fffadecf4d1"
+    },
+    {
+     "n": 5,
+     "adresse": "https://vivodepot.de/schemas/design-modul/5.json",
+     "blob": "141d50375a4d2940b358acec47dd0fea146b597f",
+     "shaKanon": "f590a6cf29f1dffbf22357df8258e6e2825b67357fd0fb3a5454467223d4a57b",
+     "shaAusgeliefert": "9e29eecef6fce3a9df7d9411c9033f067f4e791d82cf2e2fea4e644dcfcb3703"
+    },
+    {
+     "n": 6,
+     "adresse": "https://vivodepot.de/schemas/design-modul/6.json",
+     "blob": "fb1915ab839ac2c77af8fe96e58304c2cc6a6f54",
+     "shaKanon": "b1df312c3a1a6d3af42c2978f9fcbb777ddddd3cd1245e485d750df898eaa585",
+     "shaAusgeliefert": "c797c50a3ba1b0f0b8d0124d904d39334c0eac5188d05bbfd9e380ac88c306e5"
     }
    ]
   },
@@ -293,6 +333,20 @@
      "blob": "5d2d6099aa006c41647e366b10a7f59bbe3b1950",
      "shaKanon": "ce734226403d1f8f4f0e186d01a58af7838919d9e486e65e6d5cd3c1abc1210b",
      "shaAusgeliefert": "6afdc01176c003b248d9fe5de0a0ddac1d6c8915676dc5fe35e1830e1faa9e0d"
+    },
+    {
+     "n": 9,
+     "adresse": "https://vivodepot.de/schemas/format-modul/9.json",
+     "blob": "cd257dc4714d401bf3bc3d2d4d3b5dd98aaa5c17",
+     "shaKanon": "f9e11c0401f999e30e5467487e025b398c82e842fe4cbccf2b378a60feecc4ca",
+     "shaAusgeliefert": "a24bcdd19a59d737942d1f7ec204c7d7b92d026d391e47c51b044328b2ac74a6"
+    },
+    {
+     "n": 10,
+     "adresse": "https://vivodepot.de/schemas/format-modul/10.json",
+     "blob": "d42f0193bd76e87dbbf50381e0509929c3a7ab75",
+     "shaKanon": "84a3b5e90ba7e2165d01ef5fbfa3fd0bf279aec800ce24336870f82c3f226020",
+     "shaAusgeliefert": "0f0a62a04112d4963a07fa7f4ece71701501f9e9f2f621b16a673ae20d18139b"
     }
    ]
   },
@@ -324,6 +378,13 @@
      "blob": "562fcf9f61eedc420168880665f6177871ea86b8",
      "shaKanon": "60ee658943a9c70237f2657f9d5a7c5aaa7ddc18a61e7f11e3e1c6bc28137e95",
      "shaAusgeliefert": "6dc921d96b45d68db56e385d1408a170f1b955e21c6b783e7f5c349f9569879e"
+    },
+    {
+     "n": 3,
+     "adresse": "https://vivodepot.de/schemas/logik-modul/3.json",
+     "blob": "76c2b5e6bb0e1d1da2931177a2ab61eb765b69c2",
+     "shaKanon": "c514b864366705e61bae288d9e97020d5f428fbafbe46ceb2e1238fb6f05d3ca",
+     "shaAusgeliefert": "5e65ecb24542e87c2251a2b8a75b7cd03dd87ddf18de93d1f0e5a42d86555b62"
     }
    ]
   },
@@ -409,6 +470,13 @@
      "blob": "ad8961d363a73a96f56fbc578e8e8c8975943857",
      "shaKanon": "9a59bbf639ba6fc587c27e50ca2d61af7bed68a0fa722b8845a9d32de59ead74",
      "shaAusgeliefert": "fdc7bf66fac1f398105260f8509432292483c7b6876c7d5cb3050e4efebcb7ae"
+    },
+    {
+     "n": 9,
+     "adresse": "https://vivodepot.de/schemas/rechtsraum-modul/9.json",
+     "blob": "19ec9826a0ba99d4bc0086e398f614ee207727aa",
+     "shaKanon": "0653538eb30779101f504c99830a1e74f466768b4dc70fda09e3b1b699a4f670",
+     "shaAusgeliefert": "897a8d1d47f6f363e1809af293ef1fa7bbe209250744f8625394d077691592b7"
     }
    ]
   },
@@ -480,6 +548,20 @@
      "blob": "4d4e23e3abee7acd2018892292f91cde7f7d5c5c",
      "shaKanon": "52eebd867cc70e8853b0e2556570d51721e0d418c762f453f1f7470c5e66e34a",
      "shaAusgeliefert": "8ae0d509c1ca3e51bedf703d42c36d092a3b318c1027937d4bc690f19596b5e3"
+    },
+    {
+     "n": 7,
+     "adresse": "https://vivodepot.de/schemas/submission/7.json",
+     "blob": "6234090c7c1cde7a2eb00207c6127d91125d516e",
+     "shaKanon": "c03cb48f41bfa891c124002967f09620121f88951edab805aaaa57b1231def22",
+     "shaAusgeliefert": "45652d3e5eae036bed8b13ce8db291e1538ea8cda9f02e50ae9579572c375a94"
+    },
+    {
+     "n": 8,
+     "adresse": "https://vivodepot.de/schemas/submission/8.json",
+     "blob": "7992530334542de96a14422681549b49e8cb69be",
+     "shaKanon": "1db0fc1cf8906f93ed766f29806c27227e39ff83350394402f371d26657beff9",
+     "shaAusgeliefert": "6553463478c089addd5a8905f2ed6de4114aa65be638ba9227eca843fe2dc981"
     }
    ]
   },
@@ -492,6 +574,13 @@
      "blob": "e089de7db7bb0e5ffed52e38af90bd7afb2345b3",
      "shaKanon": "c628a88301da2ccde2718b2877189c61eb23f7f3d7abf2c9c677b6fc0b5c7d7c",
      "shaAusgeliefert": "0ed0de6413e5dde01474063d05e18b64957ad85e201730ed0724b66439fea633"
+    },
+    {
+     "n": 2,
+     "adresse": "https://vivodepot.de/schemas/textsatz-modul/2.json",
+     "blob": "459ec495a2632a60e5fa8524c8ce5ab6adeaa243",
+     "shaKanon": "21df69fdf894a6abdda87046d7024a2d91a51a1d56dd19ef9a49403f5ee62c98",
+     "shaAusgeliefert": "09108bc9241c4d044dcd69415c6f7b087ced0740d7ac8161ef42af958a1c97e8"
     }
    ]
   },

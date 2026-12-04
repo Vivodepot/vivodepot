@@ -87,6 +87,10 @@ const path = require('node:path');
 const REPO = path.join(__dirname, '..');
 const { ladeKern, webcrypto } = require(path.join(REPO, 'tests', 'load-kern.js'));
 const { ausModulEinlassen } = require(path.join(REPO, 'tools', 'einreichung-auffaelligkeiten-sammeln.js'));
+/* Einlass nur geprüft (29.11.2026): die Ampel prüft vor dem Verteilen, also NACH der Signierstelle. Eine Einreichung ohne deren
+   Vermerk fällt am Einlassweg (`signierstelle-fehlt`) und landet bei mensch-noetig — die richtige Fehlrichtung. Die Fixturen
+   tragen darum den Vermerk der Proben-Signierstelle (tests/helfer/modul-signiert-einlassen.js). */
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require(path.join(REPO, 'tests', 'helfer', 'modul-signiert-einlassen.js'));
 
 const GRENZEN = Object.freeze([
   'keine fachliche Pruefung des Inhalts, keine Aktualitaets-Pruefung der Rechtslage',
@@ -217,7 +221,7 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const FIXTUR_JETZT = '2026-09-04T00:00:00Z';
-const FIXTUR_OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: FIXTUR_JETZT });
+const FIXTUR_OPTS = Object.freeze(Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: FIXTUR_JETZT }, SIGNIERSTELLE_OPTS));
 
 async function _signiertesFixturBuendel(V, anbieterPrivJwk, anbieterPubJwk, anbieterId, modul) {
   const cert = {
@@ -229,7 +233,7 @@ async function _signiertesFixturBuendel(V, anbieterPrivJwk, anbieterPubJwk, anbi
   const providerCredentialJws = await V._signJWS(cert, key, {});
   const anbieterKey = await V._jwsImportSignKey(anbieterPrivJwk);
   const modulSignaturJws = await V._signJWS(modul, anbieterKey, {});
-  return JSON.stringify({ providerCredentialJws, modulSignaturJws });
+  return JSON.stringify(await vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, SENTINEL_PRIVATE_JWK));
 }
 
 /* Zwei Fixturen, wie Auflage 5 verlangt — nicht eine: eine, die sauber durchgeht, eine, die

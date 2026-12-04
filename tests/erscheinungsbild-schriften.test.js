@@ -18,19 +18,19 @@ const { schriftenPrueferAusKern } = require('../tools/lib/schriften-pruefen.js')
 
 const REPO = path.join(__dirname, '..');
 const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const HEUTE = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-heute-modul.json'), 'utf8'));
+const AB_WERK = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
 const FX = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', 'pdf-schrift', n)).toString('base64');
-const mit = (schriften) => [{ roh: Object.assign({}, HEUTE, { schriften }) }];
+const mit = (schriften) => [{ roh: Object.assign({}, AB_WERK, { schriften }) }];
 const backen = (schriften) => () => erscheinungsbildSchriftenVorBacken(KERN, mit(schriften));
-const pdfInter = () => HEUTE.schriften.filter((s) => s.pdf);
-const bild = () => HEUTE.schriften.filter((s) => !s.pdf);
+const pdfInter = () => AB_WERK.schriften.filter((s) => s.pdf);
+const bild = () => AB_WERK.schriften.filter((s) => !s.pdf);
 
-test('das Gerüst trägt keine Schrift; das Erscheinungsbild „heute“ trägt 4 Bildschirm- und 3 PDF-Schnitte und besteht', () => {
+test('das Gerüst trägt keine Schrift; das Erscheinungsbild „Ab Werk“ trägt 4 Bildschirm- und 3 PDF-Schnitte und besteht', () => {
   // Gemessen wird der eigene Code: gelistete Fremdbibliotheken (tools/lib/fremdbibliotheken.js) sind ausgeschnitten (17.11.2026).
   assert.equal(/@font-face|data:font\//.test(require('../tools/lib/html-senken.js').ohneFremdbloecke(KERN)), false);
   assert.equal(bild().length, 4);
   assert.equal(pdfInter().length, 3);
-  assert.doesNotThrow(backen(HEUTE.schriften));
+  assert.doesNotThrow(backen(AB_WERK.schriften));
 });
 
 test('Bildschirm-Schnitte im Modul sind byte-gleich mit den Dateien (ab Werk dieselbe Schrift)', () => {
@@ -42,7 +42,7 @@ test('Bildschirm-Schnitte im Modul sind byte-gleich mit den Dateien (ab Werk die
 
 test('Rot-Beweis Bau-Pflicht: eine Erscheinung ohne PDF-Schrift baut nicht', () => {
   assert.throws(backen(bild()), /pdf-schrift-fehlt/);
-  assert.throws(() => erscheinungsbildSchriftenVorBacken(KERN, [{ roh: Object.assign({}, HEUTE, { schriften: undefined }) }]), /pdf-schrift-fehlt/);
+  assert.throws(() => erscheinungsbildSchriftenVorBacken(KERN, [{ roh: Object.assign({}, AB_WERK, { schriften: undefined }) }]), /pdf-schrift-fehlt/);
 });
 
 test('Rot-Beweis fsType: Bit 1, Bit 8 und Bit 9 lassen den Bau scheitern', () => {

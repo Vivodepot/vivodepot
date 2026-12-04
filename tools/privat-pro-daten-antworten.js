@@ -59,6 +59,8 @@ const AUSNAHMEN = Object.freeze({
   _bereichFremdeMarkeHerkunft: { art: "anzeige", grund: "Anzeige: entscheidet, ob ein Bereich im Rahmen einer fremden Marke erscheint. In Privat stammen die Pro-Bereiche aus der Mitschrift einer fremden Datei, in Pro sind sie eigen; das soll sich unterscheiden." },
   templateAbschnitteHTML: { art: "anzeige", grund: "Anzeige: liefert HTML oder baut DOM; darf zwischen Produkten abweichen." },
   _blattVorschlagZeileHTML: { art: "anzeige", grund: "Anzeige: liefert HTML oder baut DOM; darf zwischen Produkten abweichen." },
+  _regalImBereich: { art: "anzeige", grund: "Anzeige: sagt, ob das Regal der Auszüge in einem Bereich steht. Der Ort folgt aus den Bereichen des Produkts (ein Pro-Produkt ersetzt advanceCare); die Karten bleiben unter „Auszüge und Vorlagen“, kein Wert des Depots ist betroffen." },
+  dokumentHinzufuegenBlattHTML: { art: "anzeige", grund: "Anzeige: baut das Blatt zum Hinzufügen eines Dokuments als HTML (Name, Bereich, Erinnerung); es schreibt nicht und gibt nichts aus dem Depot heraus. Bereichsname und Auswahl folgen den Bereichen des Produkts; darf zwischen Produkten abweichen." },
   dokumentPanelHTML: { art: "anzeige", grund: "Anzeige: liefert HTML oder baut DOM; darf zwischen Produkten abweichen. Gemessen: nur der Aufklapp-Zustand des Panels weicht ab." },
   verdrahteDokumentPanel: { art: "anzeige", grund: "Anzeige: liefert HTML oder baut DOM; darf zwischen Produkten abweichen." },
   logikModulAuszugKartenHTML: { art: "anzeige", grund: "Anzeige: liefert HTML oder baut DOM; darf zwischen Produkten abweichen." },
@@ -74,6 +76,7 @@ const AUSNAHMEN = Object.freeze({
   urheberschaftZeileHTML: { art: "anzeige", grund: "Anzeige: liefert HTML oder baut DOM; darf zwischen Produkten abweichen." },
   oeffneSektor: { art: "anzeige", grund: "Anzeige: navigiert (öffnet einen Bereich oder springt zu einem Feld), liefert keine Daten-Antwort." },
   _sucheOeffneBereich: { art: "anzeige", grund: "Anzeige: navigiert aus der Suche (öffnet einen Bereich und springt zum Abschnitt), liefert keine Daten-Antwort." },
+  _sucheOeffneFeld: { art: "anzeige", grund: "Anzeige: navigiert aus der Suche zum Feld (betreteApp, oeffneSektorFeld), wie _sucheOeffneBereich; ohne offenes Depot öffnet flowDepotAnlegen nur den Anlege-Ablauf, angelegt wird erst nach der Eingabe der Person. Liefert keine Daten-Antwort." },
   oeffneSektorFeld: { art: "anzeige", grund: "Anzeige: navigiert (öffnet einen Bereich oder springt zu einem Feld), liefert keine Daten-Antwort." },
   _vorlageAngabenEinBereich: { art: "anzeige", grund: "Anzeige: weckt einen ruhenden Bereich für die Sitzung und öffnet ihn (26.10.2026); schreibt nicht ins Depot, ändert aber, welche Bereiche angezeigt werden — mitgelaufen erschien das als Schwanken späterer Funktionen." },
   prueftermineSpringeZuFeld: { art: "anzeige", grund: "Anzeige: navigiert (öffnet einen Bereich oder springt zu einem Feld), liefert keine Daten-Antwort." },
@@ -87,6 +90,7 @@ const AUSNAHMEN = Object.freeze({
   sensibelFeldSetzen: { art: "schreibt", grund: "Schreibt in das Depot; ein Aufruf verändert den Stand, den der Vergleich danach liest." },
   _listeOder: { art: "schreibt", grund: "Schreibt in das Depot; ein Aufruf verändert den Stand, den der Vergleich danach liest. Legt die Liste an, wenn sie fehlt." },
   listenEintragHinzufuegen: { art: "schreibt", grund: "Schreibt in das Depot; ein Aufruf verändert den Stand, den der Vergleich danach liest." },
+  listenVorschlaegeUebernehmen: { art: "schreibt", grund: "Schreibt auf Knopfdruck der Person ab-Werk-Vorschläge in eine leere Liste (über listenEintragHinzufuegen); ein Aufruf verändert den Stand, den der Vergleich danach liest." },
   listenEintragAktualisieren: { art: "schreibt", grund: "Schreibt in das Depot; ein Aufruf verändert den Stand, den der Vergleich danach liest." },
   listenEintragEntfernen: { art: "schreibt", grund: "Schreibt in das Depot; ein Aufruf verändert den Stand, den der Vergleich danach liest." },
   listenEintragVerschieben: { art: "schreibt", grund: "Schreibt in das Depot; ein Aufruf verändert den Stand, den der Vergleich danach liest." },
@@ -207,9 +211,10 @@ async function volleDatei(sprache, szenario) {
 /* ── 4. Belegung der Parameter nach Namen ─────────────────────────────── */
 /* Zeitstempel und Zufallskennungen entstehen beim Aufruf, nicht aus der Datei — zwei Kerne, die
    dieselbe Datei gleich behandeln, erzeugen sie trotzdem verschieden. Maskiert wird nur die FORM
-   (ISO-Zeitpunkt mit Uhrzeit, UUID v4); ein Datum ohne Uhrzeit bleibt Datenwert und wird verglichen. */
+   (ISO-Zeitpunkt mit Uhrzeit, UUID v4, auch als URN `urn:uuid:…` wie in einem FHIR-Bündel, das bei jedem Bau neue Kennungen
+   für seine Einträge vergibt); ein Datum ohne Uhrzeit bleibt Datenwert und wird verglichen. */
 const ZEITPUNKT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID = /^(urn:uuid:)?[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function kanonisch(x) {
   const gesehen = new Set();
   const ordne = (v) => {

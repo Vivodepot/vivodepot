@@ -58,11 +58,14 @@ function kernLaden() {
     fingerabdruck: sha256(fs.readFileSync(KERN_PFAD)),
     registerTypen: register.map((r) => r.typ),
     nurGeprueft: register.filter((r) => r.nurGeprueft).map((r) => r.typ),
-    /* Der Einlassweg selbst, in ein leeres Depot, das danach verworfen wird. */
-    einlassen: (modul) => {
+    /* Der Einlassweg selbst, in ein leeres Depot, das danach verworfen wird. `alsSigniert`: derselbe Weg, wie ihn ein Modul mit
+       geprüfter Signatur nimmt (Einlass nur geprüft, 29.11.2026) — die Prüfstelle sieht die Form, die die Bürger-App nach der
+       Signatur prüft, nicht nur die Abweisung des unsignierten Wegs. Die Kennung gilt nur in diesem verworfenen Depot. */
+    einlassen: (modul, alsSigniert) => {
       const depot = V.leeresDepot();
       V.setData(depot);
-      return V.modulEinlassen(JSON.stringify(modul), depot);
+      return alsSigniert ? V.modulEinlassen(JSON.stringify(modul), depot, 'vorab-pruefung/form', null, null)
+        : V.modulEinlassen(JSON.stringify(modul), depot);
     },
     registerPruefen: (typ, modul) => register.find((r) => r.typ === typ).pruefen(JSON.parse(JSON.stringify(modul))),
     designPruefen: typeof V.designModulPruefen === 'function' ? (m) => V.designModulPruefen(JSON.parse(JSON.stringify(m))) : undefined,

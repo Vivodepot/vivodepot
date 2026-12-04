@@ -240,7 +240,7 @@ zustand:   geprüft
 herkunft:  U2-ADR-047-Nachtrag (02.11.2026)
 pruefung:  tests/link-senden-patient-summary.test.js#[Link senden·Patient Summary·Gegenrichtung] nur das andere Feld gewählt: nur dieses steht im Link
 pruefung:  tests/link-senden-patient-summary.test.js#[Link senden·Patient Summary·Wege] dieselbe Verdrahtung wie der Anlass-Auszug: ein Blob, zwei Türen; programmatischer Aufruf nur Datei; Sub-Depot wie der Download
-pruefung:  tests/link-senden-auszug.test.js#[Link senden·Auszug] der Schalter steht seit L1b an; auszugLinkTeile rufen nur die Antwort, der Anlass-Auszug und die Patient Summary
+pruefung:  tests/link-senden-auszug.test.js#[Link senden·Auszug] der Schalter steht seit L1b an; auszugLinkTeile rufen nur die Antwort, der Anlass-Auszug, die Patient Summary und die Demo-Station
 ```
 
 *Bindung nachgetragen 02.11.2026 (Nachtrag 02.11.2026, „Einmal abrufbar“ nur über die Ablage).*

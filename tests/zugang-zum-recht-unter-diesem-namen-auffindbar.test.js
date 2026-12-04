@@ -27,7 +27,7 @@ const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
 
 const LOAD_KERN = path.join(__dirname, 'load-kern.js');
 const VORLAGEN = Object.freeze({
-  'zugang-zum-recht-beratungshilfe': { sektor: 'assets', attr: 'data-zugang-recht-dokument', wort: { de: 'Beratungshilfe', en: 'advisory assistance' } },
+  'zugang-zum-recht-beratungshilfe': { sektor: 'housing', attr: 'data-zugang-recht-dokument', wort: { de: 'Beratungshilfe', en: 'advisory assistance' } },
   'erbschein-vorbereitung': { sektor: 'advanceCare', attr: 'data-erbschein-dokument', wort: { de: 'Erbschein', en: 'certificate of inheritance' } },
 });
 const NAME = Object.freeze({ de: 'Zugang zum Recht', en: 'Access to Justice' });

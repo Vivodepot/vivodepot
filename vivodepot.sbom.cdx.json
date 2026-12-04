@@ -4,7 +4,7 @@
   "specVersion": "1.6",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-11-18T00:00:00Z",
+    "timestamp": "2026-12-02T00:00:00Z",
     "authors": [
       {
         "name": "Vivodepot GmbH"
@@ -81,6 +81,10 @@
         },
         {
           "name": "vivodepot:zusaetzlicher-traeger",
+          "value": "Vivodepot · Lesen (byte-gleiche Kopie)"
+        },
+        {
+          "name": "vivodepot:zusaetzlicher-traeger",
           "value": "Vivodepot Studio (byte-gleiche Kopie)"
         }
       ],
@@ -154,6 +158,10 @@
         {
           "name": "bsi:component:structured",
           "value": "unstructured"
+        },
+        {
+          "name": "vivodepot:zusaetzlicher-traeger",
+          "value": "Vivodepot · Lesen (byte-gleiche Kopie)"
         },
         {
           "name": "vivodepot:zusaetzlicher-traeger",
@@ -441,11 +449,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "4f7efcd637306a8e0d907311b53ec5d12902d0b70f74be8a3f873b8a5e9409c5"
+          "content": "2dcdd8eca7605e8fc101b794a0fac44451400d3636e7b54ca322b4bd3d444c89"
         },
         {
           "alg": "SHA-512",
-          "content": "c51dc98943525c18c6d56b23d0e3cc2be4b703359f63e1e7aef82ce5814142922dc2a6f663b4d0431f693f53a4251453367632266a8848e8b78870f972607a4d"
+          "content": "df61c891822f44fd3be3be1b937dc4780a714e24bec5d59509b41b9b9817d51a62e11386f39135f7e4df246ab5c1c8e3334cae721307643cad9876c3279da1f9"
         }
       ],
       "properties": [
@@ -610,11 +618,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "14bd45e0181ca69077b9e4046c110e5bdd820414a760eab6814837d3014b0636"
+          "content": "768a15aaa0331bda9c9b635b66a1b762e285549cbd616d42a3c9592e9e35167a"
         },
         {
           "alg": "SHA-512",
-          "content": "a0c5ed1cd7f50661d5416d96fec10c78be1682859918dec702cdc0e0dbbaa16682433a424412c2bc2f5b79a43e199767d159ff9cef2c456136ebfd7efa0617c0"
+          "content": "9211b5e1e677d654658c0fd2e6b84c48b863ccee449243039c7cc86091ec177f79d73dff7d480c9baf1f937c2f09f6e50d30512ed2ea404ad16c63ddf91d12a7"
         }
       ],
       "properties": [
@@ -806,11 +814,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "46f6a8f468d71d749b9dc2e249915a018e50aca814edc8c3c170ccbb3074185f"
+          "content": "08fb549b694f723ae819258b4a3ad408cfc63c1de2f3d3b40c812679e312cae6"
         },
         {
           "alg": "SHA-512",
-          "content": "569bf2f4434e5c08792a298f5919d545d3a80c3cef080ff93dd3d1301148b86441e6684308161288f689510423c5ceae387cfd30d09b787a91b0641de30c936a"
+          "content": "7f5b20fd92ae0f589c23cd4fc1077a3623ffc30dacbc65e553ecebb483014deeb55490971f0d01cd317c1dea7e62c95d8a6c1c385c207a952099ec3c4fa43c4e"
         }
       ],
       "properties": [
@@ -856,7 +864,27 @@
         },
         {
           "name": "vivodepot:codesystem",
+          "value": "http://terminology.hl7.org/CodeSystem/observation-category"
+        },
+        {
+          "name": "vivodepot:codesystem",
           "value": "http://terminology.hl7.org/CodeSystem/provenance-participant-type"
+        },
+        {
+          "name": "vivodepot:codesystem",
+          "value": "http://terminology.hl7.org/CodeSystem/v2-0131"
+        },
+        {
+          "name": "vivodepot:codesystem",
+          "value": "http://terminology.hl7.org/CodeSystem/v2-0203"
+        },
+        {
+          "name": "vivodepot:codesystem",
+          "value": "http://terminology.hl7.org/CodeSystem/v2-0443"
+        },
+        {
+          "name": "vivodepot:codesystem",
+          "value": "http://terminology.hl7.org/CodeSystem/v3-ActClass"
         },
         {
           "name": "vivodepot:codesystem",
@@ -869,6 +897,10 @@
         {
           "name": "vivodepot:codesystem",
           "value": "http://terminology.hl7.org/CodeSystem/v3-NullFlavor"
+        },
+        {
+          "name": "vivodepot:codesystem",
+          "value": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType"
         },
         {
           "name": "vivodepot:codesystem",
@@ -1275,6 +1307,449 @@
           "value": "unstructured"
         }
       ]
+    },
+    {
+      "bom-ref": "fhir-ig-regelauszug",
+      "type": "data",
+      "name": "fhir-ig-regelauszug",
+      "version": "fassung-1",
+      "description": "Strukturregeln (Kardinalität, fixed/pattern, Scheiben, Profile) aus den FHIR-Paketen hl7.fhir.uv.ips#2.0.1, hl7.fhir.eu.laboratory#2.0.0, hl7.fhir.eu.hdr#0.1.0-ballot mit ihren Abhängigkeiten, als Prüfmodul für die Strukturprüfung (Prüfer-Art fhir-struktur@1). Nur Pakete mit CC0-1.0. Erzeugt von tools/ig-regelauszug-bauen.js.",
+      "author": "Vivodepot GmbH (Auszug), Health Level Seven International und HL7 Europe (Quellpakete)",
+      "supplier": {
+        "name": "Vivodepot GmbH",
+        "url": [
+          "https://vivodepot.de"
+        ]
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "CC0-1.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "96530d0712830880cb721c3db9a32ffa04a08f09c20819181847b1cc41ceda2a"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "9d537f6495da706035bbc36618b58599140c5a0d5ea584e3195004415a649f5469eadb84a822453e3eab56d8c858f83c56bbfe640810ff62931d4452f311a1d9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:filename",
+          "value": "tools/ig-regelauszug.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN)"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ],
+      "components": [
+        {
+          "bom-ref": "fhir-paket-hl7.fhir.eu.base-0.1.0-ballot",
+          "type": "data",
+          "name": "hl7.fhir.eu.base",
+          "version": "0.1.0-ballot",
+          "purl": "pkg:generic/hl7.fhir.eu.base@0.1.0-ballot",
+          "supplier": {
+            "name": "HL7 Europe",
+            "url": [
+              "https://hl7europe.org"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "CC0-1.0"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "b467d57cbfeb94a346643460e36e71865e29d37c2ac88e09e3d997d700b2bbf9"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "be98894326626dc68e0d74f36e412bd0a19148f1d401d92a9d22bdb75a78ce712928e07443a33bf93a5e6e994f0648c5ae292ad38164cabb8af6a03b4bbc0090"
+            }
+          ],
+          "properties": [
+            {
+              "name": "vivodepot:verwendete-dateien",
+              "value": "11"
+            }
+          ]
+        },
+        {
+          "bom-ref": "fhir-paket-hl7.fhir.eu.base-2.0.0",
+          "type": "data",
+          "name": "hl7.fhir.eu.base",
+          "version": "2.0.0",
+          "purl": "pkg:generic/hl7.fhir.eu.base@2.0.0",
+          "supplier": {
+            "name": "HL7 Europe",
+            "url": [
+              "https://hl7europe.org"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "CC0-1.0"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "642667087b8ec98a67c3e97cf2b89b5992b8e0e526e2183fe57f946dc4bd90de"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "e548f55cb30c4a9f93e9723006de2573df5015bb367aaf37b2cc7701f71b209b2e9848ed167f98cec0f57d32bfd07043b5068fa95bd6b16a8d7a8df36d9dfeb1"
+            }
+          ],
+          "properties": [
+            {
+              "name": "vivodepot:verwendete-dateien",
+              "value": "18"
+            }
+          ]
+        },
+        {
+          "bom-ref": "fhir-paket-hl7.fhir.eu.hdr-0.1.0-ballot",
+          "type": "data",
+          "name": "hl7.fhir.eu.hdr",
+          "version": "0.1.0-ballot",
+          "purl": "pkg:generic/hl7.fhir.eu.hdr@0.1.0-ballot",
+          "supplier": {
+            "name": "HL7 Europe",
+            "url": [
+              "https://hl7europe.org"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "CC0-1.0"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ba5ec6ff9dbd120c78d3af0e7de27c7b9ead7fee7aa1d3d5ded37a5e4a382662"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "a2d82d92306985a99380cebedd001fc544366cab337acfd13ed88c23e41c7404b0046789ea932198020e51e91504154d744bdd758cbd6513e1f3161c2c52e2db"
+            }
+          ],
+          "properties": [
+            {
+              "name": "vivodepot:verwendete-dateien",
+              "value": "23"
+            }
+          ]
+        },
+        {
+          "bom-ref": "fhir-paket-hl7.fhir.eu.laboratory-0.1.1",
+          "type": "data",
+          "name": "hl7.fhir.eu.laboratory",
+          "version": "0.1.1",
+          "purl": "pkg:generic/hl7.fhir.eu.laboratory@0.1.1",
+          "supplier": {
+            "name": "HL7 Europe",
+            "url": [
+              "https://hl7europe.org"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "CC0-1.0"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4e35900164817553353892f2f45385d4d93253f86ad688b60162e7f09417557b"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "b403874b1f9973870cf5ff7387c8eaa8fbede1da2486386d1aed29f86860e4b7b57c1fe1a20452b4d50eeddd39ac053d4379173eb6412db236dd3bfcd57fc6be"
+            }
+          ],
+          "properties": [
+            {
+              "name": "vivodepot:verwendete-dateien",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "bom-ref": "fhir-paket-hl7.fhir.eu.laboratory-2.0.0",
+          "type": "data",
+          "name": "hl7.fhir.eu.laboratory",
+          "version": "2.0.0",
+          "purl": "pkg:generic/hl7.fhir.eu.laboratory@2.0.0",
+          "supplier": {
+            "name": "HL7 Europe",
+            "url": [
+              "https://hl7europe.org"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "CC0-1.0"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4908c2ef5ea1c7122a57d43cb4a4082403419d9bf2277467fa31314bc726838b"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "f3c5a727e2718dbff637c64a2caded04f2d770e82dbd92ff342cf8f74f687395ee2d403af55a3de286def2427188cda3423ef42916077cba6467a3b630dd76c3"
+            }
+          ],
+          "properties": [
+            {
+              "name": "vivodepot:verwendete-dateien",
+              "value": "12"
+            }
+          ]
+        },
+        {
+          "bom-ref": "fhir-paket-hl7.fhir.r4.core-4.0.1",
+          "type": "data",
+          "name": "hl7.fhir.r4.core",
+          "version": "4.0.1",
+          "purl": "pkg:generic/hl7.fhir.r4.core@4.0.1",
+          "supplier": {
+            "name": "HL7 International",
+            "url": [
+              "https://www.hl7.org"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "CC0-1.0"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "3b8457cfd51a4669d3ca5630703c45761a2dc25d74923b098dc7b378a044ffc7"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "4074f017332eb28095ec77d8af90800b223dac081a0557b15f4485909debcada1b9f5ccdef4f342bc33b15fa2a7034039dd46642faa6aa48e748426a2b13d7a7"
+            }
+          ],
+          "properties": [
+            {
+              "name": "vivodepot:verwendete-dateien",
+              "value": "32"
+            }
+          ]
+        },
+        {
+          "bom-ref": "fhir-paket-hl7.fhir.uv.ips-1.1.0",
+          "type": "data",
+          "name": "hl7.fhir.uv.ips",
+          "version": "1.1.0",
+          "purl": "pkg:generic/hl7.fhir.uv.ips@1.1.0",
+          "supplier": {
+            "name": "HL7 International",
+            "url": [
+              "https://www.hl7.org"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "CC0-1.0"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "30c688b993efe232ca503093b1af98434ee3dbe1ae7587fff89ab6b13d72d43b"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "cebfaa2d156e2a122302167273b73aa82e90e288df0cb8ef3a5a10d6b7884b051b1d67ac3ea91a4b87869a5f1924372099542bcda9681c0c1905ffe77039af7d"
+            }
+          ],
+          "properties": [
+            {
+              "name": "vivodepot:verwendete-dateien",
+              "value": "18"
+            }
+          ]
+        },
+        {
+          "bom-ref": "fhir-paket-hl7.fhir.uv.ips-2.0.1",
+          "type": "data",
+          "name": "hl7.fhir.uv.ips",
+          "version": "2.0.1",
+          "purl": "pkg:generic/hl7.fhir.uv.ips@2.0.1",
+          "supplier": {
+            "name": "HL7 International",
+            "url": [
+              "https://www.hl7.org"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "CC0-1.0"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "294c72d0d55e3d9a595254a6c3dfd9a9ff6865f90a5c9f8dc23eacb728ad2f72"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "13f1cbe6ddb65b945abae20c20fe86b4a6929cf932a71a6db98d701b6acee2a7977609c07180e098946adb2fc37353ad5dfda8b80223118b451d9300e81ffd18"
+            }
+          ],
+          "properties": [
+            {
+              "name": "vivodepot:verwendete-dateien",
+              "value": "29"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "farbprofil-srgb2014",
+      "type": "data",
+      "name": "farbprofil-srgb2014",
+      "version": "sRGB2014 (Revision Februar 2015)",
+      "description": "ICC-Farbprofil sRGB2014.icc, unverändert eingebettet als Ausgabe-Intent jeder PDF/A-Ausgabe. Lizenz im Wortlaut in THIRD_PARTY_LICENSES.",
+      "author": "International Color Consortium (ICC)",
+      "supplier": {
+        "name": "International Color Consortium (ICC)",
+        "url": [
+          "https://registry.color.org/rgb-registry/profiles/sRGB2014.icc"
+        ]
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "ICC profile licence: may be copied, distributed, embedded, made, used, and sold without restriction",
+            "url": "https://registry.color.org/profile-library/"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "384b832de3412066743b52a75ee906b6fb9fb8d9e09e936fc2c43223815c6e0a"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "5a46bbebc6c6c028204a39fd8f01fc76fee3b6b14e6c97c43dc055873eb89f136246c3d14a21d10a36f67109abbc9f4f5f2dd2eb4a56f812fa796ce1d1581667"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:filename",
+          "value": "vivodepot.html (Region PDF-ICC-B64, _PDF_ICC_SRGB2014_B64)"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ]
+    },
+    {
+      "bom-ref": "code-liste-destatis-staatsangehoerigkeit",
+      "type": "data",
+      "name": "code-liste-destatis-staatsangehoerigkeit",
+      "version": "2026-08-05",
+      "description": "Staatsangehörigkeit (Staats- und Gebietssystematik, 211 Einträge), im Template des deutschen Rechtsraums. Lizenz laut Destatis-Impressum: Vervielfältigung und Verbreitung mit Quellennachweis gestattet; Wortlaut in THIRD_PARTY_LICENSES.",
+      "author": "Statistisches Bundesamt (Destatis)",
+      "supplier": {
+        "name": "Statistisches Bundesamt (Destatis), bezogen über XRepository",
+        "url": [
+          "https://www.xrepository.de"
+        ]
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Destatis: Vervielfältigung und Verbreitung, auch auszugsweise, mit Quellennachweis gestattet",
+            "url": "https://www.destatis.de/DE/Service/Impressum/_inhalt.html"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3234f53c4aeb1219f4705f1c76f8ac6a1fea4a854187b969e43cdd8debd468da"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "21c52adf616f12fc22af73965954746a6094daa93bf610e654516406e86211c069e40a80786b42eb0931bbe0aaa9c30ff826c6beab6b0815a6834f3370f2d44d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:filename",
+          "value": "tools/rechtsraum-de-modul.json (codeListen)"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "vivodepot:codesystem",
+          "value": "urn:de:bund:destatis:bevoelkerungsstatistik:schluessel:staatsangehoerigkeit"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -1302,7 +1777,10 @@
         "code-liste-iso4217",
         "code-liste-xoev-rollencode",
         "zxing-library",
-        "pdfjs-dist"
+        "pdfjs-dist",
+        "fhir-ig-regelauszug",
+        "farbprofil-srgb2014",
+        "code-liste-destatis-staatsangehoerigkeit"
       ]
     },
     {
@@ -1396,7 +1874,60 @@
       "dependsOn": []
     },
     {
+      "ref": "fhir-ig-regelauszug",
+      "dependsOn": [
+        "fhir-paket-hl7.fhir.eu.base-0.1.0-ballot",
+        "fhir-paket-hl7.fhir.eu.base-2.0.0",
+        "fhir-paket-hl7.fhir.eu.hdr-0.1.0-ballot",
+        "fhir-paket-hl7.fhir.eu.laboratory-0.1.1",
+        "fhir-paket-hl7.fhir.eu.laboratory-2.0.0",
+        "fhir-paket-hl7.fhir.r4.core-4.0.1",
+        "fhir-paket-hl7.fhir.uv.ips-1.1.0",
+        "fhir-paket-hl7.fhir.uv.ips-2.0.1"
+      ]
+    },
+    {
+      "ref": "farbprofil-srgb2014",
+      "dependsOn": []
+    },
+    {
+      "ref": "code-liste-destatis-staatsangehoerigkeit",
+      "dependsOn": []
+    },
+    {
       "ref": "pako",
+      "dependsOn": []
+    },
+    {
+      "ref": "fhir-paket-hl7.fhir.eu.base-0.1.0-ballot",
+      "dependsOn": []
+    },
+    {
+      "ref": "fhir-paket-hl7.fhir.eu.base-2.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "fhir-paket-hl7.fhir.eu.hdr-0.1.0-ballot",
+      "dependsOn": []
+    },
+    {
+      "ref": "fhir-paket-hl7.fhir.eu.laboratory-0.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "fhir-paket-hl7.fhir.eu.laboratory-2.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "fhir-paket-hl7.fhir.r4.core-4.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "fhir-paket-hl7.fhir.uv.ips-1.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "fhir-paket-hl7.fhir.uv.ips-2.0.1",
       "dependsOn": []
     }
   ],

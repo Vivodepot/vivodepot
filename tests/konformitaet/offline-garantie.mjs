@@ -432,12 +432,17 @@ describe('Offline-Garantie V1 — jsPDF-Netzpfad statisch unerreichbar (B)', () 
 
 /* Einen Ausgabe-Schritt fahren und auf die tatsächlich entstandene Datei warten.
    Ohne Datei gibt es keinen Nachweis — der Schritt gilt dann als nicht gelaufen. */
+/* Seit der Einbett-Frage (pdfAusgabeBlob, Probe tests/pdf-einbetten-frage.test.js) fragt ein PDF, das eine Datenfassung eingebettet
+   trägt, vor dem Download nach dem Zweck. Die Probe antwortet „Aufbewahren“: die Datei trägt dann am meisten, und gerade sie darf
+   nichts hinaustragen. Kommt die Frage nicht, läuft der Download wie bisher. */
 async function mitDatei(page, aufruf, frist = 30_000) {
-  const [download] = await Promise.all([
-    page.waitForEvent('download', { timeout: frist }),
-    page.evaluate(aufruf),
-  ]);
-  return download.suggestedFilename();
+  const download = page.waitForEvent('download', { timeout: frist });
+  const ablauf = page.evaluate(aufruf);
+  const frage = page.waitForSelector('[data-pdf-zweck]', { state: 'visible', timeout: frist }).then(() => 'frage', () => null);
+  if (await Promise.race([download.then(() => 'download', () => 'download'), frage]) === 'frage') await page.click('#m-ok');
+  const d = await download;
+  await ablauf;
+  return d.suggestedFilename();
 }
 
 /* CC-Fund (30.07.2026): U2-ADR-120 Zug 2 fügt nach jedem geglückten Export eine freiwillige

@@ -30,7 +30,7 @@ const PW = 'gesicherte-kopie-2026';
    im Feld, und die Vorbedingung prüft ihn dort. */
 async function offeneSeiteSichern(page, url, mitDeckblatt = true) {
   await h.oeffneApp(page, { url });
-  await h.depotAnlegen(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
+  await h.depotAnlegenSchnell(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
   await h.oeffneSektor(page, 'identity');
   await expect(page.locator('#app.an'), 'Vorbedingung: das Depot ist offen').toHaveCount(1);
   if (!mitDeckblatt) {
@@ -169,7 +169,7 @@ async function alleFeldBauerZeichnen(page, { beobachterAus }) {
 test('[Gesicherte Kopie·Klasse] kein Feld-Bauer hinterlässt einen Wert im Markup, und jeder Wert bleibt am Feld', async ({ page }) => {
   test.setTimeout(90000);
   await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
-  await h.depotAnlegen(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
+  await h.depotAnlegenSchnell(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
   const r = await alleFeldBauerZeichnen(page, { beobachterAus: false });
   // Vorbedingung: die Typen, die der Bestand ab Werk trägt (am 15.10.2026 gemessen: 321 Felder, kein Feld vom Typ zahl;
   // der Bauer für zahl ist derselbe Weg wie text). Fehlt einer, prüft die Probe weniger, als sie sagt.
@@ -186,7 +186,7 @@ test('[Gesicherte Kopie·Klasse] kein Feld-Bauer hinterlässt einen Wert im Mark
 test('[Gesicherte Kopie·Klasse·Ränder] Mehrfachauswahl behält beide Wahlen, und ein zweiter Durchlauf ändert nichts', async ({ page }) => {
   test.setTimeout(90000);
   await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
-  await h.depotAnlegen(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
+  await h.depotAnlegenSchnell(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
   const r = await page.evaluate(async () => {
     const V = window.__vdOeffentlich;
     const warten = () => new Promise((x) => setTimeout(x, 0));
@@ -219,7 +219,7 @@ test('[Gesicherte Kopie·Klasse·Ränder] Mehrfachauswahl behält beide Wahlen, 
 test('[Gesicherte Kopie·Klasse·Rot-Beweis] ohne die Übernahme in die Eigenschaft stehen die Werte wieder im Markup', async ({ page }) => {
   test.setTimeout(90000);
   await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
-  await h.depotAnlegen(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
+  await h.depotAnlegenSchnell(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
   const r = await alleFeldBauerZeichnen(page, { beobachterAus: true });
   expect(r.attribute, 'ohne Übernahme: Prüfwerte in Attributen').toBeGreaterThan(0);
   expect(r.textarea + r.zustandImMarkup, 'ohne Übernahme: Textarea-Inhalt und checked/selected').toBeGreaterThan(0);
@@ -250,7 +250,7 @@ test('[Gesicherte Kopie·Chromium] im MHTML-Stand der Seite steht kein eingetipp
 test('[Gesicherte Kopie·Leistung] die Übernahme in die Eigenschaft kostet beim Zeichnen keine Größenordnung', async ({ page }) => {
   test.setTimeout(120000);
   await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
-  await h.depotAnlegen(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
+  await h.depotAnlegenSchnell(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
   await h.oeffneSektor(page, 'identity');
   const r = await page.evaluate(async () => {
     const V = window.__vdOeffentlich;
@@ -287,7 +287,7 @@ test('[Gesicherte Kopie·Leistung] die Übernahme in die Eigenschaft kostet beim
 test('[Gesicherte Kopie·Dokument] nach dem Zeichnen aller Bereiche mit Prüfwerten steht keiner in einem Attribut', async ({ page }) => {
   test.setTimeout(240000);
   await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
-  await h.depotAnlegen(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
+  await h.depotAnlegenSchnell(page, { name: VORNAME + ' ' + NACHNAME, pw: PW });
   const bereiche = await page.evaluate(() => window.__vdOeffentlich.bereicheAlle().map((s) => s.id));
   let gesetzt = 0;
   const gewaehlt = {};   // Bereich → { Feld: gewählter Wert } für die Auswahlfelder

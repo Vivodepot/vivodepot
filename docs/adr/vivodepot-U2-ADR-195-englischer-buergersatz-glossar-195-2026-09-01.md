@@ -263,7 +263,8 @@ pruefung: tests/pre-depot-en-sync.test.js#[Anlassfall] der echte Bestand: 0 Abwe
 
 Die Zeile „Patientenverfügung → advance directive“ der Tabelle oben ist abgelöst. Am 03.10.2026 wurde
 entschieden, dass amtliche Übersetzungen vor eigenen gehen; die Bundesnotarkammer, die das Zentrale
-Vorsorgeregister führt, und die amtliche Übersetzung des BGB (§ 1901a) sagen „living will“.
+Vorsorgeregister führt, und die englische Übersetzung des BGB, die das BMJ auf gesetze-im-internet.de
+bereitstellt (nicht amtlich und nicht verbindlich; sie führt noch § 1901a, heute § 1827 BGB), sagen „living will“.
 
 - **Festlegung jetzt:** Patientenverfügung → „living will“, ohne deutschen Begriff in Klammern. Das
   Glossar `tools/textsatz-en-begriffe-pruefen.js` führt `kanonisch: ['living will']`; die Begründung steht dort

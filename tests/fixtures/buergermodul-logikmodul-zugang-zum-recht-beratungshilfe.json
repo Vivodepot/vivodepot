@@ -2,7 +2,7 @@
   "modulTyp": "logikModul",
   "id": "zugang-zum-recht-beratungshilfe",
   "titel": "Beratungshilfe — Vorbereitungsauszug",
-  "sektor": "assets",
+  "sektor": "housing",
   "moduleVersion": 1,
   "herkunft": "vivodepot",
   "datenSchema": {
@@ -56,42 +56,42 @@
     },
     "einkommen_netto": {
       "typ": "feld",
-      "sektor": "assets",
-      "feld": "yourOwnIncomeNetMonthly",
+      "sektor": "education",
+      "feld": "netMonthlyIncome",
       "sensibelErlaubt": true
     },
     "haushalt_einkommen": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "finance",
       "feld": "incomeOfOtherPeopleInThe",
       "sensibelErlaubt": true
     },
     "unterhalt": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "finance",
       "feld": "maintenanceObligations",
       "sensibelErlaubt": true
     },
     "belastungen": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "finance",
       "feld": "monthlyCommitments",
       "sensibelErlaubt": true
     },
     "wohnsituation": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "housing",
       "feld": "livingSituation"
     },
     "wohnkosten_eigenanteil": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "housing",
       "feld": "housingCostsOwnShare",
       "sensibelErlaubt": true
     },
     "personen_im_haushalt": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "housing",
       "feld": "numberOfPeopleInTheHome"
     },
     "schulden": {
@@ -226,7 +226,7 @@
           "frage": "Wie wohnen Sie?",
           "format": {
             "typ": "codeListeLabel",
-            "sektor": "assets",
+            "sektor": "housing",
             "feld": "livingSituation"
           },
           "luecke": "— nicht erfasst —"

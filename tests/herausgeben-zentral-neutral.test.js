@@ -25,7 +25,7 @@ test('1) „Woraus herausgeben?" — Titel bereich-neutral', async () => {
   const { V, document } = await frischMitDepot();
   V.listenEintragHinzufuegen('finance', 'taxIdsTaxNumbers', { system: 'DE', taxNumber: '12 345 678 901' });   // Schnitt Glied 3 (A448): steuerid ist jetzt eine Liste
   V.flowHerausgebenZentral();
-  assert.equal(V.STRINGS.herausgebenWoherTitel, 'Woraus herausgeben?');
+  assert.equal(V.STRINGS.herausgebenWoherTitel, 'Quellbereich');
   const box = modal(document);
   assert.ok(box.includes('data-hz-sektor='), 'Bereichs-Ziele als Wahl vorhanden');
   // U2-ADR-058: „Ganzes Depot" steht ZUERST — die depot-weiten Gesamt-Exporte gehören in die Tür.

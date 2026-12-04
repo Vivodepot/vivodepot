@@ -52,7 +52,7 @@ test('[Herkunft·keine geprüft] ist keine Angabe geprüft, sagt EINE Zeile das 
   const { V, document } = ladeLesen();
   V.renderAntwort(datensatz([EINGETRAGEN, OHNE]), { vorgang: 'V-1' });
   const html = document.getElementById('app').innerHTML;
-  assert.ok(html.includes(V.STRINGS.antwortHerkunftAlleEingetragen), '„Alle Angaben: von der Person selbst gemacht, keine geprüft.“');
+  assert.ok(html.includes(V.STRINGS.antwortHerkunftAlleEingetragen), '„Alle Angaben hat die Person selbst eingetragen.“');
   assert.deepEqual(vermerke(html, 'data-antwort-feld'), { Nachname: null, Vorname: null });
   assert.ok(!html.includes(V.STRINGS.antwortHerkunftZaehlung.replace('{n}', '0').replace('{m}', '2')), 'nicht „0 von 2“');
 });
@@ -113,4 +113,32 @@ test('[Herkunft·Befund·Rot-Beweis] der alte Stand, der `verifiziert: true` aus
   const { V } = ladeLesen({ html: alt });
   const m = V.antwortAnzeigeModell(datensatz([GEPRUEFT]), {});
   assert.equal(m.felder[0].herkunft, 'geprueft', 'der alte Stand macht die Angabe geprüft — genau das fängt die Probe oben');
+});
+
+/* Wortlaut seit 28.11.2026: der Satz nennt die Herkunft und wertet die Angabe der Person nicht ab, darum kein Nachsatz über
+   Prüfung, in keiner Sprache. Die Lese-App
+   zeigt ihn in der Ansicht, im PDF (antwortPdfModell) und hinter dem QR; alle drei lesen denselben Eintrag. */
+test('[Herkunft·Wortlaut] alle Angaben selbst eingetragen: der Satz nennt die Herkunft, ohne Nachsatz über Prüfung (DE und EN)', () => {
+  const { html } = ladeLesen();
+  const zeilen = html.split('\n').filter((z) => z.startsWith('  antwortHerkunftAlleEingetragen: '));
+  assert.deepEqual(zeilen, [
+    "  antwortHerkunftAlleEingetragen: 'Alle Angaben hat die Person selbst eingetragen.',",
+    '  antwortHerkunftAlleEingetragen: "The person entered all details themselves.",',
+  ]);
+});
+
+// Ein Nachsatz über Prüfung erkennt die Probe am Wortstamm, nicht an einer festen Zeichenfolge.
+const NACHSATZ_PRUEFUNG = /gepr(ü|ue)f|verif/i;
+test('[Herkunft·Wortlaut] der Satz trägt in keiner Sprache einen Nachsatz über Prüfung', () => {
+  const { html } = ladeLesen();
+  const zeilen = html.split('\n').filter((z) => z.startsWith('  antwortHerkunftAlleEingetragen: '));
+  assert.equal(zeilen.length, 2);
+  for (const z of zeilen) assert.doesNotMatch(z, NACHSATZ_PRUEFUNG, z);
+});
+
+test('[Herkunft·Wortlaut·Gegenprobe] die Probe erkennt einen Satz, der über Prüfung spricht', () => {
+  const { html } = ladeLesen();
+  const andere = html.split('\n').filter((z) => z.startsWith('  antwortHerkunftAlleGeprueft: '));
+  assert.equal(andere.length, 2);
+  for (const z of andere) assert.match(z, NACHSATZ_PRUEFUNG, 'derselbe Prüfer schlägt bei „geprüft“/„verified“ an: ' + z);
 });

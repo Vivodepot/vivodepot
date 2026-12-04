@@ -7,6 +7,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+/* Stil des Ab-Werk-Moduls über stilVon (Kernstil, sobald das Modul keinen stil mehr trägt); ohne stilVon gilt modul.stil. */
+const stilVon = require('../tools/erscheinungsbild-modul.js').stilVon || ((m) => m.stil);
 
 const REPO = path.join(__dirname, '..');
 const ohneKommentare = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -30,13 +32,13 @@ function maengel(css) {
 }
 
 const QUELLE = fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'stil', 'grundlage.css'), 'utf8');
-const MODULE = ['heute', 'salbei-glas'].map((id) => [id, JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-' + id + '-modul.json'), 'utf8')).stil.grundlage]);
+const MODULE = ['dummy'].map((id) => [id, stilVon(JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-' + id + '-modul.json'), 'utf8'))).grundlage]);
 
 test('[Zusammenstellen·schmal] die Trefferzeile bricht um, die Beschriftung nimmt die ganze Reihe (Stilquelle)', () => {
   assert.deepEqual(maengel(QUELLE), []);
 });
 
-test('[Zusammenstellen·schmal] dieselben Regeln stehen in beiden Erscheinungsbild-Modulen', () => {
+test('[Zusammenstellen·schmal] dieselben Regeln stehen im Ab-Werk-Modul', () => {
   for (const [id, css] of MODULE) assert.deepEqual(maengel(css), [], id);
 });
 

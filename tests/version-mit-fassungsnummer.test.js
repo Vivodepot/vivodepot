@@ -17,6 +17,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 const { ohneFremdbloecke } = require('../tools/lib/html-senken.js');
+/* Stil des Ab-Werk-Moduls über stilVon (Kernstil, sobald das Modul keinen stil mehr trägt); ohne stilVon gilt modul.stil. */
+const stilVon = require('../tools/erscheinungsbild-modul.js').stilVon || ((m) => m.stil);
 
 const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
 
@@ -138,9 +140,9 @@ test('[Version] der PDF-Herkunftsvermerk nimmt die volle Nummer', () => {
 test('[Version] ein langer Wert der Einstellungen (Lizenzzeile) bricht um, in jedem Erscheinungsbild', () => {
   // Gesehen im Bild der Einstellungen (21.11.2026): die Lizenzzeile lief rechts aus dem Fenster. Die Werte-Rolle
   // .einst-wert steht in tools/erscheinung/stil/grundlage.css; jedes Modul bäckt diese Grundlage ein.
-  for (const p of ['heute', 'salbei-glas', 'dummy']) {
+  for (const p of ['dummy']) {
     const m = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-' + p + '-modul.json'), 'utf8'));
-    const regel = /\.einst-wert \{([^}]*)\}/.exec(m.stil.grundlage);
+    const regel = /\.einst-wert \{([^}]*)\}/.exec(stilVon(m).grundlage);
     assert.ok(regel, p + ': Regel .einst-wert vorhanden');
     assert.match(regel[1], /overflow-wrap: anywhere/, p + ': .einst-wert bricht um');
   }

@@ -4,7 +4,7 @@
    und lief in eine Zeitüberschreitung von 30 s.
    Rot-Beweis: ohne `:visible` im Selektor des Helfers endet der Aufruf nicht in 5 s. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, feldgruppenKartenOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, feldgruppenKartenOeffnen } = require('./helpers');
 
 test('[Helfer·Karte·Unsichtbar] eine verborgene, zugeklappte Karte hält den Helfer nicht auf', async ({ page }) => {
   await oeffneApp(page);

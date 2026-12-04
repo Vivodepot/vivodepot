@@ -462,6 +462,22 @@
       "type": "string",
       "pattern": "^(?:urn:[A-Za-z0-9][A-Za-z0-9-]{0,31}:\\S+|https?://\\S+)$"
     },
+    "namensraeume": {
+      "description": "U2-ADR-465 Nachtrag (11.11.2026): ordnet Elementpfaden, relativ zur Wurzel, je einen Standard-Namensraum zu; die Kinder erben ihn, ein Präfix entsteht nicht. Nur an einem Ausgabe-Modul mit xml@1 und `wurzel`. Ein fremder Namensraum unterliegt derselben Bedingung wie `namensraum`.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[\\p{L}_][\\p{L}\\p{N}_·-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_·-]*){0,63}$",
+        "not": {
+          "pattern": "(?:^|\\.)(?:__proto__|constructor|prototype)(?:\\.|$)"
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:urn:[A-Za-z0-9][A-Za-z0-9-]{0,31}:\\S+|https?://\\S+)$"
+      }
+    },
     "wurzel": {
       "description": "U2-ADR-465: Name des Wurzelelements, unmittelbar statt als Pfad (ein XML-Name darf Punkte tragen, ein Pfad nicht). Nur an einem Ausgabe-Modul mit xml@1, und nicht zusammen mit `quelle`.",
       "type": "string",
@@ -478,6 +494,28 @@
       "description": "U2-ADR-465 Nachtrag: die Kennung des Schemas, das die Ausgabe erfüllen soll (etwa die Adresse eines FIM-JSON-Schemas) — nur Text, der Kern löst sie nie auf. Nur an einem Ausgabe-Modul. Eine Adresse außerhalb von https://vivodepot.de/ gibt der Kern nur einem Modul mit verifizierter Signatur frei (prüft nur der Kern).",
       "type": "string",
       "pattern": "^https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+/[A-Za-z0-9._~/-]{1,400}$"
+    },
+    "standard": {
+      "description": "U2-ADR-146 Nachtrag: in welchem Standard ein Ausgabe-Modul schreibt. `register` und `fassung` nennen eine Zeile des Standards-Registers, `keiner` die Zeile eines eigenen Formats, für das die Suche keinen Standard fand. Nur Text, nur an einem Ausgabe-Modul. Eine Registerzeile behauptet einen Standard und braucht wie ein fremder `namensraum` eine verifizierte Signatur (prüft der Kern).",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["register", "fassung"],
+          "properties": {
+            "register": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$" },
+            "fassung": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keiner"],
+          "properties": {
+            "keiner": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$" }
+          }
+        }
+      ]
     },
     "pruefung": {
       "description": "U2-ADR-465 Nachtrag (W6, 04.11.2026): die Regeln aus dem XSD der Leistung, mit denen der Kern die Ausgabe vor dem Speichern vorprüft (Pflicht, Anzahl, Reihenfolge, Datentyp, Länge, Bereich, Aufzählung, Muster). Erzeugt von tools/fim-modul-erzeugen.mjs. Nur an einem XML-Ausgabekanal mit `wurzel`.",
@@ -1230,6 +1268,11 @@
       }
     },
     {
+      "description": "U2-ADR-146 Nachtrag: `standard` nur an einem Ausgabekanal.",
+      "if": { "required": ["standard"], "properties": { "standard": { "type": "object" } } },
+      "then": { "required": ["richtung"], "properties": { "richtung": { "const": "export" } } }
+    },
+    {
       "description": "U2-ADR-465 Nachtrag: `schemaUri` nur an einem Ausgabekanal.",
       "if": {
         "required": [
@@ -1248,6 +1291,38 @@
         "properties": {
           "richtung": {
             "const": "export"
+          }
+        }
+      }
+    },
+    {
+      "description": "U2-ADR-465 Nachtrag (11.11.2026): `namensraeume` nur an einem XML-Ausgabekanal mit `wurzel`.",
+      "if": {
+        "required": [
+          "namensraeume"
+        ],
+        "properties": {
+          "namensraeume": {
+            "type": "object"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "richtung",
+          "schreiber",
+          "wurzel"
+        ],
+        "properties": {
+          "richtung": {
+            "const": "export"
+          },
+          "schreiber": {
+            "type": "string",
+            "pattern": "^\\s*xml@1\\s*$"
+          },
+          "wurzel": {
+            "type": "string"
           }
         }
       }

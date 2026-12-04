@@ -322,6 +322,25 @@ const REFERENZ = {
     dateinamen: ['vivodepot.html (@vd-terminologie isik)'],
     klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
   },
+  'fhir-ig-regelauszug': {
+    author: 'Vivodepot GmbH (Auszug), Health Level Seven International und HL7 Europe (Quellpakete)',
+    supplier: { name: 'Vivodepot GmbH', url: ['https://vivodepot.de'] },
+    dateinamen: ['tools/ig-regelauszug.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN)'],
+    klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
+  },
+  // 02.12.2026 (Quellenprüfung Website v1077): zwei eingebettete Fremdbestandteile, die in THIRD_PARTY_LICENSES standen, nicht in der SBOM.
+  'farbprofil-srgb2014': {
+    author: 'International Color Consortium (ICC)',
+    supplier: { name: 'International Color Consortium (ICC)', url: ['https://registry.color.org/rgb-registry/profiles/sRGB2014.icc'] },
+    dateinamen: ['vivodepot.html (Region PDF-ICC-B64, _PDF_ICC_SRGB2014_B64)'],
+    klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
+  },
+  'code-liste-destatis-staatsangehoerigkeit': {
+    author: 'Statistisches Bundesamt (Destatis)',
+    supplier: { name: 'Statistisches Bundesamt (Destatis), bezogen über XRepository', url: ['https://www.xrepository.de'] },
+    dateinamen: ['tools/rechtsraum-de-modul.json (codeListen)'],
+    klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
+  },
   'terminologie-hl7-tho': {
     author: 'Health Level Seven International',
     supplier: { name: 'HL7 International (HL7 Terminology, THO)', url: ['https://terminology.hl7.org'] },
@@ -422,7 +441,13 @@ const HL7_THO_CC0 = Object.freeze(['allergyintolerance-clinical', 'allergyintole
   'v3-NullFlavor', 'v3-RoleClass', 'v3-RoleCode',
   // 10.10.2026 (Herkunft je Ressource, Provenance.activity): Feld copyright von CodeSystem-v3-DataOperation.json im Paket
   // hl7.terminology.r5#7.1.0 (~/.fhir/packages), derselbe CC0-Satz.
-  'v3-DataOperation']);
+  'v3-DataOperation',
+  // 02.11.2026 (Regelauszug der FHIR-IGs, Muster-Codes aus den IG-Profilen; seit 02.12.2026 im Prüfmodul tools/ig-regelauszug.json): Feld copyright von
+  // CodeSystem-<id>.json im Paket hl7.terminology.r5#7.1.0 (~/.fhir/packages), derselbe CC0-Satz.
+  'observation-category', 'v2-0203', 'v2-0443', 'v3-ActClass', 'v3-ParticipationType',
+  // 30.11.2026 (Notfall-Ausgabe, Patient.contact „Emergency Contact“): Feld copyright von CodeSystem-v2-0131.json im Paket
+  // hl7.terminology#7.4.0 (~/.fhir/packages), derselbe CC0-Satz.
+  'v2-0131']);
 const HL7_THO_OFFEN = Object.freeze(['iso-21089-lifecycle']);
 
 /* System → Menge der Codes, die direkt dahinter stehen (`…/<id>', code: 'x'` oder `…/<id>","code":"x"`). Systeme ohne
@@ -689,7 +714,9 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
   // HL7-Terminologie (THO) — jedes im Kern genannte System braucht einen Lizenzbeleg (HL7_THO_CC0) oder steht als
   // offen (HL7_THO_OFFEN, Befund-Ratsche). Ein neues System ohne beides bricht den Lauf ab: so kommt keines still dazu.
   {
-    const genutzt = hl7SystemeImKern(html);
+    // Seit dem Neuschnitt FHIR-Prüfer (02.12.2026) stehen die Muster-Codes der IG-Profile im Prüfmodul, das jedes Rezept einbackt,
+    // nicht mehr im Kern: gezählt wird beides, damit jedes ausgelieferte System seinen Lizenzbeleg behält.
+    const genutzt = hl7SystemeImKern(html + '\n' + fs.readFileSync(path.join(REPO, 'tools', 'ig-regelauszug.json'), 'utf8'));
     const unbelegt = [...genutzt.keys()].filter((id) => !HL7_THO_CC0.includes(id) && !HL7_THO_OFFEN.includes(id));
     if (unbelegt.length) throw new Error(`HL7-Codesystem ohne Lizenzbeleg im Kern: ${unbelegt.join(', ')} — Feld copyright des CodeSystems messen, dann HL7_THO_CC0 oder HL7_THO_OFFEN ergänzen.`);
     const belegt = [...genutzt.entries()].filter(([id]) => HL7_THO_CC0.includes(id)).sort(([x], [y]) => (x < y ? -1 : 1));
@@ -732,6 +759,63 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
       properties: eigenschaften('terminologie-ihe-formatcode'),
     });
     kompNamen.push('terminologie-ihe-formatcode');
+  }
+
+  // Regelauszug der FHIR-IGs (Nachtrag U2-ADR-045): eine Komponente über das Prüfmodul, je Quellpaket eine Unterkomponente
+  // mit Fassung, Lizenz und den Prüfsummen, die tools/ig-regelauszug-bauen.js über die verwendeten Paketdateien bildet.
+  // Seit dem Neuschnitt FHIR-Prüfer (02.12.2026) ist der Auszug ein Prüfmodul, das das Rezept einschaltet, nicht mehr Teil des Kerns.
+  {
+    const modulText = fs.readFileSync(path.join(REPO, 'tools', 'ig-regelauszug.json'), 'utf8').replace(/\n$/, '');
+    const m = [null, modulText];
+    const a = JSON.parse(m[1]);
+    const lieferant = (name) => (name.startsWith('hl7.fhir.eu.') ? { name: 'HL7 Europe', url: ['https://hl7europe.org'] } : { name: 'HL7 International', url: ['https://www.hl7.org'] });
+    komponenten.push({
+      'bom-ref': 'fhir-ig-regelauszug', type: 'data', name: 'fhir-ig-regelauszug', version: 'fassung-' + a.fassung,
+      description: 'Strukturregeln (Kardinalität, fixed/pattern, Scheiben, Profile) aus den FHIR-Paketen ' + a.dokumente.map((d) => d.paket).join(', ')
+        + ' mit ihren Abhängigkeiten, als Prüfmodul für die Strukturprüfung (Prüfer-Art ' + a.art + '). Nur Pakete mit CC0-1.0. Erzeugt von tools/ig-regelauszug-bauen.js.',
+      author: REFERENZ['fhir-ig-regelauszug'].author, supplier: REFERENZ['fhir-ig-regelauszug'].supplier,
+      licenses: [{ license: { id: 'CC0-1.0' } }], hashes: hashes(m[1]), properties: eigenschaften('fhir-ig-regelauszug'),
+      components: a.pakete.map((p) => {
+        const [name, version] = p.paket.split('#');
+        return { 'bom-ref': 'fhir-paket-' + name + '-' + version, type: 'data', name, version, purl: 'pkg:generic/' + name + '@' + version,
+          supplier: lieferant(name), licenses: [{ license: { id: p.lizenz } }],
+          hashes: [{ alg: 'SHA-256', content: p.sha256 }, { alg: 'SHA-512', content: p.sha512 }],
+          properties: [{ name: 'vivodepot:verwendete-dateien', value: String(p.dateien) }] };
+      }),
+    });
+    kompNamen.push('fhir-ig-regelauszug');
+  }
+
+  // sRGB-Farbprofil (Ausgabe-Intent jeder PDF/A-Ausgabe): gehasht wird das dekodierte Profil, wie THIRD_PARTY_LICENSES Nr. 6
+  // es nennt. Lizenz laut ICC: frei kopier- und einbettbar, ohne SPDX-Kennung, darum als benannte Lizenz.
+  {
+    const m = /const _PDF_ICC_SRGB2014_B64 = '([A-Za-z0-9+/=]+)';/.exec(html);
+    if (!m) throw new Error('Region PDF-ICC-B64 im Kern nicht gefunden — Komponente farbprofil-srgb2014 prüfen.');
+    komponenten.push({
+      'bom-ref': 'farbprofil-srgb2014', type: 'data', name: 'farbprofil-srgb2014', version: 'sRGB2014 (Revision Februar 2015)',
+      description: 'ICC-Farbprofil sRGB2014.icc, unverändert eingebettet als Ausgabe-Intent jeder PDF/A-Ausgabe. Lizenz im Wortlaut in THIRD_PARTY_LICENSES.',
+      author: REFERENZ['farbprofil-srgb2014'].author, supplier: REFERENZ['farbprofil-srgb2014'].supplier,
+      licenses: [{ license: { name: 'ICC profile licence: may be copied, distributed, embedded, made, used, and sold without restriction', url: 'https://registry.color.org/profile-library/' } }],
+      hashes: hashesVonBuffer(Buffer.from(m[1], 'base64')), properties: eigenschaften('farbprofil-srgb2014'),
+    });
+    kompNamen.push('farbprofil-srgb2014');
+  }
+
+  // Code-Liste Staatsangehörigkeit: steht nicht als @vd-codeliste im Gerüst, sondern im Template des deutschen Rechtsraums, das
+  // jedes Produkt trägt. Gehasht wird die Liste so, wie sie im Modul steht (JSON).
+  {
+    const modul = JSON.parse(fs.readFileSync(path.join(repo, 'tools/rechtsraum-de-modul.json'), 'utf8'));
+    const l = (modul.codeListen || []).find((c) => c && c.systemId === 'destatis-staatsangehoerigkeit');
+    if (!l || !Array.isArray(l.daten) || !l.daten.length) throw new Error('Code-Liste destatis-staatsangehoerigkeit im Rechtsraum-Modul nicht gefunden oder leer — Komponente prüfen.');
+    komponenten.push({
+      'bom-ref': 'code-liste-destatis-staatsangehoerigkeit', type: 'data', name: 'code-liste-destatis-staatsangehoerigkeit', version: l.version,
+      description: 'Staatsangehörigkeit (Staats- und Gebietssystematik, ' + l.daten.length + ' Einträge), im Template des deutschen Rechtsraums. '
+        + 'Lizenz laut Destatis-Impressum: Vervielfältigung und Verbreitung mit Quellennachweis gestattet; Wortlaut in THIRD_PARTY_LICENSES.',
+      author: REFERENZ['code-liste-destatis-staatsangehoerigkeit'].author, supplier: REFERENZ['code-liste-destatis-staatsangehoerigkeit'].supplier,
+      licenses: [{ license: { name: 'Destatis: Vervielfältigung und Verbreitung, auch auszugsweise, mit Quellennachweis gestattet', url: 'https://www.destatis.de/DE/Service/Impressum/_inhalt.html' } }],
+      hashes: hashes(JSON.stringify(l)), properties: [...eigenschaften('code-liste-destatis-staatsangehoerigkeit'), { name: 'vivodepot:codesystem', value: l.uri || l.systemId }],
+    });
+    kompNamen.push('code-liste-destatis-staatsangehoerigkeit');
   }
 
   // Erzeugte Komponenten ersetzen ihre bisherigen an derselben Stelle; jede NICHT erzeugte

@@ -129,7 +129,9 @@ konformitaet:
       trägt genau sein Berufsmodul.
     zustand: offen
     herkunft: U2-ADR-489 (12.10.2026)
-    frist: 2026-11-30
+    frist: 2026-12-04
+    fristgrund: >-
+      Frist am 28.11.2026 neu gesetzt, vorher 2026-11-30; Grund: Launch-Modus 22.11.: kein neues Prüfwerkzeug bzw. Posten nicht auf der Launch-Liste; Befund 28.11.2026 Probe je Zuschnitt, Ablage des Release; Eigentümer Pro. Am 01.12.2026 auf 2026-12-04 verkürzt (Entscheid 01.12.2026): erfüllbar erst nach Signatur und Auslieferung; Abnahme: Probe je Zuschnitt gegen die Ablage des Release v1075 grün; Eigentümer Pro.
     bedingung: >-
       Die Artikelnummern der Zuschnitte sind eingetragen und ein Release hat die Rezepte abgelegt; Probe über die
       Auslieferung je Zuschnitt mit Rot-Beweis (fehlendes Rezept, falsches Modul).
@@ -153,7 +155,9 @@ konformitaet:
       Kennung in der Adresse, welches Rezept gebaut wird, und eine falsche Adresse wird beantwortet wie ein unbekannter Pfad.
     zustand: offen
     herkunft: U2-ADR-489 (12.10.2026)
-    frist: 2026-11-30
+    frist: 2026-12-04
+    fristgrund: >-
+      Frist am 01.12.2026 neu gesetzt, vorher 2026-11-30 (Entscheid 01.12.2026): positiver Fall braucht die Kauf-Adresse einer Bestellung; die vier Ablehnungsfälle sind am 01.12.2026 von außen belegt. Abnahme: positiver Fall grün und Auslieferungs-Vermerk; Eigentümer Pro.
     bedingung: >-
       Im Download-Dienst gebaut und dort geprüft (richtiger und falscher Zufallsteil, fremde Kennung, Rezept ohne Verkauf);
       aus diesem Repository ist die Probe nicht ausführbar. Erfüllt, sobald der Dienst mit der Kauf-Adresse ausgeliefert und

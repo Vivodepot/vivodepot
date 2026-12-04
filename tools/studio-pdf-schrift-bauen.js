@@ -7,7 +7,7 @@
    Zeichen der Beschriftungen in einer eingebetteten Schrift stehen, trägt das Studio die Inter-Teilmengen, die auch das
    Ab-Werk-Erscheinungsbild des Kerns für PDF führt: Inter 400 und 700, Stil normal, `pdf: true`.
 
-   QUELLE: tools/erscheinung/erscheinungsbild-heute-modul.json (dieselben TTF-Zuschnitte, OFL-1.1). Erzeugt, nicht gepflegt:
+   QUELLE: tools/erscheinung/erscheinungsbild-dummy-modul.json (dieselben TTF-Zuschnitte, OFL-1.1). Erzeugt, nicht gepflegt:
    ändert sich die Schrift dort, schreibt dieses Werkzeug sie neu; landung-vorbereiten fährt es.
 
      node tools/studio-pdf-schrift-bauen.js                 schreibt die Region STUDIO-PDF-SCHRIFT in vivodepot-studio.html
@@ -20,8 +20,8 @@ const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 const STUDIO = path.join(REPO, 'vivodepot-studio.html');
-const QUELLE = path.join(__dirname, 'erscheinung', 'erscheinungsbild-heute-modul.json');
-const BEGIN = '/* STUDIO-PDF-SCHRIFT:BEGIN — generierter Bereich (tools/studio-pdf-schrift-bauen.js); Quelle: tools/erscheinung/erscheinungsbild-heute-modul.json */';
+const QUELLE = path.join(__dirname, 'erscheinung', 'erscheinungsbild-dummy-modul.json');
+const BEGIN = '/* STUDIO-PDF-SCHRIFT:BEGIN — generierter Bereich (tools/studio-pdf-schrift-bauen.js); Quelle: tools/erscheinung/erscheinungsbild-dummy-modul.json */';
 const ENDE = '/* STUDIO-PDF-SCHRIFT:END */';
 
 /* Die zwei Schnitte, die das Studio-PDF setzt: normal und fett. */

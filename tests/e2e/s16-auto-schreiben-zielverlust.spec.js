@@ -103,7 +103,7 @@ test('[S16·Chromium] echtes Feld-Blur schreibt automatisch — Ziel verliert Be
   // Ruhe danach: Modal schließen, eine WEITERE Änderung darf die Ansage NICHT erneut zeigen
   // (Automatismus ist aus — kein Handle mehr, s. Kern-Test „Automatismus pausiert"). Zugleich
   // darf kein dritter, stiller Schreibversuch mehr gezählt werden.
-  await page.click('#m-ok');
+  await page.click('#m-x');
   await page.locator('#modal-rueck').waitFor({ state: 'hidden' }).catch(() => {});
   await feldSetzenMitEchtemBlur(page, 'givenName', 'Dritte Eingabe, Automatismus sollte still bleiben');
   await page.waitForTimeout(2500);

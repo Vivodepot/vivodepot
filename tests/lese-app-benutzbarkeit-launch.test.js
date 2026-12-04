@@ -137,7 +137,7 @@ test('[Lese-Benutzbarkeit·M-4] Fehlerschirm und Fehlerblöcke werden angesagt u
 test('[Lese-Benutzbarkeit·M-5] das Passwortfeld hat eine Beschriftung, einen Schalter zum Anzeigen und behält die Eingabe nach einem Fehlversuch', () => {
   const { V } = ladeLesen();
   const h = V._pwFeldHTML();
-  assert.match(h, /<label class="pw-label" for="pw-feld">/);
+  assert.match(h, /<label class="pw-label vd-beschriftung" for="pw-feld">/);
   assert.match(h, /aria-describedby="pw-fehler"/);
   assert.match(h, /id="pw-anzeigen"/);
   assert.equal((Q.match(/_pwFeldHTML\(\) \+/g) || []).length, 2, 'beide Passwort-Schirme');
@@ -169,9 +169,13 @@ test('[Lese-Benutzbarkeit·M-9] der Eingang und die Fehlersätze sprechen ohne D
   for (const k of ['wegDatei', 'wegEinfuegen', 'pwHintSub', 'fachAbgelaufen', 'formatUnbekannt']) assert.ok(V.LESE_TEXTE_EN[k], k + ' englisch');
 });
 
-test('[Lese-Benutzbarkeit·N-1/N-3/N-4] Schaltflächen 44 px hoch, sichtbarer Tastaturfokus, nach dem Schließen „Neu öffnen“', () => {
+test('[Lese-Benutzbarkeit·N-1/N-3/N-4] Schaltflächen in der Höhe der Formatvorlage (am Handy 44 px), sichtbarer Tastaturfokus, nach dem Schließen „Neu öffnen“', () => {
   const { V } = ladeLesen();
-  assert.match(Q, /\.btn, \.nav-item \{ min-height: 44px; \}/);
+  // Seit dem Anschluss an die Formatvorlagen (Umbauplan Gestaltung, Schritt 5) kommt die Knopfhöhe aus der einen Quelle:
+  // min-height var(--treffer-knopf), unter 768 px und bei grobem Zeiger var(--treffer) = 44 px; die Navigationszeile behält 44 px hier.
+  assert.match(Q, /\.vd-formate :is\(\.vd-knopf--haupt, \.vd-knopf--neben\) \{[^}]*min-height: var\(--treffer-knopf\)/);
+  assert.match(Q, /@media \(max-width: 767px\), \(pointer: coarse\) \{ \.vd-formate \{[^}]*--treffer-knopf: var\(--treffer\)/);
+  assert.match(Q, /\.nav-item \{ min-height: 44px; \}/);
   assert.match(Q, /\.btn:focus-visible, \.nav-item:focus-visible/);
   assert.match(koerper('onSchliessen'), /STRINGS\.neuOeffnen/);
   assert.equal(V.STRINGS.neuOeffnen, 'Neu öffnen');
@@ -181,5 +185,5 @@ test('[Lese-Benutzbarkeit·Bild] der Rückweg aus der Hilfe ist neutral, die Lin
   // Bildbefund 22.11.2026: in der Notfall-Sicht erbte „Zurück zu den Angaben“ deren Rot und las sich wie eine Meldung;
   // „Impressum“ und „Datenschutzerklärung“ standen in Browser-Blau. Die berechneten Farben misst tests/e2e/lese-app-benutzbarkeit-launch.spec.js.
   assert.match(Q, /\.hilfe-zurueck \{[^}]*color: var\(--tinte\);[^}]*border-color: var\(--tinte-weich\);/);
-  assert.match(Q, /\.herkunftsort a \{ color: var\(--akzent\);/);
+  assert.match(Q, /\.herkunftsort a \{ color: var\(--akzent-text\);/);   // Nacht (30.11.2026): --akzent-text ist tags --akzent
 });

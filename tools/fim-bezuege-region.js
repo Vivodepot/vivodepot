@@ -8,8 +8,8 @@
    sie ohne Nachladen kennen. Die Region wird NUR von diesem Werkzeug geschrieben; die Probe hält sie gleich der Tabelle.
 
    Was in die Region kommt: Kennung, FIM-Kennung, Fassung, Freigabestatus als Code der FIM-Codeliste (kein Text — der Kern trägt
-   keine Sätze), fest ja/nein, Grad, Name. Der Name ist `null`, solange
-   bereiche/bezuege.json keine belegte `fimNamenFreigabe` trägt (Zustimmung der FITKO) — dann kommt er ohne Umbau dazu.
+   keine Sätze), fest ja/nein, Grad, Name. Der Name ist der Name des Bausteins in der gepinnten Fassung
+   (tools/bezuege-erheben.js hält ihn gleich der Quelle).
 
    Aufruf:
      node tools/fim-bezuege-region.js              prüft: Region im Kern == Tabelle (Exit 1 bei Abweichung)
@@ -25,14 +25,24 @@ const REPO = path.join(__dirname, '..');
 const BEGIN = '/* FIM-BEZUEGE:BEGIN */';
 const ENDE = '/* FIM-BEZUEGE:END */';
 const DATENSATZ = 'fim-baukasten';
+/* Wie der Kern den Wert schreibt (alles Daten, kein Text):
+   codes      Optionswert → Code der Liste `codeliste`; ohne Code für den gewählten Wert entfällt der Eintrag
+   mehrfach   true: eine Mehrfachauswahl wird zur Liste von Codes (die FIM-Gruppe wiederholt sich); sonst entfällt sie bei mehr als einem Wert
+   wertart    "bool" (true, wenn der Optionswert in `wahr` steht) · "zahl" (der Optionswert als Zahl) · "vorhanden" (eine nicht leere Liste → `code`) */
+const WERT_SCHLUESSEL = ['wertart', 'codeliste', 'codes', 'code', 'wahr', 'mehrfach'];
 
 function zeilenAusTabelle(tabelle, lock) {
   const freigabe = !!(tabelle.fimNamenFreigabe && tabelle.fimNamenFreigabe.beleg);
   const quelle = (lock.quellen || []).find((q) => q.datensatz === DATENSATZ);
-  const zeilen = (tabelle.zeilen || []).filter((z) => z.datensatz === DATENSATZ).map((z) => ({
-    kennung: z.kennung, id: z.ziel, fassung: String(z.fassung), freigabestatus: freigabestatusCode(z.status), fest: !nichtFest(z.status),
-    grad: z.grad, name: (freigabe && z.name) ? String(z.name) : null,
-  }));
+  const zeilen = (tabelle.zeilen || []).filter((z) => z.datensatz === DATENSATZ).map((z) => {
+    const r = {
+      kennung: z.kennung, id: z.ziel, fassung: String(z.fassung), freigabestatus: freigabestatusCode(z.status), fest: !nichtFest(z.status),
+      grad: z.grad, name: (freigabe && z.name) ? String(z.name) : null,
+    };
+    // Der Wert als Code statt als Beschriftung (Befund FIM-WERT-SPRACHABHAENGIG): nur Codes und Listen-URI, kein Satz.
+    for (const k of WERT_SCHLUESSEL) if (z[k] !== undefined) r[k] = z[k];
+    return r;
+  });
   zeilen.sort((a, b) => a.kennung.localeCompare(b.kennung) || a.id.localeCompare(b.id));
   return { stand: quelle ? String(quelle.fassung) : null, zeilen };
 }
@@ -61,7 +71,7 @@ function lesen(argv) {
   return { kernPfad, tabelle, lock };
 }
 
-module.exports = { BEGIN, ENDE, DATENSATZ, zeilenAusTabelle, regionText, regionAusKern };
+module.exports = { BEGIN, ENDE, DATENSATZ, WERT_SCHLUESSEL, zeilenAusTabelle, regionText, regionAusKern };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

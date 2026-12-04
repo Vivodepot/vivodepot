@@ -22,6 +22,9 @@ test('[Standards-echt-Gate·Rot-Beweis] eine Datei des Prüferlaufs, der Kern am
   assert.equal(anlassGegeben(['tests/fixtures/ob3-simple.json'], []).ja, true, 'eine Badge-Testdatei geändert');
   assert.equal(anlassGegeben(['vivodepot.html'], ['-function _ob3Lesen(text) {']).ja, true, 'Kern am Badge-Pfad');
   assert.equal(anlassGegeben(null, null).ja, true, 'kein messbarer Bereich: sicher fahren');
+  assert.equal(anlassGegeben(['vivodepot.html'], ['+function _pdfArchivfassungInstallieren(doc) {']).ja, true, 'Kern am PDF/A-Weg');
+  assert.equal(anlassGegeben(['vivodepot.html'], ['+  const doc = new window.jspdf.jsPDF({ unit: \'pt\' });']).ja, true, 'ein neuer PDF-Erzeuger');
+  assert.equal(anlassGegeben(['tools/kern-pdfs-erzeugen.mjs'], []).ja, true, 'der Erzeuger der geprüften PDFs');
 });
 
 test('[Standards-echt-Gate·Gegenprobe] eine Kern-Zeile anderswo und eine Dokument-Änderung lösen nichts aus; ohne Diff läuft nichts', () => {

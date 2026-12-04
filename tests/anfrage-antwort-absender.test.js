@@ -132,7 +132,7 @@ const DS = (absender, felder) => Object.assign({
   fehlend: [], anfrage: { von: 'Kliniksozialdienst', vorgang: 'SD-1' }, vollstaendig: true,
 }, absender ? { absender } : {});
 // Die Überschrift als Text, aus dem Markup (die Test-Umgebung parst innerHTML nicht).
-const h1 = (document) => (document.getElementById('app').innerHTML.match(/<h1 id="antwort-absender">([\s\S]*?)<\/h1>/) || [])[1] || '';
+const h1 = (document) => (document.getElementById('app').innerHTML.match(/<h1[^>]*id="antwort-absender">([\s\S]*?)<\/h1>/) || [])[1] || '';
 const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const kopf = (L, document, ds) => { L.renderAntwort(ds, { vorgang: 'SD-1' }); return text(h1(document)); };
 
@@ -141,7 +141,7 @@ test('[Lese-App · Absender] „Antwort von Anna Mustermann (bevollmächtigt) au
   const t = kopf(L, document, DS({ name: 'Anna Mustermann', rolle: 'bevollmaechtigt', fuer: 'Gertrud Mustermann' }));
   assert.match(t, /^Antwort von Anna Mustermann \(bevollmächtigt\) auf die Anfrage von Kliniksozialdienst/);
   assert.match(t, /von der Person angegeben$/);
-  assert.match(h1(document), /class="weg-hint antwort-herkunft" data-herkunft="eingetragen"/);
+  assert.match(h1(document), /class="weg-hint antwort-herkunft(?: [^"]*)?" data-herkunft="eingetragen"/);
 });
 
 test('[Lese-App · Absender] „für …" nur, wenn die Zeile darunter die Vertretene nicht nennt; selbst und Teil-Depot', () => {

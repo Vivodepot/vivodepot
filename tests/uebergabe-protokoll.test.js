@@ -144,13 +144,14 @@ test('[Negativprobe] uebergabeProtokollLoeschen mit unbekannter Kennung: false, 
   assert.equal(V.getData().uebergabeProtokoll.length, 1, 'der echte Eintrag bleibt unangetastet');
 });
 
-test('flowUebergabeProtokollLoeschen warnt vor dem Löschen (nennt den Empfänger) und löscht erst nach Bestätigung', async () => {
+// 28.11.2026: Der Satz nennt den Empfänger nicht mehr (ohne Empfänger stand dort sonst der Leertext der Zeile „An“).
+test('flowUebergabeProtokollLoeschen warnt vor dem Löschen und löscht erst nach Bestätigung', async () => {
   const { V, document: dok } = ladeKern();
   await V.depotAnlegen(PW);
   const e = V.uebergabeProtokollEintragen({ empfaenger: 'Amt A', zweck: 'Antrag', umfang: 'Antragsformular' });
   V.flowUebergabeProtokollLoeschen(e.kennung);
   const warnHtml = dok.getElementById('modal-inhalt').innerHTML;
-  assert.ok(warnHtml.includes('Amt A'), 'Warnung nennt den Empfänger');
+  assert.ok(warnHtml.includes(V.STRINGS.uebergabeLoeschenWarnung.split('.')[0]), 'Warnung steht im Fenster: ' + warnHtml);
   assert.equal(V.getData().uebergabeProtokoll.length, 1, 'vor der Bestätigung noch nicht gelöscht');
   await dok.getElementById('m-ok').onclick();
   assert.equal(V.getData().uebergabeProtokoll.length, 0, 'nach der Bestätigung gelöscht');
@@ -331,7 +332,7 @@ test('ohne QR-Lib (window.qrcode fehlt): PDF entsteht trotzdem, nur ohne Bild �
   assert.ok(doc._texte.join(' ').includes(e.kennung), 'Text bleibt vollständig, auch ohne QR');
 });
 
-test('flowUebergabeWiderrufErzeugen end-to-end: Hinweis bestätigen -> PDF wird ausgegeben (kein Netzverkehr, Abnahme 8 — Blob/URL/Datei sind rein lokal)', async () => {
+test('flowUebergabeWiderrufErzeugen end-to-end: Hinweis bestätigen -> Wahl -> „Als PDF“ gibt das PDF aus (kein Netzverkehr, Abnahme 8 — Blob/URL/Datei sind rein lokal)', async () => {
   let gebautesDoc = null;
   const FakeJsPdf = class { constructor() { gebautesDoc = fakeDoc(); return gebautesDoc; } };
   const fakeQr = () => ({ addData() {}, make() {}, createDataURL: () => 'data:image/png;base64,FAKE' });
@@ -340,6 +341,10 @@ test('flowUebergabeWiderrufErzeugen end-to-end: Hinweis bestätigen -> PDF wird 
   const e = V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Müller', zweck: 'Behandlung', umfang: 'Kopie Patientenverfügung' });
   V.flowUebergabeWiderrufErzeugen(e.kennung);
   await dok.getElementById('m-ok').onclick();
+  // Seit 28.11.2026 folgt auf den Hinweis die Wahl (Datei, PDF, Link); „Als PDF“ ist der zweite Knopf (tests/widerruf-drei-wege.test.js).
+  for (let i = 0; i < 100 && !dok.getElementById('m-zweit'); i++) await new Promise((r) => setTimeout(r, 10));
+  await dok.getElementById('m-zweit').onclick();
+  for (let i = 0; i < 200 && !gebautesDoc; i++) await new Promise((r) => setTimeout(r, 10));
   assert.ok(gebautesDoc, 'ein PDF-Dokument wurde tatsächlich gebaut (nicht nur der Hinweis gezeigt)');
   assert.ok(gebautesDoc._texte.join(' ').includes(e.kennung), 'die Kennung steht im erzeugten PDF');
 });

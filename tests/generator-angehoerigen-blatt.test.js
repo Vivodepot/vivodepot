@@ -147,7 +147,7 @@ test('[GEN3 · Blatt] jeder Zeiger, den die Palette anbietet, ist ein bekannter;
   for (const e of eintraege) { const i = e.kennung.indexOf('.'); assert.equal(V.blattZeigerBekannt(e.kennung.slice(0, i), e.kennung.slice(i + 1)), true, e.kennung); }
   for (const z of V.blattSonderzeiger()) {
     assert.ok(z.feld === 'menschen' || /^instrument:[a-z-]+$/.test(z.feld) || /^liste:[A-Za-z]+:[a-z-]+:[A-Za-z]+$/.test(z.feld), 'Form: ' + z.feld);
-    assert.ok(z.de && z.en);
+    assert.ok(typeof z.text === 'string' && z.text && !/^studio:/.test(z.text), 'Name aus dem Studio-Textsatz: ' + z.feld);
   }
   assert.equal(V.blattZeigerBekannt('health', 'gibtEsNicht'), false);
 });

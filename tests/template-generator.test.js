@@ -24,6 +24,7 @@
      T-A-08 Block-Integrität — VdCrypto-Block-Hash == Kern (4cd539cd…);
             JWS-Block byte-identisch zum Kern.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -454,7 +455,7 @@ test('[IA-01] eine gültige Institutions-Art wird gebaut und vom echten Kern-Ein
 
   await KERN.depotAnlegen('test-pw-12345');
   KERN.akteurSelbstErklaeren('B');
-  const r = KERN.modulEinlassen(JSON.stringify(modul));
+  const r = (await einlassenSigniert(KERN, JSON.stringify(modul)));
   assert.equal(r.angenommen, true, 'der echte Kern nimmt das erzeugte Modul an: ' + r.grund);
   assert.equal(r.kennung, 'fr-kammer');
   assert.deepEqual(rein(KERN.getData().institutionsArten[0].arten), { notaire: 'Notariat' });
@@ -544,7 +545,7 @@ test('[BM-01] ein gültiger Bereich wird gebaut und vom echten Kern-Einlassweg a
 
   await KERN.depotAnlegen('test-pw-12345');
   KERN.akteurSelbstErklaeren('B');
-  const r = KERN.modulEinlassen(JSON.stringify(modul));
+  const r = (await einlassenSigniert(KERN, JSON.stringify(modul)));
   assert.equal(r.angenommen, true, 'der echte Kern nimmt das erzeugte Modul an: ' + r.grund);
   assert.equal(r.kennung, 'fr-anbieter');
 });
@@ -645,7 +646,7 @@ test('[WM-01] ein gültiger Assistent (Ziel: Bereich) wird gebaut und vom echten
 
   await KERN.depotAnlegen('test-pw-12345');
   KERN.akteurSelbstErklaeren('B');
-  const r = KERN.modulEinlassen(JSON.stringify(modul));
+  const r = (await einlassenSigniert(KERN, JSON.stringify(modul)));
   assert.equal(r.angenommen, true, 'der echte Kern nimmt das erzeugte Modul an: ' + r.grund);
   assert.equal(r.kennung, 'fr-anbieter');
 });
@@ -804,7 +805,7 @@ test('[LM-01] ein gültiges Logikmodul wird gebaut und vom echten Kern-Einlasswe
 
   await KERN.depotAnlegen('test-pw-12345');
   KERN.akteurSelbstErklaeren('B');
-  const r = KERN.modulEinlassen(JSON.stringify(modul));
+  const r = (await einlassenSigniert(KERN, JSON.stringify(modul)));
   assert.equal(r.angenommen, true, 'der echte Kern nimmt das erzeugte Modul an: ' + r.grund);
   assert.equal(r.kennung, 'mein-auszug', 'Kennung ist die id, nicht die herkunft — anders als bereich/wizard');
 });
@@ -913,14 +914,14 @@ test('[LM-09·Definition-of-Done] Generator-gebautes erbschein-vorbereitung-Modu
   await KERN.depotAnlegen('LM-09-Kombi-2026!');
   KERN.akteurSelbstErklaeren('Tester');
   KERN.getData().logikModule = [];   // Ab-Werk-Saat entfernen — echter Erst-Einlass des Generator-Bauwerks, s. U2-ADR-288
-  const eingelassen = KERN.modulEinlassen(JSON.stringify(modul));
+  const eingelassen = (await einlassenSigniert(KERN, JSON.stringify(modul)));
   assert.equal(eingelassen.angenommen, true, 'das Generator-Modul muss der echte Kern annehmen: ' + eingelassen.grund);
 
   const vorher = KERN.dokumentHTML('erbschein-vorbereitung');
-  assert.match(vorher, /Familienstand\? — nicht erfasst —/, 'Vorbedingung: ohne Eintrag zeigt der Auszug die Lücke');
+  assert.match(vorher, /Familienstand — nicht erfasst —/, 'Vorbedingung: ohne Eintrag zeigt der Auszug die Lücke');
   KERN.wizardSchrittSetzen('heirwiz', 0, 'verh');   // derselbe echte Bürger-Weg wie die Kombinationsprobe
   const nachher = KERN.dokumentHTML('erbschein-vorbereitung');
-  assert.match(nachher, /Familienstand\? verheiratet/,
+  assert.match(nachher, /Familienstand verheiratet/,
     'das über den Generator gebaute Modul muss denselben Wizard-Datenfluss zeigen wie das Original');
 });
 
@@ -937,9 +938,9 @@ test('[LM-09·Gegenprobe] OHNE den Wizard-Schritt bleibt die Lücke im Generator
   await KERN.depotAnlegen('LM-09-Gegenprobe-2026!');
   KERN.akteurSelbstErklaeren('Tester');
   KERN.getData().logikModule = [];
-  KERN.modulEinlassen(JSON.stringify(modul));
+  (await einlassenSigniert(KERN, JSON.stringify(modul)));
   const html = KERN.dokumentHTML('erbschein-vorbereitung');
-  assert.match(html, /Familienstand\? — nicht erfasst —/,
+  assert.match(html, /Familienstand — nicht erfasst —/,
     'ROT ERWARTET wäre hier GRÜN: bestünde die vorherige Probe auch ohne den Wizard-Schritt, bewiese sie die Kette nicht');
 });
 
@@ -965,7 +966,7 @@ test('[RR-01] ein gültiges GB-Rechtsraum-Modul wird gebaut und vom echten Kern-
 
   await KERN.depotAnlegen('test-pw-12345');
   KERN.akteurSelbstErklaeren('B');
-  const r = KERN.modulEinlassen(JSON.stringify(modul));
+  const r = (await einlassenSigniert(KERN, JSON.stringify(modul)));
   assert.equal(r.angenommen, true, 'der echte Kern nimmt das erzeugte Modul an: ' + r.grund);
   assert.equal(r.kennung, 'GB');
 });
@@ -1114,7 +1115,7 @@ test('[FM-01] ein gültiges Import-Format-Modul wird gebaut und vom echten Kern-
 
   await KERN.depotAnlegen('test-pw-12345');
   KERN.akteurSelbstErklaeren('B');
-  const r = KERN.modulEinlassen(JSON.stringify(modul));
+  const r = (await einlassenSigniert(KERN, JSON.stringify(modul)));
   assert.equal(r.angenommen, true, 'der echte Kern nimmt das erzeugte Modul an: ' + r.grund);
   assert.equal(r.kennung, 'meine-einrichtung-export');
 });

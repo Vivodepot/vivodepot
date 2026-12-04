@@ -11,6 +11,7 @@
    die Gebühr nur mit Quelle und Abrufdatum.
    Jede Probe ist eine Funktion; ihr Rot-Beweis fährt sie gegen eine bewusst verdorbene Kopie.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -27,7 +28,7 @@ async function angedockt(spr) {
   V.akteurSelbstErklaeren('Prüfung');
   const ergebnisse = [];
   for (const name of ['rechtsraum-gb-eng-wls.json', 'bereich-' + spr + '.json', 'uebertragungsliste-' + spr + '.json']) {
-    ergebnisse.push(V.modulEinlassen(fs.readFileSync(path.join(E.ZIEL, name), 'utf8'), V.getData()));
+    ergebnisse.push((await einlassenSigniert(V, fs.readFileSync(path.join(E.ZIEL, name), 'utf8'), V.getData())));
     V._bereichsModuleAusDepotAnmelden(V.getData());
     V._rechtsraumModuleAusDepotAnmelden(V.getData());
   }

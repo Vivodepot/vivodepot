@@ -3,6 +3,9 @@
   "sprache": "en",
   "moduleVersion": 1,
   "anbieterId": "vivodepot",
+  "regeln": {
+    "sprachkennung": "en-GB"
+  },
   "texte": {
     "strings:welcomeLeitsatz.text": "One place for the data of a whole life",
     "strings:appTagline.text": "Everything important in one place: from family and finances to housing, work and health.",
@@ -24,7 +27,7 @@
     "strings:dateiLabel.text": "Depot file",
     "strings:dateiAuswaehlenKnopf.text": "Choose file",
     "strings:dateiKeineGewaehlt.text": "No file selected",
-    "strings:dateiNichtLesbar.text": "This file can't be read — it's corrupted or not a depot file.",
+    "strings:dateiNichtLesbar.text": "This file cannot be read. It is corrupted or not a depot file.",
     "strings:entsperrWillkommen.text": "Welcome back.",
     "strings:entsperrPasswortFalsch.text": "That password isn't correct.",
     "strings:fehlerFalsch.text": "Decryption failed — wrong password or tampered file.",
@@ -61,6 +64,7 @@
     "strings:whcCodeFehlt.text": "Please enter the code.",
     "strings:whcCodeFeldHinweis.text": "With or without spaces, capitals or not. O and 0, I and 1 count as the same.",
     "strings:whcFehlerZuKurz.text": "{n} characters missing.",
-    "strings:whcFehlerZuLang.text": "{n} characters too many."
+    "strings:whcFehlerZuLang.text": "{n} characters too many.",
+    "strings:importDateiZuGross.text": "This file is too large to import."
   }
 }

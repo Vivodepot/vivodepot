@@ -200,6 +200,22 @@ drei Kategorien belegt; „Imports **and Renders**" erbracht.
   (Endstand `6014183`, gemeinsam mit U2-ADR-077). Harness live: `shell-v30/v31` (12.07.), inzwischen **v32**.
   Die „Offen"-Punkte oben (Screenshot / Harness v23) sind damit **erledigt**.
 
+## Nachtrag (02.11.2026) — Struktur je Sektion, nicht nur für Messwerte
+
+Der Nachtrag vom 12.07. las nur Observation aus der Struktur. Ein Entlassbrief oder eine Patientenkurzakte trägt aber Diagnosen,
+Allergien, Medikation, Impfungen, Eingriffe und Geräte oft nur in der Struktur; das Narrativ des Ausstellers nennt sie nicht
+immer. `_fhirSektionStruktur` verallgemeinert die Entscheidung: Jede `Composition.section` wird in Dokumentreihenfolge gelesen.
+Ihre `section.entry`-Verweise werden nur innerhalb des Bündels aufgelöst (über `fullUrl` oder Typ/id, nie nach außen). Je
+Ressource entsteht eine Zeile aus den Feldern der Struktur. Es gelten dieselben Regeln wie beim Messwert: nichts ableiten,
+nichts rechnen, ein fehlendes Feld bleibt leer. Unbekannte Ressourcentypen werden benannt, nicht verschluckt; das Narrativ
+jeder Sektion bleibt daneben erhalten, mit der Alles-oder-nichts-Regel je Sektion. Messwerte lesen jetzt auch `valueInteger`,
+`valueBoolean`, `valueRatio`, `valueRange` und `component[]`, jede Komponente mit eigenem Namen, nichts zusammengerechnet.
+Je Sektion werden höchstens `FHIR_STRUKTUR_HOECHSTENS` Zeilen gelesen; das Kappen wird gemeldet.
+
+Die Darstellung (Karten je Sektion, Narrativ eingeklappt) folgt in einem eigenen Schritt nach den Bildern der
+Gestaltungsleitung. Gehalten wird das Lesen von `tests/fhir-struktur-render.test.js` mit selbst erzeugten Eigenproben
+(`tests/fixtures/fhir-struktur-eigenprobe-ips.json`, `-hdr.json`).
+
 ## Konformität
 
 ```konformitaet

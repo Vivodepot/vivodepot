@@ -73,8 +73,9 @@ async function exportFahren(wahlFeld, sprache, vorab) {
   assert.equal(modale.length, vorSprachwahl + 2, 'danach die Wahl des Ausgabewegs');
   assert.equal(letztes().primaerLabel, V.STRINGS.herunterladenKnopf);
   letztes().onPrimaer(() => {});
-  assert.equal(await warteAufDateien(k, 1, 5000), 1, 'genau eine Datei kommt heraus');
-  const bundle = JSON.parse((await k.bytes(0)).toString('utf8'));
+  // Seit 27.11.2026 ist „Als PDF“ ein eigener Knopf der Wahl (tests/fhir-ips-pdf-ausgabeweg.test.js); „Herunterladen“ gibt die Datei aus.
+  assert.equal(await warteAufDateien(k, 1, 5000), 1, 'Herunterladen: genau die JSON-Datei');
+  const bundle = JSON.parse((await k.bytes(k.gefangen.findIndex((g) => /\.json$/.test(g.name)))).toString('utf8'));
   return { text: JSON.stringify(bundle), bundle, V };
 }
 
@@ -246,6 +247,16 @@ for (const weg of ['ja', 'nein', 'abbruch']) {
   });
 }
 
+/* U2-ADR-476: Ein PDF-Weg fragt nach der Vereinbarung noch den Zweck (Aufbewahren oder Hochladen). Auch während dieser Frage steht
+   die Auswahl; beantwortet wird mit „Aufbewahren“. Ein Weg ohne Zweckfrage löst vorher auf, dann ist nichts zu tun. */
+async function zweckfrageBeantworten(t, name) {
+  let fertig = false;
+  t.uebersichtFertig.then(() => { fertig = true; }, () => { fertig = true; });
+  for (let n = 0; n < 100 && !fertig && t.letztes().titel !== t.V.STRINGS.pdfZweckTitel; n++) await tick(10);
+  if (fertig || t.letztes().titel !== t.V.STRINGS.pdfZweckTitel) return;
+  offenPruefen(t, name + '/Zweckfrage');
+  t.letztes().onPrimaer(() => {});
+}
 /* Wege mit Vereinbarung (Festlegung gesetzt → `mitVereinbarung` wartet auf den Dialog): Anlass, Bereichs-PDF, Zusammenstellung, EUDIW,
    dazu der IPS-Weg selbst. Abschluss: Abbruch (kein Bau) oder „Ohne Bedingung weitergeben“ (Bau). */
 async function vereinbarungsWeg(name, start, { vorbereiten } = {}) {
@@ -259,6 +270,7 @@ async function vereinbarungsWeg(name, start, { vorbereiten } = {}) {
       assert.equal(t.letztes().primaerLabel, t.V.STRINGS.vereinbarungOhneJa);
       offenPruefen(t, name + '/Rückfrage');
       t.letztes().onPrimaer(() => {});
+      await zweckfrageBeantworten(t, name);
     }
     await endePruefen(t, name + '/' + weg, { gebaut: weg !== 'abbruch' });
   }
@@ -307,8 +319,8 @@ const AUFRUFER_UEBERSICHT = {
   flowEudiwUebergabe: { art: 'treibt', grund: 'Vereinbarung vor dem Bau, aufFortfahren gibt das Versprechen von _eudiwAusgeben zurück' },
   flowKbvPkaExport: { art: 'synchron', grund: 'kbvPkaVollmacht baut die Bundles vor mitVereinbarung und vor dem Hinweis-Modal',
     belege: [/const r = kbvPkaVollmacht\(undefined, \{ sensibel: !!\(opt && opt\.sensibel\) \}\);[\s\S]{0,400}mitVereinbarung\('kbv-pka'/] },
-  flowVollDepotPdf: { art: 'synchron', grund: 'vollDepotModell(opt) steht am Anfang von bauen, vor jedem Dialog',
-    belege: [/const bauen = \(opt\) => \{\s*const modell = vollDepotModell\(opt\);/] },
+  flowVollDepotPdf: { art: 'synchron', grund: 'vollDepotModell steht am Anfang von bauen; die Einbetten-Frage (U2-ADR-476) kommt erst bei der Ausgabe (pdfAusgabeBlob, 30.11.2026)',
+    belege: [/const bauen = \(opt, zweckVorgabe\) => \{\s*const modell = vollDepotModell\(opt\);/] },
   flowFormatExport: { art: 'synchron', grund: 'der Anhang-Dialog (_formatAnhangWahl) erscheint nur bei def.anhaenge; kein Format der Registry hat welche; der Weg hält die Auswahl über sein Versprechen trotzdem',
     belege: [/new Promise\(\(fertig, scheitern\) => \{[^\n]*\n\s*const r = _formatAnhangWahl\(/] },
   flowGespraechsblatt: { art: 'synchron', grund: 'gespraechsblattModell steht am Anfang von bauen, vor mitVereinbarung und vor dem Druck-Overlay (U2-ADR-523)',
@@ -316,7 +328,8 @@ const AUFRUFER_UEBERSICHT = {
   flowHerausgeben: { art: 'synchron', grund: 'gibt nichts aus: mit nurAuswahl reicht das Fenster die Wahl an den Schritt Übergabe; gebaut wird erst in der gewählten Form, die das Fenster mit vorab durch dieselbe Stelle führt',
     belege: [/nurAuswahl: true,\s*aufFortfahren: \(auswahl\) => flowHerausgabeUebergabe\(sektorId, auswahl\),/, /if \(opt && opt\.nurAuswahl\) \{ if \(typeof opt\.aufFortfahren === 'function'\) opt\.aufFortfahren\(\{ gewaehlt \}\); return; \}/] },
   _anfrageHerausgeben: { art: 'wartet', grund: 'aufFortfahren ist async und baut selbst (anfrageAntwortDatensatzGeprueft); die Übersicht wartet darauf',
-    belege: [/aufFortfahren: async \(o\) => \{\s*const ds = await anfrageAntwortDatensatzGeprueft\(umschlag, o\);/] },
+    // Seit 23.11.2026 trägt o die Wahl des Registereintrags (Sterbefall-Anfrage) als mitWahl; gebaut wird weiter hier, gewartet wird darauf.
+    belege: [/aufFortfahren: async \(o\) => \{\s*const mitWahl = [^\n]*\n\s*const ds = await anfrageAntwortDatensatzGeprueft\(umschlag, mitWahl\);/] },
 };
 function aufruferVon(muster, text = KERN) {
   const treffer = new Set();

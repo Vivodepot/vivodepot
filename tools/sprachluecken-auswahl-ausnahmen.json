@@ -21,6 +21,14 @@
       "text": "Biobank",
       "grund": "englisches Wort lautet gleich",
       "wort": "Gegenlesung 2026-11-19"
+    },
+    {
+      "stelle": "mappeBereich",
+      "wert": "*",
+      "text": "Bereichsnamen",
+      "grund": "Bereichsnamen kommen aus dem gebackenen Produkt; hängt an Befund BEREICHSNAMEN-SPRACHWECHSEL",
+      "abnahme": "mit dem Fix des Befunds fällt der Eintrag heraus und der Deckel geht auf 3 zurück",
+      "wort": "Gegenlesung 2026-11-28"
     }
   ]
 }

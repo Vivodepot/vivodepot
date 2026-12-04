@@ -39,6 +39,7 @@
    Andock-Mechanik, die dieser Test prüft, bleibt unberührt. Der alte Fall steht unten als
    eigener Rot-Beweis samt Gegenprobe (Abschnitt „Lücke 2").
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -175,11 +176,11 @@ test('[Sprache] ein beschrifteter Assistent ohne sprache wird verworfen — ders
   assert.equal(g.grund, 'sprache', '_modulTraegtBeschriftung muss den wizards-Zweig kennen');
 });
 
-test('[Anmeldung] eingelassen wirkt: der Assistent steht in der Liste und im Nachschlage-Index', () => {
+test('[Anmeldung] eingelassen wirkt: der Assistent steht in der Liste und im Nachschlage-Index', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
   V.setData(d);
-  const r = V.modulEinlassen(JSON.stringify(NOTFALL_ASSISTENT), d);
+  const r = (await einlassenSigniert(V, JSON.stringify(NOTFALL_ASSISTENT), d));
   assert.equal(r.angenommen, true, 'Grund bei Ablehnung: ' + r.grund);
   assert.equal(r.typ, 'wizard');
   assert.equal(r.ungeprueft, true, 'ein eingelassenes Modul zertifiziert niemanden (U2-ADR-145)');

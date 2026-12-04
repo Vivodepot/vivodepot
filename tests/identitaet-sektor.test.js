@@ -46,9 +46,9 @@ const KERN_FELDER = [
   'residencePermitType', 'residencePermit',   // „Aufenthaltstitel" (11.08.2026)
   'profilePhotoCoverPage',   // U2-ADR-013 Schritt 6: frisches ref:mappe-Deckblatt-Feld (kein Migrations-Umzug)
 ];
-// U2-ADR-073 (Phase 4, Teil 1): Haustiere ist jetzt EINE Liste — die fünf Angaben sind Unterfelder.
+// U2-ADR-073 (Phase 4, Teil 1): Haustiere ist jetzt EINE Liste — die Angaben sind Unterfelder.
 const HAUSTIERE_UNTERFELDER = [
-  'petNameSpecies', 'emergencyCarePersonContact', 'vetNameContact', 'medication', 'otherNotes',
+  'petNameSpecies', 'chipNumber', 'emergencyCarePersonContact', 'vetNameContact', 'medication', 'otherNotes',
 ];
 
 test('1) Sektor-Metadaten und drei Sektionen', () => {
@@ -88,13 +88,15 @@ test('2) Person: Kern-Felder inkl. profilfoto (ref:mappe, U2-ADR-013 Schritt 6);
   assert.ok(pf && pf.typ === 'ref' && pf.entitaet === 'mappe', 'profilfoto ist ref:mappe');
 });
 
-test('3) geschlecht: vier Optionen mit Spec-Labels', () => {
+// 23.11.2026 (Posten PERSONENREGISTER-GESCHLECHT): fünf Optionen — „im Register ohne Geschlechtseintrag“ (x, Code x der
+// Codeliste geschlecht_1) neu zwischen divers und keine Angabe; das Feld ist sensibel (tests/personenregister-geschlecht.test.js).
+test('3) geschlecht: fünf Optionen mit Spec-Labels', () => {
   const { V } = ladeKern();
   const geschlecht = V.SEKTOR_BY_ID.identity.sektionen[0].felder.find(f => f.id === 'gender');
   assert.equal(geschlecht.typ, 'auswahl');
   const labels = geschlecht.optionen.map(o => o.label).join(',');
-  assert.equal(labels, 'männlich,weiblich,divers,keine Angabe', 'Spec-Labels in Reihenfolge');
-  assert.equal(geschlecht.optionen.length, 4);
+  assert.equal(labels, 'männlich,weiblich,divers,im Register ohne Geschlechtseintrag,keine Angabe', 'Spec-Labels in Reihenfolge');
+  assert.equal(geschlecht.optionen.length, 5);
 });
 
 test('3) familienstand: sechs Optionen + Hint', () => {
@@ -177,7 +179,7 @@ test('1c) Identität: telefon trägt eingabeTyp "tel", email trägt eingabeTyp "
   assert.equal(plz.inputmode, undefined, 'plz_ort ohne inputmode (enthält Ortsnamen)');
 });
 
-test('4) Haustiere: EINE Liste mit fünf Unterfeldern + Abschnitts-Hint (U2-ADR-073)', () => {
+test('4) Haustiere: EINE Liste mit sechs Unterfeldern + Abschnitts-Hint (U2-ADR-073)', () => {
   const { V } = ladeKern();
   const ht = V.SEKTOR_BY_ID.pets.sektionen[0];   // seit U2-ADR-479 eigener Bereich (vorher identity, dritte Sektion)
   assert.equal(ht.label, 'Haustiere');

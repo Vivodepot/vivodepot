@@ -19,6 +19,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
+// Texte sachlich (28.11.2026): der Beleg bleibt der Schnappschuss, nur die deklarierten Paare werden gehoben (tests/helfer/texte-sachlich-heben.js)
+const { hebeWert } = require('./helfer/texte-sachlich-heben.js');
 const { verlorene } = require('../tools/lib/vor-umzug-textwerte');
 const { immerWerte: immerWerteA2 } = require('../tools/lib/vor-umzug-achse-a2-wizards');
 // Ersetzte eigene Wortlaute, je Schritt und Feld wörtlich: tests/helfer/eigene-fragen-ersetzt.js.
@@ -130,7 +132,7 @@ test('[Vor-Umzug·a2·immer] der Wortlaut der fünf migrierten Wizards ist gegen
   const { V } = ladeKern();
   const aktuell = immerWerteA2(V);
   const schritte = (V.WIZARDS.find((w) => w.id === 'pflwiz') || {}).schritte || [];   // der einzige ersetzte Wortlaut in a2 (v999)
-  const verl = verloreneOhneErsetzte(verlorene(fixture.immerWerte.werte, aktuell), schritte).filter((w) => !Object.prototype.hasOwnProperty.call(BEWUSST_ENTFALLEN, w));
+  const verl = verloreneOhneErsetzte(verlorene(fixture.immerWerte.werte.map((w) => hebeWert(w)), aktuell), schritte).filter((w) => !Object.prototype.hasOwnProperty.call(BEWUSST_ENTFALLEN, w));
   assert.deepEqual(verl, [],
     'Verlorene Textwerte gegenüber ' + fixture.quelleCommit + ': ' + JSON.stringify(verl.slice(0, 5)));
 });

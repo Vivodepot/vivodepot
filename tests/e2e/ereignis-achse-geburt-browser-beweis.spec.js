@@ -36,7 +36,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
 const { dialogAbbrechen } = require('./durchklick-abnahme-helpers.js');
-const { oeffneApp, depotAnlegen, assistentWeiter, assistentFertig } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, assistentWeiter, assistentFertig } = require('./helpers');
 
 async function gebwizStarten(page) {
   await page.click('[data-anlass-auswahl]');
@@ -84,7 +84,7 @@ test('Ereignis-Achse: eine Bürgerin trägt eine Geburt ein (echter Klickweg) �
   await gebwizMitNamenDurchlaufen(page, 'Mia Musterfrau');
   // Sub-Depot-Vorschlag erscheint (gebwiz-kind-abnahme.spec.js, Zug 4) — nicht Gegenstand dieser
   // Probe, sauber wegklicken, damit der Endzustand prüfbar ist.
-  await expect(page.locator('#modal-titel')).toContainText('Eigenes Depot für Ihr Kind?');
+  await expect(page.locator('#modal-titel')).toContainText('Eigenes Depot für das Kind');
   await dialogAbbrechen(page);
   await expect(page.locator('#modal-titel')).toHaveCount(0);
 

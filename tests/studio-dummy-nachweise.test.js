@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════
    Studio wie der freigegebene Dummy vom 14.11.2026: Nachweise und das Beispiel „Bibliotheksausweis“ (Zeile N37, Z. 158, 229–253)
    ─────────────────────────────────────────────────────────────────
@@ -16,7 +17,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(GEN_PATH, 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 function konstante(name) { const i = HTML.indexOf('const ' + name + ' = '); return i < 0 ? '' : HTML.slice(i, HTML.indexOf(');\n', i) + 2); }
 
 test('[Dummy · Nachweise 1] „Nachweise und Dokumente“: Ausweis, Meldebescheinigung, Ermäßigung, Foto offen', () => {

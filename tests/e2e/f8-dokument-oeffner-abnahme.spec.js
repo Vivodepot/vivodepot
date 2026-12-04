@@ -23,7 +23,7 @@ const { test, expect } = require('@playwright/test');
 // Öffentlicher Zuschnitt (20.10.2026, öffentlicher Lauf v933): erkannt an der öffentlichen Kopfzeile der Wurzeldatei; Weichen je Test mit Grund, gedeckelt
 // in tests/e2e-oeffentlich-weichen.test.js.
 const OEFFENTLICHER_ZUSCHNITT = require('../../tools/lib/wurzel-kopfzeile.js').imOeffentlichenZuschnitt(require('node:path').join(__dirname, '..', '..'));
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 const VOLLSTAENDIGE_IDENTITAET = {
   givenName: 'Elisabeth', familyName: 'Beispiel', birthDate: '1958-03-14',

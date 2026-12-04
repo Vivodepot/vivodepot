@@ -1,0 +1,20 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "patient-a",
+ "url": "http://example.org/fhir/StructureDefinition/patient-a",
+ "kind": "resource",
+ "type": "Patient",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Patient"
+   },
+   {
+    "id": "Patient.link",
+    "max": "0"
+   }
+  ]
+ }
+}

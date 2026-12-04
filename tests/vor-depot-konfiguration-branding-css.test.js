@@ -22,6 +22,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 
 function kern() { return ladeKern().V; }
 
@@ -98,7 +99,8 @@ async function signiertesBuendel(V, modul) {
   const anbieter = await wegwerfKeypair();
   const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/branding-probe', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  return { providerCredentialJws, modulSignaturJws };
+  // Seit 28.11.2026 geht nichts ohne Vermerk der Signierstelle hinein, auch kein Vor-Depot-Bündel.
+  return vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, SENTINEL_PRIVATE_JWK);
 }
 
 test('[VDK-Integration] ein eingelassenes Vor-Depot-Branding-Bündel wirkt nach vorDepotKonfigurationAnwenden als CSS', async () => {
@@ -106,7 +108,7 @@ test('[VDK-Integration] ein eingelassenes Vor-Depot-Branding-Bündel wirkt nach 
   const modul = { modulTyp: 'branding', moduleVersion: 1, herkunft: 'probe', sprache: 'de', farbePrimaer: '#abcdef' };
   const buendel = await signiertesBuendel(V, modul);
   const root = fakeRoot();
-  await V.vorDepotKonfigurationAnwenden([buendel], root, OPTS);
+  await V.vorDepotKonfigurationAnwenden([buendel], root, { ...OPTS, ...SIGNIERSTELLE_OPTS });
   assert.equal(root.style._werte['--vd-branding-primaer'], '#abcdef');
 });
 

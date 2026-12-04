@@ -16,6 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const PRODUKT = require('./produkt-html-erzeugen.js');
+const { PRODUKTE } = require('../tools/lib/vier-produkte.js');
 
 const REPO = path.join(__dirname, '..');
 const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
@@ -40,7 +41,9 @@ test('[PW-Vorschlag·Liste] beide Listen: nur a–z, ohne Doppel, sechs Wörter 
     const w = liste(modul);
     assert.deepEqual(unsauber(w), [], name + ': nur Kleinbuchstaben a–z, mindestens drei');
     assert.equal(new Set(w).size, w.length, name + ': kein Wort doppelt');
-    const bit = 6 * Math.log2(w.length);
+    // Ohne Doppel (N1): sechs verschiedene Wörter, fallendes Produkt n·(n−1)·…·(n−5).
+    let bit = 0;
+    for (let i = 0; i < 6; i++) bit += Math.log2(w.length - i);
     assert.ok(bit >= 60, name + ': ' + w.length + ' Wörter, ' + bit.toFixed(1) + ' Bit');
   }
   // Stichprobe der Durchsicht: Wörter, die beim Vorlesen erschrecken, sind draußen.
@@ -59,6 +62,37 @@ test('[PW-Vorschlag·Zufall] Verwerfen statt Modulo: der Rest oberhalb des grö�
   // Rot-Beweis im Test: Modulo ohne Verwerfen nähme den ersten Wert und bevorzugte die kleinen Indizes.
   const modulo = (m, g) => { const a = new Uint32Array(1); g(a); return a[0] % m; };
   assert.notEqual(modulo(n, folge([grenze, 0, 0])), V._pwZufallsIndex(n, folge([grenze, 5, 0])));
+});
+
+// N1 (27.11.2026): kein Wort zweimal im Vorschlag; ein Vorschlag mit Doppel wird ganz verworfen, nicht nur das Wort.
+test('[PW-Vorschlag·Ohne Doppel] ein Vorschlag mit Doppel wird ganz verworfen und neu gezogen', () => {
+  const { V } = PRODUKT.kernAus(PRODUKT.produktHtml('privat-de'));
+  const w = liste(DE);
+  const folge = (werte) => { let i = 0; const f = (a) => { a[0] = werte[i++]; }; f.zahl = () => i; return f; };
+  // Erster Vorschlag: Index 7 an Stelle 2 und 6 (wie im Fund). Zweiter: sechs verschiedene.
+  const f = folge([1, 7, 2, 3, 4, 7, 10, 11, 12, 13, 14, 15]);
+  const v = V.passwortVorschlag(w, f);
+  assert.equal(v, [10, 11, 12, 13, 14, 15].map((i) => w[i]).join('-'), 'der ganze erste Vorschlag fällt weg, nicht nur das doppelte Wort');
+  assert.equal(f.zahl(), 12, 'genau ein zweiter voller Zug');
+  // Rot-Beweis im Test: mit Zurücklegen stünde das Wort doppelt da.
+  const mitZuruecklegen = [1, 7, 2, 3, 4, 7].map((i) => w[i]);
+  assert.notEqual(new Set(mitZuruecklegen).size, 6);
+  assert.equal(V.passwortVorschlag(['a', 'b', 'c', 'd', 'e'], f), '', 'weniger als sechs Wörter: kein Vorschlag statt Endlosschleife');
+});
+
+test('[PW-Vorschlag·Ohne Doppel] viele Vorschläge je Wortliste, keiner mit Doppel', () => {
+  // Über PRODUKTE: privat alle vier, im öffentlichen Zuschnitt fehlt Pro dort von selbst (Probe [Pro-Proben·nur-privat]).
+  for (const { slug } of PRODUKTE) {
+    const { V } = PRODUKT.kernAus(PRODUKT.produktHtml(slug));
+    // Kleine Liste, damit Doppel mit Zurücklegen sicher vorkämen (6 aus 8: 98,5 % je Vorschlag), dazu die Liste des Produkts.
+    for (const l of [V.passwortWortliste().slice(0, 8), V.passwortWortliste()]) {
+      for (let i = 0; i < 300; i++) {
+        const teile = V.passwortVorschlag(l).split('-');
+        assert.equal(teile.length, 6);
+        assert.equal(new Set(teile).size, 6, slug + ': ' + teile.join('-'));
+      }
+    }
+  }
 });
 
 test('[PW-Vorschlag·Form] sechs Wörter aus der Liste der Produktsprache, die Stärke-Anzeige sagt „stark"', () => {

@@ -185,16 +185,30 @@ Die Anwendung zeigt der Person an jeder Anfrage, wie viele Angaben verlangt sind
 wie viele bei der Person als sensibel markiert sind und wie oft diese Stelle schon gefragt hat. Sie zeigt die Zahlen immer, ohne
 Schwelle und ohne Wertung, und sperrt nichts. Ob die Anfrage angemessen ist, prüft sie weiterhin nicht.
 
+Der Ort ist die Ansicht der Anfrage: Datei, Link und QR kommen dort an, und nur von dort geht es zur Antwort. Die Zahlen stehen als
+vier Marken im Kopf. Die Ankunft ohne Depot kennt weder eine eigene Markierung noch frühere Anfragen. Die Freigabe zählt, was hinausgeht.
+„Bisher gefragt“ zählt nach der Kennung der Stelle, geprüfte und ungeprüfte Anfragen getrennt. Eine Anfrage über OID4VP hat noch keinen Dialog.
+
 ```yaml
 konformitaet:
   - aussage: >-
-      An jeder Anfrage zeigt die Anwendung die Zahl der verlangten Angaben, die Zahl der als nötig bezeichneten, die Zahl der bei
-      der Person als sensibel markierten und die Zahl der bisherigen Anfragen dieser Stelle; immer, ohne Schwelle, ohne wertendes
-      Wort, und ohne etwas zu sperren.
+      In der Ansicht jeder Anfrage, die als Datei, Link oder QR ankommt, zeigt die Anwendung vor der Antwort die Zahl der verlangten
+      Angaben, die Zahl der als nötig bezeichneten, die Zahl der bei der Person als sensibel markierten und die Zahl der bisherigen
+      Anfragen dieser Stelle; immer, ohne Schwelle, ohne wertendes Wort, und ohne etwas zu sperren.
+    zustand: erfuellt
+    herkunft: U2-ADR-152, Nachtrag 11.10.2026, Neufassung 09.11.2026
+    pruefung:
+      - tests/anfrage-zahlen.test.js "[Zahlen·a] der Kopf zeigt vier Zahlen; eine Angabe, die das Depot nicht kennt, zählt als verlangt"
+      - tests/anfrage-zahlen.test.js "[Zahlen·Schwelle] bis auf die Zahl ist das Markup bei 1 und bei 500 gleich"
+      - tests/anfrage-zahlen.test.js "[Zahlen·Wort] die vier Texte in allen Modulen tragen keines der genannten wertenden Wörter und die Zahl"
+      - tests/anfrage-zahlen.test.js "[Zahlen·Sperre] der Antworten-Knopf steht unabhängig von den Zahlen"
+      - tests/anfrage-zahlen.test.js "[Rot·fehlt] ohne den Aufruf in der Ansicht fehlen die Zahlen"
+  - aussage: >-
+      Bekommt die Anfrage über OID4VP einen Dialog, zeigt er dieselben vier Zahlen.
     zustand: offen
-    frist: 2026-11-27
-    bedingung: Anzeige gelandet, Probe mit Rot-Beweis je Fall (Zahlen fehlen, Anzeige hängt an einer Schwelle, wertendes Wort im Text) Frist am 28.10.2026 neu gesetzt, vorher 2026-10-31; Eigentümer Strang Krypto; Abnahme Anzeige inhaltlich geprüft (nicht nur Wortsuche) und gebaut oder als fehlend mit Probe rot.
-    herkunft: U2-ADR-152, Nachtrag 11.10.2026
+    frist: 2027-01-29
+    bedingung: Ein Dialog für OID4VP entsteht; Frist ist Nachschau, ob er entstanden ist; Eigentümer Strang xShare; Abnahme Probe mit Rot-Beweis am Dialog.
+    herkunft: U2-ADR-152, Nachtrag 11.10.2026, Neufassung 09.11.2026
 ```
 
 ## Nachtrag 15.10.2026 zu Punkt 5 und 6: zwei Wege, zwei Regeln
@@ -209,12 +223,12 @@ nichts hinaus. Geprüft wird das Zertifikat der Stelle so, wie eine Wallet es pr
 eIDAS/ARF), nicht nur gegen den eingebauten Anker von Vivodepot. Eine Anfrage ohne gültiges Zertifikat bleibt auf dem Datei-Weg möglich.
 
 Die Zusage für die direkte Übergabe steht an einer Stelle, in U2-ADR-501 (Klausel zum Ankersatz „Zugang“, Frist 31.03.2027,
-Eigentümer VD Krypto). Bis dahin sendet die direkte Übergabe nicht; es gibt sie heute nur als Spike.
+Eigentümer: Kryptografie). Bis dahin sendet die direkte Übergabe nicht; es gibt sie heute nur als Spike.
 
 Punkt 5 bleibt: Jede Anfrage sagt, ob sie geprüft ist. Neu ist nur, dass „geprüft“ für die direkte Übergabe die Prüfung gegen die
 Vertrauenslisten nach eIDAS/ARF verlangt. Die Prüfung der Antwort durch die Stelle (Signatur der Person) regelt U2-ADR-501.
 
-Befunde: STELLE-NUR-EIGENER-ANKER (HOCH), ANTWORT-AN-STELLE-UNSIGNIERT (HOCH); Eigentümer VD Krypto; Einträge in der
+Befunde: STELLE-NUR-EIGENER-ANKER (HOCH), ANTWORT-AN-STELLE-UNSIGNIERT (HOCH); Eigentümer: Kryptografie; Einträge in der
 Befund-Ratsche.
 
 ```yaml

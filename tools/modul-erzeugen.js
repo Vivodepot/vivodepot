@@ -280,6 +280,32 @@ function mehrerePassphrasenVonStdinLesen(prompts) {
     : mehrerePassphrasenUeberReadlineOhneMaske(prompts);
 }
 
+/* ── Rückweg des Vermerks (Launch-Posten A, 30.11.2026, U2-ADR-498/499) ──────────────────────────────────────────────────
+   Hängt das Ergebnis der Signierstelle (Datei `vivodepot-signierstelle-ergebnis/1`) an ein fertiges Bündel. Dieselbe Funktion wie
+   im Issuer (`signierstelleVermerkAnhaengen`), über tests/load-issuer.js, kein eigener Code: geprüft wird nur die Passung zum Bündel,
+   die Entscheidung trifft der Kern beim Einlass. Signiert wird nichts; das Bündel davor entsteht mit dem Aufruf oben (oder im Issuer),
+   und genau seine Modulsignatur hat die Herausgeberin bei der Signierstelle eingereicht. Passt das Ergebnis nicht, wird nichts geschrieben.
+   Aufruf: node tools/modul-erzeugen.js --buendel <modul-buendel.json> --signierstelle-ergebnis <ergebnis.json> --ausgabedatei <pfad> */
+async function vermerkAnhaengenDatei(opts) {
+  const { buendelPfad, ergebnisPfad, ausgabeDateiArg } = opts || {};
+  if (!buendelPfad || !ergebnisPfad || !ausgabeDateiArg) {
+    abbrechen('Aufruf: node tools/modul-erzeugen.js --buendel <modul-buendel.json> --signierstelle-ergebnis <ergebnis.json> --ausgabedatei <pfad>');
+    return false;
+  }
+  const buendelRes = leseJson(buendelPfad, 'die Bündel-Datei');
+  if (!buendelRes.ok) { abbrechen(buendelRes.fehler); return false; }
+  let ergebnisText;
+  try { ergebnisText = fs.readFileSync(path.resolve(ergebnisPfad), 'utf8'); } catch (e) { abbrechen('Die Ergebnis-Datei der Signierstelle ist nicht lesbar.'); return false; }
+  const r = await ladeIssuer().V.signierstelleVermerkAnhaengen(buendelRes.wert, ergebnisText);
+  if (!r.ok) { abbrechen('Das Ergebnis der Signierstelle passt nicht zum Bündel (' + r.grund + '); nichts geschrieben.'); return false; }
+  const ausgabePfad = path.resolve(ausgabeDateiArg);
+  const tmpPfad = ausgabePfad + '.tmp-' + process.pid;
+  fs.writeFileSync(tmpPfad, JSON.stringify(r.bundle, null, 2) + '\n', 'utf8');
+  fs.renameSync(tmpPfad, ausgabePfad);
+  console.log('[modul-erzeugen] Bündel mit Vermerk der Signierstelle geschrieben: ' + ausgabePfad);
+  return true;
+}
+
 if (require.main === module) {
   (async () => {
     const argv = process.argv.slice(2);
@@ -288,6 +314,13 @@ if (require.main === module) {
       return;
     }
     const argWert = (name) => { const i = argv.indexOf(name); return (i >= 0 && argv[i + 1]) ? argv[i + 1] : null; };
+    // Rückweg des Vermerks (30.11.2026): nur anhängen, nichts signieren, kein Schlüssel, keine Passphrase.
+    if (argv.includes('--signierstelle-ergebnis')) {
+      const ok = await vermerkAnhaengenDatei({ buendelPfad: argWert('--buendel'), ergebnisPfad: argWert('--signierstelle-ergebnis'), ausgabeDateiArg: argWert('--ausgabedatei') })
+        .catch((e) => { abbrechen('Unerwarteter Fehler: ' + e.message); return false; });
+      if (ok !== true) process.exitCode = 1;
+      return;
+    }
     const herausgeberId = argWert('--herausgeber-id');
     const herausgeberName = argWert('--herausgeber-name');
     const herausgeberTyp = argWert('--herausgeber-typ');
@@ -349,7 +382,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  lauf, mehrerePassphrasenVonTtyMaskiertLesen,
+  lauf, vermerkAnhaengenDatei, mehrerePassphrasenVonTtyMaskiertLesen,
   // Für andere Zeremonie-Werkzeuge (kein Nachbau des A577-Fixes) — der Dispatcher
   // selbst (TTY maskiert, gepipet unmaskiert-aber-ungefährlich) wird gebraucht,
   // nicht nur die TTY-Hälfte.

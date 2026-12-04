@@ -15,11 +15,13 @@
    des Auftrags: „ein Testdepot dockt das Erbschein-Modul über den
    regulären Fremdmodul-Einlass an, nicht über eine feste Kern-Verdrahtung").
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
+const { senkeSchluessel } = require('./helfer/texte-sachlich-heben.js');
 
 const BUNDLE_TEXT = fs.readFileSync(
   path.join(__dirname, 'fixtures', 'erbschein-vorbereitung-logikmodul.json'), 'utf8');
@@ -101,7 +103,7 @@ async function leeresDepotMitBundle(V) {
   // weil dieselbe moduleVersion bereits steht) und dieser Test weiterhin den vollen, echten
   // Einlassweg von Grund auf prüft.
   V.getData().logikModule = [];
-  const ergebnis = V.modulEinlassen(BUNDLE_TEXT, V.getData(), null, null);
+  const ergebnis = (await einlassenSigniert(V, BUNDLE_TEXT, V.getData()));
   assert.equal(ergebnis.angenommen, true, 'Vorbedingung: das Bundle muss angenommen werden — sonst prüft dieser Test nichts');
   return ergebnis;
 }
@@ -129,7 +131,7 @@ async function volles_depotMitBundle(V) {
   V.setData(d0);
   // U2-ADR-288: s. Kommentar in leeresDepotMitBundle — derselbe Grund.
   V.getData().logikModule = [];
-  const ergebnis = V.modulEinlassen(BUNDLE_TEXT, V.getData(), null, null);
+  const ergebnis = (await einlassenSigniert(V, BUNDLE_TEXT, V.getData()));
   assert.equal(ergebnis.angenommen, true, 'Vorbedingung: das Bundle muss angenommen werden — sonst prüft dieser Test nichts');
   return ergebnis;
 }
@@ -137,14 +139,14 @@ async function volles_depotMitBundle(V) {
 test('[Siebtes-Register·Byte-Gleichheit] leeres Depot — das Bundle ueber den echten Einlassweg liefert BYTE-GLEICH dasselbe wie die vorher fest verdrahtete ERBSCHEIN_MODUL', async () => {
   const { V } = await ladeKern();
   await leeresDepotMitBundle(V);
-  const html = V.dokumentHTML('erbschein-vorbereitung');
+  const html = senkeSchluessel(V.dokumentHTML('erbschein-vorbereitung'), 'dok:erbschein-vorbereitung');   // Texte sachlich 28.11.2026: erst auf den Wortlaut vor der Pflege zurück, dann wie bisher auf den eingefrorenen Stand
   assert.equal(anfuehrungszeichenGleich(fussWieVorher(ohneTeilC(erbvertragWieVorher(lueckeWieVorher(verstaendlichWieVorher(html)))), V.escapeHTML(V._dokFussHaftungMitMarke()))), anfuehrungszeichenGleich(golden('erbschein-leer')));
 });
 
 test('[Siebtes-Register·Byte-Gleichheit] volles Depot — das Bundle ueber den echten Einlassweg liefert BYTE-GLEICH dasselbe wie die vorher fest verdrahtete ERBSCHEIN_MODUL', async () => {
   const { V } = await ladeKern();
   await volles_depotMitBundle(V);
-  const html = V.dokumentHTML('erbschein-vorbereitung');
+  const html = senkeSchluessel(V.dokumentHTML('erbschein-vorbereitung'), 'dok:erbschein-vorbereitung');   // Texte sachlich 28.11.2026: erst auf den Wortlaut vor der Pflege zurück, dann wie bisher auf den eingefrorenen Stand
   assert.equal(anfuehrungszeichenGleich(fussWieVorher(ohneTeilC(erbvertragWieVorher(lueckeWieVorher(verstaendlichWieVorher(html)))), V.escapeHTML(V._dokFussHaftungMitMarke()))), anfuehrungszeichenGleich(golden('erbschein-voll')));
 });
 
@@ -157,7 +159,7 @@ test('[Siebtes-Register] das Bundle wird ANGENOMMEN, ohne einen einzigen verworf
 test('[Siebtes-Register] das Bundle landet im logikModule-Slot, unsigniert (Selbst-Einlass)', async () => {
   const { V } = await ladeKern();
   await V.depotAnlegen('K8-Erbschein-Slot!');
-  V.modulEinlassen(BUNDLE_TEXT, V.getData(), null, null);
+  V.modulEinlassen(BUNDLE_TEXT, V.getData());
   const d = V.getData();
   assert.ok(Array.isArray(d.logikModule));
   /* U2-ADR-326: `depotAnlegen()` seedet mehrere Ab-Werk-Auszuege — die Zahl 1 wuerde hier nur
@@ -174,7 +176,7 @@ test('[Siebtes-Register] nach Einlass steht das Bundle in moduleMitGenerator() �
      logikModul kam darin nie vor, der Knopf blieb ohne onclick, egal wie knopfAttr lautete. */
   const { V } = await ladeKern();
   await V.depotAnlegen('K8-Erbschein-Wiring!');
-  V.modulEinlassen(BUNDLE_TEXT, V.getData(), null, null);
+  (await einlassenSigniert(V, BUNDLE_TEXT, V.getData()));
   const treffer = V.moduleMitGenerator().find((m) => m.id === 'erbschein-vorbereitung');
   assert.ok(treffer, 'das eingelassene logikModul fehlt in moduleMitGenerator() — der Oeffnen-Knopf bleibt unverdrahtet');
   assert.equal(treffer.dokAusgabe.knopfAttr, 'erbschein-dokument');

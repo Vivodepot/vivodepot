@@ -35,6 +35,7 @@
    native Kette überleben — dieser Befund bleibt richtig, nur die Zahl war
    zu niedrig.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -140,11 +141,11 @@ test('[Sprache] ein Ereignis-Achse-Modul OHNE sprache ist gültig — keine Spra
     + ' — _modulTraegtBeschriftung braucht KEINEN ereignisAchse-Zweig, geprüft nicht angenommen');
 });
 
-test('[Anmeldung] eingelassen wirkt: der Eintrag steht in der Liste', () => {
+test('[Anmeldung] eingelassen wirkt: der Eintrag steht in der Liste', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
   V.setData(d);
-  const r = V.modulEinlassen(JSON.stringify(NOTFALL_MODUL), d);
+  const r = (await einlassenSigniert(V, JSON.stringify(NOTFALL_MODUL), d));
   assert.equal(r.angenommen, true, 'Grund bei Ablehnung: ' + r.grund);
   assert.equal(r.typ, 'ereignisAchse');
   assert.equal(r.ungeprueft, true, 'ein eingelassenes Modul zertifiziert niemanden (U2-ADR-145)');

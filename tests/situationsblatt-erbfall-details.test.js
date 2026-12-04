@@ -38,7 +38,7 @@ describe('[renderSituation] erbfall: fünf von sieben Blöcken hinter <details>,
     await k.V.depotAnlegen('pw'); k.V.akteurSelbstErklaeren('Tester');
     k.V.waehleAnlass('erbfall');
     const html = k.document.getElementById('content').innerHTML;
-    assert.match(html, /<details class="situation-block"[^>]*>[\s\S]*?Wo die Originale liegen[\s\S]*?<\/details>/);
+    assert.match(html, /<details class="situation-block"[^>]*>[\s\S]*?Ablageort der Originale[\s\S]*?<\/details>/);
   });
 
   for (const titel of ['Versicherungen', 'Konten &amp; Vermögen', 'Verträge &amp; laufende Zahlungen', 'Kontakte fürs Erbe']) {
@@ -67,7 +67,7 @@ describe('[renderSituation] erbfall: fünf von sieben Blöcken hinter <details>,
     k.V.waehleAnlass('erbfall');
     const html = k.document.getElementById('content').innerHTML;
     const vorErstemDetails = html.split('<details class="situation-block"')[0];
-    assert.match(vorErstemDetails, /Aus Ihren Bereichen/i);
+    assert.match(vorErstemDetails, /Angaben aus den Bereichen/i);
   });
 
   test('genau fünf details-Blöcke stehen im erbfall-Blatt', async () => {
@@ -87,7 +87,7 @@ describe('[renderSituation] erbfall: fünf von sieben Blöcken hinter <details>,
     // Frisches Depot: „wo-die-originale-liegen" ist leer → derselbe Leer-Status-Text wie bei
     // den Statuskarten aus Gruppe B (feldgruppenStatusText liefert bei eingetragen===0
     // STRINGS.statuskarteLeer, unabhängig vom konkreten Wortlaut geprüft über die Klasse).
-    assert.match(html, /<details class="situation-block"[^>]*>[\s\S]*?Wo die Originale liegen[\s\S]*?feldgruppen-karte-status[\s\S]*?<\/details>/);
+    assert.match(html, /<details class="situation-block"[^>]*>[\s\S]*?Ablageort der Originale[\s\S]*?feldgruppen-karte-status[\s\S]*?<\/details>/);
   });
 
   test('todesfall-uebernahme bleibt vollständig unverändert (Lese-Leitfaden, kein details)', async () => {

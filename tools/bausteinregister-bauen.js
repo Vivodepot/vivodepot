@@ -38,6 +38,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { INDEX_DATEI, indexEintragBauen, indexJsonBauen, vorhandenenIndexLesen } = require('./lib/register-index.js');
 const { LIZENZ, HERAUSGEBER } = require('./lib/feldregister-adressen.js');
+const { formateZeilen } = require('./formate-einbacken.js');   // Formatvorlagen aus der einen Quelle (Umbauplan Gestaltung, Schritt 5)
 const { naviconLinksAusKern } = require('./lib/navicon.js');
 
 const REPO = path.join(__dirname, '..');
@@ -196,46 +197,47 @@ function seiteHtml(bausteine, kernStand, hash, iconLinks) {
     '<title>Bausteine — Vivodepot</title>', ...(iconLinks ? [iconLinks] : []), '<!-- ' + KOPFZEILE + ' Fassung ' + h(kernStand) + '. -->',
     '<link rel="alternate" type="application/json" href="' + JSON_DATEI + '">',
     '<link rel="license" href="' + LIZENZ.url + '">', '<style>',
-    '  :root { --salbei: #4F6539; --cream: #FAF8F3; --ink: #21261F; --ink2: #5A6154; --line: #DDD9CE; }',
-    '  body { margin: 0; background: var(--cream); color: var(--ink); line-height: 1.6;',
-    '         font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }',
+    /* Das Aussehen der Elemente kommt aus den Formatvorlagen (Wurzel .vd-formate am body, Klassen .vd-*); hier steht nur Anordnung.
+       Die Seitenfläche und der Ton „Einstellung angekündigt“ haben noch keine Art in der Definition und stehen darum hier. */
+    ...formateZeilen(),
+    '  :root { --seite: #FAF8F3; --status-warn: #9a5b1f; }',
+    '  body { margin: 0; background: var(--seite); color: var(--ink); line-height: 1.6; font-family: var(--font-inter); }',
     '  main { max-width: 40rem; margin: 0 auto; padding: 4rem 1.5rem; }',
-    '  h1 { font-size: 1.5rem; font-weight: 600; color: var(--salbei); margin: 0 0 1.5rem; }',
-    '  h2 { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink2); margin: 2.5rem 0 0.75rem; }',
+    '  h1 { margin: 0 0 1.5rem; }',
+    '  h2 { margin: 2.5rem 0 0.75rem; }',
     '  .lang-en { color: var(--ink2); }',
     '  ul.bausteine { list-style: none; margin: 0; padding: 0; }',
     '  ul.bausteine li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }',
-    '  .name { font-weight: 600; } .status { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink2); margin-left: 0.5rem; }',
-    '  .status-angekuendigt, .status-eingestellt { color: #9a5b1f; }',
-    '  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; }',
-    '  .klein { font-size: 0.85rem; color: var(--ink2); }',
-    '  footer { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1rem; font-size: 0.85rem; color: var(--ink2); }',
-    '  a { color: var(--salbei); }', '</style>', '</head>', '<body>', '<main>');
-  z.push('  <h1>Bausteine</h1>', '  <p>' + h(EINLEITUNG.de).replace('Kennungen des Feldregisters', 'Kennungen des <a href="./">Feldregisters</a>') + '</p>',
+    '  .name { font-weight: var(--fw-semibold); } .status { margin-left: 0.5rem; }',
+    '  .status-angekuendigt, .status-eingestellt { color: var(--status-warn); }',
+    '  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }',
+    '  footer { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1rem; }',
+    '  a { color: var(--salbei-dunkel); }', '</style>', '</head>', '<body class="vd-formate">', '<main class="vd-text">');
+  z.push('  <h1 class="vd-h1">Bausteine</h1>', '  <p>' + h(EINLEITUNG.de).replace('Kennungen des Feldregisters', 'Kennungen des <a href="./">Feldregisters</a>') + '</p>',
     '  <p class="lang-en" lang="en"><strong>Building blocks.</strong> '
       + h(EINLEITUNG.en).replace('identifiers of the field register', 'identifiers of the <a href="./">field register</a>') + '</p>');
-  z.push('  <h2>Stand</h2>',
+  z.push('  <h2 class="vd-h2">Stand</h2>',
     '  <p>Fassung ' + h(kernStand) + ' · ' + bausteine.length + ' Modularten · <a href="' + JSON_DATEI + '">' + JSON_DATEI + '</a> · '
       + 'Prüfsumme <a href="' + PRUEFSUMMEN_DATEI + '">' + PRUEFSUMMEN_DATEI + '</a></p>',
-    '  <p class="klein"><code>' + hash + '  ' + JSON_DATEI + '</code></p>',
-    '  <p class="klein">Frühere Fassungen: <code>v&lt;fassung&gt;/' + JSON_DATEI + '</code> · '
+    '  <p class="vd-hinweis"><code>' + hash + '  ' + JSON_DATEI + '</code></p>',
+    '  <p class="vd-hinweis">Frühere Fassungen: <code>v&lt;fassung&gt;/' + JSON_DATEI + '</code> · '
       + '<span lang="en">Earlier editions: <code>v&lt;edition&gt;/' + JSON_DATEI + '</code></span></p>');
-  z.push('  <h2>Modularten · Module types</h2>', '  <ul class="bausteine">');
+  z.push('  <h2 class="vd-h2">Modularten · Module types</h2>', '  <ul class="bausteine">');
   for (const b of bausteine) {
     const st = STATUS_TEXT[b.status];
     const daten = b.status === 'bereitgestellt' ? ''
-      : '<br><span class="klein">angekündigt am ' + h(b.angekuendigtAm) + ', ab ' + h(b.eingestelltAb) + ' nicht mehr bereitgestellt · '
+      : '<br><span class="vd-hinweis">angekündigt am ' + h(b.angekuendigtAm) + ', ab ' + h(b.eingestelltAb) + ' nicht mehr bereitgestellt · '
         + '<span lang="en">announced ' + h(b.angekuendigtAm) + ', discontinued from ' + h(b.eingestelltAb) + '</span></span>';
     z.push('    <li id="' + h(b.typ) + '"><span class="name">' + h(b.label.de) + '</span> · <span lang="en">' + h(b.label.en) + '</span>'
       // Der Status steht nur, wenn er vom Regelfall abweicht (25.10.2026: „bereitgestellt“ an jeder Zeile unterschied nichts).
-      + (b.status === 'bereitgestellt' ? '' : '<span class="status status-' + h(b.status) + '">' + h(st.de) + ' · <span lang="en">' + h(st.en) + '</span></span>')
+      + (b.status === 'bereitgestellt' ? '' : '<span class="status vd-stand status-' + h(b.status) + '">' + h(st.de) + ' · <span lang="en">' + h(st.en) + '</span></span>')
       + '<br>' + h(b.zweck.de) + '<br><span class="lang-en" lang="en">' + h(b.zweck.en) + '</span>'
-      + '<br><span class="klein"><code>' + h(b.typ) + '</code> · Schema <a href="' + h(b.schema.adresse) + '">' + h(b.schema.adresse) + '</a>'
+      + '<br><span class="vd-hinweis"><code>' + h(b.typ) + '</code> · Schema <a href="' + h(b.schema.adresse) + '">' + h(b.schema.adresse) + '</a>'
       + ' (Fassung ' + h(b.schema.fassung) + ')</span>' + daten + '</li>');
   }
   z.push('  </ul>');
   // Der Abschnitt „Feldkennungen“ ist entfallen (25.10.2026): die Einleitung nennt die Kennungen und verweist auf das Feldregister.
-  z.push('  <footer>', '    <p>Diese Liste ist unter <a href="' + LIZENZ.url + '">CC0 1.0</a> freigegeben. · ' + h(HERAUSGEBER)
+  z.push('  <footer class="vd-hinweis">', '    <p>Diese Liste ist unter <a href="' + LIZENZ.url + '">CC0 1.0</a> freigegeben. · ' + h(HERAUSGEBER)
     + ' · <a href="https://vivodepot.de">vivodepot.de</a></p>', '  </footer>', '</main>', '</body>', '</html>');
   return z.join('\n') + '\n';
 }

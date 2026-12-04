@@ -112,7 +112,7 @@ function pruefeKurzeBeschriftung(produkt) {
     // Der Bildschirm zeigt dieselben kurzen Beschriftungen.
     V.renderNotfall();
     const html = document.getElementById('content').innerHTML;
-    const feldLabels = [...html.matchAll(/<div class="feld-label">([^<]*)<\/div>/g)].map((m) => m[1]);
+    const feldLabels = [...html.matchAll(/<div class="feld-label(?: [^"]*)?">([^<]*)<\/div>/g)].map((m) => m[1]);
     assert.ok(feldLabels.length >= 9, 'Voraussetzung: Zeilen auf dem Bildschirm');
     for (const l of feldLabels) assert.ok(klammerFrei(l), 'Klammer auf dem Bildschirm: ' + l);
   };
@@ -213,7 +213,8 @@ test('[Notfall·Übersicht] die PDFs der Ausgabewege, die Werte umbrechen, schü
   const KERN = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot.html'), 'utf8');
   // Die Karte, das Situationsblatt und das Gesamt-PDF brechen Werte über pdfWertZeilen um; der Aufruf von pdfTelefonGeschuetzt steht nur
   // noch in der Funktion selbst (und in ihrer Definition).
-  assert.equal((KERN.match(/pdfWertZeilen\(doc, /g) || []).length, 5, 'drei Ausgabewege umbrechen Werte über pdfWertZeilen, das Gesamt-PDF an zwei Stellen (Einträge und Wert); dazu die Definition');
+  // Seit 13.11.2026 bricht auch die Tabelle der Patientenkurzakte (_pdfTabelleZeichnen) ihre Spalten über pdfWertZeilen um.
+  assert.equal((KERN.match(/pdfWertZeilen\(doc, /g) || []).length, 6, 'drei Ausgabewege umbrechen Werte über pdfWertZeilen, das Gesamt-PDF an drei Stellen (Einträge, Wert, Tabelle); dazu die Definition');
   assert.equal((KERN.match(/pdfTelefonGeschuetzt\(/g) || []).length, 2, 'Definition und der Aufruf in pdfWertZeilen — kein Wertumbruch daneben');
   // Rot-Beweis: ein Wertumbruch in alter Form (nur Telefon geschützt) zählt als dritter Treffer und fällt auf.
   const verdorben = KERN + '\nwl.push(...doc.splitTextToSize(pdfTelefonGeschuetzt(teil), WERT_BREITE));\n';
@@ -237,7 +238,7 @@ test('[Notfall·Übersicht·Lese-App] kurze Beschriftungen, dieselbe Reihenfolge
   }
   V.renderNotfall();
   const html = document.getElementById('app').innerHTML;
-  const labels = [...html.matchAll(/<div class="feld-label">([^<]*)<\/div>/g)].map((m) => m[1]);
+  const labels = [...html.matchAll(/<div class="feld-label(?: [^"]*)?">([^<]*)<\/div>/g)].map((m) => m[1]);
   const pos = ['Allergien', 'Medikamente', 'Erkrankungen', 'Implantate', 'Hausarzt', 'Krankenkasse', 'Versichertennummer', 'Gewicht in kg'].map((l) => labels.indexOf(l));
   assert.ok(pos.every((p) => p >= 0), 'kurze Beschriftungen in der Lese-App: ' + JSON.stringify(labels));
   assert.deepEqual(pos.slice().sort((a, b) => a - b), pos, 'Reihenfolge wie auf der Karte');

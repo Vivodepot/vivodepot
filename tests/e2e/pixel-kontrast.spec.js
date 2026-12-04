@@ -50,7 +50,7 @@ async function toasts(page, funde) {
 test('[Pixel-Kontrast] Start, Notfall und ein Sub-Depot je wählbarer Farbe halten 4,5:1 in Tag, Nacht und Hochkontrast', async ({ page }) => {
   test.setTimeout(240000);
   await h.oeffneApp(page);
-  await h.depotAnlegen(page, { name: 'Elisabeth Muster', pw: PW });
+  await h.depotAnlegenSchnell(page, { name: 'Elisabeth Muster', pw: PW });
   const funde = [];
   await modi(page, 'start', funde);
   await toasts(page, funde);

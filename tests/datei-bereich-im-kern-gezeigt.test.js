@@ -28,17 +28,21 @@ async function imKernGezeigt() {
   await V._depotModuleAbWerkPruefen(d, true);
   V._depotModuleNichtGewaehltMarkieren(d, true);
   V._bereichsModuleAusDepotAnmelden(d);
-  if (!V._sektorIndexHalter()['partner-werkstatt']) return { angemeldet: false, html: '' };
+  V.renderSidebar();
+  const navigation = String(document.getElementById('sidebar').innerHTML);
   V.renderSektor('partner-werkstatt');
-  return { angemeldet: true, html: String(document.getElementById('content').innerHTML) };
+  return { angemeldet: !!V._sektorIndexHalter()['partner-werkstatt'], navigation, html: String(document.getElementById('content').innerHTML) };
 }
 
-test('[Datei-Bereich·Kern·Rot-Beweis] ein Bereich aus bereichsModule der Datei wird im Kern mit seinen Angaben gezeigt',
-  { todo: 'Befund DATEI-BEREICH-AUSGEBLENDET (HOCH, Teil B, Ratsche tools/befund-ratsche-eintraege): die Sperre meldet das Modul als Ganzes nicht an; Rückkehr mit dem Wagen „lesen ja, gelten nein“ für bereichsModule' },
+/* Geschlossen mit „Einlass nur geprüft“ (29.11.2026): lesen ja, gelten nein auch im Kern. Das unsignierte Modul wirkt nicht (kein
+   angemeldeter Bereich), der Bereich steht mit seinen Angaben lesend da und in der Navigation. */
+test('[Datei-Bereich·Kern] ein Bereich aus bereichsModule der Datei wird im Kern mit seinen Angaben gezeigt, das Modul wirkt nicht',
   async () => {
     const r = await imKernGezeigt();
-    assert.ok(r.angemeldet, 'der Bereich ist angemeldet');
+    assert.equal(r.angemeldet, false, 'das unsignierte Modul wirkt nicht');
     assert.ok(r.html.includes('Regal 7'), 'die Angabe steht da');
+    assert.match(r.navigation, /data-sektor="partner-werkstatt"/, 'der Bereich steht in der Navigation');
+    assert.ok(!/<input|<textarea|<select/.test(r.html), 'kein Eingabefeld');
   });
 
 /* Befund LESE-APP-MODULE-OHNE-WAHL (HOCH, 17.10.2026, entschieden: „lesen ja, gelten nein“). Ein unsigniertes Bereichsmodul der Datei
@@ -54,7 +58,7 @@ test('[Datei-Bereich·Lese-App] die Lese-App zeigt denselben Bereich mit seinen 
 });
 
 /* Teil C — die Lese-App und das Stellen-Register. Aus einem Datei-Bereich übernimmt der Prüfer der Lese-App nur Kennung,
-   Beschriftung und Abschnitte; ein Register rendert sie dort nie. Die Zeilen des Stellen-Registers liegen im Depot
+   Beschriftung und Abschnitte; ein Register rendert sie dort bis zum 29.11.2026 nie. Die Zeilen des Stellen-Registers liegen im Depot
    (`institutionen`). Die Lese-App löst eine Stelle nur auf, wo ein Feld auf sie verweist; eine Stelle, auf die kein Feld verweist,
    steht in keiner Ansicht. Gemessen wird über jeden angemeldeten Bereich. */
 const STELLEN_MODUL = Object.freeze({ modulTyp: 'bereich', moduleVersion: 1, herkunft: 'urn:partner-probe:v1', sprache: 'de',
@@ -72,18 +76,33 @@ async function stelleInDerLeseApp() {
     institutionen: [{ id: 'i-probe', name: 'Stadtwerke Stellenzeile' }] }));
   return Object.keys(V.SEKTOR_BY_ID).filter((id) => String(V.sektorHTML(id)).includes('Stadtwerke Stellenzeile'));
 }
-test('[Datei-Bereich·Lese-App·Rot-Beweis] eine Stelle des Depots, auf die kein Feld verweist, steht in der Lese-App in einer Ansicht',
-  { todo: 'Befund DATEI-BEREICH-AUSGEBLENDET (HOCH, Teil C, Ratsche tools/befund-ratsche-eintraege): die Lese-App rendert das Stellen-Register nirgends; Rückkehr mit dem Wagen zu Teil B' },
-  async () => {
-    assert.ok((await stelleInDerLeseApp()).length >= 1, 'die Stellen-Zeile steht in mindestens einem Bereich');
-  });
-test('[Datei-Bereich·Lese-App·Stolperdraht] solange das todo zu Teil C steht, zeigt die Lese-App die Stelle in keinem Bereich', async () => {
-  assert.deepEqual(await stelleInDerLeseApp(), [], 'die Lese-App zeigt die Stelle: das todo oben ist überholt');
+/* Geschlossen 29.11.2026: der Prüfer der Lese-App behält die Register-Angaben nach den Listen des Kerns, und `sektorHTML` zeigt die
+   Zeilen des Stellen-Registers an der Stelle seiner Sektion. */
+test('[Datei-Bereich·Lese-App·Teil C] eine Stelle des Depots, auf die kein Feld verweist, steht in der Lese-App in ihrem Bereich', async () => {
+  assert.deepEqual(await stelleInDerLeseApp(), ['partner-kontakte'], 'die Stellen-Zeile steht im Bereich mit dem Stellen-Register');
 });
-
-/* Stolperdraht: ein todo-Test, der grün wird, meldet das sonst nirgends. Schließt ein Fix die Lücke, fällt DIESER Test — dann im
-   selben Commit das todo oben herausnehmen, diesen Test löschen, die Obergrenze der Aussetzungen wieder senken und den
-   Ratschen-Eintrag schließen. */
-test('[Datei-Bereich·Kern·Stolperdraht] solange das todo oben steht, ist die Lücke noch offen', async () => {
-  assert.equal((await imKernGezeigt()).angemeldet, false, 'der Kern meldet den Bereich an: das todo oben ist überholt');
+/* Gegenprobe: dieselben Grenzen wie im Kern. Ein anderer Speicher als `institutionen` oder eine Sektion eines anderen Bereichs zählt
+   nicht; dann zeigt die Lese-App keine Register-Zeile, auch nicht die Zeilen des Personen-Registers. */
+test('[Datei-Bereich·Lese-App·Teil C·Grenze] ein fremder Speicher oder eine fremde Sektion zeigt keine Register-Zeile', async () => {
+  for (const rollen of [{ stellenListe: 'menschen', stellenSektion: 'stellen' }, { stellenListe: 'institutionen', stellenSektion: 'lager' }]) {
+    const modul = kopie(STELLEN_MODUL);
+    modul.bereiche['partner-kontakte'].rollen = rollen;
+    const { V } = ladeLesen({ ohneSaat: true, html: LESE_OHNE_MARKIERUNG });
+    V.setData(await V._depotUebernehmenGeprueft({ sektoren: { 'partner-kontakte': { notiz: 'Notiz' } }, bereichsModule: [modul],
+      institutionen: [{ id: 'i-probe', name: 'Stadtwerke Stellenzeile' }], menschen: [{ id: 'm-probe', name: 'Person Registerzeile' }] }));
+    const html = String(V.sektorHTML('partner-kontakte'));
+    assert.ok(!html.includes('Stadtwerke Stellenzeile') && !html.includes('Person Registerzeile'), JSON.stringify(rollen));
+  }
+});
+/* Datei an Angehörige: die Definitionen aller Bereichsmodule gehen immer mit, eine Stelle schon dann, wenn ein freigegebenes Feld eines
+   anderen Bereichs auf sie verweist. Ihre Zeile steht im Register nur, wenn der Ausschnitt Angaben aus diesem Bereich trägt. */
+test('[Datei-Bereich·Lese-App·Teil C·Ausschnitt] in einer Datei an Angehörige zeigt das Register nur bei freigegebenem Bereich', async () => {
+  const zeigt = async (sektoren) => {
+    const { V } = ladeLesen({ ohneSaat: true, html: LESE_OHNE_MARKIERUNG });
+    V.setData(await V._depotUebernehmenGeprueft({ sektoren, bereichsModule: [kopie(STELLEN_MODUL)],
+      institutionen: [{ id: 'i-probe', name: 'Stadtwerke Stellenzeile' }], empfaengerAusschnitt: { kreis: 'probe' } }));
+    return String(V.sektorHTML('partner-kontakte')).includes('Stadtwerke Stellenzeile');
+  };
+  assert.equal(await zeigt({ identity: { givenName: 'Probe' } }), false, 'Bereich nicht freigegeben: keine Register-Zeile');
+  assert.equal(await zeigt({ 'partner-kontakte': { notiz: 'Notiz' } }), true, 'Bereich freigegeben: die Register-Zeile steht da');
 });

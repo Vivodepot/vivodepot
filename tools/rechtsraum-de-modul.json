@@ -5,7 +5,10 @@
   "sprache": "de",
   "anbieterId": "vivodepot",
   "regeln": {
-    "waehrung": "EUR"
+    "waehrung": "EUR",
+    "datumsformat": "TT.MM.JJJJ",
+    "dezimaltrenner": ",",
+    "tausendertrenner": "."
   },
   "name": {
     "de": "Deutschland",
@@ -125,10 +128,10 @@
       ],
       "hinweise": {
         "de": {
-          "fuss": "Gedacht als Anlage zu einem Testament nach deutschem Recht."
+          "fuss": "Ein ausgedrucktes Blatt, das Sie nur unterschreiben und beilegen, wird nicht Teil Ihres Testaments. Damit Ihre Festlegungen gelten, schreiben Sie sie vollständig von Hand ab, mit Ort, Datum und Unterschrift, oder Sie lassen sie von einer Notarin oder einem Notar beurkunden."
         },
         "en": {
-          "fuss": "Intended as an annex to a will under German law.",
+          "fuss": "A printed sheet that you only sign and enclose does not become part of your will. For your choices to apply, copy them out entirely by hand, with place, date and signature, or have them recorded by a notary.",
           "vorschlag": true
         }
       }

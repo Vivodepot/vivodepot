@@ -28,54 +28,54 @@
   },
   "abschnitte": [
     {
-      "titel": "Teil A — der Erbschein-Wegweiser (service.justiz.de)",
+      "titel": "Teil A: Erbschein-Wegweiser (service.justiz.de)",
       "bloecke": [
         { "typ": "immer", "texte": ["Diese sechs Fragen stellt der amtliche Erbschein-Wegweiser. Er klärt, ob überhaupt ein Erbschein nötig ist. Reihenfolge und Wortlaut folgen dem Wegweiser mit Stand 27.08.2026."] },
         { "typ": "frageAntwortOderLuecke", "feldId": "staatsangehoerigkeit",
-          "frage": "Welche Staatsangehörigkeit hatte die verstorbene Person?", "luecke": "— nicht erfasst —" },
+          "frage": "Staatsangehörigkeit der verstorbenen Person", "luecke": "— nicht erfasst —" },
         { "typ": "frageAntwortOderLuecke", "feldId": "lebensmittelpunkt",
-          "frage": "Wo befand sich der Lebensmittelpunkt?", "luecke": "— nicht erfasst —" },
+          "frage": "Ort des Lebensmittelpunkts", "luecke": "— nicht erfasst —" },
         { "typ": "frageAntwortOderLuecke", "feldId": "testament_form",
-          "frage": "Gibt es ein Testament oder einen Erbvertrag?",
+          "frage": "Testament oder Erbvertrag (vorhanden)",
           "format": { "typ": "codeListeLabel", "praefix": "Testament, ", "sektor": "advanceCare", "feld": "provisionInstruments", "unterfeld": "form" },
           "luecke": "— nicht erfasst —",
           "pruefen": "Form bitte prüfen: Ein Testament ist nur wirksam, wenn es ganz von Hand geschrieben und unterschrieben oder notariell beurkundet ist." },
         { "typ": "frageAntwortOderLuecke", "feldId": "erbvertrag_form",
-          "frage": "Gibt es daneben einen Erbvertrag?",
+          "frage": "Erbvertrag daneben (vorhanden)",
           "format": { "typ": "codeListeLabel", "praefix": "Erbvertrag, ", "sektor": "advanceCare", "feld": "provisionInstruments", "unterfeld": "form" },
           "luecke": "— nicht erfasst —" },
         { "typ": "frageAntwortOderLuecke", "feldId": "grundeigentum",
-          "frage": "Ist Grundeigentum im Erbe enthalten?", "luecke": "— nicht erfasst, bitte im Erbfall selbst prüfen —" },
+          "frage": "Grundeigentum im Erbe", "luecke": "— nicht erfasst, bitte im Erbfall selbst prüfen —" },
         { "typ": "frageAntwortOderLuecke", "feldId": "unternehmen",
-          "frage": "Ist ein im Handelsregister eingetragenes Unternehmen im Erbe enthalten?", "luecke": "— nicht erfasst, bitte im Erbfall selbst prüfen —" },
+          "frage": "Im Handelsregister eingetragenes Unternehmen im Erbe", "luecke": "— nicht erfasst, bitte im Erbfall selbst prüfen —" },
         { "typ": "frageAntwortOderLuecke", "feldId": "bank_verlangt",
-          "frage": "Hat eine Bank oder eine andere Stelle bereits einen Erbschein verlangt?", "luecke": "— lässt sich erst im Erbfall selbst beantworten —" }
+          "frage": "Erbschein bereits von einer Bank oder anderen Stelle verlangt", "luecke": "— lässt sich erst im Erbfall selbst beantworten —" }
       ]
     },
     {
-      "titel": "Teil B — was der Antrag auf Erbschein zusätzlich verlangt",
+      "titel": "Teil B: zusätzliche Anforderungen des Antrags auf Erbschein",
       "bloecke": [
         { "typ": "immer", "texte": ["Diese Angaben gehören zum eigentlichen Antragsformular. Es ist auf service.justiz.de noch nicht online. Sein amtlicher Wortlaut kann sich bis zur Veröffentlichung noch ändern. Was folgt, hat diese Anwendung aus Ihren Depot-Angaben zusammengestellt. Amtlich bestätigt ist diese Formulierung nicht."] },
-        { "typ": "frageAntwortOderLuecke", "feldId": "familienstand", "frage": "Familienstand?",
+        { "typ": "frageAntwortOderLuecke", "feldId": "familienstand", "frage": "Familienstand",
           "format": { "typ": "codeListeLabel", "sektor": "identity", "feld": "maritalStatus" }, "luecke": "— nicht erfasst —" },
-        { "typ": "frageAntwortOderLuecke", "feldId": "kinder_namen", "frage": "Kinder der verstorbenen Person?",
+        { "typ": "frageAntwortOderLuecke", "feldId": "kinder_namen", "frage": "Kinder der verstorbenen Person",
           "format": { "typ": "liste" }, "luecke": "— nicht erfasst —" },
         { "typ": "immer", "texte": ["Für Enkel, Urenkel, Eltern und Voreltern der verstorbenen Person hat die App keine eigenen Felder. Diese Angaben bleiben deshalb immer offen, auch wenn Sie Ihr Depot gut gepflegt haben."] },
-        { "typ": "frageAntwortOderLuecke", "feldId": "testament_bedachte_namen", "frage": "Im Testament bedachte Person(en)?",
+        { "typ": "frageAntwortOderLuecke", "feldId": "testament_bedachte_namen", "frage": "Im Testament bedachte Person(en)",
           "format": { "typ": "liste" }, "luecke": "— nicht erfasst —" },
-        { "typ": "frageAntwortOderLuecke", "feldId": "erbvertrag_bedachte_namen", "frage": "Im Erbvertrag bedachte Person(en)?",
+        { "typ": "frageAntwortOderLuecke", "feldId": "erbvertrag_bedachte_namen", "frage": "Im Erbvertrag bedachte Person(en)",
           "format": { "typ": "liste" }, "luecke": "— nicht erfasst —" },
-        { "typ": "frageAntwortOderLuecke", "feldId": "erben_namen", "frage": "Vorgesehene Erb(inn)en?",
+        { "typ": "frageAntwortOderLuecke", "feldId": "erben_namen", "frage": "Vorgesehene Erb(inn)en",
           "format": { "typ": "liste" }, "luecke": "— nicht erfasst —" }
       ]
     },
     {
-      "titel": "Teil C — Urkunden für den Nachweis",
+      "titel": "Teil C: Urkunden für den Nachweis",
       "bloecke": [
         { "typ": "immer", "texte": ["Wer einen Erbschein beantragt, weist den Todeszeitpunkt und das Verwandtschafts- oder Eheverhältnis, auf dem das Erbrecht beruht, in der Regel durch öffentliche Urkunden nach (§ 352 Abs. 3 FamFG). Hier steht, wo die Urkunden der verstorbenen Person liegen, soweit sie es eingetragen hat."] },
-        { "typ": "frageAntwortOderLuecke", "feldId": "geburtsurkunde_ort", "frage": "Wo liegt die Geburtsurkunde?", "luecke": "— nicht erfasst —" },
-        { "typ": "frageAntwortOderLuecke", "feldId": "eheurkunde_ort", "frage": "Wo liegt die Ehe- oder Lebenspartnerschaftsurkunde?", "luecke": "— nicht erfasst —" },
-        { "typ": "frageAntwortOderLuecke", "feldId": "stammbuch_ort", "frage": "Wo liegt das Familienstammbuch?", "luecke": "— nicht erfasst —" },
+        { "typ": "frageAntwortOderLuecke", "feldId": "geburtsurkunde_ort", "frage": "Ablageort der Geburtsurkunde", "luecke": "— nicht erfasst —" },
+        { "typ": "frageAntwortOderLuecke", "feldId": "eheurkunde_ort", "frage": "Ablageort der Ehe- oder Lebenspartnerschaftsurkunde", "luecke": "— nicht erfasst —" },
+        { "typ": "frageAntwortOderLuecke", "feldId": "stammbuch_ort", "frage": "Ablageort des Familienstammbuchs", "luecke": "— nicht erfasst —" },
         { "typ": "immer", "texte": ["Die Sterbeurkunde stellt das Standesamt aus, nachdem der Sterbefall beurkundet ist; sie steht nicht in diesem Depot.", "Urkunden der Erben, etwa deren Geburtsurkunden, gehören nicht zu diesem Depot."] }
       ]
     }

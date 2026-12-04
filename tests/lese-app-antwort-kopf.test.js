@@ -83,11 +83,60 @@ test('[Lese-App·Wert] „Notvertretung durch den Ehegatten: abgelehnt" statt �
   assert.equal(V.LESE_TEXTE_EN.antwortVorgang, 'Your reference:');
 });
 
+/* LINEAR (02.12.2026): Der Ausdruck /([^{}]*vorfuehrung-fokus[^{}]*)\{\s*display:\s*none;\s*\}/g versucht von jeder Stelle
+   eines Abschnitts ohne Klammern neu und läuft dabei den ganzen Abschnitt ab; über die Lese-App (mehrere MB) kostete das
+   im vollen Lauf über 300 s. Gleichwertig und linear: den Text an { und } zerlegen; ein Treffer ist ein ganzer Abschnitt
+   mit „vorfuehrung-fokus“, auf den unmittelbar `{ display: none; }` folgt. Gegenprobe unten: beide Wege gleich. */
+const FOKUS_ALT = /([^{}]*vorfuehrung-fokus[^{}]*)\{\s*display:\s*none;\s*\}/g;
+function fokusRegeln(text) {
+  const aus = [];
+  const block = /\{\s*display:\s*none;\s*\}/y;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c !== '{' && c !== '}') continue;
+    const abschnitt = text.slice(start, i);
+    if (c === '{' && abschnitt.includes('vorfuehrung-fokus')) {
+      block.lastIndex = i;
+      const m = block.exec(text);
+      if (m) { aus.push(abschnitt + m[0]); start = i + m[0].length; i = start - 1; continue; }
+    }
+    start = i + 1;
+  }
+  return aus;
+}
+
+test('[Lese-App·Fokus·Gegenprobe] die lineare Suche findet dasselbe wie der Ausdruck', () => {
+  const proben = [
+    '.a{x:1}\nbody.vorfuehrung-fokus .sheet-aktionen,\nbody.vorfuehrung-fokus .weg-hint:not(.antwort-herkunft) { display: none; }\n.b{}',
+    'x vorfuehrung-fokus y {display:none;} z vorfuehrung-fokus {display:block;} vorfuehrung-fokus{  display:  none;  }',
+    '}vorfuehrung-fokus{display:none;}{vorfuehrung-fokus}{display:none;}', 'vorfuehrung-fokus', '', '{}{}',
+  ];
+  for (const t of proben) assert.deepEqual(fokusRegeln(t), t.match(FOKUS_ALT) || [], JSON.stringify(t));
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const LESEN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  // Am echten Text: der Ausdruck je kurzem Stück (Abschnitt ohne Klammern samt folgendem Block, darum schnell) gegen die
+  // lineare Suche über das Ganze. Die Stücke entstehen durch Zerlegen an { und }, ohne einen Ausdruck über das Ganze.
+  const jeAbschnitt = [];
+  let start = 0;
+  for (let i = 0; i < LESEN.length; i++) {
+    if (LESEN[i] !== '{' && LESEN[i] !== '}') continue;
+    if (LESEN[i] === '{' && LESEN.slice(start, i).includes('vorfuehrung-fokus')) {
+      const ende = LESEN.indexOf('}', i);
+      jeAbschnitt.push(...(LESEN.slice(start, ende + 1).match(FOKUS_ALT) || []));
+    }
+    start = i + 1;
+  }
+  assert.ok(jeAbschnitt.length > 0);
+  assert.deepEqual(fokusRegeln(LESEN), jeAbschnitt);
+});
+
 test('[Lese-App·Fokus] im Fokus der Demo bleibt „von der Person angegeben" je Angabe und die Zählung sichtbar', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const LESEN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const regel = (LESEN.match(/([^{}]*vorfuehrung-fokus[^{}]*)\{\s*display:\s*none;\s*\}/g) || []).join('\n');
+  const regel = fokusRegeln(LESEN).join('\n');
   assert.ok(regel.includes('.sheet-aktionen'), 'die Regel, die im Fokus ausblendet, ist gefunden');
   assert.doesNotMatch(regel, /vorfuehrung-fokus \.antwort-herkunft\b/, 'der Herkunftsvermerk wird nicht ausgeblendet');
   assert.doesNotMatch(regel, /#antwort-herkunft-zaehlung/, 'die Zählung wird nicht ausgeblendet');

@@ -99,6 +99,7 @@
         "geprueft": { "type": "integer", "minimum": 0 },
         "ungeprueft": { "type": "integer", "minimum": 0 },
         "unbekannt": { "type": "integer", "minimum": 0 },
+        "nichtGewaehlt": { "type": "integer", "minimum": 0 },
         "module": {
           "type": "array",
           "items": {
@@ -118,6 +119,7 @@
       "properties": {
         "format": { "type": "integer" },
         "unbekannt": { "type": "integer", "minimum": 0 },
+        "nichtGewaehlt": { "type": "integer", "minimum": 0 },
         "module": {
           "type": "array",
           "items": {

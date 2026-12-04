@@ -50,16 +50,18 @@ test('[Wahl·Sub-Depot] ein mitgereistes Modul eines Sub-Depots wirkt nach dem B
     'das mitgereiste Modul des Subs steht zur Wahl');
 });
 
-test('[Wahl·Sub-Depot·Gegenprobe] nach der Wahl wirkt dasselbe Modul im Sub — das Beispiel ist richtig gebaut', async () => {
+/* Seit 29.11.2026 (Einlass nur geprüft) ist die Wahl eine Tür, die zu ist: ein unsigniertes Modul des Subs wirkt auch nach dem
+   Versuch, es zu wählen, nicht (depotModuleWaehlen → 0). Früher belegte diese Gegenprobe, dass es nach der Wahl wirkt. */
+test('[Wahl·Sub-Depot·Gegenprobe] auch der Versuch einer Wahl lässt das unsignierte Modul des Subs nicht wirken', async () => {
   const { V } = ladeKern({ produkt: PRODUKT });
   await V.depotAnlegen(ANKER_PW);
   V.akteurSelbstErklaeren('Tochter Reiter');
   const e = await ankerMitSub(V, subInhalt(V));
   await betreten(V, e);
   const modul = V.getData().textsatzModule[0];
-  V.depotModuleWaehlen([modul]);
-  assert.deepEqual(V.nichtGewaehlteDepotModule(), [], 'nach der Wahl steht nichts mehr zur Wahl');
-  assert.equal(V.textLesen(MESSPUNKT), 'MITGEREIST-WAHL-PROBE', 'gewählt: der gewöhnliche Text kommt aus dem Modul des Subs');
+  assert.equal(V.depotModuleWaehlen([modul]), 0, 'die Wahl nimmt nichts an');
+  assert.deepEqual(V.nichtGewaehlteDepotModule().map((g) => g.typ), ['textsatz'], 'das Modul bleibt ungewählt in der Datei');
+  assert.notEqual(V.textLesen(MESSPUNKT), 'MITGEREIST-WAHL-PROBE', 'der Text kommt nicht aus dem unsignierten Modul');
 });
 
 test('[Wahl·Sub-Depot·Anker bleibt] Betreten und Verlassen beginnt die Wahl des Ankers nicht neu', async () => {

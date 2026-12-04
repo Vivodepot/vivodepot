@@ -164,3 +164,38 @@ Grenze, nicht ein vierter Fall — plausibel, weil sowohl Fall 3 (zwei Techniken
 als auch Fall 2 (zwei Instanzen, Situationen/Wizards) sich einzeln zählen ließen, ohne die drei Antworten
 oben zu ändern. Keine der beiden Lesarten fügt eine VIERTE Antwort hinzu — sie zählt eine der drei
 feiner.
+
+## Nachtrag (10.11.2026) — ein Ausgabe-Modul nennt seinen Standard
+
+Vivodepot gibt Daten maschinenlesbar im Standard aus, der beim Thema anwendbar ist. Ein Format-Modul konnte das bisher nicht sagen: `namensraum` und `schemaUri` beschreiben das Ziel, aber keine Zeile des Standards-Registers.
+
+**Neu ist das Feld `standard`**, nur an Ausgabe-Modulen, in zwei Formen: `{ register, fassung }` nennt eine Zeile des Registers, `{ keiner }` die Zeile eines eigenen Formats, für das die Suche keinen Standard fand. Es bleibt Beschreibung und ist reiner Text.
+
+**Der Kern verlangt das Feld nicht.** Ein Modul liegt bei der Person und darf beim nächsten Andocken nicht ungültig werden (U2-ADR-151, dieselbe Begründung wie beim `schreiber` in U2-ADR-257). Ist das Feld da, prüft der Kern die Form. Verlangt wird es für Module aus dem Repo, vom Wächter über die Standardnamen. Dort steht auch der Abgleich mit dem Register, denn das Register kennt nur das Repo.
+
+**`register` behauptet einen Standard.** Dafür gilt dieselbe Bedingung wie für einen fremden `namensraum`: nur mit verifizierter Signatur oder ab Werk, sonst kein Kanal. `keiner` behauptet nichts und braucht keine Signatur.
+
+Ein Modul, das eine Stelle in einer Anfrage nennt (`antwort.format`), schreibt auch ohne Angabe weiter. Sonst verlöre die Person ihre Ausgabe wegen einer fehlenden Zeile im Modul der Stelle.
+
+Prüfung: `tests/fim-json-schema-weg.test.js` (`[Modul·Standard·…]`), dazu die Probe `[Standardnamen·Modul·Rot-Beweis]`.
+
+## Nachtrag 10.11.2026: Bereiche ohne anwendbaren Standard
+
+Für `emergencyPreparedness`, `pets`, `personal` und `housing` fand die Suche keinen Standard für die Angaben der Person als Ganzes.
+Treffer im FIM-Portal tragen nur den jeweiligen Antrag und laufen als `fim-json` je Leistung.
+Darum gibt es je Bereich ein Format `bereich-<id>` (`bereich-emergency-preparedness`, `bereich-pets`, `bereich-personal`, `bereich-housing`) neben dem PDF des Bereichs. Seit dem 30.11.2026 gibt es dafür keine eigene Hülle mehr: Jedes dieser Formate gibt den Datensatz
+des Bereichs aus (`bereichDatensatz`, Hülle `vivodepot-anlass@1`, Registerzeile `vivodepot-anlass`). Dieselbe Datei hängt die
+Einbettung als Rückfall an das PDF des Bereichs. Listen bleiben Listen. Die Herkunft steht je Feld in `herkunft`.
+Jeder Eintrag steht mit Suchweg und Wiedervorlage unter `keinStandard` in der Grundlinie des Ausgabe-Grundsatzes.
+Die vier Formate sind Ausgaben (`nurExport`). Eingelesen wird die Datei über den Leser der Hülle: Der Eintrag `vivodepot-datensatz`
+der Format-Registry erkennt jede Datei mit der Hülle `vivodepot-anlass@1` und führt ihre Felder durch die Vorschau; ein Feld ohne Bereich
+hier steht namentlich unter den verworfenen. Einen Leser je Bereich gibt es nicht. Den Rundweg der vier Bereichsformate mit diesem Leser
+prüft eine eigene Probe, die mit der Einbettung der Formate in das PDF entsteht; bis dahin deckt ihn keine Probe ab.
+
+```konformitaet
+aussage:  Eine Datei mit der Hülle vivodepot-anlass@1 kommt über den Eintrag vivodepot-datensatz der Format-Registry durch die Vorschau in ein Depot zurück; ein Feld ohne Bereich wird genannt, nicht still verworfen.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/einlesen-datensatz-leser.test.js#[Datensatz·Rundweg] ein Datensatz aus einem Depot kommt über die Registry in ein anderes Depot
+pruefung: tests/einlesen-datensatz-leser.test.js#[Datensatz·Ziel unbekannt] ein Feld ohne Bereich hier wird genannt, nicht still verworfen; keine Prototyp-Falle
+```

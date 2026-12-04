@@ -203,7 +203,7 @@ describe('U2-ADR-097 §3: kein Wiederherstellungsweg (G13)', () => {
   test('[G13-Anlege-Weg·Rot-Beweis] ein zweiter Aufruf von anlegenCodeSchritt außerhalb von flowDepotAnlegen fällt, ebenso ein fehlender', () => {
     const gepflanzt = eigenerCodeRoh + '\nfunction _irgendwo() { anlegenCodeSchritt("x"); }\n';
     assert.ok(gebundeneFunde(gepflanzt).some((f) => f.startsWith('anlegenCodeSchritt: 1 Vorkommen außerhalb')), gebundeneFunde(gepflanzt).join(' | '));
-    const ohne = eigenerCodeRoh.replace(/anlegenCodeSchritt\(p, exportErinnerungFreigeben\)/, 'void p');
+    const ohne = eigenerCodeRoh.replace(/anlegenCodeSchritt\(p, nachCode\)/, 'void p');
     assert.notEqual(ohne, eigenerCodeRoh, 'Pflanzstelle im Kern nicht gefunden — die Probe ist veraltet.');
     assert.ok(gebundeneFunde(ohne).includes('anlegenCodeSchritt in flowDepotAnlegen: 0 statt 1'), gebundeneFunde(ohne).join(' | '));
     // Ein zurückgekehrter zweiter Erstellungs-Eintritt mit eigenem Schritt 2 fällt als Vorkommen außerhalb.

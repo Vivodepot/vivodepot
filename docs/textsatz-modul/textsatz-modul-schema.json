@@ -16,8 +16,13 @@
     },
     "moduleVersion": { "description": "Fassung des Moduls, ganzzahlig ab 1.", "type": "integer", "minimum": 1 },
     "texte": {
-      "description": "Kennung → Text. Reiner Text, kein Markup.",
+      "description": "Kennung → Text. Reiner Text, kein Markup. Leer darf ein Text nur unter den drei hier namentlich genannten Kennungen sein: diese Anleitungstexte sind bewusst leer (seit b3aec2c3b, Muster statt Erklärtext), die Oberfläche zeigt an ihrer Stelle nichts an. Jede andere Kennung verlangt Text.",
       "type": "object",
+      "properties": {
+        "strings:vorlagenErklaerung.text": { "type": "string" },
+        "strings:anfragenEinfuehrung.text": { "type": "string" },
+        "strings:uebergabeProtokollEinfuehrung.text": { "type": "string" }
+      },
       "additionalProperties": { "type": "string", "pattern": "\\S" }
     },
     "regeln": {

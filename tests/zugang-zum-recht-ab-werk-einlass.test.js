@@ -98,12 +98,15 @@ test('[U2-ADR-326] Bestandsdepot mit altem Schema geht auf: neue Felder leer, be
   const vorherVorgang = JSON.parse(JSON.stringify(alt.sektoren.administration.ongoingAdministrativeCases));
   V.depotNormalisieren(alt);                       // darf nicht werfen
 
-  for (const feld of ['yourOwnIncomeNetMonthly', 'maintenanceObligations', 'incomeOfOtherPeopleInThe', 'monthlyCommitments']) {
-    const wert = alt.sektoren.assets[feld];
+  // Bereichsgerüst Z04 (31.10.2026): assets ist aufgelöst; die vier Felder stehen jetzt in education und finance, die Bestandswerte in housing.
+  const neuerOrt = { yourOwnIncomeNetMonthly: ['education', 'netMonthlyIncome'], maintenanceObligations: ['finance', 'maintenanceObligations'],
+    incomeOfOtherPeopleInThe: ['finance', 'incomeOfOtherPeopleInThe'], monthlyCommitments: ['finance', 'monthlyCommitments'] };
+  for (const feld of Object.keys(neuerOrt)) {
+    const wert = ((alt.sektoren[neuerOrt[feld][0]]) || {})[neuerOrt[feld][1]];
     assert.ok(wert === undefined || wert === '', 'das neue Feld ' + feld + ' muss leer bleiben, nicht erfunden werden');
   }
   for (const [k, v] of Object.entries(vorherVermoegen)) {
-    assert.equal(alt.sektoren.assets[k], v, 'bestehender Wert ' + k + ' hat sich verändert');
+    assert.equal(alt.sektoren.housing[k], v, 'bestehender Wert ' + k + ' hat sich verändert');
   }
   assert.equal(alt.sektoren.administration.ongoingAdministrativeCases[0].authority, vorherVorgang[0].authority);
   assert.equal(alt.sektoren.administration.ongoingAdministrativeCases[0].fileReferenceNumber, vorherVorgang[0].fileReferenceNumber);

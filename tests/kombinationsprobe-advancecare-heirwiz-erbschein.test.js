@@ -67,7 +67,7 @@ test('[Kombinationsprobe] Vorbedingung — alle drei Bausteine sind in einem fri
 test('[Kombinationsprobe] ein echter Wizard-Schritt (heirwiz) erreicht den Logikmodul-Auszug (erbschein-vorbereitung) — Bereich, Wizard und Logikmodul greifen als EINE Kette', async () => {
   const V = await frischesDepot();
   const vorher = V.dokumentHTML('erbschein-vorbereitung');
-  assert.match(vorher, /Familienstand\? — nicht erfasst —/, 'Vorbedingung: ohne Eintrag zeigt der Auszug die Lücke');
+  assert.match(vorher, /Familienstand — nicht erfasst —/, 'Vorbedingung: ohne Eintrag zeigt der Auszug die Lücke');
 
   V.wizardSchrittSetzen('heirwiz', 0, 'verh');   // derselbe Weg wie tests/wizard-heirwiz.test.js #2
 
@@ -75,16 +75,16 @@ test('[Kombinationsprobe] ein echter Wizard-Schritt (heirwiz) erreicht den Logik
     'der Wizard-Schritt muss wirklich in den Bereich schreiben — sonst prüft der Rest nichts');
 
   const nachher = V.dokumentHTML('erbschein-vorbereitung');
-  assert.doesNotMatch(nachher, /Familienstand\? — nicht erfasst —/,
+  assert.doesNotMatch(nachher, /Familienstand — nicht erfasst —/,
     'nach dem Wizard-Schritt darf die Lücke bei Familienstand nicht mehr stehen');
-  assert.match(nachher, /Familienstand\? verheiratet/,
+  assert.match(nachher, /Familienstand verheiratet/,
     'der Auszug muss den über den Wizard gesetzten Wert zeigen, nicht nur irgendeinen');
 });
 
 test('[Kombinationsprobe · Gegenprobe] OHNE den Wizard-Schritt bleibt die Lücke bei Familienstand stehen — die Positiv-Probe prüft wirklich eine Wirkung, nicht ein Depot, das die Lücke ohnehin nie zeigt', async () => {
   const V = await frischesDepot();
   const html = V.dokumentHTML('erbschein-vorbereitung');
-  assert.match(html, /Familienstand\? — nicht erfasst —/,
+  assert.match(html, /Familienstand — nicht erfasst —/,
     'ROT ERWARTET wäre hier GRÜN: bestünde die vorherige Probe auch ohne den Wizard-Schritt, '
     + 'bewiese sie die Kette nicht');
 });

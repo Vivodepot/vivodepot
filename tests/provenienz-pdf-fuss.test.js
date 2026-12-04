@@ -46,7 +46,7 @@ test('3) pdfFussText im Sub-Kontext: „Erstellt von [Bevollmächtigte] unter Vo
   const { V } = ladeKern();
   await imSubKontext(V);
   const fuss = V.pdfFussText(V.situationPdfMeta('geburt'));
-  assert.ok(fuss.includes('Erstellt von Berta Bevollmächtigte unter Vollmacht für Anna Inhaber'),
+  assert.ok(fuss.includes('Erstellt von Berta Bevollmächtigte in Vertretung für Anna Inhaber'),
     'voller Provenienz-Satz mit echten Werten: ' + fuss);
 });
 

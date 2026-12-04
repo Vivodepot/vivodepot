@@ -40,6 +40,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 
 function kern() { return ladeKern().V; }
 
@@ -51,7 +52,7 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-09-01T09:00:00Z';
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+const OPTS = Object.freeze(Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT }, SIGNIERSTELLE_OPTS));
 const ANKER_PW = 'registry-folgt-data-anker-1!';
 const SUB_PW = 'registry-folgt-data-sub-1!';
 
@@ -74,7 +75,8 @@ async function signiertesBuendel(V, modul) {
   const anbieter = await wegwerfKeypair();
   const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/registry-folgt-data-probe', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  return { providerCredentialJws, modulSignaturJws };
+  // Einlass nur geprüft (29.11.2026): mit dem Vermerk der Proben-Signierstelle unter demselben Test-Anker.
+  return vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, SENTINEL_PRIVATE_JWK);
 }
 async function bereichsModulEinlassen(V, herkunft, sektorId, label) {
   const modul = { modulTyp: 'bereich', sprache: 'de', moduleVersion: 1, herkunft, bereiche: { [sektorId]: { label, icon: 'star' } } };
@@ -142,13 +144,13 @@ test('[U2-ADR-188·Paar B] ein NEUES, unbeteiligtes Depot zeigt nicht die Bereic
   // 13 eingebaute Bereiche zum Zeitpunkt dieses Fixes (01.09.2026), 14 seit U2-ADR-479 (23.10.2026, Tiere als eigener
   // Bereich in Privat) — driftet die Zahl, meldet sich die Vorbedingung zuerst, mit klarem Grund, statt die Zeile darunter
   // stillschweigend zu verfälschen.
-  assert.equal(V.bereicheAlle().length, 14, 'Vorbedingung: 14 eingebaute Bereiche vor jedem Andocken');
+  assert.equal(V.bereicheAlle().length, 13, 'Vorbedingung: 13 eingebaute Bereiche vor jedem Andocken (14 seit U2-ADR-479, 13 seit Bereichsgerüst Z04, 31.10.2026)');
   await ankerMitSubAnlegen(V, 'depot-a-sektor', 'Depot-A-Sektor');
   // NICHT subKontextVerlassen(): Paar B prüft das Schliessen aus dem OFFENEN Sub-Kontext
   // heraus — genauso live nachgestellt (01.09.2026) — nicht nur den bereits von
   // Paar A abgedeckten Weg über den Anker zurück.
   assert.ok(V.bereicheAlle().some((s) => s.id === 'depot-a-sektor'), 'Vorbedingung: der Sektor wirkt, solange der Sub offen ist');
-  assert.equal(V.bereicheAlle().length, 15, 'Vorbedingung: genau ein Sektor kam durch das Andocken dazu (14+1)');
+  assert.equal(V.bereicheAlle().length, 14, 'Vorbedingung: genau ein Sektor kam durch das Andocken dazu (13+1)');
 
   V._depotSpeicherZuruecksetzen();   // „Depot schliessen" — dieselbe Stelle wie brandingAnwenden(null)
   assert.equal(V.getData(), null, 'Vorbedingung: der Reset hat data genullt');

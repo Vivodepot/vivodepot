@@ -10,7 +10,7 @@
    State-Übergang zeigt (U2-ADR-091 Event-Blindzone).
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 // Real-UI-Weg wie T-CROSS-02 (sub-depot-blackbox): Sub-Depot anlegen, entsiegeln, betreten.
 async function subKontextPerUiBetreten(page, { vorname, pw }) {

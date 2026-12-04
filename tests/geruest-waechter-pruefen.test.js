@@ -531,8 +531,19 @@ test('[Gerüst-Wächter·Regionen] die echte Grundlinie führt den Sollwert, ihr
   // ANGEHOBEN von 3 auf 4 am 16.11.2026, mit Einzelwort: eine zweite Sorte, ebenfalls kein Handtext.
   // STANDARDS-SEITE trägt erzeugte Daten aus tools/standards-register (Name, Herausgeber, Fassung je Standard);
   // tests/standards-seite-erzeugt.test.js vergleicht die Region mit der Ausgabe des Registers, ein Handtext ist rot.
-  assert.ok(R.dauerhaft.length <= 4, 'dauerhaft über 0 stehen nur Lizenz- und Urheberhinweise und die erzeugte Standards-Seite');
-  assert.deepEqual(R.dauerhaft.map((e) => e.name).sort(), ['CODE-LISTEN', 'HERKUNFTSORT-ANGABEN', 'LIZENZ-WORTLAUT', 'STANDARDS-SEITE'], 'jede dauerhafte Region ist benannt: Lizenz- oder Urheberhinweis oder erzeugte Standards-Seite');
+  // ANGEHOBEN von 4 auf 5 (Sorte beschlossen am 10.11.2026, mit Wort erteilt): FIM-BEZUEGE trägt allein die amtlichen Namen der
+  // FIM-Bausteine in der gepinnten Fassung, und tools/bezuege-erheben.js meldet jede Abweichung von der Quelle (name-weicht-ab).
+  // ANGEHOBEN von 5 auf 6 (30.11.2026, IG-Strukturprüfung neu aufgesetzt; zuerst 03.11.2026 mit Wort der Gegenlesung, erneut mit
+  // Wort 30.11.2026): IG-REGELAUSZUG trägt Daten nach dem Muster von CODE-LISTEN — den Regelauszug aus gepinnten CC0-FHIR-Paketen
+  // (Nachtrag U2-ADR-045), erzeugt und byte-gleich mit tools/ig-regelauszug.json gehalten (tests/ig-validierung-im-kern.test.js).
+  // Stapel 2 (Inventur, 30.11.2026): beide Anhebungen zusammengeführt, 5 → 7.
+  // ANGEHOBEN von 5 auf 6 (Wort der Gegenlesung 04.11.2026 für dieselbe Sorte, U2-ADR-514): VORLAGEN-HINWEIS trägt den Hinweis
+  // LicenseRef-Vivodepot-Vorlagen, auf den der Dateikopf verweist; die Datei lädt nichts nach, also steht sein Wortlaut in ihr,
+  // erzeugt aus einer Quelle und byte-gleich gehalten (tests/vorlagen-hinweis.test.js).
+  // GESENKT von 7 auf 6 (02.12.2026, Neuschnitt FHIR-Prüfer): IG-REGELAUSZUG ist kein Teil des Kerns mehr; der Regelauszug ist ein
+  // Prüfmodul (tools/ig-regelauszug.json), das das Rezept einschaltet (AB_WERK_PRUEFMODUL_QUELLEN, im Gerüst leer).
+  assert.ok(R.dauerhaft.length <= 6, 'dauerhaft über 0 stehen nur Lizenz- und Urheberhinweise, die erzeugte Standards-Seite, amtliche Namen aus einer gepinnten Quelle und der erzeugte IG-Regelauszug');
+  assert.deepEqual(R.dauerhaft.map((e) => e.name).sort(), ['CODE-LISTEN', 'FIM-BEZUEGE', 'HERKUNFTSORT-ANGABEN', 'LIZENZ-WORTLAUT', 'STANDARDS-SEITE', 'VORLAGEN-HINWEIS'], 'jede dauerhafte Region ist benannt');
   for (const e of R.dauerhaft) assert.ok(e.satz > 0 && e.grund.length >= 40, e.name);
 });
 

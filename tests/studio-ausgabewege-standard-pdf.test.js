@@ -121,3 +121,28 @@ test('[Studio·Ausgabeweg·S-4 QR] der QR-Code der Vorlage trägt eine kurze htt
   const r = await g.sandbox.vorlageQr(t);
   assert.ok(g.sandbox.kurzlinkGueltig(r.link) && r.link.startsWith(g.sandbox.markeAdresse('anfrageAblage') + '#vorlage='), r.link);
 });
+
+test('[Studio·Ausgabewege·Hülle] ein Weg über modulAntragAusgeben zählt beim Aufrufer, die Hülle bleibt ein eigener Weg', () => {
+  // 29.11.2026, fe52dfd14: die Module gehen als Antragsdatei über die Hülle hinaus. Rot-Beweis: ohne die Hülle in HUELLEN wäre
+  // der Weg „gibt nichts aus“. Die Hülle selbst steht als Lücke (Antragsdatei ohne PDF), fehlt sie dort, ist sie ein neuer Weg.
+  assert.ok(W.HUELLEN.includes('modulAntragAusgeben'));
+  const quelle = [
+    'function blobDownload(dateiname, text, typ) { }',
+    'async function modulAntragAusgeben(ereignis, ergBox, state, arbeit, dateiname) {',
+    "  blobDownload('Antrag-' + dateiname, '{}', 'application/json');",
+    '}',
+    'async function bereichErzeugen(ev) {',
+    "  await modulAntragAusgeben(ev, null, {}, null, 'b.json');",
+    "  modulCodeSystemAusgeben('b.json', '{}');",
+    '}',
+  ].join('\n');
+  const gl = { geschlossen: { bereichErzeugen: { standard: 'fhir-r4-codesystem', ruft: ['modulCodeSystemAusgeben'] } },
+    luecken: { modulAntragAusgeben: 'Probe: Antragsdatei ohne PDF' } };
+  assert.deepEqual(W.wegeMessen(quelle), { modulAntragAusgeben: 1, bereichErzeugen: 1 });
+  assert.ok(W.pruefen({ quelle, grundlinie: { ...gl, luecken: {} } }).befunde.includes('neuer Ausgabeweg ohne Standard und PDF: modulAntragAusgeben'));
+  assert.deepEqual(W.pruefen({ quelle, grundlinie: gl }).befunde, []);
+  const ohneHuelle = quelle.replace(/modulAntragAusgeben/g, 'antragAusgebenOhneHuelle');
+  const rot = W.pruefen({ quelle: ohneHuelle, grundlinie: gl }).befunde;
+  assert.ok(rot.includes('geschlossener Weg bereichErzeugen gibt nichts aus'), rot.join(' | '));
+  assert.ok(rot.includes('Lücke modulAntragAusgeben gibt es nicht mehr — aus der Grundlinie streichen'), rot.join(' | '));
+});

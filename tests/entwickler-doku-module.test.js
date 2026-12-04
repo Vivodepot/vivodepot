@@ -33,23 +33,22 @@ function beispiele() {
   return fs.readdirSync(BEISPIELE).filter((d) => d.endsWith('.example.json')).map((d) => ({ datei: d, modul: JSON.parse(fs.readFileSync(path.join(BEISPIELE, d), 'utf8')) }));
 }
 
-test('[Entwickler-Doku·Beispiele] jedes Beispiel besteht die Prüfung des Kerns, ohne Verlust; Branding nur signiert', () => {
+test('[Entwickler-Doku·Beispiele] jedes Beispiel besteht die Prüfung des Kerns, ohne Verlust; eingelassen nur signiert', async () => {
   const { V } = ladeKern();
   const liste = beispiele();
   assert.ok(liste.length >= 6, 'sechs Achsen, je ein Beispiel');
   for (const { datei, modul } of liste) {
-    const d = V.leeresDepot();
-    const r = V.modulEinlassen(JSON.stringify(modul), d);
-    if (modul.modulTyp === 'branding') {
-      assert.equal(r.grund, 'nur-signiert-erlaubt', datei);
-      const b = V.brandingModulPruefen(modul);
-      assert.equal(b.gueltig, true, datei);
-      assert.deepEqual(b.verworfene, [], datei);
-      continue;
-    }
+    // Einlass nur signiert (29.11.2026): unsigniert abgewiesen; der Inhalt wird mit simulierter geprüfter Herkunft geprüft.
+    assert.equal(V.modulEinlassen(JSON.stringify(modul), V.leeresDepot()).grund, 'nur-signiert-erlaubt', datei);
+    const r = V.modulEinlassen(JSON.stringify(modul), V.leeresDepot(), 'probe/entwickler-doku-module');
     assert.equal(r.angenommen, true, datei + ': ' + r.grund);
     assert.deepEqual(r.verworfene || [], [], datei);
     assert.ok(!r.unvollstaendig, datei + ': unvollständig');
+    if (modul.modulTyp === 'branding') {
+      const b = V.brandingModulPruefen(modul);
+      assert.equal(b.gueltig, true, datei);
+      assert.deepEqual(b.verworfene, [], datei);
+    }
   }
 });
 

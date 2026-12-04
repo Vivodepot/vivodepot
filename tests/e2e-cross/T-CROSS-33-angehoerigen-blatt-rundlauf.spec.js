@@ -7,9 +7,13 @@
    Der Einlass des Kerns (ANG1 Stufe e, `modulEinlassen` über die öffentliche Fläche) ist der Weg der Datei in das Depot — kein
    Ersatzweg mehr. Rot-Beweise am selben Lauf: ohne Einlass steht das Blatt nicht in der Lese-App; ohne die Werte im Depot steht das
    Blatt da, aber mit den Werten dieses Depots (sie kommen aus dem Depot, nicht aus der Vorlage).
+   NACHTRAG 30.11.2026 (Einlass nur signiert, U2-ADR-145 und U2-ADR-499, Nachträge 29.11.2026): unsigniert lässt der Kern nichts mehr
+   ein. Das Blatt geht signiert über den geprüften Weg, mit Test-Anker und Proben-Signierstelle (tests/e2e/signiert-einlassen.js); die
+   Lese-App kennt den Test-Anker nicht, das Modul wirkt dort so wenig wie vorher das unsignierte.
    ═════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
 const H = require('./support/helpers');
+const { signiertEinlassen } = require('../e2e/signiert-einlassen');
 const FIX = require('./fixtures/reise-4-vertrauenskette.json');
 
 const BLATT = { titel: 'Musterklinik-Aufnahme', icon: 'heartPulse', einfuehrung: 'Aufnahme und Aufenthalt.', block1: 'Aus Identität', block2: 'Weitere Angaben', rechtsraum: 'DE', rechtsraumName: 'Deutschland', sprache: 'de' };
@@ -37,8 +41,11 @@ async function reise(browser, tmp, { einlassen = true, werte = true } = {}) {
     await H.kern.setzeFeld(a, 'familyName', 'Muster');
   }
   if (einlassen) {
-    const r = await a.evaluate((t) => { try { return window.__vdOeffentlich.modulEinlassen(t); } catch (e) { return { angenommen: false, fehler: String(e) }; } }, JSON.stringify(umschlag.modul));
+    const r = await signiertEinlassen(a, umschlag.modul);
     expect(r && r.angenommen, 'der Einlass des Kerns nimmt das Blatt des Generators an: ' + JSON.stringify(r)).toBe(true);
+    // _moduleEinlassWirken baut die Einstellungen neu auf, wie nach dem Dateiwähler; vor dem Sichern geschlossen.
+    // I02: ein Dialog, dessen Hauptknopf nur „Schließen“ hieße, zeigt #m-ok nicht; geschlossen wird über das Kreuz.
+    if (await a.locator('#modal-rueck.an').count()) await a.locator('#m-x').click();
   }
   const dateiPfad = await H.kern.speichernNachTmp(a, tmp);
   await actx.close();
@@ -66,8 +73,8 @@ test.describe('T-CROSS-33 Angehörigen-Blatt: Generator → Kern → Lese-App', 
     // eines per Position aus der Palette gezogenen Feldes) blieb draußen — nicht nachprüfbar
     // ohne einen echten Lauf, und keine der beiden Zusicherungen hängt an ihr.
     const { b, bctx, alle, blatt } = await reise(browser, tmp);
-    /* LESE-APP-MODULE-OHNE-WAHL (17.10.2026): Der Kern liest hier nur das Modul ein, ohne die Signatur des Generators; es reist
-       unsigniert in der Datei. In der Lese-App wirkt ein solches Modul nicht (es liest eine Stelle). Das Blatt erscheint darum nicht,
+    /* LESE-APP-MODULE-OHNE-WAHL (17.10.2026): Der Kern lässt das Modul mit der Test-Kette ein, nicht mit der Signatur des Generators;
+       in der Datei reist es mit einem Beleg, den die Lese-App nicht prüfen kann. Dort wirkt ein solches Modul nicht (es liest eine Stelle). Das Blatt erscheint darum nicht,
        die Zeile unter der Herkunftsangabe nennt die Erweiterung, und die Werte der Eigentümerin stehen weiter im Depot. Der Rundlauf
        eines SIGNIERTEN Blatts bis in die Lese-App steht als Abnahme bei LESE-APP-SIGNIERTE-VORLAGE-ERSETZT-NICHT. */
     await expect(alle.first()).toBeVisible();          // die Blätter ab Werk sind da — die Probe misst also etwas

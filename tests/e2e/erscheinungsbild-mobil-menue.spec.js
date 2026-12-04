@@ -39,7 +39,7 @@ test('Menü über Notfall-Ansicht und Dialog lässt das Erscheinungsbild stehen,
     const kontext = await browser.newContext(MOBIL);   // je Produkt ein frischer Kontext: kein Depot aus dem vorigen
     const page = await kontext.newPage();
     await h.oeffneApp(page, { url });
-    await h.depotAnlegen(page, { pw: 'e2e-passwort-123' });
+    await h.depotAnlegenSchnell(page, { pw: 'e2e-passwort-123' });
     for (let k = 0; k < 3; k++) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(150); }
     expect(await zustand(page), produkt + ': Start').toEqual({ rueckfall: false, verstoesse: null });
 
@@ -74,8 +74,8 @@ test('Menü über Notfall-Ansicht und Dialog lässt das Erscheinungsbild stehen,
     await expect(page.locator('[role=dialog]:visible, [aria-modal=true]:visible').first()).toBeVisible();
     await page.waitForTimeout(600);
     expect(await zustand(page), produkt + ': Dialog offen').toEqual({ rueckfall: false, verstoesse: null });
-    // Über den Knopf des Dialogs: Escape schließt diesen Dialog heute nicht (eigener Befund, MITTEL).
-    await page.locator('#modal-inhalt button').filter({ hasText: /Schließen|Fertig|Abbrechen|OK/ }).last().click();
+    // Über das Kreuz des Dialogs (I02; ein Fußknopf „Schließen“ steht nicht mehr daneben, DIALOG-SCHLIESSEN-DOPPELT).
+    await page.locator('#m-x').click();
     await expect(page.locator('#modal-rueck')).not.toHaveClass(/\ban\b/);
     await page.waitForTimeout(400);
     await menue(page, true);

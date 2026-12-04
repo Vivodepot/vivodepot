@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');
 /* Abgeschaffte Begriffe — kein Text verweist auf eine Funktion oder einen Begriff, den es nicht mehr gibt (18.10.2026).
    Anlass: Der Leertext der Prüftermine verwies noch auf den „Bearbeiten-Modus“, den der Umbau vom 06.06.2026 abgeschafft
    hatte (UX-Durchsicht 03.10.2026). Zweiter Eintrag: die alten englischen Vorsorgebegriffe („advance directive“,
@@ -144,7 +145,8 @@ test('[Abgeschafft·Angehörige] die englische Angehörigen-Vorlage trägt keine
 });
 
 test('[Abgeschafft·Studio] die englischen Instrumentnamen in Studio tragen keinen abgeschafften Begriff', () => {
-  const html = fs.readFileSync(STUDIO, 'utf8');
+  // Die Namen stehen im Studio-Textsatz; die Lesefassung setzt sie wieder in die Tabelle (tests/studio-lesefassung.js).
+  const html = studioLesefassung(fs.readFileSync(STUDIO, 'utf8'), { tabellen: true });
   assert.ok(studioInstrumente(html).length >= 4, 'BLATT_INSTRUMENTE wird gelesen');
   assert.deepEqual(studioTreffer(html), []);
   // Rot-Beweis: die Zeile vor dem 25.10.2026

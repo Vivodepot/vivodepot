@@ -11,7 +11,7 @@
    Fläche hinter ihr. Dazu: die Tinte der Fehler-Plakette ist das --auf-akzent der Wurzel, und ein Wurzel-Token zu schwach gegen --error
    führt zum Rückfall (Rot-Beweis). */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers.js');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers.js');
 
 const FREMDMARKE = '#8b1a2b';
 

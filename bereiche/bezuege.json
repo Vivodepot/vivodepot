@@ -1,5 +1,5 @@
 {
-  "hinweis": "Abbildungen der Feldkennungen auf internationale Datensätze (IPS, eu-eps, openEHR; ePA/MIO zusätzlich). Nur Abbildung, keine Umbenennung (U2-ADR-409). Grade: exakt, naeherung, eng, weit (SKOS). Keine Zeile heißt: keine Entsprechung. Geprüft und gezählt von tools/bezuege-erheben.js. FIM-Zeilen (datensatz fim-baukasten) tragen zusätzlich fassung und status; Feldnamen der FIM-Bausteine stehen hier NICHT (Feld name bleibt leer, bis die Zustimmung der FITKO in fimNamenFreigabe belegt ist). SEMIC-Zeilen (datensatz semic-core-vocabularies, 17.10.2026) tragen vokabular und fassung; das Ziel ist die volle IRI eines Terms der SEMIC Core Vocabularies. Nur IRIs, keine Labels oder Definitionen von SEMIC (CC-BY 4.0); die Grade sind die Auslegung von Vivodepot. Sie stehen im öffentlichen Feldregister, die FIM-Zeilen nicht. Je Zeile zusätzlich (22.11.2026): stufe, begruendung, kommentar (Sachsatz, worin Definition und Grad auseinandergehen, bei Stufe zu-pruefen), vorgeschlagenVon, bestaetigtVon, datum, bei einer Bestätigung bestaetigtAm; geprüft von tools/zuordnungen-pruefen.js. Der Bestand trägt stufe aufgenommen, vorgeschlagenVon vivodepot-redaktion, keinen Bestätiger und das Datum des Commits, der die Zeile einführte (git show <hash>).",
+  "hinweis": "Abbildungen der Feldkennungen auf internationale Datensätze (IPS, eu-eps, openEHR; ePA/MIO zusätzlich). Nur Abbildung, keine Umbenennung (U2-ADR-409). Grade: exakt, naeherung, eng, weit (SKOS). Keine Zeile heißt: keine Entsprechung. Geprüft und gezählt von tools/bezuege-erheben.js. FIM-Zeilen (datensatz fim-baukasten) tragen zusätzlich fassung und status; Feldnamen der FIM-Bausteine stehen im Feld name, gleich dem Namen in der gepinnten Fassung (Beleg in fimNamenFreigabe). SEMIC-Zeilen (datensatz semic-core-vocabularies, 17.10.2026) tragen vokabular und fassung; das Ziel ist die volle IRI eines Terms der SEMIC Core Vocabularies. Nur IRIs, keine Labels oder Definitionen von SEMIC (CC-BY 4.0); die Grade sind die Auslegung von Vivodepot. Sie stehen im öffentlichen Feldregister, die FIM-Zeilen nicht. Je Zeile zusätzlich (22.11.2026): stufe, begruendung, kommentar (Sachsatz, worin Definition und Grad auseinandergehen, bei Stufe zu-pruefen), vorgeschlagenVon, bestaetigtVon, datum, bei einer Bestätigung bestaetigtAm; geprüft von tools/zuordnungen-pruefen.js. Der Bestand trägt stufe aufgenommen, vorgeschlagenVon vivodepot-redaktion, keinen Bestätiger und das Datum des Commits, der die Zeile einführte (git show <hash>).",
   "zeilen": [
     {
       "kennung": "identity.familyName",
@@ -12,7 +12,8 @@
       "begruendung": "Beide halten den Familiennamen (Nachname) einer Person als Text fest.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Familienname"
     },
     {
       "kennung": "identity.givenName",
@@ -25,7 +26,8 @@
       "begruendung": "",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Vornamen"
     },
     {
       "kennung": "identity.birthName",
@@ -38,7 +40,8 @@
       "begruendung": "Beide meinen den Familiennamen bei der Geburt als Text; im Feld stehen spätere Namen unter „Frühere Namen“.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Geburtsname"
     },
     {
       "kennung": "identity.birthDate",
@@ -51,7 +54,8 @@
       "begruendung": "Beide halten das vollständige Geburtsdatum (Tag, Monat, Jahr) als Datum fest.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Geburtsdatum"
     },
     {
       "kennung": "identity.birthPlace",
@@ -64,7 +68,8 @@
       "begruendung": "Beide halten den Ort der Geburt einer Person als Text fest.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Geburtsort"
     },
     {
       "kennung": "identity.nationality",
@@ -77,7 +82,8 @@
       "begruendung": "Beide sind Auswahlfelder aus der Destatis-Codeliste Staatsangehörigkeit, auch mit mehreren Werten; das Ziel bindet die Fassung 2023-02-24, das Feld die Fassung 2026-08-05.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Staatsangehörigkeit"
     },
     {
       "kennung": "identity.maritalStatus",
@@ -90,7 +96,17 @@
       "begruendung": "Beide sind Auswahlfelder zum Familienstand; die Werte weichen ab (Ziel u. a. „Ehe aufgehoben“, Feld „getrennt lebend“).",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Familienstand",
+      "codeliste": "urn:de:dsmeld:schluesseltabelle:familienstand_2",
+      "codes": {
+        "ledig": "LD",
+        "verh": "VH",
+        "elp": "LP",
+        "getrennt": "VH",
+        "geschieden": "GS",
+        "verwitwet": "VW"
+      }
     },
     {
       "kennung": "identity.gender",
@@ -103,7 +119,15 @@
       "begruendung": "Beide sind Auswahlfelder mit denselben vier Werten (männlich, weiblich, divers, keine Angabe); das Ziel bindet an den Eintrag im Personenstandsregister.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Geschlecht",
+      "codeliste": "urn:xpersonenstand:schluesseltabelle:geschlecht_3",
+      "codes": {
+        "m": "m",
+        "w": "w",
+        "d": "d",
+        "x": "x"
+      }
     },
     {
       "kennung": "identity.email",
@@ -111,13 +135,14 @@
       "ziel": "F03000021483",
       "fassung": "1.0.0",
       "status": "fachlich freigegeben (silber)",
-      "grad": "exakt",
+      "grad": "naeherung",
       "stufe": "zu-pruefen",
       "begruendung": "",
-      "kommentar": "Zu prüfen: Das Ziel ist als Kontaktadresse einer Organisation definiert, das Feld meint die E-Mail-Adresse der Person; das passt nicht zu „exakt“.",
+      "kommentar": "Zu prüfen: Das Ziel ist als Kontaktadresse einer Organisation definiert, das Feld meint die E-Mail-Adresse der Person; darum Näherung. Exakt ist F60000242 (E-Mail der Person).",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "E-Mail-Adresse"
     },
     {
       "kennung": "identity.telephone",
@@ -125,13 +150,14 @@
       "ziel": "F03000021484",
       "fassung": "1.0.0",
       "status": "fachlich freigegeben (silber)",
-      "grad": "exakt",
+      "grad": "naeherung",
       "stufe": "zu-pruefen",
       "begruendung": "",
-      "kommentar": "Zu prüfen: Das Ziel ist als Telefonnummer der zuständigen Kontaktperson definiert, das Feld meint die Nummer der Person selbst; das passt nicht zu „exakt“.",
+      "kommentar": "Zu prüfen: Das Ziel ist als Telefonnummer der zuständigen Kontaktperson definiert, das Feld meint die Nummer der Person selbst; darum Näherung. Exakt ist F60000240 (Telefon der Person).",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Telefonnummer"
     },
     {
       "kennung": "identity.streetAddress",
@@ -145,7 +171,8 @@
       "kommentar": "Zu prüfen: Das Ziel ist die ganze Anschrift im Inland oder Ausland (Straße, Hausnummer, Postleitzahl, Ort, Staat), das Feld nur ein Teil davon; das passt eher zu „weit“.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Anschrift Inland oder Ausland (ohne Postfach)"
     },
     {
       "kennung": "identity.postcodeCity",
@@ -159,20 +186,8 @@
       "kommentar": "Zu prüfen: Das Ziel ist die ganze Anschrift im Inland oder Ausland (Straße, Hausnummer, Postleitzahl, Ort, Staat), das Feld nur ein Teil davon; das passt eher zu „weit“.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-09-30"
-    },
-    {
-      "kennung": "administration.bundidVerificationLevel",
-      "datensatz": "fim-baukasten",
-      "ziel": "F06006636",
-      "fassung": "0.1",
-      "status": "in Bearbeitung — nicht fest",
-      "grad": "naeherung",
-      "stufe": "aufgenommen",
-      "begruendung": "Beide sind Auswahlfelder zur Stufe der BundID; das Ziel spricht vom Vertrauensniveau der Anmeldung und nutzt eine eigene Codeliste.",
-      "vorgeschlagenVon": "vivodepot-redaktion",
-      "bestaetigtVon": "",
-      "datum": "2026-09-30"
+      "datum": "2026-09-30",
+      "name": "Anschrift Inland oder Ausland (ohne Postfach)"
     },
     {
       "kennung": "identity.street",
@@ -185,7 +200,8 @@
       "begruendung": "Beide halten den Straßennamen einer Anschrift als Text fest.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-11-07"
+      "datum": "2026-11-07",
+      "name": "Straße"
     },
     {
       "kennung": "identity.houseNumber",
@@ -198,7 +214,8 @@
       "begruendung": "Beide halten die Hausnummer einer Anschrift als Text fest.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-11-07"
+      "datum": "2026-11-07",
+      "name": "Hausnummer"
     },
     {
       "kennung": "identity.postalCode",
@@ -211,7 +228,8 @@
       "begruendung": "Beide halten die Postleitzahl als Text fest; das Ziel schränkt sie zusätzlich auf fünf Ziffern ein.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-11-07"
+      "datum": "2026-11-07",
+      "name": "Postleitzahl"
     },
     {
       "kennung": "identity.city",
@@ -224,7 +242,444 @@
       "begruendung": "Beide halten den Ortsnamen als Text fest; das Ziel nennt Gemeinde, Ortschaft oder Stadt und schließt Ortsteile aus.",
       "vorgeschlagenVon": "vivodepot-redaktion",
       "bestaetigtVon": "",
-      "datum": "2026-11-07"
+      "datum": "2026-11-07",
+      "name": "Ort"
+    },
+    {
+      "kennung": "identity.telephone",
+      "datensatz": "fim-baukasten",
+      "ziel": "F60000240",
+      "fassung": "1.1",
+      "status": "fachlich freigegeben (gold)",
+      "grad": "exakt",
+      "stufe": "aufgenommen",
+      "begruendung": "",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Telefon"
+    },
+    {
+      "kennung": "identity.email",
+      "datensatz": "fim-baukasten",
+      "ziel": "F60000242",
+      "fassung": "1.1",
+      "status": "fachlich freigegeben (gold)",
+      "grad": "exakt",
+      "stufe": "aufgenommen",
+      "begruendung": "",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "E-Mail"
+    },
+    {
+      "kennung": "identity.birthDate",
+      "datensatz": "fim-baukasten",
+      "ziel": "F60000231",
+      "fassung": "1.1",
+      "status": "fachlich freigegeben (gold)",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Tag (ohne Monat und Jahr)"
+    },
+    {
+      "kennung": "identity.birthDate",
+      "datensatz": "fim-baukasten",
+      "ziel": "F60000232",
+      "fassung": "1.1",
+      "status": "fachlich freigegeben (gold)",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Monat"
+    },
+    {
+      "kennung": "identity.birthDate",
+      "datensatz": "fim-baukasten",
+      "ziel": "F60000233",
+      "fassung": "1.1",
+      "status": "fachlich freigegeben (gold)",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Jahr"
+    },
+    {
+      "kennung": "administration.ongoingAdministrativeCases/typeOfCase",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000589",
+      "fassung": "1.3",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Transferleistung - Art"
+    },
+    {
+      "kennung": "administration.ongoingAdministrativeCases/start",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000702",
+      "fassung": "1.2",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Datum der Antragstellung"
+    },
+    {
+      "kennung": "education.grossMonthlyIncome",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000575",
+      "fassung": "1.4",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Höhe der Einnahmen (Brutto)"
+    },
+    {
+      "kennung": "socialInsurance.degreeOfDisabilityGdb",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00002565",
+      "fassung": "1.2",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Schwerbehinderung (Grad der Behinderung)"
+    },
+    {
+      "kennung": "people.maintenanceObligationsAnd/type",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00001747",
+      "fassung": "1.2",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Art der Unterhaltszahlung"
+    },
+    {
+      "kennung": "people.maintenanceObligationsAnd/person",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000592",
+      "fassung": "1.4",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Verwandtschaftsverhältnis zum Unterhaltsempfänger"
+    },
+    {
+      "kennung": "people.maintenanceObligationsAnd/amount",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000593",
+      "fassung": "1.3",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Betrag/Ausgaben"
+    },
+    {
+      "kennung": "people.maintenanceObligationsAnd/amount",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000581",
+      "fassung": "1.6",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Höhe des Unterhaltsanspruchs"
+    },
+    {
+      "kennung": "people.childrenAndDependants/type",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000598",
+      "fassung": "1.3",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Verhältnis Antragsteller Haushaltsmitglied",
+      "codeliste": "urn:de:fim:codeliste:verwandtschaftsverhältniswohngeld_2020-03-30",
+      "codes": {
+        "leiblich": "006",
+        "pflege": "018",
+        "stief": "014"
+      }
+    },
+    {
+      "kennung": "people.childrenAndDependants/typeAdditionalDetail",
+      "datensatz": "fim-baukasten",
+      "ziel": "F60000277",
+      "fassung": "1.1",
+      "status": "fachlich freigegeben (gold)",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Verwandtschaftsverhältnis Freitext"
+    },
+    {
+      "kennung": "housing.moveOutDate",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00002613",
+      "fassung": "1.0",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Umzugszeitpunkt"
+    },
+    {
+      "kennung": "housing.homeSize",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000563",
+      "fassung": "1.5",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Größe der Wohnung"
+    },
+    {
+      "kennung": "housing.monthlyRentServiceCharges",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000240",
+      "fassung": "1.5",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "Höhe der Miete"
+    },
+    {
+      "kennung": "finance.accounts/iban",
+      "datensatz": "fim-baukasten",
+      "ziel": "F60000288",
+      "fassung": "1.3",
+      "status": "fachlich freigegeben (gold)",
+      "grad": "exakt",
+      "stufe": "aufgenommen",
+      "begruendung": "",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-07",
+      "name": "IBAN"
+    },
+    {
+      "kennung": "identity.maritalStatus",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000984",
+      "fassung": "1.2",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-08",
+      "name": "Familienstand (gekürzt)",
+      "codeliste": "urn:de:fim:codeliste:familienstand-gekuerzt_2021-06-18",
+      "codes": {
+        "ledig": "001",
+        "verh": "002",
+        "geschieden": "003",
+        "verwitwet": "004",
+        "elp": "005",
+        "getrennt": "002"
+      }
+    },
+    {
+      "kennung": "identity.maritalStatus",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00002537",
+      "fassung": "1.1",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-08",
+      "name": "Lebenslage (getrennt lebend)",
+      "wertart": "bool",
+      "wahr": [
+        "getrennt"
+      ]
+    },
+    {
+      "kennung": "education.typeOfIncome",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000697",
+      "fassung": "1.3",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-08",
+      "name": "Erwerbsstatus",
+      "codeliste": "urn:de:fim:codeliste:erwerbsstatuswohngeld_2020-10-08",
+      "codes": {
+        "angestellt": "001",
+        "selbststaendig": "002",
+        "rente_pension": "003",
+        "ausbildung_studium": "004",
+        "arbeitslos": "005"
+      }
+    },
+    {
+      "kennung": "education.typeOfIncome",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000574",
+      "fassung": "1.3",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-08",
+      "name": "Art der Einnahmen",
+      "codeliste": "urn:de:fim:codeliste:einnahmenartwohngeld_2020-10-08",
+      "codes": {
+        "angestellt": "002",
+        "selbststaendig": "007",
+        "rente_pension": "001"
+      },
+      "mehrfach": true
+    },
+    {
+      "kennung": "finance.additionalTypesOfIncome",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00000574",
+      "fassung": "1.3",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-08",
+      "name": "Art der Einnahmen",
+      "codeliste": "urn:de:fim:codeliste:einnahmenartwohngeld_2020-10-08",
+      "codes": {
+        "unterhaltszahlungen": "011",
+        "arbeitslosengeld": "008",
+        "krankengeld": "009",
+        "rente": "001",
+        "elterngeld": "012",
+        "bafoeg": "005",
+        "sonstiges": "999"
+      },
+      "mehrfach": true
+    },
+    {
+      "kennung": "socialInsurance.careLevel",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00002567",
+      "fassung": "1.2",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-08",
+      "name": "Pflegegrad",
+      "wertart": "zahl"
+    },
+    {
+      "kennung": "housing.furtherHomes",
+      "datensatz": "fim-baukasten",
+      "ziel": "F00003220",
+      "fassung": "0.1",
+      "status": "in Bearbeitung",
+      "grad": "naeherung",
+      "stufe": "zu-pruefen",
+      "begruendung": "",
+      "kommentar": "Zu prüfen: übernommen aus dem Wohngeld-Schema S00000159 1.4 (Felder, die das Schema aus dem Register übernehmen kann); die Bedeutungsgleichheit ist nicht einzeln geprüft.",
+      "vorgeschlagenVon": "vivodepot-redaktion",
+      "bestaetigtVon": "",
+      "datum": "2026-11-08",
+      "name": "Frage Zweitwohnsitz",
+      "codeliste": "urn:de:fim:codeliste:janeinnachreichen_2020-10-21",
+      "wertart": "vorhanden",
+      "code": "002"
     },
     {
       "kennung": "administration.bundid/bundidEmailAddress",
@@ -1144,7 +1599,7 @@
       "datum": "2026-11-07"
     },
     {
-      "kennung": "pro-betrieb-zugaenge.tpl_business_identification_number",
+      "kennung": "pro-register-meldungen.tpl_business_identification_number",
       "datensatz": "semic-core-vocabularies",
       "ziel": "http://www.w3.org/ns/adms#identifier",
       "vokabular": "Core Business",
@@ -1157,7 +1612,7 @@
       "datum": "2026-10-17"
     },
     {
-      "kennung": "pro-betrieb-zugaenge.tpl_employer_number",
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_employer_number",
       "datensatz": "semic-core-vocabularies",
       "ziel": "http://www.w3.org/ns/adms#identifier",
       "vokabular": "Core Business",
@@ -1170,7 +1625,7 @@
       "datum": "2026-10-17"
     },
     {
-      "kennung": "pro-betrieb-zugaenge.tpl_immobilie_im_eigentum/tpl_adresse",
+      "kennung": "pro-raeume-sachwerte.tpl_immobilie_im_eigentum/tpl_adresse",
       "datensatz": "semic-core-vocabularies",
       "ziel": "http://www.w3.org/ns/locn#address",
       "vokabular": "Core Location",
@@ -1326,7 +1781,7 @@
       "datum": "2026-10-17"
     },
     {
-      "kennung": "pro-vertretung-vollmachten.tpl_domestic_business_address",
+      "kennung": "identity.tpl_domestic_business_address",
       "datensatz": "semic-core-vocabularies",
       "ziel": "http://data.europa.eu/m8g/registeredAddress",
       "vokabular": "Core Location",
@@ -1469,7 +1924,7 @@
       "datum": "2026-10-17"
     },
     {
-      "kennung": "pro-vertretung-vollmachten.tpl_registernummer",
+      "kennung": "identity.tpl_registernummer",
       "datensatz": "semic-core-vocabularies",
       "ziel": "http://www.w3.org/ns/legal#legalIdentifier",
       "vokabular": "Core Business",

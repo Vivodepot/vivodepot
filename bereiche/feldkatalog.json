@@ -1,7 +1,7 @@
 {
   "hinweis": "ERZEUGT von einem nicht öffentlichen Werkzeug aus vivodepot.html SEKTOREN und den nicht öffentlichen Bereichs-Vorlagen. Nicht von Hand bearbeiten — Kern und Template-Dateien sind die Quelle. Der Template-Generator liest von hier, damit eine Anfrage nur Kennungen nennen kann, die es gibt. `template` nennt die Herkunftsdatei, `null` heißt: kommt noch aus dem Kern, nicht aus einem eigenen Template.",
   "schluesselraum": "kennung",
-  "anzahl": 1055,
+  "anzahl": 1065,
   "felder": [
     {
       "kennung": "advanceCare.applicableSituations",
@@ -114,7 +114,7 @@
     {
       "kennung": "advanceCare.whoseViewMattersIfUnregulated",
       "bereich": "advanceCare",
-      "label": "Wessen Meinung zählt, wenn etwas nicht geregelt ist",
+      "label": "Maßgebliche Auffassung bei ungeregelten Situationen",
       "template": null
     },
     {
@@ -126,7 +126,7 @@
     {
       "kennung": "advanceCare.whoseViewMattersIfDeviatingWill",
       "bereich": "advanceCare",
-      "label": "Wessen Meinung zählt, wenn Ihr Wille abzuweichen scheint",
+      "label": "Maßgebliche Auffassung bei abweichendem Willen",
       "template": null
     },
     {
@@ -376,7 +376,7 @@
     {
       "kennung": "administration.ongoingAdministrativeCases/direction",
       "bereich": "administration",
-      "label": "Zahlen Sie, oder bekommen Sie Geld?",
+      "label": "Zahlungsrichtung",
       "template": "vivodepot-administration.json"
     },
     {
@@ -532,7 +532,7 @@
     {
       "kennung": "administration.homeKeyWhoHoldsOne/who",
       "bereich": "administration",
-      "label": "Wer",
+      "label": "Person mit Schlüssel",
       "template": "vivodepot-administration.json",
       "verweistAuf": "people.person"
     },
@@ -665,7 +665,7 @@
     {
       "kennung": "advanceCare.provisionInstruments/howDoThePeopleRepresentYou",
       "bereich": "advanceCare",
-      "label": "Wie vertreten die Personen?",
+      "label": "Art der Vertretung",
       "template": "vivodepot-advanceCare.json"
     },
     {
@@ -862,9 +862,16 @@
       "template": "vivodepot-advanceCare.json"
     },
     {
+      "kennung": "advanceCare.provisionInstruments/organDonationDecisionPerson",
+      "bereich": "advanceCare",
+      "label": "Person, die über die Organspende entscheidet",
+      "template": "vivodepot-advanceCare.json",
+      "verweistAuf": "people.person"
+    },
+    {
       "kennung": "advanceCare.provisionInstruments/whatRestriction",
       "bereich": "advanceCare",
-      "label": "Welche Einschränkung?",
+      "label": "Einschränkung",
       "template": "vivodepot-advanceCare.json"
     },
     {
@@ -882,7 +889,7 @@
     {
       "kennung": "advanceCare.provisionInstruments/postMortemDataDonationScope",
       "bereich": "advanceCare",
-      "label": "Welche Daten, für welche Zwecke?",
+      "label": "Daten und Zwecke",
       "template": "vivodepot-advanceCare.json"
     },
     {
@@ -901,13 +908,13 @@
     {
       "kennung": "advanceCare.provisionInstruments/postMortemDataHolders",
       "bereich": "advanceCare",
-      "label": "Wo Ihre Gesundheitsdaten liegen",
+      "label": "Ablageort der Gesundheitsdaten",
       "template": "vivodepot-advanceCare.json"
     },
     {
       "kennung": "advanceCare.provisionInstruments/statutorySuccessionOr",
       "bereich": "advanceCare",
-      "label": "Gesetzliche Erbfolge oder eigene Regelung?",
+      "label": "Erbfolge (gesetzlich oder eigene Regelung)",
       "template": "vivodepot-advanceCare.json"
     },
     {
@@ -945,20 +952,20 @@
     {
       "kennung": "advanceCare.provisionInstruments/whoShouldNotBeAppointed",
       "bereich": "advanceCare",
-      "label": "Wer nicht Betreuerin oder Betreuer werden soll",
+      "label": "Nicht als Betreuerin oder Betreuer vorgesehene Personen",
       "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "advanceCare.provisionInstruments/whatTheCareArrangementShould",
       "bereich": "advanceCare",
-      "label": "Was die Betreuung regeln soll",
+      "label": "Gewünschte Regelungen der Betreuung",
       "template": "vivodepot-advanceCare.json"
     },
     {
       "kennung": "advanceCare.provisionInstruments/whatTheCareArrangementShould2",
       "bereich": "advanceCare",
-      "label": "Was die Betreuung nicht soll",
+      "label": "Nicht gewünschte Regelungen der Betreuung",
       "template": "vivodepot-advanceCare.json"
     },
     {
@@ -984,19 +991,19 @@
     {
       "kennung": "advanceCare.provisionInstruments/basicDecision",
       "bereich": "advanceCare",
-      "label": "Erlauben Sie eine KI-Nachbildung Ihrer Person?",
+      "label": "Erlaubnis einer KI-Nachbildung",
       "template": "vivodepot-advanceCare.json"
     },
     {
       "kennung": "advanceCare.provisionInstruments/purpose",
       "bereich": "advanceCare",
-      "label": "Wofür die Nachbildung genutzt werden darf",
+      "label": "Zulässiger Zweck der Nachbildung",
       "template": "vivodepot-advanceCare.json"
     },
     {
       "kennung": "advanceCare.provisionInstruments/authorizedParties",
       "bereich": "advanceCare",
-      "label": "Wer die Nachbildung nutzen darf",
+      "label": "Zur Nutzung berechtigte Personen",
       "template": "vivodepot-advanceCare.json"
     },
     {
@@ -1008,13 +1015,13 @@
     {
       "kennung": "advanceCare.provisionInstruments/scope",
       "bereich": "advanceCare",
-      "label": "Wo darf die Nachbildung erscheinen?",
+      "label": "Zulässiger Einsatz der Nachbildung",
       "template": "vivodepot-advanceCare.json"
     },
     {
       "kennung": "advanceCare.provisionInstruments/permittedDataTypes",
       "bereich": "advanceCare",
-      "label": "Welche Angaben verwendet werden dürfen",
+      "label": "Zulässige Angaben",
       "template": "vivodepot-advanceCare.json"
     },
     {
@@ -1038,13 +1045,13 @@
     {
       "kennung": "advanceCare.provisionInstruments/behaviouralLimit",
       "bereich": "advanceCare",
-      "label": "Was darf die Nachbildung sagen?",
+      "label": "Zulässige Äußerungen der KI-gestützten Nachbildung",
       "template": "vivodepot-advanceCare.json"
     },
     {
       "kennung": "advanceCare.provisionInstruments/digitalEstateAdministration",
       "bereich": "advanceCare",
-      "label": "Wer Ihr digitales Erbe verwaltet",
+      "label": "Verwaltung des digitalen Erbes",
       "template": "vivodepot-advanceCare.json"
     },
     {
@@ -1056,7 +1063,7 @@
     {
       "kennung": "advanceCare.provisionInstruments/whoWasAppointedAsCourt",
       "bereich": "advanceCare",
-      "label": "Wer wurde als Betreuer/in bestellt?",
+      "label": "Bestellte Betreuerin oder bestellter Betreuer",
       "template": "vivodepot-advanceCare.json"
     },
     {
@@ -1189,80 +1196,14 @@
     {
       "kennung": "advanceCare.whatHelpsMe",
       "bereich": "advanceCare",
-      "label": "Was mir hilft",
+      "label": "Hilfreiche Unterstützung",
       "template": "vivodepot-advanceCare.json"
     },
     {
       "kennung": "advanceCare.doNotInform",
       "bereich": "advanceCare",
-      "label": "Wer nicht informiert werden soll",
+      "label": "Nicht zu informierende Personen",
       "template": "vivodepot-advanceCare.json"
-    },
-    {
-      "kennung": "assets.additionalTypesOfIncome",
-      "bereich": "assets",
-      "label": "Weitere Einkommensarten",
-      "template": "vivodepot-assets.json"
-    },
-    {
-      "kennung": "assets.livingSituation",
-      "bereich": "assets",
-      "label": "Wohnsituation",
-      "template": "vivodepot-assets.json"
-    },
-    {
-      "kennung": "assets.homeSize",
-      "bereich": "assets",
-      "label": "Wohnungsgröße",
-      "template": "vivodepot-assets.json"
-    },
-    {
-      "kennung": "assets.housingCostsBorneAlone",
-      "bereich": "assets",
-      "label": "Wohnkosten — allein getragen",
-      "template": "vivodepot-assets.json"
-    },
-    {
-      "kennung": "assets.numberOfPeopleInTheHome",
-      "bereich": "assets",
-      "label": "Personenzahl in der Wohnung",
-      "template": "vivodepot-assets.json"
-    },
-    {
-      "kennung": "assets.housingCostsTotal",
-      "bereich": "assets",
-      "label": "Wohnkosten — gesamt",
-      "template": "vivodepot-assets.json"
-    },
-    {
-      "kennung": "assets.housingCostsOwnShare",
-      "bereich": "assets",
-      "label": "Wohnkosten — eigener Anteil",
-      "template": "vivodepot-assets.json"
-    },
-    {
-      "kennung": "assets.yourOwnIncomeNetMonthly",
-      "bereich": "assets",
-      "label": "Eigenes Einkommen (netto, monatlich)",
-      "template": "vivodepot-assets.json"
-    },
-    {
-      "kennung": "assets.maintenanceObligations",
-      "bereich": "assets",
-      "label": "Unterhaltsverpflichtungen",
-      "template": "vivodepot-assets.json"
-    },
-    {
-      "kennung": "assets.incomeOfOtherPeopleInThe",
-      "bereich": "assets",
-      "label": "Einkommen weiterer Personen im Haushalt",
-      "template": "vivodepot-assets.json"
-    },
-    {
-      "kennung": "assets.monthlyCommitments",
-      "bereich": "assets",
-      "label": "Monatliche Belastungen",
-      "template": "vivodepot-assets.json"
     },
     {
       "kennung": "education.schoolLeavingQualification",
@@ -1561,7 +1502,7 @@
     {
       "kennung": "emergencyPreparedness.emergencyBackpackInPlace",
       "bereich": "emergencyPreparedness",
-      "label": "Notfallrucksack vorhanden?",
+      "label": "Notfallrucksack vorhanden",
       "template": "vivodepot-emergencyPreparedness.json"
     },
     {
@@ -1579,7 +1520,7 @@
     {
       "kennung": "emergencyPreparedness.folderWithImportantDocumentsIn",
       "bereich": "emergencyPreparedness",
-      "label": "Mappe mit wichtigen Dokumenten vorhanden?",
+      "label": "Mappe mit wichtigen Dokumenten vorhanden",
       "template": "vivodepot-emergencyPreparedness.json"
     },
     {
@@ -1591,7 +1532,7 @@
     {
       "kennung": "emergencyPreparedness.cashReserveInPlace",
       "bereich": "emergencyPreparedness",
-      "label": "Bargeld-Reserve vorhanden?",
+      "label": "Bargeld-Reserve vorhanden",
       "template": "vivodepot-emergencyPreparedness.json"
     },
     {
@@ -1888,7 +1829,37 @@
     {
       "kennung": "finance.assetsForTheEstate/withWhom",
       "bereich": "finance",
-      "label": "Wo / bei wem",
+      "label": "Ort / Stelle",
+      "template": "vivodepot-finance.json"
+    },
+    {
+      "kennung": "finance.additionalTypesOfIncome",
+      "bereich": "finance",
+      "label": "Weitere Einkommensarten",
+      "template": "vivodepot-finance.json"
+    },
+    {
+      "kennung": "finance.incomeOfOtherPeopleInThe",
+      "bereich": "finance",
+      "label": "Einkommen weiterer Personen im Haushalt",
+      "template": "vivodepot-finance.json"
+    },
+    {
+      "kennung": "finance.monthlyCommitments",
+      "bereich": "finance",
+      "label": "Monatliche Belastungen",
+      "template": "vivodepot-finance.json"
+    },
+    {
+      "kennung": "finance.maintenanceObligations",
+      "bereich": "finance",
+      "label": "Unterhaltsverpflichtungen",
+      "template": "vivodepot-finance.json"
+    },
+    {
+      "kennung": "finance.formerNetMonthlyIncome",
+      "bereich": "finance",
+      "label": "Netto-Einkommen (aus früherer Angabe)",
       "template": "vivodepot-finance.json"
     },
     {
@@ -2076,7 +2047,7 @@
     {
       "kennung": "health.findingsOnAUsbStick",
       "bereich": "health",
-      "label": "Befunde auf USB-Stick?",
+      "label": "Befunde auf USB-Stick",
       "template": "vivodepot-health.json"
     },
     {
@@ -2215,7 +2186,7 @@
     {
       "kennung": "housing.ownedOrRented",
       "bereich": "housing",
-      "label": "Eigentum oder Miete?",
+      "label": "Eigentum oder Miete",
       "template": "vivodepot-housing.json"
     },
     {
@@ -2330,25 +2301,25 @@
     {
       "kennung": "housing.rentSubsidyProvider",
       "bereich": "housing",
-      "label": "Mietzuschuss – wer zahlt ihn",
+      "label": "Mietzuschuss: Zahlstelle",
       "template": "vivodepot-housing.json"
     },
     {
       "kennung": "housing.rentSubsidyAmount",
       "bereich": "housing",
-      "label": "Mietzuschuss – Betrag im Monat",
+      "label": "Mietzuschuss: Betrag im Monat",
       "template": "vivodepot-housing.json"
     },
     {
       "kennung": "housing.rentSubsidyFrom",
       "bereich": "housing",
-      "label": "Mietzuschuss – seit",
+      "label": "Mietzuschuss: seit",
       "template": "vivodepot-housing.json"
     },
     {
       "kennung": "housing.rentSubsidyUntil",
       "bereich": "housing",
-      "label": "Mietzuschuss – bis (falls befristet)",
+      "label": "Mietzuschuss: bis (falls befristet)",
       "template": "vivodepot-housing.json"
     },
     {
@@ -2444,7 +2415,7 @@
     {
       "kennung": "housing.furtherHomes/ownedOrRented",
       "bereich": "housing",
-      "label": "Eigentum oder Miete?",
+      "label": "Eigentum oder Miete",
       "template": "vivodepot-housing.json"
     },
     {
@@ -2495,6 +2466,72 @@
       "bereich": "housing",
       "label": "Besondere Wohnsituation",
       "template": "vivodepot-housing.json"
+    },
+    {
+      "kennung": "housing.livingSituation",
+      "bereich": "housing",
+      "label": "Wohnsituation",
+      "template": "vivodepot-housing.json"
+    },
+    {
+      "kennung": "housing.homeSize",
+      "bereich": "housing",
+      "label": "Wohnungsgröße",
+      "template": "vivodepot-housing.json"
+    },
+    {
+      "kennung": "housing.numberOfPeopleInTheHome",
+      "bereich": "housing",
+      "label": "Personenzahl in der Wohnung",
+      "template": "vivodepot-housing.json"
+    },
+    {
+      "kennung": "housing.housingCostsTotal",
+      "bereich": "housing",
+      "label": "Wohnkosten — gesamt",
+      "template": "vivodepot-housing.json"
+    },
+    {
+      "kennung": "housing.housingCostsOwnShare",
+      "bereich": "housing",
+      "label": "Wohnkosten — eigener Anteil",
+      "template": "vivodepot-housing.json"
+    },
+    {
+      "kennung": "housing.housingCostsBorneAlone",
+      "bereich": "housing",
+      "label": "Wohnkosten — allein getragen",
+      "template": "vivodepot-housing.json"
+    },
+    {
+      "kennung": "identity.tpl_legal_form",
+      "bereich": "identity",
+      "label": "Rechtsform",
+      "template": "vivodepot-identity-pro.json"
+    },
+    {
+      "kennung": "identity.tpl_legal_form_exact",
+      "bereich": "identity",
+      "label": "Genaue Bezeichnung",
+      "template": "vivodepot-identity-pro.json"
+    },
+    {
+      "kennung": "identity.tpl_zustaendiges_registergericht",
+      "bereich": "identity",
+      "label": "Zuständiges Registergericht",
+      "template": "vivodepot-identity-pro.json"
+    },
+    {
+      "kennung": "identity.tpl_registernummer",
+      "bereich": "identity",
+      "label": "Registernummer",
+      "template": "vivodepot-identity-pro.json"
+    },
+    {
+      "kennung": "identity.tpl_domestic_business_address",
+      "bereich": "identity",
+      "label": "Inländische Geschäftsanschrift",
+      "template": "vivodepot-identity-pro.json"
     },
     {
       "kennung": "identity.givenName",
@@ -3101,7 +3138,7 @@
     {
       "kennung": "people.whoProvidesThePrimaryCare",
       "bereich": "people",
-      "label": "Wer übernimmt die Hauptpflege?",
+      "label": "Hauptpflegeperson",
       "template": "vivodepot-people.json",
       "verweistAuf": "people.person"
     },
@@ -3151,13 +3188,13 @@
     {
       "kennung": "personal.whoDependsOnMe",
       "bereich": "personal",
-      "label": "Wer ist auf mich angewiesen?",
+      "label": "Personen, die auf mich angewiesen sind",
       "template": "vivodepot-personal.json"
     },
     {
       "kennung": "personal.whoDependsOnMe/whoDependsOnYou",
       "bereich": "personal",
-      "label": "Wer ist auf Sie angewiesen?",
+      "label": "Personen, die auf Sie angewiesen sind",
       "template": "vivodepot-personal.json"
     },
     {
@@ -3230,7 +3267,7 @@
     {
       "kennung": "personal.personalLettersWordsToPeople/toWhom",
       "bereich": "personal",
-      "label": "An wen?",
+      "label": "Empfänger",
       "template": "vivodepot-personal.json"
     },
     {
@@ -3288,6 +3325,12 @@
       "template": "vivodepot-pets.json"
     },
     {
+      "kennung": "pets.pets/chipNumber",
+      "bereich": "pets",
+      "label": "Chipnummer",
+      "template": "vivodepot-pets.json"
+    },
+    {
       "kennung": "pets.pets/emergencyCarePersonContact",
       "bereich": "pets",
       "label": "Betreuung im Notfall — Person & Kontakt",
@@ -3314,6 +3357,12 @@
       "template": "vivodepot-pets.json"
     },
     {
+      "kennung": "pro-aufbewahrung-ordnung.tpl_storage_form_and_reader",
+      "bereich": "pro-aufbewahrung-ordnung",
+      "label": "Form der Aufbewahrung",
+      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
+    },
+    {
       "kennung": "pro-aufbewahrung-ordnung.tpl_geschaeftsunterlagen",
       "bereich": "pro-aufbewahrung-ordnung",
       "label": "Geschäftsunterlagen",
@@ -3328,7 +3377,7 @@
     {
       "kennung": "pro-aufbewahrung-ordnung.tpl_geschaeftsunterlagen/tpl_systematik",
       "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Systematik",
+      "label": "Ordnungssystem",
       "template": "vivodepot-pro-aufbewahrung-ordnung.json"
     },
     {
@@ -3347,60 +3396,6 @@
       "kennung": "pro-aufbewahrung-ordnung.tpl_aufbewahrungsfrist/tpl_fristende",
       "bereich": "pro-aufbewahrung-ordnung",
       "label": "Fristende",
-      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
-    },
-    {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_archivdienstleister",
-      "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Archivdienstleister",
-      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
-    },
-    {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_archivdienstleister/tpl_dienstleister",
-      "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Dienstleister",
-      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
-    },
-    {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_archivdienstleister/tpl_vertragsnummer",
-      "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Vertragsnummer",
-      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
-    },
-    {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_archivdienstleister/tpl_zugriffsregeln",
-      "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Zugriffsregeln",
-      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
-    },
-    {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_branchenpflicht",
-      "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Branchenpflicht",
-      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
-    },
-    {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_branchenpflicht/tpl_pflicht",
-      "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Pflicht",
-      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
-    },
-    {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_branchenpflicht/tpl_frist",
-      "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Frist",
-      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
-    },
-    {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_storage_form_and_reader",
-      "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Form der Aufbewahrung",
-      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
-    },
-    {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_records_integrity_notes",
-      "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Hinweise zu den Unterlagen",
       "template": "vivodepot-pro-aufbewahrung-ordnung.json"
     },
     {
@@ -3434,6 +3429,42 @@
       "template": "vivodepot-pro-aufbewahrung-ordnung.json"
     },
     {
+      "kennung": "pro-aufbewahrung-ordnung.tpl_branchenpflicht",
+      "bereich": "pro-aufbewahrung-ordnung",
+      "label": "Pflichten Ihrer Branche (z. B. Aufbewahrung)",
+      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
+    },
+    {
+      "kennung": "pro-aufbewahrung-ordnung.tpl_branchenpflicht/tpl_pflicht",
+      "bereich": "pro-aufbewahrung-ordnung",
+      "label": "Pflicht",
+      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
+    },
+    {
+      "kennung": "pro-aufbewahrung-ordnung.tpl_branchenpflicht/tpl_frist",
+      "bereich": "pro-aufbewahrung-ordnung",
+      "label": "Frist",
+      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
+    },
+    {
+      "kennung": "pro-aufbewahrung-ordnung.tpl_social_security_audit",
+      "bereich": "pro-aufbewahrung-ordnung",
+      "label": "Prüfung durch die Rentenversicherung",
+      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
+    },
+    {
+      "kennung": "pro-aufbewahrung-ordnung.tpl_tax_data_access",
+      "bereich": "pro-aufbewahrung-ordnung",
+      "label": "Datenzugriff bei einer Außenprüfung",
+      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
+    },
+    {
+      "kennung": "pro-aufbewahrung-ordnung.tpl_tax_audit_contact",
+      "bereich": "pro-aufbewahrung-ordnung",
+      "label": "Ansprechperson bei einer Außenprüfung",
+      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
+    },
+    {
       "kennung": "pro-aufbewahrung-ordnung.tpl_depot_zuletzt_durchgesehen_am",
       "bereich": "pro-aufbewahrung-ordnung",
       "label": "Depot zuletzt durchgesehen am",
@@ -3458,21 +3489,33 @@
       "template": "vivodepot-pro-aufbewahrung-ordnung.json"
     },
     {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_tax_audit_contact",
+      "kennung": "pro-aufbewahrung-ordnung.tpl_archivdienstleister",
       "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Ansprechperson bei einer Außenprüfung",
+      "label": "Archivdienstleister",
       "template": "vivodepot-pro-aufbewahrung-ordnung.json"
     },
     {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_social_security_audit",
+      "kennung": "pro-aufbewahrung-ordnung.tpl_archivdienstleister/tpl_dienstleister",
       "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Prüfung durch die Rentenversicherung",
+      "label": "Dienstleister",
       "template": "vivodepot-pro-aufbewahrung-ordnung.json"
     },
     {
-      "kennung": "pro-aufbewahrung-ordnung.tpl_tax_data_access",
+      "kennung": "pro-aufbewahrung-ordnung.tpl_archivdienstleister/tpl_vertragsnummer",
       "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Datenzugriff bei einer Außenprüfung",
+      "label": "Vertragsnummer",
+      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
+    },
+    {
+      "kennung": "pro-aufbewahrung-ordnung.tpl_archivdienstleister/tpl_zugriffsregeln",
+      "bereich": "pro-aufbewahrung-ordnung",
+      "label": "Zugriffsregeln",
+      "template": "vivodepot-pro-aufbewahrung-ordnung.json"
+    },
+    {
+      "kennung": "pro-aufbewahrung-ordnung.tpl_records_integrity_notes",
+      "bereich": "pro-aufbewahrung-ordnung",
+      "label": "Hinweise zu den Unterlagen",
       "template": "vivodepot-pro-aufbewahrung-ordnung.json"
     },
     {
@@ -3480,6 +3523,180 @@
       "bereich": "pro-aufbewahrung-ordnung",
       "label": "Notiz",
       "template": "vivodepot-pro-aufbewahrung-ordnung.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_employer_number",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Betriebsnummer",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_payroll_records",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Lohnkonten und Entgeltunterlagen",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_payroll_run",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Lohnlauf",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_payroll_run/tpl_day_in_month",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Termin im Monat",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_payroll_run/tpl_prepared_by",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Bereitet vor",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_payroll_run/tpl_payment_approved_by",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Zahlung gibt frei",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_social_security_contributions",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Sozialversicherungsbeiträge",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_social_security_contributions/tpl_collecting_agency",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Einzugsstelle",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_social_security_contributions/tpl_statements_submitted_by",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Beitragsnachweis durch",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_accident_insurance_membership",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Unfallversicherung",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_accident_insurance_membership/tpl_insurance_body",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Berufsgenossenschaft",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_accident_insurance_membership/tpl_membership_number",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Mitglieds- oder Unternehmernummer",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_accident_insurance_membership/tpl_payroll_report_date",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Lohnnachweis bis",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_working_time_records",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Arbeitszeitaufzeichnungen",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_personal",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Personal",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_personal/tpl_anzahl_struktur",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Anzahl/Struktur",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_personal/tpl_ansprechpartner",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Ansprechpartner",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_personal/tpl_vertraege_liegen_bei",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Ort der Verträge",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_risk_assessment_and_safety_staff",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Arbeitsschutz",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_risk_assessment_and_safety_staff/tpl_risk_assessment_kept_at",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Ort der Gefährdungsbeurteilung",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_risk_assessment_and_safety_staff/tpl_company_doctor",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Betriebsärztin oder Betriebsarzt",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_risk_assessment_and_safety_staff/tpl_safety_specialist",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Fachkraft für Arbeitssicherheit",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_staff_transfer_notification",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Unterrichtung der Beschäftigten beim Betriebsübergang",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_staff_transfer_notification/tpl_informed_on",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Unterrichtet am",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_staff_transfer_notification/tpl_informed_by",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Unterrichtet durch",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_staff_transfer_notification/tpl_affected_staff",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Betroffene Beschäftigte",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_staff_transfer_notification/tpl_notice_kept_at",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Ort der Information",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.tpl_staff_transfer_notification/tpl_objections",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Widersprüche",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
+    },
+    {
+      "kennung": "pro-beschaeftigte-arbeitsschutz.notiz",
+      "bereich": "pro-beschaeftigte-arbeitsschutz",
+      "label": "Notiz",
+      "template": "vivodepot-pro-beschaeftigte-arbeitsschutz.json"
     },
     {
       "kennung": "pro-betrieb-zugaenge.tpl_fachanwendung",
@@ -3520,13 +3737,13 @@
     {
       "kennung": "pro-betrieb-zugaenge.tpl_behoerdenzugang/tpl_zugangsmittel_liegt_bei",
       "bereich": "pro-betrieb-zugaenge",
-      "label": "Zugangsmittel liegt bei",
+      "label": "Ort der Zugangsdaten",
       "template": "vivodepot-pro-betrieb-zugaenge.json"
     },
     {
       "kennung": "pro-betrieb-zugaenge.tpl_zugangsmittel",
       "bereich": "pro-betrieb-zugaenge",
-      "label": "Zugangsmittel",
+      "label": "Zugangsdaten oder Zugangskarten",
       "template": "vivodepot-pro-betrieb-zugaenge.json"
     },
     {
@@ -3538,109 +3755,7 @@
     {
       "kennung": "pro-betrieb-zugaenge.tpl_zugangsmittel/tpl_verwahrort",
       "bereich": "pro-betrieb-zugaenge",
-      "label": "Verwahrort",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_administration_intern_extern",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Administration (intern/extern)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_administration_intern_extern/tpl_name",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Name",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_administration_intern_extern/tpl_erreichbarkeit",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Erreichbarkeit",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_personal",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Personal",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_personal/tpl_anzahl_struktur",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Anzahl/Struktur",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_personal/tpl_ansprechpartner",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Ansprechpartner",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_personal/tpl_vertraege_liegen_bei",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Verträge liegen bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_raeume",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Räume",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_raeume/tpl_mietvertrag_liegt_bei",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Mietvertrag liegt bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_raeume/tpl_kuendigungsfrist",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Kündigungsfrist",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_datensicherung",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Datensicherung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_datensicherung/tpl_ort_verfahren",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Ort/Verfahren",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_datensicherung/tpl_wer_kann_zurueckspielen",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Wer kann zurückspielen",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_electronic_record_keeping_systems",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Elektronische Aufzeichnungssysteme",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_electronic_record_keeping_systems/tpl_system",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "System",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_electronic_record_keeping_systems/tpl_security_device",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Sicherheitseinrichtung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_electronic_record_keeping_systems/tpl_notified_on",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gemeldet am",
+      "label": "Ort der Zugangsdaten oder der Karte",
       "template": "vivodepot-pro-betrieb-zugaenge.json"
     },
     {
@@ -3670,7 +3785,73 @@
     {
       "kennung": "pro-betrieb-zugaenge.tpl_domain_and_online_accounts/tpl_access_kept_at",
       "bereich": "pro-betrieb-zugaenge",
-      "label": "Zugang liegt bei",
+      "label": "Ort der Zugangsdaten",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_electronic_record_keeping_systems",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "Elektronische Aufzeichnungssysteme",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_electronic_record_keeping_systems/tpl_system",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "System",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_electronic_record_keeping_systems/tpl_security_device",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "Sicherheitseinrichtung",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_electronic_record_keeping_systems/tpl_notified_on",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "Gemeldet am",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_datensicherung",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "Datensicherung",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_datensicherung/tpl_ort_verfahren",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "Ort/Verfahren",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_datensicherung/tpl_wer_kann_zurueckspielen",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "Person für das Zurückspielen der Datensicherung",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_device",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "Geräte",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_device/tpl_device_name",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "Gerät",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_device/tpl_used_by",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "Genutzt von",
+      "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-betrieb-zugaenge.tpl_device/tpl_unlock_kept_at",
+      "bereich": "pro-betrieb-zugaenge",
+      "label": "Ort des Codes zum Entsperren",
       "template": "vivodepot-pro-betrieb-zugaenge.json"
     },
     {
@@ -3688,7 +3869,7 @@
     {
       "kennung": "pro-betrieb-zugaenge.tpl_schluessel_und_schliessanlage/tpl_verwahrort",
       "bereich": "pro-betrieb-zugaenge",
-      "label": "Verwahrort",
+      "label": "Ort der Schlüssel",
       "template": "vivodepot-pro-betrieb-zugaenge.json"
     },
     {
@@ -3730,925 +3911,25 @@
     {
       "kennung": "pro-betrieb-zugaenge.tpl_alarm_and_security_service/tpl_access_kept_at",
       "bereich": "pro-betrieb-zugaenge",
-      "label": "Zugang verwahrt bei",
+      "label": "Ort der Zugangsdaten",
       "template": "vivodepot-pro-betrieb-zugaenge.json"
     },
     {
-      "kennung": "pro-betrieb-zugaenge.tpl_laufender_auftrags_projektstand",
+      "kennung": "pro-betrieb-zugaenge.tpl_administration_intern_extern",
       "bereich": "pro-betrieb-zugaenge",
-      "label": "Laufender Auftrags-/Projektstand",
+      "label": "IT-Betreuung (intern/extern)",
       "template": "vivodepot-pro-betrieb-zugaenge.json"
     },
     {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_customers",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Wichtigste Kunden",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_customers/tpl_name",
+      "kennung": "pro-betrieb-zugaenge.tpl_administration_intern_extern/tpl_name",
       "bereich": "pro-betrieb-zugaenge",
       "label": "Name",
       "template": "vivodepot-pro-betrieb-zugaenge.json"
     },
     {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_customers/tpl_contact_person",
+      "kennung": "pro-betrieb-zugaenge.tpl_administration_intern_extern/tpl_erreichbarkeit",
       "bereich": "pro-betrieb-zugaenge",
-      "label": "Ansprechpartner",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_customers/tpl_contract_basis",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Vertragsgrundlage",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_customers/tpl_notice_period",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Laufzeit und Kündigungsfrist",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_customers/tpl_numbers",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Nummern (unsere dort, ihre bei uns)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_customers/tpl_portal_access",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Portal und wer Zugang hat",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_customers/tpl_documents_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Unterlagen liegen bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_suppliers",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Lieferanten, Dienstleister und Kooperationspartner",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_suppliers/tpl_name",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Name",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_suppliers/tpl_kind",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Art (Lieferant, Dienstleister, Kooperationspartner)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_suppliers/tpl_contact_person",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Ansprechpartner",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_suppliers/tpl_contract_basis",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Vertragsgrundlage",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_suppliers/tpl_notice_period",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Laufzeit und Kündigungsfrist",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_suppliers/tpl_numbers",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Nummern (unsere dort, ihre bei uns)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_suppliers/tpl_portal_access",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Portal und wer Zugang hat",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_key_suppliers/tpl_documents_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Unterlagen liegen bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_contract_register",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Laufende Verträge",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_contract_register/tpl_counterparty",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Vertragspartner",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_contract_register/tpl_subject",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gegenstand",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_contract_register/tpl_notice_period",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Kündigungsfrist",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_contract_register/tpl_documents_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Unterlagen liegen bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_verbal_agreements",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Mündliche Absprachen",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_verbal_agreements/tpl_with_whom",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Mit wem",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_verbal_agreements/tpl_subject",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Worüber",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_verbal_agreements/tpl_what_applies",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Was gilt",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_offers_and_appointments",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Offene Angebote und Termine",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_offers_and_appointments/tpl_what",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Was (Angebote, Ausschreibungen, Kalender)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_offers_and_appointments/tpl_kept_where",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Wo geführt",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_offers_and_appointments/tpl_who_has_access",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Wer hat Zugang",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_offers_and_appointments/tpl_status_date",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Stand vom",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_genehmigung_oder_berufsrechtliche_zulassung",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Genehmigung oder berufsrechtliche Zulassung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_bezeichnung",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Bezeichnung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_inhaber",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Inhaber",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_frist_ablauf",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Frist/Ablauf",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_crafts_register",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Handwerksrolle",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_crafts_register/tpl_entry",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Eintrag",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_crafts_register/tpl_technical_manager",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Betriebsleitung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_crafts_register/tpl_craft_card",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Handwerkskarte",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_crafts_register/tpl_chamber",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Kammer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_tax_registration_of_business",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Meldungen bei Vertretung, Übergabe oder Aufgabe",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_tax_registration_of_business/tpl_occasion",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Anlass",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_tax_registration_of_business/tpl_notified_on",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Angezeigt am",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_tax_registration_of_business/tpl_tax_office",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Stelle",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_tax_registration_of_business/tpl_notify_by",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Zu melden bis",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_business_identification_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Wirtschafts-Identifikationsnummer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_memberships",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Kammern, Verbände und Mitgliedschaften",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_memberships/tpl_organisation",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Kammer oder Verband",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_memberships/tpl_membership_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Mitgliedsnummer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_memberships/tpl_contact_person",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Ansprechpartner",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_memberships/tpl_documents_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Unterlagen liegen bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_immobilie_im_eigentum",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Immobilie im Eigentum",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_immobilie_im_eigentum/tpl_adresse",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Adresse",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_immobilie_im_eigentum/tpl_grundbuchblatt",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Grundbuchblatt",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_schutzrecht_patent_marke_rezeptur",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Schutzrecht, Patent, Marke, Rezeptur",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_schutzrecht_patent_marke_rezeptur/tpl_bezeichnung",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Bezeichnung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_schutzrecht_patent_marke_rezeptur/tpl_registernummer",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Registernummer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_schutzrecht_patent_marke_rezeptur/tpl_gueltig_bis",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gültig bis",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_fuhrpark",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Fuhrpark",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_fuhrpark/tpl_bezeichnung",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Bezeichnung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_fuhrpark/tpl_standort",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Standort",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_maschine_oder_betriebsausstattung",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Maschine oder Betriebsausstattung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_maschine_oder_betriebsausstattung/tpl_bezeichnung",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Bezeichnung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_maschine_oder_betriebsausstattung/tpl_standort",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Standort",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_ip_renewal_fees",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gebühren für Schutzrechte",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_laufender_rechtsstreit",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Laufender Rechtsstreit",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_laufender_rechtsstreit/tpl_gegenstand",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gegenstand",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_laufender_rechtsstreit/tpl_frist",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Frist",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_laufender_rechtsstreit/tpl_vertretung",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Vertretung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_warranties_given",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gewährleistungen und Garantien",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_warranties_given/tpl_subject",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gegenstand",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_warranties_given/tpl_towards",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gegenüber",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_warranties_given/tpl_valid_until",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Bis",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_working_time_records",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Arbeitszeitaufzeichnungen",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_risk_assessment_and_safety_staff",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Arbeitsschutz",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_risk_assessment_and_safety_staff/tpl_risk_assessment_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gefährdungsbeurteilung: Ablageort",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_risk_assessment_and_safety_staff/tpl_company_doctor",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Betriebsärztin oder Betriebsarzt",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_risk_assessment_and_safety_staff/tpl_safety_specialist",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Fachkraft für Arbeitssicherheit",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_accident_insurance_membership",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Unfallversicherung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_accident_insurance_membership/tpl_insurance_body",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Berufsgenossenschaft",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_accident_insurance_membership/tpl_membership_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Mitglieds- oder Unternehmernummer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_accident_insurance_membership/tpl_payroll_report_date",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Lohnnachweis bis",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_employer_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Betriebsnummer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_social_security_contributions",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Sozialversicherungsbeiträge",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_social_security_contributions/tpl_collecting_agency",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Einzugsstelle",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_social_security_contributions/tpl_statements_submitted_by",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Beitragsnachweis durch",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_payroll_records",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Lohnkonten und Entgeltunterlagen",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_payroll_run",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Lohnlauf",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_payroll_run/tpl_day_in_month",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Termin im Monat",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_payroll_run/tpl_prepared_by",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Bereitet vor",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_payroll_run/tpl_payment_approved_by",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Zahlung gibt frei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_staff_transfer_notification",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Unterrichtung der Beschäftigten beim Betriebsübergang",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_staff_transfer_notification/tpl_informed_on",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Unterrichtet am",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_staff_transfer_notification/tpl_informed_by",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Unterrichtet durch",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_staff_transfer_notification/tpl_affected_staff",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Betroffene Beschäftigte",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_staff_transfer_notification/tpl_notice_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Unterrichtung liegt bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_staff_transfer_notification/tpl_objections",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Widersprüche",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_record_of_processing",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Verzeichnis der Verarbeitungstätigkeiten",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_data_protection_officer",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Datenschutzbeauftragte",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_data_processing_agreements",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Verträge zur Auftragsverarbeitung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_data_processing_agreements/tpl_service_provider",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Dienstleister",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_data_processing_agreements/tpl_agreement_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Vertrag: Ablageort",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_mail_handling",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Post",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_mail_handling/tpl_postal_authority_holder",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Postvollmacht hat",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_mail_handling/tpl_forwarding_address",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Umleitung an",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_mail_handling/tpl_who_reviews",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Wer die Post durchsieht",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_communication_service",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Postfächer, Telefon und Kommunikationsdienste",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_communication_service/tpl_service",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Dienst",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_communication_service/tpl_contract_holder",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Vertrag läuft auf",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_communication_service/tpl_administered_by",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Verwaltet von",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_communication_service/tpl_forwarding",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Abwesenheitsnotiz und Weiterleitung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_communication_service/tpl_who_may_read",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Wer darf mitlesen",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_communication_service/tpl_access_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Zugang verwahrt bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_device",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Geräte",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_device/tpl_device_name",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gerät",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_device/tpl_used_by",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Genutzt von",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_device/tpl_unlock_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Entsperren: verwahrt bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_eori_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "EORI-Nummer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_vat_identification_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Umsatzsteuer-Identifikationsnummer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_packaging_register_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Verpackungsregister (LUCID)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_weee_registration_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Registrierung Elektrogeräte",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_battery_registration",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Registrierung Batterien",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_einvoicing",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "E-Rechnung",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_einvoicing/tpl_channel",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Weg",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_einvoicing/tpl_identifier",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Kennung oder Postfach",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_einvoicing/tpl_handled_by",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Betreut von",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_public_customer_routing_ids",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Leitweg-IDs öffentlicher Kunden",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_public_customer_routing_ids/tpl_customer",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Kunde",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_public_customer_routing_ids/tpl_routing_id",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Leitweg-ID",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_gs1_numbers",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "GS1-Nummern (GLN, GTIN)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_duns_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "D-U-N-S-Nummer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_further_registrations",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Weitere Nummern und Registrierungen",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_further_registrations/tpl_body",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Stelle",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_further_registrations/tpl_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Nummer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_further_registrations/tpl_access_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Zugang liegt bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_euid",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "EUID (europäische einheitliche Kennung)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_lei",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "LEI (Rechtsträgerkennung)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_lei/tpl_number",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Nummer",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_lei/tpl_issued_by",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Vergeben von",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_lei/tpl_renewal_due",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Zu verlängern bis",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_business_wallet",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Business-Wallet",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_business_wallet/tpl_provider",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Anbieter",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_business_wallet/tpl_identifier",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Kennung der Wallet",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_business_wallet/tpl_managed_by",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Wer sie verwaltet",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_business_wallet/tpl_access_kept_at",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Zugangsmittel liegt bei",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_eu_power_of_attorney",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Digitale EU-Vollmacht",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_eu_power_of_attorney/tpl_for_whom",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Für wen",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_eu_power_of_attorney/tpl_scope",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Umfang",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_eu_power_of_attorney/tpl_executed_before",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Erstellt vor (Notariat, Gericht oder Behörde)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_eu_power_of_attorney/tpl_filing_office",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Eingereicht bei (falls verlangt)",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_eu_power_of_attorney/tpl_reference",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Kennung oder Fundstelle",
-      "template": "vivodepot-pro-betrieb-zugaenge.json"
-    },
-    {
-      "kennung": "pro-betrieb-zugaenge.tpl_eu_power_of_attorney/tpl_valid_until",
-      "bereich": "pro-betrieb-zugaenge",
-      "label": "Gültig bis",
+      "label": "Erreichbarkeit",
       "template": "vivodepot-pro-betrieb-zugaenge.json"
     },
     {
@@ -4656,6 +3937,42 @@
       "bereich": "pro-betrieb-zugaenge",
       "label": "Notiz",
       "template": "vivodepot-pro-betrieb-zugaenge.json"
+    },
+    {
+      "kennung": "pro-datenschutz.tpl_data_protection_officer",
+      "bereich": "pro-datenschutz",
+      "label": "Datenschutzbeauftragte",
+      "template": "vivodepot-pro-datenschutz.json"
+    },
+    {
+      "kennung": "pro-datenschutz.tpl_data_processing_agreements",
+      "bereich": "pro-datenschutz",
+      "label": "Verträge zur Auftragsverarbeitung",
+      "template": "vivodepot-pro-datenschutz.json"
+    },
+    {
+      "kennung": "pro-datenschutz.tpl_data_processing_agreements/tpl_service_provider",
+      "bereich": "pro-datenschutz",
+      "label": "Dienstleister",
+      "template": "vivodepot-pro-datenschutz.json"
+    },
+    {
+      "kennung": "pro-datenschutz.tpl_data_processing_agreements/tpl_agreement_kept_at",
+      "bereich": "pro-datenschutz",
+      "label": "Ort des Vertrags",
+      "template": "vivodepot-pro-datenschutz.json"
+    },
+    {
+      "kennung": "pro-datenschutz.tpl_record_of_processing",
+      "bereich": "pro-datenschutz",
+      "label": "Verzeichnis der Verarbeitungstätigkeiten",
+      "template": "vivodepot-pro-datenschutz.json"
+    },
+    {
+      "kennung": "pro-datenschutz.notiz",
+      "bereich": "pro-datenschutz",
+      "label": "Notiz",
+      "template": "vivodepot-pro-datenschutz.json"
     },
     {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_bankverbindung",
@@ -4666,7 +3983,7 @@
     {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_bankverbindung/tpl_institut",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Institut",
+      "label": "Bank",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
@@ -4679,24 +3996,6 @@
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_bankverbindung/tpl_gilt_ueber_den_tod_hinaus",
       "bereich": "pro-finanzen-verbindlichkeiten",
       "label": "Gilt über den Tod hinaus",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_wiederkehrende_zahlung",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Wiederkehrende Zahlung",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_wiederkehrende_zahlung/tpl_bezeichnung",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Bezeichnung",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_wiederkehrende_zahlung/tpl_faelligkeit",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Fälligkeit",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
@@ -4736,24 +4035,6 @@
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_steuerfrist",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Steuerfrist",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_steuerfrist/tpl_anmeldung_vorauszahlung",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Anmeldung/Vorauszahlung",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_steuerfrist/tpl_termin",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Termin",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_versicherung",
       "bereich": "pro-finanzen-verbindlichkeiten",
       "label": "Versicherung",
@@ -4778,9 +4059,15 @@
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_insurance_policies_kept_at",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Ort der Versicherungspolicen",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_vertrag_mit_kontrollwechsel_klausel",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Vertrag mit Kontrollwechsel-Klausel",
+      "label": "Vertrag, der bei Wechsel der Inhaber endet oder sich ändert",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
@@ -4793,36 +4080,6 @@
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_vertrag_mit_kontrollwechsel_klausel/tpl_ansprechpartner",
       "bereich": "pro-finanzen-verbindlichkeiten",
       "label": "Ansprechpartner",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_account_for_deputy",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Konto für die Vertretung",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_account_for_deputy/tpl_institution",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Institut",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_account_for_deputy/tpl_contact_person",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Ansprechpartner",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_account_for_deputy/tpl_credit_line",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Kreditlinie",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_account_for_deputy/tpl_online_banking_access_kept_at",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Zugang zum Online-Banking verwahrt bei",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
@@ -4850,45 +4107,75 @@
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_insurance_policies_kept_at",
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_wiederkehrende_zahlung",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Versicherungspolicen liegen bei",
+      "label": "Wiederkehrende Zahlung",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_online_banking_access",
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_wiederkehrende_zahlung/tpl_bezeichnung",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Online-Banking",
+      "label": "Bezeichnung",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_online_banking_access/tpl_bank",
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_wiederkehrende_zahlung/tpl_faelligkeit",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Bank",
+      "label": "Fälligkeit",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_online_banking_access/tpl_method",
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_steuerfrist",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Verfahren",
+      "label": "Steuerfrist",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_online_banking_access/tpl_who_has_access",
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_steuerfrist/tpl_anmeldung_vorauszahlung",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Wer hat Zugang",
+      "label": "Anmeldung/Vorauszahlung",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_online_banking_access/tpl_device_kept_at",
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_steuerfrist/tpl_termin",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Gerät oder Karte liegt bei",
+      "label": "Termin",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_payment_approval_rules",
       "bereich": "pro-finanzen-verbindlichkeiten",
       "label": "Freigabe von Zahlungen",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_account_for_deputy",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Konto für die Vertretung",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_account_for_deputy/tpl_institution",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Bank",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_account_for_deputy/tpl_contact_person",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Ansprechpartner",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_account_for_deputy/tpl_credit_line",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Kreditlinie",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_account_for_deputy/tpl_online_banking_access_kept_at",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Ort der Zugangsdaten zum Online-Banking",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
@@ -4918,43 +4205,85 @@
     {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_cards_and_payment_services/tpl_kept_at",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Liegt bei",
+      "label": "Ort der Karte",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_online_banking_access",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Online-Banking",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_online_banking_access/tpl_bank",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Bank",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_online_banking_access/tpl_method",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Anmeldeverfahren (z. B. App oder Kartenleser)",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_online_banking_access/tpl_who_has_access",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Wer hat Zugang",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_online_banking_access/tpl_device_kept_at",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Ort von Gerät oder Karte",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_creditor_list_location",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Gläubigerübersicht",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_insolvency_contacts",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Ansprechpartner in der Krise",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_crisis_early_warning",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Krisenfrüherkennung",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_half_capital_loss_meeting",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Letzte Versammlung wegen Kapitalverlust",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_tax_matters_responsible",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Wer die Steuern des Unternehmens erledigt",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_tax_matters_responsible/tpl_person",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Person",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_tax_matters_responsible/tpl_task",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Aufgabe",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_bookkeeping_type",
       "bereich": "pro-finanzen-verbindlichkeiten",
       "label": "Art der Buchführung",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_annual_accounts",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Jahresabschlüsse",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_annual_accounts/tpl_financial_year",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Geschäftsjahr",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_annual_accounts/tpl_prepared_on",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Aufgestellt am",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_annual_accounts/tpl_signed_by",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Unterzeichnet von",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_annual_accounts/tpl_kept_at",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Ablageort",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
@@ -5000,24 +4329,6 @@
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_tax_matters_responsible",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Wer die Steuern des Unternehmens erledigt",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_tax_matters_responsible/tpl_person",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Person",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_tax_matters_responsible/tpl_task",
-      "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Aufgabe",
-      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
-    },
-    {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_inventory_location",
       "bereich": "pro-finanzen-verbindlichkeiten",
       "label": "Inventar",
@@ -5042,27 +4353,33 @@
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_creditor_list_location",
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_annual_accounts",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Gläubigerübersicht",
+      "label": "Jahresabschlüsse",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_insolvency_contacts",
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_annual_accounts/tpl_financial_year",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Ansprechpartner in der Krise",
+      "label": "Geschäftsjahr",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_crisis_early_warning",
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_annual_accounts/tpl_prepared_on",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Krisenfrüherkennung",
+      "label": "Aufgestellt am",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
-      "kennung": "pro-finanzen-verbindlichkeiten.tpl_half_capital_loss_meeting",
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_annual_accounts/tpl_signed_by",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Letzte Versammlung wegen Kapitalverlust",
+      "label": "Unterzeichnet von",
+      "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-finanzen-verbindlichkeiten.tpl_annual_accounts/tpl_kept_at",
+      "bereich": "pro-finanzen-verbindlichkeiten",
+      "label": "Ort des Jahresabschlusses",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
@@ -5070,6 +4387,324 @@
       "bereich": "pro-finanzen-verbindlichkeiten",
       "label": "Notiz",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_laufender_auftrags_projektstand",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Laufender Auftrags-/Projektstand",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_verbal_agreements",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Mündliche Absprachen",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_verbal_agreements/tpl_with_whom",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Mit wem",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_verbal_agreements/tpl_subject",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Worüber",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_verbal_agreements/tpl_what_applies",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Was gilt",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_offers_and_appointments",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Offene Angebote und Termine",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_offers_and_appointments/tpl_what",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Was (Angebote, Ausschreibungen, Kalender)",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_offers_and_appointments/tpl_kept_where",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Wo geführt",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_offers_and_appointments/tpl_who_has_access",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Wer hat Zugang",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_offers_and_appointments/tpl_status_date",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Stand vom",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_customers",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Wichtigste Kunden",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_customers/tpl_name",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Name",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_customers/tpl_contact_person",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Ansprechpartner",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_customers/tpl_contract_basis",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Vertragsgrundlage",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_customers/tpl_notice_period",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Laufzeit und Kündigungsfrist",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_customers/tpl_numbers",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Nummern (unsere dort, ihre bei uns)",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_customers/tpl_portal_access",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Portal und wer Zugang hat",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_customers/tpl_documents_kept_at",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Ort der Unterlagen",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_suppliers",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Lieferanten, Dienstleister und Kooperationspartner",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_name",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Name",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_kind",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Art (Lieferant, Dienstleister, Kooperationspartner)",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_contact_person",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Ansprechpartner",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_contract_basis",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Vertragsgrundlage",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_notice_period",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Laufzeit und Kündigungsfrist",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_numbers",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Nummern (unsere dort, ihre bei uns)",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_portal_access",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Portal und wer Zugang hat",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_documents_kept_at",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Ort der Unterlagen",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_contract_register",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Laufende Verträge",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_contract_register/tpl_counterparty",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Vertragspartner",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_contract_register/tpl_subject",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Gegenstand",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_contract_register/tpl_notice_period",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Kündigungsfrist",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_contract_register/tpl_documents_kept_at",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Ort der Unterlagen",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_warranties_given",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Gewährleistungen und Garantien",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_warranties_given/tpl_subject",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Gegenstand",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_warranties_given/tpl_towards",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Gegenüber",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_warranties_given/tpl_valid_until",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Bis",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_laufender_rechtsstreit",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Laufender Rechtsstreit",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_laufender_rechtsstreit/tpl_gegenstand",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Gegenstand",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_laufender_rechtsstreit/tpl_frist",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Frist",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.tpl_laufender_rechtsstreit/tpl_vertretung",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Vertretung",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-geschaeftsbeziehungen.notiz",
+      "bereich": "pro-geschaeftsbeziehungen",
+      "label": "Notiz",
+      "template": "vivodepot-pro-geschaeftsbeziehungen.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_outstanding_capital_contributions",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Offene Einlagen",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_settlement_on_leaving",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Abfindung beim Ausscheiden",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_share_transfer_and_redemption",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Übertragung und Einziehung von Anteilen",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_succession_evidence_documents",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Nachweise der Rechtsnachfolge",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_company_holdings",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Beteiligungen der Firma",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_company_holdings/tpl_company",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Unternehmen",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_company_holdings/tpl_share",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Anteil",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_company_holdings/tpl_documents_kept_at",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Ort der Unterlagen",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_shareholder_meeting",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Gesellschafterversammlung",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_shareholder_meeting/tpl_convened_by",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Wer lädt ein",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_shareholder_meeting/tpl_form_and_notice",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Form und Frist",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_shareholder_meeting/tpl_reachable_via",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Wie erreichbar",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
       "kennung": "pro-gesellschaft-nachfolge.tpl_gesellschafterliste",
@@ -5086,79 +4721,13 @@
     {
       "kennung": "pro-gesellschaft-nachfolge.tpl_gesellschafterliste/tpl_original_liegt_bei",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Original liegt bei",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_gesellschaftsvertrag",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Gesellschaftsvertrag",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_gesellschaftsvertrag/tpl_fundort",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Fundort",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_gesellschaftsvertrag/tpl_letzte_aenderung",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Letzte Änderung",
+      "label": "Ort des Originals",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
       "kennung": "pro-gesellschaft-nachfolge.tpl_nachfolgeklausel_im_gesellschaftsvertrag_vorhanden",
       "bereich": "pro-gesellschaft-nachfolge",
       "label": "Nachfolgeklausel im Gesellschaftsvertrag vorhanden",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_notar",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Notar",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_notar/tpl_kanzlei",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Kanzlei",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_notar/tpl_urkundenverzeichnis_liegt_bei",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Urkundenverzeichnis liegt bei",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_steuerberatung",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Steuerberatung",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_steuerberatung/tpl_buero",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Büro",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_steuerberatung/tpl_buchhaltung_liegt_bei",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Buchhaltung liegt bei",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_aufsichtsgremium_beirat_aufsichtsrat",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Aufsichtsgremium (Beirat/Aufsichtsrat)",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_aufsichtsgremium_beirat_aufsichtsrat/tpl_mitglied",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Mitglied",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
@@ -5170,13 +4739,13 @@
     {
       "kennung": "pro-gesellschaft-nachfolge.tpl_erbregelung_auf_die_gesellschaft_abgestimmt/tpl_abgestimmt",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Abgestimmt",
+      "label": "Abstimmung mit der Gesellschaft",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
       "kennung": "pro-gesellschaft-nachfolge.tpl_erbregelung_auf_die_gesellschaft_abgestimmt/tpl_unterlage_liegt_bei",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Unterlage liegt bei",
+      "label": "Ort der Unterlage",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
@@ -5200,7 +4769,7 @@
     {
       "kennung": "pro-gesellschaft-nachfolge.tpl_voting_proxy/tpl_document_kept_at",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Urkunde liegt bei",
+      "label": "Ort der Urkunde",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
@@ -5216,27 +4785,15 @@
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_testament_oder_erbvertrag_ablageort",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Testament oder Erbvertrag — Ablageort",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
       "kennung": "pro-gesellschaft-nachfolge.tpl_continuation_by_heirs",
       "bereich": "pro-gesellschaft-nachfolge",
       "label": "Fortführung durch die Erben",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_compulsory_share_waiver_kept_at",
+      "kennung": "pro-gesellschaft-nachfolge.tpl_transfer_effective_date",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Pflichtteilsverzicht: Ablageort",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_jahresabschluss_wo_der_aktuelle_stand_liegt",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Jahresabschluss — wo der aktuelle Stand liegt",
+      "label": "Stichtag der Übergabe",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
@@ -5249,6 +4806,60 @@
       "kennung": "pro-gesellschaft-nachfolge.tpl_company_valuation",
       "bereich": "pro-gesellschaft-nachfolge",
       "label": "Letzte Unternehmensbewertung",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_handover_form",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Form der Übergabe",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_notar",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Notar",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_notar/tpl_kanzlei",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Kanzlei",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_notar/tpl_urkundenverzeichnis_liegt_bei",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Ort des Urkundenverzeichnisses",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_steuerberatung",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Steuerberatung",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_steuerberatung/tpl_buero",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Büro",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_steuerberatung/tpl_buchhaltung_liegt_bei",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Ort der Buchhaltung",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_aufsichtsgremium_beirat_aufsichtsrat",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Aufsichtsgremium (Beirat/Aufsichtsrat)",
+      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-gesellschaft-nachfolge.tpl_aufsichtsgremium_beirat_aufsichtsrat/tpl_mitglied",
+      "bereich": "pro-gesellschaft-nachfolge",
+      "label": "Mitglied",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
@@ -5273,36 +4884,6 @@
       "kennung": "pro-gesellschaft-nachfolge.tpl_interested_parties/tpl_note",
       "bereich": "pro-gesellschaft-nachfolge",
       "label": "Bemerkung",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_handover_form",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Form der Übergabe",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_purchase_price",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Kaufpreis",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_transfer_effective_date",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Stichtag der Übergabe",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_payment_terms",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Zahlungsweise",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_outstanding_capital_contributions",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Offene Einlagen",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
@@ -5360,69 +4941,51 @@
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_settlement_on_leaving",
+      "kennung": "pro-gesellschaft-nachfolge.tpl_purchase_price",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Abfindung beim Ausscheiden",
+      "label": "Kaufpreis",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_share_transfer_and_redemption",
+      "kennung": "pro-gesellschaft-nachfolge.tpl_payment_terms",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Übertragung und Einziehung von Anteilen",
+      "label": "Zahlungsweise",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_succession_evidence_documents",
+      "kennung": "pro-gesellschaft-nachfolge.tpl_gesellschaftsvertrag",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Nachweise der Rechtsnachfolge",
+      "label": "Gesellschaftsvertrag",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_company_holdings",
+      "kennung": "pro-gesellschaft-nachfolge.tpl_gesellschaftsvertrag/tpl_fundort",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Beteiligungen der Firma",
+      "label": "Fundort",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_company_holdings/tpl_company",
+      "kennung": "pro-gesellschaft-nachfolge.tpl_gesellschaftsvertrag/tpl_letzte_aenderung",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Unternehmen",
+      "label": "Letzte Änderung",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_company_holdings/tpl_share",
+      "kennung": "pro-gesellschaft-nachfolge.tpl_testament_oder_erbvertrag_ablageort",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Anteil",
+      "label": "Ort des Testaments oder des Erbvertrags",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_company_holdings/tpl_documents_kept_at",
+      "kennung": "pro-gesellschaft-nachfolge.tpl_compulsory_share_waiver_kept_at",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Unterlagen liegen bei",
+      "label": "Ort des Pflichtteilsverzichts",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_shareholder_meeting",
+      "kennung": "pro-gesellschaft-nachfolge.tpl_jahresabschluss_wo_der_aktuelle_stand_liegt",
       "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Gesellschafterversammlung",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_shareholder_meeting/tpl_convened_by",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Wer lädt ein",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_shareholder_meeting/tpl_form_and_notice",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Form und Frist",
-      "template": "vivodepot-pro-gesellschaft-nachfolge.json"
-    },
-    {
-      "kennung": "pro-gesellschaft-nachfolge.tpl_shareholder_meeting/tpl_reachable_via",
-      "bereich": "pro-gesellschaft-nachfolge",
-      "label": "Wie erreichbar",
+      "label": "Ort des aktuellen Jahresabschlusses",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
     },
     {
@@ -5430,6 +4993,240 @@
       "bereich": "pro-gesellschaft-nachfolge",
       "label": "Notiz",
       "template": "vivodepot-pro-gesellschaft-nachfolge.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Wer übernimmt welche Aufgabe",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_aufgabe",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Aufgabe",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_person",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Person",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_vertretung_ab_wann",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Vertretung ab wann",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_vertretung_bis",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Vertretung bis",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_qualifikation",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Qualifikation",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_erreichbarkeit",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Erreichbarkeit",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_deputy_permit",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Stellvertretungserlaubnis",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_aid_fire_evacuation_staff",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Erste Hilfe, Brandschutz, Räumung",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_aid_fire_evacuation_staff/tpl_task",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Aufgabe",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_aid_fire_evacuation_staff/tpl_person",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Person",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_delegated_safety_duties",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Übertragene Aufgaben im Arbeitsschutz",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_delegated_safety_duties/tpl_task",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Aufgabe",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_delegated_safety_duties/tpl_person",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Person",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_delegated_safety_duties/tpl_delegated_on",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Übertragen am",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_when_absent",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Erste Schritte bei vorübergehender Vertretung",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_when_absent/tpl_step",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Schritt",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_when_absent/tpl_who",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Wer",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_when_absent/tpl_by_when",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Bis wann",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_when_absent/tpl_documents_kept_at",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Ort der Unterlagen",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_after_death",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Erste Schritte im Todesfall",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_after_death/tpl_step",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Schritt",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_after_death/tpl_who",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Wer",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_after_death/tpl_by_when",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Bis wann",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_after_death/tpl_documents_kept_at",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Ort der Unterlagen",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_long_absence",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Erste Schritte bei Vertretung auf unbestimmte Zeit",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_long_absence/tpl_step",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Schritt",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_long_absence/tpl_who",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Wer",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_long_absence/tpl_by_when",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Bis wann",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_long_absence/tpl_documents_kept_at",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Ort der Unterlagen",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_sale_or_handover",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Erste Schritte bei Verkauf oder Übergabe",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_sale_or_handover/tpl_step",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Schritt",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_sale_or_handover/tpl_who",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Wer",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_sale_or_handover/tpl_by_when",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Bis wann",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_sale_or_handover/tpl_documents_kept_at",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Ort der Unterlagen",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_onboarding_plan",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Einarbeitung der Nachfolge",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_onboarding_plan/tpl_topic",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Thema",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_onboarding_plan/tpl_shown_by",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Wer zeigt es",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-kontakte-vertretungsplan.tpl_onboarding_plan/tpl_by_when",
+      "bereich": "pro-kontakte-vertretungsplan",
+      "label": "Bis wann",
+      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
     },
     {
       "kennung": "pro-kontakte-vertretungsplan.tpl_notify_first",
@@ -5540,69 +5337,9 @@
       "template": "vivodepot-pro-kontakte-vertretungsplan.json"
     },
     {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_nicht_zu_benachrichtigende_personen",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Nicht zu benachrichtigende Personen",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_nicht_zu_benachrichtigende_personen/tpl_name",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Name",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_nicht_zu_benachrichtigende_personen/tpl_erreichbarkeit",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Erreichbarkeit",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Wer übernimmt welche Aufgabe",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_aufgabe",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Aufgabe",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_person",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Person",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_vertretung_ab_wann",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Vertretung ab wann",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_vertretung_bis",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Vertretung bis",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_wer_uebernimmt_welche_aufgabe/tpl_qualifikation",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Qualifikation",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
       "kennung": "pro-kontakte-vertretungsplan.tpl_substitute_technical_manager",
       "bereich": "pro-kontakte-vertretungsplan",
       "label": "Ersatz-Betriebsleitung",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_deputy_permit",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Stellvertretungserlaubnis",
       "template": "vivodepot-pro-kontakte-vertretungsplan.json"
     },
     {
@@ -5630,189 +5367,27 @@
       "template": "vivodepot-pro-kontakte-vertretungsplan.json"
     },
     {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_aid_fire_evacuation_staff",
+      "kennung": "pro-kontakte-vertretungsplan.tpl_nicht_zu_benachrichtigende_personen",
       "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Erste Hilfe, Brandschutz, Räumung",
+      "label": "Personen, die vorerst nicht informiert werden sollen",
       "template": "vivodepot-pro-kontakte-vertretungsplan.json"
     },
     {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_aid_fire_evacuation_staff/tpl_task",
+      "kennung": "pro-kontakte-vertretungsplan.tpl_nicht_zu_benachrichtigende_personen/tpl_name",
       "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Aufgabe",
+      "label": "Name",
       "template": "vivodepot-pro-kontakte-vertretungsplan.json"
     },
     {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_aid_fire_evacuation_staff/tpl_person",
+      "kennung": "pro-kontakte-vertretungsplan.tpl_nicht_zu_benachrichtigende_personen/tpl_grund_oder_absprache",
       "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Person",
+      "label": "Grund oder Absprache",
       "template": "vivodepot-pro-kontakte-vertretungsplan.json"
     },
     {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_delegated_safety_duties",
+      "kennung": "pro-kontakte-vertretungsplan.tpl_nicht_zu_benachrichtigende_personen/tpl_erreichbarkeit",
       "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Übertragene Aufgaben im Arbeitsschutz",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_delegated_safety_duties/tpl_task",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Aufgabe",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_delegated_safety_duties/tpl_person",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Person",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_delegated_safety_duties/tpl_delegated_on",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Übertragen am",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_when_absent",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Erste Schritte bei vorübergehender Vertretung",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_when_absent/tpl_step",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Schritt",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_when_absent/tpl_who",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Wer",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_when_absent/tpl_by_when",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Bis wann",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_when_absent/tpl_documents_kept_at",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Unterlagen liegen bei",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_after_death",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Erste Schritte im Todesfall",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_after_death/tpl_step",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Schritt",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_after_death/tpl_who",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Wer",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_after_death/tpl_by_when",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Bis wann",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_after_death/tpl_documents_kept_at",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Unterlagen liegen bei",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_long_absence",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Erste Schritte bei Vertretung auf unbestimmte Zeit",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_long_absence/tpl_step",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Schritt",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_long_absence/tpl_who",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Wer",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_long_absence/tpl_by_when",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Bis wann",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_long_absence/tpl_documents_kept_at",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Unterlagen liegen bei",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_sale_or_handover",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Erste Schritte bei Verkauf oder Übergabe",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_sale_or_handover/tpl_step",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Schritt",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_sale_or_handover/tpl_who",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Wer",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_sale_or_handover/tpl_by_when",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Bis wann",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_first_steps_sale_or_handover/tpl_documents_kept_at",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Unterlagen liegen bei",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_onboarding_plan",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Einarbeitung der Nachfolge",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_onboarding_plan/tpl_topic",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Thema",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_onboarding_plan/tpl_shown_by",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Wer zeigt es",
-      "template": "vivodepot-pro-kontakte-vertretungsplan.json"
-    },
-    {
-      "kennung": "pro-kontakte-vertretungsplan.tpl_onboarding_plan/tpl_by_when",
-      "bereich": "pro-kontakte-vertretungsplan",
-      "label": "Bis wann",
+      "label": "Erreichbarkeit",
       "template": "vivodepot-pro-kontakte-vertretungsplan.json"
     },
     {
@@ -5820,6 +5395,522 @@
       "bereich": "pro-kontakte-vertretungsplan",
       "label": "Notiz",
       "template": "vivodepot-pro-kontakte-vertretungsplan.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_mail_handling",
+      "bereich": "pro-post-kommunikation",
+      "label": "Post",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_mail_handling/tpl_postal_authority_holder",
+      "bereich": "pro-post-kommunikation",
+      "label": "Postvollmacht hat",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_mail_handling/tpl_forwarding_address",
+      "bereich": "pro-post-kommunikation",
+      "label": "Umleitung an",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_mail_handling/tpl_who_reviews",
+      "bereich": "pro-post-kommunikation",
+      "label": "Wer die Post durchsieht",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_communication_service",
+      "bereich": "pro-post-kommunikation",
+      "label": "E-Mail, Telefon und Kommunikationsdienste",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_communication_service/tpl_service",
+      "bereich": "pro-post-kommunikation",
+      "label": "Dienst",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_communication_service/tpl_contract_holder",
+      "bereich": "pro-post-kommunikation",
+      "label": "Vertrag läuft auf",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_communication_service/tpl_administered_by",
+      "bereich": "pro-post-kommunikation",
+      "label": "Verwaltet von",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_communication_service/tpl_forwarding",
+      "bereich": "pro-post-kommunikation",
+      "label": "Abwesenheitsnotiz und Weiterleitung",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_communication_service/tpl_who_may_read",
+      "bereich": "pro-post-kommunikation",
+      "label": "Wer darf mitlesen",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.tpl_communication_service/tpl_access_kept_at",
+      "bereich": "pro-post-kommunikation",
+      "label": "Ort der Zugangsdaten",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-post-kommunikation.notiz",
+      "bereich": "pro-post-kommunikation",
+      "label": "Notiz",
+      "template": "vivodepot-pro-post-kommunikation.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_raeume",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Räume",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_raeume/tpl_mietvertrag_liegt_bei",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Ort des Mietvertrags",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_raeume/tpl_kuendigungsfrist",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Kündigungsfrist",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_immobilie_im_eigentum",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Immobilie im Eigentum",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_immobilie_im_eigentum/tpl_adresse",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Adresse",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_immobilie_im_eigentum/tpl_grundbuchblatt",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Grundbuchblatt",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_fuhrpark",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Fuhrpark",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_fuhrpark/tpl_bezeichnung",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Bezeichnung",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_fuhrpark/tpl_standort",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Standort",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_maschine_oder_betriebsausstattung",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Maschine oder Betriebsausstattung",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_maschine_oder_betriebsausstattung/tpl_bezeichnung",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Bezeichnung",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_maschine_oder_betriebsausstattung/tpl_standort",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Standort",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_schutzrecht_patent_marke_rezeptur",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Schutzrecht, Patent, Marke, Rezeptur",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_schutzrecht_patent_marke_rezeptur/tpl_bezeichnung",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Bezeichnung",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_schutzrecht_patent_marke_rezeptur/tpl_registernummer",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Registernummer",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_schutzrecht_patent_marke_rezeptur/tpl_gueltig_bis",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Gültig bis",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.tpl_ip_renewal_fees",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Gebühren für Schutzrechte",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-raeume-sachwerte.notiz",
+      "bereich": "pro-raeume-sachwerte",
+      "label": "Notiz",
+      "template": "vivodepot-pro-raeume-sachwerte.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_business_identification_number",
+      "bereich": "pro-register-meldungen",
+      "label": "Wirtschafts-Identifikationsnummer",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_eori_number",
+      "bereich": "pro-register-meldungen",
+      "label": "EORI-Nummer (Zollnummer in der EU)",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_vat_identification_number",
+      "bereich": "pro-register-meldungen",
+      "label": "Umsatzsteuer-Identifikationsnummer",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_packaging_register_number",
+      "bereich": "pro-register-meldungen",
+      "label": "Nummer im Verpackungsregister (LUCID)",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_weee_registration_number",
+      "bereich": "pro-register-meldungen",
+      "label": "Registrierung Elektrogeräte",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_battery_registration",
+      "bereich": "pro-register-meldungen",
+      "label": "Registrierung Batterien",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_gs1_numbers",
+      "bereich": "pro-register-meldungen",
+      "label": "Artikel- und Standortnummern (GS1: GLN, GTIN)",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_duns_number",
+      "bereich": "pro-register-meldungen",
+      "label": "D-U-N-S-Nummer (Firmenkennung bei Auskunfteien)",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_euid",
+      "bereich": "pro-register-meldungen",
+      "label": "EUID (europäische einheitliche Kennung)",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_further_registrations",
+      "bereich": "pro-register-meldungen",
+      "label": "Weitere Nummern und Registrierungen",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_further_registrations/tpl_body",
+      "bereich": "pro-register-meldungen",
+      "label": "Stelle",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_further_registrations/tpl_number",
+      "bereich": "pro-register-meldungen",
+      "label": "Nummer",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_further_registrations/tpl_access_kept_at",
+      "bereich": "pro-register-meldungen",
+      "label": "Ort der Zugangsdaten",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_lei",
+      "bereich": "pro-register-meldungen",
+      "label": "LEI (internationale Kennung für Unternehmen)",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_lei/tpl_number",
+      "bereich": "pro-register-meldungen",
+      "label": "Nummer",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_lei/tpl_issued_by",
+      "bereich": "pro-register-meldungen",
+      "label": "Vergeben von",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_lei/tpl_renewal_due",
+      "bereich": "pro-register-meldungen",
+      "label": "Zu verlängern bis",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_genehmigung_oder_berufsrechtliche_zulassung",
+      "bereich": "pro-register-meldungen",
+      "label": "Genehmigung oder berufsrechtliche Zulassung",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_bezeichnung",
+      "bereich": "pro-register-meldungen",
+      "label": "Bezeichnung",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_inhaber",
+      "bereich": "pro-register-meldungen",
+      "label": "Inhaber",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_frist_ablauf",
+      "bereich": "pro-register-meldungen",
+      "label": "Frist/Ablauf",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_crafts_register",
+      "bereich": "pro-register-meldungen",
+      "label": "Handwerksrolle",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_crafts_register/tpl_entry",
+      "bereich": "pro-register-meldungen",
+      "label": "Eintrag",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_crafts_register/tpl_technical_manager",
+      "bereich": "pro-register-meldungen",
+      "label": "Betriebsleitung",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_crafts_register/tpl_craft_card",
+      "bereich": "pro-register-meldungen",
+      "label": "Handwerkskarte",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_crafts_register/tpl_chamber",
+      "bereich": "pro-register-meldungen",
+      "label": "Kammer",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_memberships",
+      "bereich": "pro-register-meldungen",
+      "label": "Kammern, Verbände und Mitgliedschaften",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_memberships/tpl_organisation",
+      "bereich": "pro-register-meldungen",
+      "label": "Kammer oder Verband",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_memberships/tpl_membership_number",
+      "bereich": "pro-register-meldungen",
+      "label": "Mitgliedsnummer",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_memberships/tpl_contact_person",
+      "bereich": "pro-register-meldungen",
+      "label": "Ansprechpartner",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_memberships/tpl_documents_kept_at",
+      "bereich": "pro-register-meldungen",
+      "label": "Ort der Unterlagen",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_einvoicing",
+      "bereich": "pro-register-meldungen",
+      "label": "E-Rechnung",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_einvoicing/tpl_channel",
+      "bereich": "pro-register-meldungen",
+      "label": "Weg",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_einvoicing/tpl_identifier",
+      "bereich": "pro-register-meldungen",
+      "label": "Kennung oder Postfach",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_einvoicing/tpl_handled_by",
+      "bereich": "pro-register-meldungen",
+      "label": "Betreut von",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_public_customer_routing_ids",
+      "bereich": "pro-register-meldungen",
+      "label": "Leitweg-IDs öffentlicher Kunden",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_public_customer_routing_ids/tpl_customer",
+      "bereich": "pro-register-meldungen",
+      "label": "Kunde",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_public_customer_routing_ids/tpl_routing_id",
+      "bereich": "pro-register-meldungen",
+      "label": "Leitweg-ID",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_business_wallet",
+      "bereich": "pro-register-meldungen",
+      "label": "Digitale Unternehmens-Brieftasche (Business-Wallet)",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_business_wallet/tpl_provider",
+      "bereich": "pro-register-meldungen",
+      "label": "Anbieter",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_business_wallet/tpl_identifier",
+      "bereich": "pro-register-meldungen",
+      "label": "Kennung der Wallet",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_business_wallet/tpl_managed_by",
+      "bereich": "pro-register-meldungen",
+      "label": "Wer sie verwaltet",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_business_wallet/tpl_access_kept_at",
+      "bereich": "pro-register-meldungen",
+      "label": "Ort der Zugangsdaten",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_eu_power_of_attorney",
+      "bereich": "pro-register-meldungen",
+      "label": "Digitale EU-Vollmacht",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_eu_power_of_attorney/tpl_for_whom",
+      "bereich": "pro-register-meldungen",
+      "label": "Für wen",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_eu_power_of_attorney/tpl_scope",
+      "bereich": "pro-register-meldungen",
+      "label": "Umfang",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_eu_power_of_attorney/tpl_executed_before",
+      "bereich": "pro-register-meldungen",
+      "label": "Erstellt vor (Notariat, Gericht oder Behörde)",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_eu_power_of_attorney/tpl_filing_office",
+      "bereich": "pro-register-meldungen",
+      "label": "Eingereicht bei (falls verlangt)",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_eu_power_of_attorney/tpl_reference",
+      "bereich": "pro-register-meldungen",
+      "label": "Kennung oder Fundstelle",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_eu_power_of_attorney/tpl_valid_until",
+      "bereich": "pro-register-meldungen",
+      "label": "Gültig bis",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_tax_registration_of_business",
+      "bereich": "pro-register-meldungen",
+      "label": "Meldungen bei Vertretung, Übergabe oder Aufgabe",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_tax_registration_of_business/tpl_occasion",
+      "bereich": "pro-register-meldungen",
+      "label": "Anlass",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_tax_registration_of_business/tpl_notified_on",
+      "bereich": "pro-register-meldungen",
+      "label": "Angezeigt am",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_tax_registration_of_business/tpl_tax_office",
+      "bereich": "pro-register-meldungen",
+      "label": "Stelle",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.tpl_tax_registration_of_business/tpl_notify_by",
+      "bereich": "pro-register-meldungen",
+      "label": "Zu melden bis",
+      "template": "vivodepot-pro-register-meldungen.json"
+    },
+    {
+      "kennung": "pro-register-meldungen.notiz",
+      "bereich": "pro-register-meldungen",
+      "label": "Notiz",
+      "template": "vivodepot-pro-register-meldungen.json"
     },
     {
       "kennung": "pro-vertretung-vollmachten.tpl_weitere_vertretungsberechtigte_person_vorhanden",
@@ -5831,36 +5922,6 @@
       "kennung": "pro-vertretung-vollmachten.tpl_vertretungsregelung",
       "bereich": "pro-vertretung-vollmachten",
       "label": "Vertretungsregelung",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_zustaendiges_registergericht",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Zuständiges Registergericht",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_registernummer",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Registernummer",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_weitere_geschaeftsfuehrer_vorstaende",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Weitere Geschäftsführer/Vorstände",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_weitere_geschaeftsfuehrer_vorstaende/tpl_name",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Name",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_weitere_geschaeftsfuehrer_vorstaende/tpl_erreichbarkeit",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Erreichbarkeit",
       "template": "vivodepot-pro-vertretung-vollmachten.json"
     },
     {
@@ -5884,7 +5945,7 @@
     {
       "kennung": "pro-vertretung-vollmachten.tpl_prokura/tpl_urkunde_liegt_bei",
       "bereich": "pro-vertretung-vollmachten",
-      "label": "Urkunde liegt bei",
+      "label": "Ort der Urkunde",
       "template": "vivodepot-pro-vertretung-vollmachten.json"
     },
     {
@@ -5920,13 +5981,7 @@
     {
       "kennung": "pro-vertretung-vollmachten.tpl_handlungsvollmacht/tpl_urkunde_liegt_bei",
       "bereich": "pro-vertretung-vollmachten",
-      "label": "Urkunde liegt bei",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_vorsorgevollmacht_privat_ablageort",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Vorsorgevollmacht privat — Ablageort",
+      "label": "Ort der Urkunde",
       "template": "vivodepot-pro-vertretung-vollmachten.json"
     },
     {
@@ -5950,7 +6005,7 @@
     {
       "kennung": "pro-vertretung-vollmachten.tpl_unternehmervollmacht/tpl_verwahrort",
       "bereich": "pro-vertretung-vollmachten",
-      "label": "Verwahrort",
+      "label": "Ort der Vollmacht",
       "template": "vivodepot-pro-vertretung-vollmachten.json"
     },
     {
@@ -5974,7 +6029,91 @@
     {
       "kennung": "pro-vertretung-vollmachten.tpl_vollmacht_ueber_den_tod_hinaus/tpl_urkunde_liegt_bei",
       "bereich": "pro-vertretung-vollmachten",
-      "label": "Urkunde liegt bei",
+      "label": "Ort der Urkunde",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_internal_limits_on_authority",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Interne Beschränkungen der Geschäftsführung",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_exemption_from_self_dealing",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Befreiung vom Verbot, Geschäfte mit sich selbst oder zugleich als Vertreter Dritter abzuschließen (§ 181 BGB)",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_who_may_grant_prokura",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Wer Prokura erteilen darf",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_court_approval_for_business",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Gerichtliche Genehmigungen",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_tax_authority_power_of_attorney",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Vollmachten gegenüber dem Finanzamt",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_tax_authority_power_of_attorney/tpl_authorised_person",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Bevollmächtigte",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_tax_authority_power_of_attorney/tpl_scope",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Umfang",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_tax_authority_power_of_attorney/tpl_tax_office",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Finanzamt",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_prokura_scope",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Umfang der Prokura",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_central_register_of_powers",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Zentrales Vorsorgeregister",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_authorised_recipient",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Empfangsberechtigte Person",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_weitere_geschaeftsfuehrer_vorstaende",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Weitere Geschäftsführer/Vorstände",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_weitere_geschaeftsfuehrer_vorstaende/tpl_name",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Name",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_weitere_geschaeftsfuehrer_vorstaende/tpl_erreichbarkeit",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Erreichbarkeit",
       "template": "vivodepot-pro-vertretung-vollmachten.json"
     },
     {
@@ -5993,42 +6132,6 @@
       "kennung": "pro-vertretung-vollmachten.tpl_benannte_person_wunsch_keine_bestellung/tpl_erreichbarkeit",
       "bereich": "pro-vertretung-vollmachten",
       "label": "Erreichbarkeit",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_internal_limits_on_authority",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Interne Beschränkungen der Geschäftsführung",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_exemption_from_self_dealing",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Befreiung vom Insichgeschäft",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_exemption_from_self_dealing_details",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Befreiung vom Insichgeschäft: wer, und wo steht es",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_domestic_business_address",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Inländische Geschäftsanschrift",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_authorised_recipient",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Empfangsberechtigte Person",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_who_may_grant_prokura",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Wer Prokura erteilen darf",
       "template": "vivodepot-pro-vertretung-vollmachten.json"
     },
     {
@@ -6086,6 +6189,18 @@
       "template": "vivodepot-pro-vertretung-vollmachten.json"
     },
     {
+      "kennung": "pro-vertretung-vollmachten.tpl_management_service_contract",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Anstellungsvertrag der Geschäftsführung",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
+      "kennung": "pro-vertretung-vollmachten.tpl_exemption_from_self_dealing_details",
+      "bereich": "pro-vertretung-vollmachten",
+      "label": "Befreiung von § 181 BGB: Person, Zweck und Ort des Nachweises",
+      "template": "vivodepot-pro-vertretung-vollmachten.json"
+    },
+    {
       "kennung": "pro-vertretung-vollmachten.tpl_power_of_attorney_original",
       "bereich": "pro-vertretung-vollmachten",
       "label": "Vollmachtsurkunden",
@@ -6100,7 +6215,7 @@
     {
       "kennung": "pro-vertretung-vollmachten.tpl_power_of_attorney_original/tpl_original_kept_at",
       "bereich": "pro-vertretung-vollmachten",
-      "label": "Verbleib des Originals",
+      "label": "Ort des Originals",
       "template": "vivodepot-pro-vertretung-vollmachten.json"
     },
     {
@@ -6110,63 +6225,9 @@
       "template": "vivodepot-pro-vertretung-vollmachten.json"
     },
     {
-      "kennung": "pro-vertretung-vollmachten.tpl_court_approval_for_business",
+      "kennung": "pro-vertretung-vollmachten.tpl_vorsorgevollmacht_privat_ablageort",
       "bereich": "pro-vertretung-vollmachten",
-      "label": "Gerichtliche Genehmigungen",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_tax_authority_power_of_attorney",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Vollmachten gegenüber dem Finanzamt",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_tax_authority_power_of_attorney/tpl_authorised_person",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Bevollmächtigte",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_tax_authority_power_of_attorney/tpl_scope",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Umfang",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_tax_authority_power_of_attorney/tpl_tax_office",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Finanzamt",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_prokura_scope",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Umfang der Prokura",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_central_register_of_powers",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Zentrales Vorsorgeregister",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_legal_form",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Rechtsform",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_legal_form_exact",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Genaue Bezeichnung",
-      "template": "vivodepot-pro-vertretung-vollmachten.json"
-    },
-    {
-      "kennung": "pro-vertretung-vollmachten.tpl_management_service_contract",
-      "bereich": "pro-vertretung-vollmachten",
-      "label": "Anstellungsvertrag der Geschäftsführung",
+      "label": "Ort der privaten Vorsorgevollmacht",
       "template": "vivodepot-pro-vertretung-vollmachten.json"
     },
     {
@@ -6316,7 +6377,7 @@
     {
       "kennung": "socialInsurance.reducedRateProofs/reductionPurpose",
       "bereich": "socialInsurance",
-      "label": "Wofür",
+      "label": "Zweck der Ermäßigung",
       "template": "vivodepot-socialInsurance.json"
     },
     {

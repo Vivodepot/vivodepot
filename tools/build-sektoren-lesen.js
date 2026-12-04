@@ -64,8 +64,10 @@ const SEKTION_SCHLUESSEL = Object.freeze(['id', 'label', 'felder']);
 const FELD_SCHLUESSEL = Object.freeze([
   'id', 'label', 'ausgabeLabel', 'typ', 'beispiel', 'hint', 'sensibel', 'optionen', 'sichtbarWenn', 'verborgenWenn',
   'ebene', 'entitaet', 'marken', 'eingabeTyp', 'pflicht', 'minAnzahl', 'keineZukunft',
-  'verweisZweck', 'verweisKontextFeld', 'codeListe', 'art', 'feld', 'unterFelder',
+  'verweisZweck', 'verweisKontextFeld', 'codeListe', 'dosisAmChip', 'art', 'feld', 'unterFelder', 'chipAngaben',
 ]);
+// 'chipAngaben' (Schema 109): die Unterangaben am Chip (Beginn, Stand, Sicherheit). Die Lese-App zeigt sie wie der Kern hinter der Zeile.
+const CHIP_ANGABE_SCHLUESSEL = Object.freeze(['id', 'typ', 'label', 'optionen']);
 // 'sichtbarWenn' (26.10.2026, Option je Zeile): ohne es druckte die Lese-App eine Formangabe, die ihre Zeile nicht anbietet.
 const OPTION_SCHLUESSEL = Object.freeze(['wert', 'label', 'sichtbarWenn']);
 
@@ -79,12 +81,29 @@ function feldFiltern(f) {
   const raus = nurErlaubt(f, FELD_SCHLUESSEL);
   if (Array.isArray(raus.optionen)) raus.optionen = raus.optionen.map((o) => nurErlaubt(o, OPTION_SCHLUESSEL));
   if (Array.isArray(raus.unterFelder)) raus.unterFelder = raus.unterFelder.map(feldFiltern);
+  if (Array.isArray(raus.chipAngaben)) raus.chipAngaben = raus.chipAngaben.map((a) => {
+    const r = nurErlaubt(a, CHIP_ANGABE_SCHLUESSEL);
+    if (Array.isArray(r.optionen)) r.optionen = r.optionen.map((o) => nurErlaubt(o, OPTION_SCHLUESSEL));
+    return r;
+  });
   return raus;
 }
 
-function sektionFiltern(s) {
+/* Karten eines Abschnitts (02.12.2026): das Bereichs-Template trägt sie (`karten`, geprüft im Kern in _templateKartenPruefen). Die
+   Lese-App zeigt sie wie der Kern als Gruppen in der Reihenfolge des Templates. `label` ist der Titel aus dem Textsatz des Kerns
+   (`feldgruppe.<id>.label`), wie `label` an Abschnitt und Feld: Rückfall, wenn kein Sprachmodul wirkt. `verweise` (Kurzzeile mit
+   Sprung zu einer anderen Karte) braucht die Lese-App nicht: jedes Feld steht dort genau einmal. */
+const KARTE_SCHLUESSEL = Object.freeze(['id', 'label', 'felder']);
+
+function karteFiltern(k, kartenTitel) {
+  const titel = kartenTitel ? kartenTitel(k.id) : null;
+  return nurErlaubt({ id: k.id, label: (typeof titel === 'string' && titel) ? titel : undefined, felder: k.felder }, KARTE_SCHLUESSEL);
+}
+
+function sektionFiltern(s, kartenTitel) {
   const raus = nurErlaubt(s, SEKTION_SCHLUESSEL);
   raus.felder = Array.isArray(s.felder) ? s.felder.map(feldFiltern) : [];
+  if (Array.isArray(s.karten) && s.karten.length) raus.karten = s.karten.map((k) => karteFiltern(k, kartenTitel));
   return raus;
 }
 
@@ -117,7 +136,9 @@ const MENSCHEN_REGISTER_SEKTION = Object.freeze({
     + 'gehören hierher: auch nicht-verheiratete Partnerinnen und Partner, beste Freundinnen und '
     + 'Freunde, wichtige Bezugspersonen.',
   felder: [
-    { id: 'menschen', label: 'Menschen, die mir wichtig sind', typ: 'liste',
+    // `kennung`: der Textsatz-Stamm des Personenregisters im Kern (MENSCHEN_REGISTER_FELD, 'menschenRegister'); die Lese-App sucht
+    // Beschriftung und Unterfeld-Beschriftungen darunter, damit ein Sprachmodul sie übersetzt (sonst blieb die Überschrift deutsch).
+    { id: 'menschen', kennung: 'menschenRegister', label: 'Menschen, die mir wichtig sind', typ: 'liste',
       unterFelder: [
         { id: 'name', label: 'Name', typ: 'text', beispiel: 'Anna Schmidt' },
         // U2-ADR-467: getrennter Name und getrennte Anschrift (Schema 91); `adresse` bleibt als frühere Zeile lesbar.
@@ -226,10 +247,10 @@ function advanceCareLegacySonderfallAnwenden(b) {
   return { ...b, sektionen: [...sektionen, ...legacySektionen] };
 }
 
-function bereichFiltern(b) {
+function bereichFiltern(b, kartenTitel) {
   const raus = nurErlaubt(b, BEREICH_SCHLUESSEL);
   if (raus.rollen) raus.rollen = nurErlaubt(b.rollen, ROLLEN_SCHLUESSEL);
-  raus.sektionen = Array.isArray(b.sektionen) ? b.sektionen.map(sektionFiltern) : [];
+  raus.sektionen = Array.isArray(b.sektionen) ? b.sektionen.map((s) => sektionFiltern(s, kartenTitel)) : [];
   return advanceCareLegacySonderfallAnwenden(kiVerfuegungSonderfallAnwenden(peopleSonderfallAnwenden(raus)));
 }
 
@@ -243,13 +264,14 @@ function sektorenAusKern() {
   if (!Array.isArray(bereiche) || !bereiche.length) {
     throw new Error('V.bereicheAlle() im Kern leer oder keine Liste — Form geändert? Nicht raten, nachsehen.');
   }
+  const kartenTitel = (id) => V.textLesen('feldgruppe.' + id + '.label');   // derselbe Weg wie _feldgruppeLabelText im Kern
   const gesehen = new Set();
   const raus = [];
   for (const b of bereiche) {
     if (!b || !b.id) throw new Error('bereicheAlle()-Eintrag ohne id im Kern-Bestand — Form geändert? Nicht raten, nachsehen.');
     if (gesehen.has(b.id)) throw new Error('Kollision: Bereich „' + b.id + '" kommt zweimal aus bereicheAlle()');
     gesehen.add(b.id);
-    raus.push(bereichFiltern(b));
+    raus.push(bereichFiltern(b, kartenTitel));
   }
   return raus;
 }
@@ -296,8 +318,8 @@ function main() {
 if (require.main === module) main();
 module.exports = {
   sektorenAusKern, region, regionErsetzen, BEGIN, ENDE, KERN, LESEN,
-  BEREICH_SCHLUESSEL, ROLLEN_SCHLUESSEL, SEKTION_SCHLUESSEL, FELD_SCHLUESSEL, OPTION_SCHLUESSEL,
-  bereichFiltern, sektionFiltern, feldFiltern,
+  BEREICH_SCHLUESSEL, ROLLEN_SCHLUESSEL, SEKTION_SCHLUESSEL, KARTE_SCHLUESSEL, FELD_SCHLUESSEL, OPTION_SCHLUESSEL,
+  bereichFiltern, sektionFiltern, karteFiltern, feldFiltern,
   PEOPLE_ZWISCHENSPEICHER_AUSGESCHLOSSEN, MENSCHEN_REGISTER_SEKTION, peopleSonderfallAnwenden,
   KI_VERFUEGUNG_VERBORGEN_WENN_UNTERSAGUNG, VERBORGEN_WENN_UNTERSAGUNG, kiVerfuegungSonderfallAnwenden,
   ADVANCE_CARE_LEGACY_SEKTIONEN, PFLEGEWUENSCHE_LEGACY_FELD, advanceCareLegacySonderfallAnwenden,

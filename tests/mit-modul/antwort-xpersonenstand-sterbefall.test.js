@@ -49,6 +49,8 @@ async function kern(identitaet, menschen, kinder) {
   if (menschen) d.menschen = menschen;
   if (kinder) d.sektoren.people = Object.assign({}, d.sektoren.people, { childrenAndDependants: kinder });
   V.setData(d);
+  // Das Geschlecht ist sensibel (Posten PERSONENREGISTER-GESCHLECHT): die Person hat es in der Übersicht angehakt, wie das Häkchen dort.
+  V.sensibelFeldSetzen('identity', 'gender', false);
   return V;
 }
 function anfrage(kennungen, format) {

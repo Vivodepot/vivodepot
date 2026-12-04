@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════════════════
    Studio · Neugestaltung A+ mit Glas, Wagen S2 (08.10.2026): die einfachen Beispiele; seit 14.11.2026 am Start der einen Arbeitsfläche
    ─────────────────────────────────────────────────────────────────────────────
@@ -20,7 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 const nativ = (x) => JSON.parse(JSON.stringify(x));
 
 function beispiel(art) {

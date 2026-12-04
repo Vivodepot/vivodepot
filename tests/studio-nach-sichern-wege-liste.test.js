@@ -16,8 +16,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
+const { studioLesefassung } = require('./studio-lesefassung.js');
 
-const HTML = fs.readFileSync(GEN_PATH, 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'), { tabellen: true });   // Wortlaut an seiner Stelle, aus dem Studio-Textsatz
 const text = (b) => String(b.attrs.text != null ? b.attrs.text : b.kinder.filter((k) => typeof k === 'string').join(''));
 const LINK = 'https://privat-de.vivodepot.de/v.html#t=abc';
 
@@ -86,7 +87,10 @@ test('[Wege · Liste 3] nach dem Sichern kein Hinweis über der Seite; der Text 
 });
 
 test('[Wege · Liste 4] Listenbild wie der Dummy: Rand, Trennlinie, Aktionswort rechts', () => {
-  assert.match(HTML, /\n {2}\.ns-liste \{ --ns-linie: color-mix\(in srgb, var\(--salbei-dunkel\) 18%, transparent\); background: var\(--karte\); border: 1px solid var\(--ns-linie\); border-radius: 12px;/, 'die Liste trägt keinen sichtbaren Rand (--rand ist durchsichtig)');
+  // Rand und Fläche der Liste kommen aus der Formatvorlage Karte (VD-FORMATE, Region STUDIO-FORMATE); vdFormatKlasse gibt .ns-liste die Klasse .vd-karte
+  assert.match(HTML, /\n {2}\.ns-liste \{ --ns-linie: color-mix\(in srgb, var\(--salbei-dunkel\) 18%, transparent\);/, 'die Trennlinie der Liste hat keinen Ton');
+  assert.match(HTML, /\.vd-formate \.vd-karte \{ background: var\(--white\); border: var\(--karte-rahmen\);/, 'die Formatvorlage Karte trägt keinen sichtbaren Rand');
+  assert.match(HTML, /'ns-liste'/, 'die Liste bekommt die Klasse der Karte nicht');
   assert.match(HTML, /\n {2}\.ns-liste \.ns-weg \{ display: flex; width: 100%; text-align: left;[^}]*border-top: 1px solid var\(--ns-linie\);/, 'die Zeilen tragen keine sichtbare Trennlinie');
   assert.match(HTML, /\n {2}\.ns-liste \.ns-weg \.w \{ margin-left: auto;/);
 });

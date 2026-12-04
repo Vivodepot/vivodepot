@@ -1,0 +1,170 @@
+'use strict';
+/* ═════════════════════════════════════════════════════════════════
+   Der Hinweis LicenseRef-Vivodepot-Vorlagen steht in Kern und Lese-App, erzeugt aus der einen Quelle (U2-ADR-514 Nr. 2 und 6)
+   ─────────────────────────────────────────────────────────────────
+   Ab der Umstellungsfassung stehen Vivodepots eigene Vorlagen unter einem kurzen Hinweis statt EUPL; das Programm bleibt EUPL-1.2.
+   Diese Datei ist die Probe der DAUERHAFTEN Region VORLAGEN-HINWEIS (tools/geruest-waechter-grundlinie.json, regionen.dauerhaft):
+   rot, wenn die Region fehlt oder von tools/vorlagen-hinweis.json abweicht, wenn ein Kopf die Kennung nicht trägt, oder wenn ein Kopf
+   sich noch als Ganzes zur EUPL erklärt („Lizenziert unter der European Union Public Licence“), was den Hinweis aufhöbe.
+   ═════════════════════════════════════════════════════════════════ */
+const { test, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const H = require('../tools/vorlagen-hinweis-schreiben.js');
+const { istOeffentlich } = require('./helfer/nur-privat.js');
+
+const REPO = path.join(__dirname, '..');
+const WERKZEUG = path.join(REPO, 'tools', 'vorlagen-hinweis-schreiben.js');
+const lese = (d) => fs.readFileSync(path.join(REPO, d), 'utf8');
+const fahre = (args) => spawnSync(process.execPath, [WERKZEUG, ...args], { encoding: 'utf8', timeout: 60000 });
+const WEG = [];
+after(() => { for (const d of WEG) fs.rmSync(d, { recursive: true, force: true }); });
+const KENNUNG = 'SPDX-License-Identifier: EUPL-1.2 AND LicenseRef-Vivodepot-Vorlagen';
+const kopf = (text) => text.slice(0, text.indexOf('-->'));
+// Ein Lizenztext kann in einem Unterordner liegen (tools/textsatz-*): beim Kopieren ins Wegwerf-Depot den Ordner anlegen.
+// Die Lizenztexte, die in diesem Stand liegen: die nur drinnen geführten fehlen im öffentlichen Stand und entfallen dort,
+// wie im Werkzeug („fehlt in diesem Stand, entfällt“). Jeder andere fehlende Text bleibt ein lauter Fehler.
+const TEXTE_IM_STAND = H.TEXTE.filter((d) => !H.NUR_DRINNEN.includes(d) || fs.existsSync(path.join(REPO, d)));
+const kopiere = (tmp, d, text) => { fs.mkdirSync(path.dirname(path.join(tmp, d)), { recursive: true }); fs.writeFileSync(path.join(tmp, d), text); };
+
+/** Mängel eines Trägers: Region, Kopfkennung, Verweis, keine Gesamterklärung zur EUPL. */
+function maengel(text, soll) {
+  const m = [];
+  const b = H.blockFinden(text);
+  if (!b) m.push('region-fehlt');
+  else if (b.text !== soll) m.push('region-weicht-ab');
+  const k = kopf(text);
+  if (!k.includes(KENNUNG)) m.push('kopf-ohne-kennung');
+  if (!k.includes('Region VORLAGEN-HINWEIS')) m.push('kopf-ohne-verweis');
+  if (/Lizenziert unter der European Union Public Licence/.test(k)) m.push('kopf-erklaert-ganzes-eupl');
+  return m;
+}
+
+test('[Vorlagen-Hinweis] jeder Träger trägt Region, Kennung und Verweis, byte-gleich aus der Quelle (Werkzeug Exit 0)', () => {
+  const r = fahre(['--check']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal((r.stdout.match(/: gleich/g) || []).length, H.TRAEGER.length, 'Positivkontrolle: jeder Träger wurde verglichen');
+  const soll = H.blockErzeugen(H.quelleLesen());
+  for (const t of H.TRAEGER) assert.deepEqual(maengel(lese(t.datei), soll), [], t.datei);
+});
+
+test('[Vorlagen-Hinweis] die Quelle trägt beide Formen in beiden Sprachen, die Fassung und die Kennung', () => {
+  const q = H.quelleLesen();
+  assert.match(q.fassung, /^v1\.0\.\d+$/);
+  for (const s of ['de', 'en']) {
+    assert.ok(q.gesamt[s].includes('Vivodepot GmbH') && q.gesamt[s].includes(q.fassung), 'gesamt.' + s);
+    assert.ok(q.einzeln[s].includes('{rechteinhaber}'), 'einzeln.' + s);
+  }
+});
+
+test('[Vorlagen-Hinweis · Rot-Beweis] fehlende Region, geänderter Satz, alter Kopf und Gesamterklärung zur EUPL sind rot', () => {
+  const soll = H.blockErzeugen(H.quelleLesen());
+  const kern = lese('vivodepot.html');
+  const b = H.blockFinden(kern);
+  assert.deepEqual(maengel(kern.slice(0, b.a) + kern.slice(b.e), soll), ['region-fehlt']);
+  assert.deepEqual(maengel(kern.replace('ohne weitere Kosten', 'kostenlos'), soll), ['region-weicht-ab']);
+  assert.deepEqual(maengel(kern.replace(KENNUNG, 'SPDX-License-Identifier: EUPL-1.2'), soll), ['kopf-ohne-kennung']);
+  const ganz = kern.replace('Copyright (c) 2026 Vivodepot GmbH, Berlin.\n', 'Copyright (c) 2026 Vivodepot GmbH, Berlin.\n  Lizenziert unter der European Union Public Licence v1.2 (EUPL-1.2).\n');
+  assert.deepEqual(maengel(ganz, soll), ['kopf-erklaert-ganzes-eupl']);
+});
+
+test('[Vorlagen-Hinweis · Rot-Beweis] das Werkzeug meldet eine abweichende Region mit Exit 1 und schreibt sie neu', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vorlagen-hinweis-'));
+  WEG.push(tmp);
+  for (const t of H.TRAEGER) fs.writeFileSync(path.join(tmp, t.datei), lese(t.datei).replace('unbefristet und unwiderruflich', 'unbefristet'));
+  for (const d of TEXTE_IM_STAND) kopiere(tmp, d, lese(d));
+  const rot = fahre(['--check', '--depot', tmp]);
+  assert.equal(rot.status, 1, rot.stdout);
+  assert.equal(fahre(['--depot', tmp]).status, 0);
+  assert.equal(fahre(['--check', '--depot', tmp]).status, 0, 'nach dem Schreiben gleich');
+});
+
+
+test('[Vorlagen-Hinweis · Fassung] die Umstellungsfassung steht nur in der Quelle; Wortlaut und Lizenztexte tragen sie aus ihr', () => {
+  const quelltext = JSON.parse(lese('tools/vorlagen-hinweis.json'));
+  for (const teil of ['gesamt', 'einzeln']) for (const s of ['de', 'en']) assert.doesNotMatch(quelltext[teil][s], /v1\.0\.\d/, teil + '.' + s + ' nennt keine Fassung selbst');
+  const q = H.quelleLesen();
+  for (const d of TEXTE_IM_STAND) {
+    const text = lese(d);
+    const nennungen = text.match(/\b(?:Fassung|version) v1\.0\.\d+\b/g) || [];
+    assert.ok(nennungen.length > 0, d + ': Positivkontrolle, nennt die Fassung');
+    assert.deepEqual([...new Set(nennungen.map((n) => n.split(' ')[1]))], [q.fassung], d);
+  }
+});
+
+test('[Vorlagen-Hinweis · Fassung · Rot-Beweis] ein Lizenztext mit anderer Fassung ist rot und wird aus der Quelle geschrieben', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vorlagen-fassung-'));
+  WEG.push(tmp);
+  for (const t of H.TRAEGER) fs.writeFileSync(path.join(tmp, t.datei), lese(t.datei));
+  for (const d of TEXTE_IM_STAND) kopiere(tmp, d, lese(d));
+  const q = H.quelleLesen();
+  const anders = q.fassung === 'v1.0.1' ? 'v1.0.2' : 'v1.0.1';
+  fs.writeFileSync(path.join(tmp, 'NOTICE.md'), H.fassungEinsetzen(lese('NOTICE.md'), anders));
+  const rot = fahre(['--check', '--depot', tmp]);
+  assert.equal(rot.status, 1, rot.stdout);
+  assert.match(rot.stdout, /NOTICE\.md: FASSUNG WEICHT AB/);
+  assert.equal(fahre(['--depot', tmp]).status, 0);
+  assert.equal(fs.readFileSync(path.join(tmp, 'NOTICE.md'), 'utf8'), lese('NOTICE.md'), 'aus der Quelle zurückgeschrieben');
+});
+
+/* FASSUNGSNUMMER AN DER EINEN QUELLE (Befund „Fassungsnummer von Hand an sechs Stellen“, 30.11.2026): Die Umstellungsfassung stand
+   außer in den Lizenztexten auch im Dateikopf von Kern, Lese-App und Studio und im Textsatz (strings:herkunftLizenzhinweis, DE-Modul,
+   EN-Vollabdeckung und die daraus erzeugten Module) — dort von Hand. Abnahme: eine andere Fassung allein in der Quelle ändert jede
+   dieser Stellen, danach ist --check gleich und keine Stelle nennt die alte Fassung. */
+test('[Vorlagen-Hinweis · Fassung · eine Quelle] eine andere Fassung in der Quelle ändert Kopf, Region, Lizenztexte und Textsatz', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vorlagen-quelle-'));
+  WEG.push(tmp);
+  const q = H.quelleLesen();
+  const neu = 'v1.0.9999';
+  const quelle = path.join(tmp, 'quelle.json');
+  fs.writeFileSync(quelle, lese('tools/vorlagen-hinweis.json').replace('"fassung": "' + q.fassung + '"', '"fassung": "' + neu + '"'));
+  const dateien = [...H.TRAEGER.map((t) => t.datei), ...TEXTE_IM_STAND];
+  for (const d of dateien) kopiere(tmp, d, lese(d));
+  assert.equal(fahre(['--check', '--depot', tmp, '--quelle', quelle]).status, 1, 'die alte Fassung weicht von der Quelle ab');
+  assert.equal(fahre(['--depot', tmp, '--quelle', quelle]).status, 0);
+  assert.equal(fahre(['--check', '--depot', tmp, '--quelle', quelle]).status, 0, 'nach dem Schreiben gleich');
+  for (const d of dateien) {
+    const text = fs.readFileSync(path.join(tmp, d), 'utf8');
+    // Nur Nennungen der Umstellungsfassung zählen („Fassung/version v1.0.N“, das Feld fassung der Region); die Lese-App führt
+    // daneben ihre eigene Auslieferungsfassung (LESE_FASSUNG), die zufällig dieselbe Nummer tragen kann.
+    const alt = new RegExp('\\b(?:Fassung|version) ' + q.fassung.replace(/\./g, '\\.') + '\\b|fassung: "' + q.fassung + '"');
+    assert.doesNotMatch(text, alt, d + ': nennt die alte Fassung nicht mehr');
+    assert.ok(text.includes(neu), d + ': nennt die Fassung der Quelle');
+  }
+  for (const t of H.TRAEGER) assert.ok(H.kopfNennungen(fs.readFileSync(path.join(tmp, t.datei), 'utf8')) > 0, t.datei + ': Kopf nennt die Fassung');
+});
+
+test('[Vorlagen-Hinweis · Fassung · eine Quelle · Rot-Beweis] ohne den Kopf und ohne die Textsätze bliebe die alte Fassung stehen', () => {
+  const q = H.quelleLesen();
+  const kern = lese('vivodepot.html');
+  // Ohne Kopf-Schritt: nur die Region wird ersetzt, der Kopf behält die alte Fassung.
+  const nurRegion = H.einsetzen(kern, H.blockErzeugen(Object.assign({}, q, { fassung: 'v1.0.9999' })), H.TRAEGER[0].anker);
+  assert.ok(nurRegion.slice(0, nurRegion.indexOf('-->')).includes(q.fassung), 'Rot-Beweis: der Kopf nennt noch die alte Fassung');
+  assert.ok(!H.kopfFassungEinsetzen(nurRegion, 'v1.0.9999').slice(0, kern.indexOf('-->')).includes(q.fassung), 'mit Kopf-Schritt nicht mehr');
+  // Ohne Textsatz in TEXTE: der Lizenzhinweis der Herkunft bliebe von Hand.
+  for (const d of ['tools/textsatz-de-modul.json', path.posix.join('tools', 'textsatz-en-vollabdeckung-daten.js')]) {   // zuschnitt-privat: die englische Vollabdeckung bleibt drinnen
+    assert.ok(H.TEXTE.includes(d), d + ' steht unter den Lizenztexten des Werkzeugs');
+    // Nur im öffentlichen Zuschnitt entfällt die Positivkontrolle an einer Quelle, die dort fehlt.
+    if (istOeffentlich() && H.NUR_DRINNEN.includes(d) && !fs.existsSync(path.join(REPO, d))) continue;
+    assert.ok(lese(d).includes(q.fassung), d + ': Positivkontrolle, nennt die Fassung');
+  }
+});
+
+/* Die öffentliche Kopfzeile der Wurzeldatei (tools/lib/wurzel-kopfzeile.js) nennt die Fassung des veröffentlichten Stands. Das
+   Werkzeug nahm sie für die Umstellungsfassung und meldete den öffentlichen Kern als abweichend (öffentlicher Probelauf, 02.12.2026). */
+test('[Vorlagen-Hinweis · Wurzel-Kopfzeile] die öffentliche Kopfzeile bleibt stehen, der Kern ist gleich; Rot-Beweis: ohne die Ausnahme weicht er ab', () => {
+  const { wurzelKopfzeileSetzen, wurzelKopfzeileZuruecksetzen } = require('../tools/lib/wurzel-kopfzeile.js');
+  const q = H.quelleLesen();
+  // Im öffentlichen Zuschnitt trägt die Datei die öffentliche Zeile schon (öffentlicher Probelauf, 03.12.2026: die Quellzeile stand
+  // 0-mal da, und Setzen warf). Erst zurück, dann setzen: drinnen wie im Zuschnitt dieselben Bytes.
+  const oeffentlich = wurzelKopfzeileSetzen(wurzelKopfzeileZuruecksetzen(lese('vivodepot.html')));
+  const zeile = oeffentlich.split('\n').find((z) => /^ {2}Vivodepot — Fassung v/.test(z));
+  assert.ok(zeile && !zeile.includes(q.fassung + '.'), 'Vorbedingung: die Kopfzeile nennt eine andere Fassung als die Umstellungsfassung');
+  assert.equal(H.kopfFassungEinsetzen(oeffentlich, q.fassung), oeffentlich, 'die Kopfzeile bleibt');
+  assert.equal(H.kopfNennungen(oeffentlich), H.kopfNennungen(lese('vivodepot.html')), 'gezählt wird nur die Umstellungsfassung');
+  const e = oeffentlich.indexOf('-->');
+  assert.notEqual(H.fassungEinsetzen(oeffentlich.slice(0, e), q.fassung) + oeffentlich.slice(e), oeffentlich, 'Rot-Beweis: ohne die Ausnahme ändert das Einsetzen die Kopfzeile');
+});

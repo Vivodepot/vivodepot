@@ -25,6 +25,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { einlassenSigniert, probeOpts } = require('./helfer/modul-signiert-einlassen.js');
 
 const EN = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-en-modul.json'), 'utf8'));
 const KENNUNG = 'identity.givenName.label';
@@ -84,20 +85,17 @@ test('[Rückfall·Reihenfolge] ohne Quelle derselben Sprache: Deutsch (Englisch 
   const { V: Q } = ladeKern();
   await Q.depotAnlegen('rueckfall-probe-2026');
   const dq = Q.getData();
-  dq.textsatzModule = [Object.assign(JSON.parse(JSON.stringify(ALT)), { sprache: 'fr' })];
+  /* Seit 29.11.2026 (Einlass nur geprüft) wirkt das französische Modul nur, wenn es signiert hereinkam und beim Öffnen
+     nachgeprüft ist; die Wahl entfällt. Es kommt darum über den Proben-Helfer herein, geöffnet wird mit demselben Test-Anker. */
+  const ein = await einlassenSigniert(Q, Object.assign(JSON.parse(JSON.stringify(ALT)), { sprache: 'fr' }), dq);
+  assert.equal(ein.angenommen, true, 'Vorbedingung: das französische Modul ist signiert eingelassen — ' + (ein.grund || ''));
   dq.textsprache = 'fr';
   const umschlag = await Q.depotSerialisieren();
   const { V } = ladeKern();
-  await V.depotLaden(umschlag, 'rueckfall-probe-2026');
-  V.textsatzNeuAnwenden();
+  await V.depotLaden(umschlag, 'rueckfall-probe-2026', await probeOpts());
   assert.equal(typeof V.TEXTSATZ_DE_QUELLE.texte[KENNUNG], 'string', 'Vorbedingung: Deutsch trüge den Text');
-  assert.equal(feldLabel(V), V.TEXTSATZ_DE_QUELLE.texte[KENNUNG], 'Deutsch, nicht die Kennung');
-  /* Wahl beim Öffnen (Schutz-Wagen): das französische Modul reist in der Datei mit und ist nicht gewählt; die Sprache
-     der Datei gilt dann, als nenne sie keine — Deutsch steht direkt, nicht als Rückfall, und das Modul steht zur Wahl. */
-  assert.deepEqual(V.nichtGewaehlteDepotModule().map((g) => g.typ + ':' + g.kennung), ['textsatz:fr']);
-  assert.equal(V.textsatzSpracheAktiv(), 'de');
-  /* Gewählt: Französisch ist aktiv, die Kennung fehlt dort und im Gerüst auf Englisch — der Rückfall ist verbucht. */
-  V.depotModuleWaehlen(V.nichtGewaehlteDepotModule().map((g) => g.modul));
+  assert.ok(!V.nichtGewaehlteDepotModule().some((g) => g.typ === 'textsatz' && g.kennung === 'fr'), 'nachgeprüft signiert: das französische Modul steht nicht zur Wahl');
+  /* Französisch ist aktiv, die Kennung fehlt dort und im Gerüst auf Englisch — der Rückfall ist verbucht. */
   V.textsatzNeuAnwenden();
   assert.equal(V.textsatzSpracheAktiv(), 'fr');
   assert.equal(feldLabel(V), V.TEXTSATZ_DE_QUELLE.texte[KENNUNG], 'Deutsch, nicht die Kennung');

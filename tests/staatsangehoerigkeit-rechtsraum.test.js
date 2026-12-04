@@ -19,6 +19,7 @@
      8  Oberfläche: Auswahl ohne ehemalige Staaten, gespeicherte bleiben sichtbar, kein Freitext-Eingang; EN mit Lesehilfe
    ════════════════════════════════════════════════════════════════════════════ */
 const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);   // nur-privat: s. tests/helfer/nur-privat.js
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -192,7 +193,7 @@ test('[Staatsangehörigkeit·Selbst-Einlass] ein eingelassenes Modul mit eigener
   const vorher = V.__zusatz.rechtsraumFeldBindung('identity.nationality');
   const d = V.getData();
   d.rechtsraumModule = [fremdeListe('DE'), fremdeListe('AT')];
-  V.modulEinlassen(JSON.stringify(fremdeListe('AT')), d);
+  (await einlassenSigniert(V, JSON.stringify(fremdeListe('AT')), d));
   V._rechtsraumModuleAusDepotAnmelden(d);
   const nachher = V.__zusatz.rechtsraumFeldBindung('identity.nationality');
   assert.equal(nachher.liste, vorher.liste);

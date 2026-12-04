@@ -307,12 +307,20 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   TEXTSATZ_SPRACHE_EINGEBAUT, textsatzModulPruefen, _textsatzModuleAusDepotAnmelden,
   textsatzSpracheAktiv, textLesen, _textsatzKennungBekannt,
   vorSpracheAktiv, sprachUmschalterHTML, setVorSprache: (k) => { _vorSprache = k; },
+  // Sprachmodule vor dem Entschlüsseln aus dem Vor-Depot-Bündel (30.10.2026)
+  vorDepotTextsatzPruefenLesen, _vorDepotBuendelLesen,
+  // Die Zeile eines Medikaments (U2-ADR-524, Nachtrag 30.11.; tests/lese-app-dosis.test.js)
+  chipAusgabeZeile, chipListenTrenner,
+  get _VOR_DEPOT_TEXTSATZ_LESEN() { return _VOR_DEPOT_TEXTSATZ_LESEN; },
   get _TEXTSATZ_MODUL_REGISTRY() { return _TEXTSATZ_MODUL_REGISTRY; }, set _TEXTSATZ_MODUL_REGISTRY(v) { _TEXTSATZ_MODUL_REGISTRY = v; },
   AB_WERK_TEXTSATZ_EN: (typeof AB_WERK_TEXTSATZ_EN !== 'undefined' ? AB_WERK_TEXTSATZ_EN : undefined),
-  // A479 — die Regeln (Schreibrichtung/Sprachkennung wirksam, die übrigen vier geprüft
-  // aber wirkungslos wie im Kern)
+  // A479 — die Regeln; seit 05.10.2026 wirken Datumsformat und Trenner über die Formatstelle
   textsatzRegeln, textsatzSchreibrichtungAnwenden, textsatzSprachkennungAnwenden,
   TEXTSATZ_REGELN_EINGEBAUT, TEXTSATZ_REGELN_ERLAUBT, _textsatzRegelnPruefen, datumKurz,
+  datumAnzeigen: (typeof datumAnzeigen !== 'undefined' ? datumAnzeigen : undefined),
+  uhrzeitAnzeigen: (typeof uhrzeitAnzeigen !== 'undefined' ? uhrzeitAnzeigen : undefined),
+  zahlAnzeigen: (typeof zahlAnzeigen !== 'undefined' ? zahlAnzeigen : undefined),
+  standKurz: (typeof standKurz !== 'undefined' ? standKurz : undefined),
   _rechtsraumModuleAusDepotAnmelden, rechtsraumModulFuer, rechtsraumModuleAlle,
   // U2-ADR-258 (04.09.2026) — die Herkunft eines Moduls erreicht den Empfaenger
   MODUL_SLOTS, modulHerkunftStand, modulHerkunftBerechnen, modulHerkunftGiltAlsGeprueft,

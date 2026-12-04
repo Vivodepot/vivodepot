@@ -24,6 +24,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { ladeKern, webcrypto } = require('./load-kern.js');
 const { ladeIssuer } = require('./load-issuer.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 const {
   modulauswahlLesen, vorbedingungenPruefen, konfektionieren, gerüstByteGleich, produktTextErzeugen,
   PRODUKT_DATEISATZ, _ohneAbWerkNutzlast,
@@ -67,7 +68,7 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-09-07T09:00:00Z';
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+const OPTS = Object.freeze(Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT }, SIGNIERSTELLE_OPTS));
 
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -88,7 +89,8 @@ async function signiertesBuendel(V, modul) {
   const anbieter = await wegwerfKeypair();
   const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/produkt-konfektionieren-probe', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  return { providerCredentialJws, modulSignaturJws };
+  // Einlass nur geprüft (29.11.2026): mit dem Vermerk der Proben-Signierstelle unter demselben Test-Anker.
+  return vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, SENTINEL_PRIVATE_JWK);
 }
 
 /* ── modulauswahlLesen ─────────────────────────────────────────────────── */

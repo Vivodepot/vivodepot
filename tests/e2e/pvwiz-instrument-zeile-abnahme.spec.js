@@ -4,7 +4,7 @@
    Bürgerin unsichtbar und unkorrigierbar" — das ist die eigentliche Probe hier: nach dem
    Abschluss steht die Patientenverfügung im Depot, in der Instrument-Liste sichtbar. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, assistentFertig } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, assistentFertig } = require('./helpers');
 
 const KONSOLE_HARMLOS = /Content-Security-Policy|frame-ancestors/i;
 

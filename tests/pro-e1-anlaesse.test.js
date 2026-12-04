@@ -19,7 +19,7 @@ const P = require('./produkt-html-erzeugen.js');
 const PW = 'NURPROBE-' + 'anlaesse'.repeat(2);
 const PRO_VIER = ['pro-vertretung', 'pro-uebergabe', 'pro-einarbeitung', 'pro-nachfolge'];
 const BRANCHE = Object.freeze({
-  'pro-betrieb-zugaenge.tpl_crafts_register': true,
+  'pro-register-meldungen.tpl_crafts_register': true,
   'pro-kontakte-vertretungsplan.tpl_substitute_technical_manager': true,
   'pro-kontakte-vertretungsplan.tpl_deputy_permit': true,
   'pro-betrieb-zugaenge.tpl_electronic_record_keeping_systems': true,

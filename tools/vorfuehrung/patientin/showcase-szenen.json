@@ -1,6 +1,6 @@
 {
   "format": "showcaseSzenen/1",
-  "hinweis": "Vorführung „Patientin“ (Frauenklinik). Stationstexte Stand 28.09.2026. Station 2 zeigt „Meine Dokumente“, solange die Vorlage „Mein Behandlungsweg“ nicht gebaut ist. Station 5 zeigt den Bereich Verwaltung, weil Krankengeld, Arbeitgeber und Schwerbehindertenausweis dort als laufende Vorgänge stehen. Nur Deutsch.",
+  "hinweis": "Vorführung „Patientin“ (Diabetologie). Stationstexte Stand 28.09.2026. Station 2 zeigt „Meine Dokumente“, solange die Vorlage „Mein Behandlungsweg“ nicht gebaut ist. Station 5 zeigt den Bereich Verwaltung, weil Krankengeld, Arbeitgeber und Schwerbehindertenausweis dort als laufende Vorgänge stehen. Nur Deutsch.",
   "noindex": true,
   "stationSekunden": 8,
   "leerlaufSekunden": 90,
@@ -53,7 +53,7 @@
       "ansicht": "bereich",
       "ziel": "administration",
       "text": {
-        "de": "Neben der Therapie läuft das Übrige weiter: Krankengeld, Arbeitgeber, Schwerbehindertenausweis. Die Stellen stehen an einem Ort, auch die Frist beim Versorgungsamt am 15.10."
+        "de": "Neben der Therapie läuft das Übrige weiter: Krankengeld, Arbeitgeber, Schwerbehindertenausweis. Die Stellen stehen an einem Ort, auch die Frist beim Versorgungsamt am 30.10."
       },
       "anker": "feld:administration.ongoingAdministrativeCases"
     },

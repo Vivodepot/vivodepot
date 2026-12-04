@@ -62,8 +62,10 @@ async function fahre({ wahlFeld, sprache, weg, ohneGeburtsdatum, festlegung }) {
   const sprachFeld = { value: sprache };
   const linkEls = { datei: { onclick: null }, bauen: { onclick: null }, url: { value: ABLAGE }, ergebnis: echtCreate('div') };
   let uebersicht = null;
+  const linkKnopf = { onclick: null };
   k.document.getElementById = (id) => {
     if (id === 'ips-exportsprache') return sprachFeld;
+    if (id === 'ausgabe-link-senden') return linkKnopf;
     if (/^up-/.test(id)) return new Proxy({ value: 'Probe', textContent: '', classList: { add() {}, remove() {}, contains: () => false }, style: {} }, { get: (t, p) => (p in t ? t[p] : () => null), set: (t, p, v) => { t[p] = v; return true; } });
     if (id !== 'modal-inhalt' || !modale.length) return echt(id);
     const html = letztes().koerperHTML;
@@ -96,15 +98,18 @@ async function fahre({ wahlFeld, sprache, weg, ohneGeburtsdatum, festlegung }) {
   assert.ok(await warteAufModal(nWahl), 'danach die Wahl des Ausgabewegs');
   const wahl = letztes();
   assert.equal(wahl.primaerLabel, V.STRINGS.herunterladenKnopf);
-  assert.equal(wahl.zweitAktion.label, V.STRINGS.linkSendenKnopf);
+  // Maschine, PDF, QR (27.11.2026): „Als PDF“ ist der zweite Knopf, „Link senden“ der Textknopf daneben (wie bei der Antwort).
+  assert.equal(wahl.zweitAktion.label, V.STRINGS.antwortPdfKnopf);
+  assert.match(String(wahl.nebenwegHTML || ''), /id="ausgabe-link-senden"/);
   assert.match(wahl.koerperHTML, /_Gesundheit_IPS\.json/, 'im Körper steht der Dateiname');
   await uebersichtFertig;
   if (weg === 'download') {
     wahl.onPrimaer(() => {});
-    assert.equal(await warteAufDateien(k, 1, 5000), 1);
-    return { k, V, modale, bundleText: (await k.bytes(0)).toString('utf8') };
+    assert.equal(await warteAufDateien(k, 1, 5000), 1, 'Herunterladen: die Datei; das PDF ist ein eigener Weg der Wahl');
+    return { k, V, modale, bundleText: (await k.bytes(k.gefangen.findIndex((g) => /\.json$/.test(g.name)))).toString('utf8') };
   }
-  wahl.zweitAktion.handler(() => {});                                        // „Link senden“
+  assert.equal(typeof linkKnopf.onclick, 'function', 'der Textknopf „Link senden“ ist verdrahtet');
+  linkKnopf.onclick();                                                       // „Link senden“
   if (festlegung) {   // wie beim Anlass-Auszug fragt flowLinkSenden selbst noch einmal („shl“)
     assert.ok(await warteAufModal(nWahl + 1));
     assert.equal(letztes().titel, V.STRINGS.vereinbarungTitel, 'der Link fragt die Vereinbarung für „shl“');

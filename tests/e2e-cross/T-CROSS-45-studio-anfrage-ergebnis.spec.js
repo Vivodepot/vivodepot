@@ -32,7 +32,7 @@ async function bisSchritt3(p) {
 }
 async function bisFertig(p) {
   await bisSchritt3(p);
-  await p.click('[data-grundlage="Ihre Einwilligung"]');
+  await p.click('[data-grundlage="studio:ihreEinwilligung.text"]');
   await p.click('#aa-weiter-3');
   await p.fill('#aa-an', 'termine@musterstadt.example');
   await p.click('#aa-weiter-4');
@@ -121,7 +121,7 @@ test.describe('T-CROSS-45 Studio · Ergebnis der Anfrage', () => {
     await bisSchritt3(p);
     await expect(p.locator('#aa-grundlagen .as-chip')).toHaveCount(4);
     await expect(p.locator('#aa-grundlage')).toHaveValue('');
-    await p.click('#aa-grundlagen [data-grundlage="Eine gesetzliche Pflicht"]');
+    await p.click('#aa-grundlagen [data-grundlage="studio:eineGesetzlichePflicht.text"]');
     await expect(p.locator('#aa-grundlage')).toHaveValue('Eine gesetzliche Pflicht');
     await expect(p.locator('#aa-rechtsraum')).toHaveValue('');   // nicht vorbelegt (U2-ADR-495)
     await expect(p.locator('#aa-land-chip')).toHaveText('Deutschland?');

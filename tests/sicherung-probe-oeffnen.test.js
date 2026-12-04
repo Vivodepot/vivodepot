@@ -264,6 +264,7 @@ const KEINE_SICHERUNG_DIESES_DEPOTS = {
   _kindDateiPodText: 'dieselbe Übergabe-Datei, im Pod abgelegt',
   _subSelbstAktionenZeigen: 'eigenständiger Umschlag eines Sub-Depots, außerhalb der Sitzung des Ankers',
   _subSelbstPasswortAendernZeigen: 'eigenständiger Umschlag eines Sub-Depots, außerhalb der Sitzung des Ankers',
+  _subSelbstWiderspruchZeigen: 'eigenständiger Umschlag eines Sub-Depots (Widerspruch im Selbstweg), außerhalb der Sitzung des Ankers',
 };
 function schreibwegeErheben(kern) {
   const zeilen = kern.split('\n');
@@ -534,7 +535,8 @@ test('[Sicherung·Probe·Größe·Rot-Beweis] ohne den Größenvergleich ist die
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
   const stelle = (text) => stellenIn(text).filter((s) => s.text.includes('sicherungPruefen(await datei.text())'));
   assert.deepEqual(stelle(kern).map((s) => s.mitGrenze), [true]);
-  const ohne = kern.replace('return datei.size > MAPPE_GESAMT_HARTE_GRENZE_BYTES * 2;', 'return false;');
+  // Die Lesestelle ruft den Helfer sicherungDateiZuGross; ohne diesen Aufruf hat sie keine Grenze mehr.
+  const ohne = kern.replace('if (!sicherungDateiZuGross(datei)) { try { e = await sicherungPruefen(await datei.text()); }', 'if (true) { try { e = await sicherungPruefen(await datei.text()); }');
   assert.notEqual(ohne, kern, 'der Vergleich steht im Kern');
   assert.deepEqual(stelle(ohne).map((s) => s.mitGrenze), [false]);
 });

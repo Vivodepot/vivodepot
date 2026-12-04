@@ -11,7 +11,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
 const { dialogAbbrechen } = require('./durchklick-abnahme-helpers.js');
-const { oeffneApp, depotAnlegen, oeffneSektor, assistentWeiter, assistentFertig } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, assistentWeiter, assistentFertig } = require('./helpers');
 
 async function gebwizStarten(page) {
   await page.click('[data-anlass-auswahl]');
@@ -48,7 +48,7 @@ test('Assistent mit Kindesnamen → Kind in „Kinder und Schutzbefohlene" sicht
   await depotAnlegen(page);
   await gebwizMitNamenDurchlaufen(page, 'Mia Musterfrau');
 
-  await expect(page.locator('#modal-titel')).toContainText('Eigenes Depot für Ihr Kind?');
+  await expect(page.locator('#modal-titel')).toContainText('Eigenes Depot für das Kind');
   await dialogAbbrechen(page);   // Ablehnen
   await expect(page.locator('#modal-titel')).toHaveCount(0);
 

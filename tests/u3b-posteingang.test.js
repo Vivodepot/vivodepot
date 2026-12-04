@@ -7,7 +7,7 @@
    der Marke „N zuzuordnen“ (D72), eine Zeile in „Wartet auf Sie“ der Übersicht mit „Zuordnen“ (D29).
 
    Proben:
-   [U-3b·Register]   aufnehmen mit Name, Art, Größe, Inhalt, Zeitpunkt, Quelle; Grenze; entfernen.
+   [U-3b·Register]   aufnehmen mit Name, Art, Größe, Inhalt, Zeitpunkt, Quelle; Grenze des freien Platzes; entfernen.
    [U-3b·Einlesen]   eine nicht erkannte Datei wartet statt verloren zu gehen; mehrere Dateien warten alle.
    [U-3b·D72]        „Erkannt“ mit Marke und je Datei dem passenden Knopf; ohne wartende Datei nichts.
    [U-3b·D29]        Zeile in „Wartet auf Sie“ mit Zahl, Namen und „Zuordnen“; ohne wartende Datei nichts.
@@ -51,8 +51,12 @@ test('[U-3b·Register] aufnehmen, Grenze, entfernen', async () => {
   assert.equal(e.quelle, 'einlesen');
   assert.match(e.eingelesenAm, /^\d{4}-\d{2}-\d{2}T/);
   assert.equal(V.posteingangIstUnterlage(e), true);
-  assert.throws(() => V.posteingangAufnehmen({ dateiname: 'gross.bin', groesse: 6 * 1024 * 1024, inhalt: '' }), (err) => err.vdMappeZuGross === true);
-  assert.equal(V.posteingangListe().length, 1, 'über der Grenze wird nichts aufgenommen');
+  // Wie die Mappe: keine Grenze je Datei, eine Datei über 5 MB wird aufgenommen; über dem freien Platz im Depot nicht.
+  const gross = V.posteingangAufnehmen({ dateiname: 'gross.bin', groesse: 6 * 1024 * 1024, inhalt: '' });
+  assert.equal(V.posteingangListe().length, 2, 'eine Datei über 5 MB wird aufgenommen');
+  assert.equal(V.posteingangEntfernen(gross), true);
+  assert.throws(() => V.posteingangAufnehmen({ dateiname: 'zu-gross.bin', groesse: 201 * 1024 * 1024, inhalt: '' }), (err) => err.vdDepotZuGross === true);
+  assert.equal(V.posteingangListe().length, 1, 'über dem freien Platz wird nichts aufgenommen');
   assert.equal(V.posteingangEntfernen(id), true);
   assert.equal(V.posteingangListe().length, 0);
 });

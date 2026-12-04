@@ -17,6 +17,8 @@
     "if (!inklSensibel && d.sensibel) { dokZeilen.push({ label: d.name || STRINGS.prueftermineNamenlos, wert: STRINGS.zurueckgehaltenVorhanden }); continue; }": "Prüftermin-Dokument: eigenes Flag am Dokument",
     "kennung: k, schemaSensibel: !!f.sensibel, nutzerMarkiert: !!feldSensibelMarkiert(s.id, sel.feldId),": "Herausgabe-Übersicht zeigt die Vorgabe des Schemas an (schemaSensibel neben nutzerMarkiert)",
     "const schemaSensibel = !!f.sensibel;": "Herausgabe-Übersicht zeigt die Vorgabe des Schemas an (schemaSensibel neben nutzerMarkiert)",
-    "sensibelBetroffen: vorhanden.filter(f => f.sensibel).map(f => f.kennung),": "liest das mit feldIstSensibel berechnete Ergebnis (anreichern), kein Schema-Flag"
+    "sensibelBetroffen: vorhanden.filter(f => f.sensibel).map(f => f.kennung),": "liest das mit feldIstSensibel berechnete Ergebnis (anreichern), kein Schema-Flag",
+    "for (const f of ((se && Array.isArray(se.felder)) ? se.felder : [])) if (f && typeof f.id === 'string' && f.sensibel === true) beschrieben[id].add(f.id);": "Bereich eines nicht wirksamen Moduls (_bereicheNichtWirksam): merkt die vom Modul als sensibel geführten Felder, damit sie nicht angezeigt und nicht ausgegeben werden; nur einengend (Einlass nur geprüft, 29.11.2026)",
+    "sensibel: m.sensibel === true,": "Mappe-Eintrag: eigenes Flag am Eintrag; dokumenteVerwaisteAufnehmen übernimmt es an den neuen Dokument-Datensatz, gibt nichts heraus"
   }
 }

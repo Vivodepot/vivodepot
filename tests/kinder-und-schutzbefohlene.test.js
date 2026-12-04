@@ -234,7 +234,7 @@ test('[Weg A] der Roll-up zeigt auch einen betreuten Erwachsenen', async () => {
   // Grundlage bekommt (VERTRETUNG_ART_LABEL.betreuung), nicht als eigenständige Aussage — die Probe prüft das
   // jetzt direkt: die Betreuung-Zeile trägt das Grundlage-Label, nicht das Sorgerechts-Label von Nina.
   const olgaZeile = html.split('Olga')[1] || '';
-  assert.ok(olgaZeile.includes('gesetzliche Betreuung'), 'und mit seiner Grundlage (gesetzliche Betreuung)');
+  assert.ok(olgaZeile.includes('rechtliche Betreuung'), 'und mit seiner Grundlage (rechtliche Betreuung, BGB seit 2023)');
   assert.ok(!olgaZeile.includes('elterliche Sorge'), 'nicht mit einem Sorgerechts-Label');
   assert.ok(!/data-edit|<input|<select/.test(html), 'read-only — keine zweite Schreibquelle');
 });

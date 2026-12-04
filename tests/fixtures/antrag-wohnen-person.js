@@ -9,7 +9,7 @@ const WERTE = Object.freeze({
   'identity.street': 'Heidestraße', 'identity.houseNumber': '17', 'identity.postalCode': '51147', 'identity.city': 'Köln',
   'education.typeOfIncome': ['rente_pension'],
   'housing.ownedOrRented': 'miete', 'housing.monthlyRentServiceCharges': '640.00', 'housing.commercialUseArea': '0',
-  'assets.homeSize': '54',
+  'housing.homeSize': '54',
 });
 
 /** Setzt die Werte ins offene Depot des Kerns `V` (Bereich.Feld → Wert). */

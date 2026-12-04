@@ -6,7 +6,7 @@
    Seite. Personen-Listen zeigen „Weitere Person hinzufügen“ erst ab einer Person. */
 const { test, expect } = require('@playwright/test');
 const { dialogAbbrechen } = require('./durchklick-abnahme-helpers.js');
-const { oeffneApp, depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers');
 
 async function bereitsicht(page, sektor) {
   await oeffneApp(page);

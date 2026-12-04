@@ -43,6 +43,11 @@
       { "institution": { "institution": "bank" }, "accountType": "Girokonto", "iban": "DE00 0000 0000 0000 0000 00" }
     ]
   },
+  "freigegeben": [
+    "health.chronicConditionsDiagnoses",
+    "health.medicationOngoing",
+    "health.allergiesMedicationFoodOther"
+  ],
   "uebersetzung": {
     "en": {
       "fields.housing.tenancyAgreementStorage": "Folder “Housing”, since 2019",

@@ -94,9 +94,10 @@ test('[Vor-Depot-Schalter·Gegenprobe] der Schalter wirkt NICHT in ein bereits g
 test('[Vor-Depot-Schalter·U2-ADR-208] document.documentElement.lang folgt dem Umschalter', () => {
   const { V, document } = ladeKern();
 
+  // Die Kennung aus regeln.sprachkennung der Module (02.12.2026): en-GB aus dem Sprachangebot, de-DE aus dem Produkt.
   V.vorDepotSpracheUmschalten();
-  assert.equal(document.documentElement.lang, 'en');
+  assert.equal(document.documentElement.lang, 'en-GB');
 
   V.vorDepotSpracheUmschalten();
-  assert.equal(document.documentElement.lang, 'de', 'der Rückweg gilt auch hier');
+  assert.equal(document.documentElement.lang, 'de-DE', 'der Rückweg gilt auch hier');
 });

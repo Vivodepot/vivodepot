@@ -85,7 +85,7 @@
   "id": "housingCostsBorneAlone",
   "label": "Wohnkosten — allein getragen",
   "beispiel": "780 EUR",
-  "ort": "assets",
+  "ort": "housing",
   "vermerk": "Entscheidung offen",
   "begruendung": "Zugang-zum-Recht Zug 1 (30.08.2026): Fehlt Waehrung UND Frequenz (monatlich nur implizit im Feldnamen „Wohnkosten“) — dieselbe Lage wie brutto_monat/netto_monat."
  },
@@ -94,7 +94,7 @@
   "id": "housingCostsTotal",
   "label": "Wohnkosten — gesamt",
   "beispiel": "1.450 EUR",
-  "ort": "assets",
+  "ort": "housing",
   "vermerk": "Entscheidung offen",
   "begruendung": "Zugang-zum-Recht Zug 1 (30.08.2026): dieselbe Lage wie wohnkosten_allein (Geschwisterfeld, selbe Sektion)."
  },
@@ -103,16 +103,16 @@
   "id": "housingCostsOwnShare",
   "label": "Wohnkosten — eigener Anteil",
   "beispiel": "480 EUR",
-  "ort": "assets",
+  "ort": "housing",
   "vermerk": "Entscheidung offen",
   "begruendung": "Zugang-zum-Recht Zug 1 (30.08.2026): dieselbe Lage wie wohnkosten_allein (Geschwisterfeld, selbe Sektion)."
  },
  {
   "carrier": "Sektorfeld",
-  "id": "yourOwnIncomeNetMonthly",
-  "label": "Eigenes Einkommen (netto, monatlich)",
+  "id": "formerNetMonthlyIncome",
+  "label": "Netto-Einkommen (aus früherer Angabe)",
   "beispiel": "1.850 EUR",
-  "ort": "assets",
+  "ort": "finance",
   "vermerk": "Entscheidung offen",
   "begruendung": "U2-ADR-326: Waehrung und Frequenz stehen nur implizit — die Frequenz im Feldnamen („monatlich“), die Waehrung im Beispiel. Dieselbe Lage wie wohnkosten_allein/wohnkosten_gesamt in derselben Sektion; zusammen mit dem Cluster zu entscheiden, nicht einzeln."
  },
@@ -121,7 +121,7 @@
   "id": "incomeOfOtherPeopleInThe",
   "label": "Einkommen weiterer Personen im Haushalt",
   "beispiel": "2.100 EUR",
-  "ort": "assets",
+  "ort": "finance",
   "vermerk": "Entscheidung offen",
   "begruendung": "U2-ADR-326: derselbe Fall wie einkommen_netto_monat — Frequenz im Hinweistext („monatlich, zusammengerechnet“), Waehrung im Beispiel. Gehoert zur selben Entscheidung ueber den Einkommen-Wohnsituation-Cluster."
  }

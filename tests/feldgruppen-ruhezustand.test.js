@@ -134,9 +134,11 @@ test('6) Entfernen steht im Dialog hinter dem ›, nicht in der Zeile', async ()
     d.handler(() => { zu = true; });
     assert.ok(zu, 'der Eintragsdialog schließt');
     assert.equal(dialoge.length, 2, 'danach die Rückfrage');
-    assert.equal(dialoge[1].primaerLabel, 'Entfernen');
+    assert.equal(dialoge[1].primaerLabel, V.STRINGS.btnAbbrechen, 'Hauptknopf der Rückfrage ist „Abbrechen“');
+    assert.equal(dialoge[1].zweitAktion.label, 'Entfernen');
+    assert.equal(dialoge[1].zweitAktion.warnung, true, 'Entfernen ist der zweite Knopf in Warnfarbe');
   } finally { V.ui.modal = alt; }
-  const modul = require('../tools/erscheinung/erscheinungsbild-salbei-glas-modul.json');
+  const modul = require('../tools/erscheinung/erscheinungsbild-dummy-modul.json');
   assert.match(JSON.stringify(modul), /\.feld-liste-editor \.liste-eintraege \[data-eintrag-entfernen\] \{ display: none; \}/, 'die Zeile zeigt Entfernen nicht');
 });
 

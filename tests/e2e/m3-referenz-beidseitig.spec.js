@@ -8,7 +8,7 @@
    → tatsächlich im referenzierenden Bereich angekommen.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
 test('M3: „Wird verwendet in" im Personen-Bearbeiten-Modal ist echt anklickbar und springt zum Bereich', async ({ page }) => {
   const fehler = [];

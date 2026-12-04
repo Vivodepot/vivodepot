@@ -61,7 +61,19 @@ test('[K8·Byte-Gleichheit] KI — dokumentHTML(\'ki-verfuegung\') == altes kiDo
   const vorher = golden('ki');
   const alt = 'Forschungssynthese (Edilife/Cambridge/Zürich)';
   assert.equal(vorher.split(alt).length, 2, 'Vorbedingung: der alte Wortlaut steht genau einmal in der Fixture');
-  assert.equal(V.kiDokumentHTML(), vorher.replace(alt, 'Zusammenfassung aus Forschungsarbeiten (Edilife, Cambridge, Zürich)'));
+  /* Gewollte Änderung KI-FUSS-ANLAGE-TESTAMENT (2ea2a80c2): der gedruckte Fuß trägt den Formhinweis statt „Anlage zu einem Testament“.
+     Gehoben wird genau dieser eine Satz des Fußes. */
+  const fussAlt = '<div>Gedacht als Anlage zu einem Testament nach deutschem Recht.</div>';
+  const fussNeu = '<div>Ein ausgedrucktes Blatt, das Sie nur unterschreiben und beilegen, wird nicht Teil Ihres Testaments. Damit Ihre Festlegungen '
+    + 'gelten, schreiben Sie sie vollständig von Hand ab, mit Ort, Datum und Unterschrift, oder Sie lassen sie von einer Notarin oder einem Notar beurkunden.</div>';
+  assert.equal(vorher.split(fussAlt).length, 2, 'Vorbedingung: der alte Fuß steht genau einmal in der Fixture');
+  /* Gewollte Änderung des Formhinweises (strings:kiFormhinweis, 30.11.2026): „Wie Sie daraus … machen“ heißt jetzt „Wenn Sie daraus … machen
+     wollen“. Gehoben wird genau dieser Satzteil. */
+  const formAlt = 'Wie Sie daraus eine wirksame Verfügung machen, lassen';
+  const formNeu = 'Wenn Sie daraus eine wirksame Verfügung machen wollen, lassen';
+  assert.equal(vorher.split(formAlt).length, 2, 'Vorbedingung: der alte Formhinweis steht genau einmal in der Fixture');
+  assert.equal(V.kiDokumentHTML(), vorher.replace(alt, 'Zusammenfassung aus Forschungsarbeiten (Edilife, Cambridge, Zürich)').replace(fussAlt, fussNeu)
+    .replace(formAlt, formNeu));
 });
 
 test('[K8·Byte-Gleichheit] VM — dokumentHTML(\'vorsorgevollmacht\', id) == altes vollmachtDokumentHTML(id) (Zug-0-Fixture)', async () => {

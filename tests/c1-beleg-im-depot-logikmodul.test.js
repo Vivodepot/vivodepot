@@ -20,6 +20,7 @@
    Wegwerf-Anbieter-Schlüssel — dasselbe Muster wie
    tests/modul-einlassen-geprueft.test.js).
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
@@ -32,6 +33,14 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-08-23T12:00:00Z';
+/* Einlass nur signiert (29.11.2026): das Bündel trägt den Vermerk der Proben-Signierstelle, deren Zertifikat derselbe Wegwerf-Anker
+   zeichnet (tests/helfer/modul-signiert-einlassen.js). */
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen');
+async function mitVermerk(V, bundleText) {
+  const b = JSON.parse(bundleText);
+  await vermerkAnhaengen(V, b, SENTINEL_PRIVATE_JWK);
+  return JSON.stringify(b);
+}
 
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -74,7 +83,7 @@ test('[C1] ein signiertes logikModul trägt seinen Beleg mit ins Depot', async (
   const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws });
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const r = await V.modulEinlassenGeprueft(await mitVermerk(V, bundle), d, Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT }, SIGNIERSTELLE_OPTS));
 
   assert.equal(r.angenommen, true, 'signiertes logikModul wird angenommen: ' + r.grund);
   const eintrag = d.logikModule[0];
@@ -84,39 +93,48 @@ test('[C1] ein signiertes logikModul trägt seinen Beleg mit ins Depot', async (
   assert.ok(Object.isFrozen(eintrag.beleg), 'eingefroren wie _plan.beleg bei importierteVorlagen — kein nachträgliches Verändern');
 });
 
-test('[C1·Rot-Beweis b] eine Selbstauskunft `beleg` im Modul-Inhalt überlebt den unsignierten Einlass nicht', () => {
+/* Seit 29.11.2026 (Einlass nur geprüft) weist der Knopf ein unsigniertes Modul ab; die drei Fälle unten messen das und, mit
+   simulierter geprüfter Herkunft ohne Beleg (drittes Argument), dass eine Selbstauskunft `beleg` trotzdem nicht überlebt. */
+const OHNE_BELEG = 'probe/c1-beleg';
+test('[C1·Rot-Beweis b] eine Selbstauskunft `beleg` im Modul-Inhalt überlebt den Einlass nicht', () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  const r = V.modulEinlassen(JSON.stringify(logikModulFixture({
+  const roh = JSON.stringify(logikModulFixture({
     beleg: { providerCredentialJws: 'erfunden', modulSignaturJws: 'erfunden' },
-  })), d);
+  }));
+  assert.equal(V.modulEinlassen(roh, d).grund, 'nur-signiert-erlaubt', 'unsigniert: abgewiesen');
+  assert.equal((d.logikModule || []).length, 0);
+  const r = V.modulEinlassen(roh, d, OHNE_BELEG);
 
-  assert.equal(r.angenommen, true, 'das Modul wird trotzdem angenommen — nur die Behauptung fällt');
+  assert.equal(r.angenommen, true, 'das Modul wird angenommen — nur die Behauptung fällt');
   assert.equal(d.logikModule[0].beleg, null,
     'ein selbst behaupteter Beleg überlebt nicht — dieselbe erzwungene Gruppe wie anbieterIdGeprueft/pruefstufe');
-  assert.equal(d.logikModule[0].ungeprueft, true, 'ohne geprüfte Quelle bleibt das Modul ungeprüft (Rot-Beweis c)');
+  assert.equal(V.modulBelegGeprueft(d.logikModule[0]), null, 'ohne echten Beleg gilt nichts als nachgeprüft');
 });
 
-test('[C1·Rot-Beweis b] `beleg` erscheint auch dann NICHT, wenn das Modul zusätzlich `ungeprueft: false` behauptet', () => {
+test('[C1·Rot-Beweis b] `beleg` erscheint auch dann NICHT, wenn das Modul zusätzlich `ungeprueft: false` behauptet', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  V.modulEinlassen(JSON.stringify(logikModulFixture({
+  const roh = JSON.stringify(logikModulFixture({
     ungeprueft: false,
     beleg: { providerCredentialJws: 'erfunden', modulSignaturJws: 'erfunden' },
-  })), d);
+  }));
+  assert.equal(V.modulEinlassen(roh, d).grund, 'nur-signiert-erlaubt', 'unsigniert: abgewiesen, auch mit `ungeprueft: false`');
+  V.modulEinlassen(roh, d, OHNE_BELEG);
 
-  assert.equal(d.logikModule[0].ungeprueft, true, '`ungeprueft: false` OHNE echten Beleg bleibt ungeprueft — genau wie A467 es für anbieterIdGeprueft erzwingt');
   assert.equal(d.logikModule[0].beleg, null);
+  assert.equal(V.modulBelegGeprueft(d.logikModule[0]), null, '`ungeprueft: false` OHNE echten Beleg macht nichts nachgeprüft');
 });
 
-test('[C1] ein Modul ohne jede Beleg-Angabe (heutiger Bestand) bleibt gültig und gilt als ungeprüft', () => {
+test('[C1] ein Modul ohne jede Beleg-Angabe wird unsigniert abgewiesen; mit geprüfter Herkunft ohne Beleg trägt es keinen', () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  const r = V.modulEinlassen(JSON.stringify(logikModulFixture()), d);
+  assert.equal(V.modulEinlassen(JSON.stringify(logikModulFixture()), d).grund, 'nur-signiert-erlaubt');
+  const r = V.modulEinlassen(JSON.stringify(logikModulFixture()), d, OHNE_BELEG);
 
-  assert.equal(r.angenommen, true, 'rückwärtskompatibel — ein Depot ohne Beleg bleibt gültig');
+  assert.equal(r.angenommen, true, r.grund || '');
   assert.equal(d.logikModule[0].beleg, null);
-  assert.equal(d.logikModule[0].ungeprueft, true);
+  assert.equal(V.modulBelegGeprueft(d.logikModule[0]), null);
 });
 
 test('[C1] `beleg` ist Teil der Allowlist — kein "unbekannter Schlüssel" bei einem echten Einlass', async () => {
@@ -127,7 +145,7 @@ test('[C1] `beleg` ist Teil der Allowlist — kein "unbekannter Schlüssel" bei 
   const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws });
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const r = await V.modulEinlassenGeprueft(await mitVermerk(V, bundle), d, Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT }, SIGNIERSTELLE_OPTS));
 
   assert.equal(r.angenommen, true);
   assert.deepEqual(r.verworfene, [], 'kein verworfener Schlüssel — beleg ist in LOGIK_MODUL_SCHLUESSEL erwartet');

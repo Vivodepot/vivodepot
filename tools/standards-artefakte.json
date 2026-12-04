@@ -130,6 +130,15 @@
     "herkunft": "curl + shasum -a 256 am 01.10.2026; beschafft und unbeaufsichtigt installiert von tools/verapdf-beschaffen.mjs (Pin im Adapter tests/konformitaet/adapter/verapdf.mjs)"
   },
   {
+    "id": "icc-srgb2014",
+    "art": "daten",
+    "version": "sRGB2014 (ICC, Revision Februar 2015)",
+    "lizenz": "ICC-Profil-Lizenz: „may be copied, distributed, embedded, made, used, and sold without restriction“ (registry.color.org/profile-library, Licensing)",
+    "url": "https://registry.color.org/rgb-registry/profiles/sRGB2014.icc",
+    "sha256": "384b832de3412066743b52a75ee906b6fb9fb8d9e09e936fc2c43223815c6e0a",
+    "herkunft": "curl + shasum -a 256 am 01.10.2026; unverändert als Base64 im Kern (_PDF_ICC_SRGB2014_B64), Ausgabe-Intent jeder PDF/A-Ausgabe"
+  },
+  {
     "id": "verapdf-corpus-6-8-t02-pass-a",
     "art": "daten",
     "version": "bb75f4f0073d9350dfd058c0162a367e6fadf25e",

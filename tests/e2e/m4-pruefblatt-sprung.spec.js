@@ -16,7 +16,7 @@
    → tatsächlich beim Dokument angekommen (nicht nur auf der Bereichsseite).
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { inLeisteKlicken, oeffneApp, depotAnlegen } = require('./helpers');
+const { inLeisteKlicken, oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 test('M4: Prüfblatt "Ansehen/bearbeiten" springt WIRKLICH zum Dokument, nicht nur zur Bereichsseite', async ({ page }) => {
   const fehler = [];

@@ -26,6 +26,7 @@
    Proben unter „Posten 3" unten — per `git stash` gegen den unveränderten Kern
    belegt, nicht behauptet.
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -36,17 +37,17 @@ const BEREICH_MODUL = {
   bereiche: { [BEREICH_ID]: { label: 'Fremde Daten in meiner Obhut', icon: 'folder' } },
 };
 
-function depotMitAngedocktemBereich() {
+async function depotMitAngedocktemBereich() {
   const { V } = ladeKern();
   V.setData(V.leeresDepot());
-  const r = V.modulEinlassen(JSON.stringify(BEREICH_MODUL));
+  const r = (await einlassenSigniert(V, JSON.stringify(BEREICH_MODUL)));
   assert.equal(r.angenommen, true, 'Vorbedingung: das Bereichsmodul muss angenommen werden — ' + r.grund);
   V._bereichsModuleAusDepotAnmelden(V.getData());
   return V;
 }
 
-function textsatzAktivieren(V, sprache, texte) {
-  const r = V.modulEinlassen(JSON.stringify({ modulTyp: 'textsatz', sprache, moduleVersion: 1, texte }));
+async function textsatzAktivieren(V, sprache, texte) {
+  const r = (await einlassenSigniert(V, JSON.stringify({ modulTyp: 'textsatz', sprache, moduleVersion: 1, texte })));
   assert.equal(r.angenommen, true, 'Vorbedingung: der Textsatz muss angenommen werden — '
     + r.grund + ' · verworfen: ' + JSON.stringify(r.verworfene));
   const d = V.getData(); d.textsprache = sprache; V.setData(d);
@@ -92,17 +93,17 @@ test('[Posten3·Rot-Beleg] eine erfundene Art (`.hint`) an einer Bereichs-ID fä
     'nur `.label` ist die Rubrik-Beschriftung einer Bereichs-ID — `.hint` bleibt unbekannt');
 });
 
-test('[Posten3·DIE ANTWORT] die Rubrik zeigt OHNE Satz weiter das Modul-eigene Label', () => {
-  const V = depotMitAngedocktemBereich();
+test('[Posten3·DIE ANTWORT] die Rubrik zeigt OHNE Satz weiter das Modul-eigene Label', async () => {
+  const V = (await depotMitAngedocktemBereich());
   const bereich = V._sektorIndexHalter()[BEREICH_ID];
   assert.ok(bereich, 'der angedockte Bereich muss im Index stehen');
   assert.equal(bereich.label, 'Fremde Daten in meiner Obhut',
     'ohne Textsatz gilt weiter das, was das Modul selbst mitgebracht hat — kein leerer Titel');
 });
 
-test('[Posten3·DIE ANTWORT] mit aktivem Satz zeigt die Rubrik den übersetzten Text — und schaltet zurück', () => {
-  const V = depotMitAngedocktemBereich();
-  textsatzAktivieren(V, 'fr', { [BEREICH_ID + '.label']: 'Données confiées' });
+test('[Posten3·DIE ANTWORT] mit aktivem Satz zeigt die Rubrik den übersetzten Text — und schaltet zurück', async () => {
+  const V = (await depotMitAngedocktemBereich());
+  (await textsatzAktivieren(V, 'fr', { [BEREICH_ID + '.label']: 'Données confiées' }));
   assert.equal(V._sektorIndexHalter()[BEREICH_ID].label, 'Données confiées',
     'ROT ERWARTET, wenn falsch: die Rubrik muss auf den aktiven Satz umschalten');
 
@@ -114,8 +115,8 @@ test('[Posten3·DIE ANTWORT] mit aktivem Satz zeigt die Rubrik den übersetzten 
     'ohne aktiven Satz muss der Modul-eigene Text wieder gelten, kein Rest des Französischen');
 });
 
-test('[Posten3] `label` ist ein GETTER am gefrorenen Bereichs-Objekt, kein Datenfeld — Object.keys nennt ihn trotzdem', () => {
-  const V = depotMitAngedocktemBereich();
+test('[Posten3] `label` ist ein GETTER am gefrorenen Bereichs-Objekt, kein Datenfeld — Object.keys nennt ihn trotzdem', async () => {
+  const V = (await depotMitAngedocktemBereich());
   const bereich = V._sektorIndexHalter()[BEREICH_ID];
   const beschreibung = Object.getOwnPropertyDescriptor(bereich, 'label');
   assert.equal(typeof beschreibung.get, 'function', 'ROT ERWARTET, wenn falsch: label muss ein Getter sein');

@@ -23,7 +23,8 @@ const alltagGesamt = (V) => {
   return raus;
 };
 
-const GRUND = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'anlaesse-vor-umzug-2026-09-19.json'), 'utf8')).kacheln;
+// Texte sachlich (28.11.2026): der eingefrorene Stand wird nur über die deklarierten Paare gehoben (tests/helfer/texte-sachlich-heben.js).
+const GRUND = require('./helfer/texte-sachlich-heben.js').hebeTief(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'anlaesse-vor-umzug-2026-09-19.json'), 'utf8')).kacheln, 'de');
 const ZEHN = ['geburt', 'volljaehrig', 'hauskauf', 'notar', 'arzt', 'einfach-so', 'krankenhaus', 'pflegeheim', 'erbfall', 'todesfall-uebernahme'];
 const flach = (a) => ({ id: a.id, klasse: a.klasse, icon: a.icon, ziel: JSON.parse(JSON.stringify(a.ziel)), versteckt: a.versteckt === true, label: a.label });
 const bloecke = () => [{ id: 'b', titel: 'B', eintraege: [{ quelle: 'identity', feld: 'givenName' }] }];

@@ -6,7 +6,7 @@ const h = require('./helpers.js');
 
 test('[Barrierefreiheit] erster Abschnitt der Einstellungen, in einem Schritt vom Kopf, mit der Tastatur bedienbar', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await h.oeffneApp(page); await h.depotAnlegen(page); await h.einmalDialogeSchliessen(page);
+  await h.oeffneApp(page); await h.depotAnlegenSchnell(page); await h.einmalDialogeSchliessen(page);
   await page.locator('#tb-einstellungen').click();
   const erster = page.locator('.einst > section.einst-abschnitt, .einst > details').first();
   await expect(erster, 'der erste Abschnitt ist die Barrierefreiheit').toContainText(/Barrierefreiheit/);
@@ -27,7 +27,7 @@ test('[Barrierefreiheit] erster Abschnitt der Einstellungen, in einem Schritt vo
 
 test('[Barrierefreiheit·Rot-Beweis] ohne den Abschnitt als ersten wäre die Probe rot', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await h.oeffneApp(page); await h.depotAnlegen(page); await h.einmalDialogeSchliessen(page);
+  await h.oeffneApp(page); await h.depotAnlegenSchnell(page); await h.einmalDialogeSchliessen(page);
   await page.locator('#tb-einstellungen').click();
   // Die Gegenprobe prüft denselben Selektor auf einen anderen Abschnitt: der zweite Abschnitt ist NICHT die Barrierefreiheit.
   const zweiter = page.locator('.einst > section.einst-abschnitt, .einst > details').nth(1);

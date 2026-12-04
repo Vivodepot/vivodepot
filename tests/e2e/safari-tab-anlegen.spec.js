@@ -2,7 +2,7 @@
 /* safari-tab-anlegen.spec.js — auf dem iOS-Tab endet „Depot anlegen“ in der App oder mit einer Datei (06.10.2026, SAFARI-TAB-SPEICHER-OHNE-DATEI)
    Das WebKit-Signal wird simuliert (navigator.standalone = false, wie Safari auf iPhone/iPad im Tab); ohne Signal (Chromium wie es ist)
    bleibt der Weg unverändert. Erwartet: zuerst das Angebot „In der App anlegen“; wer im Browser bleibt, bekommt nach dem Anlegen
-   den Schritt „Als Datei ablegen“. */
+   den Code-Schritt und danach den Schritt „Als Datei ablegen“ (WHC-ANLEGEN-DATEI-OHNE-CODE, 27.11.2026: Code vor Datei). */
 const { test, expect } = require('@playwright/test');
 const h = require('./helpers.js');
 
@@ -36,7 +36,9 @@ test('[Safari-Tab] iOS im Tab: „Depot anlegen“ bietet zuerst das Anlegen in 
   if (await page.isVisible('#id-pw-eigen-weg')) await page.click('#id-pw-eigen-weg');   // Zielbild 01: Passwort-Feld erst beim eigenen Passwort
   await page.fill('#id-pw', PW); await page.fill('#id-pw2', PW);
   await page.click('#m-ok');
-  await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#modal-rueck.an #whc-angebot'), 'zuerst der Code-Schritt').toBeVisible({ timeout: 15000 });
+  await page.click('#m-zweit');                                         // „Später einrichten“
+  await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen'), 'danach der Datei-Schritt').toBeVisible({ timeout: 15000 });
 });
 
 test('[Safari-Tab·Gegenprobe] ohne WebKit-Signal: kein App-Angebot, kein Datei-Schritt (U2-ADR-244 unverändert)', async ({ page }) => {
@@ -53,9 +55,10 @@ test('[Safari-Tab·Gegenprobe] ohne WebKit-Signal: kein App-Angebot, kein Datei-
   await expect(page.locator('#safari-datei-nach-anlegen')).toHaveCount(0);
 });
 
-/* Wiederherstellungs-Hülle (U2-ADR-430): der Datei-Schritt reiht sich VOR das einzige Code-Angebot ein. Gemessen auf Schreibtisch-
-   Safari (WebKit-Signal über CSS.supports): „Später“ im Datei-Schritt → genau ein Code-Angebot → der eingerichtete Code öffnet das
-   Depot aus der Sicherungskopie in einem zweiten Fenster. */
+/* Wiederherstellungs-Hülle (WHC-ANLEGEN-DATEI-OHNE-CODE, 27.11.2026): im WebKit-Tab kommt das einzige
+   Code-Angebot VOR dem Datei-Schritt, damit schon die erste Datei den Code trägt. Gemessen auf Schreibtisch-Safari (WebKit-Signal über
+   CSS.supports): genau ein Code-Angebot → Code eingerichtet → Datei-Schritt → die dort abgelegte erste Datei öffnet mit dem Code in
+   einem zweiten Fenster. */
 async function bytesAttrappe(page) {
   await page.evaluate(() => {
     window.__sicherungBytes = null;
@@ -66,7 +69,7 @@ async function bytesAttrappe(page) {
 
 for (const slug of ['privat-de', 'privat-en', 'pro-de', 'pro-en']) {
   if (!h.baubar(slug)) continue;   // im öffentlichen Zuschnitt gibt es nur die baubaren Produkte
-  test(`[Safari-Tab·Hülle] ${slug} · WebKit-Tab: „Später“ im Datei-Schritt führt genau einmal zum Code-Angebot, und der Code öffnet das Depot`, async ({ page, browser }) => {
+  test(`[Safari-Tab·Hülle] ${slug} · WebKit-Tab: genau ein Code-Angebot vor dem Datei-Schritt, und die erste Datei öffnet mit dem Code`, async ({ page, browser }) => {
     await page.addInitScript(() => {
       const echt = CSS.supports.bind(CSS);
       CSS.supports = (a, b) => (a === 'font' && b === '-apple-system-body') ? true : echt(a, b);
@@ -84,8 +87,6 @@ for (const slug of ['privat-de', 'privat-en', 'pro-de', 'pro-en']) {
     if (await page.isVisible('#id-pw-eigen-weg')) await page.click('#id-pw-eigen-weg');   // Zielbild 01: Passwort-Feld erst beim eigenen Passwort
     await page.fill('#id-pw', PW); await page.fill('#id-pw2', PW);
     await page.click('#m-ok');
-    await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen')).toBeVisible({ timeout: 15000 });
-    await page.click('#m-zweit');                                       // „Später“
     const ende = Date.now() + 15000;
     while (Date.now() < ende && !(await page.locator('#whc-angebot').isVisible().catch(() => false))) {
       if (await page.locator('#wiedereinstieg-hinweis').isVisible().catch(() => false)) await page.click('#m-ok');
@@ -96,7 +97,9 @@ for (const slug of ['privat-de', 'privat-en', 'pro-de', 'pro-en']) {
     const code = (await page.locator('#whc-code').textContent()).replace(/\s/g, '').match(/.{1,4}/g).join('-');
     await page.fill('#whc-kontrolle', code);
     await page.click('#m-ok');
-    await page.waitForTimeout(800);
+    await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen'), 'nach dem Code der Datei-Schritt').toBeVisible({ timeout: 15000 });
+    await page.click('#m-ok');                                          // „Als Datei ablegen“: die erste Datei
+    await expect.poll(() => page.evaluate(() => window.__sicherungBytes && window.__sicherungBytes.includes('"wiederherstellung"')), { timeout: 15000 }).toBe(true);
     expect(await page.evaluate(() => window.__whcAngebote), 'genau ein Code-Angebot je Anlegen').toBe(1);
     // Danach folgen wie immer Notfall-Blatt (U2-ADR-095 B) bzw. sein Angebot — an den festen Griffen schließen.
     const frist = Date.now() + 10000;
@@ -107,9 +110,6 @@ for (const slug of ['privat-de', 'privat-en', 'pro-de', 'pro-en']) {
       await page.waitForTimeout(100);
     }
     expect(await page.evaluate(() => window.__whcAngebote), 'auch danach kein zweites Code-Angebot').toBe(1);
-    await page.click('#tb-depot-pille');
-    await page.click('#tb-depot-menue-sicherungskopie');
-    await expect.poll(() => page.evaluate(() => window.__sicherungBytes && window.__sicherungBytes.includes('"wiederherstellung"')), { timeout: 15000 }).toBe(true);
     const datei = require('node:path').join(require('node:os').tmpdir(), 'safari-huelle-' + process.pid + '-' + Date.now() + '.vivodepot');
     require('node:fs').writeFileSync(datei, await page.evaluate(() => window.__sicherungBytes), 'utf8');
     try {

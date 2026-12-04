@@ -73,6 +73,7 @@
    Beim Laden wirft die Datei nichts: kein Aufruf in den Kern steht außerhalb
    einer Probe.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -118,9 +119,9 @@ function modulProbe(extra) {
   return Object.assign({ modulTyp: 'institutionsArt', sprache: 'de', herkunft: 'zz-probe', moduleVersion: 1,
     arten: { zzprobeart: 'Probeart Musteramt' } }, extra || {});
 }
-function modulEinlass(V, modul) {
+async function modulEinlass(V, modul) {
   V.setData(V.leeresDepot());
-  return V.modulEinlassen(typeof modul === 'string' ? modul : JSON.stringify(modul));
+  return (await einlassenSigniert(V, typeof modul === 'string' ? modul : JSON.stringify(modul)));
 }
 
 function anfrageProbe(V, extra) {
@@ -371,8 +372,9 @@ const FAELLE = [
   { art: 'mappe-datei', form: 'echt', name: 'angenommen: ein PDF wird aufgenommen',
     ergebnis: (V) => mitDateiLeser(() => V.mappeDateiAufnehmen(new Blob(['%PDF-1.4 zz-probe'], { type: 'application/pdf' }))),
     erwartet: { angenommen: true, verworfen: [], abgewiesen: null, zuNeu: false } },
-  { art: 'mappe-datei', form: 'echt', name: 'abgewiesen: die Datei ist zu groß für die Mappe',
-    ergebnis: (V) => mitDateiLeser(() => wurfMitKennung(() => V.mappeDateiAufnehmen(new Blob([new Uint8Array(V.MAPPE_MAX_BYTES + 1)], { type: 'application/pdf' })), 'code')),
+  // Mappe M1 (14.11.2026): keine Grenze je Datei mehr; abgewiesen wird, was nicht mehr in den freien Platz passt (hier 16 Bytes).
+  { art: 'mappe-datei', form: 'echt', name: 'abgewiesen: die Datei passt nicht mehr in den freien Platz',
+    ergebnis: (V) => mitDateiLeser(() => wurfMitKennung(() => V.mappeDateiAufnehmen(new Blob([new Uint8Array(64)], { type: 'application/pdf' }), 16), 'code')),
     erwartet: { angenommen: false, verworfen: [], abgewiesen: 'datei-zu-gross', zuNeu: false } },
 
   /* ── kdl · ECHT (kdlEinlesen) ─────────────────────────────────────── */

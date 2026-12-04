@@ -8,6 +8,7 @@
    bleibt am Herkunftsort (jetzt auf der Seite „Über und Hinweise“). Ohne White Label ändert sich nichts.
    Deutsch und englisch.
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -30,7 +31,7 @@ async function fussUndHerkunft(branding, sprache) {
   const d = V.getData();
   if (branding) d.brandingModule = [JSON.parse(JSON.stringify(branding))];
   if (sprache === 'en') {
-    const r = V.modulEinlassen(fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-en-modul.json'), 'utf8'));
+    const r = (await einlassenSigniert(V, fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-en-modul.json'), 'utf8')));
     assert.equal(r.angenommen, true, 'Vorbedingung: englischer Textsatz angenommen — ' + r.grund);
     const d2 = V.getData(); d2.textsprache = 'en';
     if (branding) d2.brandingModule = [JSON.parse(JSON.stringify(branding))];

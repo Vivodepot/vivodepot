@@ -1,0 +1,398 @@
+{
+  "resourceType": "Bundle",
+  "type": "document",
+  "identifier": {
+    "system": "urn:vivodepot:eigenprobe",
+    "value": "urn:uuid:eigenprobe-struktur-ips-0001"
+  },
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips"
+    ]
+  },
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:eigenprobe-struktur-ips-0001-comp",
+      "resource": {
+        "resourceType": "Composition",
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "60591-5"
+            }
+          ]
+        },
+        "title": "Patientenkurzakte Eigenprobe",
+        "date": "2026-10-30",
+        "subject": {
+          "reference": "Patient/p1"
+        },
+        "author": [
+          {
+            "reference": "Organization/o1"
+          }
+        ],
+        "section": [
+          {
+            "title": "Probleme",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11450-4"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Siehe Liste.</div>"
+            },
+            "entry": [
+              {
+                "reference": "Condition/c1"
+              }
+            ]
+          },
+          {
+            "title": "Medikation",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "10160-0"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:ips-ms1"
+              }
+            ]
+          },
+          {
+            "title": "Allergien und Intoleranzen",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "48765-2"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "AllergyIntolerance/a1"
+              }
+            ]
+          },
+          {
+            "title": "Impfungen",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11369-6"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "Immunization/i1"
+              }
+            ]
+          },
+          {
+            "title": "Ergebnisse",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "30954-2"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "Observation/bd"
+              },
+              {
+                "reference": "Observation/hz"
+              }
+            ]
+          },
+          {
+            "title": "Eingriffe",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "47519-4"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "Procedure/pr1"
+              }
+            ]
+          },
+          {
+            "title": "Medizinprodukte",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "46264-8"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "Device/d1"
+              }
+            ]
+          },
+          {
+            "title": "Sozialanamnese",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "29762-2"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Nichtraucherin.</div>"
+            }
+          },
+          {
+            "title": "Sonstiges",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11450-4"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Hinweis im Text.</div>"
+            },
+            "entry": [
+              {
+                "reference": "Flag/f1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-p1",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p1",
+        "name": [
+          {
+            "family": "Beispiel",
+            "given": [
+              "Erika"
+            ]
+          }
+        ],
+        "birthDate": "1961-04-02"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-o1",
+      "resource": {
+        "resourceType": "Organization",
+        "id": "o1",
+        "name": "Hausarztpraxis Eigenprobe"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-c1",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "c1",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+              "version": "2026",
+              "code": "I10.90",
+              "display": "Essentielle Hypertonie, nicht näher bezeichnet: Ohne Angabe einer hypertensiven Krise"
+            }
+          ],
+          "text": "Bluthochdruck"
+        },
+        "onsetDateTime": "2019-03-01"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-ms1",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "ms1",
+        "status": "active",
+        "medicationCodeableConcept": {
+          "text": "Ramipril 5 mg"
+        },
+        "dosage": [
+          {
+            "text": "1-0-0 morgens"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-a1",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "a1",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "criticality": "high",
+        "code": {
+          "text": "Penicillin"
+        },
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "text": "Nesselsucht"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-i1",
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "i1",
+        "status": "completed",
+        "vaccineCode": {
+          "text": "Tetanus-Diphtherie"
+        },
+        "occurrenceDateTime": "2024-05-10"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-bd",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "bd",
+        "status": "final",
+        "code": {
+          "text": "Blutdruck"
+        },
+        "effectiveDateTime": "2026-10-28",
+        "component": [
+          {
+            "code": {
+              "text": "systolisch"
+            },
+            "valueQuantity": {
+              "value": 120,
+              "code": "mm[Hg]"
+            }
+          },
+          {
+            "code": {
+              "text": "diastolisch"
+            },
+            "valueQuantity": {
+              "value": 80,
+              "code": "mm[Hg]"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-hz",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "hz",
+        "status": "final",
+        "code": {
+          "text": "Herzfrequenz"
+        },
+        "valueInteger": 64,
+        "effectiveDateTime": "2026-10-28"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-pr1",
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "pr1",
+        "status": "completed",
+        "code": {
+          "text": "Blinddarmentfernung"
+        },
+        "performedDateTime": "1988-07-14"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-d1",
+      "resource": {
+        "resourceType": "Device",
+        "id": "d1",
+        "type": {
+          "text": "Herzschrittmacher"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-f1",
+      "resource": {
+        "resourceType": "Flag",
+        "id": "f1",
+        "status": "active",
+        "code": {
+          "text": "Sturzgefahr"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ips-lose",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "lose",
+        "status": "final",
+        "code": {
+          "text": "Körpergewicht"
+        },
+        "valueQuantity": {
+          "value": 68,
+          "code": "kg"
+        },
+        "effectiveDateTime": "2026-10-28"
+      }
+    }
+  ]
+}

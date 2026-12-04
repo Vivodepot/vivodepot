@@ -32,6 +32,8 @@ async function lage(identitaet, wunsch) {
   V.akteurSelbstErklaeren('Inhaberin');
   for (const [f, w] of Object.entries(identitaet)) V.sektorFeldSetzen('identity', f, w);
   if (wunsch) V.sektorFeldSetzen('personal', 'typeOfFuneral', wunsch);
+  // Das Geschlecht ist sensibel (Posten PERSONENREGISTER-GESCHLECHT): die Person hat es in der Übersicht angehakt, wie das Häkchen dort.
+  V.sensibelFeldSetzen('identity', 'gender', false);
   return k;
 }
 function anfrage(kennungen, format) {
@@ -89,11 +91,13 @@ test('[Sterbefall-PDF·Wunsch·Rot-Beweis] der Wunsch steht nur, wenn die Stelle
   assert.ok(abschnitt(mit, S.sterbefallBestatterTitel));
 });
 
-test('[Sterbefall-PDF·ohne Zieldatei] ohne die Zieldatei des Sterbefalls gibt es keinen Teil zum Sterbefall und keinen QR', async () => {
+test('[Sterbefall-PDF·ohne Zieldatei] ohne die Zieldatei des Sterbefalls gibt es keinen Teil zum Sterbefall; der QR trägt die Antwort im Standard', async () => {
   const k = await lage(IDENTITAET);
   const { m } = await modell(k, NAME, null);
   assert.deepEqual(m.abschnitte, []);
-  assert.equal(m.qr, null);
+  // S-6a: nennt die Anfrage kein Format, geht die Antwort als QuestionnaireResponse hinaus; der QR trägt diese Datei, nicht den Sterbefall.
+  assert.equal(m.qr && m.qr.traegt, 'datei');
+  assert.match(m.qr.satz, /questionnaireresponse\.json/);
 });
 
 test('[Sterbefall-PDF·QR] der QR trägt die Zieldatei, wenn sie byte-genau hineinpasst; sonst steht der Satz zum Anhang', async () => {

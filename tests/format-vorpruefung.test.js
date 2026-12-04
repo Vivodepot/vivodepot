@@ -166,7 +166,8 @@ test('[W6·Export] verletzt die Datei eine Regel, speichert der Export nichts un
   const kanal = V.formatModulZuExportKanal(modul);
   assert.ok(kanal && kanal.vorpruefung === true);
   const modale = [], toasts = [];
-  V.ui.modal = (o) => { modale.push(o); };
+  // W6b: vor dem Speichern steht „Was diese Datei enthält“; die Probe wählt dort „Speichern“, damit das Versprechen auflöst.
+  V.ui.modal = (o) => { modale.push(o); if (!o.ohneAbbrechen && o.onPrimaer) o.onPrimaer(() => {}); };
   V.ui.toast = (t) => { toasts.push(String(t)); };
   V.sektorFeldSetzen('identity', 'familyName', 'Musterfrau');
   V.sektorFeldSetzen('identity', 'givenName', 'Erika');
@@ -180,5 +181,6 @@ test('[W6·Export] verletzt die Datei eine Regel, speichert der Export nichts un
   V.sektorFeldSetzen('identity', 'familyName', 'Lang');
   await V._formatExportDownload(kanal, { sensibel: false });
   assert.ok(modale.every((m) => !/Regeln des Antrags/.test(String(m.koerperHTML || ''))), 'kein Fehler der Vorprüfung');
+  assert.ok(modale.some((m) => /class="format-inhalt-ort"/.test(String(m.koerperHTML || ''))), 'vor dem Speichern steht der Ort der Inhaltsliste');
   assert.ok(toasts.some((t) => /Vorname/.test(t) && !/\{felder\}/.test(t)), 'das nicht vorgeprüfte Feld wird gesagt: ' + JSON.stringify(toasts));
 });

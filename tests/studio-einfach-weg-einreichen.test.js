@@ -31,9 +31,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { studioLesefassung, studioText } = require('./studio-lesefassung.js');
 
 const PFAD = process.env.GENERATOR_HTML_PATH ? path.resolve(process.env.GENERATOR_HTML_PATH) : path.join(__dirname, '..', 'vivodepot-studio.html');
-const HTML = fs.readFileSync(PFAD, 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(PFAD, 'utf8'));   // Wortlaut an seiner Stelle, aus dem Studio-Textsatz
 const nativ = (x) => JSON.parse(JSON.stringify(x));
 
 function block(html, anfang, ende) {

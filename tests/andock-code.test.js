@@ -125,6 +125,10 @@ test('Keine Code-Tabelle im Kern (kein SNOMED/LOINC/ICD-System hardkodiert)', ()
   //    bestehende Code-Liste code-listen/snomedAllergen.json an (Teilliste des SNOMED CT Global Patient Set, Lizenz-Wortlaut
   //    code-listen/wortlaut/snomed-gps-hinweis.txt) — Text über die Quelle, kein Code im Kern. Herausgeschnitten wird nur diese Zeile.
   snapshot = snapshot.replace(/Object\.freeze\(\{"id":"snomed-ct-gps","name":"SNOMED CT Global Patient Set","herausgeber":"SNOMED International",[^\n]*\n/, '');
+  // 8) AB_WERK_PRUEFMODUL_QUELLEN (bis 02.12.2026 IG-REGELAUSZUG, Wort der Gegenlesung 03.11.2026): der Regelauszug aus den gepinnten CC0-FHIR-Paketen nennt die
+  //    Codesysteme, die die Profile als Muster festlegen (etwa LOINC-Sektionscodes) — Daten, kein Code im Kern. Dass das Modul
+  //    nur Daten trägt und nie Ziel wird, hält tests/ig-validierung-im-kern.test.js [IG-Modul·Daten].
+  snapshot = snapshot.replace(/AB_WERK_PRUEFMODUL_QUELLEN:BEGIN[\s\S]*?AB_WERK_PRUEFMODUL_QUELLEN:END \*\//, '');
   // SNOMED und ICD-10 sind klinische Code-Systeme → im (übrigen) Kern weiterhin verboten (kein rc1-Ballast).
   assert.ok(!/SNOMED/i.test(snapshot), 'kein SNOMED-Code-System im Kern');
   assert.ok(!/LOINC/i.test(snapshot), 'kein LOINC außerhalb des klar abgegrenzten IPS-Exports/Code-Listen-Andocks');

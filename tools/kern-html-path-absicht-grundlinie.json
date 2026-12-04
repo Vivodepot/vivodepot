@@ -34,7 +34,6 @@
     "tests/stresstest-05-06-halbe-datei-mononym.test.js",
     "tests/subdepot-partner-palette.test.js",
     "tests/sw-aktivierung-bedingtes-skipwaiting.test.js",
-    "tests/textsatz-mechanismus.test.js",
     "tests/textsatz-rueckfall-eigene-sprache.test.js",
     "tests/u2-adr-257-format-schreiber.test.js",
     "tests/u2-adr-344-bmj-dokumente-materialisieren.test.js",

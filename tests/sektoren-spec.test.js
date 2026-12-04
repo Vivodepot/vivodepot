@@ -360,8 +360,8 @@ test('Sektor 11 Wohnen: neuer Sektor, vermieter als ref:person', () => {
   assert.ok(s, 'Sektor housing existiert (neu in U2)');
   assert.equal(s.format, V.SEKTOR_FORMATE.GENERISCH);
   assert.equal(s.icon, 'home');
-  // Zwei Sektionen: Hauptwohnung + Zweitwohnung (Frage 8, Entscheidung 30.05.)
-  assert.equal(s.sektionen.length, 2);
+  // Hauptwohnung + Zweitwohnung (Frage 8, Entscheidung 30.05.); dazu der Haushalt aus dem aufgelösten Bereich assets (U2-ADR-517).
+  assert.deepEqual(s.sektionen.map((x) => x.id), ['wohnen-haupt', 'wohnen-zweit', 'haushalt']);
   const felderHaupt = s.sektionen[0].felder;
   const vermieter = felderHaupt.find(f => f.id === 'landlordPropertyManagement');
   assert.equal(vermieter.typ, 'ref');

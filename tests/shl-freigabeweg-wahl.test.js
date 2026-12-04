@@ -94,8 +94,11 @@ test('[Freigabeweg·Klasse] der Bauen-Knopf reicht die Wahl an shlUriBauen weite
   const a = KERN.indexOf('function _shlDialogZeigen(');
   assert.ok(a > -1);
   const rumpf = KERN.slice(a, KERN.indexOf('\n}\n', a));
-  assert.match(rumpf, /shlUriBauen\(Object\.assign\(\{\}, teile, \{ weg: _shlWegGewaehlt\(box\) \}\), url\)/);
-  assert.equal((rumpf.match(/shlUriBauen\(/g) || []).length, 1, 'kein zweiter Bau-Aufruf im Dialog, der die Wahl übergeht');
+  // Seit „Freigabe zurücknehmen“ (Z99, 28.11.2026) baut der Dialog über shlLinkAusRueckgabe; der reicht `teile` unverändert an shlUriBauen.
+  assert.match(rumpf, /shlLinkAusRueckgabe\(Object\.assign\(\{\}, teile, \{ weg: _shlWegGewaehlt\(box\) \}\), roh\)/);
+  assert.equal((rumpf.match(/shlLinkAusRueckgabe\(|shlUriBauen\(/g) || []).length, 1, 'kein zweiter Bau-Aufruf im Dialog, der die Wahl übergeht');
+  const lar = KERN.slice(KERN.indexOf('function shlLinkAusRueckgabe('), KERN.indexOf('\n}\n', KERN.indexOf('function shlLinkAusRueckgabe(')));
+  assert.match(lar, /shlUriBauen\(teile, r\.url\)/, 'shlLinkAusRueckgabe gibt die Wahl in teile unverändert weiter');
   const flow = KERN.slice(KERN.indexOf('async function flowShlVorbereiten('), KERN.indexOf('function _shlDialogZeigen('));
   assert.match(flow, /wegWahl: true/, 'der Gesundheits-Dialog bietet die Wahl an');
   assert.match(rumpf, /if \(o\.wegWahl\) weitereAngabenVerdrahten\(box\);/, 'der Aufklapper ist verdrahtet, wo die Wahl steht, und nur dort');

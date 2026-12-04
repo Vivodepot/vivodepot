@@ -117,16 +117,20 @@ konformitaet:
       Die Herausgabe zeigt je Angabe ein Häkchen (Häkchen heißt „geht mit“), aufklappbare Gruppen mit Gruppen-Häkchen im
       Zwischenzustand und Zähler „x von y“, den Satz „Markierte Angaben werden an <Stelle> gesendet.“ über der Liste und vor dem
       Senden die Zusammenfassung „N Angaben gehen mit, M nicht.“
-    zustand: offen
-    frist: 2026-11-30
-    bedingung: Probe auf die sechs Punkte im Stapel (tests/herausgabe-haekchen-gruppen.test.js), dann Prüfung eintragen und erfüllt
+    zustand: erfuellt
+    bedingung: erfüllt am 28.11.2026 (vorher Probe auf die sechs Punkte im Stapel, dann Prüfung eintragen und erfüllt)
+    pruefung:
+      - tests/herausgabe-haekchen-gruppen.test.js "[Häkchen·P1–P6] jeder Punkt der Entscheidung ist gebaut"
     herkunft: U2-ADR-024 Nachtrag 17.11.2026 Nr. 1 bis 3, 5 und 6
   - aussage: >-
       Vorausgewählt ist nur, was der Anlass oder die Anfrage verlangt; sensible Angaben sind nie vorausgewählt, außer beim Anlass
       Arzttermin die für eine Anamnese notwendigen Angaben.
-    zustand: offen
-    frist: 2026-11-30
-    bedingung: Probe auf Vorauswahl und Anlass Arzttermin im Stapel (tests/herausgabe-haekchen-gruppen.test.js), dann Prüfung eintragen und erfüllt
+    zustand: erfuellt
+    bedingung: erfüllt am 01.12.2026 (der Anfrage-Fall steht als eigene Probe; das Verhalten stand im Kern, herausgabeVorausgewaehlt an einer Stelle)
+    pruefung:
+      - tests/herausgabe-haekchen-gruppen.test.js "[Häkchen·P4] die Regel an einer Stelle: nicht sensibel immer, sensibel nur im Zweck des Arzttermins"
+      - tests/herausgabe-haekchen-gruppen.test.js "[Häkchen·P1–P6] jeder Punkt der Entscheidung ist gebaut"
+      - tests/herausgabe-haekchen-gruppen.test.js "[Häkchen·P4·Anfrage] in der Anfrage-Ansicht ist angehakt, was die Stelle verlangt; sensible Angaben nicht"
     herkunft: U2-ADR-024 Nachtrag 17.11.2026 Nr. 4 und Anlass Arzttermin
 ```
 

@@ -72,6 +72,6 @@ test('[Abhol-Seite·Impressum] Impressum und Datenschutz verlinkt, kein zweites 
   assert.deepEqual([...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]), ['empfangen.css']);
 });
 test('[Abhol-Seite·Impressum·Rot-Beweis] eine Seite ohne die Zeile fällt auf', () => {
-  const ohne = fs.readFileSync(SEITE, 'utf8').replace(/<p class="hinweis"><a href="https:\/\/vivodepot\.de\/impressum\.html"[\s\S]*?<\/p>\n/, '');
+  const ohne = fs.readFileSync(SEITE, 'utf8').replace(/<p class="vd-hinweis"><a href="https:\/\/vivodepot\.de\/impressum\.html"[\s\S]*?<\/p>\n/, '');
   assert.deepEqual(rechtslinksFehlen(ohne), RECHTSLINKS);
 });

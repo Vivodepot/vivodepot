@@ -269,3 +269,48 @@ test('[Eintragszeile·Lese-App] die Bildschirmzeile der Lese-App steht wie im Ke
   assert.ok(mitBeschriftung >= 10, 'Ausbeute: Zeilen mit Beschriftung (' + mitBeschriftung + ')');
   assert.deepEqual(funde.slice(0, 15), [], funde.length + ' Funde (erste 15)');
 });
+
+/* ── [Listenzeile·Beschriftung] (AN-19, 03.12.2026): ein Listenfeld, das je Eintrag eigene Eingabefelder baut (heute die
+   Medikationsliste: Codeliste mit Angaben am Chip), zeigt in einem GESPEICHERTEN Eintrag zu jedem Eingabefeld eine sichtbare
+   Beschriftung, nicht nur aria-label und Platzhalter (der verschwindet, sobald ein Wert dasteht). Gefunden werden die Felder über ihre
+   Definition, in privat-de und privat-en. Rot-Beweis: ein nacktes <input aria-label> in einem Eintrag fällt durch dieselbe Prüfung. ── */
+function eintragsFelderOhneBeschriftung(html) {
+  const funde = [];
+  const eintraege = String(html).split('data-chip="').slice(1);
+  for (const e of eintraege) {
+    const rumpf = e.split('data-med-neu-zeile')[0];
+    const alle = (rumpf.match(/<input\b/g) || []).length;
+    const beschriftet = (rumpf.match(/<label\b[^>]*>\s*<span\b[^>]*>[^<\s][^<]*<\/span>\s*<input\b/g) || []).length;
+    if (alle > beschriftet) funde.push((alle - beschriftet) + ' von ' + alle + ' Feldern ohne sichtbare Beschriftung');
+  }
+  return funde;
+}
+function felderMitEintragsFeldern(V) {
+  const raus = [];
+  for (const sek of Object.values(V.SEKTOR_BY_ID || {})) {
+    for (const sektion of (sek.sektionen || [])) {
+      for (const f of (sektion.felder || [])) if (f.codeListe && f.dosisAmChip) raus.push({ sektorId: sek.id, feld: f });
+    }
+  }
+  return raus;
+}
+for (const produkt of ['privat-de', 'privat-en']) {
+  test('[Listenzeile·Beschriftung] ' + produkt + ': jedes Eingabefeld eines gespeicherten Eintrags trägt eine sichtbare Beschriftung', () => {
+    const { V } = ladeKern({ produkt, backen: true });
+    const felder = felderMitEintragsFeldern(V);
+    assert.ok(felder.length >= 1, 'Ausbeute: Listenfelder mit Eingabefeldern je Eintrag (' + felder.length + ')');
+    const funde = [];
+    for (const { sektorId, feld } of felder) {
+      const html = V.feldInputHTML(feld, [{ text: 'Ramipril', name: 'Ramipril', strength: '5 mg', dosis: 'morgens' }], null, sektorId);
+      assert.ok(html.includes('data-chip="'), 'Vorbedingung: ' + feld.id + ' zeigt den gespeicherten Eintrag');
+      for (const f of eintragsFelderOhneBeschriftung(html)) funde.push(sektorId + '.' + feld.id + ': ' + f);
+    }
+    assert.deepEqual(funde, []);
+  });
+}
+test('[Listenzeile·Beschriftung·Rot-Beweis] ein nacktes Eingabefeld in einem Eintrag fällt auf', () => {
+  const mit = '<div data-chip="x"><label class="r"><span class="e">Stärke</span><input aria-label="Stärke" value="5 mg"></label></div>';
+  const ohne = '<div data-chip="x"><input aria-label="Stärke" value="5 mg"></div>';
+  assert.deepEqual(eintragsFelderOhneBeschriftung(mit), []);
+  assert.deepEqual(eintragsFelderOhneBeschriftung(ohne), ['1 von 1 Feldern ohne sichtbare Beschriftung']);
+});

@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* Studio nach dem Vorgabe-Dummy vom 14.11.2026: je Zeile der Inventur (Kennung N.. aus dem Dummy, S.. aus dem älteren
    Studio-Dummy) eine Aussage am Text von vivodepot-studio.html. Die Probe ist die Fundstelle der Zeile.
    Gebaut in S-1 (eine Arbeitsfläche); die Zeilen von S-2 (Bausteine) und S-3 (Wortlaut) stehen in der Liste OFFEN, bis ihr
@@ -10,7 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 
 /* Schneidet ein Element mit dieser id samt Inhalt aus dem Text (gleichnamige Tags werden gezählt). */
 function block(html, tag, id) {

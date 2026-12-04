@@ -10,9 +10,9 @@
    Bauweg: was hier entsteht, entstünde im Studio genauso.
 
    WAS ES NICHT TUT. Es signiert nichts, stellt kein Zertifikat aus und liest keinen Schlüssel.
-   Das Ergebnis ist ein unsigniertes Modul; die App führt es als „unsigniert“ und setzt ihre
-   Vertrauensfelder beim Einlass selbst. Ein unsigniertes Modul wirkt nie geprüft. Signieren unter
-   dem Anker ist der Dienst der Ausgabestelle und gehört nicht hierher.
+   Das Ergebnis ist ein unsigniertes Modul. Die App lässt es so nicht ein (Einlass nur signiert, 29.11.2026);
+   es ist die Vorlage für die Signierstelle. Signieren unter dem Anker ist der Dienst der Ausgabestelle und
+   gehört nicht hierher. `--pruefen` sagt vorab, ob der Inhalt die Einlassprüfung des Kerns besteht.
 
    ANGABEN. Eine JSON-Datei mit genau dem Formularabschnitt des Studios für den gewählten Typ,
    z. B. für `bereich`:
@@ -51,7 +51,7 @@ const TYPEN = Object.freeze({
   'angehoerigen-vorlage': { abschnitt: 'blatt', bauen: 'blattModulBauen', pruefenModul: 'blattModulPruefen' },
 });
 const HINWEIS = Object.freeze({
-  branding: 'Ein Markenmodul nimmt die App nur signiert an; unsigniert dient es dem Prüfen und dem Bau eines eigenen Produkts.',
+  branding: 'Ein Markenmodul nimmt die App wie jedes Modul nur signiert an; unsigniert dient es dem Prüfen und dem Bau eines eigenen Produkts.',
 });
 
 let _G = null;
@@ -78,12 +78,13 @@ function modulBauen(typ, angaben) {
   return { ok: !blocker.length, modul: r && r.modul, blocker, warnungen: (r && r.warnungen) || [] };
 }
 
-/* Die Einlassprüfung des Kerns, unsigniert, in einem leeren Depot des genannten Produkts: dieselbe Antwort, die dieses
-   Produkt beim Einlassen gäbe, samt seinen Reservierungen und seinem Kennungsbestand. */
+/* Die Inhaltsprüfung des Kerns in einem leeren Depot des genannten Produkts, samt seinen Reservierungen und seinem
+   Kennungsbestand. Seit 29.11.2026 lässt der Kern nur signiert ein; unsigniert antwortete er immer `nur-signiert-erlaubt`.
+   Geprüft wird darum mit simulierter geprüfter Herkunft: die Antwort, die das Produkt nach dem Signieren gäbe. */
 function modulPruefen(text, produkt) {
   const { ladeKern } = require('../tests/load-kern.js');
   const V = ladeKern({ produkt: produkt || 'privat-de' }).V;
-  const r = V.modulEinlassen(String(text), V.leeresDepot());
+  const r = V.modulEinlassen(String(text), V.leeresDepot(), 'pruefung/modul-ohne-signatur-erzeugen');
   return { angenommen: !!r.angenommen, grund: r.grund || null, typ: r.typ || null, verworfene: r.verworfene || [] };
 }
 
@@ -96,7 +97,7 @@ function lauf(argv) {
     catch (e) { console.error('[modul-ohne-signatur-erzeugen] Datei nicht lesbar: ' + e.message); return 2; }
     const r = modulPruefen(text, wert('--produkt'));
     for (const v of r.verworfene) console.log('[modul-ohne-signatur-erzeugen] verworfen: ' + JSON.stringify(v));
-    console.log('[modul-ohne-signatur-erzeugen] ' + (r.angenommen ? 'angenommen (' + r.typ + '), unsigniert, geprüft gegen ' + (wert('--produkt') || 'privat-de') : 'abgelehnt: ' + r.grund));
+    console.log('[modul-ohne-signatur-erzeugen] ' + (r.angenommen ? 'Inhalt angenommen (' + r.typ + '), geprüft gegen ' + (wert('--produkt') || 'privat-de') + '; eingelassen wird es erst signiert' : 'abgelehnt: ' + r.grund));
     return r.angenommen ? 0 : 1;
   }
   const typ = wert('--typ');

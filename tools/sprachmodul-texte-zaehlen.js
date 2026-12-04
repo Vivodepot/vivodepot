@@ -6,7 +6,8 @@
    „Französisch als signiertes Sprachmodul“). Gezählt werden verschiedene Texte und ihre Wörter in drei Teilen:
      · Textsatz: die Werte jedes englischen Textsatz-Moduls tools/textsatz-en*-modul.json (Kern, Lese-App, Pro);
      · Begleitmodule: Zeichenketten mit Wortzwischenraum aus jeder Datei tools/**\/*-en.json, ohne die schon im Textsatz;
-     · Studio: `data-en="…"` und das zweite Argument von `L(de, en)` in vivodepot-studio.html.
+     · Studio: die Werte von tools/textsatz-en-studio-modul.json (seit 02.12.2026); in älteren Bäumen `data-en="…"` und das
+       zweite Argument von `L(de, en)` in vivodepot-studio.html.
    Aufruf:  node tools/sprachmodul-texte-zaehlen.js [--wurzel <pfad>] [--json]
    Ohne --wurzel zählt es die kleine Vorlage tests/fixtures/sprachmodul-texte-zaehlen (die Probe kennt ihre Zahlen);
    für den echten Stand --wurzel . im Repo.
@@ -17,6 +18,7 @@ const path = require('node:path');
 
 const VORLAGE = path.join(__dirname, '..', 'tests', 'fixtures', 'sprachmodul-texte-zaehlen');
 const TEXTSATZ_EN = /^textsatz-en(-[a-z]+)?-modul\.json$/;
+const STUDIO_EN = /^textsatz-en-studio-modul\.json$/;   // die Oberfläche des Studios, gezählt unter „Studio“
 const woerter = (s) => String(s).split(/\s+/).filter(Boolean).length;
 const summe = (menge) => [...menge].reduce((a, x) => a + woerter(x), 0);
 
@@ -34,7 +36,7 @@ function enDateien(ordner) {
 function zaehlen(wurzel) {
   const textsatz = new Set();
   const werkzeuge = path.join(wurzel, 'tools');
-  const module = fs.existsSync(werkzeuge) ? fs.readdirSync(werkzeuge).filter((f) => TEXTSATZ_EN.test(f)).sort() : [];
+  const module = fs.existsSync(werkzeuge) ? fs.readdirSync(werkzeuge).filter((f) => TEXTSATZ_EN.test(f) && !STUDIO_EN.test(f)).sort() : [];
   for (const f of module) for (const v of Object.values(JSON.parse(fs.readFileSync(path.join(werkzeuge, f), 'utf8')).texte || {})) textsatz.add(String(v));
   const begleit = new Set();
   const sammeln = (x) => {
@@ -44,6 +46,8 @@ function zaehlen(wurzel) {
   const dateien = enDateien(werkzeuge).filter((p) => !TEXTSATZ_EN.test(path.basename(p)));
   for (const p of dateien) sammeln(JSON.parse(fs.readFileSync(p, 'utf8')));
   const studio = new Set();
+  const sm = path.join(werkzeuge, 'textsatz-en-studio-modul.json');
+  if (fs.existsSync(sm)) for (const v of Object.values(JSON.parse(fs.readFileSync(sm, 'utf8')).texte || {})) studio.add(String(v));
   const sp = path.join(wurzel, 'vivodepot-studio.html');
   if (fs.existsSync(sp)) {
     const st = fs.readFileSync(sp, 'utf8');

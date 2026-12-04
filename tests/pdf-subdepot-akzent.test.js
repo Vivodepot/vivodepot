@@ -14,7 +14,7 @@
 
    Was jetzt gilt: für JEDEN Ton der SUBDEPOT_PALETTE ist der PDF-Hex genau der Wert
    dieses Tons im Modul, das ins Standardprodukt gebacken wird
-   (tools/erscheinung/erscheinungsbild-salbei-glas-modul.json). Ohne diesen Wächter
+   (tools/erscheinung/erscheinungsbild-dummy-modul.json). Ohne diesen Wächter
    könnte der PDF-Pfad still einen anderen Wert liefern als der Bildschirm — oder
    für einen neuen Ton gar keinen.
    ════════════════════════════════════════════════════════════════════════════ */
@@ -24,7 +24,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
-const MODUL_PFAD = path.join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-salbei-glas-modul.json');
+const MODUL_PFAD = path.join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json');
 
 // Die Probe selbst, damit der Rot-Beweis dieselbe Funktion gegen eine gefälschte Vorlage fahren kann.
 function abweichungen(V, basis) {

@@ -50,8 +50,8 @@ test('[T-1·Rot-Beweis] buergermodulSektorErsetzen leert TEXTSATZ_FEHLSTELLEN ni
   const vorher = V.TEXTSATZ_FEHLSTELLEN.length;
   assert.ok(vorher > 0, 'Vorbedingung: der erfundene Geist-Sektor muss selbst schon eine Fehlstelle erzeugen');
 
-  const defs = bauModuleDefsAusNativ(V, 'assets');
-  const ergebnis = V.buergermodulSektorErsetzen('assets', defs);
+  const defs = bauModuleDefsAusNativ(V, 'finance');
+  const ergebnis = V.buergermodulSektorErsetzen('finance', defs);
   assert.ok(ergebnis.angewandt, 'Vorbedingung: der Ersatz muss wirklich angenommen werden, sonst wird die Ziel-Aufrufstelle nie erreicht');
 
   assert.ok(V.TEXTSATZ_FEHLSTELLEN.length >= vorher,

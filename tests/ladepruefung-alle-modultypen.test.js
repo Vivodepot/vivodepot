@@ -7,6 +7,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 
 const SENTINEL_PRIVATE_JWK = Object.freeze({
   kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
@@ -16,7 +17,7 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-08-23T12:00:00Z';
-const OPTS = { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT };
+const OPTS = { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT, ...SIGNIERSTELLE_OPTS };
 
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -46,7 +47,7 @@ async function eingelassen(V, nutzlast) {
   const providerCredentialJws = await signieren(V, anbieterCert('institution/test-anbieter', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(V, nutzlast, anbieter.privJwk);
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(JSON.stringify({ providerCredentialJws, modulSignaturJws }), d, OPTS);
+  const r = await V.modulEinlassenGeprueft(JSON.stringify(await vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, SENTINEL_PRIVATE_JWK)), d, OPTS);
   assert.equal(r.angenommen, true, 'Vorbedingung: das signierte Modul wird eingelassen: ' + r.grund);
   return { d, anbieter };
 }
@@ -74,13 +75,20 @@ for (const [fach, bau] of [['logikModule', logikModul], ['textsatzModule', texts
   });
 }
 
-test('[Ladeprüfung·Rot-Beweis] selbst gesetztes ungeprueft:false, pruefstufe, anbieterIdGeprueft ohne Beleg: kein Vertrauen', async () => {
-  const { V } = ladeKern();
-  const d = V.leeresDepot();
-  d.logikModule = [Object.assign(logikModul(), { ungeprueft: false, pruefstufe: 'intern', anbieterIdGeprueft: 'vivodepot', signiert: true })];
-  await V._depotModuleBelegPruefen(d, true, OPTS);
-  assert.equal(V.modulBelegGeprueft(d.logikModule[0]), null);
-});
+// Abdeckung der Ladeprüfung je Produkt (08.11.2026): in allen vier Produkten, je Fach; ein selbst erklärtes „signiert“ zählt als unsigniert.
+// Öffentlich gehen nur die zwei Privat-Produkte hinaus; ein Produkt, das dieser Baum nicht baut, wird nicht geprüft.
+const baubar = (slug) => require('../tools/lib/vier-produkte.js').PRODUKTE.some((p) => p.slug === slug);
+for (const produkt of ['privat-de', 'privat-en', 'pro-de', 'pro-en'].filter((p) => baubar(p))) {
+  for (const [fach, bau] of [['logikModule', logikModul], ['textsatzModule', textsatzModul], ['formatModule', formatModul]]) {
+    test('[Ladeprüfung·Rot-Beweis] ' + produkt + ' · ' + fach + ': selbst gesetztes ungeprueft:false, pruefstufe, anbieterIdGeprueft, signiert ohne Beleg: kein Vertrauen', async () => {
+      const { V } = ladeKern({ produkt });
+      const d = V.leeresDepot();
+      d[fach] = [Object.assign(bau(), { ungeprueft: false, pruefstufe: 'intern', anbieterIdGeprueft: 'vivodepot', signiert: true })];
+      await V._depotModuleBelegPruefen(d, true, OPTS);
+      assert.equal(V.modulBelegGeprueft(d[fach][0]), null);
+    });
+  }
+}
 
 test('[Ladeprüfung·Rot-Beweis] ein echter Beleg im falschen Fach (signiertes Sprachmodul im Fach der Logikmodule): kein Vertrauen', async () => {
   const { V } = ladeKern();

@@ -19,6 +19,7 @@
    keine Aussage über Vertrauen. Sie verhindert genau eine Sache: dass zwei
    verschiedene Herkünfte still zu einer werden.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -33,11 +34,11 @@ function textsatz(sprache, version, anbieterId, text) {
   return m;
 }
 
-test('[A437·Rot-Beweis] zwei Anbieter, dieselbe Sprachkennung: sie überschreiben einander NICHT mehr', () => {
+test('[A437·Rot-Beweis] zwei Anbieter, dieselbe Sprachkennung: sie überschreiben einander NICHT mehr', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  const a = V.modulEinlassen(textsatz('hu-HU', 1, 'kammer-a', 'Text von A'), d);
-  const b = V.modulEinlassen(textsatz('hu-HU', 5, 'kammer-b', 'Text von B'), d);
+  const a = (await einlassenSigniert(V, textsatz('hu-HU', 1, 'kammer-a', 'Text von A'), d));
+  const b = (await einlassenSigniert(V, textsatz('hu-HU', 5, 'kammer-b', 'Text von B'), d));
   assert.equal(a.angenommen, true, 'das erste Modul kommt an');
   assert.equal(b.angenommen, true, 'das zweite auch — es ist ein anderer Anbieter');
   /* ROT VOR A437: `textsatzModulEinbetten` verglich allein `sprache`. Das zweite Modul hatte
@@ -47,42 +48,42 @@ test('[A437·Rot-Beweis] zwei Anbieter, dieselbe Sprachkennung: sie überschreib
   assert.deepEqual(d.textsatzModule.map((m) => m.anbieterId), ['kammer-a', 'kammer-b']);
 });
 
-test('[A437] derselbe Anbieter, höhere Fassung: ersetzt weiterhin — die Aktualisierung bleibt', () => {
+test('[A437] derselbe Anbieter, höhere Fassung: ersetzt weiterhin — die Aktualisierung bleibt', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  V.modulEinlassen(textsatz('hu-HU', 1, 'kammer-a', 'alt'), d);
-  const zweite = V.modulEinlassen(textsatz('hu-HU', 2, 'kammer-a', 'neu'), d);
+  (await einlassenSigniert(V, textsatz('hu-HU', 1, 'kammer-a', 'alt'), d));
+  const zweite = (await einlassenSigniert(V, textsatz('hu-HU', 2, 'kammer-a', 'neu'), d));
   assert.equal(zweite.fassung, 'aktualisiert');
   assert.equal(d.textsatzModule.length, 1, 'eine Fassung, nicht zwei');
   assert.equal(d.textsatzModule[0].texte[KENNUNG], 'neu');
 });
 
-test('[A437] derselbe Anbieter, niedrigere Fassung: kein Rückschritt — unverändert', () => {
+test('[A437] derselbe Anbieter, niedrigere Fassung: kein Rückschritt — unverändert', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  V.modulEinlassen(textsatz('hu-HU', 5, 'kammer-a', 'neu'), d);
-  const zurueck = V.modulEinlassen(textsatz('hu-HU', 2, 'kammer-a', 'alt'), d);
+  (await einlassenSigniert(V, textsatz('hu-HU', 5, 'kammer-a', 'neu'), d));
+  const zurueck = (await einlassenSigniert(V, textsatz('hu-HU', 2, 'kammer-a', 'alt'), d));
   assert.equal(zurueck.angenommen, false);
   assert.equal(zurueck.grund, 'aeltere-fassung');
   assert.equal(d.textsatzModule[0].texte[KENNUNG], 'neu');
 });
 
-test('[A437] zwei Module OHNE Kennung ersetzen einander weiterhin — der Bestand bleibt, wie er war', () => {
+test('[A437] zwei Module OHNE Kennung ersetzen einander weiterhin — der Bestand bleibt, wie er war', async () => {
   /* Ein Modul ohne Anbieter-Kennung ersetzt nur ein anderes ohne. Sonst hätte dieser Zug jedes
      bestehende, selbst eingelassene Modul in ein zweites daneben verwandelt. */
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  V.modulEinlassen(textsatz('hu-HU', 1, null, 'erst'), d);
-  V.modulEinlassen(textsatz('hu-HU', 2, null, 'dann'), d);
+  (await einlassenSigniert(V, textsatz('hu-HU', 1, null, 'erst'), d));
+  (await einlassenSigniert(V, textsatz('hu-HU', 2, null, 'dann'), d));
   assert.equal(d.textsatzModule.length, 1);
   assert.equal(d.textsatzModule[0].texte[KENNUNG], 'dann');
 });
 
-test('[A437] die Kennung ist getrimmt und klein — „Kammer" und „kammer" sind EIN Anbieter', () => {
+test('[A437] die Kennung ist getrimmt und klein — „Kammer" und „kammer" sind EIN Anbieter', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  V.modulEinlassen(textsatz('hu-HU', 1, 'Kammer-A', 'erst'), d);
-  V.modulEinlassen(textsatz('hu-HU', 2, '  kammer-a  ', 'dann'), d);
+  (await einlassenSigniert(V, textsatz('hu-HU', 1, 'Kammer-A', 'erst'), d));
+  (await einlassenSigniert(V, textsatz('hu-HU', 2, '  kammer-a  ', 'dann'), d));
   assert.equal(d.textsatzModule.length, 1, 'sonst wären Schreibweisen zwei Anbieter');
   assert.equal(d.textsatzModule[0].texte[KENNUNG], 'dann');
   assert.equal(V._modulAnbieterKennung({ anbieterId: '  Kammer-A ' }), 'kammer-a');

@@ -34,23 +34,28 @@ const NUR_CHIFFRAT = [
      Präfix ist seit Zug 2 über `_dateiNamePraefix()` markenabhängig (`_dateiNamePraefix() +
      '-Sub_' + ...`), das feste, verbleibende Suffix ist `'-Sub_'` allein. Drei Aufrufstellen,
      alle derselbe Sub-Depot-Blackbox — geprüft, kommt sonst nirgends im Kern vor. */
-  { marker: "'-Sub_'",                    pfad: 'Sub-Depot-Blackbox — versiegelter Umschlag verbatim' },
+  { marker: "_dateinameWort('dateinameSub') + '_' + datum", pfad: 'Sub-Depot-Blackbox — versiegelter Umschlag verbatim' },
   { marker: "'application/jose'",          pfad: 'SHL-JWE — verschlüsselt, kein Auto-Upload' },
   /* Kette, Auftrag 8 (20.08.2026): die Antwort auf eine Anfrage. Der Marker ist der
      Dateiname-Präfix des EINEN Ausgabewegs (`_anfrageAntwortSchreiben`) — er kommt genau
      dort vor und nirgends sonst, und er verschwindet, wenn der Weg entfällt oder ersetzt
      wird. Der Umschlag selbst trägt jeden Feldwert in `ct` (AES-256-GCM).
      (10.09.2026): der Präfix ist seit Zug 2 über `_dateiNamePraefix()` markenabhängig
-     (`_dateiNamePraefix() + '_Antwort_' + ...`) — das feste, verbleibende Suffix ist
-     `'_Antwort_'` allein, geprüft einmalig im Kern. */
-  { marker: "'_Antwort_'",                pfad: 'Antwort auf eine Anfrage — AES-256-GCM, Feldwerte nur im ct' },
+     (`_dateiNamePraefix() + '_' + _dateinameWort('dateinameAntwort') + ...`) — das feste, verbleibende Stück ist
+     der Aufruf mit der Kurzkennung allein, geprüft einmalig im Kern. */
+  { marker: "_dateinameWort('dateinameAntwort') + '_' + heuteLokal() + '_' + _antwortDateinameKennung(jwe)", pfad: 'Antwort auf eine Anfrage — AES-256-GCM, Feldwerte nur im ct' },
   /* Empfängerkreise (U2-ADR-156, 21.08.2026): der Ausschnitt für einen Empfänger. Der Marker ist
      der Dateiname-Präfix des EINEN Ausgabewegs (`empfaengerDateiname`). Die Datei ist eine
      REGULÄRE v4-Depot-Datei — jeder Feldwert liegt in einer eigenen AES-GCM-Einheit, im Klartext
      stehen nur Krypto-Parameter und die neutrale Fachkennung. Sie geht durch denselben
      Schreibweg (`_zerfallSchreiben`) wie das Depot selbst; ein Klartext-Feld gäbe es dort nur,
      wenn es das Depot selbst hätte. */
-  { marker: "'vivodepot-fuer-'",          pfad: 'Empfänger-Ausschnitt — reguläre v4-Datei, Werte nur in den Einheiten' },
+  { marker: "'vivodepot-' + _dateinameWort('dateinamefuer')", pfad: 'Empfänger-Ausschnitt — reguläre v4-Datei, Werte nur in den Einheiten' },
+  /* Sub-Depot selbst (01.12.2026): `_subSelbstDateiSichern` gibt seit dem Sub-Depot-Wagen qr8 über die gemeinsame Senke aus (vorher ein
+     eigener Download-Anker, darum nicht gezählt). Seine drei Aufrufer geben je eine Depot-Datei aus einem versiegelten Umschlag aus
+     (`depotDateiAusUmschlag`: der geöffnete unverändert, nach Widerspruch oder Passwortwechsel neu verschlüsselt); die Werte liegen nur
+     im Chiffrat. Der Marker ist die Definition des einen Ausgabewegs. */
+  { marker: 'function _subSelbstDateiSichern(', pfad: 'Sub-Depot selbst — Depot-Datei aus dem versiegelten Umschlag' },
 ];
 // Erlaubte Klartext-Pfade (A2 entschieden: Feld-Grenze bzw. Two-Step): FHIR-IPS, Registry-Export,
 // Notfallkarte-PDF, DOCX, Bereichs-PDF, Voll-Depot-PDF, Situations-PDF, Mappe-Original-Durchreiche,
@@ -132,7 +137,29 @@ const NUR_CHIFFRAT = [
 // 24 → 25 am 20.11.2026: `antwortPdfAusgeben` — die Antwort als PDF an die Stelle. Es trägt genau die Angaben der Antwort (ds.felder)
 // und als Anhang den Klartext, der verschlüsselt hinausging; die Person wählt es ausdrücklich, die Wahl sagt „nicht verschlüsselt“.
 // Probe: tests/mit-modul/antwort-sterbefall-pdf.test.js [Sterbefall-PDF·Anhang·Rot-Beweis], tests/anfrage-antwort-als-pdf.test.js.
-const ERLAUBTE_KLARTEXT_ANZAHL = 25;
+// 25 → 26 am 27.11.2026 (U2-ADR-412, Patientenkurzakte auch als PDF; auf den Zug neu aufgesetzt, vorher 23 → 24 am 11.11.2026): `ipsPdfAusgeben` — das PDF zum FHIR-IPS-Auszug, im selben
+// Lauf wie die JSON-Datei. Dieselbe Feld-Grenze: das Modell liest allein das fertige Bündel (ipsPdfModell), der Anhang ist dieses
+// Bündel. Kein Geheimnis, kein Schlüssel, keine neue Feld-Grenze; eine Weitergabe über mitVereinbarung wie die JSON-Datei.
+// Probe: tests/ips-pdf-zwilling.test.js.
+// 26 → 28 am 28.11.2026 (Gesprächsblatt auf allen drei Wegen): `gespraechsblattHerausgeben` (der FHIR R4 Questionnaire) und
+// `gespraechsblattPdfAusgeben` (das PDF, der Questionnaire als Anhang). Dieselbe Feld-Grenze wie das gedruckte Blatt: beide lesen allein
+// das Modell (gespraechsblattModell), eine sensible Angabe nur mit Freigabe für dieses Blatt. Kein Geheimnis, kein Schlüssel; eine
+// Weitergabe über mitVereinbarung wie der Druck. Probe: tests/gespraechsblatt-drei-wege.test.js.
+// 28 → 29 am 28.11.2026 (Widerruf auf allen drei Wegen, Wort der Abstimmung „Widerruf-Datensatz“): `uebergabeWiderrufHerausgeben` gibt
+// den Einwilligungs-Datensatz (JSON-LD nach dem W3C-DPV-Leitfaden zu ISO/IEC TS 27560) als Datei aus; das PDF blieb ein Aufrufer
+// (`uebergabeWiderrufPdfErzeugen`, der Weg „Als PDF“). Dieselben Angaben wie der bisherige Beleg: Empfänger, Zweck, Umfang, Kennung, Zeitpunkte;
+// kein Geheimnis, kein Schlüssel. Probe: tests/widerruf-drei-wege.test.js.
+// 29 → 30 am 30.11.2026 (Kontakte und Termine auf allen drei Wegen, auf den Kopf neu aufgesetzt): `_formatPdfAusgeben` — das PDF eines
+// Registry-Formats (vCard der Menschen, ICS), die fertige Datei byte-gleich als Anhang. Dieselbe Feld-Grenze wie die Datei: dieselbe
+// Auswahl (ohne „Privat“-Kontakte), gerufen aus der Ausgabewahl von _formatExportDownload innerhalb von mitVereinbarung. Kein Geheimnis,
+// kein Schlüssel. Probe: tests/format-pdf-vcard-ics.test.js [vCard·PDF·Rot-Beweis].
+// 30 → 31 am 30.11.2026 (Inventur-Nachzug, auf den Kopf neu aufgesetzt): `flowSituationJson` — das Situationsblatt als eigene Datei. Inhalt wie das PDF daneben (situationModell: sensible Felder nur mit
+// Freigabe), unter derselben Vereinbarung `situation-pdf` und mit derselben Nachfrage; der Name trägt Titel und Datum, keinen Namen.
+// 31 → 33 am 30.11.2026 (Notfall-Ausgabe auf allen drei Wegen): `flowNotfallAusgeben` mit zwei Aufrufen — das FHIR-IPS der Notfallkarte
+// (notfallIpsBundle) und die vCard 4.0 der Notfallkontakte. Dieselbe Feld-Grenze wie die Karte: das IPS trägt allein die Zeilen von
+// notfallKernModell (Schalter der Person, Vorgabe, Rücknahme), die vCard allein die Kontakte, die der offene QR schon zeigt. Kein Geheimnis,
+// kein Schlüssel; lokal erzeugt, geht nie automatisch hinaus. Probe: tests/notfall-ausgabe-drei-wege.test.js und die Probe zur benannten Person der Organspende.
+const ERLAUBTE_KLARTEXT_ANZAHL = 33;
 
 test('[Klausel] Bindung an ' + ADR + ' über das Fundament', () => {
   bindungPruefen(ADR, HERKUNFT, PRUEFUNGEN, __filename);

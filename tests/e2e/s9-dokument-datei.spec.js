@@ -14,7 +14,7 @@
    einem bereits geöffneten Dokument-Overlay.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 // Bekannt-folgenlose Browser-Hinweise (dasselbe Muster wie 00-smoke.spec.js): die Meta-CSP-
 // Direktive 'frame-ancestors' wirkt nur als echter HTTP-Header, file:// hat keine Header — kein
@@ -42,9 +42,10 @@ test('S9: Als PDF sichern erzeugt einen echten Download mit PDF-Inhalt', async (
   await expect(page.locator('#pv-dok-overlay')).toBeVisible();
   await expect(page.locator('#pv-dok-als-pdf')).toBeVisible();
 
+  // v908: die Zweckfrage steht zwischen Klick und Datei; „Zum Aufbewahren“ (#m-ok) bettet die Datenfassung ein.
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.click('#pv-dok-als-pdf'),
+    (async () => { await page.click('#pv-dok-als-pdf'); await page.waitForSelector('[data-pdf-zweck]', { state: 'visible' }); await page.click('#m-ok'); })(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^Vivodepot_Patientenverfuegung_\d{4}-\d{2}-\d{2}\.pdf$/);
   const pfad = await download.path();
@@ -84,7 +85,7 @@ test('S9: kein Konsolenfehler beim Öffnen und Nutzen beider Wege (PDF/Mappe —
   await page.evaluate(() => window.__vdOeffentlich.dokumentOeffnen('patientenverfuegung'));
   await expect(page.locator('#pv-dok-overlay')).toBeVisible();
 
-  await Promise.all([page.waitForEvent('download'), page.click('#pv-dok-als-pdf')]);
+  await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#pv-dok-als-pdf'); await page.waitForSelector('[data-pdf-zweck]', { state: 'visible' }); await page.click('#m-ok'); })()]);
   await page.click('#pv-dok-in-mappe');
   await page.waitForFunction(() => (window.__vdOeffentlich.ankerDaten().mappe || []).length > 0);
 

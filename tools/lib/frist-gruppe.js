@@ -60,9 +60,9 @@ function laeuferImBaum(wurzel, { prozesse = prozesseLesen(), eigen = process.pid
   });
 }
 
-/** Die Hülle als Befehl für spawnSync. */
+/** Die Hülle als Befehl für spawnSync. Sie startet selbst ohne Sparkplug: auch sie endet mit process.exit (Verklemmung im V8-Baseline-Übersetzer beim Beenden). */
 function huelle(befehl, args, fristMs, gnadeMs = GNADE_MS) {
-  return { befehl: process.execPath, args: [__filename, String(fristMs), String(gnadeMs), '--', befehl, ...args] };
+  return { befehl: process.execPath, args: ['--no-sparkplug', __filename, String(fristMs), String(gnadeMs), '--', befehl, ...args] };
 }
 
 function huelleFahren(argv) {

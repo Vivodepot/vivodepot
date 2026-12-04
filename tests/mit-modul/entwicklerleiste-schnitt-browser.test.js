@@ -22,14 +22,14 @@ function bauen(slug, extra = {}) {
 }
 const aufraeumen = (ordner) => fs.rmSync(ordner, { recursive: true, force: true });
 
-async function leisteImBrowser(url, { anfangen }) {
+async function leisteImBrowser(url, { anfangen, grenze = 15000 }) {
   const browser = await chromium.launch(require('../../tools/lib/netz-sperre.js').mitSperre());
   try {
     const seite = await browser.newPage();
     const fehler = [];
     seite.on('pageerror', (e) => fehler.push(String(e.message)));
-    await seite.goto(url);
-    await seite.waitForSelector('#w-anfangen', { timeout: 15000 });
+    await seite.goto(url, { timeout: grenze });
+    await seite.waitForSelector('#w-anfangen', { timeout: grenze });
     if (anfangen) { await seite.click('#w-anfangen'); await seite.waitForTimeout(1200); }
     const b = await seite.evaluate(() => {
       const l = document.querySelector('.dev-leiste');
@@ -60,7 +60,9 @@ test('[Entwicklerleiste·Positivkontrolle·Browser] Test-Back mit ?dev=1 zeigt d
 });
 
 test('[Entwicklerleiste·Positivkontrolle·Browser] der Kern mit ?dev=1 zeigt die Leiste', async () => {
-  const b = await leisteImBrowser('file://' + KERN + '?dev=1', { anfangen: false });
+  /* Der rohe Kern lädt seine Module einzeln; im Volllauf auf dem Air riss er die 15 s (28.11.2026: 15,47 s). Die Grenze ist das
+     Dreifache der Messung; geprüft wird dasselbe. */
+  const b = await leisteImBrowser('file://' + KERN + '?dev=1', { anfangen: false, grenze: 45000 });
   assert.equal(b.inline, 'inline-flex', 'die ?dev=1-Weiche hat die Leiste eingeblendet');
   assert.notEqual(b.anzeige, 'none');
 });

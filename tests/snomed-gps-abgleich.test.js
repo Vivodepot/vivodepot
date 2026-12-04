@@ -7,12 +7,15 @@
    jede freigegebene Kennung im Repo trägt `gps: { release, aktiv: true }`.
    ROT-BEWEIS: eine inaktive, eine fehlende Kennung, ein abweichender Begriff,
    ein fehlendes gps-Feld; ein unlesbarer Release endet mit 2, nie grün.
+   CODELISTE (--liste, 02.12.2026): quellBegriff je Kennung gleich dem US Preferred Term; --schreiben übernimmt ihn,
+   die eigene Anzeige bleibt, bei fehlender oder inaktiver Kennung wird nichts geschrieben. ROT-BEWEIS: anderer
+   Begriff, inaktiv, fehlend; ein Abgleich gegen den FSN statt des Preferred Term fällt auf.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { releaseTabelle, releaseAusName, abgleich, main } = require('../tools/snomed-gps-abgleich.js');
+const { releaseTabelle, releaseAusName, abgleich, listeAbgleich, listeSchreiben, main } = require('../tools/snomed-gps-abgleich.js');
 
 const REPO = path.join(__dirname, '..');
 const FIX = path.join(__dirname, 'fixtures', 'snomed-gps-abgleich');
@@ -58,4 +61,35 @@ test('[SNOMED·GPS-Abgleich·FSN] mit begriffArt fsn gilt der FSN — und nur er
   assert.deepEqual(abgleich({ freigabe: frei('Erfundenes Konzept A (finding)'), offen: null, tabelle, release: '20990101' }).befund, []);
   const { befund } = abgleich({ freigabe: frei('Erfundenes Konzept A'), offen: null, tabelle, release: '20990101' });
   assert.deepEqual(befund, ['1000000001: begriff „Erfundenes Konzept A" ist nicht der FSN „Erfundenes Konzept A (finding)"']);
+});
+
+/* Codeliste (--liste). */
+const LISTE = JSON.parse(fs.readFileSync(path.join(FIX, 'codeliste.json'), 'utf8'));
+const listeMit = (daten) => ({ ...LISTE, daten: daten.map((e) => ({ ...e })) });
+
+test('[SNOMED·GPS-Abgleich·Liste] ohne Argument grün gegen die Fixture, jede Kennung aktiv, quellBegriff = Preferred Term', () => {
+  const leise = console.log; console.log = () => {};
+  try { assert.equal(main(['--liste']), 0); } finally { console.log = leise; }
+  assert.deepEqual(listeAbgleich({ liste: LISTE, tabelle, release: '20990101' }).befund, []);
+});
+
+test('[SNOMED·GPS-Abgleich·Liste·Schreiben] übernimmt den Preferred Term, die eigene Anzeige bleibt; bei Lücke nichts', () => {
+  const liste = listeMit([{ code: '1000000002', quellBegriff: 'alt', anzeigeName: 'Eigene Anzeige B' }]);
+  assert.deepEqual(listeSchreiben({ liste, tabelle }).daten, [{ code: '1000000002', quellBegriff: 'Erfundenes Konzept B', anzeigeName: 'Eigene Anzeige B' }]);
+  const inaktiv = listeMit([{ code: '1000000003', quellBegriff: 'alt', anzeigeName: 'C' }]);
+  assert.throws(() => listeSchreiben({ liste: inaktiv, tabelle }), /nicht geschrieben: 1000000003/);
+  assert.equal(inaktiv.daten[0].quellBegriff, 'alt');
+});
+
+test('[SNOMED·GPS-Abgleich·Liste·Rot-Beweis] anderer Begriff, inaktiv, fehlend; der FSN statt des Preferred Term fällt auf', () => {
+  const liste = listeMit([
+    { code: '1000000001', quellBegriff: 'Erfundenes Konzept A (finding)', anzeigeName: 'A' },
+    { code: '1000000003', quellBegriff: 'Erfundenes Konzept C', anzeigeName: 'C' },
+    { code: FEHLT, quellBegriff: 'Gibt es nicht', anzeigeName: 'X' },
+  ]);
+  assert.deepEqual(listeAbgleich({ liste, tabelle, release: '20990101' }).befund, [
+    '1000000001: quellBegriff „Erfundenes Konzept A (finding)" ist nicht der US Preferred Term „Erfundenes Konzept A"',
+    '1000000003: im GPS 20990101 INAKTIV',
+    FEHLT + ': nicht im GPS 20990101',
+  ]);
 });

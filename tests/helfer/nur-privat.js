@@ -29,7 +29,13 @@ const BESTAND = 'misst den ganzen privaten Bestand gegen eine Grundlinie';
 const ZUSCHNITT = 'prüft eine erzeugte Datei, deren Stempel der Zuschnitt durch die Fassung ersetzt';
 const VORLAGEN = 'braucht zurückgehaltene Vorlagen (Klassen A bis C); öffentlich greift ihr erfundenes Gegenstück (je Name gemessen, privat geführt)';
 const MARKE = path.join('tools', 'befund-ratsche.json');
-const DECKEL = 98;   // 95 → 98 am 14.11.2026 (Wort der Gegenlesung, öffentlicher Probelauf 4cab66216): gestaltung-definition (ZUSCHNITT), proben-commits-im-kanon (GIT), sprachluecken-ratsche (BESTAND).
+const DECKEL = 108;   // 107 → 108 am 02.12.2026 (Entscheid je Eintrag, öffentlicher Probelauf 6ac8): pro-p03-abstand, der Rot-Beweis am Pro-Produkt, BESTAND.
+                     // 103 → 107 am 01.12.2026 (Entscheid je Eintrag): mitschrift-ersatz-leer-traegt-definition (der echte Weg über eine Pro-Datei),
+                     //   lese-app-ersetzte-bereiche, lese-app-sprache-seitenleiste und lese-app-anlass-sprache (die Pro-Fälle), BESTAND.
+                     // 100 → 103 am 30.11.2026 (Entscheid je Eintrag, 30.11.2026, W1): pro-anordnung-stufe2, pro-betrieb-teilung-umzug, pro-stufe2-b01-b02-p24, BESTAND.
+                     // 99 → 100 am 30.11.2026 (Wort der Gegenlesung je Eintrag): datum-eine-regel-je-sprache (pro-en), BESTAND.
+                     // 98 → 99 am 30.11.2026 (Wort der Gegenlesung je Eintrag): dokumentmodul-datensatz-rundweg (Bank-Auszug Pro), BESTAND.
+                     // 95 → 98 am 14.11.2026 (Wort der Gegenlesung, öffentlicher Probelauf 4cab66216): gestaltung-definition (ZUSCHNITT), proben-commits-im-kanon (GIT), sprachluecken-ratsche (BESTAND).
                      // 96 → 95 am 09.11.2026 (Verschärfung): die öffentliche .gitignore steht, die Merkdatei-Probe läuft auch öffentlich. 95 → 96 am 09.11.2026 (Wort der Gegenlesung): weckung-beim-schreiben, BESTAND. 94 → 95: katalog-statt-anzeige-index, BESTAND (öffentlich nur zwei Privat-Produkte).
                      // 93 → 94 am 07.11.2026 (Wort der Gegenlesung, öffentlicher Probelauf 9be434288): shl-einmaligkeit-zusage, nur der Rot-Beweis;
                      //   er holt den Stand vor dem Fix über git log -S aus der privaten Geschichte (GIT), öffentlich hat der Klon einen Commit.
@@ -403,6 +409,8 @@ const NUR_PRIVAT = {
   // öffnet pro-de und pro-en; öffentlich gehen nur die zwei Privat-Produkte hinaus
   "tests/haustiere-eigener-bereich.test.js": { grund: BESTAND, tests: [
     "[Tiere·Pro] ein Pro-Depot mit Tieren von heute findet sie unter pets, ohne Verlust (DE und EN); Privat wie bisher",
+    "[Tiere·Pro·Rundweg] altes Pro-Depot mit Tieren: nach Öffnen und nach zweitem Speichern und Öffnen sichtbar, am neuen Ort und in der Ausgabe",
+    "[Tiere·Pro·Rundweg·Rot-Beweis] ohne Speichern und Öffnen (kein Umzug, nichts geweckt) fehlen Ablage, Anzeige und Ausgabe",
   ] },
   // verlangt alle vier Produkte; öffentlich gehen nur die zwei Privat-Produkte hinaus
   "tests/staatsangehoerigkeit-rechtsraum.test.js": { grund: BESTAND, tests: [
@@ -422,6 +430,65 @@ const NUR_PRIVAT = {
   ] },
   // 27.10.2026 (Wort der Gegenlesung, öffentlicher Lauf v955): Proben seit v952, die die Pro-Produkte bauen.
   // baut pro-de und pro-en; öffentlich gehen nur die zwei Privat-Produkte hinaus
+  // 30.11.2026 (Entscheid je Eintrag, W1): Stapel-2-Proben, die die Pro-Produkte bauen oder die Pro-Vorlagen lesen; öffentlich gehen nur die zwei Privat-Produkte hinaus.
+  "tests/pro-anordnung-stufe2.test.js": { grund: BESTAND, tests: [
+    "[P11·pro-de] „Vollmachten“ trägt kein Regal der Auszüge mehr",
+    "[P11·pro-de] der Eintrag „Auszüge und Vorlagen“ steht unter „Austausch und Überblick“ und zeigt dieselben Karten, die sich öffnen",
+    "[P11·pro-de] die Suche findet jede Vorlage weiter",
+    "[P14·pro-de] leeres Depot: oben keine Zeile „nicht hinterlegt“, darunter „Noch offen“ mit der richtigen Zahl",
+    "[P14·pro-de] eine gefüllte Angabe steht oben und zählt nicht mehr als offen",
+    "[P15·pro-de] Nachfolge: erst die Übergabe, „Im Todesfall“ danach als eigener Abschnitt",
+    "[P23·pro-de] „Nicht zu benachrichtigende Personen“ steht am Ende der Gruppe, mit Hinweis",
+    "[P25·pro-de] die Gruppe „Ihre persönliche Vorsorge“ trägt Satz und Ablageort der Vorsorgevollmacht",
+    "[P11·pro-en] „Vollmachten“ trägt kein Regal der Auszüge mehr",
+    "[P11·pro-en] der Eintrag „Extracts and templates“ steht unter „Austausch und Überblick“ und zeigt dieselben Karten, die sich öffnen",
+    "[P11·pro-en] die Suche findet jede Vorlage weiter",
+    "[P14·pro-en] leeres Depot: oben keine Zeile „nicht hinterlegt“, darunter „Noch offen“ mit der richtigen Zahl",
+    "[P14·pro-en] eine gefüllte Angabe steht oben und zählt nicht mehr als offen",
+    "[P15·pro-en] Nachfolge: erst die Übergabe, „In the event of death“ danach als eigener Abschnitt",
+    "[P23·pro-en] „Nicht zu benachrichtigende Personen“ steht am Ende der Gruppe, mit Hinweis",
+    "[P25·pro-en] die Gruppe „Your personal arrangements“ trägt Satz und Ablageort der Vorsorgevollmacht",
+  ] },
+  "tests/pro-betrieb-teilung-umzug.test.js": { grund: BESTAND, tests: [
+    "[Betrieb-Teilung·Rundweg·Pro·Passwort] Pro-Kern: ein 104er-Depot speichern und mit Passwort öffnen; jeder Wert genau einmal in sektoren am Ziel",
+    "[Betrieb-Teilung·Rundweg·Pro·Code] Pro-Kern: dasselbe Depot mit dem Wiederherstellungs-Code geöffnet",
+    "[Betrieb-Teilung·Rundweg·Pro·Sicherung] eine Sicherung von vor dem Umzug, eingespielt in einen Kern mit offenem neuem Depot",
+    "[Betrieb-Teilung·Konflikt·verschieden] Pro-Kern: der abweichende alte Wert bleibt erhalten und steht sichtbar im alten Bereich",
+    "[Betrieb-Teilung·Anzeige·Pro] ein altes Depot gespeichert und wieder geöffnet: jeder der 52 Werte steht sichtbar am neuen Ort, nicht mehr am alten",
+    "[Betrieb-Teilung·Anzeige·Pro·Rot-Beweis] ohne Speichern und Öffnen (kein Umzug) fehlt der Wert am neuen Ort",
+    "[Betrieb-Teilung·Anzeige·Prüftext] kein Prüftext steckt in einem anderen, ein Abgleich mit includes trifft nur seinen eigenen Wert",
+    "[Betrieb-Teilung·Zweiter-Rundweg·Pro] nach dem Umzug noch einmal gespeichert und geöffnet: jeder der 52 Werte steht am neuen Ort, nicht am alten",
+    "[Betrieb-Teilung·Zweiter-Rundweg·Pro·Rot-Beweis] ohne Speichern und Öffnen (kein Umzug) fehlt der Wert am neuen Ort",
+    "[Betrieb-Teilung·Ausgabe·Pro] der Datensatz-Export und das PDF-Modell tragen jeden der 52 Werte unter dem neuen Bereich, auch nach dem zweiten Öffnen",
+    "[Betrieb-Teilung·Ausgabe·Pro·Rot-Beweis] ohne Speichern und Öffnen (kein Umzug) fehlt der Wert in Datensatz und PDF-Modell unter dem neuen Bereich",
+  ] },
+  "tests/pro-stufe2-b01-b02-p24.test.js": { grund: BESTAND, tests: [
+    "[B01·pro-de] die Ansicht beginnt mit dem Betrieb; die persönliche Karte steht danach unter „Für Sie persönlich“",
+    "[B01·pro-de] ohne persönliche Angaben fehlen Abschnitt und Kartenknopf; leere Betriebsangaben stehen als „nicht hinterlegt“ da",
+    "[B01·pro-de·Wächter] die Ansicht und der Kartenknopf nennen in Pro weder „Notfall“ noch „Ausfall“",
+    "[B01·pro-en] die Ansicht beginnt mit dem Betrieb; die persönliche Karte steht danach unter „For you personally“",
+    "[B01·pro-en] ohne persönliche Angaben fehlen Abschnitt und Kartenknopf; leere Betriebsangaben stehen als „nicht hinterlegt“ da",
+    "[B01·pro-en·Wächter] die Ansicht und der Kartenknopf nennen in Pro weder „Notfall“ noch „Ausfall“",
+    "[B01·Rot-Beweis] ohne die Betriebs-Seite (alte Ansicht) fehlen Vertretung und Schlüssel; mit Pro-Titel fällt die Probe",
+    "[B02·pro-de] die Fristen des Betriebs stehen in den Prüfterminen, die eigene Verfügung der Inhaberin unter „Für Sie persönlich“",
+    "[B02·pro-de] eine Zeile aus einer Liste hat keinen toten „geprüft“-Knopf, und „Ansehen“ springt in ihren Bereich",
+    "[B02·pro-en] die Fristen des Betriebs stehen in den Prüfterminen, die eigene Verfügung der Inhaberin unter „For you personally“",
+    "[B02·pro-en] eine Zeile aus einer Liste hat keinen toten „geprüft“-Knopf, und „Ansehen“ springt in ihren Bereich",
+    "[B02·Ausweis·pro-de·ohne Namen] der Personalausweis steht unter „Für Sie persönlich“ und heißt „Personalausweis“",
+    "[B02·Ausweis·pro-de·mit Katalognamen] der Personalausweis steht unter „Für Sie persönlich“ und heißt „Personalausweis“",
+    "[B02·Ausweis·pro-en·ohne Namen] der Personalausweis steht unter „For you personally“ und heißt „ID card“",
+    "[B02·Ausweis·pro-en·mit Katalognamen] der Personalausweis steht unter „For you personally“ und heißt „ID card“",
+    "[B02·Rot-Beweis·Teilung] ohne die Teilung stehen Betrieb und Verfügung in einer Liste",
+    "[B02·Rot-Beweis·Marke] ohne die Marke an den Unterfeldern kennt Pro keine Frist des Betriebs",
+    "[B02·Marken] jedes Datum-Unterfeld mit Marke in Pro steht in einem Pro-Bereich mit Datumstyp",
+    "[B02·Titel·pro-de] kein Prüftermin-Titel eines Felds mit Frist- oder Ablauf-Marke endet mitten im Satz",
+    "[B02·Titel·pro-en] kein Prüftermin-Titel eines Felds mit Frist- oder Ablauf-Marke endet mitten im Satz",
+    "[Nav·pro-de] die Seitenleiste (und damit das Handy-Menü) trägt „Vertretung auf einen Blick“ direkt unter dem Einstieg, ohne „Notfall“",
+    "[Nav·pro-de] der Punkt ist mit demselben Weg verdrahtet wie „Notfall“ und öffnet die Ansicht „Vertretung auf einen Blick“",
+    "[Nav·pro-en] die Seitenleiste (und damit das Handy-Menü) trägt „Cover at a glance“ direkt unter dem Einstieg, ohne „Notfall“",
+    "[Nav·pro-en] der Punkt ist mit demselben Weg verdrahtet wie „Notfall“ und öffnet die Ansicht „Cover at a glance“",
+    "[Nav·Rot-Beweis] ohne die Bedingung im Kern fehlt der Punkt in Pro",
+  ] },
   "tests/pro-e1-anlaesse.test.js": { grund: BESTAND, tests: [
     "[Pro·E1] pro-de: jeder Block der vier Anlässe trägt Leitfragen",
     "[Pro·E1] pro-de: jedes Feld mit Hinweis steht in einem Anlass",
@@ -476,6 +543,9 @@ const NUR_PRIVAT = {
     "[Weckung·Rot-Beweis] ohne die Weckungen bleibt der Bereich nach Einlesen und Schreiben verborgen",
     "[Weckung·Rot-Beweis] vCard: ohne den Wächter auf den Katalog kommt nichts an",
   ] },
+  "tests/pro-p03-abstand.test.js": { grund: BESTAND, tests: [
+    "[P03-ABSTAND·Rot] ohne Klasse oder ohne Regel fällt die Probe",
+  ] },
   "tests/pro-meldungen-deckung.test.js": { grund: BESTAND, tests: [
     "[Pro·E7] pro-de: eine Gruppe für die Meldungen an alle Stellen, mit Stelle, Anlass, Gemeldet am und Zu melden bis",
     "[Pro·E7·Werterhalt] pro-de: ein eingetragenes Finanzamt steht nach dem Öffnen unverändert unter „Stelle“",
@@ -492,7 +562,7 @@ const NUR_PRIVAT = {
     "[Anfrage·Kennungen·Klasse] keine Nutzer-Ansicht zeigt eine Kennung bereich.feldName als Text",
   ] },
   "tests/b03-prueftermine-en-sprache.test.js": { grund: BESTAND, tests: [
-    "[B03·Gegenprobe] DE-Prüftermine bleiben, wie sie sind: deutscher Monat, tt.mm.jj, Katalogname",
+    "[B03·Gegenprobe] DE-Prüftermine: deutscher Monat, tt.mm.jjjj wie Fuß und Feldwerte, Katalogname",
   ] },
   "tests/bundid-nutzerkonto.test.js": { grund: BESTAND, tests: [
     "BundID heißt Nutzerkonto, nicht Ausweis (textsatz-de-pro-modul.json)",
@@ -551,6 +621,39 @@ const NUR_PRIVAT = {
   ] },
   "tests/pv-baustein-unter-der-frage.test.js": { grund: BESTAND, tests: [
     "[PV·Baustein] keine Frage des Assistenten trägt die Ziffer im Text, in keiner Sprache und keinem Produkt",
+  ] },
+  // 30.11.2026 (Wort der Gegenlesung je Eintrag): der pro-en-Fall baut ein Pro-Produkt; die übrigen Fälle laufen öffentlich weiter.
+  "tests/datum-eine-regel-je-sprache.test.js": { grund: BESTAND, tests: [
+    "[M-DATUM-EN-FUSS] pro-en: Fuß, PDF-Fuß, Prüftermine und Datumsfeld zeigen dieselbe Datumsform",
+  ] },
+  // 30.11.2026 (Wort der Gegenlesung je Eintrag): der Bank-Auszug baut pro-de; die übrigen Rundweg-Tests laufen öffentlich weiter.
+  "tests/dokumentmodul-datensatz-rundweg.test.js": { grund: BESTAND, tests: [
+    "[Rundweg·echt] Bank-Auszug (Pro): die Konten kommen über _zeilen als Zeilen in Depot B an",
+    "[Rundweg·echt] Bank-Auszug (Pro): zwei Konten bei derselben Bank mit derselben Person kommen als zwei an",
+  ] },
+  // 01.12.2026 (Entscheid je Eintrag): der echte Weg legt ein pro-de-Depot an; die übrigen Fälle laufen öffentlich im Privat-Produkt weiter.
+  "tests/mitschrift-ersatz-leer-traegt-definition.test.js": { grund: BESTAND, tests: [
+    "[Mitschrift·Ersatz leer] echter Weg: Pro-Datei mit Wert, im Privat-Produkt gesichert, trägt die Definition",
+  ] },
+  // 01.12.2026 (Entscheid je Eintrag): die Pro-Fälle konfektionieren ein Pro-Produkt; der Privat-Fall läuft öffentlich weiter.
+  "tests/lese-app-ersetzte-bereiche.test.js": { grund: BESTAND, tests: [
+    "[Lese-App·Ersetzt·pro-de] die Mitschrift trägt die ersetzte Menge, die Lese-App zeigt identity und die Pro-Bereiche",
+    "[Lese-App·Ersetzt·pro-en] die Mitschrift trägt die ersetzte Menge, die Lese-App zeigt identity und die Pro-Bereiche",
+    "[Lese-App·Ersetzt] ein Bereich mit Wert bleibt sichtbar: ein Pro-Depot mit Tierwert zeigt Tiere",
+    "[Lese-App·Ersetzt] ein Wert ohne Feld der Definition hält den Bereich sichtbar",
+    "[Lese-App·Ersetzt] eine Altdatei ohne die Angabe zeigt alle Bereiche; fremde Kennungen blenden nichts aus",
+    "[Lese-App·Ersetzt·Rot-Beweis] ohne die Ruhe-Prüfung stehen die zwölf privaten Bereiche wieder in der Seitenleiste",
+  ] },
+  // 01.12.2026 (Entscheid je Eintrag): die Pro-Fälle konfektionieren ein Pro-Produkt; die zwei Privat-Fälle laufen öffentlich weiter.
+  "tests/lese-app-sprache-seitenleiste.test.js": { grund: BESTAND, tests: [
+    "[Lese-App·Sprache·pro-en] Seitenleiste und Seitenkopf nennen jeden Bereich gleich, Kern-Bereiche in der Sprache des Depots; lang folgt",
+    "[Lese-App·Sprache·pro-de] Seitenleiste und Seitenkopf nennen jeden Bereich gleich, Kern-Bereiche in der Sprache des Depots; lang folgt",
+    "[Lese-App·Sprache·Rot-Beweis] mit der alten Zeile (roh s.label) nennt die Seitenleiste in pro-en „Identität & Person“",
+  ] },
+  // 01.12.2026 (Entscheid je Eintrag): der pro-en-Fall und der Rot-Beweis konfektionieren ein Pro-Produkt; die Privat-Fälle laufen öffentlich weiter.
+  "tests/lese-app-anlass-sprache.test.js": { grund: BESTAND, tests: [
+    "[Lese-App·Anlass·Sprache·pro-en] Feld- und Bereichsnamen der Anlass-Seiten englisch",
+    "[Lese-App·Anlass·Sprache·Rot-Beweis] mit der alten Zeile (roh qF.label, qS.label) trägt pro-en wieder „Vorname“",
   ] },
 };
 

@@ -347,7 +347,7 @@ const REISE_2_PETRA = {
       dateiExport: {
         dateinameMuster: /^Vivodepot_Notfallkarte\.pdf$/,
         mindestBytes: 2000,
-        aktion: async (seite) => { await seite.click('#n-karte', { timeout: 5000 }); },
+        aktion: async (seite) => { await seite.click('#n-karte', { timeout: 5000 }); await seite.click('#m-zweit', { timeout: 5000 }); },   // der Ausgang: „Als PDF“
         bekannteFluechtigeWerte: async (seite) => {
           const meta = await seite.evaluate(() => window.__vdOeffentlich.notfallKartenMeta());
           return [meta.datum];
@@ -634,7 +634,8 @@ const REISE_3_ANJA = {
       titel: 'Einstellungen-Modal schließen',
       veraendernd: false,
       aktion: async (seite) => {
-        await seite.click('#m-ok', { timeout: 5000 });
+        // Ein Dialog, dessen einziger Knopf „Schließen“ wäre, zeigt ihn nicht mehr; er schließt über das Kreuz #m-x (Weg des Hauptknopfs).
+        await seite.click('#m-x', { timeout: 5000 });
         await seite.waitForSelector('#einst-kreis-anlegen', { state: 'hidden', timeout: 10000 });
       },
     },

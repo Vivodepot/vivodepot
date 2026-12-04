@@ -64,8 +64,8 @@ test('Bereichs-PDF „Vorsorge & Recht" zeigt ein angelegtes Patientenverfügung
   assert.ok(dokSektion, 'eine Dokumente-&-Prüftermine-Sektion existiert im Bereichs-Modell');
   const zeile = dokSektion.zeilen.find((z) => z.label === 'Patientenverfügung');
   assert.ok(zeile, 'die angelegte Patientenverfügung erscheint als eigene Zeile');
-  assert.equal(zeile.wert, V.STRINGS.dokumentDatumLabel + ': 18.09.26',
-    'Datum menschlich formatiert (datumKurz), derselbe Text wie am Bildschirm');
+  assert.equal(zeile.wert, V.STRINGS.dokumentDatumLabel + ': 18.09.2026',
+    'Datum menschlich formatiert (datumKurzAnzeige, tt.mm.jjjj wie die Prüftermine), derselbe Text wie am Bildschirm');
 });
 
 test('[Sensibel-Gegenprobe] ein als sensibel markiertes Dokument bleibt ohne inklSensibel zurückgehalten', async () => {

@@ -3,7 +3,7 @@
    in einem Depot eine Vorsorgevollmacht-Zeile anlegen, den Erkennungs-Vorschlag erscheinen
    sehen, annehmen. Gegentest: Zeile entfernen, kein Vorschlag mehr. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers');
 
 const KONSOLE_HARMLOS = /Content-Security-Policy|frame-ancestors/i;
 
@@ -90,8 +90,8 @@ test('Gegentest: Zeile wieder entfernen lässt den Vorschlag verschwinden', asyn
   await zeile.locator('[data-eintrag-bearbeiten]').click();
   await page.click('#modal-rueck.an #m-dritt');
   await expect(page.locator('#modal-rueck.an #m-dritt')).toHaveCount(0);
-  await page.waitForSelector('#m-ok');
-  await page.click('#m-ok');   // Bestätigungs-Modal „wirklich entfernen?"
+  await page.waitForSelector('#m-zweit');
+  await page.click('#m-zweit');   // Rückfrage „unumkehrbar“: Entfernen ist der zweite Knopf in Warnfarbe, „Abbrechen“ der Hauptknopf
   await page.waitForFunction(() => !document.querySelector('#modal-rueck.an')).catch(() => {});
 
   await expect(page.locator('[data-doku-erkannt-add="custodianship-declaration"]')).toHaveCount(0);

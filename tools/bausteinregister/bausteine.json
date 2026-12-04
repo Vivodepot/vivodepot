@@ -1,7 +1,7 @@
 {
   "hinweis": "ERZEUGT von tools/bausteinregister-bauen.js aus vivodepot.html (EINLASS_REGISTER) und tools/bausteinregister/beschriftungen.json. Nicht von Hand bearbeiten.",
   "fassung": {
-    "kern": "v1074"
+    "kern": "v1077"
   },
   "lizenz": {
     "spdx": "CC0-1.0",
@@ -35,8 +35,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/textsatz-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/textsatz-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/textsatz-modul/2.json"
       }
     },
     {
@@ -69,8 +69,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/rechtsraum-modul-schema.json",
-        "fassung": 8,
-        "fassungAdresse": "https://vivodepot.de/schemas/rechtsraum-modul/8.json"
+        "fassung": 9,
+        "fassungAdresse": "https://vivodepot.de/schemas/rechtsraum-modul/9.json"
       }
     },
     {
@@ -137,8 +137,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/format-modul-schema.json",
-        "fassung": 8,
-        "fassungAdresse": "https://vivodepot.de/schemas/format-modul/8.json"
+        "fassung": 10,
+        "fassungAdresse": "https://vivodepot.de/schemas/format-modul/10.json"
       }
     },
     {
@@ -154,8 +154,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/bereich-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/bereich-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/bereich-modul/2.json"
       }
     },
     {
@@ -256,8 +256,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/logik-modul-schema.json",
-        "fassung": 2,
-        "fassungAdresse": "https://vivodepot.de/schemas/logik-modul/2.json"
+        "fassung": 3,
+        "fassungAdresse": "https://vivodepot.de/schemas/logik-modul/3.json"
       }
     },
     {

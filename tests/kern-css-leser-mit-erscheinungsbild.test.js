@@ -33,6 +33,7 @@ const POSITIVLISTE = {
   'tools/erzeuger-marken-palette-pruefen.js': 'prüft das Studio, nicht den Kern',
   'tools/erscheinungsbild-modul.js': 'baut das Modul aus den Erscheinungsbild-Quellen selbst (heute.css, stil/*.css)',
   'tools/lib/kern-mit-erscheinungsbild.js': 'ist der Zusammensetzer selbst',
+  'tools/lib/feldregister-seiten.js': 'liest nicht den Kern: die Stilblöcke der eigenen Register-Startseite für deren CSP-Hashes (inlineBloecke) und den Rahmen-Schutz-Block, der im Gerüst bleibt',
 };
 
 function alleJs(ordner) {

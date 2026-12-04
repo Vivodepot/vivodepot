@@ -9,8 +9,8 @@
      • [Bez·d] früher eingelesener Chip: nur ein eigener Dosis-Abschnitt trennt, der Rest des Texts geht nicht verloren;
      • [Bez·e] zweites Einlesen trägt fehlende Angaben nach, legt nichts doppelt an und überschreibt nichts;
      • [Bez·f] die Rückrichtung liest ein fremdes IPS, ein leeres Element ergibt kein Feld;
-     • [PDF] die Klartext-Ausgabe setzt die Felder einzeln, nennt die Dosis einmal und bleibt ohne fremde Dosis;
-     • [W2·…] ein eigener Plan behält nach dem Rundweg über das IPS die Dosis in der Klartext-Ausgabe, eine fremde Dosis bleibt draußen;
+     • [PDF] die Klartext-Ausgabe setzt die Felder einzeln und nennt die Dosis einmal, auch eine fremde (U2-ADR-524, Nachtrag 30.11.);
+     • [W2·…] ein eigener Plan behält nach dem Rundweg über das IPS seine Bezeichnung (Kennzeichen Meta.source), ein fremder Eintrag wird nicht zum eigenen;
      • [Klasse] jede Stelle, die den Namen eines Medikaments ins IPS schreibt, läuft über einen Baustein;
      • [Rot-Beweis] ohne die jeweilige Stelle im Kern fällt die Zusicherung. */
 const { test } = require('node:test');
@@ -47,7 +47,10 @@ async function mitPlan(optionen) {
 const klar = (w) => JSON.parse(JSON.stringify(w));
 const chips = (k) => klar(k.V.getData().sektoren.health.medicationOngoing);
 const bundle = (k) => klar(k.V.fhirIpsBundle(JETZT, { sensibel: true }));
-const statements = (b) => b.entry.map((e) => e.resource).filter((r) => r.resourceType === 'MedicationStatement');
+/* Ein Eintrag mit Darreichungsform oder Wirkstoffen trägt seit der Medikamentenliste eine eigene Medication (medicationReference,
+   tests/ips-medikation-strukturiert.test.js); hier zählt der Begriff, darum wird der Verweis zur Ansicht aufgelöst. */
+const statements = (b) => b.entry.map((e) => e.resource).filter((r) => r.resourceType === 'MedicationStatement')
+  .map((r) => (r.medicationReference ? { ...r, medicationCodeableConcept: b.entry.find((e) => e.fullUrl === r.medicationReference.reference).resource.code } : r));
 const zuName = (b, teil) => statements(b).find((r) => r.medicationCodeableConcept.text.includes(teil));
 const beispielol = (k) => zuName(bundle(k), 'Beispielol');
 const feldDef = (k) => k.V.feldDefFuer('health', 'medicationOngoing');
@@ -87,7 +90,11 @@ test('[Bez·c] Rundweg ohne Verlust, die Person liest denselben Eintrag', async 
   const b2 = bundle(k2);
   assert.deepEqual(nurElemente(zuName(b2, 'Beispielol')), nurElemente(zuName(b1, 'Beispielol')));
   const c = zurueck.find((x) => x.text.includes('Beispielol'));
-  for (const html of chipAmBildschirm(k2, [c])) assert.ok(html.includes(VOLLER_TEXT), html);
+  // Die Eingabe ist seit D38/D39 die Medikamentenliste: Name, Wann und die übrigen Angaben in eigenen Feldern und der Zeile darunter
+  // (tests/medikation-seite.test.js); die Person liest jeden Abschnitt. Die Anzeige ohne Schreibrecht trägt den Text am Stück.
+  const [eingabe, anzeige] = chipAmBildschirm(k2, [c]);
+  for (const teil of VOLLER_TEXT.split(' · ')) assert.ok(eingabe.includes(teil), teil + ' | ' + eingabe);
+  assert.ok(anzeige.includes(VOLLER_TEXT), anzeige);
 });
 
 test('[Bez·d] ein früher eingelesener Chip: nur ein eigener Dosis-Abschnitt trennt', async () => {
@@ -107,7 +114,8 @@ test('[Bez·d] ein früher eingelesener Chip: nur ein eigener Dosis-Abschnitt tr
   assert.equal(getippt.medicationCodeableConcept.text, 'Getipptol 1-0-0', 'kein eigener Abschnitt, der Text bleibt der Name');
   assert.equal('note' in getippt, false);
   assert.equal(zuName(b, 'Ohnedosis').medicationCodeableConcept.text, 'Ohnedosis · zum Essen', 'ohne Dosis wird nichts getrennt');
-  assert.deepEqual(chips(k)[0], { text: 'Altol 10 mg · 1-0-0 · zum Essen · Blutdruck', dosis: '1-0-0' }, 'der gespeicherte Wert bleibt');
+  const { id: _id, ...gespeichert } = chips(k)[0];   // Herkunft je Chip: der Setter gibt dem Chip eine id
+  assert.deepEqual(gespeichert, { text: 'Altol 10 mg · 1-0-0 · zum Essen · Blutdruck', dosis: '1-0-0' }, 'der gespeicherte Wert bleibt');
 });
 
 test('[Bez·e] zweites Einlesen trägt nach, doppelt nichts und überschreibt nichts', async () => {
@@ -143,7 +151,7 @@ test('[Bez·g] Schema-Stufe 98 ist eingetragen', async () => {
   assert.ok(STUFEN.some((s) => s.nach === 98), 'die Stufe steht in den Stufen-Fixtures');
 });
 
-test('[PDF] die Klartext-Ausgabe setzt die Felder einzeln und bleibt ohne fremde Dosis', async () => {
+test('[PDF] die Klartext-Ausgabe setzt die Felder einzeln und nennt auch eine fremde Dosis', async () => {
   const k = await mitPlan();
   const c = chips(k).filter((x) => x.text === VOLLER_TEXT);
   const text = k.V.feldWertText(feldDef(k), c);
@@ -152,7 +160,7 @@ test('[PDF] die Klartext-Ausgabe setzt die Felder einzeln und bleibt ohne fremde
   const umgestellt = [{ ...c[0], text: 'Anzeige bleibt nicht massgeblich' }];
   assert.equal(k.V.feldWertText(feldDef(k), umgestellt), VOLLER_TEXT, 'die Zeile kommt aus den Einzelfeldern, nicht aus dem Chip-Text');
   const fremd = [{ text: 'Mittel', dosis: '1-0-0', instruction: 'zum Essen', reason: 'Husten' }];
-  assert.equal(k.V.feldWertText(feldDef(k), fremd), 'Mittel · zum Essen · Husten', 'eine fremde Dosis bleibt draußen');
+  assert.equal(k.V.feldWertText(feldDef(k), fremd), 'Mittel · 1-0-0 · zum Essen · Husten', 'eine fremde Dosis steht in der Ausgabe');
   assert.equal(k.V.feldWertText(feldDef(k), [{ text: 'Altol · 1-0-0 · zum Essen', dosis: '1-0-0' }]), 'Altol · 1-0-0 · zum Essen', 'Altbestand wie bisher');
 });
 
@@ -170,7 +178,7 @@ function schreiberAusserhalb(quelle) {
 test('[Klasse] der Name eines Medikaments kommt über einen einzigen Baustein ins IPS', () => {
   const quelle = fs.readFileSync(KERN, 'utf8');
   assert.deepEqual(schreiberAusserhalb(quelle), []);
-  assert.equal(quelle.split('_codeEintraege(g.medicationOngoing).map(').length, 2, 'die Medikation wird an genau einer Stelle gebaut');
+  assert.equal(quelle.split("_codeEintraege(g.medicationOngoing, ipsBereich, 'medicationOngoing').map(").length, 2, 'die Medikation wird an genau einer Stelle gebaut');
   assert.equal(quelle.split('..._medikationElemente(e)').length, 2, 'der Baustein wird genau einmal aufgerufen');
   const nebenweg = quelle + "\nconst x = { medicationCodeableConcept: _cc(e) };\n";
   assert.equal(schreiberAusserhalb(nebenweg).length, 1, 'ein zweiter Schreiber fällt auf');
@@ -226,7 +234,8 @@ test('[Rot-Beweis·PDF] ohne die Einzelfelder kommt die Zeile aus dem Chip-Text'
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-/* Ein eigener Plan, einmal über das IPS gelaufen, behält seine Dosis in PDF, QR und Notfallkarte (Kennzeichen Meta.source). Eine Dosis aus einem fremden IPS bleibt dort draußen. */
+/* Ein eigener Plan, einmal über das IPS gelaufen, behält seine Bezeichnung (Kennzeichen Meta.source). Eine Dosis aus einem fremden IPS steht in PDF, QR und
+   Notfallkarte ebenso; der Eintrag bleibt fremd (ohne name, mit seiner Herkunft). */
 test('[W2·Rundweg] ein eigener Plan behält nach dem Rundweg die Dosis in der Klartext-Ausgabe', async () => {
   const k = await mitPlan();
   const zurueck = eingelesen(k, bundle(k));
@@ -238,10 +247,11 @@ test('[W2·Rundweg] ein eigener Plan behält nach dem Rundweg die Dosis in der K
   assert.equal(text.split('1-0-1-0').length, 2, 'die Dosis steht einmal');
 });
 
-test('[W2·Fremd] eine Dosis aus einem fremden IPS bleibt aus der Klartext-Ausgabe draußen', async () => {
+test('[W2·Fremd] eine Dosis aus einem fremden IPS steht in der Klartext-Ausgabe, der Eintrag bleibt fremd', async () => {
   const k = await frisch();
   const c = eingelesen(k, { resourceType: 'Bundle', entry: [{ resource: { resourceType: 'MedicationStatement', medicationCodeableConcept: { text: 'Mittel' }, dosage: [{ text: '1-0-0' }] } }] });
-  assert.equal(k.V.feldWertText(feldDef(k), c), 'Mittel');
+  assert.equal(k.V.feldWertText(feldDef(k), c), 'Mittel · 1-0-0');
+  assert.equal(c[0].name, undefined, 'ein fremder Eintrag wird nicht zum eigenen');
 });
 
 const fremdesIps = (meta) => ({ resourceType: 'Bundle', entry: [{ resource: { resourceType: 'MedicationStatement', ...(meta ? { meta } : {}), medicationCodeableConcept: { text: 'Mittel' }, dosage: [{ text: '1-0-0' }] } }] });
@@ -263,16 +273,16 @@ test('[W2·Zweimal] der zweite Rundweg ändert nichts', async () => {
   assert.deepEqual(eingelesen(k2, bundle(k2)), einmal);
 });
 
-test('[W2·Rot-Beweis] ein anderer Wert in Meta.source macht eine Dosis nicht zur eigenen', async () => {
+test('[W2·Rot-Beweis] ein anderer Wert in Meta.source macht einen Eintrag nicht zum eigenen', async () => {
   const k = await frisch();
   const c = eingelesen(k, fremdesIps({ source: 'urn:example:anderes-system' }));
   assert.equal(c[0].name, undefined);
-  assert.equal(k.V.feldWertText(feldDef(k), c), 'Mittel');
+  assert.equal(k.V.feldWertText(feldDef(k), c), 'Mittel · 1-0-0');
 });
 
-test('[W2·Rot-Beweis] das Kennzeichen setzt die Dosis frei, ohne Ausfuhr und Rückweg fehlt sie', async () => {
+test('[W2·Rot-Beweis] das Kennzeichen trägt die Bezeichnung, ohne Ausfuhr und Rückweg fehlt sie', async () => {
   const k = await frisch();
-  assert.equal(k.V.feldWertText(feldDef(k), eingelesen(k, fremdesIps({ source: 'urn:vivodepot:medikationsplan' }))), 'Mittel · 1-0-0');
+  assert.equal(eingelesen(k, fremdesIps({ source: 'urn:vivodepot:medikationsplan' }))[0].name, 'Mittel');
   const quelle = fs.readFileSync(KERN, 'utf8');
   const STELLEN_W2 = [
     '...(e.name ? { source: FHIR_QUELLE_EIGENER_PLAN } : {})',
@@ -286,7 +296,7 @@ test('[W2·Rot-Beweis] das Kennzeichen setzt die Dosis frei, ohne Ausfuhr und R�
       fs.writeFileSync(kopie, quelle.replace(stelle, ''));
       const k2 = await mitPlan({ htmlPfad: kopie, backen: true });
       const c = eingelesen(k2, bundle(k2)).filter((x) => x.text.includes('Beispielol'));
-      assert.ok(!k2.V.feldWertText(feldDef(k2), c).includes('1-0-1-0'), 'ohne die Stelle fehlt die Dosis');
+      assert.equal(c[0].name, undefined, 'ohne die Stelle fehlt die Bezeichnung');
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

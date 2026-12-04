@@ -21,7 +21,7 @@ async function notfallOeffnen(browser, url) {
   const kontext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await kontext.newPage();
   await h.oeffneApp(page, { url });
-  await h.depotAnlegen(page, { pw: 'e2e-passwort-123' });
+  await h.depotAnlegenSchnell(page, { pw: 'e2e-passwort-123' });
   for (let k = 0; k < 3; k++) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(150); }
   await page.evaluate(() => document.querySelector('.sidebar [data-notfall]').click());
   await expect(page.locator('.notfall-rahmen')).toBeVisible();

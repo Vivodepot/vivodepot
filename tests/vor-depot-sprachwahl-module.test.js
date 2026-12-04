@@ -54,10 +54,10 @@ test('[Vor-Depot·Kern] ohne französisches Modul: nur Englisch neben Deutsch, d
   assert.equal((html.match(/<button/g) || []).length, 1);
   assert.match(html, /id="vor-depot-sprache" data-sprache="en">[\s\S]*English/);
   V.vorDepotSpracheUmschalten();
-  assert.equal(V.vorDepotSprachkennung(), 'en');
+  assert.equal(V.vorDepotSprachkennung(), 'en-GB');
   assert.match(V.vorDepotSprachKnopfHTML(), /data-sprache="de">[\s\S]*Deutsch/, 'von Englisch führt der Knopf zurück');
   V.vorDepotSpracheUmschalten();
-  assert.equal(V.vorDepotSprachkennung(), 'de');
+  assert.equal(V.vorDepotSprachkennung(), 'de-DE');
 });
 
 test('[Vor-Depot·Kern] mit französischem Modul: der Knopf führt über Englisch zu Französisch, der Schirm spricht es, und zurück', () => {
@@ -65,18 +65,18 @@ test('[Vor-Depot·Kern] mit französischem Modul: der Knopf führt über Englisc
   assert.deepEqual([...V.vorDepotSprachenAngebot()], ['en', 'fr']);
   assert.match(V.vorDepotSprachKnopfHTML(), /data-sprache="en">[\s\S]*English/);
   V.vorDepotSpracheUmschalten();
-  assert.equal(V.vorDepotSprachkennung(), 'en');
+  assert.equal(V.vorDepotSprachkennung(), 'en-GB');
   assert.match(V.vorDepotSprachKnopfHTML(), /data-sprache="fr">[\s\S]*Français/);
   V.vorDepotSpracheUmschalten();
-  assert.equal(V.vorDepotSprachkennung(), 'fr');
+  assert.equal(V.vorDepotSprachkennung(), 'fr-FR');
   assert.equal(V.vorDepotText('appTagline'), FR_ANGEBOT.texte['strings:appTagline.text']);
   assert.match(V.vorDepotSprachKnopfHTML(), /data-sprache="de">[\s\S]*Deutsch/, 'von Französisch führt der Knopf zurück zu Deutsch');
   V.vorDepotSpracheUmschalten();
-  assert.equal(V.vorDepotSprachkennung(), 'de');
+  assert.equal(V.vorDepotSprachkennung(), 'de-DE');
   V.vorDepotSpracheUmschalten('fr');
-  assert.equal(V.vorDepotSprachkennung(), 'fr', 'gezielt gewählt');
+  assert.equal(V.vorDepotSprachkennung(), 'fr-FR', 'gezielt gewählt');
   V.vorDepotSpracheUmschalten('xx');
-  assert.equal(V.vorDepotSprachkennung(), 'de', 'eine Sprache ohne Modul wird nicht gewählt');
+  assert.equal(V.vorDepotSprachkennung(), 'de-DE', 'eine Sprache ohne Modul wird nicht gewählt');
 });
 
 /* HTML-Senke renderWelcome/renderCryptoOverlay (tools/html-senken-grundlinie.json): der Knopf setzt Sprachcode und Namen

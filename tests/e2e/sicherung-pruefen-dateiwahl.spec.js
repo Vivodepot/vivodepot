@@ -5,7 +5,7 @@
    Dann kommt keine Dateiwahl, und der Knopf tut scheinbar nichts. Die Probe erzwingt die Bereinigung gleich nach dem Klick.
    Der Rot-Beweis nimmt dem Wähler das Festhalten im Dokument und zeigt, dass die Dateiwahl dann ausbleibt. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, einstellungenAbschnittOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, einstellungenAbschnittOeffnen } = require('./helpers');
 
 test.use({ launchOptions: { args: ['--js-flags=--expose-gc'] } });
 

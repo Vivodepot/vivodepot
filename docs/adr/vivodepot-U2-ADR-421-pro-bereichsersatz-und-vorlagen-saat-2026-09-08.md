@@ -420,14 +420,14 @@ konformitaet:
         "pro-de konfektioniert gegen nativ: 0 Abweichungen (zwölf ersetzt, identity bleibt, alle neuen pro-*-Sektoren da — DER geschärfte Wächter, U2-ADR-421)"
 
   - aussage: >-
-      Die Pro-Regal-Karte (U2-ADR-332) ist im echten pro-en-Bau auffindbar — jetzt im Sektor
-      pro-vertretung-vollmachten (vorsorgeRegal-Merkmal im Fixture), nicht mehr in vorsorge.
+      Die Pro-Regal-Karte (U2-ADR-332) ist im echten pro-en-Bau auffindbar — seit Stufe 2 (01.11.2026)
+      im Eintrag „Auszüge und Vorlagen“, nicht mehr im Sektor pro-vertretung-vollmachten.
       proModulKarteEntfernen wirft weiterhin, wenn sie fehlt (Auflage unverändert).
     zustand: erfuellt
     herkunft: U2-ADR-421 (08.09.2026)
     pruefung:
       - tests/konfektion-nativ-vergleichen.test.js
-        "pro-en trägt die Pro-Modul-Karte im Sektor "pro-vertretung-vollmachten" (Positivkontrolle, wirft sonst)"
+        "pro-en trägt die Pro-Modul-Karte im Eintrag "Auszüge und Vorlagen", nicht mehr im Sektor "pro-vertretung-vollmachten" (Positivkontrolle, wirft sonst)"
 
   - aussage: >-
       Pro trägt den eingebauten Bereich identity mit Name und Geburtsdatum, in Themen-Clustern
@@ -450,7 +450,7 @@ konformitaet:
       - tests/betriebssatz-aufbereiten.test.js
         "[Betriebssatz-Aufbereiten] TEXTSATZ_MODUL_EN überschreibt genau die sechs Bereichs-Label-Schlüssel"
       - tests/pro-geschaeftsfuehrerin-notfallmappe-bereich-artefakt.test.js
-        "[U2-ADR-379] das Bereichs-Modul-Artefakt ist gültiges JSON und trägt alle sechs Pro-Sektoren"
+        "[U2-ADR-379] das Bereichs-Modul-Artefakt ist gültiges JSON und trägt alle zwölf Pro-Sektoren"
       - tests/pro-geschaeftsfuehrerin-notfallmappe-u2-adr-295.test.js
         "[Pro-Geschäftsführerin] volles Depot: alle drei Abschnitte (Vertretung/Nachfolge/Notfall) liefern die echten, gesetzten Werte"
       - tests/konfektion-nativ-vergleichen.test.js

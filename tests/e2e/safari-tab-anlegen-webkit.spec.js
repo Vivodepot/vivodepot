@@ -6,7 +6,7 @@
 
    Die Probe daneben fährt Chromium und stellt beide Signale nach, an denen der Kern Safari erkennt. Hier läuft WebKit selbst:
    - Schreibtisch-Safari: das Signal (CSS.supports mit dem Systemschrift-Schlüsselwort) kommt von WebKit, nichts ist nachgestellt.
-     Anlegen, Datei-Schritt, „Später“, Code-Angebot; für die deutschen Produkte danach neu laden und mit dem Passwort
+     Anlegen, Code-Angebot, Datei-Schritt (Reihenfolge seit 27.11.2026: Code vor Datei); für die deutschen Produkte danach neu laden und mit dem Passwort
      wieder öffnen. Die englischen Produkte laufen bis zum Code-Angebot: der Wiedereinstieg wird hier über seine deutschen
      Beschriftungen gegriffen.
    - iPhone im Tab: WebKit mit iPhone-Profil, ebenfalls ohne gesetzten Wert.
@@ -101,7 +101,7 @@ test.describe('[Safari-Tab·WebKit] Safari-Wege', () => {
 
   // Im öffentlichen Zuschnitt nur die baubaren Produkte (helpers.js, baubar); im Kanon alle vier.
   for (const slug of ['privat-de', 'privat-en', 'pro-de', 'pro-en'].filter(h.baubar)) {
-    test(`[Safari-Tab·WebKit] ${slug} · Schreibtisch-Safari ohne nachgestelltes Signal: Anlegen, Datei-Schritt, Code-Angebot` + (slug.endsWith('-de') ? ', neu laden, wieder öffnen' : ''), async () => {
+    test(`[Safari-Tab·WebKit] ${slug} · Schreibtisch-Safari ohne nachgestelltes Signal: Anlegen, Code-Angebot, Datei-Schritt` + (slug.endsWith('-de') ? ', neu laden, wieder öffnen' : ''), async () => {
       test.setTimeout(180000);
       await inWebkit({ viewport: { width: 1280, height: 800 } }, async (page) => {
         const fehler = [];
@@ -111,20 +111,21 @@ test.describe('[Safari-Tab·WebKit] Safari-Wege', () => {
         const mitAngebot = await bisZumAnlegeDialog(page);
         console.log('[Safari-Tab·WebKit] gemessen, ' + slug + ' am Schreibtisch: App-Angebot vor dem Anlegen = ' + mitAngebot);
         await ankerDialogAusfuellen(page);
-        await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen'), 'der Datei-Schritt nach dem Anlegen').toBeVisible({ timeout: 20000 });
-        await page.click('#m-zweit');                                       // „Später“
         const ende = Date.now() + 20000;
         while (Date.now() < ende && !(await page.locator('#whc-angebot').isVisible().catch(() => false))) {
           if (await page.locator('#wiedereinstieg-hinweis').isVisible().catch(() => false)) await page.click('#m-ok');
           await page.waitForTimeout(100);
         }
-        await expect(page.locator('#whc-angebot'), 'das Code-Angebot folgt auf „Später“').toBeVisible();
+        await expect(page.locator('#whc-angebot'), 'nach dem Anlegen zuerst das Code-Angebot').toBeVisible();
+        await expect(page.locator('#safari-datei-nach-anlegen'), 'der Datei-Schritt kommt erst nach dem Code').toHaveCount(0);
         if (!slug.endsWith('-de')) { expect(fehler, 'kein Seitenfehler: ' + fehler.join(' | ')).toEqual([]); return; }
 
         // S2 (31.10.2026): das Angebot IST Schritt 2 mit dem Code, kein Klick auf „Code einrichten“ mehr.
         const code = (await page.locator('#whc-code').textContent()).replace(/\s/g, '').match(/.{1,4}/g).join('-');
         await page.fill('#whc-kontrolle', code);
         await page.click('#m-ok');
+        await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen'), 'nach dem Code der Datei-Schritt').toBeVisible({ timeout: 20000 });
+        await page.click('#m-zweit');                                       // „Später“
         // Danach folgen Notfall-Blatt bzw. sein Angebot: an den festen Griffen schließen.
         const frist = Date.now() + 15000;
         while (Date.now() < frist) {
@@ -160,7 +161,9 @@ test.describe('[Safari-Tab·WebKit] Safari-Wege', () => {
       const mitAngebot = await bisZumAnlegeDialog(page);
       expect(mitAngebot, 'am Schreibtisch erscheint das Angebot „In der App anlegen“ nicht').toBe(false);
       await ankerDialogAusfuellen(page);
-      await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen'), 'der Datei-Schritt nach dem Anlegen bleibt').toBeVisible({ timeout: 20000 });
+      await expect(page.locator('#modal-rueck.an #whc-angebot'), 'zuerst der Code-Schritt').toBeVisible({ timeout: 20000 });
+      await page.click('#m-zweit');                                       // „Später einrichten“
+      await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen'), 'der Datei-Schritt nach dem Code bleibt').toBeVisible({ timeout: 20000 });
     });
   });
 
@@ -172,7 +175,9 @@ test.describe('[Safari-Tab·WebKit] Safari-Wege', () => {
       const mitAngebot = await bisZumAnlegeDialog(page);
       expect(mitAngebot, 'das Angebot „In der App anlegen“ erscheint, ohne dass ein Wert gesetzt wurde').toBe(true);
       await ankerDialogAusfuellen(page);
-      await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen'), 'der Datei-Schritt nach dem Anlegen').toBeVisible({ timeout: 20000 });
+      await expect(page.locator('#modal-rueck.an #whc-angebot'), 'zuerst der Code-Schritt').toBeVisible({ timeout: 20000 });
+      await page.click('#m-zweit');                                       // „Später einrichten“
+      await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen'), 'danach der Datei-Schritt').toBeVisible({ timeout: 20000 });
     });
   });
 });

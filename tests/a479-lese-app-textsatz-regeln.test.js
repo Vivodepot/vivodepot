@@ -34,22 +34,28 @@ const trackendesDok = () => ({ documentElement: { _attr: {},
 
 /* ══ Vorbedingung — die Gegenprobe zur eigenen Prämisse ═══════════════════ */
 
-test('[A479·Vorbedingung] Gegenprobe: der Kern liest dezimaltrenner/tausendertrenner NIRGENDS, datumsformat nur für die Prüftermine', () => {
-  // Der Grund, warum diese Datei nur zwei der sechs Regeln nachbaut: die anderen
-  // haben im Kern keine Leseseite, die die Lese-App teilt. Bricht diese Probe künftig (der Kern liest eine
-  // davon an einer weiteren Stelle), gehört die Lese-App an derselben Stelle nachgezogen.
-  for (const regel of ['dezimaltrenner', 'tausendertrenner']) {
-    assert.ok(!new RegExp('\\.' + regel + '\\b').test(KERN_QUELLE),
-      'der Kern liest `.' + regel + '` jetzt doch — die A479-Grenze ist überholt');
+test('[A479·Vorbedingung] Kern und Lese-App lesen datumsformat/dezimaltrenner/tausendertrenner an derselben Formatstelle', () => {
+  // Bis 05.10.2026 hielt diese Probe das Gegenteil fest („der Kern liest sie nirgends") und kündigte an: bricht sie, gehört die
+  // Lese-App an derselben Stelle nachgezogen. Das ist geschehen (Befund SPRACHREGELN-NICHT-ANGEWENDET, Formatstelle
+  // `datumAnzeigen`/`zahlAnzeigen` in beiden Dateien). Die Währung liest der Kern nur in `textsatzWaehrung()` (unten).
+  for (const [name, quelle] of [['Kern', KERN_QUELLE], ['Lese-App', LESEN_QUELLE]]) {
+    for (const regel of ['datumsformat', 'dezimaltrenner', 'tausendertrenner']) {
+      assert.ok(new RegExp('regeln\\.' + regel + '\\b').test(quelle), name + ' liest `regeln.' + regel + '` nicht');
+    }
   }
-  // B03 (01.11.2026): `datumsformat` liest der Kern an genau einer Stelle, `datumKurzAnzeige` — nur die Prüftermine
-  // rufen sie auf, und die Prüftermine-Sicht hat die Lese-App nicht. `datumKurz` bleibt in beiden fest (Gegenprobe unten).
+  // B03 (01.11.2026): `datumsformat` liest der Kern an genau einer Stelle; `datumKurzAnzeige` rufen die Prüftermine und
+  // Schreiben an Dritte (P05-DATUM). Die Lese-App trägt `datumKurzAnzeige` wörtlich aus dem Kern (Region LOGIK-ZEILEN-HELFER,
+  // tools/build-logik-typen.js) und die Formatstelle dahinter als Spiegel des Kerns.
   const leser = [...new Set([...KERN_QUELLE.matchAll(/\.datumsformat\b/g)].map((m) => {
     const vorher = KERN_QUELLE.slice(0, m.index);
     const f = [...vorher.matchAll(/\nfunction (\w+)\(/g)].pop();
     return f ? f[1] : '?';
   }))];
-  assert.deepEqual(leser, ['datumKurzAnzeige'], 'der Kern liest `.datumsformat` außerhalb von datumKurzAnzeige');
+  // Seit 27.11.2026 (Patientenkurzakte als PDF, U2-ADR-412) auch `_ipsDatum`: die Regel kommt aus dem IPS-Begleittext der
+  // Exportsprache, nicht aus textsatzRegeln(), und gilt nur im PDF der Patientenkurzakte, das die Lese-App nicht erzeugt.
+  // Seit 30.11.2026 (Formatstelle, U2-ADR-484): `datumKurzAnzeige` liest die Regel nicht mehr selbst, sondern über `_datumNachRegel`,
+  // die eine Stelle hinter `datumAnzeigen`.
+  assert.deepEqual([...leser].sort(), ['_datumNachRegel', '_ipsDatum'], 'der Kern liest `.datumsformat` außerhalb von _ipsDatum und der Formatstelle _datumNachRegel');
   // U2-ADR-480: der Kern liest die Währung an GENAU einer Stelle, `textsatzWaehrung()` — die Lese-App kennt keine
   // Zusammenstellung und liest keine Währung. Jeder andere Leser ist rot (dasselbe Werkzeug wie tests/waehrung-fest.test.js).
   assert.deepEqual(require('../tools/waehrung-fest-erheben.js').leserFinden(KERN_QUELLE), [],
@@ -131,11 +137,12 @@ test('[A479] der Satz geht MIT dem Depot — nach dem Schliessen gilt wieder ltr
   assert.equal(L.textsatzSprachkennungAnwenden(dok), 'de-DE');
 });
 
-/* ══ Gegenprobe — die vier wirkungslosen Regeln bleiben bewusst unangetastet ══ */
+/* ══ Seit 05.10.2026: die Regel wirkt — datumKurz folgt dem Modul ══ */
 
-test('[A479·Gegenprobe] datumKurz bleibt unverändert deutsch, auch mit einer abweichenden datumsformat-Regel', () => {
-  // Bewusst KEIN Bau: siehe Dateikopf. Diese Probe hält fest, dass die Grenze auch
-  // wirklich gezogen wurde, nicht nur behauptet.
+test('[A479·Datumsformat] datumKurz folgt der datumsformat-Regel des Moduls', () => {
+  // Bis 05.10.2026 hielt diese Probe fest, dass datumKurz die Regel NICHT liest (bewusst kein Bau, „wie im Kern").
+  // Seit dem Befund SPRACHREGELN-NICHT-ANGEWENDET lesen beide sie; die volle Probe je Regelwert steht bei
+  // U2-ADR-484 (sie liest die Sprach- und Rechtsraum-Module und läuft deshalb im Kanon).
   const L = lesen();
   L._foldVollmachtenLesen({
     sektoren: {},
@@ -143,5 +150,5 @@ test('[A479·Gegenprobe] datumKurz bleibt unverändert deutsch, auch mit einer a
       texte: {}, regeln: { datumsformat: 'MM/TT/JJJJ' } }],
   });
   assert.equal(L.textsatzRegeln().datumsformat, 'MM/TT/JJJJ', 'die Regel selbst IST übernommen …');
-  assert.equal(L.datumKurz('2026-08-23'), '23.08.26', '… aber datumKurz liest sie nicht, wie im Kern');
+  assert.equal(L.datumKurz('2026-08-23'), '08/23/26', '… und datumKurz liest sie, wie im Kern');
 });

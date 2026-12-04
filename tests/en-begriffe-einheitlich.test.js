@@ -114,13 +114,24 @@ test('[EN·Begriffe·Rot-Beweis] der Stand vor dem Fix fällt in allen drei Rege
 });
 
 /* M-EN-VOLLMACHTEN (04.11.2026): „Vollmachten“ hieß als Bereichsname im Englischen nur „Powers“, unklar ohne „of attorney“. */
+function studioBereichEn() {
+  const html = fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8');
+  const m = /const BEREICH_LABEL_SPRACHEN = Object\.freeze\(\{[\s\S]*?\n  "en": Object\.freeze\((\{[^\n]*\})\),?\n/.exec(html);
+  assert.ok(m, 'Region BEREICH_LABEL_SPRACHEN mit "en" fehlt im Studio');
+  return JSON.parse(m[1]);
+}
 function nurPowers(texte) {
   return Object.entries(texte).filter(([, t]) => typeof t === 'string' && /^powers$/i.test(t.trim())).map(([k]) => k);
 }
 test('[EN·Begriffe·M-EN-VOLLMACHTEN] kein englischer Text heißt nur „Powers“, der Bereich heißt „Powers of attorney“', () => {
   for (const d of EN_SAETZE) {
     assert.deepEqual(nurPowers(lesen(d)), [], d);
-    assert.equal(lesen(d)['pro-vertretung-vollmachten.label'], 'Powers of attorney', d);
+    // Der Oberflächen-Textsatz des Studios trägt nur Kennungen studio:*; den Bereichsnamen zeigt das Studio aus seiner
+    // Region BEREICH_LABEL_SPRACHEN (aus den Textsätzen der Anwendung gebacken) — dort wird er geprüft.
+    const texte = lesen(d);
+    const nurStudio = Object.keys(texte).every((k) => k.startsWith('studio:'));
+    const bereich = nurStudio ? studioBereichEn()['pro-vertretung-vollmachten'] : texte['pro-vertretung-vollmachten.label'];
+    assert.equal(bereich, 'Powers of attorney', d);
   }
   assert.deepEqual(nurPowers({ 'pro-vertretung-vollmachten.label': 'Powers' }), ['pro-vertretung-vollmachten.label'], 'Rot-Beweis');
 });

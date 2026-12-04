@@ -74,6 +74,7 @@ const POSITIVLISTE = {
   'vivodepot.html|_qrRahmenParsen|oid4vp': { anzahl: 1, art: 'begriff', grund: 'Kommentar: kein laufendes OID4VCI/OID4VP' },
   'vivodepot.html|ICONS|wallet': { anzahl: 1, art: 'begriff', grund: 'Icon „wallet“ (Geldbörse)' },
   'vivodepot.html|KENNUNG_MAPPING|wallet': { anzahl: 2, art: 'begriff', grund: 'Krypto-Wallet-Felder' },
+  'vivodepot.html|FELD_UMZUEGE|wallet': { anzahl: 1, art: 'begriff', grund: 'Kennung des Datenfelds tpl_business_wallet in der Umzugsliste (eine Zeile); kein Wallet-Weg' },
   'vivodepot.html|_VERWALTUNG_TOPF_B|wallet': { anzahl: 1, art: 'begriff', grund: 'Krypto-Wallet-Felder' },
   'vivodepot.html|SEKTION_STATUSKARTEN_CLUSTER|wallet': { anzahl: 1, art: 'begriff', grund: 'Krypto-Wallet-Felder' },
   'vivodepot.html|VC_IDENTITAET_MAPPING|pid': { anzahl: 1, art: 'begriff', grund: 'Text zum EUDI-PID-Schema (Feldnamen)' },
@@ -85,6 +86,9 @@ const POSITIVLISTE = {
   'vivodepot.html|Ba|eid': { anzahl: 1, art: 'begriff', grund: 'eingebettete Bibliothek (jsPDF/pako)' },
   // Studio-Schritt 5 (12.11.2026): dieselbe Bibliothek im Studio, byte-gleiche Kopie des Kerns.
   'vivodepot-studio.html|Ba|eid': { anzahl: 1, art: 'begriff', grund: 'eingebettete Bibliothek (jsPDF/pako), byte-gleiche Kopie des Kerns' },
+  'vivodepot-lesen.html|Ba|eid': { anzahl: 1, art: 'begriff', grund: 'eingebettete Bibliothek (jsPDF/pako), byte-gleiche Kopie des Kerns (PDF einer geöffneten Antwort)' },
+  // 30.11.2026 (Entscheid W3, gelesen von der Krypto-Rolle): Stapel 2 bettet das Ab-Werk-Erscheinungsbild mit seiner Schrift in die Lese-App.
+  'vivodepot-lesen.html|AB_WERK_ERSCHEINUNGSBILD_PRODUKT|eid': { anzahl: 1, art: 'begriff', grund: 'Zeichenfolge in eingebetteter Schrift (woff2, base64) des Ab-Werk-Erscheinungsbilds; nirgends lesbarer Text' },
   // 15.10.2026, Wort der Gegenlesung: der OID4VP-Spike in einer ENTWICKLERLEISTE-Spanne, aus jedem Produkt geschnitten (Probe unten).
   'vivodepot.html|_OID4VP_JWS_ALGS|oid4vp': { anzahl: 1, art: 'begriff', grund: 'Spike, Entwicklerleiste: erlaubte JWS-Algorithmen der OID4VP-Anfrage (tests/oid4vp-spike.test.js)' },
   'vivodepot.html|_oid4vpJwsPruefen|oid4vp': { anzahl: 3, art: 'begriff', grund: 'Spike, Entwicklerleiste: Prüfung der OID4VP-Anfrage-JWS (tests/oid4vp-spike.test.js)' },
@@ -125,6 +129,7 @@ const POSITIVLISTE = {
   'vivodepot-lesen.html|SEKTOREN|wallet': { anzahl: 8, art: 'begriff', grund: 'Krypto-Wallet-Felder und Icon' },
   'vivodepot-lesen.html|SEKTOREN|eid': { anzahl: 1, art: 'begriff', grund: 'Beispieltext eines BundID-Felds (Vertrauensniveau)' },
   'vivodepot-lesen.html|KENNUNG_MAPPING|wallet': { anzahl: 2, art: 'begriff', grund: 'Krypto-Wallet-Felder' },
+  'vivodepot-lesen.html|FELD_UMZUEGE|wallet': { anzahl: 1, art: 'begriff', grund: 'Kennung des Datenfelds tpl_business_wallet in der Umzugsliste (eine Zeile); kein Wallet-Weg' },
   'vivodepot-lesen.html|BEREICHE_BEKANNT_LESEN|wallet': { anzahl: 1, art: 'begriff', grund: 'Feld Business-Wallet der Pro-Bereiche (Datenfeld, kein Weg)' },
   'vivodepot-studio.html|FELDKATALOG|wallet': { anzahl: 7, art: 'begriff', grund: 'Krypto-Wallet-Felder und Felder der Business-Wallet (Pro)' },
   'vivodepot-studio.html|BLATT_ICONS|wallet': { anzahl: 1, art: 'begriff', grund: 'Icon „wallet“' },

@@ -32,10 +32,6 @@
       "label": "Finanzen & Zahlungen"
     },
     {
-      "id": "assets",
-      "label": "Vermögen und Einkommen"
-    },
-    {
       "id": "health",
       "label": "Gesundheit"
     },

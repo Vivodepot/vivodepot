@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* Studio: der Schlüssel geht im Ablauf auf; erst die geprüfte Sicherung, dann die Signatur (16.10.2026, v931)
 
    Bis heute hatte „Fertigstellen und einreichen“ einen eigenen Schritt „Signieren“ mit zwei Dateien (privat und öffentlich)
@@ -26,7 +27,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { ladeGenerator } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 const PW = 'probe-passwort-im-ablauf';   // frei erfunden, nur hier
 const SCHALTER_AUS = 'const STUDIO_OEFFENTLICHEN_SCHLUESSEL_EINZELN = false;';
 const SCHALTER_AN = 'const STUDIO_OEFFENTLICHEN_SCHLUESSEL_EINZELN = true;';

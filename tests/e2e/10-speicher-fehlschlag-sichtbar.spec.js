@@ -42,8 +42,9 @@ test('Fall A (Datei-Weg): erzwungener Download-Fehlschlag beim Topbar-Knopf → 
   // der Name gilt für die Sitzung (_dateiName bleibt gesetzt), dieser Klick fragt nicht erneut.
 
   await expect(pille).toHaveClass(/ist-fehlgeschlagen/);
-  await expect(page.locator('#tb-save-status .tb-save-text'))
-    .toHaveText('Speichern fehlgeschlagen — bitte speichern Sie noch einmal.');
+  // KOPF-WARNUNG-LANGE-SAETZE: im Kopf steht der Kurztitel, der volle Satz als Hinweistext und für Vorleseprogramme.
+  await expect(page.locator('#tb-save-status .tb-save-text')).toHaveText('Nicht gespeichert');
+  await expect(pille).toHaveAttribute('title', 'Speichern fehlgeschlagen. Bitte speichern Sie noch einmal.');
   // Der Knopf bleibt aktiv (erneuter Versuch muss möglich sein, kein toter Zustand).
   await expect(knopf).toBeVisible();
 });
@@ -112,8 +113,8 @@ test('Fall B (interner Weg): IndexedDB VORHANDEN, Schreibversuch scheitert (open
 
     const pille = page.locator('#tb-save-status');
     await expect(pille).toHaveClass(/ist-fehlgeschlagen/);
-    await expect(page.locator('#tb-save-status .tb-save-text'))
-      .toHaveText('Speichern fehlgeschlagen — bitte speichern Sie noch einmal.');
+    await expect(page.locator('#tb-save-status .tb-save-text')).toHaveText('Nicht gespeichert');
+    await expect(pille).toHaveAttribute('title', 'Speichern fehlgeschlagen. Bitte speichern Sie noch einmal.');
     // Die Sitzung wurde NICHT beendet (Fehlschlag → weiterFn() läuft nicht, s. U2-ADR-031 Stück 2).
     await expect(page.locator('#app')).toHaveClass(/\ban\b/);
   } finally {

@@ -259,7 +259,7 @@ test('[Auftrag] Abruf nur nach Klick, jeder fetch ohne Anmeldedaten und ohne Ref
   assert.match(js, /getElementById\('auftrag-knopf'\)\.addEventListener\('click', auftragAusfuehren\)/);
   assert.match(js, /auftrag\.quelle\.postMessage\(\{ typ: 'vd-shl-geholt', fassung: 1, id: auftrag\.id, jwe \}/);
   assert.doesNotMatch(js.slice(js.indexOf('async function auftragAusfuehren')), /entschluesseln\(/, 'im Auftragsmodus entschlüsselt die Seite nicht');
-  assert.match(js, /linkEingabe\.closest\('\.kasten'\)\.hidden = true;/, 'im Auftragsmodus steht das Einfügefeld nicht daneben');
+  assert.match(js, /linkEingabe\.closest\('\.vd-karte'\)\.hidden = true;/, 'im Auftragsmodus steht das Einfügefeld nicht daneben');
   const html = S('empfangen.html');
   for (const id of ['auftrag', 'auftrag-liste', 'auftrag-knopf', 'auftrag-fehler', 'auftrag-datei-knopf']) assert.match(html, new RegExp('id="' + id + '"'), id);
 });

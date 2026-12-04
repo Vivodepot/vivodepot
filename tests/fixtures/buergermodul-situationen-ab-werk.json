@@ -447,7 +447,7 @@
                     "label": "nein"
                   }
                 ],
-                "label": "Ehevertrag vorhanden?"
+                "label": "Ehevertrag vorhanden"
               }
             },
             {
@@ -629,6 +629,14 @@
           "health/medicationOngoing"
         ]
       },
+      "suchbegriffe": [
+        "Patientenkurzakte",
+        "Notfalldaten",
+        "Allergien",
+        "patient summary",
+        "IPS",
+        "emergency data"
+      ],
       "bloecke": [
         {
           "id": "aus-ihren-bereichen",
@@ -729,7 +737,7 @@
     "einfach-so": {
       "icon": "star",
       "modus": "eigen",
-      "titel": "Einfach so — weil es Zeit wird",
+      "titel": "Ohne besonderen Anlass",
       "einfuehrung": "Kein besonderer Anlass — einfach, weil es Zeit wird. Das Wichtigste auf einen Blick; fangen Sie an, wo Sie möchten — jede Zeile bringt Sie in den passenden Bereich.",
       "anlass": {
         "klasse": 0,
@@ -780,7 +788,7 @@
               "feld": "city"
             }
           ],
-          "titel": "Wer Sie sind"
+          "titel": "Persönliche Angaben"
         },
         {
           "id": "im-ernstfall-wichtig",
@@ -836,7 +844,7 @@
               "feld": "accounts"
             }
           ],
-          "titel": "Was geregelt sein sollte"
+          "titel": "Zu regelnde Punkte"
         }
       ]
     },
@@ -1053,7 +1061,7 @@
               "feld": {
                 "id": "ph_mitnahme",
                 "typ": "text",
-                "label": "Was mitkommt",
+                "label": "Mitzunehmende Gegenstände",
                 "beispiel": "Lieblingssessel, Fotos, Hörgerät, Rollator; Wäsche mit Namen"
               }
             },
@@ -1242,7 +1250,7 @@
               "feld": "marriageCertificateStorage"
             }
           ],
-          "titel": "Wo die Originale liegen"
+          "titel": "Ablageort der Originale"
         },
         {
           "id": "versicherungen",
@@ -1422,7 +1430,7 @@
               "feld": {
                 "id": "erb_zu_informieren",
                 "typ": "textarea",
-                "label": "Wer ist zu informieren",
+                "label": "Zu informierende Personen",
                 "beispiel": "Arbeitgeber, Krankenkasse, Versicherer, Vereine, Vermieter, Hausverwaltung"
               }
             }
@@ -1463,7 +1471,7 @@
         },
         {
           "id": "ein-sub-depot-weitergeben",
-          "hint": "Sie führen selbst ein Sub-Depot, das jetzt an eine bevollmächtigte Person gehen soll? Dann gibt es in „Sub-Depots“ zwei Wege mit unterschiedlicher Folge. „Verschlüsselte Datei exportieren“ gibt eine Kopie heraus. Ihr Sub-Depot bleibt bei Ihnen, und Sie können jederzeit erneut exportieren. „Übergabe abgeschlossen — aus meiner Verwaltung entfernen“ mit der Wahl „Ich gebe es ab.“ löscht das Sub-Depot bei Ihnen. Das lässt sich nicht rückgängig machen. Sie können es danach nicht wieder aufnehmen.",
+          "hint": "Sie führen selbst ein Sub-Depot, das jetzt an eine bevollmächtigte Person gehen soll? Dann gibt es in „Sub-Depots“ zwei Wege mit unterschiedlicher Folge. „Verschlüsselte Datei exportieren“ gibt eine Kopie heraus. Ihr Sub-Depot bleibt bei Ihnen, und Sie können jederzeit erneut exportieren. „Übergabe abgeschlossen, aus der Verwaltung entfernen“ mit der Wahl „Abgeben“ löscht das Sub-Depot bei Ihnen. Das lässt sich nicht rückgängig machen. Sie können es danach nicht wieder aufnehmen.",
           "titel": "Ein Sub-Depot weitergeben"
         },
         {

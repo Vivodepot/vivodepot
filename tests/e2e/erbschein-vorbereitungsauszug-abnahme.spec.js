@@ -20,7 +20,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
-const { oeffneApp, depotAnlegen, oeffneSektor, einstellungenAbschnittOeffnen, erweiterungEinlesenBestaetigen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, einstellungenAbschnittOeffnen, erweiterungEinlesenBestaetigen } = require('./helpers');
 
 const BUNDLE_DATEI = path.join(__dirname, '..', 'fixtures', 'erbschein-vorbereitung-logikmodul.json');
 
@@ -32,7 +32,7 @@ async function erbscheinEinlassen(page) {
   await expect(page.locator('#einst-modul-einlassen')).toBeVisible();
   await page.locator('#einst-modul-datei').setInputFiles(BUNDLE_DATEI);
   await erweiterungEinlesenBestaetigen(page);   // Wahl statt Sperre (E3): ein unsigniertes Modul erst nach der Frage
-  await page.locator('#m-ok').click();   // Einstellungen-Modal schließen
+  await page.locator('#m-x').click();   // Einstellungen-Modal schließen (Kreuz)
 }
 
 /* U2-ADR-288 (05.09.2026): bis zu diesem Auftrag erreichte der Erbschein-Vorbereitungsauszug

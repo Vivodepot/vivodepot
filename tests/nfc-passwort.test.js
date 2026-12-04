@@ -122,7 +122,7 @@ test('[B1 Inventur] alle vier Leaf-Funktionen normalisieren; L2/L4 mit genau ein
   // (`opts.bereichssatz`) — die Norm-Zeile bleibt trotzdem die ERSTE Anweisung, ungebrancht.
   assert.ok(/async function depotAnlegen\(password, opts\) \{\s*\n\s*password = normalizePassword\(password\);/.test(src), 'L1 normalisiert');
   assert.ok(/async function subDepotVersiegeln\(inhalt, subPasswort\) \{\s*\n\s*subPasswort = normalizePassword\(subPasswort\);/.test(src), 'L3 normalisiert');
-  // L2/L4 Fallback-Guard (Wort Krypto 2, 18.10.2026): GENAU ein NFD-Versuch, wenn NFD != NFC — gleich, in welcher Form getippt
+  // L2/L4 Fallback-Guard (Entscheid 18.10.2026, Kryptografie): GENAU ein NFD-Versuch, wenn NFD != NFC — gleich, in welcher Form getippt
   // wurde. Die frühere Bedingung „nur wenn die Eingabe nicht schon NFC ist“ ist entfallen (tests/passwort-nfc-klasse.test.js).
   assert.equal((src.match(/if \(typeof \w+ !== 'string'\) throw e1;/g) || []).length, 2, 'L2+L4: nur der Typ-Guard vor dem NFD-Versuch');
   // Seit PASSWORT-TRENNZEICHEN (11.11.2026): sind NFD und NFC gleich, kommt KEIN NFD-Versuch, sondern nur der Kanon-Rückfall

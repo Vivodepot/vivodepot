@@ -14,10 +14,10 @@ const SOLL = {
   de: 'Worte an einzelne Personen — je Person ein Eintrag.',
   en: 'Words for individual people — one entry per person.',
 };
-/* Alle Sprachmodule, die im Baum liegen (Privat und, wo vorhanden, Pro); die Sprache steht im Dateinamen.
+/* Alle Sprachmodule, die im Baum liegen (Privat und, wo vorhanden, Pro; das Studio-Modul führt nur Studio-Texte); die Sprache steht im Dateinamen.
    Im öffentlichen Zuschnitt fehlen die Pro-Module — dann prüft die Probe die übrigen. */
 const MODULE = Object.fromEntries(fs.readdirSync(path.join(WURZEL, 'tools'))
-  .map((n) => n.match(/^textsatz-(de|en)(?:-[a-z]+)?-modul\.json$/))
+  .map((n) => n.match(/^textsatz-(de|en)(?:-(?!studio)[a-z]+)?-modul\.json$/))
   .filter(Boolean)
   .map((m) => ['tools/' + m[0], m[1]]));
 

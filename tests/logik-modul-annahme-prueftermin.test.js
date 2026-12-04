@@ -12,6 +12,7 @@
    "Abschalten heisst abschalten, nicht loeschen" — die Herkunft (quelle:'modul',
    typ:'modul:'+id) bleibt am Datensatz stehen.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -44,7 +45,7 @@ test('[U2-ADR-373·Rot-Beweis 1/3] VOR der Annahme existiert kein Prüftermin �
 
 test('[U2-ADR-373·Rot-Beweis 2/3] MIT der Annahme (Einlass) entsteht der Prüftermin', async () => {
   const { V } = await frischerKern();
-  const raus = V.modulEinlassen(modulBundle({ pruefIntervallMonate: 12 }));
+  const raus = (await einlassenSigniert(V, modulBundle({ pruefIntervallMonate: 12 })));
   assert.equal(raus.angenommen, true, 'der Einlass selbst muss gelingen');
   const doc = (V.getData().dokumente || []).find((d) => d && d.typ === 'modul:test-annahme-modul');
   assert.ok(doc, 'der Prüftermin entsteht IM SELBEN Einlass, kein zweiter Schritt');
@@ -54,14 +55,14 @@ test('[U2-ADR-373·Rot-Beweis 2/3] MIT der Annahme (Einlass) entsteht der Prüft
 
 test('[U2-ADR-373] ein Modul ohne pruefIntervallMonate wird trotzdem angenommen — nur eben ohne Prüftermin', async () => {
   const { V } = await frischerKern();
-  const raus = V.modulEinlassen(modulBundle());
+  const raus = (await einlassenSigniert(V, modulBundle()));
   assert.equal(raus.angenommen, true);
   assert.equal((V.getData().dokumente || []).some((d) => d && d.typ === 'modul:test-annahme-modul'), false);
 });
 
 test('[U2-ADR-373·Rot-Beweis 3/3] NACH der Annahme ist der Termin abschaltbar, ohne das Modul anzufassen — und übersteht einen Depot-Rundlauf abgeschaltet', async () => {
   const { V } = await frischerKern();
-  const raus = V.modulEinlassen(modulBundle({ pruefIntervallMonate: 6 }));
+  const raus = (await einlassenSigniert(V, modulBundle({ pruefIntervallMonate: 6 })));
   assert.equal(raus.angenommen, true);
   const vorherModul = JSON.parse(JSON.stringify(
     V.getData().logikModule.find((m) => m && m.id === 'test-annahme-modul')));
@@ -92,11 +93,11 @@ test('[U2-ADR-373·Rot-Beweis 3/3] NACH der Annahme ist der Termin abschaltbar, 
 
 test('[U2-ADR-373] eine ÄLTERE Fassung zählt nicht als Annahme — kein Prüftermin aus einem verworfenen Einlass', async () => {
   const { V } = await frischerKern();
-  V.modulEinlassen(modulBundle({ moduleVersion: 5, pruefIntervallMonate: 3 }));
+  (await einlassenSigniert(V, modulBundle({ moduleVersion: 5, pruefIntervallMonate: 3 })));
   // Ein zweiter Prüftermin für dasselbe typ entstünde ohnehin nie (Dedup) — hier zählt, dass
   // der VERWORFENE Einlass (ältere Fassung) selbst keinen eigenen Aufruf auslöst.
   const vorAnzahl = V.getData().dokumente.length;
-  const raus = V.modulEinlassen(modulBundle({ moduleVersion: 1, pruefIntervallMonate: 3 }));
+  const raus = (await einlassenSigniert(V, modulBundle({ moduleVersion: 1, pruefIntervallMonate: 3 })));
   assert.equal(raus.angenommen, false);
   assert.equal(raus.grund, 'aeltere-fassung');
   assert.equal(V.getData().dokumente.length, vorAnzahl);

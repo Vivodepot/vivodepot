@@ -73,28 +73,6 @@
           ]
         },
         {
-          "id": "testgruppe-10",
-          "label": "Testgruppe 10",
-          "felder": [
-            {
-              "id": "tpl_testfeld_9",
-              "typ": "text",
-              "label": "Testfeld 9"
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-12",
-          "label": "Testgruppe 12",
-          "felder": [
-            {
-              "id": "tpl_testfeld_11",
-              "typ": "text",
-              "label": "Testfeld 11"
-            }
-          ]
-        },
-        {
           "id": "testgruppe-14",
           "label": "Testgruppe 14",
           "felder": [
@@ -272,28 +250,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "testgruppe-194",
-          "label": "Testgruppe 194",
-          "felder": [
-            {
-              "id": "tpl_testfeld_193",
-              "typ": "text",
-              "label": "Testfeld 193"
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-196",
-          "label": "Testgruppe 196",
-          "felder": [
-            {
-              "id": "tpl_testfeld_195",
-              "typ": "text",
-              "label": "Testfeld 195"
-            }
-          ]
         }
       ],
       "navUnterzeile": "Testunterzeile 1",
@@ -460,6 +416,17 @@
           ]
         },
         {
+          "id": "testgruppe-196",
+          "label": "Testgruppe 196",
+          "felder": [
+            {
+              "id": "tpl_testfeld_195",
+              "typ": "text",
+              "label": "Testfeld 195"
+            }
+          ]
+        },
+        {
           "id": "testgruppe-198",
           "label": "Testgruppe 198",
           "felder": [
@@ -469,20 +436,80 @@
               "label": "Testfeld 197"
             }
           ]
-        },
+        }
+      ],
+      "navUnterzeile": "Testunterzeile 2",
+      "cluster": "pro-vertretung-nachfolge",
+      "clusterTitel": "Testcluster pro-vertretung-nachfolge"
+    },
+    "pro-kontakte-vertretungsplan": {
+      "label": "Testbereich-pro-kontakte-vertretungsplan",
+      "icon": "users",
+      "merkmale": [],
+      "sektionen": [
         {
-          "id": "testgruppe-200",
-          "label": "Testgruppe 200",
+          "id": "testgruppe-148",
+          "label": "Testgruppe 148",
           "felder": [
             {
-              "id": "tpl_testfeld_199",
-              "typ": "text",
-              "label": "Testfeld 199"
+              "id": "tpl_testfeld_147",
+              "typ": "liste",
+              "label": "Testfeld 147",
+              "unterFelder": [
+                {
+                  "id": "tpl_testunterfeld_149",
+                  "typ": "text",
+                  "label": "TestUnterfeld 149"
+                },
+                {
+                  "id": "tpl_testunterfeld_150",
+                  "typ": "text",
+                  "label": "TestUnterfeld 150"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testgruppe-152",
+          "label": "Testgruppe 152",
+          "felder": [
+            {
+              "id": "tpl_testfeld_151",
+              "typ": "liste",
+              "label": "Testfeld 151",
+              "unterFelder": [
+                {
+                  "id": "tpl_testunterfeld_153",
+                  "typ": "text",
+                  "label": "TestUnterfeld 153"
+                },
+                {
+                  "id": "tpl_testunterfeld_154",
+                  "typ": "text",
+                  "label": "TestUnterfeld 154"
+                },
+                {
+                  "id": "tpl_testunterfeld_155",
+                  "typ": "datum",
+                  "label": "TestUnterfeld 155"
+                },
+                {
+                  "id": "tpl_testunterfeld_156",
+                  "typ": "datum",
+                  "label": "TestUnterfeld 156"
+                },
+                {
+                  "id": "tpl_testunterfeld_157",
+                  "typ": "text",
+                  "label": "TestUnterfeld 157"
+                }
+              ]
             }
           ]
         }
       ],
-      "navUnterzeile": "Testunterzeile 2",
+      "navUnterzeile": "Testunterzeile 3",
       "cluster": "pro-vertretung-nachfolge",
       "clusterTitel": "Testcluster pro-vertretung-nachfolge"
     },
@@ -661,20 +688,9 @@
               ]
             }
           ]
-        },
-        {
-          "id": "testgruppe-202",
-          "label": "Testgruppe 202",
-          "felder": [
-            {
-              "id": "tpl_testfeld_201",
-              "typ": "text",
-              "label": "Testfeld 201"
-            }
-          ]
         }
       ],
-      "navUnterzeile": "Testunterzeile 3",
+      "navUnterzeile": "Testunterzeile 4",
       "cluster": "pro-betrieb-finanzen",
       "clusterTitel": "Testcluster pro-betrieb-finanzen"
     },
@@ -781,6 +797,123 @@
           ]
         },
         {
+          "id": "testgruppe-127",
+          "label": "Testgruppe 127",
+          "felder": [
+            {
+              "id": "tpl_testfeld_126",
+              "typ": "liste",
+              "label": "Testfeld 126",
+              "unterFelder": [
+                {
+                  "id": "tpl_testunterfeld_128",
+                  "typ": "text",
+                  "label": "TestUnterfeld 128"
+                },
+                {
+                  "id": "tpl_testunterfeld_129",
+                  "typ": "text",
+                  "label": "TestUnterfeld 129"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testgruppe-159",
+          "label": "Testgruppe 159",
+          "felder": [
+            {
+              "id": "tpl_testfeld_158",
+              "typ": "liste",
+              "label": "Testfeld 158",
+              "unterFelder": [
+                {
+                  "id": "tpl_testunterfeld_160",
+                  "typ": "text",
+                  "label": "TestUnterfeld 160"
+                },
+                {
+                  "id": "tpl_testunterfeld_161",
+                  "typ": "text",
+                  "label": "TestUnterfeld 161"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testgruppe-163",
+          "label": "Testgruppe 163",
+          "felder": [
+            {
+              "id": "tpl_testfeld_162",
+              "typ": "liste",
+              "label": "Testfeld 162",
+              "unterFelder": [
+                {
+                  "id": "tpl_testunterfeld_164",
+                  "typ": "text",
+                  "label": "TestUnterfeld 164"
+                },
+                {
+                  "id": "tpl_testunterfeld_165",
+                  "typ": "text",
+                  "label": "TestUnterfeld 165"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "navUnterzeile": "Testunterzeile 5",
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Testcluster pro-betrieb-finanzen"
+    },
+    "pro-register-meldungen": {
+      "label": "Testbereich-pro-register-meldungen",
+      "icon": "shield",
+      "merkmale": [],
+      "sektionen": [
+        {
+          "id": "testgruppe-169",
+          "label": "Testgruppe 169",
+          "felder": [
+            {
+              "id": "tpl_testfeld_168",
+              "typ": "liste",
+              "label": "Testfeld 168",
+              "unterFelder": [
+                {
+                  "id": "tpl_testunterfeld_170",
+                  "typ": "text",
+                  "label": "TestUnterfeld 170"
+                },
+                {
+                  "id": "tpl_testunterfeld_171",
+                  "typ": "text",
+                  "label": "TestUnterfeld 171"
+                },
+                {
+                  "id": "tpl_testunterfeld_172",
+                  "typ": "datum",
+                  "label": "TestUnterfeld 172"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "navUnterzeile": "Testunterzeile 6",
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Testcluster pro-betrieb-finanzen"
+    },
+    "pro-beschaeftigte-arbeitsschutz": {
+      "label": "Testbereich-pro-beschaeftigte-arbeitsschutz",
+      "icon": "users",
+      "merkmale": [],
+      "sektionen": [
+        {
           "id": "testgruppe-118",
           "label": "Testgruppe 118",
           "felder": [
@@ -807,7 +940,84 @@
               ]
             }
           ]
+        }
+      ],
+      "navUnterzeile": "Testunterzeile 7",
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Testcluster pro-betrieb-finanzen"
+    },
+    "pro-post-kommunikation": {
+      "label": "Testbereich-pro-post-kommunikation",
+      "icon": "globe",
+      "merkmale": [],
+      "sektionen": [],
+      "navUnterzeile": "Testunterzeile 8",
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Testcluster pro-betrieb-finanzen"
+    },
+    "pro-datenschutz": {
+      "label": "Testbereich-pro-datenschutz",
+      "icon": "shield",
+      "merkmale": [],
+      "sektionen": [],
+      "navUnterzeile": "Testunterzeile 9",
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Testcluster pro-betrieb-finanzen"
+    },
+    "pro-geschaeftsbeziehungen": {
+      "label": "Testbereich-pro-geschaeftsbeziehungen",
+      "icon": "package",
+      "merkmale": [],
+      "sektionen": [
+        {
+          "id": "testgruppe-167",
+          "label": "Testgruppe 167",
+          "felder": [
+            {
+              "id": "tpl_testfeld_166",
+              "typ": "text",
+              "label": "Testfeld 166"
+            }
+          ]
         },
+        {
+          "id": "testgruppe-191",
+          "label": "Testgruppe 191",
+          "felder": [
+            {
+              "id": "tpl_testfeld_190",
+              "typ": "liste",
+              "label": "Testfeld 190",
+              "unterFelder": [
+                {
+                  "id": "tpl_testunterfeld_192",
+                  "typ": "text",
+                  "label": "TestUnterfeld 192"
+                },
+                {
+                  "id": "tpl_testunterfeld_193",
+                  "typ": "datum",
+                  "label": "TestUnterfeld 193"
+                },
+                {
+                  "id": "tpl_testunterfeld_194",
+                  "typ": "text",
+                  "label": "TestUnterfeld 194"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "navUnterzeile": "Testunterzeile 10",
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Testcluster pro-betrieb-finanzen"
+    },
+    "pro-raeume-sachwerte": {
+      "label": "Testbereich-pro-raeume-sachwerte",
+      "icon": "home",
+      "merkmale": [],
+      "sektionen": [
         {
           "id": "testgruppe-123",
           "label": "Testgruppe 123",
@@ -832,240 +1042,104 @@
           ]
         },
         {
-          "id": "testgruppe-127",
-          "label": "Testgruppe 127",
+          "id": "testgruppe-174",
+          "label": "Testgruppe 174",
           "felder": [
             {
-              "id": "tpl_testfeld_126",
+              "id": "tpl_testfeld_173",
               "typ": "liste",
-              "label": "Testfeld 126",
+              "label": "Testfeld 173",
               "unterFelder": [
                 {
-                  "id": "tpl_testunterfeld_128",
+                  "id": "tpl_testunterfeld_175",
                   "typ": "text",
-                  "label": "TestUnterfeld 128"
+                  "label": "TestUnterfeld 175"
                 },
                 {
-                  "id": "tpl_testunterfeld_129",
+                  "id": "tpl_testunterfeld_176",
                   "typ": "text",
-                  "label": "TestUnterfeld 129"
+                  "label": "TestUnterfeld 176"
                 }
               ]
             }
           ]
         },
         {
-          "id": "testgruppe-157",
-          "label": "Testgruppe 157",
+          "id": "testgruppe-178",
+          "label": "Testgruppe 178",
           "felder": [
             {
-              "id": "tpl_testfeld_156",
+              "id": "tpl_testfeld_177",
               "typ": "liste",
-              "label": "Testfeld 156",
+              "label": "Testfeld 177",
               "unterFelder": [
-                {
-                  "id": "tpl_testunterfeld_158",
-                  "typ": "text",
-                  "label": "TestUnterfeld 158"
-                },
-                {
-                  "id": "tpl_testunterfeld_159",
-                  "typ": "text",
-                  "label": "TestUnterfeld 159"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-161",
-          "label": "Testgruppe 161",
-          "felder": [
-            {
-              "id": "tpl_testfeld_160",
-              "typ": "liste",
-              "label": "Testfeld 160",
-              "unterFelder": [
-                {
-                  "id": "tpl_testunterfeld_162",
-                  "typ": "text",
-                  "label": "TestUnterfeld 162"
-                },
-                {
-                  "id": "tpl_testunterfeld_163",
-                  "typ": "text",
-                  "label": "TestUnterfeld 163"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-165",
-          "label": "Testgruppe 165",
-          "felder": [
-            {
-              "id": "tpl_testfeld_164",
-              "typ": "text",
-              "label": "Testfeld 164"
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-167",
-          "label": "Testgruppe 167",
-          "felder": [
-            {
-              "id": "tpl_testfeld_166",
-              "typ": "liste",
-              "label": "Testfeld 166",
-              "unterFelder": [
-                {
-                  "id": "tpl_testunterfeld_168",
-                  "typ": "text",
-                  "label": "TestUnterfeld 168"
-                },
-                {
-                  "id": "tpl_testunterfeld_169",
-                  "typ": "text",
-                  "label": "TestUnterfeld 169"
-                },
-                {
-                  "id": "tpl_testunterfeld_170",
-                  "typ": "datum",
-                  "label": "TestUnterfeld 170"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-172",
-          "label": "Testgruppe 172",
-          "felder": [
-            {
-              "id": "tpl_testfeld_171",
-              "typ": "liste",
-              "label": "Testfeld 171",
-              "unterFelder": [
-                {
-                  "id": "tpl_testunterfeld_173",
-                  "typ": "text",
-                  "label": "TestUnterfeld 173"
-                },
-                {
-                  "id": "tpl_testunterfeld_174",
-                  "typ": "text",
-                  "label": "TestUnterfeld 174"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-176",
-          "label": "Testgruppe 176",
-          "felder": [
-            {
-              "id": "tpl_testfeld_175",
-              "typ": "liste",
-              "label": "Testfeld 175",
-              "unterFelder": [
-                {
-                  "id": "tpl_testunterfeld_177",
-                  "typ": "text",
-                  "label": "TestUnterfeld 177"
-                },
-                {
-                  "id": "tpl_testunterfeld_178",
-                  "typ": "text",
-                  "label": "TestUnterfeld 178"
-                },
                 {
                   "id": "tpl_testunterfeld_179",
-                  "typ": "datum",
+                  "typ": "text",
                   "label": "TestUnterfeld 179"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-181",
-          "label": "Testgruppe 181",
-          "felder": [
-            {
-              "id": "tpl_testfeld_180",
-              "typ": "liste",
-              "label": "Testfeld 180",
-              "unterFelder": [
-                {
-                  "id": "tpl_testunterfeld_182",
-                  "typ": "text",
-                  "label": "TestUnterfeld 182"
                 },
                 {
-                  "id": "tpl_testunterfeld_183",
+                  "id": "tpl_testunterfeld_180",
                   "typ": "text",
-                  "label": "TestUnterfeld 183"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-185",
-          "label": "Testgruppe 185",
-          "felder": [
-            {
-              "id": "tpl_testfeld_184",
-              "typ": "liste",
-              "label": "Testfeld 184",
-              "unterFelder": [
-                {
-                  "id": "tpl_testunterfeld_186",
-                  "typ": "text",
-                  "label": "TestUnterfeld 186"
+                  "label": "TestUnterfeld 180"
                 },
                 {
-                  "id": "tpl_testunterfeld_187",
-                  "typ": "text",
-                  "label": "TestUnterfeld 187"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-189",
-          "label": "Testgruppe 189",
-          "felder": [
-            {
-              "id": "tpl_testfeld_188",
-              "typ": "liste",
-              "label": "Testfeld 188",
-              "unterFelder": [
-                {
-                  "id": "tpl_testunterfeld_190",
-                  "typ": "text",
-                  "label": "TestUnterfeld 190"
-                },
-                {
-                  "id": "tpl_testunterfeld_191",
+                  "id": "tpl_testunterfeld_181",
                   "typ": "datum",
-                  "label": "TestUnterfeld 191"
+                  "label": "TestUnterfeld 181"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testgruppe-183",
+          "label": "Testgruppe 183",
+          "felder": [
+            {
+              "id": "tpl_testfeld_182",
+              "typ": "liste",
+              "label": "Testfeld 182",
+              "unterFelder": [
+                {
+                  "id": "tpl_testunterfeld_184",
+                  "typ": "text",
+                  "label": "TestUnterfeld 184"
                 },
                 {
-                  "id": "tpl_testunterfeld_192",
+                  "id": "tpl_testunterfeld_185",
                   "typ": "text",
-                  "label": "TestUnterfeld 192"
+                  "label": "TestUnterfeld 185"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "testgruppe-187",
+          "label": "Testgruppe 187",
+          "felder": [
+            {
+              "id": "tpl_testfeld_186",
+              "typ": "liste",
+              "label": "Testfeld 186",
+              "unterFelder": [
+                {
+                  "id": "tpl_testunterfeld_188",
+                  "typ": "text",
+                  "label": "TestUnterfeld 188"
+                },
+                {
+                  "id": "tpl_testunterfeld_189",
+                  "typ": "text",
+                  "label": "TestUnterfeld 189"
                 }
               ]
             }
           ]
         }
       ],
-      "navUnterzeile": "Testunterzeile 4",
+      "navUnterzeile": "Testunterzeile 11",
       "cluster": "pro-betrieb-finanzen",
       "clusterTitel": "Testcluster pro-betrieb-finanzen"
     },
@@ -1172,104 +1246,43 @@
           ]
         },
         {
-          "id": "testgruppe-204",
-          "label": "Testgruppe 204",
+          "id": "testgruppe-200",
+          "label": "Testgruppe 200",
           "felder": [
             {
-              "id": "tpl_testfeld_203",
+              "id": "tpl_testfeld_199",
               "typ": "datum",
-              "label": "Testfeld 203"
+              "label": "Testfeld 199"
             }
           ]
         },
         {
-          "id": "testgruppe-206",
-          "label": "Testgruppe 206",
+          "id": "testgruppe-202",
+          "label": "Testgruppe 202",
           "felder": [
             {
-              "id": "tpl_testfeld_205",
+              "id": "tpl_testfeld_201",
               "typ": "liste",
-              "label": "Testfeld 205",
+              "label": "Testfeld 201",
               "unterFelder": [
                 {
-                  "id": "tpl_testunterfeld_207",
+                  "id": "tpl_testunterfeld_203",
                   "typ": "text",
-                  "label": "TestUnterfeld 207"
+                  "label": "TestUnterfeld 203"
                 },
                 {
-                  "id": "tpl_testunterfeld_208",
+                  "id": "tpl_testunterfeld_204",
                   "typ": "text",
-                  "label": "TestUnterfeld 208"
+                  "label": "TestUnterfeld 204"
                 }
               ]
             }
           ]
         }
       ],
-      "navUnterzeile": "Testunterzeile 5",
+      "navUnterzeile": "Testunterzeile 12",
       "cluster": "pro-betrieb-finanzen",
       "clusterTitel": "Testcluster pro-betrieb-finanzen"
-    },
-    "pro-kontakte-vertretungsplan": {
-      "label": "Testbereich-pro-kontakte-vertretungsplan",
-      "icon": "users",
-      "merkmale": [],
-      "sektionen": [
-        {
-          "id": "testgruppe-148",
-          "label": "Testgruppe 148",
-          "felder": [
-            {
-              "id": "tpl_testfeld_147",
-              "typ": "liste",
-              "label": "Testfeld 147",
-              "unterFelder": [
-                {
-                  "id": "tpl_testunterfeld_149",
-                  "typ": "text",
-                  "label": "TestUnterfeld 149"
-                },
-                {
-                  "id": "tpl_testunterfeld_150",
-                  "typ": "text",
-                  "label": "TestUnterfeld 150"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "testgruppe-152",
-          "label": "Testgruppe 152",
-          "felder": [
-            {
-              "id": "tpl_testfeld_151",
-              "typ": "liste",
-              "label": "Testfeld 151",
-              "unterFelder": [
-                {
-                  "id": "tpl_testunterfeld_153",
-                  "typ": "text",
-                  "label": "TestUnterfeld 153"
-                },
-                {
-                  "id": "tpl_testunterfeld_154",
-                  "typ": "text",
-                  "label": "TestUnterfeld 154"
-                },
-                {
-                  "id": "tpl_testunterfeld_155",
-                  "typ": "datum",
-                  "label": "TestUnterfeld 155"
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "navUnterzeile": "Testunterzeile 6",
-      "cluster": "pro-vertretung-nachfolge",
-      "clusterTitel": "Testcluster pro-vertretung-nachfolge"
     }
   }
 }

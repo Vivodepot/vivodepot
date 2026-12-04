@@ -175,6 +175,181 @@
           "kennung": "F60000247",
           "fassung": "2.2",
           "freigabestatus": "fachlich freigegeben (gold)"
+        },
+        {
+          "pfad": "fim/F60000240_V1.1.xdf.xml",
+          "sha256": "0774b6dc373107600ce2b85339875928d172ebd957b960bdbec4eb943b21700c",
+          "kennung": "F60000240",
+          "fassung": "1.1",
+          "freigabestatus": "fachlich freigegeben (gold)"
+        },
+        {
+          "pfad": "fim/F60000242_V1.1.xdf.xml",
+          "sha256": "3235bef8032137ab8e8c467232d722ff42e6b3dcefdb61a6efb1d284a1dc36fa",
+          "kennung": "F60000242",
+          "fassung": "1.1",
+          "freigabestatus": "fachlich freigegeben (gold)"
+        },
+        {
+          "pfad": "fim/F60000231_V1.1.xdf.xml",
+          "sha256": "97019b31f1ace5d14bd2fcb5c713afcb1fdbd3d1ede9119fe65000f5536a8e58",
+          "kennung": "F60000231",
+          "fassung": "1.1",
+          "freigabestatus": "fachlich freigegeben (gold)"
+        },
+        {
+          "pfad": "fim/F60000232_V1.1.xdf.xml",
+          "sha256": "eb6619a3fedf584a0ff30cec7b865892aaacd3869e8164afbbb500b3c07c1fb0",
+          "kennung": "F60000232",
+          "fassung": "1.1",
+          "freigabestatus": "fachlich freigegeben (gold)"
+        },
+        {
+          "pfad": "fim/F60000233_V1.1.xdf.xml",
+          "sha256": "836baee77edac837e9df600d4bb25c47a77bb5d7c9fb9ad2a9d1b14a1f31122a",
+          "kennung": "F60000233",
+          "fassung": "1.1",
+          "freigabestatus": "fachlich freigegeben (gold)"
+        },
+        {
+          "pfad": "fim/F00000589_V1.3.xdf.xml",
+          "sha256": "37b9ffecc10bb937e6bdc61c11dfdf45c9685fb75e006c9db662a098910b72ee",
+          "kennung": "F00000589",
+          "fassung": "1.3",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000702_V1.2.xdf.xml",
+          "sha256": "9277c37eef82241918ee0f0332588d4439efc242e4cc6b36995b72a6cb9807f1",
+          "kennung": "F00000702",
+          "fassung": "1.2",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000575_V1.4.xdf.xml",
+          "sha256": "6a6a96c291401a176e835148eb541bc6e5b7e3c848d16221343cc8fe49490668",
+          "kennung": "F00000575",
+          "fassung": "1.4",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00002565_V1.2.xdf.xml",
+          "sha256": "72d28dc0578daabc9038538176a5d6ef13665bd5582fc4febe7ec77104de6415",
+          "kennung": "F00002565",
+          "fassung": "1.2",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00001747_V1.2.xdf.xml",
+          "sha256": "06068cf54abda3bf430ada7e3cea9b175a5e7b9c417322ccb24e77543e72259b",
+          "kennung": "F00001747",
+          "fassung": "1.2",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000592_V1.4.xdf.xml",
+          "sha256": "4f3959d991c97b4ef16cb00c4b7bf41371d81645eceff1a648f47cc8f84cf290",
+          "kennung": "F00000592",
+          "fassung": "1.4",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000593_V1.3.xdf.xml",
+          "sha256": "fe587f9a83053e386787e273261a5f41ad48dbbd22147cac515b9bdd60ef710e",
+          "kennung": "F00000593",
+          "fassung": "1.3",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000581_V1.6.xdf.xml",
+          "sha256": "c0f5ea9e84f42830e739c208b19d2d5e2684384dada3b9a0c7902e038448639c",
+          "kennung": "F00000581",
+          "fassung": "1.6",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000598_V1.3.xdf.xml",
+          "sha256": "0c3ac4cd8ab7bb37f6d88eaedfde63d27d5f32e9e217c7847de22b99433d631e",
+          "kennung": "F00000598",
+          "fassung": "1.3",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F60000277_V1.1.xdf.xml",
+          "sha256": "0edfaba340e0c659be07c1257819c5835d122a7eb56bd60930bffde57b85acfe",
+          "kennung": "F60000277",
+          "fassung": "1.1",
+          "freigabestatus": "fachlich freigegeben (gold)"
+        },
+        {
+          "pfad": "fim/F00002613_V1.0.xdf.xml",
+          "sha256": "11da222e874231d9ef6842cd73df2c3662280aaf6d7c6df696dca9ba04ca1e49",
+          "kennung": "F00002613",
+          "fassung": "1.0",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000563_V1.5.xdf.xml",
+          "sha256": "25d724259f57641f1e0249f4d7083cbfd5e3348f89194f28bc3d6754b70591e8",
+          "kennung": "F00000563",
+          "fassung": "1.5",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000240_V1.5.xdf.xml",
+          "sha256": "591d06d2345fbbefc59aee799c35dcd0cdfc386483c0ad1c2c75d5ad557d01d8",
+          "kennung": "F00000240",
+          "fassung": "1.5",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F60000288_V1.3.xdf.xml",
+          "sha256": "19a5ad129050f3bf53b06800fcb61c99a75fc585032f08837701056988aebb28",
+          "kennung": "F60000288",
+          "fassung": "1.3",
+          "freigabestatus": "fachlich freigegeben (gold)"
+        },
+        {
+          "pfad": "fim/F00000984_V1.2.xdf.xml",
+          "sha256": "14de1f78ef918ea013c2a6d293bfafc1e429b036d744004e6288fe4401d79327",
+          "kennung": "F00000984",
+          "fassung": "1.2",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00002537_V1.1.xdf.xml",
+          "sha256": "73700963fa11482e9c330a52b735b2005f989d02ecebbdd341bca46e73b9fc06",
+          "kennung": "F00002537",
+          "fassung": "1.1",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000697_V1.3.xdf.xml",
+          "sha256": "6cf286d25c965b05943b0e93105f43d4a7f71264fa660a38eea68b4acc45c801",
+          "kennung": "F00000697",
+          "fassung": "1.3",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000574_V1.3.xdf.xml",
+          "sha256": "77cabeb90201d61f34bb809ec02cb46eefd4ffe9f48ef6bd6b92fe1cb546cda9",
+          "kennung": "F00000574",
+          "fassung": "1.3",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00002567_V1.2.xdf.xml",
+          "sha256": "1b6147569dd38d4a03ed637fc5ad19d33bb48b2f6f392dcd84cf1a10ba7c2010",
+          "kennung": "F00002567",
+          "fassung": "1.2",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00003220_V0.1.xdf.xml",
+          "sha256": "93bab51dbce1e8f8a961a22368911564845f15c3e43c0cba199f74b46adf2568",
+          "kennung": "F00003220",
+          "fassung": "0.1",
+          "freigabestatus": "in Bearbeitung"
         }
       ]
     },

@@ -43,8 +43,7 @@ async function probeBestaetigen(page, eingabe) {
 }
 
 async function anlegenAbschliessen(page) {
-  const dateiName = page.locator('#datei-name');
-  if (await dateiName.waitFor({ state: 'visible', timeout: 1500 }).then(() => true).catch(() => false)) await page.click('#m-ok');
+  await h.dateiNamenDialogBestaetigen(page);
   await page.waitForSelector('#tb-pw-hinweis', { state: 'hidden' });
   await page.waitForSelector('#app.an', { state: 'attached' });
   await h.einmalDialogeSchliessen(page);

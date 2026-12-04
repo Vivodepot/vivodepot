@@ -28,16 +28,14 @@
    der Test wird rot. Manuell geprüft und wieder hergestellt, nicht dauerhaft
    im Baum.
    ════════════════════════════════════════════════════════════════════════ */
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 
 const KONSOLE_HARMLOS = [
   /Content Security Policy directive '(frame-ancestors|report-uri|sandbox)' is ignored when delivered via/i,
 ];
 const istHarmloseKonsole = (t) => KONSOLE_HARMLOS.some((re) => re.test(String(t)));
-const { oeffneApp, depotAnlegen, einstellungenAbschnittOeffnen, erweiterungEinlesenBestaetigen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, einstellungenAbschnittOeffnen } = require('./helpers');
+const { signiertEinlassen } = require('./signiert-einlassen');
 
 const PW = 'einlass-institutionsart-pw-459';
 const KENNUNG = 'notaire';
@@ -47,12 +45,6 @@ const INSTITUTIONSART_MODUL = {
   modulTyp: 'institutionsArt', sprache: 'de', herkunft: 'fr-kammer-e2e', moduleVersion: 1,
   arten: { [KENNUNG]: LABEL },
 };
-
-function tempModulDatei() {
-  const tmp = path.join(os.tmpdir(), 'institutionsartmodul-e2e-' + process.pid + '-' + Date.now() + '.json');
-  fs.writeFileSync(tmp, JSON.stringify(INSTITUTIONSART_MODUL), 'utf8');
-  return tmp;
-}
 
 async function oeffneEinstellungen(page) {
   await page.locator('#tb-einstellungen').click();
@@ -68,31 +60,27 @@ test('[Einlass-Register 4/4] Institutions-Arten-Modul in ein offenes Depot einla
   await oeffneApp(page);
   await depotAnlegen(page, { pw: PW });
 
-  const modulDatei = tempModulDatei();
-  try {
-    // ── DER EINLASS: Institutions-Arten-Modul, DEPOT BLEIBT OFFEN ──────────
-    await oeffneEinstellungen(page);
-    await page.locator('#einst-modul-datei').setInputFiles(modulDatei);
-    await erweiterungEinlesenBestaetigen(page);   // Wahl statt Sperre (E3): ein unsigniertes Modul erst nach der Frage
-    // GEÄNDERT (Auftrag, 12.09.2026): der generische Locator traf früher genau einen
-    // Toast. Seit ADR-237 still speichert, stapeln sich daneben Autosave-Toasts
-    // ("Gespeichert. Für eine Sicherung…") — Strict Mode bricht bei mehreren Treffern.
-    // Eingeengt auf den Einlass-Erfolgstoast, den dieser Test tatsächlich meint.
-    await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
+  // ── DER EINLASS: Institutions-Arten-Modul, DEPOT BLEIBT OFFEN ──────────
+  await oeffneEinstellungen(page);
+  // Einlass nur signiert (29.11.2026): signiert über den geprüften Weg, dann wie der Dateiwähler (tests/e2e/signiert-einlassen.js).
+  const einlass = await signiertEinlassen(page, INSTITUTIONSART_MODUL);
+  expect(einlass.angenommen, 'signiert eingelassen: ' + einlass.grund).toBe(true);
+  // GEÄNDERT (Auftrag, 12.09.2026): der generische Locator traf früher genau einen
+  // Toast. Seit ADR-237 still speichert, stapeln sich daneben Autosave-Toasts
+  // ("Gespeichert. Für eine Sicherung…") — Strict Mode bricht bei mehreren Treffern.
+  // Eingeengt auf den Einlass-Erfolgstoast, den dieser Test tatsächlich meint.
+  await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
 
-    const imDepot = await page.evaluate(() => window.__vdOeffentlich.ankerDaten().institutionsArten.length);
-    expect(imDepot, 'Modul landet in data.institutionsArten').toBe(1);
+  const imDepot = await page.evaluate(() => window.__vdOeffentlich.ankerDaten().institutionsArten.length);
+  expect(imDepot, 'Modul landet in data.institutionsArten').toBe(1);
 
-    // Vorher: nur die zwölf eingebauten. Nachher: dreizehn, die neue Art dabei, mit ihrem Label —
-    // dieselbe Funktion, die die echte Auswahlmaske (_institutionFelder) speist.
-    const arten = await page.evaluate(() => window.__vdOeffentlich.institutionsArtenAlle());
-    expect(arten.length, '_institutionsArtenAusDepotAnmelden muss beim Einlass laufen (nicht nur bei textsatz)').toBe(14);   // 13 → 14 (06.11.2026, U2-ADR-523: eingebaute Art apotheke)
-    const eingelassen = arten.find((a) => a.wert === KENNUNG);
-    expect(eingelassen, 'die angedockte Art muss in institutionsArtenAlle() auftauchen').toBeTruthy();
-    expect(eingelassen.label).toBe(LABEL);
+  // Vorher: nur die zwölf eingebauten. Nachher: dreizehn, die neue Art dabei, mit ihrem Label —
+  // dieselbe Funktion, die die echte Auswahlmaske (_institutionFelder) speist.
+  const arten = await page.evaluate(() => window.__vdOeffentlich.institutionsArtenAlle());
+  expect(arten.length, '_institutionsArtenAusDepotAnmelden muss beim Einlass laufen (nicht nur bei textsatz)').toBe(14);   // 13 → 14 (06.11.2026, U2-ADR-523: eingebaute Art apotheke)
+  const eingelassen = arten.find((a) => a.wert === KENNUNG);
+  expect(eingelassen, 'die angedockte Art muss in institutionsArtenAlle() auftauchen').toBeTruthy();
+  expect(eingelassen.label).toBe(LABEL);
 
-    expect(fehler, 'kein Absturz beim Institutions-Arten-Einlass in ein offenes Depot').toEqual([]);
-  } finally {
-    fs.rmSync(modulDatei, { force: true });
-  }
+  expect(fehler, 'kein Absturz beim Institutions-Arten-Einlass in ein offenes Depot').toEqual([]);
 });

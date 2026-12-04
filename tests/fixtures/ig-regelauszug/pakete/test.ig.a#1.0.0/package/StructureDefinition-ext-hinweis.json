@@ -1,0 +1,20 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "ext-hinweis",
+ "url": "http://example.org/fhir/StructureDefinition/ext-hinweis",
+ "kind": "complex-type",
+ "type": "Extension",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Extension"
+   },
+   {
+    "id": "Extension.valueString",
+    "min": 1
+   }
+  ]
+ }
+}

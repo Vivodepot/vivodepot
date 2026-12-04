@@ -4,6 +4,9 @@
    - `#anfrage=…` (Umschlag als base64url oder kompakt mit `z1.`): Weiterleitung auf die App der Sprache, derselbe Teil hinter dem Gatter.
    - `#vorlage=…` (base64url(deflate-raw(JSON)); oder nur die Kennung als base64url(JSON)): im Browser entpackt, lesbar gezeigt,
      als Datei speicherbar.
+   - `#antrag=…` und `#modul=…` (der Kopf als base64url(JSON): Nummer, Art, sha256 über die Bytes der Datei; Befund
+     QR-ANTRAG-FUEHRT-INS-LEERE, 30.11.2026): Nummer, Art und Prüfsumme lesbar; eine gewählte Datei wird auf dem Gerät gegen die
+     Prüfsumme verglichen (Web Crypto, kein Netz). Probe: tests/abholseite-antrag-modul.test.js.
    Fremde Werte gehen nur über textContent in die Seite, nie über innerHTML. Die reinen Funktionen sind ohne Seite prüfbar
    (tests/qr-abholseite-quelle.test.js). */
 
@@ -34,6 +37,16 @@ const TEXTE = Object.freeze({
     'fehler-kein-entpacken': 'Dieser Browser kann den Inhalt nicht entpacken. Öffnen Sie den Link in einem aktuellen Browser.',
     'fehler-inhalt': 'Der Inhalt dieses Links ist nicht lesbar. Bitten Sie die Stelle, Ihnen den Code oder Link noch einmal zu schicken.',
     'fehler-anfrage': 'Der Inhalt dieser Anfrage ist nicht lesbar. Bitten Sie die Stelle, Ihnen den Code oder Link noch einmal zu schicken.',
+    'titel-antrag': 'Antrag prüfen',
+    'titel-modul': 'Modul prüfen',
+    'pruefung-nummer-antrag': 'Antragsnummer',
+    'pruefung-nummer-modul': 'Modul-ID',
+    'pruefung-art-titel': 'Art',
+    'pruefung-abdruck-titel': 'Prüfsumme (SHA-256)',
+    'pruefung-datei-titel': 'Datei wählen',
+    'pruefung-passt': 'Prüfsumme stimmt überein.',
+    'pruefung-passt-nicht': 'Prüfsumme stimmt nicht überein.',
+    'pruefung-nicht-lesbar': 'Datei nicht lesbar.',
   }),
   en: Object.freeze({
     'titel-leer': 'Open a request or template',
@@ -55,6 +68,16 @@ const TEXTE = Object.freeze({
     'fehler-kein-entpacken': 'This browser cannot unpack the content. Open the link in a current browser.',
     'fehler-inhalt': 'The content of this link cannot be read. Ask the organisation to send you the code or link again.',
     'fehler-anfrage': 'The content of this request cannot be read. Ask the organisation to send you the code or link again.',
+    'titel-antrag': 'Check application',
+    'titel-modul': 'Check module',
+    'pruefung-nummer-antrag': 'Application number',
+    'pruefung-nummer-modul': 'Module ID',
+    'pruefung-art-titel': 'Type',
+    'pruefung-abdruck-titel': 'Checksum (SHA-256)',
+    'pruefung-datei-titel': 'Choose file',
+    'pruefung-passt': 'Checksum matches.',
+    'pruefung-passt-nicht': 'Checksum does not match.',
+    'pruefung-nicht-lesbar': 'File could not be read.',
   }),
 });
 
@@ -64,7 +87,7 @@ function sprache(suche, navigatorSprache) {
   return w === 'en' ? 'en' : 'de';
 }
 
-// Der Inhalt hinter dem Gatter: { art: 'anfrage'|'vorlage'|null, wert }. Der Wert wird hier nur auf die Zeichen geprüft.
+// Der Inhalt hinter dem Gatter: { art: 'anfrage'|'vorlage'|'antrag'|'modul'|null, wert }. Der Wert wird hier nur auf die Zeichen geprüft.
 function fragmentLesen(hash) {
   const t = String(hash || '').replace(/^#/, '');
   if (!t) return { art: null, wert: '' };
@@ -72,9 +95,36 @@ function fragmentLesen(hash) {
     const i = teil.indexOf('=');
     if (i < 0) continue;
     const art = teil.slice(0, i);
-    if (art === 'anfrage' || art === 'vorlage') return { art, wert: teil.slice(i + 1) };
+    if (FRAGMENT_ARTEN.includes(art)) return { art, wert: teil.slice(i + 1) };
   }
   return { art: null, wert: '' };
+}
+
+const FRAGMENT_ARTEN = Object.freeze(['anfrage', 'vorlage', 'antrag', 'modul']);
+/* Je Art die Felder des Kopfs, wie das Studio sie schreibt: Antrag (antragId, einreichungsArt, sha256), Modul (id, modulTyp, sha256). */
+const KOPF_FELDER = Object.freeze({ antrag: Object.freeze({ nummer: 'antragId', art: 'einreichungsArt' }), modul: Object.freeze({ nummer: 'id', art: 'modulTyp' }) });
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+const KOPF_TEXT = /^[^\u0000-\u001f\u007f]{1,120}$/;
+
+// Ergebnis: { art: 'pruefung', quelle: 'antrag'|'modul', nummer, artName, sha256 } | { fehler: 'inhalt' }.
+function kopfLesen(wert, quelle) {
+  const f = KOPF_FELDER[quelle];
+  if (!f || !wert || wert.length > 4000 || !BASE64URL.test(wert)) return { fehler: 'inhalt' };
+  let k;
+  try { k = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(base64urlZuBytes(wert))); } catch (e) { return { fehler: 'inhalt' }; }
+  if (!istObjekt(k) || typeof k.sha256 !== 'string' || !SHA256_HEX.test(k.sha256)) return { fehler: 'inhalt' };
+  const nummer = k[f.nummer], artName = k[f.art];
+  if (typeof nummer !== 'string' || !KOPF_TEXT.test(nummer)) return { fehler: 'inhalt' };
+  if (artName != null && (typeof artName !== 'string' || !KOPF_TEXT.test(artName))) return { fehler: 'inhalt' };
+  return { art: 'pruefung', quelle, nummer, artName: artName || '', sha256: k.sha256 };
+}
+
+// sha256 über die Bytes, als Kleinbuchstaben-Hex; auf dem Gerät (Web Crypto).
+async function abdruckHex(bytes) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  let h = '';
+  for (const b of d) h += b.toString(16).padStart(2, '0');
+  return h;
 }
 
 function anfrageWertGueltig(wert) {
@@ -185,7 +235,7 @@ function seiteStarten(doc, ort, nav, urlApi) {
   const t = (k) => TEXTE[spr][k];
 
   function zeigen(id, an) { const e = $(id); if (e) e.hidden = !an; }
-  function alleKaesten(sicht) { for (const id of ['leer', 'anfrage', 'vorlage', 'vorlage-kennung', 'fehler']) zeigen(id, id === sicht); }
+  function alleKaesten(sicht) { for (const id of ['leer', 'anfrage', 'vorlage', 'vorlage-kennung', 'pruefung', 'fehler']) zeigen(id, id === sicht); }
   function fassung(version) { return version == null ? '' : ' (' + t('fassung').replace('{n}', String(version)) + ')'; }
 
   function malen() {
@@ -193,6 +243,9 @@ function seiteStarten(doc, ort, nav, urlApi) {
     for (const el of doc.querySelectorAll('[data-t]')) { const k = el.getAttribute('data-t'); if (TEXTE[spr][k] != null) el.textContent = TEXTE[spr][k]; }
     $('sprache-de').setAttribute('aria-pressed', String(spr === 'de'));
     $('sprache-en').setAttribute('aria-pressed', String(spr === 'en'));
+    // Die gewählte Sprache trägt den Hauptknopf, die andere den Nebenknopf (Formatvorlagen, wie in der Lese-App).
+    $('sprache-de').className = spr === 'de' ? 'vd-knopf--haupt' : 'vd-knopf--neben';
+    $('sprache-en').className = spr === 'en' ? 'vd-knopf--haupt' : 'vd-knopf--neben';
     const z = zustand;
     if (z.art === 'leer') { alleKaesten('leer'); $('titel').textContent = t('titel-leer'); }
     else if (z.art === 'anfrage') {
@@ -213,6 +266,15 @@ function seiteStarten(doc, ort, nav, urlApi) {
     } else if (z.art === 'kennung') {
       alleKaesten('vorlage-kennung'); $('titel').textContent = t('titel-vorlage');
       $('kennung-text').textContent = t('kennung-text').replace('{name}', () => z.name).replace('{fassung}', () => fassung(z.version));
+    } else if (z.art === 'pruefung') {
+      alleKaesten('pruefung'); $('titel').textContent = t(z.quelle === 'modul' ? 'titel-modul' : 'titel-antrag');
+      $('pruefung-nummer-titel').textContent = t(z.quelle === 'modul' ? 'pruefung-nummer-modul' : 'pruefung-nummer-antrag');
+      $('pruefung-nummer').textContent = z.nummer;
+      $('pruefung-art').textContent = z.artName;
+      $('pruefung-abdruck').textContent = z.sha256;
+      const erg = $('pruefung-ergebnis');
+      erg.setAttribute('data-ergebnis', z.ergebnis || '');
+      erg.textContent = z.ergebnis ? t('pruefung-' + z.ergebnis) : '';
     } else if (z.art === 'fehler') {
       alleKaesten('fehler'); $('titel').textContent = t('titel-leer');
       $('fehler-text').textContent = t(z.grund);
@@ -245,12 +307,30 @@ function seiteStarten(doc, ort, nav, urlApi) {
       if (r.fehler) zustand = { art: 'fehler', grund: r.fehler === 'kein-entpacken' ? 'fehler-kein-entpacken' : 'fehler-inhalt' };
       else zustand = r;
       malen();
+    } else if (f.art === 'antrag' || f.art === 'modul') {
+      const r = kopfLesen(f.wert, f.art);
+      zustand = r.fehler ? { art: 'fehler', grund: 'fehler-inhalt' } : r;
+      malen();
     } else { zustand = { art: 'leer' }; malen(); }
+  }
+
+  // Die gewählte Datei: gelesen und verglichen auf dem Gerät, nichts geht hinaus.
+  async function dateiVergleichen() {
+    if (zustand.art !== 'pruefung') return;
+    const eingabe = $('pruefung-datei');
+    const datei = eingabe && eingabe.files && eingabe.files[0];
+    if (!datei) return;
+    const erwartet = zustand.sha256;
+    let ergebnis;
+    try { ergebnis = (await abdruckHex(await datei.arrayBuffer())) === erwartet ? 'passt' : 'passt-nicht'; }
+    catch (e) { ergebnis = 'nicht-lesbar'; }
+    if (zustand.art === 'pruefung' && zustand.sha256 === erwartet) { zustand = Object.assign({}, zustand, { ergebnis }); malen(); }
   }
 
   $('sprache-de').addEventListener('click', () => { spr = 'de'; malen(); });
   $('sprache-en').addEventListener('click', () => { spr = 'en'; malen(); });
   $('vorlage-speichern').addEventListener('click', speichern);
+  $('pruefung-datei').addEventListener('change', dateiVergleichen);
   malen();
   return lesen();
 }
@@ -259,5 +339,5 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   seiteStarten(document, window.location, window.navigator, window.URL);
 }
 if (typeof module === 'object' && module && module.exports) {
-  module.exports = { sprache, fragmentLesen, anfrageWertGueltig, anfrageZiel, vorlageLesen, dateiname, seiteStarten, TEXTE, ANFRAGE_ZIELE };
+  module.exports = { sprache, fragmentLesen, kopfLesen, abdruckHex, anfrageWertGueltig, anfrageZiel, vorlageLesen, dateiname, seiteStarten, TEXTE, ANFRAGE_ZIELE };
 }

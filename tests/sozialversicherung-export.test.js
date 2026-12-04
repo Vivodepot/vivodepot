@@ -98,7 +98,8 @@ test('Soz-6: zwei optionale Ablauf-Felder (U2-ADR-030 Nachtrag) — gemappt, lee
   // Auftragskette 14.08.2026, Glied 3: vier neue Arbeitslosigkeit-Felder gemappt, 19 → 23.
   // Schnitt Glied 3 (22.08.2026, A448, U2-ADR-161): rentenversicherungsnummer/pflegekasse_nr/
   // schwerbehindertenausweis_ort/_gueltig sind mehrwertig geworden, vier Zeilen entfallen, 23 → 19.
-  assert.equal(V.VC_SOZIALVERSICHERUNG_MAPPING.length, 19, 'Feldzahl 17 → 19 → 23 → 19');
+  // 22 → 23 (28.11.2026): die Nachweise für eine Ermäßigung als Liste reduced_rate_proofs.
+  assert.equal(V.VC_SOZIALVERSICHERUNG_MAPPING.length, 23, 'Feldzahl 17 → 19 → 23 → 19 → 22 → 23');
   assert.ok(!V.VC_SOZIALVERSICHERUNG_MAPPING.some(m => m.ziel === 'care_service_contact'),
     'der Claim ist wirklich weg, nicht nur ungezählt');
   assert.ok(V.VC_SOZIALVERSICHERUNG_MAPPING.some(m => m.ziel === 'outpatient_care_service'),
@@ -176,11 +177,11 @@ test('Soz-8: Vollmacht-Provenienz — selbst-only / unter-vollmacht / gemischt',
   V2.setzeSitzungsAkteur({ personId: pid, eigenschaft: 'unter-vollmacht', vollmachtsGrundlage: 'depot-XYZ' });
   V2.sektorFeldSetzen('socialInsurance', 'careLevel', '4');
   const vm = V2.sdJwtVcSozialversicherung({ sensibel: true });
-  assert.ok(vm._eingabe && Array.isArray(vm._eingabe.unter_vollmacht), 'unter-vollmacht → _eingabe-Block');
-  assert.equal(vm._eingabe.unter_vollmacht.length, 1);
-  assert.equal(vm._eingabe.unter_vollmacht[0].feld, 'care_level');
-  assert.equal(vm._eingabe.unter_vollmacht[0].durch, 'Bevollmächtigte Petra', 'Name-Snapshot getragen');
-  assert.ok(!('grundlage' in vm._eingabe.unter_vollmacht[0]), 'keine rohe Sub-Depot-UUID/Grundlage im Credential');
+  assert.ok(vm._eingabe && Array.isArray(vm._eingabe.in_vertretung), 'unter-vollmacht → _eingabe-Block');
+  assert.equal(vm._eingabe.in_vertretung.length, 1);
+  assert.equal(vm._eingabe.in_vertretung[0].feld, 'care_level');
+  assert.equal(vm._eingabe.in_vertretung[0].durch, 'Bevollmächtigte Petra', 'Name-Snapshot getragen');
+  assert.ok(!('grundlage' in vm._eingabe.in_vertretung[0]), 'keine rohe Sub-Depot-UUID/Grundlage im Credential');
   assert.equal(vm.claims.care_level, 'Pflegegrad 4', 'der Wert selbst bleibt im Credential');
   // Gegenprobe: der interne Bezeichner darf in der serialisierten Datei NIRGENDS auftauchen.
   const vmInhalt = lesbar(await V2.formatExportInhalt(V2.EXPORT_FORMAT_BY_ID['sd-jwt-vc-sozialversicherung'], { sensibel: true }));
@@ -190,7 +191,7 @@ test('Soz-8: Vollmacht-Provenienz — selbst-only / unter-vollmacht / gemischt',
   V2.akteurSelbstErklaeren('Maria');
   V2.sektorFeldSetzen('socialInsurance', 'longTermCareFund', { override: 'AOK Bayern' });   // C10: ref-Feld
   const gemischt = V2.sdJwtVcSozialversicherung({ sensibel: true });
-  assert.equal(gemischt._eingabe.unter_vollmacht.map(e => e.feld).join(','), 'care_level',
+  assert.equal(gemischt._eingabe.in_vertretung.map(e => e.feld).join(','), 'care_level',
     'gemischt: nur das Vollmacht-Feld benannt, das selbst-Feld nicht');
   assert.equal(gemischt.claims.care_insurance_fund, 'AOK Bayern', 'selbst-Feld im Credential, aber nicht in _eingabe');
 });

@@ -19,6 +19,7 @@
       Ohne das Flag (alle sechs Bestandsmodule) bleibt das Verhalten exakt
       wie vorher — s. K8-Byte-Gleichheit, die dieser Test nicht anfassen darf.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -32,11 +33,11 @@ const { ladeKern } = require('./load-kern.js');
 // Quelle, kein zweites, leicht abweichendes Test-Bundle.
 const ERBSCHEIN_BUNDLE_TEXT = fs.readFileSync(
   path.join(__dirname, 'fixtures', 'erbschein-vorbereitung-logikmodul.json'), 'utf8');
-function erbscheinEinlassen(V) {
+async function erbscheinEinlassen(V) {
   // U2-ADR-288 (05.09.2026): depotAnlegen() seedet das Bundle seither selbst ab Werk — geleert,
   // damit dieser manuelle Einlass ein echter Erst-Einlass bleibt (sonst "aeltere-fassung").
   V.getData().logikModule = [];
-  const ergebnis = V.modulEinlassen(ERBSCHEIN_BUNDLE_TEXT, V.getData(), null, null);
+  const ergebnis = (await einlassenSigniert(V, ERBSCHEIN_BUNDLE_TEXT, V.getData()));
   assert.equal(ergebnis.angenommen, true, 'Vorbedingung: das Bundle muss angenommen werden');
 }
 
@@ -252,7 +253,7 @@ test('[Erbschein-XML] Namen mit XML-Sonderzeichen werden escaped, keine kaputte 
 test('[Erbschein-XML] flowErbscheinXmlSichern läuft ohne Absturz durch (kein jsPDF nötig, reiner Text)', async () => {
   const { V } = await ladeKern();
   await leeresDepot(V);
-  erbscheinEinlassen(V);
+  (await erbscheinEinlassen(V));
   const weg = await V.flowErbscheinXmlSichern();
   assert.equal(typeof weg, 'string', 'liefert einen der bekannten dateiAusgeben-Ergebniswerte');
 });
@@ -263,7 +264,7 @@ test('[Erbschein-XML] flowErbscheinXmlSichern läuft ohne Absturz durch (kein js
 test('[Erbschein-Sektion] renderSektor(vorsorge) trägt den Anker UND den Öffnen-Knopf — NACH Einlass', async () => {
   const { V, document } = ladeKern();
   await leeresDepot(V);
-  erbscheinEinlassen(V);
+  (await erbscheinEinlassen(V));
   V.renderSektor('advanceCare');
   const html = document.getElementById('content').innerHTML;
   assert.match(html, /id="sek-erbschein-vorbereitung"/, 'der Sprung-Anker der Regal-Karte fehlt');

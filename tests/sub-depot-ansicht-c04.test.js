@@ -2,8 +2,9 @@
 /* Sub-Depot-Ansicht nach der Abnahme der Gestaltungsleitung (31.10.2026, C04), erster Teil (C04a):
    · der Leerzustand zeigt ein Zeichen und „Noch keine Sub-Depots.“, ohne den Satz zum eigenen Passwort;
    · diese Aussage trägt das Schloss an jeder aktiven Sub-Depot-Karte (Name über aria-label und title).
-   Der Leerzustand nutzt Designs Klasse leer-platzhalter, kein eigenes Muster. „Was ein Sub-Depot ist“ als Aufklapper
-   (C04b) kommt mit Designs Baustein und ist hier nicht Gegenstand.
+   Der Leerzustand nutzt Designs Klasse leer-platzhalter, kein eigenes Muster.
+   Zweiter Teil (C04b, 02.11.2026): „Was ein Sub-Depot ist“ ist ein Aufklapper mit Designs Baustein weitereAngabenHTML (Muster 12), kein
+   eigenes <details>. Darin der Rahmensatz, der Satz zum eigenen Passwort (derselbe Text wie am Schloss) und der Knopf zur ganzen Seite.
    Rot-Beweis: die frühere Form (hinweis-box mit dem langen Satz, Karte ohne Schloss) fällt durch. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -63,4 +64,43 @@ test('[Sub-Depot·C04a·Rot-Beweis] die frühere Form mit grauem Kasten und ohne
   const ohneSchloss = KERN.replace(/<span class="sd-schloss"[^\n]*?<\/span>/, '');
   assert.notEqual(ohneSchloss, KERN);
   assert.throws(() => pruefe(ohneSchloss));
+});
+
+function pruefeC04b(kern) {
+  const f = ansicht(kern);
+  assert.match(f, /weitereAngabenHTML\('verwaltete-wofuer', STRINGS\.navSubKonzept,/, 'Aufklapper mit Designs Baustein, Kopf „Was ein Sub-Depot ist“');
+  assert.match(f, /escapeHTML\(STRINGS\.subKonzeptRahmensatz\)/, 'Rahmensatz im Aufklapper');
+  assert.match(f, /id="verwaltete-wofuer-passwort">' \+ escapeHTML\(STRINGS\.subSchlossEigenesPasswort\)/, 'Satz zum eigenen Passwort im Aufklapper');
+  assert.match(f, /id="verwaltete-subkonzept-link">' \+ escapeHTML\(STRINGS\.subKonzeptSeiteOeffnen\)/, 'Knopf zur ganzen Seite');
+  assert.doesNotMatch(f, /btn-dezent" id="verwaltete-subkonzept-link"/, 'kein unterstrichener Verweis mehr');
+  assert.doesNotMatch(f, /<details/, 'kein eigenes <details> neben Designs Baustein');
+}
+
+test('[Sub-Depot·C04b] „Was ein Sub-Depot ist“ ist Designs Aufklapper mit Rahmensatz, Passwort-Satz und Knopf zur ganzen Seite', () => {
+  pruefeC04b(KERN);
+  assert.equal(DE['strings:subKonzeptSeiteOeffnen.text'], 'Ganze Erklärung öffnen');
+  assert.equal(EN['strings:subKonzeptSeiteOeffnen.text'], 'Open the full explanation');
+});
+
+test('[Sub-Depot·C04b] der Aufklapper funktioniert: zu beim Öffnen der Sicht, auf per Klick, der Knopf führt zur Erklärseite', async () => {
+  const { ladeKern } = require('./load-kern.js');
+  const { V, document: dok } = ladeKern();
+  await V.depotAnlegen('C04b-Aufklapper-2026!');
+  V.akteurSelbstErklaeren('Testerin');
+  V.oeffneVerwaltung();
+  const html = dok.getElementById('content').innerHTML;
+  assert.match(html, /id="verwaltete-wofuer-kopf" aria-expanded="false"/);
+  assert.match(html, /id="verwaltete-wofuer-inhalt" hidden/);
+  const link = dok.getElementById('verwaltete-subkonzept-link');
+  assert.equal(typeof link.onclick, 'function');
+  link.onclick();
+  assert.equal(V.getViewState().aktiveAnsicht, 'subdepot-konzept');
+});
+
+test('[Sub-Depot·C04b·Rot-Beweis] der frühere unterstrichene Verweis fällt durch', () => {
+  const a = KERN.indexOf("    weitereAngabenHTML('verwaltete-wofuer'");
+  const e = KERN.indexOf("WEITERE_ANGABEN_OFFEN.has('verwaltete-wofuer'));", a) + "WEITERE_ANGABEN_OFFEN.has('verwaltete-wofuer'));".length;
+  assert.ok(a > 0 && e > a, 'Anker gefunden');
+  const alt = KERN.slice(0, a) + "    '<p class=\"sektor-intro\"><button class=\"btn-dezent\" id=\"verwaltete-subkonzept-link\">' + escapeHTML(STRINGS.navSubKonzept) + '</button></p>';" + KERN.slice(e);
+  assert.throws(() => pruefeC04b(alt));
 });

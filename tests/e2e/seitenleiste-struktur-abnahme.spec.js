@@ -11,7 +11,7 @@
    jeweiligen Handlungssicht erreichbar.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { inLeisteKlicken, oeffneApp, depotAnlegen } = require('./helpers');
+const { inLeisteKlicken, oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 test('„Mehr“ (früher „Austausch und Überblick“): ein eingeklappter Punkt unter den Anlässen, alle drei Lesesichten per Klick erreichbar (Navigation A, 05.10.2026; Umbau U-3)', async ({ page }) => {
   await oeffneApp(page);
@@ -24,7 +24,8 @@ test('„Mehr“ (früher „Austausch und Überblick“): ein eingeklappter Pun
   await expect(page.locator('#sidebar [data-mappe]')).toBeHidden();
 
   await inLeisteKlicken(page, '[data-mappe]');
-  await expect(page.locator('.bereich-kopf h2')).toContainText('Was hier liegt');
+  // Seit D3 (30.11.2026) öffnet der Eintrag die Seite „Dokumente“ (nicht mehr die Mappe der Dateien).
+  await expect(page.locator('[data-dok-liste-seite] .bereich-kopf h2')).toContainText('Dokumente');
 
   await inLeisteKlicken(page, '[data-prueftermine]');
   await expect(page.locator('#content')).toContainText('Prüftermine');
@@ -51,35 +52,46 @@ test('„Mehr“: jeder Weg steht genau einmal darin, Sub-Depots per Klick errei
   await expect(page.locator('.bereich-kopf h2')).toContainText('Sub-Depots');
 });
 
-test('„Was ein Sub-Depot ist" ist kein Sidebar-Eintrag mehr, aber über einen Verweis in „Sub-Depots" per Klick erreichbar', async ({ page }) => {
+test('„Sub-Depot" ist kein Sidebar-Eintrag mehr, aber über einen Verweis in „Sub-Depots" per Klick erreichbar', async ({ page }) => {
   await oeffneApp(page);
   await depotAnlegen(page);
 
   await expect(page.locator('[data-subdepot-konzept]')).toHaveCount(0);
 
   await inLeisteKlicken(page, '[data-verwaltete-depots]');
+  // C04b (02.11.2026): „Was ein Sub-Depot ist“ ist ein Aufklapper (Muster 12); darin der Weg zur ganzen Seite.
+  const kopf = page.locator('#verwaltete-wofuer-kopf');
+  await expect(kopf).toHaveText('Sub-Depot');   // Titel aus strings:navSubKonzept (Texte sachlich, 29.11.2026)
+  await expect(kopf).toHaveAttribute('aria-expanded', 'false');
+  await kopf.click();
+  await expect(kopf).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#verwaltete-wofuer-passwort')).toBeVisible();
   const link = page.locator('#verwaltete-subkonzept-link');
   await expect(link).toBeVisible();
-  await expect(link).toHaveText('Was ein Sub-Depot ist');
+  await expect(link).toHaveText('Ganze Erklärung öffnen');
   await link.click();
-  await expect(page.locator('.bereich-kopf h2')).toContainText('Was ein Sub-Depot ist');
+  await expect(page.locator('.bereich-kopf h2')).toContainText('Sub-Depot');
 });
 
-test('„Was hier hineingehört" ist kein Sidebar-Eintrag mehr, aber über einen Verweis in „Meine Dokumente" per Klick erreichbar', async ({ page }) => {
+test('„Inhalt des Depots" ist kein Sidebar-Eintrag mehr, aber über einen Verweis in „Meine Dokumente" per Klick erreichbar', async ({ page }) => {
   await oeffneApp(page);
   await depotAnlegen(page);
 
   await expect(page.locator('[data-bestand-auswahl]')).toHaveCount(0);
 
+  // Seit D3 (30.11.2026) führt der Eintrag auf die Seite „Dokumente“; die Mappe mit dem Verweis liegt einen Schritt weiter.
   await inLeisteKlicken(page, '[data-mappe]');
+  await page.click('[data-dok-liste-mappe]');
   const link = page.locator('#mappe-bestand-link');
   await expect(link).toBeVisible();
-  await expect(link).toHaveText('Was hier hineingehört');
+  await expect(link).toHaveText('Inhalt des Depots');
   await link.click();
-  // Seit 30.10.2026 ein Dialog mit „Schließen“; „Meine Dokumente“ bleibt dahinter stehen (UX-DOKUMENT-ABLEGEN).
-  await expect(page.locator('#modal-inhalt')).toContainText('Was möchten Sie hinterlegen?');
-  await expect(page.locator('#m-ok')).toHaveText('Schließen');
-  await page.click('#m-ok');
+  // Seit 30.10.2026 ein Dialog; „Meine Dokumente“ bleibt dahinter stehen (UX-DOKUMENT-ABLEGEN). Geschlossen wird über das Kreuz,
+  // ein Fußknopf „Schließen“ steht nicht daneben (DIALOG-SCHLIESSEN-DOPPELT).
+  await expect(page.locator('#modal-inhalt')).toContainText('Zu hinterlegende Angaben');
+  await expect(page.locator('#m-x')).toHaveAttribute('aria-label', 'Schließen');
+  await expect(page.locator('#m-ok')).toBeHidden();
+  await page.click('#m-x');
   await expect(link).toBeVisible();
 });
 

@@ -1,4 +1,5 @@
 'use strict';
+const { hebeWert } = require('./helfer/texte-sachlich-heben.js');
 /* ════════════════════════════════════════════════════════════════════════════
    ZUG 3.1 · DIE GEGENPROBE, DIE ZÄHLT — kein Feld verschwindet mit dem toten Weg
    ────────────────────────────────────────────────────────────────────────────
@@ -160,7 +161,10 @@ test('[Zug3.1·DIE GEGENPROBE] PDF, Datensatz und QR tragen unverändert — kei
 
   /* Seit 01.11.2026 steht die Blutgruppe ohne Leerzeichen („A+“ statt „A +“), in allen acht Labels — eine Schreibweise, unabhängig
      von der Streichung. Am Vergleichsstand nachgetragen (PDF und QR), damit die Probe weiter nur den Feldverlust durch die Streichung misst. */
-  const altPdf = alt.pdf.map((z) => z.replace(/^(health·Blutgruppe=(?:0|A|B|AB)) ([+−-])$/, '$1$2')).sort();
+  /* Texte sachlich (28.11.2026): die Beschriftungen des Vergleichsstands werden nur über die deklarierten Paare auf den heutigen Wortlaut gehoben
+     (tests/helfer/texte-sachlich-heben.js); jede andere Abweichung bleibt rot. */
+  const hebeZeile = (z) => z.replace(/^((?:[a-zA-Z]+·)?)([^=]+)=/, (m, sektor, label) => sektor + hebeWert(label, 'de') + '=');
+  const altPdf = alt.pdf.map((z) => hebeZeile(z.replace(/^(health·Blutgruppe=(?:0|A|B|AB)) ([+−-])$/, '$1$2'))).sort();
   assert.deepEqual(neu.pdf, altPdf, 'das PDF trägt nach der Streichung andere Zeilen');
   /* Klärung 17.09.2026 — unrelated zur Streichung: `_zurueckgehalten` ist ein NEUER
      Top-Level-Umschlag-Schlüssel, seit vollExportJSON() alle sieben Ab-Werk-Mitschrift-Fächer
@@ -171,6 +175,6 @@ test('[Zug3.1·DIE GEGENPROBE] PDF, Datensatz und QR tragen unverändert — kei
      Streichung) und nicht an einem unabhängigen, späteren Umschlag-Zuwachs bricht. */
   const altDatensatzMitZuwachs = alt.datensatz.concat('_zurueckgehalten').sort();
   assert.deepEqual(neu.datensatz, altDatensatzMitZuwachs, 'der Datensatz trägt andere Schlüssel');
-  const altQr = alt.qr.map((z) => z.replace(/^(Blutgruppe=(?:0|A|B|AB)) ([+−-])$/, '$1$2')).sort();
+  const altQr = alt.qr.map((z) => hebeZeile(z.replace(/^(Blutgruppe=(?:0|A|B|AB)) ([+−-])$/, '$1$2'))).sort();
   assert.deepEqual(neu.qr, altQr, 'der QR-Notfallkern trägt andere Zeilen');
 });

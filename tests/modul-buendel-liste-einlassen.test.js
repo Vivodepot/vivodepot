@@ -15,6 +15,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 
 const SENTINEL_PRIVATE_JWK = Object.freeze({
   kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
@@ -23,7 +24,9 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
   key_ops: ['sign'], ext: true,
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: '2026-08-23T12:00:00Z' });
+/* Einlass nur geprüft (29.11.2026): ein Bündel einer Institution wirkt nur mit dem Vermerk der Signierstelle; die Proben-Signierstelle
+   steht unter demselben Test-Anker (tests/helfer/modul-signiert-einlassen.js). */
+const OPTS = Object.freeze(Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: '2026-08-23T12:00:00Z' }, SIGNIERSTELLE_OPTS));
 
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -51,9 +54,9 @@ async function umgebung() {
   const { V } = ladeKern();
   const anbieter = await wegwerfKeypair();
   const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/test-anbieter', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
-  const buendel = async (modul) => ({ providerCredentialJws, modulSignaturJws: await signieren(V, modul, anbieter.privJwk) });
+  const buendel = async (modul) => vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws: await signieren(V, modul, anbieter.privJwk) }, SENTINEL_PRIVATE_JWK);
   const fremd = await wegwerfKeypair();
-  const falschSigniert = async (modul) => ({ providerCredentialJws, modulSignaturJws: await signieren(V, modul, fremd.privJwk) });
+  const falschSigniert = async (modul) => vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws: await signieren(V, modul, fremd.privJwk) }, SENTINEL_PRIVATE_JWK);
   return { V, buendel, falschSigniert };
 }
 const stand = (V, d) => JSON.stringify({ d, belegt: [...V._TEXTSATZ_BELEGT.entries()], bereiche: V.bereicheAlle().map((b) => b.id) });

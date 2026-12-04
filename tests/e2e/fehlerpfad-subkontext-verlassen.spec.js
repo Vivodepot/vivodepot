@@ -44,7 +44,7 @@ const KONSOLE_HARMLOS = [
   /Content Security Policy directive '(frame-ancestors|report-uri|sandbox)' is ignored when delivered via/i,
 ];
 const istHarmloseKonsole = (t) => KONSOLE_HARMLOS.some((re) => re.test(String(t)));
-const { oeffneApp, depotAnlegen, oeffneSektor, wizardStarten, assistentFertig } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, wizardStarten, assistentFertig } = require('./helpers');
 
 const ANKER_PW = 'fehlerpfad-sub-anker-536';
 const SUB_PW = 'fehlerpfad-sub-sub-647';

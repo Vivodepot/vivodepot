@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { jweLesbarerTeil } = require('../helfer/jwe-lesbar.js');
-const { KERN_URL_PRIVAT_DE, oeffneApp, depotAnlegen, fsaStandardAttrappeEinrichten, inLeisteKlicken, ausgabeWegHerunterladen } = require('./helpers.js');
+const { KERN_URL_PRIVAT_DE, oeffneApp, depotAnlegenSchnell: depotAnlegen, fsaStandardAttrappeEinrichten, inLeisteKlicken, ausgabeWegHerunterladen } = require('./helpers.js');
 
 const ANKER_PW = 'anker-todesfall-pw-2026';
 const FACH_PW = 'fach-erbe-pw-2026';
@@ -104,8 +104,8 @@ test('[Journey c·Todesfall] Angehörige öffnet die Fach-Datei, findet „Behö
     const inhalt = ang.locator('#content');
     await expect(inhalt).toContainText('Standesamt Beispielstadt');
     await expect(inhalt).toContainText('§ 31 PStG');
-    await expect(inhalt).toContainText(/DAS HABEN SIE \(7\)|Das haben Sie \(7\)/i);
-    await expect(inhalt).toContainText(/DAS FEHLT NOCH \(1\)|Das fehlt noch \(1\)/i);   // Geschlecht: nicht eingetragen → ehrlich „fehlt"
+    await expect(inhalt).toContainText(/Vorhandene Angaben \(7\)/i);
+    await expect(inhalt).toContainText(/Fehlende Angaben \(1\)/i);   // Geschlecht: nicht eingetragen → ehrlich „fehlt"
     await expect(inhalt).toContainText(/nicht geprüft/i);                                // unsignierte Anfrage: so gekennzeichnet
     await foto(ang, '04-anfrage-abgleich');
   });

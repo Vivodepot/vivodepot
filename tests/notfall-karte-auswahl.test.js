@@ -26,7 +26,7 @@ function depot(auswahl) {
         bodyWeightKg: '61',
       },
       advanceCare: { provisionInstruments: [
-        { id: 'p1', instrument: 'living-will', organDonation: 'ja', storageLocation: 'beim Hausarzt', dateOfLastChange: '2025-06-01' }] },
+        { id: 'p1', instrument: 'living-will', organDonation: 'person', organDonationDecisionPerson: { ref: '', override: 'Paula Person' }, storageLocation: 'beim Hausarzt', dateOfLastChange: '2025-06-01' }] },
     },
   };
   if (auswahl) d.notfallKarte = { auswahl };

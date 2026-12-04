@@ -7,7 +7,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
-const { oeffneApp, depotAnlegen, KERN_URL } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, KERN_URL } = require('./helpers');
 
 const MINDESTBREITE = '@media (min-width: 761px) { .tb-save-status:not([hidden]) { min-width: 20px !important; } }';
 

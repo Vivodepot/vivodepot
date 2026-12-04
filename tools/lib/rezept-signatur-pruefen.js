@@ -175,7 +175,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  rezeptSignaturPruefen, ordnerPruefen, selbsttest, hauptprogramm,
+  rezeptSignaturPruefen, ordnerPruefen, produktAnker, selbsttest, hauptprogramm,
   REZEPT_TYP, REZEPT_ROLLE, OHNE_ROLLE_BIS, UEBERGANG_AUSGABESTELLEN, _jwkThumbprint, _sha256Hex,
   FIXTURE_ORDNER,
 };

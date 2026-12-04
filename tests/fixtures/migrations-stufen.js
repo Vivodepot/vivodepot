@@ -1185,6 +1185,44 @@ const STUFEN = [
     baue: () => basis(102, {}, {}),
     vorher:  (d) => d.schemaVersion === 102 && !Array.isArray(d.posteingang),
     nachher: (d) => d.schemaVersion >= 103 && Array.isArray(d.posteingang) && d.posteingang.length === 0 },
+  { nach: 104, was: 'Herkunft je Chip (14.11.2026, als Stufe 104 neu aufgesetzt 28.11.2026): jeder Chip eines codeListe-Felds bekommt eine id, die Stufe schreibt keinen Stempel; '
+                 + 'die Herkunft eines alten Chips bleibt nicht erfasst. Ausführlich: tests/herkunft-je-chip.test.js [Altbestand].',
+    baue: () => basis(103, sek('health', { allergiesMedicationFoodOther: [{ text: 'Alt1' }, { id: 'fest-1', text: 'Alt2' }] })),
+    vorher:  (d) => !('id' in d.sektoren.health.allergiesMedicationFoodOther[0]),
+    nachher: (d) => d.schemaVersion >= 104 && typeof d.sektoren.health.allergiesMedicationFoodOther[0].id === 'string'
+                 && d.sektoren.health.allergiesMedicationFoodOther[1].id === 'fest-1' && d.sektoren.health.allergiesMedicationFoodOther[0].text === 'Alt1'
+                 && !((d.urheberschaft || {}).health || {}).allergiesMedicationFoodOther },
+  { nach: 105, was: 'Register data.dokumentOrte (Bauplan Dokumente einfach, Wagen L1, 07.11.2026, als Stufe 105 neu aufgesetzt 30.11.2026): die Stufe legt das leere Register '
+                 + 'an und schreibt sonst nichts; ein älterer Kern öffnet die Datei nur lesend. Ausführlich: tests/dokument-gegenstand.test.js.',
+    baue: () => basis(104, sek('identity', { givenName: 'Erika' })),
+    vorher:  (d) => !('dokumentOrte' in d) && d.sektoren.identity.givenName === 'Erika',
+    nachher: (d) => d.schemaVersion >= 105 && d.dokumentOrte && typeof d.dokumentOrte === 'object'
+                 && Object.keys(d.dokumentOrte).length === 0 && d.sektoren.identity.givenName === 'Erika' },
+  { nach: 106, was: 'Pro teilt den Bereich Betrieb in eigene Bereiche, fünf Firmenangaben ziehen nach identity (01.11.2026 als Stufe 95, 30.11.2026 als Stufe 106 neu aufgesetzt): die Werte ziehen über FELD_UMZUEGE, '
+                 + 'Kennungen der Felder bleiben. Ausführlich: tests/pro-betrieb-teilung-umzug.test.js.',
+    baue: () => basis(105, sek('pro-betrieb-zugaenge', { tpl_euid: 'DE123' })),
+    vorher:  (d) => d.sektoren['pro-betrieb-zugaenge'].tpl_euid === 'DE123',
+    nachher: (d) => d.schemaVersion >= 106
+                 && !(d.sektoren['pro-betrieb-zugaenge'] && 'tpl_euid' in d.sektoren['pro-betrieb-zugaenge']) },
+  { nach: 107, was: 'Der Bereich assets ist aufgelöst (U2-ADR-517, 30.11.2026 als Stufe 107 neu aufgesetzt): seine Felder ziehen über FELD_UMZUEGE nach housing, '
+                 + 'finance und education. Ausführlich: tests/z04-assets-aufloesen-kein-verlust.test.js.',
+    baue: () => basis(106, sek('assets', { homeSize: '74' })),
+    vorher:  (d) => d.sektoren.assets.homeSize === '74',
+    nachher: (d) => d.schemaVersion >= 107 && d.sektoren.housing && d.sektoren.housing.homeSize === '74'
+                 && !(d.sektoren.assets && 'homeSize' in d.sektoren.assets) },
+  { nach: 108, was: 'Chip-Feld strength an der laufenden Medikation (19.11.2026, als Stufe 108 neu aufgesetzt 02.12.2026, Medikamentenliste): die Stufe ändert keinen Wert; ein Medikament '
+                 + 'ohne Stärke bleibt ohne das Feld, ein älterer Kern öffnet die Datei nur lesend. Ausführlich: tests/medikation-seite.test.js.',
+    baue: () => basis(107, sek('health', { medicationOngoing: [{ text: 'Beispielol · 1-0-0', name: 'Beispielol', dosis: '1-0-0' }] })),
+    vorher:  (d) => !('strength' in d.sektoren.health.medicationOngoing[0]),
+    nachher: (d) => d.schemaVersion >= 108 && !('strength' in d.sektoren.health.medicationOngoing[0])
+                 && d.sektoren.health.medicationOngoing[0].dosis === '1-0-0' },
+  { nach: 109, was: 'Chip-Felder status, certainty (Diagnosen und Allergien) und startDate (Diagnosen) (02.12.2026): die Stufe ändert keinen Wert; '
+                 + 'ein älterer Kern öffnet die Datei nur lesend. Altbestand bleibt ohne die Schlüssel.',
+    baue: () => basis(108, sek('health', { chronicConditionsDiagnoses: [{ text: 'Beispielose', code: { system: 'http://fhir.de/CodeSystem/bfarm/icd-10-gm', code: 'I10.90' } }] })),
+    vorher:  (d) => !('status' in d.sektoren.health.chronicConditionsDiagnoses[0]),
+    nachher: (d) => d.schemaVersion >= 109 && !('status' in d.sektoren.health.chronicConditionsDiagnoses[0])
+                 && !('certainty' in d.sektoren.health.chronicConditionsDiagnoses[0]) && !('startDate' in d.sektoren.health.chronicConditionsDiagnoses[0])
+                 && d.sektoren.health.chronicConditionsDiagnoses[0].code.code === 'I10.90' },
 ];
 
 module.exports = { STUFEN, basis };

@@ -12,7 +12,7 @@
    `node --test` und sieht Playwright nicht, also wäre er erst beim Push
    aufgeschlagen. Das Gate benennt seinen Geltungsbereich jetzt in der Ausgabe. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, assistentWeiter } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, assistentWeiter } = require('./helpers');
 
 test('pvwiz: Start in Bereich 8, Fortschritt, Antwort zählt, Abbrechen → Ausgangsbereich', async ({ page }) => {
   await oeffneApp(page);

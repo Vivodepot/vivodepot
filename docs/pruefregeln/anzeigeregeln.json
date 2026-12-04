@@ -1,0 +1,64 @@
+{
+  "$schema": "./anzeigeregeln-schema.json",
+  "format": "vivodepot-anzeigeregeln",
+  "fassung": 1,
+  "stand": "2026-11-28",
+  "grundsatz": {
+    "de": "Vorlagen verschiedener Herausgeber werden gleich geprüft und gleich angezeigt. Die Reihenfolge folgt dem Anlass und dem Namen des Herausgebers, nicht der Herkunft.",
+    "en": "Templates from different publishers are checked the same way and shown the same way. The order follows the occasion and the publisher's name, not the origin."
+  },
+  "massstab": {
+    "de": "Maßstab ist die Bürger-App: Jede Regel nennt die Stelle der App, die sie umsetzt. Weicht die App ab, gilt die App, und diese Datei wird nachgezogen.",
+    "en": "The citizen app is the reference: every rule names the place in the app that implements it. Where the app differs, the app prevails and this file is brought into line."
+  },
+  "geltung": {
+    "de": "Listen, in denen Vorlagen verschiedener Herausgeber nebeneinander stehen: die Übersicht der Vorlagen in den Einstellungen, die eingelesenen Vorlagen eines Bereichs, das Vorsorge-Regal und die Blätter für Angehörige (Suche und Ausgang nach Anlass).",
+    "en": "Lists in which templates from different publishers appear side by side: the template overview in the settings, the imported templates of an area, the provision shelf, and the sheets for relatives (search and output by occasion)."
+  },
+  "regeln": [
+    {
+      "kennung": "anzeige.gleiche-pruefung",
+      "satz": {
+        "de": "Jede Vorlage durchläuft dieselbe Prüfung, gleich von wem sie kommt. Die Regeln dazu stehen in pruefregeln.json.",
+        "en": "Every template goes through the same check, whoever it comes from. The rules are in pruefregeln.json."
+      },
+      "stelle": "pruefregeln.json"
+    },
+    {
+      "kennung": "anzeige.gleiche-anzeige",
+      "satz": {
+        "de": "In der Übersicht der Vorlagen steht jede Vorlage mit denselben Angaben da: Titel, Herausgeber, Datum, Zahl der Felder und, wenn sie zurückgezogen oder abgelaufen ist, dieser Zustand. In den anderen Listen stehen für jede Vorlage dieselben Angaben. Kein Herausgeber bekommt ein Abzeichen oder eine Hervorhebung. Im Vorsorge-Regal trägt eine Vorlage, die die Person selbst geladen hat, ein Zeichen für diese Herkunft. Herkunftszeichen sind keine Rangfolge. Wie eine Prüfstufe angezeigt wird, ist in U2-ADR-499 entschieden; bis zum Bau zeigt die App in der Liste der Erweiterungen an einer anerkannten Kette „geprüft (Rolle)“.",
+        "en": "In the template overview every template is shown with the same details: title, publisher, date, number of fields and, if it has been withdrawn or has expired, that status. In the other lists every template is shown with the same details. No publisher gets a badge or highlighting. On the provision shelf, a template the person loaded themselves carries a mark showing that origin. Marks of origin are not a ranking. How a verification level is shown is decided in U2-ADR-499; until that is built, the list of extensions shows “verified (role)” for a recognised chain."
+      },
+      "stelle": "importierteVorlagenUebersicht"
+    },
+    {
+      "kennung": "anzeige.nach-anlass",
+      "satz": {
+        "de": "Vorlagen stehen nach Anlass geordnet, alphabetisch nach dem Namen des Anlasses. Anlass ist der Bereich, für den eine Vorlage gilt, bei Blättern für Angehörige das Blatt selbst, im Vorsorge-Regal das Dokument der Karte. Trägt ein Modul eine Reihenfolge für seine eigenen Dokumente, stehen diese vorn in dieser Reihenfolge; nach Anlass geordnet wird, was keine Reihenfolge trägt. In der Suche geht die Nähe zum Suchwort vor, im Ausgang nach Anlass die Zahl der eigenen Angaben; bei Gleichstand gilt diese Reihenfolge.",
+        "en": "Templates are ordered by occasion, alphabetically by the occasion's name. The occasion is the area a template applies to; for sheets for relatives it is the sheet itself, and on the provision shelf the document of the card. Where a module specifies an order for its own documents, these come first in that order; anything without such an order is sorted by occasion. In search, closeness to the search term comes first; in output by occasion, the number of the person's own entries comes first; where these are equal, this order applies."
+      },
+      "stelle": "vorlagenAnzeigeOrdnen"
+    },
+    {
+      "kennung": "anzeige.herausgeber-alphabetisch",
+      "satz": {
+        "de": "Innerhalb eines Anlasses stehen die Herausgeber alphabetisch nach ihrem Namen, bei Blättern für Angehörige nach ihrer Herkunftskennung, ohne Unterschied von Groß- und Kleinschreibung und Akzenten. Vivodepot, mitgelieferte Vorlagen und Partner haben keinen Vorrang. Bei gleichem Namen bleibt die bisherige Reihenfolge.",
+        "en": "Within one occasion, publishers are listed alphabetically by name (for sheets for relatives, by their origin identifier), ignoring case and accents. Vivodepot, bundled templates and partners have no precedence. Where names are equal, the existing order is kept."
+      },
+      "stelle": "vorlagenAnzeigeOrdnen"
+    },
+    {
+      "kennung": "anzeige.ablehnungsgrund-offen",
+      "satz": {
+        "de": "Fällt eine Erweiterung beim Öffnen aus oder wird ein Blatt für Angehörige nicht übernommen, steht der Grund in den Einstellungen dabei, mit Art und Grund. Beim Einlesen nennt die App den Grund. Unter Art und Grund steht in pruefregeln.json die passende Regel, sonst unter dem Grund bei den allgemeinen Regeln; für Gründe einzelner Blätter gilt dort die allgemeine Regel zum teilweise Verworfenen.",
+        "en": "If an extension fails when opening or a sheet for relatives is not accepted, the reason is shown in the settings, with type and reason. When importing, the app names the reason. Under type and reason, or else under the reason among the general rules, pruefregeln.json contains the matching rule; for reasons concerning individual sheets, the general rule on partly rejected content applies there."
+      },
+      "stelle": "ablehnungsgrundSatz"
+    }
+  ],
+  "grenzen": {
+    "de": "Die Reihenfolge gilt für die Anzeige. Wo zwei Blätter für Angehörige dieselbe Kennung tragen, gilt weiter die Regel der Prüfung: Ein mitgeliefertes Blatt wird nur durch ein Blatt mit geprüfter Signatur ersetzt.",
+    "en": "The order applies to what is shown. Where two sheets for relatives carry the same identifier, the check rule still applies: a bundled sheet is replaced only by a sheet with a verified signature."
+  }
+}

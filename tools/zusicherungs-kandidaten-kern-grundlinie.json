@@ -1,6 +1,14 @@
 {
   "hinweis": "Kern-Funktionen mit Zustands-Vokabular, deren Schlüssel WEDER im Funktionsanker (ZUSTAND_FUNKTIONEN_KERN) NOCH namentlich geschützt (ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT) sind (Stand 19.09.2026), je mit Entscheidung. Die zwölf ursprünglich offenen Funktionen sind entschieden: ihre Vertrauens-/Haftungssätze stehen jetzt in der Sperrliste (Deckel 0). Ein NEUER Fund macht tests/zusicherungs-kandidaten-kern.test.js rot: Schlüssel in ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT (oder Funktion in den Anker) aufnehmen, oder hier mit Grund als kein-zusicherungssatz eintragen.",
   "funktionen": {
+    "renderDokumente": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Seite „Dokumente“ (Wagen D3, 30.11.2026): liest STRINGS.navBestand nur als Beschriftung des Knopfs „Inhalt des Depots“, der in die Bestandsansicht führt — keine Aussage über den Zustand der Anwendung oder einer Datei."
+    },
+    "gespraechsblattPdfModell": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Stand-Zeile des Gesprächsblatts (Datum des Blatts), das die Person selbst herausgibt — keine Aussage über Dritte oder über den Zustand der Anwendung."
+    },
     "gespraechsblattHTML": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Beschriftung eines Datums: „Stand“ ist der Tag, an dem das Blatt für das Gespräch erstellt wurde, nichts über Vertrauen oder Prüfung (U2-ADR-523)."
@@ -49,22 +57,6 @@
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Beschriftung eines leeren Werts (leerZustand) — sagt nichts über Vertrauen oder Zustand der Anwendung."
     },
-    "flowImportDatei": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Fehlermeldung an die Person, die den Import gerade selbst auslöst — keine Aussage, auf die sich ein Dritter verlässt."
-    },
-    "flowMappeVerwahrungHerunterladen": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Fehlermeldung an die Person, die die Hülle gerade selbst herunterlädt, wenn das Original nicht lesbar ist — keine Aussage, auf die sich ein Dritter verlässt (28.09.2026, Verwahrung V1)."
-    },
-    "flowMappeEuLabDerPersonHerunterladen": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Fehlermeldung an die Person, die das EU-Labordokument gerade selbst herunterlädt, wenn das Original nicht lesbar ist — keine Aussage, auf die sich ein Dritter verlässt (22.10.2026, K18)."
-    },
-    "flowSubDepotWiderspruchFesthalten": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Beschriftungen des Erfassen-Dialogs (Frage „Wogegen richtet sich der Widerspruch?“, „Erklärt von“, Wiedervorlage) — Fragen an die Nutzerin, keine Aussage über einen Zustand (28.09.2026, Verwahrung V3a)."
-    },
     "flowUebergabeWiderrufErzeugen": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Widerrufs-Dokument, das die Nutzerin selbst erzeugt — keine Aussage über Dritte."
@@ -72,14 +64,6 @@
     "idbGeoeffnetText": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "„Geöffnet: Depot mit Stand vom …“ nennt nur, welchen Stand die Person gerade selbst geöffnet hat; der Satz verspricht weder Unversehrtheit noch Echtheit (Import-Anzeige, IDB-FALSCHES-PASSWORT, 07.11.2026)."
-    },
-    "importAnzeigeText": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Restschlüssel importUngueltig: Fehlermeldung an die Person, die den Import gerade selbst auslöst — keine Aussage, auf die sich ein Dritter verlässt."
-    },
-    "importUngueltigNachricht": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Fehlermeldung an die Person, die den Import gerade selbst auslöst — keine Aussage, auf die sich ein Dritter verlässt."
     },
     "iso4217StandSatz": {
       "entscheidung": "kein-zusicherungssatz",
@@ -92,6 +76,10 @@
     "klartextBindungHinweisZeigen": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Warnung, dass eine Datei nach dem Speichern verändert wurde (Klartext-Bindung, U2-ADR-156-Nachtrag); sagt nichts über Herkunft oder Prüfung aus. Alle vier Texte stehen auf der Schutzliste, kein Modul überschreibt sie. Einzelwort der Gegenlesung 05.10.2026."
+    },
+    "notfallBetriebHTML": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Notfall-Betrieb (Pro): liest STRINGS.leerZustand nur als Beschriftung einer leeren Zeile; im Anker sperrte es leerZustand für jedes Sprachmodul (Entscheid 30.11.2026). Die Zusage „ein gesetzter Wert zeigt nie ‚nicht hinterlegt‘, auch nicht bei 0“ hält die Verhaltensprobe tests/zusicherungs-anker-ig-notfall.test.js."
     },
     "mappeListeHTML": {
       "entscheidung": "kein-zusicherungssatz",
@@ -156,6 +144,10 @@
     "stellenRegisterHTML": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Beschriftung eines leeren Werts (leerZustand) — sagt nichts über Vertrauen oder Zustand der Anwendung."
+    },
+    "uebergabeWiderrufHerausgeben": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Titel und Fertig-Meldung des Widerrufs, den die Person selbst erzeugt — dieselbe Lage wie uebergabeWiderrufPdfErzeugen, keine Aussage über Dritte."
     },
     "uebergabeWiderrufPdfErzeugen": {
       "entscheidung": "kein-zusicherungssatz",

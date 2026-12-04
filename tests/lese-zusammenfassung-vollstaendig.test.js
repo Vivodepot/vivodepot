@@ -32,7 +32,8 @@ const { ladeLesen } = require('./load-lesen.js');
 
 const feldVon = (V, sektorId, feldId) => (V.SEKTOR_BY_ID[sektorId].sektionen || [])
   .flatMap(s => s.felder || []).find(f => f.id === feldId);
-const leseApp = () => { const Lr = ladeLesen(); return Lr.V || Lr; };
+const { mitDeutscherMitschrift, deutscheRegelnAnmelden } = require('./helfer/deutsche-mitschrift.js');
+const leseApp = () => { const Lr = ladeLesen(); return deutscheRegelnAnmelden(Lr.V || Lr); };   // wie eine Datei aus privat-de
 
 /* DIE DISKRIMINANTEN — geteilt zwischen Waechter und Negativprobe (§7.5).
    Vorher rechneten beide Waechter inline: sie konnten gruen sein, ohne dass je

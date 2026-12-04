@@ -295,6 +295,77 @@
               ]
             }
           ]
+        },
+        {
+          "id": "einkommen-belastungen",
+          "felder": [
+            {
+              "id": "additionalTypesOfIncome",
+              "sensibel": true,
+              "typ": "mehrfachauswahl",
+              "optionen": [
+                {
+                  "wert": "unterhaltszahlungen"
+                },
+                {
+                  "wert": "arbeitslosengeld"
+                },
+                {
+                  "wert": "wohngeld"
+                },
+                {
+                  "wert": "kindergeld"
+                },
+                {
+                  "wert": "bafoeg"
+                },
+                {
+                  "wert": "krankengeld"
+                },
+                {
+                  "wert": "rente"
+                },
+                {
+                  "wert": "elterngeld"
+                },
+                {
+                  "wert": "insolvenzgeld"
+                },
+                {
+                  "wert": "ueberbrueckungsgeld"
+                },
+                {
+                  "wert": "sonstiges"
+                },
+                {
+                  "wert": "keine"
+                }
+              ]
+            },
+            {
+              "id": "incomeOfOtherPeopleInThe",
+              "sensibel": true,
+              "typ": "text",
+              "inputmode": "decimal"
+            },
+            {
+              "id": "monthlyCommitments",
+              "sensibel": true,
+              "typ": "textarea"
+            },
+            {
+              "id": "maintenanceObligations",
+              "sensibel": true,
+              "typ": "textarea"
+            },
+            {
+              "id": "formerNetMonthlyIncome",
+              "sensibel": true,
+              "typ": "text",
+              "inputmode": "decimal",
+              "nurMitWert": true
+            }
+          ]
         }
       ]
     }

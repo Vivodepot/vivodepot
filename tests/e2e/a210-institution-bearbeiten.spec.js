@@ -19,7 +19,7 @@
    Institution.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
 test('Klick auf den Institutionsnamen öffnet Ansehen/Ändern, zeigt den Verwendungs-Satz, und eine Änderung schlägt an zwei Fundstellen durch', async ({ page }) => {
   await oeffneApp(page);

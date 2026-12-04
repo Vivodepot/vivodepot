@@ -5,9 +5,12 @@
    entscheidet nur die Darstellung; Herkunft und Prüfstand des Moduls bleiben die des signierten Bündels (Grenze der Gegenlesung).
    Gehalten: ein Fremdbündel mit kopierten Werten (Anbieter „fremd-kopie-institut“) bekommt das native Bild, sein Modul trägt weiter seinen
    Anbieter und seine Prüfstufe und kein „ab Werk“. Rot-Beweis: ein Bündel, das die Herkunft nur behauptet (andere Farbe), färbt die
-   Kopfzeile wie jede Fremdmarke. */
+   Kopfzeile wie jede Fremdmarke.
+   Seit „Einlass nur signiert“ (29.11.2026) trägt das Bündel den Vermerk der Proben-Signierstelle (tests/e2e/signiert-einlassen.js);
+   die Kette ohne eigene Prüfung wirkt dadurch mit der Stufe `extern-geprueft:signierstelle`. */
 const { test, expect } = require('@playwright/test');
 const { oeffneApp, browserEd25519SchluesselpaarErzeugen, browserJwsSignieren } = require('./helpers.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./signiert-einlassen');
 
 async function buendelAnwenden(page, modulAenderung) {
   const anker = await page.evaluate(browserEd25519SchluesselpaarErzeugen);
@@ -22,13 +25,14 @@ async function buendelAnwenden(page, modulAenderung) {
     providerCredentialJws: await page.evaluate(browserJwsSignieren, { payload: cert, privJwk: anker.privJwk }),
     modulSignaturJws: await page.evaluate(browserJwsSignieren, { payload: modul, privJwk: anbieter.privJwk }),
   };
-  return page.evaluate(async ({ bundle, x }) => {
+  await vermerkAnhaengen(bundle, anker.privJwk);
+  return page.evaluate(async ({ bundle, x, kennungen }) => {
     const r = await window.__vdOeffentlich.vorDepotKonfigurationAnwenden([bundle], document.documentElement,
-      { ankerJwk: { kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x }, jetzt: '2026-01-15T09:00:00Z' });
+      { ankerJwk: { kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x }, jetzt: '2026-01-15T09:00:00Z', signierstelleKennungen: kennungen });
     const m = (r.brandingModule || [])[0] || {};
     return { anbieterId: m.anbieterId, pruefstufe: m.pruefstufe, abWerk: m.abWerk,
       topbarFarbe: getComputedStyle(document.documentElement).getPropertyValue('--vd-branding-topbar-primaer').trim() };
-  }, { bundle, x: anker.pubJwk.x });
+  }, { bundle, x: anker.pubJwk.x, kennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice() });
 }
 
 test('[Eigene Marke] ein Fremdbündel mit kopierten Werten bekommt das native Bild, sein Modul behält Anbieter und Prüfstufe', async ({ page }) => {
@@ -36,7 +40,7 @@ test('[Eigene Marke] ein Fremdbündel mit kopierten Werten bekommt das native Bi
   const z = await buendelAnwenden(page);
   expect(z.topbarFarbe, 'keine Kopfzeilenfarbe: das native Bild').toBe('');
   expect(z.anbieterId).toBe('fremd-kopie-institut');
-  expect(z.pruefstufe).toBe('extern-ungeprueft');
+  expect(z.pruefstufe).toBe('extern-geprueft:signierstelle');
   expect(z.abWerk === true, 'kein „ab Werk“ aus dem Abgleich').toBe(false);
 });
 
@@ -44,5 +48,5 @@ test('[Eigene Marke·Rot-Beweis] ein Bündel, das die Herkunft nur behauptet, f�
   await oeffneApp(page);
   const z = await buendelAnwenden(page, { farbePrimaer: '#8b1a2b' });
   expect(z.topbarFarbe.toLowerCase()).toBe('#8b1a2b');
-  expect(z.pruefstufe).toBe('extern-ungeprueft');
+  expect(z.pruefstufe).toBe('extern-geprueft:signierstelle');
 });

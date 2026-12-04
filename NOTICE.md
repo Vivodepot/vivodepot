@@ -4,6 +4,9 @@ Dieses Dokument enthält Attribution-Hinweise für Dritt-Software, die in Vivode
 Die vollständigen Lizenz-Texte finden sich in `THIRD_PARTY_LICENSES`.
 
 Vivodepot wird als EUPL-1.2-lizenziertes Werk gemäß Art. 5 EUPL unter Mitgabe dieser Hinweise verteilt.
+Das gilt für das Programm. Die eigenen Vorlagen und ihre Texte stehen ab Fassung v1.0.1075 unter dem Hinweis
+`LicenseRef-Vivodepot-Vorlagen` (Wortlaut in `LICENSING.md` und in der Region VORLAGEN-HINWEIS der Anwendung, der Lese-Anwendung und des Studios); was vor
+Fassung v1.0.1075 unter der EUPL-1.2 veröffentlicht oder ausgeliefert wurde, bleibt unter der EUPL-1.2.
 
 ---
 
@@ -30,6 +33,9 @@ Vivodepot wird als EUPL-1.2-lizenziertes Werk gemäß Art. 5 EUPL unter Mitgabe 
 Quelle der Schnitte seit 23.09.2026: Release v4.1, `Inter-4.1.zip` (SHA-256 `9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e`),
 `InterVariable.ttf` und `InterVariable-Italic.ttf`, „Version 4.001;git-9221beed3"; die vorigen Schnitte stammten aus git-66647c0bb.
 Rezept, Herkunft und Prüfsummen: `tools/schrift-pdf-quellen/README.md`. Seit v896 reisen die Schnitte im Erscheinungsbild-Modul (`schriften[]`, `pdf: true`).
+
+**sRGB-Farbprofil sRGB2014.icc (Ausgabe-Intent der PDF/A-Ausgaben)** — Copyright International Color Consortium, 2015 — ICC-Profil-Lizenz: „This profile is made available by the International Color Consortium, and may be copied, distributed, embedded, made, used, and sold without restriction. Altered versions of this profile shall have the original identification and copyright information removed and shall not be misrepresented as the original profile.“
+`https://registry.color.org/rgb-registry/srgbprofiles` — unverändert als Base64 im Kern (Region `PDF-ICC-B64`), SHA-256 `384b832de3412066743b52a75ee906b6fb9fb8d9e09e936fc2c43223815c6e0a`; Lizenz: `https://registry.color.org/profile-library/` (Abschnitt Licensing), nachgesehen 01.10.2026.
 
 **Probe-Schrift (nur Test-Fixture, wird nicht ausgeliefert)** — `tests/fixtures/pdf-schrift-probe-klein.ttf`, abgeleitet aus Inter 4.1
 (dieselbe Quelle wie oben), Regular-Instanz auf U+0020–U+007E und U+00A0 zugeschnitten, Versalhöhe (OS/2 sCapHeight) von 1490
@@ -145,6 +151,7 @@ chevron-right, moon, x, square, clock, help-circle): MIT License, Copyright (c) 
 
 Copyright (c) 2026 Vivodepot GmbH, Berlin
 Lizenz: EUPL-1.2 (Code und Dokumentation)
+Vorlagen und ihre Texte, soweit ihr Wortlaut von der Vivodepot GmbH stammt: `LicenseRef-Vivodepot-Vorlagen` ab Fassung v1.0.1075
 Siehe `LICENSE` für den vollständigen Lizenztext.
 
 ## Logo

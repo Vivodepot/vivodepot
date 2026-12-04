@@ -17,6 +17,7 @@
    Grenze: der Durchlauf deckt, was die HTML-Bauer zurückgeben. Senken, die direkt in innerHTML schreiben, hält
    die statische Analyse mit ihrer begründeten Grundlinie (D5, nach dem Release).
    ═══════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -47,7 +48,7 @@ async function kernMitFremdmodul(bundle) {
   const { V } = await ladeKern();
   await V.depotAnlegen('fremdtext-senken-pw-1');
   V.getData().logikModule = [];
-  const e = V.modulEinlassen(JSON.stringify(bundle), V.getData(), null, null);
+  const e = (await einlassenSigniert(V, JSON.stringify(bundle), V.getData()));
   assert.equal(e.angenommen, true, 'Vorbedingung: das Modul wird (unsigniert) eingelassen — ' + (e.grund || ''));
   return V;
 }
@@ -157,16 +158,14 @@ test('[Fremdtext·VC-Issuer·Klasse] jedes Feld eines Audit-Eintrags: nirgends a
    bringt seine brandingModule-Liste ungeprüft mit; der Name ging roh in die Werkzeugleisten-Hinweise, die HTML sein
    dürfen (_TEXTSATZ_HTML_ERLAUBT), und von dort per innerHTML in die Dokumentansicht. Keine Signatur nötig. */
 async function fremdesDepotMitMarke(marke) {
-  const A = ladeKern().V;
-  await A.depotAnlegen('fremd-marke-pw');
-  A.akteurSelbstErklaeren('B');
-  A.getData().brandingModule = [Object.assign({ modulTyp: 'branding', moduleVersion: 1, herkunft: 'x' }, marke)];
-  const umschlag = await A.depotSerialisieren();
+  /* Eine Marke wirkt seit 29.11.2026 nur geprüft (Einlass nur geprüft; aus einer fremden Datei ohne Beleg gar nicht, eine Wahl gibt
+     es nicht mehr). Diese Datei prüft die Senke — wie ein Markenname maskiert wird, WENN er wirkt —, darum kommt die Marke hier
+     über den Einlass mit simulierter geprüfter Herkunft (drittes Argument) in die Sitzung. */
   const { V } = ladeKern();
-  /* Eine Marke aus einer fremden Datei wirkt erst, wenn sie gewählt ist (Schutz-Wagen, Wahl beim Öffnen).
-     Diese Datei prüft die Senke — wie ein Markenname maskiert wird, WENN er wirkt —, darum hier gewählt. */
-  await V.depotLaden(umschlag, 'fremd-marke-pw');
-  V.depotModuleWaehlen(V.nichtGewaehlteDepotModule().map((g) => g.modul));
+  await V.depotAnlegen('fremd-marke-pw');
+  V.akteurSelbstErklaeren('B');
+  // Ein Name, der kein reiner Text ist, weist der Einlass ab; dann gilt die Marke als nicht gesetzt (Rot-Beweise unten).
+  V.modulEinlassen(JSON.stringify(Object.assign({ modulTyp: 'branding', moduleVersion: 1, herkunft: 'x' }, marke)), undefined, 'probe/fremdtext-senken');
   return V;
 }
 

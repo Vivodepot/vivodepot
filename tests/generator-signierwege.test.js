@@ -73,7 +73,9 @@ function signierwegFunde(html) {
     const fn = funktionVor(q, m.index);
     if (!IMPORTEURE.includes(fn)) f.push('schluessel-import-ausserhalb:' + fn);
   }
-  for (const h of SIGNIER_HANDLER) if (!/signiereMitTresor\(|signiereEinmal\(/.test(rumpf(q, h))) f.push('handler-ohne-tresor:' + h);
+  for (const h of SIGNIER_HANDLER) if (!/signiereMitTresor\(|signiereEinmal\(|modulAntragAusgeben\(/.test(rumpf(q, h))) f.push('handler-ohne-tresor:' + h);
+  // Die Modul-Knöpfe gehen über modulAntragAusgeben (29.11.2026); es zählt nur, solange es selbst am Tresor zeichnet.
+  if (/modulAntragAusgeben\(/.test(q) && !rumpf(q, 'modulAntragAusgeben').includes('SCHLUESSEL_TRESOR.modulMitNachweisZeichnen(')) f.push('modul-ausgang-ohne-tresor');
   return f;
 }
 
@@ -85,10 +87,13 @@ test('[Signierwege·Rot-Beweis] ein gelesenes Schlüsselfeld, ein Signierer am T
   const m1 = HTML.replace('async function bereichErzeugen(ev) {', "async function bereichErzeugen(ev) {\n  const heimlich = $('pr-privkey') && $('pr-privkey').files[0];");
   assert.notEqual(m1, HTML, 'Vorbedingung: die Mutation greift');
   assert.ok(signierwegFunde(m1).includes('schluesselfeld-gelesen-in:bereichErzeugen'));
-  const m2 = HTML.replace('umschlag = await signiereMitTresor(ev, (k) => baueRechtsraumSigniert(state, k), () => baueRechtsraumSigniert(state, null));', 'umschlag = await baueRechtsraumSigniert(state, privJwk);');
+  const m2 = HTML.replace(/const umschlag = await modulAntragAusgeben\(ev, ergBox, state, \(k\) => baueRechtsraumSigniert\(state, k\), [^\n]*\);/, 'const umschlag = await baueRechtsraumSigniert(state, privJwk);');
   assert.notEqual(m2, HTML);
   const f2 = signierwegFunde(m2);
   assert.ok(f2.includes('signierer-am-tresor-vorbei:baueRechtsraumSigniert in rechtsraumErzeugen') && f2.includes('handler-ohne-tresor:rechtsraumErzeugen'), f2.join());
+  const m6 = HTML.replace('SCHLUESSEL_TRESOR.modulMitNachweisZeichnen(ereignis, arbeit, vorbereitet.eingabe)', 'arbeit(null)');
+  assert.notEqual(m6, HTML);
+  assert.ok(signierwegFunde(m6).includes('modul-ausgang-ohne-tresor'), signierwegFunde(m6).join());
   const m3 = HTML.replace('async function _signSchluessel(x) {', "async function heimlichSignieren(jwk) { return _jwsImportSignKey(jwk); }\nasync function _signSchluessel(x) {");
   assert.notEqual(m3, HTML);
   assert.ok(signierwegFunde(m3).includes('schluessel-import-ausserhalb:heimlichSignieren'));

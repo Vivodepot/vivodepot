@@ -17,6 +17,7 @@
         ein Rechtsraum-Modul-JWS unverändert — positiv, und negativ bei
         Fremdsignatur/Manipulation.
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
@@ -41,15 +42,15 @@ test('[Rechtsraum-Modul] ein vollständiges Modul validiert (leerer String = gü
 });
 
 /* R1 (09.10.2026): umgestellt vom künstlich belegten Gerüst-Fach auf den echten Weg über AB_WERK_RECHTSRAUM_PRODUKT. */
-test('[Rechtsraum-Modul·R1] reserviert ist am Einlass der Code des Ab-Werk-Moduls: im DE-Produkt „DE“, im nackten Gerüst keiner', () => {
+test('[Rechtsraum-Modul·R1] reserviert ist am Einlass der Code des Ab-Werk-Moduls: im DE-Produkt „DE“, im nackten Gerüst keiner', async () => {
   const m = Object.assign({ modulTyp: 'rechtsraum' }, gueltigesModul(), { rechtsraum: 'DE' });
   const { V } = ladeKern();
   V.setData(V.leeresDepot());
-  const imProdukt = V.modulEinlassen(JSON.stringify(m), V.getData());
+  const imProdukt = (await einlassenSigniert(V, JSON.stringify(m), V.getData()));
   assert.equal(imProdukt.grund, 'reserviert');
   const nackt = ladeKern({ blank: true }).V;
   nackt.setData(nackt.leeresDepot());
-  const imGeruest = nackt.modulEinlassen(JSON.stringify(m), nackt.getData());
+  const imGeruest = (await einlassenSigniert(nackt, JSON.stringify(m), nackt.getData()));
   assert.notEqual(imGeruest.grund, 'reserviert', 'Rot-Beweis: im nackten Gerüst ist kein Code fest reserviert');
 });
 

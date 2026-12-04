@@ -234,13 +234,13 @@ konformitaet:
       - tests/studio-vorfuehrpfad.test.js "[Vorführpfad · Beispiele] jedes Beispiel besteht die Vorprüfung, und keine Liste steht ohne Unterfelder da"
       - tests/studio-vorfuehrpfad.test.js "[Vorführpfad · Beispiele · Rot-Beweis] ohne die vier neuen Beispiele ist Gesundheit mehr als ein Drittel, und eine Kachel ohne Beispiel fällt auf"
   - aussage: >-
-      Ein Erscheinungsbild ohne Signatur bekommt einen Hinweis mit der Folge und dem Weg zu Angaben und Schlüssel, keine rote
-      Fehlermeldung; der Einlass urteilt wie bisher.
+      Ein Modul ohne Schlüssel bekommt einen Hinweis mit dem Weg zu Angaben und Schlüssel, keine rote Fehlermeldung; das gilt für
+      jeden der acht Modulknöpfe, die alle über denselben Ausgang gehen (vorher nur für das Erscheinungsbild).
     zustand: erfuellt
-    herkunft: U2-ADR-493, Nachtrag 14.10.2026
+    herkunft: U2-ADR-493, Nachtrag 14.10.2026; 29.11.2026 (Module gehen als Antragsdatei an die Signierstelle, ein Ausgang für alle)
     pruefung:
-      - tests/studio-vorfuehrpfad.test.js "[Vorführpfad · Erscheinungsbild] ohne Signatur ein Hinweis mit der Folge und dem Weg, keine rote Fehlermeldung; die Regel bleibt"
-      - tests/studio-vorfuehrpfad.test.js "[Vorführpfad · Erscheinungsbild · Rot-Beweis] die frühere rote Meldung ohne Folge fällt auf"
+      - tests/studio-vorfuehrpfad.test.js "[Vorführpfad · Modul ohne Schlüssel] ein Hinweis und der Knopf zu Angaben und Schlüssel, keine rote Fehlermeldung"
+      - tests/studio-vorfuehrpfad.test.js "[Vorführpfad · Modul ohne Schlüssel · Rot-Beweis] eine rote Meldung ohne Weg fällt auf"
   - aussage: >-
       Ein Registerfeld steht dort, wo es abgelegt wird (am Ende, in der Folge des Antippens); „Nach Themen ordnen“ sortiert vorhandene
       Felder nach Bereichen in Katalog-Reihenfolge, Identität & Person vorn, und die Einreichung bleibt gültig; ein Registerfeld steht

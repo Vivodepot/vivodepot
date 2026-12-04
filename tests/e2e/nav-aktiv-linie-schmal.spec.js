@@ -3,7 +3,7 @@
    (Salbei, ohne Karte), auf dem Schreibtisch bleibt die weiße Karte (Dummy, Regel `.nav button.an` und ihre Fassung unter 768 px).
    Rot-Beweis: ohne die Regel für schmale Schirme steht dort wieder die Karte ohne Linie, die Messung erkennt das. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, schubfachOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, schubfachOeffnen } = require('./helpers');
 
 const messe = (page) => page.evaluate(() => {
   const el = document.querySelector('#sidebar .nav-item.aktiv');

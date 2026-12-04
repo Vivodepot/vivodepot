@@ -526,6 +526,30 @@
         "--feld-kante": {
           "$ref": "#/$defs/farbe"
         },
+        "--salbei-rand": {
+          "$ref": "#/$defs/farbe"
+        },
+        "--warten-text": {
+          "$ref": "#/$defs/farbe"
+        },
+        "--logo-gold-1": {
+          "$ref": "#/$defs/farbe"
+        },
+        "--logo-gold-2": {
+          "$ref": "#/$defs/farbe"
+        },
+        "--logo-gold-3": {
+          "$ref": "#/$defs/farbe"
+        },
+        "--logo-gruen-1": {
+          "$ref": "#/$defs/farbe"
+        },
+        "--logo-gruen-2": {
+          "$ref": "#/$defs/farbe"
+        },
+        "--logo-gruen-3": {
+          "$ref": "#/$defs/farbe"
+        },
         "--feld-flaeche": {
           "$ref": "#/$defs/farbe"
         },

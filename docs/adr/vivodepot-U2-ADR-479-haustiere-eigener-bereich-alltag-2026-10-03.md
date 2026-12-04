@@ -66,6 +66,11 @@ zur allgemeinen Pro-Fassung weiter unter `identity`:
   unter `identity`; die Stufe ist trotzdem gesetzt. Öffnet ein Produkt mit dem Bereich die Datei später, zieht dieselbe,
   idempotente Stufe nach. Die Lese-App zieht beim Lesen immer um.
 
+## Nachtrag 10.11.2026: Chipnummer
+
+Jeder Eintrag der Liste Haustiere trägt das Unterfeld `chipNumber`, Typ Text. Das Feld hat keine harte Formprüfung, damit
+keine Angabe der Person verworfen wird. Probe: `tests/haustiere-eigener-bereich.test.js`, `[Tiere·Chip]`.
+
 ## Was diese Entscheidung nicht leistet
 
 - Sie enthält keine Rechtsaussage zu Tieren, weder im Hilfetext noch in der Unterzeile.

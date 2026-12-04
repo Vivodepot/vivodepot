@@ -17,9 +17,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 
 const PFAD = process.env.GENERATOR_HTML_PATH ? path.resolve(process.env.GENERATOR_HTML_PATH) : path.join(__dirname, '..', 'vivodepot-studio.html');
-const HTML = fs.readFileSync(PFAD, 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(PFAD, 'utf8'));
 
 function tag(html, id) {
   const m = html.match(new RegExp('<[a-z]+ [^>]*\\bid="' + id + '"[^>]*>'));

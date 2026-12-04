@@ -194,6 +194,8 @@ function main() {
   const { ladeLesen } = require('../tests/load-lesen.js');
   const { V: K } = ladeKern();
   const { V: L } = ladeLesen();
+  // ladeKern() ist privat-de; die Lese-App liest dessen Datei mit deutscher Mitschrift (Regeln aus der Datei, 05.10.2026).
+  require('../tests/helfer/deutsche-mitschrift.js').deutscheRegelnAnmelden(L);
 
   const fehler = [];
   for (const e of KONSTANTEN) vergleicheKonstante(K, L, e, fehler);

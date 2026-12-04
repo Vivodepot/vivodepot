@@ -71,3 +71,67 @@ test('[SBOM·Fremdstellen·Rot-Beweis] ohne Terminologie-Block oder mit leerer W
     assert.throws(() => S.wortlisteAusModul('de', tmp), /passwortWortliste\.text fehlt/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+/* ── Beide Richtungen: SBOM ↔ THIRD_PARTY_LICENSES (02.12.2026, Quellenprüfung Website v1077) ─────────────────────────
+   Gefunden: in der SBOM fehlten das sRGB-Farbprofil und die Code-Liste Staatsangehörigkeit, in THIRD_PARTY_LICENSES der
+   FHIR-Regelauszug. Jetzt erzeugt tools/sbom-pflegen.js die beiden Komponenten, und THIRD_PARTY_LICENSES nennt den Auszug.
+   Die Probe hält jede SBOM-Komponente gegen ihren Eintrag in THIRD_PARTY_LICENSES und jeden Eintrag dort (nummeriert oder
+   mit •) gegen eine SBOM-Komponente. Eine neue Komponente oder ein neuer Eintrag ohne Gegenstück fällt hier auf. */
+const TPL_EINTRAG = Object.freeze({
+  jspdf: /^\d+\) jsPDF /m, 'qrcode-generator': /^\d+\) qrcode-generator /m,
+  'font-inter': /^\d+\) Inter \(Schriftfamilie\) —/m, 'font-inter-pdf': /^\d+\) Inter \(Schriftfamilie, PDF-Einbettung\)/m,
+  'noble-ed25519': /^\d+\) noble-ed25519/m, 'lucide-icons': /^\d+\) Lucide-Icons/m, 'farbprofil-srgb2014': /^\d+\) sRGB-Farbprofil sRGB2014\.icc/m,
+  'zxing-library': /^\d+\) @zxing\/library/m, 'pdfjs-dist': /^\d+\) pdf\.js \(pdfjs-dist\)/m,
+  'wortliste-de-dys2p': /^ {2}• Deutsch: dys2p/m, 'wortliste-en-eff': /^ {2}• Englisch: EFF Short Wordlist/m,
+  'code-liste-atc': /^ {2}• ATC \(systemId=atc\)/m, 'code-liste-icd10gm': /^ {2}• ICD-10-GM \(systemId=icd10\)/m,
+  'code-liste-iso4217': /^ {2}• ISO 4217 \(systemId=iso4217\)/m, 'code-liste-loinc': /^ {2}• LOINC \(systemId=loinc\)/m,
+  'code-liste-snomed-allergen': /^ {2}• SNOMED CT — Global Patient Set/m, 'terminologie-kbv-nfd-runaway-risk': /^ {2}• KBV MIO Patientenkurzakte/m,
+  'terminologie-ihe-xds-value-sets': /^ {2}• IHE Deutschland — Value Sets for XDS/m, 'terminologie-ihe-formatcode': /^ {2}• IHE formatcode/m,
+  'terminologie-hl7-tho': /^ {2}• HL7 Terminology \(THO\)/m, 'fhir-ig-regelauszug': /^ {2}• FHIR-Regelauszug/m,
+  'code-liste-esco': /^ {4}esco — /m, 'code-liste-xoev-rollencode': /^ {4}xoev-rollencode — /m,
+  'code-liste-destatis-staatsangehoerigkeit': /^ {2}• Staatsangehörigkeit \(systemId=destatis-staatsangehoerigkeit\)/m,
+  'xshare-yellow-button': /^ {2}• xShare Yellow Button/m,
+});
+// Einträge ohne SBOM-Komponente, je mit Grund: nicht eingebettet.
+const TPL_OHNE_KOMPONENTE = Object.freeze([
+  /^\d+\) docx 8\.5\.0 — ENTFALLEN/,                       // nicht mehr im Produkt
+  /^ {2}• KDL .*— nicht Teil von Vivodepot/,                // die Person lädt sie selbst
+  /^ {2}• STUBS \(leer, keine Codes\):/,                    // Sammelkopf; esco und xoev-rollencode stehen einzeln oben
+]);
+function sbomTplLuecken(sbom, tpl) {
+  const luecken = [];
+  const namen = sbom.components.map((c) => c.name);
+  for (const n of namen) {
+    if (!TPL_EINTRAG[n]) luecken.push('SBOM-Komponente ohne Zuordnung: ' + n);
+    else if (!TPL_EINTRAG[n].test(tpl)) luecken.push('fehlt in THIRD_PARTY_LICENSES: ' + n);
+  }
+  for (const zeile of tpl.split('\n').filter((z) => /^\d+\) |^ {2}• /.test(z))) {
+    if (TPL_OHNE_KOMPONENTE.some((r) => r.test(zeile))) continue;
+    const treffer = Object.entries(TPL_EINTRAG).find(([, r]) => new RegExp(r.source).test(zeile));
+    if (!treffer) luecken.push('Eintrag in THIRD_PARTY_LICENSES ohne Zuordnung: ' + zeile.trim().slice(0, 60));
+    else if (!namen.includes(treffer[0])) luecken.push('fehlt in der SBOM: ' + treffer[0]);
+  }
+  return luecken;
+}
+
+test('[SBOM·Fremdstellen·beide Richtungen] jede SBOM-Komponente steht in THIRD_PARTY_LICENSES und jeder Eintrag dort in der SBOM', () => {
+  assert.deepEqual(sbomTplLuecken(SBOM, lies('THIRD_PARTY_LICENSES')), []);
+  const srgb = komponente('farbprofil-srgb2014');
+  assert.equal(srgb.hashes[0].content, '384b832de3412066743b52a75ee906b6fb9fb8d9e09e936fc2c43223815c6e0a', 'Hash wie THIRD_PARTY_LICENSES Nr. 6');
+  assert.match(lies('THIRD_PARTY_LICENSES'), /SHA-256: 384b832de3412066743b52a75ee906b6fb9fb8d9e09e936fc2c43223815c6e0a/);
+  assert.ok(komponente('code-liste-destatis-staatsangehoerigkeit'), 'Staatsangehörigkeit in der SBOM');
+  const frisch = S.erzeugeSBOM(KERN, SBOM, REPO);
+  for (const n of ['farbprofil-srgb2014', 'code-liste-destatis-staatsangehoerigkeit']) assert.ok(frisch.components.some((c) => c.name === n), n + ' wird erzeugt');
+});
+
+test('[SBOM·Fremdstellen·beide Richtungen·Rot-Beweis] fehlt eine Seite, meldet der Abgleich die Lücke', () => {
+  const tpl = lies('THIRD_PARTY_LICENSES');
+  const ohne = (n) => ({ ...SBOM, components: SBOM.components.filter((c) => c.name !== n) });
+  assert.deepEqual(sbomTplLuecken(ohne('farbprofil-srgb2014'), tpl), ['fehlt in der SBOM: farbprofil-srgb2014']);
+  assert.deepEqual(sbomTplLuecken(ohne('code-liste-destatis-staatsangehoerigkeit'), tpl), ['fehlt in der SBOM: code-liste-destatis-staatsangehoerigkeit']);
+  assert.deepEqual(sbomTplLuecken(SBOM, tpl.replace(/^ {2}• FHIR-Regelauszug/m, '  - Regelauszug')), ['fehlt in THIRD_PARTY_LICENSES: fhir-ig-regelauszug']);
+  assert.deepEqual(sbomTplLuecken(SBOM, tpl + '\n9) neue-bibliothek 1.0 — STATUS: inline\n'), ['Eintrag in THIRD_PARTY_LICENSES ohne Zuordnung: 9) neue-bibliothek 1.0 — STATUS: inline']);
+  assert.deepEqual(sbomTplLuecken({ ...SBOM, components: SBOM.components.concat([{ name: 'neu-ohne-eintrag' }]) }, tpl), ['SBOM-Komponente ohne Zuordnung: neu-ohne-eintrag']);
+  // Ohne die Region im Kern bricht die Erzeugung ab, statt das Farbprofil still wegzulassen.
+  assert.throws(() => S.erzeugeSBOM(KERN.replace('const _PDF_ICC_SRGB2014_B64 = ', 'const _X = '), SBOM, REPO), /PDF-ICC-B64/);
+});

@@ -153,10 +153,11 @@ async function messen(V, ladeKern) {
   for (const [typ, form] of Object.entries(GRUNDFORMEN)) {
     /* POSITIVKONTROLLE: die Grundform OHNE Fremdschlüssel muss durchgehen —
        sonst misst die Zeile die Form und nicht den Gegenstand. */
-    const rein = M.modulEinlassen(JSON.stringify(form), M.leeresDepot());
+    // Seit 29.11.2026 (Einlass nur geprüft) nur mit geprüfter Herkunft; die Messung simuliert sie (drittes Argument).
+    const rein = M.modulEinlassen(JSON.stringify(form), M.leeresDepot(), 'messung/modulumfang');
     const mit = M.modulEinlassen(
       JSON.stringify(Object.assign({}, form, { erfundenerSchluessel: 'X', rechtsraum2: 'ec' })),
-      M.getData());
+      M.getData(), 'messung/modulumfang');
     const slot = ((M.getData()[SLOT[typ]] || [])
       .find((x) => Object.prototype.hasOwnProperty.call(x || {}, 'erfundenerSchluessel'))) || null;
     raus.modulumfang[typ] = {

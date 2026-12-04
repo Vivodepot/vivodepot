@@ -40,7 +40,9 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
   key_ops: ['sign'], ext: true,
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: '2026-09-01T09:00:00Z' });
+// Seit 29.11.2026 (Einlass nur geprüft) gehört der Vermerk der Proben-Signierstelle dazu (tests/helfer/modul-signiert-einlassen.js).
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
+const OPTS = Object.freeze(Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: '2026-09-01T09:00:00Z' }, SIGNIERSTELLE_OPTS));
 const PW_HU = 'depotladen-sprachwechsel-hu-1!';
 const PW_DE = 'depotladen-sprachwechsel-de-1!';
 
@@ -63,7 +65,7 @@ async function signiertesBuendel(V, modul) {
   const anbieter = await wegwerfKeypair();
   const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/depotladen-sprachwechsel-probe', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  return { providerCredentialJws, modulSignaturJws };
+  return vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, SENTINEL_PRIVATE_JWK);
 }
 
 test('[U2-ADR-189·depotLaden] ein zweites, sprachlich unbeteiligtes Depot setzt SEKTOREN zurück, statt die Sprache des ERSTEN stehen zu lassen', async () => {

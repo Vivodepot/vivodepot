@@ -25,7 +25,7 @@
      (Entwurf, 17.10.2026) je mit ihrem sha256 in script-src, geschrieben von
      tools/csp-bauen.js; dazu Trusted Types (Block „vertrauensregel“). -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-r2B0TKgySj3CXx2k+po0T37MHy0QbbcYmcGyTIP6kTI='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types default">
+      content="default-src 'self'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-zLt+GKRfadhhkI0qLMm9vohuMmBARhqhkxHK+bQKzqc='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -266,7 +266,7 @@
   .produkt-kopf-link { color: var(--auf-gold); font-size: var(--fs-role-hilfe); margin-left: auto; white-space: nowrap; text-underline-offset: 2px; }
 
   h2 { font-size: var(--fs-role-gruppe); margin: 0 0 .35rem; color: var(--gold-deep); }
-  .step-no { display:inline-block; min-width:1.6rem; }
+  .step-no { display:inline-block; min-width:1.6rem; margin-right:.5em; }
   section.card {
     background: var(--white);
     border: 1px solid var(--line);
@@ -500,6 +500,9 @@
     <label for="modulUmschlagFile">Modul-Umschlag (JSON) wählen</label>
     <input type="file" id="modulUmschlagFile" accept=".json,application/json">
     <div id="modulUmschlagStatus" class="status muted">Kein Modul-Umschlag geladen.</div>
+    <label for="signierstelleErgebnisFile">Ergebnis der Signierstelle (JSON) wählen</label>
+    <input type="file" id="signierstelleErgebnisFile" accept=".json,application/json">
+    <div id="signierstelleErgebnisStatus" class="status muted">Kein Ergebnis der Signierstelle geladen.</div>
   </section>
 
   <section class="card">
@@ -1384,11 +1387,21 @@ const TEXTSATZ_SPRACHE_EINGEBAUT = 'de';
 // Die gehobenen Texte dieses Werkzeugs. Kennungsraum flach, wie im Kern: `strings:<schlüssel>.text`.
 const TEXTSATZ_TEXTE_EINGEBAUT = Object.freeze({
   'strings:appUntertitel.text': 'Provider-Zertifikate ausstellen — nur auf dem dedizierten Operations-Gerät.',
+  // Rückweg des Vermerks (30.11.2026): Ergebnis der Signierstelle zum Modul-Umschlag.
+  'strings:signierstelleErgebnisWaehlen.text': 'Ergebnis der Signierstelle (JSON) wählen',
+  'strings:signierstelleErgebnisKeins.text': 'Kein Ergebnis der Signierstelle geladen.',
+  'strings:signierstelleErgebnisGeladen.text': 'Ergebnis der Signierstelle geladen.',
+  'strings:signierstelleErgebnisAngehaengt.text': 'Prüfvermerk der Signierstelle angehängt.',
+  'strings:signierstelleErgebnisPasstNicht.text': 'Das Ergebnis der Signierstelle passt nicht zu diesem Modul ({grund}). Nicht angehängt.',
+  'strings:signierstelleErgebnisUnlesbar.text': 'Die Datei ist kein Ergebnis der Signierstelle ({grund}).',
+  'strings:signierstelleErgebnisFehlt.text': 'Prüfvermerk der Signierstelle fehlt. Das Modul wird nicht angenommen.',
 });
 // Wo ein gehobener Text im Markup steht. Die Zuordnung liegt HIER, nicht im Markup —
 // das ist der Unterschied zwischen „Auslagerung in eine Definition" und „Kennung im Markup".
 const TEXTSATZ_MARKUP_ORTE = Object.freeze([
   { kennung: 'strings:appUntertitel.text', selektor: '.ta-banner h1 + p' },
+  { kennung: 'strings:signierstelleErgebnisWaehlen.text', selektor: 'label[for="signierstelleErgebnisFile"]' },
+  { kennung: 'strings:signierstelleErgebnisKeins.text', selektor: '#signierstelleErgebnisStatus' },
 ]);
 let _TEXTSATZ_MODUL_REGISTRY = Object.create(null);
 let _TEXTSATZ_MODUL_SPRACHE = null;
@@ -1541,7 +1554,7 @@ const ABLAUF_MONATE_PRUEFSTELLE = 12;
 const ISSUER_WERKZEUG = 'vivodepot-vc-issuer';
 /* Die Fassung des Issuers ist die Fassung von Register und Release (ISSUER_FASSUNG = SCHALEN_STAND in vivodepot.html, im Zugkopf-Commit
    mit ihm gesetzt). Probe: tests/studio-issuer-fassungsnummer.test.js. */
-const ISSUER_FASSUNG = 'v1074';
+const ISSUER_FASSUNG = 'v1077';
 const ISSUER_VERSION = 'v1.0' + '.' + ISSUER_FASSUNG.slice(1);
 
 /* ── Submission-Schema (inline, Quelle: docs/template-generator/submission-schema.json) ──
@@ -1703,10 +1716,16 @@ const SUBMISSION_SCHEMA = {
             "personal",
             "pro-vertretung-vollmachten",
             "pro-gesellschaft-nachfolge",
+            "pro-kontakte-vertretungsplan",
             "pro-finanzen-verbindlichkeiten",
             "pro-betrieb-zugaenge",
-            "pro-aufbewahrung-ordnung",
-            "pro-kontakte-vertretungsplan"
+            "pro-register-meldungen",
+            "pro-beschaeftigte-arbeitsschutz",
+            "pro-post-kommunikation",
+            "pro-datenschutz",
+            "pro-geschaeftsbeziehungen",
+            "pro-raeume-sachwerte",
+            "pro-aufbewahrung-ordnung"
           ]
         },
         "useCase": {
@@ -1893,10 +1912,16 @@ const SUBMISSION_SCHEMA = {
                     "personal",
                     "pro-vertretung-vollmachten",
                     "pro-gesellschaft-nachfolge",
+                    "pro-kontakte-vertretungsplan",
                     "pro-finanzen-verbindlichkeiten",
                     "pro-betrieb-zugaenge",
-                    "pro-aufbewahrung-ordnung",
-                    "pro-kontakte-vertretungsplan"
+                    "pro-register-meldungen",
+                    "pro-beschaeftigte-arbeitsschutz",
+                    "pro-post-kommunikation",
+                    "pro-datenschutz",
+                    "pro-geschaeftsbeziehungen",
+                    "pro-raeume-sachwerte",
+                    "pro-aufbewahrung-ordnung"
                   ]
                 },
                 "quelle": {
@@ -2093,6 +2118,11 @@ const SUBMISSION_SCHEMA = {
                   "description": "F-6: ob ein Provenienz-Stempel angehängt wird (Default true).",
                   "type": "boolean",
                   "default": true
+                },
+                "feldKennung": {
+                  "description": "Die feste Kennung des Felds (Nachtrag 08.11.2026 zu U2-ADR-409): der Erzeuger vergibt sie einmal aus dem ersten feldname und behält sie, wenn sich der feldname später ändert. Der Kern bildet die feldId daraus statt aus dem feldname; fehlt sie, gilt wie bisher der feldname. Kleinbuchstaben, Ziffern, einzelne Unterstriche.",
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
                 },
                 "gruppe": {
                   "description": "Optionale Sektions-Überschrift zur Gruppierung.",
@@ -3500,7 +3530,9 @@ function _pruefeNamensraumKollision(paket, katalog) {
       const feldname = f && f.feldname;
       const text = typeof feldname === 'string' ? feldname
         : (feldname && typeof feldname === 'object' ? (feldname.de || Object.values(feldname)[0]) : '');
-      const slug = _tplSlugVc(text);
+      // Befund TPLSLUG-LABEL (Nachtrag 08.11.2026 zu U2-ADR-409): eine feste `feldKennung` gilt vor dem feldname, wie im Kern.
+      const kennung = f && typeof f.feldKennung === 'string' ? _tplSlugVc(f.feldKennung) : '';
+      const slug = kennung || _tplSlugVc(text);
       if (!slug || gesehen.has(slug)) return;
       gesehen.add(slug);
       const eintraege = index.get(slug);
@@ -3610,11 +3642,59 @@ function vcDateiForm(jws) {
   return { '@context': ['https://www.w3.org/ns/credentials/v2'], id: 'data:application/vc+jwt,' + jws, type: 'EnvelopedVerifiableCredential' };
 }
 
-function baueAuslieferungsBundle(providerCredentialJws, templateJws, modulSignaturJws) {
+function baueAuslieferungsBundle(providerCredentialJws, templateJws, modulSignaturJws, signierstelleVermerk) {
   const bundle = { providerCredentialJws: providerCredentialJws };
   if (templateJws) bundle.templateJws = templateJws;
   if (modulSignaturJws) bundle.modulSignaturJws = modulSignaturJws;
+  if (signierstelleVermerk) bundle.signierstelleVermerk = signierstelleVermerk;
   return bundle;
+}
+
+/* ── Der Rückweg des Vermerks (U2-ADR-498/499, Launch-Posten A, 30.11.2026) ─────────────────────────────────────────────
+   Die Signierstelle legt ihr Ergebnis als Datei zurück (`vivodepot-signierstelle-ergebnis/1`, aus ihrer Abfolge je Einreichung).
+   Die Herausgeberin wählt es hier; der Issuer hängt `signierstelleVermerk: { vermerk, signatur, zertifikatJws }` an ihr Bündel, in
+   genau der Form, die der Kern im Einlass verlangt. Der Issuer prüft dabei nur die PASSUNG zum Bündel (Kopfzeile, Herausgeberin,
+   Fingerabdruck ihres Schlüssels nach RFC 7638, SHA-256 über `Kopf.Nutzlast` der Modulsignatur), damit kein falsches Ergebnis
+   ausgeliefert wird. Signatur und Kette prüft er NICHT: die eine Prüfstelle ist der Kern (`_signierstelleVermerkPruefen`, wortgleich
+   in der Lese-App); ein Ergebnis, das hier passt, kann dort trotzdem abgewiesen werden. Der Issuer erzeugt und signiert nie einen
+   Vermerk. DOM-frei, testbar; ein Ort für die Oberfläche, tools/modul-erzeugen.js und die Proben-Hilfe.
+   Rückgabe: `{ ok: true, bundle }` (neues Objekt, das Eingabe-Bündel bleibt unverändert) oder `{ ok: false, grund }`.
+   Probe: die Proben zur Signierstelle, Abschnitt „Rückweg über den Issuer“. */
+const SIGNIERSTELLE_ERGEBNIS_FORMAT = 'vivodepot-signierstelle-ergebnis/1';
+const SIGNIERSTELLE_VERMERK_ERSTE_ZEILE = 'vivodepot-signierstelle-pruefvermerk/1';
+async function signierstelleVermerkAnhaengen(bundle, ergebnis) {
+  let e = ergebnis;
+  if (typeof e === 'string') { try { e = JSON.parse(e); } catch (_) { return { ok: false, grund: 'ergebnis-form' }; } }
+  if (!e || typeof e !== 'object' || e.format !== SIGNIERSTELLE_ERGEBNIS_FORMAT) return { ok: false, grund: 'ergebnis-form' };
+  if (e.signiert !== true) return { ok: false, grund: 'ergebnis-nicht-signiert' };
+  const sv = e.signierstelleVermerk;
+  if (!sv || typeof sv !== 'object' || typeof sv.vermerk !== 'string' || typeof sv.signatur !== 'string' || typeof sv.zertifikatJws !== 'string'
+      || !sv.vermerk || !sv.signatur || !sv.zertifikatJws) return { ok: false, grund: 'ergebnis-form' };
+  // Posten G/B1: fehlt dem Bündel die Modulsignatur, gilt die aus dem Ergebnis (die geprüften Bytes); ein eigenes Bündelfeld gewinnt.
+  // Neues Vertrauen entsteht nicht: auch sie muss zu Zeile 4 passen.
+  const modulJws = bundle && typeof bundle.modulSignaturJws === 'string' ? bundle.modulSignaturJws
+    : (bundle && bundle.modulSignaturJws === undefined && typeof e.modulSignaturJws === 'string' ? e.modulSignaturJws : null);
+  if (!bundle || typeof bundle.providerCredentialJws !== 'string' || modulJws === null) return { ok: false, grund: 'buendel-form' };
+  let cs = null;
+  try {
+    const n = JSON.parse(_jwsB64uToString(bundle.providerCredentialJws.split('.')[1] || ''));
+    cs = n && (n.credentialSubject || (n.vc && n.vc.credentialSubject));
+  } catch (_) { cs = null; }
+  if (!cs || typeof cs.anbieterId !== 'string' || !cs.publicKeyJwk) return { ok: false, grund: 'buendel-form' };
+  try {
+    const zeilen = new TextDecoder('utf-8', { fatal: true }).decode(_jwsB64uToBytes(sv.vermerk)).split('\n');
+    if (zeilen.length !== 8 || zeilen[0] !== SIGNIERSTELLE_VERMERK_ERSTE_ZEILE) return { ok: false, grund: 'vermerk-form' };
+    if (zeilen[2] !== cs.anbieterId) return { ok: false, grund: 'vermerk-herausgeberin' };
+    if (zeilen[3] !== await jwkThumbprintRfc7638(cs.publicKeyJwk)) return { ok: false, grund: 'vermerk-schluessel' };
+    const teile = modulJws.split('.');
+    if (teile.length !== 3) return { ok: false, grund: 'buendel-form' };
+    const abdruck = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(teile[0] + '.' + teile[1]))))
+      .map((b) => b.toString(16).padStart(2, '0')).join('');
+    if (zeilen[4] !== abdruck) return { ok: false, grund: 'vermerk-inhalt' };
+  } catch (_) {
+    return { ok: false, grund: 'vermerk-form' };
+  }
+  return { ok: true, bundle: Object.assign({}, bundle, { modulSignaturJws: modulJws, signierstelleVermerk: { vermerk: sv.vermerk, signatur: sv.signatur, zertifikatJws: sv.zertifikatJws } }) };
 }
 
 /* ── U2-ADR-182 (28.08.2026, xShare/IHE) — Vor-Depot-Konfiguration, direkter Anker-Weg ──────
@@ -4290,6 +4370,33 @@ async function onModulUmschlagDatei(file) {
   setStatus('modulUmschlagStatus', 'Modul-Umschlag geladen (' + gelesen.format + '). Anbieter-Daten und Public-Key unten manuell eintragen — der Umschlag trägt sie nicht.', 'ok');
 }
 
+/* Rückweg des Vermerks (30.11.2026): das Ergebnis der Signierstelle als Datei. Gelesen wird es hier nur auf seine Form; angehängt
+   wird über `signierstelleVermerkAnhaengen` beim Ausstellen (oder sofort, wenn das Bündel schon steht), mit der Passung zum Modul. */
+let _aktivesSignierstelleErgebnis = null;
+function _textMit(kennung, grund) { return String(textLesen(kennung)).replace('{grund}', grund); }
+async function _signierstelleVermerkAnBuendel() {
+  if (!_letztesBundle || !_letztesBundle.modulSignaturJws) return;
+  if (!_aktivesSignierstelleErgebnis) { setStatus('signierstelleErgebnisStatus', textLesen('strings:signierstelleErgebnisFehlt.text'), 'err'); return; }
+  const r = await signierstelleVermerkAnhaengen(_letztesBundle, _aktivesSignierstelleErgebnis);
+  if (!r.ok) { setStatus('signierstelleErgebnisStatus', _textMit('strings:signierstelleErgebnisPasstNicht.text', r.grund), 'err'); return; }
+  _letztesBundle = r.bundle;
+  setStatus('signierstelleErgebnisStatus', textLesen('strings:signierstelleErgebnisAngehaengt.text'), 'ok');
+}
+async function onSignierstelleErgebnisDatei(file) {
+  if (!file) return;
+  const text = await file.text();
+  // Nur die Form: dieselbe Funktion gegen ein Bündel ohne Inhalt meldet einen Formfehler des Ergebnisses vor dem des Bündels.
+  const form = await signierstelleVermerkAnhaengen({}, text);
+  if (form.grund !== 'buendel-form') {
+    _aktivesSignierstelleErgebnis = null;
+    setStatus('signierstelleErgebnisStatus', _textMit('strings:signierstelleErgebnisUnlesbar.text', form.grund), 'err');
+    return;
+  }
+  _aktivesSignierstelleErgebnis = text;
+  setStatus('signierstelleErgebnisStatus', textLesen('strings:signierstelleErgebnisGeladen.text'), 'ok');
+  await _signierstelleVermerkAnBuendel();
+}
+
 async function onSubmissionDatei(file) {
   if (!file) return;
   let paket;
@@ -4441,6 +4548,7 @@ async function onAusstellen() {
   // Template-JWS. Schritt 3 (U2-ADR-039): der Cert bettet KEIN Plain-template mehr ein — das Template
   // reist ausschließlich als templateJws-Bundle.
   _letztesBundle = baueAuslieferungsBundle(jws, _aktivesTemplateJws, _aktivesModulSignaturJws);
+  await _signierstelleVermerkAnBuendel();
   // Zeichengleich zur Ausgabe von tools/kundenzertifikat-ausstellen.js (Beleg: eigener Test).
   _letztesKundenBundle = ausstellerZertifikatJws ? {
     anbieterId: stamm.anbieterId, anbieterName: stamm.anbieterName, anbieterTyp: stamm.anbieterTyp,
@@ -4827,6 +4935,8 @@ function boot() {
   if (fkf) fkf.addEventListener('change', e => onFeldkatalogDatei(e.target.files && e.target.files[0]));
   const muf = $('modulUmschlagFile');
   if (muf) muf.addEventListener('change', e => onModulUmschlagDatei(e.target.files && e.target.files[0]));
+  const sef = $('signierstelleErgebnisFile');
+  if (sef) sef.addEventListener('change', e => onSignierstelleErgebnisDatei(e.target.files && e.target.files[0]));
   const stf = $('stapelDatei');
   if (stf) stf.addEventListener('change', e => onStapelDateien(e.target.files));
   const sab = $('stapelAusstellenBtn');

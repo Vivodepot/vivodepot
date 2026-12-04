@@ -7,16 +7,16 @@
   },
   "identifier": {
     "system": "urn:ietf:rfc:3986",
-    "value": "urn:uuid:7a2d3b20-0000-4000-8000-000000000000"
+    "value": "urn:uuid:8b4f7e60-0000-4000-8000-000000000000"
   },
   "type": "document",
-  "timestamp": "2026-06-24T14:00:00+02:00",
+  "timestamp": "2026-08-09T13:00:00+02:00",
   "entry": [
     {
-      "fullUrl": "urn:uuid:7a2d3b20-0000-4000-8000-000000000001",
+      "fullUrl": "urn:uuid:8b4f7e60-0000-4000-8000-000000000001",
       "resource": {
         "resourceType": "Composition",
-        "id": "7a2d3b20-0000-4000-8000-000000000001",
+        "id": "8b4f7e60-0000-4000-8000-000000000001",
         "status": "final",
         "type": {
           "coding": [
@@ -28,25 +28,25 @@
           ]
         },
         "subject": {
-          "reference": "urn:uuid:7a2d3b20-0000-4000-8000-000000000002"
+          "reference": "urn:uuid:8b4f7e60-0000-4000-8000-000000000002"
         },
         "encounter": {
-          "reference": "urn:uuid:7a2d3b20-0000-4000-8000-000000000004"
+          "reference": "urn:uuid:8b4f7e60-0000-4000-8000-000000000004"
         },
-        "date": "2026-06-24T14:00:00+02:00",
+        "date": "2026-08-09T13:00:00+02:00",
         "author": [
           {
-            "reference": "urn:uuid:7a2d3b20-0000-4000-8000-000000000003"
+            "reference": "urn:uuid:8b4f7e60-0000-4000-8000-000000000003"
           }
         ],
         "title": "Entlassbrief",
         "text": {
           "status": "generated",
-          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Entlassbrief für Katrin Mustermann, geb. 09.05.1979 (Beispielperson).</p><p>Stationärer Aufenthalt vom 15.06.2026 bis 24.06.2026, Station 5.</p></div>"
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Beispiel-Entlassbrief für Helga Mustermann, geb. 23.10.1961 (erfundene Person).</p><p>Stationär vom 03.08.2026 bis 09.08.2026, Diabetologie, Zimmer 12.</p></div>"
         },
         "section": [
           {
-            "title": "Diagnosen bei Entlassung",
+            "title": "Entlassungsdiagnosen",
             "code": {
               "coding": [
                 {
@@ -58,16 +58,16 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>C56 Bösartige Neubildung des Ovars</p></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>E11.91 Diabetes mellitus, Typ 2: Ohne Komplikationen: Als entgleist bezeichnet</p></div>"
             },
             "entry": [
               {
-                "reference": "urn:uuid:7a2d3b20-0000-4000-8000-000000000005"
+                "reference": "urn:uuid:8b4f7e60-0000-4000-8000-000000000005"
               }
             ]
           },
           {
-            "title": "Stationärer Verlauf",
+            "title": "Verlauf",
             "code": {
               "coding": [
                 {
@@ -79,11 +79,11 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Aufnahme zur operativen Therapie. Postoperativer Verlauf ohne Komplikationen, Entlassung in gutem Allgemeinzustand.</p></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Aufnahme bei erhöhten Blutzuckerwerten. Umstellung der Therapie und Schulung, die Werte lagen zuletzt im Zielbereich.</p></div>"
             }
           },
           {
-            "title": "Weiteres Vorgehen",
+            "title": "Empfehlungen",
             "code": {
               "coding": [
                 {
@@ -95,42 +95,42 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Weiterbehandlung in der onkologischen Ambulanz nach Terminvereinbarung. Anschlussrehabilitation beantragt.</p></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Kontrolle beim Hausarzt in vier Wochen. Teilnahme an der Diabetes-Schulung in der Ambulanz.</p></div>"
             }
           }
         ]
       }
     },
     {
-      "fullUrl": "urn:uuid:7a2d3b20-0000-4000-8000-000000000002",
+      "fullUrl": "urn:uuid:8b4f7e60-0000-4000-8000-000000000002",
       "resource": {
         "resourceType": "Patient",
-        "id": "7a2d3b20-0000-4000-8000-000000000002",
+        "id": "8b4f7e60-0000-4000-8000-000000000002",
         "name": [
           {
             "family": "Mustermann",
             "given": [
-              "Katrin"
+              "Helga"
             ]
           }
         ],
         "gender": "female",
-        "birthDate": "1979-05-09"
+        "birthDate": "1961-10-23"
       }
     },
     {
-      "fullUrl": "urn:uuid:7a2d3b20-0000-4000-8000-000000000003",
+      "fullUrl": "urn:uuid:8b4f7e60-0000-4000-8000-000000000003",
       "resource": {
         "resourceType": "Organization",
-        "id": "7a2d3b20-0000-4000-8000-000000000003",
-        "name": "Klinik am Beispielufer, Frauenklinik"
+        "id": "8b4f7e60-0000-4000-8000-000000000003",
+        "name": "Beispielklinik Nord, Diabetologie"
       }
     },
     {
-      "fullUrl": "urn:uuid:7a2d3b20-0000-4000-8000-000000000004",
+      "fullUrl": "urn:uuid:8b4f7e60-0000-4000-8000-000000000004",
       "resource": {
         "resourceType": "Encounter",
-        "id": "7a2d3b20-0000-4000-8000-000000000004",
+        "id": "8b4f7e60-0000-4000-8000-000000000004",
         "status": "finished",
         "class": {
           "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
@@ -138,22 +138,22 @@
           "display": "inpatient encounter"
         },
         "subject": {
-          "reference": "urn:uuid:7a2d3b20-0000-4000-8000-000000000002"
+          "reference": "urn:uuid:8b4f7e60-0000-4000-8000-000000000002"
         },
         "period": {
-          "start": "2026-06-15",
-          "end": "2026-06-24"
+          "start": "2026-08-03",
+          "end": "2026-08-09"
         },
         "serviceProvider": {
-          "reference": "urn:uuid:7a2d3b20-0000-4000-8000-000000000003"
+          "reference": "urn:uuid:8b4f7e60-0000-4000-8000-000000000003"
         }
       }
     },
     {
-      "fullUrl": "urn:uuid:7a2d3b20-0000-4000-8000-000000000005",
+      "fullUrl": "urn:uuid:8b4f7e60-0000-4000-8000-000000000005",
       "resource": {
         "resourceType": "Condition",
-        "id": "7a2d3b20-0000-4000-8000-000000000005",
+        "id": "8b4f7e60-0000-4000-8000-000000000005",
         "clinicalStatus": {
           "coding": [
             {
@@ -175,13 +175,13 @@
             {
               "system": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
               "version": "2026",
-              "code": "C56",
-              "display": "Bösartige Neubildung des Ovars"
+              "code": "E11.91",
+              "display": "Diabetes mellitus, Typ 2: Ohne Komplikationen: Als entgleist bezeichnet"
             }
           ]
         },
         "subject": {
-          "reference": "urn:uuid:7a2d3b20-0000-4000-8000-000000000002"
+          "reference": "urn:uuid:8b4f7e60-0000-4000-8000-000000000002"
         }
       }
     }

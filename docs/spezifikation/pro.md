@@ -43,14 +43,20 @@ stehen nicht im Pro-Rezept.
 
 ## 4. Bereiche
 
-Sechs Bereiche, je Sprache dieselben (Felder: U2-ADR-243):
+Zwölf Bereiche, je Sprache dieselben (Felder: U2-ADR-243); dazu vorn in der Identität die Gruppe „Die Firma“ mit Rechtsform, Registergericht, Registernummer und Geschäftsanschrift (Schema 95):
 
 | Kennung | Bereich | Worum es geht |
 |---|---|---|
-| `pro-vertretung-vollmachten` | Vollmachten | Wer handeln darf, welche Vollmachten bestehen, die Firma und ihre Rechtsform |
+| `pro-vertretung-vollmachten` | Vollmachten | Wer handeln darf, welche Vollmachten bestehen |
 | `pro-gesellschaft-nachfolge` | Gesellschaft und Nachfolge | Grundlagen der Gesellschaft, Anteile, Nachfolge, Verkauf und Übergabe |
 | `pro-finanzen-verbindlichkeiten` | Finanzen | Konten, Fristen, Abschluss und Steuern, Liquidität und Gläubiger, Wertpapierdepots |
-| `pro-betrieb-zugaenge` | Betrieb | Zugänge, Geschäftsbeziehungen und Verträge, Zulassungen, Sachwerte, Beschäftigte, Datenschutz, Post |
+| `pro-betrieb-zugaenge` | Zugänge und IT | Schlüssel, Konten, Anwendungen, Datensicherung und Geräte |
+| `pro-register-meldungen` | Register und Meldungen | Kennungen und Nummern, Zulassungen und Mitgliedschaften, E-Rechnung, Meldungen bei Vertretung oder Übergabe |
+| `pro-beschaeftigte-arbeitsschutz` | Beschäftigte und Arbeitsschutz | Personal, Lohnlauf und Sozialversicherung, Arbeitsschutz, Betriebsübergang |
+| `pro-post-kommunikation` | Post und Kommunikation | Post, Telefon und Kommunikationsdienste |
+| `pro-datenschutz` | Datenschutz | Datenschutzbeauftragte, Auftragsverarbeitung, Verarbeitungsverzeichnis |
+| `pro-geschaeftsbeziehungen` | Geschäftsbeziehungen | Kunden und Lieferanten, Verträge, Aufträge und Absprachen, Gewährleistungen und Rechtsstreit |
+| `pro-raeume-sachwerte` | Räume und Sachwerte | Räume, Sachwerte, Schutzrechte |
 | `pro-aufbewahrung-ordnung` | Unterlagen | Wo was liegt, Prüfungen, Angaben über dieses Depot |
 | `pro-kontakte-vertretungsplan` | Kontakte und Vertretung | Kontakte, Vertretungsplan, benannte Personen, die ersten Tage |
 
@@ -77,6 +83,11 @@ Ein Zuschnitt ist ein Pro-Grundrezept plus Bereich und Auszug genau eines Berufs
 
 **Anlässe.** Vier, je Sprache dieselben: Vertretung, Übergabe, Einarbeitung, Nachfolge (U2-ADR-243 §5). „Notfall“ ist
 in Pro weder Anlass noch Navigationspunkt.
+
+**Nachtrag (Gestaltungsleitung, 01.11.2026).** In Pro gibt es einen Navigationspunkt „Vertretung auf einen Blick“ direkt
+unter dem Einstieg, in der Seitenleiste wie im Menü am Handy. Er öffnet die Ansicht mit Vertretung, Anruf-Reihenfolge und
+Schlüsselorten. Grund: Im Ernstfall ist das die Seite, die die Vertretung zuerst braucht. „Notfall“ bleibt weder Anlass
+noch Navigationspunkt; Privat bekommt keinen neuen Punkt.
 
 **Auszüge.**
 
@@ -173,6 +184,12 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
     "pro-de": [
       {"modulTyp":"bereich","kennung":"pro-aufbewahrung-ordnung"},
       {"modulTyp":"bereich","kennung":"pro-betrieb-zugaenge"},
+      {"modulTyp":"bereich","kennung":"pro-register-meldungen"},
+      {"modulTyp":"bereich","kennung":"pro-beschaeftigte-arbeitsschutz"},
+      {"modulTyp":"bereich","kennung":"pro-post-kommunikation"},
+      {"modulTyp":"bereich","kennung":"pro-datenschutz"},
+      {"modulTyp":"bereich","kennung":"pro-geschaeftsbeziehungen"},
+      {"modulTyp":"bereich","kennung":"pro-raeume-sachwerte"},
       {"modulTyp":"bereich","kennung":"pro-finanzen-verbindlichkeiten"},
       {"modulTyp":"bereich","kennung":"pro-gesellschaft-nachfolge"},
       {"modulTyp":"bereich","kennung":"pro-kontakte-vertretungsplan"},
@@ -182,6 +199,7 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
       {"modulTyp":"bereicheNativ","kennung":"vivodepot/bereiche-nativ"},
       {"modulTyp":"situation"},
       {"modulTyp":"ips-begleittext","kennung":"vivodepot"},
+      {"modulTyp":"pruefmodul","kennung":"fhir-dokumente"},
       {"modulTyp":"sprachangebot","kennung":"vivodepot"},
       {"modulTyp":"logikModul","kennung":"pro-geschaeftsfuehrerin-notfallmappe"},
       {"modulTyp":"logikModul","kennung":"zugang-zum-recht-beratungshilfe"},
@@ -197,6 +215,12 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
     "pro-en": [
       {"modulTyp":"bereich","kennung":"pro-aufbewahrung-ordnung"},
       {"modulTyp":"bereich","kennung":"pro-betrieb-zugaenge"},
+      {"modulTyp":"bereich","kennung":"pro-register-meldungen"},
+      {"modulTyp":"bereich","kennung":"pro-beschaeftigte-arbeitsschutz"},
+      {"modulTyp":"bereich","kennung":"pro-post-kommunikation"},
+      {"modulTyp":"bereich","kennung":"pro-datenschutz"},
+      {"modulTyp":"bereich","kennung":"pro-geschaeftsbeziehungen"},
+      {"modulTyp":"bereich","kennung":"pro-raeume-sachwerte"},
       {"modulTyp":"bereich","kennung":"pro-finanzen-verbindlichkeiten"},
       {"modulTyp":"bereich","kennung":"pro-gesellschaft-nachfolge"},
       {"modulTyp":"bereich","kennung":"pro-kontakte-vertretungsplan"},
@@ -206,6 +230,7 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
       {"modulTyp":"bereicheNativ","kennung":"vivodepot/bereiche-nativ"},
       {"modulTyp":"situation"},
       {"modulTyp":"ips-begleittext","kennung":"vivodepot"},
+      {"modulTyp":"pruefmodul","kennung":"fhir-dokumente"},
       {"modulTyp":"logikModul","kennung":"pro-geschaeftsfuehrerin-notfallmappe"},
       {"modulTyp":"logikModul","kennung":"zugang-zum-recht-beratungshilfe"},
       {"modulTyp":"logikModul","kennung":"erbschein-vorbereitung"},
@@ -220,6 +245,12 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
     "pro-de-kanzlei": [
       {"modulTyp":"bereich","kennung":"pro-aufbewahrung-ordnung"},
       {"modulTyp":"bereich","kennung":"pro-betrieb-zugaenge"},
+      {"modulTyp":"bereich","kennung":"pro-register-meldungen"},
+      {"modulTyp":"bereich","kennung":"pro-beschaeftigte-arbeitsschutz"},
+      {"modulTyp":"bereich","kennung":"pro-post-kommunikation"},
+      {"modulTyp":"bereich","kennung":"pro-datenschutz"},
+      {"modulTyp":"bereich","kennung":"pro-geschaeftsbeziehungen"},
+      {"modulTyp":"bereich","kennung":"pro-raeume-sachwerte"},
       {"modulTyp":"bereich","kennung":"pro-finanzen-verbindlichkeiten"},
       {"modulTyp":"bereich","kennung":"pro-gesellschaft-nachfolge"},
       {"modulTyp":"bereich","kennung":"pro-kontakte-vertretungsplan"},
@@ -229,6 +260,7 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
       {"modulTyp":"bereicheNativ","kennung":"vivodepot/bereiche-nativ"},
       {"modulTyp":"situation"},
       {"modulTyp":"ips-begleittext","kennung":"vivodepot"},
+      {"modulTyp":"pruefmodul","kennung":"fhir-dokumente"},
       {"modulTyp":"sprachangebot","kennung":"vivodepot"},
       {"modulTyp":"bereich","kennung":"pro-kanzlei"},
       {"modulTyp":"logikModul","kennung":"pro-kanzlei-vertretung"},
@@ -246,6 +278,12 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
     "pro-en-kanzlei": [
       {"modulTyp":"bereich","kennung":"pro-aufbewahrung-ordnung"},
       {"modulTyp":"bereich","kennung":"pro-betrieb-zugaenge"},
+      {"modulTyp":"bereich","kennung":"pro-register-meldungen"},
+      {"modulTyp":"bereich","kennung":"pro-beschaeftigte-arbeitsschutz"},
+      {"modulTyp":"bereich","kennung":"pro-post-kommunikation"},
+      {"modulTyp":"bereich","kennung":"pro-datenschutz"},
+      {"modulTyp":"bereich","kennung":"pro-geschaeftsbeziehungen"},
+      {"modulTyp":"bereich","kennung":"pro-raeume-sachwerte"},
       {"modulTyp":"bereich","kennung":"pro-finanzen-verbindlichkeiten"},
       {"modulTyp":"bereich","kennung":"pro-gesellschaft-nachfolge"},
       {"modulTyp":"bereich","kennung":"pro-kontakte-vertretungsplan"},
@@ -255,6 +293,7 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
       {"modulTyp":"bereicheNativ","kennung":"vivodepot/bereiche-nativ"},
       {"modulTyp":"situation"},
       {"modulTyp":"ips-begleittext","kennung":"vivodepot"},
+      {"modulTyp":"pruefmodul","kennung":"fhir-dokumente"},
       {"modulTyp":"bereich","kennung":"pro-kanzlei"},
       {"modulTyp":"logikModul","kennung":"pro-kanzlei-vertretung"},
       {"modulTyp":"logikModul","kennung":"pro-geschaeftsfuehrerin-notfallmappe"},
@@ -271,6 +310,12 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
     "pro-de-steuerberatung": [
       {"modulTyp":"bereich","kennung":"pro-aufbewahrung-ordnung"},
       {"modulTyp":"bereich","kennung":"pro-betrieb-zugaenge"},
+      {"modulTyp":"bereich","kennung":"pro-register-meldungen"},
+      {"modulTyp":"bereich","kennung":"pro-beschaeftigte-arbeitsschutz"},
+      {"modulTyp":"bereich","kennung":"pro-post-kommunikation"},
+      {"modulTyp":"bereich","kennung":"pro-datenschutz"},
+      {"modulTyp":"bereich","kennung":"pro-geschaeftsbeziehungen"},
+      {"modulTyp":"bereich","kennung":"pro-raeume-sachwerte"},
       {"modulTyp":"bereich","kennung":"pro-finanzen-verbindlichkeiten"},
       {"modulTyp":"bereich","kennung":"pro-gesellschaft-nachfolge"},
       {"modulTyp":"bereich","kennung":"pro-kontakte-vertretungsplan"},
@@ -280,6 +325,7 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
       {"modulTyp":"bereicheNativ","kennung":"vivodepot/bereiche-nativ"},
       {"modulTyp":"situation"},
       {"modulTyp":"ips-begleittext","kennung":"vivodepot"},
+      {"modulTyp":"pruefmodul","kennung":"fhir-dokumente"},
       {"modulTyp":"sprachangebot","kennung":"vivodepot"},
       {"modulTyp":"bereich","kennung":"pro-steuerberatung"},
       {"modulTyp":"logikModul","kennung":"pro-steuerberatung-vertretung"},
@@ -297,6 +343,12 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
     "pro-en-steuerberatung": [
       {"modulTyp":"bereich","kennung":"pro-aufbewahrung-ordnung"},
       {"modulTyp":"bereich","kennung":"pro-betrieb-zugaenge"},
+      {"modulTyp":"bereich","kennung":"pro-register-meldungen"},
+      {"modulTyp":"bereich","kennung":"pro-beschaeftigte-arbeitsschutz"},
+      {"modulTyp":"bereich","kennung":"pro-post-kommunikation"},
+      {"modulTyp":"bereich","kennung":"pro-datenschutz"},
+      {"modulTyp":"bereich","kennung":"pro-geschaeftsbeziehungen"},
+      {"modulTyp":"bereich","kennung":"pro-raeume-sachwerte"},
       {"modulTyp":"bereich","kennung":"pro-finanzen-verbindlichkeiten"},
       {"modulTyp":"bereich","kennung":"pro-gesellschaft-nachfolge"},
       {"modulTyp":"bereich","kennung":"pro-kontakte-vertretungsplan"},
@@ -306,6 +358,7 @@ Liste der Prüfung. Diese Liste kann nur schrumpfen; ein Eintrag ohne Gegenstüc
       {"modulTyp":"bereicheNativ","kennung":"vivodepot/bereiche-nativ"},
       {"modulTyp":"situation"},
       {"modulTyp":"ips-begleittext","kennung":"vivodepot"},
+      {"modulTyp":"pruefmodul","kennung":"fhir-dokumente"},
       {"modulTyp":"bereich","kennung":"pro-steuerberatung"},
       {"modulTyp":"logikModul","kennung":"pro-steuerberatung-vertretung"},
       {"modulTyp":"logikModul","kennung":"pro-geschaeftsfuehrerin-notfallmappe"},

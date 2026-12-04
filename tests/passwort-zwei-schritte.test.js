@@ -18,7 +18,7 @@ const { ladeKern } = require('./load-kern.js');
 
 const REPO = path.join(__dirname, '..');
 const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const FORTSETZEN = 'const fortsetzen = () => { if (fortgesetzt) return; fortgesetzt = true; const p = pw; pw = null; anlegenCodeSchritt(p, exportErinnerungFreigeben); };';
+const FORTSETZEN = 'const fortsetzen = () => { if (fortgesetzt) return; fortgesetzt = true; const p = pw; pw = null; anlegenCodeSchritt(p, nachCode); };';
 
 function schritt2(V, document) {
   let danach = 0;
@@ -258,7 +258,7 @@ test('[S2·Rot-Beweis] mit der alten Fortsetzung öffnet nach dem Passwort kein 
   assert.equal(KERN.split(FORTSETZEN).length - 1, 1, 'Vorbedingung: die Fortsetzung steht genau einmal im Kern');
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'zwei-schritte-rot-'));
   const kopie = path.join(ordner, 'vivodepot.html');
-  fs.writeFileSync(kopie, KERN.replace(FORTSETZEN, () => FORTSETZEN.replace('anlegenCodeSchritt(p, exportErinnerungFreigeben);', 'wiederherstellungAnbieten(p, notfallblattAnbieten);')));
+  fs.writeFileSync(kopie, KERN.replace(FORTSETZEN, () => FORTSETZEN.replace('anlegenCodeSchritt(p, nachCode);', 'wiederherstellungAnbieten(p, notfallblattAnbieten);')));
   try {
     const { V, document } = ladeKern({ htmlPfad: kopie, backen: true });
     const f = fs.readFileSync(kopie, 'utf8');

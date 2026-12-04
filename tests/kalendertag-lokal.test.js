@@ -231,16 +231,15 @@ const LESE_MUSTER = [
 
 /* Je Datei eine benannte, gezählte Ausnahmeliste. Leer heisst: hier ist nichts
    erlaubt, und das ist eine gemessene Aussage, keine Lücke. */
-const DATUMKURZ_GRUND =
-  'Der Zusammenbau steht AUSSCHLIESSLICH im Zweig fuer einen bereits gespeicherten ' +
-  'Kalendertag (`^\\d{4}-\\d{2}-\\d{2}$`, mit Anker). Dort ist er richtig: ein Tag ohne ' +
-  'Uhrzeit darf keine Zone sehen. Der Zeitstempel-Zweig parst und formatiert lokal. ' +
-  'Belegt durch die Verhaltensprobe darunter — die Form-Ausnahme ist der Stolperdraht, ' +
-  'die Probe ist der Waechter.';
-
+/* Bis 05.10.2026 standen hier zwei Ausnahmen je Datei (datumKurz, _datumDeutsch) mit dem Grund: der Zusammenbau steht
+   AUSSCHLIESSLICH im Zweig fuer einen bereits gespeicherten Kalendertag (`^\d{4}-\d{2}-\d{2}$`, mit Anker); ein Tag ohne
+   Uhrzeit darf keine Zone sehen, der Zeitstempel-Zweig parst und formatiert lokal.
+   Seit dem Befund SPRACHREGELN-NICHT-ANGEWENDET setzt keine der beiden mehr selbst zusammen: beide rufen die Formatstelle
+   (`datumAnzeigen`), die den Tag in Teile zerlegt und nach der Regel des Produkts setzt, ohne das Muster oben. Die
+   Ausnahmen waren damit tot und sind gestrichen. Die Verhaltensprobe darunter haelt die Aussage weiter. */
 const LESE_ERLAUBT = {
-  'vivodepot.html':       { datumKurz: DATUMKURZ_GRUND, _datumDeutsch: DATUMKURZ_GRUND },
-  'vivodepot-lesen.html': { datumKurz: DATUMKURZ_GRUND, _datumDeutsch: DATUMKURZ_GRUND },
+  'vivodepot.html':       {},
+  'vivodepot-lesen.html': {},
   'vivodepot-studio.html': {},
   'vivodepot-vc-issuer.html': {},
   /* `vivodepot-STARTSEITE.html` stand hier bis 17.08.2026 und ist mit der Datei entfallen
@@ -273,17 +272,22 @@ test('[Kalendertag·Leseseite] kein Kalendertag per Zeichen-Operation aus einer 
 });
 
 /* ── Die Verhaltensprobe: sie muss den Fund vom 27.07. fangen ──────────── */
-function ladeFunktion(datei, name) {
-  const src = fs.readFileSync(path.join(REPO, datei), 'utf8');
-  const re = new RegExp('function ' + name + '\\([\\s\\S]*?\\n\\}', 'm');
-  const m = re.exec(src);
-  assert.ok(m, `${name}() in ${datei} gefunden`);
-  return new Function(m[0] + '; return ' + name + ';')();
-}
 
+/* Seit 05.10.2026 ruft datumKurz die Formatstelle; isoliert geladen fehlte ihr die. Geladen wird darum der echte Kern
+   (privat-de) bzw. die echte Lese-App mit ihrem deutschen Satz — dieselbe Aussage, an der ganzen Anwendung. */
+const { ladeKern } = require('./load-kern.js');
+const { ladeLesen } = require('./load-lesen.js');
+function datumKurzAus(datei) {
+  if (datei === 'vivodepot.html') return ladeKern({ produkt: 'privat-de' }).V.datumKurz;
+  const r = ladeLesen(); const L = r.V || r;
+  // Eine deutsche Datei bringt ihre Regeln in der Mitschrift mit; ohne sie gälte ISO.
+  const deModul = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'textsatz-de-modul.json'), 'utf8'));
+  L._foldVollmachtenLesen({ sektoren: {}, textsatzModule: [], abWerkMitschrift: { sprache: deModul } });
+  return L.datumKurz;
+}
 for (const datei of ['vivodepot.html', 'vivodepot-lesen.html']) {
   test(`[Kalendertag·Leseseite] datumKurz in ${datei} formatiert einen Zeitstempel LOKAL`, () => {
-    const datumKurz = ladeFunktion(datei, 'datumKurz');
+    const datumKurz = datumKurzAus(datei);
 
     // Negativkontrolle: ein GESPEICHERTER Kalendertag bleibt unveraendert.
     // Ihn durch new Date() zu schicken waere der Fehler — westlich von Greenwich

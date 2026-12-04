@@ -81,17 +81,17 @@ function regelnMitHintergrund(cssText, token) {
 }
 
 test('[Feste Flächen] jede helle Flächen-Variable hat einen Nacht-Wert, fällt unter die Papier-Regel oder ist eine Fläche ohne Vordergrund', () => {
-  const funde = festeHelleFlaechen(lies('tools/erscheinung/heute.css'));
+  const funde = festeHelleFlaechen(lies('tools/erscheinung/dummy.css'));
   const ausserhalb = funde.filter((n) => !PAPIER.test(n) && !OHNE_VORDERGRUND[n]);
   assert.deepEqual(ausserhalb, [], 'helle Fläche ohne Nacht-Wert, nicht durch die Papier-Regel und nicht als Fläche ohne Vordergrund gedeckt');
   for (const [n, grund] of Object.entries(OHNE_VORDERGRUND)) assert.ok(grund.length > 15, n + ': ein Eintrag ohne Grund');
-  assert.deepEqual(funde.filter((n) => OHNE_VORDERGRUND[n]), Object.keys(OHNE_VORDERGRUND), 'die Fläche ohne Vordergrund steht nicht mehr in heute.css oder trägt einen Nacht-Wert');
+  assert.deepEqual(funde.filter((n) => OHNE_VORDERGRUND[n]), Object.keys(OHNE_VORDERGRUND), 'die Fläche ohne Vordergrund steht nicht mehr in dummy.css oder trägt einen Nacht-Wert');
   assert.deepEqual(funde.filter((n) => PAPIER.test(n)), ['--dok-grund', '--dok-leiste', '--dok-papier', '--notiz-papier', '--papier-salbei-light'],
     'die Papier-Regel deckt eine andere Menge als bei der Einführung — neue Papier-Fläche bewusst prüfen');
 });
 
 test('[Feste Flächen] jedes Paar aus Papier-Fläche und fester Schrift erreicht 4,5:1 in allen drei Ebenen', () => {
-  assert.deepEqual(papierPaareUnterSoll(lies('tools/erscheinung/heute.css')), []);
+  assert.deepEqual(papierPaareUnterSoll(lies('tools/erscheinung/dummy.css')), []);
 });
 
 test('[Feste Flächen] die Fläche ohne Vordergrund setzt in keiner Regel eine Schriftfarbe', () => {
@@ -104,22 +104,22 @@ test('[Feste Flächen] die Fläche ohne Vordergrund setzt in keiner Regel eine S
 });
 
 test('[Feste Flächen·Rot-Beweis] ohne den Nacht-Wert von --notfall-flaeche fällt der Wächter an', () => {
-  const quelle = lies('tools/erscheinung/heute.css');
-  assert.ok(/--notfall-flaeche: #2b1a17;/.test(quelle), 'Voraussetzung: der Nacht-Wert steht in heute.css');
+  const quelle = lies('tools/erscheinung/dummy.css');
+  assert.ok(/--notfall-flaeche: #2b1a17;/.test(quelle), 'Voraussetzung: der Nacht-Wert steht in dummy.css');
   const ohne = quelle.replace('--notfall-flaeche: #2b1a17;', '');
   assert.ok(festeHelleFlaechen(ohne).includes('--notfall-flaeche'));
   assert.ok(!PAPIER.test('--notfall-flaeche') && !OHNE_VORDERGRUND['--notfall-flaeche'], 'die Notfall-Fläche ist weder Papier noch ohne Vordergrund');
 });
 
 test('[Feste Flächen·Rot-Beweis] ein Textpaar unter Soll auf einer Papier-Fläche bleibt rot, auch wenn die Fläche unter die Regel fällt', () => {
-  const quelle = lies('tools/erscheinung/heute.css');
+  const quelle = lies('tools/erscheinung/dummy.css');
   // eine helle Schrift auf dem Dokument-Papier
   const hell = quelle.replace(/--dok-schrift: #111;/, '--dok-schrift: #dddddd;');
-  assert.notEqual(hell, quelle, 'Voraussetzung: --dok-schrift steht als #111 in heute.css');
+  assert.notEqual(hell, quelle, 'Voraussetzung: --dok-schrift steht als #111 in dummy.css');
   assert.ok(papierPaareUnterSoll(hell).some((z) => /--dok-schrift auf --dok-papier/.test(z)), papierPaareUnterSoll(hell).join('; '));
   // eine dunkle Papier-Fläche mit der festen dunklen Schrift
   const dunkel = quelle.replace(/--dok-papier: #fff;/, '--dok-papier: #223322;');
-  assert.notEqual(dunkel, quelle, 'Voraussetzung: --dok-papier steht als #fff in heute.css');
+  assert.notEqual(dunkel, quelle, 'Voraussetzung: --dok-papier steht als #fff in dummy.css');
   assert.ok(papierPaareUnterSoll(dunkel).some((z) => /auf --dok-papier/.test(z)));
 });
 
@@ -138,8 +138,6 @@ test('[Feste Flächen·Rot-Beweis] auch ein vorhandener, aber heller Nacht-Wert 
 /* ── Regel 2: feste Farbwerte als Hintergrund ───────────────────────────────────────────────────────────────────── */
 const FESTE_HINTERGRUENDE = [
   ['vivodepot.html', '#fff', 'Die Fehlerseite vor jeder Gestaltung (Sperre: Seite lädt nicht): sie läuft, bevor Stil und Token da sind.'],
-  ['vivodepot-lesen.html', '#fff', 'Die Lese-App hat keine Nacht- und keine Hochkontrast-Ebene und eine eigene Palette (Karte, Hover).'],
-  ['vivodepot-lesen.html', '#fff', 'Wie oben (zweite Karte).'],
   ['vivodepot-lesen.html', '#3d5878', 'Wie oben: Vollmacht-Ton der Lese-App, feste Fläche mit fester heller Schrift.'],
   ['vivodepot-lesen.html', '#a82a1c', 'Wie oben: Notfall-Kopfzeile der Lese-App, feste Fläche mit fester heller Schrift.'],
   ['vivodepot-lesen.html', '#3d5878', 'Wie oben (Vorführleiste, Vollmacht).'],

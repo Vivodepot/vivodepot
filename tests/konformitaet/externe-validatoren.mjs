@@ -54,6 +54,7 @@ const { ladeKern } = require('../load-kern.js');
 const { urteilsZuordnung } = require('../../tools/lib/fhir-urteil-zuordnung.js');
 const { registerLesen, kaputtListe } = require('../../tools/standards-register-pruefen.js');
 const { vorsorgeDepotAnlegen } = require('../../tools/lib/ips-vorsorge-beispiel.js');
+const { pruefmodulPaket } = require('../../tools/lib/pruefmodul-paket.js');
 const { ohneActorRolle } = require('../../tools/ips-vorsorge-validieren.js');
 const { kvnr, IG: ISIK_IG, paketeFehlen: isikPaketeFehlen, isikDokumenteBauen } = require('../../tools/isik-validieren.js');
 import { javaPfad } from './adapter/_umgebung.mjs';
@@ -68,7 +69,8 @@ const ARBEIT = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-extval-'));
    sich die Urteile der vorhandenen Fälle still verschieben. Darum urteilt ein Fall mit Eintrag in PAKETE_JE_PFAD in einem
    eigenen Sammelaufruf nur mit seinen Paketen (wie tools/isik-validieren.js: nur -ig de.gematik.isik#6.0.0); alle anderen
    Fälle sehen genau die Paketliste von vorher. Kostet einen JVM-Start mehr, nicht einen je Datei. */
-const PAKETE_GRUNDLAUF = Object.freeze(['hl7.fhir.uv.ips#2.0.0', 'hl7.fhir.eu.eps#1.0.0-ballot', 'kbv.mio.patientenkurzakte#1.0.0']);
+// Die IPS-Fassung kommt aus dem Prüfmodul (tools/lib/pruefmodul-paket.js, Neuschnitt FHIR-Prüfer Schritt 0), nicht aus einem eigenen Pin.
+const PAKETE_GRUNDLAUF = Object.freeze([pruefmodulPaket('hl7.fhir.uv.ips'), 'hl7.fhir.eu.eps#1.0.0-ballot', 'kbv.mio.patientenkurzakte#1.0.0']);
 const PAKETE_JE_PFAD = new Map();
 /* ISiK braucht die amtlichen Anzeigetexte von KDL und IHE-D, die nur zur Laufzeit aus dem lokalen Paket-Cache kommen
    (U2-ADR-468, entschieden 01.10.2026). Fehlt dort ein Paket, sind die ISiK-Fälle UNGEMESSEN (todo, mit Grund), nie grün.
@@ -84,7 +86,7 @@ const ISIK_GRUND = ISIK_FEHLT.length ? 'fehlt im Paket-Cache ' + FHIR_CACHE + ':
    packages.fhir.org (Archiv sha256 097aa45c6efcdbc3f25ead8b7d448fee5011b5e7ecf264aa400c5e2c69c5c488, nachgemessen 22.10.2026).
    Fehlt das Paket oder weicht eine Prüfsumme ab, sind die Fälle UNGEMESSEN (todo, mit Grund), nie grün. Der Rest von L1
    (Original und Hülle gegen eu-lab, eu-hdr) gehört zum Befund EU-LAB-HDR-DURCHREICHE-UNGEPRUEFT. */
-const EU_LAB_IG = 'hl7.fhir.eu.laboratory#2.0.0';
+const EU_LAB_IG = pruefmodulPaket('hl7.fhir.eu.laboratory');   // aus dem Prüfmodul; die Profil-Prüfsummen unten gelten für genau diese Fassung
 const EU_LAB_PIN = Object.freeze({
   'StructureDefinition-Bundle-eu-lab.json': '703735bcc3a5fb9a095d465a783595cb86a5c1a26cebb67395c24233e0accc83',
   'StructureDefinition-Composition-eu-lab.json': 'ec2ffb6fc4c941a981b8100a668ebc4e9ba6033afa7752acba7318b3ec41981b',
@@ -389,7 +391,7 @@ export const VALIDATOREN = [
           const { V } = ladeKern();
           await V.depotAnlegen('pw');
           V.akteurSelbstErklaeren('Konformitaet');
-          const bytes = fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'tools', 'vorfuehrung', 'patientin', 'laborbefund-ca125.json'));
+          const bytes = fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'tools', 'vorfuehrung', 'patientin', 'laborbefund-hba1c.json'));
           const id = V.importAutoritativDokument(bytes.toString('utf8'), new Uint8Array(bytes));
           const b = beschaedigen === 'original' ? JSON.parse(bytes.toString('utf8'))
             : JSON.parse(JSON.stringify(V.euLabDokumentDerPerson(id, new Date('2026-10-22T12:00:00Z'))));

@@ -10,8 +10,8 @@ logo: logo.png
 
 # softwareVersion und releaseDate setzt der Zuschnitt-Bau aus der zuletzt ausgelieferten Kern-Fassung, nie von Hand;
 # die Einträge je Fassung stehen in CHANGELOG.md.
-softwareVersion: "1.0.1074"
-releaseDate: "2026-11-27"
+softwareVersion: "1.0.1077"
+releaseDate: "2026-12-03"
 
 developmentStatus: stable
 softwareType: standalone/web
@@ -36,7 +36,7 @@ description:
     localisedName: Vivodepot
     genericName: "Persönliche Dokumentenablage"
     shortDescription: >
-      Quelloffene Anwendung, mit der Menschen ihre Unterlagen selbst halten und Auszüge gezielt weitergeben.
+      Anwendung mit quelloffenem Kern, mit der Menschen ihre Unterlagen selbst halten und Auszüge gezielt weitergeben.
     longDescription: >
       Wer etwas beantragt, gibt dieselben Angaben immer wieder ab, und jede Stelle will sie in ihrer eigenen Form.
       Das heißt abtippen, oder die Unterlagen bleiben bei der Stelle, der man sie einmal gegeben hat.
@@ -48,7 +48,9 @@ description:
       oder „Sicher weitergeben“ wählt, entsteht eine verschlüsselte Datei für share.vivodepot.de; die Person legt sie
       dort selbst ab, der Schlüssel steht nur im Link.
 
-      Der Quelltext ist offen (EUPL-1.2).
+      Der Quelltext des Anwendungskerns ist offen (EUPL-1.2). Aus dem öffentlichen Quelltext lässt sich der Kern bauen,
+      die ausgelieferten Produkte nicht. Die eigenen Vorlagen von Vivodepot stehen ab Fassung v1.0.1075 unter einem eigenen
+      kurzen Hinweis (LICENSING.md).
     features:
       - Läuft ohne Konto
       - Verschlüsselung mit AES-256-GCM, Schlüssel aus dem Passwort der Nutzerin
@@ -57,7 +59,7 @@ description:
       - Getrennte Sub-Depots mit eigenem Passwort
       - Freigabe besonders geschützter Angaben durch die Nutzerin
       - Deutsch und Englisch
-      - Quelloffen unter EUPL-1.2
+      - Quelloffener Kern unter EUPL-1.2
     screenshots:
       # Aus der ausgelieferten Anwendung erzeugt (tools/screenshots-oeffentlich-erzeugen.js).
       - docs/screenshots/vivodepot-start.png
@@ -67,7 +69,7 @@ description:
     localisedName: Vivodepot
     genericName: "Personal document vault"
     shortDescription: >
-      Open-source application that lets people keep their own records and hand out extracts where they are needed.
+      Application with an open-source core that lets people keep their own records and hand out extracts where they are needed.
     longDescription: >
       Anyone who applies for something hands over the same details again and again, and every office wants them in its
       own format. That means retyping, or the records stay with whoever received them once.
@@ -78,7 +80,8 @@ description:
       the depot to any server. Only when the person explicitly chooses "Send link" or "Share securely" is an encrypted
       file made for share.vivodepot.de; the person uploads it there themselves, and the key is only in the link.
 
-      The source code is open (EUPL-1.2).
+      The source code of the application core is open (EUPL-1.2). The core can be rebuilt from the public source code; the
+      shipped products cannot. From version v1.0.1075, Vivodepot's own templates carry a separate short notice (LICENSING.md).
     features:
       - No account needed
       - AES-256-GCM encryption, key derived from the user's password
@@ -87,7 +90,7 @@ description:
       - Separate sub-depots with their own password
       - Specially protected entries released by the person
       - German and English
-      - Open source under EUPL-1.2
+      - Open-source core under EUPL-1.2
     screenshots:
       # Aus der ausgelieferten Anwendung erzeugt (tools/screenshots-oeffentlich-erzeugen.js).
       - docs/screenshots/vivodepot-start.png

@@ -106,9 +106,8 @@ konformitaet:
       - tests/feldregister-paket.test.js "[Feldregister·Paket] das Werkzeug ruft keinen Prozess auf und liest kein Token"
   - aussage: >-
       Unter den Adressen einer Stichprobe (erste Kennung, ein Unterfeld, letzte) liefert der Webspace Seite und JSON-LD.
-    zustand: offen
-    herkunft: U2-ADR-490 (06.10.2026)
-    frist: 2026-11-27
+    zustand: erfuellt
+    herkunft: U2-ADR-490 (06.10.2026); erfüllt am 28.11.2026, gemessen von außen mit dem nicht öffentlichen Werkzeug über nur öffentliches HTTPS (drei Adressen grün, Seite text/html und JSON-LD application/ld+json)
     bedingung: >-
       Das Register ist mit feld/ ausgeliefert (eigenes Wort der Gegenlesung vor dem ersten Ausliefern) und
       der Aufruf eines nicht öffentlichen Werkzeugs ist grün. Die Frist stand auf 2026-11-08 und wurde am

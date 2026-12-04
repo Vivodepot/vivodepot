@@ -210,7 +210,9 @@ test('[L4·Rot-Beweis] eine Lese-App, die die Stand-Zeile immer zeigt, fällt du
 test('[Wortlaut] F1, D2, O1, H1, H2, H3 im Textsatz; L2 in der Lese-App', () => {
   const s = (sprache, k) => TEXTE[sprache]['strings:' + k + '.text'];
   assert.match(s('DE', 'anlassEigeneAngabenSatz'), /^Ihre eigenen Angaben tragen Sie unter „\{beschriftung:gruppeBereiche\}“ › „\{beschriftung:gruppeIchMensch\}“ ein\.$/);
-  assert.match(s('DE', 'dokumentEigenesSatz'), /„\{beschriftung:navMappe\}“ mit „\{beschriftung:mappeHinzufuegen\}“ ab\.$/);
+  // D2: seit Wagen D1 (30.11.2026) nimmt das Blatt „Dokument hinzufügen“ die Datei selbst; der Weg zur Datei steht am Knopf, nicht mehr im Satz.
+  assert.equal(s('DE', 'dokHinzuDatei'), 'Datei wählen');
+  assert.equal(s('DE', 'dokHinzuFoto'), 'Foto aufnehmen');
   assert.equal(s('DE', 'dateiErkennungAnker'), 'Das ist Ihr Depot. Geben Sie Ihr Passwort ein, dann öffnet es sich.');
   assert.equal(s('DE', 'exportHaekchenSatz'), 'Markierte Angaben kommen in die Datei.');
   for (const sprache of ['DE', 'EN']) {
@@ -218,11 +220,11 @@ test('[Wortlaut] F1, D2, O1, H1, H2, H3 im Textsatz; L2 in der Lese-App', () => 
       assert.doesNotMatch(s(sprache, k), /für Computer lesbar|machine-readable|readable by computers/, sprache + ' ' + k + ': der Zusatz steht schon im Gruppenkopf');
     }
     assert.doesNotMatch(s(sprache, 'exportHaekchenSatz') + s(sprache, 'exportHaekchenSatzStelle'), /gesendet|sent/, sprache + ': nichts wird gesendet');
-    for (const k of ['anlassEigeneAngabenSatz', 'dokumentEigenesSatz', 'feldFehlerDatumZiffern', 'feldFehlerDatumGibtEsNicht', 'sicherungskopieHeruntergeladen', 'uebergabeEmpfaengerBeispiel', 'uebergabeUmfangBeispiel', 'uebergabeZweckBeispiel']) {
+    for (const k of ['anlassEigeneAngabenSatz', 'dokHinzuDatei', 'dokHinzuFoto', 'feldFehlerDatumZiffern', 'feldFehlerDatumGibtEsNicht', 'sicherungskopieHeruntergeladen', 'uebergabeEmpfaengerBeispiel', 'uebergabeUmfangBeispiel', 'uebergabeZweckBeispiel']) {
       assert.equal(typeof s(sprache, k), 'string', sprache + ' ' + k + ' fehlt');
     }
   }
-  assert.match(s('DE', 'uebergabeProtokollTitel'), /^Wem haben Sie das herausgegeben\? Das Festhalten ist freiwillig\.$/);
+  assert.match(s('DE', 'uebergabeProtokollTitel'), /^Herausgegeben an$/);   // Entscheidung 30.11.2026 (Herausgabe-Dialog)
   assert.match(LESEN, /dateiUnlesbar: '[^']*Erwartet wird eine Depot-Datei, meist mit der Endung \.vivodepot\.'/);
   assert.match(LESEN, /dateiUnlesbar: "[^"]*A depot file is expected, usually ending in \.vivodepot\."/);
 });

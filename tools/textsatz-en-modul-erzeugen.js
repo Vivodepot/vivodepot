@@ -132,6 +132,9 @@ function baueModul() {
        fuer die USA) bekaeme eine EIGENE `rechtsraum`+`regeln.waehrung`-Kombination ueber
        dieselbe Registry, nicht eine geaenderte Waehrung an diesem Modul.
 
+       ÜBERHOLT SEIT 05.10.2026 (Befund SPRACHREGELN-NICHT-ANGEWENDET): der Kern liest Datumsformat und
+       Trenner jetzt (Formatstelle `datumAnzeigen`/`zahlAnzeigen`), privat-en zeigt TT/MM/JJJJ. Die Waehrung
+       bleibt ungelesen; sie gehoert der Nachfolge-ADR zu U2-ADR-337 (Währung aus dem Rechtsraum-Template). Der Absatz darunter beschreibt die Lage davor.
        NICHT BEHAUPTET: dass eine englischsprachige Buergerin dadurch heute englisch
        formatierte Daten/Zahlen sieht. Gemessen (tests/a479-lese-app-textsatz-regeln.test.js,
        weiterhin gruen): der Kern liest `datumsformat`/`dezimaltrenner`/`tausendertrenner`
@@ -139,10 +142,14 @@ function baueModul() {
        Kopf schliesst die STRUKTURELLE Luecke des Moduls (und ist bereit, sobald der Kern die
        vier Regeln je einmal konsumiert), aendert am sichtbaren Ergebnis heute nichts — das
        ist ein eigener, hier nicht angefasster Bau. */
+    /* SPRACHKENNUNG en-GB (02.12.2026): gemessen am eigenen Wortlaut des Moduls, 110 britische gegen 29 amerikanische Formen;
+       keine rein amerikanische (color, center, behavior, canceled: 0), die -ize-Formen sind britisch zulässig (Oxford).
+       Das Studio formatiert danach sein Datum, Kern und Lese-App setzen damit `lang` und wählen die Vorlesestimme. */
     regeln: {
       datumsformat: 'TT/MM/JJJJ',
       dezimaltrenner: '.',
       tausendertrenner: ',',
+      sprachkennung: 'en-GB',
     },
   };
 }

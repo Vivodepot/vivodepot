@@ -10,7 +10,7 @@ for (const breite of [1280, 375]) {
   test(`[SUCHE-OHNE-FELDNAMEN] „allergy“ findet „Allergies“ im englischen Produkt bei ${breite} px`, async ({ page }) => {
     await page.setViewportSize({ width: breite, height: 900 });
     await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_EN });
-    await h.depotAnlegen(page, { pw: 'e2e-passwort-123' });
+    await h.depotAnlegenSchnell(page, { pw: 'e2e-passwort-123' });
     for (let k = 0; k < 3; k++) await page.keyboard.press('Escape').catch(() => {});
     const lupe = page.locator('#tb-lupe');
     if (await lupe.isVisible()) await lupe.click();

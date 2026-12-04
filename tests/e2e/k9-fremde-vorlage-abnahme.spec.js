@@ -20,7 +20,7 @@
    ECHTEN Klickweg (Sektor öffnen, Knopf klicken, Overlay lesen, PDF sichern).
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, browserEd25519SchluesselpaarErzeugen, browserJwsSignieren, datumSetzen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, browserEd25519SchluesselpaarErzeugen, browserJwsSignieren, datumSetzen } = require('./helpers');
 
 const WORTLAUT = 'Ich, Name Vorname, lege hiermit meine Vorsorge-Erklärung fest. Punkt eins. Punkt zwei.';
 const ANBIETER = 'Musterversicherung AG';

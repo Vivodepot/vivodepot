@@ -23,7 +23,8 @@
    als dauerhafter Regressionswächter stehen, unabhängig davon, welche Ursache es war.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
+const { signiertEinlassen } = require('./signiert-einlassen');
 
 const PW = 'e2e-passwort-123';
 
@@ -81,21 +82,22 @@ async function alleSechsErzeuger(page, kontext) {
   await depotAnlegen(page, { pw: PW });
   if (kontext === 'Sub-Depot') await subDepotBetreten(page, PW);
 
-  await erwarteDownload(page, () => window.__vdOeffentlich.flowVollDepotPdf({}));
-  await erwarteDownload(page, () => window.__vdOeffentlich.flowBereichPdf('identity', {}));
-  await erwarteDownload(page, () => window.__vdOeffentlich.flowNotfallkartePdf());
+  await erwarteDownload(page, () => window.__vdOeffentlich.flowVollDepotPdf({ zweck: 'aufbewahren' }));
+  await erwarteDownload(page, () => window.__vdOeffentlich.flowBereichPdf('identity', { zweck: 'aufbewahren' }));
+  await erwarteDownload(page, () => window.__vdOeffentlich.flowNotfallkartePdf({ zweck: 'aufbewahren' }));
 
   const sitId = await page.evaluate(() => Object.keys(window.__vdOeffentlich.SITUATION_BY_ID || {})[0] || null);
   expect(sitId, 'mindestens eine eingebaute Situation muss existieren').toBeTruthy();
-  await erwarteDownload(page, (id) => window.__vdOeffentlich.flowSituationPdf(id), sitId);
+  await erwarteDownload(page, (id) => window.__vdOeffentlich.flowSituationPdf(id, { zweck: 'aufbewahren' }), sitId);
 
   const eintrag = { kennung: 'e2e-widerruf-abc123', empfaenger: 'Test-Empfaenger', zweck: 'Test-Zweck', zeitpunkt: new Date().toISOString() };
-  await erwarteDownload(page, (e) => window.__vdOeffentlich.uebergabeWiderrufPdfErzeugen(e), eintrag);
+  await erwarteDownload(page, (e) => window.__vdOeffentlich.uebergabeWiderrufPdfErzeugen(e, undefined, undefined, { zweck: 'aufbewahren' }), eintrag);
 
   const bundleId = TEST_BUNDLE.id + '-' + kontext;
-  const einlass = await page.evaluate((b) => window.__vdOeffentlich.modulEinlassen(JSON.stringify(b)), Object.assign({}, TEST_BUNDLE, { id: bundleId }));
+  // Einlass nur signiert (30.11.2026, U2-ADR-145/499): signiert über den geprüften Weg, dann wie der Dateiwähler (tests/e2e/signiert-einlassen.js).
+  const einlass = await signiertEinlassen(page, Object.assign({}, TEST_BUNDLE, { id: bundleId }));
   expect(einlass.angenommen, 'Test-Bundle muss angenommen werden: ' + einlass.grund).toBe(true);
-  await erwarteDownload(page, (id) => window.__vdOeffentlich.flowDokumentDateiSichern(id, null), bundleId);
+  await erwarteDownload(page, (id) => window.__vdOeffentlich.flowDokumentDateiSichern(id, null, 'aufbewahren'), bundleId);
 }
 
 test.describe('[PDF-Export·alle Ausloeser] Anker (Positivkontrolle) und Sub-Depot', () => {

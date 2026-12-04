@@ -54,7 +54,7 @@ test('Feldhinweis in der Rolle Hilfe, Meldung 8 px über der Tab-Leiste, mit Rot
       const kontext = await browser.newContext(schmal ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 1000 } });
       const page = await kontext.newPage();
       await h.oeffneApp(page, { url });
-      await h.depotAnlegen(page, { pw: 'e2e-passwort-123' });
+      await h.depotAnlegenSchnell(page, { pw: 'e2e-passwort-123' });
       for (let k = 0; k < 3; k++) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(150); }
       await page.evaluate(() => { const el = document.querySelector('.nav-item[data-sektor]'); el && el.click(); });
       await page.waitForTimeout(500);

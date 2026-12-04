@@ -5,8 +5,9 @@
    ────────────────────────────────────────────────────────────────────────────
    Studio-Neugestaltung A+ mit Glas, Wagen S0 (08.10.2026). Das Studio lädt kein CSS aus der App und kein Modul zur
    Laufzeit; bisher standen seine Farben als Literale in der Datei („Werte 1:1 übernommen“) und liefen der App davon.
-   Dieser Erzeuger bäckt aus dem Erscheinungsbild-Modul der App (Vorgabe: tools/erscheinung/erscheinungsbild-salbei-
-   glas-modul.json) eine Region in vivodepot-studio.html:
+   Dieser Erzeuger bäckt aus dem Erscheinungsbild-Modul der App eine Region in vivodepot-studio.html. Vorgabe ist das Modul, das
+   auch die vier Produkte ab Werk tragen (ERSCHEINUNGSBILD_AB_WERK_PFAD in tools/lib/vier-produkte.js), kein eigener fester Pfad:
+   ein anderes Ab-Werk-Bild ändert App und Studio zugleich (24.11.2026, „wir bauen modular, also bauen wir einmal“).
      1. die Schrift des Moduls (@font-face, woff2 aus `schriften`);
      2. die Grund-Tokens aus der Ebene `basis` (TOKENS unten, Wert unverändert);
      3. das Glas: je ROLLE die Deklarationen, die das Modul der entsprechenden Fläche der App gibt (Hintergrund, Unschärfe,
@@ -15,7 +16,12 @@
    Nichts wird erfunden: ein Wert, der im Modul nicht steht, steht nicht in der Region. Fehlt eine Rolle im Modul, bricht
    der Erzeuger ab, statt still eine Fläche ohne Glas zu bauen.
 
-     node tools/studio-erscheinung-backen.js                 Region neu schreiben
+   Dazu eine zweite Region STUDIO-FORMATE: die Grundwerte der Gestaltungsdefinition (tools/erscheinung/definition.json, Schicht 1)
+   und der Block VD-FORMATE (Formatvorlagen je Elementart, U2-ADR-525 Schicht 3) aus tools/erscheinung/vd-formate.css — dieselbe
+   Quelle wie die App; das handgepflegte CSS des Studios verweist auf diese Token statt auf freie Zahlen. Er hängt an der Wurzelklasse .vd-formate (am body) und an den
+   Klassen .vd-*, die das Studio seinen Elementen gibt (vdFormatKlassen im Studio); das handgepflegte CSS setzt dort keine Form.
+
+     node tools/studio-erscheinung-backen.js                 Regionen neu schreiben
      node tools/studio-erscheinung-backen.js --check         Exit 1, wenn die Region nicht dem Modul entspricht
      node tools/studio-erscheinung-backen.js --modul <pfad>  ein anderes Modul (Proben)
      node tools/studio-erscheinung-backen.js --studio <pfad> eine andere Studio-Datei (Proben)
@@ -25,12 +31,41 @@ const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 const STUDIO = path.join(REPO, 'vivodepot-studio.html');
-const MODUL = path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-salbei-glas-modul.json');
+const { ERSCHEINUNGSBILD_AB_WERK_PFAD: MODUL } = require('./lib/vier-produkte.js');
 const BEGIN = '/* STUDIO-ERSCHEINUNG:BEGIN — erzeugt von tools/studio-erscheinung-backen.js aus dem Erscheinungsbild-Modul der App, nicht von Hand ändern */';
 const ENDE = '/* STUDIO-ERSCHEINUNG:END */';
+const F_BEGIN = '/* STUDIO-FORMATE:BEGIN — erzeugt von tools/studio-erscheinung-backen.js aus VD-FORMATE (tools/gestaltung-definition.js), nicht von Hand ändern */';
+const F_ENDE = '/* STUDIO-FORMATE:END */';
+/* Dieselbe Quelle wie die App: die Grundwerte der Definition (Schicht 1, blockBauen: Abstände, Radien, Trefferfläche, Gewichte,
+   Zeilenhöhen, Maße) und die Formatvorlagen VD-FORMATE, geladen aus tools/erscheinung/vd-formate.css (gebacken aus Definition und
+   Ab-Werk-Modul). Nur für Proben mit einem anderen Modul wird VD-FORMATE hier aus jenem Modul gebacken. */
+function formateErzeugen(modulPfad, marken) {
+  // marken: { begin, ende } für eine andere Oberfläche (Lese-App, tools/lesen-formate-backen.js); Vorgabe die Marken des Studios.
+  const mb = (marken && marken.begin) || F_BEGIN, me = (marken && marken.ende) || F_ENDE;
+  const g = require('./gestaltung-definition.js');
+  const grund = g.blockBauen(g.definitionLaden()).replace(/^ {2}/gm, '');
+  const formate = modulPfad && path.resolve(modulPfad) !== path.resolve(MODUL) ? g.vorlagenBacken({ modul: modulPfad }) : fs.readFileSync(g.FORMATE, 'utf8');
+  // Der Block der Definition steht VOR der Region STUDIO-FORMATE, nicht in ihr: zwei Bereiche nebeneinander, kein verschachtelter.
+  // Verschachtelte Marker liest tools/herkunftsort-pruefen.js als unpaarig (region-unpaarig); beide zusammen sind eine Spanne.
+  return grund + '\n' + mb + '\n' + formate.trimEnd() + '\n' + me;
+}
+const G_BEGIN = '/* GESTALTUNG-DEFINITION:BEGIN', G_ENDE_ZEILE = '/* GESTALTUNG-DEFINITION:END */\n';
+/* Die Spanne [Anfang, Ende) aus Definitionsblock und Region STUDIO-FORMATE; der Block zählt nur mit, wenn er unmittelbar davor steht. */
+function formateSpanne(text) {
+  const a = text.indexOf(F_BEGIN), e = text.indexOf(F_ENDE);
+  if (a < 0 || e < a) return null;
+  const g = text.lastIndexOf(G_BEGIN, a);
+  const anfang = g >= 0 && text.slice(g, a).endsWith(G_ENDE_ZEILE) && text.slice(g, a).indexOf(G_BEGIN, 1) < 0 ? g : a;
+  return [anfang, e + F_ENDE.length];
+}
+function formateLesen(studioText) {
+  const s = formateSpanne(studioText);
+  return s ? studioText.slice(s[0], s[1]) : null;
+}
 
 /* Die Grund-Tokens, die das Studio aus der Ebene `basis` übernimmt. */
-const TOKENS = Object.freeze(['--ink', '--ink2', '--ink3', '--salbei-dunkel', '--salbei-mid', '--salbei-light', '--cream', '--white', '--line', '--gold', '--gold-soft', '--error', '--info', '--dialog-deckkraft']);
+const TOKENS = Object.freeze(['--ink', '--ink2', '--ink3', '--salbei-dunkel', '--salbei-mid', '--salbei-light', '--cream', '--white', '--line', '--gold', '--gold-soft', '--error', '--info', '--dialog-deckkraft',
+  '--logo-gold-1', '--logo-gold-2', '--logo-gold-3', '--logo-gruen-1', '--logo-gruen-2', '--logo-gruen-3']);   // Verlaufsfarben des Zeichens (28.11.2026)
 
 /* Die Flächen: welche Fläche der App (Selektor im Modul, ohne den Modus-Vorsatz) welcher Fläche des Studios entspricht. */
 const MODUS = 'html:not(.dark-mode):not(.high-contrast) ';
@@ -121,6 +156,11 @@ function regionErzeugen(modul) {
   zeilen.push(':root { ' + TOKENS.map((t) => t + ': ' + basis[t] + ';').join(' ') + ' }');
   const css = (modul.stil && Object.values(modul.stil).join('\n')) || '';
   const regeln = regelnLesen(css);
+  // Die Stopps des Zeichens (Symbol vd-logo, byte-gleich mit der App) tragen Klassen .logo-v1 bis -v6; ihre Regeln stehen in der Stilquelle
+  // des Moduls und werden von dort übernommen, nicht abgeschrieben (28.11.2026). Fehlen sie, bricht der Erzeuger ab.
+  const logoStopps = css.match(/\.logo-v\d \{ stop-color: var\(--logo-[a-z]+-\d\); \}/g) || [];
+  if (logoStopps.length !== 6) throw new Error('das Modul trägt nicht die sechs Regeln .logo-v1 bis -v6 (gefunden: ' + logoStopps.length + ')');
+  zeilen.push(logoStopps.join(' '));
   const rueckfall = [], ohneFilter = [];
   for (const rolle of ROLLEN) {
     const glas = glasFuer(regeln, rolle.app, []);
@@ -157,6 +197,17 @@ function studioMitRegion(studioText, region) {
    regionErzeugen HIER aus dem Modul erzeugt — kein Flag, keine Umgebung, kein früherer Lauf. Sonst bleibt der Text, wie er ist
    (jede Farbe darin wird geprüft), und `fehler` nennt den Grund. Die Ausblendung ist zeilentreu (Leerzeichen, Zeilenumbrüche bleiben). */
 function regionGeprueftAusblenden(text, modul) {
+  const r = _erscheinungAusblenden(text, modul);
+  if (r.fehler || !/STUDIO-FORMATE:(BEGIN|END)/.test(r.text)) return r;
+  const nB = (r.text.match(/STUDIO-FORMATE:BEGIN/g) || []).length, nE = (r.text.match(/STUDIO-FORMATE:END/g) || []).length;
+  if (nB !== 1 || nE !== 1 || r.text.indexOf(F_BEGIN) < 0 || r.text.indexOf(F_ENDE) < r.text.indexOf(F_BEGIN)) return { text, ausgeblendet: false, fehler: 'Region STUDIO-FORMATE nicht genau einmal (BEGIN ' + nB + '×, END ' + nE + '×)' };
+  let soll;
+  try { soll = formateErzeugen(); } catch (x) { return { text, ausgeblendet: false, fehler: 'Region STUDIO-FORMATE nicht erzeugbar: ' + x.message }; }
+  const [a, e] = formateSpanne(r.text);
+  if (r.text.slice(a, e) !== soll) return { text, ausgeblendet: false, fehler: 'Region STUDIO-FORMATE weicht von VD-FORMATE ab' };
+  return { text: r.text.slice(0, a) + soll.replace(/[^\n]/g, ' ') + r.text.slice(e), ausgeblendet: r.ausgeblendet, fehler: null };
+}
+function _erscheinungAusblenden(text, modul) {
   const nBegin = (String(text).match(/STUDIO-ERSCHEINUNG:BEGIN/g) || []).length;
   const nEnde = (String(text).match(/STUDIO-ERSCHEINUNG:END/g) || []).length;
   if (!nBegin && !nEnde) return { text, ausgeblendet: false, fehler: null };
@@ -170,6 +221,32 @@ function regionGeprueftAusblenden(text, modul) {
   return { text: text.slice(0, a) + soll.replace(/[^\n]/g, ' ') + text.slice(e), ausgeblendet: true, fehler: null };
 }
 
+/* Umbruchpunkte aus der Definition (27.11.2026, Umbauplan Schritt 5). Jede Breitenbedingung im Studio, in CSS wie im Skript, trägt
+   hinter sich die Marke ihrer Rolle, z. B. `@media (max-width: 767px) /* umbruch: schmal *\/` oder
+   `matchMedia('(min-width: 768px)' /* umbruch: breit *\/)`. Das Backen setzt die Zahl aus tools/erscheinung/definition.json
+   (grundwerte.umbrueche): schmal = max-width schmal_bis_px, breit = min-width breit_ab_px, dreispaltig = max-width
+   dreispaltig_ab_px − 1. Eine Rolle, die die Definition noch nicht trägt, bleibt stehen und wird als offen gemeldet. */
+const UMBRUCH_MARKE = /\((min|max)-width: (\d+)px\)(['"]?\s*)\/\* umbruch: (schmal|breit|dreispaltig) \*\//g;
+function umbruecheSetzen(text, definition) {
+  const u = (definition && definition.grundwerte && definition.grundwerte.umbrueche) || {};
+  const soll = {
+    schmal: Number.isInteger(u.schmal_bis_px) ? ['max', u.schmal_bis_px] : null,
+    breit: Number.isInteger(u.breit_ab_px) ? ['min', u.breit_ab_px] : null,
+    dreispaltig: Number.isInteger(u.dreispaltig_ab_px) ? ['max', u.dreispaltig_ab_px - 1] : null,
+  };
+  const offen = new Set();
+  let zahl = 0;
+  const neu = String(text).replace(UMBRUCH_MARKE, (alle, art, px, zwischen, rolle) => {
+    zahl++;
+    const s = soll[rolle];
+    if (!s) { offen.add(rolle); return alle; }
+    if (s[0] !== art) throw new Error('umbruch: ' + rolle + ' verlangt ' + s[0] + '-width, im Studio steht ' + art + '-width');
+    return '(' + art + '-width: ' + s[1] + 'px)' + zwischen + '/* umbruch: ' + rolle + ' */';
+  });
+  return { text: neu, zahl, offen: [...offen] };
+}
+function definitionLaden() { return JSON.parse(fs.readFileSync(require('./gestaltung-definition.js').DEFINITION, 'utf8')); }
+
 function main() {
   const argv = process.argv.slice(2);
   const arg = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
@@ -177,18 +254,35 @@ function main() {
   const studioPfad = arg('--studio') || STUDIO;
   const region = regionErzeugen(JSON.parse(fs.readFileSync(modulPfad, 'utf8')));
   const text = fs.readFileSync(studioPfad, 'utf8');
+  const formate = formateErzeugen(modulPfad);
   if (argv.includes('--check')) {
     if (regionLesen(text) !== region) {
       console.error('studio-erscheinung-backen --check: DRIFT — die Region in ' + path.relative(REPO, studioPfad) + ' entspricht nicht dem Modul. node tools/studio-erscheinung-backen.js ausführen.');
       process.exit(1);
     }
+    if (formateLesen(text) !== formate) {
+      console.error('studio-erscheinung-backen --check: DRIFT — die Region STUDIO-FORMATE in ' + path.relative(REPO, studioPfad) + ' entspricht nicht VD-FORMATE. node tools/studio-erscheinung-backen.js ausführen.');
+      process.exit(1);
+    }
+    const u = umbruecheSetzen(text, definitionLaden());
+    if (u.text !== text) {
+      console.error('studio-erscheinung-backen --check: DRIFT — ein Umbruchpunkt in ' + path.relative(REPO, studioPfad) + ' entspricht nicht der Definition. node tools/studio-erscheinung-backen.js ausführen.');
+      process.exit(1);
+    }
+    if (u.offen.length) console.log('studio-erscheinung-backen --check: offen, die Definition trägt noch nicht: ' + u.offen.join(', '));
     console.log('studio-erscheinung-backen --check: kein Drift.');
     return;
   }
-  const neu = studioMitRegion(text, region);
+  let neu = studioMitRegion(text, region);
+  const fAlt = formateLesen(neu);
+  if (fAlt == null) throw new Error('vivodepot-studio.html trägt keine Region STUDIO-FORMATE');
+  neu = neu.replace(fAlt, () => formate);
+  const um = umbruecheSetzen(neu, definitionLaden());
+  neu = um.text;
+  if (um.offen.length) console.log('studio-erscheinung-backen: offen, die Definition trägt noch nicht: ' + um.offen.join(', '));
   if (neu !== text) fs.writeFileSync(studioPfad, neu);
   console.log('studio-erscheinung-backen: ' + (neu !== text ? 'geschrieben' : 'unverändert') + ' (' + ROLLEN.length + ' Flächen).');
 }
 
-module.exports = { regionErzeugen, regionGeprueftAusblenden, regionLesen, studioMitRegion, regelnLesen, glasFuer, ROLLEN, TOKENS, BEGIN, ENDE, MODUL, STUDIO };
+module.exports = { umbruecheSetzen, UMBRUCH_MARKE, formateErzeugen, formateLesen, formateSpanne, F_BEGIN, F_ENDE, regionErzeugen, regionGeprueftAusblenden, regionLesen, studioMitRegion, regelnLesen, glasFuer, ROLLEN, TOKENS, BEGIN, ENDE, MODUL, STUDIO };
 if (require.main === module) main();

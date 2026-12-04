@@ -6,7 +6,7 @@
    Abschluss aus (gebwiz legt das Kind an), Schließen kehrt zurück (U2-ADR-054).
    Rot-Beweis: auf der Schrittansicht gibt es `#wiz-weiter` und nur EINE Eingabe je Seite. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, wizardStarten } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, wizardStarten } = require('./helpers');
 
 const ZEILE = '.wizard-liste [data-wiz-idx]';
 
@@ -82,7 +82,7 @@ test('„Fertig“ löst den Abschluss aus: die Geburt legt das Kind an', async 
 
   await page.fill('#content [data-edit="guidedBirthEntryChildsNameNot"]', 'Mia Musterfrau');
   await page.click('#wiz-fertig');
-  await expect(page.locator('#modal-titel')).toContainText('Eigenes Depot für Ihr Kind?');
+  await expect(page.locator('#modal-titel')).toContainText('Eigenes Depot für das Kind');
   // Das Kind steht danach sichtbar im Bereich Menschen — gelesen an der Oberfläche, nicht über die Testfläche.
   await page.click('#m-abbr');
   await oeffneSektor(page, 'people');

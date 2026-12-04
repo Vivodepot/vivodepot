@@ -1,7 +1,7 @@
 'use strict';
 /* U2-ADR-473 W2 — das Token-Profil eines Branding-v2-Moduls erreicht die Lese-App: nur Farben der Ebene basis, über
    die feste Zuordnung Kern-Token → Lese-App-Token, mit derselben Ablehnung als Ganzes. Die Sperrliste der Lese-App ist eine
-   byte-gleiche Kopie der Kern-Fassung (Bedingung der Gegenlesung Krypto 2): die Probe unten vergleicht den Quelltext beider
+   byte-gleiche Kopie der Kern-Fassung (Bedingung der Gegenlesung Kryptografie): die Probe unten vergleicht den Quelltext beider
    Listen Zeichen für Zeichen, mit Rot-Beweis. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -106,11 +106,16 @@ test('[U2-ADR-473·Lese-App·Sperrliste·Rot-Beweis] ein fehlender, ein umgestel
 });
 
 // Diskriminante: die Zuordnungen, die in :root nicht ausgewiesen sind, einen anderen Ab-Werk-Wert tragen oder kein Kern-Vokabular sind.
-function zuordnungVerstoesse(V, K) {
-  const root = LESEN.slice(LESEN.indexOf(':root {'), LESEN.indexOf('}', LESEN.indexOf(':root {')));
+// Seit Lese-Tag (30.11.2026) backt tools/lesen-formate-backen.js die Grundwerte (LESEN-TAG, :root am Ende des Stils); das Gegenstück
+// weist dort TAG_ZUORDNUNG aus, nicht mehr ein Kommentar „Kern --x“ im handgeschriebenen :root.
+const { TAG_ZUORDNUNG } = require('../tools/lesen-formate-backen.js');
+function zuordnungVerstoesse(V, K, lesen = LESEN) {
+  const t = /LESEN-TAG[^\n]*\n:root \{ ([^}]*)\}/.exec(lesen);
+  const root = t ? Object.fromEntries(t[1].split(';').map((x) => x.trim()).filter(Boolean).map((x) => x.split(/:\s*/))) : {};
+  const gegen = Object.fromEntries(TAG_ZUORDNUNG);
   const v = [];
   for (const [kernName, leseName] of Object.entries(V._LESEN_ERSCHEINUNG_ZUORDNUNG)) {
-    const m = new RegExp(leseName.replace(/-/g, '\\-') + ':\\s*(#[0-9a-fA-F]{6});\\s*/\\* Kern ' + kernName.replace(/-/g, '\\-') + ' \\*/').exec(root);
+    const m = gegen[leseName] === kernName && /^#[0-9a-fA-F]{6}$/.test(root[leseName] || '') ? [null, root[leseName]] : null;
     if (!m) { v.push(leseName + ' ist in :root nicht als Gegenstück von ' + kernName + ' ausgewiesen'); continue; }
     if (V._LESEN_ERSCHEINUNG_AB_WERK[leseName].toLowerCase() !== m[1].toLowerCase()) v.push(leseName + ': Ab-Werk-Wert weicht von :root ab');
     if (!K.ERSCHEINUNGSBILD_REGELN.token.includes(kernName)) v.push(kernName + ' ist kein Vokabular des Kerns');

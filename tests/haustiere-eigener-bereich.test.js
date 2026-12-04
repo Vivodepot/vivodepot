@@ -67,7 +67,8 @@ test('[Tiere·Kreise] ein Kreis mit Identität behält die Tiere, ein Kreis nur 
   V.depotNormalisieren(d);
   const [a, b] = d.empfaengerkreise;
   assert.deepEqual(a.bausteine, ['bereich:identity', 'bereich:pets']);
-  assert.deepEqual(a.ausnahmen, ['pets.pets[0].medication']);
+  // Dazu (Schema 95): ein Kreis nur mit Identität sieht die fünf Firmenangaben, die nach identity ziehen, nicht (belegt von der Klassenprobe der Kreis-Verengung).
+  assert.deepEqual(a.ausnahmen.filter((x) => !/^identity\.tpl_/.test(x)), ['pets.pets[0].medication']);
   assert.deepEqual(b.bausteine, ['bereich:housing'], 'kein stiller Zuwachs');
 });
 
@@ -78,7 +79,7 @@ test('[Tiere·2] ein Depot ohne Tiere bleibt feldgleich', () => {
   d.zusammenstellungen[0].kennungen = ['identity.givenName']; d.blattFelder.pflegeheim = ['identity.givenName'];
   d.empfaengerkreise[0].ausnahmen = [];
   const vorher = JSON.parse(JSON.stringify(d));
-  V._feldUmzuegeAnwenden(d);
+  V._feldUmzuegeAnwenden(d, V.FELD_UMZUEGE.filter((u) => u.von === 'identity.pets'));   // der Umzug der Tiere allein
   // Der Kreis mit Identität bekommt den Baustein auch ohne Tiere — sein Umfang „alles von Identität“ bleibt gleich.
   vorher.empfaengerkreise[0].bausteine.push('bereich:pets');
   assert.deepEqual(d, vorher);
@@ -160,4 +161,94 @@ test('[Tiere·Lese-App·Altdatei] eine Empfängerdatei von heute mit identity.pe
   assert.ok(!('pets' in obj.sektoren.identity));
   assert.equal(obj.sensibelFelder.pets.pets, false);
   assert.notEqual(JSON.stringify(obj), signiertVorher, 'gelesen wird umgezogen — die Datei selbst bleibt, was sie ist');
+});
+
+test('[Tiere·Chip] die Chipnummer steht im Bereich, kommt unverändert zurück und erscheint im Bereichs-PDF, Beschriftung de und en', async () => {
+  const { V } = ladeKern();
+  await V.depotAnlegen('pw');
+  V.akteurSelbstErklaeren('Tester');
+  const liste = (V.bereicheAlle().find((s) => s.id === 'pets').sektionen[0].felder || []).find((f) => f.id === 'pets');
+  assert.ok((liste.unterFelder || []).some((f) => f.id === 'chipNumber' && f.typ === 'text'), 'Unterfeld chipNumber, Typ Text');
+  // Keine Formprüfung: eine Angabe der Person wird nicht verworfen, auch nicht ohne fünfzehn Ziffern.
+  V.listenEintragHinzufuegen('pets', 'pets', { petNameSpecies: 'Felix, Katze' });
+  for (const wert of ['276000000000001', 'A-12 nicht lesbar']) {
+    V.listenEintragAktualisieren('pets', 'pets', 0, { petNameSpecies: 'Felix, Katze', chipNumber: wert });
+    const zeilen = V.bereichVollModell('pets').bereiche[0].sektionen.flatMap((s) => s.zeilen);
+    assert.ok(zeilen.some((z) => String(z.wert).includes('Chipnummer: ' + wert)), 'im Modell des Bereichs-PDF: ' + wert);
+  }
+  const textsatz = (n) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', n), 'utf8'));
+  assert.ok(JSON.stringify(textsatz('textsatz-de-modul.json')).includes('"pets.pets/chipNumber.label":"Chipnummer"'));
+  assert.ok(JSON.stringify(textsatz('textsatz-en-modul.json')).includes('"pets.pets/chipNumber.label":"Microchip number"'));
+});
+
+/* ── Rundweg im ausgelieferten Pro-Kern (Klasse Datenverlust, 01.12.2026) ──────────────────────────────────────────────────────────
+   Pro bietet keinen Bereich Tiere an. Ein altes Pro-Depot mit `identity.pets` wird beim Öffnen nach `pets.pets` umgezogen; der
+   ruhende Bereich wird von den Werten geweckt. Die Probe geht den ganzen Weg im konfektionierten Pro-Kern: altes Depot → Speichern →
+   Öffnen → Anzeige (Bereich steht da, jeder Wert sichtbar) → noch einmal Speichern → Wiederöffnen (Werte bytegleich am neuen Ort,
+   Bereich weiter da) → Ausgabe (Datensatz, PDF-Modell daraus und Bereichs-PDF-Modell tragen jeden Wert unter `pets`). Rot-Beweis:
+   dieselben Prüfungen gegen das offene Depot ohne Speichern und Öffnen (kein Umzug, nichts geweckt) werden rot. */
+const os = require('node:os');
+let _proHtml = null;
+function proKernMitDokument() {
+  if (!_proHtml) {
+    const { konfektionieren } = require('../tools/produkt-konfektionieren.js');
+    const VP = require('../tools/lib/vier-produkte.js');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pro-tiere-'));
+    process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
+    const p = VP.PRODUKTE.find((x) => x.slug === 'pro-de');
+    const r = konfektionieren({ ziel: path.join(tmp, 'pro-de'), slug: 'pro-de', modulauswahl: [],
+      vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n', unsignierteModulDateien: VP.modulDateienFuer(p) });
+    _proHtml = path.join(r.ordner, 'vivodepot.html');
+  }
+  return ladeKern({ htmlPfad: _proHtml });
+}
+async function proTiereNachRundwegen(anzahl) {
+  const erst = proKernMitDokument();
+  await erst.V.depotAnlegen('pw');
+  const d = erst.V.getData();
+  d.sektoren.identity = Object.assign(d.sektoren.identity || {}, { pets: JSON.parse(JSON.stringify(TIERE)) });
+  d.schemaVersion = 91;
+  let k = erst;
+  for (let i = 0; i < anzahl; i++) {
+    const umschlag = await k.V.depotSerialisieren();
+    k = proKernMitDokument();
+    await k.V.depotLaden(umschlag, 'pw');
+  }
+  return k;
+}
+const TIER_TEXTE = ['Felix, Katze', 'trocken, 2× täglich', 'scheu', 'Bello, Hund'];
+function tierBefund(k) {
+  const { V, document } = k;
+  const fehlt = [];
+  const d = V.getData();
+  if (JSON.stringify(d.sektoren.pets && d.sektoren.pets.pets) !== JSON.stringify(TIERE)) fehlt.push('Ablage pets.pets');
+  if (d.sektoren.identity && 'pets' in d.sektoren.identity) fehlt.push('noch unter identity');
+  if (!V.bereicheAlle().some((s) => s.id === 'pets')) fehlt.push('Bereich Tiere nicht angezeigt');
+  else {
+    V.renderSektor('pets');
+    const html = document.getElementById('content').innerHTML;
+    for (const t of TIER_TEXTE) if (!html.includes(t)) fehlt.push('Anzeige ' + t);
+  }
+  const ds = V.zusammenstellungDatensatz([V.kennungBauen({ sektor: 'pets', feld: 'pets' })], null, { sensibel: true });
+  const e = ds && ds.felder.find((x) => x.bereich === 'pets' && x.feld === 'pets');
+  const pdf = ds && V.anlassPdfModell(ds);
+  const pb = pdf && pdf.bereiche.find((x) => x.id === 'pets');
+  let voll = null;
+  try { voll = V.bereichVollModell('pets'); } catch (_) { voll = null; }
+  for (const t of TIER_TEXTE) {
+    if (!e || !JSON.stringify([e.wert, e.roh]).includes(t)) fehlt.push('Datensatz ' + t);
+    if (!pb || !JSON.stringify(pb.sektionen).includes(t)) fehlt.push('PDF-Modell ' + t);
+    if (!voll || !JSON.stringify(voll.bereiche).includes(t)) fehlt.push('Bereichs-PDF ' + t);
+  }
+  return fehlt;
+}
+test('[Tiere·Pro·Rundweg] altes Pro-Depot mit Tieren: nach Öffnen und nach zweitem Speichern und Öffnen sichtbar, am neuen Ort und in der Ausgabe', async () => {
+  assert.deepEqual(tierBefund(await proTiereNachRundwegen(1)), [], 'nach dem ersten Öffnen');
+  assert.deepEqual(tierBefund(await proTiereNachRundwegen(2)), [], 'nach dem zweiten Speichern und Öffnen');
+});
+test('[Tiere·Pro·Rundweg·Rot-Beweis] ohne Speichern und Öffnen (kein Umzug, nichts geweckt) fehlen Ablage, Anzeige und Ausgabe', async () => {
+  const fehlt = tierBefund(await proTiereNachRundwegen(0));
+  for (const teil of ['Ablage pets.pets', 'noch unter identity', 'Bereich Tiere nicht angezeigt', 'Datensatz Felix, Katze', 'PDF-Modell Felix, Katze']) {
+    assert.ok(fehlt.includes(teil), 'ohne Umzug muss rot sein: ' + teil + ' — ' + fehlt.join(' | '));
+  }
 });

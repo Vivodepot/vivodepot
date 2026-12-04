@@ -58,7 +58,7 @@ konformitaet:
       Die Menge der eingebauten Bereiche wird aus dem gebackenen Katalog und der gebackenen Region des Produkts abgeleitet;
       ein Fremdmodul mit einer gebackenen Kennung wird als reserviert abgewiesen.
     zustand: offen
-    frist: 2026-11-27
-    bedingung: Frist am 28.10.2026 neu gesetzt, vorher 2026-10-31; Eigentümer Strang Pro; Abnahme Ableitung der Menge aus gebackenem Katalog durch Probe belegt.
+    frist: 2026-12-31
+    bedingung: Frist am 28.10.2026 neu gesetzt, vorher 2026-10-31; Eigentümer Strang Pro; Abnahme Ableitung der Menge aus gebackenem Katalog durch Probe belegt. Frist am 28.11.2026 neu gesetzt, vorher 2026-11-27; Grund: Launch-Modus 22.11.: kein neues Prüfwerkzeug bzw. Posten nicht auf der Launch-Liste; Befund 28.11.2026 Feste Liste BEREICH_IDS_EINGEBAUT; Eigentümer Pro.
     herkunft: U2-ADR-492 (07.10.2026), Bau in einem Folgecommit
 ```

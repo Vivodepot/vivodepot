@@ -16,9 +16,15 @@
    Lese-App liest. Das Modul geht durch `modulEinlassen` — den ECHTEN Einlassweg,
    nicht durch ein von Hand gesetztes Feld: sonst prüfte die Probe eine Marke,
    die sie sich selbst geschrieben hat.
+
+   NACHTRAG 30.11.2026 (Einlass nur signiert, U2-ADR-145 und U2-ADR-499, Nachträge 29.11.2026): unsigniert lässt der Kern nichts
+   mehr ein. Das Modul geht signiert über den geprüften Weg, mit Test-Anker und Proben-Signierstelle (tests/e2e/signiert-einlassen.js).
+   Die Lese-App kennt den Test-Anker nicht und kann den Beleg darum nicht prüfen: beim Empfänger gilt das Modul weiter als ohne
+   geprüfte Herkunft, und genau das misst diese Probe.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
 const H = require('./support/helpers');
+const { signiertEinlassen } = require('../e2e/signiert-einlassen');
 
 const PW = 'cross-e2e-herkunft-258';
 
@@ -38,16 +44,13 @@ test.describe('T-CROSS-20 die Herkunft eines Moduls übersteht die Datei', () =>
     await H.kern.oeffneSektor(a, 'identity');
     await H.kern.setzeFeld(a, 'familyName', 'Herkunftsnachweis');
 
-    /* Der ECHTE Einlassweg: derselbe `modulEinlassen`, den auch der Datei-Knopf
-       ruft. Er setzt `ungeprueft: true` selbst — die Probe schreibt die Marke
-       nicht, sie erzeugt sie. */
-    const eingelassen = await a.evaluate(() => {
-      const modul = { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'fr',   // eine Sprache ohne eingebackene Saat: seit der Rückfall-Reihenfolge Modulsprache → Englisch → Deutsch (19.09.2026, s. tests/textsatz-rueckfall-eigene-sprache.test.js) zeigt ein Zusicherungssatz ohne fr-Fassung jetzt Englisch, sichtbar mit „[English]" markiert — vorher Deutsch
-        texte: { 'strings:moduleEinlassenKnopf.text': 'Charger une extension depuis un fichier' } };
-      const r = window.__vdOeffentlich.modulEinlassen(JSON.stringify(modul));
-      return { angenommen: r.angenommen, grund: r.grund };
-    });
+    /* Der geprüfte Einlassweg, signiert (s. Kopf): die Probe schreibt keine Marke, der Kern setzt sie beim Einlass. */
+    const eingelassen = await signiertEinlassen(a, { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'fr',   // eine Sprache ohne eingebackene Saat: seit der Rückfall-Reihenfolge Modulsprache → Englisch → Deutsch (19.09.2026, s. tests/textsatz-rueckfall-eigene-sprache.test.js) zeigt ein Zusicherungssatz ohne fr-Fassung jetzt Englisch, sichtbar mit „[English]" markiert — vorher Deutsch
+      texte: { 'strings:moduleEinlassenKnopf.text': 'Charger une extension depuis un fichier' } });
     expect(eingelassen.angenommen, 'Modul eingelassen (' + (eingelassen.grund || '') + ')').toBe(true);
+    // _moduleEinlassWirken baut die Einstellungen neu auf, wie nach dem Dateiwähler; vor dem Sichern geschlossen.
+    // I02: ein Dialog, dessen Hauptknopf nur „Schließen“ hieße, zeigt #m-ok nicht; geschlossen wird über das Kreuz.
+    if (await a.locator('#modal-rueck.an').count()) await a.locator('#m-x').click();
     /* Die Zählung im Kern (`modulHerkunftBerechnen`) liegt hinter dem Kern-Verschluss und ist keine öffentliche Fläche;
        ob das Modul als ungeprüft gilt, zeigt der Nachweis beim Empfänger unten — die Marke steht auf „offen“, im Text. */
 
@@ -69,10 +72,15 @@ test.describe('T-CROSS-20 die Herkunft eines Moduls übersteht die Datei', () =>
     const marke = b.locator('#herkunft-marke');
     await expect(marke).toBeVisible();
     await expect(marke).toHaveClass(/herkunft-marke--offen/);
-    /* LESE-APP-MODULE-OHNE-WAHL (17.10.2026): das unsignierte fr-Modul wirkt in der Lese-App nicht mehr, sie bleibt in ihrer eingebauten
-       Sprache. Die Marke zählt es weiter als ungeprüft, und die Zeile darunter nennt es. */
-    await expect(marke).toContainText('ohne geprüfte Herkunft');
-    await expect(marke).not.toContainText('Deren Herkunft ist geprüft');
+    /* LESE-APP-MODULE-OHNE-WAHL (17.10.2026): das fr-Modul ohne prüfbaren Beleg wirkt in der Lese-App nicht. Seit dem signierten Einlass
+       wirkt es im Kern wie nach dem Dateiwähler, das Depot trägt darum Französisch; die Lese-App hat dafür keine Fassung und zeigt den
+       Satz nach der Rückfall-Reihenfolge englisch, mit „[English]“ markiert. Das ist eine Folge des Test-Ankers, den die ausgelieferte
+       Lese-App nicht kennt; den Gut-Fall (dasselbe fr-Modul mit gültigem Vermerk wirkt in der Lese-App) hält
+       die Einheitsprobe [Einlass·nur-signiert·Lese-App·Sprachmodul], mit Rot-Beweis ohne Vermerk. Die Marke zählt
+       das Modul weiter als ungeprüft, und die Zeile darunter nennt es. */
+    await expect(marke).toContainText('without a checked origin');
+    await expect(marke).toContainText('[English]');
+    await expect(marke).not.toContainText('Their origin has been checked');
     await expect(b.locator('#modul-nicht-angewandt li')).not.toHaveCount(0);
 
     /* Und der Empfänger sieht sie, ohne etwas aufzuklappen: sie steht im ersten

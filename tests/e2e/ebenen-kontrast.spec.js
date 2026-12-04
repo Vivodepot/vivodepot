@@ -100,7 +100,14 @@ test('[Ebenen-Kontrast] Anlass-Auswahl: Schrift ≥ 4,5:1 und Feldrand ≥ 3:1 i
 
 test('[Ebenen-Kontrast] Meine Dokumente: Schrift ≥ 4,5:1 und Feldrand ≥ 3:1 in Hell, Nacht, Hochkontrast, in Ruhe und allen Zuständen', async ({ page }) => {
   test.setTimeout(240000);
-  await (async (page) => { await mitDepot(page); await klick(page, '[data-mappe]'); await page.waitForTimeout(300); })(page);
+  // Seit D3 (30.11.2026) führt der Eintrag auf die Seite „Dokumente“; die Mappe der Dateien liegt einen Schritt weiter (nächster Test).
+  await (async (page) => { await mitDepot(page); await klick(page, '[data-mappe]'); await page.waitForSelector('[data-dok-liste-seite]'); await page.waitForTimeout(300); })(page);
+  expect(await ansichtPruefen(page)).toEqual([]);
+});
+
+test('[Ebenen-Kontrast] Mappe der Dateien: Schrift ≥ 4,5:1 und Feldrand ≥ 3:1 in Hell, Nacht, Hochkontrast, in Ruhe und allen Zuständen', async ({ page }) => {
+  test.setTimeout(240000);
+  await (async (page) => { await mitDepot(page); await klick(page, '[data-mappe]'); await klick(page, '[data-dok-liste-mappe]'); await page.waitForSelector('#mappe-add'); await page.waitForTimeout(300); })(page);
   expect(await ansichtPruefen(page)).toEqual([]);
 });
 

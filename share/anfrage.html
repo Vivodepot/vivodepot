@@ -13,50 +13,61 @@
 <title>Vivodepot — Anfrage oder Vorlage öffnen / open a request or template</title>
 <link rel="stylesheet" href="anfrage.css">
 </head>
-<body>
+<body class="vd-formate">
 
 <div class="sprachwahl" role="group" aria-label="Sprache / Language">
-  <button type="button" id="sprache-de" aria-pressed="true">Deutsch</button>
-  <button type="button" id="sprache-en" aria-pressed="false">English</button>
+  <button type="button" class="vd-knopf--haupt" id="sprache-de" aria-pressed="true">Deutsch</button>
+  <button type="button" class="vd-knopf--neben" id="sprache-en" aria-pressed="false">English</button>
 </div>
 
-<h1 id="titel" data-t="titel-leer">Anfrage oder Vorlage öffnen</h1>
+<h1 class="vd-h1" id="titel" data-t="titel-leer">Anfrage oder Vorlage öffnen</h1>
 
 <!-- Ohne Inhalt im Link: eine kurze Erklärung. -->
-<div class="kasten" id="leer">
+<div class="vd-karte" id="leer">
   <p data-t="leer-1">Diese Seite öffnet, was eine Stelle Ihnen über einen Code oder Link schickt: eine Anfrage nach Ihren Angaben oder eine Vorlage für ein Formular.</p>
 </div>
 
 <!-- Eine Anfrage: weiter in die App. -->
-<div class="kasten" id="anfrage" hidden>
+<div class="vd-karte" id="anfrage" hidden>
   <p data-t="anfrage-1">Sie haben eine Anfrage bekommen.</p>
-  <p class="hinweis" data-t="anfrage-2">Der Inhalt der Anfrage bleibt im Link und wird nicht an einen Server geschickt.</p>
+  <p class="vd-hinweis" data-t="anfrage-2">Der Inhalt der Anfrage bleibt im Link und wird nicht an einen Server geschickt.</p>
   <p id="anfrage-weiter-zeile"><a id="anfrage-weiter" href="#" rel="noreferrer noopener" data-t="anfrage-weiter">Weiter zu Vivodepot</a></p>
-  <p class="hinweis" data-t="anfrage-3">Geht es nicht von selbst weiter, öffnen Sie diesen Link.</p>
+  <p class="vd-hinweis" data-t="anfrage-3">Geht es nicht von selbst weiter, öffnen Sie diesen Link.</p>
 </div>
 
 <!-- Eine Vorlage: lesen und als Datei speichern. -->
-<div class="kasten" id="vorlage" hidden>
-  <h2 id="vorlage-name"></h2>
-  <p id="vorlage-fassung" class="hinweis"></p>
+<div class="vd-karte" id="vorlage" hidden>
+  <h2 class="vd-h2" id="vorlage-name"></h2>
+  <p id="vorlage-fassung" class="vd-hinweis"></p>
   <p id="vorlage-felder-titel" data-t="vorlage-felder"></p>
   <ul id="vorlage-felder"></ul>
-  <button type="button" id="vorlage-speichern" data-t="vorlage-speichern">Als Datei speichern</button>
-  <p class="hinweis" data-t="vorlage-hinweis">Die Datei öffnen Sie danach im Vivodepot Studio.</p>
+  <button type="button" class="vd-knopf--haupt" id="vorlage-speichern" data-t="vorlage-speichern">Als Datei speichern</button>
+  <p class="vd-hinweis" data-t="vorlage-hinweis">Die Datei öffnen Sie danach im Vivodepot Studio.</p>
 </div>
 
 <!-- Nur die Kennung einer Vorlage: die Datei selbst liegt bei der Stelle. -->
-<div class="kasten" id="vorlage-kennung" hidden>
+<div class="vd-karte" id="vorlage-kennung" hidden>
   <p id="kennung-text"></p>
-  <p class="hinweis" data-t="kennung-hinweis">Die Datei dieser Vorlage bekommen Sie bei der Stelle, die Ihnen den Code geschickt hat.</p>
+  <p class="vd-hinweis" data-t="kennung-hinweis">Die Datei dieser Vorlage bekommen Sie bei der Stelle, die Ihnen den Code geschickt hat.</p>
+</div>
+
+<!-- Ein Antrag oder ein Modul: Nummer, Art und Abdruck aus dem Code; die eigene Datei wird auf dem Gerät verglichen. -->
+<div class="vd-karte" id="pruefung" hidden>
+  <dl>
+    <dt id="pruefung-nummer-titel">Antragsnummer</dt><dd id="pruefung-nummer"></dd>
+    <dt data-t="pruefung-art-titel">Art</dt><dd id="pruefung-art"></dd>
+    <dt data-t="pruefung-abdruck-titel">Prüfsumme (SHA-256)</dt><dd id="pruefung-abdruck" class="abdruck"></dd>
+  </dl>
+  <p><label class="vd-beschriftung" for="pruefung-datei" data-t="pruefung-datei-titel">Datei wählen</label> <input type="file" id="pruefung-datei"></p>
+  <p id="pruefung-ergebnis" role="status"></p>
 </div>
 
 <!-- Etwas ging nicht. -->
-<div class="kasten" id="fehler" hidden>
-  <p id="fehler-text" class="fehler" role="alert"></p>
+<div class="vd-karte" id="fehler" hidden>
+  <p id="fehler-text" class="vd-fehler" role="alert"></p>
 </div>
 
-<p class="hinweis"><a href="https://vivodepot.de/impressum.html" rel="noreferrer noopener">Impressum</a> (legal notice) · <a href="https://vivodepot.de/datenschutz.html" rel="noreferrer noopener">Datenschutz</a> (privacy)</p>
+<p class="vd-hinweis"><a href="https://vivodepot.de/impressum.html" rel="noreferrer noopener">Impressum</a> (legal notice) · <a href="https://vivodepot.de/datenschutz.html" rel="noreferrer noopener">Datenschutz</a> (privacy)</p>
 
 <script src="anfrage.js"></script>
 </body>

@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* Studio: „heruntergeladen“ ist keine Sicherung, und „geprüft“ heißt Form, nicht Inhalt (12.10.2026)
 
    Zwei Befunde aus der Durchsicht vom 11.10.2026, eine Klasse: ein Statuswort, das mehr behauptet, als das Studio weiß.
@@ -15,7 +16,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const OHNE_TABELLE = (h) => h.replace(/\/\* STUDIO-TEXTSATZ:BEGIN[\s\S]*?\/\* STUDIO-TEXTSATZ:END \*\//, '');   // die eingebettete Texttabelle trägt jeden Text ein zweites Mal; die Proben lesen nur die Stellen im Markup und Code
+const HTML = OHNE_TABELLE(studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8')));
+const ECHT = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');   // die echte Datei (mit Kennungen): nur die geladenen Rot-Beweis-Fassungen gehen von ihr aus; die Lesefassung ist nicht ladbar
 const PW = 'probe-passwort-sicherung';   // frei erfunden, nur hier
 const SATZ = 'Vivodepot bestätigt, von wem die Vorlage kommt, nicht ob ihr Inhalt richtig ist.';
 
@@ -40,8 +43,8 @@ function wortlautVerletzungen(html) {
   if (/Beide Dateien gesichert/.test(html)) v.push('knopf-sagt-gesichert');
   const karte = funktion(html, 'function fertigKarteZeigen(');
   if (!karte) v.push('erfolgskarte-nicht-gefunden');
-  if (/Einreichungs-Datei' \+ mehr \+ '[^']*gespeichert'/.test(karte)) v.push('erfolgskarte-sagt-gespeichert');
-  if (/submission file' \+ mehr \+ '[^']*saved'/.test(karte)) v.push('erfolgskarte-sagt-saved');
+  if (/Einreichungs-Datei\{p1\}[^']*gespeichert'/.test(karte)) v.push('erfolgskarte-sagt-gespeichert');
+  if (/submission file\{p1\}[^']*saved'/.test(karte)) v.push('erfolgskarte-sagt-saved');
   // Klasse 2: wo ein Prüfergebnis oder ein Zertifikat genannt wird, steht daneben, was nicht geprüft ist.
   if (!/Es bestätigt nicht, ob ihr Inhalt richtig ist\./.test(karte)) v.push('erfolgskarte-ohne-inhaltssatz');
   if (!/It does not confirm whether its content is correct\./.test(karte)) v.push('erfolgskarte-ohne-inhaltssatz-en');
@@ -82,7 +85,7 @@ const WORTLAUT = [
   "L('Das Passwort passt nicht, oder es ist eine andere Datei. Sie können es noch einmal versuchen oder den privaten Schlüssel erneut herunterladen.'",
   "L('Noch einmal prüfen', 'Check again')", 'data-en="Download again">Erneut herunterladen</button>',
   "'✓ ' + L('Sicherung geprüft, heruntergeladen', 'Backup checked, downloaded')",
-  "' signiert und heruntergeladen', '✓ Done: submission file' + mehr + ' signed and downloaded')",
+  "L('✓ Fertig: Einreichungs-Datei{p1} signiert und heruntergeladen', '✓ Done: submission file{p1} signed and downloaded'",
   "L('✓ Aufbau und Vollständigkeit geprüft.', '✓ Structure and completeness checked.')",
 ];
 
@@ -100,7 +103,7 @@ test('[Studio·Sicherung·Rot-Beweis] die Messung meldet jede verschlechterte Fa
     ['schritt-kopf-sagt-gesichert', (h) => h.replace("'✓ ' + L('Sicherung geprüft, heruntergeladen', 'Backup checked, downloaded')", "'✓ ' + L('Sicherung gespeichert', 'Backup saved')")],
     ['schritt-kopf-ohne-heruntergeladen', (h) => h.replace("L('Schlüsseldatei geladen', 'Key file loaded') : L('Sicherung geprüft, heruntergeladen', 'Backup checked, downloaded')", "L('Schlüsseldatei geladen', 'Key file loaded') : L('Sicherung geprüft', 'Backup checked')")],
     ['knopf-sagt-gesichert', (h) => h.replace('>Sicherung speichern</button>', '>Beide Dateien gesichert: weiter →</button>')],
-    ['erfolgskarte-sagt-gespeichert', (h) => h.replace("' signiert und heruntergeladen'", "' signiert und gespeichert'")],
+    ['erfolgskarte-sagt-gespeichert', (h) => h.replace("Einreichungs-Datei{p1} signiert und heruntergeladen'", "Einreichungs-Datei{p1} signiert und gespeichert'")],
     ['erfolgskarte-ohne-inhaltssatz', (h) => h.replace(' Es bestätigt nicht, ob ihr Inhalt richtig ist.', '')],
     ['schritt3-sagt-alle-pruefungen-bestanden', (h) => h.replace('✓ Aufbau und Vollständigkeit geprüft.', '✓ Alle blockierenden Prüfungen bestanden.')],
     ['schritt3-ohne-inhaltssatz', (h) => h.replace('Ob der Inhalt fachlich und rechtlich stimmt, prüft das Studio nicht.', 'Fertig.')],
@@ -176,8 +179,8 @@ test('[Studio·Sicherung·Tresor] die eben gespeicherte Datei mit ihrem Passwort
 });
 
 test('[Studio·Sicherung·Rot-Beweis] ein Tresor, der die Kurve nicht bindet, fällt auf', async () => {
-  const schlecht = HTML.replace("jwk.kty !== 'OKP' || jwk.crv !== 'Ed25519') return false;", "jwk.kty !== 'OKP') return false;");
-  assert.notEqual(schlecht, HTML);
+  const schlecht = ECHT.replace("jwk.kty !== 'OKP' || jwk.crv !== 'Ed25519') return false;", "jwk.kty !== 'OKP') return false;");
+  assert.notEqual(schlecht, ECHT);
   const { V } = ladeGenerator({ html: schlecht });
   const { T, pub, datei } = await paar(V);
   const klar = await V.entschluesseleSchluesselJwk(datei, PW);
@@ -186,8 +189,8 @@ test('[Studio·Sicherung·Rot-Beweis] ein Tresor, der die Kurve nicht bindet, f�
 });
 
 test('[Studio·Sicherung·Rot-Beweis] ein Tresor, der nicht mit dem Schlüsselpaar vergleicht, fällt auf', async () => {
-  const schlecht = HTML.replace('return _pubAusPriv(jwk).x === erwartetPublicJwk.x;', 'return true;');
-  assert.notEqual(schlecht, HTML);
+  const schlecht = ECHT.replace('return _pubAusPriv(jwk).x === erwartetPublicJwk.x;', 'return true;');
+  assert.notEqual(schlecht, ECHT);
   const { V } = ladeGenerator({ html: schlecht });
   const { T, pub } = await paar(V);
   const fremd = await V.schuetzeSchluesselJwk((await V.erzeugeSchluesselpaarRoh()).privateJwk, PW);

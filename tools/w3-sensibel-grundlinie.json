@@ -608,6 +608,12 @@
  {
   "sektor": "advanceCare",
   "feld": "provisionInstruments",
+  "unterfeld": "organDonationDecisionPerson",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "provisionInstruments",
   "unterfeld": "whatRestriction",
   "gruppe": "A"
  },
@@ -1338,6 +1344,12 @@
   "gruppe": "A"
  },
  {
+  "sektor": "identity",
+  "feld": "gender",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
   "sektor": "education",
   "feld": "volunteerWork",
   "unterfeld": null,
@@ -1590,49 +1602,49 @@
   "gruppe": "A"
  },
  {
-  "sektor": "assets",
+  "sektor": "finance",
   "feld": "additionalTypesOfIncome",
   "unterfeld": null,
   "gruppe": "B"
  },
  {
-  "sektor": "assets",
+  "sektor": "housing",
   "feld": "housingCostsBorneAlone",
   "unterfeld": null,
   "gruppe": "B"
  },
  {
-  "sektor": "assets",
+  "sektor": "housing",
   "feld": "housingCostsTotal",
   "unterfeld": null,
   "gruppe": "B"
  },
  {
-  "sektor": "assets",
+  "sektor": "housing",
   "feld": "housingCostsOwnShare",
   "unterfeld": null,
   "gruppe": "B"
  },
  {
-  "sektor": "assets",
-  "feld": "yourOwnIncomeNetMonthly",
+  "sektor": "finance",
+  "feld": "formerNetMonthlyIncome",
   "unterfeld": null,
   "gruppe": "B"
  },
  {
-  "sektor": "assets",
+  "sektor": "finance",
   "feld": "maintenanceObligations",
   "unterfeld": null,
   "gruppe": "B"
  },
  {
-  "sektor": "assets",
+  "sektor": "finance",
   "feld": "incomeOfOtherPeopleInThe",
   "unterfeld": null,
   "gruppe": "B"
  },
  {
-  "sektor": "assets",
+  "sektor": "finance",
   "feld": "monthlyCommitments",
   "unterfeld": null,
   "gruppe": "B"

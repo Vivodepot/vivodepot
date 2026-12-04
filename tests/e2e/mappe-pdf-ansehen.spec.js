@@ -5,7 +5,7 @@
    „keine Vorschau“. Ein zweiter Fall entfernt Promise.withResolvers vor dem Laden: die eingebettete legacy-Fassung
    bringt dafür Ersatz mit und zeichnet trotzdem (ältere iPads). Rot vor dem Bau: der Kern zeichnete keinen canvas. */
 const { test, expect } = require('@playwright/test');
-const { inLeisteKlicken, oeffneApp, depotAnlegen } = require('./helpers');
+const { mappeOeffnen, oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 async function pdfAblegenUndOeffnen(page) {
   await oeffneApp(page);
@@ -16,7 +16,7 @@ async function pdfAblegenUndOeffnen(page) {
     doc.addPage(); doc.setFontSize(28); doc.text('Seite zwei der Probe', 20, 40); doc.rect(20, 60, 60, 120, 'F');
     return doc.output('datauristring').split(',')[1];
   });
-  await inLeisteKlicken(page, '[data-mappe]');
+  await mappeOeffnen(page);
   await page.waitForSelector('#mappe-add', { state: 'visible' });
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#mappe-add')]);
   await chooser.setFiles({ name: 'probe-zwei-seiten.pdf', mimeType: 'application/pdf', buffer: Buffer.from(b64, 'base64') });

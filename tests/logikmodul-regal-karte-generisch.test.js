@@ -35,6 +35,7 @@
    Proben fehl (keine Karte im Regal, keine zweite Karte neben Erbschein) —
    verifiziert, dann erst implementiert.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -53,7 +54,7 @@ async function frischOffenesDepot() {
 
 test('[Regal-Karte-Generisch] ein eingelassenes logikModul (andere id, kein Sonderfall) bekommt eine Regal-Karte', async () => {
   const { V } = await frischOffenesDepot();
-  const r = V.modulEinlassen(EN_BUNDLE_TEXT, V.getData(), null, null);
+  const r = (await einlassenSigniert(V, EN_BUNDLE_TEXT, V.getData()));
   assert.equal(r.angenommen, true, r.grund || '');
   const html = V.vorsorgeRegalHTML('advanceCare');
   assert.match(html, new RegExp('data-modul-karte="' + EN_MODUL_ID + '"'), 'die Karte steht im Regal');
@@ -62,7 +63,7 @@ test('[Regal-Karte-Generisch] ein eingelassenes logikModul (andere id, kein Sond
 
 test('[Regal-Karte-Generisch] die Karte trägt KEIN dokAusgabe.knopfAttr — eigene Kennung, keine Kollision mit einem bundle-eigenen Knopf', async () => {
   const { V } = await frischOffenesDepot();
-  V.modulEinlassen(EN_BUNDLE_TEXT, V.getData(), null, null);
+  (await einlassenSigniert(V, EN_BUNDLE_TEXT, V.getData()));
   const html = V.vorsorgeRegalHTML('advanceCare');
   const ab = html.indexOf('data-modul-karte="' + EN_MODUL_ID + '"');
   const karteHtml = html.slice(html.lastIndexOf('<button', ab), html.indexOf('>', ab) + 1);
@@ -78,7 +79,7 @@ test('[Regal-Karte-Generisch] ohne Einlass erscheint keine Karte — kein Phanto
 
 test('[Regal-Karte-Generisch] „Auszug ansehen" als Status — ein Wegweiser-Auszug ist kein Instrument mit hat/hat-nicht', async () => {
   const { V } = await frischOffenesDepot();
-  V.modulEinlassen(EN_BUNDLE_TEXT, V.getData(), null, null);
+  (await einlassenSigniert(V, EN_BUNDLE_TEXT, V.getData()));
   const html = V.vorsorgeRegalHTML('advanceCare');
   const ab = html.indexOf('data-modul-karte="' + EN_MODUL_ID + '"');
   const karteHtml = html.slice(ab, html.indexOf('</button>', ab));
@@ -90,8 +91,8 @@ test('[Regal-Karte-Generisch] zwei logikModule (DE-Erbschein + EN-Mechanik) — 
   const { V } = await frischOffenesDepot();
   const DE_BUNDLE_TEXT = fs.readFileSync(
     path.join(__dirname, 'fixtures', 'erbschein-vorbereitung-logikmodul.json'), 'utf8');
-  V.modulEinlassen(DE_BUNDLE_TEXT, V.getData(), null, null);
-  V.modulEinlassen(EN_BUNDLE_TEXT, V.getData(), null, null);
+  (await einlassenSigniert(V, DE_BUNDLE_TEXT, V.getData()));
+  (await einlassenSigniert(V, EN_BUNDLE_TEXT, V.getData()));
   const html = V.vorsorgeRegalHTML('advanceCare');
   assert.match(html, /data-modul-karte="erbschein-vorbereitung"/, 'DE-Karte (Erbscheins eigener Sonderfall bleibt daneben bestehen)');
   assert.match(html, new RegExp('data-modul-karte="' + EN_MODUL_ID + '"'), 'EN-Karte, generisch');

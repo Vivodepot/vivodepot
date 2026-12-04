@@ -38,9 +38,9 @@ test('[Demo-Notiz·Anker·Rot-Beweis] ohne den Ausschluss fällt die Probe', () 
 
 const umbrichtAmtlich = (css) => /\.feld-code\.code-amtlich\s*\{[^}]*white-space:\s*normal/.test(css);
 
-test('[Code-Umbruch] der amtliche Titel eines Codes bricht um — in der Quelle und in beiden Erscheinungsbildern', () => {
+test('[Code-Umbruch] der amtliche Titel eines Codes bricht um — in der Quelle und im Ab-Werk-Modul', () => {
   assert.ok(umbrichtAmtlich(lesen('tools/erscheinung/stil/grundlage.css')), 'grundlage.css');
-  for (const m of ['tools/erscheinung/erscheinungsbild-heute-modul.json', 'tools/erscheinung/erscheinungsbild-salbei-glas-modul.json']) {
+  for (const m of ['tools/erscheinung/erscheinungsbild-dummy-modul.json']) {
     assert.ok(umbrichtAmtlich(lesen(m).replace(/\\n/g, '\n')), m + ' trägt die Regel nicht — Modul neu erzeugen');
   }
 });

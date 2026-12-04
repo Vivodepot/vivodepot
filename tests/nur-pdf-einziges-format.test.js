@@ -47,7 +47,8 @@ test('[NurPDF] flowDokumentDateiSichern nimmt keinen format-Parameter mehr — Q
   const src = fs.readFileSync(HTML_PATH, 'utf8');
   const fn = src.match(/async function flowDokumentDateiSichern\(([^)]*)\)/);
   assert.ok(fn, 'flowDokumentDateiSichern gefunden');
-  assert.equal(fn[1].trim(), 'modulId, zeilenId', 'kein dritter Parameter — sonst ist ein Format-Umschalter zurück');
+  // v908: der dritte Parameter ist der Zweck der Datei (aufbewahren/hochladen), beide Fassungen sind PDF — kein Format.
+  assert.equal(fn[1].trim(), 'modulId, zeilenId, zweckVorgabe', 'kein weiterer Parameter — sonst ist ein Format-Umschalter zurück');
   const fn2 = src.match(/async function flowDokumentInMappeAblegen\(([^)]*)\)/);
   assert.ok(fn2, 'flowDokumentInMappeAblegen gefunden');
   assert.equal(fn2[1].trim(), 'modulId, zeilenId', 'kein dritter Parameter — sonst ist ein Format-Umschalter zurück');
@@ -73,5 +74,5 @@ test('[NurPDF·Rotmachbarkeit] ein wiederauftauchender dritter Parameter würde 
   const synthetisch = 'async function flowDokumentDateiSichern(modulId, zeilenId, format) {';
   const fn = synthetisch.match(/async function flowDokumentDateiSichern\(([^)]*)\)/);
   assert.ok(fn);
-  assert.notEqual(fn[1].trim(), 'modulId, zeilenId', 'die Probe unterscheidet wirklich zwischen zwei und drei Parametern');
+  assert.notEqual(fn[1].trim(), 'modulId, zeilenId, zweckVorgabe', 'die Probe unterscheidet den Zweck von einem Format-Parameter');
 });

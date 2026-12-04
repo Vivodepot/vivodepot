@@ -23,13 +23,13 @@ const { erscheinungsbildSchriftenVorBacken } = require('../tools/lib/produkt-tex
 
 const REPO = path.join(__dirname, '..');
 const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const HEUTE = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-heute-modul.json'), 'utf8'));
-const INTER = HEUTE.schriften.find((s) => s.pdf && s.stil === 'normal');
+const AB_WERK = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
+const INTER = AB_WERK.schriften.find((s) => s.pdf && s.stil === 'normal');
 const FX = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', 'pdf-schrift', n)).toString('base64');
 const ZUSATZ = ['_pdfSchriftWaehlen', '_pdfDruckProbe', '_pdfFesteTexte', '_pdfSchriftPruefungInstallieren', '_pdfSchriftLueckenBuendeln', 'pdfSchriftPruefen', 'STRINGS', 'window'];
 
-/* Ein Erscheinungsbild „heute“ plus eine PDF-Profilschrift „Probeschrift“ (ttf: die Bytes). */
-const mitProfil = (ttf, familie = 'Probeschrift') => Object.assign({}, HEUTE, { schriften: HEUTE.schriften.concat([Object.assign({}, INTER, { familie, ttf })]) });
+/* Ein Erscheinungsbild „Ab Werk“ plus eine PDF-Profilschrift „Probeschrift“ (ttf: die Bytes). */
+const mitProfil = (ttf, familie = 'Probeschrift') => Object.assign({}, AB_WERK, { schriften: AB_WERK.schriften.concat([Object.assign({}, INTER, { familie, ttf })]) });
 const bauen = (modul) => erscheinungsbildSchriftenVorBacken(KERN, [{ roh: modul }]);
 
 /* ── Bau-Pflicht ── */
@@ -47,9 +47,9 @@ test('[PDF-Profilschrift·Bau·Rot-Beweis] eine Profilschrift mit fsType Bit 1 b
 });
 
 test('[PDF-Profilschrift·Bau·Rot-Beweis] die Ab-Werk-Inter ohne volle pdfPflicht baut weiter nicht', () => {
-  const schriften = HEUTE.schriften.map((s) => (s.pdf && s.stil === 'normal' ? Object.assign({}, s, { ttf: FX('ohne-oe.ttf') }) : s));
-  assert.throws(() => bauen(Object.assign({}, HEUTE, { schriften })), /Inter 400: pdf-deckung/);
-  assert.doesNotThrow(() => bauen(HEUTE), 'Gegenprobe: „heute“ baut');
+  const schriften = AB_WERK.schriften.map((s) => (s.pdf && s.stil === 'normal' ? Object.assign({}, s, { ttf: FX('ohne-oe.ttf') }) : s));
+  assert.throws(() => bauen(Object.assign({}, AB_WERK, { schriften })), /Inter 400: pdf-deckung/);
+  assert.doesNotThrow(() => bauen(AB_WERK), 'Gegenprobe: „Ab Werk“ baut');
 });
 
 /* ── Laufzeit: kein Zeichen verschwindet ── */

@@ -24,12 +24,12 @@ const { PRODUKTE } = require('../tools/lib/vier-produkte.js');
 
 const REPO = path.join(__dirname, '..');
 const KERN_HTML = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const HEUTE = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-heute-modul.json'), 'utf8'));
-const INTER = HEUTE.schriften.find((s) => s.pdf && s.stil === 'normal' && Number(s.gewicht) < 600);
-const INTER_FETT = HEUTE.schriften.find((s) => s.pdf && s.stil === 'normal' && Number(s.gewicht) >= 600);
+const AB_WERK = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
+const INTER = AB_WERK.schriften.find((s) => s.pdf && s.stil === 'normal' && Number(s.gewicht) < 600);
+const INTER_FETT = AB_WERK.schriften.find((s) => s.pdf && s.stil === 'normal' && Number(s.gewicht) >= 600);
 const FX = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', 'pdf-schrift', n)).toString('base64');
 // Die Karte setzt normal und fett; das Profil bringt beide Schnitte mit (Zuschnitte aus Inter 4.1, README der Fixtures).
-const MODUL = Object.freeze(Object.assign({}, HEUTE, { schriften: HEUTE.schriften.concat([
+const MODUL = Object.freeze(Object.assign({}, AB_WERK, { schriften: AB_WERK.schriften.concat([
   Object.assign({}, INTER, { familie: 'Probeschrift', ttf: FX('kyrillisch-griechisch.ttf') }),
   Object.assign({}, INTER_FETT, { familie: 'Probeschrift', ttf: FX('kyrillisch-griechisch-bold.ttf') }),
 ]) }));
@@ -75,7 +75,7 @@ async function notfallkarte(slug, modul, [vorname, nachname]) {
   const alt = { warn: console.warn, error: console.error, log: console.log };
   for (const k of Object.keys(alt)) console[k] = (...a) => { konsole.push(a.join(' ')); };
   try {
-    V.flowNotfallkartePdf();
+    V.flowNotfallkartePdf({ zweck: 'aufbewahren' });   // die Einbetten-Frage beantwortet wie die Person: „Ja“
     const ende = Date.now() + 5000;
     while (!gefangen.length && Date.now() < ende) await new Promise((r) => setTimeout(r, 25));
   } finally { Object.assign(console, alt); }
@@ -122,7 +122,7 @@ test('[PDF-Namen·Grundzuschnitt] die Ab-Werk-Inter trägt weiter kein Kyrillisc
 });
 
 test('[PDF-Namen·Rot-Beweis] ein Erscheinungsbild, dessen Schrift kein Kyrillisch trägt, macht die Abnahme rot (es gilt Inter, keine Karte)', async () => {
-  const ohne = Object.assign({}, HEUTE, { schriften: HEUTE.schriften.concat([Object.assign({}, INTER, { familie: 'Probeschrift' })]) });
+  const ohne = Object.assign({}, AB_WERK, { schriften: AB_WERK.schriften.concat([Object.assign({}, INTER, { familie: 'Probeschrift' })]) });
   const { gefangen } = await notfallkarte('privat-de', ohne, NAMEN[0]);
   assert.equal(gefangen.length, 0);
 });

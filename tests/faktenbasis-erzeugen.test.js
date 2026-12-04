@@ -145,13 +145,13 @@ test('[Versions-Belege] keine Marker im Code → leere Liste, nicht erfunden', (
   assert.deepEqual(versionsBelegeAusFunktion(fn), []);
 });
 
-test('[Positivkontrolle] echter Lauf gegen den echten Kern: keine unlesbaren ADR-Titel, mindestens 130 ADR-Einträge, 12 Export- und 20 Import-Formate', () => {
+test('[Positivkontrolle] echter Lauf gegen den echten Kern: keine unlesbaren ADR-Titel, mindestens 130 ADR-Einträge, 12 Export- und 25 Import-Formate', () => {
   const f = erzeugeFaktenbasis();
   assert.ok(f.adrZahl > 130, `zu wenige ADR-Einträge erkannt: ${f.adrZahl}`);
   assert.ok(!f.adr.some((a) => a.titel.startsWith('(kein Titel')), 'unlesbare ADR-Titel im echten Lauf');
   // 11 -> 10 (U2-ADR-508, 18.09.2026): der offene JSON-Vollexport ist aus EXPORT_FORMATE entfernt.
   assert.equal(f.exportFormateZahl, 12);   // 11 -> 12 (05.10.2026: kbv-pka, U2-ADR-471); 10 -> 11 (01.10.2026, v863: isik, U2-ADR-468)
-  assert.equal(f.importFormateZahl, 20);   // 18 → 20 (13.11.2026: XPersonenstand Geburtsurkunde, eigene und eines Kindes); 17 → 18 (30.09.2026, v836: openbadges-3-extern, U2-ADR-445)
+  assert.equal(f.importFormateZahl, 29);   // 25 → 29 (30.11.2026, Stapel 2: vivodepot-antwort-eigen, vivodepot-widerruf-eigen, vivodepot-vereinbarung-bedingung, vivodepot-gespraechsblatt-eigen — die eigenen Antworten, Widerrufe, Vereinbarungen und Gesprächsblätter lesen zurück); 22 → 25 (30.11.2026: vivodepot-datensatz und xpersonenstand-sterbefall aus d88a, fhir-questionnaire-response aus 0e65, Leser-Kette); 20 → 22 (30.11.2026: isik und kbv-pka auch als Import, Inventur 3a); 18 → 20 (13.11.2026: XPersonenstand Geburtsurkunde, eigene und eines Kindes); 17 → 18 (30.09.2026, v836: openbadges-3-extern, U2-ADR-445)
 });
 
 test('[--check] normalisiertFuerVergleich blendet Kopfzeile UND Suite-Zeile aus, sonst nichts', () => {
@@ -178,11 +178,17 @@ test('[Negativprobe / Rotmachbarkeit] --check schlägt an, wenn eine echte Kern-
   assert.equal(gleich, false, 'eine gepflanzte Abweichung (Export-Formate-Zahl) wurde NICHT erkannt');
 });
 
+/* Eigenes Fixture statt der Datei im Arbeitsstand (28.11.2026, wie b67d0d906): in einem Wagen, der den Kern ändert, steht
+   docs/faktenbasis.md auf dem Stand des Zugkopfs (das Erzeugnis schreibt der Kopf); der Vergleich mit ihr wäre dort aus diesem Grund
+   rot. Die Aktualität der Datei bewachen das Gate „Faktenbasis gegen den lebenden Kern“ im pre-push und
+   tests/faktenbasis-aktualitaet.test.js. Diese Probe prüft den Rundlauf: ein verstellter Text weicht ab, der wiederhergestellte
+   (für genau diesen Kern erzeugte) stimmt mit einem zweiten Lauf wieder überein. */
 test('[Rot⇄Grün] nach Wiederherstellung der echten Datei stimmt --check wieder überein', () => {
-  const f = erzeugeFaktenbasis();
-  const neu = formatiereMarkdown(f);
-  const bisherig = fs.readFileSync(AUSGABE, 'utf8');
-  assert.equal(normalisiertFuerVergleich(bisherig), normalisiertFuerVergleich(neu), 'docs/faktenbasis.md weicht vom echten Kern ab — node tools/faktenbasis-erzeugen.js erneut laufen lassen');
+  const echt = formatiereMarkdown(erzeugeFaktenbasis());
+  const verfaelscht = echt.replace(/## Export-Formate \(\d+\)/, '## Export-Formate (999)');
+  assert.notEqual(verfaelscht, echt, 'Fixture griff nicht — Text nicht gefunden');
+  assert.notEqual(normalisiertFuerVergleich(verfaelscht), normalisiertFuerVergleich(formatiereMarkdown(erzeugeFaktenbasis())), 'rot: die Abweichung fällt auf');
+  assert.equal(normalisiertFuerVergleich(echt), normalisiertFuerVergleich(formatiereMarkdown(erzeugeFaktenbasis())), 'grün: nach Wiederherstellung gleich');
 });
 
 // ── Gestaltung („Faktenbasis-Design", Zug 2, 14.08.2026) ──────────────────────────

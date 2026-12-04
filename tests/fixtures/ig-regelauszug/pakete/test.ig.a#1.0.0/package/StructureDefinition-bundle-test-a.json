@@ -1,0 +1,69 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "bundle-test-a",
+ "url": "http://example.org/fhir/StructureDefinition/bundle-test-a",
+ "kind": "resource",
+ "type": "Bundle",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Bundle",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Bundle"
+   },
+   {
+    "id": "Bundle.type",
+    "fixedCode": "document"
+   },
+   {
+    "id": "Bundle.entry",
+    "slicing": {
+     "discriminator": [
+      {
+       "type": "type",
+       "path": "resource"
+      }
+     ],
+     "rules": "open"
+    },
+    "min": 2
+   },
+   {
+    "id": "Bundle.entry:composition",
+    "sliceName": "composition",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "id": "Bundle.entry:composition.resource",
+    "min": 1,
+    "type": [
+     {
+      "code": "Composition",
+      "profile": [
+       "http://example.org/fhir/StructureDefinition/composition-test-a"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "Bundle.entry:patient",
+    "sliceName": "patient",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "id": "Bundle.entry:patient.resource",
+    "min": 1,
+    "type": [
+     {
+      "code": "Patient",
+      "profile": [
+       "http://example.org/fhir/StructureDefinition/patient-a"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

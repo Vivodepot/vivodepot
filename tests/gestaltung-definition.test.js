@@ -115,6 +115,36 @@ test('[Definition·vorlagen] Schicht 3: je Feldart eine Grundregel, im Block der
   assert.ok(!/#suche-eingabe \{[^}]*border-bottom/.test(dummy), 'dummy.css trägt die Form des Suchfelds noch selbst');
 });
 
+test('[Definition·B6] am Rechner Knopf und Navigationszeile im Maß des Dummys, am Handy und mit dem Finger 44 px', () => {
+  // Bildblatt 25.11.2026, B 6: --treffer-knopf 34, --treffer-zeile 32; bis zur schmalen Breite und unter pointer: coarse gilt --treffer.
+  const css = fs.readFileSync(g.GRUNDLAGE, 'utf8');
+  assert.ok(css.includes('--treffer: 44px; --treffer-knopf: 34px; --treffer-zeile: 32px;'), 'Werte am Rechner im Block');
+  assert.ok(css.includes('@media (max-width: 767px), (pointer: coarse) { :root { --treffer-knopf: var(--treffer); --treffer-zeile: var(--treffer); } }'), 'Handy und Finger: 44 px');
+  const knopf = g.definitionLaden().vorlagen.elemente.find((e) => e.art === 'knopf-haupt');
+  assert.equal(knopf.regeln['min-height'], 'var(--treffer-knopf)');
+  assert.match(css, /\n {2}\.nav-item \{ min-width: var\(--ziel\); min-height: var\(--treffer-zeile\); \}/);
+});
+
+test('[Definition·B6·Rot-Beweis] ein Wert über --treffer, unter 24 px oder mit falschem Namen fällt auf', () => {
+  for (const [b, muster] of [[{ token: '--treffer-knopf', wert: '48px' }, /zwischen 24/], [{ token: '--treffer-knopf', wert: '20px' }, /zwischen 24/], [{ token: '--knopf', wert: '34px' }, /Name --knopf/]]) {
+    const kaputt = g.definitionLaden();
+    kaputt.grundwerte.treffer.breit = [b, { token: '--treffer-zeile', wert: '32px' }];
+    const f = g.definitionPruefen(kaputt);
+    assert.ok(f.some((x) => muster.test(x)), f.join(' | '));
+  }
+});
+
+test('[Definition·dreispaltig] dritter Umbruchpunkt steht in der Definition, ein Wert unter breit fällt auf', () => {
+  const def = g.definitionLaden();
+  assert.equal(def.grundwerte.umbrueche.dreispaltig_ab_px, 1100);
+  assert.deepEqual(g.definitionPruefen(def).filter((x) => /dreispaltig/.test(x)), []);
+  for (const wert of [700, 1100.5, '1100']) {
+    const kaputt = g.definitionLaden();
+    kaputt.grundwerte.umbrueche.dreispaltig_ab_px = wert;
+    assert.ok(g.definitionPruefen(kaputt).some((x) => /dreispaltig_ab_px/.test(x)), String(wert));
+  }
+});
+
 test('[Definition·vorlagen·Rot-Beweis] Zahl im Wert, doppelte Art und veränderter Block fallen auf', () => {
   const def = g.definitionLaden();
   const kaputt = JSON.parse(JSON.stringify(def.vorlagen));
@@ -164,15 +194,66 @@ test('[Definition·formate] VD-FORMATE: gebacken wie die Quelle, hängt nur an d
   assert.equal(block, g.vorlagenBacken());
   assert.deepEqual(g.formatePruefen(g.definitionLaden()), []);
   const regeln = block.split('\n').filter((z) => z && !z.startsWith('/*') && !z.startsWith('@media') && !z.startsWith('html.dark-mode'));
-  for (const z of regeln) assert.match(z, /^\.vd-formate( (:is\()?\.vd-[a-z0-9-]+(, \.vd-[a-z0-9-]+)*\)?)? \{/, z.slice(0, 80));
+  // Eine Abwandlung mit Zustand trägt ihren Zustandsteil an der .vd-Klasse (:hover, :last-child, :has(:checked), [aria-pressed="true"],
+  // [aria-checked="true"] am Schalter, [aria-current="true"] an der Abschnittszeile).
+  const zustand = '(:(hover|last-child|has\\(:checked\\))|\\[aria-(pressed|checked|current)="true"\\])?';
+  const form = new RegExp('^\\.vd-formate( (:is\\()?\\.vd-[a-z0-9-]+' + zustand + '(, \\.vd-[a-z0-9-]+' + zustand + ')*\\)?)? \\{');
+  for (const z of regeln) assert.match(z, form, z.slice(0, 80));
   // Jedes Token, das eine Regel nennt, steht in der Wurzel (selbsttragend).
   const wurzel = regeln[0];
-  for (const n of new Set([...block.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]))) assert.ok(wurzel.includes(n + ':'), n);
+  // Ausgenommen ein Verweis mit Rückfallwert (var(--x, …)): ein Haken für ein Branding, er darf ohne Wert bleiben.
+  const mitRueckfall = new Set([...block.matchAll(/var\((--[a-z0-9-]+)\s*,/g)].map((m) => m[1]));
+  for (const n of new Set([...block.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]))) if (!mitRueckfall.has(n)) assert.ok(wurzel.includes(n + ':'), n);
   assert.ok(/html\.dark-mode \.vd-formate/.test(block) && /@media \(max-width: 767px\)/.test(block));
   // Rot-Beweis: eine andere Wurzel ist ein anderer Block; ein Wert ohne Token im Modul bricht ab.
   assert.notEqual(g.vorlagenBacken({ wurzel: '.anders' }), block);
   const def = g.definitionLaden(); def.vorlagen.elemente[0].regeln.color = 'var(--gibt-es-nicht)';
   assert.throws(() => g.vorlagenBacken({ def }), /gibt-es-nicht/);
+});
+
+test('[Definition·arten-mockup] die übrigen Elementarten aus dem Mockup stehen je einmal mit ihrer .vd-Klasse in grundlage.css und VD-FORMATE', () => {
+  // 27.11.2026, U2-ADR-525 Nachtrag (2): Ankreuzfeld, Schalter, Eintrag, Hinzufügen, Abschnittszeile, Handy-Liste, Suchfeld,
+  // Vorschlagsliste, Depot-Pille, Suchpalette.
+  const def = g.definitionLaden();
+  const css = fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', 'stil', 'grundlage.css'), 'utf8');
+  const block = g.vorlagenBacken();
+  const arten = { ankreuz: '.vd-ankreuz', schalter: '.vd-schalter', eintrag: '.vd-eintrag', hinzufuegen: '.vd-plus', 'abschnitt-zeile': '.vd-abschnitt-zeile',
+    'handy-liste-zeile': '.vd-bliste-zeile', suchfeld: '.vd-suche', vorschlagsliste: '.vd-vorschlaege', 'depot-pille': '.vd-depot-pille', suchpalette: '.vd-palette' };
+  for (const [art, klasse] of Object.entries(arten)) {
+    const e = def.vorlagen.elemente.find((x) => x.art === art);
+    assert.ok(e, art + ' fehlt in der Definition');
+    assert.ok(css.includes(g.elementZeile(e, def.vorlagen.elemente)), art + ' fehlt in grundlage.css');
+    assert.ok(block.includes('.vd-formate ' + klasse), art + ' fehlt in VD-FORMATE');
+  }
+  assert.deepEqual(g.elementePruefenImCss(css, def), []);
+  // Rot-Beweis: ohne die Marke einer Art bricht der Erzeuger ab, statt sie still auszulassen.
+  const ohne = css.replace(g.ELEMENT_MARKE('suchpalette'), '/* weg */');
+  assert.throws(() => g.elementeEinsetzen(ohne, def), /Marke fehlt: .*suchpalette/);
+});
+
+test('[Definition·raster] Raster mit zwei Spalten, am Handy eine, aus grundwerte.raster; Datum mit Maßen aus der Definition', () => {
+  // 27.11.2026, U2-ADR-525 Nachtrag (3).
+  const def = g.definitionLaden();
+  const block = g.blockBauen(def);
+  assert.match(block, /--raster-spalten: repeat\(2, minmax\(0, 1fr\)\); --raster-voll: 1 \/ -1;/);
+  assert.match(block, /@media \(max-width: 767px\) \{ :root \{ --raster-spalten: minmax\(0, 1fr\); \} \}/);
+  const css = fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', 'stil', 'grundlage.css'), 'utf8');
+  assert.ok(css.includes('.vd-felder { display: grid; grid-template-columns: var(--raster-spalten); gap: var(--abstand-4); }'));
+  assert.ok(css.includes('.datum-teil--j, .vd-datum-jahr { width: var(--mass-datum-jahr); min-width: var(--mass-datum-jahr); }'));
+  // Rot-Beweis: eine Spaltenzahl außerhalb der Reihe fällt auf.
+  const kaputt = JSON.parse(JSON.stringify(def)); kaputt.grundwerte.raster.schmal = 3;
+  assert.ok(g.definitionPruefen(kaputt).some((f) => /grundwerte\.raster/.test(f)));
+});
+
+test('[Definition·formate·grob] Trefferflächen für Finger gelten in VD-FORMATE auch am Tablet: eigene Bedingung mit (pointer: coarse)', () => {
+  // Studio 27.11.2026: die lokale Zahl --treffer-knopf der Wurzel überdeckte die :root-Regel für pointer: coarse, am iPad war ein
+  // Knopf 35 statt 44 px hoch. Die Rückstellung steht darum unter derselben Bedingung wie in grundlage.css.
+  const block = g.vorlagenBacken();
+  const grob = block.split('\n').find((z) => z.startsWith('@media (max-width: 767px), (pointer: coarse) { .vd-formate {'));
+  assert.ok(grob, 'Bedingung mit (pointer: coarse) fehlt');
+  assert.match(grob, /--treffer-knopf: var\(--treffer\);/);
+  // Rot-Beweis: unter der Bedingung nur mit max-width fiele die Rückstellung dem Tablet weg.
+  assert.ok(!/@media \(max-width: 767px\) \{ \.vd-formate \{[^}]*--treffer-knopf/.test(block), 'die Rückstellung steht nur unter der Bedingung mit (pointer: coarse)');
 });
 
 test('[Definition·grundwerte-25-11] Rot-Beweis: Lücke in der Radienreihe, ein Wert mit zwei Namen, Gewicht ohne Zahl und doppelter Zwischenabstand fallen auf', () => {

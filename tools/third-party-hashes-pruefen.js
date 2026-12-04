@@ -15,6 +15,8 @@
      · im Eintrag noble-ed25519 (eingebettet zwischen zwei Markierungen, eine Zeile geändert): „Eingebettet: SHA-256 H“ → der Text
        der Bibliothek zwischen den Markierungen im Kern; die vorangehende „SHA-256 H“ des Upstream-Builds → derselbe Text mit der
        einen Zeile zurückgetauscht (dieselbe Rechnung wie tests/halter-schluessel-noble.test.js),
+     · „SHA-256: H“ in einem Eintrag, der „Region <NAME> im Kern“ nennt → die base64-Zeichenkette zwischen den Markierungen NAME:BEGIN und
+       NAME:END im Kern, dekodiert (03.11.2026, sRGB-Profil der PDF/A-Ausgabe, U2-ADR-476),
      · „sha256 der Rohdatei: H“ → EXTERN: die Rohdatei liegt nicht im Repo; das Werkzeug zählt sie und nennt sie, prüft sie aber
        nicht (es lädt nichts herunter). Jede andere Fundstelle ist ein Fehler — keine Prüfsumme bleibt unzugeordnet.
    Aufruf: node tools/third-party-hashes-pruefen.js [--datei <THIRD_PARTY_LICENSES>] [--kern <vivodepot.html>] → Exit 1 bei Abweichung
@@ -50,14 +52,24 @@ function nobleBibliothek(kern) {
   return a >= 0 && e > a ? block.slice(a + NOBLE.anfang.length, e) : null;
 }
 
+/* Eine base64-Region im Kern: die Zeichenketten-Literale zwischen den Markierungen, aneinandergehängt und dekodiert. */
+function regionBytes(kern, name) {
+  const a = kern.indexOf('/* ' + name + ':BEGIN */'), e = kern.indexOf('/* ' + name + ':END */');
+  if (a < 0 || e < a) return null;
+  const teile = [...kern.slice(a, e).matchAll(/'([A-Za-z0-9+/=]+)'/g)].map((m) => m[1]);
+  return teile.length ? Buffer.from(teile.join(''), 'base64') : null;
+}
+
 function pruefen({ text, kern, repo = REPO, gitShow }) {
   const zeilen = text.split('\n');
   const befunde = [], extern = [], geprueft = [], ohneHistorie = [];
   const gitCache = {};
-  let eintrag = null, verzeichnis = null, gitQuelle = null, gitIndex = 0;
+  let eintrag = null, verzeichnis = null, gitQuelle = null, gitIndex = 0, region = null;
   zeilen.forEach((z, i) => {
     const kopf = /^(\d+)\) (\S+)/.exec(z);
-    if (kopf) { eintrag = kopf[2].replace(/,$/, ''); verzeichnis = null; gitQuelle = null; gitIndex = 0; }
+    if (kopf) { eintrag = kopf[2].replace(/,$/, ''); verzeichnis = null; gitQuelle = null; gitIndex = 0; region = null; }
+    const rg = /Region ([A-Z0-9][A-Z0-9-]*) im Kern/.exec(z);
+    if (rg) region = rg[1];
     if (/^[A-ZÄÖÜ][A-ZÄÖÜ -]{3,}/.test(z)) { eintrag = null; verzeichnis = null; gitQuelle = null; }
     const dir = /\((tools\/[^)\s]+\/)\)/.exec(z);
     if (dir) verzeichnis = dir[1];
@@ -94,6 +106,10 @@ function pruefen({ text, kern, repo = REPO, gitShow }) {
       const b = blobs[gitIndex++];
       if (!b) { befunde.push(ort + ': in ' + gitQuelle + ' kein ' + gitIndex + '. @font-face-Block'); return; }
       ist = sha(Buffer.from(b, 'base64')); was = gitQuelle + ' Block ' + gitIndex;
+    } else if (region && /SHA-256:\s*[0-9a-f]{64}/.test(z)) {
+      const bytes = regionBytes(kern, region);
+      if (!bytes) { befunde.push(ort + ': Region ' + region + ' im Kern nicht gefunden'); return; }
+      ist = sha(bytes); was = 'Region ' + region + ' (base64, dekodiert)';
     } else { befunde.push(ort + ': Prüfsumme ohne zuordenbaren Gegenstand'); return; }
     if (ist !== h[1]) befunde.push(ort + ': steht ' + h[1].slice(0, 12) + '…, ' + was + ' hat ' + ist.slice(0, 12) + '…');
     else geprueft.push(ort);

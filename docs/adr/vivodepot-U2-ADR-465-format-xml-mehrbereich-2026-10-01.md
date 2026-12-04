@@ -156,7 +156,24 @@ ihre Datei eine Regel des Antrags verletzt?
 30. **KoSIT bleibt die amtliche Prüfung.** Die Vorprüfung ersetzt sie nicht. Ein Gleichlauf an der erfundenen Leistung hält fest,
     dass jede Datei, die die Vorprüfung ablehnt, auch KoSIT ablehnt, und die gültige bei beiden gültig ist.
 
-Die Ansicht der Datei („Was diese Datei enthält“, mit der Herkunft jedes Werts) ist ein eigener Schritt.
+Die Ansicht der Datei („Was diese Datei enthält“, mit der Herkunft jedes Werts) ist ein eigener Schritt (Nachtrag W6b).
+
+## Nachtrag 06.11.2026 · „Was diese Datei enthält“: Herkunft jedes Werts (W6b)
+
+**Frage.** Eine Datei für einen Antrag mischt Werte aus dem Depot, berechnete Werte, Antworten auf Fragen des Antrags, feste
+Werte des Moduls, Anhänge und Angaben der Vertretung. Wie sieht die Person vor dem Speichern, was in die Datei geht und woher?
+
+**Entscheidung.**
+
+31. **Die Herkunft entsteht dort, wo der Wert geschrieben wird.** Fragt der Aufrufer mit `optionen._herkunft = []`, legt der
+    Kanal je geschriebenem Ziel genau eine Zeile `{ ziel, name, herkunft, quelle, wert }` ab; `herkunft` ist `depot`,
+    `abgeleitet`, `antrag`, `fest`, `anhang` oder `vertreter`. Ein Feld, das der Filter zurückhält, ergibt keine Zeile. Der Name
+    kommt aus `pruefung`, sonst aus der Frage des Antrags, sonst aus dem Feld des Depots. Ohne Nachfrage ändert sich die Datei nicht.
+32. **Vor dem Speichern eine zugeklappte Liste.** Der Kanal trägt `inhaltAnsicht`; `_formatExportDownload` zeigt dann zuerst
+    „Was diese Datei enthält ›“ mit der Zahl je Herkunft als Text-Chip, aufgeklappt je Wert Name, Wert und Herkunft. Erst
+    „Speichern“ schreibt die Datei. Eine Zeile aus dem Depot führt zum Feld. Die Vertretung trägt ein Symbol. Kein Erklärsatz.
+33. **Bei einem Fehler der Vorprüfung** stehen die Fehler als eigener offener Block oben, darunter dieselbe Liste; der
+    beanstandete Wert trägt ein Warnzeichen mit Beschreibung für Vorleseprogramme. Eine Datei entsteht weiter nicht (Punkt 29).
 
 ## Nachtrag 08.11.2026 · Die Lizenzauflage ist aufgehoben
 
@@ -236,9 +253,19 @@ Wohnungsgebers und der Doktorgrad. Die Person führt sie dauerhaft; ein Antragss
     Urschrift; die Prüfung je Rolle bleibt dieselbe (bestätigt, kein Entwurf, Art passt). Kern, Schema des Format-Moduls
     und Erzeuger führen dieselbe Liste; jede Rolle hat einen eigenen Wortlaut in Deutsch und Englisch.
 
+## Nachtrag 11.11.2026 · Mehrere Namensräume in einem Dokument: `namensraeume`
+
+28. **Ein Namensraum je Elementpfad.** Ein Fachschema kann Elemente aus mehreren Namensräumen verlangen, der
+    Notfalldatensatz der gematik zum Beispiel zwei. `namensraeume` am XML-Ausgabe-Modul mit `wurzel` ordnet Elementpfaden, relativ
+    zur Wurzel, je einen Standard-Namensraum zu. Das Element trägt ihn als `xmlns`, seine Kinder erben ihn, bei einer Wiederholung
+    trägt ihn jedes Element. Ein Präfix entsteht nicht, ein Pfad ohne Wert erfindet kein Element.
+29. **Dieselbe Bedingung wie an der Wurzel.** Ein fremder Namensraum an einem Pfad gibt nur mit verifizierter Signatur oder
+    ab Werk einen Kanal (Nr. 7). Eine falsche Form verwirft das Modul mit dem Grund `namensraeume` oder
+    `namensraeume-ohne-xml`.
+
 ## Was diese Entscheidung nicht leistet
 
-Sie liest keine Datei nach fremdem Schema zurück (Import bleibt ein Bereich, ohne feste Werte). Sie prüft nicht vollständig, ob ein Modul das Schema seines Namensraums wirklich erfüllt — das tut ein Prüfer am erzeugten Dokument (für FIM: KoSIT gegen das XSD des Schemas); die Vorprüfung (Nachtrag W6) ist eine Teilmenge davon. Sie setzt kein Präfix und keinen zweiten Namensraum.
+Sie liest keine Datei nach fremdem Schema zurück (Import bleibt ein Bereich, ohne feste Werte). Sie prüft nicht vollständig, ob ein Modul das Schema seines Namensraums wirklich erfüllt — das tut ein Prüfer am erzeugten Dokument (für FIM: KoSIT gegen das XSD des Schemas); die Vorprüfung (Nachtrag W6) ist eine Teilmenge davon. Sie setzt kein Präfix.
 
 ```yaml
 konformitaet:
@@ -453,6 +480,26 @@ konformitaet:
       - tests/kosit-validator-lauf.test.js
         "[KoSIT·Vorprüfung] die Vorprüfung des Kerns läuft mit KoSIT gleich: gültig bei beiden, jede verdorbene Datei bei beiden rot"
   - aussage: >-
+      Fragt der Aufrufer, legt der Kanal je geschriebenem Ziel genau eine Zeile mit Herkunft ab; ein zurückgehaltenes Feld ergibt
+      keine Zeile; ohne Nachfrage dieselbe Datei.
+    zustand: erfuellt
+    herkunft: U2-ADR-465 Nachtrag (06.11.2026, W6b)
+    pruefung:
+      - tests/format-herkunft.test.js "[W6b] je geschriebenem Ziel genau eine Zeile mit der richtigen Herkunft"
+      - tests/format-herkunft.test.js "[W6b] ein Feld, das der Filter zurückhält, ergibt keine Zeile"
+      - tests/format-herkunft.test.js "[W6b] ohne Nachfrage dieselbe Datei und kein Seitenergebnis"
+      - tests/format-herkunft.test.js "[W6b·Rot-Beweis] ein Ziel ohne Zeile oder eine Zeile ohne Ziel fällt auf"
+  - aussage: >-
+      Vor dem Speichern eine zugeklappte Liste mit der Zahl je Herkunft; eine Depot-Zeile führt zum Feld; das Warnzeichen steht
+      nur am beanstandeten Wert; kein Erklärsatz.
+    zustand: erfuellt
+    herkunft: U2-ADR-465 Nachtrag (06.11.2026, W6b)
+    pruefung:
+      - tests/format-herkunft.test.js
+        "[W6b·Ansicht] zugeklappt mit Zahl je Herkunft; Depot-Zeile führt zum Feld, Warnzeichen nur am beanstandeten Wert"
+      - tests/format-vorpruefung.test.js
+        "[W6·Export] verletzt die Datei eine Regel, speichert der Export nichts und nennt das Feld; ein nicht vorgeprüftes Muster wird gesagt"
+  - aussage: >-
       Ein Modul ohne die neuen Schlüssel schreibt wie zuvor.
     zustand: erfuellt
     herkunft: U2-ADR-465 (01.10.2026)
@@ -519,4 +566,16 @@ konformitaet:
       - tests/wohnsitz-anmeldung-felder.test.js "[Wohnsitz·Person] der Doktorgrad steht bei der Person, Ebene modul"
       - tests/wohnsitz-anmeldung-felder.test.js
         "[Wohnsitz·Quelle] die Lock-Datei pinnt die FIM-Felder der Anmeldung mit Fassung und Status"
+  - aussage: >-
+      `namensraeume` setzt je Elementpfad einen Standard-Namensraum ohne Präfix; ein fremder braucht dieselbe Signatur wie an
+      der Wurzel, und eine falsche Form verwirft das Modul.
+    zustand: erfuellt
+    herkunft: U2-ADR-465 Nachtrag (11.11.2026, Namensräume je Pfad)
+    pruefung:
+      - tests/format-namensraeume-je-pfad.test.js
+        "[Namensräume·Pfad] das genannte Element trägt seinen Namensraum, die Kinder erben ihn, die Folge bleibt"
+      - tests/format-namensraeume-je-pfad.test.js
+        "[Namensräume·Pfad·Rot-Beweis] ein fremder Namensraum je Pfad braucht dieselbe Signatur wie an der Wurzel"
+      - tests/format-namensraeume-je-pfad.test.js
+        "[Namensräume·Form·Rot-Beweis] eine falsche Form verwirft das Modul mit benanntem Grund"
 ```

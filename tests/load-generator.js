@@ -130,8 +130,11 @@ const EXPORT_HOOK = `
   // Kennungs-Umbau (15.09.2026): alte Beschriftungen führen auf heutige Bereichs-IDs
   normBereich, bereichLabel, BEREICH_ALT_LABEL,
   // GEN1 (19.09.2026) — die Arbeitsfläche: Zweisprachigkeit, Rechtstexte, Modul-Kacheln
-  L, meldungL, MELDUNG_EN, BEREICH_LABEL_EN, RECHTSTEXTE, RECHT_REIHENFOLGE, MODUL_KACHELN, MODUL_GRUPPEN, katalogLabel,
+  meldungL, MELDUNG_MUSTER, FELD_MELDUNG_MUSTER, BEREICH_LABEL_SPRACHEN, RECHTSTEXTE, RECHT_REIHENFOLGE, rechtstextWortlaut, rechtstextSprachen, textIn, MODUL_KACHELN, MODUL_GRUPPEN, katalogLabel,
   spracheFuerProbeSetzen: (s) => { LANG = s; },
+  // Studio-Sprache aus den Modulen (02.12.2026): welche Sprachen, welche gilt, wie der Schalter aussieht
+  SPRACH_KENNUNG, SITUATION_TITEL_QUELLE, situationLabel, spracheWaehlen, studioSprachen, studioSpracheAus, studioSpracheBestimmen,
+  studioSprachKennung, oberflaechenSprache, sprachSchalterEintraege, markupTexteSetzen, get LANG() { return LANG; },
   // GEN1 (19.09.2026) — der Schlüssel-Tresor und der Zustand, gegen den seine Zusicherungen gemessen werden
   SCHLUESSEL_TRESOR, SCHLUESSEL_LIMIT_MS, SCHLUESSEL_KLICK_FRIST_MS, SCHLUESSEL_PASSWORT_MINDESTLAENGE,
   schuetzeSchluesselJwk, entschluesseleSchluesselJwk, istGeschuetzteSchluesseldatei, passwortAusFeldern,
@@ -145,6 +148,7 @@ const EXPORT_HOOK = `
   // 16.10.2026 — die Antragsdatei des Herausgeber-Diensts mit Besitznachweis /2 (wortgleicher Block der gemeinsamen Rechenregeln)
   ANGABEN_KENNUNG, NACHWEIS_KENNUNG, FORM, FormFehler, kontoAus, angabenZeilen, nachweisZeilen, sha256Hex, istKalendertag,
   ANTRAGSDATEI_FORMAT, baueAntragsdatei, antragsdateiMitNachweis, antragsdateiErstellen, antragsdateiDateiname,
+  modulAntragVorbereiten, modulAntragsdatei, modulAntragAusgeben,
   SCHLUESSEL_NACHWEIS_KNOPF, SCHLUESSEL_NACHWEIS_EINGABE,
   csvZuFelder, normalisiereFeld, baueAnbieter,
   // A351 (19.08.2026) — die Meldepflicht. Die Befund-Fassungen sind mit ausgegeben,
@@ -153,6 +157,8 @@ const EXPORT_HOOK = `
   // (Dieser Block steht IN einem Template-Literal — kein Backtick, kein Dollar.)
   normFeldtyp, normFeldtypBefund, normalisiereFeldBefund, parseCodeWerte, NICHT_ABBILDBARE_EIGENSCHAFTEN,
   felderAngleichungen, angleichSatz, FELD_BEKANNTE_SCHLUESSEL,
+  // Befund TPLSLUG-LABEL (08.11.2026): die einmal vergebene feldKennung.
+  feldKennungAusName, feldKennungVergeben,
   // Nachtrag 16.09.2026 (alle Feld-Eigenschaften): Kern-Liste plus benannte Eigene
   GENERATOR_EIGENE_FELD_SCHLUESSEL, FELD_NICHT_DURCHGEREICHT, FELD_OHNE_KERN_VERBRAUCHER, feldnameText,
   validiereStammdaten, pruefeKonformitaet, baueSubmission,
@@ -174,7 +180,7 @@ const EXPORT_HOOK = `
   institutionsArtStateLesen, institutionsArtZeilenRendern, institutionsArtErzeugen,
   // 22.09.2026 — achte Ausgabeart, Sprachmodul (textsatz): der Generator prüft und gibt aus, er erzeugt nicht
   sprachmodulPruefen, baueSprachmodulModul, pruefeSprachmodul, baueSprachmodulSigniert, sprachmodulAlsText, sprachmodulDateiname,
-  sprachmodulBerichtRendern, sprachmodulErzeugen, SPRACHMODUL_GRENZE_DE, SPRACHMODUL_GRENZE_EN,
+  sprachmodulBerichtRendern, sprachmodulErzeugen, SPRACHMODUL_GRENZE, STUDIO_TEXTE, T,
   _SPRACHMODUL_MAX_BYTES, _SPRACHMODUL_MAX_TIEFE, _SPRACHMODUL_TAG_ODER_REFERENZ, _SPRACHMODUL_SCHLUESSEL,
   // EINLASS_REGISTER-Ausbau, bereich (27.08.2026) — vierte Ausgabeart
   bereichsModulPruefen,
@@ -213,6 +219,8 @@ const EXPORT_HOOK = `
   VEREINBARUNG_PRAEFIX, vereinbarungAusText, vereinbarungAlsText, vereinbarungAngebotAnzeigen, baueVereinbarungsAntwort, baueVereinbarungsAntwortSigniert,
   // U2-ADR-460 (v851) — kompakte Transportform und QR zum Kurzlink
   ANFRAGE_KOMPAKT_PRAEFIX, KURZLINK_MAX_ZEICHEN, anfrageKompakt, kurzlinkGueltig, kurzlinkQrDataUrl, anfrageQrTeilAnhaengen,
+  // U2-ADR-460 Nachtrag (22.11.2026) — die Anfrage als QR-Serie, Zerleger aus dem Kern (Bereich QR-TEILE)
+  KERN_QR_TEILE, anfrageQrSerie, anfrageQrTeilBild, anfrageAushangPdf, anfrageAushangModell,
   // E1 (05.10.2026) — Vorprüfung in Klartext
   STUDIO_EINLASS_PRUEFEN, einlassUrteil, einlassZeileText, vorabUrteilVorlage,
   // Start der einen Arbeitsfläche (14.11.2026): Angaben der Stelle und einfache Beispiele
@@ -224,12 +232,14 @@ const EXPORT_HOOK = `
   EINMALPASSWORT_ZEICHEN, einmalpasswortErzeugen, anfrageBriefText, anfragePasswortZettel,
   // W4 (09.10.2026) — eingegangene Antworten öffnen
   antwortJweOeffnen, ANTWORT_JWE_MAX_ZEICHEN, antwortStudioModell, antwortFehlerText, antwortenOeffnen, antwortSignaturPruefen, _antwortErwartetAusKopf, antwortJweTraegtJws, antwortSignaturZeile, stellenKennung, _jwkThumbprint,
+  // Antwort auf Klick speichern (27.11.2026): Datei im Standard, PDF, QR-Serie
+  antwortQuestionnaireResponse, antwortQrSerie, antwortKarte,
   // Befund STUDIO-EMPFEHLUNG-OHNE-WEG (10.10.2026) — jede Meldung der Prüfung hat ein Ziel, Schritt 3 einen Knopf „Beheben“
   MELDUNG_ZIEL, meldungZiel, meldungBeheben, pruefZeile, STAMMDATEN_FEHLER_FELD,
   // Anordnung nach Bereichen (15.10.2026)
   FELD_BEREICH_REIHENFOLGE, feldKatalogIndex, feldRang, einordnungsIndex, felderNachBereichen, felderOrdnen, feldEinfuegen,
   // Studio auf dem Weg der Vorführung (14.10.2026): Zeichen als Vorschlag, Listen unter „Ausprobieren“, Kennungen eingeklappt, Erscheinungsbild-Satz
-  anfrageVorgang, listeUnterfelder, paletteKennungKlein, brandingOhneSignaturSatz,
+  anfrageVorgang, listeUnterfelder, paletteKennungKlein, modulOhneSchluesselSatz,
   paletteKennungenSetzen: (w) => { paletteKennungenZeigen = !!w; }, paletteKennungenAbWerk: () => paletteKennungenZeigen,
   feldUebernehmen, editorIndexSetzen: (i) => { editorIndex = i; },
   // Studio per Ziehen und Ablegen (12.11.2026)
@@ -293,9 +303,14 @@ function ladeGenerator(optionen) {
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
 
+  /* Das Studio hat kein L() mehr; seine Texte stehen im Studio-Textsatz (T()). Proben, die einen erwarteten Wortlaut je Sprache
+     wählen (V.L) oder eine umgebaute Lesefassung laden (tests/studio-lesefassung.js, dort steht wieder `L('…', '…')`), bekommen
+     hier die frühere Wahl: die zweite Sprache bei LANG en, sonst die Quellsprache. */
+  sandbox.L = (de, en) => (sandbox.LANG === 'en' ? en : de);
   const source = script1 + '\n' + script2 + '\n' + EXPORT_HOOK;
   vm.runInContext(source, sandbox, { filename: path.basename(GEN_PATH) + '(concat)' });
 
+  if (sandbox.__GEN__ && !sandbox.__GEN__.L) sandbox.__GEN__.L = sandbox.L;
   return { V: sandbox.__GEN__, document: documentStub, html, script1, script2, sandbox, windowStub };
 }
 

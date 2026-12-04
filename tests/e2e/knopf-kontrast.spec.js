@@ -5,7 +5,7 @@
    Abgelesen im Browser (tools/kontrast-messen.js knoepfeAblesen), komponiert in Node (tools/lib/kontrast.js). */
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
-const { oeffneApp, depotAnlegen } = require('./helpers.js');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const { knoepfeAblesen } = require(path.join(REPO, 'tools', 'kontrast-messen.js'));

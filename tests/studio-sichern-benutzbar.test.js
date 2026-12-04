@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════
    Studio · Sichern benutzbar (Benutzbarkeitsprüfung 22.11.2026, am Quelltext nachgeprüft)
    ─────────────────────────────────────────────────────────────────
@@ -18,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(GEN_PATH, 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 const FELD = (feldname) => ({ feldname, feldtyp: 'text', pflicht: false, bereich: 'identity', gruppe: 'Angaben' });
 const text = (b) => String(b.attrs.text != null ? b.attrs.text : (b.kinder || []).filter((k) => typeof k === 'string').join(''));
 
@@ -128,7 +129,7 @@ function eineMeldung(html) {
   const s = html.slice(html.indexOf('function vorlageSichern'), html.indexOf('vorlageNameHinweis(false);\n  state.anbieter'));
   if (/c\.textContent = L\('Bitte tragen Sie zuerst den Namen Ihrer Stelle ein/.test(s)) f.push('Statuszeile wiederholt die Feldmeldung');
   if (!/sm\.textContent = L\('Bitte tragen Sie zuerst den Namen Ihrer Stelle ein\. Dann sichern Sie noch einmal\.'/.test(s)) f.push('Feldmeldung ohne Satz');
-  if (!/\.ns-liste > \.ergebnis-zahl \{ padding: 0 16px/.test(html)) f.push('Hinweis ohne Einrückung');
+  if (!/\.ns-liste > \.ergebnis-zahl \{ padding: 0 var\(--abstand-4\)/.test(html)) f.push('Hinweis ohne Einrückung');
   return f;
 }
 test('[Studio · Sichern benutzbar · eine Meldung] ohne Stelle steht der Satz nur am Feld; der Hinweis ist eingerückt', () => {

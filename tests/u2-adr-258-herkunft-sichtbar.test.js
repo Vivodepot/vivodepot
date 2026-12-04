@@ -174,7 +174,7 @@ test('[258·PDF] der Dokument-Fuß trägt die Herkunft — und zwar in JEDEM PDF
     const fuss = V.pdfFussText(meta);
     assert.ok(fuss.includes(erwartet), 'Fuß ohne Herkunft: ' + fuss);
     // U2-ADR-025 bleibt unberührt: der Haftungshinweis steht weiterhin verbatim im selben Fuß.
-    assert.ok(fuss.includes(V.STRINGS.dokFussHaftung), 'Haftungshinweis verbatim erhalten');
+    assert.ok(fuss.includes(V.STRINGS.datenFussHaftung), 'Haftungshinweis der Datenausgaben verbatim erhalten');
   }
 });
 

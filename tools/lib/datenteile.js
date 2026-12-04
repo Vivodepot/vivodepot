@@ -35,6 +35,15 @@ const LANGE_ZEICHENFOLGE = /^\s*\S{200,}\s*$/;
 // Nur der base64-Inhalt einer data:-URL (für die enge Ausnahme `nurDataUrl`); mit /g, Aufrufer ersetzen damit.
 const DATA_URL_INHALT = /(data:[a-z0-9.+/-]+;base64,)[A-Za-z0-9+/=]{200,}/gi;
 
+/* Nutzlast mitten in einer Zeile (30.11.2026): eine erzeugte Region schreibt ein Erscheinungsbild-Modul als EINE JSON-Zeile,
+   Schriften (`woff2`/`ttf`) mitten darin. DATENZEILE greift dort nicht, weil die Zeile mehr als die Daten trägt. Maskiert wird
+   nur die Nutzlast selbst, Zeichen für Zeichen durch „*“: der Wert eines Schriftfelds, der bis zum schließenden
+   Anführungszeichen reines Base64 ab 200 Zeichen ist, und der Inhalt einer data:-URL. Alles andere in der Zeile bleibt Text. */
+const NUTZLAST = /("(?:woff2|ttf)"\s*:\s*")([A-Za-z0-9+/=]{200,})(?=")|(base64,)([A-Za-z0-9+/=]{200,})/g;
+function nutzlastMaskieren(zeile) {
+  return String(zeile).replace(NUTZLAST, (m, feld, wert, url, inhalt) => (feld !== undefined ? feld + '*'.repeat(wert.length) : url + '*'.repeat(inhalt.length)));
+}
+
 const FORMATMARKE = /^VIVODEPOT[\s\S]\{/;
 const KRYPTO_FELDER = Object.freeze(['ct', 'iv', 'salt', 'tuerSalt', 'depotSalt']);
 const ADRESS_OBJEKTE = Object.freeze(['einheiten', 'umschlaege']);
@@ -102,5 +111,5 @@ function chiffratMaskieren(text) {
 
 module.exports = {
   DATENZEILE, DATENFELD, LANGE_ZEICHENFOLGE, DATA_URL_INHALT, FORMATMARKE, KRYPTO_FELDER, ADRESS_OBJEKTE,
-  istDatenzeile, hatFormatmarke, chiffratStellen, chiffratMaskieren,
+  istDatenzeile, hatFormatmarke, chiffratStellen, chiffratMaskieren, NUTZLAST, nutzlastMaskieren,
 };

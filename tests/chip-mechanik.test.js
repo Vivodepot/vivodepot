@@ -111,6 +111,10 @@ test('6) fhirIpsBundle: Chip mit Code → coding; Chip ohne Code → nur text; k
 // ([data-refm] → _refmSammeln). Function-Ebene (chipAusEingabe/_codeEintraege/Migration) ist oben
 // vollständig abgedeckt — das ist, was ohne echten Browser ehrlich und wichtig testbar ist.
 
+/* Herkunft je Chip (Schema 104): das Normalisieren gibt jedem Chip eine id. Die Proben 7 bis 9 vergleichen den Inhalt ohne
+   sie und prüfen die id für sich. */
+const ohneId = (chips) => chips.map((c) => { assert.equal(typeof c.id, 'string', 'jeder Chip trägt nach dem Normalisieren eine id'); const { id, ...rest } = c; return rest; });
+
 test('7) Migration Schema 37→38: Freitext-Skalar → EIN Chip, kein Auto-Split am Komma', () => {
   const { V } = ladeKern();
   const alt = V.leeresDepot();
@@ -118,7 +122,7 @@ test('7) Migration Schema 37→38: Freitext-Skalar → EIN Chip, kein Auto-Split
   alt.sektoren.gesundheit = { allergien: 'Allergie gegen Penicillin, Hasel' };
   V.depotNormalisieren(alt);
   assert.equal(alt.schemaVersion, V.SCHEMA_VERSION_AKTUELL);
-  assert.deepEqual(JSON.parse(JSON.stringify(alt.sektoren.health.allergiesMedicationFoodOther)), [{ text: 'Allergie gegen Penicillin, Hasel' }],
+  assert.deepEqual(ohneId(JSON.parse(JSON.stringify(alt.sektoren.health.allergiesMedicationFoodOther))), [{ text: 'Allergie gegen Penicillin, Hasel' }],
     'der Altbestand wird zu GENAU EINEM Chip — auch mit Komma im Text, kein Auto-Splitting');
 });
 
@@ -129,7 +133,7 @@ test('8) Migration Schema 37→38: codierter Alt-Einzelwert (Paket 3) → EIN Ch
   alt.sektoren.gesundheit = { medikamente: { code: 'C09AA05', system: 'http://www.whocc.no/atc', anzeigeName: 'Ramipril' } };
   V.depotNormalisieren(alt);
   assert.equal(alt.schemaVersion, V.SCHEMA_VERSION_AKTUELL);
-  assert.deepEqual(JSON.parse(JSON.stringify(alt.sektoren.health.medicationOngoing)),
+  assert.deepEqual(ohneId(JSON.parse(JSON.stringify(alt.sektoren.health.medicationOngoing))),
     // Stufe 90 schreibt die frühere WHO-URI auf die kanonische um; die Fassung eines Altwerts bleibt offen.
     [{ text: 'Ramipril', code: { system: 'http://fhir.de/CodeSystem/bfarm/atc', code: 'C09AA05' } }]);
 });
@@ -141,7 +145,7 @@ test('9) Migration Schema 37→38: leer bleibt leer; bereits migriert (Array) bl
   alt.sektoren.gesundheit = { krankheiten: '', medikamente: [{ text: 'Ibuprofen' }] };
   V.depotNormalisieren(alt);
   assert.equal(alt.sektoren.health.chronicConditionsDiagnoses, undefined, 'leerer Skalar wird entfernt, nicht zu einem Leer-Chip');
-  assert.deepEqual(JSON.parse(JSON.stringify(alt.sektoren.health.medicationOngoing)), [{ text: 'Ibuprofen' }], 'bereits migrierter Wert bleibt unverändert');
+  assert.deepEqual(ohneId(JSON.parse(JSON.stringify(alt.sektoren.health.medicationOngoing))), [{ text: 'Ibuprofen' }], 'bereits migrierter Wert bleibt unverändert');
   // Erneuter Lauf ändert nichts mehr (Idempotenz).
   const vorher = JSON.stringify(alt.sektoren.health);
   V.depotNormalisieren(alt);

@@ -11,6 +11,7 @@
        nach Typ wäre (1) rot.
    Die vollständige Übersetzung prüft tests/textsatz-lauf-mit-angedocktem-modul.test.js (jeder Text mit „‹fr›“).
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -34,18 +35,18 @@ function sprachmodul(bytes, sprache) {
 async function sprachmodulVerstoesse(V) {
   const v = [];
   if (V._TEXTSATZ_MODUL_MAX_BYTES !== 1024 * KIB) v.push('Grenze für Sprachmodule ist ' + V._TEXTSATZ_MODUL_MAX_BYTES + ', nicht 1 MiB');
-  const drunter = V.modulEinlassen(JSON.stringify(sprachmodul(1024 * KIB - 16, 'gu')), V.getData());
+  const drunter = (await einlassenSigniert(V, JSON.stringify(sprachmodul(1024 * KIB - 16, 'gu')), V.getData()));
   if (drunter.angenommen !== true) v.push('knapp unter 1 MiB abgewiesen: ' + drunter.grund);
-  const drueber = V.modulEinlassen(JSON.stringify(sprachmodul(1024 * KIB + 16, 'go')), V.getData());
+  const drueber = (await einlassenSigniert(V, JSON.stringify(sprachmodul(1024 * KIB + 16, 'go')), V.getData()));
   if (drueber.angenommen !== false || drueber.grund !== 'zu-gross') v.push('knapp über 1 MiB nicht mit zu-gross abgewiesen: ' + drueber.grund);
   return v;
 }
-function andereTypenVerstoesse(V) {
+async function andereTypenVerstoesse(V) {
   const v = [];
   if (V._MODUL_EINLASS_MAX_BYTES !== 512 * KIB) v.push('gemeinsame Grenze ist ' + V._MODUL_EINLASS_MAX_BYTES + ', nicht 512 KB');
   for (const modulTyp of ['bereich', 'logikModul', 'kein-register']) {
     const m = { modulTyp, moduleVersion: 1, nutzlast: 'x'.repeat(600 * KIB) };
-    const r = V.modulEinlassen(JSON.stringify(m), V.getData());
+    const r = (await einlassenSigniert(V, JSON.stringify(m), V.getData()));
     if (r.angenommen !== false || r.grund !== 'zu-gross') v.push(modulTyp + ': nicht an der Größe abgewiesen (' + r.grund + ')');
   }
   if (V._modulEinlassMaxBytes({ modulTyp: 'bereich' }) !== 512 * KIB) v.push('bereich: nicht 512 KB');
@@ -73,7 +74,7 @@ test('[Grenze·Sprachmodul] knapp unter 1 MiB geht durch, knapp darüber wird ab
 });
 
 test('[Grenze·andere Typen] Bereich und unbekannter Typ bleiben bei 512 KB', async () => {
-  assert.deepEqual(andereTypenVerstoesse(await kern()), []);
+  assert.deepEqual((await andereTypenVerstoesse(await kern())), []);
 });
 
 test('[Grenze·Rot-Beweis] mit der gemeinsamen Grenze von 512 KB fiele das Sprachmodul knapp unter 1 MiB durch', async () => {

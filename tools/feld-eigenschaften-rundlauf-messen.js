@@ -186,6 +186,8 @@ const EIGENSCHAFTEN = [
   { schluessel: 'gruppe', roh: { gruppe: 'TestGruppe' }, kern: (d) => d.abschnitt,
     hinweis: 'im Kern umbenannt zu "abschnitt"' },
   { schluessel: 'mehrzeilig', roh: { mehrzeilig: true }, kern: schluesselCheck('mehrzeilig') },
+  { schluessel: 'feldKennung', roh: { feldKennung: 'rundlauf_kennung' }, kern: (d) => (d.feldId ? d.feldId.replace(/^tpl_(?:[a-z0-9_]+__)?/, '') : undefined),
+    hinweis: 'im Kern die feldId (tpl_<feldKennung>), Befund TPLSLUG-LABEL' },
   { schluessel: 'marken', roh: { marken: ['test-marke'] }, kern: (d) => (Array.isArray(d.marken) ? d.marken[0] : undefined) },
   { schluessel: 'sensibel', roh: { sensibel: true }, kern: schluesselCheck('sensibel') },
   { schluessel: 'einheit', roh: { einheit: 'mg' }, kern: schluesselCheck('einheit') },

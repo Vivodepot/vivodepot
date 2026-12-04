@@ -24,6 +24,7 @@ const {
   pruefeEinreichung, fixturen, GRENZEN, SENTINEL_PUBLIC_JWK, FIXTUR_OPTS,
 } = require('../tools/modulpruefung-ampel.js');
 
+const { vermerkAnhaengen } = require('./helfer/modul-signiert-einlassen.js');
 const WERKZEUG = path.join(__dirname, '..', 'tools', 'modulpruefung-ampel.js');
 const REGISTER = 'ampel-test-register';
 
@@ -35,21 +36,24 @@ async function neuerAnbieter() {
   };
 }
 
-async function signiertesBuendel(V, anbieter, anbieterId, modul) {
+async function signiertesBuendel(V, anbieter, anbieterId, modul, ohneVermerk) {
   const cert = {
     '@context': ['https://www.w3.org/ns/credentials/v2'], type: ['VerifiableCredential', 'VivodepotProviderCredential'],
     issuer: 'did:web:vivodepot.de', issuanceDate: '2026-01-01T00:00:00Z', expirationDate: '2027-01-01T00:00:00Z',
     credentialSubject: { anbieterId, anbieterTyp: 'institution/test', anbieterName: 'Test-Anbieter', publicKeyJwk: anbieter.pubJwk },
   };
-  const ankerKey = await V._jwsImportSignKey({
+  const ankerJwk = {
     kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
     d: '-XFGcY2Rd9PBxjiBwWXGsOdiSGj5Vf1L90l09_FW4NE', x: SENTINEL_PUBLIC_JWK.x,
     key_ops: ['sign'], ext: true,
-  });
+  };
+  const ankerKey = await V._jwsImportSignKey(ankerJwk);
   const providerCredentialJws = await V._signJWS(cert, ankerKey, {});
   const anbieterKey = await V._jwsImportSignKey(anbieter.privJwk);
   const modulSignaturJws = await V._signJWS(modul, anbieterKey, {});
-  return JSON.stringify({ providerCredentialJws, modulSignaturJws });
+  // Seit 29.11.2026 (Einlass nur geprüft): mit dem Vermerk der Proben-Signierstelle; ohne ihn siehe [Ampel·ohne Vermerk].
+  if (ohneVermerk) return JSON.stringify({ providerCredentialJws, modulSignaturJws });
+  return JSON.stringify(await vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, ankerJwk));
 }
 
 function bereichsModul(moduleVersion, herkunft, extra) {
@@ -64,6 +68,18 @@ test('[Ampel] sauberes Update (v1 → v2, gleicher Anbieter) ergibt automatisch-
   const v2 = await signiertesBuendel(V, anbieter, 'anbieter-a', bereichsModul(2, REGISTER));
   const verdikt = await pruefeEinreichung(v2, v1, FIXTUR_OPTS);
   assert.equal(verdikt.verdikt, 'automatisch-sicher', JSON.stringify(verdikt));
+});
+
+/* Gegenprobe zu Einlass nur geprüft (29.11.2026): dasselbe saubere Update ohne den Vermerk der Signierstelle ist nie
+   automatisch-sicher. Die Ampel läuft nach der Signierstelle; fehlt deren Vermerk, entscheidet ein Mensch. */
+test('[Ampel·ohne Vermerk] ein sauberes Update ohne Vermerk der Signierstelle ergibt mensch-noetig', async () => {
+  const { V } = ladeKern();
+  const anbieter = await neuerAnbieter();
+  const v1 = await signiertesBuendel(V, anbieter, 'anbieter-a', bereichsModul(1, REGISTER));
+  const v2 = await signiertesBuendel(V, anbieter, 'anbieter-a', bereichsModul(2, REGISTER), true);
+  const verdikt = await pruefeEinreichung(v2, v1, FIXTUR_OPTS);
+  assert.equal(verdikt.verdikt, 'mensch-noetig', JSON.stringify(verdikt));
+  assert.ok(verdikt.gruende.some((g) => /signierstelle-fehlt/.test(g)), JSON.stringify(verdikt.gruende));
 });
 
 test('[Ampel · Auflage 2, konservativ] unbekannter Schlüssel im Modul ergibt mensch-noetig, nie automatisch-sicher', async () => {

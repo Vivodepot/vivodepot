@@ -13,7 +13,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const { webcrypto } = require('node:crypto');
-const { oeffneApp, depotAnlegen, einmalDialogeSchliessen, inLeisteKlicken } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, einmalDialogeSchliessen, inLeisteKlicken } = require('./helpers');
 
 const WURZEL = path.join(__dirname, '..', '..');
 const HOST = 'https://share.vivodepot.de';
@@ -64,6 +64,10 @@ test('[SHL-Empfang·Browser] Link im Kern einlesen: die Abhol-Seite holt nur das
   await abholen.click('#auftrag-knopf');
   // Abgelegt: der Kern öffnet die Mappe, das Original steht darin (Beschriftung des erkannten Typs).
   await expect(page.locator('[data-mappe-id]').first()).toBeVisible({ timeout: 20000 });
+  // Nach dem Ablegen ist der Dialog „Freigabe-Link einlesen“ zu (Befund 29.11.2026: er lag mit leerem Feld über dem Dokument).
+  // Rot-Beweis: ohne dialogSchliessen() in fertig() (flowShlEmpfangen) bleibt #shl-empfang-link sichtbar.
+  await expect(page.locator('#shl-empfang-link'), 'der Dialog ist nach dem Empfang geschlossen').toHaveCount(0);
+  await expect(page.locator('#modal-rueck')).not.toHaveClass(/(^|\s)an(\s|$)/);
   expect(abrufe).toBe(1);
   // Schlüssel und Adresse im Depot hält tests/shl-empfang-kern.test.js [SHL-Empfang·Depot]; hier zählt der Weg im Browser.
   expect(kernNetz, 'der Kern stellt keine Anfrage ins Netz').toEqual([]);

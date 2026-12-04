@@ -28,7 +28,7 @@
    Lesepfad, der ohne echtes DOM nicht zu prüfen ist.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers');
 
 async function instrumentModalOeffnen(page) {
   await oeffneSektor(page, 'advanceCare');

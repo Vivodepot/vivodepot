@@ -33,16 +33,14 @@
    der Assert unten wird rot. Manuell geprüft und wieder hergestellt, nicht
    dauerhaft im Baum.
    ════════════════════════════════════════════════════════════════════════ */
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 
 const KONSOLE_HARMLOS = [
   /Content Security Policy directive '(frame-ancestors|report-uri|sandbox)' is ignored when delivered via/i,
 ];
 const istHarmloseKonsole = (t) => KONSOLE_HARMLOS.some((re) => re.test(String(t)));
-const { oeffneApp, depotAnlegen, einstellungenAbschnittOeffnen, erweiterungEinlesenBestaetigen } = require('./helpers');
+const { oeffneApp, depotAnlegen, einstellungenAbschnittOeffnen } = require('./helpers');
+const { signiertEinlassen } = require('./signiert-einlassen');
 
 const PW = 'einlass-stellensatz-pw-368';
 const STELLE_TEXT = 'Caisse de Retraite E2E-FR-Probe';
@@ -52,12 +50,6 @@ const STELLENSATZ_MODUL = {
   modulTyp: 'stellensatz', rechtsraum: 'FR', moduleVersion: 1,
   stellen: { [KENNUNG]: STELLE_TEXT },
 };
-
-function tempModulDatei() {
-  const tmp = path.join(os.tmpdir(), 'stellensatzmodul-e2e-' + process.pid + '-' + Date.now() + '.json');
-  fs.writeFileSync(tmp, JSON.stringify(STELLENSATZ_MODUL), 'utf8');
-  return tmp;
-}
 
 async function oeffneEinstellungen(page) {
   await page.locator('#tb-einstellungen').click();
@@ -76,24 +68,20 @@ test('[Einlass-Register 2/4] Stellensatz-Modul in ein offenes Depot einlassen �
   // Vorbedingung für die LESE-Seite (s. Kopf-Kommentar): das Depot "ist" in FR eröffnet.
   await page.evaluate(() => { window.__vdOeffentlich.ankerDaten().rechtsraum = 'FR'; });
 
-  const modulDatei = tempModulDatei();
-  try {
-    // ── DER EINLASS: Stellensatz-Modul, DEPOT BLEIBT OFFEN ─────────────────
-    await oeffneEinstellungen(page);
-    await page.locator('#einst-modul-datei').setInputFiles(modulDatei);
-    await erweiterungEinlesenBestaetigen(page);   // Wahl statt Sperre (E3): ein unsigniertes Modul erst nach der Frage
-    // GEÄNDERT (Auftrag, 12.09.2026): s. einlass-register-institutionsart-bei-offenem-
-    // depot.spec.js — Autosave-Toasts (ADR-237) stapeln sich neben dem generischen Locator.
-    await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
+  // ── DER EINLASS: Stellensatz-Modul, DEPOT BLEIBT OFFEN ─────────────────
+  await oeffneEinstellungen(page);
+  // Einlass nur signiert (29.11.2026): signiert über den geprüften Weg, dann wie der Dateiwähler (tests/e2e/signiert-einlassen.js).
+  const einlass = await signiertEinlassen(page, STELLENSATZ_MODUL);
+  expect(einlass.angenommen, 'signiert eingelassen: ' + einlass.grund).toBe(true);
+  // GEÄNDERT (Auftrag, 12.09.2026): s. einlass-register-institutionsart-bei-offenem-
+  // depot.spec.js — Autosave-Toasts (ADR-237) stapeln sich neben dem generischen Locator.
+  await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
 
-    const imDepot = await page.evaluate(() => window.__vdOeffentlich.ankerDaten().stellensatzModule.length);
-    expect(imDepot, 'Modul landet in data.stellensatzModule').toBe(1);
+  const imDepot = await page.evaluate(() => window.__vdOeffentlich.ankerDaten().stellensatzModule.length);
+  expect(imDepot, 'Modul landet in data.stellensatzModule').toBe(1);
 
-    const stelle = await page.evaluate((k) => window.__vdOeffentlich.stelleLesen(k), KENNUNG);
-    expect(stelle, '_stellensatzModuleAusDepotAnmelden muss beim Einlass laufen (nicht nur bei textsatz)').toBe(STELLE_TEXT);
+  const stelle = await page.evaluate((k) => window.__vdOeffentlich.stelleLesen(k), KENNUNG);
+  expect(stelle, '_stellensatzModuleAusDepotAnmelden muss beim Einlass laufen (nicht nur bei textsatz)').toBe(STELLE_TEXT);
 
-    expect(fehler, 'kein Absturz beim Stellensatz-Einlass in ein offenes Depot').toEqual([]);
-  } finally {
-    fs.rmSync(modulDatei, { force: true });
-  }
+  expect(fehler, 'kein Absturz beim Stellensatz-Einlass in ein offenes Depot').toEqual([]);
 });

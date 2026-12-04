@@ -13,6 +13,8 @@ const xmlAus = mit({ richtung: 'export', leser: null, schreiber: 'xml@1', quelle
 const mitXml = (x) => ({ ...xmlAus, ...x });
 // U2-ADR-465 Nachtrag (W6): `pruefung` nur mit `wurzel` (statt `quelle`).
 const mitPruefung = (pruefung, x) => { const m = mitXml({ wurzel: 'W', pruefung, ...x }); delete m.quelle; return m; };
+// U2-ADR-465 Nachtrag (11.11.2026): `namensraeume` nur mit `wurzel` (statt `quelle`).
+const mitNs = (namensraeume) => { const m = mitXml({ wurzel: 'W', namensraeume }); delete m.quelle; return m; };
 const PRUEFUNG = [{ ziel: 'Konten', min: 1, max: 1, gruppe: true, name: 'Konten' },
   { ziel: 'Konten.Konto', min: 1, max: null, typ: 'token', laenge: [1, 34], muster: '[A-Z]{2}[0-9]{2}[A-Z0-9]{1,30}' },
   { ziel: 'Konten.Art', min: 0, max: 1, typ: 'string', werte: ['01', '02'] },
@@ -58,10 +60,13 @@ gleichlaufProben({
     ['U2-ADR-465 Nachtrag: xml@1 mit Anhängen, Pflicht und bevollmächtigter Person', mitXml({ zuordnung: [{ feld: 'accounts', ziel: 'Konto.nr' },
       { anhang: 'vollmacht-nachweis', ziel: 'Vertretung.nachweis' }, { vertreter: 'familyName', ziel: 'Vertretung.name' },
       { anhang: 'bescheid', ziel: 'Bescheid', pflicht: true }, { anhang: 'lichtbild', ziel: 'Bild', pflicht: false }] })],
+    ['U2-ADR-465 Nachtrag 11.11.: xml@1 mit Namensraum je Pfad', mitNs({ Konten: 'urn:vivodepot:probe:2', 'Konten.Konto': 'https://vivodepot.de/ns/p' })],
     ['U2-ADR-465: xml@1 mit Namensraum, zweitem Bereich und festem Wert', mitXml({ namensraum: 'urn:vivodepot:probe:1',
       zuordnung: [{ feld: 'accounts', ziel: 'Konto.nr' }, { fest: true, ziel: 'Konto.geprueft' }, { bereich: 'identity', feld: 'givenName', ziel: 'Person.vorname' }] })],
     ['U2-ADR-465 Nachtrag: json@1 mit Ziel-Liste und schemaUri', (() => { const m = mit({ richtung: 'export', schreiber: 'json@1', schemaUri: 'https://schema.example.org/s/S99000001V1.0.schema.json',
       zuordnung: [{ feld: 'accounts', ziel: ['G99000002V1.0', 'F99000003V1.0'] }] }); delete m.leser; return m; })()],
+    ['U2-ADR-146 Nachtrag: Ausgabe-Modul mit standard keiner', (() => { const m = mit({ richtung: 'export', schreiber: 'json@1', standard: { keiner: 'vivodepot-anlass' } }); delete m.leser; return m; })()],
+    ['U2-ADR-146 Nachtrag: Ausgabe-Modul mit standard register', (() => { const m = mit({ richtung: 'export', schreiber: 'json@1', standard: { register: 'fim-leistungsschema', fassung: '1.0' } }); delete m.leser; return m; })()],
     ['U2-ADR-465 Nachtrag: xml@1 mit Ziel-Liste', mitXml({ zuordnung: [{ feld: 'accounts', ziel: ['G1V1.0', '@nr'] }] })],
     ['U2-ADR-465 Nachtrag (W6): xml@1 mit Wurzel und Regeln der Vorprüfung', mitPruefung(PRUEFUNG)],
   ],
@@ -121,6 +126,12 @@ gleichlaufProben({
     ['xml@1 Zielname mit Leerzeichen', mitXml({ zuordnung: [{ feld: 'accounts', ziel: 'a b' }] }), 'schreiber-xml-zielname'],
     ['xml@1 Attribut nicht am Ende', mitXml({ zuordnung: [{ feld: 'accounts', ziel: '@a.b' }] }), 'schreiber-xml-zielname'],
     ['U2-ADR-465: Namensraum ohne URI-Form', mitXml({ namensraum: 'kein uri' }), 'namensraum'],
+    ['U2-ADR-465 Nachtrag 11.11.: namensraeume leer', mitNs({}), 'namensraeume'],
+    ['U2-ADR-465 Nachtrag 11.11.: namensraeume als Liste', mitNs(['x']), 'namensraeume'],
+    ['U2-ADR-465 Nachtrag 11.11.: namensraeume ohne URI-Form', mitNs({ Konten: 'kein uri' }), 'namensraeume'],
+    ['U2-ADR-465 Nachtrag 11.11.: namensraeume mit Attribut-Pfad', mitNs({ 'Konten.@a': 'urn:vivodepot:x:1' }), 'namensraeume'],
+    ['U2-ADR-465 Nachtrag 11.11.: namensraeume mit verbotener Stufe', mitNs({ 'Konten.constructor': 'urn:vivodepot:x:1' }), 'namensraeume'],
+    ['U2-ADR-465 Nachtrag 11.11.: namensraeume mit quelle statt wurzel', mitXml({ namensraeume: { Konten: 'urn:vivodepot:x:1' } }), 'namensraeume-ohne-xml'],
     ['U2-ADR-465: Namensraum an json@1', (() => { const m = mit({ richtung: 'export', schreiber: 'json@1', namensraum: 'urn:vivodepot:x:1' }); delete m.leser; return m; })(), 'namensraum-ohne-xml'],
     ['U2-ADR-465: nur feste Werte', mitXml({ zuordnung: [{ fest: 'x', ziel: 'a.b' }] }), 'zuordnung-nur-fest'],
     ['U2-ADR-465: quelle und wurzel zugleich', mitXml({ wurzel: 'w' }), 'schreiber-xml-zwei-wurzeln'],
@@ -139,6 +150,8 @@ gleichlaufProben({
     ['U2-ADR-465 Nachtrag (W6): pruefung mit __proto__ im Ziel', mitPruefung([{ ziel: 'a.__proto__', min: 1, max: 1, typ: 'string' }]), 'pruefung'],
     ['U2-ADR-465: hinweis an json@1', (() => { const m = mit({ richtung: 'export', schreiber: 'json@1', hinweis: 'x' }); delete m.leser; return m; })(), 'hinweis-ohne-xml'],
     ['U2-ADR-465 Nachtrag: schemaUri über http', (() => { const m = mit({ richtung: 'export', schreiber: 'json@1', schemaUri: 'http://schema.example.org/x.json' }); delete m.leser; return m; })(), 'schemaUri'],
+    ['U2-ADR-146 Nachtrag: standard an einem Eingabe-Modul', mit({ standard: { keiner: 'vivodepot-anlass' } }), 'standard-ohne-export'],
+    ['U2-ADR-146 Nachtrag: standard mit beiden Formen', (() => { const m = mit({ richtung: 'export', schreiber: 'json@1', standard: { keiner: 'x1', register: 'x1', fassung: '1' } }); delete m.leser; return m; })(), 'standard-form'],
     ['U2-ADR-465 Nachtrag: schemaUri an einem Eingabe-Modul', mit({ schemaUri: 'https://vivodepot.de/schemas/x.json' }), 'schemaUri-ohne-ausgabe'],
     ['U2-ADR-465 Nachtrag: Ziel-Liste mit __proto__-Stufe', mit({ zuordnung: [{ feld: 'accounts', ziel: ['a', '__proto__'] }] }), 'zuordnung-leer'],
     ['U2-ADR-465 Nachtrag: Ziel-Liste leer', mit({ zuordnung: [{ feld: 'accounts', ziel: [] }] }), 'zuordnung-leer'],

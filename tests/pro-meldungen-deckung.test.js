@@ -14,7 +14,7 @@
      [Pro·E7·Werterhalt] ein Depot, dessen Eintrag das Unterfeld „Finanzamt“ unter den Kennungen von vor dem Umbenennen trägt,
        öffnet mit demselben Wert, und er steht unter „Stelle“. Die Kennungen sind die des Felds vor E7 (7e90b3ab5), hier
        wörtlich festgehalten, damit die Probe auch ohne Git-Geschichte läuft. Pro-Kennungen entstehen an manchen Stellen aus dem
-       deutschen Feldnamen (tools/lib/pro-felder-aus-vorlage.js); entstünde diese hier daraus, fände der Wert sein Unterfeld nicht mehr;
+       deutschen Feldnamen (über die Pro-Vorlage); entstünde diese hier daraus, fände der Wert sein Unterfeld nicht mehr;
      [Pro·E7·eine Gruppe] kein zweites Pro-Feld erfasst eine Meldung an eine dieser Stellen bei Vertretung, Übergabe oder Aufgabe.
    Je ein Rot-Beweis. */
 const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);   // nur-privat: s. tests/helfer/nur-privat.js
@@ -28,7 +28,7 @@ const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
 
 const LOAD_KERN = path.join(__dirname, 'load-kern.js');
 const PW = 'E7-Meldungen-Probe-2026!';
-const BEREICH = 'pro-betrieb-zugaenge';
+const BEREICH = 'pro-register-meldungen';   // Bereichsgerüst 01.11.2026 (vorher pro-betrieb-zugaenge)
 const FELD = 'tpl_tax_registration_of_business';
 // Die Unterfelder vor E7 (7e90b3ab5), Kennung und Typ; ihr deutscher Name war Anlass, Angezeigt am, Finanzamt.
 const VORHER = [['tpl_occasion', 'text'], ['tpl_notified_on', 'datum'], ['tpl_tax_office', 'text']];

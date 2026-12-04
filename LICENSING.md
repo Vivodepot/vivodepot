@@ -1,13 +1,17 @@
 # Vivodepot — Lizenzpolitik
 
-Diese Seite erklärt das Lizenzmodell von Vivodepot in einfacher Sprache. Verbindlich ist der
-Lizenztext in [LICENSE](LICENSE): der amtliche Volltext der European Union Public Licence,
-Fassung 1.2 (`SPDX-License-Identifier: EUPL-1.2`). Die Europäische Kommission veröffentlicht die EUPL-1.2 in 23 Amtssprachen:
+Diese Seite erklärt das Lizenzmodell von Vivodepot in einfacher Sprache. Verbindlich ist für das Programm
+der Lizenztext in [LICENSE](LICENSE): der amtliche Volltext der European Union Public Licence,
+Fassung 1.2 (`SPDX-License-Identifier: EUPL-1.2`); für unsere Vorlagen ab Fassung v1.0.1075 der Hinweis unter
+„Vorlagen von Vivodepot“. Die Europäische Kommission veröffentlicht die EUPL-1.2 in 23 Amtssprachen:
 https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12
 
 **Was unter EUPL-1.2 steht:** alles, was zum offenen Projekt gehört — Anwendung, Lese-Anwendung,
 Studio, die Modul- und Vorlagen-Erzeuger, alles, womit man Signaturen und Nachweise prüft,
-Werkzeuge, Proben, Dokumentation und die Bürgervorlagen, soweit deren Wortlaut von uns stammt.
+Werkzeuge, Proben und Dokumentation, also das Programm.
+**Vorlagen:** Unsere Vorlagen und ihre Texte stehen ab Fassung v1.0.1075 unter einem eigenen kurzen Hinweis
+(`LicenseRef-Vivodepot-Vorlagen`, Wortlaut unten unter „Vorlagen von Vivodepot“), soweit ihr Wortlaut von uns stammt. Was vor
+Fassung v1.0.1075 unter der EUPL-1.2 veröffentlicht oder ausgeliefert wurde, bleibt unter der EUPL-1.2.
 **Nicht Teil des offenen Projekts** ist der Signier- und Ausgabebetrieb: die Schlüssel und der
 Ablauf, mit dem Vivodepot Zertifikate ausstellt und Module, Vorlagen und Rezepte signiert. Was
 davon bereits unter EUPL-1.2 veröffentlicht wurde, bleibt unter EUPL-1.2. Was nicht unser ist, lizenzieren wir nicht:
@@ -27,22 +31,26 @@ liegen, steht unten unter „Was heute öffentlich liegt“, erzeugt aus dem Ver
 Vivodepot ist eine souveräne, offline-fähige Architektur für Bürger-Datenhaltung. Sie wurde
 gebaut, damit Menschen ihre Daten gegenüber Institutionen souverän verwalten können. Diese
 Mission verlangt maximale Freiheit für Bürger, Forscher und Communities — deshalb steht
-Vivodepot durchgehend unter der **European Union Public Licence v1.2 (EUPL-1.2)**, ohne
-Lizenzschwelle und ohne kommerzielle Sonderbedingung.
+das Programm unter der **European Union Public Licence v1.2 (EUPL-1.2)**, ohne
+Lizenzschwelle und ohne kommerzielle Sonderbedingung. Für unsere Vorlagen gilt ab Fassung v1.0.1075
+ein eigener kurzer Hinweis (unten).
 
-## Eine Lizenz für die gesamte Software
+## Eine Lizenz für das Programm
 
-Die Vivodepot-Anwendung als Ganzes ist Open Source unter der EUPL-1.2. Das schließt die
+Das Programm von Vivodepot ist Open Source unter der EUPL-1.2. Das schließt die
 Hauptanwendung `vivodepot.html`, die Leseansicht `vivodepot-lesen.html`, das Studio
 `vivodepot-studio.html`, die Modul- und Vorlagen-Erzeuger, die Prüfwerkzeuge, die Test-Suite,
-die Werkzeuge und alle weiteren Code-Dateien des öffentlichen Repositories ein — und die Bürgervorlagen,
-soweit deren Wortlaut von uns stammt.
+die Werkzeuge und alle weiteren Code-Dateien des öffentlichen Repositories ein. Zum Programm gehört
+der Textsatz der Oberfläche: in `tools/textsatz-de-modul.json` und `tools/textsatz-en-modul.json` die Schlüssel
+`strings:*` und `hilfe:*`. Die übrigen Schlüssel dort sind Vorlagentext und stehen ab Fassung v1.0.1075 unter dem
+Hinweis für Vorlagen. Welcher Teil einer Anwendungsdatei welcher Lizenz folgt, sagt ihr Dateikopf.
 
 Was das bedeutet:
 
 - Bürger:innen, Forschungseinrichtungen, gemeinnützige Organisationen, Behörden, Unternehmen —
-  alle dürfen die Anwendung sofort und ohne Lizenzgebühren nutzen, kopieren, verändern,
-  weitergeben und kommerziell einsetzen.
+  alle dürfen das Programm sofort und ohne Lizenzgebühren nutzen, kopieren, verändern,
+  weitergeben und kommerziell einsetzen; für die Vorlagen darin gilt ab Fassung v1.0.1075 der Hinweis
+  unter „Vorlagen von Vivodepot“.
 - Wer sein eigenes Leben führt, zahlt nie — das ist keine Werbung, das ist die Lizenz: die
   Nutzung durch eine natürliche Person für ihre eigenen Unterlagen ist und bleibt frei.
 - Beiträge zur Anwendung (Pull Requests, Bug-Fixes, Übersetzungen) werden ebenfalls unter
@@ -53,6 +61,16 @@ Was das bedeutet:
 Wer unsignierte Module oder eigene Vorlagen baut, findet die Werkzeuge dafür in diesem
 Repository. Eine Signatur unter dem Vivodepot-Anker stellt der Ausgabebetrieb aus; er ist ein
 Dienst, kein Teil der Software. Die Anwendung kennzeichnet unsignierte Module als unsigniert.
+
+## Vorlagen von Vivodepot
+
+Ab Fassung v1.0.1075 stehen unsere Vorlagen, Bereichs- und Moduldefinitionen samt ihren Texten unter einem eigenen
+kurzen Hinweis statt unter der EUPL-1.2. Kennung: `LicenseRef-Vivodepot-Vorlagen`. Der Wortlaut:
+
+> Vorlagen und ihre Texte: © Vivodepot GmbH, soweit ihr Wortlaut von Vivodepot GmbH stammt. Jede Person darf sie für ihre eigenen Unterlagen nutzen, ausfüllen und ausdrucken, sie ausgefüllt weitergeben und sie anderen Personen für deren eigene Unterlagen weitergeben, ohne weitere Kosten, unbefristet und unwiderruflich. Vorlagen, die beim Erhalt nur mit Vivodepot Pro erhältlich waren, dürfen anderen nur ausgefüllt weitergegeben werden. Jede andere Nutzung, etwa die Übernahme in ein eigenes Produkt oder Angebot, ist nur mit Zustimmung von Vivodepot GmbH erlaubt. Amtlicher Wortlaut und Vorlagen anderer Herausgeber tragen ihre eigene Angabe. Was vor Fassung v1.0.1075 unter der EUPL-1.2 veröffentlicht oder ausgeliefert wurde, bleibt unter der EUPL-1.2.
+
+Gibt eine andere Herausgeberin eine Vorlage unter derselben Kennung heraus, gilt die zweite Form des Hinweises mit ihrem
+Namen. Beide Formen stehen in der Region VORLAGEN-HINWEIS der Anwendung, der Lese-Anwendung und des Studios.
 
 ## Amtlicher Wortlaut Dritter — was nicht unser ist
 
@@ -72,7 +90,7 @@ welche Bedingungen dafür gelten, bestimmt die Stelle, die es herausgibt.
 ## Was heute öffentlich liegt
 
 <!-- VERFUEGBARKEIT:BEGIN de -->
-Lizenz und Verfügbarkeit sind zwei Fragen. Unter EUPL-1.2 steht alles, was zum offenen Projekt gehört. Nicht jeder Teil liegt derzeit im öffentlichen Repository; diese Liste wird aus dem Veröffentlichungsschnitt erzeugt, nicht von Hand geschrieben:
+Lizenz und Verfügbarkeit sind zwei Fragen. Unter EUPL-1.2 steht das Programm, alles, was zum offenen Projekt gehört; unsere Vorlagen stehen ab Fassung v1.0.1075 unter einem eigenen kurzen Hinweis. Nicht jeder Teil liegt derzeit im öffentlichen Repository; diese Liste wird aus dem Veröffentlichungsschnitt erzeugt, nicht von Hand geschrieben:
 
 - Die Anwendung: im öffentlichen Repository
 - Die Lese-Anwendung: im öffentlichen Repository
@@ -80,7 +98,7 @@ Lizenz und Verfügbarkeit sind zwei Fragen. Unter EUPL-1.2 steht alles, was zum 
 - Der Nachweis-Aussteller (VC-Issuer): im öffentlichen Repository
 - Das Schlüssel-Teilen: im öffentlichen Repository
 - Der Konfektionierer: im öffentlichen Repository
-- Die Signier- und Zertifikatswerkzeuge: teilweise im öffentlichen Repository (13 von 19 zurückgehalten)
+- Die Signier- und Zertifikatswerkzeuge: teilweise im öffentlichen Repository (15 von 21 zurückgehalten)
 - Die Modul- und Vorlagen-Erzeuger: im öffentlichen Repository
 <!-- VERFUEGBARKEIT:END de -->
 
@@ -89,8 +107,8 @@ Lizenz und Verfügbarkeit sind zwei Fragen. Unter EUPL-1.2 steht alles, was zum 
 Eine Bürger-Datensouveränitäts-Plattform muss frei sein, weil Souveränität nicht hinter einer
 Bezahlschranke leben kann.
 
-**Eine Zusage, die wir geben:** Wir versprechen, dass Vivodepot nie restriktiver wird. Es kann
-nur freier werden.
+**Eine Zusage, die wir geben:** Das Programm bleibt unter der EUPL-1.2 und wird nie restriktiver;
+es kann nur freier werden.
 
 ## Fremde Software und Marke
 
@@ -108,8 +126,8 @@ Lizenzgespräche und Klärungen: **[lizenz@vivodepot.de](mailto:lizenz@vivodepot
 
 ## In English
 
-Everything in the open project is under the EUPL-1.2; what is not ours we do not license. The binding
-text is the EUPL-1.2 in [LICENSE](LICENSE). Licence and availability are two questions: which parts
+The program is under the EUPL-1.2; from version v1.0.1075 our own templates carry a separate short notice; what is not ours we do not license. For the program, the binding
+text is the EUPL-1.2 in [LICENSE](LICENSE); for our templates from version v1.0.1075, the notice under “Templates from Vivodepot”. Licence and availability are two questions: which parts
 are in the public repository today is listed below, generated from the publication cut.
 
 ### Free software under the EUPL-1.2
@@ -117,8 +135,15 @@ are in the public repository today is listed below, generated from the publicati
 Covered: everything that belongs to the open project — the application
 itself, the reader application, the Studio, the module and template
 builders, everything needed to verify signatures and credentials, the
-tooling, the test suite, the documentation — and the citizen templates,
-to the extent that we wrote their wording.
+tooling, the test suite and the documentation, that is the program.
+The program includes the interface text: the keys `strings:*` and
+`hilfe:*` in `tools/textsatz-de-modul.json` and
+`tools/textsatz-en-modul.json`. The other keys there are template text.
+
+Templates: from version v1.0.1075 our templates and their texts, to the extent
+that we wrote their wording, are covered by a separate short notice
+(`LicenseRef-Vivodepot-Vorlagen`, wording below). Anything published or
+shipped under the EUPL-1.2 before version v1.0.1075 remains under the EUPL-1.2.
 
 Not part of the open project: the signing and issuing service, that is
 the keys and the procedure by which Vivodepot issues certificates and
@@ -140,12 +165,24 @@ otherwise, under the terms of the EUPL-1.2.
 The EUPL-1.2 is reciprocal: derivative works must again be available
 under the EUPL-1.2 or a compatible licence. Contributions are published
 under the EUPL-1.2 as well. There is no licence threshold and no
-commercial special condition. We promise that Vivodepot will never
-become more restrictive; it can only become freer.
+commercial special condition. The program stays under the EUPL-1.2 and
+will never become more restrictive; it can only become freer.
 
 Individuals never pay. That is not a marketing claim but a term of the
 license: use by a natural person for their own records is free and stays
 free.
+
+### Templates from Vivodepot
+
+From version v1.0.1075 our templates, area and module definitions and their
+texts carry a separate short notice instead of the EUPL-1.2. Identifier:
+`LicenseRef-Vivodepot-Vorlagen`. The wording:
+
+> Templates and their texts: © Vivodepot GmbH, insofar as their wording originates from Vivodepot GmbH. Anyone may use, fill in and print them for their own records, share them once filled in, and pass them on to others for those others' own records, at no further charge, with no time limit and irrevocably. Templates that were available only with Vivodepot Pro when received may only be passed on to others once filled in. Any other use, such as including them in your own product or service, requires the consent of Vivodepot GmbH. Official wording and templates from other publishers carry their own notice. Anything published or shipped under the EUPL-1.2 before version v1.0.1075 remains under the EUPL-1.2.
+
+Where another publisher issues a template under the same identifier, the
+second form of the notice applies, with that publisher's name. Both forms
+are in the VORLAGEN-HINWEIS region of the application, the reader application and the Studio.
 
 ### What is not ours
 
@@ -173,7 +210,7 @@ the party that issues it sets the terms.
 ### What is in the public repository today
 
 <!-- VERFUEGBARKEIT:BEGIN en -->
-Licence and availability are two questions. Everything in the open project is under the EUPL-1.2. Not every part is currently in the public repository; this list is generated from the publication cut, not written by hand:
+Licence and availability are two questions. The program, everything in the open project, is under the EUPL-1.2; from version v1.0.1075 our templates carry a separate short notice. Not every part is currently in the public repository; this list is generated from the publication cut, not written by hand:
 
 - The application: in the public repository
 - The reader application: in the public repository
@@ -181,7 +218,7 @@ Licence and availability are two questions. Everything in the open project is un
 - The credential issuer (VC issuer): in the public repository
 - Key sharing: in the public repository
 - The product assembler: in the public repository
-- The signing and certificate tools: partly in the public repository (13 of 19 held back)
+- The signing and certificate tools: partly in the public repository (15 of 21 held back)
 - The module and template builders: in the public repository
 <!-- VERFUEGBARKEIT:END en -->
 

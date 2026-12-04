@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 
 const REPO = path.join(__dirname, '..');
 
@@ -103,7 +104,7 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
   d: '-XFGcY2Rd9PBxjiBwWXGsOdiSGj5Vf1L90l09_FW4NE', x: 'kmz5gD4oi4pZe0CdR7FhXahRnjZqrAkKCe0VNskNf60', key_ops: ['sign'], ext: true,
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: '2026-09-01T09:00:00Z' });
+const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: '2026-09-01T09:00:00Z', ...SIGNIERSTELLE_OPTS });
 const PW = 'beleg-opts-nur-aus-proben-1!';
 
 async function signiertesBuendel(V, modul) {
@@ -115,7 +116,7 @@ async function signiertesBuendel(V, modul) {
     credentialSubject: { anbieterId: 'institution/beleg-opts-probe', anbieterTyp: 'institution/test', anbieterName: 'Probe', publicKeyJwk: pub },
   };
   const s = async (p, k) => V._signJWS(p, await V._jwsImportSignKey(k), {});
-  return { providerCredentialJws: await s(cert, SENTINEL_PRIVATE_JWK), modulSignaturJws: await s(modul, priv) };
+  return vermerkAnhaengen(V, { providerCredentialJws: await s(cert, SENTINEL_PRIVATE_JWK), modulSignaturJws: await s(modul, priv) }, SENTINEL_PRIVATE_JWK);
 }
 async function depotMitSelbstauskunft() {
   const V = ladeKern().V;

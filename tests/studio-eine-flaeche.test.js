@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* Eine Arbeitsfläche im Studio (U2-ADR-493, Nachtrag „eine Fläche“): rechts steht die Vorschau der Anfrage, über der
    Feldliste Name und Zweck der Vorlage, und in der Feldkarte liegen die technischen Angaben zugeklappt.
    Geprüft wird am Text der Seite; das Verhalten im Browser prüft tests/e2e/studio-eine-flaeche.spec.js.
@@ -10,7 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 
 const TECHNISCH = ['ed-codesystem', 'ed-codesystem-frei', 'ed-bereich', 'ed-gruppe', 'ed-provenienz'];
 const OFFEN = ['ed-name', 'ed-typ', 'ed-pflicht', 'ed-hilfetext', 'ed-ziel', 'ed-codewert-hinzu', 'ed-speichern', 'ed-loeschen'];

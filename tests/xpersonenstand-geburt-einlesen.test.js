@@ -98,7 +98,8 @@ test('[Name] eine andere Person: die Vorschau nennt den Namen und bietet die zwe
   assert.ok(m.hinweis.includes('Lina Marie Musterkind'), 'der Name von der Urkunde steht im Hinweis');
   // Wortlaut nach dem Desktop-Dummy (Umbau, Zeilen 564–567; Beispiel Mia): der Satz nennt, wer auf der Urkunde steht, wohin sie kommt und wo
   // die eigenen Angaben der Person stehen. Der Genitiv des Vornamens: endet er auf s, ß, x oder z, steht nur der Apostroph, sonst ein s.
-  assert.equal(m.hinweis, 'Auf der Urkunde steht Lina Marie Musterkind, nicht Sie. In Ihr Depot kommt sie als Dokument, etwa für die Anmeldung beim Standesamt. Lina Maries eigene Angaben stehen in Lina Maries Depot.');
+  // Den Satz über das Depot der Person gibt es nur, wenn eines geführt wird (tests/einlesen-hinweis-depot-nur-wenn-gefuehrt.test.js).
+  assert.equal(m.hinweis, 'Auf der Urkunde steht Lina Marie Musterkind, nicht Sie. In Ihr Depot kommt sie als Dokument.');
   assert.deepEqual(m.wege, ['unterlage'], 'ohne Depot für die Person nur die Unterlage');
   V.ankerDaten().verwalteteDepots = [{ depotUUID: 'd-lina', inhaberin: 'Lina Marie Musterkind' }];
   m = V.xpsGeburtVorschauModell(URKUNDE);
@@ -108,7 +109,7 @@ test('[Name] eine andere Person: die Vorschau nennt den Namen und bietet die zwe
   assert.equal(m.labels.unterlage, 'Als Dokument ablegen');   // Wörter des Zuordnens seit 23.11.2026 (Produktentscheidung, Abweichung vom Dummy D72)
   const jonas = V.xpsGeburtVorschauModell(URKUNDE.replace('<name>Lina Marie</name>', '<name>Jonas</name>'));
   assert.equal(jonas.labels.depot, 'In Jonas’ Depot einlesen', 'auf s: nur der Apostroph');
-  assert.ok(jonas.hinweis.endsWith('Jonas’ eigene Angaben stehen in Jonas’ Depot.'));
+  assert.ok(!jonas.hinweis.includes('Jonas’ Depot'), 'für Jonas wird kein Depot geführt: kein Satz über sein Depot');
   // Gleicher Name, anderes Geburtsdatum: nicht dieselbe Person.
   identitaet(V, 'Lina Marie', 'Musterkind', '1990-01-01');
   assert.equal(V.xpsGeburtVorschauModell(URKUNDE).art, 'andere');
@@ -177,8 +178,11 @@ test('[Teilweise bekannt] ein nur mit Jahr bekanntes Geburtsdatum geht ins Jahre
 
 test('[Geschlecht] ein Code ohne Entsprechung bleibt leer', async () => {
   const { V } = await frisch();
-  const plan = V.importPlan('xpersonenstand-geburt', URKUNDE.replace('<kindGeschlecht><code>w</code>', '<kindGeschlecht><code>x</code>'));
+  // „x“ ist seit dem Geschlecht im Personenregister ein Wert der Liste (im Register ohne Geschlechtseintrag); ohne Entsprechung ist ein Code außerhalb der Liste.
+  const plan = V.importPlan('xpersonenstand-geburt', URKUNDE.replace('<kindGeschlecht><code>w</code>', '<kindGeschlecht><code>z</code>'));
   assert.equal(zeile(plan, 'gender'), undefined);
+  const mitX = V.importPlan('xpersonenstand-geburt', URKUNDE.replace('<kindGeschlecht><code>w</code>', '<kindGeschlecht><code>x</code>'));
+  assert.equal((zeile(mitX, 'gender') || {}).neuWert, 'x', '„x“ wird als Wert der Liste übernommen');
 });
 
 test('[Abweisung] das NOOTS-Beispiel ohne XPersonenstand-Nachrichtenelement wird mit Grund abgewiesen', async () => {

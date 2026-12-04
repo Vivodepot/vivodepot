@@ -85,7 +85,9 @@ function codePruefsumme(text) {
 // 29.10.2026 (U2-ADR-507 Nachtrag): eine neue Region AB_WERK_KI_KORPUS (modulTyp 'kiKorpus', genau ein Modul) und das Einsetzen der
 // Bauplan-Ergänzungen (modulTyp 'rechtsraumBauplan') in das Rechtsraum-Modul ihres Codes vor dem Backen; der Bau meldet Typen ohne
 // Bauplan als offen. Pin neu gehasht (vorher 26b3869e…). Die Gateway-Kopie zieht Kopie und Pin nach, abgestimmt am Zugkopf.
-const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = 'c54bba694436bd88cb032a5c8a72b3544bbbbf1021878f37c0326cafa5edda50';
+// 02.12.2026 (Neuschnitt FHIR-Prüfer): eine neue Region AB_WERK_PRUEFMODUL_QUELLEN (modulTyp 'pruefmodul', Listentyp) für die
+// Prüfmodule je Standard und Fassung. Pin neu gehasht (vorher c54bba69…). Die Gateway-Kopie zieht Kopie und Pin nach, abgestimmt am Zugkopf.
+const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = 'ee584336b5d2c54feb88e7eaff97ebcfddb9d8ebf9d8cec452ec2fd041644a40';
 
 const PRODUKT_TEXT_ERZEUGEN_PFAD = path.join(__dirname, 'produkt-text-erzeugen.js');
 

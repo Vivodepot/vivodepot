@@ -6,6 +6,7 @@
    tests/e2e/pdf-export-alle-ausloeser-sub-depot.spec.js unter Last ein Modul im Fenster einließ (PDF ohne Modul).
    Diese Probe schreibt in JEDEM Takt, solange das Sichern läuft, und verlangt danach: alles im Sub-Depot, nichts im Haupt-Depot,
    und die Sicht hat während des Sicherns nie auf das Haupt-Depot gezeigt. */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -46,7 +47,7 @@ async function schreibeWaehrend(V, laeuft, kennung) {
   for (let i = 0; !fertig && i < 2000; i++) {
     if (V.getData() !== sub) sichtAufAnker++;
     const id = 'probe-fenster-' + kennung + '-' + i;
-    const r = V.modulEinlassen(modul(id));
+    const r = (await einlassenSigniert(V, modul(id)));
     assert.equal(r.angenommen, true, 'Einlass muss angenommen werden: ' + r.grund);
     ids.push(id);
     V.sektorFeldSetzen('identity', 'familyName', 'Fenster-' + kennung + '-' + i); werte = i;

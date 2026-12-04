@@ -63,11 +63,11 @@ test('[D89·Ohne] ohne Untertitel kein titelHTML', async () => {
 
 test('[D89·Rot-Beweis] gibt der Kern den Anlass wieder als Titel, fällt die Probe', async () => {
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const alt = "    titel: STRINGS.herausgebenTitel,\n    untertitel: def.titel || def.id,\n";
+  const alt = "    titel: STRINGS.herausgebenTitel,\n    untertitel: anzeigeName(def.titel, STRINGS.anzeigeSammelAnlass),\n";
   assert.equal(quelle.split(alt).length, 2, 'Anker der Probe steht genau einmal im Kern');
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'd89-'));
   const tmp = path.join(ordner, 'vivodepot.html');
-  fs.writeFileSync(tmp, quelle.replace(alt, '    titel: def.titel || def.id,\n'));
+  fs.writeFileSync(tmp, quelle.replace(alt, '    titel: anzeigeName(def.titel, STRINGS.anzeigeSammelAnlass),\n'));
   let V;
   try { V = ladeKern({ htmlPfad: tmp, backen: true }).V; } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
   const { def, f } = await kopf(V);

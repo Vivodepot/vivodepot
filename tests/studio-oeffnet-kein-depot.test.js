@@ -13,8 +13,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { studioLesefassung } = require('./studio-lesefassung.js');   // die Kennungen (z. B. studio:institutionsArten.text) sind keine Fach-Zugriffe: die Probe liest die Fassung mit den Texten an ihrer Stelle
 
-const STUDIO = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const STUDIO = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8')).replace(/\/\* STUDIO-TEXTSATZ:BEGIN[\s\S]*?\/\* STUDIO-TEXTSATZ:END \*\//, '');   // ohne die eingebettete Texttabelle: ihre Kennungen sind keine Zugriffe
 
 /* Jede Dateieingabe des Studios, mit dem, was sie einliest. Keine davon ist ein Depot. */
 const EINGABEN = Object.freeze({
@@ -24,6 +25,10 @@ const EINGABEN = Object.freeze({
   'sk-pruef-datei': 'Schlüsseldatei zum Prüfen',
   'pr-privkey': 'Schlüsseldatei zum Signieren',
   'ts-datei': 'Sprachmodul zum Bearbeiten',
+  'lm-entwurf-datei': 'Entwurf eines Logikmoduls (JSON) zum Bauen im Studio',
+  'wm-entwurf-datei': 'Entwurf eines Assistenten-Moduls (JSON) zum Bauen im Studio',
+  'rr-entwurf-datei': 'Entwurf eines Rechtsraum-Moduls (JSON) zum Bauen im Studio',
+  'ub-dateien': 'Ergebnis, Zertifikat und Antragsdatei der Signierstelle zum Übernehmen eines signierten Moduls',
   'bd-logo': 'Logo-Bild für das Erscheinungsbild der Marke',
   'aa-stelle-schluessel': 'Schlüsseldatei der Stelle zum Signieren der Anfrage (Assistent)',
   'aa-stelle-zertifikat': 'Zertifikat der Stelle (kompakter JWS) zur Anfrage (Assistent)',

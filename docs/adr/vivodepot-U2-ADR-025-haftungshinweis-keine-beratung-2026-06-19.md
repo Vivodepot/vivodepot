@@ -122,3 +122,24 @@ konformitaet:
     pruefung:
       - tests/haftungshinweis.test.js "[Haftung C·Notfallkarte] die Notfallkarte trägt statt C den Stand mit Datum"
 ```
+
+## Nachtrag 14.11.2026 — Datenausgaben ohne „Entwurf“
+
+Entscheidung der Geschäftsführung vom 14.11.2026: Der Fuß der Datenausgaben trägt das Wort „Entwurf“ nicht. Datenausgaben sind die
+PDFs, die Angaben der Person wiedergeben: Bereichs-PDF, Voll-Depot-PDF, Situations-PDF und die Patientenkurzakte (IPS). Sie sind kein
+Dokument, das die Person aufsetzt. Ihr Fuß trägt den Satz „VIVODEPOT · Kein Ersatz für Rechts-, Finanz-, Steuer- oder medizinische
+Beratung“ (EN „VIVODEPOT · Not a substitute for legal, financial, tax, or medical advice“), Schlüssel `strings:datenFussHaftung.text`,
+geschützt wie Fassung C. Verfügungen, jedes Dokument-Modul und die Erklärungen (Widerruf einer Übergabe) behalten Fassung C wortgleich.
+Die Ausnahme der Notfallkarte (Nachtrag 01.11.2026) bleibt.
+
+```yaml
+konformitaet:
+  - aussage: >-
+      Der Fuß jeder Datenausgabe (pdfFussText) trägt den Satz ohne „Entwurf“; Dokument-Module und Erklärungen tragen Fassung C.
+    zustand: erfuellt
+    herkunft: U2-ADR-025 (Nachtrag 14.11.2026)
+    pruefung:
+      - tests/datenausgabe-fuss-ohne-entwurf.test.js "[Datenfuß·ohne Entwurf·privat-de] jeder Fuß einer Datenausgabe trägt den Daten-Satz, nie „Entwurf“"
+      - tests/datenausgabe-fuss-ohne-entwurf.test.js "[Datenfuß·ohne Entwurf·privat-en] jeder Fuß einer Datenausgabe trägt den Daten-Satz, nie „Entwurf“"
+      - tests/datenausgabe-fuss-ohne-entwurf.test.js "[Dokumentfuß·Fassung C] Dokument-Module tragen weiter Fassung C mit „Entwurf“"
+```

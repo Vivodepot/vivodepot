@@ -1,0 +1,8 @@
+{
+ "name": "test.ig.fremd",
+ "version": "1.0.0",
+ "license": "CC-BY-SA-4.0",
+ "dependencies": {
+  "hl7.fhir.r4.core": "4.0.1"
+ }
+}

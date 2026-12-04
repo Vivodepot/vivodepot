@@ -14,9 +14,9 @@ const path = require('node:path');
 
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
 
-/* Der Telefon-Block ist der @media-Block bis 760 px, der den Kopf regelt; einzeilige Regeln für dieselbe Breite (N16, N52) stehen davor. */
+/* Der Telefon-Block ist der @media-Block „schmal“ (Umbruchpunkt der Definition), der den Kopf regelt; einzeilige Regeln für dieselbe Breite (N16, N52) stehen davor. */
 function telefonBlock(html) {
-  const von = html.indexOf('@media (max-width: 760px) {\n');
+  const von = html.indexOf('@media (max-width: 767px) /* umbruch: schmal */ {\n');
   if (von < 0) return '';
   let tiefe = 0;
   for (let i = html.indexOf('{', von); i < html.length; i++) {
@@ -43,7 +43,7 @@ function befunde(html) {
   if (haupt.filter((id) => id !== 'blatt-fertig').join() !== 'vorlage-sichern') f.push('Hauptknöpfe im Kopf: ' + haupt.join(', '));
   for (const id of ['entwurf-sichern', 'fertig-oeffnen', 'ansicht-bauen', 'wb-angaben']) if (k.includes('id="' + id + '"')) f.push('im Kopf: ' + id);
   /* N16: der Name der Vorlage steht ab Tablet im Kopf, am Telefon nicht (Dummy 14.11.2026). */
-  if (/\n {2}\.bau-ort \{ display: none; \}/.test(html) || !/@media \(max-width: 760px\) \{ \.bau-ort \{ display: none; \} \}/.test(html)) f.push('Name der Vorlage nicht nur am Telefon ausgeblendet');
+  if (/\n {2}\.bau-ort \{ display: none; \}/.test(html) || !/@media \(max-width: 767px\) \/\* umbruch: schmal \*\/ \{ \.bau-ort \{ display: none; \} \}/.test(html)) f.push('Name der Vorlage nicht nur am Telefon ausgeblendet');
   const reiter = abschnitt(html, 'id="reiter-wortlaut"', 'id="tafel-felder"');
   if (!/class="ansicht-zeile"[\s\S]*id="ansicht-bauen"/.test(reiter)) f.push('der Schalter steht nicht unter den Reitern');
   /* N18 (Dummy 14.11.2026): in der ganzen Arbeitsfläche kein „Entwurf sichern“ und kein „Fertigstellen und einreichen“. */
@@ -53,7 +53,7 @@ function befunde(html) {
   if (!/\n {2}\.bau-links > \.status-chip \{ position: fixed;[^}]*opacity: 0;/.test(html) || !/\n {2}\.bau-links > \.status-chip\.toast-an \{ opacity: 1; \}/.test(html)) f.push('Statuszeile nicht als Meldung');
   if (!/<span class="status-chip" id="bau-status" role="status" aria-live="polite"><\/span>/.test(k)) f.push('Meldung steht nicht in einer aria-live-Region');
   if (!/function statusAlsMeldung\(\)/.test(html) || !/\n {2}statusAlsMeldung\(\);\n/.test(html) || /matchMedia\('\(max-width: 760px\)'\)\.matches \|\| !chip/.test(html)) f.push('Meldung nicht auf allen Breiten');
-  if (!/\.bau-rechts \.haupt-knopf \{ white-space: nowrap; min-height: 44px; \}/.test(t)) f.push('Vorlage sichern bricht um oder ist unter 44 px');
+  if (!/\.bau-rechts \.haupt-knopf \{ white-space: nowrap; min-height: var\(--treffer\); \}/.test(t)) f.push('Vorlage sichern bricht um oder ist unter der Trefferfläche (--treffer)');
   if (/font-size: \d+px/.test(t.slice(t.indexOf('Telefon wie im Vorgabe-Dummy')))) f.push('feste Schriftgröße statt Leiter');
   return f;
 }
@@ -77,7 +77,7 @@ test('[Studio·Kopf·Rot-Beweis] ein zweiter Hauptknopf, ein Einreichen-Link ode
   const unterDerVorlage = HTML.replace('<div id="tafel-wortlaut"', '<button type="button" id="entwurf-sichern">x</button><div id="tafel-wortlaut"');
   assert.notEqual(unterDerVorlage, HTML, 'Vorbedingung: die Mutation greift');
   assert.ok(befunde(unterDerVorlage).includes('in der Arbeitsfläche: entwurf-sichern'));
-  const fest = HTML.replace('.weg-band ol { gap: 4px; }', '.weg-band ol { gap: 4px; font-size: 13px; }');
+  const fest = HTML.replace('.weg-band ol { gap: var(--abstand-1); }', '.weg-band ol { gap: var(--abstand-1); font-size: 13px; }');
   assert.notEqual(fest, HTML, 'Vorbedingung: die Mutation greift');
   assert.ok(befunde(fest).includes('feste Schriftgröße statt Leiter'));
 });

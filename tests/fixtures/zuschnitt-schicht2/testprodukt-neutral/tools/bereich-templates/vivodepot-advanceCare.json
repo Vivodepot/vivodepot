@@ -872,9 +872,23 @@
                       "wert": "nein"
                     },
                     {
+                      "wert": "person"
+                    },
+                    {
                       "wert": "familie"
                     }
                   ]
+                },
+                {
+                  "id": "organDonationDecisionPerson",
+                  "sensibel": true,
+                  "typ": "ref",
+                  "entitaet": "person",
+                  "verweisZweck": "vollmacht",
+                  "sichtbarWenn": {
+                    "feld": "organDonation",
+                    "wert": "person"
+                  }
                 },
                 {
                   "id": "whatRestriction",

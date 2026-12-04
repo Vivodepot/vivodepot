@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung, studioText } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═══════════════════════════════════════════════════════════════════════════════════════════
    Der Generator prüft und gibt ein Sprachmodul aus — er erzeugt keins (22.09.2026, Variante B)
    ───────────────────────────────────────────────────────────────────────────────────────────
@@ -12,6 +13,7 @@
    VORAUSSETZUNG für (2), Fall „leer": der Einlass-Zug (`textsatzModulPruefen` liefert `grund:'leer'`, Commit „der Textsatz-Einlass meldet einen Verlust") —
    ohne ihn nimmt der Kern ein Modul aus lauter leeren Texten an, und die Probe dazu ist rot, wie sie es sein soll.
    ═══════════════════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -20,7 +22,7 @@ const { ladeGenerator } = require('./load-generator.js');
 const { ladeKern } = require('./load-kern.js');
 
 const REPO = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8'));
 const KERN_QUELLE = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
 const BEKANNT = 'strings:depotPilleEigen.text';   // eine Kennung, die der Kern kennt
 const modul = (texte, extra) => Object.assign({ modulTyp: 'textsatz', sprache: 'fr', moduleVersion: 1, texte }, extra || {});
@@ -101,7 +103,7 @@ async function kernGrund(m) {
   const { V } = ladeKern();
   await V.depotAnlegen('pw');
   V.akteurSelbstErklaeren('T');
-  const r = V.modulEinlassen(typeof m === 'string' ? m : JSON.stringify(m));
+  const r = (await einlassenSigniert(V, typeof m === 'string' ? m : JSON.stringify(m)));
   return { angenommen: r.angenommen, grund: r.grund };
 }
 
@@ -172,8 +174,9 @@ test('[Sprachmodul·Grenze] der Absatz „Was dieses Werkzeug NICHT prüft" steh
   const V = gen();
   const p = textVon(HTML, 'ts-grenze');
   assert.ok(p, 'der Absatz #ts-grenze steht im Baustein');
-  assert.equal(p.de, V.SPRACHMODUL_GRENZE_DE);
-  assert.equal(p.en, V.SPRACHMODUL_GRENZE_EN);
+  // Absatz und Bericht tragen dieselbe Kennung im Studio-Textsatz; die Lesefassung setzt ihre Texte an die Stelle.
+  assert.equal(p.de, studioText(V.SPRACHMODUL_GRENZE, 'de'));
+  assert.equal(p.en, studioText(V.SPRACHMODUL_GRENZE, 'en'));
   assert.match(p.de, /NICHT prüft: ob die Kennungen Ihrer Texte dem Produkt bekannt sind/);
   assert.match(p.de, /erst der Einlass des Produkts/);
 });
@@ -192,7 +195,7 @@ test('[Sprachmodul·Grenze] JEDER Bericht eines gültigen Moduls trägt die Gren
   for (const m of [modul({ [BEKANNT]: 'x' }), modul({ [BEKANNT]: 'x', 'strings:leer.text': ' ' }), modul({ [BEKANNT]: 'Ein <b>Tag</b>' })]) {
     const p = V.pruefeSprachmodul({ sprachmodul: { modul: m } });
     assert.deepEqual(j(p.blocker), []);
-    assert.ok(p.warnungen.includes(V.L(V.SPRACHMODUL_GRENZE_DE, V.SPRACHMODUL_GRENZE_EN)), 'die Grenze steht im Bericht');
+    assert.ok(p.warnungen.includes(V.T(V.SPRACHMODUL_GRENZE)), 'die Grenze steht im Bericht');
   }
 });
 

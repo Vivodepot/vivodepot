@@ -54,15 +54,34 @@ function frischesDepot() {
 
 // Erstes Top-Level-Feld (kein Unterfeld) je Bereich, programmatisch aus KENNUNG_MAPPING —
 // Grundlage für ALLE Proben unten. { bereichAlt: {bereichNeu, feldAlt, feldNeu} }
-function jeBereichEinFeld(V) {
+function jeBereichEinFeld(V, opt) {
   const out = {};
   for (const z of V.KENNUNG_MAPPING) {
     if (z.istUnterfeld || out[z.bereichAlt]) continue;
     out[z.bereichAlt] = { bereichNeu: z.bereichNeu, feldAlt: z.kennungAlt.slice(z.bereichAlt.length + 1),
       feldNeu: z.kennungNeu.slice(z.bereichNeu.length + 1) };
   }
+  // Bereichsgerüst Z04 (U2-ADR-517): nach der Umbenennung zieht ein Feld eines aufgelösten Bereichs weiter (FELD_UMZUEGE). Erwartet
+  // wird darum für feldgenaue Ablagen ({ mitUmzug: true }) sein Ort danach, nicht der Ort nach der Umbenennung allein.
+  const umzug = (typeof require === 'function') ? require('./load-kern.js').ladeKern().V.FELD_UMZUEGE : [];
+  for (const def of Object.values(out)) {
+    if (!(opt && opt.mitUmzug)) break;
+    const u = (umzug || []).find((x) => x.von === def.bereichNeu + '.' + def.feldNeu);
+    if (u) { const [b, f] = u.nach.split('.'); def.bereichNeu = b; def.feldNeu = f; }
+  }
   return out;
 }
+/* Bereichsgerüst Z04 (U2-ADR-517, Nachtrag 08.11.2026): ein aufgelöster Bereich (eingebaut nicht mehr, Quelle von Feld-Umzügen)
+   gibt seine bereichsweiten Ablagen an den Zielbereich ab — den, in den die meisten seiner Felder ziehen. Für einen Bereich, den es
+   gibt, ist der Zielbereich er selbst. Der Identitäts-Schnappschuss eines aufgelösten Bereichs entfällt (zielbereich → null). */
+function zielbereich(V, b) {
+  if (V.BEREICH_IDS_EINGEBAUT.includes(b)) return b;
+  const n = {};
+  for (const u of V.FELD_UMZUEGE) if (u.von.split('.')[0] === b) { const z = u.nach.split('.')[0]; n[z] = (n[z] || 0) + 1; }
+  const best = Object.keys(n).sort((x, y) => n[y] - n[x])[0];
+  return best || b;
+}
+const istAufgeloest = (V, b) => zielbereich(V, b) !== b;
 
 test('[MIG1] KENNUNG_MAPPING deckt alle 13 Bestandsbereiche mit mindestens einem Top-Level-Feld', () => {
   const V = frischesDepot();
@@ -72,7 +91,7 @@ test('[MIG1] KENNUNG_MAPPING deckt alle 13 Bestandsbereiche mit mindestens einem
 
 test('[MIG1] NEBENABLAGEN_BEREICH_FELD: kein alter Bereich/Feld-Schlüssel übersteht depotNormalisieren, in JEDEM der 13 Bereiche', () => {
   const V = frischesDepot();
-  const je = jeBereichEinFeld(V);
+  const je = jeBereichEinFeld(V, { mitUmzug: true });
   for (const ablage of NEBENABLAGEN_BEREICH_FELD) {
     const data = { schemaVersion: 80 };
     data[ablage] = {};
@@ -89,7 +108,7 @@ test('[MIG1] NEBENABLAGEN_BEREICH_FELD: kein alter Bereich/Feld-Schlüssel über
 
 test('[MIG1] bereicheVerwaist: ein wieder erkannter Bereich wird GERETTET (nach sektoren zurückgeholt), nicht nur umbenannt', () => {
   const V = frischesDepot();
-  const je = jeBereichEinFeld(V);
+  const je = jeBereichEinFeld(V, { mitUmzug: true });
   const data = { schemaVersion: 80, bereicheVerwaist: {} };
   for (const [bereichAlt, def] of Object.entries(je)) data.bereicheVerwaist[bereichAlt] = { [def.feldAlt]: 'wert-' + bereichAlt };
   V.depotNormalisieren(data);
@@ -111,6 +130,7 @@ test('[MIG1] NEBENABLAGEN_BEREICH: kein alter Bereichs-Schlüssel übersteht dep
     V.depotNormalisieren(data);
     for (const [bereichAlt, def] of Object.entries(je)) {
       assert.ok(!(bereichAlt in data[ablage]), ablage + ': alter Bereich „' + bereichAlt + '" übersteht Migration');
+      if (istAufgeloest(V, def.bereichNeu)) { assert.ok(!(def.bereichNeu in data[ablage]), ablage + ': kein Schnappschuss für den aufgelösten Bereich ' + def.bereichNeu); continue; }
       assert.equal(data[ablage][def.bereichNeu], 'wert-' + bereichAlt, ablage + '.' + def.bereichNeu + ': Wert nicht erhalten');
     }
   }
@@ -118,7 +138,7 @@ test('[MIG1] NEBENABLAGEN_BEREICH: kein alter Bereichs-Schlüssel übersteht dep
 
 test('[MIG1] dokumente[]: sektorId, felder[] und leitfeld verlieren ihre alte Kennung nie, in JEDEM Bereich', () => {
   const V = frischesDepot();
-  const je = jeBereichEinFeld(V);
+  const je = jeBereichEinFeld(V, { mitUmzug: true });   // Z04: Leitfeld und Felder ziehen weiter, das Dokument folgt seinem Leitfeld
   const data = { schemaVersion: 80, dokumente: [] };
   let i = 0;
   for (const [bereichAlt, def] of Object.entries(je)) {
@@ -146,7 +166,7 @@ test('[MIG1] feldDefinitionen[]: sektorId in JEDEM Bereich migriert', () => {
   V.depotNormalisieren(data);
   assert.equal(data.feldDefinitionen.length, 13, 'kein Eintrag darf bei der Migration verloren gehen');
   Object.values(je).forEach((def, i) => {
-    assert.equal(data.feldDefinitionen[i].sektorId, def.bereichNeu, 'feldDefinitionen[' + i + '].sektorId nicht migriert');
+    assert.equal(data.feldDefinitionen[i].sektorId, zielbereich(V, def.bereichNeu), 'feldDefinitionen[' + i + '].sektorId nicht migriert');
   });
 });
 
@@ -167,13 +187,13 @@ test('[MIG1] bereichssatz[]: jeder alte Bereichs-Eintrag migriert, sonst leere S
   const je = jeBereichEinFeld(V);
   const data = { schemaVersion: 80, bereichssatz: Object.keys(je) };
   V.depotNormalisieren(data);
-  const erwartet = Object.values(je).map((d) => d.bereichNeu);
-  assert.deepEqual(data.bereichssatz, erwartet, 'bereichssatz nicht vollständig migriert');
+  const erwartet = [...new Set(Object.values(je).map((d) => zielbereich(V, d.bereichNeu)))];
+  assert.deepEqual([...data.bereichssatz].sort(), erwartet.sort(), 'bereichssatz nicht vollständig migriert');
 });
 
 test('[MIG1] empfaengerkreise[].ausnahmen: "bereich.feld"-Strings migriert, in JEDEM Bereich', () => {
   const V = frischesDepot();
-  const je = jeBereichEinFeld(V);
+  const je = jeBereichEinFeld(V, { mitUmzug: true });
   const data = { schemaVersion: 80, empfaengerkreise: [{ id: 'k1',
     ausnahmen: Object.entries(je).map(([bereichAlt, def]) => bereichAlt + '.' + def.feldAlt) }] };
   V.depotNormalisieren(data);
@@ -189,14 +209,14 @@ test('[MIG1] mappe[].bereich und importierteVorlagen[].sektorId: in JEDEM Bereic
     importierteVorlagen: Object.keys(je).map((b, i) => ({ id: 'v' + i, sektorId: b })) };
   V.depotNormalisieren(data);
   Object.values(je).forEach((def, i) => {
-    assert.equal(data.mappe[i].bereich, def.bereichNeu, 'mappe[' + i + '].bereich nicht migriert');
-    assert.equal(data.importierteVorlagen[i].sektorId, def.bereichNeu, 'importierteVorlagen[' + i + '].sektorId nicht migriert');
+    assert.equal(data.mappe[i].bereich, zielbereich(V, def.bereichNeu), 'mappe[' + i + '].bereich nicht migriert');
+    assert.equal(data.importierteVorlagen[i].sektorId, zielbereich(V, def.bereichNeu), 'importierteVorlagen[' + i + '].sektorId nicht migriert');
   });
 });
 
 test('[MIG1] zusammenstellungen[].kennungen und anfragen[].felder[].kennung: "bereich.feld" migriert', () => {
   const V = frischesDepot();
-  const je = jeBereichEinFeld(V);
+  const je = jeBereichEinFeld(V, { mitUmzug: true });
   const data = { schemaVersion: 80,
     zusammenstellungen: [{ id: 'z1', kennungen: Object.entries(je).map(([b, d]) => b + '.' + d.feldAlt) }],
     anfragen: [{ id: 'a1', felder: Object.entries(je).map(([b, d]) => ({ kennung: b + '.' + d.feldAlt })) }] };

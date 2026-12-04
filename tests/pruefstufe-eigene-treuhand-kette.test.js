@@ -22,6 +22,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 
 const SENTINEL_PRIVATE_JWK = Object.freeze({
   kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
@@ -29,7 +30,7 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
   x: 'kmz5gD4oi4pZe0CdR7FhXahRnjZqrAkKCe0VNskNf60',
   key_ops: ['sign'], ext: true,
 });
-const OPTS = Object.freeze({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x }), jetzt: '2026-09-16T12:00:00Z' });
+const OPTS = Object.freeze(Object.assign({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x }), jetzt: '2026-09-16T12:00:00Z' }, SIGNIERSTELLE_OPTS));
 const MODUL = Object.freeze({ modulTyp: 'textsatz', sprache: 'hu', moduleVersion: 1, texte: { 'identity.givenName.label': 'Keresztnév' } });
 
 async function paar() {
@@ -54,7 +55,9 @@ async function pruefstufe({ zwischenId, zwischenTyp, zwischenExtra, blattId, bla
   const modul = Object.assign({}, MODUL, { originaleSumme: { kern: { [V._sprachBasisSprache()]: await V._originaleSummeKern() } } });
   const modulSignaturJws = await signieren(V, modul, blatt.priv);
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(JSON.stringify({ providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws }), d, OPTS);
+  // Einlass nur geprüft (29.11.2026): eine externe Kette trägt den Vermerk der Proben-Signierstelle unter dem Test-Anker.
+  const bundle = await vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws }, SENTINEL_PRIVATE_JWK);
+  const r = await V.modulEinlassenGeprueft(JSON.stringify(bundle), d, OPTS);
   assert.equal(r.angenommen, true, r.grund);
   return d.textsatzModule[0].pruefstufe;
 }

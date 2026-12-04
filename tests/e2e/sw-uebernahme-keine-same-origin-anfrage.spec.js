@@ -145,7 +145,7 @@ test('ein bereits geladener Tab stellt nach dem Laden keine same-origin-Anfrage 
     });
 
     // Dokument erzeugen — der wahrscheinlichste Kandidat für eine späte Anfrage (jsPDF-Pfad).
-    await mitDatei(page, () => window.__vdOeffentlich.flowVollDepotPdf({})).catch((e) => { throw new Error('PDF-Erzeugung: ' + e.message); });
+    await mitDatei(page, () => window.__vdOeffentlich.flowVollDepotPdf({ zweck: 'aufbewahren' })).catch((e) => { throw new Error('PDF-Erzeugung: ' + e.message); });
     await uebergabeModalWegklicken(page);
     // Export. Testvehikel 'json' -> 'fhir-ips' (U2-ADR-508, 17.09.2026: der offene JSON-Vollexport
     // ist entfernt) — dieselbe Zusicherung (kein same-origin-Netzaufruf bei der Erzeugung), ein

@@ -26,7 +26,8 @@ const { ladeKern } = require('../tests/load-kern.js');
 const { vorsorgeDepotAnlegen } = require('./lib/ips-vorsorge-beispiel.js');
 const { urteilsZuordnung } = require('./lib/fhir-urteil-zuordnung.js');
 
-const PAKETE = ['hl7.fhir.uv.ips#2.0.0', 'hl7.fhir.eu.eps#1.0.0-ballot'];
+const { pruefmodulPaket } = require('./lib/pruefmodul-paket.js');
+const PAKETE = [pruefmodulPaket('hl7.fhir.uv.ips'), 'hl7.fhir.eu.eps#1.0.0-ballot'];   // IPS-Fassung aus dem Prüfmodul (Schritt 0)
 const VORBEHALT = 'hl7.fhir.eu.eps liegt nur als 1.0.0-ballot vor — Meldungen können am fertigen Standard anders ausfallen.';
 const JETZT = '2026-10-01T12:00:00Z';
 

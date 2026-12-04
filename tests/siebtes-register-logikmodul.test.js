@@ -10,6 +10,7 @@
    dieselbe Risikoklasse wie die sechs bestehenden Register (U2-ADR-181
    bleibt unveraendert zustaendig fuer die Vertrauensstufe).
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -293,12 +294,13 @@ test('[modulEinlassen] ein gueltiges logikModul-Bundle wird ueber den regulaeren
   // U2-ADR-288: depotAnlegen() seedet seither den Erbschein-Auszug ab Werk — geleert, damit diese
   // Probe weiterhin genau EIN Bundle (das eigene) zaehlt.
   d.logikModule = [];
-  const ergebnis = V.modulEinlassen(JSON.stringify(gueltigesBundle()), d, null, null);
+  const ergebnis = (await einlassenSigniert(V, JSON.stringify(gueltigesBundle()), d));
   assert.equal(ergebnis.angenommen, true);
   assert.equal(ergebnis.typ, 'logikModul');
   assert.equal(ergebnis.kennung, 'test-logik-modul');
   assert.equal(d.logikModule.length, 1);
-  assert.equal(d.logikModule[0].ungeprueft, true, 'unsigniert eingelassen — Selbstauskunft, kein Zertifikat');
+  // Einlass nur signiert (29.11.2026): die Probe lässt über den Helfer signiert ein, das Modul trägt die geprüfte Herkunft.
+  assert.equal(d.logikModule[0].ungeprueft, false, 'signiert eingelassen, mit Zertifikat');
 });
 
 test('[modulEinlassen·Rot-Beweis] ein ungueltiges logikModul-Bundle wird ueber denselben Weg abgewiesen', async () => {
@@ -308,7 +310,7 @@ test('[modulEinlassen·Rot-Beweis] ein ungueltiges logikModul-Bundle wird ueber 
   // U2-ADR-288: s. Kommentar oben — derselbe Grund.
   d.logikModule = [];
   const kaputt = gueltigesBundle({ abschnitte: [{ titel: 'x', bloecke: [{ typ: 'boesartiger-typ' }] }] });
-  const ergebnis = V.modulEinlassen(JSON.stringify(kaputt), d, null, null);
+  const ergebnis = (await einlassenSigniert(V, JSON.stringify(kaputt), d));
   assert.equal(ergebnis.angenommen, false);
   assert.equal((d.logikModule || []).length, 0);
 });
@@ -319,7 +321,7 @@ test('[modulEinlassen → dokumentHTML] ein ueber den echten Einlassweg eingelas
   const d = V.getData();
   d.sektoren.identity = { maritalStatus: 'verh' };
   V.setData(d);
-  V.modulEinlassen(JSON.stringify(gueltigesBundle()), V.getData(), null, null);
+  (await einlassenSigniert(V, JSON.stringify(gueltigesBundle()), V.getData()));
   const html = V.dokumentHTML('test-logik-modul');
   assert.match(html, /Test-Dokument/);
   assert.match(html, /Frage\? verh/, 'ohne format-Schema bleibt der Rohwert stehen (String(w)), wie bei internen Modulen auch');

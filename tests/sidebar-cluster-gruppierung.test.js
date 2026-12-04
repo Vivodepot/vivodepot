@@ -18,7 +18,7 @@ const { ladeKern } = require('./load-kern.js');
 const ALLE_DREIZEHN = [
   'identity', 'people', 'mobility', 'finance', 'health', 'education',
   'socialInsurance', 'advanceCare', 'administration', 'housing', 'emergencyPreparedness', 'personal',
-  'assets', 'pets',   // pets: U2-ADR-479 (05.10.2026), Cluster alltag
+  'pets',   // pets: U2-ADR-479 (05.10.2026), Cluster alltag; assets entfällt: Bereichsgerüst Z04 (31.10.2026)
 ];
 
 describe('[BEREICH_CLUSTER_ZUORDNUNG] alle dreizehn eingebauten Bereiche gehören zu einem der FÜNF festen Cluster', () => {
@@ -75,10 +75,10 @@ describe('[BEREICH_CLUSTER_ZUORDNUNG] Bereichsschnitt 09.09.2026: krisenvorsorge
     assert.deepEqual(belegt.sort(), ['emergencyPreparedness', 'housing', 'mobility', 'pets']);
   });
 
-  test('Cluster geld-absicherung trägt finanzen, vermoegen, vorsorge — genau diese drei, sozialversicherung nicht mehr', () => {
+  test('Cluster geld-absicherung trägt finanzen, vorsorge — genau diese zwei, sozialversicherung nicht mehr, vermoegen (assets) aufgelöst', () => {
     const { V } = ladeKern();
     const belegt = Object.entries(V.BEREICH_CLUSTER_ZUORDNUNG).filter(([, c]) => c === 'geld-absicherung').map(([id]) => id);
-    assert.deepEqual(belegt.sort(), ['advanceCare', 'assets', 'finance']);
+    assert.deepEqual(belegt.sort(), ['advanceCare', 'finance']);
   });
 
   test('Cluster gesundheit-krisen trägt gesundheit, sozialversicherung — genau diese zwei, krisenvorsorge nicht mehr', () => {

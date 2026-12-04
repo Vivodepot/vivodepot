@@ -173,7 +173,7 @@ test('[Schritt 6·Konfektionierung] konfektionieren() mit subdepotPalette schrei
    blasses Grün. */
 test('[Partner-Palette·Kriterien] die acht Haus-Töne erfüllen Boden und Farbabstand; fast weiß und blasses Grün werden verworfen', () => {
   const { V } = ladeKern();
-  const modul = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-salbei-glas-modul.json'), 'utf8')).basis;
+  const modul = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8')).basis;
   const haus = Object.fromEntries(V.SUBDEPOT_PALETTE.map((t) => [t, modul['--' + t]]));
   assert.equal(V._subdepotPartnerPaletteGueltig(haus), true, 'die Haus-Palette selbst ginge als Partner-Palette durch');
   // Bezugswert der Pastell-Tabelle vom 05.10.2026: Pfirsich zur Salbei-Leiste 12,1.

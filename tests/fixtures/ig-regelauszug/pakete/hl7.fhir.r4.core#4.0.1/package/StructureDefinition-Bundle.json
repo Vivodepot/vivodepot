@@ -1,0 +1,30 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "Bundle",
+ "url": "http://hl7.org/fhir/StructureDefinition/Bundle",
+ "kind": "resource",
+ "type": "Bundle",
+ "derivation": "specialization",
+ "snapshot": {
+  "element": [
+   {
+    "id": "Bundle",
+    "path": "Bundle",
+    "min": 0,
+    "max": "*"
+   },
+   {
+    "id": "Bundle.type",
+    "path": "Bundle.type",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "id": "Bundle.timestamp",
+    "path": "Bundle.timestamp",
+    "min": 0,
+    "max": "1"
+   }
+  ]
+ }
+}

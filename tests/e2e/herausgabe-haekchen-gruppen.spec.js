@@ -7,7 +7,7 @@
    P6 Leertaste am Gruppen-Häkchen.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 async function gesundheit(page) {
   await page.evaluate(() => {

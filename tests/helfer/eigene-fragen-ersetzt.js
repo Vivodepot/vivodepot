@@ -217,6 +217,8 @@ const EIGENE_FRAGEN_ERSETZT = Object.freeze([
 require('node:assert/strict').equal(EIGENE_FRAGEN_ERSETZT.length, 22, 'neue Ersetzung? bewusst nachziehen, mit Wort');   // 1 → 4 (31.10.2026, v997), 4 → 17 (31.10.2026, v999), 17 → 19 (31.10.2026, v1000), 19 → 22 (31.10.2026, v992)
 
 const { anfuehrungGleich } = require('../../tools/lib/anfuehrung-gleich.js');
+/* Texte sachlich 28.11.2026: der neue Wortlaut einer berichtigten Frage kann danach in der Anleitungs-Pflege noch einmal geändert sein; gehoben wird nur über die Paare (tests/helfer/texte-sachlich-heben.js). */
+const { hebeWert } = require('./texte-sachlich-heben.js');
 
 function schrittId(st) { return st && st.feld && st.feld.id; }
 // Ein Feld ist ein Pfad am Schritt: 'frage' oder 'feld.label' (die Bezeichnung trägt das Feld, nicht der Schritt).
@@ -242,7 +244,7 @@ function alteSchritteNachgefuehrt(steps, liste) {
   liste = liste || EIGENE_FRAGEN_ERSETZT;
   return (steps || []).map((st) => {
     return liste.filter((x) => x.schritt === schrittId(st) && wertAm(st, x.feld) === x.alt)
-      .reduce((neuSt, e) => mitWert(neuSt, e.feld, e.neu), st);
+      .reduce((neuSt, e) => mitWert(neuSt, e.feld, hebeWert(e.neu)), st);
   });
 }
 
@@ -254,7 +256,7 @@ function verloreneOhneErsetzte(verloren, neueSteps, liste) {
   // Eine alte Frage mit Ziffer ist gedeckt, wenn ein Schritt MIT Baustein genau sie ergibt (Frage + Ziffer). Die verlorenen
   // Werte kommen mit gleichgesetzten Anführungszeichen (tools/lib/anfuehrung-gleich.js), die Frage darum ebenso.
   return verloren.filter((w) => !steps.some((n) => n && n.bmjBaustein !== undefined && anfuehrungGleich(mitZifferImText(n).frage) === w)
-    && !liste.some((e) => e.alt === w && steps.some((st) => schrittId(st) === e.schritt && wertAm(st, e.feld) === e.neu)));
+    && !liste.some((e) => e.alt === w && steps.some((st) => schrittId(st) === e.schritt && wertAm(st, e.feld) === hebeWert(e.neu))));
 }
 
 module.exports = { EIGENE_FRAGEN_ERSETZT, alteSchritteNachgefuehrt, verloreneOhneErsetzte, zifferZurueck };

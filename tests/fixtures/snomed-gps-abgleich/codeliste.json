@@ -1,0 +1,10 @@
+{
+  "_zweck": "Erfundene Codeliste für tools/snomed-gps-abgleich.js --liste — keine echten SNOMED-Kennungen.",
+  "systemId": "fixtureAllergen",
+  "uri": "http://snomed.info/sct",
+  "quellSprache": "en",
+  "daten": [
+    { "code": "1000000001", "quellBegriff": "Erfundenes Konzept A", "anzeigeName": "Eigene Anzeige A" },
+    { "code": "1000000002", "quellBegriff": "Erfundenes Konzept B", "anzeigeName": "Eigene Anzeige B" }
+  ]
+}

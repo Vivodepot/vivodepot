@@ -5,6 +5,10 @@
       "art": "anzeige",
       "grund": "Pflegt den Index, wenn ein Bündel einen Bereich erzeugt."
     },
+    "_bereicheNichtWirksam": {
+      "art": "anzeige",
+      "grund": "Lässt eingebaute Bereiche aus, wenn ein nicht wirksames Modul der Datei lesbar gezeigt wird (Einlass nur geprüft, 29.11.2026)."
+    },
     "_bereicheVerwaisteRetten": {
       "art": "fund",
       "grund": "Verwaisungs-Rettung liest den Anzeige-Index — zu prüfen, ob ruhende Bereiche als verwaist gelten könnten."
@@ -220,6 +224,26 @@
     "einlesenErkanntZeileHTML": {
       "art": "anzeige",
       "grund": "Erkannt-Zeile beim Einlesen (U-6, 17.11.2026): liest nur die Beschriftung des Zielbereichs, zuerst aus dem Katalog; keine Daten."
+    },
+    "importierteVorlagenUebersicht": {
+      "art": "anzeige",
+      "grund": "Anzeigeregeln (28.11.2026): ordnet die Übersicht der Vorlagen nach Anlass; liest nur den Namen des Bereichs zur Anzeige, keine Daten."
+    },
+    "_dokListeChipsHTML": {
+      "art": "anzeige",
+      "grund": "Chips der Dokumentliste: nur Bereiche, die dieses Produkt zeigt, mit ihrem angezeigten Namen (01.12.2026 eingeordnet)."
+    },
+    "_dokListeDateienOhneDatensatz": {
+      "art": "anzeige",
+      "grund": "Name des Bereichs an einer losen Datei in der Dokumentliste, für Anzeige und Suche; ohne angezeigten Bereich bleibt der Name leer (01.12.2026 eingeordnet)."
+    },
+    "dokumentHinzufuegenBlattHTML": {
+      "art": "anzeige",
+      "grund": "Blatt „Dokument hinzufügen“ im geöffneten Bereich: Name und die Felder zur optionalen Verknüpfung stammen aus dem angezeigten Bereich, in dem die Person gerade arbeitet (01.12.2026 eingeordnet)."
+    },
+    "dokumenteListe": {
+      "art": "anzeige",
+      "grund": "Name des Bereichs eines Dokuments in der Dokumentliste, für Anzeige und Suche (01.12.2026 eingeordnet)."
     }
   }
 }

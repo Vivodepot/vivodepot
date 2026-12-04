@@ -165,3 +165,35 @@ test('[Häkchen·IDs] exp-haken und anfrage-haken sind zur Laufzeit je Seite ein
   assert.deepEqual(idsDoppelt(seite + ' ' + seite.match(/id="anfrage-haken-[^"]+"/)[0]), [seite.match(/id="anfrage-haken-([^"]+)"/)[0].slice(4, -1)],
     'Gegenprobe: eine zweite gleiche ID fällt auf');
 });
+
+/* [Häkchen·P4·Anfrage] Der Weg „Anfrage“ (U2-ADR-024: vorausgewählt ist nur, was der Anlass oder die Anfrage verlangt): in der
+   Anfrage-Ansicht ist jede verlangte, nicht sensible Angabe angehakt, jede sensible nicht, auch wenn die Stelle sie verlangt (keine
+   Ausnahme wie beim Arzttermin). Geprüft am gerenderten Markup der Anfrage-Ansicht. Rot-Beweis: dieselbe Prüfung gegen Markup, in dem
+   eine sensible Zeile angehakt oder eine nicht sensible abgehakt ist. */
+const anfrageZeilen = (html) => [...String(html).matchAll(/<input type="checkbox" class="export-haken anfrage-haken" id="[^"]+" data-anfrage-haken="([^"]+)"( data-sensibel="1")?( checked)?>/g)]
+  .map((m) => ({ kennung: m[1], sensibel: !!m[2], an: !!m[3] }));
+const anfrageVorauswahlRichtig = (zeilen) => zeilen.some((z) => z.sensibel) && zeilen.some((z) => !z.sensibel) && zeilen.every((z) => z.an === !z.sensibel);
+test('[Häkchen·P4·Anfrage] in der Anfrage-Ansicht ist angehakt, was die Stelle verlangt; sensible Angaben nicht', async () => {
+  const { V, document } = ladeKern();
+  await depot(V);
+  V.sektorFeldSetzen('identity', 'givenName', 'MARKE-Elena');
+  const kennungen = kennungenSensibel(V).concat(['identity.givenName']);
+  const anfrage = { modulTyp: 'anfrage', anfrageVersion: 1, von: 'Praxis am Probenweg', zweck: 'Erstaufnahme', grundlage: 'Behandlungsvertrag',
+    vorgang: 'P4-ANFRAGE-1', gestelltAm: '2026-12-01', gueltigBis: '2099-12-31', felder: kennungen.map((k) => ({ kennung: k, zweck: 'Anamnese', pflicht: true })),
+    antwort: { art: 'einmalpasswort', an: 'aufnahme@praxis.example.invalid' } };
+  const m = V.anfrageMerken(V.anfrageAusText(JSON.stringify(anfrage)), null);
+  assert.equal(m.ok, true, 'Vorbedingung: die Anfrage ist angenommen');
+  V.oeffneAnfrage(m.eintrag.id);
+  const zeilen = anfrageZeilen(document.getElementById('content').innerHTML);
+  assert.equal(zeilen.length, kennungen.length, 'Vorbedingung: je verlangter, vorhandener Angabe ein Häkchen');
+  assert.equal(zeilen.filter((z) => z.sensibel).length, Object.keys(SENSIBEL).length, 'Vorbedingung: die drei sensiblen Angaben sind als sensibel markiert');
+  assert.ok(anfrageVorauswahlRichtig(zeilen), JSON.stringify(zeilen));
+});
+test('[Häkchen·P4·Anfrage·Rot-Beweis] eine angehakte sensible oder eine abgehakte verlangte Angabe fällt auf', () => {
+  const zeile = (k, sensibel, an) => '<input type="checkbox" class="export-haken anfrage-haken" id="anfrage-haken-' + k + '" data-anfrage-haken="' + k + '"'
+    + (sensibel ? ' data-sensibel="1"' : '') + (an ? ' checked' : '') + '>';
+  assert.equal(anfrageVorauswahlRichtig(anfrageZeilen(zeile('a', true, false) + zeile('b', false, true))), true, 'Gegenprobe: richtig vorausgewählt');
+  assert.equal(anfrageVorauswahlRichtig(anfrageZeilen(zeile('a', true, true) + zeile('b', false, true))), false, 'sensibel angehakt');
+  assert.equal(anfrageVorauswahlRichtig(anfrageZeilen(zeile('a', true, false) + zeile('b', false, false))), false, 'verlangt, aber abgehakt');
+  assert.equal(anfrageVorauswahlRichtig(anfrageZeilen(zeile('b', false, true))), false, 'ohne sensible Zeile prüft der Fall nichts');
+});

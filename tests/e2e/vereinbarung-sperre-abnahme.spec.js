@@ -11,7 +11,7 @@
 const fs = require('node:fs');
 const { test, expect } = require('@playwright/test');
 const { dialogAbbrechen } = require('./durchklick-abnahme-helpers.js');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegen, ausgabeWegHerunterladen } = require('./helpers');
 
 async function mitPerson(page) {
   await oeffneApp(page);
@@ -49,7 +49,7 @@ async function antwortEinfuegen(page, entscheidung) {
 
 test('ohne Festlegung: die Weitergabe läuft wie vorher, ohne Rückfrage', async ({ page }) => {
   await mitPerson(page);
-  const [download] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-menschen'))]);
+  const [download] = await Promise.all([page.waitForEvent('download'), (async () => { await page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-menschen')); await ausgabeWegHerunterladen(page); })()]);
   expect(fs.readFileSync(await download.path(), 'utf8')).toContain('FN:Peter Nachbar');
 });
 
@@ -57,7 +57,7 @@ test('[Rot-Beweis] mit Festlegung: ohne Annahme und ohne Ja kein Auszug — auch
   await mitPerson(page);
   await page.evaluate(() => window.__vdOeffentlich.bedingungFestlegen('SD-BASE', 'PDC-AI'));
   await page.evaluate(() => { window.__vdOeffentlich.flowFormatExport('vcard-menschen'); });
-  await expect(page.locator('#modal-titel')).toHaveText('Ihre Bedingung für diese Weitergabe');
+  await expect(page.locator('#modal-titel')).toHaveText('Bedingung für diese Weitergabe');
   expect(await keinDownload(page, 1500)).toBe(true);
   await dialogAbbrechen(page);
   expect(await keinDownload(page, 1000)).toBe(true);
@@ -71,7 +71,7 @@ test('mit Festlegung: „Ohne vereinbarte Bedingung weitergeben?" — erst das J
   await page.click('#m-dritt');
   await expect(page.locator('#modal-titel')).toHaveText('Ohne vereinbarte Bedingung weitergeben?');
   expect(await keinDownload(page, 800)).toBe(true);
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#m-ok')]);
+  const [download] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#m-ok'); await ausgabeWegHerunterladen(page); })()]);
   expect(fs.readFileSync(await download.path(), 'utf8')).toContain('FN:Peter Nachbar');
   const e = await letzterEintrag(page);
   expect(e.vereinbarung.status).toBe('ohne-vereinbarung');
@@ -103,7 +103,7 @@ test('eine ungeprüfte Annahme gibt nicht von selbst frei — erst mit Ja, das P
   await antwortEinfuegen(page, 'angenommen');
   await expect(page.locator('#modal-titel')).toHaveText('Annahme nicht geprüft');
   expect(await keinDownload(page, 800)).toBe(true);
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#m-ok')]);
+  const [download] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#m-ok'); await ausgabeWegHerunterladen(page); })()]);
   expect(fs.readFileSync(await download.path(), 'utf8')).toContain('FN:Peter Nachbar');
   const e = await letzterEintrag(page);
   expect(e.vereinbarung.freigabe).toBe('person');
@@ -114,10 +114,10 @@ test('Teil C: das Bereichs-PDF trägt nach der Freigabe die Bedingung als zweite
   await oeffneApp(page);
   await depotAnlegen(page);
   await page.evaluate(() => window.__vdOeffentlich.bedingungFestlegen('SD-BASE'));
-  await page.evaluate(() => { window.__vdOeffentlich.flowBereichPdf('identity', {}); });
+  await page.evaluate(() => { window.__vdOeffentlich.flowBereichPdf('identity', { zweck: 'aufbewahren' }); });
   await felderAusfuellen(page);
   await page.click('#m-dritt');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#m-ok')]);
+  const [download] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#m-ok'); await ausgabeWegHerunterladen(page); })()]);
   const pdf = fs.readFileSync(await download.path()).toString('latin1');
   expect(pdf).toContain('(bedingung.json)');
   expect(pdf).toContain('/AFRelationship /Supplement');
@@ -129,7 +129,7 @@ test('Teil C: das Bereichs-PDF trägt nach der Freigabe die Bedingung als zweite
 test('[Rot-Beweis] Teil C: ohne Festlegung trägt dasselbe PDF keinen Bedingungs-Anhang', async ({ page }) => {
   await oeffneApp(page);
   await depotAnlegen(page);
-  const [download] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => { window.__vdOeffentlich.flowBereichPdf('identity', {}); })]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => { window.__vdOeffentlich.flowBereichPdf('identity', { zweck: 'aufbewahren' }); })]);
   const pdf = fs.readFileSync(await download.path()).toString('latin1');
   expect(pdf).not.toContain('(bedingung.json)');
   expect(pdf).toContain('/AFRelationship /Data');

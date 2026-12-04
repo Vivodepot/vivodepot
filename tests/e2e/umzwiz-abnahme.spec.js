@@ -8,7 +8,7 @@
    `verborgenWenn` bereits heute greift (KEIN Cross-Sektor-Fall, `wohnung_typ` steht im selben
    Zielbereich `wohnen`), node-getestet aber nie im echten Klickweg belegt. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, wizardStarten, datumSetzen, assistentWeiter, assistentFertig } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, wizardStarten, datumSetzen, assistentWeiter, assistentFertig } = require('./helpers');
 
 test('umzwiz: voller Klickweg, Mietverhältnis-Schritte sichtbar ohne wohnung_typ', async ({ page }) => {
   await oeffneApp(page);
@@ -39,7 +39,12 @@ test('umzwiz: voller Klickweg, Mietverhältnis-Schritte sichtbar ohne wohnung_ty
   await expect(page.locator('#content')).toContainText('Mietverhältnis');
   await page.fill('#content [data-edit="tenancyTerminationHandover"]', 'alte Wohnung zum 30.09. gekündigt; Übergabe mit Protokoll');
   await assistentWeiter(page);
-  await expect(page.locator('#content')).toContainText('gekündigt');
+  // Seitenform (U-AS): die Kündigung steht in der Zeile des Mietverhältnisses, die Zeile zählt als vorhanden,
+  // und der Kündigungstermin steht als eigene Zeile darunter.
+  const mietZeile = page.locator('#content .wizard-zeile', { has: page.locator('[data-edit="tenancyTerminationHandover"]') });
+  await expect(mietZeile.locator('[data-edit="tenancyTerminationHandover"]')).toHaveValue(/gekündigt/);
+  await expect(mietZeile.locator('.haken')).toHaveClass(/\bja\b/);
+  await expect(page.locator('#content .wizard-zeile', { has: page.locator('[data-edit="noticeDate"]') })).toHaveCount(1);
   await datumSetzen(page, '#content [data-edit="noticeDate"]', '2026-09-30');
   await assistentWeiter(page);
   await datumSetzen(page, '#content [data-edit="moveOutDate"]', '2026-10-01');
@@ -94,8 +99,10 @@ test('umzwiz: mit wohnung_typ=eigentum bleiben Mietverhältnis-Schritte verborge
   await assistentWeiter(page);
 
   // Der Beleg: auf der Seite fehlen Mietverhältnis UND Kündigungstermin, der Auszugstermin steht da —
-  // beide `verborgenWenn`-Schritte sind wirklich weg, nicht nur leer.
+  // beide `verborgenWenn`-Schritte sind wirklich weg, nicht nur leer. Geprüft am Feld, nicht am Wortlaut der Frage.
   await expect(page.locator('#content')).not.toContainText('Mietverhältnis');
-  await expect(page.locator('#content')).toContainText('Wann ziehen Sie aus');
+  await expect(page.locator('#content [data-edit="tenancyTerminationHandover"]')).toHaveCount(0);
+  await expect(page.locator('#content .wizard-zeile', { has: page.locator('[data-edit="noticeDate"]') })).toHaveCount(0);
+  await expect(page.locator('#content .wizard-zeile', { has: page.locator('[data-edit="moveOutDate"]') })).toHaveCount(1);
   await page.screenshot({ path: 'tests/e2e/.artifacts/umzwiz-3-eigentum-verborgen.png', fullPage: true }).catch(() => {});
 });

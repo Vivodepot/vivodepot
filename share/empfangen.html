@@ -21,38 +21,38 @@
 <title>Vivodepot — Freigabe abholen / retrieve a shared document</title>
 <link rel="stylesheet" href="empfangen.css">
 </head>
-<body>
+<body class="vd-formate">
 
 <div class="sprachwahl" role="group" aria-label="Sprache / Language">
-  <button type="button" id="sprache-de" aria-pressed="true">Deutsch</button>
-  <button type="button" id="sprache-en" aria-pressed="false">English</button>
+  <button type="button" class="vd-knopf--haupt" id="sprache-de" aria-pressed="true">Deutsch</button>
+  <button type="button" class="vd-knopf--neben" id="sprache-en" aria-pressed="false">English</button>
 </div>
 
-<h1 data-t="titel">Freigabe abholen</h1>
+<h1 class="vd-h1" data-t="titel">Freigabe abholen</h1>
 
 <!-- Auftragsmodus: nur sichtbar, wenn Vivodepot diese Seite geöffnet und einen Auftrag geschickt hat (empfangen.js). -->
-<div class="kasten" id="auftrag" hidden>
+<div class="vd-karte" id="auftrag" hidden>
   <p data-t="auftrag-text">Abholauftrag: Den Schlüssel behält die Anwendung, die diese Seite geöffnet hat. Diese Seite holt nur die verschlüsselte Datei und gibt sie zurück.</p>
   <dl id="auftrag-liste"></dl>
-  <button id="auftrag-knopf" data-t="auftrag-knopf">Abholen und zurückgeben</button>
-  <p id="auftrag-fehler" class="fehler" role="status"></p>
-  <button id="auftrag-datei-knopf" data-t="auftrag-datei-knopf" hidden>Verschlüsselte Datei speichern (.jwe)</button>
+  <button class="vd-knopf--haupt" id="auftrag-knopf" data-t="auftrag-knopf">Abholen und zurückgeben</button>
+  <p id="auftrag-fehler" class="vd-fehler" role="status"></p>
+  <button class="vd-knopf--haupt" id="auftrag-datei-knopf" data-t="auftrag-datei-knopf" hidden>Verschlüsselte Datei speichern (.jwe)</button>
 </div>
 
 
-<p class="hinweis" data-t="einleitung">
+<p class="vd-hinweis" data-t="einleitung">
   Hat Ihnen jemand einen Freigabe-Link geschickt — eine Praxis, ein Labor, ein Krankenhaus —,
   dann holt diese Seite das Dokument ab und entschlüsselt es auf Ihrem Gerät. Danach speichern
   Sie es und lesen es in Vivodepot ein. Diese Seite ist NICHT Teil der Vivodepot-App; die App
   selbst macht zu keinem Zeitpunkt einen Netzaufruf.
 </p>
 
-<p class="hinweis" data-t="schluessel-hinweis">
+<p class="vd-hinweis" data-t="schluessel-hinweis">
   Der Schlüssel steckt im Link und bleibt auf Ihrem Gerät. Weder der Server, der die Datei
   ausliefert, noch Vivodepot bekommt ihn zu sehen.
 </p>
 
-<p class="hinweis" data-t="nicht-klicken">
+<p class="vd-hinweis" data-t="nicht-klicken">
   <strong>Kommt der Link als anklickbare Adresse: bitte nicht anklicken, sondern kopieren und
   hier einfügen.</strong> Ein Klick öffnet unter Umständen den Betrachter des Absenders, und der
   ruft die Freigabe sofort ab — dann ist sie verbraucht, bevor Sie sie hier haben.
@@ -60,24 +60,24 @@
 
 <!-- Schritt 1: rein lokal. Es wird NICHTS abgerufen, solange der Knopf unten nicht gedrückt
      ist. Diese Trennung ist der ganze Zweck des zweistufigen Aufbaus — s. Warnkasten. -->
-<div class="kasten">
-  <label for="link-eingabe" data-t="link-label">Freigabe-Link (beginnt mit <code>shlink:/</code>):</label>
-  <textarea id="link-eingabe" rows="4" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-  <button id="pruefen-knopf" data-t="pruefen-knopf">Link prüfen</button>
-  <p id="fehler-text" class="fehler" role="alert"></p>
+<div class="vd-karte">
+  <label class="vd-beschriftung" for="link-eingabe" data-t="link-label">Freigabe-Link (beginnt mit <code>shlink:/</code>):</label>
+  <textarea class="vd-feld--mehrzeilig" id="link-eingabe" rows="4" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+  <button class="vd-knopf--haupt" id="pruefen-knopf" data-t="pruefen-knopf">Link prüfen</button>
+  <p id="fehler-text" class="vd-fehler" role="alert"></p>
 </div>
 
 <!-- Schritt 2: erst was drinsteht, dann die Warnung, dann der Abruf. -->
-<div class="kasten" id="befund" hidden>
+<div class="vd-karte" id="befund" hidden>
   <p data-t="befund-text">Der Link ist lesbar. Das steht darin:</p>
   <dl id="befund-liste"></dl>
 
-  <p class="hinweis" data-t="warnung-einmal">
+  <p class="vd-hinweis" data-t="warnung-einmal">
     <strong>Bitte einmal lesen, bevor Sie abrufen.</strong>
     Eine Freigabe gilt für genau einen Abruf. Danach ist der Link tot — auch für Sie.
     Speichern Sie das Dokument also, sobald es da ist.
   </p>
-  <p class="hinweis" data-t="warnung-cors">
+  <p class="vd-hinweis" data-t="warnung-cors">
     Es kann sein, dass der fremde Server den Abruf aus einem Browser nicht erlaubt. Dann
     erscheint hier ein Fehler, obwohl der Server die Datei möglicherweise schon herausgegeben
     hat — die Freigabe wäre dann verbraucht. Das liegt an der Gegenstelle und lässt sich von
@@ -87,37 +87,37 @@
   <!-- Nur sichtbar, wenn der Link das `P`-Flag trägt. Die Absenderin teilt den Passcode
        getrennt vom Link mit — genau das ist sein Zweck. -->
   <div id="passcode-feld" hidden>
-    <label for="passcode-eingabe" data-t="passcode-label">Passcode (dieser Link verlangt einen — die Absenderin hat ihn separat mitgeteilt):</label>
-    <input type="text" id="passcode-eingabe" autocomplete="off" spellcheck="false" autocapitalize="characters">
+    <label class="vd-beschriftung" for="passcode-eingabe" data-t="passcode-label">Passcode (dieser Link verlangt einen — die Absenderin hat ihn separat mitgeteilt):</label>
+    <input type="text" class="vd-feld" id="passcode-eingabe" autocomplete="off" spellcheck="false" autocapitalize="characters">
   </div>
 
-  <button id="abrufen-knopf" data-t="abrufen-knopf">Jetzt abrufen und entschlüsseln</button>
+  <button class="vd-knopf--haupt" id="abrufen-knopf" data-t="abrufen-knopf">Jetzt abrufen und entschlüsseln</button>
 </div>
 
 <!-- Was der fremde Server geantwortet hat, sichtbar gemacht: die Bürgerin sieht, woher ihre
      Datei kommt. Beim Direkt-Weg (U-Flag) bleibt der Kasten leer — dort gibt es kein
      Verzeichnis, die Datei liegt unmittelbar hinter der Adresse. -->
-<div class="kasten" id="manifest-kasten" hidden>
-  <p class="hinweis" data-t="manifest-text-hinweis">Was die Gegenstelle auf Ihren Abruf geantwortet hat — das Verzeichnis der freigegebenen Datei:</p>
-  <pre id="manifest-text"></pre>
-  <button id="manifest-knopf" data-t="manifest-knopf">Manifest speichern</button>
+<div class="vd-karte" id="manifest-kasten" hidden>
+  <p class="vd-hinweis" data-t="manifest-text-hinweis">Was die Gegenstelle auf Ihren Abruf geantwortet hat — das Verzeichnis der freigegebenen Datei:</p>
+  <pre class="vd-feld--mehrzeilig" id="manifest-text"></pre>
+  <button class="vd-knopf--haupt" id="manifest-knopf" data-t="manifest-knopf">Manifest speichern</button>
 </div>
 
 <!-- Schritt 3: das Ergebnis, und der Weg ins Depot. -->
-<div class="kasten" id="abgeholt" hidden>
+<div class="vd-karte" id="abgeholt" hidden>
   <p data-t="abgeholt-text">Abgeholt und entschlüsselt. Das Dokument liegt jetzt in diesem Browser-Fenster — sonst nirgends.</p>
   <dl id="abgeholt-liste"></dl>
-  <button id="speichern-knopf" data-t="speichern-knopf">Dokument speichern</button>
-  <p class="hinweis" data-t="import-hinweis">
+  <button class="vd-knopf--haupt" id="speichern-knopf" data-t="speichern-knopf">Dokument speichern</button>
+  <p class="vd-hinweis" data-t="import-hinweis">
     Danach in Vivodepot öffnen: <em>Daten einlesen</em> → die gespeicherte Datei wählen. Der
     Befund wird als Original in Ihrer Mappe abgelegt, unverändert.
   </p>
-  <p class="hinweis" data-t="formate-hinweis">
+  <p class="vd-hinweis" data-t="formate-hinweis">
     Als Original in Ihre Mappe übernimmt Vivodepot drei Dokumentarten: <strong>Laborbefund</strong>, <strong>Entlassbrief</strong> und <strong>Patientenkurzakte</strong>. Alles andere können Sie hier trotzdem abholen und speichern — die Datei gehört dann Ihnen, unabhängig davon, ob Vivodepot sie ablegt.
   </p>
 </div>
 
-<p class="hinweis"><a href="https://vivodepot.de/impressum.html" rel="noreferrer noopener">Impressum</a> (legal notice) · <a href="https://vivodepot.de/datenschutz.html" rel="noreferrer noopener">Datenschutz</a> (privacy)</p>
+<p class="vd-hinweis"><a href="https://vivodepot.de/impressum.html" rel="noreferrer noopener">Impressum</a> (legal notice) · <a href="https://vivodepot.de/datenschutz.html" rel="noreferrer noopener">Datenschutz</a> (privacy)</p>
 
 <script src="empfangen.js"></script>
 </body>

@@ -160,13 +160,17 @@ test('[Negativprobe] ein neuer Bundle-Erzeuger ohne Eintrag wird gefunden, ein B
   assert.deepEqual(unbekannteErzeuger(bundleErzeuger(KERN_TEXT)), [], 'Vorbedingung: ohne Pflanzung kein Fund');
 });
 
-test('[Herkunft·Felder] IPS: recorder/asserter/informationSource/source/performer zeigen auf die Person, delegiert auf die Vertretung', async () => {
+// Die Herkunftsfelder nennen, wer eingetragen hat (Stempel des Felds), nicht wer exportiert (Befund
+// IPS-HERKUNFT-EXPORTEUR-STATT-STEMPEL, 13.11.2026). Das Beispieldepot hat die Person selbst gefüllt: auch wenn eine Vertretung
+// exportiert, zeigen die Felder auf den Patient. Den Fall „unter Vollmacht eingetragen“ prüft tests/ips-herkunft-stempel.test.js.
+test('[Herkunft·Felder] IPS: recorder/asserter/informationSource/source/performer zeigen auf die Person, die eingetragen hat, auch wenn die Vertretung exportiert', async () => {
   const V = await depot();
   const FELDER = V.IPS_HERKUNFT_FELDER;
   assert.ok(FELDER && Object.keys(FELDER).length > 0, 'Positivkontrolle: die Feldliste ist sichtbar');
-  for (const [weg, typ] of [['IPS selbst', 'Patient'], ['IPS delegiert', 'RelatedPerson']]) {
+  for (const weg of ['IPS selbst', 'IPS delegiert']) {
     const b = WEGE[weg](V)[0];
-    const ziel = (typ === 'Patient') ? b.entry.find((e) => e.resource.resourceType === 'Patient').fullUrl : b.entry[0].resource.author[0].reference;
+    const ziel = b.entry.find((e) => e.resource.resourceType === 'Patient').fullUrl;
+    if (weg === 'IPS delegiert') assert.notEqual(b.entry[0].resource.author[0].reference, ziel, 'Vorbedingung: die Vertretung ist Autorin der Zusammenstellung');
     let geprueft = 0;
     for (const { resource: r } of b.entry) {
       for (const feld of (FELDER[r.resourceType] || [])) {

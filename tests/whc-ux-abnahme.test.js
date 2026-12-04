@@ -28,7 +28,8 @@ test('[WHC·UX·2] der Hinweis unter dem Kontrollfeld sagt, was fehlt: leer, noc
   const { V } = ladeKern();
   const code = V.whcCodeErzeugen();
   const g = V.whcCodeGruppiert(code);
-  assert.match(V.STRINGS.whcKontrolleLabel, /Abschreibfehler jetzt, nicht erst im Notfall/);
+  // Wortlaut seit Texte sachlich (28.11.2026); der Satz steht ganz da, nicht nur ein Teil.
+  assert.equal(V.STRINGS.whcKontrolleLabel, 'Zur Kontrolle einmal abtippen.');
   assert.equal(V.whcKontrolleHinweis('', code), V.STRINGS.whcKontrolleFehlt);
   assert.equal(V.whcKontrolleHinweis(g.slice(0, 9), code), V.STRINGS.whcKontrolleTeil.replace('{n}', '20'), 'acht Zeichen getippt, zwanzig fehlen');
   const falsch = code.slice(0, -1) + (code.endsWith('0') ? '1' : '0');

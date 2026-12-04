@@ -108,7 +108,7 @@ test('[A352·Melder] der ausgelieferte Anker trägt die Kennungs-Form, die die Z
     'Der kid des ausgelieferten Ankers hat nicht die Form Rolle-Fassung + TTMMJJJJ: ' + kid);
 });
 
-test('[A352·Rot-Beweis] ein fremder Anker lässt genau diese Probe rot werden', async () => {
+test('[Negativprobe] [A352·Rot-Beweis] ein fremder Anker lässt genau diese Probe rot werden', async () => {
   /* Ohne diesen Beleg wäre der grüne Lauf oben von einer Probe, die gar nichts
      tut, nicht zu unterscheiden. Gefahren wird der Fall, der beim halben Wechsel
      eintritt: die Zertifikate bleiben, der Anker ist ein anderer. */
@@ -141,19 +141,33 @@ test('[A352·Gegenprobe] derselbe Lauf mit dem ECHTEN Anker liefert wieder alle 
   assert.equal(geprueft.size, 4);
 });
 
+// Diskriminante der Zuordnung: jede signierte Vorlage findet über _basisCertFuer ein Zertifikat, und jedes eingebettete
+// Zertifikat prüft mindestens eine Vorlage. Seit dem Vorlagen-Zertifikat „vivodepot“ (U2-ADR-040, Nachtrag 07.11.2026)
+// wählt _basisCertFuer das Zertifikat, nicht mehr das Feld behoerde allein.
+function zuordnungsLuecken(V) {
+  const certs = V.STANDARD_VORLAGEN_CERTS || {};
+  const mitJws = (V.STANDARD_VORLAGEN || []).filter((v) => v && v.templateJws && v.behoerde);
+  const luecken = mitJws.filter((v) => !V._basisCertFuer(certs, v)).map((v) => 'ohne Zertifikat: ' + v.id + ' (' + v.behoerde + ')');
+  const genutzt = new Set(mitJws.map((v) => V._basisCertFuer(certs, v)));
+  for (const k of Object.keys(certs)) if (!genutzt.has(certs[k])) luecken.push('Zertifikat ohne Vorlage: ' + k);
+  return luecken;
+}
+
+const KOPPLUNG = { PROBEN: [
+  { fuer: '[A352] die Zahl der Vorlagen mit Signatur und die Zahl der Zertifikate passen zusammen', diskriminante: zuordnungsLuecken },
+] };
+void KOPPLUNG;
+
 test('[A352] die Zahl der Vorlagen mit Signatur und die Zahl der Zertifikate passen zusammen', async () => {
   /* Der stille Ausfall, den `basisVorlagenVerifizieren` selbst zulässt: fehlt zu
-     einer Vorlage das Zertifikat ihrer Behörde, wird sie mit `continue`
-     übersprungen — ohne Fehler, ohne Zähler. Beim Ankerwechsel ist genau das der
-     Handgriff, den man vergisst. */
+     einer Vorlage ihr Zertifikat, wird sie mit `continue` übersprungen — ohne
+     Fehler, ohne Zähler. Beim Ankerwechsel ist genau das der Handgriff, den man vergisst. */
   const { V } = ladeKern();
   const mitJws = (V.STANDARD_VORLAGEN || []).filter((v) => v && v.templateJws && v.behoerde);
   assert.equal(mitJws.length, 4, 'vier Vorlagen tragen eine Signatur');
-  const behoerden = [...new Set(mitJws.map((v) => v.behoerde))].sort();
-  const certs = Object.keys(V.STANDARD_VORLAGEN_CERTS || {}).sort();
-  assert.deepEqual(behoerden, certs,
-    'Zu jeder signierten Vorlage muss ein Zertifikat ihrer Behörde vorliegen — sonst wird sie '
-    + 'still übersprungen.\nBehörden: ' + behoerden.join(', ') + '\nZertifikate: ' + certs.join(', '));
+  assert.deepEqual(zuordnungsLuecken(V), [],
+    'Zu jeder signierten Vorlage muss ein Zertifikat vorliegen, und kein Zertifikat steht ohne Vorlage.\nZertifikate: '
+    + Object.keys(V.STANDARD_VORLAGEN_CERTS || {}).sort().join(', '));
 });
 
 test('[A352·Stolperdraht] der Boot-Lauf füllt das Set — wer mit injiziertem Anker misst, muss leeren', async () => {

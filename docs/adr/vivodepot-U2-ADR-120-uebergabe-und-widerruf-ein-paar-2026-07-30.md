@@ -101,3 +101,18 @@ Ein zweiter ADR zu Beteiligungsbedingungen bei Datennutzungs-Vorhaben ist vorber
 
 **Umsetzung:** `data.uebergabeProtokoll[]`, additiver Schema-Bump 44→45, Schreibpunkte an allen fünf geprüften Exportwegen, manueller Nachtrag, spurloses Löschen mit Vorab-Hinweis, Rücknahme-Weg am Eintrag ohne eigenen Menüpunkt, Wahrhaftigkeits-Hinweis vor Widerruf-Erzeugung, druck- und maschinenlesbares Widerruf-Artefakt (PDF + QR), Wortwahl nach ePA-Begriffsmodell. Alle acht Abnahmen aus diesem ADR einzeln gemessen und grün (siehe `docs/ARBEITSLISTE-v1.md`, Posten B20/B21). Kein Netzverkehr, additiv, keine Migration gebrochen (Kette 19→45 verlustfrei).
 
+## Nachtrag 02.11.2026 — Freigabe zurücknehmen am Eintrag
+
+Gibt die Ablage einen Lösch-Code zurück (U2-ADR-183, Nachtrag 02.11.2026), steht er am Übergabe-Eintrag als
+`ablage: { host, loesch, ergebnis? }`. Damit der Code nicht verloren geht, **entsteht der Eintrag in diesem Fall immer**:
+Die Angaben bleiben freiwillig, der Eintrag ist technisch. Ohne Angaben ist er als „automatisch angelegt" erkennbar,
+lässt sich ergänzen (`uebergabeAngabenErgaenzen`) und spurlos löschen; mit ihm verfällt der Code. Die Lösch-Warnung sagt das.
+
+Am Eintrag steht der Knopf „Freigabe zurücknehmen" neben „Zurücknehmen" (Widerruf). Der Kern erfährt nicht, was auf dem
+Host geschah. Die Bürgerin vermerkt es selbst: „Zurückgenommen", oder „Stelle hatte schon abgerufen". Der zweite Vermerk
+führt in den Widerruf dieses Eintrags (Punkt 5 oben gilt unverändert: die Kopie bei der Stelle lässt sich nicht zurückholen).
+
+**Keine Schemastufe.** `ablage` ist optional und wird beim Lesen geprüft (`uebergabeAblageLesen`): Was die Prüfung nicht
+besteht, zeigt keinen Knopf und bleibt sonst unberührt. Schreibt eine ältere Fassung den Eintrag ohne das Feld zurück,
+bleibt er lesbar, und der Widerruf-Weg steht. Probe: `tests/freigabe-zuruecknehmen.test.js` (P5, P7).
+

@@ -10,7 +10,7 @@
    Wirkt nur, wenn die Datei selbst gestartet wurde (require.main === module); als Bibliothek geladen tut es nichts.
    Bekannt sind die Schalter, die als Zeichenkette '--name' im Quelltext der Datei stehen — keine zweite Liste, die
    veralten kann. `--help`/`-h`: Kopfkommentar ausgeben, Exit 0. Unbekannter Schalter: Meldung und Kopfkommentar,
-   Exit 2. Werte hinter einem Schalter (`--ausgabe pfad`) sind keine Schalter und werden nicht geprüft. */
+   Exit 2. Werte hinter einem Schalter (`--ausgabe pfad`) sind keine Schalter und werden nicht geprüft, ebenso nichts hinter `--`. */
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -38,7 +38,10 @@ function schalterUrteil(argv, quelltext) {
   if (argv.some((a) => PASSPHRASE_IM_ARGV.test(a))) return { art: 'passphrase' };
   if (argv.includes('--help') || argv.includes('-h')) return { art: 'hilfe' };
   const bekannt = bekannteSchalter(quelltext);
-  const unbekannt = argv.filter((a) => a.startsWith('--') && !bekannt.has(a.split('=')[0]));
+  // Hinter `--` stehen Operanden (Dateien), keine Schalter (02.12.2026, air-vorpruefung --klein -- <dateien>).
+  const ende = argv.indexOf('--');
+  const schalter = ende === -1 ? argv : argv.slice(0, ende);
+  const unbekannt = schalter.filter((a) => a.startsWith('--') && !bekannt.has(a.split('=')[0]));
   return unbekannt.length ? { art: 'unbekannt', unbekannt } : { art: 'weiter' };
 }
 

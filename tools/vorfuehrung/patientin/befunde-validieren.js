@@ -27,11 +27,13 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
+const { pruefmodulPaket } = require('../../lib/pruefmodul-paket.js');   // die Fassung steht im Prüfmodul (Neuschnitt FHIR-Prüfer, Schritt 0)
+
 const HIER = __dirname;
 const FAELLE = [
-  { datei: 'laborbefund-ca125.json', ig: 'hl7.fhir.eu.laboratory#2.0.0', profil: 'Bundle-eu-lab', vorbehalt: null },
-  { datei: 'entlassbrief.json', ig: 'hl7.fhir.eu.hdr#0.1.0-ballot', profil: 'bundle-eu-hdr',
-    vorbehalt: 'hl7.fhir.eu.hdr liegt nur als 0.1.0-ballot vor — Meldungen können am fertigen Standard anders ausfallen.' },
+  { datei: 'laborbefund-hba1c.json', ig: pruefmodulPaket('hl7.fhir.eu.laboratory'), profil: 'Bundle-eu-lab', vorbehalt: null },
+  { datei: 'entlassbrief.json', ig: pruefmodulPaket('hl7.fhir.eu.hdr'), profil: 'bundle-eu-hdr',
+    vorbehalt: 'hl7.fhir.eu.hdr liegt nur als Ballot-Fassung vor — Meldungen können am fertigen Standard anders ausfallen.' },
 ];
 
 function arg(name) {

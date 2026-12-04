@@ -247,7 +247,7 @@ function dokTitelOhneKennung(V, de, amtlich) {
    die Feldauswahl (`feldInputHTML`, case 'auswahl') liest `optionen[].label` aus SEKTOREN, darum läuft der Bestand ganz ab.
    Ein Eintrag mit Daten der Person (Namen, Dateien) entsteht hier nicht, weil das Depot dafür leer ist. */
 const AUSWAHL_BAUER = ['beziehung', 'vertretungsGrundlage', 'rhythmus', 'institutionsArt', 'instrument', 'platzhalter',
-  'jaNein', 'bankvollmacht', 'bedingung', 'feld'];
+  'jaNein', 'bankvollmacht', 'bedingung', 'mappeBereich', 'feld', 'sterbefallGeschlecht'];
 
 const ENTITAET = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 function optionenAusHtml(h) {
@@ -285,11 +285,20 @@ function sammeln(V) {
   V._beziehungsAuswahlFuellen({ appendChild: (o) => sel.push({ wert: o.value, text: o.textContent }) }, '');
   nimm('beziehung', sel);
   nimm('vertretungsGrundlage', optionenAusHtml(V.vertretungsGrundlageOptionenHTML('')));
+  // Die Wahl der Grundlage an der geöffneten Karte eines Sub-Depots (_grundlageAuswahlFuellen, baut über createElement).
+  if (typeof V._grundlageAuswahlFuellen === 'function') {
+    const karte = [];
+    V._grundlageAuswahlFuellen({ appendChild: (o) => karte.push({ wert: o.value, text: o.textContent }) }, {});
+    nimm('grundlageKarte', karte);
+  }
   nimm('rhythmus', optionenAusHtml(V._dokumentRhythmusOptionenHTML(0)));
   nimm('institutionsArt', V.institutionsArtenAlle().map((o) => ({ wert: o.wert, text: o.label })));
   nimm('instrument', V.instrumentZeileOptionen().map((o) => ({ wert: o.wert, text: o.label })));
   nimm('platzhalter', optionenAusHtml(V._auswahlPlatzhalterHTML(true) + V._auswahlEntfernenHTML(false)).map((o, i) => ({ wert: 'platz' + i, text: o.text })));
   nimm('jaNein', V._jaNeinOptionen().map((o) => ({ wert: o.wert, text: o.label })));
+  // Die Wahl des Registereintrags in der Antwort auf eine Sterbefall-Anfrage (Depot ohne Eintrag → Wahl der vier Werte).
+  const sterbefall = V.sterbefallGeschlechtModell({ felder: [{ kennung: 'identity.gender' }], antwort: { format: 'xpersonenstand-sterbefall' } });
+  if (sterbefall) nimm('sterbefallGeschlecht', optionenAusHtml(V.sterbefallGeschlechtKopfHTML(sterbefall)));
   const d = V.getData();
   d.sektoren = d.sektoren || {};
   const vorher = d.sektoren.advanceCare;
@@ -297,6 +306,15 @@ function sammeln(V) {
   try { nimm('bankvollmacht', V.bankvollmachtVorschlag().map((o) => ({ wert: o.id, text: o.name }))); }
   finally { if (vorher === undefined) delete d.sektoren.advanceCare; else d.sektoren.advanceCare = vorher; }
   nimm('bedingung', ((V.bedingungskatalog() || {}).eintraege || []).map((e) => ({ wert: e.kennung, text: e.kennung })));
+  nimm('mappeBereich', optionenAusHtml(V._mappeBereichAuswahlHTML(0)));   // Bereich je Zeile im Dialog „Dokumente ablegen“ (Mappe M1)
+  // Die Auswahl einer Unterangabe am Chip (Stand, Sicherheit; _chipFelderVerdrahten), Optionen aus dem Template (Schema 109).
+  if (typeof V.chipAngabenDef === 'function') {
+    for (const [sektor, feld] of [['health', 'allergiesMedicationFoodOther'], ['health', 'chronicConditionsDiagnoses']]) {
+      for (const a of V.chipAngabenDef(sektor, feld)) {
+        if (a && a.typ === 'auswahl') nimm('chipAngabe:' + feld + '.' + a.id, (a.optionen || []).map((o) => ({ wert: o.wert, text: o.label })));
+      }
+    }
+  }
   for (const f of feldOptionen(V.bereicheAlle())) raus.push(f);
   return raus;
 }
@@ -317,7 +335,7 @@ function teilDVergleichen(de, en, ausnahmen) {
       const k = s.stelle + '|' + o.wert;
       if (!enMap.has(k)) { fehlt.push({ stelle: s.stelle, wert: o.wert, de: o.text }); continue; }
       if (enMap.get(k) !== o.text || !WORT.test(o.text) || CODE.test(o.text)) continue;
-      if (ausnahmen.has(k)) { ausgenommen.push(k); continue; }
+      if (ausnahmen.has(k) || ausnahmen.has(s.stelle + '|*')) { ausgenommen.push(k); continue; }   // `*`: die ganze Stelle (Grund im Eintrag)
       funde.push({ stelle: s.stelle, wert: o.wert, text: o.text });
     }
   }
@@ -350,7 +368,8 @@ async function teilDAmKern(wurzel) {
   await V.depotAnlegen('sprachluecken-teil-d-2026!');
   V.betreteApp();
   const de = sammeln(V);
-  const r = V.modulEinlassen(JSON.stringify(V.TEXTSATZ_EN_QUELLE));
+  // Seit 29.11.2026 (Einlass nur geprüft) nur mit geprüfter Herkunft; die Messung simuliert sie (drittes Argument).
+  const r = V.modulEinlassen(JSON.stringify(V.TEXTSATZ_EN_QUELLE), undefined, 'messung/sprachluecken');
   if (!r || !r.angenommen) throw new Error('englischer Satz nicht angenommen: ' + ((r && r.grund) || ''));
   V._textsatzModuleAusDepotAnmelden(V.getData());
   V.getData().textsprache = 'en';

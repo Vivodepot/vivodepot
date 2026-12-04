@@ -40,6 +40,7 @@
       einzige dynamische Injektion (Brief-Anbindung) arbeitet ohnehin auf
       einer `.slice()`-Kopie, nie auf `si.bloecke` selbst.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -130,11 +131,11 @@ test('[Prüfer·rot] ein eigenes Feld ({feld:{…}}) in bloecke bei der ANMELDUN
   assert.ok(g.verworfene.some((v) => v.id === 'x-eigen' && v.grund === 'bloecke'));
 });
 
-test('[Anmeldung] eingelassen wirkt: die Situation steht in der Liste und im Nachschlage-Index', () => {
+test('[Anmeldung] eingelassen wirkt: die Situation steht in der Liste und im Nachschlage-Index', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
   V.setData(d);
-  const r = V.modulEinlassen(JSON.stringify(NOTFALL_MODUL), d);
+  const r = (await einlassenSigniert(V, JSON.stringify(NOTFALL_MODUL), d));
   assert.equal(r.angenommen, true, 'Grund bei Ablehnung: ' + r.grund);
   assert.equal(r.typ, 'situation');
   assert.equal(r.ungeprueft, true, 'ein eingelassenes Modul zertifiziert niemanden (U2-ADR-145)');

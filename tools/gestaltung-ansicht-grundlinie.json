@@ -1,12 +1,12 @@
 {
  "zweck": "Wächter „Ansicht“: je gerenderter Ansicht die Zahl der sichtbaren Elemente ohne Baustein (data-baustein am Element oder an einem Vorfahren). Darf nur sinken. Erhoben mit dem ersten Baustein: node tools/gestaltung-ansicht.js --grundlinie-schreiben --messung test-results/gestaltung-ansicht-messung.json",
  "zahlen": {
-  "bereich-gesundheit": 82,
-  "bereich-identitaet": 101,
+  "bereich-gesundheit": 59,
+  "bereich-identitaet": 69,
   "meine-dokumente-leer": 20,
   "prueftermine-leer": 13,
   "sub-depots-leer": 27,
-  "uebersicht": 101,
+  "uebersicht": 69,
   "willkommen": 32
  }
 }

@@ -42,38 +42,11 @@
                 },
                 {
                   "wert": "einzel_befreit",
-                  "label": "Einzelvertretungsberechtigt, befreit von §181 BGB"
+                  "label": "Allein vertretungsberechtigt, darf Geschäfte mit sich selbst oder zugleich als Vertreter Dritter abschließen (§ 181 BGB)"
                 },
                 {
                   "wert": "gesamt_befreit",
-                  "label": "Gesamtvertretungsberechtigt, befreit von §181 BGB"
-                }
-              ]
-            },
-            {
-              "id": "tpl_zustaendiges_registergericht",
-              "typ": "text",
-              "label": "Zuständiges Registergericht"
-            },
-            {
-              "id": "tpl_registernummer",
-              "typ": "text",
-              "label": "Registernummer"
-            },
-            {
-              "id": "tpl_weitere_geschaeftsfuehrer_vorstaende",
-              "typ": "liste",
-              "label": "Weitere Geschäftsführer/Vorstände",
-              "unterFelder": [
-                {
-                  "id": "tpl_name",
-                  "typ": "text",
-                  "label": "Name"
-                },
-                {
-                  "id": "tpl_erreichbarkeit",
-                  "typ": "text",
-                  "label": "Erreichbarkeit"
+                  "label": "Gemeinsam vertretungsberechtigt, darf Geschäfte mit sich selbst oder zugleich als Vertreter Dritter abschließen (§ 181 BGB)"
                 }
               ]
             },
@@ -95,7 +68,7 @@
                 {
                   "id": "tpl_urkunde_liegt_bei",
                   "typ": "text",
-                  "label": "Urkunde liegt bei"
+                  "label": "Ort der Urkunde"
                 },
                 {
                   "id": "tpl_beschraenkung",
@@ -127,14 +100,9 @@
                 {
                   "id": "tpl_urkunde_liegt_bei",
                   "typ": "text",
-                  "label": "Urkunde liegt bei"
+                  "label": "Ort der Urkunde"
                 }
               ]
-            },
-            {
-              "id": "tpl_vorsorgevollmacht_privat_ablageort",
-              "typ": "text",
-              "label": "Vorsorgevollmacht privat — Ablageort"
             },
             {
               "id": "tpl_unternehmervollmacht",
@@ -154,7 +122,7 @@
                 {
                   "id": "tpl_verwahrort",
                   "typ": "text",
-                  "label": "Verwahrort"
+                  "label": "Ort der Vollmacht"
                 }
               ]
             },
@@ -176,24 +144,7 @@
                 {
                   "id": "tpl_urkunde_liegt_bei",
                   "typ": "text",
-                  "label": "Urkunde liegt bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_benannte_person_wunsch_keine_bestellung",
-              "typ": "liste",
-              "label": "Benannte Person (Wunsch, keine Bestellung)",
-              "unterFelder": [
-                {
-                  "id": "tpl_name",
-                  "typ": "text",
-                  "label": "Name"
-                },
-                {
-                  "id": "tpl_erreichbarkeit",
-                  "typ": "text",
-                  "label": "Erreichbarkeit"
+                  "label": "Ort der Urkunde"
                 }
               ]
             },
@@ -206,7 +157,7 @@
             {
               "id": "tpl_exemption_from_self_dealing",
               "typ": "auswahl",
-              "label": "Befreiung vom Insichgeschäft",
+              "label": "Befreiung vom Verbot, Geschäfte mit sich selbst oder zugleich als Vertreter Dritter abzuschließen (§ 181 BGB)",
               "hint": "Darf jemand Geschäfte mit sich selbst oder zugleich als Vertreter Dritter abschließen, ganz oder für bestimmte Geschäfte?",
               "optionen": [
                 {
@@ -224,110 +175,17 @@
               ]
             },
             {
-              "id": "tpl_exemption_from_self_dealing_details",
-              "typ": "text",
-              "label": "Befreiung vom Insichgeschäft: wer, und wo steht es",
-              "hint": "Wer ist befreit, wofür, und wo ist es festgehalten?"
-            },
-            {
-              "id": "tpl_domestic_business_address",
-              "typ": "text",
-              "label": "Inländische Geschäftsanschrift",
-              "hint": "Die im Register eingetragene Anschrift."
-            },
-            {
-              "id": "tpl_authorised_recipient",
-              "typ": "text",
-              "label": "Empfangsberechtigte Person",
-              "hint": "Falls eingetragen: wer Schriftstücke für die Gesellschaft entgegennehmen darf."
-            },
-            {
               "id": "tpl_who_may_grant_prokura",
               "typ": "text",
               "label": "Wer Prokura erteilen darf",
               "hint": "Wer kann im Unternehmen Prokura erteilen oder widerrufen?"
-            },
-            {
-              "id": "tpl_managing_director_register_details",
-              "typ": "liste",
-              "label": "Geschäftsführung laut Register",
-              "hint": "Die im Handelsregister eingetragenen Angaben jeder Person in der Geschäftsführung und jeder Stellvertretung. Wie diese Personen erreichbar sind, steht unter „Weitere Geschäftsführer/Vorstände“.",
-              "sensibel": true,
-              "unterFelder": [
-                {
-                  "id": "tpl_name",
-                  "typ": "text",
-                  "label": "Name"
-                },
-                {
-                  "id": "tpl_date_of_birth",
-                  "typ": "datum",
-                  "label": "Geburtsdatum"
-                },
-                {
-                  "id": "tpl_place_of_residence",
-                  "typ": "text",
-                  "label": "Wohnort"
-                },
-                {
-                  "id": "tpl_power_of_representation",
-                  "typ": "text",
-                  "label": "Vertretungsbefugnis"
-                }
-              ]
             }
           ]
         },
         {
-          "id": "vollmachten",
-          "label": "Vollmachten",
+          "id": "mitteilungen-und-genehmigungen",
+          "label": "Mitteilungen, Genehmigungen",
           "felder": [
-            {
-              "id": "tpl_third_parties_notified_of_authority",
-              "typ": "liste",
-              "label": "Wem eine Vollmacht mitgeteilt wurde",
-              "hint": "Banken, Geschäftspartner oder Behörden, denen eine Vollmacht bekannt gegeben ist.",
-              "unterFelder": [
-                {
-                  "id": "tpl_name",
-                  "typ": "text",
-                  "label": "Name"
-                },
-                {
-                  "id": "tpl_power_of_attorney",
-                  "typ": "text",
-                  "label": "Vollmacht"
-                },
-                {
-                  "id": "tpl_notified_on",
-                  "typ": "datum",
-                  "label": "Mitgeteilt am"
-                }
-              ]
-            },
-            {
-              "id": "tpl_power_of_attorney_original",
-              "typ": "liste",
-              "label": "Vollmachtsurkunden",
-              "hint": "Wo liegt das Original, und wurde eine erloschene Vollmacht zurückgegeben?",
-              "unterFelder": [
-                {
-                  "id": "tpl_power_of_attorney",
-                  "typ": "text",
-                  "label": "Vollmacht"
-                },
-                {
-                  "id": "tpl_original_kept_at",
-                  "typ": "text",
-                  "label": "Verbleib des Originals"
-                },
-                {
-                  "id": "tpl_returned_on",
-                  "typ": "datum",
-                  "label": "Zurückgegeben am"
-                }
-              ]
-            },
             {
               "id": "tpl_court_approval_for_business",
               "typ": "textarea",
@@ -372,52 +230,158 @@
           ]
         },
         {
-          "id": "firma",
-          "label": "Die Firma",
+          "id": "menschen-und-kontakte",
+          "label": "Menschen und Kontakte",
           "felder": [
             {
-              "id": "tpl_legal_form",
-              "typ": "auswahl",
-              "label": "Rechtsform",
-              "hint": "Angaben, die für Ihre Rechtsform nicht zutreffen, können frei bleiben.",
-              "optionen": [
+              "id": "tpl_authorised_recipient",
+              "typ": "text",
+              "label": "Empfangsberechtigte Person",
+              "hint": "Falls eingetragen: wer Schriftstücke für die Gesellschaft entgegennehmen darf."
+            },
+            {
+              "id": "tpl_weitere_geschaeftsfuehrer_vorstaende",
+              "typ": "liste",
+              "label": "Weitere Geschäftsführer/Vorstände",
+              "unterFelder": [
                 {
-                  "wert": "einzelunternehmen",
-                  "label": "Einzelunternehmen"
+                  "id": "tpl_name",
+                  "typ": "text",
+                  "label": "Name"
                 },
                 {
-                  "wert": "freier_beruf",
-                  "label": "Freier Beruf, Praxis oder Kanzlei"
-                },
-                {
-                  "wert": "personengesellschaft",
-                  "label": "Personengesellschaft (GbR, PartG, OHG, KG)"
-                },
-                {
-                  "wert": "kapitalgesellschaft",
-                  "label": "Kapitalgesellschaft (GmbH, UG, AG)"
-                },
-                {
-                  "wert": "verein_stiftung",
-                  "label": "Verein oder Stiftung"
-                },
-                {
-                  "wert": "andere_form",
-                  "label": "Andere Form"
+                  "id": "tpl_erreichbarkeit",
+                  "typ": "text",
+                  "label": "Erreichbarkeit"
                 }
               ]
             },
             {
-              "id": "tpl_legal_form_exact",
-              "typ": "text",
-              "label": "Genaue Bezeichnung",
-              "hint": "Etwa „GmbH & Co. KG“, „Partnerschaft mit beschränkter Berufshaftung“ oder „eingetragener Kaufmann“."
+              "id": "tpl_benannte_person_wunsch_keine_bestellung",
+              "typ": "liste",
+              "label": "Benannte Person (Wunsch, keine Bestellung)",
+              "unterFelder": [
+                {
+                  "id": "tpl_name",
+                  "typ": "text",
+                  "label": "Name"
+                },
+                {
+                  "id": "tpl_erreichbarkeit",
+                  "typ": "text",
+                  "label": "Erreichbarkeit"
+                }
+              ]
             },
+            {
+              "id": "tpl_managing_director_register_details",
+              "typ": "liste",
+              "label": "Geschäftsführung laut Register",
+              "hint": "Die im Handelsregister eingetragenen Angaben jeder Person in der Geschäftsführung und jeder Stellvertretung. Wie diese Personen erreichbar sind, steht unter „Weitere Geschäftsführer/Vorstände“.",
+              "sensibel": true,
+              "unterFelder": [
+                {
+                  "id": "tpl_name",
+                  "typ": "text",
+                  "label": "Name"
+                },
+                {
+                  "id": "tpl_date_of_birth",
+                  "typ": "datum",
+                  "label": "Geburtsdatum"
+                },
+                {
+                  "id": "tpl_place_of_residence",
+                  "typ": "text",
+                  "label": "Wohnort"
+                },
+                {
+                  "id": "tpl_power_of_representation",
+                  "typ": "text",
+                  "label": "Vertretungsbefugnis"
+                }
+              ]
+            },
+            {
+              "id": "tpl_third_parties_notified_of_authority",
+              "typ": "liste",
+              "label": "Wem eine Vollmacht mitgeteilt wurde",
+              "hint": "Banken, Geschäftspartner oder Behörden, denen eine Vollmacht bekannt gegeben ist.",
+              "unterFelder": [
+                {
+                  "id": "tpl_name",
+                  "typ": "text",
+                  "label": "Name"
+                },
+                {
+                  "id": "tpl_power_of_attorney",
+                  "typ": "text",
+                  "label": "Vollmacht"
+                },
+                {
+                  "id": "tpl_notified_on",
+                  "typ": "datum",
+                  "label": "Mitgeteilt am"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vertraege-und-konten",
+          "label": "Verträge und Konten",
+          "felder": [
             {
               "id": "tpl_management_service_contract",
               "typ": "textarea",
               "label": "Anstellungsvertrag der Geschäftsführung",
               "hint": "Wo der Vertrag liegt und ob er etwas für die Zeit regelt, in der Sie nicht handeln können, etwa Fortzahlung oder Kündigung."
+            }
+          ]
+        },
+        {
+          "id": "dokumente",
+          "label": "Dokumente",
+          "felder": [
+            {
+              "id": "tpl_exemption_from_self_dealing_details",
+              "typ": "text",
+              "label": "Befreiung von § 181 BGB: Person, Zweck und Ort des Nachweises",
+              "hint": "Wer ist befreit, wofür, und wo ist es festgehalten?"
+            },
+            {
+              "id": "tpl_power_of_attorney_original",
+              "typ": "liste",
+              "label": "Vollmachtsurkunden",
+              "hint": "Wo liegt das Original, und wurde eine erloschene Vollmacht zurückgegeben?",
+              "unterFelder": [
+                {
+                  "id": "tpl_power_of_attorney",
+                  "typ": "text",
+                  "label": "Vollmacht"
+                },
+                {
+                  "id": "tpl_original_kept_at",
+                  "typ": "text",
+                  "label": "Ort des Originals"
+                },
+                {
+                  "id": "tpl_returned_on",
+                  "typ": "datum",
+                  "label": "Zurückgegeben am"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ihre-persoenliche-vorsorge",
+          "label": "Ihre persönliche Vorsorge",
+          "felder": [
+            {
+              "id": "tpl_vorsorgevollmacht_privat_ablageort",
+              "typ": "text",
+              "label": "Ort der privaten Vorsorgevollmacht"
             }
           ]
         },
@@ -442,8 +406,84 @@
       "icon": "landmark",
       "sektionen": [
         {
-          "id": "was-die-gesellschaft-handlungsfaehig-mac",
-          "label": "Was die Gesellschaft handlungsfähig macht",
+          "id": "gesellschafter-und-anteile",
+          "label": "Gesellschafter und Anteile",
+          "felder": [
+            {
+              "id": "tpl_outstanding_capital_contributions",
+              "typ": "textarea",
+              "label": "Offene Einlagen",
+              "hint": "Sind auf Geschäftsanteile noch Einlagen offen? Auf welchen Anteil, in welcher Höhe?"
+            },
+            {
+              "id": "tpl_settlement_on_leaving",
+              "typ": "textarea",
+              "label": "Abfindung beim Ausscheiden",
+              "hint": "Was gilt, wenn eine Gesellschafterin ausscheidet? Wo ist es geregelt?"
+            },
+            {
+              "id": "tpl_share_transfer_and_redemption",
+              "typ": "textarea",
+              "label": "Übertragung und Einziehung von Anteilen",
+              "hint": "Braucht die Übertragung eines Anteils die Zustimmung der Mitgesellschafter? Erlaubt die Satzung eine Einziehung? Wo steht es?"
+            },
+            {
+              "id": "tpl_succession_evidence_documents",
+              "typ": "text",
+              "label": "Nachweise der Rechtsnachfolge",
+              "hint": "Wo liegen Urkunden, mit denen eine Rechtsnachfolge im Register nachgewiesen wird?"
+            },
+            {
+              "id": "tpl_company_holdings",
+              "typ": "liste",
+              "label": "Beteiligungen der Firma",
+              "hint": "An welchen anderen Unternehmen die Firma beteiligt ist, in welcher Höhe und wo die Unterlagen liegen.",
+              "unterFelder": [
+                {
+                  "id": "tpl_company",
+                  "typ": "text",
+                  "label": "Unternehmen"
+                },
+                {
+                  "id": "tpl_share",
+                  "typ": "text",
+                  "label": "Anteil"
+                },
+                {
+                  "id": "tpl_documents_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Unterlagen"
+                }
+              ]
+            },
+            {
+              "id": "tpl_shareholder_meeting",
+              "typ": "liste",
+              "label": "Gesellschafterversammlung",
+              "hint": "Wer lädt ein, in welcher Form und mit welcher Frist laut Gesellschaftsvertrag, und wie die Gesellschafter erreichbar sind.",
+              "unterFelder": [
+                {
+                  "id": "tpl_convened_by",
+                  "typ": "text",
+                  "label": "Wer lädt ein"
+                },
+                {
+                  "id": "tpl_form_and_notice",
+                  "typ": "text",
+                  "label": "Form und Frist"
+                },
+                {
+                  "id": "tpl_reachable_via",
+                  "typ": "text",
+                  "label": "Wie erreichbar"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nachfolge-der-geschaeftsfuehrung",
+          "label": "Nachfolge der Leitung",
           "felder": [
             {
               "id": "tpl_gesellschafterliste",
@@ -458,24 +498,7 @@
                 {
                   "id": "tpl_original_liegt_bei",
                   "typ": "text",
-                  "label": "Original liegt bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_gesellschaftsvertrag",
-              "typ": "liste",
-              "label": "Gesellschaftsvertrag",
-              "unterFelder": [
-                {
-                  "id": "tpl_fundort",
-                  "typ": "text",
-                  "label": "Fundort"
-                },
-                {
-                  "id": "tpl_letzte_aenderung",
-                  "typ": "datum",
-                  "label": "Letzte Änderung"
+                  "label": "Ort des Originals"
                 }
               ]
             },
@@ -495,52 +518,6 @@
               ]
             },
             {
-              "id": "tpl_notar",
-              "typ": "liste",
-              "label": "Notar",
-              "unterFelder": [
-                {
-                  "id": "tpl_kanzlei",
-                  "typ": "text",
-                  "label": "Kanzlei"
-                },
-                {
-                  "id": "tpl_urkundenverzeichnis_liegt_bei",
-                  "typ": "text",
-                  "label": "Urkundenverzeichnis liegt bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_steuerberatung",
-              "typ": "liste",
-              "label": "Steuerberatung",
-              "unterFelder": [
-                {
-                  "id": "tpl_buero",
-                  "typ": "text",
-                  "label": "Büro"
-                },
-                {
-                  "id": "tpl_buchhaltung_liegt_bei",
-                  "typ": "text",
-                  "label": "Buchhaltung liegt bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_aufsichtsgremium_beirat_aufsichtsrat",
-              "typ": "liste",
-              "label": "Aufsichtsgremium (Beirat/Aufsichtsrat)",
-              "unterFelder": [
-                {
-                  "id": "tpl_mitglied",
-                  "typ": "text",
-                  "label": "Mitglied"
-                }
-              ]
-            },
-            {
               "id": "tpl_erbregelung_auf_die_gesellschaft_abgestimmt",
               "typ": "liste",
               "label": "Erbregelung auf die Gesellschaft abgestimmt",
@@ -548,12 +525,12 @@
                 {
                   "id": "tpl_abgestimmt",
                   "typ": "checkbox",
-                  "label": "Abgestimmt"
+                  "label": "Abstimmung mit der Gesellschaft"
                 },
                 {
                   "id": "tpl_unterlage_liegt_bei",
                   "typ": "text",
-                  "label": "Unterlage liegt bei"
+                  "label": "Ort der Unterlage"
                 }
               ]
             },
@@ -576,7 +553,7 @@
                 {
                   "id": "tpl_document_kept_at",
                   "typ": "text",
-                  "label": "Urkunde liegt bei"
+                  "label": "Ort der Urkunde"
                 }
               ]
             },
@@ -591,40 +568,24 @@
               "typ": "textarea",
               "label": "Notgeschäftsführung",
               "hint": "Nur für den Fall, dass niemand eine neue Geschäftsführung bestellen kann: wer beim Registergericht eine vorübergehende Notgeschäftsführung beantragen würde und ob eine Person dafür vorgeschlagen ist. Die reguläre Bestellung steht unter „Bestellung einer neuen Geschäftsführung“."
-            }
-          ]
-        },
-        {
-          "id": "rechtliche-grundlagen",
-          "label": "Rechtliche Grundlagen",
-          "felder": [
-            {
-              "id": "tpl_testament_oder_erbvertrag_ablageort",
-              "typ": "text",
-              "label": "Testament oder Erbvertrag — Ablageort"
             },
             {
               "id": "tpl_continuation_by_heirs",
               "typ": "textarea",
               "label": "Fortführung durch die Erben",
               "hint": "Ob Ihre Erben den Betrieb fortführen können und sollen, was sie dafür brauchen und wo das geregelt ist."
-            },
-            {
-              "id": "tpl_compulsory_share_waiver_kept_at",
-              "typ": "text",
-              "label": "Pflichtteilsverzicht: Ablageort",
-              "hint": "Falls jemand auf den Pflichtteil verzichtet hat, damit der Betrieb ungeteilt übergehen kann: wo die Urkunde liegt."
             }
           ]
         },
         {
-          "id": "finanzieller-ueberblick",
-          "label": "Finanzieller Überblick",
+          "id": "verkauf-und-uebergabe",
+          "label": "Verkauf und Übergabe",
           "felder": [
             {
-              "id": "tpl_jahresabschluss_wo_der_aktuelle_stand_liegt",
-              "typ": "text",
-              "label": "Jahresabschluss — wo der aktuelle Stand liegt"
+              "id": "tpl_transfer_effective_date",
+              "typ": "datum",
+              "label": "Stichtag der Übergabe",
+              "hint": "Ab welchem Tag der Betrieb mit Nutzen und Lasten übergeht."
             },
             {
               "id": "tpl_sale_or_handover_wishes",
@@ -637,29 +598,6 @@
               "typ": "text",
               "label": "Letzte Unternehmensbewertung",
               "hint": "Von wem, zu welchem Stichtag und wo das Gutachten liegt."
-            },
-            {
-              "id": "tpl_interested_parties",
-              "typ": "liste",
-              "label": "Interessenten für eine Übernahme",
-              "hint": "Wer schon Interesse gezeigt hat, den Betrieb zu übernehmen, und wie diese Person erreichbar ist.",
-              "unterFelder": [
-                {
-                  "id": "tpl_name",
-                  "typ": "text",
-                  "label": "Name"
-                },
-                {
-                  "id": "tpl_contact",
-                  "typ": "text",
-                  "label": "Erreichbarkeit"
-                },
-                {
-                  "id": "tpl_note",
-                  "typ": "text",
-                  "label": "Bemerkung"
-                }
-              ]
             },
             {
               "id": "tpl_handover_form",
@@ -692,62 +630,81 @@
                   "label": "Noch offen"
                 }
               ]
-            },
-            {
-              "id": "tpl_purchase_price",
-              "typ": "text",
-              "label": "Kaufpreis",
-              "hint": "Der vereinbarte oder angestrebte Preis, ob er fest ist oder sich später noch anpasst, und wo der Vertrag liegt."
-            },
-            {
-              "id": "tpl_transfer_effective_date",
-              "typ": "datum",
-              "label": "Stichtag der Übergabe",
-              "hint": "Ab welchem Tag der Betrieb mit Nutzen und Lasten übergeht."
-            },
-            {
-              "id": "tpl_payment_terms",
-              "typ": "auswahl",
-              "label": "Zahlungsweise",
-              "hint": "Wie der Kaufpreis gezahlt wird. Die Einzelheiten stehen unter „Kaufpreis“.",
-              "optionen": [
-                {
-                  "wert": "einmal",
-                  "label": "Einmalzahlung"
-                },
-                {
-                  "wert": "raten",
-                  "label": "In Raten"
-                },
-                {
-                  "wert": "wiederkehrend",
-                  "label": "Wiederkehrende Bezüge oder Rente"
-                },
-                {
-                  "wert": "erfolgsabhaengig",
-                  "label": "Teilweise erfolgsabhängig"
-                },
-                {
-                  "wert": "verkaeuferdarlehen",
-                  "label": "Mit Darlehen der Verkäuferseite"
-                },
-                {
-                  "wert": "noch_offen",
-                  "label": "Noch offen"
-                }
-              ]
             }
           ]
         },
         {
-          "id": "gesellschafter-und-anteile",
-          "label": "Gesellschafter und Anteile",
+          "id": "menschen-und-kontakte",
+          "label": "Menschen und Kontakte",
           "felder": [
             {
-              "id": "tpl_outstanding_capital_contributions",
-              "typ": "textarea",
-              "label": "Offene Einlagen",
-              "hint": "Sind auf Geschäftsanteile noch Einlagen offen? Auf welchen Anteil, in welcher Höhe?"
+              "id": "tpl_notar",
+              "typ": "liste",
+              "label": "Notar",
+              "unterFelder": [
+                {
+                  "id": "tpl_kanzlei",
+                  "typ": "text",
+                  "label": "Kanzlei"
+                },
+                {
+                  "id": "tpl_urkundenverzeichnis_liegt_bei",
+                  "typ": "text",
+                  "label": "Ort des Urkundenverzeichnisses"
+                }
+              ]
+            },
+            {
+              "id": "tpl_steuerberatung",
+              "typ": "liste",
+              "label": "Steuerberatung",
+              "unterFelder": [
+                {
+                  "id": "tpl_buero",
+                  "typ": "text",
+                  "label": "Büro"
+                },
+                {
+                  "id": "tpl_buchhaltung_liegt_bei",
+                  "typ": "text",
+                  "label": "Ort der Buchhaltung"
+                }
+              ]
+            },
+            {
+              "id": "tpl_aufsichtsgremium_beirat_aufsichtsrat",
+              "typ": "liste",
+              "label": "Aufsichtsgremium (Beirat/Aufsichtsrat)",
+              "unterFelder": [
+                {
+                  "id": "tpl_mitglied",
+                  "typ": "text",
+                  "label": "Mitglied"
+                }
+              ]
+            },
+            {
+              "id": "tpl_interested_parties",
+              "typ": "liste",
+              "label": "Interessenten für eine Übernahme",
+              "hint": "Wer schon Interesse gezeigt hat, den Betrieb zu übernehmen, und wie diese Person erreichbar ist.",
+              "unterFelder": [
+                {
+                  "id": "tpl_name",
+                  "typ": "text",
+                  "label": "Name"
+                },
+                {
+                  "id": "tpl_contact",
+                  "typ": "text",
+                  "label": "Erreichbarkeit"
+                },
+                {
+                  "id": "tpl_note",
+                  "typ": "text",
+                  "label": "Bemerkung"
+                }
+              ]
             },
             {
               "id": "tpl_partner_personal_details",
@@ -801,70 +758,89 @@
                   "label": "Gemeldet am"
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "id": "vertraege-und-konten",
+          "label": "Verträge und Konten",
+          "felder": [
             {
-              "id": "tpl_settlement_on_leaving",
-              "typ": "textarea",
-              "label": "Abfindung beim Ausscheiden",
-              "hint": "Was gilt, wenn eine Gesellschafterin ausscheidet? Wo ist es geregelt?"
-            },
-            {
-              "id": "tpl_share_transfer_and_redemption",
-              "typ": "textarea",
-              "label": "Übertragung und Einziehung von Anteilen",
-              "hint": "Braucht die Übertragung eines Anteils die Zustimmung der Mitgesellschafter? Erlaubt die Satzung eine Einziehung? Wo steht es?"
-            },
-            {
-              "id": "tpl_succession_evidence_documents",
+              "id": "tpl_purchase_price",
               "typ": "text",
-              "label": "Nachweise der Rechtsnachfolge",
-              "hint": "Wo liegen Urkunden, mit denen eine Rechtsnachfolge im Register nachgewiesen wird?"
+              "label": "Kaufpreis",
+              "hint": "Der vereinbarte oder angestrebte Preis, ob er fest ist oder sich später noch anpasst, und wo der Vertrag liegt."
             },
             {
-              "id": "tpl_company_holdings",
+              "id": "tpl_payment_terms",
+              "typ": "auswahl",
+              "label": "Zahlungsweise",
+              "hint": "Wie der Kaufpreis gezahlt wird. Die Einzelheiten stehen unter „Kaufpreis“.",
+              "optionen": [
+                {
+                  "wert": "einmal",
+                  "label": "Einmalzahlung"
+                },
+                {
+                  "wert": "raten",
+                  "label": "In Raten"
+                },
+                {
+                  "wert": "wiederkehrend",
+                  "label": "Wiederkehrende Bezüge oder Rente"
+                },
+                {
+                  "wert": "erfolgsabhaengig",
+                  "label": "Teilweise erfolgsabhängig"
+                },
+                {
+                  "wert": "verkaeuferdarlehen",
+                  "label": "Mit Darlehen der Verkäuferseite"
+                },
+                {
+                  "wert": "noch_offen",
+                  "label": "Noch offen"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dokumente",
+          "label": "Dokumente",
+          "felder": [
+            {
+              "id": "tpl_gesellschaftsvertrag",
               "typ": "liste",
-              "label": "Beteiligungen der Firma",
-              "hint": "An welchen anderen Unternehmen die Firma beteiligt ist, in welcher Höhe und wo die Unterlagen liegen.",
+              "label": "Gesellschaftsvertrag",
               "unterFelder": [
                 {
-                  "id": "tpl_company",
+                  "id": "tpl_fundort",
                   "typ": "text",
-                  "label": "Unternehmen"
+                  "label": "Fundort"
                 },
                 {
-                  "id": "tpl_share",
-                  "typ": "text",
-                  "label": "Anteil"
-                },
-                {
-                  "id": "tpl_documents_kept_at",
-                  "typ": "text",
-                  "label": "Unterlagen liegen bei"
+                  "id": "tpl_letzte_aenderung",
+                  "typ": "datum",
+                  "label": "Letzte Änderung"
                 }
               ]
             },
             {
-              "id": "tpl_shareholder_meeting",
-              "typ": "liste",
-              "label": "Gesellschafterversammlung",
-              "hint": "Wer lädt ein, in welcher Form und mit welcher Frist laut Gesellschaftsvertrag, und wie die Gesellschafter erreichbar sind.",
-              "unterFelder": [
-                {
-                  "id": "tpl_convened_by",
-                  "typ": "text",
-                  "label": "Wer lädt ein"
-                },
-                {
-                  "id": "tpl_form_and_notice",
-                  "typ": "text",
-                  "label": "Form und Frist"
-                },
-                {
-                  "id": "tpl_reachable_via",
-                  "typ": "text",
-                  "label": "Wie erreichbar"
-                }
-              ]
+              "id": "tpl_testament_oder_erbvertrag_ablageort",
+              "typ": "text",
+              "label": "Ort des Testaments oder des Erbvertrags"
+            },
+            {
+              "id": "tpl_compulsory_share_waiver_kept_at",
+              "typ": "text",
+              "label": "Ort des Pflichtteilsverzichts",
+              "hint": "Falls jemand auf den Pflichtteil verzichtet hat, damit der Betrieb ungeteilt übergehen kann: wo die Urkunde liegt."
+            },
+            {
+              "id": "tpl_jahresabschluss_wo_der_aktuelle_stand_liegt",
+              "typ": "text",
+              "label": "Ort des aktuellen Jahresabschlusses"
             }
           ]
         },
@@ -884,1870 +860,255 @@
       "cluster": "pro-vertretung-nachfolge",
       "clusterTitel": "Vertretung & Nachfolge"
     },
-    "pro-finanzen-verbindlichkeiten": {
-      "label": "Finanzen",
-      "icon": "wallet",
+    "pro-kontakte-vertretungsplan": {
+      "label": "Kontakte und Vertretung",
+      "icon": "users",
       "sektionen": [
         {
-          "id": "fristen-und-geld",
-          "label": "Fristen und Geld",
+          "id": "vertretung-im-betrieb",
+          "label": "Vertretung im Betrieb",
           "felder": [
             {
-              "id": "tpl_bankverbindung",
+              "id": "tpl_wer_uebernimmt_welche_aufgabe",
               "typ": "liste",
-              "label": "Bankverbindung",
+              "label": "Wer übernimmt welche Aufgabe",
               "unterFelder": [
                 {
-                  "id": "tpl_institut",
+                  "id": "tpl_aufgabe",
                   "typ": "text",
-                  "label": "Institut"
+                  "label": "Aufgabe"
                 },
-                {
-                  "id": "tpl_vollmacht_inhaber",
-                  "typ": "text",
-                  "label": "Vollmacht-Inhaber"
-                },
-                {
-                  "id": "tpl_gilt_ueber_den_tod_hinaus",
-                  "typ": "checkbox",
-                  "label": "Gilt über den Tod hinaus"
-                }
-              ]
-            },
-            {
-              "id": "tpl_wiederkehrende_zahlung",
-              "typ": "liste",
-              "label": "Wiederkehrende Zahlung",
-              "unterFelder": [
-                {
-                  "id": "tpl_bezeichnung",
-                  "typ": "text",
-                  "label": "Bezeichnung"
-                },
-                {
-                  "id": "tpl_faelligkeit",
-                  "typ": "datum",
-                  "label": "Fälligkeit"
-                }
-              ]
-            },
-            {
-              "id": "tpl_kredit",
-              "typ": "liste",
-              "label": "Kredit",
-              "unterFelder": [
-                {
-                  "id": "tpl_bezeichnung",
-                  "typ": "text",
-                  "label": "Bezeichnung"
-                },
-                {
-                  "id": "tpl_ansprechpartner",
-                  "typ": "text",
-                  "label": "Ansprechpartner"
-                },
-                {
-                  "id": "tpl_kuendigungsrecht_bei_fuehrungswechsel",
-                  "typ": "checkbox",
-                  "label": "Kündigungsrecht bei Führungswechsel"
-                }
-              ]
-            },
-            {
-              "id": "tpl_persoenliche_sicherheit_buergschaft",
-              "typ": "liste",
-              "label": "Persönliche Sicherheit (Bürgschaft)",
-              "unterFelder": [
-                {
-                  "id": "tpl_wofuer_gegenueber_wem",
-                  "typ": "text",
-                  "label": "Wofür/gegenüber wem"
-                }
-              ]
-            },
-            {
-              "id": "tpl_steuerfrist",
-              "typ": "liste",
-              "label": "Steuerfrist",
-              "unterFelder": [
-                {
-                  "id": "tpl_anmeldung_vorauszahlung",
-                  "typ": "text",
-                  "label": "Anmeldung/Vorauszahlung"
-                },
-                {
-                  "id": "tpl_termin",
-                  "typ": "datum",
-                  "label": "Termin"
-                }
-              ]
-            },
-            {
-              "id": "tpl_versicherung",
-              "typ": "liste",
-              "label": "Versicherung",
-              "unterFelder": [
-                {
-                  "id": "tpl_art",
-                  "typ": "text",
-                  "label": "Art"
-                },
-                {
-                  "id": "tpl_ansprechpartner",
-                  "typ": "text",
-                  "label": "Ansprechpartner"
-                },
-                {
-                  "id": "tpl_meldefrist",
-                  "typ": "datum",
-                  "label": "Meldefrist"
-                }
-              ]
-            },
-            {
-              "id": "tpl_vertrag_mit_kontrollwechsel_klausel",
-              "typ": "liste",
-              "label": "Vertrag mit Kontrollwechsel-Klausel",
-              "unterFelder": [
-                {
-                  "id": "tpl_vertrag",
-                  "typ": "text",
-                  "label": "Vertrag"
-                },
-                {
-                  "id": "tpl_ansprechpartner",
-                  "typ": "text",
-                  "label": "Ansprechpartner"
-                }
-              ]
-            },
-            {
-              "id": "tpl_account_for_deputy",
-              "typ": "liste",
-              "label": "Konto für die Vertretung",
-              "hint": "Je Geschäftskonto: wer bei der Bank Ihr Gegenüber ist, welche Kreditlinie eingeräumt ist und wo der Zugang zum Online-Banking verwahrt ist. Hier steht, wo der Zugang verwahrt ist, nicht der Zugang selbst.",
-              "unterFelder": [
-                {
-                  "id": "tpl_institution",
-                  "typ": "text",
-                  "label": "Institut"
-                },
-                {
-                  "id": "tpl_contact_person",
-                  "typ": "text",
-                  "label": "Ansprechpartner"
-                },
-                {
-                  "id": "tpl_credit_line",
-                  "typ": "text",
-                  "label": "Kreditlinie"
-                },
-                {
-                  "id": "tpl_online_banking_access_kept_at",
-                  "typ": "text",
-                  "label": "Zugang zum Online-Banking verwahrt bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_securities_account",
-              "typ": "liste",
-              "label": "Wertpapierdepot",
-              "hint": "Wertpapierdepots der Firma: bei welchem Institut, auf wen sie laufen und wer darüber verfügen darf.",
-              "unterFelder": [
-                {
-                  "id": "tpl_institution",
-                  "typ": "text",
-                  "label": "Institut"
-                },
-                {
-                  "id": "tpl_account_holder",
-                  "typ": "text",
-                  "label": "Läuft auf"
-                },
-                {
-                  "id": "tpl_authorised_person",
-                  "typ": "text",
-                  "label": "Verfügen darf"
-                }
-              ]
-            },
-            {
-              "id": "tpl_insurance_policies_kept_at",
-              "typ": "text",
-              "label": "Versicherungspolicen liegen bei",
-              "hint": "Wo die Policen der betrieblichen Versicherungen liegen, im Original oder als Datei."
-            },
-            {
-              "id": "tpl_online_banking_access",
-              "typ": "liste",
-              "label": "Online-Banking",
-              "hint": "Je Bank: welches Verfahren (App, Karte, Lesegerät), wer kann sich anmelden und wo liegt das Gerät. Hier steht, wo der Zugang verwahrt ist, nicht der Zugang selbst.",
-              "unterFelder": [
-                {
-                  "id": "tpl_bank",
-                  "typ": "text",
-                  "label": "Bank"
-                },
-                {
-                  "id": "tpl_method",
-                  "typ": "text",
-                  "label": "Verfahren"
-                },
-                {
-                  "id": "tpl_who_has_access",
-                  "typ": "text",
-                  "label": "Wer hat Zugang"
-                },
-                {
-                  "id": "tpl_device_kept_at",
-                  "typ": "text",
-                  "label": "Gerät oder Karte liegt bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_payment_approval_rules",
-              "typ": "textarea",
-              "label": "Freigabe von Zahlungen",
-              "hint": "Bis zu welchem Betrag gibt wer allein frei, ab wann braucht es eine zweite Person? Wo ist das festgelegt?"
-            },
-            {
-              "id": "tpl_cards_and_payment_services",
-              "typ": "liste",
-              "label": "Karten und Zahlungsdienste",
-              "hint": "Firmen- und Tankkarten, Zahlungsdienste und Kartenterminals: wer nutzt sie, wo liegen sie.",
-              "unterFelder": [
-                {
-                  "id": "tpl_kind",
-                  "typ": "text",
-                  "label": "Art"
-                },
-                {
-                  "id": "tpl_holder_or_account",
-                  "typ": "text",
-                  "label": "Inhaber oder Konto"
-                },
-                {
-                  "id": "tpl_who_may_use",
-                  "typ": "text",
-                  "label": "Wer darf nutzen"
-                },
-                {
-                  "id": "tpl_kept_at",
-                  "typ": "text",
-                  "label": "Liegt bei"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "abschluss-und-steuern",
-          "label": "Abschluss und Steuern",
-          "felder": [
-            {
-              "id": "tpl_bookkeeping_type",
-              "typ": "auswahl",
-              "label": "Art der Buchführung",
-              "hint": "Wie wird der Gewinn ermittelt?",
-              "optionen": [
-                {
-                  "wert": "bilanz",
-                  "label": "Bilanz"
-                },
-                {
-                  "wert": "einnahmenueberschussrechnung",
-                  "label": "Einnahmenüberschussrechnung"
-                },
-                {
-                  "wert": "weiss_nicht",
-                  "label": "Weiß nicht"
-                }
-              ]
-            },
-            {
-              "id": "tpl_annual_accounts",
-              "typ": "liste",
-              "label": "Jahresabschlüsse",
-              "hint": "Wann wurde der Abschluss aufgestellt, wer hat unterzeichnet, und wo liegt er?",
-              "unterFelder": [
-                {
-                  "id": "tpl_financial_year",
-                  "typ": "text",
-                  "label": "Geschäftsjahr"
-                },
-                {
-                  "id": "tpl_prepared_on",
-                  "typ": "datum",
-                  "label": "Aufgestellt am"
-                },
-                {
-                  "id": "tpl_signed_by",
-                  "typ": "text",
-                  "label": "Unterzeichnet von"
-                },
-                {
-                  "id": "tpl_kept_at",
-                  "typ": "text",
-                  "label": "Ablageort"
-                }
-              ]
-            },
-            {
-              "id": "tpl_size_category",
-              "typ": "auswahl",
-              "label": "Größenklasse",
-              "hint": "Die Größenklasse der Gesellschaft nach dem letzten Abschluss.",
-              "optionen": [
-                {
-                  "wert": "kleinst",
-                  "label": "Kleinst"
-                },
-                {
-                  "wert": "klein",
-                  "label": "Klein"
-                },
-                {
-                  "wert": "mittel",
-                  "label": "Mittel"
-                },
-                {
-                  "wert": "gross",
-                  "label": "Groß"
-                },
-                {
-                  "wert": "weiss_nicht",
-                  "label": "Weiß nicht"
-                }
-              ]
-            },
-            {
-              "id": "tpl_approval_of_annual_accounts",
-              "typ": "liste",
-              "label": "Feststellung der Abschlüsse",
-              "hint": "Wann haben die Gesellschafter den Abschluss festgestellt?",
-              "unterFelder": [
-                {
-                  "id": "tpl_financial_year",
-                  "typ": "text",
-                  "label": "Geschäftsjahr"
-                },
-                {
-                  "id": "tpl_approved_on",
-                  "typ": "datum",
-                  "label": "Festgestellt am"
-                }
-              ]
-            },
-            {
-              "id": "tpl_disclosure_company_register",
-              "typ": "liste",
-              "label": "Offenlegung",
-              "hint": "Wann wurde der Abschluss beim Unternehmensregister eingereicht?",
-              "unterFelder": [
-                {
-                  "id": "tpl_financial_year",
-                  "typ": "text",
-                  "label": "Geschäftsjahr"
-                },
-                {
-                  "id": "tpl_filed_on",
-                  "typ": "datum",
-                  "label": "Offengelegt oder hinterlegt am"
-                }
-              ]
-            },
-            {
-              "id": "tpl_tax_matters_responsible",
-              "typ": "liste",
-              "label": "Wer die Steuern des Unternehmens erledigt",
-              "hint": "Wer gibt Erklärungen ab und zahlt die Steuern des Unternehmens?",
-              "unterFelder": [
                 {
                   "id": "tpl_person",
                   "typ": "text",
                   "label": "Person"
                 },
                 {
+                  "id": "tpl_erreichbarkeit",
+                  "typ": "text",
+                  "label": "Erreichbarkeit"
+                },
+                {
+                  "id": "tpl_vertretung_ab_wann",
+                  "typ": "datum",
+                  "label": "Vertretung ab wann"
+                },
+                {
+                  "id": "tpl_vertretung_bis",
+                  "typ": "datum",
+                  "label": "Vertretung bis"
+                },
+                {
+                  "id": "tpl_qualifikation",
+                  "typ": "text",
+                  "label": "Qualifikation"
+                }
+              ]
+            },
+            {
+              "id": "tpl_deputy_permit",
+              "typ": "text",
+              "label": "Stellvertretungserlaubnis",
+              "hint": "Nur wenn Ihr Betrieb eine Erlaubnis braucht, für die eine Stellvertretung eigens erlaubt sein muss, etwa eine Gaststättenerlaubnis: für wen, von welcher Behörde, bis wann. Das Landesrecht gilt zusätzlich."
+            }
+          ]
+        },
+        {
+          "id": "pflichtaufgaben-im-betrieb",
+          "label": "Pflichtaufgaben im Betrieb",
+          "felder": [
+            {
+              "id": "tpl_first_aid_fire_evacuation_staff",
+              "typ": "liste",
+              "label": "Erste Hilfe, Brandschutz, Räumung",
+              "hint": "Wer ist dafür benannt?",
+              "unterFelder": [
+                {
                   "id": "tpl_task",
                   "typ": "text",
                   "label": "Aufgabe"
+                },
+                {
+                  "id": "tpl_person",
+                  "typ": "text",
+                  "label": "Person"
                 }
               ]
             },
             {
-              "id": "tpl_inventory_location",
-              "typ": "text",
-              "label": "Inventar",
-              "hint": "Wo liegt die letzte Aufstellung von Vermögen und Schulden?"
-            },
-            {
-              "id": "tpl_fixed_asset_register",
-              "typ": "text",
-              "label": "Anlageverzeichnis",
-              "hint": "Wo liegt das Verzeichnis des Anlagevermögens, und wer führt es?"
-            },
-            {
-              "id": "tpl_electronic_submission_of_accounts",
-              "typ": "text",
-              "label": "Elektronische Übermittlung der Abschlüsse",
-              "hint": "Wer übermittelt Bilanz oder Einnahmenüberschussrechnung elektronisch an das Finanzamt, und mit welchem Programm?"
-            },
-            {
-              "id": "tpl_contingent_liabilities",
-              "typ": "textarea",
-              "label": "Haftungsverhältnisse",
-              "hint": "Für wen haftet das Unternehmen, etwa durch Bürgschaften oder Garantien? Wo sind sie festgehalten?"
-            }
-          ]
-        },
-        {
-          "id": "liquiditaet-und-glaeubiger",
-          "label": "Liquidität und Gläubiger",
-          "felder": [
-            {
-              "id": "tpl_creditor_list_location",
-              "typ": "text",
-              "label": "Gläubigerübersicht",
-              "hint": "Wo liegt eine aktuelle Aufstellung der Gläubiger und offenen Forderungen?",
-              "sensibel": true
-            },
-            {
-              "id": "tpl_insolvency_contacts",
-              "typ": "textarea",
-              "label": "Ansprechpartner in der Krise",
-              "hint": "Wer berät in einer Zahlungskrise (Steuerberatung, Anwältin), und wie ist sie erreichbar?",
-              "sensibel": true
-            },
-            {
-              "id": "tpl_crisis_early_warning",
-              "typ": "textarea",
-              "label": "Krisenfrüherkennung",
-              "hint": "Wie wird die Liquidität überwacht, von wem, und in welchem Abstand?"
-            },
-            {
-              "id": "tpl_half_capital_loss_meeting",
-              "typ": "datum",
-              "label": "Letzte Versammlung wegen Kapitalverlust",
-              "hint": "Falls wegen des Verlusts der Hälfte des Stammkapitals eine Gesellschafterversammlung einberufen wurde: Datum dieser Versammlung.",
-              "sensibel": true
-            }
-          ]
-        },
-        {
-          "id": "allgemein",
-          "label": "Allgemein",
-          "felder": [
-            {
-              "id": "notiz",
-              "typ": "textarea",
-              "label": "Notiz"
-            }
-          ]
-        }
-      ],
-      "navUnterzeile": "Konten, Kredite, Fristen",
-      "cluster": "pro-betrieb-finanzen",
-      "clusterTitel": "Betrieb & Finanzen"
-    },
-    "pro-betrieb-zugaenge": {
-      "label": "Betrieb",
-      "icon": "lock",
-      "sektionen": [
-        {
-          "id": "betrieb-und-zugaenge",
-          "label": "Betrieb und Zugänge",
-          "felder": [
-            {
-              "id": "tpl_fachanwendung",
+              "id": "tpl_delegated_safety_duties",
               "typ": "liste",
-              "label": "Fachanwendung",
+              "label": "Übertragene Aufgaben im Arbeitsschutz",
+              "hint": "Wem wurden Aufgaben im Arbeitsschutz schriftlich übertragen?",
               "unterFelder": [
                 {
-                  "id": "tpl_anbieter",
+                  "id": "tpl_task",
                   "typ": "text",
-                  "label": "Anbieter"
+                  "label": "Aufgabe"
                 },
                 {
-                  "id": "tpl_ansprechpartner",
+                  "id": "tpl_person",
                   "typ": "text",
-                  "label": "Ansprechpartner"
+                  "label": "Person"
                 },
                 {
-                  "id": "tpl_vertragsnummer",
-                  "typ": "text",
-                  "label": "Vertragsnummer"
-                }
-              ]
-            },
-            {
-              "id": "tpl_behoerdenzugang",
-              "typ": "liste",
-              "label": "Behördenzugang",
-              "unterFelder": [
-                {
-                  "id": "tpl_postfach",
-                  "typ": "text",
-                  "label": "Postfach"
-                },
-                {
-                  "id": "tpl_zugangsmittel_liegt_bei",
-                  "typ": "text",
-                  "label": "Zugangsmittel liegt bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_zugangsmittel",
-              "typ": "liste",
-              "label": "Zugangsmittel",
-              "unterFelder": [
-                {
-                  "id": "tpl_bezeichnung",
-                  "typ": "text",
-                  "label": "Bezeichnung"
-                },
-                {
-                  "id": "tpl_verwahrort",
-                  "typ": "text",
-                  "label": "Verwahrort"
-                }
-              ]
-            },
-            {
-              "id": "tpl_administration_intern_extern",
-              "typ": "liste",
-              "label": "Administration (intern/extern)",
-              "unterFelder": [
-                {
-                  "id": "tpl_name",
-                  "typ": "text",
-                  "label": "Name"
-                },
-                {
-                  "id": "tpl_erreichbarkeit",
-                  "typ": "text",
-                  "label": "Erreichbarkeit"
-                }
-              ]
-            },
-            {
-              "id": "tpl_personal",
-              "typ": "liste",
-              "label": "Personal",
-              "unterFelder": [
-                {
-                  "id": "tpl_anzahl_struktur",
-                  "typ": "text",
-                  "label": "Anzahl/Struktur"
-                },
-                {
-                  "id": "tpl_ansprechpartner",
-                  "typ": "text",
-                  "label": "Ansprechpartner"
-                },
-                {
-                  "id": "tpl_vertraege_liegen_bei",
-                  "typ": "text",
-                  "label": "Verträge liegen bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_raeume",
-              "typ": "liste",
-              "label": "Räume",
-              "unterFelder": [
-                {
-                  "id": "tpl_mietvertrag_liegt_bei",
-                  "typ": "text",
-                  "label": "Mietvertrag liegt bei"
-                },
-                {
-                  "id": "tpl_kuendigungsfrist",
+                  "id": "tpl_delegated_on",
                   "typ": "datum",
-                  "label": "Kündigungsfrist"
-                }
-              ]
-            },
-            {
-              "id": "tpl_datensicherung",
-              "typ": "liste",
-              "label": "Datensicherung",
-              "unterFelder": [
-                {
-                  "id": "tpl_ort_verfahren",
-                  "typ": "text",
-                  "label": "Ort/Verfahren"
-                },
-                {
-                  "id": "tpl_wer_kann_zurueckspielen",
-                  "typ": "text",
-                  "label": "Wer kann zurückspielen"
-                }
-              ]
-            },
-            {
-              "id": "tpl_electronic_record_keeping_systems",
-              "typ": "liste",
-              "label": "Elektronische Aufzeichnungssysteme",
-              "hint": "Nur wenn Ihr Betrieb eine elektronische Kasse oder ein ähnliches System nutzt: welches System, welche Sicherheitseinrichtung, wann dem Finanzamt gemeldet?",
-              "unterFelder": [
-                {
-                  "id": "tpl_system",
-                  "typ": "text",
-                  "label": "System"
-                },
-                {
-                  "id": "tpl_security_device",
-                  "typ": "text",
-                  "label": "Sicherheitseinrichtung"
-                },
-                {
-                  "id": "tpl_notified_on",
-                  "typ": "datum",
-                  "label": "Gemeldet am"
-                }
-              ]
-            },
-            {
-              "id": "tpl_domain_and_online_accounts",
-              "typ": "liste",
-              "label": "Domain und Online-Konten",
-              "hint": "Domain, Website, Firmenkonten im Netz und Code-Repositorys: Anbieter, wer verwaltet sie, wo liegt der Zugang. Hier steht, wer den Zugang hat und wo er verwahrt ist, nicht der Zugang selbst.",
-              "unterFelder": [
-                {
-                  "id": "tpl_name_or_address",
-                  "typ": "text",
-                  "label": "Domain, Website oder Konto"
-                },
-                {
-                  "id": "tpl_provider",
-                  "typ": "text",
-                  "label": "Anbieter"
-                },
-                {
-                  "id": "tpl_managed_by",
-                  "typ": "text",
-                  "label": "Verwaltet von"
-                },
-                {
-                  "id": "tpl_access_kept_at",
-                  "typ": "text",
-                  "label": "Zugang liegt bei"
+                  "label": "Übertragen am"
                 }
               ]
             }
           ]
         },
         {
-          "id": "zugaenge",
-          "label": "Zugänge",
+          "id": "erste-schritte-und-einarbeitung",
+          "label": "Erste Schritte, Einarbeitung",
           "felder": [
             {
-              "id": "tpl_schluessel_und_schliessanlage",
+              "id": "tpl_first_steps_when_absent",
               "typ": "liste",
-              "label": "Schlüssel und Schließanlage",
+              "label": "Erste Schritte bei vorübergehender Vertretung",
+              "hint": "Was in den ersten Tagen zu tun ist, wenn Sie vorübergehend nicht handeln können. Tragen Sie je Schritt ein: was zu tun ist, wer es übernimmt, bis wann und wo die Unterlagen dazu liegen.",
               "unterFelder": [
                 {
-                  "id": "tpl_bezeichnung",
+                  "id": "tpl_step",
                   "typ": "text",
-                  "label": "Bezeichnung"
+                  "label": "Schritt"
                 },
                 {
-                  "id": "tpl_verwahrort",
+                  "id": "tpl_who",
                   "typ": "text",
-                  "label": "Verwahrort"
-                }
-              ]
-            },
-            {
-              "id": "tpl_tresor_und_bankschliessfach",
-              "typ": "liste",
-              "label": "Tresor und Bankschließfach",
-              "unterFelder": [
-                {
-                  "id": "tpl_ort",
-                  "typ": "text",
-                  "label": "Ort"
+                  "label": "Wer"
                 },
                 {
-                  "id": "tpl_zugangsberechtigte",
+                  "id": "tpl_by_when",
                   "typ": "text",
-                  "label": "Zugangsberechtigte"
-                }
-              ]
-            },
-            {
-              "id": "tpl_alarm_and_security_service",
-              "typ": "liste",
-              "label": "Alarmanlage und Sicherheitsdienst",
-              "hint": "Wer die Anlage betreut, wen der Dienst im Alarmfall anruft und wo der Zugang verwahrt ist. Hier steht, wo der Zugang verwahrt ist, nicht der Zugang selbst.",
-              "unterFelder": [
-                {
-                  "id": "tpl_service",
-                  "typ": "text",
-                  "label": "Dienst"
-                },
-                {
-                  "id": "tpl_contact_person",
-                  "typ": "text",
-                  "label": "Ansprechpartner"
-                },
-                {
-                  "id": "tpl_access_kept_at",
-                  "typ": "text",
-                  "label": "Zugang verwahrt bei"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "geschaeftsbeziehungen",
-          "label": "Geschäftsbeziehungen",
-          "felder": [
-            {
-              "id": "tpl_laufender_auftrags_projektstand",
-              "typ": "text",
-              "label": "Laufender Auftrags-/Projektstand"
-            },
-            {
-              "id": "tpl_key_customers",
-              "typ": "liste",
-              "label": "Wichtigste Kunden",
-              "hint": "Kunden, auf die der Betrieb angewiesen ist: wer dort Ihr Gegenüber ist, worauf die Zusammenarbeit beruht und wo der Vertrag liegt. Bei einem Portal steht hier, wer Zugang hat, nicht der Zugang selbst.",
-              "unterFelder": [
-                {
-                  "id": "tpl_name",
-                  "typ": "text",
-                  "label": "Name"
-                },
-                {
-                  "id": "tpl_contact_person",
-                  "typ": "text",
-                  "label": "Ansprechpartner"
-                },
-                {
-                  "id": "tpl_contract_basis",
-                  "typ": "text",
-                  "label": "Vertragsgrundlage"
-                },
-                {
-                  "id": "tpl_notice_period",
-                  "typ": "text",
-                  "label": "Laufzeit und Kündigungsfrist"
-                },
-                {
-                  "id": "tpl_numbers",
-                  "typ": "text",
-                  "label": "Nummern (unsere dort, ihre bei uns)"
-                },
-                {
-                  "id": "tpl_portal_access",
-                  "typ": "text",
-                  "label": "Portal und wer Zugang hat"
+                  "label": "Bis wann"
                 },
                 {
                   "id": "tpl_documents_kept_at",
                   "typ": "text",
-                  "label": "Unterlagen liegen bei"
+                  "label": "Ort der Unterlagen"
                 }
-              ]
+              ],
+              "vorschlaegeAbWerk": 10
             },
             {
-              "id": "tpl_key_suppliers",
+              "id": "tpl_first_steps_after_death",
               "typ": "liste",
-              "label": "Lieferanten, Dienstleister und Kooperationspartner",
-              "hint": "Lieferanten, Dienstleister und Kooperationspartner, ohne die der Betrieb nicht weiterläuft: welcher Art die Beziehung ist, wer dort Ihr Gegenüber ist, worauf die Zusammenarbeit beruht und wo der Vertrag liegt. Software, IT-Betreuung, Auftragsverarbeitung, Archiv und Versicherungen stehen in ihren eigenen Feldern. Bei einem Portal steht hier, wer Zugang hat, nicht der Zugang selbst.",
+              "label": "Erste Schritte im Todesfall",
+              "hint": "Was in den ersten Tagen nach Ihrem Tod für die Firma zu tun ist. Tragen Sie je Schritt ein: was zu tun ist, wer es übernimmt, bis wann und wo die Unterlagen dazu liegen.",
               "unterFelder": [
                 {
-                  "id": "tpl_name",
+                  "id": "tpl_step",
                   "typ": "text",
-                  "label": "Name"
+                  "label": "Schritt"
                 },
                 {
-                  "id": "tpl_kind",
+                  "id": "tpl_who",
                   "typ": "text",
-                  "label": "Art (Lieferant, Dienstleister, Kooperationspartner)"
+                  "label": "Wer"
                 },
                 {
-                  "id": "tpl_contact_person",
+                  "id": "tpl_by_when",
                   "typ": "text",
-                  "label": "Ansprechpartner"
-                },
-                {
-                  "id": "tpl_contract_basis",
-                  "typ": "text",
-                  "label": "Vertragsgrundlage"
-                },
-                {
-                  "id": "tpl_notice_period",
-                  "typ": "text",
-                  "label": "Laufzeit und Kündigungsfrist"
-                },
-                {
-                  "id": "tpl_numbers",
-                  "typ": "text",
-                  "label": "Nummern (unsere dort, ihre bei uns)"
-                },
-                {
-                  "id": "tpl_portal_access",
-                  "typ": "text",
-                  "label": "Portal und wer Zugang hat"
+                  "label": "Bis wann"
                 },
                 {
                   "id": "tpl_documents_kept_at",
                   "typ": "text",
-                  "label": "Unterlagen liegen bei"
+                  "label": "Ort der Unterlagen"
                 }
-              ]
+              ],
+              "vorschlaegeAbWerk": 11
             },
             {
-              "id": "tpl_contract_register",
+              "id": "tpl_first_steps_long_absence",
               "typ": "liste",
-              "label": "Laufende Verträge",
-              "hint": "Verträge, die weiterlaufen und übernommen oder gekündigt werden müssen, zum Beispiel Software, Wartung, Strom oder Leasing: Vertragspartner, Gegenstand, Kündigungsfrist und wo der Vertrag liegt.",
+              "label": "Erste Schritte bei Vertretung auf unbestimmte Zeit",
+              "hint": "Was zu tun ist, wenn nicht absehbar ist, wann Sie wieder handeln können. Tragen Sie je Schritt ein: was zu tun ist, wer es übernimmt, bis wann und wo die Unterlagen dazu liegen.",
               "unterFelder": [
                 {
-                  "id": "tpl_counterparty",
+                  "id": "tpl_step",
                   "typ": "text",
-                  "label": "Vertragspartner"
+                  "label": "Schritt"
                 },
                 {
-                  "id": "tpl_subject",
+                  "id": "tpl_who",
                   "typ": "text",
-                  "label": "Gegenstand"
+                  "label": "Wer"
                 },
                 {
-                  "id": "tpl_notice_period",
+                  "id": "tpl_by_when",
                   "typ": "text",
-                  "label": "Kündigungsfrist"
+                  "label": "Bis wann"
                 },
                 {
                   "id": "tpl_documents_kept_at",
                   "typ": "text",
-                  "label": "Unterlagen liegen bei"
+                  "label": "Ort der Unterlagen"
                 }
-              ]
+              ],
+              "vorschlaegeAbWerk": 8
             },
             {
-              "id": "tpl_verbal_agreements",
+              "id": "tpl_first_steps_sale_or_handover",
               "typ": "liste",
-              "label": "Mündliche Absprachen",
-              "hint": "Was nur mündlich vereinbart ist und sonst niemand weiß: mit wem, worüber und was gilt.",
+              "label": "Erste Schritte bei Verkauf oder Übergabe",
+              "hint": "Was zu tun ist, wenn der Betrieb verkauft oder übergeben wird. Tragen Sie je Schritt ein: was zu tun ist, wer es übernimmt, bis wann und wo die Unterlagen dazu liegen.",
               "unterFelder": [
                 {
-                  "id": "tpl_with_whom",
+                  "id": "tpl_step",
                   "typ": "text",
-                  "label": "Mit wem"
+                  "label": "Schritt"
                 },
                 {
-                  "id": "tpl_subject",
+                  "id": "tpl_who",
                   "typ": "text",
-                  "label": "Worüber"
+                  "label": "Wer"
                 },
                 {
-                  "id": "tpl_what_applies",
+                  "id": "tpl_by_when",
                   "typ": "text",
-                  "label": "Was gilt"
-                }
-              ]
-            },
-            {
-              "id": "tpl_offers_and_appointments",
-              "typ": "liste",
-              "label": "Offene Angebote und Termine",
-              "hint": "Wo offene Angebote mit Bindefrist, Ausschreibungen und die Termine der nächsten Wochen geführt werden, wer Zugang hat und auf welchem Stand. Hier steht, wo die Angebote geführt werden, nicht die Angebote selbst.",
-              "unterFelder": [
-                {
-                  "id": "tpl_what",
-                  "typ": "text",
-                  "label": "Was (Angebote, Ausschreibungen, Kalender)"
-                },
-                {
-                  "id": "tpl_kept_where",
-                  "typ": "text",
-                  "label": "Wo geführt"
-                },
-                {
-                  "id": "tpl_who_has_access",
-                  "typ": "text",
-                  "label": "Wer hat Zugang"
-                },
-                {
-                  "id": "tpl_status_date",
-                  "typ": "datum",
-                  "label": "Stand vom"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "zulassungen",
-          "label": "Zulassungen",
-          "felder": [
-            {
-              "id": "tpl_genehmigung_oder_berufsrechtliche_zulassung",
-              "typ": "liste",
-              "label": "Genehmigung oder berufsrechtliche Zulassung",
-              "unterFelder": [
-                {
-                  "id": "tpl_bezeichnung",
-                  "typ": "text",
-                  "label": "Bezeichnung"
-                },
-                {
-                  "id": "tpl_inhaber",
-                  "typ": "text",
-                  "label": "Inhaber"
-                },
-                {
-                  "id": "tpl_frist_ablauf",
-                  "typ": "datum",
-                  "label": "Frist/Ablauf"
-                }
-              ]
-            },
-            {
-              "id": "tpl_crafts_register",
-              "typ": "liste",
-              "label": "Handwerksrolle",
-              "hint": "Nur wenn Ihr Betrieb in die Handwerksrolle eingetragen ist: Eintrag, Betriebsleitung, Handwerkskarte und zuständige Kammer.",
-              "unterFelder": [
-                {
-                  "id": "tpl_entry",
-                  "typ": "text",
-                  "label": "Eintrag"
-                },
-                {
-                  "id": "tpl_technical_manager",
-                  "typ": "text",
-                  "label": "Betriebsleitung"
-                },
-                {
-                  "id": "tpl_craft_card",
-                  "typ": "text",
-                  "label": "Handwerkskarte"
-                },
-                {
-                  "id": "tpl_chamber",
-                  "typ": "text",
-                  "label": "Kammer"
-                }
-              ]
-            },
-            {
-              "id": "tpl_tax_registration_of_business",
-              "typ": "liste",
-              "label": "Meldungen bei Vertretung, Übergabe oder Aufgabe",
-              "hint": "Welche Stellen je nach Beruf und Betrieb erfahren müssen, dass jemand Sie vertritt, dass Sie den Betrieb übergeben oder aufgeben: etwa Gewerbeamt, Finanzamt, Handelsregister, Agentur für Arbeit, Berufsgenossenschaft, Kassenärztliche oder Kassenzahnärztliche Vereinigung und Zulassungsausschuss, Kammer und Versorgungswerk je nach Berufsordnung bzw. Satzung. Je Meldung: Stelle, Anlass, bis wann und wann gemeldet.",
-              "unterFelder": [
-                {
-                  "id": "tpl_occasion",
-                  "typ": "text",
-                  "label": "Anlass"
-                },
-                {
-                  "id": "tpl_notified_on",
-                  "typ": "datum",
-                  "label": "Angezeigt am"
-                },
-                {
-                  "id": "tpl_tax_office",
-                  "typ": "text",
-                  "label": "Stelle"
-                },
-                {
-                  "id": "tpl_notify_by",
-                  "typ": "datum",
-                  "label": "Zu melden bis"
-                }
-              ]
-            },
-            {
-              "id": "tpl_business_identification_number",
-              "typ": "text",
-              "label": "Wirtschafts-Identifikationsnummer",
-              "hint": "Die W-IdNr. des Unternehmens."
-            },
-            {
-              "id": "tpl_memberships",
-              "typ": "liste",
-              "label": "Kammern, Verbände und Mitgliedschaften",
-              "hint": "Kammern, Berufs- und Fachverbände, Genossenschaften oder Einkaufsgemeinschaften, denen Sie oder die Firma angehören: Mitgliedsnummer, wer dort Ihr Gegenüber ist und wo die Unterlagen liegen.",
-              "unterFelder": [
-                {
-                  "id": "tpl_organisation",
-                  "typ": "text",
-                  "label": "Kammer oder Verband"
-                },
-                {
-                  "id": "tpl_membership_number",
-                  "typ": "text",
-                  "label": "Mitgliedsnummer"
-                },
-                {
-                  "id": "tpl_contact_person",
-                  "typ": "text",
-                  "label": "Ansprechpartner"
+                  "label": "Bis wann"
                 },
                 {
                   "id": "tpl_documents_kept_at",
                   "typ": "text",
-                  "label": "Unterlagen liegen bei"
+                  "label": "Ort der Unterlagen"
+                }
+              ],
+              "vorschlaegeAbWerk": 9
+            },
+            {
+              "id": "tpl_onboarding_plan",
+              "typ": "liste",
+              "label": "Einarbeitung der Nachfolge",
+              "hint": "Was Sie einer neuen Person oder Ihrer Nachfolge zeigen möchten: das Thema, wer es zeigt und bis wann.",
+              "unterFelder": [
+                {
+                  "id": "tpl_topic",
+                  "typ": "text",
+                  "label": "Thema"
+                },
+                {
+                  "id": "tpl_shown_by",
+                  "typ": "text",
+                  "label": "Wer zeigt es"
+                },
+                {
+                  "id": "tpl_by_when",
+                  "typ": "text",
+                  "label": "Bis wann"
                 }
               ]
             }
           ]
         },
         {
-          "id": "sachwerte",
-          "label": "Sachwerte",
+          "id": "menschen-und-kontakte",
+          "label": "Menschen und Kontakte",
           "felder": [
-            {
-              "id": "tpl_immobilie_im_eigentum",
-              "typ": "liste",
-              "label": "Immobilie im Eigentum",
-              "unterFelder": [
-                {
-                  "id": "tpl_adresse",
-                  "typ": "text",
-                  "label": "Adresse"
-                },
-                {
-                  "id": "tpl_grundbuchblatt",
-                  "typ": "text",
-                  "label": "Grundbuchblatt"
-                }
-              ]
-            },
-            {
-              "id": "tpl_schutzrecht_patent_marke_rezeptur",
-              "typ": "liste",
-              "label": "Schutzrecht, Patent, Marke, Rezeptur",
-              "unterFelder": [
-                {
-                  "id": "tpl_bezeichnung",
-                  "typ": "text",
-                  "label": "Bezeichnung"
-                },
-                {
-                  "id": "tpl_registernummer",
-                  "typ": "text",
-                  "label": "Registernummer"
-                },
-                {
-                  "id": "tpl_gueltig_bis",
-                  "typ": "datum",
-                  "label": "Gültig bis"
-                }
-              ]
-            },
-            {
-              "id": "tpl_fuhrpark",
-              "typ": "liste",
-              "label": "Fuhrpark",
-              "unterFelder": [
-                {
-                  "id": "tpl_bezeichnung",
-                  "typ": "text",
-                  "label": "Bezeichnung"
-                },
-                {
-                  "id": "tpl_standort",
-                  "typ": "text",
-                  "label": "Standort"
-                }
-              ]
-            },
-            {
-              "id": "tpl_maschine_oder_betriebsausstattung",
-              "typ": "liste",
-              "label": "Maschine oder Betriebsausstattung",
-              "unterFelder": [
-                {
-                  "id": "tpl_bezeichnung",
-                  "typ": "text",
-                  "label": "Bezeichnung"
-                },
-                {
-                  "id": "tpl_standort",
-                  "typ": "text",
-                  "label": "Standort"
-                }
-              ]
-            },
-            {
-              "id": "tpl_ip_renewal_fees",
-              "typ": "textarea",
-              "label": "Gebühren für Schutzrechte",
-              "hint": "Wann Verlängerungsgebühren für Patente, Marken oder Designs fällig sind und wer sie bezahlt."
-            }
-          ]
-        },
-        {
-          "id": "rechtliches",
-          "label": "Rechtliches",
-          "felder": [
-            {
-              "id": "tpl_laufender_rechtsstreit",
-              "typ": "liste",
-              "label": "Laufender Rechtsstreit",
-              "unterFelder": [
-                {
-                  "id": "tpl_gegenstand",
-                  "typ": "text",
-                  "label": "Gegenstand"
-                },
-                {
-                  "id": "tpl_frist",
-                  "typ": "datum",
-                  "label": "Frist"
-                },
-                {
-                  "id": "tpl_vertretung",
-                  "typ": "text",
-                  "label": "Vertretung"
-                }
-              ]
-            },
-            {
-              "id": "tpl_warranties_given",
-              "typ": "liste",
-              "label": "Gewährleistungen und Garantien",
-              "hint": "Wofür die Firma noch einstehen muss: Gegenstand, gegenüber wem und bis wann.",
-              "unterFelder": [
-                {
-                  "id": "tpl_subject",
-                  "typ": "text",
-                  "label": "Gegenstand"
-                },
-                {
-                  "id": "tpl_towards",
-                  "typ": "text",
-                  "label": "Gegenüber"
-                },
-                {
-                  "id": "tpl_valid_until",
-                  "typ": "text",
-                  "label": "Bis"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "beschaeftigte",
-          "label": "Beschäftigte",
-          "felder": [
-            {
-              "id": "tpl_working_time_records",
-              "typ": "text",
-              "label": "Arbeitszeitaufzeichnungen",
-              "hint": "Wie und wo wird die Arbeitszeit der Beschäftigten festgehalten? Nach der Rechtsprechung des Bundesarbeitsgerichts ist die gesamte Arbeitszeit zu erfassen, mit Beginn und Ende. Für Minijobs und bestimmte Branchen verlangt auch das Mindestlohngesetz Aufzeichnungen."
-            },
-            {
-              "id": "tpl_risk_assessment_and_safety_staff",
-              "typ": "liste",
-              "label": "Arbeitsschutz",
-              "hint": "Wo liegt die Gefährdungsbeurteilung? Wer ist Betriebsärztin und Fachkraft für Arbeitssicherheit?",
-              "unterFelder": [
-                {
-                  "id": "tpl_risk_assessment_kept_at",
-                  "typ": "text",
-                  "label": "Gefährdungsbeurteilung: Ablageort"
-                },
-                {
-                  "id": "tpl_company_doctor",
-                  "typ": "text",
-                  "label": "Betriebsärztin oder Betriebsarzt"
-                },
-                {
-                  "id": "tpl_safety_specialist",
-                  "typ": "text",
-                  "label": "Fachkraft für Arbeitssicherheit"
-                }
-              ]
-            },
-            {
-              "id": "tpl_accident_insurance_membership",
-              "typ": "liste",
-              "label": "Unfallversicherung",
-              "hint": "Zuständige Berufsgenossenschaft, Unternehmernummer, Termin des Lohnnachweises.",
-              "unterFelder": [
-                {
-                  "id": "tpl_insurance_body",
-                  "typ": "text",
-                  "label": "Berufsgenossenschaft"
-                },
-                {
-                  "id": "tpl_membership_number",
-                  "typ": "text",
-                  "label": "Mitglieds- oder Unternehmernummer"
-                },
-                {
-                  "id": "tpl_payroll_report_date",
-                  "typ": "datum",
-                  "label": "Lohnnachweis bis"
-                }
-              ]
-            },
-            {
-              "id": "tpl_employer_number",
-              "typ": "text",
-              "label": "Betriebsnummer",
-              "hint": "Die Betriebsnummer des Unternehmens für die Sozialversicherung."
-            },
-            {
-              "id": "tpl_social_security_contributions",
-              "typ": "liste",
-              "label": "Sozialversicherungsbeiträge",
-              "hint": "An welche Einzugsstellen gehen die Beiträge, und wer reicht die Beitragsnachweise ein?",
-              "unterFelder": [
-                {
-                  "id": "tpl_collecting_agency",
-                  "typ": "text",
-                  "label": "Einzugsstelle"
-                },
-                {
-                  "id": "tpl_statements_submitted_by",
-                  "typ": "text",
-                  "label": "Beitragsnachweis durch"
-                }
-              ]
-            },
-            {
-              "id": "tpl_payroll_records",
-              "typ": "textarea",
-              "label": "Lohnkonten und Entgeltunterlagen",
-              "hint": "Wo werden Lohnkonten und Entgeltunterlagen geführt, von wem, mit welchem Programm?"
-            },
-            {
-              "id": "tpl_payroll_run",
-              "typ": "liste",
-              "label": "Lohnlauf",
-              "hint": "Wann im Monat läuft die Abrechnung, wer bereitet sie vor, wer gibt die Überweisung frei? Wer abrechnet und mit welchem Programm, steht bei „Lohnkonten und Entgeltunterlagen“.",
-              "unterFelder": [
-                {
-                  "id": "tpl_day_in_month",
-                  "typ": "text",
-                  "label": "Termin im Monat"
-                },
-                {
-                  "id": "tpl_prepared_by",
-                  "typ": "text",
-                  "label": "Bereitet vor"
-                },
-                {
-                  "id": "tpl_payment_approved_by",
-                  "typ": "text",
-                  "label": "Zahlung gibt frei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_staff_transfer_notification",
-              "typ": "liste",
-              "label": "Unterrichtung der Beschäftigten beim Betriebsübergang",
-              "hint": "Nur wenn der Betrieb oder ein Betriebsteil durch Rechtsgeschäft auf einen neuen Inhaber übergeht, etwa durch Verkauf; nicht beim Kauf von Anteilen und nicht im Erbfall. Die Beschäftigten werden vor dem Übergang in Textform unterrichtet, durch den bisherigen Arbeitgeber oder den neuen Inhaber. Hier: wann, durch wen, wer betroffen ist, wo die Unterrichtung liegt und ob jemand widersprochen hat.",
-              "unterFelder": [
-                {
-                  "id": "tpl_informed_on",
-                  "typ": "datum",
-                  "label": "Unterrichtet am"
-                },
-                {
-                  "id": "tpl_informed_by",
-                  "typ": "text",
-                  "label": "Unterrichtet durch"
-                },
-                {
-                  "id": "tpl_affected_staff",
-                  "typ": "text",
-                  "label": "Betroffene Beschäftigte"
-                },
-                {
-                  "id": "tpl_notice_kept_at",
-                  "typ": "text",
-                  "label": "Unterrichtung liegt bei"
-                },
-                {
-                  "id": "tpl_objections",
-                  "typ": "text",
-                  "label": "Widersprüche"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "datenschutz",
-          "label": "Datenschutz",
-          "felder": [
-            {
-              "id": "tpl_record_of_processing",
-              "typ": "text",
-              "label": "Verzeichnis der Verarbeitungstätigkeiten",
-              "hint": "Wo liegt es, und wer pflegt es?"
-            },
-            {
-              "id": "tpl_data_protection_officer",
-              "typ": "text",
-              "label": "Datenschutzbeauftragte",
-              "hint": "Falls benannt: Name und Kontakt."
-            },
-            {
-              "id": "tpl_data_processing_agreements",
-              "typ": "liste",
-              "label": "Verträge zur Auftragsverarbeitung",
-              "hint": "Welche Dienstleister verarbeiten Daten im Auftrag, und wo liegen die Verträge?",
-              "unterFelder": [
-                {
-                  "id": "tpl_service_provider",
-                  "typ": "text",
-                  "label": "Dienstleister"
-                },
-                {
-                  "id": "tpl_agreement_kept_at",
-                  "typ": "text",
-                  "label": "Vertrag: Ablageort"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "post-und-kommunikation",
-          "label": "Post und Kommunikation",
-          "felder": [
-            {
-              "id": "tpl_mail_handling",
-              "typ": "liste",
-              "label": "Post",
-              "hint": "Wer Post für die Firma annehmen und öffnen darf, wohin sie bei Bedarf umgeleitet wird und wer sie durchsieht.",
-              "unterFelder": [
-                {
-                  "id": "tpl_postal_authority_holder",
-                  "typ": "text",
-                  "label": "Postvollmacht hat"
-                },
-                {
-                  "id": "tpl_forwarding_address",
-                  "typ": "text",
-                  "label": "Umleitung an"
-                },
-                {
-                  "id": "tpl_who_reviews",
-                  "typ": "text",
-                  "label": "Wer die Post durchsieht"
-                }
-              ]
-            },
-            {
-              "id": "tpl_communication_service",
-              "typ": "liste",
-              "label": "Postfächer, Telefon und Kommunikationsdienste",
-              "hint": "E-Mail-Postfächer und Telefone der Geschäftsführung, Telefonanlage, Domain und Website: auf wen der Vertrag läuft, wer sie verwaltet, wohin Nachrichten gehen, wenn Sie nicht da sind, wer mitlesen darf und wo der Zugang verwahrt ist. Hier steht, wo der Zugang verwahrt ist, nicht der Zugang selbst.",
-              "unterFelder": [
-                {
-                  "id": "tpl_service",
-                  "typ": "text",
-                  "label": "Dienst"
-                },
-                {
-                  "id": "tpl_contract_holder",
-                  "typ": "text",
-                  "label": "Vertrag läuft auf"
-                },
-                {
-                  "id": "tpl_administered_by",
-                  "typ": "text",
-                  "label": "Verwaltet von"
-                },
-                {
-                  "id": "tpl_forwarding",
-                  "typ": "text",
-                  "label": "Abwesenheitsnotiz und Weiterleitung"
-                },
-                {
-                  "id": "tpl_who_may_read",
-                  "typ": "text",
-                  "label": "Wer darf mitlesen"
-                },
-                {
-                  "id": "tpl_access_kept_at",
-                  "typ": "text",
-                  "label": "Zugang verwahrt bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_device",
-              "typ": "liste",
-              "label": "Geräte",
-              "hint": "Rechner, Telefone und Tablets der Firma: wer sie nutzt und wo das Mittel zum Entsperren verwahrt ist. Hier steht, wo das Mittel zum Entsperren verwahrt ist, nicht das Mittel selbst.",
-              "unterFelder": [
-                {
-                  "id": "tpl_device_name",
-                  "typ": "text",
-                  "label": "Gerät"
-                },
-                {
-                  "id": "tpl_used_by",
-                  "typ": "text",
-                  "label": "Genutzt von"
-                },
-                {
-                  "id": "tpl_unlock_kept_at",
-                  "typ": "text",
-                  "label": "Entsperren: verwahrt bei"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "register-und-kennungen",
-          "label": "Register und Kennungen",
-          "felder": [
-            {
-              "id": "tpl_eori_number",
-              "typ": "text",
-              "label": "EORI-Nummer",
-              "hint": "Nummer für Zollanmeldungen in der EU; wer hat Zugang zum Zollportal."
-            },
-            {
-              "id": "tpl_vat_identification_number",
-              "typ": "text",
-              "label": "Umsatzsteuer-Identifikationsnummer",
-              "hint": "Die USt-IdNr. für Geschäfte im EU-Binnenmarkt."
-            },
-            {
-              "id": "tpl_packaging_register_number",
-              "typ": "text",
-              "label": "Verpackungsregister (LUCID)",
-              "hint": "Registrierungsnummer im Verpackungsregister und wer den Zugang hat."
-            },
-            {
-              "id": "tpl_weee_registration_number",
-              "typ": "text",
-              "label": "Registrierung Elektrogeräte",
-              "hint": "WEEE-Registrierungsnummer bei der stiftung ear und wer den Zugang hat."
-            },
-            {
-              "id": "tpl_battery_registration",
-              "typ": "text",
-              "label": "Registrierung Batterien",
-              "hint": "Registrierungsnummer für Batterien und wer den Zugang hat."
-            },
-            {
-              "id": "tpl_einvoicing",
-              "typ": "liste",
-              "label": "E-Rechnung",
-              "hint": "Wie E-Rechnungen ankommen und hinausgehen: Postfach, Peppol-Teilnehmerkennung oder Dienstleister, und wer es betreut.",
-              "unterFelder": [
-                {
-                  "id": "tpl_channel",
-                  "typ": "text",
-                  "label": "Weg"
-                },
-                {
-                  "id": "tpl_identifier",
-                  "typ": "text",
-                  "label": "Kennung oder Postfach"
-                },
-                {
-                  "id": "tpl_handled_by",
-                  "typ": "text",
-                  "label": "Betreut von"
-                }
-              ]
-            },
-            {
-              "id": "tpl_public_customer_routing_ids",
-              "typ": "liste",
-              "label": "Leitweg-IDs öffentlicher Kunden",
-              "hint": "Für Rechnungen an Behörden: je Kunde die Leitweg-ID.",
-              "unterFelder": [
-                {
-                  "id": "tpl_customer",
-                  "typ": "text",
-                  "label": "Kunde"
-                },
-                {
-                  "id": "tpl_routing_id",
-                  "typ": "text",
-                  "label": "Leitweg-ID"
-                }
-              ]
-            },
-            {
-              "id": "tpl_gs1_numbers",
-              "typ": "text",
-              "label": "GS1-Nummern (GLN, GTIN)",
-              "hint": "Basisnummer bzw. GLN und wo die GTIN geführt werden."
-            },
-            {
-              "id": "tpl_duns_number",
-              "typ": "text",
-              "label": "D-U-N-S-Nummer",
-              "hint": "Nummer, falls Kunden oder Plattformen sie verlangen."
-            },
-            {
-              "id": "tpl_further_registrations",
-              "typ": "liste",
-              "label": "Weitere Nummern und Registrierungen",
-              "hint": "Etwa Institutionskennzeichen, Künstlersozialkasse, Verwertungsgesellschaften, Tierseuchenkasse: Stelle, Nummer, wo der Zugang liegt.",
-              "unterFelder": [
-                {
-                  "id": "tpl_body",
-                  "typ": "text",
-                  "label": "Stelle"
-                },
-                {
-                  "id": "tpl_number",
-                  "typ": "text",
-                  "label": "Nummer"
-                },
-                {
-                  "id": "tpl_access_kept_at",
-                  "typ": "text",
-                  "label": "Zugang liegt bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_euid",
-              "typ": "text",
-              "label": "EUID (europäische einheitliche Kennung)",
-              "hint": "Falls vorhanden: die europäische einheitliche Kennung, wie sie in den Registerdaten oder bei der Unternehmenssuche im Europäischen Justizportal steht (Ländercode, Register, Nummer)."
-            },
-            {
-              "id": "tpl_lei",
-              "typ": "liste",
-              "label": "LEI (Rechtsträgerkennung)",
-              "hint": "Falls vorhanden: die Nummer, wer sie vergeben hat und wann sie zu verlängern ist.",
-              "unterFelder": [
-                {
-                  "id": "tpl_number",
-                  "typ": "text",
-                  "label": "Nummer"
-                },
-                {
-                  "id": "tpl_issued_by",
-                  "typ": "text",
-                  "label": "Vergeben von"
-                },
-                {
-                  "id": "tpl_renewal_due",
-                  "typ": "datum",
-                  "label": "Zu verlängern bis"
-                }
-              ]
-            },
-            {
-              "id": "tpl_business_wallet",
-              "typ": "liste",
-              "label": "Business-Wallet",
-              "hint": "Falls Ihr Betrieb bereits eine Wallet für Unternehmen nutzt, gleich von welchem Anbieter: Anbieter, Kennung der Wallet, wer sie verwaltet, wo das Zugangsmittel liegt.",
-              "unterFelder": [
-                {
-                  "id": "tpl_provider",
-                  "typ": "text",
-                  "label": "Anbieter"
-                },
-                {
-                  "id": "tpl_identifier",
-                  "typ": "text",
-                  "label": "Kennung der Wallet"
-                },
-                {
-                  "id": "tpl_managed_by",
-                  "typ": "text",
-                  "label": "Wer sie verwaltet"
-                },
-                {
-                  "id": "tpl_access_kept_at",
-                  "typ": "text",
-                  "label": "Zugangsmittel liegt bei"
-                }
-              ]
-            },
-            {
-              "id": "tpl_eu_power_of_attorney",
-              "typ": "liste",
-              "label": "Digitale EU-Vollmacht",
-              "hint": "Sobald die digitale EU-Vollmacht eingeführt ist und Ihre Gesellschaft eine erteilt hat: für wen, Umfang, vor welcher Stelle erstellt, eingereicht bei. Gilt für Kapital- und Personenhandelsgesellschaften, für Verfahren in einem anderen EU-Staat. Nicht dasselbe wie das Zentrale Vorsorgeregister.",
-              "unterFelder": [
-                {
-                  "id": "tpl_for_whom",
-                  "typ": "text",
-                  "label": "Für wen"
-                },
-                {
-                  "id": "tpl_scope",
-                  "typ": "text",
-                  "label": "Umfang"
-                },
-                {
-                  "id": "tpl_executed_before",
-                  "typ": "text",
-                  "label": "Erstellt vor (Notariat, Gericht oder Behörde)"
-                },
-                {
-                  "id": "tpl_filing_office",
-                  "typ": "text",
-                  "label": "Eingereicht bei (falls verlangt)"
-                },
-                {
-                  "id": "tpl_reference",
-                  "typ": "text",
-                  "label": "Kennung oder Fundstelle"
-                },
-                {
-                  "id": "tpl_valid_until",
-                  "typ": "datum",
-                  "label": "Gültig bis"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "allgemein",
-          "label": "Allgemein",
-          "felder": [
-            {
-              "id": "notiz",
-              "typ": "textarea",
-              "label": "Notiz"
-            }
-          ]
-        }
-      ],
-      "navUnterzeile": "Personal, Räume, Technik",
-      "cluster": "pro-betrieb-finanzen",
-      "clusterTitel": "Betrieb & Finanzen"
-    },
-    "pro-aufbewahrung-ordnung": {
-      "label": "Unterlagen",
-      "icon": "save",
-      "sektionen": [
-        {
-          "id": "aufbewahrung-und-ordnung",
-          "label": "Aufbewahrung und Ordnung",
-          "felder": [
-            {
-              "id": "tpl_geschaeftsunterlagen",
-              "typ": "liste",
-              "label": "Geschäftsunterlagen",
-              "unterFelder": [
-                {
-                  "id": "tpl_ort",
-                  "typ": "text",
-                  "label": "Ort"
-                },
-                {
-                  "id": "tpl_systematik",
-                  "typ": "text",
-                  "label": "Systematik"
-                }
-              ]
-            },
-            {
-              "id": "tpl_aufbewahrungsfrist",
-              "typ": "liste",
-              "label": "Aufbewahrungsfrist",
-              "unterFelder": [
-                {
-                  "id": "tpl_unterlagenart",
-                  "typ": "text",
-                  "label": "Unterlagenart"
-                },
-                {
-                  "id": "tpl_fristende",
-                  "typ": "datum",
-                  "label": "Fristende"
-                }
-              ]
-            },
-            {
-              "id": "tpl_archivdienstleister",
-              "typ": "liste",
-              "label": "Archivdienstleister",
-              "unterFelder": [
-                {
-                  "id": "tpl_dienstleister",
-                  "typ": "text",
-                  "label": "Dienstleister"
-                },
-                {
-                  "id": "tpl_vertragsnummer",
-                  "typ": "text",
-                  "label": "Vertragsnummer"
-                },
-                {
-                  "id": "tpl_zugriffsregeln",
-                  "typ": "text",
-                  "label": "Zugriffsregeln"
-                }
-              ]
-            },
-            {
-              "id": "tpl_branchenpflicht",
-              "typ": "liste",
-              "label": "Branchenpflicht",
-              "unterFelder": [
-                {
-                  "id": "tpl_pflicht",
-                  "typ": "text",
-                  "label": "Pflicht"
-                },
-                {
-                  "id": "tpl_frist",
-                  "typ": "datum",
-                  "label": "Frist"
-                }
-              ]
-            },
-            {
-              "id": "tpl_storage_form_and_reader",
-              "typ": "textarea",
-              "label": "Form der Aufbewahrung",
-              "hint": "Papier oder elektronisch? Welche Programme oder Geräte braucht man, um die Unterlagen zu lesen?"
-            },
-            {
-              "id": "tpl_records_integrity_notes",
-              "typ": "textarea",
-              "label": "Hinweise zu den Unterlagen",
-              "hint": "Verwendete Abkürzungen, Kennzeichen oder Sprachen, die ein Dritter kennen muss."
-            },
-            {
-              "id": "tpl_invoice_archive",
-              "typ": "liste",
-              "label": "Rechnungsarchiv",
-              "hint": "Wo eingehende und ausgehende Rechnungen archiviert sind und in welchem Format: als E-Rechnung (etwa XRechnung oder ZUGFeRD/Factur-X) oder als sonstige Rechnung (PDF, Papier). Bei einer empfangenen E-Rechnung zählt der XML-Datensatz; er wird unverändert in dem Format aufbewahrt, in dem er gekommen ist.",
-              "unterFelder": [
-                {
-                  "id": "tpl_invoice_kind",
-                  "typ": "text",
-                  "label": "Welche Rechnungen"
-                },
-                {
-                  "id": "tpl_invoice_format",
-                  "typ": "text",
-                  "label": "Format"
-                },
-                {
-                  "id": "tpl_invoice_location",
-                  "typ": "text",
-                  "label": "Wo abgelegt"
-                },
-                {
-                  "id": "tpl_invoice_kept_until",
-                  "typ": "datum",
-                  "label": "Aufbewahren bis (frühestens)"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "ueber-dieses-depot",
-          "label": "Über dieses Depot",
-          "felder": [
-            {
-              "id": "tpl_depot_zuletzt_durchgesehen_am",
-              "typ": "datum",
-              "label": "Depot zuletzt durchgesehen am"
-            },
-            {
-              "id": "tpl_wer_von_diesem_depot_weiss",
-              "typ": "liste",
-              "label": "Wer von diesem Depot weiß",
-              "unterFelder": [
-                {
-                  "id": "tpl_name",
-                  "typ": "text",
-                  "label": "Name"
-                },
-                {
-                  "id": "tpl_rolle",
-                  "typ": "text",
-                  "label": "Rolle"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "pruefungen",
-          "label": "Prüfungen",
-          "felder": [
-            {
-              "id": "tpl_tax_audit_contact",
-              "typ": "text",
-              "label": "Ansprechperson bei einer Außenprüfung",
-              "hint": "Wer begleitet eine Betriebsprüfung des Finanzamts?"
-            },
-            {
-              "id": "tpl_social_security_audit",
-              "typ": "text",
-              "label": "Prüfung durch die Rentenversicherung",
-              "hint": "Wer liefert die Daten für die Betriebsprüfung, und über welches Programm?"
-            },
-            {
-              "id": "tpl_tax_data_access",
-              "typ": "textarea",
-              "label": "Datenzugriff bei einer Außenprüfung",
-              "hint": "Wie erhält eine Prüferin Zugriff auf die Daten, auch bei Dienstleistern und in früher genutzten Programmen?"
-            }
-          ]
-        },
-        {
-          "id": "allgemein",
-          "label": "Allgemein",
-          "felder": [
-            {
-              "id": "notiz",
-              "typ": "textarea",
-              "label": "Notiz"
-            }
-          ]
-        }
-      ],
-      "navUnterzeile": "Unterlagen und Archiv",
-      "cluster": "pro-betrieb-finanzen",
-      "clusterTitel": "Betrieb & Finanzen"
-    },
-    "pro-kontakte-vertretungsplan": {
-      "label": "Kontakte und Vertretung",
-      "icon": "users",
-      "sektionen": [
-        {
-          "id": "kontakte",
-          "label": "Kontakte",
-          "felder": [
-            {
-              "id": "tpl_nicht_zu_benachrichtigende_personen",
-              "typ": "liste",
-              "label": "Nicht zu benachrichtigende Personen",
-              "unterFelder": [
-                {
-                  "id": "tpl_name",
-                  "typ": "text",
-                  "label": "Name"
-                },
-                {
-                  "id": "tpl_erreichbarkeit",
-                  "typ": "text",
-                  "label": "Erreichbarkeit"
-                }
-              ]
-            },
             {
               "id": "tpl_notify_first",
               "typ": "liste",
@@ -2823,7 +1184,7 @@
               "id": "tpl_advisers_and_authorities",
               "typ": "liste",
               "label": "Beraterinnen, Berater und Stellen",
-              "hint": "Wer Sie berät und mit welchen Stellen die Firma zu tun hat: zum Beispiel Anwältin, Wirtschaftsprüfer, Bank, Versicherungsmakler, Finanzamt, Berufsgenossenschaft, Krankenkasse oder Rentenversicherung. Je Eintrag die Rolle, wie man sie erreicht und was dort liegt. Steuerberatung und Notar stehen unter „Gesellschaft und Nachfolge“, Kammern und Verbände unter „Kammern, Verbände und Mitgliedschaften“.",
+              "hint": "Wer Sie berät und mit welchen Stellen die Firma zu tun hat, etwa Anwaltskanzlei, Bank, Finanzamt oder Krankenkasse. Je Eintrag Rolle, Erreichbarkeit und was dort liegt. Steuerberatung und Notariat stehen unter „Gesellschaft und Nachfolge“, Kammern unter „Kammern, Verbände und Mitgliedschaften“.",
               "unterFelder": [
                 {
                   "id": "tpl_role",
@@ -2846,56 +1207,12 @@
                   "label": "Was dort liegt"
                 }
               ]
-            }
-          ]
-        },
-        {
-          "id": "vertretungsplan",
-          "label": "Vertretungsplan",
-          "felder": [
-            {
-              "id": "tpl_wer_uebernimmt_welche_aufgabe",
-              "typ": "liste",
-              "label": "Wer übernimmt welche Aufgabe",
-              "unterFelder": [
-                {
-                  "id": "tpl_aufgabe",
-                  "typ": "text",
-                  "label": "Aufgabe"
-                },
-                {
-                  "id": "tpl_person",
-                  "typ": "text",
-                  "label": "Person"
-                },
-                {
-                  "id": "tpl_vertretung_ab_wann",
-                  "typ": "datum",
-                  "label": "Vertretung ab wann"
-                },
-                {
-                  "id": "tpl_vertretung_bis",
-                  "typ": "datum",
-                  "label": "Vertretung bis"
-                },
-                {
-                  "id": "tpl_qualifikation",
-                  "typ": "text",
-                  "label": "Qualifikation"
-                }
-              ]
             },
             {
               "id": "tpl_substitute_technical_manager",
               "typ": "text",
               "label": "Ersatz-Betriebsleitung",
               "hint": "Nur wenn Ihr Betrieb eine fachlich qualifizierte Betriebsleitung braucht, etwa im Handwerk: Wer könnte sie übernehmen?"
-            },
-            {
-              "id": "tpl_deputy_permit",
-              "typ": "text",
-              "label": "Stellvertretungserlaubnis",
-              "hint": "Nur wenn Ihr Betrieb eine Erlaubnis braucht, für die eine Stellvertretung eigens erlaubt sein muss, etwa eine Gaststättenerlaubnis: für wen, von welcher Behörde, bis wann."
             },
             {
               "id": "tpl_works_council",
@@ -2919,202 +1236,26 @@
                   "label": "Wie erreichbar"
                 }
               ]
-            }
-          ]
-        },
-        {
-          "id": "benannte-personen",
-          "label": "Benannte Personen",
-          "felder": [
-            {
-              "id": "tpl_first_aid_fire_evacuation_staff",
-              "typ": "liste",
-              "label": "Erste Hilfe, Brandschutz, Räumung",
-              "hint": "Wer ist dafür benannt?",
-              "unterFelder": [
-                {
-                  "id": "tpl_task",
-                  "typ": "text",
-                  "label": "Aufgabe"
-                },
-                {
-                  "id": "tpl_person",
-                  "typ": "text",
-                  "label": "Person"
-                }
-              ]
             },
             {
-              "id": "tpl_delegated_safety_duties",
+              "id": "tpl_nicht_zu_benachrichtigende_personen",
               "typ": "liste",
-              "label": "Übertragene Aufgaben im Arbeitsschutz",
-              "hint": "Wem wurden Aufgaben im Arbeitsschutz schriftlich übertragen?",
+              "label": "Personen, die vorerst nicht informiert werden sollen",
               "unterFelder": [
                 {
-                  "id": "tpl_task",
+                  "id": "tpl_name",
                   "typ": "text",
-                  "label": "Aufgabe"
+                  "label": "Name"
                 },
                 {
-                  "id": "tpl_person",
+                  "id": "tpl_erreichbarkeit",
                   "typ": "text",
-                  "label": "Person"
+                  "label": "Erreichbarkeit"
                 },
                 {
-                  "id": "tpl_delegated_on",
-                  "typ": "datum",
-                  "label": "Übertragen am"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "erste-tage",
-          "label": "Erste Tage",
-          "felder": [
-            {
-              "id": "tpl_first_steps_when_absent",
-              "typ": "liste",
-              "label": "Erste Schritte bei vorübergehender Vertretung",
-              "hint": "Was in den ersten Tagen zu tun ist, wenn Sie vorübergehend nicht handeln können: der Schritt, wer ihn übernimmt, bis wann und wo die Unterlagen dazu liegen.",
-              "unterFelder": [
-                {
-                  "id": "tpl_step",
+                  "id": "tpl_grund_oder_absprache",
                   "typ": "text",
-                  "label": "Schritt"
-                },
-                {
-                  "id": "tpl_who",
-                  "typ": "text",
-                  "label": "Wer"
-                },
-                {
-                  "id": "tpl_by_when",
-                  "typ": "text",
-                  "label": "Bis wann"
-                },
-                {
-                  "id": "tpl_documents_kept_at",
-                  "typ": "text",
-                  "label": "Unterlagen liegen bei"
-                }
-              ],
-              "vorschlaegeAbWerk": 10
-            },
-            {
-              "id": "tpl_first_steps_after_death",
-              "typ": "liste",
-              "label": "Erste Schritte im Todesfall",
-              "hint": "Was in den ersten Tagen nach Ihrem Tod für die Firma zu tun ist: der Schritt, wer ihn übernimmt, bis wann und wo die Unterlagen dazu liegen.",
-              "unterFelder": [
-                {
-                  "id": "tpl_step",
-                  "typ": "text",
-                  "label": "Schritt"
-                },
-                {
-                  "id": "tpl_who",
-                  "typ": "text",
-                  "label": "Wer"
-                },
-                {
-                  "id": "tpl_by_when",
-                  "typ": "text",
-                  "label": "Bis wann"
-                },
-                {
-                  "id": "tpl_documents_kept_at",
-                  "typ": "text",
-                  "label": "Unterlagen liegen bei"
-                }
-              ],
-              "vorschlaegeAbWerk": 11
-            },
-            {
-              "id": "tpl_first_steps_long_absence",
-              "typ": "liste",
-              "label": "Erste Schritte bei Vertretung auf unbestimmte Zeit",
-              "hint": "Was zu tun ist, wenn nicht absehbar ist, wann Sie wieder handeln können: der Schritt, wer ihn übernimmt, bis wann und wo die Unterlagen dazu liegen.",
-              "unterFelder": [
-                {
-                  "id": "tpl_step",
-                  "typ": "text",
-                  "label": "Schritt"
-                },
-                {
-                  "id": "tpl_who",
-                  "typ": "text",
-                  "label": "Wer"
-                },
-                {
-                  "id": "tpl_by_when",
-                  "typ": "text",
-                  "label": "Bis wann"
-                },
-                {
-                  "id": "tpl_documents_kept_at",
-                  "typ": "text",
-                  "label": "Unterlagen liegen bei"
-                }
-              ],
-              "vorschlaegeAbWerk": 8
-            },
-            {
-              "id": "tpl_first_steps_sale_or_handover",
-              "typ": "liste",
-              "label": "Erste Schritte bei Verkauf oder Übergabe",
-              "hint": "Was zu tun ist, wenn der Betrieb verkauft oder übergeben wird: der Schritt, wer ihn übernimmt, bis wann und wo die Unterlagen dazu liegen.",
-              "unterFelder": [
-                {
-                  "id": "tpl_step",
-                  "typ": "text",
-                  "label": "Schritt"
-                },
-                {
-                  "id": "tpl_who",
-                  "typ": "text",
-                  "label": "Wer"
-                },
-                {
-                  "id": "tpl_by_when",
-                  "typ": "text",
-                  "label": "Bis wann"
-                },
-                {
-                  "id": "tpl_documents_kept_at",
-                  "typ": "text",
-                  "label": "Unterlagen liegen bei"
-                }
-              ],
-              "vorschlaegeAbWerk": 9
-            }
-          ]
-        },
-        {
-          "id": "einarbeitung",
-          "label": "Einarbeitung",
-          "felder": [
-            {
-              "id": "tpl_onboarding_plan",
-              "typ": "liste",
-              "label": "Einarbeitung der Nachfolge",
-              "hint": "Was Sie einer neuen Person oder Ihrer Nachfolge zeigen möchten: das Thema, wer es zeigt und bis wann.",
-              "unterFelder": [
-                {
-                  "id": "tpl_topic",
-                  "typ": "text",
-                  "label": "Thema"
-                },
-                {
-                  "id": "tpl_shown_by",
-                  "typ": "text",
-                  "label": "Wer zeigt es"
-                },
-                {
-                  "id": "tpl_by_when",
-                  "typ": "text",
-                  "label": "Bis wann"
+                  "label": "Grund oder Absprache"
                 }
               ]
             }
@@ -3135,6 +1276,2082 @@
       "navUnterzeile": "Aufgaben und Ansprechpartner",
       "cluster": "pro-vertretung-nachfolge",
       "clusterTitel": "Vertretung & Nachfolge"
+    },
+    "pro-finanzen-verbindlichkeiten": {
+      "label": "Finanzen",
+      "icon": "wallet",
+      "sektionen": [
+        {
+          "id": "vertraege-und-konten",
+          "label": "Verträge und Konten",
+          "felder": [
+            {
+              "id": "tpl_bankverbindung",
+              "typ": "liste",
+              "label": "Bankverbindung",
+              "unterFelder": [
+                {
+                  "id": "tpl_institut",
+                  "typ": "text",
+                  "label": "Bank"
+                },
+                {
+                  "id": "tpl_vollmacht_inhaber",
+                  "typ": "text",
+                  "label": "Vollmacht-Inhaber"
+                },
+                {
+                  "id": "tpl_gilt_ueber_den_tod_hinaus",
+                  "typ": "checkbox",
+                  "label": "Gilt über den Tod hinaus"
+                }
+              ]
+            },
+            {
+              "id": "tpl_kredit",
+              "typ": "liste",
+              "label": "Kredit",
+              "unterFelder": [
+                {
+                  "id": "tpl_bezeichnung",
+                  "typ": "text",
+                  "label": "Bezeichnung"
+                },
+                {
+                  "id": "tpl_ansprechpartner",
+                  "typ": "text",
+                  "label": "Ansprechpartner"
+                },
+                {
+                  "id": "tpl_kuendigungsrecht_bei_fuehrungswechsel",
+                  "typ": "checkbox",
+                  "label": "Kündigungsrecht bei Führungswechsel"
+                }
+              ]
+            },
+            {
+              "id": "tpl_persoenliche_sicherheit_buergschaft",
+              "typ": "liste",
+              "label": "Persönliche Sicherheit (Bürgschaft)",
+              "unterFelder": [
+                {
+                  "id": "tpl_wofuer_gegenueber_wem",
+                  "typ": "text",
+                  "label": "Wofür/gegenüber wem"
+                }
+              ]
+            },
+            {
+              "id": "tpl_versicherung",
+              "typ": "liste",
+              "label": "Versicherung",
+              "unterFelder": [
+                {
+                  "id": "tpl_art",
+                  "typ": "text",
+                  "label": "Art"
+                },
+                {
+                  "id": "tpl_ansprechpartner",
+                  "typ": "text",
+                  "label": "Ansprechpartner"
+                },
+                {
+                  "id": "tpl_meldefrist",
+                  "typ": "datum",
+                  "label": "Meldefrist"
+                }
+              ]
+            },
+            {
+              "id": "tpl_insurance_policies_kept_at",
+              "typ": "text",
+              "label": "Ort der Versicherungspolicen",
+              "hint": "Wo die Policen der betrieblichen Versicherungen liegen, im Original oder als Datei."
+            },
+            {
+              "id": "tpl_vertrag_mit_kontrollwechsel_klausel",
+              "typ": "liste",
+              "label": "Vertrag, der bei Wechsel der Inhaber endet oder sich ändert",
+              "unterFelder": [
+                {
+                  "id": "tpl_vertrag",
+                  "typ": "text",
+                  "label": "Vertrag"
+                },
+                {
+                  "id": "tpl_ansprechpartner",
+                  "typ": "text",
+                  "label": "Ansprechpartner"
+                }
+              ]
+            },
+            {
+              "id": "tpl_securities_account",
+              "typ": "liste",
+              "label": "Wertpapierdepot",
+              "hint": "Wertpapierdepots der Firma: bei welchem Institut, auf wen sie laufen und wer darüber verfügen darf.",
+              "unterFelder": [
+                {
+                  "id": "tpl_institution",
+                  "typ": "text",
+                  "label": "Institut"
+                },
+                {
+                  "id": "tpl_account_holder",
+                  "typ": "text",
+                  "label": "Läuft auf"
+                },
+                {
+                  "id": "tpl_authorised_person",
+                  "typ": "text",
+                  "label": "Verfügen darf"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "liquiditaet-und-zahlungen",
+          "label": "Liquidität und Zahlungen",
+          "felder": [
+            {
+              "id": "tpl_wiederkehrende_zahlung",
+              "typ": "liste",
+              "label": "Wiederkehrende Zahlung",
+              "unterFelder": [
+                {
+                  "id": "tpl_bezeichnung",
+                  "typ": "text",
+                  "label": "Bezeichnung"
+                },
+                {
+                  "id": "tpl_faelligkeit",
+                  "typ": "datum",
+                  "label": "Fälligkeit"
+                }
+              ]
+            },
+            {
+              "id": "tpl_steuerfrist",
+              "typ": "liste",
+              "label": "Steuerfrist",
+              "unterFelder": [
+                {
+                  "id": "tpl_anmeldung_vorauszahlung",
+                  "typ": "text",
+                  "label": "Anmeldung/Vorauszahlung"
+                },
+                {
+                  "id": "tpl_termin",
+                  "typ": "datum",
+                  "label": "Termin"
+                }
+              ]
+            },
+            {
+              "id": "tpl_payment_approval_rules",
+              "typ": "textarea",
+              "label": "Freigabe von Zahlungen",
+              "hint": "Bis zu welchem Betrag gibt wer allein frei, ab wann braucht es eine zweite Person? Wo ist das festgelegt?"
+            },
+            {
+              "id": "tpl_account_for_deputy",
+              "typ": "liste",
+              "label": "Konto für die Vertretung",
+              "hint": "Je Geschäftskonto: wer bei der Bank Ihr Gegenüber ist, welche Kreditlinie eingeräumt ist und wo der Zugang zum Online-Banking verwahrt ist. Hier steht, wo der Zugang verwahrt ist, nicht der Zugang selbst.",
+              "unterFelder": [
+                {
+                  "id": "tpl_institution",
+                  "typ": "text",
+                  "label": "Bank"
+                },
+                {
+                  "id": "tpl_contact_person",
+                  "typ": "text",
+                  "label": "Ansprechpartner"
+                },
+                {
+                  "id": "tpl_credit_line",
+                  "typ": "text",
+                  "label": "Kreditlinie"
+                },
+                {
+                  "id": "tpl_online_banking_access_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Zugangsdaten zum Online-Banking"
+                }
+              ]
+            },
+            {
+              "id": "tpl_cards_and_payment_services",
+              "typ": "liste",
+              "label": "Karten und Zahlungsdienste",
+              "hint": "Firmen- und Tankkarten, Zahlungsdienste und Kartenterminals: wer nutzt sie, wo liegen sie.",
+              "unterFelder": [
+                {
+                  "id": "tpl_kind",
+                  "typ": "text",
+                  "label": "Art"
+                },
+                {
+                  "id": "tpl_holder_or_account",
+                  "typ": "text",
+                  "label": "Inhaber oder Konto"
+                },
+                {
+                  "id": "tpl_who_may_use",
+                  "typ": "text",
+                  "label": "Wer darf nutzen"
+                },
+                {
+                  "id": "tpl_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Karte"
+                }
+              ]
+            },
+            {
+              "id": "tpl_online_banking_access",
+              "typ": "liste",
+              "label": "Online-Banking",
+              "hint": "Je Bank: welches Verfahren (App, Karte, Lesegerät), wer kann sich anmelden und wo liegt das Gerät. Hier steht, wo der Zugang verwahrt ist, nicht der Zugang selbst.",
+              "unterFelder": [
+                {
+                  "id": "tpl_bank",
+                  "typ": "text",
+                  "label": "Bank"
+                },
+                {
+                  "id": "tpl_method",
+                  "typ": "text",
+                  "label": "Anmeldeverfahren (z. B. App oder Kartenleser)"
+                },
+                {
+                  "id": "tpl_who_has_access",
+                  "typ": "text",
+                  "label": "Wer hat Zugang"
+                },
+                {
+                  "id": "tpl_device_kept_at",
+                  "typ": "text",
+                  "label": "Ort von Gerät oder Karte"
+                }
+              ]
+            },
+            {
+              "id": "tpl_creditor_list_location",
+              "typ": "text",
+              "label": "Gläubigerübersicht",
+              "hint": "Wo liegt eine aktuelle Aufstellung der Gläubiger und offenen Forderungen?",
+              "sensibel": true
+            },
+            {
+              "id": "tpl_insolvency_contacts",
+              "typ": "textarea",
+              "label": "Ansprechpartner in der Krise",
+              "hint": "Wer berät in einer Zahlungskrise (Steuerberatung, Anwältin), und wie ist sie erreichbar?",
+              "sensibel": true
+            },
+            {
+              "id": "tpl_crisis_early_warning",
+              "typ": "textarea",
+              "label": "Krisenfrüherkennung",
+              "hint": "Wie wird die Liquidität überwacht, von wem, und in welchem Abstand?"
+            },
+            {
+              "id": "tpl_half_capital_loss_meeting",
+              "typ": "datum",
+              "label": "Letzte Versammlung wegen Kapitalverlust",
+              "hint": "Falls wegen des Verlusts der Hälfte des Stammkapitals eine Gesellschafterversammlung einberufen wurde: Datum dieser Versammlung.",
+              "sensibel": true
+            }
+          ]
+        },
+        {
+          "id": "menschen-und-kontakte",
+          "label": "Menschen und Kontakte",
+          "felder": [
+            {
+              "id": "tpl_tax_matters_responsible",
+              "typ": "liste",
+              "label": "Wer die Steuern des Unternehmens erledigt",
+              "hint": "Wer gibt Erklärungen ab und zahlt die Steuern des Unternehmens?",
+              "unterFelder": [
+                {
+                  "id": "tpl_person",
+                  "typ": "text",
+                  "label": "Person"
+                },
+                {
+                  "id": "tpl_task",
+                  "typ": "text",
+                  "label": "Aufgabe"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buchfuehrung-und-jahresabschluss",
+          "label": "Buchführung, Jahresabschluss",
+          "felder": [
+            {
+              "id": "tpl_bookkeeping_type",
+              "typ": "auswahl",
+              "label": "Art der Buchführung",
+              "hint": "Wie wird der Gewinn ermittelt?",
+              "optionen": [
+                {
+                  "wert": "bilanz",
+                  "label": "Bilanz"
+                },
+                {
+                  "wert": "einnahmenueberschussrechnung",
+                  "label": "Einnahmenüberschussrechnung"
+                },
+                {
+                  "wert": "weiss_nicht",
+                  "label": "Weiß nicht"
+                }
+              ]
+            },
+            {
+              "id": "tpl_size_category",
+              "typ": "auswahl",
+              "label": "Größenklasse",
+              "hint": "Die Größenklasse der Gesellschaft nach dem letzten Abschluss.",
+              "optionen": [
+                {
+                  "wert": "kleinst",
+                  "label": "Kleinst"
+                },
+                {
+                  "wert": "klein",
+                  "label": "Klein"
+                },
+                {
+                  "wert": "mittel",
+                  "label": "Mittel"
+                },
+                {
+                  "wert": "gross",
+                  "label": "Groß"
+                },
+                {
+                  "wert": "weiss_nicht",
+                  "label": "Weiß nicht"
+                }
+              ]
+            },
+            {
+              "id": "tpl_approval_of_annual_accounts",
+              "typ": "liste",
+              "label": "Feststellung der Abschlüsse",
+              "hint": "Wann haben die Gesellschafter den Abschluss festgestellt?",
+              "unterFelder": [
+                {
+                  "id": "tpl_financial_year",
+                  "typ": "text",
+                  "label": "Geschäftsjahr"
+                },
+                {
+                  "id": "tpl_approved_on",
+                  "typ": "datum",
+                  "label": "Festgestellt am"
+                }
+              ]
+            },
+            {
+              "id": "tpl_disclosure_company_register",
+              "typ": "liste",
+              "label": "Offenlegung",
+              "hint": "Wann wurde der Abschluss beim Unternehmensregister eingereicht?",
+              "unterFelder": [
+                {
+                  "id": "tpl_financial_year",
+                  "typ": "text",
+                  "label": "Geschäftsjahr"
+                },
+                {
+                  "id": "tpl_filed_on",
+                  "typ": "datum",
+                  "label": "Offengelegt oder hinterlegt am"
+                }
+              ]
+            },
+            {
+              "id": "tpl_inventory_location",
+              "typ": "text",
+              "label": "Inventar",
+              "hint": "Wo liegt die letzte Aufstellung von Vermögen und Schulden?"
+            },
+            {
+              "id": "tpl_fixed_asset_register",
+              "typ": "text",
+              "label": "Anlageverzeichnis",
+              "hint": "Wo liegt das Verzeichnis des Anlagevermögens, und wer führt es?"
+            },
+            {
+              "id": "tpl_electronic_submission_of_accounts",
+              "typ": "text",
+              "label": "Elektronische Übermittlung der Abschlüsse",
+              "hint": "Wer übermittelt Bilanz oder Einnahmenüberschussrechnung elektronisch an das Finanzamt, und mit welchem Programm?"
+            },
+            {
+              "id": "tpl_contingent_liabilities",
+              "typ": "textarea",
+              "label": "Haftungsverhältnisse",
+              "hint": "Für wen haftet das Unternehmen, etwa durch Bürgschaften oder Garantien? Wo sind sie festgehalten?"
+            }
+          ]
+        },
+        {
+          "id": "dokumente",
+          "label": "Dokumente",
+          "felder": [
+            {
+              "id": "tpl_annual_accounts",
+              "typ": "liste",
+              "label": "Jahresabschlüsse",
+              "hint": "Wann wurde der Abschluss aufgestellt, wer hat unterzeichnet, und wo liegt er?",
+              "unterFelder": [
+                {
+                  "id": "tpl_financial_year",
+                  "typ": "text",
+                  "label": "Geschäftsjahr"
+                },
+                {
+                  "id": "tpl_prepared_on",
+                  "typ": "datum",
+                  "label": "Aufgestellt am"
+                },
+                {
+                  "id": "tpl_signed_by",
+                  "typ": "text",
+                  "label": "Unterzeichnet von"
+                },
+                {
+                  "id": "tpl_kept_at",
+                  "typ": "text",
+                  "label": "Ort des Jahresabschlusses"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "allgemein",
+          "label": "Allgemein",
+          "felder": [
+            {
+              "id": "notiz",
+              "typ": "textarea",
+              "label": "Notiz"
+            }
+          ]
+        }
+      ],
+      "navUnterzeile": "Konten, Kredite, Fristen",
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Betrieb & Finanzen"
+    },
+    "pro-betrieb-zugaenge": {
+      "label": "Zugänge und IT",
+      "icon": "lock",
+      "sektionen": [
+        {
+          "id": "zugaenge-und-anwendungen",
+          "label": "Zugänge und Anwendungen",
+          "felder": [
+            {
+              "id": "tpl_fachanwendung",
+              "typ": "liste",
+              "label": "Fachanwendung",
+              "unterFelder": [
+                {
+                  "id": "tpl_anbieter",
+                  "typ": "text",
+                  "label": "Anbieter"
+                },
+                {
+                  "id": "tpl_ansprechpartner",
+                  "typ": "text",
+                  "label": "Ansprechpartner"
+                },
+                {
+                  "id": "tpl_vertragsnummer",
+                  "typ": "text",
+                  "label": "Vertragsnummer"
+                }
+              ]
+            },
+            {
+              "id": "tpl_behoerdenzugang",
+              "typ": "liste",
+              "label": "Behördenzugang",
+              "unterFelder": [
+                {
+                  "id": "tpl_postfach",
+                  "typ": "text",
+                  "label": "Postfach"
+                },
+                {
+                  "id": "tpl_zugangsmittel_liegt_bei",
+                  "typ": "text",
+                  "label": "Ort der Zugangsdaten"
+                }
+              ]
+            },
+            {
+              "id": "tpl_zugangsmittel",
+              "typ": "liste",
+              "label": "Zugangsdaten oder Zugangskarten",
+              "unterFelder": [
+                {
+                  "id": "tpl_bezeichnung",
+                  "typ": "text",
+                  "label": "Bezeichnung"
+                },
+                {
+                  "id": "tpl_verwahrort",
+                  "typ": "text",
+                  "label": "Ort der Zugangsdaten oder der Karte"
+                }
+              ]
+            },
+            {
+              "id": "tpl_domain_and_online_accounts",
+              "typ": "liste",
+              "label": "Domain und Online-Konten",
+              "hint": "Domain, Website, Firmenkonten im Netz und Code-Repositorys: Anbieter, wer verwaltet sie, wo liegt der Zugang. Hier steht, wer den Zugang hat und wo er verwahrt ist, nicht der Zugang selbst.",
+              "unterFelder": [
+                {
+                  "id": "tpl_name_or_address",
+                  "typ": "text",
+                  "label": "Domain, Website oder Konto"
+                },
+                {
+                  "id": "tpl_provider",
+                  "typ": "text",
+                  "label": "Anbieter"
+                },
+                {
+                  "id": "tpl_managed_by",
+                  "typ": "text",
+                  "label": "Verwaltet von"
+                },
+                {
+                  "id": "tpl_access_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Zugangsdaten"
+                }
+              ]
+            },
+            {
+              "id": "tpl_electronic_record_keeping_systems",
+              "typ": "liste",
+              "label": "Elektronische Aufzeichnungssysteme",
+              "hint": "Nur wenn Ihr Betrieb eine elektronische Kasse oder ein ähnliches System nutzt: welches System, welche Sicherheitseinrichtung, wann dem Finanzamt gemeldet?",
+              "unterFelder": [
+                {
+                  "id": "tpl_system",
+                  "typ": "text",
+                  "label": "System"
+                },
+                {
+                  "id": "tpl_security_device",
+                  "typ": "text",
+                  "label": "Sicherheitseinrichtung"
+                },
+                {
+                  "id": "tpl_notified_on",
+                  "typ": "datum",
+                  "label": "Gemeldet am"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "datensicherung-und-geraete",
+          "label": "Datensicherung und Geräte",
+          "felder": [
+            {
+              "id": "tpl_datensicherung",
+              "typ": "liste",
+              "label": "Datensicherung",
+              "unterFelder": [
+                {
+                  "id": "tpl_ort_verfahren",
+                  "typ": "text",
+                  "label": "Ort/Verfahren"
+                },
+                {
+                  "id": "tpl_wer_kann_zurueckspielen",
+                  "typ": "text",
+                  "label": "Person für das Zurückspielen der Datensicherung"
+                }
+              ]
+            },
+            {
+              "id": "tpl_device",
+              "typ": "liste",
+              "label": "Geräte",
+              "hint": "Rechner, Telefone und Tablets der Firma: wer sie nutzt und wo das Mittel zum Entsperren verwahrt ist. Hier steht, wo das Mittel zum Entsperren verwahrt ist, nicht das Mittel selbst.",
+              "unterFelder": [
+                {
+                  "id": "tpl_device_name",
+                  "typ": "text",
+                  "label": "Gerät"
+                },
+                {
+                  "id": "tpl_used_by",
+                  "typ": "text",
+                  "label": "Genutzt von"
+                },
+                {
+                  "id": "tpl_unlock_kept_at",
+                  "typ": "text",
+                  "label": "Ort des Codes zum Entsperren"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "schluessel-und-sicherheit",
+          "label": "Schlüssel und Sicherheit",
+          "felder": [
+            {
+              "id": "tpl_schluessel_und_schliessanlage",
+              "typ": "liste",
+              "label": "Schlüssel und Schließanlage",
+              "unterFelder": [
+                {
+                  "id": "tpl_bezeichnung",
+                  "typ": "text",
+                  "label": "Bezeichnung"
+                },
+                {
+                  "id": "tpl_verwahrort",
+                  "typ": "text",
+                  "label": "Ort der Schlüssel"
+                }
+              ]
+            },
+            {
+              "id": "tpl_tresor_und_bankschliessfach",
+              "typ": "liste",
+              "label": "Tresor und Bankschließfach",
+              "unterFelder": [
+                {
+                  "id": "tpl_ort",
+                  "typ": "text",
+                  "label": "Ort"
+                },
+                {
+                  "id": "tpl_zugangsberechtigte",
+                  "typ": "text",
+                  "label": "Zugangsberechtigte"
+                }
+              ]
+            },
+            {
+              "id": "tpl_alarm_and_security_service",
+              "typ": "liste",
+              "label": "Alarmanlage und Sicherheitsdienst",
+              "hint": "Wer die Anlage betreut, wen der Dienst im Alarmfall anruft und wo der Zugang verwahrt ist. Hier steht, wo der Zugang verwahrt ist, nicht der Zugang selbst.",
+              "unterFelder": [
+                {
+                  "id": "tpl_service",
+                  "typ": "text",
+                  "label": "Dienst"
+                },
+                {
+                  "id": "tpl_contact_person",
+                  "typ": "text",
+                  "label": "Ansprechpartner"
+                },
+                {
+                  "id": "tpl_access_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Zugangsdaten"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "menschen-und-kontakte",
+          "label": "Menschen und Kontakte",
+          "felder": [
+            {
+              "id": "tpl_administration_intern_extern",
+              "typ": "liste",
+              "label": "IT-Betreuung (intern/extern)",
+              "unterFelder": [
+                {
+                  "id": "tpl_name",
+                  "typ": "text",
+                  "label": "Name"
+                },
+                {
+                  "id": "tpl_erreichbarkeit",
+                  "typ": "text",
+                  "label": "Erreichbarkeit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "allgemein",
+          "label": "Allgemein",
+          "felder": [
+            {
+              "id": "notiz",
+              "typ": "textarea",
+              "label": "Notiz"
+            }
+          ]
+        }
+      ],
+      "navUnterzeile": "Schlüssel, Konten, Geräte",
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Betrieb & Finanzen"
+    },
+    "pro-register-meldungen": {
+      "label": "Register und Meldungen",
+      "icon": "shield",
+      "sektionen": [
+        {
+          "id": "kennungen-und-nummern",
+          "label": "Kennungen und Nummern",
+          "felder": [
+            {
+              "id": "tpl_business_identification_number",
+              "typ": "text",
+              "label": "Wirtschafts-Identifikationsnummer",
+              "hint": "Die Wirtschafts-Identifikationsnummer des Unternehmens."
+            },
+            {
+              "id": "tpl_eori_number",
+              "typ": "text",
+              "label": "EORI-Nummer (Zollnummer in der EU)",
+              "hint": "Nummer für Zollanmeldungen in der EU. Wer hat Zugang zum Zollportal?"
+            },
+            {
+              "id": "tpl_vat_identification_number",
+              "typ": "text",
+              "label": "Umsatzsteuer-Identifikationsnummer",
+              "hint": "Die USt-IdNr. für Geschäfte im EU-Binnenmarkt."
+            },
+            {
+              "id": "tpl_packaging_register_number",
+              "typ": "text",
+              "label": "Nummer im Verpackungsregister (LUCID)",
+              "hint": "Registrierungsnummer im Verpackungsregister und wer den Zugang hat."
+            },
+            {
+              "id": "tpl_weee_registration_number",
+              "typ": "text",
+              "label": "Registrierung Elektrogeräte",
+              "hint": "WEEE-Registrierungsnummer bei der Stiftung EAR und wer den Zugang hat."
+            },
+            {
+              "id": "tpl_battery_registration",
+              "typ": "text",
+              "label": "Registrierung Batterien",
+              "hint": "Registrierungsnummer für Batterien und wer den Zugang hat."
+            },
+            {
+              "id": "tpl_gs1_numbers",
+              "typ": "text",
+              "label": "Artikel- und Standortnummern (GS1: GLN, GTIN)",
+              "hint": "Basisnummer bzw. GLN und wo die GTIN geführt werden."
+            },
+            {
+              "id": "tpl_duns_number",
+              "typ": "text",
+              "label": "D-U-N-S-Nummer (Firmenkennung bei Auskunfteien)",
+              "hint": "Nummer, falls Kunden oder Plattformen sie verlangen."
+            },
+            {
+              "id": "tpl_euid",
+              "typ": "text",
+              "label": "EUID (europäische einheitliche Kennung)",
+              "hint": "Falls vorhanden: die europäische einheitliche Kennung, wie sie in den Registerdaten oder bei der Unternehmenssuche im Europäischen Justizportal steht (Ländercode, Register, Nummer)."
+            },
+            {
+              "id": "tpl_further_registrations",
+              "typ": "liste",
+              "label": "Weitere Nummern und Registrierungen",
+              "hint": "Etwa Institutionskennzeichen, Künstlersozialkasse, Verwertungsgesellschaften, Tierseuchenkasse: Stelle, Nummer, wo der Zugang liegt.",
+              "unterFelder": [
+                {
+                  "id": "tpl_body",
+                  "typ": "text",
+                  "label": "Stelle"
+                },
+                {
+                  "id": "tpl_number",
+                  "typ": "text",
+                  "label": "Nummer"
+                },
+                {
+                  "id": "tpl_access_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Zugangsdaten"
+                }
+              ]
+            },
+            {
+              "id": "tpl_lei",
+              "typ": "liste",
+              "label": "LEI (internationale Kennung für Unternehmen)",
+              "hint": "Falls vorhanden: die Nummer, wer sie vergeben hat und wann sie zu verlängern ist.",
+              "unterFelder": [
+                {
+                  "id": "tpl_number",
+                  "typ": "text",
+                  "label": "Nummer"
+                },
+                {
+                  "id": "tpl_issued_by",
+                  "typ": "text",
+                  "label": "Vergeben von"
+                },
+                {
+                  "id": "tpl_renewal_due",
+                  "typ": "datum",
+                  "label": "Zu verlängern bis",
+                  "marken": [
+                    "laeuftAb"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "zulassungen-und-mitgliedschaften",
+          "label": "Zulassung und Mitgliedschaft",
+          "felder": [
+            {
+              "id": "tpl_genehmigung_oder_berufsrechtliche_zulassung",
+              "typ": "liste",
+              "label": "Genehmigung oder berufsrechtliche Zulassung",
+              "unterFelder": [
+                {
+                  "id": "tpl_bezeichnung",
+                  "typ": "text",
+                  "label": "Bezeichnung"
+                },
+                {
+                  "id": "tpl_inhaber",
+                  "typ": "text",
+                  "label": "Inhaber"
+                },
+                {
+                  "id": "tpl_frist_ablauf",
+                  "typ": "datum",
+                  "label": "Frist/Ablauf"
+                }
+              ]
+            },
+            {
+              "id": "tpl_crafts_register",
+              "typ": "liste",
+              "label": "Handwerksrolle",
+              "hint": "Nur wenn Ihr Betrieb in die Handwerksrolle eingetragen ist: Eintrag, Betriebsleitung, Handwerkskarte und zuständige Kammer.",
+              "unterFelder": [
+                {
+                  "id": "tpl_entry",
+                  "typ": "text",
+                  "label": "Eintrag"
+                },
+                {
+                  "id": "tpl_technical_manager",
+                  "typ": "text",
+                  "label": "Betriebsleitung"
+                },
+                {
+                  "id": "tpl_craft_card",
+                  "typ": "text",
+                  "label": "Handwerkskarte"
+                },
+                {
+                  "id": "tpl_chamber",
+                  "typ": "text",
+                  "label": "Kammer"
+                }
+              ]
+            },
+            {
+              "id": "tpl_memberships",
+              "typ": "liste",
+              "label": "Kammern, Verbände und Mitgliedschaften",
+              "hint": "Kammern, Berufs- und Fachverbände, Genossenschaften oder Einkaufsgemeinschaften, denen Sie oder die Firma angehören: Mitgliedsnummer, wer dort Ihr Gegenüber ist und wo die Unterlagen liegen.",
+              "unterFelder": [
+                {
+                  "id": "tpl_organisation",
+                  "typ": "text",
+                  "label": "Kammer oder Verband"
+                },
+                {
+                  "id": "tpl_membership_number",
+                  "typ": "text",
+                  "label": "Mitgliedsnummer"
+                },
+                {
+                  "id": "tpl_contact_person",
+                  "typ": "text",
+                  "label": "Ansprechpartner"
+                },
+                {
+                  "id": "tpl_documents_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Unterlagen"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "e-rechnung-und-plattformen",
+          "label": "E-Rechnung und Plattformen",
+          "felder": [
+            {
+              "id": "tpl_einvoicing",
+              "typ": "liste",
+              "label": "E-Rechnung",
+              "hint": "Wie E-Rechnungen ankommen und hinausgehen: Postfach, Peppol-Teilnehmerkennung oder Dienstleister, und wer es betreut.",
+              "unterFelder": [
+                {
+                  "id": "tpl_channel",
+                  "typ": "text",
+                  "label": "Weg"
+                },
+                {
+                  "id": "tpl_identifier",
+                  "typ": "text",
+                  "label": "Kennung oder Postfach"
+                },
+                {
+                  "id": "tpl_handled_by",
+                  "typ": "text",
+                  "label": "Betreut von"
+                }
+              ]
+            },
+            {
+              "id": "tpl_public_customer_routing_ids",
+              "typ": "liste",
+              "label": "Leitweg-IDs öffentlicher Kunden",
+              "hint": "Für Rechnungen an Behörden: je Kunde die Leitweg-ID.",
+              "unterFelder": [
+                {
+                  "id": "tpl_customer",
+                  "typ": "text",
+                  "label": "Kunde"
+                },
+                {
+                  "id": "tpl_routing_id",
+                  "typ": "text",
+                  "label": "Leitweg-ID"
+                }
+              ]
+            },
+            {
+              "id": "tpl_business_wallet",
+              "typ": "liste",
+              "label": "Digitale Unternehmens-Brieftasche (Business-Wallet)",
+              "hint": "Falls Ihr Betrieb bereits eine Wallet für Unternehmen nutzt, gleich von welchem Anbieter: Anbieter, Kennung der Wallet, wer sie verwaltet, wo die Zugangsdaten liegen.",
+              "unterFelder": [
+                {
+                  "id": "tpl_provider",
+                  "typ": "text",
+                  "label": "Anbieter"
+                },
+                {
+                  "id": "tpl_identifier",
+                  "typ": "text",
+                  "label": "Kennung der Wallet"
+                },
+                {
+                  "id": "tpl_managed_by",
+                  "typ": "text",
+                  "label": "Wer sie verwaltet"
+                },
+                {
+                  "id": "tpl_access_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Zugangsdaten"
+                }
+              ]
+            },
+            {
+              "id": "tpl_eu_power_of_attorney",
+              "typ": "liste",
+              "label": "Digitale EU-Vollmacht",
+              "hint": "Sobald die digitale EU-Vollmacht eingeführt ist und Ihre Gesellschaft eine erteilt hat: für wen, Umfang, vor welcher Stelle erstellt, eingereicht bei. Gilt für Kapital- und Personenhandelsgesellschaften, für Verfahren in einem anderen EU-Staat. Nicht dasselbe wie das Zentrale Vorsorgeregister.",
+              "unterFelder": [
+                {
+                  "id": "tpl_for_whom",
+                  "typ": "text",
+                  "label": "Für wen"
+                },
+                {
+                  "id": "tpl_scope",
+                  "typ": "text",
+                  "label": "Umfang"
+                },
+                {
+                  "id": "tpl_executed_before",
+                  "typ": "text",
+                  "label": "Erstellt vor (Notariat, Gericht oder Behörde)"
+                },
+                {
+                  "id": "tpl_filing_office",
+                  "typ": "text",
+                  "label": "Eingereicht bei (falls verlangt)"
+                },
+                {
+                  "id": "tpl_reference",
+                  "typ": "text",
+                  "label": "Kennung oder Fundstelle"
+                },
+                {
+                  "id": "tpl_valid_until",
+                  "typ": "datum",
+                  "label": "Gültig bis",
+                  "marken": [
+                    "laeuftAb"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meldungen-bei-vertretung-uebergabe-oder",
+          "label": "Meldungen an Behörden",
+          "felder": [
+            {
+              "id": "tpl_tax_registration_of_business",
+              "typ": "liste",
+              "label": "Meldungen bei Vertretung, Übergabe oder Aufgabe",
+              "hint": "Welche Stellen müssen je nach Beruf und Betrieb erfahren, dass jemand Sie vertritt oder dass Sie den Betrieb übergeben oder aufgeben? Beispiele: Gewerbeamt, Finanzamt, Handelsregister, Agentur für Arbeit, Berufsgenossenschaft, Kassenärztliche oder Kassenzahnärztliche Vereinigung, Zulassungsausschuss, Kammer, Versorgungswerk. Tragen Sie je Meldung ein: Stelle, Anlass, bis wann und wann gemeldet.",
+              "unterFelder": [
+                {
+                  "id": "tpl_occasion",
+                  "typ": "text",
+                  "label": "Anlass"
+                },
+                {
+                  "id": "tpl_notified_on",
+                  "typ": "datum",
+                  "label": "Angezeigt am"
+                },
+                {
+                  "id": "tpl_tax_office",
+                  "typ": "text",
+                  "label": "Stelle"
+                },
+                {
+                  "id": "tpl_notify_by",
+                  "typ": "datum",
+                  "label": "Zu melden bis",
+                  "marken": [
+                    "laeuftAb"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "allgemein",
+          "label": "Allgemein",
+          "felder": [
+            {
+              "id": "notiz",
+              "typ": "textarea",
+              "label": "Notiz"
+            }
+          ]
+        }
+      ],
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Betrieb & Finanzen",
+      "navUnterzeile": "Kennungen und Zulassungen"
+    },
+    "pro-beschaeftigte-arbeitsschutz": {
+      "label": "Beschäftigte",
+      "icon": "users",
+      "sektionen": [
+        {
+          "id": "lohnlauf-und-sozialversicherung",
+          "label": "Lohn und Sozialversicherung",
+          "felder": [
+            {
+              "id": "tpl_employer_number",
+              "typ": "text",
+              "label": "Betriebsnummer",
+              "hint": "Die Betriebsnummer des Unternehmens für die Sozialversicherung."
+            },
+            {
+              "id": "tpl_payroll_records",
+              "typ": "textarea",
+              "label": "Lohnkonten und Entgeltunterlagen",
+              "hint": "Wo werden Lohnkonten und Entgeltunterlagen geführt, von wem, mit welchem Programm?"
+            },
+            {
+              "id": "tpl_payroll_run",
+              "typ": "liste",
+              "label": "Lohnlauf",
+              "hint": "Wann im Monat läuft die Abrechnung, wer bereitet sie vor, wer gibt die Überweisung frei? Wer abrechnet und mit welchem Programm, steht bei „Lohnkonten und Entgeltunterlagen“.",
+              "unterFelder": [
+                {
+                  "id": "tpl_day_in_month",
+                  "typ": "text",
+                  "label": "Termin im Monat"
+                },
+                {
+                  "id": "tpl_prepared_by",
+                  "typ": "text",
+                  "label": "Bereitet vor"
+                },
+                {
+                  "id": "tpl_payment_approved_by",
+                  "typ": "text",
+                  "label": "Zahlung gibt frei"
+                }
+              ]
+            },
+            {
+              "id": "tpl_social_security_contributions",
+              "typ": "liste",
+              "label": "Sozialversicherungsbeiträge",
+              "hint": "An welche Einzugsstellen gehen die Beiträge, und wer reicht die Beitragsnachweise ein?",
+              "unterFelder": [
+                {
+                  "id": "tpl_collecting_agency",
+                  "typ": "text",
+                  "label": "Einzugsstelle"
+                },
+                {
+                  "id": "tpl_statements_submitted_by",
+                  "typ": "text",
+                  "label": "Beitragsnachweis durch"
+                }
+              ]
+            },
+            {
+              "id": "tpl_accident_insurance_membership",
+              "typ": "liste",
+              "label": "Unfallversicherung",
+              "hint": "Zuständige Berufsgenossenschaft, Unternehmernummer, Termin des Lohnnachweises.",
+              "unterFelder": [
+                {
+                  "id": "tpl_insurance_body",
+                  "typ": "text",
+                  "label": "Berufsgenossenschaft"
+                },
+                {
+                  "id": "tpl_membership_number",
+                  "typ": "text",
+                  "label": "Mitglieds- oder Unternehmernummer"
+                },
+                {
+                  "id": "tpl_payroll_report_date",
+                  "typ": "datum",
+                  "label": "Lohnnachweis bis",
+                  "marken": [
+                    "laeuftAb"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "tpl_working_time_records",
+              "typ": "text",
+              "label": "Arbeitszeitaufzeichnungen",
+              "hint": "Wie und wo wird die Arbeitszeit der Beschäftigten festgehalten? Nach der Rechtsprechung des Bundesarbeitsgerichts ist die gesamte Arbeitszeit zu erfassen, mit Beginn und Ende. Für Minijobs und bestimmte Branchen verlangt auch das Mindestlohngesetz Aufzeichnungen."
+            }
+          ]
+        },
+        {
+          "id": "personal",
+          "label": "Personal",
+          "felder": [
+            {
+              "id": "tpl_personal",
+              "typ": "liste",
+              "label": "Personal",
+              "unterFelder": [
+                {
+                  "id": "tpl_anzahl_struktur",
+                  "typ": "text",
+                  "label": "Anzahl/Struktur"
+                },
+                {
+                  "id": "tpl_ansprechpartner",
+                  "typ": "text",
+                  "label": "Ansprechpartner"
+                },
+                {
+                  "id": "tpl_vertraege_liegen_bei",
+                  "typ": "text",
+                  "label": "Ort der Verträge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "arbeitsschutz",
+          "label": "Arbeitsschutz",
+          "felder": [
+            {
+              "id": "tpl_risk_assessment_and_safety_staff",
+              "typ": "liste",
+              "label": "Arbeitsschutz",
+              "hint": "Wo liegt die Gefährdungsbeurteilung? Wer ist Betriebsärztin und Fachkraft für Arbeitssicherheit?",
+              "unterFelder": [
+                {
+                  "id": "tpl_risk_assessment_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Gefährdungsbeurteilung"
+                },
+                {
+                  "id": "tpl_company_doctor",
+                  "typ": "text",
+                  "label": "Betriebsärztin oder Betriebsarzt"
+                },
+                {
+                  "id": "tpl_safety_specialist",
+                  "typ": "text",
+                  "label": "Fachkraft für Arbeitssicherheit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "betriebsuebergang",
+          "label": "Betriebsübergang",
+          "felder": [
+            {
+              "id": "tpl_staff_transfer_notification",
+              "typ": "liste",
+              "label": "Unterrichtung der Beschäftigten beim Betriebsübergang",
+              "hint": "Nur wenn der Betrieb oder ein Betriebsteil durch Rechtsgeschäft auf einen neuen Inhaber übergeht, zum Beispiel durch Verkauf. Das gilt nicht beim Kauf von Anteilen und nicht im Erbfall. Die Beschäftigten müssen vor dem Übergang in Textform informiert werden, vom bisherigen Arbeitgeber oder vom neuen Inhaber. Tragen Sie hier ein: wann, durch wen, wer betroffen ist, wo die Information liegt und ob jemand widersprochen hat.",
+              "unterFelder": [
+                {
+                  "id": "tpl_informed_on",
+                  "typ": "datum",
+                  "label": "Unterrichtet am"
+                },
+                {
+                  "id": "tpl_informed_by",
+                  "typ": "text",
+                  "label": "Unterrichtet durch"
+                },
+                {
+                  "id": "tpl_affected_staff",
+                  "typ": "text",
+                  "label": "Betroffene Beschäftigte"
+                },
+                {
+                  "id": "tpl_notice_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Information"
+                },
+                {
+                  "id": "tpl_objections",
+                  "typ": "text",
+                  "label": "Widersprüche"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "allgemein",
+          "label": "Allgemein",
+          "felder": [
+            {
+              "id": "notiz",
+              "typ": "textarea",
+              "label": "Notiz"
+            }
+          ]
+        }
+      ],
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Betrieb & Finanzen",
+      "navUnterzeile": "Lohn und Arbeitsschutz"
+    },
+    "pro-post-kommunikation": {
+      "label": "Post und Kommunikation",
+      "icon": "globe",
+      "sektionen": [
+        {
+          "id": "post",
+          "label": "Post",
+          "felder": [
+            {
+              "id": "tpl_mail_handling",
+              "typ": "liste",
+              "label": "Post",
+              "hint": "Wer Post für die Firma annehmen und öffnen darf, wohin sie bei Bedarf umgeleitet wird und wer sie durchsieht.",
+              "unterFelder": [
+                {
+                  "id": "tpl_postal_authority_holder",
+                  "typ": "text",
+                  "label": "Postvollmacht hat"
+                },
+                {
+                  "id": "tpl_forwarding_address",
+                  "typ": "text",
+                  "label": "Umleitung an"
+                },
+                {
+                  "id": "tpl_who_reviews",
+                  "typ": "text",
+                  "label": "Wer die Post durchsieht"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "telefon-und-kommunikationsdienste",
+          "label": "Telefon und Internet",
+          "felder": [
+            {
+              "id": "tpl_communication_service",
+              "typ": "liste",
+              "label": "E-Mail, Telefon und Kommunikationsdienste",
+              "hint": "E-Mail, Telefone, Telefonanlage, Domain und Website: auf wen Vertrag und Domain laufen, wer sie verwaltet, wohin Nachrichten in Ihrer Abwesenheit gehen und wer mitlesen darf. Hier steht, wo der Zugang verwahrt ist, nicht der Zugang selbst.",
+              "unterFelder": [
+                {
+                  "id": "tpl_service",
+                  "typ": "text",
+                  "label": "Dienst"
+                },
+                {
+                  "id": "tpl_contract_holder",
+                  "typ": "text",
+                  "label": "Vertrag läuft auf"
+                },
+                {
+                  "id": "tpl_administered_by",
+                  "typ": "text",
+                  "label": "Verwaltet von"
+                },
+                {
+                  "id": "tpl_forwarding",
+                  "typ": "text",
+                  "label": "Abwesenheitsnotiz und Weiterleitung"
+                },
+                {
+                  "id": "tpl_who_may_read",
+                  "typ": "text",
+                  "label": "Wer darf mitlesen"
+                },
+                {
+                  "id": "tpl_access_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Zugangsdaten"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "allgemein",
+          "label": "Allgemein",
+          "felder": [
+            {
+              "id": "notiz",
+              "typ": "textarea",
+              "label": "Notiz"
+            }
+          ]
+        }
+      ],
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Betrieb & Finanzen",
+      "navUnterzeile": "Briefe, Telefon, Dienste"
+    },
+    "pro-datenschutz": {
+      "label": "Datenschutz",
+      "icon": "shield",
+      "sektionen": [
+        {
+          "id": "datenschutzbeauftragte",
+          "label": "Datenschutzbeauftragte",
+          "felder": [
+            {
+              "id": "tpl_data_protection_officer",
+              "typ": "text",
+              "label": "Datenschutzbeauftragte",
+              "hint": "Falls benannt: Name und Kontakt."
+            }
+          ]
+        },
+        {
+          "id": "auftragsverarbeitung",
+          "label": "Auftragsverarbeitung",
+          "felder": [
+            {
+              "id": "tpl_data_processing_agreements",
+              "typ": "liste",
+              "label": "Verträge zur Auftragsverarbeitung",
+              "hint": "Welche Dienstleister verarbeiten Daten im Auftrag, und wo liegen die Verträge?",
+              "unterFelder": [
+                {
+                  "id": "tpl_service_provider",
+                  "typ": "text",
+                  "label": "Dienstleister"
+                },
+                {
+                  "id": "tpl_agreement_kept_at",
+                  "typ": "text",
+                  "label": "Ort des Vertrags"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "verarbeitungsverzeichnis",
+          "label": "Verarbeitungsverzeichnis",
+          "felder": [
+            {
+              "id": "tpl_record_of_processing",
+              "typ": "text",
+              "label": "Verzeichnis der Verarbeitungstätigkeiten",
+              "hint": "Wo liegt es, und wer pflegt es?"
+            }
+          ]
+        },
+        {
+          "id": "allgemein",
+          "label": "Allgemein",
+          "felder": [
+            {
+              "id": "notiz",
+              "typ": "textarea",
+              "label": "Notiz"
+            }
+          ]
+        }
+      ],
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Betrieb & Finanzen",
+      "navUnterzeile": "Beauftragte und Verzeichnis"
+    },
+    "pro-geschaeftsbeziehungen": {
+      "label": "Geschäftsbeziehungen",
+      "icon": "package",
+      "sektionen": [
+        {
+          "id": "auftraege-und-absprachen",
+          "label": "Aufträge und Absprachen",
+          "felder": [
+            {
+              "id": "tpl_laufender_auftrags_projektstand",
+              "typ": "text",
+              "label": "Laufender Auftrags-/Projektstand"
+            },
+            {
+              "id": "tpl_verbal_agreements",
+              "typ": "liste",
+              "label": "Mündliche Absprachen",
+              "hint": "Was nur mündlich vereinbart ist und sonst niemand weiß: mit wem, worüber und was gilt.",
+              "unterFelder": [
+                {
+                  "id": "tpl_with_whom",
+                  "typ": "text",
+                  "label": "Mit wem"
+                },
+                {
+                  "id": "tpl_subject",
+                  "typ": "text",
+                  "label": "Worüber"
+                },
+                {
+                  "id": "tpl_what_applies",
+                  "typ": "text",
+                  "label": "Was gilt"
+                }
+              ]
+            },
+            {
+              "id": "tpl_offers_and_appointments",
+              "typ": "liste",
+              "label": "Offene Angebote und Termine",
+              "hint": "Wo offene Angebote mit Bindefrist, Ausschreibungen und die Termine der nächsten Wochen geführt werden, wer Zugang hat und auf welchem Stand. Hier steht, wo die Angebote geführt werden, nicht die Angebote selbst.",
+              "unterFelder": [
+                {
+                  "id": "tpl_what",
+                  "typ": "text",
+                  "label": "Was (Angebote, Ausschreibungen, Kalender)"
+                },
+                {
+                  "id": "tpl_kept_where",
+                  "typ": "text",
+                  "label": "Wo geführt"
+                },
+                {
+                  "id": "tpl_who_has_access",
+                  "typ": "text",
+                  "label": "Wer hat Zugang"
+                },
+                {
+                  "id": "tpl_status_date",
+                  "typ": "datum",
+                  "label": "Stand vom"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "kunden-und-lieferanten",
+          "label": "Kunden und Lieferanten",
+          "felder": [
+            {
+              "id": "tpl_key_customers",
+              "typ": "liste",
+              "label": "Wichtigste Kunden",
+              "hint": "Kunden, auf die der Betrieb angewiesen ist: wer dort Ihr Gegenüber ist, worauf die Zusammenarbeit beruht und wo der Vertrag liegt. Bei einem Portal steht hier, wer Zugang hat, nicht der Zugang selbst.",
+              "unterFelder": [
+                {
+                  "id": "tpl_name",
+                  "typ": "text",
+                  "label": "Name"
+                },
+                {
+                  "id": "tpl_contact_person",
+                  "typ": "text",
+                  "label": "Ansprechpartner"
+                },
+                {
+                  "id": "tpl_contract_basis",
+                  "typ": "text",
+                  "label": "Vertragsgrundlage"
+                },
+                {
+                  "id": "tpl_notice_period",
+                  "typ": "text",
+                  "label": "Laufzeit und Kündigungsfrist"
+                },
+                {
+                  "id": "tpl_numbers",
+                  "typ": "text",
+                  "label": "Nummern (unsere dort, ihre bei uns)"
+                },
+                {
+                  "id": "tpl_portal_access",
+                  "typ": "text",
+                  "label": "Portal und wer Zugang hat"
+                },
+                {
+                  "id": "tpl_documents_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Unterlagen"
+                }
+              ]
+            },
+            {
+              "id": "tpl_key_suppliers",
+              "typ": "liste",
+              "label": "Lieferanten, Dienstleister und Kooperationspartner",
+              "hint": "Lieferanten, Dienstleister und Partner, ohne die der Betrieb nicht weiterläuft: Art der Beziehung, Ihr Gegenüber, Grundlage der Zusammenarbeit und wo der Vertrag liegt. Software, IT, Auftragsverarbeitung, Archiv und Versicherungen haben eigene Felder. Bei Portalen: wer Zugang hat, nicht der Zugang.",
+              "unterFelder": [
+                {
+                  "id": "tpl_name",
+                  "typ": "text",
+                  "label": "Name"
+                },
+                {
+                  "id": "tpl_kind",
+                  "typ": "text",
+                  "label": "Art (Lieferant, Dienstleister, Kooperationspartner)"
+                },
+                {
+                  "id": "tpl_contact_person",
+                  "typ": "text",
+                  "label": "Ansprechpartner"
+                },
+                {
+                  "id": "tpl_contract_basis",
+                  "typ": "text",
+                  "label": "Vertragsgrundlage"
+                },
+                {
+                  "id": "tpl_notice_period",
+                  "typ": "text",
+                  "label": "Laufzeit und Kündigungsfrist"
+                },
+                {
+                  "id": "tpl_numbers",
+                  "typ": "text",
+                  "label": "Nummern (unsere dort, ihre bei uns)"
+                },
+                {
+                  "id": "tpl_portal_access",
+                  "typ": "text",
+                  "label": "Portal und wer Zugang hat"
+                },
+                {
+                  "id": "tpl_documents_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Unterlagen"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vertraege",
+          "label": "Verträge",
+          "felder": [
+            {
+              "id": "tpl_contract_register",
+              "typ": "liste",
+              "label": "Laufende Verträge",
+              "hint": "Verträge, die weiterlaufen und übernommen oder gekündigt werden müssen, zum Beispiel Software, Wartung, Strom oder Leasing: Vertragspartner, Gegenstand, Kündigungsfrist und wo der Vertrag liegt.",
+              "unterFelder": [
+                {
+                  "id": "tpl_counterparty",
+                  "typ": "text",
+                  "label": "Vertragspartner"
+                },
+                {
+                  "id": "tpl_subject",
+                  "typ": "text",
+                  "label": "Gegenstand"
+                },
+                {
+                  "id": "tpl_notice_period",
+                  "typ": "text",
+                  "label": "Kündigungsfrist"
+                },
+                {
+                  "id": "tpl_documents_kept_at",
+                  "typ": "text",
+                  "label": "Ort der Unterlagen"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gewaehrleistungen-und-rechtsstreit",
+          "label": "Gewährleistung, Rechtsstreit",
+          "felder": [
+            {
+              "id": "tpl_warranties_given",
+              "typ": "liste",
+              "label": "Gewährleistungen und Garantien",
+              "hint": "Wofür die Firma noch einstehen muss: Gegenstand, gegenüber wem und bis wann.",
+              "unterFelder": [
+                {
+                  "id": "tpl_subject",
+                  "typ": "text",
+                  "label": "Gegenstand"
+                },
+                {
+                  "id": "tpl_towards",
+                  "typ": "text",
+                  "label": "Gegenüber"
+                },
+                {
+                  "id": "tpl_valid_until",
+                  "typ": "text",
+                  "label": "Bis"
+                }
+              ]
+            },
+            {
+              "id": "tpl_laufender_rechtsstreit",
+              "typ": "liste",
+              "label": "Laufender Rechtsstreit",
+              "unterFelder": [
+                {
+                  "id": "tpl_gegenstand",
+                  "typ": "text",
+                  "label": "Gegenstand"
+                },
+                {
+                  "id": "tpl_frist",
+                  "typ": "datum",
+                  "label": "Frist"
+                },
+                {
+                  "id": "tpl_vertretung",
+                  "typ": "text",
+                  "label": "Vertretung"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "allgemein",
+          "label": "Allgemein",
+          "felder": [
+            {
+              "id": "notiz",
+              "typ": "textarea",
+              "label": "Notiz"
+            }
+          ]
+        }
+      ],
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Betrieb & Finanzen",
+      "navUnterzeile": "Kunden und Lieferanten"
+    },
+    "pro-raeume-sachwerte": {
+      "label": "Räume und Sachwerte",
+      "icon": "home",
+      "sektionen": [
+        {
+          "id": "raeume",
+          "label": "Räume",
+          "felder": [
+            {
+              "id": "tpl_raeume",
+              "typ": "liste",
+              "label": "Räume",
+              "unterFelder": [
+                {
+                  "id": "tpl_mietvertrag_liegt_bei",
+                  "typ": "text",
+                  "label": "Ort des Mietvertrags"
+                },
+                {
+                  "id": "tpl_kuendigungsfrist",
+                  "typ": "datum",
+                  "label": "Kündigungsfrist"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sachwerte",
+          "label": "Sachwerte",
+          "felder": [
+            {
+              "id": "tpl_immobilie_im_eigentum",
+              "typ": "liste",
+              "label": "Immobilie im Eigentum",
+              "unterFelder": [
+                {
+                  "id": "tpl_adresse",
+                  "typ": "text",
+                  "label": "Adresse"
+                },
+                {
+                  "id": "tpl_grundbuchblatt",
+                  "typ": "text",
+                  "label": "Grundbuchblatt"
+                }
+              ]
+            },
+            {
+              "id": "tpl_fuhrpark",
+              "typ": "liste",
+              "label": "Fuhrpark",
+              "unterFelder": [
+                {
+                  "id": "tpl_bezeichnung",
+                  "typ": "text",
+                  "label": "Bezeichnung"
+                },
+                {
+                  "id": "tpl_standort",
+                  "typ": "text",
+                  "label": "Standort"
+                }
+              ]
+            },
+            {
+              "id": "tpl_maschine_oder_betriebsausstattung",
+              "typ": "liste",
+              "label": "Maschine oder Betriebsausstattung",
+              "unterFelder": [
+                {
+                  "id": "tpl_bezeichnung",
+                  "typ": "text",
+                  "label": "Bezeichnung"
+                },
+                {
+                  "id": "tpl_standort",
+                  "typ": "text",
+                  "label": "Standort"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "schutzrechte",
+          "label": "Schutzrechte",
+          "felder": [
+            {
+              "id": "tpl_schutzrecht_patent_marke_rezeptur",
+              "typ": "liste",
+              "label": "Schutzrecht, Patent, Marke, Rezeptur",
+              "unterFelder": [
+                {
+                  "id": "tpl_bezeichnung",
+                  "typ": "text",
+                  "label": "Bezeichnung"
+                },
+                {
+                  "id": "tpl_registernummer",
+                  "typ": "text",
+                  "label": "Registernummer"
+                },
+                {
+                  "id": "tpl_gueltig_bis",
+                  "typ": "datum",
+                  "label": "Gültig bis"
+                }
+              ]
+            },
+            {
+              "id": "tpl_ip_renewal_fees",
+              "typ": "textarea",
+              "label": "Gebühren für Schutzrechte",
+              "hint": "Wann Verlängerungsgebühren für Patente, Marken oder Designs fällig sind und wer sie bezahlt."
+            }
+          ]
+        },
+        {
+          "id": "allgemein",
+          "label": "Allgemein",
+          "felder": [
+            {
+              "id": "notiz",
+              "typ": "textarea",
+              "label": "Notiz"
+            }
+          ]
+        }
+      ],
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Betrieb & Finanzen",
+      "navUnterzeile": "Fuhrpark, Maschinen, Rechte"
+    },
+    "pro-aufbewahrung-ordnung": {
+      "label": "Unterlagen",
+      "icon": "save",
+      "sektionen": [
+        {
+          "id": "ablageorte",
+          "label": "Ablageorte",
+          "felder": [
+            {
+              "id": "tpl_storage_form_and_reader",
+              "typ": "textarea",
+              "label": "Form der Aufbewahrung",
+              "hint": "Papier oder elektronisch? Welche Programme oder Geräte braucht man, um die Unterlagen zu lesen?"
+            },
+            {
+              "id": "tpl_geschaeftsunterlagen",
+              "typ": "liste",
+              "label": "Geschäftsunterlagen",
+              "unterFelder": [
+                {
+                  "id": "tpl_ort",
+                  "typ": "text",
+                  "label": "Ort"
+                },
+                {
+                  "id": "tpl_systematik",
+                  "typ": "text",
+                  "label": "Ordnungssystem"
+                }
+              ]
+            },
+            {
+              "id": "tpl_aufbewahrungsfrist",
+              "typ": "liste",
+              "label": "Aufbewahrungsfrist",
+              "unterFelder": [
+                {
+                  "id": "tpl_unterlagenart",
+                  "typ": "text",
+                  "label": "Unterlagenart"
+                },
+                {
+                  "id": "tpl_fristende",
+                  "typ": "datum",
+                  "label": "Fristende"
+                }
+              ]
+            },
+            {
+              "id": "tpl_invoice_archive",
+              "typ": "liste",
+              "label": "Rechnungsarchiv",
+              "hint": "Wo eingehende und ausgehende Rechnungen archiviert sind und in welchem Format: als E-Rechnung (etwa XRechnung oder ZUGFeRD/Factur-X) oder als sonstige Rechnung (PDF, Papier). Bei einer empfangenen E-Rechnung zählt der XML-Datensatz. Bewahren Sie ihn unverändert in dem Format auf, in dem er gekommen ist.",
+              "unterFelder": [
+                {
+                  "id": "tpl_invoice_kind",
+                  "typ": "text",
+                  "label": "Welche Rechnungen"
+                },
+                {
+                  "id": "tpl_invoice_format",
+                  "typ": "text",
+                  "label": "Format"
+                },
+                {
+                  "id": "tpl_invoice_location",
+                  "typ": "text",
+                  "label": "Wo abgelegt"
+                },
+                {
+                  "id": "tpl_invoice_kept_until",
+                  "typ": "datum",
+                  "label": "Aufbewahren bis (frühestens)",
+                  "marken": [
+                    "laeuftAb"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "tpl_branchenpflicht",
+              "typ": "liste",
+              "label": "Pflichten Ihrer Branche (z. B. Aufbewahrung)",
+              "unterFelder": [
+                {
+                  "id": "tpl_pflicht",
+                  "typ": "text",
+                  "label": "Pflicht"
+                },
+                {
+                  "id": "tpl_frist",
+                  "typ": "datum",
+                  "label": "Frist"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pruefungen",
+          "label": "Prüfungen",
+          "felder": [
+            {
+              "id": "tpl_social_security_audit",
+              "typ": "text",
+              "label": "Prüfung durch die Rentenversicherung",
+              "hint": "Wer liefert die Daten für die Betriebsprüfung, und über welches Programm?"
+            },
+            {
+              "id": "tpl_tax_data_access",
+              "typ": "textarea",
+              "label": "Datenzugriff bei einer Außenprüfung",
+              "hint": "Wie erhält eine Prüferin Zugriff auf die Daten, auch bei Dienstleistern und in früher genutzten Programmen?"
+            }
+          ]
+        },
+        {
+          "id": "menschen-und-kontakte",
+          "label": "Menschen und Kontakte",
+          "felder": [
+            {
+              "id": "tpl_tax_audit_contact",
+              "typ": "text",
+              "label": "Ansprechperson bei einer Außenprüfung",
+              "hint": "Wer begleitet eine Betriebsprüfung des Finanzamts?"
+            },
+            {
+              "id": "tpl_depot_zuletzt_durchgesehen_am",
+              "typ": "datum",
+              "label": "Depot zuletzt durchgesehen am"
+            },
+            {
+              "id": "tpl_wer_von_diesem_depot_weiss",
+              "typ": "liste",
+              "label": "Wer von diesem Depot weiß",
+              "unterFelder": [
+                {
+                  "id": "tpl_name",
+                  "typ": "text",
+                  "label": "Name"
+                },
+                {
+                  "id": "tpl_rolle",
+                  "typ": "text",
+                  "label": "Rolle"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vertraege-und-konten",
+          "label": "Verträge und Konten",
+          "felder": [
+            {
+              "id": "tpl_archivdienstleister",
+              "typ": "liste",
+              "label": "Archivdienstleister",
+              "unterFelder": [
+                {
+                  "id": "tpl_dienstleister",
+                  "typ": "text",
+                  "label": "Dienstleister"
+                },
+                {
+                  "id": "tpl_vertragsnummer",
+                  "typ": "text",
+                  "label": "Vertragsnummer"
+                },
+                {
+                  "id": "tpl_zugriffsregeln",
+                  "typ": "text",
+                  "label": "Zugriffsregeln"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "allgemein",
+          "label": "Allgemein",
+          "felder": [
+            {
+              "id": "tpl_records_integrity_notes",
+              "typ": "textarea",
+              "label": "Hinweise zu den Unterlagen",
+              "hint": "Verwendete Abkürzungen, Kennzeichen oder Sprachen, die ein Dritter kennen muss."
+            },
+            {
+              "id": "notiz",
+              "typ": "textarea",
+              "label": "Notiz"
+            }
+          ]
+        }
+      ],
+      "navUnterzeile": "Unterlagen und Archiv",
+      "cluster": "pro-betrieb-finanzen",
+      "clusterTitel": "Betrieb & Finanzen"
     }
   },
   "vorlagenKennungen": {

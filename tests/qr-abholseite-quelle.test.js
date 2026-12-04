@@ -21,6 +21,8 @@ const WURZEL = path.join(__dirname, '..');
 const lesen = (p) => fs.readFileSync(path.join(WURZEL, p), 'utf8');
 const A = require('../share/anfrage.js');
 
+const OHNE_QUELLE = new Set(JSON.parse(lesen('tools/link-ziele-quelle-grundlinie.json')).ohneQuelle.map((e) => e.adresse));
+
 function studioZiele(text) {
   const aus = new Set();
   for (const m of text.matchAll(/https:\/\/share\.vivodepot\.de(\/[^\s"'`<>)\\?#]*)?/g)) aus.add(m[1] || '/');
@@ -31,7 +33,9 @@ test('[Abholseite·Quelle] jedes Ziel des Studios unter share.vivodepot.de hat e
   const ziele = studioZiele(lesen('vivodepot-studio.html'));
   assert.ok(ziele.includes('/anfrage.html'), 'Vorbedingung: das Studio nennt die Abholseite für Anfragen');
   for (const z of ziele) {
-    if (z === '/') continue; // die Ablage-Seite: Positivliste in tools/link-ziele-quelle-grundlinie.json
+    // Seiten der Ablage auf dem Webhost (die Ablage selbst, „Freigabe zurücknehmen“) stehen mit Grund in der Positivliste
+    // tools/link-ziele-quelle-grundlinie.json; alle anderen Ziele brauchen eine Datei unter share/.
+    if (OHNE_QUELLE.has('share.vivodepot.de' + z)) continue;
     assert.ok(fs.existsSync(path.join(WURZEL, 'share', z.slice(1))), 'Quelle fehlt: share' + z);
   }
 });

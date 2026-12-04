@@ -128,9 +128,9 @@ diesem ADR, kein stiller Nachtrag im Code.
 ```konformitaet
 aussage:   Die Deklaration des Blattes "Beerdigung und Nachlass" führt genau
            die sieben in diesem ADR benannten Felder, in dieser Reihenfolge.
-zustand:   offen
-frist:     2026-09-30
-bedingung: Vorsorge-Umbau geschlossen
+zustand:   geprüft
+pruefung:  tests/adr-101-blatt3-eingebaute-sicht.test.js#Blatt "Beerdigung und Nachlass": die ausgegebene Sicht enthält im eingebauten Teil kein Feld außerhalb der sieben benannten
+bedingung: erfüllt am 28.11.2026 (vorher Frist 2026-09-30, Bedingung Vorsorge-Umbau geschlossen)
 quelle:    entscheidung
 ```
 
@@ -142,7 +142,7 @@ zu haben.*
 aussage:   Die ausgegebene Sicht des Blattes "Beerdigung und Nachlass" enthält
            im eingebauten Teil kein Feld außerhalb der sieben benannten.
 zustand:   prüfbar
-pruefung:  tests/adr-101-blatt3-eingebaute-sicht.test.js#[ADR-101·Sicht] Blatt "Beerdigung und Nachlass"
+pruefung:  tests/adr-101-blatt3-eingebaute-sicht.test.js#Blatt "Beerdigung und Nachlass"
 pruefung:  tests/adr-101-blatt3-eingebaute-sicht.test.js#[ADR-101·Sicht·Heben-Trennung]
 quelle:    entscheidung
 ```

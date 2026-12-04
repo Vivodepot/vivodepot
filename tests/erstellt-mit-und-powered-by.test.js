@@ -33,7 +33,9 @@ const PARTNER = Object.freeze({
 });
 const ERSTELLT = { de: 'Erstellt mit Vivodepot', en: 'Created with Vivodepot' };
 const LIEST = /\b_ausgabeErstelltMit\(/;
-const FUSS_QUELLEN = ['pdfFussText', 'zeichneNotfallkarte', 'zeichneDokumentPdf', 'zeichneWiderrufPdf', 'zeichneVollDepotPdf'];
+// zeichneVollDepotPdf trägt seit dem 13.11.2026 keinen Kopf-Vermerk mehr (Produktentscheidung: oben die Person, unten die
+// Orga-Angaben); „Erstellt mit“ steht dort nur noch im Fuß, also über pdfFussText (tests/gesamt-pdf-kopf-ohne-orga.test.js).
+const FUSS_QUELLEN = ['pdfFussText', 'zeichneNotfallkarte', 'zeichneDokumentPdf', 'zeichneWiderrufPdf'];
 // Ein Fuß-Träger: was heute einen Dokument-Fuß liefert (Haftung C, Segmente, der Export-Fuß).
 const FUSS_TRAEGER = /\b(pdfFussText|_dokFussHaftungMitMarke|_dokFussSegmente)\(|\bSTRINGS\.notfallKarteStand\b/;   // die Notfallkarte trägt statt C den Stand
 const JSPDF_SCHREIBT = /\bdoc\.text\(|\babsatz\(/;
@@ -193,9 +195,9 @@ test('[Erstellt mit·Wortlaut·Rot-Beweis] der frühere Satz mit „der Software
 });
 
 test('[Erstellt mit·a·Rot-Beweis] ohne den Aufruf in einer Fußquelle wird genau diese gemeldet', () => {
-  const zeile = '    moduleStandFussText(moduleStandBerechnen()), _ausgabeErstelltMit()].filter((t, i, alle) => t && alle.indexOf(t) === i);';
+  const zeile = '    moduleStandFussText(moduleStandBerechnen()), _ausgabeErstelltMit(), meta.fassung,';
   assert.ok(KERN.includes(zeile), 'die Zeile steht in pdfFussText');
-  const kopie = KERN.replace(zeile, '    moduleStandFussText(moduleStandBerechnen())].filter((t, i, alle) => t && alle.indexOf(t) === i);');
+  const kopie = KERN.replace(zeile, '    moduleStandFussText(moduleStandBerechnen()), meta.fassung,');
   assert.deepEqual(quellenVerstoesse(kopie), ['pdfFussText liest ausgabeErstelltMit nicht']);
 });
 

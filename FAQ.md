@@ -87,8 +87,8 @@ ihn bei der Herausgabe zurück.
 
 ## Kann ich Vivodepot mit Sehbehinderung oder am Telefon bedienen?
 
-Die Anwendung wird gegen WCAG 2.2 AA geprüft, mit axe-core über 39 Sichten der Hauptanwendung und
-17 der Lese-App — jeweils ohne Verstoß (Liste der Sichten: `tools/axe-sichten.json`). Es gibt eine Schriftgrößen-Reihe, einen Kontrast- und
+Die Anwendung wird gegen WCAG 2.2 AA geprüft, mit axe-core über alle Sichten der Hauptanwendung und
+der Lese-App — jeweils ohne Verstoß (Liste der Sichten: `tools/axe-sichten.json`). Es gibt eine Schriftgrößen-Reihe, einen Kontrast- und
 einen Nachtmodus sowie eine Vorlesefunktion.
 
 ## Was kostet Vivodepot?

@@ -113,8 +113,8 @@ dieser Dateien.
 | PBKDF2-HMAC-SHA-256 | Wycheproof | 60 Vektoren, alle gültig |
 | ECDSA-Signaturen im X.509-Leser | Wycheproof | P-256/SHA-256: 484 Vektoren, 174 gültig, 310 ungültig; P-521/SHA-512: 542 Vektoren, 232 gültig, 310 ungültig |
 | X.509-Pfadprüfung | x509-limbo (C2SP) | 71 von 9 802 Fällen im Umfang des Lesers, 14 SUCCESS, 57 FAILURE; 15 der FAILURE-Fälle nimmt der Leser an, jeder in einer Liste geführt: 13 bewusst anders, 1 nach einer entschiedenen eigenen Regel, 1 als offener Befund geduldet |
-| Barrierefreiheit, Haupt-App | axe-core, WCAG 2.2 AA | 39 Sichten, 0 Verstöße (Liste: `tools/axe-sichten.json`) |
-| Barrierefreiheit, Lese-App | axe-core, WCAG 2.2 AA | 17 Sichten, 0 Verstöße |
+| Barrierefreiheit, Haupt-App | axe-core, WCAG 2.2 AA | alle Sichten, 0 Verstöße (Liste: `tools/axe-sichten.json`) |
+| Barrierefreiheit, Lese-App | axe-core, WCAG 2.2 AA | alle Sichten, 0 Verstöße (Liste: `tools/axe-sichten.json`) |
 | Offline-Garantie | Playwright, echter Netzwerk-Mitschnitt | 0 externe Requests über den ganzen Ablauf |
 
 Mit den HMAC- und PBKDF2-Vektoren prüft Vivodepot wie bei AES und HKDF die WebCrypto von Chromium, mit

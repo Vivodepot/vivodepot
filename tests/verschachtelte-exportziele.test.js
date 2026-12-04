@@ -42,7 +42,7 @@ async function depot(V) {
 
 /* ══ Zug 0 · was gemessen war, bleibt messbar ═════════════════════════════ */
 
-test('[Ziele·Zug 0] alle bestehenden Ziele sind flach — 196 über sieben Tabellen', () => {
+test('[Ziele·Zug 0] alle bestehenden Ziele sind flach — 200 über sieben Tabellen', () => {
   /* Der Prüfstein für die Rückwärtskompatibilität: solange kein bestehendes Ziel einen Punkt
      trägt, kann der neue Weg an ihnen nichts ändern. Wächst die Zahl oder taucht ein Punkt auf,
      ist das ein Befund und gehört angesehen. */
@@ -61,7 +61,11 @@ test('[Ziele·Zug 0] alle bestehenden Ziele sind flach — 196 über sieben Tabe
   // (strasse/hausnummer/plz/ort) statt zweier Zeilen (strasse/plz_ort); alle Ziele bleiben flach.
   // Befunde PID-BIRTHPLACE-STRUKTUR und PID-KONTAKT-CLAIMNAMEN (05.11.2026, angesehen): 193 -> 196 — VC_IDENTITAET_MAPPING
   // liest place_of_birth (neu) und behält birthplace, mobile_phone_number, email_address als Rückweg alter Dateien; alle flach.
-  assert.equal(ziele, 196, 'die Zahl der Ziele hat sich verändert — ansehen, nicht nachziehen');
+  // Sozialversicherung (10.11.2026, angesehen): 196 -> 199 — drei Listen im Nachweis, die Ziele selbst bleiben flach.
+  // Sozialversicherung (28.11.2026, angesehen): 199 -> 200 — die Nachweise für eine Ermäßigung als Liste, das Ziel bleibt flach.
+  // Finanzen (01.12.2026, angesehen): 200 -> 205 — fünf Felder aus dem aufgelösten Bereich „Vermögen“ als eigene Claims im
+  // Finanz-Credential (VC_FINANZEN_MAPPING), alle flach.
+  assert.equal(ziele, 205, 'die Zahl der Ziele hat sich verändert — ansehen, nicht nachziehen');
   assert.equal(mitPunkt, 0, 'ein eingebautes Mapping trägt jetzt einen Pfad — dann ist die '
     + 'Rückwärtskompatibilitäts-Aussage neu zu messen');
 });

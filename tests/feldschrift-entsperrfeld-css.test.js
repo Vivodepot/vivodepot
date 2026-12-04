@@ -1,7 +1,7 @@
 'use strict';
 /* feldschrift-entsperrfeld-css.test.js — Textprobe zu den Befunden UX-DIALOGFELD-ERBT-SCHRIFT-NICHT und UX-ENTSPERRFELD-KONTRAST
    (UX-Review v963, 30.10.2026). Die Messung am Bild steht in tests/e2e/feldschrift-und-entsperrfeld.spec.js; diese Probe hält die
-   drei Regeln in der Stilquelle und in beiden gebauten Erscheinungsbild-Modulen fest, ohne Browser:
+   drei Regeln in der Stilquelle und im gebauten Ab-Werk-Modul „dummy“ fest, ohne Browser:
    1 · jedes Feld erbt Schrift und Farbe (`input, select, textarea { font-family: inherit; color: var(--ink); }`);
    2 · die Eingabe steht in der Rolle --fs-role-wert (rem, wächst mit der Skala am Wurzelelement); schmal und auf Touch-Geräten
        nie unter 16 px (max(16px, var(--fs-role-wert)), Zoom-Schutz in iOS);
@@ -14,7 +14,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const GRUNDLAGE = fs.readFileSync(path.join(ROOT, 'tools/erscheinung/stil/grundlage.css'), 'utf8');
-const MODULE = ['heute', 'salbei-glas'].map((id) => [id, JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/erscheinung/erscheinungsbild-' + id + '-modul.json'), 'utf8')))]);
+const MODULE = ['dummy'].map((id) => [id, JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/erscheinung/erscheinungsbild-' + id + '-modul.json'), 'utf8')))]);
 
 /* Der Block nach einem Selektor bis zur schließenden Klammer. */
 function block(css, selektor) {
@@ -45,7 +45,7 @@ test('Stilquelle: Felder erben Schrift und Farbe, wachsen mit der Skala, Entsper
   assert.deepEqual(fehler(GRUNDLAGE), []);
 });
 
-test('beide Erscheinungsbild-Module tragen die drei Regeln (gebaut aus der Stilquelle)', () => {
+test('das Ab-Werk-Modul trägt die drei Regeln (gebaut aus der Stilquelle)', () => {
   for (const [id, json] of MODULE) {
     for (const s of ['input, select, textarea { font-family: inherit; color: var(--ink); }', 'font-size: max(16px, var(--fs-role-wert));', 'border: var(--feld-rahmen-dialog); border-radius: var(--radius-feld); min-height: 44px;']) {
       assert.ok(json.includes(s), id + ': ' + s);
@@ -53,9 +53,9 @@ test('beide Erscheinungsbild-Module tragen die drei Regeln (gebaut aus der Stilq
   }
   /* Seit 25.11.2026 (Entscheid am Bildblatt, A 1 b) trägt das Entsperrfeld dieselbe Feldform wie jedes Feld: getönt, Rahmen ringsum,
      aus der Grundregel der Gestaltungsdefinition (Bereich [id="overlay-inhalt"]); keine eigene Unterkanten-Regel mehr. */
-  const sg = MODULE.find(([id]) => id === 'salbei-glas')[1];
-  assert.ok(!sg.includes('#overlay-inhalt :is(input[type=\\"password\\"], input[type=\\"text\\"]) { border: 0; border-bottom'), 'salbei-glas: keine eigene Unterkante am Entsperrfeld');
-  assert.ok(sg.includes('[id=\\"overlay-inhalt\\"]) :is(input:not('), 'salbei-glas: Entsperrfeld in der Grundregel der Felder');
+  const sg = MODULE.find(([id]) => id === 'dummy')[1];
+  assert.ok(!sg.includes('#overlay-inhalt :is(input[type=\\"password\\"], input[type=\\"text\\"]) { border: 0; border-bottom'), 'dummy: keine eigene Unterkante am Entsperrfeld');
+  assert.ok(sg.includes('[id=\\"overlay-inhalt\\"]) :is(input:not('), 'dummy: Entsperrfeld in der Grundregel der Felder');
 });
 
 test('Rot-Beweis: der Stand von v963 schlägt an jeder der drei Regeln an', () => {
@@ -90,9 +90,9 @@ function rangFehler(salbei, grundlage, kern) {
 
 test('Rangfolge: Abschnitt über Gruppe über Label, keine Versalien, Listentitel in der Gruppen-Rolle (Quelle, Modul, Kern)', () => {
   assert.deepEqual(rangFehler(SALBEI, GRUNDLAGE, KERN), []);
-  const salbeiModul = MODULE.find(([id]) => id === 'salbei-glas')[1];
-  assert.ok(salbeiModul.includes(':root { --fs-role-abschnitt: 1.25rem; --fs-role-gruppe: 1.0625rem; --fs-role-label: 0.875rem; --fs-role-wert: 0.9375rem; }'), 'salbei-glas-Modul trägt die Rollen');
-  const T = fs.readFileSync(path.join(ROOT, 'tools/erscheinung/salbei-glas.css'), 'utf8');
+  const salbeiModul = MODULE.find(([id]) => id === 'dummy')[1];
+  assert.ok(salbeiModul.includes(':root { --fs-role-abschnitt: 1.25rem; --fs-role-gruppe: 1.0625rem; --fs-role-label: 0.875rem; --fs-role-wert: 0.9375rem; }'), 'Ab-Werk-Modul trägt die Rollen');
+  const T = fs.readFileSync(path.join(ROOT, 'tools/erscheinung/dummy.css'), 'utf8');
   assert.match(T, /\n  --label-schreibung: none;/, 'Versalien ab Werk aus');
   assert.match(T, /\n  --feld-hoehe: 44px;/, 'Feldhöhe 44 px ab Werk');
   assert.match(SALBEI, /--feld-hoehe: 48px;/, 'Feldhöhe 48 px schmal');
