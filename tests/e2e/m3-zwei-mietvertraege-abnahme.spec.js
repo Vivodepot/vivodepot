@@ -9,7 +9,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { oeffneApp, depotAnlegen, oeffneSektor, KERN_URL_PRIVAT_DE } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, KERN_URL_PRIVAT_DE } = require('./helpers');
 
 // Schnitt-Nachtrag (19.09.2026): war die rohe vivodepot.html — seit BUERGERMODUL_BUENDEL
 // entfernt ist, hat die keine nativen Bereiche mehr, oeffneSektor(page, 'housing') fand darum
@@ -40,11 +40,13 @@ async function zweiMietvertraegeAnlegen(page) {
   if (!(await panel.evaluate((el) => el.open))) await panel.locator('summary').first().click();
   const mehr = page.locator('.doku-panel .doku-mehr').first();
   for (const adresse of ['Seestraße 4, 18055 Rostock', 'Lindenweg 1, 80331 München']) {
+    await page.click('[data-dok-hinzu-weg="ort"]');   // D1 (30.11.2026): der Ablageort-Weg klappt die Angaben auf
     await page.fill('#doku-neu-name', 'Mietvertrag');
     if (!(await mehr.evaluate((el) => el.open))) await mehr.locator('summary').click();
     await page.fill('#doku-neu-adresse', adresse);
     await page.click('[data-doku-neu-add="1"]');
-    if (await mehr.evaluate((el) => el.open).catch(() => false) === false) await mehr.locator('summary').click();
+    // D1 (30.11.2026): nach dem Anlegen zeichnet der Bereich neu, die Angaben zum Ablageort sind wieder zugeklappt. Der nächste
+    // Durchgang öffnet sie über den Ablageort-Weg und klappt „Weitere Angaben“ dann selbst auf.
   }
 }
 
@@ -57,14 +59,14 @@ test('zwei gleichnamige "Mietvertrag"-Dokumente sind über die Adresse untersche
   if (!(await panel.evaluate((el) => el.open))) await panel.locator('summary').first().click();
 
   async function mietvertragAnlegen(adresse) {
+    await page.click('[data-dok-hinzu-weg="ort"]');   // D1 (30.11.2026): der Ablageort-Weg klappt die Angaben auf
     await page.fill('#doku-neu-name', 'Mietvertrag');
     const mehr = page.locator('.doku-panel .doku-mehr').first();
     if (!(await mehr.evaluate((el) => el.open))) await mehr.locator('summary').click();
     await page.fill('#doku-neu-adresse', adresse);
     await page.click('[data-doku-neu-add="1"]');
-    // "Mehr" schließt sich beim nächsten Öffnen des Formulars nicht automatisch wieder —
-    // für den zweiten Eintrag erneut aufklappen.
-    if (await mehr.evaluate((el) => el.open).catch(() => false) === false) await mehr.locator('summary').click();
+    // D1 (30.11.2026): nach dem Anlegen zeichnet der Bereich neu, die Angaben zum Ablageort sind wieder zugeklappt. Der zweite
+    // Eintrag öffnet sie über den Ablageort-Weg und klappt „Weitere Angaben“ oben selbst auf.
   }
 
   await mietvertragAnlegen('Seestraße 4, 18055 Rostock');

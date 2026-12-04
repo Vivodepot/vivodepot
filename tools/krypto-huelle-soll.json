@@ -1,5 +1,5 @@
 {
- "zweck": "Soll-Träger je Stück der Hüllenschicht und je geteilter Krypto-Funktion (tools/krypto-block-propagation-pruefen.js, HUELLE_SOLL): fehlt ein Soll-Träger, ist der Lauf rot. Gruppen: Hüllenschicht .vdkey; JWS-Block (der Schlüssel-Teiler trägt ihn bewusst nicht); RFC 7638 für die zwei Werkzeuge mit Anker; Test-Sentinel; die Prüfkette und die Antwort in Kern und Lese-App. Seiten, die nicht in den öffentlichen Zuschnitt gehen, stehen in der internen Ergänzung dieser Liste; der Rezept-Fingerabdruck (Herkunft nach Inhalt) in Kern und Lese-App.",
+ "zweck": "Soll-Träger je Stück der Hüllenschicht und je geteilter Krypto-Funktion (tools/krypto-block-propagation-pruefen.js, HUELLE_SOLL): fehlt ein Soll-Träger, ist der Lauf rot. Gruppen: Hüllenschicht .vdkey; JWS-Block (der Schlüssel-Teiler trägt ihn bewusst nicht); RFC 7638 für die zwei Werkzeuge mit Anker; Test-Sentinel; die Prüfkette und die Antwort in Kern und Lese-App. Seiten, die nicht in den öffentlichen Zuschnitt gehen, stehen in der internen Ergänzung dieser Liste; der Rezept-Fingerabdruck (Herkunft nach Inhalt) in Kern und Lese-App; die SHL-Verschlüsselung (JWE dir/A256GCM, Freigabe-Teile) in Kern und Studio (Bereich SHL-TEILE, tools/build-shl-teile.js).",
  "soll": {
   "schuetzeSchluesselJwk": [
    "vivodepot-vc-issuer.html",
@@ -74,7 +74,8 @@
   ],
   "jwkThumbprintRfc7638": [
    "vivodepot-vc-issuer.html",
-   "vivodepot-schluessel-teilen.html"
+   "vivodepot-schluessel-teilen.html",
+   "vivodepot-studio.html"
   ],
   "istTestSentinelKey": [
    "vivodepot-vc-issuer.html",
@@ -253,6 +254,98 @@
   "_fachSchluesselAusRoh": [
    "vivodepot.html",
    "vivodepot-lesen.html"
+  ],
+  "_signierstelleVermerkPruefen": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "baueAuslieferungsBundle": [
+   "vivodepot-vc-issuer.html",
+   "vivodepot-studio.html"
+  ],
+  "signierstelleVermerkAnhaengen": [
+   "vivodepot-vc-issuer.html",
+   "vivodepot-studio.html"
+  ],
+  "SIGNIERSTELLE_ERGEBNIS_FORMAT": [
+   "vivodepot-vc-issuer.html",
+   "vivodepot-studio.html"
+  ],
+  "SIGNIERSTELLE_VERMERK_ERSTE_ZEILE": [
+   "vivodepot-vc-issuer.html",
+   "vivodepot-studio.html"
+  ],
+  "_signierstelleKennungBekannt": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_signierstelleZertifikateMitgeliefert": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_signierstelleGleicherSchluessel": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_zertSubjekt": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_zertAblaufDatum": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "SIGNIERSTELLE_ANBIETERTYP": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "PRUEFVERMERK_ERSTE_ZEILE": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "SIGNIERSTELLE_KENNUNGEN": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "SIGNIERSTELLE_ZERTIFIKATE": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_jwsB64uFromBytes": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html",
+   "vivodepot-vc-issuer.html"
+  ],
+  "_jwsB64uFromString": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html",
+   "vivodepot-vc-issuer.html"
+  ],
+  "_jwsB64uToString": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html",
+   "vivodepot-vc-issuer.html"
+  ],
+  "_jweCompactDir": [
+   "vivodepot.html",
+   "vivodepot-studio.html"
+  ],
+  "_shlTeile": [
+   "vivodepot.html",
+   "vivodepot-studio.html"
   ]
  }
 }

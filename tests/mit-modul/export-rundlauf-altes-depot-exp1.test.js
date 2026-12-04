@@ -87,7 +87,9 @@ async function altesDepotMigriert() {
 // (dieselbe Herleitung wie jeBereichEinFeld in tests/migration-mig1-nebenablagen-kennungsstand.test.js).
 function bereicheNeuAusMapping(V) {
   const out = new Set();
-  for (const z of V.KENNUNG_MAPPING) if (!z.istUnterfeld) out.add(z.bereichNeu);
+  // Seit U2-ADR-517 zieht eine Kennung nach der Übersetzung noch durch die Feld-Umzüge (assets → Wohnen, Finanzen, Bildung).
+  const umzug = (k) => V.FELD_UMZUEGE.reduce((x, u) => V._feldUmzugKennung(x, u.von, u.nach), k);
+  for (const z of V.KENNUNG_MAPPING) if (!z.istUnterfeld) out.add(umzug(z.kennungNeu).split('.')[0]);
   return out;
 }
 

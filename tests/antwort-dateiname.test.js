@@ -54,7 +54,7 @@ async function antwortDatei(htmlPfad) {
 test('[Antwort·Dateiname] der Name trägt Datum und Kurzkennung aus dem Kopf, kein Aktenzeichen und keinen Zweck', async () => {
   const { V, name, jwe } = await antwortDatei();
   const kennung = JSON.parse(Buffer.from(jwe.split('.')[0], 'base64url').toString('utf8')).kennung;
-  assert.equal(name, V._dateiNamePraefix() + '_Antwort_' + V.heuteLokal() + '_' + kennung.slice(0, 6) + '.jwe');
+  assert.equal(name, V._dateiNamePraefix() + '_' + V._dateinameWort('dateinameAntwort') + '_' + V.heuteLokal() + '_' + kennung.slice(0, 6) + '.jwe');
   assert.match(name, /_Antwort_\d{4}-\d{2}-\d{2}_[A-Za-z0-9_-]{6}\.jwe$/, 'nur Zeichen, die in Dateinamen sicher sind');
   for (const w of [VORGANG, 'Brandt', 'Heimaufnahme', 'Sonnenhof']) assert.ok(!name.includes(w), 'nicht im Namen: ' + w);
 });
@@ -75,14 +75,14 @@ test('[Antwort·Link] das Label von „Link senden“ ist der Zweck, nie das Akt
   assert.ok(!/vorgang/.test(aufrufe[0]), aufrufe[0]);
   assert.match(aufrufe[0], /eintrag\.anfrage\.zweck \|\| ''/);
   // Klasse: kein Dateiname im Kern wird aus dem Aktenzeichen gebildet.
-  const namen = quelle.match(/'_Antwort_'[^;]*;/g) || [];
+  const namen = quelle.match(/_dateinameWort\('dateinameAntwort'\)[^;]*;/g) || [];
   assert.ok(namen.length >= 1);
   for (const n of namen) assert.ok(!/vorgang|zweck/.test(n), 'Dateiname ohne Freitext der Anfrage: ' + n);
 });
 
 test('[Antwort·Dateiname·Rot-Beweis] mit dem alten Ausdruck stünde das Aktenzeichen im Namen und im Label', async () => {
   let roh = fs.readFileSync(HTML_PATH, 'utf8');
-  const alt = "_dateiNamePraefix() + '_Antwort_' + heuteLokal() + '_' + _antwortDateinameKennung(jwe) + '.jwe';";
+  const alt = "_dateiNamePraefix() + '_' + _dateinameWort('dateinameAntwort') + '_' + heuteLokal() + '_' + _antwortDateinameKennung(jwe) + '.jwe';";
   assert.equal(roh.split(alt).length, 2, 'Stelle genau einmal');
   roh = roh.replace(alt, "_dateiNamePraefix() + '_Antwort_' + String(eintrag.anfrage.vorgang || 'Vorgang').replace(/[^\\p{L}\\p{N}_-]+/gu, '-') + '.jwe';");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'antwort-dateiname-'));

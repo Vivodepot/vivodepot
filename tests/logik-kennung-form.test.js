@@ -7,6 +7,7 @@
    in dieser Form. Groß- und Kleinbuchstaben und der Unterstrich bleiben erlaubt: das Studio nimmt die Kennung als freien Text an.
    GERÜST-TEST im Sinne des Wächters: die Rot-Beweise laden eine geänderte Kopie des schon gebackenen deutschen Produkts,
    ladeKern backt nichts dazu (`blank: true`). */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -46,7 +47,7 @@ function kern(ersetzungen) {
 async function einlassen(V, b) {
   await V.depotAnlegen('logik-kennung-pw-1');
   V.getData().logikModule = [];
-  return V.modulEinlassen(JSON.stringify(b), V.getData(), null, null);
+  return (await einlassenSigniert(V, JSON.stringify(b), V.getData()));
 }
 
 test('[Logik-Kennung] ein Modul mit einer Kennung außerhalb der Form wird nicht eingelassen', async () => {
@@ -121,8 +122,8 @@ async function zweiModuleNurSchreibungVerschieden() {
   const V = kern();
   await V.depotAnlegen('logik-kennung-pw-2');
   V.getData().logikModule = [];
-  const erstes = V.modulEinlassen(JSON.stringify(modul('gleiche-kennung', null)), V.getData(), null, null);
-  const zweites = V.modulEinlassen(JSON.stringify(modul('Gleiche-Kennung', null)), V.getData(), null, null);
+  const erstes = (await einlassenSigniert(V, JSON.stringify(modul('gleiche-kennung', null)), V.getData()));
+  const zweites = (await einlassenSigniert(V, JSON.stringify(modul('Gleiche-Kennung', null)), V.getData()));
   return { erstes, zweites };
 }
 test('[Logik-Kennung·Schreibung·Rot-Beweis] eine zweite Kennung, die sich nur in Groß- und Kleinschreibung unterscheidet, weist der Einlass ab',

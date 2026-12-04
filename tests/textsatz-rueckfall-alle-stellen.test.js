@@ -70,6 +70,6 @@ test('[Rückfall·Rot-Beweis] mit der alten Form in `_logikModulTexteAufloesen` 
     const fach = V._TEXTSATZ_MODUL_REGISTRY.en && V._TEXTSATZ_MODUL_REGISTRY.en[''];
     for (const k of Object.keys(fach || {})) if (k.startsWith('dok:erbschein-vorbereitung#2')) delete fach[k];
     V.textsatzNeuAnwenden();
-    assert.match(V.dokumentHTML('erbschein-vorbereitung'), /Teil C — Urkunden für den Nachweis/);
+    assert.match(V.dokumentHTML('erbschein-vorbereitung'), /Teil C: Urkunden für den Nachweis/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

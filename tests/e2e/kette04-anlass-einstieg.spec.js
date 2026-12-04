@@ -10,7 +10,7 @@
    findet und geht.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { inLeisteKlicken, oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { inLeisteKlicken, oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
 test('der Weg nach draußen: Herausgeben-Tür → Anlass → Übersicht — wenige Zeilen, nicht das ganze Depot', async ({ page }) => {
   await oeffneApp(page);

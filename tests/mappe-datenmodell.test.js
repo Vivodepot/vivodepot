@@ -91,7 +91,7 @@ test('depotGroesseBytes wächst mit einem Mappen-Eintrag; groesseLesbar formatie
   assert.equal(V.groesseLesbar(500), '< 1 KB');
   assert.equal(V.groesseLesbar(0), '< 1 KB');
   assert.equal(V.groesseLesbar(2048), '2 KB');
-  assert.equal(V.groesseLesbar(3 * 1024 * 1024), '3.0 MB');
+  assert.equal(V.groesseLesbar(3 * 1024 * 1024), '3,0 MB', 'die Zahl nach den Trennern des Produkts (privat-de)');
 });
 
 test('Persistenz-Rundlauf: Mappe fährt mit encryptDepot/decryptDepot (krypto-agnostisch)', async () => {

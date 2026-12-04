@@ -85,8 +85,11 @@ test('[Kette 04 · Zug 1] die Navigationsleiste ist NICHT länger geworden', () 
      trägt class="nav-item nav-item-klein" — ein eigener Eintragstyp, der nur erscheint, wenn mindestens zwei volle Sprachen vorliegen; die Kopfzeile
      bleibt unverändert (Entscheidung 31.10.2026 22:40). Angesagt, nicht still gesetzt.
      14 → 16 (15.11.2026, Umbau U-3, Schritt 2): „Übersicht“ (data-uebersicht) und die Anlässe einzeln in der Gruppe „Anlässe“ (data-anlass-nav);
-     alle drei tragen class="nav-item", bestehende Eintragstypen werden nur verschoben (Herausgegeben, Notfall, Hilfe, Sprache). Angesagt, nicht still gesetzt. */
-  assert.equal(navZeilen, 16, 'A5: der Sprachknopf im Menü trägt ebenfalls class="nav-item" — ein neuer Menüpunkt-TYP, angesagt statt still gesetzt');
+     alle drei tragen class="nav-item", bestehende Eintragstypen werden nur verschoben (Herausgegeben, Notfall, Hilfe, Sprache). Angesagt, nicht still gesetzt.
+     16 → 18 (05.11.2026, zweite Stufe des Pro-Bereichsumbaus, Schema 95; auf dem Kopf 30.11.2026 nachgezählt): zwei neue Eintragstypen,
+     „Vertretung auf einen Blick“ (data-vertretung, nur in einem Produkt mit ersetzten Bereichen und ohne Notfall-Eintrag) und „Auszüge“
+     (data-auszuege, neben „Prüftermine“). Kein zweiter Renderer für einen bestehenden Typ. Angesagt, nicht still gesetzt. */
+  assert.equal(navZeilen, 18, 'zweite Pro-Stufe: „Vertretung auf einen Blick“ und „Auszüge“ tragen class="nav-item" — zwei neue Menüpunkt-TYPEN, angesagt statt still gesetzt');
 });
 
 test('[Kette 04 · Zug 1] die irreführende Beschriftung ist weg', () => {
@@ -222,12 +225,12 @@ test('[Kette 04 · Zug 2] der Bildschirm trägt seine vier Dinge', async () => {
 
 /* ══ Zug 3 — der Ort mit zwei Richtungen ═════════════════════════════════ */
 
-test('[Kette 04 · Zug 3] „Wer hat Sie gefragt" steht NEBEN „Wem haben Sie das gegeben"', async () => {
+test('[Kette 04 · Zug 3] „Eingegangene Anfragen" steht NEBEN „Wem haben Sie das gegeben"', async () => {
   const { V, document } = await depot();
   V.oeffneUebergabeProtokoll();
   const html = document.getElementById('content').innerHTML;
   assert.match(html, /id="anfragen-ort"/, 'der Ort entsteht hier');
-  assert.match(html, /Wer hat Sie gefragt/);
+  assert.match(html, /Eingegangene Anfragen/);
   assert.match(html, /Es hat Sie noch niemand gefragt/, 'mit ehrlichem Leerzustand statt erfundener Zeilen');
 });
 

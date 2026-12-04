@@ -2,7 +2,7 @@
 /* E2E: Liest die Person eine IPS-Datei ein und ein Medikament lässt sich nicht lesen, nennt die Vorschau das betroffene Feld
    in einer eigenen Zeile. Die Regeln dahinter hält tests/ips-mehrere-codes.test.js; hier geht es um die sichtbare Zeile. */
 const { test, expect } = require('@playwright/test');
-const { inLeisteKlicken, oeffneApp, depotAnlegen } = require('./helpers');
+const { inLeisteKlicken, oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 const BUNDLE = { resourceType: 'Bundle', entry: [
   { resource: { resourceType: 'Condition', code: { text: 'Beispielose' } } },

@@ -16,6 +16,7 @@
         rührt die Registry des anderen nicht an, und der eingebaute Katalog
         gewinnt in jedem Fall gegen beide.
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
@@ -69,12 +70,12 @@ test('[U2-ADR-285] ein korrekt gegen den Test-Anker signiertes DE-Modul wird üb
 
 /* R1 (09.10.2026): das Gerüst-Fach und das Flag `erlaubtGeruestEigenesDE` sind entfallen. Umgestellt auf den echten Weg: die
    Strukturprüfung reserviert nichts mehr; reserviert ist am Einlass der Code des Ab-Werk-Moduls (im DE-Produkt „DE“). */
-test('[U2-ADR-285·R1] die Strukturprüfung reserviert nichts; im DE-Produkt weist der Einlass ein selbst eingelassenes DE-Modul ab', () => {
+test('[U2-ADR-285·R1] die Strukturprüfung reserviert nichts; im DE-Produkt weist der Einlass ein selbst eingelassenes DE-Modul ab', async () => {
   const { V } = ladeKern();
   const m = deModul();
   assert.equal(V.validateRechtsraumModul(m), '', 'die Strukturprüfung (auch für die Ab-Werk-Saat) kennt keinen reservierten Code');
   V.setData(V.leeresDepot());
-  const r = V.modulEinlassen(JSON.stringify(Object.assign({ modulTyp: 'rechtsraum' }, m)), V.getData());
+  const r = (await einlassenSigniert(V, JSON.stringify(Object.assign({ modulTyp: 'rechtsraum' }, m)), V.getData()));
   assert.equal(r.angenommen, false);
   assert.equal(r.grund, 'reserviert', 'der Code des eingebauten Moduls ist am Einlass reserviert');
 });

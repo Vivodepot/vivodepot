@@ -1,0 +1,18 @@
+{
+ "resourceType": "Bundle", "type": "document", "timestamp": "2026-05-31T10:00:00Z",
+ "entry": [
+  { "fullUrl": "urn:uuid:c1", "resource": { "resourceType": "Composition", "status": "final", "title": "Patient Summary",
+    "type": { "coding": [{ "system": "http://loinc.org", "code": "60591-5" }] }, "subject": { "reference": "urn:uuid:p1" }, "date": "2026-05-31",
+    "author": [{ "display": "Beispielpraxis" }],
+    "section": [
+     { "title": "Allergies and Intolerances", "code": { "coding": [{ "system": "http://loinc.org", "code": "48765-2" }] }, "entry": [{ "reference": "urn:uuid:a1" }] },
+     { "title": "Problem List", "code": { "coding": [{ "system": "http://loinc.org", "code": "11450-4" }] }, "entry": [{ "reference": "urn:uuid:k1" }] },
+     { "title": "Medical Devices", "code": { "coding": [{ "system": "http://loinc.org", "code": "46264-8" }] }, "entry": [{ "reference": "urn:uuid:d1" }] }
+    ] } },
+  { "fullUrl": "urn:uuid:p1", "resource": { "resourceType": "Patient", "id": "p1", "name": [{ "family": "Erfunden", "given": ["Erika"] }], "gender": "female", "birthDate": "1970-02-02" } },
+  { "fullUrl": "urn:uuid:a1", "resource": { "resourceType": "AllergyIntolerance", "patient": { "reference": "urn:uuid:p1" },
+    "code": { "coding": [{ "system": "http://snomed.info/sct", "code": "91936005", "display": "Allergy to penicillin" }], "text": "Penicillin" } } },
+  { "fullUrl": "urn:uuid:k1", "resource": { "resourceType": "Condition", "subject": { "reference": "urn:uuid:p1" }, "code": { "text": "Bluthochdruck" } } },
+  { "fullUrl": "urn:uuid:d1", "resource": { "resourceType": "Device", "id": "zz-geraet" } }
+ ]
+}

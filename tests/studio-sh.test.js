@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════════════════════════════════
    Studio · Wagen S-H (10.11.2026): fertige Anfrage als drei Karten (S2), Grundlage mit Chips und unbelegtes Land (S4)
    ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -16,7 +17,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(GEN_PATH, 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 
 const BAUM = `
 globalThis.__reg = {}; globalThis.__clip = null; globalThis.__timer = []; globalThis.__dl = [];
@@ -202,7 +203,7 @@ test('[Markup] Knöpfe zweisprachig; Karten ohne Überlauf durch position:absolu
   const css = HTML.slice(HTML.indexOf('.aa-karten {'), HTML.indexOf('.aa-land-vorschlag[hidden]'));
   assert.ok(css.length > 100, 'Karten-CSS vorhanden');
   assert.ok(!/position:\s*absolute/.test(css), 'kein position:absolute in den Karten');
-  assert.match(css, /\.aa-karte \.as-hilfe \{ margin: 0 0 12px; \}/, '.as-hilfe ohne negativen Außenabstand in der Karte');
+  assert.match(css, /\.aa-karte \.as-hilfe \{ margin: 0 0 var\(--abstand-3\); \}/, '.as-hilfe ohne negativen Außenabstand in der Karte');
   assert.match(HTML, /L\('Kopiert', 'Copied'\)/);
   assert.match(HTML, /L\('Ganzen Link zeigen', 'Show the whole link'\)/);
 });

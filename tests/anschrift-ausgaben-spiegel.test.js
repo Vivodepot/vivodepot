@@ -42,8 +42,11 @@ const AUSGABEN = {
   _erbscheinSektorDaten: { traeger: 'identity', aus: (V) => V._erbscheinSektorDaten() },
   _kiEingangsformel: { traeger: 'identity', aus: (V) => V._kiEingangsformel() },
   vcardMenschen: { traeger: 'person', aus: (V) => V.vcardMenschen() },
+  _vcardMenschenPdfModell: { traeger: 'person', aus: (V) => V._vcardMenschenPdfModell('people') },
   personVollzeile: { traeger: 'person', aus: (V) => V.personVollzeile({ ref: 'p1' }) },
   verweisExportFelder: { traeger: 'person', aus: (V) => V._verweisExportZeile('person', 'vollmacht', { ref: 'p1' }) },
+  // Die Einbettung eines Dokuments trägt je Person die gezeigten Angaben; „voll“ nimmt die Anschrift wie personVollzeile (30.11.2026).
+  _dokumentPersonEinbetten: { traeger: 'person', aus: (V) => V._dokumentPersonEinbetten({ ref: 'p1' }, 'voll') },
   // Die Antwort auf eine Anfrage, die am Verweis alle vier Anschriftteile der Person verlangt (personFelder, 06.11.2026).
   _antwortPersonFelder: { traeger: 'person', aus: (V) => {
     const d = V.getData();

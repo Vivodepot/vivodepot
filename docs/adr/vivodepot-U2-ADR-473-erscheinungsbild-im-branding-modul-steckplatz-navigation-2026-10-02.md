@@ -140,7 +140,7 @@ Der erste Teil von W3 füllt die Andockstelle aus dem Nachtrag v894, Punkt 4. Di
 ## Nachtrag W2 (18.10.2026): Branding v2 und der Schalter „powered by aus“
 
 Entscheidung 4 ist gebaut. Weil das Gerüst seit Lesart B keinen Wert trägt, liegt ein Profil über dem Erscheinungsbild des Produkts;
-eine eigene Werte-Tabelle im Kern gibt es nicht. Gegengelesen (Krypto 2, 18.10.2026) mit den Bedingungen unter 6 und 7.
+eine eigene Werte-Tabelle im Kern gibt es nicht. Gegengelesen (Gegenlesung Kryptografie, 18.10.2026) mit den Bedingungen unter 6 und 7.
 
 1. **Form.** Ein Branding-Modul ab `moduleVersion: 2` darf `erscheinung` tragen. `erscheinung.tokens` hat dieselben Ebenen wie das
    Erscheinungsbild-Modul: `basis`, `hochkontrast`, `dunkel`. `schriften` ist benannt und bis W4 abgelehnt; `layout` und `stil` gibt es
@@ -282,11 +282,11 @@ konformitaet:
       - tests/branding-v2-erscheinung.test.js "[U2-ADR-473·W2·Rot-Beweis] ein Bedeutungs-Token wird abgelehnt — in jeder Ebene"
       - tests/branding-v2-erscheinung.test.js "[U2-ADR-473·W2·Rot-Beweis] ohne Haus (das nackte Gerüst) wird jedes Profil abgelehnt"
       - tests/branding-v2-erscheinung.test.js "[U2-ADR-473·W2·Schutz-CSS] das Profil steht hinter dem Haus und vor dem Schutz-CSS; bei einem Verstoß geht nur das Profil"
-      - tests/branding-v2-erscheinung.test.js "[U2-ADR-473·W2·Krypto 2] das unsignierte Erscheinungs-Modul trägt nur Darstellung — kein Name, kein Logo, kein Schalter, kein Profil"
+      - tests/branding-v2-erscheinung.test.js "[U2-ADR-473·W2·Gegenlesung Kryptografie] das unsignierte Erscheinungs-Modul trägt nur Darstellung — kein Name, kein Logo, kein Schalter, kein Profil"
   - aussage: >-
       Die Sperrliste der Lese-App ist byte-gleich zur Kern-Fassung.
     zustand: erfuellt
-    herkunft: U2-ADR-473 Nachtrag W2 (18.10.2026), Bedingung der Gegenlesung Krypto 2
+    herkunft: U2-ADR-473 Nachtrag W2 (18.10.2026), Bedingung der Gegenlesung Kryptografie
     pruefung:
       - tests/lese-app-branding-v2-erscheinung.test.js "[U2-ADR-473·Lese-App·Sperrliste] die Sperrliste der Lese-App ist byte-gleich zur Kern-Fassung"
   - aussage: >-

@@ -1,7 +1,7 @@
 # U2-ADR-523 — Fragen am Eintrag und das Blatt für ein Gespräch
 
 **Status:** Angenommen (06.11.2026)
-**Status heute:** gilt — Belege im `konformitaet`-Block unten.
+**Status heute:** gilt, mit Nachtrag 30.11.2026 (Nr. 11 bis 16) — Belege im `konformitaet`-Block unten.
 **Datum:** 2026-11-06
 **Kategorie:** DATENMODELL, BEDIENUNG
 **Linie:** U2
@@ -53,7 +53,38 @@ Weg zum Nachsehen: `grep -n "FRAGEN AM EINTRAG" vivodepot.html`.
 - Der Ausdruck eines Medikationsplans mit Code kommt mit dem Format-Modul für den Plan; er ist ein Ausgabeformat für das Blatt,
   kein Teil dieser Entscheidung. Medikation als Liste mit Einträgen kommt mit demselben Bau; dann kann eine Frage auch einem
   einzelnen Mittel gelten.
-- Fragen gehen nicht in Austauschformate anderer Systeme; sie gehören der Person.
+- Fragen gehen nicht in Austauschformate anderer Systeme; sie gehören der Person. *(Für das Blatt abgelöst durch den Nachtrag
+  vom 30.11.2026: Das Blatt geht, wenn die Person es herausgibt, im Standard, als PDF und als QR hinaus.)*
+
+## Nachtrag 30.11.2026 — das Blatt im Standard: FHIR R4 Questionnaire und QuestionnaireResponse
+
+**Anlass.** Seit 27.11.2026 hat das Blatt neben „Drucken“ den Knopf „Herausgeben“. Am 30.11.2026 kam als Einbettung im PDF die
+QuestionnaireResponse dazu (Befund B2). Gebaut war beides, geschrieben stand die Entscheidung nicht: U2-ADR-449 nennt U2-ADR-450
+(Inhalt einer Anfrage als FHIR Questionnaire) nur als reserviert. Diese Nummer gehört zum Weg der Anfrage und ihrer Antwort, nicht
+zu diesem Blatt; darum steht die Entscheidung hier, an der ADR des Blatts.
+
+**Maßstab.** Die Regel vom 10.11.2026 und 14.11.2026: Jede Ausgabe geht maschinenlesbar im Standard des Themas, als PDF und
+als QR hinaus. Der Satz unter „Folgen“, Fragen gingen nicht in Austauschformate, galt dem Austausch ohne die Person. Das Blatt gibt
+die Person selbst heraus; für das Blatt ist er abgelöst.
+
+11. **Standard.** Das Blatt ist ein HL7 FHIR R4 Questionnaire, Fassung 4.0.1 (hl7.org/fhir/R4/questionnaire.html). Die offenen
+    Fragen stehen als Text-Items, die Angaben schreibgeschützt mit Anfangswert. Was „worum es geht“ und „zurückgehalten“ sagt,
+    steht als Anzeige-Item (`display`).
+12. **Die Antwort zum Blatt.** Trägt das Blatt Angaben, entsteht dazu eine HL7 FHIR R4 QuestionnaireResponse, Fassung 4.0.1
+    (hl7.org/fhir/R4/questionnaireresponse.html). Die Angaben sind beantwortete Items, die Fragen bleiben ohne Antwort; der Status
+    ist `in-progress`, weil die Fragen offen sind. Jeder Eintrag trägt dieselbe `linkId` und denselben Text wie sein Eintrag im
+    Questionnaire, auch die Anzeige-Items.
+13. **Verweis.** Je Blatt vergibt das Modell eine Kennung `urn:uuid:` mit einer UUID der Fassung 4 (RFC 9562). Der Questionnaire
+    trägt sie als `url`, die QuestionnaireResponse als `questionnaire` (canonical). Datei, PDF und Link nennen so dasselbe Blatt.
+14. **Drei Wege.** „Herausgeben“ führt in dieselbe Wahl wie jede Herausgabe:
+    - Datei: der Questionnaire;
+    - PDF (PDF/A wie jede PDF-Ausgabe): Mit Angaben ist der erste Anhang die QuestionnaireResponse, ohne Angaben der Questionnaire;
+    - QR: „Link senden“, der Link mit QR-Code als Zweitweg der Datei.
+15. **Geschützte Angaben.** Es gilt dieselbe Regel wie für das gedruckte Blatt: Ohne Freigabe für dieses Blatt steht eine
+    geschützte Angabe (etwa die IBAN) weder in der Datei noch im PDF noch in der Antwort.
+16. **Zurück ins Depot.** Liest der Kern ein eigenes Blatt wieder ein (Questionnaire, oder QuestionnaireResponse ohne Antwort auf
+    eine Frage), legt er es als eigenes Dokument ab. Eine QuestionnaireResponse mit beantworteter Frage geht den Weg der Antworten.
+    Ein fremder Fragebogen wird nicht als eigenes Blatt erkannt.
 
 ## Erwogen und verworfen
 
@@ -108,4 +139,42 @@ konformitaet:
     pruefung:
       - tests/eintrag-fragen.test.js "[Fragen·Oberfläche] der Knopf steht an Konten und Medikation, mit der Zahl der offenen, sonst nirgends"
       - tests/eintrag-fragen.test.js "[Fragen·Oberfläche] der Druck des Blatts ist eine Weitergabe mit Nachfrage"
+  - aussage: >-
+      Das Blatt geht als HL7 FHIR R4 Questionnaire (4.0.1, hl7.org/fhir/R4/questionnaire.html) hinaus, die Angaben schreibgeschützt mit Anfangswert, ohne geschützte
+      Angabe ohne Freigabe; „Herausgeben“ führt Datei, PDF und Link mit QR.
+    zustand: erfuellt
+    herkunft: U2-ADR-523 Nachtrag 30.11.2026 Nr. 11, 14, 15
+    pruefung:
+      - tests/gespraechsblatt-drei-wege.test.js "[Gesprächsblatt · drei Wege] die Wahl führt Datei, „Als PDF“ und „Link senden“"
+      - tests/gespraechsblatt-drei-wege.test.js "[Gesprächsblatt · Datei] ein FHIR R4 Questionnaire mit den offenen Fragen und den Angaben, ohne leere Gruppe, ohne IBAN"
+      - tests/gespraechsblatt-drei-wege.test.js "[Gesprächsblatt · R4] die Angaben stehen schreibgeschützt mit Anfangswert; Rot-Beweis gegen drei Verstöße"
+      - tests/gespraechsblatt-drei-wege.test.js "[Gesprächsblatt · Freigabe] mit Freigabe für dieses Blatt steht die IBAN auch im Questionnaire (dieselbe Regel wie das Blatt)"
+  - aussage: >-
+      Mit Angaben trägt das PDF als ersten Anhang die HL7 FHIR R4 QuestionnaireResponse (4.0.1,
+      hl7.org/fhir/R4/questionnaireresponse.html, status in-progress) mit denselben linkId und
+      Texten wie der Questionnaire, auch die Anzeige-Items; ohne Angaben den Questionnaire.
+    zustand: erfuellt
+    herkunft: U2-ADR-523 Nachtrag 30.11.2026 Nr. 12, 14
+    pruefung:
+      - tests/gespraechsblatt-drei-wege.test.js "[Gesprächsblatt · PDF] das PDF trägt als ersten Anhang die Antwort zum Questionnaire der Datei, ohne IBAN"
+      - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen·Texte] jeder Eintrag der Antwort, auch jede Anzeige, trägt den Text seines Eintrags im Questionnaire"
+      - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen·Texte·Rot-Beweis] ein abweichender Anzeigetext fällt auf"
+  - aussage: >-
+      Die Antwort nennt ihren Questionnaire: questionnaire = url (canonical) = urn:uuid mit einer UUID der Fassung 4 nach RFC 9562,
+      auch ohne randomUUID.
+    zustand: erfuellt
+    herkunft: U2-ADR-523 Nachtrag 30.11.2026 Nr. 13
+    pruefung:
+      - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen·Verweis] die Antwort nennt den Questionnaire des Blatts: questionnaire = url"
+      - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen·Verweis·Rot-Beweis] ohne Kennung im Modell kein Verweis; das Modell vergibt eine gültige"
+      - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen·UUID] ohne randomUUID bildet der Kern die UUID aus getRandomValues, Fassung 4; Rot-Beweis gegen eine Zeitzahl"
+  - aussage: >-
+      Ein eigenes Blatt kommt als eigenes Dokument zurück ins Depot; eine beantwortete Frage geht den Weg der Antworten, ein fremder
+      Fragebogen wird nicht als eigenes Blatt erkannt.
+    zustand: erfuellt
+    herkunft: U2-ADR-523 Nachtrag 30.11.2026 Nr. 16
+    pruefung:
+      - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen] mit Angaben: eingebettet wird die QuestionnaireResponse, erkannt als eigenes Gesprächsblatt"
+      - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen] nur Fragen: eingebettet bleibt der Questionnaire, der Einleseweg liest ihn"
+      - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen·Rot-Beweis] eine beantwortete Frage geht den Weg der Antworten, ein fremder Fragebogen keinen eigenen"
 ```

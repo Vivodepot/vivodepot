@@ -189,7 +189,9 @@ const ANKER_PRIV = Object.freeze({
   kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
   d: '-XFGcY2Rd9PBxjiBwWXGsOdiSGj5Vf1L90l09_FW4NE', x: 'kmz5gD4oi4pZe0CdR7FhXahRnjZqrAkKCe0VNskNf60', key_ops: ['sign'], ext: true,
 });
-const OPTS = Object.freeze({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: ANKER_PRIV.x }), jetzt: '2026-09-16T12:00:00Z' });
+/* Einlass nur signiert (29.11.2026): der Beleg trägt den Vermerk der Proben-Signierstelle (tests/helfer/modul-signiert-einlassen.js). */
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen');
+const OPTS = Object.freeze(Object.assign({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: ANKER_PRIV.x }), jetzt: '2026-09-16T12:00:00Z' }, SIGNIERSTELLE_OPTS));
 async function beleg(modul) {
   const { V } = ladeKern({ blank: true });
   const sign = async (n, jwk) => V._signJWS(n, await V._jwsImportSignKey(jwk), {});
@@ -199,7 +201,7 @@ async function beleg(modul) {
   const cert = { '@context': ['https://www.w3.org/ns/credentials/v2'], type: ['VerifiableCredential', 'VivodepotProviderCredential'],
     issuer: 'did:web:vivodepot.de', issuanceDate: '2026-01-01T00:00:00Z', expirationDate: '2027-01-01T00:00:00Z',
     credentialSubject: { anbieterId: 'institution/ohne-wahl-probe', anbieterTyp: 'institution/test', anbieterName: 'Test-Anbieter', publicKeyJwk: pub } };
-  return { providerCredentialJws: await sign(cert, ANKER_PRIV), modulSignaturJws: await sign(modul, priv) };
+  return vermerkAnhaengen(V, { providerCredentialJws: await sign(cert, ANKER_PRIV), modulSignaturJws: await sign(modul, priv) }, ANKER_PRIV);
 }
 test('[Ohne-Wahl·Gegenprobe·Beleg] ein Modul mit nachgeprüftem Beleg wirkt; ein Beleg über anderen Inhalt oder ein anderes Fach nicht', async () => {
   const marke = kopie(MODULE.brandingModule);
@@ -274,9 +276,9 @@ test('[Ohne-Wahl·Inhalt·neutral] jeder Wert eines Bereichs, den nur ein nicht 
   const html = String(V.sektorHTML('partner-werkstatt'));
   const ansichten = alleAnsichten(V);
   for (const w of blaetter(NEUTRAL_WERTE, [])) assert.ok(ansichten.includes(V.escapeHTML(w)), 'steht in einer Ansicht: ' + w);
-  for (const k of Object.keys(NEUTRAL_WERTE)) assert.ok(html.includes('<div class="feld-label">' + k), 'Kennung als Beschriftung: ' + k);
+  for (const k of Object.keys(NEUTRAL_WERTE)) assert.ok(html.includes('<div class="feld-label vd-beschriftung">' + k), 'Kennung als Beschriftung: ' + k);
   assert.ok(html.includes(V.escapeHTML(V.STRINGS.bereichNichtAngewandtText)) && html.includes(V.escapeHTML(V.STRINGS.feldNichtAngewandtMarke)), 'gekennzeichnet');
-  assert.ok(html.includes('<h1>partner-werkstatt</h1>'), 'Titel ist die Kennung des Bereichs');
+  assert.ok(html.includes('<h1 class="vd-h1">partner-werkstatt</h1>'), 'Titel ist die Kennung des Bereichs');
   assert.ok(!html.includes('Werkstatt') && !html.includes('>Regal<') && !html.includes('Lager'), 'kein Label der Erweiterung');
   assert.ok(html.indexOf('>zusatz<') < html.indexOf('>regal<'), 'Reihenfolge der Datei, nicht des Moduls');
   assert.ok(html.includes('&lt;script&gt;') && !html.includes('<script>'), 'nur maskiert');

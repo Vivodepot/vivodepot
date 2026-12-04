@@ -47,11 +47,15 @@ const MODULE = Object.freeze({
     bereiche: { obhut: { label: 'Fremde Daten in meiner Obhut' } } },
 });
 
+/* Einlass nur signiert (29.11.2026): gemessen wird die appVersion-Prüfung, nicht die Signatur. Das Werkzeug lässt darum mit
+   simulierter geprüfter Herkunft ein, als hätte der geprüfte Weg die Signatur schon nachgerechnet. */
+const HERKUNFT = 'probe/vertraeglichkeitsspanne-messen';
+
 /* Die Grenze wird abgetastet, nicht abgelesen. Gesucht ist die kleinste Zahl, die eine
    Ablehnung erzeugt; die Anwendung versteht damit alles darunter. */
 function appVersionAbtasten(V, d) {
   for (let n = 1; n <= 64; n++) {
-    const r = V.modulEinlassen(JSON.stringify(Object.assign({}, MODULE.bereich, { appVersion: n })), d);
+    const r = V.modulEinlassen(JSON.stringify(Object.assign({}, MODULE.bereich, { appVersion: n })), d, HERKUNFT);
     if (!r.angenommen && r.grund === 'app-zu-alt') return { grenze: n - 1, abgelehntBei: n, meldung: r };
   }
   return { grenze: null, abgelehntBei: null, meldung: null };
@@ -68,7 +72,7 @@ function messen(V) {
 
   /* ── 1 · Die UNTERGRENZE am Modul-Weg, mit Positivkontrolle ────────────────── */
   const abtast = appVersionAbtasten(V, frischesDepot(V));
-  const ohneAngabe = V.modulEinlassen(JSON.stringify(MODULE.bereich), frischesDepot(V));
+  const ohneAngabe = V.modulEinlassen(JSON.stringify(MODULE.bereich), frischesDepot(V), HERKUNFT);
   ergebnis.push({
     punkt: '1 · Untergrenze (`appVersion`) am Modul-Weg',
     gemessen: abtast.grenze === null ? 'KEINE Ablehnung bis 64 — die Angabe wirkt nicht'
@@ -86,8 +90,8 @@ function messen(V) {
   /* ── 2 · Gilt das für ALLE Register — auch für den angedockten BEREICH? ────── */
   const proTyp = [];
   for (const [name, modul] of Object.entries(MODULE)) {
-    const zuNeu = V.modulEinlassen(JSON.stringify(Object.assign({}, modul, { appVersion: (abtast.grenze || 1) + 1 })), frischesDepot(V));
-    const passend = V.modulEinlassen(JSON.stringify(Object.assign({}, modul, { appVersion: (abtast.grenze || 1) })), frischesDepot(V));
+    const zuNeu = V.modulEinlassen(JSON.stringify(Object.assign({}, modul, { appVersion: (abtast.grenze || 1) + 1 })), frischesDepot(V), HERKUNFT);
+    const passend = V.modulEinlassen(JSON.stringify(Object.assign({}, modul, { appVersion: (abtast.grenze || 1) })), frischesDepot(V), HERKUNFT);
     proTyp.push(name + ': zu neu → ' + (zuNeu.angenommen ? 'ANGENOMMEN' : zuNeu.grund)
       + ' · passend → ' + (passend.angenommen ? 'angenommen' : passend.grund));
   }
@@ -100,7 +104,7 @@ function messen(V) {
   });
 
   /* ── 3 · Die OBERGRENZE — gibt es sie? ─────────────────────────────────────── */
-  const alt = V.modulEinlassen(JSON.stringify(Object.assign({}, MODULE.bereich, { appVersion: 1 })), frischesDepot(V));
+  const alt = V.modulEinlassen(JSON.stringify(Object.assign({}, MODULE.bereich, { appVersion: 1 })), frischesDepot(V), HERKUNFT);
   ergebnis.push({
     punkt: '3 · Obergrenze („gebaut für einen ÄLTEREN Kern")',
     gemessen: alt.angenommen

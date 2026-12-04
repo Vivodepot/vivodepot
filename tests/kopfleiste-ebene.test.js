@@ -9,6 +9,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+/* Stil des Ab-Werk-Moduls über stilVon (Kernstil, sobald das Modul keinen stil mehr trägt); ohne stilVon gilt modul.stil. */
+const stilVon = require('../tools/erscheinungsbild-modul.js').stilVon || ((m) => m.stil);
 
 const ORDNER = path.join(__dirname, '..', 'tools', 'erscheinung');
 const MODULE = fs.readdirSync(ORDNER).filter((d) => /^erscheinungsbild-.+-modul\.json$/.test(d));
@@ -39,15 +41,16 @@ function befunde(stil) {
 }
 
 test('[Kopfleiste·Ebene] jedes ausgelieferte Erscheinungsbild gibt der Kopfleiste eine eigene Ebene über dem Inhalt', () => {
-  assert.ok(MODULE.length >= 2, 'Voraussetzung: heute und mindestens ein weiteres Modul');
+  // Voraussetzung: der Ordner wird gelesen und enthält das Ab-Werk-Modul; geprüft wird jedes Modul, das dort liegt.
+  assert.ok(MODULE.includes('erscheinungsbild-dummy-modul.json'), 'Voraussetzung: das Ab-Werk-Modul „dummy“ liegt im Ordner');
   for (const d of MODULE) {
-    const stil = JSON.parse(fs.readFileSync(path.join(ORDNER, d), 'utf8')).stil || {};
+    const stil = stilVon(JSON.parse(fs.readFileSync(path.join(ORDNER, d), 'utf8'))) || {};
     assert.deepEqual(befunde(stil), [], d);
   }
 });
 
 test('[Kopfleiste·Ebene·Rot-Beweis] fehlende Ebene in grundlage und ein Profil, das sie zurücknimmt, fallen auf', () => {
-  const echt = JSON.parse(fs.readFileSync(path.join(ORDNER, 'erscheinungsbild-salbei-glas-modul.json'), 'utf8')).stil;
+  const echt = stilVon(JSON.parse(fs.readFileSync(path.join(ORDNER, 'erscheinungsbild-dummy-modul.json'), 'utf8')));
   const ohne = Object.assign({}, echt, { grundlage: echt.grundlage.replace(/position:\s*relative;\s*z-index:\s*95;/, '') });
   assert.notEqual(ohne.grundlage, echt.grundlage, 'die Mutation greift');
   assert.equal(befunde(ohne).length, 1);

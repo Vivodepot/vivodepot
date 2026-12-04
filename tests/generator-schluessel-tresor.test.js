@@ -74,7 +74,8 @@ async function verletzungen(html) {
   if (findeSchluessel({ zustand: T.zustand(), vorhanden: T.vorhanden() }, jwk.d).length) v.push('b-huelle-gibt-schluessel-heraus');
   /* `abdruck` (18.10.2026, Hauptweg der Anfrage): nur der öffentliche RFC-7638-Abdruck, den das Zertifikat der Stelle trägt. */
   if (findeSchluessel({ abdruck: await T.abdruck() }, jwk.d).length) v.push('b-huelle-gibt-schluessel-heraus');
-  if (Object.keys(T).sort().join() !== ['abdruck', 'ausDatei', 'beimVerwerfen', 'erzeugen', 'privatHerunterladen', 'huelleVerwerfen', 'sicherungPruefen', 'signiereEinmal', 'nachweisZeichnen', 'verwerfen', 'vorhanden', 'zustand'].sort().join()) v.push('b-huelle-hat-neue-flaeche');
+  /* modulMitNachweisZeichnen (29.11.2026): Modul und Besitznachweis art=vorlage in einem Klick, tests/studio-tresor-modul-nachweis.test.js. */
+  if (Object.keys(T).sort().join() !== ['abdruck', 'ausDatei', 'beimVerwerfen', 'erzeugen', 'privatHerunterladen', 'huelleVerwerfen', 'sicherungPruefen', 'signiereEinmal', 'nachweisZeichnen', 'modulMitNachweisZeichnen', 'verwerfen', 'vorhanden', 'zustand'].sort().join()) v.push('b-huelle-hat-neue-flaeche');
   if (!Object.isFrozen(T)) v.push('b-huelle-nicht-eingefroren');
   if (/STATE\.(privateJwk|cryptoKeyPair)\s*=/.test(html)) v.push('b-state-bekommt-privates-material');
 

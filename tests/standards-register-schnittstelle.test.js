@@ -102,7 +102,10 @@ test('[Standards·Bestand] Register und Manifest des Repos sind stimmig; FHIR st
   // + isik-dokumente (03.10.2026): der Export isik (U2-ADR-468), Status teilweise; Prüfer seit 16.10.2026 der Konformitätslauf (tests/konformitaet/externe-validatoren.mjs).
   // + smart-health-links (16.10.2026): der SHL-Weg (U2-ADR-047), kein Eintrag in EXPORT_FORMATE, mit Kandidat statt Prüfer.
   // + verwahrungsnachweis (16.10.2026): die Hülle (U2-ADR-444), Prüfer der Konformitätslauf (Fälle verwahrung-*).
-  assert.deepEqual(fhir.inhalt.standards.map((s) => s.id).sort(), ['eu-eps', 'eu-lab', 'ips', 'isik-dokumente', 'kbv-mio-pka', 'smart-health-links', 'verwahrungsnachweis']);
+  // + fhir-r4-questionnaire (28.11.2026): das Gesprächsblatt als FHIR R4 Questionnaire, Status teilweise.
+  // + fhir-r4-questionnaireresponse (30.11.2026): die Antwort auf ein Gesprächsblatt als FHIR R4 QuestionnaireResponse, gelesen über die Format-Registry.
+  // + fhir-r4-questionnaireresponse (30.11.2026): die Antwort der Person auf eine Anfrage im Standard (S-6a), Prüfer tests/studio-antwort-questionnaireresponse.test.js.
+  assert.deepEqual(fhir.inhalt.standards.map((s) => s.id).sort(), ['eu-eps', 'eu-lab', 'fhir-r4-questionnaire', 'fhir-r4-questionnaireresponse', 'ips', 'isik-dokumente', 'kbv-mio-pka', 'smart-health-links', 'verwahrungsnachweis']);
   assert.ok(kontext.adapterIds.has('hl7-fhir-validator'), 'der inline-Eintrag in VALIDATOREN wird über seine id aufgelöst');
 });
 

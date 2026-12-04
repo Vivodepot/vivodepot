@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
 // S1 (20.09.2026, U2-ADR-426): gemessen wird bei aktivem Englisch — das Gerüst trägt keinen englischen Satz mehr, darum das englische Standardprodukt; Assertions unverändert.
 process.env.VD_TEST_PRODUKT = 'privat-en';
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 
 const SENTINEL_PRIVATE_JWK = Object.freeze({
   kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
@@ -30,7 +31,7 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
   key_ops: ['sign'], ext: true,
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: '2026-09-18T09:00:00Z' });
+const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: '2026-09-18T09:00:00Z', ...SIGNIERSTELLE_OPTS });
 
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -51,7 +52,7 @@ async function signiertesBuendel(V, modul) {
   const anbieter = await wegwerfKeypair();
   const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/eingebaute-beschriftung-pruefstufe-probe', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  return { providerCredentialJws, modulSignaturJws };
+  return vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, SENTINEL_PRIVATE_JWK);
 }
 
 test('[Prüfstufe·Gegenprobe] ein signiertes, verifiziertes Modul setzt die Beschriftung eines eingebauten Bereichs erfolgreich', async () => {

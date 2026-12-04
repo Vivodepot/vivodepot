@@ -16,9 +16,13 @@ formatting rules (date format, decimal and thousands separator, currency, writin
 
 Optional: `rechtsraum` (the legal system the texts are meant for) and `regeln`. Of the rules,
 `schreibrichtung` (`ltr`/`rtl`) and `sprachkennung` set `dir` and `lang` of the page.
-`datumsformat` (one of `TT.MM.JJJJ`, `JJJJ-MM-TT`, `MM/TT/JJJJ`, `TT/MM/JJJJ`), `dezimaltrenner`,
-`tausendertrenner` and `waehrung` (three capital letters) are checked and stored; the interface
-does not apply them yet.
+`datumsformat` (one of `TT.MM.JJJJ`, `JJJJ-MM-TT`, `MM/TT/JJJJ`, `TT/MM/JJJJ`), `dezimaltrenner`
+and `tausendertrenner` are applied to dates and numbers shown in the interface, through one
+formatting point (`datumAnzeigen`/`zahlAnzeigen`). Machine formats (file names, FHIR, PDF metadata)
+stay ISO 8601, and the browser's native date picker follows the browser's language. Without a
+language module, the app and the read-only view show ISO 8601 dates, `.` as decimal separator and
+no thousands separator. `waehrung`
+(three capital letters) is checked and stored; no screen shows an amount yet.
 
 ## Where the identifiers come from
 

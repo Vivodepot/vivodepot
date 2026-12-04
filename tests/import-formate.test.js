@@ -79,6 +79,14 @@ test('3) Bereiche zeigen den „Daten einlesen"-Knopf (auch im LEEREN Bereich)',
 
 /* ── Round-Trip pro Format (Symmetrie-Beweis) ────────────────────────────── */
 
+/* Schema 104 (Herkunft je Chip): beim Laden bekommt jeder Chip einer Codeliste eine Kennung `id`.
+   Der Round-Trip prüft die Feldtreue ohne diese Kennung und verlangt, dass jeder Chip eine trägt. */
+function ohneChipKennung(w) {
+  if (!Array.isArray(w)) return w;
+  for (const c of w) assert.ok(c && typeof c.id === 'string' && c.id.length > 0, 'jeder Chip trägt nach dem Laden eine Kennung (Schema 104)');
+  return w.map((c) => { const r = Object.assign({}, c); delete r.id; return r; });
+}
+
 test('4) Round-Trip JSON-Voll-Depot: alle Felder feldweise identisch', async () => {
   /* `allergien` trägt eine `codeListe` und wird als Chip-Array `[{text, code}]`
      gelesen (A44). Ein String hier hätte den Round-Trip über einen Weg geführt,
@@ -99,7 +107,7 @@ test('4) Round-Trip JSON-Voll-Depot: alle Felder feldweise identisch', async () 
     V.listenEintragHinzufuegen('administration', 'bundid', { system: 'DE', bundidEmailAddress: 'maria@example.de' });
   }, 'json', { sensibel: true });
   for (const [s, f, w] of proben) {
-    assert.deepEqual((b.V.getData().sektoren[s] || {})[f], w, 'JSON Round-Trip ' + s + '.' + f);
+    assert.deepEqual(ohneChipKennung((b.V.getData().sektoren[s] || {})[f]), w, 'JSON Round-Trip ' + s + '.' + f);
   }
   const bundid = (b.V.getData().sektoren.administration || {}).bundid || [];
   assert.equal(bundid.length, 1, 'JSON Round-Trip administration.bundid (Liste) — Eintrag verloren');
@@ -207,7 +215,9 @@ test('11) Round-Trip FHIR-IPS: Patient-Demografie + klinische Felder identisch',
     { givenName: 'Maria', familyName: 'Mustermann', birthDate: '1980-05-15', gender: 'w' });
   // reference-gleich (andere Object.prototype). Über JSON normalisiert, wie an anderer Stelle
   // im Suite üblich (vgl. qr-kette.test.js).
-  assert.deepEqual(JSON.parse(JSON.stringify(felder(b.V, 'health', ['allergiesMedicationFoodOther', 'medicationOngoing', 'chronicConditionsDiagnoses']))), {
+  const gesundheit = JSON.parse(JSON.stringify(felder(b.V, 'health', ['allergiesMedicationFoodOther', 'medicationOngoing', 'chronicConditionsDiagnoses'])));
+  for (const k of Object.keys(gesundheit)) gesundheit[k] = ohneChipKennung(gesundheit[k]);
+  assert.deepEqual(gesundheit, {
     allergiesMedicationFoodOther: [{ text: 'Penicillin' }, { text: 'Haselnuss' }],
     medicationOngoing: [{ text: 'Ramipril' }],
     chronicConditionsDiagnoses: [{ text: 'Bluthochdruck' }, { text: 'Diabetes Typ 2' }],

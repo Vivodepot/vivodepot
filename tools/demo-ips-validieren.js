@@ -6,7 +6,7 @@
    Eine Demo zeigt in der Ansicht „fhir-ips“ einen Auszug aus dem Bündel, das der Kern aus dem gebackenen Beispiel schreibt.
    „Gezeigt“ heißt: genau diese Datei, mit dem Ergebnis des offiziellen HL7-Validators daneben. Dieses Werkzeug liest die
    gebackene Seite der Demo (`app-<beispiel>/vivodepot.html`), öffnet ihr Beispiel im Kern DIESER Seite, schreibt das volle
-   Bündel so, wie die Vorführung es tut (`fhirIpsBundle(…, { sensibel: true })`), und legt es mit einem Rot-Beweis dem
+   Bündel so, wie die Vorführung es tut (`fhirIpsBundle(…, {})`, ohne Pauschal-Freigabe), und legt es mit einem Rot-Beweis dem
    Validator vor. Rot-Beweis: dasselbe Bündel, einem Consent fehlt `provision.actor.role` — es muss fallen.
 
    Offline wie tools/ips-vorsorge-validieren.js (`-tx n/a`, dieselben Pakete). Ein Validator-Lauf ist Last wie eine Suite:
@@ -74,10 +74,11 @@ function buendelNormalform(bundle) {
 }
 const buendelSha256 = (bundle) => require('node:crypto').createHash('sha256').update(buendelText(buendelNormalform(bundle))).digest('hex');
 
-/* Dasselbe Bündel aus einem Kern und einem Beispiel-Depot (für den Bau, der die Seite noch nicht hat). */
+/* Dasselbe Bündel aus einem Kern und einem Beispiel-Depot (für den Bau, der die Seite noch nicht hat). Ohne Pauschal-Freigabe wie die
+   Station im Kern: geprüft wird genau das Bündel, das die Demo zeigt (05.11.2026). */
 function buendelAusDepot(V, depot) {
   V.setData(JSON.parse(JSON.stringify(depot)));
-  return V.fhirIpsBundle(JETZT, { sensibel: true });
+  return V.fhirIpsBundle(JETZT, {});
 }
 
 function demoBuendel(seitenText, jetzt) {
@@ -87,7 +88,7 @@ function demoBuendel(seitenText, jetzt) {
   if (!nutzlast.depot) throw new Error('AB_WERK_SHOWCASE ohne depot.');
   const V = S._kernAusProdukt(seitenText);
   V.setData(JSON.parse(JSON.stringify(nutzlast.depot)));
-  return V.fhirIpsBundle(jetzt || JETZT, { sensibel: true });
+  return V.fhirIpsBundle(jetzt || JETZT, {});
 }
 
 function main() {

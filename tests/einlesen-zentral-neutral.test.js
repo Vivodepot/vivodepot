@@ -25,7 +25,7 @@ test('1) „Wohin einlesen?" — Titel bereich-neutral, keine Gesundheits-Vorwah
   const { V, document } = await frischMitDepot();
   V.flowEinlesenZentral();
   // Der Modal-Titel liegt außerhalb von #modal-inhalt; wir prüfen den Körper + die Titel-Konstante.
-  assert.equal(V.STRINGS.einlesenWohinTitel, 'Wohin einlesen?');
+  assert.equal(V.STRINGS.einlesenWohinTitel, 'Zielbereich');
   const box = modal(document);
   // U2-ADR-058: „Ganzes Depot" (= Auto-Erkennung ohne Bereichs-Vorwahl) steht jetzt ZUERST — Spiegel
   // zur Herausgeben-Tür. Der frühere „Automatisch"-Auffangweg (data-iz-auto) wurde dazu umbenannt.
@@ -42,11 +42,12 @@ test('2) Ziele = genau die Bereiche mit eigenem Einlese-Format', async () => {
   // C7/U2-ADR-118: `vorsorge` ist HERAUSGEFALLEN — sein einziges Einlese-Format war `ics-vorsorge`,
   // und das ist mit Weg 1 entfernt (ICS reiner Export). Die deklarierte Fähigkeit verschwindet aus
   // dem Einlese-Wähler (Auflage 1) — hier festgehalten.
-  for (const id of ['health', 'identity', 'finance', 'administration', 'education', 'socialInsurance', 'people']) {
+  // `advanceCare` ist seit 30.11.2026 wieder Ziel: das Einlese-Format `kbv-pka` (Rückweg der Vollmacht nach U2-ADR-471) trägt den Bereich.
+  for (const id of ['health', 'identity', 'finance', 'administration', 'education', 'socialInsurance', 'people', 'advanceCare']) {
     assert.ok(box.includes('data-iz-sektor="' + id + '"'), 'Ziel ' + id);
   }
-  // Depot-only (kein Sektor-Format) → NICHT als Ziel (Auto-Erkennung deckt sie ab). `advanceCare` seit C7 dabei.
-  for (const id of ['mobility', 'housing', 'personal', 'advanceCare']) {
+  // Depot-only (kein Sektor-Format) → NICHT als Ziel (Auto-Erkennung deckt sie ab). `advanceCare` war seit C7 dabei, bis `kbv-pka` (30.11.2026).
+  for (const id of ['mobility', 'housing', 'personal']) {
     assert.ok(!box.includes('data-iz-sektor="' + id + '"'), 'kein Ziel ' + id);
   }
 });

@@ -21,8 +21,8 @@
 
    QUELLFORMATE: FHIR (StructureDefinition-JSON, snapshot.element; Ziel `<name>#<element-id>`), openEHR (Web-Template-JSON;
    Ziel `<templateId>#<pfad der ids>`) und FIM-Baukasten (XDatenfelder-3-XML je Datenfeld bzw. Datenfeldgruppe; Ziel ist die
-   Kennung, z. B. `F60000227`, U2-ADR-456). Aus einer XDF-Datei liest das Werkzeug NUR Kennung, Fassung und Art — keine Namen,
-   Beschreibungen oder Wertelisten (bis zur Zustimmung der FITKO steht davon nichts im Repo). Dazu RDF/Turtle (17.10.2026, SEMIC Core
+   Kennung, z. B. `F60000227`, U2-ADR-456). Aus einer XDF-Datei liest das Werkzeug Kennung, Fassung, Art und den Namen des
+   Bausteins; Beschreibungen und Wertelisten braucht die Tabelle nicht. Dazu RDF/Turtle (17.10.2026, SEMIC Core
    Vocabularies): Ziel ist die volle IRI; gelesen werden NUR die IRIs, die eine Datei nennt (Vokabular-TTL und SHACL-Formen — erst die
    SHACL-Formen nennen die wiederverwendeten Terme wie foaf:givenName), keine Labels oder Definitionen (CC-BY 4.0). Die Lock-Datei
    trägt je Datei `vokabular` und `fassung`; eine Zeile mit `vokabular` muss ihr Ziel in genau diesem Vokabular dieser Fassung finden.
@@ -74,10 +74,14 @@ function openehrElemente(wt) {
 /* XDatenfelder 3: das ERSTE Datenfeld bzw. die erste Datenfeldgruppe nach dem Kopf ist der Baustein der Datei; alles darunter
    (enthaltene Felder einer Gruppe, Codelisten-Verweise) wird bewusst nicht gelesen. Präfix-unabhängig (ns0:, xdf3:, …). */
 const XDF_BAUSTEIN = /<(?:[\w-]+:)?(datenfeld|datenfeldgruppe)>\s*<(?:[\w-]+:)?identifikation>\s*<(?:[\w-]+:)?id>([^<]+)<\/(?:[\w-]+:)?id>\s*<(?:[\w-]+:)?version>([^<]+)</;
+const XDF_NAME = /<\/(?:[\w-]+:)?identifikation>\s*<(?:[\w-]+:)?name>([^<]*)</;
+const XML_ZEICHEN = Object.freeze({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" });
 function xdfElemente(xml) {
   const m = XDF_BAUSTEIN.exec(xml);
   if (!m) throw new Error('kein XDatenfelder-Baustein erkannt');
-  return { fassung: m[3].trim(), elemente: { [m[2].trim()]: { kurz: '', definition: '', min: undefined, max: undefined, typ: m[1], fassung: m[3].trim() } } };
+  const n = XDF_NAME.exec(xml.slice(m.index));
+  const name = n ? n[1].replace(/&(amp|lt|gt|quot|apos);/g, (_, z) => XML_ZEICHEN[z]).trim() : '';
+  return { fassung: m[3].trim(), elemente: { [m[2].trim()]: { kurz: '', definition: '', min: undefined, max: undefined, typ: m[1], fassung: m[3].trim(), name } } };
 }
 /* Die IRIs einer Turtle-Datei: volle IRIs in <…> und Präfix-Namen mit einem erklärten @prefix bzw. PREFIX. Nur Namen, keine
    Literale; ein Name ohne erklärtes Präfix zählt nicht. */
@@ -169,6 +173,18 @@ function erheben({ register, tabelle, lock, quellOrdner }) {
     if (z.name !== undefined && z.name !== null && z.name !== '' && !(tabelle.fimNamenFreigabe && tabelle.fimNamenFreigabe.beleg)) {
       befunde.push({ art: 'name-ohne-freigabe', text: ort + ' trägt einen Namen, fimNamenFreigabe ist nicht belegt' }); continue;
     }
+    if (el.name && z.name && String(z.name) !== el.name) {
+      befunde.push({ art: 'name-weicht-ab', text: ort + ' Name „' + z.name + '", gepinnt „' + el.name + '"' }); continue;
+    }
+    if (el.name && !z.name && tabelle.fimNamenFreigabe && tabelle.fimNamenFreigabe.beleg) {
+      befunde.push({ art: 'name-fehlt', text: ort + ' trägt keinen Namen, gepinnt „' + el.name + '"' }); continue;
+    }
+    if (el.name && z.name && String(z.name) !== el.name) {
+      befunde.push({ art: 'name-weicht-ab', text: ort + ' Name „' + z.name + '", gepinnt „' + el.name + '"' }); continue;
+    }
+    if (el.name && !z.name && tabelle.fimNamenFreigabe && tabelle.fimNamenFreigabe.beleg) {
+      befunde.push({ art: 'name-fehlt', text: ort + ' trägt keinen Namen, gepinnt „' + el.name + '"' }); continue;
+    }
     const m = (abgebildet[z.datensatz] = abgebildet[z.datensatz] || {});
     if (m[z.kennung] !== 'ja') m[z.kennung] = GRADE[z.grad];
   }
@@ -237,6 +253,30 @@ function vorschlaege(register, datensaetze, { max = 3 } = {}) {
   return raus;
 }
 
+/* Trägt den gepinnten Namen in jede Zeile eines XDF-Datensatzes ein; alle anderen Zeilen bleiben unberührt. */
+function namenEintragen(tabelle, datensaetze) {
+  let geaendert = 0;
+  for (const z of tabelle.zeilen || []) {
+    const el = datensaetze[z.datensatz] && datensaetze[z.datensatz].elemente[z.ziel];
+    if (!el || !el.name || z.name === el.name) continue;
+    z.name = el.name;
+    geaendert++;
+  }
+  return geaendert;
+}
+
+/* Trägt den gepinnten Namen in jede Zeile eines XDF-Datensatzes ein; alle anderen Zeilen bleiben unberührt. */
+function namenEintragen(tabelle, datensaetze) {
+  let geaendert = 0;
+  for (const z of tabelle.zeilen || []) {
+    const el = datensaetze[z.datensatz] && datensaetze[z.datensatz].elemente[z.ziel];
+    if (!el || !el.name || z.name === el.name) continue;
+    z.name = el.name;
+    geaendert++;
+  }
+  return geaendert;
+}
+
 function eingaben(argv) {
   const i = argv.indexOf('--quelle');
   if (i >= 0) {
@@ -248,12 +288,26 @@ function eingaben(argv) {
     lock: lesenJson(path.join(FIXTURE, 'bezuege-quellen.json')), quellOrdner: path.join(FIXTURE, 'quellen') };
 }
 
-module.exports = { GRADE, SKOS, turtleIris, fhirElemente, openehrElemente, xdfElemente, nichtFest, freigabestatusCode, FREIGABESTATUS_LISTE, quelleLesen, datensatzLesen, erheben, fassungenVergleichen, vorschlaege, eingaben, sha256, FIXTURE };
+module.exports = { GRADE, SKOS, turtleIris, fhirElemente, openehrElemente, xdfElemente, namenEintragen, nichtFest, freigabestatusCode, FREIGABESTATUS_LISTE, quelleLesen, datensatzLesen, erheben, fassungenVergleichen, vorschlaege, eingaben, sha256, FIXTURE };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);
   const ein = eingaben(argv);
   const r = erheben(ein);
+  if (argv.includes('--namen-schreiben')) {
+    if (!argv.includes('--quelle')) { console.error('--namen-schreiben braucht --quelle <ordner>'); process.exit(2); }
+    const n = namenEintragen(ein.tabelle, r.datensaetze);
+    fs.writeFileSync(path.join(REPO, 'bereiche', 'bezuege.json'), JSON.stringify(ein.tabelle, null, 2) + '\n');
+    console.log(n + ' Namen eingetragen');
+    process.exit(0);
+  }
+  if (argv.includes('--namen-schreiben')) {
+    if (!argv.includes('--quelle')) { console.error('--namen-schreiben braucht --quelle <ordner>'); process.exit(2); }
+    const n = namenEintragen(ein.tabelle, r.datensaetze);
+    fs.writeFileSync(path.join(REPO, 'bereiche', 'bezuege.json'), JSON.stringify(ein.tabelle, null, 2) + '\n');
+    console.log(n + ' Namen eingetragen');
+    process.exit(0);
+  }
   const ausgabe = { anzahlKennungen: r.anzahlKennungen, abdeckung: r.abdeckung, befunde: r.befunde };
   if (argv.includes('--vorschlaege')) ausgabe.vorschlaege = vorschlaege(ein.register, r.datensaetze);
   const j = argv.indexOf('--ausgabe');

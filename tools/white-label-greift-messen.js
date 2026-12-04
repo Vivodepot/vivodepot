@@ -54,6 +54,9 @@ const HERKUNFTSORT_KENNUNGEN = Object.freeze([
      vom Vorlagenschlüssel der Urheberin, nicht von der Marke; darum ein Schlüssel des Herkunftsorts mit {urheberin}
      (tools/herkunftsort-angaben.json), unter fremder Marke unverändert. */
   'strings:standardVorlageSigniertVon.text',
+  /* Seit 30.11.2026: die Prüfstufe eines von der Signierstelle geprüften Moduls. Geprüft hat der Dienst der
+     Urheberin (U2-ADR-498), nicht die Marke; darum wie oben ein Schlüssel des Herkunftsorts mit {urheberin}. */
+  'strings:modulSignierstelleGeprueftZusatz.text', 'strings:modulSignierstelleGeprueftOhneNamen.text',
 ]);
 
 /* Die zwei benannten HINWEISORTE (U2-ADR-400 Nachtrag 18.10.2026, U2-ADR-496 Nr. 6): außer am Herkunftsort steht die Software
@@ -69,6 +72,8 @@ const HINWEIS_APP = /<p class="[^"]*" data-herkunft-hinweis="app">([^<]*)<\/p>/g
 const BLEIBT_BEWUSST = Object.freeze({
   'strings:shlAblageOeffnenKnopf.text': 'share.vivodepot.de ist die tatsächliche Adresse des Ablagedienstes (3c).',
   'strings:dokFussHaftung.text': 'Fassung C (U2-ADR-025) bleibt im Textsatz wortgleich; das Markenwort tauscht der Verbrauchsort _dokFussHaftungMitMarke — gemessen im Punkt pdf.',
+  'strings:datenFussHaftung.text': 'Der Satz der Datenausgaben (U2-ADR-025, Nachtrag 14.11.2026) bleibt im Textsatz wortgleich; das Markenwort tauscht der Verbrauchsort _datenFussHaftungMitMarke.',
+  'strings:nachweisXshareSilber.text': 'Die Vivodepot GmbH ist die Trägerin des xShare Industry Labels: Herkunftsaussage zu einem Nachweis, keine Marke der Oberfläche (Entscheid W4, 30.11.2026, de und en).',
 });
 
 /* Die Diskriminante der Wortmarken-Probe, als reine Funktion, damit der Wächter sie rot fahren kann. */
@@ -147,7 +152,8 @@ async function messen(modulPfad, optionen) {
   const markeName = V._markeName();
   if (sprache === 'en') {
     // Englisch über den Weg, den ein Depot nimmt: das Sprachmodul einlassen und die Sprache setzen.
-    const r = V.modulEinlassen(fs.readFileSync(path.join(__dirname, 'textsatz-en-modul.json'), 'utf8'));
+    // Seit 29.11.2026 (Einlass nur geprüft) nur mit geprüfter Herkunft; die Messung simuliert sie (drittes Argument).
+    const r = V.modulEinlassen(fs.readFileSync(path.join(__dirname, 'textsatz-en-modul.json'), 'utf8'), undefined, 'messung/white-label');
     punkt('sprache-en', r.angenommen === true, 'Englisches Sprachmodul: ' + (r.angenommen ? 'angenommen' : 'abgewiesen — ' + r.grund));
     const d = V.getData(); d.textsprache = 'en'; V.setData(d);
     V._textsatzModuleAusDepotAnmelden(V.getData());

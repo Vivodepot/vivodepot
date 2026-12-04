@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════
    Studio · Benutzbarkeit M7–M11, N1–N4 (Benutzbarkeitsprüfung 22.11.2026)
    ─────────────────────────────────────────────────────────────────
@@ -19,7 +20,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(GEN_PATH, 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 const nativ = (x) => JSON.parse(JSON.stringify(x));
 
 function befunde(html) {
@@ -77,7 +78,7 @@ test('[Studio · Benutzbarkeit · Rot-Beweis] jede Stelle zurückgesetzt wird ro
   const mut = (a, b) => { assert.ok(HTML.includes(a), 'Vorbedingung: ' + a.slice(0, 60)); return HTML.replace(a, b); };
   const fall = (html, muster) => { const b = befunde(html); assert.ok(b.some((x) => x.startsWith(muster)), muster + ': ' + b.join(' | ')); };
   fall(mut('<details id="an-zertifikat">', '<div id="an-zertifikat-weg">'), 'M7');
-  fall(mut("    const i = feldKatalogIndex(f), en = i >= 0 ? FELDKATALOG[i].labelEn : '';", "    const i = -1, en = '';"), 'M8');
+  fall(mut("    const i = feldKatalogIndex(f), uebersetzt = i >= 0 ? (FELDKATALOG[i].labels || {})[LANG] : '';", "    const i = -1, uebersetzt = '';"), 'M8');
   fall(mut('  const technisch = !!paletteKennungenZeigen;', '  const technisch = true;'), 'M9');
   fall(mut('>So empfangen Sie Antworten. Sie sagen,', '>Sie sagen,'), 'M10');
   fall(mut("document.addEventListener('keydown', reiterPfeile);", 'void 0;'), 'M11');

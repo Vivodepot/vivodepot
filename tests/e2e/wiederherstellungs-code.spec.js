@@ -183,9 +183,22 @@ test('[WHC·Abwählen] Code entfernen zeigt den Hinweis auf ältere Kopien, dana
   // Entfernen in den Einstellungen: erst der Satz über ältere Kopien, dann die Bestätigung.
   await page.evaluate(() => { window.__whcBytes = null; window.__vdOeffentlich.flowEinstellungen(); });
   await einstellungenAbschnittOeffnen(page, '#einst-whc-entfernen');
+  // Gegenprobe (Klasse Sperre): der Hauptknopf ist „Abbrechen“, er und Esc lassen den Code stehen; keine neue Datei entsteht.
+  for (const weg of ['m-ok', 'Escape']) {
+    if (weg !== 'm-ok') { await page.evaluate(() => window.__vdOeffentlich.flowEinstellungen()); await einstellungenAbschnittOeffnen(page, '#einst-whc-entfernen'); }
+    await page.click('#einst-whc-entfernen');
+    await expect(page.locator('#whc-entfernen-kopien')).toContainText(T('whcEntfernenText'));
+    if (weg === 'm-ok') await page.click('#m-ok'); else await page.keyboard.press('Escape');
+    await expect(page.locator('#whc-entfernen-kopien')).toHaveCount(0);
+    expect(await page.evaluate(() => window.__whcBytes), weg + ': keine neue Datei').toBeNull();
+    await page.evaluate(() => window.__vdOeffentlich.flowEinstellungen());
+    await einstellungenAbschnittOeffnen(page, '#whc-status');
+    await expect(page.locator('#whc-status'), weg + ': der Code bleibt eingerichtet').toHaveText(T('whcStatusEingerichtet'));
+  }
+  await einstellungenAbschnittOeffnen(page, '#einst-whc-entfernen');
   await page.click('#einst-whc-entfernen');
   await expect(page.locator('#whc-entfernen-kopien')).toContainText(T('whcEntfernenText'));
-  await page.click('#m-ok');
+  await page.click('#m-zweit');   // Entfernen ist die rote Zweitaktion
   await expect.poll(() => page.evaluate(() => window.__whcBytes !== null)).toBe(true);
   const ohne = await page.evaluate(() => window.__whcBytes);
   expect(umschlag(ohne).wiederherstellung, 'die neu gespeicherte Datei trägt keine Hülle').toBeUndefined();

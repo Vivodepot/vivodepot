@@ -226,6 +226,9 @@ for (const [slug, url] of Object.entries({ 'privat-en': KERN_URL_PRIVAT_EN, 'pro
       // Bau selbst nie anlief.
       await page.waitForSelector('#m-ok', { state: 'visible' });
       await page.click('#m-ok');
+      // v908: vor dem Zeichnen fragt die Ausgabe nach dem Zweck; „Zum Aufbewahren“ ist der Hauptknopf.
+      await page.waitForSelector('[data-pdf-zweck]', { state: 'visible' });
+      await page.click('#m-ok');
       const alleNamen = async () => {
         const namen = await page.evaluate(() => window.__vdKlicktestPdfNamen || []);
         return namen.concat(downloads.map((d) => d.suggestedFilename()));

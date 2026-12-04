@@ -5,7 +5,7 @@
    in <main> sind es höchstens zwei Tab-Schritte (vor dem Link: Menü, Marke, Depot-Pille, Barrierefreiheit, Navigation …).
    Das Gerüst ohne Browser und den Klassenschutz über alle Anwendungen prüft tests/sprunglink-erstes-element.test.js. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 /** Relative Leuchtdichte nach WCAG aus "rgb(r, g, b)". */
 function leuchtdichte(rgb) {

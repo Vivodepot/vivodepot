@@ -21,7 +21,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const { test, expect, chromium, firefox, webkit } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, inLeisteKlicken } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, mappeOeffnen } = require('./helpers');
 const { GEBACKENE_PRODUKT_PFADE } = require('./global-setup.js');
 
 const BROWSER = { chromium, webkit, firefox };
@@ -57,7 +57,7 @@ async function vorschauZustand(browserTyp, url) {
     });
     await oeffneApp(page, { url });
     await depotAnlegen(page);
-    await inLeisteKlicken(page, '[data-mappe]');
+    await mappeOeffnen(page);
     await page.waitForSelector('#mappe-add', { state: 'visible' });
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#mappe-add')]);
     await chooser.setFiles({ name: 'probe.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 CSP-Kopf-Probe', 'utf8') });

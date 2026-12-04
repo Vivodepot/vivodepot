@@ -67,6 +67,32 @@ Nr. 3 hatte die Dosis als Unterfeld auf später gestellt. Sie kommt jetzt, nur d
 
 Eine Eingabe der Dosis von Hand ist eine Bedienfrage und folgt eigens.
 
+## Nachtrag 30.11.2026: die Dosis in jeder lesbaren Ausgabe
+
+Dieser Nachtrag ändert Nr. 7 des Nachtrags vom 09.11.2026. Die Dosis gehört zur Angabe. Sie steht in jeder lesbaren Ausgabe, im Muster
+„Name · Dosis“ wie am Chip: Voll-, Bereichs- und Situations-PDF, Dokument-Blätter, Anlass-Datensatz mit PDF und QR, Notfallkarte, DOCX, Vorlesen,
+Fassungsvergleich und Zusammenstellung. Das gilt auch für eine Dosis aus einem fremden IPS. Woher sie kommt, bleibt erkennbar: Der Eintrag
+behält seine Herkunft und wird nicht zum eigenen (kein `name`, kein Kennzeichen `Meta.source` beim Weitergeben).
+
+Die Zeile setzt `chipAusgabeZeile` aus den Einzelfeldern, ohne Option; so kann kein neuer Aufrufer die Dosis vergessen. Eine Dosis, die schon als
+Abschnitt im Chip-Text steht, steht nicht doppelt da. Kein Text-Mapper liest die Medikation; käme einer hinzu, bräuchte die Dosis dort ein eigenes
+Feld der Zielstruktur. Die Lese-App zieht mit eigenem Schritt nach.
+
+Der Notfall-QR trägt nur Anruf-Ziele und bleibt. Maschinenlesbar bleibt `MedicationStatement.dosage[0].text` (`hl7.fhir.uv.ips#2.0.0`).
+
+## Nachtrag 30.11.2026: die Dosis von Hand
+
+Dieser Nachtrag ändert Nr. 4 des Nachtrags vom 09.11.2026 in einem Teil: Ein getippter Chip bleibt ohne `dosage`, solange die Person im Dosisfeld nichts
+eingetragen hat. Trägt sie eine Dosis ein, liegt sie im selben Feld `dosis` wie die Dosis aus Plan oder IPS und geht als `MedicationStatement.dosage[0].text`
+hinaus (`hl7.fhir.uv.ips#2.0.0`), die lesbaren Ausgaben und das PDF tragen sie nach dem vorigen Nachtrag. Nie geraten bleibt: Aus dem Chip-Text wird keine Dosis gelesen.
+
+Die Fläche hängt am Merkmal `dosisAmChip` der Felddefinition, nicht an einer Kennung, und steht heute nur an `health.medicationOngoing`. Ein Knopf am Chip wird
+zum Eingabefeld, Enter und Verlassen übernehmen, Escape nimmt nichts, ein leeres Feld entfernt die Dosis. Keine Schemaänderung, Schema 96 kennt das Feld.
+
+Die Herkunft hängt am Chip, nicht an der Dosis (Schema 104, Herkunft je Chip): Trägt die Person an einem Chip aus einem fremden IPS eine Dosis
+von Hand ein, bekommt der Chip einen eigenen Stempel „geaendert“ mit ihr als Akteurin; der Stempel des Einlesens bleibt in der Kette. Der Chip
+bleibt fremd (kein `name`), die Kette zeigt, wer ihn zuletzt geändert hat. Probe: tests/ips-medikation-dosierung.test.js [Eingabe·Herkunft].
+
 ## Erwogen und verworfen
 
 - **Decoder als WebAssembly (zxing-cpp):** braucht `wasm-unsafe-eval` in der CSP; die reine JS-Fassung liest die Größen
@@ -77,6 +103,25 @@ Eine Eingabe der Dosis von Hand ist eine Bedienfrage und folgt eigens.
 
 ```yaml
 konformitaet:
+  - aussage: >-
+      Die Person trägt eine Dosis am Chip ein; sie geht als dosage[0].text hinaus und kommt gleich zurück, ein leeres Feld entfernt sie, und nur das Merkmal dosisAmChip zeigt den Knopf.
+    zustand: erfuellt
+    herkunft: U2-ADR-524 Nachtrag 30.11.2026, die Dosis von Hand
+    pruefung:
+      - tests/ips-medikation-dosierung.test.js "[Eingabe·IPS] die eigene Dosis geht als dosage[0].text hinaus und kommt gleich zurück"
+      - tests/ips-medikation-dosierung.test.js "[Eingabe·leer] ein geleertes Feld entfernt die Dosis, kein leeres dosage; der übrige Chip bleibt"
+      - tests/ips-medikation-dosierung.test.js "[Eingabe·nie geraten] ohne Eingabe im Dosisfeld bleibt eine Dosis im Text Text"
+      - tests/ips-medikation-dosierung.test.js "[Eingabe·Merkmal] nur ein Feld mit dem Merkmal zeigt die Dosis-Eingabe, die Kennung des Felds zählt nicht"
+  - aussage: >-
+      Eine Dosis aus dem Chip-Feld steht in jeder lesbaren Ausgabe des Kerns genau einmal, auch aus einem fremden IPS; der Eintrag bleibt
+      fremd; ein Chip ohne Dosis liest sich wie zuvor.
+    zustand: erfuellt
+    herkunft: U2-ADR-524 Nachtrag 30.11.2026
+    pruefung:
+      - tests/ips-medikation-dosierung.test.js "[Dosis·Ausgaben] eine Dosis aus einem fremden IPS steht in jeder lesbaren Ausgabe genau einmal"
+      - tests/ips-medikation-dosierung.test.js "[Dosis·Altbestand] ein Chip ohne Dosis liefert denselben Text wie vorher"
+      - tests/ips-medikation-bezeichnung.test.js "[W2·Fremd] eine Dosis aus einem fremden IPS steht in der Klartext-Ausgabe, der Eintrag bleibt fremd"
+      - tests/ips-medikation-dosierung.test.js "[Dosis·Rot-Beweis] ohne die Dosis in chipAusgabeZeile fehlt sie in den Ausgaben"
   - aussage: >-
       Die Dosis eines eingelesenen Plans steht im Chip-Feld dosis und im IPS als dosage[0].text; ohne dosis steht kein dosage,
       und sie wird nie aus dem Chip-Text geraten.

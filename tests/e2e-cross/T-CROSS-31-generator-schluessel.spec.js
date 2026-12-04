@@ -199,10 +199,14 @@ test.describe('T-CROSS-31 Schlüssel im Speicher', () => {
     await p.evaluate(() => document.getElementById('ia-erzeugen').click());
     await expect(p.locator('#ia-ergebnis')).toContainText(/echten Klick/);
     expect(await p.evaluate(() => SCHLUESSEL_TRESOR.vorhanden())).toBe(true);
-    // der echte Klick signiert, und der Schlüssel ist danach fort
+    // der echte Klick signiert, und der Schlüssel ist danach fort. Heraus geht die Antragsdatei an die Signierstelle (29.11.2026,
+    // Einlass nur signiert): das signierte Modul als vorlageJws, mit Besitznachweis.
     const datei = await H.downloadNachTmp(p, H.frischerTmp('gen1-modul'), () => p.click('#ia-erzeugen'));
-    const umschlag = JSON.parse(require('node:fs').readFileSync(datei, 'utf8').replace(/^[^{]*/, ''));
-    expect(umschlag.modulSignaturJws).toBeTruthy();
+    const antrag = JSON.parse(require('node:fs').readFileSync(datei, 'utf8').replace(/^[^{]*/, ''));
+    expect(antrag.art).toBe('vorlage');
+    expect(antrag.einreichungsArt).toBe('institutionsArt');
+    expect(antrag.vorlageJws.split('.').length).toBe(3);
+    expect(antrag.besitznachweis).toBeTruthy();
     expect(await p.evaluate(() => SCHLUESSEL_TRESOR.vorhanden())).toBe(false);
     await ctx.close();
   });

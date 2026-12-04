@@ -110,10 +110,12 @@ test('[Vorab-Prüfung] das Ergebnis trägt Regelfassung, beide Fingerabdrücke, 
 test('[Vorab-Prüfung] das Urteil ist das des Einlasswegs: was die App in ein leeres Depot einlässt, besteht', () => {
   const u = umgebung();
   const modul = { modulTyp: 'blattformat', moduleVersion: 1, herkunft: 'probe', format: 'letter' };
-  assert.equal(u.kern.einlassen(modul).angenommen, true);
+  /* Seit 29.11.2026 (Einlass nur geprüft) weist die App das unsignierte Modul ab; verglichen wird mit dem Weg nach der Signatur. */
+  assert.equal(u.kern.einlassen(modul).grund, 'nur-signiert-erlaubt');
+  assert.equal(u.kern.einlassen(modul, true).angenommen, true);
   assert.equal(pruefeEinreichung(modul, u).urteil, 'bestanden');
   const kaputt = Object.assign({}, modul, { format: 'zz-kein-format' });
-  assert.equal(u.kern.einlassen(kaputt).angenommen, false);
+  assert.equal(u.kern.einlassen(kaputt, true).angenommen, false);
   assert.equal(pruefeEinreichung(kaputt, u).zeilen.find((z) => z.schwere === 'abweisung').regel, 'blattformat.format');
 });
 

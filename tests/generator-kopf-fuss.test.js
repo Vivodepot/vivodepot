@@ -45,7 +45,8 @@ test('[Generator·Kopf·Rot-Beweis] ein abweichendes Logo-Symbol und ein zurück
   const anders = GEN.replace(s, s.replace('viewBox="575 75 1850 1850"', 'viewBox="0 0 24 24"'));
   assert.notEqual(anders, GEN);
   assert.notEqual(symbol(anders), symbol(KERN), 'ein verändertes Symbol fällt auf');
-  const mitImpressum = GEN.replace("  lizenz: { titel: ['Lizenz', 'Licence']", "  impressum: { titel: ['Impressum', 'Legal notice'], entwurf: false, kennung: 'RT-IMPRESSUM-1', stand: '19.09.2026', text: [[], []] },\n  lizenz: { titel: ['Lizenz', 'Licence']");
+  // Seit dem Studio-Textsatz stehen die Titel der RECHTSTEXTE als Kennungen studio:recht.* im Quelltext.
+  const mitImpressum = GEN.replace("  lizenz: { titel: 'studio:recht.lizenz.titel'", "  impressum: { titel: 'studio:recht.impressum.titel', entwurf: false, kennung: 'RT-IMPRESSUM-1', stand: '19.09.2026', text: [] },\n  lizenz: { titel: 'studio:recht.lizenz.titel'");
   assert.notEqual(mitImpressum, GEN);
   assert.ok(/impressum: \{ titel:/.test(mitImpressum), 'die Prüfung auf einen eingebauten Impressumstext schlägt an');
 });

@@ -9,6 +9,7 @@
   "label": "Probe-Antrag S99000001 (erfunden)",
   "wurzel": "fim.S99000001.00000001001000",
   "namensraum": "urn:xoev-de:xfall:standard:fim-s99000001_1.0",
+  "standard": { "register": "fim-leistungsschema", "fassung": "1.0" },
   "zuordnung": [
     { "feld": "familyName", "ziel": "G99000002.F99000003" },
     { "feld": "givenName", "ziel": "G99000002.F99000004" },

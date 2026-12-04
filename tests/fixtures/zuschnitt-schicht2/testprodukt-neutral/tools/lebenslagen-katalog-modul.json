@@ -101,7 +101,7 @@
         "health.ongoingTreatmentNext",
         "education.employer",
         "education.typeOfIncome",
-        "assets.additionalTypesOfIncome",
+        "finance.additionalTypesOfIncome",
         "socialInsurance.registeredAsUnemployedOn",
         "socialInsurance.pensionInsuranceNumbers"
       ]
@@ -274,13 +274,13 @@
       "name": "Testtext 53",
       "unterlagen": "Testtext 54",
       "felder": [
-        "assets.additionalTypesOfIncome",
-        "assets.livingSituation",
-        "assets.homeSize",
-        "assets.housingCostsBorneAlone",
-        "assets.numberOfPeopleInTheHome",
-        "assets.housingCostsTotal",
-        "assets.housingCostsOwnShare"
+        "finance.additionalTypesOfIncome",
+        "housing.livingSituation",
+        "housing.homeSize",
+        "housing.housingCostsBorneAlone",
+        "housing.numberOfPeopleInTheHome",
+        "housing.housingCostsTotal",
+        "housing.housingCostsOwnShare"
       ]
     },
     {

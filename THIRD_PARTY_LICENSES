@@ -293,6 +293,21 @@ strings:passwortWortliste.text)
    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
    SOFTWARE.
 
+6) sRGB-Farbprofil sRGB2014.icc — STATUS: inline (base64, Region PDF-ICC-B64 im Kern,
+   Konstante _PDF_ICC_SRGB2014_B64; Ausgabe-Intent jeder PDF/A-Ausgabe)
+   Herausgeber: International Color Consortium (ICC)
+   Bezug: https://registry.color.org/rgb-registry/profiles/sRGB2014.icc
+   Version: sRGB2014 (Revision Februar 2015), 3024 Byte
+   SHA-256: 384b832de3412066743b52a75ee906b6fb9fb8d9e09e936fc2c43223815c6e0a
+   Lizenz (wörtlich, https://registry.color.org/profile-library/, Abschnitt Licensing):
+     "This profile is made available by the International Color Consortium, and may
+     be copied, distributed, embedded, made, used, and sold without restriction.
+     Altered versions of this profile shall have the original identification and
+     copyright information removed and shall not be misrepresented as the original
+     profile."
+   Unverändert eingebettet; die Copyright-Kennung („Copyright International Color
+   Consortium, 2015“) bleibt im Profil.
+
 -------------------------------------------------------------------------------
 7) @zxing/library 0.23.0 (Data-Matrix-Auszug) — STATUS: inline (eigener Skript-Block id=zxing_DataMatrixInline)
    Autor: ZXing authors (zxing-js)
@@ -737,6 +752,18 @@ Quellen + tools/build-code-listen.js nachziehen, dann SBOM/Version aktualisieren
     https://creativecommons.org/publicdomain/zero/1.0/). Nicht darunter: iso-21089-lifecycle
     (Code transmit) trägt „Copyright by ISO International“; die Weitergabe ist angefragt.
     URIs: http://terminology.hl7.org/CodeSystem/<id>
+
+  • FHIR-Regelauszug (fhir-ig-regelauszug, Fassung 1) — STATUS: inline (Region IG-REGELAUSZUG im Kern,
+    Konstante IG_REGELAUSZUG; erzeugt von tools/ig-regelauszug-bauen.js, Quelle tools/ig-regelauszug.json)
+    Strukturregeln (Kardinalität, fixed/pattern, Scheiben, Profile) für die Strukturprüfung im Kern,
+    ausgezogen aus den FHIR-Paketen hl7.fhir.uv.ips#2.0.1, hl7.fhir.eu.laboratory#2.0.0 und
+    hl7.fhir.eu.hdr#0.1.0-ballot mit ihren Abhängigkeiten hl7.fhir.uv.ips#1.1.0, hl7.fhir.eu.laboratory#0.1.1,
+    hl7.fhir.eu.base#2.0.0, hl7.fhir.eu.base#0.1.0-ballot und hl7.fhir.r4.core#4.0.1.
+    Herausgeber: Health Level Seven International (hl7.fhir.uv.*, hl7.fhir.r4.core) und HL7 Europe
+    (hl7.fhir.eu.*). Lizenz: CC0 1.0 je Paket (Feld license des Pakets,
+    https://creativecommons.org/publicdomain/zero/1.0/).
+    Fassung und Prüfsummen (SHA-256, SHA-512) je Paket stehen in der Stückliste
+    (vivodepot.sbom.cdx.json, Komponente fhir-ig-regelauszug).
 
   • KDL (Klinische Dokumentenklassen-Liste, DVMD e.V.) — nicht Teil von Vivodepot
     Die Person lädt die KDL selbst unter GPL-3.0-or-later („KDL selbst laden“, U2-ADR-468,

@@ -115,17 +115,22 @@ const BEREICHE_BENENNEN_PRODUKT = fs.existsSync(BEREICHE_BENENNEN_PFAD) ? BEREIC
 // Kommentar oben); `bereichsErsatzPfad` wird für Pro damit überflüssig (null unten).
 const BEREICH_TEMPLATE_VERZEICHNIS = path.join(REPO, 'tools', 'bereich-templates'); // zuschnitt-privat: nur der Produktbau liest diesen Pfad; öffentlich tritt das erfundene Gegenstück ein (tools/lib/vorlage-aufloesen.js)
 const BEREICH_TEMPLATE_PFADE_PRIVAT_13 = Object.freeze([
-  'vivodepot-administration.json', 'vivodepot-advanceCare.json', 'vivodepot-assets.json',
+  'vivodepot-administration.json', 'vivodepot-advanceCare.json',
   'vivodepot-education.json', 'vivodepot-emergencyPreparedness.json', 'vivodepot-finance.json',
   'vivodepot-health.json', 'vivodepot-housing.json', 'vivodepot-identity.json',
   'vivodepot-mobility.json', 'vivodepot-people.json', 'vivodepot-personal.json',
   'vivodepot-socialInsurance.json',
   'vivodepot-pets.json',   // U2-ADR-479: der vierzehnte native Bereich (Tiere, Cluster Alltag); der Name „_13“ bleibt Kennung
+  // U2-ADR-517: `assets` ist aufgelöst (Felder in housing, finance und education).
 ].map((datei) => path.join(BEREICH_TEMPLATE_VERZEICHNIS, datei)));
 const BEREICH_TEMPLATE_PFADE_PRO_6 = Object.freeze([
-  'vivodepot-pro-aufbewahrung-ordnung.json', 'vivodepot-pro-betrieb-zugaenge.json',
-  'vivodepot-pro-finanzen-verbindlichkeiten.json', 'vivodepot-pro-gesellschaft-nachfolge.json',
-  'vivodepot-pro-kontakte-vertretungsplan.json', 'vivodepot-pro-vertretung-vollmachten.json',
+  // Reihenfolge = Reihenfolge in der Leiste (Bereichsgerüst 01.11.2026); der Name „_6“ bleibt Kennung, es sind zwölf Bereiche.
+  'vivodepot-pro-vertretung-vollmachten.json', 'vivodepot-pro-gesellschaft-nachfolge.json',
+  'vivodepot-pro-kontakte-vertretungsplan.json', 'vivodepot-pro-finanzen-verbindlichkeiten.json',
+  'vivodepot-pro-betrieb-zugaenge.json', 'vivodepot-pro-register-meldungen.json',
+  'vivodepot-pro-beschaeftigte-arbeitsschutz.json', 'vivodepot-pro-post-kommunikation.json',
+  'vivodepot-pro-datenschutz.json', 'vivodepot-pro-geschaeftsbeziehungen.json',
+  'vivodepot-pro-raeume-sachwerte.json', 'vivodepot-pro-aufbewahrung-ordnung.json',
 ].map((datei) => path.join(BEREICH_TEMPLATE_VERZEICHNIS, datei)));
 // Nachtrag 17.09.2026 (Entscheidung: Pro nutzt den nativen `identity` statt eines eigenen
 // `pro-identitaet` — der einzige Überschneidungspunkt zu den 13 privaten Bereichen, sonst
@@ -133,6 +138,8 @@ const BEREICH_TEMPLATE_PFADE_PRO_6 = Object.freeze([
 // alte `pro-identitaet`-Übernahme lief über PRO_BEREICHS_ERSATZ_PFAD, das seit dem Schnitt
 // für Pro nie eingebunden wird (bereichsErsatzPfad: null unten). Nur DIESE eine der 13
 // nativen Dateien, nicht die restlichen zwölf — Pro zeigt sieben Bereiche, keine neunzehn.
+// Pro führt die Firma in der Identität (Bereichsgerüst 01.11.2026): eine eigene Fassung mit der Gruppe „Die Firma“; die private bleibt unverändert.
+const BEREICH_TEMPLATE_PFAD_IDENTITY_PRO = path.join(BEREICH_TEMPLATE_VERZEICHNIS, 'vivodepot-identity-pro.json'); // zuschnitt-privat: wie der Pfad darüber
 const BEREICH_TEMPLATE_PFAD_IDENTITY = path.join(BEREICH_TEMPLATE_VERZEICHNIS, 'vivodepot-identity.json'); // zuschnitt-privat: nur der Produktbau liest diesen Pfad; öffentlich tritt das erfundene Gegenstück ein (tools/lib/vorlage-aufloesen.js)
 
 // Schnitt-Vorbereitung (17.09.2026) — Gegenstück für `dokumentModule`: dieselben vier amtlichen
@@ -231,6 +238,10 @@ const ERBSCHEIN_TEMPLATE_PFAD = path.join(AB_WERK_FIXTURE_VERZEICHNIS, 'erbschei
 const IPS_BEGLEITTEXT_PFAD = path.join(REPO, 'tools', 'ips-begleittext-modul.json'); // zuschnitt-privat: nur der Produktbau liest diesen Pfad; öffentlich tritt das erfundene Gegenstück ein (tools/lib/vorlage-aufloesen.js)
 // Amtliche Vorlagen ohne Hinweis auf aktive Inhalte (16.10.2026): in jedes Produkt, das Gerüst trägt keine.
 const AMTLICHE_VORLAGEN_PFAD = path.join(REPO, 'tools', 'amtliche-vorlagen.json');
+/* Prüfmodul FHIR-Dokumente (02.12.2026, Neuschnitt FHIR-Prüfer): Regeln, Profile und Fassungen der eingelesenen und ausgegebenen
+   FHIR-Dokumente (IPS, EU-Labor, EU-Entlassbrief), gebaut von tools/ig-regelauszug-bauen.js. Jedes Produkt schaltet es ein; ein
+   Produkt ohne dieses Modul prüft nicht und sagt „nicht geprüft“. */
+const PRUEFMODUL_FHIR_DOKUMENTE_PFAD = path.join(REPO, 'tools', 'ig-regelauszug.json');
 /* Pro trägt eigene Situationen (U2-ADR-243 Teil 2, entschieden 02.10.2026): Vertretung, Übergabe, Einarbeitung, Nachfolge,
    je Sprache eine Datei. Die zehn privaten Situationen (AB_WERK_FIXTURE_PFADE_4[0]) stehen in Pro nicht mehr im Angebot; Einträge
    einer älteren Pro-Datei darin gehen nicht verloren (eine nicht öffentliche Probe). */
@@ -244,10 +255,10 @@ const PRO_SITUATIONEN_PFAD_EN = path.join(REPO, 'tools', 'templates', 'vivodepot
    kommt für den Erstverkauf nicht ab Werk in pro-de/pro-en; es kehrt mit der Berufsmodul-Wahl beim Kauf zurück (ADR 489). Die
    Moduldateien bleiben im Bestand (PRO_NOTAR_TEMPLATE_PFAD_DE/EN oben). Das Verbot steht im DoD-Werkzeug (TEMPLATES_VERBOTEN_JE_SLUG). */
 const PRODUKTE_ALLE = Object.freeze([
-  Object.freeze({ slug: 'privat-de', sprache: 'de', sprachModulPfad: DE_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: null, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PFAD, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRIVAT_13.concat(DOKUMENT_MODUL_PFADE_4, [DOKUMENTE_DE_PFAD, KI_KORPUS_PFAD, RECHTSRAUM_DE_PFAD], RECHTSRAUM_BAUPLAN_PFADE, STANDARD_VORLAGEN_PFADE_4, [BEREICHE_NATIV_KATALOG_PFAD, LEBENSLAGEN_KATALOG_PFAD], AB_WERK_FIXTURE_PFADE_4, [IPS_BEGLEITTEXT_PFAD], [AMTLICHE_VORLAGEN_PFAD], [ANGEHOERIGEN_VORLAGE_PFAD_DE], [SPRACHANGEBOT_EN_PFAD]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD]) }),
-  Object.freeze({ slug: 'privat-en', sprache: 'en', sprachModulPfad: EN_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: null, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PFAD, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRIVAT_13.concat(DOKUMENT_MODUL_PFADE_4, [DOKUMENTE_DE_PFAD, KI_KORPUS_PFAD, RECHTSRAUM_DE_PFAD], RECHTSRAUM_BAUPLAN_PFADE, STANDARD_VORLAGEN_PFADE_4, [BEREICHE_NATIV_KATALOG_PFAD, LEBENSLAGEN_KATALOG_PFAD], AB_WERK_FIXTURE_PFADE_4, [IPS_BEGLEITTEXT_PFAD], [AMTLICHE_VORLAGEN_PFAD], [ANGEHOERIGEN_VORLAGE_PFAD_EN]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD]) }),
-  Object.freeze({ slug: 'pro-de', sprache: 'de', sprachModulPfad: DE_PRO_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: PRO_MODUL_PFAD, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PFAD, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRO_6.concat([BEREICH_TEMPLATE_PFAD_IDENTITY], [PRO_DOKUMENTE_FESTLEGUNGEN_PFAD], [RECHTSRAUM_DE_PFAD], [BEREICHE_NATIV_KATALOG_PFAD], [PRO_SITUATIONEN_PFAD_DE], [IPS_BEGLEITTEXT_PFAD], [SPRACHANGEBOT_EN_PRO_PFAD]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD, ...PRO_AUSZUG_PFADE_DE, ...PRO_E2_VORLAGE_PFADE_DE]) }),
-  Object.freeze({ slug: 'pro-en', sprache: 'en', sprachModulPfad: EN_PRO_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: PRO_MODUL_PFAD_EN, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PFAD, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRO_6.concat([BEREICH_TEMPLATE_PFAD_IDENTITY], [PRO_DOKUMENTE_FESTLEGUNGEN_PFAD], [RECHTSRAUM_DE_PFAD], [BEREICHE_NATIV_KATALOG_PFAD], [PRO_SITUATIONEN_PFAD_EN], [IPS_BEGLEITTEXT_PFAD]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD, ...PRO_AUSZUG_PFADE_EN, ...PRO_E2_VORLAGE_PFADE_EN]) }),
+  Object.freeze({ slug: 'privat-de', sprache: 'de', sprachModulPfad: DE_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: null, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PFAD, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRIVAT_13.concat(DOKUMENT_MODUL_PFADE_4, [DOKUMENTE_DE_PFAD, KI_KORPUS_PFAD, RECHTSRAUM_DE_PFAD], RECHTSRAUM_BAUPLAN_PFADE, STANDARD_VORLAGEN_PFADE_4, [BEREICHE_NATIV_KATALOG_PFAD, LEBENSLAGEN_KATALOG_PFAD], AB_WERK_FIXTURE_PFADE_4, [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD], [AMTLICHE_VORLAGEN_PFAD], [ANGEHOERIGEN_VORLAGE_PFAD_DE], [SPRACHANGEBOT_EN_PFAD]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD]) }),
+  Object.freeze({ slug: 'privat-en', sprache: 'en', sprachModulPfad: EN_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: null, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PFAD, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRIVAT_13.concat(DOKUMENT_MODUL_PFADE_4, [DOKUMENTE_DE_PFAD, KI_KORPUS_PFAD, RECHTSRAUM_DE_PFAD], RECHTSRAUM_BAUPLAN_PFADE, STANDARD_VORLAGEN_PFADE_4, [BEREICHE_NATIV_KATALOG_PFAD, LEBENSLAGEN_KATALOG_PFAD], AB_WERK_FIXTURE_PFADE_4, [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD], [AMTLICHE_VORLAGEN_PFAD], [ANGEHOERIGEN_VORLAGE_PFAD_EN]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD]) }),
+  Object.freeze({ slug: 'pro-de', sprache: 'de', sprachModulPfad: DE_PRO_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: PRO_MODUL_PFAD, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PFAD, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRO_6.concat([BEREICH_TEMPLATE_PFAD_IDENTITY_PRO], [PRO_DOKUMENTE_FESTLEGUNGEN_PFAD], [RECHTSRAUM_DE_PFAD], [BEREICHE_NATIV_KATALOG_PFAD], [PRO_SITUATIONEN_PFAD_DE], [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD], [SPRACHANGEBOT_EN_PRO_PFAD]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD, ...PRO_AUSZUG_PFADE_DE, ...PRO_E2_VORLAGE_PFADE_DE]) }),
+  Object.freeze({ slug: 'pro-en', sprache: 'en', sprachModulPfad: EN_PRO_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: PRO_MODUL_PFAD_EN, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PFAD, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRO_6.concat([BEREICH_TEMPLATE_PFAD_IDENTITY_PRO], [PRO_DOKUMENTE_FESTLEGUNGEN_PFAD], [RECHTSRAUM_DE_PFAD], [BEREICHE_NATIV_KATALOG_PFAD], [PRO_SITUATIONEN_PFAD_EN], [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD, ...PRO_AUSZUG_PFADE_EN, ...PRO_E2_VORLAGE_PFADE_EN]) }),
 ]);
 /* Im öffentlichen Zuschnitt fehlen die Vorlagen der zweiten Schicht (Pro und andere) und haben kein erfundenes Gegenstück: dort besteht PRODUKTE nur aus den Produkten, die
    sich bauen lassen. Jeder Aufrufer, der alle Produkte durchläuft (der Bauweg, die E2E-Vorbereitung, die Gates), sieht damit die baubaren und bricht nicht an einem

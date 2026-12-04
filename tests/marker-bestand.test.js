@@ -44,3 +44,18 @@ test('[Marker-Bestand·Rot-Beweis] ein Backplatz mit Inhalt im Gerüst ist rot (
   assert.ok(M.bestand({ text: t }).nichtLeer.includes('LEBENSLAGEN_KATALOG'));
   assert.equal(M.leerImGeruest(KERN, 'AB_WERK_VOR_DEPOT_KONFIGURATION'), true, 'HTML-Hülle mit = null gilt als leer');
 });
+
+/* PDF-ICC-B64 steht als dauerhafte Region nur, solange ihre Bytes das unveränderte Profil aus dem Manifest sind. */
+const ICC_MUSTER = /const _PDF_ICC_SRGB2014_B64 = '([A-Za-z0-9+/=]+)';/;
+const iccSha = (text) => require('node:crypto').createHash('sha256').update(Buffer.from(ICC_MUSTER.exec(text)[1], 'base64')).digest('hex');
+test('[Marker-Bestand·ICC] die Bytes der Region PDF-ICC-B64 sind das Profil mit der Prüfsumme des Manifests', () => {
+  const eintrag = require('../tools/standards-artefakte.json').find((e) => e && e.id === 'icc-srgb2014');
+  assert.ok(eintrag && /^[0-9a-f]{64}$/.test(eintrag.sha256), 'Manifest-Eintrag icc-srgb2014');
+  assert.equal(iccSha(KERN), eintrag.sha256);
+});
+test('[Marker-Bestand·ICC·Rot-Beweis] ein geändertes Zeichen im Profil weicht von der Prüfsumme ab', () => {
+  const eintrag = require('../tools/standards-artefakte.json').find((e) => e && e.id === 'icc-srgb2014');
+  const t = KERN.replace(ICC_MUSTER, (z, b) => z.replace(b, b.slice(0, 10) + (b[10] === 'A' ? 'B' : 'A') + b.slice(11)));
+  assert.notEqual(t, KERN, 'Testvoraussetzung');
+  assert.notEqual(iccSha(t), eintrag.sha256);
+});

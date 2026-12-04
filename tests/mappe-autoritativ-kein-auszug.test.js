@@ -92,6 +92,12 @@ const LESER_GEMESSEN = Object.freeze({
   empfaengerZuschnittModell: 'filtert am Ausgang des engen Zuschnitts nur zurück (engt ein), gibt nichts zusätzlich heraus; Altbestand sensibel:false unverändert',
   // 21.10.2026: die Migration des Altbestands selbst (tests/mappe-gesundheit-sensibel-migration.test.js).
   _mappeGesundheitSensibelMigrieren: 'schreibt das Flag an autoritativen Gesundheitsdokumenten (Migration des Altbestands), gibt nichts heraus',
+  // 07.11.2026 (Dokument als Gegenstand, Entscheidung zum Eintrag): die Markierung wandert an den neuen Dokument-Datensatz; die Altbestands-Migration
+  // läuft beim Öffnen vorher (Probe tests/dokument-gegenstand.test.js [Gegenstand·Sensibel·Reihenfolge] mit Rot-Beweis).
+  dokumenteVerwaisteAufnehmen: 'übernimmt das Flag einer Datei ohne Datensatz an den neuen Dokument-Datensatz, gibt nichts heraus',
+  // 01.12.2026 (Dokument hinzufügen, D1): liest `.sensibel` nur an der Eingabe der Person (Häkchen im Blatt) und schreibt es an
+  // den neuen Mappe-Eintrag und den Dokument-Datensatz; einen Mappe-Eintrag liest es nicht, einen Ausgabeweg filtert es nicht.
+  dokumentHinzufuegenSpeichern: 'schreibt das Flag aus der Eingabe der Person an den neuen Eintrag, liest selbst keinen Mappe-Eintrag (scheitert der Datensatz, übergibt es an dokumenteVerwaisteAufnehmen, oben gemessen), gibt nichts heraus',
 });
 function kommentareLeeren(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))

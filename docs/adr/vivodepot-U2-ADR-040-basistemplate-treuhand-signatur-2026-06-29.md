@@ -164,7 +164,46 @@ Für Punkt 4b heißt das: Eine Vorlage, die mit der früheren URI signiert wurde
 Herkunft. Der Einlass schreibt die URI auf die kanonische um, statt die Vorlage abzuweisen. Geprüft wird weiter die
 Herkunft gegen `CODE_LISTEN`, jetzt über `kanonischesCodeSystem`. Eine frei erfundene URI fällt wie bisher durch.
 
+## Nachtrag — Vivodepot ist Herausgeberin der Standardvorlagen, ein Schlüssel hat ein Subjekt (07.11.2026)
+
+Dieser Nachtrag ersetzt Punkt 3 (Behörden-Provider-Certs je Behörde) und den letzten Satz von Punkt 4 („Die Behörde ist
+der im Cert genannte Anbieter"). Die Entscheidung „Vivodepot als Herausgeberin" ist gefallen; die Anzeige steht seit
+`75444fec3` im Kanon (jede Standardvorlage nennt, wer signiert).
+
+1. **Herausgeberin ist Vivodepot.** Die vier Standardvorlagen prüft EIN Zertifikat mit der Kennung `vivodepot/vorlagen` und
+   dem Namen „Vivodepot", ausgestellt vom Anker. Es trägt keinen Behördentyp. BMJ und BZgA (heute BIÖG) stehen nur noch als
+   Quelle des Wortlauts da (`wortlautQuelle`, `behoerde` der Vorlage); die Signatur attestiert weiter die unveränderte
+   Übernahme des amtlichen Textes (§ 5 UrhG), nicht eine Billigung durch die Stelle.
+2. **Ein Schlüssel hat ein Subjekt.** Zwei Zertifikate mit verschiedenen Subjekten auf demselben öffentlichen Schlüssel gibt
+   es nicht mehr. Der neue Vorlagenschlüssel ist ein frisches Paar; der Schlüssel der bisherigen zwei Behörden-Certs kommt in
+   die `WIDERRUFS_LISTE` (Widerruf schlägt die Schonfrist, Abschnitt 1F).
+3. **Laufzeit bis höchstens 31.12.2035.** Das Zertifikat endet am Tag, den die Ausstellung mit `--bis` nennt, spätestens
+   2035-12-31; das Einsetzen weist ein späteres Ende ab.
+4. **Wahl des Zertifikats im Kern.** `basisVorlagenVerifizieren` nimmt das Zertifikat `vivodepot`, wenn es eingebettet ist,
+   sonst das der Stelle (`_basisCertFuer`). Das Feld `behoerde` liegt außerhalb des signierten Inhalts; es wählt kein
+   Zertifikat mehr, sobald das eine Zertifikat steht.
+5. **Eine Zeremonie, ein Befehl.** Ein Werkzeug der Zeremonie kettet Ausstellen (mit Enddatum), Einsetzen (ein Zertifikat,
+   Widerruf des alten Schlüssels) und Neusignieren der vier `templateJws`. Scheitert das Neusignieren, setzt es den Kern
+   zurück. Damit ist die Kette geschlossen, deren Fehlen bisher eine stehende Sperre für das Einsetzen begründete. Den Lauf
+   startet nur die Inhaberin des Ankers.
+
+Die Organspende-Vorlage nennt die Stelle mit ihrem heutigen Namen: „Bundeszentrale für gesundheitliche Aufklärung (BZgA,
+heute Bundesinstitut für Öffentliche Gesundheit, BIÖG)". Der Signatursatz zeigt daraus „BZgA (heute BIÖG)".
+
+Weg zum Nachsehen: `grep -n "STANDARD_VORLAGEN_CERTS\|_basisCertFuer" vivodepot.html`; nach der Zeremonie trägt die Zeile
+genau den Schlüssel `vivodepot`.
+
 ## Konformität
+
+```konformitaet
+aussage:   Jede signierte Standardvorlage findet ihr Zertifikat über `_basisCertFuer` (das Zertifikat „vivodepot“
+           vor dem der Stelle), und jedes eingebettete Zertifikat prüft mindestens eine Vorlage.
+zustand:   prüfbar
+pruefung:  tests/anker-und-certs-echte-kette.test.js#[A352] die Zahl der Vorlagen mit Signatur und die Zahl der Zertifikate passen zusammen
+quelle:    invariante
+```
+
+*Bindung nachgetragen 07.11.2026 (Nachtrag Herausgeberin Vivodepot).*
 
 ```konformitaet
 aussage:   Die Inhalts-Bindung (Schritt 1b) ist ein Wächter: die eingebetteten

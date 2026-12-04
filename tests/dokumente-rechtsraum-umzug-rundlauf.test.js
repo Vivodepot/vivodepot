@@ -28,6 +28,9 @@ const REPO = path.join(__dirname, '..');
 const { EIGENE_FRAGEN_ERSETZT, alteSchritteNachgefuehrt, zifferZurueck } = require('./helfer/eigene-fragen-ersetzt.js');
 // Der alte Kanon ist ein FESTER Commit (letzter Stand mit Bündel-Inhalt vor dem Schnitt), nicht
 // `origin/u2-kanon`: der Zweig wandert, und seit dem Schnitt trägt er das Bündel nicht mehr.
+// Texte sachlich (28.11.2026): die alte Seite wird nach den berichtigten eigenen Fragen zusätzlich über die deklarierten Paare auf den heutigen Wortlaut gehoben (tests/helfer/texte-sachlich-heben.js); jede andere Abweichung bleibt rot.
+const { hebeTief } = require('./helfer/texte-sachlich-heben.js');
+const alteNachSachlich = (steps) => hebeTief(alteSchritteNachgefuehrt(steps));
 const ALTER_KANON = 'dceab851';
 
 // WICHTIG: lädt den alten Kern, liest ihn AUS und stellt Umgebung/Require-Cache SOFORT wieder
@@ -182,9 +185,9 @@ test('[U2-ADR-505·Rundlauf] .dokumente: alter Bündel-Inhalt === neuer AB_WERK_
   neuDok.pvBmj = Object.assign({}, neuDok.pvBmj, { steps: zifferZurueck(neu.PV_BMJ.steps) });   // v999: die Baustein-Ziffer steht am Schritt
   neuDok.pvBmj = vorBmjWortlaut459(Object.assign({}, neuDok.pvBmj, { steps: ohnePvToreSeitV808(neuDok.pvBmj.steps) }));
   const altesDokumenteNachgefuehrt = Object.assign({}, altesDokumente, {
-    vollmachtBmj: Object.assign({}, altesDokumente.vollmachtBmj, { steps: alteSchritteNachgefuehrt(altesDokumente.vollmachtBmj.steps) }),
-    pvBmj: Object.assign({}, altesDokumente.pvBmj, { steps: alteSchritteNachgefuehrt(altesDokumente.pvBmj.steps) }),
-    kiKorpus: Object.assign({}, altesDokumente.kiKorpus, { steps: alteSchritteNachgefuehrt(altesDokumente.kiKorpus.steps) }) });
+    vollmachtBmj: Object.assign({}, altesDokumente.vollmachtBmj, { steps: alteNachSachlich(altesDokumente.vollmachtBmj.steps) }),
+    pvBmj: Object.assign({}, altesDokumente.pvBmj, { steps: alteNachSachlich(altesDokumente.pvBmj.steps) }),
+    kiKorpus: Object.assign({}, altesDokumente.kiKorpus, { steps: alteNachSachlich(altesDokumente.kiKorpus.steps) }) });
   assert.deepEqual(neuDok, altesDokumenteNachgefuehrt,
     'Register geleert (BUERGERMODUL_BUENDEL.dokumente === undefined nach dem Umzug) und aus dem neuen Ab-Werk-Slot geladen — Inhalt muss identisch zum alten Bündel-Stand sein.');
   // Seit dem Schnitt (18.09.2026) ist das Bündel nicht nur um dieses eine Feld erleichtert,
@@ -202,9 +205,9 @@ test('[U2-ADR-505·Rundlauf] die drei Motoren-Konstanten (PV_BMJ/VOLLMACHT_BMJ/K
   assert.equal(vorBmjWortlaut459Schritte(neu.PV_BMJ.steps).length, altesteps.pv.length, 'PV_BMJ.steps.length weicht ab');
   assert.equal(neu.VOLLMACHT_BMJ.steps.length, altesteps.vollmacht.length, 'VOLLMACHT_BMJ.steps.length weicht ab');
   assert.equal(neu.KI_KORPUS.steps.length, altesteps.ki.length, 'KI_KORPUS.steps.length weicht ab');
-  assert.deepEqual(vorBmjWortlaut459Schritte(ohnePvToreSeitV808(zifferZurueck(neu.PV_BMJ.steps))), alteSchritteNachgefuehrt(altesteps.pv), 'PV_BMJ.steps-Inhalt weicht ab (nach identischem Textsatz-Lauf auf beiden Seiten)');
-  assert.deepEqual(neu.VOLLMACHT_BMJ.steps, alteSchritteNachgefuehrt(altesteps.vollmacht), 'VOLLMACHT_BMJ.steps-Inhalt weicht ab (nach identischem Textsatz-Lauf auf beiden Seiten)');
-  assert.deepEqual(neu.KI_KORPUS.steps, alteSchritteNachgefuehrt(altesteps.ki), 'KI_KORPUS.steps-Inhalt weicht ab (nach identischem Textsatz-Lauf auf beiden Seiten)');
+  assert.deepEqual(vorBmjWortlaut459Schritte(ohnePvToreSeitV808(zifferZurueck(neu.PV_BMJ.steps))), alteNachSachlich(altesteps.pv), 'PV_BMJ.steps-Inhalt weicht ab (nach identischem Textsatz-Lauf auf beiden Seiten)');
+  assert.deepEqual(neu.VOLLMACHT_BMJ.steps, alteNachSachlich(altesteps.vollmacht), 'VOLLMACHT_BMJ.steps-Inhalt weicht ab (nach identischem Textsatz-Lauf auf beiden Seiten)');
+  assert.deepEqual(neu.KI_KORPUS.steps, alteNachSachlich(altesteps.ki), 'KI_KORPUS.steps-Inhalt weicht ab (nach identischem Textsatz-Lauf auf beiden Seiten)');
 });
 
 /* ── Rot-Beweis (Positivkontrolle) ─────────────────────────────────────────
@@ -224,10 +227,10 @@ test('[U2-ADR-505·Rundlauf·Rot-Beweis] eine künstliche Abweichung wird von de
 test('[U2-ADR-505·Rundlauf·Rot-Beweis] eine berichtigte eigene Frage deckt nur genau ihren neuen Wortlaut an genau ihrem Schritt', () => {
   const e = EIGENE_FRAGEN_ERSETZT[0];
   const alt = [{ feld: { id: e.schritt }, [e.feld]: e.alt }, { feld: { id: 'anderer' }, [e.feld]: e.alt }];
-  const nachgefuehrt = alteSchritteNachgefuehrt(alt);
+  const nachgefuehrt = alteNachSachlich(alt);
   assert.deepEqual(nachgefuehrt, [{ feld: { id: e.schritt }, [e.feld]: e.neu }, { feld: { id: 'anderer' }, [e.feld]: e.alt }], 'nur dieser Schritt');
-  assert.throws(() => assert.deepEqual([{ feld: { id: e.schritt }, [e.feld]: e.neu + ' ' }], alteSchritteNachgefuehrt([alt[0]])), assert.AssertionError, 'ein dritter Wortlaut: rot');
-  assert.throws(() => assert.deepEqual([{ feld: { id: e.schritt } }], alteSchritteNachgefuehrt([alt[0]])), assert.AssertionError, 'gestrichen ohne Ersatz: rot');
+  assert.throws(() => assert.deepEqual([{ feld: { id: e.schritt }, [e.feld]: e.neu + ' ' }], alteNachSachlich([alt[0]])), assert.AssertionError, 'ein dritter Wortlaut: rot');
+  assert.throws(() => assert.deepEqual([{ feld: { id: e.schritt } }], alteNachSachlich([alt[0]])), assert.AssertionError, 'gestrichen ohne Ersatz: rot');
   // Die Baustein-Ziffer (v999): zurückgelegt wird nur dieser eine Schlüssel; ein anderer neuer Schlüssel bleibt rot.
   assert.deepEqual(zifferZurueck([{ feld: { id: 'x' }, bmjBaustein: '2.3.1' }]), [{ feld: { id: 'x' } }]);
   assert.throws(() => assert.deepEqual(zifferZurueck([{ feld: { id: 'x' }, bmjBaustein: '2.3.1', baustein: '2.3.1' }]), [{ feld: { id: 'x' } }]), assert.AssertionError, 'ein anderer Schlüssel: rot');

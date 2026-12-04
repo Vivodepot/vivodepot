@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════
    Studio wie der freigegebene Dummy vom 14.11.2026: Start und Seite nach dem Sichern
    ─────────────────────────────────────────────────────────────────
@@ -19,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
-const HTML = fs.readFileSync(process.env.STUDIO_HTML || path.join(REPO, 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(process.env.STUDIO_HTML || path.join(REPO, 'vivodepot-studio.html'), 'utf8'));
 
 const knopf = (id) => { const m = HTML.match(new RegExp('<button[^>]*\\bid="' + id + '"[^>]*>')); return m ? m[0] : null; };
 function funktion(name) {

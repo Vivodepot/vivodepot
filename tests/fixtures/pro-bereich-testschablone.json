@@ -12,20 +12,44 @@
       "label": "Testbereich 2",
       "icon": "folder"
     },
-    "pro-finanzen-verbindlichkeiten": {
+    "pro-kontakte-vertretungsplan": {
       "label": "Testbereich 3",
       "icon": "folder"
     },
-    "pro-betrieb-zugaenge": {
+    "pro-finanzen-verbindlichkeiten": {
       "label": "Testbereich 4",
       "icon": "folder"
     },
-    "pro-aufbewahrung-ordnung": {
+    "pro-betrieb-zugaenge": {
       "label": "Testbereich 5",
       "icon": "folder"
     },
-    "pro-kontakte-vertretungsplan": {
+    "pro-register-meldungen": {
       "label": "Testbereich 6",
+      "icon": "folder"
+    },
+    "pro-beschaeftigte-arbeitsschutz": {
+      "label": "Testbereich 7",
+      "icon": "folder"
+    },
+    "pro-post-kommunikation": {
+      "label": "Testbereich 8",
+      "icon": "folder"
+    },
+    "pro-datenschutz": {
+      "label": "Testbereich 9",
+      "icon": "folder"
+    },
+    "pro-geschaeftsbeziehungen": {
+      "label": "Testbereich 10",
+      "icon": "folder"
+    },
+    "pro-raeume-sachwerte": {
+      "label": "Testbereich 11",
+      "icon": "folder"
+    },
+    "pro-aufbewahrung-ordnung": {
+      "label": "Testbereich 12",
       "icon": "folder"
     }
   }

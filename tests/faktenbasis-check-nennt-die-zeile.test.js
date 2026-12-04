@@ -100,7 +100,13 @@ test('[Werkzeug · abweichend] eine geänderte Zeile in einer Kopie der echten D
 
 test('[Werkzeug · Rot-Beweis · nicht messbar] ein nicht ladbares Wächter-Register ist NICHT MESSBAR, mit Zeile und Grund, Exit 1', (t) => {
   const d = arbeitsordner(t);
+  /* Eigenes Fixture statt des Arbeitsstands (28.11.2026): in einem Wagen steht docs/faktenbasis.md auf dem Stand des Zugkopfs (das
+     Erzeugnis schreibt der Kopf); jede andere Zeile wiche dann ab, und „weicht vom Kern ab" träfe aus diesem Grund. Darum erzeugt die
+     Probe die Vergleichsdatei für genau diesen Stand selbst (ohne den Suite-Lauf; die Suite-Zeile trägt die Kopie fort). */
   const kopie = path.join(d, 'faktenbasis.md'); fs.copyFileSync(ECHT, kopie);
+  const erzeugt = spawnSync(process.execPath, [WERKZEUG, '--ausgabe', kopie, '--ohne-suite'], { encoding: 'utf8', cwd: REPO });
+  assert.equal(erzeugt.status, 0, 'Vorbedingung: die Vergleichsdatei ist erzeugt: ' + erzeugt.stdout + erzeugt.stderr);
+  assert.equal(check(kopie).status, 0, 'Vorbedingung: ohne Vorlader ist die erzeugte Datei gleich');
   // Ein Vorlader, der das Laden des Registers scheitern lässt: derselbe Zustand wie ein Arbeitsbaum ohne node_modules.
   const vorlader = path.join(d, 'register-fehlt.js');
   fs.writeFileSync(vorlader, "const M = require('node:module'); const laden = M._load;\n"
@@ -110,6 +116,9 @@ test('[Werkzeug · Rot-Beweis · nicht messbar] ein nicht ladbares Wächter-Regi
   assert.match(r.stderr, /NICHT MESSBAR/);
   assert.match(r.stderr, /Wächter-Register.*nicht ermittelbar \(simuliert: Modul fehlt\)/, 'Zeile UND Grund in einer Zeile');
   assert.doesNotMatch(r.stderr, /weicht vom Kern ab/, 'kein Inhaltsunterschied: die Datei ist unverändert');
+  // Rot-Beweis: eine Datei auf einem anderen Stand (wie im Wagen) meldet den Inhaltsunterschied — darum das eigene Fixture.
+  fs.writeFileSync(kopie, fs.readFileSync(kopie, 'utf8').replace(/^- Schema-Version: .*$/m, '- Schema-Version: 0'));
+  assert.match(check(kopie, ['--require', vorlader]).stderr, /weicht vom Kern ab/);
 });
 
 test('[Werkzeug · Rot-Beweis · nicht messbar] die Datei trägt dieselbe „nicht ermittelbar"-Zeile: gleich, aber trotzdem Exit 1', (t) => {

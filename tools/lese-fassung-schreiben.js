@@ -12,6 +12,10 @@
      node tools/lese-fassung-schreiben.js --check       prüft, schreibt nichts; Exit 1 bei Abweichung
      --depot <pfad>                                     Wurzel der beiden Dateien (Standard: das Repo)
    Probe: tests/lese-app-benutzbarkeit-launch.test.js (M-2)
+   Zweite Region LESE-GRENZEN (30.11.2026, Befund „Lese-App weist großes Depot ab“): die Grenze einer Depot-Datei
+   (SICHERUNG_DATEI_MAX_BYTES) aus dem Kern, als Zahl eingesetzt vor dem PDF-Anhang-Leser, der Anhang- und Eingangsgrenze daraus
+   ableitet. Was der Kern öffnet, öffnet die Lese-App; keine zweite Zahl von Hand. Probe: tests/einlesen-stoerfall.test.js
+   [Einlesen·Lese-App·Depot-Grenze].
    ═════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -20,6 +24,9 @@ const REPO = path.join(__dirname, '..');
 const BEGIN = '/* LESE-FASSUNG:BEGIN — generierter Bereich (tools/lese-fassung-schreiben.js); Quelle: vivodepot.html BUILD_VERSION, SCHALEN_STAND, BUILD_DATUM */';
 const END = '/* LESE-FASSUNG:END */';
 const ANKER = 'function herkunftsortHTML() {';
+const G_BEGIN = '/* LESE-GRENZEN:BEGIN — generierter Bereich (tools/lese-fassung-schreiben.js); Quelle: vivodepot.html SICHERUNG_DATEI_MAX_BYTES */';
+const G_END = '/* LESE-GRENZEN:END */';
+const G_ANKER = '/* ══ PDF-ANHANG-LESER-BLOCK';
 
 function konstante(kern, name) {
   const m = new RegExp("^const " + name + " = '([^']+)';", 'm').exec(kern);
@@ -38,23 +45,34 @@ function fassungAusKern(kern) {
   return { name: version + '.' + nummer[1], datum };
 }
 
+/* Die Grenze einer Depot-Datei, wie der Kern sie rechnet: MAPPE_GESAMT_HARTE_GRENZE_BYTES mal dem Faktor in SICHERUNG_DATEI_MAX_BYTES. */
+function sicherungsGrenzeAusKern(kern) {
+  const m = /^const MAPPE_GESAMT_HARTE_GRENZE_BYTES = (\d+) \* 1024 \* 1024;/m.exec(kern);
+  const f = /^const SICHERUNG_DATEI_MAX_BYTES = MAPPE_GESAMT_HARTE_GRENZE_BYTES \* (\d+);/m.exec(kern);
+  if (!m || !f) throw new Error('[lese-fassung] MAPPE_GESAMT_HARTE_GRENZE_BYTES oder SICHERUNG_DATEI_MAX_BYTES nicht in der erwarteten Form in vivodepot.html');
+  return Number(m[1]) * 1024 * 1024 * Number(f[1]);
+}
+function grenzenBlockErzeugen(bytes) {
+  return G_BEGIN + '\nconst SICHERUNG_DATEI_MAX_BYTES = ' + bytes + ';\n' + G_END;
+}
+
 function blockErzeugen(f) {
   return BEGIN + '\nconst LESE_FASSUNG = Object.freeze({ name: ' + JSON.stringify(f.name) + ', datum: ' + JSON.stringify(f.datum) + ' });\n' + END;
 }
 
-function blockFinden(text) {
-  const a = text.indexOf(BEGIN);
+function blockFinden(text, begin = BEGIN, end = END) {
+  const a = text.indexOf(begin);
   if (a < 0) return null;
-  const e = text.indexOf(END, a);
-  if (e < 0) throw new Error('[lese-fassung] LESE-FASSUNG:BEGIN ohne END');
-  return { start: a, ende: e + END.length, text: text.slice(a, e + END.length) };
+  const e = text.indexOf(end, a);
+  if (e < 0) throw new Error('[lese-fassung] ' + begin.slice(3, 30) + ' ohne END');
+  return { start: a, ende: e + end.length, text: text.slice(a, e + end.length) };
 }
 
-function einsetzen(text, block) {
-  const b = blockFinden(text);
+function einsetzen(text, block, begin = BEGIN, end = END, anker = ANKER) {
+  const b = blockFinden(text, begin, end);
   if (b) return text.slice(0, b.start) + block + text.slice(b.ende);
-  const i = text.indexOf(ANKER);
-  if (i < 0) throw new Error('[lese-fassung] Anker fehlt in vivodepot-lesen.html: ' + ANKER);
+  const i = text.indexOf(anker);
+  if (i < 0) throw new Error('[lese-fassung] Anker fehlt in vivodepot-lesen.html: ' + anker);
   return text.slice(0, i) + block + '\n' + text.slice(i);
 }
 
@@ -66,14 +84,18 @@ function main(argv) {
   const pfad = path.join(depot, 'vivodepot-lesen.html');
   const text = fs.readFileSync(pfad, 'utf8');
   const block = blockErzeugen(fassungAusKern(kern));
+  const gBlock = grenzenBlockErzeugen(sicherungsGrenzeAusKern(kern));
   const b = blockFinden(text);
-  if (b && b.text === block) { process.stdout.write('[lese-fassung] vivodepot-lesen.html: gleich\n'); return 0; }
+  const g = blockFinden(text, G_BEGIN, G_END);
+  if (b && b.text === block && g && g.text === gBlock) { process.stdout.write('[lese-fassung] vivodepot-lesen.html: gleich\n'); return 0; }
   if (pruefen) {
-    process.stdout.write('[lese-fassung] vivodepot-lesen.html: ' + (b ? 'ABWEICHUNG vom Kern' : 'Region FEHLT') + ' — node tools/lese-fassung-schreiben.js\n');
+    const was = (x, blk) => (!x ? 'Region FEHLT' : (x.text === blk ? 'gleich' : 'ABWEICHUNG vom Kern'));
+    process.stdout.write('[lese-fassung] vivodepot-lesen.html: LESE-FASSUNG ' + was(b, block) + ', LESE-GRENZEN ' + was(g, gBlock) + ' — node tools/lese-fassung-schreiben.js\n');
     return 1;
   }
-  fs.writeFileSync(pfad, einsetzen(text, block), 'utf8');
-  process.stdout.write('[lese-fassung] vivodepot-lesen.html: ' + (b ? 'erneuert' : 'eingesetzt') + '\n');
+  const neu = einsetzen(einsetzen(text, block), gBlock, G_BEGIN, G_END, G_ANKER);
+  fs.writeFileSync(pfad, neu, 'utf8');
+  process.stdout.write('[lese-fassung] vivodepot-lesen.html: ' + (b && g ? 'erneuert' : 'eingesetzt') + '\n');
   return 0;
 }
 

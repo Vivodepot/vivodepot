@@ -16,6 +16,11 @@ const flach = (v) => (Array.isArray(v) ? Array.prototype.slice.call(v).join('\n'
 const platzhalter = (v) => (flach(v).match(/\{[a-z]+\}/gi) || []).sort().join(',');
 const DEUTSCH = /[äöüßÄÖÜ]/;
 
+function pdfFrageDe() {
+  const html = require('node:fs').readFileSync(process.env.LESEN_HTML_PATH || require('node:path').join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
+  const roh = html.slice(html.indexOf('const PDF_FRAGE_TEXTE_LESEN = Object.freeze(') + 44);
+  return JSON.parse(roh.slice(0, roh.indexOf(');\n'))).de;
+}
 function englisch(V, k) {
   if (Object.prototype.hasOwnProperty.call(V.ZUSICHERUNG_TEXTE_EN, k)) return V.ZUSICHERUNG_TEXTE_EN[k];
   if (Object.prototype.hasOwnProperty.call(V.LESE_TEXTE_EN, k)) return V.LESE_TEXTE_EN[k];
@@ -32,14 +37,16 @@ test('[Lese-App·EN·Oberfläche] JEDER Text der Lese-App hat eine englische Fas
 
 test('[Lese-App·EN·Oberfläche] die App-eigene Tabelle führt nur echte Schlüssel, keine Zusicherungen, gleiche Platzhalter, keine deutschen Zeichen', () => {
   const V = ladeLesen().V;
-  const keys = new Set(Object.keys(V.STRINGS));
+  // Die Frage nach dem Einbetten trägt ihre deutschen Texte in der erzeugten Region PDF_FRAGE_TEXTE_LESEN, nicht in STRINGS.
+  const frage = pdfFrageDe();
+  const keys = new Set(Object.keys(V.STRINGS).concat(Object.keys(frage)));
   const tabelle = Object.keys(V.LESE_TEXTE_EN);
   assert.ok(tabelle.length >= 60, 'Ausbeute: ' + tabelle.length);
   const fehler = [];
   for (const k of tabelle) {
     if (!keys.has(k)) fehler.push(k + ': kein Text der Lese-App');
     if (V.ZUSICHERUNGS_SCHLUESSEL_LESEN.includes(k)) fehler.push(k + ': Zusicherung — gehört in ZUSICHERUNG_TEXTE_EN');
-    const de = V.STRINGS[k], en = V.LESE_TEXTE_EN[k];
+    const de = Object.prototype.hasOwnProperty.call(V.STRINGS, k) ? V.STRINGS[k] : frage[k], en = V.LESE_TEXTE_EN[k];
     if (Array.isArray(de) !== Array.isArray(en) || (Array.isArray(de) && de.length !== en.length)) fehler.push(k + ': Form (Absatzzahl) verschieden');
     if (platzhalter(de) !== platzhalter(en)) fehler.push(k + ': Platzhalter verschieden');
     if (DEUTSCH.test(flach(en))) fehler.push(k + ': deutsche Zeichen in der englischen Fassung');

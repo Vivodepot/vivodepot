@@ -26,7 +26,7 @@
    Leer-Prüfung dort ist die Folge dieses Laufs, nicht Zierrat.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
 test('der Dokumenttitel folgt der Sicht — und der Basistitel bleibt darin stehen', async ({ page }) => {
   await oeffneApp(page);

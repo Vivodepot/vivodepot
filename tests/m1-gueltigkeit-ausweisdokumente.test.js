@@ -55,7 +55,7 @@ test('[M1] reisepass_gueltig: dieselbe Alters-Regel, Geburtsdatum kommt aus iden
   V.sektorFeldSetzen('mobility', 'passportIssuedOn', '2026-03-01');
   const text = V._fristHinweisFuerFeld('passportValidUntil', null,
     V.getData().sektoren.mobility, new Date('2026-03-01'));
-  assert.match(text, /2032-03-01/, 'sechs Jahre — dieselbe Regel wie beim Ausweis, Geburtsdatum sektorübergreifend gelesen');
+  assert.match(text, /01\.03\.2032/, 'sechs Jahre — dieselbe Regel wie beim Ausweis, Geburtsdatum sektorübergreifend gelesen');
 });
 
 test('[M1] ohne Ausstellungsdatum kein Vorschlag beim Reisepass — kein Erfinden', async () => {

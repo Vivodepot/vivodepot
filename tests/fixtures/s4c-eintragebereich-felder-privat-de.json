@@ -1,5 +1,5 @@
 {
- "_kopf": "Kennungen der Eingabefelder (data-feld) je Bereich in privat-de, leeres Depot, erhoben am Kanon 943e97d19 vor dem Umbau des Eintragebereichs. Der Umbau ordnet die Felder neu an und lässt die Menge gleich. Seit 16.11.2026 steht an der Hauptwohnung zusätzlich registrationCertificate (Baustein Meldebescheinigung, S-7a); das Feld ist neu, die übrigen bleiben gleich. Seit 17.11.2026 steht in Schwerbehinderung und Pflege zusätzlich reducedRateProofs (Nachweise für eine Ermäßigung, S-7b). Seit 20.11.2026 steht profilePhotoCoverPage in keiner Karte mehr, nur am Kreis oben (FOTO-ABSCHNITT-DOPPELT); es fehlt darum in identity.",
+ "_kopf": "Kennungen der Eingabefelder (data-feld) je Bereich in privat-de, leeres Depot, erhoben am Kanon 943e97d19 vor dem Umbau des Eintragebereichs. Der Umbau ordnet die Felder neu an und lässt die Menge gleich. Seit 16.11.2026 steht an der Hauptwohnung zusätzlich registrationCertificate (Baustein Meldebescheinigung, S-7a); das Feld ist neu, die übrigen bleiben gleich. Seit 17.11.2026 steht in Schwerbehinderung und Pflege zusätzlich reducedRateProofs (Nachweise für eine Ermäßigung, S-7b). Seit 20.11.2026 steht profilePhotoCoverPage in keiner Karte mehr, nur am Kreis oben (FOTO-ABSCHNITT-DOPPELT); es fehlt darum in identity. Seit 30.11.2026 (U2-ADR-517) gibt es den Bereich assets nicht mehr: vier seiner Felder stehen in finance, sechs in housing, das eigene Netto-Einkommen zieht nach education.netMonthlyIncome (schon vorhanden); finance.formerNetMonthlyIncome erscheint nur mit Wert und fehlt darum im leeren Depot.",
  "bereiche": {
   "identity": [
    "academicDegree",
@@ -54,6 +54,7 @@
   ],
   "finance": [
    "accounts",
+   "additionalTypesOfIncome",
    "assetsForTheEstate",
    "companyPensionAgreedStartDate",
    "companyPensionPolicyNumber",
@@ -62,7 +63,10 @@
    "creditCards",
    "digitalBalances",
    "financialAdvisorNameContact",
+   "incomeOfOtherPeopleInThe",
    "latestTaxReturnStorageLocation",
+   "maintenanceObligations",
+   "monthlyCommitments",
    "ongoingLoansDebts",
    "outstandingClaimsGuarantees",
    "policyContractNumber",
@@ -75,19 +79,6 @@
    "taxParticulars",
    "taxSoftware",
    "valuablesStorageLocations"
-  ],
-  "assets": [
-   "additionalTypesOfIncome",
-   "homeSize",
-   "housingCostsBorneAlone",
-   "housingCostsOwnShare",
-   "housingCostsTotal",
-   "incomeOfOtherPeopleInThe",
-   "livingSituation",
-   "maintenanceObligations",
-   "monthlyCommitments",
-   "numberOfPeopleInTheHome",
-   "yourOwnIncomeNetMonthly"
   ],
   "health": [
    "alcohol",
@@ -222,9 +213,15 @@
    "commercialUseArea",
    "furtherHomes",
    "handoverDateNewHome",
+   "homeSize",
+   "housingCostsBorneAlone",
+   "housingCostsOwnShare",
+   "housingCostsTotal",
+   "livingSituation",
    "moveInDate",
    "moveOutDate",
    "noticeDate",
+   "numberOfPeopleInTheHome",
    "ownedOrRented",
    "registrationCertificate",
    "specialLivingSituation",

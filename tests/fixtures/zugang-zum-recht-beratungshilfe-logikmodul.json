@@ -2,7 +2,7 @@
   "modulTyp": "logikModul",
   "id": "zugang-zum-recht-beratungshilfe",
   "titel": "Beratungshilfe — Vorbereitungsauszug",
-  "sektor": "assets",
+  "sektor": "housing",
   "moduleVersion": 1,
   "herkunft": "vivodepot",
   "datenSchema": {
@@ -44,42 +44,42 @@
     },
     "einkommen_netto": {
       "typ": "feld",
-      "sektor": "assets",
-      "feld": "yourOwnIncomeNetMonthly",
+      "sektor": "education",
+      "feld": "netMonthlyIncome",
       "sensibelErlaubt": true
     },
     "haushalt_einkommen": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "finance",
       "feld": "incomeOfOtherPeopleInThe",
       "sensibelErlaubt": true
     },
     "unterhalt": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "finance",
       "feld": "maintenanceObligations",
       "sensibelErlaubt": true
     },
     "belastungen": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "finance",
       "feld": "monthlyCommitments",
       "sensibelErlaubt": true
     },
     "wohnsituation": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "housing",
       "feld": "livingSituation"
     },
     "wohnkosten_eigenanteil": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "housing",
       "feld": "housingCostsOwnShare",
       "sensibelErlaubt": true
     },
     "personen_im_haushalt": {
       "typ": "feld",
-      "sektor": "assets",
+      "sektor": "housing",
       "feld": "numberOfPeopleInTheHome"
     },
     "schulden": {
@@ -214,7 +214,7 @@
           "frage": "Wie wohnen Sie?",
           "format": {
             "typ": "codeListeLabel",
-            "sektor": "assets",
+            "sektor": "housing",
             "feld": "livingSituation"
           },
           "luecke": "— nicht erfasst —"
@@ -239,7 +239,7 @@
         {
           "typ": "frageAntwortOderLuecke",
           "feldId": "schulden",
-          "frage": "Welche laufenden Kredite und Schulden bestehen?",
+          "frage": "Welche Kredite und Schulden haben Sie?",
           "luecke": "— nicht erfasst —"
         },
         {
@@ -251,7 +251,7 @@
         {
           "typ": "immer",
           "texte": [
-            "Kontostände speichert diese Anwendung bewusst nicht. Die Kontenliste zeigt, welche Konten es gibt, nicht wie viel Geld darauf liegt. Diese Angabe bleibt deshalb immer offen. Ergänzen Sie sie beim Antrag selbst."
+            "Kontostände speichert diese Anwendung bewusst nicht. Die Kontenliste zeigt Ihre Konten, nicht wie viel Geld darauf liegt. Diese Angabe bleibt deshalb immer offen. Ergänzen Sie sie beim Antrag selbst."
           ]
         }
       ]

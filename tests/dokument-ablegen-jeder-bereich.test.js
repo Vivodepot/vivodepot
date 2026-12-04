@@ -9,7 +9,8 @@
 
    Abnahme: In jedem Bereich steht unter „Dokumente & Austausch“ der Knopf
    „Dokument ablegen (PDF, Foto)“. Eine PDF beim Einlesen bekommt die Meldung
-   „Eine PDF wird nicht eingelesen, aber Sie können sie ablegen.“ mit dem Knopf
+   „Dieses PDF enthält keine Daten, die hier eingelesen werden können. Sie können es als Dokument ablegen.“ mit dem Knopf
+   (Satz seit dem Einlesen aus PDF, 27.11.2026: eine PDF mit lesbarem Anhang wird eingelesen, tests/pdf-einlesen-datenfassung.test.js)
    „Als Dokument ablegen“, der den Ablage-Dialog mit dem Bereich vorgewählt öffnet;
    eine PDF aus Gesundheit liegt danach in „Meine Dokumente“. „Was hier
    hineingehört“ öffnet als Dialog mit „Schließen“.
@@ -61,7 +62,7 @@ test('[Dokument ablegen] eine PDF aus Gesundheit: Meldung mit Ausweg, Ablage-Dia
   const vorher = (V.getData().mappe || []).length;
   await pdfEinlesen(V, document, 'health', 'Befund.pdf');
   const meldung = modal(document);
-  assert.ok(meldung.includes('Eine PDF wird nicht eingelesen, aber Sie können sie ablegen.'), 'die Meldung nennt den Ausweg');
+  assert.ok(meldung.includes('Dieses PDF enthält keine Daten, die hier eingelesen werden können. Sie können es als Dokument ablegen.'), 'die Meldung nennt den Ausweg');
   assert.ok(meldung.includes('>Als Dokument ablegen</button>'), 'der Ausweg ist ein Knopf');
   await document.getElementById('m-ok').onclick();
   const dialog = modal(document);

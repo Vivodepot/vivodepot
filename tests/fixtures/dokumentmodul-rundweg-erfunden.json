@@ -1,0 +1,102 @@
+{
+  "modulTyp": "logikModul",
+  "id": "rundweg-erfunden",
+  "titel": "Erfundenes Rundweg-Blatt",
+  "sektor": "advanceCare",
+  "moduleVersion": 1,
+  "herkunft": "vivodepot",
+  "datenSchema": {
+    "staatsangehoerigkeit": {
+      "typ": "feld",
+      "sektor": "identity",
+      "feld": "nationality",
+      "sensibelErlaubt": true
+    },
+    "testament_form": {
+      "typ": "listenfeld",
+      "sektor": "advanceCare",
+      "feld": "provisionInstruments",
+      "diskriminante": {
+        "feld": "instrument",
+        "wert": "will"
+      },
+      "unterfeld": "form"
+    },
+    "kinder_namen": {
+      "typ": "personenNamen",
+      "sektor": "people",
+      "feld": "childrenAndDependants",
+      "unterfeld": "person"
+    },
+    "testament_bedachte_namen": {
+      "typ": "listenfeldPersonenNamen",
+      "sektor": "advanceCare",
+      "feld": "provisionInstruments",
+      "diskriminante": {
+        "feld": "instrument",
+        "wert": "will"
+      },
+      "unterfeld": "personsNamedInTheWill"
+    }
+  },
+  "abschnitte": [
+    {
+      "titel": "Teil A: erfundene Fragen",
+      "bloecke": [
+        {
+          "typ": "immer",
+          "texte": [
+            "Ein erfundenes Blatt für die Probe des Rundwegs."
+          ]
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "staatsangehoerigkeit",
+          "frage": "Erfundene Frage eins",
+          "luecke": "—"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "testament_form",
+          "frage": "Erfundene Frage zwei",
+          "format": {
+            "typ": "codeListeLabel",
+            "praefix": "Testament, ",
+            "sektor": "advanceCare",
+            "feld": "provisionInstruments",
+            "unterfeld": "form"
+          },
+          "luecke": "—"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "kinder_namen",
+          "frage": "Erfundene Frage drei",
+          "format": {
+            "typ": "liste"
+          },
+          "luecke": "—"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "testament_bedachte_namen",
+          "frage": "Erfundene Frage vier",
+          "format": {
+            "typ": "liste"
+          },
+          "luecke": "—"
+        }
+      ]
+    }
+  ],
+  "dokAusgabe": {
+    "h1": "Erfundenes Rundweg-Blatt",
+    "klasse": "rundweg-erfunden-dok",
+    "herkunftText": "Erfundener Herkunftssatz.",
+    "unterschrift": false,
+    "unterschriftErsatzHinweis": "Erfundener Ersatzhinweis für die Probe.",
+    "fussText": " · erfunden",
+    "knopfAttr": "rundweg-erfunden-dokument",
+    "dateiBasis": "Rundweg-erfunden"
+  }
+}

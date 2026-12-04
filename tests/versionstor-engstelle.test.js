@@ -48,6 +48,8 @@ const ERLAUBT = {
     subDepotVersiegeln: 'versiegelt einen übergebenen Inhalt (Anlegen eines Subs), nicht die geöffnete Datei',
     // Seit 07.10.2026 (Befund SUB-PASSWORTWECHSEL-VERLIERT-FAECHER) über den gemeinsamen Weg statt _zerfallSchreiben/encryptDepot.
     subDepotEigenerPasswortWechsel: 'GESPERRT für neuere Subs: Passwortwechsel',
+    // Seit 07.11.2026 (Befund WIDERSPRUCH-SELBSTWEG): die Person hält in ihrer eigenen Kopie einen Widerspruch fest.
+    subDepotEigenenWiderspruchErfassen: 'GESPERRT für neuere Subs: Widerspruch in der eigenen Kopie',
   },
   encryptDepot: {
     depotSerialisierenV3: 'Altformat, im Kern ohne Aufrufer (s. eigene Probe)',
@@ -98,7 +100,7 @@ test('[Versionstor·Engstelle] die zwei Plattenwege (Datei, interner Speicher) h
 /* Ein älterer Kern verschlüsselte ein neueres Sub in SEINEM Umschlagformat neu und verlöre, was die neuere Fassung im
    Umschlag trägt. Darum schreiben die gesperrten Sub-Wege für ein neueres Sub keine neuen Bytes: sie prüfen die Fassung,
    bevor sie verschlüsseln. */
-const GESPERRT_VOR_DEM_VERSCHLUESSELN = ['subDepotEntsiegeln', 'subDepotEigenerPasswortWechsel'];
+const GESPERRT_VOR_DEM_VERSCHLUESSELN = ['subDepotEntsiegeln', 'subDepotEigenerPasswortWechsel', 'subDepotEigenenWiderspruchErfassen'];
 test('[Versionstor·Engstelle] die gesperrten Sub-Wege prüfen die Fassung, bevor sie neu verschlüsseln', () => {
   for (const name of GESPERRT_VOR_DEM_VERSCHLUESSELN) {
     const f = funktionen(KERN).find((x) => x.name === name);

@@ -52,35 +52,46 @@ const HTML = path.join(__dirname, '..', 'vivodepot.html');
 const MIT_PDF = Object.freeze([
   {
     name: 'Anlass-Export',
-    marker: 'anlassPdfAusgeben(a.datensatz, dateiBasis)',
+    marker: 'anlassPdfAusgeben(a.datensatz, dateiBasis, Object.assign({ zweck: pdfVorgang }',
     beleg: 'flowAnlassExport ruft anlassPdfAusgeben() zusätzlich zur JSON-Ausgabe auf.',
   },
   {
     name: 'Zusammenstellung/Teilmenge',
-    marker: 'anlassPdfAusgeben(ds, dateiBasis)',
+    marker: 'anlassPdfAusgeben(ds, dateiBasis, { anhang:',
     beleg: 'flowZusammenstellungHerausgeben ruft anlassPdfAusgeben() zusätzlich zur JSON-Ausgabe auf.',
+  },
+  {
+    name: 'Patientenkurzakte (FHIR-IPS)',
+    marker: 'ipsPdfAusgeben(bundle, dateiBasis, delegationsOpt)',
+    beleg: 'flowGesundheitFhirExport ruft ipsPdfAusgeben() zusätzlich zur JSON-Ausgabe auf; das Modell liest nur das Bündel '
+      + '(tests/ips-pdf-zwilling.test.js). Seit 27.11.2026 ein eigener Knopf der Wahl (tests/fhir-ips-pdf-ausgabeweg.test.js).',
+  },
+  {
+    name: 'Eingelesenes medizinisches Dokument (Mappe)',
+    marker: '{ modell: fhirDokumentPdfModell(bundle, { titel: def.label, kurzform: def.pdf.kurzform',
+    beleg: 'flowMappeMedDokumentPdf gibt ein eingelesenes Dokument (eu-hdr, eu-lab, IPS) über ipsPdfAusgeben als PDF aus, das Original '
+      + 'hängt unverändert daran (tests/mappe-med-dokument-pdf.test.js, 29.11.2026).',
+  },
+  {
+    /* Bis 27.11.2026 als Ausnahme ohne PDF geführt („nur Chiffrat“). Seit TODESFALL B (20.11.2026) wählt die Person das PDF der
+       Antwort ausdrücklich, unverschlüsselt und mit dem Satz dazu; die Ausnahme ist gestrichen. */
+    name: 'Anfrage-Antwort',
+    marker: 'antwortPdfAusgeben(eintrag, ds, klartext, name, antwortLink)',
+    beleg: '_anfrageAntwortSchreiben übergibt pdfAusgeben an die Wahl (tests/anfrage-antwort-als-pdf.test.js).',
   },
 ]);
 
 const OHNE_PDF_AUSNAHME = Object.freeze([
   {
     name: 'Sub-Depot-Blackbox-Export',
-    marker: "'-Sub_'",
+    marker: "_dateinameWort('dateinameSub') + '_' + datum",
     grund: 'Verschlüsselter Umschlag (AES-GCM, versiegelt) — kein lesbarer Inhalt zum Rendern. '
       + 'Dieselbe Fundstelle wie tests/b16-113-… NUR_CHIFFRAT.',
     bestaetigung: 'bestätigt 14.09.2026',
   },
   {
-    name: 'Anfrage-Antwort',
-    marker: "'_Antwort_'",
-    grund: 'Nur Chiffrat (AES-256-GCM) — jeder Feldwert liegt in ct. Ein PDF-Begleiter wäre für '
-      + 'den Empfänger vor dem Entschlüsseln entweder unmöglich oder würde die Verschlüsselung '
-      + 'unterlaufen. Dieselbe Fundstelle wie tests/b16-113-… NUR_CHIFFRAT.',
-    bestaetigung: 'bestätigt 14.09.2026',
-  },
-  {
     name: 'Empfängerkreise-Ausschnitt',
-    marker: "'vivodepot-fuer-'",
+    marker: "'vivodepot-' + _dateinameWort('dateinamefuer')",
     grund: 'Reguläre v4-Depot-Datei — jeder Feldwert liegt in einer eigenen AES-GCM-Einheit, im '
       + 'Klartext stehen nur Krypto-Parameter und die neutrale Fachkennung. Dieselbe Fundstelle '
       + 'wie tests/b16-113-… NUR_CHIFFRAT.',
@@ -122,7 +133,7 @@ test('[Negativprobe] der Wächter feuert wirklich, wenn ein Marker verschwindet'
 
   // Rot-Beweis: EINEN Marker aus einer Kopie des Quelltexts entfernen — derselbe Kunstgriff wie
   // in tests/b16-113-… (Mutation an einer echten Kopie, kein zweiter Parser).
-  const mitLuecke = src.replace('anlassPdfAusgeben(a.datensatz, dateiBasis)', '/* entfernt für die Probe */');
+  const mitLuecke = src.replace('anlassPdfAusgeben(a.datensatz, dateiBasis, Object.assign({ zweck: pdfVorgang }', '/* entfernt für die Probe */');
   assert.notEqual(mitLuecke, src, 'Vorbedingung: die Ersetzung muss wirklich greifen');
   const fehlend = pruefe(mitLuecke);
   assert.equal(fehlend.length, 1, 'genau EIN Marker sollte fehlen, nicht mehr und nicht weniger');

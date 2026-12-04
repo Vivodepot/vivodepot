@@ -29,13 +29,13 @@ function basisDepot(extra) {
     sektoren: {}, feldDefinitionen: [], sensibelFelder: {}, logikModule: [] }, extra || {});
 }
 
-test('[U2-ADR-326] der Beratungshilfe-Auszug rendert in der Lese-App im Zielsektor (assets)', () => {
+test('[U2-ADR-326] der Beratungshilfe-Auszug rendert in der Lese-App im Zielsektor (housing, Sektion haushalt)', () => {
   const { V } = ladeLesen();
   V.setData(basisDepot({
     logikModule: [BUNDLE],
-    sektoren: { assets: { livingSituation: 'alleine', numberOfPeopleInTheHome: '3' } },
+    sektoren: { housing: { livingSituation: 'alleine', numberOfPeopleInTheHome: '3' } },
   }));
-  const html = V.sektorHTML('assets');
+  const html = V.sektorHTML('housing');
   assert.match(html, /Beratungshilfe/, 'der Bündel-Titel muss im Sektor auftauchen');
   assert.match(html, /Wie viele Personen leben in der Wohnung\?/, 'eine Frage aus dem Bündel muss erscheinen');
   assert.match(html, /3/, 'der nicht-sensible Wert muss erscheinen');
@@ -43,8 +43,8 @@ test('[U2-ADR-326] der Beratungshilfe-Auszug rendert in der Lese-App im Zielsekt
 
 test('[U2-ADR-326] unbeantwortete Fragen zeigen die Bündel-eigene Lücke, nicht "undefined"', () => {
   const { V } = ladeLesen();
-  V.setData(basisDepot({ logikModule: [BUNDLE], sektoren: { assets: {}, administration: {} } }));
-  const html = V.sektorHTML('assets');
+  V.setData(basisDepot({ logikModule: [BUNDLE], sektoren: { housing: {}, administration: {} } }));
+  const html = V.sektorHTML('housing');
   assert.match(html, /— nicht erfasst —/);
   assert.doesNotMatch(html, /undefined/);
 });
@@ -68,10 +68,10 @@ test('[U2-ADR-330] Teil 0 führt die Personen-Angaben, die das Depot ohnehin hat
       identity: { givenName: 'Elisabeth', familyName: 'Wredenhagen', secondLastName: 'Sonnenschein',
         birthDate: '1958-03-14', streetAddress: 'Lindenweg 4', postcodeCity: '80331 München',
         telephone: '0171 2345678', email: 'elisabeth@beispielpost.example' },
-      assets: {},
+      housing: {},
     },
   }));
-  const html = V.sektorHTML('assets');
+  const html = V.sektorHTML('housing');
   assert.match(html, /Vorname\?/, 'die Frage aus Teil 0 muss erscheinen');
   assert.match(html, /Elisabeth/);
   assert.match(html, /Wredenhagen Sonnenschein/, 'beide Nachnamen über `verbinden`, mit Leerzeichen');
@@ -84,11 +84,11 @@ test('[U2-ADR-330·Rot-Beweis] eine von der Bürgerin als sensibel markierte Ang
   const sektoren = {
     identity: { givenName: 'Elisabeth', familyName: 'GEHEIM-NACHNAME', birthDate: '1958-03-14',
       streetAddress: 'Lindenweg 4', postcodeCity: '80331 München', telephone: '0171 2345678' },
-    assets: {},
+    housing: {},
   };
   V.setData(basisDepot({ logikModule: [BUNDLE], sektoren: sektoren,
     sensibelFelder: { identity: { familyName: true } } }));
-  const html = V.sektorHTML('assets');
+  const html = V.sektorHTML('housing');
   assert.equal(html.indexOf('GEHEIM-NACHNAME'), -1,
     'die Bürgerin hat den Nachnamen als sensibel markiert — der Auszug darf ihn nicht führen');
   // Die andere Richtung, und sie ist die wichtigere: eine Rückhaltung, die die Nachbarn
@@ -105,13 +105,13 @@ test('[U2-ADR-326·Sicherheit·Rot-Beweis] die sensiblen Angaben des Auszugs wer
   V.setData(basisDepot({
     logikModule: [BUNDLE],
     sektoren: {
-      assets: { yourOwnIncomeNetMonthly: 'GEHEIM-EINKOMMEN', maintenanceObligations: 'GEHEIM-UNTERHALT',
-        incomeOfOtherPeopleInThe: 'GEHEIM-HAUSHALT', monthlyCommitments: 'GEHEIM-BELASTUNG' },
+      education: { netMonthlyIncome: 'GEHEIM-EINKOMMEN' },   // Bereichsgerüst Z04 (31.10.2026): die vier Angaben stehen in education und finance
+      finance: { maintenanceObligations: 'GEHEIM-UNTERHALT', incomeOfOtherPeopleInThe: 'GEHEIM-HAUSHALT', monthlyCommitments: 'GEHEIM-BELASTUNG' },
       administration: { ongoingAdministrativeCases: [{ authority: 'Amtsgericht', typeOfCase: 'Beratungshilfe',
         opposingParty: 'GEHEIM-GEGENSEITE', alreadyAdvisedBy: 'GEHEIM-BERATUNG' }] },
     },
   }));
-  const html = V.sektorHTML('assets');
+  const html = V.sektorHTML('housing');
   for (const geheim of ['GEHEIM-EINKOMMEN', 'GEHEIM-UNTERHALT', 'GEHEIM-HAUSHALT', 'GEHEIM-BELASTUNG',
     'GEHEIM-GEGENSEITE', 'GEHEIM-BERATUNG']) {
     assert.equal(html.indexOf(geheim), -1,

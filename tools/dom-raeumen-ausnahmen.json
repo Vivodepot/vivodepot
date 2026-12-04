@@ -1,0 +1,4 @@
+{
+  "zweck": "Funktionen, die die Sitzung zurücksetzen und das Dokument mit Grund nicht räumen. Schlüssel: Funktionsname, Wert: Grund. Jede Zeile braucht ein Wort.",
+  "ausnahmen": {}
+}

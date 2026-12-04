@@ -19,7 +19,7 @@
    versteckt jetzt zusätzlich den umschließenden `.einst-abschnitt` über
    `.hidden`, wenn der Block leer wird. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, einstellungenAbschnittOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, einstellungenAbschnittOeffnen } = require('./helpers');
 
 /* P08 (01.11.2026): der passive Hinweis „Auf dem Startbildschirm ablegen" steht auf der Startseite nur an einem Handgerät
    (`_handgeraet()`: Berührungspunkte oder grober Zeiger). Am Schreibtisch fehlt er dort; der aktive Knopf (beforeinstallprompt)

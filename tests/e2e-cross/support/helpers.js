@@ -255,7 +255,14 @@ const kern = {
   // Inline-Edit (kein #b-bearb/#b-fertig); Commit über bearbeitungSpeichern()+renderContent() — sektorweit
   // speichern + Stempel mit dem AKTUELLEN Akteur, SOFORT (richtiger Stempel-Zeitpunkt, vgl. T-CROSS-06).
   async setzeFeld(page, feldId, wert) {
-    if (await page.locator(`[data-chip-liste="${feldId}"]`).count()) {
+    if (await page.locator(`[data-medikation-liste][data-chip-liste="${feldId}"]`).count()) {
+      // Medikation als Liste: der ganze Wert geht in das Feld Medikament der neuen Zeile, Speichern legt den Eintrag an
+      const zeile = page.locator(`[data-chip-liste="${feldId}"] [data-med-neu-zeile]`);
+      const hinzu = page.locator(`[data-chip-liste="${feldId}"] [data-med-hinzufuegen]`);
+      if (!(await zeile.isVisible()) && await hinzu.count()) await hinzu.first().click();
+      await zeile.locator('[data-med-neu="name"]').fill(wert);
+      await zeile.locator('[data-med-neu-speichern]').click();
+    } else if (await page.locator(`[data-chip-liste="${feldId}"]`).count()) {
       const eingabe = page.locator(`[data-chip-liste="${feldId}"] [data-chip-eingabe]`);
       await eingabe.fill(wert);
       await eingabe.press('Enter');   // Chip-Input-Konvention: Enter bestätigt, kein Blur-Anlegen

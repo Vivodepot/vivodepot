@@ -22,6 +22,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const H = require('./helfer/modul-signiert-einlassen');
 
 function kern() { return ladeKern().V; }
 
@@ -33,7 +34,9 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-08-28T09:00:00Z';
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+/* Einlass nur signiert (29.11.2026): eine Kette direkt unter dem Anker gilt als extern-ungeprüft. Bündel und opts kommen darum
+   aus dem Proben-Helfer, mit Zwischenstufe und Vermerk der Proben-Signierstelle. */
+const OPTS_P = H.probeOpts({ jetzt: JETZT });
 
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -54,10 +57,7 @@ async function signieren(V, payload, privJwk) {
 }
 
 async function signiertesBuendel(V, modul) {
-  const anbieter = await wegwerfKeypair();
-  const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/vor-depot-probe', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
-  const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  return { providerCredentialJws, modulSignaturJws };
+  return (await H.signiertesBuendel(V, modul, { anbieterId: 'institution/vor-depot-probe', jetzt: JETZT })).bundle;
 }
 
 test('[VDK-Anwenden] ein signiertes textsatz-Vor-Depot-Bündel setzt die aktive Sprache', async () => {
@@ -66,13 +66,13 @@ test('[VDK-Anwenden] ein signiertes textsatz-Vor-Depot-Bündel setzt die aktive 
   // Bündels wirkt, nicht die Texte. Die erfundene Kennung 'strings:xyz.text' steht in den Tests darunter weiter, wo das Bündel ohnehin scheitern soll.
   const modul = { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'it', texte: { 'strings:btnAbbrechen.text': 'Prova' } };
   const buendel = await signiertesBuendel(V, modul);
-  await V.vorDepotKonfigurationAnwenden([buendel], null, OPTS);
+  await V.vorDepotKonfigurationAnwenden([buendel], null, await OPTS_P);
   assert.equal(V.textsatzSpracheAktiv(), 'it');
 });
 
 test('[VDK-Anwenden] ohne Vor-Depot-Bündel bleibt die eingebaute Sprache (de) unverändert', async () => {
   const V = kern();
-  await V.vorDepotKonfigurationAnwenden([], null, OPTS);
+  await V.vorDepotKonfigurationAnwenden([], null, await OPTS_P);
   assert.equal(V.textsatzSpracheAktiv(), 'de');
 });
 
@@ -80,7 +80,7 @@ test('[VDK-Anwenden] die Textsatz-Registry selbst wird ebenfalls befüllt — te
   const V = kern();
   const modul = { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'it', texte: { 'strings:btnAbbrechen.text': 'Annulla' } };
   const buendel = await signiertesBuendel(V, modul);
-  await V.vorDepotKonfigurationAnwenden([buendel], null, OPTS);
+  await V.vorDepotKonfigurationAnwenden([buendel], null, await OPTS_P);
   assert.equal(V.textLesen('strings:btnAbbrechen.text'), 'Annulla',
     'die Registry-Befüllung muss über denselben Weg laufen wie ein normal eingelassenes Modul');
 });
@@ -99,7 +99,7 @@ test('[VDK-Anwenden] ein signiertes textsatz-Vor-Depot-Bündel füllt auch SEKTO
   assert.equal(vorher, 'Gesundheit', 'Vorbedingung: SEKTOREN startet auf Deutsch');
   const modul = { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'en', texte: { 'health.label': 'Health' } };
   const buendel = await signiertesBuendel(V, modul);
-  await V.vorDepotKonfigurationAnwenden([buendel], null, OPTS);
+  await V.vorDepotKonfigurationAnwenden([buendel], null, await OPTS_P);
   assert.equal(V.SEKTOREN.find((s) => s.id === 'health').label, 'Health',
     'SEKTOREN muss nach dem Vor-Depot-Einlass denselben Fill-Lauf durchlaufen wie beim Post-Depot-Einlassweg (textsatzNeuAnwenden) — sonst bleiben Feldbeschriftungen bis zum nächsten Ereignis auf Deutsch stehen');
 });
@@ -109,7 +109,7 @@ test('[VDK-Anwenden·Rot-Beweis] ein UNSIGNIERTES Bündel (kein modulSignaturJws
   const modul = { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'it', texte: { 'strings:xyz.text': 'Prova' } };
   // Kein Bündel, direkt das rohe Modul — genau der ungeprüfte Weg, den Weg B ausdrücklich NICHT
   // gewähren darf, nur weil der Kanal jetzt script-src statt connect-src ist.
-  await V.vorDepotKonfigurationAnwenden([modul], null, OPTS);
+  await V.vorDepotKonfigurationAnwenden([modul], null, await OPTS_P);
   assert.equal(V.textsatzSpracheAktiv(), 'de', 'ein unsigniertes Bündel darf NICHT wirken');
 });
 
@@ -119,7 +119,7 @@ test('[VDK-Anwenden·Rot-Beweis] ein Bündel mit VERFÄLSCHTER Signatur wird ver
   const buendel = await signiertesBuendel(V, modul);
   const [head, payload, sig] = buendel.modulSignaturJws.split('.');
   buendel.modulSignaturJws = head + '.' + payload + '.' + (sig[0] === 'A' ? 'B' : 'A') + sig.slice(1);
-  await V.vorDepotKonfigurationAnwenden([buendel], null, OPTS);
+  await V.vorDepotKonfigurationAnwenden([buendel], null, await OPTS_P);
   assert.equal(V.textsatzSpracheAktiv(), 'de', 'eine verfälschte Signatur darf NICHT wirken');
 });
 
@@ -128,7 +128,7 @@ test('[VDK-Anwenden] ein kaputtes Bündel verwirft nur sich selbst — ein gült
   const gutesModul = { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'it', texte: { 'strings:btnAbbrechen.text': 'Prova' } };   // eine Kennung, die der Kern kennt (s. oben)
   const gutesBuendel = await signiertesBuendel(V, gutesModul);
   const kaputtesBuendel = { providerCredentialJws: 'kein-jws', modulSignaturJws: 'auch-kein-jws' };
-  await V.vorDepotKonfigurationAnwenden([kaputtesBuendel, gutesBuendel], null, OPTS);
+  await V.vorDepotKonfigurationAnwenden([kaputtesBuendel, gutesBuendel], null, await OPTS_P);
   assert.equal(V.textsatzSpracheAktiv(), 'it', 'das kaputte Bündel darf das gültige nicht verhindern');
 });
 

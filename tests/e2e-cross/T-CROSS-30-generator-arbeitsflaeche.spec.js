@@ -64,7 +64,13 @@ for (const sprache of ['de', 'en']) {
       const namen0 = await kartenNamen(p);
       // Beide Karten stehen vor dem Ziehen mitten im Fenster: liegt die gezogene Karte am unteren Rand, rollt der Browser beim
       // Ziehen von selbst und das Ziel wandert unter dem Zeiger weg.
-      await p.locator('#tpl-felder').evaluate((n) => n.scrollIntoView({ block: 'center' }));
+      // Sofort, nicht gleitend: html trägt scroll-behavior: smooth. Gleitend stünden die Karten beim Messen noch in Bewegung, und
+      // der Zeiger träfe neben den Griff (das Ziehen wackelte). Gemessen wird erst, wenn die Karten über zwei Bilder stillstehen.
+      await p.locator('#tpl-felder').evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await expect.poll(() => p.evaluate(() => new Promise((ok) => {
+        const lage = () => [...document.querySelectorAll('#tpl-felder .vk')].map((k) => k.getBoundingClientRect().top).join();
+        const a = lage(); requestAnimationFrame(() => requestAnimationFrame(() => ok(a === lage())));
+      }))).toBe(true);
       // Gezogen wird am Griff: die Mitte der Karte trägt das Namensfeld, das selbst nicht zieht (Vorgabe-Dummy 14.11.2026).
       {
         const von = await p.locator('.vk').nth(1).locator('.vk-griff').boundingBox(), nach = await p.locator('.vk').nth(0).boundingBox();
@@ -72,6 +78,8 @@ for (const sprache of ['de', 'en']) {
         await p.mouse.down();
         await p.mouse.move(nach.x + 40, nach.y + 6, { steps: 12 });
         await p.mouse.move(nach.x + 40, nach.y + 4, { steps: 2 });
+        await expect(p.locator('.vk.zieht')).toHaveCount(1);              // das Ziehen hat am Griff begonnen
+        await expect(p.locator('.vk').nth(0)).toHaveClass(/drop-vor/);  // und zeigt die Stelle vor der ersten Karte
         await p.mouse.up();
       }
       await expect.poll(() => kartenNamen(p)).toEqual([namen0[1], namen0[0]]);   // die Karten werden nach dem Ablegen neu gezeichnet

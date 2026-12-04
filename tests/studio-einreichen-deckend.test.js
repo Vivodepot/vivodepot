@@ -37,7 +37,7 @@ const token = (html, name) => (new RegExp('--' + name + ':\\s*(#[0-9a-fA-F]{6})'
 
 function befunde(html) {
   const f = [];
-  const glas = html.indexOf('\ndialog.dlg { background: rgba(');
+  const glas = html.indexOf('\ndialog.dlg {');   // die gebackene Dialogregel (Region STUDIO-ERSCHEINUNG)
   const dlg = regel(html, '#dlg-fertig');
   if (!dlg) return ['dialog-regel-fehlt'];
   if (glas < 0 || dlg.stelle < glas) f.push('dialog-vor-den-glasregeln');

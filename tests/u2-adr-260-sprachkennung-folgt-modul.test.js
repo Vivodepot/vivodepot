@@ -28,6 +28,7 @@
    mit anderem Vorzeichen und käme durch einen reinen DE/EN-Vergleich glatt
    hindurch.
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert, signiertesBuendel } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
@@ -78,13 +79,10 @@ async function signieren(V, payload, privJwk) {
    eine verpackte Modul-App nimmt (tools/modul-app-packen.js legt das Bündel als
    `vorabkonfiguration.js` neben die App). */
 async function spracheAndocken(V, sprache, texte) {
-  const anbieter = await wegwerfKeypair();
+  // Einlass nur signiert (29.11.2026): das Bündel des Proben-Helfers, mit Zwischenstufe und Vermerk der Proben-Signierstelle.
   const modul = { modulTyp: 'textsatz', moduleVersion: 1, sprache, texte: texte || {} };
-  const buendel = {
-    providerCredentialJws: await signieren(V, anbieterCertRohling('institution/u2-adr-260', anbieter.pubJwk), SENTINEL_PRIVATE_JWK),
-    modulSignaturJws: await signieren(V, modul, anbieter.privJwk),
-  };
-  await V.vorDepotKonfigurationAnwenden([buendel], null, OPTS);
+  const b = await signiertesBuendel(V, modul, { anbieterId: 'institution/u2-adr-260' });
+  await V.vorDepotKonfigurationAnwenden([b.bundle], null, b.opts);
 }
 
 /* GRENZE DES MESSMODELLS, benannt statt umgangen: den Aufruf beim ANKOMMEN des Moduls macht
@@ -126,7 +124,7 @@ test('[U2-ADR-260·lang] ein DRITTES Sprachmodul wird richtig deklariert — kei
   assert.equal(V.vorDepotSprachkennung(), 'hu');
 
   V.vorDepotSpracheUmschalten();   // Stellung „en": eingebautes Englisch gewinnt über die Modultexte
-  assert.equal(document.documentElement.lang, 'en',
+  assert.equal(document.documentElement.lang, 'en-GB',
     'in Stellung „en" zeigt der Schirm PRE_DEPOT_EN — dann ist er englisch, nicht ungarisch');
 
   V.vorDepotSpracheUmschalten();   // zurück: die Modultexte stellen den Schirm
@@ -139,15 +137,15 @@ test('[U2-ADR-260·lang·Gegenprobe] OHNE Modul bleibt der Schalter die Quelle �
   const { V, document } = ladeKern();
   assert.equal(V.textsatzSpracheAktiv(), 'de', 'Vorbedingung: kein Sprachmodul angedockt');
   V.vorDepotSpracheUmschalten();
-  assert.equal(document.documentElement.lang, 'en');
+  assert.equal(document.documentElement.lang, 'en-GB');
   V.vorDepotSpracheUmschalten();
-  assert.equal(document.documentElement.lang, 'de',
+  assert.equal(document.documentElement.lang, 'de-DE',
     'ohne Modul darf sich nichts geändert haben — U2-ADR-208 bleibt in Kraft');
 });
 
 test('[U2-ADR-260·lang] die Auflösung ist ohne DOM prüfbar und liefert dieselbe Kennung', async () => {
   const { V } = ladeKern();
-  assert.equal(V.vorDepotSprachkennung(), 'de');
+  assert.equal(V.vorDepotSprachkennung(), 'de-DE');
   await spracheAndocken(V, 'hu', {});
   assert.equal(V.vorDepotSprachkennung(), 'hu');
   // Und das Anwenden auf ein FREMDES Dokument schreibt dieselbe Kennung dorthin —
@@ -184,12 +182,12 @@ test('[U2-ADR-260·lang·Positivkontrolle] die alte Fassung fällt bei genau die
    Fälle docken direkt im BESTEHENDEN Depot (nicht über den Vor-Depot-Kanal wie
    oben), weil `textsatzRechtsraumAktiv()` `data.rechtsraum` liest — ohne Depot
    ist der Rechtsraum immer leer, der Fehler kann dort nie auftreten. */
-function textsatzModulEinlassenRoh(V, modul) {
+async function textsatzModulEinlassenRoh(V, modul) {
   // `modulEinlassen()` allein schreibt nur in `d.textsatzModule` — `data.textsprache` und die
   // Registry (`_TEXTSATZ_MODUL_REGISTRY`) bekommt erst `_moduleEinlassWirken(r)`, der EINE
   // Aufrufer im echten Weg (`modDatei.onchange`, vivodepot.html:38800). Beide hier aufgerufen,
   // sonst prüfte diese Probe eine Registry, die kein Bürgerweg je herstellt.
-  const r = V.modulEinlassen(JSON.stringify(modul));
+  const r = (await einlassenSigniert(V, JSON.stringify(modul)));
   assert.equal(r.angenommen, true, 'Vorbedingung dieser Proben: das Modul selbst muss gültig sein — ' + (r.grund || ''));
   V._moduleEinlassWirken(r);
 }
@@ -201,8 +199,8 @@ test('[U2-ADR-278] Rechtsraum passt NICHT, kein rechtsraumloses Fach — die Ken
   const d = V.getData();
   d.rechtsraum = 'DE';
   V.setData(d);
-  textsatzModulEinlassenRoh(V, { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'my',
-    rechtsraum: 'MY', texte: { 'health.label': 'Kesihatan' } });
+  (await textsatzModulEinlassenRoh(V, { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'my',
+    rechtsraum: 'MY', texte: { 'health.label': 'Kesihatan' } }));
   assert.equal(V.getData().textsprache, 'my', 'Vorbedingung: das Modul ist jetzt die aktive Sprache');
   // U2-ADR-363 (Zug 2, 07.09.2026): textLesen() faellt nicht mehr auf AB_WERK_TEXTSATZ_DE
   // zurueck — kein Fach für Rechtsraum DE und kein leeres Fach heisst jetzt `null`, nicht mehr
@@ -222,8 +220,8 @@ test('[U2-ADR-278·Gegenprobe] Rechtsraum passt — der Normalfall bleibt unver�
   const d = V.getData();
   d.rechtsraum = 'MY';
   V.setData(d);
-  textsatzModulEinlassenRoh(V, { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'my',
-    rechtsraum: 'MY', texte: { [TEXTSATZ_PROBE_KENNUNG]: 'Kesihatan' } });
+  (await textsatzModulEinlassenRoh(V, { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'my',
+    rechtsraum: 'MY', texte: { [TEXTSATZ_PROBE_KENNUNG]: 'Kesihatan' } }));
   assert.equal(V.textLesen(TEXTSATZ_PROBE_KENNUNG), 'Kesihatan', 'Vorbedingung: der Modultext wird wirklich gefunden');
   assert.equal(V.textsatzRegeln().sprachkennung, 'my',
     'passender Rechtsraum ist der Pfad, den U2-ADR-260 schon grün hält — diese Behebung fasst ihn nicht an');
@@ -236,8 +234,8 @@ test('[U2-ADR-278·Gegenprobe] kein erklärter Rechtsraum am Modul (das ""-Fach)
   const d = V.getData();
   d.rechtsraum = 'DE';
   V.setData(d);
-  textsatzModulEinlassenRoh(V, { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'my',
-    texte: { [TEXTSATZ_PROBE_KENNUNG]: 'Kesihatan' } });   // kein `rechtsraum`-Schlüssel → ""-Fach
+  (await textsatzModulEinlassenRoh(V, { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'my',
+    texte: { [TEXTSATZ_PROBE_KENNUNG]: 'Kesihatan' } }));   // kein `rechtsraum`-Schlüssel → ""-Fach
   assert.equal(V.textLesen(TEXTSATZ_PROBE_KENNUNG), 'Kesihatan');
   assert.equal(V.textsatzRegeln().sprachkennung, 'my',
     'der dokumentierte Normalfall (Kammer-Vorlagen für genau ein Land brauchen keinen Rechtsraum) bleibt unverändert');
@@ -253,9 +251,41 @@ test('[U2-ADR-278·Positivkontrolle] die alte Fassung fällt bei genau dieser Pr
   const d = V.getData();
   d.rechtsraum = 'DE';
   V.setData(d);
-  textsatzModulEinlassenRoh(V, { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'my',
-    rechtsraum: 'MY', texte: { 'health.label': 'Kesihatan' } });
+  (await textsatzModulEinlassenRoh(V, { modulTyp: 'textsatz', moduleVersion: 1, sprache: 'my',
+    rechtsraum: 'MY', texte: { 'health.label': 'Kesihatan' } }));
   assert.notEqual(V.textsatzRegeln().sprachkennung, alteFassung('my'),
     'neue und alte Fassung liefern im Fehlerfall denselben Wert — dann misst die Probe den Unterschied nicht');
   assert.equal(V.textsatzRegeln().sprachkennung, 'de-DE');
+});
+
+/* Vor dem Depot aus den Regeln des Moduls (02.12.2026): der Schalter trägt nach dem Umschalten die Kennung aus
+   regeln.sprachkennung des Sprachangebots (en-GB), zurück die des Produkts (de-DE) — dieselbe Quelle wie Depot und Lese-App.
+   Rot-Beweis: die frühere Zeile `if (_vorDepotUmgeschaltet()) return _vorDepotSprache;` liefert „en“. */
+test('[Vor-Depot·Sprachkennung aus den Modulregeln] nach dem Umschalten en-GB, zurück de-DE', () => {
+  const { V, document } = ladeKern({ produkt: 'privat-de' });
+  V.vorDepotSpracheUmschalten();
+  assert.equal(document.documentElement.lang, 'en-GB');
+  assert.equal(V.vorDepotSprachkennung(), 'en-GB');
+  V.vorDepotSpracheUmschalten();
+  assert.equal(document.documentElement.lang, 'de-DE');
+});
+
+test('[Vor-Depot·Sprachkennung aus den Modulregeln·Rot-Beweis] die frühere Zeile liefert „en“', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { produktHtml, kernAus } = require('./produkt-html-erzeugen.js');
+  const heute = /  if \(_vorDepotUmgeschaltet\(\)\) \{\n    const k = textsatzRegeln\(_vorDepotSprache\)\.sprachkennung;\n    return k === TEXTSATZ_REGELN_EINGEBAUT\.sprachkennung \? _vorDepotSprache : k;\n  \}/;
+  const roh = fs.readFileSync(produktHtml('privat-de'), 'utf8');
+  assert.match(roh, heute, 'Vorbedingung: die heutige Fassung steht im Produkt');
+  const alt = roh.replace(heute, '  if (_vorDepotUmgeschaltet()) return _vorDepotSprache;');
+  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'vor-depot-lang-'));
+  try {
+    const pfad = path.join(ordner, 'vivodepot.html');
+    fs.writeFileSync(pfad, alt);
+    const { V } = kernAus(pfad);
+    V.vorDepotSpracheUmschalten();
+    assert.equal(V.vorDepotSprachkennung(), 'en', 'mit der früheren Zeile trägt der Schirm nur den Sprachcode');
+    assert.notEqual(V.vorDepotSprachkennung(), 'en-GB');
+  } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
 });

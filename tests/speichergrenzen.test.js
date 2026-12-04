@@ -1,7 +1,7 @@
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════
    Test — „Speichergrenzen" (12.08.2026): Gesamt-Depot-Obergrenze
-   mit Warnschwelle, statt nur je Mappen-Ablage (MAPPE_MAX_BYTES, „Erfolg ohne
+   mit Warnschwelle, statt nur je Mappen-Ablage (die frühere Grenze je Ablage, „Erfolg ohne
    Wirkung", 08.08.2026).
    ────────────────────────────────────────────────────────────────────────
    GEMESSEN (Zug 0, s. Bericht): `_bytesAlsBinaerstring`/die Serialisierung
@@ -9,7 +9,7 @@
    erst deutlich später in Firefox. MAPPE_GESAMT_HARTE_GRENZE_BYTES (200 MB)
    und MAPPE_GESAMT_WARNSCHWELLE_BYTES (150 MB, 75 % davon) sind aus dieser
    Messung abgeleitet, keine erfundenen Zahlen — die Konstanten selbst tragen
-   die Begründung (vivodepot.html, bei MAPPE_MAX_BYTES).
+   die Begründung (vivodepot.html, bei MAPPE_GESAMT_HARTE_GRENZE_BYTES). Die Grenze je Ablage entfiel am 14.11.2026 (Mappe M1).
 
    Regel 18: die harte Grenze wird hier mit ECHTEM Inhalt (nicht nur einer
    behaupteten `.groesse`-Zahl) real über- und unterschritten — sonst bliebe
@@ -76,7 +76,10 @@ test('[Speichergrenzen] die drei Aufrufer von mappeEintragHinzufuegen teilen sic
   // 1x Funktionsdefinition + 4 Aufrufer = 5 Vorkommen des Bezeichners gefolgt von „(" — der vierte ist das
   // Bildungsnachweis-Original (_edcOriginalAblegen, U2-ADR-443), das denselben Prüfpunkt durchläuft; der fünfte der
   // Open Badge (_ob3OriginalAblegen, U2-ADR-445), ebenso; der sechste die Geburtsurkunde als Unterlage (xpsGeburtAlsUnterlage, 13.11.2026).
-  assert.equal(treffer.length, 7, 'unerwartete Zahl an mappeEintragHinzufuegen-Vorkommen — Prüfung ggf. umgangen worden');
+  // 7 → 10 am 01.12.2026: die eigene Ausgabe in der Mappe (_eigeneAusgabeAblegen), das eingelesene Dokument mit Datei
+  // (dokumentMitDateiAblegen) und „Dokument hinzufügen“ (dokumentHinzufuegenSpeichern, D1); alle drei rufen dieselbe Funktion
+  // mit dem einen Prüfpunkt und fangen deren Wurf über der harten Grenze.
+  assert.equal(treffer.length, 10, 'unerwartete Zahl an mappeEintragHinzufuegen-Vorkommen — Prüfung ggf. umgangen worden');
   const projizierteGroesse = quelle.match(/projizierteGroesse = depotGroesseBytes\(\) \+/g) || [];
   assert.equal(projizierteGroesse.length, 1, 'die harte-Grenze-Prüfung sollte genau EINMAL im Quelltext stehen (ein Prüfpunkt, keine drei)');
 });

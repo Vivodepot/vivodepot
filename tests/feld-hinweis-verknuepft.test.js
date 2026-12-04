@@ -109,6 +109,10 @@ test('[Feld-Hinweis·Rot-Beweis] der Kern vor dem Helfer (a8243ba7e) hat unverkn
     const ALT_WACHE = 'function _wizardOptionenAusMaterialisieren(wizardsAngewandt) {';
     const NEU_WACHE = ALT_WACHE + "\n  wizardsAngewandt = wizardsAngewandt && JSON.stringify(AB_WERK_WIZARD_QUELLEN).includes('\"optionenAus\"');";
     let altKern = altText.includes('/* AB_WERK_KI_KORPUS:BEGIN */') ? altText : altText.replace('/* AB_WERK_DOKUMENTE_DE:BEGIN */', KI_REGION + '/* AB_WERK_DOKUMENTE_DE:BEGIN */');
+    // Ebenso die Region der Prüfmodule (02.12.2026): das heutige Rezept backt das FHIR-Prüfmodul; der alte Kern liest die
+    // Konstante nie, am Befund ändert die leere Region nichts.
+    const PRUEF_REGION = '/* AB_WERK_PRUEFMODUL_QUELLEN:BEGIN */\nconst AB_WERK_PRUEFMODUL_QUELLEN = Object.freeze([]);\n/* AB_WERK_PRUEFMODUL_QUELLEN:END */\n';
+    if (!altKern.includes('/* AB_WERK_PRUEFMODUL_QUELLEN:BEGIN */')) altKern = altKern.replace('/* AB_WERK_DOKUMENTE_DE:BEGIN */', PRUEF_REGION + '/* AB_WERK_DOKUMENTE_DE:BEGIN */');
     assert.ok(altKern.includes(ALT_WACHE), 'Vorbedingung: der alte Kern trägt _wizardOptionenAusMaterialisieren');
     altKern = altKern.replace(ALT_WACHE, NEU_WACHE);
     // Das heutige Erscheinungsbild-Modul setzt die Feldkante (--feld-kante, Bildblatt 25.11.2026), die der alte Kern noch nicht kennt.
@@ -117,6 +121,17 @@ test('[Feld-Hinweis·Rot-Beweis] der Kern vor dem Helfer (a8243ba7e) hat unverkn
     if (!altKern.includes('"--feld-kante"')) {
       altKern = altKern.replace('"--feld-rahmen-dialog",', '"--feld-rahmen-dialog","--feld-kante",')
         .replace("'--feld-rahmen-dialog': 'rahmen',", "'--feld-rahmen-dialog': 'rahmen', '--feld-kante': 'farbe',");
+    }
+    // Ebenso die Farbnamen der Elementarten nach dem Dummy (27.11.2026): Rand der Salbei-Flächen und Schrift auf der Warnfläche.
+    if (!altKern.includes('"--salbei-rand"')) {
+      altKern = altKern.replace('"--feld-rahmen-dialog",', '"--feld-rahmen-dialog","--salbei-rand","--warten-text",')
+        .replace("'--feld-rahmen-dialog': 'rahmen',", "'--feld-rahmen-dialog': 'rahmen', '--salbei-rand': 'farbe', '--warten-text': 'farbe',");
+    }
+    // Ebenso die Verlaufsfarben des Zeichens (28.11.2026).
+    if (!altKern.includes('"--logo-gold-1"')) {
+      const L = ['--logo-gold-1', '--logo-gold-2', '--logo-gold-3', '--logo-gruen-1', '--logo-gruen-2', '--logo-gruen-3'];
+      altKern = altKern.replace('"--feld-rahmen-dialog",', '"--feld-rahmen-dialog",' + L.map((t) => '"' + t + '",').join(''))
+        .replace("'--feld-rahmen-dialog': 'rahmen',", "'--feld-rahmen-dialog': 'rahmen', " + L.map((t) => "'" + t + "': 'farbe',").join(' '));
     }
     fs.writeFileSync(alt, altKern);
     const { fehler, gezaehlt } = pruefe(ladeV({ htmlPfad: alt, backen: true }), 'alt');

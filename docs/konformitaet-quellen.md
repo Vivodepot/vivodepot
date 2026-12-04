@@ -9,7 +9,7 @@ wird (Negativ-Probe je Gate verifiziert).
 **Maßgabe:** Läuft ein Gate nicht echt (stiller Skip / deklariert-aber-nicht-geprüft), darf
 seine Aussage NICHT auf die Seite. Frühere Fälle: HL7-Validator (skippte still), OSV
 (manuell, „bei jedem Commit" deklariert), „19/19 extractable" (datierte Hand-Zählung),
-„31 Sichten" (überzeichnet) — alle hier auf echte Gates umgestellt.
+eine überzeichnete Zahl von Sichten — alle hier auf echte Gates umgestellt.
 
 ---
 
@@ -28,7 +28,7 @@ seine Aussage NICHT auf die Seite. Frühere Fälle: HL7-Validator (skippte still
 | **x509-limbo (C2SP), Pfadprüfung des X.509-Lesers** | 71 von 9 802 Fällen im Umfang des Lesers (14 SUCCESS, 57 FAILURE); 15 der FAILURE-Fälle nimmt der Leser an, jeder in einer Liste geführt: 13 bewusst anders, 1 nach einer entschiedenen eigenen Regel, 1 als offener Befund geduldet; von den SUCCESS-Fällen dürfen höchstens 3 abgewiesen werden, sonst rot; Rot-Beweise in beiden Proben; Schwelle und Einteilung: `tests/konformitaet/vectors/x509-limbo/README.md` | `tests/x509-limbo.test.js` | volle Suite (`npm test`) |
 | **Offline-Garantie** | **0 externe HTTP/S-Requests** bei Laden + Nutzung · keine WebSockets · zusätzlich CSP `connect-src 'none'` | `tests/konformitaet/offline-garantie.mjs` | CI (`test:konformitaet`) |
 | **extractable: false** | **10/10 geheime/private CryptoKeys** nicht-extrahierbar (PBKDF2 · HKDF · AES-GCM · Ed25519) · 1 öffentlicher Schlüssel (legitim extrahierbar) — Runtime-verifiziert | `tests/konformitaet/extractable-inventur.js` | CI (`test:konformitaet`) |
-| **WCAG 2.2 AA (axe-core)** | **39 Sichten gescannt, 0 Violations** (Welcome · Zuhause · 14 Sektoren · Anlass-Auswahl · Bestand-Auswahl · 10 Situationen · Notfall · Einstellungen · Export-Übersicht · Mappe · Prüftermine · Depot-Liste · Eintragen-Übersicht · Angehörigen-Blatt · Sub-Depot-Kontext · Verwaltete Depots · Entsiegeln-Dialog; Liste: `tools/axe-sichten.json`) · Logotype-Ausnahme WCAG 1.4.3 (Gold-Wortmarke) | `tests/konformitaet/wcag-axe.mjs` | CI (`test:konformitaet`) |
+| **WCAG 2.2 AA (axe-core)** | **alle Sichten gescannt, 0 Violations** (Welcome · Zuhause · die Lebensbereiche · Anlass-Auswahl · Bestand-Auswahl · die Situationen · Notfall · Einstellungen · Export-Übersicht · Mappe · Prüftermine · Depot-Liste · Eintragen-Übersicht · Angehörigen-Blatt · Sub-Depot-Kontext · Verwaltete Depots · Entsiegeln-Dialog; Liste: `tools/axe-sichten.json`) · Logotype-Ausnahme WCAG 1.4.3 (Gold-Wortmarke) | `tests/konformitaet/wcag-axe.mjs` | CI (`test:konformitaet`) |
 | **Institutions-Vorlagen: Herkunft der Code-Werte** (U2-ADR-040-Nachtrag 4b) | Eine mitgebrachte `codeListe` muss auf eine **bei uns geführte Terminologie** zeigen (`uri`-Abgleich); unbekannt → Ablehnung mit benannter Ursache. Geführte Systeme: `atc`, `snomedAllergen`, `icd10`, `loinc`, `esco`, `xoev-rollencode` — maschinenlesbare Quelle: `code-listen/*.json` + `REIHENFOLGE` in `tools/build-code-listen.js` (Laufzeit-Registry: `CODE_LISTEN`, `vivodepot.html`) | `validateTemplate` (`vivodepot.html`), ein Test im internen Prüfbestand | per-commit (`npm test`) |
 | **VdCrypto-Block-Integrität** | Block-Hash `4cd539cd…` byte-identisch (Kern + Lese-App) | `tests/vdcrypto-block-integritaet.test.js` u. a. | per-commit (`npm test`) |
 | **SMART Health Links, Senden** (U2-ADR-047) | JWE `dir`/`A256GCM` entschlüsselt byte-verbatim zum Original · zwei Freigabewege (`U`-Flag bzw. Manifest ohne Flag), der leere Flag-Wert wird nicht still zu `U` · der Kern lädt nie selbst hoch | `tests/shl-provider.test.js` | per-commit (`npm test`) |
@@ -40,7 +40,7 @@ seine Aussage NICHT auf die Seite. Frühere Fälle: HL7-Validator (skippte still
 
 ## Korrigierte Überzeichnungen (Wahrheit vs. alte Seite)
 
-- **„31 Sichten gescannt"** (alte Seite, nie automatisch geprüft) → jetzt **39 real aufgezählte, automatisch gescannte V1-Sichten** (s. axe-Gate; Liste: `tools/axe-sichten.json`). Beide axe-Läufe verlangen genau die Sichten dieser Liste: eine Sicht, die sich nicht öffnen lässt, macht den Lauf rot; eine Ausnahme steht nur namentlich mit Grund in der Liste — aktuell keine.
+- **Eine überzeichnete Zahl gescannter Sichten** (alte Seite, nie automatisch geprüft) → jetzt **real aufgezählte, automatisch gescannte V1-Sichten** (s. axe-Gate; Liste: `tools/axe-sichten.json`). Beide axe-Läufe verlangen genau die Sichten dieser Liste: eine Sicht, die sich nicht öffnen lässt, macht den Lauf rot; eine Ausnahme steht nur namentlich mit Grund in der Liste — aktuell keine.
 - **„19/19 extractable, 29.05.2026"** → war eine datierte **Hand-Zählung** (10× importKey + 9× deriveKey), kein Test. Jetzt **10/10 geheime/private Schlüssel Runtime-verifiziert** für V1 (V1 ist schlanker/stärker gewrappt als die Vorgängerfassung).
 - **OSV „bei jedem Commit"** → war **manuell** (letzter Lauf der Vorgängerfassung 25.05.). Jetzt echter per-commit-Gate.
 - **HL7-Validator** → skippte in der Vorgängerfassung still ohne Java; seit 19.09.2026 im pre-push bei Anlass.

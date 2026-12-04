@@ -5,7 +5,7 @@
    Rot-Beweis: ein Startschirm ohne den Knopf (Knopf per Skript entfernt) fände den Weg nicht — die Probe verlangt ihn. */
 const { test, expect } = require('@playwright/test');
 test.use({ viewport: { width: Number(process.env.VD_VP_B) || 1280, height: Number(process.env.VD_VP_H) || 800 } });   // Bildbreite für den Bericht (390 / 1024)
-const { depotAnlegen, oeffneSektor, setzeFeld, KERN_URL } = require('./helpers');
+const { depotAnlegenSchnell: depotAnlegen, oeffneSektor, setzeFeld, KERN_URL } = require('./helpers');
 
 const PW = 'pw-anna-a2-1111';
 

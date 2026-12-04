@@ -114,7 +114,7 @@
     {
       "kennung": "advanceCare.whoseViewMattersIfUnregulated",
       "bereich": "advanceCare",
-      "label": "Wessen Meinung zählt, wenn etwas nicht geregelt ist",
+      "label": "Maßgebliche Auffassung bei ungeregelten Situationen",
       "template": null
     },
     {
@@ -126,7 +126,7 @@
     {
       "kennung": "advanceCare.whoseViewMattersIfDeviatingWill",
       "bereich": "advanceCare",
-      "label": "Wessen Meinung zählt, wenn Ihr Wille abzuweichen scheint",
+      "label": "Maßgebliche Auffassung bei abweichendem Willen",
       "template": null
     },
     {

@@ -18,7 +18,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 const { GEBACKENE_PRODUKT_PFADE } = require('./global-setup.js');
 
 const PW = 'klartext-bindung-dom-2026';

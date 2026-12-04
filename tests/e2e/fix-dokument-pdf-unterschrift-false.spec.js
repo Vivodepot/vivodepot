@@ -19,7 +19,8 @@
    unabhängige Änderung in Arbeit (sensibelErlaubt) — dieser Commit bleibt bewusst davon
    getrennt. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
+const { signiertEinlassen } = require('./signiert-einlassen');
 
 const TEST_BUNDLE_OHNE_UNTERSCHRIFT = {
   modulTyp: 'logikModul', id: 'fix-test-ohne-unterschrift', titel: 'Testdokument ohne Unterschrift',
@@ -47,10 +48,11 @@ const TEST_BUNDLE_STANDARD_UNTERSCHRIFT = {
   },
 };
 
+// Einlass nur signiert (29.11.2026): das Test-Bundle geht signiert über den geprüften Weg (tests/e2e/signiert-einlassen.js).
 async function bundleEinlassenUndPdfZeichnen(page, bundle) {
+  const ergebnis = await signiertEinlassen(page, bundle);
+  if (!ergebnis.angenommen) return { angenommen: false, grund: ergebnis.grund };
   return page.evaluate((b) => {
-    const ergebnis = window.__vdOeffentlich.modulEinlassen(JSON.stringify(b));
-    if (!ergebnis.angenommen) return { angenommen: false, grund: ergebnis.grund };
     try {
       const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
       const log = []; const _t = doc.text.bind(doc);

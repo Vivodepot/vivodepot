@@ -27,7 +27,9 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
   key_ops: ['sign'], ext: true,
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: '2026-08-28T09:00:00Z' });
+// Seit 29.11.2026 (Einlass nur geprüft) gehört der Vermerk der Proben-Signierstelle dazu (tests/helfer/modul-signiert-einlassen.js).
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
+const OPTS = Object.freeze(Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: '2026-08-28T09:00:00Z' }, SIGNIERSTELLE_OPTS));
 const HINWEIS = 'data-herkunft-hinweis="app"';
 const ERSTELLT = 'Erstellt mit Vivodepot';
 const MODUL = Object.freeze({ modulTyp: 'branding', moduleVersion: 2, herkunft: 'schalter-probe', name: 'Musterverein Beispielstadt', poweredByAus: true });
@@ -41,7 +43,7 @@ async function signiertesBuendel(V, modul) {
     issuer: 'did:web:vivodepot.de', issuanceDate: '2026-01-01T00:00:00Z', expirationDate: '2027-01-01T00:00:00Z',
     credentialSubject: { anbieterId: 'institution/schalter-probe', anbieterTyp: 'institution/test', anbieterName: 'Test-Anbieter', publicKeyJwk: SENTINEL_PUBLIC_JWK },
   };
-  return { providerCredentialJws: await V._signJWS(cert, key, {}), modulSignaturJws: await V._signJWS(modul, key, {}) };
+  return vermerkAnhaengen(V, { providerCredentialJws: await V._signJWS(cert, key, {}), modulSignaturJws: await V._signJWS(modul, key, {}) }, SENTINEL_PRIVATE_JWK);
 }
 async function appFuss(ladeOpts, vorDepot, nachAnlegen) {   // die Orte des Hinweises: Seitenleiste (= Menü) und Seite „Über und Hinweise“
   const { V, document } = ladeKern(ladeOpts);

@@ -96,6 +96,7 @@
             "stellenListe": { "type": "string" },
             "stellenSektion": { "type": "string" },
             "auszugSektion": { "type": "string" },
+            "vorsorgeDokumenteSektion": { "type": "string" },
             "telefonFeld": { "type": "string" },
             "emailFeld": { "type": "string" },
             "instrumentTypUnterfeld": { "type": "string" }

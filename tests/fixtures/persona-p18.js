@@ -74,7 +74,9 @@ async function baueDepot(V) {
      Kommentar von durchklick-abnahme-helpers.js), warf `V.getData()` dort
      TypeError: V.getData is not a function. */
   const d = V.ankerDaten();
-  const eingelassen = V.modulEinlassen(MODUL, d);
+  /* Seit 29.11.2026 (Einlass nur geprüft) kommt unsigniert nichts herein; die Fixture simuliert die geprüfte Herkunft über das
+     dritte Argument, wie die Einheitsproben. */
+  const eingelassen = V.modulEinlassen(MODUL, d, 'probe/persona-p18');
   if (!eingelassen.angenommen) throw new Error('das Prüfstoff-Modul kam nicht an: ' + eingelassen.grund);
   V._bereichsModuleAusDepotAnmelden(d);
 

@@ -11,8 +11,7 @@ background: var(--vd-branding-topbar-primaer, rgba(255,255,255,.66)); color: var
 box-shadow: 0 18px 50px rgba(79,101,57,.10);
 -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
 }
-/* Die helle Unterkante nur im eigenen Depot; im Sub-Depot gilt die Basisregel (3 px in seiner Farbe, U2-ADR-236). */
-html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) .topbar { border-bottom: 1px solid rgba(255,255,255,.92); }
+/* Die Unterkante der Kopfleiste trägt die Elementart kopfleiste (Linie in --line); im Sub-Depot gilt die Basisregel (3 px in seiner Farbe, U2-ADR-236). */
 html:not(.dark-mode):not(.high-contrast) .topbar .btn { border: 1px solid #7d8f70; background: var(--white); color: var(--ink); }
 html:not(.dark-mode):not(.high-contrast) .topbar .btn:hover { background: var(--salbei-light); }
 html:not(.dark-mode):not(.high-contrast) .topbar .marke:hover { background: var(--salbei-light); }
@@ -84,7 +83,6 @@ border: 1px solid var(--vm-linie); border-left: 8px solid var(--vm-linie);
 #app.modus-vollmacht .content-narrow { border-left: 6px solid var(--vm-linie); padding-left: var(--space-5); }
 /* Salbei mit Glas (Vorschau 05.10.2026, Attrappe): Salbei bleibt Markenfarbe wie vivodepot.de, Kopf und Leiste als Glas, nachts neutral. */
 html.dark-mode #app:not(.modus-vollmacht) #sidebar.sidebar { border-left-color: #d4d7d1; }
-html.dark-mode:not(.high-contrast) #app #sidebar .nav-item.aktiv { background: var(--salbei-light); border-left-color: transparent; color: var(--ink); }
 html:not(.dark-mode):not(.high-contrast) body, html:not(.dark-mode):not(.high-contrast) #app { background: radial-gradient(1200px 500px at 15% 0%, #DCE6D0 0%, transparent 60%), radial-gradient(900px 500px at 100% 100%, #E4E9F0 0%, transparent 55%), var(--cream); }
 html.dark-mode body, html.dark-mode #app { background: radial-gradient(1200px 700px at 8% 0%, #262b27 0%, transparent 60%), radial-gradient(1000px 800px at 95% 100%, #2a2622 0%, transparent 65%), var(--cream); }
 html:not(.high-contrast) .sidebar, html:not(.high-contrast) .main, html:not(.high-contrast) .content { background-color: transparent; }
@@ -103,7 +101,7 @@ html.dark-mode #sidebar .nav-item.aktiv .nav-item-sub { color: inherit; }
  deckend (Lesbarkeit). Werte wie vivodepot.de (Glas-Bahn). Rückfall: „Transparenz reduzieren“ und Hochkontrast deckend. */
 html:not(.dark-mode):not(.high-contrast) body, html:not(.dark-mode):not(.high-contrast) #app, html:not(.dark-mode):not(.high-contrast) #app .content { background: radial-gradient(1200px 500px at 15% 0%, #DCE6D0 0%, transparent 60%), radial-gradient(900px 500px at 100% 100%, #E4E9F0 0%, transparent 55%), var(--cream); background-attachment: fixed; }
 html:not(.dark-mode):not(.high-contrast) #app .sidebar { background: rgba(255,255,255,.58); border-right: 1px solid rgba(255,255,255,.92); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
-html:not(.dark-mode):not(.high-contrast) #app .sektion, html:not(.dark-mode):not(.high-contrast) #app .feldgruppen-karte, html:not(.dark-mode):not(.high-contrast) #app .karte { background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html:not(.dark-mode):not(.high-contrast) #app .sektion, html:not(.dark-mode):not(.high-contrast) #app .feldgruppen-karte, html:not(.dark-mode):not(.high-contrast) #app .situation-block, html:not(.dark-mode):not(.high-contrast) #app .karte { background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 html:not(.dark-mode):not(.high-contrast) #modal-rueck { background: rgba(28,42,30,.22); -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2); }
 html:not(.dark-mode):not(.high-contrast) #modal-rueck .modal { background: rgba(255,255,255,var(--dialog-deckkraft)); border: 1px solid transparent; box-shadow: 0 18px 50px rgba(79,101,57,.14); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); border-radius: var(--radius-fenster); }
 html:not(.dark-mode):not(.high-contrast) #modal-rueck .modal .modal-aktionen { background: transparent; }
@@ -115,8 +113,8 @@ html.dark-mode:not(.high-contrast) #modal-rueck .modal { background: rgba(30,32,
 @media (max-width: 767px) { html:not(.high-contrast) #modal-rueck .modal.modal-blatt { border-radius: var(--radius-blatt) var(--radius-blatt) 0 0; } }
 @media (prefers-reduced-transparency: reduce) {
 /* Dieselben Selektoren wie das Glas oben (gleiche Spezifität, später = gewinnt): sonst bliebe das Glas stehen (Probe glas-flaechen). */
-html:not(.dark-mode):not(.high-contrast) .topbar, html:not(.dark-mode):not(.high-contrast) #app .sidebar, html:not(.dark-mode):not(.high-contrast) #modal-rueck .modal, html:not(.dark-mode):not(.high-contrast) .vorfuehrung-spalte, html:not(.dark-mode):not(.high-contrast) #app .sektion, html:not(.dark-mode):not(.high-contrast) #app .feldgruppen-karte, html:not(.dark-mode):not(.high-contrast) #app .karte { background: #f7f8f4; -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.dark-mode:not(.high-contrast) .topbar, html.dark-mode:not(.high-contrast) #app .sidebar, html.dark-mode:not(.high-contrast) #modal-rueck .modal, html.dark-mode:not(.high-contrast) .vorfuehrung-spalte, html.dark-mode:not(.high-contrast) #app .sektion, html.dark-mode:not(.high-contrast) #app .feldgruppen-karte { background: #1e2023; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not(.dark-mode):not(.high-contrast) .topbar, html:not(.dark-mode):not(.high-contrast) #app .sidebar, html:not(.dark-mode):not(.high-contrast) #modal-rueck .modal, html:not(.dark-mode):not(.high-contrast) .vorfuehrung-spalte, html:not(.dark-mode):not(.high-contrast) #app .sektion, html:not(.dark-mode):not(.high-contrast) #app .feldgruppen-karte, html:not(.dark-mode):not(.high-contrast) #app .situation-block, html:not(.dark-mode):not(.high-contrast) #app .karte { background: #f7f8f4; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.dark-mode:not(.high-contrast) .topbar, html.dark-mode:not(.high-contrast) #app .sidebar, html.dark-mode:not(.high-contrast) #modal-rueck .modal, html.dark-mode:not(.high-contrast) .vorfuehrung-spalte, html.dark-mode:not(.high-contrast) #app .sektion, html.dark-mode:not(.high-contrast) #app .feldgruppen-karte, html.dark-mode:not(.high-contrast) #app .situation-block { background: #1e2023; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* Die Abdunklung bleibt ein Schleier, nur ohne Weichzeichner. */
 html:not(.dark-mode):not(.high-contrast) #modal-rueck { background: rgba(28,42,30,.45); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
@@ -184,7 +182,7 @@ html.vm-akzent:not(.dark-mode):not(.high-contrast) #app.modus-vollmacht {
 html.vm-akzent:not(.dark-mode):not(.high-contrast) #app.modus-vollmacht .topbar { background: color-mix(in srgb, var(--akzent) 70%, #f7f9f5); }
 html.vm-akzent:not(.dark-mode):not(.high-contrast) #app.modus-vollmacht .sidebar { background: color-mix(in srgb, var(--akzent) 85%, #f7f9f5); }
 html.vm-akzent:not(.dark-mode):not(.high-contrast) #app.modus-vollmacht .content { background: color-mix(in srgb, var(--akzent) 45%, #f7f9f5); }
-html.vm-akzent:not(.dark-mode):not(.high-contrast) #app.modus-vollmacht .content :is(.sektion, .feldgruppen-karte, .karte) { background: color-mix(in srgb, var(--akzent) 18%, #ffffff); }
+html.vm-akzent:not(.dark-mode):not(.high-contrast) #app.modus-vollmacht .content :is(.sektion, .feldgruppen-karte, .situation-block, .karte) { background: color-mix(in srgb, var(--akzent) 18%, #ffffff); }
 html.vm-akzent:not(.dark-mode):not(.high-contrast) #app.modus-vollmacht .vollmacht-banner { background: var(--akzent); color: var(--ink); }
 html.vm-akzent:not(.dark-mode):not(.high-contrast) #app.modus-vollmacht :is(.content, .modal, .suche-feld) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]), select, textarea) { background-color: rgba(255,255,255,.55); }
 html.vm-akzent:not(.dark-mode):not(.high-contrast) #app.modus-vollmacht .content .btn:not(.btn-sek):not(#vm-zurueck):not(:disabled) { background: var(--sd-partner); color: #ffffff; border-color: transparent; }
@@ -208,7 +206,7 @@ html.vm-akzent.dark-mode:not(.high-contrast) #app.modus-vollmacht {
 }
 html.vm-akzent.dark-mode:not(.high-contrast) #app.modus-vollmacht .content { background: color-mix(in srgb, var(--akzent) 16%, #1b1f1c); }
 html.vm-akzent.dark-mode:not(.high-contrast) #app.modus-vollmacht :is(.topbar, .sidebar) { background: color-mix(in srgb, var(--akzent) 24%, #1b1f1c); }
-html.vm-akzent.dark-mode:not(.high-contrast) #app.modus-vollmacht .content :is(.sektion, .feldgruppen-karte, .karte) { background: color-mix(in srgb, var(--akzent) 10%, #1b1f1c); }
+html.vm-akzent.dark-mode:not(.high-contrast) #app.modus-vollmacht .content :is(.sektion, .feldgruppen-karte, .situation-block, .karte) { background: color-mix(in srgb, var(--akzent) 10%, #1b1f1c); }
 html.vm-akzent.dark-mode:not(.high-contrast) #app.modus-vollmacht .vollmacht-banner,
 html.vm-akzent.dark-mode:not(.high-contrast) #app.modus-vollmacht .vollmacht-banner #vm-zurueck,
 html.vm-akzent.dark-mode:not(.high-contrast) #app.modus-vollmacht .content .btn:not(.btn-sek):not(#vm-zurueck):not(:disabled) { background: var(--sd-hell); color: #162517; border-color: transparent; }
@@ -286,9 +284,6 @@ html:not(.dark-mode):not(.high-contrast) .feld-liste-editor .liste-eintraege .bt
    gegliedert wird über Fläche und Abstand; Linien und Rahmen nur für Fokus und Fehler. Kopf, Seitenleiste, Dialoge und Hinweise
    ohne Linien; Knöpfe mit sichtbarem Inhalt (Text oder Icon) brauchen keine Grenze (WCAG 2.2 Understanding 1.4.11, „Boundaries“) und tragen
    eine ruhige Fläche. Hochkontrast bleibt unverändert. Zählprobe: tests/e2e/linien-je-ansicht.spec.js. ── */
-html:not(.high-contrast) .topbar,
-html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) .topbar,
-html.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) .topbar { border-bottom: 0; }
 html:not(.dark-mode):not(.high-contrast) .topbar .btn, html:not(.dark-mode):not(.high-contrast) .topbar .a11y-btn,
 html:not(.dark-mode):not(.high-contrast) .depot-pille, html:not(.dark-mode):not(.high-contrast) .modus-badge { border-color: transparent; background: rgba(255,255,255,.72); }
 html.dark-mode:not(.high-contrast) .topbar .btn, html.dark-mode:not(.high-contrast) .topbar .a11y-btn,
@@ -312,8 +307,6 @@ html:not(.high-contrast) .tb-pw-hinweis { border-color: transparent; }
 /* Anlegen ist freiwillig: kein Warndreieck am Hinweis (Bedingung der Gegenlesung, 09.10.2026); der Text bleibt, die Fläche bleibt. */
 .tb-pw-hinweis .ico { display: none; }
 html.dark-mode:not(.high-contrast) :is(.btn-sek, .btn[data-doku-neu-add]):not(:disabled) { border-color: transparent; background: rgba(255,255,255,.10); }
-html:not(.high-contrast) .hinweis-box, html:not(.high-contrast) .install-empfehlung,
-html:not(.high-contrast) .d37-namensbanner, html:not(.high-contrast) .sprach-luecke { border-color: transparent; }
 html:not(.dark-mode):not(.high-contrast) #modal-rueck .modal, html.dark-mode:not(.high-contrast) #modal-rueck .modal,
 html.dark-mode:not(.high-contrast) .karte { border-color: transparent; }
 /* Sub-Depot: der Rückweg-Knopf im Banner als Fläche statt mit Rahmen; der Farbpunkt neben dem Namen ohne Ring (der Name trägt die Zuordnung). */
@@ -331,25 +324,27 @@ html:not(.high-contrast) .modus-punkt { border-color: transparent; }
   --schatten-gruppe: 0 1px 2px rgba(22,37,23,.06), 0 2px 8px rgba(22,37,23,.05); }
 @media (max-width: 767px) { :root { --radius-gruppe: 16px; --abstand-gruppe-innen: 16px; --abstand-feld-feld: 16px; } }
 html:not(.high-contrast) #app .sektion.sektion--eingabe { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border: 0; border-radius: 0; padding-left: 0; padding-right: 0; }
-html:not(.high-contrast) #app .feldgruppen-karte { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; border-radius: var(--radius-gruppe); box-shadow: var(--schatten-gruppe); padding: var(--abstand-gruppe-innen); margin-top: var(--space-5); overflow: visible; }
-html.dark-mode:not(.high-contrast) #app .feldgruppen-karte { background: var(--white); box-shadow: none; }
+/* Der klappbare Abschnitt eines Anlasses (.situation-block) gehört zur Karten-Familie der Gruppe und steht als dieselbe Karte
+   (Entscheid 02.12.2026); vorher standen die zugeklappten Abschnitte im Erbfall als lose Zeilen unter den Karten. */
+html:not(.high-contrast) #app .feldgruppen-karte, html:not(.high-contrast) #app .situation-block { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; border-radius: var(--radius-gruppe); box-shadow: var(--schatten-gruppe); padding: var(--abstand-gruppe-innen); margin-top: var(--space-5); overflow: visible; }
+html.dark-mode:not(.high-contrast) #app .feldgruppen-karte, html.dark-mode:not(.high-contrast) #app .situation-block { background: var(--white); box-shadow: none; }
 @media (prefers-reduced-transparency: reduce) {
 /* Die Gruppenkarten und der Eingabe-Abschnitt tragen kein Glas; derselbe Selektor hier hält es auch für die Probe fest. */
-html:not(.high-contrast) #app .sektion.sektion--eingabe, html:not(.high-contrast) #app .feldgruppen-karte { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not(.high-contrast) #app .sektion.sektion--eingabe, html:not(.high-contrast) #app .feldgruppen-karte, html:not(.high-contrast) #app .situation-block { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-html:not(.high-contrast) #app .feldgruppen-karte > summary { padding: 0; }
+html:not(.high-contrast) #app .feldgruppen-karte > summary, html:not(.high-contrast) #app .situation-block > summary { padding: 0; }
 /* Zustand der Gruppe als kleine Pille rechts im Kopf (Abnahme v979 Nr. 2). */
 html:not(.high-contrast) #app .feldgruppen-karte-status { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: var(--radius-pill); background: var(--flaeche-neutral); color: var(--ink2); font-weight: var(--fw-medium); white-space: nowrap; }
-html:not(.high-contrast) #app .feldgruppen-karte[open] > summary { margin-bottom: var(--space-5); }
+html:not(.high-contrast) #app .feldgruppen-karte[open] > summary, html:not(.high-contrast) #app .situation-block[open] > summary { margin-bottom: var(--space-5); }
 html:not(.high-contrast) #app .feldgruppen-karte-koerper { padding: 0; border-top: 0; }
 /* Paare nur bei Name, Straße + Hausnummer, Postleitzahl + Ort (4.1); schmal steht der Name untereinander, die übrigen Paare bleiben. */
-html:not(.high-contrast) #app .feldgruppen-karte[open] > .feldgruppen-karte-koerper { display: flex; flex-wrap: wrap; column-gap: var(--space-3); row-gap: var(--abstand-feld-feld); max-width: var(--spalte-formular); }
+html:not(.high-contrast) #app .situation-block[open] > .feldgruppen-karte-koerper, html:not(.high-contrast) #app .feldgruppen-karte[open] > .feldgruppen-karte-koerper { display: flex; flex-wrap: wrap; column-gap: var(--space-3); row-gap: var(--abstand-feld-feld); max-width: var(--spalte-formular); }
 .feldgruppen-karte-koerper > * { flex: 1 1 100%; min-width: 0; }
 .feldgruppen-karte-koerper > .feld-zeile { grid-template-columns: minmax(0, 1fr); row-gap: 6px; max-width: var(--spalte-formular); padding: 0; align-items: start; }
 /* Eine Liste ist ein Block, keine Eingabe: ihre Zeilen laufen über die volle Kartenbreite, die Eingabefelder bleiben in der
    Formularspalte (GL M12 Runde 1). */
-html:not(.high-contrast) #app .feldgruppen-karte[open] > .feldgruppen-karte-koerper:has(> .feld-zeile > .feld-wert > .feld-liste-editor) { max-width: none; }
-.feldgruppen-karte-koerper > .feld-zeile:has(> .feld-wert > .feld-liste-editor) { max-width: none; }
+html:not(.high-contrast) #app .feldgruppen-karte[open] > .feldgruppen-karte-koerper:has(> .feld-zeile > .feld-wert > :is(.feld-liste-editor, .medikation-liste)) { max-width: none; }
+.feldgruppen-karte-koerper > .feld-zeile:has(> .feld-wert > :is(.feld-liste-editor, .medikation-liste)) { max-width: none; }
 /* Ein Kästchen steht links in einer Zeile mit seiner Beschriftung, der Hilfetext darunter unter der Beschriftung (Zielbild S4) — auf jeder
    Breite dieselbe Form, im Depot wie in der Umschau (GL v999 Runde 2, Punkt f). */
 .feld-zeile:has(> .feld-wert > :is(input[type="checkbox"], .feld-umschau-eintragen--kaestchen)) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); row-gap: var(--space-1); align-items: center; }
@@ -388,9 +383,7 @@ html:not(.dark-mode):not(.high-contrast) #modal-rueck .modal:has([data-zwei-schr
   html:not(.dark-mode):not(.high-contrast) #modal-rueck .modal:has([data-zwei-schritte]),
   html.dark-mode:not(.high-contrast) #modal-rueck .modal:has([data-zwei-schritte]) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-/* Zielbild 04/05: der aktive Eintrag der Seitenleiste steht auf dunkler Salbei-Fläche mit heller Schrift (tags; nachts und im
-   Hochkontrast bleibt die eigene Fassung, im Vollmacht-Modus die Kontextfarbe). */
-html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv { background: var(--salbei-dunkel); color: var(--white); }
+/* Der aktive Eintrag der Seitenleiste: Fläche und Schrift aus der Elementart seitenleisten-zeile-aktiv; Untertitel und Zeichen erben die Schrift. */
 html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv .nav-item-sub,
 html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv .ico { color: inherit; }
 /* Zielbild 03 (Entsperren): die Karte ohne Rand mit weichem Schatten, wie die Startkarte. */
@@ -404,10 +397,10 @@ html:not(.dark-mode):not(.high-contrast) #overlay .entsperren-karte { border: 0;
    (c) Ein Listeneintrag ist eine Zeile „Wert · Wert · Wert ›“; die Zeile öffnet den Eintrag, dort steht auch Entfernen; die Pfeile zum Umsortieren bleiben daneben.
    (d) Seitenleiste: der aktive Eintrag auf dunkler Fläche; die Einträge am Fuß auf derselben Kante und in derselben Größe.
    Hoher Kontrast nimmt dieselbe Ordnung, die Gruppen mit 2-px-Rahmen. Proben: tests/feldgruppen-ruhezustand.test.js und die Bilder. */
-#app .feldgruppen-karte[open] > .feldgruppen-karte-koerper { display: flex; flex-wrap: wrap; column-gap: var(--space-4); row-gap: var(--abstand-feld-feld); max-width: var(--spalte-formular); }
+#app .situation-block[open] > .feldgruppen-karte-koerper, #app .feldgruppen-karte[open] > .feldgruppen-karte-koerper { display: flex; flex-wrap: wrap; column-gap: var(--space-4); row-gap: var(--abstand-feld-feld); max-width: var(--spalte-formular); }
 #app .feldgruppen-karte-koerper > * { flex: 1 1 100%; min-width: 0; }
 #app .feldgruppen-karte-koerper > .feld-zeile { flex: 0 0 calc((100% - var(--space-4)) / 2); max-width: calc((100% - var(--space-4)) / 2); align-content: start; }
-#app .feldgruppen-karte-koerper > .feld-zeile:is(.feld-zeile--mehrzeilig, .feld-zeile--voll, :has(> .feld-wert > :is(input[type="checkbox"], .feld-umschau-eintragen--kaestchen, .feld-liste-editor, .feld-refm, .feld-ref-picker, [role="group"]:not(.datum-dreifeld)))) { flex: 1 1 100%; max-width: none; }
+#app .feldgruppen-karte-koerper > .feld-zeile:is(.feld-zeile--mehrzeilig, .feld-zeile--voll, :has(> .feld-wert > :is(input[type="checkbox"], .feld-umschau-eintragen--kaestchen, .feld-liste-editor, .medikation-liste, .feld-refm, .feld-ref-picker, [role="group"]:not(.datum-dreifeld)))) { flex: 1 1 100%; max-width: none; }
 #app .feldgruppen-karte-koerper > .feld-zeile:has(> .feld-wert:is([data-feld="street"], [data-feld="city"])) { flex: 1 1 0; min-width: 12ch; max-width: none; }
 #app .feldgruppen-karte-koerper > .feld-zeile:has(> .feld-wert:is([data-feld="houseNumber"], [data-feld="postalCode"])) { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 #app .feldgruppen-karte-koerper > .feld-zeile > .feld-wert > :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) { width: 100%; max-width: none; }
@@ -420,7 +413,7 @@ html:not(.dark-mode):not(.high-contrast) #overlay .entsperren-karte { border: 0;
 #app .feldgruppen-karte-koerper > .feld-zeile:has(> .feld-wert:is([data-feld="houseNumber"], [data-feld="postalCode"])) { flex: 0 1 auto; }
 }
 /* (b) zugeklappte Gruppe als eine Zeile */
-html:not(.high-contrast) #app .feldgruppen-karte:not([open]) { padding-top: var(--space-4); padding-bottom: var(--space-4); margin-top: var(--space-3); }
+html:not(.high-contrast) #app .feldgruppen-karte:not([open]), html:not(.high-contrast) #app .situation-block:not([open]) { padding-top: var(--space-4); padding-bottom: var(--space-4); margin-top: var(--space-3); }
 @media (min-width: 1100px) {
 #app .feldgruppen-karte:not([open]) > summary { grid-template-columns: auto minmax(0, 1fr) auto auto auto; column-gap: var(--space-4); }
 #app .feldgruppen-karte:not([open]) > summary > .feldgruppen-karte-zeile { display: contents; }
@@ -465,8 +458,6 @@ html:not(.high-contrast) #app .feldgruppen-karte:not([open]) { padding-top: var(
 #app .feld-liste-editor .liste-eintraege > li > button[data-eintrag-bearbeiten]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 /* Das › (order: 99) ist Flex-Element und malt sonst zuletzt, seine Fläche läge über Entfernen, den Pfeilen und „Depot für dieses Kind anlegen“: z-index 0 legt sie unter deren z-index 1. */
 /* (d) Seitenleiste */
-html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv { background: var(--salbei-dunkel); color: #ffffff; border-left-color: transparent; font-weight: var(--fw-semibold); border-radius: var(--radius-md); }
-html.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv { background: #2b2e32; color: var(--ink); border-left-color: transparent; font-weight: var(--fw-semibold); border-radius: var(--radius-md); }
 #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv .nav-item-sub { color: inherit; }
 #app #sidebar .nav-fuss-ort { padding-top: 0; }
 /* Einträge ohne Gruppe (oben und am Fuß) stehen auf der Kante der Gruppentitel; die Einträge einer Gruppe sind eingerückt. */
@@ -477,10 +468,10 @@ html.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item
 #app #sidebar details.nav-gruppe:not(.nav-gruppe-austausch) > summary { font-size: var(--fs-role-hilfe); font-weight: var(--fw-regular); color: var(--ink2); min-height: 44px; padding: 6px var(--space-5) 6px calc(var(--space-5) + var(--akzent-rand)); }
 #app #sidebar .gruppe-titel, #app #sidebar .nav-gruppe-austausch > summary { padding-left: calc(var(--space-5) + var(--akzent-rand)); }
 /* Hoher Kontrast: dieselbe Ordnung, die Gruppe mit 2-px-Rahmen */
-html.high-contrast #app .feldgruppen-karte { border: 2px solid #000000; border-radius: var(--radius-gruppe); padding: var(--abstand-gruppe-innen); margin-top: var(--space-5); box-shadow: none; }
-html.high-contrast #app .feldgruppen-karte:not([open]) { padding-top: var(--space-4); padding-bottom: var(--space-4); margin-top: var(--space-3); }
-html.high-contrast #app .feldgruppen-karte > summary { padding: 0; }
-html.high-contrast #app .feldgruppen-karte[open] > summary { margin-bottom: var(--space-5); }
+html.high-contrast #app .feldgruppen-karte, html.high-contrast #app .situation-block { border: 2px solid #000000; border-radius: var(--radius-gruppe); padding: var(--abstand-gruppe-innen); margin-top: var(--space-5); box-shadow: none; }
+html.high-contrast #app .feldgruppen-karte:not([open]), html.high-contrast #app .situation-block:not([open]) { padding-top: var(--space-4); padding-bottom: var(--space-4); margin-top: var(--space-3); }
+html.high-contrast #app .feldgruppen-karte > summary, html.high-contrast #app .situation-block > summary { padding: 0; }
+html.high-contrast #app .feldgruppen-karte[open] > summary, html.high-contrast #app .situation-block[open] > summary { margin-bottom: var(--space-5); }
 html.high-contrast #app .feldgruppen-karte-koerper { padding: 0; border-top: 0; }
 html.high-contrast #app .feldgruppen-karte-koerper > .feld-zeile { border: 0; padding: 0; }
 html.high-contrast #app .sektion.sektion--eingabe { border: 0; padding-left: 0; padding-right: 0; }

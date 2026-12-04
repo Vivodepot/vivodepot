@@ -26,6 +26,7 @@
    MESSEN, NICHT BAUEN — so beauftragt. Ob ein Bündel eine Spanne deklarieren
    MUSS, ob sie geprüft wird und was bei Nichtpassen geschieht, ist eine Produktentscheidung. Diese Datei hält den Stand fest, an dem sie entscheidet.
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -33,7 +34,7 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 const M = require('../tools/vertraeglichkeitsspanne-messen.js');
 
-test('[E12·Positivkontrolle] jedes der fünf Register nimmt sein Modul OHNE Versionsangabe an', () => {
+test('[E12·Positivkontrolle] jedes der fünf Register nimmt sein Modul OHNE Versionsangabe an', async () => {
   /* Ohne diese Kontrolle sagt „abgelehnt" nichts über die Zahl: ein Fixture, das aus einem
      ZWEITEN Grund scheitert, macht die ganze Messung stumm. Beim ersten Lauf am 21.08. war
      genau das der Fall — zwei der fünf Fixtures fielen aus eigenem Mangel durch. */
@@ -41,7 +42,7 @@ test('[E12·Positivkontrolle] jedes der fünf Register nimmt sein Modul OHNE Ver
   for (const [name, modul] of Object.entries(M.MODULE)) {
     const d = V.leeresDepot();
     V.setData(d);
-    const r = V.modulEinlassen(JSON.stringify(modul), d);
+    const r = (await einlassenSigniert(V, JSON.stringify(modul), d));
     assert.equal(r.angenommen, true, name + ' wird schon ohne Versionsangabe abgelehnt (' + r.grund + ')');
   }
 });
@@ -57,13 +58,13 @@ test('[E12] die Untergrenze wird geprüft — und BENANNT abgelehnt, mit beiden 
   assert.equal(ab.meldung.appVersion, ab.grenze, 'und die vorhandene daneben — `grund` allein sagt der Bürgerin nichts');
 });
 
-test('[E12] es gibt KEINE Obergrenze — ein Bündel für einen älteren Kern läuft', () => {
+test('[E12] es gibt KEINE Obergrenze — ein Bündel für einen älteren Kern läuft', async () => {
   /* Der Fall, der in der Praxis eintritt, ist der umgekehrte: die Bürgerin aktualisiert nicht.
      Für ihn gibt es die Angabe; für den anderen nicht. */
   const { V } = ladeKern();
   const d = V.leeresDepot();
   V.setData(d);
-  const r = V.modulEinlassen(JSON.stringify(Object.assign({}, M.MODULE.bereich, { appVersion: 1 })), d);
+  const r = (await einlassenSigniert(V, JSON.stringify(Object.assign({}, M.MODULE.bereich, { appVersion: 1 })), d));
   assert.equal(r.angenommen, true, 'ein Bündel für Stand 1 wird abgelehnt — dann gäbe es doch eine Obergrenze');
 });
 

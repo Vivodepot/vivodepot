@@ -15,7 +15,7 @@
    Playwright schon) — dieser Test ist der rote Beleg dafür, dass Enter das
    Menü öffnet und NICHT sofort wieder schließt. */
 const { test, expect } = require('@playwright/test');
-const { inLeisteKlicken, oeffneApp, depotAnlegen } = require('./helpers');
+const { inLeisteKlicken, oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 async function menueOeffnenPerKlick(page) {
   await page.click('#tb-depot-pille');

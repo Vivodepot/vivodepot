@@ -24,7 +24,7 @@
    Offener Anschluss: Firefox-Reproduktion, s. Folgeauftrag/Bericht.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, datumSetzen, rubrikOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, datumSetzen, rubrikOeffnen } = require('./helpers');
 const { scrollSprungMessen } = require('../../tools/eingabe-scroll-messen.js');
 
 const PW = 'e2e-passwort-123';

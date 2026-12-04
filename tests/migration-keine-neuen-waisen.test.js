@@ -246,6 +246,12 @@ function verloreneWerte(stufen) {
   return weg;
 }
 
+// Kopplung an den Pruefstand (U2-ADR-100, Klausel zu U2-ADR-108): verloreneWerte ist die Diskriminante.
+const KOPPLUNG = { PROBEN: [
+  { fuer: '[KeineWaisen] JEDE Stufe der Kette loescht keinen Buergerwert (U2-ADR-108)', diskriminante: verloreneWerte },
+] };
+void KOPPLUNG;
+
 test('[KeineWaisen] JEDE Stufe der Kette loescht keinen Buergerwert (U2-ADR-108)', () => {
   const mitFixture = STUFEN.filter(s => typeof s.baue === 'function');
   assert.ok(mitFixture.length >= 15,

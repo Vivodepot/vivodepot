@@ -49,7 +49,16 @@ const { funktionsKoerper } = require('../tools/krypto-block-propagation-pruefen.
 /* ── b16-033-Diskriminante (A556) — die Drop→Ziel→Ersatzweg-Kette wirklich verfolgen ──────
    Jeder gefundene Drop-Handler wird einzeln geprüft (heute genau einer; ein künftiger
    zweiter Ziehbereich fiele hier als eigener Fund auf, nicht als stiller Nicht-Treffer). */
-function dropZonenLuecken(html) {
+/* Benannte Ausnahmen (Gegenlesung je Eintrag, 28.11.2026): ein Drop-Handler, der mehrere Dateien an einen Ablauf gibt,
+   den der Wächter in seiner Ein-Datei-Form (`X(f)`) nicht erkennt. Der Weg ohne Ziehen ist dann eigens belegt (Probe unten
+   „[b16-033·Mappe] …“). Fällt heraus, sobald der Wächter den Mehrdatei-Ruf kennt. */
+const DROP_AUSNAHMEN = Object.freeze([
+  { ruf: 'flowMappeDateienAblegen', knopf: 'mappe-add', wort: 'Gegenlesung 2026-11-28',
+    grund: 'Ziehfläche der Mappe (Mappe M1): mehrere Dateien gehen an flowMappeDateienAblegen; ohne Ziehen führt der sichtbare Knopf '
+      + '#mappe-add zu flowMappeUpload, dessen Dateiwahl mehrere Dateien nimmt und sie an denselben Ablauf gibt' },
+]);
+
+function dropZonenLuecken(html, ausnahmen = []) {
   const luecken = [];
   const dropMuster = /addEventListener\('drop',\s*\(e\)\s*=>\s*\{/g;
   let dm, gefunden = 0;
@@ -65,6 +74,7 @@ function dropZonenLuecken(html) {
     }
     if (tiefe !== 0) { luecken.push('Drop-Handler bei Zeichen ' + dm.index + ': Rumpf nicht klammer-balanciert'); continue; }
     const koerper = html.slice(start, i);
+    if (ausnahmen.some((a) => koerper.includes(a.ruf + '('))) continue;
     const ruf = /([A-Za-z_$][\w$]*)\(f\)/.exec(koerper);
     if (!ruf) { luecken.push('Drop-Handler bei Zeichen ' + dm.index + ': ruft keine erkennbare Funktion mit der fallengelassenen Datei auf'); continue; }
     const ziel = ruf[1];
@@ -292,7 +302,7 @@ test('[Negativprobe] b16-033 (A556-Kette) feuert auf drei unabhängige Mutatione
 });
 
 test('b16-033-jeder-drop-hat-nicht-dnd-pfad', () => {
-  const { luecken, gefunden } = dropZonenLuecken(HTML);
+  const { luecken, gefunden } = dropZonenLuecken(HTML, DROP_AUSNAHMEN);
   assert.ok(gefunden >= 1,
     'kein Drop-Handler gefunden — die Assertion hätte keinen Gegenstand (Struktur geändert?)');
   // Präzisierte Fassung (A556): jeder gefundene Drop-Handler trägt selbst eine erreichbare
@@ -333,3 +343,18 @@ module.exports = {
     { fuer: 'b16-009b-wortmarke-im-footer',                   diskriminante: wortmarkeVerstoesse },
   ],
 };
+
+test('[b16-033·Mappe] die Ausnahme hält: der Knopf #mappe-add ist sichtbar und führt über die Dateiwahl mit mehreren Dateien in denselben Ablauf wie das Ziehen', () => {
+  assert.equal(DROP_AUSNAHMEN.length, 1, 'Deckel: genau eine benannte Ausnahme');
+  for (const a of DROP_AUSNAHMEN) assert.ok(a.ruf && a.knopf && a.grund && /^Gegenlesung \d{4}-\d{2}-\d{2}$/.test(a.wort), JSON.stringify(a));
+  // Ohne die Ausnahme fällt die Ziehfläche auf (sonst wäre die Ausnahme leer).
+  assert.ok(dropZonenLuecken(HTML).luecken.length > dropZonenLuecken(HTML, DROP_AUSNAHMEN).luecken.length, 'die Ausnahme trifft keinen Drop-Handler');
+  assert.ok(knopfIstSichtbar(HTML, 'mappe-add'), 'Knopf #mappe-add fehlt oder ist versteckt');
+  assert.match(HTML, /getElementById\('mappe-add'\);\s*if \(add\) add\.onclick = \(\) => flowMappeUpload\(\);/, 'der Knopf ruft flowMappeUpload');
+  const upload = funktionsKoerper(HTML, 'flowMappeUpload');
+  assert.match(upload, /flowMappeDateienAblegen\(files/, 'flowMappeUpload gibt mehrere Dateien an flowMappeDateienAblegen');
+  assert.match(upload, /_mappeDateiWaehlen\(/, 'flowMappeUpload öffnet die Dateiwahl');
+  const wahl = funktionsKoerper(HTML, '_mappeDateiWaehlen');
+  assert.match(wahl, /input\.type = 'file'/, 'die Dateiwahl ist ein echter Datei-Picker');
+  assert.match(wahl, /input\.multiple = true/, 'die Dateiwahl nimmt mehrere Dateien');
+});

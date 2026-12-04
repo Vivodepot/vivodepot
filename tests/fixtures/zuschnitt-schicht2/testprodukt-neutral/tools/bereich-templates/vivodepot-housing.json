@@ -491,8 +491,59 @@
               ]
             }
           ]
+        },
+        {
+          "id": "haushalt",
+          "felder": [
+            {
+              "id": "livingSituation",
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "alleine"
+                },
+                {
+                  "wert": "mit_angehoerigen"
+                },
+                {
+                  "wert": "mit_anderen"
+                }
+              ]
+            },
+            {
+              "id": "homeSize",
+              "typ": "text",
+              "inputmode": "numeric"
+            },
+            {
+              "id": "numberOfPeopleInTheHome",
+              "typ": "text",
+              "inputmode": "numeric"
+            },
+            {
+              "id": "housingCostsTotal",
+              "sensibel": true,
+              "typ": "text",
+              "inputmode": "decimal"
+            },
+            {
+              "id": "housingCostsOwnShare",
+              "sensibel": true,
+              "typ": "text",
+              "inputmode": "decimal"
+            },
+            {
+              "id": "housingCostsBorneAlone",
+              "sensibel": true,
+              "typ": "text",
+              "inputmode": "decimal"
+            }
+          ]
         }
-      ]
+      ],
+      "rollen": {
+        "auszugSektion": "haushalt"
+      }
     }
   }
 }

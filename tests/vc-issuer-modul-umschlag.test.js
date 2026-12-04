@@ -20,6 +20,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen');
 const { webcrypto } = require('node:crypto');
 const { ladeGenerator } = require('./load-generator.js');
 const { ladeIssuer } = require('./load-issuer.js');
@@ -96,7 +97,10 @@ test('[Modul-Umschlag-Durchstich] institutionsArt-Modul, vom Generator signiert,
   //    nicht mit "unbekannter-typ" abgelehnt (DAS war der gemeldete Fund).
   const { V: K } = ladeKern();
   const depot = K.leeresDepot();
-  const angenommen = await K.modulEinlassenGeprueft(JSON.stringify(bundle), depot, { ankerJwk: SENTINEL_PUBLIC_JWK });
+  // Einlass nur signiert (29.11.2026): eine Kette direkt unter dem Anker wird erst mit dem Vermerk der Signierstelle eingelassen
+  // (extern-geprueft:signierstelle). Die Probe hängt den Vermerk der Proben-Signierstelle an; ihre Kennung gilt nur mit diesem Anker.
+  await vermerkAnhaengen(K, bundle, SENTINEL_PRIVATE_JWK);
+  const angenommen = await K.modulEinlassenGeprueft(JSON.stringify(bundle), depot, Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK }, SIGNIERSTELLE_OPTS));
   assert.equal(angenommen.angenommen, true, 'Kern nimmt das Modul an: ' + angenommen.grund);
   assert.equal(angenommen.typ, 'institutionsArt');
   assert.equal(depot.institutionsArten[0].anbieterId, 'institution/pflegeheim-test');

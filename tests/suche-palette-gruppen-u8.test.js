@@ -56,10 +56,12 @@ test('[U8·Gruppen] Angaben und Dokumente erscheinen mit Kopf, die leere Gruppe 
   V.setData(d);
   const { liste } = tippe(V, 'Zwinkerhausen');
   assert.deepEqual(gruppenKoepfe(liste.innerHTML), [V.STRINGS.sucheGruppeAngaben, V.STRINGS.sucheGruppeDokumente]);
-  const { liste: l2 } = tippe(V, 'Herausgeben');
+  // Texte sachlich (28.11.2026): der Befehl heißt jetzt „Weitergabe“; gesucht wird mit seinem eigenen Wortlaut.
+  const befehl = V.STRINGS.navWeitergeben;
+  const { liste: l2 } = tippe(V, befehl);
   const koepfe = gruppenKoepfe(l2.innerHTML);
   assert.ok(koepfe.includes(V.STRINGS.sucheGruppeErledigen), 'der Befehl steht unter Erledigen');
-  assert.ok(V._sucheTreffer('Herausgeben').some((e) => e.quelle === 'befehl' && e.label === V.STRINGS.navWeitergeben));
+  assert.ok(V._sucheTreffer(befehl).some((e) => e.quelle === 'befehl' && e.label === V.STRINGS.navWeitergeben));
   assert.ok(V._sucheTreffer('Notfall').some((e) => e.quelle === 'befehl' && e.label === V.STRINGS.navNotfall));
 });
 

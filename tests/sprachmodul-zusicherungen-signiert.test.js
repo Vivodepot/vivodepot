@@ -13,7 +13,10 @@ const ANKER_PRIV = Object.freeze({
   kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
   d: '-XFGcY2Rd9PBxjiBwWXGsOdiSGj5Vf1L90l09_FW4NE', x: 'kmz5gD4oi4pZe0CdR7FhXahRnjZqrAkKCe0VNskNf60', key_ops: ['sign'], ext: true,
 });
-const OPTS = Object.freeze({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: ANKER_PRIV.x }), jetzt: '2026-09-16T12:00:00Z' });
+// Einlass nur signiert (29.11.2026): außer intern braucht jedes Bündel den Vermerk der Proben-Signierstelle; ihre Kennung gilt nur mit diesem Test-Anker.
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen');
+const OPTS = Object.freeze({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: ANKER_PRIV.x }), jetzt: '2026-09-16T12:00:00Z',
+  signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen });
 const SATZ = 'strings:herkunftSatzKeine.text';
 const SATZ_HU = 'Ezek az adatok teljes egészében a {marke} saját forrásából származnak. Nincs hozzáadott bővítmény.';
 const NORMAL = 'strings:einlesenKnopf.text';
@@ -39,15 +42,21 @@ async function depotMit(stelle, inhalt) {
   const { V } = ladeKern();
   const zw = await paar(); const blatt = await paar();
   const [zwId, zwTyp, zwExtra, blattId, blattTyp] = {
-    pruefer: ['pruefstelle-x', V.VIVODEPOT_PRUEFSTELLE_ANBIETERTYP, { rolle: 'pruefer' }, 'uebersetzer-hu', 'institution/test'],
+    // Eine Prüfstelle bürgt nur in ihrer Geltung und für die Originalsätze, die sie vor sich hatte (_pruefstufeFuerModul); en steht
+    // mit in der Geltung, damit der Rot-Beweis zu Englisch die app-eigene Sprache prüft, nicht die Geltung.
+    pruefer: ['pruefstelle-x', V.VIVODEPOT_PRUEFSTELLE_ANBIETERTYP, { rolle: 'pruefer', geltung: { modulTypen: ['textsatz'], sprachen: ['hu', 'en'] } }, 'uebersetzer-hu', 'institution/test'],
     herausgeber: ['fremde-ausgabestelle', V.AUSGABESTELLE_ANBIETERTYP, undefined, 'uebersetzer-hu', 'institution/test'],
     intern: ['vivodepot-ausgabestelle', V.AUSGABESTELLE_ANBIETERTYP, undefined, 'vivodepot', 'vivodepot/anbieter'],
   }[stelle];
   const ausstellerZertifikatJws = await signieren(V, zert(zwId, zwTyp, zw.pub, zwExtra), ANKER_PRIV);
   const providerCredentialJws = await signieren(V, zert(blattId, blattTyp, blatt.pub), zw.priv);
-  const modulSignaturJws = await signieren(V, inhalt || modul(), blatt.priv);
+  const nutzlast = inhalt || modul();
+  if (stelle === 'pruefer' && !nutzlast.originaleSumme) nutzlast.originaleSumme = { kern: { [V._sprachBasisSprache()]: await V._originaleSummeKern() } };
+  const modulSignaturJws = await signieren(V, nutzlast, blatt.priv);
+  const bundle = { providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws };
+  if (stelle !== 'intern') await vermerkAnhaengen(V, bundle, ANKER_PRIV, { ausstelltag: '2026-09-16' });
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(JSON.stringify({ providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws }), d, OPTS);
+  const r = await V.modulEinlassenGeprueft(JSON.stringify(bundle), d, OPTS);
   assert.equal(r.angenommen, true, 'Vorbedingung: das Modul wird eingelassen — ' + r.grund);
   d.textsprache = 'hu';
   V.setData(d);

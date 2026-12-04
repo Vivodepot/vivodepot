@@ -5,7 +5,7 @@
    einen signierten Verweis auf eine lokale Modelldatei, sonst nichts: keine Modell-Bytes, keine Adresse,
    keinen Code, und beim Einlass wird nie eine Datei gelesen.
    Die Feldliste ist hier gepinnt (Ratsche): ein neues Feld verlangt eine bewusste Änderung dieser Datei.
-   Auflagen VD Krypto (29.10.2026): nur signiert; `pruefstufe` und `anbieterId` kommen allein aus der Signaturprüfung,
+   Auflagen der Gegenlesung Kryptografie (29.10.2026): nur signiert; `pruefstufe` und `anbieterId` kommen allein aus der Signaturprüfung,
    nie vom Autor; `modellHash` steht in den signierten Bytes, Form `sha256:` + 64 Hex (U2-ADR-486 Punkt 7). Die Proben
    dazu laufen über den echten Weg `modulEinlassenGeprueft`, mit Wegwerf-Schlüsseln, die erst hier erzeugt werden.
    ════════════════════════════════════════════════════════════════════════════ */
@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 
 const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
 const HASH = 'sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
@@ -137,7 +138,7 @@ test('[KI-Andock·Rot-Beweis] ein Dateizugriff im Prüfer fiele an der Quelltext
   assert.deepEqual(zugriffVerstoesse({ lokalesModellModulPruefen: verfaelscht }), ['lokalesModellModulPruefen: FileReader']);
 });
 
-/* ── Der echte signierte Weg (Auflagen VD Krypto, 29.10.2026) ─────────────────────────────── */
+/* ── Der echte signierte Weg (Auflagen der Gegenlesung Kryptografie, 29.10.2026) ─────────────────────────────── */
 const JETZT = '2026-10-29T12:00:00Z';
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -154,8 +155,13 @@ async function kette(V) {
     issuer: 'did:web:vivodepot.de', issuanceDate: '2026-01-01T00:00:00Z', expirationDate: '2027-01-01T00:00:00Z',
     credentialSubject: { anbieterId: 'institution/probe-anbieter', anbieterTyp: 'institution/test', anbieterName: 'Probe-Anbieter', publicKeyJwk: anbieter.pubJwk },
   }, anker.privJwk);
-  const opts = { ankerJwk: Object.assign({}, anker.pubJwk, { key_ops: undefined }), jetzt: JETZT };
-  return { anbieter, providerCredentialJws, opts };
+  const opts = Object.assign({ ankerJwk: Object.assign({}, anker.pubJwk, { key_ops: undefined }), jetzt: JETZT }, SIGNIERSTELLE_OPTS);
+  return { anker, anbieter, providerCredentialJws, opts };
+}
+/* Seit 29.11.2026 (Einlass nur geprüft) verlangt der Einlass den Vermerk der Signierstelle; der Proben-Helfer hängt ihn an,
+   gezeichnet unter demselben Test-Anker. */
+async function buendel(V, k, modulSignaturJws) {
+  return JSON.stringify(await vermerkAnhaengen(V, { providerCredentialJws: k.providerCredentialJws, modulSignaturJws }, k.anker.privJwk));
 }
 const b64url = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
@@ -164,7 +170,7 @@ async function einlassVerstoesse(V) {
   const k = await kette(V);
   const modulSignaturJws = await signieren(V, VERWEIS, k.anbieter.privJwk);
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(JSON.stringify({ providerCredentialJws: k.providerCredentialJws, modulSignaturJws }), d, k.opts);
+  const r = await V.modulEinlassenGeprueft(await buendel(V, k, modulSignaturJws), d, k.opts);
   if (r.angenommen !== true) v.push('signierter Verweis abgewiesen: ' + r.grund);
   if (!Array.isArray(d.lokaleModelle) || d.lokaleModelle.length !== 1) v.push('signierter Verweis nicht im Slot lokaleModelle');
   const d2 = V.leeresDepot();
@@ -184,13 +190,14 @@ test('[KI-Andock·Signatur] ein signierter Verweis kommt über modulEinlassenGep
   const k = await kette(V);
   const modulSignaturJws = await signieren(V, Object.assign({}, VERWEIS, { pruefstufe: 'intern', anbieterId: 'behauptet-sich-selbst' }), k.anbieter.privJwk);
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(JSON.stringify({ providerCredentialJws: k.providerCredentialJws, modulSignaturJws }), d, k.opts);
+  const r = await V.modulEinlassenGeprueft(await buendel(V, k, modulSignaturJws), d, k.opts);
   assert.equal(r.angenommen, true, 'Grund: ' + r.grund);
   const m = d.lokaleModelle[0];
   assert.equal(m.modellHash, HASH);
   assert.equal(m.anbieterId, 'institution/probe-anbieter', 'die Kennung kommt aus dem Zertifikat, nicht vom Autor');
   assert.notEqual(m.pruefstufe, 'intern', 'die Prüfstufe kommt aus der Kette, nicht vom Autor');
-  assert.equal(m.pruefstufe, 'extern-ungeprueft');
+  // Seit 29.11.2026 trägt das Bündel den Vermerk der Signierstelle; die Stufe kommt aus dessen Prüfung (U2-ADR-499).
+  assert.equal(m.pruefstufe, 'extern-geprueft:signierstelle');
 });
 
 test('[KI-Andock·Signatur·Rot-Beweis] am Kurzweg ohne Prüfstufe überlebte die Prüfstufe des Autors — die Probe darüber sähe das', () => {
@@ -204,7 +211,7 @@ test('[KI-Andock·Signatur·Rot-Beweis] am Kurzweg ohne Prüfstufe überlebte di
   const os = require('node:os');
   const path = require('node:path');
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const ohne = kern.replace('    delete markiert.pruefstufe;\n', '');
+  const ohne = kern.replace('    for (const f of _EINLASS_SELBSTAUSKUNFT_VERWORFEN) delete markiert[f];\n', '');
   assert.notEqual(ohne, kern, 'Vorbedingung: die Zeile steht so im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ki-andock-rot-'));
   try {
@@ -224,12 +231,12 @@ test('[KI-Andock·Signatur] ein signierter Verweis mit nachträglich veränderte
   const [kopf, , sig] = echt.split('.');
   const verfaelscht = [kopf, b64url(Object.assign({}, VERWEIS, { modellHash: 'sha256:' + 'f'.repeat(64) })), sig].join('.');
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(JSON.stringify({ providerCredentialJws: k.providerCredentialJws, modulSignaturJws: verfaelscht }), d, k.opts);
+  const r = await V.modulEinlassenGeprueft(await buendel(V, k, verfaelscht), d, k.opts);
   assert.equal(r.angenommen, false);
   assert.equal((d.lokaleModelle || []).length, 0);
   // Rot-Beweis: dieselbe Kette mit der unveränderten Signatur nimmt an — es fiel also die Signatur, nicht die Kette.
   const d2 = V.leeresDepot();
-  const r2 = await V.modulEinlassenGeprueft(JSON.stringify({ providerCredentialJws: k.providerCredentialJws, modulSignaturJws: echt }), d2, k.opts);
+  const r2 = await V.modulEinlassenGeprueft(await buendel(V, k, echt), d2, k.opts);
   assert.equal(r2.angenommen, true, 'Grund: ' + r2.grund);
 });
 

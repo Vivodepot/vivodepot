@@ -1,6 +1,14 @@
 {
  "zweck": "Ausgabewege des Studios (Funktionen mit blobDownload). geschlossen: Standard und PDF, je Weg die Aufrufe, die sein Rumpf trägt. luecken: ohne Standard oder ohne PDF, je mit Grund; die Liste sinkt nur (tools/studio-ausgabewege-pruefen.js, angelegt 12.11.2026 mit Studio-Schritt 5).",
  "geschlossen": {
+  "modulAntragAusgeben": {
+   "standard": "Antragsdatei im Schema der Einreichung, dazu PDF mit der Datei als Anhang und QR-Code (29.11.2026)",
+   "pdf": true,
+   "ruft": [
+    "abholQr",
+    "studioStandardUndPdfAusgeben"
+   ]
+  },
   "vorlageSichern": {
    "standard": "nach Bereich der Felder: fhir-r4-questionnaire (health, advanceCare), sd-jwt-vc (identity), vcard-4.0 (people); sonst das Vorlagenformat (S-4)",
    "pdf": true,
@@ -59,6 +67,50 @@
    "pdf": true,
    "ruft": [
     "modulCodeSystemAusgeben"
+   ]
+  },
+  "anfrageAushangPdf": {
+   "standard": "Anfrage als JWS (RFC 7515) in der kompakten Form, als QR-Serie nach ISO/IEC 18004; die Anfragedatei reist als Anhang",
+   "pdf": true,
+   "ruft": [
+    "studioPdfBauen"
+   ]
+  },
+  "antwortAlsDateiSpeichern": {
+   "standard": "fhir-r4-questionnaireresponse; an derselben Karte (antwortKarte) gibt antwortAlsPdfSpeichern das PDF und „Als QR zeigen“ (antwortQrZeigen) die QR-Serie aus",
+   "pdf": true,
+   "ruft": [
+    "_antwortQrText"
+   ]
+  },
+  "antwortAlsPdfSpeichern": {
+   "standard": "fhir-r4-questionnaireresponse als Anhang (Data); an derselben Karte (antwortKarte) „Als QR zeigen“ (antwortQrZeigen)",
+   "pdf": true,
+   "ruft": [
+    "_antwortQrText",
+    "studioPdfBauen"
+   ]
+  },
+  "uebernahmeModulSpeichern": {
+   "standard": "Auslieferungsbündel aus JWS Compact Serialization (RFC 7515, Mai 2015) mit EdDSA/Ed25519 (RFC 8037, Januar 2017), byte-gleich mit dem Bündel des Issuers; PDF: „Zertifikat als PDF“ (uebernahmePdf über studioStandardUndPdfAusgeben, die Bündeldatei als Anhang), QR-Code: uebernahmeQr (30.11.2026)",
+   "pdf": true,
+   "ruft": [
+    "uebernahmeBuendelDatei"
+   ]
+  },
+  "uebernahmeQr": {
+   "standard": "QR-Code (ISO/IEC 18004:2015) mit den Prüfdaten des Bündels, SHA-256 (FIPS 180-4) über die Bündeldatei; Maschine: das Bündel (uebernahmeModulSpeichern), PDF: „Zertifikat als PDF“ (uebernahmePdf) (30.11.2026)",
+   "pdf": true,
+   "ruft": [
+    "uebernahmePruefdaten",
+    "qrcode"
+   ]
+  },
+  "studioLinkAblegenStarten": {
+   "standard": "SMART Health Links (HL7 SHC&L IG 1.0.0): das signierte Bündel als FHIR Binary im JWE (RFC 7516, dir/A256GCM), Link mit Abholseite und QR (U2-ADR-183, Nachtrag 30.11.2026); an derselben Ausgabe-Reihe in Schritt 3 gibt „Zertifikat als PDF“ das PDF aus",
+   "pdf": true,
+   "ruft": [
+    "auszugLinkTeile"
    ]
   }
  },

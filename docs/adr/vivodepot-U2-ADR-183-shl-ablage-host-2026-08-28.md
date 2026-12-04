@@ -207,6 +207,51 @@ Rot-Beweis), `tests/shl-abholseite.test.js` [Auftrag] und der Tor-Wächter des K
 `postMessage` im Kern; G3: jede Empfangsstelle steht auf der Liste und prüft Fenster und Herkunft). Die neuen Krypto-Aufrufe
 stehen benannt in `tools/krypto-aufrufer-grundlinie.json`.
 
+## Nachtrag (02.11.2026) — Freigabe zurücknehmen, solange die Stelle noch nicht abgerufen hat
+
+Bis hier verfiel eine Freigabe nur beim ersten Abruf oder nach der Frist. Die Bürgerin konnte sie vorher nicht
+zurückziehen. Neu gibt die Ablage-Seite nach dem Hochladen einen **Rückgabe-Text** aus statt der bloßen Adresse:
+`vdablage1.<Adresse, base64url>.<Lösch-Code, base64url>`. Der Lösch-Code sind 32 Zufallsbytes (43 Zeichen); der Host
+speichert nur seinen SHA-256-Wert.
+
+**Im Kern** (`ablageRueckgabeLesen`, `shlLinkAusRueckgabe`): Die Adresse im Rückgabe-Text prüft weiter
+`shlAblageUrlPruefen`. Der Lösch-Code geht **nie** in den `shlink:/`; er steht nur am Übergabe-Eintrag der Bürgerin
+(U2-ADR-120, Nachtrag 02.11.2026). Eine bloße Adresse geht wie bisher und ergibt keinen Lösch-Code.
+
+**Die Grenze oben bleibt:** Der Kern ruft den Host nicht. „Freigabe zurücknehmen" ist ein echter Link (Top-Level-Navigation)
+auf `MARKEN_ADRESSEN.shlZuruecknehmen`, der Lösch-Code steht im **Fragment** und geht damit in keine Anfrage. Die Seite
+des Hosts löscht die Datei, solange sie nicht abgerufen ist. Ist sie schon abgerufen, sagt die Seite das; die Stelle
+hat dann eine Kopie, und es bleibt der Widerruf (U2-ADR-120). Wer die Stelle ist, sieht dieselbe Antwort wie bei einem
+abgelaufenen Link.
+
+Die Host-Seite und ihr Endpunkt liegen wie die übrigen Host-Dateien nicht in diesem Repo. Solange der Host keinen
+Rückgabe-Text ausgibt, entsteht kein Lösch-Code und kein Knopf. Probe für den Kern: `tests/freigabe-zuruecknehmen.test.js`.
+
+## Nachtrag (30.11.2026) — das Studio legt ein signiertes Bündel über dieselbe Ablage ab, mit QR
+
+**Anlass:** Die Regel Maschine, PDF, QR gilt auch für das signierte Bündel einer Herausgeberin. Der QR eines Bündels führte zu keiner
+Datei, weil es keinen Ablageweg für das Studio gab. Die Ablage dieses ADR ist der bestehende Weg, ein neuer Server wird nicht gebaut.
+
+**Entscheidung:** Das Studio nutzt denselben Weg wie „Sicher weitergeben“ im Kern:
+- Das Bündel wird als FHIR `Binary` (`application/json`) in ein JWE (`dir`, `A256GCM`) verschlüsselt, mit einem frischen Schlüssel je Link.
+- Die Person lädt die `.jwe`-Datei von Hand auf die Ablage und trägt den Rückgabe-Text zurück ins Studio.
+- Daraus entstehen der `shlink:/` mit vorangestellter Abholseite und sein QR.
+- Das Studio verschlüsselt mit dem **Quelltext des Kerns**, wörtlich erzeugt in den Bereich `SHL-TEILE` (`tools/build-shl-teile.js`).
+  Es baut nichts nach. Ein Unterschied zum Kern ist rot (`--check`).
+- Die CSP des Studios bleibt bei `connect-src 'none'`: Das Studio ruft den Host nicht. Der Schlüssel steht nur im Link, nie in der Datei.
+- Der QR nimmt genau den SHL-Link der eigenen Abholseite bis 512 Zeichen an; alle anderen Adressen bleiben bei 300 Zeichen.
+- Die Abhol-Seite gibt ein Bündel als `vivodepot-modul-<Modultyp>-<Herkunft>.json` aus. Der Name ist nur Anzeige; geprüft wird erst
+  beim Einlass im Kern (U2-ADR-499).
+
+**Grenzen:**
+- Die Ablage nimmt je Datei höchstens 512 KB an (ihre Seite `upload.js`). Ein Bündel mit mehr als etwa 280 KB Modul, etwa ein
+  Sprachmodul, geht nicht durch; dann bleiben Datei und PDF. Ob die Grenze steigt, ist eine Frage an den Betrieb, keine Studioänderung.
+- Einmal abrufbar und spätestens nach 7 Tagen weg, wie jede Datei der Ablage.
+
+Standard: HL7 FHIR SMART Health Cards and Links IG 1.0.0 (STU 1), Health Links Specification (Viewer-URL mit `#`); JWE nach RFC 7516;
+FHIR R4 `Binary` (4.0.1). Proben: „[SHL·Studio·Quelle]“ bis „[SHL·Studio·Schritt 3]“, der QR-Rundlauf in
+`tests/mit-modul/studio-buendel-shl-qr-rundlauf.test.js`.
+
 ## Konformität
 
 ```konformitaet

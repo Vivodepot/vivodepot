@@ -6,7 +6,7 @@
    führt. „Entfernen“ fragt nach und nimmt genau einen Eintrag heraus. Am Handy läuft nichts über den Rand.
    Rot-Beweis: vor dem Einlesen gibt es weder den Abschnitt noch die Zeile; nach dem Entfernen beider Einträge sind beide fort. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, inLeisteKlicken } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, inLeisteKlicken } = require('./helpers');
 
 const PNG_1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -76,15 +76,15 @@ for (const breite of [1280, 375]) {
     await zeile.locator('[data-uebersicht-zuordnen]').click();
     await expect(page.locator('#content [data-ansicht="einlesen"]')).toBeVisible();
 
-    // Entfernen fragt nach und nimmt genau einen Eintrag heraus
+    // Entfernen fragt nach (zweiter Knopf in Warnfarbe, Hauptknopf ist „Abbrechen“) und nimmt genau einen Eintrag heraus
     await page.locator('[data-posteingang-entfernen]').first().click();
-    await page.locator('#m-ok').click();
+    await page.locator('#m-zweit').click();
     await expect(page.locator('[data-posteingang-eintrag]')).toHaveCount(1);
     await expect(page.locator('[data-posteingang-marke]')).toHaveText(/1/);
 
     // Rot-Beweis hinten: ist auch der zweite fort, verschwinden Abschnitt und Zeile
     await page.locator('[data-posteingang-entfernen]').first().click();
-    await page.locator('#m-ok').click();
+    await page.locator('#m-zweit').click();
     await expect(page.locator('[data-einlesen-posteingang]')).toHaveCount(0);
     await zurUebersicht(page);
     await expect(page.locator('[data-uebersicht-posteingang]')).toHaveCount(0);

@@ -1,0 +1,80 @@
+{
+  "hinweis": "Zielstandards des Feldregisters, gelesen von tools/lib/feldregister-seiten.js. Jeder Eintrag erscheint auf den Seiten als Kachel, als Spalte der Bereichstabelle und als Zeile jeder Eintragsseite, auch ohne Zuordnung (dann „noch nicht erfasst“). Zuordnungen gehen nur für die Einträge mit \"zuordnungenVeroeffentlicht\": true hinaus; die übrigen Plätze sind leer. Ein neuer Standard oder eine neue Rechtsraum-Fassung ist ein neuer Eintrag hier; der Kern bleibt unberührt. Je Eintrag: datensatz (wie in bereiche/bezuege.json), kurz, name, herausgeber, fassung, quelle.",
+  "standards": [
+    {
+      "datensatz": "pid-eudi-wallet",
+      "kurz": "PID",
+      "name": { "de": "PID der EUDI-Wallet", "en": "PID of the EUDI Wallet" },
+      "herausgeber": { "de": "Europäische Kommission", "en": "European Commission" },
+      "fassung": { "de": "DVO (EU) 2024/2977 i. d. F. der DVO (EU) 2026/1731, Anhang", "en": "Implementing Regulation (EU) 2024/2977 as amended by (EU) 2026/1731, Annex" },
+      "quelle": "https://eur-lex.europa.eu/eli/reg_impl/2024/2977/oj"
+    },
+    {
+      "datensatz": "hl7-fhir-r4-basisprofil-de",
+      "kurz": "FHIR",
+      "name": { "de": "HL7 FHIR R4 mit Basisprofil DE", "en": "HL7 FHIR R4 with German base profiles" },
+      "herausgeber": { "de": "HL7 International; Basisprofil: HL7 Deutschland", "en": "HL7 International; base profiles: HL7 Germany" },
+      "fassung": { "de": "FHIR R4 (4.0.1), Basisprofil DE 1.6.0", "en": "FHIR R4 (4.0.1), German base profiles 1.6.0" },
+      "quelle": "https://hl7.org/fhir/R4/"
+    },
+    {
+      "datensatz": "ehds-eehrxf",
+      "kurz": "EHDS",
+      "name": { "de": "EHDS, Europäisches Austauschformat für EHR", "en": "EHDS, European electronic health record exchange format" },
+      "herausgeber": { "de": "Europäische Union", "en": "European Union" },
+      "fassung": { "de": "Verordnung (EU) 2025/327, Art. 15; Durchführungsrechtsakt noch nicht erlassen (Frist 26.03.2027)", "en": "Regulation (EU) 2025/327, Art. 15; implementing act not yet adopted (due by 26 March 2027)" },
+      "quelle": "https://eur-lex.europa.eu/eli/reg/2025/327/oj"
+    },
+    {
+      "datensatz": "semic-core-vocabularies",
+      "zuordnungenVeroeffentlicht": true,
+      "kurz": "SEMIC",
+      "name": { "de": "SEMIC Core Vocabularies", "en": "SEMIC Core Vocabularies" },
+      "herausgeber": { "de": "Europäische Kommission (SEMIC)", "en": "European Commission (SEMIC)" },
+      "fassung": { "de": "Fassung je Zuordnung angegeben", "en": "version given per mapping" },
+      "umfang": { "de": "Core Person, Core Business, Core Location, Core Public Organisation, Anwendungsprofil CPSV-AP", "en": "Core Person, Core Business, Core Location, Core Public Organisation, application profile CPSV-AP" },
+      "quelle": "https://github.com/SEMICeu"
+    },
+    {
+      "datensatz": "fim-baukasten",
+      "kurz": "FIM",
+      "name": { "de": "FIM-Baukasten Datenfelder", "en": "FIM building blocks, data fields" },
+      "herausgeber": { "de": "FITKO (Föderale IT-Kooperation)", "en": "FITKO (Federal IT Cooperation, Germany)" },
+      "fassung": { "de": "Fassung je Datenfeld im FIM-Portal", "en": "version per data field in the FIM portal" },
+      "umfang": { "de": "Föderales Informationsmanagement", "en": "Federal Information Management (Germany)" },
+      "quelle": "https://fimportal.de/"
+    },
+    {
+      "datensatz": "xoev-kernkomponenten",
+      "kurz": "XÖV",
+      "name": { "de": "XÖV-Kernkomponenten", "en": "XÖV core components" },
+      "herausgeber": { "de": "KoSIT (Koordinierungsstelle für IT-Standards)", "en": "KoSIT (Coordination Office for IT Standards, Germany)" },
+      "fassung": { "de": "Fassung je Zuordnung angegeben", "en": "version given per mapping" },
+      "quelle": "https://www.xoev.de/"
+    },
+    {
+      "datensatz": "elm-europass",
+      "kurz": "ELM",
+      "name": { "de": "European Learning Model (Europass)", "en": "European Learning Model (Europass)" },
+      "herausgeber": { "de": "Europäische Kommission", "en": "European Commission" },
+      "fassung": { "de": "Fassung je Zuordnung angegeben", "en": "version given per mapping" },
+      "quelle": "https://europa.eu/europass/elm-browser/"
+    },
+    {
+      "datensatz": "vcard-4",
+      "kurz": "vCard",
+      "name": { "de": "vCard 4.0", "en": "vCard 4.0" },
+      "herausgeber": { "de": "IETF", "en": "IETF" },
+      "fassung": { "de": "RFC 6350", "en": "RFC 6350" },
+      "quelle": "https://www.rfc-editor.org/rfc/rfc6350"
+    },
+    {
+      "datensatz": "openid-connect-claims",
+      "kurz": "OIDC",
+      "name": { "de": "OpenID Connect Standard Claims", "en": "OpenID Connect Standard Claims" },
+      "herausgeber": { "de": "OpenID Foundation", "en": "OpenID Foundation" },
+      "fassung": { "de": "OpenID Connect Core 1.0, Abschnitt 5.1", "en": "OpenID Connect Core 1.0, section 5.1" },
+      "quelle": "https://openid.net/specs/openid-connect-core-1_0.html"
+    }
+  ]
+}

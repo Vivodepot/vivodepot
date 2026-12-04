@@ -226,6 +226,19 @@ test.describe('Fläche statt Linien', () => {
     for (let e = leiste; e; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') leiste = e;
     const oben = leiste.getBoundingClientRect().top;
     let roller = null;
+    // 01.12.2026: Seit Bereichsseite Variante 1 (ab 768 px Liste und Inhaltsverzeichnis über dem Detail aus) steht das Feld über der
+    // Leiste; scrollTop kappt bei 0. Ein Abstandshalter oben im Roller schiebt es so weit, dass das Scrollen es unter die Leiste bringt.
+    const fehlt = Math.ceil(oben - el.getBoundingClientRect().bottom + 40);
+    if (fehlt > 0) {
+      let ziel = null;
+      for (let e = el.parentElement; e && !ziel; e = e.parentElement) if (/(auto|scroll)/.test(getComputedStyle(e).overflowY)) ziel = e;
+      ziel = ziel || document.querySelector('#content');
+      const abstand = document.createElement('div'); abstand.setAttribute('data-probe-abstand', '');
+      abstand.style.cssText = 'height:' + Math.max(0, fehlt) + 'px;flex:none';
+      ziel.insertBefore(abstand, ziel.firstChild);
+      // Unten Platz, damit der Roller die letzten Pixel auch scrollen kann, wenn der Inhalt kurz ist; die Lage des Felds ändert er nicht.
+      const unten = abstand.cloneNode(); unten.style.height = innerHeight + 'px'; ziel.appendChild(unten);
+    }
     for (let e = el.parentElement; e && !roller; e = e.parentElement) if (e.scrollHeight > e.clientHeight && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) roller = e;
     (roller || document.scrollingElement).scrollTop += Math.ceil(el.getBoundingClientRect().bottom - oben) - 1;
     return { leisteOben: oben, unterkante: el.getBoundingClientRect().bottom, inhalt: !!leiste.closest('#content') };

@@ -122,8 +122,10 @@ test('[Lese-App·Geltung·Gegenprobe] trägt die Geltung das Modul und nennt es 
 test('[Lese-App·Geltung·Rot-Beweis] eine Lese-App, die die Stufe wieder allein aus dem Zertifikat nimmt, gibt die Prüfer-Stufe ohne passende Geltung', async () => {
   const html = fs.readFileSync(LESEN_PATH, 'utf8');
   const neu = '_pruefstufeFuerModul(certRes, tv.nutzlast, summen).stufe';
-  assert.equal(html.split(neu).length, 2, 'Vorbedingung: die Stelle steht genau einmal');
-  const alt = html.replace(neu, '_modulPruefstufeAusZertifikat(certRes)');
+  // Seit dem Vor-Depot-Bündel (31.10.2026) prüft die Lese-App Sprachmodule an zwei Stellen: aus der Datei und vor dem
+  // Entschlüsseln. Der Rot-Beweis nimmt die Geltung an jeder Stelle heraus, nicht nur an der ersten.
+  assert.ok(html.split(neu).length >= 2, 'Vorbedingung: die Stelle steht mindestens einmal');
+  const alt = html.replaceAll(neu, '_modulPruefstufeAusZertifikat(certRes)');
   for (const [was, geltung] of NICHT_PASSEND) {
     assert.equal(await stufeLesen(await buendel(geltung), alt), 'extern-geprueft:pruefer', was);
   }

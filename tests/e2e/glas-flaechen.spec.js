@@ -25,7 +25,7 @@ async function mitDialog(page) {
 
 test('[Glas] Kopf, Leiste, Dialog und Abdunklung sind Glas, tags und nachts', async ({ page }) => {
   await h.oeffneApp(page);
-  await h.depotAnlegen(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
+  await h.depotAnlegenSchnell(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
   // Das Profil bestimmt die Erwartung: mit Glas Deckkraft < 1 und backdrop-filter, ohne Glas (--dialog-deckkraft 1, Dummy 15.11.2026) deckend und ohne Filter.
   const glas = await h.profilTraegtGlas(page);
   await mitDialog(page);
@@ -48,7 +48,7 @@ test('[Glas] Kopf, Leiste, Dialog und Abdunklung sind Glas, tags und nachts', as
 
 test('[Glas·Rückfall] mit „Transparenz reduzieren“ und im Hochkontrast sind die Flächen deckend', async ({ page, context }) => {
   await h.oeffneApp(page);
-  await h.depotAnlegen(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
+  await h.depotAnlegenSchnell(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
   const cdp = await context.newCDPSession(page);
   await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] });
   let w = await wirkt(page);
@@ -61,7 +61,7 @@ test('[Glas·Rückfall] mit „Transparenz reduzieren“ und im Hochkontrast sin
 
 test('[Glas·Rot-Beweis] eine spezifischere deckende Regel wird gefunden', async ({ page }) => {
   await h.oeffneApp(page);
-  await h.depotAnlegen(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
+  await h.depotAnlegenSchnell(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
   await page.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync('html body #app .topbar.topbar { background: #f6f5f1; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; });
   const w = await wirkt(page);
   expect(w['.topbar'].alpha).toBe(1);

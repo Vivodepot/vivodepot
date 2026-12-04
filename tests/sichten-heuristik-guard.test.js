@@ -48,6 +48,8 @@ const AUSGESCHLOSSENE_FEHLALARME = [
   // EINMAL-HINWEISE-OHNE-SICHT-ERFASSUNG; Abnahme: die sieben in WEITERE_SICHTEN_NAMENTLICH, dieser Eintrag weg.
   'klartextBindungHinweisZeigen', 'abWerkErsetztHinweisZeigen', 'erweiterungenWahlZeigen',
   'migrationsHinweisZeigen', 'akteurBootstrapFehlerHinweisZeigen', 'notfallblattAnbieten', 'neuereFassungHinweisZeigen',
+  // Dazu (27.11.2026, Befund WHC-ANLEGEN-DATEI-OHNE-CODE): der Einmal-Hinweis „Ihre Datei enthält den Code noch nicht“, derselbe Grund.
+  'dateiOhneCodeHinweisVielleichtZeigen',
   // Orchestrator/Schließer/Navigation — Ziel ist ausschließlich eine schon gezählte Sicht:
   'betreteApp', 'geheZuZuhause', 'vorschauVerwerfenUndZuhause',   // schliesseAnlassAuswahl entfiel mit Zielbild 04
   'akutZurueck', 'angehoerigenBlattZurueck', 'booteEingang',

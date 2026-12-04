@@ -74,8 +74,9 @@ test('[U2-ADR-269] _instrumentTypLabel löst reale Instrument-Typen weiterhin au
     assert.equal(typeof label, 'string');
     assert.ok(label.length > 0);
   }
-  // Ein unbekannter Typ fällt weiterhin auf den rohen Code zurück (unverändertes Verhalten).
-  assert.equal(V._instrumentTypLabel('gibt-es-nicht'), 'gibt-es-nicht');
+  // Ein unbekannter Typ zeigt seit KENNUNG-RUECKFALL-BREITER den Sammelnamen, nie den rohen Code.
+  assert.equal(V._instrumentTypLabel('gibt-es-nicht'), V.STRINGS.anzeigeSammelVorsorge);
+  assert.notEqual(V._instrumentTypLabel('gibt-es-nicht'), 'gibt-es-nicht');
 });
 
 test('[U2-ADR-269·Rot] _instrumentTypLabel fragt die Rolle, nennt \'typ\' nicht mehr literal', () => {

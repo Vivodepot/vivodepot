@@ -10,6 +10,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
+const { hebeWert } = require('./helfer/texte-sachlich-heben.js');
 
 const PW = 'pw';
 const REF_FELD = { id: 'beleg', label: 'Beleg', typ: 'ref', entitaet: 'mappe' };
@@ -99,7 +100,8 @@ test('Profilfoto rendert über den ref:mappe-Pfad: Thumbnail (Bild) bzw. Picker 
 
 test('Bruch A: das Beschriftungs-Label fragt freundlich nach einem Namen', () => {
   const { V } = ladeKern();
-  assert.match(V.STRINGS.mappeBeschriftung, /nennen/i, 'Label ist die Nenn-Frage, nicht nur „Beschriftung"');
+  /* Texte sachlich (28.11.2026): die Nenn-Frage steht jetzt in Nennform; gehoben über das deklarierte Paar (tests/helfer/texte-sachlich-heben.js). */
+  assert.equal(V.STRINGS.mappeBeschriftung, hebeWert('Wie möchten Sie dieses Dokument nennen?'), 'Label ist die Nenn-Frage in der Fassung der Texte-Pflege, nicht nur „Beschriftung"');
 });
 
 test('Bruch B: Dokumente mit bereich === sektorId erscheinen als eigener Block im Sektor', async () => {

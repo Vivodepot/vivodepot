@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════
    Studio · Wagen S-D (10.11.2026): Hilfe ohne Zahl von Bereichen, Hilfe nach Sicht, Vorschau-Chip statt „Geprüft“
    (Umbauplan studio-umbauplan-vergleich-2026-11-10.md, Zeilen 20 und 23).
@@ -16,7 +17,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const HTML = fs.readFileSync(process.env.VD_STUDIO_HTML || path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(process.env.VD_STUDIO_HTML || path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 
 const ZAHL = /vierzehn|fourteen|\b14\s+(Kategorien|Bereiche|Sektoren|categories|areas|sectors)|zwölf eingebaute|twelve built-in/i;
 const FACH = /Trust-Authority|FHIR|Code-System|öffentliche[nrms]? Schlüssel|private[nrms]? Schlüssel/;

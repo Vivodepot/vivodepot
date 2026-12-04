@@ -1,0 +1,195 @@
+{
+  "resourceType": "Bundle",
+  "meta": {
+    "profile": [
+      "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr"
+    ]
+  },
+  "identifier": {
+    "system": "urn:ietf:rfc:3986",
+    "value": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000000"
+  },
+  "type": "document",
+  "timestamp": "2026-09-08T11:30:00+02:00",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000001",
+      "resource": {
+        "resourceType": "Composition",
+        "id": "3c9e51f4-b7a1-4d2e-9f00-000000000001",
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "34105-7",
+              "display": "Hospital Discharge summary"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000002"
+        },
+        "encounter": {
+          "reference": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000004"
+        },
+        "date": "2026-09-08T11:30:00+02:00",
+        "author": [
+          {
+            "reference": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000003"
+          }
+        ],
+        "title": "Beispiel-Entlassbericht",
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Beispiel: Bericht zur Entlassung von Testperson Beispiel (*14.03.1962). Person, Klinik und Inhalt sind erfunden.</p><p>Im Haus vom 03.09.2026 bis zum 08.09.2026 auf der Beispielstation B.</p></div>"
+        },
+        "section": [
+          {
+            "title": "Entlassdiagnose",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11535-2",
+                  "display": "Hospital discharge diagnosis note"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>J18.9 Pneumonie, nicht näher bezeichnet (Beispiel)</p></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000005"
+              }
+            ]
+          },
+          {
+            "title": "Behandlung im Krankenhaus",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8648-8",
+                  "display": "Hospital course note"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Beispiel: Fieber und Husten bei Ankunft. Antibiotika über fünf Tage, danach fieberfrei und nach Hause.</p></div>"
+            }
+          },
+          {
+            "title": "Empfehlungen",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "18776-5",
+                  "display": "Plan of care note"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Beispiel: Kontrolle in der Hausarztpraxis nach sieben Tagen.</p></div>"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000002",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "3c9e51f4-b7a1-4d2e-9f00-000000000002",
+        "identifier": [
+          {
+            "system": "urn:vivodepot:testperson",
+            "value": "synthetisch"
+          }
+        ],
+        "name": [
+          {
+            "family": "Beispiel",
+            "given": [
+              "Testperson"
+            ]
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1962-03-14"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000003",
+      "resource": {
+        "resourceType": "Organization",
+        "id": "3c9e51f4-b7a1-4d2e-9f00-000000000003",
+        "name": "Beispielklinik Nord, Innere Medizin"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000004",
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "3c9e51f4-b7a1-4d2e-9f00-000000000004",
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "IMP",
+          "display": "inpatient encounter"
+        },
+        "subject": {
+          "reference": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000002"
+        },
+        "period": {
+          "start": "2026-09-03",
+          "end": "2026-09-08"
+        },
+        "serviceProvider": {
+          "reference": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000003"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000005",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "3c9e51f4-b7a1-4d2e-9f00-000000000005",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "resolved"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+              "version": "2026",
+              "code": "J18.9",
+              "display": "Pneumonie, nicht näher bezeichnet"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:3c9e51f4-b7a1-4d2e-9f00-000000000002"
+        }
+      }
+    }
+  ]
+}

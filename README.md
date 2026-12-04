@@ -21,8 +21,10 @@ Für Bürgerinnen und Bürger ist Vivodepot Privat kostenlos.
 
 ## Funktionsweise
 
-- **Offline.** Die Depot-Datei liegt bei der Nutzerin, verschlüsselt. Kein Server hält sie, keine
-  Cloud sichert sie im Hintergrund.
+- **Offline.** Die Depot-Datei liegt bei der Nutzerin, verschlüsselt. Kein Server von Vivodepot hält
+  sie, keine Cloud sichert sie im Hintergrund. Wenn die Nutzerin die Datei weitergibt, verschickt oder
+  hochlädt, etwa in ihren eigenen Solid-Pod, bleibt die Datei verschlüsselt. Das gilt auch für die
+  Depot-Dateien, die sie daraus für ein Kind oder für ausgewählte Personen erzeugt.
 - **Ohne Konto.** Nichts steht zwischen der Nutzerin und ihrer Datei.
 - **Passwörter gehören in den Passwortmanager.** Vivodepot hält fest, wo sie liegen und wer Zugang hat.
 - **EUPL-1.2.** Offener Quelltext, europäisches Recht.
@@ -86,4 +88,4 @@ Contains content from the SNOMED CT Global Patient Set (GPS), © 2026 SNOMED Int
 
 ## Stand
 
-Fassung v1074.
+Fassung v1077.

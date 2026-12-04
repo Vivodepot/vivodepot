@@ -131,8 +131,8 @@ const WAEHRUNG_DIREKT = Object.freeze([
     beiNull: 'prüft nur die Form eines gesetzten regeln.waehrung; ohne Wert kein Befund, keine Ausgabe', probe: '[U2-ADR-480·Stufe 1·Rot-Beweis]' }),
   Object.freeze({ funktion: 'iso4217CodesImGebrauch', art: 'pruefung',
     beiNull: 'sammelt nur gesetzte Codes für den Abgleich; ohne Wert kein Eintrag, keine Ausgabe', probe: 'tests/iso4217-selbst-laden.test.js' }),
-  Object.freeze({ funktion: '_textsatzModuleAusDepotAnmelden', art: 'pruefung',
-    beiNull: 'Schutz-Wagen S4: entfernt regeln.waehrung eines nicht zugelassenen Moduls; ohne Wert nichts zu tun, keine Ausgabe',
+  Object.freeze({ funktion: '_waehrungNurAusSaat', art: 'pruefung',
+    beiNull: 'Schutz-Wagen S4: entfernt regeln.waehrung eines nicht zugelassenen Moduls (Fach und Mitschrift); ohne Wert nichts zu tun, keine Ausgabe',
     probe: 'tests/waehrung-nur-aus-saat.test.js' }),
 ]);
 const WAEHRUNG_DIREKT_LESEN = Object.freeze([

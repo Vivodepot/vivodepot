@@ -107,6 +107,7 @@ test('[SHL-Adresse·Oberfläche] der Host steht sichtbar da, bevor der Link ents
   assert.equal(fremd.kinder.length, 3, 'fremder Host: Satz, Hinweis, Knopf');
   // Der Dialog ruft die Bestätigung vor shlUriBauen.
   const kern = fs.readFileSync(path.join(WURZEL, 'vivodepot.html'), 'utf8');
-  const i = kern.indexOf('const vorab = shlAblageUrlPruefen(url);');
-  assert.ok(i > 0 && i < kern.indexOf('try { uri = shlUriBauen(Object.assign({}, teile, { weg: _shlWegGewaehlt(box) }), url); }', i), 'Bestätigung vor dem Bauen');
+  // Seit „Freigabe zurücknehmen“ (02.11.2026) liest der Dialog den Rückgabe-Text der Ablage; die Adresse prüft darin weiter shlAblageUrlPruefen.
+  const i = kern.indexOf('const vorab = ablageRueckgabeLesen(roh);');
+  assert.ok(i > 0 && i < kern.indexOf('try { link = shlLinkAusRueckgabe(Object.assign({}, teile, { weg: _shlWegGewaehlt(box) }), roh); }', i), 'Bestätigung vor dem Bauen');
 });

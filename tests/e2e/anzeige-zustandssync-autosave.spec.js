@@ -14,7 +14,7 @@
    Feld-zu-Feld-Wechsel verallgemeinern — dieselbe Fehlerklasse wie Befund 1, nur an jedem Feld
    statt nur am Sichern-Knopf). Diese Probe muss VOR und NACH der Reparatur grün bleiben. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 test('Befund 1 — Sichern-Knopf verliert den Klick nicht, wenn ein zweites Feld noch fokussiert ist', async ({ page }) => {
   // GEÄNDERT (Auftrag, 12.09.2026, Nachzug — nicht in der ursprünglichen 33er-Liste, aber
@@ -26,8 +26,8 @@ test('Befund 1 — Sichern-Knopf verliert den Klick nicht, wenn ein zweites Feld
   await oeffneApp(page);
   await depotAnlegen(page, { name: 'Sync Testerin' });
 
-  // Erster Blur (telefon → strasse) etabliert "1 ungespeicherte Änderung" + sichtbaren Knopf —
-  // genau der Ausgangszustand aus dem Bericht ("Kopfzeile vorher: 1 unsaved change").
+  // Erster Blur (telefon → strasse) etabliert "1 Änderung noch nicht gesichert" + sichtbaren Knopf —
+  // genau der Ausgangszustand aus dem Bericht ("Kopfzeile vorher: 1 unsaved change", heute „1 change not yet saved“).
   await page.locator('[data-edit="telephone"]').click();
   await page.keyboard.type('030 1234567');
   await page.locator('[data-edit="street"]').click();
@@ -48,7 +48,7 @@ test('Befund 1 — Sichern-Knopf verliert den Klick nicht, wenn ein zweites Feld
   await page.mouse.up();
 
   // Erwartung: der Klick zählt, das Depot wird gesichert (Pille erreicht "als Datei gesichert").
-  // Verschluckt der Klick (der Bug), bleibt die Pille bei "2 unsaved changes" hängen — genau das
+  // Verschluckt der Klick (der Bug), bleibt die Pille bei "2 changes not yet saved" hängen — genau das
   // vom Bericht gemessene Symptom.
   await expect(page.locator('#tb-save-status')).toHaveClass(/ist-gespeichert/, { timeout: 2000 });
 });

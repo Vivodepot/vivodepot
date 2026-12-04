@@ -107,7 +107,7 @@ test('[Unterlage·a] in der Bereich-Ansicht entfernt: die Liste ist sofort neu g
   assert.ok(inhalt(document).includes('data-mappe-id="' + id + '"'), 'Vorbedingung: die Zeile steht im Bereich');
   V.__zusatz.flowMappeEntfernen(id);
   assert.ok(modal(document).includes(V.STRINGS.mappeEntfernenFrage), 'die Rückfrage steht da');
-  document.getElementById('m-ok').onclick();
+  document.getElementById('m-zweit').onclick();
   assert.equal(V.getViewState().aktiveAnsicht, 'sektor');
   assert.equal(V.mappeEintrag(id), null, 'der Eintrag ist entfernt');
   assert.ok(!inhalt(document).includes('data-mappe-id="' + id + '"'), 'ROT ohne Fix: die Zeile blieb in der Bereich-Ansicht stehen');
@@ -126,7 +126,7 @@ test('[Unterlage·a] in der Mappe-Ansicht zeichnet das Entfernen weiter die Mapp
   V.oeffneMappe();
   assert.ok(inhalt(document).includes('data-mappe-id="' + id + '"'));
   V.__zusatz.flowMappeEntfernen(id);
-  document.getElementById('m-ok').onclick();
+  document.getElementById('m-zweit').onclick();
   assert.equal(V.getViewState().aktiveAnsicht, 'mappe');
   assert.ok(!inhalt(document).includes('data-mappe-id="' + id + '"'));
 });
@@ -142,9 +142,10 @@ test('[Unterlage·b] jede Zeile von mappeListeHTML trägt „Entfernen“; der K
     assert.ok(html.includes('data-mappe-zeile-entfernen="' + id + '">' + V.STRINGS.mappeEntfernenKnopf + '</button>'),
       'ROT ohne Fix: die Zeile ' + id + ' trägt keinen Entfernen-Knopf');
   }
-  // Der Bereich zeigt dieselbe Liste mit Knopf.
+  // Seit Wagen D2 (30.11.2026, Tafel 9) zeigt der Bereich die Kachelreihe „Dokumente in diesem Bereich“ statt der Mappe-Liste; die
+  // Kachel trägt data-mappe-id und öffnet dieselbe Vorschau, die „Entfernen“ trägt (unten: der Zeilenklick öffnet die Vorschau).
   V.oeffneSektor('identity');
-  assert.ok(inhalt(document).includes('data-mappe-zeile-entfernen="' + a + '"'), 'auch im Bereich unter „Dokumente in diesem Bereich“');
+  assert.ok(inhalt(document).includes('data-mappe-id="' + a + '"'), 'die Datei steht im Bereich als Kachel unter „Dokumente in diesem Bereich“');
   // Verdrahtung: Zeile → Vorschau, Knopf → Rückfrage, ohne den Zeilenklick.
   const host = behaelter(html);
   V.__zusatz.verdrahteMappeListe(host);
@@ -157,7 +158,7 @@ test('[Unterlage·b] jede Zeile von mappeListeHTML trägt „Entfernen“; der K
   knopfA.onclick({ stopPropagation: () => { gestoppt = true; } });
   assert.ok(gestoppt, 'der Knopf hält den Klick von der Zeile fern');
   assert.ok(modal(document).includes(V.STRINGS.mappeEntfernenFrage), 'der Knopf öffnet dieselbe Rückfrage wie die Vorschau');
-  document.getElementById('m-ok').onclick();
+  document.getElementById('m-zweit').onclick();
   assert.equal(V.mappeEintrag(a), null);
   assert.ok(V.mappeEintrag(b), 'nur der gewählte Eintrag ist entfernt');
   zeilen.find((z) => z.wert === b).onclick();
@@ -276,7 +277,7 @@ test('[Unterlage·Rot-Beweis·1] ohne Neuzeichnen nach dem Entfernen bleibt die 
     const id = V.mappeEintragHinzufuegen({ beschriftung: 'Versehen', bereich: 'identity', mime: 'application/pdf' });
     V.oeffneSektor('identity');
     V.__zusatz.flowMappeEntfernen(id);
-    document.getElementById('m-ok').onclick();
+    document.getElementById('m-zweit').onclick();
     assert.equal(V.mappeEintrag(id), null, 'die Daten sind entfernt …');
     assert.ok(inhalt(document).includes('data-mappe-id="' + id + '"'), '… die Zeile steht aber noch da: der Befund');
   }));

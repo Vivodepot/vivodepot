@@ -5,7 +5,8 @@
      3. das Kurzdatum stand fest als tt.mm.jj, obwohl das Modul eine eigene Datumsregel trägt;
      4. ein Standarddokument zeigte seinen gespeicherten deutschen Katalognamen statt des Namens in der Anzeigesprache.
    Ein umbenanntes Dokument bleibt, wie die Person es genannt hat. Die deutsche Gegenprobe hält fest, dass Deutsch
-   unverändert bleibt (Monat deutsch, Datum tt.mm.jj). */
+   unverändert bleibt (Monat deutsch). Seit M-DATUM-EN-FUSS (04.11.2026) steht das Kurzdatum in DE als tt.mm.jjjj, wie Fuß
+   und Feldwerte (tests/datum-eine-regel-je-sprache.test.js). */
 const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);   // nur-privat: s. tests/helfer/nur-privat.js
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -55,10 +56,10 @@ test('[B03] EN-Prüftermine: Titel „Review dates“, kein deutscher Monat, kei
   assert.ok(html.includes(V.escapeHTML(UMBENANNT)), 'ein umbenanntes Dokument bleibt, wie es heißt');
 });
 
-test('[B03·Gegenprobe] DE-Prüftermine bleiben, wie sie sind: deutscher Monat, tt.mm.jj, Katalogname', () => {
+test('[B03·Gegenprobe] DE-Prüftermine: deutscher Monat, tt.mm.jjjj wie Fuß und Feldwerte, Katalogname', () => {
   const { kat, html } = pruefterminSicht('privat-de');
   assert.ok(/Oktober 2027/.test(html), 'deutscher Monat');
-  assert.ok(/\b01\.10\.26\b/.test(html), 'deutsches Kurzdatum tt.mm.jj');
+  assert.ok(/\b01\.10\.2026\b/.test(html), 'deutsches Kurzdatum tt.mm.jjjj');
   assert.ok(html.includes(kat.name), 'deutscher Katalogname');
   assert.ok(html.includes(UMBENANNT), 'umbenanntes Dokument');
 });

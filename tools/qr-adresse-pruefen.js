@@ -53,6 +53,9 @@ const STELLEN = Object.freeze([
     inhalt: 'dieselbe kurze Adresse, als Bild für den Aushang mit der Adresse als Text im Bild' }),
   Object.freeze({ datei: 'vivodepot-studio.html', funktion: 'kurzlinkQrDataUrl', sorte: 'adresse', host: 'stelle', anzeige: 'anfrageQrTeilAnhaengen', bild: 'kurzlinkAushangBild',
     inhalt: 'kurze https-Adresse der Stelle (eigener Webspace oder MARKEN_ADRESSEN.anfrageAblage)' }),
+  Object.freeze({ datei: 'vivodepot-studio.html', funktion: '_anfrageQrTeilCode', sorte: 'keine-adresse', inhalt: 'Datenrahmen eines Teils der QR-Serie der Anfrage (Zerleger des Kerns, Bereich QR-TEILE), die kompakte Form zeichengleich, ohne Webadresse' }),
+  Object.freeze({ datei: 'vivodepot-studio.html', funktion: 'uebernahmeQr', sorte: 'keine-adresse', inhalt: 'Prüfdaten eines übernommenen Moduls als Text (Modul, Fassung, Herausgeber, Prüf- und Gültigkeitsdatum, SHA-256 der Bündel-Datei), ohne Webadresse' }),
+  Object.freeze({ datei: 'vivodepot-lesen.html', funktion: '_antwortQrBildAdresse', sorte: 'keine-adresse', inhalt: 'Datenrahmen eines Teils der QR-Serie einer geöffneten Antwort (Zerleger des Kerns, Bereich QR-TEILE), der Datensatz zeichengleich, ohne Webadresse' }),
 ]);
 
 /* Alle Funktionsanfänge einer Datei, in Reihenfolge: `function name(` am Zeilenanfang (auch eingerückt, auch async). */

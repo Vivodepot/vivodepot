@@ -27,6 +27,7 @@ const { ladeLesen } = require('./load-lesen.js');
 test('[Zwilling] die heute eingetragenen Form-1/2/3-Paare weichen zwischen Kern und Lese-App nicht ab', () => {
   const { V: K } = ladeKern();
   const { V: L } = ladeLesen();
+  require('./helfer/deutsche-mitschrift.js').deutscheRegelnAnmelden(L);   // ladeKern() ist privat-de: dieselbe Datei, dieselben Regeln
   const fehler = [];
   for (const e of KONSTANTEN) vergleicheKonstante(K, L, e, fehler);
   for (const e of NULLSTELLIG) vergleicheNullstellig(K, L, e, fehler);

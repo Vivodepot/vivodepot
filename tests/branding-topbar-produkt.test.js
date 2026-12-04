@@ -120,7 +120,9 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-08-28T09:00:00Z';
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+// Seit 29.11.2026 (Einlass nur geprüft) gehört der Vermerk der Proben-Signierstelle dazu (tests/helfer/modul-signiert-einlassen.js).
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
+const OPTS = Object.freeze(Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT }, SIGNIERSTELLE_OPTS));
 
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -141,7 +143,7 @@ async function signiertesBuendel(V, modul) {
   const anbieter = await wegwerfKeypair();
   const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/branding-topbar-probe', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  return { providerCredentialJws, modulSignaturJws };
+  return vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, SENTINEL_PRIVATE_JWK);
 }
 
 test('[U2-ADR-297·VDK-Integration] ein eingelassenes Vor-Depot-Branding-Bündel füllt nach vorDepotKonfigurationAnwenden auch die Kopfzeile', async () => {

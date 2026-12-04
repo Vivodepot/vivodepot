@@ -6,7 +6,7 @@
    trägt den Fokus und ist sichtbar markiert. Geprüft bei 390 px und am Desktop.
    ═══════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, schubfachOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, schubfachOeffnen } = require('./helpers');
 
 for (const [name, breite, hoehe] of [['390 px', 390, 844], ['Desktop 1280', 1280, 800]]) {
   test('ABN-B6: „im Bereich öffnen“ öffnet die Karte und setzt den Fokus ins Feld — ' + name, async ({ page }) => {

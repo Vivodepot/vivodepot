@@ -136,7 +136,7 @@ test('[259·PDF] der Dokument-Fuß trägt den Stand — in JEDEM PDF-Weg', async
     const fuss = V.pdfFussText(meta);
     assert.ok(fuss.includes(erwartet), 'Fuß ohne Stand-Angabe: ' + fuss);
     // U2-ADR-025/258 bleiben unberührt: Haftung und Herkunft stehen weiterhin verbatim im selben Fuß.
-    assert.ok(fuss.includes(V.STRINGS.dokFussHaftung), 'Haftungshinweis verbatim erhalten');
+    assert.ok(fuss.includes(V.STRINGS.datenFussHaftung), 'Haftungshinweis der Datenausgaben verbatim erhalten');
     assert.ok(fuss.includes(V.STRINGS.dokHerkunftFussTeilweise.replace('{n}', '2').replace('{m}', '1')),
       'die Herkunft aus U2-ADR-258 steht unverändert daneben, keine zweite Leitung verdrängt sie');
   }

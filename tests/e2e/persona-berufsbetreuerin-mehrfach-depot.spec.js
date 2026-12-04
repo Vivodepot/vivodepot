@@ -36,7 +36,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, setzeFeld, browserEd25519SchluesselpaarErzeugen, browserJwsSignieren, erweiterungenWaehlen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, setzeFeld, browserEd25519SchluesselpaarErzeugen, browserJwsSignieren } = require('./helpers');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./signiert-einlassen');
 
 const BETREUTE_A = {
   pw: 'betreute-anna-pw-741',
@@ -128,10 +129,9 @@ function alsTmpDatei(bytes, name) {
 // per Debug-Lauf an tests/e2e/uebergang-depot-a-nach-b.spec.js (identisches Muster: EIN Tab,
 // wechselnde Depots). Dieser Test will ausdrücklich den Inhalt der GEÖFFNETEN DATEI —
 // „Aus der Datei" (#m-zweit), falls der Dialog erscheint.
-// Die Wahl beim Öffnen (Schutz-Wagen) trägt ebenfalls #m-zweit („Ohne diese Erweiterungen öffnen“) — der Konflikt-Klick
-// darf sie nicht treffen, darum nur ein #m-zweit in einem Dialog ohne Wahl-Liste. `mitWahl`: die Datei bringt ein selbst
-// eingelassenes Modul mit, die Bürgerin wählt es.
-async function depotOeffnen(page, dateiPfad, pw, { mitWahl = false } = {}) {
+// Die frühere Wahl beim Öffnen trug ebenfalls #m-zweit; der Konflikt-Klick nimmt darum weiter nur ein #m-zweit in einem Dialog
+// ohne Wahl-Liste. Seit „Einlass nur signiert“ (30.11.2026) entfällt die Wahl.
+async function depotOeffnen(page, dateiPfad, pw) {
   await page.click('#w-datei');
   await page.setInputFiles('#co-datei', dateiPfad);
   await page.fill('#co-pw', pw);
@@ -140,7 +140,6 @@ async function depotOeffnen(page, dateiPfad, pw, { mitWahl = false } = {}) {
   const kamKonflikt = await konfliktDatei.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false);
   if (kamKonflikt) await konfliktDatei.click();
   await page.waitForSelector('#app.an', { state: 'attached' });
-  if (mitWahl) await erweiterungenWaehlen(page);
 }
 
 /* Dieselbe Anker→Ausgabestelle→Kunde-Kette wie tests/e2e/pilot-externe-herausgeberin-
@@ -180,10 +179,13 @@ async function bereichModulAndocken(page) {
     sprache: 'de', bereiche: { [BEREICH_ID]: { label: LABEL, icon: 'folder' } },
   };
   const modulSignaturJws = await page.evaluate(browserJwsSignieren, { payload: bereichModul, privJwk: kundeKp.privJwk });
+  // Einlass nur signiert (30.11.2026, U2-ADR-145/499): das Bündel trägt den Vermerk der Proben-Signierstelle, gezeichnet unter
+  // demselben Test-Anker (tests/e2e/signiert-einlassen.js); die opts nennen ihre Kennung.
+  const bundle = JSON.stringify(await vermerkAnhaengen({ providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws }, ankerKp.privJwk));
+  const signierstelleKennungen = SIGNIERSTELLE_OPTS.signierstelleKennungen.slice();
 
-  return page.evaluate(async ({ providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws, ankerJwk }) => {
-    const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws });
-    const einlass = await window.__vdOeffentlich.modulEinlassenGeprueft(bundle, window.__vdOeffentlich.ankerDaten(), { ankerJwk });
+  return page.evaluate(async ({ bundle, ankerJwk, signierstelleKennungen }) => {
+    const einlass = await window.__vdOeffentlich.modulEinlassenGeprueft(bundle, window.__vdOeffentlich.ankerDaten(), { ankerJwk, signierstelleKennungen });
     window.__vdOeffentlich._bereichsModuleAusDepotAnmelden(window.__vdOeffentlich.ankerDaten());
 
     return {
@@ -191,7 +193,7 @@ async function bereichModulAndocken(page) {
       grund: einlass.grund,
       anzahlBereichsModule: (window.__vdOeffentlich.ankerDaten().bereichsModule || []).length,
     };
-  }, { providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws, ankerJwk });
+  }, { bundle, ankerJwk, signierstelleKennungen }).then((r) => Object.assign(r, { probeOpts: { ankerJwk, signierstelleKennungen } }));
 }
 
 // Kern-Verschluss (19.09.2026): `data` bare lieferte hier `typeof data !== 'undefined'` seit der
@@ -234,10 +236,17 @@ test('[Persona·Berufsbetreuerin] zwei unabhängige Depots — kein Datenaustaus
 
   try {
     // ── Depot A wieder öffnen — NUR A-Werte, KEINE Spur von B ───────────────
-    await depotOeffnen(page, dateiA, BETREUTE_A.pw, { mitWahl: true });
+    await depotOeffnen(page, dateiA, BETREUTE_A.pw);
     await identitaetUndVorsorgePruefen(page, BETREUTE_A);
-
-    await page.evaluate(() => { window.__vdOeffentlich.renderSidebar(); });
+    // Einlass nur signiert (30.11.2026, U2-ADR-145/499): die Wahl beim Öffnen entfällt. Die Datei trägt das Modul weiter (kein
+    // Datenverlust); die ausgelieferte Anwendung kennt den Test-Anker nicht und lässt es nach dem Öffnen nicht wirken. Dieselbe
+    // Datei mit dem Test-Anker geladen zeigt den Bereich wieder (Muster tests/e2e/pro-modul-einlass-durchgang.spec.js).
+    expect(await bereichsModulAnzahl(page), 'das Modul liegt nach dem Öffnen noch in der Datei').toBe(1);
+    await page.evaluate(async ({ umschlag, pw, opts }) => {
+      await window.__vdOeffentlich.depotLaden(JSON.parse(window.__vdOeffentlich.magicStrippen(umschlag).json), pw, opts);   // die Datei beginnt mit der Kennung VIVODEPOT
+      window.__vdOeffentlich.renderSidebar();
+    }, { umschlag: bytesA1, pw: BETREUTE_A.pw, opts: modulErgebnis.probeOpts });
+    await identitaetUndVorsorgePruefen(page, BETREUTE_A);
     await expect(page.locator(`[data-sektor="${BEREICH_ID}"]`), 'Fremdmodul bleibt nach Sichern+Wiederöffnen in Depot A erhalten').toHaveCount(1);
     expect(await bereichsModulAnzahl(page)).toBe(1);
 

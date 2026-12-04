@@ -21,6 +21,10 @@ Per instrument you can give `wortlaut` (wording, or `null`), `formvorschriften`,
 and `zweck` (for example `gesundheitssorge`, `vermoegenssorge`, `nachlass`). The schema also
 describes `bauplan`; the app does not use it yet.
 
+Optional at module level: `regeln.datumsformat` (one of `TT.MM.JJJJ`, `JJJJ-MM-TT`, `MM/TT/JJJJ`,
+`TT/MM/JJJJ`): the date format for the wording of this legal system's documents, independent of the
+interface language. Without it, such dates are shown in ISO 8601.
+
 ## Rules the app enforces
 
 - **Known instruments** use the keys the app knows: `enduring-power-of-attorney`,

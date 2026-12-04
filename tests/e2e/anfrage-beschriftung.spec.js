@@ -7,7 +7,7 @@
    zugleich sein zugänglicher Name: das Feld ist über genau diesen Satz erreichbar, auf Deutsch und auf Englisch.
    ═════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, oeffneApp, depotAnlegen, inLeisteKlicken } = require('./helpers');
+const { KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, oeffneApp, depotAnlegenSchnell: depotAnlegen, inLeisteKlicken } = require('./helpers');
 
 const FAELLE = [
   { sprache: 'de', url: KERN_URL_PRIVAT_DE, satz: 'Link, Text oder Inhalt des QR-Codes der Anfrage' },

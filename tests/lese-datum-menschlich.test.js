@@ -29,6 +29,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { ladeKern } = require('./load-kern.js');
 const { ladeLesen } = require('./load-lesen.js');
+const { mitDeutscherMitschrift, deutscheRegelnAnmelden } = require('./helfer/deutsche-mitschrift.js');
 
 const DEPOT = () => ({
   schemaVersion: 40,
@@ -47,7 +48,7 @@ const DEPOT = () => ({
 
 function leseApp() {
   const Lr = ladeLesen(); const V = Lr.V || Lr;
-  V.setData(V._foldVollmachtenLesen(DEPOT()));
+  V.setData(V._foldVollmachtenLesen(mitDeutscherMitschrift(DEPOT())));   // eine Datei aus privat-de
   return V;
 }
 

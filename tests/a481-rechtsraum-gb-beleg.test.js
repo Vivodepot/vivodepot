@@ -19,6 +19,7 @@
    nur der wörtliche Beleg für GB, End-zu-Ende über den echten Dateiweg
    (`modulEinlassen`, nicht die interne Einbett-Funktion direkt) — genau der
    Weg, den ein Anbieter-Modul nähme. */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -29,7 +30,7 @@ function frisch() {
   return V;
 }
 
-test('[A481·Beleg] ein GB-Rechtsraum-Modul dockt über den echten Dateiweg an — kein Kern-Code geändert', () => {
+test('[A481·Beleg] ein GB-Rechtsraum-Modul dockt über den echten Dateiweg an — kein Kern-Code geändert', async () => {
   const V = frisch();
   const gbWortlaut = 'Lasting Power of Attorney — Property and Financial Affairs (Vereinigtes Königreich)';
   const rohText = JSON.stringify({
@@ -47,7 +48,7 @@ test('[A481·Beleg] ein GB-Rechtsraum-Modul dockt über den echten Dateiweg an �
   });
 
   const d = V.getData();
-  const ergebnis = V.modulEinlassen(rohText, d);
+  const ergebnis = (await einlassenSigniert(V, rohText, d));
   assert.equal(ergebnis.angenommen, true, 'GB-Modul wird angenommen: ' + ergebnis.grund);
   assert.equal(ergebnis.typ, 'rechtsraum');
   assert.equal(ergebnis.kennung, 'GB');
@@ -71,13 +72,13 @@ test('[A481·Beleg] ein GB-Rechtsraum-Modul dockt über den echten Dateiweg an �
     'der eingebaute Katalog wird durch das Andocken nicht verändert');
 });
 
-test('[A481·Rot-Beweis] ohne Boot-Registrierung bleibt der gelesene Wortlaut leer — der Test prüft also wirklich den Andock-Weg', () => {
+test('[A481·Rot-Beweis] ohne Boot-Registrierung bleibt der gelesene Wortlaut leer — der Test prüft also wirklich den Andock-Weg', async () => {
   const V = frisch();
   const d = V.getData();
-  V.modulEinlassen(JSON.stringify({
+  (await einlassenSigniert(V, JSON.stringify({
     modulTyp: 'rechtsraum', rechtsraum: 'GB', sprache: 'en', moduleVersion: 1,
     typen: { 'enduring-power-of-attorney': { katalogVersion: 1, wortlaut: 'GB-Text' } },
-  }), d);
+  }), d));
   V.setData(d);
   /* Absichtlich KEIN `_rechtsraumModuleAusDepotAnmelden` gerufen. */
   assert.equal(V._rechtsraumKatalogLesen('enduring-power-of-attorney', 'GB', 'wortlaut'), undefined,

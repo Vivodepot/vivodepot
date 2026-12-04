@@ -11,12 +11,13 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 
 const ANKER_PRIV = Object.freeze({
   kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
   d: '-XFGcY2Rd9PBxjiBwWXGsOdiSGj5Vf1L90l09_FW4NE', x: 'kmz5gD4oi4pZe0CdR7FhXahRnjZqrAkKCe0VNskNf60', key_ops: ['sign'], ext: true,
 });
-const OPTS = Object.freeze({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: ANKER_PRIV.x }), jetzt: '2026-08-23T12:00:00Z' });
+const OPTS = Object.freeze({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: ANKER_PRIV.x }), jetzt: '2026-08-23T12:00:00Z', ...SIGNIERSTELLE_OPTS });
 const HAFTUNG = 'strings:dokFussHaftung.text';
 const QUELLCODE = 'strings:fussQuellcode.text';
 
@@ -48,7 +49,7 @@ async function eingelassen(V, nutzlast) {
   const providerCredentialJws = await signieren(V, zert('institution/hebammen-probe', anbieter.pub), ANKER_PRIV);
   const modulSignaturJws = await signieren(V, nutzlast, anbieter.priv);
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(JSON.stringify({ providerCredentialJws, modulSignaturJws }), d, OPTS);
+  const r = await V.modulEinlassenGeprueft(JSON.stringify(await vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, ANKER_PRIV)), d, OPTS);
   assert.equal(r.angenommen, true, 'Vorbedingung: das signierte Modul wird eingelassen — ' + r.grund);
   return d;
 }

@@ -10,6 +10,7 @@
    Gebaut ist die FORM, nicht der Inhalt: je Werkzeug EIN gehobener Text, der
    den Weg beweist. Das Heben der übrigen ist das Heben in Tranchen.
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -19,7 +20,7 @@ const { ladeIssuer } = require('./load-issuer.js');
 
 /* ══ 1 · Kern ══════════════════════════════════════════════════════════════ */
 
-test('[Glied 10·Rot 1/4] Kern: ein Modul ersetzt genau einen Text, und der Kern zeigt ihn', () => {
+test('[Glied 10·Rot 1/4] Kern: ein Modul ersetzt genau einen Text, und der Kern zeigt ihn', async () => {
   const { V } = ladeKern();
   V.setData(V.leeresDepot());
   const kennung = Object.keys(V.TEXTSATZ_DE_QUELLE.texte).find(k => k.startsWith('strings:'));
@@ -28,8 +29,8 @@ test('[Glied 10·Rot 1/4] Kern: ein Modul ersetzt genau einen Text, und der Kern
   const eingebaut = V.STRINGS[schluessel];
   assert.ok(eingebaut, 'Vorbedingung: er ist über die Tabelle sichtbar');
 
-  const r = V.modulEinlassen(JSON.stringify({ modulTyp: 'textsatz', sprache: 'fr', moduleVersion: 1,
-    texte: { [kennung]: 'UN TEXTE DE MODULE' } }));
+  const r = (await einlassenSigniert(V, JSON.stringify({ modulTyp: 'textsatz', sprache: 'fr', moduleVersion: 1,
+    texte: { [kennung]: 'UN TEXTE DE MODULE' } })));
   assert.equal(r.angenommen, true, r.grund || '');
   // Der Kern wählt die Sprache über `data.textsprache` — ein Wert IM Depot, nicht die
   // Reihenfolge der Anmeldung. Ohne ihn bleibt der eingebaute Satz gültig, und genau das

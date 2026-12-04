@@ -33,6 +33,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
 
 function kern() { return ladeKern(); }
 
@@ -44,7 +45,7 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-09-19T09:00:00Z';
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+const OPTS = Object.freeze(Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT }, SIGNIERSTELLE_OPTS));
 const FREMDMARKE_NAME = 'Test-Institut Fremdmarke';
 
 async function wegwerfKeypair() {
@@ -65,7 +66,8 @@ async function fremdmarkenBuendel(V) {
   const modul = { modulTyp: 'branding', moduleVersion: 1, herkunft: 'test-institut-fremdmarke', name: FREMDMARKE_NAME, farbePrimaer: '#8b1a2b' };
   const providerCredentialJws = await signieren(V, cert, SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  return { providerCredentialJws, modulSignaturJws };
+  // Einlass nur geprüft (29.11.2026): die Fremdmarke wirkt nur mit dem Vermerk der Proben-Signierstelle unter demselben Test-Anker.
+  return vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, SENTINEL_PRIVATE_JWK);
 }
 
 // Sucht rekursiv nach dem ersten Feld-Objekt mit dieser `id` innerhalb einer Bereichs-

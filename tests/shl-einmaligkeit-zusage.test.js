@@ -186,6 +186,9 @@ const ZUSAGEN_EINMALIG = {
   'de-pro#hilfe:weitergeben-empfaengerin.abschnitt0': 'spricht nur von der voreingestellten Ablage und nennt „Nicht einmalig“ für jede andere',
   'en#hilfe:weitergeben-empfaengerin.abschnitt0': 'spricht nur von der voreingestellten Ablage und nennt „Not one-time“ für jede andere',
   'en-pro#hilfe:weitergeben-empfaengerin.abschnitt0': 'spricht nur von der voreingestellten Ablage und nennt „Not one-time“ für jede andere',
+  // 29.11.2026: Zitat aus der Urkunde des xShare Industry Label, Name der geprüften Yellow-Button-Funktion.
+  'en#strings:nachweisXshareSilber.text': 'nennt den Namen der geprüften Funktion aus der Urkunde („one-time share (provider)“), keine Zusage über eine Ablage',
+  'en-pro#strings:nachweisXshareSilber.text': 'nennt den Namen der geprüften Funktion aus der Urkunde („one-time share (provider)“), keine Zusage über eine Ablage',
 };
 // Code ohne Kommentare: Blockkommentare weg, Zeilenkommentare nur nach Leerraum oder am Zeilenanfang (https:// bleibt).
 function ohneKommentare(text) {

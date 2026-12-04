@@ -224,7 +224,7 @@ test('[Rot·Verweis] ohne Auflösung entsteht aus dem Verweis kein Chip', () => 
   assert.equal(v.length, 1);
 }));
 
-test('[Rot·Vermerk] ohne Vermerk ist der Verlust still', () => mitKopie([['if (!text) { ungelesen++; return null; }', 'if (!text) return null;']], async (k) => {
+test('[Rot·Vermerk] ohne Vermerk ist der Verlust still', () => mitKopie([['if (!text) { if (zaehler) zaehler.ungelesen(); return null; }', 'if (!text) return null;']], async (k) => {
   const v = [];
   k.V._fhirIpsFelder(bundle(MS({ medicationReference: { reference: 'Medication/fehlt' } })), v);
   assert.equal(v.length, 0);

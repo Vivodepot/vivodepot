@@ -11,6 +11,7 @@ const path = require('node:path');
 const W = path.join(__dirname, '..');
 const lies = (rel) => fs.readFileSync(path.join(W, rel), 'utf8');
 const STUDIO = lies('vivodepot-studio.html');
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 const tag = (html, id) => { const m = html.match(new RegExp('<input [^>]*id="' + id + '"[^>]*>')); assert.ok(m, 'kein Feld ' + id); return m[0]; };
 
 test('[DEMO-S1] die Rechtsform steht im Einreichen-Dialog dort, wo sie verlangt wird: sichtbar, als erforderlich gekennzeichnet', () => {
@@ -32,5 +33,5 @@ test('[DEMO-S3] Arbeitsfläche: die Bausteinliste steht als erste Spalte neben d
   assert.match(STUDIO, /\.bau-gitter \{ display: grid; grid-template-columns: 290px minmax\(0, 1fr\) 320px;/);
   const h = STUDIO.match(/#pal-liste \{[^}]*max-height: (\d+)px/);
   assert.ok(!h || Number(h[1]) >= 190, 'Bausteinliste zu niedrig: nur wenige Bausteine sichtbar');
-  assert.match(STUDIO, /data-en="Add with \+ or drag into the template\.">Mit \+ hinzufügen oder in die Vorlage ziehen\./);   // seit S-3: Vorlage statt Vorschau
+  assert.match(studioLesefassung(STUDIO), /data-en="Add with \+ or drag into the template\.">Mit \+ hinzufügen oder in die Vorlage ziehen\./);   // seit S-3: Vorlage statt Vorschau
 });

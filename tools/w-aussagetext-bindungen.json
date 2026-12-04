@@ -3,7 +3,9 @@
   "bindungen": {
     "strings:saveStatusAenderungEinzahl.text": "saveStatusModell",
     "strings:saveStatusAenderungMehrzahl.text": "saveStatusModell",
-    "strings:saveStatusKeineDatei.text": "saveStatusModell",
+    "strings:saveStatusKeineDatei.text": "saveStatusKeineDateiTexte",
+    "strings:saveStatusAenderungenNichtGesichert.text": "saveStatusKeineDateiTexte",
+    "strings:saveStatusZuletztAlsDatei.text": "saveStatusKeineDateiTexte",
     "strings:saveStatusInternAktuell.text": "saveStatusModell",
     "strings:saveStatusAlsDatei.text": "saveStatusModell",
     "strings:saveStatusFehlgeschlagen.text": "saveStatusModell",

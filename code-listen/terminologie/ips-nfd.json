@@ -16,7 +16,8 @@
     "_herkunft": "Titel der IPS-Sektionen (hl7.fhir.uv.ips#2.0.0, Composition-uv-ips).",
     "alerts": "Alerts",
     "schwangerschaft": "History of Pregnancy",
-    "advanceDirectives": "Advance Directives"
+    "advanceDirectives": "Advance Directives",
+    "immunizations": "Immunizations"
   },
   "advanceDirectives": {
     "_herkunft": "Abschnitt Advance Directives (U2-ADR-466): Profil consent-eu-eps (hl7.fhir.eu.eps#1.0.0-ballot), Consent.scope adr (THO consentscope), Consent.category acd (THO consentcategorycodes, R4-ValueSet consent-category), provision.actor.role AGNT (THO v3-RoleClass, R4-ValueSet security-role-type).",
@@ -32,6 +33,14 @@
     "rolle": {
       "system": "http://terminology.hl7.org/CodeSystem/v3-RoleClass",
       "code": "AGNT"
+    },
+    "instrumentKategorie": {
+      "_herkunft": "Zweite Consent.category je Instrument (IPS-VORSORGE-INSTRUMENT-UNCODIERT): LOINC, nur system und code, 86533-7 Patientenverfügung, 64298-3 Vollmacht, 75320-2 Vorsorge allgemein für Betreuungsverfügung und Widerspruch gegen die Notvertretung. Belegt über tx.fhir.org $lookup, LOINC 2.83, abgerufen 30.11.2026: 86533-7 „Patient Living Will“, 64298-3 „Power of Attorney“ (beide DOC.ONTOLOGY), 75320-2 „Advance directive“ (HL7.CCDA), alle ACTIVE; Anzeigename und Quelle in code-listen/loinc.json.",
+      "system": "http://loinc.org",
+      "enduring-power-of-attorney": "64298-3",
+      "living-will": "86533-7",
+      "custodianship-declaration": "75320-2",
+      "spousal-emergency-representation": "75320-2"
     }
   }
 }

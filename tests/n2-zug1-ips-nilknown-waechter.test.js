@@ -56,9 +56,9 @@ test('[N2·Zug1·Rotmachbarkeit] der alte Zustand (nilknown fest verdrahtet) fä
   const cp = require('node:child_process');
   const KERN = path.join(__dirname, '..', 'vivodepot.html');
   const src = fs.readFileSync(KERN, 'utf8');
-  const anker = "code: 'notasked', display: 'Not Asked' }], text: leerText };";
+  const anker = "code: 'notasked', display: anzeigeNichtGefragt }], text: leerText };";
   assert.ok(src.includes(anker), 'Anker der notasked-Verdrahtung gefunden (sonst umbenannt)');
-  const mutantSrc = src.replace(anker, "code: 'nilknown', display: 'Nil Known' }], text: leerText };");
+  const mutantSrc = src.replace(anker, "code: 'nilknown', display: anzeigeNichtGefragt }], text: leerText };");
   const mutantDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kern-n2-zug1-nilknown-mutant-'));
   const mutant = path.join(mutantDir, 'kern-n2-zug1-nilknown-mutant.html');
   fs.writeFileSync(mutant, mutantSrc, 'utf8');

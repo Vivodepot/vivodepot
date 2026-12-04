@@ -106,6 +106,37 @@ async function eigenesPasswortWaehlen(page) {
   await page.waitForSelector('#id-pw', { state: 'visible' });
 }
 
+/* NAMENS-DIALOG NUR OHNE PICKER (02.12.2026): bis hierher wartete depotAnlegen fest 1,5 s auf #datei-name. Der Dialog erscheint aber
+   nur ohne Datei-Picker (_dateizielFuerAnlegenSichern in vivodepot.html, Fähigkeitsprüfung hatDateiSpeichernPicker: 'showSaveFilePicker'
+   in window), und die Standard-Attrappe (fsaStandardAttrappeEinrichten) stellt den Picker in fast jeder Reise bereit: die 1,5 s liefen
+   bei jedem Anlegen ungenutzt ab. Jetzt stellt der Helfer dieselbe Fähigkeitsfrage wie die App: mit Picker kein Warten, ohne Picker
+   wartet er auf einen von zwei Zuständen und bestätigt den Dialog nur, wenn er kommt. Probe: tests/e2e-helfer-dateiname-warten.test.js.
+   OHNE PICKER KEIN SICHERER DIALOG (Entscheid 02.12.2026): auch ohne Picker fragt die App nicht, wenn sie intern speichert
+   (_depotAusPasswortFinalisieren ruft _dateizielFuerAnlegenSichern nur ohne internerSpeicherModus) oder der Name schon steht
+   (_dateiNameSicherstellen: zweites Anlegen in derselben Seite). Darum ein Wettlauf in EINER Seitenabfrage: #datei-name sichtbar,
+   oder das Anlegen ist ohne Dialog fertig. Fertig heißt: der Anker-Dialog ist zu (#id-vorname fehlt) UND die Status-Pille steht
+   (#tb-save-status ohne hidden; renderSaveStatus zeigt sie nur in einer echten Sitzung, nie in der Umschau). Der Anker-Dialog geht in
+   den Namens-Dialog über, solange das Depot noch nicht angelegt ist (der Name wird VOR depotAnlegen() erfragt): in diesem Übergang
+   steht die Pille noch nicht, und der Namens-Dialog wird zuerst geprüft. #tb-pw-hinweis taugt nicht als Merkmal: er ist in der
+   Umschau schon verborgen, wenn die Karte im Inhalt den Weg zum Anlegen trägt (_pwHinweisStellen). */
+async function dateiNamenDialogBestaetigen(page) {
+  const picker = await page.evaluate(() => 'showSaveFilePicker' in window);
+  if (picker) return false;
+  const lage = await page.waitForFunction(() => {
+    const name = document.getElementById('datei-name');
+    if (name && name.getClientRects().length) return 'dialog';
+    const pille = document.getElementById('tb-save-status');
+    if (!document.getElementById('id-vorname') && pille && !pille.hidden) return 'fertig';
+    return false;
+  }, null, { timeout: ANLEGE_WEG_FRIST_MS }).then((h) => h.jsonValue()).catch((e) => {
+    throw new Error('dateiNamenDialogBestaetigen: weder #datei-name noch ein fertiges Depot nach ' + (ANLEGE_WEG_FRIST_MS / 1000) + ' s ('
+      + String((e && e.message) || e).split('\n')[0] + ')');
+  });
+  if (lage !== 'dialog') return false;
+  await page.click('#m-ok');
+  return true;
+}
+
 async function depotAnlegen(page, { name = 'Maria Mustermann', pw = 'e2e-passwort-123' } = {}) {
   const teile = String(name).trim().split(/\s+/);
   const vorname = teile[0] || 'Maria';
@@ -131,11 +162,8 @@ async function depotAnlegen(page, { name = 'Maria Mustermann', pw = 'e2e-passwor
   // Zug 1 (Auftrag „Depot ist Datei", 08.08.2026): der Anlege-Weg holt jetzt ein Dateiziel VOR
   // dem Anlegen. Auf FSA (Default-Attrappe aus oeffneApp) läuft das ohne sichtbaren Dialog durch;
   // hat ein Test FSA bewusst abgeschaltet, fragt hier EINMALIG der Nicht-FSA-Namens-Dialog
-  // (#datei-name) — kurz warten, ob er erscheint, dann mit dem vorgeschlagenen Namen bestätigen.
-  const dateiName = page.locator('#datei-name');
-  if (await dateiName.waitFor({ state: 'visible', timeout: 1500 }).then(() => true).catch(() => false)) {
-    await page.click('#m-ok');
-  }
+  // (#datei-name) — dann mit dem vorgeschlagenen Namen bestätigen. dateiNamenDialogBestaetigen fragt die Seite, statt zu warten.
+  await dateiNamenDialogBestaetigen(page);
   await page.waitForSelector('#tb-pw-hinweis', { state: 'hidden' }); // reale Sitzung: Onboarding-Hinweis weg
   await page.waitForSelector('#app.an', { state: 'attached' });
   await einmalDialogeSchliessen(page);                              // U2-ADR-095 + Wiedereinstieg, s. u.
@@ -144,6 +172,87 @@ async function depotAnlegen(page, { name = 'Maria Mustermann', pw = 'e2e-passwor
   // `identitaet`-Feld füllt (statt erst `oeffneSektor` zu rufen), an der eingeklappten Statuskarte hängen.
   await feldgruppenKartenOeffnen(page);
   return { name, pw, vorname, nachname };
+}
+
+/* DEPOT ANLEGEN OHNE DIE KLICKS DES ANLEGE-DIALOGS (Entscheid 02.12.2026, E2E-Laufzeit). Für Reisen, die das Anlegen nur als Ausgangslage
+   brauchen und den Erststart nicht selbst prüfen. Derselbe Endzustand wie depotAnlegen, über dieselben Kern-Schritte:
+   1. „Erst umsehen“ (#w-anfangen) wie im Klickweg: die Umschau ist auch dort der Ort, aus dem angelegt wird.
+   2. _ankerAusIdentitaetFinalisieren(vorname, nachname, pw) über die Testfläche: genau das, was das Absenden des Anlege-Dialogs in
+      flowDepotAnlegen (onFertig) tut — Dateiziel über den Picker (die Attrappe aus oeffneApp), depotAnlegen, Inhaberin und Namen,
+      erstes Schreiben.
+   3. Dann der Rückweg des sichtbaren Anlege-Wegs: die Karte im Inhalt öffnet ihren Bereich (umschauEinrichten), sonst wie flowDepotAnlegen (nachher) Ansicht „erledigen“.
+   Schritt 2 des Anlegens (Wiederherstellungs-Code) entfällt wie bei „Später einrichten“ im Klickweg, dem Weg, den depotAnlegen nimmt.
+   Nicht geprüft wird hier, was depotAnlegen nebenbei mitprüft: genau eine Anlege-Aufforderung je Ansicht, die Felder des Anlege-Dialogs,
+   die Einmal-Dialoge der Anlege-Reihe. Diese Reisen bleiben auf depotAnlegen.
+   Ohne Testfläche (ausgeliefertes Produkt, Altstand) oder ohne Datei-Picker geht der Helfer den Klickweg: dort fragt die App den
+   Dateinamen in einem Dialog, den nur der Klickweg bedient. Gleichwertigkeit: tests/e2e/depot-anlegen-schnell-gleichwertig.spec.js. */
+async function depotAnlegenSchnell(page, { name = 'Maria Mustermann', pw = 'e2e-passwort-123' } = {}) {
+  const teile = String(name).trim().split(/\s+/);
+  const vorname = teile[0] || 'Maria';
+  const nachname = teile.slice(1).join(' ') || 'Mustermann';
+  const schnell = await page.evaluate(() => !!(window.__vdOeffentlich && typeof window.__vdOeffentlich._ankerAusIdentitaetFinalisieren === 'function')
+    && 'showSaveFilePicker' in window).catch(() => false);
+  if (!schnell) return depotAnlegen(page, { name, pw });
+  await page.click('#w-anfangen');                                  // Lage A → Umschau, wie im Klickweg
+  await page.waitForSelector('#app.an', { state: 'attached' });
+  // Rückweg wie im Klickweg: der sichtbare Anlege-Weg bestimmt, wohin die App danach geht. Die Karte im Inhalt
+  // ([data-umschau-eintragen], umschauEinrichten) führt an ihren Bereich zurück, der Hinweis oben ([data-anlegen-weg]) auf „Erledigen“.
+  // Eine Karte, die ein Feld anspringt, geht den Klickweg (der Feld-Rückweg liegt nicht auf der Testfläche).
+  const ziel = await page.evaluate((sel) => {
+    const el = Array.from(document.querySelectorAll(sel)).find((e) => e.getClientRects().length);
+    if (!el) return null;
+    const karte = el.closest('[data-umschau-eintragen]') || (el.matches('[data-umschau-eintragen]') ? el : null);
+    if (!karte) return { sektor: null, feld: null };
+    return { sektor: karte.getAttribute('data-umschau-sektor') || null, feld: karte.getAttribute('data-umschau-feld') || null };
+  }, ANLEGE_WEG_KANON);
+  if (!ziel || ziel.feld) return depotAnlegen(page, { name, pw });
+  const ergebnis = await page.evaluate(async ({ v, n, p, sektor }) => {
+    const o = window.__vdOeffentlich;
+    const r = await o._ankerAusIdentitaetFinalisieren(v, n, p);
+    if (r === null) return 'kein Dateiziel';                          // wie im Klickweg: ohne Ziel kein Depot
+    if (sektor) { o.betreteApp(); o.oeffneSektor(sektor); }          // umschauEinrichten: zurück an den Bereich
+    else { o.betreteApp(); o.aktiveAnsicht = 'erledigen'; o.renderSidebar(); o.renderContent(); }   // flowDepotAnlegen ohne eigenes Ziel
+    return 'ok';
+  }, { v: vorname, n: nachname, p: pw, sektor: ziel.sektor });
+  if (ergebnis !== 'ok') throw new Error('depotAnlegenSchnell: ' + ergebnis);
+  await page.waitForSelector('#tb-pw-hinweis', { state: 'hidden' });
+  await page.waitForSelector('#app.an', { state: 'attached' });
+  // Steht nach dem ersten Schreiben ein Einmal-Dialog (Wiedereinstieg u. a.), räumt ihn derselbe Helfer ab wie im Klickweg.
+  // Ist der Dialog-Host frei, kommt aus diesem Weg nichts mehr: das erste Schreiben ist abgeschlossen, Schritt 2 entfällt.
+  if (await page.locator('#modal-rueck.an').count()) await einmalDialogeSchliessen(page);
+  await feldgruppenKartenOeffnen(page);
+  return { name, pw, vorname, nachname };
+}
+
+/* Endzustand nach dem Anlegen, für den Vergleich Klickweg gegen depotAnlegenSchnell (tests/e2e/depot-anlegen-schnell-gleichwertig.spec.js).
+   Liest nur; den Zustand der App über die Testfläche, den Rest am DOM. */
+async function anlegeEndzustand(page, { vorname, nachname }) {
+  return page.evaluate(({ vorname, nachname }) => {
+    const o = window.__vdOeffentlich;
+    const anker = o.ankerDaten() || {};
+    const roh = JSON.stringify(anker.sektoren || {});
+    const pille = document.getElementById('tb-save-status');
+    const inhalt = document.getElementById('content');
+    const aktiv = document.querySelector('[data-sektor].aktiv, [data-sektor][aria-current="page"], [data-ansicht].aktiv, [data-ansicht][aria-current="page"]');
+    return {
+      appAn: !!document.querySelector('#app.an'),
+      umschau: o.imVorschau(),
+      pwHinweisVerborgen: !!(document.getElementById('tb-pw-hinweis') || {}).hidden,
+      dialogOffen: !!document.querySelector('#modal-rueck.an'),
+      ansicht: o.aktiveAnsicht,
+      sektor: o.aktiverSektorId,
+      seitenleisteAktiv: aktiv ? (aktiv.getAttribute('data-sektor') || aktiv.getAttribute('data-ansicht')) : null,
+      inhaltGezeichnet: !!(inhalt && inhalt.children.length),
+      pilleSichtbar: !!(pille && !pille.hidden),
+      speicherZustand: (o.saveStatusModell() || {}).zustand,
+      inhaberinGesetzt: !!anker.inhaberPersonId,
+      namenInDaten: roh.includes(JSON.stringify(vorname)) && roh.includes(JSON.stringify(nachname)),
+    };
+  }, { vorname, nachname });
+}
+// Sichern in die gebundene Datei, wie „Sichern“ in der Status-Pille (depotInDateiSichern); für die Probe der Dateibindung.
+async function inDateiSichern(page) {
+  await page.evaluate(() => window.__vdOeffentlich.depotInDateiSichern());
 }
 
 /* Nach dem Anlegen können EINMAL-Dialoge anfallen, die keine Reise erwartet: der
@@ -320,6 +429,13 @@ async function rubrikZeileTippen(page, i) {
     const zurueck = page.locator('#content [data-eintrag-zurueck]').first();
     if (await zurueck.isVisible()) await zurueck.click();
   }
+  // AP 3 (Variante 1): ab 768 px steht die Liste in der Seitenleiste unter dem Bereich, die Liste im Inhalt ist verborgen.
+  // Ein Bereich mit nur einer Rubrik hat dort keine Unterliste; seine Rubrik steht schon im Detail.
+  if (!(await zeile.isVisible())) {
+    const seite = page.locator('#sidebar .nav-rubrik');
+    if ((await seite.count()) > i) await seite.nth(i).click();
+    return;
+  }
   await zeile.click();
 }
 
@@ -394,6 +510,12 @@ async function rubrikOeffnen(page, selektor) {
   if (!(await knopf.isVisible())) {
     const zurueck = page.locator('#content [data-eintrag-zurueck]').first();
     if (await zurueck.isVisible()) await zurueck.click();
+  }
+  // AP 3 (Variante 1): ab 768 px steht die Liste in der Seitenleiste unter dem Bereich; dort dieselbe Rubrik wählen.
+  if (!(await knopf.isVisible())) {
+    const schluessel = await knopf.getAttribute('data-rubrik');
+    const seite = page.locator('#sidebar [data-nav-rubrik="' + String(schluessel).replace(/"/g, '\\"') + '"]').first();
+    if (await seite.isVisible()) { await seite.click(); return; }
   }
   await knopf.click();
 }
@@ -684,10 +806,17 @@ async function profilTraegtGlas(page) {
   return page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dialog-deckkraft')) < 1);
 }
 
-module.exports = { schubfachOeffnen, eintragDetailOeffnenMobil, rubrikZeileTippen, profilTraegtGlas, baubar, inLeisteKlicken, listenDialogOeffnen, ausgabeWegHerunterladen,
+// Seit D3 (30.11.2026) führt der Eintrag [data-mappe] auf die Seite „Dokumente“; die Mappe der Dateien liegt einen Schritt weiter.
+async function mappeOeffnen(page) {
+  await inLeisteKlicken(page, '[data-mappe]');
+  await page.click('[data-dok-liste-mappe]');
+}
+
+module.exports = {
+  dateiNamenDialogBestaetigen, schubfachOeffnen, mappeOeffnen, eintragDetailOeffnenMobil, rubrikZeileTippen, profilTraegtGlas, baubar, inLeisteKlicken, listenDialogOeffnen, ausgabeWegHerunterladen,
   unterDerNotiz, notizVerborgen, streifenUeberdeckt,
   KERN_URL, KERN_URL_NACKT, KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, KERN_URL_PRO_DE, KERN_URL_PRO_EN, KERN_URL_PRIVAT_DE_OHNE_BEREICHE,
-  oeffneApp, depotAnlegen, eigenesPasswortWaehlen, datumSetzen, ANLEGE_WEG, ANLEGE_WEG_KANON, WILLKOMMEN_ALTSTAND, einmalDialogeSchliessen, oeffneSektor, setzeFeld, setzeModus,
+  oeffneApp, depotAnlegen, depotAnlegenSchnell, anlegeEndzustand, inDateiSichern, eigenesPasswortWaehlen, datumSetzen, ANLEGE_WEG, ANLEGE_WEG_KANON, WILLKOMMEN_ALTSTAND, einmalDialogeSchliessen, oeffneSektor, setzeFeld, setzeModus,
   fsaStandardAttrappeEinrichten, wizardStarten, assistentWeiter, assistentFertig, feldgruppenKartenOeffnen, rubrikOeffnen, einstellungenAbschnittOeffnen,
   erweiterungEinlesenBestaetigen, erweiterungenWaehlen,
   starteLokalenServer,

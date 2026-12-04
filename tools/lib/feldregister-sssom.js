@@ -138,14 +138,14 @@ function sssomZeile(z, fassung, lock) {
   if (!/^https?:\/\//.test(z.ziel)) throw new Error('feldregister-sssom: Ziel ist keine IRI: ' + z.kennung + ' → ' + z.ziel);
   const autor = stelle(z.vorgeschlagenVon);
   const pruefer = stelle(z.bestaetigtVon);
-  /* other ist in SSSOM 1.0.0 durch „|“ getrennt. */
-  const other = ['stufe=' + z.stufe].concat(z.bestaetigtAm ? ['bestaetigt_am=' + z.bestaetigtAm] : []).join('|');
+  /* other ist in SSSOM 1.0.0 durch „|“ getrennt; Stand und Begründungsart aus derselben Quelle wie im JSON-LD (zuordnungStand). */
+  const stand = adressen.zuordnungStand(z);
   const zeile = {
     subject_id: curie(adressen.adresse(z.kennung)),
     predicate_id: adressen.SKOS_BEZUG[z.grad],
     predicate_modifier: z.stufe === 'abgelehnt' ? 'Not' : '',
     object_id: curie(z.ziel),
-    mapping_justification: z.bestaetigtVon ? 'semapv:MappingReview' : 'semapv:ManualMappingCuration',
+    mapping_justification: stand.mapping_justification,
     author_id: autor.id, author_label: autor.label,
     reviewer_id: pruefer.id, reviewer_label: pruefer.label,
     mapping_date: z.datum || '',
@@ -154,7 +154,7 @@ function sssomZeile(z, fassung, lock) {
     object_source: objectSource(z, lock),
     object_source_version: String(z.fassung),
     comment: z.begruendung || z.kommentar || '',   // kommentar: Sachsatz, worin Definition und Grad auseinandergehen (Stufe zu-pruefen)
-    other,
+    other: stand.other,
   };
   if (!zeile.predicate_id) throw new Error('feldregister-sssom: unbekannter Grad ' + z.grad + ' bei ' + z.kennung);
   for (const [k, v] of Object.entries(zeile)) if (/[\t\r\n]/.test(v)) throw new Error('feldregister-sssom: ' + k + ' von ' + z.kennung + ' enthält Tabulator oder Zeilenumbruch');
@@ -172,7 +172,7 @@ function beschreibung(veroeffentlicht, zeilen) {
 }
 
 /** Die SSSOM/TSV-Datei. Ergebnis: { text, zeilen } (zeilen = die Tabellenzeilen als Objekte, sortiert). */
-function sssomTsv(alleZeilen, { fassung, lock, veroeffentlicht }) {
+function sssomTsv(alleZeilen, { fassung, lock, veroeffentlicht, mappingSetId }) {
   const zeilen = ausgabeZeilen(alleZeilen, veroeffentlicht).map((z) => sssomZeile(z, fassung, lock));
   zeilen.sort((a, b) => (a.subject_id + '\t' + a.object_id + '\t' + a.predicate_id + '\t' + a.predicate_modifier < b.subject_id + '\t' + b.object_id + '\t' + b.predicate_id + '\t' + b.predicate_modifier ? -1 : 1));
   const benutzt = new Set();
@@ -182,7 +182,7 @@ function sssomTsv(alleZeilen, { fassung, lock, veroeffentlicht }) {
     if (!PRAEFIXE[p]) throw new Error('feldregister-sssom: Präfix ' + p + ' ohne Adresse');
     kopf.push('  ' + p + ': ' + yamlWert(PRAEFIXE[p]));
   }
-  kopf.push('mapping_set_id: ' + yamlWert(MAPPING_SET_ID));
+  kopf.push('mapping_set_id: ' + yamlWert(mappingSetId || MAPPING_SET_ID));   // je Eintrag eine eigene Menge (feld/<kennung>/)
   kopf.push('mapping_set_version: ' + yamlWert(fassung.kern));
   kopf.push('mapping_set_description: ' + JSON.stringify(beschreibung(veroeffentlicht, alleZeilen)));
   kopf.push('license: ' + yamlWert(adressen.LIZENZ.url));
@@ -296,7 +296,7 @@ function praefixSchluessel(zeilen) {
 }
 
 /** Übersicht als PDF: je Vokabular eine Tabelle; auf jeder Seite der QR mit Abholadresse und Prüfsumme der Tabelle. */
-function zuordnungenPdf({ zeilen, bezuegeZeilen, fassung, hash, veroeffentlicht }) {
+function zuordnungenPdf({ zeilen, bezuegeZeilen, fassung, hash, veroeffentlicht, abholAdresse }) {
   const { jsPDF } = kernBibliotheken();
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
   doc.setCreationDate('D:' + fassung.datum.replace(/-/g, '') + "000000+00'00'");
@@ -305,7 +305,8 @@ function zuordnungenPdf({ zeilen, bezuegeZeilen, fassung, hash, veroeffentlicht 
     author: adressen.HERAUSGEBER, creator: 'Vivodepot-Feldregister' });
   doc.setLanguage('de-DE');
   const B = 297, H = 210, R = 12, QR_GROESSE = 28, QR_BREITE = 34, OBEN = R + 40;
-  const adresse = qrAdresse(hash);
+  /* Der QR führt auf die Abholseite der Fassung (tools/lib/feldregister-seiten.js, 27.11.2026), ohne sie auf die Tabelle selbst. */
+  const adresse = abholAdresse || qrAdresse(hash);
   const matrix = qrMatrix(adresse);
   /* Vokabular je Tabellenzeile: aus der Quellzeile (bezuege.json), über Kennung, Ziel und Fassung. */
   const vok = new Map(bezuegeZeilen.map((z) => [curie(adressen.adresse(z.kennung)) + '\t' + (/^https?:/.test(z.ziel) ? curie(z.ziel) : z.ziel) + '\t' + z.fassung, z.vokabular || DATENSATZ_NAMEN[z.datensatz] || z.datensatz]));
@@ -386,5 +387,5 @@ function zuordnungenPdf({ zeilen, bezuegeZeilen, fassung, hash, veroeffentlicht 
 module.exports = {
   SSSOM_DATEI, SSSOM_PRUEFSUMME, PDF_DATEI, MAPPING_SET_ID, STANDARD, AUSGABE_STUFEN, PRAEFIXE, SPALTEN, CURIE_SPALTEN, DATENSATZ_NAMEN, QUELLE_ADRESSE, zielNamen, praefixSchluessel,
   curie, ausCurie, stelle, objectSource, ausgabeZeilen, sssomZeile, sssomTsv, sssomLesen, beschreibung,
-  kernBibliotheken, qrAdresse, qrMatrix, qrSvg, zuordnungenPdf,
+  kernBibliotheken, qrAdresse, qrMatrix, qrSvg, zuordnungenPdf, laeufe, pdfText, WINANSI,
 };

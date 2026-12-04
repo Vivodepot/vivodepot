@@ -11,10 +11,10 @@
 
    **DIE ANTWORT IST NEIN — und der Auftrag nennt das ausdrücklich ein gutes
    Ergebnis.** Gemessen mit `tools/ausgabewege-nach-zweck-messen.js`: der Kern
-   liest acht registry-eigene Eigenschaften als Entscheidung —
+   liest sieben registry-eigene Eigenschaften als Entscheidung —
 
      ohneAuswahl · kategorie · eudiw · toastLeer · toastLeerFn ·
-     zurueckgehaltenFn · mime · endung
+     zurueckgehaltenFn · mime
 
    — und **keine davon würde durch den Zweck anders ausfallen.** Sie beantworten:
    *wirkt die Auswahl?* · *ein Bereich oder das ganze Depot?* · *ist das ein
@@ -59,12 +59,14 @@ test('[Zweck·Positivkontrolle] der Sucher findet die bekannten Verzweigungen', 
 });
 
 test('[Zweck·DIE ANTWORT] keine der gelesenen Eigenschaften ist ein Zweck', () => {
-  /* Die acht sind Mechanik-Fragen, keine Zweck-Fragen. Kommt eine NEUE dazu, ist das der
+  /* Die sieben sind Mechanik-Fragen, keine Zweck-Fragen. Kommt eine NEUE dazu, ist das der
      Anlass, Zug 0 neu zu stellen — darum steht die Menge hier. */
   const m = mess();
   assert.deepEqual(Object.keys(m.verzweigungen).sort(),
     // 28.09.2026 (DATEINAME-PERSON): `endung` entfällt — exportDateiname verzweigt nicht mehr (kein Vorname im Dateinamen),
     // die Endung wird nur noch angehängt. Die Menge wird kleiner, keine neue Zweck-Frage.
+    // 01.12.2026: auch die Ausgabe mehrerer Dateien hängt die Endung nur an (formatAusgabeErzeugen setzt sie immer,
+    // kein Rückfall auf die Endung des Eintrags). `endung` bleibt darum draußen.
     ['eudiw', 'kategorie', 'mime', 'ohneAuswahl', 'toastLeer', 'toastLeerFn', 'zurueckgehaltenFn'],
     'die Menge der entscheidungstragenden Eigenschaften hat sich verändert — dann gehört Zug 0 '
     + 'neu gestellt, statt diese Zeile nachzuziehen');
@@ -153,7 +155,11 @@ test('[Zweck·angehalten] kein Zweck-Schlüssel ist gebaut worden', () => {
      Schemas der Stelle, nur als Text, nie aufgelöst. Auch er ist NICHT `zweck`; der abgewiesene Zug bleibt abgewiesen. */
   /* NACHGEZOGEN 04.11.2026 (U2-ADR-465 Nachtrag, Vorprüfung): 22 → 23. Der neue Schlüssel ist `pruefung` — die Regeln
      aus dem XSD der Leistung für die Vorprüfung vor dem Speichern. Auch er ist NICHT `zweck`. */
-  assert.equal(schluessel.length, 23,
+  /* NACHGEZOGEN 11.11.2026 (U2-ADR-465 Nachtrag): 23 → 24. Der neue Schlüssel ist `namensraeume` — ein Namensraum je Elementpfad
+     eines Fachschemas. Auch er ist NICHT `zweck`. */
+  /* NACHGEZOGEN (U2-ADR-146 Nachtrag): 24 → 25. Der neue Schlüssel ist `standard` — in welchem Standard ein
+     Ausgabe-Modul schreibt. Auch er ist NICHT `zweck`. */
+  assert.equal(schluessel.length, 25,
     'die Schlüsselmenge hat sich verändert: ' + schluessel.join(', '));
   assert.ok(schluessel.includes('sprache'),
     'der sechzehnte Schlüssel ist `sprache` (1.0a) — steht er nicht mehr da, ist die '
@@ -168,4 +174,41 @@ test('[Zweck·angehalten] kein Zweck-Schlüssel ist gebaut worden', () => {
   for (const k of ['namensraum', 'wurzel', 'hinweis']) {
     assert.ok(schluessel.includes(k), '`' + k + '` (U2-ADR-465) fehlt — eine FIM-Leistungs-XML hätte wieder keinen Namensraum, keine Wurzel oder keinen Hinweis');
   }
+});
+
+/* ══ Linear (Befund AUSGABEWEGE-NACH-ZWECK-LANGSAM-UNTER-VERBERGEN) ═════════════════════════════════════════════════════
+   Das frühere Muster `(if\s*\(|…|\?|&&|\|\|)[^\n]*\.eig\b` setzte an jeder Bedingung neu an und lief die Zeile bis zum Ende ab:
+   quadratisch in der Zeilenlänge. Der verborgene Kern trägt Zeilen von Megabytes; die Probe lief fast eine Minute. Der Sucher
+   prüft jetzt je Zeile einmal: die letzte Fundstelle von `.eig`, davor eine Bedingung. */
+const ALT = (eig) => new RegExp('(if\\s*\\(|\\.filter\\(|\\.find\\(|\\.some\\(|\\?|&&|\\|\\|)[^\\n]*\\.' + eig + '\\b');
+
+test('[Zweck·Linear] der Zeilen-Sucher urteilt wie das alte Muster', () => {
+  const faelle = [
+    ['if (f.eudiw) x();', true], ['const a = f.eudiw;', false], ['L.find(f => f.eudiw && f.x)', true],
+    ['a ? b.kategorie : c', true], ['f.kategorie ? 1 : 2', false], ['x || y.mime', true], ['y.mimeTyp && z', false],
+    ['f.mime; if (a) b();', false], ['if (a) f.mime; f.mime', true], ['', false],
+  ];
+  for (const [z, soll] of faelle) {
+    const eig = /eudiw/.test(z) ? 'eudiw' : /kategorie/.test(z) ? 'kategorie' : 'mime';
+    assert.equal(M.zeileVerzweigt(z, eig), soll, 'Zeile ' + JSON.stringify(z));
+    assert.equal(ALT(eig).test(z), soll, 'altes Muster weicht ab bei ' + JSON.stringify(z));
+  }
+});
+
+test('[Zweck·Linear] eine lange Zeile voller Bedingungen bleibt schnell; Rot-Beweis: das alte Muster nicht', () => {
+  const z = 'a ? b : '.repeat(2000) + 'x.eudiw';
+  const lang = z.repeat(4);   // ~65 kB, eine Zeile
+  let t = process.hrtime.bigint();
+  assert.equal(M.zeileVerzweigt(lang, 'eudiw'), true);
+  const neu = Number(process.hrtime.bigint() - t) / 1e6;
+  const ohne = 'a ? b : '.repeat(2000);   // ohne Fundstelle: das alte Muster setzt an jeder Bedingung neu an
+  t = process.hrtime.bigint();
+  assert.equal(ALT('eudiw').test(ohne), false);
+  const alt = Number(process.hrtime.bigint() - t) / 1e6;
+  t = process.hrtime.bigint();
+  assert.equal(M.zeileVerzweigt(ohne, 'eudiw'), false);
+  const neuOhne = Number(process.hrtime.bigint() - t) / 1e6;
+  assert.ok(neu < 200 && neuOhne < 50, 'der Sucher braucht ' + neu.toFixed(1) + ' / ' + neuOhne.toFixed(1) + ' ms für eine lange Zeile');
+  assert.ok(alt > 20 * Math.max(neuOhne, 0.05), 'Rot-Beweis trägt nicht: altes Muster ' + alt.toFixed(1) + ' ms, neuer Sucher '
+    + neuOhne.toFixed(2) + ' ms — die Messung unterscheidet die beiden nicht');
 });

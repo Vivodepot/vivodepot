@@ -24,6 +24,7 @@
    übrige Lücke im Code BENANNT ist und nicht bloss fehlt.
    ════════════════════════════════════════════════════════════════════════════ */
 const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);   // nur-privat: s. tests/helfer/nur-privat.js
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -182,12 +183,12 @@ test('[U2-ADR-257·C·Rot] eine unbekannte schreiber-Kennung verwirft das Modul 
   }
 });
 
-test('[U2-ADR-257·C·Rot] am ECHTEN Einlassweg: ein Bundle mit unbekanntem Schreiber wird nicht angenommen', () => {
+test('[U2-ADR-257·C·Rot] am ECHTEN Einlassweg: ein Bundle mit unbekanntem Schreiber wird nicht angenommen', async () => {
   const V = frisch();
   const d = V.leeresDepot();
-  const schlecht = V.modulEinlassen(JSON.stringify(Object.assign({}, BESTANDSMODUL, { schreiber: 'quatsch@1' })), d);
+  const schlecht = (await einlassenSigniert(V, JSON.stringify(Object.assign({}, BESTANDSMODUL, { schreiber: 'quatsch@1' })), d));
   assert.equal(schlecht.angenommen, false, 'Grund war: ' + schlecht.grund);
-  const gut = V.modulEinlassen(JSON.stringify(Object.assign({}, BESTANDSMODUL, { schreiber: 'json@1' })), d);
+  const gut = (await einlassenSigniert(V, JSON.stringify(Object.assign({}, BESTANDSMODUL, { schreiber: 'json@1' })), d));
   assert.equal(gut.angenommen, true, 'Grund: ' + gut.grund);
 });
 
@@ -279,7 +280,7 @@ test('[U2-ADR-257·D·Rot] ohne bestimmbare Wurzel entsteht kein Dokument — es
   }
 });
 
-test('[U2-ADR-257·D·Rot] ein Ausgabe-Modul mit xml@1 OHNE quelle wird beim Andocken abgewiesen, nicht beim Klick', () => {
+test('[U2-ADR-257·D·Rot] ein Ausgabe-Modul mit xml@1 OHNE quelle wird beim Andocken abgewiesen, nicht beim Klick', async () => {
   const V = frisch();
   const ohneWurzel = Object.assign({}, XML_RAUS);
   delete ohneWurzel.quelle;
@@ -288,7 +289,7 @@ test('[U2-ADR-257·D·Rot] ein Ausgabe-Modul mit xml@1 OHNE quelle wird beim And
   assert.equal(g.grund, 'schreiber-xml-ohne-wurzel');
   // Und derselbe Fall am echten Einlassweg — nicht nur an der reinen Funktion.
   const d = V.leeresDepot();
-  assert.equal(V.modulEinlassen(JSON.stringify(ohneWurzel), d).angenommen, false);
+  assert.equal((await einlassenSigniert(V, JSON.stringify(ohneWurzel), d)).angenommen, false);
 });
 
 test('[U2-ADR-257·D·Rot] Namen, die kein Parser liest, verwerfen das Modul — Wurzel wie Ziel', () => {

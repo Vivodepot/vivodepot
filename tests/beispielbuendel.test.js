@@ -25,6 +25,10 @@ const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 const { BUENDEL } = require('./fixtures/beispielbuendel/index.js');
 
+/* Seit 29.11.2026 (Einlass nur geprüft) weist der Einlass ein unsigniertes Bündel ab. Gemessen wird darum, ob das Bündel
+   unsigniert abgewiesen wird und mit simulierter geprüfter Herkunft (drittes Argument) ohne Verlust angenommen. */
+const HERKUNFT = 'probe/beispielbuendel';
+
 test('[D3] fünf Bündel, fünf Modul-Arten — keine doppelt, keine fehlt', () => {
   assert.equal(BUENDEL.length, 5);
   assert.deepEqual(BUENDEL.map((b) => b.art).sort(),
@@ -35,7 +39,8 @@ for (const b of BUENDEL) {
   test('[D3·' + b.art + '] das Bündel wird angenommen — und OHNE verworfene Schlüssel', () => {
     const { V } = ladeKern();
     const d = V.leeresDepot();
-    const r = V.modulEinlassen(b.modul, d);
+    assert.equal(V.modulEinlassen(b.modul, V.leeresDepot()).grund, 'nur-signiert-erlaubt', 'unsigniert: abgewiesen');
+    const r = V.modulEinlassen(b.modul, d, HERKUNFT);
     assert.equal(r.angenommen, true, 'abgelehnt mit Grund: ' + r.grund);
     /* Der zweite Teil ist der wichtigere: ein Modul kann ANGENOMMEN werden und
        trotzdem die Hälfte verloren haben. Genau das ist der Klasse nach der
@@ -48,11 +53,11 @@ for (const b of BUENDEL) {
   test('[D3·' + b.art + '] es landet in seinem Slot', () => {
     const { V } = ladeKern();
     const d = V.leeresDepot();
-    V.modulEinlassen(b.modul, d);
+    V.modulEinlassen(b.modul, d, HERKUNFT);
     assert.ok(Array.isArray(d[b.slot]), 'der Slot `' + b.slot + '` ist eine Liste');
     assert.equal(d[b.slot].length, 1, 'genau ein Eintrag im Slot');
-    assert.equal(d[b.slot][0].ungeprueft, true,
-      'selbst eingelassen heisst ungeprueft — die Marke reist am Modul mit');
+    assert.equal(d[b.slot][0].anbieterIdGeprueft, true,
+      'die geprüfte Herkunft reist am Modul mit, nicht eine Selbstauskunft');
   });
 
   test('[D3·' + b.art + '] das Bündel nennt, was beim Schreiben schwerfiel', () => {
@@ -76,7 +81,7 @@ test('[D3·Rot-Beleg] ein absichtlich falsches Bündel wird ABGELEHNT', () => {
   const format = BUENDEL.find((b) => b.art === 'format');
   const ohneLeser = Object.assign({}, format.modul);
   delete ohneLeser.leser;
-  const r = V.modulEinlassen(ohneLeser, d);
+  const r = V.modulEinlassen(ohneLeser, d, HERKUNFT);
   assert.equal(r.angenommen, false, 'ein Import-Format ohne Leser darf nicht durchgehen');
   assert.equal(r.grund, 'leser', 'und die Ablehnung heisst `leser` — ein Wort, keine Erklärung');
 });

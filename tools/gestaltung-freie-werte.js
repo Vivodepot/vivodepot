@@ -76,7 +76,9 @@ function zeileVon(starts, pos) { let lo = 0; let hi = starts.length - 1; while (
 
 function erlaubteUmbrueche(def) {
   const u = def.grundwerte.umbrueche;
-  return { max: new Set([u.schmal_bis_px]), min: new Set([u.breit_ab_px]) };
+  const max = new Set([u.schmal_bis_px]); const min = new Set([u.breit_ab_px]);
+  if (Number.isInteger(u.dreispaltig_ab_px)) { max.add(u.dreispaltig_ab_px - 1); min.add(u.dreispaltig_ab_px); }
+  return { max, min };
 }
 
 function messen(cssText, def) {

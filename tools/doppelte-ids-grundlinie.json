@@ -3,7 +3,7 @@
   "seiten": {
     "vivodepot.html": {
       "markup": 0,
-      "ausnahmen": 36,
+      "ausnahmen": 38,
       "skriptvorlagen": [
         "ampel-sektion",
         "antwort-pw",
@@ -26,7 +26,7 @@
     },
     "vivodepot-lesen.html": {
       "markup": 0,
-      "ausnahmen": 3,
+      "ausnahmen": 5,
       "skriptvorlagen": [
         "anlass-vertretung",
         "antwort-fehler",

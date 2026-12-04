@@ -11,7 +11,7 @@
    Rot-Beweis: dieselbe Messung schlägt an, sobald der Inhalt die Seite wirklich sprengt (die Freitexte vierfach).
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 const LANG = 'Ich habe eine seltene Stoffwechselerkrankung und darf bei Bewusstlosigkeit keine Glukose-Infusion bekommen, '
   + 'bitte zuerst den Notfallausweis in der Brieftasche lesen und die Ärztin in der Uniklinik anrufen, sie kennt mich seit '

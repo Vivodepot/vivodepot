@@ -25,7 +25,8 @@
 const { test, expect } = require('@playwright/test');
 const { webcrypto } = require('node:crypto');
 const { ladeKern } = require('../load-kern.js');
-const { depotAnlegen, KERN_URL_PRIVAT_DE, erweiterungenWaehlen } = require('./helpers');
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./signiert-einlassen');
+const { depotAnlegen, KERN_URL_PRIVAT_DE } = require('./helpers');
 
 const PW = 'adr252-e2e-passwort-999';
 const BEREICH_ID = 'e2e-adr252-provisioniert';
@@ -65,7 +66,9 @@ async function baueSignierteBuendel() {
   const bereichModul = { modulTyp: 'bereich', moduleVersion: 1, herkunft: 'e2e-adr252-provisioniert', sprache: 'de',
     bereiche: { [BEREICH_ID]: { label: BEREICH_LABEL, icon: 'folder' } } };
   const modulSignaturJws = await signieren(V, bereichModul, anbieter.privJwk);
-  return [{ providerCredentialJws, modulSignaturJws }];
+  // Einlass nur signiert (30.11.2026, U2-ADR-145/499): das Bündel trägt den Vermerk der Proben-Signierstelle, gezeichnet unter
+  // demselben Test-Anker (tests/e2e/signiert-einlassen.js); die opts nennen ihre Kennung.
+  return [await vermerkAnhaengen({ providerCredentialJws, modulSignaturJws }, SENTINEL_PRIVATE_JWK)];
 }
 
 test('[U2-ADR-252·Abnahme] ein provisioniertes Modul erscheint im frisch angelegten Depot — und nach dem Neuladen immer noch', async ({ page }) => {
@@ -103,8 +106,8 @@ test('[U2-ADR-252·Abnahme] ein provisioniertes Modul erscheint im frisch angele
   // Die echte Funktion, im echten Browser, mit dem sanktionierten Test-Anker — genau der Weg,
   // den vorDepotKonfigurationAnwenden() für Tests selbst vorsieht (opts.ankerJwk).
   await page.evaluate(
-    ({ buendel, ankerJwk, jetzt }) => window.__vdOeffentlich.vorDepotKonfigurationAnwenden(buendel, null, { ankerJwk, jetzt }),
-    { buendel, ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT },
+    ({ buendel, ankerJwk, jetzt, signierstelleKennungen }) => window.__vdOeffentlich.vorDepotKonfigurationAnwenden(buendel, null, { ankerJwk, jetzt, signierstelleKennungen }),
+    { buendel, ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT, signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice() },
   );
 
   // Jetzt die ECHTE UI-Weiche: depotAnlegen() über den echten Anlege-Dialog, kein Kurzschluss —
@@ -143,9 +146,15 @@ test('[U2-ADR-252·Abnahme] ein provisioniertes Modul erscheint im frisch angele
   await page.fill('#co-pw', PW);
   await page.click('#w-oeffnen');
   await page.waitForSelector('#app.an', { state: 'attached' });
-  // Wahl beim Öffnen (Schutz-Wagen, E1): die neu geladene Seite trägt die Provisionierung nicht mehr, das Modul ist
-  // gegen den Test-Anker signiert und steht darum zur Wahl; gewählt wirkt es.
-  await erweiterungenWaehlen(page);
+  // Einlass nur signiert (30.11.2026, U2-ADR-145/499): die Wahl beim Öffnen entfällt. Die Datei trägt das Modul weiter (kein
+  // Datenverlust); die neu geladene Seite kennt den Test-Anker nicht und lässt es nach dem Öffnen nicht wirken. Dieselbe Datei mit
+  // dem Test-Anker geladen zeigt den Bereich wieder (Muster tests/e2e/pro-modul-einlass-durchgang.spec.js).
+  const imDepot = await page.evaluate(() => (window.__vdOeffentlich.ankerDaten().bereichsModule || []).length);
+  expect(imDepot, 'das Modul liegt nach dem Öffnen noch in der Datei').toBe(1);
+  await page.evaluate(async ({ umschlag, pw, opts }) => {
+    await window.__vdOeffentlich.depotLaden(JSON.parse(window.__vdOeffentlich.magicStrippen(umschlag).json), pw, opts);   // die Datei beginnt mit der Kennung VIVODEPOT
+    window.__vdOeffentlich.renderSidebar();
+  }, { umschlag: dateiText, pw: PW, opts: { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT, signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice() } });
 
   // 3 · Der eigentliche Beweis: nach dem Neuladen+Wiederöffnen ist der provisionierte Bereich
   // immer noch da — nicht nur im ursprünglichen Boot-Moment sichtbar, sondern tatsächlich in

@@ -3,6 +3,7 @@
    Seit das Deckblatt-Foto in keiner Karte mehr steht, gibt es keinen Abschnitt, in dem es läge. Die Suche kennt das Feld weiter über
    seinen Namen; ihr Treffer öffnet „Identität & Person“ und springt zum Kreis oben (Element deckblatt-foto) statt zu einem Abschnitt.
    Im Browser gezeigt am 20.11.2026 (Suche „Profilfoto“, Treffer, Kreis im Blick).
+   Seit dem Weg zur Patientenkurzakte (02.12.2026) springen die übrigen Feld-Treffer zum Feld (_sucheOeffneFeld), das Foto weiter zum Kreis.
    ROT-BEWEIS: der letzte Test kippt die Sprungstelle in einer Kopie des Kerns; die Probe fällt. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -15,7 +16,7 @@ const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8
 function sprungFunde(quelle) {
   const aus = [];
   if (!/const _fotoKreis = s\.deckblatt && s\.deckblatt\.fotoFeld === f\.id \? 'deckblatt-foto' : '';/.test(quelle)) aus.push('das Foto-Feld bekommt kein Sprungziel am Kreis');
-  if (!/ziel: \(\) => _sucheOeffneBereich\(s\.id, sek && sek\.id, _fotoKreis\)/.test(quelle)) aus.push('der Feld-Treffer gibt das Sprungziel nicht weiter');
+  if (!/ziel: \(\) => \(_fotoKreis \? _sucheOeffneBereich\(s\.id, sek && sek\.id, _fotoKreis\) : _sucheOeffneFeld\(/.test(quelle)) aus.push('der Feld-Treffer gibt das Sprungziel nicht weiter');
   if (!/const el = document\.getElementById\(elementId \|\| \('sek-' \+ sektionId\)\);/.test(quelle)) aus.push('_sucheOeffneBereich springt nicht zum Element');
   return aus;
 }

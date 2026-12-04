@@ -16,7 +16,7 @@
    neu angelegten Eintrag (nicht anderswo) und verschwindet wieder von selbst.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
 test('Vermerken hebt den neu angelegten Dokument-Eintrag sichtbar hervor', async ({ page }) => {
   const fehler = [];
@@ -32,6 +32,7 @@ test('Vermerken hebt den neu angelegten Dokument-Eintrag sichtbar hervor', async
   const panel = page.locator('.doku-panel');
   if (!(await panel.evaluate((el) => el.open))) await panel.locator('summary').first().click();
 
+  await page.click('[data-dok-hinzu-weg="ort"]');   // D1 (30.11.2026): der Ablageort-Weg klappt die Angaben auf
   await page.fill('#doku-neu-name', 'Mietvertrag');
   await page.click('[data-doku-neu-add="1"]');
 

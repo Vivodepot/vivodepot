@@ -1,14 +1,15 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════
    verapdf.mjs — Adapter: die PDFs des Kerns gegen veraPDF (PDF Association / veraPDF-Konsortium)
    ───────────────────────────────────────────────────────────────────────────────────────
-   WAS GEPRÜFT WIRD: PDF/A-3b (ISO 19005-3) an echten Kern-PDFs — Vollmappe, Notfallkarte, Anlass —, erzeugt im
-   Browser mit dem echten jsPDF über tools/kern-pdfs-erzeugen.mjs. Bis hierher sah veraPDF nur ein synthetisches
-   Fixture (tests/fixtures/verapdf-kandidat.pdf); das belegte nichts über das Produkt.
+   WAS GEPRÜFT WIRD: echte Kern-PDFs, erzeugt im Browser mit dem echten jsPDF über tools/kern-pdfs-erzeugen.mjs —
+   die PDFs mit eingebetteter Datenfassung (Vollmappe, Anlass) gegen PDF/A-3b (ISO 19005-3), die ohne Anhang (die
+   Fassung zum Hochladen, Notfallkarte) gegen PDF/A-2b (ISO 19005-2). Das Profil je Datei kommt über das dritte
+   Argument von urteileAlle (adapter/_urteile.mjs).
 
    DAS URTEIL HAT ZWEI TEILE (Entscheid der Gegenlesung, 30.09.2026): `gelesen` heißt, veraPDF hat die Datei ohne
-   Parse-Fehler und ohne Ausnahme verarbeitet — das ist die Gültigkeit, die der Kern heute zusichert. `gueltig` heißt
-   PDF/A-3b-konform. Heute sind die Kern-PDFs gelesen, aber nicht konform (Befund PDF-A-3B: Klauseln 6.2.4.3 und
-   6.6.2.1); die Fälle tragen darum erwartet 'ungueltig' mit genau diesen Klauseln, und eine neue Klausel ist ein Fund.
+   Parse-Fehler und ohne Ausnahme verarbeitet; `gueltig` heißt konform zum Profil. Bis 01.10.2026 waren die Kern-PDFs
+   gelesen, aber nicht konform (Befund PDF-A-3B: Klauseln 6.2.4.3 und 6.6.2.1); seit _pdfArchivfassungInstallieren
+   (OutputIntent und XMP) sind sie konform, und jede Klausel ist ein Fund.
 
    GEPINNT IST DAS OFFIZIELLE ARCHIV, nicht eine Paketverwaltung: das Homebrew-Paket „1.30.1" meldet sich als
    1.30.0. beschaffen() lädt verapdf-greenfield-1.30.1-installer.zip (SHA-256 gepinnt), installiert es unbeaufsichtigt
@@ -32,8 +33,8 @@ export const WERKZEUG = Object.freeze({
   sha256: '9f03fc5da454348329f4054256351aa6c6a91683329978e8294f21fe8a5d7abc',
   installer: 'verapdf-greenfield-1.30.1/verapdf-izpack-installer-1.30.1.jar',
 });
-// Der Positivfall: eine PDF/A-3b-Datei mit eingebetteter Datei aus dem offiziellen veraPDF-Testkorpus (CC BY 4.0,
-// github.com/veraPDF/veraPDF-corpus), gepinnt am Commit — kein Kern-PDF ist heute PDF/A-3b.
+// Der unabhängige Positivfall: eine PDF/A-3b-Datei mit eingebetteter Datei aus dem offiziellen veraPDF-Testkorpus
+// (CC BY 4.0, github.com/veraPDF/veraPDF-corpus), gepinnt am Commit — er zeigt, dass das Profil eine konforme Datei annimmt.
 export const KORPUS = Object.freeze({ id: 'verapdf-corpus-6-8-t02-pass-a', art: 'daten', version: 'bb75f4f0073d9350dfd058c0162a367e6fadf25e', lizenz: 'CC-BY-4.0',
   url: 'https://raw.githubusercontent.com/veraPDF/veraPDF-corpus/bb75f4f0073d9350dfd058c0162a367e6fadf25e/PDF_A-3b/6.8%20Embedded%20files/veraPDF%20test%20suite%206-8-t02-pass-a.pdf',
   sha256: '5b8fdee7090f0a0fb7266d10dd0f6f1f8a37d286e3c06b1aa82e01d6d4f0a8a4' });
@@ -43,9 +44,11 @@ export const ARTEFAKTE = Object.freeze([
 ]);
 function korpusPfad() { return path.join(cacheVerzeichnis(), KORPUS.id + '.pdf'); }
 function korpusOk() { return fs.existsSync(korpusPfad()) && crypto.createHash('sha256').update(fs.readFileSync(korpusPfad())).digest('hex') === KORPUS.sha256; }
-// Was die Kern-PDFs heute verletzen (gemessen 01.10.2026, veraPDF 1.30.1, Profil 3b). Weniger ist ein Fortschritt
-// (dann die Liste kürzen), mehr ist ein Fund.
-export const BEKANNTE_KLAUSELN = Object.freeze(['6.2.4.3', '6.6.2.1']);
+// Was die Kern-PDFs verletzen dürfen: nichts mehr (gemessen 01.10.2026, veraPDF 1.30.1, Profile 3b und 2b). Bis dahin
+// standen hier 6.2.4.3 und 6.6.2.1 (Befund PDF-A-3B). Eine Klausel ist ein Fund.
+export const BEKANNTE_KLAUSELN = Object.freeze([]);
+// Standard → veraPDF-Profil und Norm.
+export const PROFILE = Object.freeze({ 'pdf-a-3b': { flavour: '3b', norm: 'ISO 19005-3' }, 'pdf-a-2b': { flavour: '2b', norm: 'ISO 19005-2' } });
 
 export function cacheVerzeichnis() { return process.env.VERAPDF_CACHE || path.join(cacheWurzel(), 'verapdf-' + WERKZEUG.version); }
 function skript() { return path.join(cacheVerzeichnis(), 'install', 'verapdf'); }
@@ -134,10 +137,10 @@ export default {
   id: 'verapdf',
   familie: 'pdf',
   autoritaet: 'veraPDF-Konsortium (PDF Association, Open Preservation Foundation) — veraPDF, der von der PDF Association empfohlene PDF/A-Prüfer',
-  prueft: 'die PDFs des Kerns (Vollmappe, Notfallkarte, Anlass) gegen PDF/A-3b (ISO 19005-3); gelesen = fehlerfrei geparst',
+  prueft: 'die PDFs des Kerns: mit eingebetteter Datenfassung gegen PDF/A-3b (ISO 19005-3), ohne Anhang gegen PDF/A-2b (ISO 19005-2); gelesen = fehlerfrei geparst',
   werkzeugVersion: WERKZEUG.version,
   werkzeug: 'verapdf-1.30.1',
-  standards: ['pdf-a-3b'],
+  standards: ['pdf-a-3b', 'pdf-a-2b'],
 
   vorhanden() {
     if (process.env.VERAPDF_AUS) return { ok: false, grund: 'veraPDF abgeschaltet (VERAPDF_AUS)' };
@@ -149,38 +152,56 @@ export default {
     return { ok: true, skript: skript() };
   },
 
-  // Ein Lauf für alle Dateien: eine JVM, ein Bericht.
-  urteileAlle(umg, pfade) {
+  // Ein Lauf je Profil: eine JVM, ein Bericht. `standards` nennt je Datei den Standard (ohne Angabe: pdf-a-3b).
+  urteileAlle(umg, pfade, standards = []) {
     const leer = (grund) => new Map(pfade.map((p) => [p, { gelesen: false, gueltig: false, fehler: [grund] }]));
     if (!umg || !umg.ok) return leer('veraPDF nicht beschafft — kein Urteil');
-    const r = spawnSync(umg.skript, ['--format', 'mrr', '--flavour', '3b', ...pfade], { encoding: 'utf8', env: umgebung(), timeout: 300000, maxBuffer: 256 * 1024 * 1024 });
-    if (r.error) return leer('veraPDF lief nicht: ' + r.error.message);
-    const je = berichtLesen(String(r.stdout || ''));
-    return new Map(pfade.map((p) => {
-      const b = je.get(p) || je.get(path.resolve(p));
-      if (!b) return [p, { gelesen: false, gueltig: false, fehler: ['kein Bericht für ' + p] }];
-      return [p, { gelesen: b.gelesen, gueltig: b.gelesen && b.konform, fehler: b.klauseln.map((k) => 'ISO 19005-3 Klausel ' + k), klauseln: b.klauseln }];
-    }));
+    const raus = new Map();
+    const gruppen = new Map();
+    pfade.forEach((p, i) => {
+      const sid = standards[i] || 'pdf-a-3b';
+      if (!PROFILE[sid]) { raus.set(p, { gelesen: false, gueltig: false, fehler: ['kein veraPDF-Profil für ' + sid] }); return; }
+      if (!gruppen.has(sid)) gruppen.set(sid, []);
+      gruppen.get(sid).push(p);
+    });
+    for (const [sid, liste] of gruppen) {
+      const { flavour, norm } = PROFILE[sid];
+      const r = spawnSync(umg.skript, ['--format', 'mrr', '--flavour', flavour, ...liste], { encoding: 'utf8', env: umgebung(), timeout: 300000, maxBuffer: 256 * 1024 * 1024 });
+      if (r.error) { for (const p of liste) raus.set(p, { gelesen: false, gueltig: false, fehler: ['veraPDF lief nicht: ' + r.error.message] }); continue; }
+      const je = berichtLesen(String(r.stdout || ''));
+      for (const p of liste) {
+        const b = je.get(p) || je.get(path.resolve(p));
+        raus.set(p, b ? { gelesen: b.gelesen, gueltig: b.gelesen && b.konform, fehler: b.klauseln.map((k) => norm + ' Klausel ' + k), klauseln: b.klauseln }
+          : { gelesen: false, gueltig: false, fehler: ['kein Bericht für ' + p] });
+      }
+    }
+    return raus;
   },
-  urteile(umg, dateiPfad) { return this.urteileAlle(umg, [dateiPfad]).get(dateiPfad); },
+  urteile(umg, dateiPfad, standard) { return this.urteileAlle(umg, [dateiPfad], [standard]).get(dateiPfad); },
 
   async artefakte() {
     const { kernPdfsErzeugen, PDF_WEGE } = await import(path.join(REPO, 'tools', 'kern-pdfs-erzeugen.mjs'));
     const dateien = await kernPdfsErzeugen({ ziel: path.join(arbeit(), 'kern') });
+    // Mit eingebetteter Datei (vollmappe, anlass, bereich-*) PDF/A-3b, ohne (vollmappe-upload, notfallkarte, widerruf) PDF/A-2b.
+    const MIT_ANHANG = new Set(['vollmappe', 'anlass', 'bereich-identitaet', 'bereich-vorsorge']);
     return [
-      ...dateien.map((pfad, i) => ({ name: PDF_WEGE[i] + '·kern', standard: 'pdf-a-3b', pfad, erwartet: 'ungueltig', herkunft: 'kern',
-        klauseln: BEKANNTE_KLAUSELN, warum: 'Befund PDF-A-3B: Output Intent und XMP-Metadaten fehlen; gelesen muss die Datei werden' })),
+      ...dateien.map((pfad, i) => ({ name: PDF_WEGE[i] + '·kern', standard: MIT_ANHANG.has(PDF_WEGE[i]) ? 'pdf-a-3b' : 'pdf-a-2b', pfad, erwartet: 'gueltig', herkunft: 'kern',
+        klauseln: BEKANNTE_KLAUSELN, warum: 'ein PDF des Kerns, ausgestattet mit _pdfArchivfassungInstallieren' })),
       { name: 'korpus-6-8-t02-pass-a', standard: 'pdf-a-3b', pfad: korpusPfad(), erwartet: 'gueltig', herkunft: 'offizielles-beispiel', klauseln: [],
         warum: 'PDF/A-3b mit eingebetteter Datei aus dem veraPDF-Testkorpus — die Positivkontrolle des Profils' },
     ];
   },
 
-  // Ein lesbares, aber nicht konformes PDF: das synthetische Fixture ohne OutputIntent und XMP. veraPDF muss es lesen
-  // (der Extern-Lauf verlangt ein Urteil) und ablehnen. Die abgeschnittene Datei (nicht lesbar) prüft eine nicht öffentliche Probe.
+  // Je Profil ein lesbares, aber nicht konformes PDF: das synthetische Fixture ohne OutputIntent und XMP. veraPDF muss es
+  // lesen (das Gate verlangt ein Urteil) und ablehnen. Die abgeschnittene Datei (nicht lesbar) prüft eine nicht öffentliche Probe.
   async kaputt() {
-    const pfad = path.join(arbeit(), 'kandidat-pdf-a-3b.pdf');
-    fs.copyFileSync(path.join(REPO, 'tests', 'fixtures', 'verapdf-kandidat.pdf'), pfad);
-    return [{ standard: 'pdf-a-3b', pfad, warum: 'ein PDF ohne OutputIntent und XMP-Metadaten ist kein PDF/A-3b' }];
+    // Je Profil eine eigene Kopie: die Urteile sind nach Pfad geschlüsselt.
+    const quelle = path.join(REPO, 'tests', 'fixtures', 'verapdf-kandidat.pdf');
+    return Object.keys(PROFILE).map((sid) => {
+      const pfad = path.join(arbeit(), 'kandidat-' + sid + '.pdf');
+      fs.copyFileSync(quelle, pfad);
+      return { standard: sid, pfad, warum: 'ein PDF ohne OutputIntent und XMP-Metadaten ist kein ' + sid };
+    });
   },
   abgeschnitten() {
     const quelle = fs.readFileSync(path.join(REPO, 'tests', 'fixtures', 'verapdf-kandidat.pdf'));

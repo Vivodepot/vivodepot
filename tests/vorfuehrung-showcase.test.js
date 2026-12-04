@@ -11,6 +11,7 @@
    Pfad beim Laden des Moduls, darum wird es für den zweiten Kern frisch geladen.
    Zeit ist gemockt (node:test mock.timers) — kein Test wartet 90 Sekunden.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -196,7 +197,7 @@ test('[Gebacken] Kaltstart geht in die Vorführung: Vorschau-Zustand mit Beispie
   assert.deepEqual(fehler.filter((f) => f.includes('[Vorführung]')), [], 'keine Station wirft');
 });
 
-test('[Gebacken] Sperren: Passwort setzen, Übernehmen, Depot anlegen, Modul-Einlass', (t) => {
+test('[Gebacken] Sperren: Passwort setzen, Übernehmen, Depot anlegen, Modul-Einlass', async (t) => {
   mock.timers.enable({ apis: ['setTimeout'] });
   t.after(() => mock.timers.reset());
   const k = ladeGebacken();
@@ -212,7 +213,7 @@ test('[Gebacken] Sperren: Passwort setzen, Übernehmen, Depot anlegen, Modul-Ein
     assert.equal(modal(k), '', name + ' öffnet in der Vorführung keinen Dialog');
     assert.equal(V.imVorfuehrung(), true, name + ' verlässt die Vorführung nicht');
   }
-  assert.equal(V.modulEinlassen('{}').grund, 'vorfuehrung');
+  assert.equal((await einlassenSigniert(V, '{}')).grund, 'vorfuehrung');
 });
 
 test('[Gebacken] Download: ansehen ja, herunterladen nein — kein Passwort-Dialog, der Inhalt wird gezeigt', async (t) => {

@@ -19,6 +19,7 @@
    außer der Importpfad-Probe (die bleibt grün, weil sie eine Abwesenheit prüft) —
    per `git stash` gegen den unveränderten Kern belegt.
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -89,11 +90,11 @@ test('[Posten4] ohne aktiven Textsatz: Bereich faellt auf den rohen Text zurueck
   assert.equal(e.sprache, 'de', 'die Bereichsmodul-Herkunftssprache ist bekannt und wird verwendet');
 });
 
-test('[Posten4] mit aktivem Textsatz: BEIDE zeigen die uebersetzte Beschriftung und die AKTIVE Sprache', () => {
+test('[Posten4] mit aktivem Textsatz: BEIDE zeigen die uebersetzte Beschriftung und die AKTIVE Sprache', async () => {
   const V = depotMitAngedocktemFeldUndBereich();
-  const r1 = V.modulEinlassen(JSON.stringify({ modulTyp: 'textsatz', sprache: 'fr', moduleVersion: 1,
+  const r1 = (await einlassenSigniert(V, JSON.stringify({ modulTyp: 'textsatz', sprache: 'fr', moduleVersion: 1,
     texte: { 'identitaet.tpl_pruefstoff_beschriftung.label': 'Champ témoin', 'obhut.label': 'Données confiées',
-      'identitaet.gibtEsNicht.label': 'Inventé' } }));
+      'identitaet.gibtEsNicht.label': 'Inventé' } })));
   assert.equal(r1.angenommen, true, r1.grund + ' · ' + JSON.stringify(r1.verworfene));
   assert.deepEqual(r1.verworfene.map((v) => v.kennung), ['identitaet.gibtEsNicht.label'],
     'übersetzt wird, was bekannt ist — eine erfundene Kennung unter altem Bereich bleibt verworfen');
@@ -121,7 +122,7 @@ test('[Posten4] jeder Export traegt einen Zeitpunkt, gleich fuer alle Eintraege 
 
 /* ── (3) der depot-Zweig bleibt byte-gleich, auch wenn der neue Block variiert ── */
 
-test('[Posten4] derselbe angedockte Bestand exportiert den ROHEN Namen gleich — unabhaengig davon, welcher Satz gerade aktiv ist', () => {
+test('[Posten4] derselbe angedockte Bestand exportiert den ROHEN Namen gleich — unabhaengig davon, welcher Satz gerade aktiv ist', async () => {
   /* Nicht der GESAMTE depot-Zweig ist hier der Gegenstand — das Anmelden eines Textsatz-Moduls
      ist eine echte Depot-Aenderung (data.textsatzModule waechst, data.textsprache aendert sich)
      und würde jeden Vergleich auf Ganz-Gleichheit zu Recht rot machen. Der Gegenstand ist die
@@ -131,8 +132,8 @@ test('[Posten4] derselbe angedockte Bestand exportiert den ROHEN Namen gleich �
   const V = depotMitAngedocktemFeldUndBereich();
   const exDe = V.vollExportJSON();
 
-  const r = V.modulEinlassen(JSON.stringify({ modulTyp: 'textsatz', sprache: 'fr', moduleVersion: 1,
-    texte: { 'obhut.label': 'Données confiées' } }));
+  const r = (await einlassenSigniert(V, JSON.stringify({ modulTyp: 'textsatz', sprache: 'fr', moduleVersion: 1,
+    texte: { 'obhut.label': 'Données confiées' } })));
   assert.equal(r.angenommen, true);
   const d = V.getData(); d.textsprache = 'fr'; V.setData(d);
   V._textsatzModuleAusDepotAnmelden(V.getData());

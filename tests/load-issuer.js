@@ -129,6 +129,7 @@ const EXPORT_HOOK = `
   baueProviderVC, stelleProviderCredentialAus,
   submissionZuAnbieterDaten, validiereSubmission, vcDateiname,
   baueAuslieferungsBundle, _letztesBundleLesen,
+  signierstelleVermerkAnhaengen: typeof signierstelleVermerkAnhaengen === 'function' ? signierstelleVermerkAnhaengen : undefined,
   // U2-ADR-182 (28.08.2026, xShare/IHE): Vor-Depot-Konfiguration, direkter Anker-Weg
   baueVorDepotBuendel, vorDepotKonfigurationDateiInhalt, liesVordepotZertifikatJws,
   onVordepotModulDatei, onVordepotErzeugen, _letztesVordepotBuendelLesen,

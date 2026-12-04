@@ -57,7 +57,22 @@ const ZUSTAND_KLASSEN = Object.freeze(['klartext-warn', 'herkunft-marke', 'stand
    dieselbe Aussage, kürzer). Der Anker der Kern-Erhebung ist darum die FUNKTION, nicht die
    Klasse — aber die Erhebungs-LOGIK (Funktionskörper lesen, STRINGS.xxx darin sammeln) ist
    dieselbe wie oben, wörtlich wiederverwendet (s. erhebenAusFunktionen). */
-const ZUSTAND_FUNKTIONEN_KERN = Object.freeze(['modulHerkunftSatz', 'modulHerkunftFussText', 'moduleStandSatz', 'moduleStandFussText', 'vorlageZustandsSatz']);
+/* NAMENTLICH GEFÜHRTE SCHLÜSSEL DER LESE-APP (30.11.2026, U2-ADR-499) — wie ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT unten: Aussagen über eine
+   Prüfung, die in einer Zeile ohne Zustands-Klasse stehen (`moduleNichtAngewandtZeileHTML`). Jeder Name wird gegen den Quelltext gemessen;
+   wird er nirgends mehr als `STRINGS.<name>` gelesen, bricht die Erhebung ab. */
+const ZUSTAND_SCHLUESSEL_LESEN_EXPLIZIT = Object.freeze(['erweiterungPruefungWiderrufen', 'erweiterungPruefungAbgelaufen']);
+
+const ZUSTAND_FUNKTIONEN_KERN = Object.freeze(['modulHerkunftSatz', 'modulHerkunftFussText', 'moduleStandSatz', 'moduleStandFussText', 'vorlageZustandsSatz', '_einlesenDatensatzDokument',
+  // Aufsetzen Stapel 2 auf Stapel 1 (30.11.2026): _einlesenDatensatzDokument liest den Fehlersatz jetzt über
+  // importUngueltigNachricht() (xShare ce7b499cbe3b), nicht mehr direkt als STRINGS.importUngueltig; der Satzbauer gehört
+  // darum mit in den Anker, sonst fiele importUngueltig aus der Sperre.
+  'importUngueltigNachricht',
+  // Entscheid 30.11.2026 (Zusicherungs-Kandidat b1, nach Lesung der Krypto-Rolle): _igBefundHTML sagt „geprüft“ nur bei 0 Fehlern und
+  // nennt immer, was nicht geprüft ist. Probe: tests/zusicherungs-anker-ig-notfall.test.js.
+  '_igBefundHTML',
+  // Widerspruch im Selbstweg eines Sub-Depots (30.11.2026): „festgehalten“ nur, wenn die Datei hinausging
+  // (Probe tests/sub-selbst-widerspruch-abbruch.test.js).
+  '_subSelbstWiderspruchZeigen']);
 
 /* NAMENTLICH GEFÜHRTE SCHLÜSSEL (ZS2-Nachtrag, 19.09.2026) — Vertrauens- und Haftungsaussagen, die in
    GROSSEN Render-/PDF-Funktionen stehen (`einstellungenHTML`, `renderAnfrage`, `zeichneVollDepotPdf`,
@@ -83,8 +98,14 @@ const ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT = Object.freeze([
   'ausgabeErstelltMit',
   'krisenvorsorgeBedarfHerkunftAbgeleitet', 'krisenvorsorgeBedarfHerkunftUeberschrieben',
   'modulHerkunftUnbekanntHinweis', 'modulPruefstufeGeprueftZusatz', 'modulPruefstufeUngeprueftZusatz',
+  // U2-ADR-499 Punkt 3 (30.11.2026): „von Vivodepot geprüft“ an Herausgeberin und Signierstelle — Aussage über eine Prüfung.
+  'modulSignierstelleGeprueftZusatz', 'modulSignierstelleGeprueftOhneNamen',
+  // Signierstelle (U2-ADR-499, 30.11.2026): Prüfung einer Erweiterung widerrufen oder abgelaufen — Aussage über eine Prüfung.
+  'erweiterungPruefungWiderrufen', 'erweiterungPruefungAbgelaufen',
   'moduleUngeprueftHinweis', 'moduleUngeprueftZeile',
   'pdfHerkunftTeilauszugEins', 'pdfHerkunftTeilauszugMehrere', 'pdfHerkunftVersion', 'pdfHerkunftVollstaendig',
+  // A4 (06.11.2026, neu aufgesetzt 30.11.2026): die Herkunftszeile über einem verwahrten Original (Aussteller · eingelesen am) — Herkunft, von der Empfängerin nicht selbst prüfbar.
+  'mappeHerkunftZeile',
   'vereinbarungAnnahmeUngeprueft', 'vereinbarungAnnahmeUngeprueftText', 'vereinbarungStatusUngeprueft',
   // Befund KLARTEXT-EXPORT-OHNE-HINWEIS (freigegebener Wortlaut, 03.10.2026): der Hinweis „nicht verschlüsselt“ vor dem Speichern eines Klartext-Wegs, zuerst die KBV-PKA (U2-ADR-471).
   'klartextNichtVerschluesselt',
@@ -161,9 +182,12 @@ function erheben(quelle) {
     for (const k of stringsSchluessel(koerperVon(quelle, index, name))) ueberSatzbauer.add(k);
   }
 
-  const alle = new Set([...direkt, ...ueberSatzbauer]);
+  const gelesen = new Set(stringsSchluessel(quelle));
+  const explizit = ZUSTAND_SCHLUESSEL_LESEN_EXPLIZIT.filter((k) => gelesen.has(k));
+  const alle = new Set([...direkt, ...ueberSatzbauer, ...explizit]);
   return {
     treffer,
+    explizitFehlend: ZUSTAND_SCHLUESSEL_LESEN_EXPLIZIT.filter((k) => !gelesen.has(k)),
     satzbauer: [...satzbauer].sort(),
     direkt: [...direkt].sort(),
     ueberSatzbauer: [...ueberSatzbauer].sort(),
@@ -344,6 +368,13 @@ function main() {
   if (datei === KERN) { mainKern(a, datei); return; }
   const quelle = fs.readFileSync(datei, 'utf8');
   const r = erheben(quelle);
+  const explizitFehlend = r.explizitFehlend;
+  if (explizitFehlend.length) {
+    console.error('zusicherungs-schluessel: diese namentlich geführten Schlüssel (ZUSTAND_SCHLUESSEL_LESEN_EXPLIZIT) werden in '
+      + path.basename(datei) + ' nirgends mehr als STRINGS.<name> gelesen: ' + explizitFehlend.join(', ')
+      + '.\nUmbenannt oder entfernt? Erst den Anker nachziehen, dann erheben.');
+    process.exit(1);
+  }
   const fehlend = gegenprobe(quelle);
   if (fehlend.length) {
     console.error('zusicherungs-schluessel: der Anker ist unvollständig — diese Klassen tragen die '
@@ -393,5 +424,5 @@ function main() {
 if (require.main === module) main();
 module.exports = {
   erheben, gegenprobe, region, regionErsetzen, ZUSTAND_KLASSEN, BEGIN, ENDE, LESE,
-  erhebenAusFunktionen, regionKern, ZUSTAND_FUNKTIONEN_KERN, ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT, BEGIN_KERN, ENDE_KERN, KERN,
+  erhebenAusFunktionen, regionKern, ZUSTAND_FUNKTIONEN_KERN, ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT, ZUSTAND_SCHLUESSEL_LESEN_EXPLIZIT, BEGIN_KERN, ENDE_KERN, KERN,
 };

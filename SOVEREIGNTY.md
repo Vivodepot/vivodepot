@@ -140,7 +140,9 @@ Zurückhaltung ein: sie zeigt an, was sie bekommt, nicht was sie könnte.
 Lizenzschlüssel, ohne Abruf. Wer sie heute hat, kann sie in zehn Jahren öffnen — auch wenn es die
 Vivodepot GmbH dann nicht mehr gibt.
 
-Die Bürgervorlagen stehen unter derselben Lizenz. Amtlicher Wortlaut Dritter (Formulare und
+Für die Bürgervorlagen gilt ab Fassung v1.0.1075 ein eigener kurzer Hinweis: Jede Person darf sie für ihre eigenen
+Unterlagen nutzen, ausfüllen, ausdrucken und ausgefüllt weitergeben, ohne weitere Kosten, unbefristet und unwiderruflich. Was
+vor Fassung v1.0.1075 unter der EUPL-1.2 hinausging, bleibt unter der EUPL-1.2. Amtlicher Wortlaut Dritter (Formulare und
 Textbausteine von Behörden) ist davon ausgenommen — den lizenziert Vivodepot nicht, weil er nicht
 sein ist. Details in [`LICENSING.md`](LICENSING.md).
 

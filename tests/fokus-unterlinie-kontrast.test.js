@@ -1,8 +1,8 @@
 'use strict';
 /* Fokus im Eingabefeld (Entscheidung 29.10.2026, am 30.10.2026 bestätigt: kein Ring um das Feld). Text-, Auswahl- und mehrzeilige
    Felder zeigen im Fokus nur ihre Unterkante, ohne Rahmen, ohne Abstand, ohne Hof: in Ruhe 1px, im Fokus 2px in der Akzentfarbe —
-   hell --salbei-dunkel, nachts --salbei-nacht —, im hohen Kontrast 3px in --ink, das dort in beiden Erscheinungsbildern Schwarz ist (Token statt Farbwert, tests/design-treue.test.js). Die Regeln stehen im <style id="schutz-stil"> des
-   Kerns. Geprüft wird je Ebene des Erscheinungsbilds „Salbei mit Glas“ (hell, dunkel, hoher Kontrast): die Linie hat gegen beide
+   hell --salbei-dunkel, nachts --salbei-nacht —, im hohen Kontrast 3px in --ink, das dort im Ab-Werk-Modul Schwarz ist (Token statt Farbwert, tests/design-treue.test.js). Die Regeln stehen im <style id="schutz-stil"> des
+   Kerns. Geprüft wird je Ebene des Ab-Werk-Moduls „dummy“ (hell, dunkel, hoher Kontrast): die Linie hat gegen beide
    angrenzenden Flächen — Feldfläche darüber, Karte darunter — mindestens 3:1 (WCAG 1.4.11). Knöpfe behalten den Rahmen der
    allgemeinen :focus-visible-Regel. Im Browser hält es die Probe zu Feldschrift und Entsperrfeld; diese Probe liest die Quellen als
    Text. */
@@ -14,7 +14,7 @@ const { parseFarbe: rgbFarbe, verhaeltnis, ueber } = require('../tools/lib/kontr
 
 const REPO = path.join(__dirname, '..');
 const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const modul = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/erscheinung/erscheinungsbild-salbei-glas-modul.json'), 'utf8'));
+const modul = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/erscheinung/erscheinungsbild-dummy-modul.json'), 'utf8'));
 
 const SCHUTZ = '\n<style id="schutz-stil">\n';
 const schutzText = (html) => { const a = html.indexOf(SCHUTZ); return a < 0 ? '' : html.slice(a, html.indexOf('</style>', a)); };
@@ -75,8 +75,8 @@ function kontrastMaengel(ebene, fokus = parseFarbe(AKZENT[ebene].startsWith('#')
 
 const EBENEN = ['basis', 'dunkel', 'hochkontrast'];
 
-test('hoher Kontrast: --ink ist in beiden Erscheinungsbildern Schwarz, die Linie also 3px Schwarz', () => {
-  for (const id of ['heute', 'salbei-glas']) {
+test('hoher Kontrast: --ink ist im Ab-Werk-Modul Schwarz, die Linie also 3px Schwarz', () => {
+  for (const id of ['dummy']) {
     const m = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', `erscheinungsbild-${id}-modul.json`), 'utf8'));
     assert.equal(m.hochkontrast['--ink'], '#000000', id);
   }

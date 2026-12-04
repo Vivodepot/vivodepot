@@ -112,11 +112,12 @@ test('ein Handgriff: Einstellungen-Knopf und Menüpunkt tragen dieselbe Beschrif
   assert.match(quelle, /esk\.onclick = \(\) => sicherungskopieErstellen\(\);/);
   assert.match(quelle, /sicherungskopie\.onclick = \(\) => \{ depotMenueSchliessen\(false\); sicherungskopieErstellen\(\); \};/);
   // Fünf Aufrufer desselben Handgriffs: Menüpunkt, Einstellungen, die Erinnerung „nichts liegt still nur im Browserspeicher“
-  // auf WebKit im Tab (seit c279dd5af), der Knopf im Zustand hinter dem ⓘ im Kopf und die Zeile auf der Übersicht (12.11.2026).
+  // auf WebKit im Tab (seit c279dd5af), der Knopf im Zustand hinter dem ⓘ im Kopf und die Zeile auf der Übersicht (12.11.2026);
+  // dazu der Einmal-Hinweis „Ihre Datei enthält den Code noch nicht“ auf WebKit im Tab (27.11.2026, WHC-ANLEGEN-DATEI-OHNE-CODE).
   // Ein weiterer Aufrufer oder eine zweite Definition fällt hier auf.
   assert.match(quelle, /onPrimaer: \(schliessen\) => \{ schliessen\(\); try \{ sicherungskopieErstellen\(\); \} catch \(_\) \{\} weiter\(\); \}/);
-  assert.equal((quelle.match(/sicherungskopieErstellen\(\);/g) || []).length, 4, 'vier Zugänge mit direktem Aufruf: Menüpunkt, Einstellungen, WebKit-Erinnerung, Zustand hinter dem ⓘ');
-  assert.equal((quelle.match(/sicherungskopieErstellen\(/g) || []).length, 6, 'dazu die Zeile auf der Übersicht und die Definition, sonst keine Stelle');
+  assert.equal((quelle.match(/sicherungskopieErstellen\(\);/g) || []).length, 5, 'fünf Zugänge mit direktem Aufruf: Menüpunkt, Einstellungen, WebKit-Erinnerung, Zustand hinter dem ⓘ, Hinweis Datei ohne Code');
+  assert.equal((quelle.match(/sicherungskopieErstellen\(/g) || []).length, 7, 'dazu die Zeile auf der Übersicht und die Definition, sonst keine Stelle');
   assert.equal((quelle.match(/function sicherungskopieErstellen\(/g) || []).length, 1, 'der Handgriff ist genau einmal definiert');
 });
 

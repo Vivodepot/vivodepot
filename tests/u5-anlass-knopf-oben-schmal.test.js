@@ -24,7 +24,7 @@ test('[Anlass·schmal] die Grundlage stellt den Kasten „Herausgeben“ im schm
   assert.equal(kastenObenSchmal(css), true);
 });
 
-for (const modul of ['erscheinungsbild-heute-modul.json', 'erscheinungsbild-salbei-glas-modul.json', 'erscheinungsbild-dummy-modul.json']) {
+for (const modul of ['erscheinungsbild-dummy-modul.json']) {
   test(`[Anlass·schmal] das Erscheinungsbild ${modul} trägt die Regel im erzeugten Stil`, () => {
     const text = fs.readFileSync(path.join(WURZEL, 'tools', 'erscheinung', modul), 'utf8');
     assert.equal(kastenObenSchmal(text), true);

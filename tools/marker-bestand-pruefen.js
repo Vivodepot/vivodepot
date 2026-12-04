@@ -51,6 +51,7 @@ const MARKER_DAUERHAFT = Object.freeze({
   'AB_WERK_SERVICE_WORKER_VORHANDEN': { art: 'leer', grund: 'HTML-Backplatz: window.__abWerkServiceWorkerVorhanden = null; produktTextErzeugen setzt ihn beim Bau. W0 kennt nur JS-Konstanten (Befund W0-BLIND, Achsen-Ratsche v892).' },
   'AB_WERK_BEREICHS_ERSATZ': { art: 'leer', grund: 'Backplatz des Bereichsersatzes in Zuweisungsform, im Gerüst ohne Zeile; W0 sieht ihn als Konstante nicht (Befund W0-BLIND, Achsen-Ratsche v892).' },
   'BEREICHE_NATIV_KATALOG': { art: 'leer', grund: 'Backplatz des nativen Bereichskatalogs (= null), gefüllt aus einem nicht öffentlichen Katalogmodul; Region ohne AB_WERK-Präfix (Befund W0-BLIND, Achsen-Ratsche v892).' },
+  'PDF-ICC-B64': { art: 'mechanik', grund: 'Das Farbprofil sRGB2014 des International Color Consortium (Revision Februar 2015), unverändert als Base64: der Ausgabe-Intent jeder PDF/A-Ausgabe. Quelle registry.color.org/rgb-registry/profiles/sRGB2014.icc, Lizenz „may be copied, distributed, embedded, made, used, and sold without restriction“; Prüfsumme im Manifest tools/standards-artefakte.json › icc-srgb2014 (Probe tests/marker-bestand.test.js). Sprach-, rechtsraum- und markenunabhängig, darum im Gerüst.' },
   'LEBENSLAGEN_KATALOG': { art: 'leer', grund: 'Backplatz des Lebenslagen-Katalogs (= null), gefüllt aus einem nicht öffentlichen Katalogmodul; Region ohne AB_WERK-Präfix (Befund W0-BLIND, Achsen-Ratsche v892).' },
 });
 const MARKER_UEBERGANG = Object.freeze({

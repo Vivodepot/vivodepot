@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {
-  KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, oeffneApp, depotAnlegen, oeffneSektor,
+  KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor,
 } = require('./helpers.js');
 
 const PW = 'versionstor-anker-pw-2026';

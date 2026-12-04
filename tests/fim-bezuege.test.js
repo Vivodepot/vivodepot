@@ -45,7 +45,7 @@ test('[FIM·Name] ohne belegte Freigabe steht in der Region kein Name — auch w
   t.fimNamenFreigabe = null;
   t.zeilen.find((z) => z.datensatz === 'fim-baukasten').name = 'erfundener Name';
   assert.ok(R.zeilenAusTabelle(t, LOCK).zeilen.every((z) => z.name === null));
-  assert.ok(R.zeilenAusTabelle(TABELLE, LOCK).zeilen.every((z) => z.name === null), 'die echte Tabelle trägt keinen Namen');
+  assert.ok(R.zeilenAusTabelle(TABELLE, LOCK).zeilen.every((z) => z.name), 'die echte Tabelle trägt je Zeile den Namen');
   t.fimNamenFreigabe = { datum: '2026-10-14', beleg: 'erfunden für die Probe' };
   assert.ok(R.zeilenAusTabelle(t, LOCK).zeilen.some((z) => z.name === 'erfundener Name'), 'Rot-Beweis: mit Freigabe käme der Name durch');
 });
@@ -65,7 +65,7 @@ test('[FIM·Export] fim-json trägt Bezugsdatensatz, Stand und je Wert den gepin
   assert.equal(exp.bezugsdatensatz, 'fim-baukasten');
   assert.equal(exp.fimSchema, undefined);
   const name = exp.felder.find((f) => f.kennung === 'identity.familyName');
-  assert.deepEqual(name.fimFeld, { id: 'F60000227', fassung: '1.1', freigabestatus: '6', fest: true });
+  assert.deepEqual(name.fimFeld, { id: 'F60000227', fassung: '1.1', freigabestatus: '6', fest: true, name: 'Familienname' });
   assert.equal(exp.freigabestatusListe, 'urn:xoev-de:fim:codeliste:xdatenfelder.freigabestatus');
   assert.equal(name.wert, 'Muster');
   const strasse = exp.felder.find((f) => f.kennung === 'identity.streetAddress');

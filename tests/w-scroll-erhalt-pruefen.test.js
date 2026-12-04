@@ -13,7 +13,7 @@ const { ermittleFunde, gateBewerten, GRUNDLINIE } = require('../tools/w-scroll-e
 
 const GRUNDLINIE_DATEN = require('../tools/w-scroll-erhalt-grundlinie.json');
 
-test('[W-Scroll-Erhalt] die Grundlinie kennt genau 15 Navigations-Funktionen', () => {
+test('[W-Scroll-Erhalt] die Grundlinie kennt genau 21 Navigations-Funktionen', () => {
   // 13 → 14 am 20.08.2026 (Kette, Auftrag 4, Zug 2): `oeffneZusammenstellen` ist eine echte
   // Navigation zu einem neuen Bildschirm — sie beginnt oben, wie jede andere auch.
   // 14 → 15 am 20.08.2026 (Kette, Auftrag 7, Zug 6): `oeffneAnfrage` ebenso — das Blatt einer
@@ -27,7 +27,8 @@ test('[W-Scroll-Erhalt] die Grundlinie kennt genau 15 Navigations-Funktionen', (
   // 16 → 17 am 12.11.2026 (Zurück im Browser: `ansichtAusVerlaufOeffnen` öffnet die Ansicht des Verlaufseintrags)
   // 17 → 18 am 16.11.2026 (Trefferseite der Suche): `oeffneSuchtreffer` öffnet die Seite „Treffer für …“ oben, wie
   // `oeffneUeberHinweise`. 18 → 19 am 16.11.2026 (Umbau U-6, mit Einzelwort): `oeffneEinlesen` öffnet die Seite Einlesen oben wie die übrigen Navigationen.
-  assert.equal(GRUNDLINIE_DATEN.funktionen.length, 19);
+  // 19 → 21 am 01.12.2026 (Entscheid 01.12.2026): `oeffneAuszuege` und `oeffneDokumente` öffnen ihre Seite oben wie die übrigen Navigationen.
+  assert.equal(GRUNDLINIE_DATEN.funktionen.length, 21);
 });
 
 test('[W-Scroll-Erhalt] echter Kern: kein neuer renderContent(true)-Aufruf gegen die Grundlinie', () => {

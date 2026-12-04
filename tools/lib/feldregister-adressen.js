@@ -54,6 +54,8 @@ const SKOS_KONTEXT = Object.freeze({
   dct: 'http://purl.org/dc/terms/',
   owl: 'http://www.w3.org/2002/07/owl#',
   schema: 'https://schema.org/',
+  sssom: 'https://w3id.org/sssom/',
+  semapv: 'https://w3id.org/semapv/vocab/',
 });
 
 function adresse(kennung) { return ADRESS_BASIS + kennung; }
@@ -106,7 +108,30 @@ function begriff(f, kennungen) {
     const wert = { '@id': e.ziel };
     k[rel] = k[rel] ? [].concat(k[rel], wert) : wert;
   }
+  /* STUFE IM JSON-LD (29.11.2026): Der SKOS-Bezug allein kennt keinen Bearbeitungsstand — eine Zuordnung „zu prüfen“ sähe aus wie
+     eine geprüfte. Darum steht je Entsprechung daneben die Zuordnung als sssom:Mapping mit derselben Begründung und demselben
+     other (stufe=…) wie die Zeile in feldregister.sssom.tsv; beide kommen aus zuordnungStand(). Die Zuordnung selbst bleibt. */
+  if ((f.entsprechungen || []).length) {
+    k['sssom:mappings'] = f.entsprechungen.map((e) => {
+      const stand = zuordnungStand(e);
+      return {
+        '@type': 'sssom:Mapping',
+        'sssom:subject_id': { '@id': adresse(f.kennung) },
+        'sssom:predicate_id': { '@id': SKOS_BEZUG[e.grad] },
+        'sssom:object_id': { '@id': e.ziel },
+        'sssom:mapping_justification': { '@id': stand.mapping_justification },
+        'sssom:other': stand.other,
+      };
+    });
+  }
   return k;
+}
+/** Stand einer Zuordnung, wie ihn SSSOM-Tabelle und JSON-LD gleich tragen: Begründungsart und other (stufe=…|bestaetigt_am=…). */
+function zuordnungStand(z) {
+  return {
+    mapping_justification: z.bestaetigtVon ? 'semapv:MappingReview' : 'semapv:ManualMappingCuration',
+    other: ['stufe=' + z.stufe].concat(z.bestaetigtAm ? ['bestaetigt_am=' + z.bestaetigtAm] : []).join('|'),
+  };
 }
 /* Prüfstand einer Entsprechung, DE und EN, aus Stufe und Bestätigung der Zeile in bereiche/bezuege.json (25.11.2026).
    Die Zeile nennt den geltenden Stand; „bestätigt" steht nur, wo die Zeile einen Bestätiger nennt. Der Wortlaut steht im
@@ -221,6 +246,7 @@ const HTACCESS_INHALT = [
   '# ERZEUGT von tools/feldregister-bauen.js (tools/lib/feldregister-adressen.js). Nicht von Hand bearbeiten.',
   'DirectoryIndex index.html',
   'AddType application/ld+json .jsonld',
+  'AddType text/tab-separated-values .tsv',
   '<IfModule mod_rewrite.c>',
   '  RewriteEngine On',
   /* Ohne RewriteBase setzt der Webspace (IONOS) das Ziel einer relativen Regel nicht unter /feld/ zusammen:
@@ -278,7 +304,9 @@ function htaccessBefunde(text) {
 }
 
 /** Alle Dateien unter feld/, als [relativer Pfad, Inhalt] — sortiert. */
-function adressDateien(felder) {
+function adressDateien(felder, opt) {
+  /* Die Seite je Kennung baut der Aufrufer (tools/lib/feldregister-seiten.js, eintragSeite); ohne Angabe die schlichte Liste. */
+  const seite = (opt && opt.seite) || begriffSeite;
   adressenPruefen(felder);
   const kennungen = new Set(felder.map((f) => f.kennung));
   const aus = [
@@ -287,7 +315,7 @@ function adressDateien(felder) {
     [ORDNER + '/' + JSONLD, JSON.stringify({ '@context': SKOS_KONTEXT, ...schemaKopf() }, null, 2) + '\n'],
   ];
   for (const f of felder) {
-    aus.push([ORDNER + '/' + f.kennung + '/' + SEITE, begriffSeite(f)]);
+    aus.push([ORDNER + '/' + f.kennung + '/' + SEITE, seite(f)]);
     aus.push([ORDNER + '/' + f.kennung + '/' + JSONLD, begriffJsonld(f, kennungen)]);
   }
   return aus.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
@@ -296,5 +324,5 @@ function adressDateien(felder) {
 module.exports = {
   ADRESS_BASIS, ORDNER, SEITE, JSONLD, HTACCESS, HTACCESS_INHALT, SCHEMA_JSONLD_DATEI,
   LIZENZ, HERAUSGEBER, QUELLENHINWEIS, SKOS_KONTEXT,
-  SKOS_BEZUG, pruefstand, adresse, adressenPruefen, htaccessBefunde, schemaKopf, schemaSeite, begriff, begriffJsonld, schemaJsonld, begriffSeite, adressDateien,
+  SKOS_BEZUG, zuordnungStand, pruefstand, adresse, adressenPruefen, htaccessBefunde, schemaKopf, schemaSeite, begriff, begriffJsonld, schemaJsonld, begriffSeite, adressDateien,
 };

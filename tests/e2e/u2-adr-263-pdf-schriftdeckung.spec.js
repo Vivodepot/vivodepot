@@ -21,7 +21,7 @@
    [] liefert, sondern an einem echten, weiterhin unbedeckten Schriftsystem noch findet.
    Chinesisch bleibt der echte Rot-Beweis (Ende-zu-Ende-Test unten, unverändert). ══ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 test('[U2-ADR-263·Notfallkarte·Nachtrag] polnisches Sonderzeichen wird jetzt getragen, CJK weiterhin nicht', async ({ page }) => {
   await oeffneApp(page);
@@ -67,7 +67,7 @@ test('[U2-ADR-263·Widerruf·Nachtrag] ungarisches Sonderzeichen wird jetzt getr
     window.__vdOeffentlich.zeichneWiderrufPdf(doc, eintrag, { widerrufZeitpunkt: new Date().toISOString() }, null);
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
-  const empfaengerFund = funde.find((f) => f.feld === 'Wer bekommt es?');   // STRINGS.uebergabeEmpfaengerLabel
+  const empfaengerFund = funde.find((f) => f.feld === 'Empfänger');   // STRINGS.uebergabeEmpfaengerLabel
   expect(empfaengerFund, 'ő/ű waren bis 13.09.2026 offen, jetzt vollständig getragen').toBeUndefined();
 
   const cjkFunde = await page.evaluate(() => {
@@ -77,7 +77,7 @@ test('[U2-ADR-263·Widerruf·Nachtrag] ungarisches Sonderzeichen wird jetzt getr
     window.__vdOeffentlich.zeichneWiderrufPdf(doc, eintrag, { widerrufZeitpunkt: new Date().toISOString() }, null);
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
-  const cjkFund = cjkFunde.find((f) => f.feld === 'Wer bekommt es?');
+  const cjkFund = cjkFunde.find((f) => f.feld === 'Empfänger');
   expect(cjkFund, 'Gegenprobe: CJK muss weiterhin gefunden werden').toBeTruthy();
 });
 
@@ -146,14 +146,15 @@ test('[U2-ADR-263·Ende-zu-Ende] chinesischer Text im Namen: Gesamt-PDF wird NIC
   let downloadKam = false;
   page.on('download', () => { downloadKam = true; });
 
-  await page.evaluate(() => { window.__vdOeffentlich.flowVollDepotPdf({}); });
+  await page.evaluate(() => { window.__vdOeffentlich.flowVollDepotPdf({ zweck: 'aufbewahren' }); });
   await expect(page.locator('#modal-titel')).toHaveText('PDF nicht erstellt');
   await expect(page.locator('#modal-inhalt')).toContainText('中');
   await expect(page.locator('#modal-inhalt')).toContainText('文');
   // Kein „Trotzdem erstellen" — anders als die Unstimmigkeits-Warnung gibt es hier nur EINEN
   // Weg (Schließen), keinen zweiten, der doch noch generiert (s. Kommentar U2-ADR-263 im Kern).
   await expect(page.locator('#m-abbr')).toHaveCount(0);   // I02: ✕ (#m-x) schließt nur, startet nichts
-  await expect(page.locator('#m-ok')).toHaveText('Schließen');
+  await expect(page.locator('#m-x')).toHaveAttribute('aria-label', 'Schließen');
+  await expect(page.locator('#m-ok')).toBeHidden();   // DIALOG-SCHLIESSEN-DOPPELT: kein Fußknopf „Schließen“ neben dem Kreuz
 
   await page.waitForTimeout(300);   // Download wäre synchron/schnell — kurze Wartezeit statt Race
   expect(downloadKam, 'kein Download darf ausgelöst worden sein').toBe(false);
@@ -166,7 +167,7 @@ test('[U2-ADR-263·Ende-zu-Ende·Gegenprobe] gewöhnlicher Name: Gesamt-PDF ents
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.evaluate(() => { window.__vdOeffentlich.flowVollDepotPdf({}); }),
+    page.evaluate(() => { window.__vdOeffentlich.flowVollDepotPdf({ zweck: 'aufbewahren' }); }),
   ]);
   expect(download.suggestedFilename()).toMatch(/Vivodepot_Alle-Daten.*\.pdf$/);
   await expect(page.locator('#modal-titel')).toHaveCount(0);

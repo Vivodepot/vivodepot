@@ -24,7 +24,7 @@ function luecken(kern, css) {
   const wo = kern.slice(a, kern.indexOf('const box = document.getElementById', a));
   if (!/titel: STRINGS\.herausgebenWoherTitel,[\s\S]*?blatt: true/.test(wo)) fehlt.push('D86: „Woraus herausgeben?“ übergibt `blatt: true` nicht');
   if (!/nebenwegHTML, abbrechenBleibt, blatt \}\) \{/.test(kern)) fehlt.push('D86: ui.modal kennt die Option `blatt` nicht');
-  if (!/if \(blatt\) box\.classList\.add\('modal-blatt'\)/.test(kern)) fehlt.push('D86: ui.modal setzt die Klasse „modal-blatt“ nicht');
+  if (!/if \(blatt !== false\) box\.classList\.add\('modal-blatt'\)/.test(kern)) fehlt.push('D86: ui.modal setzt die Klasse „modal-blatt“ nicht');
   const m = css.match(/@media \(max-width: 767px\) \{\s*#modal-rueck:has\(\.modal-blatt\) \{([^}]*)\}\s*#modal-rueck \.modal\.modal-blatt \{([^}]*)\}/);
   if (!m) fehlt.push('D86: die Regel für „modal-blatt“ unter max-width: 767px fehlt');
   else {
@@ -74,7 +74,7 @@ test('Rot-Beweis: Fassungen ohne die Änderung fallen durch', () => {
   const ohneOption = KERN.replace('ohneAbbrechen: true, blatt: true,', 'ohneAbbrechen: true,');
   assert.notEqual(ohneOption, KERN);
   assert.ok(luecken(ohneOption, CSS).some((z) => z.includes('übergibt `blatt: true` nicht')));
-  const ohneKlasse = KERN.replace("if (blatt) box.classList.add('modal-blatt')", 'void 0');
+  const ohneKlasse = KERN.replace("if (blatt !== false) box.classList.add('modal-blatt')", 'void 0');
   assert.notEqual(ohneKlasse, KERN);
   assert.ok(luecken(ohneKlasse, CSS).some((z) => z.includes('setzt die Klasse')));
   const ohneRegel = CSS.replace(/#modal-rueck \.modal\.modal-blatt \{[^}]*\}/, '');

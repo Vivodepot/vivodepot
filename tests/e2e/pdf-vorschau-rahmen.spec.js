@@ -5,12 +5,12 @@
    `sandbox`. Jetzt zeichnet die Vorschau keinen Rahmen, nennt Name und Größe und bietet das Herunterladen an; die
    Richtlinie bleibt unverändert. Der Wächter tests/iframe-sandbox-klasse.test.js hält, dass ein künftiger Rahmen `sandbox` trägt. */
 const { test, expect } = require('@playwright/test');
-const { inLeisteKlicken, oeffneApp, depotAnlegen } = require('./helpers');
+const { mappeOeffnen, oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 async function pdfVorschauOeffnen(page) {
   await oeffneApp(page);
   await depotAnlegen(page);
-  await inLeisteKlicken(page, '[data-mappe]');
+  await mappeOeffnen(page);
   await page.waitForSelector('#mappe-add', { state: 'visible' });
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#mappe-add')]);
   await chooser.setFiles({ name: 'vorschau.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 Rahmenprobe', 'utf8') });

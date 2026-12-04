@@ -19,16 +19,57 @@
         "schreiben"
       ],
       "bereich": "dokumente",
-      "status": "fehlt",
+      "status": "echt",
       "artefakte": [
         "verapdf-1.30.1",
-        "verapdf-corpus-6-8-t02-pass-a"
+        "verapdf-corpus-6-8-t02-pass-a",
+        "icc-srgb2014"
       ],
       "exportwege": [],
       "importwege": [],
       "bezuege": null,
       "pruefer": "tests/verapdf-lauf.test.js",
-      "grund": "Die PDFs des Kerns (Vollmappe, Notfallkarte, Anlass) werden von veraPDF fehlerfrei gelesen, sind aber kein PDF/A-3b: es fehlen Output Intent (Klausel 6.2.4.3) und XMP-Metadaten (6.6.2.1). Befund PDF-A-3B (tools/befund-ratsche-eintraege/)."
+      "grund": "Die PDFs mit eingebetteter Datenfassung (Vollmappe, Anlass, Bereich, Situation, Dokument-Generator) sind PDF/A-3b: _pdfArchivfassungInstallieren setzt OutputIntent (sRGB2014) und XMP. Gemessen von veraPDF 1.30.1 an den echten Kern-PDFs (tests/verapdf-lauf.test.js); Befund PDF-A-3B (6.2.4.3, 6.6.2.1) damit geschlossen.",
+      "gemessen": {
+        "datum": "2026-10-01",
+        "werkzeug": "verapdf-1.30.1",
+        "probe": "tests/verapdf-lauf.test.js",
+        "beschaffen": "node tools/verapdf-beschaffen.mjs"
+      }
+    },
+    {
+      "id": "pdf-a-2b",
+      "name": "PDF/A-2b (ISO 19005-2:2011)",
+      "version": "ISO 19005-2:2011, Konformitätsstufe b",
+      "herausgeber": "ISO (TC 171), Prüfprofil veraPDF-Konsortium",
+      "quelle": {
+        "url": "https://www.iso.org/standard/50655.html",
+        "abgerufen": "2026-10-01"
+      },
+      "lizenz": {
+        "status": "geprueft",
+        "text": "Der Normtext ist bei ISO kostenpflichtig und wird nicht weitergegeben; geprüft wird mit dem frei lizenzierten Validierungsprofil von veraPDF (GPL-3.0-or-later OR MPL-2.0). Nachgesehen 01.10.2026."
+      },
+      "richtung": [
+        "schreiben"
+      ],
+      "bereich": "dokumente",
+      "status": "echt",
+      "artefakte": [
+        "verapdf-1.30.1",
+        "icc-srgb2014"
+      ],
+      "exportwege": [],
+      "importwege": [],
+      "bezuege": null,
+      "pruefer": "tests/verapdf-lauf.test.js",
+      "grund": "Die PDFs ohne eingebettete Datei sind PDF/A-2b: die Fassung zum Hochladen (ERVB 2025: kein eingebundenes Objekt; Landesarchiv BW: PDF/A-2b ja, PDF/A-3 nein; uni-assist/BAföG: unter 10 MB), Notfallkarte und Widerruf. Gemessen von veraPDF 1.30.1 an den echten Kern-PDFs; die Probe hält zusätzlich „kein /EmbeddedFile“ und „unter 10 MB“.",
+      "gemessen": {
+        "datum": "2026-10-01",
+        "werkzeug": "verapdf-1.30.1",
+        "probe": "tests/verapdf-lauf.test.js",
+        "beschaffen": "node tools/verapdf-beschaffen.mjs"
+      }
     }
   ]
 }

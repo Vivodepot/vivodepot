@@ -18,6 +18,11 @@
 
    Aufruf:
      node tools/snomed-gps-abgleich.js --gps <release.zip|release.txt> [--freigabe <json>]
+     node tools/snomed-gps-abgleich.js --gps <release.zip|release.txt> --liste <code-listen/<id>.json> [--schreiben]
+   Mit --liste (02.12.2026): dieselbe Prüfung für eine Codeliste. Jede Kennung muss im GPS aktiv sein, ihr
+   `quellBegriff` muss der unveränderte US Preferred Term sein; jede Kennung für sich (keine Hierarchie, keine
+   Beziehungen, keine ECL). Die eigene Anzeige (`anzeigeName`) bleibt. --schreiben übernimmt die GPS-Begriffe,
+   aber nur, wenn jede Kennung im GPS steht und aktiv ist. Ohne --gps: gegen die Fixture (codeliste.json).
    Ohne --gps: gegen die erfundene Fixture tests/fixtures/snomed-gps-abgleich/,
    damit die Suite das Werkzeug fährt.
    Ausgang 0 = stimmt, 1 = Befund, 2 = Aufruf/Datei nicht lesbar (nie still grün).
@@ -77,6 +82,26 @@ function abgleich({ freigabe, offen, tabelle, release }) {
   return { befund, hinweise };
 }
 
+/* Codeliste (--liste): je Eintrag gleich, anders, inaktiv oder fehlt; Befundzeilen im Muster der Freigabeliste. */
+function listeAbgleich({ liste, tabelle, release }) {
+  const befund = [];
+  for (const e of liste.daten || []) {
+    const id = String(e.code), g = tabelle.get(id);
+    if (!g) befund.push(id + ': nicht im GPS ' + release);
+    else if (!g.aktiv) befund.push(id + ': im GPS ' + release + ' INAKTIV');
+    else if (e.quellBegriff !== g.pt) befund.push(id + ': quellBegriff „' + e.quellBegriff + '" ist nicht der US Preferred Term „' + g.pt + '"');
+  }
+  return { befund };
+}
+
+/* --schreiben: übernimmt den US Preferred Term je Eintrag; nichts, wenn eine Kennung fehlt oder inaktiv ist. */
+function listeSchreiben({ liste, tabelle }) {
+  const luecke = (liste.daten || []).filter((e) => { const g = tabelle.get(String(e.code)); return !g || !g.aktiv; });
+  if (luecke.length) throw new Error('nicht geschrieben: ' + luecke.map((e) => e.code).join(', ') + ' fehlt oder ist inaktiv');
+  for (const e of liste.daten || []) e.quellBegriff = tabelle.get(String(e.code)).pt;
+  return liste;
+}
+
 function argWert(argv, name) {
   const i = argv.indexOf(name);
   return i >= 0 ? argv[i + 1] : undefined;
@@ -85,6 +110,7 @@ function argWert(argv, name) {
 function main(argv) {
   const gps = argWert(argv, '--gps') || path.join(FIXTURE, 'SnomedINTL_GPSRelease_PRODUCTION_20990101T120000Z.txt');
   const freigabePfad = argWert(argv, '--freigabe') || (argWert(argv, '--gps') ? path.join(REPO, 'tools', 'snomed-freigabe.json') : path.join(FIXTURE, 'freigabe.json'));
+  if (argv.includes('--liste')) return mainListe(argv, gps);
   let r;
   try {
     const { text, name } = releaseLesen(gps);
@@ -107,6 +133,34 @@ function main(argv) {
   return 0;
 }
 
+function mainListe(argv, gps) {
+  const listePfad = argWert(argv, '--liste') || '';
+  const pfad = listePfad || path.join(FIXTURE, 'codeliste.json');
+  let r;
+  try {
+    const { text, name } = releaseLesen(gps);
+    const release = releaseAusName(name);
+    if (!release) throw new Error(name + ': Release-Datum nicht im Dateinamen');
+    const liste = JSON.parse(fs.readFileSync(pfad, 'utf8'));
+    const tabelle = releaseTabelle(text);
+    r = { ...listeAbgleich({ liste, tabelle, release }), release, n: (liste.daten || []).length };
+    if (argv.includes('--schreiben') && r.befund.length) {
+      fs.writeFileSync(pfad, JSON.stringify(listeSchreiben({ liste, tabelle }), null, 2) + '\n');
+      console.log('snomed-gps-abgleich: ' + r.befund.length + ' Begriff(e) aus GPS ' + release + ' übernommen in ' + path.basename(pfad));
+      return 0;
+    }
+  } catch (e) {
+    console.error('snomed-gps-abgleich: ' + e.message);
+    return 2;
+  }
+  if (r.befund.length) {
+    console.error('snomed-gps-abgleich: ' + r.befund.length + ' Befund(e) gegen GPS ' + r.release + ':\n  ' + r.befund.join('\n  '));
+    return 1;
+  }
+  console.log('snomed-gps-abgleich: ' + r.n + ' Kennungen der Liste, alle aktiv im GPS ' + r.release + ', quellBegriff = US Preferred Term.');
+  return 0;
+}
+
 if (require.main === module) process.exit(main(process.argv.slice(2)));
 
-module.exports = { releaseTabelle, releaseAusName, abgleich, main };
+module.exports = { releaseTabelle, releaseAusName, abgleich, listeAbgleich, listeSchreiben, main };

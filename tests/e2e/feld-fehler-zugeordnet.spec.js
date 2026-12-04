@@ -8,7 +8,7 @@
    gespeicherten Wert. Klassenschutz und Rot-Beweis gegen den Kern vor dem Helfer: tests/feld-fehler-gemeinsamer-helfer.test.js. */
 const fs = require('node:fs');
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, setzeFeld, datumSetzen, ANLEGE_WEG, assistentWeiter, assistentFertig } = require('./helpers');
+const { oeffneApp, depotAnlegen, oeffneSektor, setzeFeld, datumSetzen, ANLEGE_WEG, assistentWeiter, assistentFertig, ausgabeWegHerunterladen } = require('./helpers');
 
 /** Prüft am Locator: aria-invalid="true" und ein Verweis auf eine sichtbare Meldung mit Text. Liefert die Meldung. */
 async function erwarteZugeordnet(page, feld) {
@@ -87,7 +87,7 @@ test('[Feld-Fehler·Bearbeiten] ungültiges Datum: bleibt sichtbar und markiert,
 
   // Export während ungültig → die vCard trägt den alten Wert.
   await page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-identitaet'));
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#m-ok')]);
+  const [download] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#m-ok'); await ausgabeWegHerunterladen(page); })()]);
   const vcard = fs.readFileSync(await download.path(), 'utf8');
   expect(vcard).toContain('BDAY:19500301');
   expect(vcard).not.toContain('01000101');

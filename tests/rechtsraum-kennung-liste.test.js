@@ -13,6 +13,7 @@
    eine nachgebaute Funktion: genau die Zeile, die die Zusicherung trägt, wird verändert, und die
    Probe muss es merken.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert, probeOpts } = require('./helfer/modul-signiert-einlassen');
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -42,9 +43,9 @@ function verdorbenerKern(name, alt, neu) {
 }
 
 /* ── Die Proben als Funktionen: der Normalfall verlangt true, der Rot-Beweis false ── */
-function probeListeAngenommenUndSchluessel(V) {
+async function probeListeAngenommenUndSchluessel(V) {
   const d = V.leeresDepot();
-  const r = V.modulEinlassen(JSON.stringify(modul(GB_LISTE.slice())), d);
+  const r = (await einlassenSigniert(V, JSON.stringify(modul(GB_LISTE.slice())), d));
   if (!r.angenommen || r.kennung !== 'GB-ENG,GB-WLS') return false;
   V._rechtsraumModuleAusDepotAnmelden(d);
   return !!V.getRechtsraumModulRegistry()['GB-ENG,GB-WLS'];
@@ -53,19 +54,19 @@ function probeReihenfolgeUndSchreibungGleich(V) {
   return V.rechtsraumKennung(['GB-WLS', 'gb-eng']) === 'GB-ENG,GB-WLS'
     && V.rechtsraumKennung([' gb-wls ', 'GB-ENG']) === 'GB-ENG,GB-WLS';
 }
-function probeDeInListeAbgewiesen(V) {
+async function probeDeInListeAbgewiesen(V) {
   const d = V.leeresDepot();
-  return V.modulEinlassen(JSON.stringify(modul(['DE'])), d).angenommen === false
-    && V.modulEinlassen(JSON.stringify(modul(['GB-ENG', 'DE'])), d).angenommen === false
-    && V.modulEinlassen(JSON.stringify(modul(['gb-eng', ' de '])), d).angenommen === false;
+  return (await einlassenSigniert(V, JSON.stringify(modul(['DE'])), d)).angenommen === false
+    && (await einlassenSigniert(V, JSON.stringify(modul(['GB-ENG', 'DE'])), d)).angenommen === false
+    && (await einlassenSigniert(V, JSON.stringify(modul(['gb-eng', ' de '])), d)).angenommen === false;
 }
 function probeUkAlsGb(V) {
   return V.rechtsraumKennung('UK') === 'GB' && V.rechtsraumKennung(' uk ') === 'GB';
 }
 
-test('[U2-ADR-477·Liste] ein Modul mit der Liste GB-ENG und GB-WLS wird angenommen, Schlüssel GB-ENG,GB-WLS', () => {
+test('[U2-ADR-477·Liste] ein Modul mit der Liste GB-ENG und GB-WLS wird angenommen, Schlüssel GB-ENG,GB-WLS', async () => {
   const { V } = ladeKern();
-  assert.equal(probeListeAngenommenUndSchluessel(V), true);
+  assert.equal((await probeListeAngenommenUndSchluessel(V)), true);
   assert.equal(V._rechtsraumKatalogLesen('enduring-power-of-attorney', 'GB-ENG,GB-WLS', 'fristenVorrang', 'auswahlform'), 'alle',
     'der Lese-Weg des Kontrollflusses findet das Modul unter dem Schlüssel');
   /* U2-ADR-504 § 3 (Selbst-Einlass-Sperre): ein eingelassenes Modul schlägt nichts vor — der Vorschlag bleibt der Rechtsraum
@@ -74,77 +75,77 @@ test('[U2-ADR-477·Liste] ein Modul mit der Liste GB-ENG und GB-WLS wird angenom
   assert.equal(V._rechtsraumDerZusammenstellung(), 'DE');
 });
 
-test('[U2-ADR-477·Liste] die Liste GB-WLS und gb-eng ergibt denselben Schlüssel — gleich in jeder Reihenfolge und Schreibung', () => {
+test('[U2-ADR-477·Liste] die Liste GB-WLS und gb-eng ergibt denselben Schlüssel — gleich in jeder Reihenfolge und Schreibung', async () => {
   const { V } = ladeKern();
   assert.equal(probeReihenfolgeUndSchreibungGleich(V), true);
   const d = V.leeresDepot();
-  const r = V.modulEinlassen(JSON.stringify(modul(['GB-WLS', 'gb-eng'])), d);
+  const r = (await einlassenSigniert(V, JSON.stringify(modul(['GB-WLS', 'gb-eng'])), d));
   assert.equal(r.angenommen, true, r.grund || '');
   assert.equal(r.kennung, 'GB-ENG,GB-WLS');
   assert.deepEqual(d.rechtsraumModule[0].rechtsraum, ['GB-WLS', 'gb-eng'], 'gespeichert wird die Liste, wie sie kam');
   /* Eine zweite Fassung derselben Liste in anderer Reihenfolge ersetzt die erste, statt danebenzuliegen:
      das Einbetten vergleicht Schlüssel, nicht Rohwerte. */
-  const r2 = V.modulEinlassen(JSON.stringify(modul(['GB-ENG', 'GB-WLS'], { moduleVersion: 2 })), d);
+  const r2 = (await einlassenSigniert(V, JSON.stringify(modul(['GB-ENG', 'GB-WLS'], { moduleVersion: 2 })), d));
   assert.equal(r2.fassung, 'aktualisiert');
   assert.equal(d.rechtsraumModule.length, 1);
 });
 
 /* Je Abweisungsgrund ein eigener Test: der Einlass weist ab (Grund `rechtsraum`), und die Normalform ist leer. */
-function abgewiesen(V, roh) {
-  const r = V.modulEinlassen(JSON.stringify(modul(roh)), V.leeresDepot());
+async function abgewiesen(V, roh) {
+  const r = (await einlassenSigniert(V, JSON.stringify(modul(roh)), V.leeresDepot()));
   return r.angenommen === false && r.grund === 'rechtsraum' && V.rechtsraumKennung(roh) === '';
 }
 
-test('[U2-ADR-477·Liste·Abweisung] ein Listeneintrag, der kein String ist, macht die Liste ungültig', () => {
+test('[U2-ADR-477·Liste·Abweisung] ein Listeneintrag, der kein String ist, macht die Liste ungültig', async () => {
   const { V } = ladeKern();
-  assert.equal(abgewiesen(V, [1]), true);
-  assert.equal(abgewiesen(V, ['GB-ENG', null]), true);
-  assert.equal(abgewiesen(V, ['GB-ENG', ['GB-WLS']]), true);
+  assert.equal((await abgewiesen(V, [1])), true);
+  assert.equal((await abgewiesen(V, ['GB-ENG', null])), true);
+  assert.equal((await abgewiesen(V, ['GB-ENG', ['GB-WLS']])), true);
 });
 
-test('[U2-ADR-477·Liste·Abweisung] die leere Liste ist ungültig', () => {
+test('[U2-ADR-477·Liste·Abweisung] die leere Liste ist ungültig', async () => {
   const { V } = ladeKern();
-  assert.equal(abgewiesen(V, []), true);
+  assert.equal((await abgewiesen(V, [])), true);
 });
 
-test('[U2-ADR-477·Liste·Abweisung] ein doppelter Eintrag, auch erst nach der Normalisierung, ist ungültig', () => {
+test('[U2-ADR-477·Liste·Abweisung] ein doppelter Eintrag, auch erst nach der Normalisierung, ist ungültig', async () => {
   const { V } = ladeKern();
-  assert.equal(abgewiesen(V, ['GB-ENG', 'GB-ENG']), true);
-  assert.equal(abgewiesen(V, ['gb-eng', ' GB-ENG ']), true);
-  assert.equal(abgewiesen(V, ['UK', 'GB']), true, '„UK“ wird als „GB“ gelesen, also doppelt');
+  assert.equal((await abgewiesen(V, ['GB-ENG', 'GB-ENG'])), true);
+  assert.equal((await abgewiesen(V, ['gb-eng', ' GB-ENG '])), true);
+  assert.equal((await abgewiesen(V, ['UK', 'GB'])), true, '„UK“ wird als „GB“ gelesen, also doppelt');
 });
 
-test('[U2-ADR-477·Liste·Abweisung] ein Eintrag in falscher Form ist ungültig', () => {
+test('[U2-ADR-477·Liste·Abweisung] ein Eintrag in falscher Form ist ungültig', async () => {
   const { V } = ladeKern();
   for (const roh of [['England'], ['G'], ['GB-'], ['GB-ENGL'], ['GB_ENG'], ['GB-ENG,GB-WLS']]) {
-    assert.equal(abgewiesen(V, roh), true, JSON.stringify(roh));
+    assert.equal((await abgewiesen(V, roh)), true, JSON.stringify(roh));
   }
   assert.equal(V.rechtsraumKennung(['GB-ENG', 'GB-WLS']), 'GB-ENG,GB-WLS', 'Gegenprobe: die richtige Form geht durch');
 });
 
 /* Kein fester Code (U2-ADR-504 § 3): reserviert ist der Code eines Ab-Werk-Moduls, als String und als Listeneintrag. */
-function reserviert(V, roh) {
-  const r = V.modulEinlassen(JSON.stringify(modul(roh)), V.leeresDepot());
+async function reserviert(V, roh) {
+  const r = (await einlassenSigniert(V, JSON.stringify(modul(roh)), V.leeresDepot()));
   return r.angenommen === false && r.grund === 'reserviert';
 }
-test('[U2-ADR-477·Liste·Abweisung] der Ab-Werk-Code ist auch als Listeneintrag reserviert: DE im DE-Produkt, im nackten Gerüst nicht', () => {
+test('[U2-ADR-477·Liste·Abweisung] der Ab-Werk-Code ist auch als Listeneintrag reserviert: DE im DE-Produkt, im nackten Gerüst nicht', async () => {
   const { V } = ladeKern();
-  for (const roh of [['DE'], ['de'], [' De '], ['GB-ENG', 'DE']]) assert.equal(reserviert(V, roh), true, JSON.stringify(roh));
+  for (const roh of [['DE'], ['de'], [' De '], ['GB-ENG', 'DE']]) assert.equal((await reserviert(V, roh)), true, JSON.stringify(roh));
   const nackt = ladeKern({ blank: true }).V;
-  assert.equal(reserviert(nackt, ['GB-ENG', 'DE']), false, 'im nackten Gerüst ist kein Code reserviert');
+  assert.equal((await reserviert(nackt, ['GB-ENG', 'DE'])), false, 'im nackten Gerüst ist kein Code reserviert');
 });
 
-test('[U2-ADR-477·Liste] abgewiesen: die leere Liste, DE allein und neben anderem, doppelte Einträge, eine Zahl', () => {
+test('[U2-ADR-477·Liste] abgewiesen: die leere Liste, DE allein und neben anderem, doppelte Einträge, eine Zahl', async () => {
   /* DE allein und neben anderem: im DE-Produkt mit Grund `reserviert` (probeDeInListeAbgewiesen), die übrigen mit `rechtsraum`. */
   const { V } = ladeKern();
   for (const roh of [[], ['GB-ENG', 'GB-ENG'], [1], ['gb-eng', 'GB-ENG'], ['England'], ['UK', 'GB']]) {
     const d = V.leeresDepot();
-    const r = V.modulEinlassen(JSON.stringify(modul(roh)), d);
+    const r = (await einlassenSigniert(V, JSON.stringify(modul(roh)), d));
     assert.equal(r.angenommen, false, JSON.stringify(roh) + ' wurde angenommen');
     assert.equal(r.grund, 'rechtsraum', JSON.stringify(roh) + ': Grund ' + r.grund);
     assert.equal(V.rechtsraumKennung(roh), '', JSON.stringify(roh));
   }
-  assert.equal(probeDeInListeAbgewiesen(V), true);
+  assert.equal((await probeDeInListeAbgewiesen(V)), true);
   /* Auch die Registry-Anmeldung eines Depots, das so ein Modul an der Prüfung vorbei trägt, legt kein Fach an — die Liste nennt
      den Ab-Werk-Code DE (_rechtsraumCodeAbWerk prüft jeden Eintrag). */
   const d = V.leeresDepot();
@@ -189,12 +190,12 @@ test('[U2-ADR-477·Bestand] jeder String-Rechtsraum im Repo ergibt denselben Sch
   assert.deepEqual(bestandAbweichungen(V), [], 'ein bestehendes String-Modul bekäme einen anderen Schlüssel');
 });
 
-test('[U2-ADR-477·UK] der String „UK“ wird als „GB“ gelesen — nicht als England und Wales', () => {
+test('[U2-ADR-477·UK] der String „UK“ wird als „GB“ gelesen — nicht als England und Wales', async () => {
   const { V } = ladeKern();
   assert.equal(probeUkAlsGb(V), true);
   assert.notEqual(V.rechtsraumKennung('UK'), 'GB-ENG,GB-WLS');
   const d = V.leeresDepot();
-  assert.equal(V.modulEinlassen(JSON.stringify(modul('UK')), d).angenommen, true);
+  assert.equal((await einlassenSigniert(V, JSON.stringify(modul('UK')), d)).angenommen, true);
   V._rechtsraumModuleAusDepotAnmelden(d);
   assert.ok(V.getRechtsraumModulRegistry().GB, 'ausgelegt als GB');
   assert.equal(V.getRechtsraumModulRegistry().UK, undefined);
@@ -214,13 +215,13 @@ function ukAusschnitt(daten) {
 async function altbestandRundlauf(eingriff) {
   const a = ladeKern().V;
   await a.depotAnlegen(PW);
-  const r = a.modulEinlassen(JSON.stringify(modul('UK', { sprache: 'en' })), a.getData());
+  const r = (await einlassenSigniert(a, JSON.stringify(modul('UK', { sprache: 'en' })), a.getData()));
   assert.equal(r.angenommen, true, r.grund || '');
   a.getData().rechtsraum = 'UK';
   const vorher = ukAusschnitt(a.getData());
   const umschlag1 = await a.depotSerialisieren();
   const b = ladeKern().V;
-  await b.depotLaden(umschlag1, PW);
+  await b.depotLaden(umschlag1, PW, await probeOpts());   // derselbe Test-Anker wie beim Einlass
   /* Ein unsigniertes Modul ist nach dem Öffnen nicht gewählt (Wahl statt Schalter, 17.10.2026); die Person wählt es,
      wie in der Wahl beim Öffnen. Die Wahl gilt nur im Arbeitsspeicher und ändert keine Bytes der Datei. */
   b.depotModuleWaehlen(b.nichtGewaehlteDepotModule().map((g) => g.modul));
@@ -228,7 +229,7 @@ async function altbestandRundlauf(eingriff) {
   if (eingriff) eingriff(b);
   const umschlag2 = await b.depotSerialisieren();
   const c = ladeKern().V;
-  await c.depotLaden(umschlag2, PW);
+  await c.depotLaden(umschlag2, PW, await probeOpts());
   return { vorher, nachher: ukAusschnitt(c.getData()) };
 }
 
@@ -263,6 +264,14 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-10-03T12:00:00Z';
+/* Einlass nur signiert (29.11.2026): das Bündel trägt den Vermerk der Proben-Signierstelle, deren Zertifikat derselbe Wegwerf-Anker
+   zeichnet (tests/helfer/modul-signiert-einlassen.js). */
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen');
+async function mitVermerk(V, bundleText) {
+  const b = JSON.parse(bundleText);
+  await vermerkAnhaengen(V, b, SENTINEL_PRIVATE_JWK);
+  return JSON.stringify(b);
+}
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   return { pubJwk: await webcrypto.subtle.exportKey('jwk', kp.publicKey), privJwk: await webcrypto.subtle.exportKey('jwk', kp.privateKey) };
@@ -297,16 +306,16 @@ test('[U2-ADR-477·UK-signiert] signiertes Modul mit „UK“: nach dem Laden g�
   const nutzlast = modul('UK', { sprache: 'en' });
   const providerCredentialJws = await signieren(a, anbieterCertRohling('institution/test-uk', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(a, nutzlast, anbieter.privJwk);
-  const opts = { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT };
-  const r = await a.modulEinlassenGeprueft(JSON.stringify({ providerCredentialJws, modulSignaturJws }), a.getData(), opts);
+  const opts = Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT }, SIGNIERSTELLE_OPTS);
+  const r = await a.modulEinlassenGeprueft(await mitVermerk(a, JSON.stringify({ providerCredentialJws, modulSignaturJws })), a.getData(), opts);
   assert.equal(r.angenommen, true, r.grund || '');
   const vorher = JSON.stringify(a.getData().rechtsraumModule);
   assert.equal(a.getData().rechtsraumModule[0].rechtsraum, 'UK');
   assert.equal(a.getData().rechtsraumModule[0].ungeprueft, false, 'Positivkontrolle: über die Signaturkette eingelassen');
 
   const b = ladeKern().V;
-  await b.depotLaden(await a.depotSerialisieren(), PW);
-  /* Der Wegwerf-Anker ist beim Öffnen nicht bekannt: das Modul ist nicht gewählt, bis die Person es wählt (wie oben). */
+  await b.depotLaden(await a.depotSerialisieren(), PW, opts);
+  /* Geöffnet mit dem Wegwerf-Anker der Probe; die Wahl bleibt als Rückfall für einen Kern ohne Ladeprüfung stehen. */
   b.depotModuleWaehlen(b.nichtGewaehlteDepotModule().map((g) => g.modul));
   const geladen = b.getData().rechtsraumModule[0];
   /* Die Signatur des geladenen Belegs erneut prüfen — mit denselben Kern-Funktionen wie beim Einlass. */
@@ -326,11 +335,11 @@ test('[U2-ADR-477·Rot-Beweis] eine Normalform ohne Sortierung macht die Reihenf
   assert.equal(probeReihenfolgeUndSchreibungGleich(V), false);
 });
 
-test('[U2-ADR-477·Rot-Beweis] eine Reservierung, die Listeneinträge nicht ansieht, macht die Abweis-Probe rot', () => {
+test('[U2-ADR-477·Rot-Beweis] eine Reservierung, die Listeneinträge nicht ansieht, macht die Abweis-Probe rot', async () => {
   const V = verdorbenerKern('de-durchgelassen',
     "  return code.split(',').some((teil) => belegt.indexOf(teil) >= 0);",
     '  return false;');
-  assert.equal(probeDeInListeAbgewiesen(V), false);
+  assert.equal((await probeDeInListeAbgewiesen(V)), false);
 });
 
 test('[U2-ADR-477·Rot-Beweis] ein Alias von „UK“ auf England und Wales macht die Probe rot, die die Auslegung GB verlangt', () => {

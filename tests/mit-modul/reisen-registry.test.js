@@ -596,7 +596,13 @@ function reiseNotfallkartePdfProbe() {
         dateiExport: {
           dateinameMuster: /^Vivodepot_Notfallkarte\.pdf$/,
           mindestBytes: 2000,
-          aktion: async (seite) => { await seite.click('#n-karte', { timeout: 5000 }); },
+          aktion: async (seite) => {
+            await seite.click('#n-karte', { timeout: 5000 });
+            await seite.click('#m-zweit', { timeout: 5000 });   // der Ausgang: „Als PDF“
+            // Die Frage nach dem Einbetten (U2-ADR-476) vor der PDF-Ausgabe: „Ja“, die Datenfassung bleibt.
+            const frage = seite.locator('#modal-inhalt [data-pdf-zweck]');
+            if (await frage.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false)) await seite.click('#m-ok', { timeout: 5000 });
+          },
           bekannteFluechtigeWerte: async (seite) => {
             const meta = await seite.evaluate(() => window.__vdOeffentlich.notfallKartenMeta());
             return [meta.datum];

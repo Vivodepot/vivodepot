@@ -1,6 +1,6 @@
 # Faktenbasis — maschinell erzeugt, nicht von Hand gepflegt
 
-**Erzeugt am:** 2026-11-26 · **Fassung:** v1074 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
+**Erzeugt am:** 2026-12-03 · **Fassung:** v1077 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
 
 Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-kern.js`) oder direkt aus dem Quelltext — nicht aus einem Kommentar, nicht aus dem Gedächtnis. Bei Abweichung schlägt `tests/faktenbasis-aktualitaet.test.js` an (`node tools/faktenbasis-erzeugen.js --check`).
 
@@ -10,7 +10,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 
 | Kennung | Erzeuger | MIME | Endung | Sektor | Flags | Versions-/Profil-Belege im Code |
 |---|---|---|---|---|---|---|
-| `fhir-ips` | `fhirIpsBundle` | application/fhir+json | json | health | — | `http://hl7.org/fhir/StructureDefinition/data-absent-reason`, `http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Procedure-uv-ips`, `http://hl7.eu/fhir/eps/StructureDefinition/device-eu-eps`, `http://hl7.eu/fhir/eps/StructureDefinition/deviceUseStatement-eu-eps`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-status-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-edd-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Flag-alert-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips`, `http://hl7.eu/fhir/eps/StructureDefinition/composition-eu-eps`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips`, `http://hl7.eu/fhir/eps/StructureDefinition/bundle-eu-eps`, `resourceType:AllergyIntolerance`, `resourceType:MedicationStatement`, `resourceType:Condition`, `resourceType:Procedure`, `resourceType:Device`, `resourceType:DeviceUseStatement`, `resourceType:Observation`, `resourceType:Flag`, `resourceType:Composition`, `resourceType:RelatedPerson`, `resourceType:Provenance`, `resourceType:Bundle` |
+| `fhir-ips` | `fhirIpsBundle` | application/fhir+json | json | health | — | `http://hl7.org/fhir/StructureDefinition/data-absent-reason`, `http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Medication-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Procedure-uv-ips`, `http://hl7.eu/fhir/eps/StructureDefinition/device-eu-eps`, `http://hl7.eu/fhir/eps/StructureDefinition/deviceUseStatement-eu-eps`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Immunization-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-status-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-edd-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Flag-alert-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips`, `http://hl7.eu/fhir/eps/StructureDefinition/composition-eu-eps`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips`, `http://hl7.eu/fhir/eps/StructureDefinition/bundle-eu-eps`, `resourceType:AllergyIntolerance`, `resourceType:Medication`, `resourceType:MedicationStatement`, `resourceType:Condition`, `resourceType:Procedure`, `resourceType:Device`, `resourceType:DeviceUseStatement`, `resourceType:Immunization`, `resourceType:Observation`, `resourceType:Flag`, `resourceType:Composition`, `resourceType:RelatedPerson`, `resourceType:Provenance`, `resourceType:Bundle` |
 | `isik` | `isikDokumente` | application/fhir+json | json | health | nurExport | `resourceType:DocumentReference`, `resourceType:Provenance`, `resourceType:Bundle` |
 | `kbv-pka` | `kbvPkaExportBundles` | application/fhir+json | json | advanceCare | nurExport | kein Versions-/Profil-Marker im Code gefunden |
 | `sd-jwt-vc-identitaet` | `sdJwtVcIdentitaet` | application/dc+sd-jwt | sd-jwt | identity | — | `vct:urn:vivodepot:identitaet` |
@@ -20,17 +20,25 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | `sd-jwt-vc-sozialversicherung` | `sdJwtVcSozialversicherung` | application/dc+sd-jwt | sd-jwt | socialInsurance | — | `vct:urn:vivodepot:sozialversicherung` |
 | `fim-json` | `fimVerwaltung` | application/json | json | administration | — | kein Versions-/Profil-Marker im Code gefunden |
 | `vcard-identitaet` | `vcardIdentitaet` | text/vcard | vcf | identity | — | `VERSION:4.0` |
-| `vcard-menschen` | `vcardMenschen` | text/vcard | vcf | people | ohneAuswahl | `VERSION:4.0` |
+| `vcard-menschen` | `vcardMenschen` | text/vcard | vcf | people | ohneAuswahl | kein Versions-/Profil-Marker im Code gefunden |
 | `ics-vorsorge` | `icsKalender` | text/calendar | ics | advanceCare | nurExport, ohneAuswahl | `VERSION:2.0` |
 
 ---
 
-## Import-Formate (20)
+## Import-Formate (29)
 
 | Kennung | Erzeuger | Sektor | Flags | Versions-/Profil-Belege im Code |
 |---|---|---|---|---|
+| `vivodepot-datensatz` | `_datensatzHuelle` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `fhir-questionnaire-response` | `(kein Parser hinterlegt)` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `vivodepot-antwort-eigen` | `(kein Import-Pfad — Funktion liefert stets null)` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `vivodepot-widerruf-eigen` | `(kein Import-Pfad — Funktion liefert stets null)` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `vivodepot-vereinbarung-bedingung` | `(kein Import-Pfad — Funktion liefert stets null)` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `vivodepot-gespraechsblatt-eigen` | `(kein Import-Pfad — Funktion liefert stets null)` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 | `json` | `_vollDepotParsen` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 | `fhir-lab` | `flowImportAutoritativ (autoritativDoc — Ablage-Zweig statt Feld-Vorschau; `parse` liefert bewusst null, reine Absicherung)` | health | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `kbv-pka` | `kbvPkaLesen` | advanceCare | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `isik` | `isikLesen` | health | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 | `fhir-ips` | `_jsonParse` | health | — | kein Versions-/Profil-Marker im Code gefunden |
 | `sd-jwt-vc-identitaet` | `_sdJwtVcObjekt` | identity | — | kein Versions-/Profil-Marker im Code gefunden |
 | `sd-jwt-vc-finanzen` | `_sdJwtVcObjekt` | finance | — | kein Versions-/Profil-Marker im Code gefunden |
@@ -44,6 +52,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | `vcard-menschen` | `parseVCards` | people | — | kein Versions-/Profil-Marker im Code gefunden |
 | `camt053` | `parseCamt053` | finance | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 | `xmeld` | `parseXMeld` | identity | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `xpersonenstand-sterbefall` | `_xpsSterbefallFelder` | identity | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 | `xpersonenstand-geburt` | `parseXpsGeburt` | identity | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 | `xpersonenstand-geburt-kind` | `parseXpsGeburt` | people | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 | `elster` | `_jsonParse` | finance | nurImport | kein Versions-/Profil-Marker im Code gefunden |
@@ -54,23 +63,22 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 
 ## Sektoren, Felder, Unterfelder
 
-**14 Sektoren, 342 Felder, 220 Unterfelder gesamt.**
+**13 Sektoren, 342 Felder, 222 Unterfelder gesamt.**
 
 | Sektor | Label | Felder | Unterfelder |
 |---|---|---|---|
 | `identity` | Identität & Person | 36 | 15 |
 | `people` | Meine Menschen | 8 | 24 |
 | `mobility` | Mobilität & Reise | 13 | 7 |
-| `finance` | Finanzen & Zahlungen | 22 | 18 |
-| `assets` | Vermögen und Einkommen | 11 | 0 |
+| `finance` | Finanzen & Zahlungen | 27 | 18 |
 | `health` | Gesundheit | 33 | 18 |
 | `education` | Bildung & Beruf | 31 | 0 |
 | `socialInsurance` | Sozialversicherung | 23 | 10 |
-| `advanceCare` | Vorsorge & Recht | 49 | 85 |
+| `advanceCare` | Vorsorge & Recht | 49 | 86 |
 | `administration` | Verwaltung & Behörden | 27 | 18 |
-| `housing` | Wohnen & Eigentum | 33 | 16 |
+| `housing` | Wohnen & Eigentum | 39 | 16 |
 | `emergencyPreparedness` | Krisenvorsorge | 33 | 0 |
-| `pets` | Tiere | 1 | 5 |
+| `pets` | Tiere | 1 | 6 |
 | `personal` | Persönliches | 22 | 4 |
 
 **Anlässe:** 19 · **Assistenten (Wizards):** 6 · **Situationen:** 10
@@ -89,13 +97,13 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 ## Prüfebene
 
 - Suite (Node-Tests, `node --test`): nicht neu gemessen (letzte Messung 2026-11-19, 1489be63b Basis Kanon)
-- E2E (Playwright): 842 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 252 aus Schleifen über CPU-Drosselungen = **1094 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
-- Wächter-Register (intern): 164
-- Schema-Version: 103 · SCHALEN_STAND: v1074 · Build-Version: v1.0
+- E2E (Playwright): 931 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 267 aus Schleifen über CPU-Drosselungen = **1198 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
+- Wächter-Register (intern): 166
+- Schema-Version: 109 · SCHALEN_STAND: v1077 · Build-Version: v1.0
 
 ---
 
-## ADR-Register (459)
+## ADR-Register (463)
 
 | Nummer | Titel |
 |---|---|
@@ -474,6 +482,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | U2-ADR-410 | ZVR-Abschrift — das Register nimmt ab 01.10.2026 den Text selbst |
 | U2-ADR-412 | Jede Herausgabe bekommt auch ein PDF — drei Chiffrat-Ausnahmen |
 | U2-ADR-415 | Vom Stick geöffnet — beim Schließen auf den Stick, danach die Browser-Kopie räumen |
+| U2-ADR-418 | Drei Doppelnamen im Umbau aufgelöst — Vorlage, felder, Bereich |
 | U2-ADR-420 | U2-ADR-420 (Nummer beim Landen zu bestätigen) · Doppelt vergebene ADR-Nummern: gefunden, benannt, eine sofort behoben |
 | U2-ADR-421 | U2-ADR-421 (Nummer beim Landen zu bestätigen) · VD Pro ersetzt statt ergänzt |
 | U2-ADR-422 | U2-ADR-422 (Nummer beim Landen zu bestätigen) · Die YAML-Form der Konformitätsklausel ist gleichrangig zur eingezäunten Form |
@@ -518,11 +527,13 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | U2-ADR-471 | KBV-Patientenkurzakte — die Vorsorgevollmacht als DPE-Bundle für die Arztpraxis |
 | U2-ADR-473 | Erscheinungsbild im Branding-Modul — Token-Vollständigkeit, Profile, Steckplatz Navigation |
 | U2-ADR-474 | Ein Speichermodell, eine Quelle für jede Aussage darüber |
+| U2-ADR-476 | Jede PDF-Ausgabe ist PDF/A; der Zweck entscheidet über die eingebettete Datenfassung |
 | U2-ADR-477 | Geltungsbereich als Liste, „UK" als Alias, und die LPA-Ausfüllhilfe für England und Wales (Stufe 1) |
 | U2-ADR-479 | Tiere als eigener Bereich im Cluster Alltag |
 | U2-ADR-480 | Währung aus dem Template |
 | U2-ADR-482 | Staatsangehörigkeit aus der Liste des Rechtsraum-Templates |
 | U2-ADR-483 | Vorprüfung im Studio — dieselben Einlass-Regeln wie der Kern, ein Urteil in Klartext, Angaben erst zur Signatur |
+| U2-ADR-484 | Eine Formatstelle für Datum und Zahl — die Regel des Produkts, im Rechtstext die des Rechtsraums, im Gerüst keine deutsche |
 | U2-ADR-486 | Post-Quanten-Übergang — Anker-Agilität zuerst, dann hybride Verfahren |
 | U2-ADR-487 | Kennungen ändern sich nur vor v1, mit Migration und Abbildungstabelle — ersetzt U2-ADR-409 Punkt 12 |
 | U2-ADR-488 | Schema-Adressen — die Kennung löst auf, jede Fassung bleibt |
@@ -552,6 +563,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | U2-ADR-514 | Lizenz der Vorlagen — kurzer eigener Hinweis, geschlossene Lizenzliste für fremde |
 | U2-ADR-515 | Vorschläge ab Werk für Listenfelder — vorgeschlagen, nie eingetragen |
 | U2-ADR-516 | KI-Andockpunkt — eine eigene Modulart für den Verweis auf ein lokales Modell |
+| U2-ADR-517 | Der Bereich „Vermögen und Einkommen“ wird aufgelöst, seine Felder ziehen um |
 | U2-ADR-518 | Forschungsentscheidungen und Datenspende nach dem Tod |
 | U2-ADR-520 | Bei einem Dritten liegt nur Chiffrat, auch das Verzeichnis |
 | U2-ADR-523 | Fragen am Eintrag und das Blatt für ein Gespräch |
@@ -567,18 +579,18 @@ Handkuratierte Namensliste (`DESIGN_KLASSEN` in `tools/faktenbasis-erzeugen.js`)
 
 | Klasse | Regeln im Stylesheet | Verwendung außerhalb des Stylesheets |
 |---|---|---|
-| `.btn` | 52 | 315 |
-| `.btn-sek` | 15 | 150 |
-| `.btn-dezent` | 9 | 21 |
-| `.btn-klein` | 3 | 33 |
+| `.btn` | 56 | 340 |
+| `.btn-sek` | 15 | 167 |
+| `.btn-dezent` | 11 | 23 |
+| `.btn-klein` | 3 | 35 |
 | `.btn-notfall` | 2 | 0 |
-| `.btn-mini` | 12 | 47 |
-| `.karte` | 9 | 94 |
-| `.modal` | 72 | 215 |
-| `.toast` | 9 | 347 |
-| `.banner-stapel` | 4 | 2 |
-| `.topbar` | 59 | 10 |
-| `.sidebar` | 20 | 7 |
-| `.leer` | 3 | 449 |
+| `.btn-mini` | 14 | 52 |
+| `.karte` | 9 | 107 |
+| `.modal` | 80 | 226 |
+| `.toast` | 10 | 387 |
+| `.banner-stapel` | 5 | 2 |
+| `.topbar` | 68 | 12 |
+| `.sidebar` | 20 | 11 |
+| `.leer` | 3 | 520 |
 | `.pause-erlaubnis` | 2 | 2 |
-| `.hinweis-box` | 7 | 37 |
+| `.hinweis-box` | 6 | 43 |

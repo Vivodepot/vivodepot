@@ -183,6 +183,7 @@
             {
               "id": "gender",
               "privat": true,
+              "sensibel": true,
               "typ": "auswahl",
               "optionen": [
                 {
@@ -193,6 +194,9 @@
                 },
                 {
                   "wert": "d"
+                },
+                {
+                  "wert": "x"
                 },
                 {
                   "wert": "k"

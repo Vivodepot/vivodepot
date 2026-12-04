@@ -25,6 +25,24 @@ const fs = require('node:fs');
 const { ladeLesen, kryptoBlock, sha256, BLOCK_HASH_ERWARTET, LESEN_PATH } = require('./load-lesen.js');
 const { ladeKern } = require('./load-kern.js');
 
+/* AUSNAHME jsPDF (28.11.2026, freigegeben mit vier Bedingungen): T-A-03 und T-A-07 prüfen die Lese-App ohne den Block
+   jsPDF, aber NUR solange er zeichengleich mit dem Kern-Block ist — geprüft hier, im selben Lauf, nicht über den Marker allein. Weicht
+   er ab, bleibt er im Prüftext und die Proben schlagen an (XMLHttpRequest, eigenes .download=). Eigener Code ruft weder doc.save noch
+   loadFile (Probe unten); das PDF geht als Bytes durch den einen Download-Pfad (tests/lese-antwort-pdf.test.js). Keine weitere
+   Ausnahme ohne neues Wort. */
+const KERN_TEXT = fs.readFileSync(require('node:path').join(__dirname, '..', 'vivodepot.html'), 'utf8');
+function jspdfBlock(text) {
+  const m = text.indexOf('@vd-lib name="jspdf"');
+  if (m < 0) return null;
+  const a = text.lastIndexOf('<!--', m), e = text.indexOf('</script>', m);
+  return e < 0 ? null : { a, e: e + '</script>'.length, text: text.slice(a, e + '</script>'.length) };
+}
+function ohneKernJspdf(text, kern) {
+  const b = jspdfBlock(text), k = jspdfBlock(kern === undefined ? KERN_TEXT : kern);
+  if (!b || !k || b.text !== k.text) return text;
+  return text.slice(0, b.a) + text.slice(b.e);
+}
+
 // Ein vom Kern erzeugter, verschlüsselter Vollexport-Umschlag + die Klartext-Daten.
 async function kernDepotUmschlag(password) {
   const { V: K } = ladeKern();
@@ -114,7 +132,7 @@ test('[Klasse-A] T-A-03 Read-only-Disziplin: keine Schreib-/Re-Export-API, Lese-
 
      ⚠ DIESE ABSCHWÄCHUNG IST EINE PRODUKTENTSCHEIDUNG und im Bericht zu Auftrag 8
      namentlich gemeldet. Wer sie zurücknehmen will, nimmt damit auch Zug 2 zurück. */
-  const file = fs.readFileSync(LESEN_PATH, 'utf8');
+  const file = ohneKernJspdf(fs.readFileSync(LESEN_PATH, 'utf8'));
   const downloads = file.match(/\.download\s*=/g) || [];
   assert.equal(downloads.length, 1,
     'GENAU EIN Download-Pfad (die Antwort-Weitergabe aus Auftrag 8) — gefunden: ' + downloads.length);
@@ -167,7 +185,7 @@ test('[Klasse-A] T-A-05 Provenienz-Anzeige: Stempel mit eingabeDurchName zeigt �
   L.setLeseModus('anker'); L.setSubInfo(null);
   const zeile = L.urheberschaftZeileHTML('health', 'bloodType');
   assert.ok(zeile.includes('Dr. Klein'), 'Provenienz muss „von Dr. Klein" zeigen');
-  assert.ok(/von/.test(zeile) && /unter Vollmacht/.test(zeile), 'Provenienz muss „von … (unter Vollmacht)" zeigen');
+  assert.ok(/von/.test(zeile) && /in Vertretung/.test(zeile), 'Provenienz muss „von … (in Vertretung)" zeigen');   // 30.11.2026: neutral, wie im Kern
   assert.equal(L.stempelName({ eingabeDurchName: 'Dr. Klein', akteur: 'p2' }), 'Dr. Klein');
 
   // Kein Stempel → leer.
@@ -212,8 +230,8 @@ test('[Klasse-A] T-A-07 Keine Persistenz: entladen() nullt alles; Datei nutzt ke
   assert.equal(L.getLeseModus(), 'anker', 'entladen() muss den Modus zurücksetzen');
   assert.equal(L.getSubInfo(), null, 'entladen() muss Sub-Info nullen');
 
-  // Quell-Disziplin: keinerlei persistente Speicher oder Netz-APIs in der Datei.
-  const file = fs.readFileSync(LESEN_PATH, 'utf8');
+  // Quell-Disziplin: keinerlei persistente Speicher oder Netz-APIs in der Datei (ohne den Kern-Block jsPDF, s. Kopf).
+  const file = ohneKernJspdf(fs.readFileSync(LESEN_PATH, 'utf8'));
   // Kommentare entfernen (Block /* */, Zeile //, HTML <!-- -->), damit nur ECHTER Code geprüft wird.
   // Diese Kommentare BESCHREIBEN die Invariante (z. B. „Kein localStorage…") und sind kein Verstoß.
   const code = file
@@ -266,4 +284,33 @@ test('[Klasse-A] B3 Versions-Gate: Lese-App lehnt Nicht-v3-Umschlag vor der Able
     'Versions-Ablehnung meldet NICHT „Passwort passt nicht"');
   assert.ok(!/krypto|version\s*\d|v3|PBKDF2|GCM/i.test(L.STRINGS.versionNichtLesbar),
     'kein Technik-Jargon in der UI-Meldung');
+});
+
+test('[Klasse-A] Ausnahme jsPDF: nur der kerngleiche Block, eigener Code ohne doc.save und loadFile', () => {
+  const roh = fs.readFileSync(LESEN_PATH, 'utf8');
+  const b = jspdfBlock(roh);
+  assert.ok(b, 'die Lese-App trägt den Block jsPDF');
+  assert.equal(b.text, jspdfBlock(KERN_TEXT).text, 'der Block ist zeichengleich mit dem Kern');
+  const eigen = ohneKernJspdf(roh);
+  assert.equal(eigen.length, roh.length - b.text.length, 'genau dieser eine Block fällt heraus');
+  assert.ok(!/\.save\s*\(/.test(eigen), 'eigener Code ruft kein doc.save()');
+  // Geprüft wird der Code, nicht die Erklärung: der kerngleiche Registrier-Block nennt loadFile in seinem HTML-Kommentar.
+  assert.ok(!/\bloadFile\b/.test(eigen.replace(/<!--[\s\S]*?-->/g, '')), 'eigener Code ruft kein loadFile');
+  assert.ok(!/@vd-lib name="jspdf"/.test(eigen), 'kein zweiter jsPDF-Block');
+});
+test('[Klasse-A] Ausnahme jsPDF · Rot-Beweis: ein veränderter Block fällt nicht heraus, ein doc.save im eigenen Code fiele auf', () => {
+  const roh = fs.readFileSync(LESEN_PATH, 'utf8');
+  const veraendert = roh.replace('//# sourceMappingURL=jspdf.umd.min.js.map', '//# sourceMappingURL=jspdf.umd.min.js.map\nvar x = 1;');
+  assert.notEqual(veraendert, roh);
+  const geprueft = ohneKernJspdf(veraendert);
+  assert.equal(geprueft, veraendert, 'ein abweichender Block bleibt im Prüftext');
+  assert.ok(/XMLHttpRequest/.test(geprueft) && (geprueft.match(/\.download\s*=/g) || []).length > 1, 'und T-A-07/T-A-03 schlügen an');
+  const mitSave = ohneKernJspdf(roh.replace('function lesePdfBauen(o, ausgabe) {', 'function lesePdfBauen(o, ausgabe) { doc.save("x.pdf");'));
+  assert.ok(/\.save\s*\(/.test(mitSave));
+  const mitLoad = ohneKernJspdf(roh.replace('function lesePdfBauen(o, ausgabe) {', 'function lesePdfBauen(o, ausgabe) { doc.loadFile("x.ttf");'));
+  assert.ok(/\bloadFile\b/.test(mitLoad.replace(/<!--[\s\S]*?-->/g, '')), 'ein loadFile im eigenen Code fiele auf');
+  // Direkt hinter einem HTML-Kommentar bleibt der Aufruf stehen: herausgenommen wird nur der Kommentar selbst.
+  const hinterKommentar = ohneKernJspdf(roh.replace('<!-- PDF-SCHRIFTEN-REGISTRIEREN (', '<!-- x -->loadFile("x.ttf");<!-- PDF-SCHRIFTEN-REGISTRIEREN ('));
+  assert.notEqual(hinterKommentar, ohneKernJspdf(roh), 'die Ersetzung muss greifen');
+  assert.ok(/\bloadFile\b/.test(hinterKommentar.replace(/<!--[\s\S]*?-->/g, '')), 'ein loadFile direkt hinter einem HTML-Kommentar fiele auf');
 });

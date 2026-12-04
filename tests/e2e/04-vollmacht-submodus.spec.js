@@ -4,7 +4,7 @@
    tests/sub-depot-akzent-rand-statt-flaeche.test.js für die Farb-Details), die
    Verwaltete-Depots-Sicht öffnen, zurück zum Anker. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, setzeModus } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, setzeModus } = require('./helpers');
 
 test('Vollmacht-Modus färbt die Fläche nicht um (keine Modus-Klasse am #app); zurück zum Anker ebenso', async ({ page }) => {
   await oeffneApp(page);

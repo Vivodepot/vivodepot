@@ -134,7 +134,7 @@ test('[U2-ADR-473·W2] Fassung 1 bleibt gültig und unverändert; erscheinung in
   assert.equal(V.brandingModulPruefen({ ...v1, erscheinung: { tokens: { basis: { '--gold': '#8a6d3a' } } } }).grund, 'erscheinung-erst-ab-fassung-2');
 });
 
-test('[U2-ADR-473·W2·Rot-Beweis] signiert mit erscheinung angenommen, unsigniert abgewiesen, verletzt mit Grund abgewiesen', () => {
+test('[U2-ADR-473·W2·Rot-Beweis] signiert mit erscheinung angenommen, unsigniert abgewiesen, verletzt mit Grund abgewiesen', async () => {
   const V = kern();
   const gut = JSON.stringify(v2({ '--radius-karte': '20px' }, null, { name: 'Musterverein' }));
   const d = V.leeresDepot();
@@ -191,7 +191,7 @@ test('[U2-ADR-473·W2·Gerüst] der W2-Block trägt keinen Gestaltungswert — d
   assert.deepEqual(gestaltungswerteImW2Block(KERN), []);
 });
 
-/* ── Auflagen der Gegenlesung (Krypto 2) ── */
+/* ── Auflagen der Gegenlesung Kryptografie ── */
 function umgebendeFunktion(text, pos) {
   const vorher = text.slice(0, pos);
   const m = [...vorher.matchAll(/\bfunction\s+([A-Za-z_$][\w$]*)\s*\(/g)].pop();
@@ -258,7 +258,7 @@ test('[U2-ADR-473·W2·Schutz-CSS·Rot-Beweis] ein Anwendeort, der das Profil hi
   assert.deepEqual(anwendeortFahren(KERN.replace(zeile, '    blaetter.push(_ebProfilBlatt);'), []), ['haus', 'schutz', 'profil']);
 });
 
-/* Krypto 2, Bedingung 2: der unsignierte Weg (Erscheinungs-Modul) trägt nur Darstellung — keinen Namen, kein Logo, keine
+/* Gegenlesung Kryptografie, Bedingung 2: der unsignierte Weg (Erscheinungs-Modul) trägt nur Darstellung — keinen Namen, kein Logo, keine
    Herkunftsaussage, kein Profil und keinen Schalter. Erlaubt sind die fünf Rollen und die Einlass-Marken, die der Einlass selbst
    setzt bzw. zurücksetzt. */
 const ERSCHEINUNG_ERLAUBT = ['modulTyp', 'moduleVersion', 'label', 'wert', 'gruppe', 'abschnitt', 'titel', 'herkunft',
@@ -274,12 +274,12 @@ function unsigniertVerstoesse(schluessel, pruefen) {
   }
   return v;
 }
-test('[U2-ADR-473·W2·Krypto 2] das unsignierte Erscheinungs-Modul trägt nur Darstellung — kein Name, kein Logo, kein Schalter, kein Profil', () => {
+test('[U2-ADR-473·W2·Gegenlesung Kryptografie] das unsignierte Erscheinungs-Modul trägt nur Darstellung — kein Name, kein Logo, kein Schalter, kein Profil', () => {
   const V = kern();
   assert.deepEqual(unsigniertVerstoesse([...V._ERSCHEINUNG_MODUL_SCHLUESSEL], V.erscheinungModulPruefen), []);
   assert.ok(!/brandingModulPruefen|_markeName|poweredByAus/.test(quelle(KERN, 'erscheinungModulPruefen')), 'der Prüfer liest keine Marke');
 });
-test('[U2-ADR-473·W2·Krypto 2·Rot-Beweis] eine Feldliste mit name, oder ein Prüfer, der name durchreicht, wird gemeldet', () => {
+test('[U2-ADR-473·W2·Gegenlesung Kryptografie·Rot-Beweis] eine Feldliste mit name, oder ein Prüfer, der name durchreicht, wird gemeldet', () => {
   const V = kern();
   assert.deepEqual(unsigniertVerstoesse([...V._ERSCHEINUNG_MODUL_SCHLUESSEL, 'name'], V.erscheinungModulPruefen), ['Feld name']);
   const durchreicher = (m) => { const r = V.erscheinungModulPruefen(m); return { ...r, erscheinung: { ...r.erscheinung, name: m.name },
@@ -295,6 +295,6 @@ module.exports = {
     { fuer: '[U2-ADR-473·W2] jeder gesperrte Name ist Vokabular des Gerüsts — eine Sperre auf einen unbekannten Namen sperrte nichts', diskriminante: gesperrtOhneVokabular },
     { fuer: '[U2-ADR-473·W2·Gerüst] der W2-Block trägt keinen Gestaltungswert — die Werte kommen aus dem Haus', diskriminante: gestaltungswerteImW2Block },
     { fuer: '[U2-ADR-473·W2·Klassenwächter] ein Blatt hängt nur das Kopf-Skript (Haus, Schutz, Rückfall) oder der Anwendeort des Profils ein', diskriminante: fremdeBlattStellen },
-    { fuer: '[U2-ADR-473·W2·Krypto 2] das unsignierte Erscheinungs-Modul trägt nur Darstellung — kein Name, kein Logo, kein Schalter, kein Profil', diskriminante: unsigniertVerstoesse },
+    { fuer: '[U2-ADR-473·W2·Gegenlesung Kryptografie] das unsignierte Erscheinungs-Modul trägt nur Darstellung — kein Name, kein Logo, kein Schalter, kein Profil', diskriminante: unsigniertVerstoesse },
   ],
 };

@@ -34,6 +34,11 @@ const LESEN_BEGIN = '/* AB_WERK_VORFUEHRUNG_LESEN:BEGIN */';
 const LESEN_ENDE = '/* AB_WERK_VORFUEHRUNG_LESEN:END */';
 const TEXT_PFLICHT = ['streifen', 'zurueck', 'weiter', 'selbstAusprobieren', 'schrittVon', 'tippen', 'leerlaufHinweis', 'weiterAnsehen', 'gesperrt', 'schliessen', 'situationTitel', 'ueberblick', 'notizLabel', 'mehr', 'weniger'];
 
+/* Die Auswahl der Person beim Antworten: `antwort.sensibel` im Szenario heißt, sie hat die sensiblen Häkchen gesetzt (Todesfall:
+   das Geschlecht, das die Anzeige braucht). Ohne die Angabe hält der Kern sensible Felder zurück, wie im Produkt. */
+function antwortOptionen(sz) {
+  return (sz && sz.antwort && sz.antwort.sensibel === true) ? { sensibel: true } : undefined;
+}
 function szenarioLaden(name) {
   const p = path.join(SZENARIEN, name + '.json');
   if (!fs.existsSync(p)) throw new Error('Szenario ' + name + ' gibt es nicht (' + path.relative(REPO, p) + ').');
@@ -57,11 +62,21 @@ function proDepots() {
 const sha256 = (t) => crypto.createHash('sha256').update(t).digest('hex');
 
 // Zeitstempel aus dem Bau machen zwei Läufe verschieden — sie werden auf den festen Stand des Szenarios gesetzt.
+/* Zeitfelder der Antwort auf den Stand des Szenarios. Die Zieldatei der Antwort (FHIR QuestionnaireResponse u. ä.) liegt als Text in
+   `inhalt`; ihr `authored` trug die laufende Uhr, und zwei Läufe ergaben verschiedene Bytes und eine andere CSP-Hashliste der
+   Lese-App (01.12.2026). Darum werden die Zeitfelder auch in einem JSON-Text unter `inhalt` gesetzt, ohne die Formatierung zu ändern.
+   Probe: [Demo·Stand·Zieldatei]. */
+const STAND_FELDER = ['zeitpunkt', 'erstelltAm', 'stand', 'exportiertAm', 'authored'];
+const STAND_IM_TEXT = new RegExp('("(?:' + STAND_FELDER.join('|') + ')"\\s*:\\s*)"[^"]*"', 'g');
 function standFestschreiben(o, stand) {
   if (Array.isArray(o)) return o.map((x) => standFestschreiben(x, stand));
   if (o && typeof o === 'object') {
     const aus = {};
-    for (const [k, v] of Object.entries(o)) aus[k] = (['zeitpunkt', 'erstelltAm', 'stand', 'exportiertAm'].includes(k) && typeof v === 'string') ? stand : standFestschreiben(v, stand);
+    for (const [k, v] of Object.entries(o)) {
+      if (STAND_FELDER.includes(k) && typeof v === 'string') aus[k] = stand;
+      else if (k === 'inhalt' && typeof v === 'string' && /^\s*[{[]/.test(v)) aus[k] = v.replace(STAND_IM_TEXT, (g, kopf) => kopf + JSON.stringify(stand));
+      else aus[k] = standFestschreiben(v, stand);
+    }
     return aus;
   }
   return o;
@@ -82,6 +97,15 @@ function lesenInBacken(lesenText, nutzlast) {
   return lesenText.slice(0, a + LESEN_BEGIN.length) + '\nconst AB_WERK_VORFUEHRUNG_LESEN = ' + JSON.stringify(nutzlast) + ';\n' + lesenText.slice(b);
 }
 
+/* Die Beispiel-Adresse eines Demo-Links (05.11.2026): https, Host example.org/.com/.net oder eine Unterdomain davon (RFC 2606),
+   höchstens 128 Zeichen wie die url im shlink:/. So kann der Link der Demo nie auf eine echte Ablage zeigen. */
+function linkAblageBeispielGueltig(roh) {
+  if (typeof roh !== 'string' || !roh || roh.length > 128) return false;
+  let u;
+  try { u = new URL(roh); } catch (_) { return false; }
+  if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+  return /(^|\.)example\.(org|com|net)$/.test(u.hostname);
+}
 const seiteVon = (schritt) => (schritt.seite === 'lesen' ? 'lesen' : 'app-' + schritt.beispiel);
 const dateiVon = (seite) => (seite === 'lesen' ? 'vivodepot-lesen.html' : 'vivodepot.html');
 const adresse = (seite, nr) => '../' + seite + '/' + dateiVon(seite) + '?schritt=' + nr;
@@ -169,7 +193,7 @@ function demoBauen({ szenario, produktText, lesenText, sprache = 'de', pruefberi
     rohDepot[key] = JSON.parse(JSON.stringify(V.getData()));
     rohDepot[key].empfaengerkreise = depot.empfaengerkreise || [];
     if (sz.antwort && sz.antwort.aus === key) {
-      const ds = V.anfrageAntwortDatensatz(sz.anfrage);
+      const ds = V.anfrageAntwortDatensatz(sz.anfrage, antwortOptionen(sz));
       if (!ds) throw new Error(sz.name + ': die Anfrage ist ungültig — anfragePruefen lehnt sie ab.');
       if (ds.unbekannt && ds.unbekannt.length) throw new Error(sz.name + ': Kennungen der Anfrage kennt der Kern nicht: ' + ds.unbekannt.map((u) => u.kennung).join(', '));
       antwort = idsFestschreiben(standFestschreiben(ds, sz.stand), 'demo-');
@@ -199,7 +223,7 @@ function demoBauen({ szenario, produktText, lesenText, sprache = 'de', pruefberi
     beispiele[key] = idsFestschreiben(standFestschreiben(depot, sz.stand), 'showcase-');
     // Die Antwort kann auch aus dem Teil kommen, den eine Angehörige bekam (Todesfall: sie antwortet dem Standesamt).
     if (sz.antwort && sz.antwort.aus === key) {
-      const ds = V.anfrageAntwortDatensatz(sz.anfrage);
+      const ds = V.anfrageAntwortDatensatz(sz.anfrage, antwortOptionen(sz));
       if (!ds) throw new Error(sz.name + ': die Anfrage ist ungültig — anfragePruefen lehnt sie ab.');
       antwort = idsFestschreiben(standFestschreiben(ds, sz.stand), 'demo-');
     }
@@ -228,6 +252,11 @@ function demoBauen({ szenario, produktText, lesenText, sprache = 'de', pruefberi
       if (st.ansicht === 'bereich' && !V.SEKTOR_BY_ID[st.ziel]) throw new Error('Schritt ' + nr + ': Bereich „' + st.ziel + '“ gibt es nicht.');
       // Notfall-Ansicht: `ziel` ist die Kennung der Zeile, die in den Blick gehört (z. B. die Notfallkontakte).
       if (st.ansicht === 'notfall' && st.ziel && !V.kennungFeldDef(st.ziel)) throw new Error('Schritt ' + nr + ': Kennung „' + st.ziel + '“ kennt der Kern nicht.');
+      // Meine Dokumente (06.11.2026): Ziel 'original' öffnet das verwahrte Original; das Beispiel muss eines tragen, sonst zeigte die Station nur die Liste.
+      if (st.ansicht === 'mappe' && st.ziel !== undefined) {
+        if (st.ziel !== 'original') throw new Error('Schritt ' + nr + ': Mappe-Ziel „' + st.ziel + '“ gibt es nicht (nur original).');
+        if (!((beispiele[st.beispiel].mappe || []).some((e) => e && e.autoritativ))) throw new Error('Schritt ' + nr + ': Beispiel „' + st.beispiel + '“ verwahrt kein Original.');
+      }
       if (st.ansicht === 'blatt' && !V._angSituationById(st.ziel)) throw new Error('Schritt ' + nr + ': Blatt „' + st.ziel + '“ gibt es nicht.');
       if ((st.ansicht === 'anfrage' || st.ansicht === 'freigabe') && !sz.anfrage) throw new Error('Schritt ' + nr + ': Ansicht ' + st.ansicht + ' ohne Anfrage im Szenario.');
       // Freigabe in zwei Schritten (06.10.2026): ohne Ziel die Auswahl, mit 'bestaetigen' das Einmalpasswort und „Antworten“.
@@ -238,6 +267,8 @@ function demoBauen({ szenario, produktText, lesenText, sprache = 'de', pruefberi
         if (!Object.prototype.hasOwnProperty.call(wege, st.ziel)) throw new Error('Schritt ' + nr + ': Ausgabeweg „' + st.ziel + '“ kann die Vorführung nicht fahren (' + Object.keys(wege).join(', ') + ').');
         if (st.ziel === 'ausgabe:anfrage-antwort' && !sz.anfrage) throw new Error('Schritt ' + nr + ': Ausgabe der Antwort ohne Anfrage im Szenario.');
         for (const k of ['ausgabeKopf', 'ausgabeChiffrat']) if (typeof texte[k] !== 'string' || !texte[k].trim()) throw new Error(sz.name + ': Text ' + k + ' (' + sprache + ') fehlt — ohne ihn steht die Datei unbeschriftet da.');
+        // „Link senden“ (05.11.2026): der Link der Demo zeigt nur auf eine Beispiel-Domain nach RFC 2606, nie auf eine echte Ablage.
+        if (st.ziel === 'ausgabe:link-senden-ips' && !linkAblageBeispielGueltig(texte.linkAblageBeispiel)) throw new Error(sz.name + ': Text linkAblageBeispiel (' + sprache + ') ist keine https-Adresse unter example.org, example.com oder example.net.');
       }
     }
     const text = st.text && st.text[sprache];
@@ -522,4 +553,4 @@ if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (e) { console.error('FEHLER:', e.message); process.exitCode = 1; }
 }
 
-module.exports = { proDepots, noindexEinsetzen, pruefungsZeile, demoBauen, anfrageInSprache, demoSchreiben, startSeite, bauSatz, szenarioLaden, lesenInBacken, standFestschreiben, idsFestschreiben, LESEN_BEGIN, LESEN_ENDE, TEXT_PFLICHT };
+module.exports = { linkAblageBeispielGueltig, proDepots, noindexEinsetzen, pruefungsZeile, demoBauen, anfrageInSprache, demoSchreiben, startSeite, bauSatz, szenarioLaden, lesenInBacken, standFestschreiben, idsFestschreiben, LESEN_BEGIN, LESEN_ENDE, TEXT_PFLICHT };

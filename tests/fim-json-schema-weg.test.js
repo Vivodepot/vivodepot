@@ -127,6 +127,30 @@ test('[U2-ADR-465·schemaUri] Form, nur Ausgabe, und der Kanal trägt sie unver�
   assert.equal(V.formatSchemaUriFremd(null), false);
 });
 
+test('[Modul·Standard·Form] nur die beiden Formen, nur am Ausgabe-Modul', async () => {
+  const { V } = await depot();
+  const mit = (s, x) => Object.assign({}, JSON_MODUL, { standard: s }, x || {});
+  for (const s of [{ keiner: 'probe-eigen' }, { register: 'probe-standard', fassung: '1.0' }]) assert.equal(V.formatModulPruefen(mit(s)).gueltig, true, JSON.stringify(s));
+  for (const s of [1, 'x', [], {}, { keiner: '' }, { register: 'probe-standard' }, { fassung: '1.0' }, { register: '', fassung: '1.0' }, { register: 'Probe', fassung: '1.0' },
+    { register: 'probe-standard', fassung: '  ' }, { register: 'probe-standard', fassung: '<b>' }, { keiner: 'probe-eigen', register: 'probe-standard', fassung: '1.0' }]) {
+    assert.equal(V.formatModulPruefen(mit(s)).grund, 'standard-form', JSON.stringify(s));
+  }
+  assert.equal(V.formatModulPruefen(mit({ keiner: 'probe-eigen' }, { richtung: 'import', leser: 'json@1', schreiber: undefined })).grund, 'standard-ohne-export');
+});
+
+test('[Modul·Standard·Bestand] ein Ausgabe-Modul ohne Angabe bleibt gültig und behält seinen Kanal', async () => {
+  const { V } = await depot();
+  assert.equal(V.formatModulPruefen(JSON_MODUL).gueltig, true);
+  assert.equal(V.formatModulZuExportKanal(JSON_MODUL).standard, null);
+});
+
+test('[Modul·Standard·Signatur·Rot-Beweis] eine Registerzeile ohne Signatur bekommt keinen Kanal, `keiner` schon', async () => {
+  const { V } = await depot();
+  assert.equal(V.formatModulZuExportKanal(Object.assign({}, JSON_MODUL, { standard: { register: 'probe-standard', fassung: '1.0' } })), null);
+  const k = V.formatModulZuExportKanal(Object.assign({}, JSON_MODUL, { standard: { keiner: 'probe-eigen' } }));
+  assert.deepEqual(JSON.parse(JSON.stringify(k.standard)), { keiner: 'probe-eigen' });
+});
+
 test('[U2-ADR-465·schemaUri·Rot-Beweis] eine fremde schemaUri ohne verifizierte Signatur bekommt keinen Kanal', async () => {
   const { V } = await depot();
   const fremd = Object.assign({}, JSON_MODUL, { schemaUri: URI_FREMD });
@@ -181,7 +205,8 @@ test('[U2-ADR-465·JSON] die Ausgabe des Kerns erfüllt das JSON-Schema (Ajv 202
   const schema = JSON.parse(fs.readFileSync(SCHEMA_PFAD, 'utf8'));
   const modul = modulLesen();
   assert.equal(modul.schemaUri, schema.$id, 'das Modul nennt das Schema, gegen das geprüft wird');
-  const text = await a.kernText(modul);
+  // Das Geschlecht ist sensibel (23.11.2026): die Probe gibt es frei, wie das Häkchen der Person.
+  const text = await a.kernText(modul, { sensibel: true });
   assert.deepEqual(JSON.parse(text), {
     'F99000009V1.0': '01',
     'G99000002V1.0': { 'F99000003V1.0': 'Beispiel', 'F99000004V1.0': 'Lea', 'F99000005V1.0': 'w', 'G99000006V1.0': { 'F99000013V1.0': 1958 } },
@@ -194,7 +219,7 @@ test('[U2-ADR-465·JSON] die Ausgabe des Kerns erfüllt das JSON-Schema (Ajv 202
 test('[U2-ADR-465·JSON·Rot-Beweis] fehlt ein Pflichtfeld im Depot, lehnt Ajv ab — der Kern erfindet nichts', async () => {
   const a = await laden();
   const schema = JSON.parse(fs.readFileSync(SCHEMA_PFAD, 'utf8'));
-  const text = await a.kernText(modulLesen(), { ohne: ['familyName'] });
+  const text = await a.kernText(modulLesen(), { ohne: ['familyName'], sensibel: true });
   assert.equal(JSON.parse(text)['G99000002V1.0']['F99000003V1.0'], undefined, 'kein erfundener Wert');
   const u = a.urteilText(schema, text);
   assert.equal(u.gueltig, false);

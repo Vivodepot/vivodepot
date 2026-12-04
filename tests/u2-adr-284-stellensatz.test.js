@@ -12,6 +12,7 @@
 
    Rot-Beweis-Pflicht (A348 Zug 4): [Negativprobe]/[Gegenprobe] markiert.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -208,21 +209,21 @@ test('[U2-ADR-284] EINLASS_REGISTER führt "stellensatz" als eigenen Eintrag', (
   assert.equal(eintrag.slot, 'stellensatzModule');
 });
 
-test('[U2-ADR-284] modulEinlassen nimmt ein gültiges Stellensatz-Modul über den echten Weg an', () => {
+test('[U2-ADR-284] modulEinlassen nimmt ein gültiges Stellensatz-Modul über den echten Weg an', async () => {
   const { V } = ladeKern();
   const data = { stellensatzModule: [] };
   const roh = JSON.stringify({ modulTyp: 'stellensatz', rechtsraum: 'FR', moduleVersion: 1,
     stellen: { 'identity.dateOfSeparation': 'Caisse Test' } });
-  const r = V.modulEinlassen(roh, data);
+  const r = (await einlassenSigniert(V, roh, data));
   assert.equal(r.angenommen, true, JSON.stringify(r));
   assert.equal(data.stellensatzModule.length, 1);
 });
 
-test('[U2-ADR-284·Negativprobe] modulEinlassen weist "DE" über denselben Weg zurück wie Textsatz/Rechtsraum', () => {
+test('[U2-ADR-284·Negativprobe] modulEinlassen weist "DE" über denselben Weg zurück wie Textsatz/Rechtsraum', async () => {
   const { V } = ladeKern();
   const data = { stellensatzModule: [] };
   const roh = JSON.stringify({ modulTyp: 'stellensatz', rechtsraum: 'DE', moduleVersion: 1, stellen: { x: 'y' } });
-  const r = V.modulEinlassen(roh, data);
+  const r = (await einlassenSigniert(V, roh, data));
   assert.equal(r.angenommen, false);
   assert.equal(r.grund, 'reserviert');
 });

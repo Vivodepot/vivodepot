@@ -86,6 +86,34 @@
         "name": "Bildungsangaben ({marke}-Format, JSON; Felder mit dem European Learning Model abgeglichen)",
         "herausgeber": "{marke}"
       }
+    },
+    {
+      "id": "dpv-iso-27560-einwilligung",
+      "name": "Einwilligungs-Datensatz nach ISO/IEC TS 27560:2023 in DPV (W3C DPVCG, Consent Records and Receipts)",
+      "version": "Final Community Group Report 15.02.2026",
+      "herausgeber": "W3C Data Privacy Vocabularies and Controls Community Group",
+      "quelle": {
+        "url": "https://www.w3.org/community/reports/dpvcg/CG-FINAL-guide-27560-20260215/",
+        "abgerufen": "2026-11-28"
+      },
+      "lizenz": {
+        "status": "geprueft",
+        "text": "W3C Community Final Specification Agreement (FSA), laut Kopf des Berichts; kein W3C-Standard. Der Normtext ISO/IEC TS 27560:2023 ist kostenpflichtig und nicht gekauft (Preis am 28.11.2026 nicht abrufbar); daher keine Aussage „konform zu ISO/IEC TS 27560“. Nachgesehen 28.11.2026."
+      },
+      "richtung": [
+        "schreiben",
+        "lesen"
+      ],
+      "bereich": "querschnitt",
+      "status": "teilweise",
+      "artefakte": [],
+      "exportwege": [],
+      "importwege": [
+        "vivodepot-widerruf-eigen"
+      ],
+      "bezuege": null,
+      "grund": "Widerruf einer Herausgabe: der Einwilligungs-Datensatz im Zustand dpv:ConsentWithdrawn als JSON-LD (Datei, PDF-Anhang, QR); die Probe hält die Felder des Leitfadens (Abschnitte 5, 7.2, 8), ein SHACL-Lauf ist nicht eingehängt. Gelesen wird der eigene Widerruf über den Eintrag vivodepot-widerruf-eigen (Ablage als eigenes Dokument, keine Feldumkehr).",
+      "pruefer": "tests/widerruf-drei-wege.test.js"
     }
   ]
 }

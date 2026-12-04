@@ -59,8 +59,10 @@ const BESTAND = /ladeKern|load-kern|vivodepot\.html|buergermodul\/|feldkatalog|v
 const ALLE_IN = Object.freeze(['tools']);
 const LANG_AUSSER = Object.freeze(['ausgabewege-nach-zweck.test.js', 'css-spezifitaet-und-mobile-schrift.test.js']);
 // Proben, die je Ausnahme bis zu drei innere Testläufe gleichzeitig starten (gemessen 21.11.2026: zwölf Läufe, darunter eine
-// Probe aus LANG_AUSSER mit über 400 s).
-const INNERE_LAEUFE_AUSSER = Object.freeze(['zuschnitt-testpfade-erreichbar.test.js']);
+// Probe aus LANG_AUSSER mit über 400 s). Leer seit 02.12.2026: der Zweck-Sucher läuft linear (Probe [Zweck·Linear]), der längste
+// innere Lauf von zuschnitt-testpfade-erreichbar dauert keine Minuten mehr. Die Ausnahme war eine Lockerung mit Rückweg; sie ist
+// zurückgenommen. Probe: [Deckel-Vorlauf·Auswahl·Innere Läufe·Rückweg].
+const INNERE_LAEUFE_AUSSER = Object.freeze([]);
 const NACHTRAG_ORT = 'tests';
 const BROWSER_START = /\b(?:chromium|firefox|webkit)\.launch(?:Persistent(?:Context)?)?\(/;
 const istNachtragMuster = (text) => BESTAND.test(text) && (FESTE_ZAHL.test(text) || LUECKEN_LISTE.test(text));
@@ -71,7 +73,7 @@ function eigenesWerkzeugMitGrundlinie(wurzel, stamm, text, lesen) {
   try { werkzeug = lesen(path.join(wurzel, 'tools', stamm + '.js')); } catch (_) { return false; }
   return MUSTER[0].test(werkzeug) && werkzeug.includes('--grundlinie-schreiben');
 }
-function dateienWaehlen(wurzel, { liste = (d) => fs.readdirSync(d), lesen = (p) => fs.readFileSync(p, 'utf8') } = {}) {
+function dateienWaehlen(wurzel, { liste = (d) => fs.readdirSync(d), lesen = (p) => fs.readFileSync(p, 'utf8'), innereAusser = INNERE_LAEUFE_AUSSER } = {}) {
   const gewaehlt = [];
   for (const ort of ORTE) {
     let namen = [];
@@ -82,7 +84,7 @@ function dateienWaehlen(wurzel, { liste = (d) => fs.readdirSync(d), lesen = (p) 
       let text = '';
       try { text = lesen(path.join(wurzel, rel)); } catch (_) { continue; }
       const bisher = MUSTER.some((m) => m.test(text)) || istKlassenwaechterUeberKern(text) || eigenesWerkzeugMitGrundlinie(wurzel, n.slice(0, -'.test.js'.length), text, lesen);
-      if (INNERE_LAEUFE_AUSSER.includes(n)) continue;
+      if (innereAusser.includes(n)) continue;
       if (bisher || (!LANG_AUSSER.includes(n) && (ALLE_IN.includes(ort) || (ort === NACHTRAG_ORT && !BROWSER_START.test(text) && istNachtragMuster(text))))) gewaehlt.push(rel);
     }
   }

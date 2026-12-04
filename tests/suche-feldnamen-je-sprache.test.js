@@ -76,6 +76,9 @@ for (const produkt of Object.keys(FAELLE)) {
     let n = 0;
     for (const s of V.bereicheAlle()) for (const sek of (s.sektionen || [])) for (const f of (sek.felder || [])) {
       if (!f || !f.id || !f.label) continue;
+      // Ein Feld, das so heißt wie sein Abschnitt oder Bereich, steht nur als dieser Treffer (Entscheid 02.12.2026, tests/suche-feldnamen-patientenkurzakte.test.js).
+      const gleich = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+      if (gleich(f.label, s.label) || gleich(f.label, sek.label)) continue;
       n++;
       if (!V._sucheAlleTreffer(f.label).some((e) => e.bereichId === s.id && e.feldId === f.id)) fehlt.push(s.id + '.' + f.id + ' „' + f.label + '“');
     }

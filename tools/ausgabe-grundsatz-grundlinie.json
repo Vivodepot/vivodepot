@@ -1,13 +1,6 @@
 {
   "_zweck": "Bestand der Ausgaben an Stellen, denen der anwendbare Standard oder das PDF noch fehlt (Grundsatz vom 10.11.2026). Die Liste darf nur kürzer werden; ein Eintrag fällt mit der geschlossenen Lücke weg. Unter keinStandard stehen Ausgaben, für die gesucht und nichts gefunden wurde; sie gehen maschinenlesbar als Eigenes und als PDF hinaus. Prüfung: node tools/ausgabewege-pruefen.js",
   "luecken": {
-    "bereich:assets": {
-      "kennung": "L5",
-      "fehlt": [
-        "standard"
-      ],
-      "grund": "Bereich ohne Format im Standard, nur PDF"
-    },
     "bereich:emergencyPreparedness": {
       "kennung": "L5",
       "fehlt": [
@@ -88,14 +81,6 @@
       ],
       "grund": "eigenes XML; anwendbar ist XJustiz"
     },
-    "weg:flowGespraechsblatt": {
-      "kennung": "L7",
-      "fehlt": [
-        "standard",
-        "pdf"
-      ],
-      "grund": "Blatt zum Drucken, kein maschinenlesbarer Weg"
-    },
     "weg:flowMappeEuLabDerPersonHerunterladen": {
       "kennung": "L11",
       "fehlt": [
@@ -113,13 +98,6 @@
       "grund": "in der Vorschau der Mappe kein PDF daneben",
       "eigentuemer": "Sub-Depot",
       "abnahme": "Zeile aus der Liste weg"
-    },
-    "weg:flowSituationPdf": {
-      "kennung": "L6",
-      "fehlt": [
-        "standard"
-      ],
-      "grund": "nur PDF"
     }
   },
   "keinStandard": {
@@ -146,6 +124,22 @@
         "behoerden_nachlass": "Angehörigen-Blatt; Nachlass XJustiz wie erbfall. Eigentümer: Strang xShare.",
         "meine_menschen": "Angehörigen-Blatt; Personen vCard 4.0. Eigentümer: Strang xShare."
       }
+    },
+    "weg:flowSituationJson": {
+      "thema": "Situationsblatt über mehrere Lebensbereiche",
+      "suchweg": "Websuche nach einem Format für eine Lebenssituation über mehrere Lebensbereiche: Gefunden sind nur Standards für Pflege- und Übergabepläne im britischen Gesundheitswesen, etwa der Personalised Care and Support Plan des PRSB (https://theprsb.org/standards/personalisedcareandsupportplan/). Sie decken Gesundheit und Pflege ab, keine Situation über mehrere Lebensbereiche. Für einzelne Situationen mit eigenem Standard (Pflege: PIO) gilt ein eigener Eintrag.",
+      "datum": "2026-11-11",
+      "wiedervorlage": "2027-11-11",
+      "medientyp": "application/json",
+      "herkunft": "vivodepot-anlass"
+    },
+    "weg:flowSituationPdf": {
+      "thema": "Situationsblatt über mehrere Lebensbereiche",
+      "suchweg": "Websuche nach einem Format für eine Lebenssituation über mehrere Lebensbereiche: Gefunden sind nur Standards für Pflege- und Übergabepläne im britischen Gesundheitswesen, etwa der Personalised Care and Support Plan des PRSB (https://theprsb.org/standards/personalisedcareandsupportplan/). Sie decken Gesundheit und Pflege ab, keine Situation über mehrere Lebensbereiche. Für einzelne Situationen mit eigenem Standard (Pflege: PIO) gilt ein eigener Eintrag.",
+      "datum": "2026-11-11",
+      "wiedervorlage": "2027-11-11",
+      "medientyp": "application/json",
+      "herkunft": "vivodepot-anlass"
     },
     "weg:flowZusammenstellungHerausgeben": {
       "thema": "Von der Person gewählte Zusammenstellung über mehrere Lebensbereiche",

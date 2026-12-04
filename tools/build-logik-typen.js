@@ -32,8 +32,22 @@
    in der Lese-App keinen Lese-Fall hat. Ein siebter Typ im Kern macht das Gate
    rot, statt hier still zu fehlen — und die Meldung sagt, was zu bauen ist.
 
+   ── ZWEITE REGION: DIE ZEILEN-HELFER (04.11.2026, P05) ─────────────────────
+   Dieselbe Klasse an einer zweiten Stelle: die Lese-App führte Handkopien von
+   `_zeileVerbinden` und `_zeilenFormatieren`. Der Kern lernte am 04.11.2026,
+   in Schreiben an Dritte das Datum ganz zu nennen (`datumFormat: 'sprachregel'`)
+   und eine fehlende Erreichbarkeit als Lücke (`spaltenLuecken`) — die Kopie
+   nicht. Die Pro-Schreiben, die die Lese-App zeigt (`logikModulAbschnitteHTML`,
+   Daten aus `datenSchemaLesenLesen`), hätten dort „01.12.26“ und eine leere
+   Stelle getragen. Darum schreibt dieser Erzeuger auch diese Funktionen
+   wörtlich aus dem Kern in die Region LOGIK-ZEILEN-HELFER, mit dem
+   Datumshelfer `datumKurzAnzeige`, den sie ruft (die Formatstelle dahinter,
+   `datumAnzeigen`/`_datumNachRegel`, spiegelt die Lese-App seit U2-ADR-484 selbst). Er schlägt fehl, wenn eine davon in der
+   Lese-App außerhalb der Region noch einmal steht — eine zweite Definition
+   gewönne still.
+
    Aufruf:
-     node tools/build-logik-typen.js            → schreibt die Region
+     node tools/build-logik-typen.js            → schreibt beide Regionen
      node tools/build-logik-typen.js --check    → schreibt nichts, meldet Drift (Exit 1)
      node tools/build-logik-typen.js --lese <pfad>
          Gegenstand als Argument (stehende Schreibregel für Prüfwerkzeuge):
@@ -87,6 +101,53 @@ function deckungPruefen(typen, faelle) {
   return fehlend;
 }
 
+const ZBEGIN = '/* LOGIK-ZEILEN-HELFER:BEGIN */';
+const ZENDE = '/* LOGIK-ZEILEN-HELFER:END */';
+/* Die Funktionen, wörtlich aus dem Kern, in dieser Folge. Was sie selbst rufen, hat die Lese-App
+   unter demselben Namen (`datumKurz`, `datumAnzeigen`, `_listenUnterfeldDef`,
+   `_codeListeLabelLesen`, `_wertInZeileVorgesehen` mit der Kern-Signatur). */
+const ZEILEN_HELFER = Object.freeze(['_zeileVerbinden', '_zeilenFormatieren', 'datumKurzAnzeige']);
+
+/* Eine Funktion samt Körper: von `function NAME(` am Zeilenanfang bis zur ersten `}` am Zeilenanfang. */
+function kernFunktion(quelle, name) {
+  const kopf = '\nfunction ' + name + '(';
+  const a = quelle.indexOf(kopf);
+  if (a < 0 || quelle.indexOf(kopf, a + 1) >= 0) {
+    throw new Error('`function ' + name + '(` steht im Kern nicht genau einmal — der Anker trägt nicht mehr.');
+  }
+  const b = quelle.indexOf('\n}\n', a);
+  if (b < 0) throw new Error('Ende von `' + name + '` im Kern nicht gefunden.');
+  return quelle.slice(a + 1, b + 2);
+}
+
+function zeilenRegion(kern) {
+  return [
+    ZBEGIN,
+    '/* ERZEUGT aus dem Kern (tools/build-logik-typen.js), nicht von Hand pflegen. Eine Handkopie lief auseinander:',
+    '   der Kern nannte in Schreiben an Dritte das Datum ganz und eine fehlende Angabe als Lücke, die Kopie nicht. */',
+    ...ZEILEN_HELFER.map((n) => kernFunktion(kern, n)),
+    ZENDE,
+  ].join('\n');
+}
+
+/* Steht ein Helfer außerhalb der Region noch einmal, gewänne die spätere Definition still. */
+function doppeltPruefen(lese) {
+  const a = lese.indexOf(ZBEGIN), b = lese.indexOf(ZENDE);
+  if (a < 0 || b < 0) throw new Error('LOGIK-ZEILEN-HELFER-Marker fehlen in der Lese-App.');
+  const aussen = lese.slice(0, a) + lese.slice(b + ZENDE.length);
+  const doppelt = ZEILEN_HELFER.filter((n) => aussen.indexOf('\nfunction ' + n + '(') >= 0);
+  if (doppelt.length) {
+    throw new Error('Die Lese-App definiert außerhalb der Region LOGIK-ZEILEN-HELFER noch einmal: ' + doppelt.join(', ') + '.\n'
+      + 'Die Handkopie entfernen; die Region trägt die Fassung des Kerns.');
+  }
+}
+
+function zeilenRegionErsetzen(quelle, neu) {
+  const a = quelle.indexOf(ZBEGIN), b = quelle.indexOf(ZENDE);
+  if (a < 0 || b < 0) throw new Error('LOGIK-ZEILEN-HELFER-Marker fehlen in der Lese-App.');
+  return quelle.slice(0, a) + neu + quelle.slice(b + ZENDE.length);
+}
+
 function region(typen) {
   return [
     BEGIN,
@@ -116,7 +177,8 @@ function lauf({ lesePfad = LESE_ECHT, check = false } = {}) {
   const lese = fs.readFileSync(lesePfad, 'utf8');
   const typen = kernTypen(kern);
   deckungPruefen(typen, leseFaelle(lese));
-  const neu = regionErsetzen(lese, region(typen), path.basename(lesePfad));
+  doppeltPruefen(lese);
+  const neu = zeilenRegionErsetzen(regionErsetzen(lese, region(typen), path.basename(lesePfad)), zeilenRegion(kern));
   const drift = neu !== lese;
   if (drift && !check) fs.writeFileSync(lesePfad, neu, 'utf8');
   return { typen, drift, geschrieben: drift && !check };
@@ -139,8 +201,9 @@ function main() {
     process.exit(1);
   }
   console.log('build-logik-typen: ' + r.typen.length + ' Typen (' + r.typen.join(', ') + ') — '
-    + (r.geschrieben ? 'geschrieben.' : 'nichts zu tun.'));
+    + ZEILEN_HELFER.length + ' Zeilen-Helfer — ' + (r.geschrieben ? 'geschrieben.' : 'nichts zu tun.'));
 }
 
 if (require.main === module) main();
-module.exports = { lauf, kernTypen, leseFaelle, deckungPruefen, region, regionErsetzen, BEGIN, ENDE, KERN, LESE_ECHT };
+module.exports = { lauf, kernTypen, leseFaelle, deckungPruefen, region, regionErsetzen, BEGIN, ENDE, KERN, LESE_ECHT,
+  ZEILEN_HELFER, ZBEGIN, ZENDE, kernFunktion, zeilenRegion, doppeltPruefen };

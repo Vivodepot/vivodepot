@@ -5,7 +5,7 @@
    (3) der Kanon unterscheidet zusätzlich durch Kursivschrift (PLATZHALTER-WIE-WERT), die Probe hält sie fest. Rot-Beweis: derselbe Messweg am alten Wert (rgb(74, 93, 74)) liegt unter 2,5 : 1. */
 const { test, expect } = require('@playwright/test');
 test.use({ viewport: { width: Number(process.env.VD_VP_B) || 1280, height: Number(process.env.VD_VP_H) || 800 } });   // Bildbreite für den Bericht (390 / 1024)
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
 function lum(c) { let z = c.match(/\d+(\.\d+)?/g).map(Number); if (/^color\(srgb/.test(c)) z = z.map((v, i) => (i < 3 ? v * 255 : v));   /* color-mix liefert srgb 0–1 */ const a = z.length > 3 ? z[3] : 1; const [r, g, b] = z.slice(0, 3).map((v) => v * a + 255 * (1 - a))   /* halbdurchsichtige Fläche auf weißem Grund */.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
 function kontrast(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }

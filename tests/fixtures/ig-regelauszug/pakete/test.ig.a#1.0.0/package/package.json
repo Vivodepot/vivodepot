@@ -1,0 +1,9 @@
+{
+ "name": "test.ig.a",
+ "version": "1.0.0",
+ "license": "CC0-1.0",
+ "dependencies": {
+  "hl7.fhir.r4.core": "4.0.1",
+  "test.ig.fremd": "1.0.0"
+ }
+}

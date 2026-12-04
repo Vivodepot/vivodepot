@@ -429,14 +429,17 @@
       }
     },
     "regeln": {
-      "description": "Regeln dieses Rechtsraums (Template, nicht Gerüst), U2-ADR-480. Heute genau eine: `waehrung`, der Code nach ISO 4217 der Beträge in diesem Rechtsraum (DE: EUR). Gelesen allein von `textsatzWaehrung()`, und nur aus einem Ab-Werk-Modul; ein eingelassenes Modul ändert die Währung nicht. Ein anderer Schlüssel oder eine andere Form weist das ganze Modul ab.",
+      "description": "Regeln dieses Rechtsraums (Template, nicht Gerüst), U2-ADR-480 und U2-ADR-484. `waehrung`: der Code nach ISO 4217 der Beträge in diesem Rechtsraum (DE: EUR), gelesen allein von `textsatzWaehrung()` und nur aus einem Ab-Werk-Modul. `datumsformat`, `dezimaltrenner`, `tausendertrenner`: wie Rechtstexte dieses Rechtsraums Daten und Zahlen setzen, unabhängig von der Sprache der Oberfläche; ohne Regel gilt das neutrale Format (ISO 8601, Punkt, kein Tausendertrenner). Ein anderer Schlüssel oder ein anderer Wert weist das ganze Modul ab.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "waehrung": {
           "type": "string",
           "pattern": "^[A-Z]{3}$"
-        }
+        },
+        "datumsformat": { "enum": ["TT.MM.JJJJ", "JJJJ-MM-TT", "MM/TT/JJJJ", "TT/MM/JJJJ"] },
+        "dezimaltrenner": { "enum": [",", "."] },
+        "tausendertrenner": { "enum": [".", ",", " ", ""] }
       }
     },
     "sprache": {

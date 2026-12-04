@@ -1,9 +1,12 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* Studio · W4 (09.10.2026): eingegangene Antworten öffnen. Abnahme:
    (1) Fremde Eingabe bleibt Text: eine Skript-Nutzlast in Beschriftung und Wert steht im Modell als Zeichenkette, und die
        Anzeige setzt nur textContent (kein innerHTML, kein `html:` im Antwort-Teil).
-   (2) Nichts wird gespeichert: der Antwort-Teil schreibt in keinen Speicher und keine Datei; das Passwortfeld wird geleert.
-   (3) Jede Karte sagt, dass die Angaben von der Person stammen und nicht geprüft sind; eine Teilantwort wird benannt.
+   (2) Nichts wird von selbst gespeichert: der Antwort-Teil schreibt in keinen Speicher; eine Datei entsteht nur auf Klick der Stelle
+       (27.11.2026, Probe tests/studio-antwort-speichern.test.js); das Passwortfeld wird geleert.
+   (3) Jede Karte sagt, dass die Angaben von der Person selbst eingetragen sind (Wortlaut des Studio-Dummys), mit dem Namen,
+       wenn er dasteht, ohne Abwertung; eine Teilantwort wird benannt.
    (4) Die Anzeige sagt im Klartext, warum eine Datei nicht aufgeht. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -11,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 const TEIL = HTML.slice(HTML.indexOf('/* ══ Eingegangene Antworten (W4'), HTML.indexOf('/* ══ Assistent Anfrage (W1'));
 /* Die Fehlerkennungen von antwortJweOeffnen: Klartext-Kennungen, kein kodierter Inhalt. */
 const FEHLERCODES = ['jwe-keine-antwort', 'jwe-passwort', 'jwe-schluesselpaar', 'jwe-p2c'];
@@ -34,14 +37,20 @@ test('[Antworten · Text · Rot-Beweis] ein innerHTML im Antwort-Teil fiele auf'
   assert.notEqual(kopie, TEIL);
   assert.match(kopie, /\bhtml\s*:/);
 });
-test('[Antworten · Speicher] der Antwort-Teil speichert nichts und leert das Passwortfeld', () => {
-  assert.doesNotMatch(TEIL, /localStorage|sessionStorage|indexedDB|blobDownload|caches\.|document\.cookie/);
+test('[Antworten · Speicher] der Antwort-Teil speichert nichts von selbst und leert das Passwortfeld', () => {
+  assert.doesNotMatch(TEIL, /localStorage|sessionStorage|indexedDB|caches\.|document\.cookie/);
+  // Eine Datei nur auf Klick: blobDownload steht allein in den beiden Speicher-Funktionen, die nur ein Knopf ruft.
+  const ohneSpeichern = TEIL.replace(/function antwortAlsDateiSpeichern[\s\S]*?\n\}\n/, '').replace(/async function antwortAlsPdfSpeichern[\s\S]*?\n\}\n/, '');
+  assert.notEqual(ohneSpeichern, TEIL, 'Vorbedingung: die Speicher-Funktionen sind gefunden');
+  assert.doesNotMatch(ohneSpeichern, /blobDownload/);
   assert.match(TEIL, /finally \{\n\s+passwort = null;\n\s+if \(feld\) feld\.value = '';/);
 });
-test('[Antworten · Herkunft] jede Karte sagt „von der Person angegeben, nicht geprüft“; eine Teilantwort wird benannt', () => {
+test('[Antworten · Herkunft] jede Karte sagt „selbst eingetragen“, mit dem Namen, wenn er dasteht; eine Teilantwort wird benannt', () => {
   const { V } = ladeGenerator();
   const m = V.antwortStudioModell({ anfrage: { vorgang: 'A-1' }, felder: [], vollstaendig: false });
-  assert.equal(m.herkunft, 'Von der Person angegeben, nicht geprüft.');
+  assert.equal(m.herkunft, 'Herkunft: von der Person selbst eingetragen.');
+  assert.equal(V.antwortStudioModell({ absender: { name: 'Lena Muster' } }).herkunft, 'Herkunft: von Lena Muster selbst eingetragen.');
+  assert.doesNotMatch(TEIL, /nicht geprüft\./, 'keine Abwertung der eigenen Angaben');
   assert.equal(m.vollstaendig, false);
   assert.match(TEIL, /karte\.appendChild\(el\('p', \{ class: 'as-meldung', text: L\('Das ist eine Teilantwort/);
 });

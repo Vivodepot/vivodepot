@@ -11,7 +11,7 @@
    mindestens ein englischer pvwiz-Text (aus tools/textsatz-en-modul.json) steht sichtbar — sonst hätte die Probe nichts gesehen. */
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
-const { KERN_URL_PRIVAT_EN, oeffneApp, depotAnlegen, oeffneSektor, assistentFertig } = require('./helpers');
+const { KERN_URL_PRIVAT_EN, oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, assistentFertig } = require('./helpers');
 
 const REPO = path.join(__dirname, '..', '..');
 const DE = require(path.join(REPO, 'tools', 'textsatz-de-modul.json')).texte;

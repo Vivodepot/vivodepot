@@ -1,0 +1,9 @@
+{
+ "resourceType": "CapabilityStatement", "status": "active", "kind": "instance", "fhirVersion": "4.0.1", "format": ["json"],
+ "instantiates": ["http://hl7.eu/fhir/eu-health-data-api/CapabilityStatement/eu-health-data-api"],
+ "rest": [{ "mode": "server", "resource": [
+  { "type": "Patient", "interaction": [{ "code": "read" }, { "code": "search-type" }], "operation": [{ "name": "summary", "definition": "http://hl7.org/fhir/uv/ips/OperationDefinition/summary" }] },
+  { "type": "DocumentReference", "interaction": [{ "code": "search-type" }, { "code": "create" }] },
+  { "type": "Bundle", "interaction": [{ "code": "read" }] }
+ ] }]
+}

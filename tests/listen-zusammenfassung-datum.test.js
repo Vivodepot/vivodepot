@@ -13,6 +13,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 const { ladeLesen } = require('./load-lesen.js');
+const { mitDeutscherMitschrift, deutscheRegelnAnmelden } = require('./helfer/deutsche-mitschrift.js');
 
 const ISO = /\b\d{4}-\d{2}-\d{2}\b/;
 
@@ -56,6 +57,7 @@ test('[Liste·Datum] Kern: jedes Datums-Unterfeld steht beschriftet und deutsch 
 
 test('[Liste·Datum] Lese-App: jedes Datums-Unterfeld steht beschriftet und deutsch', () => {
   const { V } = ladeLesen();
+  deutscheRegelnAnmelden(V);   // wie eine Datei aus privat-de
   // Sensible Unterfelder zeigt die Lese-App in der Zusammenfassung nie (Befund 2, 12./13.08.2026) — dort steht kein Datum.
   const stellen = datumsUnterfelder(V).filter((st) => !V.unterfeldIstSensibel(st.sektorId, st.feld.id, {}, st.uf));
   assert.ok(stellen.length >= 10, 'Ausbeute: der Katalog der Lese-App trägt Datums-Unterfelder (' + stellen.length + ')');

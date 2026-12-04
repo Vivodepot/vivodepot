@@ -15,6 +15,10 @@
      node tools/standards-seite-erzeugen.js               schreibt
      node tools/standards-seite-erzeugen.js --check       prüft, schreibt nichts; Exit 1 bei Abweichung
      --depot <pfad>                                       Wurzel (Standard: das Repo)
+   NACHWEISE (29.11.2026): derselbe Block trägt NACHWEISE_SEITE aus tools/nachweise-register/*.json — je Nachweis (Label, Urkunde)
+   Kennung, Datum und der Schlüssel seines Satzes im Textsatz (STRINGS); den Wortlaut je Sprache tragen die Sprachmodule. Ein neuer
+   Nachweis ist eine neue Datei im Register, eine neue Sprache ein neues Modul; der Kern rendert beides ohne Änderung
+   (Abschnitt „Nachweise“ der Über-Seite, _ueberNachweiseHTML). Logos und Bilder kommen nicht über dieses Register.
    Gehalten von tests/standards-seite-erzeugt.test.js.
    ═══════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
@@ -36,6 +40,36 @@ function registerLesen(depot) {
     for (const s of r.standards || []) eintraege.push(s);
   }
   return eintraege;
+}
+
+const NACHWEIS_FELDER = Object.freeze(['id', 'datum', 'text']);
+function nachweiseLesen(depot) {
+  const ordner = path.join(depot, 'tools', 'nachweise-register');
+  if (!fs.existsSync(ordner)) return [];
+  const aus = [];
+  for (const f of fs.readdirSync(ordner).filter((n) => n.endsWith('.json')).sort()) {
+    for (const n of JSON.parse(fs.readFileSync(path.join(ordner, f), 'utf8')).nachweise || []) aus.push(n);
+  }
+  return aus;
+}
+// Je Nachweis genau Kennung, Datum (JJJJ-MM-TT) und Textschlüssel; kein Wortlaut im Register, kein Bild.
+function nachweisFehler(nachweise) {
+  const m = [];
+  const ids = new Set();
+  for (const n of nachweise) {
+    const k = Object.keys(n || {});
+    for (const f of k) if (!NACHWEIS_FELDER.includes(f)) m.push((n.id || '?') + ': Feld ' + f + ' gehört nicht ins Nachweis-Register (' + NACHWEIS_FELDER.join(', ') + ')');
+    if (!/^[a-z0-9-]+$/.test(String(n.id || ''))) m.push((n.id || '?') + ': Kennung nur aus a–z, 0–9 und Bindestrich');
+    if (ids.has(n.id)) m.push(n.id + ': Kennung doppelt');
+    ids.add(n.id);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(n.datum || ''))) m.push(n.id + ': datum als JJJJ-MM-TT');
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(String(n.text || ''))) m.push(n.id + ': text ist der Schlüssel des Satzes im Textsatz');
+  }
+  return m;
+}
+function nachweisEintraege(nachweise) {
+  return nachweise.map((n) => ({ id: n.id, datum: n.datum, text: n.text }))
+    .sort((a, b) => (a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : a.id.localeCompare(b.id)));
 }
 
 function fassung(s) {
@@ -91,11 +125,14 @@ function seitenFehler(register) {
   return m;
 }
 
-function blockErzeugen(eintraege) {
+function blockErzeugen(eintraege, nachweise = []) {
   const zeilen = eintraege.map((e) => '  Object.freeze(' + JSON.stringify(e) + '),');
+  const nZeilen = nachweise.map((e) => '  Object.freeze(' + JSON.stringify(e) + '),');
   return ANFANG + '\n/* Je Standard, den das Produkt liest oder schreibt: Kennung, Name, Herausgeber, Fassung, Richtung, Wege (Kennungen aus\n'
     + '   EXPORT_FORMATE und IMPORT_FORMATE). Die Seite: _ueberStandardsHTML. */\n'
-    + 'const STANDARDS_SEITE = Object.freeze([\n' + zeilen.join('\n') + '\n]);\n' + ENDE;
+    + 'const STANDARDS_SEITE = Object.freeze([\n' + zeilen.join('\n') + '\n]);\n'
+    + '/* Je Nachweis aus tools/nachweise-register: Kennung, Datum, Schlüssel des Satzes im Textsatz. Die Seite: _ueberNachweiseHTML. */\n'
+    + 'const NACHWEISE_SEITE = Object.freeze([' + (nZeilen.length ? '\n' + nZeilen.join('\n') + '\n' : '') + ']);\n' + ENDE;
 }
 
 function blockFinden(text) {
@@ -124,9 +161,10 @@ function main(argv) {
   const pfad = path.join(depot, 'vivodepot.html');
   const text = fs.readFileSync(pfad, 'utf8');
   const register = registerLesen(depot);
-  const fehler = seitenFehler(register);
+  const nachweise = nachweiseLesen(depot);
+  const fehler = seitenFehler(register).concat(nachweisFehler(nachweise));
   if (fehler.length) { process.stdout.write('[standards-seite] Register:\n  ' + fehler.join('\n  ') + '\n'); return 1; }
-  const block = blockErzeugen(seitenEintraege(register));
+  const block = blockErzeugen(seitenEintraege(register), nachweisEintraege(nachweise));
   const b = blockFinden(text);
   if (b && b.text === block) { process.stdout.write('[standards-seite] vivodepot.html: gleich\n'); return 0; }
   if (pruefen) {
@@ -139,4 +177,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { ANFANG, ENDE, SEITE_FELDER, STATUS_EIGENES_FORMAT, MARKE_EIGENES_FORMAT, registerLesen, mitSeite, seitenEintraege, seitenFehler, blockErzeugen, blockFinden, einsetzen, fassung, main };
+module.exports = { ANFANG, ENDE, SEITE_FELDER, STATUS_EIGENES_FORMAT, MARKE_EIGENES_FORMAT, registerLesen, nachweiseLesen, nachweisFehler, nachweisEintraege, NACHWEIS_FELDER, mitSeite, seitenEintraege, seitenFehler, blockErzeugen, blockFinden, einsetzen, fassung, main };

@@ -22,6 +22,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const B = require('../tools/studio-erscheinung-backen.js');
+const { studioText } = require('./studio-lesefassung.js');   // Text einer Kennung aus dem Studio-Textsatz (die Sandbox ersetzt T())
 
 const REPO = path.join(__dirname, '..');
 const HTML = fs.readFileSync(B.STUDIO, 'utf8');
@@ -66,12 +67,14 @@ test('[Glas] die Studio-Datei trägt die Region STUDIO-ERSCHEINUNG, genau so, wi
   assert.equal(region(), B.regionErzeugen(MODUL));
 });
 
-test('[Glas] Kopf, Karten, Dialog und Vorschau tragen die Unschärfe und den Hintergrund ihrer App-Fläche, Wert für Wert', () => {
+/* Seit 24.11.2026 bäckt der Erzeuger aus dem Ab-Werk-Modul der vier Produkte (ERSCHEINUNGSBILD_AB_WERK_PFAD); trägt es kein Glas
+   (backdrop-filter: none, wie das Profil des Dummys), übernimmt das Studio genau das. Verglichen wird Wert für Wert mit dem Modul. */
+test('[Glas] Kopf, Karten, Dialog und Vorschau tragen Unschärfe und Hintergrund ihrer App-Fläche aus dem Modul, Wert für Wert', () => {
   const r = region();
   for (const rolle of B.ROLLEN.filter((x) => x.name !== 'grundflaeche')) {
     const filter = modulDeklaration(rolle.app, 'backdrop-filter');
     const grund = modulDeklaration(rolle.app, 'background');
-    assert.ok(filter && filter !== 'none', rolle.name + ': das Modul gibt ' + rolle.app + ' kein Glas');
+    assert.ok(filter, rolle.name + ': das Modul setzt für ' + rolle.app + ' keinen backdrop-filter');
     const block = r.split('\n').find((z) => z.startsWith(rolle.studio + ' {'));
     assert.ok(block, rolle.name + ': keine Regel für ' + rolle.studio);
     assert.ok(block.includes('backdrop-filter: ' + filter + ';'), rolle.name + ': Unschärfe weicht vom Modul ab — ' + block);
@@ -93,9 +96,10 @@ test('[Glas] bei „Transparenz reduzieren“ und im Hochkontrast fällt jede Gl
   }
 });
 
-test('[Glas · Rot-Beweis] ein veränderter Glaswert im Modul passt nicht mehr zur Region im Studio', () => {
+test('[Glas · Rot-Beweis] ein veränderter Wert im Modul passt nicht mehr zur Region im Studio', () => {
   const m = kopie(MODUL);
-  for (const k of Object.keys(m.stil)) m.stil[k] = m.stil[k].replace(/blur\(10px\)/g, 'blur(11px)');
+  assert.ok(m.basis['--ink'], 'Vorbedingung: das Modul trägt --ink');
+  m.basis['--ink'] = '#000001';
   assert.notEqual(B.regionErzeugen(m), region());
 });
 
@@ -107,7 +111,9 @@ test('[Glas · Rot-Beweis] ein Modul ohne Rückfall für „Transparenz reduzier
 
 test('[Glas · Rot-Beweis] eine von Hand veränderte Region macht --check rot', () => {
   const datei = path.join(TMP, 'studio-verfaelscht.html');
-  fs.writeFileSync(datei, HTML.replace(region(), region().replace('blur(10px)', 'blur(9px)')));
+  const verfaelscht = region().replace(/--ink: [^;]+;/, '--ink: #000001;');
+  assert.notEqual(verfaelscht, region(), 'Vorbedingung: die Verfälschung ändert die Region');
+  fs.writeFileSync(datei, HTML.replace(region(), verfaelscht));
   assert.throws(() => execFileSync(process.execPath, [path.join(REPO, 'tools', 'studio-erscheinung-backen.js'), '--check', '--studio', datei], { stdio: 'pipe' }));
   assert.doesNotThrow(() => execFileSync(process.execPath, [path.join(REPO, 'tools', 'studio-erscheinung-backen.js'), '--check'], { stdio: 'pipe' }));
 });
@@ -144,7 +150,7 @@ function fehlerSandbox() {
       getAttribute: (k) => attr.get(k), appendChild: (c) => { kinder.push(c); return c; }, focus() { fokus = id; } };
   };
   const $ = (id) => { if (!id) return null; if (!elemente.has(id)) elemente.set(id, neu(id)); return elemente.get(id); };
-  const ctx = { $, L: (de) => de, meldungL: (x) => x, leeren: (e) => { e.kinder.length = 0; }, el: (tag, o) => ({ tag, o, appendChild() {} }), Object };
+  const ctx = { $, L: (de) => de, T: (k) => studioText(k, 'de'), meldungL: (x) => x, leeren: (e) => { e.kinder.length = 0; }, el: (tag, o) => ({ tag, o, appendChild() {} }), Object };
   vm.createContext(ctx);
   vm.runInContext(quelleVon('const STAMMDATEN_FEHLER_FELD') + '\n' + quelleVon('function stammdatenFehlerZeigen') + '\nthis.zeigen = stammdatenFehlerZeigen; this.KARTE = STAMMDATEN_FEHLER_FELD;', ctx);
   return { ctx, $, fokus: () => fokus };
@@ -184,7 +190,7 @@ test('[B6 · Klasse] jede Meldung von validiereStammdaten, die ein Feld der Mask
 /* ── (4) B7: Editor als Blatt ────────────────────────────────────────────── */
 test('[B7] schmal öffnet der Feld-Editor als Blatt von unten; Öffnen setzt, Schließen und Ausprobieren nehmen die Klasse', () => {
   const css = stilBlock();
-  const m = css.match(/@media \(max-width: 760px\) \{\s*\.eigenschaften\.editor-offen \{([^}]*)\}/);
+  const m = css.match(/@media \(max-width: 767px\) \/\* umbruch: schmal \*\/ \{\s*\.eigenschaften\.editor-offen \{([^}]*)\}/);
   assert.ok(m, 'keine Blatt-Regel für schmale Bildschirme');
   assert.match(m[1], /position: fixed;/);
   assert.match(m[1], /bottom: 0;/);

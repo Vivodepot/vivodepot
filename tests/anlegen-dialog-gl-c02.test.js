@@ -121,7 +121,8 @@ test('[C02·3] das Anlegen schiebt die Meldung auf und gibt sie in jedem Fortgan
   const a = KERN.indexOf('function flowDepotAnlegen(');
   const rumpf = KERN.slice(a, KERN.indexOf('\n}\n', a));
   assert.match(rumpf, /onFertig: async \([^)]*\) => \{\n\s*exportErinnerungAufschieben\(\);/);
-  assert.ok(rumpf.includes('anlegenCodeSchritt(p, exportErinnerungFreigeben)'), 'Schritt 2 gibt beim Weitergehen frei');
+  assert.ok(rumpf.includes('anlegenCodeSchritt(p, nachCode)'), 'Schritt 2 gibt beim Weitergehen frei');
+  assert.match(rumpf, /const nachCode = \(\) => \{ if \(webkitTabMitFrist\(\)\) _dateiNachAnlegenAnbieten\(exportErinnerungFreigeben\); else exportErinnerungFreigeben\(\); \};/, 'auch über den Datei-Schritt im WebKit-Tab');
   assert.match(rumpf, /const ohneAngebot = \(\) => \{[^\n]*exportErinnerungFreigeben\(\); \};/);
   assert.equal(rumpf.split('exportErinnerungFreigeben(); throw').length - 1, 2, 'ein Abbruch gibt ebenfalls frei');
 });

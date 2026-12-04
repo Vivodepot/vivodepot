@@ -16,8 +16,10 @@ For citizens, Vivodepot Private is free of charge.
 
 ## Operating principle
 
-- **Offline.** The depot file stays with the user, encrypted. No server holds it, no cloud backs
-  it up in the background.
+- **Offline.** The depot file stays with the user, encrypted. No Vivodepot server holds it, no cloud
+  backs it up in the background. When she hands the file over, sends it or uploads it, for example to
+  her own Solid pod, it stays encrypted. So do the depot files she creates from it for a child or for
+  people she chooses.
 - **No account, no app store, no login.** Nothing stands between the user and her file.
 - **Passwords belong in a password manager.** Vivodepot records where they are kept and who has access.
 - **EUPL-1.2.** Open source, under the European Union Public Licence, published by the European Commission.
@@ -83,4 +85,4 @@ Contains content from the SNOMED CT Global Patient Set (GPS), © 2026 SNOMED Int
 
 ## Version
 
-Version v1074.
+Version v1077.

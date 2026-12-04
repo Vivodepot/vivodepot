@@ -81,6 +81,23 @@ function beginZahl(text) {
   return (text.match(/\/\* [A-Z0-9_-]+:BEGIN\b/g) || []).length;
 }
 
+function endZahl(text) {
+  return (text.match(/\/\* [A-Z0-9_-]+:END\b/g) || []).length;
+}
+
+/* Unpaarig ist ein BEGIN-Marker, der auf seiner Ebene kein END findet, und ein END-Marker ohne BEGIN davor. Eine Region darf eine andere ganz enthalten (01.12.2026: die
+   Lese-App trägt den PDF/A-Baustein des Kerns zeichengleich samt der Region PDF-ICC-B64 in ihrer erzeugten Region PDF-ARCHIV-LESEN,
+   tests/lese-antwort-pdf.test.js); geprüft wird dann auch das Innere, ohne die Marker der äußeren Region. */
+function regionUnpaarig(text) {
+  let innenUnpaarig = false;
+  const rest = text.replace(new RegExp(REGION.source, 'g'), (region) => {
+    const innen = region.slice(region.indexOf('*/') + 2, region.lastIndexOf('/*'));
+    if (regionUnpaarig(innen)) innenUnpaarig = true;
+    return '';
+  });
+  return innenUnpaarig || beginZahl(rest) > 0 || endZahl(rest) > 0;
+}
+
 // Die Zusicherungsliste der Datei (`const ZUSICHERUNGS_SCHLUESSEL_KERN = Object.freeze([...])`) — sie steht in einer
 // Region, darum aus dem ganzen Text gelesen. null, wenn die Datei keine führt.
 function zusicherungsListe(text) {
@@ -157,7 +174,7 @@ function pruefenTexte({ dateien, register, dateisatz }) {
     gemessen.anwendungen += 1;
     const rest = ohneRegionen(text);
     gemessen.regionenGeschnitten += regionenGeschnitten(text);
-    if (beginZahl(text) !== (text.match(REGION) || []).length) v(a.datei, 'region-unpaarig', 'BEGIN-Marker ohne passendes END: die Prüfung sieht diese Datei nur teilweise');
+    if (regionUnpaarig(text)) v(a.datei, 'region-unpaarig', 'Region-Marker ohne Gegenstück (BEGIN ohne END oder END ohne BEGIN): die Prüfung sieht diese Datei nur teilweise');
 
     const kopf = text.slice(0, KOPF_LAENGE);
     if (!/SPDX-License-Identifier: \S+/.test(kopf)) v(a.datei, 'kopfzeile-fehlt', 'keine SPDX-Zeile im Kopfkommentar', 'SPDX');
@@ -245,4 +262,4 @@ function main(argv) {
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
 
-module.exports = { pruefen, pruefenTexte, ohneRegionen, herkunftsortStellen, kennungen, zusicherungsListe, FIXTURE_GUT };
+module.exports = { pruefen, pruefenTexte, ohneRegionen, regionUnpaarig, herkunftsortStellen, kennungen, zusicherungsListe, FIXTURE_GUT };

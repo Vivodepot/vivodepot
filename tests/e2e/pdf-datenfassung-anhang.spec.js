@@ -20,7 +20,7 @@
    ════════════════════════════════════════════════════════════════════════════ */
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 const { datenfassungAusPdfLesenAlsJson } = require('../../tools/pdf-anhang-datenfassung-lesen.js');
 
 // page.evaluate() liefert nur serialisierbare Werte zurück — die PDF-Bytes reisen als
@@ -122,26 +122,32 @@ test('[PDF-Datenfassung · Situation] Anhang enthält dasselbe Feld, das auf der
   expect(daten.bloecke[0].zeilen[0].wert).toBe('Berlin');
 });
 
+// Das Dokument dieser Probe: eine Stelle für den Aufruf und die Erwartung an den Anhang.
+const MODUL = 'patientenverfuegung';
+
 test('[PDF-Datenfassung · Dokument] Anhang trägt die ROHEN Feldwerte hinter dem Dokument, nicht dessen Fließtext', async ({ page }) => {
   await oeffneApp(page);
   await depotAnlegen(page);
   await page.waitForFunction(() => typeof window.jspdf !== 'undefined');
 
-  const ergebnis = await page.evaluate(() => {
+  const ergebnis = await page.evaluate((modul) => {
     // 'patientenverfuegung'/'vi-pv': derselbe Direktaufruf-Weg wie
     // tests/e2e/fix-dokument-pdf-unterschrift-false.spec.js — kein UI-Ausfüllschritt nötig.
-    const { doc } = window.__vdOeffentlich._dokumentPdfMitPruefung('patientenverfuegung', 'vi-pv');
+    const { doc } = window.__vdOeffentlich._dokumentPdfMitPruefung(modul, 'vi-pv');
     const bytes = new Uint8Array(doc.output('arraybuffer'));
     let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    const reg = window.__vdOeffentlich._modulOderVorlage('patientenverfuegung');
+    const reg = window.__vdOeffentlich._modulOderVorlage(modul);
     const rohdatenUnabhaengigErneutGelesen = reg.generator.datenLesen('vi-pv');
     return { b64: btoa(bin), rohdatenJson: JSON.stringify(rohdatenUnabhaengigErneutGelesen) };
-  });
+  }, MODUL);
 
   const daten = datenfassungAusPdfLesenAlsJson(alsBuffer(ergebnis.b64));
-  // Unabhängig gegengelesen: derselbe datenLesen()-Aufruf, NICHT dieselbe Referenz wie im
+  // Der Anhang ist der Datensatz im Anlass-Format (vivodepot-anlass@1); die Feldwerte, die das Dokument zeigt
+  // (_dokumentDatenfassung, aus datenLesen), stehen unter `dokument.daten`. Das leere Depot macht beide gleich. Unabhängig gegengelesen: derselbe datenLesen()-Aufruf, NICHT dieselbe Referenz wie im
   // Kern-Code, der den Anhang gebaut hat — ein Rundweg-Vergleich, kein Selbstgespräch.
-  expect(JSON.stringify(daten)).toBe(ergebnis.rohdatenJson);
+  expect(daten.formatKennung).toBe('vivodepot-anlass@1');
+  expect([daten.dokument.art, daten.dokument.modulId, daten.dokument.zeilenId]).toEqual(['dokument', MODUL, 'vi-pv']);
+  expect(JSON.stringify(daten.dokument.daten)).toBe(ergebnis.rohdatenJson);
 });
 
 test('[PDF-Datenfassung · Notfallkarte] trägt bewusst KEINEN Anhang', async ({ page }) => {

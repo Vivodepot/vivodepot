@@ -214,7 +214,8 @@
       "exportwege": [],
       "importwege": [
         "xpersonenstand-geburt",
-        "xpersonenstand-geburt-kind"
+        "xpersonenstand-geburt-kind",
+        "xpersonenstand-sterbefall"
       ],
       "bezuege": null,
       "grund": "Der Einleser erkennt die Antwort aus dem Geburtenregister (datenabruf2StA.AntwortGeburtSynchron.018011 oder datenabruf2StA.AntwortGeburtAsynchron.018012) am Wurzelelement und am Namensraum http://xpsw.domap.de/xpsw… (26.11: xpsw2611) und liest daraus Vornamen, Geburtsnamen, Geburtsdatum, Geburtsort und Geschlecht (beim Kind ohne Geschlecht), mit Standesamt und Registereintrag als Herkunft; keine Schemaprüfung der eingehenden Datei. Bedingung: sobald die schriftliche Genehmigung der KoSIT vorliegt, wird der Prüfer angeschlossen und der Deckel in tools/standards-register-deckung-grundlinie.json geht zurück auf 8.",
@@ -270,8 +271,8 @@
         "abgerufen": "2026-10-01"
       },
       "lizenz": {
-        "status": "genehmigung-noetig",
-        "text": "Für die Inhalte der FIM-Bausteine ist keine Lizenz ausgewiesen (fimportal.de: „© FITKO“); Schemata erst nach Zustimmung der FITKO (U2-ADR-456)."
+        "status": "geprueft",
+        "text": "Jeder darf die Inhalte der FIM-Bausteine nutzen (Auskunft der FITKO vom 04.11.2026; U2-ADR-456 und U2-ADR-465, Nachträge vom 08.11.2026)."
       },
       "richtung": [
         "schreiben",

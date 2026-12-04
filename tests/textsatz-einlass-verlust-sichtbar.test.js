@@ -16,6 +16,7 @@
    Was hier NICHT geprüft wird: dass die Bürgerin die Meldung versteht. Geprüft ist, dass die Meldung, die der Kern schon hat, an dieser Stelle
    ausgelöst wird und dass der Erfolgs-Toast dann nicht mehr erscheint.
    ═══════════════════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -37,7 +38,7 @@ async function frischOffenesDepot() {
 
 test('[Textsatz-Einlass·Positivkontrolle] ein Modul, dessen Kennungen alle bekannt sind, wird angenommen und meldet Erfolg — der Fix darf das nicht ändern', async () => {
   const { V, toasts } = await frischOffenesDepot();
-  const r = V.modulEinlassen(JSON.stringify(modul({ [BEKANNT]: 'Mon coffre' })));
+  const r = (await einlassenSigniert(V, JSON.stringify(modul({ [BEKANNT]: 'Mon coffre' }))));
   assert.equal(r.angenommen, true, r.grund || '');
   assert.deepEqual(r.verworfene, []);
   V._moduleEinlassWirken(r);
@@ -61,7 +62,7 @@ test('[Textsatz-Einlass·alles verworfen] der Prüfer sagt gueltig:false, grund:
 
 test('[Textsatz-Einlass·alles verworfen] der Einlass lehnt ab, und die Person sieht die Ablehnung statt „Erweiterung eingelesen" — die Sprache schaltet nicht um', async () => {
   const { V, toasts } = await frischOffenesDepot();
-  const r = V.modulEinlassen(JSON.stringify(modul({ 'strings:gibtEsNicht.text': 'Inconnu' })));
+  const r = (await einlassenSigniert(V, JSON.stringify(modul({ 'strings:gibtEsNicht.text': 'Inconnu' }))));
   assert.equal(r.angenommen, false);
   assert.equal(r.grund, 'leer');
   assert.equal(r.verworfene.length, 1, 'die Kennung steht im Ergebnis');
@@ -99,7 +100,7 @@ test('[Textsatz-Einlass·teilweise] der Prüfer meldet den Verlust: unvollstaend
 
 test('[Textsatz-Einlass·teilweise] die Person sieht die Warnung mit der Zahl statt der Erfolgsmeldung', async () => {
   const { V, toasts } = await frischOffenesDepot();
-  const r = V.modulEinlassen(JSON.stringify(modul({ [BEKANNT]: 'Mon coffre', 'strings:gibtEsNicht.text': 'Inconnu', 'strings:auchNicht.text': 'Aussi' })));
+  const r = (await einlassenSigniert(V, JSON.stringify(modul({ [BEKANNT]: 'Mon coffre', 'strings:gibtEsNicht.text': 'Inconnu', 'strings:auchNicht.text': 'Aussi' }))));
   assert.equal(r.angenommen, true);
   assert.equal(r.unvollstaendig, true);
   assert.equal(r.verloreneZuordnungen, 2);
@@ -131,7 +132,7 @@ test('[Textsatz-Einlass·Zusicherung] ein Modul aus lauter Zusicherungssätzen w
   assert.equal(g.gueltig, true, g.grund || '');
   assert.deepEqual(g.verworfene.map((v) => v.grund), ['zusicherung']);
   assert.equal(g.unvollstaendig, undefined, 'ein aufgeschobener Satz ist kein Verlust');
-  const r = V.modulEinlassen(JSON.stringify(modul({ [ZUSICHERUNG]: 'Ces données viennent de {marke}.' })));
+  const r = (await einlassenSigniert(V, JSON.stringify(modul({ [ZUSICHERUNG]: 'Ces données viennent de {marke}.' }))));
   assert.equal(r.angenommen, true, r.grund || '');
   V._moduleEinlassWirken(r);
   assert.equal(toasts[0].art, 'ok');

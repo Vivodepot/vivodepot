@@ -327,7 +327,11 @@ const HUELLE_SOLL = Object.freeze(require('./lib/mit-interner-ergaenzung.js').le
 // prüfen Zertifikate mit denselben Werten; vorher hielt sie kein Wächter gleich.
 const HUELLE_KONSTANTEN = ['PROTECTED_KEY_MARKER_VERSION', 'PROTECTED_KEY_VERSION_ALLOWLIST', 'ANKER_OHNE_KID', 'ANKER_SATZ', 'ANKER_WIDERRUFEN', 'FINGERABDRUCK_KENNUNG',
   'TRUST_AUTHORITY_PUBLIC_JWK', 'WIDERRUFS_LISTE', 'TEST_SENTINEL_ISSUER', 'AUSGABESTELLE_ANBIETERTYP', 'VIVODEPOT_PRUEFSTELLE_ANBIETERTYP',
-  'VIVODEPOT_KERN_ANBIETERTYP', 'VIVODEPOT_INSTITUTION_ANBIETERTYP', 'ZWISCHENSTUFEN_ANBIETERTYPEN'];
+  'VIVODEPOT_KERN_ANBIETERTYP', 'VIVODEPOT_INSTITUTION_ANBIETERTYP', 'ZWISCHENSTUFEN_ANBIETERTYPEN',
+  // Posten G (30.11.2026): Format des Ergebnisses der Signierstelle und Kopfzeile des Vermerks, wertgleich in Issuer und Studio.
+  'SIGNIERSTELLE_ERGEBNIS_FORMAT', 'SIGNIERSTELLE_VERMERK_ERSTE_ZEILE',
+  // Entscheidungsdaten des Signierstellen-Blocks (Gegenlesung 30.11.2026): wertgleich in Kern, Lese-App und Studio.
+  'SIGNIERSTELLE_ANBIETERTYP', 'PRUEFVERMERK_ERSTE_ZEILE', 'SIGNIERSTELLE_KENNUNGEN', 'SIGNIERSTELLE_ZERTIFIKATE'];
 const HUELLE_FUNKTIONEN = Object.keys(HUELLE_SOLL).filter((n) => !HUELLE_KONSTANTEN.includes(n));
 /* Gleichnamig, gewollt verschieden — je mit Grund. Eine Ausnahme ohne Gegenstand (der Name ist nicht mehr geteilt oder
    fällt nicht mehr ins Muster) ist selbst rot, damit die Liste nicht still veraltet. */

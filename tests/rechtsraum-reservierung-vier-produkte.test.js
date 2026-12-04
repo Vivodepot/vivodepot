@@ -10,6 +10,10 @@
          ausgeben: die Marken `abWerk`, `ungeprueft`, `anbieterIdGeprueft`, `beleg` werden erzwungen, und der Code wird weder
          Rechtsraum der Zusammenstellung noch reserviert. Mit Rot-Beweis gegen einen Kern, der eine selbst mitgebrachte
          `abWerk`-Marke stehen lässt.
+   NACHTRAG 29.11.2026 (Einlass nur geprüft): Unsigniert weist der Einlass jedes Rechtsraum-Modul ab, bevor die Reservierung
+   gefragt wird (Probe [Einlass·nur-signiert]). Damit (a) und (b) die Reservierung selbst messen, lässt `einlass` mit
+   simulierter geprüfter Herkunft ein (drittes Argument); die Reservierung gilt auch dann. (c) misst zuerst, dass die
+   Selbstauskunft unsigniert gar nicht hereinkommt, und dann mit simulierter Herkunft, dass sie nichts zu „ab Werk“ macht.
    Die Fälle GB-Produkt und „zwei Module“ hält die Kern-Probe des Wagens R1 (Rechtsraum der Zusammenstellung, Selbst-Einlass).
    ════════════════════════════════════════════════════════════════════════════ */
 const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);   // BESTAND: öffentlich nur zwei Privat-Produkte
@@ -33,7 +37,8 @@ const GB_TEXT = JSON.stringify({
   },
 });
 
-const einlass = (V, text) => { V.setData(V.leeresDepot()); return V.modulEinlassen(text, V.getData()); };
+const GEPRUEFT_SIMULIERT = 'probe/rechtsraum-reservierung';
+const einlass = (V, text) => { V.setData(V.leeresDepot()); return V.modulEinlassen(text, V.getData(), GEPRUEFT_SIMULIERT); };
 /* Ein Modul mit dem Code `code`, sonst der Inhalt des DE-Moduls — damit jeder Ab-Werk-Code geprüft wird, nicht nur der heutige. */
 const modulMitCode = (code) => JSON.stringify(Object.assign(JSON.parse(DE_TEXT), { rechtsraum: code }));
 
@@ -86,12 +91,14 @@ function eingelassenesGb(V) {
 test('[R1·Reservierung·c] im nackten Gerüst gibt sich ein selbst eingelassenes Modul weder als ab Werk noch als geprüft aus', () => {
   const V = ladeKern({ blank: true }).V;
   assert.deepEqual(Object.keys(V._rechtsraumAbWerkRegistrySeed()), [], 'Vorbedingung: nacktes Gerüst ohne Ab-Werk-Rechtsraum');
-  const { r, m } = eingelassenesGb(V);
-  assert.equal(r.ungeprueft, true);
+  V.setData(V.leeresDepot());
+  const unsigniert = V.modulEinlassen(GB_SELBSTAUSKUNFT, V.getData());
+  assert.equal(unsigniert.angenommen, false, 'unsigniert kommt die Selbstauskunft gar nicht herein');
+  assert.equal(unsigniert.grund, 'nur-signiert-erlaubt');
+  const { m } = eingelassenesGb(V);
   assert.equal(m.abWerk, undefined, 'abWerk aus der Selbstauskunft entfernt');
-  assert.equal(m.ungeprueft, true);
-  assert.equal(m.anbieterIdGeprueft, false);
-  assert.equal(m.beleg, null);
+  assert.notEqual(m.anbieterId, 'vivodepot', 'keine Kennung „vivodepot“ aus der Selbstauskunft');
+  assert.equal(m.beleg, null, 'kein Beleg aus der Selbstauskunft');
   assert.equal(V._rechtsraumCodeAbWerk('GB'), false, 'ein eingelassener Code wird nicht reserviert');
   assert.equal(V._rechtsraumDerZusammenstellung(), '', 'und nicht Rechtsraum der Zusammenstellung');
 });

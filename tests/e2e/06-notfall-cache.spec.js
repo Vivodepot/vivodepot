@@ -2,7 +2,7 @@
 /* Reise — Notfall-Cache: eine Akut-Angabe eintragen, in den Notfall-Modus wechseln,
    die Notfall-Sicht zeigt die Angabe. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, setzeModus } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, setzeModus } = require('./helpers');
 
 test('Notfall-Sicht zeigt die akute Allowlist (Blutgruppe), die übrigen Daten nicht', async ({ page }) => {
   await oeffneApp(page);

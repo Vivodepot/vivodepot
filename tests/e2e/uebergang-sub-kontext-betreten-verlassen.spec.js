@@ -38,42 +38,31 @@ const KONSOLE_HARMLOS = [
   /Content Security Policy directive '(frame-ancestors|report-uri|sandbox)' is ignored when delivered via/i,
 ];
 const istHarmloseKonsole = (t) => KONSOLE_HARMLOS.some((re) => re.test(String(t)));
-const { oeffneApp, depotAnlegen, einstellungenAbschnittOeffnen, erweiterungEinlesenBestaetigen } = require('./helpers');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, einstellungenAbschnittOeffnen } = require('./helpers');
+const { signiertEinlassen } = require('./signiert-einlassen');
 
 const ANKER_PW = 'sub-uebergang-anker-741';
 const SUB_PW = 'sub-uebergang-sub-852';
 const SUB_VORNAME = 'Sub Übergangs-Test';
 const SUB_BEREICH_ID = 'nur-im-sub';
 
-// Ein unsigniertes Bereichs-Modul NUR im Sub-Depot andocken — über den ECHTEN Datei-Einlassweg
-// (derselbe wie pro-modul-einlass-durchgang.spec.js), NICHT über `_moduleEinlassWirken` direkt:
-// GEMESSEN (nicht übernommen), dass ein Direktaufruf `flowEinstellungen()` unbedingt am Ende
-// aufruft (vivodepot.html:38570, „ZWEITER FUND" — normalerweise ein Refresh des BEREITS offenen
-// Modals) und darum ein NEUES Einstellungen-Modal öffnet, das den folgenden #vm-zurueck-Klick
-// blockiert. Der echte UI-Weg hat das Modal ohnehin schon offen (der Datei-Input sitzt DARIN) —
-// derselbe Aufruf ist dort korrekt und harmlos.
+// Ein Bereichs-Modul NUR im Sub-Depot andocken. Seit „Einlass nur signiert“ (29.11.2026) signiert über den geprüften Weg
+// (tests/e2e/signiert-einlassen.js), ohne Ziel wie der Dateiwähler, also in das offene Sub-Depot. Das Einstellungen-Modal ist
+// dabei offen wie im echten UI-Weg: `_moduleEinlassWirken` ruft am Ende `flowEinstellungen()` (Refresh des offenen Modals);
+// ohne offenes Modal öffnete es ein neues, das den folgenden #vm-zurueck-Klick blockierte (gemessen, s. Verlauf dieser Datei).
 async function subExklusivenBereichAndocken(page) {
-  const modulDatei = path.join(os.tmpdir(), 'sub-exklusiv-' + process.pid + '-' + Date.now() + '.json');
-  fs.writeFileSync(modulDatei, JSON.stringify({
+  await page.locator('#tb-einstellungen').click();
+  await einstellungenAbschnittOeffnen(page, '#einst-modul-einlassen');
+  const einlass = await signiertEinlassen(page, {
     modulTyp: 'bereich', sprache: 'de', moduleVersion: 1,
     herkunft: 'uebergang3-sub-exklusiv',
     bereiche: { [SUB_BEREICH_ID]: { label: 'Nur im Sub-Depot (Übergang 3)', icon: 'folder' } },
-  }), 'utf8');
-  try {
-    await page.locator('#tb-einstellungen').click();
-    await einstellungenAbschnittOeffnen(page, '#einst-modul-einlassen');
-    await page.locator('#einst-modul-datei').setInputFiles(modulDatei);
-    await erweiterungEinlesenBestaetigen(page);   // Wahl statt Sperre (E3): ein unsigniertes Modul erst nach der Frage
-    await expect(page.locator('#toast-host .toast').last()).toBeVisible({ timeout: 5000 });
-    // #m-ok schließt hier das Einstellungen-Modal (primaerLabel/onPrimaer, s. helpers.js-Kopf).
-    await page.click('#m-ok');
-    await page.waitForSelector('#modal-rueck.an', { state: 'detached' }).catch(() => {});
-  } finally {
-    fs.rmSync(modulDatei, { force: true });
-  }
+  });
+  expect(einlass.angenommen, 'signiert eingelassen: ' + einlass.grund).toBe(true);
+  await expect(page.locator('#toast-host .toast').last()).toBeVisible({ timeout: 5000 });
+  // Das Kreuz #m-x schließt hier das Einstellungen-Modal (DIALOG-SCHLIESSEN-DOPPELT: kein Fußknopf „Schließen“).
+  await page.click('#m-x');
+  await page.waitForSelector('#modal-rueck.an', { state: 'detached' }).catch(() => {});
 }
 
 // Sub-Depot über die echte UI anlegen, entsiegeln, betreten — derselbe Weg wie

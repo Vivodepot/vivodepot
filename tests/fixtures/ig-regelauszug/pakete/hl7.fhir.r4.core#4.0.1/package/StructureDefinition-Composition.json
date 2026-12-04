@@ -1,0 +1,54 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "Composition",
+ "url": "http://hl7.org/fhir/StructureDefinition/Composition",
+ "kind": "resource",
+ "type": "Composition",
+ "derivation": "specialization",
+ "snapshot": {
+  "element": [
+   {
+    "id": "Composition",
+    "path": "Composition",
+    "min": 0,
+    "max": "*"
+   },
+   {
+    "id": "Composition.status",
+    "path": "Composition.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "id": "Composition.type",
+    "path": "Composition.type",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "id": "Composition.date",
+    "path": "Composition.date",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "id": "Composition.author",
+    "path": "Composition.author",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "id": "Composition.title",
+    "path": "Composition.title",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "id": "Composition.subject",
+    "path": "Composition.subject",
+    "min": 0,
+    "max": "1"
+   }
+  ]
+ }
+}

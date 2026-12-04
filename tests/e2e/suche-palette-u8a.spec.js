@@ -21,7 +21,7 @@ test('Suche als Palette über der Ansicht lässt das Erscheinungsbild stehen, oh
   const kontext = await browser.newContext({ viewport: { width: 1440, height: 800 } });
   const page = await kontext.newPage();
   await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
-  await h.depotAnlegen(page, { pw: 'e2e-passwort-123' });
+  await h.depotAnlegenSchnell(page, { pw: 'e2e-passwort-123' });
   for (let k = 0; k < 3; k++) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(150); }
   expect(await zustand(page), 'Start').toEqual({ rueckfall: false, verstoesse: null });
 
@@ -51,7 +51,7 @@ test('Lupe im Kopf bei 375 px öffnet die Palette ohne Rückfall, danach steht d
   const kontext = await browser.newContext({ viewport: { width: 375, height: 812 } });
   const page = await kontext.newPage();
   await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
-  await h.depotAnlegen(page, { pw: 'e2e-passwort-123' });
+  await h.depotAnlegenSchnell(page, { pw: 'e2e-passwort-123' });
   for (let k = 0; k < 3; k++) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(150); }
   const lupe = page.locator('#tb-lupe');
   await expect(lupe, 'die Lupe steht im Kopf').toBeVisible();

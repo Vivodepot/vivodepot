@@ -18,6 +18,7 @@
    innerhalb des Blatts. Vor dieser Achse waren dort drei Werte hartkodiert
    auf A4s ~210mm Breite (s. Korrektur in `zeichneWiderrufPdf`).
    ════════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -49,9 +50,9 @@ function fakeDoc(breite, hoehe) {
 }
 let splitBreiten = [];
 
-function blattformatEinlassen(V, d, format, herkunft) {
+async function blattformatEinlassen(V, d, format, herkunft) {
   const modul = { modulTyp: 'blattformat', moduleVersion: 1, herkunft: herkunft || 'test-anbieter', format };
-  const ergebnis = V.modulEinlassen(modul, d, null, null);
+  const ergebnis = (await einlassenSigniert(V, modul, d));
   V._blattformatModuleAusDepotAnmelden(d);
   return ergebnis;
 }
@@ -100,7 +101,7 @@ test('[blattformat·Einlass] ueber modulEinlassen() angenommen, blattformat() li
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
   const d = V.getData();
-  const ergebnis = blattformatEinlassen(V, d, 'letter');
+  const ergebnis = (await blattformatEinlassen(V, d, 'letter'));
   assert.equal(ergebnis.angenommen, true);
   assert.equal(ergebnis.typ, 'blattformat');
   assert.equal(V.blattformat(), 'letter');
@@ -116,9 +117,9 @@ test('[blattformat·Fassung] eine hoehere moduleVersion derselben Herkunft erset
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
   const d = V.getData();
-  blattformatEinlassen(V, d, 'letter', 'kanzlei-x');
+  (await blattformatEinlassen(V, d, 'letter', 'kanzlei-x'));
   const modulV2 = { modulTyp: 'blattformat', moduleVersion: 2, herkunft: 'kanzlei-x', format: 'legal' };
-  const ergebnis = V.modulEinlassen(modulV2, d, null, null);
+  const ergebnis = (await einlassenSigniert(V, modulV2, d));
   V._blattformatModuleAusDepotAnmelden(d);
   assert.equal(ergebnis.fassung, 'aktualisiert');
   assert.equal(V.blattformat(), 'legal');

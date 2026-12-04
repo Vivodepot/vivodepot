@@ -1,0 +1,20 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "patient-fremd",
+ "url": "http://example.org/fhir/StructureDefinition/patient-fremd",
+ "kind": "resource",
+ "type": "Patient",
+ "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+ "derivation": "constraint",
+ "differential": {
+  "element": [
+   {
+    "id": "Patient"
+   },
+   {
+    "id": "Patient.name",
+    "min": 1
+   }
+  ]
+ }
+}

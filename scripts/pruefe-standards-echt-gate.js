@@ -30,6 +30,11 @@ const GEMESSEN = [
     probe: 'tests/edc-itb-shacl-lauf.test.js', beheben: 'node tools/itb-shacl-beschaffen.mjs' },
   { register: 'tools/standards-register/json-schema.json', id: 'open-badges-3', adapter: 'tests/konformitaet/adapter/1edtech-validator.mjs',
     probe: 'tests/ob3-1edtech-lauf.test.js', beheben: 'node tools/1edtech-validator-beschaffen.mjs' },
+  // PDF/A (01.10.2026): veraPDF an den echten Kern-PDFs, ein Lauf für beide Profile.
+  { register: 'tools/standards-register/pdf.json', id: 'pdf-a-3b', adapter: 'tests/konformitaet/adapter/verapdf.mjs',
+    probe: 'tests/verapdf-lauf.test.js', beheben: 'node tools/verapdf-beschaffen.mjs' },
+  { register: 'tools/standards-register/pdf.json', id: 'pdf-a-2b', adapter: 'tests/konformitaet/adapter/verapdf.mjs',
+    probe: 'tests/verapdf-lauf.test.js', beheben: 'node tools/verapdf-beschaffen.mjs' },
 ];
 const ITB_EIGENE_DATEIEN = [
   'tests/edc-itb-shacl-adapter.test.js',
@@ -40,12 +45,17 @@ const ITB_EIGENE_DATEIEN = [
   'tests/ob3-1edtech-adapter.test.js',
   'tools/1edtech-validator-beschaffen.mjs',
   'tools/1edtech-validator/Dockerfile',
+  'tools/verapdf-beschaffen.mjs',
+  'tools/kern-pdfs-erzeugen.mjs',
+  'tests/konformitaet/adapter/_urteile.mjs',
   ...GEMESSEN.flatMap((g) => [g.register, g.adapter, g.probe]),
 ];
 const istEigene = (d) => ITB_EIGENE_DATEIEN.includes(d) || /^tests\/fixtures\/ob3-/.test(d);
 // Die Kennungen des Kernwegs, den der Lauf belegt: Erkennen, Verwahren, Herausgeben eines EDC. Hängt an Namen —
 // darum verlangt tests/pruefe-standards-echt-gate.test.js, daß jede Kern-Stelle, die EDC_AP_KONTEXT oder
 // BILDUNG_DOK_TYPEN liest, hier steht (kernStellenMitBildungstyp); ein neuer Pfad unter anderem Namen fällt dort auf.
+// Der PDF/A-Weg im Kern: die Ausstattung (OutputIntent, XMP), der Anhang und jede Stelle, die ein PDF anlegt.
+const KERN_WEG_PDF = /_pdfArchiv[A-Za-z]*|_PDF_ICC_SRGB2014_B64|pdfArchivXmp|_pdfDatumAlsXmp|_pdfAnhangEinbetten|pdfDatenfassungEinbetten|window\.jspdf\.jsPDF\(/;
 const KERN_WEG = /_ob3[A-Za-z]*|OB3_KENNUNG|mappeNachweisGueltigkeit|mappePruefArt|openbadges-3-extern|_jsonObjektAmAnfang|_edcOriginalAblegen|_edcNutzlastWennEdc|_edciExtern|EDC_AP_KONTEXT|BILDUNG_DOK_TYPEN|edci-europass-extern|importAutoritativDokument|_bytesZuDataUrl|_autoritativRohBytes|flowMappeOriginalHerunterladen|_autoritativTypDef|_ob3OriginalAblegen|shlProviderPayload|flowMappeVorschau/;
 
 // Jede oberste Kern-Stelle (Funktion oder Konstante auf Spalte 0), die EDC_AP_KONTEXT, OB3_KENNUNG oder BILDUNG_DOK_TYPEN liest.
@@ -76,6 +86,8 @@ function anlassGegeben(dateien, kernzeilen) {
     if (kernzeilen === null) return { ja: true, grund: 'Kern geändert, Diff nicht messbar' };
     const treffer = kernzeilen.filter((z) => KERN_WEG.test(z));
     if (treffer.length) return { ja: true, grund: 'Kern am Verwahr-/Vorzeigepfad geändert (' + treffer.length + ' Zeilen)' };
+    const pdf = kernzeilen.filter((z) => KERN_WEG_PDF.test(z));
+    if (pdf.length) return { ja: true, grund: 'Kern am PDF/A-Weg geändert (' + pdf.length + ' Zeilen)' };
   }
   return { ja: false, grund: 'weder Datei des Prüferlaufs noch Kern am Verwahr-/Vorzeigepfad im Bereich' };
 }
@@ -133,7 +145,7 @@ async function main() {
     if (!zeile || zeile.status !== 'echt') { console.log('[standards-echt] ' + g.id + ' steht nicht auf „echt" — nichts zu verlangen.'); continue; }
     const adapter = (await import(path.join(REPO, g.adapter))).default;
     const v = adapter.vorhanden();
-    if (!v.ok) { fehlt.push(g.id + ': ' + v.grund + ' — Beheben: Docker Desktop starten; einmal ' + g.beheben); continue; }
+    if (!v.ok) { fehlt.push(g.id + ': ' + v.grund + ' — Beheben: Docker Desktop bzw. Java bereitstellen; einmal ' + g.beheben); continue; }
     const env = Object.assign({}, process.env);
     delete env.NODE_TEST_CONTEXT;
     const lauf = mitTestLauf((laufEnv) => spawnSync('node', ['--no-sparkplug', '--test', g.probe], { cwd: REPO, encoding: 'utf8', env: laufEnv, timeout: 300000 }), { env });
@@ -169,4 +181,4 @@ function ausgang({ rot = [], fehlt = [] } = {}) {
 
 if (require.main === module) main().then((c) => { process.exitCode = c; }, (e) => { console.error('[standards-echt] ' + e.message); process.exitCode = 1; });
 
-module.exports = { anlassGegeben, kernStellenMitBildungstyp, ausgang, vorbedingung, EXIT_WERKZEUG_FEHLT, ITB_EIGENE_DATEIEN, KERN_WEG, GEMESSEN };
+module.exports = { anlassGegeben, kernStellenMitBildungstyp, ausgang, vorbedingung, EXIT_WERKZEUG_FEHLT, ITB_EIGENE_DATEIEN, KERN_WEG, KERN_WEG_PDF, GEMESSEN };

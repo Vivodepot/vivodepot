@@ -19,6 +19,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const H = require('./helfer/modul-signiert-einlassen');
 
 function kern() { return ladeKern().V; }
 
@@ -30,7 +31,9 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-08-28T09:00:00Z';
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+/* Einlass nur signiert (29.11.2026): eine Kette direkt unter dem Anker gilt als extern-ungeprüft. Bündel und opts kommen darum
+   aus dem Proben-Helfer, mit Zwischenstufe und Vermerk der Proben-Signierstelle. */
+const OPTS_P = H.probeOpts({ jetzt: JETZT });
 
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -48,10 +51,7 @@ async function signieren(V, payload, privJwk) {
   return V._signJWS(payload, key, {});
 }
 async function signiertesBuendel(V, modul) {
-  const anbieter = await wegwerfKeypair();
-  const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/alle-register-probe', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
-  const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  return { providerCredentialJws, modulSignaturJws };
+  return (await H.signiertesBuendel(V, modul, { anbieterId: 'institution/alle-register-probe', jetzt: JETZT })).bundle;
 }
 
 const { ALLE_REGISTER_BEISPIELE } = require('./helfer/register-beispiele.js');   // eine Liste für beide Tests
@@ -60,7 +60,7 @@ for (const r of ALLE_REGISTER_BEISPIELE) {
   test('[VDK-Alle-Register] ' + r.typ + ': signiertes Bündel landet über vorDepotKonfigurationAnwenden im richtigen Slot', async () => {
     const V = kern();
     const buendel = await signiertesBuendel(V, r.modul);
-    const ziel = await V.vorDepotKonfigurationAnwenden([buendel], null, OPTS);
+    const ziel = await V.vorDepotKonfigurationAnwenden([buendel], null, await OPTS_P);
     assert.equal(ziel[r.slot].length, 1, r.typ + ' landete nicht im erwarteten Slot ' + r.slot);
   });
 }
@@ -71,7 +71,7 @@ test('[VDK-Alle-Register·Gegenprobe] dieselbe Schleife mit einer VERFÄLSCHTEN 
     const buendel = await signiertesBuendel(V, r.modul);
     const [head, payload, sig] = buendel.modulSignaturJws.split('.');
     buendel.modulSignaturJws = head + '.' + payload + '.' + (sig[0] === 'A' ? 'B' : 'A') + sig.slice(1);
-    const ziel = await V.vorDepotKonfigurationAnwenden([buendel], null, OPTS);
+    const ziel = await V.vorDepotKonfigurationAnwenden([buendel], null, await OPTS_P);
     assert.equal(ziel[r.slot].length, 0, r.typ + ' hätte mit verfälschter Signatur NICHT landen dürfen — die Schleife oben belegt also wirklich Verifikation, nicht nur Struktur');
   }
 });

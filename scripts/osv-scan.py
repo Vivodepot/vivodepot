@@ -71,6 +71,9 @@ AUSGENOMMEN = {
     'terminologie-hl7-tho':              'Terminologie, Daten',
     'terminologie-kbv-nfd-runaway-risk': 'Terminologie, Daten',
     'terminologie-ihe-formatcode':       'Terminologie, Daten',
+    'fhir-ig-regelauszug':               'Regelauszug aus FHIR-Paketen (CC0), Daten',
+    'farbprofil-srgb2014':               'ICC-Farbprofil (sRGB2014) im PDF, Daten',
+    'code-liste-destatis-staatsangehoerigkeit': 'amtliche Code-Liste, Daten',
 }
 
 # EINGEORDNET: Meldungen, die von Hand geprüft sind und den eingebetteten Stand nicht betreffen (Kennung → Grund).

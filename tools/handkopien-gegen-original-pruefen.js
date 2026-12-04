@@ -128,7 +128,9 @@ const REGISTRY = [
     // U2-ADR-465: `namensraum`, `wurzel`, `hinweis` aus demselben Grund (nur XML-Ausgabe-Module, deren
     // Werte der Kern prüft; der Generator erzeugt keine). U2-ADR-465 Nachtrag: `schemaUri` aus demselben Grund.
     // U2-ADR-465 Nachtrag W6: `pruefung` (Vorprüfung) aus demselben Grund.
-    ausnahmen: ['schreiber', 'namensraum', 'wurzel', 'hinweis', 'schemaUri', 'pruefung'] },
+    // U2-ADR-465 Nachtrag (11.11.2026): `namensraeume` aus demselben Grund.
+    // U2-ADR-146 Nachtrag: `standard` aus demselben Grund.
+    ausnahmen: ['schreiber', 'namensraum', 'wurzel', 'hinweis', 'schemaUri', 'pruefung', 'namensraeume', 'standard'] },
   { label: 'FORMAT_ERKENNER_SCHLUESSEL', art: 'liste',
     original: { datei: 'vivodepot.html', name: 'FORMAT_ERKENNER_SCHLUESSEL' },
     kopien: [{ datei: 'vivodepot-studio.html', name: 'FORMAT_ERKENNER_SCHLUESSEL' }] },

@@ -39,7 +39,7 @@ test('[Standards-Seite·Frische] der Block im Kern ist der aus dem Register erze
   const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
   const b = S.blockFinden(kern);
   assert.ok(b, 'Block STANDARDS-SEITE fehlt im Kern');
-  assert.equal(b.text, S.blockErzeugen(SEITE), 'node tools/standards-seite-erzeugen.js');
+  assert.equal(b.text, S.blockErzeugen(SEITE, S.nachweisEintraege(S.nachweiseLesen(REPO))), 'node tools/standards-seite-erzeugen.js');
 });
 
 test('[Standards-Seite·Rot-Beweis] ein neuer Register-Eintrag mit Weg erscheint im erzeugten Block, einer ohne Weg nicht', () => {
@@ -121,7 +121,7 @@ test('[Standards-Seite·Seitenfelder] seite überschreibt Name, Herausgeber, Ric
 test('[Standards-Seite·Frische·Rot-Beweis] ein Handtext in der Region STANDARDS-SEITE weicht von der Ausgabe des Registers ab', () => {
   const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
   const b = S.blockFinden(kern);
-  const soll = S.blockErzeugen(SEITE);
+  const soll = S.blockErzeugen(SEITE, S.nachweisEintraege(S.nachweiseLesen(REPO)));
   const gepflanzt = kern.slice(0, b.ende - S.ENDE.length) + '/* von Hand: ein Satz */\n' + kern.slice(b.ende - S.ENDE.length);
   assert.notEqual(S.blockFinden(gepflanzt).text, soll, 'Handtext in der Region fällt auf');
   const geaendert = kern.replace(JSON.stringify(SEITE[0].name), JSON.stringify(SEITE[0].name + ' (von Hand)'));

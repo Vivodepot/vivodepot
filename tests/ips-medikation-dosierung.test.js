@@ -10,7 +10,10 @@
      • [DOSIS·e] Schemastufe 96 steht in den Stufen-Fixtures;
      • [DOSIS·Rot-Beweis] ohne die Ausgabe im Generator fällt dieselbe Zusicherung;
      • [Anzeige·a–d] eine Dosis, die nicht schon im Chip-Text steht, ist am Chip und in der Import-Vorschau zu sehen;
-     • [Anzeige·Rot-Beweis] ohne die Ausgabe am Chip fehlt sie. */
+     • [Anzeige·Rot-Beweis] ohne die Ausgabe am Chip fehlt sie;
+     • [Dosis·Ausgaben] sie steht in jeder lesbaren Ausgabe, genau einmal, [Dosis·Altbestand] ohne Dosis bleibt der Text gleich;
+     • [Dosis·Mapper] kein Text-Mapper liest die Medikation;
+     • [Dosis·Rot-Beweis] ohne die Dosis in chipAusgabeZeile fehlt sie in den Ausgaben. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -34,7 +37,10 @@ async function frisch(optionen) {
   k.V.akteurSelbstErklaeren('Tester');
   return k;
 }
-const statements = (b) => b.entry.map((e) => e.resource).filter((r) => r.resourceType === 'MedicationStatement');
+/* Ein Eintrag mit Darreichungsform oder Wirkstoffen trägt seit der Medikamentenliste eine eigene Medication (medicationReference,
+   tests/ips-medikation-strukturiert.test.js); hier zählt der Begriff, darum wird der Verweis zur Ansicht aufgelöst. */
+const statements = (b) => b.entry.map((e) => e.resource).filter((r) => r.resourceType === 'MedicationStatement')
+  .map((r) => (r.medicationReference ? { ...r, medicationCodeableConcept: b.entry.find((e) => e.fullUrl === r.medicationReference.reference).resource.code } : r));
 const zuName = (b, teil) => statements(b).find((r) => r.medicationCodeableConcept.text.includes(teil));
 const klar = (w) => JSON.parse(JSON.stringify(w));
 
@@ -128,7 +134,10 @@ const chipAmBildschirm = (k, chips) => [k.V.feldInputHTML(feldDef(k), chips), k.
 
 test('[Anzeige·a] die Dosis aus einem fremden IPS steht am Chip beim Bearbeiten und in der Ansicht', async () => {
   const k = await frisch();
-  for (const html of chipAmBildschirm(k, fremdeChips(k, '1 Tablette morgens'))) assert.ok(html.includes('Mittel 10 mg · 1 Tablette morgens'), html);
+  // Beim Bearbeiten steht die Medikamentenliste (D38/D39, tests/medikation-seite.test.js): Name und Wann in eigenen Feldern.
+  const [eingabe, anzeige] = chipAmBildschirm(k, fremdeChips(k, '1 Tablette morgens'));
+  assert.ok(eingabe.includes('data-med-feld="name" value="Mittel 10 mg"') && eingabe.includes('data-med-feld="dosis" value="1 Tablette morgens"'), eingabe);
+  assert.ok(anzeige.includes('Mittel 10 mg · 1 Tablette morgens'), anzeige);
 });
 
 test('[Anzeige·b] die Import-Vorschau zeigt die Dosis, eine geänderte Dosis ist ein Konflikt', async () => {
@@ -148,15 +157,19 @@ test('[Anzeige·c] steht die Dosis schon im Chip-Text, erscheint sie nicht doppe
   const chips = klar(k.V.getData().sektoren.health.medicationOngoing);
   const c = chips.find((x) => x.text.includes('Beispielol'));
   assert.ok(c.dosis, 'der Planeintrag trägt eine Dosis');
-  for (const html of chipAmBildschirm(k, [c])) assert.equal(html.split('· ' + c.dosis).length, 2, html);
-  for (const html of chipAmBildschirm(k, fremdeChips(k, '1'))) assert.ok(html.includes('Mittel 10 mg · 1'), 'die 1 aus „10 mg“ ist keine Dosis');
+  const [eingabe, anzeige] = chipAmBildschirm(k, [c]);
+  assert.equal(eingabe.split(c.dosis).length, 2, 'beim Bearbeiten genau einmal, im Feld Wann: ' + eingabe);
+  assert.equal(anzeige.split('· ' + c.dosis).length, 2, anzeige);
+  const [eingabe1, anzeige1] = chipAmBildschirm(k, fremdeChips(k, '1'));
+  assert.ok(eingabe1.includes('data-med-feld="dosis" value="1"'), 'die 1 aus „10 mg“ ist keine Dosis');
+  assert.ok(anzeige1.includes('Mittel 10 mg · 1'), 'die 1 aus „10 mg“ ist keine Dosis');
 });
 
-test('[Anzeige·d] ein Chip ohne Dosis bleibt unverändert, Markup in der Dosis kommt maskiert an; PDF-Klartext bleibt ohne', async () => {
+test('[Anzeige·d] ein Chip ohne Dosis bleibt unverändert, Markup in der Dosis kommt maskiert an; der Klartext trägt die Dosis', async () => {
   const k = await frisch();
   for (const html of chipAmBildschirm(k, [{ text: 'Getipptol' }])) assert.equal(html.includes(' · '), false, html);
   for (const html of chipAmBildschirm(k, fremdeChips(k, '<img src=x>'))) assert.equal(html.includes('<img src=x>'), false, html);
-  assert.equal(k.V.feldWertText(feldDef(k), fremdeChips(k, '1-0-0')), 'Mittel 10 mg');
+  assert.equal(k.V.feldWertText(feldDef(k), fremdeChips(k, '1-0-0')), 'Mittel 10 mg · 1-0-0');
 });
 
 test('[Anzeige·Rot-Beweis] ohne die Ausgabe am Chip fehlt die Dosis', async () => {
@@ -170,4 +183,175 @@ test('[Anzeige·Rot-Beweis] ohne die Ausgabe am Chip fehlt die Dosis', async () 
     const k = await frisch({ htmlPfad: kopie, backen: true });
     for (const html of chipAmBildschirm(k, fremdeChips(k, '1-0-0'))) assert.equal(html.includes('· 1-0-0'), false, html);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Jede lesbare Ausgabe, die die Medikation trägt: Name der Ausgabe und ihr Text.
+function ausgabenMedikation(k) {
+  const V = k.V;
+  const a = V.anlassAusgaben('krankenhausakut', { sensibel: true });
+  const zeile = (s) => { const z = JSON.stringify(s); return z; };
+  const imDatensatz = a.datensatz.felder.find((f) => f.feld === 'medicationOngoing');
+  return {
+    notfallkarte: zeile(V.notfallKernModell().find((z) => z.feld === 'medicationOngoing')),
+    bereichPdf: zeile(V._bereichSektionenModell(V.SEKTOR_BY_ID.health, true, {}).flatMap((s) => s.zeilen).filter((z) => z.label === feldDef(k).label)),
+    docx: zeile(V.docxBereichModell('health', { sensibel: true }).zeilen.filter((z) => z.label === feldDef(k).label)),
+    vorlesen: String(V.vorleseTextSektor('health', V.getData().sektoren.health)),
+    datensatz: imDatensatz.wert,
+    anlassPdf: zeile(a.pdfModell.bereiche.flatMap((b) => b.sektionen.flatMap((s) => s.zeilen)).filter((z) => z.label === imDatensatz.label)),
+    anlassQr: JSON.parse(a.qr.teile.map((t) => t.nutzlast).join('')).felder.find((f) => f.feld === 'medicationOngoing').wert,
+  };
+}
+function mitChips(k, chips) { k.V.sektorFeldSetzen('health', 'medicationOngoing', klar(chips)); return ausgabenMedikation(k); }
+
+test('[Dosis·Ausgaben] eine Dosis aus einem fremden IPS steht in jeder lesbaren Ausgabe genau einmal', async () => {
+  const k = await frisch();
+  for (const [name, text] of Object.entries(mitChips(k, fremdeChips(k, '1-0-0')))) {
+    assert.equal(text.split('Mittel 10 mg · 1-0-0').length, 2, name + ': ' + text);
+  }
+});
+
+test('[Dosis·Ausgaben] steht die Dosis schon im Chip-Text, steht sie in jeder Ausgabe nicht doppelt', async () => {
+  const k = await frisch();
+  k.V.bmpPlanUebernehmen(k.V.bmpXmlLesen(PLAN).plan);
+  const c = klar(k.V.getData().sektoren.health.medicationOngoing).find((x) => x.text.includes('Beispielol'));
+  for (const [name, text] of Object.entries(ausgabenMedikation(k))) {
+    assert.equal(text.split('· ' + c.dosis).length, 2, name + ': ' + text);
+  }
+});
+
+test('[Dosis·Altbestand] ein Chip ohne Dosis liefert denselben Text wie vorher', async () => {
+  const k = await frisch();
+  for (const [name, text] of Object.entries(mitChips(k, [{ text: 'Getipptol 5 mg 1-0-0' }]))) {
+    assert.ok(text.includes('Getipptol 5 mg 1-0-0'), name + ': ' + text);
+    assert.equal(text.includes('1-0-0 · '), false, name + ': ' + text);
+  }
+});
+
+test('[Dosis·Fassungen] eine geänderte Dosis ist im Klartext ein Unterschied', async () => {
+  const k = await frisch();
+  assert.notEqual(k.V.feldWertText(feldDef(k), fremdeChips(k, '1-0-0')), k.V.feldWertText(feldDef(k), fremdeChips(k, '0-0-1')));
+});
+
+test('[Dosis·Mapper] kein Text-Mapper liest die Medikation: dort bräuchte die Dosis ein eigenes Feld der Zielstruktur', () => {
+  const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  assert.equal(/_liesSektorWertText\(\s*'health'\s*,\s*'medicationOngoing'/.test(quelle), false);
+  // Einziger Eintrag dieser Form ist die Tabelle der Notfallkarte (lesbar, kein Mapper).
+  assert.equal(quelle.split(/\bfeld:\s*'medicationOngoing'/).length, 2);
+});
+
+test('[Dosis·Rot-Beweis] ohne die Dosis in chipAusgabeZeile fehlt sie in den Ausgaben', async () => {
+  const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const stelle = "const dosis = _chipFeldText(chip, 'dosis');";
+  assert.equal(quelle.split(stelle).length, 2, 'die Stelle steht genau einmal im Kern');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-dosis-'));
+  try {
+    const kopie = path.join(dir, 'kern.html');
+    fs.writeFileSync(kopie, quelle.replace(stelle, "const dosis = '';"));
+    const k = await frisch({ htmlPfad: kopie, backen: true });
+    assert.equal(mitChips(k, fremdeChips(k, '1-0-0')).notfallkarte.includes('· 1-0-0'), false);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Die eigene Dosis (U2-ADR-524, Nachtrag L2): Die Person trägt sie am Chip ein, sie liegt im Feld `dosis` und geht als Standardfeld hinaus.
+test('[Eingabe·Speichern] eine Dosis von Hand liegt nach dem Speichern und Neuladen am Chip, der Text bleibt', async () => {
+  const k = await frisch();
+  const chip = k.V.chipMitDosis(k.V.chipAusEingabe('atc', 'Selbstol 5 mg'), ' 1-0-1 ');
+  assert.deepEqual(klar(chip), { text: 'Selbstol 5 mg', dosis: '1-0-1' });
+  k.V.sektorFeldSetzen('health', 'medicationOngoing', k.V.chipListeMitNeuem([], chip));
+  const gelesen = JSON.parse(JSON.stringify(k.V.getData().sektoren.health.medicationOngoing));
+  assert.equal(typeof gelesen[0].id, 'string', 'der Chip trägt seine Kennung (Schema 104)');
+  assert.deepEqual(gelesen.map(({ id, ...rest }) => rest), [{ text: 'Selbstol 5 mg', dosis: '1-0-1' }]);
+});
+/* Herkunft je Chip (Schema 104): Eine Dosis von Hand ändert den Chip und nicht seine Kennung. Der Chip bekommt einen eigenen Stempel
+   „geaendert“, auch ein Chip aus einem fremden IPS; der übrige Chip bleibt, wie er war. */
+test('[Eingabe·Herkunft] eine Dosis von Hand stempelt den Chip als geändert und behält seine Kennung', async () => {
+  const k = await frisch();
+  const V = k.V;
+  V.sektorFeldSetzen('health', 'medicationOngoing', [{ text: 'Mittel 10 mg' }, { text: 'Anderol' }]);
+  const vorher = klar(V.getData().sektoren.health.medicationOngoing);
+  const [a, b] = vorher;
+  V.sektorFeldSetzen('health', 'medicationOngoing', [V.chipMitDosis(a, '1-0-0'), b]);
+  const nachher = klar(V.getData().sektoren.health.medicationOngoing);
+  assert.equal(nachher[0].id, a.id, 'die Kennung bleibt');
+  assert.equal(nachher[0].dosis, '1-0-0');
+  assert.equal(V._eintragStempel('health', 'medicationOngoing', a.id).listenAenderung, 'geaendert');
+  assert.equal(V._eintragStempel('health', 'medicationOngoing', b.id).listenAenderung, 'neu', 'der andere Chip bleibt bei seinem Stempel');
+  V.sektorFeldSetzen('health', 'medicationOngoing', [V.chipMitDosis(nachher[0], ''), nachher[1]]);
+  assert.equal('dosis' in klar(V.getData().sektoren.health.medicationOngoing)[0], false, 'ein leeres Feld nimmt die Dosis weg');
+  assert.equal(V._eintragStempel('health', 'medicationOngoing', a.id).listenAenderung, 'geaendert');
+});
+test('[Eingabe·IPS] die eigene Dosis geht als dosage[0].text hinaus und kommt gleich zurück', async () => {
+  const k = await frisch();
+  k.V.sektorFeldSetzen('health', 'medicationOngoing', [k.V.chipMitDosis({ text: 'Selbstol 5 mg' }, '1-0-1')]);
+  const b = k.V.fhirIpsBundle(JETZT, { sensibel: true });
+  assert.deepEqual(klar(zuName(b, 'Selbstol').dosage), [{ text: '1-0-1' }]);
+  const zurueck = k.V._fhirIpsFelder(b).find((x) => x.feldId === 'medicationOngoing').wert;
+  assert.equal(zurueck.find((c) => c.text.includes('Selbstol')).dosis, '1-0-1');
+});
+test('[Eingabe·leer] ein geleertes Feld entfernt die Dosis, kein leeres dosage; der übrige Chip bleibt', async () => {
+  const k = await frisch();
+  const code = { system: 'http://www.whocc.no/atc', code: 'C09AA05' };
+  const chip = k.V.chipMitDosis({ text: 'Selbstol', code, dosis: '1-0-1' }, '   ');
+  assert.deepEqual(klar(chip), { text: 'Selbstol', code });
+  k.V.sektorFeldSetzen('health', 'medicationOngoing', [chip]);
+  assert.equal('dosage' in zuName(k.V.fhirIpsBundle(JETZT, { sensibel: true }), 'Selbstol'), false);
+});
+test('[Eingabe·nie geraten] ohne Eingabe im Dosisfeld bleibt eine Dosis im Text Text', async () => {
+  const k = await frisch();
+  const chip = k.V.chipAusEingabe('atc', 'Ramipril 5 mg 1-0-0');
+  assert.equal('dosis' in chip, false);
+});
+/* Seit Schema 108 steht die laufende Medikation als Liste (Medikament, Stärke, Wann): die Dosis-Eingabe ist die Spalte „Wann“
+   (med-feld-dosis), nicht mehr der Knopf am Chip. */
+test('[Eingabe·Merkmal] nur ein Feld mit dem Merkmal zeigt die Dosis-Eingabe, die Kennung des Felds zählt nicht', async () => {
+  const k = await frisch();
+  const hatKnopf = (feld) => /data-chip-dosis|med-feld-dosis/.test(k.V.feldInputHTML(feld, [{ text: 'Eintrag' }]));
+  assert.equal(feldDef(k).dosisAmChip, true);
+  assert.equal(hatKnopf(feldDef(k)), true, 'laufende Medikation');
+  assert.equal(hatKnopf(k.V.feldDefFuer('health', 'allergiesMedicationFoodOther')), false, 'Allergie-Chip');
+  const ohne = Object.assign({}, feldDef(k)); delete ohne.dosisAmChip;
+  assert.equal(hatKnopf(ohne), false, 'dieselbe Kennung ohne Merkmal');
+  const orte = JSON.parse(JSON.stringify(k.V.bereicheAlle())).flatMap((b) => b.sektionen.flatMap((s) => s.felder)).filter((f) => f.dosisAmChip).map((f) => f.id);
+  assert.deepEqual(orte, ['medicationOngoing'], 'das Merkmal steht nur an der laufenden Medikation');
+});
+test('[Eingabe·Markup] eine Dosis mit Markup kommt maskiert am Chip an', async () => {
+  const k = await frisch();
+  const chip = k.V.chipMitDosis({ text: 'Selbstol' }, '<img src=x onerror=alert(1)>');
+  for (const html of chipAmBildschirm(k, [chip])) {
+    assert.equal(html.includes('<img'), false, html);
+    assert.ok(html.includes('&lt;img'), html);
+  }
+});
+test('[Eingabe·Sprache] die Spalte „Wann“ trägt ihr Etikett aus dem Textsatz und zeigt eine eingetragene Dosis', async () => {
+  const k = await frisch();
+  const wann = (chip) => /<input[^>]*med-feld-dosis[^>]*>/.exec(k.V.feldInputHTML(feldDef(k), [chip]))[0];
+  assert.match(wann({ text: 'Eintrag' }), new RegExp('aria-label="' + k.V.STRINGS.medikationSpalteWann + '"'));
+  assert.match(wann({ text: 'Eintrag' }), /value=""/);
+  assert.match(wann({ text: 'Eintrag', dosis: '1-0-0' }), /value="1-0-0"/);
+  assert.equal(k.V.STRINGS.medikationSpalteWann, 'Wann');
+});
+test('[Dosis·Trenner] enthält eine Dosis ein Komma, trennt das Semikolon die Einträge; sonst bleibt das Komma', async () => {
+  const k = await frisch();
+  const mitKomma = [{ text: 'Mittel A', dosis: '1,5 mg' }, { text: 'Mittel B' }];
+  const ohneKomma = [{ text: 'Mittel A', dosis: '1-0-0' }, { text: 'Mittel B' }];
+  assert.equal(k.V.feldWertText(feldDef(k), mitKomma), 'Mittel A · 1,5 mg; Mittel B');
+  assert.equal(k.V.feldWertText(feldDef(k), ohneKomma), 'Mittel A · 1-0-0, Mittel B');
+});
+
+/* Seit Schema 108 (Medikamentenliste): die Dosis-Angabe eines Chips kommt vollständig in den Spalten an — die Dosis in „Wann“, die Stärke
+   in „Stärke“, der Name bleibt, wie er war; die Text-Ausgabe trägt alles, und das IPS-dosage ist unverändert. */
+test('[Liste·Dosis] die Dosis-Angabe kommt vollständig in Stärke und Wann an; Text-Ausgabe und IPS-dosage bleiben', async () => {
+  const k = await frisch();
+  const spalte = (html, f) => new RegExp('<input[^>]*med-feld-' + f + '[^>]*value="([^"]*)"').exec(html)[1];
+  const alt = { text: 'Selbstol 5 mg', dosis: '1-0-1' };          // ein Chip von vor Schema 108: Stärke im Text
+  const neu = { text: 'Zweitol', strength: '10 mg', dosis: 'abends' };
+  const html = (c) => k.V.feldInputHTML(feldDef(k), [c]);
+  assert.deepEqual(['name', 'strength', 'dosis'].map((f) => spalte(html(alt), f)), ['Selbstol 5 mg', '', '1-0-1']);
+  assert.deepEqual(['name', 'strength', 'dosis'].map((f) => spalte(html(neu), f)), ['Zweitol', '10 mg', 'abends']);
+  const text = k.V.feldWertText(feldDef(k), [alt, neu]);
+  for (const teil of ['Selbstol 5 mg', '1-0-1', 'Zweitol', '10 mg', 'abends']) assert.ok(text.includes(teil), teil + ' in: ' + text);
+  k.V.sektorFeldSetzen('health', 'medicationOngoing', [alt, neu]);
+  const b = k.V.fhirIpsBundle(JETZT, { sensibel: true });
+  assert.deepEqual(klar(zuName(b, 'Selbstol').dosage), [{ text: '1-0-1' }]);
+  assert.deepEqual(klar(zuName(b, 'Zweitol').dosage), [{ text: 'abends' }]);
 });

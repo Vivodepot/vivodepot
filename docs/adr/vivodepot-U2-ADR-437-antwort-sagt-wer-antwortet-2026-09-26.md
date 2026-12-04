@@ -112,8 +112,8 @@ sondern im Produkt. Geändert:
 1. **Lese-App, Antwort und Anlass.**
    - Die Angaben stehen vor „wozu und auf welcher Grundlage“; beides steht danach, eingeklappt, mit dem Zweck je Angabe.
    - Vor den Angaben bleibt allein die Herkunft (U2-ADR-258).
-   - Statt eines Vermerks an jeder Zeile steht EINE Zeile über der Liste („Alle Angaben hat die Person selbst gemacht. Geprüft
-     ist keine.“). Einen Vermerk trägt nur die Angabe, die von der Mehrheit abweicht.
+   - Statt eines Vermerks an jeder Zeile steht EINE Zeile über der Liste („Alle Angaben hat die Person selbst
+     eingetragen.“; seit 28.11.2026 ohne Nachsatz über Prüfung). Einen Vermerk trägt nur die Angabe, die von der Mehrheit abweicht.
    - Die Aussage bleibt dieselbe: geprüft nur mit `verifiziert: true`, U2-ADR-030.
    - „Ihr Aktenzeichen:“ statt „Vorgang:“.
    - „Notvertretung durch den Ehegatten: abgelehnt“ statt der doppelten Verneinung „… abgelehnt: ja“ (`ANTWORT_WERT`).

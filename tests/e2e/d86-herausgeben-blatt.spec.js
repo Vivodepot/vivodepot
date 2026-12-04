@@ -2,7 +2,7 @@
 /* D86/H06 (Desktop-Dummy Z. 252–255, 17.11.2026): schmal (375 px) steht „Herausgeben“ als Blatt von unten, angedockt an den unteren
    Rand, volle Breite, nur oben gerundet; breit (1280 px) bleibt das Fenster mittig. Der Weg geht mit echten Klicks wie bei einem Menschen. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, schubfachOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, schubfachOeffnen } = require('./helpers');
 
 async function herausgebenOeffnen(page, schmal) {
   await oeffneApp(page);

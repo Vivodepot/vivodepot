@@ -84,7 +84,7 @@ test('[Speicher-Hinweis] das ⓘ öffnet ein Blatt am Auslöser mit dem Status a
   assert.ok(!/ui\.modal\(/.test(KERN.slice(a, KERN.indexOf('\n}\n', a))), 'speicherHinweisOeffnen ruft keinen Dialog');
 });
 
-test('[Speicher-Hinweis·Rot-Beweis] ein Kopf-ⓘ, das wieder den Dialog mit „Ihre Datei ist nicht aktuell“ öffnet, fällt durch', async () => {
+test('[Speicher-Hinweis·Rot-Beweis] ein Kopf-ⓘ, das wieder den Dialog mit dem Zustandstitel öffnet, fällt durch', async () => {
   const anker = "  var txt = exportErinnerungHinweisText();\n  var knopf = document.getElementById('tb-save-info');";
   assert.equal(KERN.split(anker).length - 1, 1, 'Vorbedingung: Anker');
   const tmp = path.join(os.tmpdir(), 'speicher-hinweis-modal-rot-' + process.pid + '.html');
@@ -95,7 +95,7 @@ test('[Speicher-Hinweis·Rot-Beweis] ein Kopf-ⓘ, das wieder den Dialog mit „
     const info = document.getElementById('tb-save-info');
     info.onclick();
     assert.ok(!(info._infoBlatt && info._infoBlatt._titel), 'kein Blatt am Auslöser');
-    assert.ok(String(document.getElementById('modal-inhalt').innerHTML).includes('Ihre Datei ist nicht aktuell'), 'stattdessen der Dialog — die Probe oben wäre rot');
+    assert.ok(String(document.getElementById('modal-inhalt').innerHTML).includes(String(V.STRINGS.saveStatusKeineDatei)), 'stattdessen der Dialog — die Probe oben wäre rot');
   } finally { fs.unlinkSync(tmp); }
 });
 

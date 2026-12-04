@@ -65,6 +65,7 @@ const NAMENTLICH = Object.freeze([
   'strings:fussHaftung.text',
   'strings:ueberHaftungSaetze.text',   // die Satzform am Kopf der Seite „Über und Hinweise“ (U2-ADR-025, Nachtrag 01.11.2026)
   'strings:dokFussHaftung.text',
+  'strings:datenFussHaftung.text',   // der Satz der Datenausgaben ohne „Entwurf“ (U2-ADR-025, Nachtrag 14.11.2026)
   'strings:rueckfallSprachangabe.text',   // die Sprachangabe eines Rückfalls (HAFTUNG-SPRACHGRENZE F3, 06.10.2026)
   'strings:erweiterungWahlTitel.text',
   'strings:erweiterungWahlText.text',
@@ -74,9 +75,6 @@ const NAMENTLICH = Object.freeze([
   'strings:erweiterungWahlOhne.text',
   'strings:erweiterungNichtVerwendetVermerk.text',
   'strings:erweiterungVerwendenKnopf.text',
-  'strings:erweiterungHinzufuegenFrage.text',
-  'strings:erweiterungHinzufuegenJa.text',
-  'strings:erweiterungHinzufuegenNein.text',
   'strings:erweiterungTeilweiseErsetzt.text',
   'strings:modulWirkungTextsatz.text',
   'strings:modulWirkungStellensatz.text',

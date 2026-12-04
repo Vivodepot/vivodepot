@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════════════════
    Studio · Befund STUDIO-EMPFEHLUNG-OHNE-WEG (10.10.2026): jede Meldung hat einen Weg zur Stelle, an der sie behoben wird
    ─────────────────────────────────────────────────────────────────────────────
@@ -20,7 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 const nativ = (x) => JSON.parse(JSON.stringify(x));
 
 /* Der Rumpf einer Funktion der obersten Ebene: vom Kopf bis zur ersten Zeile, die nur „}“ ist. */

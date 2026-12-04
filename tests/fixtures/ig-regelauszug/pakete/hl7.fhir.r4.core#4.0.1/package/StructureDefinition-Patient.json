@@ -1,0 +1,24 @@
+{
+ "resourceType": "StructureDefinition",
+ "id": "Patient",
+ "url": "http://hl7.org/fhir/StructureDefinition/Patient",
+ "kind": "resource",
+ "type": "Patient",
+ "derivation": "specialization",
+ "snapshot": {
+  "element": [
+   {
+    "id": "Patient",
+    "path": "Patient",
+    "min": 0,
+    "max": "*"
+   },
+   {
+    "id": "Patient.active",
+    "path": "Patient.active",
+    "min": 0,
+    "max": "1"
+   }
+  ]
+ }
+}

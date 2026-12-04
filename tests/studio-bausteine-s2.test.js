@@ -15,9 +15,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 
 const PFAD = process.env.GENERATOR_HTML_PATH ? path.resolve(process.env.GENERATOR_HTML_PATH) : path.join(__dirname, '..', 'vivodepot-studio.html');
-const HTML = fs.readFileSync(PFAD, 'utf8');
+const QUELLE = fs.readFileSync(PFAD, 'utf8');   // der echte Quelltext: ihn lädt der Generator, an ihm laufen die Rot-Beweise
+const HTML = studioLesefassung(QUELLE);   // die Lesefassung: ihr Wortlaut steht wieder an seiner Stelle
 const nativ = (x) => JSON.parse(JSON.stringify(x));
 const KAT = (V, k) => V.FELDKATALOG.findIndex((e) => e.kennung === k);
 
@@ -38,7 +40,7 @@ function gruppenMessen(V) {
 
 test('[S-2 · N21] sechs Gruppen wie im Dummy; jeder Eintrag der Bausteinliste gehört genau einer an, jeder Bereich hat eine Gruppe', () => {
   const { V } = ladeGenerator();
-  assert.deepEqual(nativ(V.STUDIO_GRUPPEN).map((g) => g.de), ['Zur Person', 'Erreichbarkeit', 'Nachweise und Dokumente', 'Gesundheit', 'Zahlung', 'Eigene Felder']);
+  assert.deepEqual(nativ(V.STUDIO_GRUPPEN).map((g) => V.T(g.t)), ['Zur Person', 'Erreichbarkeit', 'Nachweise und Dokumente', 'Gesundheit', 'Zahlung', 'Eigene Felder']);
   const m = gruppenMessen(V);
   assert.deepEqual(m.ohneBereich, [], 'Bereiche ohne Gruppe');
   assert.equal(Object.values(m.zahl).reduce((a, b) => a + b, 0), V.paletteEintraege().length, 'jeder Eintrag einmal');
@@ -50,7 +52,7 @@ test('[S-2 · N21] sechs Gruppen wie im Dummy; jeder Eintrag der Bausteinliste g
   }
 });
 test('[S-2 · N21 · Rot-Beweis] eine Gruppe ohne ihren Bereich fällt auf', () => {
-  const { V } = ladeGenerator({ html: HTML.replace("bereiche: ['health'],", "bereiche: [],") });
+  const { V } = ladeGenerator({ html: QUELLE.replace("bereiche: ['health'],", "bereiche: [],") });
   assert.ok(gruppenMessen(V).ohneBereich.length > 0);
 });
 
@@ -89,10 +91,10 @@ test('[S-2 · N56] Katalogbausteine Pflicht, freiwillig nur E-Mail, Telefon, All
   for (const k of ['identity.email', 'identity.telephone', 'health.allergiesMedicationFoodOther', 'identity.profilePhotoCoverPage']) assert.equal(pf(k), false, k);
   assert.equal(nativ(V.feldAusTyp('jaNein', 'Einverständnis')).pflicht, false);
   assert.equal(nativ(V.feldAusTyp('jaNein', 'Einverständnis')).feldname, 'Einverständnis');
-  assert.deepEqual(nativ(V.EIGENE_BAUSTEINE).map((b) => b.de), ['Eigenes Textfeld', 'Ja-Nein-Feld', 'Einverständnis']);
+  assert.deepEqual(nativ(V.EIGENE_BAUSTEINE).map((b) => V.T(b.t)), ['Eigenes Textfeld', 'Ja-Nein-Feld', 'Einverständnis']);
 });
 test('[S-2 · N56 · Rot-Beweis] ohne Pflicht-Vorgabe fällt es auf', () => {
-  const { V } = ladeGenerator({ html: HTML.replace('    pflicht: FREIWILLIGE_KENNUNGEN.indexOf(k.kennung) < 0 };', '  };') });
+  const { V } = ladeGenerator({ html: QUELLE.replace('    pflicht: FREIWILLIGE_KENNUNGEN.indexOf(k.kennung) < 0 };', '  };') });
   assert.notEqual(nativ(V.feldAusKatalog(KAT(V, 'identity.givenName'))).pflicht, true);
 });
 
@@ -100,7 +102,7 @@ test('[S-2 · N68/N69] am Telefon: „＋ Baustein hinzufügen“ unter der Vorl
   assert.match(HTML, /<button type="button" class="pal-auf" id="pal-auf" aria-controls="palette" data-en="＋ Add building block">＋ Baustein hinzufügen<\/button>/);
   assert.match(HTML, /<button type="button" class="knopf-klein pal-fertig" id="pal-fertig" data-en="Done">Fertig<\/button>/);
   assert.match(HTML, /<div class="pal-schleier" id="pal-schleier" hidden><\/div>/);
-  const tel = HTML.slice(HTML.indexOf('@media (max-width: 760px)'), HTML.indexOf('@media (max-width: 520px)'));
+  const tel = HTML.slice(HTML.indexOf('@media (max-width: 767px) /* umbruch: schmal */ {\n', HTML.indexOf('.vorschau-leer .leer-breit')), HTML.indexOf('.bau-gitter > .palette.an {') + 200);
   assert.match(tel, /\.bau-gitter > \.palette \{ position: fixed;[^}]*transform: translateY\(105%\)/);
   assert.match(tel, /\.bau-gitter > \.palette\.an \{ transform: none; visibility: visible; \}/);
   assert.match(HTML, /an\('pal-auf', 'click', \(\) => bausteinBlatt\(true\)\);/);

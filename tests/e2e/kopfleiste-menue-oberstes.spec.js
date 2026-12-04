@@ -73,7 +73,7 @@ for (const [slug, url] of PRODUKTE) {
     test(`[Kopfleiste·Menü oben] ${slug} · ${breite} px: jeder Eintrag des Depot-Menüs ist am Klickpunkt oben`, async ({ page, context }) => {
       await page.setViewportSize({ width: breite, height: hoehe });
       await h.oeffneApp(page, { url });
-      await h.depotAnlegen(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
+      await h.depotAnlegenSchnell(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
       await expect(page.locator('#content .feldgruppen-karte, #content .sektion, #content .karte').first(), 'Voraussetzung: Inhaltskarten liegen unter dem Menü').toBeAttached();
       await pruefen(page, 'hell');
       const cdp = await context.newCDPSession(page);
@@ -91,7 +91,7 @@ for (const [slug, url] of PRODUKTE) {
 test('[Leiste·Suchvorschläge oben] die Vorschläge der Suche liegen am Klickpunkt oben, über den Glas-Karten (privat-de, 1280 px)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
-  await h.depotAnlegen(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
+  await h.depotAnlegenSchnell(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
   await karteUnterMenue(page);
   await page.fill('#suche-eingabe', 'Pflege');
   await expect(page.locator('#suche-vorschlaege li').first()).toBeVisible();
@@ -123,7 +123,7 @@ for (const [slug, url] of PRODUKTE) {
   test(`[Glas·Aufklapp·Klasse] ${slug}: jedes Aufklapp-Element innerhalb von Glas hat hier eine eigene Probe (alle Bereiche)`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await h.oeffneApp(page, { url });
-    await h.depotAnlegen(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
+    await h.depotAnlegenSchnell(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
     const glas = await h.profilTraegtGlas(page);   // das Profil bestimmt die Erwartung (Dummy ohne Glas, 15.11.2026)
     const ids = await page.evaluate(() => [...new Set([...document.querySelectorAll('[data-sektor]')].map((e) => e.getAttribute('data-sektor')))]);
     expect(ids.length, 'Voraussetzung: Bereiche gefunden').toBeGreaterThan(5);
@@ -161,7 +161,7 @@ for (const [slug, url] of PRIVAT_PRODUKTE) {
     test(`[Glas·Personen-Auswahl] ${slug} · ${breite} px: die Vorschläge liegen unter dem Feld und am Klickpunkt oben`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: hoehe });
       await h.oeffneApp(page, { url });
-      await h.depotAnlegen(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
+      await h.depotAnlegenSchnell(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
       const { eingabe, liste } = await personenAuswahlOeffnen(page);
       const e = await eingabe.boundingBox(); const l = await liste.boundingBox();
       expect(Math.abs(l.x - e.x), 'links bündig mit dem Feld').toBeLessThanOrEqual(2);
@@ -175,7 +175,7 @@ for (const [slug, url] of PRIVAT_PRODUKTE) {
 test('[Glas·Personen-Auswahl·Rot-Beweis] mit der Fensterrechnung allein läge die Liste in der Glas-Karte weit neben dem Feld', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
-  await h.depotAnlegen(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
+  await h.depotAnlegenSchnell(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
   const glas = await h.profilTraegtGlas(page);
   const { eingabe, liste } = await personenAuswahlOeffnen(page);
   const e = await eingabe.boundingBox();
@@ -192,7 +192,7 @@ test('[Glas·Personen-Auswahl·Rot-Beweis] mit der Fensterrechnung allein läge 
 test('[Kopfleiste·Menü oben·Rot-Beweis] ohne eigene Ebene der Kopfleiste liegt das Menü unter den Glas-Karten (privat-de, 1280 px)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
-  await h.depotAnlegen(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
+  await h.depotAnlegenSchnell(page, { name: 'Elisabeth Muster', pw: 'e2e-passwort-123' });
   const glas = await h.profilTraegtGlas(page);
   await page.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync('html body .topbar { z-index: auto !important; position: static !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; });
   await karteUnterMenue(page);

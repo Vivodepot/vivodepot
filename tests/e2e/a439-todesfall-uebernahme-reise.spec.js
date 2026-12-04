@@ -19,7 +19,7 @@
    Proben 5+6 — hier am echten DOM, nicht am jsdom-Stub).
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 test('Anlass „Todesfall" öffnet direkt das Situationsblatt „Nach einem Todesfall"', async ({ page }) => {
   await oeffneApp(page);

@@ -60,7 +60,7 @@ for (const [breite, hoehe] of BREITEN) {
   test(`[Gruppenkarte·Kopf ganz] privat-de · ${breite} px: kein Wort gebrochen, keine Zeile gekappt, kein seitliches Rollen`, async ({ page }) => {
     await page.setViewportSize({ width: breite, height: hoehe });
     await h.oeffneApp(page);
-    await h.depotAnlegen(page);
+    await h.depotAnlegenSchnell(page);
     await h.einmalDialogeSchliessen(page);
     const funde = [];
     for (const sektor of ['identity', 'health']) {
@@ -78,7 +78,7 @@ for (const [breite, hoehe] of BREITEN) {
 test('[Gruppenkarte·Kopf ganz·Rot-Beweis] privat-de · 390 px: eine rollende Wege-Reihe wird gefunden', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await h.oeffneApp(page);
-  await h.depotAnlegen(page);
+  await h.depotAnlegenSchnell(page);
   await h.einmalDialogeSchliessen(page);
   await bereichOeffnen(page, 'identity');
   await page.waitForTimeout(300);

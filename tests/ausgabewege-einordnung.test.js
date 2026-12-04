@@ -81,7 +81,8 @@ test('[Sperre·Rot-Beweis] eine Weitergabe ohne Sperre würde bemerkt', () => {
 test('[Sperre·Rot-Beweis C-2] eine Sperre, die nur noch im Kommentar steht, zählt nicht', () => {
   const k = funktionsKoerper('flowBereichPdf');
   assert.ok(traegtSperre(k), 'Vorbedingung: das Bereichs-PDF trägt die Sperre');
-  const umgebaut = k.replace("mitVereinbarung('bereich-pdf:' + sektorId, (vb) => {", "((f) => f())(() => {   // war: mitVereinbarung('bereich-pdf:' + sektorId, …)");
+  // Die Sperre steht danach nur noch im Zeilenkommentar; der Kommentar schluckt den Rest der Zeile.
+  const umgebaut = k.replace("mitVereinbarung('bereich-pdf:' + sektorId, (vb) => {", "((f) => f())((vb) => {   // war: mitVereinbarung('bereich-pdf:' + sektorId, …)");
   assert.notEqual(umgebaut, k, 'die Ersetzung muss greifen');
   assert.equal(traegtSperre(umgebaut), false, 'Zeilenkommentar');
   assert.equal(traegtSperre('function f() { /* mitVereinbarung( */ dateiAusgeben(x); }'), false, 'Blockkommentar');
@@ -97,7 +98,7 @@ const WEG = 'flowGesundheitFhirExport';
 test('[Grundsatz·Bestand] der Kern steht genau auf dem Bestand der Liste', () => {
   assert.deepEqual(grundsatzPruefen(KERN), []);
   const kennungen = [...new Set(Object.values(liste().luecken).map((e) => e.kennung))].sort((a, b) => a.slice(1) - b.slice(1));
-  assert.deepEqual(kennungen, ['L1', 'L2', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11']);
+  assert.deepEqual(kennungen, ['L1', 'L2', 'L5', 'L8', 'L9', 'L10', 'L11']);
 });
 
 test('[Grundsatz·Rot-Beweis] eine Weitergabe ohne Standard oder ohne PDF wird rot', () => {
@@ -139,8 +140,8 @@ test('[Grundsatz·Liste·sinkend] ein Eintrag, dessen Lücke geschlossen ist, wi
   g.luecken['weg:gibtsNichtMehr'] = { kennung: 'L1', fehlt: ['standard'], grund: 'x' };
   assert.deepEqual(grundsatzPruefen(KERN, undefined, undefined, g), ['weg:gibtsNichtMehr: Lücke ist geschlossen, der Eintrag muss aus der Bestandsliste']);
   const h = liste();
-  h.luecken['weg:flowSituationPdf'].fehlt = ['standard', 'pdf'];
-  assert.match(grundsatzPruefen(KERN, undefined, undefined, h).join(), /weg:flowSituationPdf: Bestandsliste sagt standard, pdf, gemessen standard/);
+  h.luecken['weg:flowErbscheinXmlSichern'].fehlt = ['standard', 'pdf'];
+  assert.match(grundsatzPruefen(KERN, undefined, undefined, h).join(), /weg:flowErbscheinXmlSichern: Bestandsliste sagt standard, pdf, gemessen standard/);
 });
 
 test('[Grundsatz·Weg] der Grundsatz zählt im Gesamturteil des Wächters', () => {
@@ -162,7 +163,7 @@ const KEY = 'weg:' + ANLASS;
 const mitEintrag = (aend) => { const g = liste(); Object.assign(g.keinStandard[KEY], aend); return g; };
 
 test('[Grundsatz·Keiner·Bestand] die Einträge ohne Standard sind genau die freigegebenen', () => {
-  assert.deepEqual(Object.keys(liste().keinStandard).sort(), [KEY, 'weg:flowZusammenstellungHerausgeben'].sort());
+  assert.deepEqual(Object.keys(liste().keinStandard).sort(), [KEY, 'weg:flowSituationJson', 'weg:flowSituationPdf', 'weg:flowZusammenstellungHerausgeben'].sort());
   assert.equal(liste().luecken[KEY], undefined, 'ein Weg ist Lücke oder gesucht, nicht beides');
 });
 

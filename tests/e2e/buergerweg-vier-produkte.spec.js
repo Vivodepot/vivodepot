@@ -53,6 +53,9 @@ async function alleBereicheFuellen(page, slug) {
     await oeffneSektor(page, id);
     const kandidaten = await page.evaluate(() => [...document.querySelectorAll('#content [data-edit]')].filter((x) => !x.disabled && !x.readOnly && (x.type === 'text' || x.tagName === 'TEXTAREA')).map((x) => x.dataset.edit));
     let feld = null;
+    // identity: der Personenwert (givenName) zuerst — die Personen-vCard prüft genau diesen Wert; in Pro stehen seit der
+    // Betrieb-Teilung (Stapel 2) die Betriebsangaben vorn, und eine Personen-vCard trägt keine Rechtsform.
+    if (id === 'identity' && kandidaten.includes('givenName')) kandidaten.unshift('givenName');
     for (const k of kandidaten) { if (await page.locator('[data-edit="' + k + '"]').first().isVisible()) { feld = k; break; } }
     const wert = 'KLK' + slug.replace(/-/g, '') + id.replace(/[^A-Za-z0-9]/g, '') + 'X' + werte.length;
     if (!feld) {
@@ -114,7 +117,8 @@ async function ausloesen(page, name, aufruf, arg) {
     await page.evaluate(() => document.querySelectorAll('#modal-inhalt input.export-haken:not(:disabled):not(:checked)').forEach((h) => h.click()));
     await page.waitForTimeout(300);
   }
-  for (const sel of ['#m-ok', '#exp-fortfahren']) {
+  // v908: nach der Übersicht kann die Zweckfrage folgen (#m-ok = „Zum Aufbewahren“), darum ein zweites #m-ok.
+  for (const sel of ['#m-ok', '#exp-fortfahren', '#m-ok']) {
     if (await page.locator(sel).first().isVisible().catch(() => false)) { await page.locator(sel).first().click().catch(() => {}); await page.waitForTimeout(700); }
   }
   if (await ausgabeWegHerunterladen(page, { timeout: 1500 })) await page.waitForTimeout(700);
@@ -179,17 +183,17 @@ async function buergerweg(page, browser, slug, url, testInfo) {
   await test.step('jede Ausgabeart auslösen und den Fang prüfen', async () => {
     const formate = await page.evaluate(() => (window.__vdOeffentlich.EXPORT_FORMATE || []).map((f) => f.id));
     const wege = [
-      ['voll-depot-pdf', () => window.__vdOeffentlich.flowVollDepotPdf({}), null, 'pdf', false],
-      ['voll-depot-pdf-mit-sensiblem', () => window.__vdOeffentlich.flowVollDepotPdf({ sensibel: true }), null, 'pdf', true],
-      ['notfallkarte-pdf', () => window.__vdOeffentlich.flowNotfallkartePdf(), null, 'pdf', false],
-      ['situation-pdf', (id) => window.__vdOeffentlich.flowSituationPdf(id), await page.evaluate(() => Object.keys(window.__vdOeffentlich.SITUATION_BY_ID || {})[0] || null), 'pdf', false],
+      ['voll-depot-pdf', () => window.__vdOeffentlich.flowVollDepotPdf({ zweck: 'aufbewahren' }), null, 'pdf', false],
+      ['voll-depot-pdf-mit-sensiblem', () => window.__vdOeffentlich.flowVollDepotPdf({ sensibel: true, zweck: 'aufbewahren' }), null, 'pdf', true],
+      ['notfallkarte-pdf', () => window.__vdOeffentlich.flowNotfallkartePdf({ zweck: 'aufbewahren' }), null, 'pdf', false],
+      ['situation-pdf', (id) => window.__vdOeffentlich.flowSituationPdf(id, { zweck: 'aufbewahren' }), await page.evaluate(() => Object.keys(window.__vdOeffentlich.SITUATION_BY_ID || {})[0] || null), 'pdf', false],
       ['zusammenstellung', (a) => window.__vdOeffentlich.flowZusammenstellungHerausgeben(a.k, 'Klick'), { k: ['identity.givenName'] }, 'pdf|json', false],
       ['anlass', (id) => window.__vdOeffentlich.flowAnlassExport(id), await page.evaluate(() => Object.keys(window.__vdOeffentlich.SITUATION_BY_ID || {})[0] || null), 'pdf|json', false],
       ['fhir', () => window.__vdOeffentlich.flowGesundheitFhirExport(), null, 'json', false],
       ['erbschein-xml', () => window.__vdOeffentlich.flowErbscheinXmlSichern(), null, 'xml', false],
     ];
     // Sensibles wird ohne Freigabe zurückgehalten (Opt-in); der Verlust-Abgleich läuft darum mit Freigabe.
-    for (const b of werte) wege.push(['bereich-pdf-' + b.bereich, (id) => window.__vdOeffentlich.flowBereichPdf(id, { sensibel: true }), b.bereich, 'pdf', false, b.wert]);
+    for (const b of werte) wege.push(['bereich-pdf-' + b.bereich, (id) => window.__vdOeffentlich.flowBereichPdf(id, { sensibel: true, zweck: 'aufbewahren' }), b.bereich, 'pdf', false, b.wert]);
     for (const id of formate) wege.push(['format-' + id, (i) => window.__vdOeffentlich.flowFormatExport(i), id, null, false, id === 'vcard-menschen' ? personName : id === 'vcard-identitaet' ? werte[0].wert : null]);
     for (const id of formate) wege.push(['format-mit-sensiblem-' + id, (i) => window.__vdOeffentlich.flowFormatExport(i, { sensibel: true }), id, null, false, id === 'vcard-menschen' ? personName : null]);
 

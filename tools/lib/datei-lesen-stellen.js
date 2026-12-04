@@ -12,7 +12,8 @@ const path = require('node:path');
 const ANWENDUNGEN = ['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html'];
 const LESEN = /\b(\w+(?:\.files\[0\])?)\.(?:text|arrayBuffer)\(\)|\breadAs(?:Text|ArrayBuffer|DataURL|BinaryString)\(/;
 const KEINE_DATEI = new Set(['doc', 'res', 'r', 'resp', 'response', 'antwort', 'this']);
-const GRENZE = /\.size\s*[>]|_MAX_|MAX_BYTES|MAX_ZEICHEN/;
+// DateiZuGross( : der gemeinsame Helfer der Einlesewege im Kern (eingangDateiZuGross, sicherungDateiZuGross), 30.11.2026.
+const GRENZE = /\.size\s*[>]|_MAX_|MAX_BYTES|MAX_ZEICHEN|DateiZuGross\(/;
 const FENSTER = 25;
 
 function stellenIn(text) {

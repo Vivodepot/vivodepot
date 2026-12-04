@@ -7,9 +7,7 @@
    (genericode), und das XSD erzeugt der Umwandler des Portals selbst (POST /tools/xdf2-xsd-converter bzw.
    xdf3-xsd-converter) — kein eigenes Ableiten.
 
-   ALLES LANDET AUSSERHALB DES REPOS (--ziel, üblich _quellen-bezuege/fim). Ohne Zustimmung der FITKO stehen Namen,
-   Wertelisten, Struktur und Schemata weder im Repo noch im öffentlichen Produkt (U2-ADR-456; Entscheid vom 01.10.2026:
-   auch die Verschachtelung ist Inhalt). Aus dem Schema liest dieses Werkzeug nur Kennung, Fassung und die Codelisten-
+   ALLES LANDET AUSSERHALB DES REPOS (--ziel, üblich _quellen-bezuege/fim). Aus dem Schema liest dieses Werkzeug nur Kennung, Fassung und die Codelisten-
    Kennungen, die es referenziert.
 
    Gepinnt wird die abgelegte Datei: der Portal-Export trägt einen Erstellungszeitpunkt im Kopf, seine Prüfsumme ändert

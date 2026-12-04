@@ -18,7 +18,7 @@
    normale Listen-Eintrag-Dialog statt der Erkennungs-Karte.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, datumSetzen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, datumSetzen } = require('./helpers');
 
 test('Aufenthaltstitel-Listen-Eintrag mit Gültigkeit in der Vergangenheit → Prüftermine-Zeile ohne zweite Eingabe', async ({ page }) => {
   await oeffneApp(page);

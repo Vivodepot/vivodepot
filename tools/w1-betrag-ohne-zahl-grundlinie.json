@@ -85,7 +85,7 @@
   "id": "housingCostsBorneAlone",
   "label": "Wohnkosten — allein getragen",
   "beispiel": "780 EUR",
-  "ort": "assets",
+  "ort": "housing",
   "vermerk": "Entscheidung offen",
   "begruendung": "Zugang-zum-Recht Zug 1 (30.08.2026): reiner Geldbetrag als Freitext, kein Einheitenfeld daneben — dieselbe Lage wie brutto_monat/netto_monat."
  },
@@ -94,7 +94,7 @@
   "id": "housingCostsTotal",
   "label": "Wohnkosten — gesamt",
   "beispiel": "1.450 EUR",
-  "ort": "assets",
+  "ort": "housing",
   "vermerk": "Entscheidung offen",
   "begruendung": "Zugang-zum-Recht Zug 1 (30.08.2026): dieselbe Lage wie wohnkosten_allein (Geschwisterfeld, selbe Sektion)."
  },
@@ -103,16 +103,16 @@
   "id": "housingCostsOwnShare",
   "label": "Wohnkosten — eigener Anteil",
   "beispiel": "480 EUR",
-  "ort": "assets",
+  "ort": "housing",
   "vermerk": "Entscheidung offen",
   "begruendung": "Zugang-zum-Recht Zug 1 (30.08.2026): dieselbe Lage wie wohnkosten_allein (Geschwisterfeld, selbe Sektion)."
  },
  {
   "carrier": "Sektorfeld",
-  "id": "yourOwnIncomeNetMonthly",
-  "label": "Eigenes Einkommen (netto, monatlich)",
+  "id": "formerNetMonthlyIncome",
+  "label": "Netto-Einkommen (aus früherer Angabe)",
   "beispiel": "1.850 EUR",
-  "ort": "assets",
+  "ort": "finance",
   "vermerk": "Entscheidung offen",
   "begruendung": "U2-ADR-326: Betrag als Freitext mit inputmode decimal, wie die sieben Nachbarfelder derselben Sektion (wohnkosten_*). Ein eigener typ:\"zahl\" existiert im Schema nirgends (s. die zweite Probe dieser Klasse); ein Sonderweg fuer genau dieses Feld waere eine Schema-Aenderung, die den ganzen Einkommen-Wohnsituation-Cluster betraefe und nicht Teil dieses Zuges ist."
  },
@@ -121,7 +121,7 @@
   "id": "incomeOfOtherPeopleInThe",
   "label": "Einkommen weiterer Personen im Haushalt",
   "beispiel": "2.100 EUR",
-  "ort": "assets",
+  "ort": "finance",
   "vermerk": "Entscheidung offen",
   "begruendung": "U2-ADR-326: derselbe Fall wie einkommen_netto_monat in derselben Sektion — Betrag als Freitext, gleiche Bauform wie die bestehenden Wohnkosten-Felder. Zusammen zu entscheiden, nicht einzeln."
  }

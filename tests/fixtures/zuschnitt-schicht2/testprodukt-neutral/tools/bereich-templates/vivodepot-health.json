@@ -41,6 +41,84 @@
       "sektionen": [
         {
           "id": "notfall-aerzte",
+          "karten": [
+            {
+              "id": "fg-gesundheit-aerzte",
+              "felder": [
+                "generalPractitioner",
+                "specialistDoctors",
+                "ongoingTreatmentNext",
+                "dentistNameContact",
+                "dentalBonusBookletStorage"
+              ]
+            },
+            {
+              "id": "fg-gesundheit-unterlagen",
+              "felder": [
+                "findingsOnAUsbStick",
+                "preventiveCheckUpsLatestDates"
+              ]
+            },
+            {
+              "id": "fg-gesundheit-notfall",
+              "felder": [
+                "bloodType",
+                "allergiesMedicationFoodOther",
+                "chronicConditionsDiagnoses",
+                "implantsProsthesesPacemakers",
+                "pregnancy",
+                "pregnancyEstimatedDueDate",
+                "wanderingRisk",
+                "wanderingRiskDetails",
+                "emergencyCardPatientId",
+                "emergencyContacts"
+              ],
+              "verweise": [
+                "medicationOngoing"
+              ]
+            },
+            {
+              "id": "fg-gesundheit-medikation",
+              "felder": [
+                "medicationOngoing"
+              ]
+            },
+            {
+              "id": "fg-gesundheit-krankenversicherung",
+              "felder": [
+                "healthInsurance",
+                "insuranceNumber",
+                "insuredThrough",
+                "supplementaryInsurance",
+                "healthInsuranceCards",
+                "ehicCardEuropeanHealth"
+              ]
+            },
+            {
+              "id": "fg-gesundheit-koerpermasse",
+              "felder": [
+                "heightCm",
+                "bodyWeightKg",
+                "smoking",
+                "alcohol"
+              ]
+            },
+            {
+              "id": "fg-gesundheit-krankengeschichte",
+              "felder": [
+                "operationsProcedures",
+                "familyMedicalHistory",
+                "vaccinations",
+                "vaccinationRecordStorage"
+              ]
+            },
+            {
+              "id": "fg-gesundheit-forschung",
+              "felder": [
+                "researchDecisions"
+              ]
+            }
+          ],
           "felder": [
             {
               "id": "generalPractitioner",
@@ -128,13 +206,69 @@
               "id": "allergiesMedicationFoodOther",
               "sensibel": true,
               "typ": "text",
-              "codeListe": "snomedAllergen"
+              "codeListe": "snomedAllergen",
+              "chipAngaben": [
+                {
+                  "id": "status",
+                  "typ": "auswahl",
+                  "optionen": [
+                    {
+                      "wert": "active"
+                    },
+                    {
+                      "wert": "resolved"
+                    }
+                  ]
+                },
+                {
+                  "id": "certainty",
+                  "typ": "auswahl",
+                  "optionen": [
+                    {
+                      "wert": "confirmed"
+                    },
+                    {
+                      "wert": "suspected"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "id": "chronicConditionsDiagnoses",
               "sensibel": true,
               "typ": "text",
-              "codeListe": "icd10"
+              "codeListe": "icd10",
+              "chipAngaben": [
+                {
+                  "id": "startDate",
+                  "typ": "datum"
+                },
+                {
+                  "id": "status",
+                  "typ": "auswahl",
+                  "optionen": [
+                    {
+                      "wert": "active"
+                    },
+                    {
+                      "wert": "resolved"
+                    }
+                  ]
+                },
+                {
+                  "id": "certainty",
+                  "typ": "auswahl",
+                  "optionen": [
+                    {
+                      "wert": "confirmed"
+                    },
+                    {
+                      "wert": "suspected"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "id": "healthInsurance",
@@ -147,7 +281,8 @@
               "id": "medicationOngoing",
               "sensibel": true,
               "typ": "text",
-              "codeListe": "atc"
+              "codeListe": "atc",
+              "dosisAmChip": true
             },
             {
               "id": "insuranceNumber",

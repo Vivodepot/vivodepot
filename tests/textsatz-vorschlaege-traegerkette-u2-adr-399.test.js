@@ -21,6 +21,7 @@
    (`_vorschlaegeTextsatz(feldId, rueckfall, traeger)`) bleibt im Kern; entsteht wieder eine
    Kollision, wird Probe 5 rot und sagt, welche ID. Nachtrag: U2-ADR-399, 15.09.2026.
    ═══════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -54,7 +55,7 @@ test('[Trägerkette·aufgelöst·Rot-Beweis·live] über den echten Docking-Weg 
     modulTyp: 'textsatz', sprache: 'a319-testsprache', moduleVersion: 1, anbieterId: 'test-a319',
     texte: { 'feld.type.vorschlaege': 'Erfundene Unterhaltsart Eins · Erfundene Unterhaltsart Zwei' },
   };
-  const r = V.modulEinlassen(JSON.stringify(modul));
+  const r = (await einlassenSigniert(V, JSON.stringify(modul)));
   assert.equal(r.angenommen, true, r.grund || '');
   // Der echte Aufrufer übergibt als `rueckfall` das native Array der Feld-Definition (U2-ADR-363:
   // bei aktivem Fremdmodul kein automatischer Rückfall auf Deutsch).

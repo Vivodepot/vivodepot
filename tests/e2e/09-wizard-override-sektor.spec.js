@@ -23,7 +23,7 @@
    ohne den Guard schlägt der Test fehl (vorsorge trägt die Streu-Kopie).
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, assistentFertig } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, assistentFertig } = require('./helpers');
 
 test('1b: pflwiz-Override-Schritt (pflegezeit) landet in meine-menschen, NICHT im Startsektor sozialversicherung', async ({ page }) => {
   await oeffneApp(page);

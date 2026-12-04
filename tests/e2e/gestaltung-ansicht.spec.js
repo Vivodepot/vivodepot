@@ -10,7 +10,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
-const { oeffneApp, depotAnlegen, oeffneSektor, inLeisteKlicken } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, inLeisteKlicken, mappeOeffnen } = require('./helpers');
 const A = require('../../tools/gestaltung-ansicht.js');
 // Die Grundlinie ist am privaten Bestand erhoben. Der öffentliche Zuschnitt baut die Ansichten aus einem anderen Bestand
 // (gemessen 14.11.2026, öffentlicher Lauf d25247c68: bereich-gesundheit rund elf Elemente unter der Grundlinie); dort
@@ -28,7 +28,7 @@ const ANSICHTEN = {
   // Proben; beide leer, wie Stufe 3 sie zeigt.
   'meine-dokumente-leer': async (page) => {
     await oeffneApp(page); await depotAnlegen(page);
-    await inLeisteKlicken(page, '[data-mappe]');
+    await mappeOeffnen(page);
     await page.waitForSelector('#mappe-add', { state: 'visible' });
   },
   'prueftermine-leer': async (page) => {

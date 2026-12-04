@@ -47,6 +47,13 @@ test('[Schalter] Schalter über einen Leser `arg(\'name\')` zählen als bekannt'
   assert.equal(schalterUrteil(['--ziel', 'x'], q).art, 'weiter');
 });
 
+test('[Schalter·Trenner] hinter -- stehen Operanden: kein Schalter, auch wenn sie mit -- beginnen', () => {
+  const q = "argv.includes('--klein');";
+  assert.deepEqual(schalterUrteil(['--klein', '--', 'tests/a.test.js', '--gibts-nicht'], q), { art: 'weiter' });
+  // Rot-Beweis: vor dem Trenner bleibt ein unbekannter Schalter unbekannt.
+  assert.deepEqual(schalterUrteil(['--gibts-nicht', '--', 'tests/a.test.js'], q), { art: 'unbekannt', unbekannt: ['--gibts-nicht'] });
+});
+
 test('[Schalter·Klasse] jedes schreibende Werkzeug mit Testlauf ruft schalterPruefen(module), bevor es etwas tut', () => {
   const klasse = fs.readdirSync(TOOLS).filter((f) => f.endsWith('.js'))
     .map((f) => [f, fs.readFileSync(path.join(TOOLS, f), 'utf8')]).filter(([, q]) => inDerKlasse(q));

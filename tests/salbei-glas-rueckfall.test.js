@@ -8,8 +8,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
-const MODUL = require(path.join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-salbei-glas-modul.json'));
-const STIL = Object.values(MODUL.stil).join('\n');
+/* Das Ab-Werk-Modul trägt den stil-Teil salbei-glas; sein Stil kommt über stilVon (Kernstil, sobald das Modul keinen stil mehr trägt). */
+const stilVon = require('../tools/erscheinungsbild-modul.js').stilVon || ((m) => m.stil);
+const MODUL = require(path.join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'));
+const STIL = Object.values(stilVon(MODUL)).join('\n');
 
 // Regeln mit ihrem umgebenden @-Block, Kommentare entfernt. Reicht für das flache CSS der Profile (eine Ebene @media/@supports).
 function regeln(css) {
@@ -26,7 +28,8 @@ function regeln(css) {
   return aus;
 }
 const einzeln = (s) => s.split(',').map((x) => x.trim().replace(/\s+/g, ' ')).filter(Boolean);
-const glasRegeln = (rs) => rs.filter((r) => !r.at && /(^|;)\s*(-webkit-)?backdrop-filter\s*:\s*(?!none)/.test(r.koerper));
+/* Der Leerraum steht im Lookahead: „\s*(?!none)“ wiche bei „: none“ auf null Leerzeichen zurück und sähe „ none“ als Glas. */
+const glasRegeln = (rs) => rs.filter((r) => !r.at && /(^|;)\s*(-webkit-)?backdrop-filter\s*:(?!\s*none)/.test(r.koerper));
 const reduziert = (rs) => new Set(rs.filter((r) => /prefers-reduced-transparency:\s*reduce/.test(r.at) && /backdrop-filter\s*:\s*none/.test(r.koerper)).flatMap((r) => einzeln(r.selektor)));
 
 function luecken(css) {

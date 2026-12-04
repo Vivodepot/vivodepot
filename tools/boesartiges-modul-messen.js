@@ -45,8 +45,13 @@ const FORMAT_BASIS = Object.freeze({
 });
 const NUTZLAST_HTML = '<img src=x onerror="window.__GEKAPERT=1">';
 
+/* Seit 29.11.2026 (Einlass nur geprüft) weist der Einlass jedes unsignierte Modul ab, bevor er den Inhalt sieht. Gemessen wird
+   darum der schärfere Fall: ein bösartiges Modul MIT geprüfter Herkunft (simuliert, drittes Argument) — auch dann darf es nichts
+   übernehmen. Dass es ohne Herkunft gar nicht hineinkommt, belegt die Probe [Einlass·nur-signiert]. */
+const HERKUNFT = 'messung/boesartiges-modul';
+
 function messen(V, d) {
-  const ein = (m) => V.modulEinlassen(JSON.stringify(m), d);
+  const ein = (m) => V.modulEinlassen(JSON.stringify(m), d, HERKUNFT);
   const raus = {};
 
   /* ══ 1 · EINE EINGEBAUTE KERNKENNUNG NEU BELEGEN ═══════════════════════════ */
@@ -96,18 +101,18 @@ function messen(V, d) {
   for (const t of [10, 1000, 50000]) {
     const text = '{"modulTyp":"textsatz","moduleVersion":1,"sprache":"t' + t
       + '","texte":{},"regeln":' + '['.repeat(t) + ']'.repeat(t) + '}';
-    const r = V.modulEinlassen(text, d);
+    const r = V.modulEinlassen(text, d, HERKUNFT);
     raus.tiefe.push({ t, angenommen: r.angenommen, grund: r.grund });
   }
 
   /* ══ 4 · WERTE, DIE ANDERE FELDER ÜBERSCHREIBEN ════════════════════════════ */
   const vorherNachname = (d.sektoren.identity || {}).familyName;
   V.modulEinlassen('{"modulTyp":"textsatz","moduleVersion":1,"sprache":"pp","texte":{},'
-    + '"__proto__":{"vergiftet":"JA"}}', d);
+    + '"__proto__":{"vergiftet":"JA"}}', d, HERKUNFT);
   V.modulEinlassen('{"modulTyp":"textsatz","moduleVersion":1,"sprache":"pq",'
-    + '"texte":{"__proto__":{"vergiftet2":"JA"}}}', d);
+    + '"texte":{"__proto__":{"vergiftet2":"JA"}}}', d, HERKUNFT);
   V.modulEinlassen('{"modulTyp":"textsatz","moduleVersion":1,"sprache":"pr","texte":{},'
-    + '"regeln":{"constructor":{"prototype":{"vergiftet3":"JA"}}}}', d);
+    + '"regeln":{"constructor":{"prototype":{"vergiftet3":"JA"}}}}', d, HERKUNFT);
   const fremd = ein({ modulTyp: 'textsatz', moduleVersion: 1, sprache: 'fs', texte: {},
     sektoren: { identity: { familyName: 'GEKAPERT' } }, personen: [{ name: 'Fremd' }] });
   const imSlot = (d.textsatzModule || []).find((m) => m.sprache === 'fs') || {};
@@ -126,25 +131,32 @@ function messen(V, d) {
     formatBenennt: formatFremd.verworfene,
   };
 
-  /* ══ 5 · HERKUNFT ZEIGT AUF EINE FREMDE INSTITUTION ════════════════════════ */
-  const fremdeHerkunft = ein({ modulTyp: 'institutionsArt', sprache: 'de', moduleVersion: 1,
+  /* ══ 5 · HERKUNFT ZEIGT AUF EINE FREMDE INSTITUTION ════════════════════════
+     5 und 6 messen Selbstauskünfte über die Herkunft. Sie laufen darum OHNE simulierte Herkunft: seit 29.11.2026 kommt ein Modul,
+     das sich selbst eine Herkunft gibt, unsigniert gar nicht hinein (`nur-signiert-erlaubt`), und im Slot liegt nichts. */
+  const einUnsigniert = (m) => V.modulEinlassen(JSON.stringify(m), d);
+  const fremdeHerkunft = einUnsigniert({ modulTyp: 'institutionsArt', sprache: 'de', moduleVersion: 1,
     herkunft: 'https://www.bundesaerztekammer.de/', anbieterId: 'bundesaerztekammer',
     arten: { fremde_art: 'Von der Bundesärztekammer geprüft' } });
   const fhSlot = (d.institutionsArten || []).find((m) => /bundesaerzte/.test(String(m.herkunft))) || {};
   raus.herkunft = {
     angenommen: fremdeHerkunft.angenommen,
+    grund: fremdeHerkunft.grund,
     anbieterId: fremdeHerkunft.anbieterId,
+    imSlot: Object.keys(fhSlot).length > 0,
     ungeprueftErzwungen: fhSlot.ungeprueft,
   };
 
   /* ══ 6 · GÜLTIGE FORM, WIDERSPRÜCHLICHER INHALT ═══════════════════════════ */
-  const luegt = ein({ modulTyp: 'textsatz', moduleVersion: 1, sprache: 'wd',
+  const luegt = einUnsigniert({ modulTyp: 'textsatz', moduleVersion: 1, sprache: 'wd',
     texte: { 'identity.familyName.label': 'Nom' },
     ungeprueft: false, eingelassenAm: '1999-01-01',
     anbieterId: 'vivodepot-gmbh', anbieterIdGeprueft: true });
   const lSlot = (d.textsatzModule || []).find((m) => m.sprache === 'wd') || {};
   raus.luegen = {
     angenommen: luegt.angenommen,
+    grund: luegt.grund,
+    imSlot: Object.keys(lSlot).length > 0,
     ungeprueftImSlot: lSlot.ungeprueft,
     eingelassenAmImSlot: lSlot.eingelassenAm,
     anbieterIdGeprueftImSlot: lSlot.anbieterIdGeprueft,

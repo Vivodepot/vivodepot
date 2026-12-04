@@ -23,6 +23,10 @@
                   "typ": "text"
                 },
                 {
+                  "id": "chipNumber",
+                  "typ": "text"
+                },
+                {
                   "id": "emergencyCarePersonContact",
                   "typ": "ref",
                   "entitaet": "person"

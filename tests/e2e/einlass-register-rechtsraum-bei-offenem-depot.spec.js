@@ -29,16 +29,14 @@
    unten auf den Wortlaut wird `undefined` statt der Modul-Kennung und der Test
    rot. Manuell geprüft und wieder hergestellt, nicht dauerhaft im Baum.
    ════════════════════════════════════════════════════════════════════════ */
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 
 const KONSOLE_HARMLOS = [
   /Content Security Policy directive '(frame-ancestors|report-uri|sandbox)' is ignored when delivered via/i,
 ];
 const istHarmloseKonsole = (t) => KONSOLE_HARMLOS.some((re) => re.test(String(t)));
-const { oeffneApp, depotAnlegen, einstellungenAbschnittOeffnen, erweiterungEinlesenBestaetigen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, einstellungenAbschnittOeffnen } = require('./helpers');
+const { signiertEinlassen } = require('./signiert-einlassen');
 
 const PW = 'einlass-rechtsraum-pw-217';
 const WORTLAUT = 'Lasting Power of Attorney — Property and Financial Affairs (E2E-FR-Probe)';
@@ -47,12 +45,6 @@ const RECHTSRAUM_MODUL = {
   modulTyp: 'rechtsraum', rechtsraum: 'FR', sprache: 'de', moduleVersion: 1,
   typen: { 'enduring-power-of-attorney': { katalogVersion: 1, wortlaut: WORTLAUT } },
 };
-
-function tempModulDatei() {
-  const tmp = path.join(os.tmpdir(), 'rechtsraummodul-e2e-' + process.pid + '-' + Date.now() + '.json');
-  fs.writeFileSync(tmp, JSON.stringify(RECHTSRAUM_MODUL), 'utf8');
-  return tmp;
-}
 
 async function oeffneEinstellungen(page) {
   await page.locator('#tb-einstellungen').click();
@@ -68,27 +60,23 @@ test('[Einlass-Register 3/4] Rechtsraum-Modul in ein offenes Depot einlassen —
   await oeffneApp(page);
   await depotAnlegen(page, { pw: PW });
 
-  const modulDatei = tempModulDatei();
-  try {
-    // ── DER EINLASS: Rechtsraum-Modul, DEPOT BLEIBT OFFEN ──────────────────
-    await oeffneEinstellungen(page);
-    await page.locator('#einst-modul-datei').setInputFiles(modulDatei);
-    await erweiterungEinlesenBestaetigen(page);   // Wahl statt Sperre (E3): ein unsigniertes Modul erst nach der Frage
-    // GEÄNDERT (Auftrag, 12.09.2026): s. einlass-register-institutionsart-bei-offenem-
-    // depot.spec.js — Autosave-Toasts (ADR-237) stapeln sich neben dem generischen Locator.
-    await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
+  // ── DER EINLASS: Rechtsraum-Modul, DEPOT BLEIBT OFFEN ──────────────────
+  await oeffneEinstellungen(page);
+  // Einlass nur signiert (29.11.2026): signiert über den geprüften Weg, dann wie der Dateiwähler (tests/e2e/signiert-einlassen.js).
+  const einlass = await signiertEinlassen(page, RECHTSRAUM_MODUL);
+  expect(einlass.angenommen, 'signiert eingelassen: ' + einlass.grund).toBe(true);
+  // GEÄNDERT (Auftrag, 12.09.2026): s. einlass-register-institutionsart-bei-offenem-
+  // depot.spec.js — Autosave-Toasts (ADR-237) stapeln sich neben dem generischen Locator.
+  await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
 
-    // Im Depot liegt es roh …
-    const imDepot = await page.evaluate(() => window.__vdOeffentlich.ankerDaten().rechtsraumModule.length);
-    expect(imDepot, 'Modul landet in data.rechtsraumModule').toBe(1);
+  // Im Depot liegt es roh …
+  const imDepot = await page.evaluate(() => window.__vdOeffentlich.ankerDaten().rechtsraumModule.length);
+  expect(imDepot, 'Modul landet in data.rechtsraumModule').toBe(1);
 
-    // … und es WIRKT: die Registry, aus der der reale Konsument liest, trägt es.
-    const wortlaut = await page.evaluate(() =>
-      window.__vdOeffentlich._rechtsraumKatalogLesen('enduring-power-of-attorney', 'FR', 'wortlaut'));
-    expect(wortlaut, '_rechtsraumModuleAusDepotAnmelden muss beim Einlass laufen (nicht nur bei textsatz)').toBe(WORTLAUT);
+  // … und es WIRKT: die Registry, aus der der reale Konsument liest, trägt es.
+  const wortlaut = await page.evaluate(() =>
+    window.__vdOeffentlich._rechtsraumKatalogLesen('enduring-power-of-attorney', 'FR', 'wortlaut'));
+  expect(wortlaut, '_rechtsraumModuleAusDepotAnmelden muss beim Einlass laufen (nicht nur bei textsatz)').toBe(WORTLAUT);
 
-    expect(fehler, 'kein Absturz beim Rechtsraum-Einlass in ein offenes Depot').toEqual([]);
-  } finally {
-    fs.rmSync(modulDatei, { force: true });
-  }
+  expect(fehler, 'kein Absturz beim Rechtsraum-Einlass in ein offenes Depot').toEqual([]);
 });

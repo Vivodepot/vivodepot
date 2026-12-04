@@ -17,15 +17,15 @@ const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
 
 const REPO = path.join(__dirname, '..');
 const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const HEUTE = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-heute-modul.json'), 'utf8'));
-const INTER = HEUTE.schriften.find((s) => s.pdf && s.stil === 'normal');
+const AB_WERK = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
+const INTER = AB_WERK.schriften.find((s) => s.pdf && s.stil === 'normal');
 const FX = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', 'pdf-schrift', n)).toString('base64');
 const ZUSATZ = ['_PDF_STUFEN', '_pdfSchriftWaehlen', '_pdfSchriftVerfuegbar', '_pdfOhneSchriftWarnen', 'ui', 'window'];
 
 /* Ein Produkt mit einem Profil, das zusätzlich die PDF-Schrift „Probeschrift“ trägt (ttf: die Bytes dieser Schrift). `window` ist das
    Fenster des Sandkastens: dort setzt der Registrier-Block im Browser window.__vdPdfSchriftAusfall, hier der Test. */
 function kernMitProfil(ttf) {
-  const modul = Object.assign({}, HEUTE, { schriften: HEUTE.schriften.concat([Object.assign({}, INTER, { familie: 'Probeschrift', ttf })]) });
+  const modul = Object.assign({}, AB_WERK, { schriften: AB_WERK.schriften.concat([Object.assign({}, INTER, { familie: 'Probeschrift', ttf })]) });
   return ladeKern({ erscheinungsbildModul: modul, zusatzBindungen: ZUSATZ }).V.__zusatz;
 }
 
@@ -71,13 +71,13 @@ test('[PDF-Rückfall·Rot-Beweis Stufe 3] ohne Erscheinungsbild keine Stufe; der
   try { Z._pdfOhneSchriftWarnen(); } finally { Z.ui.modal = vorher; }
   assert.ok(gezeigt, 'ein Hinweis erscheint');
   assert.ok(gezeigt.primaerLabel && gezeigt.primaerLabel.length > 0, 'mit einem Ausweg als Knopf');
-  assert.ok(/<p>[^<]{20,}<\/p>/.test(gezeigt.koerperHTML), 'mit einem Satz, nicht leer');
+  assert.ok(/<p\b[^>]*>[^<]{20,}<\/p>/.test(gezeigt.koerperHTML), 'mit einem Satz, nicht leer');
   assert.equal(typeof gezeigt.onPrimaer, 'function');
   assert.notEqual(gezeigt.ohneAbbrechen, true, 'man kann ihn auch nur schließen');
 });
 
 test('[PDF-Rückfall·Rot-Beweis Bau] ein Erscheinungsbild mit Profilschrift, aber ohne Ab-Werk-Inter baut nicht', () => {
-  const nurProfil = HEUTE.schriften.filter((s) => !s.pdf).concat(HEUTE.schriften.filter((s) => s.pdf).map((s) => Object.assign({}, s, { familie: 'Probeschrift' })));
-  assert.throws(() => erscheinungsbildSchriftenVorBacken(KERN, [{ roh: Object.assign({}, HEUTE, { schriften: nurProfil }) }]), /pdf-inter-fehlt/);
-  assert.doesNotThrow(() => erscheinungsbildSchriftenVorBacken(KERN, [{ roh: HEUTE }]), 'Gegenprobe: „heute“ baut');
+  const nurProfil = AB_WERK.schriften.filter((s) => !s.pdf).concat(AB_WERK.schriften.filter((s) => s.pdf).map((s) => Object.assign({}, s, { familie: 'Probeschrift' })));
+  assert.throws(() => erscheinungsbildSchriftenVorBacken(KERN, [{ roh: Object.assign({}, AB_WERK, { schriften: nurProfil }) }]), /pdf-inter-fehlt/);
+  assert.doesNotThrow(() => erscheinungsbildSchriftenVorBacken(KERN, [{ roh: AB_WERK }]), 'Gegenprobe: „Ab Werk“ baut');
 });

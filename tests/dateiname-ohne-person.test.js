@@ -58,7 +58,7 @@ test('[Dateiname·Person·Wege] PDF-, FHIR-, XML-, Zusammenstellungs- und Kalend
   V.sektorFeldSetzen('identity', 'familyName', 'Musterfrau');
   const wege = [
     () => V.flowGesundheitFhirExport({}), () => V.flowNotfallkartePdf(), () => V.flowBereichPdf('identity', {}),
-    () => V.flowVollDepotPdf({}), () => V.flowSituationPdf('arzt'), () => V.flowErbscheinXmlSichern(),
+    () => V.flowVollDepotPdf({}), () => V.flowSituationPdf('arzt', { zweck: 'aufbewahren' }), () => V.flowErbscheinXmlSichern(),
     () => V.flowAnlassExport('geburt', {}),
     // Jedes Registry-Exportformat (XÖV, EDCI, vCard, …) über denselben Download-Weg; dort hing bis heute der Vorname am Namen.
     ...V.EXPORT_FORMATE.map((def) => () => V._formatExportDownload(def, {})),

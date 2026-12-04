@@ -65,11 +65,23 @@
           "px": 20
         },
         {
+          "token": "--abstand-4-7",
+          "px": 22
+        },
+        {
           "token": "--abstand-5-5",
           "px": 28
+        },
+        {
+          "token": "--abstand-5-7",
+          "px": 30
+        },
+        {
+          "token": "--abstand-7-5",
+          "px": 60
         }
       ],
-      "hinweis_quelle": "Werte aus dem Dummy 13.11.2026 (vivodepot-dummy-desktop.html, Zeile): 2 (114,263) 4 8 12 16 24 32 40 (72,111) 6 (40,60,130) 10 (36,47,156,195) 14 (59,94,171) 18 (112,127,146,162) 20 (76) 28 (81,169,223,242). Feinwerte unter 12 px, die nur eine Elementart nutzt (1, 3, 5, 7, 9, 11, 22), stehen nicht hier; die Regel der Art setzt sie aus Reihenwerten zusammen."
+      "hinweis_quelle": "Werte aus dem Dummy 13.11.2026 (vivodepot-dummy-desktop.html, Zeile): 2 (114,263) 4 8 12 16 24 32 40 (72,111) 6 (40,60,130) 10 (36,47,156,195) 14 (59,94,171) 18 (112,127,146,162) 20 (76) 28 (81,169,223,242). Feinwerte unter 12 px, die nur eine Elementart nutzt (1, 3, 5, 7, 9, 11, 22), stehen nicht hier; die Regel der Art setzt sie aus Reihenwerten zusammen. Dazu aus dem Studio-Dummy 14.11.2026 (studio-dummy-2026-11-14.html): 22, 30, 60 (Dialog- und Abschnittsabstände, 27.11.2026)."
     },
     "radien": [
       {
@@ -124,7 +136,18 @@
     "treffer": {
       "token": "--treffer",
       "wert": "44px",
-      "hinweis": "Trefferfläche schmal aus dem Dummy 13.11.2026 (vivodepot-dummy-desktop.html, Zeile) (206,219,230,243,248,250,267,268,276)."
+      "hinweis": "Trefferfläche schmal aus dem Dummy 13.11.2026 (vivodepot-dummy-desktop.html, Zeile) (206,219,230,243,248,250,267,268,276).",
+      "breit": [
+        {
+          "token": "--treffer-knopf",
+          "wert": "34px"
+        },
+        {
+          "token": "--treffer-zeile",
+          "wert": "32px"
+        }
+      ],
+      "breit_hinweis": "Bildblatt 25.11.2026, B 6: am Rechner Knopf und Navigationszeile im Maß des Dummys (Knopf .k 6/12 bei 14px/1,45 und 1px Linie rund 34 px, Zeile 17 und 50; Navigationszeile 6/10 rund 32 px, Zeile 60). Am Handy (bis schmal_bis_px) und mit dem Finger (pointer: coarse) gilt --treffer (Zeilen 219, 230)."
     },
     "masse": [
       {
@@ -196,6 +219,10 @@
         "wert": "60px"
       },
       {
+        "token": "--mass-meldungsplatz",
+        "wert": "88px"
+      },
+      {
         "token": "--mass-kachel",
         "wert": "96px"
       },
@@ -214,13 +241,61 @@
       {
         "token": "--mass-avatar",
         "wert": "24px"
+      },
+      {
+        "token": "--mass-wortmarke-einzug",
+        "wert": "62px"
+      },
+      {
+        "token": "--mass-kachel-zeichen",
+        "wert": "66px"
+      },
+      {
+        "token": "--mass-kachel-pfeil",
+        "wert": "48px"
+      },
+      {
+        "token": "--mass-kachel-etikett",
+        "wert": "104px"
+      },
+      {
+        "token": "--mass-werkzeugleiste",
+        "wert": "196px"
+      },
+      {
+        "token": "--mass-schalter-breite",
+        "wert": "34px"
+      },
+      {
+        "token": "--mass-schalter-hoehe",
+        "wert": "20px"
+      },
+      {
+        "token": "--mass-datum-teil",
+        "wert": "56px"
+      },
+      {
+        "token": "--mass-datum-jahr",
+        "wert": "80px"
       }
     ],
+    "raster": {
+      "token": "--raster-spalten",
+      "voll_token": "--raster-voll",
+      "breit": 2,
+      "schmal": 1,
+      "hinweis": "Mockup 24.11.2026 .felder: zwei Spalten, jede Stelle voll oder halb; unter 768 px eine Spalte (Formatvorlagen-Plan, Raster)."
+    },
     "zeichen": [
       {
         "token": "--zeichen-herkunft-eingelesen",
         "hinweis": "Herkunft A2 (13.11.2026): Eingelesenes trägt dieses Zeichen und dahinter die Stelle im Wort. Stelle/Gebäude, einfache Kontur.",
         "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 21V9l9-5 9 5v12\"/><path d=\"M8 21v-7h8v7\"/><path d=\"M2 21h20\"/></svg>"
+      },
+      {
+        "token": "--zeichen-herkunft-vorlage",
+        "hinweis": "Paket-Zeichen (29.11.2026): Vorlagen und Erweiterungen von außen, im Regal eines Bereichs und in der Gruppe der weiteren Bereiche. Paket, einfache Kontur, wie das bisherige Symbol package.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/></svg>"
       }
     ],
     "person": {
@@ -249,7 +324,9 @@
     },
     "umbrueche": {
       "schmal_bis_px": 767,
-      "breit_ab_px": 768
+      "breit_ab_px": 768,
+      "dreispaltig_ab_px": 1100,
+      "dreispaltig_hinweis": "Ab dieser Breite stehen Seitenleiste, Inhalt und Seitenkasten nebeneinander (Bereichsseite, Studio-Arbeitsfläche); darunter brechen die Spalten um."
     },
     "farben": {
       "quellen": [
@@ -270,8 +347,16 @@
         "--salbei-dunkel",
         "--salbei-mid",
         "--salbei-light",
+        "--salbei-rand",
+        "--logo-gold-1",
+        "--logo-gold-2",
+        "--logo-gold-3",
+        "--logo-gruen-1",
+        "--logo-gruen-2",
+        "--logo-gruen-3",
         "--flaeche-neutral",
         "--flaeche-warnung",
+        "--warten-text",
         "--flaeche-hinweis",
         "--feld-kante",
         "--auf-akzent",
@@ -351,10 +436,18 @@
       {
         "token": "--schatten-band",
         "wert": "inset 0 3px 0 var(--person)"
+      },
+      {
+        "token": "--schatten-band-aktiv",
+        "wert": "inset 0 3px 0 var(--salbei-dunkel)"
+      },
+      {
+        "token": "--schatten-linie-aktiv",
+        "wert": "inset 2px 0 0 var(--salbei-dunkel)"
       }
     ],
     "gruppen_hinweis": "Gewichte (50; 59 …; 73; 33,38,132; 277), Zeilenhöhen (147, 73, 17), Übergänge (119, 187, 217), Schatten (13, 145/161, 62, 25/264) aus dem Dummy 13.11.2026 (vivodepot-dummy-desktop.html, Zeile).",
-    "masse_hinweis": "Aus dem Dummy 13.11.2026 (vivodepot-dummy-desktop.html, Zeile): Kopfleiste 52 (203), Seitenleiste 248 (57), Menü 280 (40), Inhalt 1180 (72), Marke 224 (33), Listenspalte 300 (102), Seitenkasten 340 (134), Notfallkarte 360 (180), Direktfeld 420 (129), Suche 520 (47), Dialog 620 (145), Palette 640 (161), Dialogrumpf 460 (148), Knopf klein 36 (231), Zeile schmal 48 (272,273), Listenknopf schmal 56 (240), Tab-Leiste 60 (262), Kachel 96 (94), Fortschritt 4 (97), Symbol 16 (65), Logo 22 (34), Avatar 24 (38)."
+    "masse_hinweis": "Aus dem Dummy 13.11.2026 (vivodepot-dummy-desktop.html, Zeile): Kopfleiste 52 (203), Seitenleiste 248 (57), Menü 280 (40), Inhalt 1180 (72), Marke 224 (33), Listenspalte 300 (102), Seitenkasten 340 (134), Notfallkarte 360 (180), Direktfeld 420 (129), Suche 520 (47), Dialog 620 (145), Palette 640 (161), Dialogrumpf 460 (148), Knopf klein 36 (231), Zeile schmal 48 (272,273), Listenknopf schmal 56 (240), Tab-Leiste 60 (262), Kachel 96 (94), Fortschritt 4 (97), Symbol 16 (65), Logo 22 (34), Avatar 24 (38). Bestand im Studio, nicht im Dummy (27.11.2026): Einzug des Untertitels unter der Wortmarke 62, Platz für das Zeichen in der Startkachel 66, für den Pfeil 48, für das Etikett „folgt“ 104, Platz für die Werkzeugknöpfe der Feldkarte 196."
   },
   "bedeutung": {
     "hinweis": "Schicht 2: Namen nach der Bedeutung. Jeder Eintrag verweist auf genau einen Grundwert aus Schicht 1 (Farbname, Abstand, Radius, Treffer); keine Zahl, kein Farbwert.",
@@ -449,11 +542,11 @@
         }
       }
     ],
-    "elemente_hinweis": "Die übrigen Elementarten mit den Werten des Dummys vom 13.11.2026 (Entscheidung 25.11.2026; h1 DD:73, Text DD:17, Hinweis DD:83, Knopf DD:50–53, Karte DD:78, Menü DD:40, Dialog DD:145); der Erzeuger schreibt jede Regel an ihre frühere Stelle (Marke GESTALTUNG-ELEMENT). Die .vd-Namen sind die Klassen aus dem Formatvorlagen-Plan, für Studio, Lese-App und neue Stellen; bestehende Stellen behalten ihre Klassen. Lage und Abstand nach außen bleiben bei der Stelle.",
+    "elemente_hinweis": "Die übrigen Elementarten mit den Werten des Dummys vom 13.11.2026 (Entscheidung 25.11.2026; h1 DD:73, Text DD:17, Hinweis DD:83, Knopf DD:50–53, Karte DD:78, Menü DD:40, Dialog DD:145); der Erzeuger schreibt jede Regel an ihre frühere Stelle (Marke GESTALTUNG-ELEMENT). Die .vd-Namen sind die Klassen aus dem Formatvorlagen-Plan, für Studio, Lese-App und neue Stellen; bestehende Stellen behalten ihre Klassen. Lage und Abstand nach außen bleiben bei der Stelle. Meldung (Toast) nach Dummy DD:195 (Fläche Text, Rundung 8, Polster 10/16, Schrift 14, ohne Schatten); Hinweisbox nach Dummy DD:99–100 (.hinweis.gruen: Fläche Salbei hell, Rand 1px Salbei mittel, Rundung 8), für Hinweis-Box, Installations-Empfehlung, Namensbanner und Sprachlücke (27.11.2026). Tab-Leiste am Handy nach Dummy DD:262–264 (Fläche weiß, Linie oben, Höhe --mass-tabs; Reiter leise, aktiv Salbei mit Band oben). Kopfleiste nach Dummy DD:32 und 203 (Fläche weiß oder Markenfarbe, Linie unten, ohne Schatten, Höhe --mass-kopfleiste); Sub-Depot-Modus und Hochkontrast behalten ihre eigenen Regeln. Segment (Sprachumschalter und andere Umschalter mit aria-pressed) nach Dummy DD:175–178: Rahmen 1px, Rundung 7, Knöpfe weiß mit Trennlinie, Polster 6/10, gewählt Salbei hell und halbfett. Status-Marke nach Dummy DD:89–93 (Pille, grau als Grundform, ok, wartet, fehlt; „angekündigt“ nimmt wartet); Wahlkarte nach DD:155–157 (Rand, Rundung 8, Polster 10/12, gewählt Salbei); Link in der Linkfarbe, unterstrichen. Nach Dummy und Mockup (27.11.2026): Kachel mit Fortschritt DD:94–98, Schleier DD:143, Ablage DD:169, Tabelle DD:191–193, Leerzustand M24:147, Symbolknopf M24:61 (44 px nach Entscheidung B 6), Aufklapper DD:276, Weg M24:103, Blättern M24:129.",
     "elemente": [
       {
         "art": "ueberschrift-1",
-        "selektor": ".vd-h1",
+        "selektor": ".bereich-kopf h1, .bereich-kopf h2, .vd-h1",
         "regeln": {
           "font-family": "var(--font-inter)",
           "font-weight": "var(--fw-titel)",
@@ -464,7 +557,7 @@
       },
       {
         "art": "ueberschrift-2",
-        "selektor": ".vd-h2",
+        "selektor": ".uebersicht-kopf h2, .vd-h2",
         "regeln": {
           "font-size": "var(--fs-role-abschnitt)",
           "font-weight": "var(--fw-semibold)",
@@ -473,7 +566,7 @@
       },
       {
         "art": "ueberschrift-3",
-        "selektor": ".vd-h3",
+        "selektor": ".geruest-gruppe-titel, .vd-h3",
         "regeln": {
           "font-size": "var(--fs-role-gruppe)",
           "font-weight": "var(--fw-semibold)",
@@ -492,7 +585,7 @@
       },
       {
         "art": "fliesstext",
-        "selektor": ".vd-text",
+        "selektor": "body, .vd-text",
         "regeln": {
           "font-size": "var(--fs-role-text)",
           "font-weight": "var(--fw-regular)",
@@ -537,7 +630,7 @@
           "border-radius": "var(--radius-5)",
           "padding": "var(--abstand-1-5) var(--abstand-3)",
           "font-size": "var(--fs-role-text)",
-          "min-height": "var(--ziel)",
+          "min-height": "var(--treffer-knopf)",
           "font-weight": "var(--fw-medium)"
         }
       },
@@ -601,6 +694,477 @@
           "border": "none",
           "border-radius": "var(--radius-8)",
           "box-shadow": "var(--schatten-dialog)"
+        }
+      },
+      {
+        "art": "meldung",
+        "selektor": ".toast, .vd-meldung",
+        "regeln": {
+          "background": "var(--ink)",
+          "color": "var(--white)",
+          "padding": "var(--abstand-2-5) var(--abstand-4)",
+          "border-radius": "var(--radius-6)",
+          "box-shadow": "none",
+          "font-size": "var(--fs-role-text)"
+        }
+      },
+      {
+        "art": "hinweisbox",
+        "selektor": ".hinweis-box, .install-empfehlung, .d37-namensbanner, .sprach-luecke, .vd-hinweisbox",
+        "regeln": {
+          "background": "var(--flaeche-hinweis)",
+          "border": "1px solid var(--salbei-rand)",
+          "border-radius": "var(--radius-6)"
+        }
+      },
+      {
+        "art": "tab-leiste",
+        "selektor": ".bottom-tabs, .vd-tab-leiste",
+        "regeln": {
+          "background": "var(--white)",
+          "border-top": "1px solid var(--line)"
+        }
+      },
+      {
+        "art": "tab",
+        "selektor": ".bt-tab, .vd-tab",
+        "regeln": {
+          "background": "none",
+          "border": "none",
+          "color": "var(--ink3)",
+          "font-size": "var(--fs-role-hilfe)"
+        }
+      },
+      {
+        "art": "tab-aktiv",
+        "basis": "tab",
+        "selektor": ".bt-tab.aktiv, .vd-tab--aktiv",
+        "regeln": {
+          "color": "var(--salbei-dunkel)",
+          "font-weight": "var(--fw-semibold)",
+          "box-shadow": "var(--schatten-band-aktiv)"
+        }
+      },
+      {
+        "art": "kopfleiste",
+        "selektor": "html:not(.high-contrast) #app:not(.modus-vollmacht) .topbar, .vd-kopfleiste",
+        "regeln": {
+          "background": "var(--kopf-flaeche)",
+          "color": "var(--kopf-text)",
+          "border-bottom": "1px solid var(--line)",
+          "box-shadow": "none"
+        }
+      },
+      {
+        "art": "seitenleiste",
+        "selektor": "html:not(.high-contrast) #app:not(.modus-vollmacht) #sidebar, .vd-seitenleiste",
+        "regeln": {
+          "background": "var(--flaeche-neutral)",
+          "border-right": "1px solid var(--line)"
+        }
+      },
+      {
+        "art": "seitenleisten-zeile-aktiv",
+        "selektor": "html:not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv, .vd-seitenleisten-zeile--aktiv",
+        "regeln": {
+          "background": "var(--white)",
+          "color": "var(--ink)",
+          "box-shadow": "var(--schatten-ring)",
+          "border-left-color": "transparent",
+          "font-weight": "var(--fw-semibold)",
+          "border-radius": "var(--radius-md)"
+        }
+      },
+      {
+        "art": "segment",
+        "selektor": ".einst-knopfreihe, .vd-segment",
+        "regeln": {
+          "border": "1px solid var(--line)",
+          "border-radius": "var(--radius-5)",
+          "overflow": "hidden"
+        }
+      },
+      {
+        "art": "segment-knopf",
+        "selektor": ".einst-opt, .vd-segment-knopf",
+        "regeln": {
+          "background": "var(--white)",
+          "color": "var(--ink)",
+          "border": "none",
+          "border-right": "1px solid var(--line)",
+          "padding": "var(--abstand-1-5) var(--abstand-2-5)",
+          "font-size": "var(--fs-role-knopf)"
+        }
+      },
+      {
+        "art": "segment-knopf-letzter",
+        "basis": "segment-knopf",
+        "selektor": ".einst-opt:last-child, .vd-segment-knopf:last-child",
+        "regeln": {
+          "border-right": "none"
+        }
+      },
+      {
+        "art": "segment-knopf-gewaehlt",
+        "basis": "segment-knopf",
+        "selektor": ".einst-opt.aktiv, .vd-segment-knopf[aria-pressed=\"true\"]",
+        "regeln": {
+          "background": "var(--salbei-light)",
+          "font-weight": "var(--fw-semibold)"
+        }
+      },
+      {
+        "art": "status-marke",
+        "selektor": ".uebersicht-marke, .vd-marke",
+        "regeln": {
+          "font-size": "var(--fs-role-hilfe)",
+          "border-radius": "var(--radius-rund)",
+          "padding": "var(--abstand-0-5) var(--abstand-2)",
+          "background": "var(--flaeche-neutral)",
+          "color": "var(--ink3)"
+        }
+      },
+      {
+        "art": "status-marke-ok",
+        "basis": "status-marke",
+        "selektor": ".uebersicht-marke:not(.warten), .vd-marke--ok",
+        "regeln": {
+          "background": "var(--salbei-light)",
+          "color": "var(--link)"
+        }
+      },
+      {
+        "art": "status-marke-warten",
+        "basis": "status-marke",
+        "selektor": ".uebersicht-marke.warten, .vd-marke--warten",
+        "regeln": {
+          "background": "var(--flaeche-warnung)",
+          "color": "var(--warten-text)"
+        }
+      },
+      {
+        "art": "status-marke-fehlt",
+        "basis": "status-marke",
+        "selektor": ".vd-marke--fehlt",
+        "regeln": {
+          "background": "var(--fehler-flaeche)",
+          "color": "var(--error)"
+        }
+      },
+      {
+        "art": "wahlkarte",
+        "selektor": ".vd-wahlkarte",
+        "regeln": {
+          "border": "1px solid var(--line)",
+          "border-radius": "var(--radius-6)",
+          "padding": "var(--abstand-2-5) var(--abstand-3)",
+          "background": "var(--white)",
+          "cursor": "pointer"
+        }
+      },
+      {
+        "art": "wahlkarte-gewaehlt",
+        "basis": "wahlkarte",
+        "selektor": ".vd-wahlkarte:has(:checked)",
+        "regeln": {
+          "border-color": "var(--salbei-dunkel)",
+          "background": "var(--salbei-light)"
+        }
+      },
+      {
+        "art": "link",
+        "selektor": "a, .vd-link",
+        "regeln": {
+          "color": "var(--link)",
+          "text-decoration": "underline"
+        }
+      },
+      {
+        "art": "kachel",
+        "selektor": ".uebersicht-kachel, .vd-kachel",
+        "regeln": {
+          "background": "var(--white)",
+          "border": "1px solid var(--line)",
+          "border-radius": "var(--radius-6)",
+          "padding": "var(--abstand-3-5)",
+          "min-height": "var(--mass-kachel)",
+          "cursor": "pointer"
+        }
+      },
+      {
+        "art": "kachel-darueber",
+        "basis": "kachel",
+        "selektor": ".uebersicht-kachel:hover, .vd-kachel:hover",
+        "regeln": {
+          "border-color": "var(--salbei-rand)",
+          "box-shadow": "var(--schatten-ebene)"
+        }
+      },
+      {
+        "art": "fortschritt",
+        "selektor": ".vd-fortschritt",
+        "regeln": {
+          "height": "var(--mass-fortschritt)",
+          "background": "var(--flaeche-neutral)",
+          "border-radius": "var(--radius-1)"
+        }
+      },
+      {
+        "art": "fortschritt-balken",
+        "selektor": ".vd-fortschritt-balken",
+        "regeln": {
+          "height": "var(--mass-fortschritt)",
+          "background": "var(--salbei-dunkel)",
+          "border-radius": "var(--radius-1)"
+        }
+      },
+      {
+        "art": "schleier",
+        "selektor": "#modal-rueck, .vd-schleier",
+        "regeln": {
+          "background": "var(--schleier-modal)"
+        }
+      },
+      {
+        "art": "ablage",
+        "selektor": ".einlesen-ablage, .vd-ablage",
+        "regeln": {
+          "border": "2px dashed var(--salbei-rand)",
+          "border-radius": "var(--radius-8)",
+          "background": "var(--white)",
+          "padding": "var(--abstand-5-5)",
+          "color": "var(--ink2)"
+        }
+      },
+      {
+        "art": "tabelle-kopf",
+        "selektor": ".uebergabe-tabelle th, .vd-tabelle-kopf",
+        "regeln": {
+          "font-size": "var(--fs-role-hilfe)",
+          "font-weight": "var(--fw-semibold)",
+          "color": "var(--ink2)",
+          "padding": "var(--abstand-2-5) var(--abstand-4)",
+          "border-bottom": "1px solid var(--line)"
+        }
+      },
+      {
+        "art": "tabelle-zelle",
+        "selektor": ".uebergabe-tabelle td, .vd-tabelle-zelle",
+        "regeln": {
+          "padding": "var(--abstand-2-5) var(--abstand-4)",
+          "border-bottom": "1px solid var(--line-feiner)"
+        }
+      },
+      {
+        "art": "leerzustand",
+        "selektor": ".leer-platzhalter, .vd-leerzustand",
+        "regeln": {
+          "background": "var(--white)",
+          "border": "1px dashed var(--feld-kante)",
+          "border-radius": "var(--radius-6)",
+          "padding": "var(--abstand-5)",
+          "color": "var(--ink2)"
+        }
+      },
+      {
+        "art": "symbolknopf",
+        "selektor": ".modal-x, .vd-symbolknopf",
+        "regeln": {
+          "min-width": "var(--treffer)",
+          "min-height": "var(--treffer)",
+          "border": "1px solid var(--feld-kante)",
+          "border-radius": "var(--radius-4)",
+          "background": "var(--white)",
+          "color": "var(--ink)"
+        }
+      },
+      {
+        "art": "aufklapper",
+        "selektor": ".mehr-block > summary, .vd-aufklapper",
+        "regeln": {
+          "color": "var(--link)",
+          "font-size": "var(--fs-role-knopf)",
+          "min-height": "var(--treffer)",
+          "cursor": "pointer"
+        }
+      },
+      {
+        "art": "weg",
+        "selektor": ".anlass-brotkrumen, .vd-weg",
+        "regeln": {
+          "font-size": "var(--fs-role-hilfe)",
+          "color": "var(--ink2)"
+        }
+      },
+      {
+        "art": "blaettern",
+        "selektor": ".vd-blaettern",
+        "regeln": {
+          "background": "none",
+          "border": "none",
+          "color": "var(--link)",
+          "font-weight": "var(--fw-semibold)",
+          "padding": "var(--abstand-1-5) 0"
+        }
+      },
+      {
+        "art": "ankreuz",
+        "selektor": ".vd-ankreuz",
+        "regeln": {
+          "accent-color": "var(--salbei-dunkel)",
+          "width": "var(--mass-symbol)",
+          "height": "var(--mass-symbol)",
+          "cursor": "pointer"
+        }
+      },
+      {
+        "art": "schalter",
+        "selektor": ".einst-schalter-spur, .vd-schalter",
+        "regeln": {
+          "width": "var(--mass-schalter-breite)",
+          "height": "var(--mass-schalter-hoehe)",
+          "border-radius": "var(--radius-rund)",
+          "background": "var(--feld-kante)",
+          "cursor": "pointer"
+        }
+      },
+      {
+        "art": "schalter-an",
+        "basis": "schalter",
+        "selektor": ".einst-schalter[aria-pressed=\"true\"] .einst-schalter-spur, .vd-schalter[aria-checked=\"true\"]",
+        "regeln": {
+          "background": "var(--salbei-dunkel)"
+        }
+      },
+      {
+        "art": "eintrag",
+        "selektor": ".liste-eintraege li, .menschen-register .liste-eintrag, .vd-eintrag",
+        "regeln": {
+          "background": "var(--white)",
+          "border": "1px solid var(--line)",
+          "border-radius": "var(--radius-4)",
+          "padding": "var(--abstand-3)"
+        }
+      },
+      {
+        "art": "hinzufuegen",
+        "selektor": "[data-eintrag-hinzufuegen], .vd-plus",
+        "regeln": {
+          "min-height": "var(--mass-zeile-klein)",
+          "border": "1px solid var(--feld-kante)",
+          "border-radius": "var(--radius-4)",
+          "color": "var(--salbei-dunkel)",
+          "font-weight": "var(--fw-semibold)",
+          "font-size": "var(--fs-role-label)",
+          "background": "var(--white)"
+        }
+      },
+      {
+        "art": "abschnitt-zeile",
+        "selektor": ".nav-rubrik, .vd-abschnitt-zeile",
+        "regeln": {
+          "min-height": "var(--mass-zeile-klein)",
+          "font-size": "var(--fs-role-label)",
+          "color": "var(--ink)"
+        }
+      },
+      {
+        "art": "abschnitt-zeile-aktiv",
+        "basis": "abschnitt-zeile",
+        "selektor": ".nav-rubrik[aria-current=\"true\"], .vd-abschnitt-zeile[aria-current=\"true\"]",
+        "regeln": {
+          "box-shadow": "var(--schatten-linie-aktiv)",
+          "font-weight": "var(--fw-semibold)"
+        }
+      },
+      {
+        "art": "handy-liste-zeile",
+        "selektor": ".bereich-liste-zeile, .vd-bliste-zeile",
+        "regeln": {
+          "min-height": "var(--mass-zeile-schmal)",
+          "border-bottom": "1px solid var(--line)",
+          "padding": "0 var(--abstand-4)"
+        }
+      },
+      {
+        "art": "suchfeld",
+        "selektor": ".suche-feld input, .vd-suche",
+        "regeln": {
+          "min-height": "var(--feld-hoehe)",
+          "border": "1px solid var(--feld-kante)",
+          "border-radius": "var(--radius-4)",
+          "background": "var(--white)",
+          "font-size": "var(--fs-role-wert)"
+        }
+      },
+      {
+        "art": "vorschlagsliste",
+        "selektor": ".suche-vorschlaege, .vd-vorschlaege",
+        "regeln": {
+          "background": "var(--white)",
+          "border-radius": "var(--radius-4)",
+          "box-shadow": "var(--schatten-ebene)"
+        }
+      },
+      {
+        "art": "depot-pille",
+        "selektor": ".depot-pille, .vd-depot-pille",
+        "regeln": {
+          "min-height": "var(--feld-hoehe)",
+          "border": "1px solid var(--line)",
+          "border-radius": "var(--radius-rund)",
+          "padding": "0 var(--abstand-3)",
+          "background": "var(--white)"
+        }
+      },
+      {
+        "art": "suchpalette",
+        "selektor": ".tb-suche-platz .suche-feld.suche-offen, .vd-palette",
+        "regeln": {
+          "width": "var(--mass-palette)",
+          "background": "var(--white)",
+          "border-radius": "var(--radius-8)",
+          "box-shadow": "var(--schatten-dialog)"
+        }
+      },
+      {
+        "art": "raster",
+        "selektor": ".vd-felder",
+        "regeln": {
+          "display": "grid",
+          "grid-template-columns": "var(--raster-spalten)",
+          "gap": "var(--abstand-4)"
+        }
+      },
+      {
+        "art": "raster-voll",
+        "selektor": ".vd-ganze-zeile",
+        "regeln": {
+          "grid-column": "var(--raster-voll)"
+        }
+      },
+      {
+        "art": "wiederholgruppe",
+        "selektor": ".liste-eintraege, .vd-liste",
+        "regeln": {
+          "display": "grid",
+          "gap": "var(--abstand-2)"
+        }
+      },
+      {
+        "art": "datum-teil",
+        "selektor": ".datum-teil--t, .datum-teil--m, .vd-datum-teil",
+        "regeln": {
+          "width": "var(--mass-datum-teil)",
+          "min-width": "var(--mass-datum-teil)"
+        }
+      },
+      {
+        "art": "datum-jahr",
+        "selektor": ".datum-teil--j, .vd-datum-jahr",
+        "regeln": {
+          "width": "var(--mass-datum-jahr)",
+          "min-width": "var(--mass-datum-jahr)"
         }
       }
     ]

@@ -1,0 +1,19 @@
+{
+ "zweck": "Erfundene Antworten einer EHDS-Gegenstelle; Reihenfolge zählt (erste passende Zeile gewinnt).",
+ "antworten": [
+  { "methode": "GET", "pfad": "/.well-known/smart-configuration", "status": 200, "koerperDatei": "smart-configuration.json" },
+  { "methode": "GET", "pfad": "/metadata", "status": 200, "koerperDatei": "metadata.json" },
+  { "methode": "POST", "pfad": "/register-client", "status": 200, "koerperEnthaelt": "\"kty\":\"EC\"", "koerper": { "next_steps": { "client_assertion_kid": "{client_id}-key-1" } } },
+  { "methode": "POST", "pfad": "/token", "status": 200, "koerperEnthaelt": "client_assertion=", "koerper": { "access_token": "fixture-token", "token_type": "Bearer", "expires_in": 3600 } },
+  { "methode": "GET", "pfad": "/Patient/p1/$summary", "ohneToken": true, "status": 401, "koerper": { "resourceType": "OperationOutcome" } },
+  { "methode": "GET", "pfad": "/Patient", "ohneToken": false, "status": 200, "koerper": { "resourceType": "Bundle", "type": "searchset", "entry": [{ "resource": { "resourceType": "Patient", "id": "p1" } }] } },
+  { "methode": "GET", "pfad": "/Patient/p1/$summary", "ohneToken": false, "status": 200, "koerperDatei": "summary.json" },
+  { "methode": "GET", "pfad": "/DocumentReference", "suche": "?patient=p1&type=http://loinc.org%7C60591-5", "ohneToken": false, "status": 200, "koerper": { "resourceType": "Bundle", "type": "searchset", "entry": [{ "resource": { "resourceType": "DocumentReference", "status": "current", "content": [{ "attachment": { "contentType": "application/fhir+json", "url": "Bundle/b1" } }] } }] } },
+  { "methode": "GET", "pfad": "/Bundle/b1", "ohneToken": false, "status": 200, "koerperDatei": "summary.json" },
+  { "methode": "GET", "pfad": "/DocumentReference", "suche": "?patient=p1&type=http://loinc.org%7C18842-5", "ohneToken": false, "status": 200, "koerper": { "resourceType": "Bundle", "type": "searchset", "entry": [{ "resource": { "resourceType": "DocumentReference", "status": "current", "content": [{ "attachment": { "contentType": "application/fhir+json", "url": "Bundle/b2" } }] } }] } },
+  { "methode": "GET", "pfad": "/Bundle/b2", "ohneToken": false, "status": 200, "koerperDatei": "entlassbrief-testperson.json" },
+  { "methode": "POST", "pfad": "/DocumentReference", "ohneToken": false, "koerperEnthaelt": "\"resourceType\":\"DocumentReference\"", "status": 201, "kopf": { "location": "https://gegenstelle.example/DocumentReference/dr1" }, "koerper": { "resourceType": "DocumentReference", "id": "dr1", "content": [{ "attachment": { "url": "Bundle/b9" } }] } },
+  { "methode": "GET", "pfad": "/Patient", "ohneToken": true, "status": 401, "koerper": { "resourceType": "OperationOutcome" } },
+  { "methode": "GET", "pfad": "/DocumentReference", "ohneToken": true, "status": 401, "koerper": { "resourceType": "OperationOutcome" } }
+ ]
+}

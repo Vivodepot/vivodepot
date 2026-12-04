@@ -194,6 +194,7 @@ test('[U2-ADR-246] _TEMPLATE_FELD_BEKANNTE_SCHLUESSEL — der vollstaendige Inha
     'unterFelder', 'unterdrueckeInZusammenfassungWennGesetzt', 'verborgenWenn',
     'verweisKontextFeld', 'verweisZweck', 'vorschlaege', 'warnWennJa', 'zusammenfassungFelder',
     'ziel',   // Nachtrag 16.09.2026: externe Adresse eines verweis-Felds, vorher am Tor unbekannt
+    'feldKennung',   // Befund TPLSLUG-LABEL (08.11.2026): die feste Kennung, die der Erzeuger einmal vergibt
   ].sort());
 });
 test('[U2-ADR-246] _TEMPLATE_UNTERFELD_BEKANNTE_SCHLUESSEL — der vollstaendige Inhalt', () => {

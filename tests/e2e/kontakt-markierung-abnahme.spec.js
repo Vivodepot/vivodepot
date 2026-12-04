@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, ausgabeWegHerunterladen } = require('./helpers');
 
 const ARTIFACTS = path.join(__dirname, '.artifacts');
 if (!fs.existsSync(ARTIFACTS)) fs.mkdirSync(ARTIFACTS, { recursive: true });
@@ -44,8 +44,7 @@ test('Kontakt markieren → Export lässt ihn weg + Box nennt ihn; zurücknehmen
 
   // ── Export: markierter Kontakt fehlt, Box nennt ihn ────────────────────────
   const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-menschen')),
+    page.waitForEvent('download'), (async () => { await page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-menschen')); await ausgabeWegHerunterladen(page); })()
   ]);
   const inhalt = fs.readFileSync(await download.path(), 'utf8');
   expect(inhalt).not.toContain('Anna Schmidt');
@@ -69,8 +68,7 @@ test('Kontakt markieren → Export lässt ihn weg + Box nennt ihn; zurücknehmen
   await page.waitForTimeout(300);
 
   const [download2] = await Promise.all([
-    page.waitForEvent('download'),
-    page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-menschen')),
+    page.waitForEvent('download'), (async () => { await page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-menschen')); await ausgabeWegHerunterladen(page); })()
   ]);
   const inhalt2 = fs.readFileSync(await download2.path(), 'utf8');
   expect(inhalt2).toContain('Anna Schmidt');
@@ -82,8 +80,7 @@ test('unmarkierte Kontakte: kein Nicht-mitgeschickt-Toast nach dem Export', asyn
   await depotAnlegen(page);
   await kontaktAnlegen(page, 'Peter Nachbar');
   const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-menschen')),
+    page.waitForEvent('download'), (async () => { await page.evaluate(() => window.__vdOeffentlich.flowFormatExport('vcard-menschen')); await ausgabeWegHerunterladen(page); })()
   ]);
   await download.path();
   await page.waitForTimeout(300);

@@ -7,6 +7,7 @@
    Rot-Beweis: mit der deutschen Beschriftung (dem Stand vor dem Fix) fällt die Probe.
    Wächter gegen die Klasse: kein Zugriff `.<name>De` (feste deutsche Anzeige) geht im Kern oder in der Lese-App in die Oberfläche
    (tools/sprachluecken-messen.js, Teil B, am echten Stand gemessen). */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -19,7 +20,7 @@ async function mitSprache(sprache) {
   await V.depotAnlegen('en-beziehungsliste-pw-2026!');
   V.betreteApp();
   if (sprache === 'en') {
-    const r = V.modulEinlassen(JSON.stringify(V.TEXTSATZ_EN_QUELLE));
+    const r = (await einlassenSigniert(V, JSON.stringify(V.TEXTSATZ_EN_QUELLE)));
     assert.equal(r.angenommen, true, r.grund || '');
     V._textsatzModuleAusDepotAnmelden(V.getData());
     V.getData().textsprache = 'en';

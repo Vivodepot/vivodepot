@@ -98,8 +98,13 @@ function erheben(text) {
     if (!HTML_BAU.test(z)) continue;
     if (/STRINGS\./.test(z)) continue;                    // versorgt
     if (/^\s*(\/\/|\*|\/\*)/.test(z)) continue;           // Kommentar
-    for (const m of z.matchAll(/'([^'\\]{12,120})'|"([^"\\]{12,120})"/g)) {
-      const t = (m[1] || m[2] || '').trim();
+    /* Jedes Literal der Zeile der Reihe nach, auch die kurzen: sonst paart die Suche das schließende Anführungszeichen
+       eines kurzen Literals mit dem öffnenden des nächsten und hält Code dazwischen für Text
+       (`toast(x, 'fehler'); if (typeof y === 'function')` → „); if (typeof y ===“). */
+    for (const m of z.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)) {
+      const roh = m[1] !== undefined ? m[1] : m[2];
+      if (roh.length < 12 || roh.length > 120 || roh.includes('\\')) continue;
+      const t = roh.trim();
       if (!DEUTSCH.test(t)) continue;
       if (/^[a-z-]+$/.test(t) || /^[.#]/.test(t)) continue;
       if (/[<>{}]/.test(t) && !/[A-ZÄÖÜ]/.test(t)) continue;

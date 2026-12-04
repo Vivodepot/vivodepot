@@ -37,12 +37,20 @@ function frischeLesenInstanz() {
   return x.V || x;
 }
 
-function jeBereichEinFeld(V) {
+function jeBereichEinFeld(V, opt) {
   const out = {};
   for (const z of V.KENNUNG_MAPPING) {
     if (z.istUnterfeld || out[z.bereichAlt]) continue;
     out[z.bereichAlt] = { bereichNeu: z.bereichNeu, feldAlt: z.kennungAlt.slice(z.bereichAlt.length + 1),
       feldNeu: z.kennungNeu.slice(z.bereichNeu.length + 1) };
+  }
+  // Bereichsgerüst Z04 (U2-ADR-517): nach der Umbenennung zieht ein Feld eines aufgelösten Bereichs weiter (FELD_UMZUEGE). Erwartet
+  // wird darum für feldgenaue Ablagen ({ mitUmzug: true }) sein Ort danach, nicht der Ort nach der Umbenennung allein.
+  const umzug = (typeof require === 'function') ? require('./load-kern.js').ladeKern().V.FELD_UMZUEGE : [];
+  for (const def of Object.values(out)) {
+    if (!(opt && opt.mitUmzug)) break;
+    const u = (umzug || []).find((x) => x.von === def.bereichNeu + '.' + def.feldNeu);
+    if (u) { const [b, f] = u.nach.split('.'); def.bereichNeu = b; def.feldNeu = f; }
   }
   return out;
 }
@@ -65,7 +73,7 @@ test('[MIG3·Drift] die generierte BEREICHE-VERWAISTE-RETTEN-LESEN-Region ist au
 test('[MIG3] bereicheVerwaist: Lese-App = Kern — dieselbe Rettung nach sektoren, in JEDEM Bereich', () => {
   const V = ladeKern().V;
   const L = frischeLesenInstanz();
-  const je = jeBereichEinFeld(V);
+  const je = jeBereichEinFeld(V, { mitUmzug: true });
   const bauen = () => { const d = { schemaVersion: 80, bereicheVerwaist: {} };
     for (const [b, def] of Object.entries(je)) d.bereicheVerwaist[b] = { [def.feldAlt]: 'wert-' + b }; return d; };
   const kern = bauen(); V.depotNormalisieren(kern);

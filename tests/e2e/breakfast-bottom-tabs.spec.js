@@ -8,7 +8,7 @@
    fälschlich genannte `oeffneDepot` — s. helpers.js:40/55). Mobil-Viewport nötig, weil
    .bottom-tabs erst unterhalb 760px sichtbar wird (vivodepot.html, @media max-width:760px). */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers.js');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers.js');
 
 test.use({ viewport: { width: 390, height: 844 } });
 

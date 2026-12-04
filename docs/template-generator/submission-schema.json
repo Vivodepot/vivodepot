@@ -154,10 +154,16 @@
             "personal",
             "pro-vertretung-vollmachten",
             "pro-gesellschaft-nachfolge",
+            "pro-kontakte-vertretungsplan",
             "pro-finanzen-verbindlichkeiten",
             "pro-betrieb-zugaenge",
-            "pro-aufbewahrung-ordnung",
-            "pro-kontakte-vertretungsplan"
+            "pro-register-meldungen",
+            "pro-beschaeftigte-arbeitsschutz",
+            "pro-post-kommunikation",
+            "pro-datenschutz",
+            "pro-geschaeftsbeziehungen",
+            "pro-raeume-sachwerte",
+            "pro-aufbewahrung-ordnung"
           ]
         },
         "useCase": {
@@ -344,10 +350,16 @@
                     "personal",
                     "pro-vertretung-vollmachten",
                     "pro-gesellschaft-nachfolge",
+                    "pro-kontakte-vertretungsplan",
                     "pro-finanzen-verbindlichkeiten",
                     "pro-betrieb-zugaenge",
-                    "pro-aufbewahrung-ordnung",
-                    "pro-kontakte-vertretungsplan"
+                    "pro-register-meldungen",
+                    "pro-beschaeftigte-arbeitsschutz",
+                    "pro-post-kommunikation",
+                    "pro-datenschutz",
+                    "pro-geschaeftsbeziehungen",
+                    "pro-raeume-sachwerte",
+                    "pro-aufbewahrung-ordnung"
                   ]
                 },
                 "quelle": {
@@ -544,6 +556,11 @@
                   "description": "F-6: ob ein Provenienz-Stempel angehängt wird (Default true).",
                   "type": "boolean",
                   "default": true
+                },
+                "feldKennung": {
+                  "description": "Die feste Kennung des Felds (Nachtrag 08.11.2026 zu U2-ADR-409): der Erzeuger vergibt sie einmal aus dem ersten feldname und behält sie, wenn sich der feldname später ändert. Der Kern bildet die feldId daraus statt aus dem feldname; fehlt sie, gilt wie bisher der feldname. Kleinbuchstaben, Ziffern, einzelne Unterstriche.",
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
                 },
                 "gruppe": {
                   "description": "Optionale Sektions-Überschrift zur Gruppierung.",

@@ -76,7 +76,7 @@ test('[U-6·Seite] „Einlesen“ öffnet die Seite mit Ablagefläche, Wählen, 
   }
   assert.ok(inhalt.includes('id="einlesen-shl" data-iz-shl-empfangen="1"') && inhalt.includes(S.shlEmpfangTitel), 'Freigabe-Link als eigene Zeile');
   assert.ok(fs.readFileSync(KERN, 'utf8').includes("verdrahteEintritt('einlesen-shl', () => flowShlEmpfangen(''));"), 'Freigabe-Link ruft den Empfang');
-  assert.ok(sb.includes('class="nav-item nur-schmal aktiv" data-einlesen-schmal="1"'), 'der Eintrag der Seitenleiste ist als aktiv markiert');
+  assert.ok(sb.includes('class="nav-item aktiv" data-einlesen-schmal="1"'), 'der Eintrag der Seitenleiste ist als aktiv markiert');
 });
 
 test('[U-3·Ziel] das Ziel ändert die Person in der Vorschau', () => {

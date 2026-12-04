@@ -70,7 +70,7 @@ test('[Safari-Lücke·Rot-Beweis] ohne den WebKit-Zweig wäre derselbe Zustand n
 });
 
 test('[Safari-Lücke·Daten] die Datei aus dem Anlegen ist die verschlüsselte Sicherungskopie, kein eigener Export', () => {
-  assert.match(KERN, /function _dateiNachAnlegenAnbieten\(weiter\) \{[\s\S]{0,900}sicherungskopieErstellen\(\)/);
+  assert.match(KERN, /function _dateiNachAnlegenAnbieten\(weiter, text\) \{[\s\S]{0,900}sicherungskopieErstellen\(\)/);
   assert.match(KERN, /function sicherungskopieErstellen\(\) \{[\s\S]{0,600}depotInDateiSichern\(\)/);
 });
 
@@ -85,20 +85,21 @@ test('[Safari-Lücke·Umzug] der Hinweis auf dem iOS-Tab räumt nichts: der Tab-
 
 test('[Safari-Lücke·iOS-Tab] „Depot anlegen“ bietet zuerst das Anlegen in der App an; im Tab weiter nur mit Datei-Schritt', () => {
   assert.match(KERN, /if \(!_anlegenImTabGewaehlt && iosNichtInstalliert\(\) && !_istDateiHerkunft\(\) && internerSpeicherModus\(\)\) \{ _appAnlegenAnbieten\(/);
-  assert.match(KERN, /if \(webkitTabMitFrist\(\)\) _dateiNachAnlegenAnbieten\(fortsetzen\); else fortsetzen\(\);/);
+  // WHC-ANLEGEN-DATEI-OHNE-CODE (27.11.2026): der Datei-Schritt folgt auf Schritt 2, damit die erste Datei den Code trägt.
+  assert.match(KERN, /const nachCode = \(\) => \{ if \(webkitTabMitFrist\(\)\) _dateiNachAnlegenAnbieten\(exportErinnerungFreigeben\); else exportErinnerungFreigeben\(\); \};/);
 });
 
 test('[Safari-Lücke·Hülle] im Anlege-Fluss genau eine Aufrufstelle der Wiederherstellungs-Hülle, höchstens einmal je Anlegen', () => {
   const fluss = /function flowDepotAnlegen\(nach, grund\) \{[\s\S]*?\n\}\n/.exec(KERN)[0];
   // Seit S2 (31.10.2026) ist die Aufrufstelle Schritt 2 des Anlegens (anlegenCodeSchritt), nicht mehr das vorgeschaltete Angebot.
   assert.equal((fluss.match(/\b(anlegenCodeSchritt|wiederherstellungAnbieten)\(/g) || []).length, 1, 'eine Aufrufstelle (U2-ADR-430, kein-master-key G13)');
-  assert.match(fluss, /const fortsetzen = \(\) => \{ if \(fortgesetzt\) return; fortgesetzt = true; const p = pw; pw = null; anlegenCodeSchritt\(p, exportErinnerungFreigeben\); \};/, 'höchstens einmal, und die Fortsetzung hält das Passwort danach nicht mehr');
+  assert.match(fluss, /const fortsetzen = \(\) => \{ if \(fortgesetzt\) return; fortgesetzt = true; const p = pw; pw = null; anlegenCodeSchritt\(p, nachCode\); \};/, 'höchstens einmal, und die Fortsetzung hält das Passwort danach nicht mehr');
   assert.match(fluss, /let pw = pwFuerCode; pwFuerCode = null;/, 'pwFuerCode wird beim Übernehmen geleert');
 });
 
 test('[Safari-Lücke·Hülle·Rot-Beweis] ein zweiter Aufrufpfad im WebKit-Zweig zählt zwei Stellen', () => {
-  const alt = KERN.replace('if (webkitTabMitFrist()) _dateiNachAnlegenAnbieten(fortsetzen); else fortsetzen();',
-    'if (webkitTabMitFrist()) { _dateiNachAnlegenAnbieten(() => anlegenCodeSchritt(pw)); return; } fortsetzen();');
+  const alt = KERN.replace('\n      fortsetzen();\n',
+    '\n      if (webkitTabMitFrist()) { _dateiNachAnlegenAnbieten(() => anlegenCodeSchritt(pw)); return; } fortsetzen();\n');
   assert.notEqual(alt, KERN, 'die Mutation greift');
   const fluss = /function flowDepotAnlegen\(nach, grund\) \{[\s\S]*?\n\}\n/.exec(alt)[0];
   assert.equal((fluss.match(/\b(anlegenCodeSchritt|wiederherstellungAnbieten)\(/g) || []).length, 2);

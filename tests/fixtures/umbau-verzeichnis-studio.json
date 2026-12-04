@@ -37,30 +37,16 @@
       "art": "knopf",
       "beschriftung": "DE",
       "fundort_alt": "seite",
-      "zustand": "gemessen",
-      "neuer_platz": {
-        "ort": "Kopf und Fuß",
-        "weg": {
-          "alle": [
-            "#sp-de"
-          ]
-        }
-      }
+      "zustand": "entfällt mit Befund",
+      "befund": "STUDIO-SPRACHE-AUS-MODULEN (02.12.2026): der feste Knopf entfällt im HTML; das Skript baut je Textsatz-Modul einen Knopf sp-<sprache> in #sp-schalter (Kopf und Fuß), #sp-de steht dort weiter, wenn das Modul da ist"
     },
     {
       "kennung": "sp-en",
       "art": "knopf",
       "beschriftung": "EN",
       "fundort_alt": "seite",
-      "zustand": "gemessen",
-      "neuer_platz": {
-        "ort": "Kopf und Fuß",
-        "weg": {
-          "alle": [
-            "#sp-en"
-          ]
-        }
-      }
+      "zustand": "entfällt mit Befund",
+      "befund": "STUDIO-SPRACHE-AUS-MODULEN (02.12.2026): der feste Knopf entfällt im HTML; das Skript baut je Textsatz-Modul einen Knopf sp-<sprache> in #sp-schalter (Kopf und Fuß), #sp-en steht dort weiter, wenn das Modul da ist"
     },
     {
       "kennung": "ein-anfrage",
@@ -1015,6 +1001,21 @@
           "alle": [
             "#start-weitere > summary",
             "#start-module"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "start-uebernahme",
+      "art": "knopf",
+      "beschriftung": "Signiertes Modul übernehmen",
+      "fundort_alt": "raum-start",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Start: Module",
+        "weg": {
+          "alle": [
+            "#start-uebernahme"
           ]
         }
       }
@@ -3026,6 +3027,21 @@
       }
     },
     {
+      "kennung": "wm-entwurf-datei",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#wm-entwurf-datei"
+          ]
+        }
+      }
+    },
+    {
       "kennung": "wm-erzeugen",
       "art": "knopf",
       "beschriftung": "Modul erzeugen",
@@ -3135,33 +3151,42 @@
       "art": "feld",
       "beschriftung": "",
       "fundort_alt": "dlg-module",
-      "zustand": "gemessen",
-      "neuer_platz": {
-        "ort": "Weitere Bausteinarten (unverändert)",
-        "weg": {
-          "alle": [
-            "#lm-datenschema"
-          ]
-        }
-      }
+      "zustand": "entfällt mit Befund",
+      "befund": "Posten G (30.11.2026, Oberflächentexte sachlich und konventionsgerecht): die JSON-Felder des Logikmoduls entfallen; Abschnitte entstehen aus Bausteinen (lm-abschnitte-liste), ein Entwurf kommt als Datei (lm-entwurf-datei)"
     },
     {
       "kennung": "lm-abschnitte",
       "art": "feld",
       "beschriftung": "",
       "fundort_alt": "dlg-module",
+      "zustand": "entfällt mit Befund",
+      "befund": "Posten G (30.11.2026, Oberflächentexte sachlich und konventionsgerecht): die JSON-Felder des Logikmoduls entfallen; Abschnitte entstehen aus Bausteinen (lm-abschnitte-liste), ein Entwurf kommt als Datei (lm-entwurf-datei)"
+    },
+    {
+      "kennung": "lm-dokausgabe",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "entfällt mit Befund",
+      "befund": "Posten G (30.11.2026, Oberflächentexte sachlich und konventionsgerecht): die JSON-Felder des Logikmoduls entfallen; Abschnitte entstehen aus Bausteinen (lm-abschnitte-liste), ein Entwurf kommt als Datei (lm-entwurf-datei)"
+    },
+    {
+      "kennung": "lm-abschnitt-hinzu",
+      "art": "knopf",
+      "beschriftung": "+ Abschnitt hinzufügen",
+      "fundort_alt": "dlg-module",
       "zustand": "gemessen",
       "neuer_platz": {
         "ort": "Weitere Bausteinarten (unverändert)",
         "weg": {
           "alle": [
-            "#lm-abschnitte"
+            "#lm-abschnitt-hinzu"
           ]
         }
       }
     },
     {
-      "kennung": "lm-dokausgabe",
+      "kennung": "lm-ueberschrift",
       "art": "feld",
       "beschriftung": "",
       "fundort_alt": "dlg-module",
@@ -3170,7 +3195,37 @@
         "ort": "Weitere Bausteinarten (unverändert)",
         "weg": {
           "alle": [
-            "#lm-dokausgabe"
+            "#lm-ueberschrift"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "lm-entwurf-datei",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#lm-entwurf-datei"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "lm-entwurf-entfernen",
+      "art": "knopf",
+      "beschriftung": "Datei entfernen",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#lm-entwurf-entfernen"
           ]
         }
       }
@@ -3276,6 +3331,21 @@
         "weg": {
           "alle": [
             "#rr-zeile-hinzu"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "rr-entwurf-datei",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#rr-entwurf-datei"
           ]
         }
       }
@@ -3826,6 +3896,156 @@
       "fundort_alt": "raum-assistent",
       "zustand": "entfällt mit Befund",
       "befund": "STUDIO-EINE-FLAECHE: Schrittwechsel und Ebenenwechsel entfallen, alles liegt auf einer Arbeitsfläche"
+    },
+    {
+      "kennung": "dlg-uebernahme button[data-zu=\"dlg-uebernahme\"]",
+      "art": "knopf",
+      "beschriftung": "×",
+      "fundort_alt": "dlg-uebernahme",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Signiertes Modul übernehmen",
+        "weg": {
+          "alle": [
+            "#dlg-uebernahme button[data-zu=\"dlg-uebernahme\"]"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "ub-waehlen",
+      "art": "knopf",
+      "beschriftung": "Dateien wählen",
+      "fundort_alt": "dlg-uebernahme",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Signiertes Modul übernehmen",
+        "weg": {
+          "alle": [
+            "#ub-waehlen"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "ub-dateien",
+      "art": "feld",
+      "beschriftung": "Dateien",
+      "fundort_alt": "dlg-uebernahme",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Signiertes Modul übernehmen",
+        "weg": {
+          "alle": [
+            "#ub-dateien"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "ub-bearbeiten",
+      "art": "knopf",
+      "beschriftung": "Modul bearbeiten",
+      "fundort_alt": "dlg-uebernahme",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Signiertes Modul übernehmen",
+        "weg": {
+          "alle": [
+            "#ub-bearbeiten"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "ub-erneut",
+      "art": "knopf",
+      "beschriftung": "Erneut einreichen",
+      "fundort_alt": "dlg-uebernahme",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Signiertes Modul übernehmen",
+        "weg": {
+          "alle": [
+            "#ub-erneut"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "ub-weiter",
+      "art": "knopf",
+      "beschriftung": "Weiter",
+      "fundort_alt": "dlg-uebernahme",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Signiertes Modul übernehmen",
+        "weg": {
+          "alle": [
+            "#ub-weiter"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "ub-modul-speichern",
+      "art": "knopf",
+      "beschriftung": "Signiertes Modul speichern",
+      "fundort_alt": "dlg-uebernahme",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Signiertes Modul übernehmen",
+        "weg": {
+          "alle": [
+            "#ub-modul-speichern"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "ub-zert-pdf",
+      "art": "knopf",
+      "beschriftung": "Zertifikat als PDF",
+      "fundort_alt": "dlg-uebernahme",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Signiertes Modul übernehmen",
+        "weg": {
+          "alle": [
+            "#ub-zert-pdf"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "ub-qr",
+      "art": "knopf",
+      "beschriftung": "QR-Code (Prüfdaten)",
+      "fundort_alt": "dlg-uebernahme",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Signiertes Modul übernehmen",
+        "weg": {
+          "alle": [
+            "#ub-qr"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "ub-zurueck",
+      "art": "knopf",
+      "beschriftung": "Andere Datei wählen",
+      "fundort_alt": "dlg-uebernahme",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Signiertes Modul übernehmen",
+        "weg": {
+          "alle": [
+            "#ub-zurueck"
+          ]
+        }
+      }
     }
   ]
 }

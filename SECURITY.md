@@ -37,7 +37,7 @@ Die Authentizität des Trust-Authority-Schlüssels kann an mehreren, voneinander
 
 ### 2.1 Repository
 
-Diese `SECURITY.md` trägt den Fingerprint (Abschnitt 1). Wer ihn gegen den in der Vivodepot-Datei eingebetteten Schlüssel hält, prüft beide gegeneinander. Jeder Stand im öffentlichen Repository trägt den annotierten Tag `v1.0.<Fassung>`. Tags ab v1.0.857 sind SSH-signiert, ältere nicht. Welche ausgelieferte Datei zu welcher Fassung gehört, belegt ihr SHA-256 in Abschnitt 8.
+Diese `SECURITY.md` trägt den Fingerprint (Abschnitt 1). Wer ihn gegen den in der Vivodepot-Datei eingebetteten Schlüssel hält, prüft beide gegeneinander. Seit v1.0.1053 trägt jede veröffentlichte Fassung im öffentlichen Repository den annotierten Tag `v1.0.<Fassung>`; von den älteren Fassungen haben nicht alle einen (Abgleich: `git tag` gegen die Abschnitte im `CHANGELOG.md`). Jeder Tag ab v1.0.857 ist SSH-signiert, ältere nicht. Welche ausgelieferte Datei zu welcher Fassung gehört, belegt ihr SHA-256 in Abschnitt 8.
 
 Den Schlüssel, gegen den die Signatur geprüft wird, veröffentlicht Vivodepot unter
 `https://vivodepot.de/.well-known/vivodepot-allowed-signers`; in diesem Repository liegt er nicht. Sein Fingerabdruck ist
@@ -62,7 +62,7 @@ Wie Fassungen erscheinen und wie lange sie unterstützt werden, steht in [`docs/
 
 ### 2.2 Prüfsummen je Fassung
 
-Die Prüfsummen jeder ausgelieferten Fassung stehen in [Abschnitt 8](#8--fingerabdruck-je-fassung) dieser Datei. Ein heruntergeladenes Produkt prüft man gegen seine Zeile dort.
+Die Prüfsummen der ausgelieferten Fassungen stehen in [Abschnitt 8](#8--fingerabdruck-je-fassung) dieser Datei, vollständig seit v1.0.1047; einzelnen älteren Fassungen fehlen die Zeilen. Ein heruntergeladenes Produkt prüft man gegen seine Zeile dort.
 Aus dem Quelltext nachrechnen lässt sich die Zeile „kern“, die gemeinsame Programmdatei der Fassung (ab v937, für v933 nachgetragen); der Prüfweg steht in [Abschnitt 8](#8--fingerabdruck-je-fassung).
 Nachgerechnet wird am öffentlichen Tag der Fassung; nicht jede ausgelieferte Fassung hat einen.
 Die Produkte selbst lassen sich aus dem öffentlichen Repository nicht byte-gleich nachbauen: Vivodepots eigene Vorlagen gehören nicht dazu, der Bau setzt erfundene Ersatzvorlagen ein ([`DEVELOPING.md`](DEVELOPING.md), „The scaffold and the product“).
@@ -147,9 +147,9 @@ Diese `SECURITY.md` ist die strukturelle Vorbereitung der CRA-Schwachstellen-Ann
 (CRA Art. 13 ff.) — der Meldeprozess selbst steht in einem internen Runbook, nicht hier.
 
 Die SBOM (`vivodepot.sbom.cdx.json`, CycloneDX-Format) ist bereits CRA-vorbereitet und wird bei
-jedem Release aktualisiert. Sie nennt auch Träger einer Komponente, die nicht im öffentlichen
-Repository liegen (Eigenschaft `vivodepot:zusaetzlicher-traeger`, heute das Studio mit seiner Kopie
-der QR-Bibliothek).
+jedem Release aktualisiert. Sie nennt auch weitere Träger einer Komponente (Eigenschaft
+`vivodepot:zusaetzlicher-traeger`, heute das Studio mit seiner byte-gleichen Kopie der
+QR-Bibliothek).
 
 **Unterstützungszeitraum.** Jede Fassung von Vivodepot erhält mindestens fünf Jahre
 Sicherheitsaktualisierungen ab dem Tag, an dem sie herauskommt; jede Aktualisierung bleibt danach
@@ -302,6 +302,16 @@ die dort Fassung, Rolle und Prüfweg nennt. Nachrechnen (macOS/Linux) am öffent
 
 | Fassung | Datum | Produkt | SHA-256 |
 |---|---|---|---|
+| v1077 | 2026-12-03 | kern | `8ea25fea683e5bad910a442029b59cb1bb475d30e50d096d520cefc75ab48698` |
+| v1077 | 2026-12-03 | privat-de | `7f7b3c9f479af93987ef57e7b813e404ba152fae038d622a0aa3e7b4ff718652` |
+| v1077 | 2026-12-03 | privat-en | `a7635dc6c72d59acbda122529e93842cb4f744542fcf0d436fff91268aec12a2` |
+| v1077 | 2026-12-03 | pro-de | `675ef8eca775e58ab394e91ddebe93e19a0f03b2a96808537c85c96a78dc97f6` |
+| v1077 | 2026-12-03 | pro-en | `3312fbc7d68da43d6d59dc66618d1807ae39bb516a9317a3df39f675b931d45e` |
+| v1077 | 2026-12-03 | pro-de-kanzlei | `7aa04554a6be27c8011c102a3e8a0e0420a857a215b3b7a3be3a5ba6e408cc89` |
+| v1077 | 2026-12-03 | pro-en-kanzlei | `58a1b0963fc03458afba6c69a38fc909d75b0308c1eee89b8fd0f7aeb41a5de2` |
+| v1077 | 2026-12-03 | pro-de-steuerberatung | `3593bc4f4e7bd662cf6723507227a949a233c1865be32d16b75f8988f0cd5f10` |
+| v1077 | 2026-12-03 | pro-en-steuerberatung | `1eac8d4e824c30a72bdd174a7dda1cf45e22f3d88476ce5ec0c1c3d6e2df5a9d` |
+| v1077 | 2026-12-03 | service-worker | `53eb87a79d60e49d94bc24e9e55e1ff4f4b733e6c6b71e5654cf6291af7b8e2c` |
 | v1074 | 2026-11-27 | kern | `b7bc0087ea809d2fe63223b095024eb8ff7fed63b69cc70859bbfbddd390be47` |
 | v1074 | 2026-11-27 | privat-de | `f91b594f40cbe5563230c78456d649f5205675eedc587754c5497840acd4b9cc` |
 | v1074 | 2026-11-27 | privat-en | `d79ea73a6f83a60a0a26de2c1e0a31b822765a18b054cd0c9139a0fe1cdd35ab` |

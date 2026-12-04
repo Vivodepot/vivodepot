@@ -77,7 +77,9 @@ async function rundweg(bauen) {
   const f = await bauen();
   const ds = V.anfrageAntwortDatensatz(f.a, { sensibel: false });
   const jwe = await V.antwortVerschluesseln(ds, f.a, f.opt);
-  const q = V.antwortQrTeile(jwe, { maxNutzlast: 300 });   // kleinere Teile, damit auch eine kurze JWE mehrteilig wird
+  // Kleinere Teile, damit auch eine kurze JWE mehrteilig wird: vier Teile, gleich wie groß die Antwort ist (seit S-6a trägt sie die
+  // QuestionnaireResponse als Zieldatei mit und wächst; eine feste Teilgröße liefe dann über die Grenze der Serie).
+  const q = V.antwortQrTeile(jwe, { maxNutzlast: Math.ceil(jwe.length / 4) });
   assert.ok(q.anzahl >= 2, 'mehrteilig: ' + q.anzahl);
   assert.equal(q.ueberGrenze, false);
   const gelesen = bilderLesen(V.qrTeileBilderHTML(q.teile, 'Hinweis'));

@@ -3,7 +3,7 @@
 /* studio-ausgabewege-pruefen.js — jeder Ausgabeweg des Studios gibt im anwendbaren Standard und als PDF aus, oder er steht als
    Lücke in der Grundlinie (12.11.2026, Studio-Schritt 5: die Vorlage als FHIR-R4-Questionnaire und als PDF).
 
-   Ein Ausgabeweg ist eine Funktion in vivodepot-studio.html, die blobDownload aufruft. Die Grundlinie
+   Ein Ausgabeweg ist eine Funktion in vivodepot-studio.html, die blobDownload oder eine Hülle darum (HUELLEN) aufruft. Die Grundlinie
    (tools/studio-ausgabewege-grundlinie.json) führt
      · `geschlossen`: Wege mit Standard und PDF; je Weg die Aufrufe, die sein Rumpf tragen muss (`ruft`);
      · `luecken`: Wege ohne Standard oder ohne PDF, je mit Grund. Die Liste sinkt nur: ein neuer Weg, der weder geschlossen
@@ -37,10 +37,17 @@ function rumpf(quelle, name) {
   return rest.slice(0, naechste ? naechste.index : rest.length);
 }
 
-/* Alle Ausgabewege: Funktionsname → Zahl der blobDownload-Aufrufe darin. Die Deklaration von blobDownload zählt nicht. */
+/* Hüllen um blobDownload (29.11.2026, fe52dfd14: die Module gehen als Antragsdatei über modulAntragAusgeben hinaus). Ein Aufruf
+   einer Hülle zählt beim Aufrufer wie ein blobDownload. Sonst verschwänden die Wege der Module aus der Messung: die geschlossenen
+   hießen „gibt nichts aus“, die Lücken „gibt es nicht mehr“. Der blobDownload im Rumpf der Hülle bleibt ein eigener Weg und steht
+   wie jeder andere geschlossen oder als Lücke in der Grundlinie (modulAntragAusgeben: Lücke, Antragsdatei ohne PDF). */
+const HUELLEN = ['modulAntragAusgeben'];
+
+/* Alle Ausgabewege: Funktionsname → Zahl der blobDownload- und Hüllen-Aufrufe darin. Deklarationen zählen nicht. */
 function wegeMessen(quelle) {
   const wege = {};
-  for (const m of quelle.matchAll(/\bblobDownload\(/g)) {
+  const re = new RegExp('\\b(?:blobDownload|' + HUELLEN.join('|') + ')\\(', 'g');
+  for (const m of quelle.matchAll(re)) {
     if (/function\s+$/.test(quelle.slice(Math.max(0, m.index - 12), m.index))) continue;
     const name = umgebendeFunktion(quelle, m.index) || '(oberste Ebene)';
     wege[name] = (wege[name] || 0) + 1;
@@ -83,4 +90,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { wegeMessen, pruefen, rumpf, umgebendeFunktion, STUDIO, GRUNDLINIE };
+module.exports = { wegeMessen, pruefen, rumpf, umgebendeFunktion, HUELLEN, STUDIO, GRUNDLINIE };

@@ -17,7 +17,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { webcrypto } = require('node:crypto');
 const { mitSperre } = require('../../tools/lib/netz-sperre.js');
-const { oeffneApp, depotAnlegen, inLeisteKlicken } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, inLeisteKlicken } = require('./helpers');
 const { ladeGenerator, GEN_PATH } = require('../load-generator.js');
 
 /* Eine Anfrage, wie das Studio sie baut: signiert, kompakt, als Link mit #anfrage=. */

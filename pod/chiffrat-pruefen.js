@@ -41,11 +41,12 @@
     'PBES2-HS512+A256KW': ['alg', 'typ', 'cty', 'enc', 'kennung', 'p2s', 'p2c', 'pad']
   };
   /* Größengrenze je Art, abgeleitet aus dem, was der Kern selbst höchstens erzeugt (Sec 16.10.), plus Rand:
-     - link:  ein Mappe-Eintrag höchstens MAPPE_MAX_BYTES = 5 MB, als JWE in base64url etwa 6,7 MB → 8 MB.
+     - link:  ein Link trägt höchstens SHL_MAPPE_MAX_BYTES = 5 MB (eigene Grenze des Link-Wegs seit 14.11.2026; die Ablage in der
+              Mappe kennt keine Grenze je Datei mehr), als JWE in base64url etwa 6,7 MB → 8 MB.
      - eigen: Mappe höchstens MAPPE_GESAMT_HARTE_GRENZE_BYTES = 200 MB, der Umschlag verdoppelt (Kommentar dort) → 400 MB;
               Rand bis 450 MB, unter dem gemessenen Kipppunkt der Zeichenkette (etwa 510 MB, ebenda).
      - stelle: Antwort-JWE (nur freigegebene Felder) oder Ausschnitt-Datei; ein Ausschnitt ist höchstens eine Depot-Datei → wie eigen.
-     Weg: grep -n "MAPPE_MAX_BYTES =\|MAPPE_GESAMT_HARTE_GRENZE_BYTES =" vivodepot.html */
+     Weg: grep -n "SHL_MAPPE_MAX_BYTES =\|MAPPE_GESAMT_HARTE_GRENZE_BYTES =" vivodepot.html */
   var MB = 1024 * 1024;
   // verzeichnis: eine Liste von Adressen und Zeitpunkten, im Kern auf VERZEICHNIS_MAX_EINTRAEGE begrenzt → 1 MB.
   var GRENZE = { link: 8 * MB, stelle: 450 * MB, eigen: 450 * MB, verzeichnis: 1 * MB };

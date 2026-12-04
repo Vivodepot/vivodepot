@@ -5,13 +5,31 @@
   "quellSprache": "en",
   "kuerzel": "LOINC",
   "anzeigeNameEigen": true,
-  "quelleBegriffe": "LOINC Long Common Name, loinc.org/<code>, abgerufen 27.09.2026 (alle Active); die fünf Codes der NFD-Lücken (10162-6, 104605-1, 82810-3, 11778-8, LA15173-0) über tx.fhir.org $lookup (display = Long Common Name bzw. Answer String), abgerufen 29.09.2026",
+  "quelleBegriffe": "LOINC Long Common Name, loinc.org/<code>, abgerufen 27.09.2026 (alle Active); die fünf Codes der NFD-Lücken (10162-6, 104605-1, 82810-3, 11778-8, LA15173-0) über tx.fhir.org $lookup (display = Long Common Name bzw. Answer String), abgerufen 29.09.2026; die drei Codes der Vorsorge-Instrumente (86533-7, 64298-3, 75320-2) über tx.fhir.org $lookup (display, LOINC 2.83, STATUS ACTIVE), abgerufen 30.11.2026",
   "lizenzWortlaut": "LOINC_short_license.txt",
   "lizenzSichtbar": true,
   "lizenz": "This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.",
   "status": "seed",
   "hinweis": "Sample/Seed, häufige Observation-/Sektions-Codes; erweiterbar",
   "daten": [
+    {
+      "code": "86533-7",
+      "quellBegriff": "Patient Living Will",
+      "anzeigeName": "Patientenverfügung",
+      "kategorie": "IPS-Vorsorge-Instrument"
+    },
+    {
+      "code": "64298-3",
+      "quellBegriff": "Power of Attorney",
+      "anzeigeName": "Vorsorgevollmacht",
+      "kategorie": "IPS-Vorsorge-Instrument"
+    },
+    {
+      "code": "75320-2",
+      "quellBegriff": "Advance directive",
+      "anzeigeName": "Vorsorge allgemein",
+      "kategorie": "IPS-Vorsorge-Instrument"
+    },
     {
       "code": "48765-2",
       "quellBegriff": "Allergies and adverse reactions Document",

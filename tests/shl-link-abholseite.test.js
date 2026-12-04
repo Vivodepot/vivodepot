@@ -31,7 +31,7 @@ async function dialogFahren() {
       querySelectorAll: () => [],
     };
   };
-  const teile = { jwe: 'a.b.c.d.e', key: 'k'.repeat(43), label: 'Probe', exp: Math.floor(Date.UTC(2026, 10, 30) / 1000), weg: 'direkt' };
+  const teile = { jwe: 'a.b.c.d.e', key: 'k'.repeat(43), label: 'Probe', exp: Math.floor(Date.now() / 1000) + 7 * 24 * 3600   /* relativ zu heute: ein festes Datum lief am 30.11.2026 ab, shlLinkLesen meldet dann „abgelaufen“ */, weg: 'direkt' };
   V._shlDialogZeigen(teile, { titel: 'T', gueltigBis: V.STRINGS.shlGueltigBis, vorHTML: '' });
   els.url.value = ABLAGE;
   els.bauen.onclick();

@@ -19,6 +19,9 @@
                                       2026-07-02 leicht vertieft (von #5C7548): die frosted Chrome-Pillen/Knöpfe hellen die
                                       Fläche über einen weißen Schleier auf; erst dieses tiefere Grün hält weiße Chrome-Schrift
                                       auch auf der aufgehellten Pillen-Fläche über WCAG-AA 4,5:1 (axe, E2E 07-axe). */
+  /* Marke: Verlaufsfarben des Logos (Gold und Grün), je Erscheinungsbild hier gesetzt; das Logo liest sie über .logo-v* (28.11.2026). */
+  --logo-gold-1: #AE9363; --logo-gold-2: #F7E3A3; --logo-gold-3: #9A7B46;
+  --logo-gruen-1: #696E4A; --logo-gruen-2: #45593F; --logo-gruen-3: #234731;
   --salbei-mid: #7B9A6A;    /* Interaktiv (Buttons-Hover/Links/aktiv/Akzent-Icons) — Logo-Mittel-Grün.
                                 KORREKTUR 05.08.2026: dieser Kommentar behauptete bis heute „AA-Text auf
                                 Weiß (7,63:1)" — nachgerechnet (Kontrast-Probe Salbei) ergibt
@@ -29,6 +32,7 @@
                                 unverändert — Entscheidung (Nachdunkeln/Text auf --salbei-dunkel/Rolle auf
                                 Nicht-Text begrenzen) steht als Produktentscheidung aus. */
   --salbei-light: #eaefe3;  /* helle Grün-Tönung aus dem Schild: Hover/aktive Flächen, weiche Füllungen */
+  --salbei-rand: #cfdbc2;   /* Rand der Salbei-Flächen (Hinweisbox), Dummy 13.11.2026 --salbei-mittel */
   --gold: #8a6d3a;          /* UI bleibt GOLD-FREI → frühere Gold-Akzente fallen in das Logo-Mittel-Grün */
   --gold-soft: #fbf1e2;     /* weiche neutral-grüne Fläche (kein Gold im UI) */
   --cream: #f7f6f2;         /* „Putz": warmes Fast-Weiß als Seitenfläche */
@@ -52,6 +56,7 @@
      auf gold-soft-Grund wäre im Angehörigen-Vollbild unsichtbar geworden, wenn beide dieselbe
      Fläche trügen — genau der Fund, den dieser Zug beheben soll. */
   --flaeche-warnung: var(--gold-soft);
+  --warten-text: #8a5216;   /* Schrift auf --flaeche-warnung (Status „wartet“, „angekündigt“), Dummy --gelb, abgedunkelt auf 5,7:1 */
   --flaeche-hinweis: var(--salbei-light);
   --flaeche-hover: color-mix(in srgb, var(--ink) 6%, var(--cream));
   --flaeche-neutral: #f0efe9;
@@ -336,7 +341,7 @@ html.high-contrast {
   --line: #000000; --cream: #ffffff; --white: #ffffff; --papier-bereich: var(--cream); --flaeche-neutral: var(--cream);
   /* Strang 3 Commit D — Salbei-Familie HC (hue-gleich zu Hell, deutlich kontrastreicher,
      weiß-auf-Fläche bzw. auf-#fff jeweils ≥7:1 AAA). NEU, zur Freigabe. */
-  --salbei-dunkel: #4a5f3a; --salbei-mid: #576d4a; --salbei-light: #e9f0e3;
+  --salbei-dunkel: #4a5f3a; --salbei-mid: #576d4a; --salbei-light: #e9f0e3; --salbei-rand: #576d4a; --warten-text: #5a3a00;
   /* Sub-Depot-Palette (Palettentausch 04.08.2026): KEINE HC-spezifische Übersteuerung
      mehr nötig — gerechnet erreichen dieselben Hex-Werte + derselbe dunkle Text die
      Kriterien auch hier (Salbei-dunkel HC #4a5f3a liegt nah an Hell #4F6539), s. Palette-
@@ -353,9 +358,9 @@ html.dark-mode {
   --notfall-flaeche: #2b1a17; --notfall-schrift: #ff9d8f; --fehler-flaeche: #3a1d1a; --feld-fehler-schrift: #ff9a7a;
   --link: #8eab77; --btn-sek-hover: #26301f;
   --cream: #151719; --white: #1e2023; --papier-bereich: var(--cream); --flaeche-neutral: var(--cream);
-  --ink: #e9ede7; --ink2: #b9c3b9; --ink3: #98a498;   /* 4,66:1 auf der Karte mit Eintragen-Fläche (Weiß 10 %), vorher 4,43 */
+  --ink: #f0f3ee; --ink2: #b9c3b9; --ink3: #98a498;   /* Nacht-Tinte #f0f3ee (Entscheid 01.12.2026, Variante b am Bild): Platzhalter auf der Karte über 4,5:1 */
   /* Strang 3 Commit D — Salbei-Nacht-Tönung (hue-gleich, dunkle Füllfläche). NEU, zur Freigabe. */
-  --line: #3a3d41; --salbei-light: #26292c; --gold-soft: #2a2418;
+  --line: #3a3d41; --salbei-light: #26292c; --salbei-rand: #3c4a35; --warten-text: #e0b878; --gold-soft: #2a2418;
   --line-feiner: #2f3236;   /* nachts dunkel: als Hover-Fläche trägt sie --ink3 mit 4,97:1; hell (#e2eada) fiel die Schrift auf 1,04:1 */
   /* Sub-Depot-Palette (Palettentausch 04.08.2026): KEINE Nacht-spezifische Übersteuerung
      mehr nötig — gerechnet erreichen dieselben Hex-Werte + derselbe dunkle Text die

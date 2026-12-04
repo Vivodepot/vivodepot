@@ -32,6 +32,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const H = require('./helfer/modul-signiert-einlassen');
 
 function kern() { return ladeKern().V; }
 
@@ -43,7 +44,9 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 });
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-08-28T09:00:00Z';
-const OPTS = Object.freeze({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+/* Einlass nur signiert (29.11.2026): eine Kette direkt unter dem Anker gilt als extern-ungeprüft. Bündel und opts kommen darum
+   aus dem Proben-Helfer, mit Zwischenstufe und Vermerk der Proben-Signierstelle. */
+const OPTS_P = H.probeOpts({ jetzt: JETZT });
 
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -61,10 +64,7 @@ async function signieren(V, payload, privJwk) {
   return V._signJWS(payload, key, {});
 }
 async function signiertesBuendel(V, modul) {
-  const anbieter = await wegwerfKeypair();
-  const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/cross-buendel-probe', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
-  const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  return { providerCredentialJws, modulSignaturJws };
+  return (await H.signiertesBuendel(V, modul, { anbieterId: 'institution/cross-buendel-probe', jetzt: JETZT })).bundle;
 }
 
 const BEREICH_BUENDEL = {
@@ -86,7 +86,7 @@ test('[U2-ADR-253·Teil 4·Rot-Beweis] ein Assistent, dessen Ziel ein Bereich im
   const alteSchleife = async (buendelListe) => {
     const ziel = V.vorDepotKonfigurationLeer();
     for (const b of buendelListe) {
-      try { await V.modulEinlassenGeprueft(JSON.stringify(b), ziel, OPTS); } catch (e) { /* */ }
+      try { await V.modulEinlassenGeprueft(JSON.stringify(b), ziel, await OPTS_P); } catch (e) { /* */ }
     }
     return ziel;
   };
@@ -103,7 +103,7 @@ test('[U2-ADR-253·Teil 4] Weg C: derselbe Assistent landet jetzt, unabhängig v
   ]) {
     const buendel = [];
     for (const m of reihenfolge) buendel.push(await signiertesBuendel(V, m));
-    const ziel = await V.vorDepotKonfigurationAnwenden(buendel, null, OPTS);
+    const ziel = await V.vorDepotKonfigurationAnwenden(buendel, null, await OPTS_P);
     assert.equal(ziel.bereichsModule.length, 1, 'der Bereich landet');
     assert.equal(ziel.wizardsModule.length, 1,
       'der Assistent landet jetzt auch, obwohl sein Ziel nur im selben Stapel existiert — Datei-Reihenfolge: '
@@ -123,7 +123,7 @@ test('[U2-ADR-253·Teil 4·gruppenintern, dokumentiert] ein Assistent kann heute
     wizards: { 'x-zeigt-auf-anderen-wizard': { titel: 'Probe', ziel: { sektor: 'x-cross-buendel-wizard' },
       schritte: [{ feld: { id: 'x_feld', typ: 'text' }, frage: 'Frage?' }] } },
   });
-  const ziel = await V.vorDepotKonfigurationAnwenden([buendel], null, OPTS);
+  const ziel = await V.vorDepotKonfigurationAnwenden([buendel], null, await OPTS_P);
   assert.equal(ziel.wizardsModule.length, 0,
     'ein Assistent, dessen Ziel die ID eines ANDEREN Assistenten ist, wird verworfen — Wizard→Wizard ist heute strukturell nicht auflösbar. '
     + 'Bekommt die Ziel-Prüfung künftig eine wizard-eigene Registry (z. B. „ein Assistent nach dem anderen"), muss diese Probe rot werden und '

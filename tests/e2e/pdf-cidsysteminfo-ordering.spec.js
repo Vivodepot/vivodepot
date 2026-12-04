@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 function popplerStderr(pdfText) {
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'pdf-ordering-'));
@@ -34,7 +34,11 @@ test('[PDF·Ordering] ein Kern-PDF mit Inter trägt /Ordering (Identity), popple
   await page.waitForSelector('[data-anlass="arzt"]', { state: 'visible' });
   await page.click('[data-anlass="arzt"]');
   await page.waitForSelector('#b-pdf', { state: 'visible' });
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#b-pdf')]);
+  // Das Situationsblatt trägt die Datenfassung (Maschine, PDF, QR): zwischen Klick und Datei steht die Einbett-Frage; „Zum Aufbewahren“ (#m-ok).
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    (async () => { await page.click('#b-pdf'); await page.waitForSelector('[data-pdf-zweck]', { state: 'visible' }); await page.click('#m-ok'); })(),
+  ]);
   const pdf = fs.readFileSync(await download.path()).toString('latin1');
   expect(pdf).toMatch(/\/Subtype \/CIDFontType2/);
   expect(pdf).toMatch(/\/Registry \(Adobe\)\s*\/Ordering \(Identity\)/);

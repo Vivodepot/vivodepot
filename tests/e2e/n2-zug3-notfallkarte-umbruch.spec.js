@@ -10,7 +10,7 @@
    `zeichneSituationPdf` es bereits tut.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 test('Notfallkarte: eine lange Datenmenge bricht auf eine zweite Seite um, statt den Fuß zu überschreiben', async ({ page }) => {
   await oeffneApp(page);

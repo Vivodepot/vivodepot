@@ -4,7 +4,7 @@
 eine Handänderung geht beim nächsten Lauf verloren. Der Architektur-/Migrationsabschnitt unten
 kommt unverändert aus einem Rahmentext, der mit dem Erzeuger gepflegt wird.
 
-Erzeugt aus der veröffentlichten Fassung v1074.
+Erzeugt aus der veröffentlichten Fassung v1077.
 
 ---
 
@@ -14,7 +14,7 @@ Vivodepot besteht aus drei Schichten, die ein **Rezept** zu einem ausgelieferten
 zusammensetzt:
 
 **Gerüst.** Die Kern-Anwendung (`vivodepot.html`) — Layout, Verschlüsselung, Export-/
-Import-Formate, die 14 Lebensbereiche einer Bürgerin. Läuft offline,
+Import-Formate, die Lebensbereiche einer Bürgerin (Liste: `bereiche/bereiche.json`). Läuft offline,
 ohne Server, eine einzige Datei.
 
 **Module.** Signierte, andockbare Bausteine, die der Kern zur Laufzeit oder beim
@@ -84,11 +84,11 @@ Vorlage darin wie in der App.
 
 ## Zahlen
 
-- E2E: 1094 (gezählt, nicht ausgeführt) · Wächter-Register: 164
-- Schema-Version: 103 · SCHALEN_STAND: v1074 · Build-Version: v1.0
-- ADR-Register: 459 Einträge
+- E2E: 1198 (gezählt, nicht ausgeführt) · Wächter-Register: 166
+- Schema-Version: 109 · SCHALEN_STAND: v1077 · Build-Version: v1.0
+- ADR-Register: 463 Einträge
 
-Quelle: `docs/faktenbasis.md`, erzeugt 2026-11-26, Fassung v1074. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
+Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-03, Fassung v1077. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
 
 ---
 
@@ -133,7 +133,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-11-26, Fassung v1074. Diese Zahlen v
 
 ## Unterordner von `docs/`
 
-- `docs/adr/` — 496 Datei(en), siehe [`docs/adr/README.md`](docs/adr/README.md)
+- `docs/adr/` — 500 Datei(en), siehe [`docs/adr/README.md`](docs/adr/README.md)
 - `docs/angehoerigen-vorlage-modul/` — 1 Datei(en)
 - `docs/bedingungskatalog-modul/` — 1 Datei(en)
 - `docs/bereich-modul/` — 1 Datei(en)
@@ -153,9 +153,9 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-11-26, Fassung v1074. Diese Zahlen v
 - `docs/logik-modul/` — 1 Datei(en)
 - `docs/lokales-modell-modul/` — 1 Datei(en)
 - `docs/modules/` — 18 Datei(en), auch in Unterordnern, siehe [`docs/modules/README.md`](docs/modules/README.md)
-- `docs/pruefregeln/` — 3 Datei(en)
+- `docs/pruefregeln/` — 6 Datei(en)
 - `docs/rechtsraum-modul/` — 1 Datei(en)
-- `docs/release-notes/` — 5 Datei(en)
+- `docs/release-notes/` — 6 Datei(en)
 - `docs/screenshots/` — 3 Datei(en)
 - `docs/security/` — 1 Datei(en)
 - `docs/situation-modul/` — 1 Datei(en)

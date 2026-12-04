@@ -7,7 +7,7 @@
    der ECHTE, vom Browser berechnete Farbwert (getComputedStyle), nicht der
    Quelltext — ein Fund, der reines Regex-Lesen der CSS-Quelle nicht zeigen kann. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 const PW = 'e2e-passwort-123';
 

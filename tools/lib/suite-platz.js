@@ -62,7 +62,7 @@
 
    PLATZART AIR (04.10.2026). Ein Lauf auf einem entfernten Prüfrechner (ein Commit, der dort statt hier geprüft wird)
    belegt hier keinen Suite-Platz, aber einen AIR-PLATZ: Unterverzeichnis `air/` desselben
-   Verzeichnisses, `VD_AIR_PLAETZE` (Vorgabe 1) — der Prüfrechner fährt einen Lauf zur Zeit. Wer warten muss, zieht ein Ticket in
+   Verzeichnisses, `VD_AIR_PLAETZE` (Vorgabe 2 seit 02.12.2026: zwei Airs, je einer ein Lauf zur Zeit; vorher 1). Wer warten muss, zieht ein Ticket in
    `air/tickets/` wie oben. `--anzeigen` nennt beide Arten getrennt.
 
    AIR-PLATZ ALS DRITTER PLATZ (16.10.2026). Bis hierher galt „ein Platz je Sitzung über beide Arten“: hielt eine Sitzung
@@ -183,7 +183,7 @@ function lastAbwarten({ env = process.env, grenze = lastGrenze(env), last = () =
 function airVerzeichnis(dir) { return path.join(dir, 'air'); }
 function anzahlAir(env = process.env) {
   const n = Number(env.VD_AIR_PLAETZE);
-  return Number.isInteger(n) && n >= 1 ? n : 1;
+  return Number.isInteger(n) && n >= 1 ? n : 2;
 }
 function gleicheSitzung(e, cwd, host = os.hostname()) {
   return !!e && (e.host === undefined || e.host === host) && echterPfad(e.cwd || '') === echterPfad(cwd);
@@ -728,13 +728,13 @@ function platzVergeben(opts) {
 }
 
 /** Der atomare Teil: den ersten freien Platz atomar anlegen (atomarAnlegen), tote Halter einmal räumen. */
-function platzNehmen({ name, pid, dir, n, cwd, schlange, reihe = null, reiheHinweis = null }) {
+function platzNehmen({ name, pid, dir, n, cwd, schlange, reihe = null, reiheHinweis = null, zweig = null }) {
   const zusatz = { ...(reihe ? { reihe } : {}), ...(reiheHinweis ? { reiheHinweis } : {}) };
   const geraeumt = [];
   for (let k = 1; k <= n; k++) {
     const pfad = platzPfad(dir, k);
     for (let versuch = 0; versuch < 2; versuch++) {
-      const eintrag = { pid, name, cwd, host: os.hostname(), gestartetAm: new Date().toISOString() };
+      const eintrag = { pid, name, cwd, host: os.hostname(), gestartetAm: new Date().toISOString(), ...(zweig ? { zweig } : {}) };
       if (!atomarAnlegen(pfad, JSON.stringify(eintrag))) {
         const inhalt = lesen(pfad);
         if (inhalt && prozessLebt(inhalt.pid)) break;          // lebend belegt: nächster Platz
@@ -795,14 +795,16 @@ function platzHolenMitWarten(opts = {}, { wartenS = 0, pauseS = 10, melden = () 
  * (AIR-PLATZ ALS DRITTER PLATZ, 16.10.2026); keine Lastgrenze — der Lauf rechnet auf dem Prüfrechner.
  * Ohne Ticket steht der Aufrufer hinter allen wartenden Air-Läufen.
  */
-function airPlatzHolen({ name = 'air', pid = process.pid, dir = verzeichnis(), n, cwd = process.cwd(), ticket = null, env = process.env } = {}) {
+/* `zweig` (ZWEI AIRS, 01.12.2026): der Prüfzweig, den dieser Halter auf dem Air fahren lässt. Mit mehr als einem Air-Platz
+   räumt das Aufräumen liegengebliebener Prüfzweige der Air-Vorprüfung nur Zweige, die kein lebender Halter nennt. */
+function airPlatzHolen({ name = 'air', pid = process.pid, dir = verzeichnis(), n, cwd = process.cwd(), ticket = null, env = process.env, zweig = null } = {}) {
   const ad = airVerzeichnis(dir);
   const na = n || anzahlAir(env);
   fs.mkdirSync(ad, { recursive: true });
   const schlange = wartende({ dir: ad });
   const eigenerRang = ticket ? schlange.findIndex((t) => t.pfad === ticket) : schlange.length;
   if (eigenerRang > 0 && na - halter({ dir: ad, n: na }).length <= eigenerRang) return { geholt: false, halter: halter({ dir: ad, n: na }), wartende: schlange };
-  return platzNehmen({ name, pid, dir: ad, n: na, cwd, schlange });
+  return platzNehmen({ name, pid, dir: ad, n: na, cwd, schlange, zweig });
 }
 /** Wartet höchstens `wartenS` Sekunden auf den Air-Platz, mit Ticket. */
 function airPlatzHolenMitWarten(opts = {}, { wartenS = 0, pauseS = 10, melden = () => {} } = {}) {

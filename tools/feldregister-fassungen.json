@@ -1,0 +1,22 @@
+{
+  "hinweis": "Veröffentlichte Fassungen des Feldregisters mit DOI, gelesen vom Erzeuger des Feldregisters über tools/lib/feldregister-seiten.js. Eine Fassung mit DOI ist eingefroren: ihre sechs Dateien unter fassung/<datum>/ bleiben byte-gleich zur Hinterlegung (md5 wie im Datensatz der Hinterlegung); die Probe vergleicht. pdfQr sagt, wohin der QR im PDF dieser Fassung zeigt (tabelle: die SSSOM-Tabelle, so hinterlegt; abholseite: die Abholseite der Fassung). Eine neue Fassung bekommt einen eigenen Eintrag, ihre DOI erst nach der Veröffentlichung.",
+  "conceptDoi": "10.5281/zenodo.24592061",
+  "fassungen": [
+    {
+      "datum": "2026-11-27",
+      "kern": "v1074",
+      "doi": "10.5281/zenodo.24592062",
+      "titel": "Vivodepot Field Register, edition 27 November 2026 (core v1074)",
+      "herausgeber": "Vivodepot GmbH",
+      "pdfQr": "tabelle",
+      "md5": {
+        "feldregister.json": "aaf1753f7d74a0f62dcd4dac10266eb9",
+        "feldregister.json.sha256": "563548a3a323b7990d20f1b64c7682cd",
+        "feldregister.jsonld": "4f91eb679d228db4e27ca7f1864896f3",
+        "feldregister.sssom.tsv": "c29f628d586e4be6a5400dd6fded316a",
+        "feldregister.sssom.tsv.sha256": "4f6caccc2f65204c995cc6f3e9d57471",
+        "feldregister-zuordnungen.pdf": "a990a44d260adab7a2307466d378bb94"
+      }
+    }
+  ]
+}

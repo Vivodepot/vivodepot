@@ -108,7 +108,7 @@ test('[EU-Lab·Person] nur für einen EU-Laborbefund: ein Entlassbrief ergibt ke
   assert.ok(id, 'Vorbedingung: Entlassbrief eingelesen');
   assert.throws(() => V.euLabDokumentDerPerson(id), /eu-lab-kein-original/);
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  assert.match(kern, /if \(e\.autoritativ && e\.inhalt && e\.gepruefteIG === FHIR_LAB_DOC_IG\) \{\n\s+koerperHTML \+= '<button type="button" class="btn btn-sek" data-mappe-eu-lab-person=/);
+  assert.match(kern, /if \(e\.autoritativ && e\.inhalt && _igSelbesPaket\(e\.gepruefteIG, FHIR_LAB_DOC_IG\)\) \{\n\s+koerperHTML \+= '<button type="button" class="btn btn-sek" data-mappe-eu-lab-person=/);
   assert.match(kern, /data-mappe-eu-lab-person\]'\); if \(bEl\) bEl\.onclick = \(\) => mappeAktivBestaetigen\(_aktivFunde, \(\) => flowMappeEuLabDerPersonHerunterladen\(id\)\)/);
 });
 

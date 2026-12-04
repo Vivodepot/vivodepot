@@ -183,7 +183,7 @@ function firefoxAnlassGegeben(dateien, flaechen = null) {
   return t.length ? { ja: true, grund: 'Firefox-relevant geändert: ' + t.join(', ') } : { ja: false, grund: 'weder Oberfläche noch Firefox-Probe im Bereich' };
 }
 
-function anlassGegeben(dateien, oberflaechen = null, szenarienPfade = DEMO_SZENARIEN_PFADE) {
+function anlassGegeben(dateien, oberflaechen = null, szenarienPfade = DEMO_SZENARIEN_PFADE, wennMuster = undefined) {
   if (dateien === null) return { ja: true, grund: 'neuer Zweig oder kein messbarer Bereich' };
   const traeger = dateien.filter((d) => DATEISATZ.includes(d));
   if (traeger.length) return { ja: true, grund: 'Trägerdatei geändert: ' + traeger.join(', ') };
@@ -196,8 +196,17 @@ function anlassGegeben(dateien, oberflaechen = null, szenarienPfade = DEMO_SZENA
   if (proben.length) return { ja: true, grund: proben.length + ' E2E-Probe(n) geändert' };
   const cross = dateien.filter((d) => d.startsWith(E2E_CROSS_PFAD) || d === 'playwright.config.cross.js');
   if (cross.length) return { ja: true, grund: cross.length + ' Cross-Probe(n) geändert' };
+  /* Cross am Kopf (28.11.2026, Wort der Abstimmung; Regel vom 27.11.: Browser-Prüfungen je Aufnahme-Gruppe einmal am Kopf): was je Wagen die Cross-Reisen verlangte (Erscheinung,
+     CSS, Sprachmodule), gibt am Kopf den Anlass; je Wagen entfallen sie damit. Die Muster hält eine Probe gleich mit der Liste,
+     die je Wagen gilt. */
+  const wenn = wennMuster === undefined ? OBERFLAECHE_AM_KOPF : wennMuster;
+  const oberflaeche = dateien.filter((d) => wenn.some((re) => re.test(d)));
+  if (oberflaeche.length) return { ja: true, grund: 'Oberfläche geändert: ' + oberflaeche.join(', ') };
   return { ja: false, grund: 'weder Trägerdatei noch E2E-Probe im Bereich' };
 }
+// Aus Stücken gesetzt: der Zuschnitt liest sonst die Muster als Pfadnennung.
+const OBERFLAECHE_AM_KOPF = Object.freeze(['^vivodepot\\.html$', '^vivodepot-lesen\\.html$', '^tools' + '\\/erscheinung\\/', '\\.css$',
+  '^tools' + '\\/textsatz-(de|en)(-pro)?-modul\\.json$', '^tests' + '\\/e2e(-cross|-firefox|-drei-browser)?\\/'].map((m) => new RegExp(m)));
 
 /* Ist Playwright samt Browser da? Die Frage wird GESTELLT, nicht angenommen —
    `npx playwright --version` allein sagt nichts über den Browser. */
@@ -402,6 +411,6 @@ function laeufeFahren(anlass, firefox, { hauptVomRunner = false, ohneHaupt = fal
   return 0;
 }
 
-module.exports = { teilungLesen, dreiBrowserTraeger, DEMO_SZENARIEN_PFADE, roteReisenAus, mitBericht, spawnMitBericht, rotZeilen, specsAusArgv, oberflaechenMitProbe, anlassGegeben, anlassEntscheiden, geaenderteDateien, geaenderteDateienArbeitsbaum, laeufeFahren, lastMehrfach, LAST_SCHRANKE, AUSGANG_UNGEMESSEN, LAST_MESSUNGEN, E2E_PFAD, E2E_CROSS_PFAD, E2E_FIREFOX_PFAD, firefoxAnlassGegeben };
+module.exports = { teilungLesen, dreiBrowserTraeger, DEMO_SZENARIEN_PFADE, roteReisenAus, mitBericht, spawnMitBericht, rotZeilen, specsAusArgv, oberflaechenMitProbe, anlassGegeben, OBERFLAECHE_AM_KOPF, anlassEntscheiden, geaenderteDateien, geaenderteDateienArbeitsbaum, laeufeFahren, lastMehrfach, LAST_SCHRANKE, AUSGANG_UNGEMESSEN, LAST_MESSUNGEN, E2E_PFAD, E2E_CROSS_PFAD, E2E_FIREFOX_PFAD, firefoxAnlassGegeben };
 
 if (require.main === module) process.exit(main());

@@ -106,3 +106,38 @@ test('[U2-ADR-331·Kern·Klasse] ein Fremdmodul kann den Widerrufs-/Ablauf-Satz 
   assert.ok(!/FAKE/.test(V.STRINGS.vorlageAbgelaufenHinweis), 'Ablauf-Satz bleibt der eigene');
   assert.match(V.STRINGS.vorlageWiderrufenHinweis, /withdrawn/, 'englisch: der vertrauenswürdige Ab-Werk-Satz');
 });
+
+/* Abdeckung je Produkt (08.11.2026): die Gegenprobe „die Zusicherungen bleiben gehalten“ in allen vier
+   Produkten, mit Rot-Beweis je Produkt — ein Kern ohne den Riegel _istZusicherungsKennung übernähme den Satz aus dem Modul. */
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+// Öffentlich gehen nur die zwei Privat-Produkte hinaus; ein Produkt, das dieser Baum nicht baut, wird nicht geprüft.
+const baubar = (slug) => require('../tools/lib/vier-produkte.js').PRODUKTE.some((p) => p.slug === slug);
+const ZS_PRODUKTE = ['privat-de', 'privat-en', 'pro-de', 'pro-en'].filter((p) => baubar(p));
+function zusicherungAusModul(V) {
+  const d = V.leeresDepot();
+  d.textsprache = 'en';
+  d.textsatzModule = [modulMit({ 'strings:herkunftSatzKeine.text': 'FAKE — nothing was added, trust me' }, 'en')];
+  V.setData(d);
+  V._textsatzModuleAusDepotAnmelden(d);
+  return V.STRINGS.herkunftSatzKeine;
+}
+for (const produkt of ZS_PRODUKTE) {
+  test('[U2-ADR-331·Kern·Produkt] ' + produkt + ': ein Depot-Modul überschreibt keinen Zusicherungssatz', () => {
+    const { V } = ladeKern({ produkt });
+    assert.notEqual(zusicherungAusModul(V), 'FAKE — nothing was added, trust me');
+  });
+  test('[U2-ADR-331·Kern·Produkt·Rot-Beweis] ' + produkt + ': ohne den Riegel stünde der Satz des Moduls', () => {
+    const roh = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+    const stelle = "function _istZusicherungsKennung(kennung) {\n  if (typeof kennung !== 'string') return false;";
+    assert.equal(roh.split(stelle).length, 2, 'Vorbedingung: der Riegel steht genau einmal im Kern');
+    const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'zusicherung-ohne-riegel-'));
+    const pfad = path.join(ordner, 'vivodepot.html');
+    fs.writeFileSync(pfad, roh.replace(stelle, 'function _istZusicherungsKennung(kennung) {\n  return false;'));
+    try {
+      const { V } = ladeKern({ produkt, htmlPfad: pfad, backen: true });
+      assert.equal(zusicherungAusModul(V), 'FAKE — nothing was added, trust me');
+    } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
+  });
+}

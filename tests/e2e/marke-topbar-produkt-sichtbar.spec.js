@@ -5,7 +5,7 @@
    färbt rot". Spiegel von marke-schriftart-sichtbar.spec.js, hier für die Kopfzeile statt die
    Basis-Schriftart. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 const PW = 'e2e-passwort-adr297';
 

@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════
    Studio · von der gesicherten Vorlage zu den Antworten (Benutzbarkeitsprüfung 22.11.2026, H2)
    ─────────────────────────────────────────────────────────────────
@@ -13,7 +14,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(GEN_PATH, 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 const nativ = (x) => JSON.parse(JSON.stringify(x));
 
 function befunde(html) {

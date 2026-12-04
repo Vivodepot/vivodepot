@@ -30,10 +30,35 @@ function ohneIcon(o) {
   if (!o || typeof o !== 'object') return o;
   return Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'icon').map(([k, v]) => [k, ohneIcon(v)]));
 }
-function region(bekannt) {
+/* Die Gruppe „Die Firma“ der Identität in Pro (die Identität ist ein eingebauter Bereich, `neu` führt sie nicht). Quelle: die Pro-Fassung der
+   Identität neben der privaten; was sie mehr trägt als die private, mit den deutschen Beschriftungen des Textsatzes (die Lese-App liest sie
+   inline, wie bei `neu`). Öffentlich fehlt der Ordner der Bereichsvorlagen: dort bleibt die Region, wie sie steht. */
+function ergaenzung(bisher) {
+  const dir = path.join(REPO, 'tools', 'bereich-templates');   // zuschnitt-privat: öffentlich fehlt der Ordner, dann bleibt die Region, wie sie steht
+  const pro = path.join(dir, 'vivodepot-identity-pro.json'), grund = path.join(dir, 'vivodepot-identity.json');   // zuschnitt-privat: wie die Zeile davor
+  if (!fs.existsSync(pro) || !fs.existsSync(grund)) return bisher || { identity: { sektionen: [] } };
+  const T = JSON.parse(fs.readFileSync(path.join(__dirname, 'textsatz-de-modul.json'), 'utf8')).texte;
+  const ids = new Set(JSON.parse(fs.readFileSync(grund, 'utf8')).bereiche.identity.sektionen.map((x) => x.id));
+  const text = (k) => { if (typeof T[k] !== 'string') throw new Error('Text fehlt im Textsatz: ' + k); return T[k]; };
+  const feld = (f) => {
+    const raus = { id: f.id, typ: f.typ, label: text('identity.' + f.id + '.label') };
+    if (f.optionen) raus.optionen = f.optionen.map((o) => ({ wert: o.wert, label: text('identity.' + f.id + '/' + o.wert + '.label') }));
+    return raus;
+  };
+  const sektionen = JSON.parse(fs.readFileSync(pro, 'utf8')).bereiche.identity.sektionen
+    .filter((x) => !ids.has(x.id))
+    .map((x) => ({ id: x.id, label: text('identity#' + x.id + '.label'), felder: (x.felder || []).map(feld) }));
+  return { identity: { sektionen } };
+}
+function regionBisher(quelle) {
+  const a = quelle.indexOf(BEGIN), b = quelle.indexOf(ENDE);
+  const m = a >= 0 && b > a ? /Object\.freeze\((\{.*\})\);/.exec(quelle.slice(a, b)) : null;
+  try { return m ? JSON.parse(m[1]).ergaenzung : undefined; } catch (_) { return undefined; }
+}
+function region(bekannt, bisher) {
   const neu = ohneIcon((bekannt && bekannt.neu) || {});
   if (!Object.keys(neu).length) throw new Error('vivodepot-bereiche-bekannt.json trägt keine Bereiche in `neu` — Form geändert? Nicht raten, nachsehen.');
-  return BEGIN + '\nconst BEREICHE_BEKANNT_LESEN = Object.freeze(' + JSON.stringify({ neu }) + ');\n' + ENDE;
+  return BEGIN + '\nconst BEREICHE_BEKANNT_LESEN = Object.freeze(' + JSON.stringify({ neu, ergaenzung: ergaenzung(bisher) }) + ');\n' + ENDE;
 }
 
 function regionErsetzen(quelle, neu, datei) {
@@ -46,7 +71,7 @@ function main() {
   const check = process.argv.includes('--check');
   const bekannt = JSON.parse(fs.readFileSync(BEKANNT, 'utf8'));
   const q = fs.readFileSync(LESEN, 'utf8');
-  const neu = regionErsetzen(q, region(bekannt), path.basename(LESEN));
+  const neu = regionErsetzen(q, region(bekannt, regionBisher(q)), path.basename(LESEN));
   if (neu === q) { console.log('build-bereiche-bekannt-lesen: kein Drift (' + Object.keys(bekannt.neu).length + ' Bereiche).'); return; }
   if (check) {
     console.error('build-bereiche-bekannt-lesen: DRIFT — vivodepot-lesen.html (BEREICHE_BEKANNT_LESEN-Region)');
@@ -58,4 +83,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { region, regionErsetzen, ohneIcon, BEGIN, ENDE, LESEN, BEKANNT };
+module.exports = { region, regionBisher, ergaenzung, regionErsetzen, ohneIcon, BEGIN, ENDE, LESEN, BEKANNT };

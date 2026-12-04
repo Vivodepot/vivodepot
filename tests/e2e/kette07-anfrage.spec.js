@@ -62,6 +62,7 @@ test('Zug 6: eine Anfrage kommt an ihrem Ort an — mit Grundlage vor der Antwor
   await expect(page.locator('#anfrage-kopf')).toContainText('Pflegeheim Sonnenhof');
   await expect(page.locator('#anfrage-grundlage')).toContainText('§ 630f BGB');
   await expect(page.locator('[data-anfrage-geprueft="0"]'), 'sie ist nicht geprüft, und das steht da').toHaveCount(1);
+  await expect(page.locator('#anfrage-kopf [data-anfrage-zahl]'), 'die vier Zahlen stehen im Kopf').toHaveCount(4);
 
   // Was fehlt, ist benannt — und an Ort und Stelle füllbar.
   const fehlend = page.locator('[data-anfrage-fehlt]');

@@ -48,7 +48,7 @@ const { test, expect } = require('@playwright/test');
 // in tests/e2e-oeffentlich-weichen.test.js.
 const OEFFENTLICHER_ZUSCHNITT = require('../../tools/lib/wurzel-kopfzeile.js').imOeffentlichenZuschnitt(require('node:path').join(__dirname, '..', '..'));
 const path = require('node:path');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 const SEKTOREN = ['identity', 'health', 'finance', 'housing', 'mobility',
   'advanceCare', 'administration', 'people', 'education', 'socialInsurance'];

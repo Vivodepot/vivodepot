@@ -13,7 +13,7 @@
    Ohne sie bestünde der Vergleich „Kopf wie vorher“ auch dann, wenn der Bereich nie gewechselt hätte.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
 const kopf = (page) => page.locator('#content .bereich-kopf').first().innerText();
 

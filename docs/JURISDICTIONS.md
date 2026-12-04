@@ -47,11 +47,10 @@ These are in the core and not yet carried by a module:
 
 - **Language fallback.** The page starts as `lang="de"`, and without a language module the built-in
   language tag is `de-DE` (`grep -n "TEXTSATZ_REGELN_EINGEBAUT" vivodepot.html`).
-- **Date format.** Dates in the interface are always shown as `TT.MM.JJJJ`
-  (`grep -n "function _datumDeutsch" vivodepot.html`).
-- **Date, number and currency rules.** A language module can state `datumsformat`,
-  `dezimaltrenner`, `tausendertrenner` and `waehrung` in its `regeln`; they are checked and stored,
-  but the interface does not apply them yet.
+- **Currency.** A language module can state `waehrung` in its `regeln`; it is checked and stored,
+  but no screen shows an amount yet. Date and number formats in the interface come from the
+  language module (`grep -n "DIE FORMATSTELLE" vivodepot.html`). Dates in the wording of legal
+  documents follow the legal system module, not the interface language (`grep -n "function rechtstextDatumAnzeigen" vivodepot.html`).
 - **Currency in the tax data import.** The ELSTER import adds `EUR` to an amount whose file states
   no currency (`grep -n "' EUR'" vivodepot.html`).
 

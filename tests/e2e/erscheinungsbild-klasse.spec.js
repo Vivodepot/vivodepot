@@ -6,7 +6,7 @@
    zurück. Die Kopfleiste stuft sich in jeder Breite schon zurück (tb-eng-1), nur der Knopf behielt seinen Text außerhalb des
    Handy-Bereichs. Belegt: nach der ungespeicherten Änderung meldet die Probe nichts, und die Wurzel trägt keine Rückfall-Marke. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 /* Der Stand der Probe: was sie jetzt meldet (frisch gerufen) und was sie bisher gemeldet hat. Beides muss leer sein. */
 function probeStand(page) {
@@ -22,6 +22,9 @@ test('Erscheinungsbild 768: kein Rückfall mit ungespeicherter Änderung', async
   await page.setViewportSize({ width: 768, height: 900 });
   await oeffneApp(page);
   await depotAnlegen(page);
+  // Wie von Hand die Rubrik mit dem Telefon tippen. 01.12.2026: unter 768 px steht sie in der Liste im Inhalt, ab 768 px in der
+  // Seitenleiste (#sidebar .nav-rubrik, Bereichsseite Variante 1; die Liste im Inhalt ist dort aus). Geklickt wird die sichtbare.
+  await page.locator('#content .bereich-liste-zeile:visible, #sidebar .nav-rubrik:visible').filter({ hasText: 'Kontakt' }).first().click();
   const feld = page.locator('[data-edit="telephone"]');
   await feld.scrollIntoViewIfNeeded();
   await feld.click({ force: true });

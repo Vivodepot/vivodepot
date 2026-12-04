@@ -232,7 +232,7 @@ test('[Lese-App · Senke · Rot-Beweis] ein Vorgang im Markup oder ein unmaskier
   const f1 = senkenVerstoesse(m1);
   assert.ok(f1.length > 0, 'Nicht-leer-Wache');
   assert.ok(f1.some((x) => x.includes('umschlag.vorgang')), f1.join('\n'));
-  const m2 = HTML.replace("'<h1>' + escapeHTML(STRINGS.antwortTitel) + '</h1>'", "'<h1>' + STRINGS.antwortTitel + '</h1>'");
+  const m2 = HTML.replace("'<h1 class=\"vd-h1\">' + escapeHTML(STRINGS.antwortTitel) + '</h1>'", "'<h1 class=\"vd-h1\">' + STRINGS.antwortTitel + '</h1>'");
   assert.notEqual(m2, HTML);
   assert.ok(senkenVerstoesse(m2).some((x) => x.includes('STRINGS.antwortTitel')));
 });

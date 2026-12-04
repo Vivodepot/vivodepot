@@ -2,8 +2,8 @@
 /* ════════════════════════════════════════════════════════════════════════
    Zug 4a/4b (Auftrag „Erfolg ohne Wirkung", 08.08.2026) — Mappe im echten Browser
    ────────────────────────────────────────────────────────────────────────
-   Zug 4a: eine Byte-Obergrenze VOR dem Ablegen, mit einer eigenen Meldung
-   (statt einer Quota-Überraschung erst beim nächsten Speichern).
+   Zug 4a: eine Prüfung VOR dem Ablegen, mit einer eigenen Meldung (statt einer Quota-Überraschung erst beim
+   nächsten Speichern); seit Mappe M1 (14.11.2026) gegen den freien Platz im Depot, nicht mehr gegen 5 MB je Datei.
    Zug 4b: PDF-Vorschau über eine Blob-URL (Chrome/Edge/Firefox blockieren die
    vorherige Data-URL im iframe — leerer Rahmen) und ein Herunterladen-Knopf
    für JEDE Ablage, nicht nur für autoritative FHIR-Importe.
@@ -12,10 +12,10 @@
    für die reine dataUrlZuBlob()-Logik). */
 const fs = require('node:fs');
 const { test, expect } = require('@playwright/test');
-const { inLeisteKlicken, oeffneApp, depotAnlegen } = require('./helpers');
+const { mappeOeffnen, oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 async function oeffneMappeSicht(page) {
-  await inLeisteKlicken(page, '[data-mappe]');
+  await mappeOeffnen(page);
   await page.waitForSelector('#mappe-add', { state: 'visible' });
 }
 
@@ -33,19 +33,16 @@ test.beforeEach(async ({ page }) => {
   await oeffneMappeSicht(page);
 });
 
-test('Zug 4a: eine Datei über der Grenze wird VOR dem Ablegen abgelehnt, mit eigener Meldung', async ({ page }) => {
-  const gross = Buffer.alloc(6 * 1024 * 1024, 'A');   // 6 MB > MAPPE_MAX_BYTES (5 MB)
-  await dateiHochladen(page, { name: 'zu-gross.pdf', mimeType: 'application/pdf', buffer: gross });
-
-  // toContainText() wartet (auto-retry) statt einer Momentaufnahme — der Toast-Host leert sich
-  // nach 3200 ms, eine sofortige allTextContents()-Momentaufnahme kann eine leere Zwischenphase treffen.
-  // GEÄNDERT (Auftrag, 12.09.2026): Autosave-Toasts (ADR-237, Klasse „toast ok") stapeln
-  // sich neben dem Fehler-Toast — auf die Fehler-Klasse eingeengt, statt auf irgendeinen Toast.
-  await expect(page.locator('#toast-host .toast.fehler')).toContainText(/zu groß/);
-  // Kein Metadaten-Dialog — die Datei kam nie so weit.
-  await expect(page.locator('#mappe-besch')).toHaveCount(0);
-  // Und sie liegt nicht in der Mappe.
-  await expect(page.locator('[data-mappe-id]')).toHaveCount(0);
+// Mappe M1 (14.11.2026, Befund MAPPE-5MB-JE-ABLAGE): die Grenze je Ablage entfällt. Eine Datei über 5 MB (ein Farbscan)
+// wird angenommen, solange im Depot Platz ist; die Prüfung VOR dem Ablegen misst jetzt den freien Platz
+// (tests/mappe-viele-ablegen.test.js, Rot-Beweis dort). Vorher lehnte dieser Test 6 MB mit „zu groß“ ab.
+test('Zug 4a: eine Datei über 5 MB wird angenommen, solange Platz ist, und landet in der Mappe', async ({ page }) => {
+  const gross = Buffer.concat([Buffer.from('%PDF-1.4 '), Buffer.alloc(6 * 1024 * 1024, 'A')]);
+  await dateiHochladen(page, { name: 'farbscan.pdf', mimeType: 'application/pdf', buffer: gross });
+  await page.locator('#mappe-besch').waitFor({ state: 'visible' });
+  await expect(page.locator('#toast-host .toast.fehler')).toHaveCount(0);
+  await page.click('#m-ok');
+  await expect(page.locator('[data-mappe-id]')).toHaveCount(1);
 });
 
 test('Zug 4a: eine Datei innerhalb der Grenze wird ganz normal abgelegt (Gegenprobe)', async ({ page }) => {

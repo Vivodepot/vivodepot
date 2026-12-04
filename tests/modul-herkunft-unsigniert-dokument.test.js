@@ -32,8 +32,11 @@ async function kernMitModul(bundle, opts) {
   const { V } = ladeKern(opts);
   await V.depotAnlegen('modul-herkunft-unsigniert-pw-1');
   V.getData().logikModule = [];
-  const e = V.modulEinlassen(JSON.stringify(bundle), V.getData(), null, null);
-  assert.equal(e.angenommen, true, 'Vorbedingung: das Modul wird unsigniert eingelassen (' + (e.grund || '') + ')');
+  /* Seit 29.11.2026 (Einlass nur geprüft) kommt ein unsigniertes Modul nicht mehr hinein. Gemessen wird darum an einem Modul mit
+     simulierter geprüfter Herkunft ohne Beleg (drittes Argument): es wirkt, seine Signatur ist aber nicht nachgeprüft. */
+  assert.equal(V.modulEinlassen(JSON.stringify(bundle), V.getData(), null, null).grund, 'nur-signiert-erlaubt', 'unsigniert: abgewiesen');
+  const e = V.modulEinlassen(JSON.stringify(bundle), V.getData(), 'probe/herkunft-unsigniert', null);
+  assert.equal(e.angenommen, true, 'Vorbedingung: das Modul wird ohne nachgeprüften Beleg eingelassen (' + (e.grund || '') + ')');
   return V;
 }
 

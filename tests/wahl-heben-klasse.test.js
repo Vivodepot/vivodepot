@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const H = require('./helfer/modul-signiert-einlassen');
 
 const PRODUKT = 'privat-de';
 const ANKER_PW = 'wahl-heben-anker-pw-2026!';
@@ -32,19 +33,14 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
   x: 'kmz5gD4oi4pZe0CdR7FhXahRnjZqrAkKCe0VNskNf60',
   key_ops: ['sign'], ext: true,
 });
-const OPTS = Object.freeze({ ankerJwk: { kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x }, jetzt: '2026-09-01T09:00:00Z' });
+/* Einlass nur signiert (29.11.2026): eine Kette direkt unter dem Anker gilt als extern-ungeprüft. Bündel und opts kommen darum
+   aus dem Proben-Helfer, mit Zwischenstufe und Vermerk der Proben-Signierstelle. */
+const OPTS_P = H.probeOpts({ jetzt: '2026-09-01T09:00:00Z' });
 
 const fremdesModul = (herkunft) => ({ modulTyp: 'textsatz', moduleVersion: 1, sprache: 'fr', herkunft, texte: { [MESSPUNKT]: 'MITGEREIST-WAHL-PROBE' } });
 
 async function signiertesBuendel(V, modul) {
-  const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
-  const pub = await webcrypto.subtle.exportKey('jwk', kp.publicKey);
-  const priv = await webcrypto.subtle.exportKey('jwk', kp.privateKey);
-  const cert = { '@context': ['https://www.w3.org/ns/credentials/v2'], type: ['VerifiableCredential', 'VivodepotProviderCredential'],
-    issuer: 'did:web:vivodepot.de', issuanceDate: '2026-01-01T00:00:00Z', expirationDate: '2027-01-01T00:00:00Z',
-    credentialSubject: { anbieterId: 'institution/wahl-heben-probe', anbieterTyp: 'institution/test', anbieterName: 'Test-Anbieter', publicKeyJwk: pub } };
-  const sign = async (p, jwk) => V._signJWS(p, await V._jwsImportSignKey(jwk), {});
-  return { providerCredentialJws: await sign(cert, SENTINEL_PRIVATE_JWK), modulSignaturJws: await sign(modul, priv) };
+  return (await H.signiertesBuendel(V, modul, { anbieterId: 'institution/wahl-heben-probe', jetzt: '2026-09-01T09:00:00Z' })).bundle;
 }
 
 /* Ein Kern, in dem Zeilen durch andere ersetzt sind — für die Rot-Beweise. `paare`: [[alt, neu], …]. */
@@ -76,7 +72,7 @@ async function bundleNachOffenemFremdmodul(htmlPfad) {
   assert.equal(V.nichtGewaehlteDepotModule().length, 1, 'Vorbedingung: das mitgereiste Modul steht zur Wahl');
   assert.notEqual(V.textLesen(MESSPUNKT), 'MITGEREIST-WAHL-PROBE', 'Vorbedingung: es wirkt nicht');
   const anderes = { modulTyp: 'institutionsArt', sprache: 'de', herkunft: 'wahl-heben-signiert', name: 'Probe', moduleVersion: 1, arten: { a: 'A' } };
-  const r = await V.modulBuendelListeEinlassenGeprueft([await signiertesBuendel(V, anderes)], null, OPTS);
+  const r = await V.modulBuendelListeEinlassenGeprueft([await signiertesBuendel(V, anderes)], null, await OPTS_P);
   assert.equal(r.angenommen, true, 'Vorbedingung: das signierte Bündel wird angenommen — ' + JSON.stringify(r));
   V._moduleEinlassWirken(r);
   return V;

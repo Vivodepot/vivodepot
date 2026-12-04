@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung, studioText } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ════════════════════════════════════════════════════════════════════════════════════════════════════════
    Studio · W1 (09.10.2026): der Assistent Anfrage, der Hauptweg des Studios (Entscheidung 5 vom 08.10.2026)
    ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -16,7 +17,7 @@ const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
 const { ladeKern } = require('./load-kern.js');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 const TS_DE = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-de-modul.json'), 'utf8'));
 const TS_EN = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-en-modul.json'), 'utf8'));
 const nativ = (x) => JSON.parse(JSON.stringify(x));
@@ -42,7 +43,7 @@ test('[Anfrage-Assistent · Wörter] jedes Wort der Vorschau ist der Textsatz-We
   assert.deepEqual(woerterBefunde(HTML), []);
 });
 test('[Anfrage-Assistent · Wörter · Rot-Beweis] ein eigenes Wort neben dem Textsatz fällt auf', () => {
-  const kopie = HTML.replace('<strong data-ts="anfrageZweckLabel" data-en="Purpose:">Wozu:</strong>', '<strong data-ts="anfrageZweckLabel" data-en="Purpose:">Zweck:</strong>');
+  const kopie = HTML.replace('<strong data-ts="anfrageZweckLabel" data-en="Purpose of request:">Zweck:</strong>', '<strong data-ts="anfrageZweckLabel" data-en="Purpose of request:">Wozu:</strong>');
   assert.notEqual(kopie, HTML);
   assert.equal(woerterBefunde(kopie).length, 1);
 });
@@ -107,7 +108,9 @@ test('[Anfrage-Assistent · Hauptweg] „Anfrage an Personen“ ist die erste Ka
 /* ── (5) Sektorstreuung ─────────────────────────────────────────────────── */
 test('[Anfrage-Assistent · Sektor] kein Beispiel ist Gesundheit', () => {
   const { V } = ladeGenerator();
-  const text = JSON.stringify(nativ(V.ANF_AS_BEISPIELE));
+  // Die Wortlaute stehen im Studio-Textsatz; geprüft werden beide Sprachen an Stelle der Kennungen.
+  const text = JSON.stringify(nativ(V.ANF_AS_BEISPIELE)).replace(/studio:[A-Za-z0-9_.]+/g, (k) => studioText(k, 'de') + ' ' + studioText(k, 'en'));
+  assert.ok(/Termin/.test(text), 'die Texte der Beispiele werden gelesen');
   assert.doesNotMatch(text, /Praxis|Patient|Kranken|Arzt|Pflege|Klinik|Gesundheit|health|patient|clinic|doctor/i);
 });
 

@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 
 const WURZEL = path.join(__dirname, '..');
 const KOPIEN = ['vivodepot-studio.html', 'vivodepot-vc-issuer.html', path.join('docs', 'template-generator', 'submission-schema.json')];
@@ -68,7 +69,7 @@ test('[S-C · Studio] die Antragsdatei entsteht ohne Ansprechperson; das Konto k
   assert.match(g.datei.konto, /^[a-f0-9]{24}$/);
 });
 test('[S-C · Oberfläche] die Felder der Ansprechperson sind weder mit Stern noch aria-required „nötig“, tragen „freiwillig“; die E-Mail bleibt nötig', () => {
-  const html = lies('vivodepot-studio.html');
+  const html = studioLesefassung(lies('vivodepot-studio.html'));
   const tag = (id) => (html.match(new RegExp('<input[^>]*id="' + id + '"[^>]*>')) || [''])[0];
   const label = (id) => { const m = html.match(new RegExp('<label [^>]*for="' + id + '"[^>]*>')); assert.ok(m, 'kein Label zu ' + id); return m[0] + html.slice(m.index + m[0].length, m.index + m[0].length + 140); };
   for (const id of ['as-k-name', 'sd-k-name']) {

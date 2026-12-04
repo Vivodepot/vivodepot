@@ -466,8 +466,10 @@ test('[Textsatz·Zug 2·Rot] eine Optionskennung ohne Eintrag im Satz wird abgel
 });
 
 test('[Textsatz·Zug 2] der Kopf trägt die Regeln — und ein Modul ohne Kopf gilt weiter', () => {
+  // Ohne Modul: das nackte Gerüst (kein Produkt gebacken). Seit 05.10.2026 trägt das deutsche Produkt eigene Regeln, die vom
+  // neutralen eingebauten Satz abweichen (Befund SPRACHREGELN-NICHT-ANGEWENDET) — ein Produkt ist darum kein „ohne Modul".
+  assert.deepEqual(ladeKern({ blank: true }).V.textsatzRegeln(), ladeKern({ blank: true }).V.TEXTSATZ_REGELN_EINGEBAUT, 'ohne Modul der eingebaute Satz');
   const { V } = ladeKern();
-  assert.deepEqual(V.textsatzRegeln(), V.TEXTSATZ_REGELN_EINGEBAUT, 'ohne Modul der eingebaute Satz');
   const ohneKopf = V.textsatzModulPruefen({ sprache: 'fr', moduleVersion: 1, texte: {} });
   assert.equal(ohneKopf.gueltig, true);
   assert.deepEqual(ohneKopf.regeln, {}, 'der Kopf ist freiwillig');
@@ -501,8 +503,8 @@ test('[Textsatz·Zug 2·Rot] ein Modul schaltet die Schreibrichtung um — und w
   assert.equal(V._textsatzModuleAusDepotAnmelden(V.getData()), 1);
   assert.equal(V.textsatzSchreibrichtungAnwenden(dok), 'rtl');
   assert.equal(dok.documentElement.getAttribute('dir'), 'rtl');
-  assert.equal(V.textsatzRegeln().datumsformat, 'TT.MM.JJJJ',
-    'was das Modul nicht sagt, bleibt der eingebaute Wert');
+  assert.equal(V.textsatzRegeln().datumsformat, 'JJJJ-MM-TT',
+    'was das Modul nicht sagt, bleibt der eingebaute (neutrale) Wert');
 
   V.getData().textsprache = 'de';
   assert.equal(V.textsatzSchreibrichtungAnwenden(dok), 'ltr', 'der Rückweg gilt auch für Regeln');

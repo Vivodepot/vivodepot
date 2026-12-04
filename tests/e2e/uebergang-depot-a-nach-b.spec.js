@@ -36,7 +36,7 @@ const KONSOLE_HARMLOS = [
   /Content Security Policy directive '(frame-ancestors|report-uri|sandbox)' is ignored when delivered via/i,
 ];
 const istHarmloseKonsole = (t) => KONSOLE_HARMLOS.some((re) => re.test(String(t)));
-const { oeffneApp, depotAnlegen, oeffneSektor, setzeFeld } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, setzeFeld } = require('./helpers');
 
 const DEPOT_A = { pw: 'uebergang-a-pw-741', name: 'Anna Übergang', wert: 'Rosenweg 3, Depot A' };
 const DEPOT_B = { pw: 'uebergang-b-pw-852', name: 'Bruno Übergang', wert: 'Lindenallee 9, Depot B' };

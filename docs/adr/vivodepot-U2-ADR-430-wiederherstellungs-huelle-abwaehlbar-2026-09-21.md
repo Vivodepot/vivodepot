@@ -219,6 +219,43 @@ Nachträge vom 27.09. und 31.10.2026 gelten unverändert.
 
 Probe: `tests/passwort-zwei-schritte.test.js` ([S2·Schritt 2]).
 
+## Nachtrag 27.11.2026 — im WebKit-Tab kommt der Code vor dem Datei-Schritt
+
+Grund des Datei-Schritts ist die Festlegung vom 06.10.2026: auf Plattformen mit Räumungsfrist (WebKit im Tab, Safari
+auf dem Rechner und iPhone und iPad im Browser, ohne gewährten Dauerspeicher) gibt es keinen Zustand, in dem Eingaben nur im
+Browserspeicher liegen; wer dort anlegt, bekommt die Sicherungsdatei als festen Teil des Anlegens (Nachtrag 06.10.2026 zu
+U2-ADR-219). Der Code ist beim Anlegen Schritt 2 desselben Dialogs (Nachtrag 31.10.2026). Eine Reihenfolge von Datei und Code
+legt dieses ADR nicht fest.
+
+Bisher kam der Datei-Schritt vor Schritt 2. Die erste Datei trug den Code darum nie: mit dem Code öffnete erst eine Datei, die
+danach abgelegt wurde. Jetzt steht Schritt 2 zuerst, und der Datei-Schritt folgt in jedem Ausgang von Schritt 2: nach
+„Fertig“, nach „Später einrichten“, nach dem Schließen über das Kreuz oder mit Escape, nach einem Abschreibfehler mit Abbruch
+und wenn Schritt 2 keinen freien Dialog findet oder scheitert. Die Festlegung vom 06.10.2026 bleibt damit erfüllt. Ziffer 2
+und die Nachträge vom 31.10. und 05.11.2026 gelten unverändert; der Code steht weiter in keiner Datei (Ziffer 3).
+
+Ändert sich der Zugang später (Code eingerichtet, erneuert oder entfernt) und wird im WebKit-Tab nur intern gespeichert,
+führt derselbe Datei-Schritt zur neuen Datei. Trägt die zuletzt abgelegte Datei den eingerichteten Code nicht, sagt das ein
+Hinweis einmal und danach der Zustand im Kopf, bis eine neue Datei abgelegt ist.
+
+Probe: `tests/whc-anlegen-webkit-datei.test.js` ([WHC·WebKit-Tab] je Ausgang von Schritt 2, [WHC·Dialog belegt], [Bestand·…]);
+`tests/e2e/safari-tab-anlegen.spec.js` („Später einrichten“ führt in den Datei-Schritt; [Safari-Tab·Hülle]: die erste Datei
+aus dem Datei-Schritt öffnet mit dem Code); `tests/wiederherstellungs-code.test.js` ([WHC·#23 #8]).
+
+## Nachtrag 01.12.2026 — wer Schritt 2 über Kreuz, Escape oder Hintergrund verlässt, erfährt, dass kein Code eingerichtet ist
+
+Kreuz, Escape und ein Klick auf den Hintergrund sind Ausgänge von Schritt 2 (Nachtrag 27.11.2026): kein Code wird eingerichtet,
+der Datei-Schritt folgt. Bisher sagte dabei nichts, dass kein Code eingerichtet ist; die Tragweite steht nur neben „Später
+einrichten“. Wer den Code gesehen und vielleicht aufgeschrieben hat, konnte ihn für gültig halten (Befund
+WHC-SCHLIESSEN-OHNE-HINWEIS, Klasse Sperre/Selbst-Einlass, in v1074 schon so). Jetzt erscheint nach diesen drei Ausgängen einmal
+der Satz aus den Einstellungen „Für dieses Depot ist kein Wiederherstellungs-Code eingerichtet. Wenn Sie das Passwort vergessen,
+gibt es keinen Weg zurück.“ als Hinweis, kein Dialog und kein neuer Text. Er kommt, sobald kein Dialog mehr offen ist, also im
+WebKit-Tab nach dem Datei-Schritt. „Später einrichten“ bleibt still, „Fertig“ ohne Abtippen schließt weiter nicht. Der Hinweis
+kommt in allen vier Produkten aus derselben Stelle des Kerns. Ziffer 2 und die Nachträge vom 31.10., 05.11. und 27.11.2026 gelten
+unverändert.
+
+Probe: `tests/whc-schritt2-verlassen-hinweis.test.js` ([WHC·Schritt 2·Verlassen·…] je Produkt und Ausgang, [WHC·Schritt 2·Später·…],
+[WHC·Schritt 2·Fertig leer·…], Rot-Beweis).
+
 ## Konformität
 
 Jede Zusicherung steht mit ihrer Probe oder mit dem, was fehlt. Der Bau ist nicht begonnen; die

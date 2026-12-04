@@ -155,6 +155,7 @@ test('[Link senden·Wege] Antwort und Anlass-Auszug fragen nach dem Weg, die Ant
   // B3 (12.11.2026): zwei Wege (PDF, Datei); „Link senden“ bleibt dabei. Seit U-5 Rest (17.11.2026) stehen sie auf der Seite „Fertig“.
   assert.match(anlassWeg, /const wege = _anlassErgebnisWege\(dateiBasis, dateiStamm\);/);
   assert.match(anlassWeg, /anlassFertigZeigen\(\{ stelle, zeit: _anlassFertigZeit\(new Date\(\)\), wege, qr: qrDa, link: LINK_SENDEN_FUER_AUSZUEGE \},/);
+  assert.match(anlassWeg, /auszugLinkTeile\(blob, Object\.assign\(\{ mime \}, o\)\), anzeigeName\(def\.titel, STRINGS\.anzeigeSammelAnlass\),/);   // KENNUNG-RUECKFALL-BREITER: der Link nennt den Anlass, sonst den Sammelnamen, nie die Kennung
   assert.match(anlassWeg, /flowLinkSenden\(\(o\) => auszugLinkTeile\(blob,/);
 });
 

@@ -66,7 +66,8 @@ test('[Anfrage] ein gewähltes Feld ohne Zweck ist ein Blocker mit der Kennung',
 });
 
 /* ── Klassenprobe über das ganze Studio ────────────────────────────────────────────────────── */
-const STUDIO = fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8');
+const { studioLesefassung } = require('./studio-lesefassung.js');
+const STUDIO = studioLesefassung(fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8'));   // Wortlaut an seiner Stelle, aus dem Studio-Textsatz
 const L = 'leer', M = 'gemeldet', K = 'kein-ausgabeweg';
 /* Schlüssel: „<funktion> | <prädikat>". Bei `gemeldet` nennt `stelle` die Funktion, die den Verlust meldet. */
 const FILTER = {
@@ -93,6 +94,8 @@ const FILTER = {
   'renderefPruefung | (b) => !/^Es wurde noch kein Schlüsselpaar erzeugt\\./.test(b)': [K, 'Anzeige der Blocker in „Fertig“: der fehlende Schlüssel entsteht in derselben Ansicht; das Tor zählt ihn weiter'],
   'anfrageAssistentTrefferZeigen | (t) => !drin.has(t.kennung)': [K, 'Suche im Assistenten Anfrage: blendet schon gewählte Angaben aus der Trefferliste aus'],
   'paletteEintraege | (e) => e.kennung.indexOf(\'/\') < 0 && e.kennung.indexOf(\'[\') < 0': [K, 'Palette'],
+  // Steht nach paletteEintraege in der Konstante STUDIO_GRUPPEN, die Klassenprobe ordnet sie dieser Funktion zu.
+  'paletteEintraege | (b) => b !== \'pro-finanzen-verbindlichkeiten\'': [K, 'Palette: Gruppe „Nachweise“ ohne die Pro-Finanzen, die in der Gruppe „Zahlung“ stehen; verwirft keine Angabe'],
   // S-2 (Wort der Gegenlesung 16.11.2026, je Eintrag einzeln): Gruppen der Bausteinliste, Suche je Gruppe, abgelegte Bausteine — nur Anzeige
   'katalogIndexeGenutzt | (i) => i >= 0': [K, 'Palette: abgelegte Bausteine'],
   'paletteRendern | (e) => studioGruppeVon(e) === g.id': [K, 'Palette: Gruppe'],

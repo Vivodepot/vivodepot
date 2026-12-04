@@ -3,9 +3,9 @@
    modul-ohne-signatur-erzeugen.test.js — der offene Modul-Erzeuger baut, was andockt, und nichts, was geprüft wirkt (05.10.2026)
    ────────────────────────────────────────────────────────────────────────────
    Das Erzeugen ist offen, das Signieren nicht. Diese Probe hält beides fest:
-     - jedes Beispiel unter docs/modules/angaben/ wird gebaut und vom Kern unsigniert angenommen, als
-       `ungeprueft: true`, ohne `pruefstufe`, ohne geprüfte Anbieterkennung (Branding nimmt der Kern nur
-       signiert — so steht es in der Anleitung);
+     - jedes Beispiel unter docs/modules/angaben/ wird gebaut; unsigniert weist der Kern es ab
+       (`nur-signiert-erlaubt`, Einlass nur signiert seit 29.11.2026), mit simulierter geprüfter Herkunft
+       besteht der Inhalt die Einlassprüfung;
      - Vertrauensfelder in den Angaben kommen im Modul nicht an;
      - ein Blocker schreibt nichts (Exit 1), ein falscher Aufruf endet mit Exit 2;
      - der Quelltext kann nichts signieren und liest keinen Schlüssel.
@@ -27,7 +27,7 @@ function beispiele() {
     .map((d) => ({ typ: d.replace(/\.angaben\.json$/, ''), angaben: JSON.parse(fs.readFileSync(path.join(E.ANGABEN_ORDNER, d), 'utf8')) }));
 }
 
-test('[modul-ohne-signatur-erzeugen·Positivkontrolle] jedes Beispiel wird gebaut und dockt unsigniert an — nie als geprüft', () => {
+test('[modul-ohne-signatur-erzeugen·Positivkontrolle] jedes Beispiel wird gebaut, unsigniert abgewiesen, sein Inhalt besteht die Prüfung', async () => {
   const { V } = ladeKern();
   const liste = beispiele();
   assert.ok(liste.length >= 5);
@@ -37,13 +37,10 @@ test('[modul-ohne-signatur-erzeugen·Positivkontrolle] jedes Beispiel wird gebau
     for (const f of Object.keys(VERTRAUEN)) assert.ok(!(f in r.modul), typ + ': ' + f + ' im gebauten Modul');
     const d = V.leeresDepot();
     const e = V.modulEinlassen(JSON.stringify(r.modul), d);
-    if (r.modul.modulTyp === 'branding') { assert.equal(e.grund, 'nur-signiert-erlaubt', typ); continue; }
-    assert.equal(e.angenommen, true, typ + ': ' + e.grund);
-    const slot = V.EINLASS_REGISTER.find((x) => x.typ === e.typ).slot;
-    const m = d[slot][d[slot].length - 1];
-    assert.equal(m.ungeprueft, true, typ);
-    assert.equal(m.anbieterIdGeprueft, false, typ);
-    assert.ok(!('pruefstufe' in m), typ + ': pruefstufe');
+    assert.equal(e.angenommen, false, typ);
+    assert.equal(e.grund, 'nur-signiert-erlaubt', typ);
+    const g = V.modulEinlassen(JSON.stringify(r.modul), V.leeresDepot(), 'probe/modul-ohne-signatur-erzeugen');
+    assert.equal(g.angenommen, true, typ + ': ' + g.grund);
   }
 });
 
@@ -112,16 +109,13 @@ test('[modul-ohne-signatur-erzeugen·Leitplanke] kein Signieren, kein Schlüssel
   }
 });
 
-test('[modul-ohne-signatur-erzeugen·--pruefen] die Einlassprüfung des Kerns: Beispiele angenommen, DE abgelehnt, Branding nur signiert', () => {
+test('[modul-ohne-signatur-erzeugen·--pruefen] die Einlassprüfung des Kerns: Beispiele angenommen, DE abgelehnt', () => {
   const run = (...a) => spawnSync(process.execPath, [WERKZEUG, '--pruefen', ...a], { encoding: 'utf8' });
   const BSP = path.join(__dirname, '..', 'docs', 'modules', 'examples');
-  for (const d of fs.readdirSync(BSP).filter((x) => x.endsWith('.example.json') && !x.startsWith('branding'))) {
+  for (const d of fs.readdirSync(BSP).filter((x) => x.endsWith('.example.json'))) {
     const r = run(path.join(BSP, d));
     assert.equal(r.status, 0, d + ': ' + r.stdout + r.stderr);
-    assert.match(r.stdout, /angenommen \(.+\), unsigniert, geprüft gegen privat-de/);
+    assert.match(r.stdout, /Inhalt angenommen \(.+\), geprüft gegen privat-de; eingelassen wird es erst signiert/);
   }
-  const b = run(path.join(BSP, 'branding.example.json'));
-  assert.equal(b.status, 1);
-  assert.match(b.stdout, /nur-signiert-erlaubt/);
   assert.equal(E.modulPruefen(JSON.stringify({ modulTyp: 'rechtsraum', rechtsraum: 'de', moduleVersion: 1, typen: { 'living-will': { katalogVersion: 1 } } })).grund, 'reserviert');
 });

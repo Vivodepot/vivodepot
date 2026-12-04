@@ -101,6 +101,11 @@ function kennungenAusKern() {
     for (const sek of (s.sektionen || [])) {
       if (!sek || !sek.id) throw new Error('Sektion ohne id in Sektor "' + s.id + '" — Form geändert? Nicht raten, nachsehen.');
       raus[s.id + '#' + sek.id + '.label'] = sek.label;
+      // Die Titel der Karten aus dem Bereichs-Template (02.12.2026): die Lese-App zeigt sie über textLesen wie der Kern (_feldgruppeLabelText).
+      for (const k of (Array.isArray(sek.karten) ? sek.karten : [])) {
+        const titel = k && typeof k.id === 'string' ? V.textLesen('feldgruppe.' + k.id + '.label') : null;
+        if (typeof titel === 'string' && titel) raus['feldgruppe.' + k.id + '.label'] = titel;
+      }
       for (const f of (sek.felder || [])) {
         const kennung = V.kennungAusSelektor(s.id, f.id);
         if (!kennung) continue;   // abgeleitete Zeilen tragen keine Kennung, wie build-feldkatalog.js
@@ -128,9 +133,32 @@ function kennungenAusKern() {
           if (typeof u.ausgabeLabel === 'string' && u.ausgabeLabel) raus[s.id + '.' + f.id + '/' + u.id + '.ausgabeLabel'] = u.ausgabeLabel;
           for (const o of optionen) raus[s.id + '.' + f.id + '/' + u.id + '/' + o.wert + '.label'] = o.label;
         }
+        // Die Unterangaben am Chip (Schema 109), Kennungen wie im Kern (_textsatzFeldFuellen, Vorsatz „chip-“): die Lese-App zeigt sie hinter der Zeile.
+        for (const a of (f.chipAngaben || [])) {
+          if (!a || typeof a.id !== 'string') continue;
+          const stamm = s.id + '.' + f.id + '/chip-' + a.id;
+          if (typeof a.label === 'string' && a.label) raus[stamm + '.label'] = a.label;
+          for (const o of (a.optionen || [])) if (o && typeof o.wert === 'string' && typeof o.label === 'string') raus[stamm + '/' + o.wert + '.label'] = o.label;
+        }
       }
     }
     if (typeof s.einfuehrungstext === 'string' && s.einfuehrungstext.trim()) raus[s.id + '.einfuehrungstext'] = s.einfuehrungstext;
+  }
+  /* Das Personenregister (01.12.2026): die Lese-App zeigt es als Feld `menschen` des Bereichs people, beschriftet unter dem Kern-Stamm
+     `menschenRegister` (MENSCHEN_REGISTER_FELD, _textsatzFeldFuellen). Ohne diese Kennungen verwürfe sie die Übersetzungen der
+     Unterfelder als „unbekannt“ und zeigte in jeder anderen Sprache die deutschen Beschriftungen. */
+  const register = V.MENSCHEN_REGISTER_FELD;
+  if (!register || !Array.isArray(register.unterFelder)) {
+    throw new Error('MENSCHEN_REGISTER_FELD im Kern nicht gefunden — Form geändert? Nicht raten, nachsehen.');
+  }
+  if (typeof register.label === 'string' && register.label) raus['menschenRegister.label'] = register.label;
+  for (const u of register.unterFelder) {
+    if (!u || typeof u.id !== 'string') continue;
+    if (typeof u.label === 'string' && u.label) raus['menschenRegister/' + u.id + '.label'] = u.label;
+    if (typeof u.ausgabeLabel === 'string' && u.ausgabeLabel) raus['menschenRegister/' + u.id + '.ausgabeLabel'] = u.ausgabeLabel;
+    for (const o of (u.optionen || [])) {
+      if (o && typeof o.wert === 'string' && typeof o.label === 'string') raus['menschenRegister/' + u.id + '/' + o.wert + '.label'] = o.label;
+    }
   }
   /* Namen der Codelisten-Einträge (U2-ADR-480): dieselben Kennungen `codeliste:<systemId>/<Code>.anzeige`, die der Kern kennt. Die Lese-App
      zeigt einen codierten Chip in der Sprache der Leserin; ohne diese Kennungen verwürfe sie das Sprachmodul-Stück als „unbekannt“.
@@ -161,7 +189,7 @@ function region(kennungen) {
     '   Lese-App rendert: Sektor-Label (<id>.label), Sektions-Label (<sektorId>#<sektionId>.label),',
     '   Feld-Label (<sektorId>.<feldId>.label), Optionen (<sektorId>.<feldId>[/<unterfeld>]/<wert>.label),',
     '   Unterfeld-Label (<sektorId>.<feldId>/<unterfeld>.label), Einführungstext (<id>.einfuehrungstext),',
-    '   Codelisten-Name (codeliste:<systemId>/<Code>.anzeige).',
+    '   Codelisten-Name (codeliste:<systemId>/<Code>.anzeige), Kartentitel (feldgruppe.<id>.label).',
     '   Der SCHLÜSSELRAUM ist der Zweck dieser Tabelle —',
     "   `_textsatzKennungBekannt()` fragt nur `hasOwnProperty`, die Werte sind das deutsche",
     '   Original als Beleg, nicht als eigener Konsument. */',

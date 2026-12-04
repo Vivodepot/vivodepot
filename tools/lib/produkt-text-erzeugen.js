@@ -59,6 +59,15 @@ const AB_WERK_REGIONEN = Object.freeze([
     nativerWert: 'null',
   },
   {
+    // Prüfmodule (02.12.2026, Neuschnitt FHIR-Prüfer): die Regeln, gegen die der Kern ein Dokument prüft, je Standard und Fassung
+    // ein Datenmodul mit seiner Prüfer-Art (etwa fhir-struktur@1). Liste: mehrere Module nebeneinander; das Gerüst trägt keines.
+    modulTyp: 'pruefmodul',
+    kennung: 'AB_WERK_PRUEFMODUL_QUELLEN',
+    begin: '/* AB_WERK_PRUEFMODUL_QUELLEN:BEGIN */',
+    ende: '/* AB_WERK_PRUEFMODUL_QUELLEN:END */',
+    nativerWert: 'Object.freeze([])',
+  },
+  {
     modulTyp: 'bereich',
     kennung: 'AB_WERK_BEREICH_QUELLEN',
     begin: '/* AB_WERK_BEREICH_QUELLEN:BEGIN */',
@@ -324,7 +333,8 @@ function _abWerkModuleAufText(quelle, klassifiziert, dateiname) {
     const istListenTyp = region.modulTyp === 'logikModul' || region.modulTyp === 'bereich' || region.modulTyp === 'vorlage'
       || region.modulTyp === 'situation' || region.modulTyp === 'wizard'
       || region.modulTyp === 'dokumentModul' || region.modulTyp === 'standardVorlage'
-      || region.modulTyp === 'angehoerigenVorlage' || region.modulTyp === 'rechtsraum' || region.modulTyp === 'sprachangebot';
+      || region.modulTyp === 'angehoerigenVorlage' || region.modulTyp === 'rechtsraum' || region.modulTyp === 'sprachangebot'
+      || region.modulTyp === 'pruefmodul';
     const wert = istListenTyp ? treffer.map((m) => m.roh) : treffer[0].roh;
     if (!istListenTyp && treffer.length > 1) {
       throw new Error('Mehr als ein ' + region.modulTyp + '-Modul in unsignierteModulDateien — ' + region.kennung + ' trägt genau eines.');

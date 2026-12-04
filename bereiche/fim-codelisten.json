@@ -1,0 +1,174 @@
+{
+  "hinweis": "Codelisten, auf die die FIM-Bezüge in bereiche/bezuege.json ihre Optionswerte abbilden. Je Liste nur die Codes, die Versions-URI, die Fundstelle (Abruf), die Prüfsumme der Quelldatei und die Lizenzangabe aus der Quelle; keine Namen und keine Hilfetexte. Probe: tests/fim-codes.test.js.",
+  "listen": [
+    {
+      "uri": "urn:de:dsmeld:schluesseltabelle:familienstand_2",
+      "ort": "XRepository",
+      "fundstelle": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode",
+      "abgerufen": "2026-11-07",
+      "sha256": "f582ad5fd1e2863145da940842283afbbf924c49010ca6952f4f43fc56d8e03a",
+      "lizenz": {
+        "inQuelle": null,
+        "herausgeber": "KoSIT",
+        "weg": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode — Elemente Identification/Agency und Annotation der genericode-Datei"
+      },
+      "codes": {
+        "LD": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode (Row, Code LD)",
+        "VH": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode (Row, Code VH)",
+        "VW": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode (Row, Code VW)",
+        "GS": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode (Row, Code GS)",
+        "EA": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode (Row, Code EA)",
+        "LP": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode (Row, Code LP)",
+        "LV": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode (Row, Code LV)",
+        "LA": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode (Row, Code LA)",
+        "LE": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode (Row, Code LE)",
+        "NB": "https://www.xrepository.de/api/version_codeliste/urn:de:dsmeld:schluesseltabelle:familienstand_2/genericode (Row, Code NB)"
+      }
+    },
+    {
+      "uri": "urn:xpersonenstand:schluesseltabelle:geschlecht_3",
+      "ort": "XRepository",
+      "fundstelle": "https://www.xrepository.de/api/version_codeliste/urn:xpersonenstand:schluesseltabelle:geschlecht_3/genericode",
+      "abgerufen": "2026-11-04",
+      "sha256": "b893bba9d10068a9a6df91bf7428a2d79092f2e89e07245d80112ca4f93cb246",
+      "lizenz": {
+        "inQuelle": null,
+        "herausgeber": "BMI",
+        "weg": "https://www.xrepository.de/api/version_codeliste/urn:xpersonenstand:schluesseltabelle:geschlecht_3/genericode — Elemente Identification/Agency und Annotation der genericode-Datei"
+      },
+      "codes": {
+        "d": "https://www.xrepository.de/api/version_codeliste/urn:xpersonenstand:schluesseltabelle:geschlecht_3/genericode (Row, Code d)",
+        "m": "https://www.xrepository.de/api/version_codeliste/urn:xpersonenstand:schluesseltabelle:geschlecht_3/genericode (Row, Code m)",
+        "w": "https://www.xrepository.de/api/version_codeliste/urn:xpersonenstand:schluesseltabelle:geschlecht_3/genericode (Row, Code w)",
+        "x": "https://www.xrepository.de/api/version_codeliste/urn:xpersonenstand:schluesseltabelle:geschlecht_3/genericode (Row, Code x)"
+      }
+    },
+    {
+      "uri": "urn:de:fim:codeliste:familienstand-gekuerzt_2021-06-18",
+      "ort": "FIM-Schema-Repository",
+      "fundstelle": "https://schema.fim.fitko.net/immutable/code-lists/307/genericode.xml",
+      "abgerufen": "2026-11-04",
+      "sha256": "16c0ae4782e745e9e54c2eb0727900780faf1e689b97e6f2dc6d2d9de0aebe09",
+      "lizenz": {
+        "inQuelle": null,
+        "herausgeber": null,
+        "weg": "https://schema.fim.fitko.net/immutable/code-lists/307/genericode.xml — Elemente Identification/Agency und Annotation der genericode-Datei"
+      },
+      "codes": {
+        "001": "https://schema.fim.fitko.net/immutable/code-lists/307/genericode.xml (Row, Code 001)",
+        "002": "https://schema.fim.fitko.net/immutable/code-lists/307/genericode.xml (Row, Code 002)",
+        "003": "https://schema.fim.fitko.net/immutable/code-lists/307/genericode.xml (Row, Code 003)",
+        "004": "https://schema.fim.fitko.net/immutable/code-lists/307/genericode.xml (Row, Code 004)",
+        "005": "https://schema.fim.fitko.net/immutable/code-lists/307/genericode.xml (Row, Code 005)",
+        "006": "https://schema.fim.fitko.net/immutable/code-lists/307/genericode.xml (Row, Code 006)",
+        "007": "https://schema.fim.fitko.net/immutable/code-lists/307/genericode.xml (Row, Code 007)"
+      }
+    },
+    {
+      "uri": "urn:de:fim:codeliste:erwerbsstatuswohngeld_2020-10-08",
+      "ort": "FIM-Schema-Repository",
+      "fundstelle": "https://schema.fim.fitko.net/immutable/code-lists/820/genericode.xml",
+      "abgerufen": "2026-11-04",
+      "sha256": "f81bc265624035f832053f1d3b564fb7199b3b853071131e30f9edb14cc7d2de",
+      "lizenz": {
+        "inQuelle": null,
+        "herausgeber": null,
+        "weg": "https://schema.fim.fitko.net/immutable/code-lists/820/genericode.xml — Elemente Identification/Agency und Annotation der genericode-Datei"
+      },
+      "codes": {
+        "001": "https://schema.fim.fitko.net/immutable/code-lists/820/genericode.xml (Row, Code 001)",
+        "002": "https://schema.fim.fitko.net/immutable/code-lists/820/genericode.xml (Row, Code 002)",
+        "003": "https://schema.fim.fitko.net/immutable/code-lists/820/genericode.xml (Row, Code 003)",
+        "004": "https://schema.fim.fitko.net/immutable/code-lists/820/genericode.xml (Row, Code 004)",
+        "005": "https://schema.fim.fitko.net/immutable/code-lists/820/genericode.xml (Row, Code 005)",
+        "006": "https://schema.fim.fitko.net/immutable/code-lists/820/genericode.xml (Row, Code 006)"
+      }
+    },
+    {
+      "uri": "urn:de:fim:codeliste:einnahmenartwohngeld_2020-10-08",
+      "ort": "FIM-Schema-Repository",
+      "fundstelle": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml",
+      "abgerufen": "2026-11-04",
+      "sha256": "0fe8765808ea8af5fbfaba4a1d67a26800437e0cfa3bba528df2beee483dccb2",
+      "lizenz": {
+        "inQuelle": null,
+        "herausgeber": null,
+        "weg": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml — Elemente Identification/Agency und Annotation der genericode-Datei"
+      },
+      "codes": {
+        "999": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 999)",
+        "001": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 001)",
+        "002": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 002)",
+        "003": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 003)",
+        "004": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 004)",
+        "005": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 005)",
+        "006": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 006)",
+        "007": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 007)",
+        "008": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 008)",
+        "009": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 009)",
+        "010": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 010)",
+        "011": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 011)",
+        "012": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 012)",
+        "013": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 013)",
+        "014": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 014)",
+        "015": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 015)",
+        "016": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 016)",
+        "017": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 017)",
+        "018": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 018)",
+        "019": "https://schema.fim.fitko.net/immutable/code-lists/344/genericode.xml (Row, Code 019)"
+      }
+    },
+    {
+      "uri": "urn:de:fim:codeliste:janeinnachreichen_2020-10-21",
+      "ort": "FIM-Schema-Repository",
+      "fundstelle": "https://schema.fim.fitko.net/immutable/code-lists/934/genericode.xml",
+      "abgerufen": "2026-11-04",
+      "sha256": "a74e03cc6150ba8c352a65fe555caa79caf88af2031e7e84f99a93449a70420e",
+      "lizenz": {
+        "inQuelle": null,
+        "herausgeber": null,
+        "weg": "https://schema.fim.fitko.net/immutable/code-lists/934/genericode.xml — Elemente Identification/Agency und Annotation der genericode-Datei"
+      },
+      "codes": {
+        "001": "https://schema.fim.fitko.net/immutable/code-lists/934/genericode.xml (Row, Code 001)",
+        "002": "https://schema.fim.fitko.net/immutable/code-lists/934/genericode.xml (Row, Code 002)",
+        "003": "https://schema.fim.fitko.net/immutable/code-lists/934/genericode.xml (Row, Code 003)"
+      }
+    },
+    {
+      "uri": "urn:de:fim:codeliste:verwandtschaftsverhältniswohngeld_2020-03-30",
+      "ort": "FIM-Schema-Repository",
+      "fundstelle": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml",
+      "abgerufen": "2026-11-04",
+      "sha256": "6fd257544b26060d712e2612b510f8b859f3b5b12589918508d267c8a4f21b6e",
+      "lizenz": {
+        "inQuelle": null,
+        "herausgeber": null,
+        "weg": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml — Elemente Identification/Agency und Annotation der genericode-Datei"
+      },
+      "codes": {
+        "999": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 999)",
+        "001": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 001)",
+        "002": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 002)",
+        "003": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 003)",
+        "004": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 004)",
+        "005": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 005)",
+        "006": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 006)",
+        "007": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 007)",
+        "008": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 008)",
+        "009": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 009)",
+        "010": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 010)",
+        "011": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 011)",
+        "012": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 012)",
+        "013": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 013)",
+        "014": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 014)",
+        "015": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 015)",
+        "016": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 016)",
+        "017": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 017)",
+        "018": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 018)",
+        "019": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 019)",
+        "020": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 020)"
+      }
+    }
+  ]
+}

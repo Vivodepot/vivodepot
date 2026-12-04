@@ -134,7 +134,8 @@ test('[U2-ADR-465] werte bildet den Rohwert ab, teil zerlegt das Datum; gelesen 
   const V = await depot();
   V.sektorFeldSetzen('identity', 'gender', 'w');
   V.sektorFeldSetzen('identity', 'birthDate', '1958-03-14');
-  const xml = V.formatModulZuExportKanal(MIT_WERTEN).baue({});
+  // Das Geschlecht ist sensibel (23.11.2026): die Probe gibt es frei, wie das Häkchen der Person.
+  const xml = V.formatModulZuExportKanal(MIT_WERTEN).baue({ sensibel: true });
   assert.match(xml, /<G99000002><F99000010>w<\/F99000010><F99000004>Ann<\/F99000004><\/G99000002><G99000007><F99000011>14<\/F99000011><F99000012>3<\/F99000012><F99000013>1958<\/F99000013><\/G99000007>/);
 });
 
@@ -142,7 +143,8 @@ test('[U2-ADR-465·Rot-Beweis] ein Rohwert ohne Eintrag wird nicht geraten: er f
   const V = await depot();
   V.sektorFeldSetzen('identity', 'gender', 'k');
   V.sektorFeldSetzen('identity', 'birthDate', '1958');
-  const opt = { _unabgebildet: [] };
+  // Freigegeben wie das Häkchen der Person: sonst hielte der Sensibel-Weg das Geschlecht zurück, bevor die Zuordnung es sieht.
+  const opt = { sensibel: true, _unabgebildet: [] };
   const xml = V.formatModulZuExportKanal(MIT_WERTEN).baue(opt);
   assert.doesNotMatch(xml, /F99000010|F99000011|F99000012/, 'kein geratener Code, kein erfundener Tag oder Monat');
   assert.match(xml, /<F99000013>1958<\/F99000013>/, 'das Jahr allein trägt');

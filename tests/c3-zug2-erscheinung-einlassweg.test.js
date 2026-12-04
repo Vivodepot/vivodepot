@@ -8,6 +8,7 @@
    Kennungsfrage stehen im Kopf-Kommentar an erscheinungModulPruefen im Kern
    und in U2-ADR-351 §8.
    ════════════════════════════════════════════════════════════════════════ */
+const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -83,16 +84,16 @@ test('[C3-Zug2] moduleVersion fehlt oder ungültig — kein gültiges Modul', ()
   assert.equal(V.erscheinungModulPruefen({ modulTyp: 'erscheinung', moduleVersion: 0, label: '16px' }).grund, 'moduleVersion');
 });
 
-test('[C3-Zug2·DER GEGEN-ROT-BEWEIS] der unsignierte Weg ist für erscheinung OFFEN — anders als bei branding', () => {
+/* Seit 29.11.2026 (Einlass nur geprüft, U2-ADR-145/499 Nachtrag) ist der unsignierte Weg für jedes Register zu, auch für
+   erscheinung. Die beiden Fälle unten messen das; die erzwungene Gruppe wird mit simulierter geprüfter Herkunft ohne Beleg gemessen. */
+test('[C3-Zug2·Einlass nur geprüft] der unsignierte Weg ist für erscheinung ZU — wie bei branding', () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
   const modul = JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '16px', herkunft: 'buergerin-selbst' });
-  // Ohne dritten Parameter (kein geprüfter anbieterId-String) — derselbe unsignierte Weg,
-  // der bei branding mit 'nur-signiert-erlaubt' abgewiesen wird.
   const r = V.modulEinlassen(modul, d);
-  assert.equal(r.angenommen, true, 'Erscheinung braucht KEINE Signatur');
-  assert.equal(d.erscheinungsModule[0].ungeprueft, true);
-  assert.equal(d.erscheinungsModule[0].anbieterIdGeprueft, false);
+  assert.equal(r.angenommen, false, 'Erscheinung braucht seit 29.11.2026 eine geprüfte Herkunft');
+  assert.equal(r.grund, 'nur-signiert-erlaubt');
+  assert.equal((d.erscheinungsModule || []).length, 0);
 });
 
 test('[C3-Zug2·Erzwungene Gruppe] ein Modul kann sich nicht selbst als geprüft ausgeben', () => {
@@ -100,33 +101,34 @@ test('[C3-Zug2·Erzwungene Gruppe] ein Modul kann sich nicht selbst als geprüft
   const d = V.leeresDepot();
   const modul = JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '16px',
     ungeprueft: false, anbieterIdGeprueft: true, beleg: { providerCredentialJws: 'x', modulSignaturJws: 'y' } });
-  const r = V.modulEinlassen(modul, d);
-  assert.equal(r.angenommen, true);
-  assert.equal(d.erscheinungsModule[0].ungeprueft, true, 'erzwungen, trotz Selbstauskunft false');
-  assert.equal(d.erscheinungsModule[0].anbieterIdGeprueft, false, 'erzwungen, trotz Selbstauskunft true');
+  assert.equal(V.modulEinlassen(modul, d).grund, 'nur-signiert-erlaubt', 'die Selbstauskunft öffnet den Einlass nicht');
+  const r = V.modulEinlassen(modul, d, 'probe/c3-zug2');
+  assert.equal(r.angenommen, true, r.grund || '');
   assert.equal(d.erscheinungsModule[0].beleg, null, 'erzwungen, trotz mitgebrachtem Beleg');
+  assert.equal(V.modulBelegGeprueft(d.erscheinungsModule[0]), null, 'ohne echten Beleg gilt nichts als nachgeprüft');
+  assert.equal(d.erscheinungsModule[0].anbieterId, 'probe/c3-zug2', 'die Kennung kommt aus der Herkunft, nicht aus dem Modul');
 });
 
-test('[C3-Zug2·Kennung] zwei Module derselben Herkunft: die höhere moduleVersion gewinnt', () => {
+test('[C3-Zug2·Kennung] zwei Module derselben Herkunft: die höhere moduleVersion gewinnt', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
   const v1 = JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '16px', herkunft: 'sparkasse-musterstadt' });
   const v2 = JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 2, label: '18px', herkunft: 'sparkasse-musterstadt' });
-  V.modulEinlassen(v1, d);
-  const r2 = V.modulEinlassen(v2, d);
+  (await einlassenSigniert(V, v1, d));
+  const r2 = (await einlassenSigniert(V, v2, d));
   assert.equal(r2.angenommen, true);
   assert.equal(r2.fassung, 'aktualisiert');
   assert.equal(d.erscheinungsModule.length, 1, 'ersetzt, nicht verdoppelt');
   assert.equal(d.erscheinungsModule[0].label, '18px');
 });
 
-test('[C3-Zug2·Kennung] eine ältere Fassung ändert nichts, gilt nicht als angenommen', () => {
+test('[C3-Zug2·Kennung] eine ältere Fassung ändert nichts, gilt nicht als angenommen', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
   const v2 = JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 2, label: '18px', herkunft: 'sparkasse-musterstadt' });
   const v1 = JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '16px', herkunft: 'sparkasse-musterstadt' });
-  V.modulEinlassen(v2, d);
-  const r1 = V.modulEinlassen(v1, d);
+  (await einlassenSigniert(V, v2, d));
+  const r1 = (await einlassenSigniert(V, v1, d));
   assert.equal(r1.angenommen, false);
   assert.equal(r1.grund, 'aeltere-fassung');
   assert.equal(d.erscheinungsModule[0].label, '18px', 'unveraendert');
@@ -139,7 +141,7 @@ test('[C3-Zug2·Kennung] eine ältere Fassung ändert nichts, gilt nicht als ang
    in bestehende Depot-Einträge). Heute gibt es keinen Code-Pfad, der das täte — dieser Rot-
    Beweis ist eine Ratsche GEGEN künftigen Code, der die Achsen durch die Hintertür wieder
    zusammenlegen würde. */
-test('[C3-Zug2·Punkt-B·Rot-Beweis] Prüfstatus erbt NICHT über eine geteilte herkunft', () => {
+test('[C3-Zug2·Punkt-B·Rot-Beweis] Prüfstatus erbt NICHT über eine geteilte herkunft', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
   const herkunft = 'sparkasse-white-label';
@@ -150,20 +152,20 @@ test('[C3-Zug2·Punkt-B·Rot-Beweis] Prüfstatus erbt NICHT über eine geteilte 
     d, 'sparkasse-white-label-zertifikat');
   assert.equal(rMarke.angenommen, true);
   assert.equal(d.brandingModule[0].anbieterIdGeprueft, true, 'Vorbedingung: die Marke IST geprüft');
-  // Dieselbe herkunft, aber die Erscheinung kommt über den GEWÖHNLICHEN, unsignierten Weg.
-  const rErscheinung = V.modulEinlassen(
-    JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '16px', herkunft }), d);
-  assert.equal(rErscheinung.angenommen, true);
-  assert.equal(d.erscheinungsModule[0].anbieterIdGeprueft, false,
+  // Dieselbe herkunft, aber die Erscheinung kommt über den unsignierten Weg: seit 29.11.2026 abgewiesen, die geprüfte Marke
+  // derselben Herkunft öffnet ihn nicht.
+  const rErscheinung = V.modulEinlassen(JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '16px', herkunft }), d);
+  assert.equal(rErscheinung.angenommen, false,
     'die Erscheinung darf den Prüfstatus der Marke NICHT über die geteilte herkunft erben');
-  assert.equal(d.erscheinungsModule[0].ungeprueft, true, 'bleibt ungeprüft, trotz geprüfter Marke derselben Herkunft');
+  assert.equal(rErscheinung.grund, 'nur-signiert-erlaubt');
+  assert.equal((d.erscheinungsModule || []).length, 0, 'nichts eingelassen, trotz geprüfter Marke derselben Herkunft');
 });
 
-test('[C3-Zug2·Kennung] zwei verschiedene Herkünfte koexistieren, wie bei branding', () => {
+test('[C3-Zug2·Kennung] zwei verschiedene Herkünfte koexistieren, wie bei branding', async () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  V.modulEinlassen(JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '16px', herkunft: 'sparkasse-a' }), d);
-  V.modulEinlassen(JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '20px', herkunft: 'sparkasse-b' }), d);
+  (await einlassenSigniert(V, JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '16px', herkunft: 'sparkasse-a' }), d));
+  (await einlassenSigniert(V, JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '20px', herkunft: 'sparkasse-b' }), d));
   assert.equal(d.erscheinungsModule.length, 2);
 });
 
@@ -174,7 +176,7 @@ test('[C3-Zug2·Verdrahtung] _moduleEinlassWirken wendet das eingelassene Modul 
   V.akteurSelbstErklaeren('Testerin');
   const modul = JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1,
     label: '17px', titel: '3rem', herkunft: 'selbst' });
-  const r = V.modulEinlassen(modul);   // kein ziel — schreibt ins globale `data`
+  const r = (await einlassenSigniert(V, modul));   // kein ziel — schreibt ins globale `data`
   assert.equal(r.angenommen, true);
   V._moduleEinlassWirken(r);
   const root = document.documentElement;
@@ -187,7 +189,7 @@ test('[C3-Zug2·Verdrahtung] _depotSpeicherZuruecksetzen räumt die Erscheinung 
   await V.depotAnlegen('c3-zug2-reset-2026!');
   V.akteurSelbstErklaeren('Testerin');
   const modul = JSON.stringify({ modulTyp: 'erscheinung', moduleVersion: 1, label: '17px', herkunft: 'selbst' });
-  const r = V.modulEinlassen(modul);
+  const r = (await einlassenSigniert(V, modul));
   V._moduleEinlassWirken(r);
   assert.equal(document.documentElement.style.getPropertyValue('--fs-role-label'), '17px', 'Vorbedingung: gesetzt');
   V._depotSpeicherZuruecksetzen();

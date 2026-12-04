@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
-const { depotAnlegen, oeffneSektor, setzeFeld, KERN_URL } = require('./helpers');
+const { depotAnlegenSchnell: depotAnlegen, oeffneSektor, setzeFeld, KERN_URL } = require('./helpers');
 const { GEBACKENE_PRODUKT_PFADE } = require('./global-setup');
 
 const DEPOTS = [

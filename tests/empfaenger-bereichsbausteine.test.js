@@ -51,9 +51,9 @@ test('[Bereichsbausteine·Gegenprobe] ein Fach nur mit Finanzen trägt Finanzen 
 
 test('[Bereichsbausteine] ein beim Anlegen leerer Bereich gibt frei, was später in ihm steht — der Zuschnitt folgt dem Inhalt', async () => {
   const { V, d } = await depotMitMarkern();
-  const kreis = { id: 'k3', name: 'Vertretung', bausteine: ['bereich:assets'] };
+  const kreis = { id: 'k3', name: 'Vertretung', bausteine: ['bereich:mobility'] };
   assert.doesNotMatch(werte(V.empfaengerZuschnittModell(kreis)), /MARKER-VERMOEGEN/);
-  d.sektoren.assets = { realEstateDescription: 'MARKER-VERMOEGEN' };
+  d.sektoren.mobility = { deutschlandticketPublic: 'MARKER-VERMOEGEN' };   // Bereichsgerüst Z04 (31.10.2026): ein anderer beim Anlegen leerer Bereich statt assets
   assert.match(werte(V.empfaengerZuschnittModell(kreis)), /MARKER-VERMOEGEN/);
 });
 
@@ -112,11 +112,11 @@ test('[Bereichsbausteine·Abnahme·Rot-Beweis] Fach [Gesundheit, Wohnen], mit de
 });
 
 test('[Bereichsbausteine·Abnahme] ein beim Einrichten leerer Bereich steht nach dem nächsten Schreiben im Fach — gemessen am V4-Schreibweg', async () => {
-  const { V, datei } = await dateiMitFach(['bereich:assets'], (d) => { d.sektoren.health = { chronicConditionsDiagnoses: M.gesundheit }; });
+  const { V, datei } = await dateiMitFach(['bereich:mobility'], (d) => { d.sektoren.health = { chronicConditionsDiagnoses: M.gesundheit }; });
   const vorher = await geoeffnet(await datei(), PW_FACH);
   assert.deepEqual(fundstellen(vorher, M.vermoegen), [], 'Kontrolle: vorher steht nichts darin');
   const d = V.getData();
-  d.sektoren.assets = { homeSize: M.vermoegen };
+  d.sektoren.mobility = { deutschlandticketPublic: M.vermoegen };
   V.setData(d);
   const nachher = await geoeffnet(await datei(), PW_FACH);
   assert.ok(fundstellen(nachher, M.vermoegen).length > 0, 'nach dem nächsten Schreiben trägt das Fach den neuen Inhalt');

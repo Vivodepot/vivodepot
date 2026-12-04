@@ -15,7 +15,7 @@ Register ohne einen"). Vormessung A271, vor dem Bau neu bestätigt.
   dieses Loch sonst geerbt hätte).
 - **Status heute:** gilt — Beleg `tests/einlassweg-module.test.js` (10 Proben, darunter die
   drei vom Auftrag verlangten Rot-Belege). **Nachtrag 21.08.2026 (A437):** die Anbieter-Kennung
-  ist Teil des Gleichheitsbegriffs, s. u.
+  ist Teil des Gleichheitsbegriffs, s. u. **Nachtrag 29.11.2026:** Punkt 2 und 3 aufgehoben, Einlass nur geprüft, s. u.
 
 ---
 
@@ -133,6 +133,25 @@ Rückschritt-Sperre (derselbe Anbieter, niedrigere Fassung) bleiben unverändert
 
 **Weg zum Nachsehen:** `_gleicherAnbieter`/`_modulAnbieterKennung` in `vivodepot.html` (Kommentar
 „A437") · `node --test tests/a437-anbieter-kennung-register.test.js`.
+
+## Nachtrag 29.11.2026 — Punkt 2 und 3 aufgehoben: Einlass nur geprüft, signiert, zertifiziert
+
+**Entscheidung (28.11.2026):** Jede Erweiterung hat einen Autor, wird geprüft, signiert und zertifiziert;
+vorher wird nichts eingelassen. Ungeprüfte Erweiterungen gibt es nicht.
+
+- **Punkt 2 ist aufgehoben.** Es gibt kein selbst eingelassenes Modul mehr. `modulEinlassen` lässt in jedem Register nur ein,
+  was über `modulEinlassenGeprueft` kommt oder inhaltsgleich ab Werk oder mit der eigenen Auslieferung (Vor-Depot) gekommen ist.
+  Der geprüfte Weg verlangt die Signatur der Signierstelle (U2-ADR-499, Nachtrag 29.11.2026); im Register textsatz zählt auch
+  die Prüfstelle mit Geltung und Originalsumme (U2-ADR-441).
+- **Punkt 3 ist aufgehoben, soweit er die offene Tür für Unsigniertes meint.** Der Dateiwähler bleibt; ein unsigniertes Modul
+  wird ohne Rückfrage abgewiesen. Die Wahl beim Öffnen und der Knopf „Verwenden“ für mitgereiste Module entfallen.
+- **Altbestand:** Ein Modul, das eine Datei mitbringt und das weder ab Werk noch Vor-Depot noch beim Öffnen mit der Signatur der
+  Signierstelle nachgeprüft ist, wirkt nicht. Gelöscht wird nichts: es bleibt in der Datei, die Angaben bleiben, und ein Bereich
+  steht lesend mit der Zeile „nicht verwendet“ da (lesen ja, gelten nein — wie die Lese-App).
+- Punkt 1, 4, 5 und 6 gelten weiter.
+
+**Weg zum Nachsehen:** die Proben `[Einlass·nur-signiert]` · `modulEinlassen` und `_einlassNurGeprueft` in
+`vivodepot.html` · `_modulBelegNachpruefenLesen` in `vivodepot-lesen.html`.
 
 ## Cross-Referenz
 

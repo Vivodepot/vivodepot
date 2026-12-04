@@ -82,6 +82,11 @@
    "marker": true
   },
   {
+   "name": "AB_WERK_PRUEFMODUL_QUELLEN",
+   "bytes": 53,
+   "marker": true
+  },
+  {
    "name": "AB_WERK_RECHTSRAUM_PRODUKT",
    "bytes": 38,
    "marker": true
@@ -129,10 +134,10 @@
  ],
  "eimer": {
   "struktur": {
-   "bytes": 339161
+   "bytes": 377918
   },
   "satz": {
-   "bytes": 26647
+   "bytes": 26473
   }
  },
  "fremdcode": [
@@ -242,7 +247,9 @@
   "None",
   "Off",
   "Opt",
-  "Coverage"
+  "Coverage",
+  "Questionnaire",
+  "Immunization"
  ],
  "regionen": {
   "uebergangDeckel": 1,
@@ -257,8 +264,8 @@
   "dauerhaft": [
    {
     "name": "CODE-LISTEN",
-    "satz": 1772,
-    "grund": "Die Lizenz- und Urheberhinweise der eingebetteten Codelisten, deren Wortlaut nicht in LIZENZ-WORTLAUT steht (etwa die SNOMED-GPS-Zeile), und die Verweise darauf: Texte, die wir führen müssen; sie wegzulassen wäre eine Rechtsverletzung, kein Aufräumen. Die Probe sichert ihr Vorhandensein. Dazu die Daten der Codelisten selbst. Angehoben 1241 → 1349 am 29.09.2026 von Hand (das Werkzeug hat für Regionen keinen Anhebungsweg), mit Wort der Gegenlesung: Codelisten-Daten C56 und drei ATC-Codes, amtlich, Demo Patientin (v829). Angehoben 1349 → 1677 am 30.09.2026 von Hand, mit Wort der Gegenlesung: fünf LOINC-Codes der NFD-Abbildung (Sektionen, Schwangerschaftsstatus, Entbindungstermin) und die Terminologie-Konstante des IPS (SNOMED-GPS-Begriffe, KBV-Code, Sektionstitel), amtliche Daten statt Gerüst (v835). Angehoben 1677 → 1687 am 01.10.2026 von Hand, mit Wort der Gegenlesung: Rollencode-Platzhalter in eigenem Namensraum, frühere URI urn:xoev-de als aliasUris, Kürzel „Rollencode“ statt „XÖV“ (v840). Angehoben 1687 → 1705 am 02.10.2026 von Hand, mit Wort der Gegenlesung: der Sektionstitel „Advance Directives“ in IPS_BEGRIFFE.sektionen, wörtlich aus hl7.fhir.uv.ips#2.0.0 (Composition-uv-ips, sectionAdvanceDirectives), U2-ADR-466. Angehoben 1705 → 1818 am 02.10.2026 von Hand, mit ausdrücklichem Ja des Halters der Übergangsregion (Bedingung der Gegenlesung): +113 B IHE-D-Anzeigetexte (v863), Abbau mit dem Ab-Werk-Modul Codelisten (Achse Felder). Die vier amtlichen Anzeigetexte von IHE Deutschland für die ISiK-Ausgabe, unter CC BY 4.0 mit Namensnennung, erzeugt aus code-listen/terminologie/isik.json (U2-ADR-468). Angehoben 1751 → 2009 am 05.10.2026 von Hand, mit ausdrücklichem Ja des Halters der Übergangsregion und Wort der Gegenlesung (02.10.2026, +258 relativ, bestätigt 04.10.2026): +258 B KBV-PKA-Festwerte (U2-ADR-471), Abbau mit dem Ab-Werk-Modul Codelisten (Achse Felder).",
+    "satz": 1892,
+    "grund": "Die Lizenz- und Urheberhinweise der eingebetteten Codelisten, deren Wortlaut nicht in LIZENZ-WORTLAUT steht (etwa die SNOMED-GPS-Zeile), und die Verweise darauf: Texte, die wir führen müssen; sie wegzulassen wäre eine Rechtsverletzung, kein Aufräumen. Die Probe sichert ihr Vorhandensein. Dazu die Daten der Codelisten selbst. Angehoben 1241 → 1349 am 29.09.2026 von Hand (das Werkzeug hat für Regionen keinen Anhebungsweg), mit Wort der Gegenlesung: Codelisten-Daten C56 und drei ATC-Codes, amtlich, Demo Patientin (v829). Angehoben 1349 → 1677 am 30.09.2026 von Hand, mit Wort der Gegenlesung: fünf LOINC-Codes der NFD-Abbildung (Sektionen, Schwangerschaftsstatus, Entbindungstermin) und die Terminologie-Konstante des IPS (SNOMED-GPS-Begriffe, KBV-Code, Sektionstitel), amtliche Daten statt Gerüst (v835). Angehoben 1677 → 1687 am 01.10.2026 von Hand, mit Wort der Gegenlesung: Rollencode-Platzhalter in eigenem Namensraum, frühere URI urn:xoev-de als aliasUris, Kürzel „Rollencode“ statt „XÖV“ (v840). Angehoben 1687 → 1705 am 02.10.2026 von Hand, mit Wort der Gegenlesung: der Sektionstitel „Advance Directives“ in IPS_BEGRIFFE.sektionen, wörtlich aus hl7.fhir.uv.ips#2.0.0 (Composition-uv-ips, sectionAdvanceDirectives), U2-ADR-466. Angehoben 1705 → 1818 am 02.10.2026 von Hand, mit ausdrücklichem Ja des Halters der Übergangsregion (Bedingung der Gegenlesung): +113 B IHE-D-Anzeigetexte (v863), Abbau mit dem Ab-Werk-Modul Codelisten (Achse Felder). Die vier amtlichen Anzeigetexte von IHE Deutschland für die ISiK-Ausgabe, unter CC BY 4.0 mit Namensnennung, erzeugt aus code-listen/terminologie/isik.json (U2-ADR-468). Angehoben 1751 → 2009 am 05.10.2026 von Hand, mit ausdrücklichem Ja des Halters der Übergangsregion und Wort der Gegenlesung (02.10.2026, +258 relativ, bestätigt 04.10.2026): +258 B KBV-PKA-Festwerte (U2-ADR-471), Abbau mit dem Ab-Werk-Modul Codelisten (Achse Felder). Angehoben 1772 → 1785 am 30.11.2026 von Hand, mit Wort vom 30.11.2026: der Sektionstitel „Immunizations“ in IPS_BEGRIFFE.sektionen, aus code-listen/terminologie/ips-nfd.json, wörtlich aus hl7.fhir.uv.ips#2.0.0 (Composition-uv-ips, sectionImmunizations). Angehoben 1785 → 1892 am 01.12.2026 von Hand, mit Wort der Gegenlesung: die LOINC-Kennungen der Klinik-Abbildung als Codelisten-Einträge.",
     "probe": "tests/code-listen-lizenzhinweise-im-kern.test.js"
    },
    {
@@ -269,8 +276,8 @@
    },
    {
     "name": "STANDARDS-SEITE",
-    "satz": 1941,
-    "grund": "Die Seite „Standards und Vereinbarungen“ als erzeugte Daten aus tools/standards-register: Name, Herausgeber und Fassung je Standard, den das Produkt liest oder schreibt. Kein Handtext: der Block kommt aus tools/standards-seite-erzeugen.js, die Probe vergleicht ihn mit der Ausgabe des Registers (Rot-Beweis: Handtext und geänderter Name fallen auf). Aufgenommen 16.11.2026 (U-ST) mit Einzelwort. Angehoben 1819 → 1941 am 17.11.2026 um genau die Zeile XPersonenstand (Antwort des Geburtenregisters lesen).",
+    "satz": 2300,
+    "grund": "Die Seite „Standards und Vereinbarungen“ als erzeugte Daten aus tools/standards-register: Name, Herausgeber und Fassung je Standard, den das Produkt liest oder schreibt. Kein Handtext: der Block kommt aus tools/standards-seite-erzeugen.js, die Probe vergleicht ihn mit der Ausgabe des Registers (Rot-Beweis: Handtext und geänderter Name fallen auf). Aufgenommen 16.11.2026 (U-ST) mit Einzelwort. Angehoben 1819 → 1941 am 17.11.2026 um genau die Zeile XPersonenstand (Antwort des Geburtenregisters lesen). Angehoben 1941 → 2015 am 30.11.2026 um die Register-Einträge aus dem Datensatz-Import (FHIR QuestionnaireResponse, White-Label-Seitenblöcke), Wort der Gegenlesung. Angehoben 2015 → 2262 am 01.12.2026 um die Register-Einträge aus Stapel 2, aus dem Register erzeugt, Wort der Gegenlesung. Angehoben 2262 → 2300 am 01.12.2026 um genau die erzeugte Zeile FHIR R4 Questionnaire (Importweg des Gesprächsblatts im Register), Wort der Gegenlesung.",
     "probe": "tests/standards-seite-erzeugt.test.js"
    },
    {
@@ -278,6 +285,18 @@
     "satz": 3820,
     "grund": "Die Quellenangaben, die der Lizenzgeber IM weitergegebenen Exemplar verlangt (LOINC § 10, BfArM-Downloadbedingungen ICD-10-GM § 1 und ATC-GM § 1); der Kern reist als einzelne Datei, eine NOTICE reist nicht mit. Genau drei Werte, jeder byte-gleich mit seinem Original unter code-listen/wortlaut/ — ein eigener Satz ist rot. Aufgenommen am 27.09.2026 mit Wort der Gegenlesung, CODE-LISTEN sank um dieselben Byte. Seit 04.10.2026 auch der SNOMED-GPS-Pflichtwortlaut (CC BY-ND 4.0; Ticket 61950 Pkt. 6, dazu der CAP-Satz der GPS-Seite), 2383 → 2890 Byte, von Hand mit Wort der Gegenlesung (das Werkzeug kennt für dauerhafte Regionen nur Senken). Angehoben 2890 → 3820 am 07.10.2026, Zi-Band 2, mit Wort der Gegenlesung.",
     "probe": "tests/lizenz-wortlaut-im-kern.test.js"
+   },
+   {
+    "name": "FIM-BEZUEGE",
+    "satz": 746,
+    "grund": "Die Namen der FIM-Bausteine in der gepinnten Fassung: amtliche Bezeichnungen, kein eigener Text, wie die Daten in CODE-LISTEN. tools/bezuege-erheben.js meldet jede Abweichung von der Quelle. Eingetragen am 10.11.2026 mit Wort erteilt am 10.11.2026. Angehoben am 30.11.2026 auf den gemessenen Wert mit Wohngeld und FIM-Delta (Region vollständig aus bezuege.json erzeugt, Einträge sind Kennungen), mit Wort erteilt am 30.11.2026.",
+    "probe": "tests/fim-bezuege.test.js"
+   },
+   {
+    "name": "VORLAGEN-HINWEIS",
+    "satz": 2556,
+    "grund": "Der Hinweis LicenseRef-Vivodepot-Vorlagen in Gesamt- und Einzelform, deutsch und englisch (U2-ADR-514 Nr. 2 und 6): Text, den wir führen müssen — er gibt jeder Person die Nutzungsrechte an Vorlagen und Texten und benennt den Rechteinhaber; ohne ihn fehlte die Rechtsgrundlage der Weitergabe. Kein Handtext: die Region ist aus tools/vorlagen-hinweis.json erzeugt (tools/vorlagen-hinweis-schreiben.js), in Kern und Lese-App byte-gleich, Fassung v1.0.1075. Die Probe sichert ihr Vorhandensein und die Gleichheit mit der Quelle. Eingetragen am 30.11.2026 mit Wort der Gegenlesung vom 04.11.2026 und Wort vom 30.11.2026 (dauerhafte Regionen genau 7).",
+    "probe": "tests/vorlagen-hinweis.test.js"
    }
   ]
  },
@@ -4357,6 +4376,696 @@
    "auf": 339161,
    "daneben": {},
    "grund": "Befund U1: „Erst umsehen“ setzt erfundene Beispielwerte der Felder ein; Streifen mit einem Hauptknopf",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 339161,
+   "auf": 339179,
+   "daneben": {},
+   "grund": "Anfrage als QR-Serie: anfrageAusEingabeAsync setzt VDQR-Zeilen zusammen und liest die kompakte Form (tests/anfrage-qr-ohne-fremde-kurzadresse.test.js)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 339179,
+   "auf": 340112,
+   "daneben": {},
+   "grund": "Freigabe zurücknehmen (Kern): Rückgabe-Text der Ablage lesen, Lösch-Code am Übergabe-Eintrag, Blatt Ansehen mit Zurücknehmen und Angaben ergänzen",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 340112,
+   "auf": 340964,
+   "daneben": {},
+   "grund": "Patientenkurzakte als PDF (U2-ADR-412): ipsPdfModell, _fhirRessourceAlsChip und die Wahl mit pdfAusgeben, neu aufgesetzt auf da4a78a am 28.11.2026",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 340836,
+   "auf": 342833,
+   "daneben": {},
+   "grund": "Mappe mit vielen Dateien (Dialog Dokumente ablegen, Ziehen), Deckblatt-Name folgt dem Feld, Namensräume je Pfad, Sozialversicherungs-Listen samt Nachweisen für eine Ermäßigung, FIM-Namen; neu aufgesetzt",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 341978,
+   "auf": 342067,
+   "daneben": {},
+   "grund": "Einlesen aus PDF über die eingebettete Datenfassung",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 342067,
+   "auf": 343144,
+   "daneben": {},
+   "grund": "ISiK/KBV-PKA Maschine und PDF, Gesprächsblatt als FHIR R4 Questionnaire, Registry-Formate über die Wahl, Widerruf als DPV-Datensatz, auf f458fd7b3 (29.11.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 343144,
+   "auf": 343405,
+   "daneben": {},
+   "grund": "Anzeigeregeln: Zwischenüberschrift je Anlass in der Übersicht der Vorlagen, Ordnung an einer Stelle (vorlagenAnzeigeOrdnen), Ablehnungsgrund sichtbar, auf den Kopf neu aufgesetzt (29.11.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 343405,
+   "auf": 343474,
+   "daneben": {},
+   "grund": "Klassenwächter und Rezept-Abfrage am Vorsorge-Knopf (PRO-VORSORGE-DOKUMENT-LEER), auf den Kopf neu aufgesetzt (29.11.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 343474,
+   "auf": 343827,
+   "daneben": {},
+   "grund": "Bereichsseite Variante 1, Elementarten nach Dummy und Mockup am Kern, Maskierung der Bereichsnamen, auf den Kopf neu aufgesetzt (29.11.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 343827,
+   "auf": 343926,
+   "daneben": {},
+   "grund": "Format-Modul nennt seinen Standard (Inventur), auf den Kopf neu aufgesetzt (29.11.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 343926,
+   "auf": 343939,
+   "daneben": {
+    "satz": -22
+   },
+   "grund": "Studio ad75aa535: Rollenwort der prüfenden Stelle aus dem Sprachmodul, auf den Zugkopf zug-c-folge-l4-2026-11-26 umgesetzt",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 343423,
+   "auf": 343430,
+   "daneben": {},
+   "grund": "Lösch-Fenster: mit Code ist „Freigabe zurücknehmen“ der Hauptknopf, „Eintrag löschen“ die zweite Aktion; ohne Zusatz zur Ablage",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 343430,
+   "auf": 343462,
+   "daneben": {},
+   "grund": "Nachweise auf der Über-Seite (xShare Industry Label Silber), auf den Zugkopf zug-c-folge-l4-2026-11-26 umgesetzt",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 343462,
+   "auf": 343536,
+   "daneben": {},
+   "grund": "Herkunft je Chip, Schema 104: Kennungen und Listen-Stempel je Chip im Kern, auf den Zugkopf zug-c-folge-l4-2026-11-26 umgesetzt",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 343536,
+   "auf": 343687,
+   "daneben": {},
+   "grund": "13e380ade, auf den Zugkopf zug-c-folge-l4-2026-11-26 umgesetzt",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 343687,
+   "auf": 344359,
+   "daneben": {},
+   "grund": "d7a6a003b, auf den Zugkopf zug-c-folge-l4-2026-11-26 umgesetzt",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 344359,
+   "auf": 345029,
+   "daneben": {},
+   "grund": "Geschlecht sensibel, Register ohne Geschlechtseintrag, Sterbefall-Auswahl, FHIR gender-amtlich-de, auf den Zugkopf zug-c-folge-l4-2026-11-26 umgesetzt",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 345029,
+   "auf": 345411,
+   "daneben": {},
+   "grund": "Mappe-Eintrag als PDF: Weg, Darstellungsmodell, Knopf, Vorbelegung des Herausgabe-Zwecks",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 345411,
+   "auf": 345416,
+   "daneben": {},
+   "grund": "Meldung nach dem Ablegen nennt die Dokumentart: Bezeichnung des Typs in den Satz des Sprachmoduls",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 345416,
+   "auf": 345486,
+   "daneben": {},
+   "grund": "U2-ADR-499 Posten D/E (30.11.2026): Grund des Verlusts der Prüfung und mitgelieferte Zertifikate der Signierstelle im Block",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 345486,
+   "auf": 345529,
+   "daneben": {},
+   "grund": "Kennung je Chip einer Codeliste beim Laden (Herkunft je Chip, Zug zug-c-folge-l4-2026-11-26)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 345529,
+   "auf": 345533,
+   "daneben": {},
+   "grund": "Textsatz-Belegprüfung nimmt die Stufe aus _pruefstufeFuerModul (App-Kennung der Originalsumme)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 345533,
+   "auf": 345683,
+   "daneben": {},
+   "grund": "Mitschrift-Regeln nur aus der Saat, Selbstauskunft beim Einlass verworfen (SELBSTAUSKUNFT-MARKE-UEBERLEBT-EINLASS), im Zug nach a6dee1f892d5",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 345683,
+   "auf": 345705,
+   "daneben": {},
+   "grund": "Krypto 2 e67ca8f29176 (geprüft nur mit Prüfung der Fassung): Erzeugnisse am Zugkopf",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 345705,
+   "auf": 345869,
+   "daneben": {},
+   "grund": "Bau Div 5a3187c3885d (PV-PDF bettet nur ein, was das Dokument zeigt): Erzeugnisse am Zugkopf",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 345869,
+   "auf": 345882,
+   "daneben": {},
+   "grund": "Gruppe 1 r3 (Pro Teilen, Studio PDF-Schrift und style=, Register mit B16-ADR-066, P03): Erzeugnisse am Zugkopf",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 345882,
+   "auf": 346029,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 7836089102 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 346029,
+   "auf": 346253,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf b4fb8d0ea5 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 346253,
+   "auf": 347060,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf a87a3b605d nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 347060,
+   "auf": 353335,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf ceee551dad nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 353335,
+   "auf": 356630,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 63028bf1e5 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 356630,
+   "auf": 359110,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 1e636bccd nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 359106,
+   "auf": 365807,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf a2f0f35c8 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 365807,
+   "auf": 365936,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf a2f0f35c8 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 365936,
+   "auf": 372423,
+   "daneben": {
+    "satz": -30
+   },
+   "grund": "Bestandszähler am Kopf 40ececa89 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 372423,
+   "auf": 372650,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 40ececa89 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 372650,
+   "auf": 372665,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf fb2c88c57 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 372665,
+   "auf": 372667,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf fb2c88c57 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 372667,
+   "auf": 372716,
+   "daneben": {},
+   "grund": "Zugkopf zug-c-folge-l4-2026-11-26, zweiter Teil: Stapel-3-Wagen (Rechtsraum-Modul, Branding, Einlesen) am Kern, 49 Byte Struktur",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 372716,
+   "auf": 372765,
+   "daneben": {},
+   "grund": "Zugkopf zug-c-folge-l4-2026-11-26, dritter Teil: ersetzte Bereichsmenge als Kennungsliste, Dateiname-Vorsatz aus dem Sprachmodul, Schließweg von Schritt 2",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 372765,
+   "auf": 372833,
+   "daneben": {
+    "satz": -45
+   },
+   "grund": "Sammel-Commit nach dem Deckel-Vorlauf: Senken, Kamera-Kennungen, Lese-App-Anlass-Seiten in der englischen Fassung",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 372833,
+   "auf": 372975,
+   "daneben": {},
+   "grund": "Sammel-Commit 2 nach dem Deckel-Vorlauf: Lese-App-Datum in den Pro-Auszugszeilen und die übrigen Korrekturen der Zuteilung",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 372975,
+   "auf": 372988,
+   "daneben": {},
+   "grund": "Zugkopf zug-c-folge-l4-2026-11-26 nach dem Air auf b81d (01.12.2026): Kennung eigeneWidersprueche in der Umzugsliste des Vollimports und Angaben-Name opt in dokumentHinzufuegenSpeichern.",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 372988,
+   "auf": 373074,
+   "daneben": {},
+   "grund": "KBV-PKA: Kennungs-Liste kbvPkaKennungen und Übergabe der Bereichswahl als zuwahl/abwahl an die Übersicht des Wegs",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 373074,
+   "auf": 373085,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 99e5ff790975a474cb6051d65ecea4d1de66bea8 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 373085,
+   "auf": 373091,
+   "daneben": {},
+   "grund": "Befund URHEBERSCHAFT-AENDERT-SICH-OHNE-EINGABE: zwei Vergleiche im Faltweg",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 373091,
+   "auf": 374181,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf bd0c6f12e00a49cf58521723dca90d95a388b5e1 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 374181,
+   "auf": 374324,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf ec2046a3ad860eb928c0e7698c183bf089fc2d14 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 374324,
+   "auf": 374381,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 2a9f6e28265f242448f4ee666001123da26f9334 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 374381,
+   "auf": 374532,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 89bc8a03209dc2209e651f038557deaab82c8865 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 374532,
+   "auf": 375730,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 94c283de39ec8221c6ce2a0444dfa56218fa7200 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 375729,
+   "auf": 376398,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 6c9a4ad7fa1611fe6538a56f8c6587c6559b4292 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 376398,
+   "auf": 376490,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 1429fde2e8aa10a8f1bd20edc3c2c79ff982bbfb nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 376482,
+   "auf": 376639,
+   "daneben": {},
+   "grund": "Medikation: Stand der Rubrik geht mit dem Speichern (_rubrikStandNachziehen), Feldraster der Medikationszeile",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 376578,
+   "auf": 376717,
+   "daneben": {},
+   "grund": "Kurztitel der Warnzustände im Kopf, Suchfeld weicht bei 1280 (Entscheid 02.12.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 376639,
+   "auf": 376874,
+   "daneben": {},
+   "grund": "Nacht und Kontrast folgen dem Gerät (prefers-color-scheme, prefers-contrast; Entscheid 02.12.2026) und Kopf mit Kurztitel der Warnzustände und stufenweise weichendem Suchfeld (_sucheFeldGekappt, Entscheid 20.11. und 02.12.2026); beide im Zug in der Kopf-Fassung der Grundlinie aufgenommen, hier nachgetragen",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 376874,
+   "auf": 377486,
+   "daneben": {},
+   "grund": "Zeit und Status am Eintrag: Unterangaben Beginn, Stand und Sicherheit an Diagnose und Allergie (Schema 109), Chip-Auswahl mit Beschriftung im Eingabefeld",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 377486,
+   "auf": 377806,
+   "daneben": {},
+   "grund": "Kopf springt beim Eintragen nicht auf die Lupe und ordnet sich während der Suche nicht um (Entscheid 03.12.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 377806,
+   "auf": 377912,
+   "daneben": {},
+   "grund": "Medikation: sichtbare Etiketten der neuen Zeile (Entscheid 03.12.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 377912,
+   "auf": 377924,
+   "daneben": {},
+   "grund": "AN-16: der PDF-Fuß lässt die vertretende Person weg, wenn sie ohne Namen erscheinen will (Entscheid 03.12.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 377924,
+   "auf": 377933,
+   "daneben": {},
+   "grund": "AN-15: Stärke eines Medikaments am Bildschirm hinter dem Namen (codeChipInhaltHTML)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 377903,
+   "auf": 377918,
+   "daneben": {
+    "satz": -24
+   },
+   "grund": "Übernehmen-Knöpfe zeigen ihren Text statt nur ✓, die Schlusszeichen des Knopfs stehen als eigene Zeichenkette (Entscheid 03.12.2026)",
    "laengste": {
     "einzel": 0,
     "lauf": 64

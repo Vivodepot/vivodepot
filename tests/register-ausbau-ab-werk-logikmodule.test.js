@@ -45,7 +45,7 @@ const KERN = path.join(__dirname, '..', 'vivodepot.html');
 // Erfunden, kein Bezug zum echten Bestand — s. Kopf-Kommentar.
 const LM1 = {
   modulTyp: 'logikModul', id: 'test-erfundenes-logikmodul-eins', titel: 'Test-Auszug Eins',
-  sektor: 'assets', moduleVersion: 1, herkunft: 'vivodepot',
+  sektor: 'housing', moduleVersion: 1, herkunft: 'vivodepot',
   datenSchema: { testFeld: { typ: 'feld', sektor: 'identity', feld: 'givenName' } },
   abschnitte: [{ titel: 'T1', bloecke: [{ typ: 'immer', texte: ['erfundener Testtext eins'] }] }],
   dokAusgabe: { h1: 'Test-Auszug Eins', unterschrift: false, unterschriftErsatzHinweis: 'Kein Antrag.', knopfAttr: 'test-eins-dokument' },

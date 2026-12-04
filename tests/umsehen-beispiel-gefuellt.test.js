@@ -167,3 +167,37 @@ test('[Umsehen·Sprache] privat und Pro zeigen ihr Beispiel in ihrer Sprache: di
     assert.equal(V.getData().sektoren['pro-aufbewahrung-ordnung'].tpl_tax_audit_contact, slug.endsWith('-en') ? 'Example tax advisers' : 'Steuerberatung Beispiel', slug);
   }
 });
+
+/* [Umsehen·Notfallkarte] (03.12.2026): ein Feld mit Codeliste (Allergien, Dauermedikation, Diagnosen) trägt eine Chip-Liste. Das
+   Beispiel setzte dort eine Zeichenkette; die Ausgabe liest an solchen Feldern nur Chips, die Beispiel-Notfallkarte blieb ohne diese
+   Rubriken. Die Prüfung: je Beispielzeile eines Felds mit Codeliste, ob die Notfallkarte das Feld mit dem Beispieltext zeigt. */
+function fehltAufKarte(V) {
+  const karte = V.notfallKernModell();
+  return V.beispielAngaben().filter(([s, id]) => (V.bereichFelder(s).find((f) => f.id === id) || {}).codeListe)
+    .filter(([s, id, wert, eintrag]) => {
+      const text = eintrag ? eintrag.text : wert;
+      return !karte.some((z) => z.sektor === s && z.feld === id && String(z.wert || '').includes(text));
+    }).map(([s, id]) => s + '.' + id);
+}
+
+for (const slug of PRODUKTE) {
+  test('[Umsehen·Notfallkarte] ' + slug + ': die Beispiel-Notfallkarte zeigt Allergien, Medikamente und Diagnosen', () => {
+    const { V } = umsehen(slug);
+    const mitListe = V.beispielAngaben().filter(([s, id]) => (V.bereichFelder(s).find((f) => f.id === id) || {}).codeListe);
+    // Positivkontrolle: Privat trägt die Gesundheitsangaben der Notfallkarte; Pro trägt keine Codelisten-Felder mit Beispiel.
+    if (slug.startsWith('privat')) assert.ok(mitListe.length >= 3, 'Positivkontrolle: Beispielzeilen in Feldern mit Codeliste (' + mitListe.length + ')');
+    assert.deepEqual(fehltAufKarte(V), []);
+  });
+}
+
+test('[Umsehen·Notfallkarte·Rot-Beweis] steht der Beispielwert als Zeichenkette im Chip-Feld, fällt das Feld auf', () => {
+  const { V } = umsehen(PRODUKTE[0]);
+  const zeilen = V.beispielAngaben().filter(([s, id]) => (V.bereichFelder(s).find((f) => f.id === id) || {}).codeListe);
+  const [s, id, , eintrag] = zeilen[0];
+  const vorher = V.getData().sektoren[s][id];
+  try {
+    V.getData().sektoren[s][id] = eintrag.text;   // die frühere Form: Zeichenkette statt Chip
+    assert.deepEqual(fehltAufKarte(V), [s + '.' + id]);
+  } finally { V.getData().sektoren[s][id] = vorher; }
+  assert.deepEqual(fehltAufKarte(V), []);
+});

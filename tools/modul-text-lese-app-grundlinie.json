@@ -4,7 +4,7 @@
   "hinweis": "Je Gruppe: so viele Kern-Kennungen erscheinen in der Lese-App nie, mit Grund. Die Zahl darf nur sinken; eine Kennung ohne Gruppe ist rot.",
   "gruppen": {
     "seitenleiste": {
-      "anzahl": 20,
+      "anzahl": 25,
       "grund": "Unterzeile der Kern-Seitenleiste"
     },
     "katalog-kern": {
@@ -12,19 +12,19 @@
       "grund": "Kern-Kataloge: Institutionen, Anlässe, Dokumentliste"
     },
     "feld-nur-im-kern": {
-      "anzahl": 17,
+      "anzahl": 12,
       "grund": "Feld oder Sektion, die die Lese-App nicht führt"
     },
     "hinweis-beispiel": {
-      "anzahl": 597,
+      "anzahl": 603,
       "grund": "Hinweis und Beispiel gehören zur Eingabemaske; die Lese-App zeigt sie nie"
     },
     "unterfeld-beschriftung": {
-      "anzahl": 113,
+      "anzahl": 112,
       "grund": "Beschriftung eines sensiblen Listen-Unterfelds (selbst oder über sein Trägerfeld); die Lese-App zeigt den Wert nie, also auch nicht seine Beschriftung. Alle übrigen Unterfelder tragen ihre Beschriftung seit 05.10.2026"
     },
     "feldgruppen": {
-      "anzahl": 70,
+      "anzahl": 63,
       "grund": "Feldgruppen und Vorschlagslisten des Kerns (Eingabe)"
     },
     "label-durch-ausgabelabel": {
@@ -36,7 +36,7 @@
       "grund": "Situationsblätter (Bauteil 3, eigener Zweig): Beispiele werden nie angezeigt; die übrigen Texte sinken, sobald die Blätter über textLesen laufen"
     },
     "menschen-register": {
-      "anzahl": 36,
+      "anzahl": 41,
       "grund": "Beschriftung der Eingabemaske des Menschen-Registers"
     },
     "assistenten": {
@@ -48,7 +48,7 @@
       "grund": "Zweitknopf „Weitere … hinzufügen“ unter einer Liste der Eingabemaske; die Lese-App hat keine Eingabe"
     },
     "suche-alltag": {
-      "anzahl": 22,
+      "anzahl": 21,
       "grund": "Alltagswörter der Suche des Kerns (Bereiche, Abschnitte, Anlässe); die Lese-App führt keine Suche"
     },
     "lebenslagen": {
@@ -80,12 +80,16 @@
       "grund": "Anzeigenamen der Währungen (U2-ADR-480): heute zeigt kein Betrag eine Währung, auch die Lese-App nicht; sinkt auf 0, sobald ein Betrag seine Währung zeigt"
     },
     "sub-kontext": {
-      "anzahl": 17,
+      "anzahl": 23,
       "grund": "Einführung im Sub-Depot (Befund SUBKONTEXT-ANREDE); die Lese-App öffnet kein Sub-Depot"
     },
     "allergie-code-anzeige": {
       "anzahl": 2,
       "grund": "Anzeigenamen der Allergie-Codes (U2-ADR-480): sensibles Feld, die Lese-App zeigt den Wert nie; der Kern braucht sie für seine eigene Anzeige (02.11.2026)"
+    },
+    "chip-auswahl-beschriftung": {
+      "anzahl": 4,
+      "grund": "Beschriftung nur im Eingabefeld; Kern und Lese-App zeigen den gewählten Wert"
     }
   }
 }

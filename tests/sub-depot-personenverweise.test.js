@@ -24,7 +24,7 @@ async function anker() {
   await V.depotAnlegen('anker-personen-pw-2026');
   V.akteurSelbstErklaeren('Gertrud Beispiel');
   const anna = V.personHinzufuegen({ name: 'Anna Beispiel', beziehung: 'kind' });
-  const werner = V.personHinzufuegen({ name: 'Werner Beispiel', beziehung: 'ehepartner' });
+  const werner = V.personHinzufuegen({ name: 'Werner Mustermann', beziehung: 'ehepartner' });
   V.sektorFeldSetzen('people', 'spouseOrCivilPartner', { ref: werner });
   V.listenEintragHinzufuegen('advanceCare', 'provisionInstruments',
     { instrument: 'enduring-power-of-attorney', typeOfPowerOfAttorney: 'vorsorge', authorizedPersons: [{ ref: anna }] });

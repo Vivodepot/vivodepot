@@ -33,6 +33,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { ladeKern } = require('./load-kern.js');
 const { ladeLesen } = require('./load-lesen.js');
+const { mitDeutscherMitschrift, deutscheRegelnAnmelden } = require('./helfer/deutsche-mitschrift.js');
 
 /* Je Feldtyp EINE Probe: Felddefinition, Rohwert, und der Klartext, der herauskommen muss.
    `hinweis` traegt keinen Wert (statischer Erklaertext) und wird ausdruecklich uebersprungen —
@@ -105,7 +106,7 @@ test('[TypDeck] jeder Typ ergibt in BEIDEN Apps lesbaren Klartext', () => {
 
 test('[TypDeck] die menschliche Schicht deutscht Daten in BEIDEN Apps', () => {
   const K = ladeKern().V;
-  const Lr = ladeLesen(); const L = Lr.V || Lr;
+  const Lr = ladeLesen(); const L = deutscheRegelnAnmelden(Lr.V || Lr);   // wie eine Datei aus privat-de
   const p = PROBEN.datum;
   assert.equal(K._wertTextMenschlich(p.feld, p.roh), p.menschlich, 'Kern');
   assert.equal(L._wertTextMenschlich(p.feld, p.roh), p.menschlich, 'Lese-App');

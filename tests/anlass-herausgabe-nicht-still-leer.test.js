@@ -141,7 +141,7 @@ const PFLANZEN = {
   // ohne Leer-Fall: ein leeres Depot behält den aktiven „Herausgeben“ (Stand v1052); seit den Häkchen (17.11.2026) hält zusätzlich
   // „bei 0 gesperrt“ (P5) — der alte Zustand braucht darum beide Stellen entfernt.
   // ohne Auflage: der Anlass-Weg nennt seinen Anlass nicht, die Vorauswahl ist nicht als solche erkennbar
-  ohneErkennbar: ['    vorauswahlAnlass: def.titel || def.id,   // A1-Auflage: die Vorauswahl nennt ihren Anlass\n', () => ''],
+  ohneErkennbar: ['    vorauswahlAnlass: anzeigeName(def.titel, STRINGS.anzeigeSammelAnlass),   // A1-Auflage: die Vorauswahl nennt ihren Anlass\n', () => ''],
   ohneLeer: ['    if (toggelbar.length === 0 && zusatz.length === 0) return { primaerLabel: STRINGS.btnSchliessen, onPrimaer: (schliessen) => schliessen(), ohneAbbrechen: true };\n' +
     '    return { primaerLabel: (opt && opt.nurAuswahl) ? STRINGS.wizWeiter : STRINGS.herausgebenKnopf,\n' +
     '      onPrimaer: (schliessen) => (mitZahl() > 0 ? ausgeben(schliessen) : undefined) };\n',

@@ -3,7 +3,7 @@
    Gemessen in Gesundheit: „Ausdrücklich keine …“, die Fragen-Zeile und „Medikationsplan einlesen“ tragen dieselbe
    Größe, denselben Rahmen und dieselbe Schriftfarbe; „Fragen“ nennt, was geschieht. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
 const FELD_KNOEPFE = '#content [data-ausdruecklich-keine-setzen], #content .feld-fragen-knopf, #content [data-bmp-einlesen]';
 const MASSE = ['fontSize', 'fontWeight', 'color', 'backgroundColor', 'borderTopColor', 'borderTopWidth', 'borderTopStyle', 'borderRadius', 'minHeight'];

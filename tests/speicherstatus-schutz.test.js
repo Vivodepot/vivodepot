@@ -8,10 +8,12 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+/* Stil des Ab-Werk-Moduls über stilVon (Kernstil, sobald das Modul keinen stil mehr trägt); ohne stilVon gilt modul.stil. */
+const stilVon = require('../tools/erscheinungsbild-modul.js').stilVon || ((m) => m.stil);
 
 const REPO = path.join(__dirname, '..');
 const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const GLAS = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-salbei-glas-modul.json'), 'utf8'));
+const GLAS = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
 
 function schutzStil(kern) {
   const a = kern.indexOf('<style id="schutz-stil">'); const e = kern.indexOf('</style>', a);
@@ -28,7 +30,7 @@ function funde(kern, glasStil) {
   if (!/\.topbar \{\s*--auf-akzent: var\(--vd-branding-topbar-text, var\(--ink\)\)/.test(glasStil)) aus.push('Glas: --auf-akzent der Kopfzeile folgt keiner Marke');
   return aus;
 }
-const glasStil = Object.values(GLAS.stil || {}).join('\n');
+const glasStil = Object.values(stilVon(GLAS) || {}).join('\n');
 
 test('[Speicherstatus·Schutz] die Fehler-Plakette malt mit der Tinte der Wurzel; im Glas folgt die Kopfzeile der Marke', () => {
   assert.deepEqual(funde(KERN, glasStil), []);

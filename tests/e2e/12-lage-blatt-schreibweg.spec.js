@@ -12,7 +12,7 @@
    Schreibweg gehört darum an den echten DOM.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, KERN_URL_PRIVAT_DE, listenDialogOeffnen } = require('./helpers.js');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, KERN_URL_PRIVAT_DE, listenDialogOeffnen } = require('./helpers.js');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

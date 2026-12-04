@@ -21,6 +21,16 @@ const SENTINEL_PRIVATE_JWK = Object.freeze({
 const SENTINEL_PUBLIC_JWK = Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: SENTINEL_PRIVATE_JWK.x });
 const JETZT = '2026-08-23T12:00:00Z';
 
+/* Einlass nur signiert (29.11.2026): jedes Bündel trägt den Vermerk der Proben-Signierstelle; deren Zertifikat zeichnet derselbe
+   Wegwerf-Anker dieser Probe (tests/helfer/modul-signiert-einlassen.js). */
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen');
+async function mitVermerk(V, bundleText) {
+  const b = JSON.parse(bundleText);
+  await vermerkAnhaengen(V, b, SENTINEL_PRIVATE_JWK);
+  return JSON.stringify(b);
+}
+const OPTS = Object.freeze(Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT }, SIGNIERSTELLE_OPTS));
+
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   return { pubJwk: await webcrypto.subtle.exportKey('jwk', kp.publicKey), privJwk: await webcrypto.subtle.exportKey('jwk', kp.privateKey) };
@@ -49,7 +59,7 @@ test('[modulEinlassenGeprueft] Regelfall: signiertes Modul wird angenommen und t
   const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws });
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const r = await V.modulEinlassenGeprueft(await mitVermerk(V, bundle), d, OPTS);
 
   assert.equal(r.angenommen, true, 'signiertes Modul wird angenommen: ' + r.grund);
   assert.equal(d.textsatzModule[0].anbieterId, 'institution/test-anbieter');
@@ -67,7 +77,7 @@ test('[modulEinlassenGeprueft] Selbstauskunft im Modul-Inhalt gewinnt NICHT — 
   const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws });
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const r = await V.modulEinlassenGeprueft(await mitVermerk(V, bundle), d, OPTS);
 
   assert.equal(r.angenommen, true);
   assert.equal(d.textsatzModule[0].anbieterId, 'institution/test-anbieter', 'die geprüfte Kennung aus dem Zertifikat gewinnt über die Selbstauskunft im Modul');
@@ -79,16 +89,18 @@ test('[modulEinlassen·pruefstufe] eine selbst mitgebrachte Prüfstufe überlebt
      Prüfung kommt es aus der Kette. */
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  const r = V.modulEinlassen(JSON.stringify(Object.assign({}, TEXTSATZ_MODUL, { pruefstufe: 'intern' })), d);
+  // Seit 29.11.2026 (Einlass nur geprüft): unsigniert abgewiesen; mit simulierter Herkunft (drittes Argument) ohne Prüfstufe.
+  const roh = JSON.stringify(Object.assign({}, TEXTSATZ_MODUL, { pruefstufe: 'intern' }));
+  assert.equal(V.modulEinlassen(roh, d).grund, 'nur-signiert-erlaubt');
+  const r = V.modulEinlassen(roh, d, 'probe/modul-einlassen-geprueft');
   assert.equal(r.angenommen, true, 'Grund: ' + r.grund);
   assert.equal('pruefstufe' in d.textsatzModule[0], false, 'ohne Prüfung keine Prüfstufe, auch keine behauptete');
-  assert.equal(d.textsatzModule[0].ungeprueft, true);
 
   const anbieter = await wegwerfKeypair();
   const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/test-anbieter', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(V, Object.assign({}, TEXTSATZ_MODUL, { pruefstufe: 'intern' }), anbieter.privJwk);
   const g = V.leeresDepot();
-  const rg = await V.modulEinlassenGeprueft(JSON.stringify({ providerCredentialJws, modulSignaturJws }), g, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const rg = await V.modulEinlassenGeprueft(await mitVermerk(V, JSON.stringify({ providerCredentialJws, modulSignaturJws })), g, OPTS);
   assert.equal(rg.angenommen, true, 'Grund: ' + rg.grund);
   assert.notEqual(g.textsatzModule[0].pruefstufe, 'intern', 'die Stufe kommt aus der Kette, nicht vom Autor');
 });
@@ -103,7 +115,7 @@ test('[modulEinlassenGeprueft·Rot-Beweis] eine verfälschte Modul-Signatur wird
   const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws });
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const r = await V.modulEinlassenGeprueft(await mitVermerk(V, bundle), d, OPTS);
 
   assert.equal(r.angenommen, false, 'eine verfälschte Signatur wird NICHT angenommen');
   assert.equal((d.textsatzModule || []).length, 0, 'kein Modul im Depot');
@@ -121,7 +133,7 @@ test('[modulEinlassenGeprueft] über die Zwischenstufe: Kundenzertifikat + Ausga
   const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws });
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const r = await V.modulEinlassenGeprueft(await mitVermerk(V, bundle), d, OPTS);
 
   assert.equal(r.angenommen, true, 'signiertes Modul über die Zwischenstufe wird angenommen: ' + r.grund);
   assert.equal(d.textsatzModule[0].anbieterId, 'institution/test-kunde');
@@ -146,7 +158,7 @@ test('[modulEinlassenGeprueft·pruefstufe] vivodepot/kern-Zertifikat (direkt geg
   const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws });
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const r = await V.modulEinlassenGeprueft(await mitVermerk(V, bundle), d, OPTS);
   assert.equal(r.angenommen, true, r.grund);
   assert.equal(d.textsatzModule[0].pruefstufe, 'intern');
 });
@@ -163,7 +175,7 @@ test('[modulEinlassenGeprueft·pruefstufe] über vivodepot/ausgabestelle, KEIN e
   const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws });
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const r = await V.modulEinlassenGeprueft(await mitVermerk(V, bundle), d, OPTS);
   assert.equal(r.angenommen, true, r.grund);
   assert.equal(d.textsatzModule[0].pruefstufe, 'extern-geprueft:herausgeber');
 });
@@ -180,7 +192,7 @@ test('[modulEinlassenGeprueft·pruefstufe] über vivodepot/pruefstelle MIT rolle
   const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws });
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const r = await V.modulEinlassenGeprueft(await mitVermerk(V, bundle), d, OPTS);
   assert.equal(r.angenommen, true, r.grund);
   assert.equal(d.textsatzModule[0].pruefstufe, 'extern-geprueft:pruefer');
 });
@@ -197,28 +209,39 @@ test('[modulEinlassenGeprueft·pruefstufe] über den dritten Zwischenstufen-Typ 
   const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws });
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  const r = await V.modulEinlassenGeprueft(await mitVermerk(V, bundle), d, OPTS);
   assert.equal(r.angenommen, true, r.grund);
   assert.equal(d.textsatzModule[0].pruefstufe, 'extern-geprueft:herausgeber');
 });
 
-test('[modulEinlassenGeprueft·pruefstufe] direkt ankersigniertes Zertifikat ohne Zwischenstufe, NICHT vivodepot/kern → "extern-ungeprueft" (Judgment-Call, defensiv)', async () => {
+/* Seit 29.11.2026 (Einlass nur geprüft, U2-ADR-499 Nachtrag): eine Kette, die keine eigene Prüfung belegt (`extern-ungeprueft`),
+   wird ohne Signatur der Signierstelle abgewiesen; mit ihr trägt das Modul `extern-geprueft:signierstelle`. */
+test('[modulEinlassenGeprueft·pruefstufe] direkt ankersigniertes Zertifikat ohne Zwischenstufe, NICHT vivodepot/kern: ohne Signierstelle abgewiesen, mit ihr "extern-geprueft:signierstelle"', async () => {
   const { V } = ladeKern();
   const anbieter = await wegwerfKeypair();
   const providerCredentialJws = await signieren(V, anbieterCertRohling('institution/test-anbieter', anbieter.pubJwk), SENTINEL_PRIVATE_JWK);
   const modulSignaturJws = await signieren(V, TEXTSATZ_MODUL, anbieter.privJwk);
-  const bundle = JSON.stringify({ providerCredentialJws, modulSignaturJws });
+  const bundle = { providerCredentialJws, modulSignaturJws };
 
   const d = V.leeresDepot();
-  const r = await V.modulEinlassenGeprueft(bundle, d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
-  assert.equal(r.angenommen, true, r.grund);
-  assert.equal(d.textsatzModule[0].pruefstufe, 'extern-ungeprueft');
+  const r = await V.modulEinlassenGeprueft(JSON.stringify(bundle), d, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT });
+  assert.equal(r.angenommen, false);
+  assert.equal(r.grund, 'signierstelle-fehlt');
+  assert.equal((d.textsatzModule || []).length, 0);
+
+  const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen.js');
+  await vermerkAnhaengen(V, bundle, SENTINEL_PRIVATE_JWK);
+  const g = V.leeresDepot();
+  const rg = await V.modulEinlassenGeprueft(JSON.stringify(bundle), g, Object.assign({ ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT }, SIGNIERSTELLE_OPTS));
+  assert.equal(rg.angenommen, true, rg.grund);
+  assert.equal(g.textsatzModule[0].pruefstufe, 'extern-geprueft:signierstelle');
 });
 
-test('[modulEinlassenGeprueft·pruefstufe·Gegenprobe] selbst eingelassenes Modul (kein Zertifikat) trägt GAR KEIN pruefstufe-Feld', () => {
+test('[modulEinlassenGeprueft·pruefstufe·Gegenprobe] ein Modul ohne Zertifikat (simulierte Herkunft) trägt GAR KEIN pruefstufe-Feld', () => {
   const { V } = ladeKern();
   const d = V.leeresDepot();
-  V.modulEinlassen(JSON.stringify(TEXTSATZ_MODUL), d);
+  assert.equal(V.modulEinlassen(JSON.stringify(TEXTSATZ_MODUL), d).grund, 'nur-signiert-erlaubt', 'unsigniert: abgewiesen (29.11.2026)');
+  V.modulEinlassen(JSON.stringify(TEXTSATZ_MODUL), d, 'probe/modul-einlassen-geprueft');
   assert.equal('pruefstufe' in d.textsatzModule[0], false,
     'additiv: ein Modul ohne Zertifikat bekommt kein pruefstufe-Feld, keinen stillschweigenden Default');
 });

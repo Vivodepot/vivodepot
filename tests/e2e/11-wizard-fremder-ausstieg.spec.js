@@ -33,7 +33,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, oeffneSektor, assistentWeiter } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, assistentWeiter } = require('./helpers');
 
 const PW = 'e2e-passwort-123';   // == helpers.js Default-PW
 const WERT = 'Seelsorge der Gemeinde St. Anna';
@@ -74,7 +74,7 @@ async function ausSpeicher(page) {
 async function toastTexte(page) {
   return page.$$eval('#toast-host .toast', els => els
     .map(e => e.textContent)
-    .filter(t => !/^Gespeichert\./.test(t) && !/internen Speicher/.test(t) && !/^Ihre Datei ist nicht aktuell/.test(t)));   // die Sicherungs-Erinnerung (C02) gehört nicht zum Ausstieg
+    .filter(t => !/^Gespeichert\./.test(t) && !/internen Speicher/.test(t) && !/^(Ihre Datei ist nicht aktuell|Noch nicht als Datei gesichert|Änderungen noch nicht gesichert)/.test(t)));   // die Sicherungs-Erinnerung (C02) gehört nicht zum Ausstieg
 }
 
 test.beforeEach(async ({ page }) => {

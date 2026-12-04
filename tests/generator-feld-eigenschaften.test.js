@@ -1,4 +1,5 @@
 'use strict';
+const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* Der Generator reicht jede Feld-Eigenschaft durch, die der Kern liest („alle Feld-Eigenschaften", 16.09.2026). Vor dem Umbau fielen 22 davon im Paket weg, weil der
    Erzeuger eine eigene, kürzere Liste führte (`tools/feld-eigenschaften-rundlauf-messen.js`).
    Die Liste kommt jetzt aus dem Kern (TORWAECHTER-Region). Diese Proben halten die Bauform:
@@ -228,7 +229,7 @@ test('[Feld-Eigenschaften·CSV·kaputt] leer oder nur Kopfzeile ergibt kein Feld
 });
 test('[Feld-Eigenschaften·CSV·kaputt·Gegenprobe] die heile Tabelle bleibt unberührt, und die Oberfläche meldet „keine Felder“ statt „0 importiert“', () => {
   assert.deepEqual(csvFelder(csvMit(';')), CSV_SOLL);
-  const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+  const quelle = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
   const rumpf = quelle.slice(quelle.indexOf('function csvDateiGewaehlt('), quelle.indexOf('function csvDateiGewaehlt(') + 1600);
   assert.match(rumpf, /if \(!erg\.felder\.length\) throw new Error\(L\('Die Datei enthält keine Felder\.'/);
   assert.match(rumpf, /status\.className = 'meldung fehler';\n\s+status\.textContent = L\('Die Tabelle konnte nicht gelesen werden: '/, 'Fehlermeldung in beiden Sprachen, als Fehler gekennzeichnet');

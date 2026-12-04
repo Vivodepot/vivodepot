@@ -6,17 +6,10 @@
 html:not(.dark-mode):not(.high-contrast) body,
 html:not(.dark-mode):not(.high-contrast) #app,
 html:not(.dark-mode):not(.high-contrast) #app .content { background: var(--cream); background-image: none; }
-html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) .topbar {
-  background: var(--vd-branding-topbar-primaer, var(--white)); border-bottom: 1px solid var(--line); box-shadow: none;
-  -webkit-backdrop-filter: none; backdrop-filter: none;
-}
-html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) .sidebar {
-  background: var(--flaeche-neutral); border-right: 1px solid var(--line); -webkit-backdrop-filter: none; backdrop-filter: none;
-}
+html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* Fläche, Linie, Schatten: Elementart kopfleiste */
+html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) .sidebar { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* Fläche und Linie: Elementart seitenleiste */
 html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) .nav-item:hover { background: color-mix(in srgb, var(--ink) 6%, var(--flaeche-neutral)); }
-html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv {
-  background: var(--white); color: var(--ink); box-shadow: 0 0 0 1px var(--line); font-weight: var(--fw-semibold); border-radius: var(--radius-md);
-}
+/* Der aktive Eintrag als weiße Karte mit Rand: Elementart seitenleisten-zeile-aktiv. */
 /* H08 (Desktop-Dummy, Navigation unter 768 px): im geöffneten Menü trägt der aktive Eintrag statt der Karte die Linie links in Salbei. */
 @media (max-width: 767px) {
   html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv {
@@ -25,6 +18,7 @@ html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .na
 }
 html:not(.dark-mode):not(.high-contrast) #app .sektion,
 html:not(.dark-mode):not(.high-contrast) #app .feldgruppen-karte,
+html:not(.dark-mode):not(.high-contrast) #app .situation-block,
 html:not(.dark-mode):not(.high-contrast) #app .karte {
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -49,19 +43,12 @@ html:not(.dark-mode):not(.high-contrast) .deckblatt-platzhalter { color: var(--i
 html.dark-mode:not(.high-contrast) body,
 html.dark-mode:not(.high-contrast) #app,
 html.dark-mode:not(.high-contrast) #app .content { background: var(--cream); background-image: none; }
-html.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) .topbar {
-  background: var(--vd-branding-topbar-primaer, var(--white)); border-bottom: 1px solid var(--line); box-shadow: none;
-  -webkit-backdrop-filter: none; backdrop-filter: none;
-}
-html.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) .sidebar {
-  background: var(--flaeche-neutral); border-right: 1px solid var(--line); -webkit-backdrop-filter: none; backdrop-filter: none;
-}
+html.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* Fläche, Linie, Schatten: Elementart kopfleiste */
+html.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) .sidebar { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* Fläche und Linie: Elementart seitenleiste */
 html.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) .nav-item:hover { background: color-mix(in srgb, var(--ink) 6%, var(--flaeche-neutral)); }
-html.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv {
-  background: var(--white); color: var(--ink); box-shadow: 0 0 0 1px var(--line); font-weight: var(--fw-semibold); border-radius: var(--radius-md);
-}
 html.dark-mode:not(.high-contrast) #app .sektion,
 html.dark-mode:not(.high-contrast) #app .feldgruppen-karte,
+html.dark-mode:not(.high-contrast) #app .situation-block,
 html.dark-mode:not(.high-contrast) #app .karte {
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -84,16 +71,40 @@ html.sub-kontext.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) .topba
    Ton (60 % zur Tinte hin gemischt: auf der Fläche bei allen elf Tönen mindestens 5:1). Die 11 % sind gemessen: im Dummy (vivodepot-dummy-desktop.html) liegt --person-hell
    im Mittel bei 11 % des kräftigen Personentons auf Weiß (beide Beispielpersonen). Die Zeile ist niedrig (etwa 44 px), der Knopf kompakt (etwa 32 px), normale Schrift,
    Text im Personenton. Am Handy steht der Knopf links unter dem Satz. */
+/* Korrektur (18.11.2026): die Kontextzeile zeigt die Person wie im Dummy an drei Stellen ihres Tons.
+   - Fläche: der Personenton selbst (--person), 40 % auf Weiß. 11 % des gedämpften Linientons (--person-linie) ergaben bei allen
+     elf Tönen fast Grau (etwa #f2f1f0).
+   - Schrift und Knopfschrift: der Personenton, gesättigt (doppelte HSL-Sättigung) und abgedunkelt auf 26 % Helligkeit, wie im
+     Dummy Braun auf Rosé. Der Name steht in Tinte. Für Browser ohne relative Farbsyntax gilt die Zeile davor (Tinte-Mischung).
+   - Farbkreis: der Personenton, 65 % auf Weiß, Schrift wie die Zeile.
+   Gerechnet für alle elf Töne: Schrift auf der Fläche mindestens 5,3:1, auf dem Kreis mindestens 4,5:1.
+   Probe: tests/subdepot-band-personenfarbe.test.js. */
+/* Entscheidung 18.11.2026 („Vielleicht reicht ja eine Farbe?“ — ja): die Zeile steht für alle Personen in EINER Farbe, Hellblau wie im
+   Dummy (.app[data-person="k"] .kontext: Fläche #e8eef7, Schrift #2c4a76, Name in Tinte, unten Rand --linie). Nur der Kreis trägt die Farbe
+   der Person, in deren Depot man ist; der eigene Kreis in der Kopfleiste bleibt in der eigenen Farbe. Nachts dieselbe Farbe auf der
+   dunklen Fläche, Schrift hell. */
 html.sub-kontext:not(.high-contrast) .sub-kontextzeile {
-  background: color-mix(in srgb, var(--person-linie) 11%, var(--white)); color: color-mix(in srgb, var(--person-linie) 60%, var(--ink));
+  --band-flaeche: #e8eef7; --band-schrift: #2c4a76;
+  background: var(--band-flaeche); color: var(--band-schrift); border-bottom: 1px solid var(--line);
   padding-top: var(--space-1); padding-bottom: var(--space-1); min-height: var(--ziel);
 }
-html.sub-kontext:not(.high-contrast) .sub-kontext-kreis { background: var(--white); color: var(--ink); }
+html.sub-kontext:not(.high-contrast) .sub-kontextzeile b { color: var(--ink); }
+html.sub-kontext:not(.high-contrast) .sub-kontext-kreis {
+  background: color-mix(in srgb, var(--person) 65%, var(--white));
+  color: color-mix(in srgb, var(--person-linie) 60%, var(--ink));
+  color: hsl(from var(--person) h min(100, calc(s * 2)) 26);
+}
 html.sub-kontext:not(.high-contrast) .sub-kontextzeile .btn {
-  background: var(--white); color: color-mix(in srgb, var(--person-linie) 60%, var(--ink)); border-color: transparent; box-shadow: none;
+  background: var(--white); border-color: transparent; box-shadow: none;
+  color: var(--band-schrift);
   font-weight: var(--fw-regular); font-size: var(--fs-role-hilfe); padding: var(--space-1) var(--space-3); min-height: 0;
 }
 html.sub-kontext:not(.high-contrast) .sub-kontextzeile .btn:hover { background: var(--flaeche-neutral); }
+html.sub-kontext.dark-mode:not(.high-contrast) .sub-kontext-kreis {
+  background: color-mix(in srgb, var(--person) 22%, #1e2023);
+  color: hsl(from var(--person) h min(100, calc(s * 2)) 91);
+}
+html.sub-kontext.dark-mode:not(.high-contrast) .sub-kontextzeile { --band-flaeche: color-mix(in srgb, #4a6fa5 28%, var(--white)); --band-schrift: #d3deee; }
 @media (max-width: 767px) {
   html.sub-kontext:not(.high-contrast) .sub-kontextzeile .btn { margin-left: 0; }
 }
@@ -121,3 +132,22 @@ html:not(.high-contrast) #app .sektion.anfrage-karte { padding: var(--space-4) v
 @media (max-width: 767px) { html:not(.high-contrast) #app .sektion.anfrage-karte { padding: var(--space-3) var(--space-4); } }
 /* U-9: „Ablehnen“ ist im Dummy ein weißer, umrandeter Zweitknopf, keine graue Fläche. */
 html:not(.dark-mode):not(.high-contrast) #app .anfrage-aktionen .btn-sek:not(:disabled) { background: var(--white); border: 1px solid var(--line); color: var(--ink); }
+/* FLAECHEN-GRAUGRUEN-NICHT-IM-DUMMY (18.11.2026, Design b5bad3701; auf den Kopf gesetzt 30.11.2026): Salbei-Glas tönt Bedienflächen grau-grün
+   (Akzent mit 10 % Deckkraft). Der Dummy kennt das nicht: Zweitknopf, Foto-Kreis, Chips stehen weiß mit feinem Rand --line ringsum; das Eingabefeld
+   folgt seit 30.11.2026 A 1 b (getönt, --feld-kante), nicht diesem Block
+   (Entscheidung 25.11.2026: „Rahmen ringsum, kein Strich unten“). Grün sagt nur „gewählt“ (.aktiv, aria-current). Probe: die Browser-Prüfung „Bedienflächen weiß mit Rand“ (1280 und 375). */
+/* Eingabefelder hier nicht: für sie gilt A 1 b (Entscheidung 25.11.2026, Bildblatt; 672e001bf), getönte Fläche mit Rahmen --feld-kante
+   ringsum aus der Vorlage feld-eingabe. Weiß mit --line hielt am Feld nur 1,31:1 (WCAG 1.4.11 verlangt 3:1). */
+html:not(.high-contrast) .content :is(.btn-sek, .btn[data-doku-neu-add]):not(:disabled),
+html:not(.high-contrast) :is(.btn-sek, .btn[data-doku-neu-add]):not(:disabled),
+html:not(.high-contrast) .deckblatt-platzhalter, html:not(.high-contrast) .deckblatt-foto,
+html:not(.high-contrast) .btn-mini,
+html:not(.high-contrast) .content .feld-umschau-eintragen,
+html:not(.dark-mode):not(.high-contrast) .content .btn-mini.liste-weitere:not([hidden]),
+html:not(.dark-mode):not(.high-contrast) #overlay-inhalt .welcome-sekundaer .btn-sek {
+  background: var(--white); border: 1px solid var(--line); }
+html:not(.dark-mode):not(.high-contrast) .content .btn-mini.liste-weitere:hover { background: var(--cream); }
+/* Ohne Badge und Aufklapp-Titel (Entscheid 01.12.2026): im Dummy trägt das Badge keinen Rand (.marke-s, Z. 89) und der
+   Aufklapp-Titel weder Rand noch weiße Fläche (.weitere>summary, Z. 276); beide behalten die Grundgestaltung. */
+/* Mehrfach-Pille, Inhaltsverzeichnis (.toc-liste a) und Wortlaut-Block stehen wie am Kanon v1074: der Dummy kennt sie nicht
+   (Entscheid 01.12.2026). Zweitknopf (.k, Dummy Z. 50) und Mini-Knopf (.k.klein, Z. 54) behalten den Rand. */

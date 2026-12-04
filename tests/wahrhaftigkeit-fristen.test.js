@@ -114,3 +114,59 @@ test('[Block5] das echte Produkt trägt keine unklassifizierte Aussage (Grundlin
     + 'dem Bürgertext hinterher. Neu klassifizieren und `--grundlinie-schreiben`. Ausgabe:\n'
     + ((r.stdout || '') + (r.stderr || '')).slice(-400));
 });
+
+/* Die „10 MB“ im Hinweis zur Fassung zum Hochladen (strings:pdfZweckGross, U2-ADR-476) sind die Konstante
+   PDF_HOCHLADEN_ZIEL_BYTES im Kern, nicht eine zweite, frei stehende Zahl. Die Probe liest die Konstante, rechnet sie in MB
+   um und verlangt dieselbe Zahl im deutschen und im englischen Text und in der Kennung der Wahrhaftigkeits-Grundlinie
+   (tools/wahrhaftigkeit-grundlinie.json, „pdfZweckGross|<MB>“, eigene Setzung). Ändert jemand die Konstante, wird die Probe
+   rot, bis Text und Klassifikation nachgezogen sind.
+   Rot-Beweis: eine geänderte Konstante und ein geänderter Text werden je gefunden. */
+{
+const lies = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
+const KERN = lies('vivodepot.html');
+const DE = JSON.parse(lies('tools/textsatz-de-modul.json'));
+const EN = JSON.parse(lies('tools/textsatz-en-modul.json'));
+// Die Grundlinie bleibt drinnen; öffentlich fehlt sie, dort prüft die Probe Text gegen Konstante und lässt den Grundlinien-Teil aus.
+const GRUNDLINIE_PFAD = path.join(REPO, 'tools', 'wahrhaftigkeit-grundlinie.json');   // zuschnitt-privat: öffentlich übersprungen
+const GRUNDLINIE = fs.existsSync(GRUNDLINIE_PFAD) ? JSON.parse(fs.readFileSync(GRUNDLINIE_PFAD, 'utf8')) : null;
+const SCHLUESSEL = 'strings:pdfZweckGross.text';
+
+// MB aus `const PDF_HOCHLADEN_ZIEL_BYTES = a * b * c;` — nur ganze Zahlen und Malzeichen, sonst null.
+function zielMb(kern) {
+  const m = /const PDF_HOCHLADEN_ZIEL_BYTES = ([0-9][0-9 *]*);/.exec(kern);
+  if (!m) return null;
+  const bytes = m[1].split('*').map((s) => Number(s.trim())).reduce((a, b) => a * b, 1);
+  return Number.isInteger(bytes) && bytes % (1024 * 1024) === 0 ? bytes / (1024 * 1024) : null;
+}
+const zahlVorMb = (text) => { const m = /(\d+)\s*MB\b/.exec(String(text || '')); return m ? Number(m[1]) : null; };
+const texte = (modul) => (modul.texte || modul)[SCHLUESSEL];
+
+function abweichungen({ kern, de, en, grundlinie }) {
+  const aus = [];
+  const mb = zielMb(kern);
+  if (mb === null) return ['PDF_HOCHLADEN_ZIEL_BYTES im Kern nicht lesbar'];
+  for (const [sprache, modul] of [['de', de], ['en', en]]) {
+    const z = zahlVorMb(texte(modul));
+    if (z !== mb) aus.push(sprache + ': Text nennt ' + z + ' MB, die Konstante ' + mb + ' MB');
+  }
+  if (!grundlinie) return aus;
+  const kennungen = Object.keys(grundlinie.aussagen).filter((k) => k.startsWith('pdfZweckGross|'));
+  if (kennungen.length !== 1 || kennungen[0] !== 'pdfZweckGross|' + mb) aus.push('Grundlinie: ' + JSON.stringify(kennungen) + ' statt pdfZweckGross|' + mb);
+  else if (grundlinie.aussagen[kennungen[0]].status !== 'eigene-setzung') aus.push('Grundlinie: pdfZweckGross|' + mb + ' ist nicht als eigene-setzung klassifiziert');
+  return aus;
+}
+
+test('[PDF-Zweck·10 MB] Text DE/EN und Wahrhaftigkeits-Grundlinie nennen genau die Konstante PDF_HOCHLADEN_ZIEL_BYTES', () => {
+  assert.equal(zielMb(KERN), 10, 'Vorbedingung: die Konstante steht im Kern und ist lesbar');
+  assert.deepEqual(abweichungen({ kern: KERN, de: DE, en: EN, grundlinie: GRUNDLINIE }), []);
+});
+
+test('[PDF-Zweck·10 MB·Rot-Beweis] eine geänderte Konstante und ein geänderter Text werden je gefunden', () => {
+  const kern12 = KERN.replace('const PDF_HOCHLADEN_ZIEL_BYTES = 10 * 1024 * 1024;', 'const PDF_HOCHLADEN_ZIEL_BYTES = 12 * 1024 * 1024;');
+  assert.notEqual(kern12, KERN, 'Vorbedingung: die Konstante steht wörtlich so im Kern');
+  assert.equal(abweichungen({ kern: kern12, de: DE, en: EN, grundlinie: GRUNDLINIE }).length, GRUNDLINIE ? 3 : 2, 'beide Texte (und drinnen die Grundlinie) weichen ab');
+  const de11 = JSON.parse(JSON.stringify(DE));
+  (de11.texte || de11)[SCHLUESSEL] = texte(DE).replace(/\d+\s*MB/, '11 MB');
+  assert.deepEqual(abweichungen({ kern: KERN, de: de11, en: EN, grundlinie: GRUNDLINIE }), ['de: Text nennt 11 MB, die Konstante 10 MB']);
+});
+}

@@ -12,6 +12,7 @@ U2-ADR-348 (`bereichsErsatz` tauscht statt ergänzt), U2-ADR-404 ff. (Konfektion
 **Status heute:** gilt — entschieden in zehn Punkten am 13.09.2026. Gebaut ist davon der Feldkatalog (270 → 457 Kennungen), das Ausgabe-Artefakt, aus Punkt 10 der Status je Kennung (`permanent`/`deprecated`/`obsoleted`, Nachfolger-Pflicht bei `obsoleted`) und — nachgezogen 13.09.2026 — der Eingangsweg selbst: das Submission-Schema trägt `kennungVorschlaege` als eigenen Schlüssel neben `templates` (Punkt 3, an allen drei gepinnten Orten), der Template-Generator bietet „eine fehlende Kennung vorschlagen" mit Ausgabe als JSON-Datei und vorbereiteter E-Mail an `register@vivodepot.de` (Punkt 9: kein eigener Server), und `tools/kennung-vorschlag-pruefen.js` leistet die mechanische Prüfung (Schema, Dublette gegen den Katalog, Dublette gegen bereits deaktivierte Kennungen) gegen eine eingereichte Datei. Offen bleibt allein die Freigabe selbst (Punkt 6: Sache der Vivodepot GmbH im Postfach, absichtlich ohne Werkzeug) und der Auslieferungsweg des Generators auf die Subdomain (s. „Was offen ist").
 **Redaktioneller Nachtrag (26.09.2026):** Wortwahl angeglichen — wo diese ADR „inaktiviert“/„Inaktivierung“ sagte, steht jetzt „deaktiviert“/„Deaktivierung“, wie im Register (ein nicht öffentliches Werkzeug) und in dessen Seite. Die Entscheidung ist unverändert; Bezeichner im Code (`inaktiviert` als Parameter, `INAKTIVIERT`) bleiben.
 **Nachtrag (06.10.2026):** Lizenz (CC0 1.0 für das Eigene), eine feste Adresse je Kennung (`https://register.vivodepot.de/feld/<kennung>`, Seite und JSON-LD), das Verzeichnis der Fassungen und das npm-Paket `@vivodepot/feldregister` regelt U2-ADR-490. Diese ADR bleibt unverändert.
+**Nachtrag (08.11.2026):** Die Kennung eines Vorlage-Felds hängt nicht mehr am Label. Neuer optionaler Schlüssel `feldKennung` am Feld einer Vorlage; Regel und Gründe in Punkt 1b.
 
 **Anker — veröffentlicht, nicht rekonstruiert:** `https://register.vivodepot.de` steht seit
 Längerem als Platzhalter online (HTTP 200, `noindex`, deutsch und englisch) und sagt selbst, wozu
@@ -138,6 +139,27 @@ Ein Feldname ist eine **Schnittstelle** — er muss bekannt sein, damit etwas zu
 Steckerformat. Geheim ist, was hinter dem Stecker geschieht. Das letzte Kästchen ist das
 empfindliche: ein offener Vorschlag verrät, wer gerade was baut, und gehört ins Postfach und
 nirgendwo sonst hin (Punkt 7).
+
+### 1b · Die Kennung eines Vorlage-Felds hängt nicht am Label (Nachtrag 08.11.2026)
+
+Befund TPLSLUG-LABEL: eine Vorlage trug keine Feld-Kennung, nur den `feldname`. Der Kern rechnete die `feldId` bei jedem Einlass
+neu aus diesem Label. Korrigierte eine Vorlage in einer neuen Fassung einen Tippfehler, bekam das Feld eine neue Kennung, und der
+Wert der Person lag unter der alten, ohne Anzeige. Das widerspricht Punkt 1: eine Kennung bedeutet für immer dasselbe Feld.
+
+- **Neuer optionaler Schlüssel `feldKennung`** am Feld einer Vorlage (Einreich-Schema, Fassung 7): Kleinbuchstaben, Ziffern,
+  einzelne Unterstriche. Der Kern bildet die `feldId` daraus statt aus dem `feldname`, nach denselben Regeln wie bisher
+  (Präfix `tpl_`, Namensraum des Anbieters nur bei Kollision).
+- **Der Erzeuger vergibt sie einmal.** Ein neues Feld bekommt sie beim ersten Speichern aus seinem Namen; danach bleibt sie, auch
+  wenn der Name korrigiert wird. Ein bestehendes Feld ohne sie bekommt die Form seines bisherigen Namens, also genau die Kennung,
+  unter der es heute geführt wird.
+- **Ohne `feldKennung` bleibt alles, wie es war:** alte Vorlagen behalten unverändert dieselbe `feldId`. Keine Migration.
+- **Eine `feldKennung` ohne gültige Form weist das Feld ab** (Grund `feldkennung`), wie jede unbrauchbare Eigenschaft. Eine still
+  ersetzte Kennung wäre genau der Fehler, um den es geht.
+- **Eine Stelle für die Regel, drei Leser:** Kern, Kollisionsprüfung des VC-Issuers und Feldkatalog-Pflege lesen die
+  `feldKennung` vor dem `feldname`.
+
+Probe: [TPLSLUG-LABEL] (mit Rot-Beweis, Bestand, Form, Erzeuger, VC-Issuer und Katalog).
+Offen bleibt TPLSLUG-SPRACHE (welche Sprachvariante ohne `feldKennung` zählt), als `todo` in derselben Datei.
 
 ### 2 · Der Bestand, den das Register zeigt, muss vollständig sein
 

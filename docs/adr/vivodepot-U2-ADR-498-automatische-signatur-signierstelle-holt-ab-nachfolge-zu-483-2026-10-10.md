@@ -180,13 +180,42 @@ aus dem Zertifikats-Antrag. Mit ihm, und nur mit ihm, prüft die Signierstelle d
 über die Zeichen der `vorlageJws`) und die `vorlageJws` selbst. Ein Kopf mit `jwk`, `jku`, `x5c` oder `x5u` oder mit einer
 `kid`, die nicht der Fingerabdruck ist, wird abgewiesen.
 
+## Nachtrag 30.11.2026: Der Rückweg des Vermerks
+
+**Frage.** Die Signierstelle legt je Einreichung ein Ergebnis zurück (`vivodepot-signierstelle-ergebnis/1`); bei einer Signatur
+trägt es `signierstelleVermerk: { vermerk, signatur, zertifikatJws }`, genau das dritte Stück, das der Einlass des Kerns seit dem
+Nachtrag vom 29.11.2026 zu U2-ADR-499 im Bündel jeder Herausgeberin verlangt. Der Issuer las dieses Ergebnis nicht ein; ein Bündel
+aus dem Issuer kam darum ohne Vermerk an und wurde abgewiesen.
+
+**Entscheidung.**
+1. Das Ergebnis ist das Stück. Der Rückweg ändert den Block `signierstelleVermerk` nicht und baut ihn nicht neu; der Issuer erzeugt
+   und signiert nie einen Vermerk.
+2. Zugestellt wird das Ergebnis als Datei: Die Herausgeberin wählt es im Issuer, oder sie übergibt es der Kommandozeile
+   (`tools/modul-erzeugen.js --buendel … --signierstelle-ergebnis … --ausgabedatei …`, die nur anhängt und nichts signiert). Kein
+   Netzzugriff im Kern und im Issuer (U2-ADR-009). Der Abruf über die Annahmestelle bleibt offene Klausel dieser ADR; bevor er gebaut
+   wird, legt ein Report-before-Build ihn fest.
+3. Der Issuer prüft nur die Passung zu genau diesem Bündel: Kopfzeile, Herausgeberin (Zeile 3), Fingerabdruck ihres Schlüssels nach
+   RFC 7638 (Zeile 4), SHA-256 über `Kopf.Nutzlast` der Modulsignatur (Zeile 5). Signatur des Vermerks und Kette der Signierstelle
+   prüft er nicht. Passt etwas nicht, hängt er nicht an und nennt den Grund. Ein Bündel, an das der Issuer angehängt hat, ist damit
+   nicht „geprüft“.
+4. Einzige Prüfstelle bleibt der Einlass des Kerns, wortgleich in der Lese-App; er ändert sich nicht.
+5. Eine Stelle zum Anhängen: `signierstelleVermerkAnhaengen` im Issuer. Die Kommandozeile und die Proben-Hilfe
+   (`tests/helfer/modul-signiert-einlassen.js`) hängen über sie an. Die Proben-Hilfe erzeugt ihren Vermerk weiter als Attrappe unter
+   einem Test-Anker; diese Attrappe ist kein Rückweg für echte Bündel.
+6. Ausgabe: Das Bündel bleibt im bestehenden JSON-Format, mit einem Feld mehr, das der Kern schon liest. PDF und QR sind nicht
+   berührt; das Bündel ist eine Werkzeug-Ausgabe der Herausgeberin, keine Ausgabe von Daten einer Person.
+7. Das signierte Ergebnis trägt zusätzlich `modulSignaturJws`, genau die geprüften Bytes der Vorlage, über deren Abdruck Zeile 5 steht
+   (Format unverändert `/1`). Fehlt dem Bündel die Modulsignatur, nimmt die Anhänge-Funktion sie aus dem Ergebnis, mit derselben
+   Passungsprüfung; ein eigenes Bündelfeld gewinnt. Das Zertifikat der Herausgeberin trägt das Ergebnis nicht, es bleibt bei ihr
+   (Entscheidung vom 30.11.2026).
+
 ```yaml
 konformitaet:
   - aussage: >-
       Die Annahmestelle hält keinen Signierschlüssel und kann keine Signatur erzeugen.
     zustand: offen
-    frist: 2026-11-30
-    bedingung: Adapter der Ablage in der Annahmestelle, mit einer Probe, die in der Annahmestelle keinen Signierweg findet
+    frist: 2026-12-04
+    bedingung: Adapter der Ablage in der Annahmestelle, mit einer Probe, die in der Annahmestelle keinen Signierweg findet. Frist am 28.11.2026 neu gesetzt, vorher 2026-11-30; Grund: Launch-Modus 22.11.: kein neues Prüfwerkzeug bzw. Posten nicht auf der Launch-Liste; Befund 28.11.2026 Probe „kein Signierweg“ im Gateway; Eigentümer: Kryptografie. Am 01.12.2026 auf 2026-12-04 18:00 verkürzt (Entscheid 01.12.2026): Probe im Gateway-Repository, lokal, mit Rot-Beweis; das Gateway fährt nicht im Zug v1075.
     herkunft: U2-ADR-498 (10.10.2026), geteilt 11.11.2026
   - aussage: >-
       Die Signierstelle nimmt keine eingehenden Verbindungen an.
@@ -241,6 +270,23 @@ konformitaet:
       - tests/signaturprotokoll.test.js "ein am Ende abgeschnittenes Protokoll"
       - tests/signierstelle-prozess.test.js "der gute Fall: Zeile, Vermerk"
     herkunft: U2-ADR-498 (10.10.2026)
+  - aussage: >-
+      Ein Bündel einer Herausgeberin aus dem Issuer, an das das Ergebnis der Signierstelle für genau diese Einreichung angehängt
+      ist, wird vom Einlass des Kerns eingelassen; dasselbe Bündel ohne das Ergebnis wird abgewiesen.
+    zustand: prüfbar
+    pruefung:
+      - tests/signierstelle-prozess.test.js "[Rückweg·Issuer] das Bündel aus dem Issuer mit dem Ergebnis der Signierstelle wird eingelassen"
+      - tests/signierstelle-prozess.test.js "[Rückweg·Kommandozeile] modul-erzeugen hängt das Ergebnis der Signierstelle an ein fertiges Bündel"
+    herkunft: Nachtrag 30.11.2026 zu U2-ADR-498
+  - aussage: >-
+      Der Issuer hängt den Vermerk nicht an, wenn das Ergebnis nicht signiert ist oder zu einem anderen Bündel gehört (andere
+      Herausgeberin, anderer Schlüssel, anderer Inhalt), und nennt den Grund. Signatur und Kette prüft er nicht; ein angehängter
+      Vermerk mit ungültiger Signatur wird vom Einlass des Kerns abgewiesen.
+    zustand: prüfbar
+    pruefung:
+      - tests/signierstelle-prozess.test.js "[Rückweg·Issuer·Passung]"
+      - tests/signierstelle-prozess.test.js "[Rückweg·Issuer·Signatur]"
+    herkunft: Nachtrag 30.11.2026 zu U2-ADR-498
 ```
 
 ---

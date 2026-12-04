@@ -6,7 +6,7 @@
    (nur @font-face-Regeln tun das) — ein unbekannter Fontname fällt einfach durch die
    Fallback-Kette, offline-sicher ohne Sonderfall. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
 
 const PW = 'e2e-passwort-adr296';
 

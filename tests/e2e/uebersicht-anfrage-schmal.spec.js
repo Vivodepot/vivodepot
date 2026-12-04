@@ -6,7 +6,7 @@
    Bildschirms. Ein langer Name der Stelle bricht um, statt den Knopf zu schmälern.
    Rot-Beweis: ohne die Regel, die den Knopf in seiner Breite hält, fällt die Probe. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegen, inLeisteKlicken, oeffneSektor, schubfachOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, inLeisteKlicken, oeffneSektor, schubfachOeffnen } = require('./helpers');
 
 // Die Anfrage kommt über die Oberfläche an (Einfügen am Ort der Anfragen, wie kette07-anfrage.spec.js), nicht über die Prüfschnittstelle.
 const ANFRAGE = {

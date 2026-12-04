@@ -81,12 +81,13 @@ konformitaet:
   - aussage: >-
       Das ausgelieferte englische Sprachmodul trägt einen regeln-Kopf mit datumsformat (TT/MM/JJJJ,
       britisch), dezimaltrenner (.) und tausendertrenner (,) — belegt am Wortschatz der drei
-      Quelldateien, nicht erfunden.
+      Quelldateien, nicht erfunden. Seit 02.12.2026 trägt er dazu die sprachkennung (en-GB), aus
+      der das lang-Attribut kommt.
     zustand: erfuellt
     herkunft: U2-ADR-337 (06.09.2026)
     pruefung:
       - tests/u2-adr-337-en-modul-regeln.test.js
-        "[U2-ADR-337] das Modul traegt genau drei Regeln — keine Waehrung, keinen Rechtsraum"
+        "[U2-ADR-337] das Modul traegt genau vier Regeln — keine Waehrung, keinen Rechtsraum"
       - tests/u2-adr-337-en-modul-regeln.test.js
         "[U2-ADR-337] belegt, nicht erfunden: britisches statt US-amerikanisches Englisch im Wortschatz"
 
@@ -103,26 +104,25 @@ konformitaet:
         "[P19+P20] zwei Rechtsräume, EINE Sprache: der zuletzt angemeldete Satz gewinnt"
 
   - aussage: >-
-      Der regeln-Kopf ändert tatsächlich etwas an textsatzRegeln() — ohne ihn bliebe der deutsche
-      Satz stehen (Gegenprobe).
+      Der regeln-Kopf ändert tatsächlich etwas an textsatzRegeln() — ohne ihn bliebe der eingebaute
+      Satz stehen, seit U2-ADR-484 (05.10.2026) der neutrale, nicht mehr der deutsche (Gegenprobe).
     zustand: erfuellt
     herkunft: U2-ADR-337 (06.09.2026)
     pruefung:
       - tests/u2-adr-337-en-modul-regeln.test.js
-        "[U2-ADR-337·Gegenprobe] ohne den regeln-Kopf bliebe dezimaltrenner/tausendertrenner/datumsformat deutsch"
+        "[U2-ADR-337·Gegenprobe] ohne den regeln-Kopf blieben dezimaltrenner/tausendertrenner/datumsformat neutral"
 
   - aussage: >-
-      Der Kopf schließt nur die strukturelle Lücke des Moduls. Er ändert NICHT, was eine
-      englischsprachige Bürgerin heute an Datums-/Zahlformaten sieht — der Kern konsumiert
-      dezimaltrenner/tausendertrenner an keiner Stelle, datumsformat seit 01.11.2026 nur für die
-      Kurzdaten der Prüftermine (A479, sonst unverändert).
-    zustand: teilweise-erfuellt
-    herkunft: U2-ADR-337 (06.09.2026), Grenze aus A479 unverändert übernommen
+      Bis 05.10.2026 schloss der Kopf nur die strukturelle Lücke: der Kern las datumsformat/
+      dezimaltrenner/tausendertrenner nirgends (A479). Seit U2-ADR-484 lesen Kern und Lese-App sie an
+      einer Formatstelle; eine englischsprachige Bürgerin sieht TT/MM/JJJJ.
+    zustand: erfuellt
+    herkunft: U2-ADR-337 (06.09.2026), Grenze aus A479; aufgehoben durch U2-ADR-484 (05.10.2026)
     pruefung:
       - tests/u2-adr-337-en-modul-regeln.test.js
-        "[U2-ADR-337·Vorbedingung] A479 gilt weiterhin: der Kern liest die Zahlregeln nirgends und datumsformat nur für die Prüftermine — diese Probe behauptet also keinen weiteren sichtbaren Effekt"
+        "[U2-ADR-337·Vorbedingung] seit 05.10.2026 liest der Kern die drei Regeln — der Kopf hat sichtbare Wirkung"
       - tests/a479-lese-app-textsatz-regeln.test.js
-        "[A479·Vorbedingung] Gegenprobe: der Kern liest dezimaltrenner/tausendertrenner NIRGENDS, datumsformat nur für die Prüftermine"
+        "[A479·Vorbedingung] Kern und Lese-App lesen datumsformat/dezimaltrenner/tausendertrenner an derselben Formatstelle"
 ```
 
 ## Was dieser Zug NICHT tut

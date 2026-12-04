@@ -21,9 +21,6 @@
    `textLesen()` auf Deutsch — der Assert auf die Sidebar-Zeile
    unten wird dann rot (Stand ursprünglich für den Bereichs-Titel geschrieben, jetzt Sidebar, s. u.). Manuell geprüft, nicht dauerhaft im Baum.
    ════════════════════════════════════════════════════════════════════════ */
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 
 // Bekannt-folgenloser Browser-Hinweis (wie 00-smoke.spec.js): CSP 'frame-ancestors' via <meta>
@@ -31,7 +28,8 @@ const KONSOLE_HARMLOS = [
   /Content Security Policy directive '(frame-ancestors|report-uri|sandbox)' is ignored when delivered via/i,
 ];
 const istHarmloseKonsole = (t) => KONSOLE_HARMLOS.some((re) => re.test(String(t)));
-const { oeffneApp, depotAnlegen, oeffneSektor, einstellungenAbschnittOeffnen, erweiterungEinlesenBestaetigen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, einstellungenAbschnittOeffnen } = require('./helpers');
+const { signiertEinlassen } = require('./signiert-einlassen');
 
 const PW = 'sprache-uebergang-pw-963';
 
@@ -53,12 +51,6 @@ const SPRACHMODUL = {
   texte: { 'strings:navMappe.text': 'Documents E2E-FR' },
 };
 
-function tempModulDatei() {
-  const tmp = path.join(os.tmpdir(), 'sprachmodul-e2e-' + process.pid + '-' + Date.now() + '.json');
-  fs.writeFileSync(tmp, JSON.stringify(SPRACHMODUL), 'utf8');
-  return tmp;
-}
-
 async function oeffneEinstellungen(page) {
   await page.locator('#tb-einstellungen').click();
   await einstellungenAbschnittOeffnen(page, '#einst-modul-einlassen');
@@ -66,9 +58,9 @@ async function oeffneEinstellungen(page) {
 }
 
 async function schliesseEinstellungen(page) {
-  // flowEinstellungen() öffnet mit `ohneAbbrechen:true` — der EINZIGE Schließweg ist der
-  // Primär-Knopf #m-ok (STRINGS.btnSchliessen, onPrimaer: (schliessen) => schliessen()).
-  await page.click('#m-ok');
+  // flowEinstellungen() öffnet mit `ohneAbbrechen:true`; der Hauptknopf hieße „Schließen“ und ist darum verborgen
+  // (DIALOG-SCHLIESSEN-DOPPELT) — geschlossen wird über das Kreuz #m-x, das seinen Weg geht.
+  await page.click('#m-x');
   await page.waitForSelector('#modal-rueck.an', { state: 'detached' }).catch(() => {});
 }
 
@@ -84,32 +76,28 @@ test('[Übergang 2] Sprachmodul in ein offenes Depot einlassen — Sidebar/Berei
   // Vorbedingung: deutsche Rubrik, wie ausgeliefert.
   await expect(page.locator('#content .bereich-kopf')).toContainText('Identität');
 
-  const modulDatei = tempModulDatei();
-  try {
-    // ── DER ÜBERGANG: Sprachmodul einlassen, DEPOT BLEIBT OFFEN ─────────────
-    await oeffneEinstellungen(page);
-    await page.locator('#einst-modul-datei').setInputFiles(modulDatei);
-    await erweiterungEinlesenBestaetigen(page);   // Wahl statt Sperre (E3): ein unsigniertes Modul erst nach der Frage
+  // ── DER ÜBERGANG: Sprachmodul einlassen, DEPOT BLEIBT OFFEN ─────────────
+  await oeffneEinstellungen(page);
+  // Einlass nur signiert (29.11.2026): signiert über den geprüften Weg, dann wie der Dateiwähler (tests/e2e/signiert-einlassen.js).
+  const einlass = await signiertEinlassen(page, SPRACHMODUL);
+  expect(einlass.angenommen, 'signiert eingelassen: ' + einlass.grund).toBe(true);
 
-    // Erfolgsmeldung (ui.toast) statt eines Absturzes — der Einlassweg wirft nie
-    // (modulEinlassen-Kopfkommentar: „gibt IMMER ein Ergebnis zurück und wirft nie").
-    // GEÄNDERT (Auftrag, 12.09.2026): Autosave-Toasts (ADR-237) stapeln sich neben dem
-    // generischen Locator (s. einlass-register-institutionsart-bei-offenem-depot.spec.js).
-    await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
+  // Erfolgsmeldung (ui.toast) statt eines Absturzes — der Einlassweg wirft nie
+  // (modulEinlassen-Kopfkommentar: „gibt IMMER ein Ergebnis zurück und wirft nie").
+  // GEÄNDERT (Auftrag, 12.09.2026): Autosave-Toasts (ADR-237) stapeln sich neben dem
+  // generischen Locator (s. einlass-register-institutionsart-bei-offenem-depot.spec.js).
+  await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
 
-    // `data.textsprache` muss auf 'fr' stehen — der Fund vom 29.08. genau hier.
-    const textsprache = await page.evaluate(() => (typeof window.__vdOeffentlich.ankerDaten() !== 'undefined' ? window.__vdOeffentlich.ankerDaten().textsprache : null));
-    expect(textsprache, 'r.kennung muss data.textsprache setzen (Fund 29.08.2026)').toBe('fr');
+  // `data.textsprache` muss auf 'fr' stehen — der Fund vom 29.08. genau hier.
+  const textsprache = await page.evaluate(() => (typeof window.__vdOeffentlich.ankerDaten() !== 'undefined' ? window.__vdOeffentlich.ankerDaten().textsprache : null));
+  expect(textsprache, 'r.kennung muss data.textsprache setzen (Fund 29.08.2026)').toBe('fr');
 
-    await schliesseEinstellungen(page);
+  await schliesseEinstellungen(page);
 
-    // Die Sidebar/der Bereichs-Kopf MÜSSEN sofort wirken — kein Neuladen, kein zweiter Klick.
-    await expect(page.locator('.bereiche-umschalter, [data-sektor]').first(), 'Sidebar muss nach dem Sprachwechsel weiter rendern').toBeVisible();
-    // Die Mappe steht seit der ruhigen Navigation (05.10.2026) in einer zugeklappten Gruppe: geprüft wird ihr Text, nicht die Sichtbarkeit.
-    await expect(page.locator('#sidebar [data-mappe]').first(), 'Sidebar zeigt sofort den neuen Text (Sprachmodul-Einlass wirkt ohne Reload)').toContainText('Documents E2E-FR');
+  // Die Sidebar/der Bereichs-Kopf MÜSSEN sofort wirken — kein Neuladen, kein zweiter Klick.
+  await expect(page.locator('.bereiche-umschalter, [data-sektor]').first(), 'Sidebar muss nach dem Sprachwechsel weiter rendern').toBeVisible();
+  // Die Mappe steht seit der ruhigen Navigation (05.10.2026) in einer zugeklappten Gruppe: geprüft wird ihr Text, nicht die Sichtbarkeit.
+  await expect(page.locator('#sidebar [data-mappe]').first(), 'Sidebar zeigt sofort den neuen Text (Sprachmodul-Einlass wirkt ohne Reload)').toContainText('Documents E2E-FR');
 
-    expect(fehler, 'kein Absturz im Sprach-Übergang bei offenem Depot').toEqual([]);
-  } finally {
-    fs.rmSync(modulDatei, { force: true });
-  }
+  expect(fehler, 'kein Absturz im Sprach-Übergang bei offenem Depot').toEqual([]);
 });

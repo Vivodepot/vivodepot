@@ -4,6 +4,8 @@
    Arbeitsspeicher dieser Probe entstehen. Gebraucht von Proben, die den legitimen Auslieferungsweg als Gegenstück zum
    roh ins Depot gelegten Modul zeigen (Währung nur aus der Saat). */
 const { webcrypto } = require('node:crypto');
+// Seit 29.11.2026 (Einlass nur geprüft) verlangt auch die Vor-Depot-Prüfung den Vermerk der Signierstelle.
+const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./modul-signiert-einlassen.js');
 
 async function wegwerfKeypair() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -21,8 +23,9 @@ async function vorDepotAusliefern(V, modul, anbieterId) {
     credentialSubject: { anbieterId: anbieterId || 'institution/auslieferung-probe', anbieterTyp: 'institution/test', anbieterName: 'Test-Anbieter', publicKeyJwk: anbieter.pubJwk },
   }, anker.privJwk);
   const modulSignaturJws = await signieren(V, modul, anbieter.privJwk);
-  const opts = { ankerJwk: { kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: anker.pubJwk.x }, jetzt: '2026-08-28T09:00:00Z' };
-  return V.vorDepotKonfigurationAnwenden([{ providerCredentialJws, modulSignaturJws }], null, opts);
+  const opts = Object.assign({ ankerJwk: { kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: anker.pubJwk.x }, jetzt: '2026-08-28T09:00:00Z' }, SIGNIERSTELLE_OPTS);
+  const buendel = await vermerkAnhaengen(V, { providerCredentialJws, modulSignaturJws }, anker.privJwk);
+  return V.vorDepotKonfigurationAnwenden([buendel], null, opts);
 }
 
 module.exports = { vorDepotAusliefern };
