@@ -18,12 +18,17 @@
    Wahl der Zahl: aus den gemessenen Laufzeiten je Datei (19.11.2026) ergibt sich bei 8 Teilen ein längster Teil von
    rund 32 Minuten Prozesszeit, bei 10 Teilen rund 29 — die größten Einzeldateien begrenzen den Gewinn darüber.
    Probe: tests/test-teil.test.js; die CI-Datei: tests/pflichtdateien-oeffentliches-repo.test.js.
+   GLEICHZEITIG (Entscheid 04.12.2026): Auf dem geteilten Runner liefen die Testdateien eines Teils mit der Vorgabe von Node
+   gleichzeitig. Proben mit Zeitgrenze wurden dort rot (48 s statt 15 s, Abbrüche nach 300 000 ms), lokal sind sie grün und
+   weit darunter. Gesenkt wird die Last, nicht eine Grenze: höchstens GLEICHZEITIG Dateien je Teil
+   (`--test-concurrency`, ebenfalls vor den Mustern). Probe: tests/test-teil.test.js [Test-Teil·Gleichzeitig].
    ═════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const TEILE = 10;
+const GLEICHZEITIG = 2;
 const REPO = path.join(__dirname, '..');
 const MUSTER = /^'.*\*.*'$/;
 
@@ -41,7 +46,7 @@ function befehl(skript, { index, gesamt }) {
   const teile = skript.split(/\s+/).filter(Boolean);
   const erstes = teile.findIndex((t) => MUSTER.test(t));
   if (erstes < 0) throw new Error('[test-teil] das Skript von npm test nennt keine Muster');
-  const args = [...teile.slice(1, erstes), '--test-shard=' + index + '/' + gesamt, ...teile.slice(erstes).map((t) => (MUSTER.test(t) ? t.slice(1, -1) : t))];
+  const args = [...teile.slice(1, erstes), '--test-shard=' + index + '/' + gesamt, '--test-concurrency=' + GLEICHZEITIG, ...teile.slice(erstes).map((t) => (MUSTER.test(t) ? t.slice(1, -1) : t))];
   return [teile[0], args];
 }
 
@@ -56,4 +61,4 @@ function main(argv = process.argv.slice(2), env = process.env) {
 if (require.main === module) {
   try { process.exitCode = main(); } catch (e) { process.stderr.write(e.message + '\n'); process.exitCode = 2; }
 }
-module.exports = { TEILE, teilLesen, befehl };
+module.exports = { TEILE, GLEICHZEITIG, teilLesen, befehl };

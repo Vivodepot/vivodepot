@@ -221,6 +221,10 @@
       "de": "Verweist auf",
       "en": "Refers to"
     },
+    "ansichtHerausgeber": {
+      "de": "beim Herausgeber ansehen",
+      "en": "view at the publisher"
+    },
     "nachfolger": {
       "de": "Nachfolger",
       "en": "Successor"

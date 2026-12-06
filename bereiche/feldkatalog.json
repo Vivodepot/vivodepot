@@ -1,8 +1,36 @@
 {
   "hinweis": "ERZEUGT von einem nicht öffentlichen Werkzeug aus vivodepot.html SEKTOREN und den nicht öffentlichen Bereichs-Vorlagen. Nicht von Hand bearbeiten — Kern und Template-Dateien sind die Quelle. Der Template-Generator liest von hier, damit eine Anfrage nur Kennungen nennen kann, die es gibt. `template` nennt die Herkunftsdatei, `null` heißt: kommt noch aus dem Kern, nicht aus einem eigenen Template.",
   "schluesselraum": "kennung",
-  "anzahl": 46,
+  "anzahl": 50,
   "felder": [
+    {
+      "kennung": "health.medicationOngoing/dose",
+      "bereich": "health",
+      "label": "Dosierschema",
+      "template": null,
+      "textSchluessel": "health.medicationOngoing/dose.label"
+    },
+    {
+      "kennung": "health.medicationOngoing/instruction",
+      "bereich": "health",
+      "label": "Hinweise",
+      "template": null,
+      "textSchluessel": "health.medicationOngoing/instruction.label"
+    },
+    {
+      "kennung": "health.medicationOngoing/reason",
+      "bereich": "health",
+      "label": "Grund",
+      "template": null,
+      "textSchluessel": "health.medicationOngoing/reason.label"
+    },
+    {
+      "kennung": "health.medicationOngoing/note",
+      "bereich": "health",
+      "label": "Zusatzzeile",
+      "template": null,
+      "textSchluessel": "health.medicationOngoing/note.label"
+    },
     {
       "kennung": "advanceCare.applicableSituations",
       "bereich": "advanceCare",

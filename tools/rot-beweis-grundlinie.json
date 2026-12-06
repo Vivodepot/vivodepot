@@ -238,7 +238,6 @@
   "vorschau-modus.test.js",
   "vorsorge-instrument-liste-einzigartigkeit.test.js",
   "vorsorge-module-registry.test.js",
-  "weitere-formate.test.js",
   "wiedereintritt-akteur.test.js",
   "wizard-dokument.test.js",
   "wizard-fertig-am-letzten-sichtbaren.test.js",

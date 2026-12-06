@@ -59,7 +59,7 @@ tests:
   variables:
     GIT_DEPTH: "0"
   script:
-    - apt-get update -q && apt-get install -y -q poppler-utils libxml2-utils
+    - apt-get update -q && apt-get install -y -q poppler-utils libxml2-utils lsof
     - npm ci
     - npx playwright install --with-deps chromium
     - node tools/test-teil.js

@@ -1,0 +1,20 @@
+#!/bin/sh
+# ════════════════════════════════════════════════════════════════════════════
+# post-checkout — ein neuer Arbeitsbaum bekommt sein eigenes core.hooksPath=hooks (04.12.2026)
+# ────────────────────────────────────────────────────────────────────────────
+# Der Hauptbaum liest seine Hooks aus _arbeitsbaeume/hooks-kanon-l4 (core.hooksPath per config --worktree, absolut).
+# `git worktree add` kopiert die config.worktree des Baums, in dem es läuft, in den neuen Baum; der neue Baum erbte so den
+# absoluten Pfad, und sein pre-push wies ihn als fremden hooksPath ab. Git ruft diesen Hook nach `git worktree add` im neuen
+# Baum, mit dem Null-Commit als erstem Argument. Nur dann, und nur wenn der geerbte Pfad absolut ist und nicht der eigene
+# hooks-kanon-Pfad des Baums, setzt der Hook core.hooksPath=hooks für genau diesen Baum. Ein Fehler hier hält nichts an.
+# Probe: tests/hooks-eigener-baum.test.js [Neuer Baum·hooksPath].
+# ════════════════════════════════════════════════════════════════════════════
+case "$1" in *[!0]*) exit 0 ;; esac
+top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+pfad=$(git config --worktree --get core.hooksPath 2>/dev/null) || exit 0
+case "$pfad" in /*) ;; *) exit 0 ;; esac
+[ "$pfad" = "$top/_arbeitsbaeume/hooks-kanon-l4/hooks" ] && exit 0
+git config --worktree core.hooksPath hooks 2>/dev/null \
+  && echo "[post-checkout] neuer Arbeitsbaum: core.hooksPath auf hooks gesetzt (geerbt war $pfad)." >&2 \
+  || echo "[post-checkout] core.hooksPath nicht gesetzt — im Baum: node tools/arbeitsbaum-einsatzbereit-machen.js --ohne-npm-ci" >&2
+exit 0

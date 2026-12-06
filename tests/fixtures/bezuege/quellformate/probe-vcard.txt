@@ -1,0 +1,44 @@
+Internet Engineering Task Force (IETF)                        A. Beispiel
+Request for Comments: 9999                                  Probe-Verein
+Category: Standards Track                                      Juni 2099
+
+             Erfundene Visitenkarten-Probe im Aufbau eines RFC
+
+Table of Contents
+
+   6.  Vcard Properties . . . . . . . . . . . . . . . . . . . . . . . 2
+     6.1.  General Properties . . . . . . . . . . . . . . . . . . . . 2
+       6.1.1.  BEGIN  . . . . . . . . . . . . . . . . . . . . . . . . 2
+       6.9.9.  NURIMVERZEICHNIS . . . . . . . . . . . . . . . . . . . 9
+
+5.  Property Parameters
+
+5.1.  LANGUAGE
+
+   Ein Parameter, keine Eigenschaft.
+
+6.  Vcard Properties
+
+6.1.  General Properties
+
+6.1.1.  BEGIN
+
+   Purpose:  Anfang der Karte.
+
+6.2.  Identification Properties
+
+6.2.1.  FN
+
+   Purpose:  Der angezeigte Name.
+
+6.2.2.  N
+
+   Purpose:  Der strukturierte Name.
+
+6.4.1.  TEL
+
+   Purpose:  Die Rufnummer.
+
+6.7.7.  CLIENTPIDMAP
+
+   Purpose:  Eine Kennung mit Großbuchstaben.

@@ -26,10 +26,11 @@ const BEGIN = '/* FIM-BEZUEGE:BEGIN */';
 const ENDE = '/* FIM-BEZUEGE:END */';
 const DATENSATZ = 'fim-baukasten';
 /* Wie der Kern den Wert schreibt (alles Daten, kein Text):
-   codes      Optionswert → Code der Liste `codeliste`; ohne Code für den gewählten Wert entfällt der Eintrag
+   codes      Optionswert → Code der Liste `codeliste`; ohne Code für den gewählten Wert entfällt der Eintrag, außer mit
+   ohneCode   "wert": dann geht der Optionswert selbst hinaus, ohne Codeliste und mit wertHerkunft optionswert-ohne-code
    mehrfach   true: eine Mehrfachauswahl wird zur Liste von Codes (die FIM-Gruppe wiederholt sich); sonst entfällt sie bei mehr als einem Wert
    wertart    "bool" (true, wenn der Optionswert in `wahr` steht) · "zahl" (der Optionswert als Zahl) · "vorhanden" (eine nicht leere Liste → `code`) */
-const WERT_SCHLUESSEL = ['wertart', 'codeliste', 'codes', 'code', 'wahr', 'mehrfach'];
+const WERT_SCHLUESSEL = ['wertart', 'codeliste', 'codes', 'code', 'wahr', 'mehrfach', 'ohneCode'];
 
 function zeilenAusTabelle(tabelle, lock) {
   const freigabe = !!(tabelle.fimNamenFreigabe && tabelle.fimNamenFreigabe.beleg);

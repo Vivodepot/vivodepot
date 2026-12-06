@@ -102,7 +102,7 @@ Die Signierstelle liest zwei Stücke. Das Paket `vivodepot-herausgeber-antrag/2`
 
 Den Fingerabdruck der Angaben rechnet die Signierstelle nach derselben Regel wie der Besitznachweis. Die Anschrift gehört dazu; eine geänderte Anschrift braucht eine neue Freischaltung.
 
-Die Entscheidung kann nicht prüfen, ob das geparste Objekt aus den Bytes stammt, deren Fingerabdruck sie vergleicht. Das schuldet der zeichnende Prozess: Er parst die Antragsdatei nur aus diesen Bytes. Abnahme beim Bau der Signierstelle als Prozess: eine Probe mit Rot-Beweis für ein getauschtes Objekt. Eigentümer: Krypto.
+Die Entscheidung kann nicht prüfen, ob das geparste Objekt aus den Bytes stammt, deren Fingerabdruck sie vergleicht. Das schuldet der zeichnende Prozess: Er parst die Antragsdatei nur aus diesen Bytes. Abnahme beim Bau der Signierstelle als Prozess: eine Probe mit Rot-Beweis für ein getauschtes Objekt. Eigentümer: Kryptografie.
 
 Weg zum Nachsehen: `git grep -l "vivodepot-herausgeber-antragsdatei/1" -- docs`, dort die beiden Schemata des Antrags.
 
@@ -214,8 +214,8 @@ konformitaet:
   - aussage: >-
       Die Annahmestelle hält keinen Signierschlüssel und kann keine Signatur erzeugen.
     zustand: offen
-    frist: 2026-12-04
-    bedingung: Adapter der Ablage in der Annahmestelle, mit einer Probe, die in der Annahmestelle keinen Signierweg findet. Frist am 28.11.2026 neu gesetzt, vorher 2026-11-30; Grund: Launch-Modus 22.11.: kein neues Prüfwerkzeug bzw. Posten nicht auf der Launch-Liste; Befund 28.11.2026 Probe „kein Signierweg“ im Gateway; Eigentümer: Kryptografie. Am 01.12.2026 auf 2026-12-04 18:00 verkürzt (Entscheid 01.12.2026): Probe im Gateway-Repository, lokal, mit Rot-Beweis; das Gateway fährt nicht im Zug v1075.
+    frist: 2026-12-11
+    bedingung: Adapter der Ablage in der Annahmestelle, mit einer Probe, die in der Annahmestelle keinen Signierweg findet. Frist am 28.11.2026 neu gesetzt, vorher 2026-11-30; Grund: Launch-Modus 22.11.: kein neues Prüfwerkzeug bzw. Posten nicht auf der Launch-Liste; Befund 28.11.2026 Probe „kein Signierweg“ im Gateway; Eigentümer: Kryptografie. Am 01.12.2026 auf 2026-12-04 18:00 verkürzt (Entscheid 01.12.2026): Probe im Gateway-Repository, lokal, mit Rot-Beweis; das Gateway fährt nicht im Zug v1075. Am 05.12.2026 auf 2026-12-11 neu gesetzt (Entscheid 05.12.2026): Die Probe liegt im Gateway-Repository, ist dort aber noch nicht gelandet; Eigentümer: Kryptografie.
     herkunft: U2-ADR-498 (10.10.2026), geteilt 11.11.2026
   - aussage: >-
       Die Signierstelle nimmt keine eingehenden Verbindungen an.

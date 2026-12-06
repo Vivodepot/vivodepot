@@ -35,13 +35,27 @@ function wurzelKopfzeileSetzen(text) {
 function wurzelKopfzeileZuruecksetzen(text) {
   return OEFFENTLICH_MUSTER.test(text) ? text.replace(OEFFENTLICH_MUSTER, WURZEL_KOPFZEILE.quellzeile) : text;
 }
+/* NUR DER KOPF WIRD GELESEN. Das Merkmal ist die erste Zeile des Kopfkommentars, also steht es in den ersten KOPF_BYTES der
+   Wurzeldatei oder gar nicht. Bis dahin las jede Frage die ganze Datei (mehrere Megabyte) und ließ das Muster darüber laufen;
+   im öffentlichen Baum fragt jeder Griff zu einer fehlenden Vorlage neu (tools/lib/vorlage-aufloesen.js), je Produktbau
+   Dutzende Male. Gemessen am Test-Backen: das Auflösen der Modulpfade war der größte Einzelposten. Ein Zwischenspeicher wäre
+   die andere Lösung gewesen; er müsste wissen, wann die Datei sich ändert, das begrenzte Lesen muss es nicht.
+   Probe: tests/vorlage-aufloesen.test.js. */
+const KOPF_BYTES = 4096;
+function _wurzelKopf(wurzel) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const fd = fs.openSync(path.join(wurzel, WURZEL_KOPFZEILE.datei), 'r');
+  try {
+    const puffer = Buffer.alloc(KOPF_BYTES);
+    return puffer.toString('utf8', 0, fs.readSync(fd, puffer, 0, KOPF_BYTES, 0));
+  } finally { fs.closeSync(fd); }
+}
 /* Läuft diese Prüfung im öffentlichen Zuschnitt? Erkennbar an der öffentlichen Zeile in der Wurzeldatei. Proben, die den
    Kanon-Baum zählen oder zurückgehaltene Dateien lesen (Hooks, Zahl der Seiten und Specs), gelten dort nicht; sie nennen das
    mit dieser Funktion, statt ihre Zählung zu lockern (öffentlicher Lauf v927, 13.10.2026: fünf Proben rot, alle aus diesem Grund). */
 function imOeffentlichenZuschnitt(wurzel) {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  try { return OEFFENTLICH_MUSTER.test(fs.readFileSync(path.join(wurzel, WURZEL_KOPFZEILE.datei), 'utf8')); } catch (_) { return false; }
+  try { return OEFFENTLICH_MUSTER.test(_wurzelKopf(wurzel)); } catch (_) { return false; }
 }
 const IM_ZUSCHNITT_GRUND = 'im öffentlichen Zuschnitt: die Probe zählt bzw. liest den Kanon-Baum (zurückgehaltene Dateien)';
 
@@ -50,7 +64,7 @@ const IM_ZUSCHNITT_GRUND = 'im öffentlichen Zuschnitt: die Probe zählt bzw. li
    um einen Ersatz zuzulassen, fragt hier (tools/lib/vorlage-aufloesen.js). Fehlt die Wurzeldatei oder lässt sie sich nicht lesen:
    false, also kein Ersatz. */
 function wurzelIstOeffentlich(repo) {
-  try { return OEFFENTLICH_MUSTER.test(require('node:fs').readFileSync(require('node:path').join(repo, WURZEL_KOPFZEILE.datei), 'utf8')); } catch (_) { return false; }
+  try { return OEFFENTLICH_MUSTER.test(_wurzelKopf(repo)); } catch (_) { return false; }
 }
 
-module.exports = { WURZEL_KOPFZEILE, wurzelKopfzeileOeffentlich, wurzelKopfzeileSetzen, wurzelKopfzeileZuruecksetzen, imOeffentlichenZuschnitt, IM_ZUSCHNITT_GRUND, wurzelIstOeffentlich };
+module.exports = { WURZEL_KOPFZEILE, KOPF_BYTES, wurzelKopfzeileOeffentlich, wurzelKopfzeileSetzen, wurzelKopfzeileZuruecksetzen, imOeffentlichenZuschnitt, IM_ZUSCHNITT_GRUND, wurzelIstOeffentlich };

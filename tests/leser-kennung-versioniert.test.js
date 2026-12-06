@@ -36,10 +36,10 @@ function modul(zusatz) {
 
 /* ══ F1 · die Version und ihr Rückweg ════════════════════════════════════ */
 
-test('[F1] die fünf Leser tragen eine Version — keine nackte Kennung mehr', () => {
+test('[F1] die sieben Leser tragen eine Version — keine nackte Kennung mehr', () => {
   const V = frisch();
   const namen = Object.keys(V.FORMAT_LESER).sort();
-  assert.deepEqual(namen, ['csv@1', 'json@1', 'sd-jwt@1', 'vcard-erste@1', 'xml@1']);
+  assert.deepEqual(namen, ['csv@1', 'ical@1', 'json@1', 'sd-jwt@1', 'vcard-erste@1', 'vcard@4', 'xml@1']);
   for (const n of namen) assert.match(n, /@\d+$/, n + ' trägt keine Version');
 });
 

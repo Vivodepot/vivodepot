@@ -137,7 +137,7 @@ test('[IPS·Impfungen·Herkunft] eine eingelesene Impfung trägt die Stelle als 
 
 test('[IPS·Impfungen·Herkunft·Rot-Beweis] ohne die feldId fällt die eingelesene Impfung auf die Person zurück', async () => {
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const stelle = "  }, 'vaccinations')] : [];";
+  const stelle = "  }, fImpfung)] : [];";
   assert.equal(kern.split(stelle).length, 2, 'Vorbedingung: die feldId steht genau einmal');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ips-impf-herk-'));
   try {

@@ -169,6 +169,22 @@
         "019": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 019)",
         "020": "https://schema.fim.fitko.net/immutable/code-lists/341/genericode.xml (Row, Code 020)"
       }
+    },
+    {
+      "uri": "https://fimportal.de/api/v1/fields/F06006097/0.2",
+      "ort": "FIM-Portal, Element bezug des Datenfelds F06006097 0.2 (Vertrauensniveau nach ISO und TR-03107-1)",
+      "fundstelle": "https://fimportal.de/api/v1/fields/baukasten/F06006097/0.2/xdf",
+      "abgerufen": "2026-12-04",
+      "sha256": "ec428cc7be73c772a156865d72fcc7d1faaa70509b48fd62df7acf90b29240f0",
+      "lizenz": {
+        "inQuelle": null,
+        "herausgeber": "FITKO (fachlicher Ersteller HZD)",
+        "weg": "https://fimportal.de/api/v1/fields/baukasten/F06006097/0.2/xdf — die XDF-Datei trägt keine Lizenzangabe; FIM-Inhalte sind frei nutzbar (Auskunft FITKO, U2-ADR-456)"
+      },
+      "codes": {
+        "3": "https://fimportal.de/api/v1/fields/baukasten/F06006097/0.2/xdf (bezug, Zeile 3 substantiell)",
+        "4": "https://fimportal.de/api/v1/fields/baukasten/F06006097/0.2/xdf (bezug, Zeile 4 hoch)"
+      }
     }
   ]
 }

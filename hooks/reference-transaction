@@ -8,6 +8,26 @@
 # refs/heads/ (alter Wert null, neuer nicht null): Commits, Fetches, Rebases und Löschungen gehen ohne Node-Start durch.
 # Dieselbe Regel wie im pre-commit (tools/landung-vollstaendigkeit-pruefen.js --zweig-pruefen).
 # ════════════════════════════════════════════════════════════════════════════
+# ── HOOKS-BAUM NACHZIEHEN (04.12.2026). Der Hauptbaum liest seine Hooks aus dem Arbeitsbaum _arbeitsbaeume/hooks-kanon-l4
+# (losgelöst auf origin/u2-kanon, core.hooksPath nur per config --worktree im Hauptbaum); sein eigenes hooks/ ist veraltet.
+# Steht origin/u2-kanon nach einem Push oder Fetch auf einem neuen Commit, zieht dieser Hook den Baum selbst nach — nur wenn er
+# losgelöst und ohne Änderungen ist. Ein Fehler hier hält nichts an. Probe: tests/commit-identitaet-pruefen.test.js [Hooks-Baum·nachziehen].
+if [ "$1" = "committed" ]; then
+  while read -r alt neu ref; do
+    [ "$ref" = "refs/remotes/origin/u2-kanon" ] || continue
+    case "$neu" in *[!0]*) ;; *) continue ;; esac
+    baum=$(git worktree list --porcelain 2>/dev/null | sed -n 's/^worktree \(.*\/_arbeitsbaeume\/hooks-kanon-l4\)$/\1/p' | head -n 1)
+    [ -n "$baum" ] && [ -d "$baum" ] || continue
+    (
+      unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX
+      git -C "$baum" symbolic-ref -q HEAD >/dev/null 2>&1 && { echo "[reference-transaction] hooks-kanon-l4 steht auf einem Zweig — nicht nachgezogen." >&2; exit 0; }
+      [ -z "$(git -C "$baum" status --porcelain --untracked-files=no 2>/dev/null)" ] || { echo "[reference-transaction] hooks-kanon-l4 hat Änderungen — nicht nachgezogen." >&2; exit 0; }
+      git -C "$baum" checkout -q --detach "$neu" 2>/dev/null && echo "[reference-transaction] hooks-kanon-l4 auf ${neu%"${neu#?????????}"} nachgezogen." >&2 \
+        || echo "[reference-transaction] hooks-kanon-l4 nicht nachgezogen (checkout schlug fehl)." >&2
+    )
+  done
+  exit 0
+fi
 [ "$1" = "prepared" ] || exit 0
 # Ohne node (GUI-Git, Xcode) lässt der Hook durch und warnt — der pre-commit fängt einen Commit auf einem solchen Zweig.
 if ! command -v node >/dev/null 2>&1; then

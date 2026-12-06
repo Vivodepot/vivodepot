@@ -162,7 +162,11 @@ test('[Zuordnungen·echt] der Bestand in bereiche/bezuege.json ist ohne Befund; 
   assert.ok(e.tabelle.zeilen.length >= 131, 'Positivkontrolle: der Bestand ist gelesen (' + e.tabelle.zeilen.length + ')');
   assert.deepEqual(Z.pruefen(e).befunde, []);
   for (const z of e.tabelle.zeilen) {
-    assert.ok(z.stufe === 'aufgenommen' || (z.stufe === 'zu-pruefen' && /^Zu prüfen: /.test(z.kommentar) && z.begruendung === ''), z.kennung + ': aufgenommen, oder zu prüfen mit Sachsatz');
+    // Bestand: zu prüfen mit Sachsatz im Kommentar. Neue Zeilen (nach dem Stichtag, etwa aus den Abbildungstabellen des Kerns): zu prüfen
+    // mit Begründung, die tools/zuordnungen-pruefen.js für sie verlangt.
+    const neu = z.datum > Z.BESTAND_STICHTAG;
+    assert.ok(z.stufe === 'aufgenommen' || (z.stufe === 'zu-pruefen' && (neu ? z.begruendung.trim() !== '' : (/^Zu prüfen: /.test(z.kommentar) && z.begruendung === ''))),
+      z.kennung + ': aufgenommen, oder zu prüfen mit Sachsatz');
     assert.equal(z.vorgeschlagenVon, 'vivodepot-redaktion', z.kennung);
     assert.equal(z.bestaetigtVon, '', z.kennung + ': kein Bestätiger im Bestand');
     assert.ok(!('bestaetigtAm' in z), z.kennung + ': kein Bestätigungsdatum im Bestand');

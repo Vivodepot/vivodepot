@@ -350,6 +350,20 @@
           "kennung": "F00003220",
           "fassung": "0.1",
           "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F06006097_V0.2.xdf.xml",
+          "sha256": "ec428cc7be73c772a156865d72fcc7d1faaa70509b48fd62df7acf90b29240f0",
+          "kennung": "F06006097",
+          "fassung": "0.2",
+          "freigabestatus": "in Bearbeitung"
+        },
+        {
+          "pfad": "fim/F00000000071_V1.6.0.xdf.xml",
+          "sha256": "5cd9d4943105924c4cd5cd9a2a8b466d55580d2385aa74a593990e213b8527c4",
+          "kennung": "F00000000071",
+          "fassung": "1.6.0",
+          "freigabestatus": "Entwurf"
         }
       ]
     },
@@ -429,6 +443,216 @@
           "vokabular": "CPSV-AP",
           "fassung": "3.2.0",
           "url": "https://raw.githubusercontent.com/SEMICeu/CPSV-AP/e5b6f0662984887027d141c3f7a239a34da5db3f/releases/3.2.0/shacl/cpsv-ap-SHACL.ttl"
+        }
+      ]
+    },
+    {
+      "datensatz": "pid-eudi-wallet",
+      "paket": "PID-Rulebook (eudi-doc-attestation-rulebooks-catalog, SD-JWT-VC-Kodierung)",
+      "fassung": "1.7",
+      "bezugsort": "_quellen-bezuege (außerhalb des Repos; Quelle je Ordner im MANIFEST.json dort)",
+      "dateien": [
+        {
+          "pfad": "eudi-pid-dvo-2024-2977/pid-rulebook-catalog-6d8f7f8.md",
+          "sha256": "6251416f6f67fb6f9e5db1cddf5947d09d7bd46e4abf248d31f9f34f466b2c04",
+          "vokabular": "PID-Rulebook",
+          "fassung": "1.7"
+        }
+      ]
+    },
+    {
+      "datensatz": "hl7-fhir-r4-basisprofil-de",
+      "paket": "hl7.fhir.r4.core 4.0.1 (StructureDefinitions)",
+      "fassung": "4.0.1",
+      "bezugsort": "_quellen-bezuege (außerhalb des Repos; Quelle je Ordner im MANIFEST.json dort)",
+      "dateien": [
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-Patient.json",
+          "sha256": "7f157a56ade5c6a9d4c8d13d676a0069a585412578f6a93f794baf9e8d0a4bd4",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-AllergyIntolerance.json",
+          "sha256": "3cada3e18291e5b5e1d7e41752c5b0da6fb22a0e83912817f156145e01dae120",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-MedicationStatement.json",
+          "sha256": "c8b5a9c59ba45e8dbe69889e0e07ec048af03a50fd7066522bc1c6e704659361",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-Condition.json",
+          "sha256": "0abf3864d782825f55f8786a991a03da80c3d8892225e9eb45dbf30941acb98c",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-Procedure.json",
+          "sha256": "3bb12fc20955668636e1d58961a9dc0f8a81b87390d12a9494bf3f68df16c980",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-Device.json",
+          "sha256": "b6c853280abbce426c47534c0c7e2f4fc575c26d3a9d78ed8b0bd527df985ad1",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-Immunization.json",
+          "sha256": "9a5526e7d72476e07a831774de44ca292a2845b5cf9529ae6c9de79faedf11af",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-Observation.json",
+          "sha256": "037032dfe299064946ecfc195e4b8b921f6fef6b31e9dc571131bf7fc138e633",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-Flag.json",
+          "sha256": "de893ec77c0444c100a63088f1b4529d4dca89bb8f588a5f28d99fe2be4e1744",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-HumanName.json",
+          "sha256": "39abf369c7aa8082203f017f77fbee1c078b9d0ecff6da0d1f8b1986dec207e3",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-Address.json",
+          "sha256": "49c580b7d2046e0ea7aba1ac0fcb1369ae0a92790414baae8fffcc483a769e21",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.r4.core-4.0.1/entpackt/package/StructureDefinition-CodeableConcept.json",
+          "sha256": "94004b63149919705cb814f0cc13dcf801d8bab7e00b4e3a337427acda675ba9",
+          "vokabular": "FHIR R4",
+          "fassung": "4.0.1"
+        }
+      ]
+    },
+    {
+      "datensatz": "ehds-eehrxf",
+      "paket": "hl7.fhir.eu.eps 1.0.0-ballot (HL7 Europe Patient Summary, StructureDefinitions)",
+      "fassung": "1.0.0-ballot",
+      "bezugsort": "_quellen-bezuege (außerhalb des Repos; Quelle je Ordner im MANIFEST.json dort)",
+      "dateien": [
+        {
+          "pfad": "hl7.fhir.eu.eps-1.0.0-ballot/package/StructureDefinition-patient-eu-eps.json",
+          "sha256": "4149065d792b57104ed9ae4181dbb59062869a6ec07a496de3b85d7e22853c17",
+          "vokabular": "HL7 Europe Patient Summary",
+          "fassung": "1.0.0-ballot"
+        },
+        {
+          "pfad": "hl7.fhir.eu.eps-1.0.0-ballot/package/StructureDefinition-allergyintolerance-obl-eu-eps.json",
+          "sha256": "aa8c194e35b1b07739649455d674140518a14677db2f12470627822adefae33b",
+          "vokabular": "HL7 Europe Patient Summary",
+          "fassung": "1.0.0-ballot"
+        },
+        {
+          "pfad": "hl7.fhir.eu.eps-1.0.0-ballot/package/StructureDefinition-MedicationStatement-eu-eps.json",
+          "sha256": "da72b499ebd02aeb104850bfd304a0f4e6c9e1e40d3ba6394f66122e16017ac7",
+          "vokabular": "HL7 Europe Patient Summary",
+          "fassung": "1.0.0-ballot"
+        },
+        {
+          "pfad": "hl7.fhir.eu.eps-1.0.0-ballot/package/StructureDefinition-condition-obl-eu-eps.json",
+          "sha256": "dfc940ddc8244f64e65aed02fc252234e25d47507eb085b9813c8ee92042ca6a",
+          "vokabular": "HL7 Europe Patient Summary",
+          "fassung": "1.0.0-ballot"
+        },
+        {
+          "pfad": "hl7.fhir.eu.eps-1.0.0-ballot/package/StructureDefinition-procedure-eu-eps.json",
+          "sha256": "e4ba91ccf96e0fcb20a447d1567cfb79536c0b8701d05b4d2606ba251881b48d",
+          "vokabular": "HL7 Europe Patient Summary",
+          "fassung": "1.0.0-ballot"
+        },
+        {
+          "pfad": "hl7.fhir.eu.eps-1.0.0-ballot/package/StructureDefinition-device-eu-eps.json",
+          "sha256": "31117db84396ac926111f0a7f925e36b7ac9d808cc40ee88774c10c472f1f353",
+          "vokabular": "HL7 Europe Patient Summary",
+          "fassung": "1.0.0-ballot"
+        },
+        {
+          "pfad": "hl7.fhir.eu.eps-1.0.0-ballot/package/StructureDefinition-immunization-obl-eu-eps.json",
+          "sha256": "0e0e01a439172e1dfba1c220edabe6e8195ea60cdf52f108ec6636d274809d2c",
+          "vokabular": "HL7 Europe Patient Summary",
+          "fassung": "1.0.0-ballot"
+        },
+        {
+          "pfad": "hl7.fhir.eu.eps-1.0.0-ballot/package/StructureDefinition-observation-pregnancy-status-eu-ips.json",
+          "sha256": "23ae1c454bebd0e46138dbcf61ad81bbb1c043910a46b7dcec6bad54893c9ce4",
+          "vokabular": "HL7 Europe Patient Summary",
+          "fassung": "1.0.0-ballot"
+        },
+        {
+          "pfad": "hl7.fhir.eu.eps-1.0.0-ballot/package/StructureDefinition-observation-pregnancy-edd-eu-eps.json",
+          "sha256": "c1f071ec1cfc0701d374faae611b11dd06f0f529564e9951c264c11d1d4b0ded",
+          "vokabular": "HL7 Europe Patient Summary",
+          "fassung": "1.0.0-ballot"
+        },
+        {
+          "pfad": "hl7.fhir.eu.eps-1.0.0-ballot/package/StructureDefinition-flag-alert-obl-eu-eps.json",
+          "sha256": "0628ccd38291c5cc9748c9abf56742c8b00abed844cf857ee35227c2c244615b",
+          "vokabular": "HL7 Europe Patient Summary",
+          "fassung": "1.0.0-ballot"
+        }
+      ]
+    },
+    {
+      "datensatz": "elm-europass",
+      "paket": "European Learning Model, Ontologie (RDF/XML)",
+      "fassung": "3.3.0",
+      "bezugsort": "_quellen-bezuege (außerhalb des Repos; Quelle je Ordner im MANIFEST.json dort)",
+      "dateien": [
+        {
+          "pfad": "elm-ontology-3.3.0/elm-ontology-3.3.0.rdf",
+          "sha256": "1ad706895b248242562c57468cfa53747e2a4f2ff92d07fbeab3eb290fa30fff",
+          "vokabular": "ELM",
+          "fassung": "3.3.0"
+        }
+      ]
+    },
+    {
+      "datensatz": "vcard-4",
+      "paket": "RFC 6350 (vCard 4.0), Text",
+      "fassung": "RFC 6350",
+      "bezugsort": "_quellen-bezuege (außerhalb des Repos; Quelle je Ordner im MANIFEST.json dort)",
+      "dateien": [
+        {
+          "pfad": "rfc6350-vcard4/rfc6350.txt",
+          "sha256": "763c63b28fb9050111ee4878ea605e9e61ba2cb9f3c316bbbba936eda0dd1980",
+          "vokabular": "vCard",
+          "fassung": "RFC 6350"
+        }
+      ]
+    },
+    {
+      "datensatz": "xmeld",
+      "paket": "XMeld 26.11 (XSD, entpackt aus XMeld_2611_xsd.zip)",
+      "fassung": "26.11",
+      "bezugsort": "_quellen-bezuege (außerhalb des Repos; Quelle je Ordner im MANIFEST.json dort)",
+      "dateien": [
+        {
+          "pfad": "xmeld-26.11/entpackt/xmeld-baukasten.xsd",
+          "sha256": "65bba11a3ca11e5d548f0b27bbc0fe18711548790d56893dfab5dd425e478b0b",
+          "vokabular": "XMeld",
+          "fassung": "26.11"
+        },
+        {
+          "pfad": "xmeld-26.11/entpackt/xmeld-nachrichten-anmeldung.xsd",
+          "sha256": "2c3a480924ab8ce26d4029302d30966aa36c507e7d24dda4bec8ec7a58df77b0",
+          "vokabular": "XMeld",
+          "fassung": "26.11"
         }
       ]
     }

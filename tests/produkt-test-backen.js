@@ -10,15 +10,52 @@ const path = require('node:path');
 const REPO = path.join(__dirname, '..');
 let _vorDepotFn = null;
 
+/* ZWISCHENSPEICHER JE PROZESS. ladeKern() bäckt bei jedem Aufruf ohne eigene Kern-Angabe, und die meisten Testdateien
+   rufen es mehrfach. Das Backen ist eine reine Funktion seiner Eingaben (derselbe Text in zwei Läufen und in zwei
+   Prozessen, geprüft am Hash), also wird je Eingabe einmal gebacken. Gemessen: ein Backen rund 110 ms, ein Treffer
+   rund 3 ms. Als Eingabe zählt ALLES, was das Ergebnis bestimmt: der Kern-Text, das Produkt, die Optionen und der
+   INHALT jeder Moduldatei, nicht ihr Pfad, denn Proben ändern Wegwerf-Kopien unter demselben Pfad. Verglichen werden
+   die Texte selbst, Zeichen für Zeichen; das ist schneller als ein Hash über 10 MB und kennt keine Kollision. Der
+   Zustand eines Kerns liegt nie hier: gespeichert ist nur der Text, jeder ladeKern()-Aufruf wertet ihn neu aus.
+   Höchstens GEBACKEN_HOECHSTENS Einträge bleiben liegen (je der Kern-Text und der gebackene Text, zusammen rund
+   20 MB), der am längsten ungenutzte geht zuerst. Probe: tests/produkt-test-backen-zwischenspeicher.test.js. */
+const GEBACKEN_HOECHSTENS = 4;
+let _gebacken = [];   // { wahl, html, inhalte, text }, der zuletzt genutzte Eintrag hinten
+let _backZaehler = 0;
+function backZaehler() { return _backZaehler; }
+function zwischenspeicherLeeren() { _gebacken = []; }
+
+function _gleicheEingabe(eintrag, wahl, html, inhalte) {
+  if (eintrag.wahl !== wahl || eintrag.html !== html || eintrag.inhalte.length !== inhalte.length) return false;
+  return eintrag.inhalte.every((inhalt, i) => inhalt === inhalte[i]);
+}
+
 // `entwicklerleiste: false` (31.10.2026): für Bildaufnahmen ohne die Leiste, sonst unverändert.
 function testProduktText(html, { slug = 'privat-de', ohneBereiche = false, entwicklerleiste = true, ...modulOptionen } = {}) {
   const { PRODUKTE, modulDateienFuer } = require(path.join(REPO, 'tools', 'lib', 'vier-produkte.js'));
-  const { _unsigniertesModulKlassifizieren, produktTextErzeugen, erscheinungsbildSchriftenVorBacken } = require(path.join(REPO, 'tools', 'lib', 'produkt-text-erzeugen.js'));
-  const { PRODUKT_DATEISATZ } = require(path.join(REPO, 'tools', 'produkt-konfektionieren.js'));
   const produkt = PRODUKTE.find((p) => p.slug === slug);
   if (!produkt) throw new Error('Test-Backen: unbekanntes Produkt „' + slug + '"');
   const dateien = modulDateienFuer(produkt, modulOptionen);
-  let module = dateien.map((pfad) => _unsigniertesModulKlassifizieren(JSON.parse(fs.readFileSync(pfad, 'utf8')), path.basename(pfad)));
+  const inhalte = dateien.map((pfad) => fs.readFileSync(pfad, 'utf8'));
+  const wahl = JSON.stringify([slug, !!ohneBereiche, !!entwicklerleiste, dateien.map((pfad) => path.basename(pfad))]);
+  const stelle = _gebacken.findIndex((eintrag) => _gleicheEingabe(eintrag, wahl, html, inhalte));
+  if (stelle >= 0) {
+    const [eintrag] = _gebacken.splice(stelle, 1);
+    _gebacken.push(eintrag);   // wieder der jüngste
+    return eintrag.text;
+  }
+  const text = _backen(html, { ohneBereiche, entwicklerleiste, dateien, inhalte });
+  _backZaehler++;
+  _gebacken.push({ wahl, html, inhalte, text });
+  if (_gebacken.length > GEBACKEN_HOECHSTENS) _gebacken.shift();
+  return text;
+}
+
+/* Der Backschritt selbst, unverändert; `inhalte[i]` ist der gelesene Text von `dateien[i]`. */
+function _backen(html, { ohneBereiche, entwicklerleiste, dateien, inhalte }) {
+  const { _unsigniertesModulKlassifizieren, produktTextErzeugen, erscheinungsbildSchriftenVorBacken } = require(path.join(REPO, 'tools', 'lib', 'produkt-text-erzeugen.js'));
+  const { PRODUKT_DATEISATZ } = require(path.join(REPO, 'tools', 'produkt-konfektionieren.js'));
+  let module = dateien.map((pfad, i) => _unsigniertesModulKlassifizieren(JSON.parse(inhalte[i]), path.basename(pfad)));
   if (ohneBereiche) module = module.filter((k) => !(k.region && (k.region.modulTyp === 'bereich' || k.region.modulTyp === 'bereicheBekannt')));
   // Ein Kern VOR v894 trägt seine Erscheinungswerte selbst und keine Region dafür — produktTextErzeugen würde das Modul
   // dann zu Recht abweisen. Für Vergleichsläufe gegen die Geschichte (tools/design-bildvergleich.js --basis <ref>) bleibt
@@ -38,4 +75,4 @@ function testProduktText(html, { slug = 'privat-de', ohneBereiche = false, entwi
   }).text);
 }
 
-module.exports = { testProduktText };
+module.exports = { testProduktText, backZaehler, zwischenspeicherLeeren, GEBACKEN_HOECHSTENS };

@@ -138,7 +138,7 @@ test('[U2-ADR-257·A] ohne `schreiber` steht im Kanal trotzdem eine Kennung — 
 test('[U2-ADR-257·B] die Schreiber tragen eine Version — dieselbe Form wie die Leser', () => {
   const V = frisch();
   const namen = Object.keys(V.FORMAT_SCHREIBER).sort();
-  assert.deepEqual(namen, ['csv@1', 'json@1', 'xml@1']);   // csv@1: Nachtrag 04.11.2026
+  assert.deepEqual(namen, ['csv@1', 'ical@1', 'json@1', 'vcard@4', 'xml@1']);   // csv@1: Nachtrag 04.11.2026; ical@1, vcard@4: 05.12.2026
   for (const n of namen) assert.match(n, /@\d+$/, n + ' trägt keine Version');
   for (const n of namen) {
     const e = V.FORMAT_SCHREIBER[n];

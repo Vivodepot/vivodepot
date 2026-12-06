@@ -120,7 +120,8 @@ test('[Rub·d] der Sprung nimmt den Weg der Liste', () => {
 
 test('[Rub·Rot-Beweis] der Vergleich sieht eine Änderung an einer Notfall-Ausgabe', async () => {
   // Die Medikation fehlt im IPS: genau die Art Änderung, die [Rub·c] ausschließen soll, muss der Vergleich sehen.
-  const stelle = "_codeEintraege(g.medicationOngoing, ipsBereich, 'medicationOngoing').map(";
+  // Das Feld nennt FHIR_IPS_MAPPING (fMedikation), nicht ein Literal an dieser Stelle.
+  const stelle = '_codeEintraege(g[fMedikation], ipsBereich, fMedikation).map(';
   assert.equal(KERN.split(stelle).length, 2, 'die Stelle steht genau einmal im Kern');
   const jetzt = await notfallAusgaben();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-rubrik-med-'));

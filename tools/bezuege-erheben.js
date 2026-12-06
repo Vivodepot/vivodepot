@@ -29,6 +29,9 @@
    FIM-ZEILEN tragen zusätzlich `fassung` und `status`: die Fassung muss der gepinnten Datei entsprechen, der Status dem Freigabe-
    status, den die Lock-Datei je Datei festhält (der Portal-Stand beim Abruf — die XDF-Dateien tragen ihn nicht einheitlich). Eine
    Fassung, die nicht fest ist („in Bearbeitung"), darf höchstens `naeherung` sein und steht sichtbar als nicht fest da.
+   Seit 04.12.2026 nach Dateiendung dazu: XML Schema (.xsd; Ziel `<complexType>/<element>` bzw. globales Element), RFC-Text (.txt;
+   vCard-Eigenschaften aus Kapitel 6, Ziel `N`), OIDC Core (.html; Claims aus 5.1, Ziel `given_name`, `address.locality`),
+   PID-Rulebook (.md; Kennungen der SD-JWT-VC-Kodierung, Ziel `birthdate`) und RDF/XML (.rdf; Ziel ist die volle IRI aus rdf:about).
 
    Aufruf:
      node tools/bezuege-erheben.js                    gegen die Fixtures in tests/fixtures/bezuege/ (erfundene Auszüge)
@@ -51,15 +54,50 @@ const lesenJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 
 /* ── Quellformate → Elemente { ziel → { kurz, definition, min, max, typ } } ── */
-function fhirElemente(sd) {
+/* FHIR (04.12.2026 erweitert): der Snapshot einer Ressource führt Datentypen nicht aus (nur `Patient.name`, nicht
+   `Patient.name.given`) und Wahltypen nur als `value[x]`. Darum zusätzlich:
+     · ein Element mit genau einem komplexen Datentyp (HumanName, Address, CodeableConcept, …; kein BackboneElement, kein
+       primitiver Typ) bekommt je direktem Kind dieses Datentyps ein Ziel `<element-id>.<kind>`, eine Ebene tief, aus
+       `typLesen(<Typ>)` (StructureDefinition des Datentyps; fehlt sie, entsteht nichts zusätzlich);
+     · ein Wahltyp `x[x]` bekommt je erlaubtem Typ ein Ziel `x<Typ>` (`Observation.valueCodeableConcept`).
+   Ein Ziel, das der Snapshot selbst führt, bleibt, wie er es führt. */
+const FHIR_NICHT_AUFLOESEN = new Set(['BackboneElement', 'Element', 'Extension', 'Resource', 'DomainResource']);
+const fhirEintrag = (e) => ({ kurz: e.short || '', definition: e.definition || '', min: e.min, max: e.max, typ: (e.type || []).map((t) => t.code).join('|') });
+function fhirElemente(sd, typLesen) {
   const raus = {};
+  const dazu = {};
   for (const e of ((sd.snapshot && sd.snapshot.element) || [])) {
-    raus[sd.name + '#' + (e.id || e.path)] = {
-      kurz: e.short || '', definition: e.definition || '', min: e.min, max: e.max,
-      typ: (e.type || []).map((t) => t.code).join('|'),
-    };
+    const id = e.id || e.path;
+    raus[sd.name + '#' + id] = fhirEintrag(e);
+    const typen = (e.type || []).map((t) => t.code);
+    if (/\[x\]$/.test(id)) {
+      for (const t of typen) if (/^[A-Za-z]+$/.test(t)) dazu[sd.name + '#' + id.slice(0, -3) + t[0].toUpperCase() + t.slice(1)] = { ...fhirEintrag(e), typ: t };
+      continue;
+    }
+    if (typen.length !== 1 || !/^[A-Z][A-Za-z]*$/.test(typen[0]) || FHIR_NICHT_AUFLOESEN.has(typen[0]) || !typLesen) continue;
+    const dt = typLesen(typen[0]);
+    if (!dt) continue;
+    for (const k of ((dt.snapshot && dt.snapshot.element) || [])) {
+      const kid = k.id || k.path;
+      if (kid.split('.').length !== 2 || kid.includes(':')) continue;
+      dazu[sd.name + '#' + id + '.' + kid.split('.')[1]] = fhirEintrag(k);
+    }
   }
+  for (const [z, e] of Object.entries(dazu)) if (!Object.prototype.hasOwnProperty.call(raus, z)) raus[z] = e;
   return raus;
+}
+/* Datentyp-StructureDefinitions im Ordner der gelesenen Datei: `StructureDefinition-<Typ>.json`, je Aufruf einmal gelesen. */
+function fhirTypLeser(ordner) {
+  const merk = new Map();
+  return (typ) => {
+    if (!merk.has(typ)) {
+      const p = path.join(ordner, 'StructureDefinition-' + typ + '.json');
+      let sd = null;
+      try { if (fs.existsSync(p)) { const o = lesenJson(p); if (o.resourceType === 'StructureDefinition' && o.kind === 'complex-type') sd = o; } } catch { sd = null; }
+      merk.set(typ, sd);
+    }
+    return merk.get(typ);
+  };
 }
 function openehrElemente(wt) {
   const raus = {};
@@ -98,6 +136,152 @@ function turtleIris(text) {
   return s;
 }
 
+/* ── Weitere Quellformate (04.12.2026): XML Schema, RFC-Text, OIDC Core (HTML), PID-Rulebook (Markdown), RDF/XML ── */
+const leer = (typ) => ({ kurz: '', definition: '', min: undefined, max: undefined, typ: typ || '' });
+const xmlText = (s) => s.replace(/&(amp|lt|gt|quot|apos);/g, (_, z) => XML_ZEICHEN[z]).replace(/\s+/g, ' ').trim();
+const attribut = (attrs, name) => {
+  const m = new RegExp('(?:^|\\s)' + name.replace(/[.:]/g, '\\$&') + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\')').exec(attrs);
+  return m ? xmlText(m[1] !== undefined ? m[1] : m[2]) : undefined;
+};
+const XML_TAG = /<(\/?)([A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?)((?:\s+[^\s=>\/]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/g;
+const ohneKommentare = (xml) => xml.replace(/<!--[\s\S]*?-->/g, '').replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '');
+
+/* XML Schema: Ziel `<complexType-Name>/<element-Name>` für jedes benannte xs:element in einem benannten xs:complexType (auch in
+   sequence/choice/all und in Erweiterungen verschachtelt); liegt dazwischen ein Element mit anonymem Typ, steht sein Name im Pfad
+   (`<Typ>/<element>/<kind>`). Ein globales xs:element ist ein eigenes Ziel; Elemente in seinem anonymen Typ hängen an ihm
+   (`<global>/<kind>`). Ein benanntes xs:group zählt wie ein benannter Typ. Das Präfix der Schema-Elemente kommt aus der
+   Namensraum-Erklärung der Datei (xs:, xsd: oder ohne). Gelesen werden Name, Typ, minOccurs/maxOccurs und die Dokumentation
+   direkt am Element; xs:element mit ref ist kein neues Ziel. */
+const XSD_NS = 'http://www.w3.org/2001/XMLSchema';
+function xsdElemente(xml) {
+  const text = ohneKommentare(xml);
+  const praefixe = new Set();
+  for (const m of text.matchAll(/\sxmlns(?::([\w.-]+))?\s*=\s*["']([^"']*)["']/g)) if (m[2] === XSD_NS) praefixe.add(m[1] || '');
+  if (!praefixe.size) throw new Error('kein XML-Schema-Namensraum erklärt');
+  const xsd = (qname) => { const i = qname.indexOf(':'); return praefixe.has(i < 0 ? '' : qname.slice(0, i)) ? qname.slice(i + 1) : null; };
+  const elemente = {};
+  const stapel = [];   // { lokal, name, ende, el }
+  let fassung;
+  for (const m of text.matchAll(XML_TAG)) {
+    const [, zu, qname, attrs, selbst] = m;
+    if (zu) {
+      const f = stapel.pop();
+      if (f && f.lokal === 'documentation') {
+        const halter = stapel[stapel.length - 1], el = stapel[stapel.length - 2];
+        if (halter && halter.lokal === 'annotation' && el && el.el && !el.el.definition) el.el.definition = xmlText(text.slice(f.ende, m.index).replace(/<[^>]*>/g, ' '));
+      }
+      continue;
+    }
+    const lokal = xsd(qname);
+    const name = lokal ? attribut(attrs, 'name') : undefined;
+    const rahmen = { lokal, name, ende: m.index + m[0].length, el: null };
+    if (lokal === 'schema' && fassung === undefined) fassung = attribut(attrs, 'version');
+    if (lokal === 'element' && name) {
+      const eltern = stapel[stapel.length - 1];
+      let ziel;
+      if (eltern && eltern.lokal === 'schema') ziel = name;
+      else {
+        let ab = -1;
+        for (let i = stapel.length - 1; i >= 0; i--) if ((stapel[i].lokal === 'complexType' || stapel[i].lokal === 'group') && stapel[i].name) { ab = i; break; }
+        const pfad = [...(ab >= 0 ? [stapel[ab].name] : []), ...stapel.slice(ab + 1).filter((f) => f.lokal === 'element' && f.name).map((f) => f.name)];
+        if (pfad.length) ziel = pfad.join('/') + '/' + name;
+      }
+      if (ziel) {
+        const min = attribut(attrs, 'minOccurs'), max = attribut(attrs, 'maxOccurs');
+        rahmen.el = elemente[ziel] = { kurz: '', definition: '', min: min === undefined ? 1 : Number(min), max: max === undefined ? '1' : max === 'unbounded' ? '*' : max, typ: attribut(attrs, 'type') || '' };
+      }
+    }
+    if (!selbst) stapel.push(rahmen);
+  }
+  return { fassung, elemente };
+}
+
+/* RFC-Text (vCard 4.0, RFC 6350): die Eigenschaften stehen als Überschriften dritter Ebene in Kapitel 6 („6.2.2.  N"), am
+   Zeilenanfang; das Inhaltsverzeichnis ist eingerückt und zählt darum nicht. Ziel ist der Eigenschaftsname. */
+function rfcEigenschaften(text) {
+  const elemente = {};
+  for (const m of text.matchAll(/^6\.\d+\.\d+\.[ \t]+([A-Z][A-Z0-9-]*)[ \t]*\r?$/gm)) elemente[m[1]] = leer('eigenschaft');
+  if (!Object.keys(elemente).length) throw new Error('keine Eigenschaften in Kapitel 6 erkannt');
+  const n = /^Request for Comments:\s*(\d+)/m.exec(text);
+  return { fassung: n ? 'RFC ' + n[1] : undefined, elemente };
+}
+
+/* OpenID Connect Core (HTML): die Claims der Tabelle in Abschnitt 5.1 (erste Spalte Name, zweite Typ) und die Unterfelder von
+   address aus Abschnitt 5.1.1 (<dt>) als `address.<feld>`. Die Abschnitte stehen zwischen den Ankern rfc.section.5.1,
+   rfc.section.5.1.1 und rfc.section.5.2. */
+function oidcClaims(html) {
+  const anker = (n) => html.search(new RegExp('name="rfc\\.section\\.' + n.replace(/\./g, '\\.') + '"'));
+  const a = anker('5.1'), b = anker('5.1.1'), c = anker('5.2');
+  if (a < 0 || b < a || c < b) throw new Error('kein OIDC-Abschnitt 5.1/5.1.1 erkannt');
+  const elemente = {};
+  for (const m of html.slice(a, b).matchAll(/<tr>\s*<td[^>]*>\s*([A-Za-z_][\w]*)\s*<\/td>\s*<td[^>]*>([^<]*)<\/td>/g)) elemente[m[1]] = leer(xmlText(m[2]));
+  if (!elemente.address) throw new Error('OIDC 5.1: kein Claim address erkannt');
+  for (const m of html.slice(b, c).matchAll(/<dt>\s*([A-Za-z_]\w*)\s*<\/dt>/g)) elemente['address.' + m[1]] = leer('string');
+  const t = /<title>[^<]*OpenID Connect Core ([^<]+)<\/title>/.exec(html);
+  return { fassung: t ? xmlText(t[1]) : undefined, elemente };
+}
+
+/* PID-Rulebook (ARF Annex 3.01, Markdown): die Kennungen der SD-JWT-VC-Kodierung aus Kapitel 4, Spalte „Attribute identifier"
+   jeder Tabelle; `kurz` trägt die Datenkennung aus Kapitel 2. Bei einer Kennung mit Punkt (address.locality) sind beide Ebenen
+   Ziele. Ein JSON-Objekt, dessen Glieder nur im Hinweis stehen („members (country, region or locality)"), bekommt diese Glieder als
+   `<kennung>.<glied>`. Fassung ist die letzte Zeile der Fassungstabelle am Kopf. */
+function pidKennungen(md) {
+  const start = md.search(/^## .*SD-JWT VC/m);
+  if (start < 0) throw new Error('kein Kapitel zur SD-JWT-VC-Kodierung erkannt');
+  const rest = md.slice(start + 3);
+  const ende = rest.search(/^## /m);
+  const zeilen = (ende < 0 ? rest : rest.slice(0, ende)).split(/\r?\n/);
+  const zellen = (z) => z.trim().replace(/^\||\|$/g, '').split('|').map((s) => s.replace(/[`*]/g, '').trim());
+  const KENNUNG = /^[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)*$/;
+  const elemente = {};
+  const setzen = (k, e) => { if (!elemente[k] || (!elemente[k].typ && e.typ)) elemente[k] = e; };
+  for (let i = 0; i < zeilen.length; i++) {
+    const kopf = zeilen[i].trim().startsWith('|') ? zellen(zeilen[i]) : [];
+    const sp = kopf.findIndex((s) => /^Attribute identifier$/i.test(s));
+    if (sp < 0) continue;
+    const spTyp = kopf.findIndex((s) => /^Encoding format$/i.test(s));
+    for (i += 2; i < zeilen.length && zeilen[i].trim().startsWith('|'); i++) {
+      const z = zellen(zeilen[i]);
+      const k = z[sp];
+      if (!k || !KENNUNG.test(k)) continue;
+      setzen(k, { kurz: z[0] || '', definition: '', min: undefined, max: undefined, typ: spTyp >= 0 ? (z[spTyp] || '') : '' });
+      const teile = k.split('.');
+      for (let j = 1; j < teile.length; j++) setzen(teile.slice(0, j).join('.'), leer(''));
+      const glieder = /members\s*\(([^)]+)\)/i.exec(z.slice(sp + 1).join(' '));
+      if (glieder) for (const g of glieder[1].split(/,|\bor\b|\band\b/)) if (/^\s*[A-Za-z_]\w*\s*$/.test(g)) setzen(k + '.' + g.trim(), leer('string'));
+    }
+    i--;
+  }
+  if (!Object.keys(elemente).length) throw new Error('keine Tabelle mit „Attribute identifier" in der SD-JWT-VC-Kodierung erkannt');
+  const kopfTeil = md.slice(0, md.search(/^## /m) < 0 ? md.length : md.search(/^## /m));
+  const fassungen = [...kopfTeil.matchAll(/^\|\s*(\d+(?:\.\d+)+)\s*\|/gm)].map((m) => m[1]);
+  return { fassung: fassungen.length ? fassungen[fassungen.length - 1] : undefined, elemente };
+}
+
+/* RDF/XML: Ziel ist die volle IRI jedes rdf:about (relativ aufgelöst gegen xml:base der Wurzel) und jedes rdf:ID (als
+   xml:base#ID). Nur Namen, keine Labels oder Kommentare. Fassung aus owl:versionInfo, sonst die Versionsnummer in owl:versionIRI. */
+function rdfXmlIris(xml) {
+  const text = ohneKommentare(xml);
+  const rdfP = new Set();
+  for (const m of text.matchAll(/\sxmlns:([\w.-]+)\s*=\s*["']http:\/\/www\.w3\.org\/1999\/02\/22-rdf-syntax-ns#["']/g)) rdfP.add(m[1]);
+  if (!rdfP.size) throw new Error('kein RDF-Namensraum erklärt');
+  const basis = (/<[\w.-]+:RDF\b[^>]*\sxml:base\s*=\s*["']([^"']*)["']/.exec(text) || [])[1];
+  const elemente = {};
+  for (const m of text.matchAll(/\s([\w.-]+):(about|ID)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    if (!rdfP.has(m[1])) continue;
+    const wert = xmlText(m[3] !== undefined ? m[3] : m[4]);
+    let iri;
+    if (m[2] === 'ID') iri = basis ? basis.replace(/#.*$/, '') + '#' + wert : undefined;
+    else if (/^[a-z][\w+.-]*:/i.test(wert)) iri = wert;   // absolute IRI unverändert, ohne Normalisierung
+    else if (basis) { try { iri = new URL(wert, basis).href; } catch { iri = undefined; } }
+    if (iri) elemente[iri] = {};
+  }
+  const info = /<[\w.-]+:versionInfo[^>]*>([^<]+)</.exec(text);
+  const viri = /<[\w.-]+:versionI(?:RI|ri)\s+[\w.-]+:resource\s*=\s*["']([^"']+)["']/.exec(text);
+  const nr = viri && /\/(\d+(?:\.\d+)+)(?:\/|$)/.exec(viri[1]);
+  return { fassung: info ? xmlText(info[1]) : nr ? nr[1] : undefined, elemente };
+}
+
 function quelleLesen(datei) {
   if (/\.ttl$/i.test(datei)) {
     const elemente = {};
@@ -108,8 +292,15 @@ function quelleLesen(datei) {
     const x = xdfElemente(fs.readFileSync(datei, 'utf8'));
     return { format: 'xdf', fassung: x.fassung, elemente: x.elemente };
   }
+  const weitere = [[/\.xsd$/i, 'xsd', xsdElemente], [/\.txt$/i, 'rfc', rfcEigenschaften], [/\.html?$/i, 'oidc', oidcClaims],
+    [/\.md$/i, 'pid-sdjwt', pidKennungen], [/\.rdf$/i, 'rdfxml', rdfXmlIris]];
+  for (const [endung, format, lesen] of weitere) {
+    if (!endung.test(datei)) continue;
+    const x = lesen(fs.readFileSync(datei, 'utf8'));
+    return { format, fassung: x.fassung, elemente: x.elemente };
+  }
   const o = lesenJson(datei);
-  if (o.resourceType === 'StructureDefinition') return { format: 'fhir', fassung: o.version, elemente: fhirElemente(o) };
+  if (o.resourceType === 'StructureDefinition') return { format: 'fhir', fassung: o.version, elemente: fhirElemente(o, fhirTypLeser(path.dirname(datei))) };
   if (o.templateId && o.tree) return { format: 'openehr', fassung: o.version, elemente: openehrElemente(o) };
   throw new Error('unbekanntes Quellformat: ' + datei);
 }
@@ -288,7 +479,7 @@ function eingaben(argv) {
     lock: lesenJson(path.join(FIXTURE, 'bezuege-quellen.json')), quellOrdner: path.join(FIXTURE, 'quellen') };
 }
 
-module.exports = { GRADE, SKOS, turtleIris, fhirElemente, openehrElemente, xdfElemente, namenEintragen, nichtFest, freigabestatusCode, FREIGABESTATUS_LISTE, quelleLesen, datensatzLesen, erheben, fassungenVergleichen, vorschlaege, eingaben, sha256, FIXTURE };
+module.exports = { GRADE, SKOS, turtleIris, fhirElemente, openehrElemente, xdfElemente, xsdElemente, rfcEigenschaften, oidcClaims, pidKennungen, rdfXmlIris, namenEintragen, nichtFest, freigabestatusCode, FREIGABESTATUS_LISTE, quelleLesen, datensatzLesen, erheben, fassungenVergleichen, vorschlaege, eingaben, sha256, FIXTURE };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

@@ -1,6 +1,6 @@
 # Faktenbasis — maschinell erzeugt, nicht von Hand gepflegt
 
-**Erzeugt am:** 2026-12-03 · **Fassung:** v1077 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
+**Erzeugt am:** 2026-12-06 · **Fassung:** v1078 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
 
 Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-kern.js`) oder direkt aus dem Quelltext — nicht aus einem Kommentar, nicht aus dem Gedächtnis. Bei Abweichung schlägt `tests/faktenbasis-aktualitaet.test.js` an (`node tools/faktenbasis-erzeugen.js --check`).
 
@@ -21,7 +21,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | `fim-json` | `fimVerwaltung` | application/json | json | administration | — | kein Versions-/Profil-Marker im Code gefunden |
 | `vcard-identitaet` | `vcardIdentitaet` | text/vcard | vcf | identity | — | `VERSION:4.0` |
 | `vcard-menschen` | `vcardMenschen` | text/vcard | vcf | people | ohneAuswahl | kein Versions-/Profil-Marker im Code gefunden |
-| `ics-vorsorge` | `icsKalender` | text/calendar | ics | advanceCare | nurExport, ohneAuswahl | `VERSION:2.0` |
+| `ics-vorsorge` | `icsKalender` | text/calendar | ics | advanceCare | nurExport, ohneAuswahl | kein Versions-/Profil-Marker im Code gefunden |
 
 ---
 
@@ -97,9 +97,9 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 ## Prüfebene
 
 - Suite (Node-Tests, `node --test`): nicht neu gemessen (letzte Messung 2026-11-19, 1489be63b Basis Kanon)
-- E2E (Playwright): 931 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 267 aus Schleifen über CPU-Drosselungen = **1198 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
+- E2E (Playwright): 947 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 273 aus Schleifen über CPU-Drosselungen = **1220 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
 - Wächter-Register (intern): 166
-- Schema-Version: 109 · SCHALEN_STAND: v1077 · Build-Version: v1.0
+- Schema-Version: 109 · SCHALEN_STAND: v1078 · Build-Version: v1.0
 
 ---
 
@@ -585,12 +585,12 @@ Handkuratierte Namensliste (`DESIGN_KLASSEN` in `tools/faktenbasis-erzeugen.js`)
 | `.btn-klein` | 3 | 35 |
 | `.btn-notfall` | 2 | 0 |
 | `.btn-mini` | 14 | 52 |
-| `.karte` | 9 | 107 |
+| `.karte` | 9 | 108 |
 | `.modal` | 80 | 226 |
 | `.toast` | 10 | 387 |
 | `.banner-stapel` | 5 | 2 |
 | `.topbar` | 68 | 12 |
 | `.sidebar` | 20 | 11 |
-| `.leer` | 3 | 520 |
+| `.leer` | 3 | 522 |
 | `.pause-erlaubnis` | 2 | 2 |
 | `.hinweis-box` | 6 | 43 |

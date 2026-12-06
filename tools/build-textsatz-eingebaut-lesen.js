@@ -144,6 +144,11 @@ function kennungenAusKern() {
     }
     if (typeof s.einfuehrungstext === 'string' && s.einfuehrungstext.trim()) raus[s.id + '.einfuehrungstext'] = s.einfuehrungstext;
   }
+  /* Die Angaben eines Medikaments (Feldregister, 04.12.2026): Eigenschaften des Chips, keine Unterfelder. Die Lese-App zeigt sie mit
+     ihrer Beschriftung unter der Kennung des Kerns (MEDIKATION_REGISTER_KENNUNG/<name>.label), derselben Quelle wie am Bildschirm des Kerns. */
+  for (const [id, name] of Object.entries(V.MEDIKATION_REGISTER_ANGABEN || {})) {
+    raus[V.MEDIKATION_REGISTER_KENNUNG + '/' + name + '.label'] = V.medikationAngabeText(id);
+  }
   /* Das Personenregister (01.12.2026): die Lese-App zeigt es als Feld `menschen` des Bereichs people, beschriftet unter dem Kern-Stamm
      `menschenRegister` (MENSCHEN_REGISTER_FELD, _textsatzFeldFuellen). Ohne diese Kennungen verwürfe sie die Übersetzungen der
      Unterfelder als „unbekannt“ und zeigte in jeder anderen Sprache die deutschen Beschriftungen. */

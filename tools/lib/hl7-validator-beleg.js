@@ -74,11 +74,13 @@ function berichtPruefen(bericht) {
   return fehlt;
 }
 
-/* Kein Pfad, kein Hostname in einem Beleg — er kann einen Rechner verlassen. */
-function pfadFunde(wert, host = os.hostname()) {
+/* Kein Pfad, kein Hostname in einem Beleg — er kann einen Rechner verlassen. Das Heimverzeichnis des laufenden Rechners gilt
+   immer als Pfad, wo es auch liegt: in einem Linux-Abbild ist es /root, das keine der festen Formen trifft (04.12.2026). */
+function pfadFunde(wert, host = os.hostname(), heim = os.homedir()) {
   const text = JSON.stringify(wert);
   const funde = [];
-  for (const re of [/\/Users\//, /\/home\//, /[A-Z]:\\\\/, /\/private\/var\//, /\/tmp\//]) if (re.test(text)) funde.push(String(re));
+  for (const re of [/\/Users\//, /\/home\//, /\/root\//, /[A-Z]:\\\\/, /\/private\/var\//, /\/tmp\//]) if (re.test(text)) funde.push(String(re));
+  if (heim && heim.length > 1 && text.includes(JSON.stringify(heim).slice(1, -1) + '/')) funde.push('Heimverzeichnis');
   if (host && host.length > 2 && text.includes(host)) funde.push('Hostname');
   return funde;
 }

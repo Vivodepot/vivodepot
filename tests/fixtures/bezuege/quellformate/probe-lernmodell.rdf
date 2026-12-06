@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Erfundene Ontologie im Aufbau einer RDF/XML-Ausgabe; kein Auszug. -->
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xml:base="https://beispiel.invalid/lernmodell/">
+  <owl:Ontology rdf:about="https://beispiel.invalid/lernmodell">
+    <owl:versionInfo>7.1.0</owl:versionInfo>
+  </owl:Ontology>
+  <owl:Class rdf:about="https://beispiel.invalid/lernmodell/Abschluss">
+    <rdfs:label xml:lang="de">Abschluss</rdfs:label>
+    <rdfs:comment>Verweist auf https://beispiel.invalid/lernmodell/nurImText, das kein Ziel ist.</rdfs:comment>
+  </owl:Class>
+  <rdf:Property rdf:about="https://beispiel.invalid/lernmodell/verleihungsdatum">
+    <rdfs:domain rdf:resource="https://beispiel.invalid/lernmodell/nurAlsVerweis"/>
+  </rdf:Property>
+  <owl:DatatypeProperty rdf:about="relativeEigenschaft"/>
+  <owl:Class rdf:ID="LokaleKlasse"/>
+</rdf:RDF>

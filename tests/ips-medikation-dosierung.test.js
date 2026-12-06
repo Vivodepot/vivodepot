@@ -130,7 +130,9 @@ const fremdeChips = (k, dosis) => k.V._fhirIpsFelder({ resourceType: 'Bundle', e
   .find((x) => x.feldId === 'medicationOngoing').wert;
 const feldDef = (k) => k.V.feldDefFuer('health', 'medicationOngoing');
 // Was die Person liest: ohne das Attribut data-chip, das den Chip-Wert für das Speichern trägt.
-const chipAmBildschirm = (k, chips) => [k.V.feldInputHTML(feldDef(k), chips), k.V.feldWertHTML(feldDef(k), chips)].map((h) => h.replace(/ data-chip="[^"]*"/g, ''));
+const chipAmBildschirm = (k, chips) => [k.V.feldInputHTML(feldDef(k), chips), k.V.feldWertHTML(feldDef(k), chips)].map((h) => h.replace(/ data-chip="[^"]*"/g, '')
+  // Jede Angabe steht am Bildschirm in einem eigenen Element mit ihrer Beschriftung (title); verglichen wird der Text.
+  .replace(/<span data-chip-angabe="[^"]*" title="[^"]*">([^<]*)<\/span>/g, '$1'));
 
 test('[Anzeige·a] die Dosis aus einem fremden IPS steht am Chip beim Bearbeiten und in der Ansicht', async () => {
   const k = await frisch();
@@ -174,7 +176,7 @@ test('[Anzeige·d] ein Chip ohne Dosis bleibt unverändert, Markup in der Dosis 
 
 test('[Anzeige·Rot-Beweis] ohne die Ausgabe am Chip fehlt die Dosis', async () => {
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const stelle = "(dosis ? escapeHTML(' · ' + dosis) : '')";
+  const stelle = "(dosis ? escapeHTML(' · ') + dosis : '')";
   assert.equal(quelle.split(stelle).length, 2, 'die Stelle steht genau einmal im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-dosis-'));
   try {
@@ -235,8 +237,11 @@ test('[Dosis·Fassungen] eine geänderte Dosis ist im Klartext ein Unterschied',
 test('[Dosis·Mapper] kein Text-Mapper liest die Medikation: dort bräuchte die Dosis ein eigenes Feld der Zielstruktur', () => {
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
   assert.equal(/_liesSektorWertText\(\s*'health'\s*,\s*'medicationOngoing'/.test(quelle), false);
-  // Einziger Eintrag dieser Form ist die Tabelle der Notfallkarte (lesbar, kein Mapper).
-  assert.equal(quelle.split(/\bfeld:\s*'medicationOngoing'/).length, 2);
+  // Einträge dieser Form: die Tabelle der Notfallkarte (lesbar, kein Mapper) und die Zeile in FHIR_IPS_MAPPING
+  // (strukturierte IPS-Abbildung; die Dosis trägt dort _medikationElemente, kein Text).
+  const ipsTabelle = quelle.slice(quelle.indexOf('const FHIR_IPS_MAPPING = '), quelle.indexOf('\n]);', quelle.indexOf('const FHIR_IPS_MAPPING = ')));
+  assert.equal(ipsTabelle.split(/\bfeld:\s*'medicationOngoing'/).length, 2, 'die IPS-Tabelle nennt das Feld genau einmal');
+  assert.equal(quelle.split(/\bfeld:\s*'medicationOngoing'/).length, 3);
 });
 
 test('[Dosis·Rot-Beweis] ohne die Dosis in chipAusgabeZeile fehlt sie in den Ausgaben', async () => {

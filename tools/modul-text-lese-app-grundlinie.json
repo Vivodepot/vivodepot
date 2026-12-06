@@ -16,7 +16,7 @@
       "grund": "Feld oder Sektion, die die Lese-App nicht führt"
     },
     "hinweis-beispiel": {
-      "anzahl": 603,
+      "anzahl": 604,
       "grund": "Hinweis und Beispiel gehören zur Eingabemaske; die Lese-App zeigt sie nie"
     },
     "unterfeld-beschriftung": {
@@ -48,7 +48,7 @@
       "grund": "Zweitknopf „Weitere … hinzufügen“ unter einer Liste der Eingabemaske; die Lese-App hat keine Eingabe"
     },
     "suche-alltag": {
-      "anzahl": 21,
+      "anzahl": 28,
       "grund": "Alltagswörter der Suche des Kerns (Bereiche, Abschnitte, Anlässe); die Lese-App führt keine Suche"
     },
     "lebenslagen": {

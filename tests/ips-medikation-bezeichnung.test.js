@@ -55,7 +55,9 @@ const zuName = (b, teil) => statements(b).find((r) => r.medicationCodeableConcep
 const beispielol = (k) => zuName(bundle(k), 'Beispielol');
 const feldDef = (k) => k.V.feldDefFuer('health', 'medicationOngoing');
 const eingelesen = (k, b) => klar(k.V._fhirIpsFelder(b).find((x) => x.feldId === 'medicationOngoing').wert);
-const chipAmBildschirm = (k, c) => [k.V.feldInputHTML(feldDef(k), c), k.V.feldWertHTML(feldDef(k), c)].map((h) => h.replace(/ data-chip="[^"]*"/g, ''));
+const chipAmBildschirm = (k, c) => [k.V.feldInputHTML(feldDef(k), c), k.V.feldWertHTML(feldDef(k), c)].map((h) => h.replace(/ data-chip="[^"]*"/g, '')
+  // Jede Angabe steht am Bildschirm in einem eigenen Element mit ihrer Beschriftung (title); verglichen wird der Text.
+  .replace(/<span data-chip-angabe="[^"]*" title="[^"]*">([^<]*)<\/span>/g, '$1'));
 const nurElemente = (r) => ({ name: r.medicationCodeableConcept.text, dosage: r.dosage, reasonCode: r.reasonCode, note: r.note });
 
 test('[Bez·a] der Chip trägt die Angaben getrennt, sein Text bleibt', async () => {
@@ -178,7 +180,7 @@ function schreiberAusserhalb(quelle) {
 test('[Klasse] der Name eines Medikaments kommt über einen einzigen Baustein ins IPS', () => {
   const quelle = fs.readFileSync(KERN, 'utf8');
   assert.deepEqual(schreiberAusserhalb(quelle), []);
-  assert.equal(quelle.split("_codeEintraege(g.medicationOngoing, ipsBereich, 'medicationOngoing').map(").length, 2, 'die Medikation wird an genau einer Stelle gebaut');
+  assert.equal(quelle.split('_codeEintraege(g[fMedikation], ipsBereich, fMedikation).map(').length, 2, 'die Medikation wird an genau einer Stelle gebaut');
   assert.equal(quelle.split('..._medikationElemente(e)').length, 2, 'der Baustein wird genau einmal aufgerufen');
   const nebenweg = quelle + "\nconst x = { medicationCodeableConcept: _cc(e) };\n";
   assert.equal(schreiberAusserhalb(nebenweg).length, 1, 'ein zweiter Schreiber fällt auf');
