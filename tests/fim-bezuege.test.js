@@ -89,6 +89,8 @@ test('[FIM·Export·Rot-Beweis] falsche Fassung, falscher Status, fest statt nic
     (e) => { e.felder[0].fimFeld.name = 'erfundener Name'; },
     (e) => { e.bezugsstand = 'Abruf 2000-01-01'; },
     (e) => { e.fimSchema = 'fim-stammdaten-0001'; },
+    // ein Wert ohne Code an einer Zeile, die das nicht erlaubt (ohneCode fehlt)
+    (e) => { const f = e.felder.find((x) => x.fimFeld.id === 'F60000227'); f.wertHerkunft = 'optionswert-ohne-code'; delete f.codeliste; },
   ];
   for (const aendern of faelle) {
     const e = kopie(echt);

@@ -133,7 +133,7 @@ test('[Glied 7·Rot 2c] der Leser wird NAMENTLICH gewählt — ein unbekannter N
   /* F1/B1/B2 (20.08.2026): die Tabelle ist gewachsen und ihre Kennungen tragen jetzt eine
      Version (U2-ADR-155). Sie bleibt eingebaut und abgeschlossen — das ist die Aussage dieser
      Zeile, nicht die Zahl zwei. */
-  assert.deepEqual(Object.keys(V.FORMAT_LESER).sort(), ['csv@1', 'json@1', 'sd-jwt@1', 'vcard-erste@1', 'xml@1'],
+  assert.deepEqual(Object.keys(V.FORMAT_LESER).sort(), ['csv@1', 'ical@1', 'json@1', 'sd-jwt@1', 'vcard-erste@1', 'vcard@4', 'xml@1'],
     'die Leser-Tabelle ist eingebaut und abgeschlossen');
 });
 

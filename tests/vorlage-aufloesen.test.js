@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { vorlageAufloesen, ersatzPfad } = require('../tools/lib/vorlage-aufloesen.js');
-const { WURZEL_KOPFZEILE, wurzelKopfzeileSetzen, wurzelIstOeffentlich } = require('../tools/lib/wurzel-kopfzeile.js');
+const { WURZEL_KOPFZEILE, KOPF_BYTES, wurzelKopfzeileSetzen, wurzelKopfzeileOeffentlich, wurzelIstOeffentlich } = require('../tools/lib/wurzel-kopfzeile.js');
 
 const KERN_KOPF = ['<!DOCTYPE html>', '<!--', WURZEL_KOPFZEILE.quellzeile, '-->', "<script>const BUILD_VERSION = 'v1.0'; const SCHALEN_STAND = 'v1';</script>", ''].join('\n');
 
@@ -30,6 +30,42 @@ test('[Vorlage] das Merkmal: nur die vom Zuschnitt gesetzte Kopfzeile macht den 
     assert.equal(wurzelIstOeffentlich(zuschnitt), true);
     assert.equal(wurzelIstOeffentlich(path.join(os.tmpdir(), 'gibt-es-nicht-' + process.pid)), false, 'ohne Wurzeldatei: kein Ersatz');
   } finally { fs.rmSync(kanon, { recursive: true, force: true }); fs.rmSync(zuschnitt, { recursive: true, force: true }); }
+});
+
+/* Das Merkmal ist die erste Zeile des Kopfkommentars. Die Weiche liest darum nur den Kopf der Wurzeldatei (KOPF_BYTES) und
+   nicht die ganze Datei: im öffentlichen Baum fragt jeder Griff zu einer fehlenden Vorlage neu, je Produktbau Dutzende Male,
+   und die Wurzeldatei ist mehrere Megabyte groß (gemessen: der größte Teil der Zeit eines Test-Backens). */
+test('[Vorlage] das Merkmal zählt nur im Kopf der Wurzeldatei: dieselbe Zeile weiter hinten macht den Baum nicht öffentlich', () => {
+  assert.ok(Number.isInteger(KOPF_BYTES) && KOPF_BYTES >= 1024, 'KOPF_BYTES ist keine ganze Zahl ab 1024: ' + KOPF_BYTES);
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'vorlage-'));
+  try {
+    const hinten = KERN_KOPF + '<!-- ' + 'x'.repeat(KOPF_BYTES) + ' -->\n' + wurzelKopfzeileOeffentlich('v1.0.1') + '\n';
+    fs.writeFileSync(path.join(d, WURZEL_KOPFZEILE.datei), hinten);
+    assert.equal(wurzelIstOeffentlich(d), false, 'wurzelIstOeffentlich fand die Zeile hinter dem Kopf');
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('[Vorlage] die Weiche liest die Wurzeldatei nicht ganz: ein Ganzlesen der Datei kommt nicht vor', () => {
+  const d = baum({ oeffentlich: true });
+  const echt = fs.readFileSync;
+  const ganzGelesen = [];
+  fs.readFileSync = function readFileSync(ziel, ...a) {
+    if (typeof ziel === 'string' && path.basename(ziel) === WURZEL_KOPFZEILE.datei) ganzGelesen.push(ziel);
+    return echt.call(this, ziel, ...a);
+  };
+  let istOeffentlich;
+  try {
+    istOeffentlich = wurzelIstOeffentlich(d);
+  } finally { fs.readFileSync = echt; fs.rmSync(d, { recursive: true, force: true }); }
+  assert.equal(istOeffentlich, true);
+  assert.deepEqual(ganzGelesen, [], 'die Weiche hat die Wurzeldatei ganz gelesen');
+});
+
+test('[Vorlage] die echte Wurzeldatei trägt ihre Kopfzeile innerhalb von KOPF_BYTES', () => {
+  const kopf = fs.readFileSync(path.join(__dirname, '..', WURZEL_KOPFZEILE.datei)).subarray(0, KOPF_BYTES).toString('utf8');
+  const quelle = kopf.split('\n').includes(WURZEL_KOPFZEILE.quellzeile);
+  const oeffentlich = /^ {2}Vivodepot — Fassung v[0-9.]+\. Diese Datei im Wurzelverzeichnis des Repositorys .*$/m.test(kopf);
+  assert.ok(quelle || oeffentlich, 'weder die Quellzeile noch die öffentliche Zeile steht in den ersten ' + KOPF_BYTES + ' Bytes von ' + WURZEL_KOPFZEILE.datei);
 });
 
 test('[Vorlage] der echte Kanon-Baum ist nicht öffentlich — sonst griffe der Ersatz auch dort', () => {

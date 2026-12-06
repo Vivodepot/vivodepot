@@ -39,6 +39,7 @@ const TEXTSATZ_EN_OPTIONSWERTE = {
   "identity.choiceOfNameAfterMarriage/ehename_meiner.label": "shared married name, my name",
   "identity.choiceOfNameAfterMarriage/ehename_partner.label": "shared married name, the partner's name",
   "identity.choiceOfNameAfterMarriage/eigener_name.label": "each partner keeps their own name",
+  "identity.choiceOfNameAfterMarriage/doppelname.label": "shared married name as a double-barrelled name from both names",
   "identity.choiceOfNameAfterMarriage/begleitname.label": "Accompanying name used alongside the married name",
   "identity.taxClass/I.label": "I",
   "identity.taxClass/II.label": "II",

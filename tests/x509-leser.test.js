@@ -126,21 +126,43 @@ test('[X509·DER·Tiefe] zehn Ebenen werden gelesen, elf sind der-zu-tief', () =
 });
 
 /* Auflage (e) zur Entscheidung 15.10.2026: nichts hängt. Jede gekürzte Fassung eines echten Zertifikats und eine Verschachtelung bis an die
-   Größengrenze enden mit einem Grund-Code, je Satz in weniger als 200 ms. */
-test('[X509·DER·nichts hängt] gekürzte und tief verschachtelte Eingaben enden schnell mit Grund-Code', () => {
+   Größengrenze enden mit einem Grund-Code, je Satz in weniger als 200 ms.
+   Gemessen wird je Satz das Beste aus drei Wiederholungen (04.12.2026): ein Leser, der hängt, braucht in jeder Wiederholung zu lange;
+   ein geteilter, voll belasteter Runner verdrängt den Lauf nur in einzelnen (openCoDE v1077: 259,8 ms in einem Lauf, sonst grün).
+   Die Grenze bleibt 200 ms. Rot-Beweis: ein gebremster Leser fällt auch beim Besten aus drei. */
+const ZEIT_GRENZE_MS = 200;
+function bestesAusDrei(satz) {
+  let best = Infinity;
+  for (let i = 0; i < 3; i++) { const t0 = performance.now(); satz(); best = Math.min(best, performance.now() - t0); }
+  return best;
+}
+function nichtsHaengtZeiten(L) {
   const z = der('blatt-p256');
-  let t0 = performance.now();
-  for (let n = 0; n < z.length; n++) assert.throws(() => K()._x509Lesen(z.subarray(0, n)), /^Error: (der|x509)-/, 'gekürzt auf ' + n);
-  const gekuerzt = performance.now() - t0;
-  assert.ok(gekuerzt < 200, 'alle ' + z.length + ' gekürzten Fassungen in ' + gekuerzt.toFixed(1) + ' ms');
   const tief = verschachtelt(4000);
   assert.ok(tief.length <= 16384, 'Vorbedingung: innerhalb der Größengrenze (' + tief.length + ')');
-  t0 = performance.now();
-  assert.throws(() => K()._x509Lesen(tief), /der-zu-tief/);
-  assert.throws(() => K()._derStrukturPruefen(tief), /der-zu-tief/);
-  for (let n = 1; n < 200; n++) assert.throws(() => K()._x509Lesen(tief.subarray(0, tief.length - n)));
-  const zeit = performance.now() - t0;
-  assert.ok(zeit < 200, 'tiefe Verschachtelung in ' + zeit.toFixed(1) + ' ms');
+  const gekuerzt = bestesAusDrei(() => {
+    for (let n = 0; n < z.length; n++) assert.throws(() => L._x509Lesen(z.subarray(0, n)), /^Error: (der|x509)-/, 'gekürzt auf ' + n);
+  });
+  const zeit = bestesAusDrei(() => {
+    assert.throws(() => L._x509Lesen(tief), /der-zu-tief/);
+    assert.throws(() => L._derStrukturPruefen(tief), /der-zu-tief/);
+    for (let n = 1; n < 200; n++) assert.throws(() => L._x509Lesen(tief.subarray(0, tief.length - n)));
+  });
+  return { z, gekuerzt, zeit };
+}
+test('[X509·DER·nichts hängt] gekürzte und tief verschachtelte Eingaben enden schnell mit Grund-Code', () => {
+  const { z, gekuerzt, zeit } = nichtsHaengtZeiten(K());
+  assert.ok(gekuerzt < ZEIT_GRENZE_MS, 'alle ' + z.length + ' gekürzten Fassungen in ' + gekuerzt.toFixed(1) + ' ms (Bestes aus drei)');
+  assert.ok(zeit < ZEIT_GRENZE_MS, 'tiefe Verschachtelung in ' + zeit.toFixed(1) + ' ms (Bestes aus drei)');
+});
+test('[X509·DER·nichts hängt·Rot-Beweis] ein gebremster Leser fällt auch beim Besten aus drei', () => {
+  // Je Aufruf von _x509Lesen eine Millisekunde Warten: über 200 Aufrufe je Satz, also in jeder Wiederholung über der Grenze.
+  const echt = K();
+  const bremse = () => { const t = performance.now(); while (performance.now() - t < 1) { /* warten */ } };
+  const gebremst = { _x509Lesen: (b) => { bremse(); return echt._x509Lesen(b); }, _derStrukturPruefen: (b) => echt._derStrukturPruefen(b) };
+  const { gekuerzt, zeit } = nichtsHaengtZeiten(gebremst);
+  assert.ok(gekuerzt >= ZEIT_GRENZE_MS, 'gebremst gekürzt in ' + gekuerzt.toFixed(1) + ' ms');
+  assert.ok(zeit >= ZEIT_GRENZE_MS, 'gebremst tief in ' + zeit.toFixed(1) + ' ms');
 });
 
 /* ── X.509-Leser ────────────────────────────────────────────────────────── */

@@ -14,7 +14,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-PFqLE+m74W5Vi6DcaAmCtdaUjFsgkKJgJmmUrQ5049A=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-b9ToDLqb7f7WW0WAxIQZzpxUT1rQlNHx1BhHWPgfvO8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-J2PpD4vHi2w8+PQh1mzYy8dtOB5X1gXVO3fsF/kVa7c=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-b9ToDLqb7f7WW0WAxIQZzpxUT1rQlNHx1BhHWPgfvO8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -6910,7 +6910,7 @@ const FORMAT_MODUL_SCHLUESSEL = Object.freeze(['modulTyp', 'moduleVersion', 'app
   'label', 'sprache', 'akzeptiert', 'leser', 'quelle', 'quelleWurzelFallback', 'erkennen', 'zuordnung',
   'ungeprueft', 'eingelassenAm', 'rechtsraum']);
 const FORMAT_ERKENNER_SCHLUESSEL = Object.freeze(['pfad', 'gleich', 'vorhanden', 'istObjekt']);
-const FORMAT_ZUORDNUNG_SCHLUESSEL = Object.freeze(['feld', 'ziel', 'alsListe', 'codeliste']);   // codeliste: U2-ADR-482 — ob das Feld ein Codefeld ist, prüft der Kern beim Einlass
+const FORMAT_ZUORDNUNG_SCHLUESSEL = Object.freeze(['feld', 'ziel', 'alsListe', 'codeliste', 'liste', 'zeile']);   // codeliste: U2-ADR-482 — ob das Feld ein Codefeld ist, prüft der Kern beim Einlass   // liste/zeile: Listenzuordnung 05.12.2026; eine Zuordnung ohne `feld` weist der Generator unten weiter ab, die Prüfung hält der Kern
 const _FORMAT_PFAD_VERBOTEN = Object.freeze(['__proto__', 'constructor', 'prototype']);
 function _formatPfadTeileMirror(pfad) {
   if (typeof pfad !== 'string' || !pfad.trim()) return null;
@@ -8658,7 +8658,7 @@ const GENERATOR_WERKZEUG = 'vivodepot-template-generator';
 /* Die Fassung des Studios ist die Fassung von Register und Release: STUDIO_FASSUNG trägt denselben Wert wie SCHALEN_STAND in
    vivodepot.html und wird im Zugkopf-Commit mit ihm gesetzt. Die Fußzeile und das Einreichungspaket tragen „v1.0.<n>“, damit eine Stelle
    im Support sagen kann, welche Fassung sie benutzt (Entscheidung 21.11.2026). Probe: tests/studio-issuer-fassungsnummer.test.js. */
-const STUDIO_FASSUNG = 'v1077';
+const STUDIO_FASSUNG = 'v1078';
 const GENERATOR_VERSION = 'v1.0' + '.' + STUDIO_FASSUNG.slice(1);
 
 /* Die Vivodepot-Bereiche. Der alte Kommentar an dieser Stelle lautete „NICHT
@@ -8775,6 +8775,10 @@ const FELD_ZIEL_BEREICHE = Object.freeze(BEREICHE.concat(PRO_BEREICHE));
    Der Kern ist die Quelle; hier steht nur der Transport. Verglichen wird über die
    KENNUNG, gesucht über die Beschriftung (anpassbar, darum nie Vergleich). */
 const FELDKATALOG = Object.freeze([
+  ["health.medicationOngoing/dose","health","Dosierschema",{"en":"Dosage"}],
+  ["health.medicationOngoing/instruction","health","Hinweise",{"en":"Patient instruction"}],
+  ["health.medicationOngoing/reason","health","Grund",{"en":"Reason"}],
+  ["health.medicationOngoing/note","health","Zusatzzeile",{"en":"Note"}],
   ["advanceCare.applicableSituations","advanceCare","Situationen",{"en":"Situations"}],
   ["advanceCare.ownAdditionalSituation","advanceCare","Eigene Beschreibung der Anwendungssituation",{"en":"Your own description of the situation"}],
   ["advanceCare.lifeSustainingMeasures","advanceCare","Lebenserhaltende Maßnahmen",{"en":"Life-sustaining measures"}],
@@ -9339,7 +9343,7 @@ const FELDKATALOG = Object.freeze([
   ["pro-aufbewahrung-ordnung.tpl_invoice_archive/tpl_invoice_format","pro-aufbewahrung-ordnung","Format",{"en":"Invoice format"}],
   ["pro-aufbewahrung-ordnung.tpl_invoice_archive/tpl_invoice_location","pro-aufbewahrung-ordnung","Wo abgelegt",{"en":"Where kept"}],
   ["pro-aufbewahrung-ordnung.tpl_invoice_archive/tpl_invoice_kept_until","pro-aufbewahrung-ordnung","Aufbewahren bis (frühestens)",{"en":"Keep until (at the earliest)"}],
-  ["pro-aufbewahrung-ordnung.tpl_branchenpflicht","pro-aufbewahrung-ordnung","Pflichten Ihrer Branche (z. B. Aufbewahrung)",{"en":"Obligations of your industry (e.g. record retention)"}],
+  ["pro-aufbewahrung-ordnung.tpl_branchenpflicht","pro-aufbewahrung-ordnung","Pflichten der Branche (z. B. Aufbewahrung)",{"en":"Industry obligations (e.g. record retention)"}],
   ["pro-aufbewahrung-ordnung.tpl_branchenpflicht/tpl_pflicht","pro-aufbewahrung-ordnung","Pflicht",{"en":"Obligation"}],
   ["pro-aufbewahrung-ordnung.tpl_branchenpflicht/tpl_frist","pro-aufbewahrung-ordnung","Frist",{"en":"Deadline"}],
   ["pro-aufbewahrung-ordnung.tpl_social_security_audit","pro-aufbewahrung-ordnung","Prüfung durch die Rentenversicherung",{"en":"Social security audit"}],
@@ -9432,7 +9436,7 @@ const FELDKATALOG = Object.freeze([
   ["pro-datenschutz.notiz","pro-datenschutz","Notiz",{"en":"Note"}],
   ["pro-finanzen-verbindlichkeiten.tpl_bankverbindung","pro-finanzen-verbindlichkeiten","Bankverbindung",{"en":"Bank account"}],
   ["pro-finanzen-verbindlichkeiten.tpl_bankverbindung/tpl_institut","pro-finanzen-verbindlichkeiten","Bank",{"en":"Name of the bank"}],
-  ["pro-finanzen-verbindlichkeiten.tpl_bankverbindung/tpl_vollmacht_inhaber","pro-finanzen-verbindlichkeiten","Vollmacht-Inhaber",{"en":"Power-of-attorney holder"}],
+  ["pro-finanzen-verbindlichkeiten.tpl_bankverbindung/tpl_vollmacht_inhaber","pro-finanzen-verbindlichkeiten","Inhaberin oder Inhaber der Vollmacht",{"en":"Holder of the power of attorney"}],
   ["pro-finanzen-verbindlichkeiten.tpl_bankverbindung/tpl_gilt_ueber_den_tod_hinaus","pro-finanzen-verbindlichkeiten","Gilt über den Tod hinaus",{"en":"Valid beyond death"}],
   ["pro-finanzen-verbindlichkeiten.tpl_kredit","pro-finanzen-verbindlichkeiten","Kredit",{"en":"Loan"}],
   ["pro-finanzen-verbindlichkeiten.tpl_kredit/tpl_bezeichnung","pro-finanzen-verbindlichkeiten","Bezeichnung",{"en":"Description"}],
@@ -9445,7 +9449,7 @@ const FELDKATALOG = Object.freeze([
   ["pro-finanzen-verbindlichkeiten.tpl_versicherung/tpl_ansprechpartner","pro-finanzen-verbindlichkeiten","Ansprechpartner",{"en":"Contact person"}],
   ["pro-finanzen-verbindlichkeiten.tpl_versicherung/tpl_meldefrist","pro-finanzen-verbindlichkeiten","Meldefrist",{"en":"Notification deadline"}],
   ["pro-finanzen-verbindlichkeiten.tpl_insurance_policies_kept_at","pro-finanzen-verbindlichkeiten","Ort der Versicherungspolicen",{"en":"Location of the insurance policies"}],
-  ["pro-finanzen-verbindlichkeiten.tpl_vertrag_mit_kontrollwechsel_klausel","pro-finanzen-verbindlichkeiten","Vertrag, der bei Wechsel der Inhaber endet oder sich ändert",{"en":"Contract that ends or changes when ownership changes"}],
+  ["pro-finanzen-verbindlichkeiten.tpl_vertrag_mit_kontrollwechsel_klausel","pro-finanzen-verbindlichkeiten","Vertrag, der bei Wechsel der Inhaberschaft endet oder sich ändert",{"en":"Contract that ends or changes when ownership changes"}],
   ["pro-finanzen-verbindlichkeiten.tpl_vertrag_mit_kontrollwechsel_klausel/tpl_vertrag","pro-finanzen-verbindlichkeiten","Vertrag",{"en":"Contract"}],
   ["pro-finanzen-verbindlichkeiten.tpl_vertrag_mit_kontrollwechsel_klausel/tpl_ansprechpartner","pro-finanzen-verbindlichkeiten","Ansprechpartner",{"en":"Contact person"}],
   ["pro-finanzen-verbindlichkeiten.tpl_securities_account","pro-finanzen-verbindlichkeiten","Wertpapierdepot",{"en":"Securities account"}],
@@ -9466,7 +9470,7 @@ const FELDKATALOG = Object.freeze([
   ["pro-finanzen-verbindlichkeiten.tpl_account_for_deputy/tpl_online_banking_access_kept_at","pro-finanzen-verbindlichkeiten","Ort der Zugangsdaten zum Online-Banking",{"en":"Location of the online banking credentials"}],
   ["pro-finanzen-verbindlichkeiten.tpl_cards_and_payment_services","pro-finanzen-verbindlichkeiten","Karten und Zahlungsdienste",{"en":"Cards and payment services"}],
   ["pro-finanzen-verbindlichkeiten.tpl_cards_and_payment_services/tpl_kind","pro-finanzen-verbindlichkeiten","Art",{"en":"Kind"}],
-  ["pro-finanzen-verbindlichkeiten.tpl_cards_and_payment_services/tpl_holder_or_account","pro-finanzen-verbindlichkeiten","Inhaber oder Konto",{"en":"Holder or account"}],
+  ["pro-finanzen-verbindlichkeiten.tpl_cards_and_payment_services/tpl_holder_or_account","pro-finanzen-verbindlichkeiten","Konto, Inhaberin oder Inhaber",{"en":"Holder or account"}],
   ["pro-finanzen-verbindlichkeiten.tpl_cards_and_payment_services/tpl_who_may_use","pro-finanzen-verbindlichkeiten","Wer darf nutzen",{"en":"Who may use it"}],
   ["pro-finanzen-verbindlichkeiten.tpl_cards_and_payment_services/tpl_kept_at","pro-finanzen-verbindlichkeiten","Ort der Karte",{"en":"Location of the card"}],
   ["pro-finanzen-verbindlichkeiten.tpl_online_banking_access","pro-finanzen-verbindlichkeiten","Online-Banking",{"en":"Online banking"}],
@@ -9509,7 +9513,7 @@ const FELDKATALOG = Object.freeze([
   ["pro-geschaeftsbeziehungen.tpl_offers_and_appointments/tpl_kept_where","pro-geschaeftsbeziehungen","Wo geführt",{"en":"Kept where"}],
   ["pro-geschaeftsbeziehungen.tpl_offers_and_appointments/tpl_who_has_access","pro-geschaeftsbeziehungen","Wer hat Zugang",{"en":"Who has access"}],
   ["pro-geschaeftsbeziehungen.tpl_offers_and_appointments/tpl_status_date","pro-geschaeftsbeziehungen","Stand vom",{"en":"As of"}],
-  ["pro-geschaeftsbeziehungen.tpl_key_customers","pro-geschaeftsbeziehungen","Wichtigste Kunden",{"en":"Key customers"}],
+  ["pro-geschaeftsbeziehungen.tpl_key_customers","pro-geschaeftsbeziehungen","Wichtigste Kundschaft",{"en":"Key customers"}],
   ["pro-geschaeftsbeziehungen.tpl_key_customers/tpl_name","pro-geschaeftsbeziehungen","Name",{"en":"Name"}],
   ["pro-geschaeftsbeziehungen.tpl_key_customers/tpl_contact_person","pro-geschaeftsbeziehungen","Ansprechpartner",{"en":"Contact person"}],
   ["pro-geschaeftsbeziehungen.tpl_key_customers/tpl_contract_basis","pro-geschaeftsbeziehungen","Vertragsgrundlage",{"en":"Contract basis"}],
@@ -9517,7 +9521,7 @@ const FELDKATALOG = Object.freeze([
   ["pro-geschaeftsbeziehungen.tpl_key_customers/tpl_numbers","pro-geschaeftsbeziehungen","Nummern (unsere dort, ihre bei uns)",{"en":"Account numbers (ours with them, theirs with us)"}],
   ["pro-geschaeftsbeziehungen.tpl_key_customers/tpl_portal_access","pro-geschaeftsbeziehungen","Portal und wer Zugang hat",{"en":"Portal and who has access"}],
   ["pro-geschaeftsbeziehungen.tpl_key_customers/tpl_documents_kept_at","pro-geschaeftsbeziehungen","Ort der Unterlagen",{"en":"Location of the documents"}],
-  ["pro-geschaeftsbeziehungen.tpl_key_suppliers","pro-geschaeftsbeziehungen","Lieferanten, Dienstleister und Kooperationspartner",{"en":"Suppliers, service providers and cooperation partners"}],
+  ["pro-geschaeftsbeziehungen.tpl_key_suppliers","pro-geschaeftsbeziehungen","Lieferbetriebe, Dienstleistungen und Kooperationen",{"en":"Suppliers, service providers and cooperation partners"}],
   ["pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_name","pro-geschaeftsbeziehungen","Name",{"en":"Name"}],
   ["pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_kind","pro-geschaeftsbeziehungen","Art (Lieferant, Dienstleister, Kooperationspartner)",{"en":"Kind (supplier, service provider, cooperation partner)"}],
   ["pro-geschaeftsbeziehungen.tpl_key_suppliers/tpl_contact_person","pro-geschaeftsbeziehungen","Ansprechpartner",{"en":"Contact person"}],
@@ -9716,7 +9720,7 @@ const FELDKATALOG = Object.freeze([
   ["pro-register-meldungen.tpl_lei/tpl_renewal_due","pro-register-meldungen","Zu verlängern bis",{"en":"Renewal due"}],
   ["pro-register-meldungen.tpl_genehmigung_oder_berufsrechtliche_zulassung","pro-register-meldungen","Genehmigung oder berufsrechtliche Zulassung",{"en":"Licence or professional authorisation"}],
   ["pro-register-meldungen.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_bezeichnung","pro-register-meldungen","Bezeichnung",{"en":"Description"}],
-  ["pro-register-meldungen.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_inhaber","pro-register-meldungen","Inhaber",{"en":"Holder"}],
+  ["pro-register-meldungen.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_inhaber","pro-register-meldungen","Inhaberin oder Inhaber",{"en":"Holder"}],
   ["pro-register-meldungen.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_frist_ablauf","pro-register-meldungen","Frist/Ablauf",{"en":"Deadline/expiry"}],
   ["pro-register-meldungen.tpl_crafts_register","pro-register-meldungen","Handwerksrolle",{"en":"Register of Crafts"}],
   ["pro-register-meldungen.tpl_crafts_register/tpl_entry","pro-register-meldungen","Eintrag",{"en":"Entry"}],
@@ -9732,7 +9736,7 @@ const FELDKATALOG = Object.freeze([
   ["pro-register-meldungen.tpl_einvoicing/tpl_channel","pro-register-meldungen","Weg",{"en":"Channel"}],
   ["pro-register-meldungen.tpl_einvoicing/tpl_identifier","pro-register-meldungen","Kennung oder Postfach",{"en":"Identifier or mailbox"}],
   ["pro-register-meldungen.tpl_einvoicing/tpl_handled_by","pro-register-meldungen","Betreut von",{"en":"Handled by"}],
-  ["pro-register-meldungen.tpl_public_customer_routing_ids","pro-register-meldungen","Leitweg-IDs öffentlicher Kunden",{"en":"Routing IDs of public-sector customers"}],
+  ["pro-register-meldungen.tpl_public_customer_routing_ids","pro-register-meldungen","Leitweg-IDs der öffentlichen Kundschaft",{"en":"Routing IDs of public-sector customers"}],
   ["pro-register-meldungen.tpl_public_customer_routing_ids/tpl_customer","pro-register-meldungen","Kunde",{"en":"Customer"}],
   ["pro-register-meldungen.tpl_public_customer_routing_ids/tpl_routing_id","pro-register-meldungen","Leitweg-ID",{"en":"Routing ID"}],
   ["pro-register-meldungen.tpl_business_wallet","pro-register-meldungen","Digitale Unternehmens-Brieftasche (Business-Wallet)",{"en":"Digital wallet for businesses (business wallet)"}],

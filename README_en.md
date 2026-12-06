@@ -85,4 +85,4 @@ Contains content from the SNOMED CT Global Patient Set (GPS), © 2026 SNOMED Int
 
 ## Version
 
-Version v1077.
+Version v1078.

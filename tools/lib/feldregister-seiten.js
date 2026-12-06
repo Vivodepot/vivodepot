@@ -401,7 +401,8 @@ function eintragSeite(f, { standards, veroeffentlicht, bereichLabel, bereichEn }
       const k = zustandVon(e);
       const grad = GRAD[e.grad] ? zwei(GRAD[e.grad]) : h(e.grad);
       z.push('<tr><td>' + h(s.kurz) + (e.vokabular ? ' ' + h(e.vokabular) : '') + '</td>'
-        + '<td><a href="' + h(e.ziel) + '"><code>' + h(sssom.curie(e.ziel)) + '</code></a></td>'
+        + '<td><a href="' + h(e.ziel) + '"><code>' + h(sssom.curie(e.ziel)) + '</code></a>'
+        + (e.ansicht ? '<br><a href="' + h(e.ansicht) + '">' + zwei('ansichtHerausgeber') + '</a>' : '') + '</td>'
         + '<td title="' + h(adressen.SKOS_BEZUG[e.grad] || '') + '">' + grad + '</td>'
         + '<td>' + h(e.fassung || '–') + '</td>'
         + '<td data-pruefstand>' + h(e.bestaetigtVon ? '' : p.de) + (e.bestaetigtVon ? '' : '<br><span class="lang-en" lang="en">' + h(p.en) + '</span>') + '</td>'

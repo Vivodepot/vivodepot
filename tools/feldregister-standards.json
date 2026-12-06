@@ -3,27 +3,43 @@
   "standards": [
     {
       "datensatz": "pid-eudi-wallet",
+      "zuordnungenVeroeffentlicht": true,
+      "kernZuordnung": { "vokabular": "PID-Rulebook", "fassung": "1.7" },
       "kurz": "PID",
       "name": { "de": "PID der EUDI-Wallet", "en": "PID of the EUDI Wallet" },
       "herausgeber": { "de": "Europäische Kommission", "en": "European Commission" },
       "fassung": { "de": "DVO (EU) 2024/2977 i. d. F. der DVO (EU) 2026/1731, Anhang", "en": "Implementing Regulation (EU) 2024/2977 as amended by (EU) 2026/1731, Annex" },
-      "quelle": "https://eur-lex.europa.eu/eli/reg_impl/2024/2977/oj"
+      "quelle": "https://eur-lex.europa.eu/eli/reg_impl/2024/2977/oj",
+      "iri": { "praefix": "pidrb", "basis": "https://github.com/eu-digital-identity-wallet/eudi-doc-attestation-rulebooks-catalog/blob/6d8f7f8422e5bf6c48186005b6835c078f762a67/rulebooks/pid/pid-rulebook.md#", "vorlage": "https://github.com/eu-digital-identity-wallet/eudi-doc-attestation-rulebooks-catalog/blob/6d8f7f8422e5bf6c48186005b6835c078f762a67/rulebooks/pid/pid-rulebook.md#{ziel}", "herkunft": "PID-Rulebook im Katalog eudi-doc-attestation-rulebooks-catalog, fester Commit 6d8f7f8; Anker = Claim-Name der SD-JWT-VC-Kodierung" }
     },
     {
       "datensatz": "hl7-fhir-r4-basisprofil-de",
+      "zuordnungenVeroeffentlicht": true,
+      "kernZuordnung": { "vokabular": "FHIR R4", "fassung": "4.0.1", "zielForm": "fhir-ressource" },
       "kurz": "FHIR",
       "name": { "de": "HL7 FHIR R4 mit Basisprofil DE", "en": "HL7 FHIR R4 with German base profiles" },
       "herausgeber": { "de": "HL7 International; Basisprofil: HL7 Deutschland", "en": "HL7 International; base profiles: HL7 Germany" },
       "fassung": { "de": "FHIR R4 (4.0.1), Basisprofil DE 1.6.0", "en": "FHIR R4 (4.0.1), German base profiles 1.6.0" },
-      "quelle": "https://hl7.org/fhir/R4/"
+      "quelle": "https://hl7.org/fhir/R4/",
+      "iri": { "praefix": "fhirsd", "basis": "http://hl7.org/fhir/StructureDefinition/", "vorlage": "http://hl7.org/fhir/StructureDefinition/{vor}#{nach}", "herkunft": "kanonische url der StructureDefinition (hl7.fhir.r4.core 4.0.1), Element-ID hinter #" }
     },
     {
       "datensatz": "ehds-eehrxf",
+      "zuordnungenVeroeffentlicht": true,
+      "kernZuordnung": { "vokabular": "HL7 Europe Patient Summary", "fassung": "1.0.0-ballot" },
       "kurz": "EHDS",
       "name": { "de": "EHDS, Europäisches Austauschformat für EHR", "en": "EHDS, European electronic health record exchange format" },
       "herausgeber": { "de": "Europäische Union", "en": "European Union" },
-      "fassung": { "de": "Verordnung (EU) 2025/327, Art. 15; Durchführungsrechtsakt noch nicht erlassen (Frist 26.03.2027)", "en": "Regulation (EU) 2025/327, Art. 15; implementing act not yet adopted (due by 26 March 2027)" },
-      "quelle": "https://eur-lex.europa.eu/eli/reg/2025/327/oj"
+      "fassung": { "de": "Verordnung (EU) 2025/327, Art. 15; Durchführungsrechtsakt noch nicht erlassen (Frist 26.03.2027). Zuordnungen nach HL7 Europe Patient Summary 1.0.0-ballot", "en": "Regulation (EU) 2025/327, Art. 15; implementing act not yet adopted (due by 26 March 2027). Mappings follow HL7 Europe Patient Summary 1.0.0-ballot" },
+      "quelle": "https://eur-lex.europa.eu/eli/reg/2025/327/oj",
+      "iri": {
+        "praefix": "eps",
+        "basis": "http://hl7.eu/fhir/eps/StructureDefinition/",
+        "vorlage": "http://hl7.eu/fhir/eps/StructureDefinition/{vor}#{nach}",
+        "abbildungPflicht": true,
+        "abbildung": { "PatientEuEps": "patient-eu-eps", "AllergyIntoleranceOblEuEps": "allergyintolerance-obl-eu-eps", "MedicationStatementEuEps": "MedicationStatement-eu-eps", "ConditionOblEuEps": "condition-obl-eu-eps", "ProcedureEuEps": "procedure-eu-eps", "DeviceEuEps": "device-eu-eps", "ImmunizationOblEuEps": "immunization-obl-eu-eps", "ObservationPregnancyStatusEuEps": "observation-pregnancy-status-eu-ips", "ObservationPregnancyEddEuEps": "observation-pregnancy-edd-eu-eps", "FlagAlertOblEuEps": "flag-alert-obl-eu-eps" },
+        "herkunft": "kanonische url der StructureDefinition (hl7.fhir.eu.eps 1.0.0-ballot): Profilname → id; Element-ID hinter #"
+      }
     },
     {
       "datensatz": "semic-core-vocabularies",
@@ -37,12 +53,23 @@
     },
     {
       "datensatz": "fim-baukasten",
+      "zuordnungenVeroeffentlicht": true,
+      "kernZuordnung": {  },
       "kurz": "FIM",
       "name": { "de": "FIM-Baukasten Datenfelder", "en": "FIM building blocks, data fields" },
       "herausgeber": { "de": "FITKO (Föderale IT-Kooperation)", "en": "FITKO (Federal IT Cooperation, Germany)" },
       "fassung": { "de": "Fassung je Datenfeld im FIM-Portal", "en": "version per data field in the FIM portal" },
       "umfang": { "de": "Föderales Informationsmanagement", "en": "Federal Information Management (Germany)" },
-      "quelle": "https://fimportal.de/"
+      "quelle": "https://fimportal.de/",
+      "zielVorlage": {
+        "F": { "praefix": "fimfeld", "iri": "https://fimportal.de/api/v1/fields/{kennung}/{fassung}" },
+        "G": { "praefix": "fimgruppe", "iri": "https://fimportal.de/api/v1/groups/{kennung}/{fassung}" }
+      },
+      "ansichtVorlage": {
+        "F": "https://fimportal.de/fields/{kennung}/{fassung}",
+        "G": "https://fimportal.de/groups/{kennung}/{fassung}"
+      },
+      "zielVorlageQuelle": "https://fimportal.de/openapi.json (info.version 0.26.11, abgerufen 2026-12-04)"
     },
     {
       "datensatz": "xoev-kernkomponenten",
@@ -53,20 +80,44 @@
       "quelle": "https://www.xoev.de/"
     },
     {
+      "datensatz": "xmeld",
+      "zuordnungenVeroeffentlicht": true,
+      "kernZuordnung": { "vokabular": "XMeld", "fassung": "26.11" },
+      "kurz": "XMeld",
+      "name": { "de": "XMeld (Meldewesen)", "en": "XMeld (population registration, Germany)" },
+      "herausgeber": { "de": "KoSIT (Koordinierungsstelle für IT-Standards)", "en": "KoSIT (Coordination Office for IT Standards, Germany)" },
+      "fassung": { "de": "XMeld 26.11", "en": "XMeld 26.11" },
+      "quelle": "https://www.xrepository.de/details/urn:xoev-de:bmi:standard:xmeld",
+      "iri": { "praefix": "xmeld", "basis": "urn:xoev-de:kosit:standard:xinneres.xmeld_26.11#", "vorlage": "urn:xoev-de:kosit:standard:xinneres.xmeld_{fassung}#{ziel}", "herkunft": "XÖV-URN der Fassung im XRepository, XSD-Pfad hinter #" }
+    },
+    {
       "datensatz": "elm-europass",
+      "zuordnungenVeroeffentlicht": true,
+      "kernZuordnung": { "vokabular": "ELM", "fassung": "3.3.0", "zielForm": "curie" },
       "kurz": "ELM",
       "name": { "de": "European Learning Model (Europass)", "en": "European Learning Model (Europass)" },
       "herausgeber": { "de": "Europäische Kommission", "en": "European Commission" },
       "fassung": { "de": "Fassung je Zuordnung angegeben", "en": "version given per mapping" },
-      "quelle": "https://europa.eu/europass/elm-browser/"
+      "quelle": "https://europa.eu/europass/elm-browser/",
+      "iri": { "praefix": "elm", "basis": "http://data.europa.eu/snb/model/ontology/", "vorlage": "{ziel}", "herkunft": "die Ziele sind schon IRIs der ELM-Ontologie 3.3.0" }
     },
     {
       "datensatz": "vcard-4",
+      "zuordnungenVeroeffentlicht": true,
+      "kernZuordnung": { "vokabular": "vCard", "fassung": "RFC 6350" },
       "kurz": "vCard",
       "name": { "de": "vCard 4.0", "en": "vCard 4.0" },
       "herausgeber": { "de": "IETF", "en": "IETF" },
       "fassung": { "de": "RFC 6350", "en": "RFC 6350" },
-      "quelle": "https://www.rfc-editor.org/rfc/rfc6350"
+      "quelle": "https://www.rfc-editor.org/rfc/rfc6350",
+      "iri": {
+        "praefix": "vcard",
+        "basis": "http://www.w3.org/2006/vcard/ns#",
+        "vorlage": "http://www.w3.org/2006/vcard/ns#{ziel}",
+        "abbildungPflicht": true,
+        "abbildung": { "FN": "fn", "N": "hasName", "TEL": "hasTelephone", "EMAIL": "hasEmail", "ADR": "hasAddress", "BDAY": "bday" },
+        "herkunft": "W3C vCard Ontology (Note 22.05.2014): RFC-6350-Eigenschaft → Term; ohne Term der Abschnitt in RFC 6350"
+      }
     },
     {
       "datensatz": "openid-connect-claims",

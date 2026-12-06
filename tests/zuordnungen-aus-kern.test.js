@@ -1,0 +1,147 @@
+'use strict';
+/* Probe zu tools/zuordnungen-aus-kern.js: die Zuordnungen des Feldregisters entstehen aus den Abbildungstabellen des Kerns.
+   (1) Einheitsfälle an erfundenen Tabellen: Kennung aus Bereich und Feld, Fassung je Standard oder je Zeile, FHIR-Zielform,
+       Fehler bei unbekannter Kennung oder unbekanntem Standard.
+   (2) Zusammenführen: Handzeilen bleiben, eine bestätigte Kernzeile behält ihre Stufe, solange Grad und Fassung gleich sind.
+   (3) Drift: bereiche/bezuege.json entspricht dem, was der Kern heute ergibt (ohne das Datum neuer Zeilen). */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const Z = require('../tools/zuordnungen-aus-kern.js');
+
+const STANDARDS = [
+  { datensatz: 'std-a', kernZuordnung: { vokabular: 'A', fassung: '1.0' } },
+  { datensatz: 'std-fhir', kernZuordnung: { vokabular: 'F', fassung: '4.0.1', zielForm: 'fhir-ressource' } },
+  { datensatz: 'std-je-zeile', kernZuordnung: {} },
+];
+const KENNUNGEN = new Set(['identity.givenName', 'health.allergies', 'administration.email']);
+const leereTabellen = () => Object.fromEntries(Z.KERN_TABELLEN.map((t) => [t.konstante, []]));
+
+test('(1) Kennung, Fassung, Zielform und Begründung aus der Kernzeile', () => {
+  const V = leereTabellen();
+  V.VC_IDENTITAET_MAPPING = [{ feld: 'givenName', ziel: 'given_name', register: [{ datensatz: 'std-a', ziel: 'given_name', grad: 'exakt' }] }];
+  V.FHIR_IPS_MAPPING = [{ sektor: 'health', feld: 'allergies', register: [{ datensatz: 'std-fhir', ziel: 'AllergyIntolerance.code', grad: 'exakt', begruendung: 'B.' }] }];
+  V.XOEV_VERWALTUNG_MAPPING = [{ feld: 'email', register: [{ datensatz: 'std-je-zeile', ziel: 'F1', fassung: '1.6.0', grad: 'eng', name: 'E-Mail', status: 'Entwurf' }, { datensatz: 'std-a', ziel: null }] }];
+  const z = Z.kernZeilen({ V, standards: STANDARDS, kennungen: KENNUNGEN, heute: '2026-12-04' });
+  assert.strictEqual(z.length, 3);
+  const a = z.find((x) => x.kennung === 'identity.givenName');
+  assert.deepStrictEqual([a.datensatz, a.ziel, a.vokabular, a.fassung, a.stufe, a.quelle, a.bestaetigtVon, a.datum],
+    ['std-a', 'given_name', 'A', '1.0', 'zu-pruefen', 'kern:VC_IDENTITAET_MAPPING', '', '2026-12-04']);
+  assert.match(a.begruendung, /VC_IDENTITAET_MAPPING/);
+  const f = z.find((x) => x.kennung === 'health.allergies');
+  assert.strictEqual(f.ziel, 'AllergyIntolerance#AllergyIntolerance.code');
+  assert.strictEqual(f.begruendung, 'B.');
+  const v = z.find((x) => x.kennung === 'administration.email');
+  assert.deepStrictEqual([v.fassung, v.name, v.status, 'vokabular' in v], ['1.6.0', 'E-Mail', 'Entwurf', false]);
+});
+
+test('(1) unbekannte Kennung, unbekannter Standard und fehlende Fassung brechen ab', () => {
+  const lauf = (zeile) => () => Z.kernZeilen({ V: { ...leereTabellen(), VC_IDENTITAET_MAPPING: [zeile] }, standards: STANDARDS, kennungen: KENNUNGEN, heute: '2026-12-04' });
+  assert.throws(lauf({ feld: 'gibtEsNicht', register: [{ datensatz: 'std-a', ziel: 'x', grad: 'exakt' }] }), /nicht im Feldkatalog/);
+  assert.throws(lauf({ feld: 'givenName', register: [{ datensatz: 'std-x', ziel: 'x', grad: 'exakt' }] }), /fehlt in feldregister-standards/);
+  assert.throws(lauf({ feld: 'givenName', register: [{ datensatz: 'std-je-zeile', ziel: 'x', grad: 'exakt' }] }), /keine kernZuordnung mit fassung/);
+});
+
+/* (1b) Was nicht ins Gerüst gehört, kommt aus den Modulen: die Adresse eines Ziels aus der CURIE und dem Standards-Modul, der
+   Freigabestatus eines FIM-Bausteins aus der gepinnten Quelle. Der Kern trägt dafür keine Adresse und kein Statuswort. */
+test('(1b) CURIE-Ziel aus dem Standards-Modul, Status aus dem Pin, falsches Präfix bricht ab', () => {
+  const ST = [...STANDARDS, { datensatz: 'std-curie', kernZuordnung: { vokabular: 'C', fassung: '3', zielForm: 'curie' }, iri: { praefix: 'c', basis: 'http://c.invalid/o/' } }];
+  const V = leereTabellen();
+  V.EDCI_BILDUNG_MAPPING = [{ feld: 'givenName', sektor: 'identity', register: [{ datensatz: 'std-curie', ziel: 'c:Term', grad: 'naeherung' }] }];
+  V.XOEV_VERWALTUNG_MAPPING = [{ feld: 'email', register: [{ datensatz: 'std-je-zeile', ziel: 'F1', fassung: '1.6.0', grad: 'naeherung' }] }];
+  const quellen = { quellen: [{ datensatz: 'std-je-zeile', dateien: [{ kennung: 'F1', fassung: '1.6.0', freigabestatus: 'Entwurf' }] }] };
+  const z = Z.kernZeilen({ V, standards: ST, kennungen: KENNUNGEN, heute: '2026-12-04', quellen });
+  assert.strictEqual(z.find((x) => x.datensatz === 'std-curie').ziel, 'http://c.invalid/o/Term');
+  assert.strictEqual(z.find((x) => x.datensatz === 'std-je-zeile').status, 'Entwurf');
+  V.EDCI_BILDUNG_MAPPING[0].register[0].ziel = 'x:Term';
+  assert.throws(() => Z.kernZeilen({ V, standards: ST, kennungen: KENNUNGEN, heute: '2026-12-04', quellen }), /keine CURIE/);
+});
+
+test('(2) die Begründung aus bereiche/bezuege.json bleibt, auch bei geändertem Grad; ohne Bestand gilt der Satz des Werkzeugs', () => {
+  const alt = { kennung: 'identity.givenName', datensatz: 'std-a', ziel: 'given_name', grad: 'exakt', fassung: '1.0', stufe: 'zu-pruefen', bestaetigtVon: '',
+    datum: '2026-11-30', begruendung: 'Redaktioneller Satz.', quelle: 'kern:VC_IDENTITAET_MAPPING' };
+  const neu = { ...alt, datum: '2026-12-04', begruendung: 'Der Kern schreibt …' };
+  assert.strictEqual(Z.zusammenfuehren([alt], [neu])[0].begruendung, 'Redaktioneller Satz.');
+  assert.strictEqual(Z.zusammenfuehren([alt], [{ ...neu, grad: 'eng' }])[0].begruendung, 'Redaktioneller Satz.');
+  assert.strictEqual(Z.zusammenfuehren([], [neu])[0].begruendung, 'Der Kern schreibt …');
+});
+
+test('(2) Handzeilen bleiben, Bestätigung bleibt bei gleichem Grad, fällt bei geändertem Grad', () => {
+  const hand = { kennung: 'identity.givenName', datensatz: 'std-a', ziel: 'h', grad: 'exakt', stufe: 'aufgenommen' };
+  const bestaetigt = { kennung: 'identity.givenName', datensatz: 'std-a', ziel: 'given_name', grad: 'exakt', fassung: '1.0', stufe: 'fachlich-bestaetigt',
+    bestaetigtVon: 'x', bestaetigtAm: '2026-12-01', datum: '2026-11-30', begruendung: 'alt', quelle: 'kern:VC_IDENTITAET_MAPPING' };
+  const neu = { ...bestaetigt, stufe: 'zu-pruefen', bestaetigtVon: '', datum: '2026-12-04', begruendung: 'neu' };
+  delete neu.bestaetigtAm;
+  const gleich = Z.zusammenfuehren([hand, bestaetigt], [neu, { ...hand, quelle: 'kern:X' }]);
+  assert.strictEqual(gleich.length, 2, 'die Kernzeile, die schon von Hand dasteht, entsteht nicht doppelt');
+  assert.deepStrictEqual(gleich[0], hand);
+  assert.deepStrictEqual([gleich[1].stufe, gleich[1].bestaetigtAm, gleich[1].datum, gleich[1].begruendung], ['fachlich-bestaetigt', '2026-12-01', '2026-11-30', 'alt']);
+  const anders = Z.zusammenfuehren([bestaetigt], [{ ...neu, grad: 'eng' }]);
+  assert.deepStrictEqual([anders[0].stufe, anders[0].bestaetigtVon, anders[0].grad], ['zu-pruefen', '', 'eng']);
+});
+
+test('(3) bereiche/bezuege.json entspricht den Abbildungstabellen des Kerns', () => {
+  const { V } = require('./load-kern.js').ladeKern();
+  const lesen = (p) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', p), 'utf8'));
+  const bezuege = lesen('bereiche/bezuege.json');
+  const aus = Z.erzeugen({ V, bezuege, standards: lesen('tools/feldregister-standards.json'), katalog: lesen('bereiche/feldkatalog.json'), heute: '2000-01-01',
+    quellen: lesen('bereiche/bezuege-quellen.json') });
+  const ohneNeuesDatum = (t) => t.zeilen.map((z) => (z.quelle ? { ...z, datum: '' } : z));
+  assert.ok(aus.zeilen.some((z) => z.quelle), 'der Kern ergibt Zuordnungen');
+  assert.deepStrictEqual(ohneNeuesDatum(aus), ohneNeuesDatum(bezuege), 'Drift — node tools/zuordnungen-aus-kern.js');
+});
+
+/* (3b) Am echten Kern: Die Register-Einträge der Tabellen tragen nur Struktur. Begründungssätze stehen in bereiche/bezuege.json,
+   der Freigabestatus eines FIM-Bausteins in der gepinnten Quelle, die Adresse eines CURIE-Ziels im Standards-Modul (Gerüst-Wächter,
+   Satz-Eimer; Positivliste der https-Adressen). Rot, solange ein Eintrag einen Satz, ein Statuswort oder eine Adresse trägt. */
+test('(3b) die Register-Einträge im Kern tragen keine Begründung, kein Statuswort und keine Ziel-Adresse', () => {
+  const { V } = require('./load-kern.js').ladeKern();
+  const st = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'feldregister-standards.json'), 'utf8')).standards;
+  const curie = new Map(st.filter((s) => s.kernZuordnung && s.kernZuordnung.zielForm === 'curie').map((s) => [s.datensatz, s.iri.praefix]));
+  assert.ok(curie.size >= 1, 'Positivkontrolle: mindestens ein Standard mit CURIE-Zielen');
+  const fehler = [];
+  let n = 0;
+  for (const t of Z.KERN_TABELLEN) {
+    for (const zeile of V[t.konstante]) {
+      for (const r of zeile.register || []) {
+        n += 1;
+        const ds = r.datensatz || t.datensatz;
+        if ('begruendung' in r) fehler.push(t.konstante + ' ' + zeile.feld + ': begruendung');
+        if ('status' in r) fehler.push(t.konstante + ' ' + zeile.feld + ': status');
+        if (r.ziel && /^(?:https?|urn):/.test(r.ziel)) fehler.push(t.konstante + ' ' + zeile.feld + ': Ziel-Adresse ' + r.ziel);
+        if (curie.has(ds) && r.ziel && !String(r.ziel).startsWith(curie.get(ds) + ':')) fehler.push(t.konstante + ' ' + zeile.feld + ': keine CURIE ' + r.ziel);
+      }
+    }
+  }
+  assert.ok(n > 80, 'Positivkontrolle: Register-Einträge gelesen (' + n + ')');
+  assert.deepStrictEqual(fehler, []);
+});
+
+/* (4) Das Ziel als IRI nach der Form seines Standards (tools/lib/feldregister-iri.js), an erfundenen Formen. */
+test('(4) IRI-Form: Vorlage, Abbildung, Pflicht der Abbildung, schon eine IRI, Standard ohne Form', () => {
+  const I = require('../tools/lib/feldregister-iri.js');
+  const ST = [
+    { datensatz: 'v', iri: { praefix: 'v', basis: 'http://v.invalid/ns#', vorlage: 'http://v.invalid/ns#{ziel}', abbildungPflicht: true, abbildung: { FN: 'fn' } } },
+    { datensatz: 'f', iri: { praefix: 'f', basis: 'http://f.invalid/', vorlage: 'http://f.invalid/{vor}#{nach}', abbildung: { ProfilA: 'profil-a' } } },
+    { datensatz: 'u', iri: { praefix: 'u', basis: 'urn:x:u_1#', vorlage: 'urn:x:u_{fassung}#{ziel}' } },
+    { datensatz: 'ohne' },
+  ];
+  assert.strictEqual(I.zielIri({ datensatz: 'v', ziel: 'FN' }, ST), 'http://v.invalid/ns#fn');
+  assert.throws(() => I.zielIri({ datensatz: 'v', ziel: 'TEL' }, ST), /keine Abbildung/);
+  assert.strictEqual(I.zielIri({ datensatz: 'f', ziel: 'ProfilA#Res.pfad' }, ST), 'http://f.invalid/profil-a#Res.pfad');
+  assert.strictEqual(I.zielIri({ datensatz: 'f', ziel: 'Res#Res.pfad' }, ST), 'http://f.invalid/Res#Res.pfad');
+  assert.strictEqual(I.zielIri({ datensatz: 'u', ziel: 'typ/el', fassung: '1' }, ST), 'urn:x:u_1#typ/el');
+  assert.strictEqual(I.zielIri({ datensatz: 'ohne', ziel: 'http://schon.invalid/iri' }, ST), 'http://schon.invalid/iri');
+  assert.throws(() => I.zielIri({ datensatz: 'ohne', ziel: 'x' }, ST), /keine IRI-Form/);
+  assert.deepStrictEqual(I.praefixe(ST), { v: 'http://v.invalid/ns#', f: 'http://f.invalid/', u: 'urn:x:u_1#' });
+});
+
+test('(4) jede veröffentlichte Zuordnung des Bestands hat ein IRI-Ziel', () => {
+  const I = require('../tools/lib/feldregister-iri.js');
+  const st = I.standardsLesen();
+  const veroeffentlicht = new Set(st.filter((s) => s.zuordnungenVeroeffentlicht === true).map((s) => s.datensatz));
+  const zeilen = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'bereiche', 'bezuege.json'), 'utf8')).zeilen.filter((z) => veroeffentlicht.has(z.datensatz));
+  assert.ok(veroeffentlicht.size >= 8 && zeilen.length > 200, 'Positivkontrolle');
+  for (const z of zeilen) assert.match(I.zielIri(z, st), I.IST_IRI, z.kennung + ' → ' + z.datensatz);
+});

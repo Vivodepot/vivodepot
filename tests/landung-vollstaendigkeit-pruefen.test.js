@@ -1,4 +1,4 @@
-'use strict';
+'use strict'; require('./helfer/platz-isoliert.js').platzIsolieren();   // eigener Suite-Platz (PLATZ-LECK-HOOK-TESTS); in derselben Zeile, damit keine Zeilennummer wandert
 /* ════════════════════════════════════════════════════════════════════════════
    LS1 (19.09.2026): tools/landung-vollstaendigkeit-pruefen.js — ist jeder Fix der Quellzweige im
    Landestand? Rot-Beweis: ein Fix, der auf einem Quellzweig liegt und im Landestand fehlt, macht den
@@ -442,4 +442,57 @@ test('[Zweig ohne -l4-] zweigPruefen: ohne Muster ein Abbruch mit Umbenennungsbe
   assert.match(LV.zweigPruefen({ zweig: 'arbeit-x-2026-09-28', zweigAusgenommen: aus }) || '', /git branch -m arbeit-x-2026-09-28 arbeit-x-l4-2026-09-28/);
   assert.match(LV.zweigPruefen({ zweig: 'wip-ohne-datum', zweigAusgenommen: aus }) || '', /git branch -m wip-ohne-datum wip-ohne-datum-l4/);
   for (const z of ['arbeit-l4-2026-09-28', 'sicherung-x', 'u2-kanon', 'main', '']) assert.equal(LV.zweigPruefen({ zweig: z, zweigAusgenommen: aus }), null, z || '(losgelöst)');
+});
+
+/* ── ZWEIG·UMBENENNEN (04.12.2026): der pre-commit setzt das Zukunftsmuster selbst, statt es zu verlangen. Ein echter Commit
+   in einem Wegwerf-Repo, dessen pre-commit das Werkzeug mit --umbenennen ruft: der Commit landet auf dem Namen mit „-l4-“,
+   der alte Name ist weg. Rot-Beweise: ohne --umbenennen bricht derselbe Commit ab; ist der neue Name vergeben, bleibt der Abbruch. */
+function umbenennenRepo(hookArgs) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'landung-zweig-umbenennen-'));
+  const g = (...a) => spawnSync('git', a, { cwd: dir, env, encoding: 'utf8' });
+  g('init', '-q', '-b', 'main');
+  g('config', 'user.name', 'Probe'); g('config', 'user.email', 'probe@example.invalid');
+  fs.writeFileSync(path.join(dir, 'a.txt'), '1\n'); g('add', 'a.txt'); g('commit', '-q', '--no-verify', '-m', 'basis');
+  const hooks = path.join(dir, '.probe-hooks'); fs.mkdirSync(hooks);
+  const werkzeug = path.join(__dirname, '..', 'tools', 'landung-vollstaendigkeit-pruefen.js');
+  fs.writeFileSync(path.join(hooks, 'pre-commit'), '#!/bin/sh\nexec node ' + JSON.stringify(werkzeug) + ' --zweig-pruefen ' + hookArgs + '\n', { mode: 0o755 });
+  g('config', 'core.hooksPath', hooks);
+  g('switch', '-q', '-c', 'arbeit-x-2026-12-04');
+  fs.writeFileSync(path.join(dir, 'a.txt'), '2\n'); g('add', 'a.txt');
+  return { dir, g };
+}
+
+test('[Zweig·umbenennen] der pre-commit benennt einen Zweig ohne Muster um, der Commit geht auf den neuen Namen', () => {
+  const { dir, g } = umbenennenRepo('--umbenennen');
+  try {
+    const c = g('commit', '-q', '-m', 'arbeit');
+    assert.equal(c.status, 0, c.stderr);
+    assert.match(c.stderr, /umbenannt: „arbeit-x-2026-12-04“ → „arbeit-x-l4-2026-12-04“/);
+    assert.equal(g('symbolic-ref', '--short', 'HEAD').stdout.trim(), 'arbeit-x-l4-2026-12-04');
+    assert.equal(g('log', '-1', '--format=%s', 'arbeit-x-l4-2026-12-04').stdout.trim(), 'arbeit');
+    assert.notEqual(g('rev-parse', '--verify', '--quiet', 'refs/heads/arbeit-x-2026-12-04').status, 0, 'der alte Name ist weg');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('[Zweig·umbenennen·Rot-Beweis] ohne --umbenennen bricht derselbe Commit ab; ist der neue Name vergeben, bleibt der Abbruch', () => {
+  const ohne = umbenennenRepo('');
+  try {
+    const c = ohne.g('commit', '-q', '-m', 'arbeit');
+    assert.notEqual(c.status, 0);
+    assert.match(c.stderr, /ABBRUCH: Zweig „arbeit-x-2026-12-04“/);
+    assert.equal(ohne.g('symbolic-ref', '--short', 'HEAD').stdout.trim(), 'arbeit-x-2026-12-04');
+  } finally { fs.rmSync(ohne.dir, { recursive: true, force: true }); }
+  const belegt = umbenennenRepo('--umbenennen');
+  try {
+    belegt.g('branch', 'arbeit-x-l4-2026-12-04', 'main');
+    const c = belegt.g('commit', '-q', '-m', 'arbeit');
+    assert.notEqual(c.status, 0);
+    assert.match(c.stderr, /nicht umbenannt: der Name „arbeit-x-l4-2026-12-04“ ist schon vergeben/);
+    assert.equal(belegt.g('symbolic-ref', '--short', 'HEAD').stdout.trim(), 'arbeit-x-2026-12-04');
+  } finally { fs.rmSync(belegt.dir, { recursive: true, force: true }); }
+});
+
+test('[Zweig·umbenennen] zweigVorschlag: Datum am Ende bekommt „-l4-“ davor, sonst „-l4“ angehängt', () => {
+  assert.equal(LV.zweigVorschlag('arbeit-x-2026-12-04'), 'arbeit-x-l4-2026-12-04');
+  assert.equal(LV.zweigVorschlag('wip-ohne-datum'), 'wip-ohne-datum-l4');
 });

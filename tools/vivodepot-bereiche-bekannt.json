@@ -407,7 +407,7 @@
       "sektionen": [
         {
           "id": "gesellschafter-und-anteile",
-          "label": "Gesellschafter und Anteile",
+          "label": "Beteiligte und Anteile",
           "felder": [
             {
               "id": "tpl_outstanding_capital_contributions",
@@ -1298,7 +1298,7 @@
                 {
                   "id": "tpl_vollmacht_inhaber",
                   "typ": "text",
-                  "label": "Vollmacht-Inhaber"
+                  "label": "Inhaberin oder Inhaber der Vollmacht"
                 },
                 {
                   "id": "tpl_gilt_ueber_den_tod_hinaus",
@@ -1372,7 +1372,7 @@
             {
               "id": "tpl_vertrag_mit_kontrollwechsel_klausel",
               "typ": "liste",
-              "label": "Vertrag, der bei Wechsel der Inhaber endet oder sich ändert",
+              "label": "Vertrag, der bei Wechsel der Inhaberschaft endet oder sich ändert",
               "unterFelder": [
                 {
                   "id": "tpl_vertrag",
@@ -1497,7 +1497,7 @@
                 {
                   "id": "tpl_holder_or_account",
                   "typ": "text",
-                  "label": "Inhaber oder Konto"
+                  "label": "Konto, Inhaberin oder Inhaber"
                 },
                 {
                   "id": "tpl_who_may_use",
@@ -2151,7 +2151,7 @@
                 {
                   "id": "tpl_inhaber",
                   "typ": "text",
-                  "label": "Inhaber"
+                  "label": "Inhaberin oder Inhaber"
                 },
                 {
                   "id": "tpl_frist_ablauf",
@@ -2248,7 +2248,7 @@
             {
               "id": "tpl_public_customer_routing_ids",
               "typ": "liste",
-              "label": "Leitweg-IDs öffentlicher Kunden",
+              "label": "Leitweg-IDs der öffentlichen Kundschaft",
               "hint": "Für Rechnungen an Behörden: je Kunde die Leitweg-ID.",
               "unterFelder": [
                 {
@@ -2823,12 +2823,12 @@
         },
         {
           "id": "kunden-und-lieferanten",
-          "label": "Kunden und Lieferanten",
+          "label": "Kundschaft, Lieferbetriebe",
           "felder": [
             {
               "id": "tpl_key_customers",
               "typ": "liste",
-              "label": "Wichtigste Kunden",
+              "label": "Wichtigste Kundschaft",
               "hint": "Kunden, auf die der Betrieb angewiesen ist: wer dort Ihr Gegenüber ist, worauf die Zusammenarbeit beruht und wo der Vertrag liegt. Bei einem Portal steht hier, wer Zugang hat, nicht der Zugang selbst.",
               "unterFelder": [
                 {
@@ -2871,7 +2871,7 @@
             {
               "id": "tpl_key_suppliers",
               "typ": "liste",
-              "label": "Lieferanten, Dienstleister und Kooperationspartner",
+              "label": "Lieferbetriebe, Dienstleistungen und Kooperationen",
               "hint": "Lieferanten, Dienstleister und Partner, ohne die der Betrieb nicht weiterläuft: Art der Beziehung, Ihr Gegenüber, Grundlage der Zusammenarbeit und wo der Vertrag liegt. Software, IT, Auftragsverarbeitung, Archiv und Versicherungen haben eigene Felder. Bei Portalen: wer Zugang hat, nicht der Zugang.",
               "unterFelder": [
                 {
@@ -3017,7 +3017,7 @@
       ],
       "cluster": "pro-betrieb-finanzen",
       "clusterTitel": "Betrieb & Finanzen",
-      "navUnterzeile": "Kunden und Lieferanten"
+      "navUnterzeile": "Kundschaft, Lieferbetriebe"
     },
     "pro-raeume-sachwerte": {
       "label": "Räume und Sachwerte",
@@ -3235,7 +3235,7 @@
             {
               "id": "tpl_branchenpflicht",
               "typ": "liste",
-              "label": "Pflichten Ihrer Branche (z. B. Aufbewahrung)",
+              "label": "Pflichten der Branche (z. B. Aufbewahrung)",
               "unterFelder": [
                 {
                   "id": "tpl_pflicht",

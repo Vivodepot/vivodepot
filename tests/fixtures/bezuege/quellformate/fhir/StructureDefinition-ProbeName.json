@@ -1,0 +1,16 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "ProbeName",
+  "name": "ProbeName",
+  "version": "0.0.1",
+  "kind": "complex-type",
+  "snapshot": {
+    "element": [
+      { "id": "ProbeName", "path": "ProbeName", "short": "Erfundener Datentyp", "min": 0, "max": "*" },
+      { "id": "ProbeName.family", "path": "ProbeName.family", "short": "Nachname", "min": 0, "max": "1", "type": [{ "code": "string" }] },
+      { "id": "ProbeName.given", "path": "ProbeName.given", "short": "Vorname", "min": 0, "max": "*", "type": [{ "code": "string" }] },
+      { "id": "ProbeName.zeit", "path": "ProbeName.zeit", "short": "Zeitraum", "min": 0, "max": "1", "type": [{ "code": "ProbeName" }] },
+      { "id": "ProbeName.zeit.tiefer", "path": "ProbeName.zeit.tiefer", "short": "Zwei Ebenen tief", "min": 0, "max": "1", "type": [{ "code": "string" }] }
+    ]
+  }
+}

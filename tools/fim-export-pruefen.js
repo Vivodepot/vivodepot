@@ -38,6 +38,13 @@ function exportPruefen(exp, tabelle, lock) {
     if (b.fest !== !nichtFest(z.status)) befunde.push(ort + ': fest=' + b.fest + ' passt nicht zum Status „' + z.status + '"');
     if (b.name !== undefined && !freigabe) befunde.push(ort + ': Name ohne belegte fimNamenFreigabe');
     else if (b.name !== undefined && b.name !== (z.name === undefined ? null : z.name)) befunde.push(ort + ': Name „' + b.name + '" steht so nicht in der Tabelle');
+    // Ohne Code (ohneCode "wert"): der Optionswert selbst, ohne Listen-URI, nur für einen Wert, den die Liste nicht kodiert.
+    if (f.wertHerkunft === 'optionswert-ohne-code') {
+      if (z.ohneCode !== 'wert') befunde.push(ort + ': Wert ohne Code, die Zeile erlaubt das nicht');
+      if (f.codeliste !== undefined) befunde.push(ort + ': Wert ohne Code trägt eine codeliste');
+      if (z.codes && Object.prototype.hasOwnProperty.call(z.codes, f.wert)) befunde.push(ort + ': „' + f.wert + '" hat einen Code und geht doch ohne hinaus');
+      continue;
+    }
     // Code-Weg (Befund FIM-WERT-SPRACHABHAENGIG): eine Zeile mit Liste gibt nur Codes dieser Zeile aus, mit der Listen-URI.
     if (z.codeliste !== f.codeliste) befunde.push(ort + ': codeliste „' + f.codeliste + '", gepinnt „' + z.codeliste + '"');
     if (z.codes) {

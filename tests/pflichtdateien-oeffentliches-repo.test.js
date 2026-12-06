@@ -67,6 +67,16 @@ test('[Pflichtdateien·.gitlab-ci.yml·Gleich GitHub·Rot-Beweis] fehlt eine Vor
   assert.equal(OHNE_NETZ.test('    - publiccode-parser -no-network publiccode.yml'), true);
 });
 
+/* lsof im Abbild (04.12.2026): Das Abbild node:24 des Jobs tests bringt ps mit, aber kein lsof. tools/verwaiste-test-prozesse-pruefen.js
+   liest das Arbeitsverzeichnis eines Prozesses über lsof; ohne lsof war die Probe darüber auf openCoDE in jedem Lauf rot. Der
+   GitHub-Runner (ubuntu) hat lsof schon, darum steht es nicht in VORBEREITUNG. Kein Überspringen in der Probe: der Job installiert es. */
+const MIT_LSOF = (text) => /apt-get install[^\n]*\blsof\b/.test(text);
+test('[Pflichtdateien·.gitlab-ci.yml·lsof·Rot-Beweis] der Job tests installiert lsof; ohne die Angabe fällt es auf', () => {
+  const gitlab = fs.readFileSync(path.join(REPO, '.gitlab-ci.yml'), 'utf8');
+  assert.equal(MIT_LSOF(gitlab), true, 'der Job tests installiert lsof');
+  assert.equal(MIT_LSOF(gitlab.replace(/ lsof\b/, '')), false, 'Rot-Beweis: ohne lsof in der apt-get-Zeile');
+});
+
 const DEVGUARD = (text) => ({
   komponente: /component: \$CI_SERVER_FQDN\/l3montree\/devguard-ci-components\/software-composition-analysis@v\d+\.\d+\.\d+\b/.test(text),
   asset: /devguard_asset_name: "\$DEVGUARD_ASSET_NAME"/.test(text),

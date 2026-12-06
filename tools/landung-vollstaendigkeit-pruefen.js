@@ -338,7 +338,23 @@ function main() {
     const zukunftP = zukunftsZweigeLesen(arg('zukunftszweige', path.join(__dirname, 'landung-zukunftszweige.json')));
     // --zweig <name>: der reference-transaction-Hook prüft einen Zweig, der gerade ANGELEGT wird (ohne Commit darauf).
     const r = argv.includes('--zweig') ? { status: 0, out: arg('zweig', '') } : git(['symbolic-ref', '--quiet', '--short', 'HEAD'], process.cwd());
-    const fehler = zweigPruefen({ zweig: r.status === 0 ? r.out.trim() : '', neuanlage: argv.includes('--neuanlage'), zweigAusgenommen: (z) => /^sicherung-/.test(z) || zukunftP.muster.some((m) => m.regex.test(z)) });
+    const zweig = r.status === 0 ? r.out.trim() : '';
+    const fehler = zweigPruefen({ zweig, neuanlage: argv.includes('--neuanlage'), zweigAusgenommen: (z) => /^sicherung-/.test(z) || zukunftP.muster.some((m) => m.regex.test(z)) });
+    /* --umbenennen (04.12.2026): der pre-commit verlangt das Kennzeichen nicht mehr, er setzt es. Zweimal an einem Tag hielt ein
+       Zweig ohne „-l4-“ einen Lauf an; daran muss jetzt niemand mehr denken. Umbenannt wird nur der ausgecheckte Zweig, auf den
+       der Vorschlag passt, und nur, wenn der neue Name frei ist; sonst bleibt der Abbruch. Probe: [Zweig·umbenennen]. */
+    // Die Zweige der Desktop-App und der Agenten (APP_ARBEITSBAUM) behalten ihren Namen; die App führt sie unter ihm.
+    if (fehler && argv.includes('--umbenennen') && !argv.includes('--zweig') && !APP_ARBEITSBAUM.test(zweig)) {
+      const neu = zweigVorschlag(zweig);
+      const frei = git(['rev-parse', '--verify', '--quiet', 'refs/heads/' + neu], process.cwd()).status !== 0;
+      const mv = frei ? git(['branch', '-m', zweig, neu], process.cwd()) : null;
+      const jetzt = git(['symbolic-ref', '--quiet', '--short', 'HEAD'], process.cwd());
+      if (mv && mv.status === 0 && jetzt.status === 0 && jetzt.out.trim() === neu) {
+        console.error('[landung-zweig] umbenannt: „' + zweig + '“ → „' + neu + '“ (Zukunftsmuster gesetzt, der Commit geht auf den neuen Namen)');
+        return;
+      }
+      console.error('[landung-zweig] nicht umbenannt: ' + (frei ? 'git branch -m schlug fehl' : 'der Name „' + neu + '“ ist schon vergeben'));
+    }
     if (fehler) { console.error(fehler); process.exit(1); }
     return;
   }
@@ -452,10 +468,14 @@ const LANDEZIELE = Object.freeze(['u2-kanon', 'main']);
    Commits weiter: dort bauen die Sitzungen, der Verlustschutz darf sie nicht übersehen (Bedingung der Gegenlesung). */
 // Das Wort des Werkzeugs aus der einen Quelle (zusammengesetzt, tools/lib/ki-nennung-muster.js), nie als Literal.
 const APP_ARBEITSBAUM = new RegExp('^' + require('./lib/ki-nennung-muster.js').WOERTER.WERKZEUG + '/|^worktree-');
+// Der Name mit Zukunftsmuster: „-l4-“ vor einem Datum am Ende, sonst „-l4“ angehängt.
+function zweigVorschlag(zweig) {
+  return /-\d{4}-\d{2}-\d{2}$/.test(zweig) ? zweig.replace(/-(\d{4}-\d{2}-\d{2})$/, '-l4-$1') : zweig + '-l4';
+}
 function zweigPruefen({ zweig, zweigAusgenommen, neuanlage = false }) {
   if (!zweig || LANDEZIELE.includes(zweig) || zweigAusgenommen(zweig)) return null;
   if (neuanlage && APP_ARBEITSBAUM.test(zweig)) return null;
-  const vorschlag = /-\d{4}-\d{2}-\d{2}$/.test(zweig) ? zweig.replace(/-(\d{4}-\d{2}-\d{2})$/, '-l4-$1') : zweig + '-l4';
+  const vorschlag = zweigVorschlag(zweig);
   return '[landung-zweig] ABBRUCH: Zweig „' + zweig + '“ trägt kein Zukunftsmuster („-l4-“ o. ä., tools/landung-zukunftszweige.json). '
     + 'Ein Zweig ohne dieses Muster gilt als Quelle der NÄCHSTEN Landung — jeder Fix darauf hält den Push einer anderen Sitzung an. '
     + 'Umbenennen: git branch -m ' + zweig + ' ' + vorschlag + ' (oder mit Grund in tools/landung-zukunftszweige.json eintragen).';
@@ -483,5 +503,5 @@ if (require.main === module) main();
 
 module.exports = {
   git, GIT_ZEITGRENZE_MS, pruefen, einordnen, patchIds, dateienRueckwaerts, zeilenAnteil, ausnahmenLesen, zukunftsZweigeLesen,
-  schnappschussSchreiben, schnappschussLesen, KANDIDAT_MUSTER, ausgabeZeilen, ursachenZeile, arbeitsbaeumeJeZweig, zweigHinweis, zweigPruefen, LANDEZIELE, APP_ARBEITSBAUM, URTEILE,
+  schnappschussSchreiben, schnappschussLesen, KANDIDAT_MUSTER, ausgabeZeilen, ursachenZeile, arbeitsbaeumeJeZweig, zweigHinweis, zweigPruefen, zweigVorschlag, LANDEZIELE, APP_ARBEITSBAUM, URTEILE,
 };

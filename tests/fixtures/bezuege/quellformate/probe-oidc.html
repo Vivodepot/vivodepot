@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><title>Final: OpenID Connect Core 9.9 Probe</title></head>
+<body>
+<!-- Erfundene Seite im Aufbau der OIDC-Core-HTML-Fassung; kein Auszug. -->
+<a name="rfc.section.2"></a><h3>2.&nbsp;ID Token</h3>
+<table><tr><td align="left">iss</td><td align="left">string</td><td align="left">Aussteller.</td></tr></table>
+<a name="rfc.section.5.1"></a><h3>5.1.&nbsp;
+Standard Claims</h3>
+<table class="full">
+<tr><th align="left">Member</th><th align="left">Type</th><th align="left">Description</th></tr>
+<tr>
+<td align="left">sub</td>
+<td align="left">string</td>
+<td align="left">Kennung.</td>
+</tr>
+<tr>
+<td align="left">given_name</td>
+<td align="left">string</td>
+<td align="left">Vorname.</td>
+</tr>
+<tr>
+<td align="left">birthdate</td>
+<td align="left">string</td>
+<td align="left">Geburtstag.</td>
+</tr>
+<tr>
+<td align="left">address</td>
+<td align="left">JSON object</td>
+<td align="left">Anschrift, siehe <a href="#AddressClaim">5.1.1</a>.</td>
+</tr>
+</table>
+<a name="rfc.section.5.1.1"></a><h3>5.1.1.&nbsp;
+Address Claim</h3>
+<blockquote class="text"><dl>
+<dt>street_address</dt>
+<dd>Strasse.</dd>
+<dt>locality</dt>
+<dd>Ort.</dd>
+</dl></blockquote>
+<a name="rfc.section.5.2"></a><h3>5.2.&nbsp;
+Claims Languages</h3>
+<dl><dt>nicht_adresse</dt><dd>Steht nach 5.1.1.</dd></dl>
+</body></html>

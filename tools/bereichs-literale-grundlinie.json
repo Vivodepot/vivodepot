@@ -2,7 +2,7 @@
  "zweck": "Deckel je Datei und Gruppe für Bereichskennungen als Literal außerhalb der Gerüst-Regionen (ein nicht öffentliches Werkzeug). Sinkt nur; Ziel 0 außer den benannten Ausnahmen.",
  "datum": "2026-10-07",
  "summe": {
-  "kern": 341,
+  "kern": 337,
   "lese-app": 46
  },
  "ausnahmen": {
@@ -64,7 +64,6 @@
    "_ereignisAlleEntitaetPersonFelder": 1,
    "_ereignisZeileMarkieren": 1,
    "_faltContainer": 1,
-   "_fhirIpsFelder": 2,
    "_fhirPatientAusIdentitaet": 1,
    "_fimFelder": 1,
    "_fristHinweisFuerFeld": 1,
@@ -117,7 +116,7 @@
    "EXPORT_FORMATE": 12,
    "feldDurchTeileErsetzt": 1,
    "feldZeileHTML": 1,
-   "fhirIpsBundle": 5,
+   "FHIR_IPS_MAPPING": 2,
    "fimVerwaltung": 1,
    "flowD37NamenErgaenzen": 1,
    "flowDokumentInMappeAblegen": 1,
@@ -142,6 +141,7 @@
    "sektorFeldSetzen": 4,
    "situationsModulEinbetten": 1,
    "VC_IDENTITAET_MAPPING": 1,
+   "VCARD_MAPPING": 1,
    "vcardIdentitaet": 4,
    "verweisZieleNachziehen": 2,
    "VORSORGE_MODULE": 7,
@@ -154,7 +154,7 @@
    "_KORB1_GRUPPEN": 9,
    "_sektorDatenFuerLesen": 2,
    "_vorsorgeFeldDefLesen": 1,
-   "LESE_TEXTE_EN": 3,
+   "LESE_TEXTSATZ_EINGEBAUT": 3,
    "logikModulAbschnitteHTML": 1,
    "NOTFALL_KERN_FELDER": 29
   }

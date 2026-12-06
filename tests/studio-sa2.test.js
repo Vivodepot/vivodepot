@@ -47,10 +47,14 @@ test('[S-A2 · Z.16] Schritt 1 und der Dialog markieren die nötigen Felder (Ste
   for (const frei of ['sd-ustid', 'sd-k-telefon', 'as-rechtsform', 'as-k-name', 'sd-k-name']) assert.doesNotMatch(tag(HTML, frei), /aria-required/, frei + ' ist freiwillig');
 });
 test('[S-A2 · Z.16] die Felder im Dialog bekommen den roten Rahmen der Regel .as-eingabe[aria-invalid]', () => {
-  const m = HTML.match(/([^{}\n]*aria-invalid="true"[^{}\n]*)\{\s*box-shadow:\s*inset 0 0 0 2px var\(--fehler-rand\)/);
-  assert.ok(m, 'Regel mit aria-invalid fehlt');
-  assert.match(m[1], /\.as-eingabe\[aria-invalid="true"\]/);
-  assert.match(m[1], /\.feld-grid input\[aria-invalid="true"\]/, 'die Regel erreicht die Felder im Dialog nicht');
+  // Vom Rumpf her gesucht: der Selektor ist das Stück zwischen der vorigen Klammer oder Zeile und der öffnenden Klammer. Ein Muster,
+  // das den Selektor von vorn sucht, läuft an den langen Zeilen der Datei (eingebettete Schriften) quadratisch: gemessen 10,8 s.
+  const selektor = [...HTML.matchAll(/\{\s*box-shadow:\s*inset 0 0 0 2px var\(--fehler-rand\)/g)]
+    .map((r) => HTML.slice(Math.max(HTML.lastIndexOf('{', r.index - 1), HTML.lastIndexOf('}', r.index - 1), HTML.lastIndexOf('\n', r.index - 1)) + 1, r.index))
+    .find((s) => s.includes('aria-invalid="true"'));
+  assert.ok(selektor, 'Regel mit aria-invalid fehlt');
+  assert.match(selektor, /\.as-eingabe\[aria-invalid="true"\]/);
+  assert.match(selektor, /\.feld-grid input\[aria-invalid="true"\]/, 'die Regel erreicht die Felder im Dialog nicht');
   const dlg = HTML.slice(HTML.indexOf('id="sd-fehler"'), HTML.indexOf('class="fs-mehr"'));
   assert.match(dlg, /class="feld-grid"/);
   for (const f of PFLICHT) assert.ok(dlg.includes('id="sd-' + f + '"'), 'sd-' + f + ' liegt nicht im feld-grid des Dialogs');

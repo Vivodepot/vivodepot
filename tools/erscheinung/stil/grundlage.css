@@ -2699,13 +2699,16 @@
     background: var(--salbei-light); }
   .chip:has(.chip-dosis-feld) { flex-wrap: wrap; }
   .chip-dosis-feld { flex: 1 0 100%; order: 1; min-width: 0; }
-  /* Ein Chip mit offenen Unterangaben wird zur Karte (Entscheid 03.12.2026): Ecken wie die übrigen Karten, volle Zeilenbreite, der Name
-     bricht nur an Wortgrenzen, die Unterangaben stehen darunter. Gilt für jeden Chip, dessen Feld Unterangaben trägt (chipAngaben im Template). */
-  .chip:has(.chip-angaben-feld) { display: flex; flex-wrap: wrap; flex: 1 1 100%; box-sizing: border-box; max-width: 100%;
-    border-radius: var(--radius-md); padding: var(--space-2) var(--space-7) var(--space-2) var(--space-3); position: relative; }
-  .chip:has(.chip-angaben-feld) > .chip-weg { position: absolute; top: var(--space-2); right: var(--space-2); }
+  /* Ein Chip, dessen Feld Unterangaben trägt (chipAngaben im Template), ist eine Karte (Entscheid 03.12.2026, geschlossen ab 04.12.2026):
+     Ecken wie die übrigen Karten, volle Zeilenbreite, der Name bricht nur an Wortgrenzen, offene Unterangaben stehen darunter. Geschlossen
+     war er eine Pille, die mit dem Code-Text zum Kreis wurde; die volle Trefferfläche des Kreuzes brach dort den Text im Wort. Rechts
+     bleibt Platz für das Kreuz mit seiner Trefferfläche. */
+  .chip:is(:has(.chip-angaben-feld), :has(.chip-angaben)) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2);
+    flex: 1 1 100%; box-sizing: border-box; max-width: 100%; border-radius: var(--radius-md);
+    padding: var(--space-2) calc(var(--treffer) + var(--space-2)) var(--space-2) var(--space-3); position: relative; }
+  .chip:is(:has(.chip-angaben-feld), :has(.chip-angaben)) > .chip-weg { position: absolute; top: var(--space-1); right: var(--space-1); }
   .chip-angaben-feld input[type="text"] { width: 10em; max-width: 100%; box-sizing: border-box; }
-  .chip:has(.chip-angaben-feld) .feld-code.code-amtlich { overflow-wrap: break-word; }
+  .chip:is(:has(.chip-angaben-feld), :has(.chip-angaben)) .feld-code.code-amtlich { overflow-wrap: break-word; }
   .chip-angaben-feld { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3);
     flex: 1 0 100%; order: 1; min-width: 0; }
   .chip-angaben-feld > label { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -2714,7 +2717,7 @@
      Gleiche Grundform wie die Vorlage plus die Klasse, damit die Fläche hier gewinnt; Rahmen und Rundung bleiben aus der Vorlage. */
   html:not(.high-contrast) :is(.content, .modal) input.chip-dosis-eingabe:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]) { background-color: var(--white); }
   .chip-weg { background: none; border: none; color: var(--ink3); cursor: pointer; font-size: var(--fs-role-text);
-    line-height: 1; padding: 0; min-width: 24px; min-height: 24px; }
+    line-height: 1; padding: 0; min-width: var(--treffer); min-height: var(--treffer); }   /* volle Trefferfläche an jedem Chip (Entscheid 04.12.2026) */
   .chip-eingabe-zeile { display: flex; gap: var(--space-2); align-items: center; }
   /* W6b (U2-ADR-465 Nachtrag): „Was diese Datei enthält“ vor dem Speichern eines Format-Moduls. Zugeklappt; der Pfeil steht hinter
      dem Titel und dreht beim Öffnen nach unten (Gestaltungsleitung 05.11.2026). Der Chip je Zeile steht im Kern. */
@@ -2743,6 +2746,8 @@
   .medikation-liste .med-eintraege { flex-direction: column; flex-wrap: nowrap; }
   .medikation-liste .chip.med-eintrag { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
     gap: var(--space-1) var(--space-2); padding: var(--space-2); border-radius: var(--radius-feld); background: none; font-size: inherit; }
+  /* Das Entfernen-Kreuz steht oben rechts in der Zeile, nicht mittig neben einem Feld (Entscheid 03.12.2026); die Trefferfläche kommt aus .chip-weg. */
+  .medikation-liste .chip.med-eintrag > .chip-weg { align-self: start; }
   .med-zeile { display: grid; }   /* das Raster selbst kommt aus .vd-felder */
   .med-zeile input { min-width: 0; }
   .med-weitere { grid-column: 1 / -1; font-size: var(--fs-role-hilfe); color: var(--ink3); }

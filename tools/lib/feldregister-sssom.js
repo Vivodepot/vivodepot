@@ -9,7 +9,9 @@
    ABBILDUNG je Zeile (Angabe in bezuege.json → Feld in SSSOM 1.0.0):
      kennung        → subject_id `vdfeld:<kennung>` (vdfeld = die Adressbasis des Registers; Unterfelder tragen ihren Schrägstrich)
      grad           → predicate_id skos:exactMatch · closeMatch · narrowMatch · broadMatch (dieselbe Abbildung wie im JSON-LD)
-     ziel           → object_id als CURIE (Präfixe in PRAEFIXE; ein Ziel ohne bekanntes Präfix bricht den Bau ab)
+     ziel           → object_id als CURIE (Präfixe in PRAEFIXE; ein Ziel ohne bekanntes Präfix bricht den Bau ab). Trägt der
+                      Datensatz im Standards-Modul eine zielVorlage (FIM: Kennung und Fassung, keine IRI), wird die IRI daraus
+                      gebildet (zielIri); Präfix und Basis kommen aus derselben Vorlage.
      stufe          → other `stufe=<wert>` (SSSOM 1.0.0 hat kein Feld für einen Bearbeitungsstand); „abgelehnt" zusätzlich
                       predicate_modifier `Not`
      bestaetigtVon  → reviewer_id (ORCID/ROR) bzw. reviewer_label; gesetzt heißt mapping_justification semapv:MappingReview,
@@ -31,6 +33,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const adressen = require('./feldregister-adressen.js');
+const iriForm = require('./feldregister-iri.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const KERN_PFAD = path.join(REPO, 'vivodepot.html');
@@ -43,6 +46,32 @@ const MAPPING_SET_ID = REGISTER_BASIS + SSSOM_DATEI;
 const STANDARD = Object.freeze({ name: 'SSSOM', fassung: '1.0.0', datum: '2024-08-09', quelle: 'https://github.com/mapping-commons/sssom/releases/tag/v1.0.0' });
 
 const AUSGABE_STUFEN = Object.freeze(['aufgenommen', 'strittig', 'abgelehnt', 'zu-pruefen']);
+/* ZIEL-VORLAGEN (04.12.2026): Ein Datensatz, dessen Zeilen keine IRI tragen, nennt im Standards-Modul je Anfangsbuchstabe der
+   Kennung eine Vorlage { praefix, iri } mit {kennung} und {fassung}. Die Vorlage steht nur dort; eine andere Form (etwa feste
+   IRIs des Herausgebers) ist ein Eintrag im Modul, kein Eingriff hier. */
+const STANDARDS_PFAD = path.join(REPO, 'tools', 'feldregister-standards.json');
+function zielVorlagenLesen(pfad) {
+  const aus = {};
+  for (const s of JSON.parse(fs.readFileSync(pfad || STANDARDS_PFAD, 'utf8')).standards) if (s.zielVorlage) aus[s.datensatz] = s.zielVorlage;
+  return aus;
+}
+const ZIEL_VORLAGEN = Object.freeze(zielVorlagenLesen());
+/* Die Ziel-IRI bildet allein tools/lib/feldregister-iri.js (Vorlage je Anfangsbuchstabe wie hier, IRI-Form je Standard). Diese
+   Namen bleiben als Durchreichung; `vorlagen` (Datensatz → zielVorlage) ersetzt die Vorlagen des Moduls, etwa in einer Probe. */
+const alsStandards = (vorlagen) => (vorlagen ? Object.entries(vorlagen).map(([datensatz, zielVorlage]) => ({ datensatz, zielVorlage })) : undefined);
+/** Die Ziel-IRI einer Zeile (tools/lib/feldregister-iri.js). Wirft, wenn Fassung, Buchstabe oder Form fehlen. */
+function zielIri(z, vorlagen) {
+  if (!vorlagen) return iriForm.zielIri(z);
+  return vorlagen[z.datensatz] ? iriForm.zielIri(z, alsStandards(vorlagen)) : z.ziel;
+}
+/** Die Seite für Menschen beim Herausgeber (ansichtVorlage im Standards-Modul), oder '' ohne Vorlage. Nur ein Link, keine IRI. */
+function ansichtAdresse(z, pfad) {
+  const s = JSON.parse(fs.readFileSync(pfad || STANDARDS_PFAD, 'utf8')).standards.find((x) => x.datensatz === z.datensatz);
+  const form = s && s.ansichtVorlage && s.ansichtVorlage[String(z.ziel || '').charAt(0)];
+  return form && z.fassung ? form.replace('{kennung}', z.ziel).replace('{fassung}', String(z.fassung)) : '';
+}
+/** Die Präfixe aus den Vorlagen: Name → Adresse bis vor {kennung} (tools/lib/feldregister-iri.js). */
+const vorlagenPraefixe = (vorlagen = ZIEL_VORLAGEN) => iriForm.praefixe(alsStandards(vorlagen));
 const DATENSATZ_NAMEN = Object.freeze({ 'semic-core-vocabularies': 'SEMIC Core Vocabularies', 'fim-baukasten': 'FIM-Baukasten' });
 /* Die SEMIC-Zeilen zielen auf Core Vocabularies und auf das Anwendungsprofil CPSV-AP; beide werden beim Namen genannt, nicht
    unter „Core Vocabularies“ zusammengefasst. Die Namen folgen dem Feld vokabular der ausgegebenen Zeilen. */
@@ -50,6 +79,11 @@ const VOKABULAR_NAMEN = Object.freeze({ CPOV: 'Core Public Organisation' });
 const ANWENDUNGSPROFILE = Object.freeze(['CPSV-AP']);
 const QUELLE_ADRESSE = 'https://github.com/vivodepot/vivodepot/blob/main/bereiche/bezuege.json';
 
+/* Name eines Zielstandards aus dem Standards-Modul (name.de/name.en), wo DATENSATZ_NAMEN keinen eigenen führt. */
+function standardName(d, en) {
+  const s = iriForm.standardsLesen().find((x) => x.datensatz === d);
+  return s && s.name ? (en ? s.name.en : s.name.de) : '';
+}
 /** Lesbare Namen der Ziele, de oder en: „SEMIC Core Vocabularies (Core Person, …) und zum Anwendungsprofil CPSV-AP“. */
 function zielNamen(zeilen, veroeffentlicht, sprache) {
   const en = sprache === 'en';
@@ -59,12 +93,14 @@ function zielNamen(zeilen, veroeffentlicht, sprache) {
     const vok = [...new Set(eigene.map((z) => z.vokabular).filter(Boolean))].sort();
     const kern = vok.filter((v) => !ANWENDUNGSPROFILE.includes(v)).map((v) => VOKABULAR_NAMEN[v] || v);
     const profile = vok.filter((v) => ANWENDUNGSPROFILE.includes(v));
-    let t = (DATENSATZ_NAMEN[d] || d) + (kern.length ? ' (' + kern.join(', ') + ')' : '');
+    let t = (DATENSATZ_NAMEN[d] || standardName(d, en) || d) + (kern.length ? ' (' + kern.join(', ') + ')' : '');
     if (profile.length) t += en ? ' and the ' + profile.join(', ') + ' application profile' + (profile.length > 1 ? 's' : '')
       : ' und zum Anwendungsprofil ' + profile.join(', ');
     teile.push(t);
   }
-  return teile.join(', ');
+  /* Mehrere Datensätze (04.12.2026, FIM dazu): der letzte mit „sowie zum“ / „and to the“, damit der Satz trägt. */
+  if (teile.length < 2) return teile.join('');
+  return teile.slice(0, -1).join(', ') + (en ? ', and to the ' : ' sowie zum ') + teile[teile.length - 1];
 }
 
 /* Präfixe der CURIEs. skos und semapv sind in SSSOM eingebaut und stehen trotzdem im Kopf, mit derselben Adresse. Die Namen der
@@ -85,6 +121,8 @@ const PRAEFIXE = Object.freeze({
   semicrepo: 'https://github.com/SEMICeu/',
   orcid: 'https://orcid.org/',
   ror: 'https://ror.org/',
+  // Die Präfixe der Zielstandards stehen mit ihrer IRI-Form im Standards-Modul (tools/feldregister-standards.json, iri).
+  ...iriForm.praefixe(),
 });
 const SPALTEN = Object.freeze(['subject_id', 'predicate_id', 'predicate_modifier', 'object_id', 'mapping_justification',
   'author_id', 'author_label', 'reviewer_id', 'reviewer_label', 'mapping_date', 'subject_source', 'subject_source_version',
@@ -100,7 +138,7 @@ function curie(iri, praefixe = PRAEFIXE) {
     if (!best || basis.length > praefixe[best].length) best = p;
   }
   const lokal = best ? iri.slice(praefixe[best].length) : '';
-  if (!best || !/^[A-Za-z0-9_.\-/]+$/.test(lokal)) throw new Error('feldregister-sssom: kein Präfix für ' + iri + ' — in PRAEFIXE eintragen, nicht raten.');
+  if (!best || !/^[A-Za-z0-9_.\-/#]+$/.test(lokal)) throw new Error('feldregister-sssom: kein Präfix für ' + iri + ' — in PRAEFIXE eintragen, nicht raten.');
   return best + ':' + lokal;
 }
 function ausCurie(c, map) {
@@ -135,7 +173,7 @@ function ausgabeZeilen(zeilen, veroeffentlicht) {
 }
 
 function sssomZeile(z, fassung, lock) {
-  if (!/^https?:\/\//.test(z.ziel)) throw new Error('feldregister-sssom: Ziel ist keine IRI: ' + z.kennung + ' → ' + z.ziel);
+  const ziel = iriForm.zielIri(z);   // das Ziel als IRI nach der Form seines Standards (tools/lib/feldregister-iri.js); ohne Form bricht die Ausgabe ab
   const autor = stelle(z.vorgeschlagenVon);
   const pruefer = stelle(z.bestaetigtVon);
   /* other ist in SSSOM 1.0.0 durch „|“ getrennt; Stand und Begründungsart aus derselben Quelle wie im JSON-LD (zuordnungStand). */
@@ -144,7 +182,7 @@ function sssomZeile(z, fassung, lock) {
     subject_id: curie(adressen.adresse(z.kennung)),
     predicate_id: adressen.SKOS_BEZUG[z.grad],
     predicate_modifier: z.stufe === 'abgelehnt' ? 'Not' : '',
-    object_id: curie(z.ziel),
+    object_id: curie(ziel),
     mapping_justification: stand.mapping_justification,
     author_id: autor.id, author_label: autor.label,
     reviewer_id: pruefer.id, reviewer_label: pruefer.label,
@@ -167,8 +205,14 @@ function beschreibung(veroeffentlicht, zeilen) {
   const namen = zielNamen(zeilen || [], veroeffentlicht, 'de');
   return 'Zuordnungen der Feldkennungen des Vivodepot-Feldregisters zu den ' + namen + ', erzeugt aus ' + QUELLE_ADRESSE + '. Format ' + STANDARD.name + ' ' + STANDARD.fassung + ', ' + STANDARD.quelle + ' (' + STANDARD.datum + '). '
     + 'Die Stufe jeder Zuordnung steht in other als stufe=<wert>, ein Bestätigungsdatum als bestaetigt_am=<datum>. '
-    + 'Die Zuordnungen zum FIM-Baukasten stehen nicht in dieser Datei, weil ihr Ziel keine IRI ist; nachzusehen in '
-    + QUELLE_ADRESSE + ', datensatz fim-baukasten.';
+    + 'Ziele, die ihre Quelle nicht als IRI führt, stehen in der Form ihres Standards (Präfixe in curie_map).'
+    + vorlagenSatz(veroeffentlicht);
+}
+/* Woher eine gebildete Ziel-IRI ihre Form hat, aus dem Standards-Modul (zielVorlageQuelle). */
+function vorlagenSatz(veroeffentlicht, pfad) {
+  const liste = JSON.parse(fs.readFileSync(pfad || STANDARDS_PFAD, 'utf8')).standards;
+  return liste.filter((s) => s.zielVorlage && veroeffentlicht.includes(s.datensatz))
+    .map((s) => ' Die Ziel-IRIs zum ' + (DATENSATZ_NAMEN[s.datensatz] || s.datensatz) + ' sind aus Kennung und Fassung gebildet, Form nach ' + s.zielVorlageQuelle + '.').join('');
 }
 
 /** Die SSSOM/TSV-Datei. Ergebnis: { text, zeilen } (zeilen = die Tabellenzeilen als Objekte, sortiert). */
@@ -309,7 +353,9 @@ function zuordnungenPdf({ zeilen, bezuegeZeilen, fassung, hash, veroeffentlicht,
   const adresse = abholAdresse || qrAdresse(hash);
   const matrix = qrMatrix(adresse);
   /* Vokabular je Tabellenzeile: aus der Quellzeile (bezuege.json), über Kennung, Ziel und Fassung. */
-  const vok = new Map(bezuegeZeilen.map((z) => [curie(adressen.adresse(z.kennung)) + '\t' + (/^https?:/.test(z.ziel) ? curie(z.ziel) : z.ziel) + '\t' + z.fassung, z.vokabular || DATENSATZ_NAMEN[z.datensatz] || z.datensatz]));
+  /* Ziel über zielIri wie in der Tabelle; eine Zeile ohne bildbare IRI (nicht ausgegeben) behält ihr Ziel als Schlüssel. */
+  const zielSchluessel = (z) => { try { return curie(iriForm.zielIri(z)); } catch (_) { return z.ziel; } };
+  const vok = new Map(bezuegeZeilen.map((z) => [curie(adressen.adresse(z.kennung)) + '\t' + zielSchluessel(z) + '\t' + z.fassung, z.vokabular || DATENSATZ_NAMEN[z.datensatz] || z.datensatz]));
   const gruppen = new Map();
   for (const z of zeilen) {
     const name = (vok.get(z.subject_id + '\t' + z.object_id + '\t' + z.object_source_version) || '') + ' ' + z.object_source_version;
@@ -328,7 +374,6 @@ function zuordnungenPdf({ zeilen, bezuegeZeilen, fassung, hash, veroeffentlicht,
       doc.setFontSize(7.5);
       const text = 'Mapping register of Vivodepot field identifiers. Maschinenlesbar: ' + MAPPING_SET_ID + ' (' + STANDARD.name + ' ' + STANDARD.fassung + ', '
         + STANDARD.quelle + '). Von der Gegenseite steht nur die Adresse da, in Kurzform mit den Präfixen unten; keine Texte Dritter. '
-        + 'Die Zuordnungen zum FIM-Baukasten stehen nicht in dieser Übersicht (Ziel ohne Adresse); nachzusehen in ' + QUELLE_ADRESSE + '. '
         + 'Präfixe: ' + praefixSchluessel(zeilen) + '.';
       doc.text(doc.splitTextToSize(pdfText(text), B - 2 * R - QR_BREITE - 8), R, R + 19.5);
     }
@@ -385,7 +430,7 @@ function zuordnungenPdf({ zeilen, bezuegeZeilen, fassung, hash, veroeffentlicht,
 }
 
 module.exports = {
-  SSSOM_DATEI, SSSOM_PRUEFSUMME, PDF_DATEI, MAPPING_SET_ID, STANDARD, AUSGABE_STUFEN, PRAEFIXE, SPALTEN, CURIE_SPALTEN, DATENSATZ_NAMEN, QUELLE_ADRESSE, zielNamen, praefixSchluessel,
+  SSSOM_DATEI, SSSOM_PRUEFSUMME, PDF_DATEI, MAPPING_SET_ID, STANDARD, AUSGABE_STUFEN, PRAEFIXE, ZIEL_VORLAGEN, zielIri, vorlagenPraefixe, ansichtAdresse, SPALTEN, CURIE_SPALTEN, DATENSATZ_NAMEN, QUELLE_ADRESSE, zielNamen, praefixSchluessel,
   curie, ausCurie, stelle, objectSource, ausgabeZeilen, sssomZeile, sssomTsv, sssomLesen, beschreibung,
   kernBibliotheken, qrAdresse, qrMatrix, qrSvg, zuordnungenPdf, laeufe, pdfText, WINANSI,
 };

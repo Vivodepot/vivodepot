@@ -342,6 +342,13 @@ const EXPORT_HOOK = `
   // Lücke 4 A1 (05.11.2026): die Abbildung der Person aus „Meine Menschen“ auf Feldregister-Kennungen.
   PERSON_REGISTER_KENNUNG: (typeof PERSON_REGISTER_KENNUNG !== 'undefined' ? PERSON_REGISTER_KENNUNG : undefined),
   PERSON_REGISTER_UNTERFELDER: (typeof PERSON_REGISTER_UNTERFELDER !== 'undefined' ? PERSON_REGISTER_UNTERFELDER : undefined),
+  // Die Angaben eines Medikaments als Feldregister-Kennungen (30.11.2026).
+  CHIP_MEDIKATION_ANGABEN: (typeof CHIP_MEDIKATION_ANGABEN !== 'undefined' ? CHIP_MEDIKATION_ANGABEN : undefined),
+  MEDIKATION_REGISTER_KENNUNG: (typeof MEDIKATION_REGISTER_KENNUNG !== 'undefined' ? MEDIKATION_REGISTER_KENNUNG : undefined),
+  MEDIKATION_REGISTER_ANGABEN: (typeof MEDIKATION_REGISTER_ANGABEN !== 'undefined' ? MEDIKATION_REGISTER_ANGABEN : undefined),
+  medikationAngabeText: (typeof medikationAngabeText !== 'undefined' ? medikationAngabeText : undefined),
+  chipDosisKnopfHTML: (typeof chipDosisKnopfHTML !== 'undefined' ? chipDosisKnopfHTML : undefined),
+  chipAngabenAnzeige: (typeof chipAngabenAnzeige !== 'undefined' ? chipAngabenAnzeige : undefined),
   _kindDateiKarteHTML: (typeof _kindDateiKarteHTML === 'function' ? _kindDateiKarteHTML : undefined),   // KIND-POD-OHNE-ABLAUF, Nachtrag (07.11.2026)
   ANFRAGE_PERSON_FELDER: (typeof ANFRAGE_PERSON_FELDER !== 'undefined' ? ANFRAGE_PERSON_FELDER : undefined),   // Lücke 4, A3
   anfragePersonZeilen: (typeof anfragePersonZeilen === 'function' ? anfragePersonZeilen : undefined),
@@ -1122,6 +1129,9 @@ const EXPORT_HOOK = `
   // Format-Import (Import-Welle 1) — Spiegelbild der Export-Schicht
   IMPORT_FORMATE, IMPORT_FORMAT_BY_ID, importFormateFuerSektor, _sdJwtVctErkenner,
   VC_IDENTITAET_MAPPING, XOEV_VERWALTUNG_MAPPING, EDCI_BILDUNG_MAPPING,
+  // Abbildungstabellen der FHIR- und vCard-Ausgabe (04.12.2026), Quelle der Feldregister-Zuordnungen; typeof für ältere Kerne
+  FHIR_IPS_MAPPING: (typeof FHIR_IPS_MAPPING !== 'undefined' ? FHIR_IPS_MAPPING : undefined),
+  VCARD_MAPPING: (typeof VCARD_MAPPING !== 'undefined' ? VCARD_MAPPING : undefined),
   // PID-BIRTHPLACE-STRUKTUR (05.11.2026): Rückweg des Geburtsorts; typeof für ältere Kerne
   geburtsortAusPid: (typeof geburtsortAusPid === 'function' ? geburtsortAusPid : undefined),
   importPlan, planOhneUebernahme, importAnwenden, flowEinlesen, flowEinlesenZentral, flowImportDatei, flowImportVorschau,
@@ -1847,6 +1857,11 @@ const EXPORT_HOOK = `
      fremde Probe mit. Genau dieser Vergleich mit einem aelteren Kern ist der Byte-Beweis der
      Rueckwaertskompatibilitaet in tests/u2-adr-257-format-schreiber.test.js. */
   FORMAT_SCHREIBER: (typeof FORMAT_SCHREIBER !== 'undefined') ? FORMAT_SCHREIBER : undefined,
+  _vcard4Lesen: (typeof _vcard4Lesen !== 'undefined') ? _vcard4Lesen : undefined,
+  _icalLesen: (typeof _icalLesen !== 'undefined') ? _icalLesen : undefined,
+  _vcard4KarteSchreiben: (typeof _vcard4KarteSchreiben !== 'undefined') ? _vcard4KarteSchreiben : undefined,
+  _icsDatei: (typeof _icsDatei !== 'undefined') ? _icsDatei : undefined,
+  _formatListenZeilen: (typeof _formatListenZeilen !== 'undefined') ? _formatListenZeilen : undefined,
   FORMAT_SCHREIBER_STANDARD: (typeof FORMAT_SCHREIBER_STANDARD !== 'undefined') ? FORMAT_SCHREIBER_STANDARD : undefined,
   _FORMAT_SCHREIBER_LUECKEN: (typeof _FORMAT_SCHREIBER_LUECKEN !== 'undefined') ? _FORMAT_SCHREIBER_LUECKEN : undefined,
   schreiberAufloesen: (typeof schreiberAufloesen !== 'undefined') ? schreiberAufloesen : undefined,

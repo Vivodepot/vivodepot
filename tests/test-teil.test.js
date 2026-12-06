@@ -19,7 +19,7 @@ const SKRIPT = "node " + WACHE + " -- node --test --require ./a.js --test-report
 test('[Test-Teil·Befehl] der Schalter steht vor dem ersten Muster, Vorlader und Reporter bleiben', () => {
   const [prog, args] = T.befehl(SKRIPT, { index: 3, gesamt: 10 });
   assert.equal(prog, 'node');
-  assert.deepEqual(args, [WACHE, '--', 'node', '--test', '--require', './a.js', '--test-reporter=spec', '--test-shard=3/10', 'tests/**/*.test.js', 'tools/**/*.test.js']);
+  assert.deepEqual(args, [WACHE, '--', 'node', '--test', '--require', './a.js', '--test-reporter=spec', '--test-shard=3/10', '--test-concurrency=2', 'tests/**/*.test.js', 'tools/**/*.test.js']);
 });
 
 test('[Test-Teil·Teil] aus --teil oder aus CI_NODE_INDEX/CI_NODE_TOTAL; ohne oder ungültig kein Lauf', () => {
@@ -51,4 +51,31 @@ test('[Test-Teil·Bestand] das Skript von npm test nennt Muster, und TEILE ist m
   assert.ok(args.includes('--test-shard=1/' + T.TEILE));
   assert.ok(args.indexOf('--test-shard=1/' + T.TEILE) < args.findIndex((a) => a.includes('*')));
   assert.ok(T.TEILE >= 8);
+});
+
+/* GLEICHZEITIG (Entscheid 04.12.2026): der openCoDE-Job fährt je Teil höchstens zwei Testdateien gleichzeitig. Geprüft wird der
+   Befehl, den der Job wirklich ausführt: die CI-Datei ruft test-teil.js ohne eigene Schalter, und dessen Plan trägt den Wert vor
+   den Mustern. ROT-BEWEIS: ohne die Einfügung fehlt der Schalter im Plan. */
+test('[Test-Teil·Gleichzeitig] der openCoDE-Job fährt höchstens zwei Dateien gleichzeitig, der Schalter steht vor den Mustern', () => {
+  const ci = fs.readFileSync(path.join(__dirname, '..', '.gitlab-ci.yml'), 'utf8');
+  assert.match(ci, /^\s*- node tools\/test-teil\.js\s*$/m, 'der Job ruft test-teil.js ohne eigene Schalter');
+  assert.equal(T.GLEICHZEITIG, 2);
+  const plan = spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'test-teil.js'), '--plan', '--teil', '1/' + T.TEILE], { encoding: 'utf8', env: ohneTestKontext }).stdout.trim().split(' ');
+  const i = plan.indexOf('--test-concurrency=2');
+  assert.ok(i > 0, 'Plan trägt --test-concurrency=2: ' + plan.join(' '));
+  assert.ok(i < plan.findIndex((a) => a.includes('*')), 'vor dem ersten Muster');
+  assert.equal(plan.filter((a) => a.startsWith('--test-concurrency')).length, 1, 'genau einmal');
+});
+test('[Test-Teil·Gleichzeitig·Rot-Beweis] ohne die Einfügung fehlt der Schalter im Befehl', () => {
+  const datei = path.join(__dirname, '..', 'tools', 'test-teil.js');
+  const quelle = fs.readFileSync(datei, 'utf8');
+  const kaputt = quelle.replace(" '--test-concurrency=' + GLEICHZEITIG,", '');
+  assert.notEqual(kaputt, quelle, 'Vorbedingung: die Stelle steht im Werkzeug');
+  const Module = require('node:module');
+  const m = new Module(datei, module);
+  m.filename = datei;
+  m.paths = Module._nodeModulePaths(path.dirname(datei));
+  m._compile(kaputt, datei);
+  const [, args] = m.exports.befehl(SKRIPT, { index: 1, gesamt: 10 });
+  assert.ok(!args.some((a) => a.startsWith('--test-concurrency')));
 });

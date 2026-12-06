@@ -1,10 +1,10 @@
 'use strict';
-/* SIT2b — eine Situation erklärt ihre Anlass-Kachel und ihre Suchbegriffe selbst, im Template. Der Kern hält nur den
+/* SIT2b — eine Situation erklärt ihre Anlass-Kachel selbst, im Template; ihre Suchwörter stehen seit 05.12.2026 im Textsatz ihrer Sprache. Der Kern hält nur den
    Mechanismus (`anlaesseAlle`, `_anlassAusSituation`) und die Kacheln, die zu keiner Situation gehören.
    (1) Feldverlust-Beweis: die Kachel-Liste des Standard-Produkts ist nach dem Umzug dieselbe wie vorher
        (tests/fixtures/anlaesse-vor-umzug-2026-09-19.json): Reihenfolge, Klasse, Symbol, Ziel, versteckt, Wortlaut.
    (2) Das nackte Gerüst führt keine Kachel und keinen Suchbegriff einer Situation.
-   (3) Was im Template steht, wirkt: eine andere Position, ein anderer Suchbegriff, eine neue Kachel.
+   (3) Was im Template steht, wirkt: eine andere Position, eine neue Kachel; Suchwörter kommen aus dem Textsatz, nicht aus dem Template.
    (4) Ein ungültiger `anlass`-Eintrag ergibt keine Kachel; ein Modul der Datei kann keine Kachel mitbringen. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -57,33 +57,34 @@ test('[Gerüst] das nackte Gerüst führt keine Kachel und keinen Suchbegriff ei
   assert.deepEqual(V._sucheKatalogAufbauen().filter((e) => e.quelle === 'situation'), []);
 });
 
-test('[Template → Kern] Position, Klasse und Suchbegriffe der Situation wirken; eine neue Situation bringt ihre Kachel mit', () => {
+test('[Template → Kern] Position und Klasse der Situation wirken; eine neue Situation bringt ihre Kachel mit', () => {
   const V = blank({
-    'test-eins': { icon: 'star', modus: 'eigen', titel: 'Eins', bloecke: bloecke(), suchbegriffe: ['Zauberwort'], anlass: { klasse: 2, icon: 'star', ziel: { sbl: 'test-eins' }, position: 0 } },
+    'test-eins': { icon: 'star', modus: 'eigen', titel: 'Eins', bloecke: bloecke(), anlass: { klasse: 2, icon: 'star', ziel: { sbl: 'test-eins' }, position: 0 } },
     'test-zwei': { icon: 'star', modus: 'eigen', titel: 'Zwei', bloecke: bloecke(), anlass: { klasse: 1, icon: 'star', ziel: { sbl: 'test-zwei' }, position: 1, versteckt: true } },
   });
   const kacheln = V.anlaesseAlle();
   assert.deepEqual(kacheln.slice(0, 2).map((a) => a.id), ['test-eins', 'test-zwei']);
   assert.equal(kacheln[0].klasse, 2);
   assert.equal(kacheln[1].versteckt, true);
-  const suche = V._sucheKatalogAufbauen();
-  assert.ok(suche.some((e) => e.quelle === 'situation' && e.label === 'Eins' && e.alltag.includes('Zauberwort')));
-  assert.ok(suche.some((e) => e.quelle === 'anlass' && e.alltag.includes('Zauberwort')), 'auch die Kachel derselben ID findet über das Wort');
+  assert.ok(V._sucheKatalogAufbauen().some((e) => e.quelle === 'situation' && e.label === 'Eins'), 'die Situation ist ein Suchziel');
 });
 
-test('[Template → Kern] die Suchbegriffe einer Situation stehen im Template, nicht mehr im Kern-Wörterbuch', () => {
+/* Suchwörter aus dem Sprachmodul (05.12.2026, Launch-Liste Z. 906): die Suchwörter einer Situation stehen im Textsatz ihrer Sprache
+   (suche:alltag.<id>), nicht mehr im Template. Ein Template, das noch `suchbegriffe` trägt, wirkt nicht mehr (Rot-Beweis: am Kanon
+   69ad42809 fand „Urkunde“ die Situation über das Template). */
+test('[Template → Kern] ein Template mit suchbegriffe bringt keine Suchwörter mehr mit', () => {
   const V = blank({ 'test-notar': { icon: 'scale', modus: 'eigen', titel: 'Notar neu', bloecke: bloecke(), suchbegriffe: ['Urkunde'] } });
   const e = V._sucheKatalogAufbauen().find((x) => x.quelle === 'situation' && x.label === 'Notar neu');
-  assert.deepEqual(Array.from(e.alltag), ['Urkunde']);
-  // Das Standard-Produkt trägt „Testament" für den Notar aus seinem Template …
+  assert.deepEqual(Array.from(e.alltag), []);
+});
+
+test('[Sprachmodul → Kern] die Suchwörter der Situationen kommen aus dem Textsatz, nicht aus dem Template', () => {
   const P = ladeKern().V;
   const notar = P._sucheKatalogAufbauen().find((x) => x.quelle === 'situation' && /Notar/.test(x.label));
   assert.deepEqual(Array.from(notar.alltag), ['Testament']);
-  // … und der Kern führt keinen Eintrag für eine Situations-ID mehr.
-  // Seit 18.10.2026 stehen die Alltagswörter im Textsatz (suche:alltag.<id>), nicht mehr im Kern; keine Situations-ID trägt dort welche.
-  const ids = Object.keys(alltagGesamt(P));
-  assert.ok(ids.length > 0, 'Vorbedingung: die Alltagswörter sind erreichbar');
-  for (const id of ZEHN) assert.ok(!ids.includes(id), id + ' trägt keine Alltagswörter im Textsatz');
+  const ids = alltagGesamt(P);
+  for (const id of ['notar', 'arzt', 'erbfall']) assert.ok(ids[id] && ids[id].length, id + ' trägt Suchwörter im Textsatz');
+  for (const s of P.situationenAlle()) assert.equal(s.suchbegriffe, undefined, s.id + ' trägt keine suchbegriffe im Template');
 });
 
 test('[Gegenprobe] ungültiger anlass-Eintrag: keine Kachel — und die Situation selbst bleibt', () => {

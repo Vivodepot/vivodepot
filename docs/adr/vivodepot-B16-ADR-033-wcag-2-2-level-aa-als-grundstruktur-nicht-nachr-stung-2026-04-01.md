@@ -48,7 +48,7 @@ Weg zum Nachsehen: `git show origin/u2-kanon:docs/adr/vivodepot-B16-ADR-033-wcag
    - U2-ADR-260 und U2-ADR-278: die Sprachdeklaration (`lang`, SC 3.1.1), geprüft über `tests/produkt-html-lang.test.js` und `tests/u2-adr-260-sprachkennung-folgt-modul.test.js`.
    - U2-ADR-340: Kein Design darf einen der vier Zustandsblöcke der Lese-App (die Warnungen) ausblenden, verdecken oder unlesbar machen; geprüft wird das Ergebnis (Fläche, `elementFromPoint`, Kontrast von mindestens 4,5:1 gegen den gerenderten Grund), die Probe nennt U2-ADR-340. Ein WCAG-Bezug besteht nur über den Kontrast (1.4.3).
 5. **Nicht belegt, darum offen:**
-   - die manuell zu prüfenden Kriterien (kein BITV-Test mit seinen 98 Prüfschritten, die diese ADR als QA-Liste vor jedem Release nennt);
+   - die manuell zu prüfenden Kriterien (kein BITV-Test, den diese ADR als QA-Liste vor jedem Release nennt). Geprüft wird nach dem Katalog „BIK BITV-Test + WCAG 2.2 (Web)“ mit 104 Prüfschritten; der Katalog „BIK BITV-Test (Web)“ hat 98. Zählweg: je Prüfschritt eine eigene Seite unter `https://bitvtest.de/pruefschritt/<katalog>/`, gezählt als verschiedene Verweise auf der Katalogseite `https://bitvtest.de/pruefverfahren/bitv-20-plus-web` bzw. `…/bitv-20-web`, Abruf 05.12.2026. Gruppenköpfe wie 9.1.1 haben keine eigene Seite und zählen nicht. Wer nur die vierstelligen Schritte und die dreistelligen außerhalb der Gruppenköpfe zählt, lässt die zweistelligen (5.x, 6.1, 6.3, 6.4, 7.3, 11.7) weg und kommt auf 96 bzw. 90. Die Seite trägt keine Fassungsangabe; es gilt das Abrufdatum;
    - Tests mit Hilfstechnik (VoiceOver, NVDA, TalkBack): ein durchgeführter Durchgang ist nicht belegt;
    - die Befunde der internen Prüfung vom 06.09.2026, die noch offen sind oder nicht neu gemessen wurden (Sprunglink, `aria-invalid` und `aria-describedby`, Textabstand 1.4.12, Eingabezweck 1.3.5, 2.5.3 am Knopf „Depot verlassen“); die Liste führt die Erklärung (nächster Punkt);
    - `forced-colors` und `prefers-contrast` (U2-ADR-221, „ausdrücklich nicht behandelt“);
@@ -85,7 +85,7 @@ konformitaet:
     grund: Die Aussage beschreibt, was die Probe nicht prüft; sie ist am Quelltext der Probe nachzulesen, nicht durch einen Test zu sichern.
     herkunft: B16-ADR-033-Nachtrag (22.10.2026)
   - aussage: >-
-      Die manuell zu prüfenden Kriterien (BITV-Test, 98 Prüfschritte) und ein Test mit Hilfstechnik (VoiceOver, NVDA, TalkBack) sind
+      Die manuell zu prüfenden Kriterien (BIK BITV-Test + WCAG 2.2 (Web), 104 Prüfschritte, Zählweg unter 5.) und ein Test mit Hilfstechnik (VoiceOver, NVDA, TalkBack) sind
       als durchgeführt belegt.
     zustand: offen
     frist: 2026-12-11

@@ -103,6 +103,21 @@ test('[HL7-Beleg·Rot-Beweis] ein Beleg mit Pfad oder Hostname wird nicht geschr
   assert.equal(alle.k1.ergebnis, 'gruen', 'der letzte Lauf je Kern-Hash');
 }));
 
+/* Heimverzeichnis (04.12.2026): Im Linux-Abbild der öffentlichen Pipeline ist das Heimverzeichnis /root. Ein Beleg mit
+   /root/… ging durch, die Probe darüber war dort immer rot. Jetzt gilt das Heimverzeichnis des laufenden Rechners als Pfad, wo es
+   auch liegt, und /root/ als feste Form. Rot-Beweis: ohne Heimverzeichnis-Regel ginge ein Beleg unter einem fremden Heim durch. */
+test('[HL7-Beleg·Heimverzeichnis·Rot-Beweis] ein Pfad im Heimverzeichnis des Rechners ist ein Fund, auch unter /root und an fremdem Ort', () => {
+  const v = { name: VB.NAME, fassung: '6.9.12', sha256: 'b'.repeat(64), gepinnt: true };
+  const mit = (jar) => ({ ...VB.belegKopf({ validator: v, kernHash: 'k1', ergebnis: 'gruen' }), jar });
+  assert.ok(VB.pfadFunde(mit('/root/validator_cli.jar'), 'h-x', '/root').length > 0, '/root wie im Linux-Abbild');
+  assert.ok(VB.pfadFunde(mit('/srv/nutzer/validator_cli.jar'), 'h-x', '/srv/nutzer').includes('Heimverzeichnis'), 'ein Heim an fremdem Ort');
+  assert.ok(VB.pfadFunde(mit(path.join(os.homedir(), 'validator_cli.jar'))).length > 0, 'das Heim dieses Rechners');
+  assert.deepEqual(VB.pfadFunde(VB.belegKopf({ validator: v, kernHash: 'k1', ergebnis: 'gruen' }), 'h-x', '/srv/nutzer'), [], 'ohne Pfad kein Fund');
+  assert.deepEqual(VB.pfadFunde(mit('/srv/nutzerin/x.jar'), 'h-x', '/srv/nutzer'), [], 'nur das Heim selbst, kein Namensanfang');
+  // Rot-Beweis: ohne Heim-Angabe (die alte Regel) geht ein Heim an fremdem Ort durch.
+  assert.deepEqual(VB.pfadFunde(mit('/srv/nutzer/validator_cli.jar'), 'h-x', ''), [], 'Rot-Beweis: ohne Heimverzeichnis-Regel kein Fund');
+});
+
 test('[HL7-Beleg] der Belegort liegt außerhalb des Repos', () => {
   const repo = path.join(__dirname, '..');
   assert.ok(!path.resolve(VB.GATE_BELEG_DATEI).startsWith(path.resolve(repo) + path.sep), VB.GATE_BELEG_DATEI);

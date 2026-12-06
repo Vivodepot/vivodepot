@@ -1,8 +1,36 @@
 {
   "hinweis": "ERZEUGT von einem nicht öffentlichen Werkzeug aus vivodepot.html SEKTOREN und den nicht öffentlichen Bereichs-Vorlagen. Nicht von Hand bearbeiten — Kern und Template-Dateien sind die Quelle. Der Template-Generator liest von hier, damit eine Anfrage nur Kennungen nennen kann, die es gibt. `template` nennt die Herkunftsdatei, `null` heißt: kommt noch aus dem Kern, nicht aus einem eigenen Template.",
   "schluesselraum": "kennung",
-  "anzahl": 1065,
+  "anzahl": 1069,
   "felder": [
+    {
+      "kennung": "health.medicationOngoing/dose",
+      "bereich": "health",
+      "label": "Dosierschema",
+      "template": null,
+      "textSchluessel": "health.medicationOngoing/dose.label"
+    },
+    {
+      "kennung": "health.medicationOngoing/instruction",
+      "bereich": "health",
+      "label": "Hinweise",
+      "template": null,
+      "textSchluessel": "health.medicationOngoing/instruction.label"
+    },
+    {
+      "kennung": "health.medicationOngoing/reason",
+      "bereich": "health",
+      "label": "Grund",
+      "template": null,
+      "textSchluessel": "health.medicationOngoing/reason.label"
+    },
+    {
+      "kennung": "health.medicationOngoing/note",
+      "bereich": "health",
+      "label": "Zusatzzeile",
+      "template": null,
+      "textSchluessel": "health.medicationOngoing/note.label"
+    },
     {
       "kennung": "advanceCare.applicableSituations",
       "bereich": "advanceCare",
@@ -3431,7 +3459,7 @@
     {
       "kennung": "pro-aufbewahrung-ordnung.tpl_branchenpflicht",
       "bereich": "pro-aufbewahrung-ordnung",
-      "label": "Pflichten Ihrer Branche (z. B. Aufbewahrung)",
+      "label": "Pflichten der Branche (z. B. Aufbewahrung)",
       "template": "vivodepot-pro-aufbewahrung-ordnung.json"
     },
     {
@@ -3989,7 +4017,7 @@
     {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_bankverbindung/tpl_vollmacht_inhaber",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Vollmacht-Inhaber",
+      "label": "Inhaberin oder Inhaber der Vollmacht",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
@@ -4067,7 +4095,7 @@
     {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_vertrag_mit_kontrollwechsel_klausel",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Vertrag, der bei Wechsel der Inhaber endet oder sich ändert",
+      "label": "Vertrag, der bei Wechsel der Inhaberschaft endet oder sich ändert",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
@@ -4193,7 +4221,7 @@
     {
       "kennung": "pro-finanzen-verbindlichkeiten.tpl_cards_and_payment_services/tpl_holder_or_account",
       "bereich": "pro-finanzen-verbindlichkeiten",
-      "label": "Inhaber oder Konto",
+      "label": "Konto, Inhaberin oder Inhaber",
       "template": "vivodepot-pro-finanzen-verbindlichkeiten.json"
     },
     {
@@ -4451,7 +4479,7 @@
     {
       "kennung": "pro-geschaeftsbeziehungen.tpl_key_customers",
       "bereich": "pro-geschaeftsbeziehungen",
-      "label": "Wichtigste Kunden",
+      "label": "Wichtigste Kundschaft",
       "template": "vivodepot-pro-geschaeftsbeziehungen.json"
     },
     {
@@ -4499,7 +4527,7 @@
     {
       "kennung": "pro-geschaeftsbeziehungen.tpl_key_suppliers",
       "bereich": "pro-geschaeftsbeziehungen",
-      "label": "Lieferanten, Dienstleister und Kooperationspartner",
+      "label": "Lieferbetriebe, Dienstleistungen und Kooperationen",
       "template": "vivodepot-pro-geschaeftsbeziehungen.json"
     },
     {
@@ -5693,7 +5721,7 @@
     {
       "kennung": "pro-register-meldungen.tpl_genehmigung_oder_berufsrechtliche_zulassung/tpl_inhaber",
       "bereich": "pro-register-meldungen",
-      "label": "Inhaber",
+      "label": "Inhaberin oder Inhaber",
       "template": "vivodepot-pro-register-meldungen.json"
     },
     {
@@ -5789,7 +5817,7 @@
     {
       "kennung": "pro-register-meldungen.tpl_public_customer_routing_ids",
       "bereich": "pro-register-meldungen",
-      "label": "Leitweg-IDs öffentlicher Kunden",
+      "label": "Leitweg-IDs der öffentlichen Kundschaft",
       "template": "vivodepot-pro-register-meldungen.json"
     },
     {

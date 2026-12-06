@@ -119,7 +119,7 @@ test('[Staatsangehörigkeit·PID] in allen vier Produkten trägt nationalities I
 
 test('[Staatsangehörigkeit·PID·Rot-Beweis] mit der alten Abbildung `(v) => [v]` stünde wieder `["deutsch"]` in der PID', async () => {
   const alt = "  { feld: 'nationality', ziel: 'nationalities', transform: (v) => [v], rueck: (v) => Array.isArray(v) ? (v[0] || '') : v },";
-  const neu = KERN.replace(/  \{ feld: 'nationality', ziel: 'nationalities', ausRohwert: true,\n    transform: \(roh, optionen\) => staatsangehoerigkeitFuerPid\(roh, optionen\),\n    rueck: \(v\) => staatsangehoerigkeitAusPid\(v\) \},/, alt);
+  const neu = KERN.replace(/  \{ feld: 'nationality', ziel: 'nationalities', ausRohwert: true,\n    transform: \(roh, optionen\) => staatsangehoerigkeitFuerPid\(roh, optionen\),\n    rueck: \(v\) => staatsangehoerigkeitAusPid\(v\),\n    register: \[[^\n]*\] \},/, alt);
   assert.notEqual(neu, KERN, 'die Mapping-Zeile wurde nicht gefunden — die Pflanzung beweist sonst nichts');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pid-alt-'));
   try {

@@ -134,7 +134,7 @@
  ],
  "eimer": {
   "struktur": {
-   "bytes": 377918
+   "bytes": 383276
   },
   "satz": {
    "bytes": 26473
@@ -5066,6 +5066,61 @@
     "satz": -24
    },
    "grund": "Übernehmen-Knöpfe zeigen ihren Text statt nur ✓, die Schlusszeichen des Knopfs stehen als eigene Zeichenkette (Entscheid 03.12.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 377918,
+   "auf": 378041,
+   "daneben": {},
+   "grund": "Medikations-Angaben: Kennungen im Feldregister (MEDIKATION_REGISTER_*) und ihre Beschriftungen am Bildschirm aus dem Textsatz (medikationAngabeText)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 378021,
+   "auf": 378906,
+   "daneben": {},
+   "grund": "Schreib- und Leseart vcard@4 und ical@1 für Formatmodule und die Listenzuordnung (Schlüssel, Abweisungsgründe, Eigenschaftslisten)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 378906,
+   "auf": 383106,
+   "daneben": {},
+   "grund": "Register-Einträge der sechs *_MAPPING-Tabellen des Kerns: aus ihnen entsteht das Feldregister (tools/zuordnungen-aus-kern.js), Struktur an der Quelle",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 383100,
+   "auf": 383115,
+   "daneben": {},
+   "grund": "Riegel _zuschnittSchluesselErlaubt im Zuschnitt eines Kreises (UMZUG-FREIGABE-PROTOTYP)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 383115,
+   "auf": 383276,
+   "daneben": {},
+   "grund": "Befund LOGIKMODUL-ZIELBEREICH-PROTOTYP: _datenSchluesselErlaubt und die Wand in Katalogfrage, Settern und Modulprüfung",
    "laengste": {
     "einzel": 0,
     "lauf": 64

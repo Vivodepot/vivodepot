@@ -19,24 +19,29 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
-## [v1.0.1077] – 2026-12-02
+## [v1.0.1078] – 2026-12-05
 
 ### Hinzugefügt
-- Medikation: Die laufende Medikation steht in einer eigenen Rubrik als Liste mit Medikament, Stärke und Zeitpunkt. Eine eingetragene Stärke steht im Export nach HL7 FHIR IPS. Die Lese-App zeigt die Medikation als eigene Karte direkt nach „Im Notfall“.
-- Patientenkurzakte: Die Suche findet „Patientenkurzakte“ als Anlass; ein Feldtreffer springt direkt zum Feld. Beim Herausgeben nennt die Patientenkurzakte die Angaben zur Identität (Name, Geburtsdatum), zeigt, was nicht dabei ist, und bietet an, es doch mitzugeben.
-- Über-Seite: Ein neuer Abschnitt „Nachweise“ nennt als ersten Eintrag das xShare Industry Label in Silber.
+- Formatmodule: Formatmodule schreiben und lesen jetzt vCard 4.0 (RFC 6350) und iCalendar (RFC 5545), neben JSON, XML und CSV. Aus den Einzelfeldern entsteht eine Karte, jede Listenzeile ergibt eine weitere; ein Datum wird ein ganztägiger Termin. Beim Einlesen über eine Listenzuordnung wird jede Karte und jeder Termin eine neue Zeile, vorhandene Einträge bleiben stehen. Listen lassen sich Zeile für Zeile zuordnen, in der Ausgabe wie beim Einlesen.
+- Export nach FIM: Der FIM-Export enthält die BundID-Verifizierungsstufe sowie die Haupt-E-Mail-Adresse, die weitere E-Mail-Adresse und die Proton-Mail-Adresse.
+- Medikation: Dosierschema, Hinweise, Grund und Zusatzzeile eines Medikaments tragen Beschriftungen aus dem Textsatz, in der App und in der Lese-App („Hinweise nach dem Essen“).
 
 ### Geändert
-- Fenster: Am Handy öffnet jedes Fenster als Blatt von unten.
-- Entfernen: Der Knopf „Entfernen“ in den Zeilen von Unterlagen, Mappe und Einträgen steht in Warnfarbe am rechten Zeilenrand. Fragt Vivodepot vor einem unumkehrbaren Entfernen nach, ist „Abbrechen“ dort der Hauptknopf.
-- Felder: Kästchen und Auswahlknöpfe tragen die Farbe des Erscheinungsbilds. Der Schalter „auch im Druck“ steht als eigene Zeile unter der Angabe. Am Handy trennt die Bereichsliste lange Wörter nach Silben.
-- Studio: Jeder Text des Studios kommt aus einem Sprachmodul.
+- Feldtexte: Die Namenswahl nach der Ehe bietet den Doppelnamen aus beiden Namen (§ 1355 Abs. 2 Nr. 3 BGB). Der Hinweis beim Aufenthaltstitel schließt unbefristete Titel ein. „Pflichten der Branche“ ist sachlich beschriftet. Die Pro-Beschriftungen sind geschlechtergerecht ohne Stern.
+- Suche: Die Alltagswörter einer Situation kommen aus dem Sprachmodul. Eine neue Sprache bringt ihre Suchwörter mit ihrem Modul mit.
+- Lese-App: Die englische Oberfläche vor dem Entschlüsseln kommt aus einem Sprachmodul mit eigenen Regeln für Sprachkennung (en-GB), Datumsformat und Trenner.
+- Ausgaben nach Zuordnung: Bei Listen prüft Vivodepot jeden Eintrag einzeln anhand seiner Herkunft. Ein Eintrag aus einem geprüften Nachweis bleibt aus einer Selbstauskunft heraus und wird mit seiner Kennung gemeldet.
 
 ### Behoben
-- Ein Sichern ohne Eingabe ändert die Herkunft der Angaben nicht.
-- In der englischen Fassung tragen Dateinamen kein deutsches Wort mehr.
+- Ein Logikmodul oder Datensatz, dessen Bereichs- oder Feldname einem Namen entspricht, den jedes Objekt von Haus aus trägt (etwa „constructor“), wird abgewiesen. Die Übernahme legt unter solchen Namen nichts im Depot ab.
+- Der Zuschnitt für einen Empfängerkreis verarbeitet solche Bereichs-, Situations- und Feldnamen aus einer Depot-Datei sicher.
+- Ein geöffnetes Depot behält seine Module für Rechtsraum und Sprache, auch wenn danach ein leerer Vor-Depot-Stapel eintrifft.
+- Die Kopfleiste zeigt im Sub-Depot bei schmaler Breite (320 px) den Namen der vertretenen Person.
+- Eine Notfallkarte ganz ohne Name und Nummer ergibt keine leere vCard mehr. Einzelne Zeilenumbrüche (CR) in vCard und ICS werden maskiert.
 
-## [v1.0.1076] – 2026-12-02
+## [v1.0.1077] – 2026-12-04
+
+Diese Fassung enthält auch die Änderungen der Fassung 1076, die nicht einzeln veröffentlicht wurde.
 
 ### Hinzugefügt
 - Ausgaben in drei Wegen: ISiK, die KBV-Patientenkurzakte, das Gesprächsblatt, die Registry-Formate und der Widerruf führen jetzt in dieselbe Wahl wie die Gesundheitsausgabe: die Datei im anwendbaren Standard, das PDF mit der Datenfassung als Anhang und der Link mit QR-Code. Die Patientenkurzakte steht als PDF in der Ausgabewahl. Für die Patientenkurzakte bietet die Übersicht die sensiblen Pflichtangaben zum Anhaken an: Versichertennummer, Geschlecht und Anschrift des Ablageorts; Sie haken an, was mitgeht. vCard und ICS gibt es auch als PDF.
@@ -46,9 +51,12 @@ signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie 
 - Impfungen: Eine eingetragene Impfung steht im Export nach HL7 FHIR IPS.
 - Geschlecht im Personenregister nach den amtlichen Werten der Codeliste aus XPersonenstand, mit dem neuen Wert „im Register ohne Geschlechtseintrag“. Das Feld ist sensibel und geht nur mit Freigabe hinaus.
 - Haustiere: Jedes Tier hat ein Feld „Chipnummer“.
+- Medikation: Die laufende Medikation steht in einer eigenen Rubrik als Liste mit Medikament, Stärke und Zeitpunkt. Eine eingetragene Stärke steht im Export nach HL7 FHIR IPS. Die Lese-App zeigt die Medikation als eigene Karte direkt nach „Im Notfall“.
+- Patientenkurzakte: Die Suche findet „Patientenkurzakte“ als Anlass; ein Feldtreffer springt direkt zum Feld. Beim Herausgeben nennt die Patientenkurzakte die Angaben zur Identität (Name, Geburtsdatum), zeigt, was nicht dabei ist, und bietet an, es doch mitzugeben.
 - Dokumente: „Dokument hinzufügen“ bietet die Wege und „An Prüfung erinnern“ im Rhythmus jedes Jahr, alle 3 oder alle 10 Jahre. Die Dokumentliste zeigt Symbol, Kurzangaben und Kacheln; zwischen den Dokumenten führt eine eigene Navigation.
 - Übergabe: Eine Freigabe lässt sich zurücknehmen, solange die Stelle sie noch nicht abgerufen hat.
 - Vorlagen: Vorlagen stehen nach Anlass geordnet, darin nach Herausgeber; jeder Anlass hat eine eigene Zwischenüberschrift.
+- Über-Seite: Ein neuer Abschnitt „Nachweise“ nennt als ersten Eintrag das xShare Industry Label in Silber.
 - Lese-App: Eine geöffnete Antwort lässt sich als PDF sichern und als QR-Serie zeigen.
 - Studio: Eine eingegangene Antwort lässt sich als Datei (HL7 FHIR QuestionnaireResponse) und als PDF speichern und als QR zeigen. Module gehen als Antragsdatei an die Signierstelle, als Datei, PDF und QR-Code. Eine Anfrage, die nicht in einen QR-Code passt, erscheint als Serie „Teil i von n“, dazu gibt es einen Aushang als PDF.
 
@@ -57,6 +65,10 @@ signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie 
 - Pro: Der Bereich Betrieb ist in eigene Bereiche geteilt, mit einem Vertretungsplan samt Erreichbarkeit. Ein bestehendes Depot zeigt jede Angabe an ihrem neuen Ort.
 - Herkunft je Eintrag: Bei Allergien, Dauermedikation und Diagnosen trägt jeder Eintrag seine eigene Herkunft. Ein selbst ergänzter Eintrag neben eingelesenen bleibt als eigene Angabe erkennbar.
 - Gestaltung: Die Bereichsseite zeigt ihre Abschnitte mit Stand in der Seitenleiste. Am Rechner haben Knöpfe und Navigationszeilen ein festes, kompaktes Maß; am Handy bleibt jede Trefferfläche groß genug für den Finger. Auswahlfelder sehen aus wie Freitextfelder.
+- Fenster: Am Handy öffnet jedes Fenster als Blatt von unten.
+- Entfernen: Der Knopf „Entfernen“ in den Zeilen von Unterlagen, Mappe und Einträgen steht in Warnfarbe am rechten Zeilenrand. Fragt Vivodepot vor einem unumkehrbaren Entfernen nach, ist „Abbrechen“ dort der Hauptknopf.
+- Felder: Kästchen und Auswahlknöpfe tragen die Farbe des Erscheinungsbilds. Der Schalter „auch im Druck“ steht als eigene Zeile unter der Angabe. Am Handy trennt die Bereichsliste lange Wörter nach Silben.
+- Studio: Jeder Text des Studios kommt aus einem Sprachmodul.
 - Nachtmodus: Die Schrift ist etwas heller; die grauen Beispieltexte in leeren Feldern lesen sich dadurch gut. Leere Kästchen stehen auf der dunklen Feldfläche.
 - Texte: Überschriften, Beschriftungen, Feldfragen und Knöpfe sind sachlich und in gängigen Begriffen formuliert, auf Deutsch und Englisch. Wo „Werte“ eine Angabe meinte, steht jetzt „Daten“ oder „Angaben“.
 - Depot anlegen: Wer den Schritt mit dem Wiederherstellungs-Code verlässt, ohne den Code abzutippen, liest danach, dass noch kein Code eingerichtet ist und was das bei einem vergessenen Passwort heißt. Ein Passwort-Vorschlag enthält kein Wort zweimal.
@@ -70,6 +82,8 @@ signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie 
 - Pro zeigt Knöpfe nur für Vorsorge-Dokumente, die Pro enthält.
 - Die Lese-App zeigt das Personenregister einer englischen Datei auf Englisch.
 - Im Studio bricht ein langer Feldname um.
+- Ein Sichern ohne Eingabe ändert die Herkunft der Angaben nicht.
+- In der englischen Fassung tragen Dateinamen kein deutsches Wort mehr.
 
 ## [v1.0.1074] – 2026-11-27
 

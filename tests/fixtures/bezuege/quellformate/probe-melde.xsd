@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Erfundenes Schema im Aufbau eines XÖV-Baukastens; kein Auszug aus einem echten Standard. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:pm="urn:beispiel:probe-melde"
+            targetNamespace="urn:beispiel:probe-melde"
+            version="9.01"
+            elementFormDefault="qualified">
+   <xsd:annotation>
+      <xsd:appinfo>
+         <standard><nameKurz>ProbeMelde</nameKurz></standard>
+      </xsd:appinfo>
+   </xsd:annotation>
+   <xsd:complexType name="type.Person">
+      <xsd:annotation>
+         <xsd:documentation>Angaben zu einer Person.</xsd:documentation>
+      </xsd:annotation>
+      <xsd:sequence>
+         <xsd:element name="vornamen" type="xsd:string">
+            <xsd:annotation>
+               <xsd:documentation>Die Vornamen der Person.</xsd:documentation>
+            </xsd:annotation>
+         </xsd:element>
+         <xsd:element name="familienname" type="xsd:string" minOccurs="0"/>
+         <xsd:choice>
+            <xsd:element name="geburtsdatum" type="xsd:date"/>
+            <xsd:element name="geburtsdatumUnbekannt" type="xsd:boolean"/>
+         </xsd:choice>
+         <xsd:element name="anschrift" maxOccurs="unbounded">
+            <xsd:complexType>
+               <xsd:sequence>
+                  <xsd:element name="strasse" type="xsd:string"/>
+                  <xsd:element name="postleitzahl" type="xsd:string"/>
+               </xsd:sequence>
+            </xsd:complexType>
+         </xsd:element>
+         <xsd:element ref="pm:hinweis" minOccurs="0"/>
+      </xsd:sequence>
+   </xsd:complexType>
+   <xsd:complexType name="type.PersonMitNachweis">
+      <xsd:complexContent>
+         <xsd:extension base="pm:type.Person">
+            <xsd:sequence>
+               <xsd:element name="nachweis" type="xsd:string" minOccurs="0" maxOccurs="3"/>
+            </xsd:sequence>
+         </xsd:extension>
+      </xsd:complexContent>
+   </xsd:complexType>
+   <xsd:simpleType name="type.Familienstand">
+      <xsd:restriction base="xsd:token"/>
+   </xsd:simpleType>
+   <xsd:element name="hinweis" type="xsd:string"/>
+   <xsd:element name="meldung.0001">
+      <xsd:complexType>
+         <xsd:sequence>
+            <xsd:element name="person" type="pm:type.Person"/>
+         </xsd:sequence>
+      </xsd:complexType>
+   </xsd:element>
+</xsd:schema>

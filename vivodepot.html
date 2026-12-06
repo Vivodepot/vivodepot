@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <!--
-  Vivodepot — Fassung v1.0.1077. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
+  Vivodepot — Fassung v1.0.1078. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
   SPDX-License-Identifier: EUPL-1.2 AND LicenseRef-Vivodepot-Vorlagen
   Copyright (c) 2026 Vivodepot GmbH, Berlin.
 
@@ -36,7 +36,7 @@
      Header) könnte sie je durchsetzen. Bleibt stehen, falls künftig ein Header-setzender Weg
      dazukommt; s. tests/d43-etappe6-csp.test.js für die Probe, die das festhält. -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-D3MGvntbwj45UZIWTv+HrbdcgGH4oRgbdE+HCbxkpEw=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-RHzPusAXF3f5wlE7ivqVAI5fvPdWeTMxq/uMwXBYU4g=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-FGwHbX+PIiTRonVlVAvVMdKJXRbXIHDIsKwfwDAuN8k=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-rPv5v5rWPoUaj0SNydo35LrX/n7vTKmlxmtYpSiMW2I=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-i0cnaQ60zsiPcXdVPxVbdmqyWQY8Y3gSQrpirOryCKQ=' 'sha256-dtqFTp3KPvTqn6plFgKJEbTm8/RT1GsACS9qoxvD3mg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types default">
+      content="default-src 'none'; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-D3MGvntbwj45UZIWTv+HrbdcgGH4oRgbdE+HCbxkpEw=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-RHzPusAXF3f5wlE7ivqVAI5fvPdWeTMxq/uMwXBYU4g=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-brtemzc+rXUryPK7bqgNITOn77mLFHIL6vzRxHXt6+c=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-rPv5v5rWPoUaj0SNydo35LrX/n7vTKmlxmtYpSiMW2I=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-i0cnaQ60zsiPcXdVPxVbdmqyWQY8Y3gSQrpirOryCKQ=' 'sha256-dtqFTp3KPvTqn6plFgKJEbTm8/RT1GsACS9qoxvD3mg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -1166,7 +1166,7 @@ if (typeof document !== 'undefined' && erscheinungsbildAnwenden(ERSCHEINUNGSBILD
   .chip-liste { display: flex; }
   .chip-liste:empty { display: none; }
   .chip { display: inline-flex; }
-  .chip:has(.chip-angaben-feld) { display: flex; }
+  .chip:is(:has(.chip-angaben-feld), :has(.chip-angaben)) { display: flex; }
   .chip-angaben-feld { display: flex; }
   .chip-angaben-feld > label { display: flex; }
   .chip-eingabe-zeile { display: flex; }
@@ -3022,7 +3022,7 @@ const APP_VERSION = 1;
 // aus, zeigt der Fuß-Stempel den ALTEN Stand — der SW-Cache-Stale-Fehler wird in einer Sekunde
 // sichtbar (mehrfach am 12./13.07. aufgetreten). Zusammen mit dem live gelesenen SW-Cache-Namen
 // beantwortet der Stempel: welche Bytes sind geladen (SCHALEN_STAND) und was hält der SW (SW-Cache).
-const SCHALEN_STAND = 'v1077';   // ⚠ mit sw.js CACHE gemeinsam hochzählen — v1077 (Zug zug-folge-v1076b-l4-2026-12-02, Signierzug): Medikation als eigene Rubrik, drei Wege an der Quelle für jedes Exportformat, Weg zur Patientenkurzakte, Fenster am Handy als Blatt von unten, Studio-Oberfläche aus dem Textsatz-Modul, Dateinamen aus dem Sprachmodul, Entfernen in Warnfarbe. Vorige: v1076 (Zug zug-c-folge-l4-2026-11-26, nach v1075 auf dem Kanon): Weg der Patientenkurzakte bietet die Pflichtangaben zum Anhaken an, leere Kästchen im Nachtmodus dunkel, Release-Notes. Vorige: v1075 (Zug zug-c-folge-l4-2026-11-26): Launch-Zug — Gestaltung (Zeichen der Unterdepots, Paket-Zeichen), Ausgabe-Module nennen ihren Standard, Chipnummer je Tier, Lese-App zeigt das Stellen-Register, Lösch-Fenster mit Zurücknehmen, Stufe jeder Zuordnung im JSON-LD. Vorige: v1074 (Zug zug-b-folge-l4-2026-11-26): Gestaltung Schicht 1 nach dem Dummy (Feld getönt mit Rahmen ringsum, Gruppenüberschrift eine Stufe größer), Wagen tragen nur Quelltext. Vorige: v1073 (Zug zug-a-einstieg-l4-2026-11-24): Einstieg — eigenes Passwort als Standard und sechs Wörter als Angebot, sechs Wörter ohne Trenner, Hinweise zur Schreibweise, Meldungen nennen, was fehlt, Meldungen und Sätze auf dem ersten Weg, Formatvorlagen Schicht 3. Vorige: v1072 (Zug zug-p3-l4-2026-11-19): Launch-Zug — Assistent als Anlass-Seite, Posteingang, Sterbefall nach XPersonenstand mit Antwort als PDF, Fach nur lesend, Sitzung bleibt nach Fehlversuch, Service Worker legt nur die App-Schale ab, Versionssatz je Herkunft, Vorsorge-Titel folgen der Sprache, Pro-Startschirm. Vorige: v1071 (Zug zug-pruefwerk-v1071-l4-2026-11-20): Prüfwerk ohne Änderung an der Oberfläche (Annahme-Wächter, Annahme-Zusatz, Deckel-Vorlauf, Klon-Fix und Übertrag mit Air-Beleg im Release, Prüfen nach Fahren). Vorige: v1070 (Zug zug-p2-l4-2026-11-19): Foto nur am Kreis oben in Identität, Öffnen-Schirm nennt die Fassung und bietet ein neues Depot an, Fingerabdrücke der ausgelieferten v1069. Vorige: v1069 (Zug zug-p1-l4-2026-11-18): Studio-Seite „Vorlage gesichert“ mit Wegen als Listenzeilen, Import nennt beim Einhängen und Betreten eines Sub-Depots den Grund, Geburtsurkunde nach XPersonenstand einlesen, Beziehungsliste auf Englisch, Suche findet Felder über ihren Namen, Release-Notes v1069.
+const SCHALEN_STAND = 'v1078';   // ⚠ mit sw.js CACHE gemeinsam hochzählen — v1078 (Zug zug-folge-v1078-l4-2026-12-03, Signierzug): Suchwörter der Situationen aus dem Textsatz der Sprache, vCard 4.0 und iCalendar für Formatmodule, Feldregister aus den Abbildungstabellen des Kerns, Medikations-Angaben als Feldregister-Kennungen, kein Name aus Object.prototype als Schlüssel im Zuschnitt und im Katalog. Vorige: v1077 (Zug zug-folge-v1076b-l4-2026-12-02, Signierzug): Medikation als eigene Rubrik, drei Wege an der Quelle für jedes Exportformat, Weg zur Patientenkurzakte, Fenster am Handy als Blatt von unten, Studio-Oberfläche aus dem Textsatz-Modul, Dateinamen aus dem Sprachmodul, Entfernen in Warnfarbe. Vorige: v1076 (Zug zug-c-folge-l4-2026-11-26, nach v1075 auf dem Kanon): Weg der Patientenkurzakte bietet die Pflichtangaben zum Anhaken an, leere Kästchen im Nachtmodus dunkel, Release-Notes. Vorige: v1075 (Zug zug-c-folge-l4-2026-11-26): Launch-Zug — Gestaltung (Zeichen der Unterdepots, Paket-Zeichen), Ausgabe-Module nennen ihren Standard, Chipnummer je Tier, Lese-App zeigt das Stellen-Register, Lösch-Fenster mit Zurücknehmen, Stufe jeder Zuordnung im JSON-LD. Vorige: v1074 (Zug zug-b-folge-l4-2026-11-26): Gestaltung Schicht 1 nach dem Dummy (Feld getönt mit Rahmen ringsum, Gruppenüberschrift eine Stufe größer), Wagen tragen nur Quelltext. Vorige: v1073 (Zug zug-a-einstieg-l4-2026-11-24): Einstieg — eigenes Passwort als Standard und sechs Wörter als Angebot, sechs Wörter ohne Trenner, Hinweise zur Schreibweise, Meldungen nennen, was fehlt, Meldungen und Sätze auf dem ersten Weg, Formatvorlagen Schicht 3. Vorige: v1072 (Zug zug-p3-l4-2026-11-19): Launch-Zug — Assistent als Anlass-Seite, Posteingang, Sterbefall nach XPersonenstand mit Antwort als PDF, Fach nur lesend, Sitzung bleibt nach Fehlversuch, Service Worker legt nur die App-Schale ab, Versionssatz je Herkunft, Vorsorge-Titel folgen der Sprache, Pro-Startschirm. Vorige: v1071 (Zug zug-pruefwerk-v1071-l4-2026-11-20): Prüfwerk ohne Änderung an der Oberfläche (Annahme-Wächter, Annahme-Zusatz, Deckel-Vorlauf, Klon-Fix und Übertrag mit Air-Beleg im Release, Prüfen nach Fahren). Vorige: v1070 (Zug zug-p2-l4-2026-11-19): Foto nur am Kreis oben in Identität, Öffnen-Schirm nennt die Fassung und bietet ein neues Depot an, Fingerabdrücke der ausgelieferten v1069. Vorige: v1069 (Zug zug-p1-l4-2026-11-18): Studio-Seite „Vorlage gesichert“ mit Wegen als Listenzeilen, Import nennt beim Einhängen und Betreten eines Sub-Depots den Grund, Geburtsurkunde nach XPersonenstand einlesen, Beziehungsliste auf Englisch, Suche findet Felder über ihren Namen, Release-Notes v1069.
 // Nach jedem Hochzählen die zwei Erzeuger mitlaufen lassen, sonst tragen ihre Dateien den alten Stand:
 // node tools/build-standzahlen.js schreibt STANDARDS.md, node tools/faktenbasis-erzeugen.js --ohne-suite
 // schreibt docs/faktenbasis.md. landung-vorbereiten fährt beide mit.
@@ -3138,7 +3138,7 @@ function heuteLokal(d = new Date()) {
 // Konstanten waren nie aneinander gebunden. Jetzt erzwungen: tests/build-datum-lockstep.test.js
 // vergleicht diese Zeile gegen die vorige Commit-Fassung und schlägt fehl, wenn SCHALEN_STAND
 // sich geändert hat, ohne dass BUILD_DATUM ebenfalls angefasst wurde. IMMER gemeinsam bumpen.
-const BUILD_DATUM = '2026-12-03';
+const BUILD_DATUM = '2026-12-06';
 // Schwelle (Tage), ab der der Versions-Hinweis erscheint. ~6 Monate.
 const VERSION_HINWEIS_SCHWELLE_TAGE = 183;
 // Als Datei geöffnet (file://) aktualisiert sich die Anwendung nie; der Öffnen-Schirm nennt die Fassung, ab dieser Schwelle als Hinweis.
@@ -3639,6 +3639,12 @@ const _STRINGS_EINGEBAUT = Object.create(null);
    tools/konstanten-lookup-pruefen.js, Probe tests/konstanten-lookup-eigen.test.js. */
 function _eigenerWert(map, schluessel) {
   return Object.prototype.hasOwnProperty.call(map, schluessel) ? map[schluessel] : undefined;
+}
+/* Ein Bereichs- oder Feldname als Schlüssel in Depotdaten: kein Name aus Object.prototype und nicht `prototype`. Sonst landete
+   ein Wert, den der Setter unter diesem Namen ablegt, im Prototyp aller Objekte oder an der Funktion Object
+   (LOGIKMODUL-ZIELBEREICH-PROTOTYP). */
+function _datenSchluesselErlaubt(n) {
+  return typeof n === 'string' && n !== '' && n !== 'prototype' && !(n in Object.prototype);
 }
 const ICONS = Object.freeze({
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
@@ -5202,21 +5208,23 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:040a4d7a87935f4f701059ca7cb7971bf835c95a56f98891e887a51159e7570c",
   "sha256:0653cd0736324cdebf10933e668c2d9b54e66b93f8ce8e7f690a9f36bbcf7d51",
   "sha256:0657cf8f07a60347f91e4bf900287092c945807333348c04d79ccf5b39521d68",
+  "sha256:0aece4f698a8893419d50c5920db78ee473590e37c2c9622d8b4d71c271cb470",
   "sha256:0f63c153805949dafd46a67c85fab10e35ec9737df887a10562b489e540f0ab7",
   "sha256:11450fc24077d602df67a5d3a75a95109708027507a9e135c632227835602675",
   "sha256:11e7e414ab7d30d359b95ad453bddcb92a5e771cbd74eba2c65190588984d9bd",
   "sha256:122b45f683f448ecf37773fb9bde8bc938767792f33d8ed801f20da76a9b51f2",
   "sha256:123853715fafa69a74b5b755b4581ce5319ea7245e2c8f94686ee04d5d427638",
-  "sha256:181ec8808cb460afe009d0cf686afd232cbac9299aec61ffa251e1b4cded8cb6",
+  "sha256:13cae85779159e6a5d5d79be9b243ef54de983c0b3a2d33d281de143c2c83987",
   "sha256:18974018a9224bc94d49532fbe82de9ce4b81eb5353a49c5031ff0bb3a90124b",
-  "sha256:197639f092baeb723ef946475a53b0c87bb7ef26a760e969c1d26ae8ebaccbe2",
   "sha256:1ae2de3658ce8cf27975c89f91961636247e6de007a072a5fee9fb72d673bdf1",
   "sha256:1c8d8e8c2194f7fa43ecec269f62a2cc244d5e8a99debc9e3680fc67e98909f7",
   "sha256:1e1163149e56b136ed7576bd238b883f2512acc61be2f7c9a807485f4140f8eb",
+  "sha256:278969b99eb5c7addccd3c6bf2e52fdf83fa933c0fee9f59b03bc03a542821ad",
   "sha256:29001bae2aae2a8da289920f405df17d40a4c19982ab26d307780d15097721f9",
   "sha256:2984e8638a1baaffe3f1bfdf4ab73f890ec958353f037124c29dc340686f8d24",
   "sha256:2ed1acce49b700471e62beddf17a7262e88b3ff73753f220f44af3d5739f26c6",
   "sha256:3960dffa66540a22223438375f128b4ded55d80f929ece1b0b2c8a3481260f60",
+  "sha256:42bbe4e2e23219a769c01e86e7d2f68aee7cf580687034f0512a9d83864540be",
   "sha256:4303c7f7531b07fad2499333527d16d938a409715b855ec588ccfdbc55ecb4d9",
   "sha256:4e86261aec15801e82968be6448c3e42df4886d549128056053efac0b72b83f6",
   "sha256:5159d5034025b359f9c82c35934b0d10f17afd56af6fe4e1962925323bc1ea48",
@@ -5226,36 +5234,33 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:615e3073e35e1bd8441e21bd3832dc74244d6acc503595d373eee51b3d839993",
   "sha256:63264d86f18f44e8e1a9fe4959c371d4b3e9d20eb9abc0ff5024726760a33254",
   "sha256:65fab98ef641249ddd3439fb74fbdc631bf07ebce6eb8e60ac2e41437b15347a",
-  "sha256:689f563de431c907769215eb068d346267c3660fb3ff68f83357e9c6f78cc0ff",
   "sha256:699d267ac67c028c614ff80c52562a8f409f99bdf9c0c1e743b2983ad2eaa018",
+  "sha256:69d1eb8c829592a402b10b3eb82fdb3a8250c2f766537e0056931e2ff68d8e42",
   "sha256:6b78ff5d1555363408b631466e13a5d0c60e1778871df75efaaae32b52ec4f6e",
   "sha256:6d53428dc0111a94415db83f7087477918efbf99555e141fbe445c6304bbef5f",
   "sha256:70d8b2765d51d42136e99e8317e7bede9066e360fae269f88004cd0b97bf8637",
   "sha256:7dbbcb60b76f18385e7dd9b463a6a058ffe3cdaf0d49af97be331259ea3438c1",
   "sha256:8211701bc1860c8baddf1258e90aa5e4e450e5adf15073df60c0188db4326055",
   "sha256:85e0090c189575c6832712f64e3935c31dfd11a625ece695884f4595442eb73e",
+  "sha256:8605f1cd24178980a9d121ee9be4662c9d164e8db277d38019e62cc315fe4f70",
   "sha256:89dfce37d07521635653ff6e7b4eec1768bf7b73fcb464199669d6b5c0e124ef",
-  "sha256:8af7ffc365aa949840f2fc3b680e2d915f5623f3e5c0fc789099d700b6b72fe5",
+  "sha256:8f115fa6f8720bc6614fa2551b88924bfe043836ea3ee6870532fd5fa4b2fb69",
   "sha256:917f17242c0465c6a99c166965a39bddbe950e801b34fc5eedd30ca885a81de2",
   "sha256:931fb0ee306fb15dfb2b6ed8e205325baf4a01e6a681dc03ff653f066dc40ff4",
-  "sha256:95ef7d9dc9a1040f014220b1cb315660439d5088f231551b451c782c2e4a5028",
   "sha256:9a01109354bbf33e180ddf0da88a573a0e31a091692f73ee7b6bdd2cc7f72a2b",
+  "sha256:9e9b1aea2df930b715f067ad18f2d84fad27954e59a5d6eaf9989d5a9c544131",
   "sha256:9f41faf3d8b167a407568436b1138d9e842081351786b13144e1935352293bc6",
   "sha256:9fdc71337a4862b354ff924626b2617193d1e1e2692599b8caecbadfba8bcdab",
   "sha256:a349e68d1d95c99b7f4d8813cc22470fb1d6716a8175ac5c8f7c0647966a6b54",
+  "sha256:a4fbede034f9b92d8f884471a4f9028de13389af1a4e6de24b8a2d325f150eb6",
   "sha256:a9c6651539e2c09511238c2b20fa61ff8d48aa90f51bdb638af78c268faab6f6",
   "sha256:aa5c5e876c719cdc4317e93d6cfc878774f263534fb7ecaa46b959406a0baecd",
   "sha256:abe2b745a67daf1f9665f537464d86a3e4fd5fbf636c3ba3e1ce8772f652be23",
-  "sha256:acb95bbe698bf73ad99447a4e951f2ca7bc7c9123b2b09360537c9c763b46d6d",
-  "sha256:aff45da8a394ad63aaeaa878e7d1b72389e8e044864b2c7d415aedcf1e136e58",
   "sha256:b06e3470d914a61ae2847948560339881532154eaf2593e3a4b8ce4e2cc7485a",
   "sha256:baa7cf789d7d6dc3fc09dd7728181176a890ff3dcf4c392a6a3479c6fe02044a",
   "sha256:be63ca2cbeb63a93556c5bfee3e07dc87f7068ffe6b3cf71ce0e6f67e68e6e75",
   "sha256:bfbb67a5111852fc975c1f7f8c06814d010d96dabda98a58d3d584201b25f3ce",
-  "sha256:c0edf3d59a818d92a798bf20824330d4f4f61428fa81b4f3d2ba1e8dd4218f73",
   "sha256:c16044fa33506aa5d41dc1d855b5261b525b70ea9c0624892e4ce5ce3fb207c8",
-  "sha256:c53851d37ca5d9d8144560d1e6868a6961c8c1ba78885fae031678f1f1dbe532",
-  "sha256:c9d458745015a6d58f8c214940c91d21ed3aae00c2602689989e9e9d52ae3bd0",
   "sha256:ca6fc2a30e185ec26cee9b01c12d0a9db4c8467edccf9434c9ba38367f389e1b",
   "sha256:cb8b8da4abaa8dca4639eb06fbc6533f1b5ed620fa941ad28ce88e9ea5147761",
   "sha256:ceb89d099b169a98f797046a5622056acde936288a26742d7f68c9760b193622",
@@ -5267,22 +5272,28 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:d7a68817d662721a1dee9989c27265436951b51af9037302f75df2d19dd3ade8",
   "sha256:d943e94468368af384a1142841bde3f876474ff74006c5bcb70ce0d2d5b4d83b",
   "sha256:e2d9abd9cb64ebd06d4229f95ef711cb8a918ba9a97ee4a51e9700bb48efb353",
+  "sha256:e49b75f0b9a5cc693aad2d5b1fb8c64901f2f0296f6c848415add033c1a84664",
   "sha256:e4cec1026e6e9d26abdebc25f7e98144296e9bf13a5d28addd542748afea3890",
+  "sha256:e82555065819ee82d353abcd4b21ad50f4d775fc438d39dc5f2e996aaac28959",
   "sha256:ef532d5d13a05ce4855a35dccf4dd6ac36de966c4259840f5290cc97653e7b5a",
   "sha256:efef539478c1e53ba53550084284012c7eb76ac7d3a38848580960f07e47b7cc",
   "sha256:f0689a9e93a3ba0a3981744f3743af161e338e69478da508f6b5f4200d40c261",
-  "sha256:fa81c3bd662e0a0536ff86a383fc6957980b74525af7fe041d704b891d2f9912",
-  "sha256:fb089f89bbc7331406026f4e20f601848b21510d0b6fcc3df413c17c452585ee",
   "sha256:fd3e3ab4089c77e7ae3ade38e011418c8a11b1a1037aa4a578922841a7de6378",
-  "sha256:feb419a2bf7efa68348d922c4748978e5649c22d93888305b6d9139247a3e69b"
+  "sha256:feb419a2bf7efa68348d922c4748978e5649c22d93888305b6d9139247a3e69b",
+  "sha256:feb7474483490d872c4b1421b0001bab2c24a4048d9c54425ea1d5b1d20b5b98"
 ]);
 /* REZEPT-FINGERABDRUECKE-KERN:END */
 /* ABWERK-FRUEHERE-FASSUNGEN-KERN:BEGIN — generierter Bereich (Erzeuger der früher ausgelieferten Fassungen) */
 const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
+  "sha256:001e323730a40ce06821c15005b6291d4f25dba12d517e569597898837188635",
+  "sha256:00a96eb9aaf4ed6298e138a2aee949a78318fe167ab511099c7d47df923408b9",
   "sha256:00e7c312a58f24e5b7fd26c8ef8ac30278acef6aea64f47671c21eb1367e4f81",
   "sha256:012e3e3a23dfeb26cccbfe40b82f7c2cc233fff2489e1860fd862b3cb42c92be",
+  "sha256:0340060ac161dc0b82642762c7de9e40815468e4833f9fb1fe9adbe30461bfd3",
+  "sha256:040a4d7a87935f4f701059ca7cb7971bf835c95a56f98891e887a51159e7570c",
   "sha256:042e8398cbfe4e2b1e2365f498f799c41718d5d98d24e05d2b0d1f7f1fd8ccd2",
   "sha256:05c687b2713c3a0d01e7b18e7a1e3efdb8c7cf355b1bc7bb800013d6446b255f",
+  "sha256:0653cd0736324cdebf10933e668c2d9b54e66b93f8ce8e7f690a9f36bbcf7d51",
   "sha256:0657cf8f07a60347f91e4bf900287092c945807333348c04d79ccf5b39521d68",
   "sha256:07863b2944d284c9dbe6b8aca7fd5beb7aeb76e7783b8730a326439876917587",
   "sha256:0854de108702f55143e767e17b07713018d935e0eb389d4ede51363e3b69a735",
@@ -5297,7 +5308,11 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:0f01455aa7ca63e9cb44e0861ea466b9a1c6f1dee81fbc9d73cfbc958d0cdbb8",
   "sha256:0f63c153805949dafd46a67c85fab10e35ec9737df887a10562b489e540f0ab7",
   "sha256:10277e2dd1c9ae51cbc473c4dc496a3063b83cdfb24d4918da0a676f17ffe64c",
+  "sha256:11450fc24077d602df67a5d3a75a95109708027507a9e135c632227835602675",
+  "sha256:11e7e414ab7d30d359b95ad453bddcb92a5e771cbd74eba2c65190588984d9bd",
   "sha256:1228935368d4b2d7b2862c5d951700eaecea366520aa9f3f95444d155db7ccbd",
+  "sha256:122b45f683f448ecf37773fb9bde8bc938767792f33d8ed801f20da76a9b51f2",
+  "sha256:123853715fafa69a74b5b755b4581ce5319ea7245e2c8f94686ee04d5d427638",
   "sha256:1325be7201bda1e4b147a97157c3911c98d5463d92f9875a90c7cba80c18bdf7",
   "sha256:137d1ea64cf1e83780ae0656fc947cb6a96e36a8d3efaacfa2cd8a109bb9a468",
   "sha256:13ada522398456a8dfea783a3a7d5a2a4e0a50939084ba8e2752ca2ccb765231",
@@ -5306,13 +5321,18 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:14fb08e5f45aa7702b8ff205d63a81a786af24d09e4605ef63bbd186ad8f278d",
   "sha256:15c94ff2d02c6ddbce4d6d20a76fc06f7e961b8d274572dea23add6eec28e267",
   "sha256:162a578753c73fa46d7b3705c8f25d9a71a9736621e96b472af15108c9d91f3b",
+  "sha256:181ec8808cb460afe009d0cf686afd232cbac9299aec61ffa251e1b4cded8cb6",
+  "sha256:18974018a9224bc94d49532fbe82de9ce4b81eb5353a49c5031ff0bb3a90124b",
+  "sha256:197639f092baeb723ef946475a53b0c87bb7ef26a760e969c1d26ae8ebaccbe2",
   "sha256:1a0b18c37ce583b608790e55148334e2f2a324b3547e99a5fae7d7b210ee5f8c",
   "sha256:1ad49abb589a47188f7986fa0f3308ba7ecd706327edd0c19f623ad0a4bcce7d",
+  "sha256:1ae2de3658ce8cf27975c89f91961636247e6de007a072a5fee9fb72d673bdf1",
   "sha256:1c8d8e8c2194f7fa43ecec269f62a2cc244d5e8a99debc9e3680fc67e98909f7",
   "sha256:1cc70be29ecb51dd95125876a9d64bc552393278ec73a3b6001425e81c08c028",
   "sha256:1cdc32ee692baea74d883b7cf82c750255c6b5eaadb12a8be3b47bf493bc178c",
   "sha256:1d9c3382cba2779a79bd2d9ee1d0f73c7e0aa6ec9a5490f533bef757d7f4f298",
   "sha256:1dd621218f4bce47d4d862cee94ba9fcca13602ef554361edb42ee42662f8b67",
+  "sha256:1e1163149e56b136ed7576bd238b883f2512acc61be2f7c9a807485f4140f8eb",
   "sha256:21097d3de63f6675423c226be663762555c6ec52403a338754f5c2faeb653dbd",
   "sha256:21b9d470296dbbc6ea0e136889279af595835a43bd478c2e147b0cfcc66d5d9e",
   "sha256:2222f19e4ce272fdfe6034eb9eb88ca686f3b86817464abe19a4898d46c6b362",
@@ -5326,6 +5346,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:27ede9ca0b177c5844ff6f837ef2a4c440f84f6996ed8e63383ae56f197932ba",
   "sha256:28ec727bd7918acbf04fdbe6062937752058b5fbee18d0a7237d07b5fb53a083",
   "sha256:29001bae2aae2a8da289920f405df17d40a4c19982ab26d307780d15097721f9",
+  "sha256:2984e8638a1baaffe3f1bfdf4ab73f890ec958353f037124c29dc340686f8d24",
   "sha256:2b675ddc33ccc7c67d511e773b1e808877e84d9c3f516529eaf517dfa5caeae5",
   "sha256:2be22b9db400991a34e2544b192a105023d1f2ffbff360dbd78050684a3f9df5",
   "sha256:2ccf2a1812bde011b5e6456810d771cefd33f899ea736e06e749ec1e1e521762",
@@ -5367,6 +5388,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:41cbca8339f3b44cb50cebd9f84835835a48cfd457827be9fd30f7779b436d09",
   "sha256:421a8ffeba3cf7b72c553cd1c7406c18f00566f6f59fa93187953b2baba2445b",
   "sha256:4222f38226c7b78ffb6ce20db9dd31cefe2d971e462d95526e6015195a77092f",
+  "sha256:4303c7f7531b07fad2499333527d16d938a409715b855ec588ccfdbc55ecb4d9",
   "sha256:4308672df53e5658a326398cf18bdc0ee5c462e562232ff409074ce9f0df4a71",
   "sha256:4344fd54b019ca170bed4ee15d2a1c0d94e04b9e21ba3aecbfb4be99755745de",
   "sha256:434fb5d6198176873d30ffb32cf83722ba3be3e00152ba1159469cee2de11d07",
@@ -5387,6 +5409,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:4ddc762a9a37438be6bb5db7b17bc48c767605474bb90833fe0fd634d32019ef",
   "sha256:4e09a4a718c8f366875ced7888a2025d88bbb3188675320e46d070c8b1845812",
   "sha256:4e7c9b9c03e896932f8f76b41411f4a1d7d755aeaffb294da7d2cbf8b9be9619",
+  "sha256:4e86261aec15801e82968be6448c3e42df4886d549128056053efac0b72b83f6",
   "sha256:507c2e6d9e186bd29e076bc820c4547a52e82db9a135e50d6957b04c5f883af8",
   "sha256:5082a555adb20636dfd2e06984e641562077e02cd28eff66191873c1cfe64953",
   "sha256:5095ff48bdefa3c636cbebcb96eda1a6e5c918005a7586d7ed27b859766f2349",
@@ -5395,6 +5418,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:51ac013377f52f68aedb5f65a08e9ee9240769b82215b2d3a4bdbbb0bd82389c",
   "sha256:522489d5e11cc5b5c9c255f6af17cc15ad89c9b5c7bbcb45f07951a7ca9181ba",
   "sha256:525d92f3334b2cb544ee89d1a541c661dfda1411ad187e067fef42e2eaf1ee64",
+  "sha256:542daa801313b9e12f09fd38a60b3b951884d631963dc05c9c7e92cae4d7fa27",
   "sha256:553dfc2d2f9aeec50517b7a564a5fad2f0145af8590dddbc3797631aae2c683c",
   "sha256:55612457037aeb703fd5834ebf3b0ba53d5c071bcc52844770d85bf69933b5c7",
   "sha256:559b0e3cd79433762f093e14502e50d07cb0c9fc37fdc3a4d9adc5ff6347544b",
@@ -5405,20 +5429,26 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:5c5e7287af886961549d353866f38f7bfdf3e63367666b81a50e667d419653ce",
   "sha256:5c804d4d8514dd89a7bc00cdea8937b713c63f7742fbe54f59b2576695942643",
   "sha256:5c838fb9ba05d85aeca64aca811c1b7b70f2d25d8ab81aab5a0a06ce56fc4295",
+  "sha256:5e79e3d5dc4e0ebe91bafc760bc4bd72b3b14454e092c88205ce8286768e0f41",
   "sha256:5eee8766490e5169a3e2f3c6e6cb16b7c31ec53ad506468dc6abdc52fe1abd4c",
   "sha256:5fc0819b0f490239069822f30bb7d5b73133b32c96ed1495ba1483ac42297f4c",
   "sha256:606a8ae1b2aa33b890a31815a9fb78c17b1a401e791cf8c1b8a1a866b000030c",
   "sha256:614d2f48ed00ae14f2d1dc4a7ff85631fd2204a7b1157695a58e2a933aec831a",
+  "sha256:615e3073e35e1bd8441e21bd3832dc74244d6acc503595d373eee51b3d839993",
   "sha256:62959ce18036d421ccf96cdec0e639d897e35d6ecab7d019607f5c7a1c1323b4",
   "sha256:63264d86f18f44e8e1a9fe4959c371d4b3e9d20eb9abc0ff5024726760a33254",
   "sha256:64302c25f12f6dc823606ca6eb7d198422b139323c089c689c25e915c4e00d24",
   "sha256:645dd0c53ccf8aa3b8bff064236e112f989f6c16c1f34c263343a7747c48fc58",
   "sha256:64c87d3825b00e4f002c2a71945f8a5390cc19a40c97b9e91c38c4c4e9e9aee6",
+  "sha256:65fab98ef641249ddd3439fb74fbdc631bf07ebce6eb8e60ac2e41437b15347a",
   "sha256:67533c21c1d79f9a342f32a9e5372d8b951a6aa74f34579da136884991fb54d6",
   "sha256:67c770e14dc9c87d7c91af11b76287abd7e79fda70fa7df995a38e0e6f3d5d3b",
   "sha256:687b3f3b3aa5c32869aaba17e9f5a4418328d930e81ebdb9ce4a8770f8b5c359",
+  "sha256:689f563de431c907769215eb068d346267c3660fb3ff68f83357e9c6f78cc0ff",
+  "sha256:699d267ac67c028c614ff80c52562a8f409f99bdf9c0c1e743b2983ad2eaa018",
   "sha256:6a994aef0b01f9ffa9505063c698669cf85b6d8da8f0765c82001bfd9c0305e4",
   "sha256:6ad1ad1e829b7d87ad545f7b06d27ba03f6dac659a85644297e1cc4571f152d4",
+  "sha256:6b78ff5d1555363408b631466e13a5d0c60e1778871df75efaaae32b52ec4f6e",
   "sha256:6bbddc02bbde4b2914d4c8c3131ab26665b463e7761ee67db221a7730537327d",
   "sha256:6c00de2fdf1a7dee8db45a09374bbaabc5f6f9c7d05442a58b7053090aaceb54",
   "sha256:6d504e90e4bacef7605d2e4c0c783aaa083cb7a93e86cbe2639dad22ebc0bc48",
@@ -5453,6 +5483,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:7b79b98f9580e1db1582fa5d26ae10aaae25879357a0996f438b006f178d3098",
   "sha256:7c15098a81bca4b149daa2dadd053a6ecda6fac0d88de75fc9abd1f4eb470731",
   "sha256:7d69d04b0157f28833e9bc549ba7a5beedbef9c3dc19340b836c5388a974df08",
+  "sha256:7dbbcb60b76f18385e7dd9b463a6a058ffe3cdaf0d49af97be331259ea3438c1",
   "sha256:7dc44d53750c0d0ede205bcd34bac0bbe45533c6be1f3cd594df74ee04bd25e9",
   "sha256:7e85da5191dc2d99e668f229ef13ad181eaad63b5b0a51ad99d7d94db3d97529",
   "sha256:7f7035356f22a9265e7dd073a6b42fc0cefc9a96c646610987e02fe24aca7557",
@@ -5465,21 +5496,25 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:844ca961fa17295314eee71b0345e7808c0366b080fde492096d6a5503efe7de",
   "sha256:8459a51fcd3cb0f7c835c64ceb16f38cc545ccccc2bac06acbded793ff54fd97",
   "sha256:8459c1a9536e90f01348d53d857e87d7e857bc7ead98f06385f307cb21695767",
+  "sha256:85e0090c189575c6832712f64e3935c31dfd11a625ece695884f4595442eb73e",
   "sha256:86feb644057ea7d691222e9328b1640c53a4ed937bbf805f88c0f9b11d48df97",
   "sha256:87c411606241e5868cbe05647aa30dff616d334a6eab848dea9a211d39a1a80a",
   "sha256:89cbe769c77b40e5d419f852c5cfb7def4957198575253e4111ecdb25e3c33d2",
   "sha256:89dfce37d07521635653ff6e7b4eec1768bf7b73fcb464199669d6b5c0e124ef",
   "sha256:8a1ab1002e62b09dcf8d40838c9c2e65bbbeb1493b6237ed739e74aa71122090",
   "sha256:8a28def9657f02c931fcf6e0636059f28579652a564a207861ace7c97b045692",
+  "sha256:8af7ffc365aa949840f2fc3b680e2d915f5623f3e5c0fc789099d700b6b72fe5",
   "sha256:8b1cef408d063d7336c45c1a78095454652c57cd267f021a8c6d73157ee4c7b5",
   "sha256:8caabec0ddc01851757675eb58c7a683ecc1c6c9551924ed0308b1ba45967b12",
   "sha256:8da29a666f938b9dd57afccf906d828c10269c59bdbb6008ccec41bb53f519fb",
   "sha256:8e80c14fcbafb85ab13257c92d2421e440d77b8df803cb230654423369b214f5",
   "sha256:915983a9a4da3077d9430ec5a9435806003fb0d6795f7dfa22a31e0551e4c7b5",
+  "sha256:917f17242c0465c6a99c166965a39bddbe950e801b34fc5eedd30ca885a81de2",
   "sha256:923f9e59ebcee0efaf47a3d2102efe8fa1b511d00ebf0f911307eca597741028",
   "sha256:926b4c6ef2268cc6091942a69e4ba89712ff06f7793238f75d4f1c014c6a9ca7",
   "sha256:92c3230ae93365ca353cd24c3bbdce01f4e572b6959466b05f2afc739c1ad044",
   "sha256:92caa79ec7ef2f429e56c1b0086e7222c54fcd340b721a8802b305effc96757b",
+  "sha256:931fb0ee306fb15dfb2b6ed8e205325baf4a01e6a681dc03ff653f066dc40ff4",
   "sha256:934772ec38dfc85199b0e35c49f6ad40387e1a748e79992f6fc6ed00c0886bbc",
   "sha256:93a82c788baff6c7139d3cd49a27a7494ad119378f5fecb5b2d0904af4936b30",
   "sha256:93dec6e67e486c5f8c057c3b35e773d42cbda04bf4a6b18ace664bf93e7c14cf",
@@ -5488,6 +5523,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:954bb3f50bbbd97e7a8dd61aac58ed92fdfcd94e44e07e7fd46338520c48ae5b",
   "sha256:9555d7dfe9266b3d9d0dc7db52ecb08de0ef3997635701676ddbe06e7e2a6384",
   "sha256:95ec50c9f948594082effa342c12f8c7053729bcfb110d78c6b4b7508cc70f4f",
+  "sha256:95ef7d9dc9a1040f014220b1cb315660439d5088f231551b451c782c2e4a5028",
   "sha256:95f9fd001c75c073b1c5ef63989987f3f988180bf5fab60d638ce3affa03a760",
   "sha256:964192867072e0765ef8852d66a3705d32fd93e80495892e8ade69f56e487233",
   "sha256:96753ae4cad7c8fc6fb9bc9c720a4f5d95c2d13b2883c972199a2dc0a7ff4ba8",
@@ -5507,6 +5543,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:9df10a37714293ae854b9bd4f9b9a0b147dc7235ed1a34ffca6c8d0f47cba8b7",
   "sha256:9ec1b079ddeb40ef42f4e8e3e33627a7b1bdc5e5d7b523f7e194728f2346970b",
   "sha256:9f41faf3d8b167a407568436b1138d9e842081351786b13144e1935352293bc6",
+  "sha256:9fdc71337a4862b354ff924626b2617193d1e1e2692599b8caecbadfba8bcdab",
   "sha256:a0024d9aaea0066ff63117b9bb749d64aec6dd9fc53551928189273aedaf592d",
   "sha256:a076ff45e5b4156e0b3f0e2fc1b0510ccd34cb3c4816e00f04373143da2a59de",
   "sha256:a108202f9a382da91c490f93049c79e8eecc61240691c39d358b6b65ad3bcafe",
@@ -5524,12 +5561,17 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:a9c6651539e2c09511238c2b20fa61ff8d48aa90f51bdb638af78c268faab6f6",
   "sha256:a9ddf60d9a96c995c7dcab80b8c6665f370bee393d8fe520d0c5f61ae95d9d62",
   "sha256:aa1b06a5ff8bb190465c1912508b5af5518aec11aabe76b95177338d1357d8ce",
+  "sha256:aa5c5e876c719cdc4317e93d6cfc878774f263534fb7ecaa46b959406a0baecd",
   "sha256:aaf892965e67be91f577b21df186e08bed4a45f43c71afca41dbdbb958cef857",
   "sha256:ab292947bc894cacfe2a96e06928310b7b2634ea69f084a00f55ddcb5cbd5cf2",
+  "sha256:abe2b745a67daf1f9665f537464d86a3e4fd5fbf636c3ba3e1ce8772f652be23",
   "sha256:ac14b1367100968c9eb2860889363de067c769b65e1d2520ec5477405223b84e",
+  "sha256:acb95bbe698bf73ad99447a4e951f2ca7bc7c9123b2b09360537c9c763b46d6d",
   "sha256:adf3f3de7da57b9a4f735002c03b4cc5b8ad17770a22300cb81f9222b3b9d8d6",
   "sha256:ae8feaaef9a97730b66b098c74df82e676288e3877707e07b87a92ab5935ecf0",
+  "sha256:aff45da8a394ad63aaeaa878e7d1b72389e8e044864b2c7d415aedcf1e136e58",
   "sha256:b04197f831258e1ba50d2c0e44da67f3a2eddd8934f6da49851689c8c67e2a67",
+  "sha256:b06e3470d914a61ae2847948560339881532154eaf2593e3a4b8ce4e2cc7485a",
   "sha256:b08586085d22ecdf3b18c95841655e1c3db526b7736a5665988f5e1aab7e2b83",
   "sha256:b0e18dbefcffe3e2499f4f12c0e24607eaa3c76eb61cb2fb917d574cd88ff436",
   "sha256:b1362ad8433c6f09e10f76a769612150fbe30dd3df4bbc15fb6e3b88a9fe5766",
@@ -5550,19 +5592,25 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:baa7cf789d7d6dc3fc09dd7728181176a890ff3dcf4c392a6a3479c6fe02044a",
   "sha256:bb30e5b39b8ab5c879a5c8809f9df0110e42806469e7b9caf80287cefa2fc052",
   "sha256:bdf413b1d19f5914cf38849bb2bd736d27ffac7b34758ed24eda32b5f351c641",
+  "sha256:be63ca2cbeb63a93556c5bfee3e07dc87f7068ffe6b3cf71ce0e6f67e68e6e75",
   "sha256:bece85cef62ff71ed2d874f0e71b1080052bd4c69022f2c707f99cf70507ee44",
   "sha256:bee68d072ef6765d7386e52213802f4f75469951c0cf9f7e990c0a09302f5c52",
+  "sha256:bfbb67a5111852fc975c1f7f8c06814d010d96dabda98a58d3d584201b25f3ce",
   "sha256:c00302bfe2638cbf65dd79f56822046de7910d6ba6647a5f5d2ba3c07f6edcf9",
+  "sha256:c0edf3d59a818d92a798bf20824330d4f4f61428fa81b4f3d2ba1e8dd4218f73",
   "sha256:c16044fa33506aa5d41dc1d855b5261b525b70ea9c0624892e4ce5ce3fb207c8",
   "sha256:c1ff60b317c8d82505776cce3a8cc954b379a1a187ae01d79d157b9a7b6efc71",
   "sha256:c2baef635b4a847b19b36105cd576fe8ebc1934aed27d4132644f72d601051c0",
+  "sha256:c53851d37ca5d9d8144560d1e6868a6961c8c1ba78885fae031678f1f1dbe532",
   "sha256:c65b1e49717830345ebc6f4d865e4e498e430cb2640b57093a5f9914626c4998",
   "sha256:c7480022eeaa10f9a0c9bfaa19d81132a8c7665f57759d858892027a859b5aed",
   "sha256:c7dd77dec5ba8bbd0eb0c9763c98b004976712e793ea7b64451a6b1ec6342c97",
   "sha256:c9a008c4699827452c1c5e395c0b38efd8db44bdc0657ea9283ec1493eb03baa",
   "sha256:c9cec5ef5844c6434399c4699fdac97c7c41501a692920f80f5092de20dbf454",
+  "sha256:c9d458745015a6d58f8c214940c91d21ed3aae00c2602689989e9e9d52ae3bd0",
   "sha256:c9f1cb98037bb14ff641a1c80f9cd03218da1edcb76ff8601ca76fe2a932c742",
   "sha256:ca218227b5450cc7c2e558c0464f9dacc8f7c280cbbf347dd50f0dd0e4663bb1",
+  "sha256:ca6fc2a30e185ec26cee9b01c12d0a9db4c8467edccf9434c9ba38367f389e1b",
   "sha256:cb8b8da4abaa8dca4639eb06fbc6533f1b5ed620fa941ad28ce88e9ea5147761",
   "sha256:cb91ac9f67ff925892c82e39e5fbf2dd939965200f8a1cfb3b5e813b84472827",
   "sha256:ccc8a8b91c01db6598737b18d1f9512e0ee410d0a141f25b4843fdeecb51b09b",
@@ -5575,10 +5623,16 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:cff28428329d491918eebef0323034a605c8cd8d1a017865d0bf327ac3494a7f",
   "sha256:d00dbad645e2a31f6caceef876dc191c6d106a51ee00e8461932eec085fb81d5",
   "sha256:d03c8abb578c20c2594035c757be8176f4193fe7a7d2d0d2820a0991dd350464",
+  "sha256:d2010ec157465f37ff4f5870843e5e4d8ce0311bf57e4f1ba30238d63ee6db56",
   "sha256:d20c9d373ac0f71f56f08cf5cd36179008b5c128a280b679bdd0d145d60d48ed",
+  "sha256:d255b188fe584b513dc956b953571e97e03ac27f33cb149ad09f80cf6a4d5f77",
+  "sha256:d3488839ef23a1d163b1a8227815b04d0b4e3686db38ff356d5dffc08deb2d93",
   "sha256:d3a54da88a433998dac72e38271fd88ef37b55e14296ebac949710e81a1378f2",
   "sha256:d42fa3924e205e777486ada3ee78c1671309b81ab64136ef961f962659f46baa",
+  "sha256:d52591fb1be0ede107461cb1af35641db9491a975c79a99db8139e5ad0d2ffce",
   "sha256:d53cd2e617e2b9cc963ee0dc0c8ca5026ca972bcaf242e89e8799419e9d41875",
+  "sha256:d7a68817d662721a1dee9989c27265436951b51af9037302f75df2d19dd3ade8",
+  "sha256:d943e94468368af384a1142841bde3f876474ff74006c5bcb70ce0d2d5b4d83b",
   "sha256:d98aaf825628de15b59a02d83b44720c25cbf2bfd9a238fa684c5a39f81bccd8",
   "sha256:d9fb94d3337cf033dee1b1076d0a700b690f9ac898e72b3e04970a19dd001ea6",
   "sha256:da32ed8bb6afc5de4b3062fb8af6b4793625f5c30a30c8c3ee511879e899ebb9",
@@ -5609,6 +5663,9 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:eda559dab476d53a6d18ef7b54b9266f2b096b58b3320484ea3e4012a6c689fa",
   "sha256:edd96c672d07e1f99890c7e8571133011330ee6a6d3b5084e1ea66a3a4363101",
   "sha256:eef7c6369adf6609257416b8e3214347656583aeec78dcd3221425803711cda2",
+  "sha256:ef532d5d13a05ce4855a35dccf4dd6ac36de966c4259840f5290cc97653e7b5a",
+  "sha256:efef539478c1e53ba53550084284012c7eb76ac7d3a38848580960f07e47b7cc",
+  "sha256:f0689a9e93a3ba0a3981744f3743af161e338e69478da508f6b5f4200d40c261",
   "sha256:f0aa343ddabb16159f31263cfe29e05b90429a9bc316b385e23e946f32fb6487",
   "sha256:f17f2bec7c6aa771c0c038ccf280c269096da99c131cb9f9c790d4df734ac08e",
   "sha256:f276021729c7c7c35778be8726ffb1ea7b48308914f4bdb0fa12794fe0d59a38",
@@ -5619,9 +5676,12 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:f83a315b153b8486359fbc28d0180ada8971e0404fe2f03e54d9b87b28c0e5ee",
   "sha256:f8423d7ca43890bb39f40ba7dad2a172810a9d459f6cd3b1bc63308439af2526",
   "sha256:fa2bd114de70a9963df8d8d22d9610312149b456364ae1b6aa77afbe4bbd992c",
+  "sha256:fa81c3bd662e0a0536ff86a383fc6957980b74525af7fe041d704b891d2f9912",
+  "sha256:fb089f89bbc7331406026f4e20f601848b21510d0b6fcc3df413c17c452585ee",
   "sha256:fb71b8b13f8508bc35f95e3b07d93771c04c34050e634a60d56a9cc584fb6e18",
   "sha256:fbef7f1831d1a8bb8a3a055c0b70df9d51e57c1e037244be54f395bea72c9ba8",
   "sha256:fc619b9c3df92a2e168013cd1ea4ccbe994ca8801f612add07b97a7b9b026b0c",
+  "sha256:fd3e3ab4089c77e7ae3ade38e011418c8a11b1a1037aa4a578922841a7de6378",
   "sha256:fd8e2bb79d28b80ed003ee6e944078a0efea2c7bec83c02adf6a9e5455169351",
   "sha256:feb419a2bf7efa68348d922c4748978e5649c22d93888305b6d9139247a3e69b",
   "sha256:ff155c8832dbdf8d2394862185fbf5199a5ba4c32dc990bfbd5a4c4415de0004",
@@ -5634,6 +5694,7 @@ const BEREICHSSTRUKTUREN_AUSGELIEFERT_KERN = new Set([
   "sha256:038a636bced43f6254b1eccc260fbb7c6d40f6fd8cb5e3b398afd19c65e8c8f1",
   "sha256:08b9cf4642aba033406c557341ed0f3753714e3eb5284c536eb76763a299a96a",
   "sha256:0b55383ddafd67affd77ee4dfbcae6cae13716c949fc81ede09134d7f57b18e9",
+  "sha256:0bd297b6869fa7d37e2458c29258daf05d66f825edb940da31dea9947f565343",
   "sha256:0d225e8004e4ca669277c0c904273a16944cdd7a5d4057a2452376545d74a2c5",
   "sha256:0d4b515181677a59031a55bd2e5f6d699a0f80af79cfa1b9eb44e0bcbc5c6c9d",
   "sha256:0e92b2b3a02500e9dc30590c4a7f1d97384184a15cbbcbdd45c706a900039f76",
@@ -5650,6 +5711,7 @@ const BEREICHSSTRUKTUREN_AUSGELIEFERT_KERN = new Set([
   "sha256:1e2b0a8893d719d3a10f93627f86030ae110edeb695addf50c4f0845401d0785",
   "sha256:1e4da3f1b27c698c6a4d7e3430b171ca6bf9be7c75bc9b89e16b92fe63e0e979",
   "sha256:20189963119beb6496fba2137a37ce3a5c51b02abc0f686907cfeaaf3663ca80",
+  "sha256:20a719f6d9dcb784074ffa1dc1737021cd391adfc54cc8c513a8a0a21501f836",
   "sha256:2b7d07cc4ab9bb82491afff70523d699b58b6c3551a9720c4262ff4127e8fd9b",
   "sha256:2c0251f4ee71ca276d7424195a8519646bc2b6105a8bf3069bdf167eaff9de5c",
   "sha256:2fec4bde9f3db0fb0acdc995379790ae38ca8acdd5aeb694c49d22c787c292de",
@@ -5696,6 +5758,7 @@ const BEREICHSSTRUKTUREN_AUSGELIEFERT_KERN = new Set([
   "sha256:6005bb829d4409a9a44c7ef53610a8dd27e7c0433c41dab467c288909606ccc6",
   "sha256:605454454a17accb657c96998c6830651a1da68f59bcd942449ffaf56be3c763",
   "sha256:609b42fda40cc254a71da0a25e48982bbafeade53a41631a901035d6a881d319",
+  "sha256:61c6e95ccd593f16913baf503f67398304268eacab14a2488117e8a61be4449c",
   "sha256:6290c3e5f2181ff335fb690cfa1c208955be73f3754bec1dbfe1ec258f0d194a",
   "sha256:6441bb2723e779d1243876240ae15e5fde23cf60218c66b2a52e9008a982e651",
   "sha256:64ad0b036bded583763b13f84d10c22c2b128e09b8d96b7ebd90ca34d1ffff12",
@@ -5788,6 +5851,7 @@ const BEREICHSSTRUKTUREN_AUSGELIEFERT_KERN = new Set([
   "sha256:ec7edd94e866ddd2f11b3d396f7f08af652c5809bebd3fb371d1babb1a5d3371",
   "sha256:ecc9c9d12a98440edd2ad374660285e11428d0e81da38370c6fd6928fe61ecc5",
   "sha256:ed23195038749ad40c2fac3c25c4e5fe81441bef8f9bbab32493d895b922035b",
+  "sha256:ed83fec97fd90153f94d196ccd1ed7ca9e8c335cae9fbdec3ec79c3643b2c022",
   "sha256:ef5bf1573d0c181392c337bc8c2710d4944f8c1d874f315ea8d3b3c49c2d7864",
   "sha256:f19053d1b0c4f24c847c89bdbdfc9707fd046bdfbbb181574aae55e1c723c9db",
   "sha256:f526845566d886c341de3b3930e17cb791a40621832688d7b30de5538670f8c9",
@@ -5795,6 +5859,7 @@ const BEREICHSSTRUKTUREN_AUSGELIEFERT_KERN = new Set([
   "sha256:f919b3c0936d34447964b88b1a591bd53f883f6fb835af736b76281d4efdea5f",
   "sha256:fae6cc8e18384679aa35f3e66eeede65c3f7a29ac1c9b790eb6a891cef87bc6f",
   "sha256:fd0cbd34d1be152d94efb79675464c8301bd67fb16387cf63b8352343663894b",
+  "sha256:fd79e2d6e73906b7e5e15d0d3a5de44d41902e73381ba2a168d03a5fc8f5d9c2",
   "sha256:fd9d56596013f9346b895283da32f79fba4df2689459147d70dd0a3c959303b0",
   "sha256:fec25ed175951c876ae3f54d52b8fa01752adc4b3114429426f0ca8d5cf70c82",
   "sha256:fef4521191dda8e0f99ac94bd6aeae31c76a61b3e392c1c495b45259a8d8972e",
@@ -5992,6 +6057,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:0694343e163450987bfccd9f045d7bf7ce0591968fc344561cff8f040302b1f7",
   "sha256:069478021fdbb9ba59fc1ad2ff3a6af2a2d38438d29328933bd41f85b240e1c2",
   "sha256:069f82e6b94cf5238949168a9ce6f27b7ce34db3ac5027b5b13ff9abdaf97ac1",
+  "sha256:06aba37917aef89035112242bd1b43b56e78ba78a0f4275350674922e54cae72",
   "sha256:06d84970e39545041ab401b8a81cba19bd4e8da61860f93cf0fcd0513cafaa3f",
   "sha256:06e29088aabc67484dd37e367160064c49167cdf42ac517a918e3b242fc17cd6",
   "sha256:06e8933f6df92a8ff092efc35b0cbbe8b50e6c210628a7b7cadd07acdb13c7e7",
@@ -6118,6 +6184,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:0b60a59d18ec666a9313641d4059099621723aaaf0a30d8efc89970ff44ac321",
   "sha256:0b6712d866ffd68c30ac581bd1db052a5d20532eb8e44edbd123e9c7ce3ac6ae",
   "sha256:0b6a073cd4158bb347d8f3c1780425b53855cfa64910847a040a4f3be4321115",
+  "sha256:0b7000a6f45a5e0bfa9e8c9cd4a1e7b49f44431a388483d2081904ec52050928",
   "sha256:0b7b1c3efb2b80035ba87ea985894cf9901b5af7bfcf56283657a8b16ee61189",
   "sha256:0b7f40690fe81b5368b1e43a12774973751c87d7253f6e2795947c7a6eaa123a",
   "sha256:0b80e045cb2e13cc2dd3d499313503c5c3661b35df00092808ce025e249e7014",
@@ -6245,6 +6312,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:0f94a8962691fe57b131bc638d741ffddc5bd31d2429b68aa77c8fb6c62e188d",
   "sha256:0fa1cb14c784f3aa1796331662c0e9635ce02bfb714d73164ece4adc9ef158f2",
   "sha256:0fae9faac25c870669d1d5324a191969f2f3f18ab3659a206a4b0e7b6469246d",
+  "sha256:0fb1b0e8835587d158b4cb206f854641575aa8403731ab3e38eb1437df313102",
   "sha256:0fb5dc3f2cf1beae97c3eebd8b7e4ec0915ff1d193e93fac0766cb07bccfa3a5",
   "sha256:0fb7f5b9ea5f83aeda01c02b96eff7e2759b67174b87e354fc04fd2aa8a282ee",
   "sha256:0fd44ce7c8bbf58ed0a070a1320851d9ecd2624f5ceb5bec9ea47fc4b21159eb",
@@ -6749,6 +6817,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:203ac264e0b4e4918bf3150d9ca2672d513fb735ddb04f907921d1844149be51",
   "sha256:2046a083e1393a067970902884883f02b762dd717afefecea0e0c70711073e83",
   "sha256:204f0d66c313b865ed83a6e5a76560437479f1c967dd326ff83147968479955e",
+  "sha256:2053f43663a1e56a64335f8a8097c59d9f99e5e634b6a4ca3724eb3c1f202e37",
   "sha256:206eedec946b6ad2542b16e99a13489d6778438d8bb392a245de93a0bebfd75a",
   "sha256:20863db85d14a90da5495cca03f7a8436cbeea0fdc5d28bbf7d922c511756d64",
   "sha256:208ea9ac053aa108a1f462c77b31f8c21aa848056375cd79238b819b93564019",
@@ -7351,6 +7420,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:358284218bb6b7a6f5c78fb0ca901574926e966db50b0c76b271255ca7cfe7d1",
   "sha256:358d308bf3f1f643a1de6137f48717ff1d13f74d46d9befd7f27fe9069956323",
   "sha256:359750926f974bc07b3e94ce46b158f9660943ff6342046cbe2058f2e294be31",
+  "sha256:35aec6264a0189f515fb601d76e09d93b87bd74c0935496ee0ee2005cea2aa78",
   "sha256:35c39f76279fca39c4b8d25a00eece554d7e0e6e525a161e102a449d2cc695c8",
   "sha256:35cacc5073239b60c50313796b372309809e8e31414ea941f54d2f5d0fe6dcad",
   "sha256:35def3e8ea40021ea8d7f3f0a3c4d8222a4a8ef1dc95035bd16259e2262f6161",
@@ -7437,6 +7507,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:389140937fc3da480c3616d39e4947870901cc40dba037b9cee124a3339add5b",
   "sha256:3895f400fda88af408491235c1810b951f1d4954463b15412f93ff10d4891bee",
   "sha256:38a4ca46ecbbab4ea54af0ba9af2e6c670140d06eb7216b4132315cbc7bdf19d",
+  "sha256:38a62d7fade79f10a07bb9596031c817bba86d5e8c7e3f1aad0f8219571cae25",
   "sha256:38b2f29ae7188eb75b0911d3ca04c2c594ffe1ebac7c33163e40a92ecd8e593c",
   "sha256:38bccca59eb1f6462f214b7430072bdfae19a9d15ce04cc4a4b12857b6510fe2",
   "sha256:38c3ec233339617473c7cb720cddf813da8b63a9674a53ebbd3778976b3989e2",
@@ -7547,6 +7618,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:3c09a9e2100dbbabcdd79771aa180a953c17677b40bf283c32eead039fe0798b",
   "sha256:3c0d36aa280a059b4b0429612674834735b6ebc3de64d8736f0b3a94ad5523f8",
   "sha256:3c10685737f54f50b97d98d3a35507df7f7cb4d359f3175d7bc69b22a467a784",
+  "sha256:3c1c1a6ccd7b8c6d71749f153c41e402dc5459494d178383f75cfbc40f1bd440",
   "sha256:3c31c4483132a0f39c96203cfff88df7c4ebfc1146cc6787c3b03a2a65c7223a",
   "sha256:3c53223ffc036313709e41b7242020b97e38cfd4186f7d22c72914f1dbf36efe",
   "sha256:3c5857d81727e387c7d2cbcc8954c710b2965364ab7ecea1197e6bfb1cc833dd",
@@ -7720,10 +7792,12 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:41d197b9a9b466ac2475d06a3469e06d018e410a64f1675c22b1b6bd43da12ea",
   "sha256:41d816559476f680bb40ccb4be3ef05394dd66d82f4175825f20e6d0184b4dea",
   "sha256:41e46d3ac45175f1d4167976d0f23481bdd45b25aa8c6bff8fd9c72e77f62854",
+  "sha256:41eec780a8c03aaac0fc6c497ee690ba761faf159d9e2eb6bb01a5213ecd2139",
   "sha256:4201844486f010fdb7762a6e984dc547c32513c7ab8a46d272ebd64d1fb3cfe8",
   "sha256:420409203da2ac9ef91dc4e98d0737fad6090388418eb83b972bee8735364025",
   "sha256:420d47f0990b02e2052c4470432c471439d970fc2a8e7ecd3eac047f1f2135b4",
   "sha256:4215461dfeb0d36f6dd0e04ab29c4b684e9a1d7da2d79bc5b59d860ec47eaf64",
+  "sha256:421c61bc0a6d3630c5991f2efc9301882c3440761e90ab978bd87bc0a35b52bb",
   "sha256:4226159941112d2adf2c3933187175e11ccc2e7c805f99aaa43ca5dcb7dd0a7a",
   "sha256:4247550e329a1247c4468156b82eecde5e287170606ee3e923e431ea51fe31b2",
   "sha256:4251ae7410182299cdbbcbc7391b567ebb314ae7e4fa4a784d78efb4a963d5fe",
@@ -7961,6 +8035,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:4ad1a8ec9573144dec79fc0ed5601e91b68b5a87267d4860c1d3ee4a76a0faef",
   "sha256:4adb8470cfeade3eb4c4684be92a0ee5daeecdf8d3a2d8760149f48eff458f68",
   "sha256:4adda45a7f208f62cd9e633e5825b6add84ae12b6a784d4a7363b0e406662001",
+  "sha256:4ae2f2f908efeb44e7cceae31406294d0c112a5d8a544feaa2750161d15613a4",
   "sha256:4aec12f750b46356b57bd9275f0433b8621a241e3c66d9143be32f39bec1ae9e",
   "sha256:4af62963538ab820fcdd0829cee54536ec983ac6572cb68d1e5518e104d41f2b",
   "sha256:4af77f8ce590a53492954480eda86d33810ba0360055d7e8407b09db370ea914",
@@ -8085,6 +8160,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:4eb962a013417fca3a7af6f13f24acd5ee964b91b57f00ea8566530a79cd7108",
   "sha256:4ebe0b4282091cf03dd7a2f3018222f0080692dd0bf57fee0b0447e53955076d",
   "sha256:4ec43a2f5e6ef70ddc2092e507179bd886a8433209fcca790dea0531d52992f0",
+  "sha256:4ece087cb57750799c917638fed2a6cac25369b7301d93a05406b8807186eae6",
   "sha256:4ed20c0767f36599b4dc8aef9a7c3c0cb2296c641b06309086b9d450abedebb1",
   "sha256:4ed3972708da0fd3e1a93aada9ad9f3f193e3699401e82f5f1a852c4a31b06a3",
   "sha256:4ee5e1a23ad9fd5852485cf60c7bab0d155ceef3bd5fb967412dd57217786cc4",
@@ -8140,6 +8216,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:50a851a1d0e63a1bd79d5ac665652981290bf5bd17548ef4915868061fc85a5b",
   "sha256:50aaef67e807a647a0b1f415aa311dbeb457c7c1967a23049a710add1838edc9",
   "sha256:50bcce5f1fbe09bdfb22f9f48cc13f65cd8b884e5b28214efd65bcaf66a0bf73",
+  "sha256:50c2101cfa5af43b923db8a9b00371a69d04ca64291e13b9b1341395d423bcee",
   "sha256:50c6c60cdc3bc75a26e58c156a616fecba0d9176140f072387c4202d915d6b61",
   "sha256:50c8af44d15d74eca59f4349096fa2475c48425e1e541cfad65aeb4781d491af",
   "sha256:50d99516cf6d088b6547c8ce7ccad661b47b7fb98cbb4d33c1377ae996c41adc",
@@ -8179,6 +8256,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:51b2abf14e1b298bbe2d9d63485ee1194ba522a9d096fee9e933dd71538b4492",
   "sha256:51b77f7e5007119542deab8419931fe1f43e693f8c206a6206e3990c3583922b",
   "sha256:51ba375673fd2efb7bea204d51f157ea0f33e8e97b1df7789313ff8674282215",
+  "sha256:51c6bfd04cb3d7db9f08b6ac355a46b91ba1259282eafffab6fa5a38c22daca9",
   "sha256:51c6e022e373d5c2221e61ab4d1806026b9f0967bc2ed8088a03dd6002366ac8",
   "sha256:51cc716395022d653a1a8827bb5009eb430aad07a3f8014b813e0fcc2a0ca017",
   "sha256:51dbfc735c4469748174545206e1632f128f45e942c2f601c76bef3344f30de2",
@@ -8235,6 +8313,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:5371ad59dd7fa08805a141b60e9ad69c98719f913c7f7082fea023b19c1325d8",
   "sha256:537985a3d90c82c332a8832e47712cfe1af0a3e573bf6ba0118957f64dad4228",
   "sha256:537b260b6347d8a9301e12befb5d81a6bdee3f3f673b9ec0175e451fb0aae286",
+  "sha256:537c85bafdea53bd5274c2a53199114ea96cc59cb3b6a11380182b5c38ba994a",
   "sha256:5394c55681be9b5bb64ab0a54a60c6730bdd9082cafe54511008fc94bd2bf89f",
   "sha256:539db4e60d06fd1980827a51550abbf5eed0a5a84cf1b9930fe13578591dc24a",
   "sha256:539e86dbdb76e97f736c992726ab58baf84c02d5b338fb0ad2877876cf71bfa4",
@@ -8251,6 +8330,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:53f7717262abba095902d8cff684875f2c2bcfeda0b4d6241618c0780ef60af4",
   "sha256:53faaf6efa99df0acaec2a6800459c27d8efd244ac9d53f9b7d40e2af8983229",
   "sha256:5402651b1793741c739c1e1b49ec0184f187b8a6aeb316367e5433a4ec4577b8",
+  "sha256:541381e111c541a6ec25b28c740317f52b7acb23002cecfa9cf75cf88333a70e",
   "sha256:54145795cb57f2d42e79d1710db99e31616768959def552a8448eb4ee13d2567",
   "sha256:541a8c9b74d2a0cda75ce82abc1fe1a330a0bf3c9afaf71be52fba4a6c2defe4",
   "sha256:542bffc3ef9f238f2d0da306ec74e850e16281d37f461a19fbe0b08cb3bcc505",
@@ -8533,6 +8613,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:5e6f9127caecdf89336ed065d597616ac4427102fc2bca6367a14c71ba06e16e",
   "sha256:5e70f681c5536df36a9947b52252eb34bff97e4c52b038dbd3c7c7392ccbde1b",
   "sha256:5e7701a39ed4ae24d6fbb3d97e8f052ed587b39b4f4cbe8ae77709133f781186",
+  "sha256:5e7d5a9bd335ea82700d402490aa4e4ac962dae2eb64cd450c54f5fa2fc619e8",
   "sha256:5e86416c55dc6910871852768e22737e336dda1364e7b0eb201f24abe38e78f9",
   "sha256:5e880eaa15927d78d73282dedad2a5d5a4629186812cc4204287bb306f20224c",
   "sha256:5e9353aaffb9ef2c30bcc1c0284173fba555eb34c8e119a3303181b08610e02d",
@@ -8804,6 +8885,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:67cf76c152550cae3587ac06d4d32f845c39a76b39897d46274ca90e1f3c0760",
   "sha256:67d526bda8c834d3ffe47e3aee253b47bfc35d4b72f023c273255fa1aa5019f4",
   "sha256:67d60f56e3981846fd58d87c5d57bb6ba81b9ce5a2d077b06a5c0fb3bbff3c09",
+  "sha256:67e2acabaae427882e28ffbd93be99e2f5b7b826a7184acb0226ac6aabb67780",
   "sha256:67e89d649c4a22e1534f599a639c0896df16fbb6390606e2e155b8e38185d617",
   "sha256:67f3ae2ec254d8703f105e2670f28d7560d1fa6fcce54bd07efd5ce314021838",
   "sha256:67feaf03abb24796a8f479c0fef35c1c666c16062cb06f8e8785e34593a733ec",
@@ -8857,6 +8939,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:69e9b007ffd5357cbe2450c95bf1d4381d1bccfa76ccbad47a90e6996940636c",
   "sha256:69ea408a90e9f688d544766a41a7b20a722c98e94f76df39c53c6e60c439eae1",
   "sha256:69fd5e82bd88dfaab2b693f50e060c5476927bd5bad9b8b6c44c19c51138a870",
+  "sha256:69fe77b7aab2f483c7fa82eb3490d601045900ff38edab85ea4215348b5f4cf7",
   "sha256:6a11568801e2fac0eadb7904953950205f893a4313a746cd7ce8cdd28fc2c549",
   "sha256:6a134b7586d7b7ea5c1a176ce14a682add941b64f9c6266168fc7eaccd3fdddd",
   "sha256:6a19ea0759a94030e297a66c79cd8d88b08c48c233e5c8aac6986ca3cdc4cb64",
@@ -9475,6 +9558,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:80a146018512c63108a12aa7737b0504917b2d3239e08b075546e89ffd1d6e58",
   "sha256:80bee7c92d3a5b0eaeb2b34d989922f25678b504e4f376b27c4bdfd336c29d66",
   "sha256:80c25f80e2b6aa8652c16799ecd0795d5d85a3c1069e0e7dfaee5e1820811455",
+  "sha256:80c7b7baed905b87265c40cff1c1f00e856497d812111f565582a94d6dcb880a",
   "sha256:80ebc6c647b45d7c7b5b71179ac7136d455395ac2e6fe030f02fcc42ee53c6c3",
   "sha256:80ec08373614570d85c942e30030319e8d2ed15fed4d6332afe7c40f7a3f3e9c",
   "sha256:80ec11b3f63fa957c35bcc07d6e301c0e4b4a788aca8b5b6b78fd1fcf5b74be8",
@@ -9716,6 +9800,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:87b694d7fc1961d573cb4e852d1ab779367038c2b38fd7b12fb4cb0fdc48ce8b",
   "sha256:87c1be1392b7a223cd9c51b6de36f9655ee9135179da84495bf511e7f489a214",
   "sha256:87c7ace7fd256a1ae0c7aef2cdf6f1a4b1467217a4db294b75365917a8397304",
+  "sha256:87c91bc02a9bf6d2951ad59723e56f0701e7eb0b7a8b3134dcdedca571dfbb35",
   "sha256:87d67cf59c01835793d17cf3c27a18e30bba41bcc972f4e86ea6c83b9e4ae732",
   "sha256:87f87be62491f60b1afbcf6fc3e9292ce84fd02ab37fc400c5521fe94a96b7ed",
   "sha256:87ff2dd05b7ff926f514f46cf83587c8ac8deb7e3f80c61d7aa5aaf4d64bb427",
@@ -10476,6 +10561,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:a2583b8d19ea62b1e295e1576c05ba21c443b252c28dd2c9f7992946f44de561",
   "sha256:a26ba6caff375d06841ec737fa8b7124fec4912d247903de79365f76b59d41d9",
   "sha256:a26bd823934eb5218af768d751a231501e078e04dd33d4d7611ad501c98c3d94",
+  "sha256:a2719a49c28c18b6aa1737a08021710e9168a9dd6eb8a1974e123840c95b3d44",
   "sha256:a27ae2645f0c4ab2c9ced8e9e8de5733d078378e1929f297beaff67288635a8e",
   "sha256:a282134c9240703ff7a4ddacdf24d0a347e761188efb37ffb4456ea925ef953c",
   "sha256:a283fa9e25441af244a04f8dc20101d95e193695a4ba1ba43324844eda16ed06",
@@ -10763,6 +10849,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:ac253c52046d892d6566b8ee987e0c76b79a106ecf298843f17c0785109d1e47",
   "sha256:ac28f6c6b1182b6d6ee7460ebf1b182c8a1ab2ba3bbfa28f5d96e64e88033cb1",
   "sha256:ac2fe9fea952017139d00f79fd72bbac321fd1be14d8af5b201a33bdd88b4823",
+  "sha256:ac32dc0b7228d00c2f8df395b2f1a2a262ed35b7902265cb3fed99daadd53b39",
   "sha256:ac34b486a4da639317dc587182ffa80ebf4752886d9a016631756f7697b47a8a",
   "sha256:ac56979bf7dbe93f4a95620d9655f0c4663e6e937afd7e15f56002edefe0e7ea",
   "sha256:ac6557ecd1ec5ffff046e9049e7cd00cb0c153fc7b605ac42bc561f22a7f4f55",
@@ -11006,6 +11093,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:b3e36587a84d2b3dba014539feb00ab24fa8dfbeb3db5c65eb081019a58a6318",
   "sha256:b4054e8404c873399d57a099173f629731ef86bb75ff97a1ed30e6bb80b7c33c",
   "sha256:b40683ab82e176a25b9910cdcabc10a00b9020c3b84a18d39acb33b374b100c2",
+  "sha256:b40ab1668b109939f13d32beeeda94f83f04e4ffd18e6fcca6efb0961ecb6545",
   "sha256:b411f47d46d13ecb1cc744687b0242a87d9f5cdb0c5dfdaaff352f056d070bfb",
   "sha256:b41d7773459a091e29e141c04ee51470eb7b575a35cde813d3df812996decfab",
   "sha256:b41df72df46a48fee8c2e62763b3862e99063d27ad549eed97a9b1e8258b81af",
@@ -12019,6 +12107,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:d83f7c14650894af33fe82db6f5fb23f8da7cf01aee805fe3b83926c751ae846",
   "sha256:d87abc4610eba774648c3a510b149eeb3cd3829dd63c9fb1c484d6262f824b44",
   "sha256:d87eaa6ac6c4f58af5781195694e36dee44f6cadae62d423c3ef178b0eb85f24",
+  "sha256:d88c8efb778f76c8972759009a5bcc9f65620047b7988865a3662331c49fa07d",
   "sha256:d898aa6cb82439d43a15bc9cdad6e3604b137aea56802ed5250e714bdadf0893",
   "sha256:d8af6fecdeaf74997a0eb5f039e0da542f45f955ad871c95c295f2bf9ef25ea9",
   "sha256:d8b35c8dfd915463735b8e7e4fc06d90514e87cea33cdbf1928a3377d941d3a2",
@@ -12060,6 +12149,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:d9f91338106fd751e1c0a1382bddc09e44a8ef1674b50433f735edcb3582d09a",
   "sha256:d9f9f758f18694204bbd0d4ef27783a75a372bb27a9ee9e534924b647653cab4",
   "sha256:da0592e252138ce084297b849a2013848e049301553c1ed8bf2ab8ece56403dd",
+  "sha256:da130c72d49f4e90714ab315e71d4ac01c7e350ec523dd16c6629bc28b313a34",
   "sha256:da1cb156c1048caab199ae76fe34689bc74c63f01559ffaf6f90b1a6b27e55e4",
   "sha256:da22cacd71ce2a97a2e334dcf3039b4c0fbadedaf3bedea83ad2dcd33ec08cf2",
   "sha256:da2ffbbf7465feedba23c910ef64f9fe72e9ed6a1402adf334d4f6dd0a59f81e",
@@ -12430,6 +12520,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:e65a6e3f1d4162019aa3b3b4c4d6cfe43ea7b442a012e916ec28f14a53f6569d",
   "sha256:e664927535ce6db6dcdb0ebe417f75af0047e3e60e29fa9b29c372ce46d12be3",
   "sha256:e664b8c345cf672c0d765ca32efc6abee53680567ebfa035157b1d469ce4c2e6",
+  "sha256:e6656713ed8404ee410ee170b86e33ad50505fd3bf6644a57c219ca997c3130a",
   "sha256:e66756d59a0d3c62e0e3803dffe95b93a5f61868cd152f4fba55eadd3ac0dee2",
   "sha256:e6ae2da1882a49c71b7c3fc1b8031be38225e5a315c1ce8475535ab0eb616bed",
   "sha256:e6b61fc0eb3ec4713812668fa11035443be457eda0bfba266f7a9bceecca30bd",
@@ -12981,6 +13072,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:f94d5c4f3ecf25e70cd641dbf013b5cf4fa18be8bbb7fa23c61cd08b72205118",
   "sha256:f964270038c9c5034d0b05f416d7395ce2711e9826eb28ef7653c7353c290452",
   "sha256:f96d3c9ad739f1c56b1ed81cc6be326ccd72fc886947bbe6965c087a2625f8c1",
+  "sha256:f970cca01f075a4e51f98ff089202fe8ec3b5095ad97363361a8a678432c70d5",
   "sha256:f9869bed755d20d49efdf371c6db0452243b41a71030a36978b3064078d7d5ba",
   "sha256:f99003d6b670f8d9dc359260aec0fb5b6576f1f5d8cd90a541a45fce94f175fd",
   "sha256:f99394aa22e09d510509b02f2d4daf9702edd9f445859feaf2e656a45af8c207",
@@ -13057,6 +13149,7 @@ const BEREICHSTEXTE_AUSGELIEFERT_KERN = new Set([
   "sha256:fc07e185b334c62325d9c6f5c5618e36c3d6866e87b610ed5507d5ec91b4dfcc",
   "sha256:fc0976c7f143c97b6c5bf57a0da99fe8a0d19f45a852cb4f80dc69501e875a84",
   "sha256:fc13251a9d86254ff6fe9df1031cf144169a7d51ffb18d745e19f4c4e3044237",
+  "sha256:fc1a6e2ffa6d8fd590da0fa5ad69b184a1f4520ee0c4e0f7812cbc752efc0498",
   "sha256:fc1cc9bf314936761ab2c16f8a1878c11391e0b14c93fd104099d04f7f873b17",
   "sha256:fc2e442663ba91f8e096cdd5d2681a38883c4354f790b1ad965ef1ff20795a89",
   "sha256:fc563a051e9b6ce10b7b54d8969693084d36edbe13b6d2feef5ee9ffba336e81",
@@ -17701,8 +17794,9 @@ const WIZARD_MODUL_SCHLUESSEL = Object.freeze(['modulTyp', 'moduleVersion', 'her
   'sprache', 'appVersion', 'ungeprueft', 'eingelassenAm', 'anbieterId', 'anbieterIdGeprueft']);
 function _wizardZielAufloesbar(ziel) {
   if (!ziel || typeof ziel !== 'object') return false;
-  if (typeof ziel.situation === 'string' && SITUATION_BY_ID[ziel.situation]) return true;
-  if (typeof ziel.sektor === 'string' && SEKTOR_BY_ID[ziel.sektor]) return true;
+  // Nur eigene Einträge: SEKTOR_BY_ID/SITUATION_BY_ID entstehen aus Object.fromEntries, '__proto__' oder 'constructor' träfen sonst das Prototyp-Objekt.
+  if (typeof ziel.situation === 'string' && Object.prototype.hasOwnProperty.call(SITUATION_BY_ID, ziel.situation)) return true;
+  if (typeof ziel.sektor === 'string' && Object.prototype.hasOwnProperty.call(SEKTOR_BY_ID, ziel.sektor)) return true;
   return false;
 }
 /* C2-Nachtrag „Lücke 2" (07.09.2026) — GEMESSEN, nicht angenommen: ein Dritt-Modul-Wizard mit
@@ -19456,7 +19550,8 @@ function _sektorImKatalog(id) {
    WER DIESE FUNKTION FRAGT, FRAGT NACH DATEN. Wer nach der Anzeige fragt, ruft `bereicheAlle()`
    oder liest `SEKTOR_BY_ID` — das bleibt der Index der Anzeige und wird hier nicht ersetzt. */
 function _sektorAusKatalog(id) {
-  if (SEKTOR_BY_ID[id]) return SEKTOR_BY_ID[id];
+  if (!_datenSchluesselErlaubt(id)) return null;
+  if (_eigenerWert(SEKTOR_BY_ID, id)) return SEKTOR_BY_ID[id];
   if (Array.isArray(SEKTOREN)) {
     const s = SEKTOREN.find((x) => x && x.id === id);
     if (s) return s;
@@ -19526,6 +19621,17 @@ function logikModulPruefen(modul) {
     }
     if (def.typ === 'listenfeldAlleVerbunden' && !_unterfelderGueltig(def.unterfelder)) {
       verworfene.push({ schluessel: 'datenSchema.' + schluessel, grund: 'unterfelder' }); strukturFehler = true; eintragOk = false;
+    }
+    // Jeder Name, der beim Zurücklegen eines Datensatzes zum Schlüssel wird (Feld, Teile, Unterfeld, Unterfelder,
+    // Diskriminante), geht durch dieselbe Schlüsselprüfung wie der Bereich (LOGIKMODUL-ZIELBEREICH-PROTOTYP, Gegenlesung 05.12.).
+    if (eintragOk) {
+      const namen = [def.feld, def.unterfeld, def.diskriminante && def.diskriminante.feld]
+        .concat(Array.isArray(def.teile) ? def.teile.map((t) => t && t.feld) : [])
+        .concat(Array.isArray(def.unterfelder) ? def.unterfelder : [])
+        .filter((n) => n !== undefined && n !== null && n !== '');
+      if (namen.some((n) => !_datenSchluesselErlaubt(n))) {
+        verworfene.push({ schluessel: 'datenSchema.' + schluessel, grund: 'schluessel' }); strukturFehler = true; eintragOk = false;
+      }
     }
     // SENSIBEL-SCHRANKE (04.09.2026 — Nebenfund zur logikModul-vs-Konzept-
     // Messung). Bis hierhin prüfte kein Schritt, ob ein referenziertes Feld schema-seitig
@@ -20065,10 +20171,6 @@ function anlaesseAlle() {
     liste.splice(p, 0, k);
   }
   return liste;
-}
-function _suchbegriffeDerSituation(id) {
-  const s = SITUATION_BY_ID[id];
-  return (s && Array.isArray(s.suchbegriffe) && s.suchbegriffe.every((w) => typeof w === 'string')) ? s.suchbegriffe : [];
 }
 
 
@@ -26425,8 +26527,9 @@ function chipMitDosis(chip, eingabe) {
 }
 function chipDosisKnopfHTML(chip) {
   const hatDosis = !!(chip && typeof chip.dosis === 'string' && chip.dosis.trim());
-  return '<button type="button" class="btn-mini chip-dosis" data-chip-dosis="" aria-label="' + escapeAttr(STRINGS.chipDosis) + '">' +
-    escapeHTML(hatDosis ? STRINGS.chipDosis : STRINGS.chipDosisNeu) + '</button>';
+  const beschriftung = medikationAngabeText('dosis');
+  return '<button type="button" class="btn-mini chip-dosis" data-chip-dosis="" aria-label="' + escapeAttr(beschriftung) + '">' +
+    escapeHTML(hatDosis ? beschriftung : '+ ' + beschriftung) + '</button>';
 }
 /* Inhalt eines Chips am Bildschirm (06.10.2026, ICD-Anzeige; Befund ICD-TITEL-LIVE-VERAENDERT). Bei einer Liste mit
    herkunftPflicht steht ein codierter Chip nie mit einem ungekennzeichneten eigenen Text da: der Alltagsbegriff (amtliches
@@ -26439,9 +26542,9 @@ function chipDosisKnopfHTML(chip) {
 function codeChipInhaltHTML(liste, chip, angabenDefs) {
   // Die Stärke der Person (Schema 108) gehört zum Namen, am Bildschirm wie in PDF und QR (chipAusgabeZeile): „Ramipril 5 mg“.
   const staerke = _chipNichtImText(chip && chip.text, [_chipFeldText(chip, 'strength')])[0];
-  const dosis = chipAngabenAnzeige(chip);
+  const dosis = chipAngabenAnzeigeHTML(chip);
   const unter = chipUnterangabenAnzeige(chip, angabenDefs);
-  return _codeChipNameHTML(liste, chip) + (staerke ? escapeHTML(' ' + staerke) : '') + (dosis ? escapeHTML(' · ' + dosis) : '') + (unter ? escapeHTML(' · ' + unter) : '');
+  return _codeChipNameHTML(liste, chip) + (staerke ? escapeHTML(' ' + staerke) : '') + (dosis ? escapeHTML(' · ') + dosis : '') + (unter ? escapeHTML(' · ' + unter) : '');
 }
 /* Die Unterangaben am Bildschirm (02.12.2026): nur, was die Person gesetzt hat, mit den Beschriftungen aus dem Textsatz (chipAngaben[].label,
    optionen[].label). Eine Vorgabe des Ausgabemoduls erscheint hier nicht: Sie ist keine Angabe der Person. */
@@ -26493,6 +26596,21 @@ function chipAngabenKnopfHTML(chip, defs) {
    Verglichen wird der ganze Abschnitt: Die 1 aus „10 mg“ ist keine Dosis. Gehalten von tests/ips-medikation-dosierung.test.js. */
 // Chip-Schlüssel englisch (Namen im Depot); dosis trägt seinen Namen seit Schema 96.
 const CHIP_MEDIKATION_ANGABEN = Object.freeze(['dosis', 'instruction', 'reason', 'note']);
+/* Die Angaben im Feldregister (30.11.2026): Kennung `health.medicationOngoing/<name>`, nach dem Muster der Person
+   (PERSON_REGISTER_UNTERFELDER). Eine Abbildung, dauerhaft nach U2-ADR-409; der Chip behält seine Schlüssel, gespeichert wird
+   nichts anders. Quelle für den Feldkatalog. */
+const MEDIKATION_REGISTER_KENNUNG = 'health.medicationOngoing';
+const MEDIKATION_REGISTER_ANGABEN = Object.freeze({ dosis: 'dose', instruction: 'instruction', reason: 'reason', note: 'note' });
+/* Beschriftung (art 'label') und Hinweis (art 'hint') einer Angabe am Bildschirm, aus dem Textsatz unter `<MEDIKATION_REGISTER_KENNUNG>/<name>.<art>`.
+   Der Textsatz ist die einzige Quelle; fehlt die Kennung im Satz, steht sie selbst sichtbar da, wie beim STRINGS-Proxy. */
+function medikationAngabeText(angabe, art) {
+  const name = _eigenerWert(MEDIKATION_REGISTER_ANGABEN, angabe);
+  if (!name) throw new RangeError(String(angabe));   // eine Angabe ohne Kennung in MEDIKATION_REGISTER_ANGABEN
+  const kennung = MEDIKATION_REGISTER_KENNUNG + '/' + name + '.' + (art || 'label');
+  let text = null;
+  try { text = textLesen(kennung); } catch (_) { text = null; }
+  return text == null ? kennung : text;
+}
 /* Die Felder der Medikamentenliste (Schema 99), neben den Angaben oben: was der bundeseinheitliche Medikationsplan (Spezifikation 2.8,
    Element M: p, f, du; Element W: w, s), die Medikationsprofile der ePA und das europäische MPD gemeinsam führen. Jedes Feld ist Text der
    Person oder des eingelesenen Plans, gleichrangig; ein leeres Feld wird nicht angelegt. Am Bildschirm und in den Ausgaben erscheinen sie
@@ -26521,6 +26639,14 @@ function _chipNichtImText(text, werte) {
 }
 function chipAngabenAnzeige(chip) {
   return _chipNichtImText(chip && chip.text, CHIP_MEDIKATION_ANGABEN.map(f => _chipFeldText(chip, f))).join(' · ');
+}
+/* Dieselben Angaben am Bildschirm: derselbe Text wie chipAngabenAnzeige, je Angabe mit ihrer Beschriftung aus dem Textsatz (title). */
+function chipAngabenAnzeigeHTML(chip) {
+  const werte = CHIP_MEDIKATION_ANGABEN.map(f => [f, _chipFeldText(chip, f)]);
+  const zeigen = new Set(_chipNichtImText(chip && chip.text, werte.map(([, w]) => w)));
+  return werte.filter(([, w]) => w && zeigen.has(w))
+    .map(([f, w]) => '<span data-chip-angabe="' + escapeAttr(f) + '" title="' + escapeAttr(medikationAngabeText(f)) + '">' + escapeHTML(w) + '</span>')
+    .join(escapeHTML(' · '));
 }
 /* Die Zeile eines Medikaments für PDF, QR und Notfallkarte, aus den Einzelfeldern. Die Dosis gehört zur Angabe und steht in jeder lesbaren Ausgabe,
    auch aus einem fremden IPS; woher sie kommt, zeigt die Herkunft des Chips (U2-ADR-524, Nachtrag 30.11.). Gehalten von
@@ -27029,27 +27155,120 @@ function _fhirGeschlechtAmtlichWert(patient) {
   const code = e ? String(e.valueCoding.code || '') : '';
   return Object.keys(FHIR_GESCHLECHT_AMTLICH).find((w) => _eigenerWert(FHIR_GESCHLECHT_AMTLICH, w).code === code) || null;
 }
+/* Abbildungstabellen der Ausgabewege (FHIR_IPS_MAPPING, VCARD_MAPPING): welches Depotfeld an welches Ziel geht. Die Ausgabe
+   liest die Felder aus der Tabelle; aus derselben Tabelle entstehen die Zuordnungen des Feldregisters (tools/zuordnungen-aus-kern.js).
+   Je Zeile `register: [{ datensatz, ziel, grad, begruendung? }]`; `grad` nach SKOS: exakt, naeherung, eng (das Depotfeld ist enger
+   als das Ziel, etwa ein Teil davon), weit (das Depotfeld ist weiter als das Ziel). Ein Ziel `null` heißt: noch nicht zugeordnet.
+   Mehrere Zeilen mit demselben Ziel stehen in der Reihenfolge, in der die Ausgabe sie zusammensetzt; die erste ist die Zeile,
+   in die das Einlesen den Wert zurückschreibt. */
+function _abbildungZeile(tabelle, ziel, teil) {
+  return tabelle.find((z) => z.ziel === ziel && (teil === undefined || z.teil === teil)) || null;
+}
+function _abbildungFeld(tabelle, ziel, teil) { const z = _abbildungZeile(tabelle, ziel, teil); return z ? z.feld : undefined; }
+function _abbildungFelder(tabelle, ziel, teil) {
+  return tabelle.filter((z) => z.ziel === ziel && (teil === undefined || z.teil === teil)).map((z) => z.feld);
+}
+/* FHIR R4 / IPS (fhirIpsBundle, _fhirPatientAusIdentitaet, _fhirIpsFelder). `ziel` ist der R4-Elementpfad. Das Bündel bedient das
+   IPS-Profil. Für EHDS (ehds-eehrxf) gilt bis zum Durchführungsrechtsakt das HL7 Europe Patient Summary 1.0.0-ballot; das Ziel
+   nennt das Profil (`<Profil>#<Elementpfad>`). Die Anschrift führt das Profil nur als Ganzes, darum dort Patient.address.
+   Nicht in der Tabelle: die Vorsorge (_ipsVorsorgeEintraege, Listen mit Unterfeldern), die Abschnitte eines Anlasses
+   (_ipsAnlassSektionen) und die Unterangaben eines Eintrags (_ipsZuordnung, Tabelle im Modul).
+   Je Bereich ein Block; der Bereich steht einmal und wird jeder Zeile als `sektor` mitgegeben. */
+const FHIR_IPS_MAPPING = Object.freeze([
+  ...([
+    { feld: 'givenName', ziel: 'Patient.name.given', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.name.given', grad: 'exakt' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.name.given', grad: 'exakt' }] },
+    { feld: 'familyName', ziel: 'Patient.name.family', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.name.family', grad: 'naeherung' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.name.family', grad: 'naeherung' }] },
+    { feld: 'secondLastName', ziel: 'Patient.name.family', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.name.family', grad: 'eng' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.name.family', grad: 'eng' }] },
+    { feld: 'birthDate', ziel: 'Patient.birthDate', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.birthDate', grad: 'exakt' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.birthDate', grad: 'exakt' }] },
+    { feld: 'gender', ziel: 'Patient.gender', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.gender', grad: 'naeherung' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.gender', grad: 'naeherung' }] },
+    { feld: 'streetAddress', ziel: 'Patient.address.line', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.address.line', grad: 'naeherung' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.address', grad: 'eng' }] },
+    { feld: 'street', ziel: 'Patient.address.line', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.address.line', grad: 'eng' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.address', grad: 'eng' }] },
+    { feld: 'houseNumber', ziel: 'Patient.address.line', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.address.line', grad: 'eng' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.address', grad: 'eng' }] },
+    { feld: 'postalCode', ziel: 'Patient.address.postalCode', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.address.postalCode', grad: 'exakt' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.address', grad: 'eng' }] },
+    { feld: 'city', ziel: 'Patient.address.city', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.address.city', grad: 'exakt' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.address', grad: 'eng' }] },
+    { feld: 'postcodeCity', ziel: 'Patient.address.text', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.address.text', grad: 'eng' },
+      { datensatz: 'ehds-eehrxf', ziel: 'PatientEuEps#Patient.address', grad: 'eng' }] },
+  ].map((z) => ({ sektor: 'identity', ...z }))),
+  ...([
+    { feld: 'allergiesMedicationFoodOther', ziel: 'AllergyIntolerance.code', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'AllergyIntolerance.code', grad: 'exakt' },
+      { datensatz: 'ehds-eehrxf', ziel: 'AllergyIntoleranceOblEuEps#AllergyIntolerance.code', grad: 'exakt' }] },
+    { feld: 'medicationOngoing', ziel: 'MedicationStatement.medicationCodeableConcept', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'MedicationStatement.medicationCodeableConcept', grad: 'naeherung' },
+      { datensatz: 'ehds-eehrxf', ziel: 'MedicationStatementEuEps#MedicationStatement.medicationCodeableConcept', grad: 'naeherung' }] },
+    { feld: 'chronicConditionsDiagnoses', ziel: 'Condition.code', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Condition.code', grad: 'exakt' },
+      { datensatz: 'ehds-eehrxf', ziel: 'ConditionOblEuEps#Condition.code', grad: 'exakt' }] },
+    { feld: 'operationsProcedures', ziel: 'Procedure.code', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Procedure.code', grad: 'exakt' },
+      { datensatz: 'ehds-eehrxf', ziel: 'ProcedureEuEps#Procedure.code', grad: 'exakt' }] },
+    { feld: 'implantsProsthesesPacemakers', ziel: 'Device.type', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Device.type', grad: 'weit' },
+      { datensatz: 'ehds-eehrxf', ziel: 'DeviceEuEps#Device.type', grad: 'weit' }] },
+    { feld: 'vaccinations', ziel: 'Immunization.vaccineCode', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Immunization.vaccineCode', grad: 'weit' },
+      { datensatz: 'ehds-eehrxf', ziel: 'ImmunizationOblEuEps#Immunization.vaccineCode', grad: 'weit' }] },
+    { feld: 'pregnancy', ziel: 'Observation.valueCodeableConcept', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Observation.valueCodeableConcept', grad: 'naeherung' },
+      { datensatz: 'ehds-eehrxf', ziel: 'ObservationPregnancyStatusEuEps#Observation.valueCodeableConcept', grad: 'naeherung' }] },
+    { feld: 'pregnancyEstimatedDueDate', ziel: 'Observation.valueDateTime', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Observation.valueDateTime', grad: 'exakt' },
+      { datensatz: 'ehds-eehrxf', ziel: 'ObservationPregnancyEddEuEps#Observation.valueDateTime', grad: 'exakt' }] },
+    { feld: 'wanderingRisk', ziel: 'Flag.code', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Flag.code', grad: 'naeherung' },
+      { datensatz: 'ehds-eehrxf', ziel: 'FlagAlertOblEuEps#Flag.code', grad: 'naeherung' }] },
+    { feld: 'wanderingRiskDetails', ziel: 'Flag.code.text', register: [
+      { datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Flag.code.text', grad: 'naeherung' },
+      { datensatz: 'ehds-eehrxf', ziel: 'FlagAlertOblEuEps#Flag.code', grad: 'eng' }] },
+  ].map((z) => ({ sektor: 'health', ...z }))),
+]);
+// Die klinischen Elemente, die das Einlesen (_fhirIpsFelder) als Chips zurückliest, in seiner Reihenfolge.
+const FHIR_IPS_GELESENE_ZIELE = Object.freeze(['AllergyIntolerance.code', 'MedicationStatement.medicationCodeableConcept', 'Condition.code']);
 function _fhirPatientAusIdentitaet(id, inklSensibel) {
+  const T = FHIR_IPS_MAPPING;
+  const vorname = _abbildungFeld(T, 'Patient.name.given'), familie = _abbildungFelder(T, 'Patient.name.family');
+  const geschlecht = _abbildungFeld(T, 'Patient.gender'), geburt = _abbildungFeld(T, 'Patient.birthDate');
   const patient = { resourceType: 'Patient', meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips'] } };
-  if (id.givenName || id.familyName || id.secondLastName) {
+  if (id[vorname] || familie.some((f) => id[f])) {
     const n = {};
-    const _family = [id.familyName, id.secondLastName].filter(Boolean).join(' ');
+    const _family = familie.map((f) => id[f]).filter(Boolean).join(' ');
     if (_family) n.family = _family;
-    if (id.givenName)  n.given  = [id.givenName];
+    if (id[vorname])  n.given  = [id[vorname]];
     patient.name = [n];
   }
   const gMap = { m: 'male', maennlich: 'male', w: 'female', weiblich: 'female', d: 'other', divers: 'other', x: 'other' };
   const identitaet = bereichMitRolle('ankerNameFelder');   // die Identität, über ihre Rolle gefunden
-  const geschlechtFrei = inklSensibel || (identitaet ? !feldIstSensibel(feldDefFuer(identitaet, 'gender'), identitaet) : false);   // ohne Identität zurückgehalten (fail-closed)
-  if (id.gender && geschlechtFrei) {
-    patient.gender = _eigenerWert(gMap, id.gender) || 'unknown';
-    const amtlich = patient.gender === 'other' ? _fhirGeschlechtAmtlichExt(id.gender === 'divers' ? 'd' : id.gender) : null;
+  const geschlechtFrei = inklSensibel || (identitaet ? !feldIstSensibel(feldDefFuer(identitaet, geschlecht), identitaet) : false);   // ohne Identität zurückgehalten (fail-closed)
+  if (id[geschlecht] && geschlechtFrei) {
+    patient.gender = _eigenerWert(gMap, id[geschlecht]) || 'unknown';
+    const amtlich = patient.gender === 'other' ? _fhirGeschlechtAmtlichExt(id[geschlecht] === 'divers' ? 'd' : id[geschlecht]) : null;
     if (amtlich) patient._gender = amtlich;
   }
   // CC-02: Jahresbereich mitgeprüft, nicht nur Format (Befund 13.07.: "0111-01-01" bestand die
   // alte Regex-Prüfung anstandslos und landete im IPS-Bundle). Unplausibel → birthDate bleibt leer,
   // depotHatGeburtsdatum() gatet den Export bereits vorher (IPS-Pflichtfeld fehlt dann sichtbar).
-  if (_datumPlausibel(id.birthDate || '', true, DATUM_JAHR_MIN_GEBURT)) patient.birthDate = id.birthDate;
+  if (_datumPlausibel(id[geburt] || '', true, DATUM_JAHR_MIN_GEBURT)) patient.birthDate = id[geburt];
   const _adr = _fhirAdresse(anschriftFuerAusgabe('identity', { sektoren: { identity: id } }));   // U2-ADR-467
   if (_adr) patient.address = [_adr];
   patient.text = _ipsNarrative(identitaetAnzeigename(id) || _ipsSatz('patient'));
@@ -27566,6 +27785,12 @@ function fhirIpsBundle(jetzt, opt) {
   // Die englischen Titel der Pflichtabschnitte je LOINC (Struktur des Bündels, wie die Codes).
   const _IPS_TITEL = { '48765-2': 'Allergies and Intolerances', '10160-0': 'Medication List', '11450-4': 'Problem List', '47519-4': 'History of Procedures', '46264-8': 'Medical Devices' };
   const { g, inklSensibel, anlass, ipsBereich, nichtImAnlass } = auszug;
+  // Die Depotfelder der Ressourcen aus FHIR_IPS_MAPPING; Sensibel-Tor, Chips und Sonderfälle bleiben hier.
+  const F = (ziel) => _abbildungFeld(FHIR_IPS_MAPPING, ziel);
+  const fAllergie = F('AllergyIntolerance.code'), fMedikation = F('MedicationStatement.medicationCodeableConcept'), fDiagnose = F('Condition.code');
+  const fEingriff = F('Procedure.code'), fGeraet = F('Device.type'), fImpfung = F('Immunization.vaccineCode');
+  const fSchwanger = F('Observation.valueCodeableConcept'), fTermin = F('Observation.valueDateTime'), fWeglauf = F('Flag.code'), fWeglaufText = F('Flag.code.text');
+  const kSektor = _abbildungZeile(FHIR_IPS_MAPPING, 'AllergyIntolerance.code').sektor;   // der Bereich der Zeilen (ausdrücklich keine)
   // Die Identität über ihre Rolle (ankerNameFelder); ohne diese Rolle geht keine Identitätsangabe hinaus, auch keine zurückgenommene.
   const idBereich = bereichMitRolle('ankerNameFelder');
   const id = (idBereich && data && data.sektoren && data.sektoren[idBereich]) || {};
@@ -27579,7 +27804,7 @@ function fhirIpsBundle(jetzt, opt) {
   // Patient (aus Identität) — EINE Stelle für den IPS-Export und den Verwahrungsnachweis (_fhirPatientAusIdentitaet).
   /* Mit Anlass trägt der Patient nur die Identitätsfelder des Anlasses, dazu Name und Geburtsdatum (IPS-Pflicht); sonst ginge die
      Anschrift mit, die der Anlass nicht gezeigt hat (Notfall-Ausgabe, Bedingung (a)). Probe: tests/notfall-ausgabe-drei-wege.test.js */
-  const idAnlass = anlass ? new Set(['givenName', 'familyName', 'secondLastName', 'birthDate'].concat(anlass.felder.filter((f) => f.bereich !== ipsBereich).map((f) => f.feld))) : null;
+  const idAnlass = anlass ? new Set(FHIR_IPS_MAPPING.filter((z) => z.ziel.startsWith('Patient.name.') || z.ziel === 'Patient.birthDate').map((z) => z.feld).concat(anlass.felder.filter((f) => f.bereich !== ipsBereich).map((f) => f.feld))) : null;
   /* ANLASS-AUSGABE-GIBT-NICHT-FREIGEGEBENES-MIT (HOCH, 30.11.2026): auch ohne Anlass folgt der Patient der Freigabe wie jedes
      Gesundheitsfeld oben — ein sensibles oder von der Person zurückgenommenes Identitätsfeld (`sensibelFeldSetzen(…, true)`) geht ohne
      Opt-in nicht hinaus; vorher ging die Anschrift immer mit. Probe: tests/notfall-ausgabe-drei-wege.test.js [IPS·Patient·Freigabe]. */
@@ -27629,11 +27854,11 @@ function fhirIpsBundle(jetzt, opt) {
     if (!e.codiert) return { text: e.anzeigeName };
     return { coding: [e].concat(e.weitereCodes || []).map(_ccCoding(e.anzeigeName)), text: e.anzeigeName };
   };
-  const allergieRefs = _codeEintraege(g.allergiesMedicationFoodOther, ipsBereich, 'allergiesMedicationFoodOther').map(e => lege({
+  const allergieRefs = _codeEintraege(g[fAllergie], ipsBereich, fAllergie).map(e => lege({
     resourceType: 'AllergyIntolerance',
     meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips'] },
-    ..._ipsZuordnung('allergiesMedicationFoodOther', e),
-    code: _cc(e), patient: { reference: patientRef }, text: _ipsNarrative(e.anzeigeName) }, 'allergiesMedicationFoodOther', e.chipId));
+    ..._ipsZuordnung(fAllergie, e),
+    code: _cc(e), patient: { reference: patientRef }, text: _ipsNarrative(e.anzeigeName) }, fAllergie, e.chipId));
   /* Der eine Baustein für die Angaben eines Medikaments: jede steht an ihrem Element, der Name des Medikaments trägt keine Dosis.
      Gehalten von tests/ips-medikation-bezeichnung.test.js, [Klasse]. */
   /* Medikamentenliste (Schema 99, Stärke Schema 108): Stärke, Darreichungsform, Wirkstoffe und Zeitraum gehen mit hinaus. Die Stärke der
@@ -27672,15 +27897,15 @@ function fhirIpsBundle(jetzt, opt) {
     };
   };
   // _medikationElemente legt eine gebrauchte Medication an, bevor lege das MedicationStatement einträgt (das Objekt entsteht vor dem Aufruf).
-  const medRefs = _codeEintraege(g.medicationOngoing, ipsBereich, 'medicationOngoing').map(e => lege({
+  const medRefs = _codeEintraege(g[fMedikation], ipsBereich, fMedikation).map(e => lege({
     resourceType: 'MedicationStatement', status: 'active',
     meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips'], ...(e.name ? { source: FHIR_QUELLE_EIGENER_PLAN } : {}) },
-    subject: { reference: patientRef }, ..._ipsZuordnung('medicationOngoing', e), ..._medikationElemente(e) }, 'medicationOngoing', e.chipId));
-  const condRefs = _codeEintraege(g.chronicConditionsDiagnoses, ipsBereich, 'chronicConditionsDiagnoses').map(e => lege({
+    subject: { reference: patientRef }, ..._ipsZuordnung(fMedikation, e), ..._medikationElemente(e) }, fMedikation, e.chipId));
+  const condRefs = _codeEintraege(g[fDiagnose], ipsBereich, fDiagnose).map(e => lege({
     resourceType: 'Condition',
     meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips'] },
-    ..._ipsZuordnung('chronicConditionsDiagnoses', e),
-    code: _cc(e), subject: { reference: patientRef }, text: _ipsNarrative(e.anzeigeName) }, 'chronicConditionsDiagnoses', e.chipId));
+    ..._ipsZuordnung(fDiagnose, e),
+    code: _cc(e), subject: { reference: patientRef }, text: _ipsNarrative(e.anzeigeName) }, fDiagnose, e.chipId));
 
   // eu-eps Pflicht-Sektion „History of Procedures" (LOINC 47519-4).
   // U2-ADR-104: `voroperationen` ist eine LISTE — ein `Procedure` JE EINTRAG.
@@ -27702,7 +27927,7 @@ function fhirIpsBundle(jetzt, opt) {
   // Die Absicht bleibt unverändert — es wird NICHTS geraten. Sie bekommt nur die Form, die das
   // Profil verlangt: das Element ist da, sein Wert ist ausdrücklich als unbekannt vermerkt.
   // Gegen den Validator belegt (Instanz C: 0 Fehler), mit drei Negativkontrollen.
-  const voroperationenZeilen = Array.isArray(g.operationsProcedures) ? g.operationsProcedures : [];
+  const voroperationenZeilen = Array.isArray(g[fEingriff]) ? g[fEingriff] : [];
   const procedureRefs = voroperationenZeilen.map((z) => {
     const eingriff = (z && typeof z.procedure === 'string') ? z.procedure.trim() : '';
     if (!eingriff) return null;
@@ -27718,7 +27943,7 @@ function fhirIpsBundle(jetzt, opt) {
     if (/^\d{4}$/.test(jahr)) res.performedDateTime = jahr;
     else if (jahr) res.performedString = jahr;
     else res._performedDateTime = _datenAbwesend();      // unbekannt — nicht geraten, nicht weggelassen
-    return lege(res, 'operationsProcedures');
+    return lege(res, fEingriff);
   }).filter(Boolean);
 
   /* eu-eps Pflicht-Sektion „Medical Devices" (LOINC 46264-8).
@@ -27736,7 +27961,7 @@ function fhirIpsBundle(jetzt, opt) {
      EIN Eintrag aus dem ganzen Freitext, KEIN Splitten — dieselbe Begründung wie früher bei
      `voroperationen`: die Trennung wäre geraten. Ist `implantate` leer, bleibt es beim
      `emptyReason`; dann stimmt die Aussage ja. `implantate` selbst bleibt unangetastet. */
-  const implantateText = (typeof g.implantsProsthesesPacemakers === 'string') ? g.implantsProsthesesPacemakers.trim() : '';
+  const implantateText = (typeof g[fGeraet] === 'string') ? g[fGeraet].trim() : '';
   const deviceRefs = [];
   if (implantateText) {
     const deviceRef = lege({
@@ -27754,7 +27979,7 @@ function fhirIpsBundle(jetzt, opt) {
       device: { reference: deviceRef },
       _timingDateTime: _datenAbwesend(),        // Pflichtelement, Wert unbekannt — nicht geraten
       text: _ipsNarrative(implantateText),
-    }, 'implantsProsthesesPacemakers'));
+    }, fGeraet));
   }
 
   /* IPS-Sektion „Immunizations" (LOINC 11369-6, Composition-uv-ips sectionImmunizations, 0..1). `vaccinations` ist ein
@@ -27764,7 +27989,7 @@ function fhirIpsBundle(jetzt, opt) {
      eingeschränkt; ein Datum steht im Freitext nicht sicher, also `_occurrenceDateTime` mit `dataAbsentReason: unknown`
      (wie timing[x] und performed[x] oben). Ohne Eintrag keine Sektion: sie ist im Profil freiwillig.
      Probe: tests/fhir-ips-impfungen.test.js. */
-  const impfText = (typeof g.vaccinations === 'string') ? g.vaccinations.trim() : '';
+  const impfText = (typeof g[fImpfung] === 'string') ? g[fImpfung].trim() : '';
   const impfRefs = impfText ? [lege({
     resourceType: 'Immunization',
     meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/Immunization-uv-ips'] },
@@ -27773,7 +27998,7 @@ function fhirIpsBundle(jetzt, opt) {
     patient: { reference: patientRef },
     _occurrenceDateTime: _datenAbwesend(),     // Pflichtelement, Wert unbekannt — nicht geraten
     text: _ipsNarrative(impfText),
-  }, 'vaccinations')] : [];   // feldId: Herkunft aus dem Stempel des Felds (eingelesen → Stelle als author)
+  }, fImpfung)] : [];   // feldId: Herkunft aus dem Stempel des Felds (eingelesen → Stelle als author)
 
   /* „Ausdrücklich keine" (12.08.2026) — IPS-Standardweg. Statt einer leeren Sektion
      mit `emptyReason: notasked` bekommt die Sektion GENAU EINEN Eintrag mit einem SNOMED-CT-
@@ -27793,7 +28018,7 @@ function fhirIpsBundle(jetzt, opt) {
      Semantik im neuen Gewand): der jeweilige `code`/`medicationCodeableConcept`/`type` trägt
      einen SNOMED-CT-Code aus dem `absent`-Ast der Pflicht-Valueset selbst, kein Sonder-System. */
   const SNOMED = 'http://snomed.info/sct';
-  if (!allergieRefs.length && !nichtImAnlass('allergiesMedicationFoodOther') && ausdruecklichKeineGesetzt('health', 'allergiesMedicationFoodOther')) {
+  if (!allergieRefs.length && !nichtImAnlass(fAllergie) && ausdruecklichKeineGesetzt(kSektor, fAllergie)) {
     allergieRefs.push(lege({
       resourceType: 'AllergyIntolerance',
       meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips'] },
@@ -27802,7 +28027,7 @@ function fhirIpsBundle(jetzt, opt) {
       code: { coding: [{ system: SNOMED, code: '716186003', display: 'No known allergy (situation)' }] },
       patient: { reference: patientRef }, text: _ipsNarrative(_ipsSatz('keineAllergien')) }));
   }
-  if (!medRefs.length && !nichtImAnlass('medicationOngoing') && ausdruecklichKeineGesetzt('health', 'medicationOngoing')) {
+  if (!medRefs.length && !nichtImAnlass(fMedikation) && ausdruecklichKeineGesetzt(kSektor, fMedikation)) {
     medRefs.push(lege({
       resourceType: 'MedicationStatement', status: 'active',
       meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips'] },
@@ -27810,7 +28035,7 @@ function fhirIpsBundle(jetzt, opt) {
       subject: { reference: patientRef }, effectiveDateTime: stamp,
       text: _ipsNarrative(_ipsSatz('keineMedikamente')) }));
   }
-  if (!condRefs.length && !nichtImAnlass('chronicConditionsDiagnoses') && ausdruecklichKeineGesetzt('health', 'chronicConditionsDiagnoses')) {
+  if (!condRefs.length && !nichtImAnlass(fDiagnose) && ausdruecklichKeineGesetzt(kSektor, fDiagnose)) {
     condRefs.push(lege({
       resourceType: 'Condition',
       meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips'] },
@@ -27818,7 +28043,7 @@ function fhirIpsBundle(jetzt, opt) {
       code: { coding: [{ system: SNOMED, code: '160245001', display: 'No current problems or disability (situation)' }] },
       subject: { reference: patientRef }, text: _ipsNarrative(_ipsSatz('keineDiagnosen')) }));
   }
-  if (!procedureRefs.length && !nichtImAnlass('operationsProcedures') && ausdruecklichKeineGesetzt('health', 'operationsProcedures')) {
+  if (!procedureRefs.length && !nichtImAnlass(fEingriff) && ausdruecklichKeineGesetzt(kSektor, fEingriff)) {
     procedureRefs.push(lege({
       resourceType: 'Procedure',
       meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/Procedure-uv-ips'] },
@@ -27828,7 +28053,7 @@ function fhirIpsBundle(jetzt, opt) {
       _performedDateTime: _datenAbwesend(),
       text: _ipsNarrative(_ipsSatz('keineEingriffe')) }));
   }
-  if (!deviceRefs.length && !nichtImAnlass('implantsProsthesesPacemakers') && ausdruecklichKeineGesetzt('health', 'implantsProsthesesPacemakers')) {
+  if (!deviceRefs.length && !nichtImAnlass(fGeraet) && ausdruecklichKeineGesetzt(kSektor, fGeraet)) {
     const keinDeviceRef = lege({
       resourceType: 'Device',
       meta: { profile: ['http://hl7.eu/fhir/eps/StructureDefinition/device-eu-eps'] },
@@ -27855,7 +28080,7 @@ function fhirIpsBundle(jetzt, opt) {
     return (e && e.quellBegriff) ? { system: 'http://loinc.org', code, display: e.quellBegriff } : { system: 'http://loinc.org', code };
   };
   const schwangerschaftRefs = [];
-  if (g.pregnancy === 'ja') {
+  if (g[fSchwanger] === 'ja') {
     const status = {
       resourceType: 'Observation', status: 'final',
       meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-status-uv-ips'] },
@@ -27864,7 +28089,7 @@ function fhirIpsBundle(jetzt, opt) {
       valueCodeableConcept: { coding: [{ system: SNOMED, code: '77386006', display: IPS_BEGRIFFE.snomed['77386006'] }, _loinc('LA15173-0')] },
       text: _ipsNarrative(_ipsSatz('schwangerschaftJa')),
     };
-    const termin = (typeof g.pregnancyEstimatedDueDate === 'string') ? g.pregnancyEstimatedDueDate.trim() : '';
+    const termin = (typeof g[fTermin] === 'string') ? g[fTermin].trim() : '';
     if (termin) {
       status.hasMember = [{ reference: lege({
         resourceType: 'Observation', status: 'final',
@@ -27877,8 +28102,8 @@ function fhirIpsBundle(jetzt, opt) {
     schwangerschaftRefs.push(lege(status));
   }
   const warnRefs = [];
-  if (g.wanderingRisk === 'ja') {
-    const umstaende = (typeof g.wanderingRiskDetails === 'string') ? g.wanderingRiskDetails.trim() : '';
+  if (g[fWeglauf] === 'ja') {
+    const umstaende = (typeof g[fWeglaufText] === 'string') ? g[fWeglaufText].trim() : '';
     warnRefs.push(lege({
       resourceType: 'Flag', status: 'active',
       meta: { profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/Flag-alert-uv-ips'] },
@@ -27891,8 +28116,8 @@ function fhirIpsBundle(jetzt, opt) {
   const vorsorgeRefs = _ipsVorsorgeEintraege(lege, patientRef, inklSensibel, anlass);
   const anlassSektionen = anlass ? _ipsAnlassSektionen(anlass, lege, patientRef, eintraege[0] && eintraege[0].resource, ipsBereich) : [];
 
-  const pflichtRefs = { allergiesMedicationFoodOther: allergieRefs, medicationOngoing: medRefs, chronicConditionsDiagnoses: condRefs,
-    operationsProcedures: procedureRefs, implantsProsthesesPacemakers: deviceRefs };
+  const pflichtRefs = { [fAllergie]: allergieRefs, [fMedikation]: medRefs, [fDiagnose]: condRefs,
+    [fEingriff]: procedureRefs, [fGeraet]: deviceRefs };
   const sektionen = [
     // Die Pflichtabschnitte aus IPS_PFLICHTSEKTIONEN, in deren Reihenfolge (dieselbe Liste liest ipsSektionenLeergrund).
     ...IPS_PFLICHTSEKTIONEN.map((p) => sektion(_IPS_TITEL[p.loinc], p.loinc, pflichtRefs[p.feldId], _ipsSatz(p.leer), _ipsSatz(p.ueberschrift), p.feldId)),
@@ -30394,7 +30619,7 @@ function notfallKontakteVcard() {
   if (!kontakte.length) return '';      // kein anrufbarer Kontakt → kein QR (graziös, wie früher leer)
   const fn = patient ? (STRINGS.notfallKontakteVcardTitel + ' · ' + patient) : STRINGS.notfallKontakteVcardTitel;
   const L = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + _vcardEscape(fn),
-    'N:' + _vcardEscape([ident.familyName, ident.secondLastName].filter(Boolean).join(' ')) + ';' + _vcardEscape(ident.givenName || '') + ';;;'];
+    'N:' + _vcardEscape(_abbildungFelder(VCARD_MAPPING, 'N', 'family-names').map((k) => ident[k]).filter(Boolean).join(' ')) + ';' + _vcardEscape(ident[_abbildungFeld(VCARD_MAPPING, 'N', 'given-names')] || '') + ';;;'];
   kontakte.forEach(function (k, i) {
     const g = 'item' + (i + 1);
     L.push(g + '.TEL;TYPE=CELL:' + _vcardEscape(k.tel));
@@ -30923,6 +31148,7 @@ function _liesSektorOptionswert(sektorId, feldId) {
 // über feldDefFuer aufgelösten Feld) — `m.sensibel` wird nicht mehr gelesen.
 function baueAusMapping(sektorId, mapping, optionen) {
   const sensibelOk = !!(optionen && optionen.sensibel);
+  const mitFilter = !(optionen && optionen.ohneWahrheitsFilter === true);   // Wahrheits-Filter, s. unten (U2-ADR-030 Nachtrag)
   const out = {};
   for (const m of mapping) {
     const def = feldDefFuer(sektorId, m.feld);
@@ -30938,7 +31164,7 @@ function baueAusMapping(sektorId, mapping, optionen) {
     if (optionen && optionen.nurKennungen && !optionen.nurKennungen.has(sektorId + '.' + m.feld)) continue;
     // Befund FIM-STAMMDATEN-SPRACHABHAENGIG: ein Maschinenformat (`sprachfrei`) bekommt bei einer Auswahl den Optionswert,
     // nicht die Beschriftung in der Sprache der Oberfläche.
-    const w = (optionen && optionen.sprachfrei && def && Array.isArray(def.optionen))
+    let w = (optionen && optionen.sprachfrei && def && Array.isArray(def.optionen))
       ? _liesSektorOptionswert(sektorId, m.feld) : _liesSektorWertText(sektorId, m.feld);
     if (w === undefined || w === '') continue;
     // U2-ADR-030 (Nachtrag) — Wahrheits-Filter: „selbstauskunft" ist die sichere Default-Wahrheit.
@@ -30948,10 +31174,32 @@ function baueAusMapping(sektorId, mapping, optionen) {
     // Der Filter gilt für Selbstauskunft-Exporte. Eine Antwort an eine Stelle, die die Person selbst freigibt, trägt die Angabe
     // so, wie sie im Depot steht, auch eine aus einem signierten Nachweis: der Aufruf wählt das ausdrücklich
     // (nur im Kern gesetzt, am Sterbefall-Kanal; Wächter in dessen Probe; U2-ADR-030 Nachtrag 20.11.2026).
-    if (!(optionen && optionen.ohneWahrheitsFilter === true)
+    if (mitFilter
       && typeof _feldVerifiziertStaemmig === 'function' && _feldVerifiziertStaemmig(sektorId, m.feld)) {
       if (optionen && Array.isArray(optionen._zurueck)) optionen._zurueck.push({ feld: m.feld, ziel: m.ziel });
       continue;
+    }
+    /* Wahrheits-Filter je Eintrag (05.12.2026): der Stempel oben ist der jüngste des Felds. Eine Liste oder Chip-Liste trägt je
+       Eintrag einen eigenen Stempel (`eintragId`, Herkunft je Chip); eine Zeile aus einem geprüften Nachweis bleibt draußen, auch
+       wenn nach ihr eine eigene kam. Gemeldet wird sie mit ihrer Kennung; die übrigen Einträge gehen hinaus, über denselben Weg. */
+    let rohGefiltert;
+    if (mitFilter) {
+      const roh = feldRohwert(sektorId, m.feld);
+      if (Array.isArray(roh)) {
+        const weg = [];
+        const bleib = roh.filter((r) => {
+          const id = r && typeof r === 'object' && typeof r.id === 'string' ? r.id : '';
+          if (!id || !_feldVerifiziertStaemmig(sektorId, m.feld, { eintragId: id })) return true;
+          weg.push(id);
+          return false;
+        });
+        if (weg.length) {
+          if (optionen && Array.isArray(optionen._zurueck)) for (const id of weg) optionen._zurueck.push({ feld: m.feld, ziel: m.ziel, eintragId: id });
+          if (!feldEingetragen(def, bleib)) continue;
+          rohGefiltert = bleib;
+          w = (optionen && optionen.sprachfrei && def && Array.isArray(def.optionen)) ? bleib.map(String) : feldWertText(def, bleib);
+        }
+      }
     }
     /* Verschachtelte Ziele (21.08.2026, Auftrag „Verschachtelte Exportziele"). Die Zeile stand
        vorher als `out[m.ziel] = …` — EINE flache Ebene, und damit konnte Vivodepot Verwaltungs-Stammdaten,
@@ -30965,7 +31213,7 @@ function baueAusMapping(sektorId, mapping, optionen) {
     // die Abbildung `undefined`, entfällt das Ziel (die Abbildung meldet selbst, was nicht übernommen wurde). NUR für diese
     // Zeilen: bei allen anderen bleibt ein `undefined` stehen, daran erkennt die Format-Ausgabe einen nicht abbildbaren
     // Rohwert und meldet ihn (`unabgebildetMelden`, U2-ADR-465).
-    const wert = m.ausRohwert ? m.transform(feldRohwert(sektorId, m.feld), optionen) : (m.transform ? m.transform(w) : w);
+    const wert = m.ausRohwert ? m.transform(rohGefiltert || feldRohwert(sektorId, m.feld), optionen) : (m.transform ? m.transform(w) : w);
     if (m.ausRohwert && wert === undefined) continue;
     _formatPfadSchreiben(out, m.ziel, wert);
   }
@@ -31039,33 +31287,36 @@ function geburtsortAusPid(v) {
 
 // Bereich 1 — Identität als SD-JWT-VC (vollständiger Muster-Fall, IETF/eIDAS-orientierte Claims).
 const VC_IDENTITAET_MAPPING = Object.freeze([
-  { feld: 'givenName',       ziel: 'given_name' },
+  { feld: 'givenName',       ziel: 'given_name', register: [{ ziel: 'given_name', grad: 'exakt' }] },
   // A460 (22.08.2026): `family_name` bleibt EIN String (die EUDI-PID-Rulebook-Form kennt keinen
   // zweiten Nachnamen-Claim) — trägt aber, wenn gesetzt, `nachname2` mit hinein, genau wie FHIR-
   // Patient.name.family, das Deckblatt und die Provenienz-Namen. `nachname2` bekommt bewusst
   // KEINE eigene Mapping-Zeile (sonst überschriebe eine zweite Zeile auf denselben Zielpfad die
   // erste, statt sie zu ergänzen) — der W-10-Grundlinie steht die bewusste Lücke.
   { feld: 'familyName',      ziel: 'family_name',
-    transform: (w) => [w, _liesSektorWertText('identity', 'secondLastName')].filter(Boolean).join(' ') },   // mit Tor (U2-ADR-102 §1)
+    transform: (w) => [w, _liesSektorWertText('identity', 'secondLastName')].filter(Boolean).join(' '),   // mit Tor (U2-ADR-102 §1)
+    register: [{ ziel: 'family_name', grad: 'exakt' }] },
   // A461 (22.08.2026): `birthdate` bleibt strikt beim vollen ISO-Datum — anders als `family_name`
   // ist es ein typisiertes Datums-Claim, kein freier Text; ein blosses Jahr wäre dort keine
   // Ergänzung, sondern ein ungültiger Wert. `geburtsjahr` bekommt darum bewusst KEINE Mapping-Zeile
   // (dieselbe Grenze wie beim FHIR-Export, s. `fhirIpsBundle`) — der W-10-Grundlinie steht die Lücke.
-  { feld: 'birthDate',  ziel: 'birthdate' },
-  { feld: 'birthName',   ziel: 'birth_family_name' },
+  { feld: 'birthDate',  ziel: 'birthdate', register: [{ ziel: 'birthdate', grad: 'exakt' }] },
+  { feld: 'birthName',   ziel: 'birth_family_name', register: [{ ziel: 'birth_family_name', grad: 'exakt' }] },
   /* Befund PID-BIRTHPLACE-STRUKTUR (04.10.2026, Wort 05.11.2026, Option B): das PID-Rulebook v1.7 §4.1 kennt den Geburtsort nur als
      Struktur `place_of_birth` (country, region, locality). Das Depot führt ihn als einen Freitext; aus ihm wird nicht geraten, ob er
      ein Ort, eine Region oder ein Land ist. Hinaus geht darum KEIN Geburtsort (bewusste Lücke wie Geschlecht und Profilfoto).
      Herein: `place_of_birth` eines echten Personen-Identifikationsnachweises wird gelesen (geburtsortAusPid), `birthplace` alter
      Vivodepot-Dateien weiter. Probe: die Geburtsort-Struktur-Probe in tests/. */
-  { feld: 'birthPlace',    ziel: 'place_of_birth', ausRohwert: true, transform: () => undefined, rueck: (v) => geburtsortAusPid(v) },
+  { feld: 'birthPlace',    ziel: 'place_of_birth', ausRohwert: true, transform: () => undefined, rueck: (v) => geburtsortAusPid(v),
+    register: [{ ziel: 'place_of_birth', grad: 'naeherung' }] },
   { feld: 'birthPlace',    ziel: 'birthplace',     ausRohwert: true, transform: () => undefined, rueck: (v) => (typeof v === 'string' ? v : '') },
   /* Staatsangehörigkeit Teil B (04.10.2026, Befund PID-NATIONALITIES-FREITEXT): vorher `transform: (v) => [v]` — aus dem Freitext
      „deutsch“ wurde `["deutsch"]`. Jetzt aus dem gespeicherten Code der Liste des Rechtsraum-Templates (`ausRohwert`, s.
      baueAusMapping), über `pidStaatsangehoerigkeiten`: nur geltende ISO-3166-1-Codes oder die Sonderwerte des Rulebooks, alle oder keine. */
   { feld: 'nationality', ziel: 'nationalities', ausRohwert: true,
     transform: (roh, optionen) => staatsangehoerigkeitFuerPid(roh, optionen),
-    rueck: (v) => staatsangehoerigkeitAusPid(v) },
+    rueck: (v) => staatsangehoerigkeitAusPid(v),
+    register: [{ ziel: 'nationalities', grad: 'eng' }] },
   // „Drei Nachzüge" (14.08.2026), Zug 3: gegen EUDI-ARF-PID-Rulebook geprüft
   // (eu-digital-identity-wallet/eudi-doc-attestation-rulebooks-catalog, Stand 14.08.2026) —
   // fünf eindeutige Gegenstücke, offizielle PID-Attributnamen. `geschlecht` (ISO/IEC 5218 kennt
@@ -31074,8 +31325,8 @@ const VC_IDENTITAET_MAPPING = Object.freeze([
   /* Befund PID-KONTAKT-CLAIMNAMEN (05.11.2026): die SD-JWT-VC-Kodierung des PID-Rulebooks 1.7 §4.1.1 nennt die Kontaktdaten
      `phone_number` und `email`; `mobile_phone_number`/`email_address` sind die Namen der älteren Fassung. Hinaus die neuen Namen,
      herein beide (alte Vivodepot-Dateien). Probe: die Geburtsort-Struktur-Probe in tests/, Klasse der Claim-Namen. */
-  { feld: 'telephone',           ziel: 'phone_number' },
-  { feld: 'email',               ziel: 'email' },
+  { feld: 'telephone',           ziel: 'phone_number', register: [{ ziel: 'phone_number', grad: 'weit' }] },
+  { feld: 'email',               ziel: 'email', register: [{ ziel: 'email', grad: 'exakt' }] },
   { feld: 'telephone',           ziel: 'mobile_phone_number', ausRohwert: true, transform: () => undefined, rueck: (v) => (typeof v === 'string' ? v : '') },
   { feld: 'email',               ziel: 'email_address',       ausRohwert: true, transform: () => undefined, rueck: (v) => (typeof v === 'string' ? v : '') },
   /* Schnitt Glied 3 (22.08.2026, A448, U2-ADR-161): `ausweis_nr`/`_ausgestellt`/`_gueltig` sind
@@ -31127,16 +31378,20 @@ const XOEV_VERWALTUNG_MAPPING = Object.freeze([
   // Schnitt Glied 3 (22.08.2026, A448, U2-ADR-161): `bundid_email`/`bundid_ort` sind mit diesem
   // Glied zu einer Liste (`bundid`, mehrwertig) geworden — weggelassen, nicht auf einen Eintrag
   // geraten, aus demselben Grund wie bei VC_IDENTITAET_MAPPING oben. Eigener Zug offen.
-  { feld: 'bundidVerificationLevel', ziel: 'verifizierungsstufe' },
+  { feld: 'bundidVerificationLevel', ziel: 'verifizierungsstufe',
+    register: [{ datensatz: 'fim-baukasten', ziel: 'F06006097', fassung: '0.2', name: 'FC-aI.iR.levelOfAssurance', grad: 'naeherung', codeliste: 'https://fimportal.de/api/v1/fields/F06006097/0.2', codes: { substanziell: '3', hoch: '4' }, ohneCode: 'wert' }] },
   // „Export-Lücken in drei Töpfe" (12.08.2026), Topf A — belegt gegen den FIM-
   // Kernkatalog (fimportal.de/api/v1/fields): bundid_status_frueher spiegelt bundid_status
   // (Baukasten-Feld F06006097, eIDAS-Vertrauensniveau); email_haupt/email2/proton_email
   // nutzen alle dasselbe harmonisierte E-Mail-Feld (F00000000071) — XDatenfelder erlaubt
   // mehrfache Instanzierung, daher drei eigene Zielschlüssel statt einer Kollision.
-  { feld: 'bundidVerificationLevelEarlier', ziel: 'verifizierungsstufeFrueher' },
-  { feld: 'protonMailEncryptedEmail', ziel: 'emailVerschluesselt' },
-  { feld: 'mainEmailAddress',  ziel: 'email' },   // sensibel:true am Feld selbst — W-13 greift unverändert über baueAusMapping
-  { feld: 'furtherEmailAddress', ziel: 'emailWeitere' },
+  { feld: 'bundidVerificationLevelEarlier', ziel: 'verifizierungsstufeFrueher' },   // ein Altfeld ohne heutiges Gegenstück trägt keinen Registerbezug (Probe zu Altfeld-Bezügen in tests/)
+  { feld: 'protonMailEncryptedEmail', ziel: 'emailVerschluesselt',
+    register: [{ datensatz: 'fim-baukasten', ziel: 'F00000000071', fassung: '1.6.0', name: 'E-Mail', grad: 'eng' }] },
+  { feld: 'mainEmailAddress',  ziel: 'email',
+    register: [{ datensatz: 'fim-baukasten', ziel: 'F00000000071', fassung: '1.6.0', name: 'E-Mail', grad: 'naeherung' }] },   // sensibel:true am Feld selbst — W-13 greift unverändert über baueAusMapping
+  { feld: 'furtherEmailAddress', ziel: 'emailWeitere',
+    register: [{ datensatz: 'fim-baukasten', ziel: 'F00000000071', fassung: '1.6.0', name: 'E-Mail', grad: 'naeherung' }] },
 ]);
 // Topf B, 12.08.2026 (dieselbe Recherche wie oben, FIM-Kernkatalog fimportal.de/api/v1/fields
 // per Volltextsuche geprüft, kein Treffer trotz mehrerer Suchbegriffe je Feld): pw_manager,
@@ -31173,8 +31428,12 @@ function xoevVerwaltung(optionen) {
 // Erzeugt aus bereiche/bezuege.json von tools/fim-bezuege-region.js --schreiben — nicht von Hand ändern (U2-ADR-456).
 const FIM_BEZUEGE_STAND = "2026-09-28";
 const FIM_BEZUEGE = Object.freeze([
+  Object.freeze({"kennung":"administration.bundidVerificationLevel","id":"F06006097","fassung":"0.2","freigabestatus":"2","fest":false,"grad":"naeherung","name":"FC-aI.iR.levelOfAssurance","codeliste":"https://fimportal.de/api/v1/fields/F06006097/0.2","codes":{"substanziell":"3","hoch":"4"},"ohneCode":"wert"}),
+  Object.freeze({"kennung":"administration.furtherEmailAddress","id":"F00000000071","fassung":"1.6.0","freigabestatus":"3","fest":false,"grad":"naeherung","name":"E-Mail"}),
+  Object.freeze({"kennung":"administration.mainEmailAddress","id":"F00000000071","fassung":"1.6.0","freigabestatus":"3","fest":false,"grad":"naeherung","name":"E-Mail"}),
   Object.freeze({"kennung":"administration.ongoingAdministrativeCases/start","id":"F00000702","fassung":"1.2","freigabestatus":"2","fest":false,"grad":"naeherung","name":"Datum der Antragstellung"}),
   Object.freeze({"kennung":"administration.ongoingAdministrativeCases/typeOfCase","id":"F00000589","fassung":"1.3","freigabestatus":"2","fest":false,"grad":"naeherung","name":"Transferleistung - Art"}),
+  Object.freeze({"kennung":"administration.protonMailEncryptedEmail","id":"F00000000071","fassung":"1.6.0","freigabestatus":"3","fest":false,"grad":"eng","name":"E-Mail"}),
   Object.freeze({"kennung":"education.grossMonthlyIncome","id":"F00000575","fassung":"1.4","freigabestatus":"2","fest":false,"grad":"naeherung","name":"Höhe der Einnahmen (Brutto)"}),
   Object.freeze({"kennung":"education.typeOfIncome","id":"F00000574","fassung":"1.3","freigabestatus":"2","fest":false,"grad":"naeherung","name":"Art der Einnahmen","codeliste":"urn:de:fim:codeliste:einnahmenartwohngeld_2020-10-08","codes":{"angestellt":"002","selbststaendig":"007","rente_pension":"001"},"mehrfach":true}),
   Object.freeze({"kennung":"education.typeOfIncome","id":"F00000697","fassung":"1.3","freigabestatus":"2","fest":false,"grad":"naeherung","name":"Erwerbsstatus","codeliste":"urn:de:fim:codeliste:erwerbsstatuswohngeld_2020-10-08","codes":{"angestellt":"001","selbststaendig":"002","rente_pension":"003","ausbildung_studium":"004","arbeitslos":"005"}}),
@@ -31237,8 +31496,10 @@ function _fimFelderMitBezug(optionen) {
     }
     const fimFeld = { id: z.id, fassung: z.fassung, freigabestatus: z.freigabestatus, fest: z.fest };
     if (z.name) fimFeld.name = z.name;
-    const eintrag = { kennung: z.kennung, wert: w, grad: z.grad, fimFeld };
-    if (z.codeliste) eintrag.codeliste = z.codeliste;
+    const ohneCode = (w && typeof w === 'object' && !Array.isArray(w) && 'ohneCode' in w);
+    const eintrag = { kennung: z.kennung, wert: ohneCode ? w.ohneCode : w, grad: z.grad, fimFeld };
+    if (ohneCode) eintrag.wertHerkunft = 'optionswert-ohne-code';   // kein Code der Liste für diesen Wert
+    else if (z.codeliste) eintrag.codeliste = z.codeliste;
     out.push(eintrag);
   }
   return out;
@@ -31262,7 +31523,9 @@ function _fimWertAlsCode(z, sektorId, feldId) {
     const c = Object.prototype.hasOwnProperty.call(z.codes, v) ? z.codes[v] : undefined;
     if (c !== undefined && !codes.includes(c)) codes.push(c);
   }
-  if (!codes.length) return undefined;
+  // `ohneCode: "wert"`: hat die Liste für den gewählten Wert keinen Code, geht der Optionswert selbst hinaus (ohne Codeliste,
+  // als solcher gekennzeichnet), statt dass die Angabe verschwindet. Der Optionswert ist sprachfrei, keine Beschriftung.
+  if (!codes.length) return (z.ohneCode === 'wert' && werte.length === 1) ? { ohneCode: werte[0] } : undefined;
   return z.mehrfach ? codes : codes[0];
 }
 // FIM-JSON (Föderales Informationsmanagement). `felder` trägt die Depot-Werte mit ihrem Baukasten-Bezug (U2-ADR-456);
@@ -31283,13 +31546,13 @@ function fimVerwaltung(optionen) {
 // Bereich 6 — Bildungsangaben der Person (Definition; früher als EDCI-orientiert beschrieben, s. oben). Einkommen ist
 // bewusst NICHT enthalten (gehört nicht zu Bildungsnachweisen und ist sensibel).
 const EDCI_BILDUNG_MAPPING = Object.freeze([
-  { feld: 'schoolLeavingQualification',  ziel: 'schoolQualification' },
-  { feld: 'school',     ziel: 'school' },
-  { feld: 'vocationalTraining',      ziel: 'vocationalQualification' },
-  { feld: 'universityDegreeType', ziel: 'academicQualification' },
+  { feld: 'schoolLeavingQualification',  ziel: 'schoolQualification', register: [{ ziel: 'elm:Qualification', grad: 'naeherung' }] },
+  { feld: 'school',     ziel: 'school', register: [{ ziel: 'elm:awardingBody', grad: 'naeherung' }] },
+  { feld: 'vocationalTraining',      ziel: 'vocationalQualification', register: [{ ziel: 'elm:Qualification', grad: 'naeherung' }] },
+  { feld: 'universityDegreeType', ziel: 'academicQualification', register: [{ ziel: 'elm:Qualification', grad: 'naeherung' }] },
   { feld: 'occupationRole',       ziel: 'occupation' },
   { feld: 'employer',     ziel: 'employer' },
-  { feld: 'qualifications', ziel: 'otherQualifications' },
+  { feld: 'qualifications', ziel: 'otherQualifications', register: [{ ziel: 'elm:Qualification', grad: 'naeherung' }] },
   { feld: 'volunteerWork',        ziel: 'voluntaryWork' },
   // „Export-Lücken in drei Töpfe" (12.08.2026), Topf A — belegt gegen die
   // ELM-Ontologie (european-commission-empl/European-Learning-Model, ELM.ttl): Jahr-Felder
@@ -31298,10 +31561,10 @@ const EDCI_BILDUNG_MAPPING = Object.freeze([
   // belegter struktureller Weg über elm:Organisation (elm:limitOrganisation nennt „employment
   // opportunity" explizit) — schwächerer Beleg als die anderen vier, hier trotzdem als Topf A
   // geführt, im Bericht als Nuance vermerkt.
-  { feld: 'schoolLeavingQualificationYear', ziel: 'schoolQualificationYear' },
-  { feld: 'universitySubject',        ziel: 'academicQualificationField' },
-  { feld: 'universityInstitution',  ziel: 'academicQualificationAwardingBody' },
-  { feld: 'universityYear',        ziel: 'academicQualificationYear' },
+  { feld: 'schoolLeavingQualificationYear', ziel: 'schoolQualificationYear', register: [{ ziel: 'elm:awardingDate', grad: 'naeherung' }] },
+  { feld: 'universitySubject',        ziel: 'academicQualificationField', register: [{ ziel: 'elm:educationSubject', grad: 'naeherung' }] },
+  { feld: 'universityInstitution',  ziel: 'academicQualificationAwardingBody', register: [{ ziel: 'elm:awardingBody', grad: 'naeherung' }] },
+  { feld: 'universityYear',        ziel: 'academicQualificationYear', register: [{ ziel: 'elm:awardingDate', grad: 'naeherung' }] },
   { feld: 'employerAddress', ziel: 'employerAddress' },
   { feld: 'lastEmployer', ziel: 'previousEmployer' },
 ]);
@@ -31526,7 +31789,7 @@ function identitaetAnzeigename(quelle) {
 }
 // vCard (RFC 6350) — reine Kontaktfelder. Identität (eine Karte) und Meine Menschen (mehrere).
 function _vcardEscape(s) {
-  return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+  return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
 }
 // „Die Ausgabewege, an denen die Prüfung vorbeiläuft" (12.08.2026), Befund 4:
 // `vcardIdentitaet()` hatte KEINEN Sensibel-Prüfpfad — weder `feldIstSensibel` noch
@@ -31548,6 +31811,44 @@ function _identitaetAnschriftFelder(f) {
   for (const k of ANSCHRIFT_TEILE.concat(['streetAddress', 'postcodeCity'])) { const w = f(k); if (w) o[k] = w; }
   return o;
 }
+/* vCard (vcardIdentitaet, die Notfallkontakte im QR). `ziel` ist die Eigenschaft nach RFC 6350 (vCard 4.0), `teil` die Komponente
+   einer strukturierten Eigenschaft (N, ADR), wo die Ausgabe sie aus der Tabelle liest. vcardIdentitaet schreibt VERSION:4.0; die
+   Notfallkontakte im QR schreiben VERSION:3.0 (RFC 2426), dort heißen FN, N, TEL, EMAIL, ADR und BDAY gleich. Die Anschrift setzt
+   anschriftFuerAusgabe zusammen (Vorrang der getrennten Teile); ihre Zeilen nennen die Felder, die dort einfließen.
+   Nicht in der Tabelle: die Karten aus Meine Menschen (vcardMenschen, _vcard4Karte); sie lesen Einträge des Personenregisters,
+   keine Bereichsfelder. Der Bereich steht einmal und wird jeder Zeile als `sektor` mitgegeben. */
+const VCARD_MAPPING = Object.freeze([
+  { feld: 'givenName', ziel: 'FN', register: [
+    { datensatz: 'vcard-4', ziel: 'FN', grad: 'eng' }] },
+  { feld: 'familyName', ziel: 'FN', register: [
+    { datensatz: 'vcard-4', ziel: 'FN', grad: 'eng' }] },
+  { feld: 'secondLastName', ziel: 'FN', register: [
+    { datensatz: 'vcard-4', ziel: 'FN', grad: 'eng' }] },
+  { feld: 'familyName', ziel: 'N', teil: 'family-names', register: [
+    { datensatz: 'vcard-4', ziel: 'N', grad: 'eng' }] },
+  { feld: 'secondLastName', ziel: 'N', teil: 'family-names', register: [
+    { datensatz: 'vcard-4', ziel: 'N', grad: 'eng' }] },
+  { feld: 'givenName', ziel: 'N', teil: 'given-names', register: [
+    { datensatz: 'vcard-4', ziel: 'N', grad: 'eng' }] },
+  { feld: 'telephone', ziel: 'TEL', register: [
+    { datensatz: 'vcard-4', ziel: 'TEL', grad: 'exakt' }] },
+  { feld: 'email', ziel: 'EMAIL', register: [
+    { datensatz: 'vcard-4', ziel: 'EMAIL', grad: 'exakt' }] },
+  { feld: 'streetAddress', ziel: 'ADR', teil: 'street-address', register: [
+    { datensatz: 'vcard-4', ziel: 'ADR', grad: 'eng' }] },
+  { feld: 'street', ziel: 'ADR', teil: 'street-address', register: [
+    { datensatz: 'vcard-4', ziel: 'ADR', grad: 'eng' }] },
+  { feld: 'houseNumber', ziel: 'ADR', teil: 'street-address', register: [
+    { datensatz: 'vcard-4', ziel: 'ADR', grad: 'eng' }] },
+  { feld: 'postalCode', ziel: 'ADR', teil: 'postal-code', register: [
+    { datensatz: 'vcard-4', ziel: 'ADR', grad: 'eng' }] },
+  { feld: 'city', ziel: 'ADR', teil: 'locality', register: [
+    { datensatz: 'vcard-4', ziel: 'ADR', grad: 'eng' }] },
+  { feld: 'postcodeCity', ziel: 'ADR', teil: 'locality', register: [
+    { datensatz: 'vcard-4', ziel: 'ADR', grad: 'eng' }] },
+  { feld: 'birthDate', ziel: 'BDAY', register: [
+    { datensatz: 'vcard-4', ziel: 'BDAY', grad: 'exakt' }] },
+].map((z) => ({ sektor: 'identity', ...z })));
 function vcardIdentitaet() {
   const f = (k) => {
     if (feldIstSensibel(feldDefFuer('identity', k), 'identity')) return '';
@@ -31556,19 +31857,25 @@ function vcardIdentitaet() {
   // U2-ADR-256: familienname_zuerst ist kein exportierbares Klartext-Feld (keine Redaktion nötig,
   // reine Anzeige-Präferenz) — direkt gelesen, nicht über f()/_liesSektorWertText.
   const familiennameZuerst = !!(((data && data.sektoren && data.sektoren.identity) || {}).displayFamilyNameFirst);
+  const T = VCARD_MAPPING;   // die Felder je Eigenschaft
   const L = ['BEGIN:VCARD', 'VERSION:4.0'];
-  const fn = identitaetAnzeigename({ givenName: f('givenName'), familyName: f('familyName'), secondLastName: f('secondLastName'), displayFamilyNameFirst: familiennameZuerst });
+  const namensteile = { displayFamilyNameFirst: familiennameZuerst };
+  for (const k of _abbildungFelder(T, 'FN')) namensteile[k] = f(k);
+  const fn = identitaetAnzeigename(namensteile);
   L.push('FN:' + _vcardEscape(fn || (_dateiNamePraefix() + '-' + _dateinameWort('dateinameKontakt'))));
   // A460-Nachtrag (04.09.2026): `familienname` schloss nachname2 bislang nicht ein — derselbe
   // Fund wie beim FN-Feld oben, hier separat behoben (Reihenfolge von N: bleibt Familienname;
   // Vorname, RFC 6350 — unabhängig von familienname_zuerst, absichtlich unangetastet).
-  const familienname = [f('familyName'), f('secondLastName')].filter(Boolean).join(' ');
-  if (familienname || f('givenName')) L.push('N:' + _vcardEscape(familienname) + ';' + _vcardEscape(f('givenName')) + ';;;');
-  if (f('telephone')) L.push('TEL;TYPE=voice:' + _vcardEscape(f('telephone')));
-  if (f('email'))   L.push('EMAIL:' + _vcardEscape(f('email')));
+  const familienname = _abbildungFelder(T, 'N', 'family-names').map((k) => f(k)).filter(Boolean).join(' ');
+  const vorname = f(_abbildungFeld(T, 'N', 'given-names'));
+  if (familienname || vorname) L.push('N:' + _vcardEscape(familienname) + ';' + _vcardEscape(vorname) + ';;;');
+  const tel = f(_abbildungFeld(T, 'TEL')), email = f(_abbildungFeld(T, 'EMAIL'));
+  if (tel) L.push('TEL;TYPE=voice:' + _vcardEscape(tel));
+  if (email)   L.push('EMAIL:' + _vcardEscape(email));
   const _adr = _vcardAdr(anschriftFuerAusgabe('identity', { sektoren: { identity: _identitaetAnschriftFelder(f) } }));   // U2-ADR-467
   if (_adr) L.push(_adr);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(f('birthDate'))) L.push('BDAY:' + f('birthDate').replace(/-/g, ''));
+  const geburt = f(_abbildungFeld(T, 'BDAY'));
+  if (/^\d{4}-\d{2}-\d{2}$/.test(geburt)) L.push('BDAY:' + geburt.replace(/-/g, ''));
   L.push('END:VCARD');
   return L.join('\r\n') + '\r\n';
 }
@@ -31596,27 +31903,49 @@ function vcardMenschen() {
     if (!e || !e.name) continue;
     karten.push(_vcard4Karte(e, _vcardAdr(anschriftFuerAusgabe(e))));
   }
-  return karten.length ? karten.join('\r\n') + '\r\n' : '';
+  return _vcard4Datei(karten);
 }
 /* Eine Karte vCard 4.0 (RFC 6350) für eine Person: EINE Stelle für den Kontakte-Export und die Notfallkontakte als Datei.
    `p` trägt name, tel, email, familyName, givenName, beziehung (was fehlt, fehlt); `adr` ist die fertige ADR-Zeile oder leer. */
 function _vcard4Karte(p, adr) {
-  const L = ['BEGIN:VCARD', 'VERSION:4.0', 'FN:' + _vcardEscape(p.name)];
-  if (p.tel)       L.push('TEL;TYPE=voice:' + _vcardEscape(p.tel));
-  if (p.email)     L.push('EMAIL:' + _vcardEscape(p.email));
+  return _vcard4KarteSchreiben({ fn: p.name, tel: p.tel, email: p.email,
+    n: { family: p.familyName, given: p.givenName }, note: p.beziehung }, adr);
+}
+/* Die eine Karte vCard 4.0 (RFC 6350), für die eingebauten Exporte und die Schreibart `vcard@4` der Formatmodule (05.12.2026).
+   `e` trägt die Eigenschaften in Kleinbuchstaben, wie sie ein Modul als `ziel` nennt (VCARD4_EIGENSCHAFTEN); `adr` ist eine
+   fertige ADR-Zeile der eingebauten Exporte oder leer. Die Folge der Zeilen ist fest; was fehlt, fehlt. FN ist nach §6.2.1
+   Pflicht: ohne FN entsteht keine Karte (`null`), der Name wird nie erfunden. */
+const VCARD4_EIGENSCHAFTEN = Object.freeze(['fn', 'n.family', 'n.given', 'org', 'title', 'role', 'tel', 'email', 'url', 'note']);
+function _vcard4KarteSchreiben(e, adr) {
+  const t = (v) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).trim();
+  const fn = (e && e.fn != null) ? String(e.fn) : '';
+  if (!fn.trim()) return null;
+  const L = ['BEGIN:VCARD', 'VERSION:4.0', 'FN:' + _vcardEscape(fn)];
+  if (t(e.tel))    L.push('TEL;TYPE=voice:' + _vcardEscape(e.tel));
+  if (t(e.email))  L.push('EMAIL:' + _vcardEscape(e.email));
   // U2-ADR-467: N nur aus dem, was die Person getrennt eingetragen hat — der Name selbst wird nie zerlegt.
-  const fam = (typeof p.familyName === 'string') ? p.familyName.trim() : '', vor = (typeof p.givenName === 'string') ? p.givenName.trim() : '';
+  const n = (e.n && typeof e.n === 'object') ? e.n : {};
+  const fam = (typeof n.family === 'string') ? n.family.trim() : '', vor = (typeof n.given === 'string') ? n.given.trim() : '';
   if (fam || vor)  L.push('N:' + _vcardEscape(fam) + ';' + _vcardEscape(vor) + ';;;');
   if (adr)         L.push(adr);
-  if (p.beziehung) L.push('NOTE:' + _vcardEscape(p.beziehung));
+  if (t(e.org))    L.push('ORG:' + _vcardEscape(e.org));
+  if (t(e.title))  L.push('TITLE:' + _vcardEscape(e.title));
+  if (t(e.role))   L.push('ROLE:' + _vcardEscape(e.role));
+  if (t(e.url))    L.push('URL:' + _vcardEscape(e.url));
+  if (t(e.note))   L.push('NOTE:' + _vcardEscape(e.note));
   L.push('END:VCARD');
   return L.join('\r\n');
+}
+// Mehrere Karten als eine Datei: CRLF zwischen und nach den Karten; keine Karte ergibt den leeren Text.
+function _vcard4Datei(karten) {
+  const k = karten.filter((x) => typeof x === 'string' && x);
+  return k.length ? k.join('\r\n') + '\r\n' : '';
 }
 /* Die Notfallkontakte der Karte als Datei, vCard 4.0 (der QR bleibt vCard 3.0, kompakt für den Code): je Kontakt eine Karte mit
    Name und Nummer aus notfallKontakte(), ohne Name steht die Nummer als FN. */
 function notfallKontakteVcard4() {
   const karten = notfallKontakte().map((k) => _vcard4Karte({ name: k.name || k.tel, tel: k.tel }, ''));
-  return karten.length ? karten.join('\r\n') + '\r\n' : '';
+  return _vcard4Datei(karten);
 }
 
 // ICS-Kalender (RFC 5545) — aus DATUM-typisierten Termin-Feldern (Review-/Vorsorge-Termine).
@@ -31631,23 +31960,28 @@ function notfallKontakteVcard4() {
    vom 28.07. („Testament → 1 VEVENT auf sein Datum") ist damit ÜBERHOLT; sie stammte vor C14/C15. */
 function _icsDate(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? m[1] + m[2] + m[3] : ''; }
 function _icsStamp() { return new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
-function _icsText(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function _icsText(s) { return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n'); }
 function icsKalender() {
   // „Branding anschließen" (07.09.2026): kein textsatz-Weg hier — PRODID ist ein
   // rohes JS-String-Literal, kein `strings:*`-Schlüssel, läuft nie durch `textLesen`. {marke}
   // als Platzhalter würde hier nie aufgelöst — direkter Aufruf statt Textsatz-Ersetzung.
   // Die letzte Stelle der PRODID ist die Sprache der Produktkennung (RFC 5545 §3.7.3, FPI nach ISO 9070), kein Land:
   // sie folgt der Sprache des Produkts, keine feste Annahme im Gerüst (tests/ausgaben-ohne-festes-land.test.js).
+  // Die Übergabe zum 18. Geburtstag steht mit im Kalender (27.09.2026), mit ihrem eigenen Namen statt „prüfen / aktualisieren“.
+  // „White Label bis ins PDF" (10.09.2026): die UID trägt _markeDomain() statt eines zweiten Markenliterals, wie PRODID _markeName().
+  return _icsDatei(_icsTermine().map((t) => ({ uid: 'vivodepot-doc-' + t.id, tag: t.tag, titel: t.titel })));
+}
+/* Der eine Kalender (RFC 5545), für den eingebauten Export und die Schreibart `ical@1` der Formatmodule (05.12.2026): je Termin
+   ein VEVENT mit ganztägigem DTSTART (§3.3.4, VALUE=DATE), UID mit der Domain der Marke (§3.8.4.7), DTSTAMP der Erzeugung und
+   SUMMARY. `termine`: [{ uid, tag: 'JJJJMMTT', titel, beschreibung? }]. */
+function _icsDatei(termine) {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + _icsText(_markeName()) + '//Termine//' + String(_sprachBasisSprache()).toUpperCase(), 'CALSCALE:GREGORIAN'];
   const stamp = _icsStamp();
-  // Die Übergabe zum 18. Geburtstag steht mit im Kalender (27.09.2026), mit ihrem eigenen Namen statt „prüfen / aktualisieren“.
-  for (const t of _icsTermine()) {
-    // „White Label bis ins PDF" (10.09.2026): dieselbe Begründung wie am PRODID
-    // zwei Zeilen darüber — @vivodepot war ein zweites, unabhängiges Markenliteral in derselben
-    // Funktion, während PRODID bereits _markeName() las. _markeDomain() ist derselbe Rückfall,
-    // niedrig-sichtbar (UID erscheint praktisch nie in einer Kalender-Oberfläche), aber konsistent.
-    L.push('BEGIN:VEVENT', 'UID:vivodepot-doc-' + _icsText(t.id) + '@' + _icsText(_markeDomain()), 'DTSTAMP:' + stamp,
-      'DTSTART;VALUE=DATE:' + t.tag, 'SUMMARY:' + _icsText(t.titel), 'END:VEVENT');
+  for (const t of termine) {
+    L.push('BEGIN:VEVENT', 'UID:' + _icsText(t.uid) + '@' + _icsText(_markeDomain()), 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + t.tag, 'SUMMARY:' + _icsText(t.titel));
+    if (t.beschreibung) L.push('DESCRIPTION:' + _icsText(t.beschreibung));
+    L.push('END:VEVENT');
   }
   L.push('END:VCALENDAR');
   return L.join('\r\n') + '\r\n';
@@ -31964,6 +32298,115 @@ function parseVCards(text) {
   }
   return karten;
 }
+// vCard 4.0 (RFC 6350), ALLE Karten einer Datei, Gegenstück der Schreibart 'vcard@4' (05.12.2026).
+// Das Ergebnis trägt nur feste Schlüssel; ein Name aus der Datei wird nie Schlüssel. Wirft nie.
+const _VCARD4_MAX_KARTEN = 1000;
+const _VCARD4_FELDER = ['fn', 'n', 'org', 'title', 'role', 'tel', 'email', 'url', 'note'];
+// Teilt einen strukturierten Wert (§3.3) an jedem nicht maskierten `;` — ein maskiertes `;` gehört zum Wert (so schreibt ihn `_vcardEscape`).
+function _vcardKomponenten(wert) {
+  const teile = []; let cur = '';
+  const t = String(wert == null ? '' : wert);
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === '\\' && i + 1 < t.length) { cur += c + t[i + 1]; i++; continue; }
+    if (c === ';') { teile.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  teile.push(cur);
+  return teile;
+}
+function _vcard4Lesen(text) {
+  try {
+    const roh = String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const entfaltet = roh.replace(/\n[ \t]/g, '');                 // §3.2: Zeilen-Entfaltung
+    const karten = [];
+    let cur = null;
+    for (const z of entfaltet.split('\n')) {
+      if (karten.length >= _VCARD4_MAX_KARTEN) break;
+      const dp = z.indexOf(':');
+      if (dp < 0) continue;
+      let name = z.slice(0, dp).split(';')[0];
+      const gp = name.lastIndexOf('.');                            // Gruppen-Präfix (item1.TEL)
+      if (gp >= 0) name = name.slice(gp + 1);
+      name = name.trim().toUpperCase();
+      const wert = z.slice(dp + 1);
+      if (name === 'BEGIN') { cur = (wert.trim().toUpperCase() === 'VCARD') ? {} : null; continue; }
+      if (name === 'END') {
+        if (cur && wert.trim().toUpperCase() === 'VCARD') { if (typeof cur.fn === 'string') karten.push(cur); cur = null; }
+        continue;
+      }
+      if (!cur) continue;
+      let schl = null, v;
+      if (name === 'FN') { schl = 'fn'; v = _vcardUnescape(wert); }
+      else if (name === 'N') { const p = _vcardKomponenten(wert); schl = 'n'; v = { family: _vcardUnescape(p[0] || ''), given: _vcardUnescape(p[1] || '') }; }
+      else if (name === 'ORG') { schl = 'org'; v = _vcardUnescape(_vcardKomponenten(wert)[0] || ''); }
+      else if (name === 'TITLE') { schl = 'title'; v = _vcardUnescape(wert); }
+      else if (name === 'ROLE') { schl = 'role'; v = _vcardUnescape(wert); }
+      else if (name === 'TEL') { schl = 'tel'; v = _vcardUnescape(wert); }
+      else if (name === 'EMAIL') { schl = 'email'; v = _vcardUnescape(wert); }
+      else if (name === 'URL') { schl = 'url'; v = _vcardUnescape(wert); }
+      else if (name === 'NOTE') { schl = 'note'; v = _vcardUnescape(wert); }
+      if (schl && cur[schl] === undefined) cur[schl] = v;           // die erste Eigenschaft gilt
+    }
+    if (!karten.length) return null;
+    const out = { karte: karten };
+    for (const k of _VCARD4_FELDER) if (karten[0][k] !== undefined) out[k] = karten[0][k];
+    return out;
+  } catch (e) { return null; }
+}
+// iCalendar (RFC 5545), nur VEVENT, Gegenstück der Schreibart 'ical@1' (05.12.2026).
+// Ergebnis { termin: [{ dtstart:'JJJJ-MM-TT', summary?, description?, uid? }] } oder null. Wirft nie.
+const _ICAL_MAX_TERMINE = 1000;
+function _icalLesen(text) {
+  try {
+    const roh = String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const entfaltet = roh.replace(/\n[ \t]/g, '');                 // §3.1: Zeilen-Entfaltung
+    const entschl = (s) => String(s).replace(/\\([nN,;\\])/g, (m, c) => (c === 'n' || c === 'N') ? '\n' : c);   // §3.3.11
+    const termine = [];
+    let cur = null, tiefe = 0;
+    for (const z of entfaltet.split('\n')) {
+      if (termine.length >= _ICAL_MAX_TERMINE) break;
+      const dp = z.indexOf(':');
+      if (dp < 0) continue;
+      const name = z.slice(0, dp).split(';')[0].trim().toUpperCase();
+      const wert = z.slice(dp + 1);
+      if (name === 'BEGIN') {
+        const art = wert.trim().toUpperCase();
+        if (!cur) { if (art === 'VEVENT') { cur = {}; tiefe = 0; } }
+        else tiefe++;
+        continue;
+      }
+      if (name === 'END') {
+        if (!cur) continue;
+        if (tiefe > 0) { tiefe--; continue; }
+        if (wert.trim().toUpperCase() === 'VEVENT') {
+          if (typeof cur.dtstart === 'string') {
+            const t = { dtstart: cur.dtstart };
+            if (cur.summary !== undefined) t.summary = cur.summary;
+            if (cur.description !== undefined) t.description = cur.description;
+            if (cur.uid !== undefined) t.uid = cur.uid;
+            termine.push(t);
+          }
+          cur = null;
+        }
+        continue;
+      }
+      if (!cur || tiefe > 0) continue;
+      if (name === 'DTSTART') {
+        if (cur.dtstart !== undefined || cur.dtstartSchon) continue;
+        cur.dtstartSchon = true;
+        const m = /^(\d{4})(\d{2})(\d{2})(?:T\d{6}Z?)?$/.exec(wert.trim());
+        if (!m) continue;
+        const j = +m[1], mo = +m[2], d = +m[3];
+        if (j < 1 || mo < 1 || mo > 12 || d < 1 || d > new Date(Date.UTC(2000 + (j % 400), mo, 0)).getUTCDate()) continue;
+        cur.dtstart = m[1] + '-' + m[2] + '-' + m[3];
+      } else if (name === 'SUMMARY') { if (cur.summary === undefined) cur.summary = entschl(wert); }
+      else if (name === 'DESCRIPTION') { if (cur.description === undefined) cur.description = entschl(wert); }
+      else if (name === 'UID') { if (cur.uid === undefined) cur.uid = entschl(wert); }
+    }
+    return termine.length ? { termin: termine } : null;
+  } catch (e) { return null; }
+}
 // BDAY (vCard: YYYYMMDD oder YYYY-MM-DD) → ISO YYYY-MM-DD (Datum-Feld-Form). Umkehrung des Exports.
 // CC-02: ein unplausibles Jahr (Befund 13.07.: "0111-01-01" lief unkontrolliert durch den
 // vCard-Import) wird NICHT übernommen — leerer Rückgabewert lässt den Aufrufer das Feld auslassen.
@@ -32158,8 +32601,10 @@ function _fhirMedikamentenlisteAngaben(bundle, r) {
   return felder;
 }
 function _fhirIpsFelder(bundle, verworfen) {
-  const ZIEL_PERSON = 'identity';
-  const ZIEL_KLINIK = 'health';
+  // Bereich und Feld je Element aus FHIR_IPS_MAPPING (je Ziel die erste Zeile, s. dort); die Prüfungen bleiben hier.
+  const F = (ziel) => _abbildungFeld(FHIR_IPS_MAPPING, ziel);
+  const ZIEL_PERSON = _abbildungZeile(FHIR_IPS_MAPPING, 'Patient.name.family').sektor;
+  const ZIEL_KLINIK = _abbildungZeile(FHIR_IPS_MAPPING, 'AllergyIntolerance.code').sektor;
   const out = [];
   // Etappe 2g (U2-ADR-160) — Weglassen, nicht Umbelegen: die Patient-Demografie und die
   // klinischen Ressourcen binden an je EINEN Sektor, unabhängig voneinander geprüft, weil ein
@@ -32167,17 +32612,17 @@ function _fhirIpsFelder(bundle, verworfen) {
   const patient = _bereichGefuehrt(ZIEL_PERSON) ? _fhirRessourcen(bundle, 'Patient')[0] : null;
   if (patient) {
     const n = Array.isArray(patient.name) ? patient.name[0] : null;
-    if (n && n.family) out.push({ sektorId: ZIEL_PERSON, feldId: 'familyName', wert: String(n.family).trim() });
-    if (n && Array.isArray(n.given) && n.given[0]) out.push({ sektorId: ZIEL_PERSON, feldId: 'givenName', wert: String(n.given[0]).trim() });
+    if (n && n.family) out.push({ sektorId: ZIEL_PERSON, feldId: F('Patient.name.family'), wert: String(n.family).trim() });
+    if (n && Array.isArray(n.given) && n.given[0]) out.push({ sektorId: ZIEL_PERSON, feldId: F('Patient.name.given'), wert: String(n.given[0]).trim() });
     // CC-02: Format allein reichte nicht (Befund 13.07.: "0111-01-01" ist ein gültiges ISO-Datum,
     // aber kein plausibles Geburtsdatum) — unplausibel importiert nichts, statt Müll zu übernehmen.
     if (patient.birthDate && _datumPlausibel(String(patient.birthDate).trim(), true, DATUM_JAHR_MIN_GEBURT)) {
-      out.push({ sektorId: ZIEL_PERSON, feldId: 'birthDate', wert: String(patient.birthDate).trim() });
+      out.push({ sektorId: ZIEL_PERSON, feldId: F('Patient.birthDate'), wert: String(patient.birthDate).trim() });
     }
     const geschlechtRueck = patient.gender ? _eigenerWert(_FHIR_GENDER_RUECK, String(patient.gender)) : undefined;
     if (geschlechtRueck) {
       const amtlich = patient.gender === 'other' ? _fhirGeschlechtAmtlichWert(patient) : null;   // X → x, D → d
-      out.push({ sektorId: ZIEL_PERSON, feldId: 'gender', wert: amtlich || geschlechtRueck });
+      out.push({ sektorId: ZIEL_PERSON, feldId: F('Patient.gender'), wert: amtlich || geschlechtRueck });
     }
     /* U2-ADR-467: Patient.address zurück — PLZ und Ort kommen getrennt und gehen in die getrennten Felder; `line` trägt Straße
        und Hausnummer zusammen und bleibt die Zeile. Eine Adresse nur als `text` (ganze Anschrift in einem Satz) wird nicht
@@ -32185,10 +32630,10 @@ function _fhirIpsFelder(bundle, verworfen) {
     const a = Array.isArray(patient.address) ? patient.address[0] : null;
     if (a && typeof a === 'object') {
       const zeile = Array.isArray(a.line) ? a.line.filter((x) => typeof x === 'string' && x.trim()).join(', ') : '';
-      if (zeile) out.push({ sektorId: ZIEL_PERSON, feldId: 'streetAddress', wert: zeile.trim() });
+      if (zeile) out.push({ sektorId: ZIEL_PERSON, feldId: F('Patient.address.line'), wert: zeile.trim() });
       if (a.postalCode || a.city) {
-        if (a.postalCode) out.push({ sektorId: ZIEL_PERSON, feldId: 'postalCode', wert: String(a.postalCode).trim() });
-        if (a.city) out.push({ sektorId: ZIEL_PERSON, feldId: 'city', wert: String(a.city).trim() });
+        if (a.postalCode) out.push({ sektorId: ZIEL_PERSON, feldId: F('Patient.address.postalCode'), wert: String(a.postalCode).trim() });
+        if (a.city) out.push({ sektorId: ZIEL_PERSON, feldId: F('Patient.address.city'), wert: String(a.city).trim() });
       }
     }
   }
@@ -32209,9 +32654,11 @@ function _fhirIpsFelder(bundle, verworfen) {
       verworfen.push({ name: fehlt > 1 ? name + ' (' + fehlt + ')' : name, grund: 'nicht-lesbar', ausDatei: true });
     }
   };
-  sammle('AllergyIntolerance', 'code', 'allergiesMedicationFoodOther');
-  sammle('MedicationStatement', 'medicationCodeableConcept', 'medicationOngoing');
-  sammle('Condition', 'code', 'chronicConditionsDiagnoses');
+  // Je eingelesener Ressource ihr Element: Ressourcenart und Schlüssel aus dem Pfad, das Feld aus der Tabelle.
+  for (const ziel of FHIR_IPS_GELESENE_ZIELE) {
+    const punkt = ziel.indexOf('.');
+    sammle(ziel.slice(0, punkt), ziel.slice(punkt + 1), F(ziel));
+  }
   return out;
 }
 
@@ -32221,7 +32668,8 @@ function _fhirIpsFelder(bundle, verworfen) {
    Die Composition ist der Aufbau des Dokuments, kein Inhalt; eine Medication, auf die ein gelesenes Medikament verweist, ist mitgelesen.
    Je Art steht das Zielfeld, nicht der Bereich: der Bereich ist der, dessen Template das Feld führt — führt keiner der
    geladenen Bereiche es, fehlt der Bereich. So kommt keine Bereichskennung als Literal in den Kern. */
-const _FHIR_IPS_GELESEN = Object.freeze({ Patient: 'familyName', AllergyIntolerance: 'allergiesMedicationFoodOther', MedicationStatement: 'medicationOngoing', Condition: 'chronicConditionsDiagnoses' });
+const _FHIR_IPS_GELESEN = Object.freeze(Object.fromEntries(['Patient.name.family'].concat(FHIR_IPS_GELESENE_ZIELE)
+  .map((ziel) => [ziel.slice(0, ziel.indexOf('.')), _abbildungFeld(FHIR_IPS_MAPPING, ziel)])));
 function _fhirIpsBereichMitFeld(feldId, opt) {
   const fuehrt = (sek) => !!(sek && (sek.sektionen || []).some((s) => (s.felder || []).some((f) => f && f.id === feldId)));
   for (const sek of Object.values(SEKTOR_BY_ID)) {
@@ -32668,18 +33116,18 @@ function _xpsGeburtKind(p) {
 // Mapping fehlte. Weitere Ausweisdaten (Gültigkeit, ausstellende Behörde) haben KEIN Zielfeld im
 // identitaet-Sektor und wurden darum nicht gemappt, sondern im Auftrag gemeldet statt erfunden.
 const XMELD_IDENTITAET_MAPPING = Object.freeze([
-  { feld: 'givenName',       ziel: 'vorname' },
-  { feld: 'familyName',      ziel: 'nachname' },
-  { feld: 'birthName',   ziel: 'geburtsname' },
-  { feld: 'birthDate',  ziel: 'geburtsdatum' },
-  { feld: 'birthPlace',    ziel: 'geburtsort' },
+  { feld: 'givenName',       ziel: 'vorname', register: [{ ziel: 'type.NameNatuerlichePerson/vornamen', grad: 'exakt' }] },
+  { feld: 'familyName',      ziel: 'nachname', register: [{ ziel: 'type.NameNatuerlichePerson/familienname.unstrukturiert', grad: 'exakt' }] },
+  { feld: 'birthName',   ziel: 'geburtsname', register: [{ ziel: 'type.NameNatuerlichePerson/geburtsname.unstrukturiert', grad: 'exakt' }] },
+  { feld: 'birthDate',  ziel: 'geburtsdatum', register: [{ ziel: 'type.Geburt/geburtsdatum', grad: 'exakt' }] },
+  { feld: 'birthPlace',    ziel: 'geburtsort', register: [{ ziel: 'type.Geburt/geburtsort', grad: 'exakt' }] },
   // U2-ADR-482: Schlüssel der gebundenen Liste → [{liste, code}]; sonst bleibt der Text ein Altwert (nie PID), geraten wird nie.
-  { feld: 'nationality', ziel: 'nationalitaet', rueck: (v) => rechtsraumCodeAusSchluesseln('identity.nationality', v) },
-  { feld: 'street',        ziel: 'strasse' },      // U2-ADR-467: getrennt, wie XMeld sie führt
-  { feld: 'houseNumber',   ziel: 'hausnummer' },
-  { feld: 'postalCode',    ziel: 'plz' },
-  { feld: 'city',          ziel: 'ort' },
-  { feld: 'maritalStatus', ziel: 'familienstand' },
+  { feld: 'nationality', ziel: 'nationalitaet', rueck: (v) => rechtsraumCodeAusSchluesseln('identity.nationality', v), register: [{ ziel: 'type.Anmeldung.NatuerlichePerson/staatsangehoerigkeit', grad: 'exakt' }] },
+  { feld: 'street',        ziel: 'strasse', register: [{ ziel: 'type.AnschriftMelderecht.Inland/strasse', grad: 'exakt' }] },      // U2-ADR-467: getrennt, wie XMeld sie führt
+  { feld: 'houseNumber',   ziel: 'hausnummer', register: [{ ziel: 'type.AnschriftMelderecht.Inland/hausnummer', grad: 'exakt' }] },
+  { feld: 'postalCode',    ziel: 'plz', register: [{ ziel: 'type.AnschriftMelderecht.Inland/postleitzahl', grad: 'exakt' }] },
+  { feld: 'city',          ziel: 'ort', register: [{ ziel: 'type.AnschriftMelderecht.Inland/wohnort', grad: 'exakt' }] },
+  { feld: 'maritalStatus', ziel: 'familienstand', register: [{ ziel: 'type.Familienstand/familienstand', grad: 'exakt' }] },
   // Schnitt Glied 3 (22.08.2026, A448, U2-ADR-161): `ausweis_nr` ist mit diesem Glied zu einer
   // Liste geworden (`ausweis`, mehrwertig) — weggelassen, nicht auf einen Eintrag geraten,
   // dieselbe Begründung wie bei VC_IDENTITAET_MAPPING. Eigener Zug offen.
@@ -34625,6 +35073,18 @@ const FORMAT_LESER = Object.freeze({
     fruehereKennungen: Object.freeze([]),
     lies: (text) => sdJwtKompaktLesen(text),
   }),
+  // vCard 4.0 nach RFC 6350, alle Karten einer Datei (Fassung 05.12.2026). Gegenstück der gleichnamigen
+  // Schreibart in FORMAT_SCHREIBER; `_vcard4Lesen` liefert nur feste Schlüssel und wirft nie.
+  'vcard@4': Object.freeze({
+    fruehereKennungen: Object.freeze([]),
+    lies: (text) => _vcard4Lesen(text),
+  }),
+  // iCalendar nach RFC 5545, die VEVENT-Termine einer Datei (Fassung 05.12.2026). Gegenstück der
+  // gleichnamigen Schreibart 'ical@1' in FORMAT_SCHREIBER; `_icalLesen` liefert nur feste Schlüssel und wirft nie.
+  'ical@1': Object.freeze({
+    fruehereKennungen: Object.freeze([]),
+    lies: (text) => _icalLesen(text),
+  }),
 });
 
 /* ── B1: die Umwandlung eines geparsten XML-Knotens ───────────────────────────────────────
@@ -34884,11 +35344,106 @@ const FORMAT_SCHREIBER = Object.freeze({
     kanalGrund: (k) => _csvKanalGrund(k),
     schreib: (wert, kontext) => _objektAlsCsv(wert, kontext && kontext.spalten),
   }),
+  /* vCard 4.0 (RFC 6350, IETF August 2011) — Schreibart für Formatmodule, 05.12.2026. Gegenstück des Lesers `vcard@4`.
+     Konvention, entschieden statt umgekehrt (die Lücke `vcard-erste@1` unten bleibt, sie betrifft jenen Leser):
+       · VERSION ist 4.0, die Kennung sagt es. Jede Karte baut `_vcard4KarteSchreiben`, dieselbe Stelle wie die eingebauten
+         Exporte (Kontakte, Notfallkontakte).
+       · Ein `ziel` ist eine Eigenschaft aus VCARD4_EIGENSCHAFTEN (`fn`, `n.family`, `org`, `role` …). Die Ziele der Einzelfelder
+         ergeben eine Karte; jede Listenzuordnung (`liste` mit `zeile`) ergibt je Zeile eine Karte, ihr `ziel` ist ein freier
+         Name, die Schlüssel von `zeile` sind Eigenschaften. Was keine Eigenschaft ist, weist `kanalGrund` beim Andocken ab.
+       · FN ist Pflicht (§6.2.1). Eine Karte ohne FN entsteht nicht; sie wird benannt (`kontext.unabgebildet`), nie erfunden.
+     Probe: tests/format-schreiber-vcard4-ical1.test.js */
+  'vcard@4': Object.freeze({
+    fruehereKennungen: Object.freeze([]),
+    mime: 'text/vcard', endung: 'vcf',
+    kanalGrund: (k) => _vcard4KanalGrund(k),
+    schreib: (wert, kontext) => _vcard4AusWert(wert, kontext),
+  }),
+  /* iCalendar (RFC 5545, IETF September 2009) — Schreibart für Formatmodule, 05.12.2026. Gegenstück des Lesers `ical@1`.
+       · Je Datum ein VEVENT, ganztägig. Ein Einzelfeld trägt `teil: 'datum'` (ISO-Datum aus dem Rohwert); SUMMARY ist die
+         Beschriftung des Felds in der Sprache des Produkts (`kontext.namen`). Eine Listenzuordnung nennt in `zeile` mindestens
+         `dtstart` (ein Datumsfeld der Liste), dazu `summary` und `description`; ohne Summary steht die Beschriftung der Liste.
+       · Den Kalender baut `_icsDatei`, dieselbe Stelle wie der eingebaute Termine-Export; UID aus Format, Ziel und Folge.
+     Probe: tests/format-schreiber-vcard4-ical1.test.js */
+  'ical@1': Object.freeze({
+    fruehereKennungen: Object.freeze([]),
+    mime: 'text/calendar', endung: 'ics',
+    kanalGrund: (k) => _ical1KanalGrund(k),
+    schreib: (wert, kontext) => _ical1AusWert(wert, kontext),
+  }),
 });
+const _VCARD4_ZEILE_EIGENSCHAFTEN = Object.freeze(['fn', 'org', 'title', 'role', 'tel', 'email', 'url', 'note']);
+const _ICAL1_ZEILE_EIGENSCHAFTEN = Object.freeze(['dtstart', 'summary', 'description']);
+// Was beide Schreibarten nicht tragen: einen Umschlag, einen Anhang, Fragen an die Person, leere Felder, die Vertreterin.
+function _kalenderKartenArtGrund(k, art) {
+  if (k && (k.quelle != null || k.wurzel != null)) return 'schreiber-' + art + '-umschlag';
+  for (const z of (k && k.zuordnung) || []) if (z.anhang || z.antrag || z.leer || z.vertreter || z.alsListe) return 'schreiber-' + art + '-zuordnung';
+  return null;
+}
+function _vcard4KanalGrund(k) {
+  const g = _kalenderKartenArtGrund(k, 'vcard'); if (g) return g;
+  for (const z of (k && k.zuordnung) || []) {
+    if (z.liste) {
+      if (VCARD4_EIGENSCHAFTEN.indexOf(z.ziel) >= 0 || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(String(z.ziel))) return 'schreiber-vcard-listenziel';
+      const e = Object.keys(z.zeile || {});
+      if (e.some((x) => _VCARD4_ZEILE_EIGENSCHAFTEN.indexOf(x) < 0)) return 'schreiber-vcard-eigenschaft';
+      if (e.indexOf('fn') < 0) return 'schreiber-vcard-ohne-fn';
+    } else if (VCARD4_EIGENSCHAFTEN.indexOf(z.ziel) < 0) return 'schreiber-vcard-eigenschaft';
+  }
+  return null;
+}
+function _ical1KanalGrund(k) {
+  const g = _kalenderKartenArtGrund(k, 'ical'); if (g) return g;
+  for (const z of (k && k.zuordnung) || []) {
+    if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(String(z.ziel))) return 'schreiber-ical-zielname';
+    if (z.liste) {
+      const e = Object.keys(z.zeile || {});
+      if (e.some((x) => _ICAL1_ZEILE_EIGENSCHAFTEN.indexOf(x) < 0)) return 'schreiber-ical-eigenschaft';
+      const uf = z.zeile.dtstart ? _listenUnterfeldDef(z.bereich || k.sektor, z.liste, z.zeile.dtstart) : null;
+      if (!uf || uf.typ !== 'datum') return 'schreiber-ical-ohne-datum';
+    } else if (z.teil !== 'datum') return 'schreiber-ical-ohne-datum';
+  }
+  return null;
+}
+function _vcard4AusWert(wert, kontext) {
+  const w = (wert && typeof wert === 'object') ? wert : {};
+  const fehlt = (ziel) => { if (kontext && Array.isArray(kontext.unabgebildet)) kontext.unabgebildet.push({ ziel, grund: 'vcard-ohne-fn' }); };
+  const karten = [];
+  const einzeln = {}; let hatEinzeln = false;
+  for (const e of Object.keys(w)) if (!Array.isArray(w[e])) { einzeln[e] = w[e]; hatEinzeln = true; }
+  if (hatEinzeln) { const k = _vcard4KarteSchreiben(einzeln, ''); if (k) karten.push(k); else fehlt('fn'); }
+  for (const e of Object.keys(w)) if (Array.isArray(w[e])) for (const zeile of w[e]) {
+    const k = _vcard4KarteSchreiben(zeile || {}, ''); if (k) karten.push(k); else fehlt(e);
+  }
+  return _vcard4Datei(karten);
+}
+function _ical1AusWert(wert, kontext) {
+  const w = (wert && typeof wert === 'object') ? wert : {};
+  const namen = (kontext && kontext.namen) || {};
+  const format = String((kontext && kontext.format) || 'format');
+  const termine = [];
+  const datum = (v) => { const t = _icsDate(v); return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? t : ''; };
+  const fehlt = (ziel) => { if (kontext && Array.isArray(kontext.unabgebildet)) kontext.unabgebildet.push({ ziel, grund: 'ical-ohne-datum' }); };
+  for (const e of Object.keys(w)) {
+    if (Array.isArray(w[e])) {
+      w[e].forEach((zeile, i) => {
+        const tag = datum(zeile && zeile.dtstart);
+        if (!tag) { fehlt(e); return; }
+        const titel = (zeile.summary != null && String(zeile.summary).trim()) ? String(zeile.summary) : String(_eigenerWert(namen, e) || e);
+        termine.push({ uid: format + '-' + e + '-' + (i + 1), tag, titel, beschreibung: zeile.description });
+      });
+    } else {
+      const tag = datum(w[e]);
+      if (!tag) { fehlt(e); continue; }
+      termine.push({ uid: format + '-' + e, tag, titel: String(_eigenerWert(namen, e) || e) });
+    }
+  }
+  return _icsDatei(termine);
+}
 function _csvKanalGrund(k) {
   if (k && (k.quelle != null || k.wurzel != null)) return 'schreiber-csv-umschlag';
   for (const z of (k && k.zuordnung) || []) {
-    if (z.alsListe) return 'schreiber-csv-liste';
+    if (z.alsListe || z.liste) return 'schreiber-csv-liste';
     if (z.anhang) return 'schreiber-csv-anhang';
     if (typeof z.ziel !== 'string' || !z.ziel.trim()) return 'schreiber-csv-zielname';
   }
@@ -35024,14 +35579,17 @@ function _xmlKanalGrund(k) {
     if (k.quelle) return 'schreiber-xml-zwei-wurzeln';
   } else if (!k || !k.quelle) return 'schreiber-xml-ohne-wurzel';
   else if (!_xmlPfadNamenGueltig(k.quelle)) return 'schreiber-xml-wurzelname';
-  for (const z of (k.zuordnung || [])) if (!_xmlPfadNamenGueltig(z.ziel)) return 'schreiber-xml-zielname';
+  for (const z of (k.zuordnung || [])) {
+    if (!_xmlPfadNamenGueltig(z.ziel)) return 'schreiber-xml-zielname';
+    if (z.zeile && Object.keys(z.zeile).some((n) => !_xmlPfadNamenGueltig(n))) return 'schreiber-xml-zielname';
+  }
   return null;
 }
 const FORMAT_MODUL_SCHLUESSEL = Object.freeze(['modulTyp', 'moduleVersion', 'appVersion', 'format', 'richtung', 'sektor',
   'label', 'sprache', 'akzeptiert', 'leser', 'schreiber', 'quelle', 'quelleWurzelFallback', 'erkennen', 'zuordnung', 'schemaUri', 'namensraeume', 'standard',   // `schemaUri`: U2-ADR-465 Nachtrag // `namensraeume`: U2-ADR-465 Nachtrag (11.11.2026), `standard`: U2-ADR-146 Nachtrag
   'ungeprueft', 'eingelassenAm', 'rechtsraum', 'namensraum', 'wurzel', 'hinweis', 'pruefung']);   // `pruefung`: U2-ADR-465 Nachtrag (W6, 04.11.2026) — die Regeln aus dem XSD für die Vorprüfung, s. formatPruefungFormPruefen   // `namensraum`, `wurzel`, `hinweis`: U2-ADR-465 // `sprache`: 1.0a — in welcher Sprache steht `label` // `appVersion`: F5 — Untergrenze an die Anwendung, geprüft im Einlassweg // `rechtsraum`: U2-ADR-255 (04.09.2026), optional — s. formatModulPruefen // `schreiber`: U2-ADR-257 (04.09.2026), optional, fehlt er gilt `json@1` — s. FORMAT_SCHREIBER
 const FORMAT_ERKENNER_SCHLUESSEL = Object.freeze(['pfad', 'gleich', 'vorhanden', 'istObjekt']);
-const FORMAT_ZUORDNUNG_SCHLUESSEL = Object.freeze(['feld', 'ziel', 'alsListe', 'bereich', 'fest', 'werte', 'teil', 'anhang', 'pflicht', 'vertreter', 'codeliste', 'abgeleitet', 'antrag', 'leer']);   // bereich/fest/werte/teil: U2-ADR-465; anhang/pflicht/vertreter: U2-ADR-465 Nachtrag; codeliste: U2-ADR-482; abgeleitet/antrag: U2-ADR-465 Nachtrag 04.11.2026; leer: Nachtrag 05.11.2026
+const FORMAT_ZUORDNUNG_SCHLUESSEL = Object.freeze(['feld', 'ziel', 'alsListe', 'bereich', 'fest', 'werte', 'teil', 'anhang', 'pflicht', 'vertreter', 'codeliste', 'abgeleitet', 'antrag', 'leer', 'liste', 'zeile']);   // liste/zeile: Listenzuordnung 05.12.2026, s. _formatListenzuordnungKopie   // bereich/fest/werte/teil: U2-ADR-465; anhang/pflicht/vertreter: U2-ADR-465 Nachtrag; codeliste: U2-ADR-482; abgeleitet/antrag: U2-ADR-465 Nachtrag 04.11.2026; leer: Nachtrag 05.11.2026
 /* U2-ADR-482 (06.10.2026, Glied 7, Variante A): `codeliste: true` an einer Zuordnung sagt „dieses Feld ist ein Rechtsraum-Codefeld,
    und das Ziel trägt die Codes der Rulebook-Form“. Das Modul nennt nur das Merkmal; die Abbildung kommt aus dem Kern und ist DIESELBE
    wie die des eingebauten Kanals des Identitätsnachweises (staatsangehoerigkeitAusPid/staatsangehoerigkeitFuerPid über rechtsraumFeldBindung) — keine
@@ -35049,6 +35607,9 @@ const FORMAT_TEILE = Object.freeze({
   tag: (v) => { const m = /^\d{4}-\d{2}-(\d{2})$/.exec(String(v || '')); return m ? Number(m[1]) : undefined; },
   /* U2-ADR-465 Nachtrag (05.11.2026): ein ganzes Datum als Zeitpunkt (xs:dateTime), Mitternacht ohne Zeitzone. */
   zeitpunkt: (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) + 'T00:00:00' : undefined),
+  /* 05.12.2026: ein ganzes Datum als ISO-Datum (JJJJ-MM-TT), unabhängig von der Anzeige in der Sprache der Oberfläche — die Form,
+     die `ical@1` für DTSTART braucht. Ein Teildatum (nur Jahr oder Monat) ergibt keinen Wert und wird benannt. */
+  datum: (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : undefined),
 });
 const _FORMAT_WERTE_HOECHSTENS = 1000;
 /* U2-ADR-465 (01.10.2026): der eigene Namensraum. Ein Modul, das einen anderen setzt, behauptet einen fremden Standard
@@ -35688,6 +36249,16 @@ function formatModulPruefen(modul) {
       zuordnung.push(art === 'anhang' ? { anhang: z.anhang, ziel: _formatZielKopie(z.ziel), pflicht: z.pflicht === true } : { vertreter: z.vertreter, ziel: _formatZielKopie(z.ziel) });
       continue;
     }
+    /* Listenzuordnung (05.12.2026): `liste` nennt ein Feld der Art `liste`, `zeile` ordnet je Zeile ein Unterfeld einem Namen zu
+       ({ <name>: <unterfeld> }). In der Ausgabe wird daraus unter `ziel` eine Liste von Objekten, je Zeile eines; beim Einlesen
+       wird jedes Objekt der Liste unter `ziel` eine neue Zeile. Steht allein, nur mit `ziel` und wahlweise `bereich`. */
+    if (z.liste != null || z.zeile != null) {
+      if (z.bereich != null && richtung !== 'export') { verworfene.push({ ziel: z.ziel, grund: 'nur-ausgabe' }); continue; }   // ein Import schreibt in einen Bereich
+      const kopie = _formatListenzuordnungKopie(z, modul.sektor);
+      if (!kopie) { verworfene.push({ ziel: z.ziel, grund: 'zuordnung-liste' }); continue; }
+      zuordnung.push(kopie);
+      continue;
+    }
     /* U2-ADR-465 Nachtrag (05.11.2026): `leer` — ein leeres Element, das bei der Stelle ausgefüllt wird (die Unterschrift).
        Allein, nur mit `ziel`, nur in der Ausgabe, mit einer Beschriftung für den Hinweis an die Person. */
     if (z.leer != null) {
@@ -35757,7 +36328,7 @@ function formatModulPruefen(modul) {
     zuordnung.push(eintrag);
   }
   if (!zuordnung.length) return nein('zuordnung-leer');
-  if (!zuordnung.some((z) => z.feld)) return nein('zuordnung-nur-fest');   // ein Kanal ohne ein einziges Depot-Feld gibt nichts heraus
+  if (!zuordnung.some((z) => z.feld || z.liste)) return nein('zuordnung-nur-fest');   // ein Kanal ohne ein einziges Depot-Feld gibt nichts heraus
   // U2-ADR-465 Nachtrag: die bevollmächtigte Person steht nur mit dem Nachweis der Vollmacht in der Datei — ohne die Rolle nie.
   if (zuordnung.some((z) => z.vertreter) && !zuordnung.some((z) => z.anhang === 'vollmacht-nachweis')) return nein('vertreter-ohne-nachweis');
   if (new Set(zuordnung.filter((z) => z.anhang).map((z) => z.anhang)).size !== zuordnung.filter((z) => z.anhang).length) return nein('anhang-rolle-doppelt');
@@ -35790,7 +36361,7 @@ function formatModulPruefen(modul) {
   if (richtung === 'export') {
     const schreiberEintrag = schreiberAufloesen(schreiberKennung);
     const schreiberGrund = (schreiberEintrag && typeof schreiberEintrag.kanalGrund === 'function')
-      ? schreiberEintrag.kanalGrund({ quelle: (modul.quelle == null) ? null : modul.quelle, wurzel: (modul.wurzel == null) ? null : modul.wurzel, zuordnung })
+      ? schreiberEintrag.kanalGrund({ quelle: (modul.quelle == null) ? null : modul.quelle, wurzel: (modul.wurzel == null) ? null : modul.wurzel, zuordnung, sektor: modul.sektor })
       : null;
     if (schreiberGrund) return nein(schreiberGrund);
   }
@@ -35858,10 +36429,18 @@ function formatModulZuImportKanal(modul) {
            bei `sensibel`, `rueck` oder `_wertAusText` verschieden falsch zu liegen. */
         const flach = Object.create(null);
         k.zuordnung.forEach((z, i) => {
+          if (z.liste) return;
           const w = _formatPfadLesen(q, z.ziel);
           if (w !== undefined) flach[String(i)] = w;
         });
-        return { felder: _ausMappingZurueck(k.sektor, mapping, flach) };
+        // Listenzuordnung (05.12.2026): je Objekt eine neue Zeile, über den Listenweg des Plans wie bei den eingebauten Formaten.
+        const listen = [];
+        for (const z of k.zuordnung) {
+          if (!z.liste) continue;
+          const eintraege = _formatListenZeilenEinlesen(k.sektor, z, q);
+          if (eintraege.length) listen.push({ sektorId: k.sektor, feldId: z.liste, eintraege });
+        }
+        return { felder: _ausMappingZurueck(k.sektor, mapping.filter((m) => m.feld), flach), listen };
       } catch (e) { return null; }
     },
   };
@@ -35935,6 +36514,101 @@ function formatVertreterAufloesen() {
   if (!personen.length) return { grund: 'vertreter-fehlt' };
   return { person: personen[0] };
 }
+/* Listenzuordnung (05.12.2026): die geprüfte Kopie einer Zeile { liste, zeile, ziel, bereich? } — sonst `null`. `liste` ist ein Feld
+   der Art `liste` im Bereich, jeder Wert von `zeile` eines seiner Unterfelder, jeder Name von `zeile` ein einzelner Pfadteil (kein
+   `__proto__`, keine Verschachtelung). Ein Modul erfindet kein Feld und keine Spalte. */
+const _FORMAT_ZEILE_HOECHSTENS = 50;
+function _formatListenzuordnungKopie(z, sektor) {
+  if (Object.keys(z).some((s) => ['liste', 'zeile', 'ziel', 'bereich'].indexOf(s) < 0)) return null;
+  const bereich = (z.bereich == null) ? sektor : z.bereich;
+  if (typeof bereich !== 'string' || !bereicheAlle().some((b) => b.id === bereich)) return null;
+  if (typeof z.liste !== 'string' || !z.liste.trim() || !_formatPfadTeile(z.ziel)) return null;
+  const def = _listenFeldDef(bereich, z.liste);
+  if (!def || def.typ !== 'liste') return null;
+  const zl = z.zeile;
+  if (!zl || typeof zl !== 'object' || Array.isArray(zl)) return null;
+  const namen = Object.keys(zl);
+  if (!namen.length || namen.length > _FORMAT_ZEILE_HOECHSTENS) return null;
+  const zeile = {};
+  for (const n of namen) {
+    const teile = _formatPfadTeile(n);
+    if (!teile || teile.length !== 1) return null;
+    const uf = zl[n];
+    if (typeof uf !== 'string' || !(def.unterFelder || []).some((u) => u && u.id === uf)) return null;
+    zeile[n] = uf;
+  }
+  const kopie = { liste: z.liste, zeile, ziel: _formatZielKopie(z.ziel) };
+  if (bereich !== sektor) kopie.bereich = bereich;
+  return kopie;
+}
+/* Die Zeilen einer Listenzuordnung für die Ausgabe — hinter denselben Toren wie `baueAusMapping` für ein Einzelfeld:
+     · sichtbar: ein Listenfeld, das sein Tor verbirgt, gibt nichts heraus; je Zeile ein verborgenes Unterfeld ebenso;
+     · sensibel: das Listenfeld und jedes Unterfeld je Zeile (`unterfeldIstSensibel`), nur mit `optionen.sensibel`;
+     · `nurKennungen`: nur, was die Person für diese Antwort freigegeben hat (`<bereich>.<liste>`);
+     · Wahrheits-Filter: eine Liste aus einem signiert geprüften Nachweis geht nicht in eine Selbstauskunft (`_zurueck`).
+   Ein Datum geht als ISO-Datum hinaus, eine Auswahl wie beim Einzelfeld (`sprachfrei`: der Optionswert). */
+function _formatListenZeilen(sektorId, z, opt) {
+  const def = _listenFeldDef(sektorId, z.liste);
+  if (!def || def.typ !== 'liste') return [];
+  const daten = (data && data.sektoren && data.sektoren[sektorId]) || {};
+  if (_sektorAusKatalog(sektorId) && !feldSichtbar(def, daten, bereichFelder(sektorId))) return [];   // Katalog, nicht Anzeige-Index: das Tor gilt auch, wenn der Bereich ruht
+  const sensibelOk = !!(opt && opt.sensibel);
+  if (!sensibelOk && feldIstSensibel(def, sektorId)) return [];
+  if (opt && opt.nurKennungen && !opt.nurKennungen.has(sektorId + '.' + z.liste)) return [];
+  /* Wahrheits-Filter in zwei Stufen: der jüngste Stempel der ganzen Liste (ohne `eintragId`) und je Zeile ihr eigener Stempel
+     (`_eintragStempel`) — eine Liste trägt Zeilen aus einem signierten Nachweis neben eigenen; eine geprüfte Zeile geht nicht in eine
+     Selbstauskunft, auch wenn nach ihr eine eigene kam (Gegenlesung 05.12.2026, LISTE-WAHRHEITSFILTER-JE-ZEILE). Die Wahl, den Filter
+     auszulassen, gilt hier nie: sie steht im Kern nur am Mapping-Weg und am Sterbefall-Kanal (U2-ADR-030 Nachtrag 20.11.2026),
+     eine Listenzuordnung ist immer Selbstauskunft. */
+  const zurueck = (eintragId) => { if (opt && Array.isArray(opt._zurueck)) opt._zurueck.push(eintragId ? { feld: z.liste, ziel: z.ziel, eintragId } : { feld: z.liste, ziel: z.ziel }); };
+  if (_feldVerifiziertStaemmig(sektorId, z.liste, { liste: true })) { zurueck(null); return []; }
+  const ufs = def.unterFelder || [];
+  const freigabeTraegt = feldFreigabeTraegtUnterfelder(def, sektorId);
+  const out = [];
+  for (const r of (Array.isArray(daten[z.liste]) ? daten[z.liste] : [])) {
+    if (!r || typeof r !== 'object') continue;
+    if (r.id && _feldVerifiziertStaemmig(sektorId, z.liste, { eintragId: r.id })) { zurueck(r.id); continue; }
+    const o = {};
+    for (const name of Object.keys(z.zeile)) {
+      const uf = ufs.find((u) => u && u.id === z.zeile[name]);
+      if (!uf || !feldSichtbar(uf, r, ufs)) continue;
+      if (!sensibelOk && unterfeldAusgabeSensibel(sektorId, z.liste, r, uf, freigabeTraegt)) continue;
+      const roh = r[uf.id];
+      if (roh == null || roh === '' || (Array.isArray(roh) && !roh.length)) continue;
+      const w = (uf.typ === 'datum') ? String(roh)
+        : (opt && opt.sprachfrei && Array.isArray(uf.optionen)) ? (Array.isArray(roh) ? roh.map(String) : String(roh))
+        : feldWertText(uf, roh);
+      if (w === undefined || w === null || w === '') continue;
+      o[name] = w;
+    }
+    if (Object.keys(o).length) out.push(o);
+  }
+  return out;
+}
+/* Die Gegenrichtung: jedes Objekt der Liste unter `ziel` wird eine neue Zeile der Liste, über den Listenweg des Einlese-Plans
+   (`listen`), denselben wie bei den eingebauten Formaten. Je Name von `zeile` der Wert über `_wertAusText` des Unterfelds;
+   was nicht Text oder Zahl ist, bleibt draußen, ebenso ein Verweis auf eine Person. Eine Zeile ohne Wert entsteht nicht. */
+function _formatListenZeilenEinlesen(sektorId, z, q) {
+  const def = _listenFeldDef(sektorId, z.liste);
+  const roh = _formatPfadLesen(q, z.ziel);
+  if (!def || !Array.isArray(roh)) return [];
+  const ufs = def.unterFelder || [];
+  const out = [];
+  for (const o of roh.slice(0, 1000)) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) continue;
+    const zeile = {};
+    for (const name of Object.keys(z.zeile)) {
+      if (!Object.prototype.hasOwnProperty.call(o, name)) continue;
+      const w = o[name];
+      if (!(typeof w === 'string' || typeof w === 'number') || String(w).trim() === '') continue;
+      const uf = ufs.find((u) => u && u.id === z.zeile[name]);
+      // Ein Verweis auf eine Person entsteht nie aus Text (er zeigte auf niemanden oder auf die falsche).
+      if (uf && uf.typ !== 'ref' && uf.typ !== 'refMehrfach') zeile[uf.id] = _wertAusText(uf, String(w));
+    }
+    if (Object.keys(zeile).length) out.push(zeile);
+  }
+  return out;
+}
 function formatModulZuExportKanal(modul) {
   const g = formatModulPruefen(modul);
   if (!g.gueltig || g.kanal.richtung !== 'export') return null;
@@ -35957,7 +36631,7 @@ function formatModulZuExportKanal(modul) {
   const mapping = k.zuordnung.filter(z => z.feld).map(z => (z.codeliste ? codelisteZeile(z)
                                                    : z.alsListe ? { feld: z.feld, ziel: z.ziel, transform: _formatAlsListe }
                                                    : { feld: z.feld, ziel: z.ziel }));
-  const mehrereBereiche = k.zuordnung.some(z => z.bereich || z.werte || z.teil || z.anhang || z.vertreter || z.abgeleitet || z.antrag || z.leer || Object.prototype.hasOwnProperty.call(z, 'fest'));
+  const mehrereBereiche = k.zuordnung.some(z => z.bereich || z.werte || z.teil || z.anhang || z.vertreter || z.abgeleitet || z.antrag || z.leer || z.liste || Object.prototype.hasOwnProperty.call(z, 'fest'));
   // U2-ADR-465: Rohwert statt Beschriftung, wenn eine Werteabbildung oder ein Datumsteil verlangt ist.
   const umformung = (z) => {
     if (!z.werte && !z.teil) return z.alsListe ? _formatAlsListe : null;
@@ -36079,6 +36753,22 @@ function formatModulZuExportKanal(modul) {
             continue;
           }
           if (z.leer) { _formatPfadSchreiben(claims, z.ziel, ''); continue; }
+          // Listenzuordnung (05.12.2026): je Zeile ein Objekt, angehängt an das, was unter demselben Ziel schon steht.
+          if (z.liste) {
+            const lb = z.bereich || k.sektor;
+            const zeilen = _formatListenZeilen(lb, z, opt);
+            if (!zeilen.length) continue;
+            const bisher = _formatPfadLesen(claims, z.ziel);
+            _formatPfadSchreiben(claims, z.ziel, (Array.isArray(bisher) ? bisher : []).concat(zeilen));
+            if (inhaltZeilen) {
+              const ufs = (_listenFeldDef(lb, z.liste) || {}).unterFelder || [];
+              zeilen.forEach((o, i) => { for (const n of Object.keys(o)) {
+                const uf = ufs.find((u) => u && u.id === z.zeile[n]);
+                inhaltZeilen.push({ ziel: z.ziel + '.' + (i + 1) + '.' + n, name: feldAusgabeBeschriftung(uf) || n, art: 'depot', quelle: lb + '.' + z.liste + '.' + z.zeile[n], wert: o[n] });
+              } });
+            }
+            continue;
+          }
           if (z.antrag) {
             if (!Object.prototype.hasOwnProperty.call(antworten, z.antrag.id)) continue;
             const a = antworten[z.antrag.id];
@@ -36115,7 +36805,15 @@ function formatModulZuExportKanal(modul) {
       if (k.pruefung && opt && Object.prototype.hasOwnProperty.call(opt, '_vorpruefung')) opt._vorpruefung = formatVorpruefung(claims, k.pruefung);
       if (inhaltZeilen) opt._herkunft.push(...inhaltZeilen);
             // csv@1: die Spaltenfolge ist die Folge der Zuordnung, auch für Ziele ohne Wert (eine Zeile, feste Spalten).
-      let text = schreiber.schreib(wert, { spalten: k.zuordnung.map((z) => z.ziel) });
+      // vcard@4/ical@1 (05.12.2026): die Beschriftung je Ziel (SUMMARY ohne eigenen Titel), die Formatkennung (UID) und der
+      // Sammler für das, was die Schreibart nicht abbilden konnte (eine Karte ohne FN, ein Termin ohne Datum).
+      const namenJeZiel = {};
+      for (const z of k.zuordnung) {
+        if (z.liste) namenJeZiel[z.ziel] = String(((_listenFeldDef(z.bereich || k.sektor, z.liste) || {}).label) || z.ziel);
+        else namenJeZiel[z.ziel] = String(herkunftName(z, z.bereich || k.sektor, z.feld));
+      }
+      let text = schreiber.schreib(wert, { spalten: k.zuordnung.map((z) => z.ziel), namen: namenJeZiel, format: k.format,
+        unabgebildet: (opt && Array.isArray(opt._unabgebildet)) ? opt._unabgebildet : null });
       // U2-ADR-465: der Hinweis des Moduls als Kommentar unmittelbar nach der XML-Deklaration, vor der Wurzel.
       if (k.hinweis && typeof text === 'string') text = text.replace(/^(<\?xml[^>]*\?>\n)/, '$1<!-- ' + k.hinweis + ' -->\n');
       /* ZUSICHERUNG, NICHT ABLAUF: `kanalGrund` hat beim Andocken schon abgewiesen, was hier
@@ -37301,6 +37999,13 @@ function _empfaengerFreigabeEintragen(subset, quelle, bausteine, kreis) {
   if (zurueck.length) subset.empfaengerZurueckgehalten = zurueck.sort();
 }
 
+/* UMZUG-FREIGABE-PROTOTYP (HOCH, Selbst-Einlass, 05.12.2026): Bereich, Situation und Feld eines Zuschnitts kommen teils aus
+   dem Depot (`kreis.umzugFreigabe`), also aus einer Datei. Ein Name aus `Object.prototype` (`__proto__`, `constructor` …) oder
+   `prototype` fand mit `X[id] || (X[id] = {})` ein GEERBTES Objekt vor; der Wert aus der Datei landete im Prototyp aller Objekte.
+   Ein solcher Name wird nie Schlüssel eines Zuschnitts. */
+function _zuschnittSchluesselErlaubt(n) {
+  return typeof n === 'string' && n !== '' && n !== 'prototype' && !(n in Object.prototype);
+}
 /* Der Zuschnitt eines Kreises als DATEN-Objekt — nicht als Feldliste. Der Grund steht in
    der Vorab-Messung vom 21.08. (A414): Der gebaute Lesepfad nimmt `umschlagTabelle[0]`
    unbedingt, und eine Einheit ist das kleinste, was ein Umschlag tragen kann. Ein
@@ -37327,6 +38032,7 @@ function empfaengerZuschnittModell(kreis, d, opt) {
   // zurückgenommen hat (RUECKNAHME-ANGEHOERIGE-UND-NOTFALLKARTE); der weite Baustein bleibt weit (U2-ADR-156 §3), trägt aber nur
   // geltende Werte: ein Feld hinter seinem Tor geht auf keinem Baustein hinaus (Nachtrag zu §3 vom 03.11.2026).
   const setSektor = (sek, feld, mitSensibelFilter, mitRuecknahme) => {
+    if (!_zuschnittSchluesselErlaubt(sek) || !_zuschnittSchluesselErlaubt(feld)) return;
     if (ausgenommen(sek, feld)) return;
     // Erst das Tor, dann Rücknahme und Sensibel-Filter (`_wertNachTor`, Befund AUSGABE-VERBORGENE-WERTE): auch weit.
     const roh = _wertNachTor(sek, feld, feldRohwert(sek, feld, undefined, quelle), quelle);
@@ -37337,6 +38043,7 @@ function empfaengerZuschnittModell(kreis, d, opt) {
     (subset.sektoren[sek] || (subset.sektoren[sek] = {}))[feld] = wert;
   };
   const setSituation = (sitId, feld, mitSensibelFilter) => {
+    if (!_zuschnittSchluesselErlaubt(sitId) || !_zuschnittSchluesselErlaubt(feld)) return;
     if (ausgenommen('sit:' + sitId, feld)) return;
     const { feld: def, roh } = crossRefFeldUndRoh('sit:' + sitId, feld);
     if (mitSensibelFilter && feldIstSensibel(def, 'sit:' + sitId)) return;
@@ -37503,6 +38210,7 @@ function angehoerigenCacheModell() {
     // Gemessen: `pflegegrad_befristet_bis` steht im Blatt „pflege-und-versicherung"; ohne den
     // Rückfallweg fehlte die Befristung in der Angehörigen-Sicht, ohne dass es jemand sähe.
     const roh = _wertNachTor(sek, feld, feldRohwert(sek, feld));   // erst das Tor (Befund AUSGABE-VERBORGENE-WERTE)
+    if (!_zuschnittSchluesselErlaubt(sek) || !_zuschnittSchluesselErlaubt(feld)) return;
     if (typeof roh === 'undefined') return;
     // RUECKNAHME-ANGEHOERIGE-UND-NOTFALLKARTE: ohne das, was die Person zurückgenommen hat (Feld oder Unterfeld je Zeile).
     const wert = _wertOhneZurueckgenommene(sek, feld, roh);
@@ -37512,6 +38220,7 @@ function angehoerigenCacheModell() {
   // Dieselbe Prüfung wie bei setSektor — über crossRefFeldUndRoh aufgelöst, damit hier
   // dieselbe Felddefinition (mit `sensibel`) steht wie in situationModell/akutZeileHTML.
   const setSituation = (sitId, feld) => {
+    if (!_zuschnittSchluesselErlaubt(sitId) || !_zuschnittSchluesselErlaubt(feld)) return;
     const { feld: def, roh } = crossRefFeldUndRoh('sit:' + sitId, feld);
     if (feldIstSensibel(def, 'sit:' + sitId)) return;
     if (typeof roh === 'undefined') return;
@@ -42352,6 +43061,7 @@ async function vorDepotKonfigurationAnwenden(buendel, root, opts) {
   try {
     const liste = Array.isArray(buendel) ? buendel : await vorDepotKonfigurationLaden();
     const alle = Array.isArray(liste) ? liste : [];
+    const leerBeiOffenemDepot = !!data && !alle.length;   // s. die Grenze vor der Registrierung unten
     /* U2-ADR-404 — K9-Vorlagen-Zertifikate laufen NICHT durch modulEinlassenGeprueft (andere
        Hülle, andere Prüfkette, s. _istVorlagenZertifikat), sondern über denselben geprüften Pfad,
        den ein von Hand importiertes Fremd-Zertifikat auch nimmt (`importPlanGeprueft`,
@@ -42418,12 +43128,17 @@ async function vorDepotKonfigurationAnwenden(buendel, root, opts) {
         } catch (e) { /* ein einzelnes kaputtes Bündel darf die übrigen nie verhindern */ }
       }
       // Sofort registrieren, bevor der zweite Durchlauf beginnt — s. Kommentar oben.
-      if (durchlauf === 1) {
+      /* Nicht aus einem leeren Stapel, solange ein Depot offen ist (03.12.2026): Diese Funktion läuft nebenher (booteEingang) und
+         löst ohne eingebackene Konfiguration erst nach VOR_DEPOT_NACHLADEN_DECKEL_MS auf, dann ohne Bündel. Ist bis dahin ein Depot
+         geladen, nähme eine Anmeldung aus dem leeren Ziel ihm seine Module (gemessen: Rechtsraum GB nach dem Deckel weg). Ein spät
+         eintreffender Stapel MIT Bündeln wirkt weiter (tests/vor-depot-konfiguration-spaete-ankunft.test.js).
+         Probe: tests/vor-depot-spaet-registry.test.js. */
+      if (durchlauf === 1 && !leerBeiOffenemDepot) {
         try { _alleModulRegisterAusDepotAnmelden(ziel); } catch (e) { /* Registry-Aufbau darf nie brechen */ }
       }
     }
     await _textsatzModuleBelegPruefen(ziel, opts);
-    _textsatzModuleAusDepotAnmelden(ziel);
+    if (!leerBeiOffenemDepot) _textsatzModuleAusDepotAnmelden(ziel);   // dieselbe Grenze wie oben: ein offenes Depot behält seine Sprachmodule
     const letztesTextsatz = (Array.isArray(ziel.textsatzModule) && ziel.textsatzModule.length)
       ? ziel.textsatzModule[ziel.textsatzModule.length - 1] : null;
     _vorDepotSpracheAktiv = (letztesTextsatz && typeof letztesTextsatz.sprache === 'string')
@@ -51850,6 +52565,9 @@ function _wertGiltAlsBefuellt(wert) {
 // damit ein späteres schreibBereich() die Kette nicht überschreibt.
 function urheberschaftAnhaengen(sektorId, feldId, extra) {
   if (!data) throw new Error('Kein offenes Depot.');
+  if (!_datenSchluesselErlaubt(sektorId) || !_datenSchluesselErlaubt(feldId)) {
+    throw new Error('LOGIKMODUL-ZIELBEREICH-PROTOTYP');
+  }
   _bearbeitenErlaubtPruefen();                         // Versionstor und Fach-Riegel: vor jeder Mutation
   const eintrag = provenancEintrag(extra);   // wirft ohne Sitzungs-Akteur — VOR jeder Mutation
   if (!data.urheberschaft || typeof data.urheberschaft !== 'object') data.urheberschaft = {};
@@ -52232,9 +52950,21 @@ function eintraegeZusammenfuehren(zeilen, wahl) {
 // Stammt der AKTUELLE Wert aus einem signiert-verifizierten Credential (Weg 2)? Strukturell am
 // `verifiziert:true`-Stempel erkannt — NICHT am eingabeArt-String. Selbst-Round-Trip (Weg 1,
 // eingabeArt:'import' OHNE verifiziert) ist NICHT verifiziert-stämmig und liefert false.
-function _feldVerifiziertStaemmig(sektorId, feldId) {
-  const st = _letzterStempel(sektorId, feldId);
+// `wahl` (05.12.2026) wählt den Stempel, ohne die Lesestelle zu vervielfachen: { eintragId } den Stempel genau dieses Eintrags
+// (Herkunft je Zeile), { liste: true } den jüngsten Stempel der ganzen Liste ohne Eintrags-Stempel und ohne Überführungsmarke.
+// Ohne `wahl` gilt wie bisher der letzte Stempel des Felds.
+function _feldVerifiziertStaemmig(sektorId, feldId, wahl) {
+  const st = (wahl && wahl.eintragId) ? _eintragStempel(sektorId, feldId, wahl.eintragId)
+    : (wahl && wahl.liste) ? _listenStempelOhneEintrag(sektorId, feldId) : _letzterStempel(sektorId, feldId);
   return !!(st && st.verifiziert === true);
+}
+/* Der jüngste Stempel einer Liste als Ganzes: ohne Stempel einzelner Einträge (`eintragId`) und ohne Überführungsmarke
+   ({ ueberfuehrung, unterfeld }), die kein Stempel einer Angabe ist. */
+function _listenStempelOhneEintrag(sektorId, feldId) {
+  const l = data && data.urheberschaft && data.urheberschaft[sektorId] && data.urheberschaft[sektorId][feldId];
+  if (!Array.isArray(l)) return null;
+  for (let i = l.length - 1; i >= 0; i--) if (l[i] && !l[i].eintragId && !l[i].ueberfuehrung) return l[i];
+  return null;
 }
 
 // U2-ADR-006 Andock-Vorkehrung: optionaler, LEERER Code-Slot pro skalarem Eintrag.
@@ -52261,6 +52991,9 @@ function liesCode(sektorId, feldId) {
 // jeder Mutation.
 function sektorFeldSetzen(sektorId, feldId, wert, extra) {
   if (!data) throw new Error('Kein offenes Depot.');
+  if (!_datenSchluesselErlaubt(sektorId) || !_datenSchluesselErlaubt(feldId)) {
+    throw new Error('LOGIKMODUL-ZIELBEREICH-PROTOTYP');
+  }
   /* U2-ADR-104 — TYP-WÄCHTER. Bis 26.07.2026 lief ein Skalar-Schreibweg auf ein Listenfeld
      GERÄUSCHLOS durch: der String überschrieb die Liste, und `_listeOder` ersetzte ihn beim
      nächsten Listen-Zugriff wortlos durch `[]` — der Wert war weg, ohne Wurf, ohne Hinweis.
@@ -52558,6 +53291,9 @@ function _sitAusNs(ns) {
 // 'wizard') durchreichen. Ohne Argument unverändertes Verhalten.
 function situationFeldSetzen(situationId, feldId, wert, extra) {
   if (!data) throw new Error('Kein offenes Depot.');
+  if (!_datenSchluesselErlaubt(situationId) || !_datenSchluesselErlaubt(feldId)) {
+    throw new Error('LOGIKMODUL-ZIELBEREICH-PROTOTYP');
+  }
   const ns = _sitNs(situationId);
   const stempel = urheberschaftAnhaengen(ns, feldId, extra);   // wirft ohne Akteur — VOR der Mutation
   if (!data.situationen[situationId]) data.situationen[situationId] = {};
@@ -52578,6 +53314,9 @@ function liesSituation(situationId) {
    und legt den Code-Slot an (wie sektorFeldSetzen). Sektor-agnostisch. Wirft ohne
    Sitzungs-Akteur VOR jeder Mutation. Liefert den Stempel zurück. */
 function _listeOder(sektorId, feldId) {
+  if (!_datenSchluesselErlaubt(sektorId) || !_datenSchluesselErlaubt(feldId)) {
+    throw new Error('LOGIKMODUL-ZIELBEREICH-PROTOTYP');
+  }
   if (!data.sektoren[sektorId]) data.sektoren[sektorId] = {};
   if (!Array.isArray(data.sektoren[sektorId][feldId])) data.sektoren[sektorId][feldId] = [];
   return data.sektoren[sektorId][feldId];
@@ -53539,13 +54278,13 @@ function _sucheKatalogAufbauen() {
   const eintraege = [];
   for (const a of anlaesseAlle().concat(_dynamischeAnlaesse)) {
     if (a.id === 'umsehen') continue;
-    eintraege.push({ label: a.label, quelle: 'anlass', alltag: _sucheAlltag(a.id) || _suchbegriffeDerSituation(a.id), ziel: () => waehleAnlass(a.id) });
+    eintraege.push({ label: a.label, quelle: 'anlass', alltag: _sucheAlltag(a.id) || [], ziel: () => waehleAnlass(a.id) });
   }
   for (const b of BAUSTEINE) {
     eintraege.push({ label: b.name, quelle: 'baustein', alltag: _sucheAlltag(b.id) || [], ziel: () => waehleLage(b.id) });
   }
   for (const s of situationenAlle().filter((x) => _situationSichtbarInAuswahl(x.id))) {
-    eintraege.push({ label: s.titel, quelle: 'situation', alltag: _sucheAlltag(s.id) || _suchbegriffeDerSituation(s.id), ziel: () => _sucheOeffneSituation(s.id) });
+    eintraege.push({ label: s.titel, quelle: 'situation', alltag: _sucheAlltag(s.id) || [], ziel: () => _sucheOeffneSituation(s.id) });
   }
   // ANG1: die Angehörigen-Blätter der geladenen Vorlagen — ohne diesen Eintrag wären sie im Kern nicht erreichbar.
   for (const s of _angSituationenFuerAnzeige()) {
@@ -53646,9 +54385,9 @@ function _sucheBefehleEintraege() {
   if (!data) return [];
   const raus = [{ label: STRINGS.navWeitergeben, quelle: 'befehl', alltag: [], ziel: () => flowHerausgebenZentral() }];
   // Weg zur Patientenkurzakte: ein Treffer führt in das Herausgeben-Fenster des Anlasses mit IPS-Ausgabe (Suchtreffer, dann Herausgeben).
-  // Die Suchbegriffe stehen im Template der Situation (suchbegriffe), wie die der Kachel.
+  // Die Suchwörter stehen im Textsatz der Sprache (suche:alltag.<id>), wie die jeder Kachel; das Template trägt keine Sprache.
   const kzId = kurzakteAnlassId();
-  if (kzId) raus.push({ label: STRINGS.herausgebenKurzakteBefehl, quelle: 'befehl', kurzakte: kzId, alltag: _sucheAlltag(kzId) || _suchbegriffeDerSituation(kzId), ziel: () => flowAnlassExport(kzId) });
+  if (kzId) raus.push({ label: STRINGS.herausgebenKurzakteBefehl, quelle: 'befehl', kurzakte: kzId, alltag: _sucheAlltag(kzId) || [], ziel: () => flowAnlassExport(kzId) });
   if (_notfallImProdukt()) raus.push({ label: STRINGS.navNotfall, quelle: 'befehl', alltag: [], ziel: () => geheZuNotfall() });
   return raus;
 }
@@ -64677,7 +65416,9 @@ function topbarPlatzAnpassen() {
     /* T-CROSS-11 (17.11.2026): passt die Pille mit vier Zeichen des Namens nicht mehr (320 px mit Lupe), weicht der Name ganz (Stufe 3). */
     const pille = tb.querySelector('#tb-depot-pille');
     // Nicht im Sub-Modus: dort hält der Name seinen Lesbarkeits-Floor (T-CROSS-09); die Enge dort gehört zum Posten Kopfleiste am Handy.
-    const _sub = !!document.querySelector('#app.modus-vollmacht');
+    // Der Sub-Modus kommt aus imSubKontext(): die Klasse #app.modus-vollmacht setzt seit dem Umbau vom 13.11.2026 niemand mehr
+    // (modusFlaechenKlasse), der alte Prüfpunkt war darum stets falsch. Probe: tests/kopf-name-sub-modus-quelle.test.js.
+    const _sub = imSubKontext();
     if (!_sub && tb.classList.contains('tb-eng-2') && pille && pille.scrollWidth > pille.clientWidth + 1) tb.classList.add('tb-eng-3');
     // Ohne sichtbaren Namen bliebe als zugänglicher Name nur „▾“: in Stufe 3 trägt die Pille den vollen Namen als aria-label.
     if (pille && pille.setAttribute && tb.classList.contains('tb-eng-3')) pille.setAttribute('aria-label', (document.getElementById('tb-depot-name') || {}).textContent || '');
@@ -89356,7 +90097,8 @@ function _chipFelderVerdrahten(container) {
         zeile.className = 'chip-dosis-feld';
         zeile.onmousedown = (e) => { if (e.target !== feld) e.preventDefault(); };
         const beschriftung = document.createElement('span');
-        beschriftung.textContent = STRINGS.chipDosis;
+        beschriftung.textContent = medikationAngabeText('dosis');
+        feld.placeholder = medikationAngabeText('dosis', 'hint');
         zeile.append(beschriftung, feld);
         knopf.replaceWith(zeile);
         feld.focus();

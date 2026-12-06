@@ -493,9 +493,6 @@
         },
         "position": 3
       },
-      "suchbegriffe": [
-        "Testament"
-      ],
       "bloecke": [
         {
           "id": "aus-ihren-bereichen",
@@ -629,14 +626,6 @@
           "health/medicationOngoing"
         ]
       },
-      "suchbegriffe": [
-        "Patientenkurzakte",
-        "Notfalldaten",
-        "Allergien",
-        "patient summary",
-        "IPS",
-        "emergency data"
-      ],
       "bloecke": [
         {
           "id": "aus-ihren-bereichen",
@@ -1100,10 +1089,6 @@
         "versteckt": true,
         "position": 13
       },
-      "suchbegriffe": [
-        "Erbe",
-        "Nachlass"
-      ],
       "bloecke": [
         {
           "id": "aus-ihren-bereichen",

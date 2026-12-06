@@ -59,7 +59,7 @@ const TEXTSATZ_EN_TEXTE = {
   'identity.residencePermit/number.beispiel': 'ZAB1234567',
   'identity.residencePermit/number.label': 'Number',
   'identity.residencePermit/system.label': 'Country / system',
-  'identity.residencePermitType.hint': 'Only if your residence status is temporary.',
+  'identity.residencePermitType.hint': 'Only with a residence title, temporary or permanent.',
   'identity.residencePermitType.label': 'Residence permit — type',
   'identity.idDocuments.hint': 'One entry per ID, e.g. for several nationalities.',
   'identity.idDocuments.label': 'ID documents',

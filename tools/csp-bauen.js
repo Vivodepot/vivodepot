@@ -22,6 +22,13 @@
      node tools/csp-bauen.js --check            prüfen (Exit 1 bei Abweichung)
      node tools/csp-bauen.js --wurzel <ordner>  gegen einen anderen Stand (Proben, Zuschnitt)
    ════════════════════════════════════════════════════════════════════════════ */
+/* ENDE OHNE ZEITGRENZE (05.12.2026). Direkt gerufen blieb das Werkzeug nach „unverändert“ stehen (0 % CPU, Hauptfaden in
+   process.exit → DisposePlatform, ein V8-Arbeitsfaden des Baseline-Übersetzers wartet auf eine Speicherbereinigung; nodejs/node#62393).
+   landung-vorbereiten startet jeden Node-Schritt mit --no-sparkplug, ein direkter Aufruf nicht. Darum startet sich das Werkzeug
+   selbst mit dem Schalter neu, wenn er fehlt (tools/lib/ohne-sparkplug.js): Wer es ruft, mit oder ohne Zeitgrenze, bekommt
+   ein Ende. Probe: tests/csp-bauen-ende.test.js. */
+require('./lib/ohne-sparkplug.js').neuStarten(module, __filename);
+
 const fs = require('node:fs');
 const path = require('node:path');
 const { cspHashesNachziehen, cspPruefen, inlineSkripte } = require('./lib/csp-hashes.js');
