@@ -25,7 +25,7 @@ Spiegel der jeweiligen Kern-Prüfer (`institutionsArtModulPruefen`/`bereichsModu
 `rechtsraumModulPruefen`/`formatModulPruefen`/`brandingModulPruefen` in `vivodepot.html`) — dieselbe
 Ablehnung im Generator wie im Kern, keine zweite Wahrheit. Getestet im Prüfbestand
 (Fälle IA-01–IA-08, BM-01–BM-08, RR-01–RR-11, FM-01–FM-11, BD-01–BD-06). `branding` ist zudem das
-einzige Register mit `nurGeprueft: true` — ein unsignierter Weg ist dort strukturell versperrt.
+einzige Register mit `nurGeprueft: true` — ein unsignierter Weg ist dort strukturell versperrt. Seit 29.11.2026 lässt der Kern in jedem Register nur signiert ein (U2-ADR-499 Nachtrag); `nurGeprueft` ist bei branding eine zusätzliche, frühere Sperre.
 
 Nur **`textsatz`** hat der Generator nicht als Ausgabeart: das Werkzeug nutzt den `textsatz`-Mechanismus
 selbst nur, um seine eigene Oberfläche zu übersetzen (`textsatzModulAnwenden`, Zeile ~1305) — nicht, um

@@ -1,0 +1,28 @@
+{
+  "hinweis": "Erfundene Einreichung für tests/zuordnung-vorschlag-pruefen.test.js (Hülle eines Beitrags der Art zuordnung). Bestand, Lock und Quellen: der Ordner darüber. Person und ORCID sind erfunden bzw. das Beispiel aus der ORCID-Dokumentation.",
+  "beitragArt": "zuordnung",
+  "erstellt": "2026-12-07T10:00:00Z",
+  "lizenz": {
+    "spdx": "CC0-1.0",
+    "zugestimmt": true,
+    "datum": "2026-12-07"
+  },
+  "nennung": {
+    "zugestimmt": true,
+    "datum": "2026-12-07",
+    "name": "Erika Beispiel",
+    "orcid": "0000-0002-1825-0097"
+  },
+  "inhalt": {
+    "zuordnungen": [
+      {
+        "kennung": "identity.familyName",
+        "datensatz": "probe-xdf",
+        "ziel": "F99000001",
+        "fassung": "2.0",
+        "grad": "naeherung",
+        "begruendung": "Beide halten einen Namensteil der Person als Text fest (erfundenes Beispiel)."
+      }
+    ]
+  }
+}

@@ -17,7 +17,11 @@
      bestaetigtVon  → reviewer_id (ORCID/ROR) bzw. reviewer_label; gesetzt heißt mapping_justification semapv:MappingReview,
                       sonst semapv:ManualMappingCuration
      bestaetigtAm   → other `bestaetigt_am=<datum>` (review_date gibt es in 1.0.0 nicht)
-     vorgeschlagenVon → author_id (ORCID/ROR) bzw. author_label (die Redaktion hat keine Kennung in Adressform)
+     vorgeschlagenVon → author_id (ORCID/ROR) bzw. author_label (die Redaktion hat keine Kennung in Adressform; ein Name steht
+                      nur mit Zustimmung da, sonst „extern“, tools/zuordnungen-pruefen.js); vorgeschlagenVonName → author_label
+                      neben ORCID/ROR
+     (fest)         → creator_id: wer die Zuordnung in die veröffentlichte Form bringt, das Register als Stelle
+                      (adressen.REGISTER_STELLE); dieselbe Angabe im Kopf als creator_id der Menge
      datum          → mapping_date · begruendung (sonst kommentar) → comment · fassung → object_source_version
      vokabular      → object_source: das Repository der gepinnten Datei (Adresse aus der Lock-Datei, nicht erfunden)
    In die Tabelle gehen nur Zeilen eines veröffentlichten Datensatzes mit Stufe aufgenommen, strittig, abgelehnt oder
@@ -108,6 +112,8 @@ function zielNamen(zeilen, veroeffentlicht, sprache) {
 const PRAEFIXE = Object.freeze({
   vdfeld: adressen.ADRESS_BASIS,
   vdregister: REGISTER_BASIS,
+  // Das Register als Stelle selbst (creator_id): vdregister: hätte keinen lokalen Teil, darum die Basis ohne Schrägstrich.
+  vdstelle: REGISTER_BASIS.replace(/\/$/, ''),
   skos: 'http://www.w3.org/2004/02/skos/core#',
   semapv: 'https://w3id.org/semapv/vocab/',
   cv: 'http://data.europa.eu/m8g/',
@@ -125,10 +131,10 @@ const PRAEFIXE = Object.freeze({
   ...iriForm.praefixe(),
 });
 const SPALTEN = Object.freeze(['subject_id', 'predicate_id', 'predicate_modifier', 'object_id', 'mapping_justification',
-  'author_id', 'author_label', 'reviewer_id', 'reviewer_label', 'mapping_date', 'subject_source', 'subject_source_version',
+  'author_id', 'author_label', 'reviewer_id', 'reviewer_label', 'creator_id', 'mapping_date', 'subject_source', 'subject_source_version',
   'object_source', 'object_source_version', 'comment', 'other']);
 /* Spalten vom Typ EntityReference: ihre Werte sind CURIEs, ihre Präfixe stehen in curie_map. */
-const CURIE_SPALTEN = Object.freeze(['subject_id', 'predicate_id', 'object_id', 'mapping_justification', 'author_id', 'reviewer_id', 'subject_source', 'object_source']);
+const CURIE_SPALTEN = Object.freeze(['subject_id', 'predicate_id', 'object_id', 'mapping_justification', 'author_id', 'reviewer_id', 'creator_id', 'subject_source', 'object_source']);
 
 /** IRI → CURIE über den längsten passenden Präfix mit nicht leerem lokalem Teil. Wirft ohne passenden Präfix. */
 function curie(iri, praefixe = PRAEFIXE) {
@@ -181,6 +187,7 @@ function nichtFest(z, lock) {
 function sssomZeile(z, fassung, lock) {
   const ziel = iriForm.zielIri(z);   // das Ziel als IRI nach der Form seines Standards (tools/lib/feldregister-iri.js); ohne Form bricht die Ausgabe ab
   const autor = stelle(z.vorgeschlagenVon);
+  if (autor.id && z.vorgeschlagenVonName) autor.label = z.vorgeschlagenVonName;
   const pruefer = stelle(z.bestaetigtVon);
   /* other ist in SSSOM 1.0.0 durch „|“ getrennt; Stand und Begründungsart aus derselben Quelle wie im JSON-LD (zuordnungStand). */
   // Eine nicht feste Fassung (Pin mit fest: false) steht sichtbar da, wie im JSON-LD (U2-ADR-456 Punkt 4).
@@ -193,6 +200,7 @@ function sssomZeile(z, fassung, lock) {
     mapping_justification: stand.mapping_justification,
     author_id: autor.id, author_label: autor.label,
     reviewer_id: pruefer.id, reviewer_label: pruefer.label,
+    creator_id: curie(adressen.REGISTER_STELLE),
     mapping_date: z.datum || '',
     subject_source: 'vdregister:' + adressen.ORDNER + '/',
     subject_source_version: fassung.kern,
@@ -228,6 +236,8 @@ function sssomTsv(alleZeilen, { fassung, lock, veroeffentlicht, mappingSetId }) 
   zeilen.sort((a, b) => (a.subject_id + '\t' + a.object_id + '\t' + a.predicate_id + '\t' + a.predicate_modifier < b.subject_id + '\t' + b.object_id + '\t' + b.predicate_id + '\t' + b.predicate_modifier ? -1 : 1));
   const benutzt = new Set();
   for (const z of zeilen) for (const s of CURIE_SPALTEN) if (z[s]) benutzt.add(z[s].slice(0, z[s].indexOf(':')));
+  const stelle = curie(adressen.REGISTER_STELLE);
+  benutzt.add(stelle.slice(0, stelle.indexOf(':')));   // creator_id im Kopf, auch ohne Zeile
   const kopf = ['curie_map:'];
   for (const p of [...benutzt].sort()) {
     if (!PRAEFIXE[p]) throw new Error('feldregister-sssom: Präfix ' + p + ' ohne Adresse');
@@ -237,6 +247,8 @@ function sssomTsv(alleZeilen, { fassung, lock, veroeffentlicht, mappingSetId }) 
   kopf.push('mapping_set_version: ' + yamlWert(fassung.kern));
   kopf.push('mapping_set_description: ' + JSON.stringify(beschreibung(veroeffentlicht, alleZeilen)));
   kopf.push('license: ' + yamlWert(adressen.LIZENZ.url));
+  kopf.push('creator_id:');
+  kopf.push('  - ' + yamlWert(stelle));
   kopf.push('creator_label:');
   kopf.push('  - ' + yamlWert(adressen.HERAUSGEBER));
   const text = kopf.map((l) => '#' + l).join('\n') + '\n'

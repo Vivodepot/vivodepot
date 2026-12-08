@@ -53,14 +53,15 @@ Was das bedeutet:
   unter „Vorlagen von Vivodepot“.
 - Wer sein eigenes Leben führt, zahlt nie — das ist keine Werbung, das ist die Lizenz: die
   Nutzung durch eine natürliche Person für ihre eigenen Unterlagen ist und bleibt frei.
-- Beiträge zur Anwendung (Pull Requests, Bug-Fixes, Übersetzungen) werden ebenfalls unter
-  EUPL-1.2 veröffentlicht.
+- Beiträge zum Programm (Pull Requests, Bug-Fixes, Übersetzungen der Oberfläche) werden ebenfalls unter
+  EUPL-1.2 veröffentlicht; für Übersetzungen und Bearbeitungen von Vorlagen gilt der Absatz unter
+  „Vorlagen von Vivodepot“.
 - Die EUPL-1.2 ist reziprok — abgeleitete Werke müssen wieder unter EUPL-1.2 (oder einer
   kompatiblen Lizenz) verfügbar sein.
 
-Wer unsignierte Module oder eigene Vorlagen baut, findet die Werkzeuge dafür in diesem
+Wer Module oder eigene Vorlagen baut und prüft, findet die Werkzeuge dafür in diesem
 Repository. Eine Signatur unter dem Vivodepot-Anker stellt der Ausgabebetrieb aus; er ist ein
-Dienst, kein Teil der Software. Die Anwendung kennzeichnet unsignierte Module als unsigniert.
+Dienst, kein Teil der Software. Die Anwendung nimmt nur signierte Module an.
 
 ## Vorlagen von Vivodepot
 
@@ -69,8 +70,10 @@ kurzen Hinweis statt unter der EUPL-1.2. Kennung: `LicenseRef-Vivodepot-Vorlagen
 
 > Vorlagen und ihre Texte: © Vivodepot GmbH, soweit ihr Wortlaut von Vivodepot GmbH stammt. Jede Person darf sie für ihre eigenen Unterlagen nutzen, ausfüllen und ausdrucken, sie ausgefüllt weitergeben und sie anderen Personen für deren eigene Unterlagen weitergeben, ohne weitere Kosten, unbefristet und unwiderruflich. Vorlagen, die beim Erhalt nur mit Vivodepot Pro erhältlich waren, dürfen anderen nur ausgefüllt weitergegeben werden. Jede andere Nutzung, etwa die Übernahme in ein eigenes Produkt oder Angebot, ist nur mit Zustimmung von Vivodepot GmbH erlaubt. Amtlicher Wortlaut und Vorlagen anderer Herausgeber tragen ihre eigene Angabe. Was vor Fassung v1.0.1075 unter der EUPL-1.2 veröffentlicht oder ausgeliefert wurde, bleibt unter der EUPL-1.2.
 
+Eine Übersetzung oder Bearbeitung einer Vorlage von Vivodepot trägt die Form des Hinweises für Beiträge (unten). Wer sie einreicht, räumt beim Einreichen mit einem Haken der Vivodepot GmbH ein einfaches, unbefristetes, unwiderrufliches, räumlich unbeschränktes und übertragbares Nutzungsrecht für alle bekannten Nutzungsarten ein, auch zum Weiterlizenzieren. Die eigenen Rechte bleiben bei der Beitragenden. Genannt wird sie nur mit ihrer Zustimmung; die Nennung kann sie für künftige Fassungen jederzeit widerrufen.
+
 Gibt eine andere Herausgeberin eine Vorlage unter derselben Kennung heraus, gilt die zweite Form des Hinweises mit ihrem
-Namen. Beide Formen stehen in der Region VORLAGEN-HINWEIS der Anwendung, der Lese-Anwendung und des Studios.
+Namen. Alle drei Formen stehen in der Region VORLAGEN-HINWEIS der Anwendung, der Lese-Anwendung und des Studios.
 
 ## Amtlicher Wortlaut Dritter — was nicht unser ist
 
@@ -149,10 +152,10 @@ Not part of the open project: the signing and issuing service, that is
 the keys and the procedure by which Vivodepot issues certificates and
 signs modules, templates and recipes. Anything from it that has already
 been published under the EUPL-1.2 stays under the EUPL-1.2. The tools
-for building unsigned modules or your own templates are in this
+for building and checking modules or your own templates are in this
 repository. A signature under the Vivodepot anchor is issued by the
 issuing service; it is a service, not part of the software. The
-application marks unsigned modules as unsigned.
+application takes in only signed modules.
 
 License:     European Union Public Licence, version 1.2
 Full text:   [LICENSE](LICENSE) (official text; published by the European Commission in 23 official
@@ -163,8 +166,10 @@ You may use, copy, modify and redistribute this part, commercially or
 otherwise, under the terms of the EUPL-1.2.
 
 The EUPL-1.2 is reciprocal: derivative works must again be available
-under the EUPL-1.2 or a compatible licence. Contributions are published
-under the EUPL-1.2 as well. There is no licence threshold and no
+under the EUPL-1.2 or a compatible licence. Contributions to the program,
+including translations of the interface, are published under the EUPL-1.2
+as well; for translations and adaptations of templates see “Templates from
+Vivodepot”. There is no licence threshold and no
 commercial special condition. The program stays under the EUPL-1.2 and
 will never become more restrictive; it can only become freer.
 
@@ -180,8 +185,10 @@ texts carry a separate short notice instead of the EUPL-1.2. Identifier:
 
 > Templates and their texts: © Vivodepot GmbH, insofar as their wording originates from Vivodepot GmbH. Anyone may use, fill in and print them for their own records, share them once filled in, and pass them on to others for those others' own records, at no further charge, with no time limit and irrevocably. Templates that were available only with Vivodepot Pro when received may only be passed on to others once filled in. Any other use, such as including them in your own product or service, requires the consent of Vivodepot GmbH. Official wording and templates from other publishers carry their own notice. Anything published or shipped under the EUPL-1.2 before version v1.0.1075 remains under the EUPL-1.2.
 
+A translation or adaptation of a Vivodepot template carries the contribution form of the notice (below). Whoever submits it grants, with a checkbox at submission, Vivodepot GmbH a non-exclusive, perpetual, irrevocable, transferable right of use for all known types of use, without territorial limitation, including the right to sublicense. The contributor keeps their own rights. They are named only with their consent; they can withdraw the naming for future versions at any time.
+
 Where another publisher issues a template under the same identifier, the
-second form of the notice applies, with that publisher's name. Both forms
+second form of the notice applies, with that publisher's name. All three forms
 are in the VORLAGEN-HINWEIS region of the application, the reader application and the Studio.
 
 ### What is not ours

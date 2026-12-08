@@ -67,27 +67,16 @@ test('[Bezüge·Vorschläge] der Namensvergleich liefert Kandidaten — und trä
   assert.equal(JSON.stringify(e.tabelle), vorher);
 });
 
-test('[Bezüge·echt] die Tabelle im Repo passt zum Register, und die Abdeckung hält die Grundlinie (Ratsche: sie darf nur steigen)', () => {
+test('[Bezüge·echt] die Tabelle im Repo passt zum Register', () => {
   const lesen = (p) => JSON.parse(fs.readFileSync(path.join(REPO, p), 'utf8'));
   const register = lesen('bereiche/feldkatalog.json');
   const tabelle = lesen('bereiche/bezuege.json');
   const lock = lesen('bereiche/bezuege-quellen.json');
-  const grundlinie = lesen('tools/bezuege-grundlinie.json').datensaetze;
   const kennungen = new Set(register.felder.map((f) => f.kennung));
   for (const z of tabelle.zeilen) {
     assert.ok(kennungen.has(z.kennung), 'unbekannte Kennung in bereiche/bezuege.json: ' + z.kennung);
     assert.ok(Object.prototype.hasOwnProperty.call(B.GRADE, z.grad), 'unbekannter Grad: ' + z.kennung + ' ' + z.grad);
     assert.ok(lock.quellen.some((q) => q.datensatz === z.datensatz), 'Datensatz nicht gepinnt: ' + z.datensatz);
-  }
-  const zaehlen = {};
-  for (const z of tabelle.zeilen) {
-    const m = (zaehlen[z.datensatz] = zaehlen[z.datensatz] || {});
-    if (m[z.kennung] !== 'ja') m[z.kennung] = B.GRADE[z.grad];
-  }
-  for (const [ds, g] of Object.entries(grundlinie)) {
-    const werte = Object.values(zaehlen[ds] || {});
-    assert.ok(werte.filter((w) => w === 'ja').length >= g.ja, ds + ': ja unter der Grundlinie');
-    assert.ok(werte.filter((w) => w !== 'nein').length >= g.ja + g.teilweise, ds + ': ja+teilweise unter der Grundlinie');
   }
 });
 

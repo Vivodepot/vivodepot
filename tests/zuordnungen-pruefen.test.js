@@ -38,7 +38,8 @@ test('[Zuordnungen·Rot-Beweis·Format] fehlende Angabe, unbekannte Stufe und Gr
     ['begruendung leer bei neuer Zeile', (z) => { z.datum = '2026-12-01'; z.begruendung = ''; }],
     ['begruendung fehlt ganz', (z) => { delete z.begruendung; }],
     ['vorgeschlagenVon fehlt', (z) => { delete z.vorgeschlagenVon; }],
-    ['vorgeschlagenVon in fremder Form', (z) => { z.vorgeschlagenVon = 'Redaktion Nord'; }],
+    ['vorgeschlagenVon in fremder Form', (z) => { z.vorgeschlagenVon = 'https://beispiel.invalid/redaktion-nord'; }],
+    ['vorgeschlagenVon nennt einen Namen ohne Zustimmung', (z) => { z.vorgeschlagenVon = 'Redaktion Nord'; }],
     ['bestaetigtVon fehlt ganz', (z) => { delete z.bestaetigtVon; }],
     ['datum kein ISO', (z) => { z.datum = '02.01.2026'; }],
     ['datum kein Kalendertag', (z) => { z.datum = '2026-02-30'; }],
@@ -167,7 +168,9 @@ test('[Zuordnungen·echt] der Bestand in bereiche/bezuege.json ist ohne Befund; 
     const neu = z.datum > Z.BESTAND_STICHTAG;
     assert.ok(z.stufe === 'aufgenommen' || (z.stufe === 'zu-pruefen' && (neu ? z.begruendung.trim() !== '' : (/^Zu prüfen: /.test(z.kommentar) && z.begruendung === ''))),
       z.kennung + ': aufgenommen, oder zu prüfen mit Sachsatz');
-    assert.equal(z.vorgeschlagenVon, 'vivodepot-redaktion', z.kennung);
+    // Der Bestand stammt von der Redaktion; Vorschläge von außen (Zuordnung vorschlagen, 07.12.2026) kommen später dazu, genannt
+    // nur mit Zustimmung (nennungAm) oder als „extern“ — das prüft Z.pruefen oben.
+    assert.ok(z.vorgeschlagenVon === 'vivodepot-redaktion' || z.datum > '2026-12-06', z.kennung);
     assert.equal(z.bestaetigtVon, '', z.kennung + ': kein Bestätiger im Bestand');
     assert.ok(!('bestaetigtAm' in z), z.kennung + ': kein Bestätigungsdatum im Bestand');
     assert.ok(z.datum === '' ? /Datum der Erhebung nicht belegt/.test(z.begruendung) : /^\d{4}-\d{2}-\d{2}$/.test(z.datum), z.kennung);

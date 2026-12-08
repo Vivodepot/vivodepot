@@ -39,9 +39,13 @@ Bundle.
 Versions-/Profil-Merkmal im Import-Pfad selbst nachweisbar; die Validierung der Profil-Treue
 liegt auf der Export-Seite.
 
-**Import ohne Weg:** `fhir-lab` ist im Format-Register als Import-Kandidat geführt, die
-hinterlegte Funktion liefert jedoch unbedingt `null` — es gibt aktuell keinen tatsächlichen
-Import-Pfad für diesen Kanal.
+**Import als Original:** `fhir-lab` liest ein medizinisches FHIR-Dokument ein (Laborbefund nach HL7 Europe
+Laboratory Report oder MyHealth@EU, Entlassbrief nach HL7 Europe Hospital Discharge Report, Patientenkurzakte
+nach International Patient Summary mit Profil `Bundle-uv-ips`; die Arten stehen in `MED_DOK_TYPEN`) und legt
+es unverändert als autoritatives Original in der Mappe ab (`_einlesenAutoritativ` → `flowImportAutoritativ`).
+`parse` liefert bewusst `null`: Der Weg erzeugt keinen Feld-Plan, sondern hält das Dokument wie ausgestellt.
+Aus einer abgelegten Patientenkurzakte kann die Mappe danach Werte übernehmen; eine IPS ohne Profil liest
+`fhir-ips` (U2-ADR-045/048/049, U2-ADR-360).
 
 **Autoritative Original-Ablage:** extern ausgestellte FHIR-Dokumente (z. B. eu-hdr-Entlassbriefe,
 autoritative IPS-Bundles) werden verbatim gehalten, nicht neu erzeugt — eine eigene Datenklasse,
@@ -198,7 +202,7 @@ und `VivodepotProviderCredential`.
 ## Interner Versionsstand
 
 <!-- STANDZAHLEN:BEGIN — erzeugt von tools/build-standzahlen.js; Quelle: vivodepot.html -->
-Schema-Version 109, `SCHALEN_STAND` v1079.
+Schema-Version 109, `SCHALEN_STAND` v1080.
 <!-- STANDZAHLEN:END -->
 
 ---

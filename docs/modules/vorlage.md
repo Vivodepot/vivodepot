@@ -1,8 +1,8 @@
 # Templates
 
-There are two kinds of templates, with different trust rules.
+There are two kinds of templates. Both need a signature, through different routes.
 
-## Sheets for relatives (`angehoerigenVorlage`), can be unsigned
+## Sheets for relatives (`angehoerigenVorlage`), signed like every module
 
 **What it carries:** sheets that a person prepares for those who may one day have to act for them,
 in one language and optionally for one legal system, profession or area. Each sheet has a title,
@@ -16,10 +16,11 @@ Required: `moduleVersion`, `herkunft`, `sprache`, `situationen` (sheet identifie
 sheet needs `titel`). All text is plain text.
 
 **Rules the app enforces:**
-- An unsigned template is marked as unchecked on every sheet it brings.
-- It cannot replace a sheet that came with the product.
-- It cannot widen access: a building block that would also release fields marked as sensitive
-  (`baustein.weit`) is switched off for an unsigned template.
+- It is taken in only signed (see README, “Take in”).
+- A template may replace a sheet that came with the product, and may use a building block that also
+  releases fields marked as sensitive (`baustein.weit`), only if the app has re-checked its signature
+  when opening the depot. Otherwise its sheets are marked as unchecked, it cannot replace a product
+  sheet, and `baustein.weit` is switched off.
 
 Working example: [`examples/angehoerigen-vorlage.example.json`](examples/angehoerigen-vorlage.example.json).
 Vivodepot's own sheets for relatives are not part of the public repository.

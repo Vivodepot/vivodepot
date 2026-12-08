@@ -19,6 +19,23 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1080] – 2026-12-08
+
+### Hinzugefügt
+- Mitwirken: GOVERNANCE.md regelt, wer im Projekt entscheidet, was eine Maschine und was ein Mensch prüft, die drei Wege eines Moduls (eigenes Produkt, eigene Verbreitung mit Signatur, Beitrag zum Projekt), die Betreuung eines Moduls, den Widerspruch und die Lizenz der Beiträge. CONTRIBUTING.md nennt die Einstiege für Beiträge. Beide Dateien enthalten eine deutsche Lesefassung; verbindlich ist der englische Text.
+- Mitwirken: Drei neue Vorlagen für Issues auf GitHub: „Objection“ für den Widerspruch gegen die Ablehnung eines Moduls, „Translate this module“ für die Übersetzung eines Sprachmoduls und „Map this field“ für die Zuordnung eines Feldes des Feldregisters zu einem Standard.
+- Mitwirken: Wer eine Übersetzung oder Bearbeitung einer Vorlage von Vivodepot einreicht, räumt der Vivodepot GmbH mit einem Haken ein einfaches Nutzungsrecht ein. Wer Oberflächen- und Hilfetexte übersetzt, stellt sie mit einem Haken unter die EUPL-1.2. Ob die Person mit Name und ORCID genannt wird, entscheidet sie mit einem eigenen, freiwilligen Haken.
+- Vorlagen: Der Hinweis zu Vorlagen von Vivodepot hat eine dritte Form für Übersetzungen und Bearbeitungen: „© Vivodepot GmbH und Beitragende“, auf Deutsch und Englisch.
+- Feldregister: Vorschläge für Zuordnungen von außen prüft ein Werkzeug beim Eingang mit derselben Prüfung wie den Bestand. Die SSSOM-Tabelle und das JSON-LD nennen je Zuordnung, wer sie vorgeschlagen hat, und das Register als Stelle, die sie veröffentlicht. Namentlich genannt wird nur, wer zugestimmt hat.
+
+### Geändert
+- Öffnen älterer Dateien: Module, die Fassung 1079 in eine Datei mitgeschrieben hat, erkennt Vivodepot als von Vivodepot ausgeliefert.
+- Dokumentation: Die Dokumentation der Module und Rechtsräume nennt für jede Art von Modul, die die Anwendung annimmt, dass sie es nur signiert annimmt.
+
+### Behoben
+- Feldregister: Das Auslieferungswerkzeug nimmt die Seiten der Bereiche und die Abholseite jeder Fassung des Feldregisters mit in das Paket. Vorher konnte ein Paket ohne Abholseite hinausgehen; der Link der Startseite lief dann ins Leere.
+- Dokumentation: STANDARDS.md und INTEROPERABILITY.md beschreiben jetzt, dass Vivodepot einen Laborbefund (HL7 Europe Laboratory Report), einen Entlassbrief (HL7 Europe Hospital Discharge Report) oder eine Patientenkurzakte (International Patient Summary) als unverändertes Original einliest. Vorher stand dort, dieser Weg lese nichts ein.
+
 ## [v1.0.1079] – 2026-12-06
 
 ### Hinzugefügt

@@ -38,6 +38,5 @@ stays.
 
 ## Check
 
-`node tools/modul-ohne-signatur-erzeugen.js --pruefen <file>` answers `nur-signiert-erlaubt` for any unsigned
-branding module: the app refuses it before looking at its fields. The field rules above are checked
-when a product is built with your branding.
+`node tools/modul-ohne-signatur-erzeugen.js --pruefen <file>` checks the fields as if the module were signed;
+the app takes it in only signed.

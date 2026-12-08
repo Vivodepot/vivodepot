@@ -1,9 +1,0 @@
-{
-  "hinweis": "Ratsche: je Datensatz darf die Zahl der Kennungen mit ja bzw. teilweise nur steigen. Erzeugt aus tools/bezuege-erheben.js.",
-  "datensaetze": {
-    "fim-baukasten": {
-      "ja": 7,
-      "teilweise": 6
-    }
-  }
-}

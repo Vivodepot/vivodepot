@@ -1,64 +1,53 @@
-# Mitwirken bei Vivodepot
+<!--
+  CONTRIBUTING.md — Vivodepot
+  The English text is the BINDING version. The German section at the end is a reading aid only.
+-->
 
-## Wie Beiträge aufgenommen werden
+# Contributing to Vivodepot
 
-Beiträge sind willkommen: Fehlermeldungen, Verbesserungen und neue Module. Der Kern bleibt bewusst
-schlank. Themen gehören in Module, darum passt nicht jeder Vorschlag in den Kern, aber fast jeder
-als Modul. Jeder Pull Request wird vor der Aufnahme geprüft; wie, steht unten unter „Zur Prüfebene".
+You are welcome: bug reports, improvements, and above all new modules. The core stays small on purpose. Topics belong in modules, so not every idea fits into the core, but almost every idea fits as a module. [Governance](GOVERNANCE.md)
 
-## Einen Fehler melden
+## Check your change yourself
 
-Über ein [Issue](../../issues/new/choose) mit der Vorlage „Fehlermeldung". Browser,
-Betriebssystem und die Schritte zum Nachstellen helfen am meisten.
+```bash
+npm ci
+npm test
+```
 
-**Nie eine Depot-Datei oder echte Daten an ein Issue anhängen.** Ein Depot ist verschlüsselt,
-aber ein öffentliches Issue ist der falsche Ort dafür — auch verschlüsselt.
+The exit code decides: 0 is green. On red, the output contains a block “failing tests” with each failing test and its reason, and the exit code is not 0. You need no hooks and no key. `npm test` needs no browser; the browser tests (`npm run test:e2e`) need Chromium once: `npm run test:e2e:install`. Some tests run only in the private repository: some test files are not published, and some tests in published files are skipped here, with the reason in the output (see [`DEVELOPING.md`](DEVELOPING.md)). Before a contribution is taken in, further checks can run (see [`docs/pruefebene.md`](docs/pruefebene.md)); you get the result as plain text with the rule or the place that failed.
 
-**Sicherheitslücken gehören nicht in ein öffentliches Issue.** Siehe [`SECURITY.md`](SECURITY.md).
+## Report a bug
 
-## Einen Vorschlag machen
+Open an [issue](../../issues/new/choose) with the template “Fehlermeldung”. Browser, operating system and the steps to reproduce help most.
 
-Ebenfalls über ein Issue, Vorlage „Vorschlag". Beschreiben, welches Problem der Vorschlag löst —
-nicht nur, welche Lösung er vorschlägt.
+**Never attach a depot file or real data to an issue.** A depot is encrypted, but a public issue is the wrong place for it, even encrypted. **Security problems never go into a public issue**; see [`SECURITY.md`](SECURITY.md).
 
-## Einen Pull Request einreichen
+## Suggest something
 
-Ein Pull Request braucht:
+Open an issue with the template “Vorschlag”. Describe the problem the suggestion solves, not only the solution.
 
-- eine kurze Beschreibung, was sich ändert und warum,
-- bei einer Verhaltensänderung: eine Beschreibung, wie sie sich nachvollziehen lässt (Schritte,
-  erwartetes Ergebnis).
+## Open a pull request
 
-**Zur Prüfebene:** Der größte Teil der Proben liegt in `tests/` bei, ein kleinerer Teil bleibt
-intern — [`docs/pruefebene.md`](docs/pruefebene.md) beschreibt, wie geprüft wird. Ein eingereichter
-Beitrag läuft vor der Annahme zusätzlich gegen die vollständige interne Suite; das ist Teil der Prüfung durch die Maintainerin,
-nicht etwas, das die einreichende Person selbst vorab belegen kann.
+A pull request needs a short description of what changes and why, and for a change of behaviour a description of how to follow it (steps, expected result). No pull request is refused for its size alone, but a small, reasoned change is easier to check than a big one. A refusal names its reason.
 
-Kein Pull Request wird allein wegen seines Umfangs abgelehnt — aber ein kleinerer, begründeter
-Schnitt ist leichter zu prüfen als ein großer.
+## Contribute a language, a legal system, a field
 
-## Für einen anderen Rechtsraum oder eine andere Sprache
+Vivodepot is built so that others can adapt it without asking permission (Root 2 in [`PRINCIPLES.md`](PRINCIPLES.md)): the project does not build content for every legal system itself, it makes it possible for others, without forking the core. Language, legal system, areas, appearance and templates are modules: JSON files against a schema, without a change to the core. Map: [`docs/JURISDICTIONS.md`](docs/JURISDICTIONS.md). Building guide per module type: [`docs/modules/`](docs/modules/README.md).
 
-Vivodepot folgt dem Grundsatz „enable, don't deliver" ([`PRINCIPLES.md`](PRINCIPLES.md)): Das
-Projekt baut und liefert nicht selbst Inhalte für jeden Rechtsraum, sondern will es anderen
-möglich machen — ohne den Kern-Mechanismus zu forken.
+- **Translate a module.** Start with a good first issue labelled “Translate this module”, or open one.
+- **Map a field.** For the field register, use “Map this field”; before a mapping is published, it is checked by machine (`tools/zuordnungen-pruefen.js`): required fields and values, duplicates, contradictions, and whether the target version of the standard is pinned.
+- **Your own module for your own distribution.** Build it, check it with `node tools/vorlage-pruefen.js --dokument <file>`, and submit it as described in [`GOVERNANCE.md`](GOVERNANCE.md): the application as a publisher and the submission go by email to register@vivodepot.de; everything public goes as an issue. To reach someone else's app, a module needs a signature; your own product can have it built in.
 
-Wer das Repository klont und für ein anderes Land oder eine andere Sprache anpassen will, findet
-die Karte in [`docs/JURISDICTIONS.md`](docs/JURISDICTIONS.md) und die Bauanleitung je Modultyp in
-[`docs/modules/`](docs/modules/README.md) (beide englisch). Rechtsraum, Sprache, Bereiche,
-Erscheinungsbild und Vorlagen sind Module: JSON-Dateien gegen ein Schema, ohne Änderung am Kern.
+Every good first issue names the one command that tells you green or red.
 
-Vor einem größeren Beitrag in diese Richtung lohnt das Gespräch mit der Maintainerin: mehrere
-Grundsatzfragen sind dort ausdrücklich noch nicht entschieden.
+## Licence of contributions
 
-## Lizenz der Beiträge
+The program is under [EUPL-1.2](LICENSE), translations of the interface included. The field register is under CC0 1.0 (U2-ADR-490; code lists of third parties such as SNOMED CT or LOINC are not covered, and the codes of such lists inside a mapping stay under their own licences). Vivodepot's templates, area and module definitions are under `LicenseRef-Vivodepot-Vorlagen`. A translation or adaptation of a Vivodepot template carries “© Vivodepot GmbH and contributors”; with a checkbox at submission you grant Vivodepot GmbH a non-exclusive, perpetual, irrevocable, transferable right of use for all known types of use, without territorial limitation, including the right to sublicense. Your own rights stay with you. This checkbox is the only consent for the right of use asked of contributors, and only for translations and adaptations of Vivodepot templates. A translation sent as a pull request carries the checkbox from the pull request template; a translation without the checkbox is not taken in. Modules that publishers issue carry their own licence statement. Details: [`LICENSING.md`](LICENSING.md). Naming is separate from the right of use: beyond what Git and GitHub show by themselves (your account and the author line of your commits), we name you in credits or lists only if you agree, and you can withdraw that for future versions at any time.
 
-Das Projekt steht unter [EUPL-1.2](LICENSE). Wer beiträgt, stimmt zu, dass der Beitrag unter
-derselben Lizenz steht.
+## Deutsche Lesefassung
 
-## Was hier nicht hineingehört
-
-Die internen Arbeitsregeln des Projekts sind kein Inhalt dieses Dokuments — sie gelten für die
-Entwicklung, nicht für die Mitwirkung von außen.
-Verfahren und Zuständigkeiten nach IT-Grundschutz++ stehen in
-[`docs/grundschutz/verfahren-und-zustaendigkeiten.md`](docs/grundschutz/verfahren-und-zustaendigkeiten.md).
+**Selbst prüfen:** `npm ci`, dann `npm test`. Der Exit-Code entscheidet: 0 ist grün; bei Rot enthält die Ausgabe einen Block „failing tests“ und der Exit-Code ist ungleich 0. Keine Hooks, kein Schlüssel; `npm test` braucht keinen Browser, die Browser-Proben (`npm run test:e2e`) brauchen einmal `npm run test:e2e:install`. Einige Tests laufen nur im privaten Repo: manche Testdateien sind nicht veröffentlicht, einzelne Tests werden hier mit Grund übersprungen (`DEVELOPING.md`). Vor der Aufnahme können weitere Prüfungen laufen; das Ergebnis kommt als Klartext mit Regel oder Fundstelle.
+**Fehler melden:** Issue mit der Vorlage „Fehlermeldung“; nie eine Depot-Datei oder echte Daten anhängen; Sicherheitslücken nie als Issue (`SECURITY.md`).
+**Vorschlag, Pull Request:** Issue mit der Vorlage „Vorschlag“, Pull Request mit kurzer Beschreibung von Änderung und Grund; keine Ablehnung allein wegen des Umfangs; jede Ablehnung nennt ihren Grund.
+**Sprache, Rechtsraum, Feld:** Module sind JSON-Dateien gegen ein Schema, ohne Änderung am Kern. Einstieg über die Issues „Translate this module“ und „Map this field“. Eine Zuordnung wird vor der Veröffentlichung maschinell geprüft (`tools/zuordnungen-pruefen.js`): Pflichtangaben und Werte, Dubletten, Widersprüche und ob die Zielfassung des Standards festgelegt ist. Ein eigenes Modul: bauen, mit `node tools/vorlage-pruefen.js --dokument <Datei>` prüfen, einreichen (`GOVERNANCE.md`; Antrag und Einreichung per E-Mail an register@vivodepot.de, alles Öffentliche als Issue); die App nimmt nur signierte Module an.
+**Lizenz:** Programm EUPL-1.2, Übersetzungen der Oberfläche eingeschlossen. Feldregister CC0 1.0 (U2-ADR-490; Codelisten Dritter wie SNOMED CT oder LOINC ausgenommen, ihre Codes in einer Zuordnung bleiben unter eigener Lizenz). Vorlagen sowie Bereichs- und Moduldefinitionen von Vivodepot stehen unter `LicenseRef-Vivodepot-Vorlagen`. Eine Übersetzung oder Bearbeitung einer Vorlage von Vivodepot trägt „© Vivodepot GmbH und Beitragende“; mit einem Haken beim Einreichen räumen Sie der Vivodepot GmbH ein einfaches, unbefristetes, unwiderrufliches, räumlich unbeschränktes und übertragbares Nutzungsrecht für alle bekannten Nutzungsarten ein, auch zum Weiterlizenzieren. Ihre eigenen Rechte bleiben bei Ihnen. Dieser Haken ist die einzige Zustimmung zum Nutzungsrecht, um die wir Beitragende bitten, und nur für Übersetzungen und Bearbeitungen von Vorlagen von Vivodepot. Eine Übersetzung als Pull Request trägt den Haken aus der Pull-Request-Vorlage; eine Übersetzung ohne den Haken nehmen wir nicht auf. Module von Herausgeberinnen tragen ihre eigene Lizenzangabe. Die Nennung ist vom Nutzungsrecht getrennt: Über das hinaus, was Git und GitHub selbst zeigen (Konto, Autorenzeile der Commits), nennen wir Sie nur mit Zustimmung; Widerruf jederzeit, für künftige Fassungen.

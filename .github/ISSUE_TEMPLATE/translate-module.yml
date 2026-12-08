@@ -1,0 +1,74 @@
+name: Translate this module
+description: Translate a language module of Vivodepot into another language.
+title: "Translate: "
+labels: ["good first issue", "translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A language is a module: a JSON file against a schema, without a change to the core. The English module
+        tools/textsatz-en-modul.json is a good starting point. How a language module is built is described in
+        docs/modules/textsatz.md; the map of languages and legal systems is docs/JURISDICTIONS.md.
+
+        Check your module yourself before you submit it: `node tools/vorlage-pruefen.js --dokument <file>`.
+        Texts that carry a legal assurance are taken in only from a module signed by an auditor whose certificate covers
+        the language; protected statements always stay in the product's wording (docs/modules/textsatz.md).
+  - type: input
+    id: language
+    attributes:
+      label: Target language
+      description: As a BCP 47 language tag.
+      placeholder: e.g. es, it, ar, ka
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source module
+      description: The module you translate from.
+      placeholder: tools/textsatz-en-modul.json
+    validations:
+      required: true
+  - type: dropdown
+    id: way
+    attributes:
+      label: How you want to contribute
+      options:
+        - I translate the JSON file with my own tool and check and sign it in the Studio
+        - I edit the JSON file and open a pull request
+    validations:
+      required: true
+  - type: checkboxes
+    id: right-of-use
+    attributes:
+      label: Right of use
+      description: For the wording of templates in your translation (every key except strings:* and hilfe:*). Without this checkbox we cannot take the translation in.
+      options:
+        - label: "By submitting, I grant Vivodepot GmbH a non-exclusive, perpetual, irrevocable, transferable right of use in this translation or adaptation for all known types of use, without territorial limitation, including the right to sublicense. I confirm that I am entitled to do so."
+  - type: checkboxes
+    id: eupl
+    attributes:
+      label: EUPL
+      description: For the interface and help texts in your translation (strings:* and hilfe:*). Without this checkbox we cannot take the translation in.
+      options:
+        - label: "By submitting, I release this translation of the interface texts under the [EUPL-1.2](https://eupl.eu/1.2/en/). I confirm that I am entitled to do so."
+  - type: checkboxes
+    id: naming
+    attributes:
+      label: Naming
+      description: More in the [privacy policy](https://vivodepot.de/datenschutz.html).
+      options:
+        - label: "(optional) I consent to Vivodepot GmbH publishing my name, if given my ORCID iD, and the date of my consent: with the contribution, in the list of contributors, in the field register, in the public repository, in the notes on a new version and, for translations, in the language file. Withdrawal at any time by email to register@vivodepot.de: removal of the name without undue delay from the field register, the list of contributors and all versions published afterwards."
+  - type: input
+    id: name-shown
+    attributes:
+      label: Name to be shown
+  - type: input
+    id: orcid
+    attributes:
+      label: ORCID (optional)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (optional)
+      description: Terms you are unsure about, or parts you want to leave open.

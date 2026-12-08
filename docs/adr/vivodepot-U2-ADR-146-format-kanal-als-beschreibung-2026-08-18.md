@@ -199,3 +199,77 @@ herkunft: invariante
 pruefung: tests/einlesen-datensatz-leser.test.js#[Datensatz·Rundweg] ein Datensatz aus einem Depot kommt über die Registry in ein anderes Depot
 pruefung: tests/einlesen-datensatz-leser.test.js#[Datensatz·Ziel unbekannt] ein Feld ohne Bereich hier wird genannt, nicht still verworfen; keine Prototyp-Falle
 ```
+
+## Nachtrag (03.12.2026) — die Grenzen sind ein Übergang
+
+**1 · Kein Kanal bleibt dauerhaft ausgenommen.** Die eigenen Leser und Schreiber für CAMT.053, XMeld, XPersonenstand (Geburt lesen,
+Sterbefall lesen und schreiben) und ELSTER sind ein Übergang, kein Endzustand. Jeder zieht als Format-Modul an einen Ab-Werk-Platz
+`AB_WERK_FORMATE`; der Kern trägt den allgemeinen Motor, kein Format von Hand. Ohne Modul bietet der Kern das Format nicht an und
+bricht nicht. Die Reihenfolge ist CAMT.053, Meldewesen, ELSTER, XPersonenstand schreiben; FHIR folgt seinem eigenen Weg (Nachtrag
+01.12.2026).
+
+**2 · Der Motor wächst um Daten, nicht um Code je Format.** Was ein eigener Leser heute von Hand tut, wird eine Angabe am Modul oder
+an der Zuordnungszeile: Alternativpfade (`quelle` als Liste, der erste Treffer gilt), Listeneinträge beim Lesen (`alsListe`),
+bedingte Auswahl (`wo: {pfad, gleich}`), Werte beim Lesen (`werte` rückwärts), zusammengesetzte Texte (`verbinden: {teile,
+trenner}`), Präfixe beim Schreiben (`praefixe`, Nr. 4) und die Kennungsprüfung als Filter (`pruefverfahren`, namentlich aus einer
+eingebauten Tabelle wie `FORMAT_LESER`). Ein Modul wählt; es bringt keine Funktion mit.
+
+**3 · Zuordnungen stehen an einem Ort.** Feld- und Wertzeilen eines Format-Moduls stehen am Zuordnungen-Platz, in derselben Tabelle,
+die das Register zeigt, als SSSOM-Zeilen (SSSOM 1.0.0). Das Modul verweist auf sie (`zuordnung: { datensatz }`). Die heutigen
+Tabellen im Kern (`XMELD_IDENTITAET_MAPPING`, `FAMILIENSTAND_DSMELD`, `XPS_STERBEFALL_ZUORDNUNG`, `XPS_GESCHLECHT`) ziehen dorthin.
+Es gibt keinen zweiten Ort für Zuordnungen.
+
+**4 · Präfixe nennt das Modul.** Ein Format-Modul darf mit `praefixe: { <präfix>: <uri> }` Präfixe für die Namensräume seines
+Ziels nennen; der Schreiber setzt sie so, wie das Modul sie nennt. Das ist eine Aussage des Moduls über sein Ziel, nicht des Kerns.
+Es gilt dieselbe Bedingung wie für einen fremden Namensraum (U2-ADR-465 Nr. 7 und Nachtrag 11.11.2026 Nr. 29): ab Werk, gedeckt durch die Signatur der
+Auslieferung, oder eingelassen mit verifizierter Signatur. Ein Modul ohne verifizierte Signatur bekommt mit `praefixe` keinen Kanal.
+Nie darf ein Modul ein Präfix für einen Namensraum von Vivodepot selbst setzen und nie ein Präfix, das im Dokument schon vergeben
+ist. Der eigene Namensraum wird normalisiert verglichen: `urn:vivodepot:` ohne Groß- und Kleinschreibung, `http://` und `https://`
+mit dem Host `vivodepot.de` oder einem Unterhost `*.vivodepot.de`, ohne Groß- und Kleinschreibung im Host.
+**Formregel.** Abgewiesen mit dem Grund `praefixe` wird ein Modul, wenn ein Präfix kein NCName ist; wenn es `xmlns` lautet; wenn
+`xml` an eine andere URI als `http://www.w3.org/XML/1998/namespace` gebunden ist; wenn `http://www.w3.org/XML/1998/namespace`
+oder `http://www.w3.org/2000/xmlns/` an ein anderes Präfix gebunden ist; wenn eine URI leer ist; wenn eine URI nicht unter
+den eigenen `namensraum`/`namensraeume` des Moduls steht; wenn zwei Präfixe dieselbe URI nennen. Ein Element trägt das Präfix, dessen
+URI seinem Namensraum nach U2-ADR-465, Nachtrag 11.11.2026, Nr. 28 gleicht. Jede Abweisung wird gemeldet.
+**Rang.** Ob ein Modul eingelassen mit verifizierter Signatur gilt, folgt allein aus demselben Signal wie U2-ADR-465 Nr. 7:
+`ungeprueft === false`, gesetzt von `modulEinlassenGeprueft` im Arbeitsspeicher, oder aus der eingebauten Ab-Werk-Liste. Nie aus einem
+gespeicherten Marker und nie aus einem Feld im Modul; ein Modul mit gleicher Kennung wie ein Ab-Werk-Modul erbt dessen Rang nicht.
+U2-ADR-257 („Der Schreiber setzt weder ein Präfix noch ein `xmlns`“) und U2-ADR-465, Nachtrag 11.11.2026, Nr. 28 („Ein Präfix entsteht nicht“) gelten weiter
+für jedes Modul ohne diese Angabe: Der Kern setzt von sich aus kein Präfix. Grund: Eine neue Landes- oder Behördenfassung soll allein
+durch Module entstehen; ein Präfix, das nur ab Werk erlaubt wäre, machte das für fremde Fassungen unmöglich.
+
+**5 · Nur Geprüftes wirkt.** Ein Format-Modul wirkt nur ab Werk oder mit verifizierter Signatur. Ein Modul ohne verifizierte
+Signatur (Rang 2) bleibt in der Datei, als „nicht verwendet“ markiert, wirkt nicht und wird nicht gelöscht (Spezifikation 5.4.18).
+„Wirkt nicht“ folgt bei jedem Laden neu aus der Verifikation, nie aus einem gespeicherten Marker.
+
+**6 · Bedingung ELSTER.** Gelesen wird heute eine eigene JSON-Projektion, nicht das amtliche ELSTER-Format. Der Umzug macht diese
+Projektion zum Modul und ändert sonst nichts. Ob das amtliche Format gelesen werden darf, ist eine Lizenzfrage; sie steht als
+Bedingung und wird vorgelegt, sie wird nicht durch einen anderen Weg ersetzt.
+
+**7 · Was bleibt.** `provider-credential` (Kryptographie) und die Unterscheidung signierter von unsignierten Nachweisen bei
+`edci-europass-extern` bleiben im Kern: Das ist Prüfung, nicht Format. `fhir-lab` legt weiter verbatim ab. `vcard-menschen` geht den Weg aus
+Nr. 1, sobald Listeneinträge beim Lesen (G2) stehen. `vivodepot-beta` ist ein Migrationsleser für Sicherungen der
+Beta-Fassung (nur Import). Er wird wie der Bestandsschutz-Leser für alte Depots als Modul geschnitten: Die Zuordnungstabellen
+(`B16_FELD_MAPPING`, `B16_SUB`, `B16_INSTRUMENT_IMPORT`) ziehen als SSSOM-Zeilen an den Zuordnungen-Platz, die Erkennung der
+Bündel-Form und der Profile wird ein Format-Modul, nach dem Umzug der Kennungs-Zuordnung (KENNUNG-MAPPING); bis dahin gilt der
+Abschnitt „Die Grenzen“ für ihn weiter.
+
+```yaml
+konformitaet:
+  - aussage: >-
+      CAMT.053 wird über ein Ab-Werk-Format-Modul gelesen; ohne Modul wird CAMT nicht angeboten; parseCamt053 gibt es nicht mehr.
+    zustand: offen
+    herkunft: U2-ADR-146, Nachtrag 03.12.2026
+    frist: 2026-12-22
+    bedingung: >-
+      Ab-Werk-Platz für Format-Module und CAMT.053 als erstes Modul gebaut; Probe mit Rot-Beweis (ein Kern mit eigenem
+      CAMT-Leser bewegt sich nicht mit dem Modul).
+  - aussage: >-
+      Ein Modul mit `praefixe` (ab Werk oder mit verifizierter Signatur) schreibt die genannten Präfixe; ohne verifizierte Signatur
+      bekommt es keinen Kanal; ein Präfix für einen Vivodepot-Namensraum oder ein schon vergebenes Präfix wird abgewiesen und gemeldet.
+    zustand: offen
+    herkunft: U2-ADR-146, Nachtrag 03.12.2026
+    frist: 2026-12-22
+    bedingung: >-
+      `praefixe` im Schreiber gebaut (Schritt XPersonenstand schreiben); Probe mit Rot-Beweis je Abweisungsgrund der Formregel.
+```

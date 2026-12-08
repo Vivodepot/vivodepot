@@ -181,6 +181,72 @@ konformitaet:
       - tests/laenderannahme-pruefen.test.js "[Länderannahme · R1 · Rot-Beweis] ein fester Rechtsraum im Kern ist rot (der Stand vor R1: ein fest eingetragenes DE)"
 ```
 
+## 4 · Nachtrag 03.12.2026 — was das Rechtsraum-Modul trägt
+
+Fortschreibung von §3, keine neue Entscheidung. Ein neuer Rechtsraum entsteht aus Modul und Templates, ohne Eingriff in den Kern.
+Dafür trägt das Rechtsraum-Modul sechs Gruppen, jede mit eigenem Schema-Feld. Was Wortlaut und Weg einer Lebenslage ist, gehört nach
+U2-ADR-507 ins Template, nicht ins Rechtsraum-Modul.
+
+1. **Kennungen.** `kennungen: { <feldKennung>: { muster, pruefverfahren, laenge } }`. Das Prüfverfahren wird namentlich aus einer
+   eingebauten Tabelle gewählt; das Modul bringt keine Funktion mit. Steuer-ID, KVNR, RV-Nummer und PLZ stehen im DE-Modul.
+   Formate deutscher Fachstandards (ISiK, KBV) sind Format-Module (Nachtrag U2-ADR-146 vom 03.12.2026), keine Kennungen.
+2. **Fristen.** Der Grundwert der Dauer einer Frist steht als `fristRegel` in den Feldregeln des Bereich-Templates (U2-ADR-284).
+   Ein Rechtsraum überlagert ihn über `fristUeberlagerung`; der Slot der Überlagerung liest aus dem Modul (U2-ADR-307).
+3. **Normen und Rechtswerte.** Feste Rechtswerte stehen in `regeln`. Ein Normzitat in einem Text ist ein Platzhalter
+   `{norm:<kennung>}`, aufgelöst aus `normen` im Modul. Damit schließt NORMEN-IM-TEXT.
+4. **Stellen.** `stellen` füllt den Stellensatz (U2-ADR-284); Behördennamen im Kern werden Stellen-Kennungen.
+5. **Wege.** Lebenslage-Wege (Sterbefall, Vorsorge) sind Templates im Rezept nach dem Vorbild Erbschein (U2-ADR-288). Das
+   Rechtsraum-Modul liefert dazu nur `typen.*.bauplan` und `lebenslageHinweise`.
+6. **Schutzklassen.** Welche Felder sensibel sind, ist Inhalt des Bereich-Templates bzw. des Feldregisters. Die Mechanik von
+   `sensibel: true` bleibt im Kern (U2-ADR-012).
+
+**Nur Geprüftes wirkt.** Prüf- und Fristleser nehmen nur Rechtsraum-Module ab Werk oder mit verifizierter Signatur. Ein Modul ohne
+verifizierte Signatur bleibt in der Datei, als „nicht verwendet“ markiert, wirkt nicht und wird nicht gelöscht (Spezifikation
+5.4.18). Fehlt ein geprüftes Modul, gilt der benannte Grund, kein Rückfall auf DE.
+
+**Ein Rechtsraum je Produkt.** Mehrere Rechtsräume in einem Produkt entscheidet weiterhin der Wagen „Rechtsraum-Wahl“
+(RECHTSRAUM-NICHT-WAEHLBAR); dieser Nachtrag setzt einen voraus.
+
+**Prüfstein.** Ein Prüfrezept `privat-xa` mit dem Fixture-Modul `rechtsraum-xa` (Code XA, erfundene Werte, steht für den Prüfstein
+„Österreich“ vom 09.10.2026) baut ohne Eingriff in den Kern: Die Kern-Prüfsumme bleibt gleich, und jede der sechs Gruppen zeigt den
+Wert aus dem Modul. Der Prüfstein misst den Kern, nicht einen echten Rechtsraum-Inhalt; für echten Inhalt gilt die Quellenprüfung für
+Außentexte.
+
+**Was noch fest im Kern steht und wie es hinausgeht.** Fünf Stellen außerhalb der sechs Gruppen fehlen einem neuen Rechtsraum
+heute: vier binden das Produkt an Deutschland, eine ist eine Lücke. Jede ist ein Übergang; bis alle fünf erledigt sind, entsteht ein neuer Rechtsraum erst nach
+diesen Übergängen ohne Kern-Eingriff.
+
+| Stelle | Übergang |
+|---|---|
+| WAEHRUNG-FEST-EUR | Währung aus `regeln` des Rechtsraum-Moduls statt fest EUR |
+| SDJWT-COUNTRY-CODE-DE | eine Lücke, keine Bindung: Der Kern schreibt seit 18.10.2026 kein `country_code` in die SD-JWT-Identität, also auch kein festes DE; das Feld wird künftig aus dem Rechtsraum der Zusammenstellung gefüllt |
+| DEUTSCHES-RECHT-UNSICHTBAR | sichtbarer Rechtsraum-Hinweis an Anlege-Hinweis und Fuß aus dem Modul, in jeder freigegebenen Sprache; der englische Wortlaut braucht die Freigabe der Geschäftsführung |
+| BGB-Beschriftungen im Feldkatalog | Beschriftungen mit Normzitat werden Platzhalter `{norm:<kennung>}` wie in Teil 3 |
+| RECHTSRAUM-NICHT-WAEHLBAR | Wagen „Rechtsraum-Wahl“: mehrere Rechtsräume in einem Produkt, sichtbare Wahl je Instrument |
+
+**Ausgabe.** Kein Teil ändert eine Ausgabe für DE; die Proben belegen das byte-gleich. Ausgaben eines anderen Rechtsraums nennen den
+Standard des Formats, nicht den des Rechtsraums.
+
+```yaml
+konformitaet:
+  - aussage: >-
+      Jede der sechs Gruppen kommt aus dem Rechtsraum-Modul bzw. dem Template; privat-de bleibt byte-gleich, das Fixture-Modul
+      rechtsraum-xa ändert genau die Werte des Teils, ein Kern mit dem festen Wert bewegt sich nicht.
+    zustand: offen
+    herkunft: U2-ADR-504, Nachtrag 03.12.2026
+    frist: 2026-12-22
+    bedingung: >-
+      Je Teil eine eigene Probe mit Rot-Beweis (ein Kern mit dem festen Wert
+      bewegt sich nicht).
+  - aussage: >-
+      Das Prüfrezept privat-xa mit dem Fixture-Modul rechtsraum-xa baut ohne Kern-Eingriff: Kern-Prüfsumme gleich, jede Gruppe aus dem Modul.
+    zustand: offen
+    herkunft: U2-ADR-504, Nachtrag 03.12.2026
+    frist: 2026-12-22
+    bedingung: >-
+      Die sechs Teile und die fünf Übergänge sind gebaut; eine eigene Prüfstein-Probe mit Rot-Beweis.
+```
+
 ---
 
 *Vivodepot GmbH · Berlin · 20.09.2026 · Nachtrag 17.10.2026*
