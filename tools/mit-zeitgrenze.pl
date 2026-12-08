@@ -169,7 +169,10 @@ my ($last_start, $belegt_start) = ('null', 'null');
 eval {
   # Unter Linux gibt es kein `sysctl vm.loadavg`: dort /proc/loadavg (08.11.2026, der öffentliche Lauf auf ubuntu schrieb null).
   # VD_ZEITGRENZE_OHNE_SYSCTL und VD_ZEITGRENZE_LOADAVG lenken nur die Probe, die den Linux-Weg auf macOS nachfährt.
-  my $la = $ENV{VD_ZEITGRENZE_OHNE_SYSCTL} ? '' : `sysctl -n vm.loadavg 2>/dev/null`;
+  # DEZIMALKOMMA (07.12.2026): Ein Rechner mit deutschem Gebietsschema gibt die Last als „{ 1,32 3,00 3,85 }“ aus; gesucht wurde nur
+  # der Punkt, und last_start blieb null (zweites Air, Diagnose-Lauf 47802544672). Darum sysctl mit LC_ALL=C, und ein Komma gilt als Punkt.
+  my $la = $ENV{VD_ZEITGRENZE_OHNE_SYSCTL} ? '' : `LC_ALL=C sysctl -n vm.loadavg 2>/dev/null`;
+  $la =~ s/([0-9]),([0-9])/$1.$2/g;
   if ($la !~ /[0-9]+\.[0-9]+/ && open(my $lf, '<', $ENV{VD_ZEITGRENZE_LOADAVG} || '/proc/loadavg')) { $la = <$lf> // ''; close $lf; }
   $last_start = $1 if $la =~ /([0-9]+\.[0-9]+)/;
   my $dir = $ENV{VD_SUITE_PLATZ_DIR} || (($ENV{HOME} || '') . '/.cache/vivodepot-suite-platz');

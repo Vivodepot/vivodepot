@@ -35,11 +35,12 @@ files; the ones that carry the texts of Vivodepot's own templates are not part o
 
 - The language code `de` is reserved in every product. German comes with the German products and
   cannot be replaced through the general route.
-- Texts that carry a **legal assurance** are not taken from an unsigned module. They stay in the
-  product's own wording. For German and English, the wording comes only from the product. For other
-  languages, translating them needs a module signed by an auditor whose certificate
-  covers this language; the signature also covers a checksum of the original sentences that were
-  reviewed (see [`../VERIFYING-SIGNATURES.md`](../VERIFYING-SIGNATURES.md)).
+- Texts that carry a **legal assurance** stay in the product's own wording. For German and English
+  they come only from the product. For other languages, only a module signed by an auditor whose
+  certificate covers this language, or delivered by Vivodepot itself, translates them; the auditor's
+  signature also covers a checksum of the original sentences that were reviewed (see
+  [`../VERIFYING-SIGNATURES.md`](../VERIFYING-SIGNATURES.md)). A publisher's signature, even with the
+  signing body's signature, does not.
 - **Protected statements** (for example liability notices) are never taken from a module from
   outside, signed or not. They come only from the product.
 - A module that loses some texts on the way in is taken in, and the loss is named.

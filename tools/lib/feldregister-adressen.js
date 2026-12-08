@@ -44,6 +44,9 @@ const LIZENZ = Object.freeze({
   nicht_fuer: 'Codelisten Dritter; sie stehen nicht in dieser Datei',
 });
 const HERAUSGEBER = 'Vivodepot GmbH';
+/* Wer eine Zuordnung in die veröffentlichte Form bringt (SSSOM creator_id, dcterms:creator): das Register als Stelle, bis eine
+   ROR-Kennung der Herausgeberin vorliegt (Entscheid 07.12.2026). Getrennt davon steht, wer die Zuordnung vorschlug (author_id). */
+const REGISTER_STELLE = 'https://register.vivodepot.de/';
 /* Ein Quellenhinweis, keine Lizenzbedingung (abgestimmt 06.10.2026): der Abgleich der Beschriftungen
    gegen die BMJ-Formulare fand nur Sach-Überschriften und Gesetzesangaben, keinen Fließtext. */
 const QUELLENHINWEIS = 'Die Beschriftungen im Bereich advanceCare folgen den Gliederungen der Formulare des '
@@ -86,6 +89,19 @@ function traeger(kennung, kennungen) {
   return kennungen.has(t) ? t : null;
 }
 
+/* Urheber einer Zuordnung im JSON-LD, wie in der SSSOM-Tabelle: author_id (ORCID/ROR) bzw. author_label, creator_id = das Register. */
+function urheberJsonld(e) {
+  const von = e.vorgeschlagenVon || '';
+  const orcid = /^(?:https:\/\/orcid\.org\/)?(\d{4}-\d{4}-\d{4}-\d{3}[\dX])$/.exec(von);
+  const ror = /^https:\/\/ror\.org\/\w+$/.test(von);
+  const aus = {};
+  if (orcid) aus['sssom:author_id'] = { '@id': 'https://orcid.org/' + orcid[1] };
+  else if (ror) aus['sssom:author_id'] = { '@id': von };
+  const label = orcid || ror ? e.vorgeschlagenVonName : von;
+  if (label) aus['sssom:author_label'] = label;
+  aus['sssom:creator_id'] = { '@id': REGISTER_STELLE };
+  return aus;
+}
 /** Ein Begriff als JSON-LD-Knoten (SKOS), ohne @context. */
 function begriff(f, kennungen) {
   const k = {
@@ -120,6 +136,7 @@ function begriff(f, kennungen) {
         'sssom:predicate_id': { '@id': SKOS_BEZUG[e.grad] },
         'sssom:object_id': { '@id': e.ziel },
         'sssom:mapping_justification': { '@id': stand.mapping_justification },
+        ...urheberJsonld(e),
         'sssom:other': stand.other,
       };
     });
@@ -143,12 +160,18 @@ function registerText(schluessel, sprache, werte) {
   if (!werte.datum) t = t.replace(/ \S+ \{datum\}/, '');
   return t.replace(/\{(\w+)\}/g, (m, k) => (werte[k] !== undefined ? werte[k] : m));
 }
+/* Wer die Zuordnung erfasst hat: der bisherige Wortlaut (Entscheid 07.12.2026, der Text zur Herkunft eines Vorschlags kommt erst
+   mit dem freigegebenen Wortlaut). Ein Vorschlag von außen ohne Nennung wird wie die Redaktion geführt, die ihn aufgenommen hat. */
+function vorschlagWer(e, sprache) {
+  const von = e.vorgeschlagenVon === 'extern' ? 'vivodepot-redaktion' : e.vorgeschlagenVon;
+  return (REGISTER_TEXTE.erfasser[von] || {})[sprache] || von || '–';
+}
 function pruefstand(e) {
   const aus = {};
   for (const sprache of ['de', 'en']) {
     const datum = (iso) => (sprache === 'de' ? datumDe(iso) : String(iso || ''));
     if (e.bestaetigtVon) { aus[sprache] = registerText('bestaetigt', sprache, { wer: e.bestaetigtVon, datum: datum(e.bestaetigtAm) }); continue; }
-    const wer = (REGISTER_TEXTE.erfasser[e.vorgeschlagenVon] || {})[sprache] || e.vorgeschlagenVon || '–';
+    const wer = vorschlagWer(e, sprache);
     const schluessel = e.stufe === 'zu-pruefen' ? 'zuPruefen' : e.stufe === 'strittig' ? 'strittig' : 'erfasst';
     aus[sprache] = registerText(schluessel, sprache, { wer, datum: datum(e.datum) });
   }
@@ -323,6 +346,6 @@ function adressDateien(felder, opt) {
 
 module.exports = {
   ADRESS_BASIS, ORDNER, SEITE, JSONLD, HTACCESS, HTACCESS_INHALT, SCHEMA_JSONLD_DATEI,
-  LIZENZ, HERAUSGEBER, QUELLENHINWEIS, SKOS_KONTEXT,
-  SKOS_BEZUG, zuordnungStand, pruefstand, adresse, adressenPruefen, htaccessBefunde, schemaKopf, schemaSeite, begriff, begriffJsonld, schemaJsonld, begriffSeite, adressDateien,
+  LIZENZ, HERAUSGEBER, REGISTER_STELLE, QUELLENHINWEIS, SKOS_KONTEXT,
+  SKOS_BEZUG, zuordnungStand, pruefstand, vorschlagWer, urheberJsonld, adresse, adressenPruefen, htaccessBefunde, schemaKopf, schemaSeite, begriff, begriffJsonld, schemaJsonld, begriffSeite, adressDateien,
 };

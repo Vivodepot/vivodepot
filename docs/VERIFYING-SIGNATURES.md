@@ -6,7 +6,7 @@ it without trusting the app: auditors, institutions, packagers, curious users.
 This page explains **checking**. It does not explain how to produce a signature that the app
 accepts, because no such route exists outside Vivodepot's issuing service: every accepted chain
 ends at the trust anchor, and only the anchor's holder, or an intermediate it has certified, can
-extend it. An unsigned module is always shown as unsigned (see [`docs/modules/`](modules/README.md)).
+extend it. An unsigned module is not taken in (see [`docs/modules/`](modules/README.md)).
 
 ---
 

@@ -51,13 +51,27 @@ test('[Vorlagen-Hinweis] jeder Träger trägt Region, Kennung und Verweis, byte-
   for (const t of H.TRAEGER) assert.deepEqual(maengel(lese(t.datei), soll), [], t.datei);
 });
 
-test('[Vorlagen-Hinweis] die Quelle trägt beide Formen in beiden Sprachen, die Fassung und die Kennung', () => {
+test('[Vorlagen-Hinweis] die Quelle trägt alle drei Formen in beiden Sprachen, die Fassung und die Kennung', () => {
   const q = H.quelleLesen();
+  assert.deepEqual([...H.FORMEN], ['gesamt', 'einzeln', 'beitrag']);
   assert.match(q.fassung, /^v1\.0\.\d+$/);
   for (const s of ['de', 'en']) {
     assert.ok(q.gesamt[s].includes('Vivodepot GmbH') && q.gesamt[s].includes(q.fassung), 'gesamt.' + s);
     assert.ok(q.einzeln[s].includes('{rechteinhaber}'), 'einzeln.' + s);
   }
+  // Form beitrag (Entscheid 07.12.2026): Übersetzung oder Bearbeitung einer Vorlage von Vivodepot, © Vivodepot GmbH und Beitragende.
+  assert.match(q.beitrag.de, /© Vivodepot GmbH und Beitragende/, 'beitrag.de');
+  assert.match(q.beitrag.en, /© Vivodepot GmbH and contributors/, 'beitrag.en');
+});
+
+test('[Vorlagen-Hinweis · Rot-Beweis] eine Quelle ohne die Form beitrag bricht beim Lesen ab', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vorlagen-formen-'));
+  WEG.push(tmp);
+  const quelltext = JSON.parse(lese('tools/vorlagen-hinweis.json'));
+  delete quelltext.beitrag;
+  const datei = path.join(tmp, 'vorlagen-hinweis.json');
+  fs.writeFileSync(datei, JSON.stringify(quelltext));
+  assert.throws(() => H.quelleLesen(datei), /beitrag\.de fehlt/);
 });
 
 test('[Vorlagen-Hinweis · Rot-Beweis] fehlende Region, geänderter Satz, alter Kopf und Gesamterklärung zur EUPL sind rot', () => {
@@ -85,7 +99,7 @@ test('[Vorlagen-Hinweis · Rot-Beweis] das Werkzeug meldet eine abweichende Regi
 
 test('[Vorlagen-Hinweis · Fassung] die Umstellungsfassung steht nur in der Quelle; Wortlaut und Lizenztexte tragen sie aus ihr', () => {
   const quelltext = JSON.parse(lese('tools/vorlagen-hinweis.json'));
-  for (const teil of ['gesamt', 'einzeln']) for (const s of ['de', 'en']) assert.doesNotMatch(quelltext[teil][s], /v1\.0\.\d/, teil + '.' + s + ' nennt keine Fassung selbst');
+  for (const teil of H.FORMEN) for (const s of ['de', 'en']) assert.doesNotMatch(quelltext[teil][s], /v1\.0\.\d/, teil + '.' + s + ' nennt keine Fassung selbst');
   const q = H.quelleLesen();
   for (const d of TEXTE_IM_STAND) {
     const text = lese(d);

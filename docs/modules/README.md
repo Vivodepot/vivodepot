@@ -12,14 +12,14 @@ A module contains no code. It is data, so it cannot run anything in the person's
 
 ## The six axes
 
-| Axis | Module type (`modulTyp`) | Page | Unsigned use? |
+| Axis | Module type (`modulTyp`) | Page | Taken in unsigned? |
 |---|---|---|---|
-| Legal system | `rechtsraum` | [rechtsraum.md](rechtsraum.md) | yes, shown as unsigned |
-| Sector / area of life | `bereich` | [bereich.md](bereich.md) | yes, shown as unsigned |
-| Language | `textsatz` | [textsatz.md](textsatz.md) | yes, shown as unsigned |
+| Legal system | `rechtsraum` | [rechtsraum.md](rechtsraum.md) | **no**, signed only |
+| Sector / area of life | `bereich` | [bereich.md](bereich.md) | **no**, signed only |
+| Language | `textsatz` | [textsatz.md](textsatz.md) | **no**, signed only |
 | Branding (name, colours, logo) | `branding` | [branding.md](branding.md) | **no**, signed only |
-| Appearance | `erscheinung` (font sizes) · `erscheinungsbild` (full design, built into a product) | [erscheinungsbild.md](erscheinungsbild.md) | `erscheinung`: yes · `erscheinungsbild`: only when a product is built |
-| Templates | `angehoerigenVorlage` (sheets for relatives) · provider template (form with fields) | [vorlage.md](vorlage.md) | sheets: yes · provider templates: **no**, signed only |
+| Appearance | `erscheinung` (font sizes) · `erscheinungsbild` (full design, built into a product) | [erscheinungsbild.md](erscheinungsbild.md) | `erscheinung`: **no**, signed only · `erscheinungsbild`: not taken in by the app, only built into a product |
+| Templates | `angehoerigenVorlage` (sheets for relatives) · provider template (form with fields) | [vorlage.md](vorlage.md) | **no**, signed only (both kinds) |
 
 More module types exist, each with a JSON schema next to it. They use the same mechanism:
 
@@ -68,8 +68,8 @@ not verified unless a certificate confirms it.
 node tools/modul-ohne-signatur-erzeugen.js --pruefen <module.json> [--produkt privat-de|privat-en|pro-de|pro-en]
 ```
 
-It runs the app's own admission check on your file, as an unsigned module in an empty depot of the
-named product (default `privat-de`), and says whether the module would be accepted or why not, and
+It runs the app's own admission check on your file, as if the module were signed, in an empty depot of the
+named product (default `privat-de`), and says whether the product would accept the content once the module is signed, or why not, and
 which parts would be dropped. That includes the rules that depend on the product: reserved codes such
 as `DE`, area identifiers the product already uses, and identifiers its language module does not
 know. It only checks and never signs. The JSON schemas next to each type describe the same form and
@@ -77,16 +77,19 @@ are kept in step with the app's check by tests (`tests/mit-modul/modul-schema-*.
 
 ### 3 · Take in
 
-There are three ways into the app:
+There are two ways into the app; an unsigned module is not one of them.
 
 - **Signed.** A module signed under a certificate chain that ends at the Vivodepot trust anchor
-  is listed as *verified (role)*, the role coming from the certificate. Vivodepot issues the
-  certificates; that is the commercial service. How to verify such a signature yourself:
-  [`../VERIFYING-SIGNATURES.md`](../VERIFYING-SIGNATURES.md).
-- **Unsigned.** An unsigned module is listed as *unsigned*, and sheets from an unsigned template
-  are marked as unverified. It cannot replace content that came with the product.
+  and that carries the signature of Vivodepot's signing body (a language module may instead carry
+  an auditor's signature, see [textsatz.md](textsatz.md)) is taken in and listed as checked by
+  Vivodepot, with the publisher's name. Vivodepot issues the certificates; that is the commercial
+  service. How to verify such a signature yourself: [`../VERIFYING-SIGNATURES.md`](../VERIFYING-SIGNATURES.md).
 - **Built into a product.** Whoever builds a product of their own includes modules when the
   product is built; see [`../../DEVELOPING.md`](../../DEVELOPING.md).
+
+An unsigned module is refused with `nur-signiert-erlaubt` (decision of 28 and 29 November 2026). Only a module identical to one that came with the product or with the institution's own
+delivery is let in without a signature. You can build and check your own module unsigned (steps 1
+and 2); to reach someone's app it needs the signature.
 
 ## What a module cannot do
 

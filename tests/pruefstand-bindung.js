@@ -234,6 +234,110 @@ function aufrufNachweisAusQuelle(roh, { datei, fuer, diskriminante }) {
   }
 }
 
+/* ── Derselbe Nachweis, EIN Kindprozess je Wächterdatei (07.12.2026) ──────────
+   Je Deklaration ein Kindprozess hieß 246 Prozesse, und jeder lud die ganze Wächterdatei samt Kern, obwohl nur ein Test lief.
+   Hier trägt EINE Kopie der Datei die Einschübe aller ihrer Deklarationen. Ein Einschub schlägt nur an, solange seine
+   Deklaration aktiv ist. Aktiv ist sie in genau den Tests, die `--test-name-pattern` für sie auswählen würde: der Test selbst
+   oder ein Vorfahr passt auf ihr Muster (gemessen an node 24: gegen die mit Leerzeichen verbundenen Namen ab der Wurzel).
+   Ein Stapel aus beforeEach/afterEach begrenzt die Aktivität auf diesen Test und seine Untertests. Je Deklaration zählen
+   dieselben drei Signale wie oben: gefunden, gerufen (der Einschub lief) und rot (ein Test, in dem sie aktiv war, schlug fehl).
+   Wählt ein Test zwei Deklarationen zugleich aus, wären die Signale vermischt. Ruft die Datei eine Diskriminante außerhalb jedes
+   Tests (beim Laden), schlug die Mutation dort im Einzelweg für alle Tests an. Beide Fälle laufen deshalb einzeln über
+   `aufrufNachweisAusQuelle`. Die Optionen `_fehler` gibt es nur für die Rot-Beweise: 'immerAktiv' lässt jeden Einschub
+   anschlagen, 'nichtZuruecksetzen' lässt eine Aktivierung über ihren Test hinaus stehen (sie kommt zur Auswahl des nächsten Tests hinzu). */
+function praeambel(muster, fehler) {
+  return ';(() => {\n'
+    + '  const __T = require("node:test");\n'
+    + '  const __M = ' + JSON.stringify(muster) + '.map(([i, q]) => [i, new RegExp(q)]);\n'
+    + '  const __E = globalThis.__pruefstandErgebnis = { gerufen: {}, rot: {}, gelaufen: {}, konflikt: {}, ausserhalb: {} };\n'
+    + '  const __S = globalThis.__pruefstandStapel = [];\n'
+    + '  globalThis.__pruefstandAktiv = new Set();\n'
+    + '  __T.beforeEach((t) => {\n'
+    + '    const teile = String(t.fullName).split(" > ");\n'
+    + '    const akt = new Set();\n'
+    + '    for (const [i, re] of __M) for (let k = 1; k <= teile.length; k++) if (re.test(teile.slice(0, k).join(" "))) { akt.add(i); break; }\n'
+    + '    if (akt.size > 1) for (const i of akt) __E.konflikt[i] = 1;\n'
+    + '    for (const i of akt) __E.gelaufen[i] = (__E.gelaufen[i] || 0) + 1;\n'
+    + '    __S.push(akt);\n'
+    + (fehler === 'nichtZuruecksetzen'
+      ? '    globalThis.__pruefstandAktiv = new Set([...globalThis.__pruefstandAktiv, ...akt]);\n'
+      : '    globalThis.__pruefstandAktiv = akt;\n')
+    + '  });\n'
+    + '  __T.afterEach((t) => {\n'
+    + '    const akt = __S.pop() || new Set();\n'
+    + '    if (!t.passed) for (const i of akt) __E.rot[i] = 1;\n'
+    + (fehler === 'nichtZuruecksetzen' ? '' : '    globalThis.__pruefstandAktiv = __S.length ? __S[__S.length - 1] : new Set();\n')
+    + '  });\n'
+    + '  process.on("exit", () => { require("node:fs").writeFileSync(process.env.VD_PRUEFSTAND_ERGEBNIS, JSON.stringify(__E)); });\n'
+    + '})();\n';
+}
+
+function instrumentiereAlle(quelle, deklarationen, fehler) {
+  let q = quelle;
+  const gefunden = deklarationen.map((p, i) => {
+    const bedingung = fehler === 'immerAktiv' ? 'true' : 'globalThis.__pruefstandAktiv.has(' + i + ')';
+    const einschub = '\n  if (!globalThis.__pruefstandStapel.length) globalThis.__pruefstandErgebnis.ausserhalb[' + i + '] = 1;'
+      + '\n  if (' + bedingung + ') { globalThis.__pruefstandErgebnis.gerufen[' + i + '] = 1; return ["' + MUTATION + '"]; }\n';
+    const formen = [
+      new RegExp('(function\\s+' + p.diskriminante + '\\s*\\([^)]*\\)\\s*\\{)'),
+      new RegExp('(const\\s+' + p.diskriminante + '\\s*=\\s*(?:async\\s*)?\\([^)]*\\)\\s*=>\\s*\\{)'),
+      new RegExp('(const\\s+' + p.diskriminante + '\\s*=\\s*(?:async\\s*)?[A-Za-z_$][\\w$]*\\s*=>\\s*\\{)'),
+    ];
+    for (const re of formen) if (re.test(q)) { q = q.replace(re, '$1' + einschub); return true; }
+    return false;
+  });
+  const muster = deklarationen.map((p, i) => [i, escapeRe(p.fuer)]).filter(([i]) => gefunden[i]);
+  // Die Präambel steht hinter einer führenden 'use strict'-Direktive, sonst verlöre die Kopie den strikten Modus.
+  const direktive = /^(\s*(?:\/\*[\s\S]*?\*\/\s*|\/\/[^\n]*\n\s*)*)(['"]use strict['"];?[^\n]*\n)/.exec(q);
+  q = direktive ? q.slice(0, direktive[0].length) + praeambel(muster, fehler) + q.slice(direktive[0].length) : praeambel(muster, fehler) + q;
+  return { quelle: q, gefunden };
+}
+
+// Ergebnis je Deklaration in derselben Form wie aufrufNachweisAusQuelle: { gefunden, gerufen, waechterRot, gelaufen }.
+function aufrufNachweiseAusQuelle(roh, deklarationen, { _fehler = null } = {}) {
+  if (!deklarationen.length) return [];
+  const datei = deklarationen[0].datei;
+  const { quelle, gefunden } = instrumentiereAlle(roh, deklarationen, _fehler);
+  const leer = (i) => ({ gefunden: false, gerufen: false, waechterRot: false, gelaufen: 0, fuer: deklarationen[i].fuer });
+  if (!gefunden.some(Boolean)) return deklarationen.map((_, i) => leer(i));
+  const tmp = path.join(TESTS, '_pruefstand-tmp-' + process.pid + '-' + Math.abs(hash(datei + '#alle')) + '.cjs');
+  const ergebnisDatei = path.join(require('node:os').tmpdir(), 'vd-pruefstand-' + process.pid + '-' + Math.abs(hash(datei)) + '.json');
+  let e = null;
+  try {
+    fs.writeFileSync(tmp, quelle, 'utf8');
+    const umgebung = { ...process.env, VD_PRUEFSTAND_ERGEBNIS: ergebnisDatei };
+    delete umgebung.NODE_TEST_CONTEXT;
+    const muster = deklarationen.filter((_, i) => gefunden[i]).map((p) => '--test-name-pattern=' + escapeRe(p.fuer));
+    try {
+      execFileSync(process.execPath, ['--test', '--test-reporter=spec', ...muster, tmp],
+        { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: umgebung, maxBuffer: 64 * 1024 * 1024 });
+    } catch (_) { /* ein roter Test ist hier das erwartete Signal; gezählt wird je Deklaration aus der Ergebnisdatei */ }
+    try { e = JSON.parse(fs.readFileSync(ergebnisDatei, 'utf8')); } catch (_) { e = null; }
+  } finally {
+    try { fs.unlinkSync(tmp); } catch (_) {}
+    try { fs.unlinkSync(ergebnisDatei); } catch (_) {}
+  }
+  return deklarationen.map((p, i) => {
+    if (!gefunden[i]) return leer(i);
+    // Ohne Ergebnisdatei (die Kopie brach vor dem Ende ab) oder bei geteilter Auswahl: der Einzelweg entscheidet.
+    if (!e || e.konflikt[i] || e.ausserhalb[i]) return Object.assign(aufrufNachweisAusQuelle(roh, p), { fuer: p.fuer, einzeln: true });
+    const gelaufen = e.gelaufen[i] || 0;
+    return { gefunden: true, gerufen: !!e.gerufen[i], waechterRot: !!e.rot[i] && gelaufen > 0, gelaufen, fuer: p.fuer };
+  });
+}
+
+// Alle Deklarationen, je Wächterdatei ein Kindprozess. Rückgabe in der Reihenfolge der Eingabe.
+function aufrufNachweise(deklarationen) {
+  const jeDatei = new Map();
+  deklarationen.forEach((p, i) => { if (!jeDatei.has(p.datei)) jeDatei.set(p.datei, []); jeDatei.get(p.datei).push(i); });
+  const aus = new Array(deklarationen.length);
+  for (const [datei, idx] of jeDatei) {
+    const roh = fs.readFileSync(path.join(REPO, datei), 'utf8');
+    aufrufNachweiseAusQuelle(roh, idx.map((i) => deklarationen[i])).forEach((r, k) => { aus[idx[k]] = r; });
+  }
+  return aus;
+}
+
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
 
@@ -355,7 +459,7 @@ function klassifiziereWaechter(waechter) {
 
 module.exports = {
   konformitaetZeilen, pruefungsZeilen, klassifiziere, testTitelVon, probenDeklarationen,
-  instrumentiere, aufrufNachweis, aufrufNachweisAusQuelle, waechterOhneProbe,
+  instrumentiere, aufrufNachweis, aufrufNachweisAusQuelle, aufrufNachweise, aufrufNachweiseAusQuelle, waechterOhneProbe,
   waechterRumpf, istKollektorForm, schutzImTest, klassifiziereWaechter, ausserhalbReichweite,
   pruefstandTmpLeichenRaeumen,
   MARKE, MUTATION, REPO,

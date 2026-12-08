@@ -68,8 +68,8 @@ nicht zu unterscheiden.
 ### Sieben Formate liest Vivodepot, ohne sie zu schreiben
 
 `camt053` (Kontoumsätze), `xmeld` (Meldedaten), `elster` (Steuerdaten), `fhir-lab`
-(Laborbefunde), `edci-europass-extern` (fremde Europass-Nachweise), `openbadges-3-extern` (fremd
-ausgestellte Open Badges 3.0) und `vivodepot-beta` (Sicherungsdateien der Vorgängerfassung).
+(medizinische Dokumente: Laborbefunde, Entlassbriefe, Patientenkurzakten), `edci-europass-extern`
+(fremde Europass-Nachweise), `openbadges-3-extern` (fremd ausgestellte Open Badges 3.0) und `vivodepot-beta` (Sicherungsdateien der Vorgängerfassung).
 
 **Das ist die Richtung, die zählt.** Diese Formate kommen von Institutionen zur Bürgerin. Sie
 zurückzuschreiben hieße, im Namen einer Behörde oder Bank ein Dokument zu erzeugen — dafür ist
@@ -77,8 +77,14 @@ Vivodepot nicht der Absender.
 
 `provider-credential` ist als Import-Weg geführt und trägt keinen `parse`-Parser für unsignierten
 Text — gelesen wird er stattdessen ausschließlich über den geprüften Pfad (`importPlanGeprueft`/
-`felderAusClaims`, erst nach bestandener Signaturprüfung). `fhir-lab` hat eine Erzeuger-Funktion,
-die stets `null` liefert. Beides steht so in der Faktenbasis und ist unten unter „Lücken" benannt.
+`felderAusClaims`, erst nach bestandener Signaturprüfung); das ist unten unter „Lücken" benannt.
+`fhir-lab` liest ein medizinisches FHIR-Dokument ein (Laborbefund nach HL7 Europe Laboratory Report oder
+MyHealth@EU, Entlassbrief nach HL7 Europe Hospital Discharge Report, Patientenkurzakte nach International
+Patient Summary mit Profil `Bundle-uv-ips`; die Arten stehen in `MED_DOK_TYPEN`) und legt es unverändert als
+autoritatives Original in der Mappe ab (`_einlesenAutoritativ` → `flowImportAutoritativ`); `parse` liefert
+bewusst `null`, weil der Weg keinen Feld-Plan erzeugt. So steht es auch in der Faktenbasis. Aus einer
+abgelegten Patientenkurzakte kann die Mappe danach Werte übernehmen; eine IPS ohne Profil liest `fhir-ips`
+(U2-ADR-049).
 
 ### Die Anfrage einer Stelle kommt in zwei Formen
 
@@ -149,9 +155,6 @@ der Import-Liste, die Faktenbasis vermerkt „kein Parser hinterlegt" — das gi
 Gelesen wird das Format trotzdem: über den geprüften Pfad (`felderAusClaims`, aufgerufen aus
 `importPlanGeprueft` erst nach bestandener Signaturprüfung). Kein angekündigter, nicht gebauter
 Weg, sondern ein gated statt ein offener Lese-Pfad.
-
-**`fhir-lab` liefert stets `null`.** Die Import-Funktion existiert, ihr Rückgabewert ist
-unbedingt leer. Ein Laborbefund kommt heute nicht an.
 
 **Drei der zehn Export-Formate tragen keinen Versions- oder Profil-Marker eines externen Standards im Code.** Sieben tun es:
 `fhir-ips` (elf `StructureDefinition`-URLs), die drei `sd-jwt-vc-*`-Formate (`vct`-Kennungen),

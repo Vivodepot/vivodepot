@@ -154,10 +154,30 @@
    "seit": "2026-10-09",
    "beleg": "neue Art: abschließende Liste der Bausteine (Herausgeberbedingungen § 3 Abs. 6); Wort der Gegenlesung im Commit"
   },
+  "bereich": {
+   "lizenz": null,
+   "seit": "v1074",
+   "beleg": "Bestand live seit Upload 27.11.2026 (fassung/2026-11-27/, bereich/<id>/); Wort der Gegenlesung 07.12.2026, Lizenz am Bau v1078 gemessen"
+  },
   "brandingregister": {
    "lizenz": null,
    "seit": "v922",
    "beleg": "nachträglich, Wort der Gegenlesung 09.10.2026 zu feld/ und CC0 (Entscheidung a); Bestand der Auslieferung v922"
+  },
+  "mitwirkende": {
+   "lizenz": "CC0-1.0",
+   "seit": "v1079",
+   "beleg": "mitwirkende.json an der Wurzel (Feldregister-Bau seit 07.12.2026): nur wer der Nennung zugestimmt hat, nie eine Kontaktadresse; lizenz als URL der CC0-1.0; Wort der Gegenlesung 08.12.2026, Liste v1079 leer (bezuege 0 nennungAm, beitraege [])"
+  },
+  "conceptmap": {
+   "lizenz": "CC0-1.0",
+   "seit": "v1079",
+   "beleg": "FHIR ConceptMap R5 und R4 je Standard (conceptmap-<standard>-r4/-r5.json), CC0-1.0 im copyright; Wort der Gegenlesung 07.12.2026"
+  },
+  "fassung": {
+   "lizenz": "CC0-1.0",
+   "seit": "v1074",
+   "beleg": "Bestand live seit Upload 27.11.2026 (fassung/2026-11-27/, bereich/<id>/); Wort der Gegenlesung 07.12.2026, Lizenz am Bau v1078 gemessen"
   },
   "fassungen": {
    "lizenz": null,

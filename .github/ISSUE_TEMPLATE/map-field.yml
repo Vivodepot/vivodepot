@@ -1,0 +1,54 @@
+name: Map this field
+description: Map a field of the field register to a field of a standard.
+title: "Map field: "
+labels: ["good first issue", "field-mapping"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The field register describes every field of Vivodepot; its format is docs/feldregister/feldregister-schema.json.
+        A mapping says how a field corresponds to a field of a standard. Before a mapping is published, it is checked by
+        machine (tools/zuordnungen-pruefen.js): required fields and values, duplicates, contradictions, and whether the
+        target version of the standard is pinned. The published SSSOM file is generated from the checked table.
+        The field register is published under CC0 1.0; code lists of third parties (such as SNOMED CT or LOINC) are
+        not covered.
+  - type: input
+    id: field
+    attributes:
+      label: Field
+      description: The identifier of the field in the field register.
+    validations:
+      required: true
+  - type: input
+    id: standard
+    attributes:
+      label: Target standard and version
+      placeholder: e.g. FHIR R4 4.0.1, FHIR IPS 2.0.1
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Target element or code
+      description: The element, profile element or code in the standard.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of correspondence
+      description: As in SKOS.
+      options:
+        - exact (skos:exactMatch)
+        - close (skos:closeMatch)
+        - narrower (skos:narrowMatch)
+        - broader (skos:broadMatch)
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source of the mapping
+      description: Where the correspondence comes from (a published mapping, the standard's documentation, your own analysis).
+    validations:
+      required: true

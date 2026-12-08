@@ -58,10 +58,15 @@ function kopfNennungen(text) {
     .reduce((n, z) => n + (z.match(FASSUNG_IM_TEXT) || []).length, 0);
 }
 
+/* Die Formen des Hinweises (07.12.2026, Entscheid Lizenz für Übersetzungen und Bearbeitungen von Vorlagen): gesamt (Rechteinhaberin
+   Vivodepot GmbH), einzeln (Vorlage einer anderen Herausgeberin, {rechteinhaber}) und beitrag (Übersetzung oder Bearbeitung einer
+   Vorlage von Vivodepot, „© Vivodepot GmbH und Beitragende“). Jede Form trägt de und en. */
+const FORMEN = Object.freeze(['gesamt', 'einzeln', 'beitrag']);
+
 function quelleLesen(datei = QUELLE) {
   const q = JSON.parse(fs.readFileSync(datei, 'utf8'));
   if (!/^v1\.0\.\d+$/.test(q.fassung || '')) throw new Error('vorlagen-hinweis: fassung fehlt oder hat nicht die Form v1.0.N');
-  for (const teil of ['gesamt', 'einzeln']) {
+  for (const teil of FORMEN) {
     for (const s of ['de', 'en']) {
       if (q[teil] && typeof q[teil][s] === 'string') {
         if (/v1\.0\.\d/.test(q[teil][s])) throw new Error('vorlagen-hinweis: ' + teil + '.' + s + ' nennt eine Fassung selbst; dort steht {fassung}');
@@ -69,7 +74,7 @@ function quelleLesen(datei = QUELLE) {
       }
     }
   }
-  for (const teil of ['gesamt', 'einzeln']) {
+  for (const teil of FORMEN) {
     for (const s of ['de', 'en']) {
       if (typeof (q[teil] && q[teil][s]) !== 'string' || !q[teil][s]) throw new Error('vorlagen-hinweis: ' + teil + '.' + s + ' fehlt');
     }
@@ -81,10 +86,11 @@ function quelleLesen(datei = QUELLE) {
 function blockErzeugen(q) {
   const f = (o) => 'Object.freeze({ de: ' + JSON.stringify(o.de) + ', en: ' + JSON.stringify(o.en) + ' })';
   return BEGIN + '\n'
-    + '/* Der Hinweis LicenseRef-Vivodepot-Vorlagen in beiden Formen: gesamt (Rechteinhaberin Vivodepot GmbH) und einzeln (an der Vorlage\n'
-    + '   einer anderen Herausgeberin, {rechteinhaber} = deren Name). Probe tests/vorlagen-hinweis.test.js. */\n'
+    + '/* Der Hinweis LicenseRef-Vivodepot-Vorlagen in drei Formen: gesamt (Rechteinhaberin Vivodepot GmbH), einzeln (an der Vorlage\n'
+    + '   einer anderen Herausgeberin, {rechteinhaber} = deren Name) und beitrag (Übersetzung oder Bearbeitung einer Vorlage von\n'
+    + '   Vivodepot, © Vivodepot GmbH und Beitragende). Probe tests/vorlagen-hinweis.test.js. */\n'
     + 'const VORLAGEN_HINWEIS = Object.freeze({ kennung: ' + JSON.stringify(q.kennung) + ', fassung: ' + JSON.stringify(q.fassung)
-    + ', gesamt: ' + f(q.gesamt) + ', einzeln: ' + f(q.einzeln) + ' });\n'
+    + FORMEN.map((teil) => ', ' + teil + ': ' + f(q[teil])).join('') + ' });\n'
     + END;
 }
 
@@ -142,4 +148,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { TRAEGER, TEXTE, NUR_DRINNEN, fassungEinsetzen, kopfFassungEinsetzen, kopfNennungen, BEGIN, END, quelleLesen, blockErzeugen, blockFinden, einsetzen, main };
+module.exports = { FORMEN, TRAEGER, TEXTE, NUR_DRINNEN, fassungEinsetzen, kopfFassungEinsetzen, kopfNennungen, BEGIN, END, quelleLesen, blockErzeugen, blockFinden, einsetzen, main };

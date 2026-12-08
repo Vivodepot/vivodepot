@@ -56,8 +56,8 @@ const OHNE_DATUM = 'Datum der Erhebung nicht belegt';
 const BESTAND_STICHTAG = '2026-11-22';
 const begruendungPflicht = (z) => typeof z.datum !== 'string' || z.datum === '' || z.datum > BESTAND_STICHTAG;
 
-/* Wer eine Zuordnung vorschlägt oder bestätigt: die Redaktion, eine Person mit ORCID oder eine Stelle mit ROR-Kennung.
-   Andere Formen (Namen, Kürzel) sind ein Formatfehler: in der Tabelle steht eine Kennung, kein Name. */
+/* Wer eine Zuordnung bestätigt: die Redaktion, eine Person mit ORCID oder eine Stelle mit ROR-Kennung. Andere Formen sind ein
+   Formatfehler: als Bestätiger steht eine Kennung da, kein Name. */
 const ORCID = /^(?:https:\/\/orcid\.org\/)?(\d{4}-\d{4}-\d{4}-\d{3}[\dX])$/;
 const ROR = /^https:\/\/ror\.org\/(0[a-hj-km-np-tv-z0-9]{6}[0-9]{2})$/;
 function stelleForm(wert) {
@@ -67,6 +67,30 @@ function stelleForm(wert) {
   m = ROR.exec(wert);
   if (m) return { art: 'ror', id: m[1] };
   return null;
+}
+/* Wer eine Zuordnung VORSCHLÄGT (07.12.2026, Zuordnung vorschlagen): zusätzlich zur Redaktion, ORCID und ROR auch ein Name
+   (wer keine ORCID hat, baut trotzdem mit) und EXTERN — von außen vorgeschlagen, ohne Nennung. Genannt wird nur, wer zugestimmt
+   hat: ORCID, ROR und Name nur mit `nennungAm` (Tag der Zustimmung). Ohne Zustimmung trägt die Zeile EXTERN; die Zuordnung
+   selbst gilt gleich, die Herkunft bleibt erkennbar. `vorgeschlagenVonName` gibt zu ORCID oder ROR den Namen dazu. */
+const EXTERN = 'extern';
+const NAME = /^[\p{L}][\p{L}\p{M} .'’-]{1,119}$/u;
+function autorForm(wert) {
+  if (wert === EXTERN) return { art: 'extern' };
+  const s = stelleForm(wert);
+  if (s) return s;
+  return NAME.test(wert) && !/^vivodepot/i.test(wert) ? { art: 'name' } : null;
+}
+function nennungMaengel(z) {
+  const m = [];
+  const f = typeof z.vorgeschlagenVon === 'string' ? autorForm(z.vorgeschlagenVon) : null;
+  const genannt = f && f.art !== 'redaktion' && f.art !== 'extern';
+  if (genannt && !isoTag(z.nennungAm)) m.push('vorgeschlagenVon nennt jemanden ohne nennungAm (Tag der Zustimmung, JJJJ-MM-TT)');
+  if (!genannt && z.nennungAm !== undefined) m.push('nennungAm ohne genannte Person oder Stelle');
+  if (z.vorgeschlagenVonName !== undefined) {
+    if (!f || (f.art !== 'orcid' && f.art !== 'ror')) m.push('vorgeschlagenVonName nur zu ORCID oder ROR');
+    else if (typeof z.vorgeschlagenVonName !== 'string' || !NAME.test(z.vorgeschlagenVonName)) m.push('vorgeschlagenVonName ist kein Name');
+  }
+  return m;
 }
 
 function isoTag(wert) {
@@ -92,7 +116,8 @@ function formatMaengel(z) {
   if (typeof z.datum !== 'string') m.push('datum fehlt (leer, wenn nicht belegt)');
   if (z.grad !== undefined && !GRADE.includes(z.grad)) m.push('unbekannter Grad „' + z.grad + '"');
   if (z.stufe !== undefined && !STUFEN.includes(z.stufe)) m.push('unbekannte Stufe „' + z.stufe + '"');
-  if (typeof z.vorgeschlagenVon === 'string' && z.vorgeschlagenVon && !stelleForm(z.vorgeschlagenVon)) m.push('vorgeschlagenVon ist weder ' + REDAKTION + ' noch ORCID noch ROR');
+  if (typeof z.vorgeschlagenVon === 'string' && z.vorgeschlagenVon && !autorForm(z.vorgeschlagenVon)) m.push('vorgeschlagenVon ist weder ' + REDAKTION + ', ' + EXTERN + ', ORCID, ROR noch ein Name');
+  m.push(...nennungMaengel(z));
   const bestaetigt = typeof z.bestaetigtVon === 'string' && z.bestaetigtVon !== '';
   if (bestaetigt && !stelleForm(z.bestaetigtVon)) m.push('bestaetigtVon ist weder ' + REDAKTION + ' noch ORCID noch ROR');
   if (bestaetigt && !isoTag(z.bestaetigtAm)) m.push('bestaetigtVon ohne bestaetigtAm (JJJJ-MM-TT)');
@@ -200,7 +225,7 @@ function eingaben(argv) {
   return e;
 }
 
-module.exports = { STUFEN, GRADE, REDAKTION, OHNE_DATUM, BESTAND_STICHTAG, stelleForm, isoTag, formatMaengel, gepinnteDateien, pruefen, fassungNeu, eingaben, FIXTURE, FIXTURE_QUELLEN };
+module.exports = { STUFEN, GRADE, REDAKTION, EXTERN, OHNE_DATUM, BESTAND_STICHTAG, stelleForm, autorForm, nennungMaengel, isoTag, formatMaengel, gepinnteDateien, pruefen, fassungNeu, eingaben, FIXTURE, FIXTURE_QUELLEN };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

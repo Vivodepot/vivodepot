@@ -308,8 +308,8 @@
    },
    {
     "name": "VORLAGEN-HINWEIS",
-    "satz": 2556,
-    "grund": "Der Hinweis LicenseRef-Vivodepot-Vorlagen in Gesamt- und Einzelform, deutsch und englisch (U2-ADR-514 Nr. 2 und 6): Text, den wir führen müssen — er gibt jeder Person die Nutzungsrechte an Vorlagen und Texten und benennt den Rechteinhaber; ohne ihn fehlte die Rechtsgrundlage der Weitergabe. Kein Handtext: die Region ist aus tools/vorlagen-hinweis.json erzeugt (tools/vorlagen-hinweis-schreiben.js), in Kern und Lese-App byte-gleich, Fassung v1.0.1075. Die Probe sichert ihr Vorhandensein und die Gleichheit mit der Quelle. Eingetragen am 30.11.2026 mit Wort der Gegenlesung vom 04.11.2026 und Wort vom 30.11.2026 (dauerhafte Regionen genau 7).",
+    "satz": 3892,
+    "grund": "Der Hinweis LicenseRef-Vivodepot-Vorlagen in Gesamt- und Einzelform, deutsch und englisch (U2-ADR-514 Nr. 2 und 6): Text, den wir führen müssen — er gibt jeder Person die Nutzungsrechte an Vorlagen und Texten und benennt den Rechteinhaber; ohne ihn fehlte die Rechtsgrundlage der Weitergabe. Kein Handtext: die Region ist aus tools/vorlagen-hinweis.json erzeugt (tools/vorlagen-hinweis-schreiben.js), in Kern und Lese-App byte-gleich, Fassung v1.0.1075. Die Probe sichert ihr Vorhandensein und die Gleichheit mit der Quelle. Eingetragen am 30.11.2026 mit Wort der Gegenlesung vom 04.11.2026 und Wort vom 30.11.2026 (dauerhafte Regionen genau 7). Angehoben 2556 → 3892 am 07.12.2026 von Hand auf den gemessenen Wert: dritte Form beitrag (Übersetzung oder Bearbeitung einer Vorlage von Vivodepot, © Vivodepot GmbH und Beitragende), Entscheid 07.12.2026 zur Lizenz für Übersetzungen und Bearbeitungen von Vorlagen, Wortlaut freigegeben 07.12.2026, mit Wort erteilt am 07.12.2026; Region auch im Studio.",
     "probe": "tests/vorlagen-hinweis.test.js"
    }
   ]

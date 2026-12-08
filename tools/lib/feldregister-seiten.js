@@ -314,6 +314,8 @@ function startSeite({ felder, gruppen, fassung, datumEn, standards, veroeffentli
   if (generatorUrl) z.push('<p>' + h(t('vorschlagStudio', 'de')) + ' <a href="' + h(generatorUrl) + '">Studio</a>.</p>');
   z.push('<p class="lang-en" lang="en">' + mail(t('vorschlag', 'en')) + '</p>');
   if (generatorUrl) z.push('<p class="lang-en" lang="en">' + h(t('vorschlagStudio', 'en')) + ' <a href="' + h(generatorUrl) + '">Studio</a>.</p>');
+  /* Zuordnung vorschlagen (07.12.2026): Absatz und Knopf kommen erst mit dem freigegebenen Wortlaut (Entscheid 07.12.2026, bis der
+     Wortlaut freigegeben ist); der Mechanismus (tools/zuordnung-vorschlag-pruefen.js, author_id/creator_id, mitwirkende.json) steht schon. */
 
   const stand = { datum: datumDe(fassung.datum), kern: h(fassung.kern), anzahl: felder.length, bereiche: gruppen.length, zuordnungen: zuordnungenAnzahl };
   z.push('<div class="stand vd-hinweis" id="abholen">');

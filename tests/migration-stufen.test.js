@@ -37,8 +37,10 @@ const MIT_PROBE = STUFEN.filter(s => typeof s.baue === 'function');
 const MIT_VERWEIS = STUFEN.filter(s => s.geprueftIn);
 const NICHT_PRUEFBAR = STUFEN.filter(s => s.nichtPruefbar);
 
-function migriere(stufe) {
-  const { V } = ladeKern();
+/* Ein Kern je Prozess für alle Stufen: depotNormalisieren arbeitet am übergebenen Depot (eine tiefe
+   Kopie je Stufe), wie schon abweichendeErgebnisseOhneStufe unten. Vorher baute jede Stufe einen
+   eigenen Kern, und beide Proben sammelten getrennt: zweimal je Stufe ein Kernaufbau. */
+function migriere(stufe, V) {
   const alt = stufe.baue();
   const kopie = JSON.parse(JSON.stringify(alt));
   return { alt, neu: V.depotNormalisieren(kopie) };
@@ -57,12 +59,14 @@ function stufenOhneWirkung(ergebnisse) {
   return offen;
 }
 
+let _ergebnisse = null;
 function ergebnisseSammeln() {
+  if (_ergebnisse) return _ergebnisse;
   const raus = [];
   const { V } = ladeKern();
   const aktuell = V.SCHEMA_VERSION_AKTUELL;
   for (const s of MIT_PROBE) {
-    const { alt, neu } = migriere(s);
+    const { alt, neu } = migriere(s, V);
     raus.push({
       nach: s.nach, was: s.was,
       vorherWahr: !!s.vorher(alt),
@@ -74,6 +78,7 @@ function ergebnisseSammeln() {
       erwarteteEndversion: aktuell,
     });
   }
+  _ergebnisse = raus;
   return raus;
 }
 

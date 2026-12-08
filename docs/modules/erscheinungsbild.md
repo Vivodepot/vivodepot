@@ -12,7 +12,7 @@ title). Values are lengths in `px`, `rem` or `em`.
 · **Example:** [`examples/erscheinung.example.json`](examples/erscheinung.example.json)
 
 `moduleVersion` is required, and at least one role must be set. An invalid length is dropped and
-the rest stays. Unsigned modules are possible (see README, [“Take in”](README.md#3--take-in)).
+the rest stays. The app takes it in only signed (see README, [“Take in”](README.md#3--take-in)).
 
 ## `erscheinungsbild`: the full design of a product, built in
 

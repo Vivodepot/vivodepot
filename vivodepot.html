@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <!--
-  Vivodepot — Fassung v1.0.1079. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
+  Vivodepot — Fassung v1.0.1080. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
   SPDX-License-Identifier: EUPL-1.2 AND LicenseRef-Vivodepot-Vorlagen
   Copyright (c) 2026 Vivodepot GmbH, Berlin.
 
@@ -36,7 +36,7 @@
      Header) könnte sie je durchsetzen. Bleibt stehen, falls künftig ein Header-setzender Weg
      dazukommt; s. tests/d43-etappe6-csp.test.js für die Probe, die das festhält. -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-D3MGvntbwj45UZIWTv+HrbdcgGH4oRgbdE+HCbxkpEw=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-RHzPusAXF3f5wlE7ivqVAI5fvPdWeTMxq/uMwXBYU4g=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-qzKrOSOEI2PLf77JBpnva/CrZzeP1n/XXUlBrlQgliM=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-rPv5v5rWPoUaj0SNydo35LrX/n7vTKmlxmtYpSiMW2I=' 'sha256-x06vHNM3drQKuoX2IQQjhoVzX+XXFMDZbWkVli5UmSc=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-i0cnaQ60zsiPcXdVPxVbdmqyWQY8Y3gSQrpirOryCKQ=' 'sha256-dtqFTp3KPvTqn6plFgKJEbTm8/RT1GsACS9qoxvD3mg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types default">
+      content="default-src 'none'; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-D3MGvntbwj45UZIWTv+HrbdcgGH4oRgbdE+HCbxkpEw=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-RHzPusAXF3f5wlE7ivqVAI5fvPdWeTMxq/uMwXBYU4g=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-S6lxVD/l+vdK1uzY4lW8cgPfTjk+F4cfzo908zGyTHU=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-rPv5v5rWPoUaj0SNydo35LrX/n7vTKmlxmtYpSiMW2I=' 'sha256-x06vHNM3drQKuoX2IQQjhoVzX+XXFMDZbWkVli5UmSc=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-i0cnaQ60zsiPcXdVPxVbdmqyWQY8Y3gSQrpirOryCKQ=' 'sha256-dtqFTp3KPvTqn6plFgKJEbTm8/RT1GsACS9qoxvD3mg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -3022,7 +3022,7 @@ const APP_VERSION = 1;
 // aus, zeigt der Fuß-Stempel den ALTEN Stand — der SW-Cache-Stale-Fehler wird in einer Sekunde
 // sichtbar (mehrfach am 12./13.07. aufgetreten). Zusammen mit dem live gelesenen SW-Cache-Namen
 // beantwortet der Stempel: welche Bytes sind geladen (SCHALEN_STAND) und was hält der SW (SW-Cache).
-const SCHALEN_STAND = 'v1079';   // ⚠ mit sw.js CACHE gemeinsam hochzählen — v1079 (Zug zug-folge-v1079-l4-2026-12-10): Schutzgrenzen der früheren Ab-Werk-Fassungen und der ausgelieferten Bereichsdefinitionen um v1078 erweitert. Vorige: v1078 (Zug zug-folge-v1078-l4-2026-12-03, Signierzug): Suchwörter der Situationen aus dem Textsatz der Sprache, vCard 4.0 und iCalendar für Formatmodule, Feldregister aus den Abbildungstabellen des Kerns, Medikations-Angaben als Feldregister-Kennungen, kein Name aus Object.prototype als Schlüssel im Zuschnitt und im Katalog
+const SCHALEN_STAND = 'v1080';   // ⚠ mit sw.js CACHE gemeinsam hochzählen — v1080 (Zug zug-folge-v1080-l4-2026-12-07): Schutzgrenzen der früheren Ab-Werk-Fassungen um die ausgelieferte Fassung v1079 erweitert. Vorige: v1079 (Zug zug-folge-v1079-l4-2026-12-10): Schutzgrenzen der früheren Ab-Werk-Fassungen und der ausgelieferten Bereichsdefinitionen um v1078 erweitert. Vorige: v1078 (Zug zug-folge-v1078-l4-2026-12-03, Signierzug): Suchwörter der Situationen aus dem Textsatz der Sprache, vCard 4.0 und iCalendar für Formatmodule, Feldregister aus den Abbildungstabellen des Kerns, Medikations-Angaben als Feldregister-Kennungen, kein Name aus Object.prototype als Schlüssel im Zuschnitt und im Katalog
 // Nach jedem Hochzählen die zwei Erzeuger mitlaufen lassen, sonst tragen ihre Dateien den alten Stand:
 // node tools/build-standzahlen.js schreibt STANDARDS.md, node tools/faktenbasis-erzeugen.js --ohne-suite
 // schreibt docs/faktenbasis.md. landung-vorbereiten fährt beide mit.
@@ -3138,7 +3138,7 @@ function heuteLokal(d = new Date()) {
 // Konstanten waren nie aneinander gebunden. Jetzt erzwungen: tests/build-datum-lockstep.test.js
 // vergleicht diese Zeile gegen die vorige Commit-Fassung und schlägt fehl, wenn SCHALEN_STAND
 // sich geändert hat, ohne dass BUILD_DATUM ebenfalls angefasst wurde. IMMER gemeinsam bumpen.
-const BUILD_DATUM = '2026-12-07';
+const BUILD_DATUM = '2026-12-08';
 // Schwelle (Tage), ab der der Versions-Hinweis erscheint. ~6 Monate.
 const VERSION_HINWEIS_SCHWELLE_TAGE = 183;
 // Als Datei geöffnet (file://) aktualisiert sich die Anwendung nie; der Öffnen-Schirm nennt die Fassung, ab dieser Schwelle als Hinweis.
@@ -3190,9 +3190,10 @@ const LIZENZ_WORTLAUT = Object.freeze({
 });
 /* LIZENZ-WORTLAUT:END */
 /* VORLAGEN-HINWEIS:BEGIN — DAUERHAFT, ERZEUGT aus tools/vorlagen-hinweis.json (node tools/vorlagen-hinweis-schreiben.js), nicht von Hand ändern. */
-/* Der Hinweis LicenseRef-Vivodepot-Vorlagen in beiden Formen: gesamt (Rechteinhaberin Vivodepot GmbH) und einzeln (an der Vorlage
-   einer anderen Herausgeberin, {rechteinhaber} = deren Name). Probe tests/vorlagen-hinweis.test.js. */
-const VORLAGEN_HINWEIS = Object.freeze({ kennung: "LicenseRef-Vivodepot-Vorlagen", fassung: "v1.0.1075", gesamt: Object.freeze({ de: "Vorlagen und ihre Texte: © Vivodepot GmbH, soweit ihr Wortlaut von Vivodepot GmbH stammt. Jede Person darf sie für ihre eigenen Unterlagen nutzen, ausfüllen und ausdrucken, sie ausgefüllt weitergeben und sie anderen Personen für deren eigene Unterlagen weitergeben, ohne weitere Kosten, unbefristet und unwiderruflich. Vorlagen, die beim Erhalt nur mit Vivodepot Pro erhältlich waren, dürfen anderen nur ausgefüllt weitergegeben werden. Jede andere Nutzung, etwa die Übernahme in ein eigenes Produkt oder Angebot, ist nur mit Zustimmung von Vivodepot GmbH erlaubt. Amtlicher Wortlaut und Vorlagen anderer Herausgeber tragen ihre eigene Angabe. Was vor Fassung v1.0.1075 unter der EUPL-1.2 veröffentlicht oder ausgeliefert wurde, bleibt unter der EUPL-1.2.", en: "Templates and their texts: © Vivodepot GmbH, insofar as their wording originates from Vivodepot GmbH. Anyone may use, fill in and print them for their own records, share them once filled in, and pass them on to others for those others' own records, at no further charge, with no time limit and irrevocably. Templates that were available only with Vivodepot Pro when received may only be passed on to others once filled in. Any other use, such as including them in your own product or service, requires the consent of Vivodepot GmbH. Official wording and templates from other publishers carry their own notice. Anything published or shipped under the EUPL-1.2 before version v1.0.1075 remains under the EUPL-1.2." }), einzeln: Object.freeze({ de: "Diese Vorlage und ihre Texte: © {rechteinhaber}, soweit ihr Wortlaut von {rechteinhaber} stammt; amtlicher Wortlaut trägt seine eigene Angabe. Jede Person darf sie für ihre eigenen Unterlagen nutzen, ausfüllen und ausdrucken, sie ausgefüllt weitergeben und sie anderen Personen für deren eigene Unterlagen weitergeben, ohne weitere Kosten, unbefristet und unwiderruflich. {rechteinhaber} erlaubt der Vivodepot GmbH, sie unverändert zu prüfen, zu signieren und in ihren Anwendungen weiterzugeben. Jede andere Nutzung ist nur mit Zustimmung von {rechteinhaber} erlaubt.", en: "This template and its texts: © {rechteinhaber}, insofar as their wording originates from {rechteinhaber}; official wording carries its own notice. Anyone may use, fill in and print it for their own records, share it once filled in, and pass it on to others for those others' own records, at no further charge, with no time limit and irrevocably. {rechteinhaber} permits Vivodepot GmbH to check, sign and distribute it unchanged in its applications. Any other use requires the consent of {rechteinhaber}." }) });
+/* Der Hinweis LicenseRef-Vivodepot-Vorlagen in drei Formen: gesamt (Rechteinhaberin Vivodepot GmbH), einzeln (an der Vorlage
+   einer anderen Herausgeberin, {rechteinhaber} = deren Name) und beitrag (Übersetzung oder Bearbeitung einer Vorlage von
+   Vivodepot, © Vivodepot GmbH und Beitragende). Probe tests/vorlagen-hinweis.test.js. */
+const VORLAGEN_HINWEIS = Object.freeze({ kennung: "LicenseRef-Vivodepot-Vorlagen", fassung: "v1.0.1075", gesamt: Object.freeze({ de: "Vorlagen und ihre Texte: © Vivodepot GmbH, soweit ihr Wortlaut von Vivodepot GmbH stammt. Jede Person darf sie für ihre eigenen Unterlagen nutzen, ausfüllen und ausdrucken, sie ausgefüllt weitergeben und sie anderen Personen für deren eigene Unterlagen weitergeben, ohne weitere Kosten, unbefristet und unwiderruflich. Vorlagen, die beim Erhalt nur mit Vivodepot Pro erhältlich waren, dürfen anderen nur ausgefüllt weitergegeben werden. Jede andere Nutzung, etwa die Übernahme in ein eigenes Produkt oder Angebot, ist nur mit Zustimmung von Vivodepot GmbH erlaubt. Amtlicher Wortlaut und Vorlagen anderer Herausgeber tragen ihre eigene Angabe. Was vor Fassung v1.0.1075 unter der EUPL-1.2 veröffentlicht oder ausgeliefert wurde, bleibt unter der EUPL-1.2.", en: "Templates and their texts: © Vivodepot GmbH, insofar as their wording originates from Vivodepot GmbH. Anyone may use, fill in and print them for their own records, share them once filled in, and pass them on to others for those others' own records, at no further charge, with no time limit and irrevocably. Templates that were available only with Vivodepot Pro when received may only be passed on to others once filled in. Any other use, such as including them in your own product or service, requires the consent of Vivodepot GmbH. Official wording and templates from other publishers carry their own notice. Anything published or shipped under the EUPL-1.2 before version v1.0.1075 remains under the EUPL-1.2." }), einzeln: Object.freeze({ de: "Diese Vorlage und ihre Texte: © {rechteinhaber}, soweit ihr Wortlaut von {rechteinhaber} stammt; amtlicher Wortlaut trägt seine eigene Angabe. Jede Person darf sie für ihre eigenen Unterlagen nutzen, ausfüllen und ausdrucken, sie ausgefüllt weitergeben und sie anderen Personen für deren eigene Unterlagen weitergeben, ohne weitere Kosten, unbefristet und unwiderruflich. {rechteinhaber} erlaubt der Vivodepot GmbH, sie unverändert zu prüfen, zu signieren und in ihren Anwendungen weiterzugeben. Jede andere Nutzung ist nur mit Zustimmung von {rechteinhaber} erlaubt.", en: "This template and its texts: © {rechteinhaber}, insofar as their wording originates from {rechteinhaber}; official wording carries its own notice. Anyone may use, fill in and print it for their own records, share it once filled in, and pass it on to others for those others' own records, at no further charge, with no time limit and irrevocably. {rechteinhaber} permits Vivodepot GmbH to check, sign and distribute it unchanged in its applications. Any other use requires the consent of {rechteinhaber}." }), beitrag: Object.freeze({ de: "Diese Vorlage und ihre Texte: © Vivodepot GmbH und Beitragende, soweit ihr Wortlaut von Vivodepot GmbH oder den Beitragenden stammt. Jede Person darf sie für ihre eigenen Unterlagen nutzen, ausfüllen und ausdrucken, sie ausgefüllt weitergeben und sie anderen Personen für deren eigene Unterlagen weitergeben, ohne weitere Kosten, unbefristet und unwiderruflich. Vorlagen, die beim Erhalt nur mit Vivodepot Pro erhältlich waren, dürfen anderen nur ausgefüllt weitergegeben werden. Jede andere Nutzung, etwa die Übernahme in ein eigenes Produkt oder Angebot, ist nur mit Zustimmung von Vivodepot GmbH erlaubt. Amtlicher Wortlaut und Vorlagen anderer Herausgeber tragen ihre eigene Angabe.", en: "This template and its texts: © Vivodepot GmbH and contributors, insofar as their wording originates from Vivodepot GmbH or the contributors. Anyone may use, fill in and print it for their own records, share it once filled in, and pass it on to others for those others' own records, at no further charge, with no time limit and irrevocably. Templates that were available only with Vivodepot Pro when received may only be passed on to others once filled in. Any other use, such as including it in your own product or service, requires the consent of Vivodepot GmbH. Official wording and templates from other publishers carry their own notice." }) });
 /* VORLAGEN-HINWEIS:END */
 // Die Datenschutzerklärung (26.09.2026): je Sprache ein Ziel; die Webseite wählt die Sprache über ?lang. Fehlt einer
 // Sprache die eigene Seite, zeigt sie auf die deutsche und sagt das im Linktext (tests/datenschutz-link.test.js).
@@ -5479,6 +5480,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:351a0cd1b905059035b5dd9bd6db8b1501fc8516af07b75da771a0c34f1e5353",
   "sha256:3595cbe53151f7f3ebb618d51621f8478d3fc4e16381e8a77195d5f7dddb0201",
   "sha256:35bb24ef2f3d1bb8e9e63103667809d466c477069b0d8f6d0d0942b5fdd7df0e",
+  "sha256:35effa35931b51b43d4df597f2748b3da61bfca631567cdb14f2400572e37cab",
   "sha256:377192d60e36cb9e588650306ac76c140c851491778fe90d1775a9b8abdf2f6e",
   "sha256:3960dffa66540a22223438375f128b4ded55d80f929ece1b0b2c8a3481260f60",
   "sha256:397a6120f3bf79d74c6130ce12d9d76c29aaf6e6b0b447cc1f631e67a0d6d6d9",
@@ -5705,6 +5707,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:b8bec4ed765502cd39cc6b9fc0fd03291757f49ffdba81bf14c5e7f0f0727075",
   "sha256:b8d259496e04bd628e49025a595a3d6ae8ab6508b7935b27acba7cfde8144205",
   "sha256:b943bf9d65b5ca636486ef7ad7fe18955defd34c4ccdc3979087bceda82daa4f",
+  "sha256:ba519b89375f4a9c27cb4462df186cd405b4992bc5f36ea58ccf94d0423da8ff",
   "sha256:baa7cf789d7d6dc3fc09dd7728181176a890ff3dcf4c392a6a3479c6fe02044a",
   "sha256:bb30e5b39b8ab5c879a5c8809f9df0110e42806469e7b9caf80287cefa2fc052",
   "sha256:bdf413b1d19f5914cf38849bb2bd736d27ffac7b34758ed24eda32b5f351c641",
@@ -5721,6 +5724,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:c65b1e49717830345ebc6f4d865e4e498e430cb2640b57093a5f9914626c4998",
   "sha256:c7480022eeaa10f9a0c9bfaa19d81132a8c7665f57759d858892027a859b5aed",
   "sha256:c7dd77dec5ba8bbd0eb0c9763c98b004976712e793ea7b64451a6b1ec6342c97",
+  "sha256:c8a98902a1bd73632da3b73cf7fd19ac000db0e5cc170a17b37d42fc890e8ee8",
   "sha256:c9a008c4699827452c1c5e395c0b38efd8db44bdc0657ea9283ec1493eb03baa",
   "sha256:c9cec5ef5844c6434399c4699fdac97c7c41501a692920f80f5092de20dbf454",
   "sha256:c9d458745015a6d58f8c214940c91d21ed3aae00c2602689989e9e9d52ae3bd0",
@@ -5753,6 +5757,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:d9fb94d3337cf033dee1b1076d0a700b690f9ac898e72b3e04970a19dd001ea6",
   "sha256:da32ed8bb6afc5de4b3062fb8af6b4793625f5c30a30c8c3ee511879e899ebb9",
   "sha256:da483de9dcd87dca1d27181a1a8b75f26227346ce5cceaa8ae18fbd2c195f075",
+  "sha256:db5ea552ca26493a011ae252d905da736f8d98f609423269410efb47c3735058",
   "sha256:dc9dc446122be2193915866cbacf8c4d4b7aaa0d395a316275d7a6a54c1fff94",
   "sha256:dce646d0f3488d9274c798f9134b19508381e514bd4a0d36562a87d07c35e82c",
   "sha256:dd820a763618b777daf6cfe5abf2d2386fb4c528e990051282a386c6be9d6927",
@@ -5793,6 +5798,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:f6a8ae9343bb5b5ef1415ada21f7bc69b74cc8fa9ebac433de485a4e83359763",
   "sha256:f83a315b153b8486359fbc28d0180ada8971e0404fe2f03e54d9b87b28c0e5ee",
   "sha256:f8423d7ca43890bb39f40ba7dad2a172810a9d459f6cd3b1bc63308439af2526",
+  "sha256:fa0be864527a2abd3967bd1c123f0a4fde2b2d1b04c23ee8b1c4904ebca5f980",
   "sha256:fa2bd114de70a9963df8d8d22d9610312149b456364ae1b6aa77afbe4bbd992c",
   "sha256:fa81c3bd662e0a0536ff86a383fc6957980b74525af7fe041d704b891d2f9912",
   "sha256:fb089f89bbc7331406026f4e20f601848b21510d0b6fcc3df413c17c452585ee",

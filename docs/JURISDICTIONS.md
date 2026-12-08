@@ -66,8 +66,7 @@ content.
 2. **Language:** translate `tools/textsatz-en-modul.json` into your language as a `textsatz`
    module. Texts carrying a legal assurance stay in the product's wording unless an auditor signs
    your translation ([modules/textsatz.md](modules/textsatz.md)).
-3. **Using them:** a signed module is listed as verified, an unsigned one as unsigned. Adding
-   modules through the interface is switched off at the moment; see
+3. **Using them:** only signed modules are taken in; see
    [modules/README.md](modules/README.md#3--take-in).
 4. **A product of your own:** `node tools/vier-produkte-erzeugen.js` builds the products from
    the framework and the modules listed in `tools/lib/vier-produkte.js` (from this repository

@@ -13,11 +13,11 @@ const { spawnSync } = require('node:child_process');
 const REPO = path.join(__dirname, '..');
 const PL = path.join(REPO, 'tools', 'mit-zeitgrenze.pl');
 
-function lauf(grenze, befehl, env = {}) {
+function lauf(grenze, befehl, env = {}, pl = PL) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'zeitgrenze-dauer-'));
   try {
     const datei = path.join(d, 'dauer.ndjson');
-    const r = spawnSync('perl', [PL, String(grenze), '--', ...befehl], { encoding: 'utf8',
+    const r = spawnSync('perl', [pl, String(grenze), '--', ...befehl], { encoding: 'utf8',
       env: { ...process.env, VD_ZEITGRENZE_DAUER_DATEI: datei, VD_ZEITGRENZE_PROTOKOLL_DIR: d, ...env } });
     const zeilen = fs.existsSync(datei) ? fs.readFileSync(datei, 'utf8').trim().split('\n').map((z) => JSON.parse(z)) : [];
     return { r, zeilen };
@@ -97,4 +97,36 @@ test('[Dauer·Last·Linux·Rot-Beweis] ohne sysctl und ohne lesbare loadavg blei
   const { r, zeilen } = lauf(10, ['true'], { VD_ZEITGRENZE_OHNE_SYSCTL: '1', VD_ZEITGRENZE_LOADAVG: path.join(os.tmpdir(), 'gibt-es-nicht-' + process.pid) });
   assert.strictEqual(r.status, 0);
   assert.strictEqual(zeilen[0].last_start, null);
+});
+
+/* DEZIMALKOMMA (07.12.2026): Auf dem zweiten Air gibt sysctl die Last mit Komma aus („{ 1,32 3,00 3,85 }“); last_start blieb null, und
+   [Dauer·Last und Belegung] fiel dort (Diagnose-Lauf 47802544672). Ein nachgebautes sysctl vorne im PATH stellt das nach. */
+function kommaSysctl(nurOhneC) {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'zeitgrenze-sysctl-'));
+  const aus = nurOhneC ? 'if [ "$LC_ALL" = C ]; then echo "{ 1.32 3.00 3.85 }"; else echo "{ 1,32 3,00 3,85 }"; fi' : 'echo "{ 1,32 3,00 3,85 }"';
+  fs.writeFileSync(path.join(bin, 'sysctl'), '#!/bin/sh\n' + aus + '\n', { mode: 0o755 });
+  return bin;
+}
+test('[Dauer·Last·Komma] eine Last mit Dezimalkomma wird gelesen; sysctl läuft mit LC_ALL=C', () => {
+  for (const nurOhneC of [false, true]) {
+    const bin = kommaSysctl(nurOhneC);
+    try {
+      const { r, zeilen } = lauf(10, ['true'], { PATH: bin + ':' + process.env.PATH, LC_ALL: 'de_DE.UTF-8' });
+      assert.strictEqual(r.status, 0, r.stderr);
+      assert.strictEqual(zeilen[0].last_start, 1.32, (nurOhneC ? 'LC_ALL=C' : 'Komma') + ': ' + JSON.stringify(zeilen[0]));
+    } finally { fs.rmSync(bin, { recursive: true, force: true }); }
+  }
+});
+
+test('[Dauer·Last·Komma·Rot-Beweis] die Fassung vor dem 07.12. liest die Komma-Last als null', () => {
+  const neu = fs.readFileSync(PL, 'utf8');
+  const alt = neu.replace('`LC_ALL=C sysctl -n vm.loadavg 2>/dev/null`', '`sysctl -n vm.loadavg 2>/dev/null`').replace(/^ *\$la =~ s\/\(\[0-9\]\),\(\[0-9\]\)\/\$1\.\$2\/g;\n/m, '');
+  assert.notStrictEqual(alt, neu, 'die alte Fassung ist nachgebaut');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'zeitgrenze-alt-'));
+  const bin = kommaSysctl(false);
+  try {
+    const altPl = path.join(d, 'mit-zeitgrenze.pl'); fs.writeFileSync(altPl, alt);
+    const { zeilen } = lauf(10, ['true'], { PATH: bin + ':' + process.env.PATH, VD_ZEITGRENZE_LOADAVG: path.join(d, 'gibt-es-nicht') }, altPl);
+    assert.strictEqual(zeilen[0].last_start, null);
+  } finally { fs.rmSync(d, { recursive: true, force: true }); fs.rmSync(bin, { recursive: true, force: true }); }
 });

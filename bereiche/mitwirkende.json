@@ -1,0 +1,4 @@
+{
+  "hinweis": "Beiträge außerhalb des Feldregisters (etwa ein Sprachmodul oder eine Vorlage), deren Urheberin oder Urheber der Nennung zugestimmt hat. Je Beitrag: art, gegenstand, fassung, name, optional orcid oder ror, nennungAm (Tag der Zustimmung, JJJJ-MM-TT). Kontaktadressen stehen nie hier. Zuordnungen im Feldregister stehen nicht hier, sondern in bereiche/bezuege.json (vorgeschlagenVon, nennungAm). Der Bau des Feldregisters führt beides in mitwirkende.json an der Wurzel des Registers zusammen.",
+  "beitraege": []
+}
