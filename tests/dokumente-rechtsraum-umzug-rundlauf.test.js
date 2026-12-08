@@ -94,8 +94,9 @@ test('[U2-ADR-505·Rundlauf] .rechtsraumKatalog: alter Bündel-Inhalt === Inhalt
   }
   /* R1 (U2-ADR-504 § 3, Punkt 2): der Rechtsraum-Satz im Dokument-Fuß kommt aus dem Modul. Am Typ trägt ihn GENAU
      `ki-verfuegung` (`hinweise`, Anlage zu einem Testament); herausgenommen wird genau dieses Feld an genau diesem Typ —
-     ein `hinweise` an einem weiteren Typ bleibt ein Befund. */
-  const MIT_HINWEISEN = ['ki-verfuegung'];
+     ein `hinweise` an einem weiteren Typ bleibt ein Befund. Seit 03.12.2026 steht der Satz im Textsatz-Modul des Rechtsraums
+     (`rechtsraum:DE/typ/ki-verfuegung.hinweis.fuss`); kein Typ trägt mehr `hinweise`. */
+  const MIT_HINWEISEN = [];
   assert.deepEqual(Object.keys(deModul.typen).filter((t) => deModul.typen[t].hinweise).sort(), MIT_HINWEISEN);
   /* U2-ADR-507 (Nachtrag 29.10.2026): jeder Typ trägt das Feld `bauplan`; im veröffentlichten Modul ist es null, die Schritte setzt
      der Produktbau aus der Bauplan-Ergänzung ein (verglichen in der Probe zu `.dokumente` unten). Herausgenommen wird genau ein

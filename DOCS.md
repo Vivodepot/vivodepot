@@ -4,7 +4,7 @@
 eine Handänderung geht beim nächsten Lauf verloren. Der Architektur-/Migrationsabschnitt unten
 kommt unverändert aus einem Rahmentext, der mit dem Erzeuger gepflegt wird.
 
-Erzeugt aus der veröffentlichten Fassung v1078.
+Erzeugt aus der veröffentlichten Fassung v1079.
 
 ---
 
@@ -84,11 +84,11 @@ Vorlage darin wie in der App.
 
 ## Zahlen
 
-- E2E: 1220 (gezählt, nicht ausgeführt) · Wächter-Register: 166
-- Schema-Version: 109 · SCHALEN_STAND: v1078 · Build-Version: v1.0
+- E2E: 1221 (gezählt, nicht ausgeführt) · Wächter-Register: 166
+- Schema-Version: 109 · SCHALEN_STAND: v1079 · Build-Version: v1.0
 - ADR-Register: 463 Einträge
 
-Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-06, Fassung v1078. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
+Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-07, Fassung v1079. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
 
 ---
 
@@ -154,8 +154,8 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-06, Fassung v1078. Diese Zahlen v
 - `docs/lokales-modell-modul/` — 1 Datei(en)
 - `docs/modules/` — 18 Datei(en), auch in Unterordnern, siehe [`docs/modules/README.md`](docs/modules/README.md)
 - `docs/pruefregeln/` — 6 Datei(en)
-- `docs/rechtsraum-modul/` — 1 Datei(en)
-- `docs/release-notes/` — 7 Datei(en)
+- `docs/rechtsraum-modul/` — 2 Datei(en)
+- `docs/release-notes/` — 8 Datei(en)
 - `docs/screenshots/` — 3 Datei(en)
 - `docs/security/` — 1 Datei(en)
 - `docs/situation-modul/` — 1 Datei(en)

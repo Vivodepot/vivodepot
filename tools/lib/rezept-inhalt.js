@@ -88,6 +88,8 @@ const MODULARTEN = Object.freeze({
   // U2-ADR-507 (Nachtrag 29.10.2026): die Bauplan-Ergänzung geht im Rechtsraum-Modul auf, der KI-Korpus ist Wortlaut eines Dokuments,
   // dessen Namen das Dokumentmodul trägt — beide tragen nichts bei.
   rechtsraumBauplan: null, kiKorpus: null,
+  // Rechtsraum-Textsatz (03.12.2026): die Texte eines Rechtsraums in einer Sprache; sie gehören zum Rechtsraum-Modul und tragen nichts bei.
+  rechtsraumTextsatz: null,
   // Prüfmodul (02.12.2026): die Regeln, gegen die der Kern ein Dokument prüft (Art fhir-struktur@1); Werkzeug, kein Inhalt der Person.
   pruefmodul: null,
 });

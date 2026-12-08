@@ -166,7 +166,7 @@ test('[Produkt-Konfektionieren] konfektionieren() legt NUR vivodepot.html ab, Vo
       ziel, slug: 'privat-de', modulauswahl: [],
       vorDepotKonfigurationInhaltFn: (liste) => 'window.__vorDepotKonfiguration = ' + JSON.stringify(liste) + ';\n',
     });
-    assert.deepEqual(fs.readdirSync(r.ordner), PRODUKT_DATEISATZ,
+    assert.deepEqual(fs.readdirSync(r.ordner), ['vivodepot.html'],
       'der Ordner darf NUR ' + PRODUKT_DATEISATZ.join(', ') + ' enthalten — kein index.html/sw.js/manifest.webmanifest/vorabkonfiguration.js mehr');
     assert.deepEqual(gebackeneVorDepotKonfiguration(r.ordner), []);
     assert.equal(r.anzahlModule, 0);

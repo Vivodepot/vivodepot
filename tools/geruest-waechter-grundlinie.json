@@ -92,6 +92,11 @@
    "marker": true
   },
   {
+   "name": "AB_WERK_RECHTSRAUM_TEXTSATZ",
+   "bytes": 54,
+   "marker": true
+  },
+  {
    "name": "AB_WERK_SHOWCASE",
    "bytes": 30,
    "marker": true
@@ -134,7 +139,7 @@
  ],
  "eimer": {
   "struktur": {
-   "bytes": 383276
+   "bytes": 385129
   },
   "satz": {
    "bytes": 26473
@@ -185,6 +190,15 @@
     "scriptId": "pdfjs_VivodepotInline"
    },
    "bytes": 467917
+  },
+  {
+   "name": "noble-post-quantum",
+   "herkunft": "@noble/post-quantum 0.7.1 (Paul Miller, MIT) mit @noble/hashes 2.4.0 und @noble/curves 2.4.0, die Module ab package/ml-dsa.js aus den npm-Tarballs (sha512 des Registry-Eintrags geprüft), zusammengefügt mit tools/noble-pq-einbetten.js: nur Import- und Exportzeilen ersetzt, sonst Byte für Byte. Nach außen geht nur verify von ML-DSA-65 (globalThis.vdNobleMlDsa65, eingefroren). SHA-256 der Rohdateien und des eingebetteten Teils in THIRD_PARTY_LICENSES, Prüfung: node tools/third-party-hashes-pruefen.js und node tools/noble-pq-einbetten.js --noble <ordner> --pruefen. Konsument: _mlDsaVerifizieren, die ML-DSA-Hälfte der doppelten Signatur (U2-ADR-486, A3). Eintrag mit Wort 05.12.2026.",
+   "version": "0.7.1",
+   "erkennung": {
+    "scriptId": "noble_mldsa65_VivodepotInline"
+   },
+   "bytes": 5840
   }
  ],
  "technischeWoerter": [
@@ -5121,6 +5135,72 @@
    "auf": 383276,
    "daneben": {},
    "grund": "Befund LOGIKMODUL-ZIELBEREICH-PROTOTYP: _datenSchluesselErlaubt und die Wand in Katalogfrage, Settern und Modulprüfung",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 383276,
+   "auf": 384302,
+   "daneben": {},
+   "grund": "Feldregister: IPS 2.0.1 als Entsprechung (21 Zeilen in FHIR_IPS_MAPPING) und eng/weit nach SKOS",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 384302,
+   "auf": 384326,
+   "daneben": {},
+   "grund": "Feldregister: EPS-Ballot als nicht fest, sechs Zeilen exakt zu naeherung, Hinweis im Kommentar",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 383276,
+   "auf": 383725,
+   "daneben": {},
+   "grund": "Prüfregel doppelte Signatur (U2-ADR-486, A3): Ablehnungsgründe doppel-*, JWK-Felder AKP/ML-DSA-65 und Paar-Felder in _jwsJsonLesen, _mlDsaVerifizieren und verifiziereDoppelsignatur",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 383276,
+   "auf": 383288,
+   "daneben": {},
+   "grund": "Riegel gegen Prototyp-Namen an den Kennungsformen und im Zerfall-Leser (Befunde BEREICH-ID-PROTOTYPNAME, SITUATION-ID-PROTOTYPNAME, ZERFALL-BEREICH-PROTOTYP)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 383276,
+   "auf": 383532,
+   "daneben": {},
+   "grund": "Rechtsraum ohne Sprachfelder (03.12.2026): Andockpunkt der Textsatz-Module je Rechtsraum und Sprache, Ergänzen und Lesen ihrer Texte im Kern",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 385043,
+   "auf": 385129,
+   "daneben": {},
+   "grund": "Befund NEUES-PASSWORT-OHNE-RIEGEL: _neuesPasswortPflicht mit einem Fehlercode je Stelle (Anlegen, Sub, Code, Hülle)",
    "laengste": {
     "einzel": 0,
     "lauf": 64

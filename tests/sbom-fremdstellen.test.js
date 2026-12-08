@@ -80,7 +80,7 @@ test('[SBOM·Fremdstellen·Rot-Beweis] ohne Terminologie-Block oder mit leerer W
 const TPL_EINTRAG = Object.freeze({
   jspdf: /^\d+\) jsPDF /m, 'qrcode-generator': /^\d+\) qrcode-generator /m,
   'font-inter': /^\d+\) Inter \(Schriftfamilie\) —/m, 'font-inter-pdf': /^\d+\) Inter \(Schriftfamilie, PDF-Einbettung\)/m,
-  'noble-ed25519': /^\d+\) noble-ed25519/m, 'lucide-icons': /^\d+\) Lucide-Icons/m, 'farbprofil-srgb2014': /^\d+\) sRGB-Farbprofil sRGB2014\.icc/m,
+  'noble-ed25519': /^\d+\) noble-ed25519/m, 'noble-post-quantum': /^\d+\) @noble\/post-quantum/m, 'lucide-icons': /^\d+\) Lucide-Icons/m, 'farbprofil-srgb2014': /^\d+\) sRGB-Farbprofil sRGB2014\.icc/m,
   'zxing-library': /^\d+\) @zxing\/library/m, 'pdfjs-dist': /^\d+\) pdf\.js \(pdfjs-dist\)/m,
   'wortliste-de-dys2p': /^ {2}• Deutsch: dys2p/m, 'wortliste-en-eff': /^ {2}• Englisch: EFF Short Wordlist/m,
   'code-liste-atc': /^ {2}• ATC \(systemId=atc\)/m, 'code-liste-icd10gm': /^ {2}• ICD-10-GM \(systemId=icd10\)/m,

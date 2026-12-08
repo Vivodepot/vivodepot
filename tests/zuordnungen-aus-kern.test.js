@@ -145,3 +145,45 @@ test('(4) jede veröffentlichte Zuordnung des Bestands hat ein IRI-Ziel', () => 
   assert.ok(veroeffentlicht.size >= 8 && zeilen.length > 200, 'Positivkontrolle');
   for (const z of zeilen) assert.match(I.zielIri(z, st), I.IST_IRI, z.kennung + ' → ' + z.datensatz);
 });
+
+/* (4) Richtung von eng und weit (Befund ENG-WEIT-SKOS-RICHTUNG, 06.12.2026). Der Grad liest wie der SKOS-Bezug, den das Register
+   daraus schreibt (tools/lib/feldregister-adressen.js, SKOS_BEZUG): vom Depotfeld zum Ziel. weit = broadMatch, das Ziel ist weiter
+   (das Feld ist ein Teil davon); eng = narrowMatch, das Ziel ist enger. Bis 06.12. trugen die Kerntabellen die umgekehrte Lesart.
+   Je Tabelle mit eng/weit ein Paar Teil/Ganzes aus dem echten Kern, dazu eine Gegenprobe (Ziel enger), im Kern und in
+   bereiche/bezuege.json. Rot-Beweis: derselbe Abgleich an den Graden des alten Stands (eng und weit vertauscht) meldet jedes Paar. */
+const RICHTUNG_PAARE = Object.freeze([
+  { tabelle: 'FHIR_IPS_MAPPING', feld: 'houseNumber', kennung: 'identity.houseNumber', datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.address.line', bezug: 'skos:broadMatch' },
+  { tabelle: 'FHIR_IPS_MAPPING', feld: 'secondLastName', kennung: 'identity.secondLastName', datensatz: 'fhir-ips', ziel: 'PatientUvIps#Patient.name.family', bezug: 'skos:broadMatch' },
+  { tabelle: 'VCARD_MAPPING', feld: 'houseNumber', kennung: 'identity.houseNumber', datensatz: 'vcard-4', ziel: 'ADR', bezug: 'skos:broadMatch' },
+  { tabelle: 'VC_IDENTITAET_MAPPING', feld: 'nationality', kennung: 'identity.nationality', datensatz: 'pid-eudi-wallet', ziel: 'nationalities', bezug: 'skos:broadMatch' },
+  { tabelle: 'VC_IDENTITAET_MAPPING', feld: 'telephone', kennung: 'identity.telephone', datensatz: 'pid-eudi-wallet', ziel: 'phone_number', bezug: 'skos:narrowMatch' },
+  { tabelle: 'XOEV_VERWALTUNG_MAPPING', feld: 'protonMailEncryptedEmail', kennung: 'administration.protonMailEncryptedEmail', datensatz: 'fim-baukasten', ziel: 'F00000000071', bezug: 'skos:broadMatch' },
+]);
+
+function richtungAbgleich(V, grad = (g) => g) {
+  const A = require('../tools/lib/feldregister-adressen.js');
+  const fehler = [];
+  for (const p of RICHTUNG_PAARE) {
+    const zeile = (V[p.tabelle] || []).find((z) => z.feld === p.feld && (z.register || []).some((r) => r.ziel === p.ziel));
+    if (!zeile) { fehler.push(p.tabelle + ' ' + p.feld + ': Zeile fehlt'); continue; }
+    const r = zeile.register.find((x) => x.ziel === p.ziel && (!x.datensatz || x.datensatz === p.datensatz));
+    if (!r) { fehler.push(p.tabelle + ' ' + p.feld + ' → ' + p.datensatz + ': Eintrag fehlt'); continue; }
+    if (A.SKOS_BEZUG[grad(r.grad)] !== p.bezug) fehler.push(p.tabelle + ' ' + p.feld + ' → ' + p.ziel + ': ' + A.SKOS_BEZUG[grad(r.grad)] + ' statt ' + p.bezug);
+  }
+  return fehler;
+}
+
+test('(4) eng und weit lesen wie SKOS vom Depotfeld zum Ziel: Teil → Ganzes ist weit (broadMatch), im Kern und im Register', () => {
+  const { V } = require('./load-kern.js').ladeKern();
+  const A = require('../tools/lib/feldregister-adressen.js');
+  assert.deepStrictEqual(richtungAbgleich(V), []);
+  const zeilen = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'bereiche', 'bezuege.json'), 'utf8')).zeilen;
+  for (const p of RICHTUNG_PAARE) {
+    const z = zeilen.find((x) => x.kennung === p.kennung && x.datensatz === p.datensatz && (x.ziel === p.ziel || x.ziel.endsWith('#' + p.ziel) || x.ziel.endsWith('/' + p.ziel)));
+    assert.ok(z, 'Registerzeile: ' + p.kennung + ' → ' + p.datensatz + ' ' + p.ziel);
+    assert.strictEqual(A.SKOS_BEZUG[z.grad], p.bezug, p.kennung + ' → ' + z.ziel);
+  }
+  // Rot-Beweis: der alte Stand (eng und weit vertauscht) fällt bei jedem Paar durch.
+  const alt = richtungAbgleich(V, (g) => ({ eng: 'weit', weit: 'eng' }[g] || g));
+  assert.strictEqual(alt.length, RICHTUNG_PAARE.length, alt.join(' | '));
+});

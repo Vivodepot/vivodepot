@@ -33,7 +33,7 @@ const NETZ_MUSTER = [/\bfetch\s*\(/, /\bXMLHttpRequest\b/, /\bWebSocket\b/, /nav
 /* Ausnahmeliste (entschieden 06.11.2026): je Eintrag Fassung laut SBOM und SHA-256 des Skriptinhalts. Eine
    Ausnahme gilt nur für genau diesen Inhalt; ein anderer Inhalt fällt unter das Netz-Code-Verbot, und die Prüfung „jede
    Ausnahme trifft einen Block“ wird rot. Deckel: höchstens so viele Einträge, er sinkt nur (Register gegenlesung-zaehler). */
-const FREMD_DECKEL = 4;
+const FREMD_DECKEL = 5;
 // Die Liste selbst steht seit 17.11.2026 in tools/lib/fremdbibliotheken.js (eine Quelle auch für ohneFremdbloecke der Kern-Scanner).
 const { FREMDBIBLIOTHEKEN, fremdbibliothek } = require('../tools/lib/fremdbibliotheken.js');
 function netzwegPruefen(html, gesehen) {
@@ -190,7 +190,8 @@ test('[CSP·Bauwege] jeder Weg, der Blöcke einsetzt, ruft das Nachziehen auf �
   };
   for (const [datei, muster] of Object.entries(STELLEN)) assert.match(lies(datei), muster, datei);
   const k = lies('tools/produkt-konfektionieren.js');
-  assert.equal((k.match(/cspNachBau\(/g) || []).length, 2, 'konfektionieren: das Produkt und die Sub-Depot-Palette');
+  assert.equal((k.match(/cspNachBau\(/g) || []).length, 3, 'konfektionieren: das Produkt, die Lese-App des Rezepts (eigenes Erzeugnis) und die Sub-Depot-Palette');
+  assert.match(k, /cspNachBau\(leseTextErzeugen\(/, 'konfektionieren: die Lese-App des Rezepts zieht ihre Hashes nach');
   assert.match(k, /cspNeutral\(ergebnis\)/, 'der Gerüst-Vergleich verwischt die Hashes');
 });
 

@@ -113,6 +113,10 @@ test('[Feld-Hinweis·Rot-Beweis] der Kern vor dem Helfer (a8243ba7e) hat unverkn
     // Konstante nie, am Befund ändert die leere Region nichts.
     const PRUEF_REGION = '/* AB_WERK_PRUEFMODUL_QUELLEN:BEGIN */\nconst AB_WERK_PRUEFMODUL_QUELLEN = Object.freeze([]);\n/* AB_WERK_PRUEFMODUL_QUELLEN:END */\n';
     if (!altKern.includes('/* AB_WERK_PRUEFMODUL_QUELLEN:BEGIN */')) altKern = altKern.replace('/* AB_WERK_DOKUMENTE_DE:BEGIN */', PRUEF_REGION + '/* AB_WERK_DOKUMENTE_DE:BEGIN */');
+    // Ebenso die Region der Rechtsraum-Texte (04.12.2026): das heutige Rezept backt die Texte je Rechtsraum und Sprache; der alte
+    // Kern liest die Konstante nie, am Befund ändert die leere Region nichts.
+    const RR_TEXT_REGION = '/* AB_WERK_RECHTSRAUM_TEXTSATZ:BEGIN */\nconst AB_WERK_RECHTSRAUM_TEXTSATZ = Object.freeze([]);\n/* AB_WERK_RECHTSRAUM_TEXTSATZ:END */\n';
+    if (!altKern.includes('/* AB_WERK_RECHTSRAUM_TEXTSATZ:BEGIN */')) altKern = altKern.replace('/* AB_WERK_DOKUMENTE_DE:BEGIN */', RR_TEXT_REGION + '/* AB_WERK_DOKUMENTE_DE:BEGIN */');
     assert.ok(altKern.includes(ALT_WACHE), 'Vorbedingung: der alte Kern trägt _wizardOptionenAusMaterialisieren');
     altKern = altKern.replace(ALT_WACHE, NEU_WACHE);
     // Das heutige Erscheinungsbild-Modul setzt die Feldkante (--feld-kante, Bildblatt 25.11.2026), die der alte Kern noch nicht kennt.

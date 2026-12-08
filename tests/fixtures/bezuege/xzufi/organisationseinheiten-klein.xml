@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Erfundene Daten in der Struktur von XZuFi 2.2.0 (Antwort Organisationseinheit 040406). Keine echte Stelle. -->
+<xzufi:zustaendigkeiten.antwort.organisationseinheit.040406 xmlns:xzufi="http://xoev.de/schemata/xzufi/2_2_0" produktbezeichnung="Beispiel" xzufiVersion="2.2.0">
+    <xzufi:nachrichtenkopf>
+        <xzufi:nachrichtUUID>00000000-0000-4000-8000-000000000001</xzufi:nachrichtUUID>
+        <xzufi:erstelltDatumZeit>2026-01-01T00:00:00.000+01:00</xzufi:erstelltDatumZeit>
+        <xzufi:sender>Beispiel</xzufi:sender>
+    </xzufi:nachrichtenkopf>
+    <xzufi:antwort>
+        <xzufi:antwortrueckgabecode listURI="urn:xoev-de:fim:codeliste:xzufi.nachrichtantwortcode" listVersionID="1.1">
+            <code>000</code>
+        </xzufi:antwortrueckgabecode>
+        <xzufi:ergebnis>
+            <xzufi:organisationseinheit>
+                <xzufi:id schemeAgencyID="BEISPIEL" schemeAgencyName="Beispiel-Redaktion" schemeID="BEISPIEL_OID" schemeName="Beispiel ObjektID">900000002</xzufi:id>
+                <xzufi:externeOrganisationseinheitsermittlung>false</xzufi:externeOrganisationseinheitsermittlung>
+                <xzufi:uebergeordneteOrganisationseinheitID>900000001</xzufi:uebergeordneteOrganisationseinheitID>
+                <xzufi:name>
+                    <xzufi:name languageCode="en">Sample Office, Department A</xzufi:name>
+                    <xzufi:name languageCode="de-DE">Musteramt, Abteilung A &amp; B</xzufi:name>
+                </xzufi:name>
+                <xzufi:anschrift>
+                    <xzufi:typ listURI="urn:xoev-de:fim:codeliste:xzufi.anschrifttyp" listVersionID="2.0">
+                        <code>001</code>
+                    </xzufi:typ>
+                    <xzufi:strasse>Musterstraße</xzufi:strasse>
+                    <xzufi:hausnummer>1</xzufi:hausnummer>
+                    <xzufi:postleitzahl>00000</xzufi:postleitzahl>
+                    <xzufi:ort>Musterstadt</xzufi:ort>
+                    <xzufi:ortID>1</xzufi:ortID>
+                </xzufi:anschrift>
+                <xzufi:anschrift>
+                    <xzufi:typ listURI="urn:xoev-de:fim:codeliste:xzufi.anschrifttyp" listVersionID="2.0">
+                        <code>006</code>
+                    </xzufi:typ>
+                    <xzufi:strasse/>
+                    <xzufi:hausnummer/>
+                    <xzufi:postfach>00 00 01</xzufi:postfach>
+                    <xzufi:postleitzahl>00001</xzufi:postleitzahl>
+                    <xzufi:ort>Musterstadt</xzufi:ort>
+                </xzufi:anschrift>
+                <xzufi:erreichbarkeit>
+                    <xzufi:kanal listURI="urn:de:xoev:codeliste:erreichbarkeit" listVersionID="3">
+                        <code>02</code>
+                    </xzufi:kanal>
+                    <xzufi:kennung>+49 30 0000000</xzufi:kennung>
+                </xzufi:erreichbarkeit>
+                <xzufi:erreichbarkeit>
+                    <xzufi:kanal listURI="urn:de:xoev:codeliste:erreichbarkeit" listVersionID="3">
+                        <code>01</code>
+                    </xzufi:kanal>
+                    <xzufi:kennung>stelle@example.org</xzufi:kennung>
+                </xzufi:erreichbarkeit>
+                <xzufi:internetadresse languageCode="de-DE">
+                    <xzufi:uri>https://example.org/musteramt</xzufi:uri>
+                    <xzufi:titel>Internetseite des Musteramts</xzufi:titel>
+                    <xzufi:positionDarstellung>0</xzufi:positionDarstellung>
+                </xzufi:internetadresse>
+                <xzufi:internetadresse languageCode="en">
+                    <xzufi:uri>https://example.org/musteramt</xzufi:uri>
+                    <xzufi:titel>Website of the sample office</xzufi:titel>
+                    <xzufi:positionDarstellung>0</xzufi:positionDarstellung>
+                </xzufi:internetadresse>
+                <xzufi:infoOeffnungszeitenText languageCode="de-DE">&lt;p&gt;Mo–Fr 09:00 - 12:00 Uhr&lt;/p&gt;</xzufi:infoOeffnungszeitenText>
+                <xzufi:bankverbindung>
+                    <xzufi:id>nicht-die-stelle</xzufi:id>
+                </xzufi:bankverbindung>
+            </xzufi:organisationseinheit>
+            <xzufi:organisationseinheit>
+                <xzufi:id schemeAgencyID="BEISPIEL" schemeAgencyName="Beispiel-Redaktion" schemeID="BEISPIEL_OID" schemeName="Beispiel ObjektID">900000001</xzufi:id>
+                <xzufi:externeOrganisationseinheitsermittlung>false</xzufi:externeOrganisationseinheitsermittlung>
+                <xzufi:untergeordneteOrganisationseinheitID>900000002</xzufi:untergeordneteOrganisationseinheitID>
+                <xzufi:name>
+                    <xzufi:name languageCode="de-DE">Musterbehörde</xzufi:name>
+                </xzufi:name>
+                <xzufi:anschrift>
+                    <xzufi:typ listURI="urn:xoev-de:fim:codeliste:xzufi.anschrifttyp" listVersionID="2.0">
+                        <code>001</code>
+                    </xzufi:typ>
+                    <xzufi:strasse>Musterstraße</xzufi:strasse>
+                    <xzufi:hausnummer>2</xzufi:hausnummer>
+                    <xzufi:postleitzahl>00000</xzufi:postleitzahl>
+                    <xzufi:ort>Musterstadt</xzufi:ort>
+                </xzufi:anschrift>
+            </xzufi:organisationseinheit>
+            <xzufi:organisationseinheit>
+                <xzufi:id schemeAgencyID="BEISPIEL" schemeAgencyName="Beispiel-Redaktion" schemeID="BEISPIEL_OID" schemeName="Beispiel ObjektID">900000003</xzufi:id>
+                <xzufi:externeOrganisationseinheitsermittlung>false</xzufi:externeOrganisationseinheitsermittlung>
+                <xzufi:uebergeordneteOrganisationseinheitID>900000001</xzufi:uebergeordneteOrganisationseinheitID>
+                <xzufi:name>
+                    <xzufi:name languageCode="de-DE"></xzufi:name>
+                </xzufi:name>
+                <xzufi:erreichbarkeit>
+                    <xzufi:kanal listURI="urn:de:xoev:codeliste:erreichbarkeit" listVersionID="3">
+                        <code>02</code>
+                    </xzufi:kanal>
+                    <xzufi:kennung>+49 30 0000000</xzufi:kennung>
+                </xzufi:erreichbarkeit>
+            </xzufi:organisationseinheit>
+        </xzufi:ergebnis>
+    </xzufi:antwort>
+</xzufi:zustaendigkeiten.antwort.organisationseinheit.040406>

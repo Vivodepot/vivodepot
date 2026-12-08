@@ -21,6 +21,11 @@ const FREMDBIBLIOTHEKEN = Object.freeze([
   { name: 'pdfjs-dist', fassung: '4.10.38', pruefsumme: '76da854e9dca3ef4ea9faa6516028911b4e6f3f453d46b00092f6aa31bc3de68',
     grund: 'fetch/XMLHttpRequest nur für Laden per Adresse; der Kern übergibt nur Bytes, connect-src none sperrt',
     trifft: (attr) => /id="pdfjs_VivodepotInline"/.test(attr) },
+  // Doppelte Signatur (U2-ADR-486, A3; Eintrag mit Wort 05.12.2026): der ML-DSA-Prüfteil von @noble/post-quantum, zusammengefügt
+  // mit tools/noble-pq-einbetten.js, in Kern, Lese-App und Studio byte-gleich. Nach außen geht nur verify.
+  { name: 'noble-post-quantum', fassung: '0.7.1', pruefsumme: 'c74eaf1cd33776b40aba85f62104238685735fe5d714c0d96d6915962e549927',
+    grund: 'kein Netz-Code gefunden; Bibliothek, nicht eigener Code',
+    trifft: (attr) => /id="noble_mldsa65_VivodepotInline"/.test(attr) },
 ]);
 
 const sha256 = (t) => crypto.createHash('sha256').update(t).digest('hex');

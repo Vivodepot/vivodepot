@@ -119,9 +119,10 @@ test('[T5] Sub-Depot: NFC-versiegelt+NFD-entsiegelt oeffnet; Legacy-NFD-Sub+NFD 
 test('[B1 Inventur] alle vier Leaf-Funktionen normalisieren; L2/L4 mit genau einem NFD-Versuch, wenn NFD != NFC', () => {
   const { src } = ladeKern();
   // Etappe 2g (U2-ADR-160): depotAnlegen traegt seither ein optionales zweites Argument
-  // (`opts.bereichssatz`) — die Norm-Zeile bleibt trotzdem die ERSTE Anweisung, ungebrancht.
-  assert.ok(/async function depotAnlegen\(password, opts\) \{\s*\n\s*password = normalizePassword\(password\);/.test(src), 'L1 normalisiert');
-  assert.ok(/async function subDepotVersiegeln\(inhalt, subPasswort\) \{\s*\n\s*subPasswort = normalizePassword\(subPasswort\);/.test(src), 'L3 normalisiert');
+  // (`opts.bereichssatz`) — die Norm-Zeile bleibt ungebrancht. Seit 07.12.2026 steht davor nur der Riegel gegen ein fehlendes oder
+  // leeres Passwort (_neuesPasswortPflicht, tests/sub-depot-passwort-pflicht.test.js); er wirft oder lässt das Passwort unverändert.
+  assert.ok(/async function depotAnlegen\(password, opts\) \{\s*\n\s*_neuesPasswortPflicht\(password, '[a-z-]+'\);[^\n]*\n\s*password = pwNeuForm\(password\);/.test(src), 'L1 normalisiert (pwNeuForm: NFC, sechs Wörter in Kanonform; tests/passwort-nfc-klasse.test.js [Passwort-NFC·pwNeuForm])');
+  assert.ok(/async function subDepotVersiegeln\(inhalt, subPasswort\) \{\s*\n\s*_neuesPasswortPflicht\(subPasswort, '[a-z-]+'\);[^\n]*\n\s*subPasswort = pwNeuForm\(subPasswort\);/.test(src), 'L3 normalisiert (pwNeuForm)');
   // L2/L4 Fallback-Guard (Entscheid 18.10.2026, Kryptografie): GENAU ein NFD-Versuch, wenn NFD != NFC — gleich, in welcher Form getippt
   // wurde. Die frühere Bedingung „nur wenn die Eingabe nicht schon NFC ist“ ist entfallen (tests/passwort-nfc-klasse.test.js).
   assert.equal((src.match(/if \(typeof \w+ !== 'string'\) throw e1;/g) || []).length, 2, 'L2+L4: nur der Typ-Guard vor dem NFD-Versuch');

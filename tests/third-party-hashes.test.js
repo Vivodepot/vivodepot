@@ -18,7 +18,7 @@ test('jede SHA-256 in THIRD_PARTY_LICENSES stimmt (inline-Blöcke, Schriftdateie
   // die Bytes von Eintrag 4 (WOFF2 vor dem Zuschnitt, nur in der Historie des Arbeits-Repos); dort wurden die vier Werte gemessen.
   assert.ok(r.geprueft.length + r.ohneHistorie.length >= 8,
     'Vorbedingung: die Prüfsummen werden gefunden (' + r.geprueft.length + ' geprüft, ' + r.ohneHistorie.length + ' ohne Historie)');
-  assert.equal(r.extern.length, 2, 'genau die zwei Wortlisten-Rohdateien sind extern');
+  assert.equal(r.extern.length, 11, 'extern sind die zwei Wortlisten-Rohdateien und die neun Rohdateien von @noble/post-quantum');
   // Welcher Ort ist das? Erkannt daran, ob der Quell-Commit von Eintrag 4 im Objektspeicher liegt — eine eigene git-Abfrage,
   // nicht das Ergebnis des Werkzeugs (sonst prüfte der Test sich selbst):
   //  · Commit da (Arbeits-Repo, voller Klon) → 0 Zeilen „ohne Historie“, Eintrag 4 wird gerechnet;
@@ -90,6 +90,28 @@ test('Rot-Beweis noble-ed25519: beide Prüfsummen hängen am eingebetteten Text 
   const b = pruefen({ text: TEXT, kern, gitShow: gitShowAusRepo }).befunde;
   assert.equal(b.filter((x) => /noble-ed25519, eingebettet/.test(x)).length, 1);
   assert.equal(b.filter((x) => /noble-ed25519, Upstream-Build/.test(x)).length, 1);
+});
+
+test('Rot-Beweis @noble/post-quantum: ein geändertes Byte im ML-DSA-Teil macht den Pin rot, je Trägerdatei (Kern, Lese-App, Studio)', () => {
+  const { NOBLE_PQ_TRAEGER } = require('../tools/third-party-hashes-pruefen.js');
+  const { ANFANG } = require('../tools/noble-pq-einbetten.js');
+  const traeger = {};
+  for (const d of NOBLE_PQ_TRAEGER) traeger[d] = fs.readFileSync(path.join(REPO, d), 'utf8');
+  assert.deepEqual(pruefen({ text: TEXT, kern: KERN, traeger, gitShow: gitShowAusRepo }).befunde, [], 'Vorbedingung: alle drei grün');
+  const zeile = (b) => b.filter((x) => /@noble\/post-quantum in /.test(x));
+  for (const d of NOBLE_PQ_TRAEGER) {
+    const text = traeger[d];
+    const stelle = text.indexOf(ANFANG) + ANFANG.length + 200;
+    assert.ok(stelle > 200, 'Vorbedingung: Markierung in ' + d);
+    const geaendert = text.slice(0, stelle) + (text[stelle] === 'a' ? 'b' : 'a') + text.slice(stelle + 1);
+    const kern = d === 'vivodepot.html' ? geaendert : KERN;
+    const b = zeile(pruefen({ text: TEXT, kern, traeger: Object.assign({}, traeger, { [d]: geaendert }), gitShow: gitShowAusRepo }).befunde);
+    assert.equal(b.length, 1, d);
+    assert.ok(b[0].includes(' in ' + d + ' hat '), b[0]);
+  }
+  // Fehlt der Block in einer Datei ganz, ist auch das rot.
+  const ohne = Object.assign({}, traeger, { 'vivodepot-studio.html': traeger['vivodepot-studio.html'].replace(ANFANG, '') });
+  assert.ok(zeile(pruefen({ text: TEXT, kern: KERN, traeger: ohne, gitShow: gitShowAusRepo }).befunde).some((x) => /vivodepot-studio\.html nicht gefunden/.test(x)));
 });
 
 test('Rot-Beweis: eine Prüfsumme ohne zuordenbaren Gegenstand ist rot', () => {

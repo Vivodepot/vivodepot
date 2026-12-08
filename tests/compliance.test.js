@@ -70,7 +70,11 @@ test('4) SBOM ist CycloneDX 1.6; jsPDF, noble-ed25519, qrcode-generator + Data-M
   assert.equal(SBOM.bomFormat, 'CycloneDX');
   assert.equal(SBOM.specVersion, '1.6');
   const libs = (SBOM.components || []).filter(c => c.type === 'library').map(c => c.name);
-  assert.deepEqual(libs.slice().sort(), ['jspdf', 'noble-ed25519', 'pdfjs-dist', 'qrcode-generator', 'zxing-library'], 'jsPDF, noble-ed25519 (v865, U2-ADR-457), pdf.js (PDF im Depot ansehen), qrcode-generator + Data-Matrix-Auszug (Medikationsplan einlesen) als eingebettete Libraries');
+  assert.deepEqual(libs.slice().sort(), ['jspdf', 'noble-ed25519', 'noble-post-quantum', 'pdfjs-dist', 'qrcode-generator', 'zxing-library'], 'jsPDF, noble-ed25519 (v865, U2-ADR-457), noble-post-quantum (ML-DSA-Prüfteil, U2-ADR-486), pdf.js (PDF im Depot ansehen), qrcode-generator + Data-Matrix-Auszug (Medikationsplan einlesen) als eingebettete Libraries');
+  const pq = SBOM.components.find(c => c.name === 'noble-post-quantum');
+  assert.equal(pq.version, '0.7.1');
+  assert.equal(pq.licenses[0].license.id, 'MIT');
+  assert.ok(pq.hashes.some(h => h.alg === 'SHA-256' && /^[0-9a-f]{64}$/.test(h.content)), 'noble-post-quantum SHA-256 gesetzt');
   const pdfjs = SBOM.components.find(c => c.name === 'pdfjs-dist');
   assert.equal(pdfjs.version, '4.10.38');
   assert.equal(pdfjs.licenses[0].license.id, 'Apache-2.0');

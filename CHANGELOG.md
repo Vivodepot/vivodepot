@@ -19,6 +19,26 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1079] – 2026-12-06
+
+### Hinzugefügt
+- Feldregister: Für Zivilstand, Geschlecht und Staatsangehörigkeit nennt das Feldregister eine nahe Entsprechung in den Codelisten der Schweizer Interoperabilitätsplattform I14Y, die das Bundesamt für Statistik betreibt. Jede Entsprechung verweist auf die versionierte Adresse der Codeliste.
+- Feldregister: Das Feldregister ordnet Angaben auch den Dokumentsteckbriefen des FIM-Portals zu. Die ersten Zuordnungen betreffen Meldebescheinigung, Personalausweis und Reisepass und sind zur fachlichen Prüfung vorgemerkt.
+- Feldregister: Das Feldregister nennt Entsprechungen zum FHIR-Leitfaden International Patient Summary (IPS) 2.0.1. Entsprechungen zur European Patient Summary 1.0.0-ballot gelten höchstens als nahe Entsprechung, weil diese Fassung noch nicht fest ist.
+- Feldregister: Die Zuordnungen gibt es zusätzlich als FHIR ConceptMap in den Fassungen R5 und R4.
+- Stellenverzeichnis: Ein neues Werkzeug baut aus Organisationseinheiten im Standard XZuFi 2.2.0 ein Stellenverzeichnis außerhalb des Kerns, maschinenlesbar als JSON und je Stelle als vCard 4.0, dazu als PDF und QR-Code. Als Herausgeber von XZuFi nennt das Feldregister die Geschäfts- und Koordinierungsstelle FIM, wie das XRepository.
+- Studio: Fragt eine Anfrage ein sensibles Feld ab, bietet das Studio neben dem Schlüsselpaar das Einmalpasswort als empfohlenen Weg an.
+- Zertifikate: Vivodepot, Lese-App und Studio können Zertifikate mit zwei Signaturen prüfen, Ed25519 und ML-DSA-65 (FIPS 204). Ein solches Zertifikat gilt nur, wenn beide Signaturen gelten. Die Prüfung greift, sobald ein Ankerpaar hinterlegt ist.
+- Lese-App: Die Lese-App wird je Rezept konfektioniert und trägt dann den Namen und die Domain des Produkts.
+
+### Geändert
+- Öffnen älterer Dateien: Module, die Fassung 1078 in eine Datei mitgeschrieben hat, erkennt Vivodepot als von Vivodepot ausgeliefert.
+- Rechtsraum: Die Texte eines Rechtsraums stehen in eigenen Textsatz-Modulen je Sprache. Eine weitere Sprache entsteht durch ein weiteres Modul.
+
+### Behoben
+- Passwort: Wer ein neues Passwort aus den sechs Wörtern mit Leerzeichen oder anderen Trennzeichen eingibt, öffnet das Depot auch dann, wenn die Wörter später in anderer Schreibung eingegeben werden, zum Beispiel klein und mit Bindestrichen statt mit Leerzeichen. Das gilt für ein neues Depot, nach dem Passwortwechsel, nach dem Wiederherstellen mit dem Code und im Sub-Depot.
+- Einlass: Vivodepot nimmt keine Module mehr an, deren Kennung wie ein eingebauter Name der Programmiersprache lautet, etwa „constructor“. Beim Laden eines Depots übernimmt Vivodepot solche Namen, etwa „__proto__“, nicht mehr als Schlüssel. Vorher konnte damit in eingebaute Objekte der Programmiersprache geschrieben werden statt ins Depot.
+
 ## [v1.0.1078] – 2026-12-05
 
 ### Hinzugefügt

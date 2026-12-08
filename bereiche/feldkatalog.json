@@ -8,208 +8,242 @@
       "bereich": "health",
       "label": "Dosierschema",
       "template": null,
-      "textSchluessel": "health.medicationOngoing/dose.label"
+      "textSchluessel": "health.medicationOngoing/dose.label",
+      "sensibel": true
     },
     {
       "kennung": "health.medicationOngoing/instruction",
       "bereich": "health",
       "label": "Hinweise",
       "template": null,
-      "textSchluessel": "health.medicationOngoing/instruction.label"
+      "textSchluessel": "health.medicationOngoing/instruction.label",
+      "sensibel": true
     },
     {
       "kennung": "health.medicationOngoing/reason",
       "bereich": "health",
       "label": "Grund",
       "template": null,
-      "textSchluessel": "health.medicationOngoing/reason.label"
+      "textSchluessel": "health.medicationOngoing/reason.label",
+      "sensibel": true
     },
     {
       "kennung": "health.medicationOngoing/note",
       "bereich": "health",
       "label": "Zusatzzeile",
       "template": null,
-      "textSchluessel": "health.medicationOngoing/note.label"
+      "textSchluessel": "health.medicationOngoing/note.label",
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.applicableSituations",
       "bereich": "advanceCare",
       "label": "Situationen",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.ownAdditionalSituation",
       "bereich": "advanceCare",
       "label": "Eigene Beschreibung der Anwendungssituation",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.lifeSustainingMeasures",
       "bereich": "advanceCare",
       "label": "Lebenserhaltende Maßnahmen",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.painAndSymptomTreatment",
       "bereich": "advanceCare",
       "label": "Schmerz- und Symptombehandlung",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.acceptsLifeShorteningFromPain",
       "bereich": "advanceCare",
       "label": "Lebensverkürzung durch Schmerzbehandlung in Kauf nehmen",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.artificialNutritionAndHydration",
       "bereich": "advanceCare",
       "label": "Künstliche Ernährung und Flüssigkeitszufuhr",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.resuscitationInDescribedSituations",
       "bereich": "advanceCare",
       "label": "Wiederbelebung in den oben beschriebenen Situationen",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.emergencyDoctorNotified",
       "bereich": "advanceCare",
       "label": "Hinweis an den Notarzt",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.resuscitationInAllCases",
       "bereich": "advanceCare",
       "label": "Wiederbelebung (alle Fälle)",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.artificialVentilation",
       "bereich": "advanceCare",
       "label": "Künstliche Beatmung",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.dialysis",
       "bereich": "advanceCare",
       "label": "Dialyse",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.antibiotics",
       "bereich": "advanceCare",
       "label": "Antibiotika",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.bloodAndBloodProducts",
       "bereich": "advanceCare",
       "label": "Blut und Blutbestandteile",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.placeOfTreatmentOrDeath",
       "bereich": "advanceCare",
       "label": "Ort der Behandlung / des Sterbens",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.supportFromThesePersons",
       "bereich": "advanceCare",
       "label": "Beistand durch folgende Personen",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.supportFromChurchOrCommunity",
       "bereich": "advanceCare",
       "label": "Beistand durch Vertreter/in folgender Kirche oder Weltanschauungsgemeinschaft",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.hospiceSupport",
       "bereich": "advanceCare",
       "label": "Hospizlicher Beistand",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.confidentialityWaiverFor",
       "bereich": "advanceCare",
       "label": "Entbindung von der Schweigepflicht gegenüber folgenden Personen",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.whoseViewMattersIfUnregulated",
       "bereich": "advanceCare",
       "label": "Maßgebliche Auffassung bei ungeregelten Situationen",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.whoseViewMattersOtherPersonName",
       "bereich": "advanceCare",
       "label": "Andere Person (Name)",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.whoseViewMattersIfDeviatingWill",
       "bereich": "advanceCare",
       "label": "Maßgebliche Auffassung bei abweichendem Willen",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.whoseViewMattersIfDeviatingOther",
       "bereich": "advanceCare",
       "label": "Andere Person (Name)",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.personalValuesOrFurtherDocuments",
       "bereich": "advanceCare",
       "label": "Wertvorstellungen / sonstige Unterlagen",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.organDonationDecision",
       "bereich": "advanceCare",
       "label": "Organspende",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.priorityIfOrganDonationConflict",
       "bereich": "advanceCare",
       "label": "Vorrang, wenn Organspende und Patientenverfügung sich widersprechen",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.waivesFurtherMedicalInformation",
       "bereich": "advanceCare",
       "label": "Verzicht auf weitere ärztliche Aufklärung",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.informationOrCounsellingReceived",
       "bereich": "advanceCare",
       "label": "Informiert bei/durch",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.counsellingBy",
       "bereich": "advanceCare",
       "label": "Beraten lassen durch",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.validityDuration",
       "bereich": "advanceCare",
       "label": "Gültigkeit",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "advanceCare.validityDurationDeadline",
       "bereich": "advanceCare",
       "label": "Dauer der Befristung",
-      "template": null
+      "template": null,
+      "sensibel": true
     },
     {
       "kennung": "people.person",

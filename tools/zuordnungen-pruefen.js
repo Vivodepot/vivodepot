@@ -21,6 +21,8 @@
                             (eine abgelehnte neben einer gültigen ist keine Dublette, sondern ein Widerspruch).
      widerspruch            dieselbe Kennung zeigt mit „exakt" auf zwei Ziele desselben Vokabulars, oder eine gültige
                             Zuordnung steht neben einer abgelehnten mit demselben Ziel.
+     nicht-fest-exakt       der Pin des Datensatzes trägt `fest: false` (nicht feste Fassung, etwa ein Ballot), die Zeile
+                            aber „exakt" — höchstens naeherung (U2-ADR-456 Punkt 4).
 
    --fassung-neu <datensatz>: wurde in der Lock-Datei eine neue Fassung eingetragen, setzt das Werkzeug jede Zeile dieses
    Datensatzes, deren Fassung nicht mehr gepinnt ist, auf `stufe: zu-pruefen` und schreibt die Tabelle zurück. Die Zeile bleibt
@@ -133,6 +135,8 @@ function pruefen({ tabelle, lock, quellOrdner = null }) {
     if (maengel.length) { befunde.push({ art: 'format', text: ort(z) + ': ' + maengel.join('; ') }); continue; }
     const q = quellen.get(z.datensatz);
     if (!q) { befunde.push({ art: 'quelle-nicht-gepinnt', text: ort(z) + ': Quelle nicht gepinnt (Datensatz fehlt in der Lock-Datei)' }); continue; }
+    /* Eine nicht feste Fassung (Pin mit fest: false, etwa ein Ballot) trägt höchstens naeherung (U2-ADR-456 Punkt 4). */
+    if (q.fest === false && gueltig(z) && z.grad === 'exakt') befunde.push({ art: 'nicht-fest-exakt', text: ort(z) + ': ' + q.datensatz + ' ' + q.fassung + ' ist nicht fest und darf höchstens naeherung sein' });
     const dateien = gepinnteDateien(z, q);
     if (!dateien.length) {
       const was = (z.vokabular !== undefined ? z.vokabular : z.ziel) + ' ' + z.fassung;

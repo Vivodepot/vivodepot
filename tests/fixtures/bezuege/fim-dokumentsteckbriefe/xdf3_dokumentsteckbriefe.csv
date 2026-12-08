@@ -1,0 +1,5 @@
+﻿ID;Version;Name;Bezeichnung;Definition;Beschreibung;Dokumentart;Abstrakt;Freigabestatus;Status gesetzt durch;Status gesetzt am;Gültig ab;Gültig bis;Veröffentlichungsdatum;Versionshinweis;Bezug;Stichwort;Relation;Hilfetext;Letzte Änderung;URL zur Detailansicht
+D99000000901;1.0.0;Beispielurkunde;Beispielurkunde;Erfunden;"Erste Zeile.
+Zweite Zeile; mit Semikolon und ""Anführung""";Urkunde;Nein;Entwurf;Beispielredaktion;2026-12-01;;;2026-12-01;;;;;;2026-12-01T00:00:00+00:00;https://fimportal.de/document-profiles/D99000000901/1.0.0
+D99000000901;1.2.0;Beispielurkunde;Beispielurkunde;Erfunden;Neuere Fassung;Urkunde;Nein;methodisch freigegeben;Beispielredaktion;2026-12-02;;;2026-12-02;;;;;;2026-12-02T00:00:00+00:00;https://fimportal.de/document-profiles/D99000000901/1.2.0
+D99000000902;1.0.0;Beispielbescheid;Beispielbescheid;Erfunden;Kurz;Bescheid;Nein;Entwurf;Beispielredaktion;2026-12-01;;;2026-12-01;;;;;;2026-12-01T00:00:00+00:00;https://fimportal.de/document-profiles/D99000000902/1.0.0

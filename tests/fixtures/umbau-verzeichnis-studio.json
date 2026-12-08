@@ -471,6 +471,21 @@
       }
     },
     {
+      "kennung": "aa-weg-einmal",
+      "art": "knopf",
+      "beschriftung": "Einmalpasswort wählen",
+      "fundort_alt": "raum-anfrage",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Veröffentlichen: Schlüssel und Signatur",
+        "weg": {
+          "alle": [
+            "#aa-weg-einmal"
+          ]
+        }
+      }
+    },
+    {
       "kennung": "aa-weiter-4",
       "art": "knopf",
       "beschriftung": "Weiter →",
@@ -2542,6 +2557,21 @@
         "weg": {
           "alle": [
             "#anf-antwort-art"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "anf-weg-einmal",
+      "art": "knopf",
+      "beschriftung": "Einmalpasswort wählen",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#anf-weg-einmal"
           ]
         }
       }

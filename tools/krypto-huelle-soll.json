@@ -164,6 +164,26 @@
    "vivodepot-lesen.html",
    "vivodepot-studio.html"
   ],
+  "_jwsJsonLesen": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_mlDsaVerifizieren": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_ankerNachEndeAusgestellt": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "verifiziereDoppelsignatur": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
   "ANKER_OHNE_KID": [
    "vivodepot.html",
    "vivodepot-lesen.html",

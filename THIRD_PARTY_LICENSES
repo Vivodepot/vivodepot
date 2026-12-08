@@ -587,6 +587,61 @@ strings:passwortWortliste.text)
    Bindung ersetzt (pdfjsWorker, vdPdfjs), und jede Datei steht in einer eigenen Funktion. Alles Übrige ist unverändert.
    Konsument: ein PDF im Depot ansehen (mappePdfSeitenZeichnen), Seiten als Bild in der Vorschau.
 
+9) @noble/post-quantum 0.7.1, ML-DSA-Prüfteil, mit @noble/hashes 2.4.0 und @noble/curves 2.4.0 — STATUS: inline
+   (ES-Modul-Block id=noble_mldsa65_VivodepotInline in vivodepot.html, vivodepot-lesen.html und vivodepot-studio.html,
+   byte-gleich; U2-ADR-486, A3)
+   Autor: Paul Miller
+   Bezug: https://github.com/paulmillr/noble-post-quantum, https://github.com/paulmillr/noble-hashes,
+          https://github.com/paulmillr/noble-curves
+   purl:  pkg:npm/%40noble/post-quantum@0.7.1, pkg:npm/%40noble/hashes@2.4.0, pkg:npm/%40noble/curves@2.4.0
+   SPDX-License-Identifier: MIT (alle drei Pakete)
+   Tarballs nur bei ihrer Integrität (Registry-Eintrag):
+     @noble/post-quantum 0.7.1 sha512-+P9981IiAnVh+rmcubozzVwrEy3XsN/tMhTnvsjV9VDaYpOnNCqWqKo2FLWxbu92YHfjGIlE5XnW175UK+ln+Q==
+     @noble/hashes 2.4.0       sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==
+     @noble/curves 2.4.0       sha512-P4/62zrgfH33CneE3Dn4WhJVA22YUU0eR51wKIan4NVRvwsA0YnPTwWGpNbpuacSujmSFLvyzpyuR30+fbq2Ew==
+   Die neun eingebetteten Dateien (Abhängigkeiten ab package/ml-dsa.js), je unverändert aus dem Tarball:
+     package/ml-dsa.js                    sha256 der Rohdatei: 7c64e733930b115b72bd0585731d8202f1caa819e081cc1e682a19d1fcbcfbda
+     package/_crystals.js                 sha256 der Rohdatei: f8a50221e4d2e7e849e8e4f7443ecff2f722581aef592c907ed57a5480c72885
+     package/utils.js                     sha256 der Rohdatei: 01e9046ea3e45fe7569d3ae2881515d0a9446882d602255ab7627915aa0fd2af
+     @noble/hashes/sha3.js                sha256 der Rohdatei: 9a81e1edb24eae27b335533220167609cfb58008c5690e140ce478acdc669f32
+     @noble/hashes/_u64.js                sha256 der Rohdatei: b09da8c07fe8187c07649494cdb7cd0bcf13df90b506a9473d19e4d5f8c2e102
+     @noble/hashes/utils.js               sha256 der Rohdatei: 037ad49adb78168b6b699598fd33f85f7877456b1d28b4d032e2a1a16807947c
+     @noble/curves/utils.js               sha256 der Rohdatei: be9ff86aef76419376e4d66cf01a134f3117f1f8dd62d81f1b79100145503367
+     @noble/curves/abstract/fft.js        sha256 der Rohdatei: a4b2ff7ca33f4acc85d61f0e83ec3303c3f6b38ecc19b20d0f6462d820e518cf
+     @noble/curves/abstract/modular.js    sha256 der Rohdatei: 9ced3aa10598277a735e54f7b61d88e929d565da884ba5385f9006ebb3b6aab2
+   Zusammengefügt mit tools/noble-pq-einbetten.js (Ordner mit package/ und node_modules/@noble/ aus den Tarballs);
+   prüfen: node tools/noble-pq-einbetten.js --noble <ordner> --pruefen (Nachbau byte-gleich in allen drei Dateien).
+   Eingebettet in vivodepot.html, vivodepot-lesen.html, vivodepot-studio.html (Text zwischen den Markierungen):
+   SHA-256 cc6d2b1db871398accd263ad217333a267c371599075b8dbc765d18bfdbe9a76
+   GEÄNDERT gegenüber den Paketen: jede Datei steht in einer eigenen Funktion; ihre import-Zeilen sind Bindungen an die
+   Rückgabe der vorigen Datei, ihre export-Wörter entfallen, die Rückgabe trägt die Exporte. Alles Übrige ist unverändert,
+   jeder Lizenzkopf eingeschlossen.
+   Konsument: nur verify von ML-DSA-65 (globalThis.vdNobleMlDsa65), in der Prüfung doppelt signierter Zertifikate, wenn
+   der Browser ML-DSA nicht selbst prüft. Signiert wird nicht im Browser.
+
+   The MIT License (MIT)
+
+   Copyright (c) 2024 Paul Miller (https://paulmillr.com)
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the “Software”), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+   THE SOFTWARE.
+   (Gleicher Text in @noble/hashes und @noble/curves, dort „Copyright (c) 2022 Paul Miller (https://paulmillr.com)“.)
+
 -------------------------------------------------------------------------------
 CODE-LISTEN (Paket 3 — text+code-Andock)
 -------------------------------------------------------------------------------

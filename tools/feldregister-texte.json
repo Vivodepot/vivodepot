@@ -277,6 +277,10 @@
       "de": "dasselbe als Begriffsschema mit den Entsprechungen; für Linked Data",
       "en": "the same as a concept scheme with the mappings; for linked data"
     },
+    "fassungNichtFest": {
+      "de": "nicht fest (Entwurf)",
+      "en": "not final (ballot)"
+    },
     "dSssom": {
       "de": "Zuordnungen als SSSOM 1.0.0 (TSV)",
       "en": "Mappings as SSSOM 1.0.0 (TSV)"

@@ -541,9 +541,80 @@
       ]
     },
     {
+      "datensatz": "fhir-ips",
+      "paket": "hl7.fhir.uv.ips 2.0.1 (HL7 FHIR International Patient Summary, STU 2, StructureDefinitions)",
+      "fassung": "2.0.1",
+      "bezugsort": "_quellen-bezuege (außerhalb des Repos; Quelle je Ordner im MANIFEST.json dort)",
+      "lizenz": "CC0-1.0 (Inhalt des Leitfadens); Terminologien darin mit eigenen Lizenzen werden nicht übernommen",
+      "dateien": [
+        {
+          "pfad": "hl7.fhir.uv.ips-2.0.1/package/StructureDefinition-Patient-uv-ips.json",
+          "sha256": "d06cb31556b26dd11d36a89fe57221faad4a866cb83e027c9c21d91234881bdb",
+          "vokabular": "FHIR IPS",
+          "fassung": "2.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.uv.ips-2.0.1/package/StructureDefinition-AllergyIntolerance-uv-ips.json",
+          "sha256": "e6c5d379e9a0bf41cccd0b6fc5a7e280bd7435cc2448345b1e4b7b286d0f0686",
+          "vokabular": "FHIR IPS",
+          "fassung": "2.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.uv.ips-2.0.1/package/StructureDefinition-MedicationStatement-uv-ips.json",
+          "sha256": "170074ae2489c089e7f5728b64e8033d75273f23a2dd07b8b41a62c9e736aa16",
+          "vokabular": "FHIR IPS",
+          "fassung": "2.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.uv.ips-2.0.1/package/StructureDefinition-Condition-uv-ips.json",
+          "sha256": "caad1149a5de3f5fe9a4c92c4b817bd675db696a74569ea3f22e1528b60bf18c",
+          "vokabular": "FHIR IPS",
+          "fassung": "2.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.uv.ips-2.0.1/package/StructureDefinition-Procedure-uv-ips.json",
+          "sha256": "381d531de8fe2a33b3b8ab3ec9705679e53cbc8c5c69ed6b605972f3bb6b9fde",
+          "vokabular": "FHIR IPS",
+          "fassung": "2.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.uv.ips-2.0.1/package/StructureDefinition-Device-uv-ips.json",
+          "sha256": "cc39f0e48d93a003ccfefe41aa8cc69e28b5fc344ee38b971b68074834044161",
+          "vokabular": "FHIR IPS",
+          "fassung": "2.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.uv.ips-2.0.1/package/StructureDefinition-Immunization-uv-ips.json",
+          "sha256": "1dd9361babd9149e167671928d341f66a448798ec484e96ce1960841a924ca6f",
+          "vokabular": "FHIR IPS",
+          "fassung": "2.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.uv.ips-2.0.1/package/StructureDefinition-Observation-pregnancy-status-uv-ips.json",
+          "sha256": "2ab5ab2a096e832e3ce1de023dfdc6e775eddc7bd5ed912e9df1808ffa40284f",
+          "vokabular": "FHIR IPS",
+          "fassung": "2.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.uv.ips-2.0.1/package/StructureDefinition-Observation-pregnancy-edd-uv-ips.json",
+          "sha256": "3fba9f11fed6f01607c95c51a659e16abc7345155ff6b02fe0b994616aeb1ced",
+          "vokabular": "FHIR IPS",
+          "fassung": "2.0.1"
+        },
+        {
+          "pfad": "hl7.fhir.uv.ips-2.0.1/package/StructureDefinition-Flag-alert-uv-ips.json",
+          "sha256": "bb086f3f5307dc29aa6e2a9b4e5a62c899f2adb1b7032f7c78090109007b81ee",
+          "vokabular": "FHIR IPS",
+          "fassung": "2.0.1"
+        }
+      ]
+    },
+    {
       "datensatz": "ehds-eehrxf",
       "paket": "hl7.fhir.eu.eps 1.0.0-ballot (HL7 Europe Patient Summary, StructureDefinitions)",
       "fassung": "1.0.0-ballot",
+      "fest": false,
+      "festHinweis": "Ballot-Fassung, nicht als STU veröffentlicht (https://hl7.eu/fhir/eps/package-list.json); jede Zeile höchstens naeherung (U2-ADR-456 Punkt 4)",
       "bezugsort": "_quellen-bezuege (außerhalb des Repos; Quelle je Ordner im MANIFEST.json dort)",
       "dateien": [
         {
@@ -653,6 +724,49 @@
           "sha256": "2c3a480924ab8ce26d4029302d30966aa36c507e7d24dda4bec8ec7a58df77b0",
           "vokabular": "XMeld",
           "fassung": "26.11"
+        }
+      ]
+    },
+    {
+      "datensatz": "fim-dokumentsteckbrief",
+      "paket": "FIM-Dokumentsteckbriefe (fimportal.de, Export xdf3_dokumentsteckbriefe.csv)",
+      "fassung": "2026-12-06",
+      "bezugsort": "_quellen-bezuege/fim/eingang-fimportal-2026-12-06 (außerhalb des Repos; Prüfsummen in SHA256SUMS dort)",
+      "statusquelle": "Spalte Freigabestatus der CSV; je Kennung zählt die höchste Fassung",
+      "dateien": [
+        {
+          "pfad": "fim/eingang-fimportal-2026-12-06/xdf3_dokumentsteckbriefe.csv",
+          "sha256": "9be2786be51de3956f59a3a62cc5d0aff7fe079792c416059e68ab6e78b66d24"
+        }
+      ]
+    },
+    {
+      "datensatz": "i14y",
+      "paket": "I14Y (Bundesamt für Statistik), Linked-Data-Fassung der Codelisten als Turtle, je Codeliste die Fassung unter …/version/<fassung>",
+      "fassung": "2026-12-06",
+      "bezugsort": "_quellen-bezuege/i14y (außerhalb des Repos; Adresse je Datei unter url, abgerufen mit Accept: text/turtle)",
+      "lizenz": "Für die Metadaten der Konzepte ist keine Lizenz angegeben; gelesen und veröffentlicht werden nur IRIs, keine Namen und Definitionen",
+      "dateien": [
+        {
+          "pfad": "i14y/maritalStatus_1.0.0.ttl",
+          "sha256": "63e0c0f05647e2d2a3d8b0cd51eb9e12cdfa5af11e23b604fbe764dc33b5ef38",
+          "vokabular": "I14Y maritalStatus",
+          "fassung": "1.0.0",
+          "url": "https://register.ld.admin.ch/i14y/concept/maritalStatus/version/1.0.0"
+        },
+        {
+          "pfad": "i14y/sex_1.0.0.ttl",
+          "sha256": "f79904179fe5af70f3333ebe2d356577461d3b8d44eeca23ba70eae8380a4788",
+          "vokabular": "I14Y sex",
+          "fassung": "1.0.0",
+          "url": "https://register.ld.admin.ch/i14y/concept/sex/version/1.0.0"
+        },
+        {
+          "pfad": "i14y/PID_NATIONALITY_1.0.0.ttl",
+          "sha256": "3ad896f959f040adbf27ac1e4115e724ad02b9d2f6107891f82ca2b28f8b8cc2",
+          "vokabular": "I14Y PID_NATIONALITY",
+          "fassung": "1.0.0",
+          "url": "https://register.ld.admin.ch/i14y/concept/PID_NATIONALITY/version/1.0.0"
         }
       ]
     }

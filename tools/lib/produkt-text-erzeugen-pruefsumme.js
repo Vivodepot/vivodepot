@@ -87,7 +87,12 @@ function codePruefsumme(text) {
 // Bauplan als offen. Pin neu gehasht (vorher 26b3869e…). Die Gateway-Kopie zieht Kopie und Pin nach, abgestimmt am Zugkopf.
 // 02.12.2026 (Neuschnitt FHIR-Prüfer): eine neue Region AB_WERK_PRUEFMODUL_QUELLEN (modulTyp 'pruefmodul', Listentyp) für die
 // Prüfmodule je Standard und Fassung. Pin neu gehasht (vorher c54bba69…). Die Gateway-Kopie zieht Kopie und Pin nach, abgestimmt am Zugkopf.
-const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = 'ee584336b5d2c54feb88e7eaff97ebcfddb9d8ebf9d8cec452ec2fd041644a40';
+// 04.12.2026 (Rechtsraum ohne Sprachfelder): eine neue Region AB_WERK_RECHTSRAUM_TEXTSATZ (modulTyp 'rechtsraumTextsatz', Listentyp)
+// für die Texte je Rechtsraum und Sprache. Pin neu gehasht (vorher ee584336…). Die Gateway-Kopie zieht Kopie und Pin vorher nach.
+// 04.12.2026 (Lese-App je Rezept): Regionen tragen ihre Zieldateien (`dateien`, Vorgabe nur der Kern); AB_WERK_BRANDING_PRODUKT
+// backt auch in die Lese-App, leseTextErzeugen backt sie aus demselben Rezept. Pin neu gehasht (vorher 290f1170…). Die Gateway-Kopie
+// zieht Kopie und Pin nach, gebündelt mit dem Gateway-Nachzug für die Rechtsraum-Texte.
+const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = 'bed3ed95b3bbbd0bd5170ff282606bc00fa8ca3d5f5daefde5972fd9fe358cef';
 
 const PRODUKT_TEXT_ERZEUGEN_PFAD = path.join(__dirname, 'produkt-text-erzeugen.js');
 

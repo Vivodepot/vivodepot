@@ -82,7 +82,7 @@
       "minimum": 1
     },
     "name": {
-      "description": "U2-ADR-495: der Name des Rechtsraums je Sprache (ISO 639-1), wie die Bürgerin ihn liest („Deutschland“). Freiwillig; ohne Namen zeigt der Kern den Code. Gelesen u. a. vom Lebenslagen-Hinweis (Land je Sprache).",
+      "description": "U2-ADR-495: der Name des Rechtsraums je Sprache (ISO 639-1), wie die Bürgerin ihn liest („Deutschland“). Freiwillig; ohne Namen zeigt der Kern den Code. Gelesen u. a. vom Lebenslagen-Hinweis (Land je Sprache). VERALTET, NUR GELESEN (03.12.2026, Rechtsraum ohne Sprachfelder): die Texte stehen im Textsatz-Modul des Rechtsraums (modulTyp rechtsraumTextsatz, Schlüssel rechtsraum:<CODE>…); der Kern liest dieses Feld nur noch als Rückweg für Module im alten Format, bis moduleVersion 2. Schlüssel: rechtsraum:<CODE>.name.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z]{2}$"
@@ -90,7 +90,8 @@
       "additionalProperties": {
         "type": "string",
         "minLength": 1
-      }
+      },
+      "deprecated": true
     },
     "quelle": {
       "description": "Herkunft und Lizenz eines übernommenen amtlichen Texts (U2-ADR-477), nach dem Muster von `wortlautQuelle` einer Vorlage: behoerde, titel und lizenz sind Pflicht, sobald das Feld da ist; url ist frei, aber nicht leer, wenn sie da ist; weitere Angaben (stand, lizenzAdresse, abgerufen) sind frei.",
@@ -139,7 +140,9 @@
           },
           "labelEn": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "VERALTET, NUR GELESEN (03.12.2026): der Name je Sprache steht im Textsatz-Modul des Rechtsraums, Schlüssel rechtsraum:<CODE>/rechtsform/<kennung>.label.",
+            "deprecated": true
           },
           "art": {
             "type": "string",
@@ -295,7 +298,7 @@
       }
     },
     "hinweise": {
-      "description": "Hinweise dieses Rechtsraums je Sprache (ISO 639-1), Befund DEUTSCHES-RECHT-UNSICHTBAR. `anlegen` ist der Satz am Anlege-Ort der Instrumente (Liste mit der Rolle instrumenteListe), `fuss` der Rechtsraum-Satz im Dokument-Fuß. `vorschlag: true` heißt: noch nicht freigegeben, der Kern zeigt keinen der Sätze dieser Sprache.",
+      "description": "Hinweise dieses Rechtsraums je Sprache (ISO 639-1), Befund DEUTSCHES-RECHT-UNSICHTBAR. `anlegen` ist der Satz am Anlege-Ort der Instrumente (Liste mit der Rolle instrumenteListe), `fuss` der Rechtsraum-Satz im Dokument-Fuß. `vorschlag: true` heißt: noch nicht freigegeben, der Kern zeigt keinen der Sätze dieser Sprache. VERALTET, NUR GELESEN (03.12.2026, Rechtsraum ohne Sprachfelder): die Texte stehen im Textsatz-Modul des Rechtsraums (modulTyp rechtsraumTextsatz, Schlüssel rechtsraum:<CODE>…); der Kern liest dieses Feld nur noch als Rückweg für Module im alten Format, bis moduleVersion 2. Schlüssel: rechtsraum:<CODE>.hinweis.anlegen und .hinweis.fuss; nicht freigegebene Übersetzungen stehen im Feld vorschlag des Textsatz-Moduls.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z]{2}$"
@@ -316,7 +319,8 @@
             "type": "boolean"
           }
         }
-      }
+      },
+      "deprecated": true
     },
     "formate": {
       "description": "R1 (09.10.2026): die rechtsraumgebundenen Ausgabeformate dieses Rechtsraums (Kennungen aus EXPORT_FORMATE mit `rechtsraumGebunden`, z. B. xoev-verwaltung, fim-json). Ein solches Format bietet der Kern nur an, wenn das Modul der Zusammenstellung es hier nennt.",
@@ -467,7 +471,7 @@
       "type": "boolean"
     },
     "lebenslageHinweise": {
-      "description": "Freiwillig (16.10.2026): sachliche Auskünfte zur Rechtslage an einer Lebenslage, je Lage-Kennung eine Liste. Der Kern liest sie nur aus Modulen, die das Produkt ab Werk mitbringt, und nur für den vorgeschlagenen Rechtsraum; ein Eintrag ohne Text in der Anzeigesprache, ohne Norm oder ohne https-Quelle fällt weg.",
+      "description": "Freiwillig (16.10.2026): sachliche Auskünfte zur Rechtslage an einer Lebenslage, je Lage-Kennung eine Liste. Der Kern liest sie nur aus Modulen, die das Produkt ab Werk mitbringt, und nur für den vorgeschlagenen Rechtsraum; ein Eintrag ohne Text in der Anzeigesprache, ohne Norm oder ohne https-Quelle fällt weg. Seit 03.12.2026 trägt jeder Eintrag eine Pflicht-`kennung`; sein Text steht im Textsatz-Modul des Rechtsraums unter rechtsraum:<CODE>/lebenslage/<lage>/<kennung>.text. `text` je Sprache ist veraltet und wird nur als Rückweg gelesen.",
       "type": "object",
       "additionalProperties": {
         "type": "array",
@@ -475,18 +479,24 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "text",
             "quelle",
             "norm"
           ],
           "properties": {
+            "kennung": {
+              "description": "Kennung des Eintrags (03.12.2026), Teil des Textsatz-Schlüssels; stabil, auch wenn sich die Reihenfolge ändert.",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+            },
             "text": {
               "type": "object",
               "additionalProperties": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 400
-              }
+              },
+              "deprecated": true,
+              "description": "VERALTET, NUR GELESEN (03.12.2026): Text je Sprache; der Text steht im Textsatz-Modul des Rechtsraums."
             },
             "quelle": {
               "type": "string",
@@ -497,7 +507,25 @@
               "minLength": 1,
               "maxLength": 80
             }
-          }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "kennung": true
+              },
+              "required": [
+                "kennung"
+              ]
+            },
+            {
+              "properties": {
+                "text": true
+              },
+              "required": [
+                "text"
+              ]
+            }
+          ]
         }
       }
     }

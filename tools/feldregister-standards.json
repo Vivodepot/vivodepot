@@ -24,6 +24,24 @@
       "iri": { "praefix": "fhirsd", "basis": "http://hl7.org/fhir/StructureDefinition/", "vorlage": "http://hl7.org/fhir/StructureDefinition/{vor}#{nach}", "herkunft": "kanonische url der StructureDefinition (hl7.fhir.r4.core 4.0.1), Element-ID hinter #" }
     },
     {
+      "datensatz": "fhir-ips",
+      "zuordnungenVeroeffentlicht": true,
+      "kernZuordnung": { "vokabular": "FHIR IPS", "fassung": "2.0.1" },
+      "kurz": "IPS",
+      "name": { "de": "HL7 FHIR International Patient Summary", "en": "HL7 FHIR International Patient Summary" },
+      "herausgeber": { "de": "HL7 International", "en": "HL7 International" },
+      "fassung": { "de": "IPS 2.0.1 (STU 2), auf FHIR R4", "en": "IPS 2.0.1 (STU 2), on FHIR R4" },
+      "quelle": "https://hl7.org/fhir/uv/ips/STU2/",
+      "iri": {
+        "praefix": "ips",
+        "basis": "http://hl7.org/fhir/uv/ips/StructureDefinition/",
+        "vorlage": "http://hl7.org/fhir/uv/ips/StructureDefinition/{vor}#{nach}",
+        "abbildungPflicht": true,
+        "abbildung": { "PatientUvIps": "Patient-uv-ips", "AllergyIntoleranceUvIps": "AllergyIntolerance-uv-ips", "MedicationStatementIPS": "MedicationStatement-uv-ips", "ConditionUvIps": "Condition-uv-ips", "ProcedureUvIps": "Procedure-uv-ips", "DeviceUvIps": "Device-uv-ips", "ImmunizationUvIps": "Immunization-uv-ips", "ObservationPregnancyStatusUvIps": "Observation-pregnancy-status-uv-ips", "ObservationPregnancyEddUvIps": "Observation-pregnancy-edd-uv-ips", "FlagAlertUvIps": "Flag-alert-uv-ips" },
+        "herkunft": "kanonische url der StructureDefinition (hl7.fhir.uv.ips 2.0.1): Profilname → id; Element-ID hinter #"
+      }
+    },
+    {
       "datensatz": "ehds-eehrxf",
       "zuordnungenVeroeffentlicht": true,
       "kernZuordnung": { "vokabular": "HL7 Europe Patient Summary", "fassung": "1.0.0-ballot" },
@@ -54,7 +72,7 @@
     {
       "datensatz": "fim-baukasten",
       "zuordnungenVeroeffentlicht": true,
-      "kernZuordnung": {  },
+      "kernZuordnung": {},
       "kurz": "FIM",
       "name": { "de": "FIM-Baukasten Datenfelder", "en": "FIM building blocks, data fields" },
       "herausgeber": { "de": "FITKO (Föderale IT-Kooperation)", "en": "FITKO (Federal IT Cooperation, Germany)" },
@@ -72,12 +90,38 @@
       "zielVorlageQuelle": "https://fimportal.de/openapi.json (info.version 0.26.11, abgerufen 2026-12-04)"
     },
     {
+      "datensatz": "fim-dokumentsteckbrief",
+      "zuordnungenVeroeffentlicht": true,
+      "kernZuordnung": {},
+      "kurz": "FIM-Dok",
+      "name": { "de": "FIM-Dokumentsteckbriefe", "en": "FIM document profiles" },
+      "herausgeber": { "de": "FITKO (Föderale IT-Kooperation)", "en": "FITKO (Federal IT Cooperation, Germany)" },
+      "fassung": { "de": "Fassung je Dokumentsteckbrief im FIM-Portal", "en": "version per document profile in the FIM portal" },
+      "umfang": { "de": "Dokumente der Verwaltung: Anträge, Bescheide, Urkunden", "en": "administrative documents: applications, decisions, certificates" },
+      "quelle": "https://fimportal.de/",
+      "zielVorlage": {
+        "D": { "praefix": "fimdokument", "iri": "https://fimportal.de/api/v1/document-profiles/{kennung}/{fassung}" }
+      },
+      "ansichtVorlage": {
+        "D": "https://fimportal.de/document-profiles/{kennung}/{fassung}"
+      },
+      "zielVorlageQuelle": "https://fimportal.de/openapi.json (info.version 0.26.11, abgerufen 2026-12-06)"
+    },
+    {
       "datensatz": "xoev-kernkomponenten",
       "kurz": "XÖV",
       "name": { "de": "XÖV-Kernkomponenten", "en": "XÖV core components" },
       "herausgeber": { "de": "KoSIT (Koordinierungsstelle für IT-Standards)", "en": "KoSIT (Coordination Office for IT Standards, Germany)" },
       "fassung": { "de": "Fassung je Zuordnung angegeben", "en": "version given per mapping" },
       "quelle": "https://www.xoev.de/"
+    },
+    {
+      "datensatz": "xzufi-organisationseinheit",
+      "kurz": "XZuFi",
+      "name": { "de": "XZuFi-Organisationseinheiten (FIM-Baustein Leistungen)", "en": "XZuFi organisational units (FIM building block services)" },
+      "herausgeber": { "de": "GK FIM – Baustein Leistungen (Föderales Informationsmanagement)", "en": "GK FIM – building block services (Federal Information Management, Germany)" },
+      "fassung": { "de": "XZuFi 2.2.0", "en": "XZuFi 2.2.0" },
+      "quelle": "https://www.xrepository.de/details/urn:xoev-de:fim:standard:xzufi"
     },
     {
       "datensatz": "xmeld",
@@ -126,6 +170,16 @@
       "herausgeber": { "de": "OpenID Foundation", "en": "OpenID Foundation" },
       "fassung": { "de": "OpenID Connect Core 1.0, Abschnitt 5.1", "en": "OpenID Connect Core 1.0, section 5.1" },
       "quelle": "https://openid.net/specs/openid-connect-core-1_0.html"
+    },
+    {
+      "datensatz": "i14y",
+      "zuordnungenVeroeffentlicht": true,
+      "kurz": "I14Y",
+      "name": { "de": "I14Y Interoperabilitätsplattform", "en": "I14Y interoperability platform" },
+      "herausgeber": { "de": "Bundesamt für Statistik (Schweiz)", "en": "Federal Statistical Office (Switzerland)" },
+      "fassung": { "de": "Fassung je Codeliste angegeben", "en": "version given per code list" },
+      "quelle": "https://www.i14y.admin.ch/",
+      "iri": { "praefix": "i14y", "basis": "https://register.ld.admin.ch/i14y/concept/", "vorlage": "{ziel}", "herkunft": "die Ziele sind schon IRIs der Linked-Data-Fassung von I14Y, mit Fassung (…/version/<fassung>); nur Codelisten tragen eine solche IRI" }
     }
   ]
 }

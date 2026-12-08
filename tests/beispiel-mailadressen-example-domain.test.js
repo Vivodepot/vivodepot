@@ -77,7 +77,7 @@ const AUSNAHMEN_TESTS = [
   { sha256: 'bbdfb4e6acbed2f322c4a766c527d760a87a7c21d1d376a570a0c8a2b8512132', grund: 'amtliche Fremd-Fixture unverändert (fundingjson.org v1.1.0)' },
   { sha256: '8bae002c25e723db7ee1f26afde680ae1a2b1a8f6b4b4b0fd65dc3becb090aae', grund: 'Fremd-Fixture unverändert (JSF 0.82 aus CycloneDX 1.6.2), nennt die Autorenadresse des Schemas' },
   { sha256: '1bf51524b5183bb7eec79c0cd8235ac785f5748faff235eef7047bccfd730e0d', grund: 'interne Probe, verlangt die Absenderadresse eines Werkzeugs im Klartext' },
-  { sha256: 'e4a3b687ef571b104ca1c6b1ca031e1bfc4903a8ba09443c6547e11fed53e947', grund: 'eingefrorener Beispieltext früher ausgelieferter Fassungen; Datei nur intern, der heutige Kern enthält die Adressen nicht (Entscheid 01.12.2026)' },
+  { sha256: 'd53504b234e9baf1aa322ccc116dcbe7166f1089e07dff3c049152e10eb86b8a', grund: 'eingefrorener Beispieltext früher ausgelieferter Fassungen; Datei nur intern, der heutige Kern enthält die Adressen nicht (Entscheid 01.12.2026)' },
 ];
 function ausgenommen(rel, adresse, domain, inhaltHash) {
   return AUSNAHMEN_TESTS.some((a) => (a.praefix && rel.startsWith(a.praefix)) || (a.sha256 && a.sha256 === inhaltHash)

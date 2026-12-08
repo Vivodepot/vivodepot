@@ -580,6 +580,9 @@ const EXPORT_HOOK = `
   // Export-Durchgang: Transparenz-Übersicht + Pro-Bereich-Export (PDF / maschinenlesbar / QR)
   // Topf B je Format (Befund ACADEMICDEGREE-OHNE-CLAIM, Klasse); typeof für ältere Kerne
   EXPORT_TOPF_B_FELDER: (typeof EXPORT_TOPF_B_FELDER === 'object' ? EXPORT_TOPF_B_FELDER : undefined),
+  _BEREICH_ID_FORM: (typeof _BEREICH_ID_FORM === 'object' ? _BEREICH_ID_FORM : undefined),
+  _SITUATION_ID_FORM: (typeof _SITUATION_ID_FORM === 'object' ? _SITUATION_ID_FORM : undefined),
+  _WIZARD_ID_FORM: (typeof _WIZARD_ID_FORM === 'object' ? _WIZARD_ID_FORM : undefined),
   exportUebersichtModell, exportUnstimmigeFelder, flowExportUebersicht, herausgabeVorausgewaehlt: (typeof herausgabeVorausgewaehlt === "function" ? herausgabeVorausgewaehlt : undefined), flowHerausgeben, flowHerausgebenZentral, exportAuswahlEphemerAnwenden,
   // Befund 2 („Die Ausgabewege, an denen die Prüfung vorbeiläuft", 12.08.2026)
   _unstimmigeFelderAusPaaren, _unstimmigWarnenMitFundenDannFortfahren, _situationUnstimmigePaare,
@@ -1197,6 +1200,11 @@ const EXPORT_HOOK = `
   _dokFussRechtsraum: (typeof _dokFussRechtsraum === 'function' ? _dokFussRechtsraum : undefined),
   // DEUTSCHES-RECHT-UNSICHTBAR (17.10.2026): der Satz am Anlege-Ort
   _rechtsraumAnlegeHinweis: (typeof _rechtsraumAnlegeHinweis === 'function' ? _rechtsraumAnlegeHinweis : undefined),
+  // Rechtsraum ohne Sprachfelder (03.12.2026): Texte eines Rechtsraums im Textsatz, als Ergänzung des Sprachfachs.
+  _rechtsraumTexteErgaenzen: (typeof _rechtsraumTexteErgaenzen === 'function' ? _rechtsraumTexteErgaenzen : undefined),
+  _rechtsraumTextLesen: (typeof _rechtsraumTextLesen === 'function' ? _rechtsraumTextLesen : undefined),
+  _rechtsraumTextsatzGrund: (typeof _rechtsraumTextsatzGrund === 'function' ? _rechtsraumTextsatzGrund : undefined),
+  AB_WERK_RECHTSRAUM_TEXTSATZ: (typeof AB_WERK_RECHTSRAUM_TEXTSATZ !== 'undefined' ? AB_WERK_RECHTSRAUM_TEXTSATZ : undefined),
   // U2-ADR-121 Posten 8 (Zug 6) — Rechtsraum-Modul-Payload-Vertrag
   validateRechtsraumModul, _rechtsraumModulUebersetzen, _rechtsraumModulEinbetten,
   _rechtsraumModuleAusDepotAnmelden, _rechtsraumTypBekannt,
@@ -1680,6 +1688,7 @@ const EXPORT_HOOK = `
   pwProbeVergleich: (typeof pwProbeVergleich === 'function' ? pwProbeVergleich : undefined),
   pwWoerterKanon: (typeof pwWoerterKanon === 'function' ? pwWoerterKanon : undefined),
   _pwWoerterZerlegen: (typeof _pwWoerterZerlegen === 'function' ? _pwWoerterZerlegen : undefined),
+  pwNeuForm: (typeof pwNeuForm === 'function' ? pwNeuForm : undefined),
   _pwKanonRueckfall: (typeof _pwKanonRueckfall === 'function' ? _pwKanonRueckfall : undefined),
   _passwortProbeMitKanon: (typeof _passwortProbeMitKanon === 'function' ? _passwortProbeMitKanon : undefined),
   modalPwMismatch: (typeof modalPwMismatch === 'function' ? modalPwMismatch : undefined),

@@ -15,6 +15,9 @@
      · im Eintrag noble-ed25519 (eingebettet zwischen zwei Markierungen, eine Zeile geändert): „Eingebettet: SHA-256 H“ → der Text
        der Bibliothek zwischen den Markierungen im Kern; die vorangehende „SHA-256 H“ des Upstream-Builds → derselbe Text mit der
        einen Zeile zurückgetauscht (dieselbe Rechnung wie tests/halter-schluessel-noble.test.js),
+     · im Eintrag @noble/post-quantum (ML-DSA-Prüfteil, U2-ADR-486 A3): „SHA-256 H“ unter „Eingebettet in …“ → der Text zwischen den
+       Markierungen in JEDER Trägerdatei (Kern, Lese-App, Studio); fehlt er in einer oder weicht er ab, ist das ein Befund je Datei
+       (dieselbe Rechnung wie tools/noble-pq-einbetten.js),
      · „SHA-256: H“ in einem Eintrag, der „Region <NAME> im Kern“ nennt → die base64-Zeichenkette zwischen den Markierungen NAME:BEGIN und
        NAME:END im Kern, dekodiert (03.11.2026, sRGB-Profil der PDF/A-Ausgabe, U2-ADR-476),
      · „sha256 der Rohdatei: H“ → EXTERN: die Rohdatei liegt nicht im Repo; das Werkzeug zählt sie und nennt sie, prüft sie aber
@@ -52,6 +55,14 @@ function nobleBibliothek(kern) {
   return a >= 0 && e > a ? block.slice(a + NOBLE.anfang.length, e) : null;
 }
 
+/* @noble/post-quantum: dieselben Markierungen wie tools/noble-pq-einbetten.js, in jeder Trägerdatei byte-gleich. */
+const NOBLE_PQ_TRAEGER = Object.freeze(['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html']);
+function traegerAusRepo(repo) {
+  const raus = {};
+  for (const d of NOBLE_PQ_TRAEGER) { try { raus[d] = fs.readFileSync(path.join(repo, d), 'utf8'); } catch (_) { raus[d] = null; } }
+  return raus;
+}
+
 /* Eine base64-Region im Kern: die Zeichenketten-Literale zwischen den Markierungen, aneinandergehängt und dekodiert. */
 function regionBytes(kern, name) {
   const a = kern.indexOf('/* ' + name + ':BEGIN */'), e = kern.indexOf('/* ' + name + ':END */');
@@ -60,7 +71,9 @@ function regionBytes(kern, name) {
   return teile.length ? Buffer.from(teile.join(''), 'base64') : null;
 }
 
-function pruefen({ text, kern, repo = REPO, gitShow }) {
+function pruefen({ text, kern, repo = REPO, gitShow, traeger }) {
+  // Der Kern kommt aus `kern` (eine Probe kann ihn verändern), die übrigen Träger aus `traeger` oder dem Repo.
+  const pqTraeger = Object.assign(traeger ? Object.assign({}, traeger) : traegerAusRepo(repo), { 'vivodepot.html': kern });
   const zeilen = text.split('\n');
   const befunde = [], extern = [], geprueft = [], ohneHistorie = [];
   const gitCache = {};
@@ -80,6 +93,19 @@ function pruefen({ text, kern, repo = REPO, gitShow }) {
     const ort = 'THIRD_PARTY_LICENSES:' + (i + 1);
     if (/sha256 der Rohdatei:/.test(z)) { extern.push(ort); return; }
     let ist = null, was = null;
+    if (eintrag === '@noble/post-quantum') {
+      if (!/Eingebettet in /.test(zeilen[i - 1] || '') || !/^\s*SHA-256 [0-9a-f]{64}\s*$/.test(z)) { befunde.push(ort + ': Prüfsumme ohne zuordenbaren Gegenstand'); return; }
+      const { eingebettet } = require('./noble-pq-einbetten.js');
+      let alle = true;
+      for (const d of NOBLE_PQ_TRAEGER) {
+        const bib = pqTraeger[d] ? eingebettet(pqTraeger[d]) : null;
+        if (bib === null) { befunde.push(ort + ': eingebettete @noble/post-quantum in ' + d + ' nicht gefunden'); alle = false; continue; }
+        const istD = sha(Buffer.from(bib, 'utf8'));
+        if (istD !== h[1]) { befunde.push(ort + ': steht ' + h[1].slice(0, 12) + '…, @noble/post-quantum in ' + d + ' hat ' + istD.slice(0, 12) + '…'); alle = false; }
+      }
+      if (alle) geprueft.push(ort);
+      return;
+    }
     if (eintrag === 'noble-ed25519' && /SHA-256 [0-9a-f]{64}/.test(z)) {
       const bib = nobleBibliothek(kern);
       if (bib === null) { befunde.push(ort + ': eingebettete noble-ed25519 im Kern nicht gefunden'); return; }
@@ -127,6 +153,7 @@ if (require.main === module) {
   const r = pruefen({
     text: fs.readFileSync(arg('datei', path.join(REPO, 'THIRD_PARTY_LICENSES')), 'utf8'),
     kern: fs.readFileSync(arg('kern', path.join(REPO, 'vivodepot.html')), 'utf8'),
+    traeger: traegerAusRepo(REPO),
     gitShow: gitShowAusRepo,
   });
   console.log('[third-party-hashes] geprüft ' + r.geprueft.length + ', extern (nicht im Repo, nicht geprüft) ' + r.extern.length
@@ -134,4 +161,4 @@ if (require.main === module) {
   r.befunde.forEach((b) => console.log('  ✗ ' + b));
   process.exit(r.befunde.length ? 1 : 0);
 }
-module.exports = { pruefen, gitShowAusRepo, inlineBlock };
+module.exports = { pruefen, gitShowAusRepo, inlineBlock, NOBLE_PQ_TRAEGER };

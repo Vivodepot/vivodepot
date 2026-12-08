@@ -27,12 +27,12 @@ const nativ = (x) => JSON.parse(JSON.stringify(x));
 
 /* ── (1) Region ─────────────────────────────────────────────────────────── */
 test('[Rechtsräume] die Region STUDIO-RECHTSRAEUME steht genau einmal und gleicht den Rechtsraum-Modulen', () => {
-  assert.equal(B.regionLesen(STUDIO), B.regionErzeugen(B.moduleLesen(B.MODUL_ORDNER)));
+  assert.equal(B.regionLesen(STUDIO), B.regionErzeugen(B.moduleLesen(B.MODUL_ORDNER), B.textsatzLesen(B.MODUL_ORDNER)));
 });
 test('[Rechtsräume · Rot-Beweis] eine von Hand ergänzte Rechtsform in der Region fällt auf', () => {
   const kopie = STUDIO.replace('"kennung":"GmbH"', '"kennung":"GmbH & Co. KG"');
   assert.notEqual(kopie, STUDIO);
-  assert.notEqual(B.regionLesen(kopie), B.regionErzeugen(B.moduleLesen(B.MODUL_ORDNER)));
+  assert.notEqual(B.regionLesen(kopie), B.regionErzeugen(B.moduleLesen(B.MODUL_ORDNER), B.textsatzLesen(B.MODUL_ORDNER)));
 });
 
 /* ── (2) Schema ─────────────────────────────────────────────────────────── */

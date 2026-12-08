@@ -258,6 +258,15 @@ const REFERENZ = {
     dateinamen: ['legacy/build/pdf.worker.min.mjs', 'legacy/build/pdf.min.mjs'],
     klasse: { executable: 'executable', archive: 'no archive', structured: 'unstructured' },
   },
+  'noble-post-quantum': {
+    author: 'Paul Miller', // LICENSE und Kopf von ml-dsa.js in @noble/post-quantum 0.7.1 (github.com/paulmillr/noble-post-quantum)
+    supplier: { name: 'Paul Miller', url: ['https://github.com/paulmillr/noble-post-quantum'] },
+    // ML-DSA-Prüfteil aus den npm-Paketen @noble/post-quantum 0.7.1, @noble/hashes 2.4.0 und @noble/curves 2.4.0, zusammengefügt
+    // mit tools/noble-pq-einbetten.js (nur Import- und Exportzeilen ersetzt); Prüfsummen in THIRD_PARTY_LICENSES.
+    // Prüfung: node tools/noble-pq-einbetten.js --noble <ordner> --pruefen.
+    dateinamen: ['ml-dsa.js', '_crystals.js', 'utils.js'],
+    klasse: { executable: 'executable', archive: 'no archive', structured: 'unstructured' },
+  },
   'font-inter': {
     author: 'The Inter Project Authors', // OFL.txt-Lizenzkopf, github.com/rsms/inter
     supplier: { name: 'The Inter Project Authors', url: ['https://github.com/rsms/inter'] },
@@ -565,7 +574,7 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
 
   // jspdf, qrcode-generator — Version/purl/Lizenz aus dem @vd-lib-Marker, Hash aus dem
   // tatsächlichen Skriptblock (nicht aus dem Marker — der trägt keinen verlässlichen Hash).
-  for (const name of ['jspdf', 'qrcode-generator', 'noble-ed25519', 'zxing-library', 'pdfjs-dist']) {
+  for (const name of ['jspdf', 'qrcode-generator', 'noble-ed25519', 'zxing-library', 'pdfjs-dist', 'noble-post-quantum']) {
     const lib = libs.get(name);
     if (!lib) throw new Error(`Kein @vd-lib status="inline"-Marker für „${name}" gefunden.`);
     const markerIdx = html.indexOf(`@vd-lib name="${name}"`);

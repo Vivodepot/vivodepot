@@ -282,7 +282,47 @@ function rdfXmlIris(xml) {
   return { fassung: info ? xmlText(info[1]) : nr ? nr[1] : undefined, elemente };
 }
 
+/* Dokumentsteckbriefe des FIM-Portals als CSV (Export „xdf3_dokumentsteckbriefe.csv“, 06.12.2026): Semikolon, Felder in
+   Anführungszeichen dürfen Zeilenumbrüche tragen. Je Kennung zählt die höchste Fassung; Name, Fassung, Freigabestatus und
+   Dokumentart kommen aus der Datei. Probe: tests/bezuege-dokumentsteckbriefe.test.js. */
+function csvZeilen(text) {
+  const zeilen = []; let feld = ''; let zeile = []; let inQ = false;
+  const t = String(text).replace(/^\uFEFF/, '');
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (inQ) {
+      if (c === '"' && t[i + 1] === '"') { feld += '"'; i++; } else if (c === '"') inQ = false; else feld += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ';') { zeile.push(feld); feld = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && t[i + 1] === '\n') i++;
+      zeile.push(feld); feld = ''; if (zeile.some((f) => f !== '')) zeilen.push(zeile); zeile = [];
+    } else feld += c;
+  }
+  if (feld !== '' || zeile.length) { zeile.push(feld); if (zeile.some((f) => f !== '')) zeilen.push(zeile); }
+  return zeilen;
+}
+function fassungVergleich(a, b) {
+  const x = String(a).split('.').map(Number); const y = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; }
+  return 0;
+}
+function dokumentsteckbriefe(text) {
+  const [kopf, ...rest] = csvZeilen(text);
+  const spalte = (n) => { const i = kopf.indexOf(n); if (i < 0) throw new Error('Dokumentsteckbriefe: Spalte „' + n + '“ fehlt'); return i; };
+  const [iId, iV, iN, iS, iA] = ['ID', 'Version', 'Name', 'Freigabestatus', 'Dokumentart'].map(spalte);
+  const elemente = {};
+  for (const z of rest) {
+    const id = z[iId]; if (!/^D\d+$/.test(id || '')) continue;
+    const alt = elemente[id];
+    if (alt && fassungVergleich(alt.fassung, z[iV]) >= 0) continue;
+    elemente[id] = { name: z[iN], fassung: z[iV], freigabestatus: z[iS], dokumentart: z[iA] };
+  }
+  return { fassung: undefined, elemente };
+}
+
 function quelleLesen(datei) {
+  if (/dokumentsteckbriefe\.csv$/i.test(datei)) return { format: 'fim-dokumentsteckbriefe', ...dokumentsteckbriefe(fs.readFileSync(datei, 'utf8')) };
   if (/\.ttl$/i.test(datei)) {
     const elemente = {};
     for (const iri of turtleIris(fs.readFileSync(datei, 'utf8'))) elemente[iri] = {};
@@ -479,7 +519,7 @@ function eingaben(argv) {
     lock: lesenJson(path.join(FIXTURE, 'bezuege-quellen.json')), quellOrdner: path.join(FIXTURE, 'quellen') };
 }
 
-module.exports = { GRADE, SKOS, turtleIris, fhirElemente, openehrElemente, xdfElemente, xsdElemente, rfcEigenschaften, oidcClaims, pidKennungen, rdfXmlIris, namenEintragen, nichtFest, freigabestatusCode, FREIGABESTATUS_LISTE, quelleLesen, datensatzLesen, erheben, fassungenVergleichen, vorschlaege, eingaben, sha256, FIXTURE };
+module.exports = { GRADE, SKOS, csvZeilen, dokumentsteckbriefe, turtleIris, fhirElemente, openehrElemente, xdfElemente, xsdElemente, rfcEigenschaften, oidcClaims, pidKennungen, rdfXmlIris, namenEintragen, nichtFest, freigabestatusCode, FREIGABESTATUS_LISTE, quelleLesen, datensatzLesen, erheben, fassungenVergleichen, vorschlaege, eingaben, sha256, FIXTURE };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);
