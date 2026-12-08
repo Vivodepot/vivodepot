@@ -230,6 +230,7 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   _depotModulNichtAngewandtLesen: (typeof _depotModulNichtAngewandtLesen !== 'undefined' ? _depotModulNichtAngewandtLesen : undefined),
   _depotModuleWirksamLesen: (typeof _depotModuleWirksamLesen !== 'undefined' ? _depotModuleWirksamLesen : undefined),
   _modulAnzeigeNameLesen: (typeof _modulAnzeigeNameLesen !== 'undefined' ? _modulAnzeigeNameLesen : undefined),
+  rechtsraumTextAusDateiLesen: (typeof rechtsraumTextAusDateiLesen !== 'undefined' ? rechtsraumTextAusDateiLesen : undefined),
   _modulWirkungLesen: (typeof _modulWirkungLesen !== 'undefined' ? _modulWirkungLesen : undefined),
   moduleNichtAngewandtLesen: (typeof moduleNichtAngewandtLesen !== 'undefined' ? moduleNichtAngewandtLesen : undefined),
   moduleNichtAngewandtZeileHTML: (typeof moduleNichtAngewandtZeileHTML !== 'undefined' ? moduleNichtAngewandtZeileHTML : undefined),
@@ -295,6 +296,10 @@ function __bereichsDefinitionenPruefenSynchron(d) {
      einem ReferenceError. SEKTOR_BY_ID ist seit dieser Aenderung eine let-Bindung: als Getter
      exportiert, sonst waere der Export der Schnappschuss VOR der Anmeldung. */
   bereichsModulPruefenLesen: (typeof bereichsModulPruefenLesen !== 'undefined' ? bereichsModulPruefenLesen : undefined),
+  _zerfallZusammensetzen: (typeof _zerfallZusammensetzen !== 'undefined' ? _zerfallZusammensetzen : undefined),
+  _situationAusModulLesen: (typeof _situationAusModulLesen !== 'undefined' ? _situationAusModulLesen : undefined),
+  _BEREICH_ID_FORM_LESEN: (typeof _BEREICH_ID_FORM_LESEN !== 'undefined' ? _BEREICH_ID_FORM_LESEN : undefined),
+  _SITUATION_ID_FORM_LESEN: (typeof _SITUATION_ID_FORM_LESEN !== 'undefined' ? _SITUATION_ID_FORM_LESEN : undefined),
   _bereichsModuleAusDepotAnmeldenLesen: (d) => { __bereichsDefinitionenPruefenSynchron(d || (typeof data !== 'undefined' ? data : null)); return _bereichsModuleAusDepotAnmeldenLesen(d); },
   bereicheAlleLesen: (typeof bereicheAlleLesen !== 'undefined' ? bereicheAlleLesen : undefined),
   // LA1 (19.09.2026) — der Hinweis auf nicht Darstellbares (DoD-Schlußmessung Punkt 4).

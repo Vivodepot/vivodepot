@@ -172,12 +172,19 @@ function ausgabeZeilen(zeilen, veroeffentlicht) {
   return zeilen.filter((z) => veroeffentlicht.includes(z.datensatz) && AUSGABE_STUFEN.includes(z.stufe));
 }
 
+/** Ist die Fassung der Zeile nicht fest? Steht im Pin des Datensatzes (bereiche/bezuege-quellen.json, fest: false). */
+function nichtFest(z, lock) {
+  const q = ((lock && lock.quellen) || []).find((x) => x.datensatz === z.datensatz);
+  return Boolean(q && q.fest === false);
+}
+
 function sssomZeile(z, fassung, lock) {
   const ziel = iriForm.zielIri(z);   // das Ziel als IRI nach der Form seines Standards (tools/lib/feldregister-iri.js); ohne Form bricht die Ausgabe ab
   const autor = stelle(z.vorgeschlagenVon);
   const pruefer = stelle(z.bestaetigtVon);
   /* other ist in SSSOM 1.0.0 durch „|“ getrennt; Stand und Begründungsart aus derselben Quelle wie im JSON-LD (zuordnungStand). */
-  const stand = adressen.zuordnungStand(z);
+  // Eine nicht feste Fassung (Pin mit fest: false) steht sichtbar da, wie im JSON-LD (U2-ADR-456 Punkt 4).
+  const stand = adressen.zuordnungStand(nichtFest(z, lock) ? { ...z, fest: false } : z);
   const zeile = {
     subject_id: curie(adressen.adresse(z.kennung)),
     predicate_id: adressen.SKOS_BEZUG[z.grad],
@@ -431,6 +438,6 @@ function zuordnungenPdf({ zeilen, bezuegeZeilen, fassung, hash, veroeffentlicht,
 
 module.exports = {
   SSSOM_DATEI, SSSOM_PRUEFSUMME, PDF_DATEI, MAPPING_SET_ID, STANDARD, AUSGABE_STUFEN, PRAEFIXE, ZIEL_VORLAGEN, zielIri, vorlagenPraefixe, ansichtAdresse, SPALTEN, CURIE_SPALTEN, DATENSATZ_NAMEN, QUELLE_ADRESSE, zielNamen, praefixSchluessel,
-  curie, ausCurie, stelle, objectSource, ausgabeZeilen, sssomZeile, sssomTsv, sssomLesen, beschreibung,
+  curie, ausCurie, stelle, objectSource, nichtFest, ausgabeZeilen, sssomZeile, sssomTsv, sssomLesen, beschreibung,
   kernBibliotheken, qrAdresse, qrMatrix, qrSvg, zuordnungenPdf, laeufe, pdfText, WINANSI,
 };

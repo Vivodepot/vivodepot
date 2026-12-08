@@ -129,6 +129,9 @@ const POSITIVLISTE = Object.freeze([
      entscheidet nur, ob ein ersetzter LEERER Bereich ruht; ein Bereich mit Wert bleibt sichtbar, Herkunft oder Zusicherung folgen nicht. */
   ["lesen", "_ersetzteBereicheLesen", "const e = data && data.abWerkMitschrift && data.abWerkMitschrift.bereichsErsatz;", G.MITSCHRIFT_NACH_INHALT],
   ["lesen", "_rrListeAusDepot", "const mit = data && data.abWerkMitschrift;", G.MITSCHRIFT_ANZEIGE_BEZEICHNUNG],
+  // 04.12.2026 (Rechtsraum ohne Sprachfelder): der Name eines Rechtsraums aus der Mitschrift nur für die Modulzeile (escapeHTML); Probe:
+  // tests/rechtsraum-ohne-sprachfelder.test.js [Datei·Anzeige ohne Vertrauen]. Wort der Gegenlesung 04.12.2026.
+  ["lesen", "rechtsraumTextAusDateiLesen", "const mit = (typeof data !== 'undefined' && data) ? data.abWerkMitschrift : null;", G.MITSCHRIFT_ANZEIGE_BEZEICHNUNG],
   ["lesen", "_bereichsDefinitionenPruefenLesen", "const ms = d && d.abWerkMitschrift;", G.MITSCHRIFT_PRUEFUNG],
   ["lesen", "_angehoerigenVorlagenAusDepotAnmeldenLesen", "try { if (ziel && ziel.abWerkMitschrift && Array.isArray(ziel.abWerkMitschrift.angehoerigen)) mitschrift = ziel.abWerkMitschrift.angehoerigen; } catch (_) { mitschrift = []; }", G.MITSCHRIFT_NACH_INHALT],
   ["lesen", "_situationenAusDepotAnmeldenLesen", "try { if (ziel && ziel.abWerkMitschrift && Array.isArray(ziel.abWerkMitschrift.situationen)) mitschrift = ziel.abWerkMitschrift.situationen; } catch (_) { mitschrift = []; }", G.MITSCHRIFT_NACH_INHALT],

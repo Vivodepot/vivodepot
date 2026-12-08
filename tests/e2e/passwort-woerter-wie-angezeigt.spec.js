@@ -102,3 +102,22 @@ for (const s of SPRACHEN) {
     await expect(page.locator('#app.an'), 'das Depot öffnet ohne Trenner: „' + ohne.toUpperCase() + '“').toBeAttached({ timeout: 15000 });
   });
 }
+
+/* PW-WECHSEL-GLEICH (MITTEL, 12.11.2026): ein neues Passwort aus sechs Wörtern wird in der Kanonform abgeleitet. Wer die Wörter
+   beim Anlegen mit Großbuchstaben und Leerzeichen tippt, öffnet später mit jeder Schreibung. Vorher lag das Depot unter der
+   getippten Form, und die Wörter in Kleinschrift mit Bindestrichen öffneten nicht. */
+test('[PW-WECHSEL-GLEICH·Anlegen·DE] sechs eigene Wörter, mit Großbuchstaben und Leerzeichen angelegt, öffnen klein mit Bindestrichen', async ({ page }) => {
+  const getippt = 'Tinte Wolke Hafen Apfel Geige Birke';
+  await anlegeDialogMitVorschlag(page, h.KERN_URL_PRIVAT_DE);
+  await page.click('#id-pw-eigen-weg');   // das Passwort-Feld steht erst beim eigenen Passwort offen
+  await page.fill('#id-pw', getippt);
+  await probeBestaetigen(page, getippt);
+  await expect(page.locator('#id-pw2')).toBeHidden({ timeout: 10000 });
+  await anlegenAbschliessen(page);
+
+  await page.reload();
+  await page.locator('#co-pw').waitFor({ state: 'visible', timeout: 10000 });
+  await page.fill('#co-pw', 'tinte-wolke-hafen-apfel-geige-birke');
+  await page.click('#w-oeffnen');
+  await expect(page.locator('#app.an'), 'das Depot öffnet mit denselben Wörtern in anderer Schreibung').toBeAttached({ timeout: 15000 });
+});

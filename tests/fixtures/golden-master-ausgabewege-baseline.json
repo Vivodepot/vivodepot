@@ -1716,7 +1716,7 @@
         {
           "kennung": "administration.protonMailEncryptedEmail",
           "wert": "elisabeth.ews@example.de",
-          "grad": "eng",
+          "grad": "weit",
           "fimFeld": {
             "id": "F00000000071",
             "fassung": "1.6.0",
@@ -23257,55 +23257,34 @@
               "dezimaltrenner": ",",
               "tausendertrenner": "."
             },
-            "name": {
-              "de": "Deutschland",
-              "en": "Germany"
-            },
             "rechtsformen": [
               {
                 "kennung": "e.V.",
-                "labelEn": "Registered association (e.V.)",
                 "art": "verein"
               },
               {
                 "kennung": "GmbH",
-                "labelEn": "GmbH (limited company)",
                 "art": "unternehmen"
               },
               {
                 "kennung": "AG",
-                "labelEn": "AG (public limited company)",
                 "art": "unternehmen"
               },
               {
-                "kennung": "Anstalt öffentlichen Rechts",
-                "labelEn": "Public-law institution"
+                "kennung": "Anstalt öffentlichen Rechts"
               },
               {
                 "kennung": "Behörde",
-                "labelEn": "Public authority",
                 "art": "behoerde"
               },
               {
-                "kennung": "sonstige Körperschaft",
-                "labelEn": "Other corporate body"
+                "kennung": "sonstige Körperschaft"
               }
             ],
             "formate": [
               "xoev-verwaltung",
               "fim-json"
             ],
-            "hinweise": {
-              "de": {
-                "anlegen": "Die Dokumentarten und Angaben hier richten sich nach deutschem Recht.",
-                "fuss": "Dokumentart nach deutschem Recht."
-              },
-              "en": {
-                "anlegen": "The document types and details here follow German law.",
-                "fuss": "Document type under German law.",
-                "vorschlag": true
-              }
-            },
             "typen": {
               "enduring-power-of-attorney": {
                 "katalogVersion": 1,
@@ -24200,16 +24179,7 @@
                 },
                 "zweck": [
                   "postmortalespersoenlichkeitsrecht"
-                ],
-                "hinweise": {
-                  "de": {
-                    "fuss": "Ein ausgedrucktes Blatt, das Sie nur unterschreiben und beilegen, wird nicht Teil Ihres Testaments. Damit Ihre Festlegungen gelten, schreiben Sie sie vollständig von Hand ab, mit Ort, Datum und Unterschrift, oder Sie lassen sie von einer Notarin oder einem Notar beurkunden."
-                  },
-                  "en": {
-                    "fuss": "A printed sheet that you only sign and enclose does not become part of your will. For your choices to apply, copy them out entirely by hand, with place, date and signature, or have them recorded by a notary.",
-                    "vorschlag": true
-                  }
-                }
+                ]
               },
               "will": {
                 "katalogVersion": 1,
@@ -24246,26 +24216,17 @@
             "lebenslageHinweise": {
               "lange-krankheit": [
                 {
-                  "text": {
-                    "de": "Krankengeld gibt es wegen derselben Krankheit für höchstens 78 Wochen innerhalb von je drei Jahren.",
-                    "en": "Sickness benefit (Krankengeld) for the same illness is paid for at most 78 weeks within each three-year period."
-                  },
+                  "kennung": "sgb5-48",
                   "quelle": "https://www.gesetze-im-internet.de/sgb_5/__48.html",
                   "norm": "§ 48 SGB V"
                 },
                 {
-                  "text": {
-                    "de": "Danach kann Arbeitslosengeld in Betracht kommen, auch wenn die Leistungsfähigkeit noch gemindert ist.",
-                    "en": "After that, unemployment benefit may be available even if the ability to work is still reduced."
-                  },
+                  "kennung": "sgb3-145",
                   "quelle": "https://www.gesetze-im-internet.de/sgb_3/__145.html",
                   "norm": "§ 145 SGB III"
                 },
                 {
-                  "text": {
-                    "de": "Fordert die Krankenkasse auf, Leistungen zur Rehabilitation zu beantragen, gilt dafür eine Frist von zehn Wochen.",
-                    "en": "If the health insurance fund asks for an application for rehabilitation benefits, a ten-week time limit applies."
-                  },
+                  "kennung": "sgb5-51",
                   "quelle": "https://www.gesetze-im-internet.de/sgb_5/__51.html",
                   "norm": "§ 51 SGB V"
                 }
@@ -25569,6 +25530,51 @@
                 "mehrfach": true
               }
             }
+          },
+          {
+            "modulTyp": "rechtsraumTextsatz",
+            "id": "rechtsraum-textsatz-de-de",
+            "sprache": "de",
+            "rechtsraum": "DE",
+            "moduleVersion": 1,
+            "anbieterId": "vivodepot",
+            "texte": {
+              "rechtsraum:DE.name": "Deutschland",
+              "rechtsraum:DE.hinweis.anlegen": "Die Dokumentarten und Angaben hier richten sich nach deutschem Recht.",
+              "rechtsraum:DE.hinweis.fuss": "Dokumentart nach deutschem Recht.",
+              "rechtsraum:DE/typ/ki-verfuegung.hinweis.fuss": "Ein ausgedrucktes Blatt, das Sie nur unterschreiben und beilegen, wird nicht Teil Ihres Testaments. Damit Ihre Festlegungen gelten, schreiben Sie sie vollständig von Hand ab, mit Ort, Datum und Unterschrift, oder Sie lassen sie von einer Notarin oder einem Notar beurkunden.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-48.text": "Krankengeld gibt es wegen derselben Krankheit für höchstens 78 Wochen innerhalb von je drei Jahren.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb3-145.text": "Danach kann Arbeitslosengeld in Betracht kommen, auch wenn die Leistungsfähigkeit noch gemindert ist.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-51.text": "Fordert die Krankenkasse auf, Leistungen zur Rehabilitation zu beantragen, gilt dafür eine Frist von zehn Wochen."
+            }
+          },
+          {
+            "modulTyp": "rechtsraumTextsatz",
+            "id": "rechtsraum-textsatz-en-de",
+            "sprache": "en",
+            "rechtsraum": "DE",
+            "moduleVersion": 1,
+            "anbieterId": "vivodepot",
+            "texte": {
+              "rechtsraum:DE.name": "Germany",
+              "rechtsraum:DE/rechtsform/e.V..label": "Registered association (e.V.)",
+              "rechtsraum:DE/rechtsform/GmbH.label": "GmbH (limited company)",
+              "rechtsraum:DE/rechtsform/AG.label": "AG (public limited company)",
+              "rechtsraum:DE/rechtsform/Anstalt öffentlichen Rechts.label": "Public-law institution",
+              "rechtsraum:DE/rechtsform/Behörde.label": "Public authority",
+              "rechtsraum:DE/rechtsform/sonstige Körperschaft.label": "Other corporate body",
+              "rechtsraum:DE.hinweis.anlegen": "The document types and details here follow German law.",
+              "rechtsraum:DE.hinweis.fuss": "Document type under German law.",
+              "rechtsraum:DE/typ/ki-verfuegung.hinweis.fuss": "A printed sheet that you only sign and enclose does not become part of your will. For your choices to apply, copy them out entirely by hand, with place, date and signature, or have them recorded by a notary.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-48.text": "Sickness benefit (Krankengeld) for the same illness is paid for at most 78 weeks within each three-year period.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb3-145.text": "After that, unemployment benefit may be available even if the ability to work is still reduced.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-51.text": "If the health insurance fund asks for an application for rehabilitation benefits, a ten-week time limit applies."
+            },
+            "vorschlag": [
+              "rechtsraum:DE.hinweis.anlegen",
+              "rechtsraum:DE.hinweis.fuss",
+              "rechtsraum:DE/typ/ki-verfuegung.hinweis.fuss"
+            ]
           }
         ],
         "standardVorlagen": [
@@ -45074,55 +45080,34 @@
               "dezimaltrenner": ",",
               "tausendertrenner": "."
             },
-            "name": {
-              "de": "Deutschland",
-              "en": "Germany"
-            },
             "rechtsformen": [
               {
                 "kennung": "e.V.",
-                "labelEn": "Registered association (e.V.)",
                 "art": "verein"
               },
               {
                 "kennung": "GmbH",
-                "labelEn": "GmbH (limited company)",
                 "art": "unternehmen"
               },
               {
                 "kennung": "AG",
-                "labelEn": "AG (public limited company)",
                 "art": "unternehmen"
               },
               {
-                "kennung": "Anstalt öffentlichen Rechts",
-                "labelEn": "Public-law institution"
+                "kennung": "Anstalt öffentlichen Rechts"
               },
               {
                 "kennung": "Behörde",
-                "labelEn": "Public authority",
                 "art": "behoerde"
               },
               {
-                "kennung": "sonstige Körperschaft",
-                "labelEn": "Other corporate body"
+                "kennung": "sonstige Körperschaft"
               }
             ],
             "formate": [
               "xoev-verwaltung",
               "fim-json"
             ],
-            "hinweise": {
-              "de": {
-                "anlegen": "Die Dokumentarten und Angaben hier richten sich nach deutschem Recht.",
-                "fuss": "Dokumentart nach deutschem Recht."
-              },
-              "en": {
-                "anlegen": "The document types and details here follow German law.",
-                "fuss": "Document type under German law.",
-                "vorschlag": true
-              }
-            },
             "typen": {
               "enduring-power-of-attorney": {
                 "katalogVersion": 1,
@@ -46017,16 +46002,7 @@
                 },
                 "zweck": [
                   "postmortalespersoenlichkeitsrecht"
-                ],
-                "hinweise": {
-                  "de": {
-                    "fuss": "Ein ausgedrucktes Blatt, das Sie nur unterschreiben und beilegen, wird nicht Teil Ihres Testaments. Damit Ihre Festlegungen gelten, schreiben Sie sie vollständig von Hand ab, mit Ort, Datum und Unterschrift, oder Sie lassen sie von einer Notarin oder einem Notar beurkunden."
-                  },
-                  "en": {
-                    "fuss": "A printed sheet that you only sign and enclose does not become part of your will. For your choices to apply, copy them out entirely by hand, with place, date and signature, or have them recorded by a notary.",
-                    "vorschlag": true
-                  }
-                }
+                ]
               },
               "will": {
                 "katalogVersion": 1,
@@ -46063,26 +46039,17 @@
             "lebenslageHinweise": {
               "lange-krankheit": [
                 {
-                  "text": {
-                    "de": "Krankengeld gibt es wegen derselben Krankheit für höchstens 78 Wochen innerhalb von je drei Jahren.",
-                    "en": "Sickness benefit (Krankengeld) for the same illness is paid for at most 78 weeks within each three-year period."
-                  },
+                  "kennung": "sgb5-48",
                   "quelle": "https://www.gesetze-im-internet.de/sgb_5/__48.html",
                   "norm": "§ 48 SGB V"
                 },
                 {
-                  "text": {
-                    "de": "Danach kann Arbeitslosengeld in Betracht kommen, auch wenn die Leistungsfähigkeit noch gemindert ist.",
-                    "en": "After that, unemployment benefit may be available even if the ability to work is still reduced."
-                  },
+                  "kennung": "sgb3-145",
                   "quelle": "https://www.gesetze-im-internet.de/sgb_3/__145.html",
                   "norm": "§ 145 SGB III"
                 },
                 {
-                  "text": {
-                    "de": "Fordert die Krankenkasse auf, Leistungen zur Rehabilitation zu beantragen, gilt dafür eine Frist von zehn Wochen.",
-                    "en": "If the health insurance fund asks for an application for rehabilitation benefits, a ten-week time limit applies."
-                  },
+                  "kennung": "sgb5-51",
                   "quelle": "https://www.gesetze-im-internet.de/sgb_5/__51.html",
                   "norm": "§ 51 SGB V"
                 }
@@ -47386,6 +47353,51 @@
                 "mehrfach": true
               }
             }
+          },
+          {
+            "modulTyp": "rechtsraumTextsatz",
+            "id": "rechtsraum-textsatz-de-de",
+            "sprache": "de",
+            "rechtsraum": "DE",
+            "moduleVersion": 1,
+            "anbieterId": "vivodepot",
+            "texte": {
+              "rechtsraum:DE.name": "Deutschland",
+              "rechtsraum:DE.hinweis.anlegen": "Die Dokumentarten und Angaben hier richten sich nach deutschem Recht.",
+              "rechtsraum:DE.hinweis.fuss": "Dokumentart nach deutschem Recht.",
+              "rechtsraum:DE/typ/ki-verfuegung.hinweis.fuss": "Ein ausgedrucktes Blatt, das Sie nur unterschreiben und beilegen, wird nicht Teil Ihres Testaments. Damit Ihre Festlegungen gelten, schreiben Sie sie vollständig von Hand ab, mit Ort, Datum und Unterschrift, oder Sie lassen sie von einer Notarin oder einem Notar beurkunden.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-48.text": "Krankengeld gibt es wegen derselben Krankheit für höchstens 78 Wochen innerhalb von je drei Jahren.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb3-145.text": "Danach kann Arbeitslosengeld in Betracht kommen, auch wenn die Leistungsfähigkeit noch gemindert ist.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-51.text": "Fordert die Krankenkasse auf, Leistungen zur Rehabilitation zu beantragen, gilt dafür eine Frist von zehn Wochen."
+            }
+          },
+          {
+            "modulTyp": "rechtsraumTextsatz",
+            "id": "rechtsraum-textsatz-en-de",
+            "sprache": "en",
+            "rechtsraum": "DE",
+            "moduleVersion": 1,
+            "anbieterId": "vivodepot",
+            "texte": {
+              "rechtsraum:DE.name": "Germany",
+              "rechtsraum:DE/rechtsform/e.V..label": "Registered association (e.V.)",
+              "rechtsraum:DE/rechtsform/GmbH.label": "GmbH (limited company)",
+              "rechtsraum:DE/rechtsform/AG.label": "AG (public limited company)",
+              "rechtsraum:DE/rechtsform/Anstalt öffentlichen Rechts.label": "Public-law institution",
+              "rechtsraum:DE/rechtsform/Behörde.label": "Public authority",
+              "rechtsraum:DE/rechtsform/sonstige Körperschaft.label": "Other corporate body",
+              "rechtsraum:DE.hinweis.anlegen": "The document types and details here follow German law.",
+              "rechtsraum:DE.hinweis.fuss": "Document type under German law.",
+              "rechtsraum:DE/typ/ki-verfuegung.hinweis.fuss": "A printed sheet that you only sign and enclose does not become part of your will. For your choices to apply, copy them out entirely by hand, with place, date and signature, or have them recorded by a notary.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-48.text": "Sickness benefit (Krankengeld) for the same illness is paid for at most 78 weeks within each three-year period.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb3-145.text": "After that, unemployment benefit may be available even if the ability to work is still reduced.",
+              "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-51.text": "If the health insurance fund asks for an application for rehabilitation benefits, a ten-week time limit applies."
+            },
+            "vorschlag": [
+              "rechtsraum:DE.hinweis.anlegen",
+              "rechtsraum:DE.hinweis.fuss",
+              "rechtsraum:DE/typ/ki-verfuegung.hinweis.fuss"
+            ]
           }
         ],
         "standardVorlagen": [

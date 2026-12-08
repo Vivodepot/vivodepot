@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/rechtsraum-textsatz-modul-schema.json",
+  "title": "Vivodepot Rechtsraum-Textsatz",
+  "description": "Die Texte eines Rechtsraums in einer Sprache: Name, Namen der Rechtsformen, Anlege- und Fuß-Satz, Fuß-Satz je Dokumenttyp und Texte der Lebenslagen-Hinweise. Das Rechtsraum-Modul selbst trägt nur Kennungen, Regeln, Normen und Quellen; eine weitere Sprache entsteht allein durch ein weiteres Modul dieser Form. Maßstab ist der Kern: _rechtsraumTextsatzGrund in vivodepot.html. Der Kern verlangt zusätzlich, dass jeder Schlüssel mit dem Code dieses Moduls beginnt (rechtsraum:<CODE>. oder rechtsraum:<CODE>/), und trägt einen Text nur dort ein, wo das Sprachfach noch keinen hat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["modulTyp", "sprache", "rechtsraum", "moduleVersion", "texte"],
+  "properties": {
+    "modulTyp": { "const": "rechtsraumTextsatz" },
+    "id": { "description": "Kennung des Moduls, eindeutig je Rezept (z. B. rechtsraum-textsatz-de-de).", "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "sprache": { "description": "Sprache der Texte (ISO 639, klein).", "type": "string", "pattern": "^[a-z]{2,3}$" },
+    "rechtsraum": { "description": "Code des Rechtsraums, dessen Texte das Modul trägt (z. B. DE, GB-ENG).", "type": "string", "pattern": "^[A-Za-z]{2}(-[A-Za-z0-9]{1,8})?$" },
+    "moduleVersion": { "description": "Fassung des Moduls, ganzzahlig ab 1.", "type": "integer", "minimum": 1 },
+    "anbieterId": { "description": "Wer das Modul herausgibt.", "type": "string", "minLength": 1 },
+    "texte": {
+      "description": "Schlüssel → Text. Reiner Text, kein Markup, höchstens 2000 Zeichen. Schlüssel: rechtsraum:<CODE>.name, rechtsraum:<CODE>/rechtsform/<kennung>.label, rechtsraum:<CODE>.hinweis.anlegen, rechtsraum:<CODE>.hinweis.fuss, rechtsraum:<CODE>/typ/<typ>.hinweis.fuss, rechtsraum:<CODE>/lebenslage/<lage>/<kennung>.text.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^rechtsraum:[A-Z]{2}(-[A-Z0-9]{1,8})?[./]" },
+      "additionalProperties": { "type": "string", "pattern": "\\S", "maxLength": 2000 }
+    },
+    "vorschlag": {
+      "description": "Schlüssel, deren Text noch nicht freigegeben ist. Der Kern zeigt sie nicht, bis der Schlüssel hier gestrichen ist.",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

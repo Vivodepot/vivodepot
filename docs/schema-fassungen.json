@@ -477,6 +477,25 @@
      "blob": "19ec9826a0ba99d4bc0086e398f614ee207727aa",
      "shaKanon": "0653538eb30779101f504c99830a1e74f466768b4dc70fda09e3b1b699a4f670",
      "shaAusgeliefert": "897a8d1d47f6f363e1809af293ef1fa7bbe209250744f8625394d077691592b7"
+    },
+    {
+     "n": 10,
+     "adresse": "https://vivodepot.de/schemas/rechtsraum-modul/10.json",
+     "blob": "e62567a026ce369f0278ec07d406ecb2d24d4ddd",
+     "shaKanon": "e2ddf746cd5dbde39603bd9daf9bc4d98f0958fb93d6ede3c3441cdc797bf424",
+     "shaAusgeliefert": "3e03de87deeff32e97cd5f020fb708b70e2551c3afc7c7e0d4be2e324094d948"
+    }
+   ]
+  },
+  "rechtsraum-textsatz-modul": {
+   "adresse": "https://vivodepot.de/schemas/rechtsraum-textsatz-modul-schema.json",
+   "fassungen": [
+    {
+     "n": 1,
+     "adresse": "https://vivodepot.de/schemas/rechtsraum-textsatz-modul/1.json",
+     "blob": "f913cd187f93bb0d778892fd5033d47c6cc6f139",
+     "shaKanon": "e67be28d36d56affc5e85fc046b2bee28ecb08754a8f0b07e5aec12d81efcc1a",
+     "shaAusgeliefert": "fe301a01a52739b6a609a2694b4cb264026d18c9129f191af77b0bbcba955025"
     }
    ]
   },

@@ -55,7 +55,7 @@ test('[Abgeben·Grenze] was der Text noch sagt, hält der Kern: nach dem Abgeben
   const { V } = ladeKern();
   await V.depotAnlegen('Abgeben-Grenze-2026!');
   V.akteurSelbstErklaeren('Probe');
-  await V.subDepotAnlegen({ bezeichnung: 'Kind', inhaberin: 'Kind', verwaltungsTyp: 'verwaltet', subPasswort: 'Sub-Grenze-2026!' });
+  await V.subDepotAnlegen({ bezeichnung: 'Kind', inhaberin: 'Kind', verwaltungsTyp: 'verwaltet' }, 'Sub-Grenze-2026!');
   const e = V.getData().verwalteteDepots[0];
   assert.ok(e.umschlag, 'Vorbedingung: der Umschlag liegt in der Datei');
   V.subDepotAushaengen(e.depotUUID, { absicht: 'abgeben', empfaenger: 'Kind' });

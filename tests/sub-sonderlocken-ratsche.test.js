@@ -178,14 +178,14 @@ const ANKER_S6 = funktionsKoerper('passwortWechselDurchfuehren');
 const SUB_S6 = funktionsKoerper('subDepotEigenerPasswortWechsel');
 function s6Urteil(kern, anker, sub) {
   const raus = [];
-  if (!kern || !/neuPasswort !== String\(neuPasswort\)/.test(kern) || anzahl(kern, 'normalizePassword(neuPasswort)') !== 1) raus.push('kern: NFC ohne Rückfall');
+  if (!kern || !/neuPasswort !== String\(neuPasswort\)/.test(kern) || anzahl(kern, 'pwNeuForm(neuPasswort)') !== 1) raus.push('kern: NFC ohne Rückfall');
   if (!kern || anzahl(kern, 'new Uint8Array(16)') !== 1 || anzahl(kern, 'new Uint8Array(32)') !== 1) raus.push('kern: Salze 16/32');
   if (!kern || anzahl(kern, 'mitSitzung ? await VdCrypto.setupSession(neuNfc, pbkdf2Salt) : await depotMasterHkdfKey(neuNfc, pbkdf2Salt)') !== 1
     || anzahl(kern, 'setupSession(') !== 1 || anzahl(kern, 'depotMasterHkdfKey(') !== 1) raus.push('kern: genau eine Ableitung');
   for (const [name, k] of [['anker', anker], ['sub', sub]]) {
     if (anzahl(k, '_passwortWechselKern(') !== 1) raus.push(name + ': ruft den Kern genau einmal');
     if (/getRandomValues\(/.test(k)) raus.push(name + ': eigene Salze');
-    if (/normalizePassword\((pwNeu|neuPasswort)\)/.test(k)) raus.push(name + ': eigenes NFC des neuen Passworts');
+    if (/(normalizePassword|pwNeuForm)\((pwNeu|neuPasswort)\)/.test(k)) raus.push(name + ': eigenes NFC des neuen Passworts');
     if (/depotMasterHkdfKey\(|setupSession\(/.test(k)) raus.push(name + ': eigene Ableitung');
   }
   if (anzahl(anker, '_passwortWechselKern(pwNeu, aktuelleDepotUUID, true)') !== 1) raus.push('anker: leitet über die Sitzung ab');
@@ -205,7 +205,7 @@ test('[SUB-SONDERLOCKEN·S6·Klasse·Rot-Beweis] ein Sub-Wechsel mit eigenen Sal
   assert.notEqual(sub, SUB_S6, 'Vorbedingung: der Kern-Aufruf steht im Sub-Wechsel');
   assert.deepEqual(s6Urteil(KERN_S6, ANKER_S6, sub),
     ['sub: ruft den Kern genau einmal', 'sub: eigene Salze', 'sub: eigenes NFC des neuen Passworts', 'sub: eigene Ableitung', 'sub: leitet ohne Sitzung ab']);
-  const kern = KERN_S6.replace('const neuNfc = normalizePassword(neuPasswort);', 'const neuNfc = neuPasswort;');
+  const kern = KERN_S6.replace('const neuNfc = pwNeuForm(neuPasswort);', 'const neuNfc = neuPasswort;');
   assert.deepEqual(s6Urteil(kern, ANKER_S6, SUB_S6), ['kern: NFC ohne Rückfall'], 'ein Kern ohne NFC fiele auf');
 });
 

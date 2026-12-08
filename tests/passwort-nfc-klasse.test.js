@@ -340,7 +340,8 @@ const MINDESTBESTAND_PBKDF2 = Object.freeze([
   'vivodepot-lesen.html|_angDeriveKey', 'vivodepot-lesen.html|_empfaengerQrSchluesselEntschluesseln',
 ]);
 
-const NORMALISIERT = /normalizePassword\(|\.normalize\(\s*['"]NFC['"]\s*\)/;
+/* pwNeuForm (PW-WECHSEL-GLEICH, 12.11.2026) normalisiert selbst zuerst nach NFC; das hält die Probe [Passwort-NFC·pwNeuForm] fest. */
+const NORMALISIERT = /normalizePassword\(|pwNeuForm\(|\.normalize\(\s*['"]NFC['"]\s*\)/;
 
 /* Nur die Skript-Inhalte, ohne den gepinnten Block, ohne Kommentare; alles andere wird zu Leerzeichen, Zeilen bleiben stehen. */
 function codeAusserhalbDesBlocks(html) {
@@ -707,4 +708,13 @@ test('[Passwort·vdkey·Öffnen] eine .vdkey-Datei mit 8 Zeichen aus einer früh
     const rumpf = t.slice(von, t.indexOf('\n}\n', von));
     assert.equal(/MINDESTLAENGE|\.length\s*</.test(rumpf), false, d + ': das Öffnen prüft keine Länge');
   }
+});
+
+test('[Passwort-NFC·pwNeuForm] pwNeuForm gilt als NFC, weil es zuerst normalizePassword anwendet und nur dessen Ergebnis weitergibt', () => {
+  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const i = kern.indexOf('function pwNeuForm(');
+  assert.ok(i >= 0, 'pwNeuForm fehlt');
+  const koerper = kern.slice(i, kern.indexOf('\n}\n', i) + 2);
+  assert.match(koerper, /^function pwNeuForm\(eingabe\) \{\n  const nfc = normalizePassword\(eingabe\);\n  const teile = nfc\.trim\(\)\.split\(\/\[\\s\\-_\.,;\/\]\+\/\)\.filter\(Boolean\);\n  return \(teile\.length > 1 && pwWoerterKanon\(nfc\)\) \|\| nfc;\n\}$/,
+    'pwNeuForm muss genau NFC und danach höchstens die Kanonform (a bis z, klein, nur mit Trennern) liefern');
 });

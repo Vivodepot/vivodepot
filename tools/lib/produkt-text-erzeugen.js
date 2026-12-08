@@ -35,6 +35,15 @@ const AB_WERK_REGIONEN = Object.freeze([
     nativerWert: 'Object.freeze([])',
   },
   {
+    // Die Texte eines Rechtsraums je Sprache (03.12.2026): Name, Rechtsformen, Hinweise und Lebenslagen-Texte im Schlüsselraum
+    // `rechtsraum:<CODE>…`. Eine Liste, je Rechtsraum und Sprache ein Modul; sie ergänzt das Sprachfach und überschreibt nie einen Text.
+    modulTyp: 'rechtsraumTextsatz',
+    kennung: 'AB_WERK_RECHTSRAUM_TEXTSATZ',
+    begin: '/* AB_WERK_RECHTSRAUM_TEXTSATZ:BEGIN */',
+    ende: '/* AB_WERK_RECHTSRAUM_TEXTSATZ:END */',
+    nativerWert: 'Object.freeze([])',
+  },
+  {
     modulTyp: 'textsatz',
     kennung: 'AB_WERK_SPRACHE_PRODUKT',
     begin: '/* AB_WERK_SPRACHE_PRODUKT:BEGIN */',
@@ -156,6 +165,8 @@ const AB_WERK_REGIONEN = Object.freeze([
     begin: '/* AB_WERK_BRANDING_PRODUKT:BEGIN */',
     ende: '/* AB_WERK_BRANDING_PRODUKT:END */',
     nativerWert: 'null',
+    // Lese-App je Rezept (04.12.2026): der Platz steht auch in der Lese-App; sie liest Name und Domain daraus.
+    dateien: ['vivodepot.html', 'vivodepot-lesen.html'],
   },
   {
     modulTyp: 'rechtsraum',
@@ -322,9 +333,16 @@ function _unsigniertesModulKlassifizieren(roh, basisname) {
 /* DER BACKSCHRITT SELBST — reiner Text-Ersetzer auf BEREITS KLASSIFIZIERTEN Modul-Objekten,
    kein `fs`, kein Pfad. `dateiname` ist nur die Bezeichnung in einer Fehlermeldung (s.
    `_regionSpanne`), kein Lesevorgang. */
+// In welchen Dateien eine Region steht (Lese-App je Rezept, 04.12.2026): ohne Angabe nur im Kern.
+function _regionDateien(region) { return region.dateien || ['vivodepot.html']; }
+
 function _abWerkModuleAufText(quelle, klassifiziert, dateiname) {
   const ergebnis = { module: [] };
+  // Zieldatei nach dem Dateinamen am Ende des Pfads: nur die Lese-App ist eine eigene Zieldatei, jede andere Bezeichnung
+  // (ein voller Pfad, ein Produktname) meint den Kern.
+  const datei = String(dateiname || '').split(/[\\/]/).pop() === 'vivodepot-lesen.html' ? 'vivodepot-lesen.html' : 'vivodepot.html';
   for (const region of AB_WERK_REGIONEN) {
+    if (!_regionDateien(region).includes(datei)) continue;
     const treffer = klassifiziert.filter((m) => m.region === region);
     if (!treffer.length) continue;
     // textsatz/bereichsErsatz sind Aktiv-Konzepte (genau eine Sprache bzw. genau ein Bündel-
@@ -333,7 +351,7 @@ function _abWerkModuleAufText(quelle, klassifiziert, dateiname) {
     const istListenTyp = region.modulTyp === 'logikModul' || region.modulTyp === 'bereich' || region.modulTyp === 'vorlage'
       || region.modulTyp === 'situation' || region.modulTyp === 'wizard'
       || region.modulTyp === 'dokumentModul' || region.modulTyp === 'standardVorlage'
-      || region.modulTyp === 'angehoerigenVorlage' || region.modulTyp === 'rechtsraum' || region.modulTyp === 'sprachangebot'
+      || region.modulTyp === 'angehoerigenVorlage' || region.modulTyp === 'rechtsraum' || region.modulTyp === 'sprachangebot' || region.modulTyp === 'rechtsraumTextsatz'
       || region.modulTyp === 'pruefmodul';
     const wert = istListenTyp ? treffer.map((m) => m.roh) : treffer[0].roh;
     if (!istListenTyp && treffer.length > 1) {
@@ -740,6 +758,16 @@ function produktTextErzeugen(kernText, { modulauswahl, vorDepotKonfigurationInha
   const { quelle, ergebnis } = _abWerkModuleAufText(nachServiceWorker, klassifiziert, datei);
   return { text: _htmlLangAufText(quelle, bauplan.module.map((m) => m.roh), datei), module: ergebnis.module.concat(bauplan.ergaenzungen), bauplanOffen: bauplan.bauplanOffen };
 }
+
+/* Lese-App je Rezept (04.12.2026): dieselben Module, nur in die Plätze, die auch in der Lese-App stehen (AB_WERK_REGIONEN, dateien).
+   Die Lese-App bekommt sonst nichts aus dem Rezept; außerhalb der Plätze bleibt sie byte-gleich. */
+function leseTextErzeugen(leseText, { unsignierteModule }) {
+  const datei = 'vivodepot-lesen.html';
+  const bauplan = _rechtsraumBauplanEinsetzen(unsignierteModule || []);
+  const klassifiziert = bauplan.module.map((m) => _unsigniertesModulKlassifizieren(m.roh, m.basisname));
+  const { quelle, ergebnis } = _abWerkModuleAufText(leseText, klassifiziert, datei);
+  return { text: quelle, module: ergebnis.module };
+}
 /* ==PRODUKT_TEXT_ERZEUGEN:END== */
 
 /* ── Testfläche im Erzeugnis: verweigern auf dem Auslieferungsweg (U2-ADR-494, Wort der Gegenlesung 10.10.2026) ──────────────
@@ -817,7 +845,7 @@ module.exports = {
   _unsigniertesModulKlassifizieren, _abWerkModuleAufText, _rechtsraumBauplanEinsetzen,
   VOR_DEPOT_MARKER_BEGIN, VOR_DEPOT_MARKER_ENDE, _vorDepotKonfigurationSpanne, _vorDepotKonfigurationAufText,
   SERVICE_WORKER_MARKER_BEGIN, SERVICE_WORKER_MARKER_ENDE, _serviceWorkerVorhandenSpanne, _serviceWorkerVorhandenAufText,
-  produktTextErzeugen, ENTWICKLERLEISTE_MARKEN, _entwicklerleisteSchneiden,
+  produktTextErzeugen, leseTextErzeugen, _regionDateien, ENTWICKLERLEISTE_MARKEN, _entwicklerleisteSchneiden,
   KERN_TESTFLAECHE_MARKEN, _kernTestflaecheSchneiden, testflaecheImErzeugnis, testflaecheVerweigern, TESTFASSUNG_VERMERK, VOR_DEPOT_NACHLADEN_MARKEN, VOR_DEPOT_EINGEBACKEN, _vorDepotNachladenSchneiden,
   HERKUNFTSORT_BLOCK_ANFANG, HERKUNFTSORT_BLOCK_ENDE, herkunftsortBlockFinden, herkunftsortAngabenLesen, herkunftsortRezeptPruefen,
   erscheinungsbildRegelnLesen, _erscheinungsbildPruefen, _erscheinungsbildVorBacken, _ebStilPruefen, _ebLayoutPruefen, erscheinungsbildSchriftenVorBacken, pdfPflichtMenge, PDF_PROFIL_LATEIN,

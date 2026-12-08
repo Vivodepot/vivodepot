@@ -404,7 +404,7 @@ function eintragSeite(f, { standards, veroeffentlicht, bereichLabel, bereichEn }
         + '<td><a href="' + h(e.ziel) + '"><code>' + h(sssom.curie(e.ziel)) + '</code></a>'
         + (e.ansicht ? '<br><a href="' + h(e.ansicht) + '">' + zwei('ansichtHerausgeber') + '</a>' : '') + '</td>'
         + '<td title="' + h(adressen.SKOS_BEZUG[e.grad] || '') + '">' + grad + '</td>'
-        + '<td>' + h(e.fassung || '–') + '</td>'
+        + '<td>' + h(e.fassung || '–') + (e.fest === false ? '<br>' + zwei('fassungNichtFest') : '') + '</td>'
         + '<td data-pruefstand>' + h(e.bestaetigtVon ? '' : p.de) + (e.bestaetigtVon ? '' : '<br><span class="lang-en" lang="en">' + h(p.en) + '</span>') + '</td>'
         + '<td>' + (e.bestaetigtVon ? h(p.de) + '<br><span class="lang-en" lang="en">' + h(p.en) + '</span>' : '–') + '</td>'
         + '<td>' + ZUSTAND[k].zeichen + ' ' + zwei(ZUSTAND[k].text) + '</td></tr>');

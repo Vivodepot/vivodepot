@@ -130,7 +130,7 @@ function begriff(f, kennungen) {
 function zuordnungStand(z) {
   return {
     mapping_justification: z.bestaetigtVon ? 'semapv:MappingReview' : 'semapv:ManualMappingCuration',
-    other: ['stufe=' + z.stufe].concat(z.bestaetigtAm ? ['bestaetigt_am=' + z.bestaetigtAm] : []).join('|'),
+    other: ['stufe=' + z.stufe].concat(z.bestaetigtAm ? ['bestaetigt_am=' + z.bestaetigtAm] : [], z.fest === false ? ['fest=false'] : []).join('|'),
   };
 }
 /* Prüfstand einer Entsprechung, DE und EN, aus Stufe und Bestätigung der Zeile in bereiche/bezuege.json (25.11.2026).

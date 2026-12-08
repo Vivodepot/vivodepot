@@ -39,12 +39,12 @@
    "grund": " · U2-ADR-457 Nachtrag v865: _halterSignaturHolen reicht die eingebettete noble-ed25519 (fa14496) in deriveHalterSignaturV4; genau eine Stelle, Bedingung der Krypto-Gegenlesung · Befund KRYPTO-AUFRUFER-BLIND (02.11.2026): das Muster zählt jetzt Aufruf und Übergabe; 1 → 2 = ein direkter Aufruf in _ed25519SchluesselAusSeed (Antwortschlüssel je Stelle, U2-ADR-501 V4, und Schlüssel je Datei-Ausgabe, U2-ADR-457 Nachtrag) und die Übergabe in _halterSignaturHolen bis zum Rückbau der alten Kette; Stellen gebunden in tests/krypto-aufrufer-noble-seed.test.js; Wort der Koordinationsrolle"
   },
   "verify": {
-   "anzahl": 4,
-   "grund": "Bestand vor dem Prüfvermerk der Signierstelle, erhoben 11.10.2026 · X.509-Leser (Wagen G, Entscheidung 15.10.2026 „eigener Leser“): genau eine neue ECDSA-Prüfstelle in _x509EcdsaPruefen, Spanne X509-LESER; Wort der Gegenlesung 15.10. · U2-ADR-501, Wagen V4 (16.10.2026): 2 → 3 — der Schlüssel je Stelle aus dem Antwort-Seed (antwortSchluesselJeStelle): die Selbstprobe des abgeleiteten Schlüssels; Wort der Gegenlesung 16.10. · Einlass nur geprüft 29.11.2026: P-256-Prüfung des Vermerks der Signierstelle (_signierstelleVermerkPruefen), benannt"
+   "anzahl": 9,
+   "grund": "Bestand vor dem Prüfvermerk der Signierstelle, erhoben 11.10.2026 · X.509-Leser (Wagen G, Entscheidung 15.10.2026 „eigener Leser“): genau eine neue ECDSA-Prüfstelle in _x509EcdsaPruefen, Spanne X509-LESER; Wort der Gegenlesung 15.10. · U2-ADR-501, Wagen V4 (16.10.2026): 2 → 3 — der Schlüssel je Stelle aus dem Antwort-Seed (antwortSchluesselJeStelle): die Selbstprobe des abgeleiteten Schlüssels; Wort der Gegenlesung 16.10. · Einlass nur geprüft 29.11.2026: P-256-Prüfung des Vermerks der Signierstelle (_signierstelleVermerkPruefen), benannt · U2-ADR-486 A3, Wort 05.12.2026: +5 — eingebettete @noble/post-quantum 0.7.1 (Block noble_mldsa65_VivodepotInline, 3 Stellen der Bibliothek) und _mlDsaVerifizieren (2: WebCrypto ML-DSA-65, Rückfall vdNobleMlDsa65.verify), die ML-DSA-Hälfte der doppelten Signatur"
   },
   "sign": {
-   "anzahl": 2,
-   "grund": "Bestand vor dem Prüfvermerk der Signierstelle, erhoben 11.10.2026 · U2-ADR-501, Wagen V4 (16.10.2026): 1 → 2 — der Schlüssel je Stelle aus dem Antwort-Seed (antwortSchluesselJeStelle): die Selbstprobe des abgeleiteten Schlüssels (signiert wird die Antwort über _signJWS); Wort der Gegenlesung 16.10."
+   "anzahl": 4,
+   "grund": "Bestand vor dem Prüfvermerk der Signierstelle, erhoben 11.10.2026 · U2-ADR-501, Wagen V4 (16.10.2026): 1 → 2 — der Schlüssel je Stelle aus dem Antwort-Seed (antwortSchluesselJeStelle): die Selbstprobe des abgeleiteten Schlüssels (signiert wird die Antwort über _signJWS); Wort der Gegenlesung 16.10. · U2-ADR-486 A3, Wort 05.12.2026: +2 — Signierteil der eingebetteten @noble/post-quantum 0.7.1, unverändert gepinnt; nicht erreichbar, nach außen geht nur verify (Probe tests/doppelsignatur.test.js)"
   }
  },
  "weitereDateien": {
@@ -87,12 +87,12 @@
      "grund": "Bestand des Studios vor W4, erhoben 09.10.2026 auf 919ecb4bd mit W1/W2 (ganze Datei, ohne Kommentarzeilen)"
     },
     "verify": {
-     "anzahl": 3,
-     "grund": "Bestand vor dem Prüfvermerk der Signierstelle, erhoben 11.10.2026 · +1 Posten G Schritt 3 (30.11.2026): _signierstelleVermerkPruefen, wortgleich mit Kern und Lese-App (Soll-Liste tools/krypto-huelle-soll.json), prüft die Signatur der Signierstelle über den Vermerk, bevor das Studio „Signatur gültig · Prüfvermerk vorhanden“ zeigt; nur öffentliche Schlüssel, kein Betriebsschlüssel"
+     "anzahl": 8,
+     "grund": "Bestand vor dem Prüfvermerk der Signierstelle, erhoben 11.10.2026 · +1 Posten G Schritt 3 (30.11.2026): _signierstelleVermerkPruefen, wortgleich mit Kern und Lese-App (Soll-Liste tools/krypto-huelle-soll.json), prüft die Signatur der Signierstelle über den Vermerk, bevor das Studio „Signatur gültig · Prüfvermerk vorhanden“ zeigt; nur öffentliche Schlüssel, kein Betriebsschlüssel · U2-ADR-486 A3, Wort 05.12.2026: +5 — eingebettete @noble/post-quantum 0.7.1 (Block noble_mldsa65_VivodepotInline, 3 Stellen der Bibliothek) und _mlDsaVerifizieren (2: WebCrypto ML-DSA-65, Rückfall vdNobleMlDsa65.verify), die ML-DSA-Hälfte der doppelten Signatur"
     },
     "sign": {
-     "anzahl": 5,
-     "grund": "Bestand vor dem Prüfvermerk der Signierstelle, erhoben 11.10.2026 · Besitznachweis /2 der Antragsdatei (art=zertifikat): eine Ed25519-Signatur über die sieben Zeilen der Antragsdatei (gemeinsame Rechenregeln), nur auf echten Klick am Knopf sk-antrag, mit dem nicht herausholbaren Schlüssel des Tresors; Befund STUDIO-SCHLUESSEL-PASST-NICHT-ZUM-ANTRAG · +1 Modul-Nachweis (29.11.2026): modulMitNachweisZeichnen zeichnet den Besitznachweis (art=vorlage) über die Vorlage eines Moduls, Ed25519 mit dem nicht herausholbaren Schlüssel des Tresors, nur auf echten Klick an einem der Knöpfe SCHLUESSEL_MODUL_KNOEPFE; vorher wird die Modul-Signatur gegen den öffentlichen Schlüssel des Tresors geprüft (Probe tests/studio-tresor-modul-nachweis.test.js)"
+     "anzahl": 7,
+     "grund": "Bestand vor dem Prüfvermerk der Signierstelle, erhoben 11.10.2026 · Besitznachweis /2 der Antragsdatei (art=zertifikat): eine Ed25519-Signatur über die sieben Zeilen der Antragsdatei (gemeinsame Rechenregeln), nur auf echten Klick am Knopf sk-antrag, mit dem nicht herausholbaren Schlüssel des Tresors; Befund STUDIO-SCHLUESSEL-PASST-NICHT-ZUM-ANTRAG · +1 Modul-Nachweis (29.11.2026): modulMitNachweisZeichnen zeichnet den Besitznachweis (art=vorlage) über die Vorlage eines Moduls, Ed25519 mit dem nicht herausholbaren Schlüssel des Tresors, nur auf echten Klick an einem der Knöpfe SCHLUESSEL_MODUL_KNOEPFE; vorher wird die Modul-Signatur gegen den öffentlichen Schlüssel des Tresors geprüft (Probe tests/studio-tresor-modul-nachweis.test.js) · U2-ADR-486 A3, Wort 05.12.2026: +2 — Signierteil der eingebetteten @noble/post-quantum 0.7.1, unverändert gepinnt; nicht erreichbar, nach außen geht nur verify (Probe tests/doppelsignatur.test.js)"
     }
    }
   },
@@ -135,12 +135,12 @@
      "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026"
     },
     "verify": {
-     "anzahl": 3,
-     "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026 · Einlass nur geprüft 29.11.2026: P-256-Prüfung des Vermerks der Signierstelle (_signierstelleVermerkPruefen), benannt (Block byte-gleich mit dem Kern)"
+     "anzahl": 8,
+     "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026 · Einlass nur geprüft 29.11.2026: P-256-Prüfung des Vermerks der Signierstelle (_signierstelleVermerkPruefen), benannt (Block byte-gleich mit dem Kern) · U2-ADR-486 A3, Wort 05.12.2026: +5 — eingebettete @noble/post-quantum 0.7.1 (Block noble_mldsa65_VivodepotInline, 3 Stellen der Bibliothek) und _mlDsaVerifizieren (2: WebCrypto ML-DSA-65, Rückfall vdNobleMlDsa65.verify), die ML-DSA-Hälfte der doppelten Signatur"
     },
     "sign": {
-     "anzahl": 3,
-     "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026"
+     "anzahl": 5,
+     "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026 · U2-ADR-486 A3, Wort 05.12.2026: +2 — Signierteil der eingebetteten @noble/post-quantum 0.7.1, unverändert gepinnt; nicht erreichbar, nach außen geht nur verify (Probe tests/doppelsignatur.test.js)"
     }
    }
   },

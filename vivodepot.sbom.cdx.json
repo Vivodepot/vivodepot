@@ -4,7 +4,7 @@
   "specVersion": "1.6",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-02T00:00:00Z",
+    "timestamp": "2026-12-04T00:00:00Z",
     "authors": [
       {
         "name": "Vivodepot GmbH"
@@ -1750,6 +1750,72 @@
           "value": "urn:de:bund:destatis:bevoelkerungsstatistik:schluessel:staatsangehoerigkeit"
         }
       ]
+    },
+    {
+      "bom-ref": "noble-post-quantum",
+      "type": "library",
+      "name": "noble-post-quantum",
+      "version": "0.7.1",
+      "description": "ML-DSA-65-Prüfteil (FIPS 204, nur verify) für die doppelte Signatur der Anbieter-Zertifikate; mit @noble/hashes 2.4.0 und @noble/curves 2.4.0",
+      "purl": "pkg:npm/%40noble/post-quantum@0.7.1",
+      "author": "Paul Miller",
+      "supplier": {
+        "name": "Paul Miller",
+        "url": [
+          "https://github.com/paulmillr/noble-post-quantum"
+        ]
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c74eaf1cd33776b40aba85f62104238685735fe5d714c0d96d6915962e549927"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "27a61f9add286f74a5589036fd840b54d12f291409647caf20d13b58a5af32450a4123b7b731fc82c68f51888911ba969b4a267eaa74a779ba4dd92972125e67"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:filename",
+          "value": "ml-dsa.js"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "_crystals.js"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "utils.js"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "unstructured"
+        },
+        {
+          "name": "vivodepot:zusaetzlicher-traeger",
+          "value": "Vivodepot · Lesen (byte-gleiche Kopie)"
+        },
+        {
+          "name": "vivodepot:zusaetzlicher-traeger",
+          "value": "Vivodepot Studio (byte-gleiche Kopie)"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -1780,7 +1846,8 @@
         "pdfjs-dist",
         "fhir-ig-regelauszug",
         "farbprofil-srgb2014",
-        "code-liste-destatis-staatsangehoerigkeit"
+        "code-liste-destatis-staatsangehoerigkeit",
+        "noble-post-quantum"
       ]
     },
     {
@@ -1892,6 +1959,10 @@
     },
     {
       "ref": "code-liste-destatis-staatsangehoerigkeit",
+      "dependsOn": []
+    },
+    {
+      "ref": "noble-post-quantum",
       "dependsOn": []
     },
     {

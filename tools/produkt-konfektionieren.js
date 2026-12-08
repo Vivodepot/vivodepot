@@ -110,7 +110,7 @@ const {
   _unsigniertesModulKlassifizieren, _abWerkModuleAufText,
   _vorDepotKonfigurationSpanne, _vorDepotKonfigurationAufText,
   _serviceWorkerVorhandenSpanne,
-  produktTextErzeugen, erscheinungsbildSchriftenVorBacken,
+  produktTextErzeugen, leseTextErzeugen, _regionDateien, erscheinungsbildSchriftenVorBacken,
 } = require('./lib/produkt-text-erzeugen.js');
 
 const REPO = path.join(__dirname, '..');
@@ -141,7 +141,12 @@ function _subdepotPaletteInsDateiSchreiben(zielPfad, palette) {
 // Pages, http(s), wo sw.js/manifest.webmanifest echten Nutzen haben). Bewusst eine eigene,
 // kleinere Liste hier statt der importierten `DATEISATZ` — die beiden Zwecke sind
 // verschieden, seit heute auch in der Dateizahl, nicht nur im Namen.
+// Ein Produkt ist eine html-Datei (Produktentscheidung 10.09.2026, U2-ADR-361 Nachtrag): der Dateisatz trägt nur den Kern.
 const PRODUKT_DATEISATZ = ['vivodepot.html'];
+// Lese-App je Rezept (04.12.2026, Stufe 2; getrennt seit 07.12.2026): ein eigenes Erzeugnis neben dem Produkt, gebacken aus
+// demselben Rezept, nur in den Plätzen, die AB_WERK_REGIONEN für sie nennt (dateien) — `leseAppKonfektionieren`, nie im
+// Produktordner. Die allgemeine Lese-App ohne Produkt bleibt die ungebackene Datei des Repos.
+const LESE_DATEISATZ = ['vivodepot-lesen.html'];
 
 /*, Ab-Werk-Rangfolge (08.09.2026, „Antwort ist (d)") — EINBACKEN STATT
    BEGLEITDATEI: `unsignierteModulDateien` (textsatz/logikModul, Vivodepots eigene, unsignierte
@@ -190,7 +195,16 @@ function _unsigniertesModulLesen(quellPfad) {
    wenn zwei Produkte künftig verschiedene signierte Bündel mitbringen. */
 function _ohneAbWerkNutzlast(quelle, datei) {
   let ergebnis = quelle;
+  if (datei === 'vivodepot-lesen.html') {
+    // Die Lese-App trägt nur die Plätze, die AB_WERK_REGIONEN für sie nennt; sonst bleibt sie, wie sie ist.
+    for (const region of AB_WERK_REGIONEN.filter((r) => _regionDateien(r).includes(datei))) {
+      const { innenStart, innenEnde } = _regionSpanne(ergebnis, region, datei);
+      ergebnis = ergebnis.slice(0, innenStart) + '\n' + _regionLinksseite(region) + ' = ' + region.nativerWert + ';\n' + ergebnis.slice(innenEnde);
+    }
+    return require('./lib/csp-nach-bau.js').cspNeutral(ergebnis);
+  }
   for (const region of AB_WERK_REGIONEN) {
+    if (!_regionDateien(region).includes('vivodepot.html')) continue;
     const { innenStart, innenEnde } = _regionSpanne(ergebnis, region, datei);
     ergebnis = ergebnis.slice(0, innenStart) + '\n' + _regionLinksseite(region) + ' = ' + region.nativerWert + ';\n' + ergebnis.slice(innenEnde);
   }
@@ -343,6 +357,19 @@ function konfektionieren({ ziel, slug, modulauswahl, vorDepotKonfigurationInhalt
   };
 }
 
+/* Die Lese-App eines Rezepts als eigenes Erzeugnis (07.12.2026): dieselben unsignierten Module wie beim Produkt, in die Plätze
+   der Lese-App, dann die CSP-Hashes wie beim Kern. Der Ordner ist `<ziel>/<slug>`; der Aufrufer wählt ein `ziel` getrennt vom
+   Produkt, damit das Produkt eine Datei bleibt. `leseQuelle` (optional, für Proben) ersetzt die Lese-App des Repos. */
+function leseAppKonfektionieren({ ziel, slug, unsignierteModulDateien, leseQuelle }) {
+  const zielOrdner = path.join(ziel, slug);
+  fs.mkdirSync(zielOrdner, { recursive: true });
+  const unsignierteModule = (unsignierteModulDateien || []).map(_unsigniertesModulLesen);
+  const leseText = leseQuelle !== undefined ? leseQuelle : fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
+  fs.writeFileSync(path.join(zielOrdner, 'vivodepot-lesen.html'),
+    require('./lib/csp-nach-bau.js').cspNachBau(leseTextErzeugen(leseText, { unsignierteModule }).text), 'utf8');
+  return { ordner: zielOrdner, dateien: [...LESE_DATEISATZ] };
+}
+
 /* DER WÄCHTER — vergleicht das Gerüst (PRODUKT_DATEISATZ) zweier Konfektionen byte-für-byte.
    Eine einzelne abweichende Datei wird BENANNT gemeldet, nicht nur als "ungleich".
 
@@ -359,12 +386,13 @@ function konfektionieren({ ziel, slug, modulauswahl, vorDepotKonfigurationInhalt
    noch `vivodepot.html` — sw.js/manifest.webmanifest/index.html/vorabkonfiguration.js sind
    nicht mehr Teil des ausgelieferten Produkts (s. Kopf-Kommentar an `PRODUKT_DATEISATZ`), der
    Vergleich läuft darum nur noch über die eine verbleibende Datei. */
-function gerüstByteGleich(ordnerA, ordnerB) {
+function gerüstByteGleich(ordnerA, ordnerB, dateisatz = PRODUKT_DATEISATZ) {
   const abweichungen = [];
-  for (const datei of PRODUKT_DATEISATZ) {
+  // Für zwei Lese-Apps aus leseAppKonfektionieren: dateisatz = LESE_DATEISATZ.
+  for (const datei of dateisatz) {
     const pfadA = path.join(ordnerA, datei);
     const pfadB = path.join(ordnerB, datei);
-    if (datei === 'vivodepot.html') {
+    if (datei === 'vivodepot.html' || datei === 'vivodepot-lesen.html') {
       const a = _ohneAbWerkNutzlast(fs.readFileSync(pfadA, 'utf8'), datei);
       const b = _ohneAbWerkNutzlast(fs.readFileSync(pfadB, 'utf8'), datei);
       if (a !== b) abweichungen.push(datei);
@@ -416,5 +444,5 @@ function main() {
 if (require.main === module) main();
 module.exports = {
   modulauswahlLesen, vorbedingungenPruefen, konfektionieren, gerüstByteGleich, produktTextErzeugen,
-  PRODUKT_DATEISATZ, _ohneAbWerkNutzlast,
+  PRODUKT_DATEISATZ, LESE_DATEISATZ, leseAppKonfektionieren, _ohneAbWerkNutzlast,
 };

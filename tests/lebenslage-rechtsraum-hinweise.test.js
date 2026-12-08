@@ -11,6 +11,9 @@ const { ladeKern } = require('./load-kern.js');
 
 const RECHTSRAUM_DE = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'rechtsraum-de-modul.json'), 'utf8'));
 const NORM_HOST = 'https://www.gesetze-im-internet.de/';
+// Die Sätze stehen in den Textsatz-Modulen des Rechtsraums je Sprache, über die Kennung des Eintrags.
+const TEXTSATZ = Object.fromEntries(['de', 'en'].map((sp) => [sp, JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'rechtsraum-textsatz-' + sp + '-de-modul.json'), 'utf8')).texte]));
+const satz = (e, sp) => TEXTSATZ[sp]['rechtsraum:DE/lebenslage/lange-krankheit/' + e.kennung + '.text'];
 
 function hinweisModul(eintraege) {
   return { modulTyp: 'rechtsraum', rechtsraum: 'XX', moduleVersion: 1, anbieterId: 'beispiel', name: { de: 'Beispielland', en: 'Exampleland' },
@@ -22,7 +25,7 @@ test('[Lange Krankheit] das Rechtsraum-Modul DE trägt drei Hinweise, je deutsch
   assert.ok(Array.isArray(h), 'lebenslageHinweise["lange-krankheit"] fehlt');
   assert.equal(h.length, 3);
   for (const e of h) {
-    assert.ok(e.text && e.text.de && e.text.en, 'Text deutsch und englisch');
+    assert.ok(satz(e, 'de') && satz(e, 'en'), 'Text deutsch und englisch im Textsatz-Modul');
     assert.ok(e.quelle.startsWith(NORM_HOST), 'Quelle ist der Normtext: ' + e.quelle);
     assert.match(e.norm, /^§ \d+ SGB (V|III)$/);
   }
@@ -40,7 +43,7 @@ test('[Lange Krankheit] das Lage-Blatt zeigt die drei Hinweise mit Link, darübe
   const html = document.getElementById('content').innerHTML;
   assert.ok(html.includes('Rechtslage Deutschland'), 'Herkunft der Sätze steht darüber');
   for (const e of RECHTSRAUM_DE.lebenslageHinweise['lange-krankheit']) {
-    assert.ok(html.includes(e.text.de), 'Satz fehlt: ' + e.text.de);
+    assert.ok(html.includes(satz(e, 'de')), 'Satz fehlt: ' + satz(e, 'de'));
     assert.ok(html.includes('href="' + e.quelle + '"'), 'Link fehlt: ' + e.quelle);
     assert.ok(html.includes('>' + e.norm + '</a>'), 'Linktext ist die Norm: ' + e.norm);
   }
@@ -53,7 +56,7 @@ test('[Lange Krankheit] das englische Produkt zeigt die englischen Sätze', asyn
   V.akteurSelbstErklaeren('Tester');
   V.renderSituation(V.lebenslageAlsBlatt('lange-krankheit'));
   const html = document.getElementById('content').innerHTML;
-  for (const e of RECHTSRAUM_DE.lebenslageHinweise['lange-krankheit']) assert.ok(html.includes(e.text.en), 'EN fehlt: ' + e.text.en);
+  for (const e of RECHTSRAUM_DE.lebenslageHinweise['lange-krankheit']) assert.ok(html.includes(satz(e, 'en')), 'EN fehlt: ' + satz(e, 'en'));
   assert.ok(html.includes('Germany'), 'Herkunft auf Englisch');
 });
 

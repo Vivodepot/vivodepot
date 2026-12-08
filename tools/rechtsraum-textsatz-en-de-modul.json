@@ -1,0 +1,28 @@
+{
+  "modulTyp": "rechtsraumTextsatz",
+  "id": "rechtsraum-textsatz-en-de",
+  "sprache": "en",
+  "rechtsraum": "DE",
+  "moduleVersion": 1,
+  "anbieterId": "vivodepot",
+  "texte": {
+    "rechtsraum:DE.name": "Germany",
+    "rechtsraum:DE/rechtsform/e.V..label": "Registered association (e.V.)",
+    "rechtsraum:DE/rechtsform/GmbH.label": "GmbH (limited company)",
+    "rechtsraum:DE/rechtsform/AG.label": "AG (public limited company)",
+    "rechtsraum:DE/rechtsform/Anstalt öffentlichen Rechts.label": "Public-law institution",
+    "rechtsraum:DE/rechtsform/Behörde.label": "Public authority",
+    "rechtsraum:DE/rechtsform/sonstige Körperschaft.label": "Other corporate body",
+    "rechtsraum:DE.hinweis.anlegen": "The document types and details here follow German law.",
+    "rechtsraum:DE.hinweis.fuss": "Document type under German law.",
+    "rechtsraum:DE/typ/ki-verfuegung.hinweis.fuss": "A printed sheet that you only sign and enclose does not become part of your will. For your choices to apply, copy them out entirely by hand, with place, date and signature, or have them recorded by a notary.",
+    "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-48.text": "Sickness benefit (Krankengeld) for the same illness is paid for at most 78 weeks within each three-year period.",
+    "rechtsraum:DE/lebenslage/lange-krankheit/sgb3-145.text": "After that, unemployment benefit may be available even if the ability to work is still reduced.",
+    "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-51.text": "If the health insurance fund asks for an application for rehabilitation benefits, a ten-week time limit applies."
+  },
+  "vorschlag": [
+    "rechtsraum:DE.hinweis.anlegen",
+    "rechtsraum:DE.hinweis.fuss",
+    "rechtsraum:DE/typ/ki-verfuegung.hinweis.fuss"
+  ]
+}

@@ -85,7 +85,26 @@ test('[Halter·noble·Pfad] der Kern ruft aus der Bibliothek nur getPublicKey; e
   const zugriffe = [...aussen.matchAll(/\bbibliothek\.(\w+)/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(zugriffe)], ['getPublicKey']);
   assert.ok(!/vdNobleEd25519\.(?!getPublicKey\b)\w/.test(aussen), 'kein anderer Zugriff auf die Bibliothek');
-  for (const verboten of ['normalizeZ', 'toAffineBatch', 'ExtendedPoint', 'invertBatch']) assert.ok(!aussen.includes(verboten), verboten);
+  // Die eingebettete ML-DSA-Bibliothek (U2-ADR-486 A3) bringt aus @noble/curves ein eigenes invertBatch über Körperelemente mit;
+  // sie hat keinen Weg zu dieser Bibliothek und ist über ihre eigene Probe (nur verify nach außen) bewacht. Ausgenommen ist genau
+  // der Text zwischen ihren Markierungen, und nur, solange er byte-gleich mit dem Pin in THIRD_PARTY_LICENSES ist (dieselbe
+  // Prüfsumme, die tools/third-party-hashes-pruefen.js je Träger nachrechnet). Weicht er ab, zählt er wie jeder andere Text.
+  const pq = require('../tools/noble-pq-einbetten.js');
+  const tpl = fs.readFileSync(path.join(__dirname, '..', 'THIRD_PARTY_LICENSES'), 'utf8');
+  const pin = /Eingebettet in vivodepot\.html[^\n]*\n\s*SHA-256 ([0-9a-f]{64})/.exec(tpl);
+  assert.ok(pin, 'Vorbedingung: der Pin der eingebetteten @noble/post-quantum steht in THIRD_PARTY_LICENSES');
+  const sha = (s) => require('node:crypto').createHash('sha256').update(s, 'utf8').digest('hex');
+  const ohnePq = (t) => {
+    const b = pq.eingebettet(t);
+    return b === null || sha(b) !== pin[1] ? t : t.replace(pq.ANFANG + b + pq.ENDE, '');
+  };
+  for (const verboten of ['normalizeZ', 'toAffineBatch', 'ExtendedPoint', 'invertBatch']) assert.ok(!ohnePq(aussen).includes(verboten), verboten);
+  // Rot-Beweise: invertBatch außerhalb der ML-DSA-Markierungen fällt weiter; ein invertBatch zwischen den Markierungen, das nicht
+  // zum Pin passt, fällt ebenso.
+  assert.ok(ohnePq(aussen + '\nbibliothekInvertBatch(); invertBatch(x);').includes('invertBatch'));
+  const fremd = aussen.replace(pq.ANFANG, pq.ANFANG + 'function invertBatch(x) { return x; }\n');
+  assert.notEqual(fremd, aussen, 'Vorbedingung: der ML-DSA-Block steht im Kern');
+  assert.ok(ohnePq(fremd).includes('invertBatch'), 'ein Bereich, der nicht zum Pin passt, ist nicht ausgenommen');
   // Rot-Beweis: ein gepflanzter zweiter Zugriff fällt.
   const gepflanzt = aussen + '\nconst p = bibliothek.Point; globalThis.vdNobleEd25519.utils;';
   assert.deepEqual([...new Set([...gepflanzt.matchAll(/\bbibliothek\.(\w+)/g)].map((m) => m[1]))], ['getPublicKey', 'Point']);

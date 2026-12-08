@@ -1,0 +1,17 @@
+{
+  "modulTyp": "rechtsraumTextsatz",
+  "id": "rechtsraum-textsatz-de-de",
+  "sprache": "de",
+  "rechtsraum": "DE",
+  "moduleVersion": 1,
+  "anbieterId": "vivodepot",
+  "texte": {
+    "rechtsraum:DE.name": "Deutschland",
+    "rechtsraum:DE.hinweis.anlegen": "Die Dokumentarten und Angaben hier richten sich nach deutschem Recht.",
+    "rechtsraum:DE.hinweis.fuss": "Dokumentart nach deutschem Recht.",
+    "rechtsraum:DE/typ/ki-verfuegung.hinweis.fuss": "Ein ausgedrucktes Blatt, das Sie nur unterschreiben und beilegen, wird nicht Teil Ihres Testaments. Damit Ihre Festlegungen gelten, schreiben Sie sie vollständig von Hand ab, mit Ort, Datum und Unterschrift, oder Sie lassen sie von einer Notarin oder einem Notar beurkunden.",
+    "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-48.text": "Krankengeld gibt es wegen derselben Krankheit für höchstens 78 Wochen innerhalb von je drei Jahren.",
+    "rechtsraum:DE/lebenslage/lange-krankheit/sgb3-145.text": "Danach kann Arbeitslosengeld in Betracht kommen, auch wenn die Leistungsfähigkeit noch gemindert ist.",
+    "rechtsraum:DE/lebenslage/lange-krankheit/sgb5-51.text": "Fordert die Krankenkasse auf, Leistungen zur Rehabilitation zu beantragen, gilt dafür eine Frist von zehn Wochen."
+  }
+}
