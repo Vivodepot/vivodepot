@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Die Zweitknöpfe nach einer Abweisung beim Öffnen stehen je über die volle Breite untereinander, wie „Schon ein Depot?
    Datei öffnen“ auf dem Startschirm, und keiner ist ein zweiter dunkler Hauptknopf.
 

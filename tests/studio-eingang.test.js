@@ -233,3 +233,39 @@ test('[Eingang · 8 · Rot-Beweis] eine zurückgekehrte Kachel ein-erscheinung f
   assert.notEqual(kopie, HTML);
   assert.ok(kacheln(eingangVon(kopie)).some((x) => x.id === 'ein-erscheinung'));
 });
+
+/* [Eingang · 9] Die Kachel „in Arbeit“ (.eingang-folgt) behält dieselbe Textbreite wie eine gewöhnliche Eingangskachel.
+   Vorher reservierte die Regel für .eingang-folgt rechts 104 px für den Chip in der Ecke; in einer Rasterzelle von 230 px blieb dem
+   Text eine Spalte von ein, zwei Wörtern. Gemessen wird die Textbreite in einer Kachel der Breite W, gerechnet aus den Angaben, die
+   bei der jeweiligen Bildschirmbreite gelten (Handy, Kopfbreite, Desktop). Der Chip steht im Fluss unter dem Titel (position: static),
+   sonst liefe ein längerer Titel unter ihn. */
+function innenRechts(html, selektor, breite) {
+  const einzeln = angabe(html, selektor, 'padding-right', breite);
+  if (einzeln !== null) return px(einzeln);
+  const kurz = angabe(html, selektor, 'padding', breite);
+  return kurz === null ? null : seiten(kurz).rechts;
+}
+function textbreite(html, W, breite, folgt) {
+  const grund = seiten(angabe(html, '.eingang-kachel', 'padding', breite));
+  const rechtsFolgt = folgt ? innenRechts(html, '.eingang-kachel.eingang-folgt', breite) : null;
+  return W - grund.links - (rechtsFolgt ?? grund.rechts);
+}
+function folgtBefunde(html) {
+  const raus = [];
+  for (const [breite, W] of [[375, 351], [760, 351], [1280, 230]]) {
+    const normal = textbreite(html, W, breite, false), folgt = textbreite(html, W, breite, true);
+    if (folgt < normal) raus.push('bei ' + breite + ' px: Text der Kachel „in Arbeit“ ' + folgt + ' px statt ' + normal + ' px');
+  }
+  const lage = angabe(html, '.eingang-kachel.eingang-folgt .ek-folgt', 'position', 1280);
+  if (lage !== 'static') raus.push('der Chip „in Arbeit“ steht nicht im Fluss unter dem Titel (position ' + lage + ')');
+  return raus;
+}
+test('[Eingang · 9] die Kachel „in Arbeit“ hat dieselbe Textbreite wie die übrigen Eingangskacheln, der Chip steht unter dem Titel', () => {
+  assert.deepEqual(folgtBefunde(HTML), []);
+});
+test('[Eingang · 9 · Rot-Beweis] der reservierte Rand für den Chip in der Ecke fällt auf, auf allen drei Breiten und an der Lage', () => {
+  const ende = HTML.lastIndexOf('</style>');
+  const alt = HTML.slice(0, ende) + '.eingang-kachel.eingang-folgt { padding-right: 104px; }\n'
+    + '.eingang-kachel.eingang-folgt .ek-folgt { position: absolute; }\n' + HTML.slice(ende);
+  assert.equal(folgtBefunde(alt).length, 4, folgtBefunde(alt).join(' · '));
+});

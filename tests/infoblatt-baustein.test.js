@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Bedienmuster 26 „Hilfe“ (Musterseite der Gestaltungsleitung, 31.10.2026): ⓘ hinter der Beschriftung öffnet ein kurzes Blatt mit Titel und Text.
    Der Baustein ist infoBeschriftungHTML (Aufbau) und infoblattVerdrahten bzw. infoblaetterVerdrahten (Verhalten). Es gilt:
    · der Knopf trägt aria-expanded, aria-controls und seinen Namen über aria-label („Erklärung zu …“); er ist ein <button> (Enter, Leertaste);

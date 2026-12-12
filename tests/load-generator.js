@@ -178,10 +178,17 @@ const EXPORT_HOOK = `
   baueInstitutionsArtModul, pruefeInstitutionsArt, baueInstitutionsArtSigniert,
   institutionsArtAlsText, institutionsArtDateiname,
   institutionsArtStateLesen, institutionsArtZeilenRendern, institutionsArtErzeugen,
-  // 22.09.2026 — achte Ausgabeart, Sprachmodul (textsatz): der Generator prüft und gibt aus, er erzeugt nicht
+  // 22.09.2026 — achte Ausgabeart, Sprachmodul (textsatz): der Generator prüft und gibt aus
   sprachmodulPruefen, baueSprachmodulModul, pruefeSprachmodul, baueSprachmodulSigniert, sprachmodulAlsText, sprachmodulDateiname,
   sprachmodulBerichtRendern, sprachmodulErzeugen, SPRACHMODUL_GRENZE, STUDIO_TEXTE, T,
   _SPRACHMODUL_MAX_BYTES, _SPRACHMODUL_MAX_TIEFE, _SPRACHMODUL_TAG_ODER_REFERENZ, _SPRACHMODUL_SCHLUESSEL,
+  // 07.12.2026 — Neue Sprache übersetzen: die Übersetzungsmaske der Sprachmodul-Kachel
+  UEBERSETZUNG_SEITE, UEBERSETZUNG_ZWISCHENSTAND, UEBERSETZUNG, uebersetzungStart, uebersetzungSetzen, uebersetzungFortschritt,
+  uebersetzungFunde, uebersetzungZeilen, uebersetzungModul, uebersetzungZwischenstand, uebersetzungLaden, xliffAusStand, standAusXliff,
+  uebersetzungDateistamm, uebersetzungAusgeben, uebersetzungZeilenRendern,
+  // 07.12.2026 — Haken beim Einreichen (eine Komponente für Beitrag und Einreichung)
+  BEITRAG_HAKEN, BEITRAG_OBERFLAECHE, BEITRAG_FORMAT, BEITRAG_LIZENZTEXT, beitragHakenArten, beitragHakenErfuellt, beitragHakenWortlaut,
+  beitragLizenzAngaben, beitragNameGueltig, beitragOrcidGueltig, beitragNennungZeile, beitragHuelle, einreichungVorlagenKennungen,
   // EINLASS_REGISTER-Ausbau, bereich (27.08.2026) — vierte Ausgabeart
   bereichsModulPruefen,
   baueBereichModul, pruefeBereich, baueBereichSigniert,

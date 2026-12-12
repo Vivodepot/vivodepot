@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ════════════════════════════════════════════════════════════════════════
    Test — Geburt verweist auf Krisenvorsorge (Auftrag „Krisenvorsorge
    Sichtbarkeit", Zug 3, 10.08.2026; neuer Ort seit C14, 07.11.2026)

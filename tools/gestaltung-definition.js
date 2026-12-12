@@ -340,7 +340,8 @@ function _tokenSammeln(css, ziel) {
   for (const t of _zerlegen(css)) {
     if (t.art === 'regel') {
       const sel = t.selektor.replace(/\/\*[\s\S]*?\*\//g, '').trim();
-      const ebene = sel === ':root' ? 'hell' : ((sel === 'html.dark-mode' || sel === ':root.dark-mode') ? 'dunkel' : null);
+      const ebene = sel === ':root' ? 'hell' : ((sel === 'html.dark-mode' || sel === ':root.dark-mode') ? 'dunkel'
+        : ((sel === 'html.high-contrast' || sel === ':root.high-contrast') ? 'kontrast' : null));
       if (!ebene) continue;
       for (const d of _dekl(t.innen)) { const m = /^(--[a-z0-9-]+)\s*:\s*([\s\S]+)$/i.exec(d); if (m) ziel[ebene][m[1]] = m[2].trim(); }
     } else if (t.art === 'at-block' && t.name === 'media' && /max-width:\s*767px/.test(t.kopf)) {
@@ -356,10 +357,12 @@ function formatePruefen(def) {
   if (!fs.existsSync(FORMATE)) return ['VD-FORMATE fehlt: ' + path.relative(REPO, FORMATE) + ' (erzeugen mit --schreiben)'];
   return fs.readFileSync(FORMATE, 'utf8') === vorlagenBacken({ def }) ? [] : ['VD-FORMATE weicht von Definition oder Modul ab (neu erzeugen mit --schreiben)'];
 }
+const EBENEN = ['hell', 'kontrast', 'dunkel', 'handy', 'grob'];
 function vorlagenBacken({ def = definitionLaden(), modul = path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), wurzel = '.vd-formate' } = {}) {
   if (!/^\.[a-z][a-z0-9-]*$/.test(wurzel)) throw new Error('Wurzelklasse ungültig: ' + wurzel);
   const m = typeof modul === 'string' ? JSON.parse(fs.readFileSync(modul, 'utf8')) : modul;
-  const tok = { hell: Object.assign({}, m.basis), dunkel: Object.assign({}, m.dunkel), handy: {}, grob: {} };
+  // Die Ebenen des Moduls, wie der Kern sie anwendet (ERSCHEINUNGSBILD_REGELN.ebenen): basis, hochkontrast, dunkel.
+  const tok = { hell: Object.assign({}, m.basis), kontrast: Object.assign({}, m.hochkontrast), dunkel: Object.assign({}, m.dunkel), handy: {}, grob: {} };
   for (const css of Object.values(m.stil || {})) _tokenSammeln(css, tok);
   const regeln = [];
   for (const a of def.vorlagen.arten) { if (!a.klasse) throw new Error('vorlagen.arten: ' + a.art + ' ohne klasse'); regeln.push({ art: a.art, sel: a.klasse, r: a.regeln }); }
@@ -370,15 +373,16 @@ function vorlagenBacken({ def = definitionLaden(), modul = path.join(REPO, 'tool
     const alle = [...new Set([eigen, ...ab])];
     regeln.push({ art: e.art, sel: alle.length > 1 ? ':is(' + alle.join(', ') + ')' : eigen, r: e.regeln });
   }
-  const noetig = new Set(); const offen = [];
+  // Jede Farbe der Definition steht im Block, auch ohne Regel, die sie nennt: der Block ist die eine Quelle der Werte.
+  const noetig = new Set(); const offen = [...(((def.grundwerte || {}).farben || {}).namen || [])];
   for (const g of regeln) for (const w of Object.values(g.r)) offen.push(..._verweise(w));
   while (offen.length) {
     const n = offen.pop(); if (noetig.has(n)) continue; noetig.add(n);
-    for (const ebene of ['hell', 'dunkel', 'handy', 'grob']) if (tok[ebene][n] != null) offen.push(..._verweise(tok[ebene][n]));
+    for (const ebene of EBENEN) if (tok[ebene][n] != null) offen.push(..._verweise(tok[ebene][n]));
   }
   // Ein Verweis mit Rückfallwert (var(--x, …), etwa die Markenfarbe einer Kopfzeile) ist ein Haken für ein Branding: er darf ohne Wert bleiben.
   const mitRueckfall = new Set();
-  for (const ebene of ['hell', 'dunkel', 'handy', 'grob']) for (const w of Object.values(tok[ebene])) for (const m2 of String(w).matchAll(/var\((--[a-z0-9-]+)\s*,/gi)) mitRueckfall.add(m2[1]);
+  for (const ebene of EBENEN) for (const w of Object.values(tok[ebene])) for (const m2 of String(w).matchAll(/var\((--[a-z0-9-]+)\s*,/gi)) mitRueckfall.add(m2[1]);
   const fehlt = [...noetig].filter((n) => tok.hell[n] == null && !mitRueckfall.has(n));
   if (fehlt.length) throw new Error('VD-FORMATE: Token ohne Wert im Modul: ' + fehlt.join(', '));
   const liste = (ebene) => [...noetig].sort().filter((n) => tok[ebene][n] != null && (ebene === 'hell' || tok[ebene][n] !== tok.hell[n])).map((n) => `${n}: ${tok[ebene][n]};`).join(' ');
@@ -386,6 +390,8 @@ function vorlagenBacken({ def = definitionLaden(), modul = path.join(REPO, 'tool
   z.push(`${wurzel} { ${liste('hell')} }`);
   const h = liste('handy'); if (h) z.push(`@media (max-width: 767px) { ${wurzel} { ${h} } }`);
   const g = liste('grob'); if (g) z.push(`@media (max-width: 767px), (pointer: coarse) { ${wurzel} { ${g} } }`);
+  // Hoher Kontrast vor der Nacht, in der Reihenfolge der Ebenen des Kerns.
+  const k = liste('kontrast'); if (k) z.push(`html.high-contrast ${wurzel} { ${k} }`);
   const d = liste('dunkel'); if (d) z.push(`html.dark-mode ${wurzel}, ${wurzel}.vd-dunkel { ${d} }`);
   for (const g of regeln) z.push(`${wurzel} ${g.sel} { ${Object.entries(g.r).map(([k, w]) => `${k}: ${w};`).join(' ')} }`);
   return z.join('\n') + '\n';

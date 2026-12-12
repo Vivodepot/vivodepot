@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Beschriftungs-Platzhalter `{beschriftung:schluessel}` (19.09.2026): eine Beschriftung wird an EINER Stelle geführt, jeder Satz, der sie nennt, holt sie beim Lesen.
    Anlass und Klasse: tools/zitierte-beschriftung-pruefen.js.
    GERÜST-TEST: die Kernkopien laden bewusst das nackte Gerüst (`blank: true`), weil nur die Texte gemessen werden, kein Bereich — roh ist hier Absicht. */

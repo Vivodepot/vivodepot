@@ -53,11 +53,17 @@ const ENDE = '/* TEXTSATZ_EINGEBAUT_LESEN_DOK:END */';
 // ein Fall für Weg A (genereller Läufer, s. U2-ADR-353 Abschnitt 3) — nicht ein Nachtrag hier.
 const PRAEFIXE = Object.freeze(['dok:erbschein-vorbereitung', 'dok:zugang-zum-recht-beratungshilfe']);
 
+/* Seit 05.12.2026 (Weg A, ein Template je Modul, Sprache im Textsatz): jedes Logikmodul, dessen Titel unter `dok:<id>.titel` im Satz steht,
+   gehört dazu; die Lese-App zeigt es aus einem Pro-Depot im Bereich seines Sektors. Die Form der Kennungen: tools/lib/logikmodul-textsatz.js. */
+const praefixeAus = (texte) => PRAEFIXE.concat(Object.keys(texte).filter((k) => /^dok:[^.#]+\.titel$/.test(k)).map((k) => k.slice(0, -'.titel'.length)));
+
 function kennungenAusKern() {
   const raus = {};
-  for (const [k, v] of Object.entries(deTexte())) {
+  const alle = deTexte();
+  const praefixe = praefixeAus(alle);
+  for (const [k, v] of Object.entries(alle)) {
     if (typeof v !== 'string') continue;
-    if (PRAEFIXE.some((p) => k === p || k.startsWith(p + '#') || k.startsWith(p + '.'))) raus[k] = v;
+    if (praefixe.some((p) => k === p || k.startsWith(p + '#') || k.startsWith(p + '.'))) raus[k] = v;
   }
   if (!Object.keys(raus).length) {
     throw new Error('Keine dok:-Kennungen der zwei Ab-Werk-Vorlagen im Kern gefunden — U2-ADR-353 nicht (mehr) da? Nicht raten, nachsehen.');
@@ -69,7 +75,7 @@ function region(kennungen) {
   return [
     BEGIN,
     '/* Wörtlicher Auszug aus AB_WERK_TEXTSATZ_DE.texte im Kern — nur die Kennungen der zwei',
-    '   Ab-Werk-Vorlagen (U2-ADR-357). GESCHWISTER von TEXTSATZ_EINGEBAUT_LESEN oben, nicht Teil',
+    '   Ab-Werk-Vorlagen (U2-ADR-357) und der Logikmodule mit `dok:<id>.titel` im Satz. GESCHWISTER von TEXTSATZ_EINGEBAUT_LESEN oben, nicht Teil',
     '   davon (abgesprochen mit `0b` — zwei unabhängige Kern-Strukturen, zwei Tabellen). Der',
     '   SCHLÜSSELRAUM ist der Zweck dieser Tabelle — `_textsatzKennungBekannt()` fragt nur',
     '   `hasOwnProperty`, die Werte sind das deutsche Original als Beleg, nicht als eigener',

@@ -3306,6 +3306,216 @@
       }
     },
     {
+      "kennung": "tu-quelle",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-quelle"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-ziel",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-ziel"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-starten",
+      "art": "knopf",
+      "beschriftung": "Übersetzung beginnen",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-starten"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-suche",
+      "art": "feld",
+      "beschriftung": "Suchen",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-suche"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-nur-offen",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-nur-offen"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-zurueck",
+      "art": "knopf",
+      "beschriftung": "Zurück",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-zurueck"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-weiter",
+      "art": "knopf",
+      "beschriftung": "Weiter ▸",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-weiter"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-laden",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-laden"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-speichern",
+      "art": "knopf",
+      "beschriftung": "Zwischenstand speichern",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-speichern"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-ausgeben",
+      "art": "knopf",
+      "beschriftung": "Sprachmodul ausgeben",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-ausgeben"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-nennung",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-nennung"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-name",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-name"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-orcid",
+      "art": "feld",
+      "beschriftung": "",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-orcid"
+          ]
+        }
+      }
+    },
+    {
+      "kennung": "tu-beitrag-knopf",
+      "art": "knopf",
+      "beschriftung": "Als Beitrag einreichen",
+      "fundort_alt": "dlg-module",
+      "zustand": "gemessen",
+      "neuer_platz": {
+        "ort": "Weitere Bausteinarten (unverändert)",
+        "weg": {
+          "alle": [
+            "#tu-beitrag-knopf"
+          ]
+        }
+      }
+    },
+    {
       "kennung": "rr-rechtsraum",
       "art": "feld",
       "beschriftung": "",

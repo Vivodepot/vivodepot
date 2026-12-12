@@ -44,6 +44,7 @@ const QUELLEN_PFAD = path.join(REPO, 'bereiche', 'bezuege-quellen.json');
 const FIXTURES_ORDNER = path.join(Z.FIXTURE, 'vorschlag');
 const REGISTER_FELD = 'https://register.vivodepot.de/feld/';
 const LIZENZ = 'CC0-1.0';
+const FORMAT = 'vivodepot-beitrag@1';
 const HOECHSTENS = 50;
 const BEGRUENDUNG_MIN = 20;
 
@@ -58,8 +59,11 @@ function huelleMaengel(b) {
   const m = [];
   if (!b || typeof b !== 'object' || Array.isArray(b)) return ['kein JSON-Objekt'];
   if (b.beitragArt !== 'zuordnung') m.push('beitragArt ist nicht „zuordnung“');
-  const l = b.lizenz || {};
-  if (l.spdx !== LIZENZ) m.push('Lizenz ist nicht ' + LIZENZ + ' (das Feldregister steht unter CC0)');
+  /* Eine Form der Hülle für Studio, Mail und Issue: die Beitragsdatei des Studios (format, lizenzen[]), wie
+     tools/beitrag-aufnehmen.js sie liest. */
+  if (b.format !== FORMAT) m.push('format ist nicht ' + FORMAT);
+  const l = (Array.isArray(b.lizenzen) ? b.lizenzen : []).find((x) => x && x.spdx === LIZENZ) || {};
+  if (l.spdx !== LIZENZ) m.push('Lizenz ' + LIZENZ + ' fehlt (das Feldregister steht unter CC0)');
   if (l.zugestimmt !== true) m.push('der Lizenz ist nicht zugestimmt');
   if (l.zugestimmt === true && !Z.isoTag(l.datum)) m.push('Lizenz-Zustimmung ohne Tag (JJJJ-MM-TT)');
   const n = b.nennung;

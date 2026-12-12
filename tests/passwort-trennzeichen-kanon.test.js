@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ════════════════════════════════════════════════════════════════════════
    PASSWORT-TRENNZEICHEN (HOCH, 11.11.2026) — die sechs Wörter öffnen so, wie sie angezeigt sind
    ────────────────────────────────────────────────────────────────────────

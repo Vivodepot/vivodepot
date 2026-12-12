@@ -34,8 +34,13 @@ async function meldungenMitschneiden(page) {
 
 async function uebersichtOeffnen(page) {
   const nav = page.locator('[data-anlass-auswahl="1"]').first();
-  // Am Telefon liegt die Seitenleiste neben dem Bild, bis das Menü sie hereinholt.
-  const imBild = await nav.evaluate((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > 0 && r.left < window.innerWidth; });
+  // Am Telefon liegt die Seitenleiste neben dem Bild, bis das Menü sie hereinholt. Gemessen wird erst, wenn sie stillsteht: schließt
+  // sie sich vom vorigen Gang noch, stünde sie halb im Bild und gälte als offen, gleitet dann aber hinaus.
+  const imBild = await nav.evaluate(async (el) => {
+    const leiste = el.closest('.sidebar') || el;
+    await Promise.all(leiste.getAnimations().map((a) => a.finished.catch(() => {})));
+    const r = el.getBoundingClientRect(); return r.width > 0 && r.right > 0 && r.left < window.innerWidth;
+  });
   if (!imBild) await h.schubfachOeffnen(page);
   await nav.click();
   await expect(page.locator('[data-ansicht="erledigen"]')).toBeVisible();

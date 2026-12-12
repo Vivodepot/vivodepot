@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Klartext in der Anfrage, aus drei Kalt-Lesetests der Klinikaufnahme-Demo (26.09.2026). Ein Leser ohne Vorkontext stolperte über:
    - Katalognamen im Freigabe-Dialog („Gesundheitssorge — allgemein entscheiden", zweimal „Ablageort") — die Person, die freigibt,
      soll dieselben Worte sehen wie die Stelle, die empfängt (ANTWORT_BESCHRIFTUNG der Lese-App);

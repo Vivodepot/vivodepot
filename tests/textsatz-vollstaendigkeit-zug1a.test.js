@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ════════════════════════════════════════════════════════════════════════════
    Modul-Vollständigkeit, Zug 1a (27.08.2026) — acht Render-Bypass-Stellen
    ────────────────────────────────────────────────────────────────────────────

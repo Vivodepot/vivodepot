@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ═══════════════════════════════════════════════════════════════════════════
    Rückfall in derselben Sprache an JEDER Anzeigestelle (Befund ALTMODUL-UEBERDECKT-PRODUKT, 01.10.2026, U2-ADR-463)
    ───────────────────────────────────────────────────────────────────────────

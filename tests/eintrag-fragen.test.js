@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════
    Fragen am Eintrag und Gesprächsblatt je Adressat (U2-ADR-523).
    ───────────────────────────────────────────────────────────────────────────────────────────────────

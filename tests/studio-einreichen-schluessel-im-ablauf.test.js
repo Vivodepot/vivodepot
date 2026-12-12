@@ -182,9 +182,9 @@ test('[Einreichen·Schlüssel] (4) der Blocker „kein Schlüsselpaar“ ist nic
   assert.equal(String(el('pr-blocker').textContent || '').indexOf('Es wurde noch kein Schlüsselpaar erzeugt') < 0, true, 'nicht angezeigt');
 });
 test('[Einreichen·Schlüssel] (5) Rot-Beweis: ein Tor, das nur die angezeigten Blocker zählt, gibt die Einreichung frei', async () => {
-  const alt = "  $('pr-submit').disabled = res.blocker.length > 0 || !einreichungFrei();";
+  const alt = "  $('pr-submit').disabled = res.blocker.length > 0 || !einreichungFrei() || !beitragHakenErfuellt(prArten, STATE.einreichungHaken);";
   assert.equal(HTML.split(alt).length - 1, 1, 'die Torzeile steht genau einmal da');
-  const { el } = await torMitFehlendemPublicKey(HTML.replace(alt, "  $('pr-submit').disabled = gezeigt.length > 0 || !einreichungFrei();"));
+  const { el } = await torMitFehlendemPublicKey(HTML.replace(alt, "  $('pr-submit').disabled = gezeigt.length > 0 || !einreichungFrei() || !beitragHakenErfuellt(prArten, STATE.einreichungHaken);"));
   assert.equal(el('pr-submit').disabled, false, 'die verschlechterte Fassung gibt frei');
 });
 test('[Einreichen·Schlüssel] (5) Rot-Beweis: ein Tor ohne Probe und Download wird gemeldet', async () => {

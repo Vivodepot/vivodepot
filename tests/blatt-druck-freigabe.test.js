@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Befund FREIGABE-PERSON-STUMM, Blatt-Weg: Eine geschützte Angabe auf einem Blatt fehlte in Druck und PDF, ohne Weg, sie freizugeben.
    Jetzt steht am Bildschirm neben jeder geschützten Zeile ein Schalter „auch im Druck“, aus. Sensible Angaben sind nie
    vorausgewählt (Entscheidung 17.11.2026, Punkt 4). Vor Druck und PDF sagt ein Satz am Bildschirm, wie viele geschützte Angaben

@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ═════════════════════════════════════════════════════════════════════════════
    Verlauf eines Empfängerkreises und vorbelegter Vermerk: Werte aus der Depotdatei gehen nur als Text ins HTML (26.10.2026)
    ─────────────────────────────────────────────────────────────────────────────

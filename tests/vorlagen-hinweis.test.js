@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ═════════════════════════════════════════════════════════════════
    Der Hinweis LicenseRef-Vivodepot-Vorlagen steht in Kern und Lese-App, erzeugt aus der einen Quelle (U2-ADR-514 Nr. 2 und 6)
    ─────────────────────────────────────────────────────────────────

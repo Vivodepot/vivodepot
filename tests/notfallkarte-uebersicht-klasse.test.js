@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Notfallkarte und Notfall-Sicht lesen sich auf einen Blick (01.11.2026, Nachtrag U2-ADR-497).
    Anlass: Die Karte war unübersichtlich — lange zweizeilige Beschriftungen mit Klammerzusatz, ein Wert brach mitten in der Angabe
    um („Ramipril 5 / mg“), und die Angaben für die Behandlung standen gleichgewichtet neben denen für die Verwaltung.

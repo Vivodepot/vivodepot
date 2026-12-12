@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Studio-Schritt 5 (12.11.2026): „Vorlage sichern“ gibt die Vorlage im eigenen
    Format, daneben als HL7 FHIR R4 Questionnaire (4.0.1, https://hl7.org/fhir/R4/questionnaire.html) und als lesbares PDF aus.
    Das PDF trägt den Questionnaire (Beziehung Data) und die Vorlage (Beziehung Source) als Anhang.

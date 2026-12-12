@@ -27,7 +27,10 @@ test('[DOK-TEXTSATZ_EINGEBAUT_LESEN·Erzeuger·Drift-Wächter] die Region ist da
   assert.ok(s.includes(G.ENDE), 'END-Marker fehlt');
   const ausKern = G.kennungenAusKern();
   // 83 → 93 (27.09.2026, U2-ADR-439): Erbschein Teil C — Titel, zwei Hinweistexte, drei Fragen mit Lücke (+10).
-  assert.equal(Object.keys(ausKern).length, 97, 'Vorbedingung: 97 Kennungen (U2-ADR-357-Kopfkommentar, +10 Teil C; 93 → 96 am 25.10.2026: Erbschein-Auszug mit zwei Erbvertrag-Fragen statt des Hinweises; 96 → 97 am 26.10.2026: der Prüfhinweis zur Testamentsform)');
+  // Seit 11.12.2026 gehören auch die Logikmodule mit `dok:<id>.titel` im Satz dazu (die vier Pro-Vorlagen); die 97 zählen die zwei Ab-Werk-Vorlagen.
+  const abWerk = Object.keys(ausKern).filter((k) => G.PRAEFIXE.some((p) => k === p || k.startsWith(p + '#') || k.startsWith(p + '.')));
+  assert.equal(Object.keys(ausKern).length - abWerk.length, Object.keys(ausKern).filter((k) => k.startsWith('dok:pro-vorlage-')).length, 'außer den zwei Ab-Werk-Vorlagen nur Pro-Vorlagen');
+  assert.equal(abWerk.length, 97, 'Vorbedingung: 97 Kennungen (U2-ADR-357-Kopfkommentar, +10 Teil C; 93 → 96 am 25.10.2026: Erbschein-Auszug mit zwei Erbvertrag-Fragen statt des Hinweises; 96 → 97 am 26.10.2026: der Prüfhinweis zur Testamentsform)');
   const region = G.region(ausKern);
   assert.ok(s.includes(region.split('\n').slice(1, -1).join('\n')),
     'vivodepot-lesen.html führt einen anderen Kennungsraum als frisch aus dem Kern erzeugt — '

@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Wächter am Zuschnitt: die Freigabe in der Datei der Angehörigen (31.10.2026, Befund UX-NOTFALLPAKET-OHNE-MEDIKAMENTE, HOCH)
    Jede Datei an einen Empfängerkreis nennt in `empfaengerFreigabe` genau die geschützten Angaben, die sie enthält, und in
    `empfaengerZurueckgehalten` nur abgewählte, die nicht in ihr stehen. Keine der beiden Listen nennt eine Angabe, deren Dasein

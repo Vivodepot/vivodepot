@@ -1,0 +1,74 @@
+{
+  "name": "Fixture",
+  "groessenprofil": "dummy",
+  "sprachen": {
+    "de": {
+      "ziel": "DESIGN.md",
+      "rumpf": "tools/erscheinung/design-md/rumpf.de.md",
+      "hinweis": "Erzeugt; nicht von Hand ändern.",
+      "pflichtabschnitte": [
+        "1. Farben",
+        "2. Raster"
+      ],
+      "spalten": {
+        "farben": [
+          "Name",
+          "Hell",
+          "Nacht",
+          "Kontrast",
+          "Bedeutung"
+        ],
+        "bedeutung": [
+          "Rolle",
+          "Verweis",
+          "Bedeutung"
+        ],
+        "stufen": [
+          "Stufe",
+          "Token",
+          "Rechner",
+          "Handy",
+          "Gewicht",
+          "Zweck"
+        ],
+        "abstaende": [
+          "T",
+          "W"
+        ],
+        "radien": [
+          "T",
+          "W"
+        ],
+        "masse": [
+          "T",
+          "W"
+        ],
+        "schatten": [
+          "T",
+          "W"
+        ],
+        "bausteine": [
+          "E",
+          "K",
+          "R"
+        ]
+      }
+    }
+  },
+  "farben": {
+    "--ink": {
+      "de": "Tinte heißt Inhalt."
+    },
+    "--warning": {
+      "de": "Bernstein heißt Warnung, sonst nirgends."
+    },
+    "--bedeutung-text": {
+      "de": "Der Text des Inhalts."
+    }
+  },
+  "stufen": {
+    "text": {
+      "de": "Fließtext."
+    }
+  }
+}

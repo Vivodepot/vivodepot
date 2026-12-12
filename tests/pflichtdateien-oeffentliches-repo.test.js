@@ -93,8 +93,8 @@ test('[Pflichtdateien·.gitlab-ci.yml] DevGuard scannt mit fester Komponenten-Fa
 test('[Pflichtdateien·Rot-Beweis] eine wandernde Fassung oder ein eingetragener Wert fällt auf', () => {
   const gitlab = fs.readFileSync(path.join(REPO, '.gitlab-ci.yml'), 'utf8');
   assert.equal(DEVGUARD(gitlab.replace(/software-composition-analysis@v[\d.]+/, 'software-composition-analysis@main')).komponente, false);
-  assert.equal(DEVGUARD(gitlab.replace('"$DEVGUARD_TOKEN"', '"geheim"')).token, false);
-  assert.equal(DEVGUARD(gitlab.replace('"$DEVGUARD_ASSET_NAME"', '"@opencode/projects/x/assets/y"')).asset, false);
+  assert.equal(DEVGUARD(gitlab.replaceAll('"$DEVGUARD_TOKEN"', '"geheim"')).token, false);
+  assert.equal(DEVGUARD(gitlab.replaceAll('"$DEVGUARD_ASSET_NAME"', '"@opencode/projects/x/assets/y"')).asset, false);
 });
 
 test('[Pflichtdateien·Rot-Beweis] fehlt die CI-Datei oder jede Lizenz-Schreibweise, wird es gemeldet', () => {
@@ -140,4 +140,48 @@ test('[Pflichtdateien·.gitlab-ci.yml·Teile·Rot-Beweis] der Job bis 19.11.2026
   assert.deepEqual(testsJob(alt), { teile: null, frist: null, nurMain: false, geteilt: false });
   const gitlab = fs.readFileSync(path.join(REPO, '.gitlab-ci.yml'), 'utf8');
   assert.equal(testsJob(gitlab.replace('$CI_DEFAULT_BRANCH\n  variables:', '$CI_DEFAULT_BRANCH\n    - if: $CI_COMMIT_TAG =~ /^v/\n  variables:')).nurMain, false, 'eine Tag-Regel am Job fällt');
+});
+
+/* Die eigene SBOM für DevGuard (08.12.2026): openCoDE zeigte als SBOM nur den Wurzelknoten „source“ des Scans, weil im Quellbaum
+   nur Lockfiles mit Entwicklungsabhängigkeiten liegen. Die eingebetteten Bibliotheken nennt allein vivodepot.sbom.cdx.json; die
+   Komponente sbom-upload lädt sie hoch. Die Probe hält: die Einbindung steht da, mit derselben Fassung wie der Scan, unter einem
+   eigenen Artifact-Namen, mit den Zugangswerten aus den Variablen des Auto-Setups, und die Datei führt dieses Repository (im
+   öffentlichen Repo heißt das: sie liegt im Zuschnitt; dass der Zuschnitt sie hinausgibt, prüft eine eigene Probe im Kanon). */
+const { execFileSync } = require('node:child_process');
+const { ohneGitUmgebung } = require('../tools/lib/ohne-git-umgebung.js');
+
+function sbomUpload(text) {
+  const fassung = (name) => { const m = new RegExp('devguard-ci-components/' + name + '@(v\\d+\\.\\d+\\.\\d+)\\b').exec(text); return m ? m[1] : null; };
+  const start = text.search(/component: \$CI_SERVER_FQDN\/l3montree\/devguard-ci-components\/sbom-upload@/);
+  const block = start < 0 ? '' : text.slice(start).split(/\n(?=\s*- component:|\S)/)[0];
+  const wert = (k) => { const m = new RegExp('^\\s+' + k + ': (.+)$', 'm').exec(block); return m ? m[1].trim().replace(/^"(.*)"$/, '$1') : null; };
+  return {
+    fassung: fassung('sbom-upload'),
+    fassungScan: fassung('software-composition-analysis'),
+    datei: wert('sbom_file'),
+    artifact: wert('devguard_artifact_name'),
+    zugang: [wert('devguard_asset_name'), wert('devguard_token'), wert('devguard_api_url')],
+  };
+}
+
+test('[Pflichtdateien·.gitlab-ci.yml·SBOM] die eigene SBOM wird hochgeladen: gleiche Fassung wie der Scan, eigenes Artifact, Datei im Repository', () => {
+  const s = sbomUpload(fs.readFileSync(path.join(REPO, '.gitlab-ci.yml'), 'utf8'));
+  assert.ok(s.fassung, 'sbom-upload ist eingebunden, mit fester Fassung');
+  assert.equal(s.fassung, s.fassungScan, 'dieselbe Fassung wie software-composition-analysis');
+  assert.equal(s.datei, 'vivodepot.sbom.cdx.json');
+  assert.ok(s.artifact && s.artifact !== 'source', 'eigener Artifact-Name neben dem des Scans');
+  assert.deepEqual(s.zugang, ['$DEVGUARD_ASSET_NAME', '$DEVGUARD_TOKEN', '$DEVGUARD_API_URL']);
+  execFileSync('git', ['-C', REPO, 'ls-files', '--error-unmatch', '--', s.datei], { env: ohneGitUmgebung(), stdio: 'pipe' });
+  assert.equal(JSON.parse(fs.readFileSync(path.join(REPO, s.datei), 'utf8')).bomFormat, 'CycloneDX');
+});
+
+test('[Pflichtdateien·.gitlab-ci.yml·SBOM·Rot-Beweis] ohne Einbindung, mit anderer Fassung, Artifact „source“ oder eingetragenem Wert fällt es auf', () => {
+  const gitlab = fs.readFileSync(path.join(REPO, '.gitlab-ci.yml'), 'utf8');
+  assert.equal(sbomUpload(gitlab.replace(/sbom-upload@/, 'sbom-hochladen@')).fassung, null);
+  const andere = sbomUpload(gitlab.replace(/sbom-upload@v[\d.]+/, 'sbom-upload@v0.0.1'));
+  assert.notEqual(andere.fassung, andere.fassungScan);
+  assert.equal(sbomUpload(gitlab.replace('"pkg:generic/vivodepot"', 'source')).artifact, 'source');
+  assert.notDeepEqual(sbomUpload(gitlab.replace(/(sbom-upload@[\s\S]*?devguard_token: )"\$DEVGUARD_TOKEN"/, '$1"geheim"')).zugang,
+    ['$DEVGUARD_ASSET_NAME', '$DEVGUARD_TOKEN', '$DEVGUARD_API_URL']);
+  assert.equal(sbomUpload(gitlab.replace('sbom_file: vivodepot.sbom.cdx.json', 'sbom_file: sbom.json')).datei, 'sbom.json');
 });

@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ════════════════════════════════════════════════════════════════════════
    Ein leerer Satz lässt sein Element weg (28.11.2026, Texte sachlich: zwei gestrichene Einführungen).
      · Einlass: ein genau leerer Satz der Oberfläche (strings:…) wird angenommen; nur Leerzeichen bleibt „kein Text“;

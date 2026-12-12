@@ -106,6 +106,24 @@ function nameMuster(name) {
   return new RegExp('(?<![\\w$])(?<!(?<!\\.\\.)\\.)' + roh + '(?![\\w$])', 'g');
 }
 
+/* Zählung in einem Durchlauf statt zwei Regex-Scans je Name über den ganzen Kern (07.12.2026, Prüfzeit: 3574 Namen × 10 MB).
+   Dieselbe Regel wie nameMuster: ein Name zählt als ganzer Bezeichner ([\w$]+), nicht hinter einem EINZELNEN Punkt (`obj.name`),
+   wohl aber hinter einem Spread (`...name`). Die Probe dieses Prüfers vergleicht beide Wege. */
+function bezeichnerZaehlen(text) {
+  const anzahl = new Map();
+  for (const m of text.matchAll(/[\w$]+/g)) {
+    const i = m.index;
+    if (text[i - 1] === '.' && !(text[i - 2] === '.' && text[i - 3] === '.')) continue;
+    anzahl.set(m[0], (anzahl.get(m[0]) || 0) + 1);
+  }
+  return anzahl;
+}
+function deklarationenZaehlen(text) {
+  const anzahl = new Map();
+  for (const m of text.matchAll(/function\s+([\w$]+)/g)) anzahl.set(m[1], (anzahl.get(m[1]) || 0) + 1);
+  return anzahl;
+}
+
 function ermittle(kernPfad = KERN) {
   const html = fs.readFileSync(kernPfad, 'utf8');
   const ohne = ohneExportRegister(entkommentiert(html));
@@ -118,14 +136,17 @@ function ermittle(kernPfad = KERN) {
   const nachbarn = GESCHWISTER
     .map((f) => ({ datei: f, pfad: path.join(REPO, f) }))
     .filter((x) => fs.existsSync(x.pfad))
-    .map((x) => ({ datei: x.datei, text: entkommentiert(fs.readFileSync(x.pfad, 'utf8')) }));
+    .map((x) => ({ datei: x.datei, text: entkommentiert(fs.readFileSync(x.pfad, 'utf8')) }))
+    .map((x) => Object.assign(x, { namen: bezeichnerZaehlen(x.text) }));
 
+  const erwaehnt = bezeichnerZaehlen(ohne);
+  const dekl = deklarationenZaehlen(ohne);
   const geteilt = [], nurTest = [];
   for (const name of deklariert) {
-    const erwaehnungen = (ohne.match(nameMuster(name)) || []).length;
-    const deklarationen = (ohne.match(new RegExp('function\\s+' + name.replace(/[$]/g, '\\$') + '(?![\\w$])', 'g')) || []).length;
+    const erwaehnungen = erwaehnt.get(name) || 0;
+    const deklarationen = dekl.get(name) || 0;
     if (erwaehnungen - deklarationen !== 0) continue;
-    const wo = nachbarn.filter((n) => nameMuster(name).test(n.text)).map((n) => n.datei);
+    const wo = nachbarn.filter((n) => n.namen.has(name)).map((n) => n.datei);
     if (wo.length) geteilt.push({ name, dateien: wo }); else nurTest.push(name);
   }
   return { deklariert: deklariert.length, geteilt, nurTest: nurTest.sort() };
@@ -181,4 +202,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { ermittle, entkommentiert, ohneExportRegister, nameMuster, GRUNDLINIE };
+module.exports = { ermittle, entkommentiert, ohneExportRegister, nameMuster, bezeichnerZaehlen, GRUNDLINIE };

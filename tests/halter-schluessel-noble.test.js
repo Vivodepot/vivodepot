@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Halter-Schlüssel ohne extrahierbaren Import (U2-ADR-457, Nachtrag v865; Krypto-Gegenlesung mit Bedingungen).
    Der öffentliche Schlüssel kommt aus der eingebetteten noble-ed25519 am von Cure53 geprüften Commit fa14496 (Bericht
    pentest-report_ed25519.pdf, 02/2022, S. 4), signiert wird mit dem nicht extrahierbaren WebCrypto-Schlüssel. Proben:

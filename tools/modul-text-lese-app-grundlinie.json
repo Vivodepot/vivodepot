@@ -64,7 +64,7 @@
       "grund": "Dokumentgenerator des Kerns; die Lese-App hat keine Dokumentansicht"
     },
     "dokumenttext-art": {
-      "anzahl": 6,
+      "anzahl": 26,
       "grund": "Textart eines Logikmoduls, die die Lese-App nie liest (Einleitung, Unterschrift-Hinweis, Fußtext, Toolbar-Hinweis)"
     },
     "hilfe-themen": {

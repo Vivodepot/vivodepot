@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* medikation-seite.test.js — Medikation als Liste mit Medikament, Stärke und Wann (D38/D39, Desktop-Dummy „Medikation“)
    ─────────────────────────────────────────────────────────────────
    Die laufenden Medikamente stehen je Eintrag als Zeile mit drei Feldern, direkt änderbar; „Weiteres Medikament hinzufügen“ öffnet

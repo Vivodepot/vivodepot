@@ -1,5 +1,5 @@
 {
-  "dateien_test_js": 3006,
-  "datum": "2026-12-08",
-  "grund": "Wagen B2a (patch-id 112cd2a8fe11) baut sechs Grundlinien ohne Produktbezug ab und löscht zwei eigene Ratschen-Proben (englische-kennungen-regionen-ausnahmen-lebendig, load-kern-export-typeof-ratsche); kein Verlust, Wort der Abstimmung 08.12."
+  "dateien_test_js": 3016,
+  "datum": "2026-12-11",
+  "grund": "W4e: die Grundlinien-Wächter zu Zeitgrenzen der Runner-Starts und zu Baumgängern ohne ENOENT-Fang entfallen mit ihren Proben"
 }

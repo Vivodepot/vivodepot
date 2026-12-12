@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Studio W3: die Bürgerin kommt über eine Anfrage an. Abnahme (Durchgang von außen, b01–b13):
    (1) Der erste Bildschirm nennt die Stelle, den Zweck und die Angaben mit Namen; keine nackte Zahl; alles als Text.
    (2) Auf dem Anfrage-Weg öffnen nach dem Anlegen weder Wiederherstellungs-Code noch Notfall-Blatt; auf den anderen Wegen beide

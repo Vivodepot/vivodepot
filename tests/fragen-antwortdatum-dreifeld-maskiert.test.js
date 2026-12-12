@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Das Antwortdatum einer offenen Frage („Fragen am Eintrag“, U2-ADR-523) steht als Dreifeld wie jedes Datum (Zielbild S4).
    Gebaut wird es mit demselben Bauer wie die übrigen Dreifelder (_datumDreifeldHTML), ohne eigene Variante. Diese Probe hält
    fest: Beschriftung und Wert mit "<" und '"' kommen im Dialog nur maskiert an. Rot-Beweis: derselbe Dialog aus einer Kopie des

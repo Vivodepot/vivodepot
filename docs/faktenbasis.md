@@ -1,6 +1,6 @@
 # Faktenbasis — maschinell erzeugt, nicht von Hand gepflegt
 
-**Erzeugt am:** 2026-12-08 · **Fassung:** v1080 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
+**Erzeugt am:** 2026-12-11 · **Fassung:** v1083 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
 
 Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-kern.js`) oder direkt aus dem Quelltext — nicht aus einem Kommentar, nicht aus dem Gedächtnis. Bei Abweichung schlägt `tests/faktenbasis-aktualitaet.test.js` an (`node tools/faktenbasis-erzeugen.js --check`).
 
@@ -97,9 +97,9 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 ## Prüfebene
 
 - Suite (Node-Tests, `node --test`): nicht neu gemessen (letzte Messung 2026-11-19, 1489be63b Basis Kanon)
-- E2E (Playwright): 948 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 273 aus Schleifen über CPU-Drosselungen = **1221 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
-- Wächter-Register (intern): 166
-- Schema-Version: 109 · SCHALEN_STAND: v1080 · Build-Version: v1.0
+- E2E (Playwright): 960 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 273 aus Schleifen über CPU-Drosselungen = **1233 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
+- Wächter-Register (intern): 165
+- Schema-Version: 109 · SCHALEN_STAND: v1083 · Build-Version: v1.0
 
 ---
 

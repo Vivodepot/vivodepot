@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* bereichsliste-umbruch-wort.test.js — die Liste eines Bereichs bricht am Handy nicht mitten im Wort (02.12.2026).
    Anlass: Bei 375 px stand in der Unterzeile „Ausweisdokume|nte“, „Familienst|and“, „Steuerkla|sse“, „Geburtsurk|unde“. Ursache war
    `overflow-wrap: anywhere` an .bereich-liste-inhalt, während der Titel nicht schrumpfen durfte (flex-shrink: 0): die Unterzeile wurde schmaler als

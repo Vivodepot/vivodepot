@@ -112,6 +112,31 @@
    "ruft": [
     "auszugLinkTeile"
    ]
+  },
+  "uebersetzungAusgeben": {
+   "standard": "XLIFF 2.1 (OASIS Standard, 13.02.2018), dazu das Sprachmodul (Textsatz-JSON); PDF-Prüfbericht mit beiden als Anhang, Link mit Abholseite und QR über die Ablage (08.12.2026)",
+   "pdf": true,
+   "ruft": [
+    "xliffAusStand",
+    "studioStandardUndPdfAusgeben"
+   ]
+  },
+  "uebersetzungSpeichern": {
+   "standard": "XLIFF 2.1 (OASIS Standard, 13.02.2018), Zustand je Zeile; dazu der Zwischenstand (JSON); PDF mit beiden als Anhang, Link mit Abholseite und QR über die Ablage (08.12.2026)",
+   "pdf": true,
+   "ruft": [
+    "xliffAusStand",
+    "studioStandardUndPdfAusgeben"
+   ]
+  },
+  "uebersetzungBeitragEinreichen": {
+   "standard": "XLIFF 2.1 (OASIS Standard, 13.02.2018), dazu die Beitragsdatei (JSON); PDF mit beiden als Anhang, Link mit Abholseite und QR über die Ablage (08.12.2026)",
+   "pdf": true,
+   "ruft": [
+    "beitragLizenzAngaben",
+    "xliffAusStand",
+    "studioStandardUndPdfAusgeben"
+   ]
   }
  },
  "luecken": {

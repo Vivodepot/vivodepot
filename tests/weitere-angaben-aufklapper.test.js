@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Bedienmuster 12 „Weitere Angaben ›“ (Musterseite der Gestaltungsleitung, 31.10.2026): ein Aufklapper im Fluss, kein Dialog.
    Der Baustein ist weitereAngabenHTML (Aufbau) und weitereAngabenVerdrahten (Klick); die erste Nutzung ist „Alle Angaben“ im ersten Eintrag
    einer leeren Liste mit mehr als sechs Unterfeldern (Kinder und Schutzbefohlene, Vorsorge-Instrumente u. a.).

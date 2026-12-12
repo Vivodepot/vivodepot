@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Steuerzeichen in Titel, Autor und den übrigen Dokument-Eigenschaften (30.11.2026). XML 1.0 erlaubt von U+0000 bis U+001F nur
    Tab, Zeilenvorschub und Wagenrücklauf; ein Titel mit U+0001 oder U+000B machte das XMP-Paket ungültig, und das PDF wäre kein
    PDF/A mehr. Der PDF/A-Baustein nimmt sie vor dem Schreiben heraus, für XMP und Info-Wörterbuch gleich (Klausel 6.6.2.3).

@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Hilfe-Kapitel im Kern (U2-ADR-425, 20.09.2026, „Hilfe in der Datei").
    Struktur ohne Nutzerdaten (HILFE_THEMEN), Texte über den normalen Textsatz (Kennungsraum `hilfe:<themaId>.<feld>`),
    Druckfassung über dieselbe Overlay-Mechanik wie Notfallblatt/PV-Dokument (kein zweiter Renderer). die Redaktion hat

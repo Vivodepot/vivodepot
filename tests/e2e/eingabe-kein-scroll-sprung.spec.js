@@ -13,8 +13,8 @@
    Firefox/macOS; Chromium-Stichprobe allein schließt die Wurzel-Ursache nicht
    aus). U2-ADR-127 (09.08.2026, „renderContent() erhält Scroll und Fokus per
    Default") behebt genau diese Symptomklasse an der Wurzel — 46 vermessene
-   Aufrufstellen, Default gedreht, Wächter `tools/w-scroll-erhalt-pruefen.js`
-   hält die 16 echten Navigations-Stellen fest — trägt aber offenbar nicht jeden
+   Aufrufstellen, Default gedreht (der Grundlinien-Wächter der 16 Navigations-Stellen
+   entfiel am 08.12.2026) — trägt aber offenbar nicht jeden
    Fall, oder der Fall ist browserspezifisch. Das top-level Feld-Autosave
    (`bearbeitungSpeichern`/`_autoSaveWennFeld`) rendert laut Kern-Kommentar
    ohnehin nicht neu. Alle sechs Stichproben unten sind als POSITIVKONTROLLEN

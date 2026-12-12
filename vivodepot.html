@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <!--
-  Vivodepot — Fassung v1.0.1080. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
+  Vivodepot — Fassung v1.0.1083. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
   SPDX-License-Identifier: EUPL-1.2 AND LicenseRef-Vivodepot-Vorlagen
   Copyright (c) 2026 Vivodepot GmbH, Berlin.
 
@@ -36,7 +36,7 @@
      Header) könnte sie je durchsetzen. Bleibt stehen, falls künftig ein Header-setzender Weg
      dazukommt; s. tests/d43-etappe6-csp.test.js für die Probe, die das festhält. -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-D3MGvntbwj45UZIWTv+HrbdcgGH4oRgbdE+HCbxkpEw=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-RHzPusAXF3f5wlE7ivqVAI5fvPdWeTMxq/uMwXBYU4g=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-S6lxVD/l+vdK1uzY4lW8cgPfTjk+F4cfzo908zGyTHU=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-rPv5v5rWPoUaj0SNydo35LrX/n7vTKmlxmtYpSiMW2I=' 'sha256-x06vHNM3drQKuoX2IQQjhoVzX+XXFMDZbWkVli5UmSc=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-i0cnaQ60zsiPcXdVPxVbdmqyWQY8Y3gSQrpirOryCKQ=' 'sha256-dtqFTp3KPvTqn6plFgKJEbTm8/RT1GsACS9qoxvD3mg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types default">
+      content="default-src 'none'; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-D3MGvntbwj45UZIWTv+HrbdcgGH4oRgbdE+HCbxkpEw=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-RHzPusAXF3f5wlE7ivqVAI5fvPdWeTMxq/uMwXBYU4g=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-2oGIr6SZhEbesGYYC28DAeGY21XH3LwxyXYR0DhKWqs=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-rPv5v5rWPoUaj0SNydo35LrX/n7vTKmlxmtYpSiMW2I=' 'sha256-x06vHNM3drQKuoX2IQQjhoVzX+XXFMDZbWkVli5UmSc=' 'sha256-Wsya+3tgKYamL3nkaVbN5xcW0BmBb0S3s/kwOci2s0U=' 'sha256-i0cnaQ60zsiPcXdVPxVbdmqyWQY8Y3gSQrpirOryCKQ=' 'sha256-dtqFTp3KPvTqn6plFgKJEbTm8/RT1GsACS9qoxvD3mg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -3022,7 +3022,7 @@ const APP_VERSION = 1;
 // aus, zeigt der Fuß-Stempel den ALTEN Stand — der SW-Cache-Stale-Fehler wird in einer Sekunde
 // sichtbar (mehrfach am 12./13.07. aufgetreten). Zusammen mit dem live gelesenen SW-Cache-Namen
 // beantwortet der Stempel: welche Bytes sind geladen (SCHALEN_STAND) und was hält der SW (SW-Cache).
-const SCHALEN_STAND = 'v1080';   // ⚠ mit sw.js CACHE gemeinsam hochzählen — v1080 (Zug zug-folge-v1080-l4-2026-12-07): Schutzgrenzen der früheren Ab-Werk-Fassungen um die ausgelieferte Fassung v1079 erweitert. Vorige: v1079 (Zug zug-folge-v1079-l4-2026-12-10): Schutzgrenzen der früheren Ab-Werk-Fassungen und der ausgelieferten Bereichsdefinitionen um v1078 erweitert. Vorige: v1078 (Zug zug-folge-v1078-l4-2026-12-03, Signierzug): Suchwörter der Situationen aus dem Textsatz der Sprache, vCard 4.0 und iCalendar für Formatmodule, Feldregister aus den Abbildungstabellen des Kerns, Medikations-Angaben als Feldregister-Kennungen, kein Name aus Object.prototype als Schlüssel im Zuschnitt und im Katalog
+const SCHALEN_STAND = 'v1083';   // ⚠ mit sw.js CACHE gemeinsam hochzählen — v1083 (Zug zug-folge-v1083-l4-2026-12-09): Prüfzeit-Werkzeuge (Kette, Aufräumen, Beleg-Umzüge), Pro-Vorlagen je Sprache im Textsatz, DESIGN.md aus der Gestaltungsdefinition, Krypto-Wagen, Release-Notes 1083. Vorige: v1082 (Zug zug-folge-v1082b-l4-2026-12-08): Studio übersetzt neue Sprachen mit XLIFF 2.1 und reicht Sprachmodule als Beitrag ein, Beiträge werden ins Repo aufgenommen, Ab-Werk-Mitschrift als Kopie, eigene SBOM an DevGuard, Prüfzeit-Umbauten C1, D3 und Vorbedingungen gesammelt. Vorige: v1081 (Zug zug-folge-pruefzeit-b-l4-2026-12-08): Prüfzeit-Umbauten und die Anzeige des Grunds beider Signaturhälften (A3). Vorige: v1080 (Zug zug-folge-v1080-l4-2026-12-07): Schutzgrenzen der früheren Ab-Werk-Fassungen um die ausgelieferte Fassung v1079 erweitert. Vorige: v1079 (Zug zug-folge-v1079-l4-2026-12-10): Schutzgrenzen der früheren Ab-Werk-Fassungen und der ausgelieferten Bereichsdefinitionen um v1078 erweitert. Vorige: v1078 (Zug zug-folge-v1078-l4-2026-12-03, Signierzug): Suchwörter der Situationen aus dem Textsatz der Sprache, vCard 4.0 und iCalendar für Formatmodule, Feldregister aus den Abbildungstabellen des Kerns, Medikations-Angaben als Feldregister-Kennungen, kein Name aus Object.prototype als Schlüssel im Zuschnitt und im Katalog
 // Nach jedem Hochzählen die zwei Erzeuger mitlaufen lassen, sonst tragen ihre Dateien den alten Stand:
 // node tools/build-standzahlen.js schreibt STANDARDS.md, node tools/faktenbasis-erzeugen.js --ohne-suite
 // schreibt docs/faktenbasis.md. landung-vorbereiten fährt beide mit.
@@ -3138,7 +3138,7 @@ function heuteLokal(d = new Date()) {
 // Konstanten waren nie aneinander gebunden. Jetzt erzwungen: tests/build-datum-lockstep.test.js
 // vergleicht diese Zeile gegen die vorige Commit-Fassung und schlägt fehl, wenn SCHALEN_STAND
 // sich geändert hat, ohne dass BUILD_DATUM ebenfalls angefasst wurde. IMMER gemeinsam bumpen.
-const BUILD_DATUM = '2026-12-08';
+const BUILD_DATUM = '2026-12-11';
 // Schwelle (Tage), ab der der Versions-Hinweis erscheint. ~6 Monate.
 const VERSION_HINWEIS_SCHWELLE_TAGE = 183;
 // Als Datei geöffnet (file://) aktualisiert sich die Anwendung nie; der Öffnen-Schirm nennt die Fassung, ab dieser Schwelle als Hinweis.
@@ -3625,7 +3625,16 @@ async function verifiziereDoppelsignatur(text, opts) {
   res.ankerKidPq = pq[1].kid;
   const beide = [res.gueltig === true, pqGueltig === true];
   res.gueltig = beide.every((g) => g);
-  if (!pqGueltig) { res.grund = 'doppel-mldsa-ungueltig'; res.abgelaufen = false; res.vorGueltigkeit = false; }
+  // Ohne gültige ML-DSA-Signatur zählt kein „abgelaufen“ oder „noch nicht gültig“ als echt (die Wege für abgelaufene, echte
+  // Zertifikate lesen diese Felder). Der Grund der klassischen Hälfte bleibt aber sichtbar: in gruende, in grund (mit Komma
+  // angehängt) und in klassisch*. Kein neues Satz-Literal im Kern (Gerüst-Wächter).
+  if (!pqGueltig) {
+    res.gruende = ['doppel-mldsa-ungueltig'];
+    if (!beide[0] && res.grund) res.gruende.push(res.grund);
+    res.grund = res.gruende.join();
+    res.klassischAbgelaufen = !!res.abgelaufen; res.klassischVorGueltigkeit = !!res.vorGueltigkeit;
+    res.abgelaufen = false; res.vorGueltigkeit = false;
+  }
   if (res.gueltig && (_ankerNachEndeAusgestellt(res.nutzlast, kl[1]) || _ankerNachEndeAusgestellt(res.nutzlast, pq[1]))) {
     res.gueltig = false;
     res.grund = 'anker-nach-ende-ausgestellt';
@@ -5073,6 +5082,165 @@ const SCHUTZ_SCHLUESSEL_KERN = new Set([
   "dok:patientenverfuegung#7/proposedPerson.texte[1]",
   "dok:patientenverfuegung#8.titel",
   "dok:patientenverfuegung#9.titel",
+  "dok:pro-vorlage-belegschaft-informieren#0.titel",
+  "dok:pro-vorlage-belegschaft-informieren#0/0.texte[0]",
+  "dok:pro-vorlage-belegschaft-informieren#0/1.texte[0]",
+  "dok:pro-vorlage-belegschaft-informieren#0/as_aufgabe.frage",
+  "dok:pro-vorlage-belegschaft-informieren#0/as_aufgabe.luecke",
+  "dok:pro-vorlage-belegschaft-informieren#0/aufgabe.beschriftungen[3]",
+  "dok:pro-vorlage-belegschaft-informieren#0/aufgabe.frage",
+  "dok:pro-vorlage-belegschaft-informieren#0/aufgabe.luecke",
+  "dok:pro-vorlage-belegschaft-informieren#0/aufgabe.spaltenLuecken[2]",
+  "dok:pro-vorlage-belegschaft-informieren#0/eh_aufgabe.frage",
+  "dok:pro-vorlage-belegschaft-informieren#0/eh_aufgabe.luecke",
+  "dok:pro-vorlage-belegschaft-informieren#1.titel",
+  "dok:pro-vorlage-belegschaft-informieren#1/0.texte[0]",
+  "dok:pro-vorlage-belegschaft-informieren#1/as_aufgabe.beschriftungen[1]",
+  "dok:pro-vorlage-belegschaft-informieren#1/as_aufgabe.frage",
+  "dok:pro-vorlage-belegschaft-informieren#1/as_aufgabe.luecke",
+  "dok:pro-vorlage-belegschaft-informieren#1/aufgabe.beschriftungen[3]",
+  "dok:pro-vorlage-belegschaft-informieren#1/aufgabe.frage",
+  "dok:pro-vorlage-belegschaft-informieren#1/aufgabe.luecke",
+  "dok:pro-vorlage-belegschaft-informieren#1/betriebsarzt.beschriftungen[0]",
+  "dok:pro-vorlage-belegschaft-informieren#1/betriebsarzt.beschriftungen[1]",
+  "dok:pro-vorlage-belegschaft-informieren#1/betriebsarzt.beschriftungen[2]",
+  "dok:pro-vorlage-belegschaft-informieren#1/betriebsarzt.frage",
+  "dok:pro-vorlage-belegschaft-informieren#1/betriebsarzt.luecke",
+  "dok:pro-vorlage-belegschaft-informieren#1/eh_aufgabe.beschriftungen[1]",
+  "dok:pro-vorlage-belegschaft-informieren#1/eh_aufgabe.frage",
+  "dok:pro-vorlage-belegschaft-informieren#1/eh_aufgabe.luecke",
+  "dok:pro-vorlage-belegschaft-informieren#1/ersatz_betriebsleitung.frage",
+  "dok:pro-vorlage-belegschaft-informieren#1/ersatz_betriebsleitung.luecke",
+  "dok:pro-vorlage-belegschaft-informieren#1/unfallversicherung.frage",
+  "dok:pro-vorlage-belegschaft-informieren#1/unfallversicherung.luecke",
+  "dok:pro-vorlage-belegschaft-informieren.dateiBasis",
+  "dok:pro-vorlage-belegschaft-informieren.fussText",
+  "dok:pro-vorlage-belegschaft-informieren.h1",
+  "dok:pro-vorlage-belegschaft-informieren.herkunftText",
+  "dok:pro-vorlage-belegschaft-informieren.titel",
+  "dok:pro-vorlage-belegschaft-informieren.toolbarHinweis",
+  "dok:pro-vorlage-belegschaft-informieren.unterschriftErsatzHinweis",
+  "dok:pro-vorlage-kunden-informieren#0.titel",
+  "dok:pro-vorlage-kunden-informieren#0/0.texte[0]",
+  "dok:pro-vorlage-kunden-informieren#0/1.texte[0]",
+  "dok:pro-vorlage-kunden-informieren#0/3.texte[0]",
+  "dok:pro-vorlage-kunden-informieren#0/aufgabe.beschriftungen[3]",
+  "dok:pro-vorlage-kunden-informieren#0/aufgabe.frage",
+  "dok:pro-vorlage-kunden-informieren#0/aufgabe.luecke",
+  "dok:pro-vorlage-kunden-informieren#0/aufgabe.spaltenLuecken[2]",
+  "dok:pro-vorlage-kunden-informieren#1.titel",
+  "dok:pro-vorlage-kunden-informieren#1/0.texte[0]",
+  "dok:pro-vorlage-kunden-informieren#1/aufgabe.beschriftungen[3]",
+  "dok:pro-vorlage-kunden-informieren#1/aufgabe.frage",
+  "dok:pro-vorlage-kunden-informieren#1/aufgabe.luecke",
+  "dok:pro-vorlage-kunden-informieren#1/auftraege.frage",
+  "dok:pro-vorlage-kunden-informieren#1/auftraege.luecke",
+  "dok:pro-vorlage-kunden-informieren#1/kunden.beschriftungen[1]",
+  "dok:pro-vorlage-kunden-informieren#1/kunden.frage",
+  "dok:pro-vorlage-kunden-informieren#1/kunden.luecke",
+  "dok:pro-vorlage-kunden-informieren.dateiBasis",
+  "dok:pro-vorlage-kunden-informieren.fussText",
+  "dok:pro-vorlage-kunden-informieren.h1",
+  "dok:pro-vorlage-kunden-informieren.herkunftText",
+  "dok:pro-vorlage-kunden-informieren.titel",
+  "dok:pro-vorlage-kunden-informieren.toolbarHinweis",
+  "dok:pro-vorlage-kunden-informieren.unterschriftErsatzHinweis",
+  "dok:pro-vorlage-uebergabeprotokoll#0.titel",
+  "dok:pro-vorlage-uebergabeprotokoll#0/0.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#0/1.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#0/2.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#0/3.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#0/4.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#0/5.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#0/6.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#0/7.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#0/8.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#0/9.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#1.titel",
+  "dok:pro-vorlage-uebergabeprotokoll#1/0.texte[0]",
+  "dok:pro-vorlage-uebergabeprotokoll#1/inventar.frage",
+  "dok:pro-vorlage-uebergabeprotokoll#1/inventar.luecke",
+  "dok:pro-vorlage-uebergabeprotokoll#1/original.beschriftungen[1]",
+  "dok:pro-vorlage-uebergabeprotokoll#1/original.beschriftungen[2]",
+  "dok:pro-vorlage-uebergabeprotokoll#1/original.frage",
+  "dok:pro-vorlage-uebergabeprotokoll#1/original.luecke",
+  "dok:pro-vorlage-uebergabeprotokoll#1/schluessel.beschriftungen[1]",
+  "dok:pro-vorlage-uebergabeprotokoll#1/schluessel.frage",
+  "dok:pro-vorlage-uebergabeprotokoll#1/schluessel.luecke",
+  "dok:pro-vorlage-uebergabeprotokoll#1/schritte.beschriftungen[1]",
+  "dok:pro-vorlage-uebergabeprotokoll#1/schritte.beschriftungen[2]",
+  "dok:pro-vorlage-uebergabeprotokoll#1/schritte.beschriftungen[3]",
+  "dok:pro-vorlage-uebergabeprotokoll#1/schritte.frage",
+  "dok:pro-vorlage-uebergabeprotokoll#1/schritte.luecke",
+  "dok:pro-vorlage-uebergabeprotokoll#1/wuensche.frage",
+  "dok:pro-vorlage-uebergabeprotokoll#1/wuensche.luecke",
+  "dok:pro-vorlage-uebergabeprotokoll.dateiBasis",
+  "dok:pro-vorlage-uebergabeprotokoll.fussText",
+  "dok:pro-vorlage-uebergabeprotokoll.h1",
+  "dok:pro-vorlage-uebergabeprotokoll.herkunftText",
+  "dok:pro-vorlage-uebergabeprotokoll.titel",
+  "dok:pro-vorlage-uebergabeprotokoll.toolbarHinweis",
+  "dok:pro-vorlage-uebergabeprotokoll.unterschriftErsatzHinweis",
+  "dok:pro-vorlage-vollmacht-betrieb#0.titel",
+  "dok:pro-vorlage-vollmacht-betrieb#0/0.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#0/1.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#0/2.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#0/3.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#0/4.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#0/5.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#0/6.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#0/7.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#0/8.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#1.titel",
+  "dok:pro-vorlage-vollmacht-betrieb#1/0.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/1.texte[0]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/dritte.beschriftungen[1]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/dritte.beschriftungen[2]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/dritte.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/dritte.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/finanzamt.beschriftungen[1]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/finanzamt.beschriftungen[2]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/finanzamt.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/finanzamt.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/grenzen.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/grenzen.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/handlungsvollmacht.beschriftungen[1]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/handlungsvollmacht.beschriftungen[2]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/handlungsvollmacht.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/handlungsvollmacht.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/original.beschriftungen[1]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/original.beschriftungen[2]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/original.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/original.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/p181.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/p181.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/prokura.beschriftungen[1]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/prokura.beschriftungen[2]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/prokura.beschriftungen[3]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/prokura.beschriftungen[4]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/prokura.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/prokura.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/prokura_umfang.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/prokura_umfang.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/ueber_tod.beschriftungen[1]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/ueber_tod.beschriftungen[2]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/ueber_tod.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/ueber_tod.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/unternehmervollmacht.beschriftungen[1]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/unternehmervollmacht.beschriftungen[2]",
+  "dok:pro-vorlage-vollmacht-betrieb#1/unternehmervollmacht.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/unternehmervollmacht.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/vorsorgeregister.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/vorsorgeregister.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb#1/wer_prokura.frage",
+  "dok:pro-vorlage-vollmacht-betrieb#1/wer_prokura.luecke",
+  "dok:pro-vorlage-vollmacht-betrieb.dateiBasis",
+  "dok:pro-vorlage-vollmacht-betrieb.fussText",
+  "dok:pro-vorlage-vollmacht-betrieb.h1",
+  "dok:pro-vorlage-vollmacht-betrieb.herkunftText",
+  "dok:pro-vorlage-vollmacht-betrieb.titel",
+  "dok:pro-vorlage-vollmacht-betrieb.toolbarHinweis",
+  "dok:pro-vorlage-vollmacht-betrieb.unterschriftErsatzHinweis",
   "dok:vorsorgevollmacht#1.titel",
   "dok:vorsorgevollmacht#1/3.abschluss",
   "dok:vorsorgevollmacht#1/3.einleitung",
@@ -5310,7 +5478,6 @@ const SCHUTZ_SCHLUESSEL_KERN = new Set([
 const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:001e323730a40ce06821c15005b6291d4f25dba12d517e569597898837188635",
   "sha256:00a96eb9aaf4ed6298e138a2aee949a78318fe167ab511099c7d47df923408b9",
-  "sha256:0340060ac161dc0b82642762c7de9e40815468e4833f9fb1fe9adbe30461bfd3",
   "sha256:040a4d7a87935f4f701059ca7cb7971bf835c95a56f98891e887a51159e7570c",
   "sha256:0653cd0736324cdebf10933e668c2d9b54e66b93f8ce8e7f690a9f36bbcf7d51",
   "sha256:0657cf8f07a60347f91e4bf900287092c945807333348c04d79ccf5b39521d68",
@@ -5326,14 +5493,12 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:1c8d8e8c2194f7fa43ecec269f62a2cc244d5e8a99debc9e3680fc67e98909f7",
   "sha256:1e1163149e56b136ed7576bd238b883f2512acc61be2f7c9a807485f4140f8eb",
   "sha256:278969b99eb5c7addccd3c6bf2e52fdf83fa933c0fee9f59b03bc03a542821ad",
-  "sha256:29001bae2aae2a8da289920f405df17d40a4c19982ab26d307780d15097721f9",
   "sha256:2984e8638a1baaffe3f1bfdf4ab73f890ec958353f037124c29dc340686f8d24",
   "sha256:2ed1acce49b700471e62beddf17a7262e88b3ff73753f220f44af3d5739f26c6",
   "sha256:35effa35931b51b43d4df597f2748b3da61bfca631567cdb14f2400572e37cab",
-  "sha256:3960dffa66540a22223438375f128b4ded55d80f929ece1b0b2c8a3481260f60",
+  "sha256:38750c23e770eb474305dd60b1ae57880b580d922407d7711e26f23abc2ba0b8",
   "sha256:42bbe4e2e23219a769c01e86e7d2f68aee7cf580687034f0512a9d83864540be",
-  "sha256:4303c7f7531b07fad2499333527d16d938a409715b855ec588ccfdbc55ecb4d9",
-  "sha256:4e86261aec15801e82968be6448c3e42df4886d549128056053efac0b72b83f6",
+  "sha256:43273aeb261b5381620382ef557d6e75ba6f30399bc239c9625d77cee0d8dce2",
   "sha256:5159d5034025b359f9c82c35934b0d10f17afd56af6fe4e1962925323bc1ea48",
   "sha256:5e79e3d5dc4e0ebe91bafc760bc4bd72b3b14454e092c88205ce8286768e0f41",
   "sha256:5eee8766490e5169a3e2f3c6e6cb16b7c31ec53ad506468dc6abdc52fe1abd4c",
@@ -5341,16 +5506,18 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:63264d86f18f44e8e1a9fe4959c371d4b3e9d20eb9abc0ff5024726760a33254",
   "sha256:65fab98ef641249ddd3439fb74fbdc631bf07ebce6eb8e60ac2e41437b15347a",
   "sha256:699d267ac67c028c614ff80c52562a8f409f99bdf9c0c1e743b2983ad2eaa018",
-  "sha256:69d1eb8c829592a402b10b3eb82fdb3a8250c2f766537e0056931e2ff68d8e42",
   "sha256:6b78ff5d1555363408b631466e13a5d0c60e1778871df75efaaae32b52ec4f6e",
   "sha256:6d53428dc0111a94415db83f7087477918efbf99555e141fbe445c6304bbef5f",
+  "sha256:6dcd0db9eb2b9ab6b100702da5cc1f0466cc69c7c618b825a9636e4755675df5",
   "sha256:70d8b2765d51d42136e99e8317e7bede9066e360fae269f88004cd0b97bf8637",
   "sha256:7dbbcb60b76f18385e7dd9b463a6a058ffe3cdaf0d49af97be331259ea3438c1",
   "sha256:8211701bc1860c8baddf1258e90aa5e4e450e5adf15073df60c0188db4326055",
+  "sha256:850124d8adf402ffbcb9e9ee16c074a59926c7f5ef6428ac3740491a32acd28a",
   "sha256:85e0090c189575c6832712f64e3935c31dfd11a625ece695884f4595442eb73e",
-  "sha256:8605f1cd24178980a9d121ee9be4662c9d164e8db277d38019e62cc315fe4f70",
+  "sha256:8655f0149d2ce3e905f8ee114f0583e3033ab6ca6ffd232da5e8f6addae8cea1",
   "sha256:89dfce37d07521635653ff6e7b4eec1768bf7b73fcb464199669d6b5c0e124ef",
   "sha256:8f115fa6f8720bc6614fa2551b88924bfe043836ea3ee6870532fd5fa4b2fb69",
+  "sha256:9087d22c9e61caec7393168d899eea2a5d27f64f6be10e3d6c8a0478f97619fe",
   "sha256:917f17242c0465c6a99c166965a39bddbe950e801b34fc5eedd30ca885a81de2",
   "sha256:931fb0ee306fb15dfb2b6ed8e205325baf4a01e6a681dc03ff653f066dc40ff4",
   "sha256:9a01109354bbf33e180ddf0da88a573a0e31a091692f73ee7b6bdd2cc7f72a2b",
@@ -5358,10 +5525,7 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:9f41faf3d8b167a407568436b1138d9e842081351786b13144e1935352293bc6",
   "sha256:9fdc71337a4862b354ff924626b2617193d1e1e2692599b8caecbadfba8bcdab",
   "sha256:a349e68d1d95c99b7f4d8813cc22470fb1d6716a8175ac5c8f7c0647966a6b54",
-  "sha256:a4fbede034f9b92d8f884471a4f9028de13389af1a4e6de24b8a2d325f150eb6",
-  "sha256:a9c6651539e2c09511238c2b20fa61ff8d48aa90f51bdb638af78c268faab6f6",
   "sha256:aa5c5e876c719cdc4317e93d6cfc878774f263534fb7ecaa46b959406a0baecd",
-  "sha256:abe2b745a67daf1f9665f537464d86a3e4fd5fbf636c3ba3e1ce8772f652be23",
   "sha256:b06e3470d914a61ae2847948560339881532154eaf2593e3a4b8ce4e2cc7485a",
   "sha256:ba519b89375f4a9c27cb4462df186cd405b4992bc5f36ea58ccf94d0423da8ff",
   "sha256:baa7cf789d7d6dc3fc09dd7728181176a890ff3dcf4c392a6a3479c6fe02044a",
@@ -5374,9 +5538,10 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:cf1df31b293f8c2053b9b42f9faee0d8c86a3c71bb4e86221405febc78d183b2",
   "sha256:d255b188fe584b513dc956b953571e97e03ac27f33cb149ad09f80cf6a4d5f77",
   "sha256:d3488839ef23a1d163b1a8227815b04d0b4e3686db38ff356d5dffc08deb2d93",
+  "sha256:d3c2886b5b412940216736aafcf01b62ed35606be5ae4a1187625a406528fbb4",
   "sha256:d52591fb1be0ede107461cb1af35641db9491a975c79a99db8139e5ad0d2ffce",
+  "sha256:d59c73110fd52b6c39226275a11908a39009be5ff8c3e54765d97c6d1db70fc0",
   "sha256:d7a68817d662721a1dee9989c27265436951b51af9037302f75df2d19dd3ade8",
-  "sha256:d943e94468368af384a1142841bde3f876474ff74006c5bcb70ce0d2d5b4d83b",
   "sha256:db5ea552ca26493a011ae252d905da736f8d98f609423269410efb47c3735058",
   "sha256:e2d9abd9cb64ebd06d4229f95ef711cb8a918ba9a97ee4a51e9700bb48efb353",
   "sha256:e49b75f0b9a5cc693aad2d5b1fb8c64901f2f0296f6c848415add033c1a84664",
@@ -5387,8 +5552,7 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:f0689a9e93a3ba0a3981744f3743af161e338e69478da508f6b5f4200d40c261",
   "sha256:fa0be864527a2abd3967bd1c123f0a4fde2b2d1b04c23ee8b1c4904ebca5f980",
   "sha256:fd3e3ab4089c77e7ae3ade38e011418c8a11b1a1037aa4a578922841a7de6378",
-  "sha256:feb419a2bf7efa68348d922c4748978e5649c22d93888305b6d9139247a3e69b",
-  "sha256:feb7474483490d872c4b1421b0001bab2c24a4048d9c54425ea1d5b1d20b5b98"
+  "sha256:feb419a2bf7efa68348d922c4748978e5649c22d93888305b6d9139247a3e69b"
 ]);
 /* REZEPT-FINGERABDRUECKE-KERN:END */
 /* ABWERK-FRUEHERE-FASSUNGEN-KERN:BEGIN — generierter Bereich (Erzeuger der früher ausgelieferten Fassungen) */
@@ -14875,15 +15039,36 @@ function importKlartextFuer(formatId) {
    Tabelle waere nach dem vollstaendigen Heben leer, ohne dass ein Wert fehlte. Gemessen beim
    ersten Bau: 929 statt 930, nach dem Heben EINES Schluessels. */
 function _stringsAusSatz() {
-  const raus = [];
-  try {
-    for (const kennung of Object.keys(_sprachBasis())) {
-      if (kennung.startsWith('strings:') && kennung.endsWith('.text')) {
-        raus.push(kennung.slice('strings:'.length, -'.text'.length));
-      }
-    }
-  } catch (e) { /* Textsatz noch nicht initialisiert */ }
-  return raus;
+  const satz = _stringsAusSatzJeBasis();
+  return satz ? satz.liste.slice() : [];
+}
+/* Je Sprachbasis einmal gebaut (11.12.2026): die Proxy-Fallen unten fragen für jeden Schlüssel, ob der Satz ihn führt. Baute jede
+   Frage die Liste neu, kostete `Object.keys(STRINGS)` (etwa beim Suchen des Dialogtitels in _dialogSpurSchluessel) quadratisch viel,
+   gemessen 1,4 s je Dialog auf einem langsamen Gerät. Gemerkt wird je Basis-Objekt und nur bis zum Ende des laufenden Schritts: die
+   nächste Mikroaufgabe verwirft die Liste. Innerhalb eines Schritts (etwa eines Object.keys(STRINGS)) ändert keine Falle die Basis;
+   ein anderes Basis-Objekt baut sofort neu, eine Änderung an Ort und Stelle wird im nächsten Schritt gesehen. Die Werte liest die
+   get-Falle weiter jedes Mal aus dem aktiven Satz (Sprachwechsel, Einlass). Probe: tests/strings-schluessel-einmal-je-basis.test.js. */
+let _STRINGS_AUS_SATZ_GEMERKT = null;
+function _stringsAusSatzVerwerfenSpaeter() {
+  const verwerfen = () => { _STRINGS_AUS_SATZ_GEMERKT = null; };
+  if (typeof queueMicrotask === 'function') queueMicrotask(verwerfen);
+  else Promise.resolve().then(verwerfen);
+}
+function _stringsAusSatzJeBasis() {
+  let basis;
+  try { basis = _sprachBasis(); } catch (e) { return null; /* Textsatz noch nicht initialisiert */ }
+  if (_STRINGS_AUS_SATZ_GEMERKT && _STRINGS_AUS_SATZ_GEMERKT.basis === basis) return _STRINGS_AUS_SATZ_GEMERKT;
+  const liste = [];
+  for (const kennung of Object.keys(basis)) {
+    if (kennung.startsWith('strings:') && kennung.endsWith('.text')) liste.push(kennung.slice('strings:'.length, -'.text'.length));
+  }
+  _STRINGS_AUS_SATZ_GEMERKT = { basis, liste, menge: new Set(liste) };
+  _stringsAusSatzVerwerfenSpaeter();
+  return _STRINGS_AUS_SATZ_GEMERKT;
+}
+function _stringsImSatz(schluessel) {
+  const satz = _stringsAusSatzJeBasis();
+  return !!satz && satz.menge.has(schluessel);
 }
 
 /* DAS ZIEL IST NICHT EINGEFROREN, und das ist erzwungen, nicht bequem: ein Proxy darf
@@ -14934,17 +15119,18 @@ const STRINGS = new Proxy(_STRINGS_EINGEBAUT, {
     return ziel[schluessel];
   },
   has(ziel, schluessel) {
-    return schluessel in ziel || _stringsAusSatz().indexOf(schluessel) >= 0;
+    return schluessel in ziel || _stringsImSatz(schluessel);
   },
   ownKeys(ziel) {
     const eigen = Reflect.ownKeys(ziel);
-    for (const k of _stringsAusSatz()) if (eigen.indexOf(k) < 0) eigen.push(k);
+    const schon = new Set(eigen);
+    for (const k of _stringsAusSatz()) if (!schon.has(k)) eigen.push(k);
     return eigen;
   },
   getOwnPropertyDescriptor(ziel, schluessel) {
     const eigen = Reflect.getOwnPropertyDescriptor(ziel, schluessel);
     if (eigen) return eigen;
-    if (typeof schluessel === 'string' && _stringsAusSatz().indexOf(schluessel) >= 0) {
+    if (typeof schluessel === 'string' && _stringsImSatz(schluessel)) {
       return { value: textLesen('strings:' + schluessel + '.text'),
         writable: false, enumerable: true, configurable: true };
     }
@@ -22450,7 +22636,11 @@ function _abWerkMitschriftErzeugen() {
     }
     return Object.assign({}, modul, { bereiche });
   });
-  return {
+  /* EINE KOPIE, KEIN VERWEIS (08.12.2026, Befund ABWERK-MITSCHRIFT-VERWEIS-STATT-KOPIE, HOCH). Die Fächer hielten die Ab-Werk-Konstanten
+     selbst (`.slice()` kopiert nur die äußere Liste); ein späterer Textsatz-Lauf schreibt diese Konstanten an Ort und Stelle um, und
+     damit änderte sich das Depot der Person ohne ihr Zutun. Die Mitschrift reist als JSON in der Datei; dieselbe Form entsteht hier
+     schon beim Erzeugen. Alle Schreiber der Mitschrift lesen hier. Probe: tests/abwerk-mitschrift-kopie.test.js. */
+  return JSON.parse(JSON.stringify({
     bereich: _markeAufgeloestZuruecksetzen(bereichMitBeschriftungen),   // {marke} bleibt in der Datei ein Platzhalter (Marken-Fund 19.09.2026)
     sprache: AB_WERK_SPRACHE_PRODUKT || null,
     logikModul: AB_WERK_LOGIK_MODUL_QUELLEN.slice(),
@@ -22464,7 +22654,7 @@ function _abWerkMitschriftErzeugen() {
     angehoerigen,
     rechtsraumModule,   // 12 (Gerüst-Schnitt S3, 20.09.2026): der deutsche Katalog ist Moduldatei des Produkts, nicht mehr im Gerüst
     standardVorlagen,   // 13 (Gerüst-Schnitt S4, 21.09.2026): die amtlichen Standardvorlagen sind Moduldateien des Produkts, nicht mehr im Gerüst
-  };
+  }));
 }
 
 /* DER VERTEILER, EINMAL AUS depotAnlegen() GERUFEN. Reihenfolge (08.09.2026): Bereich
@@ -44606,7 +44796,7 @@ function eingelasseneModule(ziel) {
           pruefstufe: beleg ? beleg.stufe : null, herausgeberName: beleg ? (beleg.herausgeberName || null) : null, herkunft: stand, ausgefallen: false, grund: null,
           // Abnahme 17.09.2026 (P-EN-20/21): ein Titel, wo das Modul einen trägt, und die Ab-Werk-Marke —
           // ein eingebautes Modul ist kein selbst eingelassenes, auch wenn es keine Signatur trägt.
-          titel: (reg.typ === 'logikModul' && m.id) ? _dokumentTextsatzText(_typFuerModulId(m.id), 'name', m.titel || '') : null,
+          titel: (reg.typ === 'logikModul' && m.id) ? _dokumentTextsatzText(_typFuerModulId(m.id), 'name', _logikModulTitel(m) || '') : null,
           abWerk: !nichtGewaehlt && _abWerkHerkunft(m) });
       }
     }
@@ -54478,7 +54668,7 @@ function _sucheVorlagenEintraege() {
     if (!logik || !logik.dokAusgabe) continue;
     const typ = _typFuerModulId(logik.id);
     const woerter = String(_dokumentTextsatzText(typ, 'suchbegriffe', '')).split('|').map((w) => w.trim()).filter(Boolean);
-    eintraege.push({ label: _dokumentTextsatzText(typ, 'name', logik.titel), quelle: 'vorlage', vorlage: logik.id, alltag: woerter, ziel: () => _sucheOeffneVorlage(logik.id) });
+    eintraege.push({ label: _dokumentTextsatzText(typ, 'name', _logikModulTitel(logik)), quelle: 'vorlage', vorlage: logik.id, alltag: woerter, ziel: () => _sucheOeffneVorlage(logik.id) });
   }
   return eintraege.sort((a, b) => (a.vorlage < b.vorlage ? -1 : (a.vorlage > b.vorlage ? 1 : 0)));
 }
@@ -71974,6 +72164,10 @@ function _vorlageDokAusgabe(eintrag) {
    (`logikModulPruefen`, s. Kommentar an `_modulOderVorlage`); eine Kopie mit aufgelösten
    Werten ist trotzdem die richtige Vorsicht, keine Annahme über Aufrufer-Stabilität.
 
+   SEIT 05.12.2026 gilt der Läufer jedem Logikmodul, dessen Kennungen im Satz stehen: eine Sprache kommt als Textsatz-Modul,
+   nicht als zweite Moduldatei. Dazu gehören Titel, Beschriftungen, Spaltenlücken und Dateibasis; die Form der Kennungen
+   steht für die Werkzeuge in tools/lib/logikmodul-textsatz.js.
+
    NICHT AUFGELÖST: `format.praefix` (ein einziges Vorkommen, `"Testament, "` im
    Erbschein-Bundle) — sitzt eine Ebene tiefer als dieser Läufer greift (block.format.praefix,
    nicht block[art]). Bleibt bewusst inline, benannt statt stillschweigend übergangen. */
@@ -71992,8 +72186,12 @@ function _logikModulTexteAufloesen(bundle) {
       if (typeof blk.frage === 'string') patch.frage = _textLesenOderRueckfall(bK + '.frage', blk.frage);
       if (typeof blk.luecke === 'string') patch.luecke = _textLesenOderRueckfall(bK + '.luecke', blk.luecke);
       if (typeof blk.pruefen === 'string') patch.pruefen = _textLesenOderRueckfall(bK + '.pruefen', blk.pruefen);
-      if (Array.isArray(blk.texte)) {
-        patch.texte = blk.texte.map((t, ti) => (typeof t === 'string') ? (_textLesenOderRueckfall(bK + '.texte[' + ti + ']', t)) : t);
+      if (Array.isArray(blk.texte)) patch.texte = _logikTextListe(bK + '.texte', blk.texte);
+      // Die Wörter im Format `zeilen` stehen je Block: Beschriftungen vor einem Wert und die Lücke einer fehlenden Spalte.
+      if (blk.format && typeof blk.format === 'object') {
+        const woerter = {};
+        for (const art of ['beschriftungen', 'spaltenLuecken']) if (Array.isArray(blk.format[art])) woerter[art] = _logikTextListe(bK + '.' + art, blk.format[art]);
+        if (Object.keys(woerter).length) patch.format = Object.assign({}, blk.format, woerter);
       }
       return Object.keys(patch).length ? Object.assign({}, blk, patch) : blk;
     });
@@ -72006,8 +72204,16 @@ function _logikModulTexteAufloesen(bundle) {
     unterschriftErsatzHinweis: (typeof da.unterschriftErsatzHinweis === 'string') ? (_textLesenOderRueckfall(wurzel + '.unterschriftErsatzHinweis', da.unterschriftErsatzHinweis)) : da.unterschriftErsatzHinweis,
     fussText: (typeof da.fussText === 'string') ? (_textLesenOderRueckfall(wurzel + '.fussText', da.fussText)) : da.fussText,
     toolbarHinweis: (typeof da.toolbarHinweis === 'string') ? (_textLesenOderRueckfall(wurzel + '.toolbarHinweis', da.toolbarHinweis)) : da.toolbarHinweis,
+    dateiBasis: (typeof da.dateiBasis === 'string') ? (_textLesenOderRueckfall(wurzel + '.dateiBasis', da.dateiBasis)) : da.dateiBasis,
   }) : da;
-  return Object.assign({}, bundle, { abschnitte, dokAusgabe });
+  return Object.assign({}, bundle, { titel: _logikModulTitel(bundle), abschnitte, dokAusgabe });
+}
+function _logikTextListe(kennung, liste) {
+  return liste.map((t, i) => (typeof t === 'string' && t !== '') ? _textLesenOderRueckfall(kennung + '[' + i + ']', t) : t);
+}
+/* Der Titel eines Logikmoduls in der aktiven Sprache, auch für Karte, Modulliste und Suche, die das rohe Bündel lesen. */
+function _logikModulTitel(modul) {
+  return (modul && typeof modul.id === 'string' && typeof modul.titel === 'string') ? _textLesenOderRueckfall('dok:' + modul.id + '.titel', modul.titel) : (modul && modul.titel);
 }
 function _logikModulGenerator(bundle) {
   return {
@@ -73160,7 +73366,7 @@ function logikModuleAlsKarten() {
       const reg = _modulOderVorlage(roh.id);
       if (!reg || !reg.generator || !reg.dokAusgabe) return null;
       if (roh.sektor && _BEREICH_IDS_ERSETZT.indexOf(roh.sektor) >= 0) return null;   // P3 (17.09.2026): Bereich im Produkt ersetzt
-      return { id: roh.id, titel: roh.titel, sektor: roh.sektor, immerVerfuegbar: true, _logikModulKarte: true,
+      return { id: roh.id, titel: _logikModulTitel(roh), sektor: roh.sektor, immerVerfuegbar: true, _logikModulKarte: true,
         selbstEingelassen: _logikModulSelbstEingelassen(roh, abWerkIds), herausgeber: (typeof roh.herkunft === 'string' && roh.herkunft) || '' };
     })
     .filter(Boolean);

@@ -1,12 +1,15 @@
 {
   "hinweis": "Erfundene Einreichung für tests/zuordnung-vorschlag-pruefen.test.js (Hülle eines Beitrags der Art zuordnung). Bestand, Lock und Quellen: der Ordner darüber. Person und ORCID sind erfunden bzw. das Beispiel aus der ORCID-Dokumentation.",
+  "format": "vivodepot-beitrag@1",
   "beitragArt": "zuordnung",
-  "erstellt": "2026-12-07T10:00:00Z",
-  "lizenz": {
-    "spdx": "CC0-1.0",
-    "zugestimmt": true,
-    "datum": "2026-12-07"
-  },
+  "erstellt": "2026-12-07",
+  "lizenzen": [
+    {
+      "spdx": "CC0-1.0",
+      "zugestimmt": true,
+      "datum": "2026-12-07"
+    }
+  ],
   "nennung": {
     "zugestimmt": true,
     "name": "Erika Beispiel"

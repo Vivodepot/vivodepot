@@ -320,6 +320,21 @@ test('[Öffentlicher Lauf·Klon] die Ausschlüsse schreibt das Werkzeug selbst; 
   } finally { l.weg(); }
 });
 
+test('[Öffentlicher Lauf·Arbeiter] die Browser-Reisen laufen mit drei Arbeitern, nicht mit dem CI-Rückfall auf einen', () => {
+  const l = kandidatenKlon();
+  try {
+    const aufrufe = [];
+    lauf.laufen(l.k, () => {}, { spawn: (bin, args) => { aufrufe.push([bin, ...args]); return { status: 0, stdout: '', stderr: '' }; } });
+    const e2e = aufrufe.find((a) => a[0] === 'npx');
+    assert.ok(e2e, 'E2E lief');
+    assert.ok(e2e.includes('--workers=3'), 'drei Arbeiter: ' + e2e.join(' '));
+    assert.equal(lauf.PROBELAUF_PW_WORKERS, 3);
+    // Rot-Beweis: ohne ausdrückliche Zahl fiele die Konfiguration unter CI auf einen Arbeiter zurück.
+    assert.match(fs.readFileSync(path.join(__dirname, '..', 'playwright.config.js'), 'utf8'), /workers: process\.env\.CI \? 1 :/);
+    assert.deepEqual(aufrufe.map((a) => a[0]), ['npm', 'npx'], 'Unit vor E2E, nacheinander (Air: nie node und Browser gleichzeitig)');
+  } finally { l.weg(); }
+});
+
 test('[Öffentlicher Lauf·Ausgabe] die Ausgaben von npm test und E2E liegen neben dem Beleg', () => {
   const l = kandidatenKlon();
   try {
@@ -328,6 +343,65 @@ test('[Öffentlicher Lauf·Ausgabe] die Ausgaben von npm test und E2E liegen neb
     assert.equal(fs.readFileSync(o + '.unit.log', 'utf8'), 'UNIT-AUSUNIT-ERR');
     assert.equal(fs.readFileSync(o + '.e2e.log', 'utf8'), 'E2E-AUS');
   } finally { l.weg(); }
+});
+
+/* ZWEI AIRS (09.12.2026): je Air eine Hälfte, Teil-Belege, Urteil erst beim Zusammenführen (tools/oeffentlicher-lauf-beleg.js). */
+test('[Öffentlicher Lauf·Zwei Airs] ein Teil-Lauf fährt nur seine Hälfte und schreibt einen Teil-Beleg, keinen Beleg', () => {
+  for (const teil of lauf.TEILE) {
+    const l = kandidatenKlon();
+    try {
+      const aufrufe = [];
+      const rc = lauf.laufen(l.k, () => {}, { teil, spawn: (bin) => { aufrufe.push(bin); return { status: 1, stdout: '', stderr: '' }; } });
+      assert.equal(rc, 0, 'der Teil urteilt nicht, auch nicht über eine rote Hälfte');
+      assert.deepEqual(aufrufe, [teil === 'unit' ? 'npm' : 'npx'], 'nur die eigene Hälfte (' + teil + ')');
+      const o = path.join(l.k, '.git', lauf.ORDNER);
+      const t = JSON.parse(fs.readFileSync(lauf.teilPfad(o, l.baum, teil), 'utf8'));
+      assert.equal(t.teil, teil); assert.equal(t.baum, l.baum); assert.ok(t[teil]);
+      assert.equal(t[teil === 'unit' ? 'e2e' : 'unit'], undefined, 'keine fremde Hälfte');
+      assert.equal(lauf.belegLesen(l.k, l.baum), null, 'kein ganzer Beleg aus einem Teil');
+      assert.ok(fs.existsSync(path.join(o, l.baum + '.' + teil + '.log')));
+    } finally { l.weg(); }
+  }
+});
+
+test('[Öffentlicher Lauf·Zwei Airs·Rot-Beweis] Zusammenführen: grün nur mit beiden Teilen desselben Baums, rote Hälfte bleibt rot', () => {
+  const B1 = 'a'.repeat(40); const B2 = 'b'.repeat(40);
+  const gruen = { exit: 0, rot: [], enoent: [] };
+  const unit = (o = {}) => ({ baum: B1, commit: 'c', datum: '2026-12-09T10:00:00Z', teil: 'unit', unit: gruen, umgebung: {}, ...o });
+  const e2e = (o = {}) => ({ baum: B1, commit: 'c', datum: '2026-12-09T10:05:00Z', teil: 'e2e', e2e: gruen, umgebung: { browser: ['chromium'] }, ...o });
+  const z = lauf.teileZusammenfuehren([e2e(), unit()]);
+  assert.equal(z.fehler, undefined);
+  assert.deepEqual(lauf.laufBelegPruefen(z.beleg, { baum: B1 }).ok, true);
+  assert.equal(z.beleg.datum, '2026-12-09T10:05:00Z'); assert.equal(z.beleg.zweiAirs, true);
+  const faelle = [
+    [[unit()], /fehlt der Teil e2e/],
+    [[], /fehlt der Teil unit und e2e/],
+    [[unit(), e2e({ baum: B2 })], /verschiedenen Bäumen/],
+    [[unit(), unit(), e2e()], /doppelt/],
+    [[unit({ e2e: gruen }), e2e()], /auch ein Ergebnis für e2e/],
+    [[unit({ unit: undefined }), e2e()], /kein Ergebnis für unit/],
+    [[unit({ teil: 'alles' }), e2e()], /ohne gültigen Teil/],
+  ];
+  for (const [teile, m] of faelle) assert.match(String(lauf.teileZusammenfuehren(teile).fehler), m);
+  // Eine rote Hälfte macht den Beleg rot, wie beim ganzen Lauf.
+  const r = lauf.teileZusammenfuehren([unit(), e2e({ e2e: { exit: 1, rot: ['Reise X'], enoent: [] } })]);
+  assert.equal(lauf.laufBelegPruefen(r.beleg, { baum: B1 }).ok, false);
+});
+
+test('[Öffentlicher Lauf·Zwei Airs] zusammenfuehren schreibt den Beleg <baum>.json; ohne zweiten Teil keinen', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'zwei-airs-'));
+  try {
+    const B = 'c'.repeat(40);
+    const von = path.join(d, 'teile'); const ziel = path.join(d, 'beleg');
+    fs.mkdirSync(von);
+    const g = { exit: 0, rot: [], enoent: [] };
+    fs.writeFileSync(lauf.teilPfad(von, B, 'unit'), JSON.stringify({ baum: B, teil: 'unit', unit: g }));
+    assert.equal(lauf.zusammenfuehren(von, ziel, () => {}), 1, 'Rot-Beweis: ein Teil allein');
+    assert.equal(fs.existsSync(path.join(ziel, B + '.json')), false);
+    fs.writeFileSync(lauf.teilPfad(von, B, 'e2e'), JSON.stringify({ baum: B, teil: 'e2e', e2e: g }));
+    assert.equal(lauf.zusammenfuehren(von, ziel, () => {}), 0);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(ziel, B + '.json'), 'utf8')).baum, B);
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 
 test('[Öffentlicher Lauf·Platz·Rot-Beweis] npm test ohne Platz nennt die Ursache, ein anderer Abbruch nicht', () => {

@@ -19,6 +19,40 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1083] – 2026-12-11
+
+### Hinzugefügt
+- Mitwirken: Das Gestaltungsdokument DESIGN.md (englisch, deutsch in docs/DESIGN_de.md) und die Datei docs/design-tokens.tokens.json im Format der W3C Design Tokens Community Group (Design Tokens Format Module 2025.10) entstehen jetzt aus der Gestaltungsdefinition der Anwendung. Das Dokument nennt Grundwerte, Stufen und Vorlagen, beide Dateien die Farbwerte für hell, hohen Kontrast und Nacht. Eine weitere Sprachfassung des Dokuments entsteht durch einen neuen Textrumpf und einen Eintrag in tools/erscheinung/design-md/design-md.json, ohne Eingriff in das Werkzeug.
+
+### Geändert
+- Pro: Die vier Vorlagen „Belegschaft informieren“, „Kundinnen und Kunden informieren“, „Übergabeprotokoll“ und „Vollmacht für den Betrieb“ haben keine eigene englische Vorlagendatei mehr; ihr Wortlaut steht je Sprache im Sprachmodul. Eine weitere Sprache für diese Vorlagen entsteht damit allein durch ein Sprachmodul. Karte, Modulliste und Suche zeigen ihren Titel in der eingestellten Sprache. Im Wortlaut sind Gedankenstriche („–“), Abschnittsköpfe („Teil A: …“) und Lücken („– nicht erfasst –“) vereinheitlicht. Die Datei der Vollmacht für den Betrieb heißt jetzt „Vollmacht-für-den-Betrieb“ (vorher „Vollmacht-fuer-den-Betrieb“).
+- Mitwirken: CONTRIBUTING.md und GOVERNANCE.md sagen jetzt, wo die Autorenzeile einer Person steht. Übersetzungen, Bearbeitungen von Vorlagen und Zuordnungen nimmt Vivodepot als eigenen Commit auf; die Autorenzeile zeigt dort GitHub am Pull Request. Andere Pull Requests, die übernommen werden, tragen sie weiter im Verlauf.
+- Mitwirken: Das Issue-Formular „Map this field“ fragt jetzt wie das Formular für Übersetzungen, ob die Person mit Name und, falls angegeben, ORCID-Kennung genannt werden möchte.
+- Mitwirken: Die Prüfläufe vor der Aufnahme einer Änderung sind kürzer. Je Änderung laufen die Tests, die sie direkt berührt; die übrigen fährt der volle Lauf vor einer Fassung, aufgeteilt auf mehrere Rechner. Tests, deren Dateiname Selbst-Einlass, Passwort, Krypto, Störfall, Wiederherstellungs-Code oder Sperre nennt, laufen auf dem lokalen Rechner, auch wenn ihr Inhalt das nicht verrät. Ein Prüflauf bricht unter hoher Last nicht mehr ab, wenn sein Arbeitsverzeichnis beim Aufräumen noch beschrieben wird. Die Anwendung ändert sich dadurch nicht.
+
+## [v1.0.1082] – 2026-12-09
+
+### Hinzugefügt
+- Studio: In der Kachel für Sprachmodule übersetzt man Vivodepot im Abschnitt „Neue Sprache übersetzen“ jetzt selbst in eine neue Sprache, Zeile für Zeile. Ausgangspunkt ist das veröffentlichte englische oder deutsche Sprachmodul. Das Studio zeigt den Fortschritt, sucht in den Zeilen, zeigt auf Wunsch nur die offenen und weist auf Platzhalter hin, die gegenüber dem Ausgangstext fehlen oder hinzukommen. Ein Zwischenstand lässt sich speichern und wieder laden, auch als XLIFF 2.1 für Übersetzungsprogramme. Ausgegeben wird das Sprachmodul als JSON, als XLIFF und als PDF-Prüfbericht; in derselben Kachel lässt es sich signiert ausgeben.
+- Studio: Eine solche Übersetzung lässt sich mit „Als Beitrag einreichen“ an Vivodepot geben. Wer einreicht, stellt die übersetzten Oberflächen- und Hilfetexte mit einem Haken unter die EUPL-1.2. Für übersetzte Texte aus Vorlagen, Bereichen und Modulen räumt die Person mit einem zweiten Haken der Vivodepot GmbH ein einfaches Nutzungsrecht ein; das Studio zeigt die Haken, die zu den übersetzten Texten gehören. Mit einem eigenen, freiwilligen Haken entscheidet die Person, ob sie mit Name und, falls angegeben, ORCID-Kennung genannt wird. Eine ORCID-Kennung wird auf ihre Prüfziffer geprüft. Das Studio speichert die Beitragsdatei, dazu XLIFF und PDF. Man schickt sie per E-Mail an register@vivodepot.de; die E-Mail bereitet das Studio vor.
+- Mitwirken: Ein Werkzeug nimmt eingereichte Beiträge auf, als Beitragsdatei aus dem Studio oder als Modul aus einem Pull Request. Es prüft die Haken je Textart und schreibt das Modul an sein Ziel. Der Pull Request selbst wird nicht übernommen; der Commit entsteht neu, im Namen von Vivodepot. Wer der Nennung zugestimmt hat, steht mit Name und, falls angegeben, ORCID-Kennung nur in bereiche/mitwirkende.json. Ein Widerruf nimmt den Namen dort wieder heraus.
+- Mitwirken: Auf openCoDE wird jetzt auch die eigene Stückliste der Software (vivodepot.sbom.cdx.json, CycloneDX) zu DevGuard hochgeladen. Der Scan des Quelltexts findet dort nur Lockfiles, und die nennen nur Entwicklungsabhängigkeiten. Die Bibliotheken, die in die Anwendung eingebettet sind, nennt allein diese Stückliste; bisher las kein Prüflauf sie.
+
+### Geändert
+- Studio: Der Text der Kachel für das Erscheinungsbild sagt jetzt, dass ein Erscheinungsbild wie jedes Modul eine Signatur braucht. Vorher hieß es dort, bei den übrigen Modul-Arten reiche ein Modul ohne Signatur; das galt schon nicht mehr.
+- Studio: In der Kachel „Daten bereitstellen“ unter „Weitere Wege“ steht der Hinweis „in Arbeit“ jetzt unter dem Titel, und der Text ist so breit wie in den anderen Kacheln. Vorher blieb dem Text daneben oft nur eine Spalte von ein, zwei Wörtern.
+
+### Behoben
+- Depot: Beim Anlegen hält Vivodepot im Depot fest, mit welchen Bereichen, Vorlagen und Modulen es ausgeliefert wurde; beim Öffnen einer älteren Datei werden diese Angaben ergänzt. Solange das Depot danach geöffnet war, konnten sie sich ohne Zutun der Person ändern, wenn Vivodepot die Texte einer Sprache anwendete, und standen beim nächsten Speichern so in der Datei. Jetzt bleiben sie so, wie sie beim Anlegen oder Ergänzen entstanden.
+
+## [v1.0.1081] – 2026-12-08
+
+### Geändert
+- Mitwirken: Drei Prüfwerkzeuge für die innere Ordnung des Quelltexts entfallen samt ihren Tests: die Messung der Streuung in den Maßen der Dialoge, die Prüfung des Schreibrechts beim Umsehen, ohne zu speichern, und die Prüfung, dass nur ein Wechsel der Ansicht beim Neuzeichnen an den Anfang der Seite springt. Die Anwendung ändert sich dadurch nicht.
+
+### Behoben
+- Zertifikate: Ist bei einem Zertifikat mit zwei Signaturen die ML-DSA-65-Signatur ungültig und scheitert auch die Prüfung der Ed25519-Hälfte, etwa weil das Zertifikat abgelaufen ist oder die Signatur nicht stimmt, nennt das Prüfergebnis in Vivodepot, Lese-App und Studio jetzt beide Gründe. Vorher nannte es nur den Grund der ML-DSA-65-Signatur. Ein solches Zertifikat gilt weiterhin nicht, auch nicht als abgelaufenes Zertifikat. Das greift, sobald ein Ankerpaar hinterlegt ist.
+
 ## [v1.0.1080] – 2026-12-08
 
 ### Hinzugefügt

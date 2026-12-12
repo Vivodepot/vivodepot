@@ -4,7 +4,7 @@
 eine Handänderung geht beim nächsten Lauf verloren. Der Architektur-/Migrationsabschnitt unten
 kommt unverändert aus einem Rahmentext, der mit dem Erzeuger gepflegt wird.
 
-Erzeugt aus der veröffentlichten Fassung v1080.
+Erzeugt aus der veröffentlichten Fassung v1083.
 
 ---
 
@@ -84,11 +84,11 @@ Vorlage darin wie in der App.
 
 ## Zahlen
 
-- E2E: 1221 (gezählt, nicht ausgeführt) · Wächter-Register: 166
-- Schema-Version: 109 · SCHALEN_STAND: v1080 · Build-Version: v1.0
+- E2E: 1233 (gezählt, nicht ausgeführt) · Wächter-Register: 165
+- Schema-Version: 109 · SCHALEN_STAND: v1083 · Build-Version: v1.0
 - ADR-Register: 463 Einträge
 
-Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-08, Fassung v1080. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
+Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-11, Fassung v1083. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
 
 ---
 
@@ -97,6 +97,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-08, Fassung v1080. Diese Zahlen v
 - [`CHANGELOG.md`](CHANGELOG.md) — Changelog
 - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — Verhaltenskodex für Mitwirkende
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Contributing to Vivodepot
+- [`DESIGN.md`](DESIGN.md) — Vivodepot — Design
 - [`DEVELOPING.md`](DEVELOPING.md) — Developing Vivodepot
 - [`FAQ.md`](FAQ.md) — Vivodepot — häufige Fragen
 - [`GOVERNANCE.md`](GOVERNANCE.md) — Governance
@@ -118,6 +119,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-08, Fassung v1080. Diese Zahlen v
 ## Dateien in `docs/`
 
 - [`docs/DATA-MODEL.md`](docs/DATA-MODEL.md) — DATA-MODEL.md — Areas, field IDs and the field register
+- [`docs/DESIGN_de.md`](docs/DESIGN_de.md) — Vivodepot — Gestaltung
 - [`docs/e2e-anleitung.md`](docs/e2e-anleitung.md) — E2E-Reise-Ebene — Anleitung
 - [`docs/faktenbasis.md`](docs/faktenbasis.md) — Faktenbasis — maschinell erzeugt, nicht von Hand gepflegt
 - [`docs/fremdquellen.md`](docs/fremdquellen.md) — Fremdquellen-Register
@@ -156,7 +158,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-08, Fassung v1080. Diese Zahlen v
 - `docs/modules/` — 18 Datei(en), auch in Unterordnern, siehe [`docs/modules/README.md`](docs/modules/README.md)
 - `docs/pruefregeln/` — 6 Datei(en)
 - `docs/rechtsraum-modul/` — 2 Datei(en)
-- `docs/release-notes/` — 9 Datei(en)
+- `docs/release-notes/` — 12 Datei(en)
 - `docs/screenshots/` — 3 Datei(en)
 - `docs/security/` — 1 Datei(en)
 - `docs/situation-modul/` — 1 Datei(en)

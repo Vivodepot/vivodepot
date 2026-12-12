@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ════════════════════════════════════════════════════════════════════════
    vcard@4 und ical@1 als Schreibarten für Formatmodule, und die Listenzuordnung (05.12.2026)
    ────────────────────────────────────────────────────────────────────────

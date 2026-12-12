@@ -108,6 +108,13 @@ const FILTER = {
   '_studioPdfAnhang | (a) => a.spec != null': [K, 'Anhänge des PDFs: nennt im Katalog nur die schon geschriebenen Dateibeschreibungen, verwirft keine Angabe'],
   'p | function(t){return"content"!=t': [K, 'jsPDF, byte-gleiche Kopie des Kern-Blocks: Eigenschaften eines Formularfelds beim Schreiben, keine Angabe des Studios'],
   '_brandingStapelTeile | (t) => t && !/^var\\(/i.test(t)': [K, 'zerlegt den Schriftstapel des Erscheinungsbilds, um eine Schriftart zu beurteilen (Einlass-Bereich aus dem Kern)'],
+  // Übersetzungsmaske und „Als Beitrag einreichen“ (Studio, Zug v1080): Zählen, Prüfen, Anzeige; keine Angabe geht verloren
+  'uebersetzungFortschritt | (k) => Object.prototype.hasOwnProperty.call(stand.quelle, k)': [K, 'zählt übersetzte Zeilen für die Fortschrittsanzeige'],
+  'uebersetzungFunde | (x) => b.indexOf(x) < 0': [K, 'Prüfung: Platzhalter, die in der Übersetzung fehlen'],
+  'uebersetzungFunde | (x) => a.indexOf(x) < 0': [K, 'Prüfung: Platzhalter, die nur in der Übersetzung stehen'],
+  'uebersetzungZeilen | (k) => {': [K, 'Anzeige der Übersetzungsmaske: Suche und „nur offene“; die Texte bleiben im Stand'],
+  'einreichungVorlagenKennungen | (k) => typeof k === \'string\'': [K, 'ermittelt, welche Kennungen Vorlagen-Wortlaut sind, für die Haken-Art; verwirft keine Angabe'],
+  'beitragNennungZeile | (t) => t !== \'\'': [L, 'Nennungszeile im Beitrags-PDF: entfernt ausschließlich die leere ORCID-Stelle; Probe [Haken·Nennungszeile] in studio-beitrag-haken'],
 };
 
 function filterStellen(quelle) {

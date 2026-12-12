@@ -90,13 +90,21 @@ const PRO_NOTAR_TEMPLATE_PFAD_EN = path.join(REPO, 'tools', 'templates', 'vivode
    davon als Karte (U2-ADR-332). Die Reihenfolge ist die der Karten. */
 const PRO_AUSZUG_KENNUNGEN = Object.freeze(['pro-auszug-steuerberatung', 'pro-auszug-bank', 'pro-auszug-nachfolge', 'pro-vorlage-kunden-informieren', 'pro-vorlage-belegschaft-informieren']);
 const PRO_AUSZUG_PFADE_DE = Object.freeze(PRO_AUSZUG_KENNUNGEN.map((k) => path.join(REPO, 'tools', 'templates', 'vivodepot-' + k + '-logikmodul.json'))); // zuschnitt-privat: nur der Produktbau liest diese Pfade; öffentlich gibt es Pro nicht
-const PRO_AUSZUG_PFADE_EN = Object.freeze(PRO_AUSZUG_KENNUNGEN.map((k) => path.join(REPO, 'tools', 'templates', 'vivodepot-' + k + '-logikmodul-en.json'))); // zuschnitt-privat: nur der Produktbau liest diese Pfade; öffentlich gibt es Pro nicht
+/* Ein Logikmodul, dessen Sprache im Textsatz steht (Daten unter `dok:<id>`, tools/pro-dok-textsatz-backen.js), hat nur noch ein Template;
+   pro-en nennt dann dieselbe Datei wie pro-de, die englischen Texte kommen aus dem Textsatz-Modul. Die übrigen behalten ihr -en-Template. */
+const PRO_DOK_DATEN_PFAD = path.join(REPO, 'tools', 'textsatz-en-pro-dok-daten.js'); // zuschnitt-privat: nur der Produktbau liest diese Daten; öffentlich gibt es Pro nicht
+// Im öffentlichen Zuschnitt und in Teilkopien des Repos fehlt die Datei; dann gibt es keine Pro-Vorlage, deren Sprache im Textsatz steht.
+const { TEXTSATZ_EN_PRO_DOK } = fs.existsSync(PRO_DOK_DATEN_PFAD) ? require(PRO_DOK_DATEN_PFAD) : { TEXTSATZ_EN_PRO_DOK: {} };
+const PRO_DOK_IM_TEXTSATZ = new Set(require('./logikmodul-textsatz.js').logikModulIds(TEXTSATZ_EN_PRO_DOK));
+const proDokEnText = (schluessel) => TEXTSATZ_EN_PRO_DOK[schluessel]; // englischer Text eines Pro-Dokuments unter `dok:<id>…`, damit Proben die Daten-Datei nicht selbst nennen
+const logikModulPfadEn = (k) => path.join(REPO, 'tools', 'templates', 'vivodepot-' + k + (PRO_DOK_IM_TEXTSATZ.has(k) ? '-logikmodul.json' : '-logikmodul-en.json')); // zuschnitt-privat: nur der Produktbau liest diese Pfade; öffentlich gibt es Pro nicht
+const PRO_AUSZUG_PFADE_EN = Object.freeze(PRO_AUSZUG_KENNUNGEN.map(logikModulPfadEn)); // zuschnitt-privat: nur der Produktbau liest diese Pfade; öffentlich gibt es Pro nicht
 /* Die Vorlagen „Vollmacht für den Betrieb“ und „Übergabeprotokoll“ (Pro, Posten E2, 25.10.2026): je Sprache eine `logikModul`-Datei in
    `templatePfade` hinter den Auszügen, wie diese als Karte im Regal des Pro-Bereichs. Eigene Liste, weil die Auszüge je Empfänger (P5) für sich
    gezählt werden. Teil A ist der Text zum Ausfüllen und Unterschreiben, Teil B die Arbeitshilfe aus dem Depot. */
 const PRO_E2_VORLAGE_KENNUNGEN = Object.freeze(['pro-vorlage-vollmacht-betrieb', 'pro-vorlage-uebergabeprotokoll']);
 const PRO_E2_VORLAGE_PFADE_DE = Object.freeze(PRO_E2_VORLAGE_KENNUNGEN.map((k) => path.join(REPO, 'tools', 'templates', 'vivodepot-' + k + '-logikmodul.json'))); // zuschnitt-privat: nur der Produktbau liest diese Pfade; öffentlich gibt es Pro nicht
-const PRO_E2_VORLAGE_PFADE_EN = Object.freeze(PRO_E2_VORLAGE_KENNUNGEN.map((k) => path.join(REPO, 'tools', 'templates', 'vivodepot-' + k + '-logikmodul-en.json'))); // zuschnitt-privat: nur der Produktbau liest diese Pfade; öffentlich gibt es Pro nicht
+const PRO_E2_VORLAGE_PFADE_EN = Object.freeze(PRO_E2_VORLAGE_KENNUNGEN.map(logikModulPfadEn)); // zuschnitt-privat: nur der Produktbau liest diese Pfade; öffentlich gibt es Pro nicht
 // Entscheidung 16.09.2026 (U2-ADR-398): die Bereiche aller Vivodepot-Produkte, in JEDES Produkt
 // gebacken — erzeugt aus den Bereichsersätzen unten (ein nicht öffentliches Werkzeug).
 const BEREICHE_BEKANNT_PFAD = path.join(REPO, 'tools', 'vivodepot-bereiche-bekannt.json');
@@ -504,6 +512,7 @@ function deutscheZeilenImEnglischenProdukt(V, deTexte, enModul) {
 module.exports = {
   verkaufteArtikelTabelle,
   REPO, EN_MODUL_PFAD, DE_MODUL_PFAD, DE_PRO_MODUL_PFAD, EN_PRO_MODUL_PFAD, ABGELEITETE_SPRACHMODULE, abgeleitetesSprachmodulQuelle, SPRACHANGEBOT_EN_PFAD, SPRACHANGEBOT_EN_PRO_PFAD, ABGELEITETE_SPRACHANGEBOTE, PRO_MODUL_PFAD, PRO_MODUL_PFAD_EN,
+  proDokEnText,
   PRO_BEREICHS_ERSATZ_PFAD, PRO_VORLAGE_DE_PFAD, PRO_VORLAGE_EN_PFAD, PRO_SITUATIONEN_PFAD_DE, PRO_SITUATIONEN_PFAD_EN, PRO_NOTAR_TEMPLATE_PFAD_DE, PRO_NOTAR_TEMPLATE_PFAD_EN, PRO_AUSZUG_KENNUNGEN, PRO_AUSZUG_PFADE_DE, PRO_AUSZUG_PFADE_EN, PRO_E2_VORLAGE_KENNUNGEN, PRO_E2_VORLAGE_PFADE_DE, PRO_E2_VORLAGE_PFADE_EN, PRODUKTE, REZEPT_KOEPFE,
   BEREICHE_BEKANNT_PFAD, BEREICHE_BENENNEN_PFAD, ERSCHEINUNGSBILD_HEUTE_PFAD, ERSCHEINUNGSBILD_AB_WERK_PFAD, modulDateienFuer,
   BEREICH_TEMPLATE_VERZEICHNIS, BEREICH_TEMPLATE_PFADE_PRIVAT_13, BEREICH_TEMPLATE_PFADE_PRO_6,

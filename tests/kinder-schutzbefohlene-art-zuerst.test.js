@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Kinder und Schutzbefohlene: erst die Art, dann der Rest (Abnahme v998, Fund 7 der Gestaltungsleitung).
    Vorher standen im Eintrag die Person, dann die Art als Auswahlliste, dazu elf weitere Felder und über der Liste ein Hinweissatz,
    der erklärte, wie der Eintrag funktioniert. Jetzt gilt am gerenderten Listeneintrag:

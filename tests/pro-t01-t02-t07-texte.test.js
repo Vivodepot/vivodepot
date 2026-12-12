@@ -37,8 +37,8 @@ async function kern(datei) {
   await V.depotAnlegen('probe-passwort-t01-t07-2026-11-04');
   return V;
 }
-const vorlagenTitel = (V) => V._logikModuleAlle(V.getData())
-  .map((roh) => V.logikModulPruefen(roh)).filter((g) => g.gueltig && /^pro-vorlage-/.test(g.logik.id)).map((g) => g.logik.titel);
+/* Die Titel, die die Karten zeigen: ein Template je Modul, die Sprache aus dem Textsatz (`dok:<id>.titel`). */
+const vorlagenTitel = (V) => V.logikModuleAlsKarten().filter((k) => /^pro-vorlage-/.test(k.id)).map((k) => k.titel);
 
 /* Funde je Sprache: Unterzeile, Zahl der Vorlagen im Hilfetext, jede Vorlage dort mit ihrem Namen. */
 function maengel(V, sprache) {

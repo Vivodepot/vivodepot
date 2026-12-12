@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Der Passwort-Hinweis in der Vorführung (Einzelwort der Gegenlesung, 04.10.2026)
    ─────────────────────────────────────────────────────────────────────────
    #tb-pw-hinweis trägt data-schutz. Die Vorführung zeigt fiktive Depots ohne Passwort-Feld und blendet ihn aus; nur per CSS

@@ -54,10 +54,23 @@ function besitzerLesen(dir) {
 /** Räumt ein Laufverzeichnis samt Inhalt (die Wache ruft es nach jedem Lauf, in jedem Fall).
     Auf darwin vorher chmod -RN: macOS legt in einem Home, das ein Browser im Lauf bekommt (netz-sperre, Firefox unter
     macOS 27), Library/ mit der ACL „group:everyone deny delete“ an, und rmSync scheitert dann an ENOTEMPTY (gemessen
-    21.10.2026 im globalTeardown der E2E). Probe: tests/lauf-verzeichnis-acl.test.js. */
-function laufVerzeichnisRaeumen(dir, plattform = process.platform) {
+    21.10.2026 im globalTeardown der E2E). Probe: tests/lauf-verzeichnis-acl.test.js.
+    Unter Last (11.12.2026, Pick-Hook bei Last 56 zweimal rot mit ENOTEMPTY ohne rotes Probenergebnis) schreibt ein
+    ausklingendes Kind noch in das Verzeichnis, während es geräumt wird. Darum räumt rmSync mit Wiederholungen
+    (maxRetries, Node wiederholt bei ENOTEMPTY, EBUSY, EPERM); bleibt danach ein Rest, wirft das Räumen nicht: der Rest trägt
+    die Besitzer-Datei und fällt an verwaisteLaeufeRaeumen, sobald der Besitzer fort ist. Rückgabe: true = geräumt.
+    Probe: tests/lauf-verzeichnis-unter-last.test.js. */
+const RAEUMEN_WIEDERHOLUNG = Object.freeze({ maxRetries: 10, retryDelay: 100 });
+function laufVerzeichnisRaeumen(dir, plattform = process.platform, rm = fs.rmSync) {
   if (plattform === 'darwin' && fs.existsSync(dir)) spawnSync('/bin/chmod', ['-RN', dir], { stdio: 'ignore' });
-  fs.rmSync(dir, { recursive: true, force: true });
+  try {
+    rm(dir, { recursive: true, force: true, ...RAEUMEN_WIEDERHOLUNG });
+    return true;
+  } catch (e) {
+    if (!['ENOTEMPTY', 'EBUSY', 'EPERM'].includes(e && e.code)) throw e;
+    process.stderr.write('[temp-aufraeumen] ' + dir + ' nach Wiederholungen nicht ganz geräumt (' + e.code + '); bleibt für verwaisteLaeufeRaeumen.\n');
+    return false;
+  }
 }
 
 /* Keine Reste, sondern Caches, die ein Lauf über Prozessgrenzen teilt und die mit dem Laufverzeichnis

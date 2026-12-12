@@ -1,14 +1,14 @@
 'use strict';
 const { studioLesefassung, studioText } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═══════════════════════════════════════════════════════════════════════════════════════════
-   Der Generator prüft und gibt ein Sprachmodul aus — er erzeugt keins (22.09.2026, Variante B)
+   Der Generator prüft und gibt ein Sprachmodul aus (22.09.2026, Variante B; Übersetzungsmaske seit 07.12.2026)
    ───────────────────────────────────────────────────────────────────────────────────────────
    Achte Ausgabeart des Generators. Was diese Datei hält:
    (1) die Prüfung: jeder Grund, aus dem der Einlass ein Sprachmodul SICHER ablehnt, wird hier gemeldet; was vom Kennungssatz abhängt, wird als
        „möglich" gemeldet, nicht als Fehler;
    (2) PARITÄT MIT DEM KERN an dem, was der Generator spiegelt (die Gründe und die Konstanten: Größe, Tiefe, Zeichenmuster, Modulschlüssel);
    (3) die BENANNTE GRENZE: „ob eine Kennung dem Produkt bekannt ist, prüft erst der Einlass" steht im Absatz VOR dem Laden, in jedem Bericht und in
-       der Ausgabe, und der Generator sagt ausdrücklich, dass er das Sprachmodul nicht schreibt;
+       der Ausgabe; der Baustein nennt beide Wege zum Modul (seit 07.12.2026 auch die Übersetzungsmaske, tests/studio-sprachmodul-uebersetzen.test.js);
    (4) die Ausgabe: verbatim, mit oder ohne Signatur.
    VORAUSSETZUNG für (2), Fall „leer": der Einlass-Zug (`textsatzModulPruefen` liefert `grund:'leer'`, Commit „der Textsatz-Einlass meldet einen Verlust") —
    ohne ihn nimmt der Kern ein Modul aus lauter leeren Texten an, und die Probe dazu ist rot, wie sie es sein soll.
@@ -181,13 +181,15 @@ test('[Sprachmodul·Grenze] der Absatz „Was dieses Werkzeug NICHT prüft" steh
   assert.match(p.de, /erst der Einlass des Produkts/);
 });
 
-test('[Sprachmodul·Grenze] der Baustein sagt, dass er das Sprachmodul nicht SCHREIBT und dass eine Partnerin damit allein nicht übersetzen kann', () => {
+test('[Sprachmodul·Grenze] der Baustein nennt beide Wege zum Modul: hier Zeile für Zeile übersetzen oder eine fertige Datei laden (07.12.2026)', () => {
   const i = HTML.indexOf('id="ts-block"');
   assert.ok(i > 0);
   const block = HTML.slice(i, HTML.indexOf('</details>', i));
-  assert.match(block, /Dieses Werkzeug schreibt es nicht/);
-  assert.match(block, /Eine Partnerin kann Vivodepot mit diesem Werkzeug allein also nicht übersetzen/);
-  assert.match(block, /This tool does not write it/);
+  assert.match(block, /übersetzen Sie hier Zeile für Zeile/);
+  assert.match(block, /Oder Sie laden eine fertige Datei \(JSON\)/);
+  assert.match(block, /you translate here line by line/);
+  assert.doesNotMatch(block, /schreibt es nicht|allein also nicht übersetzen|does not write it/, 'der alte Satz der Grenze gilt nicht mehr');
+  assert.ok(block.includes('id="tu-block"'), 'die Übersetzungsmaske steht in der Kachel (Probe: tests/studio-sprachmodul-uebersetzen.test.js)');
 });
 
 test('[Sprachmodul·Grenze] JEDER Bericht eines gültigen Moduls trägt die Grenze — der Generator meldet nie „fehlerfrei", ohne zu sagen, was er nicht prüft', () => {

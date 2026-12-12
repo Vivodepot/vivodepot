@@ -30,6 +30,20 @@ include:
       devguard_api_url: "$DEVGUARD_API_URL"
       devguard_web_ui: "https://devguard.opencode.de"
       stage: pruefen
+  # Die eigene SBOM für DevGuard. Der Scan oben sieht im Quellbaum nur Lockfiles, und dort stehen nur
+  # Entwicklungsabhängigkeiten; die in die HTML-Dateien eingebetteten Bibliotheken nennt allein vivodepot.sbom.cdx.json
+  # (gepflegt mit tools/sbom-pflegen.js). Diese Komponente lädt sie hoch, unter einem eigenen Artifact-Namen neben dem
+  # Artifact „source“ des Scans. Die Fassung ist dieselbe wie beim Scan (die Probe in
+  # tests/pflichtdateien-oeffentliches-repo.test.js hält beide gleich und die Datei im öffentlichen Zuschnitt).
+  - component: $CI_SERVER_FQDN/l3montree/devguard-ci-components/sbom-upload@v1.15.0
+    inputs:
+      sbom_file: vivodepot.sbom.cdx.json
+      devguard_asset_name: "$DEVGUARD_ASSET_NAME"
+      devguard_token: "$DEVGUARD_TOKEN"
+      devguard_api_url: "$DEVGUARD_API_URL"
+      devguard_web_ui: "https://devguard.opencode.de"
+      devguard_artifact_name: "pkg:generic/vivodepot"
+      stage: pruefen
 
 publiccode:
   stage: pruefen
