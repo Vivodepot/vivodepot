@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Feldwerte stehen nicht als Attribut im Dokument: die Klasse am Quelltext (15.10.2026, Befund GESICHERTE-KOPIE-TRAEGT-KLARTEXT).
    Das Verhalten im Browser prüft tests/e2e/gesicherte-kopie.spec.js (Dokument, Klasse mit Rot-Beweis, Chromium-MHTML). Diese
    Probe hält am Kern, was die e2e-Probe voraussetzt und was ein späterer Umbau still brechen könnte:

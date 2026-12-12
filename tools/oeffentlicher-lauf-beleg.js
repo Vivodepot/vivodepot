@@ -24,6 +24,8 @@ require('./lib/schalter-pruefen.js').schalterPruefen(module);   // --help und un
    e2e-reisen nicht installiert (tools/lib/e2e-workflow-browser.js), und der Beleg nennt Plattform und CI-Runner. Das
    Betriebssystem bildet er nicht ab: was nur unter Linux anders ist, zeigt erst die CI am öffentlichen main.
    Aufruf:  node tools/oeffentlicher-lauf-beleg.js --klon <öffentlicher Klon>
+            node tools/oeffentlicher-lauf-beleg.js --klon <öffentlicher Klon> --teil unit|e2e    (nur eine Hälfte, Teil-Beleg)
+            node tools/oeffentlicher-lauf-beleg.js --zusammenfuehren <ordner mit Teil-Belegen> --ziel <ordner>
    Probe:   tests/oeffentlich-tag-signieren.test.js
    ═════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
@@ -160,6 +162,15 @@ function platzAbbruch(ausgabe) {
     ? 'npm test bekam keinen Suite-Platz — hält der Aufrufer schon einen, VD_SUITE_PLATZ_GEHALTEN vererben' : null;
 }
 
+/* DREI BROWSER-ARBEITER (09.12.2026, Wort der Abstimmung, Kürzung 1): playwright.config.js setzt unter CI einen Arbeiter, und GitHub
+   setzt CI=true; so liefen die 761 Reisen des Probelaufs 37,9 Min nacheinander (Lauf 48164828175). Der Lauf nennt die Zahl darum
+   ausdrücklich, wie die Vorprüfung auf dem Air (vorpruefung.yml, PW_WORKERS 3). Unit und E2E laufen seit dem 09.12.2026 auf zwei Airs
+   nebeneinander (--teil, teileZusammenfuehren unten), je Air nie node und Browser gleichzeitig (vorpruefung.yml). Prüfumfang gleich. Probe: [Öffentlicher Lauf·Arbeiter]. */
+const PROBELAUF_PW_WORKERS = 3;
+function e2eArgs(n = PROBELAUF_PW_WORKERS) {
+  return ['playwright', 'test', '--workers=' + n, '--reporter=list,json'];
+}
+
 function laufen(klon, schreiben = (t) => process.stdout.write(t), d = {}) {
   const spawn = d.spawn || spawnSync;
   const rot = (satz) => { schreiben('[oeffentlicher-lauf] ROT — ' + satz + '\n'); return 1; };
@@ -181,27 +192,45 @@ function laufen(klon, schreiben = (t) => process.stdout.write(t), d = {}) {
   if (ci.fehlend.length) return rot('der Job ' + WB.JOB + ' installiert ' + ci.fehlend.join(', ') + ' nicht, die Specs starten ihn aber — '
     + 'hier liefe es, weil der Browser im Cache liegt, in der CI nicht');
   const env = ohneGitUmgebung();
-  const unit = spawn('npm', ['test'], { cwd: klon, encoding: 'utf8', env, maxBuffer: 1 << 30 });
-  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'oeffentlicher-lauf-'));
-  let e2e, bericht = null;
-  try {
-    const json = path.join(ordner, 'bericht.json');
-    e2e = spawn('npx', ['playwright', 'test', '--reporter=list,json'], { cwd: klon, encoding: 'utf8', env: { ...env, PLAYWRIGHT_JSON_OUTPUT_NAME: json }, maxBuffer: 1 << 30 });
-    try { bericht = JSON.parse(fs.readFileSync(json, 'utf8')); } catch { bericht = null; }
-  } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
+  const teile = d.teil ? [d.teil] : ['unit', 'e2e'];
+  const laeufe = {};
+  const ergebnis = {};
+  if (teile.includes('unit')) {
+    const unit = spawn('npm', ['test'], { cwd: klon, encoding: 'utf8', env, maxBuffer: 1 << 30 });
+    laeufe.unit = unit;
+    const abbruch = platzAbbruch((unit.stdout || '') + (unit.stderr || ''));
+    ergebnis.unit = { exit: unit.status, rot: roteUnitProben(unit.stdout), enoent: enoentPfade(unitFehlerAbschnitt(unit.stdout), klon), ...(abbruch ? { abbruch } : {}) };
+  }
+  if (teile.includes('e2e')) {
+    const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'oeffentlicher-lauf-'));
+    let e2e, bericht = null;
+    try {
+      const json = path.join(ordner, 'bericht.json');
+      e2e = spawn('npx', e2eArgs(), { cwd: klon, encoding: 'utf8', env: { ...env, PLAYWRIGHT_JSON_OUTPUT_NAME: json }, maxBuffer: 1 << 30 });
+      try { bericht = JSON.parse(fs.readFileSync(json, 'utf8')); } catch { bericht = null; }
+    } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
+    laeufe.e2e = e2e;
+    ergebnis.e2e = { exit: e2e.status, rot: roteReisen(bericht), enoent: enoentPfade(fehlerTexteAusBericht(bericht), klon) };
+  }
   const beleg = {
     baum, commit, datum: new Date().toISOString(),
-    unit: { exit: unit.status, rot: roteUnitProben(unit.stdout), enoent: enoentPfade(unitFehlerAbschnitt(unit.stdout), klon), ...(platzAbbruch((unit.stdout || '') + (unit.stderr || '')) ? { abbruch: platzAbbruch((unit.stdout || '') + (unit.stderr || '')) } : {}) },
-    e2e: { exit: e2e.status, rot: roteReisen(bericht), enoent: enoentPfade(fehlerTexteAusBericht(bericht), klon) },
+    ...ergebnis,
     // Was dieser Beleg von der CI abbildet und was nicht: Browser und Exit-Regel ja, das Betriebssystem nicht.
     umgebung: { plattform: process.platform, ciRunner: ci.runner, browser: ci.installiert },
   };
-  belegSchreiben(klon, beleg);
+  fs.mkdirSync(path.join(klon, '.git', ORDNER), { recursive: true });
   // AUSGABE NEBEN DEN BELEG (17.10.2026): bis hierher fiel sie weg, und ein Exit 1 ohne rote Probe ließ sich nicht deuten.
-  for (const [k, r] of [['unit', unit], ['e2e', e2e]]) fs.writeFileSync(path.join(klon, '.git', ORDNER, baum + '.' + k + '.log'), (r.stdout || '') + (r.stderr || ''));
+  for (const k of teile) fs.writeFileSync(path.join(klon, '.git', ORDNER, baum + '.' + k + '.log'), (laeufe[k].stdout || '') + (laeufe[k].stderr || ''));
+  if (d.teil) {
+    // TEIL-LAUF (09.12.2026): nur diese Hälfte; das Urteil fällt erst beim Zusammenführen beider Teile (teileZusammenfuehren).
+    fs.writeFileSync(teilPfad(path.join(klon, '.git', ORDNER), baum, d.teil), JSON.stringify({ ...beleg, teil: d.teil }, null, 1) + '\n');
+    schreiben('[oeffentlicher-lauf] Teil-Beleg ' + d.teil + ' für Baum ' + baum + ': Exit ' + ergebnis[d.teil].exit + ' (' + ergebnis[d.teil].rot.length + ' rot)\n');
+    return 0;
+  }
+  belegSchreiben(klon, beleg);
   const urteil = laufBelegPruefen(beleg, { baum });
-  schreiben('[oeffentlicher-lauf] Beleg für Baum ' + baum + ': npm test Exit ' + unit.status + ' (' + beleg.unit.rot.length + ' rot), '
-    + 'E2E Exit ' + e2e.status + ' (' + beleg.e2e.rot.length + ' rot)\n');
+  schreiben('[oeffentlicher-lauf] Beleg für Baum ' + baum + ': npm test Exit ' + beleg.unit.exit + ' (' + beleg.unit.rot.length + ' rot), '
+    + 'E2E Exit ' + beleg.e2e.exit + ' (' + beleg.e2e.rot.length + ' rot)\n');
   if (ci.runner && !/macos/i.test(ci.runner) && process.platform === 'darwin') {
     schreiben('[oeffentlicher-lauf] Grenze: gelaufen auf ' + process.platform + ', die CI läuft auf ' + ci.runner + '. Was nur unter Linux '
       + 'anders ist, zeigt erst der CI-Lauf des öffentlichen main nach dem Push.\n');
@@ -209,10 +238,67 @@ function laufen(klon, schreiben = (t) => process.stdout.write(t), d = {}) {
   return urteil.ok ? 0 : rot(urteil.grund);
 }
 
-if (require.main === module) {
-  const argv = process.argv.slice(2);
-  const i = argv.indexOf('--klon');
-  process.exitCode = i >= 0 && argv[i + 1] ? laufen(path.resolve(argv[i + 1])) : (console.error('Aufruf: --klon <öffentlicher Klon>'), 2);
+/* UNIT UND E2E AUF ZWEI AIRS (09.12.2026, Bau-Wort der Abstimmung): der Probelauf fährt npm test auf dem einen Air und die
+   Browser-Reisen auf dem anderen (zwei Jobs des Probelauf-Workflows), je Air nie node und Browser zugleich.
+   Jeder Teil schreibt <baum>.teil-<teil>.json; ein dritter Job setzt sie hier zum Beleg zusammen. Das Urteil ist dasselbe
+   wie beim ganzen Lauf (laufBelegPruefen). Fehlt ein Teil, liegt ein Teil doppelt vor, gehören die Teile zu verschiedenen
+   Bäumen oder trägt ein Teil eine fremde Hälfte, entsteht kein Beleg. Probe: [Öffentlicher Lauf·Zwei Airs]. */
+const TEILE = Object.freeze(['unit', 'e2e']);
+const teilPfad = (ordner, baum, teil) => path.join(ordner, baum + '.teil-' + teil + '.json');
+const TEIL_DATEI = /^([0-9a-f]{40})\.teil-(unit|e2e)\.json$/;
+
+function teileZusammenfuehren(teilBelege) {
+  const liste = teilBelege || [];
+  const je = {};
+  for (const t of liste) {
+    if (!t || !TEILE.includes(t.teil)) return { fehler: 'ein Teil-Beleg ohne gültigen Teil (unit oder e2e)' };
+    if (je[t.teil]) return { fehler: 'der Teil ' + t.teil + ' liegt doppelt vor' };
+    if (!t[t.teil]) return { fehler: 'der Teil-Beleg ' + t.teil + ' trägt kein Ergebnis für ' + t.teil };
+    const fremd = TEILE.find((k) => k !== t.teil && t[k]);
+    if (fremd) return { fehler: 'der Teil-Beleg ' + t.teil + ' trägt auch ein Ergebnis für ' + fremd };
+    je[t.teil] = t;
+  }
+  const fehlend = TEILE.filter((k) => !je[k]);
+  if (fehlend.length) return { fehler: 'es fehlt der Teil ' + fehlend.join(' und ') };
+  if (je.unit.baum !== je.e2e.baum) return { fehler: 'die Teile gehören zu verschiedenen Bäumen (' + je.unit.baum + ', ' + je.e2e.baum + ')' };
+  const beleg = {
+    baum: je.unit.baum, commit: je.unit.commit, datum: [je.unit.datum, je.e2e.datum].sort().pop(),
+    unit: je.unit.unit, e2e: je.e2e.e2e,
+    umgebung: je.e2e.umgebung, zweiAirs: true,
+  };
+  return { beleg };
 }
 
-module.exports = { KLON_AUSSCHLUESSE, ausschluesseSichern, platzAbbruch, laufen, belegPfad, belegSchreiben, belegLesen, roteUnitProben, roteReisen, laufBelegPruefen, enoentPfade, fehlerTexteAusBericht, unitFehlerAbschnitt, ORDNER };
+// Liest die Teil-Belege aus <von>, schreibt den Beleg <baum>.json nach <ziel>. Exit wie laufen(): 0 grün, 1 rot oder kein Beleg.
+function zusammenfuehren(von, ziel, schreiben = (t) => process.stdout.write(t)) {
+  const rot = (satz) => { schreiben('[oeffentlicher-lauf] ROT — ' + satz + '\n'); return 1; };
+  let dateien;
+  try { dateien = fs.readdirSync(von).filter((f) => TEIL_DATEI.test(f)); } catch (e) { return rot('Teil-Belege nicht lesbar in ' + von + ' (' + grundVon(e) + ')'); }
+  const teilBelege = [];
+  for (const f of dateien) {
+    try { teilBelege.push(JSON.parse(fs.readFileSync(path.join(von, f), 'utf8'))); } catch (e) { return rot('Teil-Beleg ' + f + ' nicht lesbar (' + grundVon(e) + ')'); }
+  }
+  const z = teileZusammenfuehren(teilBelege);
+  if (z.fehler) return rot(z.fehler);
+  fs.mkdirSync(ziel, { recursive: true });
+  fs.writeFileSync(path.join(ziel, z.beleg.baum + '.json'), JSON.stringify(z.beleg, null, 1) + '\n');
+  const urteil = laufBelegPruefen(z.beleg, { baum: z.beleg.baum });
+  schreiben('[oeffentlicher-lauf] Beleg aus zwei Teilen für Baum ' + z.beleg.baum + ': npm test Exit ' + z.beleg.unit.exit + ' (' + z.beleg.unit.rot.length
+    + ' rot), E2E Exit ' + z.beleg.e2e.exit + ' (' + z.beleg.e2e.rot.length + ' rot)\n');
+  return urteil.ok ? 0 : rot(urteil.grund);
+}
+
+if (require.main === module) {
+  const argv = process.argv.slice(2);
+  const wert = (n) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : null; };
+  const aufruf = 'Aufruf: --klon <öffentlicher Klon> [--teil unit|e2e]  oder  --zusammenfuehren <ordner mit Teil-Belegen> --ziel <ordner>';
+  if (argv.includes('--zusammenfuehren')) {
+    process.exitCode = wert('--zusammenfuehren') && wert('--ziel') ? zusammenfuehren(path.resolve(wert('--zusammenfuehren')), path.resolve(wert('--ziel'))) : (console.error(aufruf), 2);
+  } else {
+    const teil = wert('--teil');
+    if (argv.includes('--teil') && !TEILE.includes(teil)) { console.error(aufruf); process.exitCode = 2; }
+    else process.exitCode = wert('--klon') ? laufen(path.resolve(wert('--klon')), undefined, teil ? { teil } : {}) : (console.error(aufruf), 2);
+  }
+}
+
+module.exports = { TEILE, teilPfad, teileZusammenfuehren, zusammenfuehren, PROBELAUF_PW_WORKERS, e2eArgs, KLON_AUSSCHLUESSE, ausschluesseSichern, platzAbbruch, laufen, belegPfad, belegSchreiben, belegLesen, roteUnitProben, roteReisen, laufBelegPruefen, enoentPfade, fehlerTexteAusBericht, unitFehlerAbschnitt, ORDNER };

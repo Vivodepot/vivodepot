@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Prüfhinweis beim Weitergeben eines Originals mit fremder Signatur (14.10.2026, Option O2 des Berichts zur Übergabe an
    Fachverfahren): Vivodepot prüft nicht; der Dialog des Mappe-Eintrags sagt, wer prüft und womit.
    - EDC und Open Badge nennen die offizielle Prüfstelle im Hinweis (Adresse als Text, kein Link).

@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Probe: Wer ein Sub-Depot selbst führt und dessen Grundlage nicht einer Art zuzuordnen ist, kann sie im Export wählen.
    Eine frühere Angabe bleibt sichtbar und unverändert, solange nichts gewählt wird. Nur wählbare Grundlagen werden angenommen.
    Rot-Beweis: [Rot] nimmt die Bedingungen aus dem Kern. */

@@ -5,9 +5,13 @@
    Download fangen und mit Fremdwerkzeugen prüfen (pdfinfo/pdftotext/xmllint/JSON.parse);
    die Datei in der Lese-App öffnen; Sprachumschalter der Lese-App; axe.
    Der Abgleich läuft überall gegen DIESELBEN Feldwerte (`werte`), damit ein Verlust in
-   irgendeinem Ausgang auffällt. Vier ausgeschriebene Tests statt Schleife: die Zählung
-   in tests/a423-e2e-zahl.test.js erkennt Schleifen nur an bekannten Stellen. */
-const { test, expect } = require('@playwright/test');
+   irgendeinem Ausgang auffällt. Ausgeschriebene Tests statt Schleife: die Zählung
+   in tests/a423-e2e-zahl.test.js erkennt Schleifen nur an bekannten Stellen.
+   Geteilt (11.12.2026): Je Produkt ein serieller Block aus vier Tests auf EINER Seite, damit jeder Teil seine eigene Zeitgrenze
+   hat und keiner sie mit dem ganzen Weg ausschöpft. Die Grenze von 300 s je Test bleibt; der Weg durch ein Produkt war mit 45
+   Ausgaben an sie gestoßen. Die Teile hängen aneinander (serial): fällt einer, entfallen die folgenden, und eine Wiederholung
+   fährt den Block von vorn. */
+const { test, expect, devices } = require('@playwright/test');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -144,65 +148,99 @@ function artefaktPruefen(d, werte) {
   } finally { fs.rmSync(t, { recursive: true, force: true }); }
 }
 
-async function buergerweg(page, browser, slug, url, testInfo) {
-  test.setTimeout(300000);
-  const fehler = [];
-  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('frame-ancestors')) fehler.push(m.text()); });
-  page.on('pageerror', (e) => fehler.push('pageerror: ' + e.message));
-  await page.addInitScript(() => { try { Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined }); } catch (_) {} });
-  const lauf = { slug, ausgaben: [] };
+const GRENZE = 300000;
 
-  await oeffneApp(page, { url });
+/* Der Zustand eines Blocks: eine Seite für alle vier Teile, die gefüllten Werte, die gesicherte Datei, die Konsolenfehler. */
+function zustand(slug, url) {
+  return { slug, url, ctx: null, page: null, werte: null, personName: 'KLKperson' + slug.replace(/-/g, ''), lauf: { slug, ausgaben: [] }, fehler: [], verluste: [] };
+}
+
+async function seiteAuf(z, browser) {
+  // Ein eigener Kontext mit dem Gerät des Projekts (playwright.config.js): axe verlangt eine Seite aus browser.newContext().
+  const { defaultBrowserType, ...geraet } = devices['Desktop Chrome'];
+  z.ctx = await browser.newContext(geraet);
+  z.page = await z.ctx.newPage();
+  z.page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('frame-ancestors')) z.fehler.push(m.text()); });
+  z.page.on('pageerror', (e) => z.fehler.push('pageerror: ' + e.message));
+  await z.page.addInitScript(() => { try { Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined }); } catch (_) {} });
+}
+
+async function seiteZu(z) {
+  const datei = z.lauf.datei;
+  if (datei) fs.rmSync(datei, { force: true });
+  if (z.ctx) await z.ctx.close().catch(() => {});
+}
+
+// Teil 1: anlegen, in jedem Bereich ein Feld füllen, sichern, schließen, wieder öffnen, alle Werte vergleichen.
+async function teilAnlegen(z) {
+  test.setTimeout(GRENZE);
+  const { page, slug } = z;
+  await oeffneApp(page, { url: z.url });
   await fsaAttrappe(page);
   await depotAnlegen(page, { pw: PW });
   await page.evaluate(() => { window.__bwBytes = null; });
-
-  const werte = await test.step('anlegen und in jedem Bereich ein Feld füllen', () => alleBereicheFuellen(page, slug));
-  const personName = 'KLKperson' + slug.replace(/-/g, '');
-  await page.evaluate((n) => { window.__vdOeffentlich.personHinzufuegen({ name: n, tel: '0301234567', beziehung: 'Freund' }); window.__vdOeffentlich.bearbeitungSpeichern(); }, personName);
+  z.werte = await test.step('anlegen und in jedem Bereich ein Feld füllen', () => alleBereicheFuellen(page, slug));
+  await page.evaluate((n) => { window.__vdOeffentlich.personHinzufuegen({ name: n, tel: '0301234567', beziehung: 'Freund' }); window.__vdOeffentlich.bearbeitungSpeichern(); }, z.personName);
   await axeHart(page, slug + ' Bereich');
-
   await test.step('sichern, schließen, wieder öffnen, alle Werte vergleichen', async () => {
     await page.click('#tb-save-status .tb-save-knopf');
     await expect.poll(() => page.evaluate(() => window.__bwBytes !== null), { timeout: 8000 }).toBe(true);
     await schliessen(page);
     const bytes = await page.evaluate(() => window.__bwBytes);
     expect(bytes).toBeTruthy();
-    lauf.datei = path.join(os.tmpdir(), 'bw-' + slug + '-' + process.pid + '-' + Date.now() + '.vivodepot');
-    fs.writeFileSync(lauf.datei, bytes, 'utf8');
+    const datei = path.join(os.tmpdir(), 'bw-' + slug + '-' + process.pid + '-' + Date.now() + '.vivodepot');
+    z.lauf.datei = datei;
+    fs.writeFileSync(z.lauf.datei, bytes, 'utf8');
     await page.click('#w-datei');
-    await page.setInputFiles('#co-datei', lauf.datei);
+    await page.setInputFiles('#co-datei', z.lauf.datei);
     await page.fill('#co-pw', PW);
     await page.click('#w-oeffnen');
     await page.waitForSelector('#app.an', { state: 'attached' });
-    const gelesen = await werteLesen(page, werte);
-    expect(gelesen, 'nach dem Wiederöffnen fehlen Werte (Verlust)').toEqual(werte.map((w) => w.wert));
+    const gelesen = await werteLesen(page, z.werte);
+    expect(gelesen, 'nach dem Wiederöffnen fehlen Werte (Verlust)').toEqual(z.werte.map((w) => w.wert));
   });
+}
 
-  const verluste = [];
-  await test.step('jede Ausgabeart auslösen und den Fang prüfen', async () => {
-    const formate = await page.evaluate(() => (window.__vdOeffentlich.EXPORT_FORMATE || []).map((f) => f.id));
+// Die Ausgabewege einer Hälfte. 'fest': die festen Wege und ein PDF je Bereich; 'formate': jedes Format, ohne und mit Sensiblem.
+async function wegeLesen(z, haelfte) {
+  const { page, werte, personName } = z;
+  if (haelfte === 'fest') {
+    const situation = await page.evaluate(() => Object.keys(window.__vdOeffentlich.SITUATION_BY_ID || {})[0] || null);
     const wege = [
       ['voll-depot-pdf', () => window.__vdOeffentlich.flowVollDepotPdf({ zweck: 'aufbewahren' }), null, 'pdf', false],
       ['voll-depot-pdf-mit-sensiblem', () => window.__vdOeffentlich.flowVollDepotPdf({ sensibel: true, zweck: 'aufbewahren' }), null, 'pdf', true],
       ['notfallkarte-pdf', () => window.__vdOeffentlich.flowNotfallkartePdf({ zweck: 'aufbewahren' }), null, 'pdf', false],
-      ['situation-pdf', (id) => window.__vdOeffentlich.flowSituationPdf(id, { zweck: 'aufbewahren' }), await page.evaluate(() => Object.keys(window.__vdOeffentlich.SITUATION_BY_ID || {})[0] || null), 'pdf', false],
+      ['situation-pdf', (id) => window.__vdOeffentlich.flowSituationPdf(id, { zweck: 'aufbewahren' }), situation, 'pdf', false],
       ['zusammenstellung', (a) => window.__vdOeffentlich.flowZusammenstellungHerausgeben(a.k, 'Klick'), { k: ['identity.givenName'] }, 'pdf|json', false],
-      ['anlass', (id) => window.__vdOeffentlich.flowAnlassExport(id), await page.evaluate(() => Object.keys(window.__vdOeffentlich.SITUATION_BY_ID || {})[0] || null), 'pdf|json', false],
+      ['anlass', (id) => window.__vdOeffentlich.flowAnlassExport(id), situation, 'pdf|json', false],
       ['fhir', () => window.__vdOeffentlich.flowGesundheitFhirExport(), null, 'json', false],
       ['erbschein-xml', () => window.__vdOeffentlich.flowErbscheinXmlSichern(), null, 'xml', false],
     ];
     // Sensibles wird ohne Freigabe zurückgehalten (Opt-in); der Verlust-Abgleich läuft darum mit Freigabe.
     for (const b of werte) wege.push(['bereich-pdf-' + b.bereich, (id) => window.__vdOeffentlich.flowBereichPdf(id, { sensibel: true, zweck: 'aufbewahren' }), b.bereich, 'pdf', false, b.wert]);
-    for (const id of formate) wege.push(['format-' + id, (i) => window.__vdOeffentlich.flowFormatExport(i), id, null, false, id === 'vcard-menschen' ? personName : id === 'vcard-identitaet' ? werte[0].wert : null]);
-    for (const id of formate) wege.push(['format-mit-sensiblem-' + id, (i) => window.__vdOeffentlich.flowFormatExport(i, { sensibel: true }), id, null, false, id === 'vcard-menschen' ? personName : null]);
+    return wege;
+  }
+  const formate = await page.evaluate(() => (window.__vdOeffentlich.EXPORT_FORMATE || []).map((f) => f.id));
+  const wege = [];
+  for (const id of formate) wege.push(['format-' + id, (i) => window.__vdOeffentlich.flowFormatExport(i), id, null, false, id === 'vcard-menschen' ? personName : id === 'vcard-identitaet' ? werte[0].wert : null]);
+  for (const id of formate) wege.push(['format-mit-sensiblem-' + id, (i) => window.__vdOeffentlich.flowFormatExport(i, { sensibel: true }), id, null, false, id === 'vcard-menschen' ? personName : null]);
+  return wege;
+}
 
-    for (const [name, aufruf, arg, erwartet, alleWerte, einWert] of wege) {
+// Teil 2 und 3: jede Ausgabeart einer Hälfte auslösen und den Fang prüfen.
+async function teilAusgaben(z, haelfte, testInfo) {
+  test.setTimeout(GRENZE);
+  const { page, werte, slug, lauf } = z;
+  expect(werte, 'Teil 1 hat keine Werte hinterlassen').toBeTruthy();
+  const verluste = [];
+  const ausgaben = [];
+  await test.step('Ausgaben (' + haelfte + ') auslösen und den Fang prüfen', async () => {
+    for (const [name, aufruf, arg, erwartet, alleWerte, einWert] of await wegeLesen(z, haelfte)) {
       const fn = /window\.__vdOeffentlich\.(\w+)/.exec(aufruf.toString())[1];
-      if (!(await page.evaluate((n) => typeof window.__vdOeffentlich[n] === 'function', fn))) { lauf.ausgaben.push({ name, dateien: [], nicht_ausloesbar: true }); continue; }
+      if (!(await page.evaluate((n) => typeof window.__vdOeffentlich[n] === 'function', fn))) { ausgaben.push({ name, dateien: [], nicht_ausloesbar: true }); continue; }
       const r = await ausloesen(page, name, aufruf, arg);
       const uebersicht = { name, dateien: r.fang.map((d) => d.name), konsole: r.fehler.length };
-      if (r.fang.length === 0) { uebersicht.kein_download = true; lauf.ausgaben.push(uebersicht); continue; }
+      if (r.fang.length === 0) { uebersicht.kein_download = true; ausgaben.push(uebersicht); continue; }
       for (const d of r.fang) {
         let text;
         try { text = artefaktPruefen(d, werte); } catch (e) { verluste.push(name + ': ' + d.name + ' → ' + String(e.message).split('\n')[0].slice(0, 200)); continue; }
@@ -210,13 +248,20 @@ async function buergerweg(page, browser, slug, url, testInfo) {
         if (alleWerte) for (const w of werte) if (!text.includes(ohneLeer(w.wert))) verluste.push(name + ': ' + d.name + ' ohne ' + w.wert + ' (' + w.bereich + ')');
         if (einWert && !text.includes(ohneLeer(einWert))) verluste.push(name + ' ohne ' + einWert);
       }
-      lauf.ausgaben.push(uebersicht);
+      ausgaben.push(uebersicht);
     }
   });
-  testInfo.attach('ausgaben-' + slug + '.json', { body: JSON.stringify(lauf.ausgaben, null, 1), contentType: 'application/json' });
-  console.log('AUSGABEN ' + slug + ' ' + JSON.stringify(lauf.ausgaben.map((a) => a.name + ':' + (a.nicht_ausloesbar ? 'n/a' : a.kein_download ? '—' : a.dateien.join('+') + (a.konsole ? '!' + a.konsole : '')))));
+  lauf.ausgaben.push(...ausgaben);
+  testInfo.attach('ausgaben-' + slug + '-' + haelfte + '.json', { body: JSON.stringify(ausgaben, null, 1), contentType: 'application/json' });
+  console.log('AUSGABEN ' + slug + ' ' + haelfte + ' ' + JSON.stringify(ausgaben.map((a) => a.name + ':' + (a.nicht_ausloesbar ? 'n/a' : a.kein_download ? '—' : a.dateien.join('+') + (a.konsole ? '!' + a.konsole : '')))));
   expect.soft(verluste, 'Werte gingen in einer Ausgabe verloren').toEqual([]);
+}
 
+// Teil 4: die gesicherte Datei in der Lese-App, Sprachumschalter, axe; am Ende die Konsolenfehler des ganzen Wegs.
+async function teilLeseApp(z, browser) {
+  test.setTimeout(GRENZE);
+  const { slug, werte, lauf } = z;
+  expect(lauf.datei, 'Teil 1 hat keine Datei hinterlassen').toBeTruthy();
   await test.step('Lese-App: Datei öffnen, Werte sichtbar, Sprachumschalter, axe', async () => {
     const ctx = await browser.newContext({ locale: slug.endsWith('-en') ? 'en-GB' : 'de-DE' });
     const seite = await ctx.newPage();
@@ -260,16 +305,50 @@ async function buergerweg(page, browser, slug, url, testInfo) {
     expect.soft(fehlt.map((w) => w.bereich + '=' + w.wert), 'in der Lese-App fehlen Werte').toEqual([]);
     expect.soft(lf).toEqual([]);
   });
-
-  fs.rmSync(lauf.datei, { force: true });
-  expect.soft(fehler, 'Konsolenfehler im Bürgerweg: ' + fehler.join(' | ')).toEqual([]);
+  expect.soft(z.fehler, 'Konsolenfehler im Bürgerweg: ' + z.fehler.join(' | ')).toEqual([]);
 }
 
-test('[Bürgerweg·privat-de] anlegen, füllen, sichern, öffnen, ausgeben, Lese-App, axe', async ({ page, browser }, ti) => { await buergerweg(page, browser, 'privat-de', KERN_URL_PRIVAT_DE, ti); });
-test('[Bürgerweg·privat-en] anlegen, füllen, sichern, öffnen, ausgeben, Lese-App, axe', async ({ page, browser }, ti) => { await buergerweg(page, browser, 'privat-en', KERN_URL_PRIVAT_EN, ti); });
+test.describe('[Bürgerweg·privat-de]', () => {
+  test.describe.configure({ mode: 'serial' });
+  const z = zustand('privat-de', KERN_URL_PRIVAT_DE);
+  test.beforeAll(async ({ browser }) => { await seiteAuf(z, browser); });
+  test.afterAll(async () => { await seiteZu(z); });
+  test('[Bürgerweg·privat-de·1] anlegen, füllen, sichern, öffnen', async () => { await teilAnlegen(z); });
+  test('[Bürgerweg·privat-de·2] Ausgaben: feste Wege und je Bereich', async ({}, ti) => { await teilAusgaben(z, 'fest', ti); });
+  test('[Bürgerweg·privat-de·3] Ausgaben: jedes Format', async ({}, ti) => { await teilAusgaben(z, 'formate', ti); });
+  test('[Bürgerweg·privat-de·4] Lese-App, Sprachumschalter, axe', async ({ browser }) => { await teilLeseApp(z, browser); });
+});
+test.describe('[Bürgerweg·privat-en]', () => {
+  test.describe.configure({ mode: 'serial' });
+  const z = zustand('privat-en', KERN_URL_PRIVAT_EN);
+  test.beforeAll(async ({ browser }) => { await seiteAuf(z, browser); });
+  test.afterAll(async () => { await seiteZu(z); });
+  test('[Bürgerweg·privat-en·1] anlegen, füllen, sichern, öffnen', async () => { await teilAnlegen(z); });
+  test('[Bürgerweg·privat-en·2] Ausgaben: feste Wege und je Bereich', async ({}, ti) => { await teilAusgaben(z, 'fest', ti); });
+  test('[Bürgerweg·privat-en·3] Ausgaben: jedes Format', async ({}, ti) => { await teilAusgaben(z, 'formate', ti); });
+  test('[Bürgerweg·privat-en·4] Lese-App, Sprachumschalter, axe', async ({ browser }) => { await teilLeseApp(z, browser); });
+});
 if (require('./helpers').baubar('pro-de')) {
-test('[Bürgerweg·pro-de] anlegen, füllen, sichern, öffnen, ausgeben, Lese-App, axe', async ({ page, browser }, ti) => { await buergerweg(page, browser, 'pro-de', KERN_URL_PRO_DE, ti); });
+test.describe('[Bürgerweg·pro-de]', () => {
+  test.describe.configure({ mode: 'serial' });
+  const z = zustand('pro-de', KERN_URL_PRO_DE);
+  test.beforeAll(async ({ browser }) => { await seiteAuf(z, browser); });
+  test.afterAll(async () => { await seiteZu(z); });
+  test('[Bürgerweg·pro-de·1] anlegen, füllen, sichern, öffnen', async () => { await teilAnlegen(z); });
+  test('[Bürgerweg·pro-de·2] Ausgaben: feste Wege und je Bereich', async ({}, ti) => { await teilAusgaben(z, 'fest', ti); });
+  test('[Bürgerweg·pro-de·3] Ausgaben: jedes Format', async ({}, ti) => { await teilAusgaben(z, 'formate', ti); });
+  test('[Bürgerweg·pro-de·4] Lese-App, Sprachumschalter, axe', async ({ browser }) => { await teilLeseApp(z, browser); });
+});
 }
 if (require('./helpers').baubar('pro-en')) {
-test('[Bürgerweg·pro-en] anlegen, füllen, sichern, öffnen, ausgeben, Lese-App, axe', async ({ page, browser }, ti) => { await buergerweg(page, browser, 'pro-en', KERN_URL_PRO_EN, ti); });
+test.describe('[Bürgerweg·pro-en]', () => {
+  test.describe.configure({ mode: 'serial' });
+  const z = zustand('pro-en', KERN_URL_PRO_EN);
+  test.beforeAll(async ({ browser }) => { await seiteAuf(z, browser); });
+  test.afterAll(async () => { await seiteZu(z); });
+  test('[Bürgerweg·pro-en·1] anlegen, füllen, sichern, öffnen', async () => { await teilAnlegen(z); });
+  test('[Bürgerweg·pro-en·2] Ausgaben: feste Wege und je Bereich', async ({}, ti) => { await teilAusgaben(z, 'fest', ti); });
+  test('[Bürgerweg·pro-en·3] Ausgaben: jedes Format', async ({}, ti) => { await teilAusgaben(z, 'formate', ti); });
+  test('[Bürgerweg·pro-en·4] Lese-App, Sprachumschalter, axe', async ({ browser }) => { await teilLeseApp(z, browser); });
+});
 }

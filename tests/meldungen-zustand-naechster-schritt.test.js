@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Meldungen, die beunruhigen (Abnahme der Privatversion, 12.11.2026). Eine Person ohne Technikkenntnis sah drei Meldungen und
    wusste danach nicht, ob sie etwas tun muss:
      1. direkt nach dem Anlegen „Ihre Datei ist nicht aktuell“ (Meldung über dem Inhalt);

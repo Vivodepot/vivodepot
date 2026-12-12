@@ -1,0 +1,4 @@
+/* Fixture */
+.vd-formate { --ink: #1d211e; --warning: #c4a559; --font-inter: "Inter", sans-serif; }
+html.high-contrast .vd-formate { --ink: #000000; }
+html.dark-mode .vd-formate, .vd-formate.vd-dunkel { --ink: #f0f3ee; }

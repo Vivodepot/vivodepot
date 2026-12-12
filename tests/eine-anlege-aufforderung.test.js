@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* eine-anlege-aufforderung.test.js — eine Anlege-Aufforderung je Ansicht, überall dasselbe Wort (09.10.2026)
    Die Umschau trug zwei Aufforderungen zugleich: oben den Hinweis „Zum Eintragen richten Sie zuerst …“ mit Warndreieck,
    im Inhalt die Karte „Sie sehen sich gerade um“. Jetzt trägt der Hinweis `data-anlegen-weg`; wo die Karte im Inhalt steht

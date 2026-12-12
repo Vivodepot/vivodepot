@@ -3911,7 +3911,7 @@
 
   /* Rollen-Tokens der Zielbilder 01 bis 04: Fenster, Blatt am Telefon, ruhige Fläche, Kachel, Kachelschatten, Einleitung,
      Nummer im Wörter-Raster. */
-  /* Blatt (Stufe 4, 11.11.2026): Dialoge und Hilfe lesen ihre Maße aus diesen Werten und aus der Abstandsleiter (--space-*); Messung: tools/dialog-streuung-messen.js. */
+  /* Blatt (Stufe 4, 11.11.2026): Dialoge und Hilfe lesen ihre Maße aus diesen Werten und aus der Abstandsleiter (--space-*). */
   :root { --dialog-breite: 480px; --dialog-breite-weit: 560px; --blatt-breite: 21cm; --ziel-gross: 48px;
     --dialog-zeilenhoehe: 1.5; --dialog-zeilenhoehe-titel: 1.4; --entsperren-oben: clamp(var(--space-5), 18vh, 200px); }
   :root { --radius-fenster: 24px; --radius-blatt: 20px; --radius-flaeche: 16px; --radius-kachel: 12px;

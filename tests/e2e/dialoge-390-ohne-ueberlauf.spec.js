@@ -4,7 +4,7 @@
 /* Stufe 4 (UX-Bewertung 11.11.2026, Abschnitt 10): Dialoge und Hilfe laufen bei 390 px und am Desktop nicht über.
    Geöffnet werden: Eingangsschirm (#overlay-inhalt), Anlegen, Einstellungen, „Daten herausgeben", „Wohin einlesen?" und die Hilfe.
    Je Dialog gilt: die Seite rollt nicht seitlich (scrollWidth <= innerWidth), der Dialog liegt mit Rändern im Fenster, und sein
-   Inhalt ragt nicht über ihn hinaus (scrollWidth <= clientWidth). Messwerkzeug der Maße: tools/dialog-streuung-messen.js. */
+   Inhalt ragt nicht über ihn hinaus (scrollWidth <= clientWidth). */
 const { test, expect } = require('@playwright/test');
 const { oeffneApp, depotAnlegen, ANLEGE_WEG } = require('./helpers');
 

@@ -52,3 +52,18 @@ body:
       description: Where the correspondence comes from (a published mapping, the standard's documentation, your own analysis).
     validations:
       required: true
+  - type: checkboxes
+    id: naming
+    attributes:
+      label: Naming
+      description: More in the [privacy policy](https://vivodepot.de/datenschutz.html).
+      options:
+        - label: "(optional) I consent to Vivodepot GmbH publishing my name, if given my ORCID iD, and the date of my consent: with the contribution, in the list of contributors, in the field register, in the public repository, in the notes on a new version and, for translations, in the language file. Withdrawal at any time by email to register@vivodepot.de: removal of the name without undue delay from the field register, the list of contributors and all versions published afterwards."
+  - type: input
+    id: name-shown
+    attributes:
+      label: Name to be shown
+  - type: input
+    id: orcid
+    attributes:
+      label: ORCID (optional)

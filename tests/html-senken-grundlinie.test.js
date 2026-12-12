@@ -47,15 +47,23 @@ function ohneProbe(eintraege) { return eintraege.filter((e) => !(Array.isArray(e
 function probenFehlen(eintraege, repo) {
   return eintraege.flatMap((e) => (e.probe || []).filter((p) => !/^tests\/.+\.(test|spec)\.js$/.test(p) || !fs.existsSync(path.join(repo, p))).map((p) => e.funktion + ': ' + p));
 }
+/* Deckel exakt (08.12.2026 aus dem Deckel-Register in diese Probe übernommen): darüber ist Luft, darunter eine Anhebung. */
+const deckelUrteil = (bestand, deckel) => (bestand === deckel ? null : bestand < deckel ? 'Luft' : 'über dem Deckel');
 test('[HTML-Senken·Probe] der Deckel der Senken ohne Probe ist genau ihre Zahl, jede genannte Probe gibt es', () => {
   const gl = G.lesen(REPO);
   const deckel = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'html-senken-grundlinie.json'), 'utf8')).ohneProbeDeckel;
   assert.ok(Number.isInteger(deckel), 'Vorbedingung: ohneProbeDeckel steht in der Grundlinie');
-  assert.equal(ohneProbe(gl.eintraege).length, deckel, 'Senken ohne Probe: Deckel und Bestand weichen ab (sinkt der Bestand, den Deckel im selben Commit senken)');
+  assert.equal(deckelUrteil(ohneProbe(gl.eintraege).length, deckel), null, 'Senken ohne Probe: Deckel und Bestand weichen ab (sinkt der Bestand, den Deckel im selben Commit senken)');
   assert.deepEqual(probenFehlen(gl.eintraege, REPO), [], 'genannte Probe fehlt');
 });
 test('[HTML-Senken·Probe·Rot-Beweis] eine Senke mehr ohne Probe und eine Probe, die es nicht gibt, fallen auf', () => {
   const e = [{ funktion: 'a', probe: ['tests/html-senken-grundlinie.test.js'] }, { funktion: 'b' }, { funktion: 'c', probe: ['tests/gibt-es-nicht.test.js'] }];
   assert.equal(ohneProbe(e).length, 1);
   assert.deepEqual(probenFehlen(e, REPO), ['c: tests/gibt-es-nicht.test.js']);
+});
+test('[HTML-Senken·Deckel·Rot-Beweis] ein Deckel über oder unter der Zahl der Senken ohne Probe fällt, der echte nicht', () => {
+  const zahl = ohneProbe(G.lesen(REPO).eintraege).length;
+  assert.equal(deckelUrteil(zahl, zahl), null);
+  assert.equal(deckelUrteil(zahl, zahl + 1), 'Luft');
+  assert.equal(deckelUrteil(zahl + 1, zahl), 'über dem Deckel');
 });

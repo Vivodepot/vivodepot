@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Ein Personen-Wähler für alle Personenfelder (30.10.2026, Befund UX-PERSONENWAEHLER-DREIFACH, HOCH)
    Usability-Durchlauf v963: Hausarzt, Notfallkontakte und „Personen, die etwas sehen dürfen“ wählten Personen je anders. In den
    Notfallkontakten schlug das Feld nichts vor; Enter auf „Sabine“ legte eine zweite Person „Sabine“ ohne Telefon an, „Sabine

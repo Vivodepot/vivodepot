@@ -142,6 +142,9 @@ function baueModul() {
   const { TEXTSATZ_DE_PRO_BEREICH } = require(path.join(__dirname, 'textsatz-de-pro-bereich-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
   const { TEXTSATZ_DE_PRO_FELDER } = require(path.join(__dirname, 'textsatz-de-pro-felder-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
   Object.assign(texte, TEXTSATZ_DE_PRO_BEREICH, TEXTSATZ_DE_PRO_FELDER);
+  // Die Pro-Dokumente: je Modul ein Template, deutsch; seine Texte werden die deutschen Schlüssel unter `dok:<id>…` (05.12.2026).
+  const { TEXTSATZ_EN_PRO_DOK } = require(path.join(__dirname, 'textsatz-en-pro-dok-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
+  Object.assign(texte, require('./lib/logikmodul-textsatz.js').deutscheTexteZu(TEXTSATZ_EN_PRO_DOK, path.join(__dirname, 'templates')));   // zuschnitt-privat: liest die Pro-Templates, die drinnen bleiben
   // Namen der Codelisten-Einträge (U2-ADR-480, Befund WAEHRUNG-FEST-EUR): im Gerüst steht nur der Code.
   const { TEXTSATZ_DE_CODELISTEN } = require(path.join(__dirname, 'textsatz-codelisten-daten.js'));
   Object.assign(texte, TEXTSATZ_DE_CODELISTEN);

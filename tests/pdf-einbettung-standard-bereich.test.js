@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════
    Einbettung im Standard (30.11.2026: „Einbettseite nur mit dem Registry-Standardformat je Bereich; die Einbettung folgt
    derselben Freigabe wie die Datei-Ausgabe des Wegs“).

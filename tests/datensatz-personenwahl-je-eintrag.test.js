@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Die Wahl einer Person aus einem eingelesenen Dokument gilt JE EINTRAG, nie je Name (30.11.2026). Trägt ein Dokument zwei gleichnamige
    Personen (zwei Menschen „Anna Schmidt“ mit verschiedenen Angaben), bekommt jede ihren eigenen Eintrag in personenOffen mit eigenem
    Schlüssel; die Wahl für die eine gilt nicht für die andere, und „Neu anlegen“ legt zwei Personen an, je mit ihren Angaben. Hinge die

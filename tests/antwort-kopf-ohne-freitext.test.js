@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* antwort-kopf-ohne-freitext.test.js — im lesbaren Kopf einer Antwort-JWE steht kein Wert aus der Anfrage (U2-ADR-520 Nr. 3, 04.11.2026)
    ────────────────────────────────────────────────────────────────────────────
    Befund VORGANG-IM-KOPF: das Aktenzeichen der Stelle (`vorgang`, Freitext) stand lesbar im JWE-Kopf und in `apv`. Jetzt trägt der

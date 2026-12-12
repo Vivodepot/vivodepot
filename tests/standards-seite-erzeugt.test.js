@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ═══════════════════════════════════════════════════════════
    Probe: die Seite „Standards und Vereinbarungen“ kommt aus dem Standards-Register (16.11.2026)
    ───────────────────────────────────────────────────────────

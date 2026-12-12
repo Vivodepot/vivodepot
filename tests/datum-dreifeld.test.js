@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Datum in drei Feldern (Zielbild S4, Abnahme der Gestaltungsleitung zum Design-Zug v979, Nr. 5).
    Jede Datumseingabe aus feldInputHTML steht als Tag, Monat und Jahr in drei schmalen Zahlenfeldern mit eigener Beschriftung;
    der Wert, den Speicherweg, Wizard und Plausibilität lesen, bleibt EIN verstecktes Feld mit data-edit und ISO-Wert.

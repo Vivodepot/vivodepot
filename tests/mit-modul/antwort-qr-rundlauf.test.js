@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Die Antwort als QR-Serie (U2-ADR-449, Nachtrag 16.11.2026). Der Kern packt die JWE in die Serie „VDQR|gid|i/n|…“ und zeichnet
    jeden Teil mit qrcode-generator 1.4.4 als GIF; jsQR (devDependency, exakt 1.4.0, nur Tests) liest jedes Bild zurück; die Lese-App
    nimmt die Teile über verarbeiteQrText in gemischter Reihenfolge auf. Erwartet: der zusammengesetzte Text ist byte-gleich der

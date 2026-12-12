@@ -8,7 +8,7 @@
    fanden beide in vier bis fünf Minuten (gemessen an den roten Ständen beider Züge).
 
    WAS GEWÄHLT WIRD: jede Probe in tests/ und tests/mit-modul/, die
-     · eine Grundlinie, eine Ausnahmeliste oder das Deckel-Register liest (MUSTER[0]), oder
+     · eine Grundlinie oder eine Ausnahmeliste liest (MUSTER[0]), oder
      · eine feste Zahl über eine Länge prüft, `….length, N)` mit N ≥ 10 (MUSTER[1]), oder
      · sich mit der Zeile `deckel-vorlauf: zählt` selbst meldet (MUSTER[2]) — für Proben, die einen Abgleich ohne Grundlinie
        fahren (03.11.2026: neue Kernfelder gegen die Nativ-A/B-Listen), oder
@@ -27,7 +27,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const MUSTER = Object.freeze([/grundlinie[a-z-]*\.json|-ausnahmen\.json|deckel-register/, /\.length, *[0-9]{2,}\)/, /deckel-vorlauf: zählt/]);
+const MUSTER = Object.freeze([/grundlinie[a-z-]*\.json|-ausnahmen\.json/, /\.length, *[0-9]{2,}\)/, /deckel-vorlauf: zählt/]);
 // Beide Bedingungen zusammen: der Name allein wählt auch Proben über fremde Dateien, das Lesen des Kerns allein gut tausend Dateien.
 const KLASSE_IM_TESTNAMEN = /test\(\s*['"`][^'"`]*(Klasse|Wächter|Waechter|Deckung|DIE MESSUNG)/;
 const istKlassenwaechterUeberKern = (text) => text.includes('vivodepot.html') && KLASSE_IM_TESTNAMEN.test(text);

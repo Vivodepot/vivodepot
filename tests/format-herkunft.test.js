@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ════════════════════════════════════════════════════════════════════════
    U2-ADR-465 Nachtrag (W6b, 05.11.2026) — „Was diese Datei enthält“: die Herkunft jedes geschriebenen Werts
    ────────────────────────────────────────────────────────────────────────

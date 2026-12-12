@@ -33,6 +33,8 @@ const EINGABEN = Object.freeze({
   'aa-stelle-schluessel': 'Schlüsseldatei der Stelle zum Signieren der Anfrage (Assistent)',
   'aa-stelle-zertifikat': 'Zertifikat der Stelle (kompakter JWS) zur Anfrage (Assistent)',
   'an-schluessel': 'Empfangs-Schlüsseldatei (.vdkey) einer Anfrage, zum Öffnen der Antworten',
+  'tu-quelle': 'Textsatz-Modul (JSON) als Ausgangstext einer Übersetzung; gelesen werden nur die Texte, kein Fach, nichts angemeldet',
+  'tu-laden': 'Zwischenstand (JSON) oder XLIFF einer laufenden Übersetzung; Texte nur zu Kennungen der Quelle',
 });
 /* Die Modul-Fächer eines Depots (MODUL_SLOTS der Lese-App, EINLASS_REGISTER des Kerns) und die Register-Listen selbst. */
 const FAECHER = Object.freeze(['textsatzModule', 'rechtsraumModule', 'institutionsArten', 'formatModule', 'bereichsModule',

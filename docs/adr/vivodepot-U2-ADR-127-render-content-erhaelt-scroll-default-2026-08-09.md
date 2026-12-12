@@ -75,7 +75,9 @@ weit unten, statt dass die Sicht zu ihm sprang. Auf den Sprung-Pfad umgestellt.
   (`tools/w-scroll-erhalt-pruefen.js`, Bauart wie `W-tote-strings`) meldet neue
   `renderContent(true)`-Aufrufe, die in der Grundlinie nicht als Navigation bekannt sind
   — die 16 bekannten Stellen bleiben grün, ein SIEBZEHNTER Aufruf mit `true` an einer
-  unbekannten Stelle wird rot und verlangt eine bewusste Einordnung.
+  unbekannten Stelle wird rot und verlangt eine bewusste Einordnung. (Nachtrag 08.12.2026: der Wächter
+  und seine Grundlinie sind mit dem Abbau der Ordnungslisten entfallen; den Default hält die Probe im
+  Konformitätsblock.)
 - Der Wizard-Sonderfall bleibt bestehen und ist nicht Teil dieser Entscheidung — er hatte
   bereits vor N5 sein eigenes, korrektes Verhalten (Muster B, Bug 2, iOS-Gerätetest
   05.07.2026).

@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Der Integratoren-Leitfaden (EN: docs/INTEGRATION.md + DATA-MODEL.md + REQUESTS-AND-RESPONSES.md, DE: docs/integrieren.md)
    behauptet Pfade, Befehle, Kernstellen und Feldkennungen. Diese Probe hält jede Behauptung gegen das Repo:
      · jeder relative Link und jeder genannte Repo-Pfad existiert;

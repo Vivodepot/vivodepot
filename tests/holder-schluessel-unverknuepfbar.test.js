@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Kein gleichbleibender Holder-Schlüssel über Stellen hinweg (Nachtrag U2-ADR-457 und U2-ADR-501, 02.11.2026).
    Schutzziel: Datenschutz durch Technikgestaltung (Art. 25 DSGVO), Gewährleistungsziel Nichtverkettung (SDM V3.1, C1.5). Aus den kryptographischen Teilen zweier
    Ausgaben an verschiedene Stellen folgt nicht, dass sie von derselben Person stammen.

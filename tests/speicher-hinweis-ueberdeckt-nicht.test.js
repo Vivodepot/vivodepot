@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* C16 der Gestaltungsleitung (Mängelliste v998, 31.10.2026): Der Satz „Dieses Gerät kann den internen Speicher jederzeit freiräumen …“ stand als
    dunkle Meldung über dem Inhalt (Fußzeile, Formular). Nach Bedienmuster 27 (Speicherstatus) gehört der Status in den Kopf, nach Muster 33
    (Kurze Bestätigung) ist eine Meldung kurz: etwa drei Sekunden, ein Satz, ohne Knopf. Jetzt gilt:

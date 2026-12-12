@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ════════════════════════════════════════════════════════════════════════
    Test — Namensfeld im Kind-Inline-Editor zu schmal (Nachbesserung 16.07.2026)
    ────────────────────────────────────────────────────────────────────────

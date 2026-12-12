@@ -173,7 +173,24 @@ for (const [name, laden] of TRAEGER_V) {
     const echt = await pruef(v(), doppel({ vc: alt }).text);
     assert.equal(echt.gueltig, false); assert.equal(echt.abgelaufen, true);
     const falsch = await pruef(v(), doppel({ vc: alt, pqKippen: true }).text);
-    assert.equal(falsch.gueltig, false); assert.equal(falsch.abgelaufen, false); assert.equal(falsch.grund, 'doppel-mldsa-ungueltig');
+    assert.equal(falsch.gueltig, false); assert.equal(falsch.abgelaufen, false); assert.equal(falsch.vorGueltigkeit, false);
+  });
+
+  test('[Doppel·' + name + '·Ablauf·beide Gründe] klassisch abgelaufen + ML-DSA ungültig: beide Gründe sichtbar, „abgelaufen“ zählt nicht als echt', async () => {
+    const falsch = await pruef(v(), doppel({ vc: vc({ expirationDate: '2026-12-04T00:00:00Z' }), pqKippen: true }).text);
+    assert.equal(falsch.gueltig, false);
+    assert.equal(falsch.gruende.length, 2, JSON.stringify(falsch.gruende));
+    assert.equal(falsch.gruende[0], 'doppel-mldsa-ungueltig');
+    assert.match(falsch.gruende[1], /^JWS: abgelaufen \(2026-12-04/);
+    assert.match(falsch.grund, /^doppel-mldsa-ungueltig,JWS: abgelaufen \(2026-12-04/);
+    assert.equal(falsch.klassischAbgelaufen, true);
+    assert.equal(falsch.abgelaufen, false, 'die Wege für echte, abgelaufene Zertifikate sehen kein „abgelaufen“');
+    const spaet = await pruef(v(), doppel({ vc: vc({ validFrom: '2099-01-01T00:00:00Z' }), pqKippen: true }).text);
+    assert.match(spaet.grund, /^doppel-mldsa-ungueltig,JWS: noch nicht gültig/);
+    assert.equal(spaet.klassischVorGueltigkeit, true); assert.equal(spaet.vorGueltigkeit, false);
+    const nurPq = await pruef(v(), doppel({ pqKippen: true }).text);
+    assert.equal(nurPq.grund, 'doppel-mldsa-ungueltig', 'gilt die klassische Hälfte, bleibt der Grund wie bisher');
+    assert.equal(JSON.stringify(nurPq.gruende), '["doppel-mldsa-ungueltig"]');   // Array aus dem vm-Kontext der Träger
   });
 
   test('[Doppel·' + name + '·Bestand] ein v2-Zertifikat in Kompaktform gilt weiter, solange v2 gilt', async () => {

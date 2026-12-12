@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* erscheinungsbild-dummy.test.js — Profil „Dummy“ (U-G, 15.11.2026)
    Das Profil entsteht allein über das Erscheinungsbild-Modul (Tokens + stil, ohne layout): Quelle und stil-Teil stehen in
    PROFIL_DUMMY des Bauwerkzeugs tools/erscheinungsbild-modul.js. Die Probe hält: das eingecheckte Modul ist genau der Bau aus der Quelle,

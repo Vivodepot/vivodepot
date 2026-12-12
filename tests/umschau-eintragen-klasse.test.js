@@ -1,35 +1,15 @@
 'use strict';
 /* umschau-eintragen-klasse.test.js — keine Eintrage-Stelle schweigt in der Umschau (06.10.2026)
-   Hält tools/umschau-schreibrecht-pruefen.js: der Kern entspricht der Grundlinie, und eine neue Funktion, die über
-   Schreibrecht entscheidet, ohne an die Umschau zu denken, ist rot. Dazu am Modul-Text des Kerns: der Feldwert wird in
-   der Umschau eine Schaltfläche zu „Depot anlegen“, und der Delegat führt in umschauEinrichten. */
+   Am Modul-Text des Kerns: der Feldwert wird in der Umschau eine Schaltfläche zu „Depot anlegen“, und der Delegat führt
+   in umschauEinrichten. Das Verhalten im Browser hält tests/e2e/umschau-eintragen-fuehrt-zum-einrichten.spec.js.
+   (Der Grundlinien-Wächter über Modus.darfBearbeiten() entfiel am 08.12.2026 mit dem Abbau der Ordnungslisten.) */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const W = require('../tools/umschau-schreibrecht-pruefen.js');
 
 const REPO = path.join(__dirname, '..');
 const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const GL = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'umschau-schreibrecht-grundlinie.json'), 'utf8'));
-
-test('[Umschau·Klasse] der Kern entspricht der Grundlinie genau', () => {
-  assert.deepEqual(W.abgleichen(W.messen(KERN), GL), []);
-});
-
-test('[Umschau·Klasse·Rot-Beweis] eine neue Eintrage-Stelle ohne Umschau-Zweig ist rot, mit Zweig nicht', () => {
-  const ohne = KERN.replace('</body>', '<script>\nfunction probeEintragKnopf() {\n  return Modus.darfBearbeiten() ? \'<button>x</button>\' : \'\';\n}\n</script>\n</body>');
-  assert.ok(W.abgleichen(W.messen(ohne), GL).includes('neu: probeEintragKnopf liest Modus.darfBearbeiten() ohne imVorschau()-Zweig'));
-  const mit = KERN.replace('</body>', '<script>\nfunction probeEintragKnopf() {\n  return (Modus.darfBearbeiten() || imVorschau()) ? \'<button>x</button>\' : \'\';\n}\n</script>\n</body>');
-  assert.deepEqual(W.abgleichen(W.messen(mit), GL), []);
-});
-
-test('[Umschau·Klasse·Rot-Beweis] ein Eintrag, der nicht mehr zutrifft, steht als Luft da; ein Eintrag ohne Grund ist rot', () => {
-  const gl = JSON.parse(JSON.stringify(GL)); gl.funktionen.push({ name: 'gibtEsNicht', grund: 'Probe für die Luft-Meldung' });
-  assert.ok(W.abgleichen(W.messen(KERN), gl).some((f) => f.startsWith('Luft: gibtEsNicht')));
-  const ohneGrund = JSON.parse(JSON.stringify(GL)); ohneGrund.funktionen[0].grund = '';
-  assert.ok(W.abgleichen(W.messen(KERN), ohneGrund).some((f) => f.startsWith('ohne Grund:')));
-});
 
 test('[Umschau] der Feldwert ist in der Umschau eine Schaltfläche, der Delegat führt zu umschauEinrichten', () => {
   // Im erfundenen Beispiel nicht: es ist schreibgeschützt, der eine Weg ist der Hauptknopf im Streifen (tests/umsehen-beispiel-gefuellt.test.js).

@@ -21,15 +21,30 @@
            fassungen-erstes     genau ein neues erstes Element der Liste „fassungen“, mit der Fassung F
            changelog            genau ein Abschnitt „## [v1.0.<n>] – …“ für F, direkt vor der bisher obersten Fassungsüberschrift
            neu (neuErlaubt)     eine neue Datei, deren Name die Nummer von F trägt
-     c · berührt der Diff eine Datei, die Erzeuger lesen (`erzeugerLesen`), dann sind die ausgelieferten Produktdateien
-         (DATEISATZ) an P und S dieselben Blobs, und jeder Befehl in `erzeugerPruefen` endet an S mit 0;
+           oeffentlich-register genau eine neue Zeile am Ende von „staende“, alle alten gleich, Fassung „v1.0.<n>“ = F
+           verbraucht-setzen    nur „verbrauchtIn: null“ wird „v1.0.<n>“ von F; kein Eintrag dazu oder weg, kein anderes Feld
+           hash-folgt           (Umbau E1, 08.12.2026) nur fest gelistete Paare Testdatei → Stand-Datei (`hashFolgt`): genau eine
+                                Zeile anders, darin genau ein sha256-Literal X → Y, X = sha256(Stand-Datei an P), Y = an S
+     F, zweite Art (Nachtrag öffentlicher Stand, Umbau E1): statt einer neuen Registerzeile genau eine neue Zeile in
+         `oeffentlichRegister`. F steht dort als „v1.0.<n>“, steht an P schon im Register (frühere Auslieferung) und noch nicht im
+         öffentlichen Register, ihre `quelle` ist Vorfahr von S. Beide Register in einem Commit: kein Stand-Commit. Tag, Tag-Objekt
+         und Baum der öffentlichen Seite prüft das Quell-Tag-Gate des Push-Tors vor jeder Übernahme.
+     Leser (`leserJePfad`): berührt der Diff eine Stand-Datei mit Lesern, laufen diese Proben mit; eine geänderte Testdatei unter
+         hash-folgt läuft selbst mit.
+     c · die ausgelieferten Produktdateien (DATEISATZ) sind an P und S dieselben Blobs (seit Umbau E1 immer gemessen); berührt
+         der Diff eine Datei, die Erzeuger lesen (`erzeugerLesen`), endet zudem jeder Befehl in `erzeugerPruefen` an S mit 0;
      d · (öffentlicher Probelauf) der Push des Stand-Commits hat einen Übernahme-Beleg der Art stand-commit vom selben P
          geschrieben (also liefen dort die Prüfbefehle und Leser-Proben), a–b gelten, und der Zuschnitt-Baum von S weicht von dem
-         von P nur in Pfaden aus a ab.
+         von P nur in Pfaden aus a ab. Eine Testdatei unter hash-folgt, die im Zuschnitt abweicht, zählt dabei nur, wenn der
+         Push-Beleg sie unter `zuschnittProben` als auf dem öffentlichen Zuschnitt gefahren nennt (Lauf-Seite: Prüfregeln B2);
+         sonst kein übernommener Probelauf.
    Verletzt eine davon, bleibt es beim Volllauf bzw. beim eigenen Probelauf wie bisher. Ein übernommener Beleg trägt seine Herkunft.
    Probe und Rot-Beweise je Bedingung liegen bei den internen Proben des Push-Tors.
    ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 const path = require('node:path');
+const crypto = require('node:crypto');
+const { execFileSync } = require('node:child_process');
+const { ohneGitUmgebung } = require('./ohne-git-umgebung.js');
 
 const zeilenVon = (t) => String(t).split('\n').map((z) => z.trim()).filter(Boolean);
 const FASSUNG = /^v[0-9]{3,}$/;
@@ -136,6 +151,42 @@ const REGELN = {
     if (e.block.slice(1).some((z) => /^## /.test(z))) return 'mehr als ein neuer Abschnitt';
     return e.block[e.block.length - 1] === '' ? null : 'der Abschnitt endet nicht mit einer Leerzeile';
   },
+  'oeffentlich-register': (a, n, F) => {
+    const r = fassungAusOeffentlich(a, n);
+    return r.F === F ? null : (r.grund || 'die neue Zeile ist nicht ' + F);
+  },
+  'verbraucht-setzen': (a, n, F) => {
+    const A = JSON.parse(a); const N = JSON.parse(n);
+    if (!gleich(Object.keys(A).sort(), Object.keys(N).sort())) return 'Schlüssel geändert';
+    for (const k of Object.keys(A)) if (k !== 'eintraege' && !gleich(A[k], N[k])) return k + ' geändert';
+    if (!Array.isArray(A.eintraege) || !Array.isArray(N.eintraege) || A.eintraege.length !== N.eintraege.length) return 'ein Eintrag dazu oder weg';
+    const soll = 'v1.0.' + nummer(F);
+    for (let i = 0; i < A.eintraege.length; i++) {
+      const x = A.eintraege[i]; const y = N.eintraege[i];
+      if (!x || !y || typeof x !== 'object' || typeof y !== 'object' || !gleich(Object.keys(x).sort(), Object.keys(y).sort())) return 'Eintrag ' + i + ' anders gebaut';
+      for (const k of Object.keys(x)) {
+        if (gleich(x[k], y[k])) continue;
+        if (k !== 'verbrauchtIn') return 'Eintrag ' + i + ': ' + k + ' geändert';
+        if (x[k] !== null) return 'Eintrag ' + i + ': verbrauchtIn war schon gesetzt';
+        if (y[k] !== soll) return 'Eintrag ' + i + ': verbrauchtIn ist nicht ' + soll;
+      }
+    }
+    return null;
+  },
+  'hash-folgt': (a, n, F, ctx) => {
+    const quelle = ctx && ctx.block && ctx.block.hashFolgt && ctx.block.hashFolgt[ctx.d];
+    if (!quelle || !inListe(quelle, ctx.block.pfade)) return 'kein gelistetes Paar Testdatei → Stand-Datei';
+    const X = ctx.sha256(ctx.von, quelle); const Y = ctx.sha256(ctx.kopf, quelle);
+    if (!X || !Y || X === Y) return 'die Stand-Datei ' + quelle + ' ist unverändert oder nicht lesbar';
+    const A = zeilen(a); const N = zeilen(n);
+    if (A.length !== N.length) return 'Zeilen dazu oder weg';
+    const anders = A.map((z, i) => i).filter((i) => A[i] !== N[i]);
+    if (anders.length !== 1) return anders.length + ' Zeilen geändert';
+    const alt = A[anders[0]]; const neu = N[anders[0]];
+    const literale = (z) => z.match(/[0-9a-f]{64}/g) || [];
+    if (literale(alt).filter((h) => h === X).length !== 1 || literale(alt).filter((h) => h === Y).length) return 'das alte Literal ist nicht genau einmal sha256 der Stand-Datei an P';
+    return alt.replace(X, Y) === neu ? null : 'die Zeile ändert mehr als das Literal ' + X.slice(0, 8) + ' → ' + Y.slice(0, 8);
+  },
 };
 
 /* F aus dem Register: nur Zeilen am Ende dazu, alle mit derselben Fassung. → { F } oder { grund }. */
@@ -146,6 +197,33 @@ function fassungAusRegister(a, n) {
   if (!neu.length) return { grund: 'kein neuer Registereintrag' };
   if (Fs.length !== 1 || !FASSUNG.test(Fs[0] || '')) return { grund: 'neue Registerzeilen nennen ' + Fs.length + ' Fassungen (' + Fs.join(', ') + ')' };
   return nurAngehaengtWert(A, N, Fs[0]) ? { F: Fs[0] } : { grund: 'das Register ist nicht nur am Ende ergänzt' };
+}
+
+/* F, zweite Art: genau eine neue Zeile am Ende von „staende“, alle alten und alle übrigen Schlüssel gleich, Fassung „v1.0.<n>“.
+   → { F, zeile } oder { grund }. */
+function fassungAusOeffentlich(a, n) {
+  const A = JSON.parse(a); const N = JSON.parse(n);
+  if (!gleich(Object.keys(A).sort(), Object.keys(N).sort())) return { grund: 'Schlüssel des öffentlichen Registers geändert' };
+  for (const k of Object.keys(A)) if (k !== 'staende' && !gleich(A[k], N[k])) return { grund: k + ' im öffentlichen Register geändert' };
+  if (!Array.isArray(A.staende) || !Array.isArray(N.staende) || N.staende.length !== A.staende.length + 1) return { grund: 'nicht genau eine neue Zeile im öffentlichen Register' };
+  for (let i = 0; i < A.staende.length; i++) if (!gleich(A.staende[i], N.staende[i])) return { grund: 'eine alte Zeile des öffentlichen Registers ist geändert' };
+  const z = N.staende[N.staende.length - 1];
+  const m = /^v1\.0\.([0-9]{3,})$/.exec((z && z.fassung) || '');
+  if (!m) return { grund: 'die neue Zeile nennt keine Fassung v1.0.<n>' };
+  const F = 'v' + m[1];
+  if (A.staende.some((x) => x && x.fassung === z.fassung)) return { grund: F + ' steht schon im öffentlichen Register' };
+  return { F, zeile: z };
+}
+
+/* sha256 der Datei an rev, als Bytes (git show kürzt das letzte Zeilenende). */
+function sha256Von(g) {
+  let wurzel = null;
+  return (rev, d) => {
+    try {
+      if (wurzel === null) wurzel = g(['rev-parse', '--show-toplevel']);
+      return crypto.createHash('sha256').update(execFileSync('git', ['-C', wurzel, 'cat-file', 'blob', rev + ':' + d], { maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], env: ohneGitUmgebung() })).digest('hex');
+    } catch (_) { return null; }
+  };
 }
 
 /* c: dieselben Blobs für jede ausgelieferte Produktdatei an P und S. */
@@ -166,9 +244,28 @@ function standPlan({ g, von, kopf, dateien, block, ausfuehren, dateisatz }) {
   const fremd = dateien.filter((d) => !erlaubtFuer(block)(d));
   if (fremd.length) return { ok: false, grund: 'a: nicht unter den Stand-Pfaden: ' + fremd.slice(0, 5).join(', ') };
   const text = (rev, d) => { try { return g(['show', rev + ':' + d]); } catch (_) { return null; } };   // null = gibt es dort nicht
-  if (!dateien.includes(block.register)) return { ok: false, grund: 'F: kein neuer Registereintrag' };
+  const regNeu = dateien.includes(block.register);
+  const oe = block.oeffentlichRegister;
+  const oeNeu = !!oe && dateien.includes(oe);
+  if (regNeu && oeNeu) return { ok: false, grund: 'F: neue Zeilen im Register und im öffentlichen Register — zwei Arten in einem Commit' };
+  if (!regNeu && !oeNeu) return { ok: false, grund: 'F: kein neuer Registereintrag' };
   let F;
-  try { const r = fassungAusRegister(text(von, block.register), text(kopf, block.register)); if (!r.F) return { ok: false, grund: 'F: ' + r.grund }; F = r.F; } catch (e) { return { ok: false, grund: 'F: Register nicht lesbar' }; }
+  if (regNeu) {
+    try { const r = fassungAusRegister(text(von, block.register), text(kopf, block.register)); if (!r.F) return { ok: false, grund: 'F: ' + r.grund }; F = r.F; } catch (e) { return { ok: false, grund: 'F: Register nicht lesbar' }; }
+  } else {
+    let r;
+    try { r = fassungAusOeffentlich(text(von, oe), text(kopf, oe)); } catch (e) { return { ok: false, grund: 'F: öffentliches Register nicht lesbar' }; }
+    if (!r.F) return { ok: false, grund: 'F: ' + r.grund };
+    F = r.F;
+    let frueher = false;
+    try { frueher = (JSON.parse(text(von, block.register)).zeilen || []).some((z) => z && z.fassung === F); } catch (_) { frueher = false; }
+    if (!frueher) return { ok: false, grund: 'F: ' + F + ' steht an ' + von.slice(0, 9) + ' nicht im Register (keine frühere Auslieferung)' };
+    const q = String((r.zeile && r.zeile.quelle) || '');
+    let vorfahr = false;
+    if (/^[0-9a-f]{40}$/.test(q)) { try { g(['merge-base', '--is-ancestor', q, kopf]); vorfahr = true; } catch (_) { vorfahr = false; } }
+    if (!vorfahr) return { ok: false, grund: 'F: quelle ' + q.slice(0, 9) + ' der neuen Zeile ist kein Vorfahr von ' + kopf.slice(0, 9) };
+  }
+  const ctx = { block, von, kopf, sha256: sha256Von(g) };
   for (const d of dateien) {
     const a = text(von, d); const n = text(kopf, d);
     if (n === null) return { ok: false, grund: 'b: ' + d + ' gelöscht' };
@@ -181,18 +278,23 @@ function standPlan({ g, von, kopf, dateien, block, ausfuehren, dateisatz }) {
     const regel = REGELN[(block.regeln || {})[d]];
     if (!regel) return { ok: false, grund: 'b: ' + d + ' ohne feste Einfügestelle' };
     let grund;
-    try { grund = regel(a, n, F); } catch (e) { grund = 'nicht lesbar'; }
+    try { grund = regel(a, n, F, { ...ctx, d }); } catch (e) { grund = 'nicht lesbar'; }
     if (grund) return { ok: false, grund: 'b: ' + d + ': ' + grund };
   }
+  // c: der Dateisatz wird immer gemessen (Umbau E1, 08.12.2026: kostet nichts); die Erzeuger-Prüfbefehle nur, wenn ein Erzeuger liest.
+  // Ohne Dateisatz wäre c leer und damit grün: ein fehlender oder leerer Dateisatz ist rot (Gegenlesung E1, 08.12.2026).
+  if (!Array.isArray(dateisatz) || dateisatz.length === 0) return { ok: false, grund: 'c: kein Dateisatz übergeben' };
+  const s = dateisatzGleich(g, von, kopf, dateisatz);
+  if (!s.ok) return { ok: false, grund: 'c: ' + s.grund };
   if (dateien.some((d) => inListe(d, block.erzeugerLesen))) {
-    const s = dateisatzGleich(g, von, kopf, dateisatz);
-    if (!s.ok) return { ok: false, grund: 'c: ' + s.grund };
     for (const argv of ausfuehren ? block.erzeugerPruefen || [] : []) {
       const rc = ausfuehren(argv);
       if (rc !== 0) return { ok: false, grund: 'c: ' + argv.join(' ') + ' endet mit ' + rc };
     }
   }
-  return { ok: true, fassung: F, pfade: dateien, proben: [...(block.leserProben || [])] };
+  const hf = Object.keys(block.hashFolgt || {});
+  const leser = dateien.flatMap((d) => ((block.leserJePfad || {})[d] || []));
+  return { ok: true, fassung: F, pfade: dateien, proben: [...new Set([...(block.leserProben || []), ...dateien.filter((d) => hf.includes(d)), ...leser])].sort() };
 }
 
 /* d: weicht der Zuschnitt-Baum von S von dem von P nur in erlaubten Pfaden ab? */
@@ -225,6 +327,9 @@ function probelaufVomVorgaenger({ g, stand, block, dateisatz, belegFuer, gilt, z
       if (!baumS) return { grund: 'der Zuschnitt aus ' + stand.slice(0, 9) + ' ließ sich nicht berechnen' };
       const d = zuschnittNurErlaubt(g, baumP, baumS, erlaubtFuer(block));
       if (!d.ok) return { grund: d.grund };
+      const geprueft = Array.isArray(pb.zuschnittProben) ? pb.zuschnittProben : [];
+      const offen = d.namen.filter((n) => Object.keys(block.hashFolgt || {}).includes(n) && !geprueft.includes(n));
+      if (offen.length) return { grund: 'd: geänderte Probe im Zuschnitt, nicht auf dem öffentlichen Zuschnitt gefahren: ' + offen.join(', ') };
       return { beleg: belegUebernehmen(beleg, { baumKopf: baumS, vonStand: p, vonBaum: baumP }), von: p };
     }
     c = p;
@@ -237,4 +342,4 @@ function belegUebernehmen(beleg, { baumKopf, vonStand, vonBaum }) {
   return { ...beleg, baum: baumKopf, uebernommenVon: { stand: vonStand, baum: vonBaum } };
 }
 
-module.exports = { passt, inListe, erlaubtFuer, fassungen, nurAngehaengtWert, einfuegung, einsortiertWert, REGELN, fassungAusRegister, dateisatzGleich, standPlan, zuschnittNurErlaubt, probelaufVomVorgaenger, belegUebernehmen };
+module.exports = { passt, inListe, erlaubtFuer, fassungen, nurAngehaengtWert, einfuegung, einsortiertWert, REGELN, fassungAusRegister, fassungAusOeffentlich, sha256Von, dateisatzGleich, standPlan, zuschnittNurErlaubt, probelaufVomVorgaenger, belegUebernehmen };

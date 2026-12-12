@@ -51,9 +51,10 @@ function baueModul() {
   const { TEXTSATZ_EN_PRO_BEREICH } = require(path.join(__dirname, 'textsatz-en-pro-bereich-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
   const { TEXTSATZ_EN_PRO_FELDER } = require(path.join(__dirname, 'textsatz-en-pro-felder-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
   const { TEXTSATZ_EN_CODELISTEN } = require(path.join(__dirname, 'textsatz-codelisten-daten.js'));
+  const { TEXTSATZ_EN_PRO_DOK } = require(path.join(__dirname, 'textsatz-en-pro-dok-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
 
   const quellen = { sektorTexte: TEXTSATZ_EN_TEXTE, optionswerte: TEXTSATZ_EN_OPTIONSWERTE, vollabdeckung: TEXTSATZ_EN_VOLLABDECKUNG,
-    proBereich: TEXTSATZ_EN_PRO_BEREICH, proFelder: TEXTSATZ_EN_PRO_FELDER, codelisten: TEXTSATZ_EN_CODELISTEN };
+    proBereich: TEXTSATZ_EN_PRO_BEREICH, proFelder: TEXTSATZ_EN_PRO_FELDER, codelisten: TEXTSATZ_EN_CODELISTEN, proDok: TEXTSATZ_EN_PRO_DOK };
   const gesehen = new Map();
   for (const [name, obj] of Object.entries(quellen)) {
     for (const k of Object.keys(obj)) {
@@ -95,7 +96,7 @@ function baueModul() {
     }
   }
 
-  const texte = Object.assign({}, TEXTSATZ_EN_TEXTE, TEXTSATZ_EN_OPTIONSWERTE, TEXTSATZ_EN_VOLLABDECKUNG, TEXTSATZ_EN_PRO_BEREICH, TEXTSATZ_EN_PRO_FELDER, TEXTSATZ_EN_CODELISTEN, amtlicherWortlautDe);
+  const texte = Object.assign({}, TEXTSATZ_EN_TEXTE, TEXTSATZ_EN_OPTIONSWERTE, TEXTSATZ_EN_VOLLABDECKUNG, TEXTSATZ_EN_PRO_BEREICH, TEXTSATZ_EN_PRO_FELDER, TEXTSATZ_EN_CODELISTEN, TEXTSATZ_EN_PRO_DOK, amtlicherWortlautDe);
   // U2-ADR-440: die Festlegungen der Patientenverfügung tragen als Felder denselben Wortlaut wie im Assistenten — abgeleitet, nicht gepflegt
   // (bei den amtlichen Optionen also das deutsche Original, wie oben).
   {

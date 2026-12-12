@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Befund SHL-GUELTIG-NAN (HOCH, 06.11.2026). Der Dialog eines Freigabe-Links („Sicher weitergeben“, „Link senden“) zeigte die
    Zeile „gültig bis …“ schon, bevor ein Link erzeugt war, gerechnet aus `teile.exp`. Fehlte die Ablaufzeit, stand dort
    „gültig bis NaN-NaN-NaN“ (Aufnahme der Gestaltungsleitung vom 06.11.2026, Dialog mit Teilen ohne Ablaufzeit geöffnet).

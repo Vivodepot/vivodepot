@@ -193,7 +193,8 @@ test('[Definition·formate] VD-FORMATE: gebacken wie die Quelle, hängt nur an d
   const block = fs.readFileSync(g.FORMATE, 'utf8');
   assert.equal(block, g.vorlagenBacken());
   assert.deepEqual(g.formatePruefen(g.definitionLaden()), []);
-  const regeln = block.split('\n').filter((z) => z && !z.startsWith('/*') && !z.startsWith('@media') && !z.startsWith('html.dark-mode'));
+  // Die Ebenen für Nacht und hohen Kontrast tragen nur Token, keine Regeln (Ebenen des Kerns: basis, hochkontrast, dunkel).
+  const regeln = block.split('\n').filter((z) => z && !z.startsWith('/*') && !z.startsWith('@media') && !z.startsWith('html.dark-mode') && !z.startsWith('html.high-contrast'));
   // Eine Abwandlung mit Zustand trägt ihren Zustandsteil an der .vd-Klasse (:hover, :last-child, :has(:checked), [aria-pressed="true"],
   // [aria-checked="true"] am Schalter, [aria-current="true"] an der Abschnittszeile).
   const zustand = '(:(hover|last-child|has\\(:checked\\))|\\[aria-(pressed|checked|current)="true"\\])?';
@@ -205,6 +206,7 @@ test('[Definition·formate] VD-FORMATE: gebacken wie die Quelle, hängt nur an d
   const mitRueckfall = new Set([...block.matchAll(/var\((--[a-z0-9-]+)\s*,/g)].map((m) => m[1]));
   for (const n of new Set([...block.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]))) if (!mitRueckfall.has(n)) assert.ok(wurzel.includes(n + ':'), n);
   assert.ok(/html\.dark-mode \.vd-formate/.test(block) && /@media \(max-width: 767px\)/.test(block));
+  assert.ok(block.indexOf('html.high-contrast .vd-formate {') > 0 && block.indexOf('html.high-contrast .vd-formate {') < block.indexOf('html.dark-mode .vd-formate'), 'Kontrast-Ebene steht vor der Nacht');
   // Rot-Beweis: eine andere Wurzel ist ein anderer Block; ein Wert ohne Token im Modul bricht ab.
   assert.notEqual(g.vorlagenBacken({ wurzel: '.anders' }), block);
   const def = g.definitionLaden(); def.vorlagen.elemente[0].regeln.color = 'var(--gibt-es-nicht)';

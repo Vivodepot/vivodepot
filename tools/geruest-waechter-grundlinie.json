@@ -139,7 +139,7 @@
  ],
  "eimer": {
   "struktur": {
-   "bytes": 385129
+   "bytes": 385211
   },
   "satz": {
    "bytes": 26473
@@ -5201,6 +5201,28 @@
    "auf": 385129,
    "daneben": {},
    "grund": "Befund NEUES-PASSWORT-OHNE-RIEGEL: _neuesPasswortPflicht mit einem Fehlercode je Stelle (Anlegen, Sub, Code, Hülle)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 385129,
+   "auf": 385203,
+   "daneben": {},
+   "grund": "Logikmodul-Wörter je Sprache aus dem Textsatz: Kennungen für Titel, Beschriftungen, Spaltenlücken und Dateibasis",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 385203,
+   "auf": 385211,
+   "daneben": {},
+   "grund": "STRINGS-Schlüssel je Sprachbasis einmal gebaut und nach dem Schritt verworfen (Hilfen _stringsAusSatzJeBasis, _stringsImSatz)",
    "laengste": {
     "einzel": 0,
     "lauf": 64

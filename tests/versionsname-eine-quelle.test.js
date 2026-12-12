@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* DER ÖFFENTLICHE NAME DER FASSUNG HAT EINE QUELLE (25.09.2026, Entscheidung: öffentlich „v1.0“).
    Bis v798 stand der Name an drei Stellen fest verdrahtet — BUILD_VERSION = 'v1.0-rc', der statische <title> und
    `document.title = name + ' · v1.0-rc'` — und eine vierte Stelle baute 'v' + BUILD_VERSION, so dass die Einstellungen

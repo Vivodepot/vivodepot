@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* U2-ADR-501, Wagen V4 — der Kern signiert jede Antwort an eine Stelle (sign-then-encrypt), mit einem Schlüssel je Stelle;
    bei einer ungeprüften Stelle je Anfrage (Nachtrag 02.11.2026, Probe tests/holder-schluessel-unverknuepfbar.test.js).
 

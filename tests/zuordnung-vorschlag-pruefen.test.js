@@ -91,3 +91,13 @@ test('[Vorschlag·Ausgabe] der Prüfbericht ist ein PDF; eine Einreichung ohne L
     assert.match(V.huelleMaengel({ ...lesen('gueltig.json'), kontakt: 'a@b.invalid' }).join(), /kontakt gehört nicht/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('[Vorschlag·Hülle·Eine Form] die Hülle ist die Beitragsdatei des Studios (format, lizenzen[]); die alte Form „lizenz“ fällt auf', () => {
+  const gut = lesen('gueltig.json');
+  assert.equal(gut.format, 'vivodepot-beitrag@1');
+  assert.ok(Array.isArray(gut.lizenzen));
+  assert.deepEqual(V.huelleMaengel(gut), []);
+  const alt = { ...gut, lizenz: gut.lizenzen[0] };
+  delete alt.lizenzen; delete alt.format;
+  assert.deepEqual(V.huelleMaengel(alt), ['format ist nicht vivodepot-beitrag@1', 'Lizenz CC0-1.0 fehlt (das Feldregister steht unter CC0)', 'der Lizenz ist nicht zugestimmt']);
+});

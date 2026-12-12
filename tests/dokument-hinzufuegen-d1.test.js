@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Dokument hinzufügen (Bauplan Dokumente einfach, Wagen D1, 30.11.2026; Konzept dokumente-einfach-v4, Tafeln 2, 3, 7).
    Geprüft wird:
    - [Wege] der Bereich zeigt drei Wege mit einem Aussehen: Foto aufnehmen, Datei wählen, Ablageort notieren (Stecknadel).

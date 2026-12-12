@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* Klassen-Wächter EN-BEZIEHUNGSLISTE-DEUTSCH (19.11.2026): keine Auswahlliste zeigt in Englisch einen Eintrag, der wie in Deutsch
    lautet. Anlass war die Beziehung zur Person (tests/en-beziehungsliste.test.js); die Klasse sind alle Auswahllisten des Kerns.
    Gemessen mit tools/sprachluecken-messen.js, Teil D: jeder Bauer einer Auswahl wird in Deutsch und in Englisch gelesen.

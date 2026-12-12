@@ -1,0 +1,12 @@
+{
+  "stufen": [
+    {
+      "stufe": "text",
+      "token": "--fs-role-text",
+      "px_1024": 15,
+      "px_390": 16,
+      "gewicht": 400
+    }
+  ],
+  "profile": {}
+}

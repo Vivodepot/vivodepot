@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ═════════════════════════════════════════════════════════════════
    NOTFALL-KACHEL-STAND (26.11.2026, Befund an v1073 live)
 

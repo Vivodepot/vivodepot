@@ -1,0 +1,118 @@
+{
+  "zweck": "Fixture: eine kleine Gestaltungsdefinition für die Selbstprobe von tools/design-md-erzeugen.js.",
+  "version": 2,
+  "grundwerte": {
+    "abstaende": {
+      "einheit": "rem",
+      "stufen": [
+        {
+          "token": "--abstand-1",
+          "px": 4
+        },
+        {
+          "token": "--abstand-2",
+          "px": 8
+        }
+      ],
+      "zwischen": []
+    },
+    "radien": [
+      {
+        "token": "--radius-1",
+        "wert": "2px"
+      },
+      {
+        "token": "--radius-rund",
+        "wert": "999px"
+      }
+    ],
+    "treffer": {
+      "token": "--treffer",
+      "wert": "44px",
+      "breit": [
+        {
+          "token": "--treffer-knopf",
+          "wert": "34px"
+        }
+      ]
+    },
+    "masse": [
+      {
+        "token": "--mass-kopfleiste",
+        "wert": "52px"
+      }
+    ],
+    "raster": {
+      "breit": 2,
+      "schmal": 1
+    },
+    "umbrueche": {
+      "schmal_bis_px": 767,
+      "breit_ab_px": 768,
+      "dreispaltig_ab_px": 1100
+    },
+    "farben": {
+      "namen": [
+        "--ink",
+        "--warning"
+      ]
+    },
+    "gewichte": [
+      {
+        "token": "--fw-regular",
+        "wert": "400"
+      }
+    ],
+    "zeilenhoehen": [
+      {
+        "token": "--zh-text",
+        "wert": "1.45"
+      }
+    ],
+    "uebergaenge": [
+      {
+        "token": "--dauer-kurz",
+        "wert": ".1s"
+      }
+    ],
+    "schatten": [
+      {
+        "token": "--schatten-ebene",
+        "wert": "0 1px 2px rgba(20,30,20,.06)"
+      },
+      {
+        "token": "--schatten-band",
+        "wert": "inset 0 3px 0 var(--ink)"
+      }
+    ]
+  },
+  "bedeutung": {
+    "token": [
+      {
+        "bedeutung": "text",
+        "token": "--bedeutung-text",
+        "verweis": "--ink"
+      }
+    ]
+  },
+  "vorlagen": {
+    "arten": [
+      {
+        "art": "feld-eingabe",
+        "klasse": ".vd-feld",
+        "regeln": {
+          "color": "var(--ink)"
+        }
+      }
+    ],
+    "elemente": [
+      {
+        "art": "text",
+        "selektor": "body, .vd-text",
+        "regeln": {
+          "color": "var(--ink)"
+        }
+      }
+    ]
+  }
+}

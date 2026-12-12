@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* rubrik-medikation.test.js — Medikation als eigene Rubrik im Bereich Gesundheit (Desktop-Dummy „Medikation“, Z. 392–405)
    ─────────────────────────────────────────────────────────────────
    Belegt:

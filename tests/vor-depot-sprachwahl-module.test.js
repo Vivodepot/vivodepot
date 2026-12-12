@@ -1,4 +1,4 @@
-'use strict';
+'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ═════════════════════════════════════════════════════════════════
    Sprachwahl vor dem Depot aus den vorliegenden Modulen (29.10.2026, Entscheid 21.10.2026 „Französisch als signiertes
    Sprachmodul“, nicht app-eigen).
