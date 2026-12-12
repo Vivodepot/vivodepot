@@ -72,8 +72,6 @@ signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie 
 ## [v1.0.1079] – 2026-12-06
 
 ### Hinzugefügt
-- Feldregister: Für Zivilstand, Geschlecht und Staatsangehörigkeit nennt das Feldregister eine nahe Entsprechung in den Codelisten der Schweizer Interoperabilitätsplattform I14Y, die das Bundesamt für Statistik betreibt. Jede Entsprechung verweist auf die versionierte Adresse der Codeliste.
-- Feldregister: Das Feldregister ordnet Angaben auch den Dokumentsteckbriefen des FIM-Portals zu. Die ersten Zuordnungen betreffen Meldebescheinigung, Personalausweis und Reisepass und sind zur fachlichen Prüfung vorgemerkt.
 - Feldregister: Das Feldregister nennt Entsprechungen zum FHIR-Leitfaden International Patient Summary (IPS) 2.0.1. Entsprechungen zur European Patient Summary 1.0.0-ballot gelten höchstens als nahe Entsprechung, weil diese Fassung noch nicht fest ist.
 - Feldregister: Die Zuordnungen gibt es zusätzlich als FHIR ConceptMap in den Fassungen R5 und R4.
 - Stellenverzeichnis: Ein neues Werkzeug baut aus Organisationseinheiten im Standard XZuFi 2.2.0 ein Stellenverzeichnis außerhalb des Kerns, maschinenlesbar als JSON und je Stelle als vCard 4.0, dazu als PDF und QR-Code. Als Herausgeber von XZuFi nennt das Feldregister die Geschäfts- und Koordinierungsstelle FIM, wie das XRepository.
@@ -93,11 +91,8 @@ signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie 
 
 ### Hinzugefügt
 - Formatmodule: Formatmodule schreiben und lesen jetzt vCard 4.0 (RFC 6350) und iCalendar (RFC 5545), neben JSON, XML und CSV. Aus den Einzelfeldern entsteht eine Karte, jede Listenzeile ergibt eine weitere; ein Datum wird ein ganztägiger Termin. Beim Einlesen über eine Listenzuordnung wird jede Karte und jeder Termin eine neue Zeile, vorhandene Einträge bleiben stehen. Listen lassen sich Zeile für Zeile zuordnen, in der Ausgabe wie beim Einlesen.
-- Export nach FIM: Der FIM-Export enthält die BundID-Verifizierungsstufe sowie die Haupt-E-Mail-Adresse, die weitere E-Mail-Adresse und die Proton-Mail-Adresse.
-- Medikation: Dosierschema, Hinweise, Grund und Zusatzzeile eines Medikaments tragen Beschriftungen aus dem Textsatz, in der App und in der Lese-App („Hinweise nach dem Essen“).
 
 ### Geändert
-- Feldtexte: Die Namenswahl nach der Ehe bietet den Doppelnamen aus beiden Namen (§ 1355 Abs. 2 Nr. 3 BGB). Der Hinweis beim Aufenthaltstitel schließt unbefristete Titel ein. „Pflichten der Branche“ ist sachlich beschriftet. Die Pro-Beschriftungen sind geschlechtergerecht ohne Stern.
 - Suche: Die Alltagswörter einer Situation kommen aus dem Sprachmodul. Eine neue Sprache bringt ihre Suchwörter mit ihrem Modul mit.
 - Lese-App: Die englische Oberfläche vor dem Entschlüsseln kommt aus einem Sprachmodul mit eigenen Regeln für Sprachkennung (en-GB), Datumsformat und Trenner.
 - Ausgaben nach Zuordnung: Bei Listen prüft Vivodepot jeden Eintrag einzeln anhand seiner Herkunft. Ein Eintrag aus einem geprüften Nachweis bleibt aus einer Selbstauskunft heraus und wird mit seiner Kennung gemeldet.
@@ -114,16 +109,9 @@ signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie 
 Diese Fassung enthält auch die Änderungen der Fassung 1076, die nicht einzeln veröffentlicht wurde.
 
 ### Hinzugefügt
-- Ausgaben in drei Wegen: ISiK, die KBV-Patientenkurzakte, das Gesprächsblatt, die Registry-Formate und der Widerruf führen jetzt in dieselbe Wahl wie die Gesundheitsausgabe: die Datei im anwendbaren Standard, das PDF mit der Datenfassung als Anhang und der Link mit QR-Code. Die Patientenkurzakte steht als PDF in der Ausgabewahl. Für die Patientenkurzakte bietet die Übersicht die sensiblen Pflichtangaben zum Anhaken an: Versichertennummer, Geschlecht und Anschrift des Ablageorts; Sie haken an, was mitgeht. vCard und ICS gibt es auch als PDF.
 - Eingelesene medizinische Dokumente: Ein eingelesenes FHIR-Dokument in der Mappe hat den Knopf „Als PDF“. Im PDF steht alles, was die Ansicht zeigt.
 - Einlesen aus PDF: Trägt eine PDF eine eingebettete Datei in einem Einlese-Format, liest Vivodepot sie wie die Datei selbst ein und legt die PDF zusätzlich als Dokument ab. Bringt ein Datensatz Personen mit, wählen Sie je Person, ob ein vorhandener Eintrag gemeint ist oder ein neuer entsteht.
 - PDF-Ausgaben: Jede PDF-Ausgabe der App ist eine Archivfassung (PDF/A). Bereichs- und Gesamt-PDF tragen die Datei im anwendbaren Standard und die Datenfassung als Anhang; eine eigene Seite zeigt, was eingebettet ist.
-- Impfungen: Eine eingetragene Impfung steht im Export nach HL7 FHIR IPS.
-- Geschlecht im Personenregister nach den amtlichen Werten der Codeliste aus XPersonenstand, mit dem neuen Wert „im Register ohne Geschlechtseintrag“. Das Feld ist sensibel und geht nur mit Freigabe hinaus.
-- Haustiere: Jedes Tier hat ein Feld „Chipnummer“.
-- Medikation: Die laufende Medikation steht in einer eigenen Rubrik als Liste mit Medikament, Stärke und Zeitpunkt. Eine eingetragene Stärke steht im Export nach HL7 FHIR IPS. Die Lese-App zeigt die Medikation als eigene Karte direkt nach „Im Notfall“.
-- Patientenkurzakte: Die Suche findet „Patientenkurzakte“ als Anlass; ein Feldtreffer springt direkt zum Feld. Beim Herausgeben nennt die Patientenkurzakte die Angaben zur Identität (Name, Geburtsdatum), zeigt, was nicht dabei ist, und bietet an, es doch mitzugeben.
-- Dokumente: „Dokument hinzufügen“ bietet die Wege und „An Prüfung erinnern“ im Rhythmus jedes Jahr, alle 3 oder alle 10 Jahre. Die Dokumentliste zeigt Symbol, Kurzangaben und Kacheln; zwischen den Dokumenten führt eine eigene Navigation.
 - Übergabe: Eine Freigabe lässt sich zurücknehmen, solange die Stelle sie noch nicht abgerufen hat.
 - Vorlagen: Vorlagen stehen nach Anlass geordnet, darin nach Herausgeber; jeder Anlass hat eine eigene Zwischenüberschrift.
 - Über-Seite: Ein neuer Abschnitt „Nachweise“ nennt als ersten Eintrag das xShare Industry Label in Silber.
@@ -131,9 +119,6 @@ Diese Fassung enthält auch die Änderungen der Fassung 1076, die nicht einzeln 
 - Studio: Eine eingegangene Antwort lässt sich als Datei (HL7 FHIR QuestionnaireResponse) und als PDF speichern und als QR zeigen. Module gehen als Antragsdatei an die Signierstelle, als Datei, PDF und QR-Code. Eine Anfrage, die nicht in einen QR-Code passt, erscheint als Serie „Teil i von n“, dazu gibt es einen Aushang als PDF.
 
 ### Geändert
-- Bereiche: Die Angaben aus „Vermögen und Einkommen“ stehen jetzt bei „Wohnen & Eigentum“, „Finanzen & Zahlungen“ und „Bildung & Beruf“. Beim Öffnen zieht jedes Depot um; jede Angabe kommt an ihrem neuen Ort an.
-- Pro: Der Bereich Betrieb ist in eigene Bereiche geteilt, mit einem Vertretungsplan samt Erreichbarkeit. Ein bestehendes Depot zeigt jede Angabe an ihrem neuen Ort.
-- Herkunft je Eintrag: Bei Allergien, Dauermedikation und Diagnosen trägt jeder Eintrag seine eigene Herkunft. Ein selbst ergänzter Eintrag neben eingelesenen bleibt als eigene Angabe erkennbar.
 - Gestaltung: Die Bereichsseite zeigt ihre Abschnitte mit Stand in der Seitenleiste. Am Rechner haben Knöpfe und Navigationszeilen ein festes, kompaktes Maß; am Handy bleibt jede Trefferfläche groß genug für den Finger. Auswahlfelder sehen aus wie Freitextfelder.
 - Fenster: Am Handy öffnet jedes Fenster als Blatt von unten.
 - Entfernen: Der Knopf „Entfernen“ in den Zeilen von Unterlagen, Mappe und Einträgen steht in Warnfarbe am rechten Zeilenrand. Fragt Vivodepot vor einem unumkehrbaren Entfernen nach, ist „Abbrechen“ dort der Hauptknopf.
@@ -147,9 +132,7 @@ Diese Fassung enthält auch die Änderungen der Fassung 1076, die nicht einzeln 
 ### Behoben
 - Der Dialog „Freigabe-Link einlesen“ schließt nach dem Empfang.
 - Das Lösch-Fenster eines geteilten Eintrags bietet an, die Freigabe zurückzunehmen.
-- Der gedruckte Fuß der KI-Verfügung trägt den Formhinweis statt „Anlage zu einem Testament“.
 - Ein Blatt druckt eine geschützte Angabe nur, wenn Sie sie mit „auch im Druck“ freigeben, und nennt vor dem Druck die Zahl der Angaben, die nicht gedruckt werden.
-- Pro zeigt Knöpfe nur für Vorsorge-Dokumente, die Pro enthält.
 - Die Lese-App zeigt das Personenregister einer englischen Datei auf Englisch.
 - Im Studio bricht ein langer Feldname um.
 - Ein Sichern ohne Eingabe ändert die Herkunft der Angaben nicht.
@@ -163,7 +146,6 @@ Diese Fassung enthält auch die Änderungen der Fassung 1076, die nicht einzeln 
 ### Geändert
 - Gestaltung: Eingabefelder haben jetzt einen feinen Rahmen ringsum statt einer Linie darunter; die Fläche bleibt leicht getönt. Die Überschriften der Gruppen in der Seitenleiste stehen eine Stufe größer. Abstände, Rundungen und Schriftgewichte folgen jetzt der freigegebenen Gestaltungsvorlage.
 - Depot anlegen: Das Angebot im Schritt „Passwort festlegen“ heißt „Oder lassen Sie sich ein Passwort vorschlagen“. Die Anzeige der Passwort-Stärke nennt nur noch die Stufe (schwach, mittel, stark), ohne Ratschlag; das gilt auch beim Wechsel des Passworts und bei Freigaben. Die Hinweise auf weit verbreitete Passwörter und auf Umlaute bleiben.
-- Übersicht: Die Kachel „Notfall“ sagt nur dann nichts Fehlendes, wenn mindestens ein Notfallkontakt mit Telefonnummer eingetragen ist, und nennt dann, wenn bekannt, das Datum der letzten Änderung. Fehlt der Kontakt, steht „Notfallkontakt fehlt“; fehlt nur die Nummer, steht „Telefonnummer fehlt“ mit dem Knopf „Nummer eintragen“.
 - Fußzeile der PDF-Ausgaben: Sind keine Erweiterungen eingebunden, steht dazu nichts mehr in der Fußzeile.
 - Feldregister: Die Seite eines Feldes nennt unter jeder Entsprechung auch den Standard mit Fassung und den Prüfstand, auf Deutsch und Englisch.
 
@@ -188,9 +170,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
 - Öffnen-Schirm: Ist die Anwendung als Datei geöffnet, nennt der Schirm zum Öffnen des Depots ihre Fassung: „Diese Version ist vom … Ihre Daten bleiben bei einer Aktualisierung erhalten.“ Darunter steht der Link „Aktuelle Version auf … ansehen“; er öffnet diese Website in einem neuen Tab, bei Vivodepot vivodepot.de. Ist die Fassung älter als 30 Tage, ist der Satz als Hinweis hervorgehoben. In einer Anwendung, die über das Netz aufgerufen wird, entfällt die Zeile.
 - Öffnen-Schirm: „Neues Depot anlegen“ führt direkt in denselben Dialog wie „Depot anlegen“ auf dem Startschirm.
 
-### Geändert
-- Identität & Person: Das Foto steht nur noch im Kreis oben neben dem Namen. Ein Druck auf den Kreis öffnet das Hochladen. Die eigene Rubrik „Foto“ in der Liste der Abschnitte entfällt. Die Suche findet das Foto weiter und springt zum Kreis.
-
 ## [v1.0.1069] – 2026-11-19
 
 ### Hinzugefügt
@@ -204,7 +183,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
 
 ### Behoben
 - Einhängen eines Sub-Depots: Wird eine Datei abgewiesen, nennt die Anwendung jetzt in jedem Fall den Grund, neu zum Beispiel „Dieses Depot ist schon in Ihrer Verwaltung. Sie finden es unter Ihren Sub-Depots.“ Vorher stand in einigen Fällen ein technischer Fehlertext.
-- Englische Oberfläche: Beim Anlegen eines Depots für eine andere Person und beim Weitergeben des Depots steht die Auswahl der Beziehung zur Person auf Englisch, zum Beispiel „I am this person's child“.
 
 ## [v1.0.1065] – 2026-11-17
 
@@ -215,12 +193,9 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
 - Einstellungen: Barrierefreiheit steht als erster Abschnitt der Einstellungen. Das Vorlesen bleibt in der Leiste im Kopf.
 - Über Vivodepot: Die Seite „Standards und Vereinbarungen“ listet die Standards aus dem Standards-Register.
 - Anfragen: In einer Anfrage schalten Sie jede Angabe einzeln. Sie senden die Antwort, lehnen die Anfrage ab oder öffnen sie wieder. Anfragen und Vorlagen haben eine eigene Abholseite unter `share/anfrage.html`.
-- Notfallkarte: Die Notfallkarte ist eine Karte mit Band. Unter „Was auf der Karte steht“ schalten Sie jede Angabe einzeln an oder aus.
 - Studio: Beim Start wählen Sie in einer Liste, was Sie anlegen; die Beispiele sind aus Sicht der Stelle geschrieben. Neben der Vorlage steht die Vorschau.
-- Studio: Bausteine sind nach Anlass geordnet. Die Anschrift ist ein Baustein, ebenso die Meldebescheinigung an der Hauptwohnung. Am Telefon gibt es ein eigenes Blatt.
 - Studio: „Vorlage sichern“ gibt je Bereich die Datei im anwendbaren Standard aus, dazu ein PDF und einen QR-Code, und legt die Entwurfsdatei bei. Die gesicherte Vorlage öffnet wieder zum Ändern. Ein Schalter wechselt zwischen „Vorlage“ und „Vorschau der Anfrage“.
 - Studio: Nach dem Sichern zeigt die Seite „Gesichert“ die Knöpfe „Einreichen“ und „Anfrage veröffentlichen“ und darunter den Ablauf der Einreichung in vier Schritten. Die gesicherte Vorlage geben Sie an Personen (Link kopieren, QR-Code) oder bewahren sie auf (als Datei, als PDF).
-- Eintragen: Ein neuer Listeneintrag erscheint als Zeile in der Liste. Bei den Medikamenten gibt es dafür einen zweiten Knopf.
 - Rundgang: Der Rundgang zeigt die Ansichten des Studios.
 
 ### Geändert
@@ -234,9 +209,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
 - Studio: Die Arbeitsfläche hat auf allen Breiten einen Hauptknopf im Kopf; der Schalter „Vorlage | Vorschau der Anfrage“ steht unter den Reitern; das Band mit den Schritten zur Einreichung entfällt, Einreichen bleibt über „Fertigstellen und einreichen“ und nach dem Sichern. Am Telefon sitzt der Hauptknopf im Kopf, der Entwurf unter der Vorlage, eine Meldung ersetzt die Statuszeile. Die Datenfeld-Zeile ist neu gefasst, Beschriftungen sind gekürzt.
 - Anfrage: Der Schutztext der Zeile zum Antwort-Passwort sagt „etwa“.
 
-### Behoben
-- Verweise: Haben Sie einen Bereich oder einen Listeneintrag wie ein Konto zum Bearbeiten geöffnet und ohne Änderung gesichert, konnte ein gespeicherter Verweis verloren gehen oder durch einen anderen ersetzt werden, wenn er nicht unter den Vorschlägen der Auswahl stand, etwa weil die Person, die Einrichtung, das Dokument oder die Vollmacht nicht mehr vorhanden war oder einer anderen Art zugeordnet war. Aufgefallen ist das beim ambulanten Pflegedienst, beim Nachbarn für den Notfall, bei der Meldebescheinigung und bei den Bankvollmachten eines Kontos. Die Auswahl zeigt einen gespeicherten Verweis jetzt auch dann an und behält ihn, wenn er nicht unter den Vorschlägen steht; ist das Ziel nicht mehr vorhanden, steht dort „unbekannt“. Verloren gehen konnte ein Verweis schon in früheren Fassungen; dass stattdessen ein anderer Eintrag gewählt wurde – eine andere Person, eine andere Einrichtung derselben Art oder ein anderes Dokument –, trat seit v1.0.1053 auf.
-
 ## [v1.0.1061] – 2026-11-15
 
 ### Geändert
@@ -246,8 +218,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
 ## [v1.0.1060] – 2026-11-14
 
 ### Hinzugefügt
-- Arzttermin: Wenn Sie Angaben zum Arzttermin herausgeben, erhalten Sie neben dem PDF eine Datei zum Einlesen im Standard
-- Medikationsplan: Lesen Sie einen bundeseinheitlichen Medikationsplan ein, behält ein Medikament, was der Plan dazu
 - Patientenkurzakte einlesen: Trägt ein Eintrag mehrere Codes, bleiben alle erhalten. Was sich nicht lesen lässt, sehen
   Sie in der Vorschau unter „Nicht übernommen“.
 - Studio: Eine Vorlage sichern Sie mit „Vorlage sichern“ als Vorlage, als HL7 FHIR R4 Questionnaire und als lesbares PDF,
@@ -264,26 +234,21 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
 - Personen, die etwas sehen dürfen: Im Dialog eines Kreises stehen unter „Diese vertraulichen Angaben auch weitergeben:“
   die geschützten Angaben seiner Bereiche, ohne Häkchen. Was Sie dort wählen, geht nur an diesen Kreis. Im Depot bleibt die
   Angabe geschützt.
-- Nicht mitgeschickt: Bevor Sie die Datei eines Kreises als Datei, als QR-Code oder an ein Fachsystem weitergeben, nennt der
 
 ### Geändert
 - Herausgeben: Sie sehen zuerst die Angaben, die hinausgehen, und wählen danach die Form der Übergabe. Jede Form nennt,
   wie viele Angaben sie trägt.
-- Herausgeben zum Anlass: Beim Arzttermin sind Diagnosen, Allergien und Medikamente vorausgewählt. Halten Sie alles
 - Anlass-Blatt: „Als PDF“ und „Diese Zusammenstellung herausgeben“ stehen am Ende des Blatts.
 - Patientenkurzakte: Ein eingelesener Eintrag geht mit seiner Quelle hinaus, etwa der Praxis, die den Medikationsplan
   ausgestellt hat. Was Sie selbst eingetragen haben, bleibt Ihre Angabe.
 - Nach dem Anlegen: Statt der Meldung „Ihre Datei ist nicht aktuell“ sehen Sie „Sicherungskopie: noch keine“ mit dem
   Knopf „Sicherungskopie erstellen“, auch als Zeile auf der Übersicht, sobald Ihr Depot Angaben trägt. Nach dem Öffnen steht „Ihr Depot ist geöffnet.“
-- Notfall-Blatt: Unter den Angaben steht mit Ihrem Namen, dass Sie alle Angaben selbst eingetragen haben.
 - Der Hinweis „im Bereich öffnen“ führt Sie zum Feld: Die Karte klappt auf, und das Feld ist markiert. Auf Geräten mit
   Touch-Bedienung steht der Hinweis dauerhaft an der Zeile.
 - Beispielansicht: Nach dem Verlassen öffnet sich das Start-Depot wieder, und Beispieltexte sind von Ihren Eingaben zu
   unterscheiden.
 - Sprachwahl: Sie finden sie im Menü unter der Hilfe.
 - Mehrfach-Angaben: Entfernen Sie einen Eintrag, können Sie das mit „Rückgängig“ zurücknehmen.
-- Feld-Knöpfe: „Ausdrücklich keine …“ sieht aus wie die übrigen Knöpfe. In Gesundheit und Finanzen heißt „Fragen“ jetzt
-- Vollmachten (Pro): Der Hinweis zur Befreiung nach § 181 BGB fragt, ob jemand Geschäfte mit sich selbst oder zugleich als
 - Nach einer Aktualisierung: Ist kein Depot offen und nichts eingegeben, sehen Sie beim ersten Aufruf schon die neue Fassung.
 - Studio: Im einfachen Weg ist die Ansprechperson freiwillig, Eingaben bleiben beim Schrittwechsel stehen, und das Ergebnis
   steht in Karten. Die Rechtsform steht im Einreichen-Dialog dort, wo sie verlangt wird.
@@ -295,7 +260,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
   Unterstrich, Punkt, Komma, Semikolon oder Schrägstrich trennen und in welcher Schreibung Sie sie tippen.
 - Mehrfach-Angaben: Getippter Text geht beim Speichern nicht mehr verloren, auch ohne vorher Enter zu drücken.
 - Beispielansicht: Ablaufdaten und „Ausdrücklich keine …“ gehen beim Anlegen Ihres Depots mit.
-- Englische Dokumente: In der Patientenverfügung und der KI-Verfügung stehen Ihre eingetragenen Werte, etwa Fristen und
 - Einlesen: Eigene Ausgaben im xoev-Format und im FIM-Format erkennt die Anwendung wieder, ohne dass Sie das Format wählen.
 - Widerrufs-Beleg (PDF): Die Kennung steht ungebrochen in einer Zeile.
 - Zertifikate für Einrichtungen: Die Gültigkeit steht in den Feldern validFrom und validUntil des Standards W3C Verifiable
@@ -304,24 +268,17 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
   demselben Standard.
 - Zurück im Browser: Die Schaltfläche führt eine Ansicht zurück. Bisher verließ sie die Anwendung, und Ihr Depot war danach
   geschlossen.
-- Personen, die etwas sehen dürfen: Geben Sie eine geschützte Liste frei, etwa Operationen, stehen ihre Zeilen in der Datei
 
 ## [v1.0.1053] – 2026-11-11
 
 ### Geändert
 - Telefon (390 px): Der Menü-Knopf in der Kopfzeile bleibt in voller Größe. Die Pille „Beispielansicht“ bleibt einzeilig.
-- Identität: Beim Öffnen sehen Sie zwei Karten offen, die übrigen sind zugeklappt. Die Hinweise sind kürzer geworden, und ein Eintrag unter „Frühere Namen“ steht in einer Zeile.
-- Identität: „Herausgeben“ ist ein heller Zweitknopf im zugeklappten Block „Dokumente & Austausch“.
 - Schrift: Alle Schriftgrößen der Anwendung folgen jetzt einer Größenleiter aus elf Stufen. Auf dem Telefon gelten eigene Größen: Anzeige und Seitentitel sind kleiner, Fließtext, Eingaben, Beschriftungen, Knöpfe und Navigation größer. Die Einstellung „Schriftgröße“ in der Anwendung bleibt wirksam.
 - Englische Oberfläche: Vor dem Öffnen Ihres Depots sehen Sie die Schaltfläche „Open“ und die Begrüßung „Welcome back.“ jetzt auf Englisch.
-- Frühere Namen: Der Hinweis beim Feld „Namenswahl nach der Heirat — frühere Angabe“ verweist jetzt auf den Bereich „Frühere Namen“ (englisch „Former names“).
-- Blutgruppen: Die Angaben stehen jetzt ohne Leerzeichen vor dem Vorzeichen, etwa „0+“ und „AB−“.
-- Pflegegrad: Die Beschriftung „Pflegegrad — befristet bis“ hat einen Gedankenstrich wie in der englischen Fassung.
 
 ## [v1.0.1052] – 2026-11-10
 
 ### Hinzugefügt
-- Medikamente: Eine eingelesene Dosis sehen Sie jetzt direkt am Eintrag und in der Vorschau beim Einlesen. In der
 - Migration: Schlägt eine Migration fehl, können Sie eine Fehlerbeschreibung speichern. Die Datei enthält keine Inhalte
   aus Ihrem Depot.
 
@@ -331,7 +288,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
   Probe geöffnet hat.
 - Englische Oberfläche: Ältere Texte folgen jetzt dem deutschen Stand. Bei genau 1 stehen Meldungen mit Zahl und Verb,
   etwa „1 new entry will be added“, in der Einzahl, im Deutschen ebenso.
-- Pro: In Anlässen, Hilfetexten und im Auszug „Geschäftsführung — Vertretung und Nachfolge“ steht jetzt die direkte
 - Stellen: Sie lesen Ihr Aktenzeichen nicht mehr im lesbaren Kopf einer Antwort, sondern nach dem Entschlüsseln im Datensatz
   (`anfrage.vorgang`); im Kopf steht eine zufällige Kennung der Antwort. Antworten bis v1050 öffnen Lese-App und Studio weiter.
   Ordnen Sie Antworten mit eigener Software nach dem Kopf zu, nehmen Sie dafür künftig `anfrage.vorgang` aus dem
@@ -355,7 +311,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
   Ist keine Person mit Geburtsjahr verknüpft, zeigt die Anwendung statt des Knopfs „Im Pod ablegen“ einen Hinweis und die
   Auswahl „Person verknüpfen“ aus „Meine Menschen“. Liegt eine Kind-Datei schon ohne Ablauf im Pod, trägt die Anwendung
   mit „Ablauf nachtragen“ den Ablauf nach, sobald eine Person mit Geburtsjahr verknüpft ist.
-- Feldregister: Neun Feldkennungen, die ausgelieferte Fassungen im Feldkatalog gezeigt hatten, fehlten im Register. Es
 
 ### Sicherheit
 - VD-SEC-011 (hoch): Behoben, Hinweis nachgetragen mit v1047.
@@ -382,12 +337,10 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
 ## [v1.0.1046] – 2026-11-07
 
 ### Hinzugefügt
-- Medikationsplan einlesen: Wer vom Arzt einen bundeseinheitlichen Medikationsplan bekommt, muss die Mittel nicht mehr
 - Anfragen: Verweist eine erfragte Angabe auf eine Person oder Institution, nennt die Anwendung sie in der Antwort mit Namen.
   Nennt eine Anfrage ein Dateiformat und gibt es ein passendes Ausgabe-Format-Modul, legt die Anwendung der Antwort
   eine Datei in diesem Format bei, nur mit den freigegebenen Angaben. Ein Format-Modul kann die Datei jetzt auch als CSV
   schreiben. In der Lese-App sichert die Stelle diese Datei mit „Für Ihr Verfahren sichern“.
-- Sub-Depot: Beim Anlegen kann die Person ihre Beziehung zu der Person wählen, für die sie das Sub-Depot führt; der
 
 ### Behoben
 - Kind-Datei im Pod: Ist das Geburtsdatum des Kindes eingetragen, läuft eine neue Ablage im Pod am 31. Dezember des Jahres ab,
@@ -396,8 +349,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
   In v1.0.1045 hieß es, die Ablage laufe nicht von selbst ab; mit eingetragenem Geburtsdatum lief sie dort schon zum
   24. Geburtstag ab. Wurde die Kind-Datei mit v1.0.1045 und eingetragenem Geburtsdatum im Pod abgelegt, ersetzt jedes weitere
   Sichern nur die Datei; Ablaufliste und Grant beim Pod-Anbieter behalten dort den 24. Geburtstag.
-- Angaben für Behörden (für Computer lesbar): Die Anschrift geht jetzt getrennt nach Straße, Hausnummer, Postleitzahl und Ort
-- Anfragen: Fragt eine Stelle nach der Anschrift in den bisherigen Feldern (Straße & Hausnummer, PLZ & Ort) und führt das Depot Straße, Hausnummer, Postleitzahl und Ort,
 - Wer die Vorführung ansieht, liest in der Schluss-Szene jetzt, dass die Anwendung von sich aus keine Daten aus dem Depot an
   einen Server sendet und ihre Content-Security-Policy Abrufe per Skript sperrt. Bisher hieß es, die Anwendung baue keine
   Netzverbindung auf; die Wege, die die Person selbst auslöst, etwa die Ablage im Pod oder das Teilen, waren damit nicht
@@ -408,8 +359,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen 1071 und 1072, die nic
 Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die nicht eigens ausgeliefert wurden.
 
 ### Hinzugefügt
-- Fragen am Eintrag: An einem Konto und an der laufenden Medikation lassen sich Fragen festhalten, je mit Adressat (ein
-- Die Apotheke ist eine eingebaute Art einer Stelle.
 - Export für die Verwaltung: Ein Format-Modul kann jetzt Angaben für einen Antrag verlangen, die das Depot nicht dauerhaft
   führt, und Regeln des Antragsformats mitbringen. Fehlt eine verlangte Angabe oder verletzt die Datei eine dieser Regeln,
   speichert Vivodepot keine Datei und sagt das.
@@ -420,7 +369,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
 - Die Pod-Brücke zeigt im Browser-Tab das Zeichen der Anwendung.
 
 ### Geändert
-- Hinterlegen: Die Gruppe im Dialog „Was möchten Sie hinterlegen?“ heißt jetzt „Verträge, Kontakte, Zugänge und Vorräte“.
 - Standardvorlagen: Unter der Quellzeile jeder signierten Standardvorlage steht jetzt, dass Vivodepot den Text der Stelle
   unverändert wiedergibt und mit einem eigenen Schlüssel signiert. Die Stelle selbst hat nicht signiert.
 - Teilen per Link: „Einmal abrufbar“ steht nur noch bei Links über die voreingestellte Ablage, denn nur sie löscht die Datei
@@ -434,7 +382,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   erkennbar ist und dass die Ablagen an den übrigen Angaben ablesbar sind. Die Wahl der Ablageart ist eine Auswahl mit Karten.
 
 ### Behoben
-- Ein verborgener Wert erscheint nicht mehr im Notfallblatt, im QR-Code, in der Datei für einen Empfängerkreis und im
 - Vorlagen: Wird der Schlüssel eines Herausgebers widerrufen, gilt das beim nächsten Öffnen des Depots auch für Vorlagen, die
   schon eingelesen sind.
 - Import: Eine Meldebescheinigung nach XMeld 26.11 wird gelesen, mit Namen und der Anschrift der Hauptwohnung. Bisher blieben
@@ -453,10 +400,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
 ## [v1.0.1040] – 2026-11-05
 
 ### Hinzugefügt
-- Vertretung: Als Grundlage einer Vertretung gibt es jetzt die Vormundschaft (Vormund für ein minderjähriges Kind, bestellt durch
-- Gesundheit: Die Liste „Forschungsentscheidungen“ nimmt je Entscheidung Art (sieben Arten, darunter die breite Einwilligung und
-- Vorsorge: An der Patientenverfügung gibt es fünf Angaben zur Datenspende nach dem Tod: ob gespendet wird (ja, eingeschränkt, nein,
-- Bei Hinweisen mit längerem Rechtstext steht der erste Satz sichtbar und der Rest hinter „Mehr zur Rechtslage“ („More on the legal
 - Die Patient Summary lässt sich über „Link senden“ weitergeben, neben der Datei.
 - Der Leerzustand der Sub-Depots zeigt ein Zeichen und „Noch keine Sub-Depots.“ („No sub-depots yet.“). Ein Schloss an jeder
   aktiven Karte sagt, dass das Sub-Depot ein eigenes Passwort hat.
@@ -474,7 +417,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   Erweiterungen heißt die Angabe „Erweiterungsstand: …“. Er bricht nur an den Trennpunkten, jede Angabe bleibt in einer Zeile.
 - Anlegen: Die Zeile „Steht bei Ihren Einträgen.“ unter „Ihr Name“ entfällt. „Passwort bestätigen“ ist am Handy und auf breiten
   Bildschirmen sichtbar; Vor- und Nachname stehen nebeneinander unter „Ihr Name“.
-- Prüftermine: Die Einführung sagt, welche Dokumente „bald ablaufen oder erneuert werden müssen“, und nennt in einem eigenen Satz,
 - Der Hinweis „Auf dem Startbildschirm ablegen“ steht auf der Startseite nur auf Handy und Tablet.
 - Die Hilfe zur Echtheit von Modulen und Vorlagen und der Hinweis zum befristeten Fach nennen den Produktnamen der Marke und
   sprechen
@@ -483,7 +425,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
 ### Behoben
 - Im Sub-Depot landeten Änderungen, die während des Sicherns geschrieben wurden (ein eingelassenes Modul, ein Feldwert), still im
   Anker-Depot und fehlten im Sub-Depot. Jetzt bleiben sie im Sub-Depot.
-- Ein Abschnittsfeld, das hinter einem Tor verborgen ist (Beispiel: Widerspruch gegen die Ehegatten-Notvertretung „nein“), ging
 - Beim Export der Patient Summary mit Sprachwahl und beim Export mit unbestätigter Urschrift fehlten angekreuzte sensible
   Felder, und zurückgehaltene Felder mit gespeicherter Freigabe gingen hinaus. Die Auswahl gilt jetzt bis nach dem Bau.
 - Bei der Ablage außerhalb des Geräts (Pod) gingen neben der verschlüsselten Datei der Ort-Hinweis für Angehörige und die Zeitpunkte
@@ -491,10 +432,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   Öffnen nötig ist. Offen ist noch: Die Brücke legt die Kopie des Verzeichnisses der Ablagen weiter unverschlüsselt im Pod ab.
   Der Ort-Hinweis bleibt in der Datei auf Ihrem Gerät; für Angehörige ändert sich nichts. Antworten an eine Stelle wies die Brücke
   zuvor ab; das ist behoben.
-- Rechtsraum: Das Merkzeichen RF heißt „Ermäßigung beim Rundfunkbeitrag“ (es gibt eine Ermäßigung, keine Befreiung). Der Hinweis
-- Pro: Der Link „Was hier hineingehört“ in „Meine Dokumente“ öffnete einen leeren Dialog. Er steht dort nur noch, wenn es Lagen
-  gibt.
-- Pro, Englisch: Der Hinweis eines Bereichs ohne Felder lautet „There are no fields for this area yet.“ statt eines Entwicklertexts.
 - Eine Anfrage nach Angaben aus einem Bereich, den das Depot nicht führt, zeigte rohe Feldkennungen, „Angabe(n)“ und
   „Das fehlt noch (0)“. Jetzt stehen diese Angaben unter „Das fehlt noch“ mit ihrem Namen in der Sprache der Oberfläche, der Marke „gibt es in diesem Depot nicht“ und dem Zweck der Stelle; die Zahl zählt sie mit.
 
@@ -527,28 +464,20 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
 - Für ein Sub-Depot lässt sich eine Anweisung hinterlegen („Was soll mit diesem Sub-Depot geschehen, wenn Sie es nicht mehr
   verwalten können?“), im Anlege-Dialog und danach mit „Anweisung hinterlegen“ bzw. „Anweisung ändern“. Auf Wunsch gibt es ein Datum
   „Wann möchten Sie die Anweisung prüfen?“. Die Anweisung steht oben, wenn das Sub-Depot exportiert oder abgegeben wird.
-- Ein Vorsorgedokument kann auf sein unterschriebenes Dokument verweisen (Feld „Unterschriebenes Dokument“). Im Eintrag selbst gibt es
 - Beim Einlesen bietet die Anwendung für eine PDF „Als Dokument ablegen“ an („Eine PDF wird nicht eingelesen, aber Sie können sie
   ablegen.“). In jedem Bereich gibt es „Dokument ablegen (PDF, Foto)“. Eine Kontaktkarte, die beim automatischen Erkennen gefunden wird,
   wird eine neue Person; die Vorschau nennt jede Karte als „Neue Person in …“ mit Telefon und E-Mail. In die eigenen Angaben kommt eine
   Karte nur über „Kontaktkarte als meine eigenen Angaben übernehmen“.
-- Wenn Sie unter „Personen, die etwas sehen dürfen“ eine Person einrichten, zeigt die Anwendung unter „Diese vertraulichen Angaben auch
 - Wer einer Person einen Bereich freigibt, gibt jetzt auch die Dokumente dieses Bereichs mit, soweit sie nicht als vertraulich gelten.
   Über einen QR-Code geht keine Datei.
 - Unter „Hinzugefügte Erweiterungen“ in den Einstellungen steht ein signierter Verweis auf ein KI-Modell auf dem Gerät als „Lokales
   KI-Modell“, schreibgeschützt, mit der Angabe „Herkunft laut Verweis: …“. Die Anwendung liefert kein Modell mit und startet keins.
-- Die Datei „Für das Krankenhaus: Vollmacht und Patientenkurzakte“ entsteht, sobald Sie die Liste der klinischen Dokumentarten (KDL)
 - Die Pod-Brücke legt ein Verzeichnis der Ablagen zusätzlich in Ihrem eigenen Pod an. Vor dem Abmelden zeigt sie, wie viele
   Ablagen noch offen sind, und bietet „Alle zurücknehmen und abmelden“ oder „Abmelden, Ablagen bleiben im Pod“ an.
 - Die Lese-App zeigt auf ihrer ersten Seite Links zum Impressum und zur Datenschutzerklärung.
 - Die Abholseite von „Link senden“ trägt am Fuß Links zu Impressum und Datenschutz.
-- Im Assistenten der Patientenverfügung steht bei einer Frage, die einem Baustein des Justizministeriums folgt, unter dem Hinweis leise „Amtlicher Baustein <Ziffer>“.
-- Pro: Es gibt Hilfethemen zu den vier Listen „Erste Schritte …“ („Erste Schritte, wenn Sie verhindert sind“, „… im Todesfall“,
-- Pro: Die Auszüge und Vorlagen sind über die Suche zu finden.
-- Pro: Liest ein Auszug Angaben aus einem privaten Bereich, den Pro nicht anbietet, öffnet „<Name> ergänzen“ genau diese Felder, bis Sie
 
 ### Geändert
-- Viele Hinweise und Beschriftungen sind in Alltagssprache gefasst, zum Beispiel:
 - Das Blatt zum Ausfüllen des Passworts heißt „Passwort-Blatt“ (vorher „Notfall-Blatt“): „Passwort-Blatt drucken“, „Passwort-Blatt zum
   Ausfüllen“.
 - Sub-Depot: „Depot einhängen“ heißt „Depot-Datei aufnehmen“ (Bestätigung „Hinzufügen“), „Wofür eingehängte Depots da sind“ heißt „Was
@@ -566,22 +495,12 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   „Vorlesen ist hier aus: Auf diesem Gerät ist keine Stimme installiert, nur Stimmen aus dem Netz.“
 - In einem Dokument aus einer unsignierten Erweiterung beginnt die Herkunftsangabe mit dem Satz „Diese Erweiterung ist unsigniert. Ihre
   Herkunft ist nicht geprüft.“ Eine Erweiterung ohne geprüfte Signatur kann sich keine eigene Prüfstufe mehr zuschreiben.
-- Der Dialog zum Laden heißt „Liste der klinischen Dokumentarten (KDL) selbst laden“, der Knopf „Dokumentenliste selbst laden“ (vorher
 - Eingabefelder in Dialogen und das Feld zum Entsperren stehen in der Schrift und Farbe der Anwendung und wachsen mit „Schrift größer“;
   das Entsperrfeld ist mindestens 44 Pixel hoch und hat einen deutlicheren Rahmen. Platzhaltertexte stehen nicht mehr kursiv.
   Lange Gruppentitel werden getrennt, damit die Ansicht bei 320 Pixel Breite nicht verbreitert wird.
-- Die Hinweise zur Ehegatten-Notvertretung nennen auch den Fall, dass für Gesundheitsfragen schon eine Betreuung bestellt ist. Der Hinweis
-- Der Hinweis zum Testament nennt zu den zwei Wegen (eigenhändig, vollständig von Hand geschrieben und unterschrieben, oder beurkundet
-- Pro: Die Startseite sagt „Verschlüsselt, ohne Konto. Zugänge, Verträge und Abläufe an einem Ort, und für jede Stelle der passende
-- Pro: Die vier Listen „Erste Schritte …“ schlagen ihre Schritte in förmlichen, kurzen Sätzen vor; die Einzelheiten stehen in der Hilfe.
-- Pro: Der Hinweis am Feld „Letzte Versammlung wegen Kapitalverlust“ nennt den Anlass: „Falls wegen des Verlusts der Hälfte des
-- Pro: Prüftermine lesen Listen mit Gültigkeitsdatum nur aus Bereichen und Feldern, die Pro anbietet.
 
 ### Behoben
-- Patientenverfügung: Wer bei „Wiederbelebung in den oben beschriebenen Situationen“ Versuche der Wiederbelebung wählt, wird nicht mehr
-- Pro zeigte den Navigationspunkt „Notfall“, der eine leere Ansicht öffnete. Er entfällt dort.
 - Pro, Deutsch: Der Knopf „English“ vor dem Depot zeigte die Startseite von Vivodepot Privat. Er zeigt jetzt die von Pro.
-- Pro, Zusammenstellen: Die zwanzig privaten Identitätsfelder, die Pro nicht anbietet, standen als Felder zum Füllen da. Sie stehen dort
 - Eine einzelne Kontaktkarte landete beim automatischen Erkennen in den eigenen Identitätsangaben. Sie wird jetzt eine neue Person.
 - Am schmalen Bildschirm (etwa 390 Pixel, Touch) fiel die Anwendung auf ungestaltetes HTML zurück, sobald das Menü über der
   Notfall-Ansicht geöffnet wurde. Das Menü lässt die Gestaltung jetzt stehen.
@@ -593,25 +512,11 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
 ## [v1.0.956] – 2026-10-28
 
 ### Hinzugefügt
-- Der Erbvertrag ist ein eigenes Vorsorge-Instrument im Bereich „Vorsorge & Recht“. Er wird notariell geschlossen und trägt
-- Wer eine Datei, einen Auszug oder eine Antwort weitergibt, wird danach gefragt, ob die Weitergabe unter
 - Jeder Empfängerkreis zeigt unter der letzten Ausgabe bis zu fünf frühere, eingeklappt, je mit Zeitpunkt, Zahl der
   Angaben und Art (Datei oder QR-Code). Was ausgegeben wurde und an wen, hält er nicht fest. Der Verlauf bleibt auf dem
   Gerät.
-- Pro, Bereich „Betrieb“: Ein Feld hält die Unterrichtung der Beschäftigten beim Betriebsübergang fest, also wann,
 - Pro zeigt unter dem Hinweis eines Felds „Vorschrift: …“, wenn eine unabhängige Quellenprüfung die Vorschrift für
   dieses Feld bestätigt hat. Felder ohne geprüfte Vorschrift zeigen keine.
-- Pro, „Kontakte und Vertretung“: Die vier Listen „Erste Schritte …“ bringen vorgeschlagene Schritte mit, auf Deutsch
-
-### Geändert
-- Testament, Sorgerechtsverfügung und Verfügung zur digitalen Nachbildung bieten als Form nur noch „vollständig von Hand
-- Pro: Das Feld „Anzeigen an Gemeinde und Finanzamt“ heißt jetzt „Meldungen bei Vertretung, Übergabe oder Aufgabe“.
-- Pro, Englisch: Die Hinweise zur gerichtlichen Genehmigung sagen „custodianship“ und „custodianship court“ nach der
-- Englisch: Die Angehörigen-Vorlage sagt „living will“ statt „advance directive“; Studio nennt „Living will“ und
-
-### Behoben
-- Pro: Die Vorlagen ab Werk, etwa die Vorbereitung des Erbscheins, waren in Pro nicht zu sehen. Sie stehen jetzt im
-- Pro: Die Vorbereitung des Erbscheins übernahm eine nicht vorgesehene Testamentsform aus älteren Angaben als
 
 ## [v1.0.955] – 2026-10-27
 
@@ -621,19 +526,12 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   Einstellungen. Die Anwendung baut dafür selbst keine Verbindung auf; sie öffnet die Brücke unter pod.vivodepot.de als
   eigenes Fenster und reicht ihr die schon verschlüsselte Datei. Die Brücke zeigt, für wen die Datei lesbar wird, und legt
   erst nach einem Klick ab.
-- Pro hat im Bereich „Unterlagen“ ein Rechnungsarchiv: welche Rechnungen, in welchem Format, wo abgelegt und bis wann
-- Pro fragt unter „Gesellschaft und Nachfolge“ für den Verkauf des Betriebs nach Kaufpreis, Stichtag der Übergabe und
-- Die vier Anlässe in Pro (Vertretung, Übergabe, Einarbeitung, Nachfolge) führen je Abschnitt mit Leitfragen, auf Deutsch
 
 ### Behoben
-- In den Anlässen von Pro standen die Überschriften der Abschnitte leer da.
 - Die Hilfe „Was Vivodepot nicht sieht“ sagte, die Netzadresse werde höchstens sieben Tage gespeichert. Für „Link senden“
   und „Sicher weitergeben“ sagt sie jetzt: Der Server sieht sie wie bei jedem Seitenaufruf; beim Hochladen wird sie nur als
   Prüfwert gespeichert und mit der ersten Bereinigung nach 25 Stunden gelöscht, beim Abruf nicht gespeichert; in den
   Zugriffsprotokollen des Anbieters steht sie anonymisiert, bis zu acht Wochen.
-
-### Geändert
-- Das Feldregister unter register.vivodepot.de wiederholt keine Erläuterung mehr. Die Bereiche von Pro heißen dort wie in
 
 ### Sicherheit
 - VD-SEC-031 (hoch): Behoben in v955.
@@ -662,12 +560,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   Sicherung. Anmeldung mit Solid-OIDC und DPoP ohne Erneuerungs-Token; die Person bestätigt den Speicher vor dem ersten
   Schreiben; bei einer Freigabe an eine Stelle liegt ein Access Grant nach dem LWS-Entwurf daneben. Die Anwendung selbst baut
   weiter keine Verbindung auf.
-- Tiere haben in Privat einen eigenen Bereich in der Gruppe „Alltag“. Angaben zu Tieren, die bisher unter den
-- Pro, die berufliche Fassung, bekommt neue Angaben: Rechtsform, laufende Verträge, Verkauf und Übergabe; die ersten Tage
-- Pro hat einen neuen Abschnitt „Register und Kennungen“ für die Kennungen des Betriebs, etwa EORI, USt-IdNr., EUID, LEI,
-- Die Berufsmodule Kanzlei und Steuerberatung fragen nach Anderkonten und Fremdgeld, als sensible Angabe.
-- Pro bringt unter „Vollmachten“ drei Auszüge mit, für die Steuerberatung, die Bank und die Nachfolge, und zwei Vorlagen,
-- Die Hilfe hat in Pro ein eigenes Thema zur beruflichen Fassung.
 - Die Suche findet jetzt auch Bereiche und Abschnitte.
 - In einzeiligen Feldern eines Dialogs und im Passwortfeld beim Öffnen, auch beim Öffnen mit Code, löst die
   Eingabetaste die Hauptaktion aus.
@@ -681,7 +573,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   by“ in der Zeile der Anwendung abschalten, nie auf Ausgaben.
 
 ### Behoben
-- In den Auszügen von Pro verrutschten Angaben einer Liste in die falsche Zeile, wenn eine Zeile ein Unterfeld leer
 - Nimmt man eine Angabe oder ein Unterfeld zurück, geht sie jetzt auch über die Angehörigen-Blätter, die Notfallkarte
   samt den Kontakten in ihrem QR-Code und unter „Personen, die etwas sehen dürfen“ über die Bausteine „Im Notfall
   (Krankenhaus)“, „Bei Pflege (Heimaufnahme)“ und „Für die Bestattung“ nicht mehr hinaus. Über die Oberfläche lässt sich
@@ -695,10 +586,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   verschlüsselte Datei auf unsere Ablage. Die Hilfe nennt jetzt beide Wege, was die Ablage sieht und wann sie löscht.
 
 ### Geändert
-- Pro bietet keine privaten Angaben mehr an: die Ablageorte von Patienten- und Betreuungsverfügung, die Versorgung der
-- Pro bringt die Vorlagen für Patientenverfügung, Vorsorgevollmacht, Betreuungsverfügung, KI-Verfügung und Organspende
-- Beim Einrichten eines Fachs sagt die Anwendung jetzt: „Eine Datei, die Sie einmal weitergegeben haben, können Sie nicht
-- Die englische Fassung nennt Patientenverfügung und Vorsorgevollmacht „living will“ und „enduring power of attorney“.
 - Ein Sprachmodul darf bis 1 MiB groß sein.
 - Nachbau: Aus dem öffentlichen Quelltext lässt sich der Kern nachrechnen (SECURITY.md, Abschnitt 8). Die Produkte lassen sich
   seit v1.0.933 nicht mehr byte-gleich nachbauen, weil Vivodepots eigene Vorlagen nicht im öffentlichen Repository liegen. Die
@@ -740,13 +627,11 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   Lese-App nur mit dem Passwort der Inhaberin auf, nicht mit dem Passwort der Vertretung. Ein abgelaufenes Fach nennt sie mit
   eigenem Satz statt als falsches Passwort. Die Lese-App liest die Datei dabei mit demselben Leser wie die Anwendung.
 - Auf schmalen Telefonen brechen die Knöpfe eines Dialogs jetzt in eine zweite Zeile um, statt am Rand abgeschnitten zu werden.
-- In der Antwort auf eine Anfrage und unter „Selbst zusammenstellen“ ließ sich eine fehlende Angabe nur als freier Text
 - Eine Pro-Datei ohne Beschreibung ihrer Bereiche, etwa ein Ausschnitt von vor v937 oder eine Übergabe per QR-Code, zeigt ihre
   Pro-Bereiche jetzt auch in der Lese-App, und Vivodepot Privat und Pro benennen die Bereiche eines Berufsmoduls, wenn die Datei dort
   Angaben trägt.
 
 ### Geändert
-- Die Staatsangehörigkeit wählt man jetzt aus der amtlichen Liste (im deutschen Rechtsraum die des Statistischen Bundesamts),
 - Eine Antwort-Datei über 16 MiB erkennen die Anwendung, die Lese-App und das Studio nicht mehr als Antwort. Das Studio liest sie
   unter „Eingegangene Antworten öffnen“ gar nicht erst ein und meldet „Die Datei ist zu groß für eine Antwort und wird nicht
   geöffnet.“
@@ -842,7 +727,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   Schlüsseldatei gehört. Dann wird die Anfrage signiert, beim Veröffentlichen entsteht eine eigene Schlüsseldatei für diese Anfrage,
   und die Person antwortet ohne Passwort. Mit „Antworten öffnen“ öffnet man die Antworten mit dieser Schlüsseldatei. Ohne Zertifikat
   oder mit einem abgelaufenen oder widerrufenen bleibt es beim Einmalpasswort wie bisher.
-- Bei deutschem Rechtsraum steht in „Vorsorge & Recht“ über der Liste „Vorsorge-Instrumente“ ein Satz, dass sich die Dokumentarten
 
 ### Geändert
 - Jedes PDF der Anwendung nennt jetzt die Software, mit der sie entstanden ist: Der Fuß der PDFs, das Dokument-PDF, das PDF eines Widerrufs,
@@ -856,7 +740,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
 - Ein Passwort mit Umlaut oder ß öffnet die Depot-Datei jetzt in der Anwendung und in der Lese-App, gleich in welcher
   Zeichenform es ankommt. Bisher konnte ein Passwort, das etwa beim Einfügen mit zerlegtem Umlaut ankam, die Datei in der
   Anwendung öffnen und in der Lese-App nicht. Dasselbe gilt für Sub-Depots und für das Einmalpasswort einer Antwort, auch im Studio.
-- Wer eine Vorsorgevollmacht und eine Bankvollmacht eingetragen hat, dem nannte die „Notfallkarte“ unter Umständen die Person der
 - In der Lese-App wirkten Erweiterungen, die eine geöffnete Datei mitbrachte, ohne dass jemand sie gewählt hatte, etwa Texte,
   Bereiche oder eine Marke. Jetzt wirkt eine solche Erweiterung dort nur, wenn sie ab Werk ist oder einen nachgeprüften Beleg trägt.
   Unter der Herkunftsangabe steht dann „Diese Datei bringt Erweiterungen mit, die hier nicht angewandt werden:“ mit Name und Wirkung
@@ -929,11 +812,9 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   Anwendung sagt das vorher, und Lese-App und Studio zeigen „Diese Antwort ist nicht signiert (Browser ohne Ed25519).“ Eine
   unsignierte Antwort aus einer früheren Fassung trägt den Satz „Diese Antwort ist nicht signiert. Die Fassung, mit der sie
   erstellt wurde, signiert noch keine Antworten.“
-- Die zwei Auszüge zur Vorbereitung eines Antrags bei Gericht, Beratungshilfe und Erbschein, sind unter dem Namen „Zugang zum
 - Bevor die Anwendung eine Antwort mit einem Einmalpasswort unter 16 Zeichen verschlüsselt, erscheint der Hinweis „Kurzes
   Passwort“: Ein kurzes Passwort lässt sich leichter erraten, und man kann die anfragende Stelle um ein längeres bitten. Mit
   „Trotzdem verschlüsseln“ geht es weiter, mit „Abbrechen“ zurück zur Eingabe.
-- Bei deutschem Rechtsraum nennt der Fuß eines Dokuments, etwa einer Patientenverfügung, dass die Dokumentart nach deutschem Recht
 
 ### Geändert
 - Für eine Datei oder einen QR-Code für eine Person („Datei für diese Person erzeugen“, „QR-Code für diese Person erzeugen“) und
@@ -941,14 +822,12 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   Schlüsseldateien schreiben) gelten jetzt mindestens 12 statt 8 Zeichen.
   Dateien mit kürzerem Passwort aus früheren Fassungen öffnen weiter. Enthält ein Passwort Umlaute, ß oder €, rät die Stärkeanzeige,
   sie besser wegzulassen, weil Tastatur und Zeichenkodierung auf einem anderen Gerät manchmal anders sind.
-- Beim Umsehen ohne Depot steht je Ansicht nur noch eine Aufforderung zum Anlegen: Zeigt die Ansicht schon die Karte „Sie sehen sich
 - Studio: Nach „Sicherung speichern“ entsteht mit „Antragsdatei erstellen“ die Datei, die mit dem Antragsformular an Vivodepot
   geht. Sie enthält den öffentlichen Schlüssel und einen Nachweis, dass man den privaten Schlüssel besitzt; dafür trägt man die
   „Antragsnummer (steht im Antragsformular von Vivodepot)“ ein. Die einzelne Datei mit dem öffentlichen Schlüssel entfällt.
   Für das Angehörigen-Blatt braucht es die Antragsdatei nicht.
 - Eine Erweiterung für das Erscheinungsbild ohne Signatur kann die Schrift nicht mehr beliebig klein setzen: Es gelten dieselben
   Untergrenzen wie für ein Erscheinungsbild, 10 px je Schriftrolle und 14 px für den Fließtext. Ein kleinerer Wert wird verworfen.
-- Im öffentlichen Feldregister sind die drei Zwischenspeicher des Geburts-Assistenten als „deprecated“ markiert: Sie
 - Im öffentlichen Feldregister tragen 114 Kennungen eine Entsprechung zu den SEMIC Core Vocabularies der EU (exakt, nah oder
   weiter gefasst); die Grade sind die Auslegung von Vivodepot.
 
@@ -960,7 +839,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
 - Eine Meldung, die bei offenem Dialog erscheint, etwa ein Fehler beim Export, lag unter dem Weichzeichner und war verschwommen.
   Sie liegt jetzt über dem Dialog, in jedem Erscheinungsbild und ebenso bei Bannern; bei offenem Dialog steht sie am oberen Rand,
   damit sie seine Knöpfe nicht verdeckt.
-- Die Gültigkeitszeile unter „Reisepass — ausgestellt am“ (Bereich „Mobilität & Reise“) stand eingerückt in der Spalte der
 
 ### Sicherheit
 - VD-SEC-009 (hoch): Behoben in v931.
@@ -975,7 +853,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   Abhilfe: auf v931 aktualisieren und keine Erweiterung aus einer Datei wählen, die man nicht selbst angelegt hat.
 
 ### Hinzugefügt
-- Neue Lebenslage „Längere Krankheit“. Sie nennt die Unterlagen, die meist dazugehören (Krankschreibungen, Schreiben der
 - Ein QR-Code, der auf eine Webadresse führt, nennt die Adresse lesbar darunter: im Fenster „QR-Code für diese Person“ Host und
   Pfad, ohne den Teil mit dem Inhalt. Studio: unter dem QR-Code einer Anfrage steht ihre kurze Adresse, und „QR-Code mit Adresse
   herunterladen“ liefert ein Bild zum Aushängen, auf dem die Adresse mitgedruckt ist.
@@ -1179,8 +1056,6 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
 - Das Erscheinungsbild kommt auch außerhalb des Inhalts ohne Linien aus: Kopfleiste, Seitenleiste und Fuß stehen auf Fläche. Fokus
   und Fehler behalten ihre Kennzeichnung.
 - Im geöffneten Sub-Depot trägt die ganze Oberfläche den Ton des Depots, nur die Marke behält ihre helle Fläche (U2-ADR-236).
-- Die Töne für ein Sub-Depot sind Ton, Altrose, Nebel, Kiesel, Malve, Pfirsich, Hellblau und Rosé. Hafer, Schilf und Flieder wählt
-- Das Feld „Name im Depot“ (Neue Person) sagt, wozu es da ist: „So erscheint die Person überall im Depot. Familienname und Vornamen
 - Der Hinweis zum Einrichten in der Kopfzeile trägt kein Warndreieck mehr.
 - `docs/vc-issuer/did.json` trägt den öffentlichen Schlüssel der Trust-Authority statt einer Vorlage mit Platzhalter.
 - Kleinere sichtbare Änderungen: Das Studio trägt den Glas-Look, sein Kopf „VIVODEPOT Studio“ steht in einer Zeile. Das PDF
@@ -1204,15 +1079,11 @@ Diese Fassung enthält auch die Änderungen der Fassungen v1041 bis v1044, die n
   Abhilfe: auf v923 aktualisieren. Ab v923 löst ein Vorlagenfeld nur für die geprüfte Stelle auf, der
   die Vorlage gehört; eine bereits herausgegebene Antwort bleibt, wie sie war.
 
-### Behoben
-- Eintragszeilen in Listen zeigen ein ausgefülltes, nicht sensibles Unterfeld mit seiner Beschriftung („Beschriftung: Wert“), in
-
 ## [v1.0.922] – 2026-10-08
 
 Enthält die nicht einzeln ausgelieferte Fassung v921.
 
 ### Hinzugefügt
-- Pro ohne Notfall: Pro kennt die Situationen Vertretung, Übergabe, Einarbeitung und Nachfolge, dazu 55 neue Felder und die
 - ICD-Codes zeigen immer den amtlichen Titel, daneben den Begriff aus dem Alphabetischen Verzeichnis. Was die amtliche Liste
   nicht führt, steht als „nicht amtlich“ da.
 - Beispiel-Integration `examples/anfrage-antwort`: eine Anfrage bauen und eine Antwort öffnen, ohne Vivodepot-Server.
@@ -1222,14 +1093,12 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
 - Feldregister: CC0 steht in der Datei, jede Kennung bekommt eine feste Adresse unter `/feld/`, mit Fassungen.
 
 ### Geändert
-- Die vier Produkte tragen ab Werk das Erscheinungsbild „Salbei mit Glas“: Fläche und Abstand statt Linien, ab Werk ohne Icons.
 - Die Startseite bietet „Depot anlegen“ und leiser darunter „Erst umsehen“. Wer in der Umschau etwas eintragen will, kommt
   direkt zu „Depot anlegen“; nach dem Anlegen steht der Fokus wieder im angeklickten Feld. Die Knöpfe der Umschau nennen ihr
   Feld, zum Beispiel „Geburtsdatum eintragen“.
 - Die Seitenleiste zeigt ihre Ebenen deutlicher, und der Eintrags-Dialog nimmt den Fokus.
 - In Listen steht der erste Eintrag im Bereich, darunter „Weitere(s) … hinzufügen“.
 - In der Benutzersicht stehen keine technischen Markierungen mehr.
-- Pro trägt keine privaten Kacheln und Lebenslagen mehr. pro-de und pro-en kommen ab Werk ohne das Notariatsmodul; es soll
 - Die öffentliche Wurzeldatei `vivodepot.html` nennt in ihrer ersten Kommentarzeile Fassung, Rolle und Prüfweg, und das README
   sagt in den ersten Zeilen, dass sie das Gerüst ist.
 
@@ -1248,7 +1117,6 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
 - In Safari im Tab bleibt nichts mehr nur still im Browserspeicher: „Depot anlegen“ bietet zuerst die App an, im Browser danach
   „Als Datei ablegen“, und die Erinnerung zum Sichern kommt beim nächsten Besuch, sobald es seit der letzten Datei Änderungen
   gibt.
-- Pro rahmt seine eigenen Bereiche und Berufsmodule nicht mehr als fremd, und kein Assistent zeigt auf eine leere Seite.
 - Eine Schriftart ohne eigene Schriftdatei fällt nie auf eine Serifenschrift zurück.
 - Studio: Optionen ohne Code und Zeilen eines Format-Moduls gehen nicht mehr still verloren.
 - Felder sind nachts lesbar, deaktivierte Knöpfe ebenso, und der Fokus bleibt in einem zugeklappten Feld sichtbar.
@@ -1265,11 +1133,9 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
 - Die Leiste zeigt nur noch die Bereiche, ohne Unterzeilen. Daten einlesen, Daten herausgeben, Herausgegeben, Meine
   Dokumente, Prüftermine und Sub-Depots stehen gesammelt unter einem eingeklappten Punkt „Austausch und Überblick“.
 - Die verwalteten Depots heißen jetzt überall „Sub-Depots“.
-- Pro: Die Bereiche heißen kürzer: Vollmachten, Gesellschaft und Nachfolge, Finanzen, Betrieb, Unterlagen, Kontakte und
 - Studio: Beim Einreichen fragt die Maske nicht mehr nach Funktion, Anwendungsbereich und Use Case; die Telefonnummer ist
   freiwillig. Nach dem Erzeugen zeigt eine Karte, dass die Einreichung fertig ist. Die deutschen Texte sagen „Einreichung“
   und „Vorlage“ statt Submission und Template.
-- Vorführung „Aufnahme im Krankenhaus: wer entscheidet für Frau Mustermann?“: Das Herausgeben zeigt drei eigene Schritte,
 
 ### Behoben
 - Ein Partnerprodukt trug ab Werk den Namen des Partners, aber nicht dessen Logo, Kopfzeilenfarbe und Farben. Jetzt
@@ -1311,31 +1177,21 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
   Abhilfe: auf v918 aktualisieren und die Datei einmal öffnen und speichern. Danach sind diese Angaben an den verschlüsselten
   Inhalt gebunden; eine Änderung meldet die Anwendung nach der Passworteingabe, veränderte fremde Felder verwirft sie.
 
-### Hinzugefügt
-- Die Vorsorgevollmacht als Datei nach dem Medizinischen Informationsobjekt Patientenkurzakte 1.0.0 der
-
-### Geändert
-- Englisch: Ein Hinweis zur Beratungshilfe sagt jetzt „advice assistance“ statt „legal aid“.
-
 ## [v1.0.917] – 2026-10-05
 
 ### Hinzugefügt
-- Vorführung „Vertretung“ (englisch): eine vertretende Person mit
 - SD-JWT VC: Die Ausgaben im Format SD-JWT VC tragen jetzt eine Signatur (Ed25519) und enden auf `.sd-jwt`. Die Datei
   ist selbst signiert, mit einem Schlüssel, den die Anwendung aus dem Passwort der Person ableitet. Das ersetzt nicht
   die Bestätigung einer ausstellenden Stelle. Unterstützt der Browser Ed25519 nicht, entsteht eine unsignierte Datei
   mit der Endung `.jwt` (U2-ADR-457).
-- Nachweise in „Bildung & Beruf“ zeigen ihre Gültigkeit: gültig ab, gültig bis, abgelaufen oder noch nicht gültig. Ein
 - Die Lizenzhinweise zu LOINC und SNOMED CT (Global Patient Set) stehen im Wortlaut in den Einstellungen.
 - Hilfe: drei neue Themen („Lese-App“, „Daten einlesen“, „Daten herausgeben“). Das Thema „Depot und Passwort“ sagt
   jetzt, was gilt, wenn Sie einen Wiederherstellungs-Code eingerichtet haben.
-- Vivodepot Pro bringt die Auszüge „Erbschein — Vorbereitungsauszug“ und „Beratungshilfe — Vorbereitungsauszug“ mit.
 
 ### Geändert
 - Vorführungen: Die Notiz steht auf einem eigenen Platz und bleibt im Bild, auch hinter Dialogen und auf dem Handy.
   Die Sicherungsanzeige zeigt „Beispiel — wird nicht gespeichert“. Eine Demo fragt beim Verlassen nicht mehr nach,
   und ihre Einstiegsseite leitet nicht mehr weiter, sondern zeigt den Bau-Commit und einen Knopf „Demo starten“.
-- Wo der Vollmachtsumfang § 1829 BGB nennt, steht neben der Lebensgefahr jetzt auch der schwere, länger dauernde
 - Jeder verschlüsselte Teil der Depotdatei wird auf das nächste volle Kilobyte aufgefüllt. Wer mehrere Fassungen einer
   Datei aufbewahrt, etwa ein Cloud-Anbieter, sieht an der Länge nicht mehr, ob sich ein Teil um weniger als ein Kilobyte
   geändert hat. Die Datei wird dadurch um 6 bis 10 % größer (U2-ADR-464).
@@ -1346,14 +1202,12 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
   sendet keine Daten aus Ihrem Depot an einen Server.
 - Der Hinweis zum Ablageort sagt jetzt, dass jeder mit der Datei ihn lesen kann, ohne Passwort und ohne die App, und rät
   zu einer unpräzisen Angabe.
-- Patientenverfügung (v874, U2-ADR-459): Das erzeugte Dokument steht Zeile für Zeile im Wortlaut der Textbausteine des
 - Bringt eine Datei die Kopie eines mitgelieferten Auszugs aus einer früheren Fassung mit, ersetzt die App sie beim
   Öffnen durch die aktuelle Fassung und vermerkt das nach dem Öffnen und in den Einstellungen. Eine veränderte Kopie
   bleibt, wie sie ist.
 - Im Studio und beim Sichern in „Schlüssel teilen“ werden private Schlüssel nur noch mit Passwort gespeichert
   (Dateiendung `.vdkey`).
 - Die Ausgabe heißt jetzt „Bildungsangaben (maschinenlesbar)“, vorher „Bildungsnachweise (maschinenlesbar)“.
-- Der Hinweis am Feld „Abschrift im Register hinterlegt“ (Zentrales Vorsorgeregister) ist neu gefasst.
 
 ### Behoben
 - Firefox fragte beim ersten Sichern ohne Vorwarnung, ob die Seite Daten dauerhaft speichern darf. Jetzt sagt ein Hinweis
@@ -1363,7 +1217,6 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
 ## [v1.0.857] – 2026-10-02
 
 ### Hinzugefügt
-- Der Export als HL7 FHIR IPS trägt Vorsorgevollmacht, Patientenverfügung und Betreuungsverfügung als eigene Sektion
 - Namen und Anschrift in getrennten Feldern (U2-ADR-467): Personen haben Familienname und Vornamen, Identität und
   Personen haben Straße, Hausnummer, Postleitzahl und Ort. Die bisherigen Einträge bleiben stehen. Aus einer bisherigen
   Anschrift schlägt die Anwendung die Teile nur vor; sie gelten erst, wenn die Person sie übernimmt. Namen werden nie
@@ -1386,7 +1239,6 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
 - In der installierten Desktop-App von Chrome und Edge öffnet ein Doppelklick auf die Depotdatei die Anwendung mit dieser
   Datei; sie wird das Speicherziel. Ist schon ein Depot offen, wird es zuerst geschlossen, mit Warnung, falls etwas
   ungesichert ist (U2-ADR-463).
-- Notfall: Die Notfallkarte zeigt, wo die Vorsorgevollmacht liegt, wie bisher schon bei der Patientenverfügung (Nachtrag
 - Anfragen per QR-Code: Das Studio erzeugt für eine signierte Anfrage eine kompakte Form, die die Stelle unter einer
   kurzen Adresse ablegt; der QR-Code trägt nur diese Adresse und bleibt so vom Aushang lesbar. Die Anwendung liest die
   kompakte Form aus Link und eingefügtem Text, prüft die Signatur wie bisher und liest Anfragen in der bisherigen Form
@@ -1427,10 +1279,7 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
   Format.
 - Vertretung: Ein Fach kann ablaufen („gilt bis“); ein abgelaufenes Fach öffnet nicht mehr. Im FHIR-Export erscheint
   die Vertretung mit ihrer Rolle und ihrem Ende.
-- Notfall: Schwangerschaft und Weglaufgefährdung sind eigene Felder; im IPS-Export erscheinen sie als
 - Bildung: Ein fremd ausgestellter Open Badge 3.0 wird als Original verwahrt und unverändert vorgezeigt.
-- Verwaltung: Bei den Stammdaten-Feldern (Name, Anschrift, Geburtsdatum u. a.) zeigt die Anwendung den Bezug zum
-- Vorführung: Die Erklärtexte erscheinen als Notiz am jeweiligen Element; eine Demo „Patientin“ zeigt Originalbefunde
 - Vivodepot Studio: Das Werkzeug für Vorlagen heißt jetzt so und führt im Kopf zu vivodepot.de. Die Allergene Erdnuss
   und Schalenfrüchte stehen wieder zur Auswahl.
 - Nachbau: Die ausgelieferten Dateien lassen sich aus dem Quelltext byte-gleich nachbauen; wie, steht in
@@ -1449,7 +1298,6 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
 - Notfallkarte: der Name steht in der Reihenfolge, die die Bürgerin gewählt hat („Familienname zuerst anzeigen“) — bisher
   immer Vorname zuerst (U2-ADR-277, Entscheidung vom 05.09.2026, nachgetragen).
 - Eine über ein Fach geöffnete Vertretung konnte Angaben ändern; sie liest jetzt nur.
-- In Pro lieferten Bürger-Bereiche ohne Werte an mehreren Stellen leere Antworten oder brachen ab; sie werden jetzt
 - FHIR-Export: ICD-10-GM und ATC tragen die Adresse aus dem deutschen Basisprofil und die Version des Codesystems.
   Bestehende Depots werden beim Öffnen umgestellt.
 - Ein Exportweg hieß nach einem XÖV-Standard, den es für diese Daten nicht gibt; er heißt jetzt
@@ -1490,9 +1338,6 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
   öffnet, legt im selben Schritt ein neues Passwort fest; der Code gilt weiter. In den Einstellungen: Zustand,
   neu einrichten, entfernen (mit dem Hinweis, dass ältere Kopien den Code weiter tragen). Beim Passwortwechsel gilt
   der Code weiter, wenn er eingegeben wird, sonst fällt er weg. Eine exportierte Kopie trägt ihn nie.
-- Vorsorge: neue Gruppe „Verständigung und Unterstützung“ — Sprache, Unterstützung bei der Verständigung (Dolmetschen,
-- Notfallkarte: „Besondere Situation“ und „Hinweis für Rettungskräfte“ stehen jetzt auf der Karte (höchstens 160 Zeichen,
-- Vorsorge: die Festlegungen, die der Assistent zur Patientenverfügung schreibt, sind Felder des Bereichs Vorsorge und
 - Bildung: ein fremd ausgestellter European Digital Credential wird als Original verwahrt und byte-gleich vorgezeigt
   (U2-ADR-443).
 
@@ -1506,12 +1351,8 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
 ### Behoben
 - FHIR-Export: `display` ist nur noch der offizielle Begriff des Codesystems oder fehlt; der eigene deutsche Name steht
   in `text`. Die mitgelieferten ICD-10-GM-Codes sind endständig (E11.90, I10.90, J45.99 statt E11.9, I10, J45.9).
-- Der Hinweis am Feld „Abschrift im Register hinterlegt“ behauptete eine Rechtslage zum Zentralen Vorsorgeregister, die
 
 ## [v1.0.811] – 2026-09-27
-
-### Hinzugefügt
-- Identität: die Ablageorte von Geburtsurkunde, Ehe- oder Lebenspartnerschaftsurkunde und Familienstammbuch sind eigene
 
 ## [v1.0.810] – 2026-09-27
 
@@ -1550,9 +1391,7 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
 ## [v1.0.806] – 2026-09-26
 
 ### Behoben
-- Die englische Ausgabe zeigt die Lebenslagen englisch, im Wegweiser, in der Bestandsauswahl und in der Suche.
 - Einstellungen → Rechtliches verlinkt die Datenschutzerklärung der Webseite.
-- Englische Ausgabe: die rechtliche Betreuung heißt „court-appointed representation“ statt „guardianship“; die
 - Template-Generator: das Impressum verlinkt auf vivodepot.de statt Platzhalter zu zeigen; das Logo der App steht im
   Kopf, und auf schmalen Bildschirmen bleibt er bedienbar.
 
@@ -1577,9 +1416,6 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
 
 ## [v1.0.800] – 2026-09-25
 
-### Hinzugefügt
-- Vorsorge: Ablehnung der Notvertretung durch Ehegatten, mit Datum und Eintragung im Zentralen Vorsorgeregister
-
 ### Behoben
 - Die Einstellungen zeigten die Version als „vv1.0-rc“, jetzt „v1.0“.
 
@@ -1594,7 +1430,6 @@ Enthält die nicht einzeln ausgelieferte Fassung v921.
 ## [v1.0.797] – 2026-09-25
 
 ### Behoben
-- Die Vorsorgevollmacht entsteht wieder als PDF; sie brach ab, sobald die Gesundheitssorge beantwortet war.
 - Ein Auszug aus einem Sub-Depot trägt die Personen und Institutionen, auf die seine Felder verweisen; die Antwort auf
   eine Anfrage meldete sonst etwa eine hinterlegte Bevollmächtigte als „nicht hinterlegt“.
 
