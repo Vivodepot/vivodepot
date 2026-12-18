@@ -62,6 +62,16 @@ async function seiteAmStart(browser, breite = 390) {
   return { seite, fehler };
 }
 
+/* BIS EINGERICHTET (12.12.2026): nach dem Klick auf „Anlegen“ wartet die Probe, bis das Einrichten-Formular zu ist, höchstens
+   `ms`; vorher stand hier eine feste Pause von 500–600 ms. Auf dem Air dauerte das Anlegen unter Volllast länger, und dieselben
+   Weg-Proben waren im selben Lauf mal grün, mal rot (air-l4 an 0ef31423c). → ob das Formular zu ist. */
+const EINGERICHTET_MS = 15000;
+async function bisEingerichtet(seite, ms = EINGERICHTET_MS) {
+  const zu = () => { const e = document.querySelector('#id-pw'); return !e || e.getBoundingClientRect().width === 0; };
+  await seite.waitForFunction(zu, null, { timeout: ms, polling: 100 }).catch(() => {});
+  return seite.evaluate(zu);
+}
+
 /** Frische Seite MIT eingerichtetem Depot. Bricht laut ab, statt leer zu messen. */
 async function seiteMitDepot(browser, pw, breite = 390) {
   const { seite, fehler } = await seiteAmStart(browser, breite);
@@ -85,8 +95,7 @@ async function seiteMitDepot(browser, pw, breite = 390) {
       .find((b) => /anleg|einricht|erstell|speicher|weiter|fertig|ok/i.test(b.textContent || ''));
     if (k) k.click();
   });
-  await seite.waitForTimeout(600);
-  const drin = await seite.evaluate(() => { const e = document.querySelector('#id-pw'); return !e || e.getBoundingClientRect().width === 0; });
+  const drin = await bisEingerichtet(seite);
   assert.ok(drin, 'Vorlauf: das Depot ist eingerichtet — ohne das misst jeder Schritt den Startbildschirm');
   return { seite, fehler };
 }
@@ -125,4 +134,4 @@ const sichtbar = (sel) => new Function(`const e = document.querySelector('${sel}
   if (!e) return false; const r = e.getBoundingClientRect();
   return getComputedStyle(e).display !== 'none' && r.width > 0 && r.height > 0;`);
 
-module.exports = { HTML, seiteAmStart, seiteMitDepot, wegLaeufer, knopfSichtbar, sichtbar };
+module.exports = { HTML, seiteAmStart, seiteMitDepot, wegLaeufer, knopfSichtbar, sichtbar, bisEingerichtet, EINGERICHTET_MS };

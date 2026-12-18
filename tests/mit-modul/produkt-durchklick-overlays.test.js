@@ -1,5 +1,5 @@
 'use strict';
-/* Befund HILFE-OVERLAY-HOHL (23.09.2026): aufraeumen() in tools/produkt-durchklick-messen.js kannte #hilfe-overlay nicht;
+/* Befund HILFE-OVERLAY-HOHL (23.09.2026): aufraeumen() in produkt-durchklick-messen (intern) kannte #hilfe-overlay nicht;
    das offene Overlay deckte jeden folgenden Klick ab, 16 von 39 Sichten blieben unbesucht und der Lauf war trotzdem grün.
    Diese Probe hält die Klasse: jede Kennung auf „-overlay“, die der Kern anlegt oder gestaltet, steht in VOLLBILD_OVERLAYS,
    die aufraeumen() schließt. #overlay selbst (Anlass-Auswahl) schließt aufraeumen() über #a-zurueck und zählt nicht mit. */

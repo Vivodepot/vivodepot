@@ -119,6 +119,26 @@ test('[Release·Notes·gleich] openCoDE und GitHub tragen denselben Text, mit un
   }
 });
 
+/* RELEASE-KOPF (06.12.2026): Name, drei wichtigste Änderungen und „Privat öffnen“ entstehen aus den Notes, nicht von Hand. */
+test('[Release·Kopf] je Sprache: Stichworte und Öffnen-Link nach der Fassungszeile; der Name nennt, was neu ist; GitHub und openCoDE gleich', () =>
+  mitKopie(mitNotes(NOTES), (q) => mitZiel((ziel) => {
+    assert.deepEqual(R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1', ziel }).fehler, []);
+    const { rel, gh } = lesen(ziel);
+    assert.match(rel.description, /\*\*Fassung 1 \(1\. Oktober 2026\)\*\*\n\nDas Wichtigste: Etwas auf Deutsch\n\n\[Vivodepot Privat öffnen\]\(https:\/\/privat-de\.vivodepot\.org\/\?von=github\)/);
+    assert.match(rel.description, /\*\*Version 1 \(1 October 2026\)\*\*\n\nHighlights: Something in English\n\n\[Open Vivodepot Private\]\(https:\/\/privat-en\.vivodepot\.org\/\?von=github\)/);
+    assert.equal(rel.name, 'Vivodepot v1.0.1 · Something in English');
+    assert.equal(gh, rel.description + '\n');
+    assert.match(R.githubReleaseBefehle('v1.0.1', { titel: rel.name })[2], /--title "Vivodepot v1\.0\.1 · Something in English" --notes-file/);
+  })));
+
+test('[Release·Kopf·Rot-Beweis] höchstens drei Stichworte, in der Reihenfolge der Notes; ohne Notes bleibt der Name „Vivodepot <Fassung>“', () => {
+  const abschnitt = '## English\n\n**Version 2**\n\n### New\n- One: a\n- Two: b\n### Fixed\n- Three. And more.\n- Four: d\n';
+  assert.deepEqual(R.stichworte(abschnitt), ['One', 'Two', 'Three']);
+  assert.equal(R.releaseTitel('v1.0.2', '## Deutsch\n\nx\n\n' + abschnitt), 'Vivodepot v1.0.2 · One, Two, Three');
+  assert.equal(R.releaseTitel('v1.0.2', null), 'Vivodepot v1.0.2');
+  assert.equal(R.releaseTitel('v1.0.2', '## Deutsch\n\nnur Text ohne Liste\n\n## English\n\nplain\n'), 'Vivodepot v1.0.2');
+});
+
 test('[Release·Notes·Rückfall] ohne Notes-Datei bleibt die Beschreibung, wie sie war: CHANGELOG-Abschnitt, Satz, Hinweise', () =>
   mitKopie(() => {}, (q) => {
     const r = R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1' });

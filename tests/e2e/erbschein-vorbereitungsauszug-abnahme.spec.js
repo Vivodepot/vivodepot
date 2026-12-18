@@ -37,7 +37,7 @@ async function erbscheinEinlassen(page) {
 
 /* U2-ADR-288 (05.09.2026): bis zu diesem Auftrag erreichte der Erbschein-Vorbereitungsauszug
    seit dem Siebtes-Register-Umbau (27.08.2026) kein reales Depot mehr — der Fremdmodul-Einlass
-   war bewiesen (Byte-Gleichheit, s. tests/siebtes-register-erbschein-byte-gleichheit.test.js),
+   war bewiesen (Byte-Gleichheit, Probe des siebten Registers gegen das eingefrorene Modul),
    der WEG dorthin fehlte: keine echte Bürgerin hätte je eine Bundle-Datei zum Hochladen gehabt.
    Dieser Test war früher der Beleg für „ohne Einlass keine Karte" (fest verdrahtet wäre falsch) —
    das gilt architektonisch unverändert (s. die Gegenprobe in tests/erbschein-modul-mechanik.

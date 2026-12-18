@@ -29,10 +29,11 @@ function EINLASS_REGISTER_SLOTS_SORTIERT() {
   // U2-ADR-351 Zug 2 (07.09.2026): 'erscheinungsModule' ergänzt — das zwölfte Register (erscheinung).
   // Auftrag „blattformat" (07.09.2026): 'blattformatModule' ergänzt — das dreizehnte Register.
   // U2-ADR-516 (29.10.2026): 'lokaleModelle' ergänzt — das sechzehnte Register (lokalesModell).
+  // Nachtrag zu U2-ADR-512 (29.11.2026): 'gegenstellenModule' ergänzt — das siebzehnte Register (gegenstelle).
   return ['textsatzModule', 'rechtsraumModule', 'institutionsArten', 'formatModule',
     'bereichsModule', 'brandingModule', 'logikModule', 'situationsModule', 'wizardsModule',
     'ereignisAchseModule', 'stellensatzModule', 'erscheinungsModule', 'blattformatModule', 'bedingungskatalogModule', 'angehoerigenVorlagenModule',
-    'lokaleModelle'].sort();
+    'lokaleModelle', 'gegenstellenModule'].sort();
 }
 
 test('[VDK-Speicher] vorDepotKonfigurationLeer() liefert ein leeres, aber gültiges Grundgerüst — Schlüssel sind Slot-Namen', () => {

@@ -9,7 +9,8 @@ const path = require('node:path');
 const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers.js');
 
 const BREITEN = [375, 1280];
-const STUDIO_URL = 'file://' + (process.env.STUDIO_DATEI || path.join(__dirname, '..', '..', 'vivodepot-studio.html'));
+// Gefertigt (tools/lib/studio-fertigen.js): die Inhalte des Studios kommen aus den Modulen.
+const STUDIO_URL = require('../../tools/lib/studio-fertigen.js').studioGefertigtUrl(process.env.STUDIO_DATEI || path.join(__dirname, '..', '..', 'vivodepot-studio.html'));
 const ROTBEWEIS = process.env.VD_UMBAU_ROTBEWEIS === '1';
 
 /* Die Fälle im Baum: ein Positivfall (muss grün sein) und der gepflanzte Rot-Beweis (nur mit VD_UMBAU_ROTBEWEIS=1). */

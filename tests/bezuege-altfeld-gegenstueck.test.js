@@ -53,8 +53,8 @@ function altfeldBezuegePruefen(tabelle, katalog) {
   return befunde;
 }
 
-const TABELLE = lesen('bereiche/bezuege.json');
-const KATALOG = lesen('bereiche/feldkatalog.json').felder;
+const TABELLE = require('../tools/lib/feldkatalog-voll.js').bezuegeVoll();   // volle Bezüge (18.12.2026)
+const KATALOG = require('../tools/lib/feldkatalog-voll.js').feldkatalogVoll().felder;   // voller Katalog (18.12.2026)
 
 test('[Altfeld·Bezug] trägt ein Altfeld einen Bezug, tragen ihn auch die heutigen Felder', () => {
   assert.deepEqual(altfeldBezuegePruefen(TABELLE, KATALOG), []);

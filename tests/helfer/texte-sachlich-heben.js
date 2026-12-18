@@ -3,7 +3,21 @@
    bleiben unangetastet; die Anpassung steht HIER, sichtbar neben dem Vergleich (Muster: mitTodesfallHinweisenGehoben).
    Gehoben wird NUR über die Paare in tests/helfer/texte-sachlich-paare.js (alter Wortlaut → neuer Wortlaut, je Sprache,
    gebildet aus dem Unterschied der Sprachmodule vor und nach der Pflege). Jede andere Abweichung bleibt rot. */
-const PAARE = require('./texte-sachlich-paare.js');
+const fs = require('node:fs');
+const path = require('node:path');
+
+/* Grundteil (Oberflächenwortlaut) und jede Schwesterdatei texte-sachlich-paare-*.js, die im Ordner liegt (12.12.2026):
+   die Paare mit Wortlaut von Vorlagen, Bereichen und Assistenten bleiben drinnen; öffentlich fehlt die Schwesterdatei. */
+const PAARE = (() => {
+  const teile = [require('./texte-sachlich-paare.js')];
+  for (const n of fs.readdirSync(__dirname).filter((d) => /^texte-sachlich-paare-.+\.js$/.test(d)).sort()) teile.push(require(path.join(__dirname, n)));
+  const ganz = { schluessel: {} };
+  for (const t of teile) {
+    for (const [s, liste] of Object.entries(t)) if (s !== 'schluessel') ganz[s] = (ganz[s] || []).concat(liste);
+    for (const [s, karte] of Object.entries(t.schluessel || {})) ganz.schluessel[s] = Object.assign(ganz.schluessel[s] || {}, karte);
+  }
+  return ganz;
+})();
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

@@ -16,7 +16,7 @@ test('[Marken-Adressen] alle Oberflächen: Adressen der Marke nur an der Marken-
   assert.deepEqual(W.pruefen(), []);
   for (const d of W.OBERFLAECHEN) {
     const stellen = W.stellen(W.ohneKommentare(lesen(d)));
-    if (d === 'vivodepot-lesen.html') assert.equal(stellen.length, 0, 'die Lese-App trägt keine Adresse — ihr Link kommt aus der Domain der Marke');
+    if (W.OHNE_STELLE.includes(d)) assert.equal(stellen.length, 0, d + ': keine Marken-Stelle — die Adressen kommen aus dem Marken-Modul');
     else assert.equal(stellen.length, 1, d + ': genau eine Marken-Stelle');
   }
 });
@@ -30,11 +30,16 @@ test('[Marken-Adressen·Rot-Beweis] je Oberfläche: eine gepflanzte Adresse auß
   }
 });
 
-test('[Marken-Adressen·Rot-Beweis] der Stand vor v847 — eine feste Adresse im Kern-Code — wäre rot', () => {
-  const kern = lesen('vivodepot.html')
-    .replace("const EMPFAENGER_QR_LESE_URL = MARKEN_ADRESSEN.empfaengerQrLesen;", "const EMPFAENGER_QR_LESE_URL = 'https://register.vivodepot.de/lesen/';");
+test('[Marken-Adressen·Rot-Beweis] eine feste Adresse im Kern-Code wäre rot, auch in einer Marken-Stelle', () => {
+  const pflanze = 'function _markeAdresse(name) {';
+  const kern = lesen('vivodepot.html').replace(pflanze, "const EMPFAENGER_QR_LESE_URL = 'https://register.vivodepot.de/lesen/';\n" + pflanze);
   assert.notEqual(kern, lesen('vivodepot.html'), 'Testvoraussetzung: die Pflanzung greift');
   assert.equal(W.pruefeText('vivodepot.html', kern).length, 1);
+  // Der Stand bis 13.12.2026: die Deklaration MARKEN_ADRESSEN im Kern — die Stelle selbst und jede Adresse darin sind Befunde.
+  const mitStelle = lesen('vivodepot.html').replace(pflanze, "const MARKEN_ADRESSEN = Object.freeze({\n  shlAblage: 'https://share.vivodepot.de/',\n});\n" + pflanze);
+  const b = W.pruefeText('vivodepot.html', mitStelle);
+  assert.equal(b.length, 2, JSON.stringify(b));
+  assert.ok(b.some((x) => /Marken-Stelle im Kern/.test(x.grund)));
 });
 
 test('[Marken-Adressen·Rot-Beweis] eine zweite Marken-Stelle ist selbst ein Befund', () => {

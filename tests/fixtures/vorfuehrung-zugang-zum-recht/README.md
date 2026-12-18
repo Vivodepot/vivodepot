@@ -1,7 +1,6 @@
 # Vorführ-Depot — Zugang zum Recht / Beratungshilfe-Auszug
 
-Erzeugt mit
-[`tools/vorfuehrung-zugang-zum-recht-demodepot-erzeugen.js`](../../../tools/vorfuehrung-zugang-zum-recht-demodepot-erzeugen.js).
+Erzeugt mit einem internen Werkzeug.
 Echte, passwortverschlüsselte `.vivodepot`-Dateien, öffenbar in der echten Anwendung über
 „Schon ein Vivodepot? Datei öffnen".
 

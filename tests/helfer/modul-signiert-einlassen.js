@@ -12,12 +12,13 @@
    `{ stufe: 'intern' }` zeichnet den Anbieter direkt als `vivodepot/kern` (Stufe `intern`), für Proben eigener Module.
    Anbieter-Kennung: die des Moduls (`anbieterId`), sonst `vivodepot/probe`.
 
-   Signierstelle (U2-ADR-499 Punkt 2, Schnittstelle mit der Kryptografie, 29.11.2026): Das Bündel trägt `signierstelleVermerk:
-   { vermerk, signatur, zertifikatJws }`. `vermerk` sind die acht Zeilen des Prüfvermerks (U2-ADR-498 Nr. 5) als base64url, Zeile 5 ist
-   der Abdruck über `Kopf.Nutzlast` der Modulsignatur; `signatur` zeichnet ein Wegwerf-Schlüssel der Signierstelle über
-   Ed25519 der Proben-Signierstelle; `zertifikatJws` ist das Zertifikat der Signierstelle direkt unter demselben Test-Anker (anbieterTyp
-   'vivodepot/signierstelle'). `ohneSignierstelle: true` lässt den Vermerk weg, für Proben, die genau das Fehlen prüfen. */
-const { webcrypto, createHash, sign, KeyObject } = require('node:crypto');
+   Signierstelle (U2-ADR-499 Punkt 2; unter v3 nach U2-ADR-486, A3, Nachtrag S vom 12.12.2026): Das Bündel trägt
+   `signierstelleVermerk: { jws, zertifikatJws }`. `jws` trägt die acht Zeilen des Prüfvermerks (U2-ADR-498 Nr. 5) mit zwei Signaturen,
+   ES256 und ML-DSA-65; Zeile 5 ist der Abdruck über `Kopf.Nutzlast` der Modulsignatur. `zertifikatJws` ist das Zertifikat der
+   Signierstelle, doppelt unter dem Proben-Anker-Paar (tests/helfer/signierstelle-v3.js), das über `opts.ankerSatz` an den Kern geht.
+   `ohneSignierstelle: true` lässt den Vermerk weg, für Proben, die genau das Fehlen prüfen. */
+const { webcrypto, createHash } = require('node:crypto');
+const SV3 = require('./signierstelle-v3.js');
 /* Der Prüfvermerk der Signierstelle, hier selbst gebaut (die acht Zeilen, wie sie der Kern prüft; U2-ADR-498 Nr. 5). Der Helfer
    ist öffentlich und lädt darum kein Werkzeug der Signierstelle. */
 const VERMERK_ERSTE_ZEILE = 'vivodepot-signierstelle-pruefvermerk/1';
@@ -36,9 +37,7 @@ async function schluessel() {
   if (!_schluessel) {
     _schluessel = (async () => {
       const [anker, anbieter, institution] = await Promise.all([wegwerfKeypair(), wegwerfKeypair(), wegwerfKeypair()]);
-      const st = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
-      const signierstelle = { pubJwk: await webcrypto.subtle.exportKey('jwk', st.publicKey), privKey: KeyObject.from(st.privateKey) };
-      return { anker, anbieter, institution, signierstelle };
+      return { anker, anbieter, institution };
     })();
   }
   return _schluessel;
@@ -61,17 +60,15 @@ function zertifikat(V, aussteller, subjekt) {
   }, aussteller.privJwk);
 }
 
+/* Unter v3 zeichnet das Proben-Anker-Paar das Zertifikat der Signierstelle, nicht der Test-Anker der Probe; der Parameter
+   `ankerPriv` bleibt in der Liste, damit die Aufrufer unverändert bleiben. */
 async function signierstelleVermerk(V, k, modulSignaturJws, herausgeberin, tag, anbieterPubJwk, ankerPriv, kennung) {
   const stelle = kennung || 'vivodepot/signierstelle-probe';
   const bytes = vermerkZeilen({
     signierstelle: stelle, herausgeberin, schluesselFingerabdruck: fingerabdruck(anbieterPubJwk || k.anbieter.pubJwk),
     inhaltAbdruck: inhaltAbdruck(modulSignaturJws), regelFassung: '1', kernFassung: 'vivodepot/kern', ausstelltag: tag,
   });
-  const signatur = Buffer.from(sign(null, bytes, k.signierstelle.privKey)).toString('base64url');
-  const zertifikatJws = await zertifikat(V, ankerPriv ? { privJwk: ankerPriv } : k.anker, {
-    anbieterId: stelle, anbieterTyp: 'vivodepot/signierstelle', anbieterName: 'Signierstelle (Probe)', publicKeyJwk: k.signierstelle.pubJwk,
-  });
-  return { vermerk: Buffer.from(bytes).toString('base64url'), signatur, zertifikatJws };
+  return { jws: SV3.vermerkJws(bytes, { kennung: stelle }), zertifikatJws: SV3.zertifikat({ kennung: stelle }) };
 }
 
 /* Angehängt wird über den einen Ort im Issuer (`signierstelleVermerkAnhaengen`, Rückweg des Vermerks, 30.11.2026), wie bei der
@@ -83,13 +80,13 @@ async function anhaengenUeberIssuer(bundle, sv) {
   if (!_issuer) _issuer = require('../load-issuer.js').ladeIssuer().V;
   const r = await _issuer.signierstelleVermerkAnhaengen(bundle, { format: 'vivodepot-signierstelle-ergebnis/1', signiert: true, signierstelleVermerk: sv });
   if (!r.ok) throw new Error('Proben-Hilfe: der Issuer hängt den Vermerk nicht an (' + r.grund + ')');
-  const neu = { vermerk: r.bundle.signierstelleVermerk.vermerk, signatur: r.bundle.signierstelleVermerk.signatur, zertifikatJws: r.bundle.signierstelleVermerk.zertifikatJws };
+  const neu = { jws: r.bundle.signierstelleVermerk.jws, zertifikatJws: r.bundle.signierstelleVermerk.zertifikatJws };
   if (JSON.stringify(neu) !== JSON.stringify(sv)) throw new Error('Proben-Hilfe: der Vermerk aus dem Issuer weicht von dem der Attrappe ab');
   bundle.signierstelleVermerk = neu;
   return bundle;
 }
 
-const SIGNIERSTELLE_OPTS = Object.freeze({ signierstelleKennungen: Object.freeze(['vivodepot/signierstelle-probe']) });
+const SIGNIERSTELLE_OPTS = Object.freeze({ signierstelleKennungen: Object.freeze(['vivodepot/signierstelle-probe']), ankerSatz: SV3.ANKER_SATZ });
 
 /* Für Proben, die ihr Bündel selbst bauen (eigene Kette unter ihrem Test-Anker): hängt den Vermerk der Proben-Signierstelle an.
    Herausgeberin und Anbieterschlüssel liest es aus dem Bündelzertifikat; das Signierstellen-Zertifikat zeichnet derselbe
@@ -135,7 +132,7 @@ async function signiertesBuendel(V, modul, wahl) {
   if (!w.ohneSignierstelle) await anhaengenUeberIssuer(bundle, await signierstelleVermerk(V, k, modulSignaturJws, anbieterId, w.ausstelltag || '2026-08-28', undefined, undefined, w.kennung));
   const opts = { ankerJwk: { kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: k.anker.pubJwk.x }, jetzt: w.jetzt || '2026-08-28T09:00:00Z',
     // Die Kennung der Proben-Signierstelle gilt nur zusammen mit dem Test-Anker (Kern: SIGNIERSTELLE_KENNUNGEN, U2-ADR-499 P2).
-    signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice() };
+    signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice(), ankerSatz: SV3.ANKER_SATZ };
   return { text: JSON.stringify(bundle), opts, bundle };
 }
 
@@ -155,7 +152,7 @@ async function einlassenSigniert(V, modul, ziel, extra) {
 async function probeOpts(wahl) {
   const k = await schluessel();
   return { ankerJwk: { kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: k.anker.pubJwk.x }, jetzt: (wahl && wahl.jetzt) || '2026-08-28T09:00:00Z',
-    signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice() };
+    signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice(), ankerSatz: SV3.ANKER_SATZ };
 }
 
 /* vermerkZeilen, inhaltAbdruck und istKennung nur für die innere Probe, die sie byte-gleich gegen das Vermerk-Werkzeug hält. */

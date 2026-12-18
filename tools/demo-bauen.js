@@ -170,7 +170,8 @@ function demoBauen({ szenario, produktText, lesenText, sprache = 'de', pruefberi
     if (Array.isArray(b.dokumente)) daten.documents = b.dokumente;   // „Meine Dokumente“ eines Beispiels gehört zum Szenario, nicht zur Depot-Datei (Demo Schwerbehindertenausweis, 14.10.2026)
     const depot = S.showcaseNutzlastErzeugen({ daten, V, sprache, dokumentOrdner: SZENARIEN });   // Dateien unter `documents` liegen neben der Depot-Datei bzw. relativ zum Szenarienordner (Italien-Demo, 15.10.2026)
     if (Array.isArray(daten.kreise)) {
-      depot.empfaengerkreise = daten.kreise.map((k) => ({ id: k.id, name: k.name, bausteine: k.bausteine.slice(), ausnahmen: [], stand: sz.stand, letzteAusgabe: null }));
+      depot.empfaengerkreise = daten.kreise.map((k) => ({ id: k.id, name: k.name, bausteine: k.bausteine.slice(), ausnahmen: [], stand: sz.stand, letzteAusgabe: null,
+        ...(k.freigaben ? { freigaben: k.freigaben.slice() } : {}) }));
       for (const k of depot.empfaengerkreise) for (const id of k.bausteine) if (!V._empfaengerBausteinById(id)) throw new Error(key + ': Baustein ' + id + ' kennt der Kern nicht.');
     }
     /* Zurückgehalten für dieses Szenario (06.11.2026, Demo fragen-am-eintrag): eine Depot-Datei dient mehreren Demos. Gibt sie

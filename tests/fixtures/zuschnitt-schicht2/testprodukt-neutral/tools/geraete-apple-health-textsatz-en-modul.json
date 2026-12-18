@@ -1,0 +1,20 @@
+{
+  "modulTyp": "rechtsraumTextsatz",
+  "sprache": "en",
+  "formatModul": "apple-health-export",
+  "moduleVersion": 1,
+  "anbieterId": "vivodepot",
+  "texte": {
+    "Testtext 1": "Testtext 2",
+    "Testtext 3": "Testtext 4",
+    "Testtext 5": "Testtext 6",
+    "Testtext 7": "Testtext 8",
+    "Testtext 9": "Testtext 10",
+    "Testtext 11": "Testtext 12",
+    "Testtext 13": "Testtext 14",
+    "Testtext 15": "Testtext 16",
+    "Testtext 17": "Testtext 18",
+    "Testtext 19": "Testtext 20",
+    "Testtext 21": "Testtext 22"
+  }
+}

@@ -15,7 +15,7 @@
      · fehlt     — keine Kennung im Modul;
      · deutsch   — derselbe Wert wie im Deutschen und mindestens ein Wort aus drei Buchstaben.
    Amtlicher Wortlaut, der mit Absicht deutsch bleibt (`OFFEN_JURISTISCH` in
-   `tools/textsatz-en-juristisch-offen.js`, U2-ADR-363), wird getrennt gezählt und ist keine Lücke.
+   `textsatz-en-juristisch-offen` (intern), U2-ADR-363), wird getrennt gezählt und ist keine Lücke.
    Gleiche Wörter in beiden Sprachen („Name“, „Status“) stehen in der Liste mit; die Zahl „mit Umlaut
    oder ß“ ist die Teilmenge, die sicher deutsch ist.
    Die Art folgt der Form der Kennung: `strings:` → Dialog und Meldung; `…/<wert>.label` → Auswahl;
@@ -41,7 +41,7 @@
    Aufruf:  node tools/sprachluecken-messen.js [--wurzel <pfad>] [--mit-kern] [--json] [--fundstellen <n>]   (Teil C und D nur mit --mit-kern)
    Ohne --wurzel misst es die Vorlage tests/fixtures/sprachluecken-messen (die Probe kennt ihre Zahlen);
    für den echten Stand --wurzel . im Repo. Exit 0, das Werkzeug misst und urteilt nicht.
-   Probe: tests/sprachluecken-messen.test.js.
+   Probe: [Sprachlücken·A] bis [Sprachlücken·C2].
    ════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -216,6 +216,15 @@ function teilCAmKern(wurzel, deSchluessel) {
      unter einer anderen Kennung steht. Für Dokument-Titel prüft das darum `dokTitelOhneKennung` nach Kennung. */
   const werte = satzWerte(deTexte(), V._markePlatzhalterAufloesen);
   for (const w of satzWerte(ziel, V._markePlatzhalterAufloesen)) werte.add(w);
+  /* Der Bestand `AB_WERK_BEREICHE_BEKANNT` trägt auch Bereiche anderer Produkte. Ihre Texte stehen in dem Sprachmodul, das das
+     Rezept des Produkts nennt, nicht im gemeinsamen Satz. Jedes Rezept des Baums zählt darum mit. */
+  const { PRODUKTE } = require(path.join(wurzel, 'tools', 'lib', 'vier-produkte.js'));
+  for (const p of new Set(PRODUKTE.map((x) => x.sprachModulPfad).filter(Boolean))) {
+    for (const w of satzWerte(leseJson(p).texte || {}, V._markePlatzhalterAufloesen)) werte.add(w);
+  }
+  /* Die Textmodule des Produkts (14.12.2026): die Texte eines Rechtsraums oder Format-Moduls je Sprache reisen als eigene Module
+     (AB_WERK_RECHTSRAUM_TEXTSATZ) und ergänzen das Sprachfach. Ein Träger, den eines davon unter seiner Kennung trägt, ist gedeckt. */
+  for (const m of (V.AB_WERK_RECHTSRAUM_TEXTSATZ || [])) if (m && m.texte) for (const w of satzWerte(m.texte, V._markePlatzhalterAufloesen)) werte.add(w);
   const arten = [].concat(V.TEXTSATZ_ARTEN || [], ['frage', 'hilfetext', 'einleitung', 'toast'], deSchluessel);
   const quelltext = fs.readFileSync(path.join(wurzel, 'vivodepot.html'), 'utf8');
   const c = teilC(V, werte, arten, quelltext);
@@ -247,7 +256,7 @@ function dokTitelOhneKennung(V, de, amtlich) {
    die Feldauswahl (`feldInputHTML`, case 'auswahl') liest `optionen[].label` aus SEKTOREN, darum läuft der Bestand ganz ab.
    Ein Eintrag mit Daten der Person (Namen, Dateien) entsteht hier nicht, weil das Depot dafür leer ist. */
 const AUSWAHL_BAUER = ['beziehung', 'vertretungsGrundlage', 'rhythmus', 'institutionsArt', 'instrument', 'platzhalter',
-  'jaNein', 'bankvollmacht', 'bedingung', 'mappeBereich', 'feld', 'sterbefallGeschlecht'];
+  'jaNein', 'bankvollmacht', 'bedingung', 'mappeBereich', 'feld', 'sterbefallGeschlecht', 'erklaerung', 'formatAngabe'];
 
 const ENTITAET = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 function optionenAusHtml(h) {
@@ -307,6 +316,10 @@ function sammeln(V) {
   finally { if (vorher === undefined) delete d.sektoren.advanceCare; else d.sektoren.advanceCare = vorher; }
   nimm('bedingung', ((V.bedingungskatalog() || {}).eintraege || []).map((e) => ({ wert: e.kennung, text: e.kennung })));
   nimm('mappeBereich', optionenAusHtml(V._mappeBereichAuswahlHTML(0)));   // Bereich je Zeile im Dialog „Dokumente ablegen“ (Mappe M1)
+  // Art und Grundlage einer Erklärung bei Dritten im Übergabe-Protokoll (13.12.2026); die Grundlagen aus dem Rechtsraum des Produkts.
+  if (typeof V._erklaerungFelderHTML === 'function') nimm('erklaerung', optionenAusHtml(V._erklaerungFelderHTML()));
+  // Ja und nein im Schritt „Angaben für diesen Antrag“ eines Exports im Standard (Format-Modul mit antragsfragen, U2-ADR-465).
+  if (typeof V._formatAngabeFeldHTML === 'function') nimm('formatAngabe', optionenAusHtml(V._formatAngabeFeldHTML({ typ: 'janein', beschriftung: '' }, 0, null)).filter((o) => o.wert));
   // Die Auswahl einer Unterangabe am Chip (Stand, Sicherheit; _chipFelderVerdrahten), Optionen aus dem Template (Schema 109).
   if (typeof V.chipAngabenDef === 'function') {
     for (const [sektor, feld] of [['health', 'allergiesMedicationFoodOther'], ['health', 'chronicConditionsDiagnoses']]) {

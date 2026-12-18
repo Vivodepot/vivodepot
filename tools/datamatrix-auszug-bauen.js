@@ -1,9 +1,22 @@
 #!/usr/bin/env node
 'use strict';
-/* Data-Matrix-Auszug aus @zxing/library bauen (eingebetteter Decoder für den Medikationsplan).
-   Der Kern bettet NUR den Lese-Teil für Data Matrix ein, wie qrcode-generator: einen eigenen Skriptblock mit
+/* Data-Matrix-Auszug aus @zxing/library bauen (eingebetteter Leser UND Schreiber für den Medikationsplan).
+   Der Kern bettet NUR den Lese- und den Schreib-Teil für Data Matrix ein, wie qrcode-generator: einen eigenen Skriptblock mit
    @vd-lib-Marke, CSP-Hash über tools/csp-bauen.js, Eintrag in SBOM, THIRD_PARTY_LICENSES und Fremdcode-Register.
    Kein Ladeweg, keine eigene Datei, kein Netz.
+
+   LESEN UND SCHREIBEN: Der Leser nimmt das Bild eines Medikationsplan-Codes entgegen, der Schreiber erzeugt den Code für die
+   Ausgabe des Plans, beides ohne Netz. Der Schreibteil kommt aus demselben Tarball mit derselben Integrität (DataMatrixWriter,
+   EncodeHintType, BarcodeFormat und der encoder-Ordner mit seinen Abhängigkeiten im Paket), keine zweite Bibliothek.
+   Die Bindung `vdDataMatrix` trägt dafür zusätzlich `schreiben(text)` → { breite, hoehe, bits } (bits: Uint8Array zeilenweise,
+   1 = dunkel; ECC 200, nur quadratische Symbole, ohne Ruhezone — die setzt die Darstellung). Der Text sind Zeichen bis 0xFF
+   ohne die Steuerzeichen 0x80–0x9F (der Encoder des Pakets schreibt sie in manchen Folgen so, dass der Leser sie verfälscht; Text hat sie nicht);
+   0x80–0xFF kodiert der Encoder als Upper Shift, also als ISO-8859-1 (nicht UTF-8), und der Leser gibt sie so zurück.
+   Drei Zeilen des Pakets werden ersetzt (ZEILEN_ERSATZ, Gründe dort): die Auffüllung der Prüfwörter bei mehreren verschränkten Blöcken
+   in ErrorCorrection.js und der Upper Shift in C40Encoder.js und TextEncoder.js; ohne sie schreibt der Encoder ab etwa 200 Zeichen
+   oder bei Umlauten im C40- und Text-Modus Symbole, die der Leser abweist.
+   Eine zusätzliche Form: `export var A = (_a = f()…), B = _a.B;` (constants.js des Pakets, eine Zeile mit zwei Namen, der zweite aus
+   `_a`); das Werkzeug exportiert beide Namen und lehnt jede andere Zeile mit mehreren Deklaratoren weiter ab.
 
    HERKUNFT (Befund DM-HERKUNFT-OHNE-ANKER, Gegenlesung 06.11.2026): Gebaut wird nur aus dem Tarball des npm-Pakets, und nur,
    wenn seine SHA-512 der Integrität aus dem Registry-Eintrag gleicht (PAKET.integritaet, `dist.integrity` von
@@ -22,9 +35,12 @@
    nicht umkonfigurierbar — wie vdNobleEd25519.
 
    Bündeln ohne Bündler, darum eng: jede Datei wird eine Funktion im Register; erlaubt sind genau sechs Formen
-   (`import X from './…'`, `import { A } from './…'`, `export default X`, `export { A }`, `export var|function|class A`, `import './…'`).
+   (`import X from './…'`, `import { A } from './…'`, `export default X`, `export { A }`, `export var|function|class A`, `import './…'`)
+   und die eine Zweinamen-Zeile `export var A = (_a = …), B = _a.B;`; bei `export var|function|class` darf ein Blockkommentar vor dem Namen stehen
+   (constants.js des Pakets: `export var`, dann ein Kommentar „final“, dann MODULO_VALUE).
    Jede andere import/export-
-   Zeile, jeder Ring zwischen Dateien und jedes fremde Paket außer ts-custom-error bricht ab. ts-custom-error ersetzt
+   Zeile und jedes fremde Paket außer ts-custom-error bricht ab. Ringe zwischen Dateien (im Paket: die encoder-Dateien
+   ASCIIEncoder, HighLevelEncoder und weitere) werden als Rückkanten gelesen: deren Import bindet erst nach dem Laden (`__spaet`). ts-custom-error ersetzt
    eine eigene Zeile (CustomError als Unterklasse von Error), damit keine zweite Fremdbibliothek mitkommt. */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -44,6 +60,9 @@ const EINSTIEGE = Object.freeze({
   RGBLuminanceSource: 'core/RGBLuminanceSource.js',
   BinaryBitmap: 'core/BinaryBitmap.js',
   DecodeHintType: 'core/DecodeHintType.js',
+  DataMatrixWriter: 'core/datamatrix/DataMatrixWriter.js',
+  EncodeHintType: 'core/EncodeHintType.js',
+  BarcodeFormat: 'core/BarcodeFormat.js',
 });
 const ERSATZ_PAKETE = Object.freeze({
   'ts-custom-error': 'var CustomError = (function () {\n'
@@ -51,6 +70,40 @@ const ERSATZ_PAKETE = Object.freeze({
     + ' if (Error.captureStackTrace) Error.captureStackTrace(this, new.target); }\n'
     + '  CustomError.prototype = Object.create(Error.prototype, { constructor: { value: CustomError, writable: true, configurable: true } });\n'
     + '  return CustomError;\n})();\n__exp.CustomError = CustomError;\n',
+});
+/* Schreibfunktion der Bindung: Text (Zeichen bis 0xFF) → Data-Matrix-ECC-200-Symbol, nur quadratisch, in natürlicher Größe
+   (ein Modul = ein Bit, ohne Ruhezone). Die Zeichen 0x80–0xFF gehen als Upper Shift hinein, also ISO-8859-1. */
+const SCHREIBEN = 'function schreiben(text) {\n'
+  + '  text = String(text);\n'
+  + '  for (var i = 0; i < text.length; i++) { var c = text.charCodeAt(i); if (c > 255) throw new Error("dm:zeichen-ausserhalb-latin1"); if (c > 127 && c < 160) throw new Error("dm:steuerzeichen"); }\n'
+  + '  var Z = __req("core/datamatrix/DataMatrixWriter.js").default, H = __req("core/EncodeHintType.js").default, F = __req("core/BarcodeFormat.js").default;\n'
+  + '  var hinweise = new Map([[H.DATA_MATRIX_SHAPE, __req("core/datamatrix/encoder/constants.js").SymbolShapeHint.FORCE_SQUARE]]);\n'
+  + '  var m = new Z().encode(text, F.DATA_MATRIX, 0, 0, hinweise);\n'
+  + '  var b = m.getWidth(), h = m.getHeight(), bits = new Uint8Array(b * h);\n'
+  + '  for (var y = 0; y < h; y++) for (var x = 0; x < b; x++) bits[y * b + x] = m.get(x, y) ? 1 : 0;\n'
+  + '  return { breite: b, hoehe: h, bits: bits };\n'
+  + '}\n';
+/* Eine Zeile des Pakets wird ersetzt (Apache-2.0 §4 b: geänderte Datei, Hinweis steht in der Zeile selbst). Befund beim Bau des
+   Schreibteils: ErrorCorrection.encodeECC200 setzt bei Symbolen mit mehreren verschränkten Blöcken (ab 52 x 52, rund 200 Zeichen)
+   die Prüfwörter mit `StringBuilder.setCharAt` hinter das Ende des Textes. Der Java-Vorlage nach steht dort `sb.setLength(sb.capacity())`,
+   die Portierung hat die Zeile auskommentiert, und `setCharAt` kürzt und verlängert den Text, statt hinter das Ende zu schreiben.
+   Folge: die Prüfwörter landen auf falschen Plätzen, der Leser meldet ChecksumException. Die Ersetzung füllt den Text vorher auf
+   Datenwörter + Prüfwörter auf.
+   Zweiter Befund: C40Encoder.encodeChar und TextEncoder.encodeChar hängen für Zeichen ab 0x80 (Upper Shift: Shift 2, dann 30) die
+   Zeichenfolge `"1" + "\u001E"` an. Die Java-Vorlage hängt das Zeichen mit dem Wert 1 an. Mit dem Zeichen "1" (Wert 49) ergibt das
+   Tripel einen falschen Code; der Leser gibt statt eines Umlauts mehrere Fremdzeichen zurück, sobald der Encoder in C40 oder Text
+   wechselt (etwa bei „nüchtern“ nach vier Kleinbuchstaben). Zwei Ersetzungen auf `"\u0001\u001E"`.
+   Jede Ersetzung verlangt genau einen Treffer; ändert sich das Paket, bricht der Bau ab. */
+const UPPER_SHIFT_ALT = '        sb.append("".concat(1, "\\u001E")); // Shift 2, Upper Shift';
+const UPPER_SHIFT_NEU = '        sb.append("\\u0001\\u001E"); /* Änderung gegenüber @zxing/library 0.23.0 (Apache-2.0): Zeichen mit dem Wert 1, nicht "1" */ // Shift 2, Upper Shift';
+const ZEILEN_ERSATZ = Object.freeze({
+  'core/datamatrix/encoder/C40Encoder.js': Object.freeze([Object.freeze({ alt: UPPER_SHIFT_ALT, neu: UPPER_SHIFT_NEU })]),
+  'core/datamatrix/encoder/TextEncoder.js': Object.freeze([Object.freeze({ alt: UPPER_SHIFT_ALT, neu: UPPER_SHIFT_NEU })]),
+  'core/datamatrix/encoder/ErrorCorrection.js': Object.freeze([Object.freeze({
+    alt: '            // sb.setLength(sb.capacity());',
+    neu: '            /* Änderung gegenüber @zxing/library 0.23.0 (Apache-2.0): auf Datenwörter + Prüfwörter auffüllen, wie sb.setLength(sb.capacity()) in der Java-Vorlage. */\n'
+      + '            sb.append(new Array(symbolInfo.getErrorCodewords() + 1).join(String.fromCharCode(0)));',
+  })]),
 });
 const MARKE_ANFANG = '// @zxing/library ' + VERSION + ' (Data-Matrix-Auszug) — Anfang\n';
 const MARKE_ENDE = '// @zxing/library ' + VERSION + ' (Data-Matrix-Auszug) — Ende\n';
@@ -104,20 +157,25 @@ function quellId(hat, rel, spez) {
   return spez;
 }
 
-function umschreiben(hat, rel, text, abhaengig) {
+/* `zyklisch`: Ziele, die beim Laden dieser Datei noch halb geladen sind (Rückkante eines Rings, z. B. ASCIIEncoder und
+   HighLevelEncoder im Paket). Deren Bindung entsteht erst nach dem Laden (`__spaet`), nicht beim Import. */
+function umschreiben(hat, rel, text, abhaengig, zyklisch = new Set()) {
   const aus = [], spaet = [];
+  const binde = (name, id, schluessel) => (zyklisch.has(id)
+    ? 'var ' + name + '; __spaet.push(function () { ' + name + ' = __req(' + JSON.stringify(id) + ')' + schluessel + '; });'
+    : 'var ' + name + ' = __req(' + JSON.stringify(id) + ')' + schluessel + ';');
   for (const z of text.split('\n')) {
     let m;
     if ((m = z.match(/^import\s+([A-Za-z_$][\w$]*)\s+from\s+'([^']+)';?\s*$/))) {
       const id = quellId(hat, rel, m[2]);
       abhaengig.push(id);
-      aus.push('var ' + m[1] + ' = __req(' + JSON.stringify(id) + ').default;');
+      aus.push(binde(m[1], id, '.default'));
     } else if ((m = z.match(/^import\s+\{\s*([\w$\s,]+?)\s*\}\s+from\s+'([^']+)';?\s*$/))) {
       const id = quellId(hat, rel, m[2]);
       abhaengig.push(id);
       for (const n of m[1].split(',').map(s => s.trim()).filter(Boolean)) {
         if (!/^[A-Za-z_$][\w$]*$/.test(n)) throw new Error('Importform unbekannt in ' + rel + ': ' + z);
-        aus.push('var ' + n + ' = __req(' + JSON.stringify(id) + ')[' + JSON.stringify(n) + '];');
+        aus.push(binde(n, id, '[' + JSON.stringify(n) + ']'));
       }
     } else if ((m = z.match(/^import\s+'([^']+)';?\s*(\/\/.*)?$/))) {
       // Import nur der Wirkung wegen: die Datei wird geladen, nichts gebunden.
@@ -128,7 +186,11 @@ function umschreiben(hat, rel, text, abhaengig) {
       aus.push('__exp.default = ' + m[1] + ';');
     } else if ((m = z.match(/^export\s+\{\s*([\w$\s,]+?)\s*\};?\s*$/))) {
       for (const n of m[1].split(',').map(s => s.trim()).filter(Boolean)) aus.push('__exp[' + JSON.stringify(n) + '] = ' + n + ';');
-    } else if ((m = z.match(/^export\s+((?:var|function|class)\s+([A-Za-z_$][\w$]*)\b.*)$/))) {
+    } else if ((m = z.match(/^export\s+var\s+([A-Za-z_$][\w$]*)\s*=\s*(\(_a\s*=\s*[^;]*\)),\s*([A-Za-z_$][\w$]*)\s*=\s*_a\.([A-Za-z_$][\w$]*);\s*$/))) {
+      // Zweinamen-Zeile aus constants.js: `export var LOG = (_a = f(…), _a.LOG), ALOG = _a.ALOG;`. `_a` ist dort mit `var _a;` deklariert.
+      aus.push('var ' + m[1] + ' = ' + m[2] + ', ' + m[3] + ' = _a.' + m[4] + ';');
+      spaet.push('__exp[' + JSON.stringify(m[1]) + '] = ' + m[1] + ';', '__exp[' + JSON.stringify(m[3]) + '] = ' + m[3] + ';');
+    } else if ((m = z.match(/^export\s+((?:var|function|class)\s+(?:\/\*[^*]*\*\/\s*)?([A-Za-z_$][\w$]*)\b.*)$/))) {
       // Deklaration mit export davor: die Deklaration bleibt, der Export kommt ans Ende der Datei (nach allen Zuweisungen).
       aus.push(m[1]);
       spaet.push('__exp[' + JSON.stringify(m[2]) + '] = ' + m[2] + ';');
@@ -149,6 +211,14 @@ function bauen(tarball, erwartet = PAKET.integritaet) {
     throw new Error('Paket passt nicht: ' + pkg.name + ' ' + pkg.version + ' ' + pkg.license);
   }
   const hat = (p) => dateienPaket.has('esm/' + p);
+  const quelle = (rel) => {
+    let t = lies('esm/' + rel);
+    for (const e of ZEILEN_ERSATZ[rel] || []) {
+      if (t.split(e.alt).length !== 2) throw new Error('Ersetzung ohne genau einen Treffer in ' + rel + ': ' + e.alt.trim());
+      t = t.replace(e.alt, () => e.neu);
+    }
+    return t;
+  };
   const inhalt = new Map();
   const kanten = new Map();
   const besuchen = (rel) => {
@@ -156,27 +226,37 @@ function bauen(tarball, erwartet = PAKET.integritaet) {
     if (ERSATZ_PAKETE[rel]) { inhalt.set(rel, ERSATZ_PAKETE[rel]); kanten.set(rel, []); return; }
     inhalt.set(rel, '');
     const abh = [];
-    inhalt.set(rel, umschreiben(hat, rel, lies('esm/' + rel), abh));
+    inhalt.set(rel, umschreiben(hat, rel, quelle(rel), abh));
     kanten.set(rel, abh);
     abh.forEach(besuchen);
   };
   Object.values(EINSTIEGE).forEach(besuchen);
+  /* Ringe: Läuft das Laden in der Reihenfolge der Einstiege und der Importzeilen (so lädt __req zur Laufzeit), ist ein Import
+     auf eine halb geladene Datei eine Rückkante. Deren Bindung wird nach dem Laden gesetzt; benutzt wird sie im Paket nur
+     innerhalb von Methoden, nie beim Laden der Datei (class extends, statische Zuweisung). Das prüft die Probe am Rundweg. */
   const zustand = new Map();
-  const tiefe = (n, weg) => {
+  const rueck = new Map();
+  const tiefe = (n) => {
     if (zustand.get(n) === 2) return;
-    if (zustand.get(n) === 1) throw new Error('Ring: ' + weg.concat(n).join(' -> '));
     zustand.set(n, 1);
-    for (const k of kanten.get(n)) tiefe(k, weg.concat(n));
+    for (const k of kanten.get(n)) {
+      if (zustand.get(k) === 1) { if (!rueck.has(n)) rueck.set(n, new Set()); rueck.get(n).add(k); } else tiefe(k);
+    }
     zustand.set(n, 2);
   };
-  [...inhalt.keys()].forEach(n => tiefe(n, []));
+  Object.values(EINSTIEGE).forEach(tiefe);
+  for (const [rel, ziele] of rueck) inhalt.set(rel, umschreiben(hat, rel, quelle(rel), [], ziele));
   const ids = [...inhalt.keys()].sort();
   let s = MARKE_ANFANG;
   s += 'Object.defineProperty(globalThis, \'vdDataMatrix\', { writable: false, configurable: false, value: (function () {\n"use strict";\n';
-  s += 'var __def = {}, __cache = {};\n';
+  s += 'var __def = {}, __cache = {}, __spaet = [];\n';
   s += 'function __req(id) { if (__cache[id]) return __cache[id]; var e = __cache[id] = {}; __def[id](e, __req); return e; }\n';
   for (const id of ids) s += '__def[' + JSON.stringify(id) + '] = function (__exp, __req) {\n' + inhalt.get(id) + '\n};\n';
-  s += 'return Object.freeze({ ' + Object.entries(EINSTIEGE).map(([n, id]) => n + ': __req(' + JSON.stringify(id) + ').default').join(', ') + ' });\n';
+  s += SCHREIBEN;
+  s += 'var __api = { ' + Object.entries(EINSTIEGE).map(([n, id]) => n + ': __req(' + JSON.stringify(id) + ').default').join(', ') + ' };\n';
+  s += '__spaet.forEach(function (f) { f(); });\n';
+  s += 'for (var __n in __api) if (typeof __api[__n] === "undefined") throw new Error("dm:einstieg-fehlt " + __n);\n';
+  s += '__api.schreiben = schreiben;\nreturn Object.freeze(__api);\n';
   s += '})() });\n' + MARKE_ENDE;
   return { text: s, dateien: ids.length };
 }
@@ -224,4 +304,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { bauen, tarballLesen, integritaet, blockAusKern, sha256, VERSION, PAKET, MARKE_ANFANG, MARKE_ENDE };
+module.exports = { bauen, tarballLesen, integritaet, blockAusKern, sha256, VERSION, PAKET, MARKE_ANFANG, MARKE_ENDE, ZEILEN_ERSATZ };

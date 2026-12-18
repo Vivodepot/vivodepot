@@ -338,7 +338,7 @@ async function reiseD(browser, { flow, ordner, enModulAndocken }) {
 }
 
 // ── Reise F (NEU, 01.09.2026 — GEBAUT, NOCH NICHT GEFAHREN, s. route.md) ──
-// Patientenverfügungs-Assistent (pvwiz). Nachgebaut aus tests/e2e/03-wizard-pvwiz.spec.js.
+// Patientenverfügungs-Assistent (pvwiz). Nachgebaut aus 03-wizard-pvwiz (intern).
 // Timing bewusst über waitForTimeout statt präziser Text-Warteselektoren — ungeprüfter
 // Code soll beim ersten echten Lauf eher zu lange warten als an einer Selektor-Feinheit
 // brechen, die ohne Live-Lauf nicht zu verifizieren war.
@@ -377,7 +377,7 @@ async function reiseF(browser, { flow, ordner, enModulAndocken }) {
 }
 
 // ── Reise G (NEU, 01.09.2026 — GEBAUT, NOCH NICHT GEFAHREN, s. route.md) ──
-// Geburts-Assistent. Nachgebaut aus tests/e2e/gebwiz-subdepot-vorschlag-abnahme.spec.js —
+// Geburts-Assistent. Nachgebaut aus gebwiz-subdepot-vorschlag-abnahme (intern) —
 // EINZIGE der drei neuen Reisen, die einen Sub-Depot-Vorschlag MITTEN im Ausfüllen zeigt,
 // ein eigener Bündelungs-relevanter Angst-Moment (nicht nur am Ende einer Reise).
 async function reiseG(browser, { flow, ordner, enModulAndocken }) {

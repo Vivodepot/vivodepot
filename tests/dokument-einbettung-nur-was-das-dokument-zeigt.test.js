@@ -86,14 +86,10 @@ async function messen(htmlPfad) {
   const pv = depot();
   d.sektoren = Object.assign({}, d.sektoren, { advanceCare: pv.sektoren.advanceCare });
   d.menschen = (Array.isArray(d.menschen) ? d.menschen : []).filter((m) => !(pv.menschen || []).some((x) => x.id === m.id)).concat(pv.menschen || []);
-  // Listenzeilen für die Pro-Auszüge (listenfeldAlle und listenfeldAlleVerbunden), je Zeile ein nicht gezeigtes Feld mit Marke.
-  const fin = Object.assign({}, d.sektoren['pro-finanzen-verbindlichkeiten']);
-  // Je Liste eine Zeile, die das Dokument nicht zeigt (keins der genannten Unterfelder): sie gehört nicht in _zeilen.
-  fin.tpl_kredit = [{ id: 'k1', tpl_bezeichnung: 'Betriebsmittelkredit', tpl_ansprechpartner: 'Frau Beispiel', probeFremd: MARKE },
-    { id: 'k2', probeFremd: MARKE }];
-  fin.tpl_persoenliche_sicherheit_buergschaft = [{ id: 'b1', tpl_wofuer_gegenueber_wem: 'Mietbürgschaft', probeFremd: MARKE },
-    { id: 'b2', probeFremd: MARKE }];
-  d.sektoren['pro-finanzen-verbindlichkeiten'] = fin;
+  // Listenzeilen für jede Listen-Quelle der Module (listenfeldAlle und listenfeldAlleVerbunden), die die Demo-Datei noch nicht füllt:
+  // je Liste eine Zeile mit genau den gezeigten Unterfeldern und eine, die das Dokument nicht zeigt; beide tragen ein Feld mit Marke.
+  // Die Listen und Unterfelder kommen aus dem datenSchema der Module (18.12.2026; vorher standen zwei Listen eines Pro-Auszugs hier).
+  const zeilenErwartet = listenZeilenSetzen(V, d);
   V.setData(d);
   const out = [];
   for (const m of V.moduleMitGenerator()) {
@@ -108,9 +104,45 @@ async function messen(htmlPfad) {
       : JSON.stringify(V.modulDokumentAbschnitte(Object.assign({}, reg.generator, { datenLesen: () => datenAus(eingebettet) }), zeilenId));
     out.push({ id: m.id, art: reg.generator.motor || 'logik', eingebettet, voll: JSON.stringify(reg.generator.datenLesen(zeilenId) || {}),
       abschnitteVoll, ausEinbettung, abschnitte: JSON.stringify(reg.generator.abschnitte || []),
-      bereichDa: JSON.stringify(Object.keys((V.getData().sektoren || {})['pro-finanzen-verbindlichkeiten'] || {})) });
+      zeilenErwartet: zeilenErwartet[m.id] || {} });
   }
   return out;
+}
+/* Die gezeigte Zeile je Listen-Quelle: jedes genannte Unterfeld trägt einen erfundenen Wert. → { modulId: { schluessel: [zeile] } } */
+function listenZeilenSetzen(V, d) {
+  const erwartet = {};
+  const vorher = (sektor, feld) => d.sektoren[sektor] && d.sektoren[sektor][feld] !== undefined;
+  const frei = new Set();   // die Listen, die die Demo-Datei nicht füllt
+  const quellen = [];
+  for (const m of V.moduleMitGenerator()) {
+    const reg = V._modulOderVorlage(m.id);
+    const schema = (reg && reg.generator && reg.generator.datenSchema) || {};
+    for (const [schluessel, q] of Object.entries(schema)) {
+      if (!q || !/^listenfeldAlle(Verbunden)?$/.test(q.typ) || typeof q.sektor !== 'string' || typeof q.feld !== 'string') continue;
+      const unter = q.typ === 'listenfeldAlle' ? [q.unterfeld] : (q.unterfelder || []);
+      if (!unter.length || unter.some((u) => typeof u !== 'string')) continue;
+      if (!vorher(q.sektor, q.feld)) frei.add(q.sektor + '.' + q.feld);
+      quellen.push({ modul: m.id, schluessel, q, unter });
+    }
+  }
+  // Je freie Liste genau eine gezeigte Zeile mit allen Unterfeldern, die eine Quelle nennt, und eine Zeile ohne sie.
+  const wert = (q, u) => 'Probe ' + q.feld + ' ' + u;
+  const unterJeListe = new Map();
+  for (const { q, unter } of quellen) {
+    const k = q.sektor + '.' + q.feld;
+    if (frei.has(k)) unterJeListe.set(k, new Set([...(unterJeListe.get(k) || []), ...unter]));
+  }
+  for (const { modul, schluessel, q, unter } of quellen) {
+    const k = q.sektor + '.' + q.feld;
+    if (!frei.has(k)) continue;
+    const sek = d.sektoren[q.sektor] = Object.assign({}, d.sektoren[q.sektor]);
+    if (sek[q.feld] === undefined) {
+      sek[q.feld] = [Object.assign({ id: 'z-gezeigt' }, Object.fromEntries([...unterJeListe.get(k)].map((u) => [u, wert(q, u)])), { probeFremd: MARKE }),
+        { id: 'z-nicht-gezeigt', probeFremd: MARKE }];
+    }
+    (erwartet[modul] = erwartet[modul] || {})[schluessel] = [Object.fromEntries(unter.map((u) => [u, wert(q, u)]))];
+  }
+  return erwartet;
 }
 /* Unabhängig von der Sammlung im Kern: jeder eingebettete Schlüssel steht als Feldname in den Abschnitten des Moduls. */
 const fremdeSchluessel = (f, daten) => Object.keys(daten || {}).filter((k) => k !== '_zeilen' && !f.abschnitte.includes('"' + k + '"'));
@@ -152,13 +184,19 @@ test('[Dokument·Einbettung] jedes Dokumentmodul der Registry bettet nur ein, wa
     }
   }
   const mitZeilen = funde.filter((f) => datenAus(f.eingebettet)._zeilen);
-  const bank = funde.find((f) => f.id === 'pro-auszug-bank');
-  if (bank) {
-    const z = datenAus(bank.eingebettet)._zeilen || {};
-    const diag = ' · eingebettet: ' + bank.eingebettet.slice(0, 600) + ' · datenLesen: ' + bank.voll.slice(0, 600) + ' · Bereich da: ' + bank.bereichDa;
-    assert.deepEqual(z.kredit, [{ tpl_bezeichnung: 'Betriebsmittelkredit', tpl_ansprechpartner: 'Frau Beispiel' }], 'Bank-Auszug: die Kredit-Zeile mit genau ihren Unterfeldern' + diag);
-    assert.deepEqual(z.buergschaft, [{ tpl_wofuer_gegenueber_wem: 'Mietbürgschaft' }], 'Bank-Auszug: die Bürgschaft mit genau ihrem Unterfeld');
+  // Jede gesetzte Liste, die das Dokument als Zeilen einbettet, trägt genau die gezeigte Zeile mit genau ihren Unterfeldern.
+  let verglichen = 0;
+  for (const f of funde) {
+    const z = (f.eingebettet && datenAus(f.eingebettet)._zeilen) || {};
+    for (const [schluessel, unter] of Object.entries(f.zeilenErwartet)) {   // unter: die erwarteten Zeilen
+      if (!(schluessel in z)) continue;
+      const diag = ' · eingebettet: ' + f.eingebettet.slice(0, 600) + ' · datenLesen: ' + f.voll.slice(0, 600);
+      assert.deepEqual(z[schluessel], unter,
+        f.produkt + ' ' + f.id + ': die Zeile ' + schluessel + ' mit genau ihren Unterfeldern' + diag);
+      verglichen += 1;
+    }
   }
+  if (funde.some((f) => Object.keys(f.zeilenErwartet).length)) assert.ok(verglichen > 0, 'Vorbedingung: mindestens eine gesetzte Liste steht als Zeilen in einer Einbettung');
   assert.ok(mitZeilen.length > 0, 'Vorbedingung: ein Logikmodul mit listenfeldAlle(Verbunden) zeigt Zeilen: ' + funde.filter((f) => f.art === 'logik').map((f) => f.id).join(', '));
   const pv = datenAus(funde.find((f) => f.produkt === 'privat-de' && f.id === 'patientenverfuegung').eingebettet);
   assert.equal(pv.lifeSustainingMeasures, 'unterlassen', 'die Festlegungen der Verfügung stehen darin');

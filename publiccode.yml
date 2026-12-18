@@ -10,8 +10,8 @@ logo: logo.png
 
 # softwareVersion und releaseDate setzt der Zuschnitt-Bau aus der zuletzt ausgelieferten Kern-Fassung, nie von Hand;
 # die Einträge je Fassung stehen in CHANGELOG.md.
-softwareVersion: "1.0.1083"
-releaseDate: "2026-12-12"
+softwareVersion: "1.0.1094"
+releaseDate: "2026-12-18"
 
 developmentStatus: stable
 softwareType: standalone/web
@@ -42,7 +42,7 @@ description:
       Das heißt abtippen, oder die Unterlagen bleiben bei der Stelle, der man sie einmal gegeben hat.
 
       Vivodepot hält die Unterlagen bei der Person. Sie liegen in einer verschlüsselten Datei, die der Mensch selbst
-      besitzt, für das eigene Leben. Die Anwendung ist eine einzelne HTML-Datei, läuft im Browser und braucht kein Konto.
+      besitzt, für das eigene Leben. Die Anwendung ist eine einzelne HTML-Datei und läuft im Browser.
       Wer eine Stelle bedienen will, gibt einen Auszug heraus, in einem offenen Format wie FHIR. Ohne Zutun der Person
       sendet die Anwendung keine Daten aus dem Depot an einen Server. Nur wenn die Person ausdrücklich „Link senden“
       oder „Sicher weitergeben“ wählt, entsteht eine verschlüsselte Datei für share.vivodepot.de; die Person legt sie
@@ -52,7 +52,7 @@ description:
       die ausgelieferten Produkte nicht. Die eigenen Vorlagen von Vivodepot stehen ab Fassung v1.0.1075 unter einem eigenen
       kurzen Hinweis (LICENSING.md).
     features:
-      - Läuft ohne Konto
+      - Verschlüsselte Depot-Datei bei der Person selbst
       - Verschlüsselung mit AES-256-GCM, Schlüssel aus dem Passwort der Nutzerin
       - Ausgabe als HL7 FHIR International Patient Summary
       - Weitere Ausgaben als vCard, Kalenderdatei und PDF
@@ -75,7 +75,7 @@ description:
       own format. That means retyping, or the records stay with whoever received them once.
 
       Vivodepot keeps the records with the person. They sit in one encrypted file the person holds, for one's own life.
-      The application is a single HTML file, runs in the browser and needs no account. To serve a recipient, the person
+      The application is a single HTML file and runs in the browser. To serve a recipient, the person
       hands out an extract in an open format such as FHIR. Without the person's action the application sends no data from
       the depot to any server. Only when the person explicitly chooses "Send link" or "Share securely" is an encrypted
       file made for share.vivodepot.de; the person uploads it there themselves, and the key is only in the link.
@@ -83,7 +83,7 @@ description:
       The source code of the application core is open (EUPL-1.2). The core can be rebuilt from the public source code; the
       shipped products cannot. From version v1.0.1075, Vivodepot's own templates carry a separate short notice (LICENSING.md).
     features:
-      - No account needed
+      - Encrypted depot file that stays with the person
       - AES-256-GCM encryption, key derived from the user's password
       - Export as HL7 FHIR International Patient Summary
       - Further exports as vCard, calendar file and PDF

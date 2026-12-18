@@ -43,13 +43,6 @@
       ],
       "grund": "nur die eigenen Bildungsangaben; offizielle Nachweise gehen rein und raus. Vivodepot ist Holder, darum kein selbst erklärtes ELM"
     },
-    "format:xoev-verwaltung": {
-      "kennung": "L1",
-      "fehlt": [
-        "standard"
-      ],
-      "grund": "eigenes JSON, Registerstand fehlt; anwendbar ist FIM"
-    },
     "weg:_anfrageAntwortSchreiben": {
       "kennung": "L8",
       "fehlt": [
@@ -80,15 +73,6 @@
         "standard"
       ],
       "grund": "eigenes XML; anwendbar ist XJustiz"
-    },
-    "weg:flowMappeEuLabDerPersonHerunterladen": {
-      "kennung": "L11",
-      "fehlt": [
-        "pdf"
-      ],
-      "grund": "in der Vorschau der Mappe kein PDF daneben",
-      "eigentuemer": "Sub-Depot",
-      "abnahme": "Zeile aus der Liste weg"
     },
     "weg:flowMappeVerwahrungHerunterladen": {
       "kennung": "L11",

@@ -92,7 +92,17 @@ function codePruefsumme(text) {
 // 04.12.2026 (Lese-App je Rezept): Regionen tragen ihre Zieldateien (`dateien`, Vorgabe nur der Kern); AB_WERK_BRANDING_PRODUKT
 // backt auch in die Lese-App, leseTextErzeugen backt sie aus demselben Rezept. Pin neu gehasht (vorher 290f1170…). Die Gateway-Kopie
 // zieht Kopie und Pin nach, gebündelt mit dem Gateway-Nachzug für die Rechtsraum-Texte.
-const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = 'bed3ed95b3bbbd0bd5170ff282606bc00fa8ca3d5f5daefde5972fd9fe358cef';
+// 05.12.2026 (U2-ADR-530): eine neue Region AB_WERK_FORMATMODUL_QUELLEN (modulTyp 'format', Listentyp) für Format-Module ab Werk.
+// Pin neu gehasht (vorher bed3ed95…). Die Gateway-Kopie zieht Kopie und Pin nach, abgestimmt am Zugkopf.
+// 09.12.2026 (Zutatenliste im Depot, Spezifikation 9.8 bis 9.11): die Region AB_WERK_ZUTATENLISTE mit Formprüfung (zutatenlisteFormFehler)
+// und zutatenlisteAusRezept für beide Bauwege. Pin neu gehasht (vorher bed3ed95…). Die Gateway-Kopie zieht Kopie und Pin vorher nach.
+// 12.12.2026 (Zug v1084): Format-Module ab Werk und Zutatenliste zusammengeführt; Pin frisch über den zusammengeführten Abschnitt gemessen.
+// 14.12.2026 (Seitenbeschreibung): _metaBeschreibungAufText backt <meta name="description"> aus dem Leitsatz des Sprachmoduls.
+// 15.12.2026: gefüllt wird nur die leere Stelle des Kerns; ein Kern ohne sie bleibt byte-gleich (Altkern-Nachbau, vorher 944264f6…).
+// 16.12.2026: Platz AB_WERK_FELD_UMZUEGE (Feld-Umzüge aus dem Modul, in Kern und Lese-App); ein Altkern ohne Platz bleibt unverändert (vorher b114b11c…).
+// 18.12.2026 (Open Core): Platz AB_WERK_BEREICHE_BEKANNT auch in der Lese-App; eine Lese-App ohne Platz bleibt unverändert (vorher 40d600da…).
+// Die Gateway-Kopie zieht Kopie und Pin nach, abgestimmt am Zugkopf.
+const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = 'e21758185b2259ab77671701130269d01d1abb547e5de23c4f1e3b42e2dceedb';
 
 const PRODUKT_TEXT_ERZEUGEN_PFAD = path.join(__dirname, 'produkt-text-erzeugen.js');
 

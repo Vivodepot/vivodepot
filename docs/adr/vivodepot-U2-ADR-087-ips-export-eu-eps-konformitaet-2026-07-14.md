@@ -4,7 +4,7 @@
 **Status:** Angenommen · gebaut 14.07.2026, abgeschlossen 14.07.2026 (Suite grün, Produktfreigabe, lokal 0 Errors gegen `hl7.fhir.eu.eps#1.0.0-ballot`)
 **Status heute:** gilt — `sectionProceduresHx`/`sectionMedicalDevices` (LOINC 47519-4/46264-8) und
 die duale `composition-eu-eps`/`bundle-eu-eps`-Profilierung sind im Kern vorhanden
-(`vivodepot.html` ab :10906), `tests/fhir-ips.test.js` besteht.
+(`vivodepot.html` ab :10906), `fhir-ips` (intern) besteht.
 **Bezug:** U2-ADR-004 (IPS-Export, Bau) · U2-ADR-079/081 (delegierter Bundle-Bau, Provenance) ·
 Gazelle-EVSClient-Befund Testcase 205 (Bundle FAILED gegen `bundle-eu-eps|1.0.0-alpha`) ·
 eine mündliche/Chat-Rückmeldung zum Stufe-1-Ergebnis (14.07.2026, nicht gesondert dokumentiert)
@@ -99,7 +99,7 @@ befüllten Fall, keine hier gewählt:
 
 ## 5 · Konsequenzen
 
-- `tests/fhir-ips.test.js`: fünf Sektionen mit korrekten LOINC-Codes; Medical-Devices-Sektion
+- `fhir-ips` (intern): fünf Sektionen mit korrekten LOINC-Codes; Medical-Devices-Sektion
   bleibt immer `emptyReason`; bestehender Test um die Procedures-Prüfung ergänzt (kein Split
   bei „;" im Freitext); Dual-Profil-Test (uv-ips + eu-eps auf Bundle und Composition).
   Suite 1384/1384 grün.

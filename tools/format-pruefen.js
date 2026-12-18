@@ -392,7 +392,7 @@ async function stufe2(u, passwort, P, B, opt = {}) {
 
 let _feldkatalog = null;
 function feldkatalog() {
-  if (!_feldkatalog) _feldkatalog = new Set(JSON.parse(fs.readFileSync(FELDKATALOG_PFAD, 'utf8')).felder.map((f) => f.kennung));
+  if (!_feldkatalog) _feldkatalog = new Set(require('./lib/feldkatalog-voll.js').feldkatalogVoll(WURZEL).felder.map((f) => f.kennung));   // voller Katalog (18.12.2026)
   return _feldkatalog;
 }
 

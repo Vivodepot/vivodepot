@@ -47,6 +47,8 @@ const ERZEUGER = Object.freeze({
   antwortPdfAusgeben: 'antwortPdfAusgeben',
   antwortKopiePdfAusgeben: 'antwortKopiePdfAusgeben',
   _formatPdfAusgeben: '_formatPdfAusgeben',   // vCard und Termine als PDF, die Datei hängt byte-gleich daran
+  _formatInhaltPdfBytes: '_formatInhaltPdfBytes',   // das PDF des Antragsinhalts als Anhang der Datei im Standard (U2-ADR-465, Nachtrag 02.12.2026)
+  planAusgabePdf: 'planAusgabePdf',   // Plan aus einem Format-Modul (18.12.2026): je Seite das XML des Codes, dazu der Datensatz des Bereichs
 });
 // Wer pdfBlobGeprueft außerhalb der Ausgabestelle ruft, gibt nichts hinaus (Ablage im eigenen Depot).
 const OHNE_AUSGABE = Object.freeze(['pdfAusgabeBlob', 'flowDokumentInMappeAblegen']);
@@ -75,7 +77,7 @@ function befunde(text) {
 
 test('[PDF·Einbetten-Frage] jeder Erzeuger bettet ein und gibt nur über pdfAusgabeBlob aus, gefragt wird nur dort', () => {
   assert.deepEqual(befunde(KERN), []);
-  assert.equal(Object.keys(ERZEUGER).length, 12);
+  assert.equal(Object.keys(ERZEUGER).length, 14);   // 13 → 14: Antragsinhalt (K9) und Plan aus dem Format-Modul
 });
 
 test('[PDF·Einbetten-Frage·Rot-Beweis] ein Erzeuger an der Frage vorbei, eine eigene Frage und ein neuer Erzeuger fallen auf', () => {

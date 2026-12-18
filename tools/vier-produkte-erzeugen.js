@@ -21,7 +21,7 @@
    `<ordner>/privat-en/textsatz-en-modul.json` — die gibt es seit dem Einbacken
    nicht mehr, das Modul steckt als Nutzlast in vivodepot.html. Kein Reparieren
    auf den neuen Ort, weil U2-ADR-369 die scharfe Abnahme längst woanders
-   verankert: `node tools/deutsch-leck-pruefen.js` prüft dieselbe Zahl gegen
+   verankert: die Deutsch-Leck-Prüfung (U2-ADR-369) prüft dieselbe Zahl gegen
    eine benannte Erlaubnisliste (nicht nur informativ) UND liest die
    Quelldateien direkt (nie den Bau-Output) — zwei Implementierungen derselben
    Messung wären eine Drift-Quelle, keine zweite Absicherung. Dieses Werkzeug
@@ -120,7 +120,7 @@ function main() {
     process.stdout.write('  ' + (u.ok ? '✓' : '✗') + ' ' + u.slug + ': ' + u.anzahl + ' Sprachmodul-Datei(en) (erwartet ' + u.erwartet + ')\n');
   }
 
-  process.stdout.write('\nDeutsch-Leck im EN-Produkt: node tools/deutsch-leck-pruefen.js (die scharfe Abnahme, U2-ADR-369).\n');
+  process.stdout.write('\nDeutsch-Leck im EN-Produkt: die Deutsch-Leck-Prüfung (die scharfe Abnahme, U2-ADR-369).\n');
   const ok = gerüstOk && urteile.every((u) => u.ok);
   const zahl = gebaut.length + (uebersprungen.length ? ' von ' + PRODUKTE.length : '');
   process.stdout.write('\nErgebnis: ' + (ok ? zahl + ' Produkte erzeugt unter ' + ziel : 'ROT — ' + zahl + ' Produkte erzeugt unter ' + ziel + ', aber ein Wächter hat angeschlagen (Exit 1)') + '\n');

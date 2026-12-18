@@ -9,7 +9,7 @@
    Rot-Beweis je Test: die Gegenprobe im selben Lauf (falscher Code öffnet nicht, falsche
    Kontrolle richtet nichts ein).
    ════════════════════════════════════════════════════════════════════════════ */
-const { test, expect } = require('@playwright/test');
+const { test, expect, devices } = require('@playwright/test');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -172,58 +172,81 @@ test('[WHC·Öffnen] mit dem Code und einem neuen Passwort öffnen; ein falscher
   } finally { fs.rmSync(datei, { force: true }); }
 });
 
-test('[WHC·Abwählen] Code entfernen zeigt den Hinweis auf ältere Kopien, danach steht „kein Wiederherstellungs-Code eingerichtet“, und die neu gespeicherte Datei öffnet mit dem alten Code nicht', async ({ page, browser }) => {
-  await anlegenBisAngebot(page);
-  const code = (await page.locator('#whc-code').textContent()).replace(/\s/g, '').match(/.{1,4}/g).join('-');
-  await page.fill('#whc-kontrolle', code);
-  await page.click('#m-ok');
-  await expect.poll(() => page.evaluate(() => !!(window.__whcBytes && window.__whcBytes.includes('"wiederherstellung"')))).toBe(true);
-  await einmalDialogeSchliessen(page);
+/* [WHC·Abwählen] als serieller Block aus drei Teilen auf einer Seite in eigenem Kontext (12.12.2026). Als ein Test lag er
+   auf dem Air an der Grenze von 30 s: anlegen mit Code, zwei Gegenproben, entfernen, eine zweite Seite öffnen. Die Grenze
+   bleibt je Teil, die Prüfungen sind dieselben. Vorbild: tests/e2e/buergerweg-vier-produkte.spec.js. */
+test.describe('[WHC·Abwählen]', () => {
+  test.describe.configure({ mode: 'serial' });
+  const z = { ctx: null, page: null, code: null, ohne: null };
+  test.beforeAll(async ({ browser }) => {
+    const { defaultBrowserType, ...geraet } = devices['Desktop Chrome'];
+    z.ctx = await browser.newContext(geraet);
+    z.page = await z.ctx.newPage();
+  });
+  test.afterAll(async () => { if (z.ctx) await z.ctx.close().catch(() => {}); });
 
-  // Entfernen in den Einstellungen: erst der Satz über ältere Kopien, dann die Bestätigung.
-  await page.evaluate(() => { window.__whcBytes = null; window.__vdOeffentlich.flowEinstellungen(); });
-  await einstellungenAbschnittOeffnen(page, '#einst-whc-entfernen');
-  // Gegenprobe (Klasse Sperre): der Hauptknopf ist „Abbrechen“, er und Esc lassen den Code stehen; keine neue Datei entsteht.
-  for (const weg of ['m-ok', 'Escape']) {
-    if (weg !== 'm-ok') { await page.evaluate(() => window.__vdOeffentlich.flowEinstellungen()); await einstellungenAbschnittOeffnen(page, '#einst-whc-entfernen'); }
+  test('[WHC·Abwählen·1] Code einrichten; „Abbrechen“ und Esc beim Entfernen lassen ihn stehen und schreiben keine Datei', async () => {
+    const page = z.page;
+    await anlegenBisAngebot(page);
+    z.code = (await page.locator('#whc-code').textContent()).replace(/\s/g, '').match(/.{1,4}/g).join('-');
+    await page.fill('#whc-kontrolle', z.code);
+    await page.click('#m-ok');
+    await expect.poll(() => page.evaluate(() => !!(window.__whcBytes && window.__whcBytes.includes('"wiederherstellung"')))).toBe(true);
+    await einmalDialogeSchliessen(page);
+
+    // Entfernen in den Einstellungen: erst der Satz über ältere Kopien, dann die Bestätigung.
+    await page.evaluate(() => { window.__whcBytes = null; window.__vdOeffentlich.flowEinstellungen(); });
+    await einstellungenAbschnittOeffnen(page, '#einst-whc-entfernen');
+    // Gegenprobe (Klasse Sperre): der Hauptknopf ist „Abbrechen“, er und Esc lassen den Code stehen; keine neue Datei entsteht.
+    for (const weg of ['m-ok', 'Escape']) {
+      if (weg !== 'm-ok') { await page.evaluate(() => window.__vdOeffentlich.flowEinstellungen()); await einstellungenAbschnittOeffnen(page, '#einst-whc-entfernen'); }
+      await page.click('#einst-whc-entfernen');
+      await expect(page.locator('#whc-entfernen-kopien')).toContainText(T('whcEntfernenText'));
+      if (weg === 'm-ok') await page.click('#m-ok'); else await page.keyboard.press('Escape');
+      await expect(page.locator('#whc-entfernen-kopien')).toHaveCount(0);
+      expect(await page.evaluate(() => window.__whcBytes), weg + ': keine neue Datei').toBeNull();
+      await page.evaluate(() => window.__vdOeffentlich.flowEinstellungen());
+      await einstellungenAbschnittOeffnen(page, '#whc-status');
+      await expect(page.locator('#whc-status'), weg + ': der Code bleibt eingerichtet').toHaveText(T('whcStatusEingerichtet'));
+    }
+  });
+
+  test('[WHC·Abwählen·2] Code entfernen zeigt den Hinweis auf ältere Kopien, danach steht „kein Wiederherstellungs-Code eingerichtet“, und die neue Datei trägt keine Hülle', async () => {
+    const page = z.page;
+    expect(z.code, 'Teil 1 hat einen Code eingerichtet').toBeTruthy();
+    await einstellungenAbschnittOeffnen(page, '#einst-whc-entfernen');
     await page.click('#einst-whc-entfernen');
     await expect(page.locator('#whc-entfernen-kopien')).toContainText(T('whcEntfernenText'));
-    if (weg === 'm-ok') await page.click('#m-ok'); else await page.keyboard.press('Escape');
-    await expect(page.locator('#whc-entfernen-kopien')).toHaveCount(0);
-    expect(await page.evaluate(() => window.__whcBytes), weg + ': keine neue Datei').toBeNull();
+    await page.click('#m-zweit');   // Entfernen ist die rote Zweitaktion
+    await expect.poll(() => page.evaluate(() => window.__whcBytes !== null)).toBe(true);
+    z.ohne = await page.evaluate(() => window.__whcBytes);
+    expect(umschlag(z.ohne).wiederherstellung, 'die neu gespeicherte Datei trägt keine Hülle').toBeUndefined();
+
     await page.evaluate(() => window.__vdOeffentlich.flowEinstellungen());
     await einstellungenAbschnittOeffnen(page, '#whc-status');
-    await expect(page.locator('#whc-status'), weg + ': der Code bleibt eingerichtet').toHaveText(T('whcStatusEingerichtet'));
-  }
-  await einstellungenAbschnittOeffnen(page, '#einst-whc-entfernen');
-  await page.click('#einst-whc-entfernen');
-  await expect(page.locator('#whc-entfernen-kopien')).toContainText(T('whcEntfernenText'));
-  await page.click('#m-zweit');   // Entfernen ist die rote Zweitaktion
-  await expect.poll(() => page.evaluate(() => window.__whcBytes !== null)).toBe(true);
-  const ohne = await page.evaluate(() => window.__whcBytes);
-  expect(umschlag(ohne).wiederherstellung, 'die neu gespeicherte Datei trägt keine Hülle').toBeUndefined();
+    await expect(page.locator('#whc-status')).toHaveText(T('whcStatusFehlt'));
+  });
 
-  await page.evaluate(() => window.__vdOeffentlich.flowEinstellungen());
-  await einstellungenAbschnittOeffnen(page, '#whc-status');
-  await expect(page.locator('#whc-status')).toHaveText(T('whcStatusFehlt'));
-
-  // Die neue Datei öffnet mit dem alten Code nicht — die Lese-Stelle sagt, dass keiner eingerichtet ist.
-  const datei = path.join(os.tmpdir(), 'whc-e2e-ohne-' + process.pid + '-' + Date.now() + '.vivodepot');
-  fs.writeFileSync(datei, ohne, 'utf8');
-  try {
-    const p2 = await browser.newPage();
-    await p2.addInitScript(() => { try { Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined }); } catch (_) {} });
-    await oeffneApp(p2);
-    await p2.click('#w-datei');
-    await p2.setInputFiles('#co-datei', datei);
-    await p2.click('#co-code');
-    await p2.fill('#whc-code-ein', code);
-    await p2.fill('#whc-pw-neu', PW_NEU);
-    await p2.fill('#whc-pw-neu2', PW_NEU);
-    await p2.click('#whc-oeffnen');
-    await expect(p2.locator('#whc-oeffnen-fehler')).toHaveText(T('whcFehlerKeineHuelle'));
-    expect(await p2.locator('#app.an').count(), 'nichts geöffnet').toBe(0);
-    await p2.close();
-  } finally { fs.rmSync(datei, { force: true }); }
+  test('[WHC·Abwählen·3] die neu gespeicherte Datei öffnet mit dem alten Code nicht', async ({ browser }) => {
+    expect(z.ohne, 'Teil 2 hat die Datei ohne Hülle gespeichert').toBeTruthy();
+    // Die neue Datei öffnet mit dem alten Code nicht — die Lese-Stelle sagt, dass keiner eingerichtet ist.
+    const datei = path.join(os.tmpdir(), 'whc-e2e-ohne-' + process.pid + '-' + Date.now() + '.vivodepot');
+    fs.writeFileSync(datei, z.ohne, 'utf8');
+    try {
+      const p2 = await browser.newPage();
+      await p2.addInitScript(() => { try { Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined }); } catch (_) {} });
+      await oeffneApp(p2);
+      await p2.click('#w-datei');
+      await p2.setInputFiles('#co-datei', datei);
+      await p2.click('#co-code');
+      await p2.fill('#whc-code-ein', z.code);
+      await p2.fill('#whc-pw-neu', PW_NEU);
+      await p2.fill('#whc-pw-neu2', PW_NEU);
+      await p2.click('#whc-oeffnen');
+      await expect(p2.locator('#whc-oeffnen-fehler')).toHaveText(T('whcFehlerKeineHuelle'));
+      expect(await p2.locator('#app.an').count(), 'nichts geöffnet').toBe(0);
+      await p2.close();
+    } finally { fs.rmSync(datei, { force: true }); }
+  });
 });
 

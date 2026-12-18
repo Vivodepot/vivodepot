@@ -53,7 +53,7 @@ Text tatsächlich ins Modul heben, nicht nur mechanisch spiegeln) — schärfer 
 > „z. B. Nagy Peter statt Peter Nagy" (ungarisch — Familienname zuerst, lateinische Schrift,
 > dieselbe Funktion belegt wie das alte Beispiel).
 
-**EN** (`tools/textsatz-en-daten.js`, hand-gepflegte Quelle des EN-Moduls, danach mit
+**EN** (`textsatz-en-daten` (intern), hand-gepflegte Quelle des EN-Moduls, danach mit
 `tools/textsatz-en-modul-erzeugen.js` neu gebaut): trug bislang **dieselbe** chinesische
 Zeichenkette — „nicht dieselbe Zeichenkette" war ausdrücklich verlangt. Neues Beispiel:
 > „e.g. Tanaka Yuki instead of Yuki Tanaka" (japanisch, romanisiert — dieselbe Familienname-

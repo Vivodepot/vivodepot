@@ -28,15 +28,33 @@ async function frisch(gefuellt) {
 const text = (o) => JSON.stringify(o, null, 2);
 const erkenner = (V, id) => V.IMPORT_FORMAT_BY_ID[id].erkennen;
 
+// Seit 18.12.2026 schreibt auch `xoev-verwaltung` FIM (`fimVerwaltung`): sein Export wird als FIM erkannt und gelesen.
 for (const [id, name] of [['xoev-verwaltung', 'xoev'], ['fim-json', 'fim']]) {
-  test(`[ERKENNUNG·${name}] der eigene Export wird in jedem Kontext erkannt, gefüllt und leer`, async () => {
+  test(`[ERKENNUNG·${name}] der eigene Export wird in jedem Kontext als FIM erkannt, gefüllt und leer`, async () => {
     for (const gefuellt of [true, false]) {
       const { V } = await frisch(gefuellt);
       const t = text(V.kernAPI.exportiere(id, { sensibel: true }));
-      for (const s of KONTEXTE) assert.equal(V.importFormatErkennen(t, s), id, `${gefuellt ? 'gefüllt' : 'leer'}, Kontext ${s}`);
+      for (const s of KONTEXTE) assert.equal(V.importFormatErkennen(t, s), 'fim-json', `${gefuellt ? 'gefüllt' : 'leer'}, Kontext ${s}`);
     }
   });
 }
+
+// Die frühere Form des Exports `xoev-verwaltung` (eigenes JSON bis 17.12.2026) liegt bei Menschen und wird weiter erkannt und gelesen.
+function fruehereVerwaltung(V) {
+  const fim = V.kernAPI.exportiere('fim-json', { sensibel: true });
+  return { nachrichtentyp: 'vivodepot.verwaltung.0001', erstelltAm: fim.erstelltAm, _hinweis: 'Verwaltungs-Stammdaten.',
+    _codeStand: { 'xoev-rollencode': { version: 'nicht-registriert', codesVorhanden: false } }, datensatz: fim.stammdaten };
+}
+test('[ERKENNUNG·xoev-alt] die frühere Verwaltungs-Datei (vivodepot.verwaltung.0001) wird in jedem Kontext erkannt und gelesen', async () => {
+  for (const gefuellt of [true, false]) {
+    const { V } = await frisch(gefuellt);
+    const t = text(fruehereVerwaltung(V));
+    for (const s of KONTEXTE) assert.equal(V.importFormatErkennen(t, s), 'xoev-verwaltung', `${gefuellt ? 'gefüllt' : 'leer'}, Kontext ${s}`);
+    if (!gefuellt) continue;
+    const felder = JSON.parse(JSON.stringify(V.IMPORT_FORMAT_BY_ID['xoev-verwaltung'].parse(t).felder));
+    assert.ok(felder.some((f) => f.feldId === 'bundidVerificationLevel' && f.wert === 'hoch'), JSON.stringify(felder));
+  }
+});
 
 test('[ERKENNUNG·fim-alt] die FIM-Datei von vor v838 (fimSchema, ohne bezugsdatensatz) wird erkannt und gelesen', async () => {
   const { V } = await frisch(true);
@@ -56,7 +74,7 @@ test('[ERKENNUNG·Kreislauf] Werte gehen über Export, Erkennung und Lesen unver
     const { V } = await frisch(true);
     const t = text(V.kernAPI.exportiere(id, { sensibel: true }));
     const erkannt = V.importFormatErkennen(t);
-    assert.equal(erkannt, id);
+    assert.equal(erkannt, 'fim-json', id);
     const felder = JSON.parse(JSON.stringify(V.IMPORT_FORMAT_BY_ID[erkannt].parse(t).felder));
     const wert = (f) => (felder.find((z) => z.feldId === f) || {}).wert;
     assert.equal(wert('bundidVerificationLevel'), 'hoch', id);

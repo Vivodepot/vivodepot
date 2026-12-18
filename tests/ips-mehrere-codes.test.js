@@ -156,7 +156,7 @@ test('[Med·Verweis] eine Medication, auf die nichts verweist, bleibt genannt', 
   assert.deepEqual(r.verworfene.map((v) => v.name + ':' + v.grund), ['Medication:ressource-nicht-gelesen']);
 });
 
-test('[Rot·Mitgelesen] ohne die mitgelesene Medication stünde sie unter verworfene', () => mitKopie([["typeof r !== 'object' || mitgelesen.has(r)) continue;", "typeof r !== 'object') continue;"]], async (k) => {
+test('[Rot·Mitgelesen] ohne die mitgelesene Medication stünde sie unter verworfene', () => mitKopie([["typeof r !== 'object' || mitgelesen.has(r) || nachTabelle.has(r)) continue;", "typeof r !== 'object' || nachTabelle.has(r)) continue;"]], async (k) => {
   assert.deepEqual(einlesen(k, MIT_VERWEIS).verworfene.map((v) => v.name), ['Medication']);
 }));
 

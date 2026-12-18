@@ -131,7 +131,7 @@ konformitaet:
       - tests/ips-medikation-dosierung.test.js "[DOSIS·a] ein Planeintrag mit Dosis ergibt dosage[0].text, der Chip-Text bleibt"
       - tests/ips-medikation-dosierung.test.js "[DOSIS·b] ohne Dosis und bei einem getippten Chip steht kein dosage"
       - tests/ips-medikation-dosierung.test.js "[DOSIS·c] zweites Einlesen trägt die Dosis nach und legt nichts doppelt an"
-      - tests/ips-medikation-dosierung.test.js "[DOSIS·d] die Rückrichtung liest nur dosage[0].text"
+      - tests/ips-medikation-dosierung.test.js "[DOSIS·d] die Rückrichtung liest die Texte der Dosierungen"
       - tests/ips-medikation-dosierung.test.js "[DOSIS·Rot-Beweis] ohne die Ausgabe im Generator steht kein dosage"
   - aussage: >-
       Eine Dosis, die nicht schon im Chip-Text steht, steht sichtbar am Chip und in der Import-Vorschau, einmal und maskiert.

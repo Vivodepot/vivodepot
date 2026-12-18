@@ -6,7 +6,7 @@
      • [DOSIS·a] ein Planeintrag mit Dosis ergibt dosage[0].text, der Chip-Text bleibt wie bisher;
      • [DOSIS·b] ohne Dosis und bei einem getippten Chip steht kein dosage, auch wenn der Text nach Dosis aussieht;
      • [DOSIS·c] zweites Einlesen: ein vorhandener Chip gleichen Texts ohne dosis bekommt den Wert nachgetragen, nichts doppelt;
-     • [DOSIS·d] Rückrichtung aus einem fremden IPS, nur aus dosage[0].text;
+     • [DOSIS·d] Rückrichtung aus einem fremden IPS, aus den Texten der Dosierungen (dosage[].text, seit 16.12.2026 jede, nicht nur die erste);
      • [DOSIS·e] Schemastufe 96 steht in den Stufen-Fixtures;
      • [DOSIS·Rot-Beweis] ohne die Ausgabe im Generator fällt dieselbe Zusicherung;
      • [Anzeige·a–d] eine Dosis, die nicht schon im Chip-Text steht, ist am Chip und in der Import-Vorschau zu sehen;
@@ -87,7 +87,7 @@ test('[DOSIS·c2] eine vorhandene Dosis wird beim zweiten Einlesen nicht übersc
   assert.equal(k.V.getData().sektoren.health.medicationOngoing[0].dosis, 'eigene Angabe');
 });
 
-test('[DOSIS·d] die Rückrichtung liest nur dosage[0].text', async () => {
+test('[DOSIS·d] die Rückrichtung liest die Texte der Dosierungen', async () => {
   const k = await frisch();
   const res = (dosage) => ({ resource: Object.assign({ resourceType: 'MedicationStatement', medicationCodeableConcept: { text: 'Mittel' } }, dosage === undefined ? {} : { dosage }) });
   const lies = (dosage) => {
@@ -95,6 +95,7 @@ test('[DOSIS·d] die Rückrichtung liest nur dosage[0].text', async () => {
     return f.wert[0];
   };
   assert.equal(lies([{ text: ' 1-0-0-0 ' }]).dosis, '1-0-0-0');
+  assert.equal(lies([{ text: 'morgens 1' }, { text: 'abends 2' }]).dosis, 'morgens 1 · abends 2', 'eine zweite Dosierung fällt nicht weg');
   assert.equal('dosis' in lies(undefined), false);
   assert.equal('dosis' in lies([{ route: {} }]), false, 'ohne text keine Dosis');
   assert.equal('dosis' in lies([{ text: '   ' }]), false);

@@ -79,7 +79,8 @@ test('[Speichergrenzen] die drei Aufrufer von mappeEintragHinzufuegen teilen sic
   // 7 → 10 am 01.12.2026: die eigene Ausgabe in der Mappe (_eigeneAusgabeAblegen), das eingelesene Dokument mit Datei
   // (dokumentMitDateiAblegen) und „Dokument hinzufügen“ (dokumentHinzufuegenSpeichern, D1); alle drei rufen dieselbe Funktion
   // mit dem einen Prüfpunkt und fangen deren Wurf über der harten Grenze.
-  assert.equal(treffer.length, 10, 'unerwartete Zahl an mappeEintragHinzufuegen-Vorkommen — Prüfung ggf. umgangen worden');
+  // 10 → 11 am 12.12.2026: der Ablage-Kanal eines Format-Moduls (formatModulZuImportKanal, U2-ADR-533); flowImportAutoritativ fängt den Wurf.
+  assert.equal(treffer.length, 11, 'unerwartete Zahl an mappeEintragHinzufuegen-Vorkommen — Prüfung ggf. umgangen worden');
   const projizierteGroesse = quelle.match(/projizierteGroesse = depotGroesseBytes\(\) \+/g) || [];
   assert.equal(projizierteGroesse.length, 1, 'die harte-Grenze-Prüfung sollte genau EINMAL im Quelltext stehen (ein Prüfpunkt, keine drei)');
 });

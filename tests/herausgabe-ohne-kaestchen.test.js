@@ -4,7 +4,7 @@
    ───────────────────────────────────────────────────────────────────────────
    Entscheidung vom 12.08.2026: Der Normalweg zeigt eine Liste zum Lesen; kein Bedienelement an den einzelnen Angaben.
    Abgewählt wird über den Zustandssatz und den Knopf „Zurückhalten“ / „Doch mitgeben“.
-   Die Wege mit Bereich, Anlass und Kennungen prüft tests/anlass-herausgabe-nicht-still-leer.test.js ([A1·Kein Kästchen]).
+   Die Wege mit Bereich, Anlass und Kennungen prüft die Probe „Anlass-Herausgabe nicht still leer“ ([A1·Kein Kästchen]).
    Diese Probe prüft die Wege, die dort fehlen: das ganze Depot, die eigene Zusammenstellung, die Übergabe an eine
    Wallet und die Ansicht zum Zusammenstellen. Sie prüft die Klasse: jedes Fenster und jede Ansicht, die ein solcher
    Weg öffnet, nicht eine einzelne Stelle.
@@ -15,7 +15,7 @@
 
    Seit 17.11.2026 (Entscheidung „Freigabe mit Häkchen in Gruppen“, ersetzt die vom 12.08.2026 für die Herausgabe) trägt
    der eine Herausgabe-Dialog Häkchen je Angabe. Er steht in einem Block `data-herausgabe-haekchen` und wird wie der
-   Nachtrag-Editor herausgenommen; seine sechs Punkte prüft tests/herausgabe-haekchen-gruppen.test.js. Jedes Kästchen
+   Nachtrag-Editor herausgenommen; seine sechs Punkte prüft die Probe der Häkchen-Gruppen ([Häkchen·P1–P6]). Jedes Kästchen
    außerhalb dieses Blocks schlägt weiter an.
    ═══════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');

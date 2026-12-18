@@ -1,0 +1,10 @@
+#curie_map:
+#  ex: "https://example.org/"
+#  vd: "https://register.example/feld/"
+#mapping_set_id: "https://register.example/feldregister.sssom.tsv"
+#mapping_set_version: v1084
+#license: "https://creativecommons.org/publicdomain/zero/1.0/"
+subject_id	predicate_id	predicate_modifier	object_id	mapping_justification	author_id	author_label	reviewer_id	reviewer_label	creator_id	mapping_date	subject_source	subject_source_version	object_source	object_source_version	comment	other
+vd:person.name	skos:exactMatch		ex:givenName	semapv:ManualMappingCuration						2026-11-01						
+vd:person.ort	skos:exactMatch		ex:place	semapv:ManualMappingCuration						2026-11-01					neu	
+vd:person.neu	skos:exactMatch		ex:newThing	semapv:ManualMappingCuration						2026-11-01						

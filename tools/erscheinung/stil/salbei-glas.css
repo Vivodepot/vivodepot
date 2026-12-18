@@ -396,7 +396,7 @@ html:not(.dark-mode):not(.high-contrast) #overlay .entsperren-karte { border: 0;
        steht der Titel ganz in der ersten Zeile, Inhalt und Zahl darunter. Ein Titel bricht nie mitten im Wort.
    (c) Ein Listeneintrag ist eine Zeile „Wert · Wert · Wert ›“; die Zeile öffnet den Eintrag, dort steht auch Entfernen; die Pfeile zum Umsortieren bleiben daneben.
    (d) Seitenleiste: der aktive Eintrag auf dunkler Fläche; die Einträge am Fuß auf derselben Kante und in derselben Größe.
-   Hoher Kontrast nimmt dieselbe Ordnung, die Gruppen mit 2-px-Rahmen. Proben: tests/feldgruppen-ruhezustand.test.js und die Bilder. */
+   Hoher Kontrast nimmt dieselbe Ordnung, die Gruppen mit 2-px-Rahmen. Proben: feldgruppen-ruhezustand (intern) und die Bilder. */
 #app .situation-block[open] > .feldgruppen-karte-koerper, #app .feldgruppen-karte[open] > .feldgruppen-karte-koerper { display: flex; flex-wrap: wrap; column-gap: var(--space-4); row-gap: var(--abstand-feld-feld); max-width: var(--spalte-formular); }
 #app .feldgruppen-karte-koerper > * { flex: 1 1 100%; min-width: 0; }
 #app .feldgruppen-karte-koerper > .feld-zeile { flex: 0 0 calc((100% - var(--space-4)) / 2); max-width: calc((100% - var(--space-4)) / 2); align-content: start; }

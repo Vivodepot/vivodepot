@@ -5,7 +5,7 @@
 **Kategorie:** KRYPTO, STANDARDS
 **Linie:** U2
 **Bezug:** U2-ADR-016 · U2-ADR-002 · U2-ADR-230 (kryptoVersion) · U2-ADR-038/040/172/441 (Anker, Ablauf, Zwischenstufe) · U2-ADR-153/449 (Antwort-JWE) · U2-ADR-457 (SD-JWT Ed25519) · U2-ADR-436 (Schlüssel im Speicher) · U2-ADR-062 (externe Prüfung)
-**Status heute:** gilt — entschieden, nicht gebaut. Jeder Bau daraus braucht ein Einzelwort der Krypto-Gegenlesung. Die offenen Punkte stehen als Befunde in der Ratsche (Punkt 10) und als offene Klauseln im `konformitaet`-Block.
+**Status heute:** gilt — entschieden, teilweise gebaut (Anker-Satz, Hash-Kennung, Prüfung der doppelten Signatur mit `paarPflicht`); das Anker-Paar v3 folgt der Schlüsselzeremonie. Jeder Bau daraus braucht ein Einzelwort der Krypto-Gegenlesung. Die offenen Punkte stehen als Befunde in der Ratsche (Punkt 10) und als offene Klauseln im `konformitaet`-Block.
 
 Alle Zeilenangaben gelten am Kanon c159013f0 (K = vivodepot.html, L = vivodepot-lesen.html, I = vivodepot-vc-issuer.html).
 
@@ -261,6 +261,124 @@ anderen Zeilen und Punkte bleiben. Gebaut wird mit diesem Nachtrag nichts.
 - TR-02102-1, geltende Fassung: Seite des BSI zu TR-02102 („Version: 2026-01“).
 - Neue asymmetrische Teile: `git show --stat 36834f830 63abd3db3`.
 
+## Nachtrag 02.12.2026 — Signatur, Antwort-JWE und Hinweis vorgezogen
+
+**Anlass:** Drei Veröffentlichungen von Anfang Dezember 2026 und ein Papier.
+- **NSA, Cybersecurity Advisory PP-26-4956** „Immediate Actions to Push Toward Post-Quantum“ (Dezember 2026, Ver 1.0).
+  - Es nennt sechs Schritte: Inventar, TLS 1.3 hybrid, neue Vertrauensanker, Neuausstellung von Zertifikaten und
+    Code-Signaturen, Updates, Abschottung von Altsystemen.
+  - Im Inventar soll auffallen, was weder CNSA 2.0 noch CNSA 1.0 zulässt, darunter EdDSA und Kurven außer P-384/P-521.
+    Das ist die Regel aus CNSA 1.0, keine neue Einstufung.
+  - Das Advisory nennt keinen Angriff.
+- **ONCD, NSA und CISA, gemeinsame Erklärung vom 02.12.2026:** Firmen haben Entdeckungen gemeldet, die heute genutzte
+  Kryptografie betreffen. Die Behörden bewerten sie als keine unmittelbare und breite Bedrohung. Verfahren, Papier und Frist
+  nennt die Erklärung nicht.
+- **IACR ePrint 2026/3020:** ein subexponentieller Weg zum diskreten Logarithmus auf elliptischen Kurven mit Primordnung.
+  - P-256 hat Primordnung. Ed25519 und X25519 (Kofaktor 8) nennt der Abstract nicht.
+  - Das Papier ist nicht begutachtet. Es baut auf eine Konstruktion, die selbst noch nicht geprüft ist.
+  - Eine Kostenabschätzung für P-256 enthält das Papier nicht.
+- **Entscheid vom 02.12.2026:** Vivodepot geht kein Risiko ein. Die drei Schritte unten werden vorgezogen.
+- Die Fristen aus Punkt 8 und dem Nachtrag 29.10.2026 waren an Normgrenzen und Planungsziele gebunden. Sie gelten für diese
+  Schritte nicht mehr.
+
+**A. Zweiter Anker mit ML-DSA-65 und doppelter Signatur.** Das ersetzt die Reihenfolge aus Punkt 3 (zuerst ES256, später
+ML-DSA verkettet mit ES256) und das Planungsziel Ende 2031.
+- Ein Zertifikat trägt zwei Signaturen in der JWS JSON General Serialization (RFC 7515 §7.2.1). Sie stehen unter einem
+  **neuen Anker-Paar v3** mit je eigenem `kid`:
+  - eine klassische Signatur unter einem neuen Ed25519-Anker, mit `alg` `Ed25519` nach RFC 9864. Das IANA-Register für JOSE führt
+    `Ed25519` als „Optional“ und das polymorphe `EdDSA` als „Deprecated“ (RFC 9864 §2.2, §4.1.2). Der v2-Anker behält `EdDSA`.
+  - eine mit `ML-DSA-65` (RFC 9964, im IANA-Register eingetragen) unter einem neuen ML-DSA-65-Anker.
+- Der v2-Schlüssel wird für die klassische Hälfte nicht weiterverwendet. Sonst wäre jede Fälschung unter v2 zugleich eine halbe
+  v3-Signatur.
+- Beide `alg`-Werte sind eingetragen. Ein Komposit-Bezeichner (nur Entwurf) und ein eigenes Format entfallen. Der Grundsatz
+  aus Punkt 4 und „Verworfen“ bleibt damit gewahrt.
+- **Beide Signaturen müssen gelten.** RFC 7515 §5.2 lässt einen Prüfer mit einer gültigen Signatur zufrieden sein, wenn er
+  keine eigene Regel hat. Vivodepot setzt diese Regel selbst.
+  - Kern, Lese-App und Studio nehmen ein doppelt signiertes Zertifikat nur an, wenn beide Signaturen gegen die Anker ihrer
+    `kid` gelten.
+  - Fehlt eine Signatur oder ist eine ungültig, wird das Zertifikat abgelehnt.
+  - Jeder dieser drei Prüfer hat dafür eine eigene Probe mit Rot-Beweis. Die Probe zeigt, dass ein Zertifikat abgelehnt
+    wird, wenn nur die klassische Signatur (EdDSA, bei Rezepten ES256) gilt oder nur die ML-DSA-65-Signatur gilt.
+- **Einfach signierte Zertifikate laufen aus.** Die doppelte Signatur schützt erst, wenn kein Prüfer mehr ein nur klassisch
+  signiertes Zertifikat annimmt. Wer die klassische Signatur fälschen kann, stellt sonst einfach ein Zertifikat mit nur einer
+  Signatur aus, oder er streicht den ML-DSA-Eintrag aus einem doppelt signierten.
+  - Die beiden v3-Anker tragen im Anker-Satz die Marke `paarPflicht`. Unter einem v3-`kid` wird ein Zertifikat in Kompaktform
+    oder mit nur einer Signatur immer abgelehnt.
+  - Bis zur Neuausstellung (Fristzeile „Basiszertifikate neu“) gelten die heutigen v2-Zertifikate wie bisher.
+  - Ab der Neuausstellung nehmen Kern, Lese-App und Studio ein einfach signiertes v2-Zertifikat nur noch an, wenn sein
+    Fingerabdruck (`sha256:`, Punkt 7) in einer **geschlossenen Altliste** steht. Die Liste enthält den heute ausgelieferten
+    Bestand. Sie wächst nie.
+  - Mit dem Ende der Altliste bekommt der v2-Anker ein `nurPruefenBis`. Danach gilt nur noch die doppelte Signatur.
+  - Die Proben haben zwei weitere Rot-Fälle: doppelt ausgestellt, ML-DSA-Eintrag gestrichen → abgelehnt; einfach signiert, nicht
+    in der Altliste → abgelehnt.
+  - Alte Kopien von Kern oder Lese-App, die offline liegen, kennen v3 und die Altliste nicht und prüfen v2 weiter. Das lässt
+    sich nicht ändern. Eine Aussage nach außen nennt es.
+- Die Rezeptsignatur folgt demselben Muster:
+  - ES256 aus der Secure Enclave wie heute,
+  - dazu ML-DSA-65 über `SecureEnclave.MLDSA65` (CryptoKit ab 26.0; Apple-Dokumentation zu CryptoKit,
+    https://developer.apple.com/documentation/cryptokit).
+  - Für einfach signierte Rezepte gelten die Altliste und ihr Ende genauso.
+- Im Browser wird nur geprüft, mit öffentlichen Daten. Signiert wird in den Ausstellungswerkzeugen und in der
+  Schlüsselzeremonie.
+- Die Bau-Voraussetzungen aus Punkt 6 bleiben:
+  - eingebettete Bibliothek mit gepinnter Fassung und Lizenz,
+  - Prüfstand gegen FIPS 204 mit externen Testvektoren (NIST ACVP),
+  - Weg durch die Krypto-Wächter.
+  - Testvektoren werden vor der Übernahme mit den Errata des jeweiligen Dokuments abgeglichen.
+- Der neue Anker entsteht in einer Schlüsselzeremonie. Dieser Nachtrag fügt keinen Schlüssel hinzu.
+- Der ES256-Anker für künftige EUDI-Rollen (Punkt 3) bleibt bei Ende 2027. Er ist keine Voraussetzung für A mehr.
+
+**B. Hybrider KEM im Antwort-JWE: alles bis zum Bezeichner jetzt.**
+- Bezeichnerlage am 02.12.2026:
+  - `HPKE-8` (MLKEM768-P256) steht nur im WG-Entwurf draft-ietf-jose-hpke-pq-pqt-02 und ist im IANA-Register für JOSE nicht
+    eingetragen.
+  - Die Grundlage draft-ietf-jose-hpke-encrypt liegt beim RFC Editor.
+  - Im IANA-Register für HPKE steht der KEM MLKEM768-P256 (0x0050).
+- Gebaut wird jetzt:
+  - ein Prüfstand für ML-KEM-768 gegen FIPS 203 mit NIST-ACVP-Vektoren und für den kombinierten KEM MLKEM768-P256,
+  - der Weg in Kern und Lese-App bis zum Bezeichner.
+- **Kein Umschlag ohne eingetragenen Bezeichner.**
+  - Der Weg erzeugt nichts, solange der Bezeichner fehlt. Eine Probe hält diese Sperre fest.
+  - Der Bezeichner wird nicht vorweggenommen. Punkt 4 und „Verworfen“ gelten unverändert.
+- Freigeschaltet wird binnen 14 Tagen nach dem Eintrag im IANA-Register für JOSE. Die Normgrenze Ende 2030 bleibt als
+  äußere Grenze.
+
+**C. Hinweis zum Einmalpasswort-Weg im Studio.**
+- Punkt 4 sah den Hinweis vor, mit Report-before-Build. Er wird jetzt gebaut.
+- Wählt jemand für Gesundheitsdaten den Schlüsselpaar-Weg, empfiehlt das Studio den Einmalpasswort-Weg
+  (PBES2-HS512+A256KW). Der Grund: Ein Quantenrechner bricht diesen symmetrischen Weg nicht mit dem Verfahren von Shor.
+- Der Wortlaut nennt kein Verfahren „quantensicher“.
+
+**Fristen (ersetzen für diese Zeilen Punkt 8 und den Nachtrag 29.10.2026):**
+
+| Schritt | spätestens |
+|---|---|
+| Prüfstand ML-DSA-65 gegen FIPS 204 (A) | 07.12.2026 |
+| Prüfstand ML-KEM-768 und MLKEM768-P256 (B) | 09.12.2026 |
+| Hinweis im Studio (C) | 09.12.2026 |
+| Prüfung „beide Signaturen“ und `paarPflicht` in Kern, Lese-App und Studio (A) | 16.12.2026 |
+| Ausstellungswerkzeuge und Rezeptsignatur mit ML-DSA-65 (A) | 18.12.2026 |
+| Schlüsselzeremonie für den ML-DSA-65-Anker (A) | 21.12.2026 |
+| Weg des hybriden KEM bis zum Bezeichner (B) | 23.12.2026 |
+| Basiszertifikate neu, doppelt signiert, ≤ 2035 (A, Punkt 5); ab hier gilt die Altliste | 15.01.2027 |
+| Ende der Altliste, `nurPruefenBis` für v2: nur noch doppelte Signatur (A) | 15.02.2027 |
+| Hybrider KEM freigeschaltet (B) | 14 Tage nach dem IANA-Eintrag, spätestens Ende 2030 |
+| ES256-Anker (Punkt 3) | Ende 2027, unverändert |
+| SHA-384 (Punkt 7) | unverändert |
+
+- Hängt ein Schritt, wird er neu bewertet und nicht still verschoben.
+- Eine Aussage nach außen über diese Schritte entsteht erst nach dem Bau, mit Quellenprüfung und eigener Freigabe für den
+  Wortlaut. Bezeichnung ist „Post-Quanten-Kryptografie“.
+
+**Weg zum Nachsehen:**
+- NSA-Advisory: https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF
+- Gemeinsame Erklärung: https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities
+- ePrint: https://eprint.iacr.org/2026/3020
+- RFC 9964: https://www.rfc-editor.org/info/rfc9964; RFC 7515 §5.2 und §7.2.1.
+- IANA: https://www.iana.org/assignments/jose/jose.xhtml und https://www.iana.org/assignments/hpke/hpke.xhtml
+- Entwürfe: https://datatracker.ietf.org/doc/draft-ietf-jose-hpke-pq-pqt/ und
+  https://datatracker.ietf.org/doc/draft-ietf-jose-hpke-encrypt/
+
 ```yaml
 konformitaet:
   - aussage: >-
@@ -284,15 +402,44 @@ konformitaet:
   - aussage: >-
       Kein eingebautes Basiszertifikat läuft über 2035-12-31 hinaus.
     zustand: offen
-    frist: 2027-12-31
-    bedingung: Neuausstellung unter dem Anker-Satz (Befund BASISZERTIFIKATE-UEBER-2035)
-    herkunft: U2-ADR-486 (06.10.2026)
+    frist: 2027-01-15
+    bedingung: Neuausstellung unter dem Anker-Satz, doppelt signiert mit EdDSA und ML-DSA-65 (Befund BASISZERTIFIKATE-UEBER-2035)
+    herkunft: U2-ADR-486 (06.10.2026), vorgezogen mit dem Nachtrag 02.12.2026 (vorher 2027-12-31)
   - aussage: >-
       Der Schlüsselpaar-Weg des Antwort-JWE ist hybrid (ML-KEM-768 mit ECDH P-256) unter einem festgelegten JOSE-Bezeichner.
     zustand: offen
     frist: 2030-12-31
-    bedingung: festgelegter JOSE-Bezeichner (Befund ANTWORT-JWE-ECDH-OHNE-PQ)
+    bedingung: >-
+      festgelegter JOSE-Bezeichner (Befund ANTWORT-JWE-ECDH-OHNE-PQ); der Weg bis zum Bezeichner steht bis 2026-12-23,
+      freigeschaltet wird binnen 14 Tagen nach dem IANA-Eintrag (Nachtrag 02.12.2026)
     herkunft: U2-ADR-486 (06.10.2026)
+  - aussage: >-
+      Kern, Lese-App und Studio nehmen ein doppelt signiertes Zertifikat (JWS JSON General Serialization, EdDSA und ML-DSA-65)
+      nur an, wenn beide Signaturen gegen die Anker ihrer kid gelten; fehlt eine oder ist eine ungültig, wird es abgelehnt.
+    zustand: geprüft
+    herkunft: U2-ADR-486, Nachtrag 02.12.2026, gebaut 06.12.2026
+    pruefung:
+      - tests/doppelsignatur.test.js "[Doppel·Rot-Beweis] „eine reicht“ statt „beide“: nur klassisch und nur ML-DSA fallen"
+      - tests/pqc-pruefstand.test.js "[pqc-pruefstand] ohne Argument: alle Fixtures gerechnet, keine Abweichung"
+  - aussage: >-
+      Unter einem Anker mit paarPflicht wird ein Zertifikat in Kompaktform oder mit nur einer Signatur abgelehnt.
+    zustand: geprüft
+    herkunft: U2-ADR-486, Nachtrag 02.12.2026, gebaut 06.12.2026 (geprüft mit einem Test-Ankerpaar; der echte v3-Eintrag folgt der Schlüsselzeremonie)
+    pruefung:
+      - tests/doppelsignatur.test.js "[Doppel·Rot-Beweis] paarPflicht aus: abgestreift fällt"
+  - aussage: >-
+      Ein einfach signiertes v2-Zertifikat gilt ab der Neuausstellung nur mit seinem Fingerabdruck in der geschlossenen Altliste.
+    zustand: offen
+    frist: 2027-01-15
+    bedingung: Anker-Paar v3 im Anker-Satz (Schlüsselzeremonie) und Altliste aus dem ausgelieferten Bestand
+    herkunft: U2-ADR-486, Nachtrag 02.12.2026
+  - aussage: >-
+      Kein Prüfer in Kern, Lese-App und Studio nimmt ein nur klassisch signiertes Zertifikat oder Rezept an; der v2-Anker hat ein
+      nurPruefenBis, die Altliste ist beendet.
+    zustand: offen
+    frist: 2027-02-15
+    bedingung: Neuausstellung aller Basiszertifikate, Zwischenstufen-Zertifikate und Rezepte unter v3 ausgeliefert
+    herkunft: U2-ADR-486, Nachtrag 02.12.2026
 ```
 
 ---

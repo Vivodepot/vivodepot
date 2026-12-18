@@ -65,6 +65,15 @@ function ohneKommentare(code) {
   return code.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:\\])\/\/[^\n]*/g, '$1 ');
 }
 
+/* EINE benannte Ausnahme von der Hierarchie-Suche (Entscheid 07.12.2026, U2-ADR-446 Punkt 4): Der Regelauszug des
+   FHIR-Prüfers entfaltet die Hierarchie von HL7-Codesystemen (CC0, Eigenschaft subsumedBy, Filter is-a), um gebundene
+   Wertemengen aufzuzählen. SNOMED CT berührt er nicht. Die Ausnahme gilt nur, solange die Datei die Sperre trägt, mit der jedes
+   Nicht-HL7-System vor der Entfaltung abgewiesen wird. Fehlt die Sperre, meldet der Wächter die Datei wie jede andere.
+   Probe [SNOMED·B·Ausnahme]. Keine zweite Ausnahme ohne neuen Entscheid. */
+const HIERARCHIE_AUSNAHME = Object.freeze({
+  'tools/ig-regelauszug-bauen.js': /if \(!HL7_SYSTEM\.test\(system \|\| ''\)\) return \{ grund: 'lizenz', system \};/,
+});
+
 function erheben(repo, dateien) {
   const liste = dateien || execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8', env: ohneGitUmgebung() }).split('\n').filter(Boolean);
   const ids = {};
@@ -73,7 +82,8 @@ function erheben(repo, dateien) {
     let text;
     try { text = fs.readFileSync(path.join(repo, d), 'utf8'); } catch (_) { continue; }
     if (/snomed/i.test(text)) for (const id of idsInText(text)) (ids[id] = ids[id] || []).push(d);
-    if (/^(vivodepot[^/]*\.html|tools\/.*\.js)$/.test(d) && d !== 'tools/snomed-ids-messen.js') {
+    if (/^(vivodepot[^/]*\.html|tools\/.*\.js)$/.test(d) && d !== 'tools/snomed-ids-messen.js'
+      && !(HIERARCHIE_AUSNAHME[d] && HIERARCHIE_AUSNAHME[d].test(text))) {
       const m = ohneKommentare(text).match(HIERARCHIE);
       if (m) hierarchie.push(d + ': ' + m[0]);
     }
@@ -81,7 +91,7 @@ function erheben(repo, dateien) {
   return { ids, hierarchie };
 }
 
-module.exports = { verhoeffGueltig, istKonzeptId, idsInText, erheben, HIERARCHIE };
+module.exports = { verhoeffGueltig, istKonzeptId, idsInText, erheben, HIERARCHIE, HIERARCHIE_AUSNAHME };
 
 if (require.main === module) {
   const i = process.argv.indexOf('--repo');

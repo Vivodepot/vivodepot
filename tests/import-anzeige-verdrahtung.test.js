@@ -163,7 +163,9 @@ test('[Vorlage·offen] die Kreuzfassungs-Probe misst Vorlagen über Paare von Fa
 
 /* Jede ab Werk mitgelieferte Vorlage besteht den neuen Leser: sie sind signiert, wie sie sind, ohne Formatfassung und ohne
    Typfeld, und dürfen daran nicht scheitern. */
-const AB_WERK_VORLAGEN = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'template-generator', 'basistemplate-inhalte.json'), 'utf8'));
+// Über den Weg der Anwendung: öffentlich tritt das erfundene Gegenstück ein (tools/lib/vorlage-aufloesen.js, Liste 1 vom 14.12.2026).
+const AB_WERK_VORLAGEN = JSON.parse(fs.readFileSync(require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(path.join(__dirname, '..'),
+  path.join(__dirname, '..', 'docs', 'template-generator', 'basistemplate-inhalte.json')), 'utf8')); // zuschnitt-privat: öffentlich das erfundene Gegenstück
 test('[Vorlage·ab Werk] jede mitgelieferte Vorlage besteht den Leser, ohne Formatfassung und ohne Typfeld', () => {
   const { V } = ladeKern();
   assert.ok(Array.isArray(AB_WERK_VORLAGEN) && AB_WERK_VORLAGEN.length >= 1, 'Vorbedingung: es gibt mitgelieferte Vorlagen');

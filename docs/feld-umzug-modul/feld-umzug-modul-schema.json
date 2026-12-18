@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/feld-umzug-modul-schema.json",
+  "title": "Vivodepot Umzugsmodul (Feld-Umzüge zwischen Bereichen)",
+  "description": "Ein Umzugsmodul nennt, welche Felder zwischen zwei Bereichen umziehen (U2-ADR-479, U2-ADR-517). Es liefert nur Werte, nie Code: die Mechanik steht im Kern (_feldUmzuegeAnwenden), der Kern nimmt nur Einträge mit `von` und `nach` in der Form Bereich.Feld. Ein Rezept kann mehrere Umzugsmodule tragen; der Bau setzt sie in Kern und Lese-App gleich ein.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["modulTyp", "moduleVersion", "umzuege"],
+  "$defs": {
+    "stelle": {
+      "description": "Bereich.Feld; Bereich und Feld ohne Punkt, das Feld darf ein Listen-Selektor sein.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+\\.[^.\\s][^\\s]*$"
+    },
+    "bereich": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" }
+  },
+  "properties": {
+    "modulTyp": { "const": "feldUmzuege" },
+    "kennung": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Name des Moduls im Rezept; zwei Umzugsmodule eines Rezepts tragen verschiedene Kennungen." },
+    "moduleVersion": { "type": "integer", "minimum": 1 },
+    "zweck": { "type": "string" },
+    "aufgeloest": {
+      "description": "Bereiche, die ganz aufgelöst sind: ihr Kreis bekommt keinen ganzen Zielbereich, sondern genau die Stellen, an die ein Wert zog.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/bereich" },
+      "uniqueItems": true
+    },
+    "umzuege": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["von", "nach"],
+        "properties": {
+          "von": { "$ref": "#/$defs/stelle" },
+          "nach": { "$ref": "#/$defs/stelle" },
+          "ausweich": { "$ref": "#/$defs/stelle", "description": "Stelle für den alten Wert, wenn das Ziel schon einen anderen trägt." },
+          "sektion": { "type": "string", "description": "Nur Auskunft für Proben; abgelegt wird nach Bereich.Feld." },
+          "kreis": { "enum": ["verengen"], "description": "verengen: ein Kreis mit dem alten Bereich bekommt den neuen nicht." },
+          "neuerBereich": { "type": "boolean", "description": "Der Zielbereich ist neu; seine Notiz geht nicht an Kreise des alten Bereichs." }
+        }
+      }
+    }
+  }
+}

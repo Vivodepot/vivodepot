@@ -11,7 +11,7 @@ Auftrag „deklarative Vorlagen-Sprache für Logik-Module" (27.08.2026, Commits 
 unten) · U2-ADR-012 (generische `sensibel`-Property, Ursprung der Kennzeichnung selbst)
 **Anker:** Auftrag, Nacht 03./04.09.2026 — Nebenfund während einer separat vorgelegten
 Messung „`logikModul` gegen ‚Module tragen keinen Code'".
-**Status heute:** gilt — Beleg `tests/siebtes-register-logikmodul.test.js`.
+**Status heute:** gilt — Beleg `siebtes-register-logikmodul` (intern).
 
 ---
 
@@ -126,7 +126,7 @@ der `staatsangehoerigkeit`-Zeile — der einzigen, die es braucht. Keine andere 
 Fixturen referenziert ein sensibles Feld (einzeln geprüft: `strasse`/`plz_ort`/`familienstand`/
 `vorsorge_instrumente.form` sind nicht sensibel).
 
-**5 — Acht neue Proben** in `tests/siebtes-register-logikmodul.test.js`: Rot-Beweis (sensibles
+**5 — Acht neue Proben** in `siebtes-register-logikmodul` (intern): Rot-Beweis (sensibles
 Feld ohne Flag → abgewiesen), Gegenprobe (mit Flag → angenommen), Gegenprobe (nicht-sensibles Feld
 → unverändertes Bestandsverhalten), dieselbe Rot/Grün-Bindung für `verbinden`, eine Gegenprobe für
 `personenNamen` (Ausnahme greift), und **der wertvollste Beweis:** die ECHTE, ausgelieferte

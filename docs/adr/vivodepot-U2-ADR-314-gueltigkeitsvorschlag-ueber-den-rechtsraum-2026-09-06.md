@@ -7,9 +7,9 @@
 `tests/rechtsraum-gueltigkeit-ueberlagerung.test.js`,
 `tests/fixtures/rechtsraum-PRUEFFIXTURE-keine-rechtsaussage.json`
 
-- **Status heute:** gilt — die Überlagerung greift, der Leerfall ist byte-gleich zum eingebauten
-  Stand, und eine Angabe ohne Fundstelle wird verworfen. **Die eingebaute deutsche Regel bleibt
-  im Kern**, und der Grund dafür ist ein Befund, kein Versäumnis (siehe unten).
+- **Status heute:** gilt, berichtigt durch U2-ADR-531 (12.12.2026): Die deutsche Regel steht nicht mehr
+  im Kern, sondern als Zahlen mit Quelle am Feld im Bereich-Template; ein Modul kann eine Altersstufe
+  bringen. Die Überlagerung greift, und eine Angabe ohne Fundstelle wird verworfen.
 
 ---
 

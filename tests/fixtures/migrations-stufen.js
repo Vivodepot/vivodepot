@@ -32,6 +32,12 @@ function basis(version, sektoren, extra) {
   }, extra || {});
 }
 const sek = (id, felder) => ({ [id]: felder });
+/* Impfungen über die Stufen: bis 110 ein Text, ab 111 eine Liste mit dem Text in der ersten Zeile
+   (Stufe 111). Die Stufen-Prüfung läuft über die ganze Kette, also liest sie beide Formen. */
+const impfText = (d) => {
+  const v = d.sektoren.health && d.sektoren.health.vaccinations;
+  return Array.isArray(v) ? (v.length === 1 ? v[0].vaccine : undefined) : v;
+};
 /* Loest einen Institutions-Verweis auf seinen Anzeigenamen auf — dieselbe Reihenfolge wie
    `institutionName` im Kern (override > Register-Eintrag), nur ohne Modul-Zustand, weil die
    Proben hier auf blanken Datenobjekten laufen. Gebraucht seit Stufe 43 (C10). */
@@ -55,7 +61,7 @@ const STUFEN = [
       implantate: { anzeigeName: 'Hüft-TEP', system: 'http://x', code: 'H1' },
     })),
     vorher:  (d) => typeof d.sektoren.gesundheit.impfungen === 'object',
-    nachher: (d) => d.sektoren.health.vaccinations === 'Tetanus 2022'
+    nachher: (d) => impfText(d) === 'Tetanus 2022'
                  && d.sektoren.health.implantsProsthesesPacemakers === 'Hüft-TEP',
     /* BENANNTER, GEZAEHLTER VERLUST — die einzige Stufe der Kette, die etwas fallen laesst.
        Der ANZEIGENAME ueberlebt (das ist der Buergerwert); `system`/`code` fallen weg, weil
@@ -157,17 +163,17 @@ const STUFEN = [
     baue: () => basis(34, {
       mobilitaet:    { auto1: 'VW Golf', auto1_ausweis: 'Handschuhfach' },
       finanzen:      { kreditkarte1: 'Visa Sparkasse' },
-      identitaet:    { tier_name: 'Felix, Katze', tier_tierarzt: 'Dr. Vet' },
-      persoenliches: { brief_1: 'Liebe Anna, …' },
-      wohnen:        { zw_strasse: 'Seestraße 12', zw_plz_ort: '83209 Prien' },
+      identitaet:    { tier_name: 'Moritz, Kater', tier_tierarzt: 'Dr. Vet' },
+      persoenliches: { brief_1: 'Lieber Ben, …' },
+      wohnen:        { zw_strasse: 'Uferweg 7', zw_plz_ort: '83209 Prien' },
     }),
     vorher:  (d) => 'auto1' in d.sektoren.mobilitaet && !Array.isArray(d.sektoren.mobilitaet.fahrzeuge),
     nachher: (d) => d.sektoren.mobility.vehicles[0].registrationPlate === 'VW Golf'
                  && !('auto1' in d.sektoren.mobility)
                  && d.sektoren.finance.creditCards[0].providerLast4Digits === 'Visa Sparkasse'
-                 && d.sektoren.pets.pets[0].petNameSpecies === 'Felix, Katze'   // der Umzug U2-ADR-479 läuft nach allen Stufen: Ziel ist pets.pets
-                 && d.sektoren.personal.personalLettersWordsToPeople[0].words === 'Liebe Anna, …'
-                 && d.sektoren.housing.furtherHomes[0].streetHouseNumber === 'Seestraße 12' },
+                 && d.sektoren.pets.pets[0].petNameSpecies === 'Moritz, Kater'   // der Umzug U2-ADR-479 läuft nach allen Stufen: Ziel ist pets.pets
+                 && d.sektoren.personal.personalLettersWordsToPeople[0].words === 'Lieber Ben, …'
+                 && d.sektoren.housing.furtherHomes[0].streetHouseNumber === 'Uferweg 7' },
 
   { nach: 36, was: 'persoenliches/abhaengige_personen: Freitext → ein Listen-Eintrag {wer}',
     baue: () => basis(35, sek('persoenliches', { abhaengige_personen: 'meine Mutter, 84' })),
@@ -273,9 +279,9 @@ const STUFEN = [
                  + 'Referenz auf einen NEUEN Institutions-Eintrag, nie gegen bestehende gematcht',
     baue: () => basis(42, {
       gesundheit:         { kv_art: 'AOK Bayern' },
-      finanzen:           { konten: [{ id: 'k1', bank: 'Sparkasse München', iban: 'DE89' }] },
+      finanzen:           { konten: [{ id: 'k1', bank: 'Kreisbank Nordtal', iban: 'DE89' }] },
       mobilitaet:         { kfz_versicherung: 'HUK24, Vertrag 4711-0815' },
-      sozialversicherung: { pflegekasse: 'AOK Bayern — Pflegekasse' },
+      sozialversicherung: { pflegekasse: 'Gesundheitskasse Nordtal — Pflegekasse' },
     }, { institutionen: [{ id: 'i-alt', name: 'AOK Bayern', art: 'krankenkasse' }] }),
     vorher:  (d) => typeof d.sektoren.gesundheit.kv_art === 'string'
                  && typeof d.sektoren.finanzen.konten[0].bank === 'string'
@@ -289,9 +295,9 @@ const STUFEN = [
       return vier.every((r) => r && typeof r.ref === 'string' && r.ref)
           // (a) jeder Alt-Text ist verlustfrei auffindbar
           && instName(d, vier[0]) === 'AOK Bayern'
-          && instName(d, vier[1]) === 'Sparkasse München'
+          && instName(d, vier[1]) === 'Kreisbank Nordtal'
           && instName(d, vier[2]) === 'HUK24, Vertrag 4711-0815'
-          && instName(d, vier[3]) === 'AOK Bayern — Pflegekasse'
+          && instName(d, vier[3]) === 'Gesundheitskasse Nordtal — Pflegekasse'
           // (b) als VIER NEUE Eintraege NEBEN dem bestehenden — kein Match, auch bei
           //     namensgleichem Bestand (das ist die Zusage, nicht ein Nebeneffekt)
           && d.institutionen.length === 5 && vier[0].ref !== 'i-alt'
@@ -559,18 +565,18 @@ const STUFEN = [
                  + 'Rettungsfeld („F4", Zug 1, 11.08.2026)',
     baue: () => basis(54, {
       identitaet: { steuerklasse: 'IV' },
-      verwaltung: { bundid_status: 'Niveau hoch (mit eID-Funktion)' },
+      verwaltung: { bundid_status: 'Stufe hoch (Online-Ausweis)' },
     }, {
       situationen: { erbfall: { erb_erbschein: 'Bankvollmacht vorhanden → Erbschein evtl. entbehrlich' } },
     }),
     vorher:  (d) => d.sektoren.identitaet.steuerklasse === 'IV'
-                 && d.sektoren.verwaltung.bundid_status === 'Niveau hoch (mit eID-Funktion)'
+                 && d.sektoren.verwaltung.bundid_status === 'Stufe hoch (Online-Ausweis)'
                  && d.situationen.erbfall.erb_erbschein === 'Bankvollmacht vorhanden → Erbschein evtl. entbehrlich'
                  && d.sektoren.verwaltung.bundid_status_frueher === undefined,
     nachher: (d) => d.sektoren.identity.taxClass === 'IV'                              // exakter Treffer bleibt
                  && d.sektoren.identity.taxClassEarlierEntry === undefined
                  && d.sektoren.administration.bundidVerificationLevel === ''                               // kein Treffer → leer
-                 && d.sektoren.administration.bundidVerificationLevelEarlier === 'Niveau hoch (mit eID-Funktion)'
+                 && d.sektoren.administration.bundidVerificationLevelEarlier === 'Stufe hoch (Online-Ausweis)'
                  && d.situationen.erbfall.erb_erbschein === ''
                  && d.situationen.erbfall.erb_erbschein_frueher === 'Bankvollmacht vorhanden → Erbschein evtl. entbehrlich' },
 
@@ -579,13 +585,13 @@ const STUFEN = [
      Alt-Text wird EIN `institutionen[].name` (U2-ADR-104). */
   { nach: 56, was: 'botschaft: Freitext → Institutions-Verweis, kein Komma-Split '
                  + '(„F4", Zug 2, 11.08.2026)',
-    baue: () => basis(55, { mobilitaet: { botschaft: 'Deutsche Botschaft Neu-Delhi, +91 11 4419-9199' } }),
-    vorher:  (d) => d.sektoren.mobilitaet.botschaft === 'Deutsche Botschaft Neu-Delhi, +91 11 4419-9199',
+    baue: () => basis(55, { mobilitaet: { botschaft: 'Botschaft in Beispielstadt, +91 11 4000-1000' } }),
+    vorher:  (d) => d.sektoren.mobilitaet.botschaft === 'Botschaft in Beispielstadt, +91 11 4000-1000',
     nachher: (d) => {
       const ref = d.sektoren.mobility.embassyContact;
       if (!ref || typeof ref !== 'object' || !ref.ref) return false;
       const inst = (d.institutionen || []).find((i) => i.id === ref.ref);
-      return !!inst && inst.name === 'Deutsche Botschaft Neu-Delhi, +91 11 4419-9199';
+      return !!inst && inst.name === 'Botschaft in Beispielstadt, +91 11 4000-1000';
     } },
 
   /* ── „F4" · Stufe 57 (11.08.2026), Zug 3 ─────────────────────────
@@ -597,18 +603,18 @@ const STUFEN = [
                  + 'gemischter Alt-Wert zieht komplett ins Rettungsfeld, nichts geraten '
                  + '(„F4", Zug 3, 11.08.2026, amendiert durch Nachtrag 1)',
     baue: () => basis(56, {
-      mobilitaet: { fuehrerschein: 'B, BE — Klasse, Ablageort Geldbeutel' },
-      sozialversicherung: { pflegegeld: 'Pflegegeld Pflegegrad 3, 599 EUR/Monat; Kombinationsleistung' },
+      mobilitaet: { fuehrerschein: 'B — Klasse, Ablageort Handschuhfach' },
+      sozialversicherung: { pflegegeld: 'Pflegegeld, 300 EUR/Monat; Testleistung' },
     }, {
       situationen: { hauskauf: { heirat_ehevertrag: 'kein Ehevertrag → Zugewinngemeinschaft; sonst Ablageort notieren' } },
     }),
-    vorher:  (d) => d.sektoren.mobilitaet.fuehrerschein === 'B, BE — Klasse, Ablageort Geldbeutel'
-                 && d.sektoren.sozialversicherung.pflegegeld === 'Pflegegeld Pflegegrad 3, 599 EUR/Monat; Kombinationsleistung'
+    vorher:  (d) => d.sektoren.mobilitaet.fuehrerschein === 'B — Klasse, Ablageort Handschuhfach'
+                 && d.sektoren.sozialversicherung.pflegegeld === 'Pflegegeld, 300 EUR/Monat; Testleistung'
                  && d.situationen.hauskauf.heirat_ehevertrag === 'kein Ehevertrag → Zugewinngemeinschaft; sonst Ablageort notieren',
     nachher: (d) => Array.isArray(d.sektoren.mobility.drivingLicenceClasses) && d.sektoren.mobility.drivingLicenceClasses.length === 0
-                 && d.sektoren.mobility.drivingLicenceEarlierEntry === 'B, BE — Klasse, Ablageort Geldbeutel'
+                 && d.sektoren.mobility.drivingLicenceEarlierEntry === 'B — Klasse, Ablageort Handschuhfach'
                  && d.sektoren.socialInsurance.longTermCareAllowanceTypeOf === ''
-                 && d.sektoren.socialInsurance.longTermCareAllowanceEarlier === 'Pflegegeld Pflegegrad 3, 599 EUR/Monat; Kombinationsleistung'
+                 && d.sektoren.socialInsurance.longTermCareAllowanceEarlier === 'Pflegegeld, 300 EUR/Monat; Testleistung'
                  && d.situationen.hauskauf.heirat_ehevertrag === undefined
                  && d.situationen.hauskauf.heirat_ehevertrag_vorhanden === ''
                  && d.situationen.hauskauf.heirat_ehevertrag_frueher === 'kein Ehevertrag → Zugewinngemeinschaft; sonst Ablageort notieren'
@@ -621,14 +627,14 @@ const STUFEN = [
   { nach: 58, was: 'heirat_namenswahl bleibt Katalog, heirat_name entfällt in ein eigenes '
                  + 'Rettungsfeld, keine Zusammenführung („F4", Zug 4, 11.08.2026)',
     baue: () => basis(57, {
-      identitaet: { heirat_namenswahl: 'gemeinsamer Ehename Mustermann; Geburtsname als Begleitname' },
+      identitaet: { heirat_namenswahl: 'Ehename Beispiel; Geburtsname vorangestellt' },
     }, {
       situationen: { hauskauf: { heirat_name: 'gemeinsamer Ehename; Geburtsname als Begleitname' } },
     }),
-    vorher:  (d) => d.sektoren.identitaet.heirat_namenswahl === 'gemeinsamer Ehename Mustermann; Geburtsname als Begleitname'
+    vorher:  (d) => d.sektoren.identitaet.heirat_namenswahl === 'Ehename Beispiel; Geburtsname vorangestellt'
                  && d.situationen.hauskauf.heirat_name === 'gemeinsamer Ehename; Geburtsname als Begleitname',
     nachher: (d) => d.sektoren.identity.choiceOfNameAfterMarriage === ''
-                 && d.sektoren.identity.choiceOfNameAfterMarriage2 === 'gemeinsamer Ehename Mustermann; Geburtsname als Begleitname'
+                 && d.sektoren.identity.choiceOfNameAfterMarriage2 === 'Ehename Beispiel; Geburtsname vorangestellt'
                  && d.situationen.hauskauf.heirat_name === undefined
                  && d.situationen.hauskauf.heirat_name_frueher === 'gemeinsamer Ehename; Geburtsname als Begleitname' },
 
@@ -649,10 +655,10 @@ const STUFEN = [
   { nach: 60, was: 'bildung.ausbildung wird Katalog (Abschlussart), Beruf/Betrieb/Jahr eigene '
                  + 'Felder, Alt-Text ins Rettungsfeld ausbildung_frueher (Auftrag '
                  + '„Ausbildung und Betreuerbestellung", Zug 1, 12.08.2026)',
-    baue: () => basis(59, sek('bildung', { ausbildung: 'Bankkauffrau, IHK München, 1988' })),
-    vorher:  (d) => d.sektoren.bildung.ausbildung === 'Bankkauffrau, IHK München, 1988',
+    baue: () => basis(59, sek('bildung', { ausbildung: 'Industriekauffrau, IHK Nordtal, 1990' })),
+    vorher:  (d) => d.sektoren.bildung.ausbildung === 'Industriekauffrau, IHK Nordtal, 1990',
     nachher: (d) => d.sektoren.education.vocationalTraining === ''
-                 && d.sektoren.education.vocationalTrainingEarlierEntry === 'Bankkauffrau, IHK München, 1988'
+                 && d.sektoren.education.vocationalTrainingEarlierEntry === 'Industriekauffrau, IHK Nordtal, 1990'
                  && d.sektoren.education.vocationalTrainingTrained === ''
                  && d.sektoren.education.vocationalTrainingCompany === ''
                  && d.sektoren.education.vocationalTrainingYear === '' },
@@ -1067,12 +1073,12 @@ const STUFEN = [
                  + 'Baufortschritt.',
     /* B8 (23.09.2026): gebaute Alt-Datei statt `geprueftIn`, damit tests/lese-app-migrations-paritaet.test.js
        diese Stufe auch durch die Lese-App schickt. Die ausführliche Probe bleibt tests/schema-86-l4-kennungen-migration.test.js. */
-    baue: () => basis(85, { advanceCare: { provisionInstruments: [{ instrument: 'testament', storageLocation: 'Schreibtisch oben links' }] } },
+    baue: () => basis(85, { advanceCare: { provisionInstruments: [{ instrument: 'testament', storageLocation: 'Kommode im Flur' }] } },
       { dokumente: [{ id: 'd86', typ: 'testament', name: 'Testament Maria' }] }),
     vorher:  (d) => d.dokumente[0].typ === 'testament' && d.sektoren.advanceCare.provisionInstruments[0].instrument === 'testament',
     nachher: (d) => d.dokumente[0].typ === 'will'
                  && d.sektoren.advanceCare.provisionInstruments[0].instrument === 'will'
-                 && d.sektoren.advanceCare.provisionInstruments[0].storageLocation === 'Schreibtisch oben links' },
+                 && d.sektoren.advanceCare.provisionInstruments[0].storageLocation === 'Kommode im Flur' },
   { nach: 87, was: 'Erbschein-Vorbereitungsauszug ist Template im Rezept (Gerüst-Schnitt S5-Rest, 21.09.2026): eine Kopie, '
                  + 'die die Stufen 79/81 in das Depot schrieben, wird entfernt, wenn das öffnende Produkt das Modul '
                  + 'selbst trägt (sie würde es sonst verdecken); trägt es das Produkt nicht, bleibt die Kopie stehen.',
@@ -1106,7 +1112,7 @@ const STUFEN = [
   { nach: 91, was: 'Getrennte Namens- und Anschriftsfelder (U2-ADR-467, 01.10.2026): Namen werden nie zerlegt; die bisherige '
                  + 'Anschrift wird nur VORGESCHLAGEN (anschriftVorschlaege), die neuen Felder bleiben leer bis zur Bestätigung. '
                  + 'Ausführlich: tests/schema-91-namen-anschrift-getrennt.test.js.',
-    baue: () => basis(90, sek('identity', { streetAddress: 'Lindenweg 4', postcodeCity: '80331 München' }),
+    baue: () => basis(90, sek('identity', { streetAddress: 'Lindenweg 4', postcodeCity: '12345 Nordtal' }),
       { menschen: [{ id: 'p1', name: 'Maria von der Heide', adresse: 'Am Hang 12, 50667 Köln' }] }),
     vorher:  (d) => d.sektoren.identity.streetAddress === 'Lindenweg 4' && !d.anschriftVorschlaege,
     nachher: (d) => d.anschriftVorschlaege.identity.houseNumber === '4' && d.anschriftVorschlaege.menschen.p1.city === 'Köln'
@@ -1116,10 +1122,10 @@ const STUFEN = [
                  + 'storageStreet/-HouseNumber/-PostalCode/-City für die KBV-Patientenkurzakte; die Stufe schreibt nichts, '
                  + 'der Freitext storageLocation bleibt byte-gleich, geraten wird nie. Ausführlich: tests/schema-92-ablageort-anschrift.test.js.',
     baue: () => basis(91, sek('advanceCare', { provisionInstruments: [
-      { instrument: 'enduring-power-of-attorney', typeOfPowerOfAttorney: 'vorsorge', storageLocation: 'beim Notar, Hauptstraße 5, 80331 München' }] })),
-    vorher:  (d) => d.sektoren.advanceCare.provisionInstruments[0].storageLocation === 'beim Notar, Hauptstraße 5, 80331 München',
+      { instrument: 'enduring-power-of-attorney', typeOfPowerOfAttorney: 'vorsorge', storageLocation: 'beim Notar, Marktplatz 2, 12345 Nordtal' }] })),
+    vorher:  (d) => d.sektoren.advanceCare.provisionInstruments[0].storageLocation === 'beim Notar, Marktplatz 2, 12345 Nordtal',
     nachher: (d) => d.schemaVersion >= 92
-                 && d.sektoren.advanceCare.provisionInstruments[0].storageLocation === 'beim Notar, Hauptstraße 5, 80331 München'
+                 && d.sektoren.advanceCare.provisionInstruments[0].storageLocation === 'beim Notar, Marktplatz 2, 12345 Nordtal'
                  && !('storageStreet' in d.sektoren.advanceCare.provisionInstruments[0])
                  && !('storageCity' in d.sektoren.advanceCare.provisionInstruments[0]) },
   { nach: 93, was: 'Staatsangehörigkeit aus der amtlichen Liste des Rechtsraum-Templates (U2-ADR-482, 04.10.2026): neue '
@@ -1199,11 +1205,11 @@ const STUFEN = [
     nachher: (d) => d.schemaVersion >= 105 && d.dokumentOrte && typeof d.dokumentOrte === 'object'
                  && Object.keys(d.dokumentOrte).length === 0 && d.sektoren.identity.givenName === 'Erika' },
   { nach: 106, was: 'Pro teilt den Bereich Betrieb in eigene Bereiche, fünf Firmenangaben ziehen nach identity (01.11.2026 als Stufe 95, 30.11.2026 als Stufe 106 neu aufgesetzt): die Werte ziehen über FELD_UMZUEGE, '
-                 + 'Kennungen der Felder bleiben. Ausführlich: tests/pro-betrieb-teilung-umzug.test.js.',
-    baue: () => basis(105, sek('pro-betrieb-zugaenge', { tpl_euid: 'DE123' })),
-    vorher:  (d) => d.sektoren['pro-betrieb-zugaenge'].tpl_euid === 'DE123',
-    nachher: (d) => d.schemaVersion >= 106
-                 && !(d.sektoren['pro-betrieb-zugaenge'] && 'tpl_euid' in d.sektoren['pro-betrieb-zugaenge']) },
+                 + 'Kennungen der Felder bleiben. Die Umzüge stehen im Umzugsmodul der Pro-Rezepte (16.12.2026) und werden mit ihm geprüft; '
+                 + 'hier gilt: in einem Produkt ohne diese Umzüge hebt die Stufe nur die Fassung und lässt jeden Wert stehen.',
+    baue: () => basis(105, sek('identity', { givenName: 'Erika' })),
+    vorher:  (d) => d.sektoren.identity.givenName === 'Erika',
+    nachher: (d) => d.schemaVersion >= 106 && d.sektoren.identity.givenName === 'Erika' },
   { nach: 107, was: 'Der Bereich assets ist aufgelöst (U2-ADR-517, 30.11.2026 als Stufe 107 neu aufgesetzt): seine Felder ziehen über FELD_UMZUEGE nach housing, '
                  + 'finance und education. Ausführlich: tests/z04-assets-aufloesen-kein-verlust.test.js.',
     baue: () => basis(106, sek('assets', { homeSize: '74' })),
@@ -1223,6 +1229,31 @@ const STUFEN = [
     nachher: (d) => d.schemaVersion >= 109 && !('status' in d.sektoren.health.chronicConditionsDiagnoses[0])
                  && !('certainty' in d.sektoren.health.chronicConditionsDiagnoses[0]) && !('startDate' in d.sektoren.health.chronicConditionsDiagnoses[0])
                  && d.sektoren.health.chronicConditionsDiagnoses[0].code.code === 'I10.90' },
+  { nach: 110, was: 'Register messwerte[] (05.12.2026, Bauplan Geräte-Import M1, K3): die Messreihe eines Geräts; die Stufe legt nur die leere Liste an '
+                 + 'und ändert keinen Wert, ein älterer Kern öffnet die Datei nur lesend. Ausführlich: tests/messwerte-register.test.js.',
+    baue: () => basis(109, sek('health', { bodyWeightKg: '71' })),
+    vorher:  (d) => d.schemaVersion === 109 && !('messwerte' in d) && d.sektoren.health.bodyWeightKg === '71',
+    nachher: (d) => d.schemaVersion >= 110 && Array.isArray(d.messwerte) && d.messwerte.length === 0 && d.sektoren.health.bodyWeightKg === '71' },
+  { nach: 111, was: 'Impfungen werden Liste (07.12.2026): der bisherige Freitext wird die erste Zeile (Impfstoff), wortgleich; '
+                 + 'ein leerer Text fällt weg. Neue Zeilen tragen Impfstoff, Datum und Dosis (Einlesen aus IPS, Ausgabe je Zeile eine Immunization).',
+    baue: () => basis(110, sek('health', { vaccinations: 'Tetanus 2022, Grippe jährlich' })),
+    vorher:  (d) => typeof d.sektoren.health.vaccinations === 'string',
+    nachher: (d) => d.schemaVersion >= 111 && Array.isArray(d.sektoren.health.vaccinations)
+                 && d.sektoren.health.vaccinations.length === 1
+                 && d.sektoren.health.vaccinations[0].vaccine === 'Tetanus 2022, Grippe jährlich'
+                 && typeof d.sektoren.health.vaccinations[0].id === 'string' },
+  { nach: 112, was: 'Chip-Felder status und statusReason am Medikament, Liste aenderung am Stempel der Urheberschaft (08.12.2026, Medikationsliste): '
+                 + 'die Stufe ändert keinen Wert; ein älterer Kern öffnet die Datei nur lesend. Ausführlich: tests/ips-medikation-status.test.js.',
+    baue: () => basis(111, sek('health', { medicationOngoing: [{ text: 'Beispielol', name: 'Beispielol', endDate: '2020-01-01' }] })),
+    vorher:  (d) => !('status' in d.sektoren.health.medicationOngoing[0]),
+    nachher: (d) => d.schemaVersion >= 112 && !('status' in d.sektoren.health.medicationOngoing[0])
+                 && d.sektoren.health.medicationOngoing[0].endDate === '2020-01-01' },
+  { nach: 113, was: 'Impfpass (14.12.2026): eine Impfzeile kann Erkrankung, Charge, Hersteller und wer geimpft hat tragen; die Stufe ändert keinen Wert, '
+                 + 'eine Zeile aus 111 bleibt byte-gleich, ein älterer Kern öffnet nur lesend.',
+    baue: () => basis(111, sek('health', { vaccinations: [{ id: 'z1', vaccine: 'Tetanus', date: '2022-03-01', doseNumber: '3' }] })),
+    vorher:  (d) => d.schemaVersion === 111,
+    nachher: (d) => d.schemaVersion >= 113
+                 && JSON.stringify(d.sektoren.health.vaccinations) === JSON.stringify([{ id: 'z1', vaccine: 'Tetanus', date: '2022-03-01', doseNumber: '3' }]) },
 ];
 
 module.exports = { STUFEN, basis };

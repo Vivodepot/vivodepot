@@ -12,21 +12,6 @@
    "was": "deutscher Sprachsatz; seit S8 (U2-ADR-428) Quelle, kein Erzeugnis"
   },
   {
-   "pfad": "tools/textsatz-en-daten.js",
-   "rolle": "quelle",
-   "was": "englische Übersetzungen, Tabelle 1 von 4"
-  },
-  {
-   "pfad": "tools/textsatz-en-353-zugang-recht-daten.js",
-   "rolle": "quelle",
-   "was": "englische Übersetzungen, Tabelle 2 von 4"
-  },
-  {
-   "pfad": "tools/textsatz-en-optionswerte-daten.js",
-   "rolle": "quelle",
-   "was": "englische Übersetzungen, Tabelle 3 von 4"
-  },
-  {
    "pfad": "tests/fixtures/erbschein-vorbereitung-logikmodul.json",
    "rolle": "quelle",
    "was": "Quelle des Erbschein-Auszugs, liegt unter tests/fixtures und ist trotzdem die Quelle der ausgelieferten Moduldatei"
@@ -41,13 +26,12 @@
    "rolle": "erzeugnis",
    "erzeuger": [
     "tools/build-textsatz-eingebaut-lesen.js",
-    "tools/build-dok-textsatz-eingebaut-lesen.js",
     "tools/build-sektoren-lesen.js"
    ],
    "aus": [
     "tools/textsatz-de-modul.json"
    ],
-   "was": "nur die Regionen TEXTSATZ_EINGEBAUT_LESEN, TEXTSATZ_EINGEBAUT_LESEN_DOK und SEKTOREN; der Rest der Lese-App ist von Hand"
+   "was": "nur die Regionen TEXTSATZ_EINGEBAUT_LESEN und SEKTOREN; der Rest der Lese-App ist von Hand"
   }
  ]
 }

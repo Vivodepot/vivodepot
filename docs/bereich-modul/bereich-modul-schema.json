@@ -97,6 +97,22 @@
             "stellenSektion": { "type": "string" },
             "auszugSektion": { "type": "string" },
             "vorsorgeDokumenteSektion": { "type": "string" },
+            "notfallBetrieb": {
+              "description": "Abschnitte der Notfall-Betriebsseite: je Eintrag ein Listenfeld, Titel als Textsatz-Kennung, Unterfelder für Beschriftung und Wert, Rang für die Reihenfolge.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["titel", "feld"],
+                "additionalProperties": false,
+                "properties": {
+                  "titel": { "type": "string" },
+                  "feld": { "type": "string" },
+                  "label": { "$ref": "#/$defs/feldListe" },
+                  "wert": { "$ref": "#/$defs/feldListe" },
+                  "rang": { "type": "number" }
+                }
+              }
+            },
             "telefonFeld": { "type": "string" },
             "emailFeld": { "type": "string" },
             "instrumentTypUnterfeld": { "type": "string" }

@@ -1,0 +1,321 @@
+{
+  "modulTyp": "studioInhalt",
+  "moduleVersion": 1,
+  "anbieterId": "vivodepot",
+  "codeListen": {
+    "loinc": {
+      "kuerzel": "LOINC",
+      "uri": "http://loinc.org",
+      "version": "SEED-2026-05",
+      "lizenz": "Testtext 1",
+      "daten": [
+        {
+          "code": "48765-2",
+          "anzeige": "Testtext 2"
+        },
+        {
+          "code": "10160-0",
+          "anzeige": "Testtext 3"
+        },
+        {
+          "code": "11450-4",
+          "anzeige": "Testtext 4"
+        },
+        {
+          "code": "8302-2",
+          "anzeige": "Testtext 5"
+        },
+        {
+          "code": "29463-7",
+          "anzeige": "Testtext 6"
+        },
+        {
+          "code": "8480-6",
+          "anzeige": "Testtext 7"
+        },
+        {
+          "code": "8462-4",
+          "anzeige": "Testtext 8"
+        },
+        {
+          "code": "85354-9",
+          "anzeige": "Testtext 9"
+        }
+      ]
+    },
+    "icd10": {
+      "kuerzel": "ICD-10-GM",
+      "uri": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+      "version": "SEED-2026-05",
+      "lizenz": "Testtext 10",
+      "daten": [
+        {
+          "code": "E11.90",
+          "anzeige": "Testtext 11"
+        },
+        {
+          "code": "I10.90",
+          "anzeige": "Testtext 12"
+        },
+        {
+          "code": "F03",
+          "anzeige": "Testtext 13"
+        }
+      ]
+    },
+    "atc": {
+      "kuerzel": "ATC",
+      "uri": "http://fhir.de/CodeSystem/bfarm/atc",
+      "version": "ATC-GM-2026-amtlich",
+      "lizenz": "Testtext 14",
+      "daten": [
+        {
+          "code": "A10BA02",
+          "anzeige": "Testtext 15"
+        },
+        {
+          "code": "C09AA05",
+          "anzeige": "Testtext 16"
+        },
+        {
+          "code": "Testtext 17",
+          "anzeige": "Testtext 18"
+        },
+        {
+          "code": "N02BE01",
+          "anzeige": "Testtext 19"
+        },
+        {
+          "code": "Testtext 20",
+          "anzeige": "Testtext 21"
+        },
+        {
+          "code": "Testtext 22",
+          "anzeige": "Testtext 23"
+        },
+        {
+          "code": "M01AE01",
+          "anzeige": "Testtext 24"
+        }
+      ]
+    },
+    "snomedAllergen": {
+      "kuerzel": "SNOMED",
+      "uri": "http://snomed.info/sct",
+      "version": "SEED-2026-05",
+      "lizenz": "Testtext 25",
+      "daten": [
+        {
+          "code": "442571000124108",
+          "anzeige": "Testtext 26"
+        },
+        {
+          "code": "762952008",
+          "anzeige": "Testtext 27"
+        }
+      ]
+    },
+    "xoev-rollencode": {
+      "kuerzel": "Rollencode",
+      "uri": "urn:vivodepot:codeliste:rollencode",
+      "version": "SEED-2026-05",
+      "lizenz": "Testtext 28",
+      "daten": []
+    },
+    "esco": {
+      "kuerzel": "ESCO",
+      "uri": "http://data.europa.eu/esco",
+      "version": "SEED-2026-05",
+      "lizenz": "Testtext 29",
+      "daten": []
+    },
+    "iso4217": {
+      "kuerzel": "Testtext 30",
+      "uri": "urn:iso:std:iso:4217",
+      "version": "SEED-ISO-4217-2026-09-17",
+      "lizenz": "Testtext 31",
+      "daten": [
+        {
+          "code": "EUR",
+          "anzeige": "Testtext 32"
+        },
+        {
+          "code": "USD",
+          "anzeige": "Testtext 33"
+        },
+        {
+          "code": "GBP",
+          "anzeige": "Testtext 34"
+        },
+        {
+          "code": "CHF",
+          "anzeige": "Testtext 35"
+        }
+      ]
+    }
+  },
+  "bereichCodesysteme": {
+    "health": [
+      "loinc",
+      "icd10",
+      "atc",
+      "snomedAllergen"
+    ],
+    "administration": [
+      "xoev-rollencode"
+    ],
+    "education": [
+      "esco"
+    ]
+  },
+  "anzeigenamen": {
+    "identity.idDocuments": "studio:personalausweis.text",
+    "identity.profilePhotoCoverPage": "studio:foto.text",
+    "finance.accounts": "studio:bankverbindung.text"
+  },
+  "anschriftKennungen": [
+    "identity.street",
+    "identity.houseNumber",
+    "identity.postalCode",
+    "identity.city"
+  ],
+  "freiwilligeKennungen": [
+    "identity.email",
+    "identity.telephone",
+    "health.allergiesMedicationFoodOther",
+    "identity.profilePhotoCoverPage",
+    "socialInsurance.reducedRateProofs"
+  ],
+  "assistentRegister": {
+    "vorname": "identity.givenName",
+    "nachname": "identity.familyName",
+    "geburtsdatum": "identity.birthDate",
+    "strasse": "identity.street",
+    "hausnummer": "identity.houseNumber",
+    "plz": "identity.postalCode",
+    "ort": "identity.city",
+    "email": "identity.email",
+    "telefon": "identity.telephone"
+  },
+  "assistentMuss": [
+    "vorname",
+    "nachname",
+    "email"
+  ],
+  "anfrageHinzu": [
+    [
+      "vorname",
+      "studio:vorname.text"
+    ],
+    [
+      "nachname",
+      "studio:nachname.text"
+    ],
+    [
+      "geburtsdatum",
+      "studio:geburtsdatum.text"
+    ],
+    [
+      "anschrift",
+      "studio:anschrift.text"
+    ],
+    [
+      "email",
+      "studio:eMail.text"
+    ],
+    [
+      "telefon",
+      "studio:telefon.text"
+    ]
+  ],
+  "vorlageAusgabeNachBereich": {
+    "health": "fragebogen",
+    "advanceCare": "fragebogen",
+    "identity": "nachweis",
+    "people": "kontakt"
+  },
+  "gruppen": [
+    {
+      "id": "person",
+      "t": "studio:zurPerson.text",
+      "bereiche": [
+        "personal",
+        "identity",
+        "people",
+        "pets",
+        "education"
+      ],
+      "haeufig": [
+        "identity.givenName",
+        "identity.familyName",
+        "identity.birthDate",
+        "identity.birthPlace",
+        "identity.nationality"
+      ]
+    },
+    {
+      "id": "erreichbarkeit",
+      "t": "studio:erreichbarkeit.text",
+      "bereiche": [
+        "housing",
+        "administration"
+      ],
+      "haeufig": [
+        "@anschrift",
+        "identity.email",
+        "identity.telephone"
+      ]
+    },
+    {
+      "id": "nachweise",
+      "t": "studio:nachweiseUndDokumente.text",
+      "bereiche": [
+        "mobility",
+        "assets",
+        "advanceCare",
+        "emergencyPreparedness",
+        "socialInsurance"
+      ],
+      "proBereicheOhne": [
+        "pro-finanzen-verbindlichkeiten"
+      ],
+      "haeufig": [
+        "identity.idDocuments",
+        "housing.registrationCertificate",
+        "socialInsurance.reducedRateProofs",
+        "identity.profilePhotoCoverPage"
+      ],
+      "rolle": "rest"
+    },
+    {
+      "id": "gesundheit",
+      "t": "studio:gesundheit.text",
+      "bereiche": [
+        "health"
+      ],
+      "haeufig": [
+        "health.healthInsurance",
+        "health.medicationOngoing",
+        "health.allergiesMedicationFoodOther"
+      ]
+    },
+    {
+      "id": "zahlung",
+      "t": "studio:zahlung.text",
+      "bereiche": [
+        "finance",
+        "pro-finanzen-verbindlichkeiten"
+      ],
+      "haeufig": [
+        "finance.accounts"
+      ]
+    },
+    {
+      "id": "eigene",
+      "t": "studio:eigeneFelder.text",
+      "bereiche": [],
+      "haeufig": [],
+      "rolle": "eigene"
+    }
+  ]
+}

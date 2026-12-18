@@ -22,7 +22,7 @@ function signiertesBuendel(modul, wahl) {
 }
 
 /* Für Proben, die ihr Bündel selbst bauen (eigener Test-Anker): hängt den Vermerk der Proben-Signierstelle an. Die opts
-   der Probe brauchen dazu `signierstelleKennungen` aus SIGNIERSTELLE_OPTS. */
+   der Probe brauchen dazu `signierstelleKennungen` und `ankerSatz` aus SIGNIERSTELLE_OPTS. */
 function vermerkAnhaengen(bundle, ankerPrivJwk, wahl) {
   return H.vermerkAnhaengen(kern(), bundle, ankerPrivJwk, wahl);
 }

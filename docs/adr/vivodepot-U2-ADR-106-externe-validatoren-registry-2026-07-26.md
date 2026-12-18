@@ -18,7 +18,7 @@ Pflichtfeld `performed[x]` —, während die Konformitäts-Suite **22/0 grün** 
 eine gezielte Einzelmessung, nicht die Architektur. Die Suite prüfte Krypto-Vektoren,
 Offline-Garantie, `extractable:false` und WCAG — aber nichts gegen die echten FHIR-Profile.
 
-Erschwerend: der Kopf von `tests/fhir-ips.test.js` **behauptete**, die echte Profil-Validierung
+Erschwerend: der Kopf von `fhir-ips` (intern) **behauptete**, die echte Profil-Validierung
 laufe in `tests/fhir-ips-validator.test.js` und in CI. Die Datei existierte nie; in den vier
 Workflows kam weder `validator_cli` noch `org.hl7.fhir` vor. **Weil der Satz es behauptete, hat
 niemand nachgesehen.** Eine falsche Zusage im Kommentar ist teurer als gar keine: sie beendet die

@@ -9,6 +9,10 @@
       "art": "anzeige",
       "grund": "Lässt eingebaute Bereiche aus, wenn ein nicht wirksames Modul der Datei lesbar gezeigt wird (Einlass nur geprüft, 29.11.2026)."
     },
+    "erweiterungEntfernen": {
+      "art": "anzeige",
+      "grund": "Stufe C (14.12.2026): hält beim Entfernen einer Erweiterung die Feldnamen ihrer Bereiche fest, wie sie angezeigt wurden; liest keine Daten."
+    },
     "_bereicheVerwaisteRetten": {
       "art": "fund",
       "grund": "Verwaisungs-Rettung liest den Anzeige-Index — zu prüfen, ob ruhende Bereiche als verwaist gelten könnten."

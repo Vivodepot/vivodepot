@@ -8,7 +8,7 @@
      QR-ANTRAG-FUEHRT-INS-LEERE, 30.11.2026): Nummer, Art und Prüfsumme lesbar; eine gewählte Datei wird auf dem Gerät gegen die
      Prüfsumme verglichen (Web Crypto, kein Netz). Probe: tests/abholseite-antrag-modul.test.js.
    Fremde Werte gehen nur über textContent in die Seite, nie über innerHTML. Die reinen Funktionen sind ohne Seite prüfbar
-   (tests/qr-abholseite-quelle.test.js). */
+   (qr-abholseite-quelle (intern)). */
 
 const ANFRAGE_ZIELE = Object.freeze({ de: 'https://privat-de.vivodepot.org/', en: 'https://privat-en.vivodepot.org/' });
 const MAX_FRAGMENT = 200000;      // Zeichen des Inhalts im Link

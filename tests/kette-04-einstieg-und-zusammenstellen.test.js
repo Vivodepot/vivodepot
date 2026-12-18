@@ -35,7 +35,7 @@ test('[Kette 04 · Zug 1] das Anlass-Blatt trägt den zweiten Knopf — und er h
   V.oeffneSituation('geburt');
   const html = document.getElementById('content').innerHTML;
   assert.match(html, /id="b-anlass-herausgeben"/, 'der zweite Knopf steht am Blatt');
-  assert.match(html, /Zusammenstellen und herausgeben/, 'und sagt, was er tut (U-5, Dummy D58)');
+  assert.match(html, /Zusammenstellen und exportieren/, 'und sagt, was er tut (U-5, Dummy D58)');
 });
 
 test('[Kette 04 · Zug 1] die Herausgeben-Tür bietet ANLÄSSE an — elf Zeilen statt 178', async () => {

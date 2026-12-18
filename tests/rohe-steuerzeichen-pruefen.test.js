@@ -97,7 +97,12 @@ test('[Steuerzeichen-Ratsche] eine Datei, die git wegen eines rohen NUL als bin�
 
 test('[Steuerzeichen-Ratsche] alle namentlichen Ausnahmen sind einzeln benannt, mit eigenem Grund — '
   + 'keine Endungs- oder Ordner-Pauschale (14 aus dem Meßbericht + die eigene Fixture dieses Wächters)', () => {
-  assert.equal(AUSNAHMEN.size, 55);   // +1 (31.10.2026): Korpus g16 (Teil-Depot als Depot-Datei); +2 (04.10.2026): die Vorführ-Depots vor dem Umbau stehen als Altdateien daneben; +34 (05.10.2026): Testkorpus des Formats mit Dateikopf, je Datei benannt; +3 (05.10.2026): Korpus a01, a02, g15 mit den Fixes ATTRAPPE-LAENGE und POLSTER-UTF8
+  // 55 Einträge (+1 31.10.2026 Korpus g16; +2 04.10.2026 Vorführ-Depots als Altdateien; +34 05.10.2026 Testkorpus des Formats; +3 05.10.2026
+  // Korpus a01, a02, g15). 45 davon stehen öffentlich, 10 (Klasse D) in der internen Ergänzung; ihre Probe bleibt mit ihnen drinnen
+  // (rohe-steuerzeichen-klasse-d (intern), 14.12.2026).
+  const oeffentlich = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'rohe-steuerzeichen-ausnahmen.json'), 'utf8')).ausnahmen;
+  assert.equal(oeffentlich.length, 45);
+  for (const e of oeffentlich) assert.equal(AUSNAHMEN.get(e.datei), e.grund, e.datei);
   for (const [datei, grund] of AUSNAHMEN) {
     assert.equal(typeof grund, 'string', datei + ': Grund fehlt');
     assert.ok(grund.trim().length > 10, datei + ': Grund zu kurz, um ein echter Grund zu sein');
@@ -116,26 +121,7 @@ test('[Steuerzeichen-Ratsche] die fünf .vivodepot-Fixtures (Magic-Byte-Header, 
   }
 });
 
-test('[Steuerzeichen-Ratsche] die zehn BMJ/PDF-Extraktions-Fixtures bleiben grün — UND ihr Grund nennt '
-  + 'die Unsicherheit ausdrücklich („NICHT gegen die Original-PDF geprüft"), nicht als geklärt geführt', () => {
-  const bmjDateien = [
-    'docs/template-generator/basistemplate-inhalte.json',
-    'tests/fixtures/vor-umzug-a4-standard-vorlagen.json',
-    'tests/fixtures/render-aufnahme/befuellt__advanceCare.html',
-    'tests/fixtures/render-aufnahme/leer__advanceCare.html',
-    'tests/fixtures/v515-grundlinie/befuellt__vorsorge.html',
-    'tests/fixtures/v515-grundlinie/leer__vorsorge.html',
-    'tests/fixtures/bmj/betreuungsverfuegung-deutsch-englisch.txt',
-    'tests/fixtures/bmj/organspendeausweis-bzga-stream.txt',
-    'tests/fixtures/bmj/patientenverfuegung-textbausteine.txt',
-    'tests/fixtures/bmj/vorsorgevollmacht-deutsch-englisch.txt',
-  ];
-  assert.equal(bmjDateien.length, 10);
-  for (const datei of bmjDateien) {
-    assert.equal(istAusgenommen(datei), true, datei);
-    assert.match(AUSNAHMEN.get(datei), /NICHT gegen die Original-PDF geprüft/, datei + ': Unsicherheit muss im Grund stehen');
-  }
-});
+/* Die zehn BMJ/PDF-Extraktions-Fixtures (Klasse D) prüft rohe-steuerzeichen-klasse-d (intern); sie bleibt mit ihnen drinnen. */
 
 test('[Steuerzeichen-Ratsche] der Fuzzing-Payload bleibt grün, dieselbe Zeile in einer ANDEREN Datei bleibt rot', () => {
   assert.equal(istAusgenommen('tests/g3-fuzzing-importparser.test.js'), true);

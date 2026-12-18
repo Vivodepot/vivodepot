@@ -18,7 +18,7 @@
    REICHWEITE (A443, 21.08.2026): Dieser Waechter laeuft ueber `SEKTOREN` — den EINGEBAUTEN
    Katalog. Angedockte Modul-Felder gibt es zur Bauzeit nicht; sie entstehen erst auf dem Geraet
    der Buergerin. Die REGEL greift dort trotzdem, weil die Traegererkennung `label` mitliest, und
-   das ist belegt: `tools/andock-regeln-pruefen.js` faehrt sie gegen ein Fixture-Modul, in dem
+   das ist belegt: `andock-regeln-pruefen` (intern) faehrt sie gegen ein Fixture-Modul, in dem
    genau ein Feld sie verletzt, mit Positivkontrolle an einem sauberen Modul.
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
@@ -65,9 +65,9 @@ if (require.main === module) {
   if (args.includes('--grundlinie-schreiben')) {
     const vorhandene = fs.existsSync(GRUNDLINIE) ? ladeGrundlinie() : [];
     const bekannt = new Map(vorhandene.map((f) => [schluesselFund(f), f]));
-    const ausgabe = funde.map((f) => bekannt.get(schluesselFund(f)) || Object.assign({}, f, {
+    const ausgabe = funde.map((f) => bekannt.get(schluesselFund(f)) || { carrier: f.carrier, id: f.id, ort: f.ort,
       vermerk: 'Entscheidung offen', begruendung: 'automatisch übernommen — noch nicht klassifiziert',
-    }));
+    });
     fs.writeFileSync(GRUNDLINIE, JSON.stringify(ausgabe, null, 2) + '\n');
     console.log('Grundlinie geschrieben:', ausgabe.length, 'Einträge');
   } else if (args.includes('--json')) {

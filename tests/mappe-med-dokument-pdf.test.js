@@ -61,10 +61,10 @@ test('[Mappe·PDF·Darstellung] das PDF trägt, was die Ansicht trägt: Aufentha
   // (2) die Narrative des Abschnitts mit Kode, nicht nur der Text des Eintrags
   assert.ok(werte.includes('E11.91 Diabetes mellitus, Typ 2: Ohne Komplikationen: Als entgleist bezeichnet'), 'der Kode steht im PDF');
   for (const s of comp.section) assert.ok(m.bereiche.some((b) => b.titel === s.title), 'Abschnitt ' + s.title);
-  // (3) Aussteller und Datum aus dem Dokument selbst, eingelesen am; kein „Erstellt von <Inhaberin>“ im Fuß
+  // (3) Aussteller und Datum aus dem Dokument selbst, importiert am; kein „Erstellt von <Inhaberin>“ im Fuß
   assert.deepEqual(alle.find((z) => z.label === V.STRINGS.mappePdfAussteller).wert, 'Beispielklinik Nord, Diabetologie');
   assert.equal(alle.find((z) => z.label === V.STRINGS.mappePdfDokumentDatum).wert, '09.08.2026');
-  assert.ok(werte.some((w) => /^eingelesen am /.test(w)), 'eingelesen am');
+  assert.ok(werte.some((w) => /^importiert am /.test(w)), 'importiert am');
   assert.equal(m.fremdesDokument, true, 'der Fuß nennt keine Erstellerin');
   // (4) Geburtsdatum nach der Datumsregel der Sprache, nicht ISO
   assert.equal(m.untertitel, 'Helga Mustermann · 23.10.1961');

@@ -18,13 +18,14 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 const FELD = (feldname) => ({ feldname, feldtyp: 'text', pflicht: false, bereich: 'identity', gruppe: 'Angaben' });
 const text = (b) => String(b.attrs.text != null ? b.attrs.text : (b.kinder || []).filter((k) => typeof k === 'string').join(''));
 
 function studio(o, html) {
-  const g = ladeGenerator(html ? { html } : undefined);
+  const g = ladeGenerator(html ? { ...FX, html } : FX);
   const anbieter = o.stelle === false ? {} : g.sandbox.baueAnbieter({ anbieterName: 'Stadtbibliothek Probestadt', kontaktEmail: 'a@probe.example' });
   Object.assign(g.V.STATE, { felder: o.felder, dokument: { titel: 'Probe' }, vorlageName: o.name, vorlageId: 'probe', version: 1, anbieter });
   const hinaus = [];
@@ -141,7 +142,7 @@ test('[Studio · Sichern benutzbar · eine Meldung] ohne Stelle steht der Satz n
 /* M3/M4 ohne Browser-Dialog: der erste Klick nennt das Ersetzen, der zweite ersetzt; ohne Felder sofort. */
 test('[Studio · Sichern benutzbar · Ersetzen in zwei Schritten] kein confirm, erster Klick fragt, zweiter ersetzt', () => {
   assert.equal(HTML.indexOf('confirm('), -1, 'kein window.confirm');
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   g.V.STATE.felder = [];
   assert.equal(g.sandbox.vorlageErsetzenErlaubt(), true, 'ohne Felder sofort');
   g.V.STATE.felder = [FELD('A')];

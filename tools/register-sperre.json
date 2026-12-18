@@ -149,6 +149,11 @@
   }
  ],
  "ausgabearten": {
+  "auslieferliste": {
+   "lizenz": null,
+   "seit": "v1086",
+   "beleg": "v<stand>/auslieferliste.json, nur unter v<stand>/: je Datei der Wurzel ihre sha256, für register.vivodepot.org über den Gateway; keine Inhalte, nur Pfade und Prüfsummen; Wort der Gegenlesung im Commit"
+  },
   "bausteine": {
    "lizenz": "CC0-1.0",
    "seit": "2026-10-09",

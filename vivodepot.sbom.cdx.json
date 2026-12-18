@@ -4,7 +4,7 @@
   "specVersion": "1.6",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-04T00:00:00Z",
+    "timestamp": "2026-12-18T00:00:00Z",
     "authors": [
       {
         "name": "Vivodepot GmbH"
@@ -115,7 +115,7 @@
       "bom-ref": "qrcode-generator",
       "type": "library",
       "name": "qrcode-generator",
-      "version": "1.4.4",
+      "version": "1.4.4+vivodepot-eci26",
       "description": "QR-Code-Erzeugung — inline & offline (eigener Skript-Block id=qrcode_VivodepotInline). Konsument: Notfall-QR (flowNotfallQR), Papier-Notfallkarte, Selbstverif-QR im Gesamt-PDF. Status: inline.",
       "purl": "pkg:npm/qrcode-generator@1.4.4",
       "author": "Kazuhiko Arase",
@@ -135,11 +135,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5acc9afb7b602986a62f79e46956cde71716d019816f44b7b3f93039c8b6b345"
+          "content": "b36b864c66f08310b936180507e2011e6fba6c7e4f20fb9b4dbf8965d8236e25"
         },
         {
           "alg": "SHA-512",
-          "content": "167b0c585f2747d9903a6f794fdbe41acc7ee68181ed1ff7892be2e99ebdf749aa4672183af95352f177edbf927417c38ccc5303a53b06e9b3500e3628380bf2"
+          "content": "9d9d613a5e4d847fca155cef0a893bec3cdcfeb07b2400f9a748e2563113a25f7b2a05d0263e8fa31fc02dc4f02b8207a8934dd024ffeb7947394c7d50f4d135"
         }
       ],
       "properties": [
@@ -328,6 +328,79 @@
         {
           "name": "vivodepot:zusaetzlicher-traeger",
           "value": "Vivodepot Studio (byte-gleiche Kopie)"
+        }
+      ]
+    },
+    {
+      "bom-ref": "font-inter-grek-cyrl-pdf",
+      "type": "file",
+      "name": "font-inter-grek-cyrl-pdf",
+      "version": "inter-4.1-grek-cyrl-2026-12-17",
+      "description": "Schrift-Modul Griechisch und Kyrillisch (F10, Weg B 11.11.2026): eigene Familie „Inter Grek Cyrl“, aus Inter 4.1 (InterVariable.ttf, InterVariable-Italic.ttf) zugeschnitten auf Latein (pdfPflicht des Kerns) sowie Griechisch und Kyrillisch; Statik-Instanzen Regular/Bold/Italic für jsPDF. Liegt als schriften[] (pdf: true) im Erscheinungsbild, Stufe 1 der Rückfallkette. Rezept und Prüfung: tools/schrift-modul-erzeugen.js, Quelle und Prüfsummen: tools/erscheinung/schrift-module/grek-cyrl/modul.json.",
+      "author": "The Inter Project Authors",
+      "supplier": {
+        "name": "The Inter Project Authors",
+        "url": [
+          "https://github.com/rsms/inter"
+        ]
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5aaf6ca92d06efd548e2f047000867e92ed3b231460a776aea20e6b2cadd46c3"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "70e07e74078822ee9666637787b6a3cf03a1ab8a4e2585039d49275c907a13f72e6ce19c5c297190d2930479420de8f9cf65b575c3ab5ad1cde4a4b5eeb11d43"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "897d7bd49a0e083178334c672d89037cc88b1a27d80aa3bd67ffddaa8e2253d2"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "cb053da400d2bd5cf7be863b6e7ecd248eb9330bedf2d8b4acb957e15e1aa74e08a508ae097f2ae01822168574b12ee8b66b9f734c988ebf8178c5ebbfa09242"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "8e4032457ef9b9b4768b896b414002c5efceca5d1468cc037c4cc9e96278c143"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "1afad0549dde1eefc31c4baf633a3b9795cea26abdf9b37a8ad02ea14bf74842529fc9d3a54df0def2119b905821986d6ad13929c66adafec6b20d37ce388891"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:filename",
+          "value": "tools/erscheinung/schrift-module/grek-cyrl/InterGrekCyrl-Regular.ttf"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "tools/erscheinung/schrift-module/grek-cyrl/InterGrekCyrl-Bold.ttf"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "tools/erscheinung/schrift-module/grek-cyrl/InterGrekCyrl-Italic.ttf"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "unstructured"
         }
       ]
     },
@@ -814,11 +887,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "08fb549b694f723ae819258b4a3ad408cfc63c1de2f3d3b40c812679e312cae6"
+          "content": "f3052260eae680bc7a597ca0edd383e0ae59395bb19a653a4cf467135a651167"
         },
         {
           "alg": "SHA-512",
-          "content": "7f5b20fd92ae0f589c23cd4fc1077a3623ffc30dacbc65e553ecebb483014deeb55490971f0d01cd317c1dea7e62c95d8a6c1c385c207a952099ec3c4fa43c4e"
+          "content": "43cf2051d58d96d7d1f93c0b5e8852d2f12b9ace8747ee866625cad7f1c0951b90fc40b3b0a5e1fe85092512aeee2c447117fad20bd65d63eb57542f86af1d07"
         }
       ],
       "properties": [
@@ -848,7 +921,15 @@
         },
         {
           "name": "vivodepot:codesystem",
+          "value": "http://terminology.hl7.org/CodeSystem/condition-category"
+        },
+        {
+          "name": "vivodepot:codesystem",
           "value": "http://terminology.hl7.org/CodeSystem/condition-clinical"
+        },
+        {
+          "name": "vivodepot:codesystem",
+          "value": "http://terminology.hl7.org/CodeSystem/condition-ver-status"
         },
         {
           "name": "vivodepot:codesystem",
@@ -885,6 +966,10 @@
         {
           "name": "vivodepot:codesystem",
           "value": "http://terminology.hl7.org/CodeSystem/v3-ActClass"
+        },
+        {
+          "name": "vivodepot:codesystem",
+          "value": "http://terminology.hl7.org/CodeSystem/v3-ActCode"
         },
         {
           "name": "vivodepot:codesystem",
@@ -1228,11 +1313,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8b4727690eb4cec88f7177553f155b766ab259063c63781242ba62aceaf208a4"
+          "content": "c768a8be678759f2db66f20c4661113cf12a678408f05961b15e710a59b9d7e9"
         },
         {
           "alg": "SHA-512",
-          "content": "82f17c2724ca3a76c7e8c128851427b6c07136ae10a17eba59c1a9ce6fc3ef242aac3ff07bf32ce7217de2cd5807b2911ade78014c551b16ec38cef47a263c32"
+          "content": "4737b5781b8bc6c0c7521ae6aaec65f2a6edd3b54ddd71c1202dd24428ba9b8eeed5ed90391df19580ddc4003ce962bde449f430b4ac7686d56485e4b3cf7b1c"
         }
       ],
       "properties": [
@@ -1331,11 +1416,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "96530d0712830880cb721c3db9a32ffa04a08f09c20819181847b1cc41ceda2a"
+          "content": "86458b023cbda212b9fe279435218b4f248d4ea8601d3d29bf7da34f8f1f8034"
         },
         {
           "alg": "SHA-512",
-          "content": "9d537f6495da706035bbc36618b58599140c5a0d5ea584e3195004415a649f5469eadb84a822453e3eab56d8c858f83c56bbfe640810ff62931d4452f311a1d9"
+          "content": "d9e1c12ed04f73451e9942e8214094572c66be9ee1494a372af30956842247be7a4afcdfb24234fd241561b3a5b7b8f5794673fcc0284a31fcae2df3aa66be39"
         }
       ],
       "properties": [
@@ -1451,17 +1536,17 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "ba5ec6ff9dbd120c78d3af0e7de27c7b9ead7fee7aa1d3d5ded37a5e4a382662"
+              "content": "bbb802a5a2ddc4f19c9babd52e9c711b6d2b06abfd72dea6d943603b780e421b"
             },
             {
               "alg": "SHA-512",
-              "content": "a2d82d92306985a99380cebedd001fc544366cab337acfd13ed88c23e41c7404b0046789ea932198020e51e91504154d744bdd758cbd6513e1f3161c2c52e2db"
+              "content": "7df3c7aabb4cb2649dd94666e240767beb5e55d71137d1b6cb0c933fa72f1e2868aa3277b75e3bdb1340c8a218e0413cf3fd026720624f5196c1e9f312fdfe97"
             }
           ],
           "properties": [
             {
               "name": "vivodepot:verwendete-dateien",
-              "value": "23"
+              "value": "25"
             }
           ]
         },
@@ -1559,17 +1644,17 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "3b8457cfd51a4669d3ca5630703c45761a2dc25d74923b098dc7b378a044ffc7"
+              "content": "5ce9da722efb3950c4815ccbfaf18721dda6583340fe18b6278822502a71f5d6"
             },
             {
               "alg": "SHA-512",
-              "content": "4074f017332eb28095ec77d8af90800b223dac081a0557b15f4485909debcada1b9f5ccdef4f342bc33b15fa2a7034039dd46642faa6aa48e748426a2b13d7a7"
+              "content": "551012c2209ca0aef433a9283a2a976c84ad4c82ec3011835a7df4767aa2afff51999ac74af5eb87b0759452cbaac14c8b6f0111cb53841f695b62b7c360d6ac"
             }
           ],
           "properties": [
             {
               "name": "vivodepot:verwendete-dateien",
-              "value": "32"
+              "value": "40"
             }
           ]
         },
@@ -1631,17 +1716,53 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "294c72d0d55e3d9a595254a6c3dfd9a9ff6865f90a5c9f8dc23eacb728ad2f72"
+              "content": "aaf038592a0a29ddb70a2fad089bdf32ef0627467cb9bfe627369b305e1f9fd6"
             },
             {
               "alg": "SHA-512",
-              "content": "13f1cbe6ddb65b945abae20c20fe86b4a6929cf932a71a6db98d701b6acee2a7977609c07180e098946adb2fc37353ad5dfda8b80223118b451d9300e81ffd18"
+              "content": "0e9bb86cbe934568152759721bf7bb6b14194d89aa6847062aeab04e43b5e30e390c71131a95f3d6a17ad4b3b07a1b1b2757848acdc261b7049efe93e7f2b223"
             }
           ],
           "properties": [
             {
               "name": "vivodepot:verwendete-dateien",
-              "value": "29"
+              "value": "33"
+            }
+          ]
+        },
+        {
+          "bom-ref": "fhir-paket-hl7.terminology.r4-6.4.0",
+          "type": "data",
+          "name": "hl7.terminology.r4",
+          "version": "6.4.0",
+          "purl": "pkg:generic/hl7.terminology.r4@6.4.0",
+          "supplier": {
+            "name": "HL7 International",
+            "url": [
+              "https://www.hl7.org"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "CC0-1.0"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "97c806cdb87db793d058d6edbb73c92d59c7d71d32f26c0459e4913d784efc86"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "2c1f8d5cf19bb2ac8d1a61cec247b406dc1de4aec6e68833e4dd203f587d1d7b25c072e8bdf6ab56f9a73f28f1f14051fa08a3afc4064bb90ee7637a3e02e959"
+            }
+          ],
+          "properties": [
+            {
+              "name": "vivodepot:verwendete-dateien",
+              "value": "1"
             }
           ]
         }
@@ -1815,6 +1936,265 @@
           "name": "vivodepot:zusaetzlicher-traeger",
           "value": "Vivodepot Studio (byte-gleiche Kopie)"
         }
+      ],
+      "components": [
+        {
+          "bom-ref": "noble-hashes",
+          "type": "library",
+          "name": "noble-hashes",
+          "version": "2.4.0",
+          "description": "Bestandteil des Blocks noble-post-quantum (SHA-3/SHAKE und Hilfsfunktionen für ML-DSA); Hash über seine Module im Kern.",
+          "purl": "pkg:npm/%40noble/hashes@2.4.0",
+          "author": "Paul Miller",
+          "supplier": {
+            "name": "Paul Miller",
+            "url": [
+              "https://github.com/paulmillr/noble-hashes"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "21caaad5ceda8588d13367cfac94c309758468179f8ef24e5d7942f60e71b5bc"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "f4d73a3fca516712accff77769f1344b173f32af293fec6adeac99f04d37996d92d3f715ef1b1fd1aef1dd73afda66b2d6781a9b3bfe57508b51cf6a54e0f30a"
+            }
+          ],
+          "properties": [
+            {
+              "name": "bsi:component:filename",
+              "value": "utils.js"
+            },
+            {
+              "name": "bsi:component:filename",
+              "value": "_u64.js"
+            },
+            {
+              "name": "bsi:component:filename",
+              "value": "sha3.js"
+            },
+            {
+              "name": "bsi:component:executable",
+              "value": "executable"
+            },
+            {
+              "name": "bsi:component:archive",
+              "value": "no archive"
+            },
+            {
+              "name": "bsi:component:structured",
+              "value": "unstructured"
+            }
+          ]
+        },
+        {
+          "bom-ref": "noble-curves",
+          "type": "library",
+          "name": "noble-curves",
+          "version": "2.4.0",
+          "description": "Bestandteil des Blocks noble-post-quantum (modulare Arithmetik und NTT für ML-DSA); Hash über seine Module im Kern.",
+          "purl": "pkg:npm/%40noble/curves@2.4.0",
+          "author": "Paul Miller",
+          "supplier": {
+            "name": "Paul Miller",
+            "url": [
+              "https://github.com/paulmillr/noble-curves"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a1311dbac4a742f3ad60e5441d828dd89f1bf5f2681f76bca1058e02d16390ba"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "635d66e4fec5dd2ac620334adde514a6ee18caf5654faa4837c4d60a05fe8f2929e6f2ec06fd5bae15bb3fedbae68f541fea354d088abf13788dd19bc125727c"
+            }
+          ],
+          "properties": [
+            {
+              "name": "bsi:component:filename",
+              "value": "utils.js"
+            },
+            {
+              "name": "bsi:component:filename",
+              "value": "abstract/modular.js"
+            },
+            {
+              "name": "bsi:component:filename",
+              "value": "abstract/fft.js"
+            },
+            {
+              "name": "bsi:component:executable",
+              "value": "executable"
+            },
+            {
+              "name": "bsi:component:archive",
+              "value": "no archive"
+            },
+            {
+              "name": "bsi:component:structured",
+              "value": "unstructured"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "fhir-pruefmodul-studio-ausgaben",
+      "type": "data",
+      "name": "fhir-pruefmodul-studio-ausgaben",
+      "version": "fassung-1",
+      "description": "Strukturregeln (Kardinalität, fixed/pattern, Scheiben, Profile) aus den FHIR-Paketen hl7.fhir.r4.core#4.0.1 mit ihren Abhängigkeiten, als Prüfmodul für die Strukturprüfung (Prüfer-Art fhir-struktur@1). Nur Pakete mit CC0-1.0. Erzeugt von tools/ig-regelauszug-bauen.js.",
+      "author": "Vivodepot GmbH (Auszug), Health Level Seven International (Quellpaket hl7.fhir.r4.core)",
+      "supplier": {
+        "name": "Vivodepot GmbH",
+        "url": [
+          "https://vivodepot.de"
+        ]
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "CC0-1.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f934d4da6b724e4b97b6930021b82e8c06ef595b0d46aa651d461c32a62dca2d"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "aa9e95cffbd3f3f1ac2eb7fe50635b571660d16bd7d97881fce38dc39e9c228fb85e79f1014e321d3ea7496effcf7c618e06e9385b652f4c13519caf6830a755"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:filename",
+          "value": "tools/pruefmodul-studio-ausgaben.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN und im Studio, Bereich FHIR-PRUEFER)"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ],
+      "components": [
+        {
+          "bom-ref": "fhir-paket-hl7.fhir.r4.core-4.0.1-fhir-pruefmodul-studio-ausgaben",
+          "type": "data",
+          "name": "hl7.fhir.r4.core",
+          "version": "4.0.1",
+          "purl": "pkg:generic/hl7.fhir.r4.core@4.0.1",
+          "supplier": {
+            "name": "HL7 International",
+            "url": [
+              "https://www.hl7.org"
+            ]
+          },
+          "licenses": [
+            {
+              "license": {
+                "id": "CC0-1.0"
+              }
+            }
+          ],
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "11a849bcfbb24138548bb3593e8a8f28c1d16047d9e0a7b3bcad28066f9741b7"
+            },
+            {
+              "alg": "SHA-512",
+              "content": "5dc373ae81a63315d57e467ecdc5ca21cf18f75f7836325ed703c70311163a030ae8ffb267cdc8c592a183a482db0cb98c6ac612a3fd46b37b24eeaeac8115fb"
+            }
+          ],
+          "properties": [
+            {
+              "name": "vivodepot:verwendete-dateien",
+              "value": "4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "ucum-einheiten",
+      "type": "data",
+      "name": "ucum-essence",
+      "version": "2.3",
+      "description": "Unified Code for Units of Measure (UCUM), ucum-essence.xml, revision-date 2026-12-08, unverändert als Prüfmodul für die Einheitenprüfung (Prüfer-Art einheiten@1). Erzeugt von tools/ucum-pruefmodul-bauen.js.",
+      "author": "Regenstrief Institute, Inc.",
+      "supplier": {
+        "name": "Regenstrief Institute, Inc.",
+        "url": [
+          "https://ucum.org"
+        ]
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "LicenseRef-UCUM-1.2: UCUM Copyright Notice and License, Version 1.2",
+            "url": "https://unitsofmeasure.org/license"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "950c302aa4c2f5cc9409da6f94130874093b934f67af8bcd2a05f1e8c76d0784"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "efaa050ca5069e59083f88a569339695930ca1c062846f6cda6cdcd6e55c7f5b7f52f832e7e8be84eeb9b1ea8e4c1351527becebc4dcaa95b96f03e952b563df"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:filename",
+          "value": "tools/ucum/ucum-essence.xml"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "tools/ucum-einheiten-pruefmodul.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN)"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
       ]
     }
   ],
@@ -1826,6 +2206,7 @@
         "qrcode-generator",
         "font-inter",
         "font-inter-pdf",
+        "font-inter-grek-cyrl-pdf",
         "code-liste-atc",
         "code-liste-icd10gm",
         "code-liste-loinc",
@@ -1847,7 +2228,9 @@
         "fhir-ig-regelauszug",
         "farbprofil-srgb2014",
         "code-liste-destatis-staatsangehoerigkeit",
-        "noble-post-quantum"
+        "noble-post-quantum",
+        "fhir-pruefmodul-studio-ausgaben",
+        "ucum-essence"
       ]
     },
     {
@@ -1866,6 +2249,10 @@
     },
     {
       "ref": "font-inter-pdf",
+      "dependsOn": []
+    },
+    {
+      "ref": "font-inter-grek-cyrl-pdf",
       "dependsOn": []
     },
     {
@@ -1950,7 +2337,8 @@
         "fhir-paket-hl7.fhir.eu.laboratory-2.0.0",
         "fhir-paket-hl7.fhir.r4.core-4.0.1",
         "fhir-paket-hl7.fhir.uv.ips-1.1.0",
-        "fhir-paket-hl7.fhir.uv.ips-2.0.1"
+        "fhir-paket-hl7.fhir.uv.ips-2.0.1",
+        "fhir-paket-hl7.terminology.r4-6.4.0"
       ]
     },
     {
@@ -1963,6 +2351,19 @@
     },
     {
       "ref": "noble-post-quantum",
+      "dependsOn": [
+        "noble-hashes",
+        "noble-curves"
+      ]
+    },
+    {
+      "ref": "fhir-pruefmodul-studio-ausgaben",
+      "dependsOn": [
+        "fhir-paket-hl7.fhir.r4.core-4.0.1-fhir-pruefmodul-studio-ausgaben"
+      ]
+    },
+    {
+      "ref": "ucum-essence",
       "dependsOn": []
     },
     {
@@ -1999,6 +2400,22 @@
     },
     {
       "ref": "fhir-paket-hl7.fhir.uv.ips-2.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "fhir-paket-hl7.terminology.r4-6.4.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "noble-hashes",
+      "dependsOn": []
+    },
+    {
+      "ref": "noble-curves",
+      "dependsOn": []
+    },
+    {
+      "ref": "fhir-paket-hl7.fhir.r4.core-4.0.1-fhir-pruefmodul-studio-ausgaben",
       "dependsOn": []
     }
   ],

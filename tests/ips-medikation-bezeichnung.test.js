@@ -181,7 +181,7 @@ test('[Klasse] der Name eines Medikaments kommt über einen einzigen Baustein in
   const quelle = fs.readFileSync(KERN, 'utf8');
   assert.deepEqual(schreiberAusserhalb(quelle), []);
   assert.equal(quelle.split('_codeEintraege(g[fMedikation], ipsBereich, fMedikation).map(').length, 2, 'die Medikation wird an genau einer Stelle gebaut');
-  assert.equal(quelle.split('..._medikationElemente(e)').length, 2, 'der Baustein wird genau einmal aufgerufen');
+  assert.equal(quelle.split('..._medikationElemente(e, ').length, 2, 'der Baustein wird genau einmal aufgerufen');
   const nebenweg = quelle + "\nconst x = { medicationCodeableConcept: _cc(e) };\n";
   assert.equal(schreiberAusserhalb(nebenweg).length, 1, 'ein zweiter Schreiber fällt auf');
 });

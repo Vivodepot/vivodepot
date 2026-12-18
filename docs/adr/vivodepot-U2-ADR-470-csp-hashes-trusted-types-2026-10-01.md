@@ -80,6 +80,21 @@ in eine Senke gerät?
   (`tests/e2e/csp-kopf-mappe-vorschau.spec.js`), nicht diese Entscheidung.
 - Begleitseiten, die keine Anwendung sind (Startseite einer Demo, Weiterleitungen, Landeseiten), behalten ihre eigene CSP.
 
+## Nachtrag 14.12.2026: frame-ancestors steht nicht mehr in der Meta-CSP
+
+**Status heute:** gilt. Die Belege stehen im `konformitaet`-Block unten.
+
+Der Abschnitt oben hält fest: „`frame-ancestors` wirkt weiterhin nur als HTTP-Kopf“. Der Vermerk in Kern und Lese-App vom
+18.09.2026 ließ die Direktive in der Meta-CSP stehen, „falls künftig ein Header-setzender Weg dazukommt“. Dieser Weg ist da: das
+Gateway setzt auf jede Produkt-Antwort `X-Frame-Options: DENY` und `Content-Security-Policy: frame-ancestors 'none'`
+(gemessen am 14.12.2026 an den gehosteten Fassungen mit `curl -sI`). Lokal und gehostet trägt der Block `rahmen-schutz` den
+Schutz ohne Kopf (`tests/mit-modul/rahmen-schutz-ohne-header.test.js`).
+
+In der Meta-CSP wirkte die Direktive auf keinem Weg; der Browser meldete sie als Konsolenfehler, den einzigen, den Lighthouse
+in der Prüfung „errors-in-console“ fand. Kern und Lese-App tragen sie darum nicht mehr. Studio, Aussteller und Schlüssel-Teilen
+trugen sie nie. Ob ein Auslieferweg die ganze CSP als HTTP-Kopf setzt, bleibt Sache der Kopf-Probe
+(`tests/e2e/csp-kopf-mappe-vorschau.spec.js`); sie ergänzt `frame-ancestors` selbst.
+
 ```yaml
 konformitaet:
   - aussage: >-
@@ -125,4 +140,13 @@ konformitaet:
       - tests/konformitaet/csp-exploit-firefox.mjs
       - tests/konformitaet/csp-exploit-webkit.mjs
         "] der Abfluss-Exploit läuft in keiner Anwendung, harmloses HTML schon — Rot-Beweis mit der alten CSP"
+  - aussage: >-
+      Keine Meta-CSP von Kern und Lese-App trägt frame-ancestors; den Rahmen-Schutz tragen der Block rahmen-schutz und
+      der HTTP-Kopf des Gateways.
+    zustand: erfuellt
+    herkunft: U2-ADR-470, Nachtrag 14.12.2026
+    pruefung:
+      - tests/d43-etappe6-csp.test.js
+        "[D43-E6·Nachtrag 14.12.2026] frame-ancestors steht in keiner Meta-CSP von Kern und Lese-App"
+      - tests/mit-modul/rahmen-schutz-ohne-header.test.js
 ```

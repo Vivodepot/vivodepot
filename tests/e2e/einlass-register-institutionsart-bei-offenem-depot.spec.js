@@ -69,7 +69,7 @@ test('[Einlass-Register 4/4] Institutions-Arten-Modul in ein offenes Depot einla
   // Toast. Seit ADR-237 still speichert, stapeln sich daneben Autosave-Toasts
   // ("Gespeichert. Für eine Sicherung…") — Strict Mode bricht bei mehreren Treffern.
   // Eingeengt auf den Einlass-Erfolgstoast, den dieser Test tatsächlich meint.
-  await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung importiert' })).toBeVisible({ timeout: 5000 });
 
   const imDepot = await page.evaluate(() => window.__vdOeffentlich.ankerDaten().institutionsArten.length);
   expect(imDepot, 'Modul landet in data.institutionsArten').toBe(1);

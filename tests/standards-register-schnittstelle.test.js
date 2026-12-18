@@ -105,7 +105,8 @@ test('[Standards·Bestand] Register und Manifest des Repos sind stimmig; FHIR st
   // + fhir-r4-questionnaire (28.11.2026): das Gesprächsblatt als FHIR R4 Questionnaire, Status teilweise.
   // + fhir-r4-questionnaireresponse (30.11.2026): die Antwort auf ein Gesprächsblatt als FHIR R4 QuestionnaireResponse, gelesen über die Format-Registry.
   // + fhir-r4-questionnaireresponse (30.11.2026): die Antwort der Person auf eine Anfrage im Standard (S-6a), Prüfer tests/studio-antwort-questionnaireresponse.test.js.
-  assert.deepEqual(fhir.inhalt.standards.map((s) => s.id).sort(), ['eu-eps', 'eu-lab', 'fhir-r4-questionnaire', 'fhir-r4-questionnaireresponse', 'ips', 'isik-dokumente', 'kbv-mio-pka', 'smart-health-links', 'verwahrungsnachweis']);
+  // + fhir-r4-observation (05.12.2026): Messwerte aus Geräte- und App-Exporten als Bundle aus Observations (U2-ADR-530), Prüfer tests/messwerte-ausgabe.test.js.
+  assert.deepEqual(fhir.inhalt.standards.map((s) => s.id).sort(), ['eu-eps', 'eu-lab', 'fhir-r4-observation', 'fhir-r4-questionnaire', 'fhir-r4-questionnaireresponse', 'ips', 'isik-dokumente', 'kbv-mio-pka', 'smart-health-links', 'verwahrungsnachweis']);
   assert.ok(kontext.adapterIds.has('hl7-fhir-validator'), 'der inline-Eintrag in VALIDATOREN wird über seine id aufgelöst');
 });
 

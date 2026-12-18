@@ -16,6 +16,15 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 
+/* EIGENE HOOKS IM LAUF (12.12.2026, air-l4 an 0ef31423c): der Ausschnitt beginnt mit der Prüfung „git nimmt die Hooks dieses Baums“.
+   Der Runner-Arbeitsordner des Air trägt absichtlich kein core.hooksPath (vorpruefung.yml leert es vor dem Checkout); dort brach jeder
+   Ausschnitt mit „fremder Baum“ ab, je nachdem, ob eine andere Probe den Pfad vorher gesetzt hatte. Jeder Lauf bekommt darum
+   core.hooksPath=hooks über GIT_CONFIG_COUNT — so wie in jedem eingerichteten Arbeitsbaum, ohne die Konfiguration des Baums zu ändern. */
+function eigeneHooks(basis) {
+  const n = Number(basis.GIT_CONFIG_COUNT) || 0;
+  return { GIT_CONFIG_COUNT: String(n + 1), ['GIT_CONFIG_KEY_' + n]: 'core.hooksPath', ['GIT_CONFIG_VALUE_' + n]: 'hooks' };
+}
+
 // Ein Lauf, der hängen bleibt, wird nach 300 s beendet (wie die Zeitgrenze der Probenläufe), statt nach dem Testläufer weiterzulaufen.
 const ZEITGRENZE_MS = 300 * 1000;
 
@@ -24,7 +33,7 @@ function starten(skriptText, { cwd, praefix = 'hook-ausschnitt-', env = {}, inpu
   const platz = fs.mkdtempSync(path.join(os.tmpdir(), 'platz-isoliert-lauf-'));
   const tmp = path.join(ordner, 'hook-ausschnitt.sh');
   fs.writeFileSync(tmp, skriptText, { mode: 0o755 });
-  const kindEnv = Object.assign({}, process.env, { VD_SUITE_PLATZ_DIR: platz, VD_HOOK_SPERRE_JE_PID: '1' }, env);
+  const kindEnv = Object.assign({}, process.env, eigeneHooks(process.env), { VD_SUITE_PLATZ_DIR: platz, VD_HOOK_SPERRE_JE_PID: '1' }, env);
   return new Promise((fertig) => {
     const kind = execFile('sh', [tmp, ...argumente], { cwd, encoding: 'utf8', env: kindEnv, maxBuffer: 64 * 1024 * 1024, timeout: ZEITGRENZE_MS }, (fehler, stdout, stderr) => {
       fs.rmSync(ordner, { recursive: true, force: true });
@@ -38,4 +47,4 @@ function starten(skriptText, { cwd, praefix = 'hook-ausschnitt-', env = {}, inpu
   });
 }
 
-module.exports = { starten };
+module.exports = { starten, eigeneHooks };

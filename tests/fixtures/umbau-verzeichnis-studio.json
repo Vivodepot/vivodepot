@@ -869,7 +869,7 @@
       "art": "knopf",
       "beschriftung": "Mitgliedsantrag Beispiel: Verein. Laden und anpassen.",
       "fundort_alt": "raum-start",
-      "zustand": "gemessen",
+      "zustand": "entfällt mit Befund",
       "neuer_platz": {
         "ort": "Start",
         "weg": {
@@ -877,14 +877,15 @@
             "#bsp-verein"
           ]
         }
-      }
+      },
+      "befund": "STUDIO-OHNE-INHALT (13.12.2026): die Kachel steht nicht mehr im festen HTML, das Studio baut sie aus dem Beispielmodul der Sprache (beispielKachelnBauen, tools/lib/studio-fertigen.js)"
     },
     {
       "kennung": "bsp-kommune",
       "art": "knopf",
       "beschriftung": "Bewohnerparkausweis Beispiel: Kommune. Laden und anpassen.",
       "fundort_alt": "raum-start",
-      "zustand": "gemessen",
+      "zustand": "entfällt mit Befund",
       "neuer_platz": {
         "ort": "Start",
         "weg": {
@@ -893,14 +894,15 @@
             "#bsp-kommune"
           ]
         }
-      }
+      },
+      "befund": "STUDIO-OHNE-INHALT (13.12.2026): die Kachel steht nicht mehr im festen HTML, das Studio baut sie aus dem Beispielmodul der Sprache (beispielKachelnBauen, tools/lib/studio-fertigen.js)"
     },
     {
       "kennung": "bsp-bibliothek",
       "art": "knopf",
       "beschriftung": "Anmeldung Stadtbibliothek Beispiel: Bibliothek, mit einer Liste für Familien. Laden und anpassen.",
       "fundort_alt": "raum-start",
-      "zustand": "gemessen",
+      "zustand": "entfällt mit Befund",
       "neuer_platz": {
         "ort": "Start",
         "weg": {
@@ -908,14 +910,15 @@
             "#bsp-bibliothek"
           ]
         }
-      }
+      },
+      "befund": "STUDIO-OHNE-INHALT (13.12.2026): die Kachel steht nicht mehr im festen HTML, das Studio baut sie aus dem Beispielmodul der Sprache (beispielKachelnBauen, tools/lib/studio-fertigen.js)"
     },
     {
       "kennung": "bsp-arbeitgeber",
       "art": "knopf",
       "beschriftung": "Personalbogen Beispiel: Arbeitgeber. Laden und anpassen.",
       "fundort_alt": "raum-start",
-      "zustand": "gemessen",
+      "zustand": "entfällt mit Befund",
       "neuer_platz": {
         "ort": "Start",
         "weg": {
@@ -924,14 +927,15 @@
             "#bsp-arbeitgeber"
           ]
         }
-      }
+      },
+      "befund": "STUDIO-OHNE-INHALT (13.12.2026): die Kachel steht nicht mehr im festen HTML, das Studio baut sie aus dem Beispielmodul der Sprache (beispielKachelnBauen, tools/lib/studio-fertigen.js)"
     },
     {
       "kennung": "bsp-pflegeheim",
       "art": "knopf",
       "beschriftung": "Pflegeheim-Aufnahmebogen Beispiel: Gesundheit und Vorsorge. Laden und anpassen.",
       "fundort_alt": "raum-start",
-      "zustand": "gemessen",
+      "zustand": "entfällt mit Befund",
       "neuer_platz": {
         "ort": "Start",
         "weg": {
@@ -940,14 +944,15 @@
             "#bsp-pflegeheim"
           ]
         }
-      }
+      },
+      "befund": "STUDIO-OHNE-INHALT (13.12.2026): die Kachel steht nicht mehr im festen HTML, das Studio baut sie aus dem Beispielmodul der Sprache (beispielKachelnBauen, tools/lib/studio-fertigen.js)"
     },
     {
       "kennung": "bsp-praxis",
       "art": "knopf",
       "beschriftung": "Anmeldung in einer Praxis Name, Geburtsdatum, Krankenversicherung, Medikamente",
       "fundort_alt": "raum-start",
-      "zustand": "gemessen",
+      "zustand": "entfällt mit Befund",
       "neuer_platz": {
         "ort": "Start",
         "weg": {
@@ -955,14 +960,15 @@
             "#bsp-praxis"
           ]
         }
-      }
+      },
+      "befund": "STUDIO-OHNE-INHALT (13.12.2026): die Kachel steht nicht mehr im festen HTML, das Studio baut sie aus dem Beispielmodul der Sprache (beispielKachelnBauen, tools/lib/studio-fertigen.js)"
     },
     {
       "kennung": "bsp-notariat",
       "art": "knopf",
       "beschriftung": "Notariats-Erfassung Beispiel: Vorsorge und Finanzen. Erfassung notarieller Vorgänge.",
       "fundort_alt": "raum-start",
-      "zustand": "gemessen",
+      "zustand": "entfällt mit Befund",
       "neuer_platz": {
         "ort": "Start",
         "weg": {
@@ -971,7 +977,8 @@
             "#bsp-notariat"
           ]
         }
-      }
+      },
+      "befund": "STUDIO-OHNE-INHALT (13.12.2026): die Kachel steht nicht mehr im festen HTML, das Studio baut sie aus dem Beispielmodul der Sprache (beispielKachelnBauen, tools/lib/studio-fertigen.js)"
     },
     {
       "kennung": "tpl-csv",

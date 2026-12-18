@@ -62,6 +62,16 @@
    "marker": true
   },
   {
+   "name": "AB_WERK_FELD_UMZUEGE",
+   "bytes": 32,
+   "marker": true
+  },
+  {
+   "name": "AB_WERK_FORMATMODUL_QUELLEN",
+   "bytes": 54,
+   "marker": true
+  },
+  {
    "name": "AB_WERK_IPS_BEGLEITTEXT",
    "bytes": 37,
    "marker": true
@@ -135,14 +145,19 @@
    "name": "AB_WERK_WIZARD_QUELLEN",
    "bytes": 49,
    "marker": true
+  },
+  {
+   "name": "AB_WERK_ZUTATENLISTE",
+   "bytes": 34,
+   "marker": true
   }
  ],
  "eimer": {
   "struktur": {
-   "bytes": 385211
+   "bytes": 395466
   },
   "satz": {
-   "bytes": 26473
+   "bytes": 26276
   }
  },
  "fremdcode": [
@@ -180,7 +195,7 @@
    "erkennung": {
     "scriptId": "zxing_DataMatrixInline"
    },
-   "bytes": 9909
+   "bytes": 18420
   },
   {
    "name": "pdfjs-dist",
@@ -290,8 +305,8 @@
    },
    {
     "name": "STANDARDS-SEITE",
-    "satz": 2300,
-    "grund": "Die Seite „Standards und Vereinbarungen“ als erzeugte Daten aus tools/standards-register: Name, Herausgeber und Fassung je Standard, den das Produkt liest oder schreibt. Kein Handtext: der Block kommt aus tools/standards-seite-erzeugen.js, die Probe vergleicht ihn mit der Ausgabe des Registers (Rot-Beweis: Handtext und geänderter Name fallen auf). Aufgenommen 16.11.2026 (U-ST) mit Einzelwort. Angehoben 1819 → 1941 am 17.11.2026 um genau die Zeile XPersonenstand (Antwort des Geburtenregisters lesen). Angehoben 1941 → 2015 am 30.11.2026 um die Register-Einträge aus dem Datensatz-Import (FHIR QuestionnaireResponse, White-Label-Seitenblöcke), Wort der Gegenlesung. Angehoben 2015 → 2262 am 01.12.2026 um die Register-Einträge aus Stapel 2, aus dem Register erzeugt, Wort der Gegenlesung. Angehoben 2262 → 2300 am 01.12.2026 um genau die erzeugte Zeile FHIR R4 Questionnaire (Importweg des Gesprächsblatts im Register), Wort der Gegenlesung.",
+    "satz": 2333,
+    "grund": "Die Seite „Standards und Vereinbarungen“ als erzeugte Daten aus tools/standards-register: Name, Herausgeber und Fassung je Standard, den das Produkt liest oder schreibt. Kein Handtext: der Block kommt aus tools/standards-seite-erzeugen.js, die Probe vergleicht ihn mit der Ausgabe des Registers (Rot-Beweis: Handtext und geänderter Name fallen auf). Aufgenommen 16.11.2026 (U-ST) mit Einzelwort. Angehoben 1819 → 1941 am 17.11.2026 um genau die Zeile XPersonenstand (Antwort des Geburtenregisters lesen). Angehoben 1941 → 2015 am 30.11.2026 um die Register-Einträge aus dem Datensatz-Import (FHIR QuestionnaireResponse, White-Label-Seitenblöcke), Wort der Gegenlesung. Angehoben 2015 → 2262 am 01.12.2026 um die Register-Einträge aus Stapel 2, aus dem Register erzeugt, Wort der Gegenlesung. Angehoben 2262 → 2300 am 01.12.2026 um genau die erzeugte Zeile FHIR R4 Questionnaire (Importweg des Gesprächsblatts im Register), Wort der Gegenlesung. Angehoben 2300 → 2336 am 05.12.2026 um genau die erzeugte Zeile FHIR R4 Observation (HL7 International; Exportweg fhir-messwerte, U2-ADR-530), Wort der Gegenlesung.",
     "probe": "tests/standards-seite-erzeugt.test.js"
    },
    {
@@ -5223,6 +5238,514 @@
    "auf": 385211,
    "daneben": {},
    "grund": "STRINGS-Schlüssel je Sprachbasis einmal gebaut und nach dem Schritt verworfen (Hilfen _stringsAusSatzJeBasis, _stringsImSatz)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 385211,
+   "auf": 387773,
+   "daneben": {},
+   "grund": "Zug v1084: Geräte-Import mit Strom-Lesern, Messreihe und FHIR-Ausgabe der Messwerte (U2-ADR-530, Wagen 75abd9299; dort 385129 → 387691, auf v1083 derselbe Zuwachs)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 387773,
+   "auf": 387868,
+   "daneben": {},
+   "grund": "Zug v1084: FHIR-Prüfer 3a, Bindungsprüfung im Kern (bindungPruefen, wertemengeFund, Kennung fhir-pruefer:bindung; Wagen af32caa62, dort 385129 → 385224)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 387868,
+   "auf": 388271,
+   "daneben": {},
+   "grund": "Zutatenliste im Depot (Spezifikation 9.8 bis 9.11, Entscheidung Fassungs-Spur 21.09.2026): leerer Andockpunkt AB_WERK_ZUTATENLISTE, den der Bau aus dem Rezept füllt, die Formprüfung beim Lesen mit den Arten der Ab-Werk-Regionen (zutatenlisteGeprueft), und modulEinlassen verwirft ein Feld zutatenliste, das ein Modul mitbringt (_EINLASS_SELBSTAUSKUNFT_VERWORFEN).",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388271,
+   "auf": 388277,
+   "daneben": {},
+   "grund": "Zug v1084: Zutaten-Art 'format' im Kern (ZUTATEN_ARTEN), weil der Geräte-Wagen die Ab-Werk-Region AB_WERK_FORMATMODUL_QUELLEN mit modulTyp format bringt; Kern und Bau prüfen dieselben Arten (tests/zutatenliste-im-depot.test.js)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388277,
+   "auf": 388320,
+   "daneben": {},
+   "grund": "BITV 2.5.3: Kernfunktion nameMitSichtbaremText (zugänglicher Name enthält den sichtbaren Text, B16-ADR-033)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388320,
+   "auf": 388580,
+   "daneben": {},
+   "grund": "U2-ADR-533: Schlüssel und Gründe der Ablage-Beschreibung eines Format-Moduls (art, bereich, mime, endung, titel, aussteller, ig) — Struktur, auf die der Kern verzweigt, kein Inhalt.",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388580,
+   "auf": 388769,
+   "daneben": {},
+   "grund": "Kryptogutachten K-01: Fingerabdruck (SHA-256) der laufenden Schale in den Einstellungen",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388761,
+   "auf": 388777,
+   "daneben": {},
+   "grund": "Kryptogutachten K-05: Weitergabe-Passwörter nur stark beim Setzen (pwWeitergabeFehler)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388831,
+   "auf": 389214,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf d119063c12efa7a4b0b1860ab05f000b5e7d072f nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 389205,
+   "auf": 389232,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 4ac2b2b646fdc207578bd0ec39c137866aa5a178 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 389893,
+   "auf": 390211,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 093fae3abfda4054de0f41b63346f98f9f8576bf nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 390211,
+   "auf": 390690,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 98c2623a634e08765178633437ddbe5ed98e611a nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 390642,
+   "auf": 390712,
+   "daneben": {},
+   "grund": "Rechtsraum-Überlagerung am Einlass: _rechtsraumUeberlagerungModul und Feldprüfung fristRegel/gueltigkeitVorschlag (Nachtrag U2-ADR-307/U2-ADR-309)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 390712,
+   "auf": 391436,
+   "daneben": {},
+   "grund": "Übergabe-Protokoll: Erklärung bei Dritten (FHIR Consent, Erfassen) und Ablauf des Freigabe-Links",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 391420,
+   "auf": 391926,
+   "daneben": {},
+   "grund": "Schema 111: Impfungen als Liste, Migration nur über ausText des Templates, Herkunftsstempel je Eintrag (Wagen IPS 111); Anhebung vom 13.12.2026 (+509), umgesetzt auf g3h",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388580,
+   "auf": 388831,
+   "daneben": {
+    "satz": -197
+   },
+   "grund": "Schreiber sd-jwt@1: Kanal, Andockprüfung und vct (U2-ADR-257 Nachtrag 09.12.2026) — Kennungen und Code, kein Satz",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 389232,
+   "auf": 389893,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 082829ea9ab0e077c3c7815eee9070eea6a4912d nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 392123,
+   "auf": 392186,
+   "daneben": {},
+   "grund": "Sprachmodul Griechisch: Regel anfuehrungszeichen, das Modul nennt sein Paar, erlaubte Formen im Gerüst",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 392184,
+   "auf": 392487,
+   "daneben": {},
+   "grund": "Motor ausgabe, Register bereich: neutraler Kontext eines Bereichs, Tabellen, Kennungen, Filter beschriftung/leer (15.12.2026, Bau-Wort der Abstimmung)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 392487,
+   "auf": 392810,
+   "daneben": {},
+   "grund": "Kennungen nur mit Freigabe je Export: Rollen am Feld, kennungsarten im Rechtsraum-Modul, Freigabe in der Übersicht, vorbefuellen (15.12.2026, U2-ADR-534 Punkt 6)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 392810,
+   "auf": 393039,
+   "daneben": {},
+   "grund": "UCUM-Einheitenprüfung (einheiten@1), Anhebung vom 13.12.2026, umgesetzt auf den g4-Kopf 90093858e",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 393039,
+   "auf": 393151,
+   "daneben": {},
+   "grund": "Vor-Depot-Hinweis bei Sprache ohne volles Modul (Befund VOR-DEPOT-SPRACHE-OHNE-VOLLES-MODUL), allgemeiner Weg im Kern, Text im Modul; Anhebung 14.12.2026, umgesetzt auf UCUM über 90093858e",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 393151,
+   "auf": 393164,
+   "daneben": {},
+   "grund": "Keine Datei aus nichts: Export ohne Inhalt sagt den Grund statt eine Datei null zu schreiben (Befund AUSGABE-NULL-ALS-DATEI), umgesetzt auf Vor-Depot über 90093858e",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 393164,
+   "auf": 393176,
+   "daneben": {},
+   "grund": "Ereignis-Achse: das Feld erklärt seine Zuordnung im Template, der Kern liest sie (16.12.2026, U2-ADR-534)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 393176,
+   "auf": 393238,
+   "daneben": {},
+   "grund": "Meldung beim Export ohne Datei nennt die fehlende Kennung, nicht freigegeben oder nicht eingetragen (16.12.2026, U2-ADR-534 Punkt 6)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 393238,
+   "auf": 393244,
+   "daneben": {},
+   "grund": "dokumentTyp in der Ereignis-Erklärung eines Template-Feldes: Prüfung und flacher Träger über die Template-Erklärung",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 393244,
+   "auf": 393301,
+   "daneben": {},
+   "grund": "Kaufbeleg: Formprüfung im Kern (_kaufbelegFormPruefen), Feldnamen und Typkennung der Nutzlast",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 393301,
+   "auf": 393557,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 394b9c79496b0ee042a2cc9fc966075b674761c1 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388014,
+   "auf": 388095,
+   "daneben": {},
+   "grund": "Rücknahme Stufe C (K1a): Knöpfe Entfernen und Angaben löschen in den Einstellungen",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388095,
+   "auf": 388414,
+   "daneben": {},
+   "grund": "K1b Schritt 1: Kaufbeleg am Einlass prüfen, Kennung merken, Rückgabeliste",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388414,
+   "auf": 388660,
+   "daneben": {},
+   "grund": "K1b Schritt 1b: Kaufbeleg-Pflicht, Zeitbezug, Meldung erneuern",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388660,
+   "auf": 388674,
+   "daneben": {},
+   "grund": "K1b Schritt 1b: Kaufbeleg-Pflicht, Zeitbezug, Meldung erneuern",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388674,
+   "auf": 388736,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 2de0ae92cf106364aa6b028e635dba9ddc9ac19b nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388736,
+   "auf": 388761,
+   "daneben": {},
+   "grund": "Kaufbeleg-Einlass verlangt klassisch ES256 (Befund KAUFBELEG-ED25519-ANGENOMMEN)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388567,
+   "auf": 388614,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 9af48bf25626acd921eec3bef50b428c19820a57 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 388614,
+   "auf": 390333,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 423c36e61a567d69f501a3dbdcf583339c014096 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 390333,
+   "auf": 390351,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 3dfdefb57e3a92217165a43c582ee1ee291b1b27 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 390351,
+   "auf": 390512,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf d7cb254ea315fc0a3d079b314abe9b45375cb9d6 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 390512,
+   "auf": 390981,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf d84fcfd591c7059a01e21e46abc46f555be3b649 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 390981,
+   "auf": 391443,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 048312cd941a05e3ae24a256c1b041eee892bef8 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 391443,
+   "auf": 392983,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 5daa9ed7fa10743cb01fd8f3ce38ec7cdca39e39 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 392717,
+   "auf": 392749,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 279da83a9f2b27c3b547c5f7488392a23224d4fc nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 392749,
+   "auf": 393229,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 3927e63e22ccb32a9e2c4b37bb9e371028029591 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 393229,
+   "auf": 395473,
+   "daneben": {
+    "fremdcode:zxing-library": 8511
+   },
+   "grund": "Plan-Ausgabe aus dem Format-Modul: Angaben am Chip, Attribute, Grenzen, Wahlen, Seiten, Blatt und Data-Matrix-Schreiber zxing 0.23.0 (generisch, Werte im Modul)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "fremdcode:zxing-library",
+   "von": 9909,
+   "auf": 18420,
+   "daneben": {
+    "struktur": 2244
+   },
+   "grund": "Plan-Ausgabe aus dem Format-Modul: Angaben am Chip, Attribute, Grenzen, Wahlen, Seiten, Blatt und Data-Matrix-Schreiber zxing 0.23.0 (generisch, Werte im Modul)"
+  },
+  {
+   "ziel": "struktur",
+   "von": 395367,
+   "auf": 395466,
+   "daneben": {},
+   "grund": "W2b: Filter |datum und |kompakt, Datumsmuster-Prüfung im Einlass, Geschlecht der Person (generisch, ohne Format)",
    "laengste": {
     "einzel": 0,
     "lauf": 64

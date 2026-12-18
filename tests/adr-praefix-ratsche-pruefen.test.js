@@ -36,10 +36,10 @@ test('[ADR-Ratsche·Rot-Beweis] Fixture: genau die gepflanzte neue präfixlose Z
 test('[ADR-Ratsche] die Case-Falle aus VDM2s erstem Anlauf: eine NEUE Zeile mit `u2-adr-333` '
   + '(Dateinamens-Kleinschreibung) bleibt grün — eine case-sensitive Fassung ohne `i`-Flag hätte '
   + 'hier fälschlich rot gemeldet', () => {
-  // Genau der reale Fall, der VDM2 zuerst täuschte: tests/textsatz-dokumentmodule-u2-adr-333.test.js.
-  assert.deepEqual(treffer('s. tests/textsatz-dokumentmodule-u2-adr-333.test.js'), []);
+  // Genau der reale Fall, der VDM2 zuerst täuschte: textsatz-dokumentmodule-u2-adr-333 (intern).
+  assert.deepEqual(treffer('s. textsatz-dokumentmodule-u2-adr-333 (intern)'), []);
   assert.deepEqual(neueFunde(diff('tests/beispiel.test.js',
-    ['+// Bezug: tests/textsatz-dokumentmodule-u2-adr-333.test.js'])), []);
+    ['+// Bezug: textsatz-dokumentmodule-u2-adr-333 (intern)'])), []);
   // Gegenprobe, damit dieser Test nicht nur „nichts gefunden" durch einen anderen Fehler zeigt:
   // das GLEICHE Muster erkennt eine wirkliche Großschreibung an derselben Stelle als Präfix.
   assert.deepEqual(treffer('s. U2-ADR-333 im Fließtext'), []);

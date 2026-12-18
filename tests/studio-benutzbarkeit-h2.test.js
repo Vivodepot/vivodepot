@@ -13,13 +13,14 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 const nativ = (x) => JSON.parse(JSON.stringify(x));
 
 function befunde(html) {
   const f = [];
-  const g = ladeGenerator(html ? { html } : undefined);
+  const g = ladeGenerator(html ? { ...FX, html } : FX);
   const V = g.V, S = g.sandbox;
   const b = V.BEISPIEL_TEMPLATES.praxis;
   const felder = nativ(V.felderAngleichungen(b.felder.map((x) => Object.assign({}, x, { bereich: V.normBereich(x.bereich) }))).felder);

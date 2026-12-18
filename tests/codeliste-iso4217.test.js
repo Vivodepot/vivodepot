@@ -1,6 +1,6 @@
 'use strict';
 /* Die Codeliste iso4217 (03.10.2026, Befund WAEHRUNG-FEST-EUR): eine Quelle (code-listen/iso4217.json), zwei Inline-Kopien —
-   die generierte Region CODE-LISTEN im Kern (tools/build-code-listen.js) und VD_CODE_LISTEN im Studio (von Hand, darum hier
+   die generierte Region CODE-LISTEN im Kern (tools/build-code-listen.js) und VD_CODE_LISTEN im Studio (aus dem Studio-Inhaltsmodul, von Hand, darum hier
    gehalten). Die Liste trägt nur die Codes, die ausgelieferte Templates verwenden: die Weitergabe der vollständigen Liste
    ist an der Primärquelle nicht geregelt (SIX Terms of Use, abgerufen 03.10.2026; tools/code-listen-freigaben.json).
    Gegen die amtliche Liste prüft tools/codelisten-amtlich-abgleich.js --iso4217 <list-one.xml>. */
@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 const { ladeGenerator } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 const W = require('../tools/waehrung-fest-erheben.js');
 const { iso4217Lesen, iso4217Pruefen, waehrungenImProdukt, FIXTURE } = require('../tools/codelisten-amtlich-abgleich.js');
 
@@ -33,7 +34,9 @@ function abweichungen(kopie, name) {
   if (codes(kopie.daten) !== codes(QUELLE.daten)) m.push(name + '.daten: ' + codes(kopie.daten) + ' ≠ Quelle ' + codes(QUELLE.daten));
   return m;
 }
-const studioKopie = () => ladeGenerator().V.VD_CODE_LISTEN.iso4217;
+// Die Kopie im Studio steht im Studio-Inhaltsmodul. Öffentlich geprüft wird das erfundene Modul (tests/fixtures/studio-module/), das die
+// Quelle trägt; das Produktmodul prüft „Drift·Produkt“ (nur privat, tests/helfer/nur-privat.js).
+const studioKopie = (opt = FX) => ladeGenerator(opt).V.VD_CODE_LISTEN.iso4217;
 
 test('[ISO 4217·Drift] Quelle, Kern und Studio tragen dieselbe Liste', () => {
   assert.equal(QUELLE.uri, 'urn:iso:std:iso:4217');
@@ -41,6 +44,9 @@ test('[ISO 4217·Drift] Quelle, Kern und Studio tragen dieselbe Liste', () => {
   const kern = ladeKern().V.CODE_LISTEN.iso4217;
   assert.deepEqual(abweichungen(kern, 'Kern'), []);
   assert.deepEqual(abweichungen(studioKopie(), 'Studio'), []);
+});
+test('[ISO 4217·Drift·Produkt] das Studio-Produktmodul trägt dieselbe Liste wie die Quelle', () => {
+  assert.deepEqual(abweichungen(studioKopie({}), 'Studio'), []);   // {}: ohne modulOrdner, also die Produktmodule
 });
 
 test('[ISO 4217·Drift·Rot] eine abweichende Kopie wird erkannt', () => {

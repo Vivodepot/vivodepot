@@ -109,9 +109,12 @@ test('[Link senden·Auszug] der Schalter steht seit L1b an; auszugLinkTeile rufe
   // Dazu die Demo-Station „Link senden“ (_vorfuehrungLinkSendenIps, 05.11.2026: nur in der Vorführung, Beispiel-Adresse, kein Upload).
   // Seit 02.12.2026 gehen die Registry-Formate, ISiK und KBV-PKA über einen Helfer an der Quelle (_herausgabeDreiWege,
   // tests/export-drei-wege-alle-formate.test.js); er ersetzt die zwei Aufrufer _formatExportDownload und flowIsikExport.
-  assert.equal((kern.match(/auszugLinkTeile\(/g) || []).length, 8, 'auszugLinkTeile hat einen Aufrufer mehr als geprüft');
+  // Seit dem Nachtrag 02.12.2026 (K3, Wort der Abstimmung 02.12.2026 „PDF/QR ohne XML“): _formatOhneStandardDatei. Fehlt ein Wert für
+  // die Datei im Standard, bekommt die Person ihre Angaben als PDF und als Link mit QR-Code; der Link trägt die Angaben als JSON
+  // (tests/mit-modul/format-uebergabe.test.js).
+  assert.equal((kern.match(/auszugLinkTeile\(/g) || []).length, 9, 'auszugLinkTeile hat einen Aufrufer mehr als geprüft');
   const ruft = [...kern.matchAll(/(?<!function )auszugLinkTeile\(/g)].map((m) => ([...kern.slice(0, m.index).matchAll(/^(?:async )?function\s+([A-Za-z0-9_]+)\s*\(/gm)].pop() || [])[1]);
-  assert.deepEqual(ruft.sort(), ['_herausgabeDreiWege', '_vorfuehrungLinkSendenIps', 'antwortLinkTeile', 'flowAnlassExport', 'flowGesundheitFhirExport',
+  assert.deepEqual(ruft.sort(), ['_formatOhneStandardDatei', '_herausgabeDreiWege', '_vorfuehrungLinkSendenIps', 'antwortLinkTeile', 'flowAnlassExport', 'flowGesundheitFhirExport',
     'gespraechsblattHerausgeben', 'uebergabeWiderrufHerausgeben'], 'wer auszugLinkTeile ruft');
 });
 

@@ -22,7 +22,7 @@
    nicht irgendwo im ganzen Schema.
    REICHWEITE (A443, 21.08.2026): wie W-1 — dieser Waechter misst den EINGEBAUTEN Katalog. Die
    Regel selbst greift auch am angedockten Feld: die „Nachbarschaft" ist dort das Modul, seine
-   Felder stehen in einer Reihenfolge. Belegt in `tools/andock-regeln-pruefen.js`.
+   Felder stehen in einer Reihenfolge. Belegt in `andock-regeln-pruefen` (intern).
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -112,9 +112,9 @@ if (require.main === module) {
   if (args.includes('--grundlinie-schreiben')) {
     const vorhandene = fs.existsSync(GRUNDLINIE) ? ladeGrundlinie() : [];
     const bekannt = new Map(vorhandene.map((f) => [schluesselFund(f), f]));
-    const ausgabe = funde.map((f) => bekannt.get(schluesselFund(f)) || Object.assign({}, f, {
+    const ausgabe = funde.map((f) => bekannt.get(schluesselFund(f)) || { carrier: f.carrier, id: f.id, ort: f.ort,
       vermerk: 'Entscheidung offen', begruendung: 'automatisch übernommen — noch nicht klassifiziert',
-    }));
+    });
     fs.writeFileSync(GRUNDLINIE, JSON.stringify(ausgabe, null, 2) + '\n');
     console.log('Grundlinie geschrieben:', ausgabe.length, 'Einträge');
   } else if (args.includes('--json')) {

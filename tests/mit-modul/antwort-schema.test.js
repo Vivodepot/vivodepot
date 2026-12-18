@@ -191,6 +191,40 @@ test('[Antwort·Schema·Kennung] der Datensatz im Chiffrat trägt anfrage.kennun
   for (const p of schluesselPfade(inhalt)) GESEHEN.add(p);
 });
 
+test('[Antwort·Schema·Klasse] ein Produkt mit Sprach- und Rechtsraum-Template: textsatz trägt die Regeln samt Währung und validiert', async () => {
+  const pruefe = pruefer();
+  const V = await depot('privat-de');
+  const ds = await antwort(V, alleKennungen(V), MODUL.format);
+  assert.ok(ds.textsatz && ds.textsatz.regeln, 'die Antwort trägt den Textsatz');
+  assert.equal(ds.textsatz.regeln.waehrung, V.textsatzWaehrung(), 'die Währung kommt aus ihrer einen Lesestelle');
+  assert.match(String(ds.textsatz.regeln.waehrung), /^[A-Z]{3}$/, 'privat-de trägt eine Währung');
+  assert.deepEqual(fehler(pruefe, ds), []);
+  for (const p of schluesselPfade(ds)) GESEHEN.add(p);
+});
+
+/* Ein Sprachmodul mit eigener Regel für Anführungszeichen (wie das griechische Sprachmodul): der Kern schreibt
+   sie in den Textsatz der Antwort, das Schema kennt dieselbe geschlossene Liste. Das Modul der aktiven Sprache bekommt hier die Regel
+   dazu, angemeldet über die Registry wie jedes Sprachmodul. */
+test('[Antwort·Schema·Klasse] ein Sprachmodul mit Regel für Anführungszeichen: textsatz trägt sie und validiert', async () => {
+  const pruefe = pruefer();
+  const V = await depot('privat-de');
+  const sprache = V.textsatzSpracheAktiv();
+  const reg = V._TEXTSATZ_MODUL_REGISTRY;
+  assert.ok(sprache && reg[sprache], 'Vorbedingung: privat-de hat ein aktives Sprachmodul');
+  const nach = Object.assign(Object.create(null), reg[sprache]);
+  for (const r of Object.keys(nach)) {
+    const alt = nach[r];
+    const m = Object.create(alt);
+    Object.defineProperty(m, '_regeln', { value: Object.assign({}, alt._regeln, { anfuehrungszeichen: '„…“' }), enumerable: false, configurable: true });
+    nach[r] = m;
+  }
+  V._TEXTSATZ_MODUL_REGISTRY = Object.assign(Object.create(null), reg, { [sprache]: nach });
+  const ds = await antwort(V, alleKennungen(V), MODUL.format);
+  assert.equal(ds.textsatz.regeln.anfuehrungszeichen, '„…“', 'die Regel des Moduls reist mit');
+  assert.deepEqual(fehler(pruefe, ds), []);
+  for (const p of schluesselPfade(ds)) GESEHEN.add(p);
+});
+
 test('[Antwort·Schema·Gleichheit] jeder Schlüssel des Schemas kommt im Kern vor, außer den benannten', () => {
   assert.ok(GESEHEN.size > 0, 'Vorbedingung: die Klassenproben liefen');
   const offen = [...schemaPfade(SCHEMA)].filter((p) => !GESEHEN.has(p) && !unterAusstehend(p));

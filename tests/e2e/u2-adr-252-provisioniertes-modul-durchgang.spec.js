@@ -106,8 +106,8 @@ test('[U2-ADR-252·Abnahme] ein provisioniertes Modul erscheint im frisch angele
   // Die echte Funktion, im echten Browser, mit dem sanktionierten Test-Anker — genau der Weg,
   // den vorDepotKonfigurationAnwenden() für Tests selbst vorsieht (opts.ankerJwk).
   await page.evaluate(
-    ({ buendel, ankerJwk, jetzt, signierstelleKennungen }) => window.__vdOeffentlich.vorDepotKonfigurationAnwenden(buendel, null, { ankerJwk, jetzt, signierstelleKennungen }),
-    { buendel, ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT, signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice() },
+    ({ buendel, ankerJwk, jetzt, signierstelleKennungen, ankerSatz }) => window.__vdOeffentlich.vorDepotKonfigurationAnwenden(buendel, null, { ankerJwk, jetzt, signierstelleKennungen, ankerSatz }),
+    { buendel, ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT, signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice(), ankerSatz: SIGNIERSTELLE_OPTS.ankerSatz },
   );
 
   // Jetzt die ECHTE UI-Weiche: depotAnlegen() über den echten Anlege-Dialog, kein Kurzschluss —
@@ -154,7 +154,7 @@ test('[U2-ADR-252·Abnahme] ein provisioniertes Modul erscheint im frisch angele
   await page.evaluate(async ({ umschlag, pw, opts }) => {
     await window.__vdOeffentlich.depotLaden(JSON.parse(window.__vdOeffentlich.magicStrippen(umschlag).json), pw, opts);   // die Datei beginnt mit der Kennung VIVODEPOT
     window.__vdOeffentlich.renderSidebar();
-  }, { umschlag: dateiText, pw: PW, opts: { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT, signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice() } });
+  }, { umschlag: dateiText, pw: PW, opts: { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT, signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice(), ankerSatz: SIGNIERSTELLE_OPTS.ankerSatz } });
 
   // 3 · Der eigentliche Beweis: nach dem Neuladen+Wiederöffnen ist der provisionierte Bereich
   // immer noch da — nicht nur im ursprünglichen Boot-Moment sichtbar, sondern tatsächlich in

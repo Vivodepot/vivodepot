@@ -4,7 +4,7 @@
 eine Handänderung geht beim nächsten Lauf verloren. Der Architektur-/Migrationsabschnitt unten
 kommt unverändert aus einem Rahmentext, der mit dem Erzeuger gepflegt wird.
 
-Erzeugt aus der veröffentlichten Fassung v1083.
+Erzeugt aus der veröffentlichten Fassung v1094.
 
 ---
 
@@ -84,11 +84,11 @@ Vorlage darin wie in der App.
 
 ## Zahlen
 
-- E2E: 1233 (gezählt, nicht ausgeführt) · Wächter-Register: 165
-- Schema-Version: 109 · SCHALEN_STAND: v1083 · Build-Version: v1.0
-- ADR-Register: 463 Einträge
+- E2E: 1244 (gezählt, nicht ausgeführt) · Wächter-Register: 164
+- Schema-Version: 113 · SCHALEN_STAND: v1094 · Build-Version: v1.0
+- ADR-Register: 384 Einträge
 
-Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-11, Fassung v1083. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
+Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-18, Fassung v1094. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
 
 ---
 
@@ -106,10 +106,10 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-11, Fassung v1083. Diese Zahlen v
 - [`LICENSING.md`](LICENSING.md) — Vivodepot — Lizenzpolitik
 - [`NOTICE.md`](NOTICE.md) — NOTICE — Vivodepot v1.0
 - [`PRINCIPLES.md`](PRINCIPLES.md) — Principles
-- [`QUICKSTART_en.md`](QUICKSTART_en.md) — Quickstart
-- [`QUICKSTART.md`](QUICKSTART.md) — Schnellstart
-- [`README_en.md`](README_en.md) — Vivodepot
-- [`README.md`](README.md) — Vivodepot
+- [`QUICKSTART_de.md`](QUICKSTART_de.md) — Schnellstart mit dem fertigen Produkt
+- [`QUICKSTART.md`](QUICKSTART.md) — Quickstart with the finished product
+- [`README_de.md`](README_de.md) — (kein H1-Titel)
+- [`README.md`](README.md) — (kein H1-Titel)
 - [`SECURITY.md`](SECURITY.md) — Vivodepot · Sicherheit
 - [`SOVEREIGNTY.md`](SOVEREIGNTY.md) — Vivodepot — Souveränität: woran sie im Code hängt
 - [`STANDARDS.md`](STANDARDS.md) — Vivodepot · Standards im Code: Erzeugen und Einlesen
@@ -136,7 +136,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-11, Fassung v1083. Diese Zahlen v
 
 ## Unterordner von `docs/`
 
-- `docs/adr/` — 500 Datei(en), siehe [`docs/adr/README.md`](docs/adr/README.md)
+- `docs/adr/` — 415 Datei(en), siehe [`docs/adr/README.md`](docs/adr/README.md)
 - `docs/angehoerigen-vorlage-modul/` — 1 Datei(en)
 - `docs/bedingungskatalog-modul/` — 1 Datei(en)
 - `docs/bereich-modul/` — 1 Datei(en)
@@ -147,24 +147,26 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-11, Fassung v1083. Diese Zahlen v
 - `docs/e2e-cross/` — 1 Datei(en), siehe [`docs/e2e-cross/README.md`](docs/e2e-cross/README.md)
 - `docs/ereignis-achse-modul/` — 1 Datei(en)
 - `docs/erscheinung-modul/` — 1 Datei(en)
+- `docs/feld-umzug-modul/` — 1 Datei(en)
 - `docs/feldregister/` — 1 Datei(en)
 - `docs/format/` — 43 Datei(en), auch in Unterordnern
 - `docs/format-modul/` — 1 Datei(en)
+- `docs/gegenstelle-modul/` — 1 Datei(en)
 - `docs/grundschutz/` — 1 Datei(en)
 - `docs/institutions-art-modul/` — 1 Datei(en)
 - `docs/lese-app/` — 1 Datei(en), siehe [`docs/lese-app/README.md`](docs/lese-app/README.md)
 - `docs/logik-modul/` — 1 Datei(en)
 - `docs/lokales-modell-modul/` — 1 Datei(en)
 - `docs/modules/` — 18 Datei(en), auch in Unterordnern, siehe [`docs/modules/README.md`](docs/modules/README.md)
+- `docs/pruefmodul/` — 1 Datei(en)
 - `docs/pruefregeln/` — 6 Datei(en)
 - `docs/rechtsraum-modul/` — 2 Datei(en)
-- `docs/release-notes/` — 12 Datei(en)
+- `docs/release-notes/` — 23 Datei(en)
 - `docs/screenshots/` — 3 Datei(en)
-- `docs/security/` — 1 Datei(en)
+- `docs/security/` — 5 Datei(en)
 - `docs/situation-modul/` — 1 Datei(en)
-- `docs/spezifikation/` — 1 Datei(en)
 - `docs/stellensatz-modul/` — 1 Datei(en)
-- `docs/template-generator/` — 9 Datei(en), siehe [`docs/template-generator/README.md`](docs/template-generator/README.md)
+- `docs/template-generator/` — 7 Datei(en), siehe [`docs/template-generator/README.md`](docs/template-generator/README.md)
 - `docs/textsatz-modul/` — 1 Datei(en)
 - `docs/vc-issuer/` — 4 Datei(en), siehe [`docs/vc-issuer/README.md`](docs/vc-issuer/README.md)
 - `docs/wizard-modul/` — 1 Datei(en)

@@ -91,6 +91,7 @@ const NAMENTLICH = Object.freeze([
   'strings:modulWirkungBranding.text',
   'strings:modulWirkungLogikModul.text',
   'strings:modulWirkungErscheinung.text',
+  'strings:modulWirkungGegenstelle.text',   // Austausch-Brücke (U2-ADR-512 Nachtrag)
   'strings:modulWirkungLokalesModell.text',   // KI-Andockpunkt (U2-ADR-516)   // was eine Erweiterung ändert, Teil der Wahl (VD-SEC-009 S5, 16.10.2026)
   // Befund LESE-APP-MODULE-OHNE-WAHL (17.10.2026): die Zeile über nicht angewandte Module, die Kennzeichnung eines neutral gezeigten
   // Bereichs und die Namen der Modularten — ein Modul darf nicht verbergen oder umbenennen, was nicht angewandt wird.
@@ -113,6 +114,7 @@ const NAMENTLICH = Object.freeze([
   'strings:modulArtLogikModul.text',
   'strings:modulArtErscheinung.text',
   'strings:modulArtLokalesModell.text',
+  'strings:modulArtGegenstelle.text',
   'strings:abWerkFassungErsetztTitel.text',
   'strings:abWerkFassungErsetztText.text',
   'strings:klartextBindungTitel.text',
@@ -189,7 +191,12 @@ function main() {
     for (const z of ziele) {
       const text = fs.readFileSync(z.datei, 'utf8');
       const alte = alteSchluesselAus(text, z.t);
-      const weggefallen = alte ? alte.filter((k) => !r.schluessel.includes(k)) : [];
+      /* Ein `dok:`-Text darf die Liste verlassen, wenn der Träger die Regel trägt, die den Wortlaut jedes Ab-Werk-Logikmoduls schützt
+         (12.12.2026: der Pro-Wortlaut steht nicht mehr im öffentlichen Textsatz; geschützt bleibt er über die Saat des Produkts bzw. die
+         Mitschrift der Datei). Ohne die Regel im Träger bleibt jedes Wegfallen ein Befund. */
+      const regel = z.t === TRAEGER.kern ? 'function _istAbWerkDokKennung(' : 'function _istAbWerkDokKennungLesen(';
+      const traegtRegel = text.includes(regel);
+      const weggefallen = alte ? alte.filter((k) => !r.schluessel.includes(k) && !(traegtRegel && k.startsWith(DOKUMENT_NAMENSRAUM))) : [];
       if (weggefallen.length) {
         console.error('schutz-schluessel: ' + weggefallen.length + ' Kennungen fallen in ' + path.basename(z.datei) + ' aus dem Schutz — das ist ein BEFUND, kein Zustand, den man fortschreibt: '
           + weggefallen.join(', ') + '. Erst klären, warum sie verschwinden; wachsen darf die Liste, schrumpfen nur mit benannter Klärung.');

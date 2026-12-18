@@ -1,0 +1,159 @@
+{
+  "modulTyp": "rechtsraum",
+  "rechtsraum": "CH",
+  "moduleVersion": 1,
+  "sprache": "de-CH",
+  "anbieterId": "vivodepot",
+  "regeln": {
+    "waehrung": "CHF",
+    "datumsformat": "TT.MM.JJJJ",
+    "dezimaltrenner": ".",
+    "tausendertrenner": "'"
+  },
+  "typen": {
+    "enduring-power-of-attorney": {
+      "katalogVersion": 1,
+      "wortlaut": null,
+      "bauplan": null,
+      "formvorschriften": {
+        "paragraf": "Testtext 1",
+        "hinweis": "Testtext 2"
+      },
+      "fristenVorrang": null,
+      "zweck": [
+        "Testtext 3",
+        "Testtext 4",
+        "Testtext 5"
+      ],
+      "rechtsgrundlage": {
+        "paragraf": "Testtext 6",
+        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_360"
+      }
+    },
+    "living-will": {
+      "katalogVersion": 1,
+      "wortlaut": null,
+      "bauplan": null,
+      "formvorschriften": {
+        "paragraf": "Testtext 7",
+        "hinweis": "Testtext 8"
+      },
+      "fristenVorrang": null,
+      "zweck": [
+        "Testtext 9"
+      ],
+      "rechtsgrundlage": {
+        "paragraf": "Testtext 10",
+        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_370"
+      }
+    },
+    "spousal-emergency-representation": {
+      "katalogVersion": 1,
+      "wortlaut": null,
+      "bauplan": null,
+      "formvorschriften": {
+        "paragraf": "Testtext 11",
+        "hinweis": "Testtext 12"
+      },
+      "fristenVorrang": null,
+      "zweck": [
+        "Testtext 4",
+        "Testtext 5"
+      ],
+      "rechtsgrundlage": {
+        "paragraf": "Testtext 11",
+        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_374"
+      }
+    },
+    "Testtext 13": {
+      "katalogVersion": 1,
+      "wortlaut": null,
+      "bauplan": null,
+      "formvorschriften": {
+        "paragraf": "Testtext 14",
+        "hinweis": "Testtext 15"
+      },
+      "fristenVorrang": null,
+      "zweck": [
+        "Testtext 9"
+      ],
+      "rechtsgrundlage": {
+        "paragraf": "Testtext 14",
+        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_378"
+      }
+    },
+    "will": {
+      "katalogVersion": 1,
+      "wortlaut": null,
+      "bauplan": null,
+      "formvorschriften": {
+        "paragraf": "Testtext 16",
+        "hinweis": "Testtext 17"
+      },
+      "fristenVorrang": null,
+      "zweck": [
+        "Testtext 18"
+      ],
+      "rechtsgrundlage": {
+        "paragraf": "Testtext 16",
+        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_498"
+      }
+    },
+    "tpl_erbvertrag": {
+      "katalogVersion": 1,
+      "wortlaut": null,
+      "bauplan": null,
+      "formvorschriften": {
+        "paragraf": "Testtext 19",
+        "hinweis": "Testtext 20"
+      },
+      "fristenVorrang": null,
+      "zweck": [
+        "Testtext 18"
+      ],
+      "rechtsgrundlage": {
+        "paragraf": "Testtext 19",
+        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_512"
+      }
+    },
+    "custodianship-declaration": {
+      "katalogVersion": 1,
+      "wortlaut": null,
+      "bauplan": null,
+      "formvorschriften": {
+        "paragraf": "Testtext 21",
+        "hinweis": "Testtext 22"
+      },
+      "fristenVorrang": null,
+      "zweck": [
+        "Testtext 3"
+      ],
+      "rechtsgrundlage": {
+        "paragraf": "Testtext 21",
+        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_401"
+      }
+    }
+  },
+  "felder": {
+    "situation:erbfall.erb_schulden_kenntnis": {
+      "fristRegel": {
+        "dauer": "P3M",
+        "quelle": "Testtext 23"
+      }
+    },
+    "situation:erbfall.erb_sterbeurkunde": {
+      "fristRegel": {
+        "abFeld": "erb_sterbedatum",
+        "dauer": "P2D",
+        "quelle": "Testtext 24"
+      }
+    },
+    "situation:geburt.geburt_kind_kv": {
+      "fristRegel": {
+        "abFeld": "geburt_datum",
+        "dauer": "P3M",
+        "quelle": "Testtext 25"
+      }
+    }
+  }
+}

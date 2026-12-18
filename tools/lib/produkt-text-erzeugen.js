@@ -77,6 +77,15 @@ const AB_WERK_REGIONEN = Object.freeze([
     nativerWert: 'Object.freeze([])',
   },
   {
+    // Format-Module ab Werk (05.12.2026, U2-ADR-530): Module der Art `format`, die das Rezept einschaltet (etwa eine Messreihe eines
+    // Geräte-Exports). Liste: mehrere Module nebeneinander; das Gerüst trägt keines.
+    modulTyp: 'format',
+    kennung: 'AB_WERK_FORMATMODUL_QUELLEN',
+    begin: '/* AB_WERK_FORMATMODUL_QUELLEN:BEGIN */',
+    ende: '/* AB_WERK_FORMATMODUL_QUELLEN:END */',
+    nativerWert: 'Object.freeze([])',
+  },
+  {
     modulTyp: 'bereich',
     kennung: 'AB_WERK_BEREICH_QUELLEN',
     begin: '/* AB_WERK_BEREICH_QUELLEN:BEGIN */',
@@ -149,6 +158,10 @@ const AB_WERK_REGIONEN = Object.freeze([
     begin: '/* AB_WERK_BEREICHE_BEKANNT:BEGIN */',
     ende: '/* AB_WERK_BEREICHE_BEKANNT:END */',
     nativerWert: 'null',
+    // 18.12.2026 (Open Core): auch die Lese-App bekommt die bekannten Bereiche erst beim Bau aus dem Rezept, die Quelle trägt sie nicht.
+    dateien: ['vivodepot.html', 'vivodepot-lesen.html'],
+    // Eine ausgelieferte Lese-App vor dem 18.12.2026 trägt die Bereiche selbst und hat den Platz nicht: dort bleibt sie unverändert.
+    altKernOhnePlatz: true,
   },
   {
     // 20.10.2026 (Fix b zu PRO-AUSSCHNITT-OHNE-BEREICHSDEFINITION): die Bereiche der Berufsmodule in Anzeigeform, in jedes
@@ -158,6 +171,18 @@ const AB_WERK_REGIONEN = Object.freeze([
     begin: '/* AB_WERK_BEREICHE_BENENNEN:BEGIN */',
     ende: '/* AB_WERK_BEREICHE_BENENNEN:END */',
     nativerWert: 'null',
+  },
+  {
+    // Feld-Umzüge (16.12.2026, Kern ohne Inhalte): die Tabelle der Umzüge zwischen Bereichen kommt aus dem Modul des Rezepts
+    // (modulTyp feldUmzuege, je Rezept ein oder zwei Module: das gemeinsame und das der Pro-Bereiche). Kern und Lese-App lesen sie.
+    modulTyp: 'feldUmzuege',
+    kennung: 'AB_WERK_FELD_UMZUEGE',
+    begin: '/* AB_WERK_FELD_UMZUEGE:BEGIN */',
+    ende: '/* AB_WERK_FELD_UMZUEGE:END */',
+    nativerWert: '[]',
+    dateien: ['vivodepot.html', 'vivodepot-lesen.html'],
+    // Ein ausgelieferter Kern vor dem 16.12.2026 trägt die Tabelle selbst und hat den Platz nicht: dort bleibt er unverändert.
+    altKernOhnePlatz: true,
   },
   {
     modulTyp: 'branding',
@@ -345,6 +370,7 @@ function _abWerkModuleAufText(quelle, klassifiziert, dateiname) {
     if (!_regionDateien(region).includes(datei)) continue;
     const treffer = klassifiziert.filter((m) => m.region === region);
     if (!treffer.length) continue;
+    if (region.altKernOhnePlatz && quelle.indexOf(region.begin) < 0 && quelle.indexOf(region.ende) < 0) continue;
     // textsatz/bereichsErsatz sind Aktiv-Konzepte (genau eine Sprache bzw. genau ein Bündel-
     // Ersatz) — Bereich/Logikmodul/Vorlage sind flache Listen, mehrere Quellen dürfen
     // nebeneinander bestehen (s. AB_WERK_RANGFOLGE_TABELLE).
@@ -352,7 +378,7 @@ function _abWerkModuleAufText(quelle, klassifiziert, dateiname) {
       || region.modulTyp === 'situation' || region.modulTyp === 'wizard'
       || region.modulTyp === 'dokumentModul' || region.modulTyp === 'standardVorlage'
       || region.modulTyp === 'angehoerigenVorlage' || region.modulTyp === 'rechtsraum' || region.modulTyp === 'sprachangebot' || region.modulTyp === 'rechtsraumTextsatz'
-      || region.modulTyp === 'pruefmodul';
+      || region.modulTyp === 'pruefmodul' || region.modulTyp === 'format' || region.modulTyp === 'feldUmzuege';
     const wert = istListenTyp ? treffer.map((m) => m.roh) : treffer[0].roh;
     if (!istListenTyp && treffer.length > 1) {
       throw new Error('Mehr als ein ' + region.modulTyp + '-Modul in unsignierteModulDateien — ' + region.kennung + ' trägt genau eines.');
@@ -546,6 +572,25 @@ function _htmlLangAufText(text, module, datei) {
   const ohne = /<html\b/.exec(text);
   if (!ohne) return text;
   return text.slice(0, ohne.index) + '<html lang="' + kennung + '"' + text.slice(ohne.index + ohne[0].length);
+}
+/* Seitenbeschreibung (14.12.2026, Lighthouse „meta-description“): das Produkt trägt `<meta name="description">` mit dem Leitsatz
+   seines Sprachmoduls (`strings:appTagline.text`, derselbe Satz wie auf der Startseite). Der Kern trägt nur die Stelle, ohne Text:
+   `<meta name="description" content="">`. Gefüllt wird allein diese Stelle; ein Kern ohne sie (jede Fassung bis v1.0.1086)
+   bleibt Byte für Byte unverändert, damit der Shop ausgelieferte Fassungen gleich nachbaut (tools/altkern-nachbau-pruefen.js).
+   Ein Rezept ohne Sprachmodul, ohne Leitsatz oder mit einem Platzhalter darin (der erst zur Laufzeit aufgelöst wird) lässt die
+   Stelle leer. Gebacken wie `lang`, im Vergleich ab Werk auf die leere Stelle neutralisiert. */
+const META_BESCHREIBUNG_KENNUNG = 'strings:appTagline.text';
+const META_BESCHREIBUNG_MUSTER = /<meta name="description" content="[^"]*">/;
+function _attributText(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function _metaBeschreibungAufText(text, module, datei) {
+  if (!META_BESCHREIBUNG_MUSTER.test(text)) return text;
+  const saetze = [...new Set((module || [])
+    .filter((m) => m && m.modulTyp === 'textsatz' && m.texte && typeof m.texte[META_BESCHREIBUNG_KENNUNG] === 'string')
+    .map((m) => m.texte[META_BESCHREIBUNG_KENNUNG].trim())
+    .filter((satz) => satz && !/\{[^}]+\}/.test(satz)))];
+  if (saetze.length === 0) return text;
+  if (saetze.length > 1) throw new Error('Mehr als ein Leitsatz für die Seitenbeschreibung von ' + datei + ' — genau ein Sprachmodul trägt ihn.');
+  return text.replace(/<meta name="description" content="[^"]*">/, () => '<meta name="description" content="' + _attributText(saetze[0]) + '">');
 }
 /* ── Erscheinungsbild: die Schutzregeln des Kerns, beim Bauen (U2-ADR-473 Nachtrag, v894, Auflagen B und D) ──────────
    Der Kern prüft ein Erscheinungsbild selbst, im <script id="erscheinungsbild"> (erscheinungsbildPruefen). Hier steht
@@ -741,7 +786,76 @@ function _erscheinungsbildVorBacken(kernText, klassifiziert, datei) {
   }
 }
 
-function produktTextErzeugen(kernText, { modulauswahl, vorDepotKonfigurationInhaltFn, unsignierteModule, serviceWorkerVorhanden, mitEntwicklerleiste, mitTestflaeche }) {
+/* DIE ZUTATENLISTE (Spezifikation 9.8 bis 9.11, Entscheidung „Fassungs-Spur“ vom 21.09.2026, Gegenlesung Krypto 09.12.2026). Der Aufrufer
+   gibt sie aus dem signierten Rezept mit: { geruest: { stand: kernStand, pruefsumme: kernPruefsumme }, zutaten: [ { art, pfad, pruefsumme } ] }.
+   Hier wird sie nur auf ihre Form geprüft und in die Region AB_WERK_ZUTATENLISTE gesetzt; Prüfsummen rechnet dieser Abschnitt nicht (kein
+   Krypto im Worker-Abschnitt), sie stehen schon im Rezept und der Aufrufer hat jede Zutat dagegen gehalten. Feste Muster, weil die Region
+   per JSON.stringify ohne Maskierung im Kern-Skript steht: ein `</script>` in einem Pfad bräche aus. Genau die genannten Felder, damit keine
+   Vertriebs-, Bestell- oder Preisangabe hineinkommt (Spezifikation 9.9). Dieselbe Prüfung liest der Kern (zutatenlisteGeprueft in
+   vivodepot.html); tests/zutatenliste-im-depot.test.js hält beide gleich. Ein Kern ohne die Region (ein Stand vor ihr) bleibt unberührt. */
+const ZUTATENLISTE_REGION = Object.freeze({
+  kennung: 'AB_WERK_ZUTATENLISTE',
+  begin: '/* AB_WERK_ZUTATENLISTE:BEGIN */',
+  ende: '/* AB_WERK_ZUTATENLISTE:END */',
+});
+const ZUTATEN_ARTEN = Object.freeze(AB_WERK_REGIONEN.map((r) => r.modulTyp).concat(['rechtsraumBauplan']));
+
+function zutatenlisteFormFehler(liste) {
+  const objekt = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+  const genau = (o, schluessel) => objekt(o) && Object.keys(o).length === schluessel.length && schluessel.every((k) => Object.prototype.hasOwnProperty.call(o, k));
+  const text = (w, muster) => typeof w === 'string' && w.length <= 256 && muster.test(w);
+  const HEX = /^[0-9a-f]{64}$/;
+  if (!genau(liste, ['geruest', 'zutaten'])) return ['genau die Felder geruest und zutaten'];
+  const fehler = [];
+  const g = liste.geruest;
+  if (!genau(g, ['stand', 'pruefsumme'])) fehler.push('geruest: genau die Felder stand und pruefsumme');
+  else {
+    if (!text(g.stand, /^kern\/v[0-9]+\.html$/)) fehler.push('geruest.stand nicht in der Form kern/vNNN.html');
+    if (!text(g.pruefsumme, HEX)) fehler.push('geruest.pruefsumme nicht 64 Hex-Zeichen');
+  }
+  if (!Array.isArray(liste.zutaten) || liste.zutaten.length > 500) return fehler.concat(['zutaten keine Liste mit höchstens 500 Einträgen']);
+  liste.zutaten.forEach((z, i) => {
+    if (!genau(z, ['art', 'pfad', 'pruefsumme'])) { fehler.push('zutaten[' + i + ']: genau die Felder art, pfad und pruefsumme'); return; }
+    if (typeof z.art !== 'string' || !ZUTATEN_ARTEN.includes(z.art)) fehler.push('zutaten[' + i + '].art kein bekannter modulTyp');
+    if (!text(z.pfad, /^[A-Za-z0-9._\/-]+$/)) fehler.push('zutaten[' + i + '].pfad mit anderen Zeichen als A-Z a-z 0-9 . _ / -');
+    if (!text(z.pruefsumme, HEX)) fehler.push('zutaten[' + i + '].pruefsumme nicht 64 Hex-Zeichen');
+  });
+  return fehler;
+}
+
+// Die Liste aus dem Rezept, für jeden Bauweg gleich (Gateway und Auslieferungsweg): `zutaten` sind die Zutaten
+// des Rezepts mit pfad und pruefsumme, `module` die daraus gelesenen Module in derselben Reihenfolge; die Art ist der modulTyp des Moduls.
+function zutatenlisteAusRezept(rezept, zutaten, module) {
+  if (zutaten.length !== module.length) throw new Error('Zutatenliste: ' + zutaten.length + ' Zutaten, aber ' + module.length + ' Module.');
+  return {
+    geruest: { stand: rezept.kernStand, pruefsumme: rezept.kernPruefsumme },
+    zutaten: zutaten.map((z, i) => ({ art: module[i].roh && module[i].roh.modulTyp, pfad: z.pfad, pruefsumme: z.pruefsumme })),
+  };
+}
+
+// Die Liste muss beschreiben, was eingebacken wird: je Modul genau eine Zutat mit seinem Dateinamen und seinem modulTyp.
+function _zutatenlisteAufText(quelle, liste, module, datei) {
+  if (liste === undefined || liste === null) return quelle;
+  const fehler = zutatenlisteFormFehler(liste);
+  if (fehler.length) throw new Error('Zutatenliste mit falscher Form, nicht gebaut:\n  ' + fehler.join('\n  '));
+  const offen = liste.zutaten.map((z) => ({ art: z.art, name: z.pfad.split('/').pop() }));
+  for (const m of module) {
+    const i = offen.findIndex((z) => z.name === m.basisname && z.art === (m.roh && m.roh.modulTyp));
+    if (i < 0) throw new Error('Zutatenliste nennt das Modul ' + m.basisname + ' (' + (m.roh && m.roh.modulTyp) + ') nicht, nicht gebaut.');
+    offen.splice(i, 1);
+  }
+  if (offen.length) throw new Error('Zutatenliste nennt Zutaten, die nicht eingebacken werden: ' + offen.map((z) => z.name).join(', ') + ', nicht gebaut.');
+  if (quelle.indexOf(ZUTATENLISTE_REGION.begin) < 0) return quelle;
+  const sauber = {
+    geruest: { stand: liste.geruest.stand, pruefsumme: liste.geruest.pruefsumme },
+    // In fester Reihenfolge (Pfad, dann Art), damit jeder Bauweg dieselben Bytes backt, gleich in welcher Folge er die Module liest.
+    zutaten: liste.zutaten.map((z) => ({ art: z.art, pfad: z.pfad, pruefsumme: z.pruefsumme }))
+      .sort((a, b) => (a.pfad < b.pfad ? -1 : a.pfad > b.pfad ? 1 : a.art < b.art ? -1 : a.art > b.art ? 1 : 0)),
+  };
+  return _regionNutzlastSetzen(quelle, ZUTATENLISTE_REGION, sauber, datei);
+}
+
+function produktTextErzeugen(kernText, { modulauswahl, vorDepotKonfigurationInhaltFn, unsignierteModule, serviceWorkerVorhanden, mitEntwicklerleiste, mitTestflaeche, zutatenliste }) {
   const datei = 'vivodepot.html';
   kernText = mitEntwicklerleiste === true ? kernText : _entwicklerleisteSchneiden(kernText, datei);
   kernText = mitTestflaeche === true ? kernText : _kernTestflaecheSchneiden(kernText, datei);
@@ -755,8 +869,10 @@ function produktTextErzeugen(kernText, { modulauswahl, vorDepotKonfigurationInha
   const bauplan = _rechtsraumBauplanEinsetzen(unsignierteModule || []);
   const klassifiziert = bauplan.module.map((m) => _unsigniertesModulKlassifizieren(m.roh, m.basisname));
   _erscheinungsbildVorBacken(nachServiceWorker, klassifiziert, datei);
-  const { quelle, ergebnis } = _abWerkModuleAufText(nachServiceWorker, klassifiziert, datei);
-  return { text: _htmlLangAufText(quelle, bauplan.module.map((m) => m.roh), datei), module: ergebnis.module.concat(bauplan.ergaenzungen), bauplanOffen: bauplan.bauplanOffen };
+  const { quelle: nachModulen, ergebnis } = _abWerkModuleAufText(nachServiceWorker, klassifiziert, datei);
+  const quelle = _zutatenlisteAufText(nachModulen, zutatenliste, unsignierteModule || [], datei);
+  const roheModule = bauplan.module.map((m) => m.roh);
+  return { text: _metaBeschreibungAufText(_htmlLangAufText(quelle, roheModule, datei), roheModule, datei), module: ergebnis.module.concat(bauplan.ergaenzungen), bauplanOffen: bauplan.bauplanOffen };
 }
 
 /* Lese-App je Rezept (04.12.2026): dieselben Module, nur in die Plätze, die auch in der Lese-App stehen (AB_WERK_REGIONEN, dateien).
@@ -834,6 +950,9 @@ function erscheinungsbildSchriftenVorBacken(kernText, unsignierteModule, datei =
     const cmap = t && sp._ebTtfCmap(t, b);
     if (!cmap) continue;
     const inter = s.familie === 'Inter';
+    // Eine Ergänzungsschrift (K10a, 17.12.2026: `ergaenzung: true`) setzt im Kern nur die Läufe, die die gewählte Schrift nicht
+    // trägt; sie braucht keine Latein-Grunddeckung. Format und fsType prüft _ebSchriftenPruefen wie bei jeder Schrift.
+    if (!inter && s.ergaenzung === true) continue;
     const fehlt = (inter ? pdfPflichtMenge(R) : PDF_PROFIL_LATEIN).filter((cp) => !cmap.has(cp));
     if (fehlt.length) funde.push(s.familie + ' ' + s.gewicht + ': ' + (inter ? 'pdf-deckung' : 'pdf-latein-deckung') + ' (' + fehlt.length + ' Zeichen, z. B. U+' + fehlt[0].toString(16).toUpperCase().padStart(4, '0') + ')');
   }
@@ -845,7 +964,7 @@ module.exports = {
   _unsigniertesModulKlassifizieren, _abWerkModuleAufText, _rechtsraumBauplanEinsetzen,
   VOR_DEPOT_MARKER_BEGIN, VOR_DEPOT_MARKER_ENDE, _vorDepotKonfigurationSpanne, _vorDepotKonfigurationAufText,
   SERVICE_WORKER_MARKER_BEGIN, SERVICE_WORKER_MARKER_ENDE, _serviceWorkerVorhandenSpanne, _serviceWorkerVorhandenAufText,
-  produktTextErzeugen, leseTextErzeugen, _regionDateien, ENTWICKLERLEISTE_MARKEN, _entwicklerleisteSchneiden,
+  produktTextErzeugen, leseTextErzeugen, META_BESCHREIBUNG_KENNUNG, _metaBeschreibungAufText, _regionDateien, ZUTATENLISTE_REGION, ZUTATEN_ARTEN, zutatenlisteFormFehler, zutatenlisteAusRezept, _zutatenlisteAufText, ENTWICKLERLEISTE_MARKEN, _entwicklerleisteSchneiden,
   KERN_TESTFLAECHE_MARKEN, _kernTestflaecheSchneiden, testflaecheImErzeugnis, testflaecheVerweigern, TESTFASSUNG_VERMERK, VOR_DEPOT_NACHLADEN_MARKEN, VOR_DEPOT_EINGEBACKEN, _vorDepotNachladenSchneiden,
   HERKUNFTSORT_BLOCK_ANFANG, HERKUNFTSORT_BLOCK_ENDE, herkunftsortBlockFinden, herkunftsortAngabenLesen, herkunftsortRezeptPruefen,
   erscheinungsbildRegelnLesen, _erscheinungsbildPruefen, _erscheinungsbildVorBacken, _ebStilPruefen, _ebLayoutPruefen, erscheinungsbildSchriftenVorBacken, pdfPflichtMenge, PDF_PROFIL_LATEIN,

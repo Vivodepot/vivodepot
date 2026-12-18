@@ -31,7 +31,7 @@ Zweiter Anlass: Die Zusammenfassung eines Listeneintrags zeigte in Notfallblatt,
 
 - Die Eingabe-Beschriftung spricht zur Person vor dem Formular, die Ausgabe-Beschriftung zu der Person, die das Blatt liest. Beides in einem Feld zu halten zwingt zu einem Kompromiss, der an einer Stelle falsch ist („Name im Depot: Julia Reindl“ im Dokument oder ein nacktes „Name“ im Formular).
 - Eine zweite Textart statt einer Sonderbehandlung im Kern: Der Wortlaut bleibt im Textsatz und damit austauschbar (Gerüst ohne feste Texte). Ohne gesetzten `ausgabeLabel` ändert sich nichts; heute ändert sich die Ausgabe durch die Textart allein nicht (Commit 2bedde144).
-- Kern und Lese-App zeigen dieselben Angaben, aber nicht mit demselben Verfahren (U2-ADR-100 §6, `docs/adr/vivodepot-U2-ADR-100-vorsorge-umbau-2026-07-24.md:112-126`). Darum darf die kuratierte Kurzzeile im Kern kürzer bleiben als die Zeile der Lese-App.
+- Kern und Lese-App zeigen dieselben Angaben, aber nicht mit demselben Verfahren (U2-ADR-100 §6, `vivodepot-U2-ADR-100-vorsorge-umbau-2026-07-24` (intern)). Darum darf die kuratierte Kurzzeile im Kern kürzer bleiben als die Zeile der Lese-App.
 - Eine Wertzeile ohne Beschriftung ist in einem Dokument, das ein Dritter liest, mehrdeutig („Beispielbank · Frau Muster“ sagt nicht, was Institut und was Vollmacht-Inhaber ist).
 
 ## Was diese Entscheidung nicht leistet

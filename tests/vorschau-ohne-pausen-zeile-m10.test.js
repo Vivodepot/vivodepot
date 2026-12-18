@@ -30,7 +30,7 @@ test('[M10] Vorschau: keine Bereichsseite und keine Situation sagt „speichert 
   assert.deepEqual(zeilenJeSeite(V, document), []);
 });
 
-// Seit dem Zielbild 05 (keine Fußzeile, tests/feldgruppen-ruhezustand.test.js) steht die Zeile unter keiner Bereichsseite mehr, nur noch
+// Seit dem Zielbild 05 (keine Fußzeile, feldgruppen-ruhezustand (intern)) steht die Zeile unter keiner Bereichsseite mehr, nur noch
 // unter einem Situationsblatt; im echten Depot liefert der Helfer sie weiter.
 test('[M10] echtes Depot: der Helfer liefert die Zeile, keine Bereichsseite trägt sie', async () => {
   const { V, document } = ladeKern();

@@ -32,7 +32,7 @@ test('K7: Daten einlesen → Bereich wählen → Zurück → wieder hinein, ohne
 
   // Hinein: einen Bereich wählen — der Format-Chooser öffnet, "Automatisch erkennen" steht zuerst.
   await page.click('[data-iz-sektor="identity"]');
-  await expect(page.locator('#modal-titel')).toHaveText(/Daten einlesen/);
+  await expect(page.locator('#modal-titel')).toHaveText(/Daten importieren/);
   const ersterKnopf = page.locator('.herausgeben-chooser button').first();
   await expect(ersterKnopf).toHaveAttribute('data-i-auto', 'identity');
 
@@ -43,7 +43,7 @@ test('K7: Daten einlesen → Bereich wählen → Zurück → wieder hinein, ohne
 
   // Wieder hinein: derselbe Bereich lässt sich erneut öffnen — kein toter Zustand nach dem Zurück.
   await page.click('[data-iz-sektor="identity"]');
-  await expect(page.locator('#modal-titel')).toHaveText(/Daten einlesen/);
+  await expect(page.locator('#modal-titel')).toHaveText(/Daten importieren/);
   await expect(page.locator('[data-i-auto="identity"]')).toBeVisible();
 
   // Schließen bleibt der schnelle Ausweg (zweitAktion ergänzt, ersetzt nicht) — über das Kreuz, kein Fußknopf daneben.

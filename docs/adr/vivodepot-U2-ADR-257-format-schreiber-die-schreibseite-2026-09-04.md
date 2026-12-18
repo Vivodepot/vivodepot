@@ -212,3 +212,22 @@ Formel (OWASP „CSV Injection“). `-5` bleibt, wie es ist.
 **Prüfung:** `tests/csv-schreiber.test.js` (Konvention, Rundlauf mit dem eigenen Leser, Formelschutz, Abweisungen);
 `tests/u2-adr-257-format-schreiber.test.js` Gruppe E (jede Leseform hat einen Schreiber oder eine benannte Lücke);
 `tests/mit-modul/modul-schema-format.test.js` (Schema und Kern im Gleichlauf).
+
+## Nachtrag 09.12.2026 — `sd-jwt@1` hat seinen Schreiber
+
+Die Lücke war: Die kompakte Form braucht je Offenlegung einen SHA-256-Digest, und der ist in WebCrypto asynchron; die
+Schreib-Schnittstelle ist synchron. Entschieden ist der Weg, den die eingebauten Credential-Exporte schon gehen:
+- Der Schreiber `sd-jwt@1` baut synchron das Credential-Objekt `{ vct, claims }`, dieselbe Form, die der Leser `sd-jwt@1` liefert.
+- Er trägt `kompakt: true`. Der Kanal reicht das weiter, und beim Speichern schreibt `formatAusgabeErzeugen` die kompakte, selbst
+  signierte Form (U2-ADR-457). Die Zusicherung „ein Schreiber liefert Text“ gilt für jeden Schreiber ohne `kompakt`.
+- `vct` nennt das Modul, Pflicht für diesen Schreiber und an jedem anderen abgewiesen. Ein fremder `vct` unterliegt derselben
+  Bedingung wie ein fremder `namensraum` (U2-ADR-465 Nr. 7): ab Werk oder mit verifizierter Signatur.
+- Eine Liste geht als EIN Claim hinaus, ohne Offenlegung je Element. Der Einlese-Weg lehnt verschachtelte Offenlegungen ab
+  (`sdJwtOffenlegungenGebunden`), und was hinausgeht, muss wieder hereinkommen.
+- Abgewiesen beim Andocken: Umschlag, Anhang, Fragen, leere Felder, Vertreterin und ein Claim-Name, den die Nutzlast selbst trägt,
+  den RFC 9901 oder draft-ietf-oauth-sd-jwt-vc vorbehalten (dazu `vct#integrity`, `aud`, `jti`); `_sd` und `...` in keinem Pfadteil; ein Ziel ist Text, keine Stufenliste.
+
+`_FORMAT_SCHREIBER_LUECKEN` trägt jetzt nur `vcard-erste@1`.
+
+**Prüfung:** `tests/format-schreiber-sd-jwt.test.js`; `tests/u2-adr-257-format-schreiber.test.js` Gruppe B und E;
+`tests/mit-modul/modul-schema-format.test.js`.

@@ -93,4 +93,28 @@ diese ADR bleibt dabei: kein Stufe-C-Löschmechanismus.
 
 ---
 
-*Vivodepot GmbH · 23.08.2026, Nachtrag 27.08.2026*
+## Nachtrag (14.12.2026) — Stufe C: eine Erweiterung entfernen, die Angaben bleiben
+
+**Anlass.** Fremde Module werden über den Laden verkauft und lassen sich 30 Tage zurückgeben. Dafür muss eine Erweiterung
+aus dem Depot gehen können. Entschieden am 14.12.2026 nach dem Maßstab Person, im Rahmen der Entscheidungen vom 23.08. und
+27.08.2026: Die Erweiterung geht mit ihren Bereichen, Texten und Regeln. Was die Person eingetragen hat, wird nie gelöscht und
+bleibt mit Herkunft stehen. Die Löschung, die der Nachtrag vom 27.08. ausschließt, gibt es damit weiterhin nicht.
+
+**Gebaut (erster Teil: die Person entfernt selbst).**
+- `erweiterungEntfernen(typ, kennung, anlass)` nimmt die Module mit dieser Kennung aus ihrem Fach. Ab Werk Eingebautes bleibt.
+- Für einen Bereich trägt der bestehende Rettungsweg (`_bereicheVerwaisteRetten`, U2-ADR-187): Die Werte wandern
+  nach `bereicheVerwaist`, die Identität nach `bereicheVerwaistIdentitaet`. Weil die Feldnamen im Modul standen, hält die
+  Identität zusätzlich die Feldnamen, die Herausgeberin aus der Ladeprüfung, das Datum und den Anlass fest.
+- `bereicheVerwaisteAlle()` liefert diese Angaben. Die Einstellungen zeigen sie im Abschnitt der Erweiterungen, mit Feldname,
+  Wert und Herkunft, an derselben Stelle, an der die Erweiterungen stehen. Damit hat U2-ADR-187 seine erste Anzeige.
+- Liest die Person die Erweiterung erneut ein, wandern die Werte zurück (ZURÜCK-Weg der Rettung, vorhandene Werte gewinnen).
+- Löschen kann die Person die Angaben nur selbst, über die Rückfrage (`verwaisteAngabenLoeschen`). Nichts ist vorausgewählt.
+
+**Zweiter Teil, getrennt gebaut:** Beim Öffnen wird eine eingebettete Rückgabeliste angewandt, wie die Widerrufsliste,
+ohne Netzabruf. Gelistet wird eine Kennung je Kauf, nie das Modul selbst: Ein gekauftes Bündel ist für alle Käuferinnen gleich.
+
+**Beleg:** `tests/ruecknahme-stufe-c.test.js`.
+
+---
+
+*Vivodepot GmbH · 23.08.2026, Nachtrag 27.08.2026, Nachtrag 14.12.2026*

@@ -21,8 +21,8 @@ Zusage stillschweigend zu brechen, liest hier weiter.
 
 ## 1 · Die Daten verlassen das Gerät nicht
 
-**Der Mechanismus.** Vivodepot ist eine einzelne HTML-Datei. Sie hat keinen Server, keinen
-Account, keine Anmeldung. Die Anwendung selbst sendet keine Daten an einen Server.
+**Der Mechanismus.** Vivodepot ist eine einzelne HTML-Datei. Die Angaben liegen
+in einer verschlüsselten Depot-Datei bei der Person selbst. Die Anwendung selbst sendet keine Daten an einen Server.
 
 **Was es hält:**
 

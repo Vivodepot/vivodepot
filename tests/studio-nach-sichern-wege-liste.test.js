@@ -75,7 +75,7 @@ test('[Wege · Liste 2] vorlageSichern übergibt die Datei und das PDF zum erneu
   const f = funktion('vorlageSichern');
   assert.match(f, /dateiSpeichern\(\);/, 'die Datei geht beim Sichern nicht mehr hinaus');
   assert.match(f, /pdfSpeichern: r\.pdf \? \(\) => blobDownload\(r\.dateiname, r\.bytes, 'application\/pdf'\)/);
-  assert.match(funktion('studioStandardUndPdfAusgeben'), /return \{ pdf: true, bytes, dateiname \};/);
+  assert.match(funktion('studioStandardUndPdfAusgeben'), /return \{ pdf: true, bytes, dateiname(, fhir)? \};/);
 });
 
 test('[Wege · Liste 3] nach dem Sichern kein Hinweis über der Seite; der Text bleibt in der Statuszeile', () => {

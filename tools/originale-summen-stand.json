@@ -1,17 +1,17 @@
 {
  "_zweck": "Summen der Zusicherungssätze je Anwendung und Sprache. Eine Änderung entwertet die Bescheinigungen der Prüfstellen für diese Anwendung und Sprache, bis neu gerechnet ist. Schreibt nur tools/originale-summen-beleg.js --schreiben.",
  "kern": {
-  "de": "255ec5fbeb66d674be8e13e36ba3839158ab5f1fecd877bf87a3ce19ddaa1f5f",
-  "en": "816f88c8ac84268a23a7d22d2e8a5f17ff4de1e6e3d173081da708531b73ab02"
+  "de": "716bc823a05adf879ed8bafc506c37b6d62307e2c10057eb6ade480a81ee383b",
+  "en": "cbd2dc8abaa1b03d1e0355fbbd3b7b31198cc0ea4f1b24deb3faf92e72de5ed9"
  },
  "lesen": {
-  "de": "57de01977509b359d152860e73f324f042c22482f885ce0a28aac95cb459368c",
-  "en": "81b92a95435597d6d71485835ccb27f118bae4f3872e6ecf48b4b0e1b928d556"
+  "de": "9a860d2ff3f3952dcfb922d04dfe9bed95b4e42fcfd0c7610d1b751e6c5cb59d",
+  "en": "e5e3059518e9221002e3a3d789bb42ef35d0072f3be1bd3913dc578f6c49194f"
  },
  "werte": [
-  "kern.de:255ec5fbeb66d674be8e13e36ba3839158ab5f1fecd877bf87a3ce19ddaa1f5f",
-  "kern.en:816f88c8ac84268a23a7d22d2e8a5f17ff4de1e6e3d173081da708531b73ab02",
-  "lesen.de:57de01977509b359d152860e73f324f042c22482f885ce0a28aac95cb459368c",
-  "lesen.en:81b92a95435597d6d71485835ccb27f118bae4f3872e6ecf48b4b0e1b928d556"
+  "kern.de:716bc823a05adf879ed8bafc506c37b6d62307e2c10057eb6ade480a81ee383b",
+  "kern.en:cbd2dc8abaa1b03d1e0355fbbd3b7b31198cc0ea4f1b24deb3faf92e72de5ed9",
+  "lesen.de:9a860d2ff3f3952dcfb922d04dfe9bed95b4e42fcfd0c7610d1b751e6c5cb59d",
+  "lesen.en:e5e3059518e9221002e3a3d789bb42ef35d0072f3be1bd3913dc578f6c49194f"
  ]
 }

@@ -52,7 +52,7 @@ anderes U2-ADR · **gegenstandslos** (der Gegenstand existiert nicht mehr) · **
 nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle wird erzeugt
 (`tools/adr-readme-erzeugen.js`), nicht von Hand gepflegt.
 
-**Stand:** 499 Dateien — 441 × gilt · 37 × ungeprüft · 3 × überholt · 2 × überholt (19.09.2026) · 1 × teilweise überholt durch U2-ADR-101 · 1 × teilweise überholt durch U2-ADR-190 · 1 × teilweise überholt durch U2-ADR-136 · 1 × teilweise überholt durch U2-ADR-100 · 1 × überholt durch U2-ADR-050 (E3) · 1 × überholt durch U2-ADR-056 (Einlesen bereich-neutral) · 1 × teilweise überholt durch U2-ADR-059 · 1 × teilweise überholt durch U2-ADR-156 (nur der Mechanismus) · 1 × überholt durch U2-ADR-089 · 1 × teilweise überholt durch U2-ADR-100 (nur Organspende) · 1 × gegenstandslos · 1 × teilweise überholt durch U2-ADR-100 (§3 Gates entfallen) · 1 × gilt (Block 1) · 1 × teilweise überholt durch U2-ADR-184 · 1 × überholt durch U2-ADR-311 · 1 × teilweise überholt.
+**Stand:** 414 Dateien — 369 × gilt · 31 × ungeprüft · 2 × überholt · 2 × überholt (19.09.2026) · 1 × teilweise überholt durch U2-ADR-190 · 1 × teilweise überholt durch U2-ADR-136 · 1 × überholt durch U2-ADR-056 (Einlesen bereich-neutral) · 1 × teilweise überholt durch U2-ADR-059 · 1 × teilweise überholt durch U2-ADR-156 (nur der Mechanismus) · 1 × gegenstandslos · 1 × teilweise überholt durch U2-ADR-100 (§3 Gates entfallen) · 1 × teilweise überholt durch U2-ADR-184 · 1 × überholt durch U2-ADR-311 · 1 × teilweise überholt.
 
 | Nummer | Titel | Status | Datum |
 | --- | --- | --- | --- |
@@ -63,23 +63,17 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-005 | Urheberschaft pro Eintrag (Vollmachts-Kette) | gilt | 2026-05-29 |
 | U2-ADR-005-Nachtrag | Neben einer eingelesenen, geprüften Angabe steht die Stelle, die sie bestätigt hat | gilt | 2026-10-21 |
 | U2-ADR-006 | Andock-Architektur — Übergabe rein und raus | gilt | 2026-05-29 |
-| U2-ADR-007 | Gesundheits-Sektor — schlank, FHIR über Template | gilt | 2026-05-29 |
 | U2-ADR-008 | Propagation — einmal eintragen, überall auswählen | gilt | 2026-05-29 |
 | U2-ADR-009 | Template-Architektur — Module, die sich nicht wie Module anfühlen | gilt | 2026-05-29 |
-| U2-ADR-010 | Feld-Architektur der generischen Maschine — drei Ebenen, zwei Schichten, codierte Listen, getrennte Render-Schicht | gilt | 2026-05-30 |
 | U2-ADR-011 | Auto-Save beim Bereichs-Wechsel — die Pausen-Phrase trägt eine Mechanik | gilt | 2026-05-30 |
-| U2-ADR-012 | Situationsblatt-Architektur — eine Wahrheit für Anlässe, generische `sensibel`-Property | teilweise überholt durch U2-ADR-101 | 2026-05-30 |
 | U2-ADR-013 | Dokumenten-Mappe — Dateien im Depot, krypto-agnostisch auf der bestehenden Surface | gilt | 2026-05-30 |
 | U2-ADR-014 | Was ist ein Dokument? — Die Dokument-Ebene über Feldern und Dateien | gilt | 2026-06-03 |
 | U2-ADR-015 | Interner verschlüsselter Arbeitsstand (Zwei-Ebenen-Persistenz, IndexedDB-Senke) | teilweise überholt durch U2-ADR-190 | 2026-06-12 |
 | U2-ADR-016 | kryptoVersion-3-Sprung: Schlüsseltrennung + Legacy-Ausbau | gilt | 2026-06-12 |
 | U2-ADR-017 | Identitäts-Name speist Akteur-/Provenienz-Name | gilt | 2026-06-15 |
-| U2-ADR-018 | Pflegegrad gehört in Sozialversicherung, nicht in Gesundheit | gilt | 2026-06-18 |
-| U2-ADR-019 | Pflegedienst & Pflegegeld nach Sozialversicherung — Auflösung der Sektion pflegegrad-sek | gilt | 2026-06-18 |
 | U2-ADR-020 | Rename `vivodepot-clean-slate-kern.html` → `vivodepot.html`; Auflösung der Pages-Drift (Weg 1) | gilt | 2026-06-18 |
 | U2-ADR-021 | Rolle am Bezug, nicht an der Person — rollenloses Personen-Register | gilt | 2026-06-18 |
 | U2-ADR-022 | Personen-Vereinheitlichung — ein Topf (das Register) + Kinder als Person (C2) | gilt | 2026-06-19 |
-| U2-ADR-023 | Rechenbare Datums-Felder + abgeleitete Minderjährigkeit + Kinder-Liste vereinheitlicht | gilt | 2026-06-19 |
 | U2-ADR-024 | Export-Auswahl als Opt-in (datensparsam) + Sub-Depot-Akzent-Vererbung an der Wurzel + Auslieferungs-Fix | gilt | 2026-06-19 |
 | U2-ADR-025 | Haftungshinweis „Werkzeug, kein Berater" — Fußzeile + Dokument-Fuß (Erst-Eintritt verworfen) | gilt | 2026-06-19 |
 | U2-ADR-026 | Sicherheit Block A — Stufe-1-Klartext-Cache (offener Zielkonflikt) + Schlüssel-Extrahierbarkeit bestätigt | gilt | 2026-06-19 |
@@ -89,16 +83,12 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-030 | Sozialversicherungs-Sektor — unsignierter SD-JWT-VC-Selbstauskunft-Export (Variante A) | gilt | 2026-06-21 |
 | U2-ADR-031 | Persistenz-Ehrlichkeit — Status ≠ Aktion, „gesichert" nur für die Datei | gilt | 2026-06-21 |
 | U2-ADR-032 | Begriffe — Dokument, Wizard, Modul, Credential trennen | teilweise überholt durch U2-ADR-136 | 2026-06-22 |
-| U2-ADR-033 | Basis-Vorlagen — Umfang, Haltung, Grenzen | teilweise überholt durch U2-ADR-100 | 2026-06-22 |
 | U2-ADR-034 | Wiedereintritts-Akteur — beim Entsperren gilt der Inhaber als 'selbst' | gilt | 2026-06-22 |
 | U2-ADR-035 | Setup-first — Passwort (Akteur) vor dem ersten Eintrag | gilt | 2026-06-23 |
-| U2-ADR-036 | Kind-Verhältnisse — Sorgerecht pro Kind (entdoppelt), Kind-Beziehung-Enum, Selbstauskunft-Invariante | gilt | 2026-06-23 |
-| U2-ADR-037 | Gemeinsames selbst-beschreibendes Feld-Modell über die vier Komponenten | gilt | 2026-06-24 |
 | U2-ADR-038 | CRL/Widerruf: ablaufbasiertes Vertrauen (Option C) | gilt | 2026-06-24 |
 | U2-ADR-039 | Trust-1B Schritt 3: Anbieter-Template-Signatur Pflicht (Ende der additiven Toleranz) | gilt | 2026-06-27 |
 | U2-ADR-040 | Basistemplate-Treuhand-Signatur (Option A, geteilter Pfad, tolerant-dann-scharf) | gilt | 2026-06-29 |
 | U2-ADR-041 | Bereich „Persönliches" steht immer zuletzt in `SEKTOREN` | gilt | 2026-06-30 |
-| U2-ADR-042 | FHIR-Lab-Modul — Laborbericht nach HL7 Europe Laboratory Report; Validator-Anker umgestellt | überholt durch U2-ADR-050 (E3) | 2026-07-01 |
 | U2-ADR-043 | Datei-Magic-Bytes — Format-Kennung + Version am Anfang der .vivodepot-Datei (Bau, Option A) | gilt | 2026-07-02 |
 | U2-ADR-044 | SHL / xShare: nicht in v1 — Website-Aussage korrigiert | überholt | 2026-07-03 |
 | U2-ADR-045 | Autoritative Original-Ablage: extern ausgestellte FHIR-Dokumente verbatim (Datenklasse) | gilt | 2026-07-04 |
@@ -106,9 +96,7 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-047 | SHL-Provider (Offline-Teil): JWE-Erzeugung + shlink:/-Payload aus dem autoritativen Original | gilt | 2026-07-04 |
 | U2-ADR-048 | eu-hdr (Entlassbrief) auf dem autoritativen Passthrough; Erkenner ehrlich benannt | gilt | 2026-07-04 |
 | U2-ADR-049 | IPS (Patientenkurzakte) auf dem autoritativen Verbatim-Passthrough | gilt | 2026-07-04 |
-| U2-ADR-050 | Feldmodell-Regel angewandt: E1–E3 (BMI-Hint, Stub-Code-Slots, Laborwerte-Abwicklung) + Verwaisungs-Regel, Schema 25 | gilt | 2026-07-04 |
 | U2-ADR-051 | Code-Listen reisen im Template-Vertrag (Reise-als-Daten) + App-Stubs ausgetragen, Schema 26 | gilt | 2026-07-04 |
-| U2-ADR-052 | Wortlaut aus dem iOS/Desktop-Test (04.07.): Speicher-Zusage, Provider-Import, Bereich-Tür, Wizard-Zielbereiche | gilt | 2026-07-04 |
 | U2-ADR-053 | Kosmetik aus dem iOS/Desktop-Test (04.07.): Wizard-Schrift, Sidebar-Aktiv-Bug, Raster, Label-Ausrichtung | gilt | 2026-07-04 |
 | U2-ADR-054 | Wizard-Navigation: Abbrechen → Ausgangsbereich (Bug 1), kein Scroll-/Fokus-Sprung (Bug 2), Frage-Titel auf Kern-Größe | gilt | 2026-07-05 |
 | U2-ADR-055 | Struktur-Aufräumen „Weitere Möglichkeiten" + Einlese-Dichte: Chooser-Bündelung, Wizard-Aufklappen, Bereichs-Einlese-Guard | gilt | 2026-07-05 |
@@ -116,22 +104,11 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-057 | Zentrale „Daten herausgeben"-Tür wird bereich-neutral („Woraus herausgeben?") | gilt | 2026-07-05 |
 | U2-ADR-058 | „Ganzes Depot" in beide Türen; Gesamt-Exporte aus den Einstellungen | teilweise überholt durch U2-ADR-059 | 2026-07-05 |
 | U2-ADR-059 | Chooser-Bündel: Fachpfad-Schnitt · Notfall-Stelle · Karte/QR raus aus „Ganzes Depot" | gilt | 2026-07-05 |
-| U2-ADR-060 | Angehörigen-Modus: fünf Situationsblätter (Spec-Struktur nach ADR-061v3) | gilt | 2026-07-06 |
 | U2-ADR-061 | Datei-Speichern: Web-Share-Blatt nur auf Touch/Standalone (Desktop-WebKit → Download) | gilt | 2026-07-06 |
 | U2-ADR-062 | Stufe-2-Vertrauens-Zugang: Owner-Setup + cache-only Angehörigen-Eintritt (ersetzt Option B) | teilweise überholt durch U2-ADR-156 (nur der Mechanismus) | 2026-07-06 |
 | U2-ADR-062-Nachtrag | Vertrauens-Zugang — Ort-Hinweis und Passwort-Schranke | gilt | 2026-07-21 |
-| U2-ADR-063 | Feldtyp `mehrfachauswahl` (Checkboxen, Array-Wert) + erste Anwendung vollmachtsGrundlage | gilt | 2026-07-06 |
-| U2-ADR-064 | Erteilte Vollmachten als `liste`-Record + conditional Sub-Felder (reaktive Modal-Schicht) | überholt durch U2-ADR-089 | 2026-07-07 |
 | U2-ADR-065 | Personen-Mehrfachpick (`refMehrfach`) + Umsortier-Controls + Vertretungs-Modus | gilt | 2026-07-08 |
-| U2-ADR-066 | Patientenverfügung: BMJ-Textbaustein-Wizard + Dokument-Generator | teilweise überholt durch U2-ADR-100 (nur Organspende) | 2026-07-10 |
-| U2-ADR-067 | Vorsorge-Sektor: Darstellung geheilt (Instrument-Gruppierung + Gate-Kopplung) | gilt | 2026-07-10 |
 | U2-ADR-068 | Geteilter Dokument-Generator (Modul-Vertrag) · PV als erste Instanz | gilt | 2026-07-11 |
-| U2-ADR-069 | KI-Verfügung „Mein digitales Weiterleben" als zweite Generator-Instanz | gilt | 2026-07-11 |
-| U2-ADR-070 | Instrument-Modul-Registry: vier leere Module strukturell eingehängt | gilt | 2026-07-11 |
-| U2-ADR-071 | Bild C: Vorsorge-Regal + Cross-Sektor-Sichtbarkeit (Weg β, Liste-Projektion) | gilt | 2026-07-11 |
-| U2-ADR-072 | Phase 3: Personen-Cluster (skalare Kontakt-Felder → Personen-Liste) + Notfall-QR-Nachzug | gilt | 2026-07-11 |
-| U2-ADR-073 | Phase 4: Slot-Cluster (verstreute Slots → Listen) + Abhängige-Zusammenführung + gueterstand-Umzug | gilt | 2026-07-11 |
-| U2-ADR-074 | Phase 5: Konten-Liste + Bankvollmacht-Verweis (Record-id) + Import-Umschrift | gilt | 2026-07-11 |
 | U2-ADR-075 | Schema-Governance: Lückenlosigkeits-Guard + dokumentierte Leerstellen 20/22 | gilt | 2026-07-12 |
 | U2-ADR-076 | FHIR-Narrativ-Renderer in der Mappen-Vorschau (autoritative eu-lab/eu-hdr/ips) + parseXML-Härtung | gilt | 2026-07-12 |
 | U2-ADR-077 | Notfall-QR-Kodierung: Klartext → Kontakte-vCard (Option C) | gilt | 2026-07-12 |
@@ -147,60 +124,40 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-086 | Klasse-4-Datei-Export — Durchreiche, kein Producer | gilt | 2026-07-14 |
 | U2-ADR-087 | IPS-Export — eu-eps-Konformität (Procedures + Medical Devices) | gilt | 2026-07-14 |
 | U2-ADR-088 | Selbstbezug-Ausschluss — Präzisierung zu ADR-021 | gilt | 2026-07-15 |
-| U2-ADR-089 | Vorsorge-Instrument-Liste als gemeinsame Liste | gilt (Block 1) | 2026-07-17 |
 | U2-ADR-089-Nachtrag | Block 2 — Gate-Konsumenten auf abgeleitete Instrument-Existenz | teilweise überholt durch U2-ADR-100 (§3 Gates entfallen) | 2026-07-22 |
 | U2-ADR-090 | Präfix- und Benennungsregel für den ADR-Nummernraum | gilt | 2026-07-20 |
 | U2-ADR-091 | Persistenz-Trigger für refMehrfach-Widgets | gilt | 2026-07-20 |
-| U2-ADR-092 | Reihenfolge der elf Bereiche | gilt | 2026-07-20 |
 | U2-ADR-093 | Teardown-Architektur und der Eingangsschirm als Ausgang | gilt | 2026-07-20 |
 | U2-ADR-094-Nachtrag | Nachtrag zu B16-ADR-106 — Allowlist wird durchsetzend, Versions-Gate in der Lese-App | gilt | 2026-07-21 |
 | U2-ADR-095 | Passwort-Lebenszyklus — Wechsel-Flow und Notfall-Blatt | gilt | 2026-07-21 |
-| U2-ADR-096 | Unterfeld-Adressierung für typisierte Listen — Zeile wählen, Feld lesen | gilt | 2026-07-22 |
 | U2-ADR-097 | Die produkttragenden Zusicherungen | gilt | 2026-07-23 |
 | U2-ADR-098 | Format der Konformitätsklausel | gilt | 2026-07-23 |
 | U2-ADR-098-Nachtrag | Die Bindung zwischen ADR und Prüfung | gilt | 2026-07-24 |
 | U2-ADR-099 | Reihenfolge des Aufbaus der Prüf-Architektur | gilt | 2026-07-23 |
-| U2-ADR-100 | Der Vorsorge-Umbau — ein Ort für Vorsorge-Instrumente | gilt | 2026-07-24 |
-| U2-ADR-101 | Feldsätze der Angehörigen-Situationsblätter werden festgelegt | gilt | 2026-07-23 |
 | U2-ADR-102 | Was untersagt ist, erscheint auf keinem Anzeige- oder Ausgabepfad als Bedingung | gilt | 2026-07-26 |
 | U2-ADR-103 | Teardown-Garantie für Schlüsselmaterial und der Hintergrund-Wipe (Politik A) | teilweise überholt durch U2-ADR-184 | 2026-07-26 |
-| U2-ADR-104 | Datenmodell-Block — vier Skalarfelder werden Listen, ein Kontaktfeld wird zwei (Schema 41) | gilt | 2026-07-26 |
 | U2-ADR-105 | `dataAbsentReason` für undatierte Prozeduren und Medizinprodukte | gilt | 2026-07-26 |
 | U2-ADR-106 | Ein Ort für externe Autoritäten — Validator-Registry und Zusagen-Wächter | gilt | 2026-07-26 |
 | U2-ADR-107 | Das Export-Gate deckt beide IPS-Pflichtfelder der Identität | gilt | 2026-07-26 |
 | U2-ADR-108 | Je Schema-Sprung eine Probe — und der nächste Bump bringt seine mit | gilt | 2026-07-26 |
-| U2-ADR-109 | „Kinder und Schutzbefohlene" sind eine Liste (Schema 42) | gilt | 2026-07-26 |
 | U2-ADR-110 | Ein übergebenes Datum wird auch verwendet — keine Realm-Prüfung | gilt | 2026-07-26 |
 | U2-ADR-111 | Der Wechselmoment — ein Prädikat, zwei Aufrufer, ein Wächter | gilt | 2026-07-26 |
 | U2-ADR-112 | Die STRINGS-Schicht — was durch sie laufen muss, und was nicht | ungeprüft | 2026-07-28 |
-| U2-ADR-113 | Das Testament trägt kein Prüfintervall | gilt | 2026-07-29 |
 | U2-ADR-114 | Eine Art, die es nicht gibt — sichtbar im Bereich, abwesend in jeder Übersicht | gilt | 2026-07-29 |
-| U2-ADR-115 | Die elfte Anlass-Kachel — Umzug | gilt | 2026-07-29 |
-| U2-ADR-116 | Vier Freitextfelder werden Institutions-Referenzen (Schema 43) | gilt | 2026-07-29 |
 | U2-ADR-117 | Ein Blatt für die Lebenslagen — Bereichsfelder an Ort und Stelle editierbar | gilt | 2026-07-30 |
 | U2-ADR-118 | Der ICS-Kalender hängt an den Prüfterminen — Instrument-Datum wird Dokument | gilt | 2026-07-30 |
 | U2-ADR-119 | Die Flachfeld-Altlasten im Referenzdepot sind geräumt | gilt | 2026-07-30 |
 | U2-ADR-120 | Übergabe und Widerruf sind ein Paar | gilt | 2026-07-30 |
-| U2-ADR-121 | ADR — Rechtsraum-Katalog über den Instrument-Typen | gilt | 2026-08-01 |
 | U2-ADR-122 | Tod-Übergangs-Architektur — Bevollmächtigung, drei Übergangs-Wege und Anker-Provenance-Snapshot | gilt | 2026-05-18 |
 | U2-ADR-123 | Sub-Depot-Selbstbestimmung statt Re-Key-Ceremony | gilt | 2026-08-01 |
 | U2-ADR-124 | Depot-Hülle umpacken — Gleichwertigkeit auch am Startseiten-Öffnen-Weg | gilt | 2026-08-04 |
 | U2-ADR-125 | Browser-Testfähigkeit ist Voraussetzung für Änderungen am Speicher- und Statusweg | gilt | 2026-08-08 |
-| U2-ADR-126 | Schema-Default „zurückhalten" für 97 besonders schützenswerte Felder | gilt | 2026-08-09 |
 | U2-ADR-127 | `renderContent()` erhält Scroll und Fokus per Default | gilt | 2026-08-09 |
 | U2-ADR-128 | Sensibel-Mechanismus — dritte Adressierungsebene und Situations-Schema-Flag | gilt | 2026-08-09 |
-| U2-ADR-129 | Rechtsgrundlagen der Vertretung — ein Katalog statt zwei, gesetzliche Betreuung ergänzt | gilt | 2026-08-09 |
-| U2-ADR-130 | Krisenvorsorge wird ein eigenständiger, zwölfter Bereich | gilt | 2026-08-10 |
 | U2-ADR-131 | Eine Ausgabeschicht statt vier — der Modul-Vertrag wird Datenvertrag | gilt | 2026-08-10 |
-| U2-ADR-132 | pvwiz legt seine Instrument-Zeile selbst an — U2-ADR-100 gewinnt die Kollision mit U2-ADR-066 §3 | gilt | 2026-08-11 |
-| U2-ADR-133 | gebwiz legt das Kind an — amendiert U2-ADR-089-Nachtrag §8 für genau einen Assistenten | gilt | 2026-08-11 |
 | U2-ADR-134 | Eine fremde Vorlage darf ein Dokument erzeugen — Weg C, Signatur beweist Herkunft, nicht Richtigkeit | gilt | 2026-08-11 |
-| U2-ADR-135 | Frühere Namen sind eine Liste, kein zweites Geburtsname-Feld — und der Anlass „Personenstandsänderung" trägt eine eigene Schutz-Auflage | gilt | 2026-08-11 |
-| U2-ADR-136 | `verborgenWenn` ist der eine Mechanismus für gegenstandslose Wizard-Schritte — nicht mehr auf kiwiz beschränkt | gilt | 2026-08-11 |
 | U2-ADR-137 | Das Schema-Sensibel-Flag ist eine Voreinstellung, keine Sperre — die Bürgerin entscheidet an beiden Stellen | gilt | 2026-08-11 |
 | U2-ADR-138 | Ein Dokument kann eine Listen-ZEILE referenzieren, nicht nur ein Listen-FELD — zeilenId, kein Raten | gilt | 2026-08-11 |
-| U2-ADR-139 | Die Rentenversicherungsnummer wird ein einziges Feld (Schema 63) | gilt | 2026-08-14 |
-| U2-ADR-140 | Vier neue Anlass-Kacheln — Trennung/Scheidung, Verwitwung, Arbeitslosigkeit, Rechtliche Betreuung | gilt | 2026-08-14 |
 | U2-ADR-141 | Anzeigetexte liegen in einem austauschbaren Satz, nicht in der Felddefinition | gilt | 2026-08-17 |
 | U2-ADR-142 | Institutions-Arten sind von aussen erweiterbar — der fünfte Andockweg | gilt | 2026-08-17 |
 | U2-ADR-143 | Die Bereichsliste hat EINE Quelle, und ihr Schlüsselraum ist die ID | gilt | 2026-08-17 |
@@ -227,7 +184,6 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-159 | Kein Feld, das Geheimnisse aufnimmt, ohne `autocomplete="off"` UND explizites Räumen beim Laden | gilt | 2026-08-22 |
 | U2-ADR-160 | Der Bereichssatz wird Dateieigenschaft — Weglassen, nicht Umbelegen | gilt | 2026-08-22 |
 | U2-ADR-160-Nachtrag | Ein ruhender Bereich fehlt nicht: Der Schreibweg weckt ihn | gilt | 2026-11-09 |
-| U2-ADR-161 | Die zwanzig Korb-1-Felder werden mehrwertig — neun Listen statt zwanzig Skalare | gilt | 2026-08-22 |
 | U2-ADR-162 | Der Rechtsraum kommt in den Textsatz-Schlüssel — Sprache und Rechtsraum zusammen | gilt | 2026-08-23 |
 | U2-ADR-163 | Fünf Register, eine Form — `bereiche` wird Objekt wie `arten`/`typen` | gilt | 2026-08-23 |
 | U2-ADR-164 | Modul-Beschriftungen je Sprache — `beschriftungen` additiv neben `label` | gilt | 2026-08-23 |
@@ -252,13 +208,9 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-188 | Die Registry folgt data | gilt | 2026-09-01 |
 | U2-ADR-189 | Ein vor dem Depot angedocktes Sprachmodul wird vererbt | gilt | 2026-09-01 |
 | U2-ADR-190 | Bedingtes skipWaiting — präzise statt pauschale Anwendung von U2-ADR-015 | gilt | 2026-09-01 |
-| U2-ADR-193 | BBK-Quellenangabe — aktueller Stand statt veralteter Auflage | gilt | 2026-09-01 |
 | U2-ADR-194 | Eine index.html je Ausliefer-Verzeichnis, die auf das eigene vivodepot.html weiterleitet | gilt | 2026-09-01 |
-| U2-ADR-195 | Ein einmal gelernter Begriff bedeutet überall dasselbe | gilt | 2026-09-01 |
 | U2-ADR-196 | Ein Verweis auf eine Bedienstelle nennt sie, wie sie dasteht | gilt | 2026-09-01 |
 | U2-ADR-197 | Aussage-Prüfung-Abgleich — folgt die Aussage wirklich aus der Probe? | gilt | 2026-09-01 |
-| U2-ADR-199 | Organspende-Register — ein Feld für die Eintragungs-ID, kein Hinweistext | gilt | 2026-09-01 |
-| U2-ADR-201 | Datengestalten — die E2E-Suite lebt die Vertretungswege, nicht nur die Standardgestalt | gilt | 2026-09-01 |
 | U2-ADR-202 | Die Live-Sichtbarkeits-Verdrahtung im Listen-Eintrag-Modal kennt `verborgenWenn` | gilt | 2026-09-01 |
 | U2-ADR-207 | Ein Vor-Depot-Sprachmodul übersteht ein fremdes Depot | gilt | 2026-09-02 |
 | U2-ADR-208 | Eine Sprachkennung ohne eigene Modul-Regel fällt auf die aktive Sprache zurück, nicht auf Deutsch | gilt | 2026-09-02 |
@@ -291,12 +243,10 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-237 | Jede Änderung sichert still intern — die Datei wird eine eigene, seltene Sicherungskopie | gilt | 2026-09-03 |
 | U2-ADR-238 | Depot-Pillen-Menü schließt nicht mehr über den Fokus als Stellvertreter | gilt | 2026-09-03 |
 | U2-ADR-241 | Export-Übersicht — Topf-B-Lücken bei geteilten Mapping-Tabellen und bei eigenständigen Bedienwegen | gilt | 2026-09-03 |
-| U2-ADR-243 | Pro-Modul, vollständiger Feldsatz — sechs Bereiche, angedockt | gilt | 2026-09-03 |
 | U2-ADR-244 | Das Anlegen selbst braucht keinen Speicherort mehr | gilt | 2026-09-03 |
 | U2-ADR-245 | Ein `logikModul` braucht ein ausdrückliches Recht auf ein sensibles Feld — kein stillschweigendes | gilt | 2026-09-04 |
 | U2-ADR-246 | Situationen werden andockbar — das achte Einlass-Register | gilt | 2026-09-04 |
 | U2-ADR-247 | Anzeige erfährt Zustandsänderung — Sichern-Knopf-Klick und Statuskarte | gilt | 2026-09-01 |
-| U2-ADR-248 | Der Erbschein-Vorbereitungsauszug las `kinder` aus dem falschen Sektor — auf beiden Lesepfaden | gilt | 2026-09-04 |
 | U2-ADR-249 | Die `.vdkey`-Hülle bekommt eine Versions-Allowlist — die Ableitung bleibt unangetastet | gilt | 2026-09-04 |
 | U2-ADR-250 | Assistenten werden andockbar — das neunte Einlass-Register | gilt | 2026-09-04 |
 | U2-ADR-251 | Ereignis-Achse wird andockbar — das zehnte Einlass-Register | gilt | 2026-09-04 |
@@ -327,14 +277,11 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-282 | Die Erste-Partei-Zone — native Feld-Bezeichner ohne den `tpl_`-Zwang | gilt | 2026-09-05 |
 | U2-ADR-284 | ADR — Stellensatz: eine Bezugsstelle, die mit dem Rechtsraum reist | gilt | 2026-09-05 |
 | U2-ADR-285 | "DE"/'de' bleiben für Fremde reserviert — ein Gerüst-eigener Ladeweg darf sie tragen | gilt | 2026-09-05 |
-| U2-ADR-287 | Was ein Template ist — und der erste Fall auf dem Pro-Modul | gilt | 2026-09-05 |
-| U2-ADR-288 | Byte-Gleichheit war bewiesen, Erreichbarkeit nie — der Erbschein-Vorbereitungsauszug wird ab Werk eingelassen | gilt | 2026-09-05 |
 | U2-ADR-290 | Ein Modul darf sein eigenes Feld nicht nur benennen, sondern auch erklären | gilt | 2026-09-05 |
 | U2-ADR-291 | Das Bürgerdepot wird in vier Module geschnitten — Struktur, Sprache, Recht, Marke | gilt | 2026-09-05 |
 | U2-ADR-292 | Der Ladeweg auf die Erste-Partei-Zone — Struktur ersetzbar, alle dreizehn Sektoren bewiesen | gilt | 2026-09-05 |
 | U2-ADR-293 | Das englische Sprach-Modul — Struktur-Invarianz bewiesen, eine veraltete Auslieferung gefunden | gilt | 2026-09-05 |
 | U2-ADR-294 | Zehn-Register-Nachlese — der fehlende Wirkungsbeweis fürs Assistenten-Register nachgezogen | gilt | 2026-09-05 |
-| U2-ADR-295 | Drittes Template, wieder auf dem Pro-Modul — Geschäftsführerin, Vertretung/Nachfolge/Notfall | gilt | 2026-09-05 |
 | U2-ADR-296 | Vivodepots eigene Marke wird ein Datenwert; ein fremder Beitrag im Bürgerdepot trägt einen Rand | gilt | 2026-09-05 |
 | U2-ADR-297 | Ein Produkt mit Vor-Depot-Konfiguration füllt die Kopfzeile mit der Institutionsfarbe — Fall 2 aus U2-ADR-296 | gilt | 2026-09-05 |
 | U2-ADR-298 | Zwei vorbestehende E2E-Rotläufe, beide Nachwirkung von U2-ADR-288 | gilt | 2026-09-05 |
@@ -344,7 +291,6 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-304 | Die Landkarte vor E4 — was umfällt, wenn `SEKTOREN` quelltextlich leer ist | überholt durch U2-ADR-311 | 2026-09-05 |
 | U2-ADR-305 | Situations-Hinweis in ADR-301 korrigiert, plus ein `hinweis`-Feld gegen dieselbe Verwechslung | gilt | 2026-09-05 |
 | U2-ADR-306 | buergermodulWizardErsetzen — das dritte Gegenstück, für die Assistenten-Achse (WIZARDS) | gilt | 2026-09-06 |
-| U2-ADR-307 | Die Rechtsraum-Überlagerung für Feld-Fristen — und die drei Regeln, die mein eigener Schnitt nie besucht hat | gilt | 2026-09-05 |
 | U2-ADR-308 | buergermodulSituationErsetzen — das Gegenstück zu buergermodulSektorErsetzen für die Situations-Achse | gilt | 2026-09-05 |
 | U2-ADR-309 | Der zweite Rechtsraum — die Mechanik ist bewiesen, das Recht bleibt offen | gilt | 2026-09-05 |
 | U2-ADR-310 | Der Produktabnahmebeweis, E4-Bündel-Seite | gilt | 2026-09-05 |
@@ -363,27 +309,19 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-323 | Angedockte Bereiche erreichen den Empfänger — die Lese-App meldet an, statt zu kennen | gilt | 2026-09-06 |
 | U2-ADR-324 | Eine Probe, die den nativen Bestand maß und Robustheit versprach | gilt | 2026-09-06 |
 | U2-ADR-325 | `listenfeldAlle` erreicht die Lese-App — und die Typliste kommt aus einer Quelle | gilt | 2026-09-06 |
-| U2-ADR-326 | Das Auszugs-Tor wird generisch — und `zugang-zum-recht` bekommt seinen zweiten Zweck | gilt | 2026-09-06 |
 | U2-ADR-329 | Die E2E-Suite kehrt in den pre-push zurück — vier Wochen ohne Netz | gilt | 2026-09-06 |
-| U2-ADR-330 | Teil 0 — der Beratungshilfe-Auszug führt die Personen-Angaben mit | gilt | 2026-09-06 |
 | U2-ADR-331 | Ein Satz über den eigenen Zustand ist kein Inhalt — kein Modul überschreibt ihn | gilt | 2026-09-06 |
 | U2-ADR-332 | Das Regal hat keinen Bereichsfilter — und der Wächter, der das offenhält | gilt | 2026-09-06 |
-| U2-ADR-333 | Die Wortlaute der Vorsorge-Dokumente werden überschreibbar — und was dabei fehlt, wird gezählt | gilt | 2026-09-06 |
 | U2-ADR-334 | Die Beschriftung eines angedockten Bereichs erreicht den Empfänger in seiner Sprache | gilt | 2026-09-06 |
 | U2-ADR-334-Nachtrag | Erfinden verboten, Übersetzen erlaubt | gilt | 2026-09-07 |
 | U2-ADR-335 | Die Lese-App liest, sie prüft nicht — kein „geprüft" aus einem Depot-Feld | gilt | 2026-09-06 |
 | U2-ADR-336 | Vier reservierte Klassennamen — und die Lücke, die eine Umbenennung offenließ | gilt | 2026-09-06 |
 | U2-ADR-337 | Das englische Sprachmodul bekommt einen `regeln`-Kopf — Währung bleibt am Rechtsraum, nicht an der Sprache | gilt | 2026-09-06 |
-| U2-ADR-338 | VOLLMACHT_BMJ bekommt einen Schlüssel-Weg — der Ort ist da, kein englischer Wortlaut | gilt | 2026-09-06 |
 | U2-ADR-339 | Der Design-Namensraum bekommt eine Typprüfung statt einer Namensliste | gilt | 2026-09-06 |
 | U2-ADR-340 | Ein Design darf keine Warnung ausblenden — die Zusicherung misst das Ergebnis, nicht den Weg | gilt | 2026-09-06 |
 | U2-ADR-341 | Optionen aus einer Situation gehören hinter die Bündel-Anwendung, nicht in ein Literal davor | gilt | 2026-09-06 |
 | U2-ADR-342 | Der Beleg bleibt im Depot — und zwei Klassen von Lesern sehen verschiedene Dinge | gilt | 2026-09-06 |
-| U2-ADR-343 | Die 39 amtlich übernehmbaren Wortlaute — mechanisch gegen die BMJ-Formulare belegt | gilt | 2026-09-06 |
-| U2-ADR-344 | Die drei amtlichen BMJ-Dokumente verlassen den nativen Block | gilt | 2026-09-06 |
-| U2-ADR-345 | Die vier Dokumentmodule + STANDARD_VORLAGEN wandern ins eingebettete Bündel | gilt | 2026-09-06 |
 | U2-ADR-346 | (A2) · Fünf WIZARDS sind real ins Bündel umgezogen — pvwiz/kiwiz kommen über U2-ADR-344, auf einem eigenen Weg | gilt | 2026-09-06 |
-| U2-ADR-347 | Die SITUATIONEN der Lese-App sind eine erzeugte Kopie mit Prüfung | überholt | 2026-09-07 |
 | U2-ADR-348 | (vorläufig — Nummer beim Landen zu bestätigen) · Struktur-Achse: Tausch statt Ergänzung | überholt (19.09.2026) | 2026-09-07 |
 | U2-ADR-348-Nachtrag | der Zweig für `bereichsErsatz` ist aus dem Kern entfernt | gilt | 2026-10-29 |
 | U2-ADR-349 | Die Lese-App erkennt ihre eigenen Sektor-/Feld-Beschriftungen als übersetzbar | gilt | 2026-09-07 |
@@ -420,7 +358,6 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-386 | "ein fünftes Produkt ist eine Zeile an einem Ort" wird ein Mechanismus, kein Satz im ADR | gilt | 2026-09-08 |
 | U2-ADR-387 | Die Ab-Werk-Rangfolge für logikModul, und der gemeinsame Wächter darüber | gilt | 2026-09-08 |
 | U2-ADR-388 | UX/Erscheinung ist gemessen vollständig — kein Artefakt aus sachlichem Grund | gilt | 2026-09-08 |
-| U2-ADR-396 | Die KI-Verfügung wird selbst übersetzt: Vivodepot ist hier Autor, nicht Träger | gilt | 2026-09-08 |
 | U2-ADR-398 | Das gekündigte Zimmer: eingebackene Struktur reist als Mitschrift mit der Datei | gilt | 2026-09-08 |
 | U2-ADR-399 | `feld.<feldId>.vorschlaege` nimmt die Trägerkette auf — gemessen, nicht blind übernommen | gilt | 2026-09-06 |
 | U2-ADR-400 | White Label — Reichweite bis ins PDF, EIN Herkunftsort (Nummer beim Landen zu bestätigen) | gilt | 2026-09-10 |
@@ -428,15 +365,12 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-402 | Vollimport — acht Schlüssel bleiben draußen, weil sie DIESER Datei gehören, nicht der Bürgerin (Nummer beim Landen zu bestätigen) | gilt | 2026-09-11 |
 | U2-ADR-408 | Die Palette folgt der Marke — White Label bis zum letzten Grünton | gilt | 2026-09-13 |
 | U2-ADR-409 | Das Feldregister — der Bestand nach außen, Vorschläge nach innen | gilt | 2026-09-13 |
-| U2-ADR-410 | ZVR-Abschrift — das Register nimmt ab 01.10.2026 den Text selbst | gilt | 2026-09-13 |
 | U2-ADR-412 | Jede Herausgabe bekommt auch ein PDF — drei Chiffrat-Ausnahmen | gilt | 2026-09-14 |
 | U2-ADR-415 | Vom Stick geöffnet — beim Schließen auf den Stick, danach die Browser-Kopie räumen | gilt | 2026-09-16 |
 | U2-ADR-418 | Drei Doppelnamen im Umbau aufgelöst — Vorlage, felder, Bereich | gilt | 2026-09-17 |
 | U2-ADR-420 | (Nummer beim Landen zu bestätigen) · Doppelt vergebene ADR-Nummern: gefunden, benannt, eine sofort behoben | gilt | 2026-09-17 |
-| U2-ADR-421 | (Nummer beim Landen zu bestätigen) · VD Pro ersetzt statt ergänzt | gilt | 2026-09-08 |
 | U2-ADR-422 | (Nummer beim Landen zu bestätigen) · Die YAML-Form der Konformitätsklausel ist gleichrangig zur eingezäunten Form | gilt | 2026-09-17 |
 | U2-ADR-423 | Signierte Sprachmodule übersetzen Zusicherungssätze | gilt | 2026-09-19 |
-| U2-ADR-424 | Private Sachversicherungen strukturiert, Basiskonto und P-Konto als Kontomerkmal | gilt | 2026-09-19 |
 | U2-ADR-425 | Hilfe in der Datei — Bedienungsanleitung als Kern-Inhalt | gilt | 2026-09-20 |
 | U2-ADR-426 | Das Gerüst trägt keinen vollen Sprachsatz — Englisch kommt als Modul | gilt | 2026-09-20 |
 | U2-ADR-428 | Deutsch ist ein Sprachmodul — das Gerüst trägt keinen Sprachsatz | gilt | 2026-09-21 |
@@ -444,14 +378,9 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-430 | Wiederherstellungs-Hülle, abwählbar | gilt | 2026-09-21 |
 | U2-ADR-431 | Die unersetzbaren Angaben am Herkunftsort stehen in EINER Quelle — erzeugter Block, Platzhalter, Abweisen beim Erzeugen, Ergänzen beim Anzeigen | gilt | 2026-09-21 |
 | U2-ADR-432 | Ein Sub-Depot ist ein Depot wie jedes andere — Korrektur zu U2-ADR-235 | gilt | 2026-09-23 |
-| U2-ADR-433 | Notvertretung durch Ehegatten — die Ablehnung im Depot der vertretenen Person | gilt | 2026-09-25 |
 | U2-ADR-434 | Lieferketten-Sicherheit — festgeschriebene Versionen, erzeugte Stückliste, Schwachstellen-Abgleich | gilt | 2026-09-19 |
-| U2-ADR-435 | Angehörigen-Blätter sind Inhalt (Template), kein Gerüst | gilt | 2026-09-19 |
 | U2-ADR-436 | Die privaten Schlüssel des Template-Generators im Speicher — in Hüllen, nicht herausholbar, verworfen | gilt | 2026-09-19 |
 | U2-ADR-437 | Die Antwort auf eine Anfrage sagt, wer antwortet — als Angabe der Person, im verschlüsselten Datensatz | gilt | 2026-09-26 |
-| U2-ADR-438 | Verständigung und Unterstützung — und die Freitexte der Notfallvorsorge auf der Karte | gilt | 2026-09-27 |
-| U2-ADR-439 | Personenstandsurkunden — die Ablageorte werden Kennungen im Bereich Identität | gilt | 2026-09-27 |
-| U2-ADR-440 | Die Festlegungen der Patientenverfügung werden Kennungen — abgeleitet, nicht gepflegt | gilt | 2026-09-27 |
 | U2-ADR-441 | Zertifikatsweg für externe Prüfer | gilt | 2026-09-19 |
 | U2-ADR-443 | Bildungsnachweise halten — ein fremd ausgestelltes EDC wird als Original verwahrt und unverändert vorgezeigt | gilt | 2026-09-27 |
 | U2-ADR-444 | Verwahrung — Nachweis beim Weitergeben, Übergang an die Person, Widerspruch | gilt | 2026-09-28 |
@@ -460,27 +389,19 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-449 | Die Antwort auf eine Anfrage als JWE | gilt | 2026-09-29 |
 | U2-ADR-452 | „Gilt bis“ je Fach und die Vertretung als FHIR RelatedPerson | gilt | 2026-09-29 |
 | U2-ADR-454 | Kind-Datei — das Kind übernimmt sein Sub-Depot ohne Mitwirkung der Eltern | gilt | 2026-09-29 |
-| U2-ADR-455 | Schwangerschaft und Weglaufgefährdung als Kennungen (Notfalldatensatz) | gilt | 2026-09-29 |
 | U2-ADR-456 | FIM-Bezüge: Kennung, Fassung und Status je Depot-Feld | gilt | 2026-09-30 |
 | U2-ADR-457 | SD-JWT VC mit Selbst-Signatur der Halterin | gilt | 2026-09-30 |
 | U2-ADR-458 | Die Sprache des IPS-Begleittexts wird beim Export gewählt | gilt | 2026-10-01 |
-| U2-ADR-459 | Patientenverfügung im Wortlaut der BMJ-Textbausteine, Angabezeilen nach dem Formular | gilt | 2026-10-01 |
 | U2-ADR-460 | Anfrage per QR — kompakte Transportform und Kurzlink mit Weiterleitung auf die eigene App | gilt | 2026-10-01 |
 | U2-ADR-463 | Ablage ohne Netz — Passwort aus Wörtern, Zusammenführen, Doppelklick öffnet die Datei | gilt | 2026-10-01 |
 | U2-ADR-464 | Was eine Depotdatei über ihre Versionen verrät: Einheiten auf 1-KiB-Stufen, Stand-Marke statt Zeitpunkt | gilt | 2026-10-01 |
-| U2-ADR-465 | Format-Module: Felder aus mehreren Bereichen, feste Werte, Namensraum aus dem Modul | gilt | 2026-10-01 |
-| U2-ADR-466 | Vollmacht und Patientenverfügung im IPS/EPS-Export | gilt | 2026-10-01 |
 | U2-ADR-467 | Getrennte Namens- und Anschriftsfelder, ohne Raten | gilt | 2026-10-01 |
 | U2-ADR-468 | ISiK Stufe 6 — Vollmacht und IPS als DocumentReference für das Krankenhaus | gilt | 2026-10-01 |
 | U2-ADR-470 | Skripte nur noch per Hash: CSP ohne 'unsafe-inline', Trusted Types als zweite Wand | gilt | 2026-10-01 |
-| U2-ADR-471 | KBV-Patientenkurzakte — die Vorsorgevollmacht als DPE-Bundle für die Arztpraxis | gilt | 2026-10-02 |
 | U2-ADR-473 | Erscheinungsbild im Branding-Modul — Token-Vollständigkeit, Profile, Steckplatz Navigation | gilt | 2026-10-02 |
 | U2-ADR-474 | Ein Speichermodell, eine Quelle für jede Aussage darüber | gilt | 2026-10-02 |
 | U2-ADR-476 | Jede PDF-Ausgabe ist PDF/A; der Zweck entscheidet über die eingebettete Datenfassung | gilt | 2026-10-02 |
-| U2-ADR-477 | Geltungsbereich als Liste, „UK" als Alias, und die LPA-Ausfüllhilfe für England und Wales (Stufe 1) | gilt | 2026-10-03 |
-| U2-ADR-479 | Tiere als eigener Bereich im Cluster Alltag | gilt | 2026-10-03 |
 | U2-ADR-480 | Währung aus dem Template | gilt | 2026-10-04 |
-| U2-ADR-482 | Staatsangehörigkeit aus der Liste des Rechtsraum-Templates | gilt | 2026-10-04 |
 | U2-ADR-483 | Vorprüfung im Studio — dieselben Einlass-Regeln wie der Kern, ein Urteil in Klartext, Angaben erst zur Signatur | gilt | 2026-10-05 |
 | U2-ADR-484 | Eine Formatstelle für Datum und Zahl — die Regel des Produkts, im Rechtstext die des Rechtsraums, im Gerüst keine deutsche | gilt | 2026-10-05 |
 | U2-ADR-486 | Post-Quanten-Übergang — Anker-Agilität zuerst, dann hybride Verfahren | gilt | 2026-10-06 |
@@ -501,41 +422,35 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 | U2-ADR-504 | Rechtsraum DE ist ein Modul wie jedes andere — Nachfolge zu U2-ADR-285 | teilweise überholt | 2026-09-20 |
 | U2-ADR-505 | Ende des eigenen Vorlagen-Formats: STANDARD_VORLAGEN wird Basistemplate | gilt | 2026-09-17 |
 | U2-ADR-506 | Migrationsbeleg kennt benannte additive Schlüssel auch auf oberster Ebene | gilt | 2026-09-17 |
-| U2-ADR-507 | Korpus-Zuordnung: amtlicher Wortlaut ins Rechtsraum-Modul, eigene Formulierung ins Template | gilt | 2026-09-17 |
 | U2-ADR-508 | Der offene JSON-Vollexport wird entfernt, nicht gefiltert | gilt | 2026-09-17 |
 | U2-ADR-509 | Kern-Verschluss — Script 2 als IIFE, nur eine benannte Fläche | gilt | 2026-09-18 |
 | U2-ADR-512 | Pod-Anbindung über eine Brückenseite — Stufe 1 (Datei), der Kern bleibt ohne Netz | gilt | 2026-10-22 |
+| U2-ADR-512-Nachtrag | „An eine Stelle senden“: ein FHIR-Dokument über eine eigene Brücke an eine gewählte Gegenstelle | gilt | 2026-11-29 |
 | U2-ADR-512-Nachtrag | Rückprobe der eigenen Sicherung im Pod | gilt | 2026-11-09 |
 | U2-ADR-512-Nachtrag | Stufe 2: „Im Pod ablegen“ aus der Anwendung per postMessage | gilt | 2026-10-25 |
 | U2-ADR-512-Nachtrag | das Verzeichnis der Ablagen liegt zusätzlich im eigenen Pod | gilt | 2026-10-29 |
 | U2-ADR-513 | Eigene Einlassgrenze für Sprachmodule | gilt | 2026-10-22 |
 | U2-ADR-514 | Lizenz der Vorlagen — kurzer eigener Hinweis, geschlossene Lizenzliste für fremde | gilt | 2026-10-22 |
-| U2-ADR-515 | Vorschläge ab Werk für Listenfelder — vorgeschlagen, nie eingetragen | gilt | 2026-10-25 |
 | U2-ADR-516 | KI-Andockpunkt — eine eigene Modulart für den Verweis auf ein lokales Modell | gilt | 2026-10-29 |
-| U2-ADR-517 | Der Bereich „Vermögen und Einkommen“ wird aufgelöst, seine Felder ziehen um | gilt | 2026-10-31 |
-| U2-ADR-518 | Forschungsentscheidungen und Datenspende nach dem Tod | gilt | 2026-11-02 |
 | U2-ADR-520 | Bei einem Dritten liegt nur Chiffrat, auch das Verzeichnis | gilt | 2026-11-03 |
 | U2-ADR-523 | Fragen am Eintrag und das Blatt für ein Gespräch | gilt | 2026-11-06 |
 | U2-ADR-524 | Bundeseinheitlichen Medikationsplan einlesen, Data-Matrix-Auszug im Kern | gilt | 2026-11-06 |
-| U2-ADR-527 | Nachweise für eine Ermäßigung im Bereich Soziales | gilt | 2026-11-16 |
 | U2-ADR-529 | Posteingang für eingelesene Dateien | gilt | 2026-11-17 |
+| U2-ADR-530 | Geräte-Import: Strom-Leser, Messreihe im Format-Modul, Register messwerte | gilt | 2026-12-05 |
+| U2-ADR-531 | Gültigkeits-Vorschlag: Dauer und Altersstufe stehen am Feld, nicht im Kern | gilt | 2026-12-12 |
+| U2-ADR-533 | EUDI-Nachweise halten: fremd ausgestellte Nachweise annehmen, verwahren, weitergeben | gilt | 2026-12-12 |
+| U2-ADR-535 | Die Lese-App gibt eine geöffnete Datei wieder aus | gilt | 2026-12-18 |
 | vivodepot-B16-ADR-113-erst-eintritts-architektur-verschluesselungs-disziplin-2026-05-24.md | ADR — Erst-Eintritts-Architektur und Verschlüsselungs-Disziplin | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-102-modus-wechsel-disziplin-2026-05-24.md | ADR — Modus-Wechsel-Disziplin | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-098-lese-app-architektur-2026-05-23.md | B16-ADR-098 · Lese-App-Architektur | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
-| vivodepot-B16-ADR-097-notfallkarte-als-druck-export-2026-05-23.md | B16-ADR-097 · Notfallkarte als Druck-Export (V3.2) | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
-| vivodepot-B16-ADR-094-welcome-architektur-konsolidierung-2026-05-21.md | B16-ADR-094 · Welcome-Architektur-Konsolidierung | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
-| vivodepot-B16-ADR-088-mutterpass-komplement-schwangerschaften-array-2026-05-20.md | B16-ADR-088 — Mutterpass-Komplement-Architektur: data.schwangerschaften[]-Array, Schema-Bump 15→16 | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
-| vivodepot-B16-ADR-087-erbschafts-vorlage-konsumenten-schicht-2026-05-20.md | B16-ADR-087 — Erbschafts-Vorlage-Konsumenten-Schicht in v1.0 | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-085-lese-app-krypto-sync-auf-stand-b16-adr-050-2026-05-19.md | B16-ADR-085: Lese-App-Krypto-Sync auf B16-ADR-050-Stand (Cross-Komponenten-Migration mit Legacy-Fallback) | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-084-lese-datei-provenance-anzeige-2026-05-19.md | B16-ADR-084: Lese-Datei-Provenance-Anzeige (B16-ADR-081 Komponente 6 Implementations-Beleg) | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-082-test-schluessel-bypass-entfernung-2026-05-19.md | B16-ADR-082: Test-Schlüssel-Bypass-Pfad in `_verifyJWS` entfernt (Pre-Release-Krypto-Bereinigung) | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
-| vivodepot-B16-ADR-075-harmonisierungs-sprint-feld-sektor-zuordnung-v2-2026-05-08.md | B16-ADR-075: Harmonisierungs-Sprint Feld-Sektor-Zuordnung v2 | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-074-sektor-agnostische-datenschicht-2026-05-08.md | B16-ADR-074: Sektor-agnostische Datenschicht — Komplementarität zu EUDIW | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-067-ci-cd-haertung-2026-05-04.md | B16-ADR-067: CI/CD-Härtung — von Grund auf etablieren | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-064-beziehungs-codierung-anker-sub-depot-eigentuemer-2026-04-28.md | B16-ADR-064: Beziehungs-Codierung Anker-Person zu Sub-Depot-Eigentümer | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-063-fhir-provenance-sub-depot-ips-export-2026-04-28.md | B16-ADR-063: FHIR-Provenance-Ressource bei Sub-Depot-IPS-Export | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-062-provenance-erhaltung-beim-sub-depot-export-2026-04-28.md | B16-ADR-062: Provenance-Erhaltung beim Sub-Depot-Export | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
-| vivodepot-B16-ADR-061-notfall-cache-konsolidierung-fuenf-situationsblaetter-2026-05-23.md | B16-ADR-061v3 · Notfall-Cache Stufe 2 · Konsolidierung mit B16-ADR-081 auf fünf Situationsblätter | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-059-ci-cd-haertung-entwurf-2026-09-19.md | B16-ADR-059: CI/CD-Härtung (Entwurf zur Durchsicht) | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-057-privacy-erzwingung-entwurf-2026-09-19.md | B16-ADR-057: Privacy-Erzwingung (Entwurf zur Durchsicht) | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
 | vivodepot-B16-ADR-055-externe-test-quellen-krypto-schicht-2026-04-27.md | B16-ADR-055: Externe Test-Quellen für die Krypto-Schicht | ungeprüft | (Datum nicht aus Dateiname ableitbar) |
@@ -560,13 +475,13 @@ nicht durchgesehen — der Status bleibt offen, nicht erfunden). Diese Tabelle w
 
 Dieselben Dateien wie oben, nach `**Status heute:**`-Grundwert gruppiert — zum Überfliegen, nicht als zweite Quelle (die Tabelle oben trägt Titel und Datum).
 
-**gilt** (442): U2-ADR-001, U2-ADR-002, U2-ADR-003, U2-ADR-004, U2-ADR-005, U2-ADR-005-Nachtrag, U2-ADR-006, U2-ADR-007, U2-ADR-008, U2-ADR-009, U2-ADR-010, U2-ADR-011, U2-ADR-013, U2-ADR-014, U2-ADR-016, U2-ADR-017, U2-ADR-018, U2-ADR-019, U2-ADR-020, U2-ADR-021, U2-ADR-022, U2-ADR-023, U2-ADR-024, U2-ADR-025, U2-ADR-026, U2-ADR-027, U2-ADR-028, U2-ADR-029, U2-ADR-030, U2-ADR-031, U2-ADR-034, U2-ADR-035, U2-ADR-036, U2-ADR-037, U2-ADR-038, U2-ADR-039, U2-ADR-040, U2-ADR-041, U2-ADR-043, U2-ADR-045, U2-ADR-047, U2-ADR-048, U2-ADR-049, U2-ADR-050, U2-ADR-051, U2-ADR-052, U2-ADR-053, U2-ADR-054, U2-ADR-055, U2-ADR-056, U2-ADR-057, U2-ADR-059, U2-ADR-060, U2-ADR-061, U2-ADR-062-Nachtrag, U2-ADR-063, U2-ADR-065, U2-ADR-067, U2-ADR-068, U2-ADR-069, U2-ADR-070, U2-ADR-071, U2-ADR-072, U2-ADR-073, U2-ADR-074, U2-ADR-075, U2-ADR-076, U2-ADR-077, U2-ADR-078, U2-ADR-079, U2-ADR-080, U2-ADR-081, U2-ADR-082, U2-ADR-083, U2-ADR-084, U2-ADR-085, U2-ADR-086, U2-ADR-087, U2-ADR-088, U2-ADR-089, U2-ADR-090, U2-ADR-091, U2-ADR-092, U2-ADR-093, U2-ADR-094-Nachtrag, U2-ADR-095, U2-ADR-096, U2-ADR-097, U2-ADR-098, U2-ADR-098-Nachtrag, U2-ADR-099, U2-ADR-100, U2-ADR-101, U2-ADR-102, U2-ADR-104, U2-ADR-105, U2-ADR-106, U2-ADR-107, U2-ADR-108, U2-ADR-109, U2-ADR-110, U2-ADR-111, U2-ADR-113, U2-ADR-114, U2-ADR-115, U2-ADR-116, U2-ADR-117, U2-ADR-118, U2-ADR-119, U2-ADR-120, U2-ADR-121, U2-ADR-122, U2-ADR-123, U2-ADR-124, U2-ADR-125, U2-ADR-126, U2-ADR-127, U2-ADR-128, U2-ADR-129, U2-ADR-130, U2-ADR-131, U2-ADR-132, U2-ADR-133, U2-ADR-134, U2-ADR-135, U2-ADR-136, U2-ADR-137, U2-ADR-138, U2-ADR-139, U2-ADR-140, U2-ADR-141, U2-ADR-142, U2-ADR-143, U2-ADR-144, U2-ADR-145, U2-ADR-146, U2-ADR-147, U2-ADR-148, U2-ADR-149, U2-ADR-150, U2-ADR-151, U2-ADR-152, U2-ADR-153, U2-ADR-154, U2-ADR-155, U2-ADR-156, U2-ADR-156-Nachtrag, U2-ADR-156-Nachtrag, U2-ADR-156-Nachtrag, U2-ADR-156-Nachtrag, U2-ADR-156-Nachtrag, U2-ADR-157, U2-ADR-158, U2-ADR-159, U2-ADR-160, U2-ADR-160-Nachtrag, U2-ADR-161, U2-ADR-162, U2-ADR-163, U2-ADR-164, U2-ADR-165, U2-ADR-166, U2-ADR-167, U2-ADR-168, U2-ADR-170, U2-ADR-171, U2-ADR-172, U2-ADR-173, U2-ADR-174, U2-ADR-175, U2-ADR-181, U2-ADR-182, U2-ADR-184, U2-ADR-185, U2-ADR-186, U2-ADR-187, U2-ADR-188, U2-ADR-189, U2-ADR-190, U2-ADR-193, U2-ADR-194, U2-ADR-195, U2-ADR-196, U2-ADR-197, U2-ADR-199, U2-ADR-201, U2-ADR-202, U2-ADR-207, U2-ADR-208, U2-ADR-209, U2-ADR-211, U2-ADR-212, U2-ADR-213, U2-ADR-214, U2-ADR-215, U2-ADR-216, U2-ADR-217, U2-ADR-218, U2-ADR-219, U2-ADR-220, U2-ADR-221, U2-ADR-222, U2-ADR-223, U2-ADR-224, U2-ADR-225, U2-ADR-226, U2-ADR-227, U2-ADR-228, U2-ADR-229, U2-ADR-230, U2-ADR-231, U2-ADR-232, U2-ADR-233, U2-ADR-235, U2-ADR-236, U2-ADR-237, U2-ADR-238, U2-ADR-241, U2-ADR-243, U2-ADR-244, U2-ADR-245, U2-ADR-246, U2-ADR-247, U2-ADR-248, U2-ADR-249, U2-ADR-250, U2-ADR-251, U2-ADR-252, U2-ADR-253, U2-ADR-254, U2-ADR-255, U2-ADR-256, U2-ADR-257, U2-ADR-258, U2-ADR-259, U2-ADR-260, U2-ADR-262, U2-ADR-263, U2-ADR-266, U2-ADR-267, U2-ADR-269, U2-ADR-271, U2-ADR-273, U2-ADR-274, U2-ADR-275, U2-ADR-276, U2-ADR-277, U2-ADR-278, U2-ADR-279, U2-ADR-280, U2-ADR-282, U2-ADR-284, U2-ADR-285, U2-ADR-287, U2-ADR-288, U2-ADR-290, U2-ADR-291, U2-ADR-292, U2-ADR-293, U2-ADR-294, U2-ADR-295, U2-ADR-296, U2-ADR-297, U2-ADR-298, U2-ADR-300, U2-ADR-302, U2-ADR-303, U2-ADR-305, U2-ADR-306, U2-ADR-307, U2-ADR-308, U2-ADR-309, U2-ADR-310, U2-ADR-311, U2-ADR-312, U2-ADR-313, U2-ADR-314, U2-ADR-315, U2-ADR-316, U2-ADR-317, U2-ADR-318, U2-ADR-319, U2-ADR-320, U2-ADR-321, U2-ADR-322, U2-ADR-323, U2-ADR-324, U2-ADR-325, U2-ADR-326, U2-ADR-329, U2-ADR-330, U2-ADR-331, U2-ADR-332, U2-ADR-333, U2-ADR-334, U2-ADR-334-Nachtrag, U2-ADR-335, U2-ADR-336, U2-ADR-337, U2-ADR-338, U2-ADR-339, U2-ADR-340, U2-ADR-341, U2-ADR-342, U2-ADR-343, U2-ADR-344, U2-ADR-345, U2-ADR-346, U2-ADR-348-Nachtrag, U2-ADR-349, U2-ADR-350, U2-ADR-351, U2-ADR-352, U2-ADR-353, U2-ADR-354, U2-ADR-356, U2-ADR-357, U2-ADR-358, U2-ADR-359, U2-ADR-360, U2-ADR-361, U2-ADR-362, U2-ADR-363, U2-ADR-364, U2-ADR-366-Nachtrag, U2-ADR-367, U2-ADR-368, U2-ADR-369, U2-ADR-370, U2-ADR-371, U2-ADR-372, U2-ADR-373, U2-ADR-374, U2-ADR-375, U2-ADR-377, U2-ADR-380, U2-ADR-381, U2-ADR-382, U2-ADR-384, U2-ADR-385, U2-ADR-386, U2-ADR-387, U2-ADR-388, U2-ADR-396, U2-ADR-398, U2-ADR-399, U2-ADR-400, U2-ADR-401, U2-ADR-402, U2-ADR-408, U2-ADR-409, U2-ADR-410, U2-ADR-412, U2-ADR-415, U2-ADR-418, U2-ADR-420, U2-ADR-421, U2-ADR-422, U2-ADR-423, U2-ADR-424, U2-ADR-425, U2-ADR-426, U2-ADR-428, U2-ADR-429, U2-ADR-430, U2-ADR-431, U2-ADR-432, U2-ADR-433, U2-ADR-434, U2-ADR-435, U2-ADR-436, U2-ADR-437, U2-ADR-438, U2-ADR-439, U2-ADR-440, U2-ADR-441, U2-ADR-443, U2-ADR-444, U2-ADR-445, U2-ADR-446, U2-ADR-449, U2-ADR-452, U2-ADR-454, U2-ADR-455, U2-ADR-456, U2-ADR-457, U2-ADR-458, U2-ADR-459, U2-ADR-460, U2-ADR-463, U2-ADR-464, U2-ADR-465, U2-ADR-466, U2-ADR-467, U2-ADR-468, U2-ADR-470, U2-ADR-471, U2-ADR-473, U2-ADR-474, U2-ADR-476, U2-ADR-477, U2-ADR-479, U2-ADR-480, U2-ADR-482, U2-ADR-483, U2-ADR-484, U2-ADR-486, U2-ADR-487, U2-ADR-488, U2-ADR-489, U2-ADR-490, U2-ADR-491, U2-ADR-492, U2-ADR-493, U2-ADR-494, U2-ADR-495, U2-ADR-496, U2-ADR-497, U2-ADR-498, U2-ADR-501, U2-ADR-502, U2-ADR-505, U2-ADR-506, U2-ADR-507, U2-ADR-508, U2-ADR-509, U2-ADR-512, U2-ADR-512-Nachtrag, U2-ADR-512-Nachtrag, U2-ADR-512-Nachtrag, U2-ADR-513, U2-ADR-514, U2-ADR-515, U2-ADR-516, U2-ADR-517, U2-ADR-518, U2-ADR-520, U2-ADR-523, U2-ADR-524, U2-ADR-527, U2-ADR-529, vivodepot-B16-ADR-033-wcag-2-2-level-aa-als-grundstruktur-nicht-nachr-stung-2026-04-01.md
+**gilt** (369): U2-ADR-001, U2-ADR-002, U2-ADR-003, U2-ADR-004, U2-ADR-005, U2-ADR-005-Nachtrag, U2-ADR-006, U2-ADR-008, U2-ADR-009, U2-ADR-011, U2-ADR-013, U2-ADR-014, U2-ADR-016, U2-ADR-017, U2-ADR-020, U2-ADR-021, U2-ADR-022, U2-ADR-024, U2-ADR-025, U2-ADR-026, U2-ADR-027, U2-ADR-028, U2-ADR-029, U2-ADR-030, U2-ADR-031, U2-ADR-034, U2-ADR-035, U2-ADR-038, U2-ADR-039, U2-ADR-040, U2-ADR-041, U2-ADR-043, U2-ADR-045, U2-ADR-047, U2-ADR-048, U2-ADR-049, U2-ADR-051, U2-ADR-053, U2-ADR-054, U2-ADR-055, U2-ADR-056, U2-ADR-057, U2-ADR-059, U2-ADR-061, U2-ADR-062-Nachtrag, U2-ADR-065, U2-ADR-068, U2-ADR-075, U2-ADR-076, U2-ADR-077, U2-ADR-078, U2-ADR-079, U2-ADR-080, U2-ADR-081, U2-ADR-082, U2-ADR-083, U2-ADR-084, U2-ADR-085, U2-ADR-086, U2-ADR-087, U2-ADR-088, U2-ADR-090, U2-ADR-091, U2-ADR-093, U2-ADR-094-Nachtrag, U2-ADR-095, U2-ADR-097, U2-ADR-098, U2-ADR-098-Nachtrag, U2-ADR-099, U2-ADR-102, U2-ADR-105, U2-ADR-106, U2-ADR-107, U2-ADR-108, U2-ADR-110, U2-ADR-111, U2-ADR-114, U2-ADR-117, U2-ADR-118, U2-ADR-119, U2-ADR-120, U2-ADR-122, U2-ADR-123, U2-ADR-124, U2-ADR-125, U2-ADR-127, U2-ADR-128, U2-ADR-131, U2-ADR-134, U2-ADR-137, U2-ADR-138, U2-ADR-141, U2-ADR-142, U2-ADR-143, U2-ADR-144, U2-ADR-145, U2-ADR-146, U2-ADR-147, U2-ADR-148, U2-ADR-149, U2-ADR-150, U2-ADR-151, U2-ADR-152, U2-ADR-153, U2-ADR-154, U2-ADR-155, U2-ADR-156, U2-ADR-156-Nachtrag, U2-ADR-156-Nachtrag, U2-ADR-156-Nachtrag, U2-ADR-156-Nachtrag, U2-ADR-156-Nachtrag, U2-ADR-157, U2-ADR-158, U2-ADR-159, U2-ADR-160, U2-ADR-160-Nachtrag, U2-ADR-162, U2-ADR-163, U2-ADR-164, U2-ADR-165, U2-ADR-166, U2-ADR-167, U2-ADR-168, U2-ADR-170, U2-ADR-171, U2-ADR-172, U2-ADR-173, U2-ADR-174, U2-ADR-175, U2-ADR-181, U2-ADR-182, U2-ADR-184, U2-ADR-185, U2-ADR-186, U2-ADR-187, U2-ADR-188, U2-ADR-189, U2-ADR-190, U2-ADR-194, U2-ADR-196, U2-ADR-197, U2-ADR-202, U2-ADR-207, U2-ADR-208, U2-ADR-209, U2-ADR-211, U2-ADR-212, U2-ADR-213, U2-ADR-214, U2-ADR-215, U2-ADR-216, U2-ADR-217, U2-ADR-218, U2-ADR-219, U2-ADR-220, U2-ADR-221, U2-ADR-222, U2-ADR-223, U2-ADR-224, U2-ADR-225, U2-ADR-226, U2-ADR-227, U2-ADR-228, U2-ADR-229, U2-ADR-230, U2-ADR-231, U2-ADR-232, U2-ADR-233, U2-ADR-235, U2-ADR-236, U2-ADR-237, U2-ADR-238, U2-ADR-241, U2-ADR-244, U2-ADR-245, U2-ADR-246, U2-ADR-247, U2-ADR-249, U2-ADR-250, U2-ADR-251, U2-ADR-252, U2-ADR-253, U2-ADR-254, U2-ADR-255, U2-ADR-256, U2-ADR-257, U2-ADR-258, U2-ADR-259, U2-ADR-260, U2-ADR-262, U2-ADR-263, U2-ADR-266, U2-ADR-267, U2-ADR-269, U2-ADR-271, U2-ADR-273, U2-ADR-274, U2-ADR-275, U2-ADR-276, U2-ADR-277, U2-ADR-278, U2-ADR-279, U2-ADR-280, U2-ADR-282, U2-ADR-284, U2-ADR-285, U2-ADR-290, U2-ADR-291, U2-ADR-292, U2-ADR-293, U2-ADR-294, U2-ADR-296, U2-ADR-297, U2-ADR-298, U2-ADR-300, U2-ADR-302, U2-ADR-303, U2-ADR-305, U2-ADR-306, U2-ADR-308, U2-ADR-309, U2-ADR-310, U2-ADR-311, U2-ADR-312, U2-ADR-313, U2-ADR-314, U2-ADR-315, U2-ADR-316, U2-ADR-317, U2-ADR-318, U2-ADR-319, U2-ADR-320, U2-ADR-321, U2-ADR-322, U2-ADR-323, U2-ADR-324, U2-ADR-325, U2-ADR-329, U2-ADR-331, U2-ADR-332, U2-ADR-334, U2-ADR-334-Nachtrag, U2-ADR-335, U2-ADR-336, U2-ADR-337, U2-ADR-339, U2-ADR-340, U2-ADR-341, U2-ADR-342, U2-ADR-346, U2-ADR-348-Nachtrag, U2-ADR-349, U2-ADR-350, U2-ADR-351, U2-ADR-352, U2-ADR-353, U2-ADR-354, U2-ADR-356, U2-ADR-357, U2-ADR-358, U2-ADR-359, U2-ADR-360, U2-ADR-361, U2-ADR-362, U2-ADR-363, U2-ADR-364, U2-ADR-366-Nachtrag, U2-ADR-367, U2-ADR-368, U2-ADR-369, U2-ADR-370, U2-ADR-371, U2-ADR-372, U2-ADR-373, U2-ADR-374, U2-ADR-375, U2-ADR-377, U2-ADR-380, U2-ADR-381, U2-ADR-382, U2-ADR-384, U2-ADR-385, U2-ADR-386, U2-ADR-387, U2-ADR-388, U2-ADR-398, U2-ADR-399, U2-ADR-400, U2-ADR-401, U2-ADR-402, U2-ADR-408, U2-ADR-409, U2-ADR-412, U2-ADR-415, U2-ADR-418, U2-ADR-420, U2-ADR-422, U2-ADR-423, U2-ADR-425, U2-ADR-426, U2-ADR-428, U2-ADR-429, U2-ADR-430, U2-ADR-431, U2-ADR-432, U2-ADR-434, U2-ADR-436, U2-ADR-437, U2-ADR-441, U2-ADR-443, U2-ADR-444, U2-ADR-445, U2-ADR-446, U2-ADR-449, U2-ADR-452, U2-ADR-454, U2-ADR-456, U2-ADR-457, U2-ADR-458, U2-ADR-460, U2-ADR-463, U2-ADR-464, U2-ADR-467, U2-ADR-468, U2-ADR-470, U2-ADR-473, U2-ADR-474, U2-ADR-476, U2-ADR-480, U2-ADR-483, U2-ADR-484, U2-ADR-486, U2-ADR-487, U2-ADR-488, U2-ADR-489, U2-ADR-490, U2-ADR-491, U2-ADR-492, U2-ADR-493, U2-ADR-494, U2-ADR-495, U2-ADR-496, U2-ADR-497, U2-ADR-498, U2-ADR-501, U2-ADR-502, U2-ADR-505, U2-ADR-506, U2-ADR-508, U2-ADR-509, U2-ADR-512, U2-ADR-512-Nachtrag, U2-ADR-512-Nachtrag, U2-ADR-512-Nachtrag, U2-ADR-512-Nachtrag, U2-ADR-513, U2-ADR-514, U2-ADR-516, U2-ADR-520, U2-ADR-523, U2-ADR-524, U2-ADR-529, U2-ADR-530, U2-ADR-531, U2-ADR-533, U2-ADR-535, vivodepot-B16-ADR-033-wcag-2-2-level-aa-als-grundstruktur-nicht-nachr-stung-2026-04-01.md
 
-**teilweise überholt** (10): U2-ADR-012, U2-ADR-015, U2-ADR-032, U2-ADR-033, U2-ADR-058, U2-ADR-062, U2-ADR-066, U2-ADR-089-Nachtrag, U2-ADR-103, U2-ADR-504
+**teilweise überholt** (7): U2-ADR-015, U2-ADR-032, U2-ADR-058, U2-ADR-062, U2-ADR-089-Nachtrag, U2-ADR-103, U2-ADR-504
 
-**überholt** (9): U2-ADR-042, U2-ADR-044, U2-ADR-046, U2-ADR-064, U2-ADR-169, U2-ADR-270, U2-ADR-304, U2-ADR-347, U2-ADR-348
+**überholt** (6): U2-ADR-044, U2-ADR-046, U2-ADR-169, U2-ADR-270, U2-ADR-304, U2-ADR-348
 
 **gegenstandslos** (1): U2-ADR-077-Nachtrag
 
-**ungeprüft** (37): U2-ADR-112, U2-ADR-183, vivodepot-B16-ADR-113-erst-eintritts-architektur-verschluesselungs-disziplin-2026-05-24.md, vivodepot-B16-ADR-102-modus-wechsel-disziplin-2026-05-24.md, vivodepot-B16-ADR-098-lese-app-architektur-2026-05-23.md, vivodepot-B16-ADR-097-notfallkarte-als-druck-export-2026-05-23.md, vivodepot-B16-ADR-094-welcome-architektur-konsolidierung-2026-05-21.md, vivodepot-B16-ADR-088-mutterpass-komplement-schwangerschaften-array-2026-05-20.md, vivodepot-B16-ADR-087-erbschafts-vorlage-konsumenten-schicht-2026-05-20.md, vivodepot-B16-ADR-085-lese-app-krypto-sync-auf-stand-b16-adr-050-2026-05-19.md, vivodepot-B16-ADR-084-lese-datei-provenance-anzeige-2026-05-19.md, vivodepot-B16-ADR-082-test-schluessel-bypass-entfernung-2026-05-19.md, vivodepot-B16-ADR-075-harmonisierungs-sprint-feld-sektor-zuordnung-v2-2026-05-08.md, vivodepot-B16-ADR-074-sektor-agnostische-datenschicht-2026-05-08.md, vivodepot-B16-ADR-067-ci-cd-haertung-2026-05-04.md, vivodepot-B16-ADR-064-beziehungs-codierung-anker-sub-depot-eigentuemer-2026-04-28.md, vivodepot-B16-ADR-063-fhir-provenance-sub-depot-ips-export-2026-04-28.md, vivodepot-B16-ADR-062-provenance-erhaltung-beim-sub-depot-export-2026-04-28.md, vivodepot-B16-ADR-061-notfall-cache-konsolidierung-fuenf-situationsblaetter-2026-05-23.md, vivodepot-B16-ADR-059-ci-cd-haertung-entwurf-2026-09-19.md, vivodepot-B16-ADR-057-privacy-erzwingung-entwurf-2026-09-19.md, vivodepot-B16-ADR-055-externe-test-quellen-krypto-schicht-2026-04-27.md, vivodepot-B16-ADR-054-schema-migration-sauberer-schnitt-2026-04-26.md, vivodepot-B16-ADR-052-sorge-struktur-sub-depot-hierarchie-2026-04-26.md, vivodepot-B16-ADR-047-nutzerfuehrung-v1-2026-04-25.md, vivodepot-B16-ADR-031-bordmittel-linie-web-crypto-api-als-fundament-pbkdf2-in-v1-0-2026-04-01.md, vivodepot-B16-ADR-030-feature-detection-mit-progressive-enhancement-statt-user-age-2026-04-01.md, vivodepot-B16-ADR-024-institutioneller-template-import-per-datei-und-qr-code-2026-04-01.md, vivodepot-B16-ADR-018-wcag-2-2-als-erweiterter-barrierefreiheitsstandard-2026-04-01.md, vivodepot-B16-ADR-014-leseansicht-eigenstaendig-2026-04-01.md, vivodepot-B16-ADR-006-barrierefreiheit-als-designprinzip-2026-04-01.md, vivodepot-B16-ADR-005-keine-mehrsprachigkeit-in-version-beta-15-2026-04-01.md, vivodepot-B16-ADR-004-eupl-1-2-als-lizenz-des-app-kerns-2026-04-01.md, vivodepot-B16-ADR-003-aes-256-verschluesselung-lokal-fruehe-2025-01-01.md, vivodepot-B16-ADR-002-fhir-r4-als-interoperabilit-tsstandard-m-rz-2026-04-01.md, vivodepot-B16-ADR-001-single-file-html-architektur-2025-04-01.md, vivodepot-B16-ADR-085-Nachtrag-nachtrag-aad-bindung-krypto-versions-feld-2026-05-23.md
+**ungeprüft** (31): U2-ADR-112, U2-ADR-183, vivodepot-B16-ADR-113-erst-eintritts-architektur-verschluesselungs-disziplin-2026-05-24.md, vivodepot-B16-ADR-102-modus-wechsel-disziplin-2026-05-24.md, vivodepot-B16-ADR-098-lese-app-architektur-2026-05-23.md, vivodepot-B16-ADR-085-lese-app-krypto-sync-auf-stand-b16-adr-050-2026-05-19.md, vivodepot-B16-ADR-084-lese-datei-provenance-anzeige-2026-05-19.md, vivodepot-B16-ADR-082-test-schluessel-bypass-entfernung-2026-05-19.md, vivodepot-B16-ADR-074-sektor-agnostische-datenschicht-2026-05-08.md, vivodepot-B16-ADR-067-ci-cd-haertung-2026-05-04.md, vivodepot-B16-ADR-064-beziehungs-codierung-anker-sub-depot-eigentuemer-2026-04-28.md, vivodepot-B16-ADR-063-fhir-provenance-sub-depot-ips-export-2026-04-28.md, vivodepot-B16-ADR-062-provenance-erhaltung-beim-sub-depot-export-2026-04-28.md, vivodepot-B16-ADR-059-ci-cd-haertung-entwurf-2026-09-19.md, vivodepot-B16-ADR-057-privacy-erzwingung-entwurf-2026-09-19.md, vivodepot-B16-ADR-055-externe-test-quellen-krypto-schicht-2026-04-27.md, vivodepot-B16-ADR-054-schema-migration-sauberer-schnitt-2026-04-26.md, vivodepot-B16-ADR-052-sorge-struktur-sub-depot-hierarchie-2026-04-26.md, vivodepot-B16-ADR-047-nutzerfuehrung-v1-2026-04-25.md, vivodepot-B16-ADR-031-bordmittel-linie-web-crypto-api-als-fundament-pbkdf2-in-v1-0-2026-04-01.md, vivodepot-B16-ADR-030-feature-detection-mit-progressive-enhancement-statt-user-age-2026-04-01.md, vivodepot-B16-ADR-024-institutioneller-template-import-per-datei-und-qr-code-2026-04-01.md, vivodepot-B16-ADR-018-wcag-2-2-als-erweiterter-barrierefreiheitsstandard-2026-04-01.md, vivodepot-B16-ADR-014-leseansicht-eigenstaendig-2026-04-01.md, vivodepot-B16-ADR-006-barrierefreiheit-als-designprinzip-2026-04-01.md, vivodepot-B16-ADR-005-keine-mehrsprachigkeit-in-version-beta-15-2026-04-01.md, vivodepot-B16-ADR-004-eupl-1-2-als-lizenz-des-app-kerns-2026-04-01.md, vivodepot-B16-ADR-003-aes-256-verschluesselung-lokal-fruehe-2025-01-01.md, vivodepot-B16-ADR-002-fhir-r4-als-interoperabilit-tsstandard-m-rz-2026-04-01.md, vivodepot-B16-ADR-001-single-file-html-architektur-2025-04-01.md, vivodepot-B16-ADR-085-Nachtrag-nachtrag-aad-bindung-krypto-versions-feld-2026-05-23.md
 

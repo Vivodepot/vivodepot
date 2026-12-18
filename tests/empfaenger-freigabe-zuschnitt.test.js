@@ -11,7 +11,7 @@ const { ladeKern } = require('./load-kern.js');
 const { ladeLesen } = require('./load-lesen.js');
 
 const PW = 'freigabe-zuschnitt-inhaberin';
-const PW_FACH = 'freigabe-zuschnitt-fach-pw';
+const PW_FACH = 'Freigabe-Zuschnitt-Fach-2026';
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 const DASEIN = ['pregnancy', 'pregnancyEstimatedDueDate', 'wanderingRisk', 'wanderingRiskDetails'];
 

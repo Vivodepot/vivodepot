@@ -71,6 +71,11 @@ const STUDIO = studioLesefassung(fs.readFileSync(path.join(REPO, 'vivodepot-stud
 const L = 'leer', M = 'gemeldet', K = 'kein-ausgabeweg';
 /* Schlüssel: „<funktion> | <prädikat>". Bei `gemeldet` nennt `stelle` die Funktion, die den Verlust meldet. */
 const FILTER = {
+  'rechtsraumModulPruefen | Boolean': [K, 'Bereich FORMAT-MODUL-PRUEFER (Kern wörtlich, 17.12.2026 M6): _formatChipzuordnungKopie baut die Liste erlaubter Angaben-Schlüssel eines Chip-Felds, verwirft keine Angabe'],
+  'rechtsraumModulPruefen | (z) => z.anhang': [K, 'Bereich FORMAT-MODUL-PRUEFER (Kern wörtlich, 11.12.2026): zählt Anhang-Rollen auf Doppel, verwirft keine Angabe'],
+  'rechtsraumModulPruefen | (s) => s.index === \'*\'': [K, 'Bereich FORMAT-MODUL-PRUEFER (Kern wörtlich, 17.12.2026): _formatSternGruppen nennt die Wiederholungsgruppen eines Ziels, um Zuordnungen gleicher Gruppe zu vergleichen; verwirft keine Angabe'],
+  'rechtsraumModulPruefen | (s) => [\'ziel\', \'anhang\', \'pflicht\', \'vertreter\', \'angabe\']': [K, 'Bereich FORMAT-MODUL-PRUEFER (Kern wörtlich): prüft, ob ein Eintrag allein steht, verwirft keine Angabe'],
+  'rechtsraumModulPruefen | (m) => m && typeof m === \'object\' && m.art === art': [K, 'Bereich FORMAT-MODUL-PRUEFER (Kern wörtlich, 15.12.2026): pruefmoduleDerArt wählt die Prüfmodule einer Art, etwa einheiten@1, verwirft keine Angabe'],
   '_rechtsraumModulUebersetzenMirror | (z) => typeof z === \'string\'': [L, 'Zweck-Liste: nur Einträge, die keine Zeichenkette sind — das Schema kennt keine anderen'],
   '_rechtsraumModulUebersetzen | z => typeof z === \'string\'': [L, 'dasselbe, Kern-Spiegel'],
   'csvParseZeilen | (z) => z.some((x) => String(x).trim() !== \'\')': [L, 'ganz leere CSV-Zeilen'],
@@ -95,7 +100,7 @@ const FILTER = {
   'anfrageAssistentTrefferZeigen | (t) => !drin.has(t.kennung)': [K, 'Suche im Assistenten Anfrage: blendet schon gewählte Angaben aus der Trefferliste aus'],
   'paletteEintraege | (e) => e.kennung.indexOf(\'/\') < 0 && e.kennung.indexOf(\'[\') < 0': [K, 'Palette'],
   // Steht nach paletteEintraege in der Konstante STUDIO_GRUPPEN, die Klassenprobe ordnet sie dieser Funktion zu.
-  'paletteEintraege | (b) => b !== \'pro-finanzen-verbindlichkeiten\'': [K, 'Palette: Gruppe „Nachweise“ ohne die Pro-Finanzen, die in der Gruppe „Zahlung“ stehen; verwirft keine Angabe'],
+  'paletteEintraege | (b) => g.proBereicheOhne.indexOf(b) < 0': [K, 'Palette: eine Gruppe nimmt die Pro-Bereiche ohne die im Inhaltsmodul genannten auf (Nachweise ohne die Pro-Finanzen, die unter „Zahlung“ stehen); verwirft keine Angabe'],
   // S-2 (Wort der Gegenlesung 16.11.2026, je Eintrag einzeln): Gruppen der Bausteinliste, Suche je Gruppe, abgelegte Bausteine — nur Anzeige
   'katalogIndexeGenutzt | (i) => i >= 0': [K, 'Palette: abgelegte Bausteine'],
   'paletteRendern | (e) => studioGruppeVon(e) === g.id': [K, 'Palette: Gruppe'],
@@ -114,7 +119,18 @@ const FILTER = {
   'uebersetzungFunde | (x) => a.indexOf(x) < 0': [K, 'Prüfung: Platzhalter, die nur in der Übersetzung stehen'],
   'uebersetzungZeilen | (k) => {': [K, 'Anzeige der Übersetzungsmaske: Suche und „nur offene“; die Texte bleiben im Stand'],
   'einreichungVorlagenKennungen | (k) => typeof k === \'string\'': [K, 'ermittelt, welche Kennungen Vorlagen-Wortlaut sind, für die Haken-Art; verwirft keine Angabe'],
+  // Signierstelle unter v3 (13.12.2026): sucht je assertionMethod genau einen Eintrag in verificationMethod; kein Treffer oder mehrere lehnen ab
+  // Zertifikatsende (14.12.2026): ein fehlendes Ende (null) zählt nicht; ein unlesbares gilt als abgelaufen, ohne Filter
+  '_fruehestesEnde | (e) => e != null': [L, 'Zertifikat ohne Ende: kein Ablauf angegeben, keine Angabe des Studios'],
+  '_cidSchluesselLesen | (m) => m && typeof m === \'object\' && m.id === id': [K, 'Zertifikat der Signierstelle: Schlüssel zur assertionMethod nachschlagen; verwirft keine Angabe'],
   'beitragNennungZeile | (t) => t !== \'\'': [L, 'Nennungszeile im Beitrags-PDF: entfernt ausschließlich die leere ORCID-Stelle; Probe [Haken·Nennungszeile] in studio-beitrag-haken'],
+  // FHIR-Prüfer Schritt 5: Bereich FHIR-PRUEFER, wörtlich aus dem Kern (vom Erheber des FHIR-Prüfers erzeugt); Prüfung, nichts geht in eine Datei
+  'pruefmoduleDerArt | (m) => m && typeof m === \'object\' && m.art === art': [K, 'wählt die Prüfmodule einer Prüfer-Art'],
+  '_igStrukturPruefen | (m) => m && m !== auszug && m.profile': [K, 'Prüfung: weitere Module mit Profilen für die Profilsuche'],
+  '_igStrukturPruefen | (r) => String(r.i).split(\'.\')[0] === typ': [K, 'Prüfung: Regeln des Ressourcentyps'],
+  '_igStrukturPruefen | (s) => {': [K, 'Prüfung: Scheiben gleichen Typs bei der Zuordnung'],
+  '_igStrukturPruefen | Boolean': [K, 'Prüfung: Zieltypen eines Verweises ohne unbekannte Profile'],
+  "_igStrukturPruefen | (c) => c && typeof c.code === 'string'": [K, 'Prüfung: Codes eines Werts gegen die Wertemenge der Bindung'],
 };
 
 function filterStellen(quelle) {

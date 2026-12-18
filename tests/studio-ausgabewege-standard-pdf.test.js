@@ -62,9 +62,10 @@ test('[Studio·Ausgabewege·Rot-Beweis] neuer Weg, verschwundene Lücke und fehl
 const fsm = require('node:fs');
 const vm = require('node:vm');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 function studioGeladen() {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const html = fsm.readFileSync(GEN_PATH, 'utf8');
   const a = html.indexOf('<script id="qrcode_VivodepotInline">');
   vm.runInContext(html.slice(html.indexOf('>', a) + 1, html.indexOf('</script>', a)), g.sandbox);

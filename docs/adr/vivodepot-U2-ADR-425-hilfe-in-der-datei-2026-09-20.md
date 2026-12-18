@@ -4,7 +4,7 @@
 **Status heute:** gilt
 **Datum:** 20.09.2026
 **Bezug:** U2-ADR-423 (Sprachmodule übersetzen Zusicherungssätze — dieselbe Rückfall-/Übersetzungsmechanik)
-**Betrifft:** `vivodepot.html` (`HILFE_THEMEN`, `hilfeThemaModell`, `hilfeThemaHTML`, `hilfeUebersichtHTML`, `hilfeOverlayHTML`, Print-CSS), `vivodepot-lesen.html` (`HILFE_LESEN_FRAGEN`, `hilfeEmpfaengerinModell`, `hilfeEmpfaengerinHTML`), `tools/hilfe-website-export-erzeugen.js`
+**Betrifft:** `vivodepot.html` (`HILFE_THEMEN`, `hilfeThemaModell`, `hilfeThemaHTML`, `hilfeUebersichtHTML`, `hilfeOverlayHTML`, Print-CSS), `vivodepot-lesen.html` (`HILFE_LESEN_FRAGEN`, `hilfeEmpfaengerinModell`, `hilfeEmpfaengerinHTML`), `hilfe-website-export-erzeugen` (intern)
 
 ## Befund
 
@@ -16,7 +16,7 @@ Gewünscht ist eine Bedienungsanleitung. Gemessen (19./20.09.2026): kein neuer W
 2. **`HILFE_THEMEN`** (Kern) — reine Struktur ohne Nutzerdaten, zehn Themen (Liste unten, das zehnte als Nachtrag), Titel aus dem Textsatz, `anzahlAbschnitte` je Thema bestimmt, wie viele `hilfe:<id>.abschnittN`-Kennungen es gibt.
 3. **Ein Thema umbenannt (20.09.2026):** „Umzug auf ein neues Gerät" → **„Die Datei ist Ihr Depot"** (`datei-ist-das-depot`). Es gibt keine Geräte-Kopplung; der echte Ablauf ist, die Datei zu kopieren und mit demselben Passwort zu öffnen. Kein fehlender Ablauf wird als Anleitung verkleidet.
 4. **Druckfassung ohne zweite Quelle:** dieselbe Overlay-Mechanik wie Notfallblatt/PV-Dokument (`#hilfe-overlay`, `window.print()`, dieselbe `@media print`-Ausnahmeliste) — die Druckfassung ist die Bildschirmfassung, nur ohne App-Hülle.
-5. **Website-Export als eigenes Werkzeug** (`tools/hilfe-website-export-erzeugen.js`, `--check`-Wächter wie jeder andere Erzeuger hier): liest `HILFE_THEMEN` + `AB_WERK_TEXTSATZ_DE/EN` aus dem Kern, schreibt `docs/hilfe-website-export.json`. Nur Themen MIT Inhalt erscheinen — ein leeres Thema erzeugt keine leere Website-Seite.
+5. **Website-Export als eigenes Werkzeug** (`hilfe-website-export-erzeugen` (intern), `--check`-Wächter wie jeder andere Erzeuger hier): liest `HILFE_THEMEN` + `AB_WERK_TEXTSATZ_DE/EN` aus dem Kern, schreibt `docs/hilfe-website-export.json`. Nur Themen MIT Inhalt erscheinen — ein leeres Thema erzeugt keine leere Website-Seite.
 6. **Lese-App bekommt eine eigene, kurze Hilfe** (20.09.2026): vier feste Fragen einer Empfängerin, die eine fremde Datei öffnet — was ist das, was kann ich damit tun, wer hat es mir geschickt, was passiert mit meinen Daten. Kein eigenes Themen-Register, `strings:`-Kennungen genügen.
 7. **Mechanik gebaut, dann aktiviert (20.09.2026):** die Redaktion hat die Wortlaute für neun Themen und alle vier Lese-App-Fragen geliefert, ein zehntes Thema (`sub-depot`, Einhängen/Abgeben eines Sub-Depots) folgte als Nachtrag, gegen `subDepotEinhaengen`/`btnAushaengen` gemessen. Danach: Sidebar-Eintrag `data-hilfe="1"` (Kern, analog `data-notfall`) öffnet `hilfeOeffnen()` — dieselbe DOM-Injektions-Mechanik wie `notfallblattOeffnen()`, kein `aktiveAnsicht`-Dispatchzweig nötig, das Overlay legt sich unabhängig davon über die Seite. Die Übersicht trägt jetzt zusätzlich einen „Schließen"-Knopf (vorher gab es aus der Übersicht keinen Ausgang, nur „Zurück" aus einem Thema zur Übersicht). In der Lese-App tauscht der Topbar-Knopf `#btn-hilfe` `#content` gegen `hilfeEmpfaengerinHTML()` — derselbe Ersetzungsweg wie ein Sidebar-Klick, kein eigenes Overlay.
 

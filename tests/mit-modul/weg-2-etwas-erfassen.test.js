@@ -78,8 +78,7 @@ async function eingerichtet(seite) {
       .find((b) => /anleg|einricht|erstell|speicher|weiter|fertig|ok/i.test(b.textContent || ''));
     if (k) k.click();
   });
-  await seite.waitForTimeout(600);
-  return seite.evaluate(() => { const e = document.querySelector('#id-pw'); return !e || e.getBoundingClientRect().width === 0; });
+  return require('../weg-hilfen.js').bisEingerichtet(seite);
 }
 
 async function wegGehen(seite, { probe = PROBE } = {}) {

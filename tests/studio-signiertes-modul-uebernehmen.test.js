@@ -23,7 +23,7 @@ const b64u = (o) => Buffer.from(JSON.stringify(o), 'utf8').toString('base64url')
 const JWS_MODUL = b64u({ alg: 'EdDSA' }) + '.' + b64u({ id: 'erbrecht-de', titel: 'Erbrecht Deutschland', moduleVersion: 2 }) + '.' + 'c2ln';
 const ZERT = b64u({ alg: 'EdDSA' }) + '.' + b64u({ vc: {} }) + '.' + 'c2ln';
 const ERGEBNIS_SIGNIERT = { format: 'vivodepot-signierstelle-ergebnis/1', antragId: ANTRAG_ID, signiert: true,
-  signierstelleVermerk: { vermerk: 'dmVybWVyaw', signatur: 'c2ln', zertifikatJws: ZERT }, zeit: '2026-12-02T09:00:00Z' };
+  signierstelleVermerk: { jws: JSON.stringify({ payload: 'dmVybWVyaw', signatures: [{ protected: 'e30', signature: 'c2ln' }, { protected: 'e30', signature: 'c2ln' }] }), zertifikatJws: ZERT }, zeit: '2026-12-02T09:00:00Z' };
 const ERGEBNIS_ABGELEHNT = { format: 'vivodepot-signierstelle-ergebnis/1', antragId: ANTRAG_ID, signiert: false,
   grund: 'urteil-abgewiesen', fundstellen: ['R-QUELLE-01', 'R-BLOCK-03'], zeit: '2026-12-02T09:00:00Z' };
 const ANTRAG = { format: 'vivodepot-herausgeber-antragsdatei/1', art: 'vorlage', antragId: ANTRAG_ID, ausstelltag: '2026-11-30',

@@ -11,7 +11,7 @@ const KENNUNG = 'github';
 
 // Die Dateien, die Menschen im öffentlichen Repository lesen (Wurzel und Wegweiser).
 const DATEIEN = Object.freeze([
-  'README.md', 'README_en.md', 'QUICKSTART.md', 'QUICKSTART_en.md', 'DEVELOPING.md', 'CONTRIBUTING.md', 'FAQ.md',
+  'README.md', 'README_de.md', 'QUICKSTART.md', 'QUICKSTART_de.md', 'DEVELOPING.md', 'CONTRIBUTING.md', 'FAQ.md',
   'SECURITY.md', 'LICENSING.md', 'DOCS.md', 'publiccode.yml', 'funding.json', 'CITATION.cff',
 ]);
 

@@ -48,8 +48,8 @@ wäre die (kommende) Freigabe wertlos. Byte-Identität war deshalb kein Nebenzie
 Vor dem Umbau wurde die **Ist-Ausgabe** des unveränderten `pvDokumentAbschnitte()` + `pvDokumentHTML()` über
 eine 42-Fälle-Matrix (`tests/pv-golden-matrix.js`, jeder Zweig: Sentinel-Skips, refMehrfach über Override UND
 Register-Ref, Organspende-Vorrang-Guard, Frist-Inline, feste Klauseln, leerer + Voll-Fall) als **Golden-Fixture**
-(`tests/fixtures/pv-golden.json`, 161 Abschnitte / 388 Zeilen) eingefroren — Ground Truth. Der stehende Test
-`tests/pv-generator-byte-identisch.test.js` prüft den neuen Generator **gegen diese Fixture** auf beiden Ebenen:
+(`pv-golden` (intern), 161 Abschnitte / 388 Zeilen) eingefroren — Ground Truth. Der stehende Test
+`pv-generator-byte-identisch` (intern) prüft den neuen Generator **gegen diese Fixture** auf beiden Ebenen:
 `abschnitte`-Struktur (JSON, cross-realm-sicher) **und** die volle `pvDokumentHTML`-**Byte-Ausgabe**. **Grün =
 die Extraktion lässt die PV-Ausgabe unverändert.** Die Fixture ist damit die eingefrorene Vertragsdefinition der
 PV-Ausgabe: eine Änderung an ihr ist eine bewusste Wortlaut-Entscheidung (anwaltliche Freigabe), kein Refactor.
@@ -88,7 +88,7 @@ zwei Änderungen, wenn verschiedene Instrument-Typen getrennt sichtbar sein soll
 
 ## Verifikation
 
-- Node-Suite **1233/0** (+4: `tests/pv-generator-byte-identisch.test.js` — Fixture/Matrix-Deckung, abschnitte-
+- Node-Suite **1233/0** (+4: `pv-generator-byte-identisch` (intern) — Fixture/Matrix-Deckung, abschnitte-
   Byte-Identität, HTML-Byte-Identität, Engine≡pvDokumentAbschnitte).
 - Block-Pins byte-identisch (VdCrypto `8d31c678…`, JWS `d0541ea7…`; dedizierte Pin-Tests 8/0) — der Umbau liegt
   in der App-Logik, weit von den Krypto-Blöcken.

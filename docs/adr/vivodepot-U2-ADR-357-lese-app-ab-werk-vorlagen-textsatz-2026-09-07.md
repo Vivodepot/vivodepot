@@ -1,10 +1,10 @@
 # U2-ADR-357 · Die Lese-App zeigt die zwei Ab-Werk-Vorlagen übersetzbar — Geschwister zu 353, nicht Nachtrag zu 349
 
-**Status heute:** gilt
+**Status heute:** gilt, Tabelle und Erzeuger ersetzt am 12.12.2026 (Nachtrag unten)
 **Datum:** 07.09.2026
 **Betrifft:** `vivodepot-lesen.html` (`TEXTSATZ_EINGEBAUT_LESEN_DOK`,
 `_textsatzKennungEingebautLesenDok`, `_logikModulTexteAufloesenLesen`, `logikModulAbschnitteHTML`),
-`tools/build-dok-textsatz-eingebaut-lesen.js` (neu), `hooks/pre-commit`
+tools/build-dok-textsatz-eingebaut-lesen.js (neu, entfernt 12.12.2026), `hooks/pre-commit`
 **Voraussetzung:** U2-ADR-353 (Kern-seitige Kennungen der zwei Ab-Werk-Vorlagen)
 **Abgesprochen mit:** `0b` (U2-ADR-349, derselbe Grund-Mechanismus für Sektor-/Feld-Beschriftungen)
 
@@ -38,7 +38,7 @@ darum die richtige Form — nicht eine gemeinsame, wachsende Sammelstelle.
 
 ## 3 · Die Entscheidung — derselbe Bauplan wie U2-ADR-349, eigenständig ausgeführt
 
-1. **Eigener Erzeuger** `tools/build-dok-textsatz-eingebaut-lesen.js` — zieht die Kennungen mit
+1. **Eigener Erzeuger** tools/build-dok-textsatz-eingebaut-lesen.js (entfernt 12.12.2026) — zieht die Kennungen mit
    Präfix `dok:erbschein-vorbereitung`/`dok:zugang-zum-recht-beratungshilfe` aus
    `V.TEXTSATZ_EINGEBAUT` im Kern (`ladeKern()`), schreibt sie in eine eigene generierte Region
    (`TEXTSATZ_EINGEBAUT_LESEN_DOK`) in `vivodepot-lesen.html`. `--check`-Modus wie beim
@@ -100,7 +100,7 @@ die U2-ADR-322 an anderer Stelle als „Ort besucht, aber das Label steht INLINE
 `tests/zugang-zum-recht-ab-werk-einlass.test.js` — 19/19, unverändert grün (kein neuer, eigener
 Test geschrieben — Kennungs-/Vokabular-Ergänzung plus Render-Fix, keine neue Fachlogik, die
 eigene Proben verlangt hätte). Beide Generatoren (`build-textsatz-eingebaut-lesen.js`,
-`build-dok-textsatz-eingebaut-lesen.js`) `--check`-rein — kein Drift zwischen Kern und Lese-App.
+build-dok-textsatz-eingebaut-lesen.js, entfernt 12.12.2026) `--check`-rein — kein Drift zwischen Kern und Lese-App.
 
 **Kein voller Suite-Lauf** (Gate-Disziplin, mehrere Sitzungen bauen parallel dieselbe Nacht,
 Läufe werden einzeln freigegeben).
@@ -109,3 +109,12 @@ Läufe werden einzeln freigegeben).
 
 Wie in U2-ADR-353: `format.praefix` (`"Testament, "`) bleibt inline — dieselbe Begründung, hier
 nicht wiederholt.
+
+## Nachtrag 12.12.2026 · Die Lese-App trägt keinen Dokumentinhalt
+
+Die Lese-App wird öffentlich ausgeliefert und trägt nur Kern, keinen Inhalt. Die Tabelle `TEXTSATZ_EINGEBAUT_LESEN_DOK` mit Kennungen und
+deutschem Wortlaut der Vorlagen und ihr Erzeuger sind entfernt. Eine Kennung `dok:<id>…` kennt die Lese-App nur, wenn `<id>` ein
+Logikmodul der geöffneten Datei ist, genau eines von denen, die sie zeigt (`_istLogikModulKennungLesen`, Menge aus `_logikModuleAlleLesen`).
+Schutz- und Zusicherungsprüfung laufen unverändert davor. Der Zweck dieser ADR, die zwei Vorlagen übersetzbar zu zeigen, bleibt erfüllt:
+die Vorlagen reisen als Logikmodule mit der Datei.
+Probe: `tests/lese-app-kein-dokumentinhalt.test.js` mit Rot-Beweis.

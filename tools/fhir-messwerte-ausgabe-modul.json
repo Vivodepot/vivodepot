@@ -1,0 +1,367 @@
+{
+  "modulTyp": "format",
+  "format": "hl7-fhir-r4-messwerte",
+  "moduleVersion": 1,
+  "richtung": "export",
+  "label": "HL7 FHIR R4 (4.0.1): Messwerte als Bundle",
+  "sprache": "de",
+  "mime": "application/fhir+json",
+  "endung": "json",
+  "standard": {
+    "register": "fhir-r4-observation",
+    "fassung": "R4 4.0.1"
+  },
+  "ausgabe": {
+    "register": "messwerte",
+    "vorlage": {
+      "resourceType": "Bundle",
+      "type": "collection",
+      "timestamp": "{{jetzt}}",
+      "entry": [
+        {
+          "fullUrl": "urn:uuid:{{person.id}}",
+          "resource": {
+            "@teil": "patient"
+          }
+        },
+        {
+          "@je": "werte",
+          "@als": "wert",
+          "@teil": "eintragBeobachtung"
+        },
+        {
+          "@je": "geraete",
+          "@als": "geraet",
+          "@teil": "eintragGeraet"
+        },
+        {
+          "@je": "herkuenfte",
+          "@als": "h",
+          "@teil": "eintragHerkunft"
+        },
+        {
+          "@je": "aenderungen",
+          "@als": "a",
+          "@teil": "eintragAenderung"
+        }
+      ]
+    },
+    "teile": {
+      "patient": {
+        "resourceType": "Patient",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"
+          ]
+        },
+        "name": [
+          {
+            "@wenn": "person.name",
+            "@teil": "name"
+          }
+        ],
+        "birthDate": "{{person.geburtsdatum}}",
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"{{person.sprache|xml}}\" xml:lang=\"{{person.sprache|xml}}\">{{person.anzeige|xml}}</div>"
+        }
+      },
+      "name": {
+        "family": "{{person.name.familienname}}",
+        "given": [
+          "{{person.name.vorname}}"
+        ]
+      },
+      "eintragBeobachtung": {
+        "fullUrl": "urn:uuid:{{wert.id}}",
+        "resource": {
+          "@teil": "beobachtung"
+        }
+      },
+      "beobachtung": {
+        "resourceType": "Observation",
+        "status": "final",
+        "meta": {
+          "@wenn": "wert.angaben.profil",
+          "profile": [
+            "{{wert.angaben.profil}}"
+          ]
+        },
+        "category": [
+          {
+            "@wenn": "wert.angaben.kategorie",
+            "@teil": "kategorie"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "{{wert.code.system}}",
+              "code": "{{wert.code.code}}"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:{{person.id}}"
+        },
+        "effectiveDateTime": "{{wert.zeitpunkt}}",
+        "effectivePeriod": {
+          "@wenn": "wert.zeitraum",
+          "start": "{{wert.zeitraum.beginn}}",
+          "end": "{{wert.zeitraum.ende}}"
+        },
+        "component": [
+          {
+            "@je": "wert.komponenten",
+            "@als": "k",
+            "@teil": "komponente"
+          }
+        ],
+        "valueQuantity": {
+          "@mit": "wert.menge",
+          "@als": "q",
+          "@teil": "menge"
+        },
+        "device": {
+          "@wenn": "wert.geraet",
+          "reference": "urn:uuid:{{wert.geraet.id}}",
+          "display": "{{wert.geraet.name}}"
+        }
+      },
+      "kategorie": {
+        "coding": [
+          {
+            "system": "{{wert.angaben.kategorie.system}}",
+            "code": "{{wert.angaben.kategorie.code}}"
+          }
+        ]
+      },
+      "komponente": {
+        "code": {
+          "coding": [
+            {
+              "system": "{{k.code.system}}",
+              "code": "{{k.code.code}}"
+            }
+          ]
+        },
+        "valueQuantity": {
+          "@mit": "k.menge",
+          "@als": "q",
+          "@teil": "menge"
+        }
+      },
+      "menge": {
+        "@wenn": "q.system",
+        "@teil": "mengeMitSystem",
+        "@sonst": "mengeOhneSystem"
+      },
+      "mengeMitSystem": {
+        "value": "{{q.wert}}",
+        "unit": "{{q.einheit}}",
+        "system": "{{q.system}}",
+        "code": "{{q.einheit}}"
+      },
+      "mengeOhneSystem": {
+        "value": "{{q.wert}}",
+        "unit": "{{q.einheit}}"
+      },
+      "eintragGeraet": {
+        "fullUrl": "urn:uuid:{{geraet.id}}",
+        "resource": {
+          "resourceType": "Device",
+          "deviceName": [
+            {
+              "name": "{{geraet.name}}",
+              "type": "user-friendly-name"
+            }
+          ]
+        }
+      },
+      "eintragHerkunft": {
+        "fullUrl": "urn:uuid:{{h.id}}",
+        "resource": {
+          "@teil": "herkunft"
+        }
+      },
+      "herkunft": {
+        "resourceType": "Provenance",
+        "target": [
+          {
+            "@je": "h.ziele",
+            "@als": "z",
+            "reference": "urn:uuid:{{z}}"
+          }
+        ],
+        "recorded": "{{jetzt}}",
+        "activity": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-DataOperation",
+              "code": "CREATE"
+            }
+          ]
+        },
+        "agent": [
+          {
+            "@teil": "autor"
+          }
+        ]
+      },
+      "autor": {
+        "type": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+              "code": "author"
+            }
+          ]
+        },
+        "who": {
+          "reference": "urn:uuid:{{h.autor}}"
+        }
+      },
+      "eintragAenderung": {
+        "fullUrl": "urn:uuid:{{a.id}}",
+        "resource": {
+          "@teil": "aenderung"
+        }
+      },
+      "aenderung": {
+        "resourceType": "Provenance",
+        "target": [
+          {
+            "reference": "urn:uuid:{{a.ziel}}"
+          }
+        ],
+        "recorded": "{{jetzt}}",
+        "activity": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-DataOperation",
+              "code": "UPDATE"
+            }
+          ]
+        },
+        "agent": [
+          {
+            "@mit": "a",
+            "@als": "h",
+            "@teil": "autor"
+          }
+        ],
+        "entity": [
+          {
+            "@je": "a.fruehere",
+            "@als": "f",
+            "@teil": "revision"
+          }
+        ]
+      },
+      "revision": {
+        "role": "revision",
+        "what": {
+          "display": "{{f.anzeige}}",
+          "identifier": {
+            "@wenn": "f.sha256",
+            "system": "urn:ietf:rfc:3986",
+            "value": "urn:sha256:{{f.sha256}}"
+          }
+        }
+      }
+    },
+    "jeCode": [
+      {
+        "code": {
+          "system": "http://loinc.org",
+          "code": "8867-4"
+        },
+        "angaben": {
+          "kategorie": {
+            "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+            "code": "vital-signs"
+          },
+          "profil": "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+        }
+      },
+      {
+        "code": {
+          "system": "http://loinc.org",
+          "code": "2708-6"
+        },
+        "angaben": {
+          "kategorie": {
+            "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+            "code": "vital-signs"
+          },
+          "profil": "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+        }
+      },
+      {
+        "code": {
+          "system": "http://loinc.org",
+          "code": "9279-1"
+        },
+        "angaben": {
+          "kategorie": {
+            "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+            "code": "vital-signs"
+          },
+          "profil": "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+        }
+      },
+      {
+        "code": {
+          "system": "http://loinc.org",
+          "code": "29463-7"
+        },
+        "angaben": {
+          "kategorie": {
+            "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+            "code": "vital-signs"
+          },
+          "profil": "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+        }
+      },
+      {
+        "code": {
+          "system": "http://loinc.org",
+          "code": "8302-2"
+        },
+        "angaben": {
+          "kategorie": {
+            "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+            "code": "vital-signs"
+          },
+          "profil": "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+        }
+      },
+      {
+        "code": {
+          "system": "http://loinc.org",
+          "code": "8310-5"
+        },
+        "angaben": {
+          "kategorie": {
+            "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+            "code": "vital-signs"
+          },
+          "profil": "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+        }
+      },
+      {
+        "code": {
+          "system": "http://loinc.org",
+          "code": "85354-9"
+        },
+        "angaben": {
+          "kategorie": {
+            "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+            "code": "vital-signs"
+          },
+          "profil": "http://hl7.org/fhir/StructureDefinition/vitalsigns"
+        }
+      }
+    ]
+  }
+}

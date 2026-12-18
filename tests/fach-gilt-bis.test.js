@@ -113,6 +113,27 @@ test('[gilt bis] Vorschlag aus der Vorsorge: eine befristete Vollmacht liefert i
   assert.deepEqual(V.empfaengerkreisGiltBisVorschlaege().map((v) => v.giltBis), ['2030-06-30']);
 });
 
+/* Kryptogutachten v1070, K-06 (Ablauf nur clientseitig): die Prüfung beim Öffnen ist ein Bedienschutz. Wer Datei und Fachpasswort
+   hat und die Uhr oder die App verändert, umgeht sie. Darum schreibt die Inhaberin ein abgelaufenes Fach beim nächsten Speichern ohne
+   Inhalt: die Tür bleibt (Meldung „abgelaufen“), die Einheiten öffnet das Fach nicht mehr. Geprüft am Schlüssel selbst: die
+   Umschläge des Fachs sind mit dem Fachschlüssel nicht zu öffnen. Rot-Beweis: ohne die Zeile im Schreibweg öffnet der Schlüssel
+   des abgelaufenen Fachs jede seiner Einheiten. */
+async function fachUmschlaegeOeffnenMitPasswort(V, datei, pw) {
+  const e = datei.umschlagTabelle[1];
+  const tuer = await V._fachTuerSchluessel(pw, V.base64ToBytes(e.kdf.salt), V.base64ToBytes(e.kdf.tuerSalt), datei.depotUUID);
+  const fachKey = await V._fachSchluesselAusRoh(await V.VdCrypto.decryptDepot(e.fachSchluessel, tuer, V.VdCrypto.aadEinheit(datei.depotUUID, e.kennung)));
+  let offen = 0;
+  for (const [adresse, u] of Object.entries(e.umschlaege)) {
+    try { await V.VdCrypto.schluesselEntwickeln(u, fachKey, V.VdCrypto.aadEinheit(datei.depotUUID, adresse)); offen++; } catch (x) { /* Attrappe */ }
+  }
+  return offen;
+}
+test('[gilt bis·K-06] nach dem Fristende geschrieben, öffnet der Schlüssel des Fachs keine Einheit mehr; vorher schon', async () => {
+  const { V } = kern()();
+  assert.ok((await fachUmschlaegeOeffnenMitPasswort(V, await mutterDatei(ZUKUNFT), PW_FACH)) > 0, 'Gegenprobe: ein geltendes Fach öffnet seine Einheiten');
+  assert.equal(await fachUmschlaegeOeffnenMitPasswort(V, await mutterDatei(VERGANGEN), PW_FACH), 0, 'abgelaufen: keine Einheit');
+});
+
 test('[gilt bis·Rot-Beweis] ohne die Prüfung beim Öffnen geht ein abgelaufenes Fach wieder auf', async () => {
   const original = fs.readFileSync(KERN, 'utf8');
   const anker = '        if (fachAbgelaufen(giltBis)) {';
@@ -125,8 +146,9 @@ test('[gilt bis·Rot-Beweis] ohne die Prüfung beim Öffnen geht ein abgelaufene
     delete require.cache[require.resolve('./load-kern.js')];
     const lade = (o) => require('./load-kern.js').ladeKern(Object.assign({ backen: true }, o || {}));
     const datei = await mutterDatei(VERGANGEN, lade);
-    const d = await direktOeffnen(datei, PW_FACH, lade);
-    assert.equal(d.sektoren.health.ongoingTreatmentNext, 'WERT-IM-FACH', 'genau die Lücke: das abgelaufene Fach öffnet');
+    const d = await direktOeffnen(datei, PW_FACH, lade);   // genau die Lücke der Prüfung: das abgelaufene Fach geht auf …
+    // … aber leer (K-06): die Datei wurde nach dem Fristende geschrieben, das Fach öffnet keine Einheit.
+    assert.equal(((d.sektoren || {}).health || {}).ongoingTreatmentNext, undefined, 'nach dem Fristende geschrieben: kein Inhalt im Fach');
   } finally {
     if (zuvor === undefined) delete process.env.KERN_HTML_PATH; else process.env.KERN_HTML_PATH = zuvor;
     delete require.cache[require.resolve('./load-kern.js')];
@@ -230,3 +252,17 @@ test('[gilt bis·FHIR·Rot-Beweis] ohne die Rolle im Bau fehlt die Vertretung in
     fs.rmSync(tmp, { force: true });
   }
 });
+
+/* Gegenlesung K-06 (14.12.2026): ein vorhandenes, aber unlesbares Datum gilt als abgelaufen, nie als „ohne Ende“ —
+   dieselbe Klasse wie ZERTIFIKAT-ENDE-UNLESBAR-VERLAENGERT. Fehlend (undefined, null, '') heißt weiter: ohne Datum. */
+test('[gilt bis·Form] ein Datum nicht in der Form JJJJ-MM-TT gilt als abgelaufen, ein fehlendes nicht', () => {
+  const { V } = kern()();
+  const heute = '2026-12-14';
+  for (const kaputt of ['31.12.2099', '2099-12-31T00:00', '2099-1-1', 'kaputt', 20991231, true, {}]) {
+    assert.equal(V.fachAbgelaufen(kaputt, heute), true, JSON.stringify(kaputt) + ' gilt als abgelaufen');
+  }
+  for (const fehlt of [undefined, null, '']) assert.equal(V.fachAbgelaufen(fehlt, heute), false, JSON.stringify(fehlt) + ' heißt: ohne Datum');
+  assert.equal(V.fachAbgelaufen('2026-12-14', heute), false, 'der Tag selbst gilt noch');
+  assert.equal(V.fachAbgelaufen('2026-12-13', heute), true, 'gestern ist abgelaufen');
+});
+

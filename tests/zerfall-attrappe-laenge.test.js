@@ -21,7 +21,7 @@ const F = require('../tools/format-pruefen.js');
 
 const REPO = path.join(__dirname, '..');
 const PW = 'attrappe-probe-inhaberin';
-const PW_FACH = 'attrappe-probe-fach';
+const PW_FACH = 'Attrappe-probe-fach-2026';
 
 async function depotMitFach(V) {
   await V.depotAnlegen(PW);

@@ -2,7 +2,7 @@
  "zweck": "Deckel je Datei und Gruppe für Bereichskennungen als Literal außerhalb der Gerüst-Regionen (ein nicht öffentliches Werkzeug). Sinkt nur; Ziel 0 außer den benannten Ausnahmen.",
  "datum": "2026-10-07",
  "summe": {
-  "kern": 337,
+  "kern": 334,
   "lese-app": 46
  },
  "ausnahmen": {
@@ -133,7 +133,6 @@
    "LISTEN_UNTERFELD_PRAEFIX": 1,
    "modulKarteZiel": 1,
    "NOTFALL_KERN_FELDER": 29,
-   "notfallBetriebModell": 2,
    "personLoeschen": 1,
    "sdJwtVcFinanzen": 1,
    "sdJwtVcIdentitaet": 5,
@@ -146,8 +145,7 @@
    "verweisZieleNachziehen": 2,
    "VORSORGE_MODULE": 7,
    "vorsorgeRegalHTML": 1,
-   "WIZARD_DOKUMENT_MAP": 2,
-   "xoevVerwaltung": 1
+   "WIZARD_DOKUMENT_MAP": 2
   },
   "lese-app": {
    "_instrumentTypLabelLesen": 1,
@@ -178,21 +176,6 @@
    "datum": "2026-12-01",
    "wort": "Entscheid 01.12.2026 08:24, je Eintrag",
    "abnahme": "eine Bereichsrolle für die Versichertennummer im Template; dann sinken kbvPkaLesen auf 0, isikLesen auf 0, IMPORT_FORMATE auf 16"
-  },
-  {
-   "gruppen": [
-    "notfallBetriebModell"
-   ],
-   "datei": "kern",
-   "kennung": "'pro-kontakte-vertretungsplan', 'pro-betrieb-zugaenge'",
-   "zuwachs": {
-    "notfallBetriebModell": 2
-   },
-   "eigentuemer": "Pro",
-   "stichtag": "2026-12-04",
-   "datum": "2026-12-01",
-   "wort": "Entscheid 01.12.2026 08:24",
-   "abnahme": "die Pro-Kennungen kommen aus dem Pro-Rezept; notfallBetriebModell sinkt auf 0"
   }
  ]
 }

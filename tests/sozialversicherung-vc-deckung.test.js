@@ -9,7 +9,7 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
 const WURZEL = path.join(__dirname, '..');
-const KATALOG = JSON.parse(fs.readFileSync(path.join(WURZEL, 'bereiche', 'feldkatalog.json'), 'utf8'));
+const KATALOG = require('../tools/lib/feldkatalog-voll.js').feldkatalogVoll(WURZEL);   // voller Katalog (18.12.2026)
 const AUSGENOMMEN = Object.freeze({});
 
 async function frisch() {

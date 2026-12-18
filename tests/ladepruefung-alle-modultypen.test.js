@@ -3,7 +3,7 @@
    den Anker geprüft (`_depotModuleBelegPruefen` → `modulBelegGeprueft`), für jedes Fach von EINLASS_REGISTER, nicht nur für
    Sprachmodule. Vertrauen entsteht nur, wenn die signierte Nutzlast zum Fach passt und inhaltsgleich mit dem gespeicherten Modul ist.
    Reine Kern-Prüfung, kein Schlüsselmaterial: Wegwerf-Sentinel-Anker und Wegwerf-Anbieter-Schlüssel (dasselbe Muster wie
-   tests/c1-beleg-im-depot-logikmodul.test.js). */
+   c1-beleg-im-depot-logikmodul (intern)). */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern, webcrypto } = require('./load-kern.js');
@@ -100,15 +100,19 @@ test('[Ladeprüfung·Rot-Beweis] ein echter Beleg im falschen Fach (signiertes S
   assert.equal(V.modulBelegGeprueft(geoeffnet.logikModule[0]), null);
 });
 
-test('[Ladeprüfung·Rot-Beweis] ein widerrufener Anbieter: kein Vertrauen, auch mit sonst echtem Beleg', async () => {
+/* Bestand (U2-ADR-186): Geprüftes wirkt nach dem Widerruf des Anbieters weiter, getragen vom Prüfvermerk. Ohne ihn trägt nichts. */
+test('[Ladeprüfung·Rot-Beweis] ein widerrufener Anbieter: ohne Prüfvermerk kein Vertrauen, mit Prüfvermerk wirkt der Bestand weiter', async () => {
   const { V } = ladeKern();
   const { d, anbieter } = await eingelassen(V, logikModul());
   const geoeffnet = kopie(d);
   const tp = await V._jwkThumbprint(anbieter.pubJwk);
-  await V._depotModuleBelegPruefen(geoeffnet, true, Object.assign({ widerrufsListe: [tp] }, OPTS));
-  assert.equal(V.modulBelegGeprueft(geoeffnet.logikModule[0]), null);
-  await V._depotModuleBelegPruefen(geoeffnet, true, OPTS);
-  assert.ok(V.modulBelegGeprueft(geoeffnet.logikModule[0]), 'Gegenprobe: ohne Widerruf wirkt derselbe Beleg');
+  const gesperrt = Object.assign({ widerrufsListe: [tp] }, OPTS);
+  await V._depotModuleBelegPruefen(geoeffnet, true, gesperrt);
+  assert.ok(V.modulBelegGeprueft(geoeffnet.logikModule[0]), 'mit Prüfvermerk wirkt sie weiter');
+  const ohne = kopie(d);
+  delete ohne.logikModule[0].beleg.signierstelleVermerk;
+  await V._depotModuleBelegPruefen(ohne, true, gesperrt);
+  assert.equal(V.modulBelegGeprueft(ohne.logikModule[0]), null, 'ohne Prüfvermerk nicht');
 });
 
 test('[Ladeprüfung·Klasse] die Ladeprüfung läuft über EINLASS_REGISTER, nicht über eine eigene Fachliste, und der Textsatz-Weg nutzt dieselbe Kette', () => {

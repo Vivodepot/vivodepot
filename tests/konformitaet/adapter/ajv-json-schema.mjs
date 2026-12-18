@@ -9,7 +9,7 @@
      · In der Suite: die ERFUNDENE Leistung S99000001 (tests/fixtures/fim-schema/S99000001_V1.0.schema.json und
        S99000001-format-modul-json.json). Kein FIM-Inhalt im Repo.
      · Echt: VD_FIM_JSON_SCHEMA (das gepinnte Schema der Leistung) und VD_FIM_JSON_MODUL (das Modul), beide außerhalb des
-       Repos, solange die FITKO der Nutzung der Inhalte nicht zugestimmt hat (U2-ADR-456, U2-ADR-465).
+       Repos (gepinnte Dateien der echten Leistung; Nutzung frei nach U2-ADR-465, Nachtrag 08.11.2026).
    Das Modul gilt hier als von der Ladeprüfung nachgeprüft (gesetzt wie in den Proben, nie über ein Feld des Moduls); die
    Signaturbedingung für eine fremde `schemaUri` hält tests/fim-json-schema-weg.test.js.
 

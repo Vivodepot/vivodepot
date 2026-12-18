@@ -137,3 +137,57 @@ test('[Zug1·Migration] ein Alt-Depot mit bestehenden Dokumenten bekommt KEINE e
       'ROT ERWARTET, wenn falsch: kein Bestandsdokument darf einen erfundenen Ereignis-Anlass tragen — Dokument ' + doc.id);
   }
 });
+
+/* ── Ein Feld erklärt seine Ereignis-Achse im Template (16.12.2026, U2-ADR-534) ──────────────────────
+   Der Kern nennt keinen Feldnamen eines Templates. Ein eingebautes Personen-Referenzfeld, das in keiner Registry steht,
+   ordnet sich darum selbst zu: `ereignisAchse: { ausgenommen: '<Grund>' }` oder `{ ereignisse: [...] }` aus EREIGNIS_ARTEN.
+   Eine ungültige oder fehlende Erklärung bleibt ein Fund. */
+test('[Ereignis·Template-Erklärung] ein Feld mit gültiger Erklärung ist zugeordnet; ohne oder mit ungültiger Erklärung bleibt es ein Fund', () => {
+  const { V } = ladeKern();
+  const sek = V.SEKTOREN.find((s) => s.id === 'identity');
+  const fall = (id, erklaerung) => {
+    const f = { id, label: 'Testfeld', typ: 'ref', entitaet: 'person' };
+    if (erklaerung !== undefined) f.ereignisAchse = erklaerung;
+    sek.sektionen[0].felder.push(f);
+    try {
+      const fund = V.ereignisAchseWaechterFunde().some((x) => x.feldId === id);
+      return { fund };
+    } finally { sek.sektionen[0].felder.pop(); }
+  };
+  assert.equal(fall('erkl_ausgenommen', { ausgenommen: 'test-grund' }).fund, false, 'ausgenommen mit Grund: zugeordnet');
+  assert.equal(fall('erkl_ereignisse', { ereignisse: ['familienstand', 'tod'], dokumentTyp: 'test-dokument' }).fund, false, 'flach mit Ereignissen und Träger: zugeordnet');
+  assert.equal(fall('erkl_ohne').fund, true, 'ohne Erklärung: ein Fund');
+  assert.equal(fall('erkl_leer', { ausgenommen: '  ' }).fund, true, 'leerer Grund: ein Fund');
+  assert.equal(fall('erkl_unbekannt', { ereignisse: ['umzug'] }).fund, true, 'unbekanntes Ereignis: ein Fund');
+  assert.equal(fall('erkl_beides', { ausgenommen: 'x', ereignisse: ['tod'] }).fund, true, 'beides zugleich: ein Fund');
+  assert.deepEqual(V.ereignisAchseWaechterFunde(), [], 'nach der Rücknahme wieder sauber');
+});
+
+test('[Ereignis·Template-Wirkung] eine Erklärung `ereignisse` an einem eingebauten Feld markiert beim Ereignis', async () => {
+  const { V } = ladeKern();
+  await V.depotAnlegen(PW);
+  V.akteurSelbstErklaeren('Tester');
+  const genannt = V.personHinzufuegen({ name: 'Genannte Person' });
+  const fremd = V.personHinzufuegen({ name: 'Andere Person' });
+  const sek = V.SEKTOREN.find((s) => s.id === 'identity');
+  const feld = { id: 'erkl_wirkung', label: 'Testfeld', typ: 'refMehrfach', entitaet: 'person',
+    ereignisAchse: { ereignisse: ['familienstand', 'tod'], dokumentTyp: 'test-dokument' } };
+  sek.sektionen[0].felder.push(feld);
+  try {
+    V.sektorFeldSetzen('identity', 'erkl_wirkung', [{ ref: genannt }]);
+    assert.deepEqual(V.ereignisMarkieren('tod', fremd, new Date()), [], 'eine nicht genannte Person markiert nichts');
+    assert.equal(V.dokumentFuerTyp('test-dokument'), null, 'Vorbedingung: noch kein Dokument des Typs');
+    const m = V.ereignisMarkieren('tod', genannt, new Date());
+    const doc = V.dokumentFuerTyp('test-dokument');
+    assert.ok(doc, 'der Träger entsteht über dokumentTyp');
+    assert.deepEqual(m, [doc.id]);
+    assert.ok(doc.ereignisAnlaesse.some((a) => a.typ === 'tod'));
+    assert.deepEqual(V.ereignisMarkieren('betreuung', genannt, new Date()), [], 'nicht erklärte Art markiert nichts');
+    // flach mit `ereignisse` ohne `dokumentTyp` hat keinen Träger: ein Fund
+    feld.ereignisAchse = { ereignisse: ['tod'] };
+    assert.ok(V.ereignisAchseWaechterFunde().some((x) => x.feldId === 'erkl_wirkung'), 'flach ohne dokumentTyp: ein Fund');
+    feld.ereignisAchse = { ereignisse: ['tod'], dokumentTyp: '  ' };
+    assert.ok(V.ereignisAchseWaechterFunde().some((x) => x.feldId === 'erkl_wirkung'), 'leerer dokumentTyp: ein Fund');
+  } finally { sek.sektionen[0].felder.pop(); }
+  assert.deepEqual(V.ereignisAchseWaechterFunde(), [], 'nach der Rücknahme wieder sauber');
+});

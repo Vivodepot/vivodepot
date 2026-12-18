@@ -131,8 +131,8 @@ test('[A359·3·verweis·Fail-closed] ein ungeprüft-ungültiges ziel (z. B. alt
 
 test('[A359·3·Gegenprobe] ein wirklich unbekannter Typ bleibt aussen vor', () => {
   const { html } = lese(
-    [{ sektorId: SEKTOR, feldId: 'tpl_ort', typ: 'geokoordinate', label: 'Standort' }],
-    { tpl_ort: '52.5,13.4' });
+    [{ sektorId: SEKTOR, feldId: 'tpl_probe_standort', typ: 'geokoordinate', label: 'Standort' }],
+    { tpl_probe_standort: '52.5,13.4' });
   assert.equal(html.includes('Standort'), false,
     'die Menge ist gewachsen, nicht aufgehoben — ein Typ, den niemand rendert, wird nicht geraten');
 });

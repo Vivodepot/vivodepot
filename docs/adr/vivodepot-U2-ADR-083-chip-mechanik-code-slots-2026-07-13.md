@@ -9,7 +9,7 @@ gefundenen Fälle sind im folgenden Abschnitt wörtlich wiedergegeben)
 wurde am 13.07.2026 doch committet (`70e9318`, „Chip-Mechanik für Code-Slot-Felder — E1 Option C,
 Schema 38") und ist im heutigen Kern aktiv (`vivodepot.html`: `chipAusEingabe`, `chipListeMitNeuem`,
 `_codeEintraege`, `_chipFelderVerdrahten`; die drei Felder `allergien`/`medikamente`/`krankheiten`
-tragen weiterhin `codeListe`), Beleg `tests/chip-mechanik.test.js`.
+tragen weiterhin `codeListe`), Beleg `chip-mechanik` (intern).
 
 ## Der Befund, der diesen Bau auslöst
 
@@ -95,7 +95,7 @@ brauchen, bleiben unberührt (E1-d, größerer Befund, nicht Teil dieses Bau).
 den Gate im Browser tatsächlich trägt — Tippen/Enter/Blur/Übernehmen-Haken) ist **nicht am DOM
 getestet**. Der schlanke DOM-Stub in `tests/load-kern.js` simuliert `querySelectorAll`/`appendChild`
 nicht ehrlich (liefert immer `[]` bzw. hängt nichts real ein) — ein DOM-getriebener Test hätte nur
-sich selbst bewiesen, nicht den Code. `tests/chip-mechanik.test.js` prüft deshalb ausschließlich die
+sich selbst bewiesen, nicht den Code. `chip-mechanik` (intern) prüft deshalb ausschließlich die
 Function-Ebene (`chipAusEingabe`, `chipListeMitNeuem`, `_codeEintraege`, `feldValidieren`,
 Migration) — **nicht** die tatsächliche Browser-Verdrahtung. Der Chip-Gate ist damit logisch
 geprüft, nicht am Gerät. Die anstehende On-Device-Verifikation muss ausdrücklich abdecken: Tippen
@@ -154,7 +154,7 @@ eigenen ADR-Entwurf (U2-ADR-084) datiert und explizit abgelöst, nicht umgedeute
 
 ## Tests
 
-Neu: `tests/chip-mechanik.test.js` (10 Tests) — `chipAusEingabe`/`chipListeMitNeuem` (Bestätigung +
+Neu: `chip-mechanik` (intern) (10 Tests) — `chipAusEingabe`/`chipListeMitNeuem` (Bestätigung +
 Dedup), `_codeEintraege` (kein Kommasplitten, Regressionsschutz für „Peni"/„Allergie gegen
 Penicillin, Hasel"), `feldEingetragen`/`feldValidieren` (Chip-Array), `feldWertHTML`/`feldWertText`
 (Anzeige), `fhirIpsBundle` (coding bei Code-Chip, text-only bei Freitext-Chip, kein Split),
@@ -162,8 +162,8 @@ Migration 37→38 (Freitext, codiert, leer, idempotent), Terminologie-Listen una
 
 Umgeschrieben (Skalar → Chip-Array, kein Verhaltensverlust): `tests/code-listen.test.js` (T-A-03,
 T-A-04), `tests/wizard-anamwiz.test.js` (Test 2, 3), `tests/situationen-maschine.test.js`
-(„Blatt Arzt"), `tests/fhir-ips.test.js` (drei Stellen), `tests/import-formate.test.js` (Test 11),
-`tests/vorlesen-sprachausgabe.test.js`, `tests/schema-25-migration.test.js` (Assertion auf
+(„Blatt Arzt"), `fhir-ips` (intern) (drei Stellen), `tests/import-formate.test.js` (Test 11),
+`tests/vorlesen-sprachausgabe.test.js`, `schema-25-migration` (intern) (Assertion auf
 Chip-Array statt Einzelobjekt).
 
 Schema-Versions-Pins (mechanisch 37→38 nachgezogen, kein Verhaltensverlust): 16 Testdateien.

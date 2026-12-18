@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
 const { seiteMitDepot, wegLaeufer, sichtbar } = require('../weg-hilfen.js');
 
 const PW = 'Weg5-Bürgerweg-2026!';
-const FACH_PW = 'Fach-Wort-2026!';
+const FACH_PW = 'Fach-Wort-2026!-K5';
 const ORT = 'Umschlag im Ordner „Wichtiges", Regal links';
 
 async function wegGehen(seite) {

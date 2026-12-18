@@ -142,28 +142,56 @@ test('[Z04·Lese-App] zwei verschiedene Einkommen: das Ziel bleibt, der alte Wer
   assert.ok(!(d.bereicheVerwaist && d.bereicheVerwaist.assets), 'nichts landet unsichtbar in bereicheVerwaist');
 });
 
+/* Seit 16.12.2026 steht die Tabelle im Umzugsmodul des Rezepts (Kern ohne Inhalte); Kern und Lese-App tragen denselben Block mit
+   dem Platz AB_WERK_FELD_UMZUEGE, der Produktbau setzt das Modul in beide. */
+const UMZUG_MODUL = require('../tools/lib/vier-produkte.js').FELD_UMZUEGE_PFAD;   // der Pfad des Produktbaus, im Zuschnitt das Gegenstück
+const umzugModul = () => JSON.parse(fs.readFileSync(require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(path.join(__dirname, '..'), UMZUG_MODUL), 'utf8'));
 test('[Z04·Lese-App] der Umzugsblock steht byte-gleich in Kern und Lese-App', () => {
-  const block = (src) => src.slice(src.indexOf('const FELD_UMZUEGE = Object.freeze(['), src.indexOf('\n]);', src.indexOf('const FELD_UMZUEGE = Object.freeze([')) + 4);
+  const block = (src) => src.slice(src.indexOf('/* >>> FELD-UMZUG-BLOCK BEGIN'), src.indexOf('/* <<< FELD-UMZUG-BLOCK END <<< */'));
   const k = block(fs.readFileSync(KERN, 'utf8'));
-  assert.ok(k.includes("von: 'assets."), 'Vorbedingung: der Block im Kern trägt die assets-Umzüge');
+  assert.ok(k.includes('/* AB_WERK_FELD_UMZUEGE:BEGIN */'), 'Vorbedingung: der Block trägt den Platz für das Umzugsmodul');
+  assert.equal(umzugModul().umzuege.filter((u) => u.von.startsWith('assets.')).length, 11, 'Vorbedingung: das Umzugsmodul trägt die elf assets-Umzüge');
   assert.equal(block(fs.readFileSync(LESEN, 'utf8')), k);
+  // Kern ohne Inhalte: das nackte Gerüst zieht nichts um, Bereiche und Felder nennt nur das Modul.
+  const nackt = ladeKern({ blank: true }).V;
+  assert.deepEqual([nackt.FELD_UMZUEGE.length, nackt.BEREICHE_AUFGELOEST.length], [0, 0], 'das nackte Gerüst trägt keine Umzugstabelle');
+  assert.ok(!/von: 'assets\./.test(k), 'der Block in Kern und Lese-App nennt keinen Umzug');
 });
 
-/* Rot-Beweis: eine Kopie von Kern und Lese-App ohne die elf assets-Umzüge verliert die Werte. Sie stehen dann nicht am Zielort. */
-const OHNE_ASSETS = (src) => src.split('\n').filter((z) => !/^\s*Object\.freeze\(\{ von: 'assets\./.test(z)).join('\n');
+/* Ein ausgelieferter Kern vor dem Umzugsmodul trägt die Tabelle selbst und hat den Platz nicht. Der heutige Bau lässt ihn unverändert,
+   statt abzubrechen; ein Kern mit Platz bekommt das Modul. Gegenprobe: derselbe Bau ohne die Marke altKernOhnePlatz bricht ab. */
+test('[Z04·Altkern] ein Kern ohne den Platz bleibt beim Bau unverändert, ein Kern mit Platz bekommt das Modul', () => {
+  const pte = require('../tools/lib/produkt-text-erzeugen.js');
+  const region = pte.AB_WERK_REGIONEN.find((r) => r.modulTyp === 'feldUmzuege');
+  const klass = [pte._unsigniertesModulKlassifizieren(umzugModul(), 'feld-umzuege-modul.json')];
+  const heute = fs.readFileSync(KERN, 'utf8');
+  const alt = heute.replace(region.begin, '/* frueher */').replace(region.ende, '/* frueher-ende */');
+  assert.equal(pte._abWerkModuleAufText(alt, klass, 'vivodepot.html').quelle, alt, 'der alte Kern bleibt byte-gleich');
+  assert.ok(pte._abWerkModuleAufText(heute, klass, 'vivodepot.html').quelle.includes("\"von\":\"assets."), 'der heutige Kern bekommt die Einträge');
+  const ohneMarke = Object.assign({}, region, { altKernOhnePlatz: false });
+  assert.throws(() => pte._regionNutzlastSetzen(alt, ohneMarke, [umzugModul()], 'vivodepot.html'), /fehlt/, 'ohne die Marke bräche der Bau ab');
+});
+
+/* Rot-Beweis: Kern und Lese-App mit einem Umzugsmodul ohne die elf assets-Umzüge verlieren die Werte. Sie stehen dann nicht am Zielort. */
+function ohneAssetsGebacken(src, datei) {
+  const { AB_WERK_REGIONEN, _regionNutzlastSetzen } = require('../tools/lib/produkt-text-erzeugen.js');
+  const region = AB_WERK_REGIONEN.find((r) => r.modulTyp === 'feldUmzuege');
+  const m = umzugModul();
+  return _regionNutzlastSetzen(src, region, [Object.assign({}, m, { umzuege: m.umzuege.filter((u) => !u.von.startsWith('assets.')) })], datei);
+}
 
 test('[Z04·Rot-Beweis] ohne die assets-Umzüge stehen die Werte nach dem Normalisieren nicht am Zielort (Kern und Lese-App)', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-z04-rot-'));
   try {
     const kopie = path.join(dir, 'vivodepot.html');
-    const src = fs.readFileSync(KERN, 'utf8');
-    assert.equal(src.split('\n').length - OHNE_ASSETS(src).split('\n').length, 11, 'Vorbedingung: genau elf Umzüge gestrichen');
-    fs.writeFileSync(kopie, OHNE_ASSETS(src));
-    const { V } = ladeKern({ htmlPfad: kopie, backen: true });
+    const { testProduktText } = require('./produkt-test-backen.js');
+    fs.writeFileSync(kopie, ohneAssetsGebacken(testProduktText(fs.readFileSync(KERN, 'utf8'), { slug: 'privat-de' }), 'vivodepot.html'));
+    const { V } = ladeKern({ htmlPfad: kopie });
+    assert.equal(V.FELD_UMZUEGE.filter((u) => u.von.startsWith('assets.')).length, 0, 'Vorbedingung: die Kopie trägt keinen assets-Umzug');
     const d = altDepot();
     V.depotNormalisieren(d);
     assert.throws(() => zielePruefen(d, 'Kern-Kopie'), 'die Kern-Kopie verliert die Werte am Zielort');
-    const l = ladeLesen({ html: OHNE_ASSETS(fs.readFileSync(LESEN, 'utf8')) });
+    const l = ladeLesen({ html: ohneAssetsGebacken(fs.readFileSync(LESEN, 'utf8'), 'vivodepot-lesen.html') });
     assert.throws(() => zielePruefen(l.V._foldVollmachtenLesen(altDepot()), 'Lese-Kopie'), 'die Lese-Kopie verliert die Werte am Zielort');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

@@ -84,12 +84,17 @@ test('(2) Handzeilen bleiben, Bestätigung bleibt bei gleichem Grad, fällt bei 
 test('(3) bereiche/bezuege.json entspricht den Abbildungstabellen des Kerns', () => {
   const { V } = require('./load-kern.js').ladeKern();
   const lesen = (p) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', p), 'utf8'));
-  const bezuege = lesen('bereiche/bezuege.json');
-  const aus = Z.erzeugen({ V, bezuege, standards: lesen('tools/feldregister-standards.json'), katalog: lesen('bereiche/feldkatalog.json'), heute: '2000-01-01',
+  const FV = require('../tools/lib/feldkatalog-voll.js');
+  const bezuege = FV.bezuegeVoll();   // volle Bezüge (18.12.2026): öffentlicher Teil und Modul der Vorlagenfelder
+  const aus = Z.erzeugen({ V, bezuege, standards: lesen('tools/feldregister-standards.json'), katalog: require('../tools/lib/feldkatalog-voll.js').feldkatalogVoll(), heute: '2000-01-01',
     quellen: lesen('bereiche/bezuege-quellen.json') });
   const ohneNeuesDatum = (t) => t.zeilen.map((z) => (z.quelle ? { ...z, datum: '' } : z));
   assert.ok(aus.zeilen.some((z) => z.quelle), 'der Kern ergibt Zuordnungen');
-  assert.deepStrictEqual(ohneNeuesDatum(aus), ohneNeuesDatum(bezuege), 'Drift — node tools/zuordnungen-aus-kern.js');
+  // Je Teil verglichen; die Reihenfolge in jedem Teil ist die der erzeugten Tabelle.
+  const t = FV.bezuegeTeilen(aus);
+  assert.deepStrictEqual(ohneNeuesDatum(t.oeffentlich), ohneNeuesDatum(lesen('bereiche/bezuege.json')), 'Drift — node tools/zuordnungen-aus-kern.js');
+  const modulDatei = path.join(__dirname, '..', FV.BEZUEGE_MODUL_REL);
+  if (fs.existsSync(modulDatei)) assert.deepStrictEqual(ohneNeuesDatum(t.modul), ohneNeuesDatum(lesen(FV.BEZUEGE_MODUL_REL)), 'Drift im Modul — node tools/zuordnungen-aus-kern.js');
 });
 
 /* (3b) Am echten Kern: Die Register-Einträge der Tabellen tragen nur Struktur. Begründungssätze stehen in bereiche/bezuege.json,
@@ -141,7 +146,7 @@ test('(4) jede veröffentlichte Zuordnung des Bestands hat ein IRI-Ziel', () => 
   const I = require('../tools/lib/feldregister-iri.js');
   const st = I.standardsLesen();
   const veroeffentlicht = new Set(st.filter((s) => s.zuordnungenVeroeffentlicht === true).map((s) => s.datensatz));
-  const zeilen = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'bereiche', 'bezuege.json'), 'utf8')).zeilen.filter((z) => veroeffentlicht.has(z.datensatz));
+  const zeilen = require('../tools/lib/feldkatalog-voll.js').bezuegeVoll().zeilen.filter((z) => veroeffentlicht.has(z.datensatz));
   assert.ok(veroeffentlicht.size >= 8 && zeilen.length > 200, 'Positivkontrolle');
   for (const z of zeilen) assert.match(I.zielIri(z, st), I.IST_IRI, z.kennung + ' → ' + z.datensatz);
 });
@@ -177,7 +182,7 @@ test('(4) eng und weit lesen wie SKOS vom Depotfeld zum Ziel: Teil → Ganzes is
   const { V } = require('./load-kern.js').ladeKern();
   const A = require('../tools/lib/feldregister-adressen.js');
   assert.deepStrictEqual(richtungAbgleich(V), []);
-  const zeilen = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'bereiche', 'bezuege.json'), 'utf8')).zeilen;
+  const zeilen = require('../tools/lib/feldkatalog-voll.js').bezuegeVoll().zeilen;
   for (const p of RICHTUNG_PAARE) {
     const z = zeilen.find((x) => x.kennung === p.kennung && x.datensatz === p.datensatz && (x.ziel === p.ziel || x.ziel.endsWith('#' + p.ziel) || x.ziel.endsWith('/' + p.ziel)));
     assert.ok(z, 'Registerzeile: ' + p.kennung + ' → ' + p.datensatz + ' ' + p.ziel);

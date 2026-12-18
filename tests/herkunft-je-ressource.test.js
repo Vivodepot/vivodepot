@@ -27,6 +27,8 @@ const KVNR = kvnr('A', '12345678');
 const ANSCHRIFT = { storageStreet: 'Rennweg', storageHouseNumber: '35', storagePostalCode: '56626', storageCity: 'Andernach' };
 
 // Die Funktionen im Kern, die ein FHIR-Bundle bauen. Ein neuer Eintrag hier braucht das Wort der Gegenlesung.
+// Die Messwerte (U2-ADR-530) setzt seit dem 09.12.2026 kein Erzeuger im Kern zusammen, sondern die Vorlage eines Format-Moduls
+// (messwerteAusgabe, tools/fhir-messwerte-ausgabe-modul.json); ihr Weg steht weiter unten in WEGE und in der Probe zu den Geräten.
 const ERZEUGER = ['fhirIpsBundle', 'kbvPkaVollmacht', 'isikDokumente'];
 const AUSGENOMMEN = {
   verwahrungsNachweisBundle: 'reicht ein fremdes Original byte-gleich durch; die Person ist Verwahrerin, nicht Autorin (U2-ADR-444)',
@@ -37,7 +39,9 @@ const AUSGENOMMEN = {
 function ohneHerkunft(bundle) {
   const eintraege = bundle.entry || [];
   const personen = new Set(eintraege.filter((e) => ['Patient', 'RelatedPerson'].includes(e.resource.resourceType)).map((e) => e.fullUrl));
-  const istPerson = (who) => !!who && (personen.has(who.reference) || (who.type === 'Patient' && !!(who.identifier && who.identifier.value)));
+  // Ein gemessener Wert hat das Gerät als Autor (U2-ADR-530): ein Device im selben Bündel zählt wie die Person.
+  const geraete = new Set(eintraege.filter((e) => e.resource.resourceType === 'Device').map((e) => e.fullUrl));
+  const istPerson = (who) => !!who && (personen.has(who.reference) || geraete.has(who.reference) || (who.type === 'Patient' && !!(who.identifier && who.identifier.value)));
   const ziele = new Set();
   for (const { resource: p } of eintraege) {
     if (p.resourceType !== 'Provenance') continue;
@@ -72,6 +76,7 @@ const WEGE = {
   'IPS delegiert': (V) => [V.fhirIpsBundle(JETZT, { sensibel: true, anker: { name: 'Maria Mustermann', beziehungCode: 'CHILD' } })],
   'KBV-PKA': (V) => V.kbvPkaVollmacht(JETZT, { sensibel: true }).bundles,
   'ISiK': (V) => [V.isikDokumente(JETZT, { sensibel: true, anzeigetexte: isikPlatzhalter(V) }).bundle],
+  'Messwerte': (V) => [V.messwerteAusgabe({ jetzt: JETZT, sensibel: true })],
 };
 
 // Der Weg „IPS selbst“ trägt einen wörtlichen Titel: auf ihn zeigt die pruefung:-Zeile des ADR-Nachtrags (statisch lesbar).
@@ -181,4 +186,29 @@ test('[Herkunft·Felder] IPS: recorder/asserter/informationSource/source/perform
     }
     assert.ok(geprueft > 0, weg + ': Positivkontrolle — das Beispieldepot hat Einträge mit Herkunftsfeld');
   }
+});
+
+/* U2-ADR-530: Messwerte aus einem Gerät. Jede Observation ist Ziel einer Provenance mit dem Gerät (Device im Bündel) als Autor;
+   ein Wert ohne Gerät und der Patient haben die Person als Autorin. Rot-Beweis: ohne das Device fällt die Herkunft der Werte. */
+test('[Herkunft·Messwerte·Gerät] jede Observation hat das Gerät als Autor, der Patient die Person', async () => {
+  const V = await depot();
+  V.messwerteAufnehmen([
+    { art: 'tag', code: { system: 'http://loinc.org', code: '8867-4' }, wert: 62, einheit: '/min', beginn: '2026-12-01', ende: '2026-12-01',
+      herkunft: { geraet: 'Uhr', app: 'Gesundheit', datei: { name: 'export.zip' }, importiert: '2026-12-05T10:00:00Z' } },
+    { art: 'einzel', code: { system: 'http://loinc.org', code: '29463-7' }, wert: 70, einheit: 'kg', beginn: '2026-12-02', ende: '2026-12-02',
+      herkunft: { datei: { name: 'waage.csv' }, importiert: '2026-12-05T10:00:00Z' } },
+  ]);
+  const b = V.messwerteAusgabe({ jetzt: JETZT, sensibel: true });
+  const typen = b.entry.map((e) => e.resource.resourceType);
+  assert.equal(typen.filter((t) => t === 'Observation').length, 2, 'Positivkontrolle: beide Werte stehen im Bündel');
+  assert.equal(typen.filter((t) => t === 'Device').length, 1, 'genau ein Gerät');
+  assert.deepEqual(ohneHerkunft(b), [], 'Ressourcen ohne Herkunft');
+  const device = b.entry.find((e) => e.resource.resourceType === 'Device').fullUrl;
+  const mitGeraet = b.entry.find((e) => e.resource.resourceType === 'Observation' && e.resource.device);
+  assert.equal(mitGeraet.resource.device.reference, device, 'Observation.device zeigt auf das Device im Bündel');
+  const provGeraet = b.entry.map((e) => e.resource).find((r) => r.resourceType === 'Provenance' && r.agent[0].who.reference === device);
+  assert.ok(provGeraet.target.some((t) => t.reference === mitGeraet.fullUrl), 'die Provenance des Geräts nennt den gemessenen Wert');
+  const kopie = JSON.parse(JSON.stringify(b));
+  kopie.entry = kopie.entry.filter((e) => e.resource.resourceType !== 'Device');
+  assert.ok(ohneHerkunft(kopie).includes('Observation'), 'Rot-Beweis: ohne das Device hat der gemessene Wert keine Herkunft');
 });

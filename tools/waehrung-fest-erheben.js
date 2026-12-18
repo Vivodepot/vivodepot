@@ -102,6 +102,10 @@ function nutzlastBloecke(text) {
 function konstantenSpanne(text, name) {
   const m = new RegExp('\\n(const|let|var)\\s+' + name + '\\s*=').exec(text);
   if (!m) return null;
+  // Endet die Erklärung in ihrer eigenen Zeile (das Studio liest die Liste seit 13.12.2026 aus STUDIO_INHALT), ist das die Spanne.
+  const zeilenEnde = text.indexOf('\n', m.index + 1);
+  const zeile = text.slice(m.index + 1, zeilenEnde < 0 ? text.length : zeilenEnde);
+  if (/\);\s*$/.test(zeile)) return [m.index, zeilenEnde < 0 ? text.length : zeilenEnde];
   const ende = /\n(\]\)|\}\));?/g;
   ende.lastIndex = m.index + 1;
   const e = ende.exec(text);

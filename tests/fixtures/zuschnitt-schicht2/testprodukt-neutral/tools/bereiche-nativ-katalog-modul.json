@@ -1144,7 +1144,10 @@
               ],
               "gueltigkeitVorschlag": {
                 "ausFeld": "passportIssuedOn",
-                "regel": "ausweisdauer"
+                "monate": 120,
+                "altersgrenzeJahre": 24,
+                "monateUnterGrenze": 72,
+                "quelle": "Testtext 26"
               },
               "sensibel": true,
               "typ": "datum"
@@ -1166,14 +1169,14 @@
                   "id": "countries",
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 26",
                     "Testtext 27",
                     "Testtext 28",
                     "Testtext 29",
                     "Testtext 30",
                     "Testtext 31",
                     "Testtext 32",
-                    "Testtext 33"
+                    "Testtext 33",
+                    "Testtext 34"
                   ]
                 },
                 {
@@ -1207,7 +1210,7 @@
       "standardDokumente": [
         {
           "typ": "bank-power-of-attorney",
-          "name": "Testtext 34",
+          "name": "Testtext 35",
           "empfRhythmusMonate": 12,
           "felder": [
             {
@@ -1297,12 +1300,12 @@
                   "id": "insuranceType",
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 35",
                     "Testtext 36",
                     "Testtext 37",
                     "Testtext 38",
                     "Testtext 39",
-                    "Testtext 40"
+                    "Testtext 40",
+                    "Testtext 41"
                   ]
                 },
                 {
@@ -1344,7 +1347,6 @@
                   "id": "accountType",
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 41",
                     "Testtext 42",
                     "Testtext 43",
                     "Testtext 44",
@@ -1352,7 +1354,8 @@
                     "Testtext 46",
                     "Testtext 47",
                     "Testtext 48",
-                    "Testtext 49"
+                    "Testtext 49",
+                    "Testtext 50"
                   ]
                 },
                 {
@@ -1568,6 +1571,10 @@
         {
           "format": "isik",
           "labelSchluessel": "isikExportKurz"
+        },
+        {
+          "format": "fhir-messwerte",
+          "labelSchluessel": "exportMesswerteLabel"
         }
       ],
       "wizards": [
@@ -1576,9 +1583,9 @@
       "standardDokumente": [
         {
           "typ": "health-insurance-card",
-          "name": "Testtext 50",
+          "name": "Testtext 51",
           "empfRhythmusMonate": null,
-          "hinweis": "Testtext 51",
+          "hinweis": "Testtext 52",
           "felder": [
             {
               "sektorId": "health",
@@ -1697,7 +1704,6 @@
                   "sensibel": true,
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 52",
                     "Testtext 53",
                     "Testtext 54",
                     "Testtext 55",
@@ -1708,7 +1714,8 @@
                     "Testtext 60",
                     "Testtext 61",
                     "Testtext 62",
-                    "Testtext 63"
+                    "Testtext 63",
+                    "Testtext 64"
                   ]
                 }
               ]
@@ -1766,6 +1773,9 @@
                       "wert": "active"
                     },
                     {
+                      "wert": "inactive"
+                    },
+                    {
                       "wert": "resolved"
                     }
                   ]
@@ -1779,6 +1789,9 @@
                     },
                     {
                       "wert": "suspected"
+                    },
+                    {
+                      "wert": "refuted"
                     }
                   ]
                 }
@@ -1802,6 +1815,18 @@
                       "wert": "active"
                     },
                     {
+                      "wert": "recurrence"
+                    },
+                    {
+                      "wert": "relapse"
+                    },
+                    {
+                      "wert": "inactive"
+                    },
+                    {
+                      "wert": "remission"
+                    },
+                    {
                       "wert": "resolved"
                     }
                   ]
@@ -1815,8 +1840,21 @@
                     },
                     {
                       "wert": "suspected"
+                    },
+                    {
+                      "wert": "provisional"
+                    },
+                    {
+                      "wert": "differential"
+                    },
+                    {
+                      "wert": "refuted"
                     }
                   ]
+                },
+                {
+                  "id": "trigger",
+                  "typ": "text"
                 }
               ]
             },
@@ -1832,10 +1870,44 @@
               "sensibel": true,
               "typ": "text",
               "codeListe": "atc",
-              "dosisAmChip": true
+              "dosisAmChip": true,
+              "chipAngaben": [
+                {
+                  "id": "status",
+                  "typ": "auswahl",
+                  "optionen": [
+                    {
+                      "wert": "active"
+                    },
+                    {
+                      "wert": "completed"
+                    },
+                    {
+                      "wert": "intended"
+                    },
+                    {
+                      "wert": "stopped"
+                    },
+                    {
+                      "wert": "on-hold"
+                    },
+                    {
+                      "wert": "not-taken"
+                    },
+                    {
+                      "wert": "unknown"
+                    }
+                  ]
+                },
+                {
+                  "id": "statusReason",
+                  "typ": "text"
+                }
+              ]
             },
             {
               "id": "insuranceNumber",
+              "kennung": "person",
               "sensibel": true,
               "typ": "text"
             },
@@ -1920,12 +1992,12 @@
               "typ": "text",
               "ebene": "modul",
               "vorschlaege": [
-                "Testtext 64",
                 "Testtext 65",
                 "Testtext 66",
                 "Testtext 67",
                 "Testtext 68",
-                "Testtext 69"
+                "Testtext 69",
+                "Testtext 70"
               ]
             },
             {
@@ -1998,23 +2070,68 @@
             {
               "id": "vaccinations",
               "sensibel": true,
-              "typ": "text",
+              "typ": "liste",
+              "ausText": "vaccine",
               "ebene": "modul",
-              "vorschlaege": [
-                "Testtext 70",
-                "Testtext 71",
-                "Testtext 72",
-                "Testtext 73",
-                "Testtext 74",
-                "Testtext 75",
-                "Testtext 76",
-                "Testtext 77",
-                "Testtext 78",
-                "Testtext 79",
-                "Testtext 80",
-                "Testtext 81",
-                "Testtext 82",
-                "Testtext 83"
+              "zusammenfassungFelder": [
+                "vaccine",
+                "targetDisease",
+                "date",
+                "doseNumber"
+              ],
+              "unterFelder": [
+                {
+                  "id": "vaccine",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "date",
+                  "sensibel": true,
+                  "typ": "datum",
+                  "keineZukunft": true
+                },
+                {
+                  "id": "doseNumber",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "targetDisease",
+                  "sensibel": true,
+                  "typ": "text",
+                  "vorschlaege": [
+                    "Testtext 71",
+                    "Testtext 72",
+                    "Testtext 73",
+                    "Testtext 74",
+                    "Testtext 75",
+                    "Testtext 76",
+                    "Testtext 77",
+                    "Testtext 78",
+                    "Testtext 79",
+                    "Testtext 80",
+                    "Testtext 81",
+                    "Testtext 82",
+                    "Testtext 83",
+                    "Testtext 84"
+                  ]
+                },
+                {
+                  "id": "lotNumber",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "manufacturer",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "performer",
+                  "sensibel": true,
+                  "typ": "text"
+                }
               ]
             },
             {
@@ -2363,13 +2480,13 @@
               "id": "occupationRole",
               "typ": "text",
               "vorschlaege": [
-                "Testtext 84",
                 "Testtext 85",
                 "Testtext 86",
                 "Testtext 87",
                 "Testtext 88",
                 "Testtext 89",
-                "Testtext 90"
+                "Testtext 90",
+                "Testtext 91"
               ]
             },
             {
@@ -2492,9 +2609,9 @@
       "standardDokumente": [
         {
           "typ": "severe-disability-card",
-          "name": "Testtext 91",
+          "name": "Testtext 92",
           "empfRhythmusMonate": null,
-          "hinweis": "Testtext 92",
+          "hinweis": "Testtext 93",
           "felder": [
             {
               "sektorId": "socialInsurance",
@@ -2598,7 +2715,7 @@
               ],
               "fristRegel": {
                 "dauer": "P1M",
-                "quelle": "Testtext 93"
+                "quelle": "Testtext 94"
               },
               "sichtbarWenn": {
                 "feld": "careLevel",
@@ -2784,7 +2901,7 @@
               ],
               "fristRegel": {
                 "dauer": "P3W",
-                "quelle": "Testtext 94"
+                "quelle": "Testtext 95"
               }
             },
             {
@@ -2841,9 +2958,9 @@
       "standardDokumente": [
         {
           "typ": "enduring-power-of-attorney",
-          "name": "Testtext 95",
+          "name": "Testtext 96",
           "empfRhythmusMonate": 12,
-          "hinweis": "Testtext 96",
+          "hinweis": "Testtext 97",
           "felder": [
             {
               "sektorId": "advanceCare",
@@ -2853,9 +2970,9 @@
         },
         {
           "typ": "living-will",
-          "name": "Testtext 97",
+          "name": "Testtext 98",
           "empfRhythmusMonate": 12,
-          "hinweis": "Testtext 98",
+          "hinweis": "Testtext 99",
           "felder": [
             {
               "sektorId": "advanceCare",
@@ -2865,17 +2982,6 @@
         },
         {
           "typ": "custodianship-declaration",
-          "name": "Testtext 99",
-          "empfRhythmusMonate": 12,
-          "felder": [
-            {
-              "sektorId": "advanceCare",
-              "feldId": "provisionInstruments"
-            }
-          ]
-        },
-        {
-          "typ": "guardian-nomination",
           "name": "Testtext 100",
           "empfRhythmusMonate": 12,
           "felder": [
@@ -2886,7 +2992,7 @@
           ]
         },
         {
-          "typ": "ki-verfuegung",
+          "typ": "guardian-nomination",
           "name": "Testtext 101",
           "empfRhythmusMonate": 12,
           "felder": [
@@ -2897,14 +3003,36 @@
           ]
         },
         {
-          "typ": "will",
+          "typ": "ki-verfuegung",
           "name": "Testtext 102",
-          "empfRhythmusMonate": null,
-          "hinweis": "Testtext 103",
+          "empfRhythmusMonate": 12,
           "felder": [
             {
               "sektorId": "advanceCare",
               "feldId": "provisionInstruments"
+            }
+          ]
+        },
+        {
+          "typ": "will",
+          "name": "Testtext 103",
+          "empfRhythmusMonate": null,
+          "hinweis": "Testtext 104",
+          "felder": [
+            {
+              "sektorId": "advanceCare",
+              "feldId": "provisionInstruments"
+            }
+          ]
+        },
+        {
+          "typ": "emergency-care-plan",
+          "name": "Testtext 105",
+          "empfRhythmusMonate": null,
+          "felder": [
+            {
+              "sektorId": "advanceCare",
+              "feldId": "ecpInvolvedPersons"
             }
           ]
         }
@@ -4309,6 +4437,145 @@
           "felder": []
         },
         {
+          "id": "emergency-care-plan",
+          "felder": [
+            {
+              "id": "ecpConversationDate",
+              "typ": "datum"
+            },
+            {
+              "id": "ecpConversationFacilitator",
+              "typ": "ref",
+              "entitaet": "person",
+              "rolle": "Testtext 106",
+              "verweisZweck": "pflege",
+              "ereignisAchse": {
+                "ausgenommen": "Testtext 107"
+              }
+            },
+            {
+              "id": "ecpInvolvedPersons",
+              "typ": "refMehrfach",
+              "entitaet": "person",
+              "ereignisAchse": {
+                "ereignisse": [
+                  "familienstand",
+                  "tod"
+                ],
+                "dokumentTyp": "emergency-care-plan"
+              }
+            },
+            {
+              "id": "ecpTreatmentGoal",
+              "sensibel": true,
+              "typ": "textarea"
+            },
+            {
+              "id": "ecpResuscitation",
+              "sensibel": true,
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "ja"
+                },
+                {
+                  "wert": "nein"
+                },
+                {
+                  "wert": "eingeschraenkt"
+                }
+              ]
+            },
+            {
+              "id": "ecpHospitalAdmission",
+              "sensibel": true,
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "ja"
+                },
+                {
+                  "wert": "nein"
+                },
+                {
+                  "wert": "eingeschraenkt"
+                }
+              ]
+            },
+            {
+              "id": "ecpIntensiveCare",
+              "sensibel": true,
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "ja"
+                },
+                {
+                  "wert": "nein"
+                },
+                {
+                  "wert": "eingeschraenkt"
+                }
+              ]
+            },
+            {
+              "id": "ecpInvasiveVentilation",
+              "sensibel": true,
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "ja"
+                },
+                {
+                  "wert": "nein"
+                },
+                {
+                  "wert": "eingeschraenkt"
+                }
+              ]
+            },
+            {
+              "id": "ecpFurtherOrders",
+              "sensibel": true,
+              "typ": "textarea"
+            },
+            {
+              "id": "ecpPhysician",
+              "typ": "ref",
+              "entitaet": "person",
+              "rolle": "arzt",
+              "verweisZweck": "aerztlich",
+              "ereignisAchse": {
+                "ausgenommen": "Testtext 108"
+              }
+            },
+            {
+              "id": "ecpPhysicianIdentifier",
+              "kennung": "gegenzeichnung",
+              "vorbefuellen": false,
+              "sensibel": true,
+              "typ": "text"
+            },
+            {
+              "id": "ecpPhysicianSignedOn",
+              "typ": "datum"
+            },
+            {
+              "id": "ecpPersonSignedOn",
+              "typ": "datum"
+            },
+            {
+              "id": "ecpNextReview",
+              "typ": "datum"
+            },
+            {
+              "id": "ecpStorageLocation",
+              "sensibel": true,
+              "typ": "text"
+            }
+          ]
+        },
+        {
           "id": "care-preferences",
           "felder": [
             {
@@ -4492,14 +4759,14 @@
                   "id": "typeOfCase",
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 104",
-                    "Testtext 105",
-                    "Testtext 106",
-                    "Testtext 107",
-                    "Testtext 108",
                     "Testtext 109",
                     "Testtext 110",
-                    "Testtext 91"
+                    "Testtext 111",
+                    "Testtext 112",
+                    "Testtext 113",
+                    "Testtext 114",
+                    "Testtext 115",
+                    "Testtext 92"
                   ]
                 },
                 {
@@ -4635,14 +4902,14 @@
               "sensibel": true,
               "typ": "text",
               "vorschlaege": [
-                "Testtext 111",
-                "Testtext 112",
-                "Testtext 113",
-                "Testtext 114",
-                "Testtext 115",
                 "Testtext 116",
                 "Testtext 117",
-                "Testtext 118"
+                "Testtext 118",
+                "Testtext 119",
+                "Testtext 120",
+                "Testtext 121",
+                "Testtext 122",
+                "Testtext 123"
               ]
             },
             {
@@ -4752,7 +5019,7 @@
       "standardDokumente": [
         {
           "typ": "registration-certificate",
-          "name": "Testtext 119",
+          "name": "Testtext 124",
           "empfRhythmusMonate": null,
           "felder": [
             {
@@ -4767,7 +5034,7 @@
         },
         {
           "typ": "landlord-confirmation",
-          "name": "Testtext 120",
+          "name": "Testtext 125",
           "empfRhythmusMonate": null,
           "felder": [
             {
@@ -5523,9 +5790,9 @@
       "standardDokumente": [
         {
           "typ": "vivodepot",
-          "name": "Testtext 121",
+          "name": "Testtext 126",
           "empfRhythmusMonate": 12,
-          "hinweis": "Testtext 122"
+          "hinweis": "Testtext 127"
         }
       ],
       "sektionen": [
@@ -5581,14 +5848,14 @@
               "sensibel": true,
               "typ": "text",
               "vorschlaege": [
-                "Testtext 123",
-                "Testtext 124",
-                "Testtext 125",
-                "Testtext 126",
-                "Testtext 127",
                 "Testtext 128",
                 "Testtext 129",
-                "Testtext 130"
+                "Testtext 130",
+                "Testtext 131",
+                "Testtext 132",
+                "Testtext 133",
+                "Testtext 134",
+                "Testtext 135"
               ]
             },
             {

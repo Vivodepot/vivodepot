@@ -122,6 +122,18 @@ const REPO = path.join(__dirname, '..');
    Seit S8 ist die Moduldatei tools/textsatz-de-modul.json die QUELLE des deutschen Satzes (das Gerüst trägt keinen); der Erzeuger liest sie über
    tools/lib/textsatz-de-quelle.js, legt die beiden von Hand gepflegten Pro-Tabellen darüber, prüft das Ergebnis über den Gerüst-eigenen Prüfweg und schreibt es
    zurück — er ist damit Prüfer und Normalisierer, nicht mehr Ableiter. Ein neuer deutscher Text wird in der Moduldatei (oder in einer der Pro-Tabellen) geschrieben. */
+/* Die Kennungen des Pro-Anteils, aus denselben Quellen, aus denen das Pro-Modul sie baut. */
+function proKennungenDe() {
+  const k = new Set();
+  const { TEXTSATZ_DE_PRO_BEREICH } = require(path.join(__dirname, 'textsatz-de-pro-bereich-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
+  const { TEXTSATZ_DE_PRO_FELDER } = require(path.join(__dirname, 'textsatz-de-pro-felder-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
+  const { TEXTSATZ_DE_PRO_VOLLABDECKUNG } = require(path.join(__dirname, 'textsatz-de-pro-vollabdeckung-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
+  const { TEXTSATZ_EN_PRO_DOK } = require(path.join(__dirname, 'textsatz-en-pro-dok-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
+  const dok = require('./lib/logikmodul-textsatz.js').deutscheTexteZu(TEXTSATZ_EN_PRO_DOK, path.join(__dirname, 'templates'));   // zuschnitt-privat: liest die Pro-Templates, die drinnen bleiben
+  const ergaenzung = require('./lib/textsatz-pro-ergaenzung.js').proErgaenzung('de');   // 18.12.2026: Texte, die es nur in Pro gibt
+  for (const q of [TEXTSATZ_DE_PRO_BEREICH, TEXTSATZ_DE_PRO_FELDER, TEXTSATZ_DE_PRO_VOLLABDECKUNG, dok, ergaenzung]) for (const x of Object.keys(q)) k.add(x);
+  return k;
+}
 function baueModul() {
   const texte = {};
   for (const k of Object.keys(deTexte())) {
@@ -139,12 +151,9 @@ function baueModul() {
   // sie zur Laufzeit je liest. Der `Object.assign` unten bleibt trotzdem bestehen (keine
   // zweite Quelle mehr, nur ein no-op-Überschreiben mit identischem Wert) — die eine benannte
   // Quelle für den Wortlaut sind weiterhin diese beiden Dateien, nicht der Kern.
-  const { TEXTSATZ_DE_PRO_BEREICH } = require(path.join(__dirname, 'textsatz-de-pro-bereich-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
-  const { TEXTSATZ_DE_PRO_FELDER } = require(path.join(__dirname, 'textsatz-de-pro-felder-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
-  Object.assign(texte, TEXTSATZ_DE_PRO_BEREICH, TEXTSATZ_DE_PRO_FELDER);
-  // Die Pro-Dokumente: je Modul ein Template, deutsch; seine Texte werden die deutschen Schlüssel unter `dok:<id>…` (05.12.2026).
-  const { TEXTSATZ_EN_PRO_DOK } = require(path.join(__dirname, 'textsatz-en-pro-dok-daten.js')); // zuschnitt-privat: Eingabe der Klasse A, bleibt drinnen; der Erzeuger ist öffentlich
-  Object.assign(texte, require('./lib/logikmodul-textsatz.js').deutscheTexteZu(TEXTSATZ_EN_PRO_DOK, path.join(__dirname, 'templates')));   // zuschnitt-privat: liest die Pro-Templates, die drinnen bleiben
+  /* 12.12.2026: Das öffentliche Modul trägt keine Pro-Kennung. Die Pro-Texte (Bereiche, Felder, Vollabdeckung, Dokumente) baut allein
+     der Erzeuger des Pro-Moduls; hier werden sie nur herausgenommen. Probe: [Textsatz·kein Pro-Inhalt]. */
+  for (const k of proKennungenDe()) delete texte[k];
   // Namen der Codelisten-Einträge (U2-ADR-480, Befund WAEHRUNG-FEST-EUR): im Gerüst steht nur der Code.
   const { TEXTSATZ_DE_CODELISTEN } = require(path.join(__dirname, 'textsatz-codelisten-daten.js'));
   Object.assign(texte, TEXTSATZ_DE_CODELISTEN);
@@ -257,4 +266,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { baueModul };
+module.exports = { baueModul, proKennungenDe };

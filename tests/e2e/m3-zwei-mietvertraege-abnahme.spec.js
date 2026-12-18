@@ -2,7 +2,7 @@
 /* Abnahme 3 — „Drei Abnahmen und vier Messungen" (12./13.08.2026).
    Das Mehrzeilen-Szenario aus M3/A185 (Befund 2, „Adresse"/„Partei" am Dokument): zwei
    gleichnamige Dokumente ("Mietvertrag") müssen sich in der Liste unterscheiden lassen —
-   ohne zu raten, welches gemeint ist. `tests/e2e/m3-referenz-beidseitig.spec.js` (09.08.)
+   ohne zu raten, welches gemeint ist. `m3-referenz-beidseitig` (intern) (09.08.)
    prüft den PERSONEN-Verweis, nicht diesen Fall. Diese Spec fährt den vollen Klickweg und
    legt den Bildbeleg ab (A185 Bericht: „gehört in Zug 4 ... dort noch offen"). */
 const { test, expect } = require('@playwright/test');

@@ -4,7 +4,7 @@
    ────────────────────────────────────────────────────────────────────────
    EUPL-1.2-Header, @vd-lib-Annotationen, SBOM (CycloneDX 1.6) und
    THIRD_PARTY_LICENSES müssen den TATSÄCHLICHEN Stand abbilden: jsPDF 4.2.1 und
-   qrcode-generator 1.4.4 sind inline; docx ist NICHT eingebettet (status=pending-inline).
+   qrcode-generator 1.4.4 (mit ECI-26-Patch) sind inline; docx ist NICHT eingebettet (status=pending-inline).
    Es darf nichts als eingebettet geführt werden, was nicht im Code steht.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
@@ -88,7 +88,8 @@ test('4) SBOM ist CycloneDX 1.6; jsPDF, noble-ed25519, qrcode-generator + Data-M
   assert.equal(jspdf.licenses[0].license.id, 'MIT');
   assert.ok(jspdf.hashes.some(h => h.alg === 'SHA-256' && /^[0-9a-f]{64}$/.test(h.content)), 'SHA-256 gesetzt');
   const qr = SBOM.components.find(c => c.name === 'qrcode-generator');
-  assert.equal(qr.version, '1.4.4');
+  assert.equal(qr.version, '1.4.4+vivodepot-eci26');   // Fassung 1.4.4 mit dem ECI-26-Patch (Zeichen über U+00FF als UTF-8)
+  assert.equal(qr.purl, 'pkg:npm/qrcode-generator@1.4.4');   // purl nennt die Ausgangsfassung
   assert.equal(qr.licenses[0].license.id, 'MIT');
   assert.ok(qr.hashes.some(h => h.alg === 'SHA-256' && /^[0-9a-f]{64}$/.test(h.content)), 'qrcode SHA-256 gesetzt');
   // App-Lizenz EUPL-1.2.

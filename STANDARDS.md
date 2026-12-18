@@ -51,6 +51,12 @@ Aus einer abgelegten Patientenkurzakte kann die Mappe danach Werte übernehmen; 
 autoritative IPS-Bundles) werden verbatim gehalten, nicht neu erzeugt — eine eigene Datenklasse,
 kein Producer-Pfad.
 
+**Messwerte aus Geräten und Apps:** `fhir-messwerte` → `messwerteAusgabe()`, Sektor `gesundheit`, MIME
+`application/fhir+json` aus dem Format-Modul, reiner Export (`nurExport`, `ohneAuswahl`). Ein Bundle vom Typ collection aus Patient und
+je Messwert einer `Observation` (FHIR R4 4.0.1), zusammengesetzt aus der Vorlage des Format-Moduls `tools/fhir-messwerte-ausgabe-modul.json`
+(der Kern kennt das Format nicht): Code und Einheit so, wie das Modul der Messreihe sie setzt (LOINC, UCUM); die Codes der Vitalwerte
+tragen Kategorie und Profil `vital-signs` aus dem Ausgabe-Modul. Daneben ein PDF je Code und der Link mit QR-Code über die Registry der Formate (U2-ADR-530).
+
 **Relevante ADRs:** U2-ADR-007 (Gesundheits-Sektor, FHIR über Template), U2-ADR-045
 (autoritative Original-Ablage), U2-ADR-049 (IPS auf dem autoritativen Verbatim-Passthrough),
 U2-ADR-076 (FHIR-Narrativ-Renderer), U2-ADR-079 (delegierter IPS-Export, RelatedPerson +
@@ -150,12 +156,12 @@ selbst auftaucht.
 Sechs Kanäle. Keiner trägt einen **mechanisch nachweisbaren Versions- oder Profil-Marker eines Standards im
 Erzeuger-Quelltext**; das ist eine Lücke der Faktenbasis, keine Aussage, dass die Formate falsch wären.
 Der Export `fim-json` nennt seinen Bezug (den Baukasten mit einem Stand-Datum und die Codeliste des
-Freigabestatus), aber keine FIM-Schema-Version; je Feld nennt er Kennung, Fassung und Freigabestatus des Datenfelds.
+Freigabestatus), aber keine FIM-Schema-Version; je Feld nennt er Kennung, Fassung und Freigabestatus des Datenfelds bzw. der Datenfeldgruppe.
 Eine Schema-Version behauptet dieses Dokument darum nicht.
 
 | Kanal | Export | Import | Sektor |
 |---|---|---|---|
-| Verwaltungs-Stammdaten (die Kennung ist historisch, kein Standard dahinter) | `xoev-verwaltung` → `xoevVerwaltung` | `xoev-verwaltung` → `_jsonParse` | verwaltung |
+| Verwaltungs-Stammdaten (die Kennung ist historisch; derselbe Inhalt wie `fim-json`) | `xoev-verwaltung` → `fimVerwaltung` | `xoev-verwaltung` → `_jsonParse` (erkennt die frühere eigene Form; eine heutige Ausgabe erkennt `fim-json`) | verwaltung |
 | FIM | `fim-json` → `fimVerwaltung` | `fim-json` → `_jsonParse` | verwaltung |
 | Bildungsangaben (selbst erklärt, kein Nachweis und kein Standard dahinter) | `bildungsangaben` → `edciBildung` | `bildungsangaben` → `_jsonParse` (liest auch die frühere Kennung `edci-bildung` und die frühere Schema-Version) | bildung |
 | EDC/Europass (extern: fremd ausgestellt, als Original verwahrt, U2-ADR-443) | — | `edci-europass-extern` → `_edciExternNutzlast` (`nurImport`) | bildung |
@@ -202,7 +208,7 @@ und `VivodepotProviderCredential`.
 ## Interner Versionsstand
 
 <!-- STANDZAHLEN:BEGIN — erzeugt von tools/build-standzahlen.js; Quelle: vivodepot.html -->
-Schema-Version 109, `SCHALEN_STAND` v1083.
+Schema-Version 113, `SCHALEN_STAND` v1094.
 <!-- STANDZAHLEN:END -->
 
 ---

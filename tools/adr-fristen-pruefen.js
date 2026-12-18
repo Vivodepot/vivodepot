@@ -27,6 +27,11 @@
    (art ohne-frist), gedeckt nur durch eine Zeile mit Grund und neueFrist. Die Pflicht stand bisher als Kommentar in der Vorlage
    (U2-ADR-098: „# Pflicht bei zustand: offen"); ein Kommentar ist keine Bindung.
 
+   OHNE TERMIN (12.12.2026, Wort der Abstimmung): Termine setzt nur die Projektleitung, keine Sitzung (07./08.12.2026). Eine Zeile der
+   Art ohne-frist darf darum statt `neueFrist`/`erstmals`/`verlaengert` eine Bedingung tragen: `bis` (der Bauschritt, der die Klausel
+   schließt) und `eigentuemer`. Sie deckt, bis die Klausel geschlossen ist; dann ist die Zeile zu streichen (sonst rot, wie jede Zeile
+   ohne Klausel). Fehlt eines von beiden und auch das Datum, ist die Zeile rot. Abgelaufene Fristen (art abgelaufen) bleiben beim Datum.
+
    Die Verteilung der Fristen wird IMMER mit ausgegeben („11 Klauseln fällig am 2026-11-30"): wo viele Klauseln dasselbe Datum tragen,
    gehen sie am selben Morgen zugleich rot — das soll im Oktober auffallen und nicht am Morgen selbst.
 
@@ -100,6 +105,11 @@ function fristenErheben(K) {
   return { klauseln, klauselnGesamt: gesamt };
 }
 
+/* Eine Zeile ohne Termin (nur art ohne-frist): trägt `bis` oder `eigentuemer` und kein Datum. */
+function mitBedingung(z) {
+  return z.art === 'ohne-frist' && (z.bis !== undefined || z.eigentuemer !== undefined) && z.neueFrist === undefined;
+}
+
 /* REIN. `heute` als 'JJJJ-MM-TT'. Liefert { fehler, gedeckt, ablaufend }. */
 function fristenPruefen(erhebung, grundlinie, heute) {
   const fehler = [];
@@ -119,7 +129,15 @@ function fristenPruefen(erhebung, grundlinie, heute) {
     if (!z || !z.adr || !z.aussage) { fehler.push('Zeile der Grundlinie ohne adr oder aussage'); continue; }
     if (z.art !== 'abgelaufen' && z.art !== 'ohne-frist') fehler.push(z.adr + ': `art` ist "' + z.art + '", erlaubt sind abgelaufen und ohne-frist');
     if (typeof z.grund !== 'string' || z.grund.trim().length < GRUND_MINDESTLAENGE) fehler.push(z.adr + ' "' + z.aussage + '": kein Grund (mindestens ' + GRUND_MINDESTLAENGE + ' Zeichen)');
-    if (!gueltigesDatum(z.neueFrist)) fehler.push(z.adr + ' "' + z.aussage + '": `neueFrist` ist kein Datum (JJJJ-MM-TT)');
+    if (mitBedingung(z)) {
+      // Ohne Termin: Bauschritt und Eigentümer, beide Pflicht; ein Datum daneben wäre zweideutig.
+      if (typeof z.bis !== 'string' || !z.bis.trim()) fehler.push(z.adr + ' "' + z.aussage + '": `bis` (der Bauschritt) fehlt');
+      if (typeof z.eigentuemer !== 'string' || !z.eigentuemer.trim()) fehler.push(z.adr + ' "' + z.aussage + '": `eigentuemer` fehlt (Pflicht neben `bis`)');
+      if (z.neueFrist !== undefined || z.erstmals !== undefined) fehler.push(z.adr + ' "' + z.aussage + '": `bis` und ein Datum zugleich — eins von beiden');
+      istZeile.set(schluessel(z.adr, z.aussage), z);
+      continue;
+    }
+    if (!gueltigesDatum(z.neueFrist)) fehler.push(z.adr + ' "' + z.aussage + '": `neueFrist` ist kein Datum (JJJJ-MM-TT)' + (z.art === 'ohne-frist' ? ' — oder ohne Termin: `bis` (Bauschritt) und `eigentuemer`' : ''));
     if (!gueltigesDatum(z.erstmals)) fehler.push(z.adr + ' "' + z.aussage + '": `erstmals` ist kein Datum (JJJJ-MM-TT) — die erste Frist, sie bleibt für immer stehen');
     else if (gueltigesDatum(z.neueFrist) && z.erstmals > z.neueFrist) fehler.push(z.adr + ' "' + z.aussage + '": `erstmals` (' + z.erstmals + ') liegt nach `neueFrist` (' + z.neueFrist + ')');
     if (!Number.isInteger(z.verlaengert) || z.verlaengert < 0) fehler.push(z.adr + ' "' + z.aussage + '": `verlaengert` ist keine Zahl ≥ 0 (Zahl der bisherigen Verlängerungen)');
@@ -143,6 +161,10 @@ function fristenPruefen(erhebung, grundlinie, heute) {
     if (zeile.art !== eigen) { fehler.push(bezeichnung + ': die Grundlinie führt sie als "' + zeile.art + '", gemessen ist "' + eigen + '"'); continue; }
     if (eigen === 'abgelaufen' && zeile.erstmals !== k.frist) {
       fehler.push(bezeichnung + ': `erstmals` (' + zeile.erstmals + ') ist nicht die Frist im ADR (' + k.frist + ') — die erste Frist wird nicht nachgezogen; die Verlängerung steht in `neueFrist`, gezählt in `verlaengert`.');
+      continue;
+    }
+    if (mitBedingung(zeile)) {
+      gedeckt.push(bezeichnung + ': ' + grundText + ', gedeckt bis zum Bauschritt ' + zeile.bis + ' (Eigentümer ' + zeile.eigentuemer + ')');
       continue;
     }
     if (gueltigesDatum(zeile.neueFrist) && zeile.neueFrist < heute) {

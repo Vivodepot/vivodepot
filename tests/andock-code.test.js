@@ -129,6 +129,10 @@ test('Keine Code-Tabelle im Kern (kein SNOMED/LOINC/ICD-System hardkodiert)', ()
   //    Codesysteme, die die Profile als Muster festlegen (etwa LOINC-Sektionscodes) — Daten, kein Code im Kern. Dass das Modul
   //    nur Daten trägt und nie Ziel wird, hält tests/ig-validierung-im-kern.test.js [IG-Modul·Daten].
   snapshot = snapshot.replace(/AB_WERK_PRUEFMODUL_QUELLEN:BEGIN[\s\S]*?AB_WERK_PRUEFMODUL_QUELLEN:END \*\//, '');
+  // 9) AB_WERK_FORMATMODUL_QUELLEN (U2-ADR-530 Nr. 10, 09.12.2026): die Format-Module, die ein Rezept einschaltet, setzt der Produktbau
+  //    in diese Region (im Gerüst leer). Ein Modul trägt die Codes seiner Messgrößen (etwa LOINC mit der System-URI) — das ist der Ort
+  //    der Inhalte, nicht der Kern. Dass der Kern selbst keinen Code der Messwerte trägt, hält tests/messwerte-kern-ohne-codes.test.js.
+  snapshot = snapshot.replace(/AB_WERK_FORMATMODUL_QUELLEN:BEGIN[\s\S]*?AB_WERK_FORMATMODUL_QUELLEN:END \*\//, '');
   // SNOMED und ICD-10 sind klinische Code-Systeme → im (übrigen) Kern weiterhin verboten (kein rc1-Ballast).
   assert.ok(!/SNOMED/i.test(snapshot), 'kein SNOMED-Code-System im Kern');
   assert.ok(!/LOINC/i.test(snapshot), 'kein LOINC außerhalb des klar abgegrenzten IPS-Exports/Code-Listen-Andocks');

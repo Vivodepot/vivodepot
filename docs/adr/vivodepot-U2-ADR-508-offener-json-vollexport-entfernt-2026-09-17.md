@@ -79,7 +79,7 @@ reine Wartungssektion) bleibt unverändert gültig — nur der eine Knopf darin 
   angepasst (Format-Abwesenheit statt Format-Anwesenheit). Die E2E-Spec tests/e2e/02-anlass-blatt-export.spec.js
   entfernt (testete ausschließlich den entfernten Weg; die davon unabhängige
   Anlass-Export-Funktion ist bereits durch `tests/kette-03-anlass-ausgang.test.js` u. a. gedeckt).
-  `tests/e2e/herausgabe-ohne-auswahl-abnahme.spec.js`: der json-spezifische Test entfernt (dieselbe
+  `herausgabe-ohne-auswahl-abnahme` (intern): der json-spezifische Test entfernt (dieselbe
   Zusicherung — Sensibel-Opt-in für menschen/institutionen/bevollmaechtigte — ist bereits durch
   `tests/vollexport-ueber-sektoren-hinaus.test.js` auf Funktionsebene gedeckt).
   `tests/e2e/sw-uebernahme-keine-same-origin-anfrage.spec.js`: Testvehikel von `'json'` auf

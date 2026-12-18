@@ -30,7 +30,7 @@ async function herausgebenOeffnen(page, schmal) {
 test('[D86·375] „Herausgeben“ steht schmal als Blatt unten', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const r = await herausgebenOeffnen(page, true);
-  expect(r.titel).toContain('Herausgeben');
+  expect(r.titel).toContain('Exportieren');
   expect(Math.abs(r.unten - r.hoehe), 'am unteren Rand angedockt').toBeLessThanOrEqual(1);
   expect(r.breite, 'volle Breite').toBeGreaterThanOrEqual(r.weite - 1);
   expect(r.rundOben, 'oben gerundet').toBeGreaterThan(0);
@@ -41,7 +41,7 @@ test('[D86·375] „Herausgeben“ steht schmal als Blatt unten', async ({ page 
 test('[D86·1280] „Herausgeben“ bleibt breit mittig', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const r = await herausgebenOeffnen(page, false);
-  expect(r.titel).toContain('Herausgeben');
+  expect(r.titel).toContain('Exportieren');
   expect(r.breite, 'nicht volle Breite').toBeLessThan(r.weite - 100);
   expect(Math.abs((r.links + r.breite / 2) - r.weite / 2), 'waagrecht mittig').toBeLessThanOrEqual(2);
   expect(r.hoehe - r.unten, 'nicht am unteren Rand').toBeGreaterThan(8);

@@ -75,7 +75,7 @@ test.describe('T-CROSS-01 Voll-Depot-Datenkette', () => {
     // Befund 2 prüfte diese Zeile die SNOMED-Anzeigenamen-Auflösung (Code-Listen-Andock) am
     // Cross-Component-Pfad; jetzt hält die Lese-App das Feld zurecht zurück — der Wert reiste zwar
     // verschlüsselt mit (Kontext A schrieb ihn, s. o.), erscheint aber nicht mehr im Rendering. Die
-    // Auflösung selbst bleibt unit-getestet (tests/chip-mechanik.test.js, tests/import-formate.test.js).
+    // Auflösung selbst bleibt unit-getestet (chip-mechanik (intern), tests/import-formate.test.js).
     await expect(b.locator('#content')).not.toContainText(FIX.gesundheitAllergie.anzeige);
 
     await b.click('[data-sektor="advanceCare"]');

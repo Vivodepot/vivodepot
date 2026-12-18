@@ -7,9 +7,9 @@
    Probe je Lauf neu; in ein ausgeliefertes Produkt käme er nur über einen Codeweg, der einen Anker aus Daten annimmt.
    Diese Wege schließt der Wächter als Klasse:
 
-   (1) STELLEN: In Kern, Lese-App und Studio steht ein Anker-Name (`ankerJwk`, `ankerSatz`, `ankerWiderrufen`) schreibend
-       nur in der Durchreichung an die Prüfung der Ausgabestelle (`const ausstellerOpts = { … }`). Dort reicht die
-       Prüfung die Optionen ihres eigenen Aufrufers weiter; jede andere Stelle könnte einen Anker setzen und ist ein Fund.
+   (1) STELLEN: In Kern, Lese-App und Studio steht ein Anker-Name (`ankerJwk`, `ankerSatz`, `ankerWiderrufen`, `ankerJetzt`)
+       schreibend nur in der Durchreichung an die Prüfung der Ausgabestelle (`const ausstellerOpts = { … }`) und in den zwei
+       Zeilen von `_zertifikatFuerBestand` (ERLAUBT). Jede andere Stelle könnte einen Anker setzen und ist ein Fund.
        Schreibend heißt: `ankerJwk:`, `.ankerJwk =`, `['ankerJwk']` und die Kurzform `{ ankerJwk }`.
    (2) ANKER-KONSTANTEN: TRUST_AUTHORITY_PUBLIC_JWK, ANKER_OHNE_KID, ANKER_SATZ und ANKER_WIDERRUFEN einer gebauten Datei
        sind textgleich mit denen des Kanons — auch ein künftiges Rezept, das Anker oder Schlüsselwerte schreibt, fällt
@@ -25,7 +25,7 @@ const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 const STANDARD = ['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html'];
-const NAME = '(?:ankerJwk|ankerSatz|ankerWiderrufen)';
+const NAME = '(?:ankerJwk|ankerSatz|ankerWiderrufen|ankerJetzt)';
 const SCHLUESSEL = new RegExp([
   '\\b' + NAME + '\\s*:',                 // { ankerJwk: … }
   '\\.' + NAME + '\\s*=(?![=>])',         // o.ankerJwk = …
@@ -34,13 +34,18 @@ const SCHLUESSEL = new RegExp([
   '^\\s*' + NAME + '\\s*,?\\s*$',        // Kurzform über mehrere Zeilen
 ].join('|'));
 const KONSTANTEN = ['TRUST_AUTHORITY_PUBLIC_JWK', 'ANKER_OHNE_KID', 'ANKER_SATZ', 'ANKER_WIDERRUFEN'];
-const ERLAUBT = /^\s*const ausstellerOpts = \{ ankerJwk: o\.ankerJwk, ankerSatz: o\.ankerSatz, ankerWiderrufen: o\.ankerWiderrufen, widerrufsListe: o\.widerrufsListe, jetzt: o\.jetzt \};\s*$/;
+const ERLAUBT = [
+  /^\s*const ausstellerOpts = \{ ankerJwk: o\.ankerJwk, ankerSatz: o\.ankerSatz, ankerWiderrufen: o\.ankerWiderrufen, widerrufsListe: o\.widerrufsListe, jetzt: o\.jetzt, ankerJetzt: o\.ankerJetzt, bestandGelistet: o\.bestandGelistet \};\s*$/,
+  // _zertifikatFuerBestand (U2-ADR-499): eine gelistete Fassung (bestandGelistet) und der Zeitpunkt für das Ankerende. Beide setzen keinen Anker.
+  /^\s*return verifiziereProviderCredential\(zertifikatJws, Object\.assign\(o, \{ widerrufsListe: \[\], bestandGelistet: true, ankerJetzt: null \}\)\);\s*$/,
+  /^\s*return verifiziereProviderCredential\(zertifikatJws, Object\.assign\(_bestandZeit\(ende, opts\), \{ ankerJetzt: heute \}\)\);\s*$/,
+];
 
 /* (1) Jede Zeile mit einem Anker-Schlüssel außerhalb der erlaubten Durchreichung. */
 function ankerStellen(text) {
   const funde = [];
   String(text).split('\n').forEach((zeile, i) => {
-    if (SCHLUESSEL.test(zeile) && !ERLAUBT.test(zeile)) funde.push({ zeile: i + 1, text: zeile.trim().slice(0, 160) });
+    if (SCHLUESSEL.test(zeile) && !ERLAUBT.some((r) => r.test(zeile))) funde.push({ zeile: i + 1, text: zeile.trim().slice(0, 160) });
   });
   return funde;
 }

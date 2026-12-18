@@ -94,7 +94,7 @@ geprüft" exakt auf, kein Rest).
 
 **Gefunden, NICHT behoben (1 Fund, außerhalb des billig Prüfbaren):**
 
-- `tools/textsatz-en-begriffe-pruefen.js`, `GESCHWISTER_AUSNAHMEN`: vier der elf Geschwisterwort-
+- `textsatz-en-begriffe-pruefen` (intern), `GESCHWISTER_AUSNAHMEN`: vier der elf Geschwisterwort-
   Regexe (`vielfach`, `fachlich`, `fachkundig`, `fachmännisch`) treffen im heutigen Bürgersatz
   nichts. ANDERE KLASSE als die entfernten Funde: diese Liste schützt nicht eine feste, kleine
   Menge (wie eine Export-Wurzel), sondern bewaffnet die Glossartreue-Probe GEGEN KÜNFTIGEN Text —

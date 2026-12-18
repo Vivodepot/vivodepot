@@ -14,6 +14,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { ladeGenerator } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 const PW = 'probe-passwort-dateinamen';   // frei erfunden, nur hier
 const klick = () => ({ isTrusted: true, currentTarget: { id: 'pr-submit' }, timeStamp: performance.now() });
@@ -36,7 +37,7 @@ const stamm = (V, pub) => V.baueAnbieter({ anbieterName: 'Testheim e.V.', rechts
   kontaktName: 'A B', kontaktFunktion: 'Leitung', kontaktEmail: 'a@b.example.de', kontaktTelefon: '030123', bereich: 'identity', useCase: 'x'.repeat(60) });
 
 test('[Dateinamen] der Filter: Umkehr der Schreibrichtung fällt heraus, NFC, nur Buchstaben/Ziffern/Bindestrich, höchstens 60', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   assert.equal(V.dateinameTeil('Muster' + RLO + 'nosj.exe'), 'Musternosjexe', 'U+202E und Punkt fallen heraus');
   assert.equal(V.dateinameTeil('Haus der Pflege e.V.'), 'Haus-der-Pflege-eV');
   assert.equal(V.dateinameTeil('Café Ä'), 'Café-Ä', 'NFC: e + Akzent wird zu einem Zeichen');
@@ -49,7 +50,7 @@ test('[Dateinamen] der Filter: Umkehr der Schreibrichtung fällt heraus, NFC, nu
 });
 
 test('[Dateinamen] Rückfall auf die Anbieter-Kennung, wenn vom Namen nichts bleibt; zuletzt „anbieter“', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   V.STATE.anbieter = { anbieterId: 'testheim_ev', anbieterName: RLO + '...' };
   assert.equal(V.dateinameName(V.STATE.anbieter.anbieterName), 'testheim-ev', 'Rückfall auf anbieterIdFuerDatei(), ebenfalls gefiltert');
   V.STATE.anbieter = null;
@@ -57,7 +58,7 @@ test('[Dateinamen] Rückfall auf die Anbieter-Kennung, wenn vom Namen nichts ble
 });
 
 test('[Dateinamen] die Tabelle: Warnung vorn, Endung .vdkey nur bei Schlüsseldateien, DE und EN', () => {
-  const { V, sandbox } = ladeGenerator();
+  const { V, sandbox } = ladeGenerator(FX);
   V.STATE.anbieter = { anbieterId: 'testheim_ev', anbieterName: 'Testheim e.V.' };
   const datum = V.dateinameDatum();
   assert.match(datum, /^\d{4}-\d{2}-\d{2}$/);
@@ -83,7 +84,7 @@ test('[Inhalt·Rot-Beweis] das Suchwerkzeug findet `d` und das Kennfeld auf jede
   assert.deepEqual(privatesFinden({ jwk: { vivodepotProtectedKey: 1 } }), ['$.jwk.vivodepotProtectedKey']);
   assert.deepEqual(privatesFinden({ jwk: { x: 'y' }, liste: ['d', { e: 1 }] }), [], 'ein Wert „d“ ist kein Feld `d`');
   // Die echte Sicherung trägt das Kennfeld: das Werkzeug schlägt an (rot), die öffentlichen Dateien unten nicht.
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const geladen = [];
   g.sandbox.blobDownload = (name, text) => { geladen.push({ name, text }); };
   g.document.getElementById('sk-pw1').value = PW; g.document.getElementById('sk-pw2').value = PW;
@@ -96,7 +97,7 @@ test('[Inhalt·Rot-Beweis] das Suchwerkzeug findet `d` und das Kennfeld auf jede
 });
 
 async function mitSchluessel() {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const geladen = [];
   g.sandbox.blobDownload = (name, text) => { geladen.push({ name, text }); };
   const el = (id) => g.document.getElementById(id);

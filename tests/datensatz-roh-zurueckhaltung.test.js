@@ -31,8 +31,10 @@ async function depot() {
     { instrument: 'enduring-power-of-attorney', typeOfPowerOfAttorney: 'vorsorge', authorizedPersons: [{ ref: anna }], centralRegisterOfPowersOf: ZVR });
   return { V, anna };
 }
+/* Nur Werte zählen, keine Schlüsselnamen: der Datensatz trägt `textsatz.sprache`, ein Schlüssel ist keine Angabe, die hinausgeht. */
+const nurWerte = (wert) => JSON.stringify(wert).replace(/"(?:[^"\\]|\\.)*"(?=:)/g, '');
 const verborgeneIn = (wert) => {
-  const s = JSON.stringify(wert);
+  const s = nurWerte(wert);
   return Object.values(BEDINGUNGEN).filter((m) => s.includes('"' + m + '"'));
 };
 const rohDerListe = (ds) => (ds.felder.find((f) => f.kennung === LISTE) || {}).roh;
@@ -79,7 +81,7 @@ test('[DATENSATZ-ROH·Gegenprobe] die Kontrolle ist nicht blind: der rohe Depot-
    Zurückhaltungsarten: (1) Tor des Assistenten (KI-Bedingungen bei Untersagung), (2) sensibles Unterfeld ohne Opt-in,
    (3) von der Inhaberin als sensibel markiertes Unterfeld, (4) in der Zeile unsichtbares Unterfeld (sichtbarWenn),
    (5) ein Schlüssel, den die Definition nicht kennt und der nicht als Zeilen-Metadatum benannt ist. */
-const KATALOG = require('../bereiche/feldkatalog.json');
+const KATALOG = require('../tools/lib/feldkatalog-voll.js').feldkatalogVoll();   // voller Katalog (18.12.2026)
 const ALLE_KENNUNGEN = (KATALOG.felder || KATALOG).map((f) => f.kennung);
 
 test('[DATENSATZ-ROH·Klasse] kein Datensatz-Ausgang trägt eine zurückgehaltene Angabe — über alle Kennungen, alle Anlässe, alle eingebauten Exporte', async () => {
@@ -95,7 +97,7 @@ test('[DATENSATZ-ROH·Klasse] kein Datensatz-Ausgang trägt eine zurückgehalten
   vollmacht.fremderSchluessel = 'MARKER-FREMD';
   const marker = [...Object.values(BEDINGUNGEN).map((m) => '"' + m + '"'), ZVR, 'MARKER-INHABERIN', 'MARKER-UNSICHTBAR', 'MARKER-FREMD'];
   const funde = [];
-  const pruefe = (name, wert) => { const s = JSON.stringify(wert); for (const m of marker) if (s.includes(m)) funde.push(name + ': ' + m); };
+  const pruefe = (name, wert) => { const s = nurWerte(wert); for (const m of marker) if (s.includes(m)) funde.push(name + ': ' + m); };
   pruefe('zusammenstellung:alle', V.zusammenstellungDatensatz(ALLE_KENNUNGEN, { id: 'x', titel: '' }, {}));
   for (const a of V.anlaesseMitDaten()) pruefe('anlass:' + a.id, V.anlassDatensatz(a.id, {}));
   for (const def of V.EXPORT_FORMATE) if (typeof def.baue === 'function') pruefe('export:' + def.id, def.baue({}));

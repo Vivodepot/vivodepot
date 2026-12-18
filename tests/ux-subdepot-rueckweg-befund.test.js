@@ -16,7 +16,7 @@
    3. Der Name steht nur in der Pille und in der Kontextzeile unter der Kopfzeile (kein „Geöffnet: …“ daneben, Umbau U-2).
       Der Rückweg ist ein Klick im Band; ist das Band weggescrollt, ist er der erste Eintrag im
       Menü des Depot-Knopfs, an Stelle von „Mein Depot“ (Gestaltungsleitung, 30.10.2026).
-   4. Die Anrede auf dem Deckblatt im Depot der Person hält seit 31.10.2026 tests/subkontext-anrede.test.js
+   4. Die Anrede auf dem Deckblatt im Depot der Person hält seit 31.10.2026 subkontext-anrede (intern)
       (Befund SUBKONTEXT-ANREDE); sie steht hier nicht doppelt.
    Gegenproben: falsches Passwort führt nirgends hinein; im eigenen Depot bleibt alles wie
    bisher.

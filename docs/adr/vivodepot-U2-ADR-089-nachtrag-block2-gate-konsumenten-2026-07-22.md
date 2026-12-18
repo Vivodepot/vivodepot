@@ -4,7 +4,7 @@
 **Status:** Angenommen · **Block 2 abgeschlossen** (22.07.2026). Etappen 1–4 gebaut (Suite 1522 grün, Verbatim-Block byte-identisch, kryptoVersion 3); die vier Instrument-Wizards brauchten keine Umstellung (§8).
 **Bezug:** U2-ADR-089 (Vorsorge-Instrument-Liste, Block 1) · U2-ADR-064 (Vollmacht-`liste`-Record — von U2-ADR-089 revidiert) · U2-ADR-090 (Präfix- und Benennungsregel) · Verbatim-Block-Pin `8d31c678…`
 **Commits:** `74e0eec` (E1) · `5a3605a` (E2) · `2ae89d1` (E3) · Etappe 4 + dieser Nachtrag folgen
-**Status heute:** teilweise überholt durch U2-ADR-100 (§3 Gates entfallen) und U2-ADR-133 (§8 gebwiz). Im Übrigen gilt, Etappen 1–4 mechanisch geprüft (`tests/import-gate-instrument.test.js`, `tests/fix-b17-import-plan-listenfeld.test.js`).
+**Status heute:** teilweise überholt durch U2-ADR-100 (§3 Gates entfallen) und U2-ADR-133 (§8 gebwiz). Im Übrigen gilt, Etappen 1–4 mechanisch geprüft (`tests/import-gate-instrument.test.js`, `fix-b17-import-plan-listenfeld` (intern)).
 *(Nachtrag 29.08.2026, ADR-Lücken-Prüfung: beide Nachfolger-Verweise standen bereits im Text, nur nicht im ersten Satz dieses Felds. Umformuliert, kein neuer Inhalt.)*
 
 ---

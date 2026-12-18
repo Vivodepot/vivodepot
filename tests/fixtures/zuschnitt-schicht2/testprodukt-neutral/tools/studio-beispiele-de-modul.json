@@ -1,0 +1,822 @@
+{
+  "modulTyp": "studioBeispiele",
+  "sprache": "de",
+  "moduleVersion": 1,
+  "anbieterId": "vivodepot",
+  "vorlagen": {
+    "bibliothek": {
+      "ort": "start",
+      "kachelTitel": "Bibliotheksausweis",
+      "symbol": {
+        "d": "Testtext 1",
+        "stroke-width": "1.8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+      },
+      "titel": "Testtext 2",
+      "zweck": "Testtext 3",
+      "kachelText": "Testtext 4",
+      "beschreibung": "Testtext 5",
+      "felder": [
+        {
+          "feldname": "Testtext 6",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 8",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 9",
+          "feldtyp": "datum",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 10",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 11"
+        },
+        {
+          "feldname": "Testtext 12",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 11"
+        },
+        {
+          "feldname": "Testtext 13",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 11"
+        },
+        {
+          "feldname": "Testtext 14",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 11"
+        },
+        {
+          "feldname": "Testtext 15",
+          "feldtyp": "text",
+          "pflicht": false,
+          "bereich": "socialInsurance",
+          "gruppe": "Testtext 16"
+        },
+        {
+          "feldname": "Testtext 17",
+          "feldtyp": "liste",
+          "pflicht": false,
+          "bereich": "administration",
+          "gruppe": "Testtext 18",
+          "unterFelder": [
+            {
+              "feldname": "Testtext 6",
+              "feldtyp": "text"
+            },
+            {
+              "feldname": "Testtext 8",
+              "feldtyp": "text"
+            },
+            {
+              "feldname": "Testtext 9",
+              "feldtyp": "datum"
+            }
+          ]
+        }
+      ]
+    },
+    "verein": {
+      "ort": "start",
+      "kachelTitel": "Testtext 19",
+      "symbol": {
+        "d": "Testtext 20",
+        "stroke-width": "1.8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+      },
+      "titel": "Testtext 21",
+      "zweck": "Testtext 22",
+      "kachelText": "Testtext 23",
+      "beschreibung": "Testtext 24",
+      "felder": [
+        {
+          "feldname": "Testtext 6",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 8",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 10",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 11"
+        },
+        {
+          "feldname": "Testtext 12",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 11"
+        },
+        {
+          "feldname": "Testtext 13",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 11"
+        },
+        {
+          "feldname": "Testtext 14",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 11"
+        },
+        {
+          "feldname": "Testtext 25",
+          "feldtyp": "text",
+          "pflicht": false,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 26",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "finance",
+          "gruppe": "Testtext 27"
+        },
+        {
+          "feldname": "Testtext 28",
+          "feldtyp": "auswahl",
+          "pflicht": true,
+          "bereich": "administration",
+          "gruppe": "Testtext 27",
+          "codeWerte": [
+            {
+              "code": "ordentlich",
+              "anzeige": "Testtext 29"
+            },
+            {
+              "code": "foerdernd",
+              "anzeige": "Testtext 30"
+            },
+            {
+              "code": "Testtext 31",
+              "anzeige": "Testtext 32"
+            }
+          ]
+        }
+      ]
+    },
+    "praxis": {
+      "ort": "start",
+      "kachelTitel": "Testtext 33",
+      "symbol": {
+        "d": "Testtext 34",
+        "stroke-width": "1.8",
+        "stroke-linejoin": "round"
+      },
+      "titel": "Testtext 35",
+      "zweck": "Testtext 36",
+      "kachelText": "Testtext 37",
+      "beschreibung": "Testtext 38",
+      "felder": [
+        {
+          "feldname": "Testtext 6",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 8",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 9",
+          "feldtyp": "datum",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 39",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "health",
+          "gruppe": "Testtext 40"
+        },
+        {
+          "feldname": "Testtext 41",
+          "feldtyp": "mehrfachauswahl",
+          "pflicht": false,
+          "bereich": "Gesundheit",
+          "gruppe": "Testtext 42",
+          "codeSystem": "http://fhir.de/CodeSystem/bfarm/atc",
+          "codeWerte": [
+            {
+              "code": "A10BA02",
+              "anzeige": "Testtext 43"
+            },
+            {
+              "code": "C09AA05",
+              "anzeige": "Testtext 44"
+            },
+            {
+              "code": "Testtext 45",
+              "anzeige": "Testtext 46"
+            }
+          ]
+        },
+        {
+          "feldname": "Testtext 47",
+          "feldtyp": "mehrfachauswahl",
+          "pflicht": false,
+          "bereich": "Gesundheit",
+          "gruppe": "Testtext 42",
+          "codeSystem": "http://snomed.info/sct",
+          "codeWerte": [
+            {
+              "code": "442571000124108",
+              "anzeige": "Testtext 48"
+            },
+            {
+              "code": "762952008",
+              "anzeige": "Testtext 49"
+            }
+          ]
+        }
+      ]
+    },
+    "kommune": {
+      "ort": "weitere",
+      "kachelTitel": "Bewohnerparkausweis",
+      "symbol": {
+        "d": "Testtext 50",
+        "stroke-width": "1.8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+      },
+      "titel": "Testtext 51",
+      "beschreibung": "Testtext 52",
+      "felder": [
+        {
+          "feldname": "Testtext 6",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 53"
+        },
+        {
+          "feldname": "Testtext 8",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 53"
+        },
+        {
+          "feldname": "Testtext 54",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 53"
+        },
+        {
+          "feldname": "Testtext 13",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 53"
+        },
+        {
+          "feldname": "Testtext 14",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 53"
+        },
+        {
+          "feldname": "Testtext 55",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "mobility",
+          "gruppe": "Testtext 56"
+        },
+        {
+          "feldname": "Testtext 57",
+          "feldtyp": "jaNein",
+          "pflicht": true,
+          "bereich": "mobility",
+          "gruppe": "Testtext 56"
+        },
+        {
+          "feldname": "Testtext 58",
+          "feldtyp": "datum",
+          "pflicht": false,
+          "bereich": "administration",
+          "gruppe": "Testtext 59"
+        }
+      ]
+    },
+    "arbeitgeber": {
+      "ort": "weitere",
+      "kachelTitel": "Personalbogen",
+      "symbol": {
+        "d": "Testtext 60",
+        "stroke-width": "1.8",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+      },
+      "titel": "Testtext 61",
+      "beschreibung": "Testtext 62",
+      "felder": [
+        {
+          "feldname": "Testtext 6",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 8",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 9",
+          "feldtyp": "datum",
+          "pflicht": true,
+          "bereich": "identity",
+          "gruppe": "Testtext 7"
+        },
+        {
+          "feldname": "Testtext 63",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "finance",
+          "gruppe": "Testtext 64"
+        },
+        {
+          "feldname": "Testtext 65",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "finance",
+          "gruppe": "Testtext 66"
+        },
+        {
+          "feldname": "Testtext 67",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "socialInsurance",
+          "gruppe": "Testtext 68"
+        },
+        {
+          "feldname": "Testtext 69",
+          "feldtyp": "auswahl",
+          "pflicht": true,
+          "bereich": "education",
+          "gruppe": "Testtext 70",
+          "codeWerte": [
+            {
+              "code": "Testtext 71",
+              "anzeige": "Testtext 72"
+            },
+            {
+              "code": "Testtext 73",
+              "anzeige": "Testtext 74"
+            }
+          ]
+        },
+        {
+          "feldname": "Testtext 75",
+          "feldtyp": "datum",
+          "pflicht": true,
+          "bereich": "education",
+          "gruppe": "Testtext 70"
+        }
+      ]
+    },
+    "pflegeheim": {
+      "ort": "weitere",
+      "kachelTitel": "Pflegeheim-Aufnahmebogen",
+      "symbol": {
+        "d": "Testtext 76",
+        "stroke-width": "1.8",
+        "stroke-linejoin": "round"
+      },
+      "titel": "Testtext 77",
+      "beschreibung": "Testtext 78",
+      "felder": [
+        {
+          "feldname": "Testtext 79",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "Testtext 80",
+          "gruppe": "Testtext 81"
+        },
+        {
+          "feldname": "Testtext 9",
+          "feldtyp": "datum",
+          "pflicht": true,
+          "bereich": "Testtext 80",
+          "gruppe": "Testtext 81"
+        },
+        {
+          "feldname": "Testtext 82",
+          "feldtyp": "datum",
+          "pflicht": true,
+          "bereich": "Gesundheit",
+          "gruppe": "Testtext 83"
+        },
+        {
+          "feldname": "Testtext 84",
+          "feldtyp": "auswahl",
+          "pflicht": true,
+          "bereich": "Gesundheit",
+          "gruppe": "Testtext 83",
+          "codeSystem": "vivodepot/pflegegrad-de",
+          "codeWerte": [
+            {
+              "code": "1",
+              "anzeige": "Testtext 85"
+            },
+            {
+              "code": "2",
+              "anzeige": "Testtext 86"
+            },
+            {
+              "code": "3",
+              "anzeige": "Testtext 87"
+            },
+            {
+              "code": "4",
+              "anzeige": "Testtext 88"
+            },
+            {
+              "code": "5",
+              "anzeige": "Testtext 89"
+            }
+          ]
+        },
+        {
+          "feldname": "Testtext 90",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "Testtext 91",
+          "gruppe": "Testtext 83"
+        },
+        {
+          "feldname": "Testtext 92",
+          "feldtyp": "jaNein",
+          "pflicht": false,
+          "bereich": "Vorsorge",
+          "gruppe": "Testtext 93"
+        },
+        {
+          "feldname": "Testtext 94",
+          "feldtyp": "jaNein",
+          "pflicht": false,
+          "bereich": "Vorsorge",
+          "gruppe": "Testtext 93"
+        }
+      ]
+    },
+    "notariat": {
+      "ort": "weitere",
+      "kachelTitel": "Notariats-Erfassung",
+      "symbol": {
+        "d": "Testtext 95",
+        "stroke-width": "1.8",
+        "stroke-linejoin": "round"
+      },
+      "titel": "Testtext 96",
+      "beschreibung": "Testtext 97",
+      "felder": [
+        {
+          "feldname": "Testtext 79",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "Testtext 80",
+          "gruppe": "Testtext 98"
+        },
+        {
+          "feldname": "Testtext 99",
+          "feldtyp": "text",
+          "pflicht": true,
+          "bereich": "Verwaltung",
+          "gruppe": "Testtext 100"
+        },
+        {
+          "feldname": "Testtext 101",
+          "feldtyp": "datum",
+          "pflicht": true,
+          "bereich": "Verwaltung",
+          "gruppe": "Testtext 100"
+        },
+        {
+          "feldname": "Testtext 102",
+          "feldtyp": "jaNein",
+          "pflicht": false,
+          "bereich": "Vorsorge",
+          "gruppe": "Testtext 103"
+        },
+        {
+          "feldname": "Testtext 104",
+          "feldtyp": "text",
+          "pflicht": false,
+          "bereich": "Vorsorge",
+          "gruppe": "Testtext 103"
+        },
+        {
+          "feldname": "Testtext 105",
+          "feldtyp": "zahl",
+          "pflicht": false,
+          "bereich": "Finanzen",
+          "gruppe": "Testtext 106",
+          "codeSystem": "urn:iso:std:iso:4217",
+          "codeWerte": [
+            {
+              "code": "EUR",
+              "anzeige": "Testtext 107"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "assistent": {
+    "behoerde": {
+      "titel": "Testtext 108",
+      "fragen": [
+        {
+          "reg": "vorname"
+        },
+        {
+          "reg": "nachname"
+        },
+        {
+          "reg": "strasse"
+        },
+        {
+          "reg": "hausnummer"
+        },
+        {
+          "reg": "plz"
+        },
+        {
+          "reg": "ort"
+        },
+        {
+          "reg": "email"
+        },
+        {
+          "frage": "Testtext 109",
+          "pflicht": true,
+          "antworten": [
+            "Ausweis",
+            "Testtext 110",
+            "Parkausweis"
+          ]
+        }
+      ]
+    },
+    "verein": {
+      "titel": "Testtext 111",
+      "fragen": [
+        {
+          "reg": "vorname"
+        },
+        {
+          "reg": "nachname"
+        },
+        {
+          "reg": "geburtsdatum"
+        },
+        {
+          "reg": "email"
+        },
+        {
+          "frage": "Testtext 112",
+          "pflicht": true,
+          "antworten": [
+            "Testtext 29",
+            "Testtext 30"
+          ]
+        }
+      ]
+    },
+    "kanzlei": {
+      "titel": "Testtext 113",
+      "fragen": [
+        {
+          "reg": "vorname"
+        },
+        {
+          "reg": "nachname"
+        },
+        {
+          "reg": "email"
+        },
+        {
+          "reg": "telefon"
+        },
+        {
+          "frage": "Testtext 109",
+          "pflicht": true,
+          "antworten": [
+            "Beratung",
+            "Vertretung"
+          ]
+        }
+      ]
+    },
+    "schule": {
+      "titel": "Testtext 114",
+      "fragen": [
+        {
+          "reg": "vorname"
+        },
+        {
+          "reg": "nachname"
+        },
+        {
+          "reg": "geburtsdatum"
+        },
+        {
+          "reg": "email"
+        },
+        {
+          "frage": "Testtext 115",
+          "antworten": [
+            "1",
+            "5",
+            "7"
+          ]
+        }
+      ]
+    },
+    "praxis": {
+      "titel": "Testtext 116",
+      "fragen": [
+        {
+          "reg": "vorname"
+        },
+        {
+          "reg": "nachname"
+        },
+        {
+          "reg": "geburtsdatum"
+        },
+        {
+          "reg": "telefon"
+        },
+        {
+          "frage": "Testtext 117"
+        }
+      ]
+    },
+    "unternehmen": {
+      "titel": "Testtext 118",
+      "fragen": [
+        {
+          "reg": "vorname"
+        },
+        {
+          "reg": "nachname"
+        },
+        {
+          "reg": "email"
+        },
+        {
+          "reg": "telefon"
+        },
+        {
+          "frage": "Testtext 119"
+        }
+      ]
+    },
+    "andere": {
+      "titel": "Testtext 120",
+      "fragen": [
+        {
+          "reg": "vorname"
+        },
+        {
+          "reg": "nachname"
+        },
+        {
+          "reg": "email"
+        }
+      ]
+    }
+  },
+  "anfrage": {
+    "termin": {
+      "titel": "Testtext 108",
+      "zweck": "Testtext 121",
+      "felder": [
+        [
+          "vorname",
+          "Testtext 122"
+        ],
+        [
+          "nachname",
+          "Testtext 123"
+        ],
+        [
+          "email",
+          "Testtext 124"
+        ]
+      ]
+    },
+    "mitglied": {
+      "titel": "Testtext 125",
+      "zweck": "Testtext 21",
+      "felder": [
+        [
+          "vorname",
+          "Testtext 126"
+        ],
+        [
+          "nachname",
+          "Testtext 126"
+        ],
+        [
+          "geburtsdatum",
+          "Testtext 127"
+        ],
+        [
+          "anschrift",
+          "Testtext 128"
+        ],
+        [
+          "email",
+          "Testtext 129"
+        ]
+      ]
+    },
+    "schule": {
+      "titel": "Testtext 130",
+      "zweck": "Testtext 131",
+      "felder": [
+        [
+          "vorname",
+          "Testtext 132"
+        ],
+        [
+          "nachname",
+          "Testtext 132"
+        ],
+        [
+          "geburtsdatum",
+          "Testtext 133"
+        ],
+        [
+          "anschrift",
+          "Testtext 134"
+        ]
+      ]
+    },
+    "kontakt": {
+      "titel": "Testtext 135",
+      "zweck": "Testtext 136",
+      "felder": [
+        [
+          "nachname",
+          "Testtext 137"
+        ],
+        [
+          "telefon",
+          "Testtext 138"
+        ]
+      ]
+    }
+  }
+}

@@ -25,7 +25,7 @@
    Der TATSÄCHLICH tragende Weg für Vivodepots eigenen Feld-Inhalt ist bereits
    bewiesen — manuell zusammengesetzt in der Probe der Betriebssatz-Inhalte
    („Kern-Probe·Ende-zu-Ende") und in den Fremd-Haltungs-Messungen tools/
-   pro-durchstich-messen.js / tools/pruefstoff-betriebsuebergabe-messen.js:
+   pro-durchstich-messen.js / pruefstoff-betriebsuebergabe-messen (intern):
    `baueSubmissionSigniert` (derselbe Erzeuger, der auch fremde Vorlagen baut)
    + eine direkt ausgestellte Kundenzertifikat (wie bei tools/modul-erzeugen.js,
    NICHT über ein Anbieter-Formular) + `importPlanGeprueft('provider-

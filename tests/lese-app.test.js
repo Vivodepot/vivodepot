@@ -8,8 +8,10 @@
      T-A-01 Krypto-Roundtrip   — ein in der Bürger-App verschlüsselt gespeichertes
                                  Depot in der Lese-App öffnen → Inhalt feldweise gleich.
      T-A-02 Block-Integrität   — VdCrypto-Block-Hash der Lese-App == Kern (4cd539cd…).
-     T-A-03 Read-only-Disziplin — keine Bearbeiten-/Schreib-/Re-Export-API; HTML ohne
-                                 input/contenteditable in der Lese-Sicht.
+     T-A-03 Read-only-Disziplin — keine Bearbeiten-/Schreib-API; ausgegeben wird nur die
+                                 eingelesene Datei unverändert (U2-ADR-535 löst „keine
+                                 Re-Export-API“ zu B16-ADR-098 ab), nie ein Depot aus dem
+                                 Speicher; HTML ohne input/contenteditable in der Lese-Sicht.
      T-A-04 Sub-Modus-Erkennung — Sub-Depot-Blackbox wird als 'blackbox' erkannt,
                                  mit Sub-Passwort entsiegelbar, Sub-Modus gesetzt.
      T-A-05 Provenienz-Anzeige  — Stempel mit eingabeDurchName zeigt „von [Name]";
@@ -95,7 +97,7 @@ test('[Klasse-A] T-A-02 Block-Integrität: VdCrypto-Block-Hash der Lese-App == K
   assert.equal(L.istTestSentinelKey(L.TEST_SENTINEL_PUBLIC_JWK), true, 'Sentinel-Erkennung muss greifen');
 });
 
-test('[Klasse-A] T-A-03 Read-only-Disziplin: keine Schreib-/Re-Export-API, Lese-Sicht ohne Eingabefelder', async () => {
+test('[Klasse-A] T-A-03 Read-only-Disziplin: keine Schreib-API, Ausgabe nur der eingelesenen Datei, Lese-Sicht ohne Eingabefelder', async () => {
   const { V: L } = ladeLesen();
   // Es darf keinerlei Schreib-/Speicher-/Export-API geben.
   for (const verboten of [
@@ -132,13 +134,24 @@ test('[Klasse-A] T-A-03 Read-only-Disziplin: keine Schreib-/Re-Export-API, Lese-
 
      ⚠ DIESE ABSCHWÄCHUNG IST EINE PRODUKTENTSCHEIDUNG und im Bericht zu Auftrag 8
      namentlich gemeldet. Wer sie zurücknehmen will, nimmt damit auch Zug 2 zurück. */
+  /* U2-ADR-535 (18.12.2026, Entscheidung vom selben Tag): die Lese-App gibt die eingelesene Datei unverändert wieder aus. Der eine
+     Download-Pfad wandert dafür in `_dateiHerunterladen`; ihn rufen genau zwei Stellen: antwortWeitergeben (die Antwort) und
+     geoeffneteDateiAusgeben (die eingelesenen Bytes aus `_geoeffneteDatei`). Ein Depot aus dem Speicher (`data`) geht weiter nie hinaus. */
   const file = ohneKernJspdf(fs.readFileSync(LESEN_PATH, 'utf8'));
   const downloads = file.match(/\.download\s*=/g) || [];
   assert.equal(downloads.length, 1,
-    'GENAU EIN Download-Pfad (die Antwort-Weitergabe aus Auftrag 8) — gefunden: ' + downloads.length);
-  const fn = file.slice(file.indexOf('function antwortWeitergeben('));
-  assert.ok(fn.slice(0, fn.indexOf('\n}')).includes('.download ='),
-    'der eine Download-Pfad steht in antwortWeitergeben() und nirgends sonst');
+    'GENAU EIN Download-Pfad — gefunden: ' + downloads.length);
+  const rumpf = (name) => { const a = file.indexOf('function ' + name + '('); return a < 0 ? '' : file.slice(a, file.indexOf('\n}', a)); };
+  assert.ok(rumpf('_dateiHerunterladen').includes('.download ='),
+    'der eine Download-Pfad steht in _dateiHerunterladen() und nirgends sonst');
+  const rufer = [...file.matchAll(/(?<!function )_dateiHerunterladen\(/g)].map((m) => {
+    const vor = file.slice(0, m.index); const f = vor.lastIndexOf('\nfunction ') >= vor.lastIndexOf('\nasync function ') ? vor.lastIndexOf('\nfunction ') : vor.lastIndexOf('\nasync function ');
+    return (/function ([A-Za-z0-9_$]+)\(/.exec(file.slice(f, f + 80)) || [])[1];
+  });
+  assert.deepEqual([...new Set(rufer)].sort(), ['antwortWeitergeben', 'geoeffneteDateiAusgeben'],
+    'den Download-Pfad rufen genau antwortWeitergeben und geoeffneteDateiAusgeben');
+  assert.ok(/_geoeffneteDatei/.test(rumpf('geoeffneteDateiAusgeben')) && !/\bdata\b/.test(rumpf('geoeffneteDateiAusgeben')),
+    'geoeffneteDateiAusgeben gibt die eingelesenen Bytes aus, nie das Depot im Speicher');
   assert.ok(!/JSON\.stringify\(\s*data\b/.test(file),
     'ein geöffnetes DEPOT wird nirgends serialisiert — das bleibt verboten');
   assert.ok(!/new Blob\(\s*\[\s*JSON\.stringify\(\s*data\b/.test(file),

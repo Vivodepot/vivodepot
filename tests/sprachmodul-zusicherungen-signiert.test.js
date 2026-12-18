@@ -13,10 +13,10 @@ const ANKER_PRIV = Object.freeze({
   kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
   d: '-XFGcY2Rd9PBxjiBwWXGsOdiSGj5Vf1L90l09_FW4NE', x: 'kmz5gD4oi4pZe0CdR7FhXahRnjZqrAkKCe0VNskNf60', key_ops: ['sign'], ext: true,
 });
-// Einlass nur signiert (29.11.2026): außer intern braucht jedes Bündel den Vermerk der Proben-Signierstelle; ihre Kennung gilt nur mit diesem Test-Anker.
+// Einlass nur signiert (29.11.2026): außer intern braucht jedes Bündel den Vermerk der Proben-Signierstelle; ihre Kennung gilt nur mit dem Proben-Anker-Satz unter v3.
 const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signiert-einlassen');
 const OPTS = Object.freeze({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: ANKER_PRIV.x }), jetzt: '2026-09-16T12:00:00Z',
-  signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen });
+  signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen, ankerSatz: SIGNIERSTELLE_OPTS.ankerSatz });
 const SATZ = 'strings:herkunftSatzKeine.text';
 const SATZ_HU = 'Ezek az adatok teljes egészében a {marke} saját forrásából származnak. Nincs hozzáadott bővítmény.';
 const NORMAL = 'strings:einlesenKnopf.text';

@@ -18,7 +18,7 @@ const EN = ['INTEGRATION.md', 'DATA-MODEL.md', 'REQUESTS-AND-RESPONSES.md'];
 const DE = 'integrieren.md';
 const lies = (d) => fs.readFileSync(path.join(DOCS, d), 'utf8');
 const KERN = fs.readFileSync(path.join(WURZEL, 'vivodepot.html'), 'utf8');
-const KENNUNGEN = new Set(JSON.parse(fs.readFileSync(path.join(WURZEL, 'bereiche', 'feldkatalog.json'), 'utf8')).felder.map((f) => f.kennung));
+const KENNUNGEN = new Set(require('../tools/lib/feldkatalog-voll.js').feldkatalogVoll(WURZEL).felder.map((f) => f.kennung));
 const BEREICHE = new Set([...KENNUNGEN].map((k) => k.split('.')[0]));
 
 function fehlendeLinks(text, ordner) {

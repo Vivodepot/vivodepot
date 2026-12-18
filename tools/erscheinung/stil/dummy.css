@@ -151,3 +151,14 @@ html:not(.dark-mode):not(.high-contrast) .content .btn-mini.liste-weitere:hover 
    Aufklapp-Titel weder Rand noch weiße Fläche (.weitere>summary, Z. 276); beide behalten die Grundgestaltung. */
 /* Mehrfach-Pille, Inhaltsverzeichnis (.toc-liste a) und Wortlaut-Block stehen wie am Kanon v1074: der Dummy kennt sie nicht
    (Entscheid 01.12.2026). Zweitknopf (.k, Dummy Z. 50) und Mini-Knopf (.k.klein, Z. 54) behalten den Rand. */
+/* Anlass-Blatt nach dem Designhandbuch (14.12.2026): „Felder stehen in einem Raster aus 2 Spalten; jedes Feld ist halb oder ganz
+   breit“, die Beschriftung steht über dem Feld, wie in der Karte eines Bereichs. Vorher stand das Blatt als Tabelle mit fester
+   Beschriftungsspalte, darunter je geschützter Zeile ein Kästchen; Beschriftung, Wert und Kästchen liefen gegeneinander. Das
+   Kästchen gibt es nicht mehr.
+   Probe: tests/blatt-felder-nach-handbuch.test.js. */
+#app .sektion[data-anlass-block] { display: flex; flex-wrap: wrap; column-gap: var(--space-4); row-gap: var(--abstand-feld-feld); }
+#app .sektion[data-anlass-block] > * { flex: 1 1 100%; min-width: 0; }
+#app .sektion[data-anlass-block] > .feld-zeile { flex: 0 0 calc((100% - var(--space-4)) / 2); max-width: calc((100% - var(--space-4)) / 2); grid-template-columns: minmax(0, 1fr); row-gap: var(--abstand-1-5); padding: 0; border-top: 0; align-content: start; align-items: start; }
+#app .sektion[data-anlass-block] > .feld-zeile:is(.feld-zeile--mehrzeilig, .feld-zeile--voll) { flex: 1 1 100%; max-width: none; }
+#app .sektion[data-anlass-block] > .feld-zeile > .feld-label { padding-top: 0; }
+@media (max-width: 767px) { #app .sektion[data-anlass-block] > .feld-zeile { flex: 1 1 100%; max-width: none; } }

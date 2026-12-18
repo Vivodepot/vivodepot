@@ -26,13 +26,13 @@ async function buendelAnwenden(page, modulAenderung) {
     modulSignaturJws: await page.evaluate(browserJwsSignieren, { payload: modul, privJwk: anbieter.privJwk }),
   };
   await vermerkAnhaengen(bundle, anker.privJwk);
-  return page.evaluate(async ({ bundle, x, kennungen }) => {
+  return page.evaluate(async ({ bundle, x, kennungen, ankerSatz }) => {
     const r = await window.__vdOeffentlich.vorDepotKonfigurationAnwenden([bundle], document.documentElement,
-      { ankerJwk: { kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x }, jetzt: '2026-01-15T09:00:00Z', signierstelleKennungen: kennungen });
+      { ankerJwk: { kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x }, jetzt: '2026-01-15T09:00:00Z', signierstelleKennungen: kennungen, ankerSatz });
     const m = (r.brandingModule || [])[0] || {};
     return { anbieterId: m.anbieterId, pruefstufe: m.pruefstufe, abWerk: m.abWerk,
       topbarFarbe: getComputedStyle(document.documentElement).getPropertyValue('--vd-branding-topbar-primaer').trim() };
-  }, { bundle, x: anker.pubJwk.x, kennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice() });
+  }, { bundle, x: anker.pubJwk.x, kennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen.slice(), ankerSatz: SIGNIERSTELLE_OPTS.ankerSatz });
 }
 
 test('[Eigene Marke] ein Fremdbündel mit kopierten Werten bekommt das native Bild, sein Modul behält Anbieter und Prüfstufe', async ({ page }) => {

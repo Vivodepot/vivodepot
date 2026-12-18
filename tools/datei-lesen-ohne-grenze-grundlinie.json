@@ -60,6 +60,11 @@
   {
    "datei": "vivodepot-studio.html",
    "text": "const bytes = new Uint8Array(await blob.arrayBuffer());"
+  },
+  {
+   "datei": "vivodepot.html",
+   "text": "return pdfAusgabeBlob(doc, zweck || PDF_ZWECK_HOCHLADEN).then((pdf) => (pdf ? pdf.arrayBuffer() : null)).then((buf) => (buf",
+   "grund": "_formatInhaltPdfBytes liest das eben erzeugte eigene PDF (Anlage der Datei im Standard), keine gewählte Datei; Wort der Gegenlesung 17.12.2026"
   }
  ]
 }

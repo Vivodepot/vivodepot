@@ -384,7 +384,7 @@ const REISE_2_PETRA = {
    mehrwertige Liste geworden (Unterfelder `system`/`nr`), S8 trägt darum über
    den echten `listenEintrag`-Dialog ein (wie `konten.iban`, das schon vorher
    ein Listen-Unterfeld war) — dieselbe
-   Kontrollfeld-Idee wie `tests/angehoerigen-blaetter-zuschnitt.test.js`, hier zum
+   Kontrollfeld-Idee wie `angehoerigen-blaetter-zuschnitt` (intern), hier zum
    ersten Mal an der echten UI geprüft statt nur am Kern-API. Zusicherung
    dazu: Zusicherung Z9 im Regelwerk der Zusicherungen.
 
@@ -426,7 +426,7 @@ const REISE_2_PETRA = {
    der 16 Schritte dieser Reise läuft künftig auch dort mehrfach (trunkierte
    Läufe), inklusive echter PBKDF2-Ableitung. Das macht `--alle` spürbar
    langsamer; keine Korrektheits-Frage, nur eine Laufzeit-Notiz für später. */
-const VERTRAUENS_PW = 'Vertrauen-2026!';
+const VERTRAUENS_PW = 'Vertrauen-2026!-K5';
 let _anjaGesicherteDatei = null;   // Modul-Closure: Phase-1-Ausgabe → Phase-2-Eingabe, NIE im Protokoll
 
 const REISE_3_ANJA = {

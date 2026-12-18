@@ -181,7 +181,7 @@ function uebersichtFunde(V, html, erwartet) {
   if (!erwartet) return zeile ? ['die Zeile steht, obwohl nichts zu tun ist'] : [];
   if (!zeile) return ['die Zeile „Sicherungskopie: noch keine“ fehlt auf der Übersicht'];
   const aus = [];
-  if (zeile[1] !== String(V.STRINGS.sicherungskopieNochKeine)) aus.push('Zustand: ' + zeile[1]);   // ohne Download; nach einem Download: tests/meldungen-erster-weg.test.js [P1]
+  if (zeile[1] !== String(V.STRINGS.sicherungskopieNochKeine)) aus.push('Zustand: ' + zeile[1]);   // ohne Download; nach einem Download: meldungen-erster-weg (intern) [P1]
   if (zeile[2] !== String(V.STRINGS.sicherungskopieMenuepunkt)) aus.push('Knopf: ' + zeile[2]);
   return aus;
 }

@@ -2,7 +2,7 @@
 /* ════════════════════════════════════════════════════════════════════════
    Test — Feldtyp `verweis` im Erzeuger (vivodepot-studio.html)
    ────────────────────────────────────────────────────────────────────────
-   Ergänzt tests/verweis-feldtyp.test.js (Kern-Seite) um die Erzeuger-Seite:
+   Ergänzt verweis-feldtyp (intern) (Kern-Seite) um die Erzeuger-Seite:
    FELDTYPEN kennt den Typ, normFeldtyp verwechselt ihn NICHT mehr mit `ref`
    (der Fund dieses Zuges — „verweis" stand als Synonym für `ref`, bevor es ein
    eigener kanonischer Typ wurde), und `ziel` reist durch die Angleichung mit.

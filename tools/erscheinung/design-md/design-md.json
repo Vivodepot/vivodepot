@@ -250,7 +250,7 @@
       "en": "Success wears the sage of action: done looks like done."
     },
     "--info": {
-      "de": "Schieferblau heißt Herkunft: eingelesen von einer Stelle, nicht selbst eingetragen.",
+      "de": "Schieferblau heißt Herkunft: importiert von einer Stelle, nicht selbst eingetragen.",
       "en": "Slate blue means origin: read in from an institution, not entered by yourself."
     },
     "--bedeutung-flaeche": {

@@ -26,6 +26,8 @@ gleichlaufProben({
     ['nur Domain, Großschreibung', nur({ domain: 'Mein-Anbieter.EXAMPLE.org' })],
     ['nur Kontakt', nur({ kontakt: 'a.b+c@x-y.example' })],
     ['nur Aktualisierungen ohne Pfad', nur({ aktualisierungen: 'HTTPS://example.org' })],
+    ['nur Fassungsquelle (Versions-Check, U2-ADR-097 §1)', nur({ fassungsquelle: 'https://example.org/fassung.jws' })],
+    ['nur Adressen der Marke (13.12.2026)', nur({ adressen: { shlAblage: 'https://ablage.example.org/', podBruecke: 'https://pod.example.org/bruecke.html' } })],
     ['Ab-Werk-Form mit logo null', { modulTyp: 'branding', moduleVersion: 1, herkunft: 'vivodepot', name: 'Vivodepot',
       domain: 'vivodepot.de', farbePrimaer: '#4F6539', farbeSekundaer: '#8a6d3a', schriftart: 'Inter', logo: null }],
     // Die Schriftart braucht seit dem 05.10.2026 eine Datei im Erscheinungsbild; 100 Zeichen trägt keine Familie. Die Längengrenze
@@ -62,7 +64,8 @@ gleichlaufProben({
     ['Domain ohne Punkt', nur({ domain: 'localhost' }), 'nichts-gueltiges-gesetzt'],
     ['Domain zu lang', nur({ domain: 'a'.repeat(61) + '.' + 'b'.repeat(39) }), 'nichts-gueltiges-gesetzt'],
     ['Kontakt ohne @', nur({ kontakt: 'hilfe.example.org' }), 'nichts-gueltiges-gesetzt'],
-    ['Aktualisierungen http', nur({ aktualisierungen: 'http://example.org' }), 'nichts-gueltiges-gesetzt'],    ['erscheinung in Fassung 1', mit({ erscheinung: { tokens: { basis: { '--gold': '#8a6d3a' } } } }), 'erscheinung-erst-ab-fassung-2'],
+    ['Aktualisierungen http', nur({ aktualisierungen: 'http://example.org' }), 'nichts-gueltiges-gesetzt'],
+    ['Fassungsquelle http', nur({ fassungsquelle: 'http://example.org/fassung.jws' }), 'nichts-gueltiges-gesetzt'],    ['erscheinung in Fassung 1', mit({ erscheinung: { tokens: { basis: { '--gold': '#8a6d3a' } } } }), 'erscheinung-erst-ab-fassung-2'],
     ['erscheinung als Liste', v2x([]), 'erscheinung-kein-objekt'],
     ['erscheinung leer', v2x({}), 'erscheinung-leer'],
     ['erscheinung unbekanntes Feld', v2x({ farben: {} }), 'erscheinung-feld-unbekannt'],

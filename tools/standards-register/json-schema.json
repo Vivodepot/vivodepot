@@ -361,8 +361,8 @@
       "exportwege": [],
       "importwege": [],
       "bezuege": null,
-      "grund": "Das Vorsorgedokument als HTML-Druckansicht (dokumentOeffnen über dokumentHTML). Probe: „[K8·Byte-Gleichheit]“ je Dokument gegen die eingefrorene Fassung. Kein Eintrag in EXPORT_FORMATE, darum bleibt exportwege leer; der Prüfer ist eine eigene Probe, kein Fremdwerkzeug.",
-      "pruefer": "tests/k8-byte-gleichheit.test.js"
+      "grund": "Das Vorsorgedokument als HTML-Druckansicht (dokumentOeffnen über dokumentHTML). Probe: „[K9·Regel18]“, der Wortlaut einer erfundenen, signierten Vorlage steht im erzeugten Blatt. Kein Eintrag in EXPORT_FORMATE, darum bleibt exportwege leer; der Prüfer ist eine eigene Probe, kein Fremdwerkzeug.",
+      "pruefer": "tests/k9-fremde-vorlage-dokument.test.js"
     },
     {
       "id": "fim-leistungsschema-json",
@@ -375,7 +375,7 @@
       },
       "lizenz": {
         "status": "geprueft",
-        "text": "Wie fim-leistungsschema (tools/standards-register/xml-xsd.json): Jeder darf die Inhalte der FIM-Bausteine nutzen (Auskunft der FITKO vom 04.11.2026; U2-ADR-456 und U2-ADR-465, Nachträge vom 08.11.2026). Der Prüfer Ajv ist MIT (node_modules/ajv/LICENSE)."
+        "text": "Wie fim-leistungsschema (tools/standards-register/xml-xsd.json): Jeder darf die Inhalte der FIM-Bausteine nutzen und verbreiten (Auskunft der FITKO vom 04.11.2026; U2-ADR-456 und U2-ADR-465, Nachträge vom 08.11.2026). Der Prüfer Ajv ist MIT (node_modules/ajv/LICENSE)."
       },
       "richtung": [
         "schreiben"

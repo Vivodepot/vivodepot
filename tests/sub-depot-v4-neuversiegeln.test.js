@@ -45,7 +45,7 @@ test('[S2] ein als V4 eingehängtes Sub-Depot behält eine Änderung über das N
 /* Derselbe Speicherweg wie jedes Depot heißt auch: die FÄCHER der Empfängerkreise dieses Depots überleben.
    Die Tante hat ein Fach im Depot der Mutter; nach einer Bearbeitung im eingehängten Depot öffnet ihr Passwort
    es weiterhin. Und wer über ein Fach öffnet, hat nur einen Ausschnitt: lesend, der Umschlag bleibt unberührt. */
-const PW_TANTE = 'tante-renate-pw';
+const PW_TANTE = 'Tante-renate-pw-2026';
 async function mutterMitFach() {
   const quelle = ladeKern().V;
   await quelle.depotAnlegen(PW_X);

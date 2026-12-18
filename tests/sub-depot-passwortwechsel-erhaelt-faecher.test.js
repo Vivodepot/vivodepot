@@ -13,7 +13,7 @@ const { ladeKern } = require('./load-kern.js');
 
 const PW_ALT = 'mutter-wechsel-alt-pw';
 const PW_NEU = 'mutter-wechsel-neu-pw';
-const PW_TANTE = 'tante-renate-wechsel-pw';
+const PW_TANTE = 'Tante-renate-wechsel-pw-2026';
 const ORT = 'Umschlag in der Schublade im Flur';
 
 // Die Depot-Datei der Mutter, so wie sie die Selbstbedienung aus der Hand bekommt: mit einem Fach und einem Ortshinweis.

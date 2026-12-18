@@ -240,7 +240,7 @@ test('12) Round-Trip XÖV-Verwaltung: Datensatz identisch', async () => {
 test('12b) `bundIdKennung`/`unterlagenAblage` fehlen im XÖV-Export — Mapping entfallen, nicht der Round-Trip schuld', async () => {
   const { V } = await frischMitDepot();
   V.listenEintragHinzufuegen('administration', 'bundid', { system: 'DE', bundidEmailAddress: 'maria@example.de', bundidDocumentsStorageLocation: 'Ordner' });
-  const datensatz = V.xoevVerwaltung({ sensibel: true }).datensatz;
+  const datensatz = V.kernAPI.exportiere('xoev-verwaltung', { sensibel: true }).stammdaten;
   assert.equal(datensatz.bundIdKennung, undefined, 'kein Mapping mehr auf bundid_email — Liste statt Skalar');
   assert.equal(datensatz.unterlagenAblage, undefined, 'kein Mapping mehr auf bundid_ort — Liste statt Skalar');
 });

@@ -122,7 +122,8 @@ function laufBelegPruefen(beleg, { baum, grundliste = null } = {}) {
   if (!beleg) return { ok: false, grund: 'kein Beleg des öffentlichen Laufs für den Baum ' + baum + ' — vorher im Klon: node tools/oeffentlicher-lauf-beleg.js --klon <klon>' };
   if (beleg.baum !== baum) return { ok: false, grund: 'der Beleg gilt für den Baum ' + beleg.baum + ', nicht für ' + baum };
   const rot = [...(beleg.unit && beleg.unit.rot) || [], ...(beleg.e2e && beleg.e2e.rot) || []];
-  const abbruch = ['unit', 'e2e'].some((k) => !beleg[k] || (beleg[k].exit !== 0 && !(beleg[k].rot || []).length));
+  // Eine Zeitgrenze ist immer ein Abbruch, auch wenn die Ausgabe bis dahin rote Proben zeigte: das Urteil nennt sie zuerst.
+  const abbruch = ['unit', 'e2e'].some((k) => !beleg[k] || beleg[k].zeitgrenze || (beleg[k].exit !== 0 && !(beleg[k].rot || []).length));
   if (abbruch) {
     const g = ['unit', 'e2e'].map((k) => beleg[k] && beleg[k].abbruch).filter(Boolean)[0];
     return { ok: false, grund: 'der öffentliche Lauf brach ab, ohne eine rote Probe zu nennen' + (g ? ': ' + g : '') };
@@ -171,6 +172,31 @@ function e2eArgs(n = PROBELAUF_PW_WORKERS) {
   return ['playwright', 'test', '--workers=' + n, '--reporter=list,json'];
 }
 
+/* UNIT MIT FRIST UND AUSGABE (13.12.2026): `npm test` lief mit spawnSync und gesammelter Ausgabe. Im Probelauf stand der unit-Teil
+   dreimal bis zur Job-Frist (120 Min) stumm und ohne Urteil (Läufe 48991456730, 49038202747, 49120707128; grün rund 25 Min). Jetzt läuft
+   er unter tools/lib/kind-mit-frist.js: die Ausgabe steht sofort im Job-Log, und nach UNIT_FRIST_S endet die ganze Prozessgruppe mit
+   einem Grund, der die letzte Ausgabezeile nennt — vor der Job-Frist, sodass Teil-Beleg, Log und Urteil entstehen.
+   Anders: VD_OEFFENTLICH_UNIT_FRIST_S. Probe: tests/oeffentlicher-lauf-unit-frist.test.js. */
+const UNIT_FRIST_S = 5400;
+function unitFristMs(env = process.env) {
+  const s = Number(env.VD_OEFFENTLICH_UNIT_FRIST_S);
+  return (Number.isFinite(s) && s > 0 ? s : UNIT_FRIST_S) * 1000;
+}
+function mitFrist(befehl, args, opt = {}, fristMs = unitFristMs()) {
+  const KF = require('./lib/kind-mit-frist.js');
+  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'oeffentlicher-unit-'));
+  try {
+    const aus = path.join(ordner, 'stdout'), err = path.join(ordner, 'stderr');
+    const r = spawnSync(process.execPath, [path.join(__dirname, 'lib', 'kind-mit-frist.js'), String(fristMs), aus, err, befehl, ...args],
+      { cwd: opt.cwd, env: opt.env, stdio: ['ignore', 'inherit', 'inherit'] });
+    const lies = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch (_) { return ''; } };
+    const stdout = lies(aus), stderr = lies(err);
+    const zeitgrenze = r.status === KF.EXIT_ZEITGRENZE && stderr.includes(KF.MARKE);
+    const satz = zeitgrenze ? stderr.split('\n').filter((z) => z.includes(KF.MARKE)).pop() : null;
+    return { status: r.status, stdout, stderr, ...(zeitgrenze ? { zeitgrenze: true, abbruch: 'npm test ' + satz.replace(KF.MARKE + ': ', '') } : {}) };
+  } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
+}
+
 function laufen(klon, schreiben = (t) => process.stdout.write(t), d = {}) {
   const spawn = d.spawn || spawnSync;
   const rot = (satz) => { schreiben('[oeffentlicher-lauf] ROT — ' + satz + '\n'); return 1; };
@@ -196,10 +222,11 @@ function laufen(klon, schreiben = (t) => process.stdout.write(t), d = {}) {
   const laeufe = {};
   const ergebnis = {};
   if (teile.includes('unit')) {
-    const unit = spawn('npm', ['test'], { cwd: klon, encoding: 'utf8', env, maxBuffer: 1 << 30 });
+    const unit = (d.spawn || mitFrist)('npm', ['test'], { cwd: klon, encoding: 'utf8', env, maxBuffer: 1 << 30 });
     laeufe.unit = unit;
-    const abbruch = platzAbbruch((unit.stdout || '') + (unit.stderr || ''));
-    ergebnis.unit = { exit: unit.status, rot: roteUnitProben(unit.stdout), enoent: enoentPfade(unitFehlerAbschnitt(unit.stdout), klon), ...(abbruch ? { abbruch } : {}) };
+    const abbruch = unit.abbruch || platzAbbruch((unit.stdout || '') + (unit.stderr || ''));
+    ergebnis.unit = { exit: unit.status, rot: roteUnitProben(unit.stdout), enoent: enoentPfade(unitFehlerAbschnitt(unit.stdout), klon),
+      ...(abbruch ? { abbruch } : {}), ...(unit.zeitgrenze ? { zeitgrenze: true } : {}) };
   }
   if (teile.includes('e2e')) {
     const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'oeffentlicher-lauf-'));
@@ -301,4 +328,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { TEILE, teilPfad, teileZusammenfuehren, zusammenfuehren, PROBELAUF_PW_WORKERS, e2eArgs, KLON_AUSSCHLUESSE, ausschluesseSichern, platzAbbruch, laufen, belegPfad, belegSchreiben, belegLesen, roteUnitProben, roteReisen, laufBelegPruefen, enoentPfade, fehlerTexteAusBericht, unitFehlerAbschnitt, ORDNER };
+module.exports = { UNIT_FRIST_S, unitFristMs, mitFrist, TEILE, teilPfad, teileZusammenfuehren, zusammenfuehren, PROBELAUF_PW_WORKERS, e2eArgs, KLON_AUSSCHLUESSE, ausschluesseSichern, platzAbbruch, laufen, belegPfad, belegSchreiben, belegLesen, roteUnitProben, roteReisen, laufBelegPruefen, enoentPfade, fehlerTexteAusBericht, unitFehlerAbschnitt, ORDNER };

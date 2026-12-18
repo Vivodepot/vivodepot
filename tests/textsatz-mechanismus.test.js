@@ -167,10 +167,15 @@ test('[Textsatz·mobilitaet] die Führerschein-Klassen bleiben INLINE — sie si
 
 test('[Textsatz·Situationen] Titel und Einführung kommen aus dem Satz, unverändert', () => {
   const { V } = ladeKern();
+  // Erwartet wird, was im Modul steht, das die Anwendung lädt (öffentlich das erfundene Gegenstück, über vorlageAufloesen).
+  const repo = require('node:path').join(__dirname, '..');
+  const modul = JSON.parse(require('node:fs').readFileSync(require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(repo,
+    require('node:path').join(repo, 'tests', 'fixtures', 'buergermodul-situationen-ab-werk.json')), 'utf8')); // zuschnitt-privat: öffentlich das erfundene Gegenstück
   const sit = V.SITUATIONEN.find((s) => s.id === 'geburt');
-  assert.equal(sit.titel, 'Bei der Geburt eines Kindes');
-  assert.ok(sit.einfuehrung.startsWith('Was rund um die Geburt zu regeln ist'));
-  assert.equal(V.textLesen('situation:erbfall.titel'), 'Im Erbfall');
+  assert.ok(modul.situationen.geburt.titel, 'Vorbedingung: das Modul trägt den Titel');
+  assert.equal(sit.titel, modul.situationen.geburt.titel);
+  assert.equal(sit.einfuehrung, modul.situationen.geburt.einfuehrung);
+  assert.equal(V.textLesen('situation:erbfall.titel'), 'Im Erbfall');   // der deutsche Textsatz des Kerns, nicht das Situationen-Modul
 });
 
 test('[Textsatz·Situationen] die Blöcke tragen stabile Kennungen statt Positionen', () => {

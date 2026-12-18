@@ -51,8 +51,8 @@ test('[Hilfe·Kein-Weg] „Was Vivodepot nicht sieht“ nennt beide Knöpfe, was
     assert.ok(a.includes(sieben));
     assert.ok(!a.includes(T === DE ? ALT.de : ALT.en), 'der alte Satz steht nicht mehr da');
   }
-  assert.match(DE['hilfe:was-vivodepot-nicht-sieht.einleitung'], /von sich aus/);
-  assert.match(EN['hilfe:was-vivodepot-nicht-sieht.einleitung'], /on its own/);
+  assert.match(DE['hilfe:was-vivodepot-nicht-sieht.einleitung'], /Übertragen wird nur, was Sie weitergeben\./);
+  assert.match(EN['hilfe:was-vivodepot-nicht-sieht.einleitung'], /Only what you share is transferred\./);
 });
 
 test('[Hilfe·Kein-Weg] die Hilfe zum Weitergeben nennt „Link senden“, das Speichern ist eingegrenzt (DE, EN)', () => {

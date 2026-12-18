@@ -37,7 +37,7 @@
    EINE QUELLE, KEIN ZWEITES BÜNDEL: der Modul-Inhalt selbst wird NICHT hier
    neu verfasst, sondern aus der bestehenden, bereits doppelt getesteten
    Fixture gelesen (`tests/fixtures/erbschein-vorbereitung-logikmodul.json`,
-   von `tests/erbschein-modul-mechanik.test.js` UND `tests/siebtes-register-
+   von `erbschein-modul-mechanik` (intern) UND `tests/siebtes-register-
    erbschein-byte-gleichheit.test.js` referenziert — deren eigener Kommentar
    warnt ausdrücklich vor einem zweiten, leicht abweichenden Test-Bundle).
    Dieses Werkzeug validiert diese eine Quelle über den echten

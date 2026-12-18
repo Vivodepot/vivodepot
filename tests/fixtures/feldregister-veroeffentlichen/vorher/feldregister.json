@@ -1,0 +1,36 @@
+{
+  "hinweis": "Fixture, erfunden",
+  "fassung": {
+    "datum": "2026-11-27",
+    "kern": "v1074"
+  },
+  "felder": [
+    {
+      "kennung": "person.name",
+      "bereich": "person",
+      "label": {
+        "de": "Name",
+        "en": "Name"
+      },
+      "status": "permanent"
+    },
+    {
+      "kennung": "person.alt",
+      "bereich": "person",
+      "label": {
+        "de": "Alt",
+        "en": "Old"
+      },
+      "status": "permanent"
+    },
+    {
+      "kennung": "person.ort",
+      "bereich": "person",
+      "label": {
+        "de": "Ort",
+        "en": "Place"
+      },
+      "status": "permanent"
+    }
+  ]
+}

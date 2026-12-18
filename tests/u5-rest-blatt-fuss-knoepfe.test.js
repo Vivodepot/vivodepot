@@ -52,18 +52,18 @@ test('D86: das Fenster „Woraus herausgeben?“ ist ein Blatt unten, breit blei
 test('M14: die Anfrage-Knöpfe tragen die neuen Texte, Schlüssel und Verhalten bleiben', () => {
   for (const d of TEXTE_DE) {
     const t = json(d);
-    assert.equal(t['strings:anfrageAntwortSenden.text'], 'Diese Angaben herausgeben', d);
+    assert.equal(t['strings:anfrageAntwortSenden.text'], 'Diese Angaben exportieren', d);
     assert.equal(t['strings:anfrageAblehnen.text'], 'Nicht beantworten', d);
   }
   for (const d of TEXTE_EN) {
     const t = json(d);
-    assert.equal(t['strings:anfrageAntwortSenden.text'], 'Share these details', d);
+    assert.equal(t['strings:anfrageAntwortSenden.text'], 'Export these details', d);
     assert.equal(t['strings:anfrageAblehnen.text'], 'Do not answer', d);
   }
   // Die englische Vollabdeckung bleibt drinnen (öffentlicher Probelauf 18.11.2026, ENOENT); öffentlich prüft M14 die Module oben.
   if (!istOeffentlich()) {
     const vd = lies('textsatz-en-vollabdeckung-daten.js');
-    assert.match(vd, /"strings:anfrageAntwortSenden\.text": "Share these details"/);
+    assert.match(vd, /"strings:anfrageAntwortSenden\.text": "Export these details"/);
     assert.match(vd, /"strings:anfrageAblehnen\.text": "Do not answer"/);
   }
   assert.match(KERN, /escapeHTML\(STRINGS\.anfrageAntwortSenden\)/);

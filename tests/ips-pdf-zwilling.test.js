@@ -175,7 +175,7 @@ test('[IPS-PDF·Dosis] die Dosis jeder Herkunft steht einmal in der Spalte Detai
   assert.ok(medSpalten(V.ipsPdfModell(bundle)).every((sp) => !/mg/.test(sp[0])), 'die Narrative trägt die Zeile der Medikation nicht');
 });
 /* ── Klasse: kein FHIR-Ausgabeweg ohne PDF, außer namentlich offen ── */
-const FHIR_PDF_WEG = Object.freeze({ 'fhir-ips': 'ipsPdfAusgeben(bundle, dateiBasis' });
+const FHIR_PDF_WEG = Object.freeze({ 'fhir-ips': 'ipsPdfAusgeben(bundle, dateiBasis', 'fhir-messwerte': '_messwertePdfModell(this.sektor)' });
 const FHIR_PDF_OFFEN = Object.freeze({
   isik: 'Inhalt: Urschrift der Vollmacht und IPS als DocumentReference; der PDF-Weg braucht eine eigene Klärung. Eigentümer xShare.',
   'kbv-pka': 'Inhalt wie ISiK; der PDF-Weg braucht eine eigene Klärung. Eigentümer xShare.',

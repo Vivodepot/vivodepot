@@ -67,7 +67,10 @@ test('[Zweck·DIE ANTWORT] keine der gelesenen Eigenschaften ist ein Zweck', () 
     // die Endung wird nur noch angehängt. Die Menge wird kleiner, keine neue Zweck-Frage.
     // 01.12.2026: auch die Ausgabe mehrerer Dateien hängt die Endung nur an (formatAusgabeErzeugen setzt sie immer,
     // kein Rückfall auf die Endung des Eintrags). `endung` bleibt darum draußen.
-    ['eudiw', 'kategorie', 'mime', 'ohneAuswahl', 'toastLeer', 'toastLeerFn', 'zurueckgehaltenFn'],
+    // 12.12.2026 (U2-ADR-533), Zug 0 neu gestellt: `endung` kommt zurück, aber nicht am Ausgabeweg. Gelesen wird sie in der
+    // Formprüfung der Ablage-Beschreibung eines Import-Moduls (_formatAblageGrund: ist `ablage.endung` eine Dateiendung?).
+    // Die Prüfung fiele mit einem Zweck nicht anders aus; die Antwort bleibt NEIN.
+    ['endung', 'eudiw', 'kategorie', 'mime', 'ohneAuswahl', 'toastLeer', 'toastLeerFn', 'zurueckgehaltenFn'],
     'die Menge der entscheidungstragenden Eigenschaften hat sich verändert — dann gehört Zug 0 '
     + 'neu gestellt, statt diese Zeile nachzuziehen');
 });
@@ -159,7 +162,19 @@ test('[Zweck·angehalten] kein Zweck-Schlüssel ist gebaut worden', () => {
      eines Fachschemas. Auch er ist NICHT `zweck`. */
   /* NACHGEZOGEN (U2-ADR-146 Nachtrag): 24 → 25. Der neue Schlüssel ist `standard` — in welchem Standard ein
      Ausgabe-Modul schreibt. Auch er ist NICHT `zweck`. */
-  assert.equal(schluessel.length, 25,
+  /* NACHGEZOGEN 05.12.2026 (U2-ADR-530): 25 → 29. Die neuen Schlüssel sind `messreihe`, `eintrag`, `innererLeser` und
+     `einheiten` — ein Modul, das einen Geräte-Export in das Register messwerte liest. Keiner ist `zweck`. */
+  /* NACHGEZOGEN 09.12.2026 (U2-ADR-530 Nr. 8, Berichtigung): 29 → 30. Der neue Schlüssel ist `einheitSystem` — das System der
+     Einheiten eines Geräte-Moduls, damit der Kern keines kennt. Er ist nicht `zweck`. */
+  /* NACHGEZOGEN 12.12.2026 (U2-ADR-533): 30 → 31. Der neue Schlüssel ist `ablage` — ein Import-Modul legt die Datei als
+     Original ab, statt Felder vorzuschlagen. Er ist nicht `zweck`. */
+  /* NACHGEZOGEN 09.12.2026 (U2-ADR-257 Nachtrag, Schreiber sd-jwt@1): 31 → 32. Der neue Schlüssel ist `vct` — der Credential-Typ
+     eines SD-JWT-VC-Ausgabe-Moduls. Auch er ist NICHT `zweck`.
+     NACHGEZOGEN (U2-ADR-530 Nr. 8): 32 → 35. Die neuen Schlüssel sind `ausgabe`, `mime` und `endung` — ein Modul, das die
+     Ausgabe eines Registers als Vorlage trägt. Keiner ist `zweck`. */
+  /* NACHGEZOGEN 17.12.2026 (U2-ADR-465/530): 35 → 36. Der neue Schlüssel ist `ausgabewerte` — die festen Werte eines
+     Ausgabeformats (Zeichensatz, Ersatz, Grenzen) am Format-Modul statt im Kern. Auch er ist NICHT `zweck`. */
+  assert.equal(schluessel.length, 36,
     'die Schlüsselmenge hat sich verändert: ' + schluessel.join(', '));
   assert.ok(schluessel.includes('sprache'),
     'der sechzehnte Schlüssel ist `sprache` (1.0a) — steht er nicht mehr da, ist die '

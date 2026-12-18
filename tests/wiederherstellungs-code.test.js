@@ -512,6 +512,6 @@ test('[WHC·#15·Rot-Beweis] die alten Sätze aus Vorführung und QUICKSTART wer
   assert.deepEqual(aussentextFunde(alt), ['szeneDe', 'szeneEn', 'startDe', 'startEn']);
   const lies = (d) => fs.readFileSync(path.join(__dirname, '..', d), 'utf8');
   const szene = JSON.parse(lies('tools/vorfuehrung/showcase-szenen.json'));
-  const neu = { ...zeichenketten(szene, 'szene', {}), start: lies('QUICKSTART.md'), startEn: lies('QUICKSTART_en.md') };
+  const neu = { ...zeichenketten(szene, 'szene', {}), start: lies('QUICKSTART_de.md'), startEn: lies('QUICKSTART.md') };
   assert.deepEqual(aussentextFunde(neu), []);
 });

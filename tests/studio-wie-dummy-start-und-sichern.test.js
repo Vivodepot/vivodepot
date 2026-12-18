@@ -1,9 +1,10 @@
 'use strict';
-const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
+const { studioLesefassung, studioText } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════
    Studio wie der freigegebene Dummy vom 14.11.2026: Start und Seite nach dem Sichern
    ─────────────────────────────────────────────────────────────────
-   (1) Der Start heißt „Vorlage erstellen“, darunter „Legt fest, welche Daten Ihre Stelle erhält.“ (17.11.2026) und trägt keinen Block „So läuft es ab“ mehr. Der Block steht mit
+   (1) Der Start heißt „Vorlage erstellen“, darunter der Satz aus dem Studio-Textsatz (studio:legtFestWelcheDatenIhre) und trägt keinen Block „So läuft es ab“ mehr. Der Block steht mit
        unverändertem Wortlaut als „Ablauf“ nach dem Sichern beim Knopf „Einreichen“, mit Schritt 4 „Freigabe“: so wird die Vorlage Teil des Produkts.
    (2) Nach „Vorlage sichern“ stehen die Wege in zwei Gruppen wie im Dummy: „Teilen“ (Link kopieren, QR-Code)
        und „Speichern“ (Als Datei, Als PDF); die Überschriften nach der üblichen Benennung (18.11.2026). „Link kopieren“ trägt den Dummy-Wortlaut und kopiert den bestehenden Link.
@@ -29,11 +30,13 @@ function funktion(name) {
   const k = HTML.indexOf('\n}\n', i);
   return HTML.slice(i, k < 0 ? i + 4000 : k + 2);
 }
-function kachelText(id) {
-  const i = HTML.indexOf('id="' + id + '"');
-  if (i < 0) return null;
-  const m = /<span class="kachel-text"[^>]*>([^<]*)<\/span>/.exec(HTML.slice(i, i + 1500));
-  return m ? m[1] : null;
+/* Der Text einer Beispielkachel, so wie das Studio sie aus dem Beispielmodul baut (beispielKachelText im gefertigten Studio). */
+const _gen = {};
+function kachelText(id, opt) {
+  const schluessel = opt ? 'fx' : 'produkt';
+  if (!_gen[schluessel]) _gen[schluessel] = require('./load-generator.js').ladeGenerator(opt);
+  const k = id.replace(/^bsp-/, '');
+  return _gen[schluessel].V.BEISPIEL_TEMPLATES[k] ? _gen[schluessel].sandbox.beispielKachelText(k) : null;
 }
 
 function abschnitt(tag, id) {
@@ -45,7 +48,9 @@ function abschnitt(tag, id) {
 test('[Wie Dummy · 1] Start „Vorlage erstellen“ ohne „So läuft es ab“; der Block steht unverändert nach dem Sichern bei „Einreichen“', () => {
   const start = abschnitt('main', 'raum-start'), ns = abschnitt('section', 'nach-sichern');
   assert.match(start, /<h1 data-en="Create a template">Vorlage erstellen<\/h1>/, 'die Überschrift heißt nicht „Vorlage erstellen“');
-  assert.match(start, />Legt fest, welche Daten Ihre Stelle erhält\. Kein Konto, keine Installation\./, 'der Satz unter der Überschrift ist nicht der freigegebene Wortlaut');
+  // Der Satz unter der Überschrift steht im Studio-Textsatz; die Probe liest ihn dort und sucht ihn an seiner Stelle.
+  const satz = studioText('studio:legtFestWelcheDatenIhre.text');
+  assert.ok(/Ihre Stelle erhält/.test(satz) && start.includes('>' + satz + '<'), 'der Satz unter der Überschrift ist nicht der Wortlaut aus dem Textsatz');
   assert.ok(start && !/So läuft es ab/.test(start), 'der Block „So läuft es ab“ steht noch auf dem Start');
   assert.ok(/id="ns-einreichen"/.test(ns) && !/haupt-knopf/.test(knopf('ns-einreichen') || 'haupt-knopf'), 'Einreichen fehlt oder ist Hauptknopf');
   for (const satz of ['>Ablauf<', 'Felder wählen, anordnen, Vorschau ansehen. Nehmen Sie sich Zeit; es wird noch nichts von Ihnen verlangt.',
@@ -73,11 +78,11 @@ test('[Wie Dummy · 3] die Kachel „Eigenes Erscheinungsbild · in Arbeit“ st
   assert.ok(!/id="ein-erscheinung"/.test(HTML), 'die Kachel ein-erscheinung steht noch da');
 });
 
-test('[Wie Dummy · 4] die Beispiel-Kacheln nennen ihre Felder wie der Dummy', () => {
-  assert.equal(kachelText('bsp-bibliothek'), 'Name, Geburtsdatum, Anschrift, Nachweis für die Ermäßigung');
-  assert.equal(kachelText('bsp-verein'), 'Name, Anschrift, E-Mail, Bankverbindung');
-  assert.equal(kachelText('bsp-praxis'), 'Name, Geburtsdatum, Krankenversicherung, Medikamente');
+test('[Wie Dummy · 4] die Beispiel-Kacheln nennen ihre Felder so, wie das Beispielmodul sie führt', () => {
+  const de = require('./helfer/studio-fixture-module.js').fixtureModule().beispiele.de.vorlagen;
+  for (const id of ['bibliothek', 'verein', 'praxis']) assert.equal(kachelText('bsp-' + id, FX), de[id].kachelText, id);
 });
+
 
 test('[Wie Dummy · 5] die Meldung beim Sichern ohne Namen spricht vom Namen Ihrer Stelle', () => {
   const f = funktion('vorlageSichern');

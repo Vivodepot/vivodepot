@@ -267,9 +267,9 @@ test('[PDF-Einlesen·Lese-App] ein Anhang, den die Lese-App als Datei liest, geh
   assert.match(rumpf, /renderFehler\(STRINGS\.pdfOhneLesbarenAnhang\)/, 'ohne Anhang der eigene Fehlersatz');
   assert.match(src, /pdfOhneLesbarenAnhang: '/, 'DE-Satz');
   assert.match(rumpf, /_leseHinweisZeigen\(STRINGS\.importPdfWeitereAnhaenge\)/, 'mehrere passende Anhänge: derselbe Satz wie im Kern');
-  assert.match(src, /importPdfWeitereAnhaenge: 'Weitere Anhänge des PDF wurden nicht eingelesen\.'/, 'Lese-App-Satz gleich dem Kern-Satz (Kennung strings:importPdfWeitereAnhaenge.text)');
+  assert.match(src, /importPdfWeitereAnhaenge: 'Weitere Anhänge des PDF wurden nicht importiert\.'/, 'Lese-App-Satz gleich dem Kern-Satz (Kennung strings:importPdfWeitereAnhaenge.text)');
   const de = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools', 'textsatz-de-modul.json'), 'utf8')).texte['strings:importPdfWeitereAnhaenge.text'];
-  assert.equal(de, 'Weitere Anhänge des PDF wurden nicht eingelesen.', 'dieselbe Textquelle: das deutsche Sprachmodul trägt denselben Satz');
+  assert.equal(de, 'Weitere Anhänge des PDF wurden nicht importiert.', 'dieselbe Textquelle: das deutsche Sprachmodul trägt denselben Satz');
   assert.match(src, /pdfOhneLesbarenAnhang: "/, 'EN-Satz');
 });
 

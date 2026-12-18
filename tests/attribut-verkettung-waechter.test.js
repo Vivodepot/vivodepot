@@ -67,18 +67,5 @@ test('[Attribut] escapeAttr maskiert beide Anführungszeichen und verträgt Nich
   assert.equal(V.escapeAttr(null), '');
 });
 
-/* Doppelt maskiert ist so falsch wie roh (16.09.2026): beim Umbau stand ein Feldwert, der schon mit
-   `&quot;` vormaskiert war, zusätzlich in escapeAttr — im Eingabefeld hätte die Bürgerin `&quot;` gelesen.
-   Gemessen an der Render-Aufnahme (Ordner „Bildung&amp;quot;). Die Aufnahme deckt jeden Bereich leer und
-   befüllt; eine doppelte Maskierung zeigt sich dort als `&amp;` vor einer Entität. */
-test('[Attribut] kein Wert ist doppelt maskiert — die Render-Aufnahme trägt kein &amp; vor einer Entität', () => {
-  const dir = path.join(REPO, 'tests', 'fixtures', 'render-aufnahme');
-  const funde = [];
-  for (const datei of fs.readdirSync(dir).filter((d) => d.endsWith('.html'))) {
-    const html = fs.readFileSync(path.join(dir, datei), 'utf8');
-    const m = html.match(/&amp;(?:quot|amp|lt|gt|#39);/g);
-    if (m) funde.push(datei + ': ' + m.length);
-  }
-  assert.deepEqual(funde, []);
-  assert.ok(fs.readdirSync(dir).filter((d) => d.endsWith('.html')).length >= 20, 'Vorbedingung: die Aufnahme ist da');
-});
+/* Doppelte Maskierung an der Render-Aufnahme: eigene Probe, die mit der Aufnahme im öffentlichen Zuschnitt drinnen bleibt
+   (14.12.2026, Liste 1). */

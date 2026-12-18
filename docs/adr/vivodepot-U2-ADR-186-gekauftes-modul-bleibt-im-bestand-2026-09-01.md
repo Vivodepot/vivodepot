@@ -163,6 +163,19 @@ gemacht (mit einem `await` auf eine erfundene, anders benannte Prüf-Funktion, u
 Behauptung 1 allein das NICHT fängt) macht die zweite Behauptung rot. Beide Male lief die Probe
 danach wieder grün, keine Repo-Änderung blieb stehen.
 
+## Nachtrag 13.12.2026 — die Zusage gilt auch, seit das Öffnen Belege nachrechnet
+
+Seit dem 06.10.2026 rechnet das Öffnen den Beleg jeder Erweiterung nach und fragte dabei die Zertifikate von heute. Eine geprüft
+eingelassene Erweiterung wirkte darum nach dem Ablauf oder Widerruf eines Zertifikats nicht mehr, entgegen dieser Entscheidung. Die
+Proben oben blieben grün, weil ihre Liste die neuen Funktionen nicht nannte.
+
+- **Die Zusage gilt unverändert.** Ersetzt ist ihre Begründung: „Der Ladeweg fragt kein Zertifikat“ stimmt seit dem 06.10.2026 nicht
+  mehr. Das Öffnen prüft Signaturen und Inhalt, damit nur Geprüftes wirkt. Ob ein Zertifikat heute noch gilt, entscheidet dort nicht.
+- **Die Regel für den Bestand** steht in U2-ADR-499, Nachtrag 13.12.2026.
+- Die Anwendung informiert: Die Einstellungen nennen den Ablauf mit Datum oder den Widerruf. Die Person entscheidet.
+
+Konformität und Proben: U2-ADR-499, Nachtrag 13.12.2026.
+
 ---
 
 *Vivodepot GmbH · Berlin · 01.09.2026*

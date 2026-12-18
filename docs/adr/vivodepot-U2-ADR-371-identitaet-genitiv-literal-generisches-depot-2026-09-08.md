@@ -73,7 +73,7 @@ umgestellt, ohne jeden Bezug auf die Marke:
 
 Damit entfällt die Marken-Abhängigkeit vollständig — kein `{marke}`, kein Interceptor, keine
 Backing-Reihenfolge zu beachten. Dieselbe Behandlung erhält die EN-Quelle
-(`tools/textsatz-en-daten.js`, „your Vivodepot" → „your Depot", generisches „Depot" bereits zehnmal
+(`textsatz-en-daten` (intern), „your Vivodepot" → „your Depot", generisches „Depot" bereits zehnmal
 in `textsatz-en-vollabdeckung-daten.js` belegt) und die Lese-App-Zweitfassung
 (`vivodepot-lesen.html:2103/2167`, identischer Wortlaut, zweiter Ort — regelmäßig vergessen,
 diesmal nicht).
@@ -83,11 +83,11 @@ diesmal nicht).
 Ein Wortlaut, vier Träger, alle vier angepasst:
 
 - `vivodepot.html` (DE, Kern-Quelle, zwei Kennungen)
-- `tools/textsatz-en-daten.js` (EN-Quelle) → `tools/textsatz-de-modul.json`/
+- `textsatz-en-daten` (intern) (EN-Quelle) → `tools/textsatz-de-modul.json`/
   `tools/textsatz-en-modul.json` neu erzeugt (offizielle Generatoren, nicht von Hand)
 - `vivodepot-lesen.html` (zweiter Ort, eigene Objektliteral-Kopie)
 - Fünf Proben, die den alten Wortlaut wörtlich prüften, auf den neuen umgestellt:
-  `tests/identitaet-sektor.test.js` (zwei Stellen), `tests/sektor-maschine-erweiterungen.test.js`
+  `tests/identitaet-sektor.test.js` (zwei Stellen), `sektor-maschine-erweiterungen` (intern)
   (zwei Stellen, synthetisches Testfeld — kein echter Träger, aber derselbe Wortlaut geliehen),
   die eingefrorene Struktur-Fixture (nicht im öffentlichen Repository; der eingefrorene
   Golden-Master aus U2-ADR-320 — geändert, weil er den WERT einer bestehenden Feldstelle hält,
@@ -169,7 +169,7 @@ zweiten Wächter zu unterhalten.
 ## 7 · Proben
 
 145 gegengeprüfte Bestandsproben grün, geführt gegen den vollständigen Betroffenheitskreis:
-`tests/identitaet-sektor.test.js`, `tests/sektor-maschine-erweiterungen.test.js`,
+`tests/identitaet-sektor.test.js`, `sektor-maschine-erweiterungen` (intern),
 `tests/buergermodul-bereich-erzeugen-u2-adr-319.test.js`, `tests/fixture-felder-im-modell.test.js`,
 `tests/marke-anzeige-anwenden.test.js`, `tests/u2-adr-322-jeder-traeger-loest-auf.test.js`,
 `tests/pre-depot-en-sync.test.js`, `tests/textsatz-mechanismus.test.js`,

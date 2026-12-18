@@ -82,6 +82,49 @@
       ],
       "pattern": "^\\s*(?=\\S{1,300}\\s*$)[hH][tT][tT][pP][sS]:\\/\\/[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(\\/[^\\s\"'<>]*)?\\s*$"
     },
+    "fassungsquelle": {
+      "description": "Adresse der signierten Fassungsdatei für den Versions-Check der gehosteten Fassung (U2-ADR-097 §1): https, Host in Kleinschrift, mit Pfad, ohne Anmeldedaten, Abfrage und Fragment, ohne Leerraum, höchstens 300 Zeichen. Wirkt nur aus der Bau-Region des Produkts; dort liest sie auch der Service Worker.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300,
+      "pattern": "^https:\\/\\/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+\\/[^\\s\"'<>?#\\\\]*$"
+    },
+    "adressen": {
+      "description": "Die Adressen der Wege der Marke (13.12.2026): je Name eine https-Adresse wie aktualisierungen. Fehlt ein Name, gibt es diesen Weg nicht. Der Herkunftsort (Datenschutz, Impressum) gehört nicht dazu.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "empfaengerQrLesen": {
+          "type": "string",
+          "pattern": "^\\s*(?=\\S{1,300}\\s*$)[hH][tT][tT][pP][sS]:\\/\\/[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(\\/[^\\s\"'<>]*)?\\s*$"
+        },
+        "shlAblage": {
+          "type": "string",
+          "pattern": "^\\s*(?=\\S{1,300}\\s*$)[hH][tT][tT][pP][sS]:\\/\\/[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(\\/[^\\s\"'<>]*)?\\s*$"
+        },
+        "shlAbholen": {
+          "type": "string",
+          "pattern": "^\\s*(?=\\S{1,300}\\s*$)[hH][tT][tT][pP][sS]:\\/\\/[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(\\/[^\\s\"'<>]*)?\\s*$"
+        },
+        "shlZuruecknehmen": {
+          "type": "string",
+          "pattern": "^\\s*(?=\\S{1,300}\\s*$)[hH][tT][tT][pP][sS]:\\/\\/[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(\\/[^\\s\"'<>]*)?\\s*$"
+        },
+        "podBruecke": {
+          "type": "string",
+          "pattern": "^\\s*(?=\\S{1,300}\\s*$)[hH][tT][tT][pP][sS]:\\/\\/[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(\\/[^\\s\"'<>]*)?\\s*$"
+        },
+        "austauschBruecke": {
+          "type": "string",
+          "pattern": "^\\s*(?=\\S{1,300}\\s*$)[hH][tT][tT][pP][sS]:\\/\\/[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(\\/[^\\s\"'<>]*)?\\s*$"
+        }
+      }
+    },
     "herkunft": {
       "description": "Wer das Modul mitbringt; Kennung beim Ersetzen einer früheren Fassung.",
       "type": "string"
@@ -255,6 +298,27 @@
       "properties": {
         "aktualisierungen": {
           "type": "string"
+        }
+      }
+    },
+    {
+      "required": [
+        "fassungsquelle"
+      ],
+      "properties": {
+        "fassungsquelle": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "required": [
+        "adressen"
+      ],
+      "properties": {
+        "adressen": {
+          "type": "object",
+          "minProperties": 1
         }
       }
     },

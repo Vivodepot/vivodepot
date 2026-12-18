@@ -8,20 +8,15 @@
    Browser-Verifikation (kein Inline-Bruch, App bootet, Schriften/Icons rendern,
    Sichern/Export laufen) ist ein Geräte-Schritt → siehe Morgen-Bericht.
 
-   NACHTRAG (18.09.2026, „zweite Engine"): `frame-ancestors`
-   steht als Wert in der CSP, WIRKT ABER NICHT — die Direktive gilt per Spezifikation
-   ausschließlich als echter HTTP-Header, ein `<meta http-equiv="Content-Security-Policy">`
-   ignoriert sie (WebKit meldet das inzwischen auf der Konsole, Chromium schweigt dazu —
-   derselbe Befund, nur unterschiedlich sichtbar). Gemessen: es gibt HEUTE keinen
-   Auslieferungsweg, auf dem der Wert je griffe — weder `file://` (keine Header
-   überhaupt) noch die gehostete Fassung unter `pages/` (GitHub Pages, klassische
-   Auslieferung ohne eigene Response-Header). Die Zeile 38 unten prüft darum nur noch,
-   DASS der Wert steht — nicht, dass er wirkt; die eigene Probe weiter unten hält das
-   ausdrücklich fest, damit niemand „kein Framing" als geprüfte Zusage liest. Die
-   ~20 E2E-Spezifikationen, die diese Konsolen-Meldung schon vorher als bekannt und
-   folgenlos herausfiltern, belegen, dass das Team die Einschränkung für Chromium
-   bereits kannte — nur der Filter-Wortlaut passte nicht auf WebKits abweichende
-   Formulierung derselben Meldung (in siebzehn Dateien nachgezogen, s. Patch-Kopf).
+   NACHTRAG (18.09.2026, „zweite Engine"): `frame-ancestors` gilt per Spezifikation ausschließlich als
+   echter HTTP-Header; ein `<meta http-equiv="Content-Security-Policy">` ignoriert die Direktive (Browser melden das
+   auf der Konsole). Der Vermerk ließ den Wert stehen, „falls künftig ein Header-setzender Weg dazukommt“.
+
+   NACHTRAG (14.12.2026): Dieser Weg ist da. Das Gateway setzt auf jede Produkt-Antwort selbst
+   `X-Frame-Options: DENY` und `Content-Security-Policy: frame-ancestors 'none'`; lokal (file://) und gehostet
+   trägt den Schutz der Block „rahmen-schutz“ (tests/mit-modul/rahmen-schutz-ohne-header.test.js). Der Wert in der Meta-CSP wirkte
+   auf keinem Weg und erzeugte den einzigen Konsolenfehler (Lighthouse „errors-in-console“). Er steht darum in Kern und
+   Lese-App nicht mehr; die Proben unten halten fest, dass er nicht zurückkommt.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -53,23 +48,16 @@ test('[D43-E6] CSP-Kern: Inhalte-Netzpfad geschlossen, Marken-Härtung gesetzt',
   assert.match(csp, /style-src [^;]*'unsafe-inline'/, 'inline-Styles erlaubt');
   assert.match(csp, /font-src [^;]*data:/, 'eingebettete data:-Schriften erlaubt');
   assert.match(csp, /img-src [^;]*data:/, 'eingebettete data:-Bilder erlaubt');
-  assert.match(csp, /frame-ancestors 'none'/, 'frame-ancestors steht als Wert — WIRKT NICHT, s. Kopf-Kommentar und eigene Probe unten');
   assert.match(csp, /base-uri 'none'/, 'keine base-uri-Übernahme');
   assert.equal(/'unsafe-eval'/.test(csp), false, 'KEIN unsafe-eval (im Kern nicht nötig)');
 });
 
-test('[D43-E6·Nachtrag 18.09.2026] frame-ancestors ist per <meta> strukturell wirkungslos — kein geprüfter Schutz', () => {
-  /* Gemessen, nicht vermutet: `frame-ancestors` gilt laut CSP-Spezifikation ausschließlich als
-     HTTP-Response-Header; ein `<meta http-equiv="Content-Security-Policy">` liefert ihn nicht,
-     Browser ignorieren die Direktive dort (WebKit meldet es auf der Konsole, Chromium schweigt).
-     Ausgeliefert wird die Datei heute entweder über `file://` (keine Header möglich) oder über
-     `pages/` (GitHub Pages, klassische Auslieferung ohne eigene Response-Header) — auf keinem der
-     beiden Wege könnte die Direktive je greifen. Die Zeile bleibt im Markup stehen (harmlos, und
-     nutzbar, sollte je ein Header-setzender Ausliefer-Weg hinzukommen), aber KEINE Stelle darf sie
-     als geprüften Schutz gegen Einbettung/Clickjacking behaupten. */
-  const csp = cspAus('vivodepot.html');
-  assert.match(csp, /frame-ancestors 'none'/,
-    'die Direktive steht bewusst weiter im Markup (kostet nichts, könnte künftig greifen) — diese Probe hält nur fest, dass sie heute nichts bewirkt');
+test('[D43-E6·Nachtrag 14.12.2026] frame-ancestors steht in keiner Meta-CSP von Kern und Lese-App', () => {
+  /* In einer <meta>-CSP ignoriert der Browser die Direktive und meldet einen Konsolenfehler. Den Rahmen-Schutz tragen
+     der Block „rahmen-schutz“ (ohne Kopf) und das Gateway (als HTTP-Kopf), s. Kopf-Kommentar. */
+  for (const datei of ['vivodepot.html', 'vivodepot-lesen.html']) {
+    assert.doesNotMatch(cspAus(datei), /frame-ancestors/, datei + ': frame-ancestors gehört in den HTTP-Kopf, nicht in die Meta-CSP');
+  }
 });
 
 test('[D43-E6] CSP lässt Service-Worker-Scope + Manifest zu (für Etappe 7/8)', () => {
@@ -84,10 +72,7 @@ test('[D43-E6] CSP konsistent mit der Lese-App-Vorlage (gemeinsame Härtungs-Lin
   const kern = cspAus('vivodepot.html');
   const lesen = cspAus('vivodepot-lesen.html');
   assert.ok(lesen, 'Lese-App-CSP als Vorlage vorhanden');
-  // frame-ancestors bleibt in dieser Liste, um den Wert zwischen Kern und Lese-App konsistent zu
-  // halten — s. Kopf-Kommentar und die eigene Probe oben: konsistent bedeutet hier „beide tragen
-  // denselben wirkungslosen Wert", keine Aussage über eine geprüfte Wirkung.
-  for (const direktive of ["default-src 'none'", "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "frame-ancestors 'none'"]) {
+  for (const direktive of ["default-src 'none'", "connect-src 'none'", "form-action 'none'", "base-uri 'none'"]) {
     assert.match(kern, new RegExp(direktive.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')), 'Kern teilt: ' + direktive);
     assert.match(lesen, new RegExp(direktive.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')), 'Lese-App teilt: ' + direktive);
   }

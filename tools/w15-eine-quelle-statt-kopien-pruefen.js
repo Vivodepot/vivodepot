@@ -39,7 +39,7 @@
    REICHWEITE (A443, 21.08.2026): dieser Waechter misst strukturell ueber den EINGEBAUTEN Bestand.
    Die tragende Form gibt es auch am angedockten Weg: ein Modul, das die zwoelf Bereiche als eigene
    Auswahl mitbringt, fuehrt eine zweite Liste neben `bereiche.json`. Belegt in
-   `tools/andock-regeln-pruefen.js`.
+   `andock-regeln-pruefen` (intern).
    ════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');

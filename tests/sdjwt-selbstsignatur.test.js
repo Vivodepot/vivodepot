@@ -194,3 +194,39 @@ test('[SD-JWT·Name·Klasse·Rot-Beweis] ein JSON-Export mit SD-JWT im Namen wir
   assert.deepEqual(sdJwtNameOhneForm([{ id: 'sd-jwt-vc-probe', mime: 'application/json', endung: 'json' }]), ['sd-jwt-vc-probe']);
   assert.deepEqual(sdJwtNameOhneForm([{ id: 'vcard-probe', mime: 'text/vcard', endung: 'vcf' }]), []);
 });
+
+/* Kryptogutachten v1070, K-08 (Rest): die „Prüfung“ eines SD-JWT-Imports sagt nur, dass die Form unverändert ist, nicht, wer
+   die Angaben bestätigt hat. Die Oberfläche darf eine unsignierte oder nur selbst signierte Form darum nicht als Nachweis zeigen.
+   Gemessen am Weg, den die Anzeige liest: der jüngste Stempel des Felds trägt weder `verifiziert` noch `bestaetigtVon`, und
+   `_feldVerifiziertStaemmig` (Antwort-PDF „Nachweis“ gegen „eingetragen“) bleibt falsch. Auch eine Nutzlast, die sich selbst
+   als geprüft ausgibt, ändert daran nichts. Gegenprobe: ein vom Anker geprüftes Credential trägt `verifiziert`
+   (tests/bestaetigt-von-stempel.test.js). */
+async function k08Einlesen(serialisierung) {
+  const { V } = ladeKern();
+  await depot(V, 'k08-import-unbestaetigt-lang-genug-2026');
+  V.sektorFeldSetzen('identity', 'givenName', 'Anders');
+  const plan = await V.importPlanGeprueft('sd-jwt-vc-identitaet', serialisierung);
+  return { V, plan, erg: V.importAnwenden(plan, { alleKonflikte: true }) };
+}
+test('[SD-JWT·K-08] selbst signiert oder unsigniert eingelesen: die Angabe gilt als eingetragen, nie als Nachweis', async () => {
+  const { V: Q } = ladeKern();
+  await depot(Q, 'k08-quelle-lang-genug-2026');
+  const selbst = (await Q.eudiwSdJwtVcSerialisieren(Q.sdJwtVcIdentitaet({}))).serialisierung;
+  const unsigniert = (await Q.eudiwSdJwtVcSerialisieren(Q.sdJwtVcIdentitaet({}), { signatur: async () => null })).serialisierung;
+  // Eine unsignierte Form, deren Nutzlast sich als geprüft ausgibt.
+  const [jwt, ...rest] = unsigniert.split('~');
+  const [h, p] = jwt.split('.');
+  const behauptet = Object.assign(b64uJson(p), { verifiziert: true, bestaetigtVon: { anbieterId: 'x', anbieterName: 'Behörde' } });
+  const geprahlt = [h, Buffer.from(JSON.stringify(behauptet)).toString('base64url'), ''].join('.') + '~' + rest.join('~');
+  for (const [name, ser] of [['selbst signiert', selbst], ['unsigniert', unsigniert], ['Nutzlast behauptet Prüfung', geprahlt]]) {
+    const { V, plan, erg } = await k08Einlesen(ser);
+    assert.ok(!plan.ungueltig, name + ': gelesen (' + (plan.grund || '') + ')');
+    assert.equal(plan.signiert, false, name + ': der Plan ist nicht signiert-geprüft');
+    assert.equal(erg.gesetzt, 1, name + ': die Angabe ist übernommen');
+    const st = V._letzterStempel('identity', 'givenName');
+    assert.equal(st.eingabeArt, 'import', name);
+    assert.equal(st.verifiziert, undefined, name + ': kein verifiziert im Stempel');
+    assert.equal(st.bestaetigtVon, undefined, name + ': keine bestätigende Stelle');
+    assert.equal(V._feldVerifiziertStaemmig('identity', 'givenName'), false, name + ': nicht verifiziert-stämmig');
+  }
+});

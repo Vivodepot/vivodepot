@@ -5,7 +5,7 @@
    benannt in der Kandidaten-Grundlinie, damit leerZustand für Sprachmodule frei bleibt. Diese Probe hält fest, was die beiden
    Funktionen der Person zusichern:
    (1) _igBefundHTML zeigt „geprüft“ nur bei 0 Fehlern; der Abschnitt „Nicht geprüft“ steht immer da.
-   (2) notfallBetriebHTML zeigt bei einem gesetzten Wert nie „nicht hinterlegt“, auch nicht bei „0“ oder 0.
+   (2) notfallBetriebHTML zeigt bei einem gesetzten Wert nie „nicht hinterlegt“, auch nicht bei „0“ oder 0 (im Pro-Produkt geprüft).
    Rot-Beweis je Satz an einer Kopie des Kerns, in der die Zusage gebrochen ist.
    ══════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
@@ -68,35 +68,8 @@ test('[Anker·IG-Befund·Rot-Beweis] „geprüft“ schon bei einem Fehler, oder
 });
 
 // ── (2) notfallBetriebHTML ───────────────────────────────────────────────
-const VP = 'pro-kontakte-vertretungsplan';
-function betriebHTML(wert, datei) {
-  const K = ladeKern(datei ? { htmlPfad: datei, backen: true } : {});
-  const d = K.V.leeresDepot ? K.V.leeresDepot() : { sektoren: {} };
-  d.sektoren = d.sektoren || {};
-  d.sektoren[VP] = { tpl_wer_uebernimmt_welche_aufgabe: [{ tpl_aufgabe: 'Kasse', tpl_person: wert, tpl_erreichbarkeit: '' }],
-    tpl_notify_first: [{ tpl_name: 'Bank', tpl_role: '', tpl_contact: wert }] };
-  K.V.setData(d);
-  return { h: K.V.notfallBetriebHTML(), leer: String(K.V.STRINGS.leerZustand) };
-}
-function betriebZusage(datei) {
-  const fund = [];
-  for (const wert of ['Anna', '0', 0]) {
-    const { h, leer } = betriebHTML(wert, datei);
-    const zeilen = h.split('<div class="feld-zeile">').slice(1).filter((z) => /Kasse|Bank/.test(z));
-    if (zeilen.length !== 2) fund.push(JSON.stringify(wert) + ': Zeile fehlt (' + zeilen.length + ' statt 2)');
-    for (const z of zeilen) if (z.includes(leer)) fund.push(JSON.stringify(wert) + ': zeigt „' + leer + '“');
-  }
-  return fund;
-}
-
-test('[Anker·Notfall-Betrieb] ein gesetzter Wert zeigt nie „nicht hinterlegt“, auch nicht bei „0“ oder 0', () => {
-  assert.deepEqual(betriebZusage(), []);
-});
-
-test('[Anker·Notfall-Betrieb·Rot-Beweis] eine Anzeige, die „0“ als leer nimmt, fällt auf', () => {
-  const k = kopie([["html += z.wert ? escapeHTML(z.wert) : leer;", "html += (z.wert && z.wert !== '0') ? escapeHTML(z.wert) : leer;"]]);
-  try { assert.ok(betriebZusage(k.datei).length > 0, 'die Kopie müsste rot sein'); } finally { k.weg(); }
-});
+// Die Betriebs-Seite füllen die Vorlagen des Pro-Rezepts (Rolle notfallBetrieb, 18.12.2026); die Probe dazu läuft im Pro-Produkt
+// und bleibt mit dessen Vorlagen drinnen.
 
 // ── Anker ────────────────────────────────────────────────────────────────
 test('[Anker] _igBefundHTML steht in ZUSTAND_FUNKTIONEN_KERN; notfallBetriebHTML ist benannt in der Kandidaten-Grundlinie', () => {

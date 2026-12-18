@@ -52,7 +52,7 @@ Jeder dieser Typen bekommt einen eigenen zentralen Speicher mit eigenem Schema. 
 
 **Code-Anker** (nachgezogen 31.10.2026; die Commits unten sind seit der Historien-Umschreibung 2026 nicht mehr auflösbar):
 - Schritt 1, Mechanik: `personHinzufuegen()`, `personName()`, `institutionHinzufuegen()`, `personenVorschlag()` in `vivodepot.html`; Probe `tests/propagation-mechanik.test.js`.
-- Schritt 2, Sweep: `CROSS_SEKTOR_FELDER`, `crossSektorAnmelden()`, `listenEintragHinzufuegen()`, `listenEintragAktualisieren()` in `vivodepot.html`; Proben `tests/sektor-maschine-erweiterungen.test.js` und `tests/a473-liste-unterfelder-uebersicht.test.js`.
+- Schritt 2, Sweep: `CROSS_SEKTOR_FELDER`, `crossSektorAnmelden()`, `listenEintragHinzufuegen()`, `listenEintragAktualisieren()` in `vivodepot.html`; Proben `sektor-maschine-erweiterungen` (intern) und `a473-liste-unterfelder-uebersicht` (intern).
 
 **Schritt 1 — Mechanik:**
 - Doku-Commit *(nicht mehr auflösbar — Historien-Umschreibung 2026, ADR-Datum 29.05.2026)*, Kern-Commit *(nicht mehr auflösbar — Historien-Umschreibung 2026, ADR-Datum 29.05.2026)*, Suite-Commit *(nicht mehr auflösbar — Historien-Umschreibung 2026, ADR-Datum 29.05.2026)*. Suite 82/82 grün, Block-Hash unverändert `6eb590b9…`, SHA-256 Kern `d72e5e06…`.

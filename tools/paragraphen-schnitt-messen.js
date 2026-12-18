@@ -107,7 +107,7 @@ function fixturesLesen(dir = FIXTURE_DIR) {
   };
 }
 
-/* Fund 22.09.2026: tests/fixtures/buergermodul-situationen-ab-werk.json ist trotz ihres Pfads eine
+/* Fund 22.09.2026: buergermodul-situationen-ab-werk (intern) ist trotz ihres Pfads eine
    ECHTE, in allen vier Produkten gebackene Quelle (AB_WERK_FIXTURE_PFADE_4) — der pauschale
    tests/-Ausschluss unten hätte sie für immer verdeckt, hätte niemand sie von Hand in traeger.json
    nachgetragen. Statt einer gepflegten Liste (die vergessen werden kann) werden die tests/-Pfade

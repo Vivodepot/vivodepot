@@ -18,7 +18,8 @@ const HUELLE = 'vivodepot-blackbox-export';
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 
 async function subUmschlag() {
-  const { V } = ladeKern();
+  // Echter PBKDF2-Wert: das Prüfprogramm (tools/format-pruefen.js) öffnet die Datei mit Node-WebCrypto ohne Hülle.
+  const { V } = ladeKern({ echteIterationen: true });
   await V.depotAnlegen(PW_ANKER);
   const inhalt = { schemaVersion: 20, verwaltungsTyp: 'verwaltet', sektoren: { identity: { givenName: 'Sub-Ida' } }, menschen: [], situationen: {} };
   return { V, umschlag: await V.subDepotVersiegeln(inhalt, PW_SUB) };

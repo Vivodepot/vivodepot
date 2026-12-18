@@ -109,6 +109,8 @@ const FAELLE = {
   erscheinung: { datei: 'erscheinung.json' },
   // KI-Andockpunkt: Senke ist der Name des Verweises in der Modulliste der Einstellungen.
   lokalesModell: { datei: 'lokales-modell.json', zeigen: (V) => V.einstellungenHTML() },
+  // Austausch-Brücke: Senke ist der Name der Stelle in der Modulliste der Einstellungen und in der Wahl beim Senden.
+  gegenstelle: { datei: 'gegenstelle.json', zeigen: (V) => V.einstellungenHTML() },
 };
 
 function verfolgeElemente(document) {

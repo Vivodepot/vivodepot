@@ -1,0 +1,198 @@
+{
+ "modulTyp": "studioInhalt",
+ "moduleVersion": 1,
+ "anbieterId": "probe",
+ "codeListen": {
+  "iso4217": {
+   "kuerzel": "ISO 4217",
+   "uri": "urn:iso:std:iso:4217",
+   "version": "SEED-ISO-4217-2026-09-17",
+   "lizenz": "Währungscodes nach ISO 4217. Die Codeliste pflegt die SIX Group als Maintenance Agency im Auftrag der ISO. Vivodepot übernimmt nur die verwendeten Codes, mit eigener Bezeichnung, keine Inhalte der Liste.",
+   "daten": [
+    {
+     "code": "EUR",
+     "anzeige": "EUR"
+    },
+    {
+     "code": "USD",
+     "anzeige": "USD"
+    },
+    {
+     "code": "GBP",
+     "anzeige": "GBP"
+    },
+    {
+     "code": "CHF",
+     "anzeige": "CHF"
+    }
+   ]
+  },
+  "probeWirkstoffe": {
+   "kuerzel": "Probe-Wirkstoffe",
+   "uri": "urn:example:vivodepot-probe:wirkstoffe",
+   "version": "PROBE-1",
+   "lizenz": "Erfundene Probeliste für die Proben des Studios; keine Inhalte einer Fremdliste.",
+   "daten": [
+    {
+     "code": "PW-1",
+     "anzeige": "Wirkstoff A"
+    },
+    {
+     "code": "PW-2",
+     "anzeige": "Wirkstoff B"
+    }
+   ]
+  },
+  "probeAllergene": {
+   "kuerzel": "Probe-Allergene",
+   "uri": "urn:example:vivodepot-probe:allergene",
+   "version": "PROBE-1",
+   "lizenz": "Erfundene Probeliste für die Proben des Studios; keine Inhalte einer Fremdliste.",
+   "daten": [
+    {
+     "code": "PA-1",
+     "anzeige": "Gräserpollen"
+    },
+    {
+     "code": "PA-2",
+     "anzeige": "Hausstaub"
+    }
+   ]
+  }
+ },
+ "bereichCodesysteme": {
+  "health": [
+   "probeWirkstoffe",
+   "probeAllergene"
+  ],
+  "finance": [
+   "iso4217"
+  ]
+ },
+ "anzeigenamen": {
+  "finance.accounts": "studio:bankverbindung.text"
+ },
+ "anschriftKennungen": [
+  "identity.street",
+  "identity.houseNumber",
+  "identity.postalCode",
+  "identity.city"
+ ],
+ "freiwilligeKennungen": [
+  "identity.email",
+  "identity.telephone",
+  "identity.profilePhotoCoverPage"
+ ],
+ "assistentRegister": {
+  "vorname": "identity.givenName",
+  "nachname": "identity.familyName",
+  "geburtsdatum": "identity.birthDate",
+  "strasse": "identity.street",
+  "hausnummer": "identity.houseNumber",
+  "plz": "identity.postalCode",
+  "ort": "identity.city",
+  "email": "identity.email",
+  "telefon": "identity.telephone"
+ },
+ "assistentMuss": [
+  "vorname",
+  "nachname",
+  "email"
+ ],
+ "anfrageHinzu": [
+  [
+   "vorname",
+   "studio:vorname.text"
+  ],
+  [
+   "nachname",
+   "studio:nachname.text"
+  ],
+  [
+   "geburtsdatum",
+   "studio:geburtsdatum.text"
+  ],
+  [
+   "email",
+   "studio:eMail.text"
+  ],
+  [
+   "telefon",
+   "studio:telefon.text"
+  ]
+ ],
+ "vorlageAusgabeNachBereich": {
+  "health": "fragebogen",
+  "advanceCare": "fragebogen",
+  "identity": "nachweis",
+  "people": "kontakt"
+ },
+ "gruppen": [
+  {
+   "id": "wer",
+   "t": "studio:zurPerson.text",
+   "bereiche": [
+    "personal",
+    "identity",
+    "people",
+    "pets",
+    "education"
+   ],
+   "haeufig": [
+    "identity.givenName",
+    "identity.familyName",
+    "identity.birthDate"
+   ]
+  },
+  {
+   "id": "kontaktwege",
+   "t": "studio:erreichbarkeit.text",
+   "bereiche": [
+    "housing",
+    "administration"
+   ],
+   "haeufig": [
+    "@anschrift",
+    "identity.email"
+   ]
+  },
+  {
+   "id": "unterlagen",
+   "t": "studio:nachweiseUndDokumente.text",
+   "rolle": "rest",
+   "bereiche": [
+    "mobility",
+    "assets",
+    "advanceCare",
+    "emergencyPreparedness",
+    "socialInsurance",
+    "health"
+   ],
+   "proBereicheOhne": [
+    "pro-finanzen-verbindlichkeiten"
+   ],
+   "haeufig": [
+    "identity.idDocuments",
+    "health.healthInsurance"
+   ]
+  },
+  {
+   "id": "bezahlen",
+   "t": "studio:zahlung.text",
+   "bereiche": [
+    "finance",
+    "pro-finanzen-verbindlichkeiten"
+   ],
+   "haeufig": [
+    "finance.accounts"
+   ]
+  },
+  {
+   "id": "frei",
+   "t": "studio:eigeneFelder.text",
+   "rolle": "eigene",
+   "bereiche": [],
+   "haeufig": []
+  }
+ ]
+}

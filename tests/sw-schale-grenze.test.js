@@ -162,3 +162,36 @@ test('[SW·Schalen-Grenze·Rot-Beweis] mit dem alten Suffixvergleich landet jede
   assert.equal(r.neu.length, new Set(FREMD.map(([u, m]) => m === 'navigate' ? new URL(u).origin + new URL(u).pathname : u)).size,
     'der alte Vergleich hätte jeden fremden Pfad ablegen müssen: ' + JSON.stringify(r.neu));
 });
+
+/* ── Ohne Netz bekommt nur eine Navigation auf die Schale die Schale (14.12.2026, Launch-Liste „sw.js /lesen/ offline“) ──
+   Bis dahin lieferte der catch-Zweig jeder Navigation im Scope die Produktschale: /lesen/ (die Lese-App eines Produkts),
+   das Impressum, jede andere Seite zeigte ohne Netz die Anwendung statt der verlangten Seite. Geprüft an sw.js und
+   pages/sw.js; Rot-Beweis: derselbe Text ohne die Bedingung istSchale. */
+async function offlineNavigationen(swText, adressen) {
+  const speicher = speicherNachbau();
+  let offline = false;
+  const sw = swLaden(swText, speicher, async (req) => { if (offline) throw new Error('offline'); return antwort('netz:' + req.url); });
+  await sw.ereignis('install');
+  await sw.ereignis('activate');
+  offline = true;
+  const aus = {};
+  for (const a of adressen) aus[a] = (await sw.ereignis('fetch', { request: new NachgebauteAnfrage(a, 'navigate') })).geliefert;
+  return aus;
+}
+const OFFLINE_FREMD = [SCOPE + 'lesen/', SCOPE + 'lesen/?von=qr', SCOPE + 'lesen/index.html', SCOPE + 'impressum.html'];
+
+for (const [name, datei] of [['sw.js', 'sw.js'], ['pages/sw.js', path.join('pages', 'sw.js')]]) {
+  test(`[SW·Offline nur Schale] ${name}: ohne Netz bekommt /lesen/ und jede fremde Seite nicht die Produktschale`, async () => {
+    const text = fs.readFileSync(path.join(__dirname, '..', datei), 'utf8');
+    const aus = await offlineNavigationen(text, [...OFFLINE_FREMD, SCOPE + '?von=x', SCOPE + 'vivodepot.html']);
+    for (const a of OFFLINE_FREMD) assert.equal(aus[a], undefined, `${a} bekam ohne Netz die Schale: ${aus[a] && aus[a].inhalt}`);
+    assert.ok(aus[SCOPE + '?von=x'] && aus[SCOPE + 'vivodepot.html'], 'die Schale selbst muss ohne Netz weiter kommen');
+  });
+}
+
+test('[SW·Offline nur Schale·Rot-Beweis] ohne die Bedingung istSchale bekommt /lesen/ ohne Netz die Produktschale', async () => {
+  const anker = 'if (istNavigation && istSchale) {';
+  assert.equal(SW_TEXT.split(anker).length, 2, 'Rot-Beweis ohne Anker in sw.js');
+  const aus = await offlineNavigationen(SW_TEXT.replace(anker, 'if (istNavigation) {'), [SCOPE + 'lesen/']);
+  assert.ok(aus[SCOPE + 'lesen/'], 'der alte catch-Zweig hätte /lesen/ die Schale liefern müssen');
+});

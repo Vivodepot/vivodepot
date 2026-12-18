@@ -111,6 +111,9 @@ function mitTestLauf(fn, optionen) {
 /* Playwright: der Prozess, der die Konfiguration zuerst lädt, legt das Laufverzeichnis an und setzt die Umgebung
    in process.env — Worker und Lade-Prozesse erben sie und legen kein zweites an. Besitzer ist dieser Prozess. */
 function playwrightLaufBeginnen({ basis, env = process.env, pid = process.pid } = {}) {
+  // PBKDF2 mit echtem Wert in jedem Browser-Lauf (RbB Krypto 02.12.2026): Specs, die in Node über tests/load-kern.js ein Depot
+  // schreiben oder lesen, das der Browser öffnet oder geschrieben hat, rechnen wie der Browser mit 600.000 (tests/lib/pbkdf2-testabsenkung.js).
+  env.VD_PBKDF2_ECHT = '1';
   const da = env[UMGEBUNG_LAUF];
   if (da && fs.existsSync(da)) return { tmpdir: da, neu: false };
   const lauf = testLauf({ basis: basis || os.tmpdir(), env, pid });

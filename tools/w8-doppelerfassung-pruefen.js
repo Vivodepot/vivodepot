@@ -61,7 +61,7 @@
    GRUNDLINIE, NICHT NULLTOLERANZ — wie `tools/tote-strings-pruefen.js`.
    REICHWEITE (A443, 21.08.2026): dieser Waechter laeuft ueber die vier Traeger des EINGEBAUTEN
    Katalogs. Die Regel greift auch am angedockten Feld — `label` reist mit, und ein Modul-Feld mit
-   dem Label eines vorhandenen ist derselbe Fall. Belegt in `tools/andock-regeln-pruefen.js`.
+   dem Label eines vorhandenen ist derselbe Fall. Belegt in `andock-regeln-pruefen` (intern).
    ════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -245,13 +245,23 @@ function begriffsFunde(traeger, liste = JSON.parse(fs.readFileSync(BEGRIFFE_PFAD
 }
 
 /* Die Felder der Pro-Bereiche (24.10.2026): der Kern trägt sie nicht, darum sah W-8 sie nie. Gelesen aus den Pro-Bereichsvorlagen
-   (Dateien `vivodepot-pro-*.json` im Ordner der Bereichsvorlagen), die Beschriftung aus dem deutschen Textsatz. Fehlen die Vorlagen
-   (öffentlicher Zuschnitt), gibt es keine Pro-Felder. Nur Felder der obersten Ebene, nur für Signal (c). */
+   (Dateien `vivodepot-pro-*.json` im Ordner der Bereichsvorlagen), die Beschriftung aus dem Sprachmodul, das das Rezept pro-de
+   einsetzt (tools/lib/vier-produkte.js, PRODUKTE; seit den Pro-Texten im Pro-Sprachmodul, 14.12.2026, nicht mehr der Textsatz des Kerns).
+   Fehlen die Vorlagen oder das Rezept (öffentlicher Zuschnitt), gibt es keine Pro-Felder. Nur Felder der obersten Ebene, nur für Signal (c). */
+function proSprachmodulPfad(repo) {
+  let VP;
+  try { VP = require('./lib/vier-produkte.js'); } catch (_) { return null; }
+  const p = (VP.PRODUKTE || []).find((x) => x.slug === 'pro-de');
+  if (!p || !p.sprachModulPfad) return null;
+  const abs = path.join(repo, path.relative(VP.REPO, p.sprachModulPfad));
+  return fs.existsSync(abs) ? abs : null;
+}
 function proTraeger(repo = REPO) {
   const ordner = path.join(repo, 'tools', 'bereich-templates'); // zuschnitt-privat: die Pro-Bereichsvorlagen bleiben drinnen; ohne sie gibt es keine Pro-Felder
   if (!fs.existsSync(ordner)) return [];
-  const textsatz = path.join(repo, 'tools', 'textsatz-de-modul.json');
-  const texte = fs.existsSync(textsatz) ? JSON.parse(fs.readFileSync(textsatz, 'utf8')).texte : {};
+  const textsatz = proSprachmodulPfad(repo);
+  if (!textsatz) return [];
+  const texte = JSON.parse(fs.readFileSync(textsatz, 'utf8')).texte || {};
   const traeger = [];
   for (const n of fs.readdirSync(ordner).filter((x) => /^vivodepot-pro-.*\.json$/.test(x)).sort()) {
     const j = JSON.parse(fs.readFileSync(path.join(ordner, n), 'utf8'));

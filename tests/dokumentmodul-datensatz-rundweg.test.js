@@ -385,71 +385,7 @@ test('[Rundweg·echt] Betreuung: die eingebettete Person kommt in Depot B nament
   assert.equal(Z._bvZeile().whatTheCareArrangementShould, 'Zu Hause');
 });
 
-// Pro-Kern wie in der Probe [Pro·E3·Zeilen] (konfektioniert, einmal je Lauf).
-let _proKern = null;
-function proKern() {
-  if (_proKern) return _proKern;
-  const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
-  const VP = require('../tools/lib/vier-produkte.js');
-  const { konfektionieren } = require('../tools/produkt-konfektionieren.js');
-  const { ladeIssuer } = require('./load-issuer.js');
-  const produkt = VP.PRODUKTE.find((p) => p.slug === 'pro-de');
-  const ziel = fs.mkdtempSync(path.join(os.tmpdir(), 'rundweg-pro-'));
-  process.on('exit', () => fs.rmSync(ziel, { recursive: true, force: true }));
-  const { V: issuer } = ladeIssuer();
-  konfektionieren({ ziel, slug: 'pro-de', modulauswahl: [], vorDepotKonfigurationInhaltFn: issuer.vorDepotKonfigurationDateiInhalt,
-    unsignierteModulDateien: VP.modulDateienFuer(produkt) });
-  _proKern = path.join(ziel, 'pro-de', 'vivodepot.html');
-  return _proKern;
-}
-test('[Rundweg·echt] Bank-Auszug (Pro): die Konten kommen über _zeilen als Zeilen in Depot B an', async () => {
-  const pfad = proKern();
-  const a = ladeKern({ htmlPfad: pfad, zusatzBindungen: ZUSATZ });
-  await a.V.depotAnlegen('Rundweg-Pro-A-2026!');
-  const dA = a.V.getData();
-  dA.sektoren['pro-finanzen-verbindlichkeiten'] = Object.assign({}, dA.sektoren['pro-finanzen-verbindlichkeiten'], { tpl_bankverbindung: [
-    { id: 'k1', tpl_institut: 'Sparkasse Rundweg' }, { id: 'k2', tpl_institut: 'Volksbank Rundweg', tpl_vollmacht_inhaber: 'Erika Beispiel' }] });
-  a.V.setData(dA);
-  const reg = a.V.__zusatz._modulOderVorlage('pro-auszug-bank');
-  const daten = JSON.parse(a.V.__zusatz.formatSerialisieren(a.V.__zusatz._dokumentDatenfassung(reg.generator)));
-  assert.ok(daten._zeilen && Array.isArray(daten._zeilen.konto) && daten._zeilen.konto.length === 2,
-    'Vorbedingung: die Einbettung trägt die Konto-Zeilen: ' + JSON.stringify(daten._zeilen));
-  const b = ladeKern({ htmlPfad: pfad, zusatzBindungen: ZUSATZ });
-  await b.V.depotAnlegen('Rundweg-Pro-B-2026!');
-  akteur(b.V, b.V.__zusatz);
-  const r = b.V.__zusatz.dokumentModulDatensatzUebernehmen('pro-auszug-bank', daten, { herkunft: 'PDF Test' });
-  assert.equal(r.ok, true, JSON.stringify(r));
-  const konten = b.V.getData().sektoren['pro-finanzen-verbindlichkeiten'].tpl_bankverbindung;
-  assert.deepEqual(konten.map((k) => [k.tpl_institut, k.tpl_vollmacht_inhaber || null]),
-    [['Sparkasse Rundweg', null], ['Volksbank Rundweg', 'Erika Beispiel']]);
-  assert.ok(r.gesetzt.includes('konto'));
-  const nochmal = b.V.__zusatz.dokumentModulDatensatzUebernehmen('pro-auszug-bank', daten, {});
-  assert.equal(b.V.getData().sektoren['pro-finanzen-verbindlichkeiten'].tpl_bankverbindung.length, 2, 'gleiche Zeilen bleiben');
-  assert.ok(nochmal.gleich.includes('konto'));
-});
-
-test('[Rundweg·echt] Bank-Auszug (Pro): zwei Konten bei derselben Bank mit derselben Person kommen als zwei an', async () => {
-  const pfad = proKern();
-  const a = ladeKern({ htmlPfad: pfad, zusatzBindungen: ZUSATZ });
-  await a.V.depotAnlegen('Rundweg-Pro-A-2026!');
-  const dA = a.V.getData();
-  dA.sektoren['pro-finanzen-verbindlichkeiten'] = Object.assign({}, dA.sektoren['pro-finanzen-verbindlichkeiten'], { tpl_bankverbindung: [
-    { id: 'k1', tpl_institut: 'Sparkasse Rundweg', tpl_vollmacht_inhaber: 'Erika Beispiel' },
-    { id: 'k2', tpl_institut: 'Sparkasse Rundweg', tpl_vollmacht_inhaber: 'Erika Beispiel' }] });
-  a.V.setData(dA);
-  const reg = a.V.__zusatz._modulOderVorlage('pro-auszug-bank');
-  const daten = JSON.parse(a.V.__zusatz.formatSerialisieren(a.V.__zusatz._dokumentDatenfassung(reg.generator)));
-  assert.equal(daten._zeilen.konto.length, 2, 'Vorbedingung: zwei Konto-Zeilen eingebettet');
-  const b = ladeKern({ htmlPfad: pfad, zusatzBindungen: ZUSATZ });
-  await b.V.depotAnlegen('Rundweg-Pro-B-2026!');
-  akteur(b.V, b.V.__zusatz);
-  const konten = () => b.V.getData().sektoren['pro-finanzen-verbindlichkeiten'].tpl_bankverbindung;
-  const r = b.V.__zusatz.dokumentModulDatensatzUebernehmen('pro-auszug-bank', daten, { herkunft: 'PDF Test' });
-  assert.equal(r.ok, true, JSON.stringify(r));
-  assert.equal(konten().length, 2, 'zwei echte gleiche Zeilen bleiben zwei');
-  b.V.__zusatz.dokumentModulDatensatzUebernehmen('pro-auszug-bank', daten, {});
-  assert.equal(konten().length, 2, 'zweites Einlesen ohne Dublette');
-});
+// Der Bank-Auszug des Pro-Rezepts läuft denselben Weg mit den Listen seiner Vorlagen; die Probe dazu bleibt mit ihnen drinnen (18.12.2026).
 
 /* Eine Kern-Kopie mit genau einer Änderung, als volles Produkt geladen; das Wegwerf-Verzeichnis wird geräumt. */
 async function mitKernKopie(stelle, ersatz, opts, fn) {

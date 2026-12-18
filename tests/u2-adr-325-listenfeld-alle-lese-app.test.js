@@ -137,7 +137,8 @@ test('[U2-ADR-325] die beiden Pro-Templates werden jetzt angenommen und gerender
   const bereichsModul = JSON.parse(fs.readFileSync(
     path.join(REPO, 'tests', 'fixtures', 'pro-bereich-testschablone.json'), 'utf8'));
   for (const name of ['pro-logikmodul-testschablone-zwei-de', 'pro-logikmodul-testschablone-de']) {
-    const bundle = JSON.parse(fs.readFileSync(path.join(REPO, 'tests', 'fixtures', name + '.json'), 'utf8'));
+    const bundle = JSON.parse(fs.readFileSync(require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(REPO,
+      path.join(REPO, 'tests', 'fixtures', name + '.json')), 'utf8')); // zuschnitt-privat: öffentlich das erfundene Gegenstück
     const depot = basisDepot({ logikModule: [bundle], bereichsModule: [bereichsModul] });
     V.setData(depot);
     V._foldVollmachtenLesen(depot);

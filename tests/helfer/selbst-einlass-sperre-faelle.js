@@ -309,7 +309,7 @@ function registriere({ test, after, produkte, allgemein, uk, hilfePro, nurTitel 
     });
 
     test('[Sperre·Schutzliste·Rot-Beweis] ' + produkt + ': ohne Schutzliste überdeckt ein gewähltes Modul Haftung und Wortlaut', async () => {
-      const pfad = mutierterKern('schutzliste', "return typeof kennung === 'string' && SCHUTZ_SCHLUESSEL_KERN.has(kennung);", 'return false;', WAHL_WIEDER_OFFEN);
+      const pfad = mutierterKern('schutzliste', "return typeof kennung === 'string' && (SCHUTZ_SCHLUESSEL_KERN.has(kennung) || _istAbWerkDokKennung(kennung));", 'return false;', WAHL_WIEDER_OFFEN);
       try {
         const { V } = await fremdesDepotOeffnen(produkt, (d) => {
           d.textsatzModule = (d.textsatzModule || []).concat([manipuliert(produkt)]);
@@ -418,7 +418,7 @@ function registriere({ test, after, produkte, allgemein, uk, hilfePro, nurTitel 
       assert.equal(V.textsatzRegeln().waehrung, V.TEXTSATZ_REGELN_EINGEBAUT.waehrung, 'keine Währung aus der Mitschrift');
     });
     test('[Sperre·Mitschrift·Rot-Beweis] ' + produkt + ': ohne Schutzliste bzw. mit offener Währungsprüfung wirkte die Mitschrift', async () => {
-      const schutz = mutierterKern('mitschrift-schutz', "return typeof kennung === 'string' && SCHUTZ_SCHLUESSEL_KERN.has(kennung);", 'return false;');
+      const schutz = mutierterKern('mitschrift-schutz', "return typeof kennung === 'string' && (SCHUTZ_SCHLUESSEL_KERN.has(kennung) || _istAbWerkDokKennung(kennung));", 'return false;');
       const waehrung = mutierterKern('mitschrift-waehrung', 'function _waehrungAusModulZulaessig(m) {\n  try {', 'function _waehrungAusModulZulaessig(m) {\n  return true;\n  try {');
       try {
         const a = (await fremdesDepotOeffnen(produkt, mitMitschrift(produkt), schutz)).V;
@@ -579,11 +579,11 @@ function registriere({ test, after, produkte, allgemein, uk, hilfePro, nurTitel 
      hier). Englisch heißt es durchgehend „extension“ (E3). Abnahme im Ratschen-Eintrag SELBST-EINLASS: voller Wortlaut. */
   const HILFE_EINLASSEN = {
     'hilfe:module-templates-echtheit.abschnitt0': {
-      de: 'Lesen Sie diese Angabe, bevor Sie etwas einlassen, das Sie nicht selbst angefordert haben.',
-      en: 'Read that line before admitting anything you did not ask for yourself.' },
+      de: 'Prüfen Sie diese Angabe, bevor Sie eine Erweiterung importieren.',   // Wortlaut nach der Hilfe-Freigabe vom 16.12.2026 (b1)
+      en: 'Check this line before you import an extension.' },
     'hilfe:was-vivodepot-nicht-sieht.abschnitt0': {
-      de: 'wenn Sie eine Erweiterung einlassen oder eine Zusammenstellung erzeugen',
-      en: 'when you admit an extension or create a selection' },
+      de: 'wenn Sie eine Erweiterung importieren oder eine Zusammenstellung erzeugen',   // b2, 16.12.2026
+      en: 'when you import an extension or create a selection' },
   };
   function hilfeOhneEinlassen(texteDe, texteEn) {
     const fehlt = [];
@@ -732,7 +732,7 @@ function registriere({ test, after, produkte, allgemein, uk, hilfePro, nurTitel 
       }
     });
     test('[Sperre·Weg 1·Schutz·Rot-Beweis] ' + produkt + ': ohne Schutzliste stünden Haftung und Wortlaute des Moduls', async () => {
-      const pfad = mutierterKern('weg1-schutz', "return typeof kennung === 'string' && SCHUTZ_SCHLUESSEL_KERN.has(kennung);", 'return false;');
+      const pfad = mutierterKern('weg1-schutz', "return typeof kennung === 'string' && (SCHUTZ_SCHLUESSEL_KERN.has(kennung) || _istAbWerkDokKennung(kennung));", 'return false;');
       try {
         const { V } = await knopfEinlassTexte(produkt, pfad);
         for (const k of GESCHUETZT) assert.equal(V.textLesen(k), 'MANIPULIERT', k);

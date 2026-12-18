@@ -391,7 +391,8 @@ test('[POD-SICHERUNG-NIE-ZURUECKGELESEN·Rot-Beweis] ohne den Vergleich der Byte
   try {
     const kopie = path.join(dir, 'vivodepot.html');
     fs.writeFileSync(kopie, roh.replace(stelle, "return 'ok';"));
-    const b = await podBuehne({ htmlPfad: kopie });
+    // gebacken: die Brücken-Adresse kommt seit 13.12.2026 aus dem Marken-Modul
+    const b = await podBuehne({ htmlPfad: kopie, backen: true });
     const text = await b.huelle();
     const a = await b.ablegen(text);
     a.zurueck(b.bytes(weissraumGekippt(text)));

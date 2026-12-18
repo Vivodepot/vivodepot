@@ -19,6 +19,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 const { freigegebeneKennungen } = require('../tools/lib/snomed-positivliste.js');
 
 const REPO = path.join(__dirname, '..');
@@ -27,38 +28,25 @@ const SNOMED = 'http://snomed.info/sct';
 const PEANUT = ['7629', '52008'].join('');
 const TREE_NUT = ['4425710', '00124108'].join('');
 
-test('[Generator·SNOMED-Allergene] die Vorschlagsliste trägt Peanut und Tree nut, beide aktiv im gepinnten GPS-Release', () => {
-  const { V } = ladeGenerator();
-  const liste = V.VD_CODE_LISTEN.snomedAllergen;
-  assert.equal(liste.uri, SNOMED);
-  const codes = Array.from(liste.daten, (d) => String(d.code)).sort();
-  assert.deepEqual(codes, [TREE_NUT, PEANUT].sort());
-  const frei = freigegebeneKennungen(REPO);
-  for (const c of codes) assert.ok(frei.has(c), c + ' steht nicht unter den genutzten Kennungen (tools/snomed-freigabe.json)');
-  for (const d of liste.daten) assert.ok(d.anzeige && !/peanut|tree nut/i.test(d.anzeige), 'die Beschriftung ist der deutsche Name, nicht der SNOMED-Begriff: ' + d.anzeige);
-});
 
-test('[Generator·SNOMED-Allergene] das Beispiel „Praxis“ (früher „Anamnese“) codiert „Bekannte Allergien“ mit denselben zwei Konzepten', () => {
-  const { V } = ladeGenerator();
-  const feld = V.BEISPIEL_TEMPLATES.praxis.felder.find((f) => f.feldname === 'Bekannte Allergien');
-  assert.ok(feld, 'Feld „Bekannte Allergien“ fehlt im Beispiel');
+
+
+/* Die Fachlisten des Produktmoduls (SNOMED-Allergene, Code-Systeme bei Gesundheit) prüft tests/generator-snomed-allergene-produkt.test.js
+   (nur privat). Hier dieselben Wege mit den erfundenen Studio-Modulen (tests/fixtures/studio-module/). */
+test('[Generator·Code-Systeme·Fixture] ein Bereich bietet die Listen seines Moduls an; das Beispiel codiert seine Auswahl aus einer davon', () => {
+  const { V } = ladeGenerator(FX);
+  assert.deepEqual(Array.from(V.codeSystemeFuerBereich('health'), String), ['probeWirkstoffe', 'probeAllergene']);
+  const liste = V.VD_CODE_LISTEN.probeAllergene;
+  const feld = V.BEISPIEL_TEMPLATES.praxis.felder.find((f) => f.codeSystem === liste.uri);
+  assert.ok(feld, 'ein Feld des Beispiels nutzt die Liste');
   assert.equal(feld.feldtyp, 'mehrfachauswahl');
-  assert.equal(feld.codeSystem, SNOMED);
-  assert.deepEqual(Array.from(feld.codeWerte, (c) => String(c.code)).sort(), [TREE_NUT, PEANUT].sort());
+  const codes = new Set(Array.from(liste.daten, (d) => d.code));
+  assert.deepEqual(Array.from(feld.codeWerte, (c) => c.code).filter((c) => !codes.has(c)), [], 'jeder Code steht in der Liste');
 });
 
-/* ── Befund GENERATOR-CODESYSTEM-SCHLUESSEL (29.09.2026): die Tabelle „welche Code-Systeme bei welchem Bereich“
-   war mit gesundheit/verwaltung/bildung geschlüsselt, die Bereichs-IDs heißen health/administration/education.
-   Im Editor bot darum kein Bereich ein Code-System an — auch die Allergen-Vorschläge oben wären nie erschienen.
-   ROT-BEWEIS: am Stand vor diesem Commit liefert codeSystemeFuerBereich('health') eine leere Liste. */
-test('[Generator·Code-Systeme] der Bereich Gesundheit bietet LOINC, ICD-10-GM, ATC und die SNOMED-Allergene an', () => {
-  const { V } = ladeGenerator();
-  const sys = Array.from(V.codeSystemeFuerBereich('health'), String);
-  for (const id of ['loinc', 'icd10', 'atc', 'snomedAllergen']) assert.ok(sys.includes(id), id + ' fehlt bei health: ' + sys.join(', '));
-});
-
-test('[Generator·Code-Systeme·Klasse] jeder Schlüssel der Tabelle ist eine Bereichs-ID, jeder Eintrag eine Code-Liste, jede URI einmal', () => {
-  const { V } = ladeGenerator();
+for (const [art, opt] of [['Produktmodul', undefined], ['erfundene Module', FX]]) {
+test('[Generator·Code-Systeme·Klasse] jeder Schlüssel der Tabelle ist eine Bereichs-ID, jeder Eintrag eine Code-Liste, jede URI einmal (' + art + ')', () => {
+  const { V } = ladeGenerator(opt);
   const bereiche = new Set(Array.from(V.BEREICHE, String));
   for (const [bereich, ids] of Object.entries(V.BEREICH_CODESYSTEME)) {
     assert.ok(bereiche.has(bereich), 'kein Bereich mit der ID „' + bereich + '“ — die Code-Systeme dort erscheinen nie');
@@ -67,3 +55,4 @@ test('[Generator·Code-Systeme·Klasse] jeder Schlüssel der Tabelle ist eine Be
     assert.equal(new Set(uris).size, uris.length, bereich + ': dieselbe URI steht mehrfach zur Wahl — ' + uris.join(', '));
   }
 });
+}

@@ -38,6 +38,17 @@ const TOOLS_ORDNER = process.env.ADR_TOOLS_PATH
 // `U2-`-Präfix im selben Ausdruck verhindert, dass „U2-ADR-100" zweimal zählt
 // (einmal als U2-ADR-Treffer, einmal als der darin enthaltene ADR-Treffer).
 const MUSTER = /\b(?:U2-)?ADR-(\d+)\b/g;
+// Ein Dateiname von Fixtures ist keine Referenz (14.12.2026): steht der Fund als Teil genau eines Pfads unter
+// tests/fixtures/ im Namensschema vivodepot-U2-ADR-<n>-…, zählt er nicht. Eine freistehende Nummer bleibt ein Fund.
+const FIXTURE_DATEINAME = /tests\/fixtures\/[A-Za-z0-9._\-/]*?vivodepot-(U2-ADR-\d+)-[A-Za-z0-9._\-]+/g;
+
+function fixtureNamenStellen(zeile) {
+  const stellen = new Set();
+  FIXTURE_DATEINAME.lastIndex = 0;
+  let f;
+  while ((f = FIXTURE_DATEINAME.exec(zeile))) stellen.add(f.index + f[0].lastIndexOf('vivodepot-' + f[1] + '-') + 'vivodepot-'.length);
+  return stellen;
+}
 
 function adrNummernAusDateinamen() {
   const nummern = new Set();
@@ -66,9 +77,11 @@ function pruefeQuellen(dateien, bekannteNummern) {
     const inhalt = fs.readFileSync(datei, 'utf8');
     const zeilen = inhalt.split('\n');
     for (let i = 0; i < zeilen.length; i++) {
+      const fixtureStellen = fixtureNamenStellen(zeilen[i]);
       MUSTER.lastIndex = 0;
       let m;
       while ((m = MUSTER.exec(zeilen[i]))) {
+        if (fixtureStellen.has(m.index)) continue;
         const eintrag = { datei: path.relative(REPO, datei), zeile: i + 1, text: m[0], nummer: Number(m[1]) };
         referenzen.push(eintrag);
         if (!bekannteNummern.has(eintrag.nummer)) unbekannt.push(eintrag);

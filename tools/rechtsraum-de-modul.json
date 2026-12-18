@@ -1447,12 +1447,173 @@
           "lesehilfeSchluessel": "staatsangehoerigkeitLesehilfe999"
         }
       ]
+    },
+    {
+      "systemId": "dsmeld-religion-steuererhebend",
+      "uri": "urn:de:dsmeld:schluesseltabelle:religion.steuererhebend",
+      "version": "1",
+      "kuerzel": "Religion Steuer erhebend (DSMeld)",
+      "status": "aktiv",
+      "hinweis": "Quelle: KoSIT, Codeliste Zugehörigkeit zu einer Steuer erhebenden Religion (DSMeld Anlage 2, Liste 1; § 3 Abs. 1 Nr. 11 BMG), Fassung 1, gültig ab 2015-05-01, bezogen über XRepository (urn:de:dsmeld:schluesseltabelle:religion.steuererhebend_1). Keine Feldbindung: die Liste dient der Auswahl im Schritt „Angaben für diesen Antrag“; vorbelegt wird nur, was eindeutig ist. Gehört ins Template des deutschen Rechtsraums.",
+      "daten": [
+        {
+          "code": "rk",
+          "anzeigeName": "Römisch-katholisch",
+          "lesehilfeSchluessel": "religionSteuerLesehilferk"
+        },
+        {
+          "code": "ak",
+          "anzeigeName": "Alt-katholisch",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeak"
+        },
+        {
+          "code": "fa",
+          "anzeigeName": "Freie Religionsgemeinschaft Alzey",
+          "lesehilfeSchluessel": "religionSteuerLesehilfefa"
+        },
+        {
+          "code": "fb",
+          "anzeigeName": "Freireligiöse Landesgemeinde Baden",
+          "lesehilfeSchluessel": "religionSteuerLesehilfefb"
+        },
+        {
+          "code": "fg",
+          "anzeigeName": "Freireligiöse Landesgemeinde Pfalz",
+          "lesehilfeSchluessel": "religionSteuerLesehilfefg"
+        },
+        {
+          "code": "fm",
+          "anzeigeName": "Freireligiöse Gemeinde Mainz",
+          "lesehilfeSchluessel": "religionSteuerLesehilfefm"
+        },
+        {
+          "code": "fs",
+          "anzeigeName": "Frei-religiöse Gemeinde Offenbach",
+          "lesehilfeSchluessel": "religionSteuerLesehilfefs"
+        },
+        {
+          "code": "--",
+          "anzeigeName": "keiner steuererhebenden Religionsgesellschaft angehörend",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeKeine"
+        },
+        {
+          "code": "ev",
+          "anzeigeName": "Evangelisch",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeev"
+        },
+        {
+          "code": "lt",
+          "anzeigeName": "Evangelisch-lutherisch",
+          "lesehilfeSchluessel": "religionSteuerLesehilfelt"
+        },
+        {
+          "code": "rf",
+          "anzeigeName": "Evangelisch-reformiert",
+          "lesehilfeSchluessel": "religionSteuerLesehilferf"
+        },
+        {
+          "code": "fr",
+          "anzeigeName": "französisch-reformiert",
+          "lesehilfeSchluessel": "religionSteuerLesehilfefr"
+        },
+        {
+          "code": "ib",
+          "anzeigeName": "israelitische Religionsgemeinschaft Baden",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeib"
+        },
+        {
+          "code": "iw",
+          "anzeigeName": "israelitische Religionsgemeinschaft Württemberg",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeiw"
+        },
+        {
+          "code": "isby",
+          "anzeigeName": "Landesverband der israelitischen Kultusgemeinden in Bayern",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeisby"
+        },
+        {
+          "code": "jh",
+          "anzeigeName": "Jüdische Gemeinde Hamburg",
+          "lesehilfeSchluessel": "religionSteuerLesehilfejh"
+        },
+        {
+          "code": "ishe",
+          "anzeigeName": "Jüdische Gemeinde Frankfurt",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeishe"
+        },
+        {
+          "code": "il",
+          "anzeigeName": "Jüdische Gemeinden im Landesverband Hessen",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeil"
+        },
+        {
+          "code": "isnw",
+          "anzeigeName": "Nordrhein-Westfalen: israelitisch (jüdisch)",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeisnw"
+        },
+        {
+          "code": "isrp",
+          "anzeigeName": "Jüdische Kultusgemeinden Bad Kreuznach und Koblenz",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeisrp"
+        },
+        {
+          "code": "issl",
+          "anzeigeName": "Saarland: israelitisch",
+          "lesehilfeSchluessel": "religionSteuerLesehilfeissl"
+        }
+      ]
     }
   ],
   "felder": {
     "identity.nationality": {
       "codeListe": "destatis-staatsangehoerigkeit",
       "mehrfach": true
+    }
+  },
+  "erklaerungsGrundlagen": [
+    {
+      "kennung": "mrg-9-freigabe",
+      "norm": "§ 9 Abs. 2 und 5 MRG (Entwurf)"
+    },
+    {
+      "kennung": "mrg-10-widerspruch",
+      "norm": "§ 10 MRG (Entwurf)"
+    },
+    {
+      "kennung": "mrg-14-bestandsdaten",
+      "norm": "§ 14 Abs. 3 MRG (Entwurf)"
+    },
+    {
+      "kennung": "mrg-20-kvnr",
+      "norm": "§ 20 Abs. 3 MRG (Entwurf)"
+    }
+  ],
+  "kennungsarten": {
+    "person": {
+      "art": "versichertennummer",
+      "system": "http://fhir.de/sid/gkv/kvid-10",
+      "muster": "^[A-Z][0-9]{9}$"
+    },
+    "gegenzeichnung": {
+      "art": "arztnummer",
+      "system": "https://fhir.kbv.de/NamingSystem/KBV_NS_Base_ANR",
+      "muster": "^[0-9]{9}$"
+    }
+  },
+  "kennungsformen": {
+    "de-steuer-idnr": {
+      "muster": "^[1-9][0-9]{10}$",
+      "entfernen": " ",
+      "pruefziffer": "iso7064-mod11-10",
+      "rechtsgrundlage": "§ 139b AO (Identifikationsnummer); Prüfziffer nach ISO/IEC 7064, MOD 11,10",
+      "hinweis": "Elf Ziffern, die erste nicht 0, die letzte die Prüfziffer. Eine Steuernummer des Finanzamts oder eine ausländische Nummer trägt diese Form nicht."
+    },
+    "de-rv-nr": {
+      "muster": "^[0-9]{8}[A-Z][0-9]{3}$",
+      "entfernen": " ",
+      "pruefziffer": "vkvv-versicherungsnummer",
+      "rechtsgrundlage": "§ 147 SGB VI (Versicherungsnummer) mit der Versicherungsnummern-, Kontoführungs- und Versicherungsverlaufsverordnung (VKVV)",
+      "hinweis": "Zwölf Zeichen: Bereichsnummer, Geburtsdatum, Anfangsbuchstabe des Geburtsnamens, Seriennummer, Prüfziffer. Eine ausländische Rentennummer trägt diese Form nicht."
     }
   }
 }

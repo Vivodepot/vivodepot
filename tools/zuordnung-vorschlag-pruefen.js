@@ -50,7 +50,8 @@ const BEGRUENDUNG_MIN = 20;
 
 const lesenJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 function kennungenLesen(pfad) {
-  const roh = lesenJson(pfad || KATALOG_PFAD);
+  // Ohne Pfad der volle Katalog (öffentlicher Teil und Modul der Vorlagenfelder, 18.12.2026).
+  const roh = pfad ? lesenJson(pfad) : require('./lib/feldkatalog-voll.js').feldkatalogVoll();
   return new Set((Array.isArray(roh.felder) ? roh.felder : []).map((f) => f.kennung));
 }
 
@@ -103,7 +104,7 @@ const schluessel = (z) => [z.kennung, z.datensatz, z.ziel, z.fassung].join('\u00
 
 /** Prüft einen Beitrag. opts: bestand (Tabelle wie bezuege.json), lock, quellOrdner, kennungen (Set). Entscheidet nichts. */
 function zuordnungVorschlagPruefen(beitrag, opts = {}) {
-  const bestand = opts.bestand || lesenJson(BEZUEGE_PFAD);
+  const bestand = opts.bestand || require('./lib/feldkatalog-voll.js').bezuegeVoll();   // volle Bezüge (18.12.2026)
   const lock = opts.lock || lesenJson(QUELLEN_PFAD);
   const kennungen = opts.kennungen || kennungenLesen();
   const befunde = huelleMaengel(beitrag).map((text) => ({ art: 'huelle', text }));

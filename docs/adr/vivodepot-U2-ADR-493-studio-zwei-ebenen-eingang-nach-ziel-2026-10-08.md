@@ -232,7 +232,7 @@ konformitaet:
     pruefung:
       - tests/studio-vorfuehrpfad.test.js "[Vorführpfad · Beispiele] Gesundheit höchstens ein Drittel aller Beispiele (abgerundet); jedes Beispiel hat seine Kachel; Verein, Kommune, Bibliothek, Arbeitgeber sind da"
       - tests/studio-vorfuehrpfad.test.js "[Vorführpfad · Beispiele] jedes Beispiel besteht die Vorprüfung, und keine Liste steht ohne Unterfelder da"
-      - tests/studio-vorfuehrpfad.test.js "[Vorführpfad · Beispiele · Rot-Beweis] ohne die vier neuen Beispiele ist Gesundheit mehr als ein Drittel, und eine Kachel ohne Beispiel fällt auf"
+      - tests/studio-vorfuehrpfad.test.js "[Vorführpfad · Beispiele · Rot-Beweis] ohne die vier neuen Beispiele ist Gesundheit mehr als ein Drittel, und ein Beispiel ohne Ort fällt auf"
   - aussage: >-
       Ein Modul ohne Schlüssel bekommt einen Hinweis mit dem Weg zu Angaben und Schlüssel, keine rote Fehlermeldung; das gilt für
       jeden der acht Modulknöpfe, die alle über denselben Ausgang gehen (vorher nur für das Erscheinungsbild).

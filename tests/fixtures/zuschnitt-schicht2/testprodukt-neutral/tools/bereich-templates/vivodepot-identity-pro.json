@@ -83,46 +83,46 @@
       ],
       "sektionen": [
         {
-          "id": "die-firma",
+          "id": "Testtext 5",
           "felder": [
             {
-              "id": "tpl_legal_form",
+              "id": "Testtext 6",
               "typ": "auswahl",
               "optionen": [
                 {
-                  "wert": "einzelunternehmen"
+                  "wert": "Testtext 7"
                 },
                 {
-                  "wert": "freier_beruf"
+                  "wert": "Testtext 8"
                 },
                 {
-                  "wert": "personengesellschaft"
+                  "wert": "Testtext 9"
                 },
                 {
-                  "wert": "kapitalgesellschaft"
+                  "wert": "Testtext 10"
                 },
                 {
-                  "wert": "verein_stiftung"
+                  "wert": "Testtext 11"
                 },
                 {
-                  "wert": "andere_form"
+                  "wert": "Testtext 12"
                 }
               ]
             },
             {
-              "id": "tpl_legal_form_exact",
+              "id": "Testtext 13",
               "typ": "text"
             },
             {
-              "id": "tpl_zustaendiges_registergericht",
+              "id": "Testtext 14",
               "typ": "text"
             },
             {
-              "id": "tpl_registernummer",
+              "id": "Testtext 15",
               "typ": "text"
             },
             {
-              "id": "tpl_domestic_business_address",
+              "id": "Testtext 16",
               "typ": "text"
             }
           ]
@@ -382,12 +382,12 @@
               "sensibel": true,
               "typ": "text",
               "vorschlaege": [
-                "Testtext 5",
-                "Testtext 6",
-                "Testtext 7",
-                "Testtext 8",
-                "Testtext 9",
-                "Testtext 10"
+                "Testtext 17",
+                "Testtext 18",
+                "Testtext 19",
+                "Testtext 20",
+                "Testtext 21",
+                "Testtext 22"
               ]
             },
             {

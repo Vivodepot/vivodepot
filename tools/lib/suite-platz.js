@@ -222,13 +222,14 @@ function wirklichAuslagerbar(e, pushtSelbstFn = pushtSelbst) {
 
 /* AIR-PLATTE (05.11.2026, Air-Freiräumen). suite-platz misst nur die Platte dieses Rechners; eine Bedingung „Air-Platte
    ≥ N GB“ ließ sich darum nie prüfen. Holt die Air-Vorprüfung das Protokoll eines Air-Laufs ab, liest es die Zeile des
-   Schritts „Platte“ (df -h im Job umgebung) und legt sie hier ab: air/platte.json { freiGB, lauf, zeit }. `--anzeigen` nennt
-   sie mit ihrem Stand. Kein zusätzlicher Abruf bei GitHub. Probe: [Platzart Air·Platte]. */
+   Schritts „Platte“ (df -h im Job umgebung; seit dem 11.12.2026 im Schritt „Umgebung · Platte“ des einen Jobs vorpruefung) und
+   legt sie hier ab: air/platte.json { freiGB, lauf, zeit }. `--anzeigen` nennt sie mit ihrem Stand. Kein zusätzlicher Abruf bei
+   GitHub. Probe: [Platzart Air·Platte]. */
 const AIR_PLATTE_DATEI = 'platte.json';
 const DF_EINHEIT = { Ki: 1024, Mi: 1024 ** 2, Gi: 1024 ** 3, Ti: 1024 ** 4, K: 1024, M: 1024 ** 2, G: 1024 ** 3, T: 1024 ** 4 };
 /** Freier Platz in GB (10⁹ Byte) aus dem Protokoll eines Air-Laufs (df -h im Schritt „Platte“); nicht lesbar: null. */
 function airPlatteAusProtokoll(log) {
-  const zeilen = String(log || '').split('\n').filter((z) => /\bumgebung\b/.test(z) || /^\/dev\//.test(z.trim()));
+  const zeilen = String(log || '').split('\n').filter((z) => /\bumgebung\b/.test(z) || /\tUmgebung · Platte\b/.test(z) || /^\/dev\//.test(z.trim()));
   for (const z of zeilen) {
     const m = /\/dev\/\S+\s+\S+\s+\S+\s+([0-9.]+)(Ki|Mi|Gi|Ti|K|M|G|T)\s/.exec(z);
     if (m) return Math.round(Number(m[1]) * DF_EINHEIT[m[2]] / 1e8) / 10;

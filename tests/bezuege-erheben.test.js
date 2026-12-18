@@ -69,8 +69,8 @@ test('[Bezüge·Vorschläge] der Namensvergleich liefert Kandidaten — und trä
 
 test('[Bezüge·echt] die Tabelle im Repo passt zum Register', () => {
   const lesen = (p) => JSON.parse(fs.readFileSync(path.join(REPO, p), 'utf8'));
-  const register = lesen('bereiche/feldkatalog.json');
-  const tabelle = lesen('bereiche/bezuege.json');
+  const register = require('../tools/lib/feldkatalog-voll.js').feldkatalogVoll();   // voller Katalog (18.12.2026)
+  const tabelle = require('../tools/lib/feldkatalog-voll.js').bezuegeVoll();   // volle Bezüge (18.12.2026)
   const lock = lesen('bereiche/bezuege-quellen.json');
   const kennungen = new Set(register.felder.map((f) => f.kennung));
   for (const z of tabelle.zeilen) {
@@ -156,7 +156,7 @@ test('[Bezüge·FIM·Name·Rot-Beweis] abweichender und fehlender Name werden ge
 });
 
 test('[Bezüge·FIM·echt] bereiche/bezuege.json: keine FIM-Zeile trägt einen Namen, solange fimNamenFreigabe leer ist; jede FIM-Zeile hat Fassung und Status', () => {
-  const tabelle = JSON.parse(fs.readFileSync(path.join(REPO, 'bereiche', 'bezuege.json'), 'utf8'));
+  const tabelle = require('../tools/lib/feldkatalog-voll.js').bezuegeVoll();
   const lock = JSON.parse(fs.readFileSync(path.join(REPO, 'bereiche', 'bezuege-quellen.json'), 'utf8'));
   const fim = tabelle.zeilen.filter((z) => z.datensatz === 'fim-baukasten');
   assert.ok(fim.length > 0);

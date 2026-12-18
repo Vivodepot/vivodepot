@@ -10,7 +10,7 @@
    Dazu die reine Funktion (tools/lib/vorab-pruefung.js) an einem Stellvertreter für die App: vier Urteile, und die
    Fehlrichtung — wirft oder fehlt die Prüfung, heißt das Urteil nie „bestanden“ (U2-ADR-483 Nr. 5).
 
-   Ohne externes Modul. Die Fälle gegen die echte App und das Schema fährt tests/mit-modul/pruefregeln-faelle.test.js.
+   Ohne externes Modul. Die Fälle gegen die echte App und das Schema fährt die Probe [Vorab-Prüfung·Fälle] mit Modul.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

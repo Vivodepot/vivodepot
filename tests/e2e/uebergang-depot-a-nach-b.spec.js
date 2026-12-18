@@ -29,7 +29,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { test, expect } = require('@playwright/test');
+const { test, expect, devices } = require('@playwright/test');
 
 // Bekannt-folgenloser Browser-Hinweis (wie 00-smoke.spec.js): CSP 'frame-ancestors' via <meta>
 const KONSOLE_HARMLOS = [
@@ -101,36 +101,57 @@ async function depotOeffnenOhneReload(page, dateiPfad, pw) {
   await page.waitForSelector('#app.an', { state: 'attached', timeout: 10000 });
 }
 
-test('[Übergang 1] Depot A schließen → Depot B öffnen, derselbe Tab, kein Reload — Sidebar bleibt intakt', async ({ page }) => {
+/* In vier Teilen auf EINER Seite (serieller Block, eigener Kontext): jeder Teil hat die Grenze der Konfiguration (30 s).
+   Als ein Test lief der Weg auf dem Air an diese Grenze; zerlegt ist er derselbe Weg, mit denselben Prüfungen, im selben Tab,
+   ohne Reload. Die Konsolenfehler sammelt der ganze Block; Teil 4 prüft sie. */
+test.describe('[Übergang 1] Depot A schließen → Depot B öffnen, derselbe Tab, kein Reload — Sidebar bleibt intakt', () => {
+  test.describe.configure({ mode: 'serial' });
   const fehler = [];
-  page.on('console', (m) => { if (m.type() === 'error' && !istHarmloseKonsole(m.text())) fehler.push(m.text()); });
-  page.on('pageerror', (e) => fehler.push(String(e)));
+  let ctx = null;
+  let page = null;
+  let dateiA = null;
+  let dateiB = null;
 
-  await oeffneApp(page);
-  await fsaAttrappeEinrichten(page);
+  test.beforeAll(async ({ browser }) => {
+    const { defaultBrowserType, ...geraet } = devices['Desktop Chrome'];
+    ctx = await browser.newContext(geraet);
+    page = await ctx.newPage();
+    page.on('console', (m) => { if (m.type() === 'error' && !istHarmloseKonsole(m.text())) fehler.push(m.text()); });
+    page.on('pageerror', (e) => fehler.push(String(e)));
+  });
 
-  // ── Depot A anlegen, Feld eintragen, sichern+schließen ──────────────────
-  await depotAnlegen(page, { name: DEPOT_A.name, pw: DEPOT_A.pw });
-  await oeffneSektor(page, 'identity');
-  await setzeFeld(page, 'street', DEPOT_A.wert);
-  const bytesA = await depotSchliessenUndBytesHolen(page);
-  const dateiA = alsTmpDatei(bytesA, 'uebergang-a');
+  test.afterAll(async () => {
+    if (dateiA) fs.rmSync(dateiA, { force: true });
+    if (dateiB) fs.rmSync(dateiB, { force: true });
+    if (ctx) await ctx.close().catch(() => {});
+  });
 
-  // ── Depot B anlegen, ANDERES Feld, sichern+schließen ────────────────────
-  await depotAnlegen(page, { name: DEPOT_B.name, pw: DEPOT_B.pw });
-  await oeffneSektor(page, 'identity');
-  await setzeFeld(page, 'street', DEPOT_B.wert);
-  const bytesB = await depotSchliessenUndBytesHolen(page);
-  const dateiB = alsTmpDatei(bytesB, 'uebergang-b');
+  test('[Übergang 1·1] Depot A anlegen, Feld eintragen, sichern und schließen', async () => {
+    await oeffneApp(page);
+    await fsaAttrappeEinrichten(page);
+    await depotAnlegen(page, { name: DEPOT_A.name, pw: DEPOT_A.pw });
+    await oeffneSektor(page, 'identity');
+    await setzeFeld(page, 'street', DEPOT_A.wert);
+    dateiA = alsTmpDatei(await depotSchliessenUndBytesHolen(page), 'uebergang-a');
+  });
 
-  try {
-    // ── Depot A öffnen (erster echter Datei-Öffnen-Weg dieses Tabs) ─────
+  test('[Übergang 1·2] Depot B anlegen, Feld eintragen, sichern und schließen', async () => {
+    expect(dateiA, 'Teil 1 hat Depot A nicht geschrieben').toBeTruthy();
+    await depotAnlegen(page, { name: DEPOT_B.name, pw: DEPOT_B.pw });
+    await oeffneSektor(page, 'identity');
+    await setzeFeld(page, 'street', DEPOT_B.wert);
+    dateiB = alsTmpDatei(await depotSchliessenUndBytesHolen(page), 'uebergang-b');
+  });
+
+  test('[Übergang 1·3] Depot A öffnen (erster echter Datei-Öffnen-Weg dieses Tabs)', async () => {
+    expect(dateiB, 'Teil 2 hat Depot B nicht geschrieben').toBeTruthy();
     await depotOeffnenOhneReload(page, dateiA, DEPOT_A.pw);
     await oeffneSektor(page, 'identity');
     await expect(page.locator('[data-edit="street"]')).toHaveValue(DEPOT_A.wert);
     await expect(page.locator('.bereiche-umschalter, [data-sektor]').first(), 'Sidebar muss nach dem Öffnen von A rendern').toBeVisible();
+  });
 
-    // ── DER ÜBERGANG: A schließen, DANN B öffnen — ohne Reload dazwischen ──
+  test('[Übergang 1·4] DER ÜBERGANG: A schließen, dann B öffnen — ohne Reload dazwischen', async () => {
     await page.click('#tb-marke');
     const modalA = page.locator('#m-ok');
     if (await modalA.waitFor({ state: 'visible', timeout: 2000 }).then(() => true).catch(() => false)) await modalA.click();
@@ -149,8 +170,5 @@ test('[Übergang 1] Depot A schließen → Depot B öffnen, derselbe Tab, kein R
     await expect(page.locator('[data-edit="street"]'), 'Depot B zeigt SEINEN Wert, keine Spur von A').toHaveValue(DEPOT_B.wert);
 
     expect(fehler, 'kein Absturz im Übergang A→B (Konsole/pageerror leer)').toEqual([]);
-  } finally {
-    fs.rmSync(dateiA, { force: true });
-    fs.rmSync(dateiB, { force: true });
-  }
+  });
 });

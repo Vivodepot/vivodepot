@@ -27,7 +27,7 @@
  *      wieder öffnen → entschlüsseln. Bisher nur über die Grenze zur Lese-App.
  *   D — die aus dem BROWSER geschriebene .vivodepot trägt die INHALTE des Depots
  *      (Name, Geburtsdatum, Gesundheitswerte) nicht im Klartext (Muster aus
- *      tests/notfall-cache.test.js, auf die Datei angewandt statt auf den
+ *      notfall-cache (intern), auf die Datei angewandt statt auf den
  *      Umschlag im Speicher). Geltungsbereich: ein Depot ohne Ortshinweis. Der
  *      Ortshinweis ist Text der Halterin und steht gewollt im Klartext; das hält
  *      tests/umschlag-klartext-ort-hinweis.test.js (Befund KLARTEXT-ORTSHINWEIS-
@@ -327,6 +327,9 @@ describe('Offline-Garantie V1 — U2-ADR-097 §10: kein App-Store-Zwang', () => 
       // U2-ADR-190 (01.09.2026): ruft nach jedem erfolgreichen Sichern denselben Aktivierungs-
       // Check erneut an — reine Anstoß-Funktion, keine Kernfunktion (Erfassen/Speichern/Öffnen).
       '_swNeuPruefenNachSpeichern',
+      // Versions-Check (U2-ADR-097 §1, 09.12.2026): schickt die Adresse der Fassungsdatei an den Service Worker und bekommt
+      // Text zurück; reine Anzeige-Funktion in den Einstellungen, keine Kernfunktion.
+      '_fassungAusDienstHolen',
     ];
     let rest = eigenerCodeRoh;
     for (const name of BEKANNTE_FUNKTIONEN) {

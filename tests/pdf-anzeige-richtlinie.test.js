@@ -27,7 +27,6 @@ const UNVERAENDERT = Object.freeze({
   'manifest-src': "'self' data:",
   'form-action': "'none'",
   'base-uri': "'none'",
-  'frame-ancestors': "'none'",
   'require-trusted-types-for': "'script'",
   'trusted-types': 'default',
 });

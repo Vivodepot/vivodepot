@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/gegenstelle-modul-schema.json",
+  "title": "Vivodepot Gegenstelle",
+  "description": "Eine Stelle, an die die Person ein FHIR-Dokument aus der App senden kann (Austausch-Brücke). Das Modul nennt Adresse, Anmeldung (SMART App Launch, Backend Services) und Transport (IHE MHD ITI-105); es trägt keine Zugangsdaten und keinen Schlüssel. Angeboten wird eine Gegenstelle nur signiert. Maßstab ist der Kern: gegenstelleModulPruefen in vivodepot.html; die Probe tests/mit-modul/modul-schema-gegenstelle.test.js hält Schema und Kern im Gleichlauf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "moduleVersion",
+    "id",
+    "name",
+    "basis",
+    "anmeldung",
+    "registrierung",
+    "scope",
+    "transport",
+    "dokumentarten"
+  ],
+  "properties": {
+    "modulTyp": {
+      "const": "gegenstelle"
+    },
+    "moduleVersion": {
+      "description": "Fassung des Moduls, derzeit 1.",
+      "const": 1
+    },
+    "id": {
+      "description": "Kennung: Teile aus Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich, mit Schrägstrich getrennt, höchstens 120 Zeichen.",
+      "type": "string",
+      "maxLength": 120,
+      "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$"
+    },
+    "name": {
+      "description": "Anzeigename der Stelle, reiner Text ohne Steuerzeichen und spitze Klammern, höchstens 120 Zeichen.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\u0000-\\u001f<>]*[^\\s\\u0000-\\u001f<>][^\\u0000-\\u001f<>]*$"
+    },
+    "basis": {
+      "description": "FHIR-Basis der Stelle: https, ohne Zugangsdaten, Abfrage und Anker, ohne Leer- und Steuerzeichen, höchstens 512 Zeichen.",
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^https://[^\\s\\u0000-\\u001f\\u007f-\\u009f/?#@:]+(:[0-9]{1,5})?(/[^\\s\\u0000-\\u001f\\u007f-\\u009f?#]*)?$"
+    },
+    "anmeldung": {
+      "description": "Anmeldung nach SMART App Launch 2.2.0, Backend Services (private_key_jwt).",
+      "const": "smart-backend"
+    },
+    "registrierung": {
+      "description": "Pfad der Client-Registrierung relativ zur Basis.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
+    },
+    "scope": {
+      "description": "SMART-Scopes, mit einem Leerzeichen getrennt.",
+      "type": "string",
+      "pattern": "^system/DocumentReference\\.(c|write)( system/DocumentReference\\.(c|write))*$"
+    },
+    "transport": {
+      "description": "IHE MHD ITI-105 (Simplified Publish).",
+      "const": "mhd-iti-105"
+    },
+    "dokumentarten": {
+      "description": "Dokumentarten, die die Stelle annimmt. Jede bringt das Modul selbst mit: code (Dokumentart-Code, etwa LOINC 18842-5), anzeige (Name für die Person) und profile (kanonische Adressen der StructureDefinition, an denen ein FHIR-Dokument der Art erkannt wird, ohne Fassungsangabe). Die Anwendung kennt keine Arten; sie prüft nur die Form.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "anzeige",
+          "profile"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{1,7}-[0-9]$"
+          },
+          "anzeige": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^\\u0000-\\u001f<>]*\\S[^\\u0000-\\u001f<>]*$"
+          },
+          "profile": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "pattern": "^https?://[^\\s|\"'<>\\\\]+/StructureDefinition/[^\\s|\"'<>\\\\]*$"
+            }
+          }
+        }
+      }
+    },
+    "herkunft": {
+      "description": "Wer die Gegenstelle mitbringt.",
+      "type": "string"
+    },
+    "sprache": {
+      "description": "Sprache des Namens; wird nur gelesen, nicht geprüft, solange das Modul keine Beschriftung trägt.",
+      "type": "string"
+    },
+    "appVersion": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "string"
+    },
+    "ungeprueft": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "boolean"
+    },
+    "eingelassenAm": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "string"
+    },
+    "anbieterId": {
+      "description": "Vom Einlass gesetzt, allein aus der Signaturprüfung; ein Wert des Autors wird überschrieben.",
+      "type": "string"
+    },
+    "anbieterIdGeprueft": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "boolean"
+    },
+    "pruefstufe": {
+      "description": "Vom Einlass gesetzt, allein aus der Signaturprüfung; ein Wert des Autors wird überschrieben.",
+      "type": "string"
+    },
+    "beleg": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "object"
+    },
+    "abWerk": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "boolean"
+    }
+  }
+}

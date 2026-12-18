@@ -32,6 +32,7 @@ const path = require('node:path');
 const { ladeKern, webcrypto } = require('./load-kern.js');
 const { ladeIssuer } = require('./load-issuer.js');
 const { ladeGenerator } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 const { konfektionieren } = require('../tools/produkt-konfektionieren.js');
 const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
 
@@ -47,7 +48,7 @@ async function schluesselpaar() {
 let _kette = null;
 async function kette() {
   if (_kette) return _kette;
-  const G = ladeGenerator().V;
+  const G = ladeGenerator(FX).V;
   const I = ladeIssuer().V;
   const basis = G.BEISPIEL_TEMPLATES[FIX.basis];
   assert.ok(basis && Array.isArray(basis.felder) && basis.felder.length, 'Glied 1: das Studio-Beispiel „' + FIX.basis + '“ fehlt');
@@ -230,7 +231,7 @@ test('[Partner-Kette · Wächter · Rot-Beweis] jede Schreibform jedes Anker-Nam
     (n) => 'const o = { b, ' + n + ', c };',
     (n) => 'const o = {\n  ' + n + ',\n};',
   ];
-  for (const n of ['ankerJwk', 'ankerSatz', 'ankerWiderrufen']) {
+  for (const n of ['ankerJwk', 'ankerSatz', 'ankerWiderrufen', 'ankerJetzt']) {
     for (const f of formen) assert.equal(ankerStellen(f(n)).length, 1, 'fällt nicht auf: ' + f(n));
     assert.deepEqual(ankerStellen('if (o.' + n + ') pruefe(o.' + n + ' === a);'), [], n + ': Lesen ist kein Fund');
   }

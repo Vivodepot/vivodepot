@@ -335,10 +335,8 @@ const MINDESTBESTAND = Object.freeze([
   'vivodepot-vc-issuer.html|schuetzeSchluesselJwk|deriveKey',
   'vivodepot-schluessel-teilen.html|schuetzeSchluesselJwk|deriveKey',
 ]);
-const MINDESTBESTAND_PBKDF2 = Object.freeze([
-  'vivodepot.html|_empfaengerQrSchluesselVerschluesseln', 'vivodepot.html|_jwePbes2Schluessel',
-  'vivodepot-lesen.html|_angDeriveKey', 'vivodepot-lesen.html|_empfaengerQrSchluesselEntschluesseln',
-]);
+// Die PBKDF2-Stellen außerhalb des Blocks aus der einen Liste (tests/helfer/pbkdf2-stellen.js, Nachtrag U2-ADR-230 12.12.2026).
+const MINDESTBESTAND_PBKDF2 = Object.freeze(require('./helfer/pbkdf2-stellen.js').ausserhalbDesBlocks());
 
 /* pwNeuForm (PW-WECHSEL-GLEICH, 12.11.2026) normalisiert selbst zuerst nach NFC; das hält die Probe [Passwort-NFC·pwNeuForm] fest. */
 const NORMALISIERT = /normalizePassword\(|pwNeuForm\(|\.normalize\(\s*['"]NFC['"]\s*\)/;
@@ -551,16 +549,24 @@ test('[Passwort·Empfänger 12] beim Anlegen 11 Zeichen abgewiesen, 12 angenomme
   const kreis = V.empfaengerkreisFinden('k1');
   await assert.rejects(() => V.empfaengerDateiErzeugen(kreis, 'elf-zeichen'), /mindestens 12 Zeichen/);
   await assert.rejects(() => V.empfaengerQrPayloadBauen(kreis, 'elf-zeichen'), /mindestens 12 Zeichen/);
-  await assert.doesNotReject(() => V.empfaengerDateiErzeugen(kreis, 'zwoelf-zeich'));
-  await assert.doesNotReject(() => V.empfaengerQrPayloadBauen(kreis, 'zwoelf-zeich'));
-  assert.ok(/12/.test(V.STRINGS.kreiseFehlerPwKurz), 'der Fehlertext nennt 12: ' + V.STRINGS.kreiseFehlerPwKurz);
-  assert.ok(/12/.test(V.STRINGS.kreisePwPlaceholder), 'der Platzhalter nennt 12: ' + V.STRINGS.kreisePwPlaceholder);
+  // Seit 14.12.2026 (K-05) zusätzlich „stark“: 12 Zeichen allein reichen nicht (tests/passwort-weitergabe-stark.test.js).
+  await assert.rejects(() => V.empfaengerDateiErzeugen(kreis, 'zwoelf-zeich'), /zu schwach/);
+  await assert.rejects(() => V.empfaengerQrPayloadBauen(kreis, 'zwoelf-zeich'), /zu schwach/);
+  await assert.doesNotReject(() => V.empfaengerDateiErzeugen(kreis, 'Zwoelf-Zeich-2026'));
+  await assert.doesNotReject(() => V.empfaengerQrPayloadBauen(kreis, 'Zwoelf-Zeich-2026'));
+  // Seit 14.12.2026 (K-05): die Meldung unter der Mindestlänge nennt gleich die Stufe „stark“ (16 Zeichen), wie Hinweis und Platzhalter.
+  assert.ok(/16/.test(V.STRINGS.kreiseFehlerPwKurz), 'der Fehlertext nennt 16: ' + V.STRINGS.kreiseFehlerPwKurz);
+  assert.ok(/16/.test(V.STRINGS.kreiseFachFehlerPwKurz), 'der Fach-Fehlertext nennt 16: ' + V.STRINGS.kreiseFachFehlerPwKurz);
+  // Seit 14.12.2026 (K-05): der Platzhalter nennt die Stufe „stark“ (16 Zeichen), nicht mehr nur die Mindestlänge.
+  assert.ok(/16/.test(V.STRINGS.kreisePwPlaceholder), 'der Platzhalter nennt 16: ' + V.STRINGS.kreisePwPlaceholder);
 });
 
 test('[Passwort·Empfänger·Öffnen] eine Empfänger-Datei und ein QR mit 8 Zeichen aus einer früheren Fassung öffnen weiter', async () => {
   const ALT = 'acht-zch';
   assert.equal(ALT.length, 8);
-  const alt = kernKopieLaden(KERN.replace(/^const EMPFAENGER_PW_MIN = \d+;/m, 'const EMPFAENGER_PW_MIN = 8;')).V;
+  // Die frühere Fassung: Untergrenze 8 und noch ohne die Stufe „stark“ für Weitergaben (vor dem 14.12.2026).
+  const alt = kernKopieLaden(KERN.replace(/^const EMPFAENGER_PW_MIN = \d+;/m, 'const EMPFAENGER_PW_MIN = 8;')
+    .replace("return passwortStaerke(pw).stufe === 'stark' ? null : 'schwach';", 'return null;')).V;
   await alt.depotAnlegen('anker-passwort-empf-alt');
   alt.akteurSelbstErklaeren('Testerin');
   alt.sektorFeldSetzen('identity', 'givenName', 'Anna');

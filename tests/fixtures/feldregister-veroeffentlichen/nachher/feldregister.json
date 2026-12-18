@@ -1,0 +1,46 @@
+{
+  "hinweis": "Fixture, erfunden",
+  "fassung": {
+    "datum": "2026-12-11",
+    "kern": "v1084"
+  },
+  "felder": [
+    {
+      "kennung": "person.name",
+      "bereich": "person",
+      "label": {
+        "de": "Name",
+        "en": "Full name"
+      },
+      "status": "permanent"
+    },
+    {
+      "kennung": "person.alt",
+      "bereich": "person",
+      "label": {
+        "de": "Alt",
+        "en": "Old"
+      },
+      "status": "obsoleted",
+      "nachfolger": "person.neu"
+    },
+    {
+      "kennung": "person.ort",
+      "bereich": "person",
+      "label": {
+        "de": "Ort",
+        "en": "Place"
+      },
+      "status": "permanent"
+    },
+    {
+      "kennung": "person.neu",
+      "bereich": "person",
+      "label": {
+        "de": "Neu",
+        "en": "New"
+      },
+      "status": "permanent"
+    }
+  ]
+}

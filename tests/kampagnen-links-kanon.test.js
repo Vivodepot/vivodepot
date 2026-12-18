@@ -22,7 +22,7 @@ test('[Kampagnen-Kennung] jeder vivodepot-Link in den Menschen-Dateien trägt ?v
 });
 
 test('[Kampagnen-Kennung] die Dateiliste trifft Bestand: die Wurzeldateien mit Anwendungslinks sind dabei', () => {
-  for (const d of ['README.md', 'README_en.md', 'QUICKSTART.md', 'DOCS.md', 'publiccode.yml', 'funding.json']) {
+  for (const d of ['README.md', 'README_de.md', 'QUICKSTART.md', 'DOCS.md', 'publiccode.yml', 'funding.json']) {
     assert.ok(K.DATEIEN.includes(d) && fs.existsSync(path.join(WURZEL, d)), d);
   }
 });

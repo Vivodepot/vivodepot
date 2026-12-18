@@ -1,0 +1,21 @@
+{
+  "id": "smart-launcher-r4",
+  "name": "SMART Launcher (R4)",
+  "testumgebung": true,
+  "basis": "https://launch.smarthealthit.org/v/r4/fhir",
+  "hosts": ["launch.smarthealthit.org"],
+  "client_id": "vivodepot-abholen",
+  "scope": "launch/patient patient/*.rs",
+  "abfragen": [
+    "Patient/{patient}",
+    "AllergyIntolerance?patient={patient}",
+    "Condition?patient={patient}",
+    "MedicationRequest?patient={patient}",
+    "Immunization?patient={patient}",
+    "Procedure?patient={patient}",
+    "Observation?patient={patient}"
+  ],
+  "dokumente": [
+    "DocumentReference?patient={patient}&type=http://loinc.org|60591-5"
+  ]
+}

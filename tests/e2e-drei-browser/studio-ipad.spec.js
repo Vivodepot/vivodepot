@@ -24,7 +24,8 @@ const { test, expect, devices } = require('@playwright/test');
 const path = require('node:path');
 const { erheben } = require('../../tools/lib/trefferflaechen.js');
 
-const STUDIO_URL = 'file://' + path.join(__dirname, '..', '..', 'vivodepot-studio.html');
+// Gefertigt (tools/lib/studio-fertigen.js): die Inhalte des Studios kommen aus den Modulen.
+const STUDIO_URL = require('../../tools/lib/studio-fertigen.js').studioGefertigtUrl(path.join(__dirname, '..', '..', 'vivodepot-studio.html'));
 const FINGER_PX = 44;
 
 /* Ein erfundener Entwurf im Format, das das Studio selbst beim Sichern schreibt. Keine echten Personen, nur .example. */

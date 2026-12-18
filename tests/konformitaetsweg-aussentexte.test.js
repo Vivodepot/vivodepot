@@ -12,7 +12,7 @@ const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 const ADR_067 = path.join('docs', 'adr', 'vivodepot-B16-ADR-067-ci-cd-haertung-2026-05-04.md');
-const DATEIEN = ['SECURITY.md', 'FAQ.md', 'README.md', 'README_en.md', 'SOVEREIGNTY.md', 'DEVELOPING.md', 'publiccode.yml',
+const DATEIEN = ['SECURITY.md', 'FAQ.md', 'README.md', 'README_de.md', 'SOVEREIGNTY.md', 'DEVELOPING.md', 'publiccode.yml',
   'CHANGELOG.md', ADR_067];
 
 /* Leerraum und Zeilenumbruch zählen nicht: ein Satz über zwei Zeilen ist derselbe Satz. */

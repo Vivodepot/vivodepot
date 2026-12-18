@@ -16,6 +16,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
+// Die Regel am Feld prüft diese Datei an einem erfundenen Rechtsraum (U2-ADR-531), in jeder Fassung gleich; der deutsche Inhalt der Regel
+// steht in einer eigenen, im öffentlichen Zuschnitt zurückgehaltenen Probe.
+const { erfundenePassregelAndocken } = require('./helfer/erfundene-passregel.js');
 
 const KENNUNG = 'mobility.passportValidUntil';
 
@@ -32,12 +35,18 @@ function frischMitPass() {
   return V;
 }
 
-test('[Gültigkeit·LEERFALL] ohne Modul rechnet der eingebaute Weg unverändert', () => {
+test('[Gültigkeit·LEERFALL] ohne Modul rechnet der Weg aus der Felddefinition unverändert', () => {
   const V = frischMitPass();
-  V.rechtsraumFristUeberlagerungSetzen(null);
-  assert.equal(V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil'), '2030-03-02',
-    'der eingebaute Vorschlag hat sich geändert. Ohne geladenes Rechtsraum-Modul muss er '
-    + 'byte-gleich zu heute bleiben — das ist die nicht verhandelbare Auflage');
+  const p = erfundenePassregelAndocken(V);
+  try {
+    V.rechtsraumFristUeberlagerungSetzen(null);
+    const vorher = V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil');
+    V.rechtsraumFristUeberlagerungSetzen({ felder: { [KENNUNG]: { gueltigkeitVorschlag: { ausFeld: 'passportIssuedOn', monate: 60, quelle: 'PRÜF-FIXTURE' } } } });
+    V.rechtsraumFristUeberlagerungSetzen(null);
+    assert.equal(vorher, '2027-03-02', 'ohne geladenes Rechtsraum-Modul gilt die Regel am Feld (erfundener Rechtsraum: 84 Monate)');
+    assert.equal(V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil'), vorher,
+      'nach Laden und Entladen eines Moduls bleibt der Vorschlag byte-gleich: die nicht verhandelbare Auflage');
+  } finally { p.zurueck(); }
 });
 
 test('[Gültigkeit·Überlagerung] ein Modul mit `monate` ändert den Vorschlag', () => {
@@ -118,21 +127,96 @@ test('[Gültigkeit·Positivkontrolle] der Prüfer nimmt eine vollständige Angab
   assert.equal(ohne.verworfen, '(ohne quelle)', 'das Verworfene wird BENANNT, nicht verschluckt');
 });
 
-test('[Gültigkeit·Befund] die deutsche Regel ist BEDINGT und bleibt darum im Kern', () => {
-  /* Kein Verhaltenstest, sondern ein festgehaltener Befund: `monate` als eine Zahl kann die
-     eingebaute Regel nicht ausdrücken, weil sie vom Alter bei Ausstellung abhängt. Wer sie
-     später doch nach `vd-de-rechtsraum.json` schieben will, muss zuerst diese Bedingung
-     abbilden — sonst verlöre die Bürgerin unter 24 vier Jahre Gültigkeit. */
+test('[Gültigkeit·aus der Felddefinition] Dauer und Altersstufe kommen aus der Felddefinition (erfundener Rechtsraum), nicht aus dem Kern', () => {
+  /* Nachfolge-ADR zu U2-ADR-314 (U2-ADR-531): die Regel steht als Zahlen mit Quelle am Feld des Bereich-Templates; der Kern rechnet nur. */
   const V = frischMitPass();
-  V.rechtsraumFristUeberlagerungSetzen(null);
-  const ueber24 = V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil');
+  const p = erfundenePassregelAndocken(V);
+  try {
+    V.rechtsraumFristUeberlagerungSetzen(null);
+    const ueber = V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil');
+    const d = V.getData();
+    d.sektoren.identity = Object.assign({}, d.sektoren.identity, { birthDate: '2005-01-10' });
+    d.sektoren.mobility = Object.assign({}, d.sektoren.mobility, { passportIssuedOn: '2020-06-01' });
+    V.setData(d);
+    const unter = V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil');
+    assert.equal(ueber, '2027-03-02', '84 Monate ab 2020-03-02');
+    assert.equal(unter, '2023-06-01', '36 Monate ab 2020-06-01');
+    const regel = V._feldGueltigkeitRegel('mobility', 'passportValidUntil');
+    assert.deepEqual(
+      { monate: regel.monate, altersgrenzeJahre: regel.altersgrenzeJahre, monateUnterGrenze: regel.monateUnterGrenze, quelle: regel.quelle },
+      { monate: 84, altersgrenzeJahre: 16, monateUnterGrenze: 36, quelle: p.regel.quelle });
+  } finally { p.zurueck(); }
+});
 
+test('[Gültigkeit·Kern ohne Zahl] die Rechenfunktionen tragen keine Dauer und keine Altersgrenze', () => {
+  const { V } = ladeKern();
+  for (const fn of [V.feldGueltigkeitVorschlag, V._gueltigkeitVorschlagMonate, V._feldGueltigkeitRegel]) {
+    const quelltext = String(fn).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    assert.doesNotMatch(quelltext, /\b(24|72|120|6|10)\b/, 'eine Dauer oder Altersgrenze steht wieder im Kern: ' + fn.name);
+  }
+  assert.equal(V.FELD_VORSCHLAG_REGELN, undefined, 'die geschlossene Regel-Liste mit dem Namen ausweisdauer ist zurück');
+});
+
+const ALTERSSTUFE_PRUEF = { ausFeld: 'passportIssuedOn', monate: 120, altersgrenzeJahre: 18, monateUnterGrenze: 60, quelle: 'PRÜF-FIXTURE' };
+
+test('[Gültigkeit·Altersstufe·Überlagerung] ein Modul bringt eine eigene Altersstufe, der Kern rechnet sie', () => {
+  const V = frischMitPass();
+  V.rechtsraumFristUeberlagerungSetzen({ felder: { [KENNUNG]: { gueltigkeitVorschlag: ALTERSSTUFE_PRUEF } } });
+  const erwachsen = V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil');
   const d = V.getData();
   d.sektoren.identity = Object.assign({}, d.sektoren.identity, { birthDate: '2005-01-10' });
-  d.sektoren.mobility = Object.assign({}, d.sektoren.mobility, { passportIssuedOn: '2024-06-01' });
+  d.sektoren.mobility = Object.assign({}, d.sektoren.mobility, { passportIssuedOn: '2020-06-01' });
   V.setData(d);
-  const unter24 = V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil');
+  const minderjaehrig = V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil');
+  d.sektoren.identity.birthDate = '2002-06-02';   // am 2020-06-01 noch 17, nicht 18
+  V.setData(d);
+  const tagVor18 = V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil');
+  V.rechtsraumFristUeberlagerungSetzen(null);
+  assert.equal(erwachsen, '2030-03-02', 'bei Ausstellung 29: die Dauer über der Grenze');
+  assert.equal(minderjaehrig, '2025-06-01', 'bei Ausstellung 15: die Dauer unter der Grenze aus dem Modul');
+  assert.equal(tagVor18, '2025-06-01', 'einen Tag vor dem 18. Geburtstag gilt noch die Dauer unter der Grenze');
+});
 
-  assert.equal(ueber24, '2030-03-02', 'zehn Jahre ab 2020-03-02');
-  assert.equal(unter24, '2030-06-01', 'sechs Jahre ab 2024-06-01 — dieselbe Regel, andere Dauer');
+test('[Gültigkeit·Altersstufe·Rot-Beweis] eine andere Grenze im Modul ändert das Ergebnis', () => {
+  /* Hinge die Altersstufe noch an einer Zahl im Kern, bliebe das Ergebnis gleich. */
+  const V = frischMitPass();
+  V.rechtsraumFristUeberlagerungSetzen({ felder: { [KENNUNG]: { gueltigkeitVorschlag:
+    Object.assign({}, ALTERSSTUFE_PRUEF, { altersgrenzeJahre: 30, monateUnterGrenze: 12 }) } } });
+  const nachher = V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil');
+  V.rechtsraumFristUeberlagerungSetzen(null);
+  assert.equal(nachher, '2021-03-02', 'bei Ausstellung 29 und Grenze 30: zwölf Monate aus dem Modul');
+});
+
+test('[Gültigkeit·Altersstufe·ROT] eine halbe oder unsinnige Altersstufe wird verworfen, der eingebaute Stand bleibt', () => {
+  const V = frischMitPass();
+  const eingebaut = V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil');
+  const faelle = [
+    { altersgrenzeJahre: 18, monateUnterGrenze: undefined },
+    { altersgrenzeJahre: undefined, monateUnterGrenze: 60 },
+    { altersgrenzeJahre: 0, monateUnterGrenze: 60 },
+    { altersgrenzeJahre: 17.5, monateUnterGrenze: 60 },
+    { altersgrenzeJahre: '18', monateUnterGrenze: 60 },
+    { altersgrenzeJahre: 18, monateUnterGrenze: 0 },
+    { altersgrenzeJahre: 18, monateUnterGrenze: 99999 },
+  ];
+  for (const f of faelle) {
+    const roh = Object.assign({}, ALTERSSTUFE_PRUEF, f);
+    for (const k of Object.keys(f)) if (f[k] === undefined) delete roh[k];
+    V.rechtsraumFristUeberlagerungSetzen({ felder: { [KENNUNG]: { gueltigkeitVorschlag: roh } } });
+    assert.equal(V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil'), eingebaut,
+      'die Altersstufe ' + JSON.stringify(f) + ' hat gegriffen');
+  }
+  V.rechtsraumFristUeberlagerungSetzen(null);
+  assert.equal(V.feldGueltigkeitVorschlagPruefen(Object.assign({}, ALTERSSTUFE_PRUEF, { monateUnterGrenze: undefined })).verworfen,
+    '(altersstufe)', 'das Verworfene wird benannt');
+});
+
+test('[Gültigkeit·Altersstufe·ROT] ohne Geburtsdatum gibt es bei einer Altersstufe keinen Vorschlag', () => {
+  /* Die längere Dauer anzunehmen, hieße zu raten — und für eine Person unter der Grenze zu
+     lang. Leer ist die richtige Antwort. */
+  const V = frischMitPass();
+  const d = V.getData();
+  d.sektoren.identity = Object.assign({}, d.sektoren.identity, { birthDate: '' });
+  V.setData(d);
+  assert.equal(V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil'), '');
 });

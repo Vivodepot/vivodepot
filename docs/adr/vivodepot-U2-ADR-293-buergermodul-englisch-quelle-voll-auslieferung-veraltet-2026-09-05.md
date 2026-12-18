@@ -71,7 +71,7 @@ UI-Pfad ruft ihn bereits (Zeile 39256); die Probe musste ihn nachbauen. Nachgetr
 
 ## Befund 2: die ausgelieferte Datei war unabhängig davon veraltet
 
-Gemessen mit `tools/textsatz-en-begriffe-pruefen.js` gegen den lebenden Kern (bb62a59b, v557):
+Gemessen mit `textsatz-en-begriffe-pruefen` (intern) gegen den lebenden Kern (bb62a59b, v557):
 **3186 deutsche Kennungen, 3186 englische (drei Quelldateien), 3186 gemeinsam — 0 fehlend, 0
 erfunden.** Die Quelle war vollständig.
 

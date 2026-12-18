@@ -60,7 +60,7 @@ const ZUWACHS = Object.freeze([
      wirksam ab 01.10.2026: das Zentrale Vorsorgeregister nimmt ab dann nicht nur den Hinweis,
      sondern den TEXT selbst. Drei Unterfelder an `vorsorge_instrumente`, vor dem Einfrieren
      ergänzt, weil ein Bereichsmodul danach nur noch den GANZEN Bereich tauschen könnte
-     (U2-ADR-348) — s. tests/zvr-abschrift-felder.test.js. */
+     (U2-ADR-348) — s. zvr-abschrift-felder (intern). */
   { bereich: 'vorsorge', sektion: 'meine-vorsorge', feld: 'vorsorge_instrumente', unterfeld: 'zvr_abschrift', art: 'feld', adr: 'U2-ADR-410' },
   { bereich: 'vorsorge', sektion: 'meine-vorsorge', feld: 'vorsorge_instrumente', unterfeld: 'zvr_abschrift_datum', art: 'feld', adr: 'U2-ADR-410' },
   { bereich: 'vorsorge', sektion: 'meine-vorsorge', feld: 'vorsorge_instrumente', unterfeld: 'zvr_abschrift_stelle', art: 'feld', adr: 'U2-ADR-410' },
@@ -87,14 +87,30 @@ const ZUWACHS = Object.freeze([
   { bereich: 'identitaet', sektion: 'civil-status-certificates', feld: 'marriageCertificateStorage', unterfeld: null, art: 'feld', adr: 'U2-ADR-439' },
   { bereich: 'identitaet', sektion: 'civil-status-certificates', feld: 'familyRegisterBookStorage', unterfeld: null, art: 'feld', adr: 'U2-ADR-439' },
   // Verständigung und Unterstützung (27.09.2026, Produktentscheidung): eigene Gruppe, fünf Felder
-  // (tests/k3-verstaendigung-notfallkarte.test.js).
+  // (k3-verstaendigung-notfallkarte (intern)).
   { bereich: 'vorsorge', sektion: 'communication-support', feld: 'communicationLanguage', unterfeld: null, art: 'feld', adr: 'U2-ADR-438' },
   { bereich: 'vorsorge', sektion: 'communication-support', feld: 'communicationSupport', unterfeld: null, art: 'feld', adr: 'U2-ADR-438' },
   { bereich: 'vorsorge', sektion: 'communication-support', feld: 'supportPerson', unterfeld: null, art: 'feld', adr: 'U2-ADR-438' },
   { bereich: 'vorsorge', sektion: 'communication-support', feld: 'whatHelpsMe', unterfeld: null, art: 'feld', adr: 'U2-ADR-438' },
   { bereich: 'vorsorge', sektion: 'communication-support', feld: 'doNotInform', unterfeld: null, art: 'feld', adr: 'U2-ADR-438' },
+  // Vorausplanung für den Notfall (15.12.2026): eigene Gruppe in Vorsorge & Recht (U2-ADR-534).
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpConversationDate', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpConversationFacilitator', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpInvolvedPersons', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpTreatmentGoal', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpResuscitation', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpHospitalAdmission', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpIntensiveCare', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpInvasiveVentilation', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpFurtherOrders', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpPhysician', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpPhysicianIdentifier', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpPhysicianSignedOn', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpPersonSignedOn', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpNextReview', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
+  { bereich: 'vorsorge', sektion: 'emergency-care-plan', feld: 'ecpStorageLocation', unterfeld: null, art: 'feld', adr: 'U2-ADR-534' },
   // NFD-Lücken (29.09.2026, v835): Schwangerschaft und Weglaufgefährdung nach dem Notfalldatensatz der gematik
-  // (tests/nfd-luecken.test.js).
+  // (nfd-luecken (intern)).
   { bereich: 'gesundheit', sektion: 'notfall-aerzte', feld: 'pregnancy', unterfeld: null, art: 'feld', adr: 'U2-ADR-455' },
   { bereich: 'gesundheit', sektion: 'notfall-aerzte', feld: 'pregnancyEstimatedDueDate', unterfeld: null, art: 'feld', adr: 'U2-ADR-455' },
   { bereich: 'gesundheit', sektion: 'notfall-aerzte', feld: 'wanderingRisk', unterfeld: null, art: 'feld', adr: 'U2-ADR-455' },
@@ -146,7 +162,7 @@ const ZUWACHS = Object.freeze([
   { bereich: 'advanceCare', sektion: 'meine-vorsorge', feld: 'provisionInstruments', unterfeld: 'storageCity', art: 'feld', adr: 'U2-ADR-471' },
   { bereich: 'advanceCare', sektion: 'meine-vorsorge', feld: 'provisionInstruments', unterfeld: 'attachedDocument', art: 'feld', adr: 'U2-ADR-013' },
   // U2-ADR-518 — Forschungsentscheidungen als Liste in Gesundheit, Datenspende nach dem Tod an der Patientenverfügung
-  // (tests/forschungsentscheidungen-und-datenspende-tod.test.js).
+  // (forschungsentscheidungen-und-datenspende-tod (intern)).
   { bereich: 'health', sektion: 'notfall-aerzte', feld: 'researchDecisions', unterfeld: null, art: 'feld', adr: 'U2-ADR-518' },
   ...['kind', 'institution', 'declaredOn', 'scope', 'validUntil', 'storedUntil', 'withdrawalRoute', 'status'].map((unterfeld) =>
     ({ bereich: 'health', sektion: 'notfall-aerzte', feld: 'researchDecisions', unterfeld, art: 'feld', adr: 'U2-ADR-518' })),
@@ -175,6 +191,12 @@ const ZUWACHS = Object.freeze([
   { bereich: 'pets', sektion: 'pets', feld: 'pets', unterfeld: 'chipNumber', art: 'feld', adr: 'U2-ADR-479' },
   { bereich: 'pets', sektion: 'pets', feld: 'pets', unterfeld: null, art: 'zeile', adr: 'U2-ADR-479' },
   { bereich: 'advanceCare', sektion: 'meine-vorsorge', feld: 'provisionInstruments', unterfeld: 'organDonationDecisionPerson', art: 'feld', adr: 'U2-ADR-440' },   // Organspende, Entscheidung übertragen (§ 2 Abs. 2 S. 1, § 4 Abs. 3 TPG)
+  // Schema 111 (07.12.2026) — Impfungen als Liste nach dem Muster Skalar zu Liste: die drei Unterfelder der Liste.
+  ...['vaccine', 'date', 'doseNumber'].map((unterfeld) =>
+    ({ bereich: 'health', sektion: 'notfall-aerzte', feld: 'vaccinations', unterfeld, art: 'feld', adr: 'U2-ADR-104' })),
+  // Schema 113 (14.12.2026) — Impfpass: Erkrankung, Charge, Hersteller und wer geimpft hat als weitere Unterfelder der Impfliste.
+  ...['targetDisease', 'lotNumber', 'manufacturer', 'performer'].map((unterfeld) =>
+    ({ bereich: 'health', sektion: 'notfall-aerzte', feld: 'vaccinations', unterfeld, art: 'feld', adr: 'U2-ADR-104' })),
 ]);
 
 // Sicht 1 — der eingefrorene BEREICHSBESTAND: benannte Feld-Stellen, nie Array-Positionen.

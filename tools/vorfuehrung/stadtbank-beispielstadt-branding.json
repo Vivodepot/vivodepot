@@ -6,6 +6,8 @@
   "domain": "stadtbank-beispielstadt.example.org",
   "kontakt": "beratung@stadtbank-beispielstadt.example.org",
   "aktualisierungen": "https://stadtbank-beispielstadt.example.org/app",
+  "ablageBetreiberin": "Stadtbank Beispielstadt AG",
+  "ablageHost": "ablage.stadtbank-beispielstadt.example.org",
   "farbePrimaer": "#1B3A5C",
   "farbeSekundaer": "#8A9BB0",
   "schriftart": "Inter",

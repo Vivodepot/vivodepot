@@ -159,7 +159,11 @@ const NUR_CHIFFRAT = [
 // (notfallIpsBundle) und die vCard 4.0 der Notfallkontakte. Dieselbe Feld-Grenze wie die Karte: das IPS trägt allein die Zeilen von
 // notfallKernModell (Schalter der Person, Vorgabe, Rücknahme), die vCard allein die Kontakte, die der offene QR schon zeigt. Kein Geheimnis,
 // kein Schlüssel; lokal erzeugt, geht nie automatisch hinaus. Probe: tests/notfall-ausgabe-drei-wege.test.js und die Probe zur benannten Person der Organspende.
-const ERLAUBTE_KLARTEXT_ANZAHL = 33;
+// 33 → 34 am 18.12.2026 (Plan aus einem Format-Modul): `flowPlanAusFormatModulAusgeben` — das PDF des Plans, je Seite das XML des
+// Moduls als Anhang und als Code. Dieselbe Feld-Grenze wie das PDF eines Bereichs: die Vorlage liest allein bereichAusgabe (ohne Kennung,
+// eine sensible Angabe nur mit Freigabe), gerufen innerhalb von mitVereinbarung, danach die Nachfrage. Kein Geheimnis, kein Schlüssel.
+// Probe: tests/plan-ausgabe-blatt.test.js [Plan·PDF].
+const ERLAUBTE_KLARTEXT_ANZAHL = 34;
 
 test('[Klausel] Bindung an ' + ADR + ' über das Fundament', () => {
   bindungPruefen(ADR, HERKUNFT, PRUEFUNGEN, __filename);

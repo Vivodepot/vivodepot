@@ -25,6 +25,15 @@ test('[E2E-Artefakt·Ordner·rein] gleich, nur Service-Worker-Schalter, abweiche
   assert.equal(W.urteil(t, t.replace(W.SW_FALSCH, W.SW_WAHR).replace('</html>', '</html >'), gleich), 'abweichend');
 });
 
+test('[E2E-Artefakt·Zutatenliste] übernommen wird nur der Inhalt der Region, ein Byte daneben bleibt eine Abweichung', () => {
+  const B = '/* AB_WERK_ZUTATENLISTE:BEGIN */', E = '/* AB_WERK_ZUTATENLISTE:END */';
+  const test = 'a' + B + 'null' + E + 'z';
+  const ordner = 'a' + B + '{"geruest":1}' + E + 'z';
+  assert.equal(W.zutatenlisteUebernehmen(test, ordner), ordner);
+  assert.notEqual(W.zutatenlisteUebernehmen(test, 'b' + B + '{"geruest":1}' + E + 'z'), 'b' + B + '{"geruest":1}' + E + 'z');
+  assert.equal(W.zutatenlisteUebernehmen('ohne Region', ordner), 'ohne Region');
+});
+
 test('[E2E-Artefakt·Ordner] ein Ordner wie ausgeliefert weicht vom Test-Artefakt nur im Service-Worker-Schalter ab', () => {
   const ordner = W.ordnerWieAusgeliefertBauen('privat-de');
   try {

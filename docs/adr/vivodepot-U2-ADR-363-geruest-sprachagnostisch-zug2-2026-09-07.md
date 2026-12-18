@@ -209,7 +209,7 @@ Wächter wie Fund 2.
 `_TEXTSATZ_ZURUECK`-Zweig setzt ein Listenelement auf `null`, in der Annahme, der Füll-Zweig
 besetze es gleich danach neu — eine Annahme, die nur galt, solange `textLesen()` bei fehlender
 Übersetzung zurückfiel. Ohne ihn blieb ein vom aktiven Modul nicht getragenes Element bei `null`
-hängen (gefunden über `tests/textsatz-dokumentmodule-u2-adr-333.test.js`). Behoben mit demselben
+hängen (gefunden über `textsatz-dokumentmodule-u2-adr-333` (intern)). Behoben mit demselben
 Existenz-Wächter und Kennung-Rückfall.
 
 **Fund 5 — 21 dokumentierte Invarianten wären beim Leeren von `_STRINGS_EINGEBAUT` verlorengegangen.**

@@ -21,7 +21,8 @@ const ausB64u = (s) => JSON.parse(Buffer.from(s.replace(/-/g, '+').replace(/_/g,
 const umschreiben = (payloadB64, aendern) => { const u = ausB64u(payloadB64); aendern(u); return b64u(Buffer.from(JSON.stringify(u))); };
 
 async function kernPayload(pw) {
-  const { V } = ladeKern();
+  // Echter PBKDF2-Wert: [QR-AAD·Rot] leitet den Schlüssel selbst mit Node-WebCrypto ab und muss dieselbe Zahl treffen.
+  const { V } = ladeKern({ echteIterationen: true });
   await V.depotAnlegen(KERN_PW);
   V.akteurSelbstErklaeren('Testerin');
   V.sektorFeldSetzen('identity', 'givenName', 'Anna');
@@ -116,7 +117,7 @@ test('[QR-AAD] die Lese-App sagt bei fremder Fassung, dass sie den Code nicht ö
 });
 
 test('[QR-AAD] ein NFD-Passwort öffnet einen mit NFC erzeugten Code', async () => {
-  const nfc = 'Prüfwort-Grüße'.normalize('NFC');
+  const nfc = 'Prüfwort-Grüße-2026'.normalize('NFC');
   const nfd = nfc.normalize('NFD');
   assert.notEqual(nfc, nfd, 'Vorbedingung: die zwei Formen sind verschiedene Zeichenfolgen');
   const { payloadB64 } = await kernPayload(nfc);

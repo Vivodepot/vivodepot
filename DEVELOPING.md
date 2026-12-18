@@ -2,7 +2,7 @@
 
 This guide is for someone who does not know the project yet and wants to build, test and run
 Vivodepot from source. Users who only want to use the application start with
-[`QUICKSTART_en.md`](QUICKSTART_en.md).
+[`QUICKSTART.md`](QUICKSTART.md).
 
 ## Prerequisites
 

@@ -83,12 +83,13 @@ test('[Einmalig·Erkennung] „ja“ nur für holen.php?t=<48 hex> und manifest.
   assert.equal(typeof V.shlEinmaligZusage, 'function', 'die Erkennung fehlt');
   assert.deepEqual(erkennungVerstoesse(V), []);
 });
-test('[Einmalig·Erkennung] der Vergleichswert ist MARKEN_ADRESSEN.shlAblage, kein Literal in der Erkennung', () => {
+test('[Einmalig·Erkennung] der Vergleichswert ist die Adresse shlAblage der Marke, kein Literal in der Erkennung', () => {
   const t = fs.readFileSync(path.join(WURZEL, KERN_DATEI), 'utf8');
   const a = t.indexOf('function shlEinmaligZusage(');
   assert.ok(a > 0, 'shlEinmaligZusage steht im Kern');
   const rumpf = t.slice(a, t.indexOf('\n}\n', a));
-  assert.match(rumpf, /MARKEN_ADRESSEN\.shlAblage/);
+  assert.match(rumpf, /_shlAblageAdresse\(\)/);
+  assert.match(t, /\nfunction _shlAblageAdresse\(\) \{ return _markeAdresse\('shlAblage'\); \}\n/, 'der Leser liest die Adresse shlAblage der Marke');
   assert.doesNotMatch(rumpf, /share\.vivodepot\.de/, 'kein Host-Literal');
   assert.match(rumpf, /shlAblageUrlPruefen\(/, 'erst die Prüfung der Adresse, dann die Erkennung');
 });

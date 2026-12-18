@@ -13,7 +13,8 @@
        ruft pwGrundFehler — kein Setz-Weg an der Schranke vorbei; die fünf bekannten Setz-Wege
        stehen namentlich fest, ein neuer fällt als Abweichung auf;
    (3) das Öffnen: ein Depot mit 8-Zeichen-Passwort lädt in einer frischen Kern-Instanz.
-   Empfänger-Passwörter (Datei, QR, Fach) haben ihre eigene Untergrenze, EMPFAENGER_PW_MIN.
+   Empfänger-Passwörter (Datei, QR, Fach) haben ihre eigene Untergrenze, EMPFAENGER_PW_MIN, und seit 14.12.2026 die Stufe „stark“
+   (pwWeitergabeFehler, tests/passwort-weitergabe-stark.test.js).
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -126,12 +127,17 @@ test('[PW-12·Fach] ein Fach-Passwort unter 12 Zeichen wird beim Einrichten abge
   await V.empfaengerkreisSetzen({ name: 'Anja', bausteine: [] });
   const k = V.empfaengerkreiseListe()[0];
   await assert.rejects(() => V.empfaengerkreisFachEinrichten(k, 'elf-zeichen'), /mindestens 12 Zeichen/);
-  await V.empfaengerkreisFachEinrichten(k, 'zwoelf-zeich');
-  assert.equal(V.empfaengerkreisHatFach(V.empfaengerkreiseListe()[0]), true, '12 Zeichen → Fach eingerichtet');
+  // Seit 14.12.2026 (K-05) gilt beim Fach zusätzlich „stark“: 12 Zeichen allein reichen nicht mehr (tests/passwort-weitergabe-stark.test.js).
+  await assert.rejects(() => V.empfaengerkreisFachEinrichten(k, 'zwoelf-zeich'), /zu schwach/);
+  await V.empfaengerkreisFachEinrichten(k, 'Zwoelf-Zeich-2026');
+  assert.equal(V.empfaengerkreisHatFach(V.empfaengerkreiseListe()[0]), true, 'stark → Fach eingerichtet');
 });
 
 test('[PW-12·Fach·Öffnen] ein Fach mit 8-Zeichen-Passwort aus einer früheren Fassung öffnet weiter', async () => {
-  const alt = kernKopieLaden(KERN.replace('const PW_MIN_EIGEN = 12;', 'const PW_MIN_EIGEN = 8;')).V;
+  // Die frühere Fassung: Untergrenze 8 und noch ohne die Stufe „stark“ für Weitergaben (vor dem 14.12.2026).
+  const alt = kernKopieLaden(KERN.replace('const PW_MIN_EIGEN = 12;', 'const PW_MIN_EIGEN = 8;')
+    .replace("  if (pw.length < EMPFAENGER_PW_MIN) return 'kurz';\n", '')
+    .replace("return passwortStaerke(pw).stufe === 'stark' ? null : 'schwach';", 'return null;')).V;
   await alt.depotAnlegen('anker-passwort-fach-alt');
   await alt.empfaengerkreisSetzen({ name: 'Anja', bausteine: ['notfall'] });
   await alt.empfaengerkreisFachEinrichten(alt.empfaengerkreiseListe()[0], FACH_ALT);

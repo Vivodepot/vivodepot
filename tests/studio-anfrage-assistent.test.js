@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 const { ladeKern } = require('./load-kern.js');
 
 const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
@@ -62,7 +63,7 @@ function stelleMit(V, beispiel) {
 }
 for (const id of ['termin', 'mitglied', 'schule', 'kontakt']) {
   test('[Anfrage-Assistent · Vertrag ' + id + '] das Beispiel besteht pruefeAnfrage, und die App nimmt die Anfrage an', () => {
-    const { V } = ladeGenerator();
+    const { V } = ladeGenerator(FX);
     const state = stelleMit(V, id);
     const p = V.pruefeAnfrage(state);
     assert.deepEqual(nativ(p.blocker), []);
@@ -78,7 +79,7 @@ for (const id of ['termin', 'mitglied', 'schule', 'kontakt']) {
 
 /* ── (3) Jede Angabe ihr Zweck ──────────────────────────────────────────── */
 test('[Anfrage-Assistent · Zweck] eine Angabe ohne Zweck hält Schritt 2 an und wird beim Namen genannt', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   stelleMit(V, 'termin');
   V.anfrageAssistentHinzu('telefon');
   const l = nativ(V.anfrageAssistentLuecken(2));
@@ -88,7 +89,7 @@ test('[Anfrage-Assistent · Zweck] eine Angabe ohne Zweck hält Schritt 2 an und
   assert.ok(V.pruefeAnfrage(nativ(V.anfrageAssistentState())).blocker.length >= 1, 'auch der Vertrag hält sie an');
 });
 test('[Anfrage-Assistent · Zweck] kein Beispiel nimmt den Gesamtzweck als Zweck einer Angabe', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   for (const id of Object.keys(V.ANF_AS_BEISPIELE)) {
     const state = stelleMit(V, id);
     for (const f of state.anfrage.felder) assert.notEqual(f.zweck, state.anfrage.zweck, id + ': ' + f.kennung);
@@ -107,7 +108,7 @@ test('[Anfrage-Assistent · Hauptweg] „Anfrage an Personen“ ist die erste Ka
 
 /* ── (5) Sektorstreuung ─────────────────────────────────────────────────── */
 test('[Anfrage-Assistent · Sektor] kein Beispiel ist Gesundheit', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   // Die Wortlaute stehen im Studio-Textsatz; geprüft werden beide Sprachen an Stelle der Kennungen.
   const text = JSON.stringify(nativ(V.ANF_AS_BEISPIELE)).replace(/studio:[A-Za-z0-9_.]+/g, (k) => studioText(k, 'de') + ' ' + studioText(k, 'en'));
   assert.ok(/Termin/.test(text), 'die Texte der Beispiele werden gelesen');
@@ -116,7 +117,7 @@ test('[Anfrage-Assistent · Sektor] kein Beispiel ist Gesundheit', () => {
 
 /* ── (6) W2: Einmalpasswort und Brief (09.10.2026) ─────────────────────────── */
 test('[Anfrage-Assistent · Passwort] 16 Zeichen aus 32, in Vierergruppen, gleichverteilt über byte & 31', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   assert.equal(V.EINMALPASSWORT_ZEICHEN.length, 32);
   assert.equal(new Set(V.EINMALPASSWORT_ZEICHEN).size, 32);
   assert.doesNotMatch(V.EINMALPASSWORT_ZEICHEN, /[IO01]/, 'keine verwechselbaren Zeichen');
@@ -159,7 +160,7 @@ test('[Anfrage-Assistent · Passwort · Rot-Beweis] Math.random und eine Modulo-
   assert.match(rumpf, /i % 4/, 'Kontrolle: die Gruppierung mit Modulo steht im Rumpf und bleibt ohne Fund');
 });
 test('[Anfrage-Assistent · Passwort] das Passwort steht nie im Link, in der Datei oder im Brief; nur auf dem eigenen Zettel', async () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   const state = stelleMit(V, 'termin');
   const umschlag = V.anfrageUmschlag(state);   // derselbe Weg wie anfrageAssistentErzeugen: unsigniert, ohne Signierer
   const link = V.anfrageAlsLink(umschlag);

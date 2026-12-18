@@ -4,6 +4,8 @@
    ─────────────────────────────────────────────────────────────────
    Bis heute ging eine eingetragene Impfung im IPS-Export verloren: fhirIpsBundle las das Feld nicht. Jetzt steht sie als
    EIN Immunization aus dem ganzen Freitext in der Sektion sectionImmunizations von Composition-uv-ips.
+   Seit Schema 111 (07.12.2026) ist das Feld eine Liste (vaccine, date, doseNumber): je Zeile ein Immunization, nach der Tabelle
+   zuordnung.ressourcen im IPS-Modul; der frühere Freitext ist Zeile 1. Ohne Datum bleibt der Vermerk dataAbsentReason „unknown".
 
    PFLICHT NACH PROFIL. Gelesen aus hl7.fhir.uv.ips#2.0.0 (StructureDefinition-Immunization-uv-ips.json, differential) und dem
    R4-Basisprofil Immunization: status 1..1, vaccineCode 1..1, patient 1..1 mit patient.reference 1..1, occurrence[x] 1..1 und
@@ -25,6 +27,7 @@ const PROFIL = 'http://hl7.org/fhir/uv/ips/StructureDefinition/Immunization-uv-i
 // Die Überschrift der Sektion ist ein fester Satz des Begleittexts je Exportsprache; sie wird über dieselbe Kennung gelesen wie im Kern.
 const SPRACHEN = ladeKern({ zusatzBindungen: ['AB_WERK_IPS_BEGLEITTEXT'] }).V.__zusatz.AB_WERK_IPS_BEGLEITTEXT.sprachen;
 const TEXT = 'Tetanus, Diphtherie, Masern (Impfpass im Schrank)';
+const ZEILEN = [{ vaccine: TEXT }];
 
 // Regeln aus dem Profil (s. Kopf). Jede Regel gibt null oder den Verstoß zurück.
 const REGELN = [
@@ -44,12 +47,13 @@ function verstoesse(r) {
   return REGELN.map(([name, f]) => { const v = f(r); return v ? name + ': ' + v : null; }).filter(Boolean);
 }
 
-async function export_(V, { text = TEXT, sensibel = true, sprache } = {}) {
+async function export_(V, { text = ZEILEN, sensibel = true, sprache } = {}) {
   await V.depotAnlegen('pw');
   V.akteurSelbstErklaeren('T');
   V.sektorFeldSetzen('identity', 'givenName', 'Maria');
   V.sektorFeldSetzen('identity', 'familyName', 'Mustermann');
-  if (text) V.sektorFeldSetzen('health', 'vaccinations', text);
+  // Seit Schema 111 ist das Feld eine Liste: geschrieben wird je Zeile über den Listen-Weg (U2-ADR-104), nie über den Skalar-Setter.
+  for (const z of (text || [])) V.listenEintragHinzufuegen('health', 'vaccinations', z);
   const bundle = V.fhirIpsBundle(JETZT, { sensibel, sprache });
   const res = bundle.entry.map((e) => e.resource);
   const komposition = res.find((r) => r.resourceType === 'Composition');
@@ -63,7 +67,7 @@ test('[IPS·Impfungen] die Impfung steht als EIN Immunization in der Sektion 113
   const { sektion, imm, voll } = await export_(V);
   assert.ok(sektion, 'Sektion 11369-6 fehlt');
   assert.equal(sektion.code.coding[0].system, 'http://loinc.org');
-  assert.equal(imm.length, 1, 'ein Eintrag aus dem ganzen Text, nicht gesplittet');
+  assert.equal(imm.length, 1, 'ein Eintrag je Zeile; der Text der Zeile wird nicht gesplittet');
   assert.deepEqual(sektion.entry.map((e) => voll(e.reference)), imm, 'die Sektion verweist auf genau dieses Immunization');
   assert.equal(imm[0].vaccineCode.text, TEXT, 'der Freitext bleibt unverändert');
   assert.deepEqual(verstoesse(imm[0]), []);
@@ -72,7 +76,7 @@ test('[IPS·Impfungen] die Impfung steht als EIN Immunization in der Sektion 113
 
 test('[IPS·Impfungen·leer] ohne Eintrag keine Sektion und kein Immunization', async () => {
   const { V } = ladeKern();
-  const { sektion, imm } = await export_(V, { text: '' });
+  const { sektion, imm } = await export_(V, { text: [] });
   assert.equal(sektion, undefined);
   assert.equal(imm.length, 0);
 });
@@ -96,7 +100,7 @@ test('[IPS·Impfungen·Sprache] der Sektionstext steht in der Exportsprache', as
 
 test('[IPS·Impfungen·Rot-Beweis] ohne den Vermerk zum Datum verletzt das Immunization die Regel occurrence[x]', async () => {
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const zeile = "    _occurrenceDateTime: _datenAbwesend(),     // Pflichtelement, Wert unbekannt — nicht geraten\n";
+  const zeile = "if (u && u.fehlt && u.schreiben) { if (u.konzept) _ipsPfadSetzen(r, u.schreiben, _datenAbwesend()); else r['_' + u.schreiben] = _datenAbwesend(); }";
   assert.equal(kern.split(zeile).length, 2, 'Vorbedingung: der Vermerk steht genau einmal im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ips-impf-'));
   try {
@@ -126,7 +130,7 @@ function herkunftFunde(bundle, quelle) {
 async function eingelesen(V) {
   await V.depotAnlegen('pw');
   V.akteurSelbstErklaeren('T');
-  V.sektorFeldSetzen('health', 'vaccinations', TEXT, { eingabeArt: 'import', quelle: 'Praxis Beispielweg' });
+  for (const z of ZEILEN) V.listenEintragHinzufuegen('health', 'vaccinations', z, { eingabeArt: 'import', quelle: 'Praxis Beispielweg' });
   return JSON.parse(JSON.stringify(V.fhirIpsBundle(JETZT, { sensibel: true })));
 }
 
@@ -137,12 +141,12 @@ test('[IPS·Impfungen·Herkunft] eine eingelesene Impfung trägt die Stelle als 
 
 test('[IPS·Impfungen·Herkunft·Rot-Beweis] ohne die feldId fällt die eingelesene Impfung auf die Person zurück', async () => {
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const stelle = "  }, fImpfung)] : [];";
-  assert.equal(kern.split(stelle).length, 2, 'Vorbedingung: die feldId steht genau einmal');
+  const stelle = "dazu(t, lege(r, t.feld));";
+  assert.equal(kern.split(stelle).length, 3, 'Vorbedingung: die feldId steht an den zwei Ausgabestellen der Tabelle');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ips-impf-herk-'));
   try {
     const datei = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(datei, kern.replace(stelle, '  })] : [];'));
+    fs.writeFileSync(datei, kern.split(stelle).join('dazu(t, lege(r));'));
     const { V } = ladeKern({ htmlPfad: datei, backen: true });
     assert.notDeepEqual(herkunftFunde(await eingelesen(V), 'Praxis Beispielweg'), []);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

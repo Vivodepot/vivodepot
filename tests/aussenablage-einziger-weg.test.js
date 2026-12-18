@@ -32,6 +32,7 @@ const POSITIV = Object.freeze([
   { datei: 'pod/solid-oidc.js', funktion: 'tokenAnfrage', grund: 'Anmeldung: Token-Anfrage (OAuth 2.0, PKCE); der Körper sind Code, Verifier und Client-Kennung.' },
   { datei: 'pod/solid-oidc.js', funktion: 'podFetch', grund: 'Transport: setzt Token und DPoP-Beweis; Methode und Körper kommen von aussenablage.schreiben über `senden`.' },
   { datei: 'share/empfangen.js', funktion: 'jweHolen', grund: 'Abruf nach SMART Health Links: der POST holt eine Freigabe ab und legt nichts ab; der Körper sind recipient und passcode, die das Protokoll verlangt.' },
+  { datei: 'share/austausch/bruecke.js', funktion: 'netzAbruf', grund: 'An eine Stelle senden: übermittelt genau ein von der Person bestätigtes Dokument an die gewählte, signiert eingelassene Stelle; keine Ablage bei einem Dritten nach U2-ADR-520 (Grenze im Nachtrag zu U2-ADR-512); nur gleicheHerkunft/adressePruefen, nur ERLAUBTE_METHODEN GET und POST.' },
 ]);
 
 const MUSTER = [
@@ -87,11 +88,17 @@ function zerlegen(name, text) {
   }
   return aus;
 }
+/* Auch Unterordner (share/austausch/, 29.11.2026): eine Datei in einem neuen Unterordner ist sofort erfasst. */
 function lesen() {
   const aus = {};
-  for (const o of ORDNER) {
-    for (const n of fs.readdirSync(path.join(WURZEL, o))) Object.assign(aus, zerlegen(o + '/' + n, fs.readFileSync(path.join(WURZEL, o, n), 'utf8')));
-  }
+  const ordnerLesen = (rel) => {
+    for (const e of fs.readdirSync(path.join(WURZEL, rel), { withFileTypes: true })) {
+      const name = rel + '/' + e.name;
+      if (e.isDirectory()) ordnerLesen(name);
+      else if (e.isFile()) Object.assign(aus, zerlegen(name, fs.readFileSync(path.join(WURZEL, name), 'utf8')));
+    }
+  };
+  for (const o of ORDNER) ordnerLesen(o);
   return aus;
 }
 const ohne = (dateien, name) => Object.fromEntries(Object.entries(dateien).filter(([k]) => k !== name));
@@ -99,7 +106,7 @@ const ohne = (dateien, name) => Object.fromEntries(Object.entries(dateien).filte
 test('[Außenablage·ein Weg] außerhalb von aussenablage.js und der Brücke schreibt nichts mit Körper nach außen; POSITIV ist aktuell', () => {
   const alle = lesen();
   assert.ok(alle[DER_WEG], 'der Schreibweg fehlt');
-  assert.ok(alle['pod/bruecke.js'] && alle['share/empfangen.js'], 'Positivkontrolle: das Verzeichnis wird gelesen');
+  assert.ok(alle['pod/bruecke.js'] && alle['share/empfangen.js'] && alle['share/austausch/bruecke.js'], 'Positivkontrolle: das Verzeichnis wird gelesen, auch ein Unterordner');
   const { befunde, gefunden } = urteil(ohne(alle, 'pod/bruecke.js'));
   assert.deepEqual(befunde, []);
   assert.deepEqual(POSITIV.filter((e) => !gefunden.has(e)).map((e) => e.datei + '#' + e.funktion), [], 'Eintrag ohne Fundstelle: streichen');

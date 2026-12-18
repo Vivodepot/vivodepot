@@ -8,8 +8,8 @@
    ZWEI LÄUFE, EIN ADAPTER:
      · In der Suite: die ERFUNDENE Leistung S99000001 (tests/fixtures/fim-schema/S99000001-antrag.xsd und
        -format-modul.json). Sie hält den Weg Kern → Datei → KoSIT, ohne dass FIM-Inhalt im Repo steht.
-     · Echt: VD_FIM_XSD (das gepinnte XSD der Leistung) und VD_FIM_MODUL (das Modul), beide außerhalb des Repos,
-       solange die FITKO der Nutzung der Inhalte nicht zugestimmt hat (U2-ADR-456, U2-ADR-465).
+     · Echt: VD_FIM_XSD (das gepinnte XSD der Leistung) und VD_FIM_MODUL (das Modul), beide außerhalb des Repos
+       (gepinnte Dateien der echten Leistung; Nutzung frei nach U2-ADR-465, Nachtrag 08.11.2026).
    Das Modul gilt hier als von der Ladeprüfung nachgeprüft (das Ergebnis wird gesetzt wie in den Proben, nie über ein Feld
    des Moduls) — die Signaturbedingung selbst hält tests/u2-adr-465-format-bereiche-fest-namensraum.test.js. Geprüft wird hier, ob
    die geschriebene Datei das Schema erfüllt.

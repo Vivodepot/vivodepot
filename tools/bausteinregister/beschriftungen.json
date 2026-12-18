@@ -48,6 +48,9 @@
       "zweck": { "de": "Die Schriftgrößen von bis zu fünf Rollen der Oberfläche.", "en": "The type sizes of up to five interface roles." } },
     { "typ": "lokalesModell", "schema": "lokales-modell-modul", "status": "bereitgestellt",
       "label": { "de": "Verweis auf ein lokales KI-Modell", "en": "Reference to a local AI model" },
-      "zweck": { "de": "Kennung, Anzeigename und Prüfsumme eines KI-Modells auf dem Gerät der Person; ohne Modelldatei und ohne Adresse.", "en": "Identifier, display name and checksum of an AI model on the person's device; without the model file and without an address." } }
+      "zweck": { "de": "Kennung, Anzeigename und Prüfsumme eines KI-Modells auf dem Gerät der Person; ohne Modelldatei und ohne Adresse.", "en": "Identifier, display name and checksum of an AI model on the person's device; without the model file and without an address." } },
+    { "typ": "gegenstelle", "schema": "gegenstelle-modul", "status": "bereitgestellt",
+      "label": { "de": "Gegenstelle", "en": "Receiving system" },
+      "zweck": { "de": "Adresse, Anmeldung und Transport einer Stelle, an die die Person ein FHIR-Dokument sendet; ohne Zugangsdaten und ohne Schlüssel.", "en": "Address, sign-in and transport of a system to which the person sends a FHIR document; without credentials and without a key." } }
   ]
 }

@@ -17,7 +17,7 @@ test('[Ortshinweis·Rundlauf] der Ortshinweis überlebt Einhängen, Neuversiegel
   mutter.akteurSelbstErklaeren('Hedwig Brandt');
   mutter.getData().angehoerigen_passwort_ort = ORT;
   await mutter.empfaengerkreisSetzen({ name: 'Tante Renate', bausteine: ['notfall'] });
-  await mutter.empfaengerkreisFachEinrichten(mutter.empfaengerkreiseListe()[0], 'tante-renate-pw');
+  await mutter.empfaengerkreisFachEinrichten(mutter.empfaengerkreiseListe()[0], 'Tante-Renate-Pw-2026');
   const datei = await mutter.depotSerialisieren();
   assert.equal(datei.angehoerigenOrt, ORT, 'Vorbedingung: die Depot-Datei der Mutter trägt den Ortshinweis');
 

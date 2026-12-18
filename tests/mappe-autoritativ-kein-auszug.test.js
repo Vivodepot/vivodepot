@@ -97,6 +97,9 @@ const LESER_GEMESSEN = Object.freeze({
   dokumenteVerwaisteAufnehmen: 'übernimmt das Flag einer Datei ohne Datensatz an den neuen Dokument-Datensatz, gibt nichts heraus',
   // 01.12.2026 (Dokument hinzufügen, D1): liest `.sensibel` nur an der Eingabe der Person (Häkchen im Blatt) und schreibt es an
   // den neuen Mappe-Eintrag und den Dokument-Datensatz; einen Mappe-Eintrag liest es nicht, einen Ausgabeweg filtert es nicht.
+  // 13.12.2026 (Wagen IPS 111, Einzelwort der Abstimmung): liest `.sensibel` an autoritativen, IG-geprüften Einträgen und lässt ein
+  // sensibles Original ohne Opt-in aus der IPS weg; strenger als der Altbestand (sensibel:false geht wie bisher).
+  _ipsErgebnisseAusOriginalen: 'nimmt ein sensibles Original nur mit Opt-in in die IPS, engt ein, gibt nichts zusätzlich heraus',
   dokumentHinzufuegenSpeichern: 'schreibt das Flag aus der Eingabe der Person an den neuen Eintrag, liest selbst keinen Mappe-Eintrag (scheitert der Datensatz, übergibt es an dokumenteVerwaisteAufnehmen, oben gemessen), gibt nichts heraus',
 });
 function kommentareLeeren(src) {

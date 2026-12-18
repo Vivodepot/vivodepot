@@ -110,4 +110,4 @@ werden nicht umgebaut.
   Die Ablage geschieht mit „Vorsorge & Recht“ vorgewählt und als sensibel vorgeschlagen.
 - **Weitergabe:** `verweisZieleNachziehen` zieht auch Verweise in Listenzeilen nach. Eine sensible Datei geht nur mit dem weiten Baustein (VD-SEC-029).
   Für das neue Feld braucht es dafür keinen eigenen Code.
-- **Beleg:** `tests/instrument-anhang.test.js`, Befund UX-INSTRUMENT-ANHANG.
+- **Beleg:** `instrument-anhang` (intern), Befund UX-INSTRUMENT-ANHANG.

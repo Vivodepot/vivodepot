@@ -6,7 +6,7 @@
        Katalog-Ordnung geschieht nur auf „Nach Themen ordnen“.
    (2) Es gibt eine Arbeitsfläche mit einer Bausteinliste (Katalog-Bausteine, „+“, Ziehen); ein Baustein steht höchstens einmal.
    (3) Jede Karte trägt ihr Menü dauerhaft (Nach oben, Nach unten, Entfernen, Bearbeiten); das Bearbeitungsblatt öffnet nicht
-       mehr beim Antippen der Karte. Ziehen mit dem Finger: zeigerZiehenBinden (Browserprobe tests/e2e/studio-ziehen-ablegen.spec.js).
+       mehr beim Antippen der Karte. Ziehen mit dem Finger: zeigerZiehenBinden (Browserprobe des Ziehens mit dem Finger).
    (4) Wörter: Kennung/Code-Wert/IT-Fachleute fort aus den genannten Stellen.
    Jede Prüfung mit Rot-Beweis (Marke „Rot-Beweis“) an einer verschlechterten Fassung (ladeGenerator({ html })).
    ═════════════════════════════════════════════════════════════════════════════════════════════════════════════ */

@@ -51,6 +51,7 @@ const ENTSCHEIDUNG = {
   'health.pregnancyEstimatedDueDate': [KEIN_FALL, 'errechneter Entbindungstermin (U2-ADR-455) — ein erwartetes Ereignis, keine Gültigkeit und kein Anfang'],
   'health.researchDecisions/validUntil': [ENDE, 'Einwilligung gilt bis — ein Ende (U2-ADR-518; die Marke `laeuftAb` kommt in einem eigenen Schritt)'],
   'health.researchDecisions/declaredOn': [KEIN_FALL, 'Datum der Erklärung (U2-ADR-518) — ein Ereignis, kein Gültigkeitsbeginn'],
+  'health.vaccinations/date': [KEIN_FALL, 'Impfdatum — ein Ereignis, das einmal stattfand (FHIR Immunization.occurrence), kein Gültigkeitsbeginn; s. identity.birthDate'],
   'education.employmentContractFixedTerm': [ENDE, 'befristet bis — ein Ende'],
   'socialInsurance.careLevelTimeLimitedUntil': [ENDE, 'befristet bis — ein Ende'],
   'socialInsurance.severeDisabilityCards/validUntil': [ENDE, 'Ausweis gültig bis — ein Ende'],
@@ -100,6 +101,12 @@ const ENTSCHEIDUNG = {
   'advanceCare.provisionInstruments/nextCourtReviewDateIfKnown': [KEIN_FALL, '„Nächster gerichtlicher Überprüfungstermin" — ein Termin, der Sorte `frist` näher als einer Gültigkeit'],
   'administration.ongoingAdministrativeCases/deadline': [ENDE, 'ein Ende ohne Marke — s. gefuehrt_bis'],
   'emergencyPreparedness.firstAidKitLastChecked': [KEIN_FALL, '„zuletzt geprüft" — ein Ereignis in der Vergangenheit'],
+  // Vorausplanung für den Notfall (U2-ADR-534, 15.12.2026): drei Ereignisdaten und ein Termin; die Planung gilt, bis sie
+  // ersetzt oder widerrufen wird, keines der Daten ist ein Gültigkeitsbeginn oder -ende.
+  'advanceCare.ecpConversationDate': [KEIN_FALL, '„Datum des Gesprächs" — ein Ereignisdatum'],
+  'advanceCare.ecpPhysicianSignedOn': [KEIN_FALL, '„Datum der ärztlichen Gegenzeichnung" — ein Ereignisdatum, kein Gültigkeitsbeginn'],
+  'advanceCare.ecpPersonSignedOn': [KEIN_FALL, '„Datum Ihrer Unterschrift" — ein Ereignisdatum, kein Gültigkeitsbeginn'],
+  'advanceCare.ecpNextReview': [KEIN_FALL, '„Nächste Überprüfung" — ein Termin, der Sorte `frist` näher als einer Gültigkeit (wie nextCourtReviewDateIfKnown)'],
 };
 
 /* Die gepflanzten Proben — gegen den Sucher, nicht gegen den Bestand. */

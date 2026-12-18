@@ -1,5 +1,5 @@
 'use strict';
-/* Auswertung einer Durchklick-Aufnahme (tools/produkt-durchklick-messen.js), ohne Browser — damit die Suite sie
+/* Auswertung einer Durchklick-Aufnahme (produkt-durchklick-messen (intern)), ohne Browser — damit die Suite sie
    prüfen kann, ohne Playwright zu laden (tests/schicht-1-ohne-lieferkette.test.js). */
 /* Häufige deutsche Wörter, die in einem englischen Bürgertext nicht vorkommen. Bewusst OHNE Wörter, die es
    auch im Englischen gibt (name, person, block, kind, die, war, will, also) — sie erzeugten beim ersten

@@ -349,7 +349,9 @@ test('[K9] Zug 3 Parität: der REGULÄRE Weg kann denselben signierten Inhalt er
   // (living-will) über den regulären State-Weg (baueSubmissionSigniert) nachgebaut und
   // der INHALTS-Hash (dieselbe Kanonisierung, die die Bürger-App zur Inhaltsbindung nutzt)
   // verglichen — nicht nur „es entsteht irgendein templateJws".
-  const inhalte = JSON.parse(fs.readFileSync(path.join(REPO, 'docs', 'template-generator', 'basistemplate-inhalte.json'), 'utf8'));
+  // Über den Weg der Anwendung: öffentlich tritt das erfundene Gegenstück ein (tools/lib/vorlage-aufloesen.js, Liste 1 vom 14.12.2026).
+  const inhalte = JSON.parse(fs.readFileSync(require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(REPO,
+    path.join(REPO, 'docs', 'template-generator', 'basistemplate-inhalte.json')), 'utf8')); // zuschnitt-privat: öffentlich das erfundene Gegenstück
   const pv = inhalte.find((x) => x.id === 'patientenverfuegung');
   assert.ok(pv, 'Positivkontrolle: living-will steht in basistemplate-inhalte.json');
 
@@ -1127,7 +1129,8 @@ test('[FM-02] ein unbekanntes Feld wird verworfen, ein bekanntes bleibt in der Z
     zuordnung: [{ feld: 'givenName', ziel: 'a' }, { feld: 'gibt-es-nicht', ziel: 'b' }] } };
   const p = V.pruefeFormat(state);
   assert.equal(p.blocker.length, 0);
-  assert.deepEqual(rein(p.geprueft.zuordnung), [{ feld: 'givenName', ziel: 'a', alsListe: false }]);
+  // Seit 11.12.2026 prüft das Studio mit der Prüfung des Kerns (Region FORMAT-MODUL-PRUEFER): die angenommene Zuordnung steht im Kanal.
+  assert.deepEqual(rein(p.geprueft.kanal.zuordnung), [{ feld: 'givenName', ziel: 'a', alsListe: false }]);
   assert.equal(p.warnungen.length, 1);
   assert.match(p.warnungen[0], /gibt-es-nicht/);
 });

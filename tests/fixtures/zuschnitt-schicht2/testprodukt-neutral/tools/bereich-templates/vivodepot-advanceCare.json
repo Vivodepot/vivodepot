@@ -104,6 +104,17 @@
               "feldId": "provisionInstruments"
             }
           ]
+        },
+        {
+          "typ": "emergency-care-plan",
+          "name": "Testtext 10",
+          "empfRhythmusMonate": null,
+          "felder": [
+            {
+              "sektorId": "advanceCare",
+              "feldId": "ecpInvolvedPersons"
+            }
+          ]
         }
       ],
       "sektionen": [
@@ -1504,6 +1515,145 @@
         {
           "id": "erbschein-vorbereitung",
           "felder": []
+        },
+        {
+          "id": "emergency-care-plan",
+          "felder": [
+            {
+              "id": "ecpConversationDate",
+              "typ": "datum"
+            },
+            {
+              "id": "ecpConversationFacilitator",
+              "typ": "ref",
+              "entitaet": "person",
+              "rolle": "Testtext 11",
+              "verweisZweck": "pflege",
+              "ereignisAchse": {
+                "ausgenommen": "Testtext 12"
+              }
+            },
+            {
+              "id": "ecpInvolvedPersons",
+              "typ": "refMehrfach",
+              "entitaet": "person",
+              "ereignisAchse": {
+                "ereignisse": [
+                  "familienstand",
+                  "tod"
+                ],
+                "dokumentTyp": "emergency-care-plan"
+              }
+            },
+            {
+              "id": "ecpTreatmentGoal",
+              "sensibel": true,
+              "typ": "textarea"
+            },
+            {
+              "id": "ecpResuscitation",
+              "sensibel": true,
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "ja"
+                },
+                {
+                  "wert": "nein"
+                },
+                {
+                  "wert": "eingeschraenkt"
+                }
+              ]
+            },
+            {
+              "id": "ecpHospitalAdmission",
+              "sensibel": true,
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "ja"
+                },
+                {
+                  "wert": "nein"
+                },
+                {
+                  "wert": "eingeschraenkt"
+                }
+              ]
+            },
+            {
+              "id": "ecpIntensiveCare",
+              "sensibel": true,
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "ja"
+                },
+                {
+                  "wert": "nein"
+                },
+                {
+                  "wert": "eingeschraenkt"
+                }
+              ]
+            },
+            {
+              "id": "ecpInvasiveVentilation",
+              "sensibel": true,
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "ja"
+                },
+                {
+                  "wert": "nein"
+                },
+                {
+                  "wert": "eingeschraenkt"
+                }
+              ]
+            },
+            {
+              "id": "ecpFurtherOrders",
+              "sensibel": true,
+              "typ": "textarea"
+            },
+            {
+              "id": "ecpPhysician",
+              "typ": "ref",
+              "entitaet": "person",
+              "rolle": "arzt",
+              "verweisZweck": "aerztlich",
+              "ereignisAchse": {
+                "ausgenommen": "Testtext 13"
+              }
+            },
+            {
+              "id": "ecpPhysicianIdentifier",
+              "kennung": "gegenzeichnung",
+              "vorbefuellen": false,
+              "sensibel": true,
+              "typ": "text"
+            },
+            {
+              "id": "ecpPhysicianSignedOn",
+              "typ": "datum"
+            },
+            {
+              "id": "ecpPersonSignedOn",
+              "typ": "datum"
+            },
+            {
+              "id": "ecpNextReview",
+              "typ": "datum"
+            },
+            {
+              "id": "ecpStorageLocation",
+              "sensibel": true,
+              "typ": "text"
+            }
+          ]
         },
         {
           "id": "care-preferences",

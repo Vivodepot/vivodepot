@@ -505,10 +505,10 @@ Vivodepot is a personal depot that brings everything important in a life togethe
 health – encrypted and kept by people themselves. The documents are stored encrypted with the person themselves, and they decide
 what goes where.
 
-And what it does not stand for:
+What applies:
 
 - The app sends no data from your depot to any server.
-- Free · no account · open core.
+- Free · one encrypted file · open core.
 - We do not sell data.
 - No tracking cookies, no analytics tools and no advertising technologies.
 - Vivodepot is a tool. We broker no insurance, no financial products and no advice.

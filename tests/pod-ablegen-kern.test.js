@@ -141,7 +141,7 @@ test('[Pod·Kern·Rot-Beweis] ohne Herkunftsprüfung nähme der Kern eine Antwor
   try {
     const kopie = path.join(dir, 'vivodepot.html');
     fs.writeFileSync(kopie, roh.replace(stelle, 'if (!e) return;'));
-    const { V } = ladeKern({ htmlPfad: kopie });
+    const { V } = ladeKern({ htmlPfad: kopie, backen: true });
     const a = aufbau(V);
     const p = V.podAblegen('link', 'eyJ.x.y', a.o);
     a.senden(a.fremd, 'https://boese.example', { typ: 'vd-pod-bereit', fassung: 1 });
@@ -167,7 +167,7 @@ test('[Pod·Kern·Vorschau] in der Vorschau und der Vorführung öffnet sich kei
   try {
     const kopie = path.join(dir, 'vivodepot.html');
     fs.writeFileSync(kopie, roh.replace(stelle, ''));
-    const { V: W } = ladeKern({ htmlPfad: kopie });
+    const { V: W } = ladeKern({ htmlPfad: kopie, backen: true });
     W.setData({ _vorschau: true, _vorfuehrung: true });
     const b = aufbau(W);
     W.podAblegen('eigen', 'VIVODEPOT…', b.o).catch(() => {});

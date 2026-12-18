@@ -93,14 +93,55 @@ function commitHash(repo = REPO) {
   return basis ? basis + ' (Basis Kanon)' : '(Arbeitsstand, ohne Hash)';
 }
 
-function versionsBelegeAusFunktion(fn) {
-  if (typeof fn !== 'function') return [];
-  const src = fn.toString();
-  const belege = new Set();
+/* Belege in einem Quelltext: VERSION:-Zeilen, FHIR-Profil-URLs, vct, resourceType. Eine Profil-URL wird mit ihrer Fassung
+   gelesen, wenn sie eine trägt (`…/StructureDefinition/X|1.0.0`). */
+function _belegeImText(src, belege) {
   for (const m of src.matchAll(/VERSION:([\d.]+)/g)) belege.add('VERSION:' + m[1]);
   for (const m of src.matchAll(/https?:\/\/[\w.-]+\/fhir\/[^\s'"]*StructureDefinition\/[\w-]+/g)) belege.add(m[0]);
   for (const m of src.matchAll(/vct:\s*['"]([^'"]+)['"]/g)) belege.add('vct:' + m[1]);
   for (const m of src.matchAll(/resourceType:\s*['"]([^'"]+)['"]/g)) belege.add('resourceType:' + m[1]);
+}
+
+/* 18.12.2026: Die Belege eines Erzeugers stehen nicht immer in seinem eigenen Körper. Mit `kontext` ({ V, html }) liest der
+   Detektor darum zusätzlich in den Funktionen, die der Erzeuger direkt aufruft (eine Ebene, z. B. kbvPkaExportBundles →
+   kbvPkaVollmacht), und im eigenen Körper
+   · die Inhalte der Terminologie-Module, die eine dieser Funktionen über `IPS_BEGRIFFE.<schlüssel>` liest (die KBV-Profile
+     samt Fassung stehen im Modul, nicht im Kern), mit jeder dort genannten Profil-URL, auch ohne `/fhir/` im Pfad,
+   · den Bezugsdatensatz und den Bezugsstand einer Ausgabe (`bezugsdatensatz: '…'`, `bezugsstand: KONSTANTE`; die Konstante
+     wird im Kern aufgelöst).
+   Die allgemeinen Muster (VERSION:, Profil-URL mit `/fhir/`, vct, resourceType) gelten wie bisher nur für den eigenen Körper.
+   Ohne `kontext` bleibt es beim eigenen Körper wie bisher. Probe: tests/faktenbasis-erzeugen.test.js [Versions-Belege·Module]. */
+function versionsBelegeAusFunktion(fn, kontext) {
+  if (typeof fn !== 'function') return [];
+  const belege = new Set();
+  const quellen = [fn.toString()];
+  const V = kontext && kontext.V;
+  if (V) {
+    const gesehen = new Set();
+    for (const m of quellen[0].matchAll(/(?<![\w.])([A-Za-z_]\w*)\s*\(/g)) {
+      const name = m[1];
+      if (gesehen.has(name) || typeof V[name] !== 'function' || V[name] === fn) continue;
+      gesehen.add(name);
+      quellen.push(V[name].toString());
+    }
+  }
+  _belegeImText(quellen[0], belege);   // die allgemeinen Muster nur im eigenen Körper: was eine Hilfsfunktion sonst noch kennt, steht nicht sicher in der Ausgabe
+  for (const src of quellen) {
+    for (const m of src.matchAll(/bezugsdatensatz:\s*['"]([^'"]+)['"]/g)) belege.add('bezugsdatensatz:' + m[1]);
+    if (kontext && typeof kontext.html === 'string') {
+      for (const m of src.matchAll(/bezugsstand:\s*([A-Z][A-Z0-9_]+)/g)) {
+        const k = kontext.html.match(new RegExp('const ' + m[1] + '\\s*=\\s*["\']([^"\']+)["\']'));
+        if (k) belege.add('bezugsstand:' + k[1]);
+      }
+    }
+    if (V && V.IPS_BEGRIFFE) {
+      for (const m of src.matchAll(/IPS_BEGRIFFE\.([A-Za-z_]\w*)/g)) {
+        const modul = V.IPS_BEGRIFFE[m[1]];
+        if (!modul) continue;
+        for (const u of JSON.stringify(modul).matchAll(/https?:\/\/[\w.-]+\/(?:[^\s'"|]*\/)?StructureDefinition\/[\w-]+(?:\|[\d.]+)?/g)) belege.add(u[0]);
+      }
+    }
+  }
   return [...belege];
 }
 
@@ -150,7 +191,7 @@ function importWegBeschreiben(def) {
   return importErzeugerName(def.parse);
 }
 
-function formatEintrag(V, def, istImport) {
+function formatEintrag(V, def, istImport, kontext) {
   const erzeuger = istImport ? importWegBeschreiben(def) : erzeugerName(def.baue);
   const fn = istImport ? (def.parse || null) : (V[erzeuger] || null);
   return {
@@ -163,7 +204,7 @@ function formatEintrag(V, def, istImport) {
     nurExport: !!def.nurExport,
     nurImport: !!def.nurImport,
     ohneAuswahl: !!def.ohneAuswahl,
-    versionsBelege: versionsBelegeAusFunktion(fn),
+    versionsBelege: versionsBelegeAusFunktion(fn, istImport ? undefined : kontext),
   };
 }
 
@@ -384,7 +425,7 @@ function erzeugeFaktenbasis({ mitSuite = false } = {}) {
   const { V } = ladeKern();
   const htmlText = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
 
-  const exportFormate = V.EXPORT_FORMATE.map((d) => formatEintrag(V, d, false));
+  const exportFormate = V.EXPORT_FORMATE.map((d) => formatEintrag(V, d, false, { V, html: htmlText }));
   const importFormate = V.IMPORT_FORMATE.map((d) => formatEintrag(V, d, true));
 
   const sektoren = Object.values(V.SEKTOR_BY_ID || {});

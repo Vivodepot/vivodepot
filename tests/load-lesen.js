@@ -116,6 +116,8 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   } catch (_) { /* nicht pruefbar: nicht ausgeliefert */ }
 }
 ;globalThis.__LESEN__ = {
+  // Feld-Umzüge (18.12.2026): die Tabelle und das Anwenden, für die Datenverlust-Probe je gebautem Produkt.
+  FELD_UMZUEGE, _feldUmzuegeAnwenden,
   // VdCrypto-Surface (Script 1)
   VdCrypto, deriveDepotKeyV2, deriveMasterBits, importMasterHkdfKey,
   bytesToBase64, base64ToBytes, _AAD_DEPOT_V2, CRYPTO_VERSION_AKTUELL, PBKDF2_ITERATIONS,
@@ -177,6 +179,9 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   // PDF-Anhang-Leser, zeichengleich mit dem Kern (tests/pdf-anhaenge-lesen.test.js)
   pdfAnhaengeLesen: (typeof pdfAnhaengeLesen !== 'undefined' ? pdfAnhaengeLesen : undefined),
   PDF_ANHANG_MAX_BYTES: (typeof PDF_ANHANG_MAX_BYTES !== 'undefined' ? PDF_ANHANG_MAX_BYTES : undefined),
+  // Signierstelle unter v3 (12.12.2026, tests/signierstelle-v3.test.js)
+  _signierstelleVermerkPruefen: (typeof _signierstelleVermerkPruefen !== 'undefined' ? _signierstelleVermerkPruefen : undefined),
+  _cidSchluesselLesen: (typeof _cidSchluesselLesen !== 'undefined' ? _cidSchluesselLesen : undefined),
   antwortAnzeigeModell, antwortAngabeHerkunft, antwortHerkunftAbweichung, antwortHerkunftZeileHTML, qrTeileZusammensetzen,
   renderAntwortOeffnen, renderAntwort, antwortWeitergeben, anlassAnzeigeModell, renderAnlass,
   antwortZieldateiModell: (typeof antwortZieldateiModell !== 'undefined' ? antwortZieldateiModell : undefined),   // W2, Zieldatei der Antwort
@@ -314,6 +319,10 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   vorSpracheAktiv, sprachUmschalterHTML, setVorSprache: (k) => { _vorSprache = k; },
   // Sprachmodule vor dem Entschlüsseln aus dem Vor-Depot-Bündel (30.10.2026)
   vorDepotTextsatzPruefenLesen, _vorDepotBuendelLesen,
+  // Die geöffnete Datei wieder ausgeben (U2-ADR-535; tests/lese-app-druck.test.js)
+  vorDepotAusgabePruefenLesen, leseAusgabeModulPruefen, leseAusgabeWege, geoeffneteDateiSetzen, ausgabeMoeglich,
+  geoeffneteDateiAusgeben, ausgabePdfModell, ausgabeQrModell, ausgabeKnoepfeHTML, _ausgabeDateiname, entladen,
+  get _geoeffneteDatei() { return _geoeffneteDatei; },
   // Die Zeile eines Medikaments (U2-ADR-524, Nachtrag 30.11.; tests/lese-app-dosis.test.js)
   chipAusgabeZeile, chipListenTrenner,
   get _VOR_DEPOT_TEXTSATZ_LESEN() { return _VOR_DEPOT_TEXTSATZ_LESEN; },
@@ -373,9 +382,32 @@ function _situationenSaat() {
   return JSON.parse(_situationenSaatGemerkt);
 }
 
+/* Feld-Umzüge (16.12.2026, Kern ohne Inhalte): die Tabelle steht nicht mehr in der Lese-App, sondern im Modul des Rezepts; der
+   Produktbau setzt sie in den Platz AB_WERK_FELD_UMZUEGE (tools/lib/produkt-text-erzeugen.js, leseTextErzeugen). Wie ladeKern das
+   Standard-Produkt bäckt, setzt ladeLesen beim Standard-Pfad die Umzugsmodule des Produkts ein (Vorgabe privat-de, `opts.produkt`
+   oder VD_TEST_PRODUKT); nur diesen einen Platz, alles andere bleibt wie die Datei. `opts.html`/LESEN_HTML_PATH meinen genau den Text.
+   Ebenso seit 18.12.2026 die bekannten Bereiche (Platz AB_WERK_BEREICHE_BEKANNT, ein Modul je Produkt): die Lese-App-Quelle trägt sie nicht
+   mehr, der Bau setzt sie aus dem Rezept ein. */
+function _feldUmzuegeEinsetzen(html, produkt) {
+  const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
+  const { AB_WERK_REGIONEN, _regionNutzlastSetzen } = require('../tools/lib/produkt-text-erzeugen.js');
+  const p = PRODUKTE.find((x) => x.slug === produkt);
+  if (!p) throw new Error('ladeLesen: unbekanntes Produkt ' + produkt);
+  const module = modulDateienFuer(p).map((d) => JSON.parse(fs.readFileSync(d, 'utf8')));
+  for (const [modulTyp, liste] of [['feldUmzuege', true], ['bereicheBekannt', false]]) {
+    const region = AB_WERK_REGIONEN.find((r) => r.modulTyp === modulTyp);
+    if (!region || html.indexOf(region.begin) < 0) continue;
+    const treffer = module.filter((m) => m && m.modulTyp === modulTyp);
+    if (!liste && !treffer.length) continue;
+    html = _regionNutzlastSetzen(html, region, liste ? treffer : treffer[0], 'vivodepot-lesen.html');
+  }
+  return html;
+}
+
 function ladeLesen(opts) {
   opts = opts || {};
-  const html = opts.html || fs.readFileSync(LESEN_PATH, 'utf8');
+  let html = opts.html || fs.readFileSync(LESEN_PATH, 'utf8');
+  if (!opts.html && !process.env.LESEN_HTML_PATH && !opts.ohneUmzuege) html = _feldUmzuegeEinsetzen(html, opts.produkt || process.env.VD_TEST_PRODUKT || 'privat-de');
   const { script1, script2 } = extrahiereScripts(html);
 
   const documentStub = makeDocument();
@@ -383,9 +415,12 @@ function ladeLesen(opts) {
   // wie im echten Browser dieselbe Sache) — nötig, damit ein Test einen QR-Fragment-Hash setzen
   // kann, bevor `_empfaengerQrHashLesen()`/`boot()` laufen (Krisenvorsorge-Auftrag, Zug 3c).
   const locationStub = { href: '', hash: '', pathname: '', search: '' };
-  const windowStub = { crypto: webcrypto, addEventListener: () => {}, location: locationStub };
+  // PBKDF2-Hülle wie in load-kern.js (Abschalten: ladeLesen({ echteIterationen: true }) oder VD_PBKDF2_ECHT=1). Die Lese-App liest damit
+  // Dateien, die ein gehüllter Kern im selben Prozess geschrieben hat; fremde Dateien laufen mit dem echten Wert.
+  const leseCrypto = require('./lib/pbkdf2-testabsenkung.js').kernCrypto(opts);
+  const windowStub = { crypto: leseCrypto, addEventListener: () => {}, location: locationStub };
   const sandbox = {
-    crypto: webcrypto,
+    crypto: leseCrypto,
     TextEncoder, TextDecoder,
     btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
     atob: (b) => Buffer.from(b, 'base64').toString('binary'),
@@ -429,6 +464,7 @@ function ladeLesen(opts) {
 }
 
 module.exports = {
+  _feldUmzuegeEinsetzen,
   ladeLesen, extrahiereScripts, kryptoBlock, sha256,
   LESEN_PATH, BLOCK_HASH_ERWARTET, webcrypto,
 };

@@ -145,12 +145,41 @@ test('[Versions-Belege] keine Marker im Code → leere Liste, nicht erfunden', (
   assert.deepEqual(versionsBelegeAusFunktion(fn), []);
 });
 
+/* 18.12.2026: Die KBV-Profile der Patientenkurzakte stehen samt Fassung im Terminologie-Modul (IPS_BEGRIFFE.kbvPka), den
+   Bezugsstand des FIM-Baukastens trägt eine Konstante. Der Detektor las nur den Körper des Erzeugers und meldete für kbv-pka und
+   fim-json „kein Versions-/Profil-Marker“. */
+test('[Versions-Belege·Module] kbv-pka trägt die KBV-Profile mit Fassung, fim-json Bezugsdatensatz und Bezugsstand', () => {
+  const f = erzeugeFaktenbasis();
+  const belege = (id) => (f.exportFormate.find((d) => d.id === id) || {}).versionsBelege || [];
+  assert.ok(belege('kbv-pka').some((b) => /^https:\/\/fhir\.kbv\.de\/StructureDefinition\/KBV_PR_MIO_[\w-]+\|\d+\.\d+\.\d+$/.test(b)),
+    'KBV-Profil mit Fassung: ' + JSON.stringify(belege('kbv-pka')));
+  for (const id of ['fim-json', 'xoev-verwaltung']) {
+    assert.ok(belege(id).includes('bezugsdatensatz:fim-baukasten'), id + ': ' + JSON.stringify(belege(id)));
+    assert.ok(belege(id).some((b) => /^bezugsstand:\d{4}-\d{2}-\d{2}$/.test(b)), id + ': ' + JSON.stringify(belege(id)));
+  }
+});
+
+test('[Versions-Belege·Module·Rot-Beweis] ohne Kontext liest der Detektor nur den eigenen Körper und fände beides nicht', () => {
+  const { V } = ladeKern();
+  const html = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const ohne = (name) => versionsBelegeAusFunktion(V[name]);
+  const mit = (name) => versionsBelegeAusFunktion(V[name], { V, html });
+  assert.ok(!ohne('kbvPkaExportBundles').some((b) => b.includes('fhir.kbv.de')), 'der alte Weg sah das Modul nicht');
+  assert.ok(mit('kbvPkaExportBundles').some((b) => b.includes('fhir.kbv.de')), 'mit Kontext steht das KBV-Profil da');
+  assert.ok(!ohne('fimVerwaltung').some((b) => b.startsWith('bezugsstand:')), 'der alte Weg sah die Konstante nicht');
+  assert.ok(mit('fimVerwaltung').some((b) => b.startsWith('bezugsstand:')), 'mit Kontext steht der Bezugsstand da');
+  // Eine Hilfsfunktion trägt ihre allgemeinen Muster nicht in den Erzeuger hinein: erfunden wird nichts.
+  const helfer = () => 'VERSION:9.9';
+  const erzeuger = () => helfer();
+  assert.deepEqual(versionsBelegeAusFunktion(erzeuger, { V: { helfer } }), []);
+});
+
 test('[Positivkontrolle] echter Lauf gegen den echten Kern: keine unlesbaren ADR-Titel, mindestens 130 ADR-Einträge, 12 Export- und 25 Import-Formate', () => {
   const f = erzeugeFaktenbasis();
   assert.ok(f.adrZahl > 130, `zu wenige ADR-Einträge erkannt: ${f.adrZahl}`);
   assert.ok(!f.adr.some((a) => a.titel.startsWith('(kein Titel')), 'unlesbare ADR-Titel im echten Lauf');
   // 11 -> 10 (U2-ADR-508, 18.09.2026): der offene JSON-Vollexport ist aus EXPORT_FORMATE entfernt.
-  assert.equal(f.exportFormateZahl, 12);   // 11 -> 12 (05.10.2026: kbv-pka, U2-ADR-471); 10 -> 11 (01.10.2026, v863: isik, U2-ADR-468)
+  assert.equal(f.exportFormateZahl, 13);   // 12 -> 13 (05.12.2026: fhir-messwerte, U2-ADR-530); 11 -> 12 (05.10.2026: kbv-pka, U2-ADR-471); 10 -> 11 (01.10.2026, v863: isik, U2-ADR-468)
   assert.equal(f.importFormateZahl, 29);   // 25 → 29 (30.11.2026, Stapel 2: vivodepot-antwort-eigen, vivodepot-widerruf-eigen, vivodepot-vereinbarung-bedingung, vivodepot-gespraechsblatt-eigen — die eigenen Antworten, Widerrufe, Vereinbarungen und Gesprächsblätter lesen zurück); 22 → 25 (30.11.2026: vivodepot-datensatz und xpersonenstand-sterbefall aus d88a, fhir-questionnaire-response aus 0e65, Leser-Kette); 20 → 22 (30.11.2026: isik und kbv-pka auch als Import, Inventur 3a); 18 → 20 (13.11.2026: XPersonenstand Geburtsurkunde, eigene und eines Kindes); 17 → 18 (30.09.2026, v836: openbadges-3-extern, U2-ADR-445)
 });
 
@@ -170,7 +199,9 @@ test('[Negativprobe / Rotmachbarkeit] --check schlägt an, wenn eine echte Kern-
   // U2-ADR-508 (18.09.2026): 11 -> 10 Exportwege (der offene JSON-Vollexport ist entfernt).
   // 02.10.2026 (v863, U2-ADR-468): 10 -> 11 Exportwege (isik, ISiK Stufe 6).
   // 05.10.2026 (U2-ADR-471): 11 -> 12 Exportwege (kbv-pka, KBV-Patientenkurzakte).
-  const verfaelscht = bisherig.replace('## Export-Formate (12)', '## Export-Formate (13)');
+  // 07.12.2026 (U2-ADR-530): die Zahl kommt aus der Datei, nicht aus der Probe. Die Datei ist ein Erzeugnis des Zugkopfs; ein Wagen mit
+  // einem neuen Exportweg (fhir-messwerte) und der Kopf, der sie neu schreibt, tragen verschiedene Zahlen. Verstellt wird um eins.
+  const verfaelscht = bisherig.replace(/## Export-Formate \((\d+)\)/, (_, n) => '## Export-Formate (' + (Number(n) + 1) + ')');
   assert.notEqual(verfaelscht, bisherig, 'Fixture griff nicht — Text nicht gefunden');
   const f = erzeugeFaktenbasis();
   const neu = formatiereMarkdown(f);

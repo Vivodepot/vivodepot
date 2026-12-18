@@ -6,7 +6,7 @@
 **Bezug:** U2-ADR-250 (Assistenten andockbar, das strukturelle Vorbild) ·
 `tests/wizards-modul-andockbar.test.js` (wörtliches Vorbild) ·
 `tests/ereignis-achse-modul-andockbar.test.js` (Rot-Beweis dieses ADRs) ·
-`tests/e2e/ereignis-achse-geburt-browser-beweis.spec.js` (Browser-Beweis, Auflage 3)
+`ereignis-achse-geburt-browser-beweis` (intern) (Browser-Beweis, Auflage 3)
 
 ---
 
@@ -70,7 +70,7 @@ keinem der vier Aufrufer ausgewertet, gemessen). Ein angedockter Eintrag trägt 
 sehen, den Du gefunden hast. Beweise es im Browser, Ende zu Ende: eine Bürgerin trägt eine
 Geburt ein, die Ereignis-Achse greift — vorher wie nachher."
 
-**Umgesetzt in `tests/e2e/ereignis-achse-geburt-browser-beweis.spec.js`:** echter Klickweg
+**Umgesetzt in `ereignis-achse-geburt-browser-beweis` (intern):** echter Klickweg
 (Assistent `gebwiz`, wörtlich derselbe Weg wie `gebwiz-kind-abnahme.spec.js`, Zug 4,
 11.08.2026) bis zum echten Abschluss. Vorbedingung (ein Testament-Vorsorge-Instrument mit
 befülltem `testament_bedachte`) über denselben direkten Datenweg gesetzt, den auch andere
@@ -112,8 +112,26 @@ Sprachpflicht-Abwesenheit), Anmeldung (wirkt, Kollision, Entfernen-und-Rückkehr
 Eigener Wächter (Paket 0) nachgezogen: `PAKET0_BEKANNTE_ADDITIVE_SCHLUESSEL` trägt
 `ereignisAchseModule` (Schema 78).
 
-Vollsuite `npm test` plus `tests/e2e/ereignis-achse-geburt-browser-beweis.spec.js`: s.
+Vollsuite `npm test` plus `ereignis-achse-geburt-browser-beweis` (intern): s.
 Commit-Text für den gemessenen Stand.
+
+---
+
+## 7 · Nachtrag 16.12.2026 — das Feld erklärt seine Ereignis-Achse im Template
+
+Abschnitt 3 hat `instrumentTyp` nicht übernommen, weil es dafür keinen allgemeinen Vertrag gab. Dieser Nachtrag ist der
+Vertrag. Ein Personen-Feld im Template trägt `ereignisAchse` mit genau einem von beiden:
+
+- `ausgenommen`: ein Grund als Kennung, nicht leer.
+- `ereignisse`: Arten aus `EREIGNIS_ARTEN`. Ein flaches Feld nennt dazu `dokumentTyp`, den Typ des einen
+  Dokument-Datensatzes, der den Anlass trägt (ein Datensatz je Typ, wie die Patientenverfügung). Ein Listen-Unterfeld
+  markiert seine Zeile und trägt keinen `dokumentTyp`.
+
+Eine ungültige Erklärung zählt wie keine, und der Wächter meldet das Feld. Die Erklärung wirkt beim Ereignis wie ein
+Eintrag in der Registry: Das Feld erklärt nur, worauf es reagiert. Ausgelöst wird weiter nur durch Familienstand, Tod,
+Betreuung und Geburt. Der Kern nennt dafür keinen Feldnamen.
+
+Probe: `tests/ereignis-achse-zug1.test.js` „[Ereignis·Template-Erklärung]“ und „[Ereignis·Template-Wirkung]“.
 
 ---
 

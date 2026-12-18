@@ -32,7 +32,7 @@
     },
     {
       "id": "fim-baukasten-xdatenfelder",
-      "name": "FIM-Baukasten Datenfelder (XDatenfelder 3)",
+      "name": "FIM-Baukasten Datenfelder (XDatenfelder, Fassung je Baustein wie im Portal)",
       "version": "Abruf 2026-09-28",
       "herausgeber": "FITKO (Föderale IT-Kooperation)",
       "quelle": {
@@ -41,7 +41,7 @@
       },
       "lizenz": {
         "status": "geprueft",
-        "text": "Die FITKO hat am 04.11.2026 telefonisch Auskunft gegeben: Die Inhalte des FIM-Portals darf jeder nutzen. Die Inhaberin hat am 08.11.2026 entschieden, danach zu verfahren (U2-ADR-456 und U2-ADR-465, je Nachtrag 08.11.2026). Auf fimportal.de selbst steht nur „© FITKO“, eine Lizenz ist dort nicht ausgewiesen."
+        "text": "Die FITKO hat am 04.11.2026 telefonisch Auskunft gegeben: Die Inhalte des FIM-Portals darf jeder nutzen und verbreiten; Nutzungsbedingungen der Länder gibt es nach dieser Auskunft nicht (Stand 04.11.2026). Die Inhaberin hat am 08.11.2026 entschieden, danach zu verfahren (U2-ADR-456 und U2-ADR-465, je Nachtrag 08.11.2026). Auf fimportal.de selbst steht nur „© FITKO“, eine Lizenz ist dort nicht ausgewiesen."
       },
       "richtung": [
         "schreiben",
@@ -51,18 +51,20 @@
       "status": "teilweise",
       "artefakte": [],
       "exportwege": [
-        "fim-json"
+        "fim-json",
+        "xoev-verwaltung"
       ],
       "importwege": [
-        "fim-json"
+        "fim-json",
+        "xoev-verwaltung"
       ],
       "bezuege": [
         "fim-baukasten"
       ],
-      "grund": "Bezug je Depot-Feld auf Kennung, Fassung und Freigabestatus des Baukastens, geprüft gegen die gepinnten XDF-Fassungen (tools/bezuege-erheben.js --quelle) und im Export (tools/fim-export-pruefen.js). Noch kein Datenschema je Leistung und keine Prüfung gegen dessen XSD.",
+      "grund": "Bezug je Depot-Feld auf Kennung, Fassung und Freigabestatus des Baukastens, geprüft gegen die gepinnten XDF-Fassungen (tools/bezuege-erheben.js --quelle) und im Export (tools/fim-export-pruefen.js). Eine Datei nach dem Datenschema einer Leistung schreibt ein eingelassenes, signiertes Format-Modul (Eintrag fim-leistungsschema).",
       "pruefer": "tools/fim-export-pruefen.js",
       "seite": {
-        "name": "FIM-Baustein Datenfelder (XDatenfelder 3; Bezug je Angabe auf Kennung und Fassung des Datenfelds)"
+        "name": "FIM-Baustein Datenfelder (XDatenfelder; Bezug je Angabe auf Kennung und Fassung des Bausteins)"
       }
     },
     {
@@ -76,7 +78,7 @@
       },
       "lizenz": {
         "status": "geprueft",
-        "text": "Die FITKO hat am 04.11.2026 telefonisch Auskunft gegeben: Die Inhalte des FIM-Portals darf jeder nutzen. Die Inhaberin hat am 08.11.2026 entschieden, danach zu verfahren (U2-ADR-465, Nachtrag 08.11.2026). Die openapi.json von fimportal.de nennt weder license noch termsOfService (gemessen 05.10.2026). Dass Schema-Struktur und Feldnamen im Format-Modul stehen und nicht im Kern, ist eine Bauregel und hat mit der Lizenz nichts zu tun."
+        "text": "Die FITKO hat am 04.11.2026 telefonisch Auskunft gegeben: Die Inhalte des FIM-Portals darf jeder nutzen und verbreiten; Nutzungsbedingungen der Länder gibt es nach dieser Auskunft nicht (Stand 04.11.2026). Die Inhaberin hat am 08.11.2026 entschieden, danach zu verfahren (U2-ADR-465, Nachtrag 08.11.2026). Die openapi.json von fimportal.de nennt weder license noch termsOfService (gemessen 05.10.2026). Dass Schema-Struktur und Feldnamen im Format-Modul stehen und nicht im Kern, ist eine Bauregel und hat mit der Lizenz nichts zu tun."
       },
       "richtung": [
         "schreiben"
@@ -91,7 +93,7 @@
       "bezuege": [
         "fim-baukasten"
       ],
-      "grund": "Der Kern schreibt die Datei über ein eingelassenes Format-Modul (U2-ADR-465), ab Werk gibt es keinen Exportweg. Die Suite prüft den Weg mit der erfundenen Leistung S99000001 gegen den KoSIT-Validator; der Lauf gegen das echte XSD geht per VD_FIM_XSD und VD_FIM_MODUL außerhalb des Repos, solange die FITKO nicht zugestimmt hat. Die erste Stufe schreibt keinen Anhang und trägt den Hinweis „nicht einreichbar ohne Anhang“ in der Datei.",
+      "grund": "Der Kern schreibt die Datei über ein eingelassenes Format-Modul (U2-ADR-465), ab Werk gibt es keinen Exportweg. Die Suite prüft den Weg mit der erfundenen Leistung S99000001 gegen den KoSIT-Validator; der Lauf gegen das echte XSD geht per VD_FIM_XSD und VD_FIM_MODUL mit Dateien außerhalb des Repos. Ein FIM-Modul darf ausgeliefert und herausgegeben werden (Entscheidung der Inhaberin vom 08.11.2026 nach telefonischer Auskunft der FITKO, siehe lizenz). Die erste Stufe schreibt keinen Anhang und trägt den Hinweis „nicht einreichbar ohne Anhang“ in der Datei.",
       "pruefer": "tests/kosit-validator-lauf.test.js"
     },
     {
@@ -264,7 +266,7 @@
     {
       "id": "verwaltungs-stammdaten",
       "name": "Verwaltungs-Stammdaten (Ziel: FIM-Stammdatenschema)",
-      "version": "keine: eigenes JSON (nachrichtentyp vivodepot.verwaltung.0001)",
+      "version": "keine: eigenes JSON (nachrichtentyp vivodepot.verwaltung.0001), nur noch Einlesen früherer Dateien",
       "herausgeber": "FITKO (Ziel-Standard FIM)",
       "quelle": {
         "url": "https://fimportal.de/",
@@ -272,7 +274,7 @@
       },
       "lizenz": {
         "status": "geprueft",
-        "text": "Jeder darf die Inhalte der FIM-Bausteine nutzen (Auskunft der FITKO vom 04.11.2026; U2-ADR-456 und U2-ADR-465, Nachträge vom 08.11.2026)."
+        "text": "Jeder darf die Inhalte der FIM-Bausteine nutzen und verbreiten (telefonische Auskunft der FITKO vom 04.11.2026; U2-ADR-456 und U2-ADR-465, Nachträge vom 08.11.2026)."
       },
       "richtung": [
         "schreiben",
@@ -281,14 +283,12 @@
       "bereich": "verwaltung",
       "status": "fehlt",
       "artefakte": [],
-      "exportwege": [
-        "xoev-verwaltung"
-      ],
+      "exportwege": [],
       "importwege": [
         "xoev-verwaltung"
       ],
       "bezuege": null,
-      "grund": "Eigenes JSON mit BundID-Stufe und E-Mail-Adressen; kein XÖV-Standard trägt diese Daten (belegte Suche über das XRepository, 30.09.2026). Ziel: XML nach dem FIM-Stammdatenschema, geprüft mit KoSIT.",
+      "grund": "Eigenes JSON mit BundID-Stufe und E-Mail-Adressen; kein XÖV-Standard trägt diese Daten (belegte Suche über das XRepository, 30.09.2026). Seit 18.12.2026 schreibt der Export xoev-verwaltung FIM (Eintrag fim-baukasten-xdatenfelder); Dateien in dieser früheren Form liest das Einlesen weiter.",
       "kandidat": {
         "werkzeug": "KoSIT-Validator 1.6.3 (Apache-2.0) mit eigenem Szenario aus dem FIM-Stammdatenschema (XSD, Schematron falls geliefert)",
         "quelle": "https://github.com/itplr-kosit/validator"

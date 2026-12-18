@@ -105,10 +105,10 @@ test('[Name] eine andere Person: die Vorschau nennt den Namen und bietet die zwe
   m = V.xpsGeburtVorschauModell(URKUNDE);
   assert.deepEqual(m.wege, ['unterlage', 'depot'], 'mit Depot der Person auch der Wechsel dorthin');
   assert.equal(m.depotUUID, 'd-lina');
-  assert.equal(m.labels.depot, 'In Lina Maries Depot einlesen', 'der Wechsel nennt die Person im Genitiv');
+  assert.equal(m.labels.depot, 'In Lina Maries Depot importieren', 'der Wechsel nennt die Person im Genitiv');
   assert.equal(m.labels.unterlage, 'Als Dokument ablegen');   // Wörter des Zuordnens seit 23.11.2026 (Produktentscheidung, Abweichung vom Dummy D72)
   const jonas = V.xpsGeburtVorschauModell(URKUNDE.replace('<name>Lina Marie</name>', '<name>Jonas</name>'));
-  assert.equal(jonas.labels.depot, 'In Jonas’ Depot einlesen', 'auf s: nur der Apostroph');
+  assert.equal(jonas.labels.depot, 'In Jonas’ Depot importieren', 'auf s: nur der Apostroph');
   assert.ok(!jonas.hinweis.includes('Jonas’ Depot'), 'für Jonas wird kein Depot geführt: kein Satz über sein Depot');
   // Gleicher Name, anderes Geburtsdatum: nicht dieselbe Person.
   identitaet(V, 'Lina Marie', 'Musterkind', '1990-01-01');
@@ -208,7 +208,7 @@ test('[Rot-Beweis] ohne das Format im Kern fällt die Zusicherung', async () => 
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-// [D75·Wechsel] „In <Name>s Depot einlesen“ ist nur der Wechsel: der Knopf öffnet oder wechselt in das Depot der Person und liest dort ein, nicht hier.
+// [D75·Wechsel] „In <Name>s Depot importieren“ ist nur der Wechsel: der Knopf öffnet oder wechselt in das Depot der Person und liest dort ein, nicht hier.
 // Er schreibt weder in die Daten der geöffneten Person noch in das andere Depot. Die Probe fährt den Knopf, wie ihn die Vorschau baut.
 async function wechselKnopfDruecken(opt) {
   const { V } = await frisch(opt);
@@ -228,14 +228,14 @@ async function wechselKnopfDruecken(opt) {
     V.flowXpsGeburtVorschau(URKUNDE);
     const vorschau = gesehen.shift();
     assert.ok(vorschau && vorschau.zweitAktion, 'die Vorschau bietet den zweiten Weg');
-    assert.equal(vorschau.zweitAktion.label, 'In Lina Maries Depot einlesen');
+    assert.equal(vorschau.zweitAktion.label, 'In Lina Maries Depot importieren');
     vorschau.zweitAktion.handler(() => {});
     await new Promise((r) => setTimeout(r, 20));
   } finally { V.ui.modal = echtesModal; V.ui.toast = echtesToast; }
   return { V, vorher, nachher: messen(), gesehen };
 }
 
-test('[D75·Wechsel] der Knopf „In Lina Maries Depot einlesen“ wechselt nur; in die geöffnete Person und in das andere Depot wird nichts geschrieben', async () => {
+test('[D75·Wechsel] der Knopf „In Lina Maries Depot importieren“ wechselt nur; in die geöffnete Person und in das andere Depot wird nichts geschrieben', async () => {
   const r = await wechselKnopfDruecken();
   assert.equal(r.nachher, r.vorher, 'data der geöffneten Person und das andere Depot bleiben unberührt');
   assert.equal(r.V.imSubKontext(), false, 'das andere Depot ist noch versiegelt: zuerst kommt sein Öffnen (Passwort), das Einlesen folgt dort');

@@ -54,7 +54,7 @@ Write the JSON by hand against the schema, start from an example in
 - The Studio (`vivodepot-studio.html`) builds modules of several types in the browser, with
   forms.
 - Vivodepot's own modules are built by tools in this repository that you can read as working examples, such as
-  `tools/textsatz-en-modul-erzeugen.js` (the English language module) and
+  the generator of the English language module and
   `tools/erscheinungsbild-modul.js` (appearance from a CSS file).
 
 **Leave out the fields the app sets itself:** `ungeprueft`, `eingelassenAm`, `anbieterIdGeprueft`,

@@ -19,6 +19,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 function funktion(name) {
@@ -30,7 +31,7 @@ function funktion(name) {
 
 /* Ein Studio mit Stelle und Feldern; jedes Element, das das Ergebnis baut, wird mitgeschrieben (der DOM-Stub hat keine Kinder). */
 function studio(o) {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const anbieter = g.sandbox.baueAnbieter({ anbieterName: 'Stadtbibliothek Probestadt', kontaktEmail: 'a@probe.example' });
   Object.assign(g.V.STATE, { felder: o.felder, dokument: { titel: 'Probe' }, vorlageName: o.name, vorlageId: 'probe', version: 1, anbieter });
   g.sandbox.blobDownload = () => {};

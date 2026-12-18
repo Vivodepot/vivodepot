@@ -8,10 +8,8 @@
   "required": [
     "format",
     "moduleVersion",
-    "sektor",
     "label",
-    "sprache",
-    "zuordnung"
+    "sprache"
   ],
   "$defs": {
     "pfad": {
@@ -60,22 +58,28 @@
       ]
     },
     "xmlPfad": {
-      "description": "Pfad aus XML-Namen (ohne Präfix); nur die letzte Stufe darf `#text` oder `@name` sein.",
+      "description": "Pfad aus XML-Namen (ohne Präfix); nur die letzte Stufe darf `#text` oder `@name` sein. `@xmlns` ist kein Ziel: Namensräume setzen nur `namensraum` und `namensraeume` (Nachtrag 02.12.2026). Nachtrag 02.12.2026 (K10): eine Elementstufe `name[n]` (1 bis 99) meint die n-te Wiederholung, `name[*]` jede, `name[*g]` (g: bis 8 Kleinbuchstaben oder Ziffern) eine benannte Gruppe mit eigenen Wiederholungen, in der Datei hintereinander in der Folge ihres ersten Auftretens: ein Wert der Person (Depotfeld, Antwort, Angabe der Stelle, Vertretung) gibt je Wert eine Wiederholung, auch ein einzelner; ein fester oder abgeleiteter Wert steht in jeder vorhandenen.",
       "type": "string",
-      "pattern": "^(?:[\\p{L}_][\\p{L}\\p{N}_·-]*\\.)*(?:[\\p{L}_][\\p{L}\\p{N}_·-]*|#text|@[\\p{L}_][\\p{L}\\p{N}_·-]*)$"
+      "pattern": "^(?:[\\p{L}_][\\p{L}\\p{N}_·-]*(?:\\[(?:\\*[a-z0-9]{0,8}|[1-9][0-9]?)\\])?\\.)*(?:[\\p{L}_][\\p{L}\\p{N}_·-]*(?:\\[(?:\\*[a-z0-9]{0,8}|[1-9][0-9]?)\\])?|#text|@[\\p{L}_][\\p{L}\\p{N}_·-]*)$",
+      "not": {
+        "pattern": "(?:^|\\.)@[Xx][Mm][Ll][Nn][Ss]$"
+      }
     },
     "xmlPfadStufen": {
-      "description": "U2-ADR-465 Nachtrag: Liste von Pfadstufen aus XML-Namen (Punkte erlaubt); `#text` und `@name` nur als letzte Stufe (prüft der Kern).",
+      "description": "U2-ADR-465 Nachtrag: Liste von Pfadstufen aus XML-Namen (Punkte erlaubt); `#text` und `@name` nur als letzte Stufe (prüft der Kern). `@xmlns` ist keine Stufe (Nachtrag 02.12.2026).",
       "type": "array",
       "minItems": 1,
       "maxItems": 64,
       "items": {
         "type": "string",
-        "pattern": "^(?:[\\p{L}_][\\p{L}\\p{N}._·-]*|#text|@[\\p{L}_][\\p{L}\\p{N}._·-]*)$"
+        "pattern": "^(?:[\\p{L}_][\\p{L}\\p{N}._·-]*(?:\\[(?:\\*[a-z0-9]{0,8}|[1-9][0-9]?)\\])?|#text|@[\\p{L}_][\\p{L}\\p{N}._·-]*)$",
+        "not": {
+          "pattern": "^@[Xx][Mm][Ll][Nn][Ss]$"
+        }
       }
     },
     "ableitung": {
-      "description": "U2-ADR-465 Nachtrag (04.11.2026): eine Regel aus der Kern-Liste FORMAT_ABLEITUNGEN und ein Feld; Ergebnis ja/nein. Ob das Feld existiert, prüft nur der Kern. Nachtrag 05.11.2026: `heute` (das Datum des Geräts) ohne Feld, wahlweise mit `teil`; an den ja/nein-Regeln wahlweise `werte` (Codes).",
+      "description": "U2-ADR-465 Nachtrag (04.11.2026): eine Regel aus der Kern-Liste FORMAT_ABLEITUNGEN und ein Feld; Ergebnis ja/nein. Ob das Feld existiert, prüft nur der Kern. Nachtrag 05.11.2026: `heute` (das Datum des Geräts) ohne Feld, wahlweise mit `teil`; an den ja/nein-Regeln wahlweise `werte` (Codes). Nachtrag 02.12.2026: `uuid` (eine neue Kennung nach RFC 4122 Version 4 je Erzeugen) ohne Feld, wahlweise mit `praefix`; gleiches Präfix in einer Datei heißt gleicher Wert; an einem Ziel mit `[*]` je Wiederholung ein eigener Wert (Kennung je Wiederholung).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -87,8 +91,13 @@
             "nichtLeer",
             "gleich",
             "ausListe",
-            "heute"
+            "heute",
+            "uuid"
           ]
+        },
+        "praefix": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,15}$"
         },
         "feld": {
           "type": "string",
@@ -205,7 +214,10 @@
           "if": {
             "properties": {
               "regel": {
-                "const": "heute"
+                "enum": [
+                  "heute",
+                  "uuid"
+                ]
               }
             }
           },
@@ -222,6 +234,35 @@
             "required": [
               "feld"
             ],
+            "properties": {
+              "teil": false,
+              "praefix": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "regel": {
+                "const": "heute"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "praefix": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "regel": {
+                "const": "uuid"
+              }
+            }
+          },
+          "then": {
             "properties": {
               "teil": false
             }
@@ -462,21 +503,59 @@
       "type": "string",
       "pattern": "^(?:urn:[A-Za-z0-9][A-Za-z0-9-]{0,31}:\\S+|https?://\\S+)$"
     },
+    "vct": {
+      "description": "Der Credential-Typ eines Ausgabe-Moduls mit dem Schreiber sd-jwt@1 (SD-JWT VC, 09.12.2026); dort Pflicht, an jedem anderen Modul abgewiesen. Einen fremden Typ (alles außer urn:vivodepot: und https://vivodepot.de/) gibt der Kern nur einem Modul ab Werk oder mit verifizierter Signatur frei (prüft nur der Kern).",
+      "type": "string",
+      "pattern": "^(?:urn:[A-Za-z0-9][A-Za-z0-9-]{0,31}:\\S+|https?://\\S+)$"
+    },
     "namensraeume": {
-      "description": "U2-ADR-465 Nachtrag (11.11.2026): ordnet Elementpfaden, relativ zur Wurzel, je einen Standard-Namensraum zu; die Kinder erben ihn, ein Präfix entsteht nicht. Nur an einem Ausgabe-Modul mit xml@1 und `wurzel`. Ein fremder Namensraum unterliegt derselben Bedingung wie `namensraum`.",
-      "type": "object",
-      "minProperties": 1,
-      "maxProperties": 64,
-      "propertyNames": {
-        "pattern": "^[\\p{L}_][\\p{L}\\p{N}_·-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_·-]*){0,63}$",
-        "not": {
-          "pattern": "(?:^|\\.)(?:__proto__|constructor|prototype)(?:\\.|$)"
+      "description": "U2-ADR-465 Nachtrag (11.11.2026): ordnet Elementpfaden, relativ zur Wurzel, je einen Standard-Namensraum zu; die Kinder erben ihn, ein Präfix entsteht nicht. Nur an einem Ausgabe-Modul mit xml@1 und `wurzel`. Ein fremder Namensraum unterliegt derselben Bedingung wie `namensraum`. Der leere Text \"\" heißt kein Namensraum (xmlns=\"\"), etwa für das unqualifizierte Kind `code` eines Codelisten-Elements. Nachtrag 02.12.2026 (K6): auch als Liste `[{ pfad, uri }]`; `pfad` darf dann eine Liste von Stufen sein, für Elementnamen mit Punkt.",
+      "anyOf": [
+        {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^[\\p{L}_][\\p{L}\\p{N}_·-]*(?:\\.[\\p{L}_][\\p{L}\\p{N}_·-]*){0,63}$",
+            "not": {
+              "pattern": "(?:^|\\.)(?:__proto__|constructor|prototype)(?:\\.|$)"
+            }
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^(?:|urn:[A-Za-z0-9][A-Za-z0-9-]{0,31}:\\S+|https?://\\S+)$"
+          }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pfad",
+              "uri"
+            ],
+            "properties": {
+              "pfad": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/pfad"
+                  },
+                  {
+                    "$ref": "#/$defs/pfadStufen"
+                  }
+                ]
+              },
+              "uri": {
+                "type": "string",
+                "pattern": "^(?:|urn:[A-Za-z0-9][A-Za-z0-9-]{0,31}:\\S+|https?://\\S+)$"
+              }
+            }
+          }
         }
-      },
-      "additionalProperties": {
-        "type": "string",
-        "pattern": "^(?:urn:[A-Za-z0-9][A-Za-z0-9-]{0,31}:\\S+|https?://\\S+)$"
-      }
+      ]
     },
     "wurzel": {
       "description": "U2-ADR-465: Name des Wurzelelements, unmittelbar statt als Pfad (ein XML-Name darf Punkte tragen, ein Pfad nicht). Nur an einem Ausgabe-Modul mit xml@1, und nicht zusammen mit `quelle`.",
@@ -501,18 +580,34 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["register", "fassung"],
+          "required": [
+            "register",
+            "fassung"
+          ],
           "properties": {
-            "register": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$" },
-            "fassung": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" }
+            "register": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+            },
+            "fassung": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            }
           }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["keiner"],
+          "required": [
+            "keiner"
+          ],
           "properties": {
-            "keiner": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$" }
+            "keiner": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+            }
           }
         }
       ]
@@ -560,9 +655,22 @@
           },
           "istObjekt": {
             "type": "boolean"
+          },
+          "enthaelt": {
+            "description": "17.12.2026: die Liste unter `pfad` enthält diesen Text (etwa die Basis eines Profils unter `#profilBasen` der Lesart fhir-ressourcen@1).",
+            "type": "string",
+            "pattern": "\\S"
           }
         },
         "anyOf": [
+          {
+            "required": [
+              "enthaelt"
+            ],
+            "properties": {
+              "enthaelt": true
+            }
+          },
           {
             "required": [
               "gleich"
@@ -670,7 +778,8 @@
               "aufenthaltstitel-nachweis",
               "mietnachweis",
               "nachweis-kinderbetreuung",
-              "nachweis"
+              "nachweis",
+              "antrag-pdf"
             ]
           },
           "pflicht": {
@@ -689,11 +798,132 @@
             ]
           },
           "codeliste": {
-            "description": "U2-ADR-482: das Feld ist ein Rechtsraum-Codefeld (heute identity.nationality); das Ziel trägt die Codes der PID-Form (ISO 3166-1 alpha-2, QS, QU). Die Abbildung kommt aus dem Kern, dieselbe wie die des eingebauten PID-Kanals, alle oder keine. Nur an einem Codefeld (prüft der Kern); ein einlesendes Modul, das ein Codefeld ohne codeliste zuordnet, verliert diese Zuordnung.",
-            "const": true
+            "description": "Nachtrag 02.12.2026 (K8): `\"rechtsraum\"` schreibt statt der PID-Form die Schlüssel der Liste des Rechtsraum-Moduls, `\"rechtsraum-fassung\"` deren Fassung; nur in der Ausgabe, nur an einem Codefeld. U2-ADR-482: das Feld ist ein Rechtsraum-Codefeld (heute identity.nationality); das Ziel trägt die Codes der PID-Form (ISO 3166-1 alpha-2, QS, QU). Die Abbildung kommt aus dem Kern, dieselbe wie die des eingebauten PID-Kanals, alle oder keine. Nur an einem Codefeld (prüft der Kern); ein einlesendes Modul, das ein Codefeld ohne codeliste zuordnet, verliert diese Zuordnung.",
+            "enum": [
+              true,
+              "rechtsraum",
+              "rechtsraum-fassung"
+            ]
+          },
+          "zeilen": {
+            "description": "Nachtrag 02.12.2026: nur an einem Listen-Selektor (`liste:<liste>:<typ>:<unterfeld>`) in der Ausgabe. Es gehen nur die Werte hinaus, die die Kennungsform `kennungsform` des Rechtsraum-Moduls der Zusammenstellung tragen (Muster und Prüfziffer). Fehlt die Form im Rechtsraum-Modul, weist der Kern die Zuordnung ab.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kennungsform"
+            ],
+            "properties": {
+              "kennungsform": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              }
+            }
+          },
+          "wenn": {
+            "description": "Nachtrag 02.12.2026 (K7, K10): die Zuordnung schreibt nur, wenn am Pfad der Vorlage (die Datei aus allen Zuordnungen ohne `wenn`; ein fester oder abgeleiteter Wert an `[*]` fehlt darin) ein Wert steht, mit `gleich` genau dieser; `nicht: true` kehrt die Bedingung um. `[*]` im Pfad meint dieselbe Wiederholung wie `[*]` im Ziel. Nur in der Ausgabe.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pfad"
+            ],
+            "properties": {
+              "pfad": {
+                "$ref": "#/$defs/ziel"
+              },
+              "gleich": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "nicht": {
+                "description": "Nachtrag 02.12.2026: kehrt die Bedingung um.",
+                "const": true
+              }
+            }
+          },
+          "angabe": {
+            "description": "Nachtrag 02.12.2026 (K9): was die Anhang-Zuordnung schreibt, der Inhalt (Base64, ohne Angabe), die Dateiart oder den Dateinamen; `beilage` schreibt nichts, der Inhalt geht neben die Datei, mit dem Wert am Ziel als Kennung (die Ausgabe bündelt Datei und Beilagen). Nur am Anhang; je Rolle jede Angabe einmal.",
+            "enum": [
+              "inhalt",
+              "mime",
+              "dateiname",
+              "beilage"
+            ]
           },
           "abgeleitet": {
             "$ref": "#/$defs/ableitung"
+          },
+          "uebergabe": {
+            "description": "Nachtrag 02.12.2026: ein Wert, den die Stelle vergibt, an die der Antrag geht (etwa Vorgangsnummer und Zeitpunkt eines Onlinedienstes). Er kommt beim Erzeugen über die Übergabe (eingegeben oder eingelesen), nie aus dem Depot. Typ aus der Kern-Liste FORMAT_UEBERGABE_TYPEN, `werte` genau bei `auswahl`. Fehlt ein Pflichtwert, entsteht die Datei im Standard nicht; PDF und Link entstehen trotzdem.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "beschriftung",
+              "typ"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+              },
+              "beschriftung": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "typ": {
+                "enum": [
+                  "text",
+                  "datum",
+                  "zeitpunkt",
+                  "auswahl"
+                ]
+              },
+              "werte": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 1000,
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 300
+                }
+              },
+              "pflicht": {
+                "type": "boolean"
+              }
+            },
+            "if": {
+              "properties": {
+                "typ": {
+                  "const": "auswahl"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "werte"
+              ],
+              "properties": {
+                "werte": {
+                  "type": "object"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "werte": false
+              }
+            }
           },
           "antrag": {
             "description": "U2-ADR-465 Nachtrag (04.11.2026): eine Frage beim Erzeugen; Typ aus der Kern-Liste FORMAT_ANTRAG_TYPEN, `werte` genau bei `auswahl`, `vorschlag` nur bei `janein`. Dass jede `id` nur einmal vorkommt, prüft nur der Kern. Nachtrag 05.11.2026: an `janein` wahlweise `werte: { ja, nein }` (Codes); ein `vorschlag` ohne `heute` und ohne `werte`.",
@@ -719,7 +949,8 @@
                   "janein",
                   "text",
                   "datum",
-                  "auswahl"
+                  "auswahl",
+                  "mehrfachauswahl"
                 ]
               },
               "werte": {
@@ -729,6 +960,38 @@
               },
               "pflicht": {
                 "type": "boolean"
+              },
+              "codeliste": {
+                "description": "Nachtrag 02.12.2026 (K10): die Werte der Auswahl aus der Codeliste des Rechtsraum-Moduls mit dieser systemId (Code und amtliche Bezeichnung); dann ohne `werte`. Ob die Liste dort steht, prüft nur der Kern.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+              },
+              "vorbelegung": {
+                "description": "Nachtrag 02.12.2026 (K10): belegt die Auswahl aus einem Feld vor, nur wo dessen Rohwert in `werte` einem Code der Auswahl entspricht; alles andere wählt die Person.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "feld",
+                  "werte"
+                ],
+                "properties": {
+                  "feld": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "bereich": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "werte": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 1000,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
               },
               "vorschlag": {
                 "allOf": [
@@ -754,13 +1017,32 @@
                 "if": {
                   "properties": {
                     "typ": {
-                      "const": "auswahl"
+                      "enum": ["auswahl", "mehrfachauswahl"]
                     }
                   }
                 },
                 "then": {
-                  "required": [
-                    "werte"
+                  "oneOf": [
+                    {
+                      "required": [
+                        "werte"
+                      ],
+                      "properties": {
+                        "werte": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "codeliste"
+                      ],
+                      "properties": {
+                        "codeliste": {
+                          "type": "string"
+                        }
+                      }
+                    }
                   ],
                   "properties": {
                     "werte": {
@@ -820,8 +1102,113 @@
                     "vorschlag": false
                   }
                 }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "typ": {
+                      "const": "auswahl"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "vorbelegung": false
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "typ": {
+                      "enum": ["auswahl", "mehrfachauswahl"]
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "codeliste": false
+                  }
+                }
               }
             ]
+          },
+          "chips": {
+            "description": "17.12.2026 (Medikationsliste einlesen): je Objekt der Liste unter `ziel` ein Chip des Felds `feld` (ein Feld mit Codeliste). `wenn` wählt die Objekte mit den Vergleichen von `erkennen` (UND, relativ zum Objekt). `angaben` nennt je Chip-Schlüssel die Pfade, der erste mit einem Text oder einer Zahl gilt; `text` ist Pflicht. Eine Pfadstufe `?name=wert` (nur in der Listenform) nimmt aus einer Liste das erste Objekt mit diesem Wert. Welche Schlüssel ein Chip trägt, prüft nur der Kern. Nur beim Einlesen.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "angaben"
+            ],
+            "properties": {
+              "wenn": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "pfad"
+                  ],
+                  "properties": {
+                    "pfad": {
+                      "$ref": "#/$defs/pfad"
+                    },
+                    "gleich": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "vorhanden": {
+                      "type": "boolean"
+                    },
+                    "istObjekt": {
+                      "type": "boolean"
+                    },
+                    "enthaelt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  }
+                }
+              },
+              "angaben": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": {
+                      "$ref": "#/$defs/ziel"
+                    }
+                  }
+                },
+                "propertyNames": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9]{0,40}$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "$ref": "#/$defs/ziel"
+                  }
+                }
+              }
+            }
           },
           "leer": {
             "description": "U2-ADR-465 Nachtrag (05.11.2026): ein leeres Element, das bei der Stelle ausgefüllt wird (die Unterschrift); die Beschriftung zeigt der Schritt der Person. Nur in der Ausgabe.",
@@ -919,9 +1306,31 @@
                 "type": "object"
               }
             }
+          },
+          {
+            "required": [
+              "uebergabe"
+            ],
+            "properties": {
+              "uebergabe": {
+                "type": "object"
+              }
+            }
           }
         ],
         "dependentSchemas": {
+          "zeilen": {
+            "required": [
+              "feld"
+            ],
+            "properties": {
+              "feld": {
+                "type": "string",
+                "pattern": "^liste:[^:]+:[^:]+:[^:]+$"
+              },
+              "codeliste": false
+            }
+          },
           "fest": {
             "properties": {
               "feld": false,
@@ -975,6 +1384,16 @@
               }
             }
           },
+          "angabe": {
+            "required": [
+              "anhang"
+            ],
+            "properties": {
+              "anhang": {
+                "type": "string"
+              }
+            }
+          },
           "codeliste": {
             "properties": {
               "alsListe": false,
@@ -995,7 +1414,8 @@
               "vertreter": false,
               "codeliste": false,
               "antrag": false,
-              "leer": false
+              "leer": false,
+              "uebergabe": false
             }
           },
           "antrag": {
@@ -1011,6 +1431,29 @@
               "vertreter": false,
               "codeliste": false,
               "abgeleitet": false,
+              "leer": false,
+              "uebergabe": false
+            }
+          },
+          "chips": {
+            "required": [
+              "feld"
+            ],
+            "properties": {
+              "feld": {
+                "type": "string"
+              },
+              "alsListe": false,
+              "bereich": false,
+              "fest": false,
+              "werte": false,
+              "teil": false,
+              "anhang": false,
+              "pflicht": false,
+              "vertreter": false,
+              "codeliste": false,
+              "abgeleitet": false,
+              "antrag": false,
               "leer": false
             }
           },
@@ -1027,7 +1470,25 @@
               "vertreter": false,
               "codeliste": false,
               "abgeleitet": false,
-              "antrag": false
+              "antrag": false,
+              "uebergabe": false
+            }
+          },
+          "uebergabe": {
+            "properties": {
+              "feld": false,
+              "alsListe": false,
+              "bereich": false,
+              "fest": false,
+              "werte": false,
+              "teil": false,
+              "anhang": false,
+              "pflicht": false,
+              "vertreter": false,
+              "codeliste": false,
+              "abgeleitet": false,
+              "antrag": false,
+              "leer": false
             }
           }
         }
@@ -1040,6 +1501,325 @@
         "properties": {
           "feld": {
             "type": "string"
+          }
+        }
+      }
+    },
+    "eintrag": {
+      "description": "U2-ADR-530: bei `leser: zip@1` der Name des Eintrags im ZIP, oder eine Liste von Namen (der erste vorhandene gilt).",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "innererLeser": {
+      "description": "U2-ADR-530: bei `leser: zip@1` die Lesart des Eintrags.",
+      "enum": [
+        "xml-strom@1",
+        "csv-strom@1"
+      ]
+    },
+    "einheiten": {
+      "description": "U2-ADR-530: bei XML die Elemente, die je eine Einheit der Messreihe sind.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]{0,127}$"
+      }
+    },
+    "einheitSystem": {
+      "description": "U2-ADR-530 Nr. 8: das System, aus dem die Einheiten der Regeln stammen (eine absolute URI, etwa UCUM). Die Ausgabe nennt es bei jeder Menge; ohne Angabe steht nur die Einheit.",
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$"
+    },
+    "messreihe": {
+      "description": "U2-ADR-530: Regeln, nach denen jede Einheit ein Messwert im Register messwerte wird (statt `zuordnung` auf einen Bereich). Der Kern kennt kein Gerät; alles Gerätespezifische steht hier.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wenn",
+          "code",
+          "einheit",
+          "art",
+          "beginn"
+        ],
+        "properties": {
+          "wenn": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "code": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "system",
+              "code"
+            ],
+            "properties": {
+              "system": {
+                "type": "string",
+                "minLength": 1
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "einheit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "UCUM"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "U2-ADR-530: Überschrift des Werts in der Sprache des Moduls (PDF der Messwerte)."
+          },
+          "art": {
+            "enum": [
+              "einzel",
+              "tag"
+            ]
+          },
+          "tag": {
+            "enum": [
+              "summe",
+              "mittel"
+            ]
+          },
+          "wert": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "dauer": {
+            "const": true
+          },
+          "faktor": {
+            "type": "number"
+          },
+          "nurWerte": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "beginn": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "ende": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "geraet": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "app": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "kennung": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "komponenten": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "wenn",
+                "code",
+                "wert"
+              ],
+              "properties": {
+                "wenn": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "code": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "system",
+                    "code"
+                  ],
+                  "properties": {
+                    "system": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "wert": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]{0,127}$"
+                },
+                "faktor": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "mime": {
+      "description": "09.12.2026 (U2-ADR-530 Nr. 8): der MIME-Typ der Ausgabe eines Moduls mit `ausgabe`, nur ein Datenformat (kein HTML, SVG oder Skript): application/json, application/xml, text/xml, text/csv, text/plain oder application/…+json bzw. …+xml (RFC 6839).",
+      "type": "string",
+      "pattern": "^(?!.*(xhtml|html|svg|script))(application/json|application/xml|text/xml|text/csv|text/plain|application/[a-z0-9.-]{1,60}\\+(json|xml))$"
+    },
+    "endung": {
+      "description": "09.12.2026: die Dateiendung der Ausgabe eines Moduls mit `ausgabe`, nur ein Datenformat.",
+      "enum": [
+        "json",
+        "xml",
+        "csv",
+        "txt"
+      ]
+    },
+    "ausgabe": {
+      "description": "09.12.2026 (U2-ADR-530 Nr. 8, Berichtigung): die Ausgabe eines Registers als Vorlage. Der Kern füllt sie mit den Angaben des Registers und kennt das Format nicht. Steuerschlüssel: `@je` mit `@als` (wiederholen), `@mit` mit `@als` (binden), `@wenn` und `@sonst` (bedingen), `@teil` (Teil einsetzen); Platzhalter `{{pfad}}`, in einem längeren Text auch `{{pfad|xml}}`. Fehlt ein Wert, entfällt das Element.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "register",
+        "vorlage"
+      ],
+      "properties": {
+        "register": {
+          "enum": [
+            "messwerte"
+          ]
+        },
+        "vorlage": {
+          "type": "object"
+        },
+        "teile": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9]{0,40}$"
+          },
+          "additionalProperties": {
+            "type": "object"
+          }
+        },
+        "jeCode": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "angaben"
+            ],
+            "properties": {
+              "code": {
+                "type": "object",
+                "required": [
+                  "system",
+                  "code"
+                ],
+                "properties": {
+                  "system": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "angaben": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ausgabewerte": {
+      "description": "17.12.2026: die festen Werte eines Ausgabeformats je Fassung, nur an einem Ausgabe-Modul mit einer Kennung `format` der Form <kennung>@<fassung>: der Zeichensatz des Datenträgers (iso-8859-1 oder utf-8), der Ersatz für ein Zeichen außerhalb davon (reiner Text ganz darin), Längengrenzen je Zielname und weitere feste Werte (Zahl oder reiner Text). An einem Kanal mit Zuordnung bringt der Kern jeden Text in den Zeichensatz und hält die Grenzen ein, sonst entsteht keine Datei; ein Modul nur mit `ausgabewerte` nennt seinen `standard` und gibt die Werte einem Schreiber des Kerns. Einen ungültigen Eintrag verwirft der Kern einzeln.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "zeichensatz"
+      ],
+      "properties": {
+        "zeichensatz": {
+          "type": "string",
+          "pattern": "^\\s*(?:[iI][sS][oO]-8859-1|[uU][tT][fF]-8)\\s*$"
+        },
+        "zeichenersatz": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          }
+        },
+        "grenzen": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          }
+        },
+        "werte": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "maxLength": 200
+              }
+            ]
           }
         }
       }
@@ -1084,23 +1864,42 @@
     {
       "description": "Ein CSV-Ausgabekanal (Nachtrag zu U2-ADR-257) ist eine Kopfzeile und eine Datenzeile: kein Umschlag (`quelle`, `wurzel`), keine Liste, kein Anhang, und jedes `ziel` ist ein Spaltenname.",
       "if": {
-        "required": ["richtung", "schreiber"],
+        "required": [
+          "richtung",
+          "schreiber"
+        ],
         "properties": {
-          "richtung": { "const": "export" },
-          "schreiber": { "type": "string", "pattern": "^\\s*csv@1\\s*$" }
+          "richtung": {
+            "const": "export"
+          },
+          "schreiber": {
+            "type": "string",
+            "pattern": "^\\s*csv@1\\s*$"
+          }
         }
       },
       "then": {
         "properties": {
-          "quelle": { "type": "null" },
-          "wurzel": { "type": "null" },
+          "quelle": {
+            "type": "null"
+          },
+          "wurzel": {
+            "type": "null"
+          },
           "zuordnung": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "alsListe": { "not": { "const": true } },
-                "ziel": { "type": "string", "pattern": "\\S" },
+                "alsListe": {
+                  "not": {
+                    "const": true
+                  }
+                },
+                "ziel": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
                 "anhang": false
               }
             }
@@ -1176,6 +1975,83 @@
                       "$ref": "#/$defs/xmlPfadStufen"
                     }
                   ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "`vct` nur an einem Ausgabekanal mit dem Schreiber sd-jwt@1.",
+      "if": {
+        "required": [
+          "vct"
+        ],
+        "properties": {
+          "vct": {
+            "type": "string"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "richtung",
+          "schreiber"
+        ],
+        "properties": {
+          "richtung": {
+            "const": "export"
+          },
+          "schreiber": {
+            "type": "string",
+            "pattern": "^\\s*sd-jwt@1\\s*$"
+          }
+        }
+      }
+    },
+    {
+      "description": "Ein SD-JWT-VC-Ausgabekanal (sd-jwt@1, 09.12.2026) nennt seinen `vct`, trägt keinen Umschlag (`quelle`, `wurzel`), keinen Anhang, keine Fragen, keine leeren Felder, keine Vertreterin, jedes `ziel` ist Text (keine Stufenliste), kein `ziel` beginnt mit einem Claim, den die Nutzlast selbst trägt oder RFC 9901 und draft-ietf-oauth-sd-jwt-vc vorbehalten, und `_sd` und `...` stehen in keinem Pfadteil.",
+      "if": {
+        "required": [
+          "richtung",
+          "schreiber"
+        ],
+        "properties": {
+          "richtung": {
+            "const": "export"
+          },
+          "schreiber": {
+            "type": "string",
+            "pattern": "^\\s*sd-jwt@1\\s*$"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "vct"
+        ],
+        "properties": {
+          "quelle": {
+            "type": "null"
+          },
+          "wurzel": {
+            "type": "null"
+          },
+          "zuordnung": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "anhang": false,
+                "antrag": false,
+                "leer": false,
+                "vertreter": false,
+                "ziel": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "^(?:_sd_alg|vct|vct#integrity|iss|iat|cnf|nbf|exp|sub|status|aud|jti)(?:\\.|$)|(?:^|\\.)_sd(?:\\.|$)"
+                  }
                 }
               }
             }
@@ -1269,8 +2145,26 @@
     },
     {
       "description": "U2-ADR-146 Nachtrag: `standard` nur an einem Ausgabekanal.",
-      "if": { "required": ["standard"], "properties": { "standard": { "type": "object" } } },
-      "then": { "required": ["richtung"], "properties": { "richtung": { "const": "export" } } }
+      "if": {
+        "required": [
+          "standard"
+        ],
+        "properties": {
+          "standard": {
+            "type": "object"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "richtung"
+        ],
+        "properties": {
+          "richtung": {
+            "const": "export"
+          }
+        }
+      }
     },
     {
       "description": "U2-ADR-465 Nachtrag: `schemaUri` nur an einem Ausgabekanal.",
@@ -1355,6 +2249,173 @@
           },
           "wurzel": {
             "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "description": "U2-ADR-530: ohne `messreihe`, ohne `ausgabe` und ohne reinen Teil `ausgabewerte` beschreibt das Modul einen Bereich und braucht `sektor` und `zuordnung`; mit `messreihe` oder `ausgabe` (09.12.2026) oder nur mit `ausgabewerte` (17.12.2026) nennt es weder `sektor` noch `zuordnung` noch `quelle`.",
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "messreihe"
+            ],
+            "properties": {
+              "messreihe": true
+            }
+          },
+          {
+            "required": [
+              "ausgabe"
+            ],
+            "properties": {
+              "ausgabe": true
+            }
+          },
+          {
+            "required": [
+              "ausgabewerte"
+            ],
+            "properties": {
+              "ausgabewerte": true
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "zuordnung"
+                  ]
+                },
+                {
+                  "required": [
+                    "ausgabe"
+                  ]
+                },
+                {
+                  "required": [
+                    "messreihe"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "sektor"
+              ],
+              "properties": {
+                "sektor": true
+              }
+            },
+            {
+              "required": [
+                "zuordnung"
+              ],
+              "properties": {
+                "zuordnung": true
+              }
+            },
+            {
+              "required": [
+                "quelle"
+              ],
+              "properties": {
+                "quelle": true
+              }
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "sektor",
+          "zuordnung"
+        ],
+        "properties": {
+          "sektor": true,
+          "zuordnung": true
+        }
+      }
+    },
+    {
+      "description": "17.12.2026: `ausgabewerte` nur an einem Ausgabe-Modul, und dann trägt `format` die Fassung (<kennung>@<fassung>).",
+      "if": {
+        "required": [
+          "ausgabewerte"
+        ],
+        "properties": {
+          "ausgabewerte": true
+        }
+      },
+      "then": {
+        "required": [
+          "richtung"
+        ],
+        "properties": {
+          "richtung": {
+            "const": "export"
+          },
+          "format": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}@[0-9][0-9A-Za-z.-]{0,15}$"
+          }
+        }
+      }
+    },
+    {
+      "description": "17.12.2026: ein Modul nur mit `ausgabewerte` (ohne Zuordnung, Vorlage und Messreihe) nennt seinen Standard und hat weder Leser noch Schreiber noch Erkenner.",
+      "if": {
+        "required": [
+          "ausgabewerte"
+        ],
+        "properties": {
+          "ausgabewerte": true
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "zuordnung"
+              ]
+            },
+            {
+              "required": [
+                "ausgabe"
+              ]
+            },
+            {
+              "required": [
+                "messreihe"
+              ]
+            }
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "standard"
+        ],
+        "properties": {
+          "leser": {
+            "type": "null"
+          },
+          "schreiber": {
+            "type": "null"
+          },
+          "erkennen": {
+            "type": "null"
+          },
+          "sektor": {
+            "type": "null"
+          },
+          "quelle": {
+            "type": "null"
           }
         }
       }

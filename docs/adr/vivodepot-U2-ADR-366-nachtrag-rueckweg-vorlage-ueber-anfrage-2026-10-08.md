@@ -67,6 +67,12 @@ Fundstelle: `vivodepot.html:55056-55069` (`anfrageVorlagenfeldPruefen`, Konstant
   Prüfung oben verhindert, dass eine Stelle über die Vorlage einer anderen fragt. Den gemeinsamen Platz selbst löst sie nicht
   auf. Das ist ein Folgeposten.
 
+## Nachtrag 13.12.2026 — Ablauf und Widerruf im Bestand
+
+Eine Vorlage, die im Depot liegt, wird nach dem Ablauf ihres Zertifikats weiter beantwortet (U2-ADR-186; Regel in U2-ADR-499, Nachtrag
+13.12.2026). Nach einem Widerruf wird sie nur beantwortet, wenn ihre Fassung in `PRUEFVERMERK_BESTAND` steht. Die fragende Stelle muss
+ihre Anfrage mit einem heute gültigen Zertifikat signieren.
+
 ```yaml
 konformitaet:
   - aussage: >-
@@ -78,7 +84,8 @@ konformitaet:
       - tests/vorlagen-rueckweg.test.js "[Vorlagen-Rückweg·P1] die eigene Vorlage wird beantwortet, in beiden Formen, mit antwortAuf"
   - aussage: >-
       Die Vorlage einer anderen Stelle, eine unsignierte Anfrage, ein Flag ohne Umschlag und eine Vorlage ohne Beleg lösen nichts auf;
-      fremde und fehlende Vorlage ergeben byte-gleiche Zeilen.
+      fremde und fehlende Vorlage ergeben byte-gleiche Zeilen. Eine eigene Vorlage im Depot wird nach dem Ablauf ihres Zertifikats
+      weiter beantwortet, nach einem Widerruf nur mit Eintrag im Bestand (Nachtrag 13.12.2026).
     zustand: erfuellt
     herkunft: U2-ADR-366-Nachtrag (08.10.2026), Befund ANFRAGE-VORLAGENFELD-ANBIETERUEBERGREIFEND
     pruefung:
@@ -87,7 +94,7 @@ konformitaet:
       - tests/vorlagen-rueckweg.test.js "[Vorlagen-Rückweg·P9] ein Flag am Eintrag zählt nicht, nur die Prüfung am Umschlag"
       - tests/vorlagen-rueckweg.test.js "[Vorlagen-Rückweg·P10] eine Vorlage ohne Beleg löst nichts auf"
       - tests/vorlagen-rueckweg.test.js "[Vorlagen-Rückweg·P13] der Beleg wird nachgerechnet: gefälschter Beleg und nachgetragenes Feld lösen nichts auf"
-      - tests/vorlagen-rueckweg.test.js "[Vorlagen-Rückweg·P14] ein abgelaufenes Anbieter-Zertifikat der Vorlage löst nichts auf"
+      - tests/vorlagen-rueckweg.test.js "[Vorlagen-Rückweg·P14] eine Vorlage im Depot wird nach dem Ablauf ihres Zertifikats weiter beantwortet"
       - tests/vorlagen-rueckweg.test.js "[Vorlagen-Rückweg·P15] ein widerrufenes Anbieter-Zertifikat der Vorlage löst nichts auf"
       - tests/vorlagen-rueckweg.test.js "[Vorlagen-Rückweg·P11] kein Orakel: fremde Vorlage und keine Vorlage ergeben byte-gleiche Zeilen"
   - aussage: >-

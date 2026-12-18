@@ -13,7 +13,9 @@ Schicht in mehreren Kopien, ohne Wächter.
 Sitzung und die Produktentscheidung „Bau es" zu einem ursprünglich als klein
 eingeschätzten PBKDF2-Fix.
 **Status heute:** gilt — Beleg `tests/pbkdf2-iterationen-versionssprung.test.js`,
-`tests/empfaengerkreise-fach-in-der-datei.test.js`.
+`tests/empfaengerkreise-fach-in-der-datei.test.js`; „die eine PBKDF2-Stelle“ gilt für die
+Passwort-Ableitung des Depots, die benannten Zweck-Stellen daneben bindet
+`tests/pbkdf2-stellen-benannt.test.js` (Nachtrag 12.12.2026).
 
 ---
 
@@ -178,6 +180,48 @@ macht das nicht zu einer Frage der Erinnerung.
 ist eine eigene, künftige Entscheidung — dieser ADR legt nur fest, wie sie umgesetzt würde, falls
 sie fällt.
 
+## Nachtrag 12.12.2026: Die eine Stelle gilt für das Depot-Passwort; die Zweck-Stellen sind benannt
+
+**Status heute:** gilt. Beleg im `konformitaet`-Block unten.
+
+### Anlass
+
+Die Entscheidung oben hält fest: „Die eine PBKDF2-Stelle (`deriveMasterBits`, im gepinnten Block)
+bleibt die einzige.“ U2-ADR-249 übernimmt den Satz für die `.vdkey`-Hülle wörtlich. Beide sprechen
+über die Ableitung aus dem Passwort des Depots und lehnen eine zweite, blockfremde Stelle für
+denselben Zweck ab. Gemessen am Kanon vom 12.12.2026 tragen die sechs Träger des gepinnten Blocks
+daneben Stellen mit eigenem Zweck, die der Satz nicht nennt:
+
+| Zweck | Funktion | Träger | Hash |
+|---|---|---|---|
+| Empfänger-QR-Code (U2-ADR-156, Nachtrag QR-Übergabe) | `_empfaengerQrSchluesselVerschluesseln` / `_empfaengerQrSchluesselEntschluesseln` | Kern / Lese-App | SHA-256 |
+| Antwort als JWE, PBES2-HS512+A256KW (U2-ADR-449; RFC 7518 §4.8) | `_jwePbes2Schluessel` | Kern, Lese-App, Studio | SHA-512 |
+| Antwort im Format v1 öffnen | `_angDeriveKey` | Lese-App | SHA-256 |
+
+Weg zum Nachsehen: `grep -n "'PBKDF2'" vivodepot.html vivodepot-lesen.html vivodepot-studio.html
+vivodepot-vc-issuer.html vivodepot-schluessel-teilen.html
+vivodepot-krypto-kern-PORT-VERBATIM.js`.
+
+### Entscheidung
+
+1. **Die Zweck-Stellen bleiben, wo sie sind.** Sie wandern nicht in den gepinnten Block. PBES2
+   verlangt nach RFC 7518 §4.8 SHA-512 und ein eigenes Salz aus `alg` und `p2s`; der Empfänger-QR-Code
+   und die Antwort v1 müssen mit den bestehenden Codes und Dateien aufgehen. Ein Umzug änderte den
+   Block in sechs Trägern, was diese Entscheidung und U2-ADR-249 aus demselben Grund ablehnen.
+2. **Jede Stelle ist benannt und an den Pin gebunden.** Alle leiten fest mit `PBKDF2_ITERATIONS`
+   (600 000) ab: über die Konstante selbst, über `ANG_PBKDF2_ITERATIONEN` oder bei PBES2 über
+   `ANTWORT_JWE_P2C`, die jeder Aufruf reicht. Ein `p2c` aus dem Kopf einer JWE wird nie zur
+   Iterationszahl. Keiner der abgeleiteten Schlüssel ist exportierbar.
+3. **Eine neue Stelle ist rot, bis sie mit Zweck eingetragen ist.**
+   `tests/pbkdf2-stellen-benannt.test.js` zählt jede Nennung von `'PBKDF2'` in den sechs Trägern,
+   ordnet sie ihrer Funktion zu und verlangt je Stelle genau einen Import und eine Ableitung mit der
+   gebundenen Iterationszahl und dem gebundenen Hash. Die Stellen stehen in einer Liste,
+   `tests/helfer/pbkdf2-stellen.js`; dieselbe Liste hält in `tests/passwort-nfc-klasse.test.js` die
+   NFC-Normalisierung vor jeder Stelle außerhalb des Blocks. Eine neue Stelle braucht dort einen Eintrag
+   mit Zweck und die Gegenlesung von Krypto.
+
+Der Satz der Entscheidung oben gilt damit unverändert für die Passwort-Ableitung des Depots.
+
 ## Konformität
 
 ```konformitaet
@@ -205,6 +249,15 @@ aussage:  der Krypto-Block (vivodepot.html:3500–3907) bleibt über alle sechs 
 zustand:  geprüft
 herkunft: invariante
 pruefung: tests/krypto-block-propagation.test.js#[Klasse-A] W-krypto-propagation: das echte Repo ist vollständig propagiert
+```
+
+```konformitaet
+aussage:  jede PBKDF2-Stelle der sechs Träger des gepinnten Blocks ist mit Zweck benannt und leitet
+          mit der gebundenen Iterationszahl (Pin 600000) und dem gebundenen Hash ab; eine unbenannte
+          Stelle, eine andere Zahl oder ein p2c aus dem Kopf sind rot (Nachtrag 12.12.2026).
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/pbkdf2-stellen-benannt.test.js#[PBKDF2-Stellen] jede PBKDF2-Stelle der sechs Träger ist benannt und an den Pin gebunden
 ```
 
 ---

@@ -2,7 +2,8 @@
 /* Lese-App · eine geöffnete Antwort als PDF sichern (28.11.2026). Abnahme:
    (1) Das PDF trägt den Datensatz zeichengleich zu „Als Datensatz sichern“ als einzigen Anhang (Beziehung Data, application/json);
        gelesen mit dem PDF-Anhang-Leser der Lese-App selbst.
-   (2) Das PDF geht als Bytes durch den einen Download-Pfad: lesePdfBauen ruft allein antwortWeitergeben, und dort mit art 'pdf'.
+   (2) Das PDF geht als Bytes durch den einen Download-Pfad: lesePdfBauen rufen allein antwortWeitergeben (art 'pdf') und, seit
+       U2-ADR-535 (18.12.2026), geoeffneteDateiAusgeben (weg 'pdf'); beide geben die Bytes an _dateiHerunterladen.
    (3) Der Anhang-Schreiber ist der des Kerns (_pdfAnhangEinbetten samt Helfern zeichengleich).
    (4) Das PDF sagt, was das Blatt vor den Angaben sagt: wer antwortet und auf wessen Anfrage, wessen Angaben, Herkunft und Stand
        der Inhalte, die Signatur und woher die Angaben stammen, als dieselben Sätze wie renderAntwort (ohne Markup).
@@ -61,7 +62,13 @@ test('[Lese·PDF·Rot-Beweis] ein anderer Anhang-Inhalt fiele auf', async () => 
 
 test('[Lese·PDF] das PDF geht als Bytes durch den einen Download-Pfad', () => {
   const aufrufe = (HTML.match(/(?<!function )lesePdfBauen\(/g) || []).length;
-  assert.equal(aufrufe, 1, 'genau ein Aufruf von lesePdfBauen');
+  assert.equal(aufrufe, 2, 'genau zwei Aufrufe von lesePdfBauen: antwortWeitergeben und geoeffneteDateiAusgeben (U2-ADR-535)');
+  for (const fn of ['antwortWeitergeben', 'geoeffneteDateiAusgeben']) {
+    const a = HTML.indexOf('function ' + fn + '(');
+    const r = HTML.slice(a, HTML.indexOf('\n}', a));
+    assert.match(r, /await lesePdfBauen\([^\n]*PDF_FRAGE_LESEN\.pdfAusgabeBlob\(doc, vorgabe\)\);\n\s*if \(!blob\) return;/, fn + ': das PDF geht durch die Frage');
+    assert.match(r, /_dateiHerunterladen\(/, fn + ': und durch den einen Download-Pfad');
+  }
   const weg = HTML.slice(HTML.indexOf('function antwortWeitergeben('));
   const rumpf = weg.slice(0, weg.indexOf('\n}'));
   assert.match(rumpf, /art === 'pdf'[\s\S]*blob = await lesePdfBauen\(pdf, \(doc\) => PDF_FRAGE_LESEN\.pdfAusgabeBlob\(doc, vorgabe\)\);\n\s*if \(!blob\) return;/);
@@ -73,7 +80,7 @@ test('[Lese·PDF] das PDF geht als Bytes durch den einen Download-Pfad', () => {
 test('[Lese·PDF·Rot-Beweis] ein zweiter Aufruf außerhalb des Download-Pfads fiele auf', () => {
   const kopie = HTML.replace("antwortWeitergeben('pdf').catch(", "Promise.resolve(lesePdfBauen(antwortPdfModell(antwortDatensatz))).catch(");
   assert.notEqual(kopie, HTML);
-  assert.equal((kopie.match(/(?<!function )lesePdfBauen\(/g) || []).length, 2);
+  assert.equal((kopie.match(/(?<!function )lesePdfBauen\(/g) || []).length, 3);
 });
 
 const SCHREIBER = ['_pdfUtf8AlsBinaerstring', '_pdfStringEscape', '_pdfModDatum', '_pdfAnhangEinbetten'];

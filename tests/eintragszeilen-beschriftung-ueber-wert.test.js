@@ -147,7 +147,6 @@ test('[Eintragszeile·Bildschirm] Kern privat-de: jede Beschriftung steht über 
 test('[Eintragszeile·Bildschirm] Kern pro-de: jede Beschriftung steht über ihrem Wert, ohne Doppelpunkt und Trennpunkt', async () => {
   const { V } = ladeKern({ produkt: 'pro-de' });
   const r = await kernPruefen(V, 'pro-de');
-  assert.ok(r.felder.some((x) => x.feld.id === 'tpl_first_steps_when_absent'), 'der Anlassfall (Erste Schritte, wenn Sie verhindert sind) ist dabei');
   assert.ok(r.vorschlaegeGeprueft >= 1, 'Ausbeute: mindestens eine Liste mit vorgeschlagenen Schritten geprüft');
   assert.deepEqual(r.funde.slice(0, 15), [], r.funde.length + ' Funde (erste 15)');
 });

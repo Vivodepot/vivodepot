@@ -1,0 +1,41 @@
+{
+  "modulTyp": "rechtsraumStudio",
+  "rechtsraum": "DE",
+  "moduleVersion": 1,
+  "anbieterId": "vivodepot",
+  "blattInstrumente": [
+    [
+      "living-will",
+      "studio:dokPatientenverfuegung.text"
+    ],
+    [
+      "enduring-power-of-attorney",
+      "studio:dokVorsorgevollmacht.text"
+    ],
+    [
+      "custodianship-declaration",
+      "studio:dokBetreuungsverfuegung.text"
+    ],
+    [
+      "will",
+      "studio:dokTestament.text"
+    ],
+    [
+      "ki-verfuegung",
+      "studio:kiVerfuegung.text"
+    ],
+    [
+      "spousal-emergency-representation",
+      "studio:notvertretungDurchEhegatten.text"
+    ]
+  ],
+  "blattOhneEintrag": [
+    "spousal-emergency-representation"
+  ],
+  "anfrageGrundlagen": [
+    "studio:ihreEinwilligung.text",
+    "studio:einVertragMitIhnen.text",
+    "studio:eineGesetzlichePflicht.text",
+    "studio:ihrAntragBeiUns.text"
+  ]
+}

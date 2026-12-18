@@ -110,7 +110,8 @@ test('[Vor-Entschlüsseln·Lese-App·FR] der Satz gilt nur ohne offene Datei; Zu
 
 test('[Vor-Entschlüsseln·Lese-App·FR·Rot-Beweis] ohne die Kette erschiene das unsignierte Modul', async () => {
   const roh = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
-  const a = roh.indexOf('      const b = typeof roh === \'string\' ? JSON.parse(roh) : roh;');
+  // Seit U2-ADR-535 (18.12.2026) steht die Kette im gemeinsamen Helfer _vorDepotBuendelKettePruefen; ersetzt wird ihr Aufruf samt Prüfstufe.
+  const a = roh.indexOf('      const tv = await _vorDepotBuendelKettePruefen(roh, opts);\n      if (!tv.gueltig || tv.nutzlast.modulTyp !== \'textsatz\') continue;');
   const e = roh.indexOf('      const sprache = tv.nutzlast.sprache;');
   assert.ok(a > 0 && e > a, 'Vorbedingung: die Kette steht in vorDepotTextsatzPruefenLesen');
   const ohneKette = roh.slice(0, a) + '      const tv = { nutzlast: typeof roh === \'string\' ? JSON.parse(roh) : roh };\n' + roh.slice(e);

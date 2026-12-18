@@ -250,7 +250,9 @@ test('[Notfall-Ausgabe·(b)] der QR bleibt die vCard der Kontakte, keine medizin
 test('[Notfall-Ausgabe·(c)] die IPS-Fassung kommt aus derselben Stelle wie das volle IPS', async () => {
   const k = await depot();
   const profile = (b) => [...new Set((b.entry || []).flatMap((e) => (e.resource && e.resource.meta && e.resource.meta.profile) || []))];
-  const voll = profile(k.V.fhirIpsBundle(jetzt, {}));
+  // Verglichen mit dem vollen IPS gleicher Sensibilität: die Notfallkarte gibt ihre Zeilen als Gesundheitsangabe heraus (sensibel), das volle
+  // IPS ohne Schalter nicht; Vitalwerte (Schema 111 über die Tabelle im Modul) stehen sonst nur in der Notfallfassung.
+  const voll = profile(k.V.fhirIpsBundle(jetzt, { sensibel: true }));
   for (const p of profile(k.V.notfallIpsBundle(jetzt))) assert.ok(voll.includes(p), p + ' ist ein Profil des vollen IPS (eine Pinnung)');
   assert.match(funktionsKoerper('notfallIpsBundle'), /fhirIpsBundle\(/, 'gebaut über fhirIpsBundle, kein zweiter Bau');
 });

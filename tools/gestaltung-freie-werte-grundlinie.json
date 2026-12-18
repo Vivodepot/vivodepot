@@ -1,12 +1,12 @@
 {
  "gegenstand": "Deklarationen mit freier Zahl statt var(--…) in tools/erscheinung/stil/grundlage.css (Kommentare maskiert, erzeugter Block der Definition ausgenommen), je Art. Zählweg: tools/gestaltung-freie-werte.js. Die Zahl kann nur sinken.",
- "stichtag": "2026-11-30",
+ "stichtag": "2026-12-17",
  "zahlen": {
-  "padding": 38,
+  "padding": 36,
   "margin": 26,
   "gap": 16,
   "radius": 10,
-  "trefferMin": 39,
+  "trefferMin": 38,
   "mediaFrei": 11
  }
 }

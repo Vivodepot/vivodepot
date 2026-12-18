@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Abholseite für eine frei eingegebene FHIR-Adresse (Abhol-Baustein EU Health Data API). Getrennt von abholen.html, weil
+     die Einrichtung der Person irgendwo liegen kann: nur hier connect-src https:. Die Anmeldung kehrt auf genau diese Seite
+     zurück (redirect_uri = Herkunft + Pfad dieser Seite), darum gilt auch beim Token-Abruf diese CSP. Dieselben Skripte wie
+     abholen.html; data-art wählt den Weg. Kein Inline-Skript, keine fremden Skripte. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Vivodepot</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="abholen.css">
+</head>
+<body data-art="andere-adresse">
+<h1 id="titel"></h1>
+<p id="einleitung" class="hinweis"></p>
+<div id="wahl" class="kasten">
+  <label><span id="adresse-beschriftung"></span>
+    <input id="adresse" type="url" inputmode="url" autocomplete="off" spellcheck="false"></label>
+  <button id="anmelden" type="button"></button>
+  <p><a id="anderer-weg" href="abholen.html"></a></p>
+</div>
+<div id="ergebnis" class="kasten" hidden>
+  <p id="stand" role="status"></p>
+  <p id="nicht-angeboten" class="hinweis" hidden></p>
+  <div id="dateien"></div>
+  <button id="abmelden" type="button"></button>
+</div>
+<p id="fehler" class="fehler" role="alert" hidden></p>
+<script src="smart-patient.js"></script>
+<script src="abholen-daten.js"></script>
+<script src="abholen.js"></script>
+</body>
+</html>

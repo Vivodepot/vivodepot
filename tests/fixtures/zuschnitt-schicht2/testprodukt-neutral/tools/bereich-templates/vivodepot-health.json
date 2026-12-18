@@ -18,6 +18,10 @@
         {
           "format": "isik",
           "labelSchluessel": "isikExportKurz"
+        },
+        {
+          "format": "fhir-messwerte",
+          "labelSchluessel": "exportMesswerteLabel"
         }
       ],
       "wizards": [
@@ -216,6 +220,9 @@
                       "wert": "active"
                     },
                     {
+                      "wert": "inactive"
+                    },
+                    {
                       "wert": "resolved"
                     }
                   ]
@@ -229,6 +236,9 @@
                     },
                     {
                       "wert": "suspected"
+                    },
+                    {
+                      "wert": "refuted"
                     }
                   ]
                 }
@@ -252,6 +262,18 @@
                       "wert": "active"
                     },
                     {
+                      "wert": "recurrence"
+                    },
+                    {
+                      "wert": "relapse"
+                    },
+                    {
+                      "wert": "inactive"
+                    },
+                    {
+                      "wert": "remission"
+                    },
+                    {
                       "wert": "resolved"
                     }
                   ]
@@ -265,8 +287,21 @@
                     },
                     {
                       "wert": "suspected"
+                    },
+                    {
+                      "wert": "provisional"
+                    },
+                    {
+                      "wert": "differential"
+                    },
+                    {
+                      "wert": "refuted"
                     }
                   ]
+                },
+                {
+                  "id": "trigger",
+                  "typ": "text"
                 }
               ]
             },
@@ -282,10 +317,44 @@
               "sensibel": true,
               "typ": "text",
               "codeListe": "atc",
-              "dosisAmChip": true
+              "dosisAmChip": true,
+              "chipAngaben": [
+                {
+                  "id": "status",
+                  "typ": "auswahl",
+                  "optionen": [
+                    {
+                      "wert": "active"
+                    },
+                    {
+                      "wert": "completed"
+                    },
+                    {
+                      "wert": "intended"
+                    },
+                    {
+                      "wert": "stopped"
+                    },
+                    {
+                      "wert": "on-hold"
+                    },
+                    {
+                      "wert": "not-taken"
+                    },
+                    {
+                      "wert": "unknown"
+                    }
+                  ]
+                },
+                {
+                  "id": "statusReason",
+                  "typ": "text"
+                }
+              ]
             },
             {
               "id": "insuranceNumber",
+              "kennung": "person",
               "sensibel": true,
               "typ": "text"
             },
@@ -448,23 +517,68 @@
             {
               "id": "vaccinations",
               "sensibel": true,
-              "typ": "text",
+              "typ": "liste",
+              "ausText": "vaccine",
               "ebene": "modul",
-              "vorschlaege": [
-                "Testtext 21",
-                "Testtext 22",
-                "Testtext 23",
-                "Testtext 24",
-                "Testtext 25",
-                "Testtext 26",
-                "Testtext 27",
-                "Testtext 28",
-                "Testtext 29",
-                "Testtext 30",
-                "Testtext 31",
-                "Testtext 32",
-                "Testtext 33",
-                "Testtext 34"
+              "zusammenfassungFelder": [
+                "vaccine",
+                "targetDisease",
+                "date",
+                "doseNumber"
+              ],
+              "unterFelder": [
+                {
+                  "id": "vaccine",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "date",
+                  "sensibel": true,
+                  "typ": "datum",
+                  "keineZukunft": true
+                },
+                {
+                  "id": "doseNumber",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "targetDisease",
+                  "sensibel": true,
+                  "typ": "text",
+                  "vorschlaege": [
+                    "Testtext 21",
+                    "Testtext 22",
+                    "Testtext 23",
+                    "Testtext 24",
+                    "Testtext 25",
+                    "Testtext 26",
+                    "Testtext 27",
+                    "Testtext 28",
+                    "Testtext 29",
+                    "Testtext 30",
+                    "Testtext 31",
+                    "Testtext 32",
+                    "Testtext 33",
+                    "Testtext 34"
+                  ]
+                },
+                {
+                  "id": "lotNumber",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "manufacturer",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "performer",
+                  "sensibel": true,
+                  "typ": "text"
+                }
               ]
             },
             {

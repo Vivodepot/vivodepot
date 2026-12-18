@@ -112,7 +112,7 @@ const INHALT = {
 
 test('1b Wächter: basistemplate-inhalte.json === STANDARD_VORLAGEN (kanonisch, pro id)', () => {
   const { V } = ladeKern();
-  const json = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs/template-generator/basistemplate-inhalte.json'), 'utf8'));
+  const json = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'template-generator', 'basistemplate-inhalte.json'), 'utf8'));   // zuschnitt-privat: nur-privat-Test (VORLAGEN)
   const byId = {}; for (const e of json) byId[e.id] = e;
   assert.equal(json.length, V.STANDARD_VORLAGEN.length, 'gleiche Anzahl');
   for (const v of V.STANDARD_VORLAGEN) {

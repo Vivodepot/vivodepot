@@ -1,0 +1,241 @@
+{
+ "modulTyp": "studioBeispiele",
+ "sprache": "en",
+ "moduleVersion": 1,
+ "anbieterId": "probe",
+ "vorlagen": {
+  "bibliothek": {
+   "ort": "start",
+   "kachelTitel": "Reader's pass",
+   "symbol": {
+    "d": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z",
+    "stroke-width": "1.8",
+    "stroke-linejoin": "round",
+    "stroke-linecap": "round"
+   },
+   "titel": "Reader's pass of the town library",
+   "zweck": "Borrowing books and media",
+   "kachelText": "Name, date of birth, address",
+   "beschreibung": "Invented example: reader's pass.",
+   "felder": [
+    {
+     "feldname": "First name",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Person"
+    },
+    {
+     "feldname": "Last name",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Person"
+    },
+    {
+     "feldname": "Date of birth",
+     "feldtyp": "datum",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Person"
+    },
+    {
+     "feldname": "Street",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Address"
+    },
+    {
+     "feldname": "House number",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Address"
+    },
+    {
+     "feldname": "Postcode",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Address"
+    },
+    {
+     "feldname": "City",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Address"
+    }
+   ]
+  },
+  "verein": {
+   "ort": "start",
+   "kachelTitel": "Joining a choir",
+   "symbol": {
+    "d": "M9 18V5l10-2v13",
+    "stroke-width": "1.8",
+    "stroke-linejoin": "round",
+    "stroke-linecap": "round"
+   },
+   "titel": "Joining the choir",
+   "zweck": "Membership and yearly fee",
+   "kachelText": "Name, address, email",
+   "beschreibung": "Invented example: joining a choir.",
+   "felder": [
+    {
+     "feldname": "First name",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Person"
+    },
+    {
+     "feldname": "Last name",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Person"
+    },
+    {
+     "feldname": "Street",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Address"
+    },
+    {
+     "feldname": "House number",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Address"
+    },
+    {
+     "feldname": "Postcode",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Address"
+    },
+    {
+     "feldname": "City",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Address"
+    },
+    {
+     "feldname": "Email",
+     "feldtyp": "text",
+     "pflicht": false,
+     "bereich": "identity",
+     "gruppe": "Person"
+    }
+   ]
+  },
+  "praxis": {
+   "ort": "start",
+   "kachelTitel": "First visit to a physiotherapist",
+   "symbol": {
+    "d": "M12 4v16M4 12h16",
+    "stroke-width": "1.8",
+    "stroke-linejoin": "round",
+    "stroke-linecap": "round"
+   },
+   "titel": "First visit, physiotherapy",
+   "zweck": "Admission before the first treatment",
+   "kachelText": "Name, date of birth, health insurance",
+   "beschreibung": "Invented example: physiotherapy admission.",
+   "felder": [
+    {
+     "feldname": "First name",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Person"
+    },
+    {
+     "feldname": "Last name",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Person"
+    },
+    {
+     "feldname": "Date of birth",
+     "feldtyp": "datum",
+     "pflicht": true,
+     "bereich": "identity",
+     "gruppe": "Person"
+    },
+    {
+     "feldname": "Health insurance",
+     "feldtyp": "text",
+     "pflicht": true,
+     "bereich": "health",
+     "gruppe": "Insurance"
+    }
+   ]
+  }
+ },
+ "assistent": {
+  "behoerde": {
+   "titel": "Request at the citizens' office",
+   "fragen": [
+    {
+     "reg": "vorname"
+    },
+    {
+     "reg": "nachname"
+    },
+    {
+     "reg": "email"
+    },
+    {
+     "frage": "Request",
+     "pflicht": true,
+     "antworten": [
+      "Certificate",
+      "Change of address",
+      "Lost property"
+     ]
+    }
+   ]
+  },
+  "andere": {
+   "titel": "Contact form",
+   "fragen": [
+    {
+     "reg": "vorname"
+    },
+    {
+     "reg": "nachname"
+    },
+    {
+     "reg": "email"
+    }
+   ]
+  }
+ },
+ "anfrage": {
+  "termin": {
+   "titel": "Appointment at the citizens' office",
+   "zweck": "Arrange an appointment",
+   "felder": [
+    [
+     "vorname",
+     "To address you at the appointment"
+    ],
+    [
+     "nachname",
+     "To find the booking"
+    ],
+    [
+     "email",
+     "To confirm the appointment"
+    ]
+   ]
+  }
+ }
+}

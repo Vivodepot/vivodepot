@@ -429,6 +429,22 @@ const EXPORT_HOOK = `
   // Freigabe zurücknehmen (02.11.2026, Nachtrag U2-ADR-120/183). typeof-abgesichert (ältere Kerne).
   uebergabeAblageLesen: (typeof uebergabeAblageLesen !== 'undefined' ? uebergabeAblageLesen : undefined),
   uebergabeAblageVermerken: (typeof uebergabeAblageVermerken !== 'undefined' ? uebergabeAblageVermerken : undefined),
+  // Erklärung bei Dritten und Ablauf des Freigabe-Links (13.12.2026)
+  uebergabeErklaerungLesen: (typeof uebergabeErklaerungLesen !== 'undefined' ? uebergabeErklaerungLesen : undefined),
+  uebergabeErklaerungEintragen: (typeof uebergabeErklaerungEintragen !== 'undefined' ? uebergabeErklaerungEintragen : undefined),
+  uebergabeErklaerungGrundlagen: (typeof uebergabeErklaerungGrundlagen !== 'undefined' ? uebergabeErklaerungGrundlagen : undefined),
+  _erklaerungsGrundlagenAusModulen: (typeof _erklaerungsGrundlagenAusModulen !== 'undefined' ? _erklaerungsGrundlagenAusModulen : undefined),
+  uebergabeErklaerungConsent: (typeof uebergabeErklaerungConsent !== 'undefined' ? uebergabeErklaerungConsent : undefined),
+  uebergabeErklaerungZeilen: (typeof uebergabeErklaerungZeilen !== 'undefined' ? uebergabeErklaerungZeilen : undefined),
+  uebergabeErklaerungPdfZeilen: (typeof uebergabeErklaerungPdfZeilen !== 'undefined' ? uebergabeErklaerungPdfZeilen : undefined),
+  uebergabeErklaerungPdfTitel: (typeof uebergabeErklaerungPdfTitel !== 'undefined' ? uebergabeErklaerungPdfTitel : undefined),
+  uebergabeErklaerungPdfErzeugen: (typeof uebergabeErklaerungPdfErzeugen !== 'undefined' ? uebergabeErklaerungPdfErzeugen : undefined),
+  uebergabeErklaerungHerausgeben: (typeof uebergabeErklaerungHerausgeben !== 'undefined' ? uebergabeErklaerungHerausgeben : undefined),
+  flowUebergabeErklaerungErfassen: (typeof flowUebergabeErklaerungErfassen !== 'undefined' ? flowUebergabeErklaerungErfassen : undefined),
+  uebergabeFreigabeAblaufText: (typeof uebergabeFreigabeAblaufText !== 'undefined' ? uebergabeFreigabeAblaufText : undefined),
+  uebergabeAktionenHTML: (typeof uebergabeAktionenHTML !== 'undefined' ? uebergabeAktionenHTML : undefined),
+  _erklaerungFelderHTML: (typeof _erklaerungFelderHTML !== 'undefined' ? _erklaerungFelderHTML : undefined),
+  _formatAngabeFeldHTML: (typeof _formatAngabeFeldHTML === 'function' ? _formatAngabeFeldHTML : undefined),   // Teil D sprachluecken-messen (Angaben fÃ¼r diesen Antrag)
   uebergabeAngabenErgaenzen: (typeof uebergabeAngabenErgaenzen !== 'undefined' ? uebergabeAngabenErgaenzen : undefined),
   uebergabeAblageErgebnisSetzen: (typeof uebergabeAblageErgebnisSetzen !== 'undefined' ? uebergabeAblageErgebnisSetzen : undefined),
   uebergabeFreigabeZuruecknehmenAdresse: (typeof uebergabeFreigabeZuruecknehmenAdresse !== 'undefined' ? uebergabeFreigabeZuruecknehmenAdresse : undefined),
@@ -641,6 +657,47 @@ const EXPORT_HOOK = `
   anfrageWiederOeffnen: (typeof anfrageWiederOeffnen !== 'undefined' ? anfrageWiederOeffnen : undefined),
   // U-3b Posteingang (Schema 103, U2-ADR-529, 17.11.2026); ältere Fassungen laden ohne sie
   posteingangListe: (typeof posteingangListe === 'function' ? posteingangListe : undefined),
+  // Geräte-Import K1–K3, M1 (05.12.2026, U2-ADR-530): per typeof, weil ein älterer Kern unter diesem Adapter sie nicht kennt
+  ZIP_GRENZEN: (typeof ZIP_GRENZEN !== 'undefined' ? ZIP_GRENZEN : undefined),
+  zipVerzeichnisLesen: (typeof zipVerzeichnisLesen !== 'undefined' ? zipVerzeichnisLesen : undefined),
+  zipEintragLesen: (typeof zipEintragLesen !== 'undefined' ? zipEintragLesen : undefined),
+  STROM_GRENZEN: (typeof STROM_GRENZEN !== 'undefined' ? STROM_GRENZEN : undefined),
+  xmlStromLeser: (typeof xmlStromLeser !== 'undefined' ? xmlStromLeser : undefined),
+  csvStromLeser: (typeof csvStromLeser !== 'undefined' ? csvStromLeser : undefined),
+  MESSWERTE_MAX: (typeof MESSWERTE_MAX !== 'undefined' ? MESSWERTE_MAX : undefined),
+  messwerteListe: (typeof messwerteListe !== 'undefined' ? messwerteListe : undefined),
+  messwerteAufnehmen: (typeof messwerteAufnehmen !== 'undefined' ? messwerteAufnehmen : undefined),
+  STROM_LESER: (typeof STROM_LESER !== 'undefined' ? STROM_LESER : undefined),
+  messreiheKanaele: (typeof messreiheKanaele !== 'undefined' ? messreiheKanaele : undefined),
+  messreiheEinheitLesen: (typeof messreiheEinheitLesen !== 'undefined' ? messreiheEinheitLesen : undefined),
+  messreiheTageswerte: (typeof messreiheTageswerte !== 'undefined' ? messreiheTageswerte : undefined),
+  messreiheLesen: (typeof messreiheLesen !== 'undefined' ? messreiheLesen : undefined),
+  _messzeitIso: (typeof _messzeitIso !== 'undefined' ? _messzeitIso : undefined),
+  messwerteAusgabe: (typeof messwerteAusgabe !== 'undefined' ? messwerteAusgabe : undefined),
+  ausgabeKanal: (typeof ausgabeKanal !== 'undefined' ? ausgabeKanal : undefined),
+  bereichAusgabe: (typeof bereichAusgabe !== 'undefined' ? bereichAusgabe : undefined),
+  bereichAusgabeKontext: (typeof bereichAusgabeKontext !== 'undefined' ? bereichAusgabeKontext : undefined),
+  _xmlElementSchreiben: (typeof _xmlElementSchreiben !== 'undefined' ? _xmlElementSchreiben : undefined),   // Plan-Ausgabe 18.12.2026
+  _vorlageFilter: (typeof _vorlageFilter !== 'undefined' ? _vorlageFilter : undefined),   // Plan-Ausgabe W2b 18.12.2026
+  _vorlageFormFiltern: (typeof _vorlageFormFiltern !== 'undefined' ? _vorlageFormFiltern : undefined),
+  _vorlageDatumSchreiben: (typeof _vorlageDatumSchreiben !== 'undefined' ? _vorlageDatumSchreiben : undefined),
+  _ausgabePerson: (typeof _ausgabePerson !== 'undefined' ? _ausgabePerson : undefined),
+  planSeitenAufteilen: (typeof planSeitenAufteilen !== 'undefined' ? planSeitenAufteilen : undefined),
+  planXmlOhneProlog: (typeof planXmlOhneProlog !== 'undefined' ? planXmlOhneProlog : undefined),
+  planTraegerBild: (typeof planTraegerBild !== 'undefined' ? planTraegerBild : undefined),
+  planBlattZeichnen: (typeof planBlattZeichnen !== 'undefined' ? planBlattZeichnen : undefined),
+  planAusgabeSeiten: (typeof planAusgabeSeiten !== 'undefined' ? planAusgabeSeiten : undefined),
+  planAusgabePdf: (typeof planAusgabePdf !== 'undefined' ? planAusgabePdf : undefined),
+  planAusgabeGrundText: (typeof planAusgabeGrundText !== 'undefined' ? planAusgabeGrundText : undefined),
+  flowPlanAusFormatModulAusgeben: (typeof flowPlanAusFormatModulAusgeben !== 'undefined' ? flowPlanAusFormatModulAusgeben : undefined),
+  ausgabeKanalFuerFormat: (typeof ausgabeKanalFuerFormat !== 'undefined' ? ausgabeKanalFuerFormat : undefined),
+  ausgabeKennungAngebote: (typeof ausgabeKennungAngebote !== 'undefined' ? ausgabeKennungAngebote : undefined),
+  rechtsraumKennungsart: (typeof rechtsraumKennungsart !== 'undefined' ? rechtsraumKennungsart : undefined),
+  auszugLinkTeile: (typeof auszugLinkTeile !== 'undefined' ? auszugLinkTeile : undefined),
+  shlLinkMitAbholseite: (typeof shlLinkMitAbholseite !== 'undefined' ? shlLinkMitAbholseite : undefined),
+  AB_WERK_FORMATMODUL_QUELLEN: (typeof AB_WERK_FORMATMODUL_QUELLEN !== 'undefined' ? AB_WERK_FORMATMODUL_QUELLEN : undefined),
+  _messwertePdfModell: (typeof _messwertePdfModell !== 'undefined' ? _messwertePdfModell : undefined),
+  _messwertQuelle: (typeof _messwertQuelle !== 'undefined' ? _messwertQuelle : undefined),
   posteingangAufnehmen: (typeof posteingangAufnehmen === 'function' ? posteingangAufnehmen : undefined),
   posteingangEntfernen: (typeof posteingangEntfernen === 'function' ? posteingangEntfernen : undefined),
   posteingangIstUnterlage: (typeof posteingangIstUnterlage === 'function' ? posteingangIstUnterlage : undefined),
@@ -721,7 +778,9 @@ const EXPORT_HOOK = `
   // W-7, Zug 3 (09.08.2026) — vier berechnete Fristen. Die vier Einzelfunktionen sind mit
   // A419 Weg 2 (21.08.2026) entfallen: die Regeln stehen deklarativ an den Felddefinitionen.
   _fristHinweisFuerFeld, _fristPlusWerktage, _fristPlusWochen, _fristPlusMonate,
-  FELD_FRIST_DAUERN, feldFristRegelPruefen,
+  FELD_FRIST_DAUER_FORM: (typeof FELD_FRIST_DAUER_FORM !== 'undefined' ? FELD_FRIST_DAUER_FORM : undefined),
+  _fristDauerRechner: (typeof _fristDauerRechner === 'function' ? _fristDauerRechner : undefined),
+  feldFristRegelPruefen,
   // U2-ADR-110: der Datums-Einstieg selbst — die Probe fragt ihn DIREKT, statt sein Verhalten
   // ueber zwei Zwischenschichten zu erschliessen.
   _heuteTeile,
@@ -796,6 +855,7 @@ const EXPORT_HOOK = `
   importAutoritativDokument, _istAutoritativesMedDokument, _autoritativesMedDokumentTyp, _medDokAussteller,
   FHIR_LAB_DOC_IG, FHIR_HDR_DOC_IG, FHIR_IPS_DOC_IG,
   _igStrukturPruefen: (typeof _igStrukturPruefen !== 'undefined' ? _igStrukturPruefen : undefined),   // Nachtrag U2-ADR-045: Strukturprüfung offline
+  einheitPruefen: (typeof einheitPruefen === 'function' ? einheitPruefen : undefined),   // 13.12.2026: Prüfer-Art einheiten@1
   _igBefundHTML: (typeof _igBefundHTML !== 'undefined' ? _igBefundHTML : undefined),
   // Neuschnitt FHIR-Prüfer (02.12.2026): die Prüfmodule je Art statt des festen Regelauszugs; typeof, weil ältere Kerne sie nicht tragen.
   pruefmoduleDerArt: (typeof pruefmoduleDerArt === 'function' ? pruefmoduleDerArt : undefined),
@@ -820,7 +880,16 @@ const EXPORT_HOOK = `
   _fhirZeileHTML: (typeof _fhirZeileHTML !== 'undefined' ? _fhirZeileHTML : undefined),
   // U2-ADR-047 — SHL-Provider (Offline-Teil): JWE + shlink:/-Payload; Upload = offener Stub
   _jweCompactDir, shlProviderPayload, shlUriBauen, shlDateiHochladen, shlProviderErzeugen, SHL_URI_PRAEFIX,
-  MARKEN_ADRESSEN: (typeof MARKEN_ADRESSEN !== 'undefined' ? MARKEN_ADRESSEN : undefined),
+  // Die Adressen der Marke (13.12.2026): im Kern nur noch über das Marken-Modul (_markeAdresse). Für die Proben hier als
+  // Werte des geladenen Produkts, ab Werk gelesen; im nackten Gerüst null.
+  // typeof-abgesichert: Proben laden auch Kernfassungen von vor dem Marken-Modul; dort gilt die alte Konstante.
+  MARKEN_ADRESS_NAMEN: (typeof MARKEN_ADRESS_NAMEN !== 'undefined' ? MARKEN_ADRESS_NAMEN : undefined),
+  _markeAdresse: (typeof _markeAdresse === 'function' ? _markeAdresse : undefined),
+  _markeAktualisierungen: (typeof _markeAktualisierungen === 'function' ? _markeAktualisierungen : undefined),
+  MARKEN_ADRESSEN: (typeof _markeAdresse === 'function' && typeof MARKEN_ADRESS_NAMEN !== 'undefined'
+    ? Object.freeze(Object.assign({ aktualisierungen: _markeAktualisierungen() },
+      Object.fromEntries(MARKEN_ADRESS_NAMEN.map((n) => [n, _markeAdresse(n)]))))
+    : (typeof MARKEN_ADRESSEN !== 'undefined' ? MARKEN_ADRESSEN : undefined)),
   ablageRueckgabeLesen: (typeof ablageRueckgabeLesen !== 'undefined' ? ablageRueckgabeLesen : undefined),
   shlLinkAusRueckgabe: (typeof shlLinkAusRueckgabe !== 'undefined' ? shlLinkAusRueckgabe : undefined),
   // „Link senden“ für jeden Auszug (v932): typeof-abgesichert, weil Proben auch ältere Kernfassungen laden
@@ -841,8 +910,28 @@ const EXPORT_HOOK = `
   podAblegen: (typeof podAblegen !== 'undefined' ? podAblegen : undefined),
   podAdressePruefen: (typeof podAdressePruefen !== 'undefined' ? podAdressePruefen : undefined),
   podSicherungAblegen: (typeof podSicherungAblegen !== 'undefined' ? podSicherungAblegen : undefined),
-  POD_BRUECKE_URL: (typeof POD_BRUECKE_URL !== 'undefined' ? POD_BRUECKE_URL : undefined),
-  POD_BRUECKE_HERKUNFT: (typeof POD_BRUECKE_HERKUNFT !== 'undefined' ? POD_BRUECKE_HERKUNFT : undefined),
+  POD_BRUECKE_URL: (typeof _markeAdresse === 'function' ? _markeAdresse('podBruecke')
+    : (typeof POD_BRUECKE_URL !== 'undefined' ? POD_BRUECKE_URL : undefined)),
+  POD_BRUECKE_HERKUNFT: (typeof _markeAdresse === 'function'
+    ? (_markeAdresse('podBruecke') ? new URL(_markeAdresse('podBruecke')).origin : null)
+    : (typeof POD_BRUECKE_HERKUNFT !== 'undefined' ? POD_BRUECKE_HERKUNFT : undefined)),
+  austauschSenden: (typeof austauschSenden !== 'undefined' ? austauschSenden : undefined),
+  austauschSendenMitHinweis: (typeof austauschSendenMitHinweis !== 'undefined' ? austauschSendenMitHinweis : undefined),
+  flowMappeSenden: (typeof flowMappeSenden !== 'undefined' ? flowMappeSenden : undefined),
+  _mappeSendenAngebot: (typeof _mappeSendenAngebot !== 'undefined' ? _mappeSendenAngebot : undefined),
+  AUSTAUSCH_BRUECKE_URL: (typeof _markeAdresse === 'function' ? _markeAdresse('austauschBruecke') : undefined),
+  _austauschBrueckeUrl: (typeof _austauschBrueckeUrl !== 'undefined' ? _austauschBrueckeUrl : undefined),
+  AUSTAUSCH_BRUECKE_HERKUNFT: (typeof _markeAdresse === 'function'
+    ? (_markeAdresse('austauschBruecke') ? new URL(_markeAdresse('austauschBruecke')).origin : null) : undefined),
+  AUSTAUSCH_FRIST_MS: (typeof AUSTAUSCH_FRIST_MS !== 'undefined' ? AUSTAUSCH_FRIST_MS : undefined),
+  gegenstelleModulPruefen: (typeof gegenstelleModulPruefen !== 'undefined' ? gegenstelleModulPruefen : undefined),
+  gegenstelleModulEinbetten: (typeof gegenstelleModulEinbetten !== 'undefined' ? gegenstelleModulEinbetten : undefined),
+  gegenstelleDokumentProfile: (typeof gegenstelleDokumentProfile !== 'undefined' ? gegenstelleDokumentProfile : undefined),
+  gegenstelleArt: (typeof gegenstelleArt !== 'undefined' ? gegenstelleArt : undefined),
+  gegenstellenFuer: (typeof gegenstellenFuer !== 'undefined' ? gegenstellenFuer : undefined),
+  GEGENSTELLE_AUFTRAG_FELDER: (typeof GEGENSTELLE_AUFTRAG_FELDER !== 'undefined' ? GEGENSTELLE_AUFTRAG_FELDER : undefined),
+  GEGENSTELLE_ART_FELDER: (typeof GEGENSTELLE_ART_FELDER !== 'undefined' ? GEGENSTELLE_ART_FELDER : undefined),
+  GEGENSTELLEN_VERWORFEN: (typeof GEGENSTELLEN_VERWORFEN !== 'undefined' ? GEGENSTELLEN_VERWORFEN : undefined),
   // Verzeichnis der Außenablagen (U2-ADR-520, 03.11.2026); typeof-Wächter für ältere Kerne
   podVerzeichnisVerschluesseln: (typeof podVerzeichnisVerschluesseln !== 'undefined' ? podVerzeichnisVerschluesseln : undefined),
   podVerzeichnisEntschluesseln: (typeof podVerzeichnisEntschluesseln !== 'undefined' ? podVerzeichnisEntschluesseln : undefined),
@@ -867,8 +956,11 @@ const EXPORT_HOOK = `
   shlEmpfangen: (typeof shlEmpfangen !== 'undefined' ? shlEmpfangen : undefined),
   shlVorschlagAblegen: (typeof shlVorschlagAblegen !== 'undefined' ? shlVorschlagAblegen : undefined),
   flowShlEmpfangen: (typeof flowShlEmpfangen !== 'undefined' ? flowShlEmpfangen : undefined),
-  SHL_ABHOL_URL: (typeof SHL_ABHOL_URL !== 'undefined' ? SHL_ABHOL_URL : undefined),
-  SHL_ABHOL_HERKUNFT: (typeof SHL_ABHOL_HERKUNFT !== 'undefined' ? SHL_ABHOL_HERKUNFT : undefined),
+  SHL_ABHOL_URL: (typeof _markeAdresse === 'function' ? _markeAdresse('shlAbholen')
+    : (typeof SHL_ABHOL_URL !== 'undefined' ? SHL_ABHOL_URL : undefined)),
+  SHL_ABHOL_HERKUNFT: (typeof _markeAdresse === 'function'
+    ? (_markeAdresse('shlAbholen') ? new URL(_markeAdresse('shlAbholen')).origin : null)
+    : (typeof SHL_ABHOL_HERKUNFT !== 'undefined' ? SHL_ABHOL_HERKUNFT : undefined)),
   SHL_EMPFANG_HOECHSTENS: (typeof SHL_EMPFANG_HOECHSTENS !== 'undefined' ? SHL_EMPFANG_HOECHSTENS : undefined),
   _shlHostBestaetigungZeigen: (typeof _shlHostBestaetigungZeigen !== 'undefined' ? _shlHostBestaetigungZeigen : undefined),
   // Die zwei Freigabewege (Nachtrag U2-ADR-047): exportiert, damit die Proben den Manifest-Weg
@@ -1122,12 +1214,18 @@ const EXPORT_HOOK = `
   // Format-Export (Teil 3)
   EXPORT_FORMATE, EXPORT_FORMAT_BY_ID, vollExportJSON, exportDateiname,
   formatAusgabeErzeugen: (typeof formatAusgabeErzeugen === 'function' ? formatAusgabeErzeugen : undefined),
+  formatSerialisieren: (typeof formatSerialisieren === 'function' ? formatSerialisieren : undefined),
   _vcardMenschenPdfModell: (typeof _vcardMenschenPdfModell === 'function' ? _vcardMenschenPdfModell : undefined),
   _dokumentPersonEinbetten: (typeof _dokumentPersonEinbetten === 'function' ? _dokumentPersonEinbetten : undefined),
   formatExportInhalt, flowFormatExport,
   // 17.09.2026 (Rundlauf): der Ausgabeweg eines Registry-Formats und seine Leer-Prüfung; typeof für ältere Kerne
   _formatExportDownload: (typeof _formatExportDownload === 'function' ? _formatExportDownload : undefined),
   _formatInhaltKnoten: (typeof _formatInhaltKnoten === 'function' ? _formatInhaltKnoten : undefined),   // U2-ADR-465 Nachtrag (W6b)
+  // Nachtrag 02.12.2026 (Antragsinhalt): der Angaben-Schritt, das PDF-Modell der Übergabe und der Element-Schreiber.
+  _formatAngabenSchritt: (typeof _formatAngabenSchritt === 'function' ? _formatAngabenSchritt : undefined),
+  _formatInhaltPdfModell: (typeof _formatInhaltPdfModell === 'function' ? _formatInhaltPdfModell : undefined),
+  _formatInhaltPdfBytes: (typeof _formatInhaltPdfBytes === 'function' ? _formatInhaltPdfBytes : undefined),
+  _xmlElementSchreiben: (typeof _xmlElementSchreiben === 'function' ? _xmlElementSchreiben : undefined),
   _credentialOhneClaims: (typeof _credentialOhneClaims === 'function' ? _credentialOhneClaims : undefined),
   // Format-Import (Import-Welle 1) — Spiegelbild der Export-Schicht
   IMPORT_FORMATE, IMPORT_FORMAT_BY_ID, importFormateFuerSektor, _sdJwtVctErkenner,
@@ -1205,6 +1303,10 @@ const EXPORT_HOOK = `
   _rechtsraumTextLesen: (typeof _rechtsraumTextLesen === 'function' ? _rechtsraumTextLesen : undefined),
   _rechtsraumTextsatzGrund: (typeof _rechtsraumTextsatzGrund === 'function' ? _rechtsraumTextsatzGrund : undefined),
   AB_WERK_RECHTSRAUM_TEXTSATZ: (typeof AB_WERK_RECHTSRAUM_TEXTSATZ !== 'undefined' ? AB_WERK_RECHTSRAUM_TEXTSATZ : undefined),
+  // Zutatenliste im Depot (09.12.2026, Spezifikation 9.8 bis 9.11).
+  AB_WERK_ZUTATENLISTE: (typeof AB_WERK_ZUTATENLISTE !== 'undefined' ? AB_WERK_ZUTATENLISTE : undefined),
+  ZUTATEN_ARTEN: (typeof ZUTATEN_ARTEN !== 'undefined' ? ZUTATEN_ARTEN : undefined),
+  zutatenlisteGeprueft: (typeof zutatenlisteGeprueft === 'function' ? zutatenlisteGeprueft : undefined),
   // U2-ADR-121 Posten 8 (Zug 6) — Rechtsraum-Modul-Payload-Vertrag
   validateRechtsraumModul, _rechtsraumModulUebersetzen, _rechtsraumModulEinbetten,
   _rechtsraumModuleAusDepotAnmelden, _rechtsraumTypBekannt,
@@ -1244,6 +1346,7 @@ const EXPORT_HOOK = `
   buergermodulBuendelAnwenden: (typeof buergermodulBuendelAnwenden !== 'undefined' ? buergermodulBuendelAnwenden : undefined),
   // U2-ADR-307 — die Rechtsraum-Ueberlagerung fuer Feld-Fristen.
   rechtsraumFristUeberlagerungSetzen: (typeof rechtsraumFristUeberlagerungSetzen !== 'undefined' ? rechtsraumFristUeberlagerungSetzen : undefined),
+  _rechtsraumUeberlagerungModul: (typeof _rechtsraumUeberlagerungModul === 'function' ? _rechtsraumUeberlagerungModul : undefined),
   _rechtsraumFristRegel: (typeof _rechtsraumFristRegel !== 'undefined' ? _rechtsraumFristRegel : undefined),
   // U2-ADR-314 — der Spiegel fuer den Gueltigkeits-Vorschlag, aus demselben Slot.
   _rechtsraumGueltigkeitVorschlag: (typeof _rechtsraumGueltigkeitVorschlag !== 'undefined' ? _rechtsraumGueltigkeitVorschlag : undefined),
@@ -1339,9 +1442,9 @@ const EXPORT_HOOK = `
   mappeAktivBestaetigen: (typeof mappeAktivBestaetigen === 'function' ? mappeAktivBestaetigen : undefined),
   // Format-Profile (Teil 3.5)
   baueAusMapping, VC_IDENTITAET_MAPPING, sdJwtVcIdentitaet,
-  XOEV_VERWALTUNG_MAPPING, xoevVerwaltung, EDCI_BILDUNG_MAPPING, edciBildung,
+  XOEV_VERWALTUNG_MAPPING, EDCI_BILDUNG_MAPPING, edciBildung,
   // Weitere Format-Exporte (Welle 1+2)
-  sdJwtVcFinanzen, VC_FINANZEN_MAPPING, fimVerwaltung, _codeStand,
+  sdJwtVcFinanzen, VC_FINANZEN_MAPPING, fimVerwaltung,
   sdJwtVcSozialversicherung, VC_SOZIALVERSICHERUNG_MAPPING,
   vcardIdentitaet, vcardMenschen, icsKalender, icsHatTermine,   // C7: ICS_TERMINE entfallen
   /* flowDocxExport ist am 21.08.2026 entfallen (Entscheidung 'Drei Zwecke, drei Ausgabewege').
@@ -1592,6 +1695,7 @@ const EXPORT_HOOK = `
   _ortHinweisFuerUmschlag,   // F5 Zug 1 (21.08.2026): der Torwaechter des Ort-Hinweises
   _empfaengerFaecherFuerSchreibweg, _zerfallAttrappe, _zerfallEintragLesen,
   _zerfallLaengenPruefen: (typeof _zerfallLaengenPruefen === 'function' ? _zerfallLaengenPruefen : undefined),
+  _fachTuerSchluessel: (typeof _fachTuerSchluessel === 'function' ? _fachTuerSchluessel : undefined),   // K-06: Fach-Umschläge am Schlüssel prüfen (tests/fach-gilt-bis.test.js)
   _fachSchluesselAusRoh: (typeof _fachSchluesselAusRoh === 'function' ? _fachSchluesselAusRoh : undefined),   // echte Fächer zählen (tests/lib/echte-faecher.js, 04.11.2026)
   ZERFALL_FACH_STUFE: (typeof ZERFALL_FACH_STUFE === 'number' ? ZERFALL_FACH_STUFE : undefined),   // Attrappen-Fächer (04.11.2026)
   flowEmpfaengerkreisBearbeiten, flowEmpfaengerkreisDatei, flowEmpfaengerkreisEntfernen,
@@ -1602,7 +1706,8 @@ const EXPORT_HOOK = `
   empfaengerQrPayloadBauen: (typeof empfaengerQrPayloadBauen !== 'undefined' ? empfaengerQrPayloadBauen : undefined),
   empfaengerQrHerausgeben: (typeof empfaengerQrHerausgeben !== 'undefined' ? empfaengerQrHerausgeben : undefined),
   flowEmpfaengerkreisQr: (typeof flowEmpfaengerkreisQr !== 'undefined' ? flowEmpfaengerkreisQr : undefined),
-  EMPFAENGER_QR_LESE_URL: (typeof EMPFAENGER_QR_LESE_URL !== 'undefined' ? EMPFAENGER_QR_LESE_URL : undefined),
+  EMPFAENGER_QR_LESE_URL: (typeof _markeAdresse === 'function' ? _markeAdresse('empfaengerQrLesen')
+    : (typeof EMPFAENGER_QR_LESE_URL !== 'undefined' ? EMPFAENGER_QR_LESE_URL : undefined)),
   EMPFAENGER_QR_HASH_PRAEFIX: (typeof EMPFAENGER_QR_HASH_PRAEFIX !== 'undefined' ? EMPFAENGER_QR_HASH_PRAEFIX : undefined),
   EMPFAENGER_QR_MAX_ZEICHEN: (typeof EMPFAENGER_QR_MAX_ZEICHEN !== 'undefined' ? EMPFAENGER_QR_MAX_ZEICHEN : undefined),
   EMPFAENGER_QR_VERSION: (typeof EMPFAENGER_QR_VERSION !== 'undefined' ? EMPFAENGER_QR_VERSION : undefined),
@@ -1678,6 +1783,8 @@ const EXPORT_HOOK = `
   _depotAusPasswortFinalisieren, flowDepotAnlegen,
   // Sicherheit Block B (Krypto-Gutachten-Befund 1.7) — Passphrase-Stärke + harte Grund-Schranke
   passwortStaerke, pwGrundFehler, pwStaerkeAnzeigeVerdrahten, PW_BLOCKLISTE,
+  // Kryptogutachten K-05 (14.12.2026) — Weitergabe-Passwörter nur „stark“ beim Setzen
+  pwWeitergabeFehler: (typeof pwWeitergabeFehler === 'function' ? pwWeitergabeFehler : undefined),
   // Passwortregeln offline nach BSI (18.10.2026) — der Umlaut-Hinweis der Stärkeanzeige
   pwHatWechselndeZeichen: (typeof pwHatWechselndeZeichen === 'function' ? pwHatWechselndeZeichen : undefined),
   // U2-ADR-463 (1) — Passwort-Vorschlag aus sechs zufälligen Wörtern
@@ -1759,7 +1866,8 @@ const EXPORT_HOOK = `
   // A70 (31.07.2026) — proaktive Stale-Cache-Warnung: Kern-Vergleich, die Prüfung und der DOM-anhängende Aufruf
   _staleCacheGeneration, _staleCacheWarnungPruefen, _staleCacheWarnungAnzeigen,
   // Datums-Helfer + Versions-Hinweis (Teil 3) — geteilt von der Dokument-Ebene (1b: Erinnerungs-Modell abgelöst)
-  BUILD_DATUM, AKTUALISIERUNGEN_LINK, VERSION_HINWEIS_SCHWELLE_TAGE, ERINNERUNG_TERMIN_FENSTER_TAGE,
+  BUILD_DATUM, AKTUALISIERUNGEN_LINK: (typeof _markeAktualisierungen === 'function' ? _markeAktualisierungen()
+    : (typeof AKTUALISIERUNGEN_LINK !== 'undefined' ? AKTUALISIERUNGEN_LINK : undefined)), VERSION_HINWEIS_SCHWELLE_TAGE, ERINNERUNG_TERMIN_FENSTER_TAGE,
   _erIsoVon, _erParseIso, _erTageBis, _erDatumPlusMonate,
   versionAlterTage, versionHinweisFaellig,
   // Ampel-Status (grün/gelb/rot) — übernommen aus beta.16, jetzt auf der Dokument-Ebene (1b: erinnerungAmpelStatus → dokumentAmpelStatus)
@@ -1775,7 +1883,12 @@ const EXPORT_HOOK = `
   // M1 (18.08.2026): die Marke laeuftAb an der Felddefinition
   FELD_MARKEN_ERLAUBT, feldMarkenPruefen, feldHatMarke,
   // M1 Zug 2/3 (18.08.2026): Eingabe und Vorschlag
-  feldGueltigkeitZeileHTML, feldGueltigkeitVorschlag, _ausweisGueltigkeitVorschlagWert, FELD_VORSCHLAG_REGELN,
+  feldGueltigkeitZeileHTML, feldGueltigkeitVorschlag,
+  // Nachfolge-ADR zu U2-ADR-314 (12.12.2026): die Zahlen stehen am Feld; die alten Namen kennt nur ein historischer Kern.
+  _ausweisGueltigkeitVorschlagWert: (typeof _ausweisGueltigkeitVorschlagWert !== 'undefined' ? _ausweisGueltigkeitVorschlagWert : undefined),
+  FELD_VORSCHLAG_REGELN: (typeof FELD_VORSCHLAG_REGELN !== 'undefined' ? FELD_VORSCHLAG_REGELN : undefined),
+  _gueltigkeitVorschlagMonate: (typeof _gueltigkeitVorschlagMonate !== 'undefined' ? _gueltigkeitVorschlagMonate : undefined),
+  _feldGueltigkeitRegel: (typeof _feldGueltigkeitRegel !== 'undefined' ? _feldGueltigkeitRegel : undefined),
   // U2-ADR-167 — die leise Prüf-Rhythmus-Änderung. Guard wie fassungenVergleichen: ein
   // historischer Kern (docx-streichung-gegenprobe.test.js) kennt sie noch nicht.
   feldPruefIntervallHinweisHTML: (typeof feldPruefIntervallHinweisHTML !== 'undefined' ? feldPruefIntervallHinweisHTML : undefined),
@@ -1823,6 +1936,17 @@ const EXPORT_HOOK = `
   vorDepotKonfigurationLaden: (typeof vorDepotKonfigurationLaden !== 'undefined' ? vorDepotKonfigurationLaden : undefined),
   vorDepotKonfigurationAnwenden: (typeof vorDepotKonfigurationAnwenden !== 'undefined' ? vorDepotKonfigurationAnwenden : undefined),
   modulEinlassenGeprueft: (typeof modulEinlassenGeprueft !== 'undefined' ? modulEinlassenGeprueft : undefined),
+  // Signierstelle unter v3 (12.12.2026, tests/signierstelle-v3.test.js)
+  _signierstelleVermerkPruefen: (typeof _signierstelleVermerkPruefen !== 'undefined' ? _signierstelleVermerkPruefen : undefined),
+  _cidSchluesselLesen: (typeof _cidSchluesselLesen !== 'undefined' ? _cidSchluesselLesen : undefined),
+  // Kaufbeleg (16.12.2026): Formprüfung, Probe gegen den Vorrat der Signierstelle
+  _kaufbelegFormPruefen: (typeof _kaufbelegFormPruefen !== 'undefined' ? _kaufbelegFormPruefen : undefined),
+  _kaufbelegPruefen: (typeof _kaufbelegPruefen !== 'undefined' ? _kaufbelegPruefen : undefined),
+  _kaufbelegPflichtLesen: (typeof _kaufbelegPflichtLesen !== 'undefined' ? _kaufbelegPflichtLesen : undefined),
+  modulBelegVerlust: (typeof modulBelegVerlust !== 'undefined' ? modulBelegVerlust : undefined),
+  _ohneKaufbeleg: (typeof _ohneKaufbeleg !== 'undefined' ? _ohneKaufbeleg : undefined),
+  RUECKGABE_LISTE: (typeof RUECKGABE_LISTE !== 'undefined' ? RUECKGABE_LISTE : undefined),
+  KAUFBELEG_ANBIETERTYP: (typeof KAUFBELEG_ANBIETERTYP !== 'undefined' ? KAUFBELEG_ANBIETERTYP : undefined),
   // Schutz-Wagen S1 (04.10.2026): Ladeprüfung aller Modultypen.
   _depotModuleBelegPruefen: (typeof _depotModuleBelegPruefen !== 'undefined' ? _depotModuleBelegPruefen : undefined),
   modulBelegGeprueft: (typeof modulBelegGeprueft !== 'undefined' ? modulBelegGeprueft : undefined),
@@ -1860,6 +1984,12 @@ const EXPORT_HOOK = `
   formatPruefungFormPruefen: (typeof formatPruefungFormPruefen !== 'undefined' ? formatPruefungFormPruefen : undefined),
   formatMusterUebersetzen: (typeof formatMusterUebersetzen !== 'undefined' ? formatMusterUebersetzen : undefined),
   formatVorpruefung: (typeof formatVorpruefung !== 'undefined' ? formatVorpruefung : undefined),
+  // 17.12.2026: Teil ausgabewerte am Format-Modul (tests/format-ausgabewerte.test.js)
+  ausgabeformat: (typeof ausgabeformat !== 'undefined' ? ausgabeformat : undefined),
+  ausgabeformatZeichenErsetzen: (typeof ausgabeformatZeichenErsetzen !== 'undefined' ? ausgabeformatZeichenErsetzen : undefined),
+  AUSGABEWERTE_VERWORFEN: (typeof AUSGABEWERTE_VERWORFEN !== 'undefined' ? AUSGABEWERTE_VERWORFEN : undefined),
+  _formatAusgabewerteAnwenden: (typeof _formatAusgabewerteAnwenden !== 'undefined' ? _formatAusgabewerteAnwenden : undefined),
+  AUSGABEWERTE_ZEICHENSAETZE: (typeof AUSGABEWERTE_ZEICHENSAETZE !== 'undefined' ? AUSGABEWERTE_ZEICHENSAETZE : undefined),
   /* U2-ADR-257 (Auftrag, 04.09.2026) — die Schreibseite. ALS typeof-Ausdruck: dieser
      Harnisch laedt auch KERNE AUS AELTEREN COMMITS (s. den Absatz weiter unten), und dort
      gibt es diese Namen nicht — ein blosser Name wuerfe dort "is not defined" und risse eine
@@ -2009,6 +2139,9 @@ const EXPORT_HOOK = `
   // U2-ADR-187 (01.09.2026) — Bereichs-Identität überlebt ihren Bereich. typeof-geschuetzt: der
   // Harnisch laedt auch Kerne aus aelteren Commits, die diese Namen noch nicht kennen.
   bereicheVerwaisteAlle: (typeof bereicheVerwaisteAlle !== 'undefined') ? bereicheVerwaisteAlle : undefined,
+  // Stufe C (14.12.2026): Erweiterung entfernen, Angaben bleiben (tests/ruecknahme-stufe-c.test.js).
+  erweiterungEntfernen: (typeof erweiterungEntfernen !== 'undefined') ? erweiterungEntfernen : undefined,
+  verwaisteAngabenLoeschen: (typeof verwaisteAngabenLoeschen !== 'undefined') ? verwaisteAngabenLoeschen : undefined,
   _bereichAnzeigenameAusId: (typeof _bereichAnzeigenameAusId !== 'undefined') ? _bereichAnzeigenameAusId : undefined,
   // Sidebar-Cluster-Gruppierung (U2-ADR-171, 25.08.2026) — typeof-abgesichert: historische
   // Kern-Stände (docx-streichung-gegenprobe u.a.) kennen diese Namen noch nicht.
@@ -2287,6 +2420,14 @@ const EXPORT_HOOK = `
   // Trust-Authority-Anker (produktiv, Laufzeit) + Test-Sentinel (nur Test-Injektion via opts.ankerJwk)
   TRUST_AUTHORITY_PUBLIC_JWK, TEST_SENTINEL_PUBLIC_JWK, TEST_SENTINEL_ISSUER,
   verifiziereProviderCredential,
+  fassungJwsPruefen: (typeof fassungJwsPruefen !== 'undefined' ? fassungJwsPruefen : undefined),   // Versions-Check (U2-ADR-097 §1, 09.12.2026)
+  _fassungsquelleForm: (typeof _fassungsquelleForm !== 'undefined' ? _fassungsquelleForm : undefined),
+  _markeFassungsquelle: (typeof _markeFassungsquelle !== 'undefined' ? _markeFassungsquelle : undefined),
+  _fassungPruefen: (typeof _fassungPruefen !== 'undefined' ? _fassungPruefen : undefined),
+  _fassungAusDienstHolen: (typeof _fassungAusDienstHolen !== 'undefined' ? _fassungAusDienstHolen : undefined),
+  FASSUNG_TYP: (typeof FASSUNG_TYP !== 'undefined' ? FASSUNG_TYP : undefined),
+  FASSUNG_ROLLE: (typeof FASSUNG_ROLLE !== 'undefined' ? FASSUNG_ROLLE : undefined),
+  FASSUNG_MAX_BYTES: (typeof FASSUNG_MAX_BYTES !== 'undefined' ? FASSUNG_MAX_BYTES : undefined),
   _verifiziereZertifikatGegenSchluessel: (typeof _verifiziereZertifikatGegenSchluessel !== 'undefined' ? _verifiziereZertifikatGegenSchluessel : undefined),
   AUSGABESTELLE_ANBIETERTYP: (typeof AUSGABESTELLE_ANBIETERTYP !== 'undefined' ? AUSGABESTELLE_ANBIETERTYP : undefined),
   VIVODEPOT_PRUEFSTELLE_ANBIETERTYP: (typeof VIVODEPOT_PRUEFSTELLE_ANBIETERTYP !== 'undefined' ? VIVODEPOT_PRUEFSTELLE_ANBIETERTYP : undefined),
@@ -2429,6 +2570,7 @@ const EXPORT_HOOK = `
   vorDepotSprachangebotVorhanden: (typeof vorDepotSprachangebotVorhanden === 'function' ? vorDepotSprachangebotVorhanden : undefined),
   vorDepotSprachenAngebot: (typeof vorDepotSprachenAngebot === 'function' ? vorDepotSprachenAngebot : undefined),
   vorDepotSprachKnopfHTML: (typeof vorDepotSprachKnopfHTML === 'function' ? vorDepotSprachKnopfHTML : undefined),
+  vorDepotSpracheOhneModulHTML: (typeof vorDepotSpracheOhneModulHTML === 'function' ? vorDepotSpracheOhneModulHTML : undefined),
   anfuehrungszeichen: (typeof anfuehrungszeichen === 'function' ? anfuehrungszeichen : undefined),
   _STRINGS_EINGEBAUT: (typeof _STRINGS_EINGEBAUT !== 'undefined' ? _STRINGS_EINGEBAUT : undefined),
   // U2-ADR-387 (Auftrag, Ab-Werk-Rangfolge, 08.09.2026) — das logikModul-Gegenstück zu
@@ -2834,8 +2976,13 @@ function ladeKern(opts) {
   if (erscheinung) bounds.unshift(erscheinung.bounds);
 
   const documentStub = makeDocument();
-  const windowStub = { crypto: webcrypto, addEventListener: () => {}, location: opts.location || { href: '' } };
+  // PBKDF2 in Unit-Tests abgesenkt (tests/lib/pbkdf2-testabsenkung.js): eine Hülle je Instanz, Produkt bleibt 600.000.
+  // opts.echteIterationen oder VD_PBKDF2_ECHT=1: echtes webcrypto. opts.pbkdf2Beobachten: sieht jede Ableitung.
+  const kernCrypto = require('./lib/pbkdf2-testabsenkung.js').kernCrypto(opts);
+  const windowStub = { crypto: kernCrypto, addEventListener: () => {}, location: opts.location || { href: '' } };
   if (opts.location) windowStub.location = opts.location;
+  // Probelauf v1086 (15.12.2026): der load-Hörer der Service-Worker-Registrierung — injizierbar, um serviceWorkerRegistrieren() zu fahren.
+  if (opts.windowAddEventListener) windowStub.addEventListener = opts.windowAddEventListener;
   if (opts.showSaveFilePicker) windowStub.showSaveFilePicker = opts.showSaveFilePicker;
   // Stück 4 (U2-ADR-031): istStandaloneWebApp() liest window.navigator / window.matchMedia —
   // separat injizierbar, um den „als App installiert"-Pfad (kein erhöhtes Risiko, kein Nudge) zu prüfen.
@@ -2852,7 +2999,7 @@ function ladeKern(opts) {
   // PDF ansehen (17.11.2026): die eingebettete PDF-Anzeige ist im Kern NUR window.vdPdfjs — hier injizierbar wie jsPDF.
   if (opts.pdfjs) windowStub.vdPdfjs = opts.pdfjs;
   const sandbox = {
-    crypto: webcrypto,
+    crypto: kernCrypto,
     TextEncoder, TextDecoder,
     btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
     atob: (b) => Buffer.from(b, 'base64').toString('binary'),
@@ -2905,6 +3052,8 @@ function ladeKern(opts) {
   // „jetzt"-Zeit an der UTC/lokal-Tagesgrenze für die Datums-Plausibilität). Ohne opts.Date bleibt
   // die kontext-eigene Date-Intrinsik unverändert — Bestandsverhalten aller anderen Tests.
   if (opts.Date) sandbox.Date = opts.Date;
+  // opts.MessageChannel (09.12.2026): der Versions-Check spricht über einen Nachrichtenkanal mit dem Service Worker (tests/fassungspruefung.test.js).
+  if (opts.MessageChannel) sandbox.MessageChannel = opts.MessageChannel;
   sandbox.globalThis = sandbox;
   // U2-ADR-457 Nachtrag v865: der Kern reicht die eingebettete noble-ed25519 (globalThis.vdNobleEd25519) in die Ableitung
   // des Halter-Schlüssels; im Browser setzt sie der Modul-Block, hier der Helfer aus demselben Block.

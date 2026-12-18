@@ -1,7 +1,7 @@
 {
   "hinweis": "ERZEUGT von tools/bausteinregister-bauen.js aus vivodepot.html (EINLASS_REGISTER) und tools/bausteinregister/beschriftungen.json. Nicht von Hand bearbeiten.",
   "fassung": {
-    "kern": "v1083"
+    "kern": "v1094"
   },
   "lizenz": {
     "spdx": "CC0-1.0",
@@ -20,7 +20,7 @@
     "hinweis": "Die Kennungen des Feldregisters derselben Fassung sind Bausteine."
   },
   "fassungen": "v<kern>/bausteine.json",
-  "anzahl": 16,
+  "anzahl": 17,
   "bausteine": [
     {
       "typ": "textsatz",
@@ -69,8 +69,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/rechtsraum-modul-schema.json",
-        "fassung": 10,
-        "fassungAdresse": "https://vivodepot.de/schemas/rechtsraum-modul/10.json"
+        "fassung": 13,
+        "fassungAdresse": "https://vivodepot.de/schemas/rechtsraum-modul/13.json"
       }
     },
     {
@@ -137,8 +137,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/format-modul-schema.json",
-        "fassung": 10,
-        "fassungAdresse": "https://vivodepot.de/schemas/format-modul/10.json"
+        "fassung": 17,
+        "fassungAdresse": "https://vivodepot.de/schemas/format-modul/17.json"
       }
     },
     {
@@ -154,8 +154,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/bereich-modul-schema.json",
-        "fassung": 2,
-        "fassungAdresse": "https://vivodepot.de/schemas/bereich-modul/2.json"
+        "fassung": 3,
+        "fassungAdresse": "https://vivodepot.de/schemas/bereich-modul/3.json"
       }
     },
     {
@@ -239,8 +239,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/branding-modul-schema.json",
-        "fassung": 3,
-        "fassungAdresse": "https://vivodepot.de/schemas/branding-modul/3.json"
+        "fassung": 5,
+        "fassungAdresse": "https://vivodepot.de/schemas/branding-modul/5.json"
       }
     },
     {
@@ -292,6 +292,23 @@
         "adresse": "https://vivodepot.de/schemas/lokales-modell-modul-schema.json",
         "fassung": 1,
         "fassungAdresse": "https://vivodepot.de/schemas/lokales-modell-modul/1.json"
+      }
+    },
+    {
+      "typ": "gegenstelle",
+      "status": "bereitgestellt",
+      "label": {
+        "de": "Gegenstelle",
+        "en": "Receiving system"
+      },
+      "zweck": {
+        "de": "Adresse, Anmeldung und Transport einer Stelle, an die die Person ein FHIR-Dokument sendet; ohne Zugangsdaten und ohne Schlüssel.",
+        "en": "Address, sign-in and transport of a system to which the person sends a FHIR document; without credentials and without a key."
+      },
+      "schema": {
+        "adresse": "https://vivodepot.de/schemas/gegenstelle-modul-schema.json",
+        "fassung": 1,
+        "fassungAdresse": "https://vivodepot.de/schemas/gegenstelle-modul/1.json"
       }
     }
   ]

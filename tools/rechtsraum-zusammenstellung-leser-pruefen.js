@@ -96,8 +96,8 @@ function pruefen(quelltext, liste = LESER) {
 }
 
 /* ── Die Leser der Währung (U2-ADR-480; Gegenlesung, 04.10.2026) ──────────────────────────────────────────────────────────────
-   `textsatzWaehrung()` liefert einen ISO-4217-Code oder null. Heute liest sie niemand: kein Betrag zeigt eine Währung, kein
-   Export schreibt ein Währungsfeld (`textsatzWaehrung` hat nur Proben als Aufrufer). Die Abnahme von WAEHRUNG-FEST-EUR
+   `textsatzWaehrung()` liefert einen ISO-4217-Code oder null. Kein Betrag zeigt eine Währung; ein Export schreibt sie nur in den
+   Textsatz eines Datensatzes (`_datensatzTextsatz`, 17.12.2026), bei null nicht. Die Abnahme von WAEHRUNG-FEST-EUR
    („bei null sichtbar ‚Währung nicht festgelegt‘, kein Exportfeld“) wird darum zur Regel für jeden künftigen Leser:
      · jeder Aufruf von textsatzWaehrung() steht hier, je Funktion, mit `art` und seinem Verhalten bei null (`beiNull`);
      · art 'anzeige' (rendert einen Betrag): der Funktionskörper nennt STRINGS.waehrungNichtFestgelegt — die sichtbare
@@ -108,7 +108,11 @@ function pruefen(quelltext, liste = LESER) {
    `probe` ist ein Testpfad oder, wo die Probe nicht hinausgeht, ihr Testtitel in eckigen Klammern. */
 const WAEHRUNG_FUNKTION = 'textsatzWaehrung';
 const WAEHRUNG_KENNZEICHNUNG = 'STRINGS.waehrungNichtFestgelegt';
-const WAEHRUNG_LESER = Object.freeze([]);
+const WAEHRUNG_LESER = Object.freeze([
+  Object.freeze({ funktion: '_datensatzTextsatz', art: 'export',
+    beiNull: 'der Datensatz einer Herausgabe trägt den Code in textsatz.regeln.waehrung nur, wenn einer gilt; bei null wird kein Währungsfeld geschrieben, nie still EUR',
+    probe: 'tests/mit-modul/antwort-schema.test.js' }),
+]);
 
 /* Direkte Lesungen des Währungsfelds (Gegenlesung, 04.10.2026 — die Lücke: ein Leser kann `.waehrung` aus Datei, Format oder
    Template lesen, ohne textsatzWaehrung() aufzurufen). Gezählt wird jede Funktion, die `.waehrung`, `[…]['waehrung']` oder ein
@@ -116,7 +120,8 @@ const WAEHRUNG_LESER = Object.freeze([]);
      · 'lesestelle'  textsatzWaehrung selbst;
      · 'import'      übernimmt eine Währung aus einer Datei oder Format-Definition in den Text eines Feldes;
      · 'pruefung'    prüft, filtert oder sammelt Codes, gibt keinen Betrag aus;
-     · 'anzeige'     rendert einen Betrag — muss STRINGS.waehrungNichtFestgelegt nennen (wie oben).
+     · 'anzeige'     rendert einen Betrag — muss STRINGS.waehrungNichtFestgelegt nennen (wie oben);
+     · 'export'      schreibt den Code in eine Ausgabe — `beiNull` erklärt, dass dann kein Währungsfeld geschrieben wird (wie oben).
    Eine Funktion außerhalb der Liste ist rot; ein Eintrag ohne Lesung ebenso. WAEHRUNG_DIREKT gilt für den Kern,
    WAEHRUNG_DIREKT_LESEN für die Lese-App; Studio und Issuer lesen das Feld nicht (Probe: die Probe „Währung aus dem Template“, U2-ADR-480). */
 const WAEHRUNG_DIREKT = Object.freeze([
@@ -134,13 +139,16 @@ const WAEHRUNG_DIREKT = Object.freeze([
   Object.freeze({ funktion: '_waehrungNurAusSaat', art: 'pruefung',
     beiNull: 'Schutz-Wagen S4: entfernt regeln.waehrung eines nicht zugelassenen Moduls (Fach und Mitschrift); ohne Wert nichts zu tun, keine Ausgabe',
     probe: 'tests/waehrung-nur-aus-saat.test.js' }),
+  Object.freeze({ funktion: '_datensatzTextsatz', art: 'export',
+    beiNull: 'der Datensatz einer Herausgabe trägt den Code in textsatz.regeln.waehrung nur, wenn einer gilt; bei null wird kein Währungsfeld geschrieben, nie still EUR',
+    probe: 'tests/mit-modul/antwort-schema.test.js' }),
 ]);
 const WAEHRUNG_DIREKT_LESEN = Object.freeze([
   Object.freeze({ funktion: '_waehrungNurAusSaatLesen', art: 'pruefung',
     beiNull: 'Schutz-Wagen S4 (Spiegel des Kerns): entfernt regeln.waehrung eines nicht zugelassenen Moduls; ohne Wert nichts zu tun',
     probe: 'tests/lese-app-waehrung-nur-aus-saat.test.js' }),
 ]);
-const _DIREKT_ARTEN = Object.freeze(['lesestelle', 'import', 'pruefung', 'anzeige']);
+const _DIREKT_ARTEN = Object.freeze(['lesestelle', 'import', 'pruefung', 'anzeige', 'export']);
 
 /* Funktionen mit direkter Lesung des Währungsfelds → Anzahl. Ein Array-Literal ['waehrung'] ist keine Lesung. */
 function direkteLeserFinden(quelltext) {

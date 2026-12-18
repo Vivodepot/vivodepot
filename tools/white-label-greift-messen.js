@@ -70,7 +70,6 @@ const HINWEIS_APP = /<p class="[^"]*" data-herkunft-hinweis="app">([^<]*)<\/p>/g
 /* Bewusst bleibende Stellen — jede mit Grund (Freigabe 3c, 16.09.2026). Eine neue Stelle
    kommt nur mit Entscheidung auf diese Liste, nie, damit die Messung grün wird. */
 const BLEIBT_BEWUSST = Object.freeze({
-  'strings:shlAblageOeffnenKnopf.text': 'share.vivodepot.de ist die tatsächliche Adresse des Ablagedienstes (3c).',
   'strings:dokFussHaftung.text': 'Fassung C (U2-ADR-025) bleibt im Textsatz wortgleich; das Markenwort tauscht der Verbrauchsort _dokFussHaftungMitMarke — gemessen im Punkt pdf.',
   'strings:datenFussHaftung.text': 'Der Satz der Datenausgaben (U2-ADR-025, Nachtrag 14.11.2026) bleibt im Textsatz wortgleich; das Markenwort tauscht der Verbrauchsort _datenFussHaftungMitMarke.',
   'strings:nachweisXshareSilber.text': 'Die Vivodepot GmbH ist die Trägerin des xShare Industry Labels: Herkunftsaussage zu einem Nachweis, keine Marke der Oberfläche (Entscheid W4, 30.11.2026, de und en).',

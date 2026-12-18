@@ -14,7 +14,7 @@
 
    DIESE DATEI IST DIE ERSTE VON EINEM ZUG, DER EINE DATEI HAT. Zug 1 war ursprünglich für
    ZWEI hook-verdrahtete Werkzeuge geschnitten; die zweite
-   (`build-dok-textsatz-eingebaut-lesen.js`) nennt `V.SEKTOREN` nur in einem Kommentar. Die
+   (der Erzeuger der Dokumenttexte, seit 12.12.2026 entfernt) nannte `V.SEKTOREN` nur in einem Kommentar. Die
    Zahl im Zuschnitt-Bericht stammte aus einem grep, und ein grep unterscheidet Code nicht
    von Prosa — derselbe Fehler, gegen den der Wächter aus Zug 4 gebaut ist, eine Ebene höher.
    ════════════════════════════════════════════════════════════════════════════ */

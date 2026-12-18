@@ -84,7 +84,7 @@ konformitaet:
       - tests/waehrung-fest.test.js "[Währung·A] ELSTER ohne Währung trägt die Währung der Format-Definition — und genau die"
       - tests/waehrung-fest.test.js "[Währung·B] ohne Währung in Datei und Format hängt kein Import EUR an"
       - tests/waehrung-fest.test.js "[Währung·CAMT] eine Kontoauszugsdatei ohne Währung ergibt keine — nie still EUR"
-      - tests/waehrung-fest.test.js "[Währung·Studio] „Vermögenswert“ nennt keine Währung im Namen; der Code kommt nur aus der Liste ISO 4217"
+      - tests/waehrung-fest-produkt.test.js "[Währung·Studio] „Vermögenswert“ nennt keine Währung im Namen; der Code kommt nur aus der Liste ISO 4217"
   - aussage: >-
       Jeder Leser von textsatzWaehrung() und jede direkte Lesung des Währungsfelds steht mit art und Verhalten bei null auf
       der Positivliste; eine Anzeige ohne „Währung nicht festgelegt“ oder ein Leser ohne erklärtes Verhalten bei null ist rot.

@@ -29,7 +29,7 @@ for (const breite of [1280, 375]) {
 
     // Am Handy geht die Person über „Einlesen“ in der Leiste unten (Handy-Dummy), ohne das Schubfach: ein offenes oder sich
     // schließendes Schubfach verschob sonst die Seite im Bild D72 bei 375 px.
-    if (breite < 768) await page.getByRole('navigation', { name: 'Schnellzugriff' }).getByRole('button', { name: 'Einlesen' }).click();
+    if (breite < 768) await page.getByRole('navigation', { name: 'Schnellzugriff' }).getByRole('button', { name: 'Importieren' }).click();
     else await inLeisteKlicken(page, '[data-einlesen-zentral]');
     // Bild nur bei geschlossenem Schubfach: die Seitenleiste liegt nicht im sichtbaren Bereich
     if (breite < 768) await expect.poll(() => page.evaluate(() => document.getElementById('sidebar').getBoundingClientRect().right <= 0)).toBe(true);

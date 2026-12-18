@@ -143,7 +143,7 @@ function ladeSWFuerNachricht() {
     URL, Promise, console, Map,
     self: {
       addEventListener: (typ, fn) => { handlers[typ] = fn; },
-      location: { origin: 'https://vivodepot.example' },
+      location: new URL('https://vivodepot.example/sw.js'),   // seit 14.12.2026 braucht der Handler den Scope (Absenderin muss eine Seite der Schale sein)
       clients: { claim: async () => {} },
       skipWaiting: () => { skipWaitingCalls.push(1); },
     },
@@ -157,7 +157,7 @@ function ladeSWFuerNachricht() {
 test('U2-ADR-190: message SKIP_WAITING ruft self.skipWaiting() auf', () => {
   const { handlers, skipWaitingCalls } = ladeSWFuerNachricht();
   assert.equal(typeof handlers.message, 'function', 'message-Handler ist registriert');
-  handlers.message({ data: { type: 'SKIP_WAITING' } });
+  handlers.message({ data: { type: 'SKIP_WAITING' }, source: { type: 'window', url: 'https://vivodepot.example/' } });   // die Seite der Schale
   assert.equal(skipWaitingCalls.length, 1, 'skipWaiting wird genau einmal gerufen');
 });
 

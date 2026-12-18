@@ -11,6 +11,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
+// Die Regel am Feld prüft diese Datei an einem erfundenen Rechtsraum (U2-ADR-531), in jeder Fassung gleich; der deutsche Inhalt der Regel
+// steht in einer eigenen, im öffentlichen Zuschnitt zurückgehaltenen Probe.
+const { erfundenePassregelAndocken } = require('./helfer/erfundene-passregel.js');
 
 // Schnitt Glied 3 (22.08.2026, A448, U2-ADR-161): `ausweis_gueltig` ist mit diesem Glied in
 // die Liste `ausweis` gewandert (mehrwertig) — der `case 'ausweis_gueltig':`-Zweig in
@@ -47,15 +50,20 @@ test('[M1] auch mit vollständigem Depot bleibt der Vorschlag für den Personala
   assert.equal(text, '', 'dokumentierter Gap: kein Rechen-Vorschlag mehr, auch mit vollständigen Daten');
 });
 
-test('[M1] reisepass_gueltig: dieselbe Alters-Regel, Geburtsdatum kommt aus identitaet (Cross-Sektor)', async () => {
+test('[M1] reisepass_gueltig: die Altersstufe am Feld rechnet mit dem Geburtsdatum aus identitaet (Cross-Sektor, erfundener Rechtsraum)', async () => {
   const { V } = ladeKern();
   await V.depotAnlegen('m1-pw');
   V.akteurSelbstErklaeren('Tester');
-  V.sektorFeldSetzen('identity', 'birthDate', '2002-03-02');
-  V.sektorFeldSetzen('mobility', 'passportIssuedOn', '2026-03-01');
-  const text = V._fristHinweisFuerFeld('passportValidUntil', null,
-    V.getData().sektoren.mobility, new Date('2026-03-01'));
-  assert.match(text, /01\.03\.2032/, 'sechs Jahre — dieselbe Regel wie beim Ausweis, Geburtsdatum sektorübergreifend gelesen');
+  const p = erfundenePassregelAndocken(V);
+  try {
+    V.sektorFeldSetzen('identity', 'birthDate', '2010-03-02');   // am 2026-03-01 noch 15, unter der Grenze 16 des Felds
+    V.sektorFeldSetzen('mobility', 'passportIssuedOn', '2026-03-01');
+    const unter = V._fristHinweisFuerFeld('passportValidUntil', null, V.getData().sektoren.mobility, new Date('2026-03-01'));
+    V.sektorFeldSetzen('identity', 'birthDate', '2010-03-01');   // am 2026-03-01 genau 16
+    const ab = V._fristHinweisFuerFeld('passportValidUntil', null, V.getData().sektoren.mobility, new Date('2026-03-01'));
+    assert.match(unter, /01\.03\.2029/, 'unter der Grenze: 36 Monate aus dem Feld, Geburtsdatum sektorübergreifend gelesen');
+    assert.match(ab, /01\.03\.2033/, 'ab der Grenze: 84 Monate aus dem Feld');
+  } finally { p.zurueck(); }
 });
 
 test('[M1] ohne Ausstellungsdatum kein Vorschlag beim Reisepass — kein Erfinden', async () => {

@@ -244,6 +244,42 @@
     "antwortPdfModell": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Herkunftszeile je Angabe im PDF („aus einem Nachweis“ / „selbst eingetragen“), gelesen aus dem Stempel, den die Antwort im eigenen Depot setzt; mit Krypto gegengelesen am 21.11.2026. Die Herkunft ist an der angehängten Antwort nachprüfbar."
+    },
+    "_messwertePdfModell": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Herkunftszeile im Messwerte-PDF („Eingelesen aus: <Dateiname>“), gelesen aus der beim Einlesen gespeicherten Quelle je Messwert (herkunft.datei.name, U2-ADR-530); kein Wort zu geprüft, echt oder Signatur. Krypto 07.12.2026 gegengelesen (Muster antwortPdfModell)."
+    },
+    "_erklaerungArtText": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Bezeichnung der Art einer Erklärung bei Dritten (13.12.2026): „Freigabe“, „Widerspruch“, „Widerruf einer Freigabe“ — die eigene Erklärung der Person, kein Satz über ein Tun Dritter."
+    },
+    "_erklaerungFelderHTML": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Erklärung bei Dritten (13.12.2026), die die Person selbst einträgt und erzeugt: Art, Register, Einrichtung, Datum und Grundlage; kein Text sagt, dass der Empfänger oder ein Dritter etwas getan hat oder tun wird."
+    },
+    "flowUebergabeErklaerungErfassen": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Erklärung bei Dritten (13.12.2026), die die Person selbst einträgt und erzeugt: Art, Register, Einrichtung, Datum und Grundlage; kein Text sagt, dass der Empfänger oder ein Dritter etwas getan hat oder tun wird."
+    },
+    "uebergabeEintragBlattHTML": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Blatt eines eigenen Eintrags im Übergabe-Protokoll; neu sind die Knöpfe „Erklärung exportieren“ und „Widerruf erstellen“ (Erklärung bei Dritten, 13.12.2026) — Handlungen der Person, keine Aussage über Dritte."
+    },
+    "uebergabeErklaerungPdfTitel": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Erklärung bei Dritten (13.12.2026), die die Person selbst einträgt und erzeugt: Art, Register, Einrichtung, Datum und Grundlage; kein Text sagt, dass der Empfänger oder ein Dritter etwas getan hat oder tun wird."
+    },
+    "uebergabeErklaerungPdfZeilen": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Erklärung bei Dritten (13.12.2026), die die Person selbst einträgt und erzeugt: Art, Register, Einrichtung, Datum und Grundlage; kein Text sagt, dass der Empfänger oder ein Dritter etwas getan hat oder tun wird. Ein Widerruf steht nur als Erklärung der Person mit Datum („Widerrufen am“)."
+    },
+    "uebergabeErklaerungZeilen": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Erklärung bei Dritten (13.12.2026), die die Person selbst einträgt und erzeugt: Art, Register, Einrichtung, Datum und Grundlage; kein Text sagt, dass der Empfänger oder ein Dritter etwas getan hat oder tun wird."
+    },
+    "uebergabeFreigabeAblaufText": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Ablaufdatum des eigenen Freigabe-Links nach der Uhr des Geräts („gültig bis“, „abgelaufen am“); keine Aussage, dass die Ablage etwas gelöscht hat."
     }
   }
 }

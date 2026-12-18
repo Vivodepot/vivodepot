@@ -170,7 +170,7 @@ dieser ADR überschreibt diese Entscheidung nicht.
 
 Ein Depot/Produkt ohne konfektioniertes Branding sieht aus wie vor diesem ADR (`_AB_WERK_BRANDING`
 löst auf Vivodepots eigene Werte auf, identisch zum vorigen Verhalten). Mehrere golden-master-
-artige Byte-Gleichheits-Fixtures (`tests/fixtures/k8-vorher/*.html`, `tests/fixtures/pv-golden.json`,
+artige Byte-Gleichheits-Fixtures (`tests/fixtures/k8-vorher/*.html`, `pv-golden` (intern),
 `tests/fixtures/siebtes-register-vorher/*.html`) mussten nachgezogen werden (fussFirma-Literal
 entfernt) — eine bewusste, dokumentierte Content-Änderung, kein Rebase-Artefakt.
 

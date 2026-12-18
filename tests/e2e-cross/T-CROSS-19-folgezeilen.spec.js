@@ -19,7 +19,7 @@ const { test, expect } = require('@playwright/test');
 const path = require('node:path');
 
 const REPO = path.join(__dirname, '..', '..');
-const URL = 'file://' + path.join(REPO, 'vivodepot-studio.html');
+const URL = require('../../tools/lib/studio-fertigen.js').studioGefertigtUrl(path.join(REPO, 'vivodepot-studio.html'));   // gefertigt: Inhalte aus den Modulen
 
 async function zumTemplateSchritt(p) {
   await p.goto(URL);

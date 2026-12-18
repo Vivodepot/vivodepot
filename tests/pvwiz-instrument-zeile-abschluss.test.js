@@ -7,7 +7,7 @@
    `schritt.ziel: {sektor:'advanceCare'}`, das das Wizard-Standardziel je Schritt
    überschreibt, s. wizardSchrittZiel()). Der Dokument-Generator liest weiter
    unverändert aus data.sektoren.advanceCare (golden-fixture-abgesichert,
-   tests/fixtures/pv-golden.json) — das ist der Baustein/Sachverhalt-Schnitt
+   pv-golden (intern)) — das ist der Baustein/Sachverhalt-Schnitt
    aus der Entscheidungsvorlage (Weg 1): Bausteine bleiben flach, der
    SACHVERHALT „es gibt eine Patientenverfügung" entsteht jetzt generisch bei
    wizardAbschluss() (nicht mehr nur, wenn zufällig der Organspende-Schritt

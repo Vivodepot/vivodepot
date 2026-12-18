@@ -12,6 +12,9 @@
      Daten leben getrennt in IndexedDB; der SW berührt IndexedDB NICHT.
    • Kein erfundener Netz-Pfad für Inhalte (ADR-066). Der SW lädt keine Inhalte
      aus dem Netz nach — nur die Schale.
+   • Die eine Ausnahme (U2-ADR-097 §1, 09.12.2026): der Versions-Check holt auf
+     Knopfdruck die Startseite des eigenen Ursprungs (für die Quelle aus der Marke)
+     und genau die eine signierte Fassungsdatei. Siehe fassungHolen unten.
 
    VERSIONS-BUMP: Cache-Name trägt ein Versions-Suffix. `activate` löscht alle
    alten `vivodepot-shell-*`-Caches → sauberer Schnitt. Ein neuer SW erneuert NUR
@@ -27,7 +30,7 @@
 // v804 (26.09.2026): Demos mit Handsteuerung — die Vorführung schaltet auf Wunsch Schritt für Schritt, auch über die Lese-App.
 // v805 (26.09.2026): Listen-Unterfelder folgen beim Herausgeben der Entscheidung der Person — abgewählt bleibt zurück, freigegeben geht mit.
 // v894 (03.10.2026): das Gerüst trägt keinen Gestaltungswert — Stylesheet und Werte kommen als Erscheinungsbild-Modul.
-const CACHE = 'vivodepot-shell-v1083';
+const CACHE = 'vivodepot-shell-v1094';
 
 // Die App-Schale. Einzeln & tolerant gecacht (fehlende Einträge brechen den
 // Install NICHT — z. B. wenn die Manifest-Entscheidung „inline" lautet und es
@@ -78,9 +81,116 @@ self.addEventListener('install', (e) => {
 // vivodepot.html) entscheidet, WANN diese Nachricht überhaupt gesendet wird; hier wird sie nur
 // noch ausgeführt. Kein anderer Aufrufer als die Seite selbst — nichts im Netz/Cache-Pfad sendet
 // diese Nachricht. Berührt weder Cache- noch IndexedDB-Logik.
+/* Nur eine Seite der Schale darf das (14.12.2026, Befund SW-SKIP-WAITING-JEDER-CLIENT): die Absenderin muss ein Fenster
+   sein, dessen Adresse ohne Anhang eine Schalen-Adresse im Scope ist. Andere Apps im selben Origin, Worker und fremde
+   Pfade aktivieren keine wartende Schale. Probe: tests/sw-skip-waiting-nur-von-der-schale.test.js. Dieselbe Bindung trägt
+   FASSUNG_PRUEFEN (U2-ADR-097 §1): den Abruf am CSP der Seite vorbei löst nur eine Seite der Schale aus (tests/fassungspruefung.test.js). */
+function istSchalenSeite(quelle) {
+  if (!quelle || quelle.type !== 'window' || typeof quelle.url !== 'string') return false;
+  let u;
+  try { u = new URL(quelle.url); } catch (_) { return false; }
+  return u.origin === self.location.origin && schalenAdressen().has(u.origin + u.pathname);
+}
 self.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (e.data && e.data.type === 'SKIP_WAITING' && istSchalenSeite(e.source)) self.skipWaiting();
+  if (e.data && e.data.type === 'FASSUNG_PRUEFEN' && e.ports && e.ports[0] && istSchalenSeite(e.source)) e.waitUntil(fassungHolen(e.ports[0]));
 });
+
+/* Versions-Check (U2-ADR-097 §1, die eine Ausnahme der gehosteten Fassung; 09.12.2026). Die Nachricht der Seite trägt KEINE
+   Adresse (Einwand Krypto 09.12.: der Worker unterliegt nicht der CSP der Seite; holte er jede genannte Adresse, könnte jedes
+   Skript im Ursprung Daten hinausschicken). Der Worker bestimmt die Quelle selbst: aus der Bau-Region AB_WERK_BRANDING_PRODUKT
+   der Startseite, frisch vom eigenen Server geholt (nie aus dem Cache, den die Seite beschreiben kann), also aus derselben Marke,
+   aus der die Seite ihr Branding hat. Feste Form: https, ohne
+   Anmeldedaten, ohne Abfrage, ohne Fragment. Er holt genau diese eine Datei und gibt ihren Text zurück; er urteilt nicht (die
+   Signatur prüft allein die Seite, fassungJwsPruefen in vivodepot.html). Nur GET, ohne Anmeldedaten, Referrer, Ablage und
+   Weiterleitung. Über FASSUNG_MAX_BYTES wird verworfen, nicht abgeschnitten; gelesen wird stückweise und bei Überlauf
+   abgebrochen. Probe: tests/fassungspruefung.test.js. */
+const FASSUNG_MAX_BYTES = 4096;
+const FASSUNG_QUELLE_MAX_LAENGE = 300;
+const MARKE_BEGINN = '/* AB_WERK_BRANDING_PRODUKT:BEGIN */';
+const MARKE_ENDE = '/* AB_WERK_BRANDING_PRODUKT:END */';
+// Die feste Form der Fassungsquelle: https, Host in Kleinschrift, ein Pfad, ohne Anmeldedaten, Abfrage und Fragment, und schon in
+// der Form, die URL selbst schreibt. Gleichlautend in der Seite (_fassungsquelleForm in vivodepot.html).
+const FASSUNGSQUELLE_MUSTER = /^https:\/\/[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+\/[^\s"'<>?#\\]*$/;
+function fassungsquelleForm(a) {
+  if (typeof a !== 'string' || a.length > FASSUNG_QUELLE_MAX_LAENGE || !FASSUNGSQUELLE_MUSTER.test(a)) return null;
+  try { const normal = new URL(a).href; return normal === a ? a : null; } catch (_) { return null; }
+}
+// Die Quelle aus der Startseite des eigenen Ursprungs, frisch vom Server (Einwand Krypto 09.12., zweite Runde): NICHT aus dem
+// Cache — Cache Storage gehört dem Ursprung, jedes Skript der Seite könnte dort eine Startseite mit fremder Quelle ablegen. Nie
+// aus der Nachricht. Ohne Netz gibt es keinen Check; die Fassungsdatei braucht ohnehin das Netz. Gelesen wird stückweise bis zum
+// Ende der Bau-Region, dann abgebrochen (die Startseite ist groß, die Region steht vorn).
+const STARTSEITE_MAX_BYTES = 32 * 1024 * 1024;
+async function fassungsquelleAusStartseite() {
+  try {
+    const basis = (self.registration && self.registration.scope) || self.location.href;
+    const seiteUrl = new URL('./', basis);
+    if (seiteUrl.origin !== self.location.origin) return null;
+    const r = await fetch(seiteUrl.href, { method: 'GET', credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
+    if (!r || !r.ok) return null;
+    let html = '';
+    if (r.body && typeof r.body.getReader === 'function') {
+      const leser = r.body.getReader();
+      const dekoder = new TextDecoder();
+      let summe = 0;
+      for (;;) {
+        const { done, value } = await leser.read();
+        if (done) break;
+        summe += value.length;
+        html += dekoder.decode(value, { stream: true });
+        const b = html.indexOf(MARKE_BEGINN);
+        if ((b >= 0 && html.indexOf(MARKE_ENDE, b) >= 0) || summe > STARTSEITE_MAX_BYTES) { try { await leser.cancel(); } catch (_) { /* egal */ } break; }
+      }
+    } else {
+      html = await r.text();
+    }
+    const b = html.indexOf(MARKE_BEGINN);
+    const z = b < 0 ? -1 : html.indexOf(MARKE_ENDE, b);
+    if (b < 0 || z < 0) return null;
+    const m = /^\s*const AB_WERK_BRANDING_PRODUKT = ([\s\S]*);\s*$/.exec(html.slice(b + MARKE_BEGINN.length, z));
+    if (!m) return null;
+    const marke = JSON.parse(m[1]);
+    return (marke && typeof marke === 'object') ? fassungsquelleForm(marke.fassungsquelle) : null;
+  } catch (_) { return null; }
+}
+async function fassungHolen(port) {
+  const antwort = (ok, text) => { try { port.postMessage(ok ? { ok: true, text } : { ok: false }); } catch (_) { /* Seite weg */ } };
+  try {
+    const quelle = await fassungsquelleAusStartseite();
+    if (!quelle) return antwort(false);
+    const url = new URL(quelle);
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return antwort(false);
+    const abbruch = typeof AbortController === 'function' ? new AbortController() : null;
+    const uhr = abbruch ? setTimeout(() => abbruch.abort(), 10000) : null;
+    try {
+      const r = await fetch(url.href, { method: 'GET', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+        redirect: 'error', mode: 'cors', signal: abbruch ? abbruch.signal : undefined });
+      if (!r || !r.ok) return antwort(false);
+      const laenge = Number(r.headers && r.headers.get ? r.headers.get('content-length') : NaN);
+      if (laenge > FASSUNG_MAX_BYTES) return antwort(false);
+      let bytes;
+      if (r.body && typeof r.body.getReader === 'function') {
+        const leser = r.body.getReader();
+        const teile = [];
+        let summe = 0;
+        for (;;) {
+          const { done, value } = await leser.read();
+          if (done) break;
+          summe += value.length;
+          if (summe > FASSUNG_MAX_BYTES) { try { await leser.cancel(); } catch (_) { /* egal */ } if (abbruch) abbruch.abort(); return antwort(false); }
+          teile.push(value);
+        }
+        bytes = new Uint8Array(summe);
+        let pos = 0;
+        for (const t of teile) { bytes.set(t, pos); pos += t.length; }
+      } else {
+        bytes = new Uint8Array(await r.arrayBuffer());
+        if (bytes.length > FASSUNG_MAX_BYTES) return antwort(false);
+      }
+      return antwort(true, new TextDecoder().decode(bytes));
+    } finally { if (uhr) clearTimeout(uhr); }
+  } catch (_) { return antwort(false); }
+}
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
@@ -141,8 +251,11 @@ self.addEventListener('fetch', (e) => {
       }
       return net;
     } catch (err) {
-      // Offline + nicht im Cache: für Navigationen die Schale ausliefern.
-      if (istNavigation) {
+      /* Offline + nicht im Cache: die Schale nur für eine Navigation auf die Schale selbst (14.12.2026, Launch-Liste
+         „sw.js /lesen/ offline“). Bis dahin bekam JEDE Navigation im Scope ohne Netz die Produktschale, auch /lesen/
+         (die Lese-App) und jede andere Seite: die Person sah die Anwendung statt der verlangten Seite. Jetzt bleibt es bei
+         der Fehlermeldung des Browsers. Probe: tests/sw-schale-grenze.test.js [SW·Offline nur Schale]. */
+      if (istNavigation && istSchale) {
         const schale = (await caches.match('./vivodepot.html'))
                     || (await caches.match('./'));
         if (schale) return schale;

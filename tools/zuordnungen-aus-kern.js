@@ -134,19 +134,25 @@ module.exports = { KERN_TABELLEN, kernZeilen, zusammenfuehren, erzeugen };
 if (require.main === module) {
   const { V } = require('../tests/load-kern.js').ladeKern();
   const lesen = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
-  const bezuege = lesen(BEZUEGE);
+  // Die vollen Bezüge: bereiche/bezuege.json und das Modul der Vorlagenfelder (18.12.2026, tools/lib/feldkatalog-voll.js).
+  const FV = require('./lib/feldkatalog-voll.js');
+  const bezuege = FV.bezuegeVoll(REPO);
   const heute = new Date().toISOString().slice(0, 10);
-  const aus = erzeugen({ V, bezuege, standards: lesen(STANDARDS), katalog: lesen(KATALOG), heute, quellen: lesen(QUELLEN) });
+  const aus = erzeugen({ V, bezuege, standards: lesen(STANDARDS), katalog: require('./lib/feldkatalog-voll.js').feldkatalogVoll(REPO), heute, quellen: lesen(QUELLEN) });
   // Für --check zählt das Datum neuer Zeilen nicht: sonst wäre jede Prüfung an einem anderen Tag rot.
   const ohneNeuesDatum = (t) => JSON.stringify(t.zeilen.map((z) => (z.quelle ? { ...z, datum: '' } : z)));
   if (process.argv.includes('--check')) {
-    if (ohneNeuesDatum(aus) !== ohneNeuesDatum(bezuege)) {
+    // Je Teil verglichen: die Reihenfolge der Zeilen bleibt in jedem Teil die der erzeugten Tabelle.
+    const t = FV.bezuegeTeilen(aus, REPO);
+    const modulDatei = path.join(REPO, FV.BEZUEGE_MODUL_REL);
+    const modulIst = fs.existsSync(modulDatei) ? lesen(modulDatei) : { zeilen: [] };
+    if (ohneNeuesDatum(t.oeffentlich) !== ohneNeuesDatum(lesen(BEZUEGE)) || ohneNeuesDatum(t.modul || { zeilen: [] }) !== ohneNeuesDatum(modulIst)) {
       console.error('zuordnungen-aus-kern: bereiche/bezuege.json weicht von den Abbildungstabellen des Kerns ab — node tools/zuordnungen-aus-kern.js');
       process.exit(1);
     }
     console.log('zuordnungen-aus-kern: kein Drift (' + aus.zeilen.filter((z) => z.quelle).length + ' Zeilen aus dem Kern).');
   } else {
-    fs.writeFileSync(BEZUEGE, JSON.stringify(aus, null, 2) + '\n');
+    FV.bezuegeSchreiben(aus, REPO);
     console.log('zuordnungen-aus-kern: ' + aus.zeilen.filter((z) => z.quelle).length + ' Zeilen aus dem Kern geschrieben.');
   }
 }

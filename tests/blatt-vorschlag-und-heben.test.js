@@ -56,10 +56,10 @@ test('[Blatt·Rot-Beweis] gehoben erscheint es — mit BESCHRIFTUNG, nicht mit K
 });
 
 test('[Blatt·Rückfall] auch der TYP reist mit — ein Datum steht nicht roh da', async () => {
-  const V = await depotMitVorschlag([{ sektorId: 'gesundheit', feldId: 'tpl_termin',
+  const V = await depotMitVorschlag([{ sektorId: 'gesundheit', feldId: 'tpl_probe_termin',
     label: 'Nächster Termin', typ: 'datum', herkunft: 'Pflegeheim Sonnenhof' }]);
-  const d = V.getData(); d.sektoren.gesundheit.tpl_termin = '2026-12-01'; V.setData(d);
-  const zeile = V.akutZeileHTML('gesundheit', 'tpl_termin');
+  const d = V.getData(); d.sektoren.gesundheit.tpl_probe_termin = '2026-12-01'; V.setData(d);
+  const zeile = V.akutZeileHTML('gesundheit', 'tpl_probe_termin');
   assert.ok(zeile.includes('01.12.2026'), 'über die angedockte Definition als Datum gerendert');
   assert.ok(!zeile.includes('2026-12-01'), 'nicht als roher Text — das war der Zustand vor dem Rückfall');
 });

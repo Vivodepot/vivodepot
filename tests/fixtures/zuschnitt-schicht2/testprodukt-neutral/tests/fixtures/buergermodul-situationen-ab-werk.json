@@ -1,0 +1,1487 @@
+{
+  "modulTyp": "situation",
+  "herkunft": "vivodepot",
+  "moduleVersion": 1,
+  "situationen": {
+    "geburt": {
+      "icon": "baby",
+      "modus": "eigen",
+      "titel": "Testtext 1",
+      "einfuehrung": "Testtext 2",
+      "verweisBereiche": [
+        {
+          "sektor": "emergencyPreparedness",
+          "feld": "numberOfPeopleForTheSupply"
+        }
+      ],
+      "anlass": {
+        "klasse": 1,
+        "icon": "baby",
+        "ziel": {
+          "wizard": "gebwiz"
+        },
+        "position": 0
+      },
+      "bloecke": [
+        {
+          "id": "aus-ihren-bereichen",
+          "eintraege": [
+            {
+              "quelle": "identity",
+              "feld": "givenName"
+            },
+            {
+              "quelle": "identity",
+              "feld": "familyName"
+            },
+            {
+              "quelle": "people",
+              "feld": "childrenAndDependants"
+            }
+          ],
+          "titel": "Testtext 3"
+        },
+        {
+          "id": "rund-um-die-geburt",
+          "eintraege": [
+            {
+              "feld": {
+                "id": "geburt_datum",
+                "typ": "datum",
+                "keineZukunft": true,
+                "label": "Testtext 4"
+              }
+            },
+            {
+              "feld": {
+                "id": "geburt_klinik",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 5",
+                "beispiel": "Testtext 6"
+              }
+            },
+            {
+              "feld": {
+                "id": "geburt_hebamme",
+                "sensibel": true,
+                "typ": "ref",
+                "entitaet": "person",
+                "label": "Testtext 7"
+              }
+            },
+            {
+              "feld": {
+                "id": "geburt_urkunde",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 8",
+                "beispiel": "Testtext 9"
+              }
+            },
+            {
+              "feld": {
+                "id": "geburt_elterngeld",
+                "typ": "text",
+                "label": "Testtext 10",
+                "beispiel": "Testtext 11"
+              }
+            },
+            {
+              "feld": {
+                "id": "geburt_kindergeld",
+                "typ": "text",
+                "label": "Testtext 12",
+                "beispiel": "Testtext 13"
+              }
+            },
+            {
+              "feld": {
+                "id": "geburt_elternzeit",
+                "typ": "text",
+                "label": "Testtext 14",
+                "beispiel": "Testtext 15"
+              }
+            },
+            {
+              "feld": {
+                "id": "geburt_kind_kv",
+                "sensibel": true,
+                "typ": "auswahl",
+                "fristRegel": {
+                  "abFeld": "geburt_datum",
+                  "dauer": "P2M",
+                  "quelle": "Testtext 16"
+                },
+                "optionen": [
+                  {
+                    "wert": "familienversicherung_gesetzlich",
+                    "label": "Testtext 17"
+                  },
+                  {
+                    "wert": "anderer_elternteil",
+                    "label": "Testtext 18"
+                  },
+                  {
+                    "wert": "eigene_privat",
+                    "label": "Testtext 19"
+                  }
+                ],
+                "label": "Testtext 20"
+              }
+            },
+            {
+              "feld": {
+                "id": "geburt_kind_kv_frueher",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 21",
+                "hint": "Testtext 22"
+              }
+            },
+            {
+              "feld": {
+                "id": "geburt_vaterschaft",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 23",
+                "hint": "Testtext 24",
+                "beispiel": "Testtext 25"
+              }
+            }
+          ],
+          "titel": "Testtext 26"
+        }
+      ]
+    },
+    "volljaehrig": {
+      "icon": "user",
+      "modus": "eigen",
+      "titel": "Testtext 27",
+      "einfuehrung": "Testtext 28",
+      "anlass": {
+        "klasse": 1,
+        "icon": "user",
+        "ziel": {
+          "step": "start"
+        },
+        "position": 1
+      },
+      "bloecke": [
+        {
+          "id": "aus-ihren-bereichen",
+          "eintraege": [
+            {
+              "quelle": "identity",
+              "feld": "givenName"
+            },
+            {
+              "quelle": "identity",
+              "feld": "familyName"
+            },
+            {
+              "quelle": "identity",
+              "feld": "birthDate"
+            },
+            {
+              "quelle": "identity",
+              "feld": "idDocuments"
+            },
+            {
+              "quelle": "identity",
+              "feld": "streetAddress"
+            },
+            {
+              "quelle": "identity",
+              "feld": "postcodeCity"
+            },
+            {
+              "quelle": "identity",
+              "feld": "street"
+            },
+            {
+              "quelle": "identity",
+              "feld": "houseNumber"
+            },
+            {
+              "quelle": "identity",
+              "feld": "postalCode"
+            },
+            {
+              "quelle": "identity",
+              "feld": "city"
+            }
+          ],
+          "titel": "Testtext 3"
+        },
+        {
+          "id": "rund-um-volljaehrigkeit-auszug",
+          "eintraege": [
+            {
+              "feld": {
+                "id": "vj_ummeldung",
+                "typ": "text",
+                "label": "Testtext 29",
+                "beispiel": "Testtext 30"
+              }
+            },
+            {
+              "feld": {
+                "id": "vj_mietvertrag",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 31",
+                "beispiel": "Testtext 32"
+              }
+            },
+            {
+              "feld": {
+                "id": "vj_konto",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 33",
+                "beispiel": "Testtext 34"
+              }
+            },
+            {
+              "feld": {
+                "id": "vj_krankenversicherung",
+                "sensibel": true,
+                "typ": "auswahl",
+                "optionen": [
+                  {
+                    "wert": "familienversicherung",
+                    "label": "Testtext 35"
+                  },
+                  {
+                    "wert": "eigene_gesetzlich",
+                    "label": "Testtext 36"
+                  },
+                  {
+                    "wert": "privat",
+                    "label": "Testtext 37"
+                  },
+                  {
+                    "wert": "studentisch",
+                    "label": "Testtext 38"
+                  }
+                ],
+                "label": "Testtext 39"
+              }
+            },
+            {
+              "feld": {
+                "id": "vj_krankenversicherung_frueher",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 40",
+                "hint": "Testtext 22"
+              }
+            },
+            {
+              "feld": {
+                "id": "vj_ausbildung",
+                "typ": "text",
+                "label": "Testtext 41",
+                "beispiel": "Testtext 42"
+              }
+            },
+            {
+              "feld": {
+                "id": "vj_rundfunk",
+                "typ": "text",
+                "label": "Testtext 43",
+                "beispiel": "Testtext 44"
+              }
+            },
+            {
+              "feld": {
+                "id": "vj_vorsorge",
+                "typ": "text",
+                "label": "Testtext 45",
+                "hint": "Testtext 46",
+                "beispiel": "Testtext 47"
+              }
+            }
+          ],
+          "titel": "Testtext 48"
+        }
+      ]
+    },
+    "hauskauf": {
+      "icon": "home",
+      "modus": "eigen",
+      "titel": "Testtext 49",
+      "einfuehrung": "Testtext 50",
+      "anlass": {
+        "klasse": 1,
+        "icon": "home",
+        "ziel": {
+          "step": "immobilien"
+        },
+        "position": 2
+      },
+      "bloecke": [
+        {
+          "id": "aus-ihren-bereichen",
+          "eintraege": [
+            {
+              "quelle": "identity",
+              "feld": "givenName"
+            },
+            {
+              "quelle": "identity",
+              "feld": "familyName"
+            },
+            {
+              "quelle": "identity",
+              "feld": "maritalStatus"
+            },
+            {
+              "quelle": "identity",
+              "feld": "birthName"
+            },
+            {
+              "quelle": "identity",
+              "feld": "maritalPropertyRegime"
+            },
+            {
+              "quelle": "identity",
+              "feld": "choiceOfNameAfterMarriage"
+            },
+            {
+              "quelle": "housing",
+              "feld": "ownedOrRented"
+            }
+          ],
+          "titel": "Testtext 3"
+        },
+        {
+          "id": "rund-um-den-hauskauf",
+          "eintraege": [
+            {
+              "feld": {
+                "id": "hk_notartermin",
+                "typ": "text",
+                "label": "Testtext 51",
+                "beispiel": "Testtext 52"
+              }
+            },
+            {
+              "feld": {
+                "id": "hk_kaufvertrag",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 53",
+                "beispiel": "Testtext 54"
+              }
+            },
+            {
+              "feld": {
+                "id": "hk_finanzierung",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 55",
+                "beispiel": "Testtext 56"
+              }
+            },
+            {
+              "feld": {
+                "id": "hk_grundbuch",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 57",
+                "beispiel": "Testtext 58"
+              }
+            },
+            {
+              "feld": {
+                "id": "hk_nebenkosten",
+                "typ": "text",
+                "label": "Testtext 59",
+                "beispiel": "Testtext 60"
+              }
+            },
+            {
+              "feld": {
+                "id": "hk_gebaeudeversicherung",
+                "typ": "text",
+                "label": "Testtext 61",
+                "hint": "Testtext 62",
+                "beispiel": "Testtext 63"
+              }
+            }
+          ],
+          "titel": "Testtext 64"
+        },
+        {
+          "id": "rund-um-die-heirat",
+          "eintraege": [
+            {
+              "feld": {
+                "id": "heirat_standesamt",
+                "typ": "text",
+                "label": "Testtext 65",
+                "beispiel": "Testtext 66"
+              }
+            },
+            {
+              "feld": {
+                "id": "heirat_name_frueher",
+                "typ": "text",
+                "label": "Testtext 67",
+                "hint": "Testtext 68"
+              }
+            },
+            {
+              "feld": {
+                "id": "heirat_ehevertrag_vorhanden",
+                "typ": "auswahl",
+                "optionen": [
+                  {
+                    "wert": "ja",
+                    "label": "Testtext 69"
+                  },
+                  {
+                    "wert": "nein",
+                    "label": "Testtext 70"
+                  }
+                ],
+                "label": "Testtext 71"
+              }
+            },
+            {
+              "feld": {
+                "id": "heirat_ehevertrag_ort",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 72",
+                "beispiel": "Testtext 73"
+              }
+            },
+            {
+              "feld": {
+                "id": "heirat_ehevertrag_frueher",
+                "typ": "text",
+                "label": "Testtext 74",
+                "hint": "Testtext 75"
+              }
+            },
+            {
+              "feld": {
+                "id": "heirat_ummeldungen",
+                "typ": "text",
+                "label": "Testtext 76",
+                "beispiel": "Testtext 77"
+              }
+            }
+          ],
+          "titel": "Testtext 78"
+        }
+      ]
+    },
+    "notar": {
+      "icon": "scale",
+      "modus": "eigen",
+      "titel": "Testtext 79",
+      "einfuehrung": "Testtext 80",
+      "anlass": {
+        "klasse": 1,
+        "icon": "scale",
+        "ziel": {
+          "step": "testament"
+        },
+        "position": 3
+      },
+      "bloecke": [
+        {
+          "id": "aus-ihren-bereichen",
+          "eintraege": [
+            {
+              "quelle": "advanceCare",
+              "feld": "instrument:enduring-power-of-attorney"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "provisionInstruments"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "instrument:will"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:will:storageLocation"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "instrument:custodianship-declaration"
+            },
+            {
+              "quelle": "finance",
+              "feld": "accounts"
+            }
+          ],
+          "titel": "Testtext 3"
+        },
+        {
+          "id": "beim-notar",
+          "eintraege": [
+            {
+              "feld": {
+                "id": "notar_termin",
+                "typ": "text",
+                "label": "Testtext 81",
+                "beispiel": "Testtext 52"
+              }
+            },
+            {
+              "feld": {
+                "id": "notar_anliegen",
+                "typ": "text",
+                "label": "Testtext 82",
+                "beispiel": "Testtext 83"
+              }
+            },
+            {
+              "feld": {
+                "id": "notar_unterlagen",
+                "typ": "text",
+                "label": "Testtext 84",
+                "beispiel": "Testtext 85"
+              }
+            },
+            {
+              "feld": {
+                "id": "notar_urkunde",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 86",
+                "hint": "Testtext 87",
+                "beispiel": "Testtext 88"
+              }
+            }
+          ],
+          "titel": "Testtext 89"
+        },
+        {
+          "id": "bei-der-bank",
+          "eintraege": [
+            {
+              "feld": {
+                "id": "bank_termin",
+                "typ": "text",
+                "label": "Testtext 90",
+                "beispiel": "Testtext 91"
+              }
+            },
+            {
+              "feld": {
+                "id": "bank_vollmacht",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 92",
+                "hint": "Testtext 93",
+                "beispiel": "Testtext 94"
+              }
+            },
+            {
+              "feld": {
+                "id": "bank_schliessfach",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 95",
+                "beispiel": "Testtext 96"
+              }
+            },
+            {
+              "feld": {
+                "id": "bank_anliegen",
+                "typ": "text",
+                "label": "Testtext 82",
+                "beispiel": "Testtext 97"
+              }
+            }
+          ],
+          "titel": "Testtext 98"
+        }
+      ]
+    },
+    "arzt": {
+      "icon": "stethoscope",
+      "modus": "eigen",
+      "titel": "Testtext 99",
+      "einfuehrung": "Testtext 100",
+      "anlass": {
+        "klasse": 2,
+        "icon": "stethoscope",
+        "ziel": {
+          "sbl": 2
+        },
+        "position": 8,
+        "ausgabe": "fhir-ips",
+        "zweckFelder": [
+          "health/chronicConditionsDiagnoses",
+          "health/allergiesMedicationFoodOther",
+          "health/medicationOngoing"
+        ]
+      },
+      "bloecke": [
+        {
+          "id": "aus-ihren-bereichen",
+          "eintraege": [
+            {
+              "quelle": "health",
+              "feld": "generalPractitioner"
+            },
+            {
+              "quelle": "health",
+              "feld": "ongoingTreatmentNext"
+            },
+            {
+              "quelle": "health",
+              "feld": "chronicConditionsDiagnoses"
+            },
+            {
+              "quelle": "health",
+              "feld": "allergiesMedicationFoodOther"
+            },
+            {
+              "quelle": "health",
+              "feld": "medicationOngoing"
+            },
+            {
+              "quelle": "health",
+              "feld": "healthInsurance"
+            },
+            {
+              "quelle": "health",
+              "feld": "insuranceNumber"
+            }
+          ],
+          "titel": "Testtext 3"
+        },
+        {
+          "id": "fuer-den-arzttermin",
+          "eintraege": [
+            {
+              "feld": {
+                "id": "arzt_termin",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 101",
+                "beispiel": "Testtext 102"
+              }
+            },
+            {
+              "feld": {
+                "id": "arzt_anliegen",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 103",
+                "beispiel": "Testtext 104"
+              }
+            },
+            {
+              "feld": {
+                "id": "arzt_fragen",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 105",
+                "beispiel": "Testtext 106"
+              }
+            },
+            {
+              "feld": {
+                "id": "arzt_mitbringen",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 107",
+                "beispiel": "Testtext 108"
+              }
+            },
+            {
+              "feld": {
+                "id": "arzt_begleitung",
+                "typ": "text",
+                "label": "Testtext 109",
+                "hint": "Testtext 110",
+                "beispiel": "Testtext 111"
+              }
+            },
+            {
+              "feld": {
+                "id": "arzt_ergebnis",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 112",
+                "beispiel": "Testtext 113"
+              }
+            }
+          ],
+          "titel": "Testtext 114"
+        }
+      ]
+    },
+    "einfach-so": {
+      "icon": "star",
+      "modus": "eigen",
+      "titel": "Testtext 115",
+      "einfuehrung": "Testtext 116",
+      "anlass": {
+        "klasse": 0,
+        "icon": "star",
+        "ziel": {
+          "step": "assistenten"
+        },
+        "position": 17
+      },
+      "bloecke": [
+        {
+          "id": "wer-sie-sind",
+          "eintraege": [
+            {
+              "quelle": "identity",
+              "feld": "givenName"
+            },
+            {
+              "quelle": "identity",
+              "feld": "familyName"
+            },
+            {
+              "quelle": "identity",
+              "feld": "birthDate"
+            },
+            {
+              "quelle": "identity",
+              "feld": "streetAddress"
+            },
+            {
+              "quelle": "identity",
+              "feld": "postcodeCity"
+            },
+            {
+              "quelle": "identity",
+              "feld": "street"
+            },
+            {
+              "quelle": "identity",
+              "feld": "houseNumber"
+            },
+            {
+              "quelle": "identity",
+              "feld": "postalCode"
+            },
+            {
+              "quelle": "identity",
+              "feld": "city"
+            }
+          ],
+          "titel": "Testtext 117"
+        },
+        {
+          "id": "im-ernstfall-wichtig",
+          "eintraege": [
+            {
+              "quelle": "people",
+              "feld": "menschen"
+            },
+            {
+              "quelle": "health",
+              "feld": "generalPractitioner"
+            },
+            {
+              "quelle": "health",
+              "feld": "allergiesMedicationFoodOther"
+            },
+            {
+              "quelle": "health",
+              "feld": "medicationOngoing"
+            },
+            {
+              "quelle": "health",
+              "feld": "bloodType"
+            },
+            {
+              "quelle": "health",
+              "feld": "healthInsurance"
+            },
+            {
+              "quelle": "administration",
+              "feld": "passwordManager"
+            }
+          ],
+          "titel": "Testtext 118"
+        },
+        {
+          "id": "was-geregelt-sein-sollte",
+          "eintraege": [
+            {
+              "quelle": "advanceCare",
+              "feld": "instrument:enduring-power-of-attorney"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "instrument:living-will"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "instrument:will"
+            },
+            {
+              "quelle": "finance",
+              "feld": "accounts"
+            }
+          ],
+          "titel": "Testtext 119"
+        }
+      ]
+    },
+    "krankenhaus": {
+      "icon": "heartPulse",
+      "modus": "eigen",
+      "titel": "Testtext 120",
+      "einfuehrung": "Testtext 121",
+      "anlass": {
+        "klasse": 2,
+        "icon": "heartPulse",
+        "ziel": {
+          "sbl": 5
+        },
+        "position": 9
+      },
+      "bloecke": [
+        {
+          "id": "aus-ihren-bereichen",
+          "eintraege": [
+            {
+              "quelle": "health",
+              "feld": "chronicConditionsDiagnoses"
+            },
+            {
+              "quelle": "health",
+              "feld": "allergiesMedicationFoodOther"
+            },
+            {
+              "quelle": "health",
+              "feld": "medicationOngoing"
+            },
+            {
+              "quelle": "health",
+              "feld": "bloodType"
+            },
+            {
+              "quelle": "health",
+              "feld": "implantsProsthesesPacemakers"
+            },
+            {
+              "quelle": "health",
+              "feld": "healthInsurance"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "instrument:living-will"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:living-will:storageLocation"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "provisionInstruments"
+            }
+          ],
+          "titel": "Testtext 3"
+        },
+        {
+          "id": "fuer-den-aufenthalt",
+          "eintraege": [
+            {
+              "feld": {
+                "id": "kh_termin",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 122",
+                "beispiel": "Testtext 123"
+              }
+            },
+            {
+              "feld": {
+                "id": "kh_grund",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 124",
+                "beispiel": "Testtext 125"
+              }
+            },
+            {
+              "feld": {
+                "id": "kh_tasche",
+                "typ": "text",
+                "label": "Testtext 126",
+                "beispiel": "Testtext 127"
+              }
+            },
+            {
+              "feld": {
+                "id": "kh_zuhause",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 128",
+                "beispiel": "Testtext 129"
+              }
+            },
+            {
+              "feld": {
+                "id": "kh_ansprechpartner",
+                "typ": "text",
+                "label": "Testtext 130",
+                "beispiel": "Testtext 131"
+              }
+            },
+            {
+              "feld": {
+                "id": "kh_entlassung",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 132",
+                "hint": "Testtext 133",
+                "beispiel": "Testtext 134"
+              }
+            }
+          ],
+          "titel": "Testtext 135"
+        }
+      ]
+    },
+    "pflegeheim": {
+      "icon": "shield",
+      "modus": "eigen",
+      "titel": "Testtext 136",
+      "einfuehrung": "Testtext 137",
+      "anlass": {
+        "klasse": 2,
+        "icon": "shield",
+        "ziel": {
+          "wizard": "pflwiz"
+        },
+        "position": 10
+      },
+      "bloecke": [
+        {
+          "id": "aus-ihren-bereichen",
+          "eintraege": [
+            {
+              "quelle": "socialInsurance",
+              "feld": "careLevel"
+            },
+            {
+              "quelle": "socialInsurance",
+              "feld": "careLevelSinceYear"
+            },
+            {
+              "quelle": "socialInsurance",
+              "feld": "degreeOfDisabilityGdb"
+            },
+            {
+              "quelle": "socialInsurance",
+              "feld": "longTermCareFund"
+            },
+            {
+              "quelle": "health",
+              "feld": "chronicConditionsDiagnoses"
+            },
+            {
+              "quelle": "health",
+              "feld": "medicationOngoing"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "instrument:custodianship-declaration"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "provisionInstruments"
+            }
+          ],
+          "titel": "Testtext 3"
+        },
+        {
+          "id": "fuer-den-einzug",
+          "eintraege": [
+            {
+              "feld": {
+                "id": "ph_einrichtung",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 138",
+                "beispiel": "Testtext 139"
+              }
+            },
+            {
+              "feld": {
+                "id": "ph_einzug",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 140",
+                "beispiel": "Testtext 141"
+              }
+            },
+            {
+              "feld": {
+                "id": "ph_kosten",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 142",
+                "hint": "Testtext 143",
+                "beispiel": "Testtext 144"
+              }
+            },
+            {
+              "feld": {
+                "id": "ph_heimvertrag",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 145",
+                "beispiel": "Testtext 146"
+              }
+            },
+            {
+              "feld": {
+                "id": "ph_mitnahme",
+                "typ": "text",
+                "label": "Testtext 147",
+                "beispiel": "Testtext 148"
+              }
+            },
+            {
+              "feld": {
+                "id": "ph_wohnung",
+                "typ": "text",
+                "label": "Testtext 149",
+                "beispiel": "Testtext 150"
+              }
+            },
+            {
+              "feld": {
+                "id": "ph_ansprechpartner",
+                "typ": "text",
+                "label": "Testtext 151",
+                "beispiel": "Testtext 152"
+              }
+            }
+          ],
+          "titel": "Testtext 153"
+        }
+      ]
+    },
+    "erbfall": {
+      "icon": "fileText",
+      "modus": "eigen",
+      "titel": "Testtext 154",
+      "einfuehrung": "Testtext 155",
+      "anlass": {
+        "klasse": 3,
+        "icon": "fileText",
+        "ziel": {
+          "sbl": "erbfall"
+        },
+        "versteckt": true,
+        "position": 13
+      },
+      "bloecke": [
+        {
+          "id": "aus-ihren-bereichen",
+          "eintraege": [
+            {
+              "quelle": "advanceCare",
+              "feld": "instrument:will"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:will:storageLocation"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "heirsBriefOverview"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:enduring-power-of-attorney:centralRegisterOfPowersOf"
+            },
+            {
+              "quelle": "personal",
+              "feld": "typeOfFuneral"
+            },
+            {
+              "quelle": "personal",
+              "feld": "funeralHome"
+            },
+            {
+              "quelle": "personal",
+              "feld": "preferredLocationGraveUrnSite"
+            },
+            {
+              "quelle": "personal",
+              "feld": "personalBelongingsWishes"
+            },
+            {
+              "quelle": "finance",
+              "feld": "accounts"
+            }
+          ],
+          "titel": "Testtext 3"
+        },
+        {
+          "id": "die-ersten-schritte",
+          "eintraege": [
+            {
+              "feld": {
+                "id": "erb_sterbedatum",
+                "typ": "datum",
+                "keineZukunft": true,
+                "label": "Testtext 156"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_sterbeurkunde",
+                "typ": "text",
+                "fristRegel": {
+                  "abFeld": "erb_sterbedatum",
+                  "dauer": "P3WERKTAGE",
+                  "quelle": "Testtext 157"
+                },
+                "label": "Testtext 158",
+                "beispiel": "Testtext 159"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_erbschein",
+                "typ": "auswahl",
+                "optionen": [
+                  {
+                    "wert": "nicht_noetig",
+                    "label": "Testtext 160"
+                  },
+                  {
+                    "wert": "noetig",
+                    "label": "Testtext 161"
+                  },
+                  {
+                    "wert": "beantragt",
+                    "label": "Testtext 162"
+                  },
+                  {
+                    "wert": "erteilt",
+                    "label": "Testtext 163"
+                  }
+                ],
+                "label": "Testtext 164",
+                "hint": "Testtext 165"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_erbschein_frueher",
+                "typ": "text",
+                "label": "Testtext 166",
+                "hint": "Testtext 22"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_testament_eroeffnung",
+                "typ": "text",
+                "label": "Testtext 167",
+                "beispiel": "Testtext 168"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_nachlassgericht",
+                "typ": "text",
+                "label": "Testtext 169",
+                "beispiel": "Testtext 170"
+              }
+            }
+          ],
+          "titel": "Testtext 171"
+        },
+        {
+          "id": "wo-die-originale-liegen",
+          "klappbar": true,
+          "eintraege": [
+            {
+              "feld": {
+                "id": "erb_originaldokumente",
+                "sensibel": true,
+                "typ": "textarea",
+                "label": "Testtext 172",
+                "beispiel": "Testtext 173"
+              }
+            },
+            {
+              "quelle": "identity",
+              "feld": "familyRegisterBookStorage"
+            },
+            {
+              "quelle": "identity",
+              "feld": "birthCertificateStorage"
+            },
+            {
+              "quelle": "identity",
+              "feld": "marriageCertificateStorage"
+            }
+          ],
+          "titel": "Testtext 174"
+        },
+        {
+          "id": "versicherungen",
+          "klappbar": true,
+          "eintraege": [
+            {
+              "feld": {
+                "id": "erb_lebensversicherung",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 175",
+                "hint": "Testtext 176",
+                "beispiel": "Testtext 177"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_sterbegeld",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 178",
+                "beispiel": "Testtext 179"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_unfallversicherung",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 180",
+                "beispiel": "Testtext 181"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_versicherungen_kuendigen",
+                "typ": "textarea",
+                "label": "Testtext 182",
+                "beispiel": "Testtext 183"
+              }
+            }
+          ],
+          "titel": "Testtext 184"
+        },
+        {
+          "id": "konten-vermoegen",
+          "klappbar": true,
+          "eintraege": [
+            {
+              "feld": {
+                "id": "erb_konten",
+                "sensibel": true,
+                "typ": "textarea",
+                "label": "Testtext 185",
+                "beispiel": "Testtext 186"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_geldanlagen",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 187",
+                "beispiel": "Testtext 188"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_immobilien",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 189",
+                "beispiel": "Testtext 190"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_schulden",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 191",
+                "hint": "Testtext 192",
+                "beispiel": "Testtext 193"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_schulden_kenntnis",
+                "typ": "datum",
+                "keineZukunft": true,
+                "marken": [
+                  "frist"
+                ],
+                "fristRegel": {
+                  "dauer": "P6W",
+                  "quelle": "Testtext 194"
+                },
+                "label": "Testtext 195",
+                "hint": "Testtext 196"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_wertgegenstaende",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 197",
+                "beispiel": "Testtext 198"
+              }
+            }
+          ],
+          "titel": "Testtext 199"
+        },
+        {
+          "id": "vertraege-laufende-zahlungen",
+          "klappbar": true,
+          "eintraege": [
+            {
+              "feld": {
+                "id": "erb_vertraege_kuendigen",
+                "typ": "textarea",
+                "label": "Testtext 200",
+                "beispiel": "Testtext 201"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_wohnung",
+                "typ": "text",
+                "label": "Testtext 202",
+                "beispiel": "Testtext 203"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_renten",
+                "sensibel": true,
+                "typ": "text",
+                "label": "Testtext 204",
+                "hint": "Testtext 205",
+                "beispiel": "Testtext 206"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_digitales",
+                "sensibel": true,
+                "typ": "textarea",
+                "label": "Testtext 207",
+                "beispiel": "Testtext 208"
+              }
+            }
+          ],
+          "titel": "Testtext 209"
+        },
+        {
+          "id": "kontakte-fuers-erbe",
+          "klappbar": true,
+          "eintraege": [
+            {
+              "feld": {
+                "id": "erb_notar",
+                "typ": "ref",
+                "entitaet": "person",
+                "label": "Testtext 210"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_steuerberater",
+                "typ": "text",
+                "label": "Testtext 211",
+                "beispiel": "Testtext 212"
+              }
+            },
+            {
+              "feld": {
+                "id": "erb_zu_informieren",
+                "typ": "textarea",
+                "label": "Testtext 213",
+                "beispiel": "Testtext 214"
+              }
+            }
+          ],
+          "titel": "Testtext 215"
+        }
+      ]
+    },
+    "todesfall-uebernahme": {
+      "icon": "fileText",
+      "modus": "eigen",
+      "titel": "Testtext 216",
+      "einfuehrung": "Testtext 217",
+      "anlass": {
+        "klasse": 3,
+        "icon": "fileText",
+        "ziel": {
+          "sbl": "todesfall-uebernahme"
+        },
+        "versteckt": true,
+        "position": 14
+      },
+      "bloecke": [
+        {
+          "id": "die-ersten-unterlagen",
+          "hint": "Testtext 218",
+          "titel": "Testtext 219"
+        },
+        {
+          "id": "ueberblick-verschaffen",
+          "hint": "Testtext 220",
+          "titel": "Testtext 221"
+        },
+        {
+          "id": "ein-sub-depot-uebernehmen",
+          "hint": "Testtext 222",
+          "titel": "Testtext 223"
+        },
+        {
+          "id": "ein-sub-depot-weitergeben",
+          "hint": "Testtext 224",
+          "titel": "Testtext 225"
+        },
+        {
+          "id": "zugang-zu-den-daten",
+          "hint": "Testtext 226",
+          "titel": "Testtext 227"
+        },
+        {
+          "id": "digitale-nachbildung-ki-verfuegung",
+          "eintraege": [
+            {
+              "quelle": "advanceCare",
+              "feld": "Testtext 228"
+            }
+          ],
+          "hint": "Testtext 229",
+          "titel": "Testtext 230",
+          "bedingung": "ki-hat-daten"
+        },
+        {
+          "id": "rechtliche-einordnung",
+          "hint": "Testtext 231",
+          "titel": "Testtext 232"
+        }
+      ]
+    }
+  }
+}

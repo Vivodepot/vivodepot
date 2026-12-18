@@ -13,7 +13,9 @@ const FREMDBIBLIOTHEKEN = Object.freeze([
   { name: 'noble-ed25519', fassung: 'fa14496', pruefsumme: 'acfbf9bf9ad63e851a8f448dc9da37e4bad7fe7eef4ca9a5c66b58a5288c5b62',
     grund: 'kein Netz-Code gefunden; Bibliothek, nicht eigener Code',
     trifft: (attr) => /id="noble_ed25519_VivodepotInline"/.test(attr) },
-  { name: 'qrcode', fassung: '1.4.4', pruefsumme: '5acc9afb7b602986a62f79e46956cde71716d019816f44b7b3f93039c8b6b345',
+  // qrcode-generator 1.4.4 mit Vivodepot-Änderung (14.12.2026, Befund QR-ZEICHEN-UEBER-FF-FALSCH): Text außerhalb von ASCII als UTF-8 mit
+  // ECI 26, drei markierte Stellen im Block (qr8BitByte, make, createData), kein Netz-Code. Probe: tests/mit-modul/qr-zeichen-ueber-ff.test.js.
+  { name: 'qrcode', fassung: '1.4.4+vivodepot-eci26', pruefsumme: 'b36b864c66f08310b936180507e2011e6fba6c7e4f20fb9b4dbf8965d8236e25',
     grund: 'kein Netz-Code gefunden; Bibliothek, nicht eigener Code',
     trifft: (attr) => /id="qrcode_VivodepotInline"/.test(attr) },
   // PDF ansehen (17.11.2026): pdf.js trägt fetch/XMLHttpRequest für das Laden per Adresse. Der Kern ruft getDocument nur mit

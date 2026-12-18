@@ -1,5 +1,5 @@
 'use strict';
-/* Rot-Beweise der reinen Prüfungen, die tests/e2e/auslieferungsprobe-ordner.spec.js auf den Bytes eines Abnahme-Ordners fährt.
+/* Rot-Beweise der reinen Prüfungen, die auslieferungsprobe-ordner (intern) auf den Bytes eines Abnahme-Ordners fährt.
    Jede Prüfung bekommt ein gutes Stück (keine Befunde) und je Fehlerart ein schlechtes (genau dieser Befund). */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

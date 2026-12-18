@@ -182,7 +182,7 @@ function maengelKlasseAnfrage(V, art) {
   const sektorenVorher = JSON.parse(JSON.stringify(V.getData().sektoren || {}));   // das Tor gilt am Stand der Anfrage, vor jedem Nachtrag
   /* Ausgenommen die bisherigen Anschriftzeilen der Identität (`ersetztDurch`): `nurMitWert` blendet sie nur in der Ansicht aus;
      eine Anfrage nach ihnen antwortet aus den Teilen oder führt sie als fehlend (Befund ANFRAGE-BISHERIGE-ZEILE-STILL, 05.11.2026,
-     tests/anfrage-bisherige-zeile.test.js). */
+     anfrage-bisherige-zeile (intern)). */
   const bisherigeZeile = (r) => r.sektorId === 'identity' && Array.isArray(r.def.ersetztDurch) && r.def.ersetztDurch.length > 0;
   const verborgen = new Set(felder.filter((r) => !bisherigeZeile(r) && !V.feldSichtbar(r.def, sektorenVorher[r.sektorId] || {}, V.bereichFelder(r.sektorId))).map((r) => r.kennung));
   for (const r of felder) {

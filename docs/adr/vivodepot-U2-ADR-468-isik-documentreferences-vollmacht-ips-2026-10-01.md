@@ -70,9 +70,11 @@ bereitstellen kann. Weg zum Nachsehen: `~/.fhir/packages/de.gematik.isik#6.0.0/p
 
 - **KBV-Patientenkurzakte für die Vollmacht** (`KBV_PR_MIO_NFDxDPE_Consent_Active_Advance_Directive`, Ablageort-Extension
   Pflicht, ohne `provision.type`): folgt, sobald U2-ADR-466 gelandet ist, aus derselben Consent- und RelatedPerson-Abbildung.
+  *Erledigt, siehe Nachtrag 12.12.2026.*
 - **Die Freigabe der ISiK-Ausgabe** nach dem Nachtrag vom 28.10.2026 unten (Fragen im Register: Sind die zwei Codes geschützt? Ist ein
   weitergegebenes Depot eine Verbreitung? Ist ein Anzeigetext in einer DocumentReference an ein Krankenhaus Verbreitung oder
   bestimmungsgemäße Nutzung?) und ein eigener KDL-Code für eine Patientenkurzakte (Anfrage an die DVMD ist gestellt).
+  *Die Freigabe ist erteilt, siehe Nachtrag 12.12.2026; offen bleibt der KDL-Code für eine Patientenkurzakte.*
 - **Ein IPS-Formatcode** in IHE-D.
 
 ## Nachtrag 02.10.2026 — KDL selbst laden (in v863 gefaltet)
@@ -120,6 +122,20 @@ Nachtrag“.
 Bedingung für das Setzen von `KDL_FREIGABE`: Der Herkunftseintrag der eingelesenen KDL (`data.kdlEingelesen.herkunft`) trägt
 die Angaben nach § 4 GPL (Urheberrechtsvermerk, Quelle, Hinweis auf den Gewährleistungsausschluss, Lizenz), und der Einlass
 nimmt auch die aktuelle Paketfassung mit geändertem Dateinamen an. Beides wird mit der Freigabe gebaut.
+
+## Nachtrag 12.12.2026 — Stand der offenen Punkte
+
+- **Freigabe der ISiK-Ausgabe: erteilt.** Weg 2 des Nachtrags vom 28.10.2026, Entscheidung der Geschäftsführung vom 28.10.2026.
+  Der Kern setzt `KDL_FREIGABE = { datum: '2026-10-28', grund: 'u2-adr-468-weg-2-geschaeftsfuehrung' }`, ausgeliefert ab v961.
+  Mit der Freigabe gebaut: die Angaben nach § 4 GPL im Herkunftseintrag und der Einlass für die Paketfassung 2026 mit
+  geändertem Dateinamen. Nachsehen: `git grep -n "const KDL_FREIGABE" -- vivodepot.html`,
+  `git log -S"const KDL_FREIGABE = Object.freeze" --format=%h -- vivodepot.html`. Proben: die Belege unten,
+  `tests/kdl-selbst-laden.test.js` [KDL·Tor], [KDL·Herkunft·§4], [KDL·Paket·Fassungen]. Satz 4 der Entscheidung („bis zur Antwort
+  der Fachanwältin“) gilt damit nicht mehr; das Tor öffnet mit eingelesener KDL. Die Unterrichtung der DVMD verschickt die
+  Geschäftsführung; sie ist nicht Teil dieses Repos.
+- **KBV-Patientenkurzakte für die Vollmacht: gebaut**, nach U2-ADR-471 (Vorsorgevollmacht als DPE-Bundle der
+  KBV-Patientenkurzakte, Schema 92). Nachsehen: `git grep -n "Consent_Active_Advance_Directive" -- vivodepot.html`.
+- **Offen bleiben** der eigene KDL-Code für eine Patientenkurzakte (Anfrage an die DVMD) und ein IPS-Formatcode in IHE-D.
 
 ## Belege
 

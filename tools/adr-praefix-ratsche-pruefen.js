@@ -27,7 +27,7 @@
    ausdrücklichen Auftrag hin, samt ihrer eigenen, bereits gefundenen Falle:
    ihre ERSTE Fassung war case-SENSITIV (`(?<!U2-)(?<!B16-)\bADR-0*\d{1,3}\b/g`)
    und schlug an `u2-adr-333` (Kleinschreibung, Dateinamenskonvention, z. B.
-   `tests/textsatz-dokumentmodule-u2-adr-333.test.js`) fälschlich an, weil das
+   `textsatz-dokumentmodule-u2-adr-333` (intern)) fälschlich an, weil das
    Lookbehind `U2-` (groß) nicht gegen `u2-` (klein) matchte. Das `i`-Flag auf
    dem GANZEN Ausdruck macht auch die Lookbehinds selbst case-insensitiv (JS-
    Semantik) — DAS ist die Korrektur, nicht ein zweites, separates Lookbehind-

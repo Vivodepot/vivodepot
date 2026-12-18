@@ -22,6 +22,14 @@ const PRUEFUNG = [{ ziel: 'Konten', min: 1, max: 1, gruppe: true, name: 'Konten'
 // Nachtrag zu U2-ADR-257 (04.11.2026): csv@1 — eine Kopfzeile, eine Datenzeile.
 const csvAus = mit({ richtung: 'export', leser: null, schreiber: 'csv@1', zuordnung: [{ feld: 'accounts', ziel: 'konto' }] });
 const mitCsv = (x) => ({ ...csvAus, ...x });
+// Nachtrag zu U2-ADR-074 (09.12.2026): sd-jwt@1 — ein SD-JWT VC mit dem `vct` des Moduls.
+const sdAus = mit({ richtung: 'export', leser: null, schreiber: 'sd-jwt@1', vct: 'urn:vivodepot:probe', zuordnung: [{ feld: 'accounts', ziel: 'accounts' }] });
+const mitSd = (x) => ({ ...sdAus, ...x });
+// 17.12.2026: Teil `ausgabewerte` — ein Modul nur mit Werten (für einen Schreiber des Kerns) und einer an einem Kanal mit Zuordnung.
+const AW = { zeichensatz: 'iso-8859-1', zeichenersatz: { '→': '->' }, grenzen: { name: 20 }, werte: { kopf: 'PZ', breite: 148 } };
+const nurWerte = { modulTyp: 'format', moduleVersion: 1, format: 'zz-probe@1', richtung: 'export', label: 'Probe', sprache: 'de',
+  standard: { keiner: 'zz-probe' }, ausgabewerte: AW };
+const mitNurWerten = (x) => ({ ...nurWerte, ...x });
 
 gleichlaufProben({
   typ: 'format',
@@ -32,6 +40,8 @@ gleichlaufProben({
     ['Ausgabe ohne Leser und Schreiber', mit({ richtung: 'export', leser: null })],
     ['Ausgabe mit json@1', (() => { const m = mit({ richtung: 'export', schreiber: 'json@1' }); delete m.leser; return m; })()],
     ['Ausgabe xml@1 mit Wurzel', xmlAus],
+    ['Ausgabe sd-jwt@1 mit vct', sdAus],
+    ['Ausgabe sd-jwt@1 mit verschachteltem Claim', mitSd({ zuordnung: [{ feld: 'accounts', ziel: 'konto.iss' }, { feld: 'privatePensionProvision', ziel: 'vorsorge.anbieter' }] })],
     ['Ausgabe csv@1 mit Spaltennamen mit Punkt', mitCsv({ zuordnung: [{ feld: 'accounts', ziel: 'konto.nummer' }] })],
     ['Ausgabe xml@1 mit Attribut und Text', mitXml({ schreiber: ' xml@1 ', quelle: 'Wurzel.Innen',
       zuordnung: [{ feld: 'accounts', ziel: 'Konto.@nr' }, { feld: 'accounts', ziel: 'Konto.#text', alsListe: true }] })],
@@ -69,9 +79,18 @@ gleichlaufProben({
     ['U2-ADR-146 Nachtrag: Ausgabe-Modul mit standard register', (() => { const m = mit({ richtung: 'export', schreiber: 'json@1', standard: { register: 'fim-leistungsschema', fassung: '1.0' } }); delete m.leser; return m; })()],
     ['U2-ADR-465 Nachtrag: xml@1 mit Ziel-Liste', mitXml({ zuordnung: [{ feld: 'accounts', ziel: ['G1V1.0', '@nr'] }] })],
     ['U2-ADR-465 Nachtrag (W6): xml@1 mit Wurzel und Regeln der Vorprüfung', mitPruefung(PRUEFUNG)],
+    ['ausgabewerte: Modul nur mit ausgabewerte', nurWerte],
+    ['ausgabewerte: nur ausgabewerte, Zeichensatz in anderer Schreibung, Standard aus dem Register', mitNurWerten({ standard: { register: 'zz-probe', fassung: '1' }, ausgabewerte: { zeichensatz: ' UTF-8 ' } })],
+    ['ausgabewerte: xml@1 mit Zuordnung und ausgabewerte', mitXml({ format: 'zz-probe@2.1', ausgabewerte: AW })],
   ],
   negativ: [
     ['kein Objekt', null, 'kein-objekt'],
+    ['ausgabewerte: ausgabewerte an einem Eingabe-Modul', mit({ format: 'zz-probe@1', ausgabewerte: AW }), 'ausgabewerte-ohne-export'],
+    ['ausgabewerte: ausgabewerte ohne Fassung in der Kennung', mitNurWerten({ format: 'zz-probe' }), 'ausgabewerte-format'],
+    ['ausgabewerte: ausgabewerte als Liste', mitNurWerten({ ausgabewerte: [] }), 'ausgabewerte'],
+    ['ausgabewerte: ausgabewerte mit unbekanntem Zeichensatz', mitNurWerten({ ausgabewerte: { zeichensatz: 'cp1252' } }), 'ausgabewerte-zeichensatz'],
+    ['ausgabewerte: nur ausgabewerte, ohne Standard', (() => { const m = mitNurWerten({}); delete m.standard; return m; })(), 'ausgabewerte-standard'],
+    ['ausgabewerte: nur ausgabewerte, mit Schreiber', mitNurWerten({ schreiber: 'json@1' }), 'ausgabewerte-form'],
     ['Array', [], 'kein-objekt'],
     ['Schlüssel constructor', mit({ constructor: 1 }), 'kein-code-erlaubt'],
     ['prototype in einer Zuordnung', mit({ zuordnung: [{ feld: 'accounts', ziel: 'x', prototype: 1 }] }), 'kein-code-erlaubt'],
@@ -117,6 +136,17 @@ gleichlaufProben({
     ['zuordnung fremder Schlüssel', mit({ zuordnung: [{ feld: 'accounts', ziel: 'x', wie: 1 }] }), 'zuordnung-leer'],
     ['zuordnung Eintrag kein Objekt', mit({ zuordnung: [null] }), 'zuordnung-leer'],
     ['csv@1 mit Umschlag', mitCsv({ quelle: 'Dokument' }), 'schreiber-csv-umschlag'],
+    ['sd-jwt@1 ohne vct', (() => { const m = { ...sdAus }; delete m.vct; return m; })(), 'schreiber-sdjwt-vct'],
+    ['sd-jwt@1 mit Umschlag', mitSd({ quelle: 'Dokument' }), 'schreiber-sdjwt-umschlag'],
+    ['sd-jwt@1 mit Anhang', mitSd({ zuordnung: [{ feld: 'accounts', ziel: 'a' }, { anhang: 'bescheid', ziel: 'b' }] }), 'schreiber-sdjwt-zuordnung'],
+    ['sd-jwt@1 mit vorbehaltenem Claim', mitSd({ zuordnung: [{ feld: 'accounts', ziel: 'iss' }] }), 'schreiber-sdjwt-ziel'],
+    ['sd-jwt@1 mit vorbehaltenem Claim als Stufe', mitSd({ zuordnung: [{ feld: 'accounts', ziel: ['...'] }] }), 'schreiber-sdjwt-ziel'],
+    ['sd-jwt@1 mit _sd in der Tiefe', mitSd({ zuordnung: [{ feld: 'accounts', ziel: 'konto._sd' }] }), 'schreiber-sdjwt-ziel'],
+    ['sd-jwt@1 mit ... als tiefe Stufe', mitSd({ zuordnung: [{ feld: 'accounts', ziel: ['konto', '...'] }] }), 'schreiber-sdjwt-ziel'],
+    ['sd-jwt@1 mit Ziel als Stufenliste', mitSd({ zuordnung: [{ feld: 'accounts', ziel: ['konto', 'nummer'] }] }), 'schreiber-sdjwt-ziel'],
+    ['sd-jwt@1 mit vct#integrity', mitSd({ zuordnung: [{ feld: 'accounts', ziel: 'vct#integrity' }] }), 'schreiber-sdjwt-ziel'],
+    ['vct ohne URI-Form', mitSd({ vct: 'kein uri' }), 'vct'],
+    ['vct an json@1', (() => { const m = mit({ richtung: 'export', schreiber: 'json@1', vct: 'urn:vivodepot:probe' }); delete m.leser; return m; })(), 'vct-ohne-sd-jwt'],
     ['csv@1 mit Wurzel', mitCsv({ wurzel: 'w' }), 'wurzel-ohne-xml'],
     ['csv@1 mit Liste', mitCsv({ zuordnung: [{ feld: 'accounts', ziel: 'konto', alsListe: true }] }), 'schreiber-csv-liste'],
     ['xml@1 ohne Wurzel', (() => { const m = { ...xmlAus }; delete m.quelle; return m; })(), 'schreiber-xml-ohne-wurzel'],
@@ -175,8 +205,12 @@ gleichlaufProben({
     'anhang-rolle-doppelt': 'U2-ADR-465 Nachtrag: dass jede Anhang-Rolle höchstens einmal vorkommt, ist eine Bedingung über die ganze Liste — das Schema prüft jeden Eintrag für sich.',
     'antrag-id-doppelt': 'U2-ADR-465 Nachtrag (04.11.2026): dass jede `id` einer Antragsfrage höchstens einmal vorkommt, ist eine Bedingung über die ganze Liste — das Schema prüft jeden Eintrag für sich.',
     'zuordnung-leer': 'Ob ein Feld im Bereich existiert, hängt am laufenden Feldbestand — der Kern verwirft unbekannte Felder einzeln; bleibt keine Zuordnung übrig, lehnt er ab.',
+    'ausgabe-datum': '18.12.2026 (W2b): dass jedes Datumsmuster, das ein Filter `|datum:` der Vorlage nennt, unter `ausgabewerte.werte` steht, ist eine Bedingung zwischen zwei Teilen des Moduls — das Schema prüft jeden Teil für sich.',
+    'ausgabe-grenze': '18.12.2026: dass jede Grenze, die ein Filter `|passt:`/`|ueber:` der Vorlage nennt, in `ausgabewerte.grenzen` steht, ist eine Bedingung zwischen zwei Teilen des Moduls (Text der Vorlage und Schlüssel der Grenzen) — das Schema prüft jeden Teil für sich.',
   },
   nurKernFaelle: [
+    ['Plan: Vorlage nennt ein Datumsmuster, das in ausgabewerte fehlt', (() => { const m = require('../helfer/plan-probe-modul.js').planProbeBasis(); m.ausgabe.vorlage.PL['@attr'].d = '{{jetzt|datum:tag}}'; return m; })(), 'ausgabe-datum'],
+    ['Plan: Vorlage nennt eine Grenze, die in ausgabewerte fehlt', (() => { const m = require('../helfer/plan-probe-modul.js').planProbeBasis(); delete m.ausgabewerte.grenzen.t; return m; })(), 'ausgabe-grenze'],
     ['reservierte Kennung json', mit({ format: 'json' }), 'reserviert'],
     ['reservierte Ausgabe-Kennung', mit({ format: 'ics-vorsorge', richtung: 'export', leser: null }), 'reserviert'],
     ['unbekannter Bereich', mit({ sektor: 'gibtesnicht' }), 'sektor'],

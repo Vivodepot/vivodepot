@@ -30,7 +30,7 @@ async function karteDerListe(opt, feldId) {
     assert.ok(k >= 0, 'die Liste steht in einer Gruppenkarte');
     return html.slice(k, html.indexOf('>', k) + 1);
   };
-  /* Die Karte steht womöglich schon im Ruhezustand offen (die ersten Karten eines Bereichs, tests/feldgruppen-ruhezustand.test.js).
+  /* Die Karte steht womöglich schon im Ruhezustand offen (die ersten Karten eines Bereichs, feldgruppen-ruhezustand (intern)).
      Darum zuerst als zugeklappt gemerkt: offen hält sie dann allein der leere Eintrag. */
   const schluessel = /data-karte="([^"]*)"/.exec(finde());
   assert.ok(schluessel && V._kartenZustand, 'Karte trägt ihren Schlüssel');

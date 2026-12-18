@@ -54,8 +54,8 @@ test('[SBOM·Fremdstellen] NOTICE nennt IHE formatcode und THO, THIRD_PARTY_LICE
 
 test('[SBOM·Fremdstellen·Rot-Beweis] ein neues HL7-System ohne Lizenzbeleg bricht die Erzeugung ab', () => {
   const bisherig = SBOM;
-  const neu = KERN.replace('</body>', "<script>const x = { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: 'X' };</script></body>");
-  assert.throws(() => S.erzeugeSBOM(neu, bisherig, REPO), /HL7-Codesystem ohne Lizenzbeleg im Kern: v3-ActCode/);
+  const neu = KERN.replace('</body>', "<script>const x = { system: 'http://terminology.hl7.org/CodeSystem/v3-ErfundenFuerProbe', code: 'X' };</script></body>");
+  assert.throws(() => S.erzeugeSBOM(neu, bisherig, REPO), /HL7-Codesystem ohne Lizenzbeleg im Kern: v3-ErfundenFuerProbe/);
   assert.doesNotThrow(() => S.erzeugeSBOM(KERN, bisherig, REPO), 'Gegenprobe: der echte Kern erzeugt');
 });
 
@@ -80,6 +80,7 @@ test('[SBOM·Fremdstellen·Rot-Beweis] ohne Terminologie-Block oder mit leerer W
 const TPL_EINTRAG = Object.freeze({
   jspdf: /^\d+\) jsPDF /m, 'qrcode-generator': /^\d+\) qrcode-generator /m,
   'font-inter': /^\d+\) Inter \(Schriftfamilie\) —/m, 'font-inter-pdf': /^\d+\) Inter \(Schriftfamilie, PDF-Einbettung\)/m,
+  'font-inter-grek-cyrl-pdf': /^\d+\) Inter Grek Cyrl \(Schrift-Modul/m,   // F10 17.12.2026: Schrift-Modul Griechisch und Kyrillisch
   'noble-ed25519': /^\d+\) noble-ed25519/m, 'noble-post-quantum': /^\d+\) @noble\/post-quantum/m, 'lucide-icons': /^\d+\) Lucide-Icons/m, 'farbprofil-srgb2014': /^\d+\) sRGB-Farbprofil sRGB2014\.icc/m,
   'zxing-library': /^\d+\) @zxing\/library/m, 'pdfjs-dist': /^\d+\) pdf\.js \(pdfjs-dist\)/m,
   'wortliste-de-dys2p': /^ {2}• Deutsch: dys2p/m, 'wortliste-en-eff': /^ {2}• Englisch: EFF Short Wordlist/m,
@@ -87,7 +88,7 @@ const TPL_EINTRAG = Object.freeze({
   'code-liste-iso4217': /^ {2}• ISO 4217 \(systemId=iso4217\)/m, 'code-liste-loinc': /^ {2}• LOINC \(systemId=loinc\)/m,
   'code-liste-snomed-allergen': /^ {2}• SNOMED CT — Global Patient Set/m, 'terminologie-kbv-nfd-runaway-risk': /^ {2}• KBV MIO Patientenkurzakte/m,
   'terminologie-ihe-xds-value-sets': /^ {2}• IHE Deutschland — Value Sets for XDS/m, 'terminologie-ihe-formatcode': /^ {2}• IHE formatcode/m,
-  'terminologie-hl7-tho': /^ {2}• HL7 Terminology \(THO\)/m, 'fhir-ig-regelauszug': /^ {2}• FHIR-Regelauszug/m,
+  'terminologie-hl7-tho': /^ {2}• HL7 Terminology \(THO\)/m, 'fhir-ig-regelauszug': /^ {2}• FHIR-Regelauszug/m, 'fhir-pruefmodul-studio-ausgaben': /^ {2}• Prüfmodul Studio-Ausgaben/m, 'ucum-essence': /^ {2}• UCUM \(Unified Code for Units of Measure\)/m,
   'code-liste-esco': /^ {4}esco — /m, 'code-liste-xoev-rollencode': /^ {4}xoev-rollencode — /m,
   'code-liste-destatis-staatsangehoerigkeit': /^ {2}• Staatsangehörigkeit \(systemId=destatis-staatsangehoerigkeit\)/m,
   'xshare-yellow-button': /^ {2}• xShare Yellow Button/m,

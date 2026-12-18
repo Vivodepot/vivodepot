@@ -8,8 +8,8 @@ ist, steht das dabei.
 ## Was ist Vivodepot?
 
 Eine einzelne Datei, die im Browser läuft und in der Sie Ihre wichtigen Unterlagen ordnen — vom
-Ausweis über die Patientenverfügung bis zum Mietvertrag. Sie brauchen kein Konto, keine
-Anmeldung und keine Internetverbindung.
+Ausweis über die Patientenverfügung bis zum Mietvertrag. Die Angaben
+liegen in einer verschlüsselten Depot-Datei auf Ihrem Gerät. Die Anwendung läuft auch ohne Internetverbindung.
 
 ## Wo liegen meine Daten?
 

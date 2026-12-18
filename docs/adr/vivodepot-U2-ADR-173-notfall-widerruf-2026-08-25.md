@@ -108,3 +108,9 @@ Notfall-Widerruf über diesen Weg wirkt darum auf **neue Einlässe**, nicht auf 
 Module in bestehenden Depots — dieselbe Grenze, die dieses ADR selbst schon unter „Was offen
 bleibt" für die Software-Verteilung beschreibt, gilt symmetrisch auch für die Depot-Daten. Kein
 Ablösen, nur eine benannte Grenze.
+
+## Nachtrag 13.12.2026 — Sperre der Signierstelle nur mit Bestandsliste
+
+Wird ein Schlüssel der Signierstelle in `WIDERRUFS_LISTE` eingetragen, bringt dieselbe Auslieferung in `PRUEFVERMERK_BESTAND` die
+Einträge (Inhalt und Schlüssel der Herausgeberin) aller Fassungen mit, die die Signierstelle wirklich geprüft hat. Sonst wirkten bereits eingelassene Erweiterungen beim
+nächsten Öffnen nicht mehr (U2-ADR-186; U2-ADR-499, Nachtrag 13.12.2026). Die Proben nennt U2-ADR-499, Nachtrag 13.12.2026.

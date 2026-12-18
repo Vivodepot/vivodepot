@@ -161,7 +161,9 @@ test('[IG-Prüfung·IPS 2.0.1] die Kurzakte, die der Kern selbst schreibt, wird 
 const imProdukt = (V) => V.pruefmoduleDerArt('fhir-struktur@1')[0];
 test('[IG-Prüfung·Modul] das Produkt trägt das Prüfmodul gleich tools/ig-regelauszug.json, das Gerüst trägt keines', () => {
   const { V } = ladeKern();
-  assert.deepEqual(JSON.parse(JSON.stringify(V.pruefmoduleDerArt('fhir-struktur@1'))), [ECHT], 'privat-de schaltet genau dieses Modul ein');
+  // Daneben trägt das Produkt das Prüfmodul der Studio-Ausgaben (tests/pruefmodul-studio-ausgaben.test.js), nach diesem.
+  const STUDIO = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'pruefmodul-studio-ausgaben.json'), 'utf8'));
+  assert.deepEqual(JSON.parse(JSON.stringify(V.pruefmoduleDerArt('fhir-struktur@1'))), [ECHT, STUDIO], 'privat-de schaltet genau diese Module ein');
   assert.equal(ECHT.modulTyp, 'pruefmodul');
   assert.equal(ECHT.art, 'fhir-struktur@1');
   const nativ = ladeKern({ blank: true }).V;
@@ -180,7 +182,7 @@ test('[IG-Prüfung·Chip] Laborbefund: „Struktur geprüft“ mit IG und Versio
   const h = chip(JSON.stringify(vorfuehrung('laborbefund-hba1c.json')));
   assert.match(h, /data-ig-befund="ok"/);
   assert.match(ohneTags(h), /Struktur geprüft · hl7\.fhir\.eu\.laboratory 2\.0\.0/);
-  assert.match(h, /Nicht geprüft<\/p><ul class="ig-befund-liste"><li>Terminologie-Bindungen und FHIRPath-Regeln<\/li>/);
+  assert.match(h, /Nicht geprüft<\/p><ul class="ig-befund-liste"><li>FHIRPath-Regeln und Bindungen ohne mitgelieferte Wertemenge<\/li>/);
   assert.doesNotMatch(h, /validiert/i);
 });
 
@@ -297,13 +299,17 @@ test('[IG-Prüfung·SBOM] die SBOM führt den Auszug mit je einem Quellpaket, Li
    (1) Das Modul ist reines JSON; im Produkt steht es als Nutzlast der Ab-Werk-Region (das Backen weist alles andere ab,
        _regionIstReineNutzlast in tools/lib/produkt-text-erzeugen.js).
    (2) Jede URL darin ist ein Bezeichner im Namensraum von HL7 oder IHE, oder die URI eines Codesystems, die HL7-Profile
-       als Muster nennen (LOINC, UCUM).
+       als Muster nennen (LOINC, UCUM), oder die Adresse einer Wertemenge, an die ein HL7-Profil bindet (Regelfeld b, Schritt 3a,
+       07.12.2026: eHDSI-Wertemengen der EU unter terminology.ehdsi.eu, die RadLex-Bindung unter www.rsna.org; nur als Adresse, ohne Inhalt).
    (3) Das Modul wird nie Ziel: AB_WERK_PRUEFMODUL_QUELLEN liest nur pruefmoduleDerArt, pruefmoduleDerArt rufen nur
        _igStrukturBefund und _medDokGepruefteIG, und keine dieser Funktionen und keine Funktion oder Konstante mit dem Präfix _ig
        ruft fetch, window.open, location oder setzt href/src. */
-const IG_NAMENSRAUM = /^https?:\/\/(?:hl7\.org|hl7\.eu|terminology\.hl7\.org|profiles\.ihe\.net|loinc\.org|unitsofmeasure\.org)(?:\/|$)/;
+const IG_NAMENSRAUM = /^https?:\/\/(?:hl7\.org|hl7\.eu|terminology\.hl7\.org|profiles\.ihe\.net|loinc\.org|unitsofmeasure\.org|terminology\.ehdsi\.eu|www\.rsna\.org)(?:\/|$)/;
 const ZIEL_SENKE = /\bfetch\s*\(|window\.open\s*\(|\blocation\b|\.href\s*=|\.src\s*=|setAttribute\(\s*['"](?:href|src)|\bimport\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/;
-const LESER = Object.freeze({ AB_WERK_PRUEFMODUL_QUELLEN: ['pruefmoduleDerArt'], pruefmoduleDerArt: ['_igStrukturBefund', '_medDokGepruefteIG'] });
+// Einheiten (14.12.2026): pruefmoduleMitLizenz liest die Region für die Lizenzhinweise, _einheitenModul die Module der Art einheiten@1;
+// beide stehen unten auch in der Ziel-Prüfung. Dokumenttypen aus Modulen (17.12.2026): _medDokTypenAlle liest die Module der Art
+// dokumenttyp@1 und steht ebenso in der Ziel-Prüfung.
+const LESER = Object.freeze({ AB_WERK_PRUEFMODUL_QUELLEN: ['pruefmoduleDerArt', 'pruefmoduleMitLizenz'], pruefmoduleDerArt: ['_igStrukturBefund', '_medDokGepruefteIG', '_einheitenModul', '_medDokTypenAlle'] });
 
 function _funktionsKoerper(kern, name) {
   const a = kern.indexOf('\nfunction ' + name + '(');
@@ -347,7 +353,7 @@ function modulVerstoesse(kern, modulText) {
   }
   const helfer = _igHelfer(aussen);
   for (const f of ['_igBefundHTML', '_igStrukturPruefen', '_igStrukturBefund']) if (!helfer.has(f)) raus.push(f + ' fehlt');
-  for (const f of ['pruefmoduleDerArt', '_medDokGepruefteIG']) helfer.set(f, _funktionsKoerper(aussen, f) || '');
+  for (const f of ['pruefmoduleDerArt', '_medDokGepruefteIG', 'pruefmoduleMitLizenz', '_einheitenModul', '_medDokTypenAlle']) helfer.set(f, _funktionsKoerper(aussen, f) || '');
   for (const [f, k] of helfer) if (ZIEL_SENKE.test(k)) raus.push(f + ' benutzt ein Ziel (fetch, window.open, location, href, src)');
   return raus;
 }
@@ -379,4 +385,7 @@ test('[IG-Modul·Daten·Rot-Beweis] eine eingeschmuggelte Ziel-URL, ein Modul oh
   assert.ok(modulVerstoesse(leser, modul).some((v) => /AB_WERK_PRUEFMODUL_QUELLEN außerhalb/.test(v)), 'zweiter Leser der Region');
   const leser2 = kern.replace('\nfunction _igBefundHTML(text) {\n', '\nfunction _igAnders() { return pruefmoduleDerArt(\'x\'); }\nfunction _igBefundHTML(text) {\n');
   assert.ok(modulVerstoesse(leser2, modul).some((v) => /pruefmoduleDerArt außerhalb/.test(v)), 'zweiter Leser der Module');
+  const ziel2 = kern.replace('\nfunction _medDokTypenAlle() {\n', '\nfunction _medDokTypenAlle() {\n  window.open(\'x\');\n');
+  assert.notEqual(ziel2, kern, 'Vorbedingung: _medDokTypenAlle steht im Kern');
+  assert.ok(modulVerstoesse(ziel2, modul).some((v) => /_medDokTypenAlle benutzt ein Ziel/.test(v)), 'die Dokumenttypen aus Modulen werden nie Ziel');
 });

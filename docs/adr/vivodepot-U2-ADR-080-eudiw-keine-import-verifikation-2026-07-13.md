@@ -7,7 +7,7 @@
 **Ersetzt den Entwurf:** die erste Fassung dieser Nummer („gebackenes Ankerbündel mit Ehrlichkeitshorizont", 12.07.) — verworfen zugunsten der Nicht-Entscheidung.
 **Verwandt:** U2-ADR-079 (delegierter IPS-Export), U2-ADR-030 (unsignierte SD-JWT-Selbstauskunft), Zusagen-Audit 12.07. Kategorie 0.
 **Externer Bezug:** VC Data Model Position Paper, Finding 1 (DOI 10.5281/zenodo.20180480); D4-Befund (IPS-Rollenlücke).
-**Status heute:** gilt — Beleg `tests/sonderfall-verbote.test.js`.
+**Status heute:** gilt für die PID; für andere EUDI-Nachweise abgelöst durch U2-ADR-533 (Nachtrag 12.12.2026) — Beleg `tests/sonderfall-verbote.test.js`.
 
 ---
 
@@ -103,6 +103,21 @@ Derselbe fehlende Akteur, dreimal anders sichtbar — eine Autorenrolle, ein Ver
 - **Code:** 0 inbound EUDIW-Verify-Pfad (`parseEudiwSdJwtVerified`/`_eudiwTrustStatus`/`vertrauensanker`/`trustAnchor` = 0 im Kern). SD-JWT-Import = Selbstauskunft-Roundtrip, ausdrücklich „KEIN verifizierter Provider-Bescheid-Import" (`vivodepot.html` Kommentar bei `_sdJwtSozialversicherungFelder`). **Keine Code-Änderung nötig — der Ist-Zustand entspricht der Entscheidung.**
 - **Kein Bau, kein Schema-Bump, kein Krypto-Byte, kein SW-Bump.**
 - Suite unverändert (dokumentierender ADR). **Kein Push** (eine Produktentscheidung).
+
+## Nachtrag 12.12.2026 — enger gefasst durch U2-ADR-533
+
+Der Re-Prüf-Auslöser ist für einen Teil der Nachweise eingetreten. Für fremd ausgestellte SD-JWT VC ohne Gerätebindung gibt es:
+- ein signiertes, tragbares Stück: `NonDeviceBoundCredential` im Migration Object nach EUDI TS10 v1.2, §3.19.13;
+- einen belegten Weg als Datei: ARF v3.0.0, Annex 2, Mig_03a und Mig_04.
+
+Rechtsgrundlage ist Art. 5a Abs. 4 Buchst. f und g der Verordnung (EU) 2024/1183. Diese Nachweise nimmt Vivodepot nach U2-ADR-533 an,
+verwahrt sie und prüft ihre Signatur in einem eigenen Schritt.
+
+**Diese Entscheidung gilt weiter für die PID.** Für sie trägt das Migration Object nach Mig_03 nur Typ und Aussteller, keine Werte;
+ein Artefakt, das die Person als Datei hält, gibt es weiterhin nicht. Für gerätegebundene Nachweise und für mdoc gilt U2-ADR-533
+Nr. 4 und 5.
+
+Die Probe `u2-080` wird mit dem Leser aus U2-ADR-533 zur PID-Probe umgebaut. Bis dahin hält sie die Namensmuster wie bisher.
 
 ## Konformität
 

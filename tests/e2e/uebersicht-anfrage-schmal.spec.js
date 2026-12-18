@@ -96,7 +96,7 @@ test('[M26·Zeile] bei 375 px endet „eingelesen von <Stelle>“ unter „Zulet
   await page.locator('[data-uebersicht-feld="health|medicationOngoing"]').scrollIntoViewIfNeeded();
   const m = await zeileMessen(page);
   test.info().annotations.push({ type: 'zeile-375', description: JSON.stringify(m) });
-  expect(m.text, 'die Stelle steht da, nicht der Weg').toContain('eingelesen von Hausarztpraxis Dr. Beispiel');
+  expect(m.text, 'die Stelle steht da, nicht der Weg').toContain('importiert von Hausarztpraxis Dr. Beispiel');
   expect(m.rechts, 'die Angabe endet in der Karte: ' + JSON.stringify(m)).toBeLessThanOrEqual(m.karteRechts);
   expect(m.rechts, 'die Angabe endet im Bild').toBeLessThanOrEqual(m.bild);
   await page.screenshot({ path: test.info().outputPath('uebersicht-zuletzt-375.png') });

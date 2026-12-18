@@ -16,7 +16,7 @@
    `'A+'` löst über die Optionen-Tabelle auf das Label `'A+'` (ohne
    Leerzeichen) auf; die Probe prüft entsprechend auf das gerenderte Label,
    nicht auf den rohen Schreibwert (dieselbe Konvention wie in
-   tests/notfall-cache.test.js, Test 6).
+   notfall-cache (intern), Test 6).
 
    ROT-BEWEIS (gemessen VOR dem Fix, über KERN_HTML_PATH gegen eine unveränderte
    Kopie von vivodepot.html aus HEAD): der erste Test unten schlug dort fehl mit

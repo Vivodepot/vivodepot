@@ -24,25 +24,25 @@ function titelFuerNamen(zeilen, istName) {
 }
 
 test('[Bezug·Name] kein Namensfeld zeigt auf dct:title', () => {
-  const bezuege = lesen(process.env.BEZUEGE_DATEI || path.join(WURZEL, 'bereiche', 'bezuege.json'));
-  const katalog = lesen(path.join(WURZEL, 'bereiche', 'feldkatalog.json'));
+  const bezuege = (process.env.BEZUEGE_DATEI ? lesen(process.env.BEZUEGE_DATEI) : require('../tools/lib/feldkatalog-voll.js').bezuegeVoll(WURZEL));
+  const katalog = require('../tools/lib/feldkatalog-voll.js').feldkatalogVoll(WURZEL);
   assert.deepEqual(titelFuerNamen(bezuege.zeilen, namensfelder(katalog)), [],
     'Ein Name ist kein Ressourcentitel: Ziel http://xmlns.com/foaf/0.1/name (Grad naeherung, wenn Menschen und Organisationen gemischt sind).');
 });
 
 test('[Bezug·Name·Rot-Beweis] die Regel findet ein Namensfeld auf dct:title, über das Label und über die Kennung', () => {
-  const katalog = [{ kennung: 'x.tpl_liste/tpl_wer', label: 'Name' }, { kennung: 'x.tpl_liste/tpl_titel', label: 'Titel' }];
+  const katalog = [{ kennung: 'x.tpl_liste/tpl_probe_wer', label: 'Name' }, { kennung: 'x.tpl_liste/tpl_titel', label: 'Titel' }];
   const zeilen = [
-    { kennung: 'x.tpl_liste/tpl_wer', ziel: DCT_TITLE },
+    { kennung: 'x.tpl_liste/tpl_probe_wer', ziel: DCT_TITLE },
     { kennung: 'x.tpl_liste/tpl_name', ziel: DCT_TITLE },
     { kennung: 'x.tpl_liste/tpl_titel', ziel: DCT_TITLE },
     { kennung: 'x.familyName', ziel: 'http://xmlns.com/foaf/0.1/familyName' },
   ];
-  assert.deepEqual(titelFuerNamen(zeilen, namensfelder(katalog)), ['x.tpl_liste/tpl_wer', 'x.tpl_liste/tpl_name']);
+  assert.deepEqual(titelFuerNamen(zeilen, namensfelder(katalog)), ['x.tpl_liste/tpl_probe_wer', 'x.tpl_liste/tpl_name']);
 });
 
 test('[Bezug·Name] die Klassenprobe sieht Namensfelder im echten Register (sonst prüfte sie leer)', () => {
-  const bezuege = lesen(path.join(WURZEL, 'bereiche', 'bezuege.json'));
-  const istName = namensfelder(lesen(path.join(WURZEL, 'bereiche', 'feldkatalog.json')));
+  const bezuege = require('../tools/lib/feldkatalog-voll.js').bezuegeVoll(WURZEL);
+  const istName = namensfelder(require('../tools/lib/feldkatalog-voll.js').feldkatalogVoll(WURZEL));
   assert.ok(bezuege.zeilen.filter((z) => istName(z.kennung)).length >= 9, 'mindestens die neun tpl_name-Zeilen');
 });

@@ -100,7 +100,7 @@ sie die literale Deklarationszeile im Kern-Quelltext matchen, nicht den Laufzeit
 wurde nur die gesuchte Zeichenkette selbst nachgezogen (`'const TEXTSATZ_EINGEBAUT = Object.freeze({'`
 → `'const AB_WERK_TEXTSATZ_DE = Object.freeze({'`), die Brace-Zähl-Logik dahinter ist unverändert
 korrekt, weil sie strukturell (Klammertiefe), nicht inhaltlich zählt. Eine Ausnahme bewusst NICHT
-angerührt: der `BEGIN`-Marker in `tools/build-dok-textsatz-eingebaut-lesen.js`
+angerührt: der `BEGIN`-Marker in tools/build-dok-textsatz-eingebaut-lesen.js (entfernt 12.12.2026, s. U2-ADR-357 Nachtrag)
 (`/* TEXTSATZ_EINGEBAUT_LESEN_DOK:BEGIN … Quelle: vivodepot.html TEXTSATZ_EINGEBAUT … */`) ist
 byte-identisch im bereits generierten Bereich von `vivodepot-lesen.html` eingebettet — er ist ein
 Anker, kein Fließtext, und bleibt stehen (Fund, s. §6).
@@ -126,7 +126,7 @@ tatsächlich rot werden — gemessen, nicht angenommen (§6).
 | Ort | Vorkommen vor dem Zug | Nach dem Zug |
 |---|---|---|
 | Kern (`vivodepot.html`) | 41 (wortgrenzensicher) | 43 (41 umbenannt + 2 in der neuen Kopfzeile) |
-| Werkzeuge (`tools/`) | 119 über 34 Dateien | 0 bare, 1 bewusster Anker-Rest (`build-dok-textsatz-eingebaut-lesen.js`) |
+| Werkzeuge (`tools/`) | 119 über 34 Dateien | 0 bare, 1 bewusster Anker-Rest (build-dok-textsatz-eingebaut-lesen.js) |
 | Tests (`tests/`) | 86 über 34 Dateien (+1 Fixture) | 0 |
 | **Summe** | **265** wortgrenzensicher (nicht 238 — s. §2) | 0 bare, 1 bewusster Anker |
 
@@ -152,14 +152,14 @@ tatsächlich rot werden — gemessen, nicht angenommen (§6).
    `tests/textsatz-mechanismus.test.js` — nach dessen eigener `.texte`-Nachziehung hätte dieser
    Test nichts mehr gefunden und wäre selbst (fälschlich) rot geworden. Nachgezogen.
 4. **`vivodepot-lesen.html`s generierte Region driftete durch reine Kommentar-Umbenennung.**
-   `tools/build-textsatz-eingebaut-lesen.js` und `tools/build-dok-textsatz-eingebaut-lesen.js`
+   `tools/build-textsatz-eingebaut-lesen.js` und tools/build-dok-textsatz-eingebaut-lesen.js
    schreiben ihren eigenen Kopf-Kommentar mit in die generierte Region — eine Umbenennung DIESES
    Kommentartexts allein löste bereits einen `--check`-Drift aus. Beide Erzeuger neu gelaufen,
    minimale Diffs (1–2 Zeilen) in `vivodepot-lesen.html`.
 5. **Ein Anker darf NICHT umbenannt werden — der `BEGIN`-Marker.** Der erste Versuch, den
    `TEXTSATZ_EINGEBAUT_LESEN_DOK:BEGIN`-Kommentartext (der auch das Wort „TEXTSATZ_EINGEBAUT"
    trägt) umzubenennen, brach `regionErsetzen()` in
-   `tools/build-dok-textsatz-eingebaut-lesen.js`: dieser exakte String ist ein Such-Anker gegen
+   tools/build-dok-textsatz-eingebaut-lesen.js: dieser exakte String ist ein Such-Anker gegen
    den bereits in `vivodepot-lesen.html` eingebetteten, byte-identischen Text — keine Prosa.
    Zurückgesetzt; nur der REGENERIERTE Rumpftext (der echte Fließtext-Kommentar direkt über der
    Kennungstabelle) wurde umbenannt.

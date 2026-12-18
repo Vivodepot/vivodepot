@@ -55,7 +55,7 @@ test('[Dokumentsteckbriefe·Erhebung] eine Zeile auf die gepinnte Fassung ist oh
 });
 
 test('[Dokumentsteckbriefe·Bestand] die Zeilen des Datensatzes zielen auf D-Kennungen und tragen Fassung, Status und Namen', () => {
-  const tabelle = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'bereiche', 'bezuege.json'), 'utf8'));
+  const tabelle = require('../tools/lib/feldkatalog-voll.js').bezuegeVoll();
   const zeilen = tabelle.zeilen.filter((z) => z.datensatz === 'fim-dokumentsteckbrief');
   assert.ok(zeilen.length >= 1);
   for (const z of zeilen) {

@@ -17,7 +17,7 @@ Wer das Repository als Bürger, Pilotpartner, Rechtsberaterin oder Sicherheits-A
 
 Mit dem privaten Schlüssel der Vivodepot Trust-Authority werden die Zertifikate signiert, direkt oder über eine Zwischenstufe (Ausgabestelle, Prüfstelle oder Institution), auf denen alle Vivodepot-zertifizierten Templates und Anbieter-Konfigurationen (White-Label-Bereich) beruhen. Die Templates selbst signiert der Anbieter mit dem Schlüssel aus seinem Zertifikat, die Standardvorlagen signiert Vivodepot mit einem eigenen Vorlagenschlüssel (Abschnitt 6.4). Der Weg: Studio (Signatur des Templates) → VC-Issuer oder Zwischenstufe (Zertifikat) → Bürger-App (Prüfung gegen den öffentlichen Schlüssel).
 
-**Algorithmus:** Ed25519 (primär), ES256 (Fallback für Empfänger-Säulen, die Ed25519 nicht unterstützen)
+**Algorithmus:** Ed25519. Der Anker-Satz der Anwendung (`ANKER_SATZ`) führt in dieser Fassung nur diesen Anker. ES256 (ECDSA P-256) ist kein Rückfall für den Anker. Unter dem Anker prüft die Anwendung ES256 neben Ed25519 für jeden P-256-Schlüssel aus einem Zertifikat (Zwischenstufen, Templates der Anbieter). ES256 tragen heute die Fassungsdatei aus der Secure Enclave und der Prüfvermerk der Signierstelle, dieser zusammen mit ML-DSA-65. Weitere Anker entstehen in einer Schlüsselzeremonie: ein Anker-Paar aus Ed25519 und ML-DSA-65, unter dem das Zertifikat der Signierstelle doppelt signiert ist (U2-ADR-486, Nachtrag 02.12.2026; U2-ADR-498), und ein ES256-Anker für künftige Rollen im EUDI-Rahmen (U2-ADR-486, Punkt 3).
 
 **Schlüssel-Identifier (`kid`):** `vivodepot-trust-authority-v2-22082026` *(Code-Quelle: `vivodepot.html` Konstante `TRUST_AUTHORITY_PUBLIC_JWK`, Feld `kid`. Anker-Rotation 23.08.2026 — der vorige Anker `vivodepot-trust-authority-v1-11052026` galt als kompromittiert und wurde ersetzt.)*
 
@@ -174,7 +174,7 @@ Siehe Abschnitt 3.2.
 
 ### 6.3 Passwortstärke bei der Einrichtung
 
-Hart geprüft wird beim Setzen des Passworts nur die Mindestlänge von 8 Zeichen (`pwGrundFehler`). Die Stärke-Anzeige darunter ist ein Hinweis und blockiert nichts (`passwortStaerke`): Sie misst Länge (Stufen bei 8, 12 und 16 Zeichen) und Zeichenklassen und stuft eine kurze Liste verbreiteter Passwörter, reine Ziffernfolgen und ein wiederholtes einzelnes Zeichen immer als schwach ein. Ein aus sechs Listenwörtern vorgeschlagenes Passwort gilt als stark (U2-ADR-463). Eine Stärke-Schätzung wie zxcvbn ist nicht eingebettet. Das bleibt ein Restrisiko: Ein selbst gewähltes Passwort aus häufigen Wörtern, das nicht auf der Liste steht, erkennt die Anzeige nicht als schwach.
+Hart geprüft wird beim Setzen eines eigenen Passworts die Mindestlänge von 12 Zeichen (`PW_MIN_EIGEN`, `pwGrundFehler`). Ein Depot mit kürzerem Passwort aus einer früheren Fassung öffnet weiter. Die Stärke-Anzeige darunter ist ein Hinweis und blockiert nichts (`passwortStaerke`): Unter 12 Zeichen zeigt sie „schwach“; darüber misst sie Länge und Zeichenklassen, „stark“ gilt ein eigenes Passwort erst ab 16 Zeichen mit mindestens drei Zeichenarten. Eine kurze Liste verbreiteter Passwörter, reine Ziffernfolgen und ein wiederholtes einzelnes Zeichen stuft sie immer als schwach ein. Ein Passwort aus sechs Wörtern der Wortliste, wie es der Vorschlag bildet, gilt als stark (U2-ADR-463; Probe `tests/passwort-nfc-klasse.test.js` · `[Passwort·Stärke offline]`). Eine Stärke-Schätzung wie zxcvbn ist nicht eingebettet. Das bleibt ein Restrisiko: Ein selbst gewähltes Passwort aus häufigen Wörtern, das nicht auf der Liste steht, erkennt die Anzeige nicht als schwach.
 
 ### 6.4 Signatur der Standardvorlagen
 
@@ -302,6 +302,76 @@ die dort Fassung, Rolle und Prüfweg nennt. Nachrechnen (macOS/Linux) am öffent
 
 | Fassung | Datum | Produkt | SHA-256 |
 |---|---|---|---|
+| v1094 | 2026-12-18 | kern | `1cae07586eefa0eeaed0d237de310e46d3fb2ecf08b07f4c420ee60dc730f8d2` |
+| v1094 | 2026-12-18 | privat-de | `680f0fa590a79776fedf479bb6bc4a38b1e2b4fd3e1f4b462a424181019de4b8` |
+| v1094 | 2026-12-18 | privat-en | `f8d8c3fda8fc6332388e29b26381063359fe56a2581e92e535041fd7cc07077e` |
+| v1094 | 2026-12-18 | pro-de | `a27db9a41e33e7f9899d854dfc4c8a6f8f7bd0d1e31437519bb7d2a135e4d4bb` |
+| v1094 | 2026-12-18 | pro-en | `f81d7a66d80ccc09f593c70a014aa44a931ceba0fa1ad8c69f0e5a816addb96a` |
+| v1094 | 2026-12-18 | pro-de-kanzlei | `355bd61b65869e935d651ddc8495241ef7c7d9fe56a874e35a164a1c7a1c450f` |
+| v1094 | 2026-12-18 | pro-en-kanzlei | `da3324d1b89bfd389f24cf8e5e1a090d8c793b6e645aa90f83870a72943bf4d5` |
+| v1094 | 2026-12-18 | pro-de-steuerberatung | `f5e467a6e502fa39647eab6bcc630c5c4190050462e2e50f47ff67aedb4f6ed6` |
+| v1094 | 2026-12-18 | pro-en-steuerberatung | `5dc6f99cb4c93d6451640b6eb366846de217bf19a0e290d4c1c09d08ddfec9d2` |
+| v1094 | 2026-12-18 | service-worker | `1b53c6c7ad12aad37a00b99353ad90b7b38b64c0ffbc6960bfe9740d7efd5049` |
+| v1093 | 2026-12-18 | kern | `14f277e38025b01c24a400fcaab0ccc3edcd8df2894d8e49191c2a5880269cd3` |
+| v1093 | 2026-12-18 | privat-de | `92505ed3721a5fd76887a888c666f68bbfd9b656d1a5394f3596382d0f3f3175` |
+| v1093 | 2026-12-18 | privat-en | `5230a2e3a8c2f141a0c24008de3f083c59912fbc5d98001f579a41bfbf1510d4` |
+| v1093 | 2026-12-18 | pro-de | `fdef4a732123d17c021a29b475e615556ea22755ed6ba65c7f6bc29d4e9b20e1` |
+| v1093 | 2026-12-18 | pro-en | `909e9aa2462cca911a7dd7d2058fe38de663e5305ac058a09d51143987e13931` |
+| v1093 | 2026-12-18 | pro-de-kanzlei | `6d6aa8f26824ae68f96f9d893f34e3e288394429eb7a03c1d39baa1e886f016f` |
+| v1093 | 2026-12-18 | pro-en-kanzlei | `5d69e565a603dbbb72a22bb07720e59d7654ac674176aaab4dd83135363620c6` |
+| v1093 | 2026-12-18 | pro-de-steuerberatung | `6d84759430fffbeb1872ae778fe98ad09b1e95e8b8a775b2a66a7c72d60af875` |
+| v1093 | 2026-12-18 | pro-en-steuerberatung | `c8911e1c86290be20a210ccf022d712e49cc8193ba10c31b40b6aa1c7f484a5f` |
+| v1093 | 2026-12-18 | service-worker | `ec1c20b209a71931ec0b56094aba701ae12983c393db32e20b5eac5f1b164133` |
+| v1092 | 2026-12-17 | kern | `d2b5a7a6d385ffd2a46a0ad702671c2f9b601aa50b290a42962b7e935cfd9a1b` |
+| v1092 | 2026-12-17 | privat-de | `c33cc13d124fb70ce278e8abb1a6152cdf4bed21391f61e3f927036be2bcac93` |
+| v1092 | 2026-12-17 | privat-en | `8ff47047f379fe1d3eb30eed696207aad0c97f86a56236fa9a7c879907301f90` |
+| v1092 | 2026-12-17 | pro-de | `e9ee7de2f07a5580a5337d21a86b0f639f5dbd1b79be1a3ee379925c5e4ecd34` |
+| v1092 | 2026-12-17 | pro-en | `3bbb44e5e65a2ed4a163769a1616056c75d26270af8d931365d8f6521a91078c` |
+| v1092 | 2026-12-17 | pro-de-kanzlei | `6808e739b276432abf0670e5697b070f76d2e80ff7aa554f33186e5aec00e5df` |
+| v1092 | 2026-12-17 | pro-en-kanzlei | `8e9fac07abdd5b7a60e266dbd00ea8a8c2a9b6ea8b8dc4100fa8828e3c003fd5` |
+| v1092 | 2026-12-17 | pro-de-steuerberatung | `beff6e09a7e6d97dd20827beea430e5d3185ce1d725bd558412c0e910e72d884` |
+| v1092 | 2026-12-17 | pro-en-steuerberatung | `d487b565e883872b8c56fcfa87f60f8ad9857a607de1e258bfb17e06e8c4438c` |
+| v1092 | 2026-12-17 | service-worker | `6384317fd9291cf8594d9ea38e385392f0b1be7bc555736e54af5ea8efbedc85` |
+| v1091 | 2026-12-17 | kern | `8d4d032907f7595e775751eb7e4e271653e73e57e2636b92c9a525de58b60125` |
+| v1091 | 2026-12-17 | privat-de | `b822102e1a7d9036b2bea20be04538abee291c5ec7470efd642b87825dae55b6` |
+| v1091 | 2026-12-17 | privat-en | `75c4869cca48e1e4342256608a9558ea6973b744dcd4bda1535e107461028998` |
+| v1091 | 2026-12-17 | pro-de | `5a18bf96bddfd8f6a2ada834c6b3f29808cb8c0305652588475f5a8952ce7c1a` |
+| v1091 | 2026-12-17 | pro-en | `cd5c6701aee04470cd027eb2e0df04f9c99f8229c00da06bd05217d8a456f6a0` |
+| v1091 | 2026-12-17 | pro-de-kanzlei | `0f8e67664cecbb19d839db2c869185bc5963f83d992ce54464484afca43202b1` |
+| v1091 | 2026-12-17 | pro-en-kanzlei | `81a6a09c369d441c6d658f7b08800f308df6524cde944a2b80e0c50522afbc59` |
+| v1091 | 2026-12-17 | pro-de-steuerberatung | `a6b3d569d82030499616f3d3ce57fee65f994ec55a2f4f36205fa51a259e0e2f` |
+| v1091 | 2026-12-17 | pro-en-steuerberatung | `cc191d60e614bdd3ccffc0f52f31385a17de3ed5be76b09372e6425b7bffc93c` |
+| v1091 | 2026-12-17 | service-worker | `a40f7752feff101ebd85ac1687c4a999a8f3ac288594a042180888ca58856bc5` |
+| v1086 | 2026-12-15 | kern | `7359ab4cd8fd64cbc91a546c612ee31866c1fff81a2b4775172571269425b152` |
+| v1086 | 2026-12-15 | privat-de | `66b1877568ade17ed607a0faa300804bbe3950191670fdfe89aa25dfc2b6c2a9` |
+| v1086 | 2026-12-15 | privat-en | `4ac98adaf619569acaf129fa4f0e5557ee69584a57055fee6ff374d784eeb118` |
+| v1086 | 2026-12-15 | pro-de | `30a28a4dea5b305a45fb5f77423bec48163398b80df030ad7a02c79b1cc04239` |
+| v1086 | 2026-12-15 | pro-en | `f77e398b2836f3f968bf2a9d63adc45095cdde47ad045f26aee107d25e9728c9` |
+| v1086 | 2026-12-15 | pro-de-kanzlei | `4a8a0a43d13da2dd54955be945dcba48cb04a0ada555bd0510ad68b9fcb7e242` |
+| v1086 | 2026-12-15 | pro-en-kanzlei | `125d2f21e5d184039a03b19f6df07200b16d0aa7ebdfb6203f6fdbb308d985bf` |
+| v1086 | 2026-12-15 | pro-de-steuerberatung | `787c252a924409206d99348e595e04f7e8c39b985b391898931992c974ede92b` |
+| v1086 | 2026-12-15 | pro-en-steuerberatung | `9d34d38c1d27a1a8e2942a59eca27f922c92644a68d7f03a2a73fc22758be6e9` |
+| v1086 | 2026-12-15 | service-worker | `d42992d2b49cbd7bff04f983142e1706cda19bc5027c0dba9cda27c4b9e5ec24` |
+| v1085 | 2026-12-13 | kern | `e690a51e4a07f28165e19dfeda0f61d54b5b8f1b02da64409a22a37dd2a41d83` |
+| v1085 | 2026-12-13 | privat-de | `12e9a00dc1af227f42162f7e352a3e944edc1593373737a7cfc6423f40999a65` |
+| v1085 | 2026-12-13 | privat-en | `c4d6e5a7dabc5e72917c5c3a3863258409ebbb77558f7435da1f2394f2972a10` |
+| v1085 | 2026-12-13 | pro-de | `81c090f398c91fbaf13c7b75f8e8a6f9273d7e1db97bd3ec4d55bc002d59e310` |
+| v1085 | 2026-12-13 | pro-en | `26398784201fec69044f3fcabefc0fec7417b470c53b4674e42e28b0c4aaaed4` |
+| v1085 | 2026-12-13 | pro-de-kanzlei | `c21d85695adcf85bb45393b1011bc1d582ee43892493e037840bd8779ddf21cf` |
+| v1085 | 2026-12-13 | pro-en-kanzlei | `a72ad0298cf4149f8e0115da0a6d382aee45c4c86c10bb750e6404bf5839903c` |
+| v1085 | 2026-12-13 | pro-de-steuerberatung | `77a8efeb3d189dbdd27bd7cc623993211a0b80ce60f5800c556522a32643c33f` |
+| v1085 | 2026-12-13 | pro-en-steuerberatung | `36137788a71aa34575a2a97f5b04e95fe26c2a87d17e2813f5ef697cab34b2d1` |
+| v1085 | 2026-12-13 | service-worker | `3db0c081ede5fa607f60671dade698025c0441441c25702852fc4f02fd6ca6f7` |
+| v1084 | 2026-12-12 | kern | `7df0160158755bba6d20f10fbb0665a6b1492ee4394b5f07dc931f3f6307fbb8` |
+| v1084 | 2026-12-12 | privat-de | `bb127d2d3c04b8e05dd3d361883bbd7556b1d9139e9947be32708a27f1028057` |
+| v1084 | 2026-12-12 | privat-en | `e1d7a3de9382f09916b828755a2afbbddb418772a3918553d0a9ebac1c86ccc3` |
+| v1084 | 2026-12-12 | pro-de | `3cc64ae9de770132ceec8721168f5749289066a48dbcf55280300373858678bb` |
+| v1084 | 2026-12-12 | pro-en | `4f43db634c1d2cf4680b498cf1c712f85ba5fd7b19200e8aeb06497c3365aa3f` |
+| v1084 | 2026-12-12 | pro-de-kanzlei | `d656907416a9597a22b5b35207d0083be2d7c1695334d990c2f51d8a2100e6c1` |
+| v1084 | 2026-12-12 | pro-en-kanzlei | `135fcb88e0a1985e76b6adbc49cc6b243e3fbaabec410a7aa3c27d4ad4010e60` |
+| v1084 | 2026-12-12 | pro-de-steuerberatung | `dfa14a15add70aa0836af26db5d5ada184d78dd037e73341ecb615482d6e2f55` |
+| v1084 | 2026-12-12 | pro-en-steuerberatung | `6db41f569253b49ad9779d8f177907932e4ea9ae632f890355b5dd241275a625` |
+| v1084 | 2026-12-12 | service-worker | `128ab62b25f6e9ed6419e0441655295eb7a2b4bc43241e9cbc26c4b9bb9b8760` |
 | v1083 | 2026-12-12 | kern | `c9449d13ac87b03c84387f65d94a12c4ff909352089961b50f83aa7633c4185e` |
 | v1083 | 2026-12-12 | privat-de | `4fbe90641fdb3b66f078cdee9900e9e5a7eef25c1311dab1dc995fcbb7b49255` |
 | v1083 | 2026-12-12 | privat-en | `b43108269f291896be21c879066b2ff41f192a63a3987402ef1a75effa183fe2` |

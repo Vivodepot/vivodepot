@@ -1,51 +1,99 @@
 {
  "beschreibung": "Grundlinie der ADR-Fristen-Ratsche (tools/adr-fristen-pruefen.js, tests/adr-fristen-pruefen.test.js). Eine Zeile deckt eine offene Konformitäts-Klausel, die abgelaufen ist oder keine gültige Frist trägt, bis zu ihrer neueFrist: adr (voller Präfix U2-ADR-NNN oder B16-ADR-NNN aus dem Dateinamen — U2 und B16 nummerieren unabhängig ab 1, ein bloßer Zahlenteil wäre mehrdeutig), aussage (die ersten 60 Zeichen, einzeilig), art (abgelaufen | ohne-frist), grund (mind. 40 Zeichen), erstmals (die erste Frist, bleibt für immer stehen; bei art abgelaufen gleich der Frist im ADR), neueFrist (JJJJ-MM-TT, in der Zukunft), verlaengert (Zahl der bisherigen Verlängerungen, steigt mit jeder neuen Zeile). `deckel` ist die exakte Zahl der Zeilen. Zwei Wege aus dem Rot: die Klausel schließen oder ihre Frist im ADR neu setzen, oder eine Zeile hier und `deckel` um eins heben. Beim Anlegen (22.09.2026) ist sie leer: die drei damals ungedeckten Klauseln wurden vorher im ADR entschieden, nicht hier abgelegt.",
- "deckel": 5,
+ "deckel": 11,
  "zeilen": [
   {
    "adr": "B16-ADR-033",
    "aussage": ">- Die manuell zu prüfenden Kriterien (BIK BITV-Test + WCAG ",
    "art": "abgelaufen",
-   "grund": "überfällig seit 2026-12-11; neue Frist steht zur Entscheidung aus",
+   "grund": "Frist von der Projektleitung am 12.12. auf 18.12. gesetzt",
    "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-13",
-   "verlaengert": 0
+   "neueFrist": "2026-12-18",
+   "verlaengert": 1
   },
   {
    "adr": "B16-ADR-033",
    "aussage": ">- Eine Barrierefreiheitserklärung steht auf der Website ode",
    "art": "abgelaufen",
-   "grund": "überfällig seit 2026-12-11; neue Frist steht zur Entscheidung aus",
+   "grund": "Frist von der Projektleitung am 12.12. auf 18.12. gesetzt",
    "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-13",
-   "verlaengert": 0
+   "neueFrist": "2026-12-18",
+   "verlaengert": 1
   },
   {
    "adr": "U2-ADR-489",
    "aussage": ">- Für jeden Zuschnitt liegt ein signiertes Rezept unter sei",
    "art": "abgelaufen",
-   "grund": "überfällig seit 2026-12-11; neue Frist steht zur Entscheidung aus",
+   "grund": "Frist von der Projektleitung am 12.12. auf 18.12. gesetzt",
    "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-13",
-   "verlaengert": 0
+   "neueFrist": "2026-12-18",
+   "verlaengert": 1
   },
   {
    "adr": "U2-ADR-489",
    "aussage": ">- Die Auslieferung nimmt für den Lieferinhalt keine Angabe ",
    "art": "abgelaufen",
-   "grund": "überfällig seit 2026-12-11; neue Frist steht zur Entscheidung aus",
+   "grund": "Frist von der Projektleitung am 12.12. auf 18.12. gesetzt",
    "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-13",
-   "verlaengert": 0
+   "neueFrist": "2026-12-18",
+   "verlaengert": 1
   },
   {
    "adr": "U2-ADR-498",
    "aussage": ">- Die Annahmestelle hält keinen Signierschlüssel und kann k",
    "art": "abgelaufen",
-   "grund": "überfällig seit 2026-12-11; neue Frist steht zur Entscheidung aus",
+   "grund": "Frist von der Projektleitung am 12.12. auf 18.12. gesetzt",
    "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-13",
-   "verlaengert": 0
+   "neueFrist": "2026-12-18",
+   "verlaengert": 1
+  },
+  {
+   "adr": "U2-ADR-533",
+   "aussage": ">- Ein fremd ausgestellter SD-JWT VC ohne cnf wird verbatim ",
+   "art": "ohne-frist",
+   "grund": "Offene Klausel ohne Termin; Termine setzt die Projektleitung. Der genannte Bauschritt schließt sie mit seiner Probe, dann fällt die Zeile heraus.",
+   "bis": "B1 Halte-Motor aus Daten und B2 Leser sd-jwt-vc, je mit Probe und Rot-Beweis",
+   "eigentuemer": "Krypto"
+  },
+  {
+   "adr": "U2-ADR-533",
+   "aussage": ">- Eine PID wird nicht abgelegt; die App nennt den Grund.",
+   "art": "ohne-frist",
+   "grund": "Offene Klausel ohne Termin; Termine setzt die Projektleitung. Der genannte Bauschritt schließt sie mit seiner Probe, dann fällt die Zeile heraus.",
+   "bis": "B2 Leser sd-jwt-vc mit PID-Probe statt Namensmuster, mit Rot-Beweis",
+   "eigentuemer": "Krypto"
+  },
+  {
+   "adr": "U2-ADR-533",
+   "aussage": ">- Ein Nachweis ohne bekanntes Typ-Modul und ein mdoc ohne L",
+   "art": "ohne-frist",
+   "grund": "Offene Klausel ohne Termin; Termine setzt die Projektleitung. Der genannte Bauschritt schließt sie mit seiner Probe, dann fällt die Zeile heraus.",
+   "bis": "B2 Posteingang „Typ nicht bekannt“, mit Probe und Rot-Beweis",
+   "eigentuemer": "Krypto"
+  },
+  {
+   "adr": "U2-ADR-533",
+   "aussage": ">- Ein gerätegebundener Nachweis wird verbatim verwahrt und ",
+   "art": "ohne-frist",
+   "grund": "Offene Klausel ohne Termin; Termine setzt die Projektleitung. Der genannte Bauschritt schließt sie mit seiner Probe, dann fällt die Zeile heraus.",
+   "bis": "B7 Gerätebindung sichtbar, Vermerk nach Nr. 4, mit Probe und Rot-Beweis",
+   "eigentuemer": "Krypto"
+  },
+  {
+   "adr": "U2-ADR-533",
+   "aussage": ">- Aus einem Migration Object nach TS10 werden nur NonDevice",
+   "art": "ohne-frist",
+   "grund": "Offene Klausel ohne Termin; Termine setzt die Projektleitung. Der genannte Bauschritt schließt sie mit seiner Probe, dann fällt die Zeile heraus.",
+   "bis": "B2a Leser Migration Object, mit Probe und Rot-Beweis",
+   "eigentuemer": "Krypto"
+  },
+  {
+   "adr": "U2-ADR-533",
+   "aussage": ">- Die Aussteller-Signatur wird nach dem Ablegen gegen den A",
+   "art": "ohne-frist",
+   "grund": "Offene Klausel ohne Termin; Termine setzt die Projektleitung. Der genannte Bauschritt schließt sie mit seiner Probe, dann fällt die Zeile heraus.",
+   "bis": "B4 Prüfschritt Aussteller-Signatur und B5 Ankersatz als Daten, je mit Probe und Rot-Beweis",
+   "eigentuemer": "Krypto"
   }
  ]
 }

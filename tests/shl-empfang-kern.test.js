@@ -353,21 +353,22 @@ module.exports = {
 /* Das Fenster der Abhol-Seite öffnet sich über SHL_ABHOL_URL (Grund in tools/verweisziel-senken-grundlinie.json). Der Grund
    trägt nur, solange die Konstante ein Verweis auf den eingefrorenen Eintrag MARKEN_ADRESSEN.shlAbholen ist (gehalten von
    tools/marken-adressen-pruefen.js) und die Adresse nicht als zweites Literal im Kern steht. */
+// Seit 13.12.2026 steht die Abholseite nicht im Kern: sie ist die Adresse shlAbholen des Marken-Moduls (_shlAbholUrl).
 function abholZielVerstoesse(kern) {
   const raus = [];
-  if (!/\nconst SHL_ABHOL_URL = MARKEN_ADRESSEN\.shlAbholen;\n/.test(kern)) raus.push('SHL_ABHOL_URL ist kein Verweis auf MARKEN_ADRESSEN.shlAbholen');
-  const literale = kern.split("'https://share.vivodepot.de/empfangen.html'").length - 1;
-  if (literale !== 1) raus.push('die Adresse der Abhol-Seite steht ' + literale + '× als Literal im Kern, erwartet 1 (MARKEN_ADRESSEN)');
+  if (!/\nfunction _shlAbholUrl\(\) \{ return _markeAdresse\('shlAbholen'\); \}\n/.test(kern)) raus.push('_shlAbholUrl liest nicht die Adresse shlAbholen der Marke');
+  const literale = kern.split('share.vivodepot.de/empfangen.html').length - 1;
+  if (literale !== 0) raus.push('die Adresse der Abhol-Seite steht ' + literale + '× im Kern, erwartet 0 (Marken-Modul)');
   return raus;
 }
 
-test('[Abhol-Ziel] SHL_ABHOL_URL verweist auf MARKEN_ADRESSEN.shlAbholen, die Adresse steht nur dort als Literal', () => {
+test('[Abhol-Ziel] die Abholseite kommt aus dem Marken-Modul (shlAbholen), im Kern steht sie nicht', () => {
   assert.deepEqual(abholZielVerstoesse(fs.readFileSync(HTML_PATH, 'utf8')), []);
 });
 
 test('[Abhol-Ziel·Rot-Beweis] ein zweites Literal statt des Verweises ist rot', () => {
-  const kern = fs.readFileSync(HTML_PATH, 'utf8').replace('\nconst SHL_ABHOL_URL = MARKEN_ADRESSEN.shlAbholen;\n',
-    "\nconst SHL_ABHOL_URL = 'https://share.vivodepot.de/empfangen.html';\n");
+  const kern = fs.readFileSync(HTML_PATH, 'utf8').replace("\nfunction _shlAbholUrl() { return _markeAdresse('shlAbholen'); }\n",
+    "\nfunction _shlAbholUrl() { return 'https://share.vivodepot.de/empfangen.html'; }\n");
   assert.equal(abholZielVerstoesse(kern).length, 2);
 });
 

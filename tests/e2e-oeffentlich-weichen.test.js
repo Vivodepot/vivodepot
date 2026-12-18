@@ -18,7 +18,6 @@ const WEICHEN = Object.freeze({
   'tests/e2e/f8-dokument-oeffner-abnahme.spec.js': ['öffentlich ohne die zurückgehaltenen Vorlagen'],
   'tests/e2e/fix-6-trefferflaechen.spec.js': ['öffentlich ohne die zurückgehaltenen Vorlagen'],
   'tests/e2e/gestaltung-ansicht.spec.js': ['öffentlich ein anderer Bestand als die private Grundlinie'],
-  'tests/e2e/nachlese-f8-m1-zug4-abnahme.spec.js': ['öffentlich ohne die zurückgehaltenen Vorlagen'],
 });
 
 const STELLE = /test\.skip\(\s*OEFFENTLICHER_ZUSCHNITT\b[^,]*,\s*(['"`])(.*?)\1\s*\)/g;

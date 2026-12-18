@@ -131,6 +131,62 @@
         "release": "20260101",
         "aktiv": true
       }
+    },
+    "8517006": {
+      "begriff": "Ex-smoker",
+      "freigabe": "SNOMED-Ticket #61950",
+      "gps": {
+        "release": "20260101",
+        "aktiv": true
+      }
+    },
+    "77176002": {
+      "begriff": "Smoker",
+      "freigabe": "SNOMED-Ticket #61950",
+      "gps": {
+        "release": "20260101",
+        "aktiv": true
+      }
+    },
+    "266919005": {
+      "begriff": "Never smoked tobacco",
+      "freigabe": "SNOMED-Ticket #61950",
+      "gps": {
+        "release": "20260101",
+        "aktiv": true
+      }
+    },
+    "449868002": {
+      "begriff": "Smokes tobacco daily",
+      "freigabe": "SNOMED-Ticket #61950",
+      "gps": {
+        "release": "20260101",
+        "aktiv": true
+      }
+    },
+    "428041000124106": {
+      "begriff": "Occasional tobacco smoker",
+      "freigabe": "SNOMED-Ticket #61950",
+      "gps": {
+        "release": "20260101",
+        "aktiv": true
+      }
+    },
+    "80146002": {
+      "begriff": "Appendectomy",
+      "freigabe": "SNOMED-Ticket #61950",
+      "gps": {
+        "release": "20260101",
+        "aktiv": true
+      }
+    },
+    "1119349007": {
+      "begriff": "SARS-CoV-2 mRNA vaccine",
+      "freigabe": "SNOMED-Ticket #61950",
+      "gps": {
+        "release": "20260101",
+        "aktiv": true
+      }
     }
   },
   "_offen": "Die interne Ergänzung dieser Datei führt Kennungen, die noch nicht gegen den gepinnten Release geprüft sind; sie ist seit dem 28.09.2026 leer."

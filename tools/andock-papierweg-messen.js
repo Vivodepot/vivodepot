@@ -33,12 +33,12 @@ const MODUL = Object.freeze({
 const ABSCHNITT = 'Fremde Daten in meiner Obhut';
 const DEFS = Object.freeze([
   { sektorId: 'obhut', feldId: 'tpl_lagerort', label: 'Lagerort', typ: 'text', abschnitt: ABSCHNITT },
-  { sektorId: 'obhut', feldId: 'tpl_archivdienstleister', label: 'Archivdienstleister', typ: 'text', abschnitt: ABSCHNITT },
+  { sektorId: 'obhut', feldId: 'tpl_probe_dienstleister', label: 'Archivdienstleister', typ: 'text', abschnitt: ABSCHNITT },
   { sektorId: 'obhut', feldId: 'tpl_fristenende', label: 'Fristenende', typ: 'datum', abschnitt: ABSCHNITT },
 ]);
 const WERTE = Object.freeze({
   tpl_lagerort: 'Keller Regal 3',
-  tpl_archivdienstleister: 'Rheinarchiv GmbH',
+  tpl_probe_dienstleister: 'Rheinarchiv GmbH',
   tpl_fristenende: '2031-12-31',
 });
 const KONTROLLWERT = 'Kontrollwert Zug 0';

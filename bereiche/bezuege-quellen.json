@@ -3,7 +3,7 @@
   "quellen": [
     {
       "datensatz": "fim-baukasten",
-      "paket": "FIM-Baukasten (fimportal.de, XDatenfelder 3)",
+      "paket": "FIM-Baukasten (fimportal.de; je Datei XDatenfelder 2 oder 3.0.0, wie das Portal sie ausgibt)",
       "fassung": "2026-09-28",
       "bezugsort": "_quellen-bezuege (außerhalb des Repos; Quelle je Datei im MANIFEST.json dort)",
       "statusquelle": "Freigabestatus laut FIM-Portal beim Abruf (MANIFEST.json, freigabestatus); die XDF-Dateien tragen ihn nicht einheitlich",

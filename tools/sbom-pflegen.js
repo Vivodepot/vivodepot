@@ -198,6 +198,44 @@ function pakoAusJspdf(inhalt) {
   };
 }
 
+/* Gebündelte npm-Pakete in einem eingebetteten Block (14.12.2026): tools/noble-pq-einbetten.js setzt vor jedes Modul eine
+   Zeile „// ── Modul node_modules/<paket>/<datei> ──“. Jedes so gebündelte Paket wird eine Unterkomponente des Blocks, mit eigenem
+   SHA-256 und SHA-512 über seine Module (vom Kopf des ersten bis vor den nächsten Modulkopf oder das Blockende, in Kernreihenfolge).
+   Version, Ersteller und Lizenz stehen in REFERENZ; ein gebündeltes Paket ohne Eintrag dort bricht die Erzeugung ab. */
+function gebuendeltePakete(inhalt) {
+  const koepfe = [...inhalt.matchAll(/^\/\/ ── Modul node_modules\/((?:@[\w.-]+\/)?[\w.-]+)\/([^\s]+) ──$/gm)];
+  const ende = inhalt.search(/^\/\/ [^\n]* — Ende der eingebetteten Bibliothek$/m);
+  const pakete = new Map();
+  koepfe.forEach((m, i) => {
+    const bis = i + 1 < koepfe.length ? koepfe[i + 1].index : (ende >= 0 ? ende : inhalt.length);
+    const e = pakete.get(m[1]) || { teile: [], dateien: [] };
+    e.teile.push(inhalt.slice(m.index, bis));
+    e.dateien.push(m[2]);
+    pakete.set(m[1], e);
+  });
+  return [...pakete].map(([paket, e]) => {
+    const r = REFERENZ[paket];
+    if (!r || !r.version) throw new Error(`Gebündeltes npm-Paket ${paket} ohne Eintrag in REFERENZ (Version, Ersteller, Lizenz).`);
+    const purlName = encodeURIComponent(paket).replace(/%2F/g, '/');
+    return {
+      'bom-ref': r.bomRef,
+      type: 'library',
+      name: r.bomRef,
+      version: r.version,
+      description: r.beschreibung,
+      purl: `pkg:npm/${purlName}@${r.version}`,
+      author: r.author,
+      supplier: r.supplier,
+      licenses: [{ license: { id: r.lizenz } }],
+      hashes: hashes(e.teile.join('')),
+      properties: [...e.dateien.map((d) => ({ name: 'bsi:component:filename', value: d })),
+        { name: 'bsi:component:executable', value: r.klasse.executable },
+        { name: 'bsi:component:archive', value: r.klasse.archive },
+        { name: 'bsi:component:structured', value: r.klasse.structured }],
+    };
+  });
+}
+
 function xshareZeichenHashes(html) {
   const start = html.indexOf('const YB_ZEICHEN = Object.freeze({');
   if (start < 0) return null;
@@ -245,8 +283,9 @@ const REFERENZ = {
   'zxing-library': {
     author: 'ZXing authors', // Copyright-Kopf jeder Quelldatei („Copyright 2007 ZXing authors“), github.com/zxing-js/library
     supplier: { name: 'zxing-js', url: ['https://github.com/zxing-js/library'] },
-    // Data-Matrix-Auszug aus dem ESM-Baum von @zxing/library 0.23.0, gebaut mit tools/datamatrix-auszug-bauen.js;
-    // ts-custom-error durch eine eigene Zeile ersetzt. Prüfung: node tools/datamatrix-auszug-bauen.js --pruefen.
+    // Data-Matrix-Auszug (Lese- und Schreibteil) aus dem ESM-Baum von @zxing/library 0.23.0, gebaut mit tools/datamatrix-auszug-bauen.js;
+    // ts-custom-error durch eine eigene Zeile ersetzt, drei Zeilen des Schreibteils berichtigt (ZEILEN_ERSATZ im Bauwerkzeug).
+    // Prüfung: node tools/datamatrix-auszug-bauen.js --pruefen.
     dateinamen: ['esm/core/datamatrix/DataMatrixReader.js'],
     klasse: { executable: 'executable', archive: 'no archive', structured: 'unstructured' },
   },
@@ -265,6 +304,22 @@ const REFERENZ = {
     // mit tools/noble-pq-einbetten.js (nur Import- und Exportzeilen ersetzt); Prüfsummen in THIRD_PARTY_LICENSES.
     // Prüfung: node tools/noble-pq-einbetten.js --noble <ordner> --pruefen.
     dateinamen: ['ml-dsa.js', '_crystals.js', 'utils.js'],
+    klasse: { executable: 'executable', archive: 'no archive', structured: 'unstructured' },
+  },
+  // 14.12.2026: im Block noble-post-quantum gebündelt (tools/noble-pq-einbetten.js); Fassungen, purl und Tarball-Prüfsummen in
+  // THIRD_PARTY_LICENSES, Abschnitt 9. Prüfung: node tools/noble-pq-einbetten.js --noble <ordner> --pruefen.
+  '@noble/hashes': {
+    bomRef: 'noble-hashes', version: '2.4.0', lizenz: 'MIT',
+    beschreibung: 'Bestandteil des Blocks noble-post-quantum (SHA-3/SHAKE und Hilfsfunktionen für ML-DSA); Hash über seine Module im Kern.',
+    author: 'Paul Miller', // LICENSE von @noble/hashes 2.4.0 (github.com/paulmillr/noble-hashes)
+    supplier: { name: 'Paul Miller', url: ['https://github.com/paulmillr/noble-hashes'] },
+    klasse: { executable: 'executable', archive: 'no archive', structured: 'unstructured' },
+  },
+  '@noble/curves': {
+    bomRef: 'noble-curves', version: '2.4.0', lizenz: 'MIT',
+    beschreibung: 'Bestandteil des Blocks noble-post-quantum (modulare Arithmetik und NTT für ML-DSA); Hash über seine Module im Kern.',
+    author: 'Paul Miller', // Lizenzkopf „noble-curves - MIT License (c) 2022 Paul Miller“ (github.com/paulmillr/noble-curves)
+    supplier: { name: 'Paul Miller', url: ['https://github.com/paulmillr/noble-curves'] },
     klasse: { executable: 'executable', archive: 'no archive', structured: 'unstructured' },
   },
   'font-inter': {
@@ -335,6 +390,18 @@ const REFERENZ = {
     author: 'Vivodepot GmbH (Auszug), Health Level Seven International und HL7 Europe (Quellpakete)',
     supplier: { name: 'Vivodepot GmbH', url: ['https://vivodepot.de'] },
     dateinamen: ['tools/ig-regelauszug.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN)'],
+    klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
+  },
+  'fhir-pruefmodul-studio-ausgaben': {
+    author: 'Vivodepot GmbH (Auszug), Health Level Seven International (Quellpaket hl7.fhir.r4.core)',
+    supplier: { name: 'Vivodepot GmbH', url: ['https://vivodepot.de'] },
+    dateinamen: ['tools/pruefmodul-studio-ausgaben.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN und im Studio, Bereich FHIR-PRUEFER)'],
+    klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
+  },
+  'ucum-einheiten': {
+    author: 'Regenstrief Institute, Inc.',
+    supplier: { name: 'Regenstrief Institute, Inc.', url: ['https://ucum.org'] },
+    dateinamen: ['tools/ucum/ucum-essence.xml', 'tools/ucum-einheiten-pruefmodul.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN)'],
     klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
   },
   // 02.12.2026 (Quellenprüfung Website v1077): zwei eingebettete Fremdbestandteile, die in THIRD_PARTY_LICENSES standen, nicht in der SBOM.
@@ -435,7 +502,7 @@ function eigenschaften(name) {
    hier eingetragen ist, MUSS in der SBOM stehen — fehlt sie, meldet `--check` das, und der Lauf
    ohne `--check` schreibt nicht, denn den Inhalt kann er nicht wiederherstellen. Die Hashes werden
    gegen die Dateien aus `bsi:component:filename` gehalten (je Datei SHA-256, dann SHA-512). */
-const HANDGEPFLEGT = Object.freeze(['font-inter-pdf']);
+const HANDGEPFLEGT = Object.freeze(['font-inter-pdf', 'font-inter-grek-cyrl-pdf']);   // F10 17.12.2026: Schrift-Modul Grek+Cyrl
 
 function dateinamenAus(komponente) {
   return (komponente.properties || []).filter((p) => p.name === 'bsi:component:filename').map((p) => p.value);
@@ -456,7 +523,10 @@ const HL7_THO_CC0 = Object.freeze(['allergyintolerance-clinical', 'allergyintole
   'observation-category', 'v2-0203', 'v2-0443', 'v3-ActClass', 'v3-ParticipationType',
   // 30.11.2026 (Notfall-Ausgabe, Patient.contact „Emergency Contact“): Feld copyright von CodeSystem-v2-0131.json im Paket
   // hl7.terminology#7.4.0 (~/.fhir/packages), derselbe CC0-Satz.
-  'v2-0131']);
+  'v2-0131',
+  // 07.12.2026 (FHIR-Prüfer Schritt 3a, Wertemengen der Bindungen im Prüfmodul tools/ig-regelauszug.json): Feld copyright von
+  // CodeSystem-<id>.json in den Paketen hl7.terminology.r4#6.4.0 und #7.2.0 (~/.fhir/packages), derselbe CC0-Satz.
+  'condition-category', 'condition-ver-status', 'v3-ActCode']);
 const HL7_THO_OFFEN = Object.freeze(['iso-21089-lifecycle']);
 
 /* System → Menge der Codes, die direkt dahinter stehen (`…/<id>', code: 'x'` oder `…/<id>","code":"x"`). Systeme ohne
@@ -594,6 +664,10 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
       properties: [...eigenschaften(name),
         ...zusaetzlicheTraeger(name, html, traegerWurzel).map((t) => ({ name: 'vivodepot:zusaetzlicher-traeger', value: t + ' (byte-gleiche Kopie)' }))],
     });
+    if (name === 'noble-post-quantum') {
+      const gebuendelt = gebuendeltePakete(inhalt);
+      if (gebuendelt.length) komponenten[komponenten.length - 1].components = gebuendelt;
+    }
     if (name === 'jspdf') {
       const pako = pakoAusJspdf(inhalt);
       if (pako) komponenten[komponenten.length - 1].components = [pako];
@@ -773,26 +847,40 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
   // Regelauszug der FHIR-IGs (Nachtrag U2-ADR-045): eine Komponente über das Prüfmodul, je Quellpaket eine Unterkomponente
   // mit Fassung, Lizenz und den Prüfsummen, die tools/ig-regelauszug-bauen.js über die verwendeten Paketdateien bildet.
   // Seit dem Neuschnitt FHIR-Prüfer (02.12.2026) ist der Auszug ein Prüfmodul, das das Rezept einschaltet, nicht mehr Teil des Kerns.
-  {
-    const modulText = fs.readFileSync(path.join(REPO, 'tools', 'ig-regelauszug.json'), 'utf8').replace(/\n$/, '');
+  // Seit 07.12.2026 zwei Prüfmodule (Studio-Ausgaben aus hl7.fhir.r4.core dazu): je Modul eine Komponente, derselbe Bau.
+  for (const [datei, ref] of [['ig-regelauszug.json', 'fhir-ig-regelauszug'], ['pruefmodul-studio-ausgaben.json', 'fhir-pruefmodul-studio-ausgaben']]) {
+    const modulText = fs.readFileSync(path.join(REPO, 'tools', datei), 'utf8').replace(/\n$/, '');
     const m = [null, modulText];
     const a = JSON.parse(m[1]);
     const lieferant = (name) => (name.startsWith('hl7.fhir.eu.') ? { name: 'HL7 Europe', url: ['https://hl7europe.org'] } : { name: 'HL7 International', url: ['https://www.hl7.org'] });
     komponenten.push({
-      'bom-ref': 'fhir-ig-regelauszug', type: 'data', name: 'fhir-ig-regelauszug', version: 'fassung-' + a.fassung,
-      description: 'Strukturregeln (Kardinalität, fixed/pattern, Scheiben, Profile) aus den FHIR-Paketen ' + a.dokumente.map((d) => d.paket).join(', ')
+      'bom-ref': ref, type: 'data', name: ref, version: 'fassung-' + a.fassung,
+      description: 'Strukturregeln (Kardinalität, fixed/pattern, Scheiben, Profile) aus den FHIR-Paketen ' + [...new Set(a.dokumente.map((d) => d.paket))].join(', ')
         + ' mit ihren Abhängigkeiten, als Prüfmodul für die Strukturprüfung (Prüfer-Art ' + a.art + '). Nur Pakete mit CC0-1.0. Erzeugt von tools/ig-regelauszug-bauen.js.',
-      author: REFERENZ['fhir-ig-regelauszug'].author, supplier: REFERENZ['fhir-ig-regelauszug'].supplier,
-      licenses: [{ license: { id: 'CC0-1.0' } }], hashes: hashes(m[1]), properties: eigenschaften('fhir-ig-regelauszug'),
+      author: REFERENZ[ref].author, supplier: REFERENZ[ref].supplier,
+      licenses: [{ license: { id: 'CC0-1.0' } }], hashes: hashes(m[1]), properties: eigenschaften(ref),
       components: a.pakete.map((p) => {
         const [name, version] = p.paket.split('#');
-        return { 'bom-ref': 'fhir-paket-' + name + '-' + version, type: 'data', name, version, purl: 'pkg:generic/' + name + '@' + version,
+        return { 'bom-ref': 'fhir-paket-' + name + '-' + version + (ref === 'fhir-ig-regelauszug' ? '' : '-' + ref), type: 'data', name, version, purl: 'pkg:generic/' + name + '@' + version,
           supplier: lieferant(name), licenses: [{ license: { id: p.lizenz } }],
           hashes: [{ alg: 'SHA-256', content: p.sha256 }, { alg: 'SHA-512', content: p.sha512 }],
           properties: [{ name: 'vivodepot:verwendete-dateien', value: String(p.dateien) }] };
       }),
     });
-    kompNamen.push('fhir-ig-regelauszug');
+    kompNamen.push(ref);
+  }
+  // UCUM-Einheiten (13.12.2026): die Tabelle ucum-essence.xml unverändert, als Prüfmodul der Art einheiten@1. Gehasht wird die Datei selbst.
+  {
+    const u = require(path.join(REPO, 'tools', 'ucum-pruefmodul-bauen.js'));
+    const tabelle = fs.readFileSync(u.TABELLE, 'utf8');
+    komponenten.push({
+      'bom-ref': 'ucum-einheiten', type: 'data', name: 'ucum-essence', version: u.QUELLE.fassung,
+      description: u.QUELLE.name + ', revision-date ' + u.QUELLE.revisionsdatum + ', unverändert als Prüfmodul für die Einheitenprüfung (Prüfer-Art einheiten@1). Erzeugt von tools/ucum-pruefmodul-bauen.js.',
+      author: REFERENZ['ucum-einheiten'].author, supplier: REFERENZ['ucum-einheiten'].supplier,
+      licenses: [{ license: { name: 'LicenseRef-UCUM-1.2: ' + u.LIZENZ.name + ', Version ' + u.LIZENZ.fassung, url: u.LIZENZ.adresse } }],
+      hashes: hashes(tabelle), properties: eigenschaften('ucum-einheiten'),
+    });
+    kompNamen.push('ucum-einheiten');
   }
 
   // sRGB-Farbprofil (Ausgabe-Intent jeder PDF/A-Ausgabe): gehasht wird das dekodierte Profil, wie THIRD_PARTY_LICENSES Nr. 6
@@ -950,6 +1038,7 @@ function main() {
 
 if (require.main === module) main();
 module.exports = {
+  gebuendeltePakete,
   lucideIconsBlock,
   hl7SystemeImKern, HL7_THO_CC0, HL7_THO_OFFEN, terminologieBlock, wortlisteAusModul,
   zusaetzlicheTraeger, interPdfTraeger, HANDGEPFLEGT, hashesAusDateien, vdLibsInline, ersetzeEindeutig, ersetzeAlle, pruefeUndPflege, erzeugeSBOM, skriptInhaltNachMarker, fontInterHashesUndDateien, codeListenBlockText,

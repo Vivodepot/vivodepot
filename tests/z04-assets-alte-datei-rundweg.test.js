@@ -159,17 +159,22 @@ test('[Z04·alte Datei] zwei Einkommen: das Ziel bleibt, das eigene Netto-Einkom
 });
 
 test('[Z04·alte Datei·Rot-Beweis] eine Kernkopie ohne die Umzugszeile des Netto-Einkommens verliert es am Zielort', async () => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const ZEILE = /^\s*Object\.freeze\(\{ von: 'assets\.yourOwnIncomeNetMonthly'.*\n/m;
-  assert.ok(ZEILE.test(src), 'Vorbedingung: die Umzugszeile steht im Kern');
+  // Die Umzugszeile steht seit 16.12.2026 im Umzugsmodul des Rezepts: die Kopie ist das gebackene Produkt mit einem Modul ohne sie.
+  const { vorlageAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
+  const { FELD_UMZUEGE_PFAD } = require('../tools/lib/vier-produkte.js');
+  const { AB_WERK_REGIONEN, _regionNutzlastSetzen } = require('../tools/lib/produkt-text-erzeugen.js');
+  const modul = JSON.parse(fs.readFileSync(vorlageAufloesen(path.join(__dirname, '..'), FELD_UMZUEGE_PFAD), 'utf8'));
+  const ohne = modul.umzuege.filter((u) => u.von !== 'assets.yourOwnIncomeNetMonthly');
+  assert.equal(modul.umzuege.length - ohne.length, 1, 'Vorbedingung: die Umzugszeile steht im Umzugsmodul');
+  const gebacken = require('./produkt-test-backen.js').testProduktText(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'), { slug: 'privat-de' });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'z04-rundweg-rot-'));
   try {
     const kopie = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(kopie, src.replace(ZEILE, ''));
+    fs.writeFileSync(kopie, _regionNutzlastSetzen(gebacken, AB_WERK_REGIONEN.find((r) => r.modulTyp === 'feldUmzuege'), [Object.assign({}, modul, { umzuege: ohne })], 'vivodepot.html'));
     const umschlag = await alteDatei();
     const heute = await oeffnen(umschlag);
     assert.equal(heute.V.getData().sektoren.education.netMonthlyIncome, '2310,00', 'Gegenprobe: der Kern zieht das Einkommen');
-    const k = await oeffnen(umschlag, { htmlPfad: kopie, backen: true });
+    const k = await oeffnen(umschlag, { htmlPfad: kopie });
     assert.notEqual((k.V.getData().sektoren.education || {}).netMonthlyIncome, '2310,00', 'ohne die Zeile steht das Einkommen nicht am Zielort');
     assert.throws(() => zielwerteHalten(k.V.getData(), 'Kern-Kopie'), 'die Probe wird mit der Kernkopie rot');
   } finally {

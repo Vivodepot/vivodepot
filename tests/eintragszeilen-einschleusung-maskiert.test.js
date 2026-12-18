@@ -18,8 +18,8 @@ const KERN_PFAD = path.join(__dirname, '..', 'vivodepot.html');
 const LESEN_PFAD = path.join(__dirname, '..', 'vivodepot-lesen.html');
 const BESCHRIFTUNG = 'Schritt <script>alert(1)</script> "a" & <b';
 const WERT = 'Bank <script>alert(2)</script> "x" & <i';
-const FELD = { id: 'tpl_probe', typ: 'liste', vorschlaegeAbWerk: 1, unterFelder: [{ id: 'tpl_step', typ: 'text', label: BESCHRIFTUNG }] };
-const EINTRAG = { tpl_step: WERT };
+const FELD = { id: 'tpl_probe', typ: 'liste', vorschlaegeAbWerk: 1, unterFelder: [{ id: 'tpl_probe_schritt', typ: 'text', label: BESCHRIFTUNG }] };
+const EINTRAG = { tpl_probe_schritt: WERT };
 const SEKTOR = 'pro-kontakte-vertretungsplan';
 // Der Sektor gehört zu pro-de; öffentlich gehen nur die zwei Privat-Produkte hinaus, dort springen beide Tests sichtbar auf skip.
 const baubar = (slug) => require('../tools/lib/vier-produkte.js').PRODUKTE.some((p) => p.slug === slug);
@@ -28,7 +28,7 @@ const OHNE_PRO = baubar('pro-de') ? false : 'öffentlich kein Pro-Produkt (pro-d
 const LESESTELLE = 'function listenVorschlaegeAbWerk(sektorId, feld) {';
 // `<` als <: ein wörtliches `</script>` im eingesetzten Quelltext schlösse den Skriptblock des Kerns.
 const alsQuelle = (t) => JSON.stringify(t).replace(/</g, '\\u003c');
-const UNTERGESCHOBEN = LESESTELLE + "\n  if (feld && feld.id === 'tpl_probe') return [{ tpl_step: " + alsQuelle(WERT) + ' }];';
+const UNTERGESCHOBEN = LESESTELLE + "\n  if (feld && feld.id === 'tpl_probe') return [{ tpl_probe_schritt: " + alsQuelle(WERT) + ' }];';
 // Der absichtlich unmaskierte Bauer: in Kern und Lese-App dieselben zwei Stellen.
 const UNMASKIERT = [
   ["'<span class=\"liste-eintrag-label\">' + escapeHTML(t.label) + '</span>'", "'<span class=\"liste-eintrag-label\">' + t.label + '</span>'"],

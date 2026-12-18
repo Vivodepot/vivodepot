@@ -160,6 +160,7 @@ test('[Zuordnungen·Begründung] im Bestand darf sie leer sein, eine neue Zeile 
 
 test('[Zuordnungen·echt] der Bestand in bereiche/bezuege.json ist ohne Befund; jede Zeile aufgenommen oder zu prüfen mit Sachsatz, von der Redaktion, ohne erfundenen Bestätiger', () => {
   const e = Z.eingaben(['--bezuege', path.join(REPO, 'bereiche', 'bezuege.json'), '--quellen', path.join(REPO, 'bereiche', 'bezuege-quellen.json')]);
+  e.tabelle = require('../tools/lib/feldkatalog-voll.js').bezuegeVoll();   // die vollen Bezüge (18.12.2026): öffentlicher Teil und Modul der Vorlagenfelder
   assert.ok(e.tabelle.zeilen.length >= 131, 'Positivkontrolle: der Bestand ist gelesen (' + e.tabelle.zeilen.length + ')');
   assert.deepEqual(Z.pruefen(e).befunde, []);
   for (const z of e.tabelle.zeilen) {

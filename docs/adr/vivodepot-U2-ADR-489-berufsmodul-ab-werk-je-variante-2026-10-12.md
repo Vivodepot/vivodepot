@@ -99,6 +99,16 @@ Referer heraus. Gegen die Wiederverwendung des Kauf-Links schützt es nicht und 
 hinein (Nr. 4). Löscht die Person die Website-Daten, ist mit dem Depot im Browser auch das Cookie weg; der Link aus der
 Bestellung bringt den Zugang zurück. Abgestimmt mit der Kryptographie am 25.10.2026.
 
+## Nachtrag 12.12.2026: Signierlauf je Zuschnitt belegt, Ablage mit dem ersten Verkauf
+
+Die Klausel „Für jeden Zuschnitt liegt ein signiertes Rezept unter seiner Kennung auf der Ablage …“ ist geteilt. Der Teil, den
+der Signierlauf trägt, ist erfüllt: Der Lauf des Release v1083 hat alle vier Zuschnitte zusammen mit den vier Grundprodukten
+signiert; die Zuschnitt-Prüfung läuft dabei über die Paare im Speicher und hätte bei einem Fund nichts geschrieben und keine
+Zeile angehängt. Nachsehen: im Signatur-Stand der Rezepte die acht Kennungen mit dem Zeitstempel 2026-12-12T07:47. Die Hälfte „auf der
+Ablage, über die Auslieferung“ bleibt offen: Ein Zuschnitt bekommt seinen Host erst mit dem ersten Verkauf (Entscheidung in
+der Liste der eigenen Hosts im Download-Dienst); vorher gibt es keine Auslieferung, an der sie zu messen wäre. Ihre Frist setzt
+die Geschäftsführung.
+
 ```yaml
 konformitaet:
   - aussage: >-
@@ -135,6 +145,16 @@ konformitaet:
     bedingung: >-
       Die Artikelnummern der Zuschnitte sind eingetragen und ein Release hat die Rezepte abgelegt; Probe über die
       Auslieferung je Zuschnitt mit Rot-Beweis (fehlendes Rezept, falsches Modul).
+  - aussage: >-
+      Der Signierlauf eines Release signiert für jeden Zuschnitt ein Rezept unter seiner Kennung und seiner Artikelnummer, das
+      genau sein Berufsmodul trägt; fehlt ein Rezept oder trägt eines ein fremdes Modul, schreibt er nichts und hängt keine
+      Signatur-Zeile an.
+    zustand: erfuellt
+    herkunft: >-
+      U2-ADR-489, Nachtrag 12.12.2026 (geteilt aus der Klausel davor; deren Ablage-Hälfte bleibt offen). Geprüft von den Proben
+      des Signierlaufs (volle Liste der Zuschnitte; Rot-Beweis mit fehlendem Rezept und fremdem Berufsmodul) und der Ablage-Probe
+      (das gebaute Produkt eines Zuschnitts trägt genau sein Berufsmodul); diese Proben bleiben mit den Rezepten im öffentlichen
+      Zuschnitt zurückgehalten.
   - aussage: >-
       Kein Abdruck eines Berufsmoduls steht in der gemeinsamen Abdruck-Liste des Kerns oder der Lese-App; ein Berufsmodul
       gilt nur in dem Produkt als ab Werk, das es im Rezept trägt.

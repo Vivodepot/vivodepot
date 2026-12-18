@@ -22,6 +22,10 @@
    tools/krypto-block-propagation-pruefen.js (Signatur, nicht Dateiname). So prüft das Werkzeug in jedem Zuschnitt genau die
    Anwendungen, die dort liegen, und keine Liste kann veralten.
 
+   DER KERN (13.12.2026, Kern ohne Inhalte): vivodepot.html und die Lese-App tragen gar keine Marken-Stelle. Die Adressen der
+   Marke bringt das Marken-Modul (tools/marken/vivodepot-marke.json, Feld `adressen`), der Kern liest sie über _markeAdresse.
+   Eine Marken-Stelle im Kern ist ein Befund, jede Adresse darin auch.
+
    Aufruf:  node tools/marken-adressen-pruefen.js [--datei <pfad>]…   (ohne --datei: alle Oberflächen)
    Exit 0 ohne Fund, 1 mit Fund. Probe: tests/marken-adressen.test.js
    ════════════════════════════════════════════════════════════════════════════ */
@@ -46,6 +50,8 @@ const KENNUNGEN = Object.freeze([
 ]);
 
 const STELLE_BEGINN = 'const MARKEN_ADRESSEN = Object.freeze({';
+// Oberflächen ohne eigene Marken-Stelle: ihre Adressen kommen aus dem Marken-Modul.
+const OHNE_STELLE = Object.freeze(['vivodepot.html', 'vivodepot-lesen.html']);
 
 // Eine Quelle: die unersetzbaren Konstanten des Herkunftsorts (nur Namen in Großschreibung, keine STRINGS-Schlüssel).
 function herkunftKonstanten(repo = REPO) {
@@ -97,15 +103,17 @@ function pruefeText(datei, rohText, herkunft = herkunftKonstanten()) {
   const st = stellen(text);
   const hk = herkunftSpannen(text, herkunft);
   const befunde = [];
-  if (st.length > 1) befunde.push({ datei, zeile: zeileVon(text, st[1].von), adresse: '', grund: 'zweite Marken-Stelle — es darf nur eine geben' });
+  const ohneStelle = OHNE_STELLE.includes(path.basename(datei));
+  if (ohneStelle && st.length) befunde.push({ datei, zeile: zeileVon(text, st[0].von), adresse: '', grund: 'Marken-Stelle im Kern — die Adressen gehören ins Marken-Modul' });
+  else if (st.length > 1) befunde.push({ datei, zeile: zeileVon(text, st[1].von), adresse: '', grund: 'zweite Marken-Stelle — es darf nur eine geben' });
   ADRESSE.lastIndex = 0;
   let m;
   while ((m = ADRESSE.exec(text))) {
     const adresse = m[0];
     if (KENNUNGEN.some((k) => adresse.startsWith(k.praefix))) continue;
-    if (st.some((s) => m.index >= s.von && m.index < s.bis)) continue;
+    if (!ohneStelle && st.some((s) => m.index >= s.von && m.index < s.bis)) continue;
     if (hk.some((s) => m.index >= s.von && m.index < s.bis)) continue;
-    befunde.push({ datei, zeile: zeileVon(text, m.index), adresse, grund: 'Adresse der Marke außerhalb von MARKEN_ADRESSEN' });
+    befunde.push({ datei, zeile: zeileVon(text, m.index), adresse, grund: ohneStelle ? 'Adresse der Marke im Kern — sie gehört ins Marken-Modul' : 'Adresse der Marke außerhalb von MARKEN_ADRESSEN' });
   }
   return befunde;
 }
@@ -114,7 +122,7 @@ function pruefen(dateien = OBERFLAECHEN, repo = REPO) {
   return dateien.flatMap((d) => pruefeText(d, fs.readFileSync(path.isAbsolute(d) ? d : path.join(repo, d), 'utf8')));
 }
 
-module.exports = { OBERFLAECHEN, oberflaechen, KENNUNGEN, STELLE_BEGINN, herkunftKonstanten, ohneKommentare, stellen, herkunftSpannen, pruefeText, pruefen };
+module.exports = { OBERFLAECHEN, oberflaechen, KENNUNGEN, STELLE_BEGINN, OHNE_STELLE, herkunftKonstanten, ohneKommentare, stellen, herkunftSpannen, pruefeText, pruefen };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

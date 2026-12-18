@@ -16,6 +16,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
 
@@ -45,7 +46,7 @@ globalThis.__reg = {}; globalThis.__clip = null; globalThis.__timer = []; global
 })();`;
 
 function studio() {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const handler = {}, doc = g.document;
   const holeOrig = doc.getElementById, gesehen = new Set();
   doc.getElementById = (id) => {

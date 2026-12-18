@@ -56,7 +56,9 @@ ZUORDNUNG = {
 # Ein Eintrag ohne purl, der hier fehlt, ist ein Fehler des Scans.
 AUSGENOMMEN = {
     'font-inter':                        'Schriftdatei',
+    'ucum-essence':                      'Einheitentabelle UCUM (ucum-essence.xml), Daten',
     'font-inter-pdf':                    'Schriftdatei (Teilmenge für PDF)',
+    'font-inter-grek-cyrl-pdf':          'Schriftdatei (Schrift-Modul Griechisch/Kyrillisch für PDF)',
     'code-liste-atc':                    'amtliche Code-Liste, Daten',
     'code-liste-icd10gm':                'amtliche Code-Liste, Daten',
     'code-liste-loinc':                  'Code-Liste, Daten',
@@ -72,6 +74,7 @@ AUSGENOMMEN = {
     'terminologie-kbv-nfd-runaway-risk': 'Terminologie, Daten',
     'terminologie-ihe-formatcode':       'Terminologie, Daten',
     'fhir-ig-regelauszug':               'Regelauszug aus FHIR-Paketen (CC0), Daten',
+    'fhir-pruefmodul-studio-ausgaben':   'Prüfmodul aus hl7.fhir.r4.core (CC0), Daten',
     'farbprofil-srgb2014':               'ICC-Farbprofil (sRGB2014) im PDF, Daten',
     'code-liste-destatis-staatsangehoerigkeit': 'amtliche Code-Liste, Daten',
 }

@@ -91,7 +91,7 @@ test('[A318·Zug2·Messung] die vier amtlichen Vorlagen tragen ihr JWS im KERN, 
   // im eingebetteten Bündel, nicht mehr als natives Array-Literal — ein Quelltext-Regex fände
   // 1 statt 4 Treffer (der Rest liegt als JSON-Text in einem einzigen escapten String-Literal).
   // `STANDARD_VORLAGEN` ist bereits über `load-kern.js` exportiert — für andere Konsumenten
-  // (u. a. `tools/dokumentmodule-ins-buendel-schreiben.js`, `tests/dokumentmodule-motor-tabellen-a4.test.js`),
+  // (u. a. `tools/dokumentmodule-ins-buendel-schreiben.js`, `dokumentmodule-motor-tabellen-a4` (intern)),
   // nicht neu für diese Probe — die Messung darf sich darum jetzt auf die API stützen, ohne
   // selbst unverdrahteten Code zu erzeugen.
   const { V } = ladeKern();

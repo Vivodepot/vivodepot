@@ -90,7 +90,7 @@ Proben gezielt gegen den geänderten Kern gefahren, alle grün:
   Rot-Beweis gegen den alten Zustand)
 - `tests/zugang-zum-recht-ab-werk-einlass.test.js` + `tests/lese-app-zugang-zum-recht-auszug.test.js`
   — 11/11
-- `tests/pv-generator-byte-identisch.test.js` + `tests/textsatz-dokumentmodule-u2-adr-333.test.js`
+- `pv-generator-byte-identisch` (intern) + `textsatz-dokumentmodule-u2-adr-333` (intern)
   — 18/18 (bestätigt: die vier eingebauten Dokument-Module bleiben byte-gleich, keine
   Seiteneffekte durch die Vokabular-Erweiterung)
 

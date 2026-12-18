@@ -5,8 +5,8 @@
    Das XSD stammt vom Umwandler des FIM-Portals (tools/fim-schema-beschaffen.mjs). Die Zuordnung sagt je Schema-Pfad
    (`G….F…`, wie ihn das XSD verschachtelt), woher der Wert kommt: aus einem Depot-Feld (`bereich`, `feld`, wahlweise
    `werte` oder `teil`) oder als fester Wert (`fest`). Beides — Struktur und Zuordnung — ist Inhalt der Leistung und
-   liegt außerhalb des Repos, solange die FITKO der Nutzung nicht zugestimmt hat (U2-ADR-456). Im Repo liegt nur die
-   erfundene Leistung S99000001.
+   liegt außerhalb des Repos; im Repo liegt nur die erfundene Leistung S99000001. Die Nutzung der FIM-Inhalte ist frei
+   (U2-ADR-465, Nachtrag 08.11.2026).
 
    Was das Werkzeug zusichert:
      · die Zuordnung des Moduls folgt der Elementfolge des XSD; ein Pfad, den das XSD nicht kennt, ist ein Fehler.
@@ -54,7 +54,7 @@ export const FIXTURE_JSON = Object.freeze({
 
 /* Die Rollen und Personenfelder des Kerns (FORMAT_ANHANG_ROLLEN, FORMAT_VERTRETER_FELDER) — Gleichlauf hält
    eine nicht öffentliche Probe. */
-export const ANHANG_ROLLEN = Object.freeze(['bescheid', 'vollmacht-nachweis', 'lichtbild', 'betreuungsurkunde', 'aufenthaltstitel-nachweis', 'mietnachweis', 'nachweis-kinderbetreuung', 'nachweis']);
+export const ANHANG_ROLLEN = Object.freeze(['bescheid', 'vollmacht-nachweis', 'lichtbild', 'betreuungsurkunde', 'aufenthaltstitel-nachweis', 'mietnachweis', 'nachweis-kinderbetreuung', 'nachweis', 'antrag-pdf']);
 export const VERTRETER_FELDER = Object.freeze(['familyName', 'givenName', 'street', 'houseNumber', 'postalCode', 'city']);
 
 /* `abgeleitet` oder `antrag` allein am Pfad: der Eintrag fürs Modul, oder null mit Fehler. */

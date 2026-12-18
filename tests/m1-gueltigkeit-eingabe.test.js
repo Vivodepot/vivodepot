@@ -23,6 +23,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
+// Die Regel am Feld prüft diese Datei an einem erfundenen Rechtsraum (U2-ADR-531), in jeder Fassung gleich; der deutsche Inhalt der Regel
+// steht in einer eigenen, im öffentlichen Zuschnitt zurückgehaltenen Probe.
+const { erfundenePassregelAndocken } = require('./helfer/erfundene-passregel.js');
 
 function frisch() {
   const { V } = ladeKern();
@@ -36,8 +39,8 @@ const DATUMSFELD = (id, label) => ({ id, typ: 'datum', label: label || id });
 // Schnitt Glied 3 (22.08.2026, A448, U2-ADR-161): `ausweis_gueltig` ist mit diesem Glied in
 // die Liste `ausweis` gewandert und trägt seither keine Marke mehr im Feld-Katalog — der
 // Marken-Mechanismus dieser Datei (M1 Zug 1-6) demonstriert sich darum nicht mehr an ihm,
-// sondern an `reisepass_gueltig` (unverändert, dieselbe Marke `laeuftAb`, dieselbe Regel
-// `ausweisdauer`, s. tests/m1-gueltigkeit-ausweisdokumente.test.js).
+// sondern an `reisepass_gueltig` (unverändert, dieselbe Marke `laeuftAb`; die Regel steht seit
+// 12.12.2026 als Zahlen im Bereich-Template, s. tests/m1-gueltigkeit-ausweisdokumente.test.js).
 test('[M1·Rot] ein Feld MIT Marke zeigt die Eingabe OFFEN', () => {
   const V = frisch();
   const h = V.feldGueltigkeitZeileHTML('mobility', 'passportValidUntil', DATUMSFELD('passportValidUntil'), true, true);
@@ -79,25 +82,31 @@ test('[M1·Rot] das Geburtsdatum zeigt KEINE offene Gültigkeit — der Fall, de
 
 /* ══ Rot 2 · der Vorschlag ═════════════════════════════════════════════════ */
 
-test('[M1·Rot] wo die Marke sitzt, steht ein Vorschlagswert — berechnet, nicht geraten', () => {
+test('[M1·Rot] wo die Marke sitzt, steht ein Vorschlagswert — berechnet aus der Regel am Feld, nicht geraten', () => {
   const V = frisch();
-  const d = V.getData();
-  d.sektoren.identity = Object.assign({}, d.sektoren.identity, { birthDate: '1990-05-04' });
-  d.sektoren.mobility = Object.assign({}, d.sektoren.mobility, { passportIssuedOn: '2020-03-02' });
-  V.setData(d);
-  // Bei Ausstellung 29 Jahre alt → zehn Jahre (§ 5 Abs. 1 PassG).
-  assert.equal(V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil'), '2030-03-02');
-  const h = V.feldGueltigkeitZeileHTML('mobility', 'passportValidUntil', DATUMSFELD('passportValidUntil'), true, true);
-  assert.ok(h.includes('data-gueltig-vorschlag-wert="2030-03-02"'), 'und er steht am Knopf');
+  const p = erfundenePassregelAndocken(V);
+  try {
+    const d = V.getData();
+    d.sektoren.identity = Object.assign({}, d.sektoren.identity, { birthDate: '1990-05-04' });
+    d.sektoren.mobility = Object.assign({}, d.sektoren.mobility, { passportIssuedOn: '2020-03-02' });
+    V.setData(d);
+    // Bei Ausstellung 29 Jahre alt, über der Grenze des erfundenen Rechtsraums → 84 Monate.
+    assert.equal(V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil'), '2027-03-02');
+    const h = V.feldGueltigkeitZeileHTML('mobility', 'passportValidUntil', DATUMSFELD('passportValidUntil'), true, true);
+    assert.ok(h.includes('data-gueltig-vorschlag-wert="2027-03-02"'), 'und er steht am Knopf');
+  } finally { p.zurueck(); }
 });
 
-test('[M1·Rot] unter 24 bei Ausstellung: sechs Jahre statt zehn', () => {
+test('[M1·Rot] unter der Altersgrenze bei Ausstellung: die kürzere Dauer aus dem Feld', () => {
   const V = frisch();
-  const d = V.getData();
-  d.sektoren.identity = Object.assign({}, d.sektoren.identity, { birthDate: '2005-01-10' });
-  d.sektoren.mobility = Object.assign({}, d.sektoren.mobility, { passportIssuedOn: '2024-06-01' });
-  V.setData(d);
-  assert.equal(V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil'), '2030-06-01');
+  const p = erfundenePassregelAndocken(V);
+  try {
+    const d = V.getData();
+    d.sektoren.identity = Object.assign({}, d.sektoren.identity, { birthDate: '2005-01-10' });
+    d.sektoren.mobility = Object.assign({}, d.sektoren.mobility, { passportIssuedOn: '2020-06-01' });
+    V.setData(d);
+    assert.equal(V.feldGueltigkeitVorschlag('mobility', 'passportValidUntil'), '2023-06-01', 'bei Ausstellung 15, Grenze 16: 36 Monate');
+  } finally { p.zurueck(); }
 });
 
 test('[M1] ein Feld mit Marke OHNE Rechnung bekommt KEINEN erfundenen Vorschlag', () => {

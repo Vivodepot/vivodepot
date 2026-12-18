@@ -57,6 +57,9 @@ const MODULE = Object.freeze({
     rechtsraumName: 'Deutschland', situationen: { 'krankenhaus-de': blatt('Probe-Angehörigenblatt') } },
   lokaleModelle: { modulTyp: 'lokalesModell', moduleVersion: 1, herkunft: 'probe', sprache: 'de', id: 'probe-modell',
     label: 'Probe-Modell', modellHash: 'sha256:' + '0'.repeat(64) },
+  gegenstellenModule: { modulTyp: 'gegenstelle', moduleVersion: 1, herkunft: 'probe', sprache: 'de', id: 'probe/gegenstelle',
+    name: 'Probe-Stelle', basis: 'https://gegenstelle.example/', anmeldung: 'smart-backend', registrierung: 'register-client',
+    scope: 'system/DocumentReference.c', transport: 'mhd-iti-105', dokumentarten: [{ code: '18842-5', anzeige: 'Entlassbrief', profile: ['http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr'] }] },
 });
 function depotMitAllen() {
   const d = { schemaVersion: 89, menschen: [], urheberschaft: {}, mappe: [], feldDefinitionen: [], sensibelFelder: {}, textsprache: 'fr',
@@ -89,7 +92,7 @@ test('[Ohne-Wahl·Register] MODUL_SLOT_TYP_LESEN trägt genau die Fächer aus MO
   assert.deepEqual(Object.keys(V.MODUL_SLOT_TYP_LESEN).sort(), Array.from(V.MODUL_SLOTS).sort());
   const block = KERN_HTML.slice(KERN_HTML.indexOf('const EINLASS_REGISTER = Object.freeze(['));
   const paare = [...block.slice(0, block.indexOf('\n]);')).matchAll(/typ: '([A-Za-z]+)', slot: '([A-Za-z]+)'/g)].map((m) => [m[2], m[1]]);
-  assert.equal(paare.length, 16, 'Positivkontrolle: 16 Register im Kern gefunden');
+  assert.equal(paare.length, 17, 'Positivkontrolle: 17 Register im Kern gefunden');   // 16 → 17 (29.11.2026, Gegenstelle)
   assert.deepEqual(Object.fromEntries(paare), Object.assign({}, V.MODUL_SLOT_TYP_LESEN));
   assert.deepEqual(Object.keys(MODULE).sort(), Array.from(V.MODUL_SLOTS).sort(), 'die Probe deckt jedes Fach');
 });
@@ -105,7 +108,7 @@ test('[Ohne-Wahl·Klasse] ein unsigniertes Modul in jedem Fach wirkt nicht; die 
   assert.equal(V._markeName(), 'Vivodepot');
   assert.equal(V._markeDomain(), 'vivodepot.de');
   const liste = V.moduleNichtAngewandtLesen(d);
-  assert.equal(liste.length, 16);
+  assert.equal(liste.length, 17);   // 16 → 17 (29.11.2026, Gegenstelle)
   const zeile = V.moduleNichtAngewandtZeileHTML(d);
   assert.ok(zeile.includes(V.escapeHTML(V.STRINGS.moduleNichtAngewandtZeile)));
   for (const g of liste) {

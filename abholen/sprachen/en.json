@@ -1,0 +1,32 @@
+{
+  "sprache": "en",
+  "titel": "Retrieve health data",
+  "einleitung": "Retrieves your health data from a healthcare provider and saves it as a file. Open the file in Vivodepot under Import.",
+  "einrichtung": "Provider",
+  "andereAdresse": "Other provider (FHIR address)",
+  "zurAuswahl": "Back to the list of providers",
+  "testumgebung": "Test environment",
+  "anmelden": "Sign in and retrieve",
+  "laeuft": "Retrieving data …",
+  "abgeholt": "Retrieved: {anzahl} entries",
+  "nichtAngeboten": "Not offered: {liste}",
+  "dateiSpeichern": "Save file",
+  "dokumentSpeichern": "Save document: {titel}",
+  "abmelden": "Sign out",
+  "abgemeldet": "Signed out.",
+  "fehler": {
+    "basis-nicht-https": "The address must start with https.",
+    "pkce-s256-fehlt": "This provider does not offer the required sign-in method.",
+    "keine-client-kennung": "This provider is not connected yet.",
+    "kein-anmeldevorgang": "The sign-in could not be matched. Please sign in again.",
+    "state-abweichend": "The sign-in could not be matched. Please sign in again.",
+    "anmeldung-abgebrochen": "The sign-in was cancelled.",
+    "zugang-abgelaufen": "The sign-in has expired. Please sign in again.",
+    "abruf-401": "No access. Please sign in again.",
+    "abruf-403": "No access to this data.",
+    "abruf-429": "The provider is not accepting requests right now. Please try again later.",
+    "abruf-5xx": "The provider is not responding. Please try again later.",
+    "nichts-abgeholt": "The provider returned no data.",
+    "allgemein": "Retrieval failed."
+  }
+}

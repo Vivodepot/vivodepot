@@ -66,8 +66,10 @@ function prueftSensibel(html, name, tiefe) {
 }
 
 // Liest den Namen der `baue`-Zielfunktion aus `baue: (opt) => zielFn(...)` bzw. `baue: () => zielFn()`.
+// Gesucht wird bis zum nächsten Eintrag (`{ id:`), nicht in einem festen Zeichenfenster: ein längerer Eintrag
+// (Kommentar, weiteres Feld) bleibt auflösbar, und das `baue` des Folgeeintrags wird nie mitgelesen.
 function bauZielFunktion(html, formatId) {
-  const eintrag = new RegExp("id:\\s*'" + formatId + "'[\\s\\S]{0,400}?baue:\\s*\\([^)]*\\)\\s*=>\\s*([A-Za-z_$][\\w$]*)\\s*\\(");
+  const eintrag = new RegExp("id:\\s*'" + formatId + "'(?:(?!\\{\\s*id:)[\\s\\S])*?baue:\\s*\\([^)]*\\)\\s*=>\\s*([A-Za-z_$][\\w$]*)\\s*\\(");
   const m = eintrag.exec(html);
   return m ? m[1] : null;
 }

@@ -83,3 +83,41 @@ haben, ist offen — und die Hülle sagt das je Eintrag.
 
 **Dass ein UK-Rechtsraum die App englisch macht.** Sprache und Rechtsraum sind zwei Achsen.
 Das tut das Sprach-Modul.
+
+## Nachtrag 13.12.2026 — die Überlagerung hängt am Einlass
+
+**Befund.** Bis hierher setzte nur eine Probe die Überlagerung. Ein Rechtsraum-Modul konnte keine
+Frist tragen: das Schema schloss `felder` auf Codelisten, und der Einlass rief die Überlagerung
+nicht. Ein zweiter Rechtsraum wäre beim Nutzer wirkungslos geblieben.
+
+**Entscheidung.**
+
+1. Ein Feld-Eintrag in `felder` trägt eine Codeliste, eine Frist (`fristRegel`) und/oder einen
+   Gültigkeits-Vorschlag (`gueltigkeitVorschlag`), mindestens eins davon. Frist und Vorschlag haben
+   die Form wie am Feld, laufen durch denselben Prüfer und tragen je eine Fundstelle (`quelle`).
+   Ein Verstoß weist das ganze Modul ab (Grund `felder`). Schema:
+   `docs/rechtsraum-modul/rechtsraum-modul-schema.json`.
+2. Die Überlagerung liest bei jedem Aufruf das Modul des Rechtsraums der Person (`data.rechtsraum`):
+   das Ab-Werk-Modul dieses Codes, sonst das erste wirksame eingelassene Modul desselben Codes. Hat
+   die Person keinen Rechtsraum, gilt das Modul der Zusammenstellung. Kein Zwischenstand: wer den
+   Rechtsraum wechselt oder das Modul entfernt, sieht sofort wieder die Feldregel.
+3. Die Überlagerung ändert nur Hinweise und Vorschläge, nie eine gespeicherte Angabe.
+4. Das deutsche Modul läuft über denselben Weg. Es trägt keine Frist in `felder`; die deutschen
+   Fristen stehen am Feld der Templates. Für DE ändert sich darum nichts.
+5. Der Slot `rechtsraumFristUeberlagerungSetzen` bleibt für den A/B-Beweis dieser ADR.
+
+Der Punkt „`gueltigkeitVorschlag`“ unter „Was ausdrücklich NICHT bewiesen ist“ ist seit U2-ADR-531
+und diesem Nachtrag erledigt.
+
+**Probe:** `tests/rechtsraum-ueberlagerung-einlass.test.js` (Einlass, Wirkung, Gültigkeit, Rückweg,
+Angaben, Quelle, DE).
+
+**Ergänzung 13.12.2026 — Dauer als Grammatik, Apostroph, Prüfblatt.**
+
+6. Die Dauer einer Frist ist eine geschlossene Grammatik statt einer Liste: `P<n>D` (Kalendertage),
+   `P<n>W`, `P<n>M`, `P<n>WERKTAGE`, mit n von 1 bis 99. Die fünf bisherigen Werte rechnen
+   unverändert. Welche Norm eine Dauer trägt, steht im Template (`quelle`), nicht im Kern.
+7. Der Tausendertrenner darf ein Apostroph sein (CLDR de_CH, fr_CH, it_CH).
+8. Die Termine im Prüfblatt lesen die Überlagerung vor der Feldregel, wie der Hinweis am Feld.
+
+**Probe:** `tests/frist-dauer-grammatik.test.js`.

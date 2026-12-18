@@ -87,7 +87,7 @@ function LINIEN(opt) {
 /* Feldgrenze am Bild: Unterkante gegen die Fläche darunter, 1-%-Perzentil über die Breite.
    FUSSLEISTE (26.10.2026, Wort der Gegenlesung): Bis dahin galt jedes Feld als messbar, dessen Unterkante kurz über dem Fensterrand lag
    und an dessen Unterkante −2 px das Feld selbst stand. Ein Feld, das mit seiner Linie unter der festen Fußleiste lag
-   (pro-en/pro-vertretung-vollmachten, select[tpl_vertretungsregelung], y 787,2), wurde so an der Fußleiste gemessen: 1,1 statt seines
+   (pro-en/pro-vertretung-vollmachten, ein Auswahlfeld, y 787,2), wurde so an der Fußleiste gemessen: 1,1 statt seines
    Kontrasts. Jetzt muss für die Messung die ganze Linie samt der Fläche 3 px darunter im Inhalt liegen. Ein Feld im Bild, bei dem das
    nicht zutrifft, wird nicht übersprungen. Die Probe scrollt es einzeln in die Mitte, misst es dort und stellt die Scrollstellung danach
    wieder her. Liegt es auch dann nicht frei, meldet sie es mit 0 als nicht messbar.
@@ -243,7 +243,16 @@ test.describe('Fläche statt Linien', () => {
     (roller || document.scrollingElement).scrollTop += Math.ceil(el.getBoundingClientRect().bottom - oben) - 1;
     return { leisteOben: oben, unterkante: el.getBoundingClientRect().bottom, inhalt: !!leiste.closest('#content') };
   }, kennung);
-  const FUSSFELD = 'tpl_vertretungsregelung';
+  /* Das Feld unter der Fußleiste: ein Auswahlfeld des Bereichs, dessen Kennung in keiner anderen steckt (18.12.2026: aus der Seite gelesen,
+     die Probe nennt keine Kennung einer Vorlage). */
+  const fussfeldWaehlen = async (page) => {
+    const k = await page.evaluate(() => {
+      const alle = [...document.querySelectorAll('#content select[data-edit]')].map((x) => x.getAttribute('data-edit'));
+      return alle.find((a) => alle.filter((b) => b.includes(a)).length === 1) || null;
+    });
+    expect(k, 'Voraussetzung: der Bereich hat ein Auswahlfeld').toBeTruthy();
+    return k;
+  };
   /* Seit 03.11.2026 hat die App keine feste Fußleiste mehr (die Seite „Über und Hinweise“ ersetzt sie). Die Messregel bleibt für jede
      feste Leiste unten gültig; die beiden Proben pflanzen darum eine solche Leiste außerhalb des Inhalts, 56 px hoch, in der Fläche des
      Inhalts, wie die Fußleiste bis dahin stand. */
@@ -260,6 +269,7 @@ test.describe('Fläche statt Linien', () => {
     test.setTimeout(120000);
     await oeffnen(page, h.KERN_URL_PRO_EN);
     await bereich(page, 'pro-vertretung-vollmachten');
+    const FUSSFELD = await fussfeldWaehlen(page);
     await fussleistePflanzen(page);
     const lage = await unterDieFussleiste(page, FUSSFELD);
     expect(lage.inhalt, 'Voraussetzung: unten steht eine feste Leiste außerhalb des Inhalts').toBe(false);
@@ -278,6 +288,7 @@ test.describe('Fläche statt Linien', () => {
     test.setTimeout(120000);
     await oeffnen(page, h.KERN_URL_PRO_EN);
     await bereich(page, 'pro-vertretung-vollmachten');
+    const FUSSFELD = await fussfeldWaehlen(page);
     await page.evaluate((k) => { const s = new CSSStyleSheet(); s.replaceSync('#content [data-edit="' + k + '"] { border-bottom: 1px solid rgba(0,0,0,.05) !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; }, FUSSFELD);
     await fussleistePflanzen(page);
     const lage = await unterDieFussleiste(page, FUSSFELD);

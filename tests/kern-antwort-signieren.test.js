@@ -96,7 +96,7 @@ test('[Antwort-Signatur·Vektor] info in fester Form und der öffentliche Schlü
   const s = await V.antwortSchluesselJeStelle(VEKTOR.kennung, seedZiel(VEKTOR.seed));
   assert.equal(s.jwk.x, VEKTOR.x, 'der Kern findet denselben Schlüssel');
   assert.equal(s.schluessel.extractable, false, 'privat nicht herausholbar');
-  // Seit Wagen H2 (U2-ADR-502 Punkt 9) ist sdjwt-halter eine zweite Domäne; Vektor und Trennung hält tests/oid4vp-praesentation.test.js.
+  // Seit Wagen H2 (U2-ADR-502 Punkt 9) ist sdjwt-halter eine zweite Domäne; Vektor und Trennung hält oid4vp-praesentation (intern).
   assert.notEqual(Buffer.from(V.antwortSchluesselInfo('sdjwt-halter', VEKTOR.kennung)).toString('hex'), VEKTOR.info, 'eigene Domäne, eigene info');
   assert.throws(() => V.antwortSchluesselInfo('unbekannt', VEKTOR.kennung), /domaene/, 'nur die genannten Domänen');
   assert.throws(() => V.antwortSchluesselInfo('antwort', 'heim/sonnenhof'), /kennung/, 'nur eine Kennung aus stellenKennung');

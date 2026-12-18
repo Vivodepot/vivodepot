@@ -1,0 +1,10 @@
+{
+  "modulTyp": "rechtsraumTextsatz",
+  "sprache": "en",
+  "formatModul": "hl7-fhir-r4-messwerte",
+  "moduleVersion": 1,
+  "anbieterId": "vivodepot",
+  "texte": {
+    "formatmodul:hl7-fhir-r4-messwerte.label": "HL7 FHIR R4 (4.0.1): measurements as a Bundle"
+  }
+}

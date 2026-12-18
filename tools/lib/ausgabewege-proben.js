@@ -20,6 +20,7 @@ const DATEI = 'tests/ausgabewege-artefakte-dateien.test.js';
 
 const WEGE = Object.freeze({
   flowVollDepotPdf: { fremd: 'poppler (pdfinfo, pdftotext)', proben: [{ datei: PDF, titel: '[Ausgabeweg·PDF·flowVollDepotPdf]' }] },
+  flowPlanAusFormatModulAusgeben: { fremd: 'pdfAnhaengeLesen (Anhänge des PDF), Data-Matrix-Leser des Auszugs', proben: [{ datei: 'tests/plan-ausgabe-blatt.test.js', titel: '[Plan·PDF]' }, { datei: 'tests/datamatrix-schreiben.test.js', titel: '[DM·Schreiben·Rundweg]' }] },
   flowBereichPdf: { fremd: 'poppler (pdfinfo, pdftotext)', proben: [{ datei: PDF, titel: '[Ausgabeweg·PDF·flowBereichPdf]' }] },
   antwortKopiePdfAusgeben: { fremd: 'poppler (pdftotext); der Anhang, gelesen mit tools/pdf-anhang-datenfassung-lesen.js', proben: [{ datei: 'tests/anfrage-antwort-kopie-pdf.test.js', titel: '[L8·Kopie]' }, { datei: 'tests/anfrage-antwort-kopie-pdf.test.js', titel: '[L8·Anhang]' }] },
   flowSituationJson: { fremd: 'JSON.parse der Datei; der Anhang des PDF, gelesen mit tools/pdf-anhang-datenfassung-lesen.js', proben: [{ datei: 'tests/situation-json.test.js', titel: '[L6·Datei]' }, { datei: 'tests/situation-json.test.js', titel: '[L6·Gleich]' }] },
@@ -40,7 +41,7 @@ const WEGE = Object.freeze({
   flowErbscheinXmlSichern: { fremd: 'xmllint (Wohlgeformtheit, Wurzel)', proben: [{ datei: DATEI, titel: '[Ausgabeweg·Datei·flowErbscheinXmlSichern]' }] },
   notfallblattOeffnen: { fremd: 'keiner (HTML-Druckblatt, Struktur- und Geheimnisprüfung)', proben: [{ datei: DATEI, titel: '[Ausgabeweg·Druck·notfallblattOeffnen]' }] },
   _codeblattOeffnen: { fremd: 'keiner (HTML-Druckblatt, Struktur- und Geheimnisprüfung)', proben: [{ datei: DATEI, titel: '[Ausgabeweg·Druck·_codeblattOeffnen]' }] },
-  dokumentOeffnen: { fremd: 'keiner (HTML-Druckansicht; Byte-Gleichheit gegen das eingefrorene Dokument)', proben: [{ datei: 'tests/k8-byte-gleichheit.test.js', titel: "[K8·Byte-Gleichheit] PV" }] },
+  dokumentOeffnen: { fremd: 'keiner (HTML-Druckansicht; der Wortlaut einer erfundenen, signierten Vorlage steht im erzeugten Blatt)', proben: [{ datei: 'tests/k9-fremde-vorlage-dokument.test.js', titel: '[K9·Regel18] Vorlage MIT gültiger Signatur → dokumentHTML erzeugt ein Blatt' }] },
   _shlDialogZeigen: { fremd: 'eigener Rundlauf: JWE (dir/A256GCM) wird entschlüsselt und ist byte-gleich zum Original', proben: [{ datei: 'tests/shl-provider.test.js', titel: '[U2-ADR-047] JWE round-trip' }] },
   _shlLinkKopierenUndQr: { fremd: 'derselbe Link wie im Dialog; der Link trägt genau die Bytes der Datei, entschlüsselt byte-gleich', proben: [{ datei: 'tests/link-senden-auszug.test.js', titel: '[Link senden·Auszug] eine JSON-Datei: als Binary mit contentType' }] },
   _eudiwAusgeben: { fremd: 'eigener Rundlauf: SD-JWT-VC-Disclosures dekodieren, Digests gegen Referenz-SHA-256', proben: [{ datei: 'tests/eudiw-uebergabe.test.js', titel: '4) Disclosures dekodieren' }] },
@@ -82,6 +83,7 @@ const FORMATE = Object.freeze({
   'vcard-identitaet': { fremd: 'vcard-parser (tests/mit-modul/ausgaenge-fremdparser-pruefen.test.js) + RFC-6350-Struktur', titel: '[Ausgabeweg·Format·vcard-identitaet]' },
   'vcard-menschen': { fremd: 'vcard-parser (tests/mit-modul/ausgaenge-fremdparser-pruefen.test.js) + Karten je Person', titel: '[Ausgabeweg·Format·vcard-menschen]' },
   'ics-vorsorge': { fremd: 'ical.js (tests/mit-modul/ausgaenge-fremdparser-pruefen.test.js) + RFC-5545-Struktur', titel: '[Ausgabeweg·Format·ics-vorsorge]' },
+  'fhir-messwerte': { fremd: 'JSON-Parser + Verweis-Auflösung; Elemente der R4-Observation (tests/messwerte-ausgabe.test.js)', titel: '[Ausgabeweg·Format·fhir-messwerte]' },
 });
 
 module.exports = { WEGE, FORMATE, FORMAT_DATEI };

@@ -110,17 +110,48 @@ function notesMitPruefsummen(text) {
   return deTeil + '\n\n' + PRUEFSUMMEN_SATZ.de + '\n\n---\n\n' + enTeil + '\n\n' + PRUEFSUMMEN_SATZ.en;
 }
 
+/* RELEASE-KOPF (06.12.2026): jedes Release sagt in seinem Namen, was neu ist, und nennt am Anfang jeder
+   Sprache die drei wichtigsten Änderungen und den Link zum Öffnen. Beides entsteht aus den geprüften Notes, nicht von Hand: „die drei
+   wichtigsten“ sind die ersten drei Zeilen der Notes in ihrer Reihenfolge (Neu, dann Geändert, dann Behoben), als Stichwort bis zum
+   ersten „: “ (sonst der erste Satz, höchstens 60 Zeichen). Der Name nimmt dieselben Stichworte aus dem englischen Abschnitt. */
+const OEFFNEN = Object.freeze({
+  de: { wort: 'Vivodepot Privat öffnen', stich: 'Das Wichtigste', url: 'https://privat-de.vivodepot.org/?von=github' },
+  en: { wort: 'Open Vivodepot Private', stich: 'Highlights', url: 'https://privat-en.vivodepot.org/?von=github' },
+});
+const stichworte = (abschnitt, n = 3) => (String(abschnitt).match(/^- (.+)$/gm) || []).slice(0, n).map((z) => {
+  const t = z.slice(2).trim();
+  const lead = t.includes(': ') ? t.split(': ')[0] : t.split(/(?<=[.!?])\s/)[0].replace(/[.!?]+$/, '');
+  return lead.replace(/[`"]/g, '').slice(0, 60).trim();
+}).filter(Boolean);
+function notesMitKopf(text) {
+  return String(text).split(/(?=^## (?:Deutsch|English)\s*$)/m).map((abschnitt) => {
+    const sprache = /^## Deutsch\s*$/m.test(abschnitt.split('\n')[0]) ? 'de' : /^## English\s*$/m.test(abschnitt.split('\n')[0]) ? 'en' : null;
+    if (!sprache) return abschnitt;
+    const o = OEFFNEN[sprache], st = stichworte(abschnitt);
+    const kopf = (st.length ? o.stich + ': ' + st.join(' · ') + '\n\n' : '') + '[' + o.wort + '](' + o.url + ')';
+    return /^\*\*[^\n]*\*\*[ \t]*$/m.test(abschnitt)
+      ? abschnitt.replace(/^(\*\*[^\n]*\*\*)[ \t]*$/m, '$1\n\n' + kopf)
+      : abschnitt.replace(/^(## [^\n]*)$/m, '$1\n\n' + kopf);
+  }).join('');
+}
+/* Rein: der Name des Releases. Ohne Notes oder ohne Stichworte bleibt er „Vivodepot <Fassung>“. */
+function releaseTitel(fassung, notes) {
+  const en = String(notes || '').split(/^## English\s*$/m)[1];
+  const st = en ? stichworte(en) : [];
+  return 'Vivodepot ' + fassung + (st.length ? ' · ' + st.join(', ') : '');
+}
+
 /* GITHUB-RELEASE (08.11.2026, Befund GITHUB-RELEASE-FEHLT): nach v952 entstand zu keinem Fassungs-Tag mehr ein Release auf GitHub;
    vier wurden am 08.11.2026 von Hand nachgetragen. Die Befehle dafür stehen jetzt hier und im Release-Werkzeug (Teil 2 nennt
    sie nach dem Push des Tags, Teil 3 verlangt das Release). Die Anhänge kommen aus dem Baum des Tags, nicht aus dem Kanon:
    so trägt das Release genau die Bytes, die das signierte Tag beschreibt. Das Werkzeug ruft gh nicht selbst auf. */
 const GITHUB_REPO = 'vivodepot/vivodepot';
 const GITHUB_ANHAENGE = Object.freeze(ANHAENGE.concat(['SHA256SUMS']));
-function githubReleaseBefehle(fassung, { klon = '<öffentlicher-klon>', quelle = '<tag-baum>', ziel = '<ziel>' } = {}) {
+function githubReleaseBefehle(fassung, { klon = '<öffentlicher-klon>', quelle = '<tag-baum>', ziel = '<ziel>', titel = 'Vivodepot ' + fassung } = {}) {
   return [
     `mkdir -p ${quelle} && git -C ${klon} archive ${fassung} | tar -x -C ${quelle}`,
     `node tools/opencode-release-vorbereiten.js --quelle ${quelle} --fassung ${fassung} --ziel ${ziel}`,
-    `cd ${ziel} && gh release create ${fassung} -R ${GITHUB_REPO} --verify-tag --title "Vivodepot ${fassung}" --notes-file github-release.md --latest `
+    `cd ${ziel} && gh release create ${fassung} -R ${GITHUB_REPO} --verify-tag --title "${titel}" --notes-file github-release.md --latest `
       + GITHUB_ANHAENGE.join(' '),
   ];
 }
@@ -141,7 +172,7 @@ function releaseVorbereiten({ quelle, fassung, ziel }) {
   if (notes !== null) {
     const wortlaute = PFLICHTHINWEISE.map(([, datei]) => fs.readFileSync(path.join(__dirname, '..', datei), 'utf8'));
     for (const f of notesPruefen(notes, wortlaute)) fehler.push(f + ' (' + NOTES_ORDNER + '/' + fassung + '.md)');
-    beschreibung = notesMitPruefsummen(notes) + '\n\n' + LIZENZ_KOPF;
+    beschreibung = notesMitKopf(notesMitPruefsummen(notes)) + '\n\n' + LIZENZ_KOPF;
   } else {
     // Ab v1.0.931 gibt es keinen stillen Rückfall mehr (19.11.2026, RELEASE-NOTES-AUSNAHME-JE-FASSUNG): die Notes fehlen.
     const nr = Number((/^v1\.0\.(\d+)$/.exec(String(fassung)) || [])[1]);
@@ -161,7 +192,7 @@ function releaseVorbereiten({ quelle, fassung, ziel }) {
   const summen = dateien.map((d) => d.sha256 + '  ' + d.name).join('\n') + '\n';
   const alle = dateien.concat([{ name: 'SHA256SUMS', sha256: sha256(Buffer.from(summen)), groesse: summen.length, inhalt: Buffer.from(summen) }]);
   const release = {
-    name: 'Vivodepot ' + fassung,
+    name: releaseTitel(fassung, notes),
     tag_name: fassung,
     description: mitPflichthinweisen(beschreibung),
     assets: { links: alle.map((d) => ({ name: d.name, url: paketUrl(version, d.name), link_type: d.name.endsWith('.html') ? 'package' : 'other' })) },
@@ -197,11 +228,11 @@ function main(argv) {
   console.log('\n2. Nach dem Spiegeln, für das Release auf openCoDE (Token aus der eigenen Umgebung: export OPENCODE_TOKEN=…, es steht nirgends sonst):\n');
   for (const b of r.befehle) console.log(b);
   console.log('\n3. Nach dem Push des Tags auf GitHub, das GitHub-Release mit denselben Anhängen (gh mit der eigenen Anmeldung):\n');
-  console.log(githubReleaseBefehle(fassung, { ziel: ziel || '<ziel>' })[2]);
+  console.log(githubReleaseBefehle(fassung, { ziel: ziel || '<ziel>', titel: r.release.name })[2]);
   return 0;
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
 module.exports = { HOST, ANHAENGE, GITHUB_REPO, GITHUB_ANHAENGE, githubReleaseBefehle, PROJEKT_ID, PFLICHTHINWEISE, mitPflichthinweisen, changelogAbschnitt, paketUrl, releaseVorbereiten, signierBefehle, main, FIXTURE,
-  NOTES_ORDNER, SPRACHEN, PRUEFSUMMEN_SATZ, notesPruefen, notesMitPruefsummen };
+  NOTES_ORDNER, SPRACHEN, PRUEFSUMMEN_SATZ, notesPruefen, notesMitPruefsummen, notesMitKopf, releaseTitel, stichworte, OEFFNEN };

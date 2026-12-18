@@ -284,3 +284,50 @@ test('[SBOM·Klasse·Rot-Beweis] eine gepflanzte Kopfzeile „fflate 0.8.2“ im
   assert.deepEqual(fehlendeKopfzeilen(gepflanzt, sbom), ['fflate 0.8.2 (im Block jspdf)']);
   assert.deepEqual(fehlendeKopfzeilen(html.replace('/*! pako 2.1.0', '/*! pako 2.2.0'), sbom), ['pako 2.2.0 (im Block jspdf)']);
 });
+
+/* ── Klasse (14.12.2026): jedes in einen eingebetteten Block gebündelte npm-Paket steht in der SBOM ──────────────────
+   Anlass: @noble/hashes 2.4.0 und @noble/curves 2.4.0 stecken im Block noble-post-quantum (je Modul eine Zeile
+   „// ── Modul node_modules/<paket>/<datei> ──“ aus tools/noble-pq-einbetten.js), standen aber nur in der Beschreibung.
+   Die Kopfzeilen-Klasse oben sah sie nicht, weil ihr Lizenzkopf („noble-curves - MIT License …“) keine Version trägt.
+   Jetzt: jedes so gebündelte Paket ist eine Komponente der SBOM (oben oder als Unterkomponente), mit Version, purl
+   pkg:npm/<paket>@<version> und eigenem SHA-256 und SHA-512 über seine Module im Kern.
+   ROT-BEWEIS: ein gepflanztes Modul eines dritten Pakets fällt; eine Unterkomponente ohne Hash fällt. */
+function gebuendeltePakete(html) {
+  const aus = new Map();
+  for (const lib of vdLibsInline(html)) {
+    const markerIdx = html.indexOf('@vd-lib name="' + lib.name + '"');
+    const start = html.indexOf('<script', markerIdx);
+    const ende = html.indexOf('</script>', start);
+    if (markerIdx < 0 || start < 0 || ende < 0) continue;
+    for (const m of html.slice(start, ende).matchAll(/^\/\/ ── Modul node_modules\/((?:@[\w.-]+\/)?[\w.-]+)\//gm)) aus.set(m[1], lib.name);
+  }
+  return aus;
+}
+function fehlendePakete(html, sbom) {
+  const komp = sbomKomponenten(sbom);
+  const purlName = (p) => encodeURIComponent(p).replace(/%2F/g, '/');
+  return [...gebuendeltePakete(html)].filter(([paket]) => {
+    const k = komp.find((c) => typeof c.purl === 'string' && c.purl.startsWith('pkg:npm/' + purlName(paket) + '@'));
+    return !(k && k.name && k.version && k.purl === 'pkg:npm/' + purlName(paket) + '@' + k.version
+      && Array.isArray(k.hashes) && k.hashes.map((h) => h.alg).join() === 'SHA-256,SHA-512' && k.hashes.every((h) => /^[0-9a-f]{64,128}$/.test(h.content)));
+  }).map(([paket, block]) => paket + ' (im Block ' + block + ')');
+}
+
+test('[SBOM·Bündel] jedes in einen eingebetteten Block gebündelte npm-Paket steht in der SBOM, mit Name, Version und Hash', () => {
+  const html = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const sbom = JSON.parse(fs.readFileSync(ECHTE_SBOM, 'utf8'));
+  const pakete = gebuendeltePakete(html);
+  assert.ok(pakete.has('@noble/hashes') && pakete.has('@noble/curves'), 'Vorbedingung: die gebündelten noble-Pakete werden gefunden');
+  assert.deepEqual(fehlendePakete(html, sbom), []);
+  assert.deepEqual(fehlendePakete(html, erzeugeSBOM(html, sbom)), [], 'das Werkzeug erzeugt sie, nicht die Hand');
+});
+
+test('[SBOM·Bündel·Rot-Beweis] ein gepflanztes drittes Paket fällt, eine Unterkomponente ohne Hash auch', () => {
+  const html = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const sbom = JSON.parse(fs.readFileSync(ECHTE_SBOM, 'utf8'));
+  const gepflanzt = html.replace('// ── Modul node_modules/@noble/hashes/utils.js ──', '// ── Modul node_modules/@erfunden/probe/x.js ──\n// ── Modul node_modules/@noble/hashes/utils.js ──');
+  assert.deepEqual(fehlendePakete(gepflanzt, sbom).filter((z) => z.startsWith('@erfunden')), ['@erfunden/probe (im Block noble-post-quantum)']);
+  const ohneHash = JSON.parse(JSON.stringify(sbom));
+  for (const k of sbomKomponenten(ohneHash)) if (k.purl && k.purl.startsWith('pkg:npm/%40noble/hashes@')) delete k.hashes;
+  assert.deepEqual(fehlendePakete(html, ohneHash), ['@noble/hashes (im Block noble-post-quantum)']);
+});

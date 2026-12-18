@@ -297,6 +297,16 @@ function standPlan({ g, von, kopf, dateien, block, ausfuehren, dateisatz }) {
   return { ok: true, fassung: F, pfade: dateien, proben: [...new Set([...(block.leserProben || []), ...dateien.filter((d) => hf.includes(d)), ...leser])].sort() };
 }
 
+/* d über Dateilisten { pfad: '<modus> <blob>' } (12.12.2026): die Zuschnitt-Bäume des Release liegen in einer gelöschten Wegwerf-Ablage, und
+   `diff-tree` im Kanon fand sie nicht („bad object“). Die Blob-Kennungen vergleichen Inhalte ohne Objektspeicher. */
+function zuschnittListenNurErlaubt(dateienVon, dateienKopf, erlaubt) {
+  const namen = [...new Set([...Object.keys(dateienVon), ...Object.keys(dateienKopf)])].filter((n) => dateienVon[n] !== dateienKopf[n]).sort();
+  const fremd = namen.filter((n) => !erlaubt(n));
+  return fremd.length ? { ok: false, grund: 'd: der Zuschnitt weicht außerhalb der Stand-Pfade ab: ' + fremd.slice(0, 5).join(', ') } : { ok: true, namen };
+}
+/* Ein Zuschnitt kommt als Baum-Kennung (Text) oder als { baum, dateien } (zuschnittVon der Release-Werkzeuge). */
+const zBaum = (z) => (z && typeof z === 'object' ? z.baum : z);
+
 /* d: weicht der Zuschnitt-Baum von S von dem von P nur in erlaubten Pfaden ab? */
 function zuschnittNurErlaubt(g, baumVon, baumKopf, erlaubt) {
   const namen = zeilenVon(g(['diff-tree', '--diff-merges=first-parent', '-r', '--name-only', '--no-renames', baumVon, baumKopf]));
@@ -318,14 +328,15 @@ function probelaufVomVorgaenger({ g, stand, block, dateisatz, belegFuer, gilt, z
     if (beleg) {
       const pb = pushBeleg(stand);
       if (!pb || pb.hook !== 'uebernahme' || pb.art !== 'stand-commit' || pb.vonCommit !== p) return { grund: 'd: kein Push-Beleg des Stand-Commits (Übernahme, Art stand-commit, von ' + p.slice(0, 9) + ')' };
-      const baumP = zuschnittBaum(p);
+      const zP = zuschnittBaum(p); const baumP = zBaum(zP);
       if (!baumP || !gilt(beleg, baumP)) return { grund: 'der Beleg des Vorfahren ' + p.slice(0, 9) + ' gilt nicht für dessen Zuschnitt' };
       const dateien = zeilenVon(g(['diff', '--name-only', '--no-renames', p, stand]));
       const plan = standPlan({ g, von: p, kopf: stand, dateien, block, ausfuehren: null, dateisatz });
       if (!plan.ok) return { grund: plan.grund };
-      const baumS = zuschnittBaum(stand);
+      const zS = zuschnittBaum(stand); const baumS = zBaum(zS);
       if (!baumS) return { grund: 'der Zuschnitt aus ' + stand.slice(0, 9) + ' ließ sich nicht berechnen' };
-      const d = zuschnittNurErlaubt(g, baumP, baumS, erlaubtFuer(block));
+      const d = zP && zP.dateien && zS && zS.dateien ? zuschnittListenNurErlaubt(zP.dateien, zS.dateien, erlaubtFuer(block))
+        : zuschnittNurErlaubt(g, baumP, baumS, erlaubtFuer(block));
       if (!d.ok) return { grund: d.grund };
       const geprueft = Array.isArray(pb.zuschnittProben) ? pb.zuschnittProben : [];
       const offen = d.namen.filter((n) => Object.keys(block.hashFolgt || {}).includes(n) && !geprueft.includes(n));
@@ -342,4 +353,4 @@ function belegUebernehmen(beleg, { baumKopf, vonStand, vonBaum }) {
   return { ...beleg, baum: baumKopf, uebernommenVon: { stand: vonStand, baum: vonBaum } };
 }
 
-module.exports = { passt, inListe, erlaubtFuer, fassungen, nurAngehaengtWert, einfuegung, einsortiertWert, REGELN, fassungAusRegister, fassungAusOeffentlich, sha256Von, dateisatzGleich, standPlan, zuschnittNurErlaubt, probelaufVomVorgaenger, belegUebernehmen };
+module.exports = { passt, inListe, erlaubtFuer, fassungen, nurAngehaengtWert, einfuegung, einsortiertWert, REGELN, fassungAusRegister, fassungAusOeffentlich, sha256Von, dateisatzGleich, standPlan, zuschnittNurErlaubt, zuschnittListenNurErlaubt, probelaufVomVorgaenger, belegUebernehmen };

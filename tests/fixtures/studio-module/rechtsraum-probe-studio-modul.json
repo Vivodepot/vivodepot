@@ -1,0 +1,22 @@
+{
+ "modulTyp": "rechtsraumStudio",
+ "rechtsraum": "DE",
+ "moduleVersion": 1,
+ "anbieterId": "probe",
+ "blattInstrumente": [
+  [
+   "living-will",
+   "studio:dokPatientenverfuegung.text"
+  ],
+  [
+   "will",
+   "studio:dokTestament.text"
+  ]
+ ],
+ "blattOhneEintrag": [],
+ "anfrageGrundlagen": [
+  "studio:ihreEinwilligung.text",
+  "studio:einVertragMitIhnen.text",
+  "studio:eineGesetzlichePflicht.text"
+ ]
+}

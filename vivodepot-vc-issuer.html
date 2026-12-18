@@ -25,7 +25,7 @@
      (Entwurf, 17.10.2026) je mit ihrem sha256 in script-src, geschrieben von
      tools/csp-bauen.js; dazu Trusted Types (Block „vertrauensregel“). -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-tufY14hrsNBZ9Ur4Xa5PWooL0V904OcDW/J6B6kYGOo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types default">
+      content="default-src 'self'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-3ymUm/xbqkz6g/pYeuJd5FfUyx/rlw/apkY0OAy+124='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -1334,14 +1334,19 @@ async function _verifyJWS(jwsCompact, publicKey, opts) {
   } catch (e) { r.grund = 'JWS: Verify-Fehler — ' + e.message; return r; }
   if (!ok) { r.grund = 'JWS: Signatur ungültig'; return r; }
   // Ablaufdatum: W3C VC 1.1 (expirationDate), VC 2.0 (validUntil), JWT (exp/Sekunden).
+  // Ein VORHANDENER Zeitpunkt, der sich nicht lesen lässt (leer, falscher Typ, kein Datum), ist NaN: beim Ende gilt er als
+  // abgelaufen, beim Beginn als noch nicht gültig, nie als „ohne Ende“ oder „schon gültig“. Nur ein fehlender (undefined, null)
+  // zählt nicht (Befund ZERTIFIKAT-ENDE-UNLESBAR-VERLAENGERT, 14.12.2026; Gutachten K-09). exp/nbf sind NumericDate (RFC 7519 §2).
+  const da = (x) => x !== undefined && x !== null;
+  const zeit = (iso, sek) => (da(iso) ? (typeof iso === 'string' ? new Date(iso).getTime() : NaN)
+    : (Number.isFinite(sek) ? sek * 1000 : NaN));
   const n = r.nutzlast;
-  const ablauf = n.expirationDate || n.validUntil ||
-                 (typeof n.exp === 'number' ? new Date(n.exp * 1000).toISOString() : null);
-  if (ablauf) {
-    const t = new Date(ablauf).getTime();
-    if (!isNaN(t) && t < jetzt.getTime()) {
+  const ablauf = da(n.expirationDate) ? n.expirationDate : (da(n.validUntil) ? n.validUntil : n.exp);
+  if (da(ablauf)) {
+    const t = (da(n.expirationDate) || da(n.validUntil)) ? zeit(ablauf) : zeit(null, n.exp);
+    if (isNaN(t) || t < jetzt.getTime()) {
       r.abgelaufen = true;
-      r.grund = 'JWS: abgelaufen (' + ablauf + ')';
+      r.grund = 'JWS: abgelaufen (' + String(ablauf) + ')';
       return r;
     }
   }
@@ -1350,13 +1355,12 @@ async function _verifyJWS(jwsCompact, publicKey, opts) {
   // Zertifikat (validFrom = Ausstellzeit) fällt sonst auf einem Gerät, dessen Uhr nachgeht. Das Ende bleibt streng.
   // opts.ohneVersatz: ein errechneter Zeitpunkt (z. B. ein Tagesrand) ist keine Uhr — dort gilt der Beginn genau.
   const UHR_VERSATZ_BEGINN_MS = opts.ohneVersatz ? 0 : 5 * 60 * 1000;
-  const beginn = n.validFrom ||
-                 (typeof n.nbf === 'number' ? new Date(n.nbf * 1000).toISOString() : null);
-  if (beginn) {
-    const tb = new Date(beginn).getTime();
-    if (!isNaN(tb) && tb > jetzt.getTime() + UHR_VERSATZ_BEGINN_MS) {
+  const beginn = da(n.validFrom) ? n.validFrom : n.nbf;
+  if (da(beginn)) {
+    const tb = da(n.validFrom) ? zeit(beginn) : zeit(null, n.nbf);
+    if (isNaN(tb) || tb > jetzt.getTime() + UHR_VERSATZ_BEGINN_MS) {
       r.vorGueltigkeit = true;
-      r.grund = 'JWS: noch nicht gültig (' + beginn + ')';
+      r.grund = 'JWS: noch nicht gültig (' + String(beginn) + ')';
       return r;
     }
   }
@@ -1554,7 +1558,7 @@ const ABLAUF_MONATE_PRUEFSTELLE = 12;
 const ISSUER_WERKZEUG = 'vivodepot-vc-issuer';
 /* Die Fassung des Issuers ist die Fassung von Register und Release (ISSUER_FASSUNG = SCHALEN_STAND in vivodepot.html, im Zugkopf-Commit
    mit ihm gesetzt). Probe: tests/studio-issuer-fassungsnummer.test.js. */
-const ISSUER_FASSUNG = 'v1083';
+const ISSUER_FASSUNG = 'v1094';
 const ISSUER_VERSION = 'v1.0' + '.' + ISSUER_FASSUNG.slice(1);
 
 /* ── Submission-Schema (inline, Quelle: docs/template-generator/submission-schema.json) ──
@@ -3652,8 +3656,8 @@ function baueAuslieferungsBundle(providerCredentialJws, templateJws, modulSignat
 
 /* ── Der Rückweg des Vermerks (U2-ADR-498/499, Launch-Posten A, 30.11.2026) ─────────────────────────────────────────────
    Die Signierstelle legt ihr Ergebnis als Datei zurück (`vivodepot-signierstelle-ergebnis/1`, aus ihrer Abfolge je Einreichung).
-   Die Herausgeberin wählt es hier; der Issuer hängt `signierstelleVermerk: { vermerk, signatur, zertifikatJws }` an ihr Bündel, in
-   genau der Form, die der Kern im Einlass verlangt. Der Issuer prüft dabei nur die PASSUNG zum Bündel (Kopfzeile, Herausgeberin,
+   Die Herausgeberin wählt es hier; der Issuer hängt `signierstelleVermerk: { jws, zertifikatJws }` an ihr Bündel, in
+   genau der Form, die der Kern im Einlass verlangt (`jws`: JWS JSON mit den acht Zeilen und zwei Signaturen, U2-ADR-486 A3 Nachtrag S). Der Issuer prüft dabei nur die PASSUNG zum Bündel (Kopfzeile, Herausgeberin,
    Fingerabdruck ihres Schlüssels nach RFC 7638, SHA-256 über `Kopf.Nutzlast` der Modulsignatur), damit kein falsches Ergebnis
    ausgeliefert wird. Signatur und Kette prüft er NICHT: die eine Prüfstelle ist der Kern (`_signierstelleVermerkPruefen`, wortgleich
    in der Lese-App); ein Ergebnis, das hier passt, kann dort trotzdem abgewiesen werden. Der Issuer erzeugt und signiert nie einen
@@ -3668,8 +3672,15 @@ async function signierstelleVermerkAnhaengen(bundle, ergebnis) {
   if (!e || typeof e !== 'object' || e.format !== SIGNIERSTELLE_ERGEBNIS_FORMAT) return { ok: false, grund: 'ergebnis-form' };
   if (e.signiert !== true) return { ok: false, grund: 'ergebnis-nicht-signiert' };
   const sv = e.signierstelleVermerk;
-  if (!sv || typeof sv !== 'object' || typeof sv.vermerk !== 'string' || typeof sv.signatur !== 'string' || typeof sv.zertifikatJws !== 'string'
-      || !sv.vermerk || !sv.signatur || !sv.zertifikatJws) return { ok: false, grund: 'ergebnis-form' };
+  if (!sv || typeof sv !== 'object' || typeof sv.jws !== 'string' || typeof sv.zertifikatJws !== 'string'
+      || !sv.jws || !sv.zertifikatJws) return { ok: false, grund: 'ergebnis-form' };
+  // Nur die Form des Umschlags (Nutzlast und genau zwei Signaturen); die Signaturen prüft der Kern.
+  let vermerkB64 = null;
+  try {
+    const j = JSON.parse(sv.jws);
+    if (j && typeof j === 'object' && typeof j.payload === 'string' && Array.isArray(j.signatures) && j.signatures.length === 2) vermerkB64 = j.payload;
+  } catch (_) { vermerkB64 = null; }
+  if (vermerkB64 === null) return { ok: false, grund: 'vermerk-form' };
   // Posten G/B1: fehlt dem Bündel die Modulsignatur, gilt die aus dem Ergebnis (die geprüften Bytes); ein eigenes Bündelfeld gewinnt.
   // Neues Vertrauen entsteht nicht: auch sie muss zu Zeile 4 passen.
   const modulJws = bundle && typeof bundle.modulSignaturJws === 'string' ? bundle.modulSignaturJws
@@ -3682,7 +3693,7 @@ async function signierstelleVermerkAnhaengen(bundle, ergebnis) {
   } catch (_) { cs = null; }
   if (!cs || typeof cs.anbieterId !== 'string' || !cs.publicKeyJwk) return { ok: false, grund: 'buendel-form' };
   try {
-    const zeilen = new TextDecoder('utf-8', { fatal: true }).decode(_jwsB64uToBytes(sv.vermerk)).split('\n');
+    const zeilen = new TextDecoder('utf-8', { fatal: true }).decode(_jwsB64uToBytes(vermerkB64)).split('\n');
     if (zeilen.length !== 8 || zeilen[0] !== SIGNIERSTELLE_VERMERK_ERSTE_ZEILE) return { ok: false, grund: 'vermerk-form' };
     if (zeilen[2] !== cs.anbieterId) return { ok: false, grund: 'vermerk-herausgeberin' };
     if (zeilen[3] !== await jwkThumbprintRfc7638(cs.publicKeyJwk)) return { ok: false, grund: 'vermerk-schluessel' };
@@ -3694,7 +3705,7 @@ async function signierstelleVermerkAnhaengen(bundle, ergebnis) {
   } catch (_) {
     return { ok: false, grund: 'vermerk-form' };
   }
-  return { ok: true, bundle: Object.assign({}, bundle, { modulSignaturJws: modulJws, signierstelleVermerk: { vermerk: sv.vermerk, signatur: sv.signatur, zertifikatJws: sv.zertifikatJws } }) };
+  return { ok: true, bundle: Object.assign({}, bundle, { modulSignaturJws: modulJws, signierstelleVermerk: { jws: sv.jws, zertifikatJws: sv.zertifikatJws } }) };
 }
 
 /* ── U2-ADR-182 (28.08.2026, xShare/IHE) — Vor-Depot-Konfiguration, direkter Anker-Weg ──────

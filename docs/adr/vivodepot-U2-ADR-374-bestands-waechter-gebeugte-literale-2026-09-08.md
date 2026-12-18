@@ -142,7 +142,7 @@ liefert zusätzliche Treffer außerhalb der drei Oberflächen. Geprüft, welche 
 Kopien des bereits bekannten Erbschein-Wortlauts sind — zwei echte Einzelfälle gefunden, beide
 geprüft internes Werkzeug, keine Bürgerin-facing Fläche:
 
-- `tools/textsatz-en-begriffe-pruefen.js`: „Vivodepots eigene Wortwahl" — ein Code-Kommentar in
+- `textsatz-en-begriffe-pruefen` (intern): „Vivodepots eigene Wortwahl" — ein Code-Kommentar in
   einem EN-Terminologie-Prüfskript, läuft nie in der ausgelieferten App.
 - `tools/wahrhaftigkeit-grundlinie.json`: „Vivodepots Aufzeichnung, wann diese Zeile zuletzt …" —
   ein `quelle`-Feld in der internen Wahrhaftigkeits-Prüfbasis (`tools/wahrhaftigkeit-fristen.js`),

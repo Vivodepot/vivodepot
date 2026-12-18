@@ -55,7 +55,7 @@ async function antwort(V, optionen) {
   return JSON.parse(JSON.stringify(ds));
 }
 function geschlechtElement(xml) {
-  const m = /<xps:geschlecht\s+listVersionID="([^"]*)"><code xmlns="">([^<]*)<\/code><\/xps:geschlecht>/.exec(xml || '');
+  const m = /<geschlecht\s+listVersionID="([^"]*)"><code xmlns="">([^<]*)<\/code><\/geschlecht>/.exec(xml || '');
   return m ? { version: m[1], code: m[2] } : null;
 }
 

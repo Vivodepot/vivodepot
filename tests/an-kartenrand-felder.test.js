@@ -6,13 +6,13 @@
      Dummys zeichnet Fläche und Rand wieder, den Abstand nicht.
    - Das mehrzeilige Feld trug keinen Innenabstand, das einzeilige daneben schon (.feld-zeile input, .feld-zeile select).
    - Das Kästchen eines Felds stand im Systemblau, weil kein accent-color für Kästchen allgemein galt.
-   - Der Schalter „auch im Druck“ an einem Blatt (Anlass „Vor einem Arzttermin“) stand bei gezogenen Bereichszeilen als Zeile unter der
-     Beschriftung und beim eigenen Feld in der Beschriftung, die er umbrach. Er steht jetzt für beide als ruhige Zeile unter der Feldzeile,
-     in der Spalte des Werts (ein Render-Helfer, eine Stilregel).
+   - Ein Schalter „auch im Druck“ an einem Blatt gibt es nicht mehr (Rückmeldung zum Blatt 17.12.2026: „hunderte von Kästchen“); was
+     mitgeht, entscheidet die Regel der Herausgabe (eigene Probe zur Druckfreigabe am Blatt). Geprüft wird hier, dass keine Stilregel
+     und kein Render-Helfer für ihn zurückkommt.
    Gelesen werden die Quelle (tools/erscheinung/stil/grundlage.css), die drei gebauten Erscheinungsbild-Module und die Render-Stellen
    in vivodepot.html.
    Rot-Beweis: gegen die Quelle vor dem Fix schlagen die Fälle zu Kartenrand, mehrzeiligem Feld und Kästchen an; gegen den Kern und die
-   Quelle vor dem Fix schlägt der Fall zum Schalter „auch im Druck“ an (Schalter in der Beschriftung, keine Regel .blatt-druck-zeile). */
+   Quelle vor dem Rückbau schlägt der Fall zum Schalter „auch im Druck“ an (Regel .blatt-druck-zeile, Helfer _blattDruckSchalterHTML). */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -42,10 +42,7 @@ function pruefe(css, wo) {
   const haken = regeln(css, 'input[type="checkbox"], input[type="radio"]');
   assert.ok(haken.some((r) => /accent-color:\s*var\(--salbei-dunkel\)/.test(r)), wo + ': das Kästchen steht ohne Markenfarbe (Systemblau)');
 
-  const druckZeile = regeln(css, '.blatt-druck-zeile');
-  assert.ok(druckZeile.some((r) => /display:\s*grid/.test(r) && /grid-template-columns:\s*200px 1fr/.test(r)), wo + ': die Zeile „auch im Druck“ folgt nicht dem Raster der Feldzeile');
-  const druckSchalter = regeln(css, '.blatt-druck-zeile > .blatt-druck');
-  assert.ok(druckSchalter.some((r) => /grid-column:\s*2/.test(r)), wo + ': der Schalter „auch im Druck“ steht nicht in der Spalte des Werts');
+  assert.ok(!/\.blatt-druck(-zeile|-schalter)?\b/.test(css), wo + ': eine Stilregel für den Schalter „auch im Druck“ ist zurück');
 }
 
 test('[Kartenrand·Felder] die Quelle trägt Kartenabstand, Feldabstand und Häkchenfarbe', () => {
@@ -69,13 +66,9 @@ test('[Kartenrand·Felder] die drei Karten sind Abschnitte ohne Rubrik-Karte, di
   assert.match(kern, /<main class="content" id="content"/, 'der Inhalt trägt .content nicht mehr, die Regel griffe nicht');
 });
 
-test('[Kartenrand·Felder] der Schalter „auch im Druck“ steht als eigene Zeile, nie in der Beschriftung', () => {
+test('[Kartenrand·Felder] am Blatt gibt es keinen Schalter „auch im Druck“: kein Render-Helfer, keine Verdrahtung', () => {
   const kern = lies('vivodepot.html');
-  const marker = kern.match(/function _blattDruckMarkerHTML\([^)]*\) \{([\s\S]*?)\n\}/);
-  assert.ok(marker, 'Render-Helfer des Zeichens „nur am Bildschirm“ nicht gefunden');
-  assert.ok(!marker[1].includes('_blattDruckSchalterHTML'), 'der Schalter steht wieder in der Beschriftung des eigenen Felds');
-  assert.match(kern, /zeile = zeile\.replace\('<\/div>', \(\) => _blattDruckMarkerHTML\(\)\) \+ _blattDruckZeileHTML\(eigeneAdr\);/,
-    'das eigene Feld trägt den Schalter nicht als Zeile darunter');
-  assert.match(kern, /function _blattDruckZeileHTML\(adresse\) \{\n  return '<div class="blatt-druck-zeile">' \+ _blattDruckSchalterHTML\(adresse\) \+ '<\/div>';/,
-    'die Zeile „auch im Druck“ hat ihre Form geändert');
+  for (const spur of ['_blattDruckSchalterHTML', '_blattDruckZeileHTML', '_mitBlattDruck', 'blattDruckFreigabeSetzen', 'data-blatt-druck', 'blatt-druck-zeile']) {
+    assert.ok(!kern.includes(spur), 'der Schalter „auch im Druck“ ist zurück: ' + spur);
+  }
 });

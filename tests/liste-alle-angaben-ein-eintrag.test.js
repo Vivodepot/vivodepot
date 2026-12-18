@@ -9,8 +9,8 @@
 
    Jetzt klappt „Alle Angaben“ im Eintrag selbst auf: ein Eintrag, ein Behälter, jedes Feld genau einmal (Kopf des Eintrags plus Aufklapper),
    kein Dialog und damit kein zweiter Weg, der einen Eintrag anlegen könnte. Gelesen wird beim Verlassen jedes Unterfeld des einen Behälters.
-   Die Probe zu Aufbau, Verdrahtung und „jedes Feld genau einmal“ ist tests/weitere-angaben-aufklapper.test.js; der Ablauf im Browser steht in
-   tests/e2e/liste-hinzufuegen-inline.spec.js („Alle Angaben“ legt genau einen Eintrag an).
+   Die Probe zu Aufbau, Verdrahtung und „jedes Feld genau einmal“ ist weitere-angaben-aufklapper (intern); der Ablauf im Browser steht in
+   liste-hinzufuegen-inline (intern) („Alle Angaben“ legt genau einen Eintrag an).
 
    Wächter gegen die Klasse: die eine Stelle, an der das Verlassen den Eintrag anlegt (_listeInlineUebernehmen), liest ALLE Unterfelder des
    Behälters, und kein Dialog legt beim Öffnen einen Listeneintrag an.
@@ -62,7 +62,7 @@ test('[Alle-Angaben] Rot-Beweis: der frühere Stand (Dialog-Knopf mit Markierung
 /* Klassenprobe (31.10.2026): kein Dialog legt beim Öffnen einen Listeneintrag an, nur beim Speichern. Jede Funktion,
    die einen Dialog öffnet und einen Listeneintrag schreibt, schreibt erst in „onPrimaer“; der einzige Schreibweg aus dem ersten
    Eintrag (_listeInlineUebernehmen) hat genau einen Aufrufer: das Verlassen des Eintrags. Im Browser für jede lange Liste jedes Bereichs:
-   tests/e2e/liste-hinzufuegen-inline.spec.js. */
+   liste-hinzufuegen-inline (intern). */
 test('[Alle-Angaben·Klasse] kein Dialog schreibt einen Listeneintrag vor dem Speichern', () => {
   const kopf = /^(?:async )?function ([A-Za-z_$][\w$]*)\(/gm;
   const starts = [];
@@ -85,7 +85,7 @@ test('[Alle-Angaben·Klasse] kein Dialog schreibt einen Listeneintrag vor dem Sp
   }
   assert.ok(dialoge >= 2, 'Vorbedingung: die Dialoge zum Hinzufügen und Bearbeiten sind gefunden (' + dialoge + ')');
   const aufrufer = KERN.match(/[^\w]_listeInlineUebernehmen\(/g) || [];
-  // D39: die neue Zeile einer gefüllten Liste legt über denselben Weg an, aber nur mit „Speichern“ (tests/liste-neuer-eintrag-zeile.test.js).
+  // D39: die neue Zeile einer gefüllten Liste legt über denselben Weg an, aber nur mit „Speichern“ (liste-neuer-eintrag-zeile (intern)).
   assert.equal(aufrufer.length, 3, 'Deklaration und genau zwei Aufrufer (das Verlassen des ersten Eintrags, „Speichern“ der neuen Zeile)');
 });
 

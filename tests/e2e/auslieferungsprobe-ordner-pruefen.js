@@ -1,5 +1,5 @@
 'use strict';
-/* Reine Prüfungen der Auslieferungsprobe am Abnahme-Ordner (tests/e2e/auslieferungsprobe-ordner.spec.js).
+/* Reine Prüfungen der Auslieferungsprobe am Abnahme-Ordner (auslieferungsprobe-ordner (intern)).
    Ohne Browser, damit jede Prüfung ihren Rot-Beweis im Node-Testweg hat (tests/auslieferungsprobe-ordner-pruefen.test.js).
    Jede Funktion gibt eine Liste von Befunden zurück; leer heißt bestanden. */
 const fs = require('node:fs');

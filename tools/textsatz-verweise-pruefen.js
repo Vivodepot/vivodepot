@@ -46,7 +46,10 @@
    Aufruf: node tools/textsatz-verweise-pruefen.js [--json]
    ════════════════════════════════════════════════════════════════════════════ */
 const path = require('node:path');
-const { ladeDeutsch, ladeEnglisch } = require(path.join(__dirname, 'textsatz-en-begriffe-pruefen.js'));
+// Gelesen werden die Sprachmodule, wie die Anwendung sie lädt (14.12.2026): die Quelldateien des englischen Satzes bleiben im
+// öffentlichen Zuschnitt drinnen, die Module gehen hinaus. Gemessen am 14.12.2026: dieselben Funde wie über die Quelldateien.
+const ladeDeutsch = () => require(path.join(__dirname, 'textsatz-de-modul.json')).texte;
+const ladeEnglisch = () => require(path.join(__dirname, 'textsatz-en-modul.json')).texte;
 
 const ZITAT_REGEX_ASCII = /"([^"]{3,80})"/g;
 // Schliessendes Zeichen ABSICHTLICH auch ASCII " zugelassen (nicht nur “): mindestens eine

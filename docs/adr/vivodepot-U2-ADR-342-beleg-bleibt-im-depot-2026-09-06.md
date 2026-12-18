@@ -157,7 +157,7 @@ Hand — **das ist ausdrücklich der Schritt, der bei der Suite noch aussteht** 
 **Die Probe, die U2-ADR-335 ausdrücklich freigibt, fallen zu dürfen:** *„Dass die Lese-App heute
 zu keinem Modul `geprueft` sagt, ist eine ZWEITE, eigene Probe — mit eigener Lebensdauer. Sie
 darf fallen, wenn der Beleg mitreist, und ihr Fallen ist dann ein Ereignis und kein Rätsel."*
-Übernommen, nicht gelöscht: `tests/c1-logikmodul-pruefstand-lese-app.test.js` führt eine eigene
+Übernommen, nicht gelöscht: `c1-logikmodul-pruefstand-lese-app` (intern) führt eine eigene
 Probe (`[C1·U2-ADR-335 unberührt]`), die zeigt, dass `modulHerkunftStand` an einem logikModul MIT
 gültigem Beleg weiterhin `ungeprueft` sagt — der erste Weg bleibt unberührt, der zweite Weg liegt
 daneben, keiner ersetzt den anderen.

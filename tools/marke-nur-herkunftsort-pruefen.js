@@ -153,6 +153,9 @@ function klassifizieren(eintrag) {
   if (/data-herkunftsort|einstAnbieter\.text|herkunftPoweredBy\.text|herkunftLizenzhinweis\.text/.test(kontext)) {
     return 'Herkunftsort — der eine erlaubte Ort (Einstellungen → Recht).';
   }
+  if (datei === 'tools/marken/vivodepot-marke.json' && /"name": "Vivodepot"/.test(kontext)) {
+    return 'Marken-Modul — Vivodepots eigene Marke als Modul (Name, Domain, Adressen), von jedem Produkt in AB_WERK_BRANDING_PRODUKT gebacken; der eine Ort, an dem die Marke gesetzt wird (13.12.2026, Kern ohne Inhalte).';
+  }
   if (datei === 'vivodepot.html' && /<title>Vivodepot|apple-mobile-web-app-title|application-name/.test(kontext)) {
     return 'Statischer <head>-Tag — von _markeAnzeigeAnwenden() bei jedem Boot überschrieben, bevor die Bürgerin etwas sieht.';
   }

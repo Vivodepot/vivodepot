@@ -1,0 +1,1673 @@
+{
+ "_zweck": "Selbstbewertung nach BSI TR-03161 Teil 2 je Anforderung. Quelle für md und PDF (tools/tr03161-selbstbewertung-ausgeben.mjs). Status nach OSCAL (implementation-status): implemented, partial, planned, alternative, not-applicable.",
+ "titel": "Selbstbewertung nach BSI TR-03161 Teil 2 (Web-Anwendungen)",
+ "stand": "2026-12-16",
+ "veroeffentlicht": "https://github.com/vivodepot/vivodepot/blob/main/docs/security/tr-03161-2-selbstbewertung.md",
+ "katalog": {
+  "name": "BSI TR-03161 Anforderungen an Anwendungen im Gesundheitswesen, Teil 2: Web-Anwendungen",
+  "fassung": "2.0",
+  "datum": "2024-03-25",
+  "quelle": "https://www.bsi.bund.de/dok/TR-03161",
+  "sha256": "b5f8413cb81908af70d0cb4d5e2780a34bcea085f13f0a95bb1da81c4d6d006a"
+ },
+ "einleitung": [
+  "Diese Selbstbewertung ordnet die Anwendung (vivodepot.html), die Lese-App (vivodepot-lesen.html) und die Auslieferung den 107 Anforderungen der Technischen Richtlinie zu. Je Anforderung stehen der Stand, die Umsetzung und, wo vorhanden, die Fundstelle im Repository und die Probe, die sie hält. Was offen ist, steht als teilweise oder geplant.",
+  "Vivodepot verarbeitet Depotdaten nur im Browser der Person; kein Server der Herstellerin sieht Depotdaten im Klartext. Auf Wunsch der Person nimmt die Ablage für Links (share.vivodepot.de, betrieben von der Vivodepot GmbH) einen verschlüsselten Auszug entgegen; der Schlüssel steht im Fragment des Links und erreicht den Server nicht. Ein Konto beim Hersteller gibt es nicht. Anforderungen an Serversitzungen und Zahlungen innerhalb der Anwendung sind darum nicht anwendbar; der Grund steht jeweils dabei. Wo eine Anforderung bewusst anders erfüllt wird, steht „Alternative“ mit Begründung.",
+  "Proben mit dem Zusatz „Auslieferung“ liegen im Repository des Auslieferungssystems. Eine Prüfung durch eine externe Prüfstelle steht noch aus; den Stand nennt docs/pruefebene.md."
+ ],
+ "pruefaspekte": [
+  {
+   "nr": 1,
+   "titel": "Anwendungszweck"
+  },
+  {
+   "nr": 2,
+   "titel": "Architektur"
+  },
+  {
+   "nr": 3,
+   "titel": "Quellcode"
+  },
+  {
+   "nr": 4,
+   "titel": "Drittanbieter-Software"
+  },
+  {
+   "nr": 5,
+   "titel": "Kryptographische Umsetzung"
+  },
+  {
+   "nr": 6,
+   "titel": "Authentisierung und Authentifizierung",
+   "hinweis": "Die Anwendung hat kein Konto beim Hersteller und keine Serversitzung; das Depot öffnet sie auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code."
+  },
+  {
+   "nr": 7,
+   "titel": "Datensicherheit"
+  },
+  {
+   "nr": 8,
+   "titel": "Kostenpflichtige Ressourcen"
+  },
+  {
+   "nr": 9,
+   "titel": "Netzwerkkommunikation"
+  },
+  {
+   "nr": 10,
+   "titel": "Plattformspezifische Interaktionen"
+  },
+  {
+   "nr": 11,
+   "titel": "Resilienz"
+  }
+ ],
+ "anforderungen": [
+  {
+   "id": "O.Purp_1",
+   "pruefaspekt": 1,
+   "gegenstand": "Zwecke und Verarbeitung offenlegen, spätestens bei der ersten Nutzung",
+   "status": "partial",
+   "umsetzung": "Die Datenschutzerklärung ist in den Einstellungen unter „Rechtliches“ verlinkt. Ein eigener Hinweis beim ersten Start ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/datenschutz-link.test.js",
+     "kennung": "Einstellungen → Rechtliches verlinkt die Datenschutzerklärung"
+    }
+   ]
+  },
+  {
+   "id": "O.Purp_2",
+   "pruefaspekt": 1,
+   "gegenstand": "Keine Daten außerhalb des Zwecks erheben",
+   "status": "implemented",
+   "umsetzung": "Die Anwendung erhebt nichts selbst: Angaben trägt die Person ein oder importiert sie. Kein Code sendet Depotdaten über das Netz.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/offline-garantie.mjs",
+     "kennung": "[G11-Netzcode]"
+    }
+   ]
+  },
+  {
+   "id": "O.Purp_3",
+   "pruefaspekt": 1,
+   "gegenstand": "Einwilligung vor jeder Verarbeitung personenbezogener Daten",
+   "status": "alternative",
+   "umsetzung": "Der Hersteller erhebt keine Depotdaten und sieht sie nie im Klartext; die Person verarbeitet ihre eigenen Angaben auf ihrem Gerät. Die Ablage für Links nimmt auf Wunsch einen verschlüsselten Auszug entgegen; vor dem Hochladen steht ein Einwilligungshinweis. Jeder andere Ausgabeweg beginnt erst mit der Wahl der Person (O.Purp_8).",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/share-einwilligung-kern-saetze.test.js",
+     "kennung": "Hinweis über dem Knopf zur Ablage"
+    }
+   ]
+  },
+  {
+   "id": "O.Purp_4",
+   "pruefaspekt": 1,
+   "gegenstand": "Nicht eingewilligte Daten weder erfassen noch nutzen, auch nicht im Hintergrundsystem",
+   "status": "implemented",
+   "umsetzung": "Die Content-Security-Policy schließt jeden Netzpfad für Inhalte (connect-src 'none'). Das Auslieferungssystem sieht keine Depotdaten.",
+   "beleg": [
+    "vivodepot.html",
+    "docs/security/bedrohungsmodell.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/offline-garantie.mjs",
+     "kennung": "[G11-CSP]"
+    }
+   ]
+  },
+  {
+   "id": "O.Purp_5",
+   "pruefaspekt": 1,
+   "gegenstand": "Einwilligung widerrufbar; vorher über Widerruf und Folgen informieren",
+   "status": "partial",
+   "umsetzung": "Eine erteilte Freigabe lässt sich auf drei Wegen widerrufen (Datei, PDF, Link); die Widerrufserklärung geht erst nach der Wahl des Wegs hinaus. Ein Hinweis auf den Widerruf schon vor der Einwilligung ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/widerruf-drei-wege.test.js",
+     "kennung": "vorher geht nichts hinaus"
+    }
+   ]
+  },
+  {
+   "id": "O.Purp_6",
+   "pruefaspekt": 1,
+   "gegenstand": "Verzeichnis der Einwilligungen, für die Person einsehbar",
+   "status": "alternative",
+   "umsetzung": "Abweichung: Ein Verzeichnis beim Hersteller gibt es nicht, weil er keine Einwilligungen empfängt. Nach einer Ausgabe fragt die Anwendung nach, an wen sie ging, und trägt das ins Übergabeprotokoll des Depots ein, wenn die Person die Nachfrage ausfüllt. Das Protokoll liegt bei der Person, nicht beim Hersteller.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/ausgabewege-nachfrage-herausgegeben.test.js",
+     "kennung": "die gemeinsame Stelle fragt nach einer geglückten Ausgabe"
+    }
+   ]
+  },
+  {
+   "id": "O.Purp_7",
+   "pruefaspekt": 1,
+   "gegenstand": "Drittanbieter-Software nur mit für den Zweck nötigen Funktionen",
+   "status": "implemented",
+   "umsetzung": "Eingebettete Bibliotheken stehen mit Hash und Lizenz in der Stückliste. Code kommt nur von der eigenen Herkunft: der Service Worker (sw.js), der die Anwendung und ihre Aktualisierungen holt, und die Vorabkonfiguration (vorabkonfiguration.js).",
+   "beleg": [
+    "vivodepot.sbom.cdx.json"
+   ],
+   "probe": [
+    {
+     "datei": "tests/sbom-pflegen.test.js",
+     "kennung": "die erzeugte SBOM trägt alle sechs Pflichtfelder"
+    }
+   ]
+  },
+  {
+   "id": "O.Purp_8",
+   "pruefaspekt": 1,
+   "gegenstand": "Sensible Daten nur bei Bedarf an Dritte; über Folgen informieren, Einverständnis einholen",
+   "status": "implemented",
+   "umsetzung": "Daten verlassen das Gerät nur über einen Ausgabeweg, den die Person wählt. Sensible Angaben sind nie vorausgewählt; jeder Ausgabeweg ist registriert.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/b16-113-klartext-ausgabepfade.test.js",
+     "kennung": "jeder dateiAusgeben-Aufrufer ist registriert"
+    }
+   ]
+  },
+  {
+   "id": "O.Purp_9",
+   "pruefaspekt": 1,
+   "gegenstand": "Sensible Daten nur anzeigen, wenn der Zweck es verlangt",
+   "status": "implemented",
+   "umsetzung": "Angezeigt wird, was die Person in ihrem Depot öffnet; das ist der Zweck der Anwendung.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Arch_1",
+   "pruefaspekt": 2,
+   "gegenstand": "Sicherheit als fester Teil des Entwicklungs- und Lebenszyklus",
+   "status": "implemented",
+   "umsetzung": "Verfahren und Zuständigkeiten nach IT-Grundschutz++, Bedrohungsmodell mit Proben, Schwachstellen-Meldeweg nach CRA.",
+   "beleg": [
+    "docs/grundschutz/verfahren-und-zustaendigkeiten.md",
+    "docs/security/bedrohungsmodell.md",
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/bedrohungsmodell-verweise.test.js",
+     "kennung": "jede Bedrohung nennt eine Probe"
+    }
+   ]
+  },
+  {
+   "id": "O.Arch_2",
+   "pruefaspekt": 2,
+   "gegenstand": "Datenlebenszyklus sensibler Daten schon im Entwurf",
+   "status": "implemented",
+   "umsetzung": "Erhebung, Speicherung, Weitergabe und Löschung stehen im Bedrohungsmodell; im Browser-Speicher liegt nur der verschlüsselte Umschlag.",
+   "beleg": [
+    "docs/security/bedrohungsmodell.md",
+    "docs/DATA-MODEL.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/d43-etappe1-idb-persistenz.test.js",
+     "kennung": "[D43-E1] gespeicherter cipherBlob ist ein gültiger Umschlag"
+    }
+   ]
+  },
+  {
+   "id": "O.Arch_3",
+   "pruefaspekt": 2,
+   "gegenstand": "Richtlinie für den Lebenszyklus kryptographischer Schlüssel",
+   "status": "implemented",
+   "umsetzung": "Krypto-Parameter, Zufallsquelle (crypto.getRandomValues), Schlüsseltrennung und Rotation sind beschrieben.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/passwort-wechsel.test.js",
+     "kennung": "Beide Salts der neuen Datei unterscheiden sich von den alten"
+    }
+   ]
+  },
+  {
+   "id": "O.Arch_4",
+   "pruefaspekt": 2,
+   "gegenstand": "Gesicherte und im Browser persistierte sensible Daten verschlüsselt",
+   "status": "implemented",
+   "umsetzung": "IndexedDB und Depotdatei tragen die Inhalte nur mit AES-256-GCM verschlüsselt; unverschlüsselt im Umschlag stehen nur die in SECURITY.md §6.6 genannten Angaben (u. a. Verfahren und Salze, Kennung des Depots, Adressen und Längen der Einheiten, die Fächer-Tabelle mit gewickelten Schlüsseln, Salz und Initialisierungsvektor der Wiederherstellung, die Stand-Marke und ein selbst geschriebener Ortshinweis). Einen Klartext-Cache gibt es nicht.",
+   "beleg": [
+    "vivodepot.html",
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/d43-etappe1-idb-persistenz.test.js",
+     "kennung": "[D43-E1] gespeicherter cipherBlob ist ein gültiger Umschlag"
+    },
+    {
+     "datei": "tests/d43-etappe1-idb-persistenz.test.js",
+     "kennung": "liegt NEBEN dem Chiffrat, NIE im Umschlag"
+    }
+   ]
+  },
+  {
+   "id": "O.Arch_5",
+   "pruefaspekt": 2,
+   "gegenstand": "Drittanbieter-Software nur, wenn sicher nutzbar; Nutzer informieren",
+   "status": "implemented",
+   "umsetzung": "Jede eingebettete Bibliothek steht in der Stückliste und wird auf bekannte Schwachstellen abgefragt.",
+   "beleg": [
+    "vivodepot.sbom.cdx.json",
+    ".github/workflows/osv-scan.yml"
+   ],
+   "probe": [
+    {
+     "datei": "tests/osv-scan-auswahl.test.js",
+     "kennung": "jeder Eintrag der Stückliste ist abgefragt oder benannt ausgenommen"
+    }
+   ]
+  },
+  {
+   "id": "O.Arch_6",
+   "pruefaspekt": 2,
+   "gegenstand": "Minimalistische Architektur, Logik serverseitig, keine komplexen aktiven Inhalte",
+   "status": "partial",
+   "umsetzung": "Keine Plug-ins, Applets oder Fremdinhalte. Die Verarbeitung liegt bewusst im Browser, damit kein Server Depotdaten sieht.",
+   "beleg": [
+    "docs/security/bedrohungsmodell.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/offline-garantie.mjs",
+     "kennung": "[G11-CSP]"
+    }
+   ]
+  },
+  {
+   "id": "O.Arch_7",
+   "pruefaspekt": 2,
+   "gegenstand": "Barrierearmer, verschlüsselter Meldeweg für Sicherheitsprobleme",
+   "status": "implemented",
+   "umsetzung": "Meldestelle mit OpenPGP-Schlüssel, Antwortfristen und koordinierter Offenlegung.",
+   "beleg": [
+    "SECURITY.md",
+    "docs/security/pgp-pubkey.asc"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Arch_8",
+   "pruefaspekt": 2,
+   "gegenstand": "Beim Start die Aktualität des Browsers prüfen",
+   "status": "planned",
+   "umsetzung": "Eine Prüfung der Browserfunktionen und der Aktualität des Browsers beim Start ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Arch_9",
+   "pruefaspekt": 2,
+   "gegenstand": "Sicherheits-Header nach Stand der Technik (HSTS, CSP u. a.)",
+   "status": "partial",
+   "umsetzung": "Die Anwendung trägt eine Content-Security-Policy mit Trusted Types; die Auslieferung setzt nosniff, Referrer-Policy, Rahmenschutz und HSTS. Die HSTS-Dauer wird je Host stufenweise angehoben; die Endstufe ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/d43-etappe6-csp.test.js",
+     "kennung": "Kern trägt eine Content-Security-Policy"
+    },
+    {
+     "datei": "tests/https-durchsetzung.test.js",
+     "kennung": "[HTTPS·Worker] https:// auf einem eigenen Host trägt HSTS",
+     "repo": "vivodepot-download-gateway"
+    },
+    {
+     "datei": "tests/app-hosts.test.js",
+     "kennung": "[App-Hosts·Kopf] jede Antwort auf den App-Hosts trägt nosniff und no-referrer",
+     "repo": "vivodepot-download-gateway"
+    }
+   ]
+  },
+  {
+   "id": "O.Source_1",
+   "pruefaspekt": 3,
+   "gegenstand": "Alle Eingaben vor der Verarbeitung prüfen",
+   "status": "implemented",
+   "umsetzung": "Importierte Dateien werden vor dem Öffnen auf Umschlag und Format geprüft; Werte aus Dateien gelten als fremd.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/d34-fehlermeldung.test.js",
+     "kennung": "istGueltigerUmschlag"
+    }
+   ]
+  },
+  {
+   "id": "O.Source_2",
+   "pruefaspekt": 3,
+   "gegenstand": "Ein- und ausgehende Daten maskieren oder ablehnen",
+   "status": "implemented",
+   "umsetzung": "Text und Attribute werden maskiert; jede HTML-Senke steht mit Grund in einer Grundlinie, eine neue ist rot.",
+   "beleg": [
+    "vivodepot.html",
+    "tools/html-senken-grundlinie.json"
+   ],
+   "probe": [
+    {
+     "datei": "tests/fremdtext-senken.test.js",
+     "kennung": "nirgends roh"
+    },
+    {
+     "datei": "tests/html-senken-grundlinie.test.js",
+     "kennung": "[HTML-Senken]"
+    }
+   ]
+  },
+  {
+   "id": "O.Source_3",
+   "pruefaspekt": 3,
+   "gegenstand": "Keine sensiblen Daten in Fehlermeldungen und Protokollen",
+   "status": "partial",
+   "umsetzung": "Die Anwendung schreibt kein Protokoll an einen Server. Eine Probe gegen Depotdaten in Konsolenausgaben ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Source_4",
+   "pruefaspekt": 3,
+   "gegenstand": "Ausnahmen abfangen; keine technischen Fehlerbeschreibungen anzeigen",
+   "status": "partial",
+   "umsetzung": "Fehler beim Öffnen und Importieren erscheinen als eigene Meldung ohne technische Einzelheiten. Ein durchgehender Handler für alle Ausnahmen ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/eingang-fehler-sichtbar.test.js",
+     "kennung": "Text der Meldung behauptet keine erfundene Ursache"
+    }
+   ]
+  },
+  {
+   "id": "O.Source_5",
+   "pruefaspekt": 3,
+   "gegenstand": "Bei Ausnahmen Zugriff auf sensible Daten abbrechen und Speicher löschen",
+   "status": "partial",
+   "umsetzung": "Passwortwechsel, Zurücksetzen und Hintergrund-Räumung nullen das Schlüsselmaterial. Für alle übrigen Ausnahmen ist das geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/passwort-wechsel.test.js",
+     "kennung": "Master-Bits beider Ableitungen im Wechsel-Pfad sind genullt"
+    },
+    {
+     "datei": "tests/wiedereintritt-nach-wipe.test.js",
+     "kennung": "NICHTS vom Passwort Abgeleitetes überlebt den Wipe"
+    }
+   ]
+  },
+  {
+   "id": "O.Source_6",
+   "pruefaspekt": 3,
+   "gegenstand": "Entwicklungshilfen in der Produktivfassung entfernt",
+   "status": "implemented",
+   "umsetzung": "Testabsenkungen gelten nur in der Testumgebung; Prüfschlüssel liegen nur unter tests/.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/antwort-v1-pruefschluessel-nur-test.test.js",
+     "kennung": "x, y und d stehen in keiner versionierten Datei außerhalb von tests/"
+    }
+   ]
+  },
+  {
+   "id": "O.Source_7",
+   "pruefaspekt": 3,
+   "gegenstand": "Obfuskation und Bundler vor der Bereitstellung",
+   "status": "alternative",
+   "umsetzung": "Abweichung: Der ausgelieferte Code bleibt lesbar und ist per veröffentlichter SHA-256-Prüfsumme gegen den Quellstand prüfbar.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/build-dateipruefsumme.test.js",
+     "kennung": "[Dateiprüfsumme]"
+    }
+   ]
+  },
+  {
+   "id": "O.Source_8",
+   "pruefaspekt": 3,
+   "gegenstand": "Statische Codeanalyse in der Entwicklung",
+   "status": "implemented",
+   "umsetzung": "CodeQL-Workflow und eigene Wächter für HTML-Senken, Textknoten, Attribute und Verweisziele.",
+   "beleg": [
+    ".github/workflows/codeql.yml",
+    "docs/security/bedrohungsmodell.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/textknoten-verkettung-waechter.test.js",
+     "kennung": "[Textknoten·Rot-Beweis]"
+    }
+   ]
+  },
+  {
+   "id": "O.Source_9",
+   "pruefaspekt": 3,
+   "gegenstand": "URL-Weiterleitungen kontrolliert",
+   "status": "implemented",
+   "umsetzung": "Jedes Link- und Navigationsziel braucht eine Schemaprüfung und steht mit Grund in einer Grundlinie.",
+   "beleg": [
+    "tools/verweisziel-senken-grundlinie.json"
+   ],
+   "probe": [
+    {
+     "datei": "tests/verweisziel-senken-waechter.test.js",
+     "kennung": "[Verweisziel·Rot-Beweis]"
+    }
+   ]
+  },
+  {
+   "id": "O.Source_10",
+   "pruefaspekt": 3,
+   "gegenstand": "Fremde Funktionalität darf nicht eingeschleust und ausgeführt werden",
+   "status": "implemented",
+   "umsetzung": "Inline-Skript nur über den Hash jedes Blocks, Trusted Types, signierte Vorlagen; Module aus Dateien wirken erst nach Wahl der Person.",
+   "beleg": [
+    "vivodepot.html",
+    "docs/security/bedrohungsmodell.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/inline-csp-ohne-unsafe-inline.test.js",
+     "kennung": "script-src ohne unsafe-inline, jeder Inline-Block mit genau seinem Hash"
+    },
+    {
+     "datei": "tests/wahl-sub-depot-betreten.test.js",
+     "kennung": "[Wahl·Sub-Depot]"
+    }
+   ]
+  },
+  {
+   "id": "O.Source_11",
+   "pruefaspekt": 3,
+   "gegenstand": "Keine sensiblen Daten in der URL",
+   "status": "partial",
+   "umsetzung": "Die Anwendung stellt keine Anfragen mit Depotdaten. Ein Link nach SMART Health Links trägt seinen Schlüssel im Fragment, das der Browser nicht an den Server sendet. Eine durchgehende Probe ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/shl-link-abholseite.test.js",
+     "kennung": "[Link·Präfix·Schlüssel] der Schlüssel steht nur nach dem #"
+    },
+    {
+     "datei": "tests/shl-ablage-url-pruefen.test.js",
+     "kennung": "jede böse Form fällt mit ihrem Grund"
+    }
+   ]
+  },
+  {
+   "id": "O.TrdP_1",
+   "pruefaspekt": 4,
+   "gegenstand": "Zentrale, vollständige Liste der Abhängigkeiten",
+   "status": "implemented",
+   "umsetzung": "CycloneDX-Stückliste, aus den eingebetteten Bibliotheken gepflegt und auf Abweichung geprüft.",
+   "beleg": [
+    "vivodepot.sbom.cdx.json",
+    "tools/sbom-pflegen.js"
+   ],
+   "probe": [
+    {
+     "datei": "tests/sbom-pflegen.test.js",
+     "kennung": "die erzeugte SBOM trägt alle sechs Pflichtfelder"
+    }
+   ]
+  },
+  {
+   "id": "O.TrdP_2",
+   "pruefaspekt": 4,
+   "gegenstand": "Neueste oder vorhergehende Version verwenden",
+   "status": "partial",
+   "umsetzung": "Versionen stehen in der Stückliste; eine Probe auf den Abstand zur neuesten Version ist geplant.",
+   "beleg": [
+    "vivodepot.sbom.cdx.json"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.TrdP_3",
+   "pruefaspekt": 4,
+   "gegenstand": "Regelmäßige Prüfung auf Schwachstellen",
+   "status": "implemented",
+   "umsetzung": "Ein OSV-Lauf fragt jeden Eintrag der Stückliste ab oder nimmt ihn benannt aus.",
+   "beleg": [
+    ".github/workflows/osv-scan.yml"
+   ],
+   "probe": [
+    {
+     "datei": "tests/osv-scan-auswahl.test.js",
+     "kennung": "jeder Eintrag der Stückliste ist abgefragt oder benannt ausgenommen"
+    }
+   ]
+  },
+  {
+   "id": "O.TrdP_4",
+   "pruefaspekt": 4,
+   "gegenstand": "Sicherheitsupdates zeitnah; Konzept nach Kritikalität",
+   "status": "implemented",
+   "umsetzung": "Priorisierung und Register der Schwachstellen nach CRA; Auslieferung als neue Fassung.",
+   "beleg": [
+    "docs/cra/schwachstellen-priorisierung.md"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.TrdP_5",
+   "pruefaspekt": 4,
+   "gegenstand": "Quelle vor der Verwendung auf Vertrauenswürdigkeit prüfen",
+   "status": "implemented",
+   "umsetzung": "Eingebettet wird nur, was dem Integritätswert der Primärquelle gleicht; Workflow-Actions sind auf Commit gepinnt.",
+   "beleg": [
+    "tools/pdfjs-einbetten.js"
+   ],
+   "probe": [
+    {
+     "datei": "tests/pdf-anzeige-richtlinie.test.js",
+     "kennung": "der Block der PDF-Anzeige ist da und genau über seinen sha256 erlaubt"
+    }
+   ]
+  },
+  {
+   "id": "O.TrdP_6",
+   "pruefaspekt": 4,
+   "gegenstand": "Sensible Daten nicht an Drittanbieter-Software weitergeben",
+   "status": "implemented",
+   "umsetzung": "Bibliotheken laufen eingebettet im selben Dokument ohne Netzpfad; nichts geht an einen Dienst Dritter.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/offline-garantie.mjs",
+     "kennung": "[B] NULL externe HTTP/S-Requests über den GESAMTEN Ablauf"
+    }
+   ]
+  },
+  {
+   "id": "O.TrdP_7",
+   "pruefaspekt": 4,
+   "gegenstand": "Über Drittanbieter-Software eingehende Daten validieren",
+   "status": "partial",
+   "umsetzung": "Texte aus eingebetteten Bibliotheken laufen durch dieselben Maskierungen wie Werte aus Dateien. Eine Probe je Bibliothek ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/fremdtext-senken.test.js",
+     "kennung": "nirgends roh"
+    }
+   ]
+  },
+  {
+   "id": "O.TrdP_8",
+   "pruefaspekt": 4,
+   "gegenstand": "Keine nicht mehr gewartete Drittanbieter-Software",
+   "status": "partial",
+   "umsetzung": "Die Stückliste nennt Herkunft und Version; eine Prüfung auf den Wartungsstand ist geplant.",
+   "beleg": [
+    "vivodepot.sbom.cdx.json"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Cryp_1",
+   "pruefaspekt": 5,
+   "gegenstand": "Keine fest einprogrammierten geheimen oder privaten Schlüssel",
+   "status": "partial",
+   "umsetzung": "Einen Schlüssel, der Depots öffnet, gibt es weder im Code noch beim Hersteller; eingebettet sind öffentliche Prüfschlüssel (SECURITY.md §1). Der Depotschlüssel entsteht aus dem Passwort oder dem Wiederherstellungs-Code, weitere Schlüssel zur Laufzeit per crypto.getRandomValues. Ob sonst kein geheimer Schlüssel fest im Code steht, ist nicht gesondert geprüft.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/kein-master-key.mjs",
+     "kennung": "[G12-Einziger-Setzer]"
+    },
+    {
+     "datei": "tests/konformitaet/kein-master-key.mjs",
+     "kennung": "[G13-Bekannte-Wege]"
+    }
+   ]
+  },
+  {
+   "id": "O.Cryp_2",
+   "pruefaspekt": 5,
+   "gegenstand": "Bewährte Implementierungen kryptographischer Primitive",
+   "status": "implemented",
+   "umsetzung": "Die Web Crypto API des Browsers; dazu zwei in der Stückliste geführte Bibliotheken: noble-ed25519 (öffentlicher Ed25519-Schlüssel aus dem Seed) und noble-post-quantum (nur Prüfung von ML-DSA-65-Signaturen).",
+   "beleg": [
+    "SECURITY.md",
+    "vivodepot.sbom.cdx.json"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/krypto-vektoren.mjs",
+     "kennung": "5.2-A-10"
+    }
+   ]
+  },
+  {
+   "id": "O.Cryp_3",
+   "pruefaspekt": 5,
+   "gegenstand": "Primitive passend und nach Stand der Technik (TR-02102-1)",
+   "status": "implemented",
+   "umsetzung": "PBKDF2-SHA-256, HKDF-SHA-256, AES-256-GCM mit 96-Bit-IV.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/format-spezifikation-kern.test.js",
+     "kennung": "[Format·Parameter] die Krypto-Parameter des Programms sind die des Kerns"
+    }
+   ]
+  },
+  {
+   "id": "O.Cryp_4",
+   "pruefaspekt": 5,
+   "gegenstand": "Jeder Schlüssel für genau einen Zweck",
+   "status": "implemented",
+   "umsetzung": "Verschlüsselung, Adress-HMAC und Signatur leiten ihre Schlüssel per HKDF mit je eigener Info-Kennung ab. Der Schlüssel der Fach-Tür nutzt dieselbe Info-Kennung wie der Depot-Schlüssel; getrennt ist er durch eigenes Eingangsmaterial (Passwort der Empfängerin mit eigenem PBKDF2-Salt) und, für Fächer, die ab Fassung v1.0.1053 eingerichtet wurden, ein eigenes HKDF-Salt; ältere Fächer tragen das Depot-Salt vom Einrichten und sind allein über das Eingangsmaterial getrennt.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/hkdf-domaenen-verschluesselung-signatur.test.js",
+     "kennung": "drei verschiedene Info-Bytes"
+    }
+   ]
+  },
+  {
+   "id": "O.Cryp_5",
+   "pruefaspekt": 5,
+   "gegenstand": "Schlüsselstärke nach Stand der Technik (TR-02102-1)",
+   "status": "implemented",
+   "umsetzung": "256-Bit-Schlüssel für AES-GCM; 600 000 PBKDF2-Iterationen; Schlüssel nicht exportierbar.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/format-spezifikation-kern.test.js",
+     "kennung": "[Format·Parameter] die Krypto-Parameter des Programms sind die des Kerns"
+    },
+    {
+     "datei": "tests/wiederherstellungs-code.test.js",
+     "kennung": "ausgepackt wird ein HKDF-Schlüssel, nicht exportierbar"
+    }
+   ]
+  },
+  {
+   "id": "O.Auth_1",
+   "pruefaspekt": 6,
+   "gegenstand": "Konzept für Authentisierung, Autorisierung und Sitzungsende dokumentiert",
+   "status": "implemented",
+   "umsetzung": "Passwort und abwählbarer Wiederherstellungs-Code öffnen das Depot; es gibt eine Rolle, die Halterin, dazu Fach-Zugänge für Empfängerkreise (O.Auth_2); die Sitzung endet mit dem Schließen oder der Hintergrund-Räumung.",
+   "beleg": [
+    "docs/adr/vivodepot-U2-ADR-430-wiederherstellungs-huelle-abwaehlbar-2026-09-21.md",
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/wiederherstellungs-code.test.js",
+     "kennung": "ein falsch abgeschriebenes Zeichen wird erkannt"
+    }
+   ]
+  },
+  {
+   "id": "O.Auth_2",
+   "pruefaspekt": 6,
+   "gegenstand": "Authentisierung und Autorisierung getrennt; Autorisierung je Zugriff bei mehreren Rollen",
+   "status": "alternative",
+   "umsetzung": "Die Anwendung hat kein Konto beim Hersteller und keine Serversitzung; das Depot öffnet sie auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code. Weitere Zugänge (Fächer für einen Empfängerkreis) öffnen mit eigenem Passwort nur die Einheiten, deren Schlüssel ihr Fach trägt; die Autorisierung liegt in der Schlüsseltrennung.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/fach-ganze-einheiten.test.js",
+     "kennung": "[Fach·Oberste-Einheit·Klasse] jede nicht leere oberste Angabe im Fach steht gleich im Zuschnitt"
+    }
+   ]
+  },
+  {
+   "id": "O.Auth_3",
+   "pruefaspekt": 6,
+   "gegenstand": "Zwei-Faktor-Authentifizierung",
+   "status": "alternative",
+   "umsetzung": "Kein zweiter Faktor: Das verschlüsselte Depot lässt sich kopieren und ist darum kein eigener Faktor, und kein Server öffnet das Depot. Gegen Durchprobieren stehen die Kosten der Schlüsselableitung (O.Auth_7).",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Auth_4",
+   "pruefaspekt": 6,
+   "gegenstand": "Optionale Authentisierung auf niedrigerem Vertrauensniveau nach § 139e Abs. 10 SGB V",
+   "status": "not-applicable",
+   "umsetzung": "Wird nicht angeboten.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Auth_5",
+   "pruefaspekt": 6,
+   "gegenstand": "Kontext (Gerät, IP, Zeit) in die Bewertung einbeziehen",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat kein Konto beim Hersteller und keine Serversitzung; das Depot öffnet sie auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Auth_6",
+   "pruefaspekt": 6,
+   "gegenstand": "Über ungewöhnliche Anmeldungen informieren",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat kein Konto beim Hersteller und keine Serversitzung; das Depot öffnet sie auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Auth_7",
+   "pruefaspekt": 6,
+   "gegenstand": "Ausprobieren von Anmeldedaten erschweren",
+   "status": "implemented",
+   "umsetzung": "Gegen Durchprobieren stehen die Kosten der Schlüsselableitung (PBKDF2-SHA-256, 600 000 Iterationen) und die Mindestlänge von zwölf Zeichen.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/format-spezifikation-kern.test.js",
+     "kennung": "[Format·Parameter] die Krypto-Parameter des Programms sind die des Kerns"
+    },
+    {
+     "datei": "tests/passwort-min12.test.js",
+     "kennung": "11 Zeichen abgewiesen, 12 angenommen"
+    }
+   ]
+  },
+  {
+   "id": "O.Auth_8",
+   "pruefaspekt": 6,
+   "gegenstand": "Nach Hintergrundbetrieb und Frist erneut authentisieren",
+   "status": "partial",
+   "umsetzung": "Nach 30 Minuten im Hintergrund räumt die Anwendung Speicher und Ansicht; danach braucht es das Passwort. Sind ungesicherte Änderungen offen, wird nicht geräumt.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/e2e/hintergrund-wipe-bildschirm.spec.js",
+     "kennung": "[U2-ADR-184] nach dem Hintergrund-Wipe steht nirgends im Dokument mehr ein personenbezogener Wert"
+    }
+   ]
+  },
+  {
+   "id": "O.Auth_9",
+   "pruefaspekt": 6,
+   "gegenstand": "Nach Leerlauf erneut authentisieren",
+   "status": "partial",
+   "umsetzung": "Im Hintergrund gilt die Frist aus O.Auth_8. Eine Frist für Leerlauf im Vordergrund ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/e2e/hintergrund-wipe-bildschirm.spec.js",
+     "kennung": "[U2-ADR-184] nach dem Hintergrund-Wipe steht nirgends im Dokument mehr ein personenbezogener Wert"
+    }
+   ]
+  },
+  {
+   "id": "O.Auth_10",
+   "pruefaspekt": 6,
+   "gegenstand": "Nach aktiver Nutzungsdauer Serversitzung erneuern",
+   "status": "not-applicable",
+   "umsetzung": "Es gibt keine Serversitzung.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Auth_11",
+   "pruefaspekt": 6,
+   "gegenstand": "Authentisierungsdaten nur nach erneuter Authentifizierung ändern",
+   "status": "implemented",
+   "umsetzung": "Der Passwortwechsel prüft zuerst das bisherige Passwort; ist es falsch, ändert sich nichts.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/passwort-wechsel.test.js",
+     "kennung": "Falsches aktuelles Passwort: Abbruch, keine Datei, Session unverändert"
+    }
+   ]
+  },
+  {
+   "id": "O.Auth_12",
+   "pruefaspekt": 6,
+   "gegenstand": "Authentifizierung zum Hintergrundsystem nach Stand der Technik",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung verbindet sich mit keinem Hintergrundsystem (connect-src 'none').",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/offline-garantie.mjs",
+     "kennung": "[G11-CSP]"
+    }
+   ]
+  },
+  {
+   "id": "O.Auth_13",
+   "pruefaspekt": 6,
+   "gegenstand": "Session-Kennungen und Tokens als sensible Daten schützen",
+   "status": "implemented",
+   "umsetzung": "Die Anwendung führt keine Session-Kennungen; ihre Schlüssel sind im Browser nicht exportierbar. Die Auslieferung nutzt für gekaufte Fassungen ein Geheimnis im Cookie __Host-vd_kauf (Secure, HttpOnly, nur für die Sitzung) und signierte Download-Token mit Verfall.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/wiederherstellungs-code.test.js",
+     "kennung": "ausgepackt wird ein HKDF-Schlüssel, nicht exportierbar"
+    },
+    {
+     "datei": "tests/kauf-host.test.js",
+     "kennung": "[Kauf-Host·Cookie] der Pro-Host setzt __Host-vd_kauf",
+     "repo": "vivodepot-download-gateway"
+    }
+   ]
+  },
+  {
+   "id": "O.Auth_14",
+   "pruefaspekt": 6,
+   "gegenstand": "Ausgestellte Session-Kennungen invalidieren können",
+   "status": "partial",
+   "umsetzung": "Der Zugangs-Cookie der Auslieferung gilt nur für die Browsersitzung, Download-Token verfallen. Ein eigener Schritt zum Ungültigmachen ist geplant.",
+   "beleg": [],
+   "probe": [
+    {
+     "datei": "tests/kauf-host.test.js",
+     "kennung": "[Kauf-Host·Sitzung] jedes Set-Cookie des Pro-Hosts ist ein Sitzungs-Cookie",
+     "repo": "vivodepot-download-gateway"
+    },
+    {
+     "datei": "tests/dl-route-dynamischer-bau.test.js",
+     "kennung": "[dl·Verfall·Rot-Beweis]",
+     "repo": "vivodepot-download-gateway"
+    }
+   ]
+  },
+  {
+   "id": "O.Auth_15",
+   "pruefaspekt": 6,
+   "gegenstand": "Hintergrundsystem beim Sitzungsende informieren",
+   "status": "not-applicable",
+   "umsetzung": "Es gibt kein Hintergrundsystem für Sitzungen.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Auth_16",
+   "pruefaspekt": 6,
+   "gegenstand": "Bei Änderung der Zugangsdaten über hinterlegte Kontaktdaten informieren",
+   "status": "not-applicable",
+   "umsetzung": "Beim Hersteller sind weder Konto noch Kontaktdaten hinterlegt.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Auth_17",
+   "pruefaspekt": 6,
+   "gegenstand": "Auf das Restrisiko gespeicherter Anmeldedaten im Browser hinweisen",
+   "status": "planned",
+   "umsetzung": "Ein Hinweis zu Passwörtern, die Browser oder Passwortverwaltung speichern, ist geplant.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Pass_1",
+   "pruefaspekt": 6,
+   "gegenstand": "Starke Passwortrichtlinie nach gängiger Praxis",
+   "status": "implemented",
+   "umsetzung": "Mindestens zwölf Zeichen; angeboten wird ein Vorschlag aus sechs Wörtern.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/passwort-min12.test.js",
+     "kennung": "11 Zeichen abgewiesen, 12 angenommen"
+    },
+    {
+     "datei": "tests/anlegen-passwort-festlegen.test.js",
+     "kennung": "[Festlegen·Regeln]"
+    }
+   ]
+  },
+  {
+   "id": "O.Pass_2",
+   "pruefaspekt": 6,
+   "gegenstand": "Passwortstärke anzeigen, Stärke nicht speichern",
+   "status": "implemented",
+   "umsetzung": "Beim Tippen steht die Stärke; gespeichert wird sie nicht.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/sicherheit-block-b.test.js",
+     "kennung": "B-Negativ-1"
+    },
+    {
+     "datei": "tests/anlegen-passwort-festlegen.test.js",
+     "kennung": "[Festlegen·Kein Tipp]"
+    }
+   ]
+  },
+  {
+   "id": "O.Pass_3",
+   "pruefaspekt": 6,
+   "gegenstand": "Passwort ändern können",
+   "status": "implemented",
+   "umsetzung": "Der Wechsel erzeugt neue Salze und schließt den Wiederherstellungs-Code neu ein.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/passwort-wechsel.test.js",
+     "kennung": "Roundtrip: die neue Datei öffnet mit dem neuen Passwort"
+    }
+   ]
+  },
+  {
+   "id": "O.Pass_4",
+   "pruefaspekt": 6,
+   "gegenstand": "Ändern und Zurücksetzen von Passwörtern protokollieren",
+   "status": "planned",
+   "umsetzung": "Ein Eintrag im Depot bei jedem Passwortwechsel ist geplant.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Pass_5",
+   "pruefaspekt": 6,
+   "gegenstand": "Gespeicherte Passwörter mit aktueller Hash-Funktion und Salt",
+   "status": "implemented",
+   "umsetzung": "Das Passwort wird nie gespeichert; aus ihm entsteht mit Salt per PBKDF2-SHA-256 der Schlüssel.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/format-spezifikation-kern.test.js",
+     "kennung": "[Format·Parameter] die Krypto-Parameter des Programms sind die des Kerns"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_1",
+   "pruefaspekt": 7,
+   "gegenstand": "Werkseinstellung mit maximaler Sicherheit",
+   "status": "implemented",
+   "umsetzung": "Verschlüsselung ist immer an; sensible Angaben sind bei keiner Ausgabe vorausgewählt.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/d43-etappe1-idb-persistenz.test.js",
+     "kennung": "[D43-E1] gespeicherter cipherBlob ist ein gültiger Umschlag"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_2",
+   "pruefaspekt": 7,
+   "gegenstand": "Hinweis bei unverschlüsseltem Export",
+   "status": "partial",
+   "umsetzung": "Vor dem Speichern eines unverschlüsselten Exports steht „nicht verschlüsselt“; gespeichert wird erst nach Bestätigung. Bisher an einem Ausgabeweg verbunden, für alle geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/kbv-pka-vollmacht.test.js",
+     "kennung": "vor dem Speichern steht „nicht verschlüsselt“"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_3",
+   "pruefaspekt": 7,
+   "gegenstand": "Zugriff auf sensible Daten Dritten nicht bereitstellen",
+   "status": "implemented",
+   "umsetzung": "Die Anwendung bietet keine Schnittstelle nach außen und hat keinen Netzpfad für Inhalte.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/offline-garantie.mjs",
+     "kennung": "[G11-CSP]"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_4",
+   "pruefaspekt": 7,
+   "gegenstand": "Sensible Daten nicht länger halten als nötig",
+   "status": "implemented",
+   "umsetzung": "Das Depot ist der Speicher der Person; Klartext wird beim Schließen und nach der Hintergrundfrist geräumt.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/schliessen-raeumt-klartext.test.js",
+     "kennung": "enthält #content keinen Klartext"
+    },
+    {
+     "datei": "tests/wiedereintritt-nach-wipe.test.js",
+     "kennung": "NICHTS vom Passwort Abgeleitetes überlebt den Wipe"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_5",
+   "pruefaspekt": 7,
+   "gegenstand": "Datensparsamkeit und Zweckbindung",
+   "status": "implemented",
+   "umsetzung": "Die Anwendung sendet keine Telemetrie und stellt keine Anfrage an fremde Adressen. Die Auslieferung zählt Downloads und bildet für Downloads von Vivodepot Privat je Tag einen Prüfwert aus IP-Adresse und Browser-Kennzeichner; er verfällt 25 Stunden nach Beginn des Tages (UTC); Widerspruch unter /geraetezaehlung sowie per GPC und DNT.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/offline-garantie.mjs",
+     "kennung": "[B] NULL externe HTTP/S-Requests über den GESAMTEN Ablauf"
+    },
+    {
+     "datei": "tests/geraetezaehlung.test.js",
+     "kennung": "[Geräte·Löschung] Schlüssel und Prüfwert eines Tages laufen zum selben festen Zeitpunkt ab, 25 Stunden nach Tagesbeginn",
+     "repo": "vivodepot-download-gateway"
+    },
+    {
+     "datei": "tests/geraetezaehlung.test.js",
+     "kennung": "[Geräte·Wege] nur Downloads von privat-*",
+     "repo": "vivodepot-download-gateway"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_6",
+   "pruefaspekt": 7,
+   "gegenstand": "Speicherung und Verarbeitung im Hintergrundsystem",
+   "status": "alternative",
+   "umsetzung": "Abweichung: Depotdaten bleiben auf dem Gerät der Person, damit kein Server sie sieht.",
+   "beleg": [
+    "docs/security/bedrohungsmodell.md"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Data_7",
+   "pruefaspekt": 7,
+   "gegenstand": "Metadaten von Aufnahmen entfernen (z. B. GPS)",
+   "status": "planned",
+   "umsetzung": "Das Entfernen von Bild-Metadaten beim Import ist geplant.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Data_8",
+   "pruefaspekt": 7,
+   "gegenstand": "Aufnahmen vor Zugriff anderer Anwendungen schützen",
+   "status": "implemented",
+   "umsetzung": "Die Kamera dient nur zum Lesen von QR-Codes; das Videobild geht direkt an den Barcode-Leser des Browsers und wird nicht gespeichert.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/anfrage-kamera.test.js",
+     "kennung": "ohne Browser-Leser kein Knopf"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_9",
+   "pruefaspekt": 7,
+   "gegenstand": "Tastaturaufzeichnungen für Dritte unterbinden",
+   "status": "partial",
+   "umsetzung": "Einzelne Felder tragen autocomplete=\"off\" (Chip- und Vorschlagsfelder, Angaben ohne Vorbefüllung wie Kennungen). Die übrigen Datenfelder des Depots tragen kein autocomplete-Attribut, Vor- und Nachname beim Anlegen given-name/family-name. Lernfunktionen der Gerätetastatur steuert eine Web-Anwendung nicht.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Data_10",
+   "pruefaspekt": 7,
+   "gegenstand": "Export sensibler Eingaben in die Zwischenablage unterbinden",
+   "status": "partial",
+   "umsetzung": "Die Anwendung schreibt nur auf ausdrückliche Wahl in die Zwischenablage. Eine Sperre für sensible Felder ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Data_11",
+   "pruefaspekt": 7,
+   "gegenstand": "Sensible Daten nicht aus der erzeugenden Komponente exportieren",
+   "status": "implemented",
+   "umsetzung": "Schlüssel sind nicht exportierbar; Angaben verlassen das Gerät nur über einen Ausgabeweg, den die Person wählt.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/wiederherstellungs-code.test.js",
+     "kennung": "ausgepackt wird ein HKDF-Schlüssel, nicht exportierbar"
+    },
+    {
+     "datei": "tests/b16-113-klartext-ausgabepfade.test.js",
+     "kennung": "jeder dateiAusgeben-Aufrufer ist registriert"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_12",
+   "pruefaspekt": 7,
+   "gegenstand": "In den Nutzungsbedingungen auf Bildschirmaufnahmen hinweisen",
+   "status": "planned",
+   "umsetzung": "Der Hinweis ist geplant.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Data_13",
+   "pruefaspekt": 7,
+   "gegenstand": "Hinweis auf offene Verbindung bei gesperrtem Gerät",
+   "status": "not-applicable",
+   "umsetzung": "Es gibt keine Verbindung zu einem Hintergrundsystem.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Data_14",
+   "pruefaspekt": 7,
+   "gegenstand": "Bei Beendigung sensible Daten im Browser unzugänglich",
+   "status": "implemented",
+   "umsetzung": "Beim Verlassen werden die Schlüssel geleert und der Klartext aus der Ansicht geräumt; im Speicher bleibt nur der verschlüsselte Umschlag.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/schliessen-raeumt-klartext.test.js",
+     "kennung": "enthält #content keinen Klartext"
+    },
+    {
+     "datei": "tests/wiedereintritt-nach-wipe.test.js",
+     "kennung": "NICHTS vom Passwort Abgeleitetes überlebt den Wipe"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_15",
+   "pruefaspekt": 7,
+   "gegenstand": "Bei endgültiger Beendigung alle Daten löschen",
+   "status": "partial",
+   "umsetzung": "Jedes Depot lässt sich aus dem Browser löschen, die Browser-Kopie nach Sicherung auf einen Stick räumen. Ein Schritt „alles löschen“ ist geplant.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Data_16",
+   "pruefaspekt": 7,
+   "gegenstand": "HttpOnly-Flag für Cookies",
+   "status": "implemented",
+   "umsetzung": "Die Anwendung setzt keine Cookies. Die Auslieferung setzt __Host-vd_kauf und vd_kein_pruefwert, beide HttpOnly.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/kauf-host.test.js",
+     "kennung": "[Kauf-Host·Cookie] der Pro-Host setzt __Host-vd_kauf",
+     "repo": "vivodepot-download-gateway"
+    },
+    {
+     "datei": "tests/geraete-widerspruch.test.js",
+     "kennung": "[Widerspruch·Cookie] setzen und löschen mit genau den Attributen der Datenschutzerklärung",
+     "repo": "vivodepot-download-gateway"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_17",
+   "pruefaspekt": 7,
+   "gegenstand": "Secure-Flag für Cookies mit sensiblen Daten",
+   "status": "implemented",
+   "umsetzung": "Die Anwendung setzt keine Cookies. Die Cookies der Auslieferung tragen Secure.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/kauf-host.test.js",
+     "kennung": "[Kauf-Host·Cookie] der Pro-Host setzt __Host-vd_kauf",
+     "repo": "vivodepot-download-gateway"
+    },
+    {
+     "datei": "tests/geraete-widerspruch.test.js",
+     "kennung": "[Widerspruch·Cookie] setzen und löschen mit genau den Attributen der Datenschutzerklärung",
+     "repo": "vivodepot-download-gateway"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_18",
+   "pruefaspekt": 7,
+   "gegenstand": "Autovervollständigung für sensible Formularfelder aus",
+   "status": "partial",
+   "umsetzung": "Passwortfelder tragen autocomplete=\"new-password\" oder \"current-password\"; zu den übrigen Feldern siehe O.Data_9. Die Werte für Passwörter lassen die Passwortverwaltung des Browsers zu.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/anlegen-passwort-festlegen.test.js",
+     "kennung": "[Festlegen·Standard]"
+    }
+   ]
+  },
+  {
+   "id": "O.Data_19",
+   "pruefaspekt": 7,
+   "gegenstand": "Persistierte Daten für andere Hosts der Domain unlesbar",
+   "status": "implemented",
+   "umsetzung": "Der Browser-Speicher der Anwendung ist an die Herkunft gebunden, jedes Produkt hat einen eigenen Host. Ein Domain-Cookie (vd_kein_pruefwert, Domain vivodepot.org) trägt nur den Widerspruch gegen die Gerätezählung, keine Kennung.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/app-hosts.test.js",
+     "kennung": "[App-Hosts] genau zwei Hosts nach dem Muster",
+     "repo": "vivodepot-download-gateway"
+    }
+   ]
+  },
+  {
+   "id": "O.Paid_1",
+   "pruefaspekt": 8,
+   "gegenstand": "Kostenpflichtige Leistungen und Ressourcen kenntlich machen",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat keine kostenpflichtigen Funktionen und greift auf keine kostenpflichtigen Ressourcen zu. Eine Fassung wird außerhalb der Anwendung erworben.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Paid_2",
+   "pruefaspekt": 8,
+   "gegenstand": "Einverständnis vor kostenpflichtigen Leistungen",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat keine kostenpflichtigen Funktionen und greift auf keine kostenpflichtigen Ressourcen zu. Eine Fassung wird außerhalb der Anwendung erworben.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Paid_3",
+   "pruefaspekt": 8,
+   "gegenstand": "Einverständnis vor Zugriff auf kostenpflichtige Ressourcen",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat keine kostenpflichtigen Funktionen und greift auf keine kostenpflichtigen Ressourcen zu. Eine Fassung wird außerhalb der Anwendung erworben.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Paid_4",
+   "pruefaspekt": 8,
+   "gegenstand": "Dauerhaftes Einverständnis für häufige kostenpflichtige Zugriffe",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat keine kostenpflichtigen Funktionen und greift auf keine kostenpflichtigen Ressourcen zu. Eine Fassung wird außerhalb der Anwendung erworben.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Paid_5",
+   "pruefaspekt": 8,
+   "gegenstand": "Erteilte Einverständnisse zurückziehen",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat keine kostenpflichtigen Funktionen und greift auf keine kostenpflichtigen Ressourcen zu. Eine Fassung wird außerhalb der Anwendung erworben.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Paid_6",
+   "pruefaspekt": 8,
+   "gegenstand": "Transaktionshistorie im Hintergrundsystem, als sensibel behandelt",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat keine kostenpflichtigen Funktionen und greift auf keine kostenpflichtigen Ressourcen zu. Eine Fassung wird außerhalb der Anwendung erworben.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Paid_7",
+   "pruefaspekt": 8,
+   "gegenstand": "Konzept gegen Rückverfolgung von Zahlungsströmen",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat keine kostenpflichtigen Funktionen und greift auf keine kostenpflichtigen Ressourcen zu. Eine Fassung wird außerhalb der Anwendung erworben.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Paid_8",
+   "pruefaspekt": 8,
+   "gegenstand": "Übersicht der entstandenen Kosten",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat keine kostenpflichtigen Funktionen und greift auf keine kostenpflichtigen Ressourcen zu. Eine Fassung wird außerhalb der Anwendung erworben.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Paid_9",
+   "pruefaspekt": 8,
+   "gegenstand": "Validierung von Bezahlvorgängen im Hintergrundsystem",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat keine kostenpflichtigen Funktionen und greift auf keine kostenpflichtigen Ressourcen zu. Eine Fassung wird außerhalb der Anwendung erworben. Den Kauf prüft das Auslieferungssystem serverseitig (Signatur des Zahlungsereignisses, DKIM-geprüfte Bestellmail).",
+   "beleg": [],
+   "probe": [
+    {
+     "datei": "tests/bestellweg-worker.test.js",
+     "kennung": "[Worker·Mollie·Rot-Beweis]",
+     "repo": "vivodepot-download-gateway"
+    }
+   ]
+  },
+  {
+   "id": "O.Paid_10",
+   "pruefaspekt": 8,
+   "gegenstand": "Zahlverfahren Dritter erfüllen die Anforderungen an Drittanbieter-Software",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung hat keine kostenpflichtigen Funktionen und greift auf keine kostenpflichtigen Ressourcen zu. Eine Fassung wird außerhalb der Anwendung erworben.",
+   "beleg": [],
+   "probe": []
+  },
+  {
+   "id": "O.Ntwk_1",
+   "pruefaspekt": 9,
+   "gegenstand": "Netzwerkkommunikation durchgängig verschlüsselt mit gegenseitiger Authentisierung",
+   "status": "partial",
+   "umsetzung": "Die Anwendung baut keine Verbindung für Inhalte auf (connect-src 'none'). Auslieferung und Aktualisierung laufen über HTTPS mit HSTS, der Versions-Check erzwingt HTTPS; eine gegenseitige Authentisierung gibt es nicht.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/offline-garantie.mjs",
+     "kennung": "[G11-CSP]"
+    },
+    {
+     "datei": "tests/https-durchsetzung.test.js",
+     "kennung": "[HTTPS·Worker] http:// auf einem eigenen Host",
+     "repo": "vivodepot-download-gateway"
+    },
+    {
+     "datei": "tests/fassungspruefung.test.js",
+     "kennung": "[Fassung·Dienst·Form] feste Form der Quelle: https, kein ?, kein #, keine Anmeldedaten"
+    }
+   ]
+  },
+  {
+   "id": "O.Ntwk_2",
+   "pruefaspekt": 9,
+   "gegenstand": "TLS-Konfiguration nach TR-02102-2",
+   "status": "partial",
+   "umsetzung": "TLS beendet die Plattform der Auslieferung; HSTS ist gesetzt. Die TLS-Konfiguration selbst ist nicht im Repository belegt.",
+   "beleg": [],
+   "probe": [
+    {
+     "datei": "tests/https-durchsetzung.test.js",
+     "kennung": "[HTTPS·Worker] https:// auf einem eigenen Host trägt HSTS",
+     "repo": "vivodepot-download-gateway"
+    }
+   ]
+  },
+  {
+   "id": "O.Ntwk_3",
+   "pruefaspekt": 9,
+   "gegenstand": "Sicherheitsfunktionen von Plattform und Browser für sichere Kanäle nutzen",
+   "status": "implemented",
+   "umsetzung": "TLS stellt der Browser; die Verschlüsselung der Depots nutzt die Web Crypto API.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Ntwk_4",
+   "pruefaspekt": 9,
+   "gegenstand": "Nicht vertrauenswürdige Zertifikatsketten unterbinden",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung baut keine eigenen Verbindungen auf.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/konformitaet/offline-garantie.mjs",
+     "kennung": "[G11-CSP]"
+    }
+   ]
+  },
+  {
+   "id": "O.Plat_1",
+   "pruefaspekt": 10,
+   "gegenstand": "Geräteschutz voraussetzen bzw. über das Risiko informieren",
+   "status": "partial",
+   "umsetzung": "Die Abhängigkeit vom Gerät ist in SECURITY.md beschrieben; ein Hinweis in der Anwendung ist geplant.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Plat_2",
+   "pruefaspekt": 10,
+   "gegenstand": "Keine Berechtigungen außerhalb des Zwecks",
+   "status": "implemented",
+   "umsetzung": "Angefragt werden die Kamera zum Lesen von QR-Codes, dauerhafter Browser-Speicher und das Schreibrecht auf eine Datei, die die Person selbst wählt (File System Access).",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/anfrage-kamera.test.js",
+     "kennung": "ohne Browser-Leser kein Knopf"
+    },
+    {
+     "datei": "tests/d43-etappe4-persist-eviction.test.js",
+     "kennung": "persist() wird nach dem ersten Save angefragt"
+    }
+   ]
+  },
+  {
+   "id": "O.Plat_3",
+   "pruefaspekt": 10,
+   "gegenstand": "Über Zweck und Folgen einer Berechtigung informieren",
+   "status": "implemented",
+   "umsetzung": "Ohne Kamera oder bei Ablehnung sagt die Anwendung, was dann nicht geht, und das Einfügen bleibt.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/anfrage-kamera.test.js",
+     "kennung": "ohne Browser-Leser kein Knopf"
+    }
+   ]
+  },
+  {
+   "id": "O.Plat_4",
+   "pruefaspekt": 10,
+   "gegenstand": "Keine sensiblen Daten in Benachrichtigungen",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung nutzt keine Benachrichtigungen.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Plat_5",
+   "pruefaspekt": 10,
+   "gegenstand": "Erweiterte Benachrichtigungen nur nach Einschalten",
+   "status": "not-applicable",
+   "umsetzung": "Die Anwendung nutzt keine Benachrichtigungen.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Plat_6",
+   "pruefaspekt": 10,
+   "gegenstand": "Nachladen nur aus kontrollierten Quellen",
+   "status": "implemented",
+   "umsetzung": "Content-Security-Policy default-src 'none'; Skripte nur von der eigenen Herkunft und über Hashes.",
+   "beleg": [
+    "vivodepot.html"
+   ],
+   "probe": [
+    {
+     "datei": "tests/d43-etappe6-csp.test.js",
+     "kennung": "Inhalte-Netzpfad geschlossen"
+    },
+    {
+     "datei": "tests/konformitaet/offline-garantie.mjs",
+     "kennung": "[G11-CSP]"
+    }
+   ]
+  },
+  {
+   "id": "O.Plat_7",
+   "pruefaspekt": 10,
+   "gegenstand": "Über Reste im Arbeitsspeicher informieren",
+   "status": "partial",
+   "umsetzung": "In SECURITY.md beschrieben, mit dem Rat, den Tab zu schließen; ein Hinweis in der Anwendung ist geplant.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": []
+  },
+  {
+   "id": "O.Plat_8",
+   "pruefaspekt": 10,
+   "gegenstand": "Über umsetzbare Sicherheitsmaßnahmen informieren",
+   "status": "partial",
+   "umsetzung": "Die Hilfe erklärt Passwort, Wiederherstellungs-Code und was Vivodepot nicht sieht. Eine eigene Seite mit Sicherheitsempfehlungen ist geplant.",
+   "beleg": [
+    "vivodepot.html",
+    "FAQ.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/hilfe-kein-weg-an-uns.test.js",
+     "kennung": "„Was Vivodepot nicht sieht“ nennt beide Knöpfe"
+    }
+   ]
+  },
+  {
+   "id": "O.Resi_1",
+   "pruefaspekt": 11,
+   "gegenstand": "Barrierearme Empfehlungen zum sicheren Umgang",
+   "status": "partial",
+   "umsetzung": "Hilfe und FAQ geben Empfehlungen zu Passwort, Sicherung und Wiederherstellung. Eine zusammenhängende Seite ist geplant.",
+   "beleg": [
+    "vivodepot.html",
+    "FAQ.md"
+   ],
+   "probe": [
+    {
+     "datei": "tests/hilfe-kein-weg-an-uns.test.js",
+     "kennung": "„Was Vivodepot nicht sieht“ nennt beide Knöpfe"
+    }
+   ]
+  },
+  {
+   "id": "O.Resi_2",
+   "pruefaspekt": 11,
+   "gegenstand": "Über Risiken auf Geräten mit verändertem Betriebssystem informieren",
+   "status": "partial",
+   "umsetzung": "SECURITY.md beschreibt das Risiko eines befallenen Geräts; ein Hinweis in den Nutzungsbedingungen ist geplant.",
+   "beleg": [
+    "SECURITY.md"
+   ],
+   "probe": []
+  }
+ ]
+}

@@ -20,7 +20,7 @@
    GRADE (SKOS): exakt = exactMatch · naeherung = closeMatch · eng = narrowMatch · weit = broadMatch. Keine Zeile heißt „nein".
 
    QUELLFORMATE: FHIR (StructureDefinition-JSON, snapshot.element; Ziel `<name>#<element-id>`), openEHR (Web-Template-JSON;
-   Ziel `<templateId>#<pfad der ids>`) und FIM-Baukasten (XDatenfelder-3-XML je Datenfeld bzw. Datenfeldgruppe; Ziel ist die
+   Ziel `<templateId>#<pfad der ids>`) und FIM-Baukasten (XDatenfelder-XML, Fassung 2 oder 3.0.0 wie vom Portal, je Datenfeld bzw. Datenfeldgruppe; Ziel ist die
    Kennung, z. B. `F60000227`, U2-ADR-456). Aus einer XDF-Datei liest das Werkzeug Kennung, Fassung, Art und den Namen des
    Bausteins; Beschreibungen und Wertelisten braucht die Tabelle nicht. Dazu RDF/Turtle (17.10.2026, SEMIC Core
    Vocabularies): Ziel ist die volle IRI; gelesen werden NUR die IRIs, die eine Datei nennt (Vokabular-TTL und SHACL-Formen — erst die
@@ -109,7 +109,7 @@ function openehrElemente(wt) {
   if (wt.tree) gehen(wt.tree, '');
   return raus;
 }
-/* XDatenfelder 3: das ERSTE Datenfeld bzw. die erste Datenfeldgruppe nach dem Kopf ist der Baustein der Datei; alles darunter
+/* XDatenfelder (2 und 3.0.0): das ERSTE Datenfeld bzw. die erste Datenfeldgruppe nach dem Kopf ist der Baustein der Datei; alles darunter
    (enthaltene Felder einer Gruppe, Codelisten-Verweise) wird bewusst nicht gelesen. Präfix-unabhängig (ns0:, xdf3:, …). */
 const XDF_BAUSTEIN = /<(?:[\w-]+:)?(datenfeld|datenfeldgruppe)>\s*<(?:[\w-]+:)?identifikation>\s*<(?:[\w-]+:)?id>([^<]+)<\/(?:[\w-]+:)?id>\s*<(?:[\w-]+:)?version>([^<]+)</;
 const XDF_NAME = /<\/(?:[\w-]+:)?identifikation>\s*<(?:[\w-]+:)?name>([^<]*)</;
@@ -512,7 +512,7 @@ function eingaben(argv) {
   const i = argv.indexOf('--quelle');
   if (i >= 0) {
     if (!argv[i + 1]) throw new Error('--quelle braucht einen Ordner');
-    return { register: lesenJson(path.join(REPO, 'bereiche', 'feldkatalog.json')), tabelle: lesenJson(path.join(REPO, 'bereiche', 'bezuege.json')),
+    return { register: require('./lib/feldkatalog-voll.js').feldkatalogVoll(REPO), tabelle: require('./lib/feldkatalog-voll.js').bezuegeVoll(REPO),
       lock: lesenJson(path.join(REPO, 'bereiche', 'bezuege-quellen.json')), quellOrdner: path.resolve(argv[i + 1]) };
   }
   return { register: lesenJson(path.join(FIXTURE, 'feldkatalog.json')), tabelle: lesenJson(path.join(FIXTURE, 'bezuege.json')),
@@ -528,14 +528,14 @@ if (require.main === module) {
   if (argv.includes('--namen-schreiben')) {
     if (!argv.includes('--quelle')) { console.error('--namen-schreiben braucht --quelle <ordner>'); process.exit(2); }
     const n = namenEintragen(ein.tabelle, r.datensaetze);
-    fs.writeFileSync(path.join(REPO, 'bereiche', 'bezuege.json'), JSON.stringify(ein.tabelle, null, 2) + '\n');
+    require('./lib/feldkatalog-voll.js').bezuegeSchreiben(ein.tabelle, REPO);   // an beide Stellen (18.12.2026)
     console.log(n + ' Namen eingetragen');
     process.exit(0);
   }
   if (argv.includes('--namen-schreiben')) {
     if (!argv.includes('--quelle')) { console.error('--namen-schreiben braucht --quelle <ordner>'); process.exit(2); }
     const n = namenEintragen(ein.tabelle, r.datensaetze);
-    fs.writeFileSync(path.join(REPO, 'bereiche', 'bezuege.json'), JSON.stringify(ein.tabelle, null, 2) + '\n');
+    require('./lib/feldkatalog-voll.js').bezuegeSchreiben(ein.tabelle, REPO);   // an beide Stellen (18.12.2026)
     console.log(n + ' Namen eingetragen');
     process.exit(0);
   }

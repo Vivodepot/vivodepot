@@ -144,11 +144,14 @@ pruefung: tests/handkopien-gegen-original.test.js#[U2-ADR-262] jede geführte Ha
 ```
 
 ```konformitaet
-aussage:  `schreiber` ist in der FORMAT_MODUL_SCHLUESSEL-Registry-Zeile eine benannte Ausnahme —
-          der Wächter kennt sie und meldet sie sichtbar, statt sie stillschweigend zu ignorieren.
+aussage:  Die Format-Listen des Studios (FORMAT_MODUL_SCHLUESSEL, FORMAT_ERKENNER_SCHLUESSEL,
+          FORMAT_ZUORDNUNG_SCHLUESSEL) gleichen dem Kern ohne jede Ausnahme. Nachtrag 11.12.2026: Bis dahin
+          war `schreiber` (und später jede Eigenschaft der Ausgabe-Module) eine benannte Ausnahme; seither
+          steht die Format-Modul-Prüfung des Kerns wörtlich als erzeugte Region im Studio
+          (tools/build-format-modul-pruefer.js), und die Ausnahmen entfallen.
 zustand:  geprüft
 herkunft: invariante
-pruefung: tests/handkopien-gegen-original.test.js#[U2-ADR-262 · Gegenprobe] `schreiber` ist eine benannte, keine stille Ausnahme
+pruefung: tests/handkopien-gegen-original.test.js#[U2-ADR-262 · Gegenprobe] die Format-Listen des Studios gleichen dem Kern ohne jede Ausnahme
 ```
 
 ```konformitaet

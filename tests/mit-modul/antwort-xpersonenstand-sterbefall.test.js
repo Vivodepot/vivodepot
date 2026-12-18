@@ -70,7 +70,7 @@ function schemaFehler(ds) {
   return pruefe(ds) ? [] : pruefe.errors.map((e) => (e.instancePath || '/') + ' ' + e.message);
 }
 function element(xml, name) {
-  const m = new RegExp('<xps:' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)</xps:' + name + '>').exec(xml);
+  const m = new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + name + '>').exec(xml);
   return m ? m[1] : null;
 }
 
@@ -82,9 +82,11 @@ test('[Sterbefall·Hülle] eigener Namensraum, Verweis auf 084021 und 26.11, kei
   assert.ok(z && typeof z.inhalt === 'string', 'eine Datei ist eingebettet: ' + JSON.stringify(z));
   assert.equal(z.mime, 'application/xml');
   assert.equal(z.dateiname, 'Sterbefall_Angaben_XPersonenstand.xml');
-  assert.match(z.inhalt, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<sterbefallAngaben xmlns="urn:vivodepot:antwort:xpersonenstand-sterbefall:v1" xmlns:xps="http:\/\/xpsw\.domap\.de\/xpsw2611" nachricht="084021" fassung="26\.11"/);
+  assert.match(z.inhalt, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<sterbefallAngaben xmlns="urn:vivodepot:antwort:xpersonenstand-sterbefall:v1" nachricht="084021" fassung="26\.11"/);
+  // Der Teil verstorbener steht im Namensraum von XPersonenstand 26.11 (Standard-Namensraum am Element, kein Präfix).
+  assert.match(z.inhalt, /<verstorbener xmlns="http:\/\/xpsw\.domap\.de\/xpsw2611">/);
   for (const nein of ['nachrichtenkopf', 'anschrift.autor', 'anzeigender', 'autor', 'leser', 'portal2StA']) {
-    assert.doesNotMatch(z.inhalt, new RegExp('<(xps:)?' + nein.replace('.', '\\.') + '[\\s>]'), 'kein ' + nein);
+    assert.doesNotMatch(z.inhalt, new RegExp('<(\\w+:)?' + nein.replace('.', '\\.') + '[\\s>]'), 'kein ' + nein);
   }
 });
 
@@ -100,14 +102,14 @@ test('[Sterbefall·je Feld] jede geführte, angefragte Angabe geht hinaus, in de
   assert.equal(element(ohne, 'familienname'), 'Beispiel');
   const erwartet = [
     ['vorname', 'Gerda'], ['familienname', 'Beispiel'], ['geburtsname', 'Muster'], ['geburtstag', '1941-05-17'],
-    ['geburtsort', '<xps:ort>Beispielstadt</xps:ort>'], ['geschlecht', '<code xmlns="">w</code>'],
-    ['letzterWohnsitz', '<xps:strasse>Probeweg 3</xps:strasse><xps:plz>12345</xps:plz><xps:ort>Beispielstadt</xps:ort>'],
+    ['geburtsort', '<ort>Beispielstadt</ort>'], ['geschlecht', '<code xmlns="">w</code>'],
+    ['letzterWohnsitz', '<strasse>Probeweg 3</strasse><plz>12345</plz><ort>Beispielstadt</ort>'],
   ];
   for (const [name, wert] of erwartet) assert.equal(element(verstorbener, name), wert, name);
   assert.ok(element(verstorbener, 'staatsangehoerigkeit'), 'staatsangehoerigkeit geht hinaus');
-  assert.match(element(verstorbener, 'staatsangehoerigkeit'), /^<xps:nichtGelisteterWert>[^<]+<\/xps:nichtGelisteterWert>$/);
+  assert.match(element(verstorbener, 'staatsangehoerigkeit'), /^<nichtGelisteterWert>[^<]+<\/nichtGelisteterWert>$/);
   assert.ok(element(verstorbener, 'familienstand'), 'familienstand geht hinaus');
-  assert.match(element(verstorbener, 'familienstand'), /^<xps:nichtGelisteterWert>[^<]+<\/xps:nichtGelisteterWert>$/);
+  assert.match(element(verstorbener, 'familienstand'), /^<nichtGelisteterWert>[^<]+<\/nichtGelisteterWert>$/);
   // Gezählt je Zeile der Zuordnung: jede Zeile landet in genau einem Element des Typs.
   const ziele = new Set(V.XPS_STERBEFALL_ZUORDNUNG.map((m) => m.ziel));
   const inDatei = { vorname: 'vorname', familienname: 'familienname', geburtsname: 'geburtsname', geburtstag: 'geburtstag',
@@ -116,7 +118,7 @@ test('[Sterbefall·je Feld] jede geführte, angefragte Angabe geht hinaus, in de
   assert.deepEqual([...ziele].sort(), Object.keys(inDatei).sort(), 'die Zuordnung deckt genau diese Ziele');
   for (const ziel of ziele) assert.ok(element(verstorbener, inDatei[ziel]), 'Ziel ' + ziel + ' steht in der Datei');
   const reihe = ['vorname', 'familienname', 'geburtsname', 'geburtstag', 'geburtsort', 'geschlecht', 'letzterWohnsitz', 'staatsangehoerigkeit', 'familienstand'];
-  const stellen = reihe.map((n) => verstorbener.search(new RegExp('<xps:' + n + '[\\s>]')));
+  const stellen = reihe.map((n) => verstorbener.search(new RegExp('<' + n + '[\\s>]')));
   assert.deepEqual(stellen, [...stellen].sort((a, b) => a - b), 'Reihenfolge des Typs');
 });
 
@@ -147,18 +149,17 @@ test('[Sterbefall·Maskierung] ein Wert mit <, & und Anführungszeichen steht in
   const z = (await antwort(V, anfrage(ALLE_KENNUNGEN, FORMAT), true)).zieldatei;
   assert.equal(typeof z.inhalt, 'string', JSON.stringify(z));
   for (const n of ['vorname', 'familienname', 'geburtsname']) assert.equal(element(z.inhalt, n), MASKIERT, n);
-  assert.equal(element(z.inhalt, 'geburtsort'), '<xps:ort>' + MASKIERT + '</xps:ort>');
-  assert.equal(element(z.inhalt, 'letzterWohnsitz'), '<xps:strasse>' + MASKIERT + ' ' + MASKIERT + '</xps:strasse><xps:plz>' + MASKIERT
-    + '</xps:plz><xps:ort>' + MASKIERT + '</xps:ort>');
-  assert.equal(element(z.inhalt, 'staatsangehoerigkeit'), '<xps:nichtGelisteterWert>' + MASKIERT + '</xps:nichtGelisteterWert>');
+  assert.equal(element(z.inhalt, 'geburtsort'), '<ort>' + MASKIERT + '</ort>');
+  assert.equal(element(z.inhalt, 'letzterWohnsitz'), '<strasse>' + MASKIERT + ' ' + MASKIERT + '</strasse><plz>' + MASKIERT
+    + '</plz><ort>' + MASKIERT + '</ort>');
+  assert.equal(element(z.inhalt, 'staatsangehoerigkeit'), '<nichtGelisteterWert>' + MASKIERT + '</nichtGelisteterWert>');
   assert.equal(rohImText(z.inhalt), false, 'kein roher Wert in der Datei');
 });
 
-test('[Sterbefall·Maskierung·Rot-Beweis] ohne _xpsText stünde der Wert roh in der Datei, und die Probe sähe es', async () => {
+test('[Sterbefall·Maskierung·Rot-Beweis] ohne die Maskierung des Schreibers stünde der Wert roh in der Datei, und die Probe sähe es', async () => {
   const V = await kern(IDENTITAET);
-  assert.equal(V._xpsText('familienname', ROH), '<xps:familienname>' + MASKIERT + '</xps:familienname>');
-  const ohneMaske = V._xpsEl('familienname', ROH);
-  assert.equal(ohneMaske, '<xps:familienname>' + ROH + '</xps:familienname>', 'Vorbedingung: _xpsEl allein maskiert nicht');
+  assert.equal(V._xmlElementSchreiben('familienname', ROH), '<familienname>' + MASKIERT + '</familienname>');
+  const ohneMaske = '<familienname>' + ROH + '</familienname>';
   assert.equal(rohImText(ohneMaske), true, 'die Prüfung erkennt den rohen Wert');
 });
 
@@ -180,9 +181,9 @@ test('[Sterbefall·Nachweis] ein Familienname aus einem signierten Nachweis geht
 test('[Sterbefall·Rot-Beweis 2] ein nicht angefragtes Feld fehlt; derselbe Kanal ohne Filter trüge es', async () => {
   const V = await kern(IDENTITAET);
   const kanal = V.ANTWORT_ZIELDATEI_KANAELE.find((k) => k.id === FORMAT);
-  assert.match(kanal.baue({}), /<xps:geburtsort>/, 'Vorbedingung: ohne Filter steht der Geburtsort in der Datei');
+  assert.match(kanal.baue({}), /<geburtsort>/, 'Vorbedingung: ohne Filter steht der Geburtsort in der Datei');
   const z = (await antwort(V, anfrage(['identity.familyName', 'identity.gender'], FORMAT))).zieldatei;
-  assert.equal(element(z.inhalt, 'verstorbener'), '<xps:familienname>Beispiel</xps:familienname><xps:geschlecht listVersionID="1"><code xmlns="">w</code></xps:geschlecht>');
+  assert.equal(element(z.inhalt, 'verstorbener'), '<familienname>Beispiel</familienname><geschlecht listVersionID="1"><code xmlns="">w</code></geschlecht>');
   assert.doesNotMatch(z.inhalt, /Beispielstadt|Gerda|1941/);
 });
 

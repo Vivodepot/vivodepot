@@ -138,7 +138,7 @@ test('[U2-ADR-257·A] ohne `schreiber` steht im Kanal trotzdem eine Kennung — 
 test('[U2-ADR-257·B] die Schreiber tragen eine Version — dieselbe Form wie die Leser', () => {
   const V = frisch();
   const namen = Object.keys(V.FORMAT_SCHREIBER).sort();
-  assert.deepEqual(namen, ['csv@1', 'ical@1', 'json@1', 'vcard@4', 'xml@1']);   // csv@1: Nachtrag 04.11.2026; ical@1, vcard@4: 05.12.2026
+  assert.deepEqual(namen, ['csv@1', 'ical@1', 'json@1', 'sd-jwt@1', 'vcard@4', 'xml@1']);   // csv@1: Nachtrag 04.11.2026; ical@1, vcard@4: 05.12.2026; sd-jwt@1: 09.12.2026
   for (const n of namen) assert.match(n, /@\d+$/, n + ' trägt keine Version');
   for (const n of namen) {
     const e = V.FORMAT_SCHREIBER[n];
@@ -332,12 +332,12 @@ test('[U2-ADR-257·E] jede Leseform hat entweder einen Schreiber oder eine BENAN
 
 // 17.09.2026: sd-jwt@1 kam als dritte Lücke dazu — der Digest je Offenlegung ist asynchron, die Schreib-Schnittstelle nicht.
 // 04.11.2026: csv@1 hat seinen Schreiber (Nachtrag zu U2-ADR-257), offen bleiben sd-jwt@1 und vcard-erste@1.
-test('[U2-ADR-257·E] sd-jwt@1 und vcard-erste@1 sind die offenen — ein Modul, das sie zum Schreiben nennt, wird abgewiesen', () => {
+// 09.12.2026: sd-jwt@1 hat seinen Schreiber (`kompakt`, Nachtrag zu U2-ADR-074); offen bleibt vcard-erste@1.
+// 17.12.2026: fhir-ressourcen@1 (M6) kam als benannte Lücke dazu — Trennung von Leser und Schreiber: geschrieben wird über register bereich (79438769b).
+test('[U2-ADR-257·E] vcard-erste@1 ist die offene — ein Modul, das sie zum Schreiben nennt, wird abgewiesen', () => {
   const V = frisch();
-  assert.deepEqual(Object.keys(V._FORMAT_SCHREIBER_LUECKEN).sort(), ['sd-jwt@1', 'vcard-erste@1']);
-  for (const k of ['sd-jwt@1', 'vcard-erste@1']) {
-    const g = V.formatModulPruefen(Object.assign({}, BESTANDSMODUL, { schreiber: k }));
-    assert.equal(g.gueltig, false, k + ' darf nicht als Schreiber durchgehen, solange die Konvention offen ist');
-    assert.equal(g.grund, 'schreiber');
-  }
+  assert.deepEqual(Object.keys(V._FORMAT_SCHREIBER_LUECKEN).sort(), ['fhir-ressourcen@1', 'vcard-erste@1']);
+  const g = V.formatModulPruefen(Object.assign({}, BESTANDSMODUL, { schreiber: 'vcard-erste@1' }));
+  assert.equal(g.gueltig, false, 'vcard-erste@1 darf nicht als Schreiber durchgehen, solange die Konvention offen ist');
+  assert.equal(g.grund, 'schreiber');
 });

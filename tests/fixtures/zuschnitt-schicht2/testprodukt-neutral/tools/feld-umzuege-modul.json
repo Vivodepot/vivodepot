@@ -1,0 +1,71 @@
+{
+  "modulTyp": "feldUmzuege",
+  "kennung": "feld-umzuege",
+  "moduleVersion": 1,
+  "zweck": "Testtext 1",
+  "aufgeloest": [
+    "assets"
+  ],
+  "umzuege": [
+    {
+      "von": "identity.pets",
+      "nach": "pets.pets"
+    },
+    {
+      "von": "assets.livingSituation",
+      "nach": "housing.livingSituation",
+      "sektion": "haushalt"
+    },
+    {
+      "von": "assets.homeSize",
+      "nach": "housing.homeSize",
+      "sektion": "haushalt"
+    },
+    {
+      "von": "assets.numberOfPeopleInTheHome",
+      "nach": "housing.numberOfPeopleInTheHome",
+      "sektion": "haushalt"
+    },
+    {
+      "von": "assets.housingCostsTotal",
+      "nach": "housing.housingCostsTotal",
+      "sektion": "haushalt"
+    },
+    {
+      "von": "assets.housingCostsOwnShare",
+      "nach": "housing.housingCostsOwnShare",
+      "sektion": "haushalt"
+    },
+    {
+      "von": "assets.housingCostsBorneAlone",
+      "nach": "housing.housingCostsBorneAlone",
+      "sektion": "haushalt"
+    },
+    {
+      "von": "assets.additionalTypesOfIncome",
+      "nach": "finance.additionalTypesOfIncome",
+      "sektion": "einkommen-belastungen"
+    },
+    {
+      "von": "assets.incomeOfOtherPeopleInThe",
+      "nach": "finance.incomeOfOtherPeopleInThe",
+      "sektion": "einkommen-belastungen"
+    },
+    {
+      "von": "assets.monthlyCommitments",
+      "nach": "finance.monthlyCommitments",
+      "sektion": "einkommen-belastungen"
+    },
+    {
+      "von": "assets.maintenanceObligations",
+      "nach": "finance.maintenanceObligations",
+      "sektion": "einkommen-belastungen"
+    },
+    {
+      "von": "assets.yourOwnIncomeNetMonthly",
+      "nach": "education.netMonthlyIncome",
+      "ausweich": "finance.formerNetMonthlyIncome",
+      "sektion": "ausbildung-beruf"
+    }
+  ]
+}

@@ -1579,7 +1579,7 @@
   .feld-wert--gueltigkeit-verschmolzen { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--space-2); }
   .feld-wert--gueltigkeit-verschmolzen .gueltigkeit-zeile.ist-offen { margin-top: 0; }
   /* Befund GILT-AB-VOR-BIS (03.11.2026): „<Feld> — gilt ab“ ist eine eigene Zeile vor dem Feld; ihre Dreifelder stehen in der Schrift
-     des Felds (die Breiten rechnen in ch), sonst wären sie schmaler als die von „gültig bis“. Probe: tests/gueltigkeit-gilt-ab-zeile.test.js */
+     des Felds (die Breiten rechnen in ch), sonst wären sie schmaler als die von „gültig bis“. Probe: gueltigkeit-gilt-ab-zeile (intern) */
   .feld-zeile--gilt-ab .gueltigkeit-zeile { margin-top: 0; font-size: inherit; }
   /* Fall 2: bleibt eine eigene Zeile NACH dem Feld, aber der Zeile des Feldes zugeordnet — sie steht in der Spalte des Werts, auf
      derselben linken Kante wie die Eingabe darüber (Befund FELD-GILT-BIS-NICHT-BUENDIG, 16.10.2026: sie stand zuvor 12 px eingerückt in der
@@ -1647,12 +1647,15 @@
      zurückgemeldet, damit ein Versehen im Spec-Text noch auffällt. Der rohe rgba-Hintergrundwert
      entfällt als Nebeneffekt (background: none). */
   .deckblatt-platzhalter, .deckblatt-foto { width: 76px; height: 76px; border-radius: 50%; border: 1px solid var(--line); background: none; }
-  .deckblatt-foto { overflow: hidden; padding: 0; cursor: pointer; flex: 0 0 auto; }
+  /* WCAG 1.4.12 Textabstand (B16-ADR-033, BITV-Messung 06.12.2026): der Knopf schneidet nichts ab. Das Bild rundet sich selbst,
+     der Platzhalter füllt den Knopf ohne eigenen Rand; braucht sein Text mit größerem Abstand mehr Platz, bleibt er sichtbar. */
+  .deckblatt-foto { overflow: visible; padding: 0; cursor: pointer; flex: 0 0 auto; }
   
-  .deckblatt-bild { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .deckblatt-bild { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: var(--radius-kreis); }
   .deckblatt-platzhalter { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
     color: var(--ink3); font-size: var(--fs-role-hilfe); }
   .deckblatt-platzhalter svg { width: 22px; height: 22px; }
+  .deckblatt-foto > .deckblatt-platzhalter { width: 100%; height: 100%; border: 0; }
   .deckblatt-name { font-family: var(--font-narrativ); font-size: var(--fs-role-abschnitt); color: var(--salbei-dunkel); }
   /* Fläche→Rand (27.08.2026): keine Sub-Akzent-Übersteuerung mehr — Deckblatt bleibt Markenfarbe
      wie im Ankerdepot, auch im Vollmacht-Modus. */
@@ -1894,12 +1897,6 @@
   /* Mehrzeiliges Feld wie das einzeilige daneben (Entscheid 02.12.2026): derselbe Innenabstand und dieselbe Mindesthöhe; vorher lag der Text
      am Rand des Felds („Versorger-Wechsel & Adressänderungen“). Ziehen nur in der Höhe, damit das Feld die Spalte nicht sprengt. */
   textarea.feld-input, .wizard-eingabe textarea, .feld-zeile textarea { padding: var(--space-2); min-height: calc(var(--feld-hoehe) * 2); line-height: var(--zh-text); resize: vertical; }
-  /* Schalter „auch im Druck“ an einem Blatt (Entscheid 02.12.2026): eine ruhige Zeile unter der Feldzeile, in der Spalte des Werts, für
-     gezogene Bereichszeilen und eigene Felder gleich. Vorher stand das Kästchen unter der Beschriftung oder in ihr und brach sie um.
-     Das Kästchen trägt die allgemeine Größe und Häkchenfarbe (input[type="checkbox"]). Schmal steht die Zeile wie das Feld darüber. */
-  .blatt-druck-zeile { display: grid; grid-template-columns: 200px 1fr; column-gap: var(--space-3); padding: 0 0 var(--abstand-1); }
-  .blatt-druck-zeile > .blatt-druck { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink2); font-size: var(--fs-role-hilfe); cursor: pointer; }
-  .blatt-druck-zeile > .blatt-druck > input[type="checkbox"] { flex: none; margin: 0; }
   /* §3.4 Strich-Gruppierung — nur CSS-Definitionen, Markup-Umstellung folgt separat. */
   .gruppe { border-left: 2px solid var(--line); padding-left: 14px; background: transparent; }
   .zeile { padding: 11px 0; border-bottom: 1px solid var(--line-feiner); }
@@ -3313,8 +3310,6 @@
     /* .liste-eintrag-form .feld-zeile-sub ist seit Layout-Fix F3/F5 (16.07.2026) bereits
        unconditional 1fr (siehe Basis-Regel) — hier nicht mehr nötig. */
     .feld-zeile { grid-template-columns: 1fr; gap: var(--space-1); }
-    .blatt-druck-zeile { grid-template-columns: 1fr; }
-    .blatt-druck-zeile > .blatt-druck { grid-column: 1; }
     /* .feld-ref-picker ist seit Layout-Fix F2 (16.07.2026) bereits unconditional flex-wrap. */
     /* .inline-neu ist seit der Namensfeld-Nachbesserung (16.07.2026) bereits unconditional
        flex-wrap (siehe Basis-Regel) — hier nicht mehr nötig. */
@@ -4042,18 +4037,22 @@
     #modal-rueck .modal:has([data-zwei-schritte]) .modal-nebenweg, #modal-rueck .modal:has([data-zwei-schritte]) .modal-zweit-text { order: 2; margin: 0; justify-content: center; text-align: center; flex-direction: column; }
   }
 
-  /* Zielbild 04 (Startseite „Was möchten Sie erledigen?“ im App-Rahmen): der fehlende Code als Leiste mit Knopf, Rubriken in Tinte
-     20 px, Kacheln als Fläche ohne Rand und ohne Icon mit einer Zeile Untertitel, „Einfach so“ als ruhige Kachel in Salbei-hell. */
+  /* Zielbild 04 (Startseite „Was möchten Sie erledigen?“ im App-Rahmen): Rubriken in Tinte, Kacheln ohne Icon mit einer Zeile
+     Untertitel, „Einfach so“ als ruhige Kachel in Salbei-hell. Form nach dem freigegebenen Dummy 13.11.2026 (DESIGN.md „Flat. Cards have
+     no shadow“, Komponenten kachel und hinweisbox): Kachel mit Haarlinie, Rundung 8, ohne Schatten in Ruhe; die Hinweise als Hinweiskasten
+     mit Linie und gewöhnlichem Nebenknopf. „Keine Sicherungskopie“ steht rot (Entscheidung 17.11.2026); die Regel steht im
+     Schutz-CSS des Kerns (vivodepot.html, schutz-stil), weil ein Modul Warnfarben nicht setzen darf. Probe: tests/erledigen-kacheln-und-hinweise-nach-dummy.test.js. */
   .erledigen .sektor-intro { font-size: var(--fs-role-einleitung); color: var(--ink2); }
-  .erledigen-whc { display: flex; align-items: center; gap: var(--space-4); margin: var(--space-6) 0 0; padding: var(--space-4) 18px; background: var(--salbei-light); border-radius: var(--radius-flaeche); color: var(--ink); }
+  .erledigen-whc { display: flex; align-items: center; gap: var(--space-4); margin: var(--space-6) 0 0; padding: var(--abstand-3) var(--abstand-3-5); background: var(--flaeche-hinweis); border: 1px solid var(--salbei-rand); border-radius: var(--radius-6); color: var(--ink); }
+  .erledigen-whc + .erledigen-whc { margin-top: var(--space-3); }
   .erledigen-whc p { margin: 0; flex: 1 1 auto; min-width: 0; font-size: var(--fs-role-text); line-height: 1.5; }
-  .erledigen-whc .btn { flex: 0 0 auto; min-height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill); background: var(--flaeche-hover); color: var(--ink); font-weight: var(--fw-semibold); white-space: nowrap; }
+  .erledigen-whc .btn { flex: 0 0 auto; white-space: nowrap; }
   .erledigen .klasse-titel { font-size: var(--fs-role-abschnitt); font-weight: var(--fw-semibold); text-transform: none; letter-spacing: normal; color: var(--ink); margin: 40px 0 var(--space-4); line-height: 1.3; }
   .erledigen .anlass-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: var(--space-3); }
-  .anlass.anlass-seite { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--space-1); border: 0; border-radius: var(--radius-kachel); padding: var(--space-4) 18px; background: var(--white); box-shadow: var(--schatten-kachel); }
+  .anlass.anlass-seite { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--space-1); border: var(--karte-rahmen); border-radius: var(--radius-6); padding: var(--abstand-3-5); min-height: var(--mass-kachel); background: var(--white); box-shadow: none; }
   .anlass.anlass-seite strong { font-size: var(--fs-role-text); font-weight: var(--fw-semibold); color: var(--ink); line-height: 1.35; }
   .anlass.anlass-seite .anlass-unter { font-size: var(--fs-role-hilfe); color: var(--ink3); line-height: 1.45; }
-  .anlass.anlass-seite:hover { border: 0; box-shadow: var(--schatten-kachel-hover); }
+  .anlass.anlass-seite:hover { border-color: var(--salbei-rand); box-shadow: var(--schatten-ebene); }
   .anlass.anlass-seite.anlass-ruhig { background: var(--salbei-light); box-shadow: none; }
   html.dark-mode .anlass.anlass-seite { box-shadow: none; }
   html.dark-mode .anlass.anlass-seite.anlass-ruhig, html.dark-mode .erledigen-whc { background: var(--flaeche-hinweis); }

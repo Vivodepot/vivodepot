@@ -21,11 +21,11 @@ test('[Bottom-Tabs] Übersicht-Tab zeigt Karten-Raster, Tippen auf Karte öffnet
   await expect(page.locator('#content .bereich-kopf')).toBeVisible();
 });
 
-test('[Bottom-Tabs] genau vier Tabs in der Reihenfolge Übersicht, Bereiche, Einlesen, Herausgeben', async ({ page }) => {
+test('[Bottom-Tabs] genau vier Tabs in der Reihenfolge Übersicht, Bereiche, Importieren, Exportieren', async ({ page }) => {
   await oeffneApp(page);
   await depotAnlegen(page);
   await expect(page.locator('#bottom-tabs .bt-tab')).toHaveCount(4);
-  await expect(page.locator('#bottom-tabs .bt-tab')).toHaveText(['Übersicht', 'Bereiche', 'Einlesen', 'Herausgeben']);
+  await expect(page.locator('#bottom-tabs .bt-tab')).toHaveText(['Übersicht', 'Bereiche', 'Importieren', 'Exportieren']);
 });
 
 test('[Bottom-Tabs] Übersicht-Tab markiert sich als aktiv', async ({ page }) => {

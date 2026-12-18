@@ -172,6 +172,16 @@ test('[U2-ADR-465] `hinweis` steht in der Datei selbst, als Kommentar zwischen D
   assert.doesNotMatch(V.formatModulZuExportKanal(MODUL).baue({}), /<!--/, 'Gegenprobe: ohne hinweis kein Kommentar');
 });
 
+test('[U2-ADR-465·Schreibstelle] ein Hinweis mit Ersetzungsmustern bleibt wörtlich (Gutachten v1070, V-05)', async () => {
+  const V = await depot();
+  for (const muster of ["$'", '$&', '$1', '$`']) {
+    assert.equal(V.formatModulPruefen(Object.assign({}, MODUL, { hinweis: 'vor ' + muster + ' nach' })).gueltig, true, muster + ': die Form ist zulässig');
+    const xml = V.formatModulZuExportKanal(Object.assign({}, MODUL, { hinweis: 'vor ' + muster + ' nach' })).baue({});
+    assert.match(xml, new RegExp('<!-- vor ' + muster.replace(/[$&`']/g, (c) => '\\' + c) + ' nach -->\\n<antrag>'), muster + ' bleibt wörtlich');
+    assert.equal((xml.match(/<\?xml/g) || []).length, 1, muster + ': die Deklaration steht genau einmal');
+  }
+});
+
 test('[U2-ADR-465·Rot-Beweis] `hinweis`: kein „--“, nicht auf „-“ endend, nur am XML-Ausgabe-Modul', () => {
   const { V } = ladeKern();
   assert.equal(V.formatModulPruefen(Object.assign({}, MODUL, { hinweis: 'a -- b' })).grund, 'hinweis');

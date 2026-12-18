@@ -9,7 +9,7 @@
    deutschen Literal) hatten keinen Wächter. GEMESSEN (18.09.2026, am Kanon
    dceab851): jede der drei Zeilen einzeln auf ihr Literal zurückgedreht, die
    einzigen vier Testdateien gefahren, die die Funktionsnamen überhaupt
-   erwähnen (tests/erbschein-modul-mechanik.test.js, tests/regal-sprungziele.
+   erwähnen (erbschein-modul-mechanik (intern), tests/regal-sprungziele.
    test.js, tests/bild-c-regal-projektion.test.js, tests/bereich-stellen-
    register.test.js) plus eine nicht öffentliche Probe und tests/
    textsatz-en-modul-erzeugen.test.js — 66 von 66 bleiben grün. Der Befund war

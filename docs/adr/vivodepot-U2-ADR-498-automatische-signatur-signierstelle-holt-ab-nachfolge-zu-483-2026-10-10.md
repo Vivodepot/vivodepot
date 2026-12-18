@@ -209,6 +209,32 @@ aus dem Issuer kam darum ohne Vermerk an und wurde abgewiesen.
    Passungsprüfung; ein eigenes Bündelfeld gewinnt. Das Zertifikat der Herausgeberin trägt das Ergebnis nicht, es bleibt bei ihr
    (Entscheidung vom 30.11.2026).
 
+## Nachtrag 12.12.2026: Die Signierstelle unter v3 (zwei Schlüssel, Vermerk doppelt signiert)
+
+Die Signierstelle gehört zur eigenen Kette, und die bleibt nie klassisch (U2-ADR-486, Doppelsignatur der eigenen Kette). Damit
+ändert sich der Nachtrag vom 10.11.2026 zu Schlüssel und Zertifikat:
+
+1. Die Signierstelle hat zwei Schlüssel in der Secure Enclave des Signierrechners: P-256 (ES256, RFC 7518 §3.4) und ML-DSA-65
+   (FIPS 204; JWK `kty AKP` nach RFC 9964). Beide sind nicht exportierbar, tragen keine Biometrie und gelten nur bei entsperrtem
+   Rechner. Der ML-DSA-Schlüssel steht unter `<kennung>-pq`. Der Schlüssel-Befehl der Signierstelle legt mit `--anlegen` beide an,
+   mit `--anlegen-pq` nur den zweiten zu einem bestehenden P-256-Schlüssel. Bedingung: Apple-Silizium und macOS 26 oder neuer.
+2. Das Zertifikat der Signierstelle ist ein VC 2.0, doppelt signiert unter dem Anker-Paar. `credentialSubject` hat die Form der
+   W3C Controlled Identifiers 1.0 mit beiden Schlüsseln in `verificationMethod` und `assertionMethod`. Jede `id` endet auf den
+   Thumbprint ihres Schlüssels (RFC 7638; für AKP RFC 9964 §6). Der Kern prüft es nur unter dem Anker-Satz.
+3. Der Vermerk ist ein JWS in JSON General Serialization (RFC 7515 §7.2.1). `payload` sind die acht Zeilen (Nr. 5, unverändert
+   `/1`), `signatures` hat genau zwei Einträge mit geschütztem Kopf `{alg, kid}`: ES256 und ML-DSA-65. Beide müssen gelten.
+   Eine Kompaktform oder eine Einzelsignatur gibt es nicht, auch nicht übergangsweise: Vor v3 ist kein Vermerk ausgestellt worden.
+4. Der Helfer zeichnet je Signatur die JWS-Eingabe `Kopf.Nutzlast`. Vor dem Schlüssel prüft er den Kopf (`alg` aus den zwei
+   Verfahren, `kid`) und die Form der Nutzlast. Vor der Signatur prüft er, dass der `kid` auf den Thumbprint des gewählten
+   Schlüssels endet. Die Grenze aus dem Nachtrag vom 10.11.2026 gilt für beide Schlüssel unverändert.
+5. Das Ergebnis des Laufs trägt `signierstelleVermerk: { jws, zertifikatJws }`. Das Feld `signatur` auf oberster Ebene entfällt;
+   `vermerk` (die acht Zeilen) bleibt für das Protokoll. Issuer und Studio hängen nur ein JWS mit genau zwei Signaturen an.
+6. Ist ein Schlüssel der Signierstelle in der Widerrufsliste, gilt ihr Zertifikat nicht mehr. Der Widerruf geht jedem Datum und
+   jeder Erneuerung vor.
+
+**Weg zum Nachsehen:** `node --test tests/signierstelle-v3.test.js` · `_signierstelleVermerkPruefen`, `_signierstelleWiderrufen` in
+`vivodepot.html` · `zeichnenDoppel`, `pruefenDoppel` in der Bibliothek des Prüfvermerks.
+
 ```yaml
 konformitaet:
   - aussage: >-

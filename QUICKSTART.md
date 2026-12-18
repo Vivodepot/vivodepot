@@ -1,33 +1,34 @@
-# Schnellstart
+# Quickstart with the finished product
 
-*English: [`QUICKSTART_en.md`](QUICKSTART_en.md)*
+*Deutsch: [`QUICKSTART_de.md`](QUICKSTART_de.md)*
 
-## 1. Öffnen
+## 1. Open
 
-[https://privat-de.vivodepot.org/](https://privat-de.vivodepot.org/?von=github) (englisch:
-[https://privat-en.vivodepot.org/](https://privat-en.vivodepot.org/?von=github)) in einem aktuellen Browser öffnen —
-keine Installation. Wer mag, legt die Seite auf den Startbildschirm bzw. installiert sie über das
-Browser-Menü; dann läuft sie auch offline.
+- English: [https://privat-en.vivodepot.org/](https://privat-en.vivodepot.org/?von=github)
+- German: [https://privat-de.vivodepot.org/](https://privat-de.vivodepot.org/?von=github)
+- Requirement: a current browser
+- Offline use: install the page or add it to the home screen from the browser menu
+- iPhone and iPad: open the web address, choose “Add to Home Screen” in the Share menu, create the depot in that app
 
-Auf iPhone und iPad ist die Web-Adresse der Weg: eine heruntergeladene HTML-Datei zeigt iOS nur als
-Vorschau an.
+## 2. Create a depot
 
-## 2. Depot anlegen
+1. Set a password. It encrypts the entries in the depot.
+2. Set up a recovery code and keep it separate from the password. This is also possible later in the settings; save the depot file again afterwards, as older files open only with the password.
 
-Beim ersten Start ein Passwort setzen. Das Passwort verschlüsselt das Depot. Einen zweiten Weg ins volle
-Depot gibt es nur über den Wiederherstellungs-Code, den die Anwendung beim Anlegen anbietet (oder später in
-den Einstellungen). Ohne Passwort und ohne Code kein Zugriff auf das volle Depot, auch nicht für Vivodepot selbst.
+Access to the full depot: only with the password or the recovery code, once set up.
 
-## 3. Sichern
+Loss of both the password and the recovery code: permanent loss of access. Recovery by Vivodepot is impossible.
 
-Nach dem Eintragen der ersten Angaben die Depot-Datei speichern (herunterladen) und an einem
-Ort ablegen, den man wiederfindet — einem USB-Stick, einem verschlüsselten Ordner, einer Cloud
-nach eigener Wahl. Vivodepot selbst legt nichts irgendwo ab; das ist die eigene Aufgabe der
-Nutzerin.
+## 3. Save
 
-## Danach
+1. Enter the first details.
+2. Save the depot file with “Create a backup copy” in the depot menu.
+3. Keep a copy in a second place, for example on a USB stick, in an encrypted folder or in a cloud of your choice.
 
-- [`README.md`](README.md) — was Vivodepot ist und für wen
-- [`SECURITY.md`](SECURITY.md) — wie man prüft, dass die Datei tatsächlich verschlüsselt ist
-- [`DEVELOPING.md`](DEVELOPING.md) — bauen, prüfen, selbst betreiben
-- [`docs/adr/`](docs/adr/) — warum es so gebaut ist, wie es gebaut ist
+The current working copy is kept encrypted only in this browser on this device. The browser may delete it: when storage runs low, when website data is deleted, and in Safari also after seven days without a visit. The saved depot file is the permanent copy.
+
+## Further documentation
+
+- [`README.md`](README.md): repository contents
+- [`SECURITY.md`](SECURITY.md): verification of the application, encrypted and unencrypted parts of the depot file, cryptographic parameters (German)
+- [`DEVELOPING.md`](DEVELOPING.md): build, tests, own operation

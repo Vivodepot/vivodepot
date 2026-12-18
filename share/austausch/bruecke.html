@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Austausch-Brücke (Nachtrag zu U2-ADR-512, 29.11.2026). Bauform wie pod/bruecke.html: eigene Seite, eigene Herkunft, nicht Teil
+     der Anwendung. vivodepot.html und vivodepot-lesen.html bleiben bei connect-src 'none'. Hier connect-src https:, weil die
+     Gegenstelle aus einem Modul kommt. Kein Inline-Skript, keine fremden Skripte. Ausgeliefert wird sie mit derselben CSP als
+     Kopfzeile und frame-ancestors 'none'; bis dahin verweigert das Skript den Dienst, wenn die Seite eingebettet ist. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Vivodepot — An eine Stelle senden</title>
+<link rel="stylesheet" href="bruecke.css">
+</head>
+<body>
+<h1>An eine Stelle senden</h1>
+<p class="hinweis">Diese Seite ist nicht Teil der Vivodepot-Anwendung. Sie sendet ein Dokument, das Sie in Vivodepot gewählt haben, an
+  eine Stelle, die Gesundheitsdaten nach FHIR annimmt. Die Stelle erhält das Dokument lesbar. Ihr Passwort und Ihre Schlüssel kennt diese
+  Seite nicht; Ihr Depot verlässt das Gerät nicht.</p>
+<div id="auftrag" class="kasten" hidden>
+  <p>Dokument: <output id="auftrag-was"></output></p>
+  <p>An: <output id="auftrag-an"></output></p>
+  <p>Adresse: <output id="auftrag-adresse"></output></p>
+  <p class="hinweis">Auftrag von <output id="auftrag-wer"></output></p>
+  <button id="auftrag-ja" type="button">Senden</button>
+  <button id="auftrag-nein" type="button">Nicht senden</button>
+</div>
+<p id="status" role="status"></p>
+<p id="fehler" class="fehler" role="alert"></p>
+<script src="konfiguration.js"></script>
+<script src="gegenstelle.js"></script>
+<script src="smart-backend.js"></script>
+<script src="bruecke.js"></script>
+</body>
+</html>

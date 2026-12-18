@@ -5,7 +5,7 @@
 **Nummer:** U2-ADR-062 (verifiziert: höchste belegte in `docs/adr/` ist U2-ADR-061).
 **Typ:** Datenmodell (Schema 26→27) + Krypto (Stufe-2-Cache, **außerhalb** des VdCrypto-Blocks) + Eintritts-/UI-Struktur.
 **Bezug:** **U2-ADR-015** (Zwei-Ebenen-Persistenz — Grund für die eigene ADR: der Cache lebt im `.vivodepot`-Umschlag) · U2-ADR-060 (fünf Situationsblätter) · ADR-061v3 (intern, Stufe-2-Krypto-Spec) · ADR-099 (`notfallCache` als Umschlag-Geschwister — das Muster) · U2-ADR-047 (SHL-JWE, Präzedenz Krypto außerhalb des Blocks) · Krypto-Architektur-v0.3-§5-Supersede (06.07., separater Cache gilt).
-**Status heute:** teilweise überholt durch U2-ADR-156 (nur der Mechanismus). Die AUSSAGE gilt unverändert (eine fremde Person sieht nur die Fünf-Blatt-Allowlist); der Mechanismus ist am 21.08.2026 entfallen (F5 Zug 2): statt einer verschlüsselten Abschrift trägt sie heute das Fach eines Empfängerkreises. Beleg `tests/angehoerigen-blaetter-zuschnitt.test.js`.
+**Status heute:** teilweise überholt durch U2-ADR-156 (nur der Mechanismus). Die AUSSAGE gilt unverändert (eine fremde Person sieht nur die Fünf-Blatt-Allowlist); der Mechanismus ist am 21.08.2026 entfallen (F5 Zug 2): statt einer verschlüsselten Abschrift trägt sie heute das Fach eines Empfängerkreises. Beleg `angehoerigen-blaetter-zuschnitt` (intern).
 *(Nachtrag 29.08.2026, ADR-Lücken-Prüfung: der Nachfolger-Verweis stand bereits im Text, nur nicht im ersten Satz — README-Erzeugung liest nur die erste Zeile dieses Felds. Umformuliert, kein neuer Inhalt.)*
 
 ---

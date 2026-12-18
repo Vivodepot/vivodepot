@@ -41,7 +41,7 @@
  *   Vivodepot. Er bleibt außerhalb dieser Probe: er sperrt laut ADR-062
  *   ausdrücklich „nie das volle Depot, nie den Master-Schlüssel" auf, ist
  *   Allowlist-only und trägt einen eigenen Master-Leak-Test
- *   (`tests/angehoerigen-blaetter-zuschnitt.test.js`). [G12-Einziger-Setzer] prüft
+ *   (`angehoerigen-blaetter-zuschnitt` (intern)). [G12-Einziger-Setzer] prüft
  *   diese Grenze mit — sie schloss _angDeriveKey (bis 05.10.2026 im Kern) und
  *   alle drei Vertrauensperson-Flows ein, nicht nur den Anker-Pfad.
  *

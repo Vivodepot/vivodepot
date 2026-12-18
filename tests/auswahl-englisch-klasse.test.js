@@ -14,7 +14,7 @@ const { istOeffentlich } = require('./helfer/nur-privat.js');
 const { teilDAmKern, teilDVergleichen, auswahlBaustellen, optionenAusHtml, AUSWAHL_BAUER } = require('../tools/sprachluecken-messen.js');
 
 const WURZEL = path.join(__dirname, '..');
-const BAUSTELLEN = 43;   // −1 (03.12.2026): die Auswahl einer Unterangabe am Chip ist jetzt eine Pillenreihe ohne option (die Optionen liest sammeln weiter als chipAngabe:* aus dem Template). Davor +1: Wahl der Grundlage an der Karte eines Sub-Depots (_grundlageAuswahlFuellen, in sammeln). Davor +1: Wahl des Registereintrags in der Sterbefall-Antwort (sterbefallGeschlechtKopfHTML, in sammeln; der Platzhalter kommt aus _auswahlPlatzhalterHTML)
+const BAUSTELLEN = 46;   // +2 (17.12.2026): Leer- und Werteintrag im Schritt „Angaben für diesen Antrag“ (_formatAngabeFeldHTML, in sammeln als „formatAngabe“). +1 (13.12.2026): Art und Grundlage einer Erklärung bei Dritten (_erklaerungFelderHTML, in sammeln als „erklaerung“). Davor −1 (03.12.2026): die Auswahl einer Unterangabe am Chip ist jetzt eine Pillenreihe ohne option (die Optionen liest sammeln weiter als chipAngabe:* aus dem Template). Davor +1: Wahl der Grundlage an der Karte eines Sub-Depots (_grundlageAuswahlFuellen, in sammeln). Davor +1: Wahl des Registereintrags in der Sterbefall-Antwort (sterbefallGeschlechtKopfHTML, in sammeln; der Platzhalter kommt aus _auswahlPlatzhalterHTML)
 
 test('[Auswahl·Englisch] keine Auswahl zeigt in Englisch einen Eintrag wie in Deutsch', async () => {
   const d = await teilDAmKern(WURZEL);

@@ -72,8 +72,7 @@ async function seiteMitDepot(browser) {
       .find((b) => /anleg|einricht|erstell|speicher|weiter|fertig|ok/i.test(b.textContent || ''));
     if (k) k.click();
   });
-  await seite.waitForTimeout(600);
-  const drin = await seite.evaluate(() => { const e = document.querySelector('#id-pw'); return !e || e.getBoundingClientRect().width === 0; });
+  const drin = await require('../weg-hilfen.js').bisEingerichtet(seite);
   assert.ok(drin, 'Vorlauf: das Depot ist eingerichtet');
   return { seite, fehler };
 }

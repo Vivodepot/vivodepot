@@ -42,5 +42,15 @@
       "custodianship-declaration": "75320-2",
       "spousal-emergency-representation": "75320-2"
     }
+  },
+  "registerErklaerung": {
+    "_herkunft": "HL7 FHIR R4 4.0.1, Consent (http://hl7.org/fhir/R4/consent.html): consentscope research; Kategorie LOINC 59284-0 aus dem Wertebereich consent-category; Empfänger mit v3-ParticipationType IRCP. Für Freigaben und Widersprüche, die die Person bei Dritten erklärt (13.12.2026).",
+    "ressource": "Consent",
+    "person": "Patient",
+    "kennungSystem": "urn:ietf:rfc:3986",
+    "mime": "application/fhir+json",
+    "scope": { "system": "http://terminology.hl7.org/CodeSystem/consentscope", "code": "research" },
+    "kategorie": { "system": "http://loinc.org", "code": "59284-0" },
+    "empfaenger": { "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType", "code": "IRCP" }
   }
 }

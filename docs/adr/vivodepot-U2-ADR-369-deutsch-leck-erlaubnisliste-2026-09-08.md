@@ -32,7 +32,7 @@ Aufgeschlüsselt nach Kennungspräfix/Herkunft, vier Gruppen:
 
 **Gruppe 1 — amtlicher Wortlaut (106):** KEINE eigene Übersetzung.
 [[project_immer_amtliche_fassung_kein_eigener_content]] gilt — Vivodepot ist Träger, nicht Autor.
-Cross-Check gegen `tools/textsatz-en-juristisch-offen.js#OFFEN_JURISTISCH`: alle 106 stehen dort
+Cross-Check gegen `textsatz-en-juristisch-offen (intern)#OFFEN_JURISTISCH`: alle 106 stehen dort
 bereits einzeln — kein Oversight, derselbe Zaun wie zuvor gezogen (U2-ADR-343). 0 von 106 hätten
 heute eine `AMTLICHE_UEBERSETZUNG_FESTSTELLUNG`, wenn man sie prüfte.
 
@@ -103,12 +103,12 @@ Quelle.
 dem deutschen Original befüllt, s. U2-ADR-363) — dieselbe Fehlklassifizierung wie ein bereits
 bekannter, ähnlicher Fall (U2-ADR-344-Nachtrag: acht `vollmacht:*.label`-Kennungen, die ebenfalls
 kein Rechtstext sind, wurden dort schon einmal aus `OFFEN_JURISTISCH` nach
-`tools/textsatz-en-optionswerte-daten.js` verschoben). Genau dieses, bereits etablierte Muster
+`textsatz-en-optionswerte-daten` (intern) verschoben). Genau dieses, bereits etablierte Muster
 wiederholt:
 
 1. 17 Zeilen aus `OFFEN_JURISTISCH` entfernt (151 → 134), mit Begründung im Kommentar, demselben
    Stil wie der Vorgänger-Nachtrag.
-2. 17 Übersetzungen in `tools/textsatz-en-optionswerte-daten.js` ergänzt (413 → 430 Optionswerte).
+2. 17 Übersetzungen in `textsatz-en-optionswerte-daten` (intern) ergänzt (413 → 430 Optionswerte).
 3. Beide Generatoren (`textsatz-en-modul-erzeugen.js`, `textsatz-de-modul-erzeugen.js`) neu
    laufen lassen — Gesamtzahl bleibt 3499 (nur verschoben, nicht addiert/entfernt).
 
@@ -124,7 +124,7 @@ Der Glossar-Wächter (`tests/textsatz-en-begriffe-pruefen.test.js`) hielt drei d
   01.09.2026: weder „carer" noch „custodian" noch „guardian" trifft §1814 ff. BGB).
 - `vollmacht:vm_vermoegen_konten.label`: „Accounts, securities, safe deposit boxes" →
   **„Accounts, custody accounts, safes"**, UND als fünfte Stelle in die bestehende
-  `Depot`-Ausnahmeliste aufgenommen (`tools/textsatz-en-begriffe-pruefen.js`) — dieselbe
+  `Depot`-Ausnahmeliste aufgenommen (`textsatz-en-begriffe-pruefen` (intern)) — dieselbe
   Vollmachts-Befugnis wie die bereits ausgenommene längere Schwester-Kennung
   `vorsorge.vorsorge_instrumente/vm_vermoegen_konten.label`, dasselbe echte Bank-/
   Wertpapierdepot, nicht das Produkt.

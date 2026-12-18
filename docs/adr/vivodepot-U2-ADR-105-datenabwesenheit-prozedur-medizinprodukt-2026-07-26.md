@@ -8,7 +8,7 @@
 U2-ADR-098/099 (Klausel-Format, Prüfstand)
 **Anker:** Messung (interner Bericht vom 26.07.2026) — offizieller HL7-Validator
 **6.9.12**, lokal und offline, mit `hl7.fhir.uv.ips#2.0.0` + `hl7.fhir.eu.eps#1.0.0-ballot`
-**Status heute:** gilt — Beleg `tests/fhir-daten-abwesend.test.js`, `tests/n2-zug1-ips-nilknown-waechter.test.js`.
+**Status heute:** gilt — Beleg `fhir-daten-abwesend` (intern), `tests/n2-zug1-ips-nilknown-waechter.test.js`.
 
 ---
 
@@ -64,7 +64,7 @@ Drei Negativkontrollen zeigen, dass dieses Grün ein Urteil ist und kein Durchwi
 nicht erlaubt"); ein `data-absent-reason` mit einem Code außerhalb des ValueSets fällt ebenfalls. Der
 Validator prüft die Extension **inhaltlich**, URL und Code.
 
-**Zwei Tests hielten die falschen Formen fest** und sind umgeschrieben: `tests/fhir-ips.test.js`
+**Zwei Tests hielten die falschen Formen fest** und sind umgeschrieben: `fhir-ips` (intern)
 pinnte „ohne Jahr KEIN performed*" und „Medizinprodukte-Sektion bleibt IMMER leer". Beide tragen jetzt
 die Messung als Begründung.
 

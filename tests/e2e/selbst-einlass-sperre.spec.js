@@ -62,7 +62,7 @@ test('[Sperre·E2E·Weg 1] der Knopf steht; ein unsigniertes Modul aus einer Dat
     await page.waitForTimeout(1500);
     await expect(page.locator('#erweiterung-hinzufuegen-frage'), 'keine Rückfrage für ein unsigniertes Modul').toHaveCount(0);
     expect(await page.evaluate(() => (window.__vdOeffentlich.ankerDaten().textsatzModule || []).length), 'nichts eingelesen').toBe(0);
-    await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toHaveCount(0);
+    await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung importiert' })).toHaveCount(0);
   } finally {
     fs.rmSync(ordner, { recursive: true, force: true });
   }

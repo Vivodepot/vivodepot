@@ -20,8 +20,8 @@ const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8
 const HASH = 'sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 const VERWEIS = { modulTyp: 'lokalesModell', moduleVersion: 1, id: 'zz-probe', label: 'Probe-Modell', sprache: 'de', modellHash: HASH, herkunft: 'probe' };
 // Was der Autor liefern darf; alles Weitere setzt der Einlass (`_EINLASS_META_FELDER` plus `appVersion`).
-const AUTOR = ['modulTyp', 'moduleVersion', 'id', 'label', 'sprache', 'modellHash', 'herkunft'];
-const VOM_EINLASS = ['appVersion', 'ungeprueft', 'eingelassenAm', 'anbieterId', 'anbieterIdGeprueft', 'pruefstufe', 'beleg', 'abWerk'];
+const AUTOR = ['modulTyp', 'moduleVersion', 'id', 'label', 'sprache', 'modellHash', 'kaufbelegPflicht', 'herkunft'];
+const VOM_EINLASS = ['appVersion', 'ungeprueft', 'eingelassenAm', 'anbieterId', 'anbieterIdGeprueft', 'pruefstufe', 'beleg', 'abWerk', 'kaufKennung'];
 const GEPINNT = AUTOR.concat(VOM_EINLASS);
 // Namen, die als Adresse, Pfad oder Modelldaten taugen würden — keiner darf je auf die Liste.
 const VERBOTEN = /url|uri|href|pfad|path|datei|file|bytes|daten|data|quelle|source|download|endpoint|host/i;

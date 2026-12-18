@@ -15,7 +15,8 @@
      · shlAblageUrlPruefen, der Rückgabe-Text der Ablage (ablageRueckgabeLesen, shlLinkAusRueckgabe), shlUriBauen,
        shlLinkMitAbholseite — der Link,
      · die Adressen von Ablage, Abholseite und „Freigabe zurücknehmen“ als Verweis auf MARKEN_ADRESSEN des Studios (eine
-       Marken-Stelle je Datei, tools/marken-adressen-pruefen.js); die Werte dort müssen denen des Kerns gleichen, sonst Drift.
+       Marken-Stelle je Datei, tools/marken-adressen-pruefen.js); die Werte dort müssen denen der Marke Vivodepot gleichen
+       (tools/marken/vivodepot-marke.json, Feld adressen; der Kern trägt seit 13.12.2026 keine Adresse mehr), sonst Drift.
    Die Hilfen _jwsB64u* stehen im Studio schon auf oberster Ebene, byte-gleich zum Kern; sie werden nicht verdoppelt.
    _eigenerWert steht im Studio nur gekapselt (Bereich EINLASS-REGELN) und kommt darum wörtlich mit.
    NICHT EINGERÜCKT: der Hüllen-Prüfer (tools/krypto-block-propagation-pruefen.js, Soll-Liste tools/krypto-huelle-soll.json)
@@ -34,6 +35,7 @@ const path = require('node:path');
 const REPO = path.join(__dirname, '..');
 const KERN = path.join(REPO, 'vivodepot.html');
 const GENERATOR = path.join(REPO, 'vivodepot-studio.html');
+const MARKE = path.join(REPO, 'tools', 'marken', 'vivodepot-marke.json');
 
 const BEGIN = '/* SHL-TEILE:BEGIN — generierter Bereich (tools/build-shl-teile.js); Quelle: vivodepot.html _jweCompactDir, _shlTeile, auszugLinkTeile, shlUriBauen */';
 const ENDE = '/* SHL-TEILE:END */';
@@ -68,23 +70,22 @@ function funktion(quelle, kopf) {
   if (tiefe !== 0) throw new Error('Funktion nicht geschlossen: ' + kopf);
   return quelle.slice(a, i);
 }
-function marke(quelle, schluessel, wo = 'im Kern') {
+function marke(quelle, schluessel, wo = 'im Studio') {
   const a = einmal(quelle, '\nconst MARKEN_ADRESSEN = Object.freeze({');
   const m = new RegExp('\\n  ' + schluessel + ": '(https://[^']+)'").exec(quelle.slice(a, quelle.indexOf('\n});', a)));
   if (!m) throw new Error('MARKEN_ADRESSEN.' + schluessel + ' fehlt ' + wo);
   return m[1];
 }
 const SHL_MARKEN = Object.freeze(['shlAblage', 'shlAbholen', 'shlZuruecknehmen']);
-/* Die Studio-Marken-Stelle trägt dieselben drei Adressen wie der Kern; weicht eine ab, ist das Drift (Liste der Abweichungen). */
-function markenAbweichungen(kern, studio) {
-  return SHL_MARKEN.filter((s) => marke(kern, s) !== marke(studio, s, 'im Studio'));
+/* Die Studio-Marken-Stelle trägt dieselben drei Adressen wie das Marken-Modul Vivodepot (`modul`, geparst); weicht eine ab,
+   ist das Drift (Liste der Abweichungen). */
+function markenAbweichungen(modul, studio) {
+  const soll = (modul && modul.adressen) || {};
+  return SHL_MARKEN.filter((s) => soll[s] !== marke(studio, s));
 }
 
 function shlTeileAusKern(k) {
   return {
-    ablage: marke(k, 'shlAblage'),
-    abholen: marke(k, 'shlAbholen'),
-    zuruecknehmen: marke(k, 'shlZuruecknehmen'),
     stuecke: [
       zeile(k, 'const VERZEICHNIS_JWE_TYP = '),
       zeile(k, 'const SHL_URI_PRAEFIX = '),
@@ -115,11 +116,13 @@ function studioRegion(t) {
     BEGIN,
     '/* WÖRTLICH aus vivodepot.html erzeugt — nicht von Hand bearbeiten, nicht einrücken (der Hüllen-Prüfer vergleicht die Körper',
     '   byte-genau mit dem Kern). Das Studio verschlüsselt ein Bündel mit dem Quelltext des Kerns, damit Datei und Link dieselben sind',
-    '   wie bei „Sicher weitergeben“. Die Adressen stehen in MARKEN_ADRESSEN des Studios, gleich denen des Kerns. Erreichbar allein über `KERN_SHL_TEILE`. */',
+    '   wie bei „Sicher weitergeben“. Die Adressen stehen in MARKEN_ADRESSEN des Studios, gleich denen der Marke Vivodepot (tools/marken/vivodepot-marke.json);',
+    '   _shlAbholUrl liest im Kern das Marken-Modul, hier die Marken-Stelle des Studios. Erreichbar allein über `KERN_SHL_TEILE`. */',
     'const KERN_SHL_TEILE = (function () {',
     'const SHL_ABLAGE_URL = MARKEN_ADRESSEN.shlAblage;',
     'const SHL_ABHOL_URL = MARKEN_ADRESSEN.shlAbholen;',
     'const SHL_ZURUECKNEHMEN_URL = MARKEN_ADRESSEN.shlZuruecknehmen;',
+    'function _shlAbholUrl() { return SHL_ABHOL_URL; }',
     ...t.stuecke,
     'return Object.freeze({ auszugLinkTeile, shlLinkAusRueckgabe, shlLinkMitAbholseite, shlAblageUrlPruefen, SHL_URI_PRAEFIX,',
     '  ABLAGE: SHL_ABLAGE_URL, ABHOLEN: SHL_ABHOL_URL, ZURUECKNEHMEN: SHL_ZURUECKNEHMEN_URL });',
@@ -141,10 +144,10 @@ function main() {
   const kern = fs.readFileSync(KERN, 'utf8');
   const region = studioRegion(shlTeileAusKern(kern));
   const q = fs.readFileSync(ziel, 'utf8');
-  const ab = markenAbweichungen(kern, q);
+  const ab = markenAbweichungen(JSON.parse(fs.readFileSync(MARKE, 'utf8')), q);
   if (ab.length) {
-    console.error('build-shl-teile: DRIFT — MARKEN_ADRESSEN in ' + path.basename(ziel) + ' weicht vom Kern ab: ' + ab.join(', '));
-    console.error('  Abhilfe: dieselben Adressen wie in MARKEN_ADRESSEN von vivodepot.html eintragen');
+    console.error('build-shl-teile: DRIFT — MARKEN_ADRESSEN in ' + path.basename(ziel) + ' weicht von der Marke ab: ' + ab.join(', '));
+    console.error('  Abhilfe: dieselben Adressen wie im Feld adressen von tools/marken/vivodepot-marke.json eintragen');
     process.exit(1);
   }
   const neu = regionErsetzen(q, region, path.basename(ziel));
@@ -159,4 +162,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { shlTeileAusKern, studioRegion, markenAbweichungen, SHL_MARKEN, regionErsetzen, BEGIN, ENDE, GENERATOR, KERN };
+module.exports = { shlTeileAusKern, studioRegion, markenAbweichungen, SHL_MARKEN, regionErsetzen, BEGIN, ENDE, GENERATOR, KERN, MARKE };

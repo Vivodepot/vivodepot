@@ -1,0 +1,150 @@
+[
+  {
+    "id": "patientenverfuegung",
+    "behoerde": "bmj",
+    "felder": [
+      {
+        "feldname": "Testtext 1",
+        "feldtyp": "jaNein",
+        "pflicht": false,
+        "bereich": "Vorsorge"
+      },
+      {
+        "feldname": "Testtext 2",
+        "feldtyp": "datum",
+        "pflicht": false,
+        "bereich": "Vorsorge"
+      },
+      {
+        "feldname": "Testtext 3",
+        "feldtyp": "text",
+        "pflicht": false,
+        "bereich": "Vorsorge"
+      }
+    ],
+    "wortlaut": "Testtext 4",
+    "wortlautQuelle": {
+      "behoerde": "Testtext 5",
+      "titel": "Testtext 6",
+      "url": "https://www.bmj.de/SharedDocs/Downloads/DE/Service/Formulare/Patientenverfuegung_Textbausteine_pdf.pdf",
+      "lizenz": "Testtext 7",
+      "stand": "Testtext 8"
+    },
+    "wortlautQuelleBroschuere": {
+      "behoerde": "Testtext 5",
+      "titel": "Testtext 9",
+      "url": "https://www.bmj.de/SharedDocs/Publikationen/DE/Broschueren/Patientenverfuegung.html"
+    }
+  },
+  {
+    "id": "betreuungsverfuegung",
+    "behoerde": "bmj",
+    "felder": [
+      {
+        "feldname": "Testtext 1",
+        "feldtyp": "jaNein",
+        "pflicht": false,
+        "bereich": "Vorsorge"
+      },
+      {
+        "feldname": "Testtext 2",
+        "feldtyp": "datum",
+        "pflicht": false,
+        "bereich": "Vorsorge"
+      },
+      {
+        "feldname": "Testtext 3",
+        "feldtyp": "text",
+        "pflicht": false,
+        "bereich": "Vorsorge"
+      }
+    ],
+    "wortlaut": "Testtext 10",
+    "wortlautQuelle": {
+      "behoerde": "Testtext 5",
+      "titel": "Testtext 11",
+      "stand": "Testtext 12",
+      "url": "https://www.bmj.de/SharedDocs/Downloads/DE/Formular/Betreuungsverfuegung.pdf",
+      "lizenz": "Testtext 7"
+    },
+    "wortlautQuelleBroschuere": {
+      "behoerde": "Testtext 5",
+      "titel": "Testtext 13",
+      "url": "https://www.bmj.de/SharedDocs/Publikationen/DE/Broschueren/Betreuungsrecht.html"
+    }
+  },
+  {
+    "id": "vorsorgevollmacht",
+    "behoerde": "bmj",
+    "felder": [
+      {
+        "feldname": "Testtext 1",
+        "feldtyp": "jaNein",
+        "pflicht": false,
+        "bereich": "Vorsorge"
+      },
+      {
+        "feldname": "Testtext 2",
+        "feldtyp": "datum",
+        "pflicht": false,
+        "bereich": "Vorsorge"
+      },
+      {
+        "feldname": "Testtext 3",
+        "feldtyp": "text",
+        "pflicht": false,
+        "bereich": "Vorsorge"
+      }
+    ],
+    "wortlaut": "Testtext 14",
+    "wortlautQuelle": {
+      "behoerde": "Testtext 5",
+      "titel": "Testtext 15",
+      "stand": "Testtext 12",
+      "url": "https://www.bmj.de/SharedDocs/Downloads/DE/Formular/Vorsorgevollmacht.pdf",
+      "lizenz": "Testtext 7"
+    },
+    "wortlautQuelleBroschuere": {
+      "behoerde": "Testtext 5",
+      "titel": "Testtext 13",
+      "url": "https://www.bmj.de/SharedDocs/Publikationen/DE/Broschueren/Betreuungsrecht.html"
+    }
+  },
+  {
+    "id": "organspende",
+    "behoerde": "bzga",
+    "felder": [
+      {
+        "feldname": "Testtext 1",
+        "feldtyp": "jaNein",
+        "pflicht": false,
+        "bereich": "Gesundheit"
+      },
+      {
+        "feldname": "Testtext 2",
+        "feldtyp": "datum",
+        "pflicht": false,
+        "bereich": "Gesundheit"
+      },
+      {
+        "feldname": "Testtext 3",
+        "feldtyp": "text",
+        "pflicht": false,
+        "bereich": "Gesundheit"
+      }
+    ],
+    "wortlaut": "Testtext 16",
+    "wortlautQuelle": {
+      "behoerde": "Testtext 17",
+      "titel": "Testtext 18",
+      "url": "https://www.bundesgesundheitsministerium.de/fileadmin/Dateien/3_Downloads/O/Organspende/Organspendeausweis_ausfuellbar.pdf",
+      "lizenz": "Testtext 7",
+      "stand": "Testtext 19"
+    },
+    "wortlautQuelleBroschuere": {
+      "behoerde": "Testtext 17",
+      "titel": "Testtext 20",
+      "url": "https://example.org/"
+    }
+  }
+]

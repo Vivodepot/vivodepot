@@ -70,7 +70,7 @@ test('[Eingang · 2] kein Kacheltext verspricht eine Direktübertragung', () => 
   assert.deepEqual(befundeDirekt(HTML), []);
 });
 test('[Eingang · 2 · Rot-Beweis] „direkt in ihr Depot“ (der Entwurfstext vor der Übergabe-Entscheidung) wird gefunden', () => {
-  const kopie = HTML.replace('Sie geben Unterlagen als Datei in offenen Formaten heraus. Die Person legt sie in ihrem Depot ab.', 'Personen erhalten Ihre Unterlagen direkt in ihr Depot.');
+  const kopie = HTML.replace('Sie exportieren Unterlagen als Datei in offenen Formaten. Die Person legt sie in ihrem Depot ab.', 'Personen erhalten Ihre Unterlagen direkt in ihr Depot.');
   assert.notEqual(kopie, HTML);
   assert.deepEqual(befundeDirekt(kopie), ['ein-bereitstellen']);
 });
@@ -89,7 +89,7 @@ test('[Eingang · 4] höchstens eine der Ziel-Kacheln spricht von Gesundheit ode
   assert.ok(gesundheitsKacheln(HTML).length <= 1, gesundheitsKacheln(HTML).join(', '));
 });
 test('[Eingang · 4 · Rot-Beweis] zwei Gesundheitskacheln fallen auf', () => {
-  const kopie = HTML.replace('Sie geben Unterlagen als Datei in offenen Formaten heraus.', 'Für Ihre Praxis: Anamnese und Pflegeplan.')
+  const kopie = HTML.replace('Sie exportieren Unterlagen als Datei in offenen Formaten.', 'Für Ihre Praxis: Anamnese und Pflegeplan.')
     .replace('Sie sagen, welche Angaben Sie brauchen.', 'Für Kliniken: Aufnahme ins Krankenhaus.');
   assert.ok(gesundheitsKacheln(kopie).length >= 2);
 });

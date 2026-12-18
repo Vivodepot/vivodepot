@@ -88,6 +88,32 @@ test('[Fristen·Rot-Beweis] eine Zeile ohne ausreichenden Grund, ohne Datum oder
   assert.match(fehlerMit({ erstmals: '2027-01-01' }), /liegt nach `neueFrist`/);
 });
 
+test('[Fristen·Ohne Termin] eine frist-lose Klausel ist mit Bauschritt und Eigentümer gedeckt, ohne Datum (12.12.2026)', () => {
+  const k = klausel({ frist: null });
+  const z = { adr: k.adr, aussage: k.aussage, art: 'ohne-frist', grund: 'Offene Klausel, die ein benannter Bauschritt mit seiner Probe schließt.',
+    bis: 'B2 mit Probe', eigentuemer: 'Krypto' };
+  const r = F.fristenPruefen(erhebung(k), mitZeile(z), HEUTE);
+  assert.deepEqual(r.fehler, []);
+  assert.match(r.gedeckt.join('|'), /gedeckt bis zum Bauschritt B2 mit Probe \(Eigentümer Krypto\)/);
+  // Auch weit nach heute bleibt sie gedeckt: es gibt kein Datum, das ablaufen könnte.
+  assert.deepEqual(F.fristenPruefen(erhebung(k), mitZeile(z), '2030-01-01').fehler, []);
+});
+
+test('[Fristen·Ohne Termin·Rot-Beweis] ohne `bis` und ohne Datum, ohne Eigentümer, bei abgelaufener Frist oder nach dem Schließen ist die Zeile rot', () => {
+  const k = klausel({ frist: null });
+  const basis = { adr: k.adr, aussage: k.aussage, art: 'ohne-frist', grund: 'Offene Klausel, die ein benannter Bauschritt mit seiner Probe schließt.' };
+  const fehlerMit = (z, kl = k) => F.fristenPruefen(erhebung(kl), mitZeile(z), HEUTE).fehler.join('|');
+  assert.match(fehlerMit(basis), /`neueFrist` ist kein Datum .*oder ohne Termin: `bis`/, 'weder `bis` noch Datum');
+  assert.match(fehlerMit({ ...basis, bis: 'B2' }), /`eigentuemer` fehlt/);
+  assert.match(fehlerMit({ ...basis, eigentuemer: 'Krypto' }), /`bis` \(der Bauschritt\) fehlt/);
+  assert.match(fehlerMit({ ...basis, bis: 'B2', eigentuemer: 'Krypto', erstmals: '2026-09-01' }), /`bis` und ein Datum zugleich/);
+  // Eine abgelaufene Frist bleibt beim Datum: `bis` deckt sie nicht.
+  const alt = klausel({ frist: '2026-09-20' });
+  assert.match(fehlerMit({ ...basis, art: 'abgelaufen', bis: 'B2', eigentuemer: 'Krypto' }, alt), /`neueFrist` ist kein Datum/);
+  // Geschlossen (keine offene Klausel mehr): die Zeile ist zu streichen.
+  assert.match(F.fristenPruefen(erhebung(klausel({ frist: '2026-12-31' })), mitZeile({ ...basis, bis: 'B2', eigentuemer: 'Krypto' }), HEUTE).fehler.join('|'), /Zeile streichen/);
+});
+
 test('[Fristen·Verlängerung] die erste Frist wird nicht still nachgezogen: `erstmals` muss die Frist im ADR sein, sonst rot — und der Zähler ist im Bericht zu sehen', () => {
   const k = klausel({ frist: '2026-09-20' });
   const nachgezogen = F.fristenPruefen(erhebung(k), mitZeile(zeileFuer(k, { erstmals: '2026-09-25' })), HEUTE);
@@ -189,7 +215,9 @@ test('[Fristen·CLI·Rot-Beweis am echten Bestand] an einem fernen Tag ist jede 
   const offen = /davon (\d+) offen/.exec(r.aus);
   assert.ok(offen && Number(offen[1]) > 0, 'Vorbedingung: es gibt offene Klauseln');
   const funde = (r.aus.match(/ungedeckt|Deckung in der Grundlinie lief am .* ab/g) || []).length;
-  assert.equal(funde, Number(offen[1]), 'jede einzelne wird gemeldet');
+  // Ausgenommen sind die Zeilen ohne Termin (bis + eigentuemer, 12.12.2026): sie decken bis zum Bauschritt, nicht bis zu einem Tag.
+  const ohneTermin = GRUNDLINIE.zeilen.filter((z) => z.art === 'ohne-frist' && z.bis !== undefined && z.neueFrist === undefined).length;
+  assert.equal(funde, Number(offen[1]) - ohneTermin, 'jede einzelne mit Datum wird gemeldet');
 });
 
 test('[Fristen·CLI] eine Zeile der Grundlinie deckt in der Kommandozeile; ohne lesbare Grundlinie ist der Lauf rot', () => {

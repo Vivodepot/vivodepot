@@ -20,8 +20,8 @@ const PW = 'Fassung-Probe-2026!';
 const MODUL = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'ig-regelauszug.json'), 'utf8'));
 const IPS_IM_MODUL = MODUL.dokumente.find((d) => d.ig === 'hl7.fhir.uv.ips').paket;
 const ANDERE_FASSUNG = 'hl7.fhir.uv.ips#' + (IPS_IM_MODUL.endsWith('#9.9.9') ? '9.9.8' : '9.9.9');
-const VERGLEICH_NEU = 'function _medDokTypZuIg(ig) { return MED_DOK_TYPEN.find((d) => _igSelbesPaket(d.ig, ig)) || null; }';
-const VERGLEICH_ALT = 'function _medDokTypZuIg(ig) { return MED_DOK_TYPEN.find((d) => d.ig === ig) || null; }';
+const VERGLEICH_NEU = 'function _medDokTypZuIg(ig) { return _medDokTypenAlle().find((d) => _igSelbesPaket(d.ig, ig)) || null; }';
+const VERGLEICH_ALT = 'function _medDokTypZuIg(ig) { return _medDokTypenAlle().find((d) => d.ig === ig) || null; }';
 
 function frischerLader() {
   delete require.cache[require.resolve('./load-kern.js')];

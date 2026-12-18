@@ -153,6 +153,11 @@ vorher wird nichts eingelassen. Ungeprüfte Erweiterungen gibt es nicht.
 **Weg zum Nachsehen:** die Proben `[Einlass·nur-signiert]` · `modulEinlassen` und `_einlassNurGeprueft` in
 `vivodepot.html` · `_modulBelegNachpruefenLesen` in `vivodepot-lesen.html`.
 
+## Nachtrag 13.12.2026 — „beim Öffnen nachgeprüft“ heißt: diese Fassung wurde geprüft
+
+Der Punkt „Altbestand“ vom 29.11.2026 gilt weiter für alles, was nie geprüft wurde. Was mit der Signatur der Signierstelle eingelassen
+wurde, wirkt auch nach dem Ablauf oder Widerruf eines Zertifikats weiter (U2-ADR-186; Regel in U2-ADR-499, Nachtrag 13.12.2026).
+
 ## Cross-Referenz
 
 `tests/einlassweg-module.test.js` · `tests/a437-anbieter-kennung-register.test.js` ·

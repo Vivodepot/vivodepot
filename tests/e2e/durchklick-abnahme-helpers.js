@@ -149,7 +149,7 @@ async function personaDepotAufbauen(page, personaId) {
 }
 
 /* ── Geburtsdatum-Schreibwege (23.09.2026) — EIN Ort für die Klickfolge, ZWEI
-   Verwender: `tools/produkt-durchklick-messen.js` (Abnahme-Durchklick, läuft nur auf Anruf) UND
+   Verwender: `produkt-durchklick-messen` (intern) (Abnahme-Durchklick, läuft nur auf Anruf) UND
    `tests/e2e/durchklick-abnahme-geburtsdatum-schreibwege.spec.js` (Behauptung, läuft bei jedem
    Push). Ein Werkzeug-Modus allein hätte das 14.09.-Muster (ein Schreibweg verliert ein Feld,
    niemand merkt es vor dem nächsten freiwilligen Durchklick) nicht verhindert — nur eine Probe

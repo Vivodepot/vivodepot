@@ -24,8 +24,8 @@ function findeMarker(text) {
 function geliefert() {
   const dateien = [
     'vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html', 'sw.js',
-    'tools/textsatz-de-modul.json', 'tools/textsatz-en-modul.json',
-    'tools/textsatz-en-daten.js', 'tools/erscheinungsbild-modul.js',
+    'tools/textsatz-de-modul.json', 'tools/textsatz-en-modul.json', 'tools/erscheinungsbild-modul.js',
+    path.join('tools', 'textsatz-en-daten.js'),   // zuschnitt-privat: öffentlich zurückgehalten, existsSync lässt die Datei dort aus
   ];
   return dateien.filter((d) => fs.existsSync(path.join(REPO, d)));
 }

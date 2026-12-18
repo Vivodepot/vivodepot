@@ -34,6 +34,10 @@ Quelle der Schnitte seit 23.09.2026: Release v4.1, `Inter-4.1.zip` (SHA-256 `988
 `InterVariable.ttf` und `InterVariable-Italic.ttf`, „Version 4.001;git-9221beed3"; die vorigen Schnitte stammten aus git-66647c0bb.
 Rezept, Herkunft und Prüfsummen: `tools/schrift-pdf-quellen/README.md`. Seit v896 reisen die Schnitte im Erscheinungsbild-Modul (`schriften[]`, `pdf: true`).
 
+**Inter Grek Cyrl (Schrift-Modul Griechisch und Kyrillisch, PDF-Einbettung)** — Copyright (c) The Inter Project Authors — SIL Open Font License 1.1
+`https://github.com/rsms/inter` — Volltext siehe `OFL.txt`. Zugeschnitten aus demselben Release v4.1 (`Inter-4.1.zip`, SHA-256 wie oben) auf Latein,
+Griechisch und Kyrillisch, unter eigenem Familiennamen. Rezept: `tools/schrift-modul-erzeugen.js`; Quelle und Prüfsummen: `tools/erscheinung/schrift-module/grek-cyrl/modul.json`.
+
 **sRGB-Farbprofil sRGB2014.icc (Ausgabe-Intent der PDF/A-Ausgaben)** — Copyright International Color Consortium, 2015 — ICC-Profil-Lizenz: „This profile is made available by the International Color Consortium, and may be copied, distributed, embedded, made, used, and sold without restriction. Altered versions of this profile shall have the original identification and copyright information removed and shall not be misrepresented as the original profile.“
 `https://registry.color.org/rgb-registry/srgbprofiles` — unverändert als Base64 im Kern (Region `PDF-ICC-B64`), SHA-256 `384b832de3412066743b52a75ee906b6fb9fb8d9e09e936fc2c43223815c6e0a`; Lizenz: `https://registry.color.org/profile-library/` (Abschnitt Licensing), nachgesehen 01.10.2026.
 
@@ -93,6 +97,9 @@ Der Druck erfolgt unter Verwendung der maschinenlesbaren Fassung des Bundesinsti
 
 **LOINC** — Regenstrief Institute, Inc., LOINC-Lizenz:
 This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
+
+**UCUM** — Regenstrief Institute, Inc., UCUM-Lizenz Version 1.2 (Tabelle ucum-essence.xml, Fassung 2.3, unverändert):
+Copyright © Regenstrief Institute, Inc. All rights reserved. Licensed under the UCUM License (the “License”); you may not use this file except in compliance with the License. You may obtain a copy of the License at https://unitsofmeasure.org/license. Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an “AS IS” BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
 **ISO 4217 (Währungscodes)** — Codes einer internationalen Norm, nur die von Vorlagen verwendeten Codes (EUR, USD, GBP, CHF) mit eigener Bezeichnung; die vollständige Liste lädt die Person selbst:
 Währungscodes nach ISO 4217. Die Codeliste pflegt die SIX Group als Maintenance Agency im Auftrag der ISO. Vivodepot übernimmt nur die verwendeten Codes, mit eigener Bezeichnung, keine Inhalte der Liste.

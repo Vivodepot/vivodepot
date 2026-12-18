@@ -138,7 +138,9 @@ test('[M1·Zug1] wie viele der eingebauten Datumsfelder tragen die Marke — von
   // weil der Zuschuss keine Unterlage ist, die erneuert werden muss. mitMarke bleibt bei 10.
   // 50 → 51 (05.11.2026, U2-ADR-465 Nr. 35: Anmeldung, fünf Felder): das Einzugsdatum, ohne Marke.
   // 51 → 52 (17.11.2026, S-7b U2-ADR-527): socialInsurance.reducedRateProofs/reductionValidUntil, ohne Marke.
-  assert.equal(datumsfelder, 52, 'von zweiundfünfzig Datumsfeldern insgesamt');
+  // 52 → 53 (13.12.2026, Schema 111): das Datum je Impfung (health.vaccinations/date), ohne Marke.
+  // 53 → 57 (15.12.2026, Vorausplanung für den Notfall): Gespräch, ärztliche Gegenzeichnung, eigene Unterschrift, nächste Überprüfung, ohne Marke.
+  assert.equal(datumsfelder, 57, 'von siebenundfünfzig Datumsfeldern insgesamt');
   // Ein Geburtsdatum läuft nicht ab — das ist der Sinn der Marke, nicht ihr Nebeneffekt.
   assert.equal(V.feldHatMarke('identitaet', 'birthDate', 'laeuftAb'), false);
   // `ausweis_gueltig` existiert seit Glied 3 nicht mehr als Skalarfeld — kein Absturz, keine Marke.

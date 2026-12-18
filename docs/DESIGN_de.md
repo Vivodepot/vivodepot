@@ -505,10 +505,10 @@ Vivodepot ist ein persönliches Depot, das alles Wichtige eines Lebens an einem 
 Arbeit, Gesundheit –, verschlüsselt und bei den Menschen selbst. Die Unterlagen liegen verschlüsselt bei der Person selbst, und sie
 entscheidet, was davon wohin geht.
 
-Und wofür nicht:
+Was dabei gilt:
 
 - Die Anwendung sendet keine Daten aus Ihrem Depot an einen Server.
-- Kostenlos · ohne Konto · offener Kern.
+- Kostenlos · eine verschlüsselte Datei · offener Kern.
 - Wir verkaufen keine Daten.
 - Keine Tracking-Cookies, keine Analyse-Werkzeuge und keine Werbetechnologien.
 - Vivodepot ist ein Werkzeug. Wir vermitteln keine Versicherungen, keine Finanzprodukte und keine Beratung.
@@ -576,7 +576,7 @@ Seite auf Weiß und vertieft das Salbei auf 7:1 gegen Weiß.
 | `--warning` | #c4a558 | #c4a558 | #c4a558 | Bernstein heißt Warnung, sonst nirgends: Rand und Zeichen einer Warnung, nie Schmuck und nie Marke. |
 | `--error` | #a33a2a | #a33a2a | #a33a2a | Ziegelrot heißt Fehler: ein Feld, das so nicht geht, oder etwas, das fehlt. |
 | `--success` | #4F6539 | #d4d7d1 | #4a5f3a | Erfolg trägt das Salbei der Aktion: gelungen sieht aus wie getan. |
-| `--info` | #3d5878 | #3d5878 | #3d5878 | Schieferblau heißt Herkunft: eingelesen von einer Stelle, nicht selbst eingetragen. |
+| `--info` | #3d5878 | #3d5878 | #3d5878 | Schieferblau heißt Herkunft: importiert von einer Stelle, nicht selbst eingetragen. |
 
 Über den Farben liegen die Rollen der zweiten Schicht. Eine Stelle der Oberfläche nennt eine Rolle, nicht eine Farbe; ein anderes
 Erscheinungsbild ändert die Farbe hinter der Rolle, nie die Rolle selbst.

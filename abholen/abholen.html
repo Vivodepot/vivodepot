@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Abholseite (Abhol-Baustein EU Health Data API). Dieselbe Bauform wie pod/bruecke.html und share/empfangen.html: eigene Seite,
+     eigene Herkunft, nicht Teil der Anwendung. vivodepot.html und vivodepot-lesen.html bleiben bei connect-src 'none'. Diese
+     Seite kennt nur die festen Einrichtungen aus abholen/gegenstellen/; die Kopfzeile des Servers setzt connect-src auf 'self'
+     und die Hosts dieser Module (basis, hosts). Das meta hier darf nicht enger sein als die Kopfzeile, sonst schnitte es die
+     Module ab; es gilt die Schnittmenge, also die Kopfzeile. Eine frei eingegebene Adresse geht nur über
+     abholen-andere-adresse.html, mit eigener CSP. Kein Inline-Skript, keine fremden Skripte. Alle Texte kommen aus
+     abholen/sprachen/<sprache>.json. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https:; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Vivodepot</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="abholen.css">
+</head>
+<body data-art="fest">
+<h1 id="titel"></h1>
+<p id="einleitung" class="hinweis"></p>
+<div id="wahl" class="kasten">
+  <label><span id="einrichtung-beschriftung"></span>
+    <select id="einrichtung"></select></label>
+  <button id="anmelden" type="button"></button>
+  <p><a id="anderer-weg" href="abholen-andere-adresse.html"></a></p>
+</div>
+<div id="ergebnis" class="kasten" hidden>
+  <p id="stand" role="status"></p>
+  <p id="nicht-angeboten" class="hinweis" hidden></p>
+  <div id="dateien"></div>
+  <button id="abmelden" type="button"></button>
+</div>
+<p id="fehler" class="fehler" role="alert" hidden></p>
+<script src="smart-patient.js"></script>
+<script src="abholen-daten.js"></script>
+<script src="abholen.js"></script>
+</body>
+</html>

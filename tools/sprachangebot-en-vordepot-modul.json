@@ -9,7 +9,7 @@
   "texte": {
     "strings:welcomeLeitsatz.text": "One place for the data of a whole life",
     "strings:appTagline.text": "Everything important in one place: from family and finances to housing, work and health.",
-    "strings:welcomeUnterzeile.text": "Offline, encrypted, no account. For the doctor's appointment, the move, the emergency: put together what is needed right now.",
+    "strings:welcomeUnterzeile.text": "For the doctor's appointment, the move, the emergency: put together what is needed right now.",
     "strings:welcomeWeiter.text": "What would you like to do?",
     "strings:welcomeHierAnfangen.text": "Look around first, without saving",
     "strings:welcomeDepotAnlegen.text": "Create depot",
@@ -58,6 +58,8 @@
     "strings:whcOeffnenZurueck.text": "Back to the password",
     "strings:oeffnenFassungSatz.text": "This is version {version} from {datum}. Your data is preserved when you update.",
     "strings:oeffnenFassungLink.text": "View the current version on {adresse}",
+    "strings:vorDepotSpracheOhneModul.text": "To create a depot in English, use {marke} in English.",
+    "strings:vorDepotSpracheOhneModulLink.text": "Get {marke} in English at {adresse}",
     "strings:oeffnenPwHinweis.text": "For the six words: with spaces between them, capitals or not.",
     "strings:oeffnenDateiFehlt.text": "Please choose a file first.",
     "strings:oeffnenPwFehlt.text": "Please enter your password.",

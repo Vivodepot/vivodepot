@@ -47,7 +47,13 @@
        --ausgabe-vdkey <ausgabe.vdkey.json> --ausstellerzertifikat <ausstellerzertifikat.json> \
        --ausgabedatei <modul-buendel.json> \
        [--herausgeber-vdkey <pfad>] [--herausgeber-zertifikat <pfad>] \
-       [--gueltigkeit-monate 18]
+       [--gueltigkeit-monate 18] [--kaufbeleg-pflicht]
+     --kaufbeleg-pflicht (17.12.2026, K1b): das Bündel wird verkauft. Das Werkzeug setzt `kaufbelegPflicht: true` auf die
+     oberste Ebene des Moduls, bevor die Herausgeberin signiert; der Einlass im Kern verlangt dann einen Kaufbeleg. Der Schalter
+     ist die eine Stelle, an der „verkauft“ entschieden wird: Trägt die Modul-Inhalt-Datei das Feld selbst, bricht der Lauf ab,
+     ohne zu signieren, mit jedem Wert.
+     ERST NACH K1b SCHRITT 1b BENUTZEN: bis der Kern das Feld kennt, ist nicht belegt, dass der Einlass ein Bündel mit dem Feld
+     annimmt (Frage an die Spezifikation offen, 17.12.2026).
      Passphrasen (Ausgabe-Schlüssel, danach Herausgeber-Schlüssel) werden
      interaktiv abgefragt (stdin) — nie als Kommandozeilenargument.
 
@@ -84,7 +90,7 @@ async function lauf(opts) {
     ausgabeSchluesselVdkeyPfad, ausgabePassphrase, ausstellerZertifikatPfad,
     herausgeberVdkeyPfad, herausgeberZertifikatPfad, herausgeberPassphrase,
     ausgabeDateiArg, gueltigkeitMonate,
-    anbieterAngaben, anbieterPruefung, ohneAnbieterpruefung,
+    anbieterAngaben, anbieterPruefung, ohneAnbieterpruefung, kaufbelegPflicht,
   } = opts || {};
 
   if (!herausgeberId || !herausgeberName || !herausgeberTyp || !modulPfad
@@ -104,6 +110,12 @@ async function lauf(opts) {
     abbrechen('Die Modul-Inhalt-Datei trägt kein gültiges Modul (kein Feld „modulTyp").');
     return false;
   }
+  if (Object.prototype.hasOwnProperty.call(modul, 'kaufbelegPflicht')) {
+    abbrechen('Die Modul-Inhalt-Datei trägt „kaufbelegPflicht" selbst; verkauft wird nur über --kaufbeleg-pflicht. Es wird nicht signiert.');
+    return false;
+  }
+  if (kaufbelegPflicht === true) modul.kaufbelegPflicht = true;
+  console.log('[modul-erzeugen] Kaufbeleg-Pflicht: ' + (modul.kaufbelegPflicht === true ? 'ja (verkauftes Bündel)' : 'nein'));
 
   const ISSUER = ladeIssuer().V;
   const vdkeyVorhanden = herausgeberVdkeyPfad && fs.existsSync(path.resolve(herausgeberVdkeyPfad));
@@ -373,7 +385,7 @@ if (require.main === module) {
       ausgabeSchluesselVdkeyPfad, ausgabePassphrase, ausstellerZertifikatPfad,
       herausgeberVdkeyPfad, herausgeberZertifikatPfad, herausgeberPassphrase,
       ausgabeDateiArg, gueltigkeitMonate: monateArg ? Number(monateArg) : undefined,
-      anbieterAngaben, anbieterPruefung, ohneAnbieterpruefung,
+      anbieterAngaben, anbieterPruefung, ohneAnbieterpruefung, kaufbelegPflicht: argv.includes('--kaufbeleg-pflicht'),
     }).catch((e) => { abbrechen('Unerwarteter Fehler: ' + e.message); return false; });
     if (ok !== true) process.exitCode = 1;
     ausgabePassphrase = null;

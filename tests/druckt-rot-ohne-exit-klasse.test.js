@@ -15,9 +15,13 @@ const DRUCKT = /['"`][^'"`\n]*(?:✗|ROT\b|ROT —)[^'"`\n]*['"`]/;
 const NICHT_NULL = /process\.exit\((?!0\))|process\.exitCode\s*=\s*(?!0)|throw\s|\.exit\(1\)|exit\(\s*[a-zA-Z_]/;
 
 /* BERICHTE, keine Wächter: sie melden JA/NEIN als ihre Antwort, sie sperren nichts. Ein NEIN bleibt folgenlos, weil es ein Bericht ist. Nur auf diese Liste kommt, wer das ausdrücklich ist. */
+// Beide Berichte bleiben im öffentlichen Zuschnitt drinnen (14.12.2026). Die Positivkontrolle unten prüft, was es hier gibt; dass
+// beide Berichte im Kanon bestehen und die Bauform tragen, hält druckt-rot-berichte-bestand (intern).
 const BERICHTE = Object.freeze({
-  'tools/mitschalt-beleg-messen.js': 'Messbericht „schaltet ein angedocktes Modulfeld mit?" — POSITIVKONTROLLE/ROT-BELEG/ANTWORT als JA/NEIN im Bericht; die Probe dazu: tests/mitschalt-beleg-textsatz.test.js',
-  'tools/textsatz-en-beleg-messen.js': 'Messbericht wie mitschalt-beleg-messen.js mit dem echten englischen Satz — HAT KEINEN TEST (Befund, im Bericht s8-fahrer1-… vermerkt)',
+  [path.posix.join('tools', 'mitschalt-beleg-messen.js')]:   // zuschnitt-privat: öffentlich zurückgehalten
+    'Messbericht „schaltet ein angedocktes Modulfeld mit?" — POSITIVKONTROLLE/ROT-BELEG/ANTWORT als JA/NEIN im Bericht; die Probe dazu: tests/mitschalt-beleg-textsatz.test.js',
+  [path.posix.join('tools', 'textsatz-en-beleg-messen.js')]:   // zuschnitt-privat: öffentlich zurückgehalten
+    'Messbericht wie mitschalt-beleg-messen.js mit dem echten englischen Satz — HAT KEINEN TEST (Befund, im Bericht s8-fahrer1-… vermerkt)',
 });
 
 function ohneKommentarzeilen(text) {
@@ -52,7 +56,7 @@ test('[Klasse·druckt ✗/ROT·Positivkontrolle] der Suchraum ist besetzt, und d
   const liste = werkzeuge();
   assert.ok(liste.length > 300, 'Werkzeuge gelesen: ' + liste.length);
   assert.ok(liste.filter(([, t]) => DRUCKT.test(ohneKommentarzeilen(t))).length > 60, 'viele Werkzeuge drucken ✗/ROT — der Scan sieht sie');
-  for (const rel of Object.keys(BERICHTE)) {
+  for (const rel of Object.keys(BERICHTE).filter((r) => fs.existsSync(path.join(REPO, r)))) {
     const eintrag = liste.find(([r]) => r === rel);
     assert.ok(eintrag, rel + ' steht auf der Positivliste, existiert aber nicht mehr — streichen');
     assert.equal(bauform(eintrag[1]), true, rel + ' trägt die Bauform nicht mehr — von der Positivliste streichen (sie darf nur sinken)');

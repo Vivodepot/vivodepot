@@ -60,8 +60,8 @@ test('[Fremdquellen·Wortlaut] Kern, beide README und Release-Beschreibung trage
   const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
   assert.ok(kern.includes('loinc: ' + JSON.stringify(WORTLAUT.loinc)), 'LIZENZ_WORTLAUT.loinc');
   assert.ok(kern.includes('snomedAllergen: ' + JSON.stringify(WORTLAUT.snomedAllergen)), 'LIZENZ_WORTLAUT.snomedAllergen');
-  // README.md und README_en.md (seit 21.10.2026): beide liegen auf der Download-Seite, beide tragen die Pflichtwortlaute.
-  for (const datei of ['README.md', 'README_en.md']) {
+  // README.md und README_de.md (seit 21.10.2026): beide liegen auf der Download-Seite, beide tragen die Pflichtwortlaute.
+  for (const datei of ['README.md', 'README_de.md']) {
     const readme = fs.readFileSync(path.join(REPO, datei), 'utf8');
     assert.ok(readme.includes('## LOINC\n\n' + WORTLAUT.loinc + '\n'), datei + ': LOINC');
     assert.ok(readme.includes('## SNOMED CT\n\n' + WORTLAUT.snomedAllergen + '\n'), datei + ': SNOMED CT');

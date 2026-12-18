@@ -10,8 +10,8 @@
    Sentinel-Skips, refMehrfach (Override UND Register-Ref), Organspende-
    Vorrang-Guard, Frist-Inline in den Platzhalter, leerer Fall, Voll-Fall.
 
-   Genutzt von: `tests/pv-generator-byte-identisch.test.js` — prüft den neuen Generator gegen
-   `tests/fixtures/pv-golden.json`. **Korrektur 02.08.2026 (U2-106-Nachtrag):** hier stand
+   Genutzt von: `pv-generator-byte-identisch` (intern) — prüft den neuen Generator gegen
+   `pv-golden` (intern). **Korrektur 02.08.2026 (U2-106-Nachtrag):** hier stand
    zusätzlich ein Verweis auf `tools/pv-golden-erfassen.js` als Erfassungswerkzeug — diese Datei
    gab es nie, kein Commit dazu im Repo. Die Fixture wurde einmalig aus der Vor-Umbau-Ausgabe des
    Ist-Generators erfasst und ist committet; eine Änderung an Matrix oder Fixture ist bislang ein
@@ -22,7 +22,7 @@
 
    "Englisch vor v1": die Feld-Ids sind auf die englischen PV_BMJ-Kennungen umgestellt (die
    Sektor-Ids ebenso) — die erzeugte DOKUMENT-AUSGABE (amtlicher deutscher Wortlaut) hängt nur an
-   den WERTEN, nicht an den internen Feld-Namen, darum bleibt tests/fixtures/pv-golden.json
+   den WERTEN, nicht an den internen Feld-Namen, darum bleibt pv-golden (intern)
    (der eingefrorene Vergleichsmaßstab) unverändert gültig.
    ════════════════════════════════════════════════════════════════════════ */
 

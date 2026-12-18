@@ -6,7 +6,7 @@
    Render-/Validier-Mechanismus BLEIBT erhalten („dormant") und wird hier gegen ein
    synthetisches Feld geprüft, damit er jederzeit wieder einsetzbar ist. Die
    Anzeige-Auflage (nie das rohe Array) bleibt Vertrag. Die Skalar→Array→liste-
-   Migration der einstigen Anwendung ist jetzt in tests/vollmachten-liste.test.js.
+   Migration der einstigen Anwendung ist jetzt in vollmachten-liste (intern).
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

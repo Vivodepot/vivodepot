@@ -16,11 +16,12 @@ const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-
    ═════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
-const HTML = studioLesefassung(fs.readFileSync(GEN_PATH, 'utf8'));
+// Das gefertigte Studio (tools/lib/studio-fertigen.js): die Beispiele je Sprache stehen in den Beispielmodulen.
+const HTML = studioLesefassung(require('../tools/lib/studio-fertigen.js').studioGefertigtLesen(GEN_PATH, FX));
 const nativ = (x) => JSON.parse(JSON.stringify(x));
 
 function befunde(html) {
@@ -33,7 +34,7 @@ function befunde(html) {
   if (/\(\.jwe\)|\(\.vdkey\)/.test(an)) f.push('M7: Dateiendungen in den Beschriftungen');
   // M8
   try {
-    const g = ladeGenerator(html ? { html } : undefined);
+    const g = ladeGenerator(html ? { ...FX, html } : FX);
     g.sandbox.zeigeSchritt = () => {};
     vm.runInContext("LANG = 'en';", g.sandbox);
     g.V.STATE.felder = [];
@@ -44,7 +45,7 @@ function befunde(html) {
   } catch (e) { f.push('M8: ' + e.message); }
   // M9
   try {
-    const g = ladeGenerator(html ? { html } : undefined);
+    const g = ladeGenerator(html ? { ...FX, html } : FX);
     const gebaut = [];
     const el = g.sandbox.el;
     g.sandbox.el = (tag, attrs, kinder) => { const e = el(tag, attrs, kinder); gebaut.push({ tag, attrs: attrs || {}, kinder: kinder || [] }); return e; };
@@ -78,7 +79,8 @@ test('[Studio · Benutzbarkeit · Rot-Beweis] jede Stelle zurückgesetzt wird ro
   const mut = (a, b) => { assert.ok(HTML.includes(a), 'Vorbedingung: ' + a.slice(0, 60)); return HTML.replace(a, b); };
   const fall = (html, muster) => { const b = befunde(html); assert.ok(b.some((x) => x.startsWith(muster)), muster + ': ' + b.join(' | ')); };
   fall(mut('<details id="an-zertifikat">', '<div id="an-zertifikat-weg">'), 'M7');
-  fall(mut("    const i = feldKatalogIndex(f), uebersetzt = i >= 0 ? (FELDKATALOG[i].labels || {})[LANG] : '';", "    const i = -1, uebersetzt = '';"), 'M8');
+  // M8: das englische Beispiel mit deutschem Feldnamen (das englische Beispielmodul steht nach dem deutschen im gefertigten Studio).
+  fall(mut('{"feldname":"First name"', '{"feldname":"Vorname"'), 'M8');
   fall(mut('  const technisch = !!paletteKennungenZeigen;', '  const technisch = true;'), 'M9');
   fall(mut('>So empfangen Sie Antworten. Sie sagen,', '>Sie sagen,'), 'M10');
   fall(mut("document.addEventListener('keydown', reiterPfeile);", 'void 0;'), 'M11');

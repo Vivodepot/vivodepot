@@ -275,7 +275,32 @@
    "vivodepot.html",
    "vivodepot-lesen.html"
   ],
+  "_modulSignaturAbdruck": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
   "_signierstelleVermerkPruefen": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_signierstelleVermerkJwsPruefen": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_cidSchluesselLesen": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_cidSchluesselArt": [
+   "vivodepot.html",
+   "vivodepot-lesen.html",
+   "vivodepot-studio.html"
+  ],
+  "_cidThumbprint": [
    "vivodepot.html",
    "vivodepot-lesen.html",
    "vivodepot-studio.html"
@@ -366,6 +391,10 @@
   "_shlTeile": [
    "vivodepot.html",
    "vivodepot-studio.html"
+  ],
+  "_zerfallInhaltHash": [
+   "vivodepot.html",
+   "vivodepot-lesen.html"
   ]
  }
 }

@@ -86,7 +86,7 @@ test('[Übergang 2] Sprachmodul in ein offenes Depot einlassen — Sidebar/Berei
   // (modulEinlassen-Kopfkommentar: „gibt IMMER ein Ergebnis zurück und wirft nie").
   // GEÄNDERT (Auftrag, 12.09.2026): Autosave-Toasts (ADR-237) stapeln sich neben dem
   // generischen Locator (s. einlass-register-institutionsart-bei-offenem-depot.spec.js).
-  await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung importiert' })).toBeVisible({ timeout: 5000 });
 
   // `data.textsprache` muss auf 'fr' stehen — der Fund vom 29.08. genau hier.
   const textsprache = await page.evaluate(() => (typeof window.__vdOeffentlich.ankerDaten() !== 'undefined' ? window.__vdOeffentlich.ankerDaten().textsprache : null));

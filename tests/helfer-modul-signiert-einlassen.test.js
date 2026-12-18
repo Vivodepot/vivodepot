@@ -52,24 +52,41 @@ test('[Helfer·Gegenprobe] ohne den Test-Anker aus der Probe gilt das Bündel ni
   assert.equal(mit.angenommen, true, JSON.stringify(mit));
 });
 
-test('[Helfer·Signierstelle] der Vermerk ist ein gültiger Prüfvermerk, an die Modulsignatur gebunden, Zertifikat unter dem Test-Anker', async () => {
+test('[Helfer·Signierstelle] der Vermerk ist ein gültiger Prüfvermerk, an die Modulsignatur gebunden, Zertifikat doppelt unter dem Proben-Anker-Paar', async () => {
   const { createHash, createPublicKey, verify } = require('node:crypto');
   const abdruck = (jws) => { const [k, n] = jws.split('.'); return createHash('sha256').update(k + '.' + n, 'ascii').digest('hex'); };
   const { V } = ladeKern();
   const b = await signiertesBuendel(V, modul());
   const sv = b.bundle.signierstelleVermerk;
-  assert.ok(sv && sv.vermerk && sv.signatur && sv.zertifikatJws, JSON.stringify(Object.keys(sv || {})));
-  const bytes = Buffer.from(sv.vermerk, 'base64url');
+  assert.deepEqual(Object.keys(sv || {}).sort(), ['jws', 'zertifikatJws']);
+  const bytes = Buffer.from(JSON.parse(sv.jws).payload, 'base64url');
   const zeilen = bytes.toString('utf8').split('\n');
   assert.equal(zeilen.length, 8, 'acht Zeilen');
   assert.equal(zeilen[0], 'vivodepot-signierstelle-pruefvermerk/1');
   assert.equal(zeilen[4], abdruck(b.bundle.modulSignaturJws), 'Zeile 5 bindet an Kopf.Nutzlast der Modulsignatur');
   assert.equal(zeilen[2], 'vivodepot/probe', 'Herausgeberin = Anbieter des Bündels');
-  const cert = await V.verifiziereProviderCredential(sv.zertifikatJws, b.opts);
+  // Das Zertifikat der Signierstelle gilt nur unter dem Anker-Satz (Paar), nie unter dem eingeschobenen Test-Anker der Herausgeberin.
+  const satzOpts = Object.assign({}, b.opts); delete satzOpts.ankerJwk;
+  const cert = await V.verifiziereProviderCredential(sv.zertifikatJws, satzOpts);
   assert.equal(cert.gueltig, true, JSON.stringify(cert));
+  assert.equal(cert.doppelt, true, 'doppelt signiert');
   const cs = cert.nutzlast.credentialSubject;
   assert.equal(cs.anbieterTyp, 'vivodepot/signierstelle');
-  assert.equal(verify(null, bytes, createPublicKey({ key: cs.publicKeyJwk, format: 'jwk' }), Buffer.from(sv.signatur, 'base64url')), true, 'Signatur der Signierstelle trägt');
+  // Beide Signaturen gegen die zwei Schlüssel des Zertifikats, hier unabhängig vom Kern mit node:crypto nachgerechnet.
+  const j = JSON.parse(sv.jws);
+  const schluesselNachKid = new Map(cs.verificationMethod.map((m) => [m.id, m.publicKeyJwk]));
+  const algs = j.signatures.map((s) => {
+    const kopf = JSON.parse(Buffer.from(s.protected, 'base64url').toString('utf8'));
+    const jwk = schluesselNachKid.get(kopf.kid);
+    assert.ok(jwk && cs.assertionMethod.includes(kopf.kid), 'kid aus assertionMethod: ' + kopf.kid);
+    const eingabe = Buffer.from(s.protected + '.' + j.payload, 'ascii');
+    const sig = Buffer.from(s.signature, 'base64url');
+    const schl = createPublicKey({ key: jwk, format: 'jwk' });
+    const ok = kopf.alg === 'ES256' ? verify('sha256', eingabe, { key: schl, dsaEncoding: 'ieee-p1363' }, sig) : verify(null, eingabe, schl, sig);
+    assert.equal(ok, true, kopf.alg + ' trägt');
+    return kopf.alg;
+  });
+  assert.deepEqual(algs, ['ES256', 'ML-DSA-65'], 'beide Signaturen der Signierstelle');
   // Rot-Beweis: eine andere Modulsignatur passt nicht zu Zeile 5.
   const b2 = await signiertesBuendel(V, Object.assign(modul(), { format: 'a5' }));
   assert.notEqual(zeilen[4], abdruck(b2.bundle.modulSignaturJws));
@@ -83,7 +100,8 @@ test('[Helfer·Signierstelle] der Vermerk ist ein gültiger Prüfvermerk, an die
 test('[Helfer·Kennung des Kerns] mit wahl.kennung vivodepot-signierstelle angenommen, ohne opts.signierstelleKennungen', async () => {
   const { V } = ladeKern();
   const b = await signiertesBuendel(V, modul(), { kennung: 'vivodepot-signierstelle' });
-  const ohneListe = { ankerJwk: b.opts.ankerJwk, jetzt: b.opts.jetzt };
+  // Unter v3 reist das Proben-Anker-Paar der Signierstelle als ankerSatz mit, wie in den Vorführ-Werkzeugen; nur die Liste fehlt.
+  const ohneListe = { ankerJwk: b.opts.ankerJwk, ankerSatz: b.opts.ankerSatz, jetzt: b.opts.jetzt };
   const d = { blattformatModule: [] };
   const r = await V.modulEinlassenGeprueft(b.text, d, ohneListe);
   assert.equal(r.angenommen, true, JSON.stringify(r));

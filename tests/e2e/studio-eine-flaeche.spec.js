@@ -5,7 +5,8 @@
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
 
-const STUDIO_URL = 'file://' + (process.env.STUDIO_DATEI || path.join(__dirname, '..', '..', 'vivodepot-studio.html'));
+// Gefertigt (tools/lib/studio-fertigen.js): die Inhalte des Studios kommen aus den Modulen.
+const STUDIO_URL = require('../../tools/lib/studio-fertigen.js').studioGefertigtUrl(process.env.STUDIO_DATEI || path.join(__dirname, '..', '..', 'vivodepot-studio.html'));
 
 /* Der Weg, gleich für beide Breiten. */
 async function weg(page, breite) {

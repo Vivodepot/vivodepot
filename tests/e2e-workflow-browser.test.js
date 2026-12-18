@@ -32,3 +32,41 @@ test('[E2E-Workflow·Browser·Rot-Beweis] ein fehlender Browser fällt auf, ein 
   assert.deepEqual(selbstGestartet("const b = await webkit.launch();\nawait firefox.launchPersistentContext(d);"), ['webkit', 'firefox']);
   assert.deepEqual(selbstGestartet("// webkit\nconst { webkit } = require('@playwright/test');"), [], 'ein Import allein startet nichts');
 });
+
+/* DIE UMGEBUNG BLEIBT (12.12.2026): der öffentliche Lauf liest die Konfiguration vor `npm test`. playwright.config.js setzt beim
+   Laden VD_PBKDF2_ECHT=1 (dazu TMPDIR, NODE_OPTIONS, Laufverzeichnis); die Unit-Proben erbten das, und die PBKDF2-Absenkung der
+   Proben blieb im öffentlichen Lauf aus. Nachgestellt wie dort: eine Umgebung ohne Schalter und ohne Laufverzeichnis. */
+function mitUmgebungWieImLauf(fn) {
+  const TL = require('../tools/lib/test-lauf.js');
+  const gesichert = { ...process.env };
+  for (const k of ['VD_PBKDF2_ECHT', TL.UMGEBUNG_LAUF, TL.UMGEBUNG_BESITZER]) delete process.env[k];
+  try { return fn(TL); } finally {
+    for (const k of Object.keys(process.env)) if (!(k in gesichert)) delete process.env[k];
+    for (const [k, v] of Object.entries(gesichert)) if (process.env[k] !== v) process.env[k] = v;
+  }
+}
+
+test('[E2E-Workflow·Browser·Umgebung] der Abgleich liest die Konfiguration, ohne die Umgebung des Prozesses zu ändern; die PBKDF2-Absenkung bleibt', () => {
+  const { webcrypto } = require('node:crypto');
+  const H = require('./lib/pbkdf2-testabsenkung.js');
+  mitUmgebungWieImLauf(() => {
+    const vorher = { ...process.env };
+    const r = abgleich(REPO);
+    assert.ok(r.specs > 50, 'Vorbedingung: die Konfiguration ist gelesen');
+    assert.deepEqual({ ...process.env }, vorher, 'die Umgebung nach dem Abgleich ist die von vorher');
+    assert.equal(process.env.VD_PBKDF2_ECHT, undefined);
+    assert.notEqual(H.kernCrypto({}), webcrypto, 'ein danach geladener Kern bekommt die Hülle');
+  });
+});
+
+test('[E2E-Workflow·Browser·Umgebung·Rot-Beweis] die Konfiguration selbst setzt den Schalter beim Laden; ohne den Leser erbte ihn jeder Kindprozess', () => {
+  mitUmgebungWieImLauf((TL) => {
+    const konfigPfad = path.join(REPO, 'playwright.config.js');
+    delete require.cache[require.resolve(konfigPfad)];
+    require(konfigPfad);
+    try {
+      assert.equal(process.env.VD_PBKDF2_ECHT, '1', 'direkt geladen steht der Schalter in process.env');
+      assert.ok(process.env[TL.UMGEBUNG_LAUF], 'und ein Laufverzeichnis');
+    } finally { TL.playwrightLaufBeenden({ env: process.env }); }
+  });
+});

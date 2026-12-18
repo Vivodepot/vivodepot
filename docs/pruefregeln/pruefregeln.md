@@ -140,6 +140,8 @@ Das Werkzeug kennt keinen Schlüssel und öffnet keine Verbindung. Es prüft kei
 | `format.quelle` | abweisung | quelle ist angegeben, aber kein gültiger Pfad. | `quelle` |
 | `format.rechtsraum` | abweisung | rechtsraum ist angegeben, aber kein Text. | `rechtsraum` |
 | `format.namensraum` | abweisung | namensraum hat nicht die verlangte Form. | `namensraum` |
+| `format.vct` | abweisung | vct ist weder eine URN noch eine http- oder https-URI. | `vct` |
+| `format.vct-ohne-sd-jwt` | abweisung | vct ist nur bei einer Ausgabe mit dem Schreiber sd-jwt@1 zulässig. | `vct-ohne-sd-jwt` |
 | `format.namensraum-ohne-xml` | abweisung | namensraum ist nur bei einer Ausgabe mit dem XML-Schreiber zulässig. | `namensraum-ohne-xml` |
 | `format.namensraeume` | abweisung | namensraeume hat nicht die verlangte Form. | `namensraeume` |
 | `format.namensraeume-ohne-xml` | abweisung | namensraeume ist nur bei einer Ausgabe mit dem XML-Schreiber und einer benannten Wurzel zulässig. | `namensraeume-ohne-xml` |
@@ -150,6 +152,14 @@ Das Werkzeug kennt keinen Schlüssel und öffnet keine Verbindung. Es prüft kei
 | `format.schemaUri-ohne-ausgabe` | abweisung | schemaUri ist nur bei einer Ausgabe zulässig. | `schemaUri-ohne-ausgabe` |
 | `format.standard-form` | abweisung | standard hat nicht die verlangte Form: entweder register und fassung oder keiner, jeweils als Text. | `standard-form` |
 | `format.standard-ohne-export` | abweisung | standard ist nur bei einer Ausgabe zulässig. | `standard-ohne-export` |
+| `format.ausgabewerte-ohne-export` | abweisung | ausgabewerte ist nur bei einer Ausgabe zulässig. | `ausgabewerte-ohne-export` |
+| `format.ausgabewerte-format` | abweisung | Mit ausgabewerte trägt format die Fassung: Kennung in Kleinbuchstaben, @, Fassung. | `ausgabewerte-format` |
+| `format.ausgabewerte` | abweisung | ausgabewerte ist kein Objekt. | `ausgabewerte` |
+| `format.ausgabewerte-zeichensatz` | abweisung | Der Zeichensatz in ausgabewerte fehlt oder ist nicht iso-8859-1 oder utf-8. | `ausgabewerte-zeichensatz` |
+| `format.ausgabe-grenze` | abweisung | Jede Grenze, die ein Filter \|passt: oder \|ueber: der Vorlage nennt, steht in ausgabewerte.grenzen. | `ausgabe-grenze` |
+| `format.ausgabe-datum` | abweisung | Jedes Datumsmuster, das ein Filter \|datum: der Vorlage nennt, steht in ausgabewerte.werte und besteht nur aus JJJJ, MM, TT, hh, mm, ss und Trennzeichen. | `ausgabe-datum` |
+| `format.ausgabewerte-standard` | abweisung | Ein Modul nur mit ausgabewerte nennt seinen standard. | `ausgabewerte-standard` |
+| `format.ausgabewerte-form` | abweisung | Ein Modul nur mit ausgabewerte hat weder Bereich, Umschlag, Leser, Erkenner noch Schreiber. | `ausgabewerte-form` |
 | `format.erkennen` | abweisung | erkennen ist angegeben, aber keine Liste. | `erkennen` |
 | `format.erkennen-leer` | abweisung | Von den Einträgen in erkennen ist keiner gültig. | `erkennen-leer` |
 | `format.zuordnung` | abweisung | zuordnung fehlt, ist keine Liste oder leer. | `zuordnung` |
@@ -284,6 +294,22 @@ Das Werkzeug kennt keinen Schlüssel und öffnet keine Verbindung. Es prüft kei
 | `lokalesModell.modellHash` | abweisung | modellHash fehlt oder hat nicht die Form sha256: und 64 Zeichen 0–9 und a–f; eine andere Kennung wird verworfen. | `modellHash` |
 | `lokalesModell.sprache` | abweisung | Die Beschriftung braucht eine Sprache (sprache). | `sprache` |
 | `lokalesModell.sprache-form` | abweisung | sprache hat nicht die Form eines Sprachkürzels wie de oder en-GB. | `sprache-form` |
+
+## gegenstelle
+
+| Kennung | Schwere | Regel | Grund der App |
+|---|---|---|---|
+| `gegenstelle.kein-objekt` | abweisung | Das Modul ist kein JSON-Objekt. | `kein-objekt` |
+| `gegenstelle.unbekannter-schluessel` | abweisung | Die Gegenstelle trägt eine Angabe, die die Liste nicht kennt; sie nimmt nur die festgelegten Angaben, keine Zugangsdaten und keinen Schlüssel. | `unbekannter-schluessel` |
+| `gegenstelle.moduleVersion` | abweisung | moduleVersion fehlt oder ist nicht 1. | `moduleVersion` |
+| `gegenstelle.id` | abweisung | id fehlt oder hat nicht die Form: Teile aus Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich, mit Schrägstrich getrennt, höchstens 120 Zeichen. | `id` |
+| `gegenstelle.name` | abweisung | name fehlt, ist leer, länger als 120 Zeichen oder trägt Steuerzeichen oder spitze Klammern. | `name` |
+| `gegenstelle.basis` | abweisung | basis ist keine https-Adresse ohne Zugangsdaten, Abfrage und Anker oder länger als 512 Zeichen. | `basis` |
+| `gegenstelle.anmeldung` | abweisung | anmeldung ist nicht smart-backend (SMART App Launch, Backend Services). | `anmeldung` |
+| `gegenstelle.registrierung` | abweisung | registrierung ist kein relativer Pfad zur Basis. | `registrierung` |
+| `gegenstelle.scope` | abweisung | scope fehlt oder nennt einen Scope außer system/DocumentReference.c und system/DocumentReference.write. | `scope` |
+| `gegenstelle.transport` | abweisung | transport ist nicht mhd-iti-105 (IHE MHD ITI-105). | `transport` |
+| `gegenstelle.dokumentarten` | abweisung | dokumentarten fehlt, ist leer oder eine Art hat nicht genau code, anzeige und profile in der festen Form (Profil eine Adresse mit /StructureDefinition/). | `dokumentarten` |
 
 ## design
 

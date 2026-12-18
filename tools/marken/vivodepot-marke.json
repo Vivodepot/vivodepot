@@ -1,0 +1,20 @@
+{
+  "modulTyp": "branding",
+  "moduleVersion": 1,
+  "herkunft": "vivodepot",
+  "name": "Vivodepot",
+  "domain": "vivodepot.de",
+  "farbePrimaer": "#4F6539",
+  "farbeSekundaer": "#8a6d3a",
+  "schriftart": "Inter",
+  "logo": null,
+  "aktualisierungen": "https://vivodepot.de",
+  "adressen": {
+    "empfaengerQrLesen": "https://register.vivodepot.de/lesen/",
+    "shlAblage": "https://share.vivodepot.de/",
+    "shlAbholen": "https://share.vivodepot.de/empfangen.html",
+    "shlZuruecknehmen": "https://share.vivodepot.de/zuruecknehmen.html",
+    "podBruecke": "https://pod.vivodepot.de/bruecke.html",
+    "austauschBruecke": "https://share.vivodepot.de/austausch/bruecke.html"
+  }
+}

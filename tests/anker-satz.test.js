@@ -196,6 +196,55 @@ test('[Anker-Satz] kein Produktionsaufrufer setzt ankerJwk, ankerSatz oder anker
     assert.deepEqual(codeZeilenMitInjektion(fs.readFileSync(path.join(REPO, datei), 'utf8')), [], datei);
   }
 });
+/* bestandGelistet schaltet in _ankerWaehlen Ankerwiderruf und nurPruefenBis ab. Setzen darf es nur _zertifikatFuerBestand, und nur im
+   Zweig für eine gelistete Fassung (Krypto 13.12.2026); verifiziereProviderCredential reicht es an die Ausstellerstufe weiter. */
+function codeOhneKommentar(quelle) {
+  let imBlock = false;
+  return quelle.split('\n').map((zeile) => {
+    let z = zeile;
+    if (imBlock) { const e = z.indexOf('*/'); if (e === -1) return ''; z = z.slice(e + 2); imBlock = false; }
+    z = z.replace(/\/\*.*?\*\//g, '');
+    const a = z.indexOf('/*'); if (a !== -1) { imBlock = true; z = z.slice(0, a); }
+    const k = z.indexOf('//'); if (k !== -1) z = z.slice(0, k);
+    return z;
+  }).join('\n');
+}
+function funktionsRumpf(quelle, fn) {
+  const m = new RegExp('^(async )?function ' + fn + '\\(', 'm').exec(quelle);
+  return m ? { von: m.index, bis: quelle.indexOf('\n}\n', m.index) + 3 } : null;
+}
+function bestandGelistetFremdeSetzer(quelle) {
+  let rest = codeOhneKommentar(quelle);
+  const vpc = funktionsRumpf(rest, 'verifiziereProviderCredential');
+  if (vpc) rest = rest.slice(0, vpc.von) + rest.slice(vpc.bis);
+  const setzer = /\bbestandGelistet\s*(:|=(?!=))/;
+  const zfb = funktionsRumpf(rest, '_zertifikatFuerBestand');
+  let erlaubt = null;
+  if (zfb) {
+    const a = rest.indexOf('if (gelistet) {', zfb.von);
+    const e = a === -1 ? -1 : rest.indexOf('\n  }\n', a);
+    if (a !== -1 && a < zfb.bis && e !== -1 && e < zfb.bis) erlaubt = { von: a, bis: e };
+  }
+  const funde = [];
+  let pos = 0;
+  for (const zeile of rest.split('\n')) {
+    if (setzer.test(zeile) && !(erlaubt && pos >= erlaubt.von && pos < erlaubt.bis)) funde.push(zeile.trim());
+    pos += zeile.length + 1;
+  }
+  return funde;
+}
+test('[Anker-Satz·Bestand] bestandGelistet setzt nur _zertifikatFuerBestand im Zweig gelistet', () => {
+  for (const datei of ['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html', 'vivodepot-vc-issuer.html']) {
+    assert.deepEqual(bestandGelistetFremdeSetzer(fs.readFileSync(path.join(REPO, datei), 'utf8')), [], datei);
+  }
+});
+test('[Anker-Satz·Bestand·Rot-Beweis] ein Setzer in einer anderen Funktion oder im Zweig ohne Eintrag wird gefunden, ein Kommentar nicht', () => {
+  const zfb = 'async function _zertifikatFuerBestand(z, opts, gelistet) {\n  if (gelistet) {\n    return v(z, { bestandGelistet: true });\n  }\n  return v(z, { bestandGelistet: true });\n}\n';
+  assert.equal(bestandGelistetFremdeSetzer(zfb).length, 1, 'Zweig ohne Eintrag');
+  const fremd = 'async function _zertifikatFuerBestand(z, opts, gelistet) {\n  if (gelistet) {\n    return v(z, { bestandGelistet: true });\n  }\n}\nfunction x(o) {\n  o.bestandGelistet = true;\n  // bestandGelistet: true im Kommentar\n}\n';
+  assert.equal(bestandGelistetFremdeSetzer(fremd).length, 1, 'fremde Funktion');
+  assert.equal(bestandGelistetFremdeSetzer('function y(o) {\n  if (o.bestandGelistet === true) return 1;\n}\n').length, 0, 'Lesen ist kein Setzen');
+});
 test('[Anker-Satz·Rot-Beweis] ein Aufrufer mit ankerJwk außerhalb der Prüffunktion wird gefunden, ein Kommentar nicht', () => {
   const rot = 'function x() {\n  return verifiziereProviderCredential(j, { ankerJwk: fremd });\n}\n// opts.ankerJwk im Kommentar\n/* ankerSatz im Block */\n';
   assert.equal(codeZeilenMitInjektion(rot).length, 1);

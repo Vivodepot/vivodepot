@@ -119,29 +119,19 @@ const REGISTRY = [
   { label: 'ANBIETERPRUEFUNG_METHODEN', art: 'liste',
     original: { datei: 'tools/lib/anbieterpruefung.js', name: 'METHODEN' },
     kopien: [{ datei: 'vivodepot-vc-issuer.html', name: 'ANBIETERPRUEFUNG_METHODEN' }] },
+  /* Seit 11.12.2026 trägt das Studio die Format-Modul-Prüfung des Kerns wörtlich als erzeugte Region
+     (FORMAT-MODUL-PRUEFER, tools/build-format-modul-pruefer.js). Die drei Listen stehen dort als derselbe Quelltext;
+     die benannten Ausnahmen der früheren Handkopie (Schreiber, XML-Namensräume, Vorprüfung, Standard, Teile, Antrag, …)
+     gibt es nicht mehr. Diese Einträge halten die Gleichheit weiter fest, ohne Ausnahme. */
   { label: 'FORMAT_MODUL_SCHLUESSEL', art: 'liste',
     original: { datei: 'vivodepot.html', name: 'FORMAT_MODUL_SCHLUESSEL' },
-    kopien: [{ datei: 'vivodepot-studio.html', name: 'FORMAT_MODUL_SCHLUESSEL' }],
-    // U2-ADR-262: `schreiber` ist eine BENANNTE Ausnahme, keine stille — der Generator hat
-    // keinen FORMAT_SCHREIBER_BEKANNT-Mirror für die Wertprüfung; s. Kommentar an der
-    // FORMAT_MODUL_SCHLUESSEL-Deklaration in vivodepot-studio.html.
-    // U2-ADR-465: `namensraum`, `wurzel`, `hinweis` aus demselben Grund (nur XML-Ausgabe-Module, deren
-    // Werte der Kern prüft; der Generator erzeugt keine). U2-ADR-465 Nachtrag: `schemaUri` aus demselben Grund.
-    // U2-ADR-465 Nachtrag W6: `pruefung` (Vorprüfung) aus demselben Grund.
-    // U2-ADR-465 Nachtrag (11.11.2026): `namensraeume` aus demselben Grund.
-    // U2-ADR-146 Nachtrag: `standard` aus demselben Grund.
-    ausnahmen: ['schreiber', 'namensraum', 'wurzel', 'hinweis', 'schemaUri', 'pruefung', 'namensraeume', 'standard'] },
+    kopien: [{ datei: 'vivodepot-studio.html', name: 'FORMAT_MODUL_SCHLUESSEL' }] },
   { label: 'FORMAT_ERKENNER_SCHLUESSEL', art: 'liste',
     original: { datei: 'vivodepot.html', name: 'FORMAT_ERKENNER_SCHLUESSEL' },
     kopien: [{ datei: 'vivodepot-studio.html', name: 'FORMAT_ERKENNER_SCHLUESSEL' }] },
   { label: 'FORMAT_ZUORDNUNG_SCHLUESSEL', art: 'liste',
     original: { datei: 'vivodepot.html', name: 'FORMAT_ZUORDNUNG_SCHLUESSEL' },
-    kopien: [{ datei: 'vivodepot-studio.html', name: 'FORMAT_ZUORDNUNG_SCHLUESSEL' }],
-    // U2-ADR-465: `bereich`, `fest`, `werte`, `teil` sind benannte Ausnahmen, Grund wie oben bei `namensraum`.
-    // U2-ADR-465 Nachtrag: `anhang`, `pflicht`, `vertreter` aus demselben Grund (nur XML-Ausgabe-Module, die das Studio nicht erzeugt).
-    // U2-ADR-465 Nachtrag (Angaben für einen Antrag): `abgeleitet`, `antrag` aus demselben Grund.
-    // U2-ADR-465 Nachtrag (05.11.2026): `leer` (die Unterschrift, bei der Stelle ausgefüllt) aus demselben Grund.
-    ausnahmen: ['bereich', 'fest', 'werte', 'teil', 'anhang', 'pflicht', 'vertreter', 'abgeleitet', 'antrag', 'leer'] },
+    kopien: [{ datei: 'vivodepot-studio.html', name: 'FORMAT_ZUORDNUNG_SCHLUESSEL' }] },
   { label: 'BRANDING_MODUL_SCHLUESSEL', art: 'liste',
     original: { datei: 'vivodepot.html', name: 'BRANDING_MODUL_SCHLUESSEL' },
     kopien: [{ datei: 'vivodepot-studio.html', name: 'BRANDING_MODUL_SCHLUESSEL' }],

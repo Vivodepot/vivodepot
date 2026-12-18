@@ -18,9 +18,9 @@ const path = require('node:path');
 const REPO = path.join(__dirname, '..');
 const { vorlageAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
 const lesen = (p) => JSON.parse(fs.readFileSync(path.join(REPO, p), 'utf8'));
-const TABELLE = lesen('bereiche/bezuege.json');
+const TABELLE = require('../tools/lib/feldkatalog-voll.js').bezuegeVoll();   // volle Bezüge (18.12.2026)
 const LISTEN = lesen('bereiche/fim-codelisten.json');
-const KATALOG = lesen('bereiche/feldkatalog.json');
+const KATALOG = require('../tools/lib/feldkatalog-voll.js').feldkatalogVoll();   // voller Katalog (18.12.2026)
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 const FIM = (t) => t.zeilen.filter((z) => z.datensatz === 'fim-baukasten');
 

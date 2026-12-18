@@ -7,33 +7,33 @@
       "anzahl": 25,
       "grund": "Unterzeile der Kern-Seitenleiste"
     },
-    "katalog-kern": {
-      "anzahl": 116,
-      "grund": "Kern-Kataloge: Institutionen, Anlässe, Dokumentliste"
-    },
-    "feld-nur-im-kern": {
-      "anzahl": 12,
-      "grund": "Feld oder Sektion, die die Lese-App nicht führt"
-    },
     "hinweis-beispiel": {
-      "anzahl": 604,
+      "anzahl": 696,
       "grund": "Hinweis und Beispiel gehören zur Eingabemaske; die Lese-App zeigt sie nie"
     },
     "unterfeld-beschriftung": {
-      "anzahl": 112,
+      "anzahl": 119,
       "grund": "Beschriftung eines sensiblen Listen-Unterfelds (selbst oder über sein Trägerfeld); die Lese-App zeigt den Wert nie, also auch nicht seine Beschriftung. Alle übrigen Unterfelder tragen ihre Beschriftung seit 05.10.2026"
     },
     "feldgruppen": {
       "anzahl": 63,
       "grund": "Feldgruppen und Vorschlagslisten des Kerns (Eingabe)"
     },
+    "feld-nur-im-kern": {
+      "anzahl": 12,
+      "grund": "Feld oder Sektion, die die Lese-App nicht führt"
+    },
+    "eingabe-zweitknopf": {
+      "anzahl": 130,
+      "grund": "Zweitknopf „Weitere … hinzufügen“ unter einer Liste der Eingabemaske; die Lese-App hat keine Eingabe"
+    },
     "label-durch-ausgabelabel": {
       "anzahl": 1,
       "grund": "Lese-App beschriftet wie der Kern mit ausgabeLabel vor label; die Eingabe-Beschriftung eines Felds mit eigener kurzer Ausgabe-Beschriftung erscheint dort nie"
     },
-    "situationsblaetter": {
-      "anzahl": 85,
-      "grund": "Situationsblätter (Bauteil 3, eigener Zweig): Beispiele werden nie angezeigt; die übrigen Texte sinken, sobald die Blätter über textLesen laufen"
+    "katalog-kern": {
+      "anzahl": 117,
+      "grund": "Kern-Kataloge: Institutionen, Anlässe, Dokumentliste"
     },
     "menschen-register": {
       "anzahl": 41,
@@ -42,10 +42,6 @@
     "assistenten": {
       "anzahl": 284,
       "grund": "Assistenten des Kerns; die Lese-App hat keine Eingabe"
-    },
-    "eingabe-zweitknopf": {
-      "anzahl": 129,
-      "grund": "Zweitknopf „Weitere … hinzufügen“ unter einer Liste der Eingabemaske; die Lese-App hat keine Eingabe"
     },
     "suche-alltag": {
       "anzahl": 28,
@@ -64,16 +60,12 @@
       "grund": "Dokumentgenerator des Kerns; die Lese-App hat keine Dokumentansicht"
     },
     "dokumenttext-art": {
-      "anzahl": 26,
+      "anzahl": 41,
       "grund": "Textart eines Logikmoduls, die die Lese-App nie liest (Einleitung, Unterschrift-Hinweis, Fußtext, Toolbar-Hinweis)"
     },
     "hilfe-themen": {
-      "anzahl": 103,
+      "anzahl": 102,
       "grund": "Hilfe-Themen des Kerns (Hilfe-Overlay, U2-ADR-425); die Lese-App führt für die Empfängerin eine eigene kurze Hilfe aus strings: und zeigt diese Themen nie"
-    },
-    "eingabe-vorschlag": {
-      "anzahl": 8,
-      "grund": "Vorschläge ab Werk an einer leeren Liste der Eingabemaske (Pro E14); die Lese-App hat keine Eingabe"
     },
     "waehrung-anzeige": {
       "anzahl": 4,
@@ -88,8 +80,12 @@
       "grund": "Anzeigenamen der Allergie-Codes (U2-ADR-480): sensibles Feld, die Lese-App zeigt den Wert nie; der Kern braucht sie für seine eigene Anzeige (02.11.2026)"
     },
     "chip-auswahl-beschriftung": {
-      "anzahl": 4,
+      "anzahl": 5,
       "grund": "Beschriftung nur im Eingabefeld; Kern und Lese-App zeigen den gewählten Wert"
+    },
+    "eingabe-vorschlag": {
+      "anzahl": 8,
+      "grund": "Vorschläge ab Werk an einer leeren Liste der Eingabemaske (Pro E14); die Lese-App hat keine Eingabe"
     }
   }
 }

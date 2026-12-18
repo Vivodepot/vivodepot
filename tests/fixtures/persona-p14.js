@@ -67,7 +67,7 @@ const UNTERLAGEN_OHNE_FELD = Object.freeze([
   + 'zuerst. Der Kern führt `vorname` und `nachname` getrennt und stellt sie in deutscher '
   + 'Reihenfolge dar. Der WERT bleibt richtig, die ANZEIGE dreht ihn. SCHICHT 3 — die '
   + 'Namensfolge ist eine Textsatz-Regel, die es nicht gibt (`TEXTSATZ_REGELN_EINGEBAUT` führt '
-  + 'sechs Regeln, keine davon ist die Namensfolge).',
+  + 'sieben Regeln, keine davon ist die Namensfolge).',
 ]);
 
 async function baueDepot(V) {
@@ -171,14 +171,16 @@ function pruefungen(assert) {
         assert.match(notiz, /Egészségkárosodás 45 %/, '… und stehen darum im Freitext');
       } },
 
-    { name: 'Gegenprobe — die Namensfolge ist keine der sechs Textsatz-Regeln',
+    { name: 'Gegenprobe — die Namensfolge ist keine der Textsatz-Regeln',
       fn: (V) => {
         /* Sie WÄRE eine: „Familienname zuerst" ist genauso eine Darstellungsregel
            wie das Datumsformat. Der Satz führt sie nicht — und das ist die Sorte
            Lücke, die man erst sieht, wenn jemand sie braucht. */
         // U2-ADR-480: gezählt an den ERLAUBTEN Regeln — `waehrung` hat keinen eingebauten Wert mehr, bleibt aber eine Regel.
+        // 14.12.2026: anfuehrungszeichen kam mit dem Sprachmodul Griechisch dazu; die Liste steht wörtlich, eine neue Regel fällt hier auf.
         const regeln = Object.keys(V.TEXTSATZ_REGELN_ERLAUBT);
-        assert.equal(regeln.length, 6, 'sechs Regeln, gemessen: ' + regeln.join(', '));
+        assert.deepEqual(regeln, ['schreibrichtung', 'datumsformat', 'dezimaltrenner', 'tausendertrenner', 'anfuehrungszeichen', 'waehrung', 'sprachkennung'],
+          'die Regeln, gemessen: ' + regeln.join(', '));
         assert.ok(!regeln.some((r) => /name/i.test(r)),
           'keine Regel für die Namensfolge — obwohl sie dieselbe Art Regel wäre wie das Datumsformat');
       } },

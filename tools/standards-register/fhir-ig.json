@@ -265,6 +265,33 @@
       "bezuege": null,
       "grund": "Antworten auf ein Gesprächsblatt: der linkId frage-<frage-id> trägt die Frage zurück, die Antworten (valueString) gehen nach der Vorschau über frageBeantworten ins Depot; Abweichendes als Konflikt, eine Antwort ohne Frage angezeigt. Die Probe hält den Rundweg, ein Validator-Lauf ist nicht eingehängt. Schreiben: S-6a (neu aufgesetzt 30.11.2026): Nennt die Anfrage kein Format, trägt die Antwort ihre Angaben als QuestionnaireResponse (antwortStandardDatei) als Zieldatei; PDF (Anhang, QR) und Lese-App führen sie über den Weg jeder Zieldatei. Die Probe hält die Elemente der R4-Ressource; ein Validator-Lauf ist noch nicht eingehängt. (Probe des Schreibwegs: tests/studio-antwort-questionnaireresponse.test.js.)",
       "pruefer": "tests/einlesen-questionnaire-antwort.test.js"
+    },
+    {
+      "id": "fhir-r4-observation",
+      "name": "FHIR R4 Observation",
+      "version": "4.0.1",
+      "herausgeber": "HL7 International",
+      "quelle": {
+        "url": "https://hl7.org/fhir/R4/observation.html",
+        "abgerufen": "2026-12-05"
+      },
+      "lizenz": {
+        "status": "geprueft",
+        "text": "CC0 („No Rights Reserved“), https://hl7.org/fhir/R4/license.html (abgerufen 05.12.2026)."
+      },
+      "richtung": [
+        "schreiben"
+      ],
+      "bereich": "gesundheit",
+      "status": "teilweise",
+      "artefakte": [],
+      "exportwege": [
+        "fhir-messwerte"
+      ],
+      "importwege": [],
+      "bezuege": null,
+      "grund": "Messwerte aus Geräte- und App-Exporten (U2-ADR-530): ein Bundle (collection) aus Patient und je Messwert einer Observation, Codes LOINC, Einheiten UCUM; Vitalwerte tragen Kategorie und Profil vital-signs (R4, Abschnitt Vital Signs). PDF und Link mit QR über die Registry der Formate. Die Probe hält die Elemente der R4-Ressource; ein Validator-Lauf ist noch nicht eingehängt.",
+      "pruefer": "tests/messwerte-ausgabe.test.js"
     }
   ]
 }

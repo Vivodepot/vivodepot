@@ -17,7 +17,7 @@
    Aufruf:
      node tools/icd-alphabet-begriffe.js --alphabet <icd10gm…alpha_edvtxt_….txt> [--liste <icd10.json>] [--kandidaten]
    Ohne --alphabet läuft es gegen die erfundene Fixture tests/fixtures/icd-alphabet/.
-   Gehalten von tests/icd-anzeige-amtlich.test.js.
+   Gehalten von icd-anzeige-amtlich (intern).
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');

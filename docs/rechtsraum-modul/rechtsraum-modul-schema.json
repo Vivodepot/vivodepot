@@ -412,14 +412,77 @@
         }
       }
     },
-    "felder": {
-      "description": "Feldbindungen dieses Rechtsraums: Kennung `<bereich>.<feld>` → die Codeliste DIESES Moduls, aus der das Feld seine Werte wählt. Geschlossen: nur `codeListe` und `mehrfach`. Eine `codeListe`, die nicht in `codeListen` desselben Moduls steht, weist das ganze Modul ab.",
+    "kennungsformen": {
+      "description": "Nachtrag 02.12.2026: die Form einer amtlichen Kennung dieses Rechtsraums (Kennung `^[a-z][a-z0-9-]{0,63}$`). Ein Format-Modul erkennt daran die passenden Zeilen einer Liste (`zeilen.kennungsform`), ohne einen Freitext zu vergleichen. `muster` gilt nach dem Entfernen der Zeichen aus `entfernen`; `pruefziffer` nennt ein Verfahren des Kerns.",
       "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "codeListe"
+          "muster"
+        ],
+        "properties": {
+          "muster": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "entfernen": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "pruefziffer": {
+            "enum": [
+              "iso7064-mod11-10",
+              "vkvv-versicherungsnummer"
+            ]
+          },
+          "rechtsgrundlage": {
+            "type": "string"
+          },
+          "hinweis": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "felder": {
+      "description": "Feldbindungen dieses Rechtsraums: Kennung `<bereich>.<feld>` oder `situation:<lage>.<feld>` → eine Codeliste DIESES Moduls (`codeListe`, `mehrfach`), eine Frist (`fristRegel`) und/oder ein Gültigkeits-Vorschlag (`gueltigkeitVorschlag`), mindestens eins davon. Frist und Vorschlag haben dieselbe Form wie am Feld und tragen je eine Fundstelle (`quelle`); sie überlagern die Feldregel, wenn die Person diesen Rechtsraum hat (Nachtrag 13.12.2026 zu U2-ADR-307/309). Eine `codeListe`, die nicht in `codeListen` desselben Moduls steht, eine Frist ohne Fundstelle oder mit unbekannter Dauer, ein ungültiger Vorschlag oder `mehrfach` ohne `codeListe` weist das ganze Modul ab.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "codeListe"
+            ],
+            "properties": {
+              "codeListe": {}
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "fristRegel"
+            ],
+            "properties": {
+              "fristRegel": {}
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "gueltigkeitVorschlag"
+            ],
+            "properties": {
+              "gueltigkeitVorschlag": {}
+            }
+          }
         ],
         "properties": {
           "codeListe": {
@@ -428,6 +491,60 @@
           },
           "mehrfach": {
             "type": "boolean"
+          },
+          "fristRegel": {
+            "type": "object",
+            "required": [
+              "dauer",
+              "quelle"
+            ],
+            "properties": {
+              "dauer": {
+                "type": "string",
+                "pattern": "^P([1-9][0-9]?)(D|W|M|WERKTAGE)$"
+              },
+              "abFeld": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quelle": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "gueltigkeitVorschlag": {
+            "type": "object",
+            "required": [
+              "ausFeld",
+              "monate",
+              "quelle"
+            ],
+            "properties": {
+              "ausFeld": {
+                "type": "string",
+                "minLength": 1
+              },
+              "monate": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1200
+              },
+              "altersgrenzeJahre": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 130
+              },
+              "monateUnterGrenze": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1200
+              },
+              "quelle": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
           }
         }
       }
@@ -443,7 +560,7 @@
         },
         "datumsformat": { "enum": ["TT.MM.JJJJ", "JJJJ-MM-TT", "MM/TT/JJJJ", "TT/MM/JJJJ"] },
         "dezimaltrenner": { "enum": [",", "."] },
-        "tausendertrenner": { "enum": [".", ",", " ", ""] }
+        "tausendertrenner": { "enum": [".", ",", " ", "", "'"] }
       }
     },
     "sprache": {
@@ -469,6 +586,36 @@
     "anbieterIdGeprueft": {
       "description": "Vom Einlass gesetzt.",
       "type": "boolean"
+    },
+    "kennungsarten": {
+      "description": "Freiwillig (15.12.2026): je Rolle einer Kennung (Template und Format-Modul nennen nur die Rolle, etwa person oder gegenzeichnung) die Art, das System und die Form. Der Kern kennt keine Art; er liest sie nur aus Modulen ab Werk und nur für den vorgeschlagenen Rechtsraum. Die Beschriftung steht im Textsatz-Modul des Rechtsraums unter rechtsraum:<CODE>/kennungsart/<art>.text. Eine Ausgabe trägt eine Kennung nur mit Freigabe je Ausgabe.",
+      "type": "object",
+      "maxProperties": 50,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,40}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["art", "system", "muster"],
+        "properties": {
+          "art": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,40}$" },
+          "system": { "type": "string", "pattern": "^(https?://|urn:oid:)\\S{1,200}$" },
+          "muster": { "type": "string", "maxLength": 100, "pattern": "^\\^.*\\$$" }
+        }
+      }
+    },
+    "erklaerungsGrundlagen": {
+      "description": "Freiwillig (13.12.2026): Rechtsgrundlagen für Freigaben und Widersprüche, die eine Person bei Dritten erklärt (Übergabe-Protokoll, Eintragsart „bei Dritten erklärt“). Der Kern liest sie nur aus Modulen, die das Produkt ab Werk mitbringt, und nur für den vorgeschlagenen Rechtsraum. Der Text steht im Textsatz-Modul des Rechtsraums unter rechtsraum:<CODE>/erklaerung/<kennung>.text. `quelle` ist der Normtext (nur https); ohne Quelle steht die Grundlage im FHIR-Consent als policyRule.text.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kennung", "norm"],
+        "properties": {
+          "kennung": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+          "norm": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "quelle": { "type": "string", "pattern": "^https://" }
+        }
+      }
     },
     "lebenslageHinweise": {
       "description": "Freiwillig (16.10.2026): sachliche Auskünfte zur Rechtslage an einer Lebenslage, je Lage-Kennung eine Liste. Der Kern liest sie nur aus Modulen, die das Produkt ab Werk mitbringt, und nur für den vorgeschlagenen Rechtsraum; ein Eintrag ohne Text in der Anzeigesprache, ohne Norm oder ohne https-Quelle fällt weg. Seit 03.12.2026 trägt jeder Eintrag eine Pflicht-`kennung`; sein Text steht im Textsatz-Modul des Rechtsraums unter rechtsraum:<CODE>/lebenslage/<lage>/<kennung>.text. `text` je Sprache ist veraltet und wird nur als Rückweg gelesen.",

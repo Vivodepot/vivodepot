@@ -163,6 +163,48 @@
  },
  {
   "sektor": "health",
+  "feld": "vaccinations",
+  "unterfeld": "vaccine",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
+  "feld": "vaccinations",
+  "unterfeld": "date",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
+  "feld": "vaccinations",
+  "unterfeld": "doseNumber",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
+  "feld": "vaccinations",
+  "unterfeld": "targetDisease",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
+  "feld": "vaccinations",
+  "unterfeld": "lotNumber",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
+  "feld": "vaccinations",
+  "unterfeld": "manufacturer",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
+  "feld": "vaccinations",
+  "unterfeld": "performer",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
   "feld": "findingsOnAUsbStick",
   "unterfeld": null,
   "gruppe": "A"
@@ -1875,5 +1917,53 @@
   "feld": "reducedRateProofs",
   "unterfeld": "document",
   "gruppe": "C"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "ecpTreatmentGoal",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "ecpResuscitation",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "ecpHospitalAdmission",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "ecpIntensiveCare",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "ecpInvasiveVentilation",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "ecpFurtherOrders",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "ecpPhysicianIdentifier",
+  "unterfeld": null,
+  "gruppe": "C"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "ecpStorageLocation",
+  "unterfeld": null,
+  "gruppe": "B"
  }
 ]

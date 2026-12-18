@@ -4,7 +4,7 @@
    WARUM ES DIESE DATEI GIBT (26.07.2026): Das Produkt erzeugte ein ungültiges
    FHIR-Bundle — `Procedure` ohne das Pflichtfeld `performed[x]` —, während die
    Konformitäts-Suite 22/0 grün stand. Gefunden hat es eine gezielte Einzelmessung,
-   nicht die Architektur. Erschwerend: der Kopf von `tests/fhir-ips.test.js`
+   nicht die Architektur. Erschwerend: der Kopf von `fhir-ips` (intern)
    BEHAUPTETE, die echte Profil-Validierung laufe in `tests/fhir-ips-validator.test.js`
    und in CI. Die Datei existierte nie; in den vier Workflows kam kein Validator vor.
    Die Falschaussage hat nicht nur die Bau-Sicht getäuscht, sondern die Lagebeurteilung.
@@ -225,6 +225,31 @@ export const VALIDATOREN = [
         'U2-ADR-466: Consent je Instrument mit RelatedPerson (AGNT), Befugnissen permit/deny und dem Widerspruch als deny');
       await bauVorsorge('vorsorge-ohne-actor-rolle', 'ungueltig',
         'consent-eu-eps: provision.actor.role ist 1..1 — ein Consent ohne Rolle der Vertretung muss fallen', ohneActorRolle);
+      /* Register `bereich` des Motors der Ausgabe-Vorlagen (15.12.2026): ein Format-Modul setzt aus dem Bereich Gesundheit ein
+         FHIR-Dokument mit Listen zusammen (Composition.section[], Bundle.entry[], coding[]); der Kern setzt nur ein, wiederholt und
+         lässt weg. Prüfmodul tests/fixtures/ausgabe-bereich-pruefmodul.json, Proben tests/ausgabe-bereich.test.js. Das Gegenstück
+         nimmt einer AllergyIntolerance den clinicalStatus (ait-1) und MUSS fallen. */
+      const bauBereich = async (name, erwartet, warum, beschaedigen) => {
+        const { V } = ladeKern();
+        await V.depotAnlegen('pw');
+        V.akteurSelbstErklaeren('Konformitaet');
+        V.sektorFeldSetzen('identity', 'givenName', 'Maria');
+        V.sektorFeldSetzen('identity', 'familyName', 'Mustermann');
+        V.sektorFeldSetzen('identity', 'birthDate', '1950-03-14');
+        V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', [V.chipAusEingabe('snomedAllergen', 'Penicillin'), { text: 'Hausstaub' }]);
+        V.listenEintragHinzufuegen('health', 'operationsProcedures', { procedure: 'Blinddarm', year: '1990' });
+        V.sektorFeldSetzen('health', 'bloodType', 'A+');
+        const modul = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'fixtures', 'ausgabe-bereich-pruefmodul.json'), 'utf8'));
+        const b = V.bereichAusgabe(V.formatModulPruefen(modul).kanal, { sensibel: true, jetzt: new Date('2026-12-15T12:00:00Z') });
+        const p = path.join(ARBEIT, name + '.json');
+        fs.writeFileSync(p, JSON.stringify(beschaedigen ? beschaedigen(b) : b, null, 1));
+        faelle.push({ name, pfad: p, erwartet, warum });
+      };
+      await bauBereich('ausgabe-bereich-gesundheit', 'gueltig',
+        'Motor ausgabe, Register bereich: Dokument aus dem Bereich Gesundheit mit Allergien (Chips), Eingriffen (Liste) und Blutgruppe (Tabelle)');
+      await bauBereich('ausgabe-bereich-ohne-klinikstatus', 'ungueltig',
+        'ait-1: AllergyIntolerance ohne clinicalStatus muss fallen',
+        (b) => { for (const e of b.entry) if (e.resource.resourceType === 'AllergyIntolerance') delete e.resource.clinicalStatus; return b; });
       // Mindest-Identität, ohne die KEIN IPS-Bundle gültig sein kann (gemessen 26.07.).
       const person = (V) => {
         V.sektorFeldSetzen('identity', 'givenName', 'Maria');

@@ -56,7 +56,7 @@ test('[Hilfe-Lesen·EN] jede Frage UND Antwort hat eine englische Fassung, eigen
   assert.ok(Object.prototype.hasOwnProperty.call(V.LESE_TEXTE_EN, 'hilfeEmpfaengerinTitel'));
 });
 
-/* Dieselbe Ratsche wie tests/hilfe-kapitel.test.js, hier für die vier Lese-App-Antworten
+/* Dieselbe Ratsche wie hilfe-kapitel (intern), hier für die vier Lese-App-Antworten
    (Fund, 20.09.2026, nach dem EN-Fund im Kern) — gemessen: null Treffer, also kein zweiter
    Fundort derselben Ingest-Fehlerklasse. */
 const VERDAECHTIG = /(^|\s)#{1,6}\s|\*\*|(^|\s)---(\s|$)/;

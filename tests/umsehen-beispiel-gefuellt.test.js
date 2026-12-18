@@ -160,12 +160,8 @@ test('[Umsehen·Sprache] privat und Pro zeigen ihr Beispiel in ihrer Sprache: di
     const anders = zeilenEn.filter((z) => wertDe.has(z[0] + '.' + z[1]) && wertDe.get(z[0] + '.' + z[1]) !== JSON.stringify(z.slice(2)));
     assert.ok(anders.length >= zeilenEn.length / 2, en + ': die Mehrzahl der Werte unterscheidet sich vom deutschen Produkt (' + anders.length + '/' + zeilenEn.length + ')');
   }
-  // Ein Bereich aus einem Template bringt sein Beispiel über seine Feldquelle mit (wo das Produkt ihn trägt).
-  for (const slug of PRODUKTE) {
-    const { V } = umsehen(slug);
-    if (!V.bereicheAlle().some((b) => b.id === 'pro-aufbewahrung-ordnung')) continue;
-    assert.equal(V.getData().sektoren['pro-aufbewahrung-ordnung'].tpl_tax_audit_contact, slug.endsWith('-en') ? 'Example tax advisers' : 'Steuerberatung Beispiel', slug);
-  }
+  // Dass ein Bereich aus einem Template sein Beispiel über seine Feldquelle mitbringt, hält die Probe oben für jedes Produkt
+  // („jeder Bereich trägt eine Angabe“); der Einzelfall mit dem Wortlaut einer Pro-Vorlage stand bis 18.12.2026 hier.
 });
 
 /* [Umsehen·Notfallkarte] (03.12.2026): ein Feld mit Codeliste (Allergien, Dauermedikation, Diagnosen) trägt eine Chip-Liste. Das

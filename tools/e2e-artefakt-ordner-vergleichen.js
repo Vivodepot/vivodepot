@@ -12,6 +12,9 @@
      nur-sw-schalter     — gleich, sobald der Schalter auf `true` steht (die CSP-Hashes neu gezogen, wie im Bau)
      abweichend          — jede andere Abweichung; Exit 1
    Die Lese-App vergleicht es byteweise mit der Datei im Baum.
+   Die Zutatenliste (Region AB_WERK_ZUTATENLISTE, Spezifikation 9.8) beschreibt einen Bau mit Zielpfaden und Prüfsummen; das
+   Test-Artefakt trägt keine, damit Proben über neu angelegte Depots nicht von der Prüfsumme des Kerns abhängen. Vor dem Urteil
+   übernimmt es darum den Inhalt dieser einen Region aus der Ordner-Datei; jede andere Abweichung bleibt eine.
 
    Aufruf:
      node tools/e2e-artefakt-ordner-vergleichen.js --ordner <abnahme-ordner> [--produkt <slug>]
@@ -31,6 +34,17 @@ function testArtefaktGeschnitten(kern, slug) {
   return _kernTestflaecheSchneiden(_entwicklerleisteSchneiden(testProduktText(kern, { slug }), 'vivodepot.html'), 'vivodepot.html');
 }
 
+// Den Inhalt der Region der Zutatenliste aus der Ordner-Datei in den Text des Test-Artefakts übernehmen (s. Kopf).
+const ZUTATENLISTE_BEGIN = '/* AB_WERK_ZUTATENLISTE:BEGIN */';
+const ZUTATENLISTE_ENDE = '/* AB_WERK_ZUTATENLISTE:END */';
+function zutatenlisteUebernehmen(geschnitten, ordnerText) {
+  const region = (t) => { const a = t.indexOf(ZUTATENLISTE_BEGIN); const b = t.indexOf(ZUTATENLISTE_ENDE); return a >= 0 && b > a && t.indexOf(ZUTATENLISTE_BEGIN, a + 1) < 0 ? [a, b] : null; };
+  const g = region(geschnitten);
+  const o = region(ordnerText);
+  if (!g || !o) return geschnitten;
+  return geschnitten.slice(0, g[0]) + ordnerText.slice(o[0], o[1]) + geschnitten.slice(g[1]);
+}
+
 // Rein: das Urteil für einen Text des Test-Artefakts (schon geschnitten, CSP noch nicht neu gezogen) gegen die Ordner-Datei.
 function urteil(geschnitten, ordnerText, cspNachBau) {
   if (cspNachBau(geschnitten) === ordnerText) return 'gleich';
@@ -48,7 +62,8 @@ function vergleichen(ordner, { produkte } = {}) {
     if (produkte && !produkte.includes(p.slug)) continue;
     const datei = path.join(ordner, p.slug, 'vivodepot.html');
     if (!fs.existsSync(datei)) { zeilen.push({ was: p.slug, urteil: 'fehlt' }); continue; }
-    zeilen.push({ was: p.slug, urteil: urteil(testArtefaktGeschnitten(kern, p.slug), fs.readFileSync(datei, 'utf8'), cspNachBau) });
+    const ordnerText = fs.readFileSync(datei, 'utf8');
+    zeilen.push({ was: p.slug, urteil: urteil(zutatenlisteUebernehmen(testArtefaktGeschnitten(kern, p.slug), ordnerText), ordnerText, cspNachBau) });
   }
   const lese = path.join(ordner, 'vivodepot-lesen.html');
   if (fs.existsSync(lese)) zeilen.push({ was: 'vivodepot-lesen.html', urteil: fs.readFileSync(lese).equals(fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'))) ? 'gleich' : 'abweichend' });
@@ -89,4 +104,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { urteil, vergleichen, ordnerWieAusgeliefertBauen, main, SW_FALSCH, SW_WAHR };
+module.exports = { urteil, zutatenlisteUebernehmen, vergleichen, ordnerWieAusgeliefertBauen, main, SW_FALSCH, SW_WAHR };

@@ -164,13 +164,25 @@ function relativeLader(rel) {
 }
 const NUTZT_HELFER = /test-lauf|VD_TEST_LAUF|NODE_OPTIONS|playwrightLaufBeginnen|mitTestLauf/;
 
+/* Vorbedingung der Klasse (15.12.2026): die Mindestzahl folgt aus den vorhandenen Signierwegen. Öffentlich liegen fünf;
+   jeder zurückgehaltene Signierweg, der im Baum liegt, wird zusätzlich erwartet und hebt die Mindestzahl um eins (im Kanon sechs). */
+const SIGNIERWEGE_OEFFENTLICH = ['tools/lib/schluesselbund.js', 'tools/opencode-release-vorbereiten.js', 'tools/oeffentlich-tag-signieren.js'];
+const SIGNIERWEGE_ZURUECKGEHALTEN = ['tools/basistemplate-neu-signieren.js'];
+const MINDEST_OEFFENTLICH = 5;
+function signierwegeVorbedingung(wege, vorhanden = (rel) => fs.existsSync(path.join(REPO, rel))) {
+  const drinnen = SIGNIERWEGE_ZURUECKGEHALTEN.filter(vorhanden);
+  const fehler = [];
+  for (const erwartet of [...SIGNIERWEGE_OEFFENTLICH, ...drinnen]) {
+    if (!wege.includes(erwartet)) fehler.push('die Klasse trifft ' + erwartet + ' nicht — gefunden: ' + wege.join(', '));
+  }
+  const mindest = MINDEST_OEFFENTLICH + drinnen.length;
+  if (wege.length < mindest) fehler.push('die Klasse ist besetzt mit ' + wege.length + ', erwartet mindestens ' + mindest);
+  return fehler;
+}
+
 test('[Test-Lauf·Signierwege] Release-, Auslieferungs-, Signier-, Schlüsselbund- und Token-Wege laden den Helfer nicht, auch nicht über ein geladenes Modul', () => {
   const wege = signierwege();
-  // Die Vorbedingung nennt nur Signierwege, die auch im öffentlichen Zuschnitt liegen; die zurückgehaltenen (Schicht 2) erfasst die Klasse im Kanon trotzdem.
-  for (const erwartet of ['tools/lib/schluesselbund.js', 'tools/basistemplate-neu-signieren.js', 'tools/oeffentlich-tag-signieren.js']) {
-    assert.ok(wege.includes(erwartet), 'Vorbedingung: die Klasse trifft ' + erwartet + ' — gefunden: ' + wege.join(', '));
-  }
-  assert.ok(wege.length >= 6, 'Vorbedingung: die Klasse ist besetzt (' + wege.length + ')');
+  assert.deepEqual(signierwegeVorbedingung(wege), [], 'Vorbedingung');
   const funde = [];
   for (const start of wege) {
     const gesehen = new Set();
@@ -185,6 +197,22 @@ test('[Test-Lauf·Signierwege] Release-, Auslieferungs-, Signier-, Schlüsselbun
     }
   }
   assert.deepEqual(funde, [], 'ein Release- oder Signierweg bekäme ein fremdes TMPDIR oder einen fremden --require');
+});
+
+test('[Test-Lauf·Signierwege·Vorbedingung·Rot-Beweis] fehlt einer der vorhandenen Signierwege, ist die Vorbedingung rot; die Mindestzahl folgt aus dem Baum', () => {
+  const wege = signierwege();
+  assert.deepEqual(signierwegeVorbedingung(wege), [], 'Ausgangslage grün');
+  const erwartet = [...SIGNIERWEGE_OEFFENTLICH, ...SIGNIERWEGE_ZURUECKGEHALTEN.filter((rel) => fs.existsSync(path.join(REPO, rel)))];
+  for (const weg of erwartet) assert.notDeepEqual(signierwegeVorbedingung(wege.filter((w) => w !== weg)), [], 'ohne ' + weg + ' rot');
+  // Unter der Mindestzahl (fünf plus je zurückgehaltenem Weg im Baum) rot, auch wenn alle benannten da sind.
+  const mindest = MINDEST_OEFFENTLICH + erwartet.length - SIGNIERWEGE_OEFFENTLICH.length;
+  const knapp = [...erwartet, ...wege.filter((w) => !erwartet.includes(w))].slice(0, mindest - 1);
+  assert.notDeepEqual(signierwegeVorbedingung(knapp), [], 'mit ' + (mindest - 1) + ' Wegen rot');
+  // Liegt der zurückgehaltene Signierweg im Baum (Kanon), sind es sechs; fehlt er (Zuschnitt), fünf.
+  const fuenf = ['a', 'b', 'c', ...SIGNIERWEGE_OEFFENTLICH].slice(1);
+  assert.deepEqual(signierwegeVorbedingung(fuenf, () => false), []);
+  assert.notDeepEqual(signierwegeVorbedingung([...fuenf, 'tools/x-signieren.js'], () => true), [], 'im Kanon ohne basistemplate-neu-signieren rot');
+  assert.deepEqual(signierwegeVorbedingung([...fuenf, SIGNIERWEGE_ZURUECKGEHALTEN[0]], () => true), []);
 });
 
 test('[Test-Lauf·Signierwege·Rot-Beweis] dieselbe Prüfung findet einen Signierweg, der den Helfer lädt', () => {

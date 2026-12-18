@@ -30,7 +30,7 @@ test('[XPS·Sterbefall·Rundweg] die Sterbefall-Angaben kommen über die Registr
   const V = await quelle();
   const ds = await V.anfrageAntwortDatensatzGeprueft({ anfrage: anfrage() }, { sensibel: true });
   const xml = ds && ds.zieldatei && ds.zieldatei.inhalt;
-  assert.ok(typeof xml === 'string' && xml.includes('<xps:verstorbener>'), 'die Antwort trägt die Datei');
+  assert.ok(typeof xml === 'string' && xml.includes('<verstorbener xmlns="http://xpsw.domap.de/xpsw2611">'), 'die Antwort trägt die Datei');
   const { V: Z } = ladeKern();
   await Z.depotAnlegen('xps-sterbefall-ziel-pw-2026');
   Z.akteurSelbstErklaeren('Angehörige');

@@ -133,7 +133,7 @@ test('[Glied 7·Rot 2c] der Leser wird NAMENTLICH gewählt — ein unbekannter N
   /* F1/B1/B2 (20.08.2026): die Tabelle ist gewachsen und ihre Kennungen tragen jetzt eine
      Version (U2-ADR-155). Sie bleibt eingebaut und abgeschlossen — das ist die Aussage dieser
      Zeile, nicht die Zahl zwei. */
-  assert.deepEqual(Object.keys(V.FORMAT_LESER).sort(), ['csv@1', 'ical@1', 'json@1', 'sd-jwt@1', 'vcard-erste@1', 'vcard@4', 'xml@1'],
+  assert.deepEqual(Object.keys(V.FORMAT_LESER).sort(), ['csv@1', 'fhir-ressourcen@1', 'ical@1', 'json@1', 'sd-jwt@1', 'vcard-erste@1', 'vcard@4', 'xml@1'],
     'die Leser-Tabelle ist eingebaut und abgeschlossen');
 });
 
@@ -383,10 +383,10 @@ test('[Glied 7·codeliste] Import über dieselbe Abbildung wie die PID: bekannt,
   assert.deepEqual(codelisteFunde(V), []);
 });
 test('[Glied 7·codeliste·Rot-Beweis] ohne die Abbildung landete der PID-Code als Text im Feld — alle drei Fälle fielen', () => {
-  const zeile = "  const mapping = k.zuordnung.map((z, i) => (z.codeliste ? { feld: z.feld, ziel: String(i), rueck: _rechtsraumCodefeldAbbildung(k.sektor + '.' + z.feld).aus }";
+  const zeile = "  const mapping = k.zuordnung.map((z, i) => (z.chips ? {} : z.codeliste ? { feld: z.feld, ziel: String(i), rueck: _rechtsraumCodefeldAbbildung(k.sektor + '.' + z.feld).aus }";
   assert.ok(KERN_CL.includes(zeile), 'Vorbedingung: die Zeile steht im Kern');
   const pfad = pathCl.join(require('node:os').tmpdir(), 'glied7-codeliste-rot-' + process.pid + '.html');
-  fsCl.writeFileSync(pfad, KERN_CL.replace(zeile, "  const mapping = k.zuordnung.map((z, i) => (z.codeliste ? { feld: z.feld, ziel: String(i), alsListe: true }"));
+  fsCl.writeFileSync(pfad, KERN_CL.replace(zeile, "  const mapping = k.zuordnung.map((z, i) => (z.chips ? {} : z.codeliste ? { feld: z.feld, ziel: String(i), alsListe: true }"));
   try {
     const { V } = ladeKern({ htmlPfad: pfad, backen: true, zusatzBindungen: ZCL });
     assert.deepEqual(codelisteFunde(V).map((f) => f.slice(0, f.indexOf(':'))), ['bekannt', 'unbekannter Wert', 'Teilmenge', 'PID-Sonderwert']);
@@ -426,7 +426,7 @@ test('[Glied 7·codeliste] ein einlesendes Modul, das das Codefeld OHNE codelist
   assert.ok(V.formatModulPruefen(aus).kanal.zuordnung.some((z) => z.feld === 'nationality'), 'Gegenprobe: die Ausgabe als Text bleibt erlaubt');
 });
 test('[Glied 7·codeliste·Rot-Beweis] ohne die Verschärfung schriebe ein Modul den Text „deutsch“ in das Codefeld', () => {
-  const zeile = "    if (_cfAbb && z.codeliste !== true && richtung === 'import') { verworfene.push({ feld: z.feld, grund: 'codefeld-ohne-codeliste' }); continue; }\n";
+  const zeile = "    if (_cfAbb && z.codeliste !== true && richtung === 'import') { verworfene.push({ feld: z.feld, grund: 'codefeld-ohne-codeliste' }); return; }\n";
   assert.ok(KERN_CL.includes(zeile), 'Vorbedingung: die Zeile steht im Kern');
   const pfad = pathCl.join(require('node:os').tmpdir(), 'glied7-codefeld-rot-' + process.pid + '.html');
   fsCl.writeFileSync(pfad, KERN_CL.replace(zeile, ''));

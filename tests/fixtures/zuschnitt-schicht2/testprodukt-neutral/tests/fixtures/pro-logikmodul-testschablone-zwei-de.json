@@ -1,0 +1,170 @@
+{
+  "modulTyp": "logikModul",
+  "id": "pro-notar-kanzleivertretung",
+  "titel": "Testtext 1",
+  "sektor": "pro-vertretung-vollmachten",
+  "moduleVersion": 1,
+  "herkunft": "vivodepot",
+  "datenSchema": {
+    "Testtext 2": {
+      "typ": "feld",
+      "sektor": "pro-vertretung-vollmachten",
+      "feld": "Testtext 3"
+    },
+    "Testtext 4": {
+      "typ": "listenfeldAlle",
+      "sektor": "pro-vertretung-vollmachten",
+      "feld": "Testtext 5",
+      "unterfeld": "Testtext 6"
+    },
+    "Testtext 7": {
+      "typ": "listenfeldAlle",
+      "sektor": "pro-betrieb-zugaenge",
+      "feld": "Testtext 8",
+      "unterfeld": "Testtext 9"
+    },
+    "Testtext 10": {
+      "typ": "listenfeldAlle",
+      "sektor": "pro-betrieb-zugaenge",
+      "feld": "Testtext 8",
+      "unterfeld": "Testtext 11"
+    },
+    "Testtext 12": {
+      "typ": "listenfeldAlle",
+      "sektor": "pro-kontakte-vertretungsplan",
+      "feld": "Testtext 13",
+      "unterfeld": "Testtext 14"
+    },
+    "Testtext 15": {
+      "typ": "listenfeldAlle",
+      "sektor": "pro-kontakte-vertretungsplan",
+      "feld": "Testtext 13",
+      "unterfeld": "Testtext 16"
+    },
+    "Testtext 17": {
+      "typ": "feld",
+      "sektor": "pro-gesellschaft-nachfolge",
+      "feld": "Testtext 18"
+    },
+    "kontakt_telefon": {
+      "typ": "feld",
+      "sektor": "identity",
+      "feld": "telephone"
+    },
+    "kontakt_email": {
+      "typ": "feld",
+      "sektor": "identity",
+      "feld": "email"
+    }
+  },
+  "abschnitte": [
+    {
+      "titel": "Testtext 19",
+      "bloecke": [
+        {
+          "typ": "immer",
+          "texte": [
+            "Testtext 20"
+          ]
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 2",
+          "frage": "Testtext 21",
+          "luecke": "— nicht erfasst —"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 4",
+          "frage": "Testtext 22",
+          "luecke": "— nicht erfasst —",
+          "format": {
+            "typ": "liste"
+          }
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 17",
+          "frage": "Testtext 23",
+          "luecke": "— nicht erfasst —"
+        }
+      ]
+    },
+    {
+      "titel": "Testtext 24",
+      "bloecke": [
+        {
+          "typ": "immer",
+          "texte": [
+            "Testtext 25"
+          ]
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 7",
+          "frage": "Testtext 26",
+          "luecke": "— nicht erfasst —",
+          "format": {
+            "typ": "liste"
+          }
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 10",
+          "frage": "Testtext 27",
+          "luecke": "— nicht erfasst —",
+          "format": {
+            "typ": "liste"
+          }
+        },
+        {
+          "typ": "immer",
+          "texte": [
+            "Testtext 28"
+          ]
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 12",
+          "frage": "Testtext 29",
+          "luecke": "— nicht erfasst —",
+          "format": {
+            "typ": "liste"
+          }
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 15",
+          "frage": "Testtext 30",
+          "luecke": "— nicht erfasst —",
+          "format": {
+            "typ": "liste"
+          }
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "kontakt_telefon",
+          "frage": "Testtext 31",
+          "luecke": "— nicht erfasst —"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "kontakt_email",
+          "frage": "Testtext 32",
+          "luecke": "— nicht erfasst —"
+        }
+      ]
+    }
+  ],
+  "dokAusgabe": {
+    "h1": "Testtext 33",
+    "klasse": "Testtext 34",
+    "herkunftText": "Testtext 35",
+    "unterschrift": false,
+    "unterschriftErsatzHinweis": "Testtext 36",
+    "fussText": "Testtext 37",
+    "knopfAttr": "Testtext 38",
+    "dateiBasis": "Testtext 39",
+    "toolbarHinweis": "Testtext 40"
+  }
+}

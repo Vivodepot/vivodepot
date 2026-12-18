@@ -1,0 +1,15 @@
+{
+  "_beschreibung": "Erfundener Rechtsraum für die Proben der Passregel (U2-ADR-531): ein Feld eines Bereich-Templates, das Dauer und Altersstufe des Gültigkeits-Vorschlags am Feld mitbringt. Keine Zahl und keine Quelle ist geltendes Recht eines Landes; die Zahlen sind so gewählt, dass sie sich von jeder echten Regel unterscheiden.",
+  "feld": {
+    "feldname": "Reisepass — gültig bis",
+    "feldtyp": "datum",
+    "bereich": "mobility",
+    "gueltigkeitVorschlag": {
+      "ausFeld": "passportIssuedOn",
+      "monate": 84,
+      "altersgrenzeJahre": 16,
+      "monateUnterGrenze": 36,
+      "quelle": "Erfundene Prüfregel, Rechtsraum XX (kein geltendes Recht)"
+    }
+  }
+}

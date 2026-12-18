@@ -75,7 +75,7 @@ test('[Einlass-Register 2/4] Stellensatz-Modul in ein offenes Depot einlassen �
   expect(einlass.angenommen, 'signiert eingelassen: ' + einlass.grund).toBe(true);
   // GEÄNDERT (Auftrag, 12.09.2026): s. einlass-register-institutionsart-bei-offenem-
   // depot.spec.js — Autosave-Toasts (ADR-237) stapeln sich neben dem generischen Locator.
-  await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung eingelesen' })).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#toast-host .toast', { hasText: 'Erweiterung importiert' })).toBeVisible({ timeout: 5000 });
 
   const imDepot = await page.evaluate(() => window.__vdOeffentlich.ankerDaten().stellensatzModule.length);
   expect(imDepot, 'Modul landet in data.stellensatzModule').toBe(1);

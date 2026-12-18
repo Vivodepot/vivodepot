@@ -99,7 +99,9 @@ test('[Lese-Benutzbarkeit·M-1] Sichten mit Angaben tragen „Drucken“; der Dr
   assert.doesNotMatch(V.topbarHTML('x', false), /id="btn-drucken"/, 'nur, wo Angaben stehen');
   const d = koerper('drucken');
   assert.match(d, /window\.print\(\)/);
-  assert.match(d, /for \(const b of bereicheSichtbarLesen\(\)\)/);
+  // Seit U2-ADR-535 (18.12.2026) über druckBereiche, die eine Quelle für Druck und PDF-Blatt: alle sichtbaren Bereiche.
+  assert.match(d, /for \(const b of druckBereiche\(\)\)/);
+  assert.match(koerper('druckBereiche'), /bereicheSichtbarLesen\(\)\.map\(/);
   assert.match(d, /afterprint/);
   assert.match(Q, /@media print \{[\s\S]{0,300}\.topbar, \.sprunglink, \.sidebar, \.nav-menue-knopf, #hilfe-ansicht, \.btn/);
   assert.equal(V.STRINGS.druckenTitel, 'Drucken oder als PDF sichern');

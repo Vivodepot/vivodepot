@@ -51,15 +51,16 @@ const EINHAENGEZEILEN = Object.freeze([
 ]);
 const TEXT = new Set(['text', 'textarea']);
 
-function leseAus(pfad) {
-  const vorher = process.env.LESEN_HTML_PATH;
-  if (pfad) process.env.LESEN_HTML_PATH = pfad; else delete process.env.LESEN_HTML_PATH;
-  delete require.cache[require.resolve('./load-lesen.js')];
-  const x = require('./load-lesen.js').ladeLesen();
-  if (vorher === undefined) delete process.env.LESEN_HTML_PATH; else process.env.LESEN_HTML_PATH = vorher;
-  delete require.cache[require.resolve('./load-lesen.js')];
-  return x.V;
+/* Die Lese-App wie das Produkt sie trägt: mit den Umzugsmodulen des Produkts (seit 16.12.2026 im Modul, nicht in der Datei).
+   Eine Pro-Stufe (`produkt` an der Stufe) läuft in Kern und Lese-App des Pro-Produkts. */
+function leseAus(pfad, produkt) {
+  const { ladeLesen, _feldUmzuegeEinsetzen } = require('./load-lesen.js');
+  return ladeLesen({ html: _feldUmzuegeEinsetzen(fs.readFileSync(pfad || LESEN, 'utf8'), produkt || 'privat-de') }).V;
 }
+// Eine Pro-Stufe läuft nur, wo es das Pro-Produkt gibt (im öffentlichen Zuschnitt fehlen die Pro-Rezepte).
+const produktDa = (st) => !st.produkt || require('../tools/lib/vier-produkte.js').PRODUKTE.some((x) => x.slug === st.produkt);
+const _kerne = {};
+const kernFuer = (st) => { const p = st.produkt || 'privat-de'; return _kerne[p] || (_kerne[p] = ladeKern({ produkt: p }).V); };
 
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -163,10 +164,9 @@ test('[B8·Vakuum] die Stufenliste trägt gebaute Alt-Dateien, und (1) vergleich
 });
 
 test('[B8] jede Kern-Stufe der Stufenliste kommt in der Lese-App an', () => {
-  const { V: K } = ladeKern();
   const fehler = [];
-  for (const st of MIT_FIXTURE) {
-    const { abweichungen } = stufePruefen(K, leseAus(null), st);
+  for (const st of MIT_FIXTURE.filter(produktDa)) {
+    const { abweichungen } = stufePruefen(kernFuer(st), leseAus(null, st.produkt), st);
     for (const a of abweichungen) fehler.push('Stufe ' + st.nach + ': ' + a);
   }
   assert.deepEqual(fehler, [], 'Die Lese-App spiegelt diese Kern-Migrationen nicht:\n' + fehler.join('\n'));
@@ -184,9 +184,8 @@ test('[B8·Rot-Beweis] ohne die B8-Aufrufe sind genau die Stufen 42, 44, 48, 50,
   const mutant = path.join(tmp, 'vivodepot-lesen.html');
   fs.writeFileSync(mutant, quelle);
   try {
-    const { V: K } = ladeKern();
     const rot = [];
-    for (const st of MIT_FIXTURE) if (stufePruefen(K, leseAus(mutant), st).abweichungen.length) rot.push(st.nach);
+    for (const st of MIT_FIXTURE.filter(produktDa)) if (stufePruefen(kernFuer(st), leseAus(mutant, st.produkt), st).abweichungen.length) rot.push(st.nach);
     assert.deepEqual(rot, [42, 44, 48, 50, 53, 62, 65, 84, 85, 86], 'die Probe misst, was der Fix leistet');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

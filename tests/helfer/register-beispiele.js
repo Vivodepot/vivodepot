@@ -55,6 +55,11 @@ const ALLE_REGISTER_BEISPIELE = [
   { typ: 'lokalesModell', slot: 'lokaleModelle',
     modul: { modulTyp: 'lokalesModell', moduleVersion: 1, id: 'zz-probe', label: 'Probe-Modell', sprache: 'de', herkunft: 'probe',
       modellHash: 'sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' } },
+  // Austausch-Brücke (U2-ADR-512 Nachtrag, 29.11.2026): eine Stelle, an die ein FHIR-Dokument geht; nur signiert angeboten.
+  { typ: 'gegenstelle', slot: 'gegenstellenModule',
+    modul: { modulTyp: 'gegenstelle', moduleVersion: 1, id: 'zz-probe/gegenstelle', name: 'Probe-Stelle', basis: 'https://gegenstelle.example/fhir',
+      anmeldung: 'smart-backend', registrierung: 'register-client', scope: 'system/DocumentReference.c', transport: 'mhd-iti-105',
+      dokumentarten: [{ code: '18842-5', anzeige: 'Entlassbrief', profile: ['http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr'] }], herkunft: 'probe' } },
 ];
 
 module.exports = { ALLE_REGISTER_BEISPIELE };

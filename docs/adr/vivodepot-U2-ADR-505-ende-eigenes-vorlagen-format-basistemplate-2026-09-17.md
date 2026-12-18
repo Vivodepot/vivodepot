@@ -78,7 +78,7 @@ Basistemplate-Form strukturell nicht aufnehmen — anderer Gegenstand, andere `f
 4. **`tools/basistemplate-neu-signieren.js` und sein Eingabe-Wächter bleiben unverändert in
    ihrer Logik** — der Wächter vergleicht Zahl/Inhalt gegen `V.STANDARD_VORLAGEN`, das bleibt
    dieselbe globale Bindung, nur die Materialisierungsquelle dahinter ändert sich. Die
-   Eingabedatei `docs/template-generator/basistemplate-inhalte.json` muß inhaltlich Schritt
+   Eingabedatei `basistemplate-inhalte` (intern) muß inhaltlich Schritt
    halten, falls sich Zahl/Form der vier Basistemplates durch diesen Zug ändert (bisher: keine
    inhaltliche Änderung, nur der Materialisierungsweg — Eingabedatei bleibt darum unverändert
    gültig).

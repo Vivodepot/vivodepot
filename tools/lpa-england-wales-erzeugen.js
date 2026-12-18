@@ -12,8 +12,8 @@
                                        Dokument mit Vivodepot-Fußzeile, ausdrücklich kein Formular
 
    WORTLAUT. Jeder Text, der in `AMTLICH(...)` steht, ist aus dem PDF-Text der gepinnten Formularstände
-   LP1F/LP1H (08.25) übernommen; tests/lpa-england-wales-wortlaut.test.js hält ihn dagegen
-   (tools/lpa-formular-wortlaut-pruefen.js). Alles andere ist Bedienungstext: er beschreibt, was die Anwendung
+   LP1F/LP1H (08.25) übernommen; lpa-england-wales-wortlaut (intern) hält ihn dagegen
+   (lpa-formular-wortlaut-pruefen (intern)). Alles andere ist Bedienungstext: er beschreibt, was die Anwendung
    tut, nie was die Person tun „sollte". Eine Wartefrist nach LP3 steht absichtlich nirgends (die amtlichen
    Quellen nennen drei und vier Wochen). Die Gebühr steht nur als Zitat mit Adresse und Abrufdatum.
 
@@ -40,7 +40,7 @@ const QUELLE = Object.freeze({
   lizenz: 'Open Government Licence v3.0',
   lizenzAdresse: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
   // Die Publikationsseite zog am 20.04.2026 um (die frühere Adresse …/make-a-lasting-power-of-attorney leitet hierher weiter);
-  // die PDFs LP1F/LP1H unter ihren Adressen sind am 18.10.2026 byte-gleich mit den Pins (tools/lpa-formular-wortlaut-pruefen.js).
+  // die PDFs LP1F/LP1H unter ihren Adressen sind am 18.10.2026 byte-gleich mit den Pins (lpa-formular-wortlaut-pruefen (intern)).
   url: 'https://www.gov.uk/government/publications/lasting-power-of-attorney-forms',
   stand: '08.25',
   abgerufen: '2026-10-18',

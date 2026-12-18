@@ -376,8 +376,10 @@ test('[produktTextErzeugen·Gleichheit] liefert byte-für-byte denselben Text wi
     // konfektionieren() legt ohne eigenes Erscheinungsbild das Ab-Werk-Modul dazu (v894 „heute", seit 07.10.2026 aus
     // ERSCHEINUNGSBILD_AB_WERK_PFAD) — dieselbe Eingabe hier ausdrücklich, aus derselben Konstante.
     const abWerk = require('../tools/lib/vier-produkte.js').ERSCHEINUNGSBILD_AB_WERK_PFAD;
-    const rPur = produktTextErzeugen(kernText, { modulauswahl, vorDepotKonfigurationInhaltFn,
-      unsignierteModule: [{ roh: JSON.parse(fs.readFileSync(abWerk, 'utf8')), basisname: path.basename(abWerk) }] });
+    const unsignierteModule = [{ roh: JSON.parse(fs.readFileSync(abWerk, 'utf8')), basisname: path.basename(abWerk), quellPfad: abWerk }];
+    // Die Zutatenliste (Spezifikation 9.8): konfektionieren() bildet sie aus Kern und Modulen — dieselbe Funktion hier.
+    const zutatenliste = require('../tools/produkt-konfektionieren.js')._zutatenlisteLokal(kernText, unsignierteModule);
+    const rPur = produktTextErzeugen(kernText, { modulauswahl, vorDepotKonfigurationInhaltFn, unsignierteModule, zutatenliste });
 
     const geschrieben = fs.readFileSync(path.join(rEcht.ordner, 'vivodepot.html'), 'utf8');
     // U2-ADR-470: konfektionieren() zieht nach dem Backschritt die CSP-Hashes nach — derselbe Schritt hier.

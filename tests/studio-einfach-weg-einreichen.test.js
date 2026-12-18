@@ -31,6 +31,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 const { studioLesefassung, studioText } = require('./studio-lesefassung.js');
 
 const PFAD = process.env.GENERATOR_HTML_PATH ? path.resolve(process.env.GENERATOR_HTML_PATH) : path.join(__dirname, '..', 'vivodepot-studio.html');
@@ -68,7 +69,7 @@ test('[Einfach-Weg · Start] der Anfang ist der Start mit einer Überschrift (se
 
 /* ── 3 · Muss vorbelegt ────────────────────────────────────────────────────── */
 test('[Einfach-Weg · Muss] Vorname, Nachname und E-Mail stehen als Pflicht da, abwählbar; die übrigen Standardfelder nicht', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   V.spracheFuerProbeSetzen('de');
   const fragen = nativ(V.ASSISTENT_BEISPIELE.behoerde.fragen);
   const felder = nativ(V.beispielFelder('behoerde'));
@@ -101,7 +102,7 @@ test('[Einfach-Weg · eine Seite] es gibt keinen zweiten Raum und keine Schritte
   assert.doesNotMatch(HTML, /zeigeSchritt\('assistent'\)/);
 });
 test('[Einfach-Weg · eine Seite] die Art stellt ihr Beispiel an die erste Stelle; geladen wird erst auf Klick; der Wechsel der Art ändert die Felder der Vorlage nicht', () => {
-  const { V, sandbox } = ladeGenerator();
+  const { V, sandbox } = ladeGenerator(FX);
   V.spracheFuerProbeSetzen('de');
   const alle = Object.keys(V.ASSISTENT_BEISPIELE);
   assert.deepEqual(nativ(sandbox.startBeispielArten()), alle, 'ohne Art: alle Beispiele');
@@ -120,7 +121,7 @@ test('[Einfach-Weg · eine Seite] die Art stellt ihr Beispiel an die erste Stell
   assert.deepEqual(nativ(V.STATE.felder), geladen, 'die Felder der Vorlage bleiben');
 });
 test('[Einfach-Weg · eine Seite] ein Beispiel nennt die Art, solange keine gewählt ist; eine gewählte Art bleibt', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   V.spracheFuerProbeSetzen('de');
   V.ASSISTENT.art = '';
   V.startBeispielLaden('verein');
@@ -131,7 +132,7 @@ test('[Einfach-Weg · eine Seite] ein Beispiel nennt die Art, solange keine gew�
 
 /* ── 10 · Land: Vorschlag als Chip, kein Voreintrag (U2-ADR-495 Nr. 4) ─────── */
 test('[Einfach-Weg · Land] der Chip schlägt aus der Region der Browser-Sprache das Land eines Rechtsraum-Moduls vor; das Feld bleibt leer, bis geklickt wird', () => {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const { V, sandbox, document } = g;
   V.spracheFuerProbeSetzen('de');
   const nav = (languages) => { sandbox.navigator = { languages, language: languages[0] }; };
@@ -170,7 +171,7 @@ test('[Einfach-Weg · Land] ohne Land meldet die Prüfung weiter das fehlende La
 
 /* ── 11 · Mail im selben Zug (K8) ───────────────────────────────────────────── */
 function mailProbe(navigatorWert, einfach) {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const { sandbox, document } = g;
   const a = document.getElementById('fs-fertig-mail');
   let klicks = 0;
@@ -193,7 +194,7 @@ test('[Einfach-Weg · Mail] im Einfach-Weg öffnet das Mailprogramm im selben Zu
 });
 
 test('[Einfach-Weg · Rechtsform] die Rechtsform kommt aus dem Modul des eingetragenen Landes und der Art; ohne Land keine, eine eigene Eingabe bleibt', () => {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const { V, sandbox, document } = g;
   assert.equal(typeof sandbox.assistentRechtsformVorschlagen, 'function', 'kein Vorschlag der Rechtsform am Start');
   V.spracheFuerProbeSetzen('de');
@@ -210,7 +211,7 @@ test('[Einfach-Weg · Rechtsform] die Rechtsform kommt aus dem Modul des eingetr
 
 /* ── 5 · Übergabe ──────────────────────────────────────────────────────────── */
 function assistentMitAngaben(werte) {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const { V, sandbox } = g;
   V.spracheFuerProbeSetzen('de');
   V.ASSISTENT.name = 'Sportverein Beispielstadt';
@@ -282,7 +283,7 @@ test('[Einfach-Weg · Fachwörter] Rechtsraum, USt-ID und .vdkey/.jwk haben im D
   assert.match(HTML, /#dlg-fertig:not\(\.einfach\) \.nur-einfach\s*\{\s*display:\s*none/);
 });
 test('[Einfach-Weg · Fachwörter] Meldungen im Dialog nennen in der Einfach-Sicht keine Fachwörter (DE und EN)', () => {
-  const { V, sandbox } = ladeGenerator();
+  const { V, sandbox } = ladeGenerator(FX);
   assert.equal(typeof sandbox.einfachWorte, 'function', 'keine Einfach-Fassung der Meldungen (einfachWorte)');
   const meldungen = ['Anbieter-Stammdaten unvollständig: Bitte geben Sie das Land an.', 'Das Template hat keine Pflichtfelder — das ist ungewöhnlich. Bitte prüfen Sie, ob das beabsichtigt ist.',
     'Das Template hat mehr als 50 Felder — eventuell zu detailliert für die ausfüllende Person.'];

@@ -8,10 +8,10 @@ Vivodepot ist ein persönliches Depot, das alles Wichtige eines Lebens an einem 
 Arbeit, Gesundheit –, verschlüsselt und bei den Menschen selbst. Die Unterlagen liegen verschlüsselt bei der Person selbst, und sie
 entscheidet, was davon wohin geht.
 
-Und wofür nicht:
+Was dabei gilt:
 
 - Die Anwendung sendet keine Daten aus Ihrem Depot an einen Server.
-- Kostenlos · ohne Konto · offener Kern.
+- Kostenlos · eine verschlüsselte Datei · offener Kern.
 - Wir verkaufen keine Daten.
 - Keine Tracking-Cookies, keine Analyse-Werkzeuge und keine Werbetechnologien.
 - Vivodepot ist ein Werkzeug. Wir vermitteln keine Versicherungen, keine Finanzprodukte und keine Beratung.

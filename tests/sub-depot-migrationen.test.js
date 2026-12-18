@@ -16,8 +16,8 @@ const { STUFEN } = require('./fixtures/migrations-stufen.js');
 const ANKER_PW = 'anker-pw-s5-2026!';
 const SUB_PW = 'alt-sub-pw-s5-2026!';
 
-async function ankerMitSub(inhalt) {
-  const { V } = ladeKern();
+async function ankerMitSub(inhalt, produkt) {
+  const { V } = ladeKern(produkt ? { produkt } : undefined);
   await V.depotAnlegen(ANKER_PW);
   V.akteurSelbstErklaeren('Tochter Reiter');
   const umschlag = await V.subDepotVersiegeln(inhalt, SUB_PW);
@@ -86,9 +86,11 @@ test('[S5·Gegenprobe] ein Sub auf dem aktuellen Schema wird nicht als ungespeic
 
 /* Klassenwächter: jede Stufe der Stufenliste, die ein Alt-Depot baut, muss auch im Sub ankommen — dieselbe gekoppelte
    Kontrolle wie am Anker (`nachher` wahr nach dem Betreten). Aus der Liste abgeleitet, damit jede neue Stufe mitläuft. */
-for (const stufe of STUFEN.filter((s) => typeof s.baue === 'function')) {
+// Eine Pro-Stufe läuft nur, wo es das Pro-Produkt gibt (im öffentlichen Zuschnitt fehlen die Pro-Rezepte).
+const produktDa = (p) => !p || require('../tools/lib/vier-produkte.js').PRODUKTE.some((x) => x.slug === p);
+for (const stufe of STUFEN.filter((s) => typeof s.baue === 'function' && produktDa(s.produkt))) {
   test('[S5·Klasse] Stufe ' + stufe.nach + ' kommt im Sub-Depot an: ' + String(stufe.was).slice(0, 60), async () => {
-    const { V, e } = await ankerMitSub(stufe.baue());
+    const { V, e } = await ankerMitSub(stufe.baue(), stufe.produkt);   // eine Pro-Stufe läuft im Pro-Produkt (Umzüge aus dessen Modul)
     const d = await betreten(V, e);
     assert.ok(stufe.nachher(d), 'Stufe ' + stufe.nach + ' ist im Sub nicht angekommen (nachher falsch)');
   });

@@ -236,15 +236,19 @@ function zuordnungAufnehmen({ beitrag, baum, gegenstand }) {
   if (fehler.length) return { ok: false, fehler };
   const V = require('./zuordnung-vorschlag-pruefen.js');
   const imBaum = (rel) => { const p = path.join(baum, rel); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; };
-  const bestand = imBaum(BEZUEGE) || { zeilen: [] };
+  // Die vollen Bezüge des Baums (18.12.2026: öffentlicher Teil und Modul der Vorlagenfelder, tools/lib/feldkatalog-voll.js).
+  const FV = require('./lib/feldkatalog-voll.js');
+  const bestand = imBaum(BEZUEGE) ? FV.bezuegeVoll(baum) : { zeilen: [] };
   const lock = imBaum(path.join('bereiche', 'bezuege-quellen.json')) || undefined;
   const katalog = path.join(baum, 'bereiche', 'feldkatalog.json');
-  const r = V.zuordnungVorschlagPruefen(beitrag, { bestand, lock, kennungen: fs.existsSync(katalog) ? V.kennungenLesen(katalog) : undefined });
+  // Der volle Katalog des Baums (öffentlicher Teil und Modul der Vorlagenfelder, 18.12.2026).
+  const kennungen = fs.existsSync(katalog) ? new Set(require('./lib/feldkatalog-voll.js').feldkatalogVoll(baum).felder.map((f) => f.kennung)) : undefined;
+  const r = V.zuordnungVorschlagPruefen(beitrag, { bestand, lock, kennungen });
   if (r.befunde.length) return { ok: false, fehler: r.befunde.map((b) => b.art + ': ' + b.text) };
   bestand.zeilen = (bestand.zeilen || []).concat(r.zeilen);
   fs.mkdirSync(path.join(baum, 'bereiche'), { recursive: true });
-  fs.writeFileSync(path.join(baum, BEZUEGE), JSON.stringify(bestand, null, 2) + '\n');
-  return { ok: true, geschrieben: [BEZUEGE], nachricht: nachricht(beitrag, gegenstand || r.zeilen.map((z) => z.kennung).join(', ')) };
+  const geschrieben = FV.bezuegeSchreiben(bestand, baum);
+  return { ok: true, geschrieben, nachricht: nachricht(beitrag, gegenstand || r.zeilen.map((z) => z.kennung).join(', ')) };
 }
 
 function aufnehmen({ beitrag, baum, ziel, gegenstand, fassung }) {

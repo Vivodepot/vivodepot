@@ -43,6 +43,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const REPO = path.join(__dirname, '..');
+const { lesenMitErgaenzung } = require('./lib/mit-interner-ergaenzung.js');
 const FIXTURE = path.join(REPO, 'tests', 'fixtures', 'rohe-steuerzeichen', 'push.diff');
 const KANON = 'origin/u2-kanon';
 
@@ -60,132 +61,10 @@ const BINAER_ENDUNGEN = new Set([
   '.zip', '.tar', '.gz', '.7z',
 ]);
 
-/* Namentliche Ausnahmen, JE EINTRAG MIT EIGENEM GRUND — keine Endungs- oder Ordner-
-   Pauschale. Übernommen aus dem Meßbericht, mit dessen eigener
-   Abgrenzung, nicht neu erfunden. */
-const AUSNAHMEN = new Map([
-  // Klasse C — eigenes, dokumentiertes Binärformat (U2-ADR-043): `VIVODEPOT\x01`-
-  // Magic-Byte-Header. Kein Fehler, sondern das Format selbst.
-  ['tests/fixtures/v515-ohne-auszuege/depot-v515-ohne-auszuege.vivodepot',
-    'U2-ADR-043: VIVODEPOT\\x01-Magic-Byte-Header, dokumentiertes .vivodepot-Dateiformat, kein Fund.'],
-  ['tests/fixtures/vorfuehrung-zugang-zum-recht/demo-de.vivodepot',
-    'U2-ADR-043: VIVODEPOT\\x01-Magic-Byte-Header, dokumentiertes .vivodepot-Dateiformat, kein Fund.'],
-  ['tests/fixtures/vorfuehrung-zugang-zum-recht/demo-en.vivodepot',
-    'U2-ADR-043: VIVODEPOT\\x01-Magic-Byte-Header, dokumentiertes .vivodepot-Dateiformat, kein Fund.'],
-  ['tests/fixtures/vorfuehrung-zugang-zum-recht/altdatei-demo-de-2026-09-10.vivodepot',
-    'U2-ADR-043: VIVODEPOT\\x01-Magic-Byte-Header, dokumentiertes .vivodepot-Dateiformat, kein Fund.'],
-  ['tests/fixtures/vorfuehrung-zugang-zum-recht/altdatei-demo-en-2026-09-10.vivodepot',
-    'U2-ADR-043: VIVODEPOT\\x01-Magic-Byte-Header, dokumentiertes .vivodepot-Dateiformat, kein Fund.'],
-  // Testkorpus des Formats (05.10.2026): dieselbe Klasse C, je Datei benannt.
-  ['docs/format/korpus/g01-v4-mit-kopf.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g03-v3.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g04-fach-inhaberin.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g05-fach-empfaenger.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g06-wiederherstellung.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g08-schema-neuer.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g09-feld-unbekannt.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g10-fremdfeld.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g11-ort-veraendert.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g12-adresse-name.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g13-polster-ungleich.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g14-kreisname-umlaut.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/n01-ohne-passwort.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/n02-falsches-passwort.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/n03-fach-abgelaufen.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u01-kein-json.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u02-kein-objekt.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u03-kopf-version.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u04-kryptoversion.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u05-pflichtfeld.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u06-salz-laenge.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u07-form-beide.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u08-tabelle-leer.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u09-eintrag-kennung.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u10-kdf-iterationen.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u11-iv-laenge.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u12-einheit-ohne-umschlag.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u13-umschlag-ohne-einheit.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u14-whc-form.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u15-paar-entfernt.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u16-einheiten-vertauscht.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u17-chiffrat-gekippt.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u18-geheimteil.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/u19-inhalt.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/a01-attrappe-vor-fix.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/a02-polster-vor-fix.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g15-kreisname-emoji.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  ['docs/format/korpus/g16-teil-depot.vivodepot',
-    'U2-ADR-043: VIVODEPOT-Kopf mit Versions-Byte, Testkorpus des Formats (docs/format/SPEZIFIKATION.md), kein Fund.'],
-  // Klasse D — Steuerzeichen aus PDF-Textextraktion amtlicher Formulare (0x83 Bullet-
-  // Artefakt, 0x08/0x0c/0x07 Fett-Overstrike/Seitenwechsel). UNGEPRÜFT, ob es wirklich
-  // wortgetreuer amtlicher Text ist (Meßbericht, §„Nicht gemessen") — nur Muster/Zweck sprechen
-  // dafür. Als benannte Unsicherheit geführt, nicht als geklärt.
-  ['docs/template-generator/basistemplate-inhalte.json',
-    'vermutlich PDF-Extraktionsartefakt aus amtlichem Formulartext (Bullet-/Overstrike-Steuerzeichen) — NICHT gegen die Original-PDF geprüft, offene Frage.'],
-  ['tests/fixtures/vor-umzug-a4-standard-vorlagen.json',
-    'vermutlich PDF-Extraktionsartefakt aus amtlichem Formulartext, dieselben Fundstellen wie basistemplate-inhalte.json — NICHT gegen die Original-PDF geprüft, offene Frage.'],
-  ['tests/fixtures/render-aufnahme/befuellt__advanceCare.html',
-    'vermutlich PDF-Extraktionsartefakt aus amtlichem Formulartext — NICHT gegen die Original-PDF geprüft, offene Frage.'],
-  ['tests/fixtures/render-aufnahme/leer__advanceCare.html',
-    'vermutlich PDF-Extraktionsartefakt aus amtlichem Formulartext — NICHT gegen die Original-PDF geprüft, offene Frage.'],
-  ['tests/fixtures/v515-grundlinie/befuellt__vorsorge.html',
-    'vermutlich PDF-Extraktionsartefakt aus amtlichem Formulartext — NICHT gegen die Original-PDF geprüft, offene Frage.'],
-  ['tests/fixtures/v515-grundlinie/leer__vorsorge.html',
-    'vermutlich PDF-Extraktionsartefakt aus amtlichem Formulartext — NICHT gegen die Original-PDF geprüft, offene Frage.'],
-  ['tests/fixtures/bmj/betreuungsverfuegung-deutsch-englisch.txt',
-    'vermutlich PDF-Extraktionsartefakt aus dem amtlichen BMJ-Formulartext — NICHT gegen die Original-PDF geprüft, offene Frage.'],
-  ['tests/fixtures/bmj/organspendeausweis-bzga-stream.txt',
-    'vermutlich PDF-Extraktionsartefakt aus dem amtlichen BZgA-Formulartext — NICHT gegen die Original-PDF geprüft, offene Frage.'],
-  ['tests/fixtures/bmj/patientenverfuegung-textbausteine.txt',
-    'vermutlich PDF-Extraktionsartefakt aus dem amtlichen BMJ-Formulartext — NICHT gegen die Original-PDF geprüft, offene Frage.'],
-  ['tests/fixtures/bmj/vorsorgevollmacht-deutsch-englisch.txt',
-    'vermutlich PDF-Extraktionsartefakt aus dem amtlichen BMJ-Formulartext — NICHT gegen die Original-PDF geprüft, offene Frage.'],
-  // Klasse B — vermutlich bewusster Fuzzing-Payload (kaputter Unicode-Test-String,
-  // wörtlich "binärmüll"), kein Fund.
-  ['tests/g3-fuzzing-importparser.test.js',
-    'ein rohes NUL ist Teil eines absichtlich kaputten Unicode-Fuzzing-Test-Strings ("binärmüll") — kein Fund, Fuzzing-Payload.'],
-  // Eigene Fixture dieses Wächters: die rohen 0x1f darin sind absichtliche Testdaten
-  // (Rot-Beweis, Bestandsschutz), kein Fund — derselbe Fall wie der Fuzzing-Payload oben.
-  ['tests/fixtures/rohe-steuerzeichen/push.diff',
-    'Fixture-Diff der eigenen Ratsche — die rohen 0x1f darin sind absichtliche Testdaten, kein Fund.'],
-]);
+/* Namentliche Ausnahmen, JE EINTRAG MIT EIGENEM GRUND — keine Endungs- oder Ordner-Pauschale, übernommen aus dem
+   Meßbericht. Sie stehen in tools/rohe-steuerzeichen-ausnahmen.json; die Einträge zu Dateien, die im öffentlichen Zuschnitt
+   drinnen bleiben, in der internen Ergänzung (14.12.2026, Liste 1). */
+const AUSNAHMEN = new Map(lesenMitErgaenzung(path.join(REPO, 'tools', 'rohe-steuerzeichen-ausnahmen.json')).ausnahmen.map((e) => [e.datei, e.grund]));
 
 /* C0 (U+0000–U+001F) ohne Tab/LF/CR, plus C1 (U+0080–U+009F) — exakt der Meßbereich.
    Codepunkte, NICHT Bytes: die erste Fassung der Messung selbst prüfte rohe Bytes und

@@ -17,7 +17,14 @@ const WURZEL = path.join(__dirname, '..');
 const BEISPIEL = path.join(WURZEL, 'examples', 'anfrage-antwort');
 const bauen = require(path.join(BEISPIEL, 'anfrage-bauen.js'));
 const oeffnen = require(path.join(BEISPIEL, 'antwort-oeffnen.js'));
-const REGISTER = path.join(WURZEL, 'bereiche', 'feldkatalog.json');
+// Das Feldregister als Datei, voll (18.12.2026: bereiche/feldkatalog.json trägt nur den öffentlichen Teil).
+const REGISTER = (() => {
+  const d = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'beispiel-register-'));
+  process.once('exit', () => fs.rmSync(d, { recursive: true, force: true }));
+  const p = path.join(d, 'feldkatalog.json');
+  fs.writeFileSync(p, JSON.stringify(require('../tools/lib/feldkatalog-voll.js').feldkatalogVoll(WURZEL)));
+  return p;
+})();
 const PW_DEPOT = 'Beispiel-Integration-Probe-2026!';
 
 async function beispielAnfrage(art) {

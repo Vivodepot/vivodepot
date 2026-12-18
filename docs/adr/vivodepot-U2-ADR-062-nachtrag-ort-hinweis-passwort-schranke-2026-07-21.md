@@ -120,10 +120,11 @@ quelle:    invariante
 ```
 
 ```konformitaet
-aussage:   Beschluss B — ein „schwaches" zweites Passwort blockiert das Einrichten nicht mehr
-           (nur eine Mindestlänge bleibt hart), dieselbe Regel wie beim Anker-Passwort.
+aussage:   Beschluss B, berichtigt am 14.12.2026 — beim Einrichten eines Fachs gilt die Stufe „stark“
+           (Wortvorschlag oder 16 Zeichen mit drei Zeichenarten); die Mindestlänge bleibt hart, das Anker-Passwort
+           bleibt bei der Mindestlänge.
 zustand:   prüfbar
-pruefung:  tests/vertrauens-zugang-ort.test.js#[Klasse-A][ADR-062-N] zweites Passwort: „schwach" blockiert nicht mehr, Mindestlänge bleibt
+pruefung:  tests/vertrauens-zugang-ort.test.js#[Klasse-A][ADR-062-N] zweites Passwort: seit 14.12.2026 nur „stark“ beim Einrichten, Mindestlänge bleibt
 quelle:    invariante
 ```
 
@@ -140,3 +141,17 @@ Unverändert gilt die Entscheidung selbst (Beschluss A, bewusst getragene Offenl
 Eintragen (`strings:ortHinweisSichtbarkeitKreis`: lesbar für jeden mit der Datei, unpräzise halten). Was unverschlüsselt in der
 Datei steht, nennt SECURITY.md, Abschnitt 6.6. Befund KLARTEXT-ORTSHINWEIS-ZUSICHERUNG; Probe
 `tests/umschlag-klartext-ort-hinweis.test.js`.
+
+## Berichtigung 14.12.2026: Beim Fach gilt wieder eine Stärke-Schranke
+
+Beschluss B (oben) hob die Stärke-Blockade beim zweiten Passwort auf; die Frage, ob verschärft wird, blieb offen (Abschnitt 6).
+Entschieden ist sie mit der Entscheidung der Geschäftsführung vom 14.12.2026, schwache Passwörter für Fächer und Weitergaben
+abzulehnen: Ein Fach, eine Empfänger-Datei und eine QR-Weitergabe werden offline geraten, ohne Fehlversuchs-Sperre, und das
+schwächste Passwort öffnet seinen Ausschnitt. Beim Einrichten gilt darum die Stufe „stark“ der Passwortregeln vom 18.10.2026: der
+Wortvorschlag oder mindestens 16 Zeichen mit drei Zeichenarten. Sonst lehnt die Anwendung ab und verweist auf den Wortvorschlag.
+Verschärft wird damit das zweite Passwort, nicht der Anker: das eigene Passwort bleibt bei der Mindestlänge (12 Zeichen, Entscheidung
+vom 08.10.2026). Das Öffnen prüft nichts; ein bestehendes Fach öffnet weiter.
+
+Die Begründung „Niedrigschwelligkeit“ aus Beschluss B trägt der Wortvorschlag: er ist vorbelegt und erfüllt die Stufe immer. Die Regel
+steht im Kern an einer Stelle (`pwWeitergabeFehler`). Probe: `tests/passwort-weitergabe-stark.test.js`; die Bindung oben zeigt auf die
+umgebaute Probe in `tests/vertrauens-zugang-ort.test.js`. Der Text von Beschluss B bleibt zur Nachvollziehbarkeit stehen.

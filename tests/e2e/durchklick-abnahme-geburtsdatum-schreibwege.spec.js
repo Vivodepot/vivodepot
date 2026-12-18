@@ -7,7 +7,7 @@
 
    WARUM ALS SPEC UND NICHT NUR ALS WERKZEUG-MODUS (23.09.2026): eine
    Behauptung gehört in die Suite, die bei JEDEM Push läuft — ein Werkzeug
-   (`tools/produkt-durchklick-messen.js --geburtsdatum-schreibwege`) läuft nur, wenn
+   (`produkt-durchklick-messen (intern) --geburtsdatum-schreibwege`) läuft nur, wenn
    jemand es startet. Beide nutzen DIESELBE Klickfolge
    (`tests/e2e/durchklick-abnahme-helpers.js#registerFormularGeburtsdatumWeg`/
    `#gebwizGeburtsdatumWeg`) — ein Ort für den Weg, zwei Verwender.

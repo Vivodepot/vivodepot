@@ -20,6 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 const nativ = (x) => JSON.parse(JSON.stringify(x));
@@ -80,7 +81,7 @@ function meldungenAusQuelle(html) {
 }
 /* Der Wächter: welche Meldungen haben kein Ziel? */
 function ohneZiel(html) {
-  const { V } = ladeGenerator({ html });
+  const { V } = ladeGenerator({ ...FX, html });
   return meldungenAusQuelle(html).filter((x) => !V.meldungZiel(x.meldung, [])).map((x) => x.funktion + ': ' + x.meldung);
 }
 
@@ -99,7 +100,7 @@ test('[Empfehlung mit Weg · Wächter · Rot-Beweis] eine neue Warnung ohne Ziel
   assert.deepEqual(ohneZiel(kopie), ['pruefeKonformitaet: Neue Meldung ohne Ziel.']);
 });
 test('[Empfehlung mit Weg · Ziele] die Laufzeit-Meldungen treffen das erwartete Ziel samt Feld', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   const felder = [{ feldname: 'A', feldtyp: 'text', bereich: 'identity', pflicht: false },
     { feldname: 'B'.repeat(70), feldtyp: 'text', bereich: 'identity' }];
   const res = V.pruefeKonformitaet({ felder, anbieter: { anbieterName: '' }, publicKeyJwk: null });
@@ -117,7 +118,7 @@ test('[Empfehlung mit Weg · Ziele] die Laufzeit-Meldungen treffen das erwartete
 
 /* ── (b) Start-Beispiel und Arbeitsfläche ───────────────────────────────────────────────────────── */
 test('[Empfehlung mit Weg · Start-Beispiel] ein Beispiel legt Vorname, Nachname, E-Mail als Pflicht in die Arbeitsfläche, auch ein Standardfeld trägt Pflicht; der Schalter Pflichtfeld der Feldkarte ändert STATE.felder', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   const felder = nativ(V.beispielFelder('andere'));     // „Kontaktbogen“: drei Standardfelder, als „Muss“ vorbelegt
   assert.deepEqual(felder.map((f) => f.pflicht), [true, true, true]);
   assert.equal(V.pruefeKonformitaet({ felder }, { nurInhalt: true }).warnungen.filter((w) => /keine Pflichtfelder/.test(w)).length, 0);

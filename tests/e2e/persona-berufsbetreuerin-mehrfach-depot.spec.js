@@ -183,9 +183,10 @@ async function bereichModulAndocken(page) {
   // demselben Test-Anker (tests/e2e/signiert-einlassen.js); die opts nennen ihre Kennung.
   const bundle = JSON.stringify(await vermerkAnhaengen({ providerCredentialJws, modulSignaturJws, ausstellerZertifikatJws }, ankerKp.privJwk));
   const signierstelleKennungen = SIGNIERSTELLE_OPTS.signierstelleKennungen.slice();
+  const ankerSatz = SIGNIERSTELLE_OPTS.ankerSatz;
 
-  return page.evaluate(async ({ bundle, ankerJwk, signierstelleKennungen }) => {
-    const einlass = await window.__vdOeffentlich.modulEinlassenGeprueft(bundle, window.__vdOeffentlich.ankerDaten(), { ankerJwk, signierstelleKennungen });
+  return page.evaluate(async ({ bundle, ankerJwk, signierstelleKennungen, ankerSatz }) => {
+    const einlass = await window.__vdOeffentlich.modulEinlassenGeprueft(bundle, window.__vdOeffentlich.ankerDaten(), { ankerJwk, signierstelleKennungen, ankerSatz });
     window.__vdOeffentlich._bereichsModuleAusDepotAnmelden(window.__vdOeffentlich.ankerDaten());
 
     return {
@@ -193,7 +194,7 @@ async function bereichModulAndocken(page) {
       grund: einlass.grund,
       anzahlBereichsModule: (window.__vdOeffentlich.ankerDaten().bereichsModule || []).length,
     };
-  }, { bundle, ankerJwk, signierstelleKennungen }).then((r) => Object.assign(r, { probeOpts: { ankerJwk, signierstelleKennungen } }));
+  }, { bundle, ankerJwk, signierstelleKennungen, ankerSatz }).then((r) => Object.assign(r, { probeOpts: { ankerJwk, signierstelleKennungen, ankerSatz } }));
 }
 
 // Kern-Verschluss (19.09.2026): `data` bare lieferte hier `typeof data !== 'undefined'` seit der

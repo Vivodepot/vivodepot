@@ -148,14 +148,16 @@ const EXPORT_HOOK = `
 };
 `;
 
-function ladeIssuer() {
+function ladeIssuer(opts) {
   const html = fs.readFileSync(ISSUER_PATH, 'utf8');
   const { script1, script2 } = extrahiereScripts(html);
 
   const documentStub = makeDocument();
-  const windowStub = { crypto: webcrypto, addEventListener: () => {}, location: { href: '' } };
+  // PBKDF2-Hülle wie in load-kern.js (Abschalten: echteIterationen oder VD_PBKDF2_ECHT=1); so öffnet der Issuer Dateien eines gehüllten Kerns aus demselben Prozess.
+  const issuerCrypto = require('./lib/pbkdf2-testabsenkung.js').kernCrypto(opts);
+  const windowStub = { crypto: issuerCrypto, addEventListener: () => {}, location: { href: '' } };
   const sandbox = {
-    crypto: webcrypto,
+    crypto: issuerCrypto,
     TextEncoder, TextDecoder,
     btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
     atob: (b) => Buffer.from(b, 'base64').toString('binary'),

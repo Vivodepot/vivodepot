@@ -15,6 +15,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const { webcrypto } = crypto;
+const { studioFertigen } = require('../tools/lib/studio-fertigen.js');
 
 const REPO = path.join(__dirname, '..');
 const GEN_PATH = process.env.GENERATOR_HTML_PATH
@@ -142,7 +143,11 @@ const EXPORT_HOOK = `
   schluesselErzeugen, schluesselDateiLaden, schluesselDateiNeuSpeichern, _istSignierSchluessel, STATE, submissionErzeugen, gen1Binden, EMPFANGS_TRESOR, entwurfBauen, signiereMitTresor, paletteEintraege,
   // GEN3 — Angehörigen-Blätter
   BLATT_ICONS, BLATT_MODULTYP, BLATT_FORMAT, blattNeu, blattModulBauen, blattModulPruefen, pruefeBlatt, baueBlattSigniert, blattDateiname, blattSonderzeiger, blattZeigerBekannt, blattErzeugen,
-  STUDIO_RECHTSRAEUME, rechtsraumEintrag, rechtsraumAnzeige, rechtsformenFuer, rechtsformFuerArt, VD_CODE_LISTEN, BEREICH_CODESYSTEME, BEISPIEL_TEMPLATES,
+  STUDIO_RECHTSRAEUME, rechtsraumEintrag, rechtsraumAnzeige, rechtsformenFuer, rechtsformFuerArt, VD_CODE_LISTEN, BEREICH_CODESYSTEME, // Vor dem Studio ohne Inhalte (Wagen 1, 13.12.2026) waren die Beispiele Konstanten; Getter tragen beide Fassungen (Rot-Beweise laden ältere).
+  get BEISPIEL_TEMPLATES() { return typeof beispielVorlagen === 'function' ? beispielVorlagen() : BEISPIEL_TEMPLATES; },
+  get beispielVorlagen() { return typeof beispielVorlagen === 'function' ? beispielVorlagen : undefined; },
+  get beispielKachelnBauen() { return typeof beispielKachelnBauen === 'function' ? beispielKachelnBauen : undefined; },
+  get STUDIO_INHALT() { return typeof STUDIO_INHALT === 'undefined' ? undefined : STUDIO_INHALT; },
   codeSystemeFuerBereich, uuidV4, isoJetzt, slug, landKuerzel,
   erzeugeSchluesselpaarRoh, publicJwkFuerSubmission,
   // 16.10.2026 — die Antragsdatei des Herausgeber-Diensts mit Besitznachweis /2 (wortgleicher Block der gemeinsamen Rechenregeln)
@@ -210,7 +215,7 @@ const EXPORT_HOOK = `
   rechtsraumAlsText, rechtsraumDateiname,
   rechtsraumStateLesen, rechtsraumZeilenRendern, rechtsraumErzeugen,
   // EINLASS_REGISTER-Ausbau, format (27.08.2026) — fünfter Register-Typ
-  FORMAT_LESER_BEKANNT, formatModulPruefen,
+  FORMAT_LESER_BEKANNT, formatModulPruefen, KERN_FORMATPRUEFER,
   baueFormatModul, pruefeFormat, baueFormatSigniert,
   formatModulAlsText, formatModulDateiname,
   formatStateLesen, formatZeilenRendern, formatErzeugen,
@@ -231,10 +236,10 @@ const EXPORT_HOOK = `
   // E1 (05.10.2026) — Vorprüfung in Klartext
   STUDIO_EINLASS_PRUEFEN, einlassUrteil, einlassZeileText, vorabUrteilVorlage,
   // Start der einen Arbeitsfläche (14.11.2026): Angaben der Stelle und einfache Beispiele
-  ASSISTENT, ASSISTENT_BEISPIELE, ASSISTENT_REGISTER, beispielFelder, startBeispielLaden, startAngabenUebernehmen, feldAusBasisBauen, feldAusKatalog,
+  ASSISTENT, get ASSISTENT_BEISPIELE() { return typeof assistentBeispiele === 'function' ? assistentBeispiele() : ASSISTENT_BEISPIELE; }, ASSISTENT_REGISTER, beispielFelder, startBeispielLaden, startAngabenUebernehmen, feldAusBasisBauen, feldAusKatalog,
   vorhandenesRegisterfeld,
   // W1 (09.10.2026) — der Assistent Anfrage
-  ANF_AS, ANF_AS_BEISPIELE, anfrageUmschlag, anfrageAssistentNeu, anfrageAssistentBeispiel, anfrageAssistentHinzu, anfrageAssistentState, anfrageAssistentLuecken,
+  ANF_AS, get ANF_AS_BEISPIELE() { return typeof anfrageBeispiele === 'function' ? anfrageBeispiele() : ANF_AS_BEISPIELE; }, anfrageUmschlag, anfrageAssistentNeu, anfrageAssistentBeispiel, anfrageAssistentHinzu, anfrageAssistentState, anfrageAssistentLuecken,
   // W2 (09.10.2026) — Einmalpasswort und Brief
   EINMALPASSWORT_ZEICHEN, einmalpasswortErzeugen, anfrageBriefText, anfragePasswortZettel,
   // W4 (09.10.2026) — eingegangene Antworten öffnen
@@ -254,6 +259,9 @@ const EXPORT_HOOK = `
   // Hauptweg der Anfrage mit dem Zertifikat der Stelle (18.10.2026): Ladeweg, Vorauswahl beim Erstellen, Bindung beim Öffnen.
   ANF_STELLE, zertifikatAusText, stelleZertifikatPruefen, anfrageAssistentHauptweg, anfrageAssistentWegZeigen, anfrageBriefTextOhnePasswort,
   verifiziereProviderCredential, schluesselAnfrageBindung,
+  // Signierstelle unter v3 (12.12.2026, tests/signierstelle-v3.test.js)
+  _signierstelleVermerkPruefen: (typeof _signierstelleVermerkPruefen !== 'undefined' ? _signierstelleVermerkPruefen : undefined),
+  _cidSchluesselLesen: (typeof _cidSchluesselLesen !== 'undefined' ? _cidSchluesselLesen : undefined),
   // S-2 Bausteine nach Anlass (16.11.2026)
   STUDIO_GRUPPEN, studioGruppeVon, ANSCHRIFT_KENNUNGEN, FREIWILLIGE_KENNUNGEN, EIGENE_BAUSTEINE, anschriftEinfuegen, feldAusTyp, paletteZiehDaten,
 };
@@ -283,16 +291,21 @@ function studioJsPdf(html) {
 
 function ladeGenerator(optionen) {
   // `optionen.html`: ein Quelltext statt der Datei — für die Rot-Beweise (eine absichtlich verschlechterte Fassung).
-  const html = (optionen && typeof optionen.html === 'string') ? optionen.html : fs.readFileSync(GEN_PATH, 'utf8');
+  /* Das Studio wird gefertigt geladen (tools/lib/studio-fertigen.js): die Region STUDIO-INHALTE der Quelle ist leer, die Inhalte kommen
+     aus den Modulen. Ein Quelltext mit gefüllter Region oder ohne sie (älterer Stand) geht unverändert durch. */
+  const html = studioFertigen((optionen && typeof optionen.html === 'string') ? optionen.html : fs.readFileSync(GEN_PATH, 'utf8'),
+    optionen && optionen.modulOrdner ? { modulOrdner: optionen.modulOrdner } : undefined);
   const { script1, script2 } = extrahiereScripts(html);
 
   const documentStub = makeDocument();
-  const windowStub = { crypto: webcrypto, addEventListener: () => {}, location: { href: '' }, scrollTo: () => {} };
+  // PBKDF2-Hülle wie in load-kern.js (Abschalten: echteIterationen oder VD_PBKDF2_ECHT=1); so öffnet das Studio Dateien eines gehüllten Kerns aus demselben Prozess.
+  const studioCrypto = require('./lib/pbkdf2-testabsenkung.js').kernCrypto(optionen);
+  const windowStub = { crypto: studioCrypto, addEventListener: () => {}, location: { href: '' }, scrollTo: () => {} };
   // Studio-Schritt 5 (12.11.2026): window.jspdf ist die echte Bibliothek des Studios (jsPDF-Block samt Block studio-pdf-schrift),
   // erst beim ersten Zugriff geladen — die übrigen Proben zahlen nichts dafür.
   Object.defineProperty(windowStub, 'jspdf', { configurable: true, enumerable: true, get: () => studioJsPdf(html) });
   const sandbox = {
-    crypto: webcrypto,
+    crypto: studioCrypto,
     TextEncoder, TextDecoder,
     btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
     atob: (b) => Buffer.from(b, 'base64').toString('binary'),

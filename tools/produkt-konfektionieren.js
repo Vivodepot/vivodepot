@@ -110,7 +110,7 @@ const {
   _unsigniertesModulKlassifizieren, _abWerkModuleAufText,
   _vorDepotKonfigurationSpanne, _vorDepotKonfigurationAufText,
   _serviceWorkerVorhandenSpanne,
-  produktTextErzeugen, leseTextErzeugen, _regionDateien, erscheinungsbildSchriftenVorBacken,
+  produktTextErzeugen, leseTextErzeugen, _regionDateien, erscheinungsbildSchriftenVorBacken, ZUTATENLISTE_REGION,
 } = require('./lib/produkt-text-erzeugen.js');
 
 const REPO = path.join(__dirname, '..');
@@ -181,7 +181,27 @@ function _unsigniertesModulLesen(quellPfad) {
   catch (e) { throw new Error('Unsignierte Modul-Datei nicht lesbar/kein JSON: ' + quellPfad + ' — ' + e.message); }
   // Beschriftungen von Situationen und Assistenten sind reiner Text, bevor sie eingebacken werden (tools/lib/zutat-reiner-text.js).
   require('./lib/zutat-reiner-text.js').zutatReinerTextPruefen(roh, path.basename(quellPfad));
-  return _unsigniertesModulKlassifizieren(roh, path.basename(quellPfad));
+  return Object.assign(_unsigniertesModulKlassifizieren(roh, path.basename(quellPfad)), { quellPfad });
+}
+
+/* Die Zutatenliste für einen Bau aus dem Repo (Spezifikation 9.8): dieselben Werte, die das Rezept der Auslieferung trägt
+   (Stand und Prüfsumme des Kerns, Zielpfad und Prüfsumme je Zutat; die Pfade aus tools/lib/zutaten-zielpfad.js), damit dieser Weg byte-gleich mit der
+   Auslieferung baut. Ein Kern ohne die Region bekommt keine. */
+function _zutatenlisteLokal(kernText, unsignierteModule) {
+  if (!kernText.includes('/* AB_WERK_ZUTATENLISTE:BEGIN */')) return undefined;
+  const ZP = require('./lib/zutaten-zielpfad.js');
+  const crypto = require('node:crypto');
+  const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
+  const standzahl = ZP.schalenStandLesen(kernText);
+  const templates = ZP.templatePfadeAlle();
+  return {
+    geruest: { stand: 'kern/v' + standzahl + '.html', pruefsumme: sha(Buffer.from(kernText, 'utf8')) },
+    zutaten: unsignierteModule.map((m) => ({
+      art: m.roh.modulTyp,
+      pfad: ZP.modulZielPfad(m.roh.modulTyp, standzahl, m.quellPfad, templates.has(path.resolve(m.quellPfad))),
+      pruefsumme: sha(fs.readFileSync(m.quellPfad)),
+    })),
+  };
 }
 
 
@@ -219,9 +239,16 @@ function _ohneAbWerkNutzlast(quelle, datei) {
     const { innenStart, innenEnde } = _serviceWorkerVorhandenSpanne(ergebnis, datei);
     ergebnis = ergebnis.slice(0, innenStart) + '\n<script id="ab-werk-service-worker-vorhanden">window.__abWerkServiceWorkerVorhanden = null;</script>\n' + ergebnis.slice(innenEnde);
   }
+  if (ergebnis.includes(ZUTATENLISTE_REGION.begin)) {
+    // Die Zutatenliste (Spezifikation 9.8): ein gebackener Wert je Bau wie die Regionen oben, für den Vergleich auf null gesetzt.
+    const { innenStart, innenEnde } = _regionSpanne(ergebnis, ZUTATENLISTE_REGION, datei);
+    ergebnis = ergebnis.slice(0, innenStart) + '\n' + _regionLinksseite(ZUTATENLISTE_REGION) + ' = null;\n' + ergebnis.slice(innenEnde);
+  }
   // (23.09.2026): das <html lang> schreibt der Backschritt je Produkt aus dem Sprachmodul (WCAG 3.1.1) — ein
   // gebackener Wert wie die Regionen oben, darum für den Vergleich auf einen festen Platzhalter gesetzt.
   ergebnis = ergebnis.replace(/(<html\b[^>]*\blang=")[^"]*(")/, '$1*$2');
+  // (14.12.2026): ebenso die Seitenbeschreibung aus dem Leitsatz des Sprachmoduls; der Kern trägt die leere Stelle, auf die sie zurückgeht.
+  ergebnis = ergebnis.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="">');
   // U2-ADR-470: die CSP-Hashes folgen den Blöcken, also auch den Regionen oben — für den Vergleich ein Platzhalter.
   ergebnis = require('./lib/csp-nach-bau.js').cspNeutral(ergebnis);
   return ergebnis;
@@ -336,7 +363,8 @@ function konfektionieren({ ziel, slug, modulauswahl, vorDepotKonfigurationInhalt
   // v896: die Schriften des Erscheinungsbilds, mit der Bau-Pflicht „jede Erscheinung trägt eine PDF-Schrift“ — außerhalb des
   // gepinnten Abschnitts von produktTextErzeugen, darum hier davor (s. tools/lib/produkt-text-erzeugen.js).
   erscheinungsbildSchriftenVorBacken(kernText, unsignierteModule);
-  const { text, module, bauplanOffen } = produktTextErzeugen(kernText, { modulauswahl, vorDepotKonfigurationInhaltFn, unsignierteModule, serviceWorkerVorhanden, mitEntwicklerleiste, mitTestflaeche });
+  const zutatenliste = _zutatenlisteLokal(kernText, unsignierteModule);
+  const { text, module, bauplanOffen } = produktTextErzeugen(kernText, { modulauswahl, vorDepotKonfigurationInhaltFn, unsignierteModule, serviceWorkerVorhanden, mitEntwicklerleiste, mitTestflaeche, zutatenliste });
   // U2-ADR-494: ohne die Test-Option verlässt kein Erzeugnis mit Test-Fläche diesen Weg (auch nicht aus einem Kern ohne Marken).
   if (mitTestflaeche !== true) require('./lib/produkt-text-erzeugen.js').testflaecheVerweigern(text, 'konfektionieren ' + slug);
   // U2-ADR-470: zuletzt die CSP-Hashes der eingesetzten Blöcke (tools/lib/csp-nach-bau.js).
@@ -444,5 +472,5 @@ function main() {
 if (require.main === module) main();
 module.exports = {
   modulauswahlLesen, vorbedingungenPruefen, konfektionieren, gerüstByteGleich, produktTextErzeugen,
-  PRODUKT_DATEISATZ, LESE_DATEISATZ, leseAppKonfektionieren, _ohneAbWerkNutzlast,
+  PRODUKT_DATEISATZ, LESE_DATEISATZ, leseAppKonfektionieren, _ohneAbWerkNutzlast, _zutatenlisteLokal,
 };

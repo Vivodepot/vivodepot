@@ -62,7 +62,7 @@ test('[Dokument ablegen] eine PDF aus Gesundheit: Meldung mit Ausweg, Ablage-Dia
   const vorher = (V.getData().mappe || []).length;
   await pdfEinlesen(V, document, 'health', 'Befund.pdf');
   const meldung = modal(document);
-  assert.ok(meldung.includes('Dieses PDF enthält keine Daten, die hier eingelesen werden können. Sie können es als Dokument ablegen.'), 'die Meldung nennt den Ausweg');
+  assert.ok(meldung.includes('Dieses PDF enthält keine Daten, die hier importiert werden können. Sie können es als Dokument ablegen.'), 'die Meldung nennt den Ausweg');
   assert.ok(meldung.includes('>Als Dokument ablegen</button>'), 'der Ausweg ist ein Knopf');
   await document.getElementById('m-ok').onclick();
   const dialog = modal(document);

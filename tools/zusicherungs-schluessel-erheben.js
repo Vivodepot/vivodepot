@@ -101,7 +101,9 @@ const ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT = Object.freeze([
   // U2-ADR-499 Punkt 3 (30.11.2026): „von Vivodepot geprüft“ an Herausgeberin und Signierstelle — Aussage über eine Prüfung.
   'modulSignierstelleGeprueftZusatz', 'modulSignierstelleGeprueftOhneNamen',
   // Signierstelle (U2-ADR-499, 30.11.2026): Prüfung einer Erweiterung widerrufen oder abgelaufen — Aussage über eine Prüfung.
-  'erweiterungPruefungWiderrufen', 'erweiterungPruefungAbgelaufen',
+  'erweiterungPruefungWiderrufen', 'erweiterungPruefungAbgelaufen', 'erweiterungHerausgeberWiderrufen',
+  // Kaufbeleg widerrufen (K1b Schritt 1b, 17.12.2026): eine Aussage über eine Prüfung in der Zeile einer Erweiterung, wie die drei davor.
+  'erweiterungKaufbelegErneuern',
   'moduleUngeprueftHinweis', 'moduleUngeprueftZeile',
   'pdfHerkunftTeilauszugEins', 'pdfHerkunftTeilauszugMehrere', 'pdfHerkunftVersion', 'pdfHerkunftVollstaendig',
   // A4 (06.11.2026, neu aufgesetzt 30.11.2026): die Herkunftszeile über einem verwahrten Original (Aussteller · eingelesen am) — Herkunft, von der Empfängerin nicht selbst prüfbar.
@@ -118,6 +120,9 @@ const ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT = Object.freeze([
   'mappeFremdPruefHinweis', 'mappePruefKopieText',
   // Umbau U-10 (16.11.2026): „Stand“ im Blatt einer Herausgabe beschriftet den Stand der Vereinbarung beim Empfänger — nicht selbst prüfbar.
   'uebergabeDetailStand',
+  // An eine Stelle senden (Nachtrag zu U2-ADR-512, 13.12.2026): eine gewählte Gegenstelle ist beim Öffnen an Prüfung oder Beleg
+  // gescheitert (Widerruf, anderes Gerät, neuere Prüfregel) — Aussage über eine Prüfung, von der Empfängerin nicht selbst prüfbar.
+  'austauschStelleNichtGeprueft',
 ]);
 
 function funktionsIndex(quelle) {

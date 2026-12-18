@@ -173,7 +173,7 @@ test('2) Karte öffnet bei Eintrag und zählt „1 von 3"', async () => {
   V.renderSektor(mixedSektor());
   const html = document.getElementById('content').innerHTML;
 
-  // Ruhezustand (Zielbild 05, tests/feldgruppen-ruhezustand.test.js): die erste Karte eines Bereichs steht ab Werk offen.
+  // Ruhezustand (Zielbild 05, feldgruppen-ruhezustand (intern)): die erste Karte eines Bereichs steht ab Werk offen.
   assert.match(html, /<details class="feldgruppen-karte"[^>]* open/, 'Karte offen: die erste Karte des Bereichs');
   assert.match(html, /feldgruppen-karte-zahl">1 von 3</, 'Zähler „1 von 3"');
 });

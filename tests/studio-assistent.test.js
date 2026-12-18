@@ -20,12 +20,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
 const nativ = (x) => JSON.parse(JSON.stringify(x));
 
 function beispiel(art) {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   g.V.spracheFuerProbeSetzen('de');
   return Object.assign(g, { felder: nativ(g.V.beispielFelder(art)) });
 }
@@ -66,7 +67,8 @@ test('[Assistent · B1] „Anliegen“ mit drei Antworttexten kommt mit allen dr
   const { paket } = paketFuer(V, felder);
   const anliegen = paket.templates[0].felder.find((f) => f.feldname === 'Anliegen');
   assert.ok(anliegen, 'kein Feld „Anliegen“ im Paket');
-  assert.deepEqual(anliegen.codeWerte.map((c) => c.anzeige), ['Ausweis', 'Wohnsitz melden', 'Parkausweis']);
+  const soll = require('./helfer/studio-fixture-module.js').fixtureModule().beispiele.de.assistent.behoerde.fragen.find((f) => f.frage === 'Anliegen').antworten;
+  assert.deepEqual(anliegen.codeWerte.map((c) => c.anzeige), soll);
   for (const c of anliegen.codeWerte) assert.ok(c.code && c.code.trim(), 'Option ohne Code: ' + c.anzeige);
 });
 test('[Assistent · B1 · Rot-Beweis] der alte Filter auf den Code hätte alle drei Antworten verworfen', () => {
@@ -119,7 +121,7 @@ test('[Assistent · Fachbegriffe · Rot-Beweis] „Code-System“ am Start wird 
 /* ── (4) Sektorstreuung ──────────────────────────────────────────────────── */
 const GESUNDHEIT = /Gesundheit|Pflege|Patient|Arzt|Klinik|Kranken|Termin.*Arzt|Anamnese|Praxis|health|medical|patient/i;
 test('[Assistent · Sektorstreuung] höchstens eines der Beispiele ist Gesundheit', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   const ges = Object.entries(V.ASSISTENT_BEISPIELE).filter(([art, b]) => GESUNDHEIT.test(art + ' ' + JSON.stringify(b)));
   assert.ok(ges.length <= 1, ges.map((x) => x[0]).join(', '));
   assert.ok(Object.keys(V.ASSISTENT_BEISPIELE).length >= 6);
@@ -165,7 +167,7 @@ test('[Assistent · Übergabe] ein Beispiel legt die Felder an; „Fertigstellen
   assert.match(q, /if \(\$\('sd-name'\) && !\$\('sd-name'\)\.value\.trim\(\)\) \$\('sd-name'\)\.value = ASSISTENT\.name\.trim\(\);/);
   // Seit U2-ADR-495 aus dem Rechtsraum-Modul: die Rechtsform, die das Modul der Art zuordnet („Behörde“ im DE-Modul), nur bei gewähltem Rechtsraum.
   assert.match(q, /rechtsformFuerArt\(\$\('sd-rechtsraum'\) && \$\('sd-rechtsraum'\)\.value, ASSISTENT\.art\)/);
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   assert.equal(V.rechtsformFuerArt('DE', 'behoerde'), 'Behörde');
   assert.equal(V.rechtsformFuerArt('DE', 'praxis'), '', 'keine Rechtsform, wo das Modul keine zuordnet');
   assert.equal(V.rechtsformFuerArt('', 'behoerde'), '', 'ohne Rechtsraum keine Vorbelegung');
@@ -179,7 +181,7 @@ test('[Assistent · Übergabe] ein Beispiel legt die Felder an; „Fertigstellen
    nicht nur über das eine, an dem es auffiel. Eigene Felder tragen keinen Katalog-Eintrag und bleiben außen vor. */
 const katIdx = (V, reg) => V.FELDKATALOG.findIndex((k) => k.kennung === V.ASSISTENT_REGISTER[reg]);
 function mitVerein(opts) {
-  const g = ladeGenerator(opts);
+  const g = ladeGenerator(Object.assign({}, FX, opts));
   g.V.spracheFuerProbeSetzen('de');
   g.V.STATE.felder = g.V.beispielFelder('verein');
   return g;

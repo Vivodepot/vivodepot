@@ -9,7 +9,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  funktionsKoerper, prueftSensibel, schluesselFund, gateBewerten, ermittleFunde, EXPORT_FORMAT_IDS, WEITERE_WEGE,
+  funktionsKoerper, prueftSensibel, bauZielFunktion, schluesselFund, gateBewerten, ermittleFunde, EXPORT_FORMAT_IDS, WEITERE_WEGE,
 } = require('../tools/w13-ausgabeweg-ohne-sensibel-pruefen.js');
 const { ladeKern } = require('./load-kern.js');
 
@@ -44,6 +44,25 @@ test('[W-13] echter Kern: acht der zehn EXPORT_FORMATE-Wege sind über feldIstSe
   // Grundlinien-Eintrag entfernt (nicht umgeschrieben). Zwei bleiben als begründete Ausnahmen
   // stehen (kein sensibel-fähiges Sektorfeld betroffen), s. Grundlinie.
   assert.deepEqual(funde.map((f) => f.id).sort(), ['ics-vorsorge', 'vcard-menschen']);
+});
+
+test('[W-13] echter Kern: xoev-verwaltung und fim-json lösen auf fimVerwaltung auf, das Sensibles nur auf Wunsch ausgibt', () => {
+  const { html } = ladeKern();
+  // Beide Kanäle geben FIM aus (18.12.2026); der Eintrag von xoev-verwaltung ist länger als das frühere Suchfenster.
+  assert.equal(bauZielFunktion(html, 'xoev-verwaltung'), 'fimVerwaltung');
+  assert.equal(bauZielFunktion(html, 'fim-json'), 'fimVerwaltung');
+  assert.equal(prueftSensibel(html, 'fimVerwaltung', 2).ok, true);
+  // Die Bezugsliste filtert selbst: ohne `sensibel` geht kein sensibles Feld hinaus.
+  assert.match(funktionsKoerper(html, '_fimFelderMitBezug'), /!sensibelOk && feldIstSensibel\(/);
+});
+
+test('[W-13·Rotmachbarkeit] bauZielFunktion: langer Eintrag wird aufgelöst, das baue des Folgeeintrags nie', () => {
+  const lang = "{ id: 'lang', label: 'x',\n  // " + 'k'.repeat(600) + "\n  baue: (opt) => zielLang(opt) },\n";
+  const ohne = "{ id: 'ohne', label: 'y' },\n  { id: 'nachbar', baue: (opt) => zielNachbar(opt) },\n";
+  const html = '[' + lang + ohne + ']';
+  assert.equal(bauZielFunktion(html, 'lang'), 'zielLang');
+  assert.equal(bauZielFunktion(html, 'ohne'), null);
+  assert.equal(bauZielFunktion(html, 'nachbar'), 'zielNachbar');
 });
 
 test('[W-13] echter Kern: situationModell/akutZeileHTML/angehoerigenCacheModell sind alle abgedeckt (Zug 2)', () => {

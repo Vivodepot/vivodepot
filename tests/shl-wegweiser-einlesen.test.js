@@ -67,7 +67,10 @@ test('[SHL·Einlesen] der Eintrag steht in der Einlese-Tür, nicht im Sende-Dial
     assert.ok(a >= 0, name + ' nicht gefunden');
     return html.slice(a, html.indexOf('\n}\n', a));
   };
-  assert.match(html, /\n  shlAbholen: 'https:\/\/share\.vivodepot\.de\/empfangen\.html',\n/, 'die Marken-Stelle trägt die Adresse der Abhol-Seite');
+  // Seit 13.12.2026 trägt das Marken-Modul die Adresse der Abhol-Seite, der Kern liest sie über _shlAbholUrl.
+  const marke = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'marken', 'vivodepot-marke.json'), 'utf8'));
+  assert.equal(marke.adressen.shlAbholen, 'https://share.vivodepot.de/empfangen.html', 'die Marken-Stelle trägt die Adresse der Abhol-Seite');
+  assert.match(html, /\nfunction _shlAbholUrl\(\) \{ return _markeAdresse\('shlAbholen'\); \}\n/, 'der Kern liest die Abhol-Seite aus der Marke');
   assert.match(koerper('flowEinlesenZentral'), /svgIcon\(ICONS\.link\)/, 'eigenes Symbol: Link');
   assert.ok(!koerper('flowShlVorbereiten').includes('flowShlEmpfangen'), 'nicht im Sende-Dialog');
   assert.ok(!/\bfetch\s*\(/.test(koerper('flowEinlesenZentral')), 'die Einlese-Tür ruft nichts ab');

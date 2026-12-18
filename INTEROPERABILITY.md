@@ -28,28 +28,31 @@ tragen*, liest hier weiter.
 
 ## 1 · Was zurückkommt
 
-Die Faktenbasis führt **10 Export-Formate** und **18 Import-Formate**. Unter den
+Alle Export- und Import-Formate führt die Faktenbasis (`docs/faktenbasis.md`), erzeugt aus dem Code. Unter den
 Import-Formaten steht das Depot-JSON (`json`): eine offene Depot-Datei aus früheren Fassungen liest
 Vivodepot zurück, neue schreibt es nicht mehr; gesichert wird in der verschlüsselten Depot-Datei.
-Die Zahlen sind nicht gegeneinander zu rechnen: eine Datei, die Vivodepot liest, muss es nicht
+Die beiden Listen sind nicht gegeneinander zu rechnen: eine Datei, die Vivodepot liest, muss es nicht
 schreiben können, und die Import-Seite trägt Formate, die es ausdrücklich nur liest (`nurImport`).
 
-### Neun der zehn Export-Formate liest der Code wieder ein
+### Welche Export-Formate der Code wieder einliest
 
 | Export-Format | kommt zurück | Art des Rückwegs |
 |---|---|---|
 | `fhir-ips` | ja | Teilmenge |
+| `kbv-pka` | ja | eigener Leser (`kbvPkaLesen`), erkennt das KBV-Profil |
+| `isik` | ja | eigener Leser (`isikLesen`), erkennt das ISiK-Profil |
 | `sd-jwt-vc-identitaet` | ja | Teilmenge |
 | `sd-jwt-vc-finanzen` | ja | Teilmenge |
 | `sd-jwt-vc-sozialversicherung` | ja | Teilmenge |
-| `xoev-verwaltung` (Verwaltungs-Stammdaten; die Kennung ist historisch, kein Standard dahinter — Suche über alle Standards des XRepository, 30.09.2026) | ja | Teilmenge |
+| `xoev-verwaltung` (Verwaltungs-Stammdaten; die Kennung ist historisch. Sie gibt denselben Inhalt aus wie `fim-json`; Dateien der früheren eigenen Form werden weiter gelesen) | ja | Teilmenge |
 | `fim-json` | ja | Teilmenge |
 | `bildungsangaben` | ja | alle geführten Bildungsangaben (selbst erklärt, kein Nachweis) |
 | `vcard-identitaet` | ja | Kontaktangaben, nicht der ganze Sektor |
 | `vcard-menschen` | ja | über die Listen-Ebene |
-| **`ics-vorsorge`** | **nein — bewusst** | reiner Export (`nurExport`) |
+| **`ics-vorsorge`** | **nein — bewusst** | kein eingebauter Einleseweg (`nurExport`) |
+| `fhir-messwerte` | nein | kein eigener Einleseweg; die Messreihe kommt über den Geräte-Import ins Depot |
 
-**Der eine Nicht-Rückweg ist eine Entscheidung, kein Mangel.** Ein Kalender ist ein Abkömmling
+**Dass `ics-vorsorge` nicht zurückkommt, ist eine Entscheidung, kein Mangel.** Ein Kalender ist ein Abkömmling
 des Depots, keine Quelle: was aus einem Termin zurückgelesen würde, wäre eine Kopie des schon
 Vorhandenen, und ein zweiter Schreibweg in dieselben Felder ist genau die Doppelquelle, die
 Vivodepot an anderer Stelle vermeidet (U2-ADR-118).
@@ -156,18 +159,29 @@ Gelesen wird das Format trotzdem: über den geprüften Pfad (`felderAusClaims`, 
 `importPlanGeprueft` erst nach bestandener Signaturprüfung). Kein angekündigter, nicht gebauter
 Weg, sondern ein gated statt ein offener Lese-Pfad.
 
-**Drei der zehn Export-Formate tragen keinen Versions- oder Profil-Marker eines externen Standards im Code.** Sieben tun es:
-`fhir-ips` (elf `StructureDefinition`-URLs), die drei `sd-jwt-vc-*`-Formate (`vct`-Kennungen),
-die beiden vCard-Formate (`VERSION:4.0`) und `ics-vorsorge` (`VERSION:2.0`) sind maschinell als
-Profil erkennbar. Für die übrigen drei — `xoev-verwaltung` (historische Kennung, kein Standard dahinter), `bildungsangaben` und `fim-json` — gilt: das
-Format ist dokumentiert, aber die Datei selbst sagt nicht, welcher Fassung sie folgt. Ein
-Empfänger kann das nicht prüfen.
+**Welche Export-Formate in der Datei ein Profil oder eine Fassung eines externen Standards nennen.** `fhir-ips` nennt in
+`meta.profile` die `StructureDefinition`-URLs der IPS-Profile, dazu Profile der European Patient Summary. `kbv-pka` nennt die
+KBV-Profile der Patientenkurzakte mit Fassung (`…|1.0.0`), `isik` das ISiK-Profil `ISiKDokumentenMetadaten` der gematik.
+Die beiden vCard-Formate (`VERSION:4.0`) und `ics-vorsorge` (`VERSION:2.0`) nennen die Fassung ihres Standards. Die drei
+`sd-jwt-vc-*`-Formate sind als SD-JWT VC erkennbar; ihre `vct` sind Typkennungen von Vivodepot (`urn:vivodepot:…`).
+`fhir-messwerte` richtet sich nach seinem Format-Modul. `fim-json` und `xoev-verwaltung` (historische Kennung, derselbe
+Inhalt wie `fim-json`) nennen den Abrufstand des FIM-Baukastens (`bezugsstand`) und im Block `felder` je Wert mit Bezug
+Kennung, gepinnte Fassung und Freigabestatus des Bausteins (`fimFeld`, U2-ADR-456); der Block `stammdaten` trägt die
+Verwaltungs-Stammdaten (Vertrauensniveau der BundID, E-Mail-Adressen) ohne Bezug, für das Einlesen. Eine Fassung, die das
+Portal des Baukastens (fimportal.de) als „in Bearbeitung“ oder „Entwurf“ führt, steht im Export mit `fest: false`. Eine Schema-Version tragen
+die beiden nicht, weil sie kein Datenschema einer Verwaltungsleistung ausfüllen (siehe nächster Absatz). `bildungsangaben`
+nennt im Feld `schemaVersion` die Fassung des eigenen Formats (heute „vivodepot-bildung-1“); ein externer Standard steht nicht dahinter.
 
-**`fim-json` ist heute kein Format nach einem FIM-Datenschema.** FIM (Föderales Informationsmanagement) ist ein
-Standardwerk, kein Dateiformat. Was Vivodepot erzeugt, ist ein eigenes JSON mit **an FIM
-angelehnter Feldbenennung**. Die frühere Außendarstellung hat das anders behauptet; korrigiert am
-12.08.2026. Die korrigierten Sätze stehen auf der Website und werden dort geprüft, nicht in
-diesem Repository.
+**`fim-json` bezieht die Angaben auf Bausteine des Baukastens; ein Datenschema je Leistung schreibt ein Format-Modul.**
+FIM (Föderales Informationsmanagement) ist ein Standardwerk, kein Dateiformat. Vivodepot schreibt die Angaben des Depots als JSON und bezieht im Block `felder` jeden
+Wert, für den die Bezüge-Tabelle (im Kern eine erzeugte Region, Abruf 28.09.2026) ein Datenfeld oder eine Datenfeldgruppe
+des Baukastens nennt, auf diesen Baustein, mit Kennung, Fassung und Freigabestatus (U2-ADR-456). Ein Datenschema je
+Verwaltungsleistung schreibt der Kern über ein eingelassenes, signiertes Format-Modul: als XML nach dem XSD oder als JSON
+nach dem JSON-Schema der Leistung aus fimportal.de (Schreiber `xml@1` mit dem Namensraum des XSD in `namensraum`, bzw. `json@1` mit der `$id` des
+Schemas in `schemaUri`); ab Werk
+gibt es diesen Exportweg nicht. Die frühere Außendarstellung hat `fim-json` als dem FIM-Standard folgend und in Anträge
+einlesbar beschrieben; korrigiert am 12.08.2026. Die Dokumentation dieses Repositorys (STANDARDS.md, INTEROPERABILITY.md, README.md)
+beschreibt `fim-json` seit ihrer ersten Fassung nicht so.
 
 **Die `sd-jwt-vc-*`-Exporte und der Dialog „An EUDI-Wallet übergeben“ schreiben SD-JWT, selbst signiert** mit einem
 Ed25519-Schlüssel, den die App für jede Ausgabe neu aus Zufall erzeugt und nicht speichert (U2-ADR-457, Nachtrag 02.11.2026):

@@ -20,7 +20,7 @@ const { ladeKern } = require('./load-kern.js');
 const { ladeLesen } = require('./load-lesen.js');
 
 const PW = 'notfallpaket-inhaberin-pw';
-const PW_FACH = 'notfallpaket-sabine-pw';
+const PW_FACH = 'Notfallpaket-sabine-pw-2026';
 const M = {
   allergie: 'MARKER-ALLERGIE-PENICILLIN',
   medikament: 'MARKER-MEDIKAMENT-RAMIPRIL',

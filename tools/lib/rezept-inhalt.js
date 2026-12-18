@@ -36,7 +36,7 @@ const AUFSCHLAG_MONATE = 1;   // Erscheinen bis im Folgemonat des BUILD_DATUM is
 const LISTEN = Object.freeze(['bereiche', 'dokumente', 'auszuege', 'vorlagen', 'situationen']);
 const ART_LISTE = Object.freeze({ auszug: 'auszuege', vorlage: 'vorlagen' });
 // Je Logikmodul-id: Auszug (stellt Daten des Depots auf ein Blatt) oder Vorlage (Text zum Ergänzen und Unterschreiben).
-// Zuordnung nach docs/spezifikation/pro.md, Abschnitt 6. Eine neue id ohne Zeile bricht ab. Die Logikmodule der Berufsmodule
+// Zuordnung nach pro (intern), Abschnitt 6. Eine neue id ohne Zeile bricht ab. Die Logikmodule der Berufsmodule
 // stehen nicht hier (ihre Kennungen gehören nicht in eine öffentliche Datei): ein Zuschnitt ist laut Produktdefinition Pro plus
 // Bereich und Auszug eines Berufsmoduls (tools/lib/vier-produkte.js, PRODUKT-ZUSCHNITTE), also ist das Logikmodul, das über
 // `berufsmodulPfade` ins Rezept kommt, ein Auszug — aus der Struktur des Produkts, nicht aus einer Angabe des Moduls.
@@ -48,7 +48,7 @@ const ART = Object.freeze({
   'pro-vorlage-vollmacht-betrieb': 'vorlage', 'pro-vorlage-uebergabeprotokoll': 'vorlage',
 });
 // Dokumente, die ein Produkt nur liest (ältere Dateien), nicht anbietet: kein Eintrag. pvBmj in Pro: P2 d950f48da,
-// docs/spezifikation/pro.md:37, Entscheidung 27.10.2026. Ein angebotenes Dokument ohne Namensquelle bricht ab.
+// pro (intern), Entscheidung 27.10.2026. Ein angebotenes Dokument ohne Namensquelle bricht ab.
 const NUR_LESEN = Object.freeze(['pvBmj']);
 
 function _lesen(datei) { return JSON.parse(fs.readFileSync(datei, 'utf8')); }
@@ -92,6 +92,10 @@ const MODULARTEN = Object.freeze({
   rechtsraumTextsatz: null,
   // Prüfmodul (02.12.2026): die Regeln, gegen die der Kern ein Dokument prüft (Art fhir-struktur@1); Werkzeug, kein Inhalt der Person.
   pruefmodul: null,
+  // Format-Modul ab Werk (05.12.2026, U2-ADR-530): eine Lesart für Dateien (etwa die Messreihe eines Geräte-Exports); Werkzeug, kein Inhalt der Person.
+  format: null,
+  // Feld-Umzüge (16.12.2026): die Tabelle, nach der Werte zwischen Bereichen umziehen; Mechanik des Produkts, kein Inhalt der Person.
+  feldUmzuege: null,
 });
 
 // Die Module eines Produkts in der Reihenfolge des Rezepts (s. `_rezeptBauen`): Bereichsersatz, Pro-Modul, Bereiche,

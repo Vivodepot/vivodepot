@@ -1,0 +1,250 @@
+{
+  "modulTyp": "format",
+  "format": "apple-health-export",
+  "moduleVersion": 1,
+  "richtung": "import",
+  "label": "Testtext 1",
+  "sprache": "de",
+  "leser": "zip@1",
+  "eintrag": [
+    "apple_health_export/export.xml",
+    "Testtext 2"
+  ],
+  "innererLeser": "xml-strom@1",
+  "einheiten": [
+    "Record",
+    "Correlation"
+  ],
+  "einheitSystem": "http://unitsofmeasure.org",
+  "erkennen": [
+    {
+      "pfad": "#name",
+      "gleich": "HealthData"
+    }
+  ],
+  "messreihe": [
+    {
+      "wenn": {
+        "type": "HKQuantityTypeIdentifierHeartRate"
+      },
+      "code": {
+        "system": "http://loinc.org",
+        "code": "8867-4"
+      },
+      "label": "Testtext 3",
+      "einheit": "/min",
+      "art": "tag",
+      "tag": "mittel",
+      "wert": "value",
+      "beginn": "startDate",
+      "ende": "endDate",
+      "geraet": "device",
+      "app": "sourceName"
+    },
+    {
+      "wenn": {
+        "type": "Testtext 4"
+      },
+      "code": {
+        "system": "http://loinc.org",
+        "code": "40443-4"
+      },
+      "label": "Testtext 5",
+      "einheit": "/min",
+      "art": "tag",
+      "tag": "mittel",
+      "wert": "value",
+      "beginn": "startDate",
+      "ende": "endDate",
+      "geraet": "device",
+      "app": "sourceName"
+    },
+    {
+      "wenn": {
+        "type": "HKQuantityTypeIdentifierStepCount"
+      },
+      "code": {
+        "system": "http://loinc.org",
+        "code": "41950-7"
+      },
+      "label": "Testtext 6",
+      "einheit": "{steps}",
+      "art": "tag",
+      "tag": "summe",
+      "wert": "value",
+      "beginn": "startDate",
+      "ende": "endDate",
+      "geraet": "device",
+      "app": "sourceName"
+    },
+    {
+      "wenn": {
+        "type": "HKQuantityTypeIdentifierOxygenSaturation"
+      },
+      "code": {
+        "system": "http://loinc.org",
+        "code": "2708-6"
+      },
+      "label": "Testtext 7",
+      "einheit": "%",
+      "art": "tag",
+      "tag": "mittel",
+      "wert": "value",
+      "faktor": 100,
+      "beginn": "startDate",
+      "ende": "endDate",
+      "geraet": "device",
+      "app": "sourceName"
+    },
+    {
+      "wenn": {
+        "type": "HKQuantityTypeIdentifierRespiratoryRate"
+      },
+      "code": {
+        "system": "http://loinc.org",
+        "code": "9279-1"
+      },
+      "label": "Testtext 8",
+      "einheit": "/min",
+      "art": "tag",
+      "tag": "mittel",
+      "wert": "value",
+      "beginn": "startDate",
+      "ende": "endDate",
+      "geraet": "device",
+      "app": "sourceName"
+    },
+    {
+      "wenn": {
+        "type": "HKQuantityTypeIdentifierBodyMass"
+      },
+      "code": {
+        "system": "http://loinc.org",
+        "code": "29463-7"
+      },
+      "label": "Testtext 9",
+      "einheit": "kg",
+      "art": "einzel",
+      "wert": "value",
+      "beginn": "startDate",
+      "ende": "endDate",
+      "geraet": "device",
+      "app": "sourceName",
+      "kennung": [
+        "creationDate",
+        "sourceName"
+      ]
+    },
+    {
+      "wenn": {
+        "type": "Testtext 10"
+      },
+      "code": {
+        "system": "http://loinc.org",
+        "code": "8302-2"
+      },
+      "label": "Testtext 11",
+      "einheit": "cm",
+      "art": "einzel",
+      "wert": "value",
+      "faktor": 100,
+      "beginn": "startDate",
+      "ende": "endDate",
+      "geraet": "device",
+      "app": "sourceName",
+      "kennung": [
+        "creationDate",
+        "sourceName"
+      ]
+    },
+    {
+      "wenn": {
+        "type": "Testtext 12"
+      },
+      "code": {
+        "system": "http://loinc.org",
+        "code": "8310-5"
+      },
+      "label": "Testtext 13",
+      "einheit": "Cel",
+      "art": "einzel",
+      "wert": "value",
+      "beginn": "startDate",
+      "ende": "endDate",
+      "geraet": "device",
+      "app": "sourceName",
+      "kennung": [
+        "creationDate",
+        "sourceName"
+      ]
+    },
+    {
+      "wenn": {
+        "type": "HKCorrelationTypeIdentifierBloodPressure"
+      },
+      "code": {
+        "system": "http://loinc.org",
+        "code": "85354-9"
+      },
+      "label": "Testtext 14",
+      "einheit": "mm[Hg]",
+      "art": "einzel",
+      "beginn": "startDate",
+      "ende": "endDate",
+      "geraet": "device",
+      "app": "sourceName",
+      "kennung": [
+        "creationDate",
+        "sourceName"
+      ],
+      "komponenten": [
+        {
+          "wenn": {
+            "type": "HKQuantityTypeIdentifierBloodPressureSystolic"
+          },
+          "code": {
+            "system": "http://loinc.org",
+            "code": "8480-6"
+          },
+          "wert": "value"
+        },
+        {
+          "wenn": {
+            "type": "HKQuantityTypeIdentifierBloodPressureDiastolic"
+          },
+          "code": {
+            "system": "http://loinc.org",
+            "code": "8462-4"
+          },
+          "wert": "value"
+        }
+      ]
+    },
+    {
+      "wenn": {
+        "type": "HKCategoryTypeIdentifierSleepAnalysis"
+      },
+      "code": {
+        "system": "http://loinc.org",
+        "code": "93832-4"
+      },
+      "label": "Testtext 15",
+      "einheit": "min",
+      "art": "tag",
+      "tag": "summe",
+      "dauer": true,
+      "wert": "value",
+      "nurWerte": [
+        "HKCategoryValueSleepAnalysisAsleepCore",
+        "HKCategoryValueSleepAnalysisAsleepDeep",
+        "HKCategoryValueSleepAnalysisAsleepREM",
+        "Testtext 16",
+        "HKCategoryValueSleepAnalysisAsleep"
+      ],
+      "beginn": "startDate",
+      "ende": "endDate",
+      "geraet": "device",
+      "app": "sourceName"
+    }
+  ]
+}

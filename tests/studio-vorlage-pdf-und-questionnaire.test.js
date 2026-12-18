@@ -20,6 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 // Der QR-Block des Studios in denselben Sandkasten (der Lader nimmt nur die zwei Haupt-Skripte), wie in der Probe zum Anfrage-QR.
 function mitQr(geladen) {
@@ -33,7 +34,7 @@ function mitQr(geladen) {
 }
 
 function vorbereitet() {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const V = g.V;
   const vorlage = V.BEISPIEL_TEMPLATES.verein;
   const state = Object.assign({}, V.STATE, {
@@ -87,9 +88,9 @@ test('[Studio·Vorlage·Questionnaire] FHIR R4 Questionnaire: Kopf, Reihenfolge,
   const praxis = V.BEISPIEL_TEMPLATES.praxis;
   const qp = fn(g, 'vorlageQuestionnaire')(Object.assign({}, state, { felder: praxis.felder.map((f) => Object.assign({}, f)), dokument: { titel: praxis.titel } }));
   assert.equal(eingaben(qp.item).find((x) => x.text === 'Geburtsdatum').type, 'date');
-  const art = nach('Art der Mitgliedschaft');
+  const art = nach('Mitgliedsform');
   assert.equal(art.type, 'choice');
-  const quelle = vorlage.felder.find((f) => f.feldname === 'Art der Mitgliedschaft').codeWerte;
+  const quelle = vorlage.felder.find((f) => f.feldname === 'Mitgliedsform').codeWerte;
   assert.deepEqual(art.answerOption.map((o) => o.valueCoding.code), quelle.map((c) => c.code));
   assert.deepEqual(art.answerOption.map((o) => o.valueCoding.display), quelle.map((c) => c.anzeige));
 });
@@ -117,7 +118,7 @@ const ANLASS = {
   ohneStandard: [FELD('Mitgliedsnummer', 'administration'), FELD('Kennzeichen', 'mobility')],
 };
 function fuerAnlass(felder, name = 'TSV Probestadt', ohneQr) {
-  const g = ohneQr ? ladeGenerator() : mitQr(ladeGenerator());
+  const g = ohneQr ? ladeGenerator(FX) : mitQr(ladeGenerator(FX));
   const V = g.V;
   const anbieter = g.sandbox.baueAnbieter({ anbieterName: name, strasse: 'Vereinsweg 1', plz: '12345', ort: 'Probestadt', land: 'Deutschland',
     kontaktName: 'Erika Muster', kontaktEmail: 'erika@probestadt.example', kontaktTelefon: '+49 30 123456' });
@@ -299,7 +300,7 @@ test('[Studio·Vorlage·Wiederöffnen] „Vorlage sichern“ gibt die Entwurfsda
   const text = String(s.entwurf[0].inhalt);
   assert.ok(!/"d"\s*:|PRIVATE KEY|privateKey/.test(text), 'kein Schlüssel in der Entwurfsdatei');
   // In einem frischen Studio öffnen: dieselbe Übernahme wie „Entwurf fortsetzen“.
-  const g2 = ladeGenerator();
+  const g2 = ladeGenerator(FX);
   fn(g2, 'entwurfAnwenden')(JSON.parse(text));
   const st = g2.V.STATE;
   assert.deepEqual(Array.from(st.felder, (f) => f.feldname), ANLASS.gemischt.map((f) => f.feldname), 'die Felder stehen in derselben Reihenfolge wieder da');
@@ -334,7 +335,7 @@ test('[Studio·Vorlage·PDF-Text] Titel und jede Beschriftung stehen im PDF, in 
   const alles = texte.join('\n');
   assert.ok(alles.includes(vorlage.titel), 'Titel');
   for (const f of vorlage.felder) assert.ok(texte.includes(f.feldname), 'Beschriftung fehlt: ' + f.feldname);
-  assert.match(alles, /Fördermitglied/, 'Auswahlwerte in Alltagssprache');
+  assert.match(alles, /Fördernd/, 'Auswahlwerte in Alltagssprache');
   assert.match(alles, /Pflichtangabe/);
   assert.ok(schriften.length && schriften.every((s) => s === 'Inter'), 'gesetzt in Inter: ' + [...new Set(schriften)].join(', '));
   const q = fn(g, 'vorlageQuestionnaire')(state);

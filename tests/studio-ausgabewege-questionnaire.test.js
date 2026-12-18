@@ -14,6 +14,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 const fn = (g, name) => {
   assert.equal(typeof g.sandbox[name], 'function', name + ' fehlt im Studio (Ausgabewege, Wagen A)');
@@ -30,7 +31,7 @@ function anhaenge(bytes) {
 }
 
 test('[Studio·Ausgabewege·PDF] studioPdfBauen setzt Titel und Abschnitte und hängt genau die genannten Dateien an', async () => {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const bytes = await fn(g, 'studioPdfBauen')({
     titel: 'Probe', kopf: ['TSV Probestadt'],
     abschnitte: [{ titel: 'Abschnitt', zeilen: [['Feld', 'Wert']] }],
@@ -46,7 +47,7 @@ test('[Studio·Ausgabewege·PDF] studioPdfBauen setzt Titel und Abschnitte und h
 });
 
 test('[Studio·Ausgabewege·Entwurf] entwurfQuestionnaire ist der Fragebogen der Vorlage mit status draft', () => {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const V = g.V;
   const vorlage = V.BEISPIEL_TEMPLATES.verein;
   const state = Object.assign({}, V.STATE, { felder: vorlage.felder.map((f) => Object.assign({}, f)), dokument: { titel: vorlage.titel } });
@@ -59,7 +60,7 @@ test('[Studio·Ausgabewege·Entwurf] entwurfQuestionnaire ist der Fragebogen der
 });
 
 test('[Studio·Ausgabewege·Assistent] wizardQuestionnaires: je Assistent ein Questionnaire, je Schritt ein Eintrag', () => {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const modul = { modulTyp: 'wizard', moduleVersion: 1, herkunft: 'probe', sprache: 'de', wizards: {
     umzug: { titel: 'Umzug', einleitung: 'Neue Anschrift', schritte: [
       { feld: { id: 'strasse', typ: 'text' }, frage: 'Neue Straße?' },
@@ -78,7 +79,7 @@ test('[Studio·Ausgabewege·Assistent] wizardQuestionnaires: je Assistent ein Qu
 });
 
 test('[Studio·Ausgabewege·Blatt] blattQuestionnaires: je Situation ein Questionnaire, Blöcke als Gruppe, Einträge readOnly mit Feldbezug', () => {
-  const g = ladeGenerator();
+  const g = ladeGenerator(FX);
   const modul = { modulTyp: 'angehoerigenVorlage', moduleVersion: 1, herkunft: 'probe', sprache: 'de', situationen: {
     krankenhaus: { titel: 'Krankenhaus', icon: 'users', bloecke: [
       { id: 'block-1', titel: 'Kontakt', eintraege: [{ quelle: 'gesundheit', feld: 'hausarzt' }] },

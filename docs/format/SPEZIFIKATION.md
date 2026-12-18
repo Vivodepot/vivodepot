@@ -37,7 +37,7 @@ Alle Zahlen und Kennungen dieses Formats an einer Stelle. Die Krypto-Parameter s
 | `einheitStufeBytes` | 1024 | Auffüllstufe einer Feld-Einheit |
 | `geheimPolsterZeichen` | 512 | Auffüllstufe eines Geheimteils |
 | `fachKennungPraefix` | Fach␠ | Kennung der Tabelleneinträge: „Fach 1“, „Fach 2“, … (␠ = Leerzeichen) |
-| `schemaVersionAktuell` | 109 | höchste beschriebene Schemastufe des Inhalts |
+| `schemaVersionAktuell` | 113 | höchste beschriebene Schemastufe des Inhalts |
 | `whcForm` | 1 | Form des Feldes `wiederherstellung` |
 | `whcSalzBytes` | 32 | Salz im Feld `wiederherstellung` |
 | `whcHuelleBytes` | 48 | Länge der Hülle im Feld `wiederherstellung` |
@@ -105,10 +105,11 @@ Eine Datei mit beiden Formen oder keiner ist ungültig, ebenso eine Form, die ni
 - **Jeder weitere Eintrag** ist ein Fach für einen Empfängerkreis mit eigenem Passwort (Abschnitt 4.5).
 - `kdf.iterationen` MUSS `PBKDF2_ITERATIONS` sein. Die Anwendung liest das Feld nicht und leitet immer mit diesem Wert ab (U2-ADR-230). Eine Datei mit anderem Wert ist nicht in diesem Format geschrieben.
 - `umschlaege` trägt für **jede** Adresse aus `einheiten` einen Eintrag. Für Adressen, die dieser Eintrag nicht öffnen darf, steht dort eine Attrappe: Zufallsbytes in derselben **Byte-Länge** wie ein echter Umschlag (`iv` 12 Byte, `ct` so lang wie ein echtes `ct`). Sonst verriete die Zahl oder die Länge der Umschläge, welche und wie viele Einheiten ein Fach öffnet. Alle Umschläge einer Datei MÜSSEN darum gleich lang sein; ein Leser prüft das ohne Passwort (`VDF-ATTRAPPE`).
-- `geheim` entschlüsselt zu `{ name, ortHinweis, stand, adressen, giltBis?, vertretung?, ortGebunden?, fremdHash?, polster }`:
+- `geheim` entschlüsselt zu `{ name, ortHinweis, stand, adressen, giltBis?, vertretung?, ortGebunden?, fremdHash?, whcHash?, inhaltHash?, polster }`:
   - `adressen` ist das **Verzeichnis** der Adressen, die dieser Eintrag öffnet. Weil es verschlüsselt ist, kann niemand eine Einheit samt Umschlag entfernen, ohne dass es auffällt.
   - `giltBis` (Datum `JJJJ-MM-TT`, nur an einem Fach): danach öffnet das Fach nicht mehr (U2-ADR-452).
-  - `ortGebunden` und `fremdHash`: die Klartext-Bindung (Abschnitt 8.3).
+  - `ortGebunden`, `fremdHash` und `whcHash`: die Klartext-Bindung (Abschnitt 8.3).
+  - `inhaltHash` (seit 14.12.2026): Base64 von SHA-256 über die Liste `[Adresse, Einheit, Umschlag]` aller Adressen des Verzeichnisses, nach Adresse sortiert, als kanonisches JSON wie bei `fremdHash` (Einheit aus `einheiten`, Umschlag aus den `umschlaege` dieses Eintrags). Weicht er ab, stammen Einheiten oder Umschläge aus einer anderen Fassung, und der Eintrag öffnet nicht. Ein Geheimteil ohne `inhaltHash` stammt von vorher und wird darin nicht geprüft.
   - `polster` (Punkte) füllt alle Geheimteile einer Datei auf dieselbe Länge. Die Anwendung misst in Bytes des UTF-8-Texts und wählt die Ziel-Länge als Vielfaches von `geheimPolsterZeichen`: mindestens so groß, dass ein Name von 120 und ein Ort-Hinweis von 200 ASCII-Zeichen hineinpassen, und größer für alle Einträge zugleich, wenn ein echter Geheimteil der Datei länger ist. Den JSON-Text schreibt sie ein Byte länger als dieses Vielfache. Für einen Leser zählt nur: **Alle Geheimteile einer Datei MÜSSEN als Chiffrat gleich lang sein**, gemessen in Bytes des UTF-8-Klartexts. Sonst verriete die Länge, welcher Eintrag welche Angaben trägt, etwa einen Kreisnamen mit Umlaut (`VDF-POLSTER`).
 
 ## 4 · Schlüssel
@@ -254,7 +255,9 @@ Klartextfelder lassen sich in der Datei ändern, ohne dass AES-GCM es merkt. Dar
 - `ortGebunden: true` und `ortHinweis`: den Ort-Hinweis, wie er beim Schreiben gesetzt war;
 - `fremdHash`: Base64 von SHA-256 über die Felder außerhalb der Basismenge, als kanonisches JSON: Objektschlüssel rekursiv sortiert (nach UTF-16-Codeeinheiten), Listen in ihrer Reihenfolge, ohne Leerraum, `undefined` als `null`, Zeichen maskiert wie `JSON.stringify`.
 
-Gebunden sind damit `angehoerigenOrt` und die Felder außerhalb der Basismenge, darunter `art`. **Nicht gebunden** sind `stand_marke`, `gespeichert_am` und `wiederherstellung`; Form 3 hat keinen Geheimteil und keine Bindung.
+- `whcHash` (seit 14.12.2026): Base64 von SHA-256 über `{ "wiederherstellung": <Feld> }` als kanonisches JSON wie bei `fremdHash`. `<Feld>` ist die Hülle des Wiederherstellungs-Codes in der gültigen Form oder `null`, wenn die Datei keine trägt. Weicht die Hülle der Datei davon ab (eingesetzt, getauscht oder entfernt), übernimmt die Anwendung sie nicht und meldet die Abweichung. Ein Geheimteil ohne `whcHash` stammt von vorher; dort prüft die Anwendung die Hülle nicht.
+
+Gebunden sind damit `angehoerigenOrt`, die Felder außerhalb der Basismenge, darunter `art`, und seit 14.12.2026 `wiederherstellung`. **Nicht gebunden** sind `stand_marke` und `gespeichert_am`; Form 3 hat keinen Geheimteil und keine Bindung.
 
 Nach dem Öffnen vergleicht ein Leser beides mit dem Klartext. Bei Abweichung warnt die Anwendung; weicht der Hash ab, trägt sie keines der Felder außerhalb der Basismenge weiter. Ein fehlender Ort-Hinweis ist keine Abweichung. Geheimteile ohne `ortGebunden` stammen aus älteren Dateien und werden nicht geprüft.
 

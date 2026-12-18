@@ -237,7 +237,7 @@ async function depotMitZweitzertifikat() {
   return { V, sA, sV };
 }
 
-test('[Vorlagen-Rückweg·P14] ein abgelaufenes Anbieter-Zertifikat der Vorlage löst nichts auf', async () => {
+test('[Vorlagen-Rückweg·P14] eine Vorlage im Depot wird nach dem Ablauf ihres Zertifikats weiter beantwortet', async () => {
   const { V, sA } = await depotMitZweitzertifikat();
   const u = await umschlag(V, sA, anfrage('Musterklinik', [ANB(A)]));
   const heute = await V.anfrageAntwortDatensatzGeprueft(u, { sensibel: false, pruefOpts: PRUEF });
@@ -246,8 +246,8 @@ test('[Vorlagen-Rückweg·P14] ein abgelaufenes Anbieter-Zertifikat der Vorlage 
   const p = await V.anfrageSignaturPruefen(u, spaeter);
   assert.equal(p.geprueft, true, 'Vorbedingung: die Anfrage selbst bleibt geprüft');
   const ds = await V.anfrageAntwortDatensatzGeprueft(u, { sensibel: false, pruefOpts: spaeter });
-  assert.deepEqual(ds.felder, []);
-  assert.deepEqual(ds.unbekannt, [{ kennung: ANB(A), grund: 'unbekannt' }]);
+  assert.deepEqual(ds.felder, heute.felder, 'Bestand (U2-ADR-186): dieselbe Antwort wie vor dem Ablauf');
+  assert.deepEqual(ds.unbekannt, []);
 });
 
 test('[Vorlagen-Rückweg·P15] ein widerrufenes Anbieter-Zertifikat der Vorlage löst nichts auf', async () => {
@@ -259,6 +259,14 @@ test('[Vorlagen-Rückweg·P15] ein widerrufenes Anbieter-Zertifikat der Vorlage 
   const ds = await V.anfrageAntwortDatensatzGeprueft(u, { sensibel: false, pruefOpts: gesperrt });
   assert.deepEqual(ds.felder, []);
   assert.deepEqual(ds.unbekannt, [{ kennung: ANB(A), grund: 'unbekannt' }]);
+  // Eine Vorlage trägt keinen Prüfvermerk; bei einem Widerruf trägt sie nur der Eintrag ihrer Fassung in PRUEFVERMERK_BESTAND.
+  const v = V.getData().importierteVorlagen[0];
+  const teile = v.beleg.templateJws.split('.');
+  const abdruck = require('node:crypto').createHash('sha256').update(teile[0] + '.' + teile[1]).digest('hex');
+  const mitEintrag = async (schluessel) => (await V.anfrageAntwortDatensatzGeprueft(u, { sensibel: false,
+    pruefOpts: Object.assign({}, gesperrt, { pruefvermerkBestand: [abdruck + ':' + schluessel] }) })).felder.length;
+  assert.equal(await mitEintrag(await V._jwkThumbprint(sV.pub)), 1, 'mit Eintrag: beantwortet');
+  assert.equal(await mitEintrag(await V._jwkThumbprint(sA.pub)), 0, 'der Eintrag nennt einen anderen Schlüssel: nicht beantwortet');
 });
 
 /* P16 (09.10.2026, Fund am Zugkopf, Fünferprobe Baukasten-Kombination rot): ein tpl_-Feld OHNE Stelle — eine

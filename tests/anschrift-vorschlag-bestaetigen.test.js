@@ -7,7 +7,7 @@
      · Er steht in der Depotdatei und in der Sicherung, aber in keiner Ausgabe an Dritte.
      · Er verschwindet, sobald die Person bestätigt oder ablehnt; es bleibt kein Altbestand liegen.
      · Ändert die Person die alte Zeile, aus der er stammt, wird er verworfen, nicht still weiter angeboten.
-   Die Migration selbst hält tests/schema-91-namen-anschrift-getrennt.test.js.
+   Die Migration selbst hält schema-91-namen-anschrift-getrennt (intern).
    ═════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

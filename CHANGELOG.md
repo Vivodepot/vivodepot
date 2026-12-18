@@ -19,6 +19,246 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1094] – 2026-12-18
+
+### Hinzugefügt
+- Geöffnetes FHIR-Bündel: Die Ansicht eines geöffneten FHIR-Bündels zeigt bei einer Impfung Erkrankung, Dosis und Charge, wenn das Dokument sie trägt. Die Fassung bringt eine neue Schemastufe; ein Depot aus der vorigen Fassung behält seine Daten, ein älterer Kern öffnet ein Depot dieser Fassung nur lesend.
+- Feste Werte eines Ausgabeformats: Ein Format-Modul kann Zeichensatz, Längengrenzen und feste Werte eines Ausgabeformats mitbringen. Die Ausgabe hält sie ein. Passt eine Angabe nicht, entsteht keine gekürzte Datei; Eintrag und Feld werden in der Vorprüfung genannt.
+- Pläne aus dem Format-Modul: Ein Format-Modul kann einen Plan mit Seiten, Blatt und Code-Träger beschreiben. Der Kern gibt ihn als Datei und als PDF aus. Welche Angaben eines Eintrags mitgehen, legt die Beschreibung des Felds fest; sensible Angaben gehen nur mit Freigabe mit.
+- Ausgabe-Vorlagen: Neue Filter schreiben Datumsangaben im Muster des Moduls und Kennungen in kompakter Form. Das Geschlecht der Person steht der Vorlage zur Verfügung, über dieselben Freigaben wie Name und Geburtsdatum; als sensible Angabe nur mit Freigabe.
+- Griechisch und Kyrillisch im PDF: Ein neues Schrift-Modul bringt Schnitte für Latein, Griechisch und Kyrillisch (aus Inter 4.1, normal, fett und kursiv). Ist es eingebunden, gibt die PDF-Ausgabe Texte in diesen Schriften aus.
+- Lese-App: Eine geöffnete Datei lässt sich wieder ausgeben, unverändert als Datei, als PDF mit der Datei als Anhang oder als Folge von QR-Codes. Weitere Wege kann ein Format-Modul bringen.
+
+### Geändert
+- Verwaltung: Die Ausgabe für die Verwaltung nennt je Feld den Bezug auf Kennung und Fassung des Bausteins im FIM-Baukasten. Dateien in der früheren eigenen Form lassen sich weiter einlesen.
+- An eine Stelle senden: Gesendet wird nur an eine Stelle, die für genau dieses Dokument angeboten wird.
+- Depots aus Fassung 1093: Module, die Fassung 1093 ab Werk mitbrachte, erkennen Kern und Lese-App weiter als ab Werk.
+
+## [v1.0.1093] – 2026-12-18
+
+### Hinzugefügt
+- Anträge im Standardformat: Format-Module können den Inhalt eines Antrags in der Datei des Standards ausgeben. Dazu kommen ein Schritt „Angaben für diesen Antrag“ für Angaben, die nur zu diesem Antrag gehören, und Werte, die die Stelle selbst vorgibt. Anlagen gehen als Anhang oder als Bündel mit. Fehlt noch eine Angabe der Person oder ein Wert der Stelle, entsteht die Datei im Standard noch nicht; die Angaben gehen dann als PDF und als Link mit QR-Code hinaus, und ein Satz nennt, was fehlt.
+- Bausteine für Format-Module: Felder können sich wiederholen, Mehrfachauswahl und Unterfelder von Listen gehen in die Ausgabe, Bedingungen („wenn“ und „wenn nicht“) steuern einzelne Zuordnungen, und Codelisten kommen aus dem Rechtsraum-Modul. Codelisten und die Zuordnung zu einem Standard stehen in den Modulen.
+- Einlesen aus einem FHIR-Bündel: Ein Format-Modul kann die Ressourcen eines FHIR-Bündels einlesen. Je Ressource, die die Bedingungen des Moduls erfüllt, entsteht ein Eintrag in einem Listenfeld des Bereichs, etwa in der Medikamentenliste.
+- Antwortdatei mit Schreibweise: Eine Antwortdatei trägt Sprache und Schreibregeln des Depots. Die Lese-App zeigt Datumsangaben in der Form der Datei. Ältere Antwortdateien bleiben gültig.
+- Schriften im PDF: Ein Modul kann Ergänzungsschriften mitbringen, etwa für Georgisch oder Hebräisch. Für Zeichen, die die Schrift des Depots nicht enthält, setzt die PDF-Ausgabe sie ein, Lauf für Lauf innerhalb derselben Zeile. Fett bleibt fett, wenn die Ergänzungsschrift einen fetten Schnitt hat.
+- An eine Stelle senden: In der Mappe, in der Patientenkurzakte und auf der Seite „Fertig“ nach dem Herausgeben gibt es den Knopf „An eine Stelle senden“, wenn eine Gegenstelle das Dokument annimmt. Er schickt dasselbe Bündel wie die Datei über die Austausch-Brücke an eine Gegenstelle. Die Brücke meldet sich dort mit SMART Backend Services an und legt das Dokument nach IHE MHD (ITI-105) ab; den Versand bestätigt die Person im Fenster der Brücke. Welche Dokumentarten eine Gegenstelle annimmt, steht in ihrem signierten Gegenstellen-Modul. Die Adresse der Brücke kommt aus dem Marken-Modul; ohne Adresse erscheint der Knopf nicht.
+- Medikamente: Zu einem abgesetzten Medikament lässt sich der Grund des Absetzens eintragen. Ist das Enddatum vorbei und hat die Person keinen Stand gewählt, gilt ein Medikament im FHIR-Bündel als abgeschlossen. Das FHIR-Bündel nennt je Änderung, wann der Eintrag angelegt oder geändert wurde; das PDF nennt unter „Zuletzt geändert“ den Tag der letzten Änderung. Depots aus der vorigen Fassung behalten Stand und Herkunft.
+
+### Geändert
+- Anlass-Blatt: Die Felder stehen nach dem Designhandbuch im Raster aus zwei Spalten, die Beschriftung über dem Wert; auf dem Handy ist jedes Feld ganz breit. Den Schalter „auch im Druck“ unter geschützten Zeilen gibt es nicht mehr. Was in Druck, PDF und Datenfassung mitgeht, folgt derselben Regel wie bei der Herausgabe. Vor Druck und PDF nennt ein Satz am Bildschirm, was mitgeht.
+- Drucken aus der Bildschirmansicht: Geschützte Zeilen, die nach dieser Regel nicht mitgehen, erscheinen auch dann nicht auf dem Papier, wenn das Blatt direkt aus dem Browser gedruckt wird. Es gilt derselbe Maßstab wie beim PDF.
+- Kaufbeleg: Als klassische Signatur nimmt der Einlass nur ES256 an.
+- Depots aus Fassung 1092: Module, die Fassung 1092 ab Werk mitbrachte, erkennen Kern und Lese-App weiter als ab Werk.
+
+## [v1.0.1092] – 2026-12-17
+
+### Hinzugefügt
+- Erweiterungen entfernen: In den Einstellungen, Abschnitt Erweiterungen, hat jede Erweiterung, die nicht ab Werk im Depot liegt, einen Knopf zum Entfernen mit Rückfrage. Die Erweiterung geht mit ihren Bereichen, Texten und Regeln aus dem Depot. Ab Werk Eingebautes lässt sich so nicht entfernen.
+- Angaben aus entfernten Erweiterungen: Was die Person in den Bereichen einer entfernten Erweiterung eingetragen hat, bleibt im Depot. Die Einstellungen führen diese Angaben in einem eigenen Abschnitt, je Bereich mit Feldnamen, Herausgeberin und Datum des Entfernens. Liest die Person die Erweiterung erneut ein, stehen die Angaben wieder im Bereich; bereits vorhandene Werte haben Vorrang.
+- Angaben löschen: Die Angaben eines entfernten Bereichs löscht nur die Person selbst, über eine eigene Rückfrage. Beim Entfernen der Erweiterung bleiben alle Angaben erhalten.
+- Kaufbeleg am Einlass: Trägt ein Erweiterungsbündel einen Kaufbeleg, prüft der Einlass ihn. Der Beleg ist doppelt signiert (ES256 und ML-DSA-65). Sein Zertifikat der Art Kaufbeleg hängt direkt unter dem Anker-Paar. Der Beleg muss zum Bündel passen, das die Signierstelle mit ihrem Prüfvermerk geprüft hat. Gilt ein vorhandener Beleg nicht, weist der Einlass das Bündel ab. Bei gültigem Beleg merkt sich die Erweiterung die Kaufkennung. Eine vom Bündel selbst mitgebrachte Kaufkennung wird verworfen.
+- Kaufbeleg-Pflicht: Ein Bündel kann einen Kaufbeleg verlangen. Die Pflicht gilt nur, wenn sie in der signierten Nutzlast des Bündels steht. Ohne gültigen Beleg weist der Einlass ein solches Bündel ab. Ohne Pflicht und ohne Beleg ändert sich der Einlass nicht.
+- Beleg beim Öffnen: Beim Öffnen des Depots wird der Beleg jeder Erweiterung neu gerechnet. Fehlt bei Pflicht ein gültiger Beleg, ist der Beleg ungültig oder stammt die Kaufkennung nicht aus dem nachgeprüften Beleg, wird die Erweiterung nicht gewählt; die Daten bleiben im Depot.
+- Zeitbezug des Belegs: Das Zertifikat wird zum Ende seiner Laufzeit bewertet, und das Belegdatum muss in der Laufzeit liegen. Der Belegtag zählt in UTC, unabhängig von der Zeitzone des Geräts. Ein abgelaufenes Zertifikat gilt nicht als widerrufen.
+- Widerruf eines Kaufbeleg-Schlüssels: Er trifft alle Belege dieses Schlüssels, unabhängig vom Belegdatum. Beim Öffnen meldet die Anwendung, dass der Kaufbeleg erneuert werden muss; die Einstellungen zeigen die Meldung an der nicht gewählten Zeile der Erweiterung. Ein erneut eingelesenes Bündel mit frisch geprüftem Beleg ersetzt die Erweiterung am selben Platz.
+- Dokumenttypen aus Modulen: Ein weiterer Dokumenttyp kommt als Prüfmodul der Art `dokumenttyp@1`. Der Kern liest die eingebauten Typen und danach die der Module. Eingebaute Typen und Pakete bleiben reserviert. Eine ungültige Zeile im Modul verwirft nur sich selbst. Der Bereich kommt aus dem Modul, sonst gilt der Bereich Gesundheit. Die Beschriftung kommt aus dem Textsatz, ohne Text steht die Kurzform des Moduls.
+
+### Geändert
+- Seite „Was möchten Sie erledigen?“: Die Anlass-Kacheln haben eine Haarlinie, Rundung 8 und einen Schatten nur beim Darüberfahren. Die Hinweise haben Hinweisfläche, Linie in Salbei, Rundung 8 und einen gewöhnlichen Nebenknopf. Die Form folgt dem freigegebenen Entwurf der Seite.
+- „Keine Sicherungskopie“: Der Hinweis steht in Rot: Ohne Sicherungskopie droht Datenverlust, und Hinweise werden nach Wichtigkeit eingefärbt.
+- Kaufbeleg-Zertifikat: Es gilt nie als Herausgeberin eines Bündels. Kern und Lese-App weisen ein Bündel ab, das unter einem solchen Zertifikat steht.
+- Ausschnitte für Empfängerkreise: Kaufkennung und Kaufbeleg einer Erweiterung gehen in keinen Ausschnitt an Dritte.
+
+## [v1.0.1091] – 2026-12-17
+
+### Hinzugefügt
+- Einlesen von FHIR und IPS: Der Status einer eingelesenen Angabe bleibt erhalten. Weicht er von der Vorgabe ab, nennen ihn der Text des Eintrags und das PDF. Unter der Zeile der Medikationsliste stehen die Unterangaben mit ihrer Beschriftung, zum Beispiel der Stand eines eingelesenen Medikaments, und jede Dosierung, nicht nur die erste.
+- Ausgeschlossene Ressourcen beim Einlesen: Eine Ressource, die nicht übernommen wird, erscheint mit Namen und Grund in der Liste der nicht übernommenen Angaben, und der Satz nach dem Übernehmen nennt sie. Gründe sind unter anderem die FHIR-Codes `entered-in-error` und `not-done` sowie ein Statuscode, den die Zuordnung nicht kennt.
+- Signierstelle: Ein Kaufbeleg-Schlüssel (`kaufbeleg-…`) neben dem Schlüssel für Prüfvermerke; jede Art zeichnet nur ihre eigene Nutzlast. Kaufbelege tragen eine doppelte Signatur (ES256 und ML-DSA-65). Ein Werkzeug der Signierstelle füllt den Vorrat an Kaufbelegen. Es begrenzt die Zahl je 24 Stunden insgesamt und je Bündel und hält einen Deckel für den Vorrat je Bündel. Nachgefüllt wird erst, wenn das Gateway den vorigen Vorrat quittiert hat.
+- Zertifikat der Signierstelle und des Kaufbeleg-Schlüssels: Ein Werkzeug stellt es unter dem Anker-Paar v3 aus (Ed25519 und ML-DSA-65, Laufzeit höchstens bis 31.12.2035). Eine Einzelsignatur genügt nicht.
+- Anker-Paar v3: Ein Befehl erzeugt das Paar und teilt es in Papier-Anteile (k von n). Auf die Platte kommen nur das Protokoll und die öffentlichen Einträge.
+
+### Geändert
+- GitHub-Startseite: `README.md` (englisch) und `README_de.md` (deutsch) nennen den Inhalt des Repositorys in einer Tabelle (Kern, weitere Anwendungen, Module, Werkzeuge, Tests, Dokumentation) und enthalten die Abschnitte „Prüfung“ und „Mitwirkung“. `QUICKSTART.md` (englisch) und `QUICKSTART_de.md` (deutsch) nennen den Verlust von Passwort und Wiederherstellungs-Code, die Depot-Datei als dauerhafte Kopie und den Home-Bildschirm auf iPhone und iPad.
+- Grundsatz: README, FAQ, SOVEREIGNTY, `publiccode.yml`, `funding.json`, DESIGN und `PRINCIPLES.md` beschreiben die verschlüsselte Depot-Datei in der Hand der Person statt „kein Konto“.
+- U2-ADR-486: Der Nachtrag vom 02.12.2026 steht im Repository (Anker-Paar v3 mit Pflicht zur doppelten Signatur, Algorithmus Ed25519 nach RFC 9864, hybrider KEM erst mit Bezeichner).
+- Release-Notes v1087: Der Prüfvermerk der Signierstelle gilt, sobald ein Ankerpaar hinterlegt ist. Der Ablauf der Zertifikate einer Erweiterung und der Widerruf des Zertifikats der Herausgeberin sind getrennt beschrieben; nur beim Widerruf braucht die Erweiterung den Prüfvermerk.
+
+### Behoben
+- Selbstbewertung nach BSI TR-03161 Teil 2: Die Einleitung nennt Fundstelle und Probe jetzt „wo vorhanden“. Bisher stand dort, jede Anforderung habe beides.
+- Einlesen und Ausgeben von FHIR: Ein unbekannter Statuscode wird nicht mehr durch die Vorgabe ersetzt; die Ressource wird nicht übernommen und mit Grund genannt. Bisher ging der eingelesene Status verloren, und ein ausgegebenes MedicationStatement trug immer den Status `active`.
+
+## [v1.0.1090] – 2026-12-16
+
+### Hinzugefügt
+- Selbstbewertung nach BSI TR-03161 Teil 2 (Web-Anwendungen, Version 2.0 vom 25.03.2024): Unter `docs/security/` liegt eine Zuordnung der Anwendung, der Lese-App und der Auslieferung zu den Anforderungen der Technischen Richtlinie, je Anforderung mit Stand und Umsetzung, wo vorhanden mit Fundstelle im Repository und Probe, als Markdown, JSON und PDF. Es handelt sich um eine Selbstbewertung; eine Prüfung durch eine externe Prüfstelle steht aus.
+- Bedrohungsmodell: `docs/security/bedrohungsmodell.md` ordnet die Bedrohungen nach STRIDE und nennt je Bedrohung die Gegenmaßnahme und die Probe, die sie hält.
+
+### Geändert
+- Herkunftsangabe von Erweiterungen: Ist eine Erweiterung digital unterschrieben, ihr Herausgeber aber nicht anerkannt, steht in der Anwendung und in der Hilfe jetzt „digital unterschrieben, Herausgeber nicht anerkannt“. Bisher hieß es an beiden Stellen „digital unterschrieben, Stelle nicht anerkannt“.
+- Hilfe: Mehrere Abschnitte sind neu gefasst, unter anderem „Weitergeben“, „Eintragen und Dokumente“, „Erweiterungen und woher sie kommen“ und „Lese-App“. „Importieren“ ersetzt dort „einlassen“.
+
+### Behoben
+- Sicherheitsbeschreibung zur Passwortlänge: `SECURITY.md` nennt jetzt die Mindestlänge von 12 Zeichen für ein eigenes Passwort, die die Anwendung prüft. Bisher stand dort eine Mindestlänge von 8 Zeichen.
+- Hilfe zur Herkunft von Erweiterungen: Der Hilfe-Abschnitt nennt jetzt auch den Vermerk „nicht verwendet“, den die Anwendung an Erweiterungen ohne Wirkung zeigt. Bisher zeigte die Anwendung den Vermerk, die Hilfe in der Anwendung erwähnte ihn nicht.
+
+## [v1.0.1089] – 2026-12-16
+
+### Geändert
+- Ereignisse an Feldern, die eine Person nennen: Ein Template kann bei einem solchen Feld angeben, auf welche Ereignisse es reagiert, etwa eine Änderung des Familienstands oder einen Todesfall. Tritt ein solches Ereignis bei der genannten Person ein, markiert die Anwendung den Eintrag, der sie nennt, zur Durchsicht. Bisher blieb diese Angabe im Template ohne Wirkung; es reagierten nur Felder, die im Verzeichnis der Ereignisse eingetragen oder als Modul angedockt sind.
+
+### Behoben
+- Export ohne Datei wegen einer Kennung: Entsteht bei einem Export keine Datei, weil ein Format eine Kennung samt Freigabe verlangt und diese fehlt, nennt die Meldung jetzt die Kennung. Sie sagt auch, ob die Kennung eingetragen, aber nicht freigegeben ist, oder ob sie fehlt oder ungültig ist. Bisher meldete die Anwendung, es sei nichts eingetragen, obwohl Angaben vorhanden waren.
+
+## [v1.0.1088] – 2026-12-16
+
+### Hinzugefügt
+- Export eines ganzen Bereichs: Ein Format-Modul kann einen Bereich als Ganzes exportieren, sobald es das vorsieht. Die Anwendung füllt die Vorlage des Moduls mit den Angaben des Bereichs und mit seinen Listen. Für sichtbare und sensible Angaben gelten dieselben Regeln wie bei den übrigen Exporten. Ein Format-Modul, das sich auf einen Standard beruft und nicht ab Werk mitkommt, wird nur mit geprüfter Signatur angenommen.
+- Kennungen nur mit Freigabe: Beim Export eines ganzen Bereichs gehen Kennungen wie eine Versichertennummer nur dann in die Datei, wenn sie für genau diesen Export freigegeben sind. Die Freigabe gilt einmal und wird nicht gespeichert. Verlangt ein Format eine Kennung, die nicht freigegeben ist, entsteht keine Datei.
+- Prüfsatz je Fassung: Zu jedem vorgebauten Produkt gibt es einen signierten Prüfsatz. Damit lässt sich prüfen, ob eine Produktdatei genau der ausgelieferten Fassung entspricht. Das Prüfwerkzeug `tools/pruefsatz-pruefen.js` liegt im öffentlichen Repository.
+- Einheiten nach UCUM: Die Einheitentabelle von UCUM (Fassung 2.3) kommt als Prüfmodul mit. Nennt ein Format-Modul Einheiten nach UCUM, prüft die Anwendung sie beim Einlesen des Moduls. Ein Modul mit einer unbekannten Einheit wird abgewiesen. Ohne das Prüfmodul lautet das Ergebnis „nicht geprüft“, nie „gültig“.
+
+### Geändert
+- Sprache vor dem Depot: Ist vor dem Anlegen eines Depots eine Sprache gewählt, für die das Produkt kein vollständiges Sprachmodul hat, sagt die Anwendung das in dieser Sprache. Ein Knopf führt zur Adresse der Marke, unter der es das Produkt gibt.
+
+### Behoben
+- Export ohne Inhalt: Gibt ein Export nichts her, entsteht keine Datei mehr. Bisher entstand eine Datei mit dem Inhalt „null“, und die Anwendung meldete den Export als fertig. Jetzt nennt sie den Grund: Entweder fehlt eine Freigabe für sensible Angaben, oder es ist nichts eingetragen, was das Format aufnimmt.
+
+## [v1.0.1087] – 2026-12-15
+
+### Hinzugefügt
+- Fassung prüfen: Nennt das Branding-Modul eine Fassungsquelle, kann die gehostete Anwendung auf Knopfdruck prüfen, ob eine neuere Fassung vorliegt. Die Adresse liest sie aus der eigenen Startseite; die Fassungsdatei ist signiert. Lässt sich die Datei nicht prüfen, meldet die Anwendung „Prüfung der Fassung nicht möglich.“, nie die neueste Fassung.
+- Gesundheitsdaten abholen: Eine eigene Abholseite holt die eigenen Gesundheitsdaten bei einer Gegenstelle ab, die die EU Health Data API (Fassung 1.0.0-ballot) anbietet. Die Anmeldung läuft nach SMART App Launch 2.2.0, die Daten kommen als FHIR-Bundle und lassen sich über den IPS-Import ins Depot übernehmen. Anwendung und Lese-App bauen dafür selbst keine Verbindung auf.
+- Weitergaben: Eine Freigabe, ein Widerspruch oder ein Widerruf gegenüber einer Stelle lässt sich mit Einrichtung, Datum und Rechtsgrundlage festhalten. Die Ausgabe gibt es als HL7 FHIR R4 Consent, als PDF und als QR-Code.
+- Export als SD-JWT VC: Über ein Format-Modul lassen sich Daten als SD-JWT VC exportieren.
+
+### Geändert
+- Wortwahl: In Oberfläche, Hilfe und Studio heißt es jetzt „importieren“ und „exportieren“ statt „einlesen“ und „herausgeben“.
+- Impfungen: Impfungen stehen als Liste mit Impfung, Datum und Dosis. Ein bisheriger Freitext wird beim Öffnen zur ersten Zeile der Liste; seine Herkunft bleibt erhalten. Der IPS-Import übernimmt mehr Arten von Einträgen. Was sich nicht zuordnen lässt, bleibt am Original oder fällt mit Angabe des Grundes weg.
+- Messwerte: Die FHIR-Ausgabe der Messwerte setzt ein Format-Modul zusammen; Aufbau, Feldnamen und Profile kommen aus dem Modul, seine Beschriftung aus dem Sprachmodul.
+- Sicher weitergeben: Über dem Knopf steht, wer die Ablage betreibt; der Knopf nennt ihre Adresse. Bei den Weitergaben heißt der Knopf zum Zurücknehmen jetzt „Widerruf an Empfänger“.
+- Fristen: Fristen und Vorschläge zur Gültigkeit eines Dokuments kommen aus dem Rechtsraum-Modul. Zahlen können ein Apostroph als Tausendertrenner tragen.
+- Anführungszeichen: Ein Sprachmodul kann festlegen, welche Anführungszeichen gelten.
+- Prüfvermerk der Signierstelle: Der Vermerk trägt zwei Signaturen, ES256 und ML-DSA-65. Das Zertifikat der Signierstelle gilt nur unter dem Ankerpaar. Vivodepot und die Lese-App erkennen einen Prüfvermerk an, sobald ein Ankerpaar hinterlegt ist.
+
+### Behoben
+- Erweiterungen: Eine geprüft eingelassene Erweiterung wirkt weiter, wenn ihre Zertifikate später ablaufen. Wird das Zertifikat der Herausgeberin widerrufen, wirkt sie weiter, wenn der Prüfvermerk der Signierstelle gilt; das ist möglich, sobald ein Ankerpaar hinterlegt ist. Signaturen und Inhalt werden beim Öffnen weiter geprüft.
+- QR-Code: Text mit Zeichen außerhalb von ASCII geht als UTF-8 mit ECI-Kennung in den QR-Code. So kommen auch griechische oder kyrillische Buchstaben bei Lesegeräten, die UTF-8 auswerten, unverändert an.
+- Ohne Netz: Ohne Netzverbindung liefert die Anwendung die gespeicherte Kopie nur für die eigene Startseite aus, nicht für die Lese-App oder andere Seiten.
+- Seitenkopf: Die HTML-Prüfung meldet im Kopf von Anwendung und Lese-App keine Fehler mehr; die Konsolenmeldung zu frame-ancestors beim Laden entfällt.
+
+## [v1.0.1086] – 2026-12-14
+
+### Sicherheit
+- VD-SEC-033 (hoch): Behoben in v1086.
+  Fehler: Die gehostete Anwendung wird still aktualisiert. Ob die laufende Fassung der veröffentlichten entspricht, ließ
+  sich nicht nachsehen. Gefunden in einer internen Prüfung (simuliertes Kryptogutachten v1070).
+  Behebung: Der Abschnitt „Über“ in den Einstellungen zeigt jetzt den Fingerabdruck (SHA-256) der laufenden Anwendung,
+  so wie der Browser sie für den Betrieb ohne Netz gespeichert hat. Er lässt sich mit dem Fingerabdruck der Fassung in
+  SECURITY.md vergleichen und macht eine unbeabsichtigte Abweichung sichtbar. Ein Echtheitsnachweis ist er nicht: Eine
+  absichtlich veränderte Anwendung kann jeden Wert anzeigen. Läuft die Anwendung ohne gespeicherte Kopie, steht dort
+  „Nur in der gehosteten Anwendung“.
+  Abhilfe: auf v1086 aktualisieren. Wer prüfen will, vergleicht den Fingerabdruck mit SECURITY.md.
+- VD-SEC-034 (hoch): Behoben in v1086.
+  Fehler: Eine Depot-Datei ließ sich aus Teilen zweier Fassungen zusammensetzen: Verschlüsselte Einheiten und Umschläge
+  einer älteren Fassung gingen unter dem Geheimteil einer neueren auf. So konnte ein widerrufenes Fach wieder aufleben.
+  Gefunden in einer internen Prüfung (simuliertes Kryptogutachten v1070).
+  Behebung: Jeder Geheimteil trägt jetzt einen Hash über die Einheiten und Umschläge seines Eintrags. Anwendung und
+  Lese-App öffnen einen Eintrag nicht, dessen Einheiten oder Umschläge aus einer anderen Fassung stammen. Eine
+  vollständige ältere Kopie der Datei bleibt in sich gültig. Dateien, die vor dieser Fassung gespeichert wurden, tragen
+  die Prüfung erst nach dem nächsten Speichern.
+  Abhilfe: auf v1086 aktualisieren und die Depot-Datei einmal speichern. Ältere Kopien der Datei, die Sie selbst
+  aufbewahren und in denen ein inzwischen widerrufenes Fach noch besteht, durch die neue ersetzen. Eine Kopie, die eine
+  andere Person schon hat, bleibt in sich gültig.
+- VD-SEC-037 (mittel): Behoben in v1086.
+  Fehler: Für ein Fach, eine Empfänger-Datei und einen QR-Code galt beim Setzen nur eine Mindestlänge von 12 Zeichen;
+  ein leicht zu ratendes Passwort war erlaubt. Gefunden in einer internen Prüfung (simuliertes Kryptogutachten v1070).
+  Behebung: Beim Setzen eines solchen Passworts gilt jetzt nur ein starkes Passwort: der Wortvorschlag oder mindestens
+  16 Zeichen mit drei Zeichenarten. Ein schwaches Passwort wird beim Setzen abgelehnt, mit dem Verweis auf „Passwort
+  vorschlagen“. Bestehende Fächer und Weitergaben öffnen wie bisher; das eigene Passwort braucht weiter mindestens 12
+  Zeichen.
+  Abhilfe: auf v1086 aktualisieren. Wer ein Fach mit einem Passwort eingerichtet hat, das die neue Regel nicht erfüllt,
+  entfernt es mit „Passwort dieser Person entfernen“ und richtet es mit einem starken Passwort neu ein. Für eine
+  Empfänger-Datei oder einen QR-Code mit einem solchen Passwort eine neue Datei oder einen neuen Code erzeugen. Eine
+  Datei, die schon weitergegeben ist, öffnet mit ihrem bisherigen Passwort weiter.
+- VD-SEC-039 (mittel): Behoben in v1086.
+  Fehler: Ein Fach mit Ablaufdatum war nach dem Datum nur in der Anwendung gesperrt; mit der Datei, dem Fachpasswort und
+  einer verstellten Uhr blieb der Inhalt lesbar. Gefunden in einer internen Prüfung (simuliertes Kryptogutachten v1070).
+  Behebung: Nach Ablauf der Frist schreibt Vivodepot beim Speichern keinen Inhalt mehr in das Fach. Wird die Frist
+  verlängert, ist der Inhalt nach dem nächsten Speichern wieder da. Eine Kopie der Datei, die vor dem Fristende
+  gespeichert wurde, bleibt, wie sie ist.
+  Abhilfe: auf v1086 aktualisieren; bei einem schon abgelaufenen Fach die Depot-Datei einmal speichern.
+- VD-SEC-041 (niedrig): Behoben in v1073, Hinweis nachgetragen mit v1086.
+  Fehler: Beim Import eines SD-JWT waren die Offenlegungen nicht an die Signatur gebunden. Gefunden in einer internen
+  Prüfung (simuliertes Kryptogutachten v1070).
+  Behebung: Seit v1073 gleicht die Anwendung jede Offenlegung mit ihrem Digest in `_sd` ab (RFC 9901, Abschnitt 7.1).
+  Eine selbst signierte oder unsignierte Form gilt nach dem Import im Stempel als eingetragen, und das PDF der Antwort zeigt „selbst eingetragen“, nie „aus einem Nachweis“; das hält seit v1086 eine Probe fest.
+  Abhilfe: auf v1073 oder neuer aktualisieren; ab v1073 ist nichts zu tun.
+- VD-SEC-043 (niedrig): Behoben in v1086.
+  Fehler: Ein Zertifikat mit unlesbarem Ablaufdatum galt als unbefristet gültig. Gefunden in einer internen Prüfung
+  (simuliertes Kryptogutachten v1070).
+  Behebung: Anwendung, Lese-App und Studio werten ein unlesbares Ende als abgelaufen und einen unlesbaren Beginn als
+  noch nicht gültig.
+  Abhilfe: auf v1086 aktualisieren.
+- VD-SEC-045 (niedrig): Behoben in v1086.
+  Fehler: Eine wartende neue Fassung der Anwendung ließ sich von jeder Seite desselben Ursprungs (Origin) aktivieren.
+  Gefunden in einer internen Prüfung (simuliertes Kryptogutachten v1070).
+  Behebung: Sie wird nur noch aus einem Fenster der Anwendung selbst aktiviert.
+  Abhilfe: auf v1086 aktualisieren.
+- VD-SEC-048 (hoch): Behoben in v1086.
+  Fehler: Die Hülle des Wiederherstellungs-Codes in der Depot-Datei war an nichts gebunden. Eine fremde Hülle konnte
+  unbemerkt bleiben, bis man den Code im Notfall brauchte. Gefunden in einer internen Prüfung (simuliertes
+  Kryptogutachten v1070).
+  Behebung: Die Hülle ist jetzt an die Datei gebunden. Wurde sie in einer Datei eingesetzt, getauscht oder entfernt,
+  übernimmt Vivodepot sie beim Öffnen nicht und meldet, dass sich unverschlüsselte Angaben verändert haben, mit dem
+  Namen „wiederherstellung“; der Code gilt dann als nicht eingerichtet. Dateien, die vor dieser Fassung gespeichert
+  wurden, tragen die Prüfung erst nach dem nächsten Speichern.
+  Abhilfe: auf v1086 aktualisieren und die Depot-Datei einmal speichern. Wer unsicher ist, ob der Code noch passt,
+  richtet ihn vor dem Speichern neu ein. Meldet die Anwendung eine veränderte Angabe „wiederherstellung“, den
+  Wiederherstellungs-Code neu einrichten.
+- VD-SEC-049 (niedrig): Behoben in v1086.
+  Fehler: Die Antwort an eine Einrichtung wurde zur Wahl der Füll-Länge bis zu 14-mal unter demselben Schlüssel und
+  demselben IV verschlüsselt; nur ein Ergebnis verließ die Funktion. Der Schlüssel ist je Antwort neu, ausnutzbar war
+  das nicht. Gefunden in einer internen Prüfung (simuliertes Kryptogutachten v1070).
+  Behebung: Die Füll-Länge wird vorher berechnet, verschlüsselt wird genau einmal. Das Format der Antwort bleibt gleich.
+  Abhilfe: auf v1086 aktualisieren.
+- VD-SEC-054 (niedrig): Behoben in v1086.
+  Fehler: Beim Export über ein Format-Modul konnten Zeichenfolgen wie „$&“ im Hinweis des Moduls Teile der Datei in den
+  Kommentar am Anfang der XML-Datei kopieren. Gefunden in einer internen Prüfung (simuliertes Kryptogutachten v1070).
+  Behebung: Der Hinweis wird jetzt wörtlich eingesetzt.
+  Abhilfe: auf v1086 aktualisieren.
+- VD-SEC-055 (hoch): Behoben in v1086.
+  Fehler: Scheiterte beim Öffnen einer Depot-Datei die Umstellung auf das aktuelle Format, blieben die Module der Datei
+  wirksam, ohne dass sie geprüft waren. Gefunden in einer internen Prüfung (simuliertes Kryptogutachten v1070).
+  Behebung: Jetzt gelten sie dann als nicht gewählt, wie beim Öffnen eines Sub-Depots; Module ab Werk und Module, deren
+  Prüfung beim Öffnen gelungen ist, bleiben wirksam.
+  Abhilfe: auf v1086 aktualisieren.
+
+### Behoben
+- Zugänge für Personen: Ein Zugang für eine Person, der bis zu einem bestimmten Tag gilt, endet jetzt auch dann, wenn das Datum in der Datei nicht in der vorgesehenen Form steht. Bisher konnte ein solcher Zugang ohne Ende gelten, etwa bei einem Datum wie 31.12.2099. Ein Zugang ohne Datum bleibt unbefristet, und der letzte Tag gilt weiter mit.
+
+## [v1.0.1085] – 2026-12-12
+
+### Hinzugefügt
+- Einlesen: Ein Format-Modul kann festlegen, dass ein eingelesener Nachweis als Original im Depot abgelegt wird. Die Datei liegt danach unverändert in einer Mappe; Felder werden aus ihr nicht befüllt. Diesen Weg nimmt die Anwendung nur für Module ab Werk oder Module mit geprüftem Beleg.
+
+### Geändert
+- Barrierefreiheit: Der Name, den Bildschirmleser und Sprachsteuerung für die Knöpfe Einlesen, Herausgeben und A+ verwenden, enthält ihren sichtbaren Text. Die Seitenleiste kennzeichnet den geöffneten Eintrag auch für Bildschirmleser. Der Knopf für das Foto auf dem Deckblatt zeigt seine Beschriftung bei schmaler Ansicht und größerem Textabstand vollständig.
+
+## [v1.0.1084] – 2026-12-12
+
+### Hinzugefügt
+- Gesundheit: Messwerte aus einem Gerät oder einer App lassen sich einlesen. Ein Export als ZIP mit XML oder CSV wird Stück für Stück gelesen; die Werte stehen danach als Messreihe im Depot. Was für ein Gerät oder eine App gilt, steht in einem Format-Modul. Ausgegeben werden die Messwerte als FHIR R4 Observation, als PDF und als Link mit QR-Code. Jeder Messwert nennt seine Herkunft: das Gerät als Device mit einer Provenance, Werte ohne Gerät mit der Person als Autorin. Die Herkunft wird angezeigt und nicht als Vertrauen gewertet.
+- Gesundheit: Der FHIR-Prüfer prüft jetzt auch Bindungen der Stärke required und extensible gegen die mitgelieferten Wertemengen. Ein Wert außerhalb einer required-Wertemenge ist ein Fehler, außerhalb einer extensible-Wertemenge ein Hinweis. Mitgeliefert sind nur Wertemengen aus Systemen mit CC0-Lizenz (HL7); Stellen ohne mitgelieferte Wertemenge stehen unter „Nicht geprüft“.
+- Depot: Jedes neu angelegte Depot trägt eine Liste seiner Bausteine (Gerüst und je Baustein Art, Pfad und Prüfsumme). Die Liste kommt aus dem Rezept des Produkts und beschreibt die Datei; sie ist kein Echtheitsurteil. Der Vollexport führt sie mit, ein Import übernimmt sie nie aus fremden Daten.
+- Mitwirken: Ein Werkzeug schreibt eine Fassung des Feldregisters in einen Klon des öffentlichen Verzeichnisses, unter CC0-1.0, mit README, LICENSE und einem CHANGELOG.md, das Änderungen je Kennung und je Zuordnung nennt. Es bricht ohne Schreiben ab, wenn eine Prüfsumme nicht stimmt, die Fassung nicht jünger ist oder eine Kennung der vorigen Fassung fehlt.
+
+### Geändert
+- Studio: Die Prüfung von Format-Modulen im Studio ist jetzt dieselbe wie in der Anwendung; sie wird aus der Anwendung erzeugt statt von Hand nachgeführt. Das Studio prüft damit auch Ausgabe-Module und Module mit Strom-Lesern wie die Anwendung.
+- Mitwirken: Der Bau des Feldregisters bricht ab, wenn eine Zuordnung eine Person ohne Tag ihrer Zustimmung nennt.
+- Mitwirken: Die Prüfung vor der Aufnahme einer Änderung fährt zuerst die Tests der Änderung und die am häufigsten roten Tests und endet beim ersten Fehler.
+
 ## [v1.0.1083] – 2026-12-11
 
 ### Hinzugefügt

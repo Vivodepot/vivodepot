@@ -1,0 +1,28 @@
+{
+  "modulTyp": "gegenstelle",
+  "moduleVersion": 1,
+  "id": "probe/gegenstelle",
+  "name": "Gegenstelle der Probe",
+  "basis": "https://gegenstelle.example/",
+  "anmeldung": "smart-backend",
+  "registrierung": "register-client",
+  "scope": "system/DocumentReference.c",
+  "transport": "mhd-iti-105",
+  "dokumentarten": [
+    {
+      "code": "18842-5",
+      "anzeige": "Entlassbrief",
+      "profile": [
+        "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr"
+      ]
+    },
+    {
+      "code": "60591-5",
+      "anzeige": "Patientenkurzakte",
+      "profile": [
+        "http://hl7.eu/fhir/eps/StructureDefinition/bundle-eu-eps",
+        "http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips"
+      ]
+    }
+  ]
+}

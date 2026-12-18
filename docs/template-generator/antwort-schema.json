@@ -133,6 +133,25 @@
         }
       }
     },
+    "textsatz": {
+      "description": "Sprache und Schreibregeln des Depots, aus dem der Datensatz kommt (Sprachmodul oder Mitschrift). Ein Leser zeigt Daten und Zahlen damit in der Form der Person; die Werte in `roh` bleiben Maschinenform (ISO 8601). Fehlt der Schlüssel, gilt die Regel des Lesers.",
+      "type": "object", "additionalProperties": false, "required": ["sprache", "regeln"],
+      "properties": {
+        "sprache": { "type": ["string", "null"], "description": "BCP-47-Sprachkennung des Textsatzes, null ohne Sprachmodul." },
+        "regeln": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "schreibrichtung": { "enum": ["ltr", "rtl"] },
+            "datumsformat": { "enum": ["TT.MM.JJJJ", "JJJJ-MM-TT", "MM/TT/JJJJ", "TT/MM/JJJJ"] },
+            "dezimaltrenner": { "enum": [",", "."] },
+            "tausendertrenner": { "enum": [".", ",", " ", "", "'"] },
+            "anfuehrungszeichen": { "enum": ["„…“", "“…”", "«…»", "«\u202F…\u202F»", "»…«"] },
+            "waehrung": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "sprachkennung": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" }
+          }
+        }
+      }
+    },
     "anfrage": {
       "type": "object", "additionalProperties": false, "required": ["von", "zweck", "grundlage", "vorgang", "gueltigBis"],
       "description": "Worauf geantwortet wird, aus der Anfrage übernommen.",

@@ -9,6 +9,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeMitAusgabe, warteAufDateien } = require('./ausgabe-fang.js');
+const { planProbeModul, dataMatrixLaden } = require('./helfer/plan-probe-modul.js');
 
 const PW = 'pdf-rundweg-pw-2026';
 // Werte, die es nur in der Quelle gibt; das lesende Depot trägt keinen davon.
@@ -71,6 +72,20 @@ const WEGE = Object.freeze({
     const aus = await V.formatAusgabeErzeugen(def, def.baue({}));
     return def.pdf({ zweck }, aus, V.exportDateiname(def, aus.endung));
   },
+  // Das PDF des Antragsinhalts (Anlage der Datei im Standard): die Zeilen tragen Quellwerte; das PDF geht über den Download-Weg hinaus.
+  _formatInhaltPdfBytes: async (V, zweck) => {
+    const r = await V._formatInhaltPdfBytes({ titel: 'Rundweg-Antrag', zeilen: [{ name: 'Vorname', art: 'depot', quelle: 'identity.givenName', wert: VORNAME },
+      { name: 'Familienname', art: 'depot', quelle: 'identity.familyName', wert: NACHNAME }] }, zweck);
+    return V.dateiAusgeben(new Blob([V.base64ToBytes(r.b64)], { type: 'application/pdf' }), r.dateiname, 'application/pdf');
+  },
+  // Plan aus einem Format-Modul (18.12.2026): je Seite das XML des Codes, dazu der Datensatz des Bereichs, der zurückkommt. Das Modul ist
+  // erfunden (tests/helfer/plan-probe-modul.js); die Grenze des Namens hier weit genug für den Quellwert.
+  planAusgabePdf: async (V, zweck) => {
+    dataMatrixLaden();
+    const m = planProbeModul((x) => { x.ausgabewerte.grenzen.a = 60; });
+    const r = await V.planAusgabePdf(V.formatModulPruefen(m).kanal, { zweck, sensibel: true });
+    if (r.ok) await V.dateiAusgeben(r.blob, r.name, 'application/pdf');
+  },
 });
 const QUELLWERTE = [VORNAME, NACHNAME, ALLERGIE, EMPFAENGER, MITTEL, PV_WERT, ARZT_BEGLEITUNG];
 
@@ -126,7 +141,7 @@ test('[PDF·Rundweg] die Liste der Wege ist die Liste der Erzeuger', () => {
   const frage = require('node:fs').readFileSync(require('node:path').join(__dirname, 'pdf-einbetten-frage.test.js'), 'utf8');
   const block = frage.slice(frage.indexOf('const ERZEUGER = Object.freeze({'), frage.indexOf('});', frage.indexOf('const ERZEUGER = Object.freeze({')));
   const namen = [...block.matchAll(/^\s+([A-Za-z_$][\w$]*): '/gm)].map((m) => m[1]).sort();
-  assert.equal(namen.length, 12);
+  assert.equal(namen.length, 14);   // 13 → 14: Antragsinhalt (K9) und Plan aus dem Format-Modul
   assert.deepEqual(Object.keys(WEGE).sort(), namen);
 });
 
@@ -137,18 +152,19 @@ for (const name of Object.keys(WEGE)) {
 }
 
 /* Das Blatt „arzt“ in drei Fällen (30.11.2026). Fall 1, ein ungeschützter blatt-eigener Wert (arzt_begleitung), steht oben unter
-   flowSituationPdf. Fall 2: die geschützte Frage an die Ärztin (arzt_fragen) MIT „auch im Druck“ kommt wieder herein. Fall 3: dieselbe
-   Frage OHNE Freigabe bleibt draußen; das Blatt zeigt dann nur Geschütztes, das PDF trägt eine leere Datei statt keiner, und das Einlesen
-   meldet den Satz importOhneAngaben. */
+   flowSituationPdf. Fall 2: Medikation und Diagnose, die Zweckfelder des Arzttermins, gehen nach der Regel der Herausgabe mit
+   (Entscheidung 17.11.2026) und kommen wieder herein; die geschützte Frage an die Ärztin (arzt_fragen) ist kein Zweckfeld und bleibt
+   draußen. Fall 3: hat die Person Medikation und Diagnose selbst geschützt, zeigt das Blatt nur Geschütztes, das PDF trägt eine leere
+   Datei statt keiner, und das Einlesen meldet den Satz importOhneAngaben. */
 const ARZT_FRAGE = 'Rundweg-Arztfrage-7Q';
-async function arztBlattPdf(freigeben) {
-  const q = ladeMitAusgabe({ zusatzBindungen: ['blattDruckFreigabeSetzen'] });
+async function arztBlattPdf(personSchuetzt) {
+  const q = ladeMitAusgabe();
   await q.V.depotAnlegen(PW);
   q.V.akteurSelbstErklaeren(VORNAME);
   q.V.sektorFeldSetzen('health', 'medicationOngoing', [{ text: GESCHUETZT[0], code: '' }]);
   q.V.sektorFeldSetzen('health', 'chronicConditionsDiagnoses', [{ text: GESCHUETZT[1], code: '' }]);
   q.V.situationFeldSetzen('arzt', 'arzt_fragen', ARZT_FRAGE);
-  if (freigeben) q.V.__zusatz.blattDruckFreigabeSetzen('arzt', 'sit:arzt.arzt_fragen', true);
+  if (personSchuetzt) for (const f of ['medicationOngoing', 'chronicConditionsDiagnoses']) q.V.sensibelFeldSetzen('health', f, true);
   await q.V.flowSituationPdf('arzt', { zweck: 'aufbewahren' });
   const ende = Date.now() + 8000;
   let i = -1;
@@ -175,13 +191,18 @@ async function einlesen(pdf) {
   return { meldungen, daten: JSON.stringify(d), V };
 }
 const GESCHUETZT = ['Rundweg-Geschuetzt-Mittel-4M', 'Rundweg-Geschuetzt-Diagnose-5D'];
-test('[PDF·Rundweg·arzt·Fall 2] arzt_fragen mit „auch im Druck“: die Frage kommt über den Einleseweg wieder herein', async () => {
-  const { daten } = await einlesen(await arztBlattPdf(true));
-  assert.ok(daten.includes(ARZT_FRAGE), 'die freigegebene Frage steht im lesenden Depot');
-  assert.ok(!GESCHUETZT.some((w) => daten.includes(w)), 'nicht freigegebene geschützte Werte bleiben draußen');
+test('[PDF·Rundweg·arzt·Fall 2] Zweckfelder: Medikation und Diagnose kommen über den Einleseweg wieder herein, die geschützte Frage nicht', async () => {
+  const { daten } = await einlesen(await arztBlattPdf(false));
+  // Welche Felder Zweckfelder sind, sagt das Blatt selbst (in jeder Fassung); die Medikation ist es immer.
+  const zweck = ladeMitAusgabe({ zusatzBindungen: ['anlassZweckFelder'] }).V.__zusatz.anlassZweckFelder('arzt');
+  assert.ok(zweck.includes('health/medicationOngoing'), 'Vorbedingung: die Medikation ist Zweckfeld des Arzttermins');
+  for (const [feld, wert] of [['health/medicationOngoing', GESCHUETZT[0]], ['health/chronicConditionsDiagnoses', GESCHUETZT[1]]]) {
+    assert.equal(daten.includes(wert), zweck.includes(feld), feld + (zweck.includes(feld) ? ' geht mit und kommt herein' : ' ist kein Zweckfeld und bleibt draußen'));
+  }
+  assert.ok(!daten.includes(ARZT_FRAGE), 'die geschützte Frage, kein Zweckfeld, bleibt draußen');
 });
-test('[PDF·Rundweg·arzt·Fall 3] arzt_fragen ohne Freigabe: die leere Datei hängt am PDF, das Einlesen meldet importOhneAngaben', async () => {
-  const pdf = await arztBlattPdf(false);
+test('[PDF·Rundweg·arzt·Fall 3] von der Person geschützt: die leere Datei hängt am PDF, das Einlesen meldet importOhneAngaben', async () => {
+  const pdf = await arztBlattPdf(true);
   assert.match(Buffer.from(pdf).toString('latin1'), /\/EmbeddedFile/, 'das PDF trägt eine Datei, auch wenn sie leer ist');
   const { meldungen, daten, V } = await einlesen(pdf);
   const satz = V.STRINGS.importOhneAngaben.split('{quelle}')[0];

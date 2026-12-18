@@ -56,7 +56,7 @@ test('[Rundlauf] Kern gibt aus, Lese-App öffnet die Klartext-Datei: jeder Wert 
 test('[Vertretung] wer in Vertretung herausgab, steht auf dem Blatt; ohne Vertretung wird auch das gesagt', async () => {
   const ds = await ausgabeAusDemKern();
   const { V: L, document } = ladeLesen();
-  assert.match(blatt(L, document, ds), /Herausgegeben von der Person selbst/);
+  assert.match(blatt(L, document, ds), /Exportiert von der Person selbst/);   // Wortlaut seit 13.12.2026: exportieren statt herausgeben (STRINGS.anlassOhneVertretung)
   const mit = Object.assign({}, ds, { vertretung: { handelnd: 'Klara Reiter', fuer: 'Hedwig Brandt', eigenschaft: 'enduring-power-of-attorney', eigenschaftText: 'Vorsorgevollmacht' } });
   const html = blatt(L, document, mit);
   assert.match(html, /id="anlass-vertretung"/);

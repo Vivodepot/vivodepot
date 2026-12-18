@@ -108,8 +108,11 @@ self.addEventListener('fetch', (e) => {
       }
       return net;
     } catch (err) {
-      // Offline + nicht im Cache: für Navigationen die Schale ausliefern.
-      if (req.mode === 'navigate') {
+      /* Offline + nicht im Cache: die Schale nur für eine Navigation auf die Schale selbst (14.12.2026, Launch-Liste
+         „sw.js /lesen/ offline“). Bis dahin bekam JEDE Navigation im Scope ohne Netz die Produktschale, auch /lesen/
+         (die Lese-App) und jede andere Seite: die Person sah die Anwendung statt der verlangten Seite. Jetzt bleibt es bei
+         der Fehlermeldung des Browsers. Probe: tests/sw-schale-grenze.test.js [SW·Offline nur Schale]. */
+      if (req.mode === 'navigate' && istSchale) {
         const schale = (await caches.match('./vivodepot.html'))
                     || (await caches.match('./'));
         if (schale) return schale;

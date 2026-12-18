@@ -8,7 +8,7 @@
 - **Code-Stelle:** `vivodepot.html` — `VC_SOZIALVERSICHERUNG_MAPPING` + `sdJwtVcSozialversicherung` (nach `sdJwtVcFinanzen`); `EXPORT_FORMATE`-Eintrag `sd-jwt-vc-sozialversicherung` (`eudiw:true`); Sektor `sozialversicherung` (`exporte` + `format`); Import-Spiegelbild `_sdJwtSozialversicherungFelder` + `IMPORT_FORMATE`-Eintrag.
 - **Sprint-Commit:** dieser Bau (Sammel-Queue, gebündelt zum v1.0-Umbau — noch nicht committet, Sichtung vor Bündelung).
 - **ADR-Bezug:** dieser ADR (U2-ADR-030).
-**Status heute:** gilt — Beleg `tests/sozialversicherung-export.test.js`, Mechanismen im Kern nachweisbar (`VC_SOZIALVERSICHERUNG_MAPPING`, `sdJwtVcSozialversicherung`, `_letzterStempel`/`_feldVerifiziertStaemmig`), von späteren ADRs (U2-ADR-036/038/080) als bestehender Wahrheits-Filter referenziert, nicht abgelöst.
+**Status heute:** gilt — Beleg `sozialversicherung-export` (intern), Mechanismen im Kern nachweisbar (`VC_SOZIALVERSICHERUNG_MAPPING`, `sdJwtVcSozialversicherung`, `_letzterStempel`/`_feldVerifiziertStaemmig`), von späteren ADRs (U2-ADR-036/038/080) als bestehender Wahrheits-Filter referenziert, nicht abgelöst.
 
 ---
 
@@ -41,7 +41,7 @@ Der Sektor erhält einen **SD-JWT-VC-Selbstauskunft-Export**, gebaut wie Identit
 ## Nachtrag 21.06.2026 — zwei optionale Ablauf-Felder (Feldzahl 15 → 17)
 
 Grundlage: interner Bericht vom 21.06.2026 (alle vier Entscheide freigegeben). Additiv zur Variante-A-Arbeit, dieselbe uncommittete Sammlung. **Drei-Anker:**
-- **Code-Stelle:** Sektor `sozialversicherung` — neue Felder `pflegegrad_befristet_bis` (`typ:'datum'`, nach `pflegegrad_seit`) und `gdb_nachpruefung` (`typ:'datum'`, nach `gdb_merkmale`); beide reine Datumsfelder (Bürger-Freitext, **kein Code**), optional, leer = gültig. `VC_SOZIALVERSICHERUNG_MAPPING` ergänzt um `pflegegrad_befristet_bis → care_level_valid_until` und `gdb_nachpruefung → disability_review_due`, beide `sd:true`, **kein `sensibel`**. Import-Spiegelbild zieht automatisch nach (`_sdJwtSozialversicherungFelder` über `_ausMappingZurueck` auf demselben Mapping). Zieltest `tests/sozialversicherung-export.test.js` Soz-6 ergänzt.
+- **Code-Stelle:** Sektor `sozialversicherung` — neue Felder `pflegegrad_befristet_bis` (`typ:'datum'`, nach `pflegegrad_seit`) und `gdb_nachpruefung` (`typ:'datum'`, nach `gdb_merkmale`); beide reine Datumsfelder (Bürger-Freitext, **kein Code**), optional, leer = gültig. `VC_SOZIALVERSICHERUNG_MAPPING` ergänzt um `pflegegrad_befristet_bis → care_level_valid_until` und `gdb_nachpruefung → disability_review_due`, beide `sd:true`, **kein `sensibel`**. Import-Spiegelbild zieht automatisch nach (`_sdJwtSozialversicherungFelder` über `_ausMappingZurueck` auf demselben Mapping). Zieltest `sozialversicherung-export` (intern) Soz-6 ergänzt.
 - **Sprint-Commit:** diese (noch uncommittete) Sammlung.
 - **ADR-Bezug:** dieser ADR (U2-ADR-030), Nachtrag.
 

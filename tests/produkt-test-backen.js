@@ -31,20 +31,21 @@ function _gleicheEingabe(eintrag, wahl, html, inhalte) {
 }
 
 // `entwicklerleiste: false` (31.10.2026): für Bildaufnahmen ohne die Leiste, sonst unverändert.
-function testProduktText(html, { slug = 'privat-de', ohneBereiche = false, entwicklerleiste = true, ...modulOptionen } = {}) {
+// `ohneFormatModule: true` (05.12.2026, U2-ADR-530): das Produkt ohne die Format-Module ab Werk, für Proben des Wegs ohne Modul.
+function testProduktText(html, { slug = 'privat-de', ohneBereiche = false, entwicklerleiste = true, ohneFormatModule = false, ...modulOptionen } = {}) {
   const { PRODUKTE, modulDateienFuer } = require(path.join(REPO, 'tools', 'lib', 'vier-produkte.js'));
   const produkt = PRODUKTE.find((p) => p.slug === slug);
   if (!produkt) throw new Error('Test-Backen: unbekanntes Produkt „' + slug + '"');
   const dateien = modulDateienFuer(produkt, modulOptionen);
   const inhalte = dateien.map((pfad) => fs.readFileSync(pfad, 'utf8'));
-  const wahl = JSON.stringify([slug, !!ohneBereiche, !!entwicklerleiste, dateien.map((pfad) => path.basename(pfad))]);
+  const wahl = JSON.stringify([slug, !!ohneBereiche, !!entwicklerleiste, !!ohneFormatModule, dateien.map((pfad) => path.basename(pfad))]);
   const stelle = _gebacken.findIndex((eintrag) => _gleicheEingabe(eintrag, wahl, html, inhalte));
   if (stelle >= 0) {
     const [eintrag] = _gebacken.splice(stelle, 1);
     _gebacken.push(eintrag);   // wieder der jüngste
     return eintrag.text;
   }
-  const text = _backen(html, { ohneBereiche, entwicklerleiste, dateien, inhalte });
+  const text = _backen(html, { ohneBereiche, entwicklerleiste, ohneFormatModule, dateien, inhalte });
   _backZaehler++;
   _gebacken.push({ wahl, html, inhalte, text });
   if (_gebacken.length > GEBACKEN_HOECHSTENS) _gebacken.shift();
@@ -52,7 +53,7 @@ function testProduktText(html, { slug = 'privat-de', ohneBereiche = false, entwi
 }
 
 /* Der Backschritt selbst, unverändert; `inhalte[i]` ist der gelesene Text von `dateien[i]`. */
-function _backen(html, { ohneBereiche, entwicklerleiste, dateien, inhalte }) {
+function _backen(html, { ohneBereiche, entwicklerleiste, ohneFormatModule, dateien, inhalte }) {
   const { _unsigniertesModulKlassifizieren, produktTextErzeugen, erscheinungsbildSchriftenVorBacken } = require(path.join(REPO, 'tools', 'lib', 'produkt-text-erzeugen.js'));
   const { PRODUKT_DATEISATZ } = require(path.join(REPO, 'tools', 'produkt-konfektionieren.js'));
   let module = dateien.map((pfad, i) => _unsigniertesModulKlassifizieren(JSON.parse(inhalte[i]), path.basename(pfad)));
@@ -61,6 +62,8 @@ function _backen(html, { ohneBereiche, entwicklerleiste, dateien, inhalte }) {
   // dann zu Recht abweisen. Für Vergleichsläufe gegen die Geschichte (tools/design-bildvergleich.js --basis <ref>) bleibt
   // es hier darum weg. Der Auslieferungsweg kennt diese Nachsicht nicht.
   if (!html.includes('/* AB_WERK_ERSCHEINUNGSBILD_PRODUKT:BEGIN */')) module = module.filter((k) => k.region.modulTyp !== 'erscheinungsbild');
+  // Dasselbe für einen Kern vor der Region der Format-Module ab Werk (U2-ADR-530, 05.12.2026), und auf Wunsch einer Probe.
+  if (ohneFormatModule || !html.includes('/* AB_WERK_FORMATMODUL_QUELLEN:BEGIN */')) module = module.filter((k) => !(k.region && k.region.modulTyp === 'format'));
   if (!_vorDepotFn) _vorDepotFn = require(path.join(REPO, 'tests', 'load-issuer.js')).ladeIssuer().V.vorDepotKonfigurationDateiInhalt;
   erscheinungsbildSchriftenVorBacken(html, module);   // v896 — wie konfektionieren, vor produktTextErzeugen
   // U2-ADR-470: wie im Auslieferungs-Bau zuletzt die CSP-Hashes der eingesetzten Blöcke (tools/lib/csp-nach-bau.js).

@@ -64,12 +64,12 @@
       ],
       "importwege": [],
       "bezuege": null,
-      "grund": "Erzeugt VERSION:2.0 mit PRODID und CALSCALE. Geprüft durch einen Fremdleser: ical.js 2.2.1 (MPL-2.0) liest den vom Kern erzeugten Prüftermin-Kalender eines migrierten Altdepots und prüft UID, SUMMARY und DTSTART („[EXP1] ics-vorsorge (kein Einlesekanal): Fremdparser (ical.js) findet das migrierte Dokument“); dazu die Fremdleser-Probe mit Rot-Beweisen in tests/mit-modul/ausgaenge-fremdparser-pruefen.test.js. Ein offizieller Validator wurde nicht gefunden (s. suche); der Online-Validator von icalendar.org ist kein Werkzeug des Herausgebers und lädt Daten hoch, für Nutzerdaten ungeeignet. Als unabhängige Zweitmeinung kommt iCal4j 4.3.0 (BSD-3-Clause, github.com/ical4j/ical4j) in Frage, nicht eingehängt.",
+      "grund": "Erzeugt VERSION:2.0 mit PRODID und CALSCALE. Geprüft durch einen Fremdleser: ical.js 2.2.1 (MPL-2.0) liest den vom Kern erzeugten Prüftermin-Kalender, mit Rot-Beweisen für ein unvollständiges und ein strukturell kaputtes VEVENT. Denselben Kalender aus einem migrierten Altdepot liest ical.js in der internen Suite und prüft UID, SUMMARY und DTSTART. Ein offizieller Validator wurde nicht gefunden (s. suche); der Online-Validator von icalendar.org ist kein Werkzeug des Herausgebers und lädt Daten hoch, für Nutzerdaten ungeeignet. Als unabhängige Zweitmeinung kommt iCal4j 4.3.0 (BSD-3-Clause, github.com/ical4j/ical4j) in Frage, nicht eingehängt.",
       "suche": {
         "quelle": "https://icalendar.org/validator.html",
         "ergebnis": "Gesucht: ein Validator des Herausgebers zu RFC 5545. Der Validator auf icalendar.org wird von einem privaten Entwickler betrieben (Z Content), nicht von IETF oder CalConnect, und bietet keine Offline-Fassung; ein Validator von IETF oder CalConnect wurde nicht gefunden. Suche 16.10.2026."
       },
-      "pruefer": "tests/mit-modul/export-rundlauf-altes-depot-exp1.test.js"
+      "pruefer": "tests/mit-modul/ausgaenge-fremdparser-pruefen.test.js"
     }
   ]
 }

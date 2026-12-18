@@ -31,7 +31,7 @@ test('„Mehr“ (früher „Austausch und Überblick“): ein eingeklappter Pun
   await expect(page.locator('#content')).toContainText('Prüftermine');
 
   await inLeisteKlicken(page, '[data-uebergabe-protokoll]');
-  await expect(page.locator('#content')).toContainText('Herausgegeben');
+  await expect(page.locator('#content')).toContainText('Weitergaben');
 });
 
 test('„Mehr“: jeder Weg steht genau einmal darin, Sub-Depots per Klick erreichbar (Herausgegeben steht oben, Umbau U-3)', async ({ page }) => {

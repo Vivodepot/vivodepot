@@ -20,7 +20,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const FELDER = Object.freeze(['ungeprueft', 'pruefstufe', 'abWerk', 'anbieterIdGeprueft', 'signiert', 'beleg', 'verifiziert', 'herkunft', 'abWerkMitschrift']);
+const FELDER = Object.freeze(['ungeprueft', 'pruefstufe', 'abWerk', 'anbieterIdGeprueft', 'signiert', 'beleg', 'verifiziert', 'herkunft', 'abWerkMitschrift', 'zutatenliste']);
 const F = FELDER.join('|');
 const MUSTER = Object.freeze([
   ['punkt', new RegExp('(?:\\.|\\?\\.)\\s*(' + F + ')\\b')],

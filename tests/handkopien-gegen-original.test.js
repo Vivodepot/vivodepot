@@ -9,7 +9,7 @@
    dass irgendein Wächter das gemerkt hätte.
 
    Geprüft hier: (1) der echte Bestand — jede geführte Handkopie stimmt mit
-   ihrem Original überein, `schreiber` als benannte, nicht stille Ausnahme;
+   ihrem Original überein, die Format-Listen des Studios seit 11.12.2026 ohne Ausnahme;
    (2) Rotmachbarkeit für jede Vergleichsart (liste/wert/objekt/liste-von-
    objekten/werte-aus-objekt) gegen eine Fixture, nie gegen den echten
    Bestand mutiert; (3) eine nicht von git geführte Datei wird nicht
@@ -43,14 +43,19 @@ test('[U2-ADR-262] jede geführte Handkopie stimmt mit ihrem Original überein',
     'jede Zeile hier benennt die abweichende Kopie und WAS fehlt/abweicht');
 });
 
-test('[U2-ADR-262 · Gegenprobe] `schreiber` ist eine benannte, keine stille Ausnahme', () => {
-  const eintrag = REGISTRY.find((e) => e.label === 'FORMAT_MODUL_SCHLUESSEL');
-  assert.ok(eintrag, 'die Registry führt FORMAT_MODUL_SCHLUESSEL');
-  assert.deepEqual(eintrag.ausnahmen, ['schreiber', 'namensraum', 'wurzel', 'hinweis', 'schemaUri', 'pruefung', 'namensraeume', 'standard']);   // U2-ADR-465: drei weitere, Nachtrag 16.10.: `schemaUri`, Nachtrag W6: `pruefung`, Nachtrag 11.11.: `namensraeume`, U2-ADR-146 Nachtrag: `standard`; Grund an der Registry
-  const [befund] = pruefeEintrag(REPO, new Set(require('node:child_process')
-    .execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean)), eintrag);
-  assert.equal(befund.ok, true);
-  assert.match(befund.meldung, /benannte Ausnahme.*schreiber/);
+test('[U2-ADR-262 · Gegenprobe] die Format-Listen des Studios gleichen dem Kern ohne jede Ausnahme', () => {
+  /* Seit 11.12.2026 steht die Format-Modul-Prüfung des Kerns wörtlich im Studio (Region FORMAT-MODUL-PRUEFER,
+     tools/build-format-modul-pruefer.js). Die früheren benannten Ausnahmen (`schreiber` und alles, was nur
+     Ausgabe-Module tragen) fielen damit weg; eine neue würde hier rot. */
+  const tracked = new Set(require('node:child_process')
+    .execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean));
+  for (const label of ['FORMAT_MODUL_SCHLUESSEL', 'FORMAT_ERKENNER_SCHLUESSEL', 'FORMAT_ZUORDNUNG_SCHLUESSEL']) {
+    const eintrag = REGISTRY.find((e) => e.label === label);
+    assert.ok(eintrag, 'die Registry führt ' + label);
+    assert.equal(eintrag.ausnahmen, undefined, label + ' trägt keine Ausnahme');
+    const [befund] = pruefeEintrag(REPO, tracked, eintrag);
+    assert.equal(befund.ok, true, label + ': ' + befund.meldung);
+  }
 });
 
 /* ── 2 · Rotmachbarkeit je Vergleichsart — Fixture, nie der echte Bestand ── */

@@ -84,9 +84,9 @@ if (require.main === module) {
   if (args.includes('--grundlinie-schreiben')) {
     const vorhandene = fs.existsSync(GRUNDLINIE) ? ladeGrundlinie() : [];
     const bekannt = new Map(vorhandene.map((f) => [schluesselFund(f), f]));
-    const ausgabe = funde.map((f) => bekannt.get(schluesselFund(f)) || Object.assign({}, f, {
+    const ausgabe = funde.map((f) => bekannt.get(schluesselFund(f)) || { carrier: f.carrier, id: f.id, ort: f.ort,
       vermerk: 'Entscheidung offen', begruendung: 'automatisch übernommen — noch nicht klassifiziert',
-    }));
+    });
     fs.writeFileSync(GRUNDLINIE, JSON.stringify(ausgabe, null, 2) + '\n');
     console.log('Grundlinie geschrieben:', ausgabe.length, 'Einträge');
   } else if (args.includes('--json')) {

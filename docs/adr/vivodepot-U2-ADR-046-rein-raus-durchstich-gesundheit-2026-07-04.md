@@ -48,5 +48,5 @@ Export- und Import-Maschinerie **existieren bereits** (per-Bereich „Herausgebe
 ## Verifikation
 
 - `tests/rein-raus-durchstich.test.js` (3 Tests): Türen rendern + auf Gesundheit verdrahtet + Labels; Nav-Rang nach Finden/Prüftermine; nur bearbeitbare Modi (im Angehörigen-Modus ausgeblendet).
-- `tests/sektoren-spec.test.js`: Tag-Pins `mobilitaet`/`vorsorge` → `GENERISCH`; **②③-Pin:** Gesundheit-Chooser nur `fhir-ips` mit Kurz-Label „Gesundheitsdaten", `fhir-lab` gezogen. `rein-raus-durchstich.test.js`: Tür-Label jetzt „Daten herausgeben" (①). Suite 1120/0/1, WCAG 33/0, sha256 nachgezogen.
+- `sektoren-spec` (intern): Tag-Pins `mobilitaet`/`vorsorge` → `GENERISCH`; **②③-Pin:** Gesundheit-Chooser nur `fhir-ips` mit Kurz-Label „Gesundheitsdaten", `fhir-lab` gezogen. `rein-raus-durchstich.test.js`: Tür-Label jetzt „Daten herausgeben" (①). Suite 1120/0/1, WCAG 33/0, sha256 nachgezogen.
 - Block-Pin `8d31c678…` unverändert (Edits außerhalb des Krypto-Blocks). Gemeinsam mit U2-ADR-045 committet (geteiltes `vivodepot.html`), kein Push.

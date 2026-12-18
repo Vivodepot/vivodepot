@@ -171,7 +171,8 @@ test('[Studio·Vorlage·Fassung·Kern heute] der Kern dieses Stands lässt eine 
 
 test('[Studio·Vorlage·Fassung·ab Werk] jede ab Werk mitgelieferte Vorlage bleibt ohne beide Felder und hat die alte Gestalt', () => {
   const { V } = ladeGenerator();
-  const inhalte = JSON.parse(lies('docs', 'template-generator', 'basistemplate-inhalte.json'));
+  const inhalte = JSON.parse(fs.readFileSync(require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(REPO,
+    path.join(REPO, 'docs', 'template-generator', 'basistemplate-inhalte.json')), 'utf8')); // zuschnitt-privat: öffentlich das erfundene Gegenstück
   assert.ok(Array.isArray(inhalte) && inhalte.length >= 4, 'Ausbeute: ' + inhalte.length);
   for (const v of inhalte) {
     const signiert = rein(V._basisInhalt(v));   // genau das, was die Signatur dieser Vorlagen deckt

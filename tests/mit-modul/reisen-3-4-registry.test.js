@@ -3,7 +3,7 @@
    Reisen 3+4 — Wächter (Auftrag „Reisen 3 und 4 automatisieren", 03.08.2026)
    ────────────────────────────────────────────────────────────────────────────
    Reise 3 (Anja) belegt zum ersten Mal AN DER ECHTEN UI, was
-   `tests/angehoerigen-blaetter-zuschnitt.test.js` nur am Kern-API zeigt: die
+   `angehoerigen-blaetter-zuschnitt` (intern) nur am Kern-API zeigt: die
    Fünf-Blatt-Allowlist hält — ein Master-Feld (Steuer-ID) erscheint nie in der
    Vertrauensperson-Sicht, ein Allowlist-Feld (Blutgruppe) sehr wohl. Probe 1
    ist darum die wichtigste hier, mit echter Gegenprobe (Kontrollfeld MUSS

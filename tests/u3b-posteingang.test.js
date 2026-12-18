@@ -13,7 +13,7 @@
    [U-3b·D29]        Zeile in „Wartet auf Sie“ mit Zahl, Namen und „Zuordnen“; ohne wartende Datei nichts.
    [U-3b·Übernehmen] eine Unterlage geht mit Bereich in die Mappe und verlässt den Posteingang.
    [U-3b·Sackgasse]  jede andere Datei kann ebenso als Unterlage in die Mappe (POSTEINGANG-SACKGASSE, 23.11.2026); Rot-Beweis.
-   [U-3b·Wörter]     „Als Dokument ablegen“, „Übernehmen“ nur bei lesbarem Inhalt, „Eingelesene Dateien“ (Produktentscheidung 23.11.2026); Rot-Beweis.
+   [U-3b·Wörter]     „Als Dokument ablegen“, „Übernehmen“ nur bei lesbarem Inhalt, „Importierte Dateien“ (Produktentscheidung 23.11.2026, Wort seit 13.12.2026); Rot-Beweis.
    [U-3b·Rückmeldung] nach „Ablegen“ springt die App in die Mappe wie beim PDF (POSTEINGANG-ABLEGEN-RUECKMELDUNG, 23.11.2026); Rot-Beweis.
    [U-3b·Ausgaben]   zurückgehalten, beim Umzug dabei, nie beim Empfänger.
    [U-3b·Migration]  Stufe 103 legt das leere Register an und ändert keinen Wert.
@@ -84,7 +84,7 @@ test('[U-3b·D72] Erkannt mit Marke und Knöpfen', async () => {
   await V.einlesenDateienAnnehmen([pdfDatei('impfnachweis.pdf'), fhirDatei('befund.json')]);
   const h = V._einlesenPosteingangHTML();
   assert.ok(h.includes('data-einlesen-posteingang="1"'));
-  assert.ok(h.includes('<h2>' + S.einlesenErkanntTitel + '</h2>'), 'Überschrift „Eingelesene Dateien“ (bis 23.11.2026 „Erkannt“)');
+  assert.ok(h.includes('<h2>' + S.einlesenErkanntTitel + '</h2>'), 'Überschrift „Importierte Dateien“ (bis 23.11.2026 „Erkannt“)');
   assert.ok(h.includes('data-posteingang-marke="1">' + S.einlesenZuzuordnen.replace('{anzahl}', '2') + '<'), 'Marke „2 zuzuordnen“');
   assert.ok(h.includes('>' + S.posteingangAlsUnterlage + '<'), 'PDF: „Als Dokument ablegen“');
   assert.ok(h.includes('>' + S.posteingangUebernehmen + '<'), 'Datei mit lesbarem Inhalt: „Übernehmen“');
@@ -202,7 +202,7 @@ test('[U-3b·Rückmeldung · Rot-Beweis] mit dem Rückweg von vorher springt die
 });
 
 /* POSTEINGANG-WOERTER (Produktentscheidung 23.11.2026, Abweichung vom Dummy D72): Datei in einen Bereich legen heißt überall „Als Dokument
-   ablegen“; „Übernehmen“ heißt Angaben in Felder und steht nur, wo der Kern den Inhalt liest; die Überschrift heißt „Eingelesene Dateien“. */
+   ablegen“; „Übernehmen“ heißt Angaben in Felder und steht nur, wo der Kern den Inhalt liest; die Überschrift heißt „Importierte Dateien“. */
 const knoepfe = (h) => Array.from(h.matchAll(/data-posteingang-(unterlage|uebernehmen)="[^"]*">([^<]*)</g)).map((m) => m[2]);
 
 test('[U-3b·Wörter] ein Wort je Sache, de und en', async () => {
@@ -211,7 +211,7 @@ test('[U-3b·Wörter] ein Wort je Sache, de und en', async () => {
   assert.equal(S.posteingangAlsUnterlage, 'Als Dokument ablegen');
   assert.equal(S.posteingangAlsUnterlage, S.importPdfAblegenKnopf, 'dasselbe Wort wie beim PDF');
   assert.equal(S.importXpsAlsUnterlage, S.importPdfAblegenKnopf, 'dasselbe Wort bei der Urkunde einer anderen Person');
-  assert.equal(S.einlesenErkanntTitel, 'Eingelesene Dateien');
+  assert.equal(S.einlesenErkanntTitel, 'Importierte Dateien');
   // Die Meldungen nach dem Einlesen nennen die Überschrift, unter der die Dateien warten (Rot-Beweis: der alte Wortlaut „Erkannt“)
   for (const k of ['posteingangAufgenommen', 'posteingangNichtErkannt']) {
     assert.ok(S[k].includes('„' + S.einlesenErkanntTitel + '“'), k + ' nennt die Überschrift');

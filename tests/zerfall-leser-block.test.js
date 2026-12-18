@@ -165,7 +165,10 @@ test('[Zerfall-Block·Paar·Rot-Beweis] mit dem alten Vergleich nimmt die Lese-A
   const adresse = Object.keys(u.umschlagTabelle[0].umschlaege)[0];
   delete u.umschlagTabelle[0].umschlaege[adresse];
   delete u.einheiten[adresse];
-  await mitLeseApp(original.replace(anker, '  const verzeichnis = null;'), async (R) => {
+  // Seit K-02 (14.12.2026) fängt auch der Abdruck `inhaltHash` ein fehlendes Paar; der Rot-Beweis nimmt darum beide Prüfungen heraus.
+  const manifest = '    if (!Array.isArray(geheim.adressen) || (await _zerfallInhaltHash(geheim.adressen, umschlag.einheiten, eintrag.umschlaege)) !== geheim.inhaltHash) {';
+  assert.equal(original.split(manifest).length - 1, 1, 'Vorbedingung: die Fassungsprüfung steht genau einmal');
+  await mitLeseApp(original.replace(anker, '  const verzeichnis = null;').replace(manifest, '    if (false) {'), async (R) => {
     assert.notEqual(await R.datei(u, PW), 'struktur', 'genau die Lücke: das Paar fehlt still');
   });
 });

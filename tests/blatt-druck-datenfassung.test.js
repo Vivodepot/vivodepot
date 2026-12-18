@@ -1,8 +1,9 @@
 'use strict';
 /* Befund FREIGABE-PERSON-STUMM, Blatt-Weg, Datenfassung: Am Situations-PDF hängt der Anlass-Datensatz (Hülle des Anlasses) als
-   Datenfassung. Gibt die Person eine geschützte Zeile am Blatt mit „auch im Druck“ frei, steht sie im PDF-Text — und muss dann
-   auch in der Datenfassung stehen: PDF-Text und Datenfassung tragen dasselbe. Ohne Freigabe fehlt sie in beiden und wird in der
-   Datenfassung als zurückgehalten gezählt. Gemessen an einem echten Blatt (`geburt`, geschütztes eigenes Feld `geburt_klinik`). */
+   Datenfassung. Geht eine geschützte Zeile nach der Regel der Herausgabe mit (Entscheidung 17.11.2026: beim Arzttermin die
+   Zweckfelder), steht sie im PDF-Text — und muss dann auch in der Datenfassung stehen: PDF-Text und Datenfassung tragen dasselbe.
+   Sonst fehlt sie in beiden und wird in der Datenfassung als zurückgehalten gezählt. Gemessen an echten Blättern (`geburt` mit
+   dem geschützten eigenen Feld `geburt_klinik`; `arzt` mit dem Zweckfeld Medikation). Einen Schalter je Zeile gibt es nicht. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -13,7 +14,7 @@ const ADR = 'sit:geburt.geburt_klinik';
 const WERT = 'Klinik am Nordpark';
 
 async function offen() {
-  const k = ladeKern({ zusatzBindungen: ['blattDruckFreigabeSetzen', 'situationPdfDatensatz'] });
+  const k = ladeKern({ zusatzBindungen: ['situationPdfDatensatz'] });
   await k.V.depotAnlegen(PW);
   k.V.akteurSelbstErklaeren('B');
   k.V.situationFeldSetzen(SIT, 'geburt_klinik', WERT);
@@ -37,23 +38,34 @@ test('[Datenfassung·Aus] ohne Freigabe fehlt die Angabe in PDF-Text und Datenfa
   assert.ok(ds.zurueckgehalten.sensibel >= 1, 'gezählt, nicht verschwiegen');
 });
 
-test('[Datenfassung·An] mit „auch im Druck“ steht die Angabe im PDF-Text UND in der Datenfassung', async () => {
-  const k = await offen();
-  const vorher = datenfassung(k).zurueckgehalten.sensibel;
-  k.Z.blattDruckFreigabeSetzen(SIT, ADR, true);
-  assert.ok(pdfText(k).includes(WERT), 'PDF-Text');
-  const ds = datenfassung(k);
-  assert.ok(JSON.stringify(ds.felder).includes(WERT), 'Datenfassung');
-  assert.equal(ds.zurueckgehalten.sensibel, vorher - 1, 'nicht mehr als zurückgehalten gezählt');
-  k.Z.blattDruckFreigabeSetzen(SIT, ADR, false);
-  assert.ok(!pdfText(k).includes(WERT) && !JSON.stringify(datenfassung(k).felder).includes(WERT), 'zurückgenommen: aus beiden wieder draußen');
+const ARZT = 'arzt';
+const DIAGNOSE = 'Probe-Mittel 5 mg morgens';   // Medikation: Zweckfeld des Arzttermins in jeder Fassung
+async function arztOffen() {
+  const k = ladeKern({ zusatzBindungen: ['situationPdfDatensatz'] });
+  await k.V.depotAnlegen(PW);
+  k.V.akteurSelbstErklaeren('B');
+  k.V.sektorFeldSetzen('health', 'medicationOngoing', [{ text: DIAGNOSE, code: '' }]);
+  k.Z = k.V.__zusatz || {};
+  return k;
+}
+
+test('[Datenfassung·Arzttermin] das Zweckfeld steht ohne Schalter im PDF-Text UND in der Datenfassung', async () => {
+  const k = await arztOffen();
+  assert.ok(JSON.stringify(k.V.situationModell(ARZT)).includes(DIAGNOSE), 'PDF-Text');
+  assert.ok(JSON.stringify(k.Z.situationPdfDatensatz(ARZT).felder).includes(DIAGNOSE), 'Datenfassung');
 });
 
-/* Liste mit geschütztem Unterfeld (Hinweis der Gegenlesung): die Person hat die Kontenliste selbst geschützt und am Blatt mit
-   „auch im Druck“ freigegeben. Das Unterfeld IBAN ist von sich aus geschützt und nicht selbst freigegeben: es bleibt in PDF-Text
-   UND Datenfassung draußen; die übrigen Unterfelder der Zeile gehen in beiden mit. Gemessen am echten Blatt `einfach-so`. */
-test('[Datenfassung·Liste] freigegebene Liste: das geschützte Unterfeld bleibt in PDF-Text und Datenfassung gleich draußen', async () => {
-  const k = ladeKern({ zusatzBindungen: ['blattDruckFreigabeSetzen', 'situationPdfDatensatz'] });
+test('[Datenfassung·Person schützt] was die Person selbst schützt, bleibt auch beim Arzttermin in PDF-Text und Datenfassung draußen', async () => {
+  const k = await arztOffen();
+  k.V.sensibelFeldSetzen('health', 'medicationOngoing', true);
+  assert.ok(!JSON.stringify(k.V.situationModell(ARZT)).includes(DIAGNOSE), 'nicht im PDF-Text');
+  assert.ok(!JSON.stringify(k.Z.situationPdfDatensatz(ARZT).felder).includes(DIAGNOSE), 'nicht in der Datenfassung');
+});
+
+/* Liste mit geschütztem Unterfeld (Hinweis der Gegenlesung): die Person hat die Kontenliste selbst geschützt. Sie bleibt in PDF-Text
+   UND Datenfassung draußen, mit ihr das Unterfeld IBAN. Gemessen am echten Blatt `einfach-so`. */
+test('[Datenfassung·Liste] selbst geschützte Liste: sie bleibt mit dem Unterfeld in PDF-Text und Datenfassung gleich draußen', async () => {
+  const k = ladeKern({ zusatzBindungen: ['situationPdfDatensatz'] });
   await k.V.depotAnlegen(PW);
   k.V.akteurSelbstErklaeren('B');
   const Z = k.V.__zusatz;
@@ -61,12 +73,8 @@ test('[Datenfassung·Liste] freigegebene Liste: das geschützte Unterfeld bleibt
   k.V.sensibelFeldSetzen('finance', 'accounts', true);
   const text = () => JSON.stringify(k.V.situationModell('einfach-so'));
   const daten = () => JSON.stringify(Z.situationPdfDatensatz('einfach-so').felder);
-  assert.ok(!text().includes('Hausbank Nord') && !daten().includes('Hausbank Nord'), 'aus: die geschützte Liste fehlt in beiden');
-  Z.blattDruckFreigabeSetzen('einfach-so', 'finance.accounts', true);
-  assert.ok(text().includes('Hausbank Nord'), 'an: die Liste steht im PDF-Text');
-  assert.ok(daten().includes('Hausbank Nord'), 'an: die Liste steht in der Datenfassung');
-  assert.ok(!text().includes('DE02120300000000202051'), 'IBAN nicht im PDF-Text');
-  assert.ok(!daten().includes('DE02120300000000202051'), 'IBAN nicht in der Datenfassung');
+  assert.ok(!text().includes('Hausbank Nord') && !daten().includes('Hausbank Nord'), 'die geschützte Liste fehlt in beiden');
+  assert.ok(!text().includes('DE02120300000000202051') && !daten().includes('DE02120300000000202051'), 'IBAN in keinem');
 });
 
 /* Eine Kern-Kopie mit genau einer Änderung, als volles Produkt geladen; das Wegwerf-Verzeichnis wird geräumt. */
@@ -82,15 +90,14 @@ async function mitKernKopie(stelle, ersatz, opts, fn) {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
-test('[Datenfassung·Rot-Beweis] liest die Datenfassung die Freigabe am Blatt nicht, fehlt die freigegebene Angabe dort', async () => {
+test('[Datenfassung·Rot-Beweis] liest die Datenfassung die Regel des Blatts nicht, fehlt das Zweckfeld dort', async () => {
   await mitKernKopie('anlassDatensatz(sitId, { sensibel: false, freigegeben: blattDruckFreiAdressen(sitId) })',
     'anlassDatensatz(sitId, { sensibel: false, freigegeben: new Set() })',
-    { zusatzBindungen: ['blattDruckFreigabeSetzen', 'situationPdfDatensatz'] }, async (k) => {
+    { zusatzBindungen: ['situationPdfDatensatz'] }, async (k) => {
       await k.V.depotAnlegen(PW);
       k.V.akteurSelbstErklaeren('B');
-      k.V.situationFeldSetzen(SIT, 'geburt_klinik', WERT);
-      k.V.__zusatz.blattDruckFreigabeSetzen(SIT, ADR, true);
-      assert.ok(JSON.stringify(k.V.situationModell(SIT)).includes(WERT), 'Vorbedingung: im PDF-Text');
-      assert.ok(!JSON.stringify(k.V.__zusatz.situationPdfDatensatz(SIT).felder).includes(WERT), 'die Probe [Datenfassung·An] fiele');
+      k.V.sektorFeldSetzen('health', 'medicationOngoing', [{ text: DIAGNOSE, code: '' }]);
+      assert.ok(JSON.stringify(k.V.situationModell(ARZT)).includes(DIAGNOSE), 'Vorbedingung: im PDF-Text');
+      assert.ok(!JSON.stringify(k.V.__zusatz.situationPdfDatensatz(ARZT).felder).includes(DIAGNOSE), 'die Probe [Datenfassung·Arzttermin] fiele');
     });
 });

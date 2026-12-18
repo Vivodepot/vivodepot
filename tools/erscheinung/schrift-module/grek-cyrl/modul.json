@@ -1,0 +1,64 @@
+{
+ "zweck": "Schrift-Modul Griechisch und Kyrillisch (F10, Weg B vom 11.11.2026): eine eigene PDF-Schriftfamilie, die Latein, Griechisch und Kyrillisch zusammen trägt. Die Ab-Werk-Inter bleibt lateinisch (Entscheid 23.09.2026); dieses Modul kommt dazu und ist im Kern die Stufe 1 der Rückfallkette (_PDF_STUFEN). Die Liste `schriften` hat die Form von tools/erscheinung/schriften.json und wird mit tools/erscheinungsbild-modul.js (schriftenBauen) gelesen. Erzeugt und geprüft mit tools/schrift-modul-erzeugen.js.",
+ "id": "grek-cyrl",
+ "schriftsysteme": [
+  "Latn",
+  "Grek",
+  "Cyrl"
+ ],
+ "schnitt": {
+  "quelle": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+  "quelleSha256": "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e",
+  "quelleBytes": 33707794,
+  "lizenz": "OFL-1.1",
+  "lateinAusKern": "pdfPflicht",
+  "bereiche": [
+   [
+    880,
+    1023
+   ],
+   [
+    7936,
+    8191
+   ],
+   [
+    1024,
+    1327
+   ]
+  ]
+ },
+ "schriften": [
+  {
+   "datei": "InterGrekCyrl-Regular.ttf",
+   "familie": "Inter Grek Cyrl",
+   "gewicht": 400,
+   "stil": "normal",
+   "pdf": true,
+   "lizenz": "OFL-1.1",
+   "quelle": "https://github.com/rsms/inter"
+  },
+  {
+   "datei": "InterGrekCyrl-Bold.ttf",
+   "familie": "Inter Grek Cyrl",
+   "gewicht": 700,
+   "stil": "normal",
+   "pdf": true,
+   "lizenz": "OFL-1.1",
+   "quelle": "https://github.com/rsms/inter"
+  },
+  {
+   "datei": "InterGrekCyrl-Italic.ttf",
+   "familie": "Inter Grek Cyrl",
+   "gewicht": 400,
+   "stil": "italic",
+   "pdf": true,
+   "lizenz": "OFL-1.1",
+   "quelle": "https://github.com/rsms/inter"
+  }
+ ],
+ "pruefsummen": {
+  "InterGrekCyrl-Regular.ttf": "5aaf6ca92d06efd548e2f047000867e92ed3b231460a776aea20e6b2cadd46c3",
+  "InterGrekCyrl-Bold.ttf": "897d7bd49a0e083178334c672d89037cc88b1a27d80aa3bd67ffddaa8e2253d2",
+  "InterGrekCyrl-Italic.ttf": "8e4032457ef9b9b4768b896b414002c5efceca5d1468cc037c4cc9e96278c143"
+ }
+}

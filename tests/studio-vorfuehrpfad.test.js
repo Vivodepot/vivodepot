@@ -13,13 +13,14 @@ const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-
        Kachel und besteht die Vorprüfung ohne Liste ohne Zeilen.
    (5) Erscheinungsbild ohne Signatur: ein Hinweis mit der Folge statt einer roten Fehlermeldung; die Regel (nur signiert)
        bleibt unberührt.
-   Jede Prüfung mit Rot-Beweis an einer veränderten Fassung (ladeGenerator({ html })).
+   Jede Prüfung mit Rot-Beweis an einer veränderten Fassung (ladeGenerator({ ...FX, html })).
    ═════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeGenerator } = require('./load-generator.js');
+const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Studio-Module, über den Modulweg der Anwendung
 
 const OHNE_TABELLE = (h) => h.replace(/\/\* STUDIO-TEXTSATZ:BEGIN[\s\S]*?\/\* STUDIO-TEXTSATZ:END \*\//, '');   // die eingebettete Texttabelle trägt jeden Text ein zweites Mal; die Proben lesen nur die Stellen im Markup und Code
 const HTML = OHNE_TABELLE(studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8')));
@@ -32,7 +33,7 @@ const ersetzt = (alt, neu) => { assert.ok(HTML.includes(alt), 'Vorbedingung: die
 /* Das Feld zeigt ANF_AS.vorgang (anfrageAssistentZeigen); wer hineintippt, hängt an das an, was dort steht. */
 function tippeZeichen(V, text) { V.ANF_AS.vorgang = V.ANF_AS.vorgang + text; }
 test('[Vorführpfad · Zeichen] der Vorschlag ist Platzhalter: Getipptes ersetzt ihn, ein leeres Feld nimmt ihn', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   V.anfrageAssistentNeu();
   assert.equal(V.ANF_AS.vorgang, '', 'das Feld ist leer');
   assert.match(V.ANF_AS.vorgangVorschlag, /^Anfrage-\d{4}-\d{2}-\d{2}$/);
@@ -42,7 +43,7 @@ test('[Vorführpfad · Zeichen] der Vorschlag ist Platzhalter: Getipptes ersetzt
   assert.equal(V.anfrageAssistentState().anfrage.vorgang, 'MA-117');
 });
 test('[Vorführpfad · Zeichen · Rot-Beweis] mit dem Vorschlag als Text hängt Getipptes an', () => {
-  const { V } = ladeGenerator({ html: ersetztEcht("vorgang: '', vorgangVorschlag: 'Anfrage-' + _aaHeute(),", "vorgang: 'Anfrage-' + _aaHeute(), vorgangVorschlag: '',") });
+  const { V } = ladeGenerator({ ...FX, html: ersetztEcht("vorgang: '', vorgangVorschlag: 'Anfrage-' + _aaHeute(),", "vorgang: 'Anfrage-' + _aaHeute(), vorgangVorschlag: '',") });
   V.anfrageAssistentNeu();
   tippeZeichen(V, 'MA-117');
   assert.match(V.anfrageAssistentState().anfrage.vorgang, /^Anfrage-\d{4}-\d{2}-\d{2}MA-117$/);
@@ -59,7 +60,7 @@ function listeSteuerKoerper(html) {
   return a < 0 ? '' : html.slice(a, html.indexOf('\n}\n', a));
 }
 test('[Vorführpfad · Liste] eine Liste mit Unterfeldern bekommt unter „Vorschau“ einen Knopf mit Wirkung, ohne Unterfelder einen Satz', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   assert.deepEqual(nativ(V.listeUnterfelder(LISTE)).map((u) => u.feldname), ['Vorname', 'Geburtsdatum']);
   assert.deepEqual(nativ(V.listeUnterfelder({ feldtyp: 'liste' })), []);
   assert.match(listenZweig(HTML), /t === 'liste'\) listeSteuer\(box, f\)/, 'der Listenzweig geht über listeSteuer');
@@ -86,7 +87,7 @@ function templatesMit(V, zeigen) {
   return JSON.stringify(V.baueSubmission(state).templates);
 }
 test('[Vorführpfad · Kennungen] ab Werk eingeklappt, über den Schalter erreichbar; die Einreichung ist mit und ohne Schalter byte-gleich', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   assert.equal(V.paletteKennungenAbWerk(), false, 'ab Werk eingeklappt');
   assert.equal(V.paletteKennungKlein('identity.givenName'), null, 'eingeklappt: keine Zeile mit der Kennung');
   V.paletteKennungenSetzen(true);
@@ -99,10 +100,10 @@ test('[Vorführpfad · Kennungen] ab Werk eingeklappt, über den Schalter erreic
   assert.doesNotMatch(aus, /identity\.|_kennung/, 'die Vorlage trägt keine Kennung, wie bisher');
 });
 test('[Vorführpfad · Kennungen · Rot-Beweis] eine ab Werk sichtbare Kennung fällt auf, und eine Vorlage, die vom Schalter abhängt, ist nicht byte-gleich', () => {
-  const sichtbar = ladeGenerator({ html: ersetztEcht('let paletteKennungenZeigen = false;', 'let paletteKennungenZeigen = true;') }).V;
+  const sichtbar = ladeGenerator({ ...FX, html: ersetztEcht('let paletteKennungenZeigen = false;', 'let paletteKennungenZeigen = true;') }).V;
   assert.notEqual(sichtbar.paletteKennungKlein('identity.givenName'), null);
   const alt = '  return { feldname: katalogLabel(k), bereich:';
-  const abhaengig = ladeGenerator({ html: ersetztEcht(alt, "  return { hilfetext: paletteKennungenZeigen ? k.kennung : '', feldname: katalogLabel(k), bereich:") }).V;
+  const abhaengig = ladeGenerator({ ...FX, html: ersetztEcht(alt, "  return { hilfetext: paletteKennungenZeigen ? k.kennung : '', feldname: katalogLabel(k), bereich:") }).V;
   assert.notEqual(templatesMit(abhaengig, false), templatesMit(abhaengig, true));
 });
 
@@ -111,24 +112,28 @@ const GESUNDHEIT = /Gesundheit|Pflege|Patient|Anamnese|Arzt|Ärzt|Klinik|Kranken
 function istGesundheit(V, b) {
   return b.felder.some((f) => V.normBereich(f.bereich) === 'health') || GESUNDHEIT.test(b.titel + ' ' + (b.beschreibung || ''));
 }
-function beispielBefunde(V, html) {
+/* Die Kacheln baut das Studio aus dem Beispielmodul (beispielKachelnBauen): jedes Beispiel braucht seinen Ort (Wahl oder „Weitere Wege“)
+   und einen Kacheltitel; eine Kachel ohne Beispiel kann es nicht mehr geben. */
+function beispielBefunde(V) {
   const ids = Object.keys(V.BEISPIEL_TEMPLATES);
   const raus = [];
   const gesund = ids.filter((id) => istGesundheit(V, V.BEISPIEL_TEMPLATES[id]));
   if (gesund.length > Math.floor(ids.length / 3)) raus.push('Gesundheit ' + gesund.length + ' von ' + ids.length);
-  for (const id of ids) if (!html.includes('id="bsp-' + id + '"')) raus.push('ohne Kachel: ' + id);
-  for (const m of html.matchAll(/id="bsp-([a-z]+)"/g)) if (!ids.includes(m[1])) raus.push('Kachel ohne Beispiel: ' + m[1]);
+  for (const id of ids) {
+    const b = V.BEISPIEL_TEMPLATES[id];
+    if (['start', 'weitere'].indexOf(b.ort) < 0 || !String(b.kachelTitel || '').trim()) raus.push('ohne Kachel: ' + id);
+  }
   return raus;
 }
 test('[Vorführpfad · Beispiele] Gesundheit höchstens ein Drittel aller Beispiele (abgerundet); jedes Beispiel hat seine Kachel; Verein, Kommune, Bibliothek, Arbeitgeber sind da', () => {
-  const { V } = ladeGenerator();
-  assert.deepEqual(beispielBefunde(V, HTML), []);
+  const { V } = ladeGenerator(FX);
+  assert.deepEqual(beispielBefunde(V), []);
   for (const id of ['verein', 'kommune', 'bibliothek', 'arbeitgeber']) assert.ok(V.BEISPIEL_TEMPLATES[id], id);
   // Positivkontrolle: die Zählung erkennt Gesundheit überhaupt.
   assert.ok(Object.keys(V.BEISPIEL_TEMPLATES).filter((id) => istGesundheit(V, V.BEISPIEL_TEMPLATES[id])).length >= 1);
 });
 test('[Vorführpfad · Beispiele] jedes Beispiel besteht die Vorprüfung, und keine Liste steht ohne Unterfelder da', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   for (const [id, b] of Object.entries(V.BEISPIEL_TEMPLATES)) {
     const felder = nativ(V.felderAngleichungen(b.felder.map((f) => Object.assign({}, f, { bereich: V.normBereich(f.bereich) }))).felder);
     const state = { felder, anbieter: V.baueAnbieter({ anbieterName: 'Beispielstelle', strasse: 'Am Markt 2', plz: '99999', ort: 'Beispielstadt', land: 'Deutschland',
@@ -139,14 +144,17 @@ test('[Vorführpfad · Beispiele] jedes Beispiel besteht die Vorprüfung, und ke
     assert.deepEqual(nativ(V.validiereSubmission(V.baueSubmission(state))), [], id + ': Einreich-Schema');
   }
 });
-test('[Vorführpfad · Beispiele · Rot-Beweis] ohne die vier neuen Beispiele ist Gesundheit mehr als ein Drittel, und eine Kachel ohne Beispiel fällt auf', () => {
-  const a = ECHT.indexOf('  verein: {\n'), e = ECHT.indexOf('  pflegeheim: {\n');
-  assert.ok(a > 0 && e > a, 'Vorbedingung: die neuen Beispiele stehen vor pflegeheim');
-  const ohne = ECHT.slice(0, a) + ECHT.slice(e);
-  const { V } = ladeGenerator({ html: ohne });
-  const b = beispielBefunde(V, ohne);
+test('[Vorführpfad · Beispiele · Rot-Beweis] ohne die vier neuen Beispiele ist Gesundheit mehr als ein Drittel, und ein Beispiel ohne Ort fällt auf', () => {
+  const F = require('../tools/lib/studio-fertigen.js');
+  const module = require('./helfer/studio-fixture-module.js').fixtureModule();
+  const de = module.beispiele.de; assert.ok(de, 'Vorbedingung: das deutsche Beispielmodul ist da');
+  const vorlagen = Object.assign({}, de.vorlagen);
+  for (const id of ['verein', 'kommune', 'bibliothek', 'arbeitgeber']) delete vorlagen[id];
+  vorlagen.notariat = Object.assign({}, vorlagen.notariat, { ort: undefined });
+  const html = F.studioFertigen(ECHT, { module: Object.assign({}, module, { beispiele: { de: Object.assign({}, de, { vorlagen }) } }) });
+  const b = beispielBefunde(ladeGenerator({ ...FX, html }).V);
   assert.ok(b.some((x) => /^Gesundheit 2 von 3$/.test(x)), b.join(' | '));
-  assert.ok(b.some((x) => x === 'Kachel ohne Beispiel: verein'), b.join(' | '));
+  assert.ok(b.some((x) => x === 'ohne Kachel: notariat'), b.join(' | '));
 });
 
 /* ── (5) Modul-Knopf ohne Schlüssel: Hinweis mit dem Weg, keine rote Fehlermeldung ────────────────────────────────────────
@@ -158,7 +166,7 @@ function ausgangKoerper(html) {
 }
 const OHNE_SCHLUESSEL = "    ergBox.className = 'meldung warn';\n    ergBox.appendChild(el('strong', { text: modulOhneSchluesselSatz(state) }));";
 test('[Vorführpfad · Modul ohne Schlüssel] ein Hinweis und der Knopf zu Angaben und Schlüssel, keine rote Fehlermeldung', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   V.spracheFuerProbeSetzen('de');
   assert.equal(V.modulOhneSchluesselSatz({}), 'Bitte füllen Sie zuerst die Angaben zur Einrichtung aus.');
   assert.equal(V.modulOhneSchluesselSatz({ anbieter: {} }), 'Kein Schlüssel im Speicher: laden Sie die Schlüsseldatei.');
@@ -194,14 +202,14 @@ function listeBearbeiten(V, document) {
   return nativ(V.STATE.felder[0]);
 }
 test('[Vorführpfad · Editor] ein umbenanntes Listenfeld behält seine Unterfelder', () => {
-  const { V, document } = ladeGenerator();
+  const { V, document } = ladeGenerator(FX);
   const f = listeBearbeiten(V, document);
   assert.equal(f.feldname, 'Weitere Personen im Ausweis');
   assert.deepEqual((f.unterFelder || []).map((u) => u.feldname), ['Vorname', 'Nachname', 'Geburtsdatum']);
 });
 test('[Vorführpfad · Editor · Rot-Beweis] ohne die Übernahme der Unterfelder verliert die Liste sie beim Umbenennen', () => {
   const zeile = "  if (roh.feldtyp === 'liste' && vorher && Array.isArray(vorher.unterFelder)) roh.unterFelder = vorher.unterFelder.map((u) => Object.assign({}, u));\n";
-  const { V, document } = ladeGenerator({ html: ersetztEcht(zeile, '') });
+  const { V, document } = ladeGenerator({ ...FX, html: ersetztEcht(zeile, '') });
   const f = listeBearbeiten(V, document);
   assert.equal((f.unterFelder || []).length, 0);
 });
@@ -240,7 +248,7 @@ function vierPerPlus(V) {
   return V.STATE.felder.map((f) => f.bereich + ':' + f.feldname);
 }
 test('[Vorführpfad · Feldordnung] ein Feld per + steht dort, wo es abgelegt wird: am Ende, in der Folge des Antippens (12.11.2026, ersetzt die Katalog-Ordnung beim Antippen)', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   V.spracheFuerProbeSetzen('de');
   const reihe = vierPerPlus(V);
   const erwartet = [KAT(V, 'identity.birthDate'), ERSTES_FINANZFELD(V), KAT(V, 'identity.givenName'), KAT(V, 'identity.familyName')].map((i) => V.FELDKATALOG[i].label);
@@ -248,7 +256,7 @@ test('[Vorführpfad · Feldordnung] ein Feld per + steht dort, wo es abgelegt wi
 });
 test('[Vorführpfad · Feldordnung · Rot-Beweis] mit dem früheren Einordnen nach Katalog rückt das Finanzfeld ans Ende (Marke Rot-Beweis)', () => {
   const zeile = '  if (pos == null) pos = STATE.felder.length;\n';
-  const { V } = ladeGenerator({ html: ersetztEcht(zeile, '  if (pos == null && basis && basis._kennung) pos = einordnungsIndex(STATE.felder, basis);\n' + zeile) });
+  const { V } = ladeGenerator({ ...FX, html: ersetztEcht(zeile, '  if (pos == null && basis && basis._kennung) pos = einordnungsIndex(STATE.felder, basis);\n' + zeile) });
   V.spracheFuerProbeSetzen('de');
   assert.equal(vierPerPlus(V)[3].split(':')[0], 'finance');
   assert.notEqual(vierPerPlus(V)[1].split(':')[0], 'finance');
@@ -259,7 +267,7 @@ function gemischt(V) {
     f(KAT(V, 'identity.birthDate')), f(KAT(V, 'identity.givenName'))];
 }
 test('[Vorführpfad · Feldordnung] „Nach Themen ordnen“: Bereiche in fester Folge, Katalog-Reihenfolge darin; die Einreichung ist gültig und trägt die Folge', () => {
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(FX);
   V.spracheFuerProbeSetzen('de');
   const sortiert = nativ(V.felderNachBereichen(gemischt(V)));
   assert.deepEqual(sortiert.map((x) => x.bereich), ['identity', 'identity', 'identity', 'finance']);
@@ -279,13 +287,13 @@ test('[Vorführpfad · Feldordnung] „Nach Themen ordnen“: Bereiche in fester
 test('[Vorführpfad · Feldordnung · Rot-Beweis] ein Ordnen, das nichts ordnet, fällt auf', () => {
   const alt = ersetztEcht("  return felder.map((f, i) => ({ f, i, r: feldRang(f) })).sort((x, y) => feldRangVergleich(x.r, y.r) || x.i - y.i).map((x) => x.f);",
     '  return felder.slice();');
-  const { V } = ladeGenerator({ html: alt });
+  const { V } = ladeGenerator({ ...FX, html: alt });
   assert.equal(nativ(V.felderNachBereichen(gemischt(V)))[0].bereich, 'finance');
 });
 
 /* ── (8) Kein Doppel aus dem Register (15.10.2026) ─────────────────────────────────────────────────────────────── */
 test('[Vorführpfad · Feldordnung] ein Registerfeld, das schon da ist, wird nicht noch einmal angelegt; das Studio sagt es', () => {
-  const { V, document } = ladeGenerator();
+  const { V, document } = ladeGenerator(FX);
   V.spracheFuerProbeSetzen('de');
   V.STATE.felder = [];
   const vor = KAT(V, 'identity.givenName');
@@ -299,7 +307,7 @@ test('[Vorführpfad · Feldordnung] ein Registerfeld, das schon da ist, wird nic
   assert.match(document.getElementById('tpl-csv-status').textContent, /is already in the template/);
 });
 test('[Vorführpfad · Feldordnung · Rot-Beweis] ohne die Prüfung entsteht ein zweiter „Vorname“', () => {
-  const { V } = ladeGenerator({ html: ersetztEcht('  const da = vorhandenesRegisterfeld(basis);\n', '  const da = -1;\n') });
+  const { V } = ladeGenerator({ ...FX, html: ersetztEcht('  const da = vorhandenesRegisterfeld(basis);\n', '  const da = -1;\n') });
   V.STATE.felder = [];
   const vor = KAT(V, 'identity.givenName');
   V.feldEinfuegen(V.feldAusKatalog(vor), null); V.feldEinfuegen(V.feldAusKatalog(vor), null);

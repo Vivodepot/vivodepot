@@ -1,0 +1,186 @@
+{
+  "modulTyp": "logikModul",
+  "id": "pro-geschaeftsfuehrerin-notfallmappe",
+  "titel": "Testtext 1",
+  "sektor": "pro-vertretung-vollmachten",
+  "moduleVersion": 1,
+  "herkunft": "vivodepot",
+  "datenSchema": {
+    "Testtext 2": {
+      "typ": "feld",
+      "sektor": "pro-vertretung-vollmachten",
+      "feld": "Testtext 3"
+    },
+    "Testtext 4": {
+      "typ": "listenfeldAlle",
+      "sektor": "pro-vertretung-vollmachten",
+      "feld": "Testtext 5",
+      "unterfeld": "Testtext 6"
+    },
+    "Testtext 7": {
+      "typ": "feld",
+      "sektor": "pro-gesellschaft-nachfolge",
+      "feld": "Testtext 8"
+    },
+    "Testtext 9": {
+      "typ": "listenfeldAlle",
+      "sektor": "pro-gesellschaft-nachfolge",
+      "feld": "Testtext 10",
+      "unterfeld": "Testtext 11"
+    },
+    "Testtext 12": {
+      "typ": "feld",
+      "sektor": "pro-gesellschaft-nachfolge",
+      "feld": "Testtext 13"
+    },
+    "Testtext 14": {
+      "typ": "listenfeldAlle",
+      "sektor": "pro-kontakte-vertretungsplan",
+      "feld": "Testtext 15",
+      "unterfeld": "Testtext 16"
+    },
+    "Testtext 17": {
+      "typ": "listenfeldAlle",
+      "sektor": "pro-kontakte-vertretungsplan",
+      "feld": "Testtext 15",
+      "unterfeld": "Testtext 18"
+    },
+    "Testtext 19": {
+      "typ": "listenfeldAlle",
+      "sektor": "pro-aufbewahrung-ordnung",
+      "feld": "Testtext 20",
+      "unterfeld": "Testtext 21"
+    },
+    "kontakt_telefon": {
+      "typ": "feld",
+      "sektor": "identity",
+      "feld": "telephone"
+    },
+    "kontakt_email": {
+      "typ": "feld",
+      "sektor": "identity",
+      "feld": "email"
+    }
+  },
+  "abschnitte": [
+    {
+      "titel": "Testtext 22",
+      "bloecke": [
+        {
+          "typ": "immer",
+          "texte": [
+            "Testtext 23"
+          ]
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 2",
+          "frage": "Testtext 24",
+          "luecke": "— nicht erfasst —"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 4",
+          "frage": "Testtext 25",
+          "luecke": "— nicht erfasst —",
+          "format": {
+            "typ": "liste"
+          }
+        }
+      ]
+    },
+    {
+      "titel": "Testtext 26",
+      "bloecke": [
+        {
+          "typ": "immer",
+          "texte": [
+            "Testtext 27"
+          ]
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 7",
+          "frage": "Testtext 28",
+          "luecke": "— nicht erfasst —"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 9",
+          "frage": "Testtext 29",
+          "luecke": "— nicht erfasst —",
+          "format": {
+            "typ": "liste"
+          }
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 12",
+          "frage": "Testtext 30",
+          "luecke": "— nicht erfasst —"
+        }
+      ]
+    },
+    {
+      "titel": "Testtext 31",
+      "bloecke": [
+        {
+          "typ": "immer",
+          "texte": [
+            "Testtext 32"
+          ]
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 14",
+          "frage": "Testtext 33",
+          "luecke": "— nicht erfasst —",
+          "format": {
+            "typ": "liste"
+          }
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 17",
+          "frage": "Testtext 34",
+          "luecke": "— nicht erfasst —",
+          "format": {
+            "typ": "liste"
+          }
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "Testtext 19",
+          "frage": "Testtext 35",
+          "luecke": "— nicht erfasst —",
+          "format": {
+            "typ": "liste"
+          }
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "kontakt_telefon",
+          "frage": "Testtext 36",
+          "luecke": "— nicht erfasst —"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "kontakt_email",
+          "frage": "Testtext 37",
+          "luecke": "— nicht erfasst —"
+        }
+      ]
+    }
+  ],
+  "dokAusgabe": {
+    "h1": "Testtext 38",
+    "klasse": "Testtext 39",
+    "herkunftText": "Testtext 40",
+    "unterschrift": false,
+    "unterschriftErsatzHinweis": "Testtext 41",
+    "fussText": "Testtext 42",
+    "knopfAttr": "Testtext 43",
+    "dateiBasis": "Testtext 44",
+    "toolbarHinweis": "Testtext 45"
+  }
+}

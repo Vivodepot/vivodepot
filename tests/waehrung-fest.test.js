@@ -137,23 +137,20 @@ test('[Währung·B] ohne Währung in Datei und Format hängt kein Import EUR an'
   assert.doesNotMatch(JSON.stringify(p), /EUR/, 'CAMT ohne Ccy: keine Währung erfunden');
 });
 
-/* ── Studio bei fehlender Währung (Gegenlesung, 04.10.2026, Abnahme (1)) ──
-   Die Vorlage `notariat` nennt im Feldnamen keine Währung; der Betrag trägt seinen Code allein über codeSystem ISO 4217 und
-   codeWerte aus der mitgelieferten Liste. Ohne codeWerte gibt es keinen Code — nie still EUR. */
-test('[Währung·Studio] „Vermögenswert“ nennt keine Währung im Namen; der Code kommt nur aus der Liste ISO 4217', () => {
+
+/* Die Vorlage des Produktmoduls prüft tests/waehrung-fest-produkt.test.js (nur privat). Hier dieselbe Regel an den erfundenen
+   Studio-Modulen (tests/fixtures/studio-module/). */
+test('[Währung·Studio·Fixture] ein Betrag nennt keine Währung im Namen; der Code kommt nur aus der Liste ISO 4217 des Moduls', () => {
   const { ladeGenerator } = require('./load-generator.js');
-  const { V } = ladeGenerator();
+  const { V } = ladeGenerator(require('./helfer/studio-fixture-module.js').FX);
   const felder = Object.values(V.BEISPIEL_TEMPLATES).flatMap((t) => (t && t.felder) || []);
-  const betrag = felder.filter((f) => /^Vermögenswert/.test(f.feldname));
-  assert.equal(betrag.length, 1, 'Vorbedingung: das Feld steht in genau einer Vorlage');
-  const f = betrag[0];
-  assert.ok(!/\b[A-Z]{3}\b|€/.test(f.feldname), 'der Feldname nennt eine Währung: ' + f.feldname);
-  assert.equal(f.codeSystem, 'urn:iso:std:iso:4217');
+  const betrag = felder.filter((f) => f.codeSystem === 'urn:iso:std:iso:4217');
+  assert.equal(betrag.length, 1, 'Vorbedingung: ein Betragsfeld in den erfundenen Beispielen');
+  assert.ok(!/\b[A-Z]{3}\b|€/.test(betrag[0].feldname), 'der Feldname nennt eine Währung: ' + betrag[0].feldname);
   const liste = new Set(V.VD_CODE_LISTEN.iso4217.daten.map((e) => e.code));
-  const nichtInListe = (codes) => [...codes].filter((c) => !liste.has(c.code)).map((c) => String(c.code));   // Array aus dem Generator-Kontext: neu anlegen
-  assert.deepEqual(nichtInListe(f.codeWerte), []);
+  const nichtInListe = (codes) => [...codes].filter((c) => !liste.has(c.code)).map((c) => String(c.code));
+  assert.deepEqual(nichtInListe(betrag[0].codeWerte), []);
   assert.deepEqual(nichtInListe([{ code: 'XXX' }]), ['XXX'], 'Rot-Beweis: ein Code außerhalb der Liste fällt auf');
-  for (const andere of felder.filter((x) => x !== f)) assert.ok(!/\((EUR|USD|GBP|CHF)\)/.test(andere.feldname), 'Währung im Feldnamen: ' + andere.feldname);
 });
 
 test('[Währung·CAMT] eine Kontoauszugsdatei ohne Währung ergibt keine — nie still EUR', () => {

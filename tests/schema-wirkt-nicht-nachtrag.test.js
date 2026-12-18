@@ -2,7 +2,7 @@
 /* ════════════════════════════════════════════════════════════════════════
    Das Einreich-Schema prüft nichts — Nachtrag 23.08.2026, Zug 2
    ────────────────────────────────────────────────────────────────────────
-   Anlass: `tools/pruefstoff-betriebsuebergabe-messen.js`, ZUG 4 (Prüfstoff-Nachtrag,
+   Anlass: `pruefstoff-betriebsuebergabe-messen` (intern), ZUG 4 (Prüfstoff-Nachtrag,
    23.08.2026) hatte gezeigt, dass eine erfundene Feld-Eigenschaft (`kardinalitaet`)
    weder verworfen noch gemeldet wird — sie verschwindet still, schon im Erzeuger,
    bevor `validateTemplate`/`importPlanGeprueft` sie je sehen.
@@ -80,7 +80,7 @@ test('[Zug2·2·Rot-Beleg] ohne unbekannte Eigenschaft ist paket._angeglichen ei
   assert.equal(paket._angeglichen.length, 0);
 });
 
-test('[Zug2·2] baueSubmissionSigniert reicht dieselbe Meldung durch (der Weg, den ein Skript wie tools/pruefstoff-betriebsuebergabe-messen.js tatsaechlich nimmt)', async () => {
+test('[Zug2·2] baueSubmissionSigniert reicht dieselbe Meldung durch (der Weg, den ein Skript wie pruefstoff-betriebsuebergabe-messen (intern) tatsaechlich nimmt)', async () => {
   const { V } = ladeGenerator();
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pubJwk = await webcrypto.subtle.exportKey('jwk', kp.publicKey);
