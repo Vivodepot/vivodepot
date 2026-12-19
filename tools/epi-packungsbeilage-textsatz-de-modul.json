@@ -1,0 +1,10 @@
+{
+  "modulTyp": "rechtsraumTextsatz",
+  "sprache": "de",
+  "formatModul": "epi-packungsbeilage",
+  "moduleVersion": 1,
+  "anbieterId": "vivodepot",
+  "texte": {
+    "formatmodul:epi-packungsbeilage.label": "Packungsbeilage (ePI)"
+  }
+}

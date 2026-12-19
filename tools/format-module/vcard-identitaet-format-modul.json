@@ -1,0 +1,63 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "vcard-identitaet",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 9,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "mime",
+      "endung",
+      "dateibasis",
+      "dateiname",
+      "toast",
+      "baue"
+    ],
+    "id": "vcard-identitaet",
+    "kategorie": "sektor",
+    "sektor": "identity",
+    "mime": "text/vcard",
+    "endung": "vcf",
+    "dateibasis": "Vivodepot_Kontakt",
+    "dateiname": "dateinameKontakt",
+    "baue": {
+      "wandler": "vcard-identitaet.baue@1"
+    },
+    "texte": {
+      "toast": "exportVcardFertig"
+    },
+    "texteGetter": {
+      "label": "exportVcardLabel"
+    }
+  },
+  "import": {
+    "reihe": 19,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "quelle",
+      "akzeptiert",
+      "parse"
+    ],
+    "id": "vcard-identitaet",
+    "kategorie": "sektor",
+    "sektor": "identity",
+    "akzeptiert": ".vcf,text/vcard",
+    "parse": {
+      "wandler": "vcard-identitaet.parse@1"
+    },
+    "texte": {
+      "ablehnung": "importVcardMehrereKarten"
+    },
+    "texteGetter": {
+      "label": "importVcardLabel",
+      "quelle": "importVcardQuelle"
+    }
+  }
+}

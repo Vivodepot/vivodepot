@@ -1,0 +1,70 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "bildungsangaben",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 5,
+    "schluessel": [
+      "id",
+      "fruehereKennungen",
+      "kategorie",
+      "sektor",
+      "label",
+      "mime",
+      "endung",
+      "dateibasis",
+      "dateiname",
+      "toast",
+      "baue"
+    ],
+    "id": "bildungsangaben",
+    "fruehereKennungen": [
+      "edci-bildung"
+    ],
+    "kategorie": "sektor",
+    "sektor": "education",
+    "mime": "application/json",
+    "endung": "json",
+    "dateibasis": "Vivodepot_Bildung",
+    "dateiname": "dateinameBildung",
+    "baue": {
+      "wandler": "bildungsangaben.baue@1"
+    },
+    "texte": {
+      "toast": "exportBildungFertig"
+    },
+    "texteGetter": {
+      "label": "exportBildungLabel"
+    }
+  },
+  "import": {
+    "reihe": 16,
+    "schluessel": [
+      "id",
+      "fruehereKennungen",
+      "kategorie",
+      "sektor",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "bildungsangaben",
+    "fruehereKennungen": [
+      "edci-bildung"
+    ],
+    "kategorie": "sektor",
+    "sektor": "education",
+    "akzeptiert": ".json,application/json",
+    "erkennen": {
+      "wandler": "bildungsangaben.erkennen@1"
+    },
+    "parse": {
+      "wandler": "bildungsangaben.parse@1"
+    },
+    "texteGetter": {
+      "label": "importBildungLabel"
+    }
+  }
+}

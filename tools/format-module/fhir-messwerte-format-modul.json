@@ -1,0 +1,55 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "fhir-messwerte",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 12,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "nurExport",
+      "ohneAuswahl",
+      "mime",
+      "endung",
+      "dateiname",
+      "toast",
+      "toastLeerFn",
+      "toastLeer",
+      "baue",
+      "pdf"
+    ],
+    "id": "fhir-messwerte",
+    "kategorie": "sektor",
+    "sektor": {
+      "getter": "fhir-messwerte.sektor@1"
+    },
+    "nurExport": true,
+    "ohneAuswahl": true,
+    "mime": {
+      "getter": "fhir-messwerte.mime@1"
+    },
+    "endung": {
+      "getter": "fhir-messwerte.endung@1"
+    },
+    "dateiname": "dateinameMesswerte",
+    "toastLeerFn": {
+      "wandler": "fhir-messwerte.toastLeerFn@1"
+    },
+    "baue": {
+      "wandler": "fhir-messwerte.baue@1"
+    },
+    "pdf": {
+      "wandler": "fhir-messwerte.pdf@1"
+    },
+    "texte": {
+      "toast": "exportMesswerteFertig",
+      "toastLeer": "exportMesswerteLeer"
+    },
+    "texteGetter": {
+      "label": "exportMesswerteLabel"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "fhir-ips",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 0,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "mime",
+      "endung",
+      "dateibasis",
+      "dateiname",
+      "toast",
+      "baue"
+    ],
+    "id": "fhir-ips",
+    "kategorie": "sektor",
+    "sektor": "health",
+    "mime": "application/fhir+json",
+    "endung": "json",
+    "dateibasis": "Vivodepot_Gesundheit_IPS",
+    "dateiname": "dateinameGesundheitIPS",
+    "baue": {
+      "wandler": "fhir-ips.baue@1"
+    },
+    "texte": {
+      "toast": "fhirExportiert"
+    },
+    "texteGetter": {
+      "label": "fhirExportLabel"
+    }
+  },
+  "import": {
+    "reihe": 10,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "akzeptiert",
+      "erkennerRang",
+      "erkennen",
+      "parse"
+    ],
+    "id": "fhir-ips",
+    "kategorie": "sektor",
+    "sektor": "health",
+    "akzeptiert": ".json,application/fhir+json,application/json",
+    "erkennerRang": 1,
+    "erkennen": {
+      "wandler": "fhir-ips.erkennen@1"
+    },
+    "parse": {
+      "wandler": "fhir-ips.parse@1"
+    },
+    "texteGetter": {
+      "label": "importFhirLabel"
+    }
+  }
+}

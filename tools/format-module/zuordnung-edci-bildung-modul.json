@@ -1,0 +1,119 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "edci-bildung",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "EDCI_BILDUNG_MAPPING",
+  "zeilen": [
+    {
+      "feld": "schoolLeavingQualification",
+      "ziel": "schoolQualification",
+      "register": [
+        {
+          "ziel": "elm:Qualification",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "school",
+      "ziel": "school",
+      "register": [
+        {
+          "ziel": "elm:awardingBody",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "vocationalTraining",
+      "ziel": "vocationalQualification",
+      "register": [
+        {
+          "ziel": "elm:Qualification",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "universityDegreeType",
+      "ziel": "academicQualification",
+      "register": [
+        {
+          "ziel": "elm:Qualification",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "occupationRole",
+      "ziel": "occupation"
+    },
+    {
+      "feld": "employer",
+      "ziel": "employer"
+    },
+    {
+      "feld": "qualifications",
+      "ziel": "otherQualifications",
+      "register": [
+        {
+          "ziel": "elm:Qualification",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "volunteerWork",
+      "ziel": "voluntaryWork"
+    },
+    {
+      "feld": "schoolLeavingQualificationYear",
+      "ziel": "schoolQualificationYear",
+      "register": [
+        {
+          "ziel": "elm:awardingDate",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "universitySubject",
+      "ziel": "academicQualificationField",
+      "register": [
+        {
+          "ziel": "elm:educationSubject",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "universityInstitution",
+      "ziel": "academicQualificationAwardingBody",
+      "register": [
+        {
+          "ziel": "elm:awardingBody",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "universityYear",
+      "ziel": "academicQualificationYear",
+      "register": [
+        {
+          "ziel": "elm:awardingDate",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "employerAddress",
+      "ziel": "employerAddress"
+    },
+    {
+      "feld": "lastEmployer",
+      "ziel": "previousEmployer"
+    }
+  ]
+}

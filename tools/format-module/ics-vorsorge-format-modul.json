@@ -1,0 +1,51 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "ics-vorsorge",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 11,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "nurExport",
+      "ohneAuswahl",
+      "mime",
+      "endung",
+      "dateibasis",
+      "dateiname",
+      "toast",
+      "toastLeerFn",
+      "toastLeer",
+      "baue",
+      "pdf"
+    ],
+    "id": "ics-vorsorge",
+    "kategorie": "sektor",
+    "sektor": "advanceCare",
+    "nurExport": true,
+    "ohneAuswahl": true,
+    "mime": "text/calendar",
+    "endung": "ics",
+    "dateibasis": "Vivodepot_Termine",
+    "dateiname": "dateinameTermine",
+    "toastLeerFn": {
+      "wandler": "ics-vorsorge.toastLeerFn@1"
+    },
+    "baue": {
+      "wandler": "ics-vorsorge.baue@1"
+    },
+    "pdf": {
+      "wandler": "ics-vorsorge.pdf@1"
+    },
+    "texte": {
+      "toast": "exportIcsFertig",
+      "toastLeer": "exportIcsLeer"
+    },
+    "texteGetter": {
+      "label": "exportIcsLabel"
+    }
+  }
+}

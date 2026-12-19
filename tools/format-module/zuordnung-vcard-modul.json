@@ -1,0 +1,198 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "vcard",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "VCARD_MAPPING",
+  "zeilen": [
+    {
+      "sektor": "identity",
+      "feld": "givenName",
+      "ziel": "FN",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "FN",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "familyName",
+      "ziel": "FN",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "FN",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "secondLastName",
+      "ziel": "FN",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "FN",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "familyName",
+      "ziel": "N",
+      "teil": "family-names",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "N",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "secondLastName",
+      "ziel": "N",
+      "teil": "family-names",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "N",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "givenName",
+      "ziel": "N",
+      "teil": "given-names",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "N",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "telephone",
+      "ziel": "TEL",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "TEL",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "email",
+      "ziel": "EMAIL",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "EMAIL",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "streetAddress",
+      "ziel": "ADR",
+      "teil": "street-address",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "ADR",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "street",
+      "ziel": "ADR",
+      "teil": "street-address",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "ADR",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "houseNumber",
+      "ziel": "ADR",
+      "teil": "street-address",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "ADR",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "postalCode",
+      "ziel": "ADR",
+      "teil": "postal-code",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "ADR",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "city",
+      "ziel": "ADR",
+      "teil": "locality",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "ADR",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "postcodeCity",
+      "ziel": "ADR",
+      "teil": "locality",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "ADR",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "birthDate",
+      "ziel": "BDAY",
+      "register": [
+        {
+          "datensatz": "vcard-4",
+          "ziel": "BDAY",
+          "grad": "exakt"
+        }
+      ]
+    }
+  ]
+}

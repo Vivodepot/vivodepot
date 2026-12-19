@@ -1,0 +1,88 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "korb1-gruppen",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_KORB1_GRUPPEN",
+  "eintraege": [
+    {
+      "sektor": "identity",
+      "neu": "idDocuments",
+      "gueltigUnterfeld": "validUntil",
+      "alt": {
+        "documentNumber": "ausweis_nr",
+        "issuedOn": "ausweis_ausgestellt",
+        "validUntil": "ausweis_gueltig"
+      }
+    },
+    {
+      "sektor": "identity",
+      "neu": "residencePermit",
+      "gueltigUnterfeld": "validUntil",
+      "alt": {
+        "number": "aufenthaltstitel_nr",
+        "issuedOn": "aufenthaltstitel_ausgestellt",
+        "validUntil": "aufenthaltstitel_gueltig",
+        "responsibleImmigration": "aufenthaltstitel_behoerde",
+        "fileReferenceNumber": "aufenthaltstitel_aktenzeichen"
+      }
+    },
+    {
+      "sektor": "mobility",
+      "neu": "elefandRegistrations",
+      "gueltigUnterfeld": "validUntil",
+      "alt": {
+        "registrationNo": "elefand_nr",
+        "countries": "elefand_laender",
+        "validUntil": "elefand_gueltig"
+      }
+    },
+    {
+      "sektor": "finance",
+      "neu": "taxIdsTaxNumbers",
+      "alt": {
+        "taxNumber": "taxIdsTaxNumbers"
+      }
+    },
+    {
+      "sektor": "health",
+      "neu": "healthInsuranceCards",
+      "gueltigUnterfeld": "validUntilInclEhic",
+      "alt": {
+        "storageLocation": "krankenkassenkarte_ort",
+        "validUntilInclEhic": "krankenkassenkarte_gueltig"
+      }
+    },
+    {
+      "sektor": "socialInsurance",
+      "neu": "pensionInsuranceNumbers",
+      "alt": {
+        "pensionInsuranceNumber": "rentenversicherungsnummer"
+      }
+    },
+    {
+      "sektor": "socialInsurance",
+      "neu": "longTermCareFundNumbers",
+      "alt": {
+        "longTermCareFundNumber": "pflegekasse_nr"
+      }
+    },
+    {
+      "sektor": "socialInsurance",
+      "neu": "severeDisabilityCards",
+      "gueltigUnterfeld": "validUntil",
+      "alt": {
+        "storageLocation": "schwerbehindertenausweis_ort",
+        "validUntil": "schwerbehindertenausweis_gueltig"
+      }
+    },
+    {
+      "sektor": "administration",
+      "neu": "bundid",
+      "alt": {
+        "bundidEmailAddress": "bundid_email",
+        "bundidDocumentsStorageLocation": "bundid_ort"
+      }
+    }
+  ]
+}

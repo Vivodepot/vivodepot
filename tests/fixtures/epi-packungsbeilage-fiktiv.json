@@ -1,0 +1,76 @@
+{
+  "resourceType": "Bundle",
+  "id": "epi-fiktiv-mittelin",
+  "meta": {
+    "profile": [
+      "http://ema.europa.eu/fhir/StructureDefinition/EUEpiBundle"
+    ]
+  },
+  "identifier": {
+    "system": "http://example.org/fiktiv/epi",
+    "value": "fiktiv-mittelin-pl-de-1"
+  },
+  "type": "document",
+  "timestamp": "2026-12-01T09:00:00+01:00",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:7c1e0a52-1f0e-4d7b-9a51-0e2b3c4d5e01",
+      "resource": {
+        "resourceType": "Composition",
+        "id": "epi-pl",
+        "status": "final",
+        "type": {
+          "text": "Package Leaflet"
+        },
+        "subject": [
+          {
+            "display": "Mittelin 10 mg Filmtabletten (fiktiv)"
+          }
+        ],
+        "date": "2026-12-01",
+        "author": [
+          {
+            "reference": "urn:uuid:7c1e0a52-1f0e-4d7b-9a51-0e2b3c4d5e02"
+          }
+        ],
+        "title": "Gebrauchsinformation: Information für Patienten – Mittelin 10 mg Filmtabletten",
+        "language": "de",
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Gebrauchsinformation für Mittelin 10 mg Filmtabletten. Erfundenes Beispiel, kein echtes Arzneimittel.</div>"
+        },
+        "section": [
+          {
+            "title": "1. Was ist Mittelin und wofür wird es angewendet?",
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Mittelin ist ein erfundenes Mittel für Proben. Es wird bei nichts angewendet.</div>"
+            }
+          },
+          {
+            "title": "2. Was sollten Sie vor der Einnahme von Mittelin beachten?",
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Lesen Sie diese Beilage vollständig. Dieses Beispiel enthält keine Hinweise für echte Behandlungen.</div>"
+            }
+          },
+          {
+            "title": "3. Wie ist Mittelin einzunehmen?",
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Nehmen Sie Mittelin nicht ein. Es gibt dieses Mittel nicht.</div>"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7c1e0a52-1f0e-4d7b-9a51-0e2b3c4d5e02",
+      "resource": {
+        "resourceType": "Organization",
+        "id": "inhaber",
+        "name": "Beispiel-Pharma (fiktiv)"
+      }
+    }
+  ]
+}

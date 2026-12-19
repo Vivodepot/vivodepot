@@ -1,0 +1,39 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "openbadges-3-extern",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 18,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "nurImport",
+      "autoritativDoc",
+      "einlesen",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "openbadges-3-extern",
+    "kategorie": "sektor",
+    "sektor": "education",
+    "nurImport": true,
+    "autoritativDoc": true,
+    "einlesen": {
+      "wandler": "openbadges-3-extern.einlesen@1"
+    },
+    "akzeptiert": ".json,.jwt,.jws,.png,.svg,application/json,image/png,image/svg+xml",
+    "erkennen": {
+      "wandler": "openbadges-3-extern.erkennen@1"
+    },
+    "parse": {
+      "wandler": "openbadges-3-extern.parse@1"
+    },
+    "texteGetter": {
+      "label": "importOb3ExternLabel"
+    }
+  }
+}

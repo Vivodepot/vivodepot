@@ -1,0 +1,72 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "vcard-menschen",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 10,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "mime",
+      "endung",
+      "dateibasis",
+      "dateiname",
+      "ohneAuswahl",
+      "zurueckgehaltenFn",
+      "toast",
+      "baue",
+      "pdf"
+    ],
+    "id": "vcard-menschen",
+    "kategorie": "sektor",
+    "sektor": "people",
+    "mime": "text/vcard",
+    "endung": "vcf",
+    "dateibasis": "Vivodepot_Kontakte",
+    "dateiname": "dateinameKontakte",
+    "ohneAuswahl": true,
+    "zurueckgehaltenFn": {
+      "wandler": "vcard-menschen.zurueckgehaltenFn@1"
+    },
+    "baue": {
+      "wandler": "vcard-menschen.baue@1"
+    },
+    "pdf": {
+      "wandler": "vcard-menschen.pdf@1"
+    },
+    "texte": {
+      "toast": "exportVcardFertig"
+    },
+    "texteGetter": {
+      "label": "exportVcardMenschenLabel"
+    }
+  },
+  "import": {
+    "reihe": 20,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "vcard-menschen",
+    "kategorie": "sektor",
+    "sektor": "people",
+    "akzeptiert": ".vcf,text/vcard",
+    "erkennen": {
+      "wandler": "vcard-menschen.erkennen@1"
+    },
+    "parse": {
+      "wandler": "vcard-menschen.parse@1"
+    },
+    "texteGetter": {
+      "label": "importVcardMenschenLabel"
+    }
+  }
+}

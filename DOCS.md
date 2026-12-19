@@ -4,7 +4,7 @@
 eine Handänderung geht beim nächsten Lauf verloren. Der Architektur-/Migrationsabschnitt unten
 kommt unverändert aus einem Rahmentext, der mit dem Erzeuger gepflegt wird.
 
-Erzeugt aus der veröffentlichten Fassung v1094.
+Erzeugt aus der veröffentlichten Fassung v1095.
 
 ---
 
@@ -85,10 +85,10 @@ Vorlage darin wie in der App.
 ## Zahlen
 
 - E2E: 1244 (gezählt, nicht ausgeführt) · Wächter-Register: 164
-- Schema-Version: 113 · SCHALEN_STAND: v1094 · Build-Version: v1.0
+- Schema-Version: 113 · SCHALEN_STAND: v1095 · Build-Version: v1.0
 - ADR-Register: 384 Einträge
 
-Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-18, Fassung v1094. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
+Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-19, Fassung v1095. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
 
 ---
 
@@ -161,7 +161,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-18, Fassung v1094. Diese Zahlen v
 - `docs/pruefmodul/` — 1 Datei(en)
 - `docs/pruefregeln/` — 6 Datei(en)
 - `docs/rechtsraum-modul/` — 2 Datei(en)
-- `docs/release-notes/` — 23 Datei(en)
+- `docs/release-notes/` — 24 Datei(en)
 - `docs/screenshots/` — 3 Datei(en)
 - `docs/security/` — 5 Datei(en)
 - `docs/situation-modul/` — 1 Datei(en)

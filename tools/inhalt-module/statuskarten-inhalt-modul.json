@@ -1,0 +1,595 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "statuskarten",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "SEKTION_STATUSKARTEN_CLUSTER",
+  "eintraege": {
+    "person": [
+      {
+        "id": "fg-identitaet-kern",
+        "name": "Name & Geburt",
+        "felder": [
+          "givenName",
+          "familyName",
+          "secondLastName",
+          "academicDegree",
+          "displayFamilyNameFirst",
+          "birthDate",
+          "yearOfBirthIfTheExactDayIs",
+          "birthPlace",
+          "birthName",
+          "gender"
+        ]
+      },
+      {
+        "id": "fg-identitaet-kontakt",
+        "name": "Kontakt & Anschrift",
+        "felder": [
+          "telephone",
+          "email",
+          "street",
+          "houseNumber",
+          "postalCode",
+          "city",
+          "streetAddress",
+          "postcodeCity"
+        ]
+      },
+      {
+        "id": "fg-identitaet-ausweis",
+        "name": "Ausweis & Aufenthalt",
+        "felder": [
+          "idDocuments",
+          "residencePermitType",
+          "residencePermit"
+        ]
+      },
+      {
+        "id": "fg-identitaet-familienstand",
+        "name": "Familienstand & Güterstand",
+        "felder": [
+          "maritalStatus",
+          "maritalPropertyRegime",
+          "dateOfSeparation",
+          "taxClass",
+          "taxClassEarlierEntry"
+        ]
+      },
+      {
+        "id": "fg-identitaet-fruehere-namen",
+        "name": "Frühere Namen",
+        "vereint": [
+          "fruehere-namen"
+        ],
+        "anker": "sek-fruehere-namen",
+        "felder": [
+          "formerNames",
+          "choiceOfNameAfterMarriage",
+          "choiceOfNameAfterMarriage2",
+          "reRegistrationWithTheResidents",
+          "nationality",
+          "furtherDetails"
+        ]
+      }
+    ],
+    "preparedness": [
+      {
+        "id": "fg-preparedness-wasser-lebensmittel",
+        "name": "Wasser & Lebensmittel",
+        "felder": [
+          "numberOfPeopleForTheSupply",
+          "drinkingWaterSupplyAmount",
+          "drinkingWaterSupplyStorage",
+          "drinkingWaterSupplyCheckShelf",
+          "drinkingWaterSupplyEarlierNote",
+          "foodSuppliesWhatIsStored",
+          "foodSuppliesStorageLocation",
+          "foodSuppliesCheckShelfLifeBy",
+          "foodSuppliesEarlierNoteOnShelf"
+        ]
+      },
+      {
+        "id": "fg-preparedness-technik",
+        "name": "Technische Ausrüstung",
+        "felder": [
+          "torch",
+          "candles",
+          "batteriesSupply",
+          "crankBatteryRadio",
+          "powerBank",
+          "emergencyHeatingOption"
+        ]
+      },
+      {
+        "id": "fg-preparedness-erste-hilfe",
+        "name": "Erste Hilfe & Medikamente",
+        "felder": [
+          "firstAidKitStorageLocation",
+          "firstAidKitLastChecked",
+          "medicationSupply"
+        ]
+      },
+      {
+        "id": "fg-preparedness-notfallgepaeck",
+        "name": "Notfallgepäck",
+        "felder": [
+          "emergencyBackpackInPlace",
+          "emergencyBackpackStorage",
+          "emergencyBackpackContents",
+          "folderWithImportantDocumentsIn",
+          "documentFolderStorageLocation",
+          "cashReserveInPlace",
+          "cashReserveStorageLocation"
+        ]
+      },
+      {
+        "id": "fg-preparedness-hygiene",
+        "name": "Hygiene",
+        "felder": [
+          "hygieneSuppliesWhatIsStored",
+          "hygieneSuppliesStorageLocation"
+        ]
+      },
+      {
+        "id": "fg-preparedness-ernstfall",
+        "name": "Verhalten im Ernstfall",
+        "felder": [
+          "meetingPointFamily",
+          "escapeRouteFromTheHome",
+          "fallbackLocation2ndStage",
+          "neighbourForEmergencies",
+          "specialSituation",
+          "noteForEmergencyResponders"
+        ]
+      }
+    ],
+    "ausbildung-beruf": [
+      {
+        "id": "fg-bildung-schulabschluss",
+        "name": "Schulabschluss",
+        "felder": [
+          "schoolLeavingQualification",
+          "schoolLeavingQualificationYear",
+          "schoolLeavingQualification2",
+          "school",
+          "schoolCertificatesStorage"
+        ]
+      },
+      {
+        "id": "fg-bildung-berufsausbildung",
+        "name": "Berufsausbildung",
+        "felder": [
+          "vocationalTraining",
+          "vocationalTrainingTrained",
+          "vocationalTrainingCompany",
+          "vocationalTrainingYear",
+          "vocationalTrainingEarlierEntry",
+          "trainingCertificateStorage"
+        ]
+      },
+      {
+        "id": "fg-bildung-studium",
+        "name": "Studium",
+        "felder": [
+          "universityDegreeType",
+          "universitySubject",
+          "universityInstitution",
+          "universityYear",
+          "universityEarlierEntry",
+          "universityDegreeCertificate"
+        ]
+      },
+      {
+        "id": "fg-bildung-beruf",
+        "name": "Beruf & Arbeitgeber",
+        "felder": [
+          "occupationRole",
+          "employer",
+          "employmentContractFixedTerm",
+          "employerAddress",
+          "lastEmployer",
+          "employmentReferenceStorage"
+        ]
+      },
+      {
+        "id": "fg-bildung-einkommen",
+        "name": "Einkommen",
+        "felder": [
+          "typeOfIncome",
+          "typeOfIncomeEarlierEntry",
+          "grossMonthlyIncome",
+          "netMonthlyIncome",
+          "payslipStorageLocation"
+        ]
+      },
+      {
+        "id": "fg-bildung-qualifikationen",
+        "name": "Sonstige Qualifikationen",
+        "felder": [
+          "certificatesQualifications",
+          "qualifications",
+          "volunteerWork"
+        ]
+      }
+    ],
+    "geraete-digitale-zugaenge": [
+      {
+        "id": "fg-verwaltung-geraete",
+        "name": "Geräte",
+        "felder": [
+          "computerDevices",
+          "smartphone",
+          "cloudServices"
+        ]
+      },
+      {
+        "id": "fg-verwaltung-email-social",
+        "name": "E-Mail & Soziale Netzwerke",
+        "felder": [
+          "mainEmailAddress",
+          "furtherEmailAddress",
+          "protonMailEncryptedEmail",
+          "socialMedia"
+        ]
+      },
+      {
+        "id": "fg-verwaltung-passwoerter",
+        "name": "Passwörter & Zugangscodes",
+        "felder": [
+          "passwordManager",
+          "masterPasswordStorageLocation",
+          "passwordBackupStorageLocation",
+          "computerPasswordStorage",
+          "smartphonePinStorageLocation"
+        ]
+      },
+      {
+        "id": "fg-verwaltung-physische-sicherung",
+        "name": "Physische Sicherung",
+        "felder": [
+          "safeLocation",
+          "safeCodeStorageLocation",
+          "bankSafeDepositBoxBankBranch",
+          "keyStorageLocation",
+          "alarmSystemCodeStorageLocation",
+          "homeKeyWhoHoldsOne"
+        ]
+      },
+      {
+        "id": "fg-verwaltung-kryptowerte",
+        "name": "Kryptowerte",
+        "felder": [
+          "cryptoWalletsOverview",
+          "seedPhraseStorageLocation",
+          "hardwareWallet",
+          "olderInheritedCryptoAccess"
+        ]
+      }
+    ],
+    "konten-steuern-vorsorge": [
+      {
+        "id": "fg-finanzen-steuern",
+        "name": "Steuern & Beratung",
+        "felder": [
+          "taxIdsTaxNumbers",
+          "taxAdvisor",
+          "taxAdvisorContact",
+          "latestTaxReturnStorageLocation",
+          "taxSoftware",
+          "taxParticulars",
+          "financialAdvisorNameContact"
+        ]
+      },
+      {
+        "id": "fg-finanzen-altersvorsorge",
+        "name": "Altersvorsorge",
+        "felder": [
+          "companyPensionSchemeBav",
+          "companyPensionScheme",
+          "companyPensionPolicyNumber",
+          "companyPensionAgreedStartDate",
+          "privatePensionProvision",
+          "policyContractNumber",
+          "privatePensionProvisionAgreed"
+        ]
+      },
+      {
+        "id": "fg-finanzen-versicherungen",
+        "name": "Versicherungen",
+        "felder": [
+          "privateInsurancePolicies"
+        ]
+      },
+      {
+        "id": "fg-finanzen-konten",
+        "name": "Konten & Karten",
+        "felder": [
+          "accounts",
+          "creditCards"
+        ]
+      },
+      {
+        "id": "fg-finanzen-vermoegen",
+        "name": "Vermögen & Nachlass",
+        "felder": [
+          "valuablesStorageLocations",
+          "digitalBalances",
+          "assetsForTheEstate"
+        ]
+      },
+      {
+        "id": "fg-finanzen-schulden",
+        "name": "Schulden & Forderungen",
+        "felder": [
+          "ongoingLoansDebts",
+          "outstandingClaimsGuarantees"
+        ]
+      }
+    ],
+    "erinnerungen-briefe": [
+      {
+        "id": "fg-persoenliches-erinnerungsstuecke",
+        "name": "Erinnerungsstücke — Ablageort",
+        "felder": [
+          "physicalPhotosStorageLocation",
+          "digitalPhotosStorageLocation",
+          "otherKeepsakesStorageLocation"
+        ]
+      },
+      {
+        "id": "fg-persoenliches-verbleib",
+        "name": "Verbleib der persönlichen Sachen",
+        "felder": [
+          "personalBelongingsWishes",
+          "householdItemsClothesFurniture",
+          "whatElseIWantToSayWhatElse"
+        ]
+      },
+      {
+        "id": "fg-persoenliches-abhaengige",
+        "name": "Abhängige Personen & Konflikte",
+        "felder": [
+          "whoDependsOnMe",
+          "notesOnFamilyCircumstances"
+        ]
+      },
+      {
+        "id": "fg-persoenliches-religion",
+        "name": "Religion & Spiritualität",
+        "felder": [
+          "religiousAffiliation",
+          "chaplainPastoralCarer",
+          "ritualsPrayersSpiritualWishes"
+        ]
+      },
+      {
+        "id": "fg-persoenliches-briefe-ernstfall",
+        "name": "Briefe für den Ernstfall",
+        "felder": [
+          "letterForTheEmergencyDoctor",
+          "letterForTheHospitalScenario",
+          "letterForTheCareHomeAdmission",
+          "letterForTheDeathScenario",
+          "handwrittenLettersStorage"
+        ]
+      },
+      {
+        "id": "fg-persoenliches-briefe-persoenlich",
+        "name": "Persönliche Briefe",
+        "felder": [
+          "personalLettersWordsToPeople"
+        ]
+      }
+    ],
+    "kinder-sek": [
+      {
+        "id": "fg-menschen-kinder",
+        "name": "Kinder und Schutzbefohlene",
+        "felder": [
+          "childrenAndDependants"
+        ]
+      },
+      {
+        "id": "fg-menschen-geburtsassistent",
+        "name": "Geburts-Assistent (nicht übernommen)",
+        "felder": [
+          "guidedBirthEntryChildsNameNot",
+          "guidedBirthEntryDateOfBirthNot",
+          "guidedBirthEntryRelationship"
+        ]
+      }
+    ],
+    "unterhalt-sek": [
+      {
+        "id": "fg-menschen-unterhalt",
+        "name": "Unterhaltsverpflichtungen und -ansprüche",
+        "felder": [
+          "maintenanceObligationsAnd"
+        ]
+      }
+    ],
+    "pflege-sek": [
+      {
+        "id": "fg-menschen-pflege",
+        "name": "Pflege",
+        "felder": [
+          "whoProvidesThePrimaryCare",
+          "careLeaveFamilyCareLeave"
+        ]
+      }
+    ],
+    "partnerschaft-sek": [
+      {
+        "id": "fg-menschen-partnerschaft",
+        "name": "Ehe- / Lebenspartnerschaft",
+        "felder": [
+          "spouseOrCivilPartner"
+        ]
+      }
+    ],
+    "fahrzeuge-fuehrerschein": [
+      {
+        "id": "fg-mobilitaet-fahrzeuge",
+        "name": "Fahrzeuge",
+        "felder": [
+          "vehicles",
+          "carInsurance",
+          "policyNumber"
+        ]
+      },
+      {
+        "id": "fg-mobilitaet-fuehrerschein",
+        "name": "Führerschein",
+        "felder": [
+          "drivingLicenceClasses",
+          "drivingLicenceStorageLocation",
+          "drivingLicenceEarlierEntry",
+          "drivingLicenceValidUntil"
+        ]
+      },
+      {
+        "id": "fg-mobilitaet-reisedokumente",
+        "name": "Reise- & Ausweisdokumente",
+        "felder": [
+          "deutschlandticketPublic",
+          "passportNo",
+          "passportIssuedOn",
+          "passportValidUntil",
+          "elefandRegistrations",
+          "embassyContact"
+        ]
+      }
+    ],
+    "renten-pflege-soz": [
+      {
+        "id": "fg-sozialversicherung-renten-pflege",
+        "name": "Renten-, Pflege-, Sozialversicherung",
+        "felder": [
+          "pensionInsuranceNumbers",
+          "longTermCareFund",
+          "longTermCareFundNumbers",
+          "longTermCareFundPhone",
+          "careLevel",
+          "careLevelSinceYear",
+          "noticeDated",
+          "careLevelTimeLimitedUntil",
+          "longTermCareAllowanceTypeOf",
+          "longTermCareAllowanceAmount",
+          "longTermCareAllowanceEarlier"
+        ]
+      }
+    ],
+    "schwerbehinderung-pflege": [
+      {
+        "id": "fg-sozialversicherung-schwerbehinderung",
+        "name": "Schwerbehinderung und Pflege",
+        "felder": [
+          "degreeOfDisabilityGdb",
+          "markers",
+          "gdbReviewReAssessmentDate",
+          "severeDisabilityCards",
+          "reducedRateProofs",
+          "homeCareServiceNameContact",
+          "careHomeAssistedLiving",
+          "careContractStorageLocation"
+        ]
+      }
+    ],
+    "unemployment": [
+      {
+        "id": "fg-sozialversicherung-unemployment",
+        "name": "Arbeitslosigkeit",
+        "felder": [
+          "terminationDate",
+          "registeredAsJobSeekingOn",
+          "registeredAsUnemployedOn",
+          "noticeFromTheAgenturFRArbeit"
+        ]
+      }
+    ],
+    "meine-vorsorge": [
+      {
+        "id": "fg-vorsorge-meine-vorsorge",
+        "name": "Meine Vorsorge",
+        "felder": [
+          "provisionInstruments"
+        ]
+      }
+    ],
+    "estate": [
+      {
+        "id": "fg-vorsorge-estate",
+        "name": "Erbe",
+        "felder": [
+          "heirsBriefOverview"
+        ]
+      }
+    ],
+    "care-preferences": [
+      {
+        "id": "fg-vorsorge-care-preferences",
+        "name": "Pflegewünsche",
+        "felder": [
+          "personalCareDignity",
+          "dietSpecialRequirements",
+          "dailyRoutineActivities",
+          "otherWishesNotes",
+          "aidsEGWalkerHearingAid",
+          "contentOfTheAdvanceDirective",
+          "contentOfTheAdvanceDirective2",
+          "provisionDocumentsCheckedIn"
+        ]
+      }
+    ],
+    "wohnen-haupt": [
+      {
+        "id": "fg-wohnen-hauptwohnung",
+        "name": "Hauptwohnung",
+        "felder": [
+          "moveInDate",
+          "registrationCertificate",
+          "ownedOrRented",
+          "landlordPropertyManagement",
+          "landlordPhone",
+          "landlordEmail",
+          "landlordIsOwner",
+          "ownerName",
+          "landlordConfirmationCode",
+          "monthlyRentServiceCharges",
+          "currency",
+          "rentalDepositBankAmount",
+          "tenancyAgreementStorage",
+          "tenancyAgreementFixedTermUntil",
+          "heatingCostsInRent",
+          "hotWaterCostsInRent",
+          "garageCostsInRent",
+          "parkingSpaceCostsInRent",
+          "serviceChargeFlatRate",
+          "householdEnergyCosts",
+          "costsPaidToThirdParties",
+          "rentSubsidyProvider",
+          "rentSubsidyAmount",
+          "rentSubsidyFrom",
+          "rentSubsidyUntil",
+          "commercialUseArea",
+          "subtenants",
+          "specialLivingSituation",
+          "tenancyTerminationHandover",
+          "noticeDate",
+          "moveOutDate",
+          "handoverDateNewHome"
+        ]
+      }
+    ],
+    "wohnen-zweit": [
+      {
+        "id": "fg-wohnen-weitere-wohnungen",
+        "name": "Weitere Wohnungen",
+        "felder": [
+          "furtherHomes"
+        ]
+      }
+    ]
+  }
+}

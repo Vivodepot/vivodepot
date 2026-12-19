@@ -1,0 +1,68 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "sd-jwt-vc-finanzen",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 6,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "mime",
+      "endung",
+      "kompakt",
+      "dateibasis",
+      "dateiname",
+      "sensibelOpt",
+      "eudiw",
+      "toast",
+      "baue"
+    ],
+    "id": "sd-jwt-vc-finanzen",
+    "kategorie": "sektor",
+    "sektor": "finance",
+    "mime": "application/dc+sd-jwt",
+    "endung": "sd-jwt",
+    "kompakt": true,
+    "dateibasis": "Vivodepot_Finanzen",
+    "dateiname": "dateinameFinanzen",
+    "sensibelOpt": true,
+    "eudiw": true,
+    "baue": {
+      "wandler": "sd-jwt-vc-finanzen.baue@1"
+    },
+    "texte": {
+      "toast": "exportFinanzenFertig"
+    },
+    "texteGetter": {
+      "label": "exportFinanzenLabel"
+    }
+  },
+  "import": {
+    "reihe": 12,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "sd-jwt-vc-finanzen",
+    "kategorie": "sektor",
+    "sektor": "finance",
+    "akzeptiert": ".json,application/json,.sd-jwt,application/dc+sd-jwt",
+    "erkennen": {
+      "wandler": "sd-jwt-vc-finanzen.erkennen@1"
+    },
+    "parse": {
+      "wandler": "sd-jwt-vc-finanzen.parse@1"
+    },
+    "texteGetter": {
+      "label": "importFinanzenLabel"
+    }
+  }
+}

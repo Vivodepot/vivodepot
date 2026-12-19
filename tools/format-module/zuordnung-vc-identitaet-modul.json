@@ -1,0 +1,139 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "vc-identitaet",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "VC_IDENTITAET_MAPPING",
+  "zeilen": [
+    {
+      "feld": "givenName",
+      "ziel": "given_name",
+      "register": [
+        {
+          "ziel": "given_name",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "familyName",
+      "ziel": "family_name",
+      "transform": {
+        "wandler": "vc-identitaet.1.transform@1"
+      },
+      "register": [
+        {
+          "ziel": "family_name",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "birthDate",
+      "ziel": "birthdate",
+      "register": [
+        {
+          "ziel": "birthdate",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "birthName",
+      "ziel": "birth_family_name",
+      "register": [
+        {
+          "ziel": "birth_family_name",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "birthPlace",
+      "ziel": "place_of_birth",
+      "ausRohwert": true,
+      "transform": {
+        "wandler": "vc-identitaet.4.transform@1"
+      },
+      "rueck": {
+        "wandler": "vc-identitaet.4.rueck@1"
+      },
+      "register": [
+        {
+          "ziel": "place_of_birth",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "birthPlace",
+      "ziel": "birthplace",
+      "ausRohwert": true,
+      "transform": {
+        "wandler": "vc-identitaet.5.transform@1"
+      },
+      "rueck": {
+        "wandler": "vc-identitaet.5.rueck@1"
+      }
+    },
+    {
+      "feld": "nationality",
+      "ziel": "nationalities",
+      "ausRohwert": true,
+      "transform": {
+        "wandler": "vc-identitaet.6.transform@1"
+      },
+      "rueck": {
+        "wandler": "vc-identitaet.6.rueck@1"
+      },
+      "register": [
+        {
+          "ziel": "nationalities",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "feld": "telephone",
+      "ziel": "phone_number",
+      "register": [
+        {
+          "ziel": "phone_number",
+          "grad": "eng"
+        }
+      ]
+    },
+    {
+      "feld": "email",
+      "ziel": "email",
+      "register": [
+        {
+          "ziel": "email",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "telephone",
+      "ziel": "mobile_phone_number",
+      "ausRohwert": true,
+      "transform": {
+        "wandler": "vc-identitaet.9.transform@1"
+      },
+      "rueck": {
+        "wandler": "vc-identitaet.9.rueck@1"
+      }
+    },
+    {
+      "feld": "email",
+      "ziel": "email_address",
+      "ausRohwert": true,
+      "transform": {
+        "wandler": "vc-identitaet.10.transform@1"
+      },
+      "rueck": {
+        "wandler": "vc-identitaet.10.rueck@1"
+      }
+    }
+  ]
+}

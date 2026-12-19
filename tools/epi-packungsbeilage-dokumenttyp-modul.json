@@ -1,0 +1,29 @@
+{
+  "modulTyp": "pruefmodul",
+  "kennung": "epi-packungsbeilage",
+  "art": "dokumenttyp@1",
+  "fassung": 1,
+  "quelle": {
+    "standard": "EU ePI Common Standard (EMA, EMRN), ePI Implementation Guide 1.0.0 auf HL7 FHIR 5.0.0",
+    "url": "https://epi.ema.europa.eu/fhirig/1.0.0/StructureDefinition-EUEpiBundle.html",
+    "basis": "hl7.fhir.uv.emedicinal-product-info#1.0.0 (https://hl7.org/fhir/uv/emedicinal-product-info/StructureDefinition-Bundle-uv-epi.html)"
+  },
+  "dokumenttypen": [
+    {
+      "typ": "epi",
+      "profilMuster": "^http://ema\\.europa\\.eu/fhir/StructureDefinition/EUEpiBundle(\\|.*)?$",
+      "paket": "EUePI#1.0.0",
+      "bereich": "health",
+      "beschriftung": "formatmodul:epi-packungsbeilage.label",
+      "pdf": { "kurzform": "ePI" }
+    },
+    {
+      "typ": "epi-uv",
+      "profilMuster": "^http://hl7\\.org/fhir/uv/emedicinal-product-info/StructureDefinition/Bundle-uv-epi(\\|.*)?$",
+      "paket": "hl7.fhir.uv.emedicinal-product-info#1.0.0",
+      "bereich": "health",
+      "beschriftung": "formatmodul:epi-packungsbeilage.label",
+      "pdf": { "kurzform": "ePI" }
+    }
+  ]
+}

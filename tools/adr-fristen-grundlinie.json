@@ -6,46 +6,46 @@
    "adr": "B16-ADR-033",
    "aussage": ">- Die manuell zu prüfenden Kriterien (BIK BITV-Test + WCAG ",
    "art": "abgelaufen",
-   "grund": "Frist von der Projektleitung am 12.12. auf 18.12. gesetzt",
+   "grund": "Eigentümer Design, Launch-Liste; Projektleitung 19.12.",
    "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-18",
-   "verlaengert": 1
+   "neueFrist": "2026-12-22",
+   "verlaengert": 2
   },
   {
    "adr": "B16-ADR-033",
    "aussage": ">- Eine Barrierefreiheitserklärung steht auf der Website ode",
    "art": "abgelaufen",
-   "grund": "Frist von der Projektleitung am 12.12. auf 18.12. gesetzt",
+   "grund": "Eigentümer Design, Launch-Liste; Projektleitung 19.12.",
    "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-18",
-   "verlaengert": 1
+   "neueFrist": "2026-12-22",
+   "verlaengert": 2
   },
   {
    "adr": "U2-ADR-489",
    "aussage": ">- Für jeden Zuschnitt liegt ein signiertes Rezept unter sei",
    "art": "abgelaufen",
-   "grund": "Frist von der Projektleitung am 12.12. auf 18.12. gesetzt",
+   "grund": "E2′ (Krypto) und E3 (Bau Div) schließen; Projektleitung 19.12.",
    "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-18",
-   "verlaengert": 1
+   "neueFrist": "2026-12-20",
+   "verlaengert": 2
   },
   {
    "adr": "U2-ADR-489",
    "aussage": ">- Die Auslieferung nimmt für den Lieferinhalt keine Angabe ",
    "art": "abgelaufen",
-   "grund": "Frist von der Projektleitung am 12.12. auf 18.12. gesetzt",
+   "grund": "E2′ (Krypto) und E3 (Bau Div) schließen; Projektleitung 19.12.",
    "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-18",
-   "verlaengert": 1
+   "neueFrist": "2026-12-20",
+   "verlaengert": 2
   },
   {
    "adr": "U2-ADR-498",
    "aussage": ">- Die Annahmestelle hält keinen Signierschlüssel und kann k",
    "art": "abgelaufen",
-   "grund": "Frist von der Projektleitung am 12.12. auf 18.12. gesetzt",
+   "grund": "Eigentümer Bau Div, Beleg mit Gateway E3; Projektleitung 19.12.",
    "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-18",
-   "verlaengert": 1
+   "neueFrist": "2026-12-20",
+   "verlaengert": 2
   },
   {
    "adr": "U2-ADR-533",

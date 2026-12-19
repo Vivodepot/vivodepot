@@ -1,0 +1,83 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "vc-finanzen",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "VC_FINANZEN_MAPPING",
+  "zeilen": [
+    {
+      "feld": "privatePensionProvision",
+      "ziel": "pension_provider",
+      "sd": true
+    },
+    {
+      "feld": "companyPensionSchemeBav",
+      "ziel": "occupational_pension",
+      "sd": true
+    },
+    {
+      "feld": "companyPensionScheme",
+      "ziel": "occupational_pension_scheme",
+      "sd": true
+    },
+    {
+      "feld": "companyPensionPolicyNumber",
+      "ziel": "occupational_pension_number",
+      "sd": true,
+      "sensibel": true
+    },
+    {
+      "feld": "companyPensionAgreedStartDate",
+      "ziel": "occupational_pension_start_date",
+      "sd": true
+    },
+    {
+      "feld": "policyContractNumber",
+      "ziel": "pension_provider_contract_number",
+      "sd": true,
+      "sensibel": true
+    },
+    {
+      "feld": "privatePensionProvisionAgreed",
+      "ziel": "pension_provider_end_date",
+      "sd": true
+    },
+    {
+      "feld": "additionalTypesOfIncome",
+      "ziel": "additional_income_types",
+      "sd": true,
+      "sensibel": true,
+      "ausRohwert": true,
+      "transform": {
+        "wandler": "vc-finanzen.7.transform@1"
+      },
+      "rueck": {
+        "wandler": "vc-finanzen.7.rueck@1"
+      }
+    },
+    {
+      "feld": "incomeOfOtherPeopleInThe",
+      "ziel": "household_other_income",
+      "sd": true,
+      "sensibel": true
+    },
+    {
+      "feld": "monthlyCommitments",
+      "ziel": "monthly_commitments",
+      "sd": true,
+      "sensibel": true
+    },
+    {
+      "feld": "maintenanceObligations",
+      "ziel": "maintenance_obligations",
+      "sd": true,
+      "sensibel": true
+    },
+    {
+      "feld": "formerNetMonthlyIncome",
+      "ziel": "former_net_monthly_income",
+      "sd": true,
+      "sensibel": true
+    }
+  ]
+}

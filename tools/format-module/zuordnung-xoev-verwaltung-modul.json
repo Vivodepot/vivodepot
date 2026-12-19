@@ -1,0 +1,71 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "xoev-verwaltung",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "XOEV_VERWALTUNG_MAPPING",
+  "zeilen": [
+    {
+      "feld": "bundidVerificationLevel",
+      "ziel": "verifizierungsstufe",
+      "register": [
+        {
+          "datensatz": "fim-baukasten",
+          "ziel": "F06006097",
+          "fassung": "0.2",
+          "name": "FC-aI.iR.levelOfAssurance",
+          "grad": "naeherung",
+          "codeliste": "https://fimportal.de/api/v1/fields/F06006097/0.2",
+          "codes": {
+            "substanziell": "3",
+            "hoch": "4"
+          },
+          "ohneCode": "wert"
+        }
+      ]
+    },
+    {
+      "feld": "bundidVerificationLevelEarlier",
+      "ziel": "verifizierungsstufeFrueher"
+    },
+    {
+      "feld": "protonMailEncryptedEmail",
+      "ziel": "emailVerschluesselt",
+      "register": [
+        {
+          "datensatz": "fim-baukasten",
+          "ziel": "F00000000071",
+          "fassung": "1.6.0",
+          "name": "E-Mail",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "feld": "mainEmailAddress",
+      "ziel": "email",
+      "register": [
+        {
+          "datensatz": "fim-baukasten",
+          "ziel": "F00000000071",
+          "fassung": "1.6.0",
+          "name": "E-Mail",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "feld": "furtherEmailAddress",
+      "ziel": "emailWeitere",
+      "register": [
+        {
+          "datensatz": "fim-baukasten",
+          "ziel": "F00000000071",
+          "fassung": "1.6.0",
+          "name": "E-Mail",
+          "grad": "naeherung"
+        }
+      ]
+    }
+  ]
+}

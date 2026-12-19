@@ -1,0 +1,471 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "fhir-ips",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "FHIR_IPS_MAPPING",
+  "zeilen": [
+    {
+      "sektor": "identity",
+      "feld": "givenName",
+      "ziel": "Patient.name.given",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.name.given",
+          "grad": "exakt"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.name.given",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.name.given",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "familyName",
+      "ziel": "Patient.name.family",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.name.family",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.name.family",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.name.family",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "secondLastName",
+      "ziel": "Patient.name.family",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.name.family",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.name.family",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.name.family",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "birthDate",
+      "ziel": "Patient.birthDate",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.birthDate",
+          "grad": "exakt"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.birthDate",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.birthDate",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "gender",
+      "ziel": "Patient.gender",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.gender",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.gender",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.gender",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "streetAddress",
+      "ziel": "Patient.address.line",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.address.line",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.address",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.address",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "street",
+      "ziel": "Patient.address.line",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.address.line",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.address",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.address",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "houseNumber",
+      "ziel": "Patient.address.line",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.address.line",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.address",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.address",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "postalCode",
+      "ziel": "Patient.address.postalCode",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.address.postalCode",
+          "grad": "exakt"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.address",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.address",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "city",
+      "ziel": "Patient.address.city",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.address.city",
+          "grad": "exakt"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.address",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.address",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "identity",
+      "feld": "postcodeCity",
+      "ziel": "Patient.address.text",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Patient.address.text",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "PatientEuEps#Patient.address",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "PatientUvIps#Patient.address",
+          "grad": "weit"
+        }
+      ]
+    },
+    {
+      "sektor": "health",
+      "feld": "allergiesMedicationFoodOther",
+      "ziel": "AllergyIntolerance.code",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "AllergyIntolerance.code",
+          "grad": "exakt"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "AllergyIntoleranceOblEuEps#AllergyIntolerance.code",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "AllergyIntoleranceUvIps#AllergyIntolerance.code",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "sektor": "health",
+      "feld": "medicationOngoing",
+      "ziel": "MedicationStatement.medicationCodeableConcept",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "MedicationStatement.medicationCodeableConcept",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "MedicationStatementEuEps#MedicationStatement.medicationCodeableConcept",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "MedicationStatementIPS#MedicationStatement.medicationCodeableConcept",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "sektor": "health",
+      "feld": "chronicConditionsDiagnoses",
+      "ziel": "Condition.code",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Condition.code",
+          "grad": "exakt"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "ConditionOblEuEps#Condition.code",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "ConditionUvIps#Condition.code",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "sektor": "health",
+      "feld": "operationsProcedures",
+      "ziel": "Procedure.code",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Procedure.code",
+          "grad": "exakt"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "ProcedureEuEps#Procedure.code",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "ProcedureUvIps#Procedure.code",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "sektor": "health",
+      "feld": "implantsProsthesesPacemakers",
+      "ziel": "Device.type",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Device.type",
+          "grad": "eng"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "DeviceEuEps#Device.type",
+          "grad": "eng"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "DeviceUvIps#Device.type",
+          "grad": "eng"
+        }
+      ]
+    },
+    {
+      "sektor": "health",
+      "feld": "vaccinations",
+      "ziel": "Immunization.vaccineCode",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Immunization.vaccineCode",
+          "grad": "eng"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "ImmunizationOblEuEps#Immunization.vaccineCode",
+          "grad": "eng"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "ImmunizationUvIps#Immunization.vaccineCode",
+          "grad": "eng"
+        }
+      ]
+    },
+    {
+      "sektor": "health",
+      "feld": "pregnancy",
+      "ziel": "Observation.valueCodeableConcept",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Observation.valueCodeableConcept",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "ObservationPregnancyStatusEuEps#Observation.valueCodeableConcept",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "ObservationPregnancyStatusUvIps#Observation.valueCodeableConcept",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "sektor": "health",
+      "feld": "pregnancyEstimatedDueDate",
+      "ziel": "Observation.valueDateTime",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Observation.valueDateTime",
+          "grad": "exakt"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "ObservationPregnancyEddEuEps#Observation.valueDateTime",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "ObservationPregnancyEddUvIps#Observation.valueDateTime",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "sektor": "health",
+      "feld": "wanderingRisk",
+      "ziel": "Flag.code",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Flag.code",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "FlagAlertOblEuEps#Flag.code",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "FlagAlertUvIps#Flag.code",
+          "grad": "naeherung"
+        }
+      ]
+    },
+    {
+      "sektor": "health",
+      "feld": "wanderingRiskDetails",
+      "ziel": "Flag.code.text",
+      "register": [
+        {
+          "datensatz": "hl7-fhir-r4-basisprofil-de",
+          "ziel": "Flag.code.text",
+          "grad": "naeherung"
+        },
+        {
+          "datensatz": "ehds-eehrxf",
+          "ziel": "FlagAlertOblEuEps#Flag.code",
+          "grad": "weit"
+        },
+        {
+          "datensatz": "fhir-ips",
+          "ziel": "FlagAlertUvIps#Flag.code",
+          "grad": "weit"
+        }
+      ]
+    }
+  ]
+}

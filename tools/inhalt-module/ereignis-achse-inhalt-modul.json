@@ -1,0 +1,257 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "ereignis-achse",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "EREIGNIS_ACHSE_FELDER",
+  "eintraege": [
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "authorizedPersons",
+      "ereignisse": [
+        "familienstand",
+        "tod",
+        "betreuung"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "proposedPerson",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "alternatePerson",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "whoShouldNotBeAppointed",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "proposedPerson2",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "alternatePerson2",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "namedIndividuals",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "digitalEstateAdministration2",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "whoWasAppointedAsCourt",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "personsNamedInTheWill",
+      "ereignisse": [
+        "familienstand",
+        "tod",
+        "geburt"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "postMortemDataDonationTrustee",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "organDonationDecisionPerson",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "unterFeldId": "medicalSupervisionBy",
+      "ausgenommen": "behandelnde Ärztin/Arzt, keine Vollmacht/Vertretung"
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "heirsBriefOverview",
+      "ausgenommen": "bewusst nicht ans Testament gekoppelt (U2-ADR-067 §3, gesetzliche Erbfolge gilt unabhängig) — kein Dokument-Träger in der heutigen Architektur"
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "supportFromThesePersons",
+      "instrumentTyp": "living-will",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "confidentialityWaiverFor",
+      "instrumentTyp": "living-will",
+      "ereignisse": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    {
+      "sektorId": "people",
+      "feldId": "spouseOrCivilPartner",
+      "ausgenommen": "ist die Auslöser-Referenz selbst (Familienstand-Trigger), kein Prüfanlass-tragendes Dokument"
+    },
+    {
+      "sektorId": "pets",
+      "feldId": "pets",
+      "unterFeldId": "emergencyCarePersonContact",
+      "ausgenommen": "Haustier-Betreuungskontakt"
+    },
+    {
+      "sektorId": "pets",
+      "feldId": "pets",
+      "unterFeldId": "vetNameContact",
+      "ausgenommen": "Tierarzt-Kontakt"
+    },
+    {
+      "sektorId": "people",
+      "feldId": "childrenAndDependants",
+      "unterFeldId": "person",
+      "ausgenommen": "Familienbezug, kein Vorsorge-Instrument"
+    },
+    {
+      "sektorId": "people",
+      "feldId": "maintenanceObligationsAnd",
+      "unterFeldId": "person",
+      "ausgenommen": "Unterhalts-Empfänger/-Zahler, kein Vorsorge-Instrument"
+    },
+    {
+      "sektorId": "people",
+      "feldId": "whoProvidesThePrimaryCare",
+      "ausgenommen": "Pflegekontakt"
+    },
+    {
+      "sektorId": "finance",
+      "feldId": "taxAdvisor",
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "finance",
+      "feldId": "financialAdvisorNameContact",
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "health",
+      "feldId": "generalPractitioner",
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "advanceCare",
+      "feldId": "supportPerson",
+      "ausgenommen": "contact"
+    },
+    {
+      "sektorId": "health",
+      "feldId": "specialistDoctors",
+      "unterFeldId": "specialistDoctor",
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "health",
+      "feldId": "emergencyContacts",
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "health",
+      "feldId": "dentistNameContact",
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "administration",
+      "feldId": "homeKeyWhoHoldsOne",
+      "unterFeldId": "who",
+      "ausgenommen": "Schlüsselverwahrungs-Kontakt"
+    },
+    {
+      "sektorId": "housing",
+      "feldId": "landlordPropertyManagement",
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "housing",
+      "feldId": "furtherHomes",
+      "unterFeldId": "propertyManagement",
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "personal",
+      "feldId": "chaplainPastoralCarer",
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "emergencyPreparedness",
+      "feldId": "neighbourForEmergencies",
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "geburt",
+      "feldId": "geburt_hebamme",
+      "situationsfeld": true,
+      "ausgenommen": "Kontakt"
+    },
+    {
+      "sektorId": "erbfall",
+      "feldId": "erb_notar",
+      "situationsfeld": true,
+      "ausgenommen": "Kontakt"
+    }
+  ]
+}

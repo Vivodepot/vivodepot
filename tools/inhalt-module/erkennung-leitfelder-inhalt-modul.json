@@ -1,0 +1,99 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "erkennung-leitfelder",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "ERKENNUNG_LEITFELDER",
+  "eintraege": {
+    "enduring-power-of-attorney": {
+      "typ": "enduring-power-of-attorney",
+      "sektorId": "advanceCare",
+      "leitfeld": {
+        "sektorId": "advanceCare",
+        "feldId": "instrument:enduring-power-of-attorney"
+      },
+      "erfuellt": {
+        "wandler": "erkennung-leitfelder.enduring-power-of-attorney.erfuellt@1"
+      },
+      "gueltigAbFeld": {
+        "sektorId": "advanceCare",
+        "feldId": "liste:provisionInstruments:enduring-power-of-attorney:dateOfLastChange"
+      },
+      "textKey": "dokumentErkanntTextVorsorgevollmacht"
+    },
+    "living-will": {
+      "typ": "living-will",
+      "sektorId": "advanceCare",
+      "leitfeld": {
+        "sektorId": "advanceCare",
+        "feldId": "instrument:living-will"
+      },
+      "erfuellt": {
+        "wandler": "erkennung-leitfelder.living-will.erfuellt@1"
+      },
+      "gueltigAbFeld": {
+        "sektorId": "advanceCare",
+        "feldId": "liste:provisionInstruments:living-will:dateOfLastChange"
+      },
+      "textKey": "dokumentErkanntTextPatientenverfuegung"
+    },
+    "custodianship-declaration": {
+      "typ": "custodianship-declaration",
+      "sektorId": "advanceCare",
+      "leitfeld": {
+        "sektorId": "advanceCare",
+        "feldId": "instrument:custodianship-declaration"
+      },
+      "erfuellt": {
+        "wandler": "erkennung-leitfelder.custodianship-declaration.erfuellt@1"
+      },
+      "gueltigAbFeld": {
+        "sektorId": "advanceCare",
+        "feldId": "liste:provisionInstruments:custodianship-declaration:dateOfLastChange"
+      },
+      "textKey": "dokumentErkanntTextBetreuungsverfuegung"
+    },
+    "will": {
+      "typ": "will",
+      "sektorId": "advanceCare",
+      "leitfeld": {
+        "sektorId": "advanceCare",
+        "feldId": "instrument:will"
+      },
+      "erfuellt": {
+        "wandler": "erkennung-leitfelder.will.erfuellt@1"
+      },
+      "gueltigAbFeld": {
+        "sektorId": "advanceCare",
+        "feldId": "liste:provisionInstruments:will:dateOfLastChange"
+      },
+      "textKey": "dokumentErkanntTextTestament"
+    },
+    "passport": {
+      "typ": "passport",
+      "sektorId": "mobility",
+      "leitfeld": {
+        "sektorId": "mobility",
+        "feldId": "passportValidUntil"
+      },
+      "erfuellt": {
+        "wandler": "erkennung-leitfelder.passport.erfuellt@1"
+      },
+      "gueltigAbVomLeitfeld": true,
+      "textKey": "dokumentErkanntTextReisepass"
+    },
+    "driving-licence": {
+      "typ": "driving-licence",
+      "sektorId": "mobility",
+      "leitfeld": {
+        "sektorId": "mobility",
+        "feldId": "drivingLicenceValidUntil"
+      },
+      "erfuellt": {
+        "wandler": "erkennung-leitfelder.driving-licence.erfuellt@1"
+      },
+      "gueltigAbVomLeitfeld": true,
+      "textKey": "dokumentErkanntTextFuehrerschein"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "elster",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 26,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "nurImport",
+      "label",
+      "akzeptiert",
+      "waehrung",
+      "erkennen",
+      "parse",
+      "sprache",
+      "notiz",
+      "beschriftungen"
+    ],
+    "id": "elster",
+    "kategorie": "sektor",
+    "sektor": "finance",
+    "nurImport": true,
+    "akzeptiert": ".json,application/json",
+    "waehrung": "EUR",
+    "erkennen": {
+      "wandler": "elster.erkennen@1"
+    },
+    "parse": {
+      "wandler": "elster.parse@1"
+    },
+    "texteGetter": {
+      "label": "importElsterLabel"
+    },
+    "sprache": "de",
+    "notiz": {
+      "sektor": "finance",
+      "feld": "taxParticulars"
+    },
+    "beschriftungen": {
+      "steuerId": "Steuer-ID",
+      "finanzamt": "Finanzamt",
+      "steuernummer": "Steuernummer",
+      "veranlagung": "Veranlagung",
+      "bruttoarbeitslohn": "Bruttoarbeitslohn",
+      "lohnsteuer": "Lohnsteuer"
+    }
+  }
+}

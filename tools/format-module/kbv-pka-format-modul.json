@@ -1,0 +1,68 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "kbv-pka",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 2,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "nurExport",
+      "eigenesTor",
+      "einbettenWennTorOffen",
+      "mime",
+      "endung",
+      "toast",
+      "baue"
+    ],
+    "id": "kbv-pka",
+    "kategorie": "sektor",
+    "sektor": "advanceCare",
+    "nurExport": true,
+    "eigenesTor": true,
+    "einbettenWennTorOffen": true,
+    "mime": "application/fhir+json",
+    "endung": "json",
+    "baue": {
+      "wandler": "kbv-pka.baue@1"
+    },
+    "texte": {
+      "toast": "kbvPkaExportiert"
+    },
+    "texteGetter": {
+      "label": "kbvPkaExportLabel"
+    }
+  },
+  "import": {
+    "reihe": 8,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "nurImport",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "kbv-pka",
+    "kategorie": "sektor",
+    "sektor": {
+      "getter": "kbv-pka.sektor@1"
+    },
+    "nurImport": true,
+    "akzeptiert": ".json,application/fhir+json,application/json",
+    "erkennen": {
+      "wandler": "kbv-pka.erkennen@1"
+    },
+    "parse": {
+      "wandler": "kbv-pka.parse@1"
+    },
+    "texteGetter": {
+      "label": "kbvPkaExportLabel"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "xoev-verwaltung",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 4,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "rechtsraumGebunden",
+      "label",
+      "mime",
+      "endung",
+      "dateibasis",
+      "dateiname",
+      "dateinameStandard",
+      "toast",
+      "baue"
+    ],
+    "id": "xoev-verwaltung",
+    "kategorie": "sektor",
+    "sektor": "administration",
+    "rechtsraumGebunden": true,
+    "mime": "application/json",
+    "endung": "json",
+    "dateibasis": "Vivodepot_Verwaltung",
+    "dateiname": "dateinameVerwaltung",
+    "dateinameStandard": "FIM",
+    "baue": {
+      "wandler": "xoev-verwaltung.baue@1"
+    },
+    "texte": {
+      "toast": "exportVerwaltungFertig"
+    },
+    "texteGetter": {
+      "label": "exportVerwaltungLabel"
+    }
+  },
+  "import": {
+    "reihe": 14,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "akzeptiert",
+      "hinweis",
+      "erkennen",
+      "parse"
+    ],
+    "id": "xoev-verwaltung",
+    "kategorie": "sektor",
+    "sektor": "administration",
+    "akzeptiert": ".json,application/json",
+    "erkennen": {
+      "wandler": "xoev-verwaltung.erkennen@1"
+    },
+    "parse": {
+      "wandler": "xoev-verwaltung.parse@1"
+    },
+    "texte": {
+      "hinweis": "einlesenBundidHinweis"
+    },
+    "texteGetter": {
+      "label": "importVerwaltungLabel"
+    }
+  }
+}

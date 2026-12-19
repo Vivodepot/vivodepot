@@ -1,0 +1,12 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "ips-vorsorge",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "IPS_VORSORGE_ABBILDUNG",
+  "zeilen": {
+    "enduring-power-of-attorney": "vorsorgeVollmacht",
+    "living-will": "vorsorgePatientenverfuegung",
+    "custodianship-declaration": "vorsorgeBetreuungsverfuegung"
+  }
+}

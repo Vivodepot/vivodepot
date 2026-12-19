@@ -2,7 +2,7 @@
 <html lang="de">
 <head><meta charset="UTF-8">
 <!--
-  Vivodepot — Fassung v1.0.1094. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
+  Vivodepot — Fassung v1.0.1095. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
   SPDX-License-Identifier: EUPL-1.2 AND LicenseRef-Vivodepot-Vorlagen
   Copyright (c) 2026 Vivodepot GmbH, Berlin.
 
@@ -36,7 +36,7 @@
      (Gateway: X-Frame-Options DENY und Content-Security-Policy frame-ancestors 'none' je Antwort).
      Lokal und gehostet trägt den Schutz der Block „rahmen-schutz“ unten; Probe tests/d43-etappe6-csp.test.js. -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-pdPPVJfU8f1yeMi5h851JGvE3fG1WuspP2s70C6oOr4=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-RHzPusAXF3f5wlE7ivqVAI5fvPdWeTMxq/uMwXBYU4g=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-L/8O1XCldAXKRXqjbbnGm5m8ha9Pd3fu4FeU+HDgePk=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-rPv5v5rWPoUaj0SNydo35LrX/n7vTKmlxmtYpSiMW2I=' 'sha256-x06vHNM3drQKuoX2IQQjhoVzX+XXFMDZbWkVli5UmSc=' 'sha256-s2uGTGbwgxC5NhgFB+IBHm+6bH5PIPubTb+JZdgjbiU=' 'sha256-x2iovmeHWfLbZvIMRmERPPEqZ4QI8FlhsV5xClm51+k=' 'sha256-dtqFTp3KPvTqn6plFgKJEbTm8/RT1GsACS9qoxvD3mg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self' data:; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types default">
+      content="default-src 'none'; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-pdPPVJfU8f1yeMi5h851JGvE3fG1WuspP2s70C6oOr4=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-RHzPusAXF3f5wlE7ivqVAI5fvPdWeTMxq/uMwXBYU4g=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-Z9rXnCxOVLMhrxbXlg7m9vR/ZUJjQXw6WZm/dilDkeE=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-rPv5v5rWPoUaj0SNydo35LrX/n7vTKmlxmtYpSiMW2I=' 'sha256-x06vHNM3drQKuoX2IQQjhoVzX+XXFMDZbWkVli5UmSc=' 'sha256-s2uGTGbwgxC5NhgFB+IBHm+6bH5PIPubTb+JZdgjbiU=' 'sha256-x2iovmeHWfLbZvIMRmERPPEqZ4QI8FlhsV5xClm51+k=' 'sha256-dtqFTp3KPvTqn6plFgKJEbTm8/RT1GsACS9qoxvD3mg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self' data:; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -3034,7 +3034,7 @@ const APP_VERSION = 1;
 // aus, zeigt der Fuß-Stempel den ALTEN Stand — der SW-Cache-Stale-Fehler wird in einer Sekunde
 // sichtbar (mehrfach am 12./13.07. aufgetreten). Zusammen mit dem live gelesenen SW-Cache-Namen
 // beantwortet der Stempel: welche Bytes sind geladen (SCHALEN_STAND) und was hält der SW (SW-Cache).
-const SCHALEN_STAND = 'v1094';   // ⚠ mit sw.js CACHE gemeinsam hochzählen — v1094 (Zug zug-folge-g10-l4-2026-12-18): Sammelzug g10, Plan und feste Werte aus dem Format-Modul, Lese-App gibt eine geöffnete Datei wieder aus. Vorige: v1093 (Zug zug-folge-g9-l4-2026-12-17): Sammelzug g9, Anträge im Standardformat mit Bausteinen für Format-Module, Einlesen aus einem FHIR-Bündel, Antwortdatei mit Schreibweise, Ergänzungsschriften im PDF, Senden an eine Stelle über die Austausch-Brücke, Medikamente mit Grund des Absetzens (Schema 112), Anlass-Blatt und Druck aus der Bildschirmansicht, Kaufbeleg nur ES256
+const SCHALEN_STAND = 'v1095';   // ⚠ mit sw.js CACHE gemeinsam hochzählen — v1095 (Zug zug-modul-m10-l4-2026-12-18): Modul-Zug m10, elektronische Produktinformation (ePI) als Dokumenttyp-Modul im Rezept. Vorige: v1094 (Zug zug-folge-g10-l4-2026-12-18): Sammelzug g10, Plan und feste Werte aus dem Format-Modul, Lese-App gibt eine geöffnete Datei wieder aus.
 // Nach jedem Hochzählen die zwei Erzeuger mitlaufen lassen, sonst tragen ihre Dateien den alten Stand:
 // node tools/build-standzahlen.js schreibt STANDARDS.md, node tools/faktenbasis-erzeugen.js --ohne-suite
 // schreibt docs/faktenbasis.md. landung-vorbereiten fährt beide mit.
@@ -3175,7 +3175,7 @@ function heuteLokal(d = new Date()) {
 // Konstanten waren nie aneinander gebunden. Jetzt erzwungen: tests/build-datum-lockstep.test.js
 // vergleicht diese Zeile gegen die vorige Commit-Fassung und schlägt fehl, wenn SCHALEN_STAND
 // sich geändert hat, ohne dass BUILD_DATUM ebenfalls angefasst wurde. IMMER gemeinsam bumpen.
-const BUILD_DATUM = '2026-12-18';
+const BUILD_DATUM = '2026-12-19';
 // Schwelle (Tage), ab der der Versions-Hinweis erscheint. ~6 Monate.
 const VERSION_HINWEIS_SCHWELLE_TAGE = 183;
 // Als Datei geöffnet (file://) aktualisiert sich die Anwendung nie; der Öffnen-Schirm nennt die Fassung, ab dieser Schwelle als Hinweis.
@@ -5463,6 +5463,7 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:615e3073e35e1bd8441e21bd3832dc74244d6acc503595d373eee51b3d839993",
   "sha256:63225d029d17ce9040a35d72feecf7de65268deefae52023e0c857e5a1780fdc",
   "sha256:63264d86f18f44e8e1a9fe4959c371d4b3e9d20eb9abc0ff5024726760a33254",
+  "sha256:640f19156f379dd934a933ef044958ab2993cd562c12261e58232f12152e83fa",
   "sha256:65fab98ef641249ddd3439fb74fbdc631bf07ebce6eb8e60ac2e41437b15347a",
   "sha256:699d267ac67c028c614ff80c52562a8f409f99bdf9c0c1e743b2983ad2eaa018",
   "sha256:6b78ff5d1555363408b631466e13a5d0c60e1778871df75efaaae32b52ec4f6e",
@@ -5473,6 +5474,7 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:728dde1f072158de05a9e43e3cc75f5ead5ec49951bf465902f67bf9d4f716e2",
   "sha256:74fdd5a819ed4766d6cd4ef2a8be884ebc61d754e3152f918e04e35ed6b898ed",
   "sha256:76963f3ab7f9f039f45fa5349ff9ac5d0c5f0070957670b912c428d9061ba853",
+  "sha256:7bd48e34114213073217772500d956ce039d8061bd2388bb10a2504212ab7a26",
   "sha256:8211701bc1860c8baddf1258e90aa5e4e450e5adf15073df60c0188db4326055",
   "sha256:850124d8adf402ffbcb9e9ee16c074a59926c7f5ef6428ac3740491a32acd28a",
   "sha256:85e0090c189575c6832712f64e3935c31dfd11a625ece695884f4595442eb73e",
@@ -5488,6 +5490,7 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:9ada8571ffdcc8c62e71f9dbef31ff920687c956c2749a22dc6575a262167f94",
   "sha256:9f41faf3d8b167a407568436b1138d9e842081351786b13144e1935352293bc6",
   "sha256:a349e68d1d95c99b7f4d8813cc22470fb1d6716a8175ac5c8f7c0647966a6b54",
+  "sha256:a584f422a89976341e43983edcb7de4bed18d4f9afe15658b9735d1780b7ef58",
   "sha256:a84aba429ebe19408ee5bf77a0184951bae73a3df432c4143553ebfc3e4d920c",
   "sha256:aa5c5e876c719cdc4317e93d6cfc878774f263534fb7ecaa46b959406a0baecd",
   "sha256:b06e3470d914a61ae2847948560339881532154eaf2593e3a4b8ce4e2cc7485a",
@@ -5520,6 +5523,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:00ab963029cbc80ab683a05358585a644debdd5c39bf7a78311fb3640c4453fa",
   "sha256:00e7c312a58f24e5b7fd26c8ef8ac30278acef6aea64f47671c21eb1367e4f81",
   "sha256:012e3e3a23dfeb26cccbfe40b82f7c2cc233fff2489e1860fd862b3cb42c92be",
+  "sha256:02c383e4a96176ebab2a38210a16ad99a045ed22dc229044f9c3b08cb2baa052",
   "sha256:0340060ac161dc0b82642762c7de9e40815468e4833f9fb1fe9adbe30461bfd3",
   "sha256:03e4db048a46988f5fbf42c38daa60ac52b6db6d2df4f4dae2e674b4bfd2b6a1",
   "sha256:040a4d7a87935f4f701059ca7cb7971bf835c95a56f98891e887a51159e7570c",
@@ -5529,6 +5533,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:0653cd0736324cdebf10933e668c2d9b54e66b93f8ce8e7f690a9f36bbcf7d51",
   "sha256:0657cf8f07a60347f91e4bf900287092c945807333348c04d79ccf5b39521d68",
   "sha256:07863b2944d284c9dbe6b8aca7fd5beb7aeb76e7783b8730a326439876917587",
+  "sha256:07ef5f9e67a605f5eb31fa1b2d20a6463747d11a8abfbfbee0d77cda70ec3f81",
   "sha256:0854de108702f55143e767e17b07713018d935e0eb389d4ede51363e3b69a735",
   "sha256:0869e6b6d2d302ba96b472d4432833e9e35306c8f050d63c90cdcd77b0408f49",
   "sha256:089e28d639a3b7ca1a530ef971963bf82fbce12234eef468249c8368c9f51dfa",
@@ -5564,6 +5569,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:18974018a9224bc94d49532fbe82de9ce4b81eb5353a49c5031ff0bb3a90124b",
   "sha256:197639f092baeb723ef946475a53b0c87bb7ef26a760e969c1d26ae8ebaccbe2",
   "sha256:1a0b18c37ce583b608790e55148334e2f2a324b3547e99a5fae7d7b210ee5f8c",
+  "sha256:1a7cfe8bff5a1f7c3045500352eb5e62a55d221f91b47df5ff85524dc5863c91",
   "sha256:1ad49abb589a47188f7986fa0f3308ba7ecd706327edd0c19f623ad0a4bcce7d",
   "sha256:1ae2de3658ce8cf27975c89f91961636247e6de007a072a5fee9fb72d673bdf1",
   "sha256:1c8d8e8c2194f7fa43ecec269f62a2cc244d5e8a99debc9e3680fc67e98909f7",
@@ -5572,6 +5578,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:1d9c3382cba2779a79bd2d9ee1d0f73c7e0aa6ec9a5490f533bef757d7f4f298",
   "sha256:1dd621218f4bce47d4d862cee94ba9fcca13602ef554361edb42ee42662f8b67",
   "sha256:1e1163149e56b136ed7576bd238b883f2512acc61be2f7c9a807485f4140f8eb",
+  "sha256:1e2415103af3dc323d275bfafaff3a463eef0231fed6187f36137abec8ae21da",
   "sha256:1fc86936a24087941c65b2c2cb9893eb43c296345f2596f5be41499ffb4b77a7",
   "sha256:21097d3de63f6675423c226be663762555c6ec52403a338754f5c2faeb653dbd",
   "sha256:21b9d470296dbbc6ea0e136889279af595835a43bd478c2e147b0cfcc66d5d9e",
@@ -5593,6 +5600,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:29001bae2aae2a8da289920f405df17d40a4c19982ab26d307780d15097721f9",
   "sha256:2984e8638a1baaffe3f1bfdf4ab73f890ec958353f037124c29dc340686f8d24",
   "sha256:2b675ddc33ccc7c67d511e773b1e808877e84d9c3f516529eaf517dfa5caeae5",
+  "sha256:2b9b474937197b991651e10635888b879042adc1fa8b740187f58c1dde0b39c4",
   "sha256:2be22b9db400991a34e2544b192a105023d1f2ffbff360dbd78050684a3f9df5",
   "sha256:2bfe7a8129ec011d82f5414ac731c8c4ebc8617576c0e03d0f7bbd6618c4464d",
   "sha256:2c5d83d3bd8488661830f4ed69c0ccb22de40a4376504b83e3dedfaa51758d27",
@@ -5600,6 +5608,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:2cfbf184f982fb4994a2e5b16065f66b6eea19ccec1b88c5d74c2a9fbacf6e89",
   "sha256:2d1ba933bccefd88f14df051eee79347e8ee58af9542d2d8fd8457d16d2ea21b",
   "sha256:2d590f8db899286e68cadfd997f4d2432196d45a47b73691a5c148bb38296dfd",
+  "sha256:2d7704613343f15b4ae8267375e1aabd9621a1a51a86c5eaf223b38176f81e4c",
   "sha256:2df2d7375e8f4c29d1855b7cdcc7152cdf0ed059a3ba5caa3f602ce1eacb7ac7",
   "sha256:2ed1acce49b700471e62beddf17a7262e88b3ff73753f220f44af3d5739f26c6",
   "sha256:2ed991a1f8cb66ff4c1d8fc0ac701598c78d3496f0fa92d4dfa0549ab82300fd",
@@ -5716,6 +5725,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:6bbddc02bbde4b2914d4c8c3131ab26665b463e7761ee67db221a7730537327d",
   "sha256:6bc5b32f95ac29fcc05de808071565999d8751c725d63b5c4aded4b050116819",
   "sha256:6c00de2fdf1a7dee8db45a09374bbaabc5f6f9c7d05442a58b7053090aaceb54",
+  "sha256:6d257a46f898c3fc0eddda0a2d73cc17b17f89130144d83cffa0d423f9531c7a",
   "sha256:6d504e90e4bacef7605d2e4c0c783aaa083cb7a93e86cbe2639dad22ebc0bc48",
   "sha256:6d53428dc0111a94415db83f7087477918efbf99555e141fbe445c6304bbef5f",
   "sha256:6d7e0f206305ed3c0a9380868d1b860da5f0b9643e67592071af1f8480262e69",
@@ -5774,6 +5784,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:86feb644057ea7d691222e9328b1640c53a4ed937bbf805f88c0f9b11d48df97",
   "sha256:877b568b4daff990d80fe1beabf53a7b1fda77d028752a1119b181f2eb4ce032",
   "sha256:87c411606241e5868cbe05647aa30dff616d334a6eab848dea9a211d39a1a80a",
+  "sha256:88b6eccaae4f9fc2cf102a253d7f3a09ecb1e0d635a30745433370154a097409",
   "sha256:89cbe769c77b40e5d419f852c5cfb7def4957198575253e4111ecdb25e3c33d2",
   "sha256:89dfce37d07521635653ff6e7b4eec1768bf7b73fcb464199669d6b5c0e124ef",
   "sha256:8a1ab1002e62b09dcf8d40838c9c2e65bbbeb1493b6237ed739e74aa71122090",
@@ -5821,6 +5832,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:995d1c0ce07f8ec226b732822bd99775b1a467d1965fb548cfbeaf9f52eba467",
   "sha256:9a01109354bbf33e180ddf0da88a573a0e31a091692f73ee7b6bdd2cc7f72a2b",
   "sha256:9a3f0bc477e167027bb1c0e528f08936e99398df461c1d8207f438876aa65652",
+  "sha256:9ada8571ffdcc8c62e71f9dbef31ff920687c956c2749a22dc6575a262167f94",
   "sha256:9b0f5674b39a7a33ee241ef5e651b7962c0f4b54d9154569983d8693ec915418",
   "sha256:9bfe02f0f85e8e3da9c8c89312dc3a47804cb0058620774afe3e8a6d9c83acf4",
   "sha256:9c6704ae363047b282c1a54291ad563e458eb5a81949422b1ec6fb6df0611519",
@@ -5937,6 +5949,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:d53cd2e617e2b9cc963ee0dc0c8ca5026ca972bcaf242e89e8799419e9d41875",
   "sha256:d59c73110fd52b6c39226275a11908a39009be5ff8c3e54765d97c6d1db70fc0",
   "sha256:d7a68817d662721a1dee9989c27265436951b51af9037302f75df2d19dd3ade8",
+  "sha256:d7febc537ec63a31f7dca73b61f823e2bab3b2786c6481eae814c55bedee2f13",
   "sha256:d943e94468368af384a1142841bde3f876474ff74006c5bcb70ce0d2d5b4d83b",
   "sha256:d98aaf825628de15b59a02d83b44720c25cbf2bfd9a238fa684c5a39f81bccd8",
   "sha256:d9fb94d3337cf033dee1b1076d0a700b690f9ac898e72b3e04970a19dd001ea6",
@@ -5964,6 +5977,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:e8af4c9308a1cc2b3018c66b914b8f7f598007d557016bb10037ebec2fa2837c",
   "sha256:e92e8beb8e38f1a0c20253bdb775f129f7a483f0a33f35bec18a2e7981f6b342",
   "sha256:ea2ce25c0b69eb0dcd6d4693ac946594896c3426fe5bd34a8cda6a8a8f716f5a",
+  "sha256:eab2e7bc53c54b1686fdd8b34c55277143f27e66bf6793079c61946e46969d67",
   "sha256:ec0979eca20bdf2ec93fef2208281c1beb1a956b5bc78d61dddc2e6a2909bfd8",
   "sha256:ec0e1164868384a5d21d349b1383524add3f9964ec296a537edc396fc9ebce27",
   "sha256:ec6ae8647832bdaefd9ac4bb590dc908e2d2b04b55991cb6cead9d00f92a7815",
@@ -5986,6 +6000,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:f545610b8ca336a8fbea9c5b1187911877b1f90af6d30a9bab2f48aee39bf6c7",
   "sha256:f61d71827807c73bece1186d31ea3b645c4f2e8b9215fd95603b17c4f0f2a4e1",
   "sha256:f6a8ae9343bb5b5ef1415ada21f7bc69b74cc8fa9ebac433de485a4e83359763",
+  "sha256:f7a29fabc5cc6e5f9d41b9eff24917dcf07a35f827228a44609bafce198afbe4",
   "sha256:f83a315b153b8486359fbc28d0180ada8971e0404fe2f03e54d9b87b28c0e5ee",
   "sha256:f8423d7ca43890bb39f40ba7dad2a172810a9d459f6cd3b1bc63308439af2526",
   "sha256:fa0be864527a2abd3967bd1c123f0a4fde2b2d1b04c23ee8b1c4904ebca5f980",

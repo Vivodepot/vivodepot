@@ -1,0 +1,33 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "xmeld",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 22,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "nurImport",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "xmeld",
+    "kategorie": "sektor",
+    "sektor": "identity",
+    "nurImport": true,
+    "akzeptiert": ".xml,application/xml,text/xml",
+    "erkennen": {
+      "wandler": "xmeld.erkennen@1"
+    },
+    "parse": {
+      "wandler": "xmeld.parse@1"
+    },
+    "texteGetter": {
+      "label": "importXmeldLabel"
+    }
+  }
+}

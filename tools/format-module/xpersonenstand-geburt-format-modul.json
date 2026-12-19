@@ -1,0 +1,43 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "xpersonenstand-geburt",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 24,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "nurImport",
+      "label",
+      "quelle",
+      "xpsAbgleich",
+      "einlesen",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "xpersonenstand-geburt",
+    "kategorie": "sektor",
+    "sektor": {
+      "getter": "xpersonenstand-geburt.sektor@1"
+    },
+    "nurImport": true,
+    "xpsAbgleich": true,
+    "einlesen": {
+      "wandler": "xpersonenstand-geburt.einlesen@1"
+    },
+    "akzeptiert": ".xml,application/xml,text/xml",
+    "erkennen": {
+      "wandler": "xpersonenstand-geburt.erkennen@1"
+    },
+    "parse": {
+      "wandler": "xpersonenstand-geburt.parse@1"
+    },
+    "texteGetter": {
+      "label": "importXpsGeburtLabel",
+      "quelle": "importXpsGeburtQuelle"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "xps-sterbefall",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "XPS_STERBEFALL_ZUORDNUNG",
+  "zeilen": [
+    {
+      "feld": "givenName",
+      "ziel": "vorname"
+    },
+    {
+      "feld": "familyName",
+      "ziel": "familienname"
+    },
+    {
+      "feld": "birthName",
+      "ziel": "geburtsname"
+    },
+    {
+      "feld": "birthDate",
+      "ziel": "geburtstag",
+      "ausRohwert": true,
+      "transform": {
+        "wandler": "xps-sterbefall.3.transform@1"
+      }
+    },
+    {
+      "feld": "birthPlace",
+      "ziel": "geburtsort"
+    },
+    {
+      "feld": "gender",
+      "ziel": "geschlecht",
+      "ausRohwert": true,
+      "transform": {
+        "wandler": "xps-sterbefall.5.transform@1"
+      }
+    },
+    {
+      "feld": "street",
+      "ziel": "strasse"
+    },
+    {
+      "feld": "houseNumber",
+      "ziel": "hausnummer"
+    },
+    {
+      "feld": "postalCode",
+      "ziel": "plz"
+    },
+    {
+      "feld": "city",
+      "ziel": "ort"
+    },
+    {
+      "feld": "nationality",
+      "ziel": "staatsangehoerigkeit"
+    },
+    {
+      "feld": "maritalStatus",
+      "ziel": "familienstand"
+    }
+  ]
+}

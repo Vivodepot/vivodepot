@@ -1,0 +1,66 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "sd-jwt-vc-identitaet",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 3,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "mime",
+      "endung",
+      "kompakt",
+      "dateibasis",
+      "dateiname",
+      "eudiw",
+      "toast",
+      "baue"
+    ],
+    "id": "sd-jwt-vc-identitaet",
+    "kategorie": "sektor",
+    "sektor": "identity",
+    "mime": "application/dc+sd-jwt",
+    "endung": "sd-jwt",
+    "kompakt": true,
+    "dateibasis": "Vivodepot_Identitaet",
+    "dateiname": "dateinameIdentitaet",
+    "eudiw": true,
+    "baue": {
+      "wandler": "sd-jwt-vc-identitaet.baue@1"
+    },
+    "texte": {
+      "toast": "exportIdentitaetFertig"
+    },
+    "texteGetter": {
+      "label": "exportIdentitaetLabel"
+    }
+  },
+  "import": {
+    "reihe": 11,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "sd-jwt-vc-identitaet",
+    "kategorie": "sektor",
+    "sektor": "identity",
+    "akzeptiert": ".json,application/json,.sd-jwt,application/dc+sd-jwt",
+    "erkennen": {
+      "wandler": "sd-jwt-vc-identitaet.erkennen@1"
+    },
+    "parse": {
+      "wandler": "sd-jwt-vc-identitaet.parse@1"
+    },
+    "texteGetter": {
+      "label": "importIdentitaetLabel"
+    }
+  }
+}

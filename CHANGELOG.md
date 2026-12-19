@@ -19,6 +19,11 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1095] – 2026-12-18
+
+### Hinzugefügt
+- Elektronische Produktinformation (ePI): Eine Packungsbeilage nach dem EU-Standard ePI (ePI Implementation Guide 1.0.0 auf HL7 FHIR 5.0.0) oder nach dem internationalen HL7-Profil (emedicinal-product-info 1.0.0) wird als Packungsbeilage erkannt und unverändert abgelegt. Die Ansicht zeigt ihre Abschnitte. Ausgegeben wird genau die abgelegte Datei, als Datei, als PDF mit der Datei als Anhang oder als Link mit Abholseite. Die Beschriftung kommt je Sprache aus einem Textmodul.
+
 ## [v1.0.1094] – 2026-12-18
 
 ### Hinzugefügt

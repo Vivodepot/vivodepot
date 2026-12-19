@@ -1,0 +1,73 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "notfall-karte-schalter",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "NOTFALL_KARTE_SCHALTER",
+  "eintraege": [
+    {
+      "id": "allergies",
+      "etikett": {
+        "wandler": "notfall-karte-schalter.0.etikett@1"
+      },
+      "felder": [
+        "allergiesMedicationFoodOther"
+      ]
+    },
+    {
+      "id": "medication",
+      "etikett": {
+        "wandler": "notfall-karte-schalter.1.etikett@1"
+      },
+      "felder": [
+        "medicationOngoing"
+      ]
+    },
+    {
+      "id": "conditions",
+      "etikett": {
+        "wandler": "notfall-karte-schalter.2.etikett@1"
+      },
+      "felder": [
+        "chronicConditionsDiagnoses"
+      ]
+    },
+    {
+      "id": "bloodType",
+      "etikett": {
+        "wandler": "notfall-karte-schalter.3.etikett@1"
+      },
+      "felder": [
+        "bloodType"
+      ]
+    },
+    {
+      "id": "contacts",
+      "etikett": {
+        "wandler": "notfall-karte-schalter.4.etikett@1"
+      },
+      "felder": [
+        "emergencyContacts"
+      ]
+    },
+    {
+      "id": "livingWill",
+      "etikett": {
+        "wandler": "notfall-karte-schalter.5.etikett@1"
+      },
+      "felder": [
+        "liste:provisionInstruments:living-will:storageLocation"
+      ]
+    },
+    {
+      "id": "organDonation",
+      "etikett": {
+        "wandler": "notfall-karte-schalter.6.etikett@1"
+      },
+      "felder": [
+        "liste:provisionInstruments:living-will:organDonation",
+        "liste:provisionInstruments:living-will:organDonationDecisionPerson"
+      ]
+    }
+  ]
+}

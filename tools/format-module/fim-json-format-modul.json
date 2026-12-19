@@ -1,0 +1,70 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "fim-json",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 8,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "rechtsraumGebunden",
+      "label",
+      "mime",
+      "endung",
+      "dateibasis",
+      "dateiname",
+      "dateinameStandard",
+      "toast",
+      "baue"
+    ],
+    "id": "fim-json",
+    "kategorie": "sektor",
+    "sektor": "administration",
+    "rechtsraumGebunden": true,
+    "mime": "application/json",
+    "endung": "json",
+    "dateibasis": "Vivodepot_Verwaltung_FIM",
+    "dateiname": "dateinameVerwaltung",
+    "dateinameStandard": "FIM",
+    "baue": {
+      "wandler": "fim-json.baue@1"
+    },
+    "texte": {
+      "toast": "exportFimFertig"
+    },
+    "texteGetter": {
+      "label": "exportFimLabel"
+    }
+  },
+  "import": {
+    "reihe": 15,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "akzeptiert",
+      "hinweis",
+      "erkennen",
+      "parse"
+    ],
+    "id": "fim-json",
+    "kategorie": "sektor",
+    "sektor": "administration",
+    "akzeptiert": ".json,application/json",
+    "erkennen": {
+      "wandler": "fim-json.erkennen@1"
+    },
+    "parse": {
+      "wandler": "fim-json.parse@1"
+    },
+    "texte": {
+      "hinweis": "einlesenBundidHinweis"
+    },
+    "texteGetter": {
+      "label": "importFimLabel"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "xpersonenstand-sterbefall",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 23,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "nurImport",
+      "fachpfad",
+      "label",
+      "quelle",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "xpersonenstand-sterbefall",
+    "kategorie": "sektor",
+    "sektor": {
+      "getter": "xpersonenstand-sterbefall.sektor@1"
+    },
+    "nurImport": true,
+    "fachpfad": true,
+    "akzeptiert": ".xml,application/xml,text/xml",
+    "erkennen": {
+      "wandler": "xpersonenstand-sterbefall.erkennen@1"
+    },
+    "parse": {
+      "wandler": "xpersonenstand-sterbefall.parse@1"
+    },
+    "texteGetter": {
+      "label": "importXpsSterbefallQuelle",
+      "quelle": "importXpsSterbefallQuelle"
+    }
+  }
+}

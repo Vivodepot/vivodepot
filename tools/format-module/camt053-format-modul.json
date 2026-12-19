@@ -1,0 +1,33 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "camt053",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 21,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "nurImport",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "camt053",
+    "kategorie": "sektor",
+    "sektor": "finance",
+    "nurImport": true,
+    "akzeptiert": ".xml,application/xml,text/xml",
+    "erkennen": {
+      "wandler": "camt053.erkennen@1"
+    },
+    "parse": {
+      "wandler": "camt053.parse@1"
+    },
+    "texteGetter": {
+      "label": "importCamtLabel"
+    }
+  }
+}

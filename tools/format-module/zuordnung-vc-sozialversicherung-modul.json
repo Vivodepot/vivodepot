@@ -1,0 +1,156 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "vc-sozialversicherung",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "VC_SOZIALVERSICHERUNG_MAPPING",
+  "zeilen": [
+    {
+      "feld": "pensionInsuranceNumbers",
+      "ziel": "pension_insurance_numbers",
+      "sd": true,
+      "ausRohwert": true,
+      "alsListe": true,
+      "transform": {
+        "wandler": "vc-sozialversicherung.0.transform@1"
+      },
+      "rueck": {
+        "wandler": "vc-sozialversicherung.0.rueck@1"
+      }
+    },
+    {
+      "feld": "longTermCareFundNumbers",
+      "ziel": "care_insurance_numbers",
+      "sd": true,
+      "ausRohwert": true,
+      "alsListe": true,
+      "transform": {
+        "wandler": "vc-sozialversicherung.1.transform@1"
+      },
+      "rueck": {
+        "wandler": "vc-sozialversicherung.1.rueck@1"
+      }
+    },
+    {
+      "feld": "severeDisabilityCards",
+      "ziel": "severe_disability_cards",
+      "sd": true,
+      "ausRohwert": true,
+      "alsListe": true,
+      "transform": {
+        "wandler": "vc-sozialversicherung.2.transform@1"
+      },
+      "rueck": {
+        "wandler": "vc-sozialversicherung.2.rueck@1"
+      }
+    },
+    {
+      "feld": "reducedRateProofs",
+      "ziel": "reduced_rate_proofs",
+      "sd": true,
+      "ausRohwert": true,
+      "alsListe": true,
+      "transform": {
+        "wandler": "vc-sozialversicherung.3.transform@1"
+      },
+      "rueck": {
+        "wandler": "vc-sozialversicherung.3.rueck@1"
+      }
+    },
+    {
+      "feld": "longTermCareFund",
+      "ziel": "care_insurance_fund",
+      "sd": true
+    },
+    {
+      "feld": "longTermCareFundPhone",
+      "ziel": "care_insurance_phone",
+      "sd": true
+    },
+    {
+      "feld": "careLevel",
+      "ziel": "care_level",
+      "sd": true
+    },
+    {
+      "feld": "careLevelSinceYear",
+      "ziel": "care_level_since",
+      "sd": true
+    },
+    {
+      "feld": "careLevelTimeLimitedUntil",
+      "ziel": "care_level_valid_until",
+      "sd": true
+    },
+    {
+      "feld": "noticeDated",
+      "ziel": "care_level_decision_date",
+      "sd": true
+    },
+    {
+      "feld": "longTermCareAllowanceTypeOf",
+      "ziel": "care_allowance",
+      "sd": true
+    },
+    {
+      "feld": "longTermCareAllowanceAmount",
+      "ziel": "care_allowance_amount",
+      "sd": true
+    },
+    {
+      "feld": "longTermCareAllowanceEarlier",
+      "ziel": "care_allowance_previous_note",
+      "sd": true
+    },
+    {
+      "feld": "degreeOfDisabilityGdb",
+      "ziel": "disability_degree",
+      "sd": true
+    },
+    {
+      "feld": "markers",
+      "ziel": "disability_marks",
+      "sd": true
+    },
+    {
+      "feld": "gdbReviewReAssessmentDate",
+      "ziel": "disability_review_due",
+      "sd": true
+    },
+    {
+      "feld": "homeCareServiceNameContact",
+      "ziel": "outpatient_care_service",
+      "sd": true
+    },
+    {
+      "feld": "careHomeAssistedLiving",
+      "ziel": "care_home",
+      "sd": true
+    },
+    {
+      "feld": "careContractStorageLocation",
+      "ziel": "care_contract_location",
+      "sd": true
+    },
+    {
+      "feld": "terminationDate",
+      "ziel": "termination_date",
+      "sd": true
+    },
+    {
+      "feld": "registeredAsJobSeekingOn",
+      "ziel": "job_seeking_registration_date",
+      "sd": true
+    },
+    {
+      "feld": "registeredAsUnemployedOn",
+      "ziel": "unemployment_registration_date",
+      "sd": true
+    },
+    {
+      "feld": "noticeFromTheAgenturFRArbeit",
+      "ziel": "employment_agency_decision",
+      "sd": true
+    }
+  ]
+}

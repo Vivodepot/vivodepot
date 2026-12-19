@@ -1,0 +1,68 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "sd-jwt-vc-sozialversicherung",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "export": {
+    "reihe": 7,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "mime",
+      "endung",
+      "kompakt",
+      "dateibasis",
+      "dateiname",
+      "sensibelOpt",
+      "eudiw",
+      "toast",
+      "baue"
+    ],
+    "id": "sd-jwt-vc-sozialversicherung",
+    "kategorie": "sektor",
+    "sektor": "socialInsurance",
+    "mime": "application/dc+sd-jwt",
+    "endung": "sd-jwt",
+    "kompakt": true,
+    "dateibasis": "Vivodepot_Sozialversicherung",
+    "dateiname": "dateinameSozialversicherung",
+    "sensibelOpt": true,
+    "eudiw": true,
+    "baue": {
+      "wandler": "sd-jwt-vc-sozialversicherung.baue@1"
+    },
+    "texte": {
+      "toast": "exportSozialversicherungFertig"
+    },
+    "texteGetter": {
+      "label": "exportSozialversicherungLabel"
+    }
+  },
+  "import": {
+    "reihe": 13,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "sektor",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "sd-jwt-vc-sozialversicherung",
+    "kategorie": "sektor",
+    "sektor": "socialInsurance",
+    "akzeptiert": ".json,application/json,.sd-jwt,application/dc+sd-jwt",
+    "erkennen": {
+      "wandler": "sd-jwt-vc-sozialversicherung.erkennen@1"
+    },
+    "parse": {
+      "wandler": "sd-jwt-vc-sozialversicherung.parse@1"
+    },
+    "texteGetter": {
+      "label": "importSozialversicherungLabel"
+    }
+  }
+}

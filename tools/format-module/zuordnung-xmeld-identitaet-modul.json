@@ -1,0 +1,122 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "xmeld-identitaet",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "XMELD_IDENTITAET_MAPPING",
+  "zeilen": [
+    {
+      "feld": "givenName",
+      "ziel": "vorname",
+      "register": [
+        {
+          "ziel": "type.NameNatuerlichePerson/vornamen",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "familyName",
+      "ziel": "nachname",
+      "register": [
+        {
+          "ziel": "type.NameNatuerlichePerson/familienname.unstrukturiert",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "birthName",
+      "ziel": "geburtsname",
+      "register": [
+        {
+          "ziel": "type.NameNatuerlichePerson/geburtsname.unstrukturiert",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "birthDate",
+      "ziel": "geburtsdatum",
+      "register": [
+        {
+          "ziel": "type.Geburt/geburtsdatum",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "birthPlace",
+      "ziel": "geburtsort",
+      "register": [
+        {
+          "ziel": "type.Geburt/geburtsort",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "nationality",
+      "ziel": "nationalitaet",
+      "rueck": {
+        "wandler": "xmeld-identitaet.5.rueck@1"
+      },
+      "register": [
+        {
+          "ziel": "type.Anmeldung.NatuerlichePerson/staatsangehoerigkeit",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "street",
+      "ziel": "strasse",
+      "register": [
+        {
+          "ziel": "type.AnschriftMelderecht.Inland/strasse",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "houseNumber",
+      "ziel": "hausnummer",
+      "register": [
+        {
+          "ziel": "type.AnschriftMelderecht.Inland/hausnummer",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "postalCode",
+      "ziel": "plz",
+      "register": [
+        {
+          "ziel": "type.AnschriftMelderecht.Inland/postleitzahl",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "city",
+      "ziel": "ort",
+      "register": [
+        {
+          "ziel": "type.AnschriftMelderecht.Inland/wohnort",
+          "grad": "exakt"
+        }
+      ]
+    },
+    {
+      "feld": "maritalStatus",
+      "ziel": "familienstand",
+      "register": [
+        {
+          "ziel": "type.Familienstand/familienstand",
+          "grad": "exakt"
+        }
+      ]
+    }
+  ]
+}
