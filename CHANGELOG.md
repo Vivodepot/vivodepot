@@ -19,6 +19,81 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1101] – 2026-12-20
+
+### Neu
+- Bestehende Listeneinträge lassen sich direkt in ihren Feldern ändern, ohne Bearbeiten-Knopf; unter einem eingelesenen Feld steht seine Herkunft.
+- Eine Unterangabe an einem Chip kann auf ein Dokument aus „Meine Dokumente“ verweisen.
+- Eine Datei für eine empfangende Person wird als JWE (RFC 7516) verschlüsselt; daneben gibt es dieselbe Auswahl als PDF, gekennzeichnet als „nicht verschlüsselt“.
+
+### Geändert
+- Zieht ein Feld in einen anderen Bereich um, sehen Kreise es an der neuen Stelle genau dann, wenn sie es an der alten Stelle sahen.
+
+### Behoben
+- Ein Kreis bekommt durch einen Feld-Umzug keinen ganzen Bereich mehr dazu. Nimmt die Person einen solchen Bereich aus dem Kreis, kommt er beim nächsten Öffnen nicht zurück.
+- Ein offener Dialog nimmt den Hintergrund aus Tastaturbedienung und Vorleseprogramm.
+- Ein entferntes Modul kommt beim nächsten Speichern und Start nicht zurück.
+- Eine Frist-Regel aus einem Modul verhindert den Start der Anwendung nicht mehr.
+- Nach dem Sperren bleiben keine Angaben und kein geöffnetes Dokument auf dem Bildschirm; das Vorlesen endet.
+
+### Sicherheit
+- VD-SEC-057 (hoch): Behoben in v1101.
+  Fehler: War ein Dokument oder ein Blatt im Vollbild geöffnet, zum Beispiel eine Patientenverfügung, blieb es nach
+  dem Sperren oder Schließen des Depots lesbar stehen. Ein laufendes Vorlesen konnte weiterlaufen, und Suche,
+  Meldungen und Leisten konnten Angaben behalten. Betroffen sind die Fassungen vor v1101. Gefunden in einer internen
+  Prüfung.
+  Behebung: Beim Sperren und Schließen stellt die Anwendung die Seite auf den Stand vor dem Öffnen des Depots
+  zurück, und das Vorlesen endet. Ein PDF, das in einem eigenen Browser-Tab geöffnet ist, bleibt dort offen.
+  Abhilfe: auf v1101 aktualisieren. In älteren Fassungen das Depot speichern und den Browser-Tab schließen, bevor
+  das Gerät unbeaufsichtigt bleibt.
+- VD-SEC-058 (hoch): Behoben in v1101.
+  Fehler: Seit v1077 ist der Bereich „Vermögen und Einkommen“ in andere Bereiche überführt. Standen danach am alten
+  und am neuen Ort verschiedene Angaben, konnten geschützte Angaben vom alten Ort ohne Freigabe an einen
+  Empfängerkreis gelangen, der diesen Bereich sehen durfte: in seiner Datei, seinem QR-Code oder über sein eigenes
+  Passwort in der Depot-Datei. Das betraf Einkommen, Wohnkosten, monatliche Belastungen und
+  Unterhaltsverpflichtungen. Betroffen sind die Fassungen v1077 bis v1100. Gefunden in einer internen Prüfung.
+  Behebung: Eine Angabe, die am alten Ort stehen bleibt, ist so geschützt wie am neuen Ort.
+  Abhilfe: auf v1101 aktualisieren und die Depot-Datei einmal speichern, wenn darin ein eigenes Passwort für eine
+  andere Person eingerichtet ist. Bereits weitergegebene Dateien und QR-Codes ändert die Aktualisierung nicht.
+
+## [v1.0.1100] – 2026-12-20
+
+### Geändert
+- Keine sichtbaren Änderungen in der Anwendung.
+
+## [v1.0.1099] – 2026-12-20
+
+### Geändert
+- Angaben zur eigenen Person: Die Vorlagen nennen für Felder wie Vorname, Familienname oder E-Mail jetzt den Zweck, für das spätere automatische Ausfüllen. In der Oberfläche ändert sich damit noch nichts.
+
+## [v1.0.1098] – 2026-12-20
+
+### Geändert
+- Meine Dokumente: Eine neu eingelesene ePI heißt „Produktinformation (ePI)“ statt „Packungsbeilage (ePI)“. Bereits abgelegte Dokumente behalten ihren Namen.
+
+## [v1.0.1097] – 2026-12-20
+
+### Geändert
+- Gestaltung: Der aktive Eintrag in Seitenleiste und Abschnittsliste trägt keine Linie links mehr. Er hebt sich durch eine eigene Fläche und halbfette Schrift ab, meist zusätzlich durch einen feinen Ring.
+- Gestaltung: Die Begrüßungsseite (Depot anlegen oder öffnen) ist flach gezeichnet; die Karte hat eine feine Linie, die Knöpfe haben keinen Schatten.
+- Gestaltung: Die Symbolknöpfe der Kopfleiste am Handy (Suche, Darstellung, Menü-Marke) haben eine einheitliche Form. Die Liste eines Bereichs und die Abschnitte stehen ohne Rahmen, die Kacheln der Übersicht ohne Schatten.
+
+### Neu
+- Für Autorinnen und Autoren von Modulen: Schema und Bauanleitung für die Modulart „fragenliste“ (Vorschlagsfragen je Anlass). Die Anwendung nimmt Module dieser Art noch nicht auf.
+
+## [v1.0.1096] – 2026-12-19
+
+### Hinzugefügt
+- SMART Health Link mit PDF: Hat ein Dokument in der Mappe eine PDF-Fassung, trägt ein Link beide zusammen, beide verschlüsselt und nur über das Manifest abrufbar. Die Abholseite bietet je Datei einen eigenen Knopf; fällt eine Datei aus, bleibt die andere abrufbar. Lässt sich das PDF nicht bauen, sagt der Dialog das.
+- Feldregister: Die Seiten des Feldregisters gibt es auf Deutsch und auf Englisch, je Sprache ein eigener Seitenbaum. Ein Schalter in der Kopfleiste wechselt die Sprache.
+
+### Geändert
+- QR-Codes: Jeder QR-Code der Anwendung hat eine Ruhezone von vier Modulen, auf dem Bildschirm, im PDF, im Studio und in der Lese-App. Jedes QR-Bild trägt eine Beschreibung für Bildschirmleser.
+
+### Behoben
+- Hinweis zur Übernahme eines älteren Depots: Nach dem Neuladen erscheint der Hinweis nicht wieder.
+- Vorprüfung eines Format-Moduls: Ein Feld mit eigenem Namensraum wurde als Fehler gemeldet und hielt die Ausgabe auf. Jetzt prüft die Vorprüfung seinen Text.
+
 ## [v1.0.1095] – 2026-12-18
 
 ### Hinzugefügt

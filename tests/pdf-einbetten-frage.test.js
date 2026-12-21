@@ -41,7 +41,7 @@ const ERZEUGER = Object.freeze({
   _dokumentPdfMitPruefung: 'flowDokumentDateiSichern',
   flowSituationPdf: 'flowSituationPdf',
   anlassPdfAusgeben: 'anlassPdfAusgeben',
-  ipsPdfAusgeben: 'ipsPdfAusgeben',
+  ipsPdfBlob: 'ipsPdfBlob',   // seit 18.12.2026 baut ipsPdfBlob das Bündel-PDF (auch für den SHL-Link); ipsPdfAusgeben gibt den Blob hinaus
   flowVollDepotPdf: 'flowVollDepotPdf',
   flowBereichPdf: 'flowBereichPdf',
   antwortPdfAusgeben: 'antwortPdfAusgeben',
@@ -49,6 +49,7 @@ const ERZEUGER = Object.freeze({
   _formatPdfAusgeben: '_formatPdfAusgeben',   // vCard und Termine als PDF, die Datei hängt byte-gleich daran
   _formatInhaltPdfBytes: '_formatInhaltPdfBytes',   // das PDF des Antragsinhalts als Anhang der Datei im Standard (U2-ADR-465, Nachtrag 02.12.2026)
   planAusgabePdf: 'planAusgabePdf',   // Plan aus einem Format-Modul (18.12.2026): je Seite das XML des Codes, dazu der Datensatz des Bereichs
+  empfaengerPdfHerausgeben: 'empfaengerPdfHerausgeben',   // L9 (18.12.2026): der Zuschnitt eines Empfängerkreises als PDF, Datenfassung eingebettet
 });
 // Wer pdfBlobGeprueft außerhalb der Ausgabestelle ruft, gibt nichts hinaus (Ablage im eigenen Depot).
 const OHNE_AUSGABE = Object.freeze(['pdfAusgabeBlob', 'flowDokumentInMappeAblegen']);
@@ -77,7 +78,7 @@ function befunde(text) {
 
 test('[PDF·Einbetten-Frage] jeder Erzeuger bettet ein und gibt nur über pdfAusgabeBlob aus, gefragt wird nur dort', () => {
   assert.deepEqual(befunde(KERN), []);
-  assert.equal(Object.keys(ERZEUGER).length, 14);   // 13 → 14: Antragsinhalt (K9) und Plan aus dem Format-Modul
+  assert.equal(Object.keys(ERZEUGER).length, 15);   // 13 → 14: Antragsinhalt (K9) und Plan aus dem Format-Modul; 14 → 15: Empfänger-PDF (L9)
 });
 
 test('[PDF·Einbetten-Frage·Rot-Beweis] ein Erzeuger an der Frage vorbei, eine eigene Frage und ein neuer Erzeuger fallen auf', () => {

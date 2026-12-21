@@ -132,11 +132,13 @@
           "felder": [
             {
               "id": "givenName",
-              "typ": "text"
+              "typ": "text",
+              "vorbefuellen": "given-name"
             },
             {
               "id": "familyName",
-              "typ": "text"
+              "typ": "text",
+              "vorbefuellen": "family-name"
             },
             {
               "id": "secondLastName",
@@ -145,6 +147,7 @@
             {
               "id": "academicDegree",
               "typ": "text",
+              "vorbefuellen": "Testtext 17",
               "ebene": "modul"
             },
             {
@@ -160,11 +163,13 @@
             {
               "id": "yearOfBirthIfTheExactDayIs",
               "typ": "text",
+              "vorbefuellen": "bday-year",
               "eingabeTyp": "numeric"
             },
             {
               "id": "telephone",
               "typ": "text",
+              "vorbefuellen": "tel",
               "eingabeTyp": "tel"
             },
             {
@@ -177,11 +182,13 @@
             },
             {
               "id": "postalCode",
-              "typ": "text"
+              "typ": "text",
+              "vorbefuellen": "postal-code"
             },
             {
               "id": "city",
-              "typ": "text"
+              "typ": "text",
+              "vorbefuellen": "address-level2"
             },
             {
               "id": "streetAddress",
@@ -206,6 +213,7 @@
             {
               "id": "email",
               "typ": "text",
+              "vorbefuellen": "email",
               "eingabeTyp": "email"
             },
             {
@@ -230,6 +238,7 @@
               "privat": true,
               "sensibel": true,
               "typ": "auswahl",
+              "vorbefuellen": "sex",
               "optionen": [
                 {
                   "wert": "m"
@@ -382,12 +391,12 @@
               "sensibel": true,
               "typ": "text",
               "vorschlaege": [
-                "Testtext 17",
                 "Testtext 18",
                 "Testtext 19",
                 "Testtext 20",
                 "Testtext 21",
-                "Testtext 22"
+                "Testtext 22",
+                "Testtext 23"
               ]
             },
             {

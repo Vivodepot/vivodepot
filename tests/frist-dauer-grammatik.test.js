@@ -33,7 +33,7 @@ test('[Frist-Grammatik·Bestand] die fünf bisherigen Dauern rechnen dieselben D
     P3WERKTAGE: '2026-02-04',   // Mo, Di, Mi
     P3W: '2026-02-20',
     P6W: '2026-03-13',
-    P1M: '2026-03-02',          // Monatsüberlauf wie bisher (setUTCMonth)
+    P1M: '2026-02-28',          // Monatsende statt Überlauf in den März
     P2M: '2026-03-30',
   };
   for (const [dauer, datum] of Object.entries(erwartet)) {
@@ -42,12 +42,30 @@ test('[Frist-Grammatik·Bestand] die fünf bisherigen Dauern rechnen dieselben D
   }
 });
 
+test('[Frist-Grammatik·Monatsende] fehlt der Tag im Zielmonat, gilt das Monatsende; sonst derselbe Tag', () => {
+  const V = frisch();
+  assert.equal(V._fristDauerRechner('P1M')('2026-01-31'), '2026-02-28');
+  assert.equal(V._fristDauerRechner('P1M')('2028-01-31'), '2028-02-29');   // Schaltjahr
+  assert.equal(V._fristDauerRechner('P1M')('2026-03-31'), '2026-04-30');
+  assert.equal(V._fristDauerRechner('P12M')('2028-02-29'), '2029-02-28');
+  assert.equal(V._fristDauerRechner('P1Y')('2028-02-29'), '2029-02-28');
+  // Gegenbeispiel: der Tag gibt es im Zielmonat, also bleibt er
+  assert.equal(V._fristDauerRechner('P1M')('2026-01-15'), '2026-02-15');
+  assert.equal(V._fristDauerRechner('P1M')('2026-01-28'), '2026-02-28');
+});
+
+test('[Frist-Grammatik·Monatsende·Rot-Beweis] die alte Rechnung (setUTCMonth) läuft in den März über', () => {
+  const alt = (roh, m) => { const d = new Date(roh + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + m); return d.toISOString().slice(0, 10); };
+  assert.equal(alt('2026-01-31', 1), '2026-03-03');
+  assert.notEqual(alt('2026-01-31', 1), frisch()._fristDauerRechner('P1M')('2026-01-31'));
+});
+
 test('[Frist-Grammatik·Neu] P3M und P2D werden angenommen; Dauern außerhalb der Grammatik werden benannt', () => {
   const V = frisch();
   assert.equal(V._fristDauerRechner('P3M')('2026-01-15'), '2026-04-15');
   assert.equal(V._fristDauerRechner('P2D')('2026-12-31'), '2027-01-02');
   assert.equal(V._fristDauerRechner('P99WERKTAGE')('2026-01-30') > '2026-06-01', true);
-  for (const falsch of ['P7Q', 'P0D', 'P100D', 'p3m', 'P3Y', 'P03M', 'P3 M', '', null, 3]) {
+  for (const falsch of ['P7Q', 'P0D', 'P100D', 'p3m', 'P3J', 'P03M', 'P3 M', '', null, 3]) {
     assert.equal(V._fristDauerRechner(falsch), null, String(falsch));
     const r = V.feldFristRegelPruefen({ dauer: falsch, quelle: 'x' });
     assert.equal(r.regel, null, String(falsch));

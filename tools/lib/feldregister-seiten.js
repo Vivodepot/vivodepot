@@ -57,16 +57,6 @@ function t(k, sprache, w) {
   if (!e || e[sprache] === undefined) throw new Error('feldregister-seiten: Text fehlt: ' + k + ' (' + sprache + ')');
   return ersetzen(e[sprache], w);
 }
-/* Deutsch, daneben Englisch in der Nebenfarbe; dieselbe Zeichenfolge steht nur einmal. */
-function zwei(k, w) {
-  const de = t(k, 'de', w); const en = t(k, 'en', w);
-  return h(de) + (en && en !== de ? ' <span class="lang-en" lang="en">· ' + h(en) + '</span>' : '');
-}
-/* Deutsch und Englisch als zwei Zeilen, wo beide Zahlen tragen und eine Zeile schwer zu lesen wäre. */
-function zweiZeilen(k, w) {
-  const de = t(k, 'de', w); const en = t(k, 'en', w);
-  return h(de) + (en && en !== de ? '<br><span class="lang-en" lang="en">' + h(en) + '</span>' : '');
-}
 /* Text als CSS-Zeichenkette; alles außer ASCII als CSS-Escape, damit die Datei ohne Zeichensatzangabe gleich liest. */
 function cssZeichenkette(text) {
   return '"' + String(text).replace(/[\\"]/g, (c) => '\\' + c).replace(/[^\x20-\x7e]/g, (c) => '\\' + c.codePointAt(0).toString(16) + ' ') + '"';
@@ -116,11 +106,13 @@ function cssText(formateZeilen) {
   z.push('.blatt { padding: 2rem; }');
   z.push('header.reg { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 0.75rem; margin-bottom: 1.5rem; }');
   z.push('header.reg a { text-decoration: none; }');
+  /* Sprachschalter in der Kopfleiste: Element segment der Formatvorlagen. */
+  z.push('header.reg .sprachen { display: inline-flex; margin-left: auto; }');
+  z.push('header.reg .sprachen a { text-decoration: none; }');
   z.push('h1 { margin: 0.2rem 0 0.5rem; overflow-wrap: anywhere; }');
   z.push('h2 { margin: 2.2rem 0 0.8rem; }');
   z.push('p { margin: 0 0 1rem; }');
   z.push('.lead { max-width: 44rem; }');
-  z.push('.lang-en { color: var(--ink2); }');
   z.push('code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-role-hilfe); overflow-wrap: anywhere; }');
   z.push('a { color: var(--salbei-dunkel); }');
   z.push('.suche { max-width: 44rem; margin: 1.5rem 0 0.4rem; }');
@@ -170,17 +162,35 @@ function cssText(formateZeilen) {
     '.entspr td { display: block; position: relative; border: 0; padding: 0.2rem 0 0.2rem 7.5rem; min-height: 1.6rem; }',
     '.entspr td::before { position: absolute; left: 0; top: 0.25rem; width: 7rem; color: var(--ink2); font-size: var(--fs-role-hilfe); }',
     '.entspr code { word-break: break-word; white-space: normal; }', '.entspr td:empty { display: none; }'];
-  SPALTEN_ENTSPRECHUNG.forEach((k, i) => schmal.push('.entspr td:nth-child(' + (i + 1) + ')::before { content: ' + cssZeichenkette(t(k, 'de')) + '; }'));
+  /* Die Spaltennamen je Sprache der Seite (html lang), aus dem Modul. */
+  for (const s of SPRACHEN) SPALTEN_ENTSPRECHUNG.forEach((k, i) => schmal.push('html[lang="' + s.code + '"] .entspr td:nth-child(' + (i + 1) + ')::before { content: ' + cssZeichenkette(t(k, s.code)) + '; }'));
   z.push('@media (max-width: 40rem) { ' + schmal.join(' ') + ' }');
   return z.join('\n') + '\n';
 }
 
+/* ── Sprachen (18.12.2026, Sprachschalter) ──────────────────────────────
+   Je Sprache ein Seitenbaum, ohne Skript umgeschaltet: Deutsch an den festen Adressen, jede weitere Sprache unter ihrem
+   Pfad (en/ …). Die Liste steht im Modul tools/feldregister-texte.json (Abschnitt sprachen); eine weitere Sprache ist eine
+   weitere Zeile dort und eine weitere Spalte in seiten. Die Maschinendateien (JSON, JSON-LD, SSSOM, PDF) liegen einmal in der
+   Wurzel und tragen alle Beschriftungen (U2-ADR-409, Nachtrag 18.12.2026). */
+const SPRACHEN = Object.freeze(JSON.parse(fs.readFileSync(TEXTE_PFAD, 'utf8')).sprachen || []);
+if (!SPRACHEN.length || SPRACHEN[0].pfad !== '') throw new Error('feldregister-seiten: sprachen: die erste Sprache liegt an den festen Adressen (pfad "")');
+for (const s of SPRACHEN) if (!s.code || typeof s.pfad !== 'string' || !s.name) throw new Error('feldregister-seiten: sprachen: Eintrag ohne code, pfad oder name');
+const sprachEintrag = (sp) => SPRACHEN.find((s) => s.code === sp) || SPRACHEN[0];
+/* Wurzelpfad einer Sprache: '/' für die erste, '/en/' usw. */
+const wurzel = (sp) => '/' + sprachEintrag(sp).pfad;
+/* Beschriftung in der Sprache, sonst die der ersten Sprache (Kennungen ohne eigene Übersetzung). */
+const inSprache = (o, sp) => (o && o[sp] !== undefined && o[sp] !== '' ? o[sp] : o && o[SPRACHEN[0].code]);
+const datumIn = (datum, sp) => (datum && typeof datum === 'object' ? (datum[sp] || datum[SPRACHEN[0].code]) : datum);
+
 /* ── Gemeinsamer Rahmen ───────────────────────────────────────────────── */
-function seitenKopf({ titel, canonical, alternates, schutz, iconLinks }) {
-  const z = ['<!doctype html>', '<html lang="de">', '<head>', '<meta charset="utf-8">',
+function seitenKopf({ titel, rel, sp, alternates, schutz, iconLinks }) {
+  const z = ['<!doctype html>', '<html lang="' + h(sp) + '">', '<head>', '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<title>' + h(titel) + '</title>'];
-  if (canonical) z.push('<link rel="canonical" href="' + h(canonical) + '">');
+  z.push('<link rel="canonical" href="' + h(BASIS + sprachEintrag(sp).pfad + rel) + '">');
+  for (const s of SPRACHEN) z.push('<link rel="alternate" hreflang="' + h(s.code) + '" href="' + h(BASIS + s.pfad + rel) + '">');
+  z.push('<link rel="alternate" hreflang="x-default" href="' + h(BASIS + rel) + '">');
   for (const a of alternates || []) z.push('<link rel="alternate" type="' + h(a.typ) + '" href="' + h(a.href) + '">');
   z.push('<link rel="license" href="' + adressen.LIZENZ.url + '">');
   z.push(iconLinks || FAVICON_LINK);
@@ -192,12 +202,20 @@ function seitenKopf({ titel, canonical, alternates, schutz, iconLinks }) {
   z.push('<main class="vd-text"><div class="blatt vd-karte">');
   return z;
 }
-function kopfleiste(pfad) {
-  return '<header class="reg"><a class="vd-h3" href="/">' + zwei('titel') + '</a>'
-    + (pfad ? '<span class="vd-stand">' + pfad + '</span>' : '') + '</header>';
+/* Der Schalter: das Element „segment“ der Formatvorlagen, wie im Designhandbuch (DE/EN). Die gezeigte Sprache ist der gewählte
+   Knopf (aria-pressed, ohne Skript, ohne Wirkung), jede andere ein Link auf dieselbe Seite in ihrer Sprache. */
+function sprachSchalter(sp, rel) {
+  return '<nav class="vd-segment sprachen" aria-label="' + h(t('spracheWahl', sp)) + '">'
+    + SPRACHEN.map((s) => (s.code === sp
+      ? '<button type="button" class="vd-segment-knopf" aria-pressed="true" lang="' + h(s.code) + '">' + h(s.name) + '</button>'
+      : '<a class="vd-segment-knopf" href="/' + h(s.pfad + rel) + '" hreflang="' + h(s.code) + '" lang="' + h(s.code) + '">' + h(s.name) + '</a>')).join('') + '</nav>';
 }
-function seitenFuss(z) {
-  z.push('<footer class="vd-hinweis"><p>' + zwei('lizenz') + ' · <a href="' + adressen.LIZENZ.url + '">CC0 1.0</a></p>');
+function kopfleiste(sp, rel, pfad) {
+  return '<header class="reg"><a class="vd-h3" href="' + wurzel(sp) + '">' + h(t('titel', sp)) + '</a>'
+    + (pfad ? '<span class="vd-stand">' + pfad + '</span>' : '') + sprachSchalter(sp, rel) + '</header>';
+}
+function seitenFuss(z, sp) {
+  z.push('<footer class="vd-hinweis"><p>' + h(t('lizenz', sp)) + ' · <a href="' + adressen.LIZENZ.url + '">CC0 1.0</a></p>');
   z.push('<p>' + adressen.HERAUSGEBER + ' · <a href="https://vivodepot.de">vivodepot.de</a></p></footer>');
   z.push('</div></main>', '</body>', '</html>');
   return z.join('\n') + '\n';
@@ -206,23 +224,27 @@ function seitenFuss(z) {
 /* ── Rahmen-Schutz aus dem Kern (B16-ADR-066) ──────────────────────────
    Die Startseite trägt ein Skript (die Suche) und ein Eingabefeld; damit gilt für sie, was für Kern und Studio gilt. Der Block
    wird aus vivodepot.html gelesen — Stil, Skript und Stil des Hinweises —, der Hinweis selbst trägt die Worte des Registers. */
-function schutzLesen(kernPfad) {
+function schutzLesen(kernPfad, sp) {
+  const s0 = sp || SPRACHEN[0].code;
   const kern = fs.readFileSync(kernPfad || path.join(REPO, 'vivodepot.html'), 'utf8');
   const a = kern.indexOf('<style id="rahmen-verbergen">');
   const s = kern.indexOf('<script id="rahmen-schutz">');
   const e = s < 0 ? -1 : kern.indexOf('</script>', s);
   if (a < 0 || s < 0 || e < 0 || s < a) throw new Error('feldregister-seiten: Rahmen-Schutz-Block im Kern nicht gefunden');
   const kopf = kern.slice(a, e + '</script>'.length);
-  const hinweis = '<div id="vd-gesicherte-kopie" hidden><strong>' + h(t('kopieTitel', 'de')) + '</strong><p lang="de">'
-    + h(t('kopieDe', 'de')) + '</p><p lang="en">' + h(t('kopieEn', 'en')) + '</p></div>';
+  const hinweis = '<div id="vd-gesicherte-kopie" hidden><strong>' + h(t('kopieTitel', s0)) + '</strong><p lang="' + h(s0) + '">'
+    + h(t('kopie', s0)) + '</p></div>';
   return { kopf, hinweis };
 }
 
 /* ── Startseite ───────────────────────────────────────────────────────── */
-function suchIndex(felder) {
+/* Je Feld: Kennung, Beschriftung in der Sprache der Seite, alle Beschriftungen (die Suche findet jede Sprache), Zielfelder. */
+function suchIndex(felder, sp) {
+  const s0 = sp || SPRACHEN[0].code;
   return felder.map((f) => {
     const ziele = (f.entsprechungen || []).map((e) => { const c = sssom.curie(e.ziel); return c + ' ' + c.replace(/^[^:]*:/, ''); });
-    return [f.kennung, f.label.de, f.label.en, ziele.join(' ')];
+    const alle = [...new Set(Object.values(f.label || {}))].join(' ');
+    return [f.kennung, inSprache(f.label, s0), alle, ziele.join(' ')];
   });
 }
 const SUCHE_SKRIPT = [
@@ -230,6 +252,7 @@ const SUCHE_SKRIPT = [
   '  var feld = document.getElementById("suche");',
   '  var liste = document.getElementById("treffer");',
   '  var zahl = document.getElementById("trefferzahl");',
+  '  var basis = liste.getAttribute("data-basis");',
   '  var daten = JSON.parse(document.getElementById("suchindex").textContent);',
   '  function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/ß/g, "ss"); }',
   '  var zeilen = daten.map(function (d) { return { d: d, s: norm(d.join(" ")) }; });',
@@ -243,224 +266,229 @@ const SUCHE_SKRIPT = [
   '    hits.slice(0, 50).forEach(function (z) {',
   '      var li = document.createElement("li");',
   '      var a = document.createElement("a");',
-  '      a.href = "/feld/" + z.d[0] + "/";',
+  '      a.href = basis + z.d[0] + "/";',
   '      a.textContent = z.d[1];',
-  '      var en = document.createElement("span");',
-  '      en.className = "lang-en"; en.lang = "en"; en.textContent = z.d[2] !== z.d[1] ? " · " + z.d[2] : "";',
   '      var k = document.createElement("small");',
   '      var c = document.createElement("code"); c.textContent = z.d[0];',
   '      k.appendChild(c);',
   '      if (z.d[3]) { k.appendChild(document.createTextNode(" → " + z.d[3].split(" ").filter(function (x, i) { return i % 2 === 0; }).join(", "))); }',
-  '      li.appendChild(a); li.appendChild(en); li.appendChild(k); liste.appendChild(li);',
+  '      li.appendChild(a); li.appendChild(k); liste.appendChild(li);',
   '    });',
   '  }',
   '  feld.addEventListener("input", zeigen);',
   '  zeigen();',
   '})();',
 ].join('\n');
+/* Eine Adresse aus dem Aufruf (z. B. studio.html) gilt von der Wurzel aus, auch auf den Seiten unter en/. */
+const vonWurzel = (u) => (/^([a-z][a-z0-9+.-]*:|\/)/i.test(u) ? u : '/' + u);
 
-function startSeite({ felder, gruppen, fassung, datumEn, standards, veroeffentlicht, bereichEn, zuordnungenAnzahl, kernPfad, generatorUrl, iconLinks, bereichKacheln, conceptDoi }) {
+function startSeite({ felder, gruppen, fassung, datumEn, standards, veroeffentlicht, bereichNamen, zuordnungenAnzahl, kernPfad, generatorUrl, iconLinks, bereichKacheln, conceptDoi, sprache }) {
+  const sp = sprache || SPRACHEN[0].code;
+  const T = (k, w) => h(t(k, sp, w));
+  const W = wurzel(sp);
   const sichtbar = sichtbareStandards(standards);
-  const z = seitenKopf({ titel: 'Feldregister — Vivodepot', canonical: BASIS,
-    alternates: [{ typ: 'application/ld+json', href: '/' + adressen.SCHEMA_JSONLD_DATEI }], schutz: schutzLesen(), iconLinks });   // der Schutzblock ist Struktur des Repos, nicht der gelesenen Kern-Fassung
-  z.push(kopfleiste('<a href="#abholen">' + zwei('abholen') + '</a>'));
-  z.push('<h1 class="vd-h1">' + h(t('titel', 'de')) + ' <span class="lang-en" lang="en">· ' + h(t('titel', 'en')) + '</span></h1>');
-  z.push('<p class="lead">' + h(t('lead', 'de')) + '</p>');
-  z.push('<p class="lead lang-en" lang="en">' + h(t('lead', 'en')) + '</p>');
-  z.push('<div class="suche" role="search"><label class="vd-beschriftung" for="suche">' + zwei('sucheLabel') + '</label>'
-    + '<input id="suche" class="vd-feld" type="search" autocomplete="off" placeholder="' + h(t('sucheBeispiel', 'de')) + '">'
-    + '<p class="vd-hinweis">' + zwei('sucheHinweis') + '</p>'
-    + '<p id="trefferzahl" class="vd-stand" aria-live="polite" data-treffer="' + h(t('sucheTreffer', 'de') + ' · ' + t('sucheTreffer', 'en'))
-    + '" data-kein="' + h(t('sucheKeinTreffer', 'de') + ' · ' + t('sucheKeinTreffer', 'en')) + '"></p>'
-    + '<ul id="treffer"></ul></div>');
+  const z = seitenKopf({ titel: t('titel', sp) + ' — Vivodepot', rel: '', sp,
+    alternates: [{ typ: 'application/ld+json', href: '/' + adressen.SCHEMA_JSONLD_DATEI }], schutz: schutzLesen(null, sp), iconLinks });   // der Schutzblock ist Struktur des Repos, nicht der gelesenen Kern-Fassung
+  z.push(kopfleiste(sp, '', '<a href="#abholen">' + T('abholen') + '</a>'));
+  z.push('<h1 class="vd-h1">' + T('titel') + '</h1>');
+  z.push('<p class="lead">' + T('lead') + '</p>');
+  z.push('<div class="suche" role="search"><label class="vd-beschriftung" for="suche">' + T('sucheLabel') + '</label>'
+    + '<input id="suche" class="vd-feld" type="search" autocomplete="off" placeholder="' + T('sucheBeispiel') + '">'
+    + '<p class="vd-hinweis">' + T('sucheHinweis') + '</p>'
+    + '<p id="trefferzahl" class="vd-stand" aria-live="polite" data-treffer="' + T('sucheTreffer')
+    + '" data-kein="' + T('sucheKeinTreffer') + '"></p>'
+    + '<ul id="treffer" data-basis="' + W + adressen.ORDNER + '/"></ul></div>');
 
-  z.push('<h2 class="vd-h2">' + zwei('bereiche') + '</h2>');
+  z.push('<h2 class="vd-h2">' + T('bereiche') + '</h2>');
   z.push('<div class="kacheln">');
   for (const g of gruppen) {
     const kachelArt = bereichKacheln || DARSTELLUNG.bereichKacheln;
     const zugeordnet = g.felder.filter((f) => sichtbar.some((s) => platz(f, s) !== 'leer')).length;
     const anteil = g.felder.length ? Math.round(100 * zugeordnet / g.felder.length) : 0;
-    const en = bereichEn[g.id] && bereichEn[g.id] !== g.label ? ' <span class="lang-en" lang="en">· ' + h(bereichEn[g.id]) + '</span>' : '';
-    z.push('  <a class="kachel vd-karte" href="/' + BEREICH_ORDNER + '/' + h(g.id) + '/"><b>' + h(g.label) + en + '</b>'
-      + '<span class="vd-stand">' + g.felder.length + ' ' + h(t('felder', 'de'))
-      + (kachelArt === 'zuordnung' ? ' · ' + zugeordnet + ' ' + h(t('zugeordnet', 'de')) + '</span>'
+    z.push('  <a class="kachel vd-karte" href="' + W + BEREICH_ORDNER + '/' + h(g.id) + '/"><b>' + h(bereichName(bereichNamen, g, sp)) + '</b>'
+      + '<span class="vd-stand">' + g.felder.length + ' ' + T('felder')
+      + (kachelArt === 'zuordnung' ? ' · ' + zugeordnet + ' ' + T('zugeordnet') + '</span>'
         + '<svg class="balken" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="grund" width="100" height="4"/>'
         + '<rect class="anteil" width="' + anteil + '" height="4"/></svg>' : '</span>')
       + '</a>');
   }
   z.push('</div>');
 
-  z.push('<h2 class="vd-h2">' + zwei('standards') + '</h2>');
-  z.push('<p class="vd-hinweis">' + h(t('standardsLead', 'de')) + ' <span class="lang-en" lang="en">· ' + h(t('standardsLead', 'en')) + '</span></p>');
+  z.push('<h2 class="vd-h2">' + T('standards') + '</h2>');
+  z.push('<p class="vd-hinweis">' + T('standardsLead') + '</p>');
   z.push('<div class="kacheln">');
   for (const s of sichtbar) {
     const zeilen = felder.reduce((n, f) => n + (f.entsprechungen || []).filter((e) => e.datensatz === s.datensatz).length, 0);
     const felderMit = felder.filter((f) => platz(f, s) !== 'leer').length;
-    const stand = zeilen ? zeilen + ' ' + h(t('zuordnungen', 'de')) + ' · ' + felderMit + ' ' + h(t('felderZugeordnet', 'de')) : h(t('zLeer', 'de'));
-    z.push('  <a class="kachel vd-karte" href="' + h(s.quelle) + '"><b>' + h(s.name.de) + '</b>'
-      + '<span class="vd-hinweis">' + h(s.herausgeber.de) + ' · ' + h(s.fassung.de) + '</span>'
+    const stand = zeilen ? zeilen + ' ' + T('zuordnungen') + ' · ' + felderMit + ' ' + T('felderZugeordnet') : T('zLeer');
+    z.push('  <a class="kachel vd-karte" href="' + h(s.quelle) + '"><b>' + h(inSprache(s.name, sp)) + '</b>'
+      + '<span class="vd-hinweis">' + h(inSprache(s.herausgeber, sp)) + ' · ' + h(inSprache(s.fassung, sp)) + '</span>'
       + '<span class="vd-stand zeile">' + stand + '</span></a>');
   }
   z.push('</div>');
 
-  z.push('<h2 class="vd-h2">' + zwei('ueber') + '</h2>');
-  for (const k of ['kennungAbsatz', 'undurchsichtig', 'statusErklaerung']) {
-    z.push('<p class="' + k.toLowerCase() + '">' + h(t(k, 'de')) + '</p>');
-    z.push('<p class="' + k.toLowerCase() + ' lang-en" lang="en">' + h(t(k, 'en')) + '</p>');
-  }
-  z.push('<h3 class="vd-h3">' + zwei('vorschlagTitel') + '</h3>');
+  z.push('<h2 class="vd-h2">' + T('ueber') + '</h2>');
+  for (const k of ['kennungAbsatz', 'undurchsichtig', 'statusErklaerung']) z.push('<p class="' + k.toLowerCase() + '">' + T(k) + '</p>');
+  z.push('<h3 class="vd-h3">' + T('vorschlagTitel') + '</h3>');
   const mail = (x) => h(x).replace('register@vivodepot.de', '<a href="mailto:register@vivodepot.de">register@vivodepot.de</a>');
-  z.push('<p>' + mail(t('vorschlag', 'de')) + '</p>');
-  if (generatorUrl) z.push('<p>' + h(t('vorschlagStudio', 'de')) + ' <a href="' + h(generatorUrl) + '">Studio</a>.</p>');
-  z.push('<p class="lang-en" lang="en">' + mail(t('vorschlag', 'en')) + '</p>');
-  if (generatorUrl) z.push('<p class="lang-en" lang="en">' + h(t('vorschlagStudio', 'en')) + ' <a href="' + h(generatorUrl) + '">Studio</a>.</p>');
+  z.push('<p>' + mail(t('vorschlag', sp)) + '</p>');
+  if (generatorUrl) z.push('<p>' + T('vorschlagStudio') + ' <a href="' + h(sp === SPRACHEN[0].code ? generatorUrl : vonWurzel(generatorUrl)) + '">Studio</a>.</p>');
   /* Zuordnung vorschlagen (07.12.2026): Absatz und Knopf kommen erst mit dem freigegebenen Wortlaut (Entscheid 07.12.2026, bis der
      Wortlaut freigegeben ist); der Mechanismus (tools/zuordnung-vorschlag-pruefen.js, author_id/creator_id, mitwirkende.json) steht schon. */
 
-  const stand = { datum: datumDe(fassung.datum), kern: h(fassung.kern), anzahl: felder.length, bereiche: gruppen.length, zuordnungen: zuordnungenAnzahl };
+  const stand = { datum: datumIn(sp === 'de' ? datumDe(fassung.datum) : (datumEn || fassung.datum), sp), kern: h(fassung.kern), anzahl: felder.length, bereiche: gruppen.length, zuordnungen: zuordnungenAnzahl };
   z.push('<div class="stand vd-hinweis" id="abholen">');
-  z.push('  <span class="fassung">' + h(t('stand', 'de', stand)) + '</span>');
-  z.push('  <span class="fassung lang-en" lang="en">' + h(t('stand', 'en', { ...stand, datum: datumEn })) + '</span>');
-  z.push('  <a href="/' + FASSUNG_ORDNER + '/' + h(fassung.datum) + '/">' + zwei('abholen') + '</a>');
+  z.push('  <span class="fassung">' + T('stand', stand) + '</span>');
+  z.push('  <a href="' + W + FASSUNG_ORDNER + '/' + h(fassung.datum) + '/">' + T('abholen') + '</a>');
   if (conceptDoi) {
     const d = { doi: '<a data-concept-doi href="' + h(doiAdresse(conceptDoi)) + '">' + h(doiAdresse(conceptDoi)) + '</a>' };
-    z.push('  <span>' + ersetzen(h(t('doiKonzept', 'de')), d) + ' <span class="lang-en" lang="en">· ' + ersetzen(h(t('doiKonzept', 'en')), d) + '</span></span>');
+    z.push('  <span>' + ersetzen(T('doiKonzept'), d) + '</span>');
   }
   z.push('</div>');
-  z.push('<script type="application/json" id="suchindex">' + JSON.stringify(suchIndex(felder)).replace(/</g, '\\u003c') + '</script>');
+  z.push('<script type="application/json" id="suchindex">' + JSON.stringify(suchIndex(felder, sp)).replace(/</g, '\\u003c') + '</script>');
   z.push('<script>' + SUCHE_SKRIPT + '</script>');
-  return seitenFuss(z);
+  return seitenFuss(z, sp);
 }
+/* Name eines Bereichs in der Sprache der Seite (Sprachmodul, Schlüssel <bereich>.label), sonst der Name aus dem Katalog. */
+function bereichName(bereichNamen, g, sp) { return ((bereichNamen || {})[sp] || {})[g.id || g] || g.label || g; }
 
 /* ── Bereichsseite ────────────────────────────────────────────────────── */
-function legende() {
+function legende(sp) {
   return '<p class="legende vd-hinweis">' + ['bestaetigt', 'erfasst', 'zuPruefen', 'leer']
-    .map((k) => '<span>' + ZUSTAND[k].zeichen + ' ' + zwei(ZUSTAND[k].text) + '</span>').join('') + '</p>';
+    .map((k) => '<span>' + ZUSTAND[k].zeichen + ' ' + h(t(ZUSTAND[k].text, sp)) + '</span>').join('') + '</p>';
 }
-function bereichSeite(g, { standards, veroeffentlicht, bereichEn }) {
+function bereichSeite(g, { standards, veroeffentlicht, bereichNamen, sprache }) {
+  const sp = sprache || SPRACHEN[0].code;
+  const T = (k, w) => h(t(k, sp, w));
+  const W = wurzel(sp);
   const sichtbar = sichtbareStandards(standards);
-  const z = seitenKopf({ titel: g.label + ' — Feldregister — Vivodepot', canonical: BASIS + BEREICH_ORDNER + '/' + g.id + '/' });
-  z.push(kopfleiste(zwei('bereiche') + ' › ' + h(g.label)));
-  z.push('<h1 class="vd-h1">' + h(g.label) + (bereichEn[g.id] && bereichEn[g.id] !== g.label ? ' <span class="lang-en" lang="en">· ' + h(bereichEn[g.id]) + '</span>' : '') + '</h1>');
-  z.push('<p class="vd-hinweis">' + zwei('bereichLead', { anzahl: g.felder.length }) + '</p>');
-  z.push(legende());
-  z.push('<p class="schluessel vd-hinweis">' + zwei('schluessel') + ': ' + sichtbar.map((s) => '<abbr title="' + h(s.name.de) + '">' + h(s.kurz) + '</abbr> = ' + h(s.name.de)).join(' · ') + '</p>');
-  z.push('<p class="schluessel vd-hinweis lang-en" lang="en">' + sichtbar.map((s) => h(s.kurz) + ' = ' + h(s.name.en)).join(' · ') + '</p>');
+  const name = bereichName(bereichNamen, g, sp);
+  const rel = BEREICH_ORDNER + '/' + g.id + '/';
+  const z = seitenKopf({ titel: name + ' — ' + t('titel', sp) + ' — Vivodepot', rel, sp });
+  z.push(kopfleiste(sp, rel, T('bereiche') + ' › ' + h(name)));
+  z.push('<h1 class="vd-h1">' + h(name) + '</h1>');
+  z.push('<p class="vd-hinweis">' + T('bereichLead', { anzahl: g.felder.length }) + '</p>');
+  z.push(legende(sp));
+  z.push('<p class="schluessel vd-hinweis">' + T('schluessel') + ': ' + sichtbar.map((s) => '<abbr title="' + h(inSprache(s.name, sp)) + '">' + h(s.kurz) + '</abbr> = ' + h(inSprache(s.name, sp))).join(' · ') + '</p>');
   z.push('<div class="tabwrap"><table class="bereich">');
-  z.push('<thead><tr><th class="vd-beschriftung">' + zwei('feld') + '</th>'
-    + sichtbar.map((s) => '<th class="vd-beschriftung" title="' + h(s.name.de) + '">' + h(s.kurz) + '</th>').join('') + '</tr></thead>');
+  z.push('<thead><tr><th class="vd-beschriftung">' + T('feld') + '</th>'
+    + sichtbar.map((s) => '<th class="vd-beschriftung" title="' + h(inSprache(s.name, sp)) + '">' + h(s.kurz) + '</th>').join('') + '</tr></thead>');
   z.push('<tbody>');
   for (const f of g.felder) {
     const status = f.status !== 'permanent' ? ' <span class="vd-stand status-' + h(f.status) + '">' + h(f.status) + '</span>' : '';
-    z.push('<tr><td class="bez"><a href="/' + adressen.ORDNER + '/' + h(f.kennung) + '/">' + h(f.label.de) + '</a>'
-      + (f.label.en !== f.label.de ? ' <span class="lang-en" lang="en">· ' + h(f.label.en) + '</span>' : '') + status
+    z.push('<tr><td class="bez"><a href="' + W + adressen.ORDNER + '/' + h(f.kennung) + '/">' + h(inSprache(f.label, sp)) + '</a>' + status
       + '<small class="vd-stand"><code>' + h(f.kennung) + '</code></small></td>'
-      + sichtbar.map((s) => { const p = platz(f, s); return '<td class="z" title="' + h(t(ZUSTAND[p].text, 'de') + ' · ' + t(ZUSTAND[p].text, 'en')) + '"><span class="k">' + h(s.kurz) + '</span>' + ZUSTAND[p].zeichen + '</td>'; }).join('')
+      + sichtbar.map((s) => { const p = platz(f, s); return '<td class="z" title="' + T(ZUSTAND[p].text) + '"><span class="k">' + h(s.kurz) + '</span>' + ZUSTAND[p].zeichen + '</td>'; }).join('')
       + '</tr>');
   }
   z.push('</tbody></table></div>');
-  return seitenFuss(z);
+  return seitenFuss(z, sp);
 }
 
 /* ── Eintragsseite feld/<kennung>/ ─────────────────────────────────────── */
-function eintragSeite(f, { standards, veroeffentlicht, bereichLabel, bereichEn }) {
+function eintragSeite(f, { standards, veroeffentlicht, bereichNamen, sprache }) {
+  const sp = sprache || SPRACHEN[0].code;
+  const T = (k, w) => h(t(k, sp, w));
+  const W = wurzel(sp);
   const sichtbar = sichtbareStandards(standards);
-  const z = seitenKopf({ titel: f.label.de + ' (' + f.kennung + ') — Feldregister — Vivodepot', canonical: adressen.adresse(f.kennung),
-    alternates: [{ typ: 'application/ld+json', href: adressen.JSONLD }] });
-  const bl = bereichLabel[f.bereich] || f.bereich;
-  z.push(kopfleiste('<a href="/' + BEREICH_ORDNER + '/' + h(f.bereich) + '/">' + h(bl) + '</a> › ' + h(f.label.de)));
-  z.push('<h1 class="vd-h1">' + h(f.label.de) + '</h1>');
-  if (f.label.en !== f.label.de) z.push('<p class="lang-en" lang="en">' + h(f.label.en) + '</p>');
+  const label = inSprache(f.label, sp);
+  const rel = adressen.ORDNER + '/' + f.kennung + '/';
+  const z = seitenKopf({ titel: label + ' (' + f.kennung + ') — ' + t('titel', sp) + ' — Vivodepot', rel, sp,
+    alternates: [{ typ: 'application/ld+json', href: sp === SPRACHEN[0].code ? adressen.JSONLD : '/' + rel + adressen.JSONLD }] });
+  const bl = bereichName(bereichNamen, { id: f.bereich, label: f.bereich }, sp);
+  /* Verweis auf eine andere Kennung: in der ersten Sprache ihre Adresse (die Kennungs-URI), sonst ihre Seite in der Sprache. */
+  const seite = (k) => (sp === SPRACHEN[0].code ? adressen.adresse(k) : W + adressen.ORDNER + '/' + k + '/');
+  z.push(kopfleiste(sp, rel, '<a href="' + W + BEREICH_ORDNER + '/' + h(f.bereich) + '/">' + h(bl) + '</a> › ' + h(label)));
+  z.push('<h1 class="vd-h1">' + h(label) + '</h1>');
   const status = '<span class="status-' + h(f.status) + '">' + h(f.status) + '</span>'
-    + (f.nachfolger ? ' → <a href="' + h(adressen.adresse(f.nachfolger)) + '"><code>' + h(f.nachfolger) + '</code></a>' : '');
-  z.push('<p class="vd-stand">' + zwei('kennung') + ' <code>' + h(f.kennung) + '</code><br>'
-    + zwei('adresse') + ' <code>' + h(adressen.adresse(f.kennung)) + '</code><br>'
-    + zwei('bereich') + ' ' + h(bl) + (bereichEn[f.bereich] && bereichEn[f.bereich] !== bl ? ' <span class="lang-en" lang="en">· ' + h(bereichEn[f.bereich]) + '</span>' : '') + '<br>'
-    + zwei('status') + ' ' + status + '</p>');
+    + (f.nachfolger ? ' → <a href="' + h(seite(f.nachfolger)) + '"><code>' + h(f.nachfolger) + '</code></a>' : '');
+  z.push('<p class="vd-stand">' + T('kennung') + ' <code>' + h(f.kennung) + '</code><br>'
+    + T('adresse') + ' <code>' + h(adressen.adresse(f.kennung)) + '</code><br>'
+    + T('bereich') + ' ' + h(bl) + '<br>'
+    + T('status') + ' ' + status + '</p>');
   if (f.verweistAuf) {
-    z.push('<p class="vd-hinweis">' + zwei('verweistAuf') + ': <a href="' + h(adressen.adresse(f.verweistAuf)) + '"><code>' + h(f.verweistAuf) + '</code></a></p>');
+    z.push('<p class="vd-hinweis">' + T('verweistAuf') + ': <a href="' + h(seite(f.verweistAuf)) + '"><code>' + h(f.verweistAuf) + '</code></a></p>');
   }
   const eig = (f.entsprechungen || []).filter((e) => sichtbar.some((s) => s.datensatz === e.datensatz));
   const zahl = (k) => eig.filter((e) => zustandVon(e) === k).length;
-  z.push('<p class="zahlen vd-hinweis">' + zweiZeilen('eintragKurz', { standards: sichtbar.length, erfasst: zahl('erfasst'), bestaetigt: zahl('bestaetigt'), pruefen: zahl('zuPruefen'),
+  z.push('<p class="zahlen vd-hinweis">' + T('eintragKurz', { standards: sichtbar.length, erfasst: zahl('erfasst'), bestaetigt: zahl('bestaetigt'), pruefen: zahl('zuPruefen'),
     leer: sichtbar.filter((s) => platz(f, s) === 'leer').length }) + '</p>');
-  z.push('<h2 class="vd-h2">' + zwei('entsprechungen') + '</h2>');
-  z.push(legende());
+  z.push('<h2 class="vd-h2">' + T('entsprechungen') + '</h2>');
+  z.push(legende(sp));
   z.push('<div class="tabwrap"><table class="entspr">');
   z.push('<thead><tr>' + SPALTEN_ENTSPRECHUNG
-    .map((k) => '<th class="vd-beschriftung">' + zwei(k) + '</th>').join('') + '</tr></thead>');
+    .map((k) => '<th class="vd-beschriftung">' + T(k) + '</th>').join('') + '</tr></thead>');
   z.push('<tbody>');
   for (const s of sichtbar) {
     const eigene = eig.filter((e) => e.datensatz === s.datensatz);
     if (!eigene.length) {
       const leer = ZUSTAND[platz(f, s)];
-      z.push('<tr><td>' + h(s.name.de) + '</td><td class="vd-stand">–</td><td></td><td>–</td><td></td><td></td>'
-        + '<td>' + leer.zeichen + ' ' + zwei(leer.text) + '</td></tr>');
+      z.push('<tr><td>' + h(inSprache(s.name, sp)) + '</td><td class="vd-stand">–</td><td></td><td>–</td><td></td><td></td>'
+        + '<td>' + leer.zeichen + ' ' + T(leer.text) + '</td></tr>');
       continue;
     }
     for (const e of eigene) {
       const p = adressen.pruefstand(e);
       const k = zustandVon(e);
-      const grad = GRAD[e.grad] ? zwei(GRAD[e.grad]) : h(e.grad);
+      const grad = GRAD[e.grad] ? T(GRAD[e.grad]) : h(e.grad);
       z.push('<tr><td>' + h(s.kurz) + (e.vokabular ? ' ' + h(e.vokabular) : '') + '</td>'
         + '<td><a href="' + h(e.ziel) + '"><code>' + h(sssom.curie(e.ziel)) + '</code></a>'
-        + (e.ansicht ? '<br><a href="' + h(e.ansicht) + '">' + zwei('ansichtHerausgeber') + '</a>' : '') + '</td>'
+        + (e.ansicht ? '<br><a href="' + h(e.ansicht) + '">' + T('ansichtHerausgeber') + '</a>' : '') + '</td>'
         + '<td title="' + h(adressen.SKOS_BEZUG[e.grad] || '') + '">' + grad + '</td>'
-        + '<td>' + h(e.fassung || '–') + (e.fest === false ? '<br>' + zwei('fassungNichtFest') : '') + '</td>'
-        + '<td data-pruefstand>' + h(e.bestaetigtVon ? '' : p.de) + (e.bestaetigtVon ? '' : '<br><span class="lang-en" lang="en">' + h(p.en) + '</span>') + '</td>'
-        + '<td>' + (e.bestaetigtVon ? h(p.de) + '<br><span class="lang-en" lang="en">' + h(p.en) + '</span>' : '–') + '</td>'
-        + '<td>' + ZUSTAND[k].zeichen + ' ' + zwei(ZUSTAND[k].text) + '</td></tr>');
+        + '<td>' + h(e.fassung || '–') + (e.fest === false ? '<br>' + T('fassungNichtFest') : '') + '</td>'
+        + '<td data-pruefstand>' + (e.bestaetigtVon ? '' : h(inSprache(p, sp))) + '</td>'
+        + '<td>' + (e.bestaetigtVon ? h(inSprache(p, sp)) : '–') + '</td>'
+        + '<td>' + ZUSTAND[k].zeichen + ' ' + T(ZUSTAND[k].text) + '</td></tr>');
     }
   }
   z.push('</tbody></table></div>');
   /* „Dieser Eintrag“ verweist nur auf Dateien unter feld/<kennung>/; das ganze Register steht in einer eigenen Zeile. */
   const basis = '/' + adressen.ORDNER + '/' + f.kennung + '/';
-  z.push('<p class="vd-hinweis" data-eintrag-dateien>' + zwei('maschinenlesbar') + ': <a href="' + basis + adressen.JSONLD + '">JSON-LD (SKOS)</a>'
+  z.push('<p class="vd-hinweis" data-eintrag-dateien>' + T('maschinenlesbar') + ': <a href="' + basis + adressen.JSONLD + '">JSON-LD (SKOS)</a>'
     + (eig.length ? ' · <a href="' + basis + EINTRAG_SSSOM + '">SSSOM</a>' : '') + ' · <a href="' + basis + EINTRAG_PDF + '">PDF</a></p>');
-  z.push('<p class="vd-hinweis" data-register-dateien>' + zwei('ganzesRegister') + ': <a href="/#abholen">' + zwei('abholseite') + '</a>'
+  z.push('<p class="vd-hinweis" data-register-dateien>' + T('ganzesRegister') + ': <a href="' + W + '#abholen">' + T('abholseite') + '</a>'
     + ' · <a href="/feldregister.json">JSON</a> · <a href="/' + adressen.SCHEMA_JSONLD_DATEI + '">JSON-LD (SKOS)</a> · <a href="/' + sssom.SSSOM_DATEI + '">SSSOM</a>'
     + ' · <a href="/' + sssom.PDF_DATEI + '">PDF</a></p>');
-  return seitenFuss(z);
+  return seitenFuss(z, sp);
 }
 
 /* ── Abholseite fassung/<datum>/ ───────────────────────────────────────── */
 function abholAdresse(datum) { return BASIS + FASSUNG_ORDNER + '/' + datum + '/'; }
-function abholSeite({ fassung, datumEn, anzahl, zuordnungenAnzahl, dateien, qrSvg, namen, hinterlegt }) {
+function abholSeite({ fassung, datumEn, anzahl, zuordnungenAnzahl, dateien, qrSvg, namen, hinterlegt, sprache }) {
+  const sp = sprache || SPRACHEN[0].code;
+  const T = (k, w) => h(t(k, sp, w));
+  const erste = sp === SPRACHEN[0].code;
   const adr = abholAdresse(fassung.datum);
-  const w = { datum: datumDe(fassung.datum), anzahl, zuordnungen: zuordnungenAnzahl, kern: h(fassung.kern) };
-  const z = seitenKopf({ titel: 'Feldregister, Fassung vom ' + datumDe(fassung.datum) + ' — Vivodepot', canonical: adr });
-  z.push(kopfleiste(zwei('abholen')));
+  const rel = FASSUNG_ORDNER + '/' + fassung.datum + '/';
+  const w = { datum: erste ? datumDe(fassung.datum) : (datumEn || fassung.datum), anzahl, zuordnungen: zuordnungenAnzahl, kern: h(fassung.kern) };
+  const z = seitenKopf({ titel: t('titel', sp) + ', ' + t('abholTitel', sp, w) + ' — Vivodepot', rel, sp });
+  z.push(kopfleiste(sp, rel, T('abholen')));
   z.push('<div class="kopf"><div>');
-  z.push('<h1 class="vd-h1">' + h(t('abholTitel', 'de', w)) + '</h1>');
-  z.push('<p class="lang-en" lang="en">' + h(t('abholTitel', 'en', { ...w, datum: datumEn || fassung.datum })) + '</p>');
-  z.push('<p class="vd-stand">' + h(t('abholLead', 'de', w)) + ' <span class="lang-en" lang="en">· ' + h(t('abholLead', 'en', w)) + '</span></p>');
-  z.push('<p>' + h(t('zitieren', 'de', w)) + ' <code data-abholadresse>' + h(adr) + '</code></p>');
-  z.push('<p class="lang-en" lang="en">' + h(t('zitieren', 'en', { ...w, datum: datumEn || fassung.datum })) + ' <code>' + h(adr) + '</code></p>');
+  z.push('<h1 class="vd-h1">' + T('abholTitel', w) + '</h1>');
+  z.push('<p class="vd-stand">' + T('abholLead', w) + '</p>');
+  z.push('<p>' + T('zitieren', w) + ' <code data-abholadresse>' + h(adr) + '</code></p>');
   if (hinterlegt && hinterlegt.doi) {
     const d = { doi: '<a data-doi href="' + h(doiAdresse(hinterlegt.doi)) + '">' + h(doiAdresse(hinterlegt.doi)) + '</a>', titel: h(hinterlegt.titel), herausgeber: h(hinterlegt.herausgeber), jahr: h(hinterlegt.datum.slice(0, 4)) };
-    z.push('<p class="zitat">' + ersetzen(h(t('doiFassung', 'de')), d) + '</p>');
-    z.push('<p class="zitat lang-en" lang="en">' + ersetzen(h(t('doiFassung', 'en')), d) + '</p>');
-    z.push('<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Dataset', name: hinterlegt.titel,
+    z.push('<p class="zitat">' + ersetzen(T('doiFassung'), d) + '</p>');
+    if (erste) z.push('<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Dataset', name: hinterlegt.titel,
       identifier: doiAdresse(hinterlegt.doi), url: adr, version: hinterlegt.kern, datePublished: hinterlegt.datum,
       publisher: { '@type': 'Organization', name: hinterlegt.herausgeber }, license: 'https://creativecommons.org/publicdomain/zero/1.0/' }).replace(/</g, '\\u003c') + '</script>');
   }
-  z.push('</div><figure class="qr">' + qrSvg + '<figcaption class="vd-hinweis">' + zwei('qrUnter') + '</figcaption></figure></div>');
+  z.push('</div><figure class="qr">' + qrSvg + '<figcaption class="vd-hinweis">' + T('qrUnter') + '</figcaption></figure></div>');
   z.push('<div class="dateien">');
+  /* Die Dateien liegen neben der Abholseite der ersten Sprache; die anderen Sprachen verweisen dorthin. */
+  const ablage = erste ? '' : '/' + rel;
   for (const d of dateien) {
-    z.push('<div class="datei vd-karte"><div><b>' + h(t(d.titel, 'de')) + '</b> <span class="lang-en" lang="en">· ' + h(t(d.titel, 'en')) + '</span></div>'
-      + '<div class="vd-hinweis">' + h(t(d.wofuer, 'de')) + ' <span class="lang-en" lang="en">· ' + h(t(d.wofuer, 'en')) + '</span></div>'
-      + '<div class="vd-stand">' + zwei('spPruefsumme') + '<br><code data-pruefsumme>' + h(d.hash) + '</code></div>'
-      + '<a class="vd-knopf--haupt" href="' + h(d.name) + '" download>' + h(t('herunterladen', 'de')) + ' · ' + h(t('herunterladen', 'en')) + '</a></div>');
+    z.push('<div class="datei vd-karte"><div><b>' + T(d.titel) + '</b></div>'
+      + '<div class="vd-hinweis">' + T(d.wofuer) + '</div>'
+      + '<div class="vd-stand">' + T('spPruefsumme') + '<br><code data-pruefsumme>' + h(d.hash) + '</code></div>'
+      + '<a class="vd-knopf--haupt" href="' + h(ablage + d.name) + '" download>' + T('herunterladen') + '</a></div>');
   }
   z.push('</div>');
-  if (namen) {
-    z.push('<p class="zuordnungen">' + h(t('zuordnungenAbsatz', 'de', { namen: namen.de })) + '</p>');
-    z.push('<p class="zuordnungen lang-en" lang="en">' + h(t('zuordnungenAbsatz', 'en', { namen: namen.en })) + '</p>');
-  }
-  z.push('<p class="vd-hinweis">' + h(t('pruefen', 'de')) + '</p>');
-  z.push('<p class="vd-hinweis lang-en" lang="en">' + h(t('pruefen', 'en')) + '</p>');
-  z.push('<p class="vd-hinweis">' + zwei('alleFassungen') + '</p>');
-  return seitenFuss(z);
+  if (namen) z.push('<p class="zuordnungen">' + T('zuordnungenAbsatz', { namen: inSprache(namen, sp) }) + '</p>');
+  z.push('<p class="vd-hinweis">' + T('pruefen') + '</p>');
+  z.push('<p class="vd-hinweis">' + T('alleFassungen') + '</p>');
+  return seitenFuss(z, sp);
 }
 
 /* ── PDF je Eintrag (feld/<kennung>/index.pdf) ─────────────────────────
@@ -556,6 +584,18 @@ function wurzelCsp(html) {
   teile.push("img-src 'self' data:", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'");
   return teile.join('; ');
 }
+/* Die Startseite einer weiteren Sprache (en/ …) trägt dieselben Skripte wie die der Wurzel. Ihre CSP steht in <pfad>.htaccess,
+   gebaut aus ihren eigenen Blöcken, im selben Muster wie der Block der Wurzel: nur für die Startseite, sonst nichts. */
+const SPRACH_HTACCESS = '.htaccess';
+function sprachHtaccess(csp, pfad) {
+  const p = '/' + (pfad || SPRACHEN[1].pfad);
+  return ['# ERZEUGT vom Erzeuger des Feldregisters (tools/lib/feldregister-seiten.js). Nicht von Hand bearbeiten.',
+    '<IfModule mod_headers.c>',
+    '  <If "%{REQUEST_URI} == \'' + p + '\' || %{REQUEST_URI} == \'' + p + 'index.html\'">',
+    '    Header always set Content-Security-Policy "' + csp + '"',
+    '  </If>',
+    '</IfModule>', ''].join('\n');
+}
 /* Setzt die CSP der Startseite in die Wurzel-.htaccess: genau der Block für '/' und '/index.html', sonst nichts. */
 function htaccessMitCsp(basis, csp) {
   const re = /(<If "%\{REQUEST_URI\} == '\/' \|\| %\{REQUEST_URI\} == '\/index\.html'">[\s\S]*?Header always set Content-Security-Policy ")[^"]*(")/;
@@ -569,4 +609,5 @@ module.exports = {
   CSS_DATEI, BEREICH_ORDNER, FASSUNG_ORDNER, STANDARDS_PFAD, ZUSTAND,
   standardsLesen, fassungenLesen, fassungEintrag, FASSUNGEN_PFAD, sichtbareStandards, zustandVon, platz, cssText, schutzLesen, suchIndex,
   startSeite, bereichSeite, eintragSeite, abholSeite, abholAdresse,
+  SPRACHEN, wurzel, sprachSchalter, bereichName, SPRACH_HTACCESS, sprachHtaccess, text: t,
 };

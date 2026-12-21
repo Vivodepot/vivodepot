@@ -1,0 +1,14 @@
+{
+  "zweck": "Testtext 1",
+  "rechtsraum": "CH",
+  "quellen": {
+    "situation:erbfall.erb_schulden_kenntnis": "Testtext 2",
+    "situation:erbfall.erb_sterbeurkunde": "Testtext 3",
+    "situation:geburt.geburt_kind_kv": "Testtext 4",
+    "mobility.passportValidUntil": "Testtext 5",
+    "socialInsurance.pensionInsuranceNumbers": "Testtext 6"
+  },
+  "nichtGefuehrt": {
+    "Erwachsenenschutzbehörde": "Testtext 7"
+  }
+}

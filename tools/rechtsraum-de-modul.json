@@ -1604,16 +1604,75 @@
     "de-steuer-idnr": {
       "muster": "^[1-9][0-9]{10}$",
       "entfernen": " ",
-      "pruefziffer": "iso7064-mod11-10",
+      "pruefziffer": {
+        "verfahren": "iso7064-hybrid",
+        "modulus": 10
+      },
+      "melden": {
+        "felder": [
+          "finance.taxIdsTaxNumbers.taxNumber"
+        ],
+        "art": "steuerid",
+        "muster": "^[0-9]{11}$"
+      },
       "rechtsgrundlage": "§ 139b AO (Identifikationsnummer); Prüfziffer nach ISO/IEC 7064, MOD 11,10",
       "hinweis": "Elf Ziffern, die erste nicht 0, die letzte die Prüfziffer. Eine Steuernummer des Finanzamts oder eine ausländische Nummer trägt diese Form nicht."
     },
     "de-rv-nr": {
       "muster": "^[0-9]{8}[A-Z][0-9]{3}$",
       "entfernen": " ",
-      "pruefziffer": "vkvv-versicherungsnummer",
+      "pruefziffer": {
+        "verfahren": "gewichtet",
+        "buchstaben": "zweistellig",
+        "gewichte": [
+          2,
+          1,
+          2,
+          5,
+          7,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1
+        ],
+        "produkt": "quersumme",
+        "modulus": 10,
+        "ergebnis": "rest"
+      },
+      "melden": {
+        "felder": [
+          "socialInsurance.pensionInsuranceNumbers.pensionInsuranceNumber"
+        ],
+        "art": "rvnr"
+      },
       "rechtsgrundlage": "§ 147 SGB VI (Versicherungsnummer) mit der Versicherungsnummern-, Kontoführungs- und Versicherungsverlaufsverordnung (VKVV)",
       "hinweis": "Zwölf Zeichen: Bereichsnummer, Geburtsdatum, Anfangsbuchstabe des Geburtsnamens, Seriennummer, Prüfziffer. Eine ausländische Rentennummer trägt diese Form nicht."
+    },
+    "de-kvnr": {
+      "muster": "^[A-Z][0-9]{9}$",
+      "entfernen": " ",
+      "pruefziffer": {
+        "verfahren": "gewichtet",
+        "buchstaben": "zweistellig",
+        "gewichte": [
+          1,
+          2
+        ],
+        "produkt": "quersumme",
+        "modulus": 10,
+        "ergebnis": "rest"
+      },
+      "melden": {
+        "felder": [
+          "health.insuranceNumber"
+        ],
+        "art": "kvnr"
+      },
+      "rechtsgrundlage": "§ 290 SGB V (Krankenversichertennummer)",
+      "hinweis": "Zehn Zeichen: ein Buchstabe, acht Ziffern, die Prüfziffer. Der Buchstabe zählt als seine zweistellige Stelle im Alphabet; die Stellen tragen abwechselnd die Gewichte 1 und 2, je Produkt die Quersumme, die Summe modulo 10 ist die Prüfziffer."
     }
   }
 }

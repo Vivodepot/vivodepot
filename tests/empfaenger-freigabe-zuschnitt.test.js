@@ -36,7 +36,7 @@ async function kreis(V, bausteine, ausnahmen) {
 async function nutzlast(V, k) {
   const datei = await V.empfaengerDateiErzeugen(k, PW_FACH);
   const L = ladeLesen().V;
-  return { L, offen: await L.leseDepotUmschlag(kopie(datei.umschlag), PW_FACH) };
+  return { L, offen: await L.leseDepotUmschlag(kopie((await V.empfaengerJweAnnehmen(datei.jwe, PW_FACH)).umschlag), PW_FACH) };
 }
 
 // Die Regel als Prüfung, damit der Rot-Beweis dieselbe Prüfung kippen kann.

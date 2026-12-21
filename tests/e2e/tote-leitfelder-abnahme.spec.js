@@ -3,7 +3,7 @@
    in einem Depot eine Vorsorgevollmacht-Zeile anlegen, den Erkennungs-Vorschlag erscheinen
    sehen, annehmen. Gegentest: Zeile entfernen, kein Vorschlag mehr. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, listenDialogOeffnen, eintragDialogOeffnen } = require('./helpers');
 
 const KONSOLE_HARMLOS = /Content-Security-Policy|frame-ancestors/i;
 
@@ -86,10 +86,8 @@ test('Gegentest: Zeile wieder entfernen lässt den Vorschlag verschwinden', asyn
   // Die Zeile über den echten Entfernen-Weg löschen — über die Zeile mit dem sichtbaren Label
   // gesucht, nicht über den Index (der ist nur innerhalb SEINER Liste eindeutig, nicht seitenweit).
   const zeile = page.locator('li[data-eintrag]', { hasText: 'Betreuungsverfügung' }).first();
-  // Entfernen steht hinter dem › der Zeile, im Dialog des Eintrags (Zielbild 05); danach die Rückfrage.
-  await zeile.locator('[data-eintrag-bearbeiten]').click();
-  await page.click('#modal-rueck.an #m-dritt');
-  await expect(page.locator('#modal-rueck.an #m-dritt')).toHaveCount(0);
+  // E3 (19.12.2026, direkte Felder): Entfernen steht am Eintrag selbst; danach die Rückfrage.
+  await zeile.locator('[data-eintrag-entfernen]').evaluate((b) => b.click());
   await page.waitForSelector('#m-zweit');
   await page.click('#m-zweit');   // Rückfrage „unumkehrbar“: Entfernen ist der zweite Knopf in Warnfarbe, „Abbrechen“ der Hauptknopf
   await page.waitForFunction(() => !document.querySelector('#modal-rueck.an')).catch(() => {});

@@ -288,6 +288,13 @@
      "blob": "a1e2d0b444cb325787c6c4d41d0a4f55a74c8a0e",
      "shaKanon": "435df5147f2df2628a8953cb52a99ac1438ea996ba9a527aac7c6a32655c4ad4",
      "shaAusgeliefert": "f31e19bacacec00078533ba7dca1de5c69cc3f4d7a99ee03fa8dea5020534d33"
+    },
+    {
+     "n": 2,
+     "adresse": "https://vivodepot.de/schemas/feld-umzug-modul/2.json",
+     "blob": "6c3eaf596915f774862219c0a490408ebaae8c1c",
+     "shaKanon": "ac97afcb207be09562e2d2434dbc7b2ae8f1c12b1b98f3472ae1f33d8200649a",
+     "shaAusgeliefert": "5025f893508d98bf6f0f0666ab16a208383b8102cbf2c75826e8dc1489ce6af3"
     }
    ]
   },
@@ -439,6 +446,18 @@
     }
    ]
   },
+  "fragenliste-modul": {
+   "adresse": "https://vivodepot.de/schemas/fragenliste-modul-schema.json",
+   "fassungen": [
+    {
+     "n": 1,
+     "adresse": "https://vivodepot.de/schemas/fragenliste-modul/1.json",
+     "blob": "16fdcd1736bd7074d86a02822c0b7f81e51466b5",
+     "shaKanon": "d3cc21aa8482209cd0dcc5304df21130389d85366e572ec6f1c4b2d8031cf418",
+     "shaAusgeliefert": "d162bcb1cc5233ed0d7236cea05097fbdb4612ff91bd4b31ad9d1a0210a2fdb7"
+    }
+   ]
+  },
   "gegenstelle-modul": {
    "adresse": "https://vivodepot.de/schemas/gegenstelle-modul-schema.json",
    "fassungen": [
@@ -448,6 +467,18 @@
      "blob": "bc9ae8ddbef4b98181ec7166e3e5ac84b37a7a7b",
      "shaKanon": "ecfda501522096a2469f0023e64f49b09c7eafaa303b2d90bc36760e0dc9edcd",
      "shaAusgeliefert": "b45891bed43f2d8667ab2487b278b75d04637a68d634f73bfc39bd423efa1fb5"
+    }
+   ]
+  },
+  "hilfe-themen-modul": {
+   "adresse": "https://vivodepot.de/schemas/hilfe-themen-modul-schema.json",
+   "fassungen": [
+    {
+     "n": 1,
+     "adresse": "https://vivodepot.de/schemas/hilfe-themen-modul/1.json",
+     "blob": "f4dfd1d70655f3114327382ad621f65f293e3620",
+     "shaKanon": "6cfe47bfca98d0f4b4c66bc8f0239db9c28fe9cbd6c92e4ffd00b8a15a453b37",
+     "shaAusgeliefert": "17c1d3ee8f5d401c5ed8a503387c9525559911cac1e0793070425b2d086e127e"
     }
    ]
   },
@@ -618,6 +649,20 @@
      "blob": "e5a96a2ffc693c01f1542e01c8fbbc9c25dd6953",
      "shaKanon": "8de55c74935a15fc292abd751f07ac0a2a9b81b3c978c9b9846761db68e46559",
      "shaAusgeliefert": "ea37a4d0da817bddc59ba35547c69ce9b88e8b5d3c5457f6b5e803b478afa357"
+    },
+    {
+     "n": 14,
+     "adresse": "https://vivodepot.de/schemas/rechtsraum-modul/14.json",
+     "blob": "0492edc9e31db406886c323777d4f8c2cf38bd74",
+     "shaKanon": "cef8d4686ff0ffad366e5ce3693bde4fc53b60bdc9c7143e1167bea432cc23f0",
+     "shaAusgeliefert": "957223f6b4ba8075ea7dc70b04188a933a1eaab7c218906e065e82fa11a2c85c"
+    },
+    {
+     "n": 15,
+     "adresse": "https://vivodepot.de/schemas/rechtsraum-modul/15.json",
+     "blob": "ac7ed3ea177f57e62105ae591422560344036aff",
+     "shaKanon": "be94035a60e19b747ce09e7fdd38b808d0ae10f5738a411d51d2c238c8f23acd",
+     "shaAusgeliefert": "220cdd7d5dcec9b2fc279f5a82815a12be7770a6b5aed405a508c3986a52abfb"
     }
    ]
   },

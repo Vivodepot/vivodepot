@@ -7,24 +7,24 @@
    "grund": "Bestand vor dem Bau · U2-ADR-430 (27.09.2026): +2 — _whcCodeBits (Code-Bits, dieselbe Ableitung wie ein Passwort) und whcHuelleWickeln (Master-Bits des Passworts beim Einwickeln, genullt im finally); Wort der Gegenlesung"
   },
   "unwrapKey": {
-   "anzahl": 1,
-   "grund": "Bestand vor dem Bau · U2-ADR-430 (27.09.2026): +1 — _whcAuspacken, direkt in HKDF, extractable false; Wort der Gegenlesung"
+   "anzahl": 2,
+   "grund": "Bestand vor dem Bau · U2-ADR-430 (27.09.2026): +1 — _whcAuspacken, direkt in HKDF, extractable false; Wort der Gegenlesung · L9 (18.12.2026): Empfängerdatei als JWE (RFC 7516 kompakt, PBES2-HS512+A256KW/A256GCM), EMPFÄNGER-JWE-BLOCK zeichengleich in Kern und Lese-App; Kopf geschlossen und vor jeder Ableitung geprüft, CEK nicht extrahierbar, Klartext genullt; Krypto-Durchsicht 18.12. mit sieben Bedingungen (tests/empfaenger-datei-jwe.test.js); Wort der Gegenlesung +1, empfaengerJweOeffnen"
   },
   "wrapKey": {
-   "anzahl": 1,
-   "grund": "Bestand vor dem Bau · U2-ADR-449: Antwort als JWE (RFC 7516 Compact, ECDH-ES bzw. PBES2, A256GCM)"
+   "anzahl": 2,
+   "grund": "Bestand vor dem Bau · U2-ADR-449: Antwort als JWE (RFC 7516 Compact, ECDH-ES bzw. PBES2, A256GCM) · L9 (18.12.2026): Empfängerdatei als JWE (RFC 7516 kompakt, PBES2-HS512+A256KW/A256GCM), EMPFÄNGER-JWE-BLOCK zeichengleich in Kern und Lese-App; Kopf geschlossen und vor jeder Ableitung geprüft, CEK nicht extrahierbar, Klartext genullt; Krypto-Durchsicht 18.12. mit sieben Bedingungen (tests/empfaenger-datei-jwe.test.js); Wort der Gegenlesung +1, empfaengerJweSchreiben"
   },
   "exportKey": {
    "anzahl": 2,
    "grund": "Bestand vor dem Bau · U2-ADR-449: Antwort als JWE (RFC 7516 Compact, ECDH-ES bzw. PBES2, A256GCM) · 05.10.2026: 2 → 1 — Antwort-Umschlag v1 aus dem Kern entfernt (ANTWORT-V1-SCHREIBER-RUECKBAU; Ist gemessen mit --messen) · U2-ADR-501, Wagen H2 (23.10.2026): +1 — oid4vpAntwortJweRoh, die Antwort an die Stelle als JWE (ECDH-ES, direct_post.jwt; z und CEK im finally genullt); Wort einzeln"
   },
   "decrypt": {
-   "anzahl": 2,
-   "grund": "Bestand vor dem Bau · 05.10.2026: 1 → 0 — Antwort-Umschlag v1 aus dem Kern entfernt (ANTWORT-V1-SCHREIBER-RUECKBAU; Ist gemessen mit --messen) · U2-ADR-520: Verzeichnis der Außenablagen im Kern verschlüsseln (HKDF aus dem Antwort-Seed, AES-GCM-JWE alg dir): podVerzeichnisEntschluesseln · Nachtrag U2-ADR-183, L6 (02.11.2026): +1 — shlJweOeffnen, der SHL-Empfang im Kern (alg dir / enc A256GCM streng, kein zip, Schlüssel 32 / IV 12 / Tag 16, extractable false, nur decrypt; Schlüssel nur im Vorgang); Bedingungen der Krypto-Durchsicht zum RbB Weg A; Wort einzeln; neu aufgesetzt 07.11.2026 neben U2-ADR-520"
+   "anzahl": 3,
+   "grund": "Bestand vor dem Bau · 05.10.2026: 1 → 0 — Antwort-Umschlag v1 aus dem Kern entfernt (ANTWORT-V1-SCHREIBER-RUECKBAU; Ist gemessen mit --messen) · U2-ADR-520: Verzeichnis der Außenablagen im Kern verschlüsseln (HKDF aus dem Antwort-Seed, AES-GCM-JWE alg dir): podVerzeichnisEntschluesseln · Nachtrag U2-ADR-183, L6 (02.11.2026): +1 — shlJweOeffnen, der SHL-Empfang im Kern (alg dir / enc A256GCM streng, kein zip, Schlüssel 32 / IV 12 / Tag 16, extractable false, nur decrypt; Schlüssel nur im Vorgang); Bedingungen der Krypto-Durchsicht zum RbB Weg A; Wort einzeln; neu aufgesetzt 07.11.2026 neben U2-ADR-520 · L9 (18.12.2026): Empfängerdatei als JWE (RFC 7516 kompakt, PBES2-HS512+A256KW/A256GCM), EMPFÄNGER-JWE-BLOCK zeichengleich in Kern und Lese-App; Kopf geschlossen und vor jeder Ableitung geprüft, CEK nicht extrahierbar, Klartext genullt; Krypto-Durchsicht 18.12. mit sieben Bedingungen (tests/empfaenger-datei-jwe.test.js); Wort der Gegenlesung +1, empfaengerJweOeffnen"
   },
   "encrypt": {
-   "anzahl": 5,
-   "grund": "Bestand vor dem Bau · U2-ADR-430 (27.09.2026): +1 — _whcEinwickeln (byte-gleich zu wrapKey raw, das für HKDF nicht geht); Wort der Gegenlesung · U2-ADR-449: Antwort als JWE (RFC 7516 Compact, ECDH-ES bzw. PBES2, A256GCM) · 05.10.2026: 5 → 4 — Antwort-Umschlag v1 aus dem Kern entfernt (ANTWORT-V1-SCHREIBER-RUECKBAU; Ist gemessen mit --messen) · U2-ADR-501, Wagen H2 (23.10.2026): +1 — oid4vpAntwortJweRoh, die Antwort an die Stelle als JWE (ECDH-ES, direct_post.jwt; z und CEK im finally genullt); Wort einzeln"
+   "anzahl": 6,
+   "grund": "Bestand vor dem Bau · U2-ADR-430 (27.09.2026): +1 — _whcEinwickeln (byte-gleich zu wrapKey raw, das für HKDF nicht geht); Wort der Gegenlesung · U2-ADR-449: Antwort als JWE (RFC 7516 Compact, ECDH-ES bzw. PBES2, A256GCM) · 05.10.2026: 5 → 4 — Antwort-Umschlag v1 aus dem Kern entfernt (ANTWORT-V1-SCHREIBER-RUECKBAU; Ist gemessen mit --messen) · U2-ADR-501, Wagen H2 (23.10.2026): +1 — oid4vpAntwortJweRoh, die Antwort an die Stelle als JWE (ECDH-ES, direct_post.jwt; z und CEK im finally genullt); Wort einzeln · L9 (18.12.2026): Empfängerdatei als JWE (RFC 7516 kompakt, PBES2-HS512+A256KW/A256GCM), EMPFÄNGER-JWE-BLOCK zeichengleich in Kern und Lese-App; Kopf geschlossen und vor jeder Ableitung geprüft, CEK nicht extrahierbar, Klartext genullt; Krypto-Durchsicht 18.12. mit sieben Bedingungen (tests/empfaenger-datei-jwe.test.js); Wort der Gegenlesung +1, empfaengerJweSchreiben"
   },
   "deriveBits": {
    "anzahl": 4,
@@ -103,8 +103,8 @@
      "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026"
     },
     "unwrapKey": {
-     "anzahl": 1,
-     "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026"
+     "anzahl": 2,
+     "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026 · L9 (18.12.2026): Empfängerdatei als JWE (RFC 7516 kompakt, PBES2-HS512+A256KW/A256GCM), EMPFÄNGER-JWE-BLOCK zeichengleich in Kern und Lese-App; Kopf geschlossen und vor jeder Ableitung geprüft, CEK nicht extrahierbar, Klartext genullt; Krypto-Durchsicht 18.12. mit sieben Bedingungen (tests/empfaenger-datei-jwe.test.js); Wort der Gegenlesung +1, empfaengerJweOeffnen"
     },
     "wrapKey": {
      "anzahl": 0,
@@ -115,8 +115,8 @@
      "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026"
     },
     "decrypt": {
-     "anzahl": 4,
-     "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026"
+     "anzahl": 5,
+     "grund": "Bestand bei Aufnahme der Datei, erhoben 11.10.2026 · L9 (18.12.2026): Empfängerdatei als JWE (RFC 7516 kompakt, PBES2-HS512+A256KW/A256GCM), EMPFÄNGER-JWE-BLOCK zeichengleich in Kern und Lese-App; Kopf geschlossen und vor jeder Ableitung geprüft, CEK nicht extrahierbar, Klartext genullt; Krypto-Durchsicht 18.12. mit sieben Bedingungen (tests/empfaenger-datei-jwe.test.js); Wort der Gegenlesung +1, empfaengerJweOeffnen"
     },
     "encrypt": {
      "anzahl": 1,

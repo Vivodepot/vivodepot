@@ -10,7 +10,8 @@
    WÖRTLICH, NICHT NACHGEBAUT — dasselbe Muster wie tools/build-torwaechter.js: der Bereich QR-TEILE im Studio ist aus
    vivodepot.html erzeugt. Mit:
      · QR_TEIL_MAX, _qrGruppenId, qrTeilePacken — Nutzlast je Teil, Gruppen-Kennung, Zerleger mit Rahmen „VDQR|gid|i/n|nutzlast“,
-     · ANLASS_QR_TEILE_MAX — die Grenze an Teilen, über der kein Bild mehr gezeigt wird (dieselbe Zahl wie Anlass- und Antwort-Serie).
+     · ANLASS_QR_TEILE_MAX — die Grenze an Teilen, über der kein Bild mehr gezeigt wird (dieselbe Zahl wie Anlass- und Antwort-Serie),
+     · QR_RUHEZONE_MODULE — die Ruhezone um jedes Symbol in Modulen; Studio und Lese-App rechnen ihren Bildrand daraus.
    Gekapselt: erreichbar allein über `KERN_QR_TEILE`, damit keine Kennung des Studios überschrieben wird.
    Zweites Ziel (28.11.2026): die Lese-App zeigt eine geöffnete Antwort als QR-Serie und liest sie mit qrTeilAufnehmen wieder ein;
    auch sie zerlegt mit dem Quelltext des Kerns. Ohne --generator schreibt bzw. prüft das Werkzeug beide Ziele.
@@ -57,7 +58,7 @@ function studioRegion(teile) {
     'const KERN_QR_TEILE = (function () {',
     einruecken(teile.grenze),
     einruecken(teile.zerleger),
-    '  return Object.freeze({ qrTeilePacken, TEIL_MAX: QR_TEIL_MAX, TEILE_MAX: ANLASS_QR_TEILE_MAX });',
+    '  return Object.freeze({ qrTeilePacken, TEIL_MAX: QR_TEIL_MAX, TEILE_MAX: ANLASS_QR_TEILE_MAX, RUHEZONE_MODULE: QR_RUHEZONE_MODULE });',
     '})();',
     ENDE,
   ].join('\n');

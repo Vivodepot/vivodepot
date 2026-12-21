@@ -1,5 +1,5 @@
 {
- "zweck": "Soll-Träger je Stück der Hüllenschicht und je geteilter Krypto-Funktion (tools/krypto-block-propagation-pruefen.js, HUELLE_SOLL): fehlt ein Soll-Träger, ist der Lauf rot. Gruppen: Hüllenschicht .vdkey; JWS-Block (der Schlüssel-Teiler trägt ihn bewusst nicht); RFC 7638 für die zwei Werkzeuge mit Anker; Test-Sentinel; die Prüfkette und die Antwort in Kern und Lese-App. Seiten, die nicht in den öffentlichen Zuschnitt gehen, stehen in der internen Ergänzung dieser Liste; der Rezept-Fingerabdruck (Herkunft nach Inhalt) in Kern und Lese-App; die SHL-Verschlüsselung (JWE dir/A256GCM, Freigabe-Teile) in Kern und Studio (Bereich SHL-TEILE, tools/build-shl-teile.js).",
+ "zweck": "Soll-Träger je Stück der Hüllenschicht und je geteilter Krypto-Funktion (tools/krypto-block-propagation-pruefen.js, HUELLE_SOLL): fehlt ein Soll-Träger, ist der Lauf rot. Gruppen: Hüllenschicht .vdkey; JWS-Block (der Schlüssel-Teiler trägt ihn bewusst nicht); RFC 7638 für die zwei Werkzeuge mit Anker; Test-Sentinel; die Prüfkette und die Antwort in Kern und Lese-App. Seiten, die nicht in den öffentlichen Zuschnitt gehen, stehen in der internen Ergänzung dieser Liste; der Rezept-Fingerabdruck (Herkunft nach Inhalt) in Kern und Lese-App; die SHL-Verschlüsselung (JWE dir/A256GCM, Freigabe-Teile) in Kern und Studio (Bereich SHL-TEILE, tools/build-shl-teile.js); das Öffnen der Empfänger-Datei (JWE PBES2) in Kern und Lese-App.",
  "soll": {
   "schuetzeSchluesselJwk": [
    "vivodepot-vc-issuer.html",
@@ -137,6 +137,10 @@
    "vivodepot.html",
    "vivodepot-lesen.html",
    "vivodepot-studio.html"
+  ],
+  "empfaengerJweOeffnen": [
+   "vivodepot-lesen.html",
+   "vivodepot.html"
   ],
   "antwortJweOeffnen": [
    "vivodepot-lesen.html",

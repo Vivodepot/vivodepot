@@ -17,8 +17,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { test, expect } = require('@playwright/test');
 const { ladeKern } = require('../load-kern.js');
+const { leseAppHtml } = require('../produkt-html-erzeugen.js');
 
-const LESE_URL = 'file://' + path.join(__dirname, '..', '..', 'vivodepot-lesen.html');
+const LESE_URL = 'file://' + leseAppHtml('privat-de');
 const BILDER = path.join(__dirname, '.artifacts');
 const PW = 'lese-benutzbarkeit-2026-passwort';
 const WEGWERF = [];

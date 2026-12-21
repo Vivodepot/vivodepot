@@ -185,6 +185,17 @@ const AB_WERK_REGIONEN = Object.freeze([
     altKernOhnePlatz: true,
   },
   {
+    // Hilfe-Themen (19.12.2026, Kern ohne Inhalte): welche Themen es gibt, Reihenfolge, Abschnittszahl und Bedingung, dazu die Fragen der
+    // Lese-App (modulTyp hilfeThemen, je Rezept ein oder zwei Module: das gemeinsame und das der Pro-Rezepte). Texte im Textsatz.
+    modulTyp: 'hilfeThemen',
+    kennung: 'AB_WERK_HILFE_THEMEN',
+    begin: '/* AB_WERK_HILFE_THEMEN:BEGIN */',
+    ende: '/* AB_WERK_HILFE_THEMEN:END */',
+    nativerWert: '[]',
+    dateien: ['vivodepot.html', 'vivodepot-lesen.html'],
+    altKernOhnePlatz: true,   // ein ausgelieferter Kern davor trägt die Liste selbst
+  },
+  {
     modulTyp: 'branding',
     kennung: 'AB_WERK_BRANDING_PRODUKT',
     begin: '/* AB_WERK_BRANDING_PRODUKT:BEGIN */',
@@ -378,7 +389,7 @@ function _abWerkModuleAufText(quelle, klassifiziert, dateiname) {
       || region.modulTyp === 'situation' || region.modulTyp === 'wizard'
       || region.modulTyp === 'dokumentModul' || region.modulTyp === 'standardVorlage'
       || region.modulTyp === 'angehoerigenVorlage' || region.modulTyp === 'rechtsraum' || region.modulTyp === 'sprachangebot' || region.modulTyp === 'rechtsraumTextsatz'
-      || region.modulTyp === 'pruefmodul' || region.modulTyp === 'format' || region.modulTyp === 'feldUmzuege';
+      || region.modulTyp === 'pruefmodul' || region.modulTyp === 'format' || region.modulTyp === 'feldUmzuege' || region.modulTyp === 'hilfeThemen';
     const wert = istListenTyp ? treffer.map((m) => m.roh) : treffer[0].roh;
     if (!istListenTyp && treffer.length > 1) {
       throw new Error('Mehr als ein ' + region.modulTyp + '-Modul in unsignierteModulDateien — ' + region.kennung + ' trägt genau eines.');
@@ -723,7 +734,7 @@ function _erscheinungsbildPruefen(modul, R) {
   const verstoesse = [];
   if (!modul || typeof modul !== 'object' || Array.isArray(modul)) return { gueltig: false, verworfene: [{ ebene: null, schluessel: null, grund: 'kein-objekt' }], verstoesse };
   for (const s of Object.keys(modul)) if (!R.schluessel.includes(s)) verworfene.push({ ebene: null, schluessel: s, grund: 'unbekannter-schluessel' });
-  if (modul.modulTyp !== 'erscheinungsbild') verworfene.push({ ebene: null, schluessel: 'modulTyp', grund: 'falscher-modultyp' });
+  if (modul.modulTyp !== (R.modulTyp || 'erscheinungsbild')) verworfene.push({ ebene: null, schluessel: 'modulTyp', grund: 'falscher-modultyp' });
   // `layout` (W3, LAYOUT_PFLICHT): dieselbe Prüfung wie im Kern, an derselben Stelle.
   if (modul.layout !== undefined) for (const f of _ebLayoutPruefen(modul.layout, R)) verworfene.push(f);
   const bekannt = (n) => R.token.includes(n) || R.geschuetzt.includes(n);

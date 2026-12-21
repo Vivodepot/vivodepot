@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/fragenliste-modul-schema.json",
+  "title": "Vivodepot Fragenlisten-Modul",
+  "description": "Eine Fragenliste ist ein Modul zu einem Anlass oder Bereich (Erkrankung, Medikamente, Krankenhaus, Pflege, Vorsorge, Recht, Geld). Sie liefert Vorschlagsfragen für „Meine Fragen“ (U2-ADR-523). Die Person wählt aus, ändert oder lässt weg. Jede Frage nennt ihre Quelle; was nicht frei übernehmbar ist, steht nicht im Modul, dort bleibt nur der Verweis. Das Modul enthält keinen Code. Eine weitere Liste oder Sprachfassung ist ein weiteres Modul, kein Eingriff in den Kern.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "modulTyp",
+    "moduleVersion",
+    "herkunft",
+    "bereich",
+    "sprache",
+    "quellen",
+    "fragen"
+  ],
+  "properties": {
+    "modulTyp": {
+      "const": "fragenliste"
+    },
+    "moduleVersion": {
+      "description": "Fassung des Moduls, ganzzahlig ab 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "herkunft": {
+      "description": "Kennung des Moduls; ein späteres Modul derselben Herkunft mit höherer Fassung ersetzt es.",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "bereich": {
+      "description": "Anlass oder Lebensbereich, zum Beispiel `krebs`, `medikamente`, `krankenhaus`.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "sprache": {
+      "description": "Sprache der Fragetexte (BCP 47).",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+    },
+    "titel": {
+      "description": "Überschrift der Liste in dieser Sprache.",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "adressat": {
+      "description": "An wen sich die Fragen richten, in der Art des Registers `data.fragen[].an`: `mensch` oder `stelle`.",
+      "enum": [
+        "mensch",
+        "stelle"
+      ]
+    },
+    "quellen": {
+      "description": "Die Quellen, auf die Fragen verweisen. Je Quelle Titel, Kennung, Fassung, Lizenz und ob der Wortlaut übernommen werden darf.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "titel",
+          "kennung",
+          "lizenz",
+          "wortlautUebernehmbar"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "titel": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "kennung": {
+            "description": "DOI, URL oder Aktenzeichen; der Weg zum Nachsehen.",
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "fassung": {
+            "type": "string"
+          },
+          "lizenz": {
+            "description": "Lizenzkennung, zum Beispiel `CC-BY-4.0`.",
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "wortlautUebernehmbar": {
+            "description": "`true`, wenn die Lizenz die Übernahme des Wortlauts erlaubt. Bei `false` darf keine Frage den Wortlaut dieser Quelle tragen.",
+            "type": "boolean"
+          },
+          "geprueftAm": {
+            "description": "Datum der unabhängigen Quellenprüfung (JJJJ-MM-TT).",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "autoren": {
+            "type": "string"
+          },
+          "hinweis": {
+            "description": "Grenzen der Quelle und Finanzierung, die Leser kennen sollten.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "fragen": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "quelle",
+          "bezug"
+        ],
+        "properties": {
+          "id": {
+            "description": "Feste Kennung der Frage; sie ändert sich nie, auch wenn der Text sich ändert.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "text": {
+            "description": "Der Vorschlag in der Sprache des Moduls, in der Ich-Form der Person.",
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "quelle": {
+            "description": "Verweis auf `quellen[].id`.",
+            "type": "string"
+          },
+          "bezug": {
+            "description": "Was die Quelle trägt: `befund` (die Quelle belegt die Lücke, auf die die Frage antwortet; der Wortlaut ist eigen), `empfehlung` (die Quelle empfiehlt das Vorgehen, kein Messergebnis) oder `wortlaut` (die Frage ist der Quelle entnommen).",
+            "enum": [
+              "befund",
+              "empfehlung",
+              "wortlaut"
+            ]
+          },
+          "beleg": {
+            "description": "Die Aussage der Quelle, auf die sich die Frage stützt, mit Fundstelle.",
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    }
+  }
+}

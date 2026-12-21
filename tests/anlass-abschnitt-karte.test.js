@@ -7,7 +7,7 @@
    Regel (kein Einzelfall): Jede Regel der beiden Profile, die die Gruppe als Karte zeichnet — die Gruppe selbst, offen, zugeklappt, ihren
    Kopf und ihren offenen Körper —, nennt den Abschnitt des Anlasses mit. Was im Kopf einer zugeklappten Gruppe steht (Inhalt, Zahl,
    Pfeil-Spalten), bleibt der Gruppe: der Abschnitt hat nur Titel und Zustand.
-   Gelesen werden die Quellen (tools/erscheinung/stil/salbei-glas.css, dummy.css) und die zwei gebauten Module.
+   Gelesen werden die Quellen (tools/erscheinung/stil/salbei-glas.css und der Stilteil „dummy“ des gebauten Moduls) und die zwei gebauten Module.
    Rot-Beweis: dieselbe Prüfung gegen die Quellen ohne die Abschnitt-Selektoren meldet jede Kartenregel. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -63,7 +63,7 @@ test('[Anlass·Abschnitt·Karte] die Quellen nennen den Abschnitt in jeder Karte
   const glas = lies('tools/erscheinung/stil/salbei-glas.css');
   assert.ok(glas.includes('#app .situation-block'), 'Vorbedingung: Salbei mit Glas nennt den Abschnitt');
   assert.deepEqual(fehlende(glas), [], 'salbei-glas.css');
-  assert.deepEqual(fehlende(lies('tools/erscheinung/stil/dummy.css')), [], 'dummy.css');
+  assert.deepEqual(fehlende(JSON.parse(lies('tools/erscheinung/erscheinungsbild-dummy-modul.json')).stil.dummy), [], 'Stilteil dummy');
 });
 
 test('[Anlass·Abschnitt·Karte] die zwei gebauten Module tragen dieselben Regeln', () => {
@@ -85,5 +85,5 @@ test('[Anlass·Abschnitt·Karte·Rot-Beweis] ohne die Abschnitt-Selektoren melde
   assert.ok(f.some((e) => e.endsWith(':not([open])')), 'die zugeklappte Karte wird gemeldet');
   assert.ok(f.some((e) => e.startsWith('html.high-contrast')), 'die Karte im hohen Kontrast wird gemeldet');
   assert.ok(f.some((e) => e.includes(':is(')), 'die Karte im Vollmacht-Modus wird gemeldet');
-  assert.ok(fehlende(ohne(lies('tools/erscheinung/stil/dummy.css'))).length >= 2, 'dummy.css: die Karte hell und dunkel wird gemeldet');
+  assert.ok(fehlende(ohne(JSON.parse(lies('tools/erscheinung/erscheinungsbild-dummy-modul.json')).stil.dummy)).length >= 2, 'Stilteil dummy: die Karte hell und dunkel wird gemeldet');
 });

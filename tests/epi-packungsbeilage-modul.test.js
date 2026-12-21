@@ -60,18 +60,44 @@ test('[ePI·Erkennung] mit dem Modul liegt die Packungsbeilage als ePI in der Ma
   assert.equal(e.inhalt, 'data:application/fhir+json;base64,' + Buffer.from(TEXT, 'utf8').toString('base64'), 'byte-gleich');
   assert.equal(V.mappeMedDokumentPdfTemplate(e).pdf.kurzform, 'ePI');
   assert.notEqual(e.gepruefteIG, 'hl7.fhir.uv.ips', 'nicht als IPS');
-  assert.equal(e.beschriftung, 'Packungsbeilage (ePI)', 'die Beschriftung aus dem deutschen Textmodul');
+  assert.equal(e.beschriftung, 'Produktinformation (ePI)', 'die Beschriftung aus dem deutschen Textmodul');
 });
 
 test('[ePI·Sprache] im englischen Produkt trägt die ePI die Beschriftung aus dem englischen Textmodul', async (t) => {
   const { V, id } = await mitEpi(t, true, 'privat-en');
-  assert.equal(V.getData().mappe.find((m) => m.id === id).beschriftung, 'Package leaflet (ePI)');
+  assert.equal(V.getData().mappe.find((m) => m.id === id).beschriftung, 'Product information (ePI)');
 });
 
 test('[ePI·Rot-Beweis] ohne das Modul ist dieselbe Datei kein anerkanntes Dokument', async (t) => {
   const { V, id } = await mitEpi(t, false);
   assert.equal(id, null);
   assert.deepEqual(V.pruefmoduleDerArt('dokumenttyp@1'), [], 'Vorbedingung: kein Modul der Art dokumenttyp@1');
+});
+
+// Dieselbe Datei mit dem Profil der HL7-Basis statt dem der EU: der zweite Dokumenttyp des Moduls.
+const PROFIL_EU = 'http://ema.europa.eu/fhir/StructureDefinition/EUEpiBundle';
+const PROFIL_HL7 = 'http://hl7.org/fhir/uv/emedicinal-product-info/StructureDefinition/Bundle-uv-epi';
+function mitProfil(profil) {
+  const b = JSON.parse(TEXT);
+  assert.deepEqual(b.meta.profile, [PROFIL_EU], 'Vorbedingung: die Fixture trägt das EU-Profil');
+  b.meta.profile = [profil];
+  return JSON.stringify(b, null, 2);
+}
+
+test('[ePI·HL7-Profil] dieselbe Packungsbeilage mit dem Profil Bundle-uv-epi wird über den zweiten Dokumenttyp erkannt', async (t) => {
+  const { V } = await mitEpi(t, true);
+  const hl7 = mitProfil(PROFIL_HL7);
+  const id = V.importAutoritativDokument(hl7);
+  assert.ok(id, 'die ePI liegt in der Mappe');
+  const e = V.getData().mappe.find((m) => m.id === id);
+  assert.equal(e.gepruefteIG, 'hl7.fhir.uv.emedicinal-product-info', 'das Paket der HL7-Basis aus dem Modul');
+  assert.equal(e.inhalt, 'data:application/fhir+json;base64,' + Buffer.from(hl7, 'utf8').toString('base64'), 'byte-gleich');
+  assert.equal(e.beschriftung, 'Produktinformation (ePI)');
+});
+
+test('[ePI·HL7-Profil·Rot-Beweis] eine abweichende Profil-Adresse bleibt unerkannt', async (t) => {
+  const { V } = await mitEpi(t, true);
+  assert.equal(V.importAutoritativDokument(mitProfil(PROFIL_HL7 + '-anders')), null);
 });
 
 test('[ePI·Ansicht] die Ansicht zeigt die Narrative der Abschnitte', async (t) => {
@@ -112,7 +138,7 @@ test('[ePI·Rezept] jedes Produkt trägt das Modul und die Beschriftung je Sprac
     for (const f of [MODUL_PFAD, TEXT_PFADE.de, TEXT_PFADE.en]) assert.ok(dateien.includes(f), p.slug + ': ' + path.basename(f));
   }
   const { V } = kern(t, false);
-  const erwartet = { de: 'Packungsbeilage (ePI)', en: 'Package leaflet (ePI)' };
+  const erwartet = { de: 'Produktinformation (ePI)', en: 'Product information (ePI)' };
   for (const [sp, f] of Object.entries(TEXT_PFADE)) {
     const m = JSON.parse(fs.readFileSync(f, 'utf8'));
     assert.equal(V._rechtsraumTextsatzGrund(m), '', sp + ': das Textmodul ist gültig');

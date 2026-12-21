@@ -11,7 +11,7 @@ const WEISS = 'rgb(255, 255, 255)';
 const LINIE = 'rgb(227, 225, 217)';
 /* 01.12.2026: Ab 768 px steht die gewählte Rubrik in der Seitenleiste (#sidebar .nav-rubrik[aria-current="true"], Bereichsseite Variante 1,
    Entscheidung 24.11.2026); Liste und Inhaltsverzeichnis im Inhalt sind dort aus (grundlage.css @media (min-width: 768px), .eintragebereich).
-   Ihre Fläche ist laut Quelle --white, als weiße Karte mit Rahmen ringsum (grundlage.css `.nav-rubrik[aria-current="true"] { background: var(--white)`,
+   Ihre Fläche ist laut Quelle --white, als weiße Karte mit Rahmen ringsum (Elementart abschnitt-zeile-aktiv in tools/erscheinung/definition.json, `background: var(--white)`,
    Bildblatt 25.11.2026; --white: #ffffff in tools/erscheinung/dummy.css). Ein grünes gewähltes Element gibt es seitdem nicht mehr. */
 const GEWAEHLT_RUBRIK = WEISS;
 

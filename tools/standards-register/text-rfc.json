@@ -70,6 +70,33 @@
         "ergebnis": "Gesucht: ein Validator des Herausgebers zu RFC 5545. Der Validator auf icalendar.org wird von einem privaten Entwickler betrieben (Z Content), nicht von IETF oder CalConnect, und bietet keine Offline-Fassung; ein Validator von IETF oder CalConnect wurde nicht gefunden. Suche 16.10.2026."
       },
       "pruefer": "tests/mit-modul/ausgaenge-fremdparser-pruefen.test.js"
+    },
+    {
+      "id": "jwe-rfc7516",
+      "fassungAnzeige": "RFC 7516 / RFC 7518",
+      "name": "JSON Web Encryption (JWE), kompakte Form, mit den Algorithmen aus JSON Web Algorithms (JWA)",
+      "version": "RFC 7516 (Mai 2015); RFC 7518 (Mai 2015), §4.8 PBES2-HS512+A256KW und §5.3 A256GCM",
+      "herausgeber": "IETF",
+      "quelle": {
+        "url": "https://www.rfc-editor.org/rfc/rfc7516.html",
+        "abgerufen": "2026-12-18"
+      },
+      "lizenz": {
+        "status": "geprueft",
+        "text": "IETF Trust Legal Provisions (TLP 5, https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/): die Spezifikation zu implementieren ist frei; Code-Komponenten unter Revised BSD. Nachgesehen 18.12.2026."
+      },
+      "richtung": [
+        "schreiben",
+        "lesen"
+      ],
+      "bereich": "querschnitt",
+      "status": "teilweise",
+      "artefakte": [],
+      "exportwege": [],
+      "importwege": [],
+      "bezuege": null,
+      "grund": "Die Empfängerdatei eines Empfängerkreises (empfaengerDateiHerausgeben über empfaengerJweSchreiben) ist eine JWE in kompakter Form, PBES2-HS512+A256KW mit p2c 600000 und A256GCM; Kern und Lese-App öffnen sie über denselben Block. Geprüft durch eine zweite Umsetzung mit node:crypto (PBKDF2-SHA-512, AES-KW, AES-GCM nach RFC 7518), die die Datei des Kerns öffnet und eine eigene schreibt, die der Kern öffnet, mit Rot-Beweisen. Eine unabhängige JOSE-Bibliothek als Fremdleser ist nicht eingehängt; darum teilweise. Kein Eintrag in EXPORT_FORMATE, darum bleibt exportwege leer.",
+      "pruefer": "tests/empfaenger-datei-jwe.test.js"
     }
   ]
 }

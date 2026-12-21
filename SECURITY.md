@@ -302,6 +302,16 @@ die dort Fassung, Rolle und Prüfweg nennt. Nachrechnen (macOS/Linux) am öffent
 
 | Fassung | Datum | Produkt | SHA-256 |
 |---|---|---|---|
+| v1101 | 2026-12-20 | kern | `2cea12c120561d4c76a51117856febf640a7a3d97b41bcf2bb57ec3f544707f7` |
+| v1101 | 2026-12-20 | privat-de | `29cbc3a6752d361bd3e38675883c9d4536b57f504e1c4068d0d9bf74c26a254c` |
+| v1101 | 2026-12-20 | privat-en | `0014e873bf32f019d7d13ff5bd237b2fc125525d012ce2bfb111250e6a1f4aca` |
+| v1101 | 2026-12-20 | pro-de | `6b93c85da61f10e7a10e86636ce57f6db9515739296c435ca9c6e13014bf6f92` |
+| v1101 | 2026-12-20 | pro-en | `84d225faa1ff2629d7132bc728c6cb52f6a1af4e6e0e6b30f989fb459ff411c0` |
+| v1101 | 2026-12-20 | pro-de-kanzlei | `73118a72700460281eb57f04f4bf9f2881423718a099843579913f1bf9ddd416` |
+| v1101 | 2026-12-20 | pro-en-kanzlei | `e083a447e2b8519e19b3bfdac90705a9f4cb3daca462285cc9f7e321a8b8bb20` |
+| v1101 | 2026-12-20 | pro-de-steuerberatung | `80ce1b4487fd04f7b35d81f425c6b78f33475cdcca20ff3299e848df77e5caa2` |
+| v1101 | 2026-12-20 | pro-en-steuerberatung | `e8a2c0815d198eb22e53cfce26ce82498b744b3c13ba4c18affa4cfe621e036f` |
+| v1101 | 2026-12-20 | service-worker | `374efedf3a3ce6cd09f232bebb8155e232c7f3b352acb2d571fe69c459a41d1a` |
 | v1095 | 2026-12-19 | kern | `2a905e6ee0613e1e2c6fd9f8e268ee8ed1b41afb30260e69faac3899cf573074` |
 | v1095 | 2026-12-19 | privat-de | `d894ec015cf62fedfa9f57b5474e1116503a47fe8f51c2731fab98abf9fd1e54` |
 | v1095 | 2026-12-19 | privat-en | `4e6c088f525abce0a25e37afc480e9760b89f1506467f5ed73108bb375983f4b` |

@@ -59,7 +59,8 @@ const WEGE = Object.freeze({
   _dokumentPdfMitPruefung: (V, zweck) => V.flowDokumentDateiSichern('patientenverfuegung', undefined, zweck),
   flowSituationPdf: (V, zweck) => V.flowSituationPdf('arzt', { zweck }),
   anlassPdfAusgeben: (V, zweck) => V.flowAnlassExport('geburt', { zweck }),
-  ipsPdfAusgeben: (V, zweck) => V.ipsPdfAusgeben(V.fhirIpsBundle(null, { sensibel: true, sprache: 'de' }), 'Rundweg_IPS', { zweck }),
+  ipsPdfBlob: (V, zweck) => V.ipsPdfAusgeben(   // Erzeuger ipsPdfBlob (18.12.2026), ausgegeben über ipsPdfAusgeben
+    V.fhirIpsBundle(null, { sensibel: true, sprache: 'de' }), 'Rundweg_IPS', { zweck }),
   flowVollDepotPdf: (V, zweck) => V.flowVollDepotPdf({ zweck, sensibel: true }),
   flowBereichPdf: (V, zweck) => V.flowBereichPdf('identity', { zweck }),
   antwortPdfAusgeben: (V, zweck) => { const a = antwortLage(V); return V.antwortPdfAusgeben(a.eintrag, a.ds, JSON.stringify(a.ds), 'Rundweg_Antwort', undefined, { zweck }); },
@@ -85,6 +86,11 @@ const WEGE = Object.freeze({
     const m = planProbeModul((x) => { x.ausgabewerte.grenzen.a = 60; });
     const r = await V.planAusgabePdf(V.formatModulPruefen(m).kanal, { zweck, sensibel: true });
     if (r.ok) await V.dateiAusgeben(r.blob, r.name, 'application/pdf');
+  },
+  // L9 (18.12.2026): der Zuschnitt eines Empfängerkreises als PDF; der Kreis trägt Identität und Gesundheit.
+  empfaengerPdfHerausgeben: async (V, zweck) => {
+    await V.empfaengerkreisSetzen({ name: 'Rundweg-Kreis', bausteine: ['notfall'] });
+    return V.empfaengerPdfHerausgeben(V.empfaengerkreiseListe()[0], { zweck });
   },
 });
 const QUELLWERTE = [VORNAME, NACHNAME, ALLERGIE, EMPFAENGER, MITTEL, PV_WERT, ARZT_BEGLEITUNG];
@@ -141,7 +147,7 @@ test('[PDF·Rundweg] die Liste der Wege ist die Liste der Erzeuger', () => {
   const frage = require('node:fs').readFileSync(require('node:path').join(__dirname, 'pdf-einbetten-frage.test.js'), 'utf8');
   const block = frage.slice(frage.indexOf('const ERZEUGER = Object.freeze({'), frage.indexOf('});', frage.indexOf('const ERZEUGER = Object.freeze({')));
   const namen = [...block.matchAll(/^\s+([A-Za-z_$][\w$]*): '/gm)].map((m) => m[1]).sort();
-  assert.equal(namen.length, 14);   // 13 → 14: Antragsinhalt (K9) und Plan aus dem Format-Modul
+  assert.equal(namen.length, 15);   // 13 → 14: Antragsinhalt (K9) und Plan aus dem Format-Modul; 14 → 15: Empfänger-PDF (L9)
   assert.deepEqual(Object.keys(WEGE).sort(), namen);
 });
 
@@ -298,5 +304,5 @@ for (const name of ['flowSituationPdf', 'gespraechsblattPdfAusgeben']) {
 }
 
 test('[PDF·Rundweg·Rot-Beweis] dasselbe PDF mit „Nein“ (ohne Einbettung) bringt nichts zurück', async () => {
-  assert.equal(await rundweg('ipsPdfAusgeben', 'hochladen'), 'der Einleseweg erkennt keine eingebettete Datei');
+  assert.equal(await rundweg('ipsPdfBlob', 'hochladen'), 'der Einleseweg erkennt keine eingebettete Datei');
 });

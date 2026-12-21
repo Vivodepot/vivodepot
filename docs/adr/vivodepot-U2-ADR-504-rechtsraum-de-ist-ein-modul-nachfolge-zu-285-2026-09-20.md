@@ -227,6 +227,11 @@ diesen Übergängen ohne Kern-Eingriff.
 **Ausgabe.** Kein Teil ändert eine Ausgabe für DE; die Proben belegen das byte-gleich. Ausgaben eines anderen Rechtsraums nennen den
 Standard des Formats, nicht den des Rechtsraums.
 
+## Nachtrag 19.12.2026: Die zwei offenen Klauseln hängen am fertigen Bau, ohne Datum
+
+Entscheid der Projektleitung 19.12.2026: Die beiden offenen Klauseln tragen kein Datum mehr. Sie sind an den fertigen Bau
+gebunden, wie ihre `bedingung` ihn nennt, und bleiben offen. Bisherige Frist beider Klauseln: 22.12.2026.
+
 ```yaml
 konformitaet:
   - aussage: >-
@@ -234,7 +239,6 @@ konformitaet:
       rechtsraum-xa ändert genau die Werte des Teils, ein Kern mit dem festen Wert bewegt sich nicht.
     zustand: offen
     herkunft: U2-ADR-504, Nachtrag 03.12.2026
-    frist: 2026-12-22
     bedingung: >-
       Je Teil eine eigene Probe mit Rot-Beweis (ein Kern mit dem festen Wert
       bewegt sich nicht).
@@ -242,7 +246,6 @@ konformitaet:
       Das Prüfrezept privat-xa mit dem Fixture-Modul rechtsraum-xa baut ohne Kern-Eingriff: Kern-Prüfsumme gleich, jede Gruppe aus dem Modul.
     zustand: offen
     herkunft: U2-ADR-504, Nachtrag 03.12.2026
-    frist: 2026-12-22
     bedingung: >-
       Die sechs Teile und die fünf Übergänge sind gebaut; eine eigene Prüfstein-Probe mit Rot-Beweis.
 ```

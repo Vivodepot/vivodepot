@@ -53,7 +53,17 @@ test('[Außenablage·Klartext] die Hülle im Pod trägt genau die Felder der Pos
   // Jeder Pod-Aufruf des Kerns mit einer Depot-Datei geht durch die Positivliste.
   const aufrufe = KERN.match(/podAblegenMitHinweis\('(?:eigen|stelle)',[^\n]*/g) || [];
   assert.ok(aufrufe.length >= 2, 'Positivkontrolle: eigene Sicherung und Ausschnitt gefunden (' + aufrufe.length + ')');
-  for (const z of aufrufe) assert.match(z, /_huelleFuerAussenablage\(/, z);
+  // L9 (18.12.2026): die Empfänger-Datei geht als JWE (RFC 7516) hinaus, nicht als Depot-Datei mit Hülle. Ihr lesbarer Kopf ist
+  // geschlossen (EMPFAENGER_JWE_KOPF_FELDER); hier: genau dieser eine Aufruf, und die erzeugte JWE trägt nur diese Kopffelder.
+  const jweAufrufe = aufrufe.filter((z) => z.trim() === "podAblegenMitHinweis('stelle', jwe);");
+  assert.ok(jweAufrufe.length <= 1, 'höchstens ein Pod-Aufruf mit einer Empfänger-JWE: ' + jweAufrufe.join(' | '));
+  for (const z of aufrufe.filter((x) => !jweAufrufe.includes(x))) assert.match(z, /_huelleFuerAussenablage\(/, z);
+  if (jweAufrufe.length) {
+    await V.empfaengerkreisSetzen({ name: 'Notfall', bausteine: ['notfall'] });
+    const { jwe: ej } = await V.empfaengerDateiErzeugen(V.empfaengerkreiseListe()[0], 'Klartext-Positivliste-2026!');
+    assert.deepEqual(Object.keys(kopfVon(ej)).sort(), [...V.EMPFAENGER_JWE_KOPF_FELDER].sort(), 'Kopf der Empfänger-JWE geschlossen');
+    assert.deepEqual(C.pruefen(ej), { art: 'antwort' }, 'die Empfänger-JWE besteht die Tür der Brücke');
+  }
   const jwe = await antwortJwe(V, 'heim/sonnenhof');
   assert.ok(!('anbieter' in kopfVon(jwe)), 'der Kopf der Antwort nennt die Stelle nicht');
   assert.deepEqual(C.pruefen(jwe), { art: 'antwort' });

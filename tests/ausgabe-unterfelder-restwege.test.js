@@ -38,8 +38,8 @@ function kernMit(neu, alt) {
 const alsText = (x) => (typeof x === 'string' ? x : JSON.stringify(x));
 
 /* ── Weg 1: JSON-Vollexport ohne sensible Angaben ───────────────────────────────────────────────────────────────────────── */
-const VOLL_NEU = '              const freigabeTraegt = feldFreigabeTraegtUnterfelder(f, s.id);\n';
-const VOLL_ALT = '              const freigabeTraegt = false;\n';
+const VOLL_NEU = '        const freigabeTraegt = feldFreigabeTraegtUnterfelder(f, sektorId);\n';
+const VOLL_ALT = '        const freigabeTraegt = false;\n';
 const voll = (V) => alsText(V.vollExportJSON({}));
 
 test('[Restwege·Vollexport] die Feldfreigabe trägt die Unterfelder, die engere Rücknahme gilt, Konten bleiben geschützt', async () => {
@@ -153,7 +153,7 @@ test('[Restwege·Klasse] kein Ausgabeweg fragt die Unterfelder direkt, außer de
 });
 test('[Restwege·Klasse·Rot-Beweis] der alte Aufruf im Vollexport fiele dem Wächter auf', () => {
   const q = fs.readFileSync(HTML, 'utf8');
-  const neu = 'unterfeldAusgabeSensibel(s.id, f.id, zeile, u, freigabeTraegt)';
+  const neu = 'unterfeldAusgabeSensibel(sektorId, f.id, zeile, u, freigabeTraegt)';
   assert.equal(q.split(neu).length - 1, 1, 'Vorbedingung: der Aufruf im Vollexport steht genau einmal');
-  assert.ok(direkteAufrufe(q.replace(neu, 'unterfeldIstSensibel(s.id, f.id, zeile, u)')).includes('vollExportJSON'));
+  assert.ok(direkteAufrufe(q.replace(neu, 'unterfeldIstSensibel(sektorId, f.id, zeile, u)')).includes('vollExportJSON'));
 });

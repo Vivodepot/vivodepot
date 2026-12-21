@@ -68,7 +68,7 @@ test('[Platz·Umgebung·Rot-Beweis] jede Form der Weitergabe fällt; ohne Platz-
 test('[Platz·Umgebung·Bereinigung] die Muster nehmen die ganze Familie heraus, nichts sonst', () => {
   const lauf = {
     VD_SUITE_PLAETZE: '1', VD_AIR_PLAETZE: '3', VD_KETTEN_ZUG: '1', VD_SUITE_PLATZ_GEHALTEN: 'pre-commit:1',
-    VD_SUITE_PLATZ_DIR: '/x', VD_SUITE_PLATZ_WARTEN_S: '5', VD_LAST_GRENZE: '20', VD_PROBE_LAST_GRENZE: '30',
+    VD_SUITE_PLATZ_DIR: '/x', VD_SUITE_PLATZ_WARTEN_S: '5', VD_LAST_GRENZE: '20', VD_PROBE_LAST_GRENZE: '30', VD_LAST_GRENZE_VOLL: '999', VD_LAST_GRENZE_KLEIN: '999',
     VD_AIR: 'aus', VD_AIR_E2E_GEFAHREN: '1', VD_NEU_PLAETZE: '9', VD_VORRANG_MARKE: 'a', VD_REIHE: 'b', VD_KLEIN_GEHALTEN: '7',
     PATH: '/bin', HOME: '/h', NODE_TEST_CONTEXT: 'child-v8', VD_PRUEFZWEIG: '1', GIT_DIR: '/g',
   };
@@ -76,4 +76,9 @@ test('[Platz·Umgebung·Bereinigung] die Muster nehmen die ganze Familie heraus,
   // Rot-Beweis des Befunds: die alte Form trägt die Platzzahl des Laufs in die Probe.
   assert.equal({ ...lauf, VD_SUITE_PLATZ_GEHALTEN: '' }.VD_SUITE_PLAETZE, '1');
   assert.equal({ ...ohnePlatzUmgebung(lauf), VD_SUITE_PLATZ_GEHALTEN: '' }.VD_SUITE_PLAETZE, undefined);
+  // Rot-Beweis (19.12.2026, Lauf m10-lv rot an [Alle Holer]): das alte Muster ohne Endung ließ die Grenzen je Platzart durch.
+  const altesMuster = /^VD_(?:[A-Z]+_)?LAST_GRENZE$/;
+  assert.equal(altesMuster.test('VD_LAST_GRENZE_VOLL'), false, 'der alte Stand: _VOLL fiel nicht heraus');
+  assert.equal(ohnePlatzUmgebung(lauf).VD_LAST_GRENZE_VOLL, undefined);
+  assert.equal(ohnePlatzUmgebung(lauf).VD_LAST_GRENZE_KLEIN, undefined);
 });

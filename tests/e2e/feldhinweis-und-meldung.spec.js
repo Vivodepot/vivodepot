@@ -2,7 +2,7 @@
 /* Feldhinweise in der Rolle Hilfe, Meldungen über der Tab-Leiste (Nachtrag zu Schritt 1 der Gestaltung, 30.10.2026)
    ───────────────────────────────────────────────────────────────────────────────────────────────
    1 · Ein Feldhinweis (.feld-hint) erbte von .feld-wert Stärke und Tinte und stand lauter als sein Label. Soll ist die Rolle
-       Hilfe: 14 px am Rechner und schmal (Größenleiter, Stufe Hilfe), Stärke 400, Farbe --ink3, leiser als das Label (nicht größer, leichter).
+       Hilfe: 14 px am Rechner und schmal (Größenleiter, Stufe Hilfe), Stärke 400, Farbe --ink2 (Designhandbuch 14.12.2026, Elementart hinweis), leiser als das Label (nicht größer, leichter).
    2 · Am schmalen Bildschirm lagen Meldungen (Toasts) über der Tab-Leiste. Soll: ihre Unterkante steht 8 px über der Leiste.
    Gemessen in Privat und Pro, je bei 1440 und 390 px, Erscheinungsbild ab Werk. Rot-Beweis je Teil gegen den alten Stil. */
 const { test, expect } = require('@playwright/test');
@@ -18,9 +18,9 @@ async function hinweisMessen(page) {
     const label = hint && hint.closest('.feld-zeile').querySelector('.feld-label');
     if (!hint || !label) return null;
     const probe = document.createElement('span'); document.body.appendChild(probe);
-    probe.style.color = 'var(--ink3)'; const ink3 = getComputedStyle(probe).color; probe.remove();
+    probe.style.color = 'var(--ink2)'; const ink2 = getComputedStyle(probe).color; probe.remove();
     const h = getComputedStyle(hint), l = getComputedStyle(label);
-    return { groesse: parseFloat(h.fontSize), staerke: Number(h.fontWeight), farbe: h.color, ink3,
+    return { groesse: parseFloat(h.fontSize), staerke: Number(h.fontWeight), farbe: h.color, ink2,
       labelGroesse: parseFloat(l.fontSize), labelStaerke: Number(l.fontWeight) };
   });
 }
@@ -29,7 +29,7 @@ function hinweisFehler(m, schmal) {
   if (!m) return ['kein sichtbarer Feldhinweis'];
   if (m.groesse !== 14) f.push('Hinweis ' + m.groesse + ' px statt ' + 14);
   if (m.staerke !== 400) f.push('Hinweis Stärke ' + m.staerke + ' statt 400');
-  if (m.farbe !== m.ink3) f.push('Hinweis in ' + m.farbe + ' statt --ink3');
+  if (m.farbe !== m.ink2) f.push('Hinweis in ' + m.farbe + ' statt --ink2');
   if (m.groesse > m.labelGroesse || m.staerke >= m.labelStaerke) f.push('Hinweis nicht leiser als das Label');
   return f;
 }
@@ -66,7 +66,7 @@ test('Feldhinweis in der Rolle Hilfe, Meldung 8 px über der Tab-Leiste, mit Rot
       // Rot-Beweis: der alte Stil wird erkannt.
       await page.addStyleTag({ content: ALTSTAND_CSS });
       const alt = hinweisFehler(await hinweisMessen(page), schmal);
-      expect(alt.some((x) => /Stärke/.test(x)) && alt.some((x) => /statt --ink3/.test(x)), ort + ': Rot-Beweis Hinweis').toBe(true);
+      expect(alt.some((x) => /Stärke/.test(x)) && alt.some((x) => /statt --ink2/.test(x)), ort + ': Rot-Beweis Hinweis').toBe(true);
       if (schmal) expect(await meldungAbstand(page), ort + ': Rot-Beweis Meldung über der Leiste').toBeLessThan(0);
       await kontext.close();
     }

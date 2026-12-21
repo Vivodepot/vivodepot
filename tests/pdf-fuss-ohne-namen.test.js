@@ -47,8 +47,9 @@ test('[AN-16·PDF-Fuß] mit Namen und ohne Wahl: der Fuß bleibt „Erstellt von
 
 test('[AN-16·PDF-Fuß] der Bereichs-Weg gibt die Wahl an die Fuß-Angaben des PDF', () => {
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const start = kern.indexOf('async function ipsPdfAusgeben(');
-  assert.ok(start > 0, 'Vorbedingung: ipsPdfAusgeben steht im Kern');
+  // Seit 18.12.2026 baut ipsPdfBlob das PDF, ipsPdfAusgeben gibt es nur hinaus.
+  const start = kern.indexOf('async function ipsPdfBlob(');
+  assert.ok(start > 0, 'Vorbedingung: ipsPdfBlob steht im Kern');
   const rumpf = kern.slice(start, kern.indexOf('\n}\n', start));
-  assert.match(rumpf, /vollDepotPdfMeta\(\s*opt\s*&&\s*opt\.anker\s*\)/, 'ipsPdfAusgeben reicht opt.anker an vollDepotPdfMeta');
+  assert.match(rumpf, /vollDepotPdfMeta\(\s*opt\s*&&\s*opt\.anker\s*\)/, 'ipsPdfBlob reicht opt.anker an vollDepotPdfMeta');
 });

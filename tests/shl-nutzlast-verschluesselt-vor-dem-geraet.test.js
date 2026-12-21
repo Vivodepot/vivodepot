@@ -7,7 +7,8 @@
    - Wirkung: _shlTeile (gemeinsam für das importierte Original und jeden Auszug) liefert eine JWE Compact mit alg dir und
      A256GCM. Der Klartext steht darin nicht, weder roh noch base64 noch base64url; der Schlüssel steht nicht in der JWE;
      mit dem Schlüssel aus dem Link öffnet sie WebCrypto wieder zum Klartext, ein verändertes Byte öffnet sie nicht.
-   - Bauart: Was zur Ablage geht, ist nur `teile.jwe` (der Knopf „Datei“ im SHL-Dialog). Der Kern lädt nicht selbst hoch
+   - Bauart: Was zur Ablage geht, ist nur `teile.jwe` (der Knopf „Datei“ im SHL-Dialog), bei mehreren Dateien je Link (18.12.2026)
+     die JWE aus `teile.jwes`, je Zeile eine. Der Kern lädt nicht selbst hoch
      (shlDateiHochladen ist ein Riegel), und keine andere Stelle reicht Klartext oder Schlüssel in eine Datei für die Ablage.
    Rot-Beweis: ein _shlTeile, das den Klartext unverschlüsselt durchreicht, und ein Dialog, der den Schlüssel in die Datei
    legt, fallen auf.
@@ -41,7 +42,9 @@ function bauartUrteil(text) {
   const dialog = funktionsKoerper(text, '_shlDialogZeigen') || '';
   const dateien = [...dialog.matchAll(/new Blob\(\[([^\]]*)\]/g)].map((m) => m[1].trim());
   if (!dateien.length) raus.push('der SHL-Dialog bietet keine Datei an');
-  for (const d of dateien) if (d !== 'teile.jwe') raus.push('der SHL-Dialog legt etwas anderes als die JWE in eine Datei: ' + d);
+  // Ein Link mit mehreren Dateien (18.12.2026): dieselben JWE, je Zeile eine, sonst nichts.
+  const ERLAUBT = ['teile.jwe', "teile.jwes.join('\\n') + '\\n'"];
+  for (const d of dateien) if (!ERLAUBT.includes(d)) raus.push('der SHL-Dialog legt etwas anderes als die JWE in eine Datei: ' + d);
   return raus;
 }
 

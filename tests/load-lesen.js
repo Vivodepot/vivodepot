@@ -172,6 +172,7 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   ANTWORT_HKDF_INFO, ANG_PBKDF2_ITERATIONEN, _angDeriveKey, _antwortAad,
   antwortEntschluesselnPasswort, antwortEntschluesselnSchluessel, istAntwortUmschlag,
   antwortMitSchluesseldateiOeffnen, schuetzeSchluesselJwk, entschluesseleSchluesselJwk, istGeschuetzteSchluesseldatei,
+  empfaengerJweOeffnen, empfaengerJweKopf, _empfaengerPasswortFormenLesen, _leseDateiArt,
   antwortJweOeffnen, antwortJweKopf, antwortJweAlsUmschlag, _jweConcatKdf, ANTWORT_JWE_STUFEN, ANTWORT_JWE_P2C, ANTWORT_JWE_MAX_ZEICHEN,
   // U2-ADR-501: die signierte Antwort lesen (tests/lese-app-signierte-antwort.test.js)
   antwortOeffnenMitSignatur, antwortSignaturPruefen, _antwortErwartetAusKopf, schluesselAnfrageBindung, empfangAnfrageAbdruck, _anfrageZertifikatZumTag, antwortSignaturHTML, antwortSchluesselVermerken, antwortOeffnenFehlerText,
@@ -387,14 +388,14 @@ function _situationenSaat() {
    Standard-Produkt bäckt, setzt ladeLesen beim Standard-Pfad die Umzugsmodule des Produkts ein (Vorgabe privat-de, `opts.produkt`
    oder VD_TEST_PRODUKT); nur diesen einen Platz, alles andere bleibt wie die Datei. `opts.html`/LESEN_HTML_PATH meinen genau den Text.
    Ebenso seit 18.12.2026 die bekannten Bereiche (Platz AB_WERK_BEREICHE_BEKANNT, ein Modul je Produkt): die Lese-App-Quelle trägt sie nicht
-   mehr, der Bau setzt sie aus dem Rezept ein. */
+   mehr, der Bau setzt sie aus dem Rezept ein. Und seit 19.12.2026 die Fragen der Hilfe (Platz AB_WERK_HILFE_THEMEN). */
 function _feldUmzuegeEinsetzen(html, produkt) {
   const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
   const { AB_WERK_REGIONEN, _regionNutzlastSetzen } = require('../tools/lib/produkt-text-erzeugen.js');
   const p = PRODUKTE.find((x) => x.slug === produkt);
   if (!p) throw new Error('ladeLesen: unbekanntes Produkt ' + produkt);
   const module = modulDateienFuer(p).map((d) => JSON.parse(fs.readFileSync(d, 'utf8')));
-  for (const [modulTyp, liste] of [['feldUmzuege', true], ['bereicheBekannt', false]]) {
+  for (const [modulTyp, liste] of [['feldUmzuege', true], ['hilfeThemen', true], ['bereicheBekannt', false]]) {
     const region = AB_WERK_REGIONEN.find((r) => r.modulTyp === modulTyp);
     if (!region || html.indexOf(region.begin) < 0) continue;
     const treffer = module.filter((m) => m && m.modulTyp === modulTyp);

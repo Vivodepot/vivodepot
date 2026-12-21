@@ -36,7 +36,7 @@
           "nach": { "$ref": "#/$defs/stelle" },
           "ausweich": { "$ref": "#/$defs/stelle", "description": "Stelle für den alten Wert, wenn das Ziel schon einen anderen trägt." },
           "sektion": { "type": "string", "description": "Nur Auskunft für Proben; abgelegt wird nach Bereich.Feld." },
-          "kreis": { "enum": ["verengen"], "description": "verengen: ein Kreis mit dem alten Bereich bekommt den neuen nicht." },
+          "kreis": { "enum": ["verengen", "genau"], "description": "verengen: ein Kreis mit dem alten Bereich bekommt den neuen nicht. genau: ein Kreis mit dem alten Bereich sieht genau die umgezogene Stelle, ein Kreis nur mit dem Zielbereich sieht den umgezogenen Wert nicht." },
           "neuerBereich": { "type": "boolean", "description": "Der Zielbereich ist neu; seine Notiz geht nicht an Kreise des alten Bereichs." }
         }
       }

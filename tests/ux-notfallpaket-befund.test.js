@@ -46,7 +46,7 @@ async function paketFuerSabine(kreisZusatz) {
   await V.empfaengerkreisSetzen(Object.assign({ name: 'Sabine', bausteine: ['notfall'] }, kreisZusatz || {}));
   const kreis = V.empfaengerkreiseListe()[0];
   const datei = await V.empfaengerDateiErzeugen(kreis, PW_FACH);
-  return kopie(datei.umschlag);
+  return kopie((await V.empfaengerJweAnnehmen(datei.jwe, PW_FACH)).umschlag);
 }
 
 async function inDerLeseApp(umschlag) {

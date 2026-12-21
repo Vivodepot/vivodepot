@@ -1,6 +1,6 @@
 # Faktenbasis — maschinell erzeugt, nicht von Hand gepflegt
 
-**Erzeugt am:** 2026-12-19 · **Fassung:** v1095 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
+**Erzeugt am:** 2026-12-20 · **Fassung:** v1101 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
 
 Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-kern.js`) oder direkt aus dem Quelltext — nicht aus einem Kommentar, nicht aus dem Gedächtnis. Bei Abweichung schlägt `tests/faktenbasis-aktualitaet.test.js` an (`node tools/faktenbasis-erzeugen.js --check`).
 
@@ -71,12 +71,12 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | `identity` | Identität & Person | 36 | 15 |
 | `people` | Meine Menschen | 8 | 24 |
 | `mobility` | Mobilität & Reise | 13 | 7 |
-| `finance` | Finanzen & Zahlungen | 27 | 18 |
+| `finance` | Finanzen & Zahlungen | 28 | 18 |
 | `health` | Gesundheit | 33 | 25 |
 | `education` | Bildung & Beruf | 31 | 0 |
 | `socialInsurance` | Sozialversicherung | 23 | 10 |
 | `advanceCare` | Vorsorge & Recht | 64 | 86 |
-| `administration` | Verwaltung & Behörden | 27 | 18 |
+| `administration` | Verwaltung & Behörden | 26 | 18 |
 | `housing` | Wohnen & Eigentum | 39 | 16 |
 | `emergencyPreparedness` | Krisenvorsorge | 33 | 0 |
 | `pets` | Tiere | 1 | 6 |
@@ -98,13 +98,13 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 ## Prüfebene
 
 - Suite (Node-Tests, `node --test`): nicht neu gemessen (letzte Messung 2026-11-19, 1489be63b Basis Kanon)
-- E2E (Playwright): 971 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 273 aus Schleifen über CPU-Drosselungen = **1244 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
+- E2E (Playwright): 986 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 277 aus Schleifen über CPU-Drosselungen = **1263 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
 - Wächter-Register (intern): 164
-- Schema-Version: 113 · SCHALEN_STAND: v1095 · Build-Version: v1.0
+- Schema-Version: 114 · SCHALEN_STAND: v1101 · Build-Version: v1.0
 
 ---
 
-## ADR-Register (384)
+## ADR-Register (386)
 
 | Nummer | Titel |
 |---|---|
@@ -142,6 +142,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | U2-ADR-040 | Basistemplate-Treuhand-Signatur (Option A, geteilter Pfad, tolerant-dann-scharf) |
 | U2-ADR-041 | Bereich „Persönliches" steht immer zuletzt in `SEKTOREN` |
 | U2-ADR-043 | Datei-Magic-Bytes — Format-Kennung + Version am Anfang der .vivodepot-Datei (Bau, Option A) |
+| U2-ADR-043 | Die Empfängerdatei trägt keinen Magic-Kopf mehr |
 | U2-ADR-044 | SHL / xShare: nicht in v1 — Website-Aussage korrigiert |
 | U2-ADR-045 | Autoritative Original-Ablage: extern ausgestellte FHIR-Dokumente verbatim (Datenklasse) |
 | U2-ADR-046 | Rein/Raus-UX: zentrale Sidebar-Türen (Durchstich Gesundheit) + Format-Tag-Korrekturen |
@@ -227,6 +228,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | U2-ADR-155 | Ein Leser trägt seine Version — und XML und CSV folgen der Konvention, die JSON schon hat |
 | U2-ADR-156 | Empfängerkreise — ein Empfänger, ein Passwort, ein Zuschnitt |
 | U2-ADR-156 | ein Bereichsbaustein trägt die Dokumente seines Bereichs |
+| U2-ADR-156 | Die Empfängerdatei eines Empfängerkreises als JWE, mit PDF daneben |
 | U2-ADR-156 | Die Tür eines Fachs: was ihre Trennung vom Anker-Schlüssel trägt |
 | U2-ADR-156 | Klartext-Bindung: Ort-Hinweis und weitergetragene Felder im Geheimteil gebunden |
 | U2-ADR-156 | QR-Übergabe eines Empfängerkreises: Format v2 mit gebundener Version |
@@ -501,18 +503,18 @@ Handkuratierte Namensliste (`DESIGN_KLASSEN` in `tools/faktenbasis-erzeugen.js`)
 
 | Klasse | Regeln im Stylesheet | Verwendung außerhalb des Stylesheets |
 |---|---|---|
-| `.btn` | 56 | 348 |
-| `.btn-sek` | 15 | 176 |
+| `.btn` | 56 | 349 |
+| `.btn-sek` | 15 | 177 |
 | `.btn-dezent` | 11 | 23 |
 | `.btn-klein` | 3 | 38 |
 | `.btn-notfall` | 2 | 0 |
 | `.btn-mini` | 14 | 52 |
 | `.karte` | 9 | 113 |
-| `.modal` | 80 | 235 |
-| `.toast` | 10 | 412 |
-| `.banner-stapel` | 5 | 2 |
+| `.modal` | 80 | 237 |
+| `.toast` | 10 | 413 |
+| `.banner-stapel` | 5 | 4 |
 | `.topbar` | 68 | 12 |
 | `.sidebar` | 20 | 11 |
-| `.leer` | 3 | 555 |
+| `.leer` | 3 | 560 |
 | `.pause-erlaubnis` | 2 | 2 |
 | `.hinweis-box` | 6 | 43 |

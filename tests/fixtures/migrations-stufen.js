@@ -1254,6 +1254,12 @@ const STUFEN = [
     vorher:  (d) => d.schemaVersion === 111,
     nachher: (d) => d.schemaVersion >= 113
                  && JSON.stringify(d.sektoren.health.vaccinations) === JSON.stringify([{ id: 'z1', vaccine: 'Tetanus', date: '2022-03-01', doseNumber: '3' }]) },
+  { nach: 114, was: 'Feld-Umzug zwischen bestehenden Bereichen (20.12.2026): die Krypto-Übersicht zieht aus der Verwaltung zu den Finanzen; '
+                 + 'die Zugangsangaben (Seed-Phrase, Hardware-Wallet) bleiben in der Verwaltung. Die Umzüge stehen im Modul des Rezepts.',
+    baue: () => basis(113, sek('administration', { cryptoWalletsOverview: 'Bitcoin (Hardware-Wallet)', hardwareWallet: 'Ledger, im Safe' })),
+    vorher:  (d) => d.sektoren.administration.cryptoWalletsOverview === 'Bitcoin (Hardware-Wallet)',
+    nachher: (d) => d.schemaVersion >= 114 && d.sektoren.finance && d.sektoren.finance.cryptoWalletsOverview === 'Bitcoin (Hardware-Wallet)'
+                 && !('cryptoWalletsOverview' in d.sektoren.administration) && d.sektoren.administration.hardwareWallet === 'Ledger, im Safe' },
 ];
 
 module.exports = { STUFEN, basis };

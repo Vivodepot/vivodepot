@@ -260,7 +260,6 @@
         "id": "fg-verwaltung-kryptowerte",
         "name": "Kryptowerte",
         "felder": [
-          "cryptoWalletsOverview",
           "seedPhraseStorageLocation",
           "hardwareWallet",
           "olderInheritedCryptoAccess"
@@ -315,6 +314,7 @@
         "felder": [
           "valuablesStorageLocations",
           "digitalBalances",
+          "cryptoWalletsOverview",
           "assetsForTheEstate"
         ]
       },

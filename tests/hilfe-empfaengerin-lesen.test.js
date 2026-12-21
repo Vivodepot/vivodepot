@@ -79,3 +79,15 @@ test('[Hilfe-Lesen·Ratsche·Rot-Beweis] die Erkennung schlägt an gepflanzten M
   assert.ok(VERDAECHTIG.test('oben --- unten'), 'eine mitkopierte Trennlinie muss auffallen');
   assert.ok(!VERDAECHTIG.test('Ihre Datei enthält Ihre Angaben. Nur Sie können sie öffnen — mit Ihrem Passwort.'), 'sauberer Text bleibt unbeanstandet (Gegenprobe)');
 });
+
+/* Die Fragen kommen aus dem Themen-Modul des Rezepts (19.12.2026, Kern ohne Inhalte). Rot-Beweis: mit der Liste in der Lese-App änderte
+   ein anderes Modul nichts. */
+test('[Hilfe-Lesen·Modul] Auswahl und Reihenfolge der Fragen folgen dem Themen-Modul; ohne Fragen gibt es keinen Hilfe-Knopf', () => {
+  const { AB_WERK_REGIONEN, _regionNutzlastSetzen } = require('../tools/lib/produkt-text-erzeugen.js');
+  const region = AB_WERK_REGIONEN.find((r) => r.modulTyp === 'hilfeThemen');
+  const mit = (fragenLeseApp) => ladeLesen({ html: _regionNutzlastSetzen(LESEN_QUELLE, region, [{ modulTyp: 'hilfeThemen', moduleVersion: 1, themen: [], fragenLeseApp }], 'vivodepot-lesen.html') }).V;
+  const V = mit(['werHatEsGeschickt', 'wasIstDas', 'werHatEsGeschickt']);
+  assert.deepEqual(Array.from(V.hilfeEmpfaengerinModell(), (f) => f.id), ['werHatEsGeschickt', 'wasIstDas']);
+  assert.match(V.topbarHTML('', false), /id="btn-hilfe"/);
+  assert.doesNotMatch(mit([]).topbarHTML('', false), /id="btn-hilfe"/);
+});

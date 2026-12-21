@@ -10,12 +10,7 @@ html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) .topbar { -w
 html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) .sidebar { -webkit-backdrop-filter: none; backdrop-filter: none; }   /* Fläche und Linie: Elementart seitenleiste */
 html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) .nav-item:hover { background: color-mix(in srgb, var(--ink) 6%, var(--flaeche-neutral)); }
 /* Der aktive Eintrag als weiße Karte mit Rand: Elementart seitenleisten-zeile-aktiv. */
-/* H08 (Desktop-Dummy, Navigation unter 768 px): im geöffneten Menü trägt der aktive Eintrag statt der Karte die Linie links in Salbei. */
-@media (max-width: 767px) {
-  html:not(.dark-mode):not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv {
-    background: none; box-shadow: none; border-radius: 0 var(--radius-md) var(--radius-md) 0; border-left-color: var(--akzent-papier); color: var(--salbei-dunkel);
-  }
-}
+/* Unter 768 px wie am Rechner: der aktive Eintrag ist die weiße Karte mit Ring, keine Linie links (Designhandbuch 14.12.2026). */
 html:not(.dark-mode):not(.high-contrast) #app .sektion,
 html:not(.dark-mode):not(.high-contrast) #app .feldgruppen-karte,
 html:not(.dark-mode):not(.high-contrast) #app .situation-block,
@@ -122,6 +117,18 @@ html.dark-mode:not(.high-contrast) .topbar .tb-aktion-haupt { background: var(--
 html.dark-mode:not(.high-contrast) .topbar .tb-aktion-haupt:hover { background: var(--salbei-dunkel); text-decoration: underline; }
 html.dark-mode:not(.high-contrast) .tb-suche-platz #suche-eingabe { padding-right: calc(var(--abstand-6) + var(--abstand-4)); }
 
+/* App-Start nach dem Designhandbuch (14.12.2026): Salbei-Glas zeichnet den Startschirm in der Sprache
+   der Website (07.10.2026: Glaskarte ohne Rand, Salbei-Verlauf, Pillen-Knöpfe mit Schatten). Das Handbuch kennt dafür keine Ausnahme:
+   flach (§5), Karte weiß mit Haarlinie und Rundung 8, Knöpfe mit Rundung 7 ohne Schatten (Elementarten karte, knopf-haupt, knopf-neben).
+   Probe: tests/app-start-nach-handbuch.test.js. */
+html:not(.dark-mode):not(.high-contrast) #overlay { background: var(--cream); background-image: none; }
+html:not(.dark-mode):not(.high-contrast) #overlay-inhalt.karte { background: var(--white); border: var(--karte-rahmen); border-radius: var(--radius-6); box-shadow: none; }
+html:not(.dark-mode):not(.high-contrast) #overlay-inhalt #w-anlegen { border-radius: var(--radius-5); box-shadow: none; padding: var(--abstand-1-5) var(--abstand-3); }
+html:not(.dark-mode):not(.high-contrast) #overlay-inhalt .welcome-sekundaer .btn-sek { border-radius: var(--radius-5); padding: var(--abstand-1-5) var(--abstand-3); }
+@media (max-width: 600px) {
+  html:not(.dark-mode):not(.high-contrast) #overlay-inhalt.karte { border-radius: var(--radius-6); }
+}
+
 /* GROESSENLEITER-DUMMY:BEGIN — erzeugt aus tools/groessenleiter.json (profile.dummy) durch tools/gestaltung-definition.js; nicht von Hand ändern */
 :root { --fs-role-anzeige: 1.375rem; --fs-role-titel: 1.375rem; --fs-role-abschnitt: 1rem; --fs-role-gruppe: 0.9375rem; --fs-role-einleitung: 0.875rem; --fs-role-text: 0.875rem; --fs-role-wert: 0.875rem; --fs-role-label: 0.875rem; --fs-role-knopf: 0.875rem; --fs-role-nav: 0.875rem; --fs-role-hilfe: 0.875rem; }
 @media (max-width: 767px) { :root { --fs-role-anzeige: 1.25rem; --fs-role-titel: 1.25rem; --fs-role-abschnitt: 1.0625rem; --fs-role-gruppe: 1rem; --fs-role-einleitung: 0.9375rem; --fs-role-text: 0.9375rem; --fs-role-wert: 1rem; --fs-role-label: 0.9375rem; --fs-role-knopf: 0.9375rem; --fs-role-nav: 0.9375rem; } }
@@ -162,3 +169,51 @@ html:not(.dark-mode):not(.high-contrast) .content .btn-mini.liste-weitere:hover 
 #app .sektion[data-anlass-block] > .feld-zeile:is(.feld-zeile--mehrzeilig, .feld-zeile--voll) { flex: 1 1 100%; max-width: none; }
 #app .sektion[data-anlass-block] > .feld-zeile > .feld-label { padding-top: 0; }
 @media (max-width: 767px) { #app .sektion[data-anlass-block] > .feld-zeile { flex: 1 1 100%; max-width: none; } }
+
+/* Formen nach dem Designhandbuch (19.12.2026; §5 Formen, §6 Elementvorlagen, §12 Seiten). Das Handbuch gilt für die ganze Anwendung.
+   Probe: tests/handbuch-formen-modul.test.js.
+   - Symbolknöpfe der Kopfleiste (Lupe, Darstellung, am Handy die Marke) in einer Form, wie die Vorlage symbolknopf:
+     Rand --feld-kante, Rundung --radius-4, weiße Fläche, Trefferfläche --treffer. Vorher standen rund, 4 px und ohne Rand nebeneinander. */
+html:not(.high-contrast) #app:not(.modus-vollmacht) .topbar :is(.tb-lupe, .tb-darstellung) {
+  min-width: var(--treffer); min-height: var(--treffer); border: 1px solid var(--feld-kante); border-radius: var(--radius-4);
+  background: var(--white); color: var(--ink); }
+html:not(.high-contrast) #app:not(.modus-vollmacht) .topbar :is(.tb-lupe, .tb-darstellung):hover { background: var(--flaeche-neutral); }
+@media (max-width: 767px) {
+  html:not(.high-contrast) #app:not(.modus-vollmacht) .topbar #tb-marke {
+    justify-content: center; flex-shrink: 0; min-width: var(--treffer); min-height: var(--treffer); padding: 0;
+    border: 1px solid var(--feld-kante); border-radius: var(--radius-4); background: var(--white); color: var(--ink); }
+  html:not(.high-contrast) #app:not(.modus-vollmacht) .topbar #tb-marke:hover { background: var(--flaeche-neutral); }
+}
+/* - Menü am Handy (Bild 2 des Handy-Dummys): die Zeilen liegen flach ohne Rundung; die gewählte bleibt die weiße Fläche mit Ring, ebenfalls ohne Rundung. Am Rechner
+     bleibt die gewählte Zeile die Vorlage seitenleisten-zeile-aktiv. */
+@media (max-width: 767px) {
+  html:not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item,
+  html:not(.high-contrast) #app:not(.modus-vollmacht) #sidebar .nav-item.aktiv { border-radius: 0; }
+}
+/* - Untere Leiste: das vierte Ziel (Herausgeben) ist das Hauptziel und steht als Salbei-Fläche wie im Dummy. */
+html:not(.high-contrast) #app:not(.modus-vollmacht) #bottom-tabs #bt-herausgeben,
+html:not(.high-contrast) #app:not(.modus-vollmacht) #bottom-tabs #bt-herausgeben.aktiv { background: var(--salbei-dunkel); color: var(--auf-akzent); }
+/* - Liste eines Bereichs (Bild 3): ohne Kasten, Trennlinie zwischen den Zeilen (eine Linie, die Unterkante der Zeile); die gewählte Zeile
+     als Fläche, ohne Ring und ohne Rundung. */
+html:not(.high-contrast) #app .bereich-liste { background: transparent; border: 0; border-radius: 0; }
+html:not(.high-contrast) #app .bereich-liste-zeilen li + li { border-top: 0; }
+html:not(.high-contrast) #app .bereich-liste-zeile[aria-current="true"] { background: var(--salbei-light); box-shadow: none; border-radius: 0; }
+/* - Abschnitte ohne Rahmen (§12): Abschnitte, „Auch in anderen Bereichen hinterlegt“, Weitergaben, die Aufgaben und Abschnitte eines
+     Anlasses trennen sich über ihre weiße Fläche. Karten (Gruppe, Abschnitt eines Anlasses, Anfrage) behalten ihren Rand.
+     Die Gruppen der Notfall-Seite zeichnet der Kern; ein Modul darf sie nicht nennen (geschützt). Hier gehen nur ihre Token:
+     Rundung einer Karte, kein Schatten. */
+html:not(.high-contrast) #app .content .sektion:not(.anfrage-karte),
+html:not(.high-contrast) #app .anlass-aufgaben { border: 0; border-radius: var(--radius-6); box-shadow: none; }
+:root { --radius-gruppe: var(--radius-6); --schatten-gruppe: none; }
+@media (max-width: 767px) { :root { --radius-gruppe: var(--radius-6); } }
+/* - Kacheln der Übersicht (Anlässe, Bereiche): Karte mit Rundung --radius-6, ohne Schatten, auch unter dem Zeiger (§5). */
+html:not(.high-contrast) #app :is(.uebersicht-kachel, .bereich-karte),
+html:not(.high-contrast) #app :is(.uebersicht-kachel, .bereich-karte):hover { border-radius: var(--radius-6); box-shadow: none; }
+/* - Vorlagen hinweis und leerzustand (§6): die Schrift steht im leisen Ton --ink2, wie im Handbuch. Vorher setzte Salbei mit Glas den Hinweis
+     auf --ink3 und die Grundlage den Leerzustand auf --ink. */
+.feld-hint { color: var(--ink2); }
+.leer-platzhalter { color: var(--ink2); }
+/* - Suchpalette (§6): breit nach --mass-palette, nie breiter als der Schirm abzüglich Rand. */
+@media (min-width: 768px) {
+  .tb-suche-platz .suche-feld.suche-offen { width: var(--mass-palette); max-width: calc(100vw - 2 * var(--space-5)); }
+}

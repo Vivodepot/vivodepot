@@ -2,7 +2,7 @@
 
 **Datum:** 03.09.2026
 **Status:** Angenommen · gebaut 03.09.2026 (Suite grün)
-**Status heute:** gilt, mit Nachtrag 09.10.2026 (die ganze Oberfläche trägt den Ton, neue Palette)
+**Status heute:** gilt, mit Nachtrag 09.10.2026 (die ganze Oberfläche trägt den Ton, neue Palette) und Nachtrag 19.12.2026 (keine Linie links am aktiven Eintrag)
 **Bezug:** Bruch C — Fläche→Rand-Umbau (27.08.2026, `tests/sub-depot-akzent-rand-statt-flaeche.test.js`,
 kein eigenes ADR) · U2-ADR-024 (Sub-Depot-Akzent-Wurzel-Vererbung) · D47 (10.06.2026, Umkehr) ·
 UX-Konzept §7/§8 (25.08.2026, Sidebar/Fußzeile auf Papierton) · Palettentausch (05.08.2026,
@@ -183,6 +183,35 @@ der Marke“; Seitenleiste und Inhalt im Ton und zurück; zwei Töne, zwei Fläc
 im Sub-Depot) · die Wächter der Färbung im Vollmacht-Modus und `tests/sub-depot-akzent-rand-statt-flaeche.test.js` (umgestellt) ·
 `tests/pdf-subdepot-akzent.test.js` (PDF aus dem Modul) · `tests/subdepot-partner-palette.test.js` (Partnerfarben).
 
+## Nachtrag 19.12.2026 · keine Linie links am aktiven Eintrag
+
+**Entscheidung.** Der aktive Eintrag der Seitenleiste und jede andere aktive Zeile tragen keine Linie links mehr, in keinem Modus:
+hell, nachts, im hohen Kontrast, im Vollmacht-Modus und im geöffneten Sub-Depot, am Rechner wie am Handy. Damit entfällt der Teil
+dieser Entscheidung, nach dem die linke Randlinie des aktiven Eintrags den Kontext-Akzent (`--akzent-papier`) trägt.
+
+**Grund.** Am 14.12.2026 hat die Inhaberin die Linie links am gewählten Eintrag der Seitenleiste abgewählt, wörtlich: „Diese grüne
+Klammer hatten wir schon längst abgewählt.“ Das Designhandbuch vom 14.12.2026 zeichnet den aktiven Eintrag als weiße Fläche mit Ring,
+ohne Linie, und gilt nach ihrer Entscheidung vom 19.12.2026 für die ganze Anwendung. Am 19.12.2026 hat sie außerdem die Depotfarben
+als Familie ins Handbuch aufgenommen, wie vorgeschlagen (Lücke 1). Beide Festlegungen sind jünger als diese Entscheidung vom 03.09.2026
+und gehen ihr vor.
+
+**Wo der Depot-Kontext jetzt steht.** Den Kontext eines Depots trägt die Depotfarbe als Fläche: an der Depot-Pille in der Kopfzeile, am
+Farbkreis und, im geöffneten Sub-Depot, an der ganzen Oberfläche (Nachtrag 09.10.2026). Eine Linie am aktiven Eintrag braucht es dafür
+nicht. Der aktive Eintrag hebt sich über Fläche, Ring, Schrift und Gewicht ab.
+
+**Umsetzung.** Die Grundregel des aktiven Eintrags in der Stilquelle setzt keine Randfarbe mehr. Die Regel des Desktop-Dummys, die unter
+768 px eine Linie links in Salbei zeichnete, entfällt; schmal gilt dieselbe Karte wie am Rechner. Die Elementart der gewählten Zeile in
+der Gestaltungsdefinition trägt den Ring statt einer Innenlinie (U2-ADR-525, Nachtrag 19.12.2026). Nichts davon steht im Kern; die
+Erscheinungsbild-Module sind neu gebaut. Im hohen Kontrast, wo die weiße Karte nicht gilt, trägt der aktive Eintrag der
+Seitenleiste den Ring allein, damit er sich nicht nur über die Schrift abhebt.
+
+**Proben:** `tests/aktiv-ohne-linie-links.test.js` (Definition, Stilquellen, Profile, gebaute Module, Anwendung, Lese-App, Studio und
+Teilen-Seiten: keine Linie links an einem aktiven Eintrag, als Innenschatten oder als linker Rand, mit Rot-Beweis) ·
+`tests/e2e/nav-aktiv-linie-schmal.spec.js` (am gerenderten Produkt, 375 und 1280 px) · `tests/e2e/aktiv-ohne-klammer-1440.spec.js` (am Rechner, 1440 px, in allen Modi, auch
+als Innenschatten, Balken über ::before/::after, Hintergrundbild) · `tests/stil-seitenleiste-randlinie-auswahl.test.js` (gewählter
+Abschnitt ohne seitliche Innenlinie) · `tests/sub-depot-akzent-rand-statt-flaeche.test.js`
+(umgestellt).
+
 ## Konformität
 
 ```konformitaet
@@ -203,4 +232,4 @@ pruefung:  tests/subdepot-partner-palette.test.js#[Schritt 6·Gültigkeitsprüfu
 
 ---
 
-*Vivodepot GmbH · Berlin · 03.09.2026 · Nachtrag 09.10.2026*
+*Vivodepot GmbH · Berlin · 03.09.2026 · Nachtrag 09.10.2026 · Nachtrag 19.12.2026*

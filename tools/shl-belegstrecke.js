@@ -135,9 +135,11 @@ function jweDirEntschluesseln(jwe, keyB64u) {
    einer Stelle. Die App rechnet weiter selbst; weder die JWE noch shlUriBauen werden angefasst.
    Findet sich der Anker nicht genau einmal, ist das Produkt älter oder umgebaut: dann bricht die
    Strecke ab, statt still den Direkt-Weg zu belegen. */
-const WEG_ANKER = 'shlProviderPayload(id, { label: e.beschriftung })';
+/* Seit 18.12.2026 gibt der Mappe-Link das PDF als zweite Datei mit; zwei Dateien gehen nur über das Manifest
+   (Krypto-RbB SHL zweiter Manifest-Eintrag). Der Direkt-Weg (U) belegt darum einen Link mit EINER Datei: die Kopie
+   setzt `pdf: null`. Beide Wege laufen so über eine Kopie; das Produkt selbst bleibt unberührt. */
+const WEG_ANKER = 'shlProviderPayload(id, { label: e.beschriftung, pdf })';
 function wegEinsetzen(kernPfad, weg, ziel) {
-  if (weg === 'direkt') return kernPfad;
   const text = fs.readFileSync(kernPfad, 'utf8');
   const treffer = text.split(WEG_ANKER).length - 1;
   if (treffer !== 1) {
@@ -145,7 +147,7 @@ function wegEinsetzen(kernPfad, weg, ziel) {
       + 'das Produkt kennt die Wahl des Freigabewegs nicht oder ist umgebaut.');
   }
   const kopie = path.join(ziel, 'kern-weg-' + weg + '.html');
-  fs.writeFileSync(kopie, text.replace(WEG_ANKER, 'shlProviderPayload(id, { label: e.beschriftung, weg: ' + JSON.stringify(weg) + ' })'));
+  fs.writeFileSync(kopie, text.replace(WEG_ANKER, 'shlProviderPayload(id, { label: e.beschriftung, pdf' + (weg === 'direkt' ? ': null' : '') + ', weg: ' + JSON.stringify(weg) + ' })'));
   return kopie;
 }
 
@@ -213,7 +215,7 @@ async function main() {
   const dokument = wert('--dokument', FIXTURE);
   if (!fs.existsSync(dokument)) throw new Error('Dokument nicht gefunden: ' + dokument);
   const original = fs.readFileSync(dokument, 'utf8');
-  merke('Kern: ' + kernPfad + (weg === 'direkt' ? '' : '  (Kopie mit Freigabeweg ' + weg + ', s. wegEinsetzen)'));
+  merke('Kern: ' + kernPfad + '  (Kopie mit Freigabeweg ' + weg + ', s. wegEinsetzen)');
   merke('Dokument: ' + dokument + (dokument === FIXTURE_VORGABE ? '  (Fixture — profil-agnostisch, KEIN Konformitäts-Beleg)' : ''));
 
   const browser = await chromium.launch(require('./lib/netz-sperre.js').mitSperre());

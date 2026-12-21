@@ -20,14 +20,15 @@ async function depotMitKrypto() {
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
   V.akteurSelbstErklaeren('Tester');
-  V.sektorFeldSetzen('administration', 'cryptoWalletsOverview', 'Ledger Nano, im Safe');
+  // Seit Schema 112 steht die Krypto-Übersicht bei den Finanzen; das Topf-B-Feld der Verwaltung ist jetzt die Hardware-Wallet.
+  V.sektorFeldSetzen('administration', 'hardwareWallet', 'Ledger Nano, im Safe');
   return V;
 }
 
 test('[Verlustwege·Zug2·Rot-Beweis] fim-json: „Das wird herausgegeben" zeigt ein Topf-B-Feld jetzt als nicht abbildbar', async () => {
   const V = await depotMitKrypto();
   const m = V.exportUebersichtModell(null, 'fim-json');
-  const e = [...m.enthalten, ...m.zurueckgehalten].find(x => x.feld === 'cryptoWalletsOverview');
+  const e = [...m.enthalten, ...m.zurueckgehalten].find(x => x.feld === 'hardwareWallet');
   assert.ok(e, 'ohne die Auflösung wird die Zeile gar nicht erst erreicht');
   assert.equal(e.formatOhneZiel, true,
     'vorher fehlte der EXPORT_TOPF_B_FELDER-Eintrag für fim-json — die Zeile stand unmarkiert und wirkte enthalten');
@@ -37,8 +38,8 @@ test('[Verlustwege·Zug2] fim-json und xoev-verwaltung tragen dieselbe Topf-B-Me
   const V = await depotMitKrypto();
   const fim = V.exportUebersichtModell(null, 'fim-json');
   const xoev = V.exportUebersichtModell(null, 'xoev-verwaltung');
-  const fimFlag = [...fim.enthalten, ...fim.zurueckgehalten].find(x => x.feld === 'cryptoWalletsOverview').formatOhneZiel;
-  const xoevFlag = [...xoev.enthalten, ...xoev.zurueckgehalten].find(x => x.feld === 'cryptoWalletsOverview').formatOhneZiel;
+  const fimFlag = [...fim.enthalten, ...fim.zurueckgehalten].find(x => x.feld === 'hardwareWallet').formatOhneZiel;
+  const xoevFlag = [...xoev.enthalten, ...xoev.zurueckgehalten].find(x => x.feld === 'hardwareWallet').formatOhneZiel;
   assert.equal(fimFlag, xoevFlag, 'kein zweiter, driftender Datensatz für dieselbe Lücke');
 });
 

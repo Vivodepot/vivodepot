@@ -5,6 +5,6 @@
   "moduleVersion": 1,
   "anbieterId": "vivodepot",
   "texte": {
-    "formatmodul:epi-packungsbeilage.label": "Packungsbeilage (ePI)"
+    "formatmodul:epi-packungsbeilage.label": "Produktinformation (ePI)"
   }
 }

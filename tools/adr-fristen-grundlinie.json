@@ -1,51 +1,38 @@
 {
  "beschreibung": "Grundlinie der ADR-Fristen-Ratsche (tools/adr-fristen-pruefen.js, tests/adr-fristen-pruefen.test.js). Eine Zeile deckt eine offene Konformitäts-Klausel, die abgelaufen ist oder keine gültige Frist trägt, bis zu ihrer neueFrist: adr (voller Präfix U2-ADR-NNN oder B16-ADR-NNN aus dem Dateinamen — U2 und B16 nummerieren unabhängig ab 1, ein bloßer Zahlenteil wäre mehrdeutig), aussage (die ersten 60 Zeichen, einzeilig), art (abgelaufen | ohne-frist), grund (mind. 40 Zeichen), erstmals (die erste Frist, bleibt für immer stehen; bei art abgelaufen gleich der Frist im ADR), neueFrist (JJJJ-MM-TT, in der Zukunft), verlaengert (Zahl der bisherigen Verlängerungen, steigt mit jeder neuen Zeile). `deckel` ist die exakte Zahl der Zeilen. Zwei Wege aus dem Rot: die Klausel schließen oder ihre Frist im ADR neu setzen, oder eine Zeile hier und `deckel` um eins heben. Beim Anlegen (22.09.2026) ist sie leer: die drei damals ungedeckten Klauseln wurden vorher im ADR entschieden, nicht hier abgelegt.",
- "deckel": 11,
+ "deckel": 14,
  "zeilen": [
   {
    "adr": "B16-ADR-033",
    "aussage": ">- Die manuell zu prüfenden Kriterien (BIK BITV-Test + WCAG ",
-   "art": "abgelaufen",
-   "grund": "Eigentümer Design, Launch-Liste; Projektleitung 19.12.",
-   "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-22",
-   "verlaengert": 2
+   "art": "ohne-frist",
+   "grund": "Entscheid der Geschäftsführung 19.12.2026: an die Mängelbehebung gebunden, kein Datum.",
+   "bis": "Mängel aus dem BITV-Bericht behoben und Prüfungen gefahren",
+   "eigentuemer": "Design"
   },
   {
    "adr": "B16-ADR-033",
    "aussage": ">- Eine Barrierefreiheitserklärung steht auf der Website ode",
-   "art": "abgelaufen",
-   "grund": "Eigentümer Design, Launch-Liste; Projektleitung 19.12.",
-   "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-22",
-   "verlaengert": 2
+   "art": "ohne-frist",
+   "grund": "Entscheid der Geschäftsführung 19.12.2026: an die Mängelbehebung gebunden, kein Datum.",
+   "bis": "Mängel aus dem BITV-Bericht behoben und Prüfungen gefahren",
+   "eigentuemer": "Design"
   },
   {
    "adr": "U2-ADR-489",
    "aussage": ">- Für jeden Zuschnitt liegt ein signiertes Rezept unter sei",
-   "art": "abgelaufen",
-   "grund": "E2′ (Krypto) und E3 (Bau Div) schließen; Projektleitung 19.12.",
-   "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-20",
-   "verlaengert": 2
+   "art": "ohne-frist",
+   "grund": "Entscheid der Geschäftsführung 19.12.2026: an den ersten Verkauf gebunden, kein Datum.",
+   "bis": "erster Verkauf eines Zuschnitts mit abgelegtem signiertem Rezept",
+   "eigentuemer": "Kryptografie"
   },
   {
    "adr": "U2-ADR-489",
    "aussage": ">- Die Auslieferung nimmt für den Lieferinhalt keine Angabe ",
-   "art": "abgelaufen",
-   "grund": "E2′ (Krypto) und E3 (Bau Div) schließen; Projektleitung 19.12.",
-   "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-20",
-   "verlaengert": 2
-  },
-  {
-   "adr": "U2-ADR-498",
-   "aussage": ">- Die Annahmestelle hält keinen Signierschlüssel und kann k",
-   "art": "abgelaufen",
-   "grund": "Eigentümer Bau Div, Beleg mit Gateway E3; Projektleitung 19.12.",
-   "erstmals": "2026-12-11",
-   "neueFrist": "2026-12-20",
-   "verlaengert": 2
+   "art": "ohne-frist",
+   "grund": "Entscheid der Geschäftsführung 19.12.2026: an den ersten Verkauf gebunden, kein Datum.",
+   "bis": "erster Verkauf mit durchgelaufener Bestellung an der Kauf-Adresse",
+   "eigentuemer": "Bau Div"
   },
   {
    "adr": "U2-ADR-533",
@@ -94,6 +81,38 @@
    "grund": "Offene Klausel ohne Termin; Termine setzt die Projektleitung. Der genannte Bauschritt schließt sie mit seiner Probe, dann fällt die Zeile heraus.",
    "bis": "B4 Prüfschritt Aussteller-Signatur und B5 Ankersatz als Daten, je mit Probe und Rot-Beweis",
    "eigentuemer": "Krypto"
+  },
+  {
+   "adr": "U2-ADR-146",
+   "aussage": ">- CAMT.053 wird über ein Ab-Werk-Format-Modul gelesen; ohne",
+   "art": "ohne-frist",
+   "grund": "Entscheid der Projektleitung 19.12.2026: an den fertigen Bau gebunden, kein Datum.",
+   "bis": "Ab-Werk-Platz für Format-Module und CAMT.053 als erstes Modul gebaut, mit Probe und Rot-Beweis",
+   "eigentuemer": "Kern raus Inhalte"
+  },
+  {
+   "adr": "U2-ADR-146",
+   "aussage": ">- Ein Modul mit `praefixe` (ab Werk oder mit verifizierter ",
+   "art": "ohne-frist",
+   "grund": "Entscheid der Projektleitung 19.12.2026: an den fertigen Bau gebunden, kein Datum.",
+   "bis": "praefixe im Schreiber gebaut (Schritt XPersonenstand schreiben), Probe mit Rot-Beweis je Abweisungsgrund",
+   "eigentuemer": "Kern raus Inhalte"
+  },
+  {
+   "adr": "U2-ADR-504",
+   "aussage": ">- Jede der sechs Gruppen kommt aus dem Rechtsraum-Modul bzw",
+   "art": "ohne-frist",
+   "grund": "Entscheid der Projektleitung 19.12.2026: an den fertigen Bau gebunden, kein Datum.",
+   "bis": "je Teil eine eigene Probe mit Rot-Beweis",
+   "eigentuemer": "Kern raus Rechtsraum"
+  },
+  {
+   "adr": "U2-ADR-504",
+   "aussage": ">- Das Prüfrezept privat-xa mit dem Fixture-Modul rechtsraum",
+   "art": "ohne-frist",
+   "grund": "Entscheid der Projektleitung 19.12.2026: an den fertigen Bau gebunden, kein Datum.",
+   "bis": "die sechs Teile und die fünf Übergänge gebaut, eigene Prüfstein-Probe mit Rot-Beweis",
+   "eigentuemer": "Kern raus Rechtsraum"
   }
  ]
 }

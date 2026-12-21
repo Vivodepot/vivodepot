@@ -30,6 +30,9 @@
       "accept": {
         "application/octet-stream": [
           ".vivodepot"
+        ],
+        "application/jose": [
+          ".jwe"
         ]
       }
     }

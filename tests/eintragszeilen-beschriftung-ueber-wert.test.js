@@ -110,9 +110,12 @@ async function kernPruefen(V, produkt) {
       if (teile.length && !li[1].includes('<span class="liste-eintrag-zusammenfassung">' + zeile + '</span>')) funde.push(wo + ' (Anzeige): Zeile nicht eingesetzt');
       funde.push(...zeilenFunde(V.escapeHTML, wo + ' (Anzeige)', li[1], teile, text));
     }
-    // Liste beim Bearbeiten
+    // Liste beim Bearbeiten. E3 (19.12.2026): im Bereich steht ein bestehender Eintrag als direkte Felder (Beschriftungen prüft
+    // [Listenzeile·Beschriftung]); die Zeile steht dort, wo der Eintrag ohne Bereich gezeigt wird (Assistent, Gerüst).
     const editor = V.feldInputHTML(feld, [e], undefined, sektorId);
-    const eli = /<li data-eintrag="0"[^>]*>([\s\S]*?)<\/li>/.exec(editor);
+    const editorZeile = V.feldInputHTML(feld, [e]);
+    const eli = /<li data-eintrag="0"[^>]*>([\s\S]*?)<\/li>/.exec(editorZeile);
+    if (/<li data-eintrag="0"/.test(editor) && !/data-liste-index="0"/.test(editor)) funde.push(wo + ' (Bereich): Eintrag steht nicht als direkte Felder');
     if (!eli) { if (!feld.codeListe) funde.push(wo + ' (Bearbeiten): kein Listenpunkt'); } else {
       if (teile.length && !eli[1].includes('<span class="liste-eintrag-zusammenfassung">' + zeile + '</span>')) funde.push(wo + ' (Bearbeiten): Zeile nicht eingesetzt');
       funde.push(...zeilenFunde(V.escapeHTML, wo + ' (Bearbeiten)', eli[1], teile, text));

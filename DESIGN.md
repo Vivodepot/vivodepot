@@ -103,7 +103,7 @@ sizes:
   datum-jahr: "80px"
   breakpoints: { narrow_max: "767px", wide_min: "768px", three_columns_min: "1100px" }
   grid_columns: { wide: 2, narrow: 1 }
-elevation: { ebene: "0 1px 2px rgba(20,30,20,.06), 0 4px 16px rgba(20,30,20,.06)", dialog: "0 20px 60px rgba(0,0,0,.2)", ring: "0 0 0 1px var(--line)", band: "inset 0 3px 0 var(--person)", band-aktiv: "inset 0 3px 0 var(--salbei-dunkel)", linie-aktiv: "inset 2px 0 0 var(--salbei-dunkel)" }
+elevation: { ebene: "0 1px 2px rgba(20,30,20,.06), 0 4px 16px rgba(20,30,20,.06)", dialog: "0 20px 60px rgba(0,0,0,.2)", ring: "0 0 0 1px var(--line)", band: "inset 0 3px 0 var(--person)", band-aktiv: "inset 0 3px 0 var(--salbei-dunkel)" }
 motion: { kurz: ".1s", mittel: ".15s", lang: ".18s" }
 components:
   feld-eingabe:
@@ -439,7 +439,9 @@ components:
   abschnitt-zeile-aktiv:
     class: ".vd-abschnitt-zeile[aria-current=\"true\"]"
     extends: "abschnitt-zeile"
-    box-shadow: "var(--schatten-linie-aktiv)"
+    background: "var(--white)"
+    color: "var(--ink)"
+    box-shadow: "var(--schatten-ring)"
     font-weight: "var(--fw-semibold)"
   handy-liste-zeile:
     class: ".vd-bliste-zeile"
@@ -707,7 +709,6 @@ tone in a sub-depot.
 | `--schatten-ring` | `0 0 0 1px var(--line)` |
 | `--schatten-band` | `inset 0 3px 0 var(--person)` |
 | `--schatten-band-aktiv` | `inset 0 3px 0 var(--salbei-dunkel)` |
-| `--schatten-linie-aktiv` | `inset 2px 0 0 var(--salbei-dunkel)` |
 
 Corners are soft but not round: 6 px for fields, 7 px for buttons, 8 px for cards and messages, 10 px for menus, 12 px for dialogs.
 Only pills (labels, depot choice) and circles (the person's mark) are round. The larger a surface, the larger its radius.
@@ -791,7 +792,7 @@ carrying values of its own.
 | eintrag | `.vd-eintrag` | background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-4); padding: var(--abstand-3) |
 | hinzufuegen | `.vd-plus` | min-height: var(--mass-zeile-klein); border: 1px solid var(--feld-kante); border-radius: var(--radius-4); color: var(--salbei-dunkel); font-weight: var(--fw-semibold); font-size: var(--fs-role-label); background: var(--white) |
 | abschnitt-zeile | `.vd-abschnitt-zeile` | min-height: var(--mass-zeile-klein); font-size: var(--fs-role-label); color: var(--ink) |
-| abschnitt-zeile-aktiv | `.vd-abschnitt-zeile[aria-current="true"]` | box-shadow: var(--schatten-linie-aktiv); font-weight: var(--fw-semibold) |
+| abschnitt-zeile-aktiv | `.vd-abschnitt-zeile[aria-current="true"]` | background: var(--white); color: var(--ink); box-shadow: var(--schatten-ring); font-weight: var(--fw-semibold) |
 | handy-liste-zeile | `.vd-bliste-zeile` | min-height: var(--mass-zeile-schmal); border-bottom: 1px solid var(--line); padding: 0 var(--abstand-4) |
 | suchfeld | `.vd-suche` | min-height: var(--feld-hoehe); border: 1px solid var(--feld-kante); border-radius: var(--radius-4); background: var(--white); font-size: var(--fs-role-wert) |
 | vorschlagsliste | `.vd-vorschlaege` | background: var(--white); border-radius: var(--radius-4); box-shadow: var(--schatten-ebene) |

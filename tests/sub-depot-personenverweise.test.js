@@ -45,7 +45,8 @@ test('[SUB-DEPOT-PERSONEN·Anfrage] die Antwort aus dem Sub-Depot nennt die bevo
   assert.deepEqual(imAnker, ['Anna Beispiel'], 'Vorbedingung: im Anker aufgelöst');
   const r = await V.empfaengerDateiErzeugen({ id: 'k1', name: 'Anna', bausteine: ['bereich:advanceCare', 'bereich:people'] }, PW);
   const { V: W } = ladeKern();
-  await W.depotLaden(JSON.parse(JSON.stringify(r.umschlag)), PW);
+  const geoeffnet = await W.empfaengerJweAnnehmen(r.jwe, PW);
+  await W.depotLaden(geoeffnet.umschlag, geoeffnet.passwort);
   assert.deepEqual(W.zusammenstellungDatensatz([EPA], { id: 'x', titel: '' }).felder.map((f) => f.wert), imAnker);
 });
 
@@ -92,7 +93,8 @@ async function annaSubDepot(ankerGibtFrei) {
   if (ankerGibtFrei) V.sensibelFeldSetzen('advanceCare', V.LISTEN_UNTERFELD_PRAEFIX + 'provisionInstruments:enduring-power-of-attorney:centralRegisterOfPowersOf', false);
   const r = await V.empfaengerDateiErzeugen({ id: 'k1', name: 'Anna', bausteine: ['bereich:advanceCare'] }, PW);
   const { V: W } = ladeKern();
-  await W.depotLaden(JSON.parse(JSON.stringify(r.umschlag)), PW);
+  const geoeffnet = await W.empfaengerJweAnnehmen(r.jwe, PW);
+  await W.depotLaden(geoeffnet.umschlag, geoeffnet.passwort);
   return W;
 }
 const ZVR = 'advanceCare.provisionInstruments[enduring-power-of-attorney].centralRegisterOfPowersOf';

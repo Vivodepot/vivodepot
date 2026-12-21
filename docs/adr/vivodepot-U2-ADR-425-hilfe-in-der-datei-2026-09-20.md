@@ -22,6 +22,16 @@ Gewünscht ist eine Bedienungsanleitung. Gemessen (19./20.09.2026): kein neuer W
 
 Die zehn Themen: `depot-anlegen-passwort`, `speichern-sicherung`, `eintragen-dokumente`, `weitergeben-empfaengerin`, `sensibel-zurueckhalten-freigeben`, `notfallkarte`, `module-templates-echtheit`, `datei-ist-das-depot`, `was-vivodepot-nicht-sieht`, `sub-depot`.
 
+## Nachtrag 19.12.2026: die Liste der Themen und Fragen steht im Modul
+
+Nr. 2 und Nr. 6 sind berichtigt, weil der Kern keine Inhalte trägt (Entscheidung 19.12.2026, alles raus aus dem Kern).
+
+- **Themen-Modul** (modulTyp `hilfeThemen`, Schema `docs/hilfe-themen-modul/hilfe-themen-modul-schema.json`): Themen, Reihenfolge, `anzahlAbschnitte` und `nurMitLogikModul`, dazu `fragenLeseApp`. Einmal und sprachfrei; die Texte bleiben im Textsatz. Jedes Rezept trägt das gemeinsame Modul, die Pro-Rezepte dazu ihr eigenes.
+- **Kern und Lese-App** tragen den leeren Platz `AB_WERK_HILFE_THEMEN`; `HILFE_THEMEN` und `HILFE_LESEN_FRAGEN` lesen ihn.
+- **Fehlt ein Titel** in der Sprache der Anwendung, steht das Thema nicht in der Übersicht. Ein Aufruf eines solchen oder unbekannten Themas zeigt die Übersicht. Ohne Fragen zeigt die Lese-App keinen Hilfe-Knopf.
+- **Website-Export** (Nr. 5) liest die Themen-Module und die Textsatz-Module.
+- Die Liste reist nicht mit der Depot-Datei: die Hilfe beschreibt die Anwendung, in der die Datei geöffnet ist.
+
 ## Was diese Entscheidung nicht leistet
 
 Keine Kontext-Hilfe an einzelnen Feldern, keine Versionierung der Hilfetexte gegen die App-Version (folgt STRINGS' Prinzip: die Hilfe der installierten Kern-Version, nicht die von damals).
@@ -32,6 +42,19 @@ Keine Kontext-Hilfe an einzelnen Feldern, keine Versionierung der Hilfetexte geg
 
 ```yaml
 konformitaet:
+  - aussage: >-
+      Ein neues Hilfe-Thema entsteht allein durch einen Eintrag im Themen-Modul und seine Texte;
+      Kern und Lese-App tragen keine feste Liste von Themen oder Fragen.
+    zustand: erfuellt
+    herkunft: U2-ADR-425 (Nachtrag 19.12.2026)
+    pruefung:
+      - tests/hilfe-kapitel.test.js
+        "[Hilfe·Modul] ein neues Thema steht allein durch Themen-Modul und Texte in Übersicht und Themenansicht"
+      - tests/hilfe-kapitel.test.js
+        "[Hilfe·Modul·Klasse] Kern und Lese-App tragen keine feste Liste von Hilfe-Themen oder Fragen, der Platz ist leer"
+      - tests/hilfe-empfaengerin-lesen.test.js
+        "[Hilfe-Lesen·Modul] Auswahl und Reihenfolge der Fragen folgen dem Themen-Modul; ohne Fragen gibt es keinen Hilfe-Knopf"
+
   - aussage: >-
       Eine Kennung im Kennungsraum hilfe:<themaId>.<feld>, die im deutschen Original steht, ist
       ohne weiteres Register durch ein Sprachmodul übersetzbar — derselbe Weg wie jede andere

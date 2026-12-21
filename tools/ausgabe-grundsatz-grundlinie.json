@@ -50,23 +50,6 @@
       ],
       "grund": "eigene Antwort; eine Standarddatei nur, wenn die Anfrage ein Format nennt"
     },
-    "weg:_shlDialogZeigen": {
-      "kennung": "L11",
-      "fehlt": [
-        "pdf"
-      ],
-      "grund": "Freigabe-Link aus der Mappe ohne PDF daneben",
-      "eigentuemer": "Sub-Depot",
-      "abnahme": "Zeile aus der Liste weg"
-    },
-    "weg:empfaengerDateiHerausgeben": {
-      "kennung": "L9",
-      "fehlt": [
-        "standard",
-        "pdf"
-      ],
-      "grund": "eigener verschlüsselter Container, auch als QR-Code"
-    },
     "weg:flowErbscheinXmlSichern": {
       "kennung": "L2",
       "fehlt": [

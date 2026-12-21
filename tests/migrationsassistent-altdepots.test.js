@@ -115,3 +115,25 @@ test('[Zug 0] depotLaden bricht NIE, selbst wenn depotNormalisieren wirft', asyn
     'depotLaden muss auch bei kaputter schemaVersion durchlaufen (try/catch um depotNormalisieren)');
   assert.ok(geladen, 'das Depot öffnet trotzdem — kein Totalverlust');
 });
+
+/* Auslieferungsprobe v1094 (18.12.2026): der Hinweis erschien nach dem Neuladen wieder. Die Marke lag mit true im internen
+   Stand und fiel nur im Speicher. Rot-Beweis: ohne den Schreibanstoß in migrationsHinweisZeigen lädt der zweite Kern true. */
+test('[Migrationshinweis·Neuladen] nach dem Zeigen bleibt der Hinweis auch nach dem Neuladen aus — genau einmal je Migration', async () => {
+  const { createIdbMock } = require('./idb-mock.js');
+  const HOSTED = { protocol: 'https:', href: 'https://vivodepot.example/app' };
+  const mock = createIdbMock();
+  const k1 = ladeKern({ indexedDB: mock, location: HOSTED });
+  await k1.V.depotAnlegen(PW);
+  k1.V.getData().schemaVersion = 30;
+  const umschlagAlt = await k1.V.depotSerialisieren();
+  await k1.V.depotLaden(umschlagAlt, PW);
+  assert.equal(k1.V.migrationsHinweisNoetig(), true, 'Vorbedingung: Migration hat den Hinweis angefordert');
+  await k1.V.depotInIdbSichern();   // der interne Stand nach dem Öffnen trägt die Marke
+  k1.V.ui.modal = () => {};
+  k1.V.migrationsHinweisZeigen();
+  assert.equal(k1.V.migrationsHinweisNoetig(), false);
+  await k1.V._internAutoSpeichernAbschluss();
+  const k2 = ladeKern({ indexedDB: createIdbMock({ _dbs: mock._dbs }), location: HOSTED });
+  assert.ok(await k2.V.depotAusIdbLaden(PW), 'ein interner Stand liegt bereit');
+  assert.equal(k2.V.migrationsHinweisNoetig(), false, 'nach dem Neuladen darf der Hinweis nicht wieder erscheinen');
+});

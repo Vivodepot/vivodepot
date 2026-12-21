@@ -38,6 +38,9 @@ const KERN = path.join(REPO, 'vivodepot.html');
 const LESEN = path.join(REPO, 'vivodepot-lesen.html');
 const BEGIN = '/* WIDERRUFSLISTE:BEGIN — generierter Bereich (tools/build-widerrufsliste.js); Quelle: vivodepot.html WIDERRUFS_LISTE */';
 const ENDE = '/* WIDERRUFSLISTE:END */';
+// Die Liste als eigene Datei (19.12.2026): das Gateway spiegelt sie ganz und lehnt mit einem
+// widerrufenen Ausgabestellen-Schlüssel signierte Rezepte und Release-Manifeste ab. Erzeugt, nie gepflegt.
+const LIB = path.join(REPO, 'tools', 'lib', 'widerrufsliste.js');
 
 /* Die Liste aus dem Kern — als TEXT der Deklaration, nicht als ausgewerteter Wert. Den Kern
    dafür zu laden hiesse, für eine Zeile Text eine ganze Anwendung zu starten; und die Zeile ist
@@ -57,6 +60,16 @@ function region(listeText) {
   ].join('\n');
 }
 
+function libText(listeText) {
+  return [
+    "'use strict';",
+    '// ERZEUGT von build-widerrufsliste aus WIDERRUFS_LISTE des Kerns — nicht von Hand ändern.',
+    '// RFC-7638-Thumbprints widerrufener Anbieter- und Ausgabestellen-Schlüssel.',
+    'module.exports = Object.freeze(' + listeText + ');',
+    '',
+  ].join('\n');
+}
+
 function regionErsetzen(quelle, neu, datei) {
   const a = quelle.indexOf(BEGIN), b = quelle.indexOf(ENDE);
   if (a < 0 || b < 0) throw new Error('WIDERRUFSLISTE-Marker fehlen in ' + datei);
@@ -65,21 +78,27 @@ function regionErsetzen(quelle, neu, datei) {
 
 function main() {
   const check = process.argv.includes('--check');
-  const neuRegion = region(listeAusKern(fs.readFileSync(KERN, 'utf8')));
+  const listeText = listeAusKern(fs.readFileSync(KERN, 'utf8'));
   const q = fs.readFileSync(LESEN, 'utf8');
-  const neu = regionErsetzen(q, neuRegion, path.basename(LESEN));
-  if (neu === q) {
-    console.log('build-widerrufsliste: kein Drift — die Lese-App führt dieselbe Liste wie der Kern.');
+  const neu = regionErsetzen(q, region(listeText), path.basename(LESEN));
+  const libAlt = fs.existsSync(LIB) ? fs.readFileSync(LIB, 'utf8') : null;
+  const libNeu = libText(listeText);
+  const drift = [];
+  if (neu !== q) drift.push('vivodepot-lesen.html (WIDERRUFSLISTE-Region)');
+  if (libNeu !== libAlt) drift.push('tools/lib/widerrufsliste.js');
+  if (!drift.length) {
+    console.log('build-widerrufsliste: kein Drift — Lese-App und Listendatei führen dieselbe Liste wie der Kern.');
     return;
   }
   if (check) {
-    console.error('build-widerrufsliste: DRIFT — vivodepot-lesen.html (WIDERRUFSLISTE-Region)');
+    console.error('build-widerrufsliste: DRIFT — ' + drift.join(', '));
     console.error('  Abhilfe: node tools/build-widerrufsliste.js');
     process.exit(1);
   }
-  fs.writeFileSync(LESEN, neu);
-  console.log('build-widerrufsliste: Region geschrieben.');
+  if (neu !== q) fs.writeFileSync(LESEN, neu);
+  if (libNeu !== libAlt) fs.writeFileSync(LIB, libNeu);
+  console.log('build-widerrufsliste: geschrieben — ' + drift.join(', '));
 }
 
 if (require.main === module) main();
-module.exports = { listeAusKern, region, regionErsetzen, BEGIN, ENDE, KERN, LESEN };
+module.exports = { listeAusKern, region, regionErsetzen, libText, BEGIN, ENDE, KERN, LESEN, LIB };

@@ -150,6 +150,7 @@ function extrahiereErscheinungsbild(html) {
 }
 const ERSCHEINUNGSBILD_REGION = /(\/\* AB_WERK_ERSCHEINUNGSBILD_PRODUKT:BEGIN \*\/\n)([\s\S]*?)(\/\* AB_WERK_ERSCHEINUNGSBILD_PRODUKT:END \*\/)/;
 const BRANDING_PRODUKT_REGION = /(\/\* AB_WERK_BRANDING_PRODUKT:BEGIN \*\/\n)([\s\S]*?)(\/\* AB_WERK_BRANDING_PRODUKT:END \*\/)/;
+const RECHTSRAUM_PRODUKT_REGION = /(\/\* AB_WERK_RECHTSRAUM_PRODUKT:BEGIN \*\/\n)([\s\S]*?)(\/\* AB_WERK_RECHTSRAUM_PRODUKT:END \*\/)/;
 
 // Kanonischer Krypto-Block: Inhalt zwischen den Tags, ohne das eine führende
 // Zeilenende direkt hinter "<script>". Entspricht byte-genau dem Inhalt der
@@ -325,6 +326,8 @@ const EXPORT_HOOK = `
   euLabDokumentDerPerson: (typeof euLabDokumentDerPerson === 'function' ? euLabDokumentDerPerson : undefined),
   flowMappeEuLabDerPersonHerunterladen: (typeof flowMappeEuLabDerPersonHerunterladen === 'function' ? flowMappeEuLabDerPersonHerunterladen : undefined),
   flowMappeMedDokumentPdf: (typeof flowMappeMedDokumentPdf === 'function' ? flowMappeMedDokumentPdf : undefined),
+  mappeMedDokumentPdfBlob: (typeof mappeMedDokumentPdfBlob === 'function' ? mappeMedDokumentPdfBlob : undefined),
+  _shlMappeUmfang: (typeof _shlMappeUmfang === 'function' ? _shlMappeUmfang : undefined),
   fhirDokumentPdfModell: (typeof fhirDokumentPdfModell === 'function' ? fhirDokumentPdfModell : undefined),
   mappeMedDokumentPdfTemplate: (typeof mappeMedDokumentPdfTemplate === 'function' ? mappeMedDokumentPdfTemplate : undefined),
   MED_DOK_TYPEN: (typeof MED_DOK_TYPEN !== 'undefined' ? MED_DOK_TYPEN : undefined),
@@ -382,6 +385,7 @@ const EXPORT_HOOK = `
   oeffneErledigen: (typeof oeffneErledigen !== 'undefined' ? oeffneErledigen : undefined),
   empfaengerUnterfelderZurueck: (typeof empfaengerUnterfelderZurueck !== 'undefined' ? empfaengerUnterfelderZurueck : undefined),   // Teil C Kreis (07.11.2026); ältere Fassungen laden ohne sie
   kreisSchutzAngebot: (typeof kreisSchutzAngebot !== 'undefined' ? kreisSchutzAngebot : undefined),
+  kreisAngebotVorlage: (typeof kreisAngebotVorlage !== 'undefined' ? kreisAngebotVorlage : undefined),
   _wertNachTor: (typeof _wertNachTor !== 'undefined' ? _wertNachTor : undefined),   // geschützte Angabe im Kreis freigeben (14.11.2026)
   nichtMitgeschicktSchutzSatz: (typeof nichtMitgeschicktSchutzSatz !== 'undefined' ? nichtMitgeschicktSchutzSatz : undefined),   // Einzahl/Mehrzahl im Kasten „Nicht mitgeschickt“ (14.11.2026)
   unterfelderMitListeName: (typeof unterfelderMitListeName !== 'undefined' ? unterfelderMitListeName : undefined),   // „<Liste>: <Unterfeld>, …“ im Kasten „Nicht mitgeschickt“ (14.11.2026)
@@ -607,7 +611,9 @@ const EXPORT_HOOK = `
   _unstimmigFundeText: (typeof _unstimmigFundeText !== 'undefined' ? _unstimmigFundeText : undefined),
   geheZuNotfall,   // U2-ADR-059 (Rest — renderNotfall/notfallKernModell/flow*/importFormat* — steht schon weiter unten im Hook)
   _bereichSektionenModell, bereichVollModell, flowBereichPdf, _bereichPdfToastText,
-  pruefzifferHinweis, pruefzifferArtFuer, _steueridPlausibel, _kvnrPlausibel, _rvnrPlausibel, _ibanPlausibel,
+  pruefzifferHinweis, pruefzifferArtFuer, _ibanPlausibel,
+  // 18.12.2026: typeof-gesichert, damit ein historischer Kern (KERN_HTML_PATH) ohne den allgemeinen Prüfziffer-Rechner weiter lädt.
+  pruefzifferStimmt: (typeof pruefzifferStimmt === 'function' ? pruefzifferStimmt : undefined),
   kennungBauen, kennungZerlegen, kennungAusSelektor, kennungZuSelektor, kennungFeldDef, kennungPruefen,
   formatKennung, formatKennungAufloesen, formatHerkunftKennung,
   anlassDef, anlassEintraege, anlassKennungen, anlassZweckFelder: (typeof anlassZweckFelder === 'function' ? anlassZweckFelder : undefined), _anlassDateinameBasis: (typeof _anlassDateinameBasis === 'function' ? _anlassDateinameBasis : undefined), _anlassDateiStamm: (typeof _anlassDateiStamm === 'function' ? _anlassDateiStamm : undefined), _anlassErgebnisWege: (typeof _anlassErgebnisWege === 'function' ? _anlassErgebnisWege : undefined), anlassDatensatz, anlassPdfModell, anlassQrTeile, anlassAusgaben, anlassVertretung,
@@ -903,6 +909,11 @@ const EXPORT_HOOK = `
   // Antwort als QR-Serie (tests/mit-modul/antwort-qr-rundlauf.test.js)
   antwortQrTeile: (typeof antwortQrTeile !== 'undefined' ? antwortQrTeile : undefined),
   qrTeileBilderHTML: (typeof qrTeileBilderHTML !== 'undefined' ? qrTeileBilderHTML : undefined),
+  // Ruhezone und Beschreibung der QR-Bilder (tests/qr-ruhezone.test.js)
+  qrBildTag: (typeof qrBildTag !== 'undefined' ? qrBildTag : undefined),
+  qrRandPx: (typeof qrRandPx !== 'undefined' ? qrRandPx : undefined),
+  pdfQrModuleZeichnen: (typeof pdfQrModuleZeichnen !== 'undefined' ? pdfQrModuleZeichnen : undefined),
+  QR_RUHEZONE_MODULE: (typeof QR_RUHEZONE_MODULE !== 'undefined' ? QR_RUHEZONE_MODULE : undefined),
   _antwortQrZeigen: (typeof _antwortQrZeigen !== 'undefined' ? _antwortQrZeigen : undefined),
   _shlDialogZeigen: (typeof _shlDialogZeigen !== 'undefined' ? _shlDialogZeigen : undefined),
   _shlGueltigZeile: (typeof _shlGueltigZeile !== 'undefined' ? _shlGueltigZeile : undefined),
@@ -1417,6 +1428,7 @@ const EXPORT_HOOK = `
   importAbweichungZeile: (typeof importAbweichungZeile === 'function') ? importAbweichungZeile : undefined,
   // QR (Teil 3.3, U2-ADR-077: QR = Kontakte-vCard, kein Gesundheitsdatum)
   NOTFALL_KERN_FELDER, notfallKernModell, notfallKontakteVcard, flowNotfallQR, notfallIpsBundle: (typeof notfallIpsBundle === 'function' ? notfallIpsBundle : undefined),
+  notfallkarteDatensatz: (typeof notfallkarteDatensatz === 'function' ? notfallkarteDatensatz : undefined),
   flowNotfallAusgeben: (typeof flowNotfallAusgeben === 'function' ? flowNotfallAusgeben : undefined),
   notfallKontakte: (typeof notfallKontakte === 'function' ? notfallKontakte : undefined),
   notfallKontakteVcard4: (typeof notfallKontakteVcard4 === 'function' ? notfallKontakteVcard4 : undefined),
@@ -1657,6 +1669,19 @@ const EXPORT_HOOK = `
   feldDaseinIstInhalt: (typeof feldDaseinIstInhalt !== 'undefined' ? feldDaseinIstInhalt : undefined),
   _kreisGeschuetzteAngaben: (typeof _kreisGeschuetzteAngaben !== 'undefined' ? _kreisGeschuetzteAngaben : undefined),
   empfaengerDateiErzeugen, empfaengerDateiname, EMPFAENGER_PW_MIN,
+  // L9 (18.12.2026): die Empfängerdatei als JWE, typeof-abgesichert für ältere Kerne
+  empfaengerPdfModell: (typeof empfaengerPdfModell !== 'undefined' ? empfaengerPdfModell : undefined),
+  empfaengerPdfMeta: (typeof empfaengerPdfMeta !== 'undefined' ? empfaengerPdfMeta : undefined),
+  empfaengerPdfHerausgeben: (typeof empfaengerPdfHerausgeben !== 'undefined' ? empfaengerPdfHerausgeben : undefined),
+  empfaengerJweSchreiben: (typeof empfaengerJweSchreiben !== 'undefined' ? empfaengerJweSchreiben : undefined),
+  empfaengerJweKopf: (typeof empfaengerJweKopf !== 'undefined' ? empfaengerJweKopf : undefined),
+  empfaengerJweOeffnen: (typeof empfaengerJweOeffnen !== 'undefined' ? empfaengerJweOeffnen : undefined),
+  empfaengerJweAnnehmen: (typeof empfaengerJweAnnehmen !== 'undefined' ? empfaengerJweAnnehmen : undefined),
+  _empfaengerUmschlagBauen: (typeof _empfaengerUmschlagBauen !== 'undefined' ? _empfaengerUmschlagBauen : undefined),
+  _empfaengerPasswortFormen: (typeof _empfaengerPasswortFormen !== 'undefined' ? _empfaengerPasswortFormen : undefined),
+  EMPFAENGER_JWE_MAX_ZEICHEN: (typeof EMPFAENGER_JWE_MAX_ZEICHEN !== 'undefined' ? EMPFAENGER_JWE_MAX_ZEICHEN : undefined),
+  EMPFAENGER_JWE_TYP: (typeof EMPFAENGER_JWE_TYP !== 'undefined' ? EMPFAENGER_JWE_TYP : undefined),
+  EMPFAENGER_JWE_KOPF_FELDER: (typeof EMPFAENGER_JWE_KOPF_FELDER !== 'undefined' ? EMPFAENGER_JWE_KOPF_FELDER : undefined),
   empfaengerkreiseListe, empfaengerkreisFinden, empfaengerkreisSetzen, empfaengerkreisEntfernen,
   empfaengerkreisVerengtGesehen: (typeof empfaengerkreisVerengtGesehen !== 'undefined' ? empfaengerkreisVerengtGesehen : undefined),
   empfaengerkreisAusgabeVermerken, empfaengerDateiHerausgeben, empfaengerkreiseAbschnittHTML,
@@ -1687,6 +1712,7 @@ const EXPORT_HOOK = `
   vertretungsGrundlageMitVollmacht: (typeof vertretungsGrundlageMitVollmacht === 'function' ? vertretungsGrundlageMitVollmacht : undefined),
   _vollmachtAuswahlFuellen: (typeof _vollmachtAuswahlFuellen === 'function' ? _vollmachtAuswahlFuellen : undefined),
   _grundlageAuswahlFuellen: (typeof _grundlageAuswahlFuellen === 'function' ? _grundlageAuswahlFuellen : undefined),
+  _chipVerweisAuswahlFuellen: (typeof _chipVerweisAuswahlFuellen === 'function' ? _chipVerweisAuswahlFuellen : undefined),
   _karteSubAenderungSichern: (typeof _karteSubAenderungSichern === 'function' ? _karteSubAenderungSichern : undefined),
   _karteSubStand: (typeof _karteSubStand === 'function' ? _karteSubStand : undefined),
   _subMigrationFehler: (typeof _subMigrationFehler !== 'undefined' ? _subMigrationFehler : undefined),
@@ -2969,6 +2995,9 @@ function ladeKern(opts) {
   if (opts.erscheinungsbildModul) html = html.replace(ERSCHEINUNGSBILD_REGION, (_, a, inhalt, e) => a + 'const AB_WERK_ERSCHEINUNGSBILD_PRODUKT = ' + JSON.stringify(opts.erscheinungsbildModul) + ';' + '\n'.repeat((inhalt.match(/\n/g) || []).length) + e);
   // `opts.brandingProdukt` (05.10.2026): das gebackene Produkt mit einem Branding-Modul in der Bau-Region AB_WERK_BRANDING_PRODUKT —
   // dieselbe Stelle, die der Konfektionierer füllt. Für Proben eines Partnerprodukts (White Label ab Werk). Zeilenzahl bleibt gleich.
+  // `opts.rechtsraumModule` (18.12.2026): das gebackene Produkt mit genau diesen Rechtsraum-Modulen ab Werk (ein leeres Feld: ein Produkt
+  // ohne Rechtsraum). Für Proben, die ein Verfahren aus einem erfundenen Modul oder das Fehlen des Moduls zeigen.
+  if (opts.rechtsraumModule) html = html.replace(RECHTSRAUM_PRODUKT_REGION, (_, a, inhalt, e) => a + 'const AB_WERK_RECHTSRAUM_PRODUKT = ' + JSON.stringify(opts.rechtsraumModule) + ';' + '\n'.repeat((inhalt.match(/\n/g) || []).length) + e);
   if (opts.brandingProdukt) html = html.replace(BRANDING_PRODUKT_REGION, (_, a, inhalt, e) => a + 'const AB_WERK_BRANDING_PRODUKT = ' + JSON.stringify(opts.brandingProdukt) + ';' + '\n'.repeat((inhalt.match(/\n/g) || []).length) + e);
   const { script1, script2, bounds } = extrahiereScripts(html);
   const erscheinung = extrahiereErscheinungsbild(html);

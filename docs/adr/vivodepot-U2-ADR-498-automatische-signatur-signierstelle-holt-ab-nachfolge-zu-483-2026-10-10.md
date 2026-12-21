@@ -8,7 +8,7 @@
 genau diesen Punkt) · U2-ADR-172 (Zwischenstufe, Ausgabe-Schlüssel) · U2-ADR-441 (Zertifikatsweg) · U2-ADR-039 und -040 (die
 Institution signiert ihre Vorlage selbst) · U2-ADR-038 und -173 (Ablauf, Widerruf, Notfall-Widerruf) · U2-ADR-009 (der Kern greift
 nie auf eine Adresse zu)
-**Status heute:** gilt. Die Signierstelle ist als Prozess gebaut (Nachtrag 11.11.2026); offen ist nur noch die Klausel zur Annahmestelle.
+**Status heute:** gilt. Die Signierstelle ist als Prozess gebaut (Nachtrag 11.11.2026); die Klausel zur Annahmestelle ist seit dem 19.12.2026 erfüllt.
 
 ## Frage
 
@@ -239,10 +239,12 @@ Die Signierstelle gehört zur eigenen Kette, und die bleibt nie klassisch (U2-AD
 konformitaet:
   - aussage: >-
       Die Annahmestelle hält keinen Signierschlüssel und kann keine Signatur erzeugen.
-    zustand: offen
-    frist: 2026-12-11
-    bedingung: Adapter der Ablage in der Annahmestelle, mit einer Probe, die in der Annahmestelle keinen Signierweg findet. Frist am 28.11.2026 neu gesetzt, vorher 2026-11-30; Grund: Launch-Modus 22.11.: kein neues Prüfwerkzeug bzw. Posten nicht auf der Launch-Liste; Befund 28.11.2026 Probe „kein Signierweg“ im Gateway; Eigentümer: Kryptografie. Am 01.12.2026 auf 2026-12-04 18:00 verkürzt (Entscheid 01.12.2026): Probe im Gateway-Repository, lokal, mit Rot-Beweis; das Gateway fährt nicht im Zug v1075. Am 05.12.2026 auf 2026-12-11 neu gesetzt (Entscheid 05.12.2026): Die Probe liegt im Gateway-Repository, ist dort aber noch nicht gelandet; Eigentümer: Kryptografie.
-    herkunft: U2-ADR-498 (10.10.2026), geteilt 11.11.2026
+    zustand: erfuellt
+    herkunft: >-
+      U2-ADR-498 (10.10.2026), geteilt 11.11.2026; erfüllt am 19.12.2026. Beleg im Gateway-Repository (die Annahmestelle ist
+      dessen Worker): tests/kein-signierweg.test.js liest den Quelltext unter src/ und findet keinen Signierweg, mit Rot-Beweis;
+      gelandet mit Commit 2fac83b (01.12.2026), am 19.12.2026 erneut grün (3 Proben). Aus diesem Repository ist die Probe
+      nicht ausführbar.
   - aussage: >-
       Die Signierstelle nimmt keine eingehenden Verbindungen an.
     zustand: prüfbar

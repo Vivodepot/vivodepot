@@ -572,7 +572,10 @@ test('[Passwort·Empfänger·Öffnen] eine Empfänger-Datei und ein QR mit 8 Zei
   alt.sektorFeldSetzen('identity', 'givenName', 'Anna');
   await alt.empfaengerkreisSetzen({ id: 'k1', name: 'Tochter', bausteine: ['notfall'] });
   const kreis = alt.empfaengerkreisFinden('k1');
-  const datei = (await alt.empfaengerDateiErzeugen(kreis, ALT)).umschlag;
+  // Bis 18.12.2026 (L9) schrieb der Kern die Empfänger-Datei als v4-Umschlag; genau so wird sie hier gebaut.
+  const datei = await alt._empfaengerUmschlagBauen(alt.empfaengerZuschnittModell(kreis), alt.pwNeuForm(ALT), '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e', kreis.name);
+  const { jwe } = await alt.empfaengerDateiErzeugen(kreis, ALT);
+  assert.equal((await ladeLesen().V.empfaengerJweOeffnen(jwe, [ALT])).inhalt.sektoren.identity.givenName, 'Anna', 'die Lese-App öffnet auch die heutige Datei mit 8 Zeichen');
   const { payloadB64 } = await alt.empfaengerQrPayloadBauen(kreis, ALT);
 
   const L = ladeLesen().V;

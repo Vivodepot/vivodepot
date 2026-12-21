@@ -141,6 +141,17 @@ function releaseTextPruefen(klon, commit, tag, env) {
   } finally { fs.rmSync(abzug, { recursive: true, force: true }); }
 }
 
+/* Ein vorhandenes Tag (19.12.2026): Es trägt eine Signatur, git tag -v ist grün, der Schlüssel ist der aus SECURITY.md 2.1. Nur lesend.
+   Gerufen nach dem Signieren und beim Wiederanlauf eines Übertrags, wenn das Tag schon steht. → { ok } oder { ok:false, grund } */
+function tagPruefen({ klon, tag, commit = 'HEAD', env } = {}) {
+  if (!tagInhaltSigniert(git(klon, ['cat-file', 'tag', tag], { env }).stdout)) return { ok: false, grund: 'der Tag trägt keine Signatur' };
+  const v = git(klon, ['tag', '-v', tag], { env });
+  if (v.status !== 0) return { ok: false, grund: 'git tag -v ist rot gegen die eigene git-Konfiguration\n' + String(v.stderr || '').trim() + '\n' };
+  const fp = fingerabdruckAusTagV(String(v.stderr || '') + String(v.stdout || ''));
+  const urteil = tagSchluesselPruefen(git(klon, ['show', commit + ':SECURITY.md'], { env }).stdout, tag, fp);
+  return urteil.ok ? urteil : { ok: false, grund: urteil.grund + ' — der öffentliche Prüfweg nennte einen anderen' };
+}
+
 function signieren({ klon, tag, commit = 'HEAD', auslieferungen, staende, grundliste, baumSoll, schreiben = (t) => process.stdout.write(t), env } = {}) {
   const rot = (satz) => { schreiben('[tag-signieren] ROT — ' + satz + '\n'); return 1; };
   if (!klon || !fs.existsSync(path.join(klon, '.git'))) return rot('kein Git-Klon: ' + klon);
@@ -176,20 +187,8 @@ function signieren({ klon, tag, commit = 'HEAD', auslieferungen, staende, grundl
   const loeschen = () => git(klon, ['tag', '-d', tag], { env });
   const s = git(klon, ['tag', '-s', tag, '-m', 'Vivodepot ' + tag, commit], { erben: true, env });
   if (s.status !== 0) { loeschen(); return rot('git tag -s ist gescheitert (ist das Signieren in git eingerichtet?)'); }
-  const inhalt = git(klon, ['cat-file', 'tag', tag], { env }).stdout;
-  if (!tagInhaltSigniert(inhalt)) { loeschen(); return rot('der Tag trägt keine Signatur — gelöscht, nichts gepusht'); }
-  const v = git(klon, ['tag', '-v', tag], { env });
-  if (v.status !== 0) {
-    loeschen();
-    return rot('git tag -v ist rot gegen die eigene git-Konfiguration — gelöscht, nichts gepusht\n' + String(v.stderr || '').trim());
-  }
-  const fp = fingerabdruckAusTagV(String(v.stderr || '') + String(v.stdout || ''));
-  const security = git(klon, ['show', commit + ':SECURITY.md'], { env }).stdout;
-  const urteil = tagSchluesselPruefen(security, tag, fp);
-  if (!urteil.ok) {
-    loeschen();
-    return rot(urteil.grund + ' — der öffentliche Prüfweg nennte einen anderen; gelöscht, nichts gepusht');
-  }
+  const geprueft = tagPruefen({ klon, tag, commit, env });
+  if (!geprueft.ok) { loeschen(); return rot(geprueft.grund + ' — gelöscht, nichts gepusht'); }
   schreiben('[tag-signieren] OK — Commit ' + commit + ' und ' + tag + ' signiert und mit git verify-commit / git tag -v geprüft\n');
   return 0;
 }
@@ -203,4 +202,4 @@ function main() {
 }
 
 if (require.main === module) process.exitCode = main();
-module.exports = { signieren, releaseTextPruefen, tagInhaltSigniert, fingerabdruckAusTagV, stehtInSecurity21, schluesselAus21, gueltigFuer, tagSchluesselPruefen, fassungPruefen, TAG_MUSTER };
+module.exports = { signieren, tagPruefen, releaseTextPruefen, tagInhaltSigniert, fingerabdruckAusTagV, stehtInSecurity21, schluesselAus21, gueltigFuer, tagSchluesselPruefen, fassungPruefen, TAG_MUSTER };

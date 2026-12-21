@@ -440,10 +440,6 @@
       {
         "token": "--schatten-band-aktiv",
         "wert": "inset 0 3px 0 var(--salbei-dunkel)"
-      },
-      {
-        "token": "--schatten-linie-aktiv",
-        "wert": "inset 2px 0 0 var(--salbei-dunkel)"
       }
     ],
     "gruppen_hinweis": "Gewichte (50; 59 …; 73; 33,38,132; 277), Zeilenhöhen (147, 73, 17), Übergänge (119, 187, 217), Schatten (13, 145/161, 62, 25/264) aus dem Dummy 13.11.2026 (vivodepot-dummy-desktop.html, Zeile).",
@@ -1073,7 +1069,9 @@
         "basis": "abschnitt-zeile",
         "selektor": ".nav-rubrik[aria-current=\"true\"], .vd-abschnitt-zeile[aria-current=\"true\"]",
         "regeln": {
-          "box-shadow": "var(--schatten-linie-aktiv)",
+          "background": "var(--white)",
+          "color": "var(--ink)",
+          "box-shadow": "var(--schatten-ring)",
           "font-weight": "var(--fw-semibold)"
         }
       },

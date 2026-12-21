@@ -71,9 +71,10 @@ const TEXTE = {
     'manifest-text-hinweis': 'Was die Gegenstelle auf Ihren Abruf geantwortet hat — das Verzeichnis der freigegebenen Datei:',
     'manifest-knopf': 'Manifest speichern',
     'speichern-knopf': 'Dokument speichern',
+    'datei-speichern': 'Datei speichern',
     'import-hinweis': 'Danach in Vivodepot öffnen: Daten einlesen → die gespeicherte Datei wählen. Der Befund wird als Original in Ihrer Mappe abgelegt, unverändert.',
     'formate-hinweis': 'Als Original in Ihre Mappe übernimmt Vivodepot drei Dokumentarten: Laborbefund (HL7 Europe Laboratory Report), Entlassbrief (HL7 Europe Hospital Discharge Report) und Patientenkurzakte (International Patient Summary). Alles andere können Sie hier trotzdem abholen und speichern — die Datei gehört dann Ihnen, unabhängig davon, ob Vivodepot sie ablegt.',
-    feld: { adresse: 'Abruf bei', weg: 'Weg', bezeichnung: 'Bezeichnung', ablauf: 'Gültig bis', groesse: 'Größe', art: 'Art' },
+    feld: { adresse: 'Abruf bei', weg: 'Weg', bezeichnung: 'Bezeichnung', ablauf: 'Gültig bis', groesse: 'Größe', art: 'Art', datei: 'Datei', fehlt: 'nicht lesbar' },
     weg: { direkt: 'Direkt-Abruf (U-Flag, eine Datei)', manifest: 'Manifest (der Regelweg)' },
     fehler: {
       leer: 'Bitte den Link einfügen.',
@@ -112,9 +113,10 @@ const TEXTE = {
     'manifest-text-hinweis': 'What the other side returned in response to your request — the listing of the shared file:',
     'manifest-knopf': 'Save manifest',
     'speichern-knopf': 'Save document',
+    'datei-speichern': 'Save file',
     'import-hinweis': 'Then open Vivodepot: Import data → choose the saved file. The report is stored in your folder as the original, unchanged.',
     'formate-hinweis': 'Vivodepot files three document types as originals in your folder: laboratory report (HL7 Europe Laboratory Report), hospital discharge report (HL7 Europe Hospital Discharge Report) and patient summary (International Patient Summary). Anything else you can still retrieve and save here — the file is then yours, whether or not Vivodepot files it.',
-    feld: { adresse: 'Retrieved from', weg: 'Path', bezeichnung: 'Label', ablauf: 'Valid until', groesse: 'Size', art: 'Type' },
+    feld: { adresse: 'Retrieved from', weg: 'Path', bezeichnung: 'Label', ablauf: 'Valid until', groesse: 'Size', art: 'Type', datei: 'File', fehlt: 'not readable' },
     weg: { direkt: 'Direct retrieval (U flag, single file)', manifest: 'Manifest (the standard path)' },
     fehler: {
       leer: 'Please paste the link.',
@@ -136,7 +138,11 @@ const TEXTE = {
 
 let sprache = 'de';
 let teile = null;        // { url, key, flag, label, exp } aus dem Link
-let klartext = null;     // Uint8Array, erst nach erfolgreichem Abruf
+let klartext = null;     // Uint8Array, erst nach erfolgreichem Abruf (die erste lesbare Datei)
+/* ZWEI DATEIEN JE LINK (18.12.2026, Krypto-RbB SHL zweiter Manifest-Eintrag): je Eintrag des Manifests { klartext } oder
+   { fehler }. Ein Eintrag, der nicht ankommt oder sich nicht entschlüsseln lässt, verwirft die anderen nicht und bleibt
+   sichtbar (Bedingung Krypto S4). Probe: tests/shl-empfangen-zwei-dateien.test.js */
+let ergebnisse = [];
 /* Das Manifest wird AUFGEHOBEN, nicht nur benutzt. Der Grund ist die Bürgerin: sie soll sehen
    und behalten können, was der fremde Server auf ihren Abruf geantwortet hat — woher ihre Datei
    kam, unter welcher Adresse, mit welcher Angabe zum Inhalt. Ein zweiter Abruf ist unmöglich,
@@ -270,7 +276,7 @@ async function jweHolen(p) {
     const antwort = await fetch(adresse.toString(), { method: 'GET', credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (antwort.status === 404 || antwort.status === 410) throw new Error('verbraucht');
     if (!antwort.ok) throw new Error('verbindung');
-    return (await antwort.text()).trim();
+    return [{ jwe: (await antwort.text()).trim() }];
   }
   // Der Regelweg: POST, `recipient` im JSON-Körper — plus `passcode`, wenn der Link ihn verlangt.
   const koerper = { recipient: EMPFAENGER_VORGABE };
@@ -294,10 +300,23 @@ async function jweHolen(p) {
   }
   if (!antwort.ok) throw new Error('verbindung');
   try { manifest = await antwort.json(); } catch (e) { throw new Error('manifestform'); }
-  const datei = manifest && Array.isArray(manifest.files) ? manifest.files[0] : null;
-  if (!datei) throw new Error('manifestform');
-  // `embedded` ODER `location` — die Spec erlaubt beides und verlangt mindestens eines.
-  // Sind beide da, sind sie laut Spec identisch; dann kostet `embedded` einen Abruf weniger.
+  const dateien = manifest && Array.isArray(manifest.files) ? manifest.files : [];
+  if (!dateien.length) throw new Error('manifestform');
+  /* Jeder Eintrag für sich: einer, der nicht ankommt, verwirft die anderen nicht. Erst wenn KEINER ankommt, ist der Abruf
+     gescheitert, mit dem Grund des ersten. */
+  const liste = [];
+  for (const datei of dateien) {
+    try { liste.push({ jwe: await eintragHolen(datei) }); } catch (e) { liste.push({ fehler: e && e.message }); }
+  }
+  if (!liste.some((x) => x.jwe)) throw new Error(liste[0].fehler || 'manifestform');
+  return liste;
+}
+
+/* Ein Eintrag des Manifests → seine JWE. `embedded` ODER `location` — die Spec erlaubt beides und verlangt mindestens eines.
+   Sind beide da, sind sie laut Spec identisch; dann kostet `embedded` einen Abruf weniger. Der `contentType` des Eintrags
+   zählt hier nicht: welche Art die Datei hat, sagt erst der entschlüsselte Inhalt (Bedingung Krypto S4). */
+async function eintragHolen(datei) {
+  if (!datei || typeof datei !== 'object') throw new Error('manifestform');
   if (typeof datei.embedded === 'string' && datei.embedded) return datei.embedded.trim();
   if (typeof datei.location === 'string' && datei.location) {
     const ort = shlAblageUrlPruefen(datei.location, { ohneLaenge: true });
@@ -383,6 +402,23 @@ function freigabeDateiname(binaer, datum) {
   return 'vivodepot-modul-' + (teile.length ? teile.join('-') : datum) + '.json';
 }
 
+/* Abholen und jede Datei mit dem Schlüssel AUS DEM LINK entschlüsseln. Je Eintrag { klartext } oder { fehler }; ein Eintrag, der
+   nicht ankommt oder sich nicht entschlüsseln lässt (auch ein unverschlüsselter), verwirft die anderen nicht. Lässt sich keiner
+   lesen, ist der Abruf gescheitert, mit dem Grund des ersten. Probe: tests/shl-empfangen-zwei-dateien.test.js */
+async function abrufenUndEntschluesseln(p) {
+  const liste = await jweHolen(p);
+  const aus = [];
+  for (const e of liste) {
+    if (!e.jwe) { aus.push({ fehler: e.fehler || 'unerwartet' }); continue; }
+    try { aus.push({ klartext: await entschluesseln(e.jwe, p.key) }); } catch (x) {
+      console.error('[empfangen] Entschlüsselung einer Datei gescheitert:', x);
+      aus.push({ fehler: 'entschluesseln' });
+    }
+  }
+  if (!aus.some((e) => e.klartext)) throw new Error(aus[0].fehler);
+  return aus;
+}
+
 function ergebnisZeigen() {
   /* Das Manifest sichtbar hinschreiben, nicht nur zum Speichern anbieten. Für die Bürgerin
      ist es Transparenz: sie sieht, was der fremde Server geantwortet hat. In einem
@@ -398,15 +434,34 @@ function ergebnisZeigen() {
   }
   ergebnisListe.textContent = '';
   const f = t().feld;
-  zeile(ergebnisListe, f.art, artErkennen(klartext));
-  zeile(ergebnisListe, f.groesse, klartext.length.toLocaleString(sprache === 'de' ? 'de-DE' : 'en-GB') + ' Bytes');
+  const zahl = (n) => n.toLocaleString(sprache === 'de' ? 'de-DE' : 'en-GB') + ' Bytes';
+  const knoepfe = document.getElementById('abgeholt-dateien');
+  knoepfe.textContent = '';
+  if (ergebnisse.length <= 1) {
+    zeile(ergebnisListe, f.art, artErkennen(klartext));
+    zeile(ergebnisListe, f.groesse, zahl(klartext.length));
+    speichernKnopf.hidden = false;
+  } else {
+    // Mehrere Dateien: je Datei eine Zeile und ein eigener Knopf; eine nicht lesbare steht mit ihrem Grund da.
+    ergebnisse.forEach((e, i) => {
+      const name = f.datei + ' ' + (i + 1);
+      if (!e.klartext) { zeile(ergebnisListe, name, f.fehlt + ' — ' + (t().fehler[e.fehler] || t().fehler.unerwartet)); return; }
+      zeile(ergebnisListe, name, artErkennen(e.klartext) + ', ' + zahl(e.klartext.length));
+      const k = document.createElement('button');
+      k.className = 'vd-knopf--haupt';
+      k.textContent = t()['datei-speichern'] + ' ' + (i + 1);
+      k.addEventListener('click', () => klartextSpeichern(e.klartext));
+      knoepfe.append(k);
+    });
+    speichernKnopf.hidden = true;
+  }
   ergebnis.hidden = false;
 }
 
 /* ── Bedienung ────────────────────────────────────────────────────────────────────────── */
 pruefenKnopf.addEventListener('click', () => {
   fehlerText.textContent = '';
-  befund.hidden = true; ergebnis.hidden = true; klartext = null; manifest = null; teile = null;
+  befund.hidden = true; ergebnis.hidden = true; klartext = null; ergebnisse = []; manifest = null; teile = null;
   const gelesen = linkLesen(linkEingabe.value);
   if (gelesen.fehler) { fehler(gelesen.fehler); return; }
   teile = gelesen.teile;
@@ -418,8 +473,8 @@ abrufenKnopf.addEventListener('click', async () => {
   fehlerText.textContent = '';
   abrufenKnopf.disabled = true;
   try {
-    const jwe = await jweHolen(teile);
-    klartext = await entschluesseln(jwe, teile.key);
+    ergebnisse = await abrufenUndEntschluesseln(teile);
+    klartext = ergebnisse.find((e) => e.klartext).klartext;
     ergebnisZeigen();
   } catch (e) {
     /* Die echte Ursache gehört in die Konsole, nicht nur in den freundlichen Text. Ohne das
@@ -448,15 +503,20 @@ function dateiGeben(inhalt, name, typ) {
   URL.revokeObjectURL(url);
 }
 
-speichernKnopf.addEventListener('click', () => {
-  if (!klartext) return;
-  const binaer = binaerDatei(klartext);
+/* Eine entschlüsselte Datei speichern: ein Binary aus der geschlossenen Liste als die Datei selbst (eine PDF als .pdf), alles
+   andere als FHIR-JSON. Der Typ kommt nur aus dem entschlüsselten Inhalt (binaerDatei), nie aus dem Manifest. */
+function klartextSpeichern(bytes) {
+  const binaer = binaerDatei(bytes);
   if (binaer) {
     dateiGeben(binaer.inhalt, freigabeDateiname(binaer, new Date().toISOString().slice(0, 10)), binaer.typ);
     return;
   }
-  dateiGeben(klartext, 'freigabe-' + new Date().toISOString().slice(0, 10) + '.json',
+  dateiGeben(bytes, 'freigabe-' + new Date().toISOString().slice(0, 10) + '.json',
     'application/fhir+json');
+}
+
+speichernKnopf.addEventListener('click', () => {
+  if (klartext) klartextSpeichern(klartext);
 });
 
 document.getElementById('manifest-knopf').addEventListener('click', () => {
@@ -518,7 +578,9 @@ async function auftragAusfuehren() {
   knopf.disabled = true;
   try {
     if (auftrag.bis < Date.now()) throw new Error('verbraucht');
-    const jwe = antwortJwe(await jweHolen({ url: auftrag.url, flag: auftrag.flag }));
+    // Ein Auftrag holt genau eine Datei (die Antwort an eine Stelle); mehr ist kein gültiger Auftrag.
+    const liste = await jweHolen({ url: auftrag.url, flag: auftrag.flag });
+    const jwe = liste.length === 1 && liste[0].jwe ? antwortJwe(liste[0].jwe) : null;
     if (!jwe) throw new Error('manifestform');
     auftragJwe = jwe;
     auftrag.quelle.postMessage({ typ: 'vd-shl-geholt', fassung: 1, id: auftrag.id, jwe },

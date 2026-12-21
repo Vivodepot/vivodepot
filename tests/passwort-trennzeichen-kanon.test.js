@@ -294,6 +294,7 @@ const KEIN_EINLASS = Object.freeze({
   'vivodepot.html': {
     depotAnlegen: 'Neuanlage: das Passwort wird gesetzt, nicht gelesen.',
     empfaengerDateiErzeugen: 'Neuanlage einer Empfängerdatei mit einem neuen Passwort.',
+    _empfaengerUmschlagBauen: 'Bekommt die Form, mit der empfaengerJweAnnehmen die Empfängerdatei geöffnet hat (Formen mit Kanon-Rückfall: _empfaengerPasswortFormen).',
     depotMitCodeLaden: 'Wiederherstellen mit dem Code: das neue Passwort wird gesetzt.',
     subDepotVersiegeln: 'Neuanlage oder Neuversiegeln eines Subs mit dem gesetzten Passwort.',
     _passwortWechselKern: 'Das neue Passwort beim Wechsel.',

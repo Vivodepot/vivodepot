@@ -2019,28 +2019,6 @@
         },
         "inset": true
       }
-    },
-    "linie-aktiv": {
-      "$value": {
-        "color": "{color.salbei-dunkel}",
-        "offsetX": {
-          "value": 2,
-          "unit": "px"
-        },
-        "offsetY": {
-          "value": 0,
-          "unit": "px"
-        },
-        "blur": {
-          "value": 0,
-          "unit": "px"
-        },
-        "spread": {
-          "value": 0,
-          "unit": "px"
-        },
-        "inset": true
-      }
     }
   }
 }

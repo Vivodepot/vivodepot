@@ -120,8 +120,9 @@ test('[Pod·Kern] die drei Aufrufer geben das Chiffrat ihres Datei-Wegs, die Dep
   const { V } = ladeKern();
   const quelle = (f) => String(V[f]);
   const herausgeben = quelle('empfaengerDateiHerausgeben');
-  assert.match(herausgeben, /podAblegenMitHinweis\('stelle', dateiMitMagic\(JSON\.stringify\(_huelleFuerAussenablage\(umschlag\)\)\)\)/);
-  assert.match(herausgeben, /new Blob\(\[dateiMitMagic\(JSON\.stringify\(umschlag\)\)\]/, 'derselbe Ausdruck wie die Datei');
+  // L9 (18.12.2026): die Empfängerdatei ist eine JWE; Pod und Datei bekommen dieselben Bytes.
+  assert.match(herausgeben, /podAblegenMitHinweis\('stelle', jwe\)/);
+  assert.match(herausgeben, /new Blob\(\[jwe\]/, 'derselbe Ausdruck wie die Datei');
   assert.ok(herausgeben.indexOf('vereinbarungFreigabeHolen') < herausgeben.indexOf('podAblegenMitHinweis'), 'die Vereinbarung gilt auch für den Pod');
   const dialog = quelle('_shlDialogZeigen');
   assert.match(dialog, /podAblegenMitHinweis\('link', teile\.jwe\)/);

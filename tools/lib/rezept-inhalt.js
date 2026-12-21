@@ -96,6 +96,8 @@ const MODULARTEN = Object.freeze({
   format: null,
   // Feld-Umzüge (16.12.2026): die Tabelle, nach der Werte zwischen Bereichen umziehen; Mechanik des Produkts, kein Inhalt der Person.
   feldUmzuege: null,
+  // Hilfe-Themen (19.12.2026): die Liste der Themen der Bedienungsanleitung; Teil des Produkts, kein Inhalt der Person.
+  hilfeThemen: null,
 });
 
 // Die Module eines Produkts in der Reihenfolge des Rezepts (s. `_rezeptBauen`): Bereichsersatz, Pro-Modul, Bereiche,

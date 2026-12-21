@@ -256,7 +256,7 @@ function dokTitelOhneKennung(V, de, amtlich) {
    die Feldauswahl (`feldInputHTML`, case 'auswahl') liest `optionen[].label` aus SEKTOREN, darum läuft der Bestand ganz ab.
    Ein Eintrag mit Daten der Person (Namen, Dateien) entsteht hier nicht, weil das Depot dafür leer ist. */
 const AUSWAHL_BAUER = ['beziehung', 'vertretungsGrundlage', 'rhythmus', 'institutionsArt', 'instrument', 'platzhalter',
-  'jaNein', 'bankvollmacht', 'bedingung', 'mappeBereich', 'feld', 'sterbefallGeschlecht', 'erklaerung', 'formatAngabe'];
+  'jaNein', 'bankvollmacht', 'bedingung', 'mappeBereich', 'feld', 'sterbefallGeschlecht', 'erklaerung', 'formatAngabe', 'chipVerweis'];
 
 const ENTITAET = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 function optionenAusHtml(h) {
@@ -320,6 +320,12 @@ function sammeln(V) {
   if (typeof V._erklaerungFelderHTML === 'function') nimm('erklaerung', optionenAusHtml(V._erklaerungFelderHTML()));
   // Ja und nein im Schritt „Angaben für diesen Antrag“ eines Exports im Standard (Format-Modul mit antragsfragen, U2-ADR-465).
   if (typeof V._formatAngabeFeldHTML === 'function') nimm('formatAngabe', optionenAusHtml(V._formatAngabeFeldHTML({ typ: 'janein', beschriftung: '' }, 0, null)).filter((o) => o.wert));
+  // Der Verweis einer Unterangabe am Chip auf einen Eintrag der Mappe (17.12.2026): leer und „Hinzufügen“; Einträge der Person gibt es hier nicht.
+  if (typeof V._chipVerweisAuswahlFuellen === 'function') {
+    const verweis = [];
+    V._chipVerweisAuswahlFuellen({ appendChild: (o) => verweis.push({ wert: o.value, text: o.textContent }) });
+    nimm('chipVerweis', verweis);
+  }
   // Die Auswahl einer Unterangabe am Chip (Stand, Sicherheit; _chipFelderVerdrahten), Optionen aus dem Template (Schema 109).
   if (typeof V.chipAngabenDef === 'function') {
     for (const [sektor, feld] of [['health', 'allergiesMedicationFoodOther'], ['health', 'chronicConditionsDiagnoses']]) {

@@ -258,7 +258,6 @@ const path = require('node:path');
 // Erhoben am Quelltext: jede Funktion, die den Dateikopf schreibt (dateiMitMagic) oder eine Blackbox-Datei baut. Wer eine Sicherung
 // DIESES Depots schreibt, liest sie zurück; die übrigen schreiben Dateien mit fremdem Zugang und stehen hier mit Grund.
 const KEINE_SICHERUNG_DIESES_DEPOTS = {
-  empfaengerDateiHerausgeben: 'Empfängerdatei für einen Kreis, mit eigenem Passwort — die Sitzung öffnet sie nicht',
   blackboxHerunterladen: 'Übergabe eines verwalteten Sub-Depots, Umschlag verbatim mit dessen Schlüssel',
   _kindDateiInHandleSchreiben: 'Übergabe-Datei eines Sub-Depots an dessen Kind, verbatim mit dessen Schlüssel — die Sitzung öffnet sie nicht',
   _kindDateiPodText: 'dieselbe Übergabe-Datei, im Pod abgelegt',

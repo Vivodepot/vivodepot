@@ -24,6 +24,8 @@
     { "datei": "vivodepot-studio.html", "funktion": "erzeugeEmpfangsSchluesselpaar", "regel": "exportKey",
       "grund": "Der eine Export des Empfangsschlüssels: das JWK geht direkt in schuetzeSchluesselJwk und in einen nicht herausholbaren Import; danach hält niemand das JWK. Probe: tests/generator-empfangs-schluessel.test.js." },
     { "datei": "vivodepot.html", "funktion": "antwortJwePasswort", "regel": "generateKey",
-      "grund": "JWE PBES2: wrapKey('raw', cek, …) verlangt einen herausholbaren Inhaltsschlüssel. Er ist flüchtig, verlässt die Funktion nur eingewickelt (AES-KW) und wird nie im Klartext exportiert." }
+      "grund": "JWE PBES2: wrapKey('raw', cek, …) verlangt einen herausholbaren Inhaltsschlüssel. Er ist flüchtig, verlässt die Funktion nur eingewickelt (AES-KW) und wird nie im Klartext exportiert." },
+    { "datei": "vivodepot.html", "funktion": "empfaengerJweSchreiben", "regel": "generateKey",
+      "grund": "JWE PBES2 der Empfänger-Datei: wrapKey('raw', cek, …) verlangt einen herausholbaren Inhaltsschlüssel. Er ist flüchtig, geht nur in wrapKey und encrypt, verlässt die Funktion nur eingewickelt (AES-KW) und wird nie im Klartext exportiert. Probe: tests/empfaenger-datei-jwe.test.js." }
   ]
 }

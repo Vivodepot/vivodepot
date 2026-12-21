@@ -169,6 +169,30 @@ async function feldgrenzenMessen(page, felder) {
   }, [bild, felder]);
 }
 
+/* 14.12.2026: Der gewählte Eintrag der Seitenleiste (Bereich und Abschnitt) trägt am gerenderten Produkt keinen senkrechten Strich,
+   weder als linken Rand noch als Innenschatten. Die Zählung oben misst Ränder, keine Schatten; so kam der Strich herein. */
+function SEITENSTRICHE() {
+  const aus = [];
+  for (const el of document.querySelectorAll('#sidebar .aktiv, #sidebar [aria-current="true"]')) {
+    const cs = getComputedStyle(el);
+    const rand = parseFloat(cs.borderLeftWidth) && cs.borderLeftStyle !== 'none' && !/rgba\([^)]*,\s*0\)$|^transparent$/.test(cs.borderLeftColor);
+    const schatten = cs.boxShadow.split(/,(?![^(]*\))/).some((s) => /inset/.test(s) && parseFloat((s.replace(/rgba?\([^)]*\)/, '').match(/-?[\d.]+px/) || ['0'])[0]) !== 0);
+    if (rand || schatten) aus.push(el.className || el.getAttribute('data-nav-rubrik'));
+  }
+  return aus;
+}
+
+/* Bereich und Abschnitt wählen, dann darf kein gewählter Eintrag der Seitenleiste einen Strich tragen; mit Rot-Beweis. */
+async function ohneSeitenstrich(page) {
+  const rubrik = page.locator('#sidebar [data-nav-rubrik]').first();
+  if (await rubrik.count()) await rubrik.click();
+  await page.mouse.move(900, 500);
+  expect(await page.locator('#sidebar .aktiv, #sidebar [aria-current="true"]').count()).toBeGreaterThan(0);
+  expect(await page.evaluate(SEITENSTRICHE)).toEqual([]);
+  await page.evaluate(() => { const el = document.querySelector('#sidebar [aria-current="true"], #sidebar .aktiv'); el.style.boxShadow = 'inset 2px 0 0 rgb(79, 101, 57)'; });
+  expect((await page.evaluate(SEITENSTRICHE)).length).toBeGreaterThan(0);
+}
+
 test.describe('Fläche statt Linien', () => {
   const deckel = fs.existsSync(DECKEL_PFAD) ? JSON.parse(fs.readFileSync(DECKEL_PFAD, 'utf8')) : {};
   const gemessen = {};
@@ -335,6 +359,7 @@ test.describe('Fläche statt Linien', () => {
       await nacht(page);
       pruefe(slug + '/rahmen-nacht', await ausserhalb(page));
       messenSchreiben();
+      await ohneSeitenstrich(page);
     });
   }
 

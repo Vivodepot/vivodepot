@@ -101,8 +101,10 @@ function codePruefsumme(text) {
 // 15.12.2026: gefüllt wird nur die leere Stelle des Kerns; ein Kern ohne sie bleibt byte-gleich (Altkern-Nachbau, vorher 944264f6…).
 // 16.12.2026: Platz AB_WERK_FELD_UMZUEGE (Feld-Umzüge aus dem Modul, in Kern und Lese-App); ein Altkern ohne Platz bleibt unverändert (vorher b114b11c…).
 // 18.12.2026 (Open Core): Platz AB_WERK_BEREICHE_BEKANNT auch in der Lese-App; eine Lese-App ohne Platz bleibt unverändert (vorher 40d600da…).
+// 19.12.2026: _erscheinungsbildPruefen prüft den Typ der Anwendung (regeln.modulTyp, ohne Angabe „erscheinungsbild“) (vorher e2175818…).
+// 20.12.2026: Platz AB_WERK_HILFE_THEMEN (Hilfe-Themen aus dem Modul, in Kern und Lese-App); ein Altkern ohne Platz bleibt unverändert (vorher 33aadb75…).
 // Die Gateway-Kopie zieht Kopie und Pin nach, abgestimmt am Zugkopf.
-const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = 'e21758185b2259ab77671701130269d01d1abb547e5de23c4f1e3b42e2dceedb';
+const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = '024be4d3cbf4a31cd3edab5152a75ea3722278b5b65c2e8cb3e458a41d7cba16';
 
 const PRODUKT_TEXT_ERZEUGEN_PFAD = path.join(__dirname, 'produkt-text-erzeugen.js');
 

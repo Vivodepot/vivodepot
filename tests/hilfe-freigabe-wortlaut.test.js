@@ -68,7 +68,7 @@ test('[Hilfe·Freigabe·Status] der Status heißt in der Anwendung und in der Hi
 });
 
 test('[Hilfe·Freigabe·Link senden] der Satz über Zurückgehaltenes steht bei „Link senden“ nicht mehr (h), das Thema hat zwei Abschnitte', () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern();
   const thema = V.HILFE_THEMEN.find((t) => t.id === 'weitergeben-empfaengerin');
   assert.equal(thema.anzahlAbschnitte, 2);
   for (const t of [DE, EN]) assert.equal(t[H('weitergeben-empfaengerin.abschnitt2')], undefined);

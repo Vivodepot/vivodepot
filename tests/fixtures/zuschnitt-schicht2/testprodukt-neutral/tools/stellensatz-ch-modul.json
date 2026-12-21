@@ -1,0 +1,13 @@
+{
+  "modulTyp": "stellensatz",
+  "rechtsraum": "CH",
+  "moduleVersion": 1,
+  "anbieterId": "vivodepot",
+  "stellen": {
+    "situation:erbfall.erb_schulden_kenntnis": "Testtext 1",
+    "situation:erbfall.erb_sterbeurkunde": "Testtext 2",
+    "situation:geburt.geburt_kind_kv": "Testtext 3",
+    "mobility.passportValidUntil": "Testtext 4",
+    "socialInsurance.pensionInsuranceNumbers": "Testtext 5"
+  }
+}

@@ -32,6 +32,18 @@
     "hinweis": "Einstellungen der Seiten. bereichKacheln: felderzahl (nur die Zahl der Felder) oder zuordnung (dazu die Zahl der Felder mit Zuordnung und ein Balken).",
     "bereichKacheln": "felderzahl"
   },
+  "sprachen": [
+    {
+      "code": "de",
+      "pfad": "",
+      "name": "Deutsch"
+    },
+    {
+      "code": "en",
+      "pfad": "en/",
+      "name": "English"
+    }
+  ],
   "seiten": {
     "titel": {
       "de": "Feldregister",
@@ -314,15 +326,11 @@
       "en": "The files at the root of the register are always those of the latest edition."
     },
     "kopieTitel": {
-      "de": "Gespeicherte Kopie · Saved copy",
-      "en": ""
+      "de": "Gespeicherte Kopie",
+      "en": "Saved copy"
     },
-    "kopieDe": {
+    "kopie": {
       "de": "Diese Datei hat der Browser von der Seite des Feldregisters gespeichert. Das Feldregister steht unter https://register.vivodepot.de/.",
-      "en": ""
-    },
-    "kopieEn": {
-      "de": "",
       "en": "The browser saved this file from a page of the field register. The field register is available at https://register.vivodepot.de/."
     },
     "ueber": {
@@ -356,6 +364,14 @@
     "zuordnungenAbsatz": {
       "de": "Die Zuordnungen zu den {namen} stehen als Tabelle im Format SSSOM 1.0.0. Jede Zeile nennt Stufe, Datum und die Fassung des Zielstandards, dazu eine Begründung des Grades, wo sie aus den Definitionen beider Seiten belegt ist, und bei der Stufe „zu prüfen“, worin die Definitionen vom Grad abweichen. Von der Gegenseite stehen die Adresse und im Kommentar eine eigene Umschreibung ihrer Definition; Beschriftungen und Definitionstexte werden nicht übernommen.",
       "en": "The mappings to the {namen} are published as an SSSOM 1.0.0 table. Each row states its stage, date and the version of the target standard, and a justification of the degree where the definitions on both sides support one, or, at the stage “to be checked”, where the definitions depart from the degree. Of the other side, the address is given and, in the comment, a paraphrase of its definition; labels and definition texts are not copied."
+    },
+    "spracheWahl": {
+      "de": "Sprache",
+      "en": "Language"
+    },
+    "qrTitel": {
+      "de": "QR-Code: Abholseite dieser Fassung mit Prüfsummen",
+      "en": "QR code: download page for this edition with checksums"
     }
   }
 }

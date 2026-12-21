@@ -98,7 +98,7 @@ const WEG = 'flowGesundheitFhirExport';
 test('[Grundsatz·Bestand] der Kern steht genau auf dem Bestand der Liste', () => {
   assert.deepEqual(grundsatzPruefen(KERN), []);
   const kennungen = [...new Set(Object.values(liste().luecken).map((e) => e.kennung))].sort((a, b) => a.slice(1) - b.slice(1));
-  assert.deepEqual(kennungen, ['L2', 'L5', 'L8', 'L9', 'L10', 'L11']);
+  assert.deepEqual(kennungen, ['L2', 'L5', 'L8', 'L10', 'L11']);   // L9 geschlossen am 18.12.2026 (Empfängerdatei als JWE, PDF daneben)
 });
 
 test('[Grundsatz·Rot-Beweis] eine Weitergabe ohne Standard oder ohne PDF wird rot', () => {

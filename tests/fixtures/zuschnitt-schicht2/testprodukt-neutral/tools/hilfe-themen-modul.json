@@ -1,0 +1,70 @@
+{
+  "modulTyp": "hilfeThemen",
+  "kennung": "hilfe-themen",
+  "moduleVersion": 1,
+  "zweck": "Testtext 1",
+  "themen": [
+    {
+      "id": "depot-anlegen-passwort",
+      "anzahlAbschnitte": 4
+    },
+    {
+      "id": "speichern-sicherung",
+      "anzahlAbschnitte": 3
+    },
+    {
+      "id": "eintragen-dokumente",
+      "anzahlAbschnitte": 3
+    },
+    {
+      "id": "weitergeben-empfaengerin",
+      "anzahlAbschnitte": 2
+    },
+    {
+      "id": "sensibel-zurueckhalten-freigeben",
+      "anzahlAbschnitte": 2
+    },
+    {
+      "id": "notfallkarte",
+      "anzahlAbschnitte": 2
+    },
+    {
+      "id": "module-templates-echtheit",
+      "anzahlAbschnitte": 3
+    },
+    {
+      "id": "datei-ist-das-depot",
+      "anzahlAbschnitte": 2
+    },
+    {
+      "id": "was-vivodepot-nicht-sieht",
+      "anzahlAbschnitte": 2
+    },
+    {
+      "id": "sub-depot",
+      "anzahlAbschnitte": 3
+    },
+    {
+      "id": "lese-app-empfaengerin",
+      "anzahlAbschnitte": 3
+    },
+    {
+      "id": "daten-hereinholen",
+      "anzahlAbschnitte": 2
+    },
+    {
+      "id": "daten-herausgeben",
+      "anzahlAbschnitte": 3
+    },
+    {
+      "id": "vorbereitungsauszuege",
+      "anzahlAbschnitte": 3
+    }
+  ],
+  "fragenLeseApp": [
+    "wasIstDas",
+    "wasKannIchTun",
+    "werHatEsGeschickt",
+    "wasPassiertMitMeinenDaten"
+  ]
+}

@@ -69,7 +69,8 @@ async function alleBereicheFuellen(page, slug) {
       expect(await eintragFeld.count(), 'Bereich ' + id + ' hat kein füllbares Textfeld').toBeGreaterThan(0);
       await eintragFeld.fill(wert);
       await page.evaluate(() => document.activeElement && document.activeElement.blur());
-      await expect(page.locator('#content [data-feld-liste] .liste-eintraege li').first()).toContainText(wert);
+      // E3 (19.12.2026, direkte Felder): der Eintrag steht als Eingaben; geprüft wird, dass das Verlassen den Wert ins Depot geschrieben hat.
+      await expect.poll(() => page.evaluate((b) => JSON.stringify(window.__vdOeffentlich.ankerDaten().sektoren[b] || {}), id)).toContain(wert);
       werte.push({ bereich: id, feld: null, wert });
       continue;
     }
@@ -84,7 +85,7 @@ async function werteLesen(page, werte) {
   for (const w of werte) {
     await oeffneSektor(page, w.bereich);
     if (w.feld) gelesen.push(await page.locator('[data-edit="' + w.feld + '"]').inputValue());
-    else gelesen.push(await page.locator('#content [data-feld-liste] .liste-eintraege li').first().innerText().then((t) => (t.includes(w.wert) ? w.wert : t)));
+    else gelesen.push(await page.locator('#content [data-feld-liste] .liste-eintraege li').first().evaluate((li) => [li.innerText, ...[...li.querySelectorAll('input, textarea')].map((e) => e.value)].join(' ')).then((t) => (t.includes(w.wert) ? w.wert : t)));
   }
   return gelesen;
 }

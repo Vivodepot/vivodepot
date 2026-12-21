@@ -187,3 +187,41 @@ test('[Rot-Beweis M21] verdorbene Fassungen werden erkannt', () => {
   const maengel = dateiKnopfMaengel(eckig);
   assert.ok(maengel.includes('keine Pille (--radius-pill)') && maengel.includes('keine salbei Linie'), maengel.join(' | '));
 });
+
+/* ── Kein senkrechter Strich am gewählten Eintrag, an der Quelle (14.12.2026) ─────────────────────
+   Entscheidung 07.10.2026: keine senkrechten Striche. Die M20-Prüfung oben las nur salbei-glas.css und nur `.nav-item.aktiv`; der
+   Strich kam am 29.11. als Innenschatten an der Abschnittszeile der Seitenleiste wieder herein. Geprüft wird jetzt die
+   Definition und jede Stilquelle, samt Token-Verweisen: kein gewählter Eintrag zeichnet eine seitliche Innenlinie. */
+const DEFINITION = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', 'definition.json'), 'utf8'));
+const GEWAEHLT = /(\.nav-item[^,]*\.aktiv|\.nav-rubrik\b[^,]*\[aria-current[^,]*|\.vd-abschnitt-zeile\[aria-current[^,]*|seitenleisten-zeile--aktiv)$/;
+const SEITLICHE_INNENLINIE = /\binset\s+-?(?!0(?![.\d]))\d*\.?\d+(px|rem|em)?\s+0(px)?\b/;
+const SCHATTEN_TOKEN = new Map();
+(function sammeln(k) {
+  if (!k || typeof k !== 'object') return;
+  if (typeof k.token === 'string' && typeof k.wert === 'string') SCHATTEN_TOKEN.set(k.token, k.wert);
+  Object.values(k).forEach(sammeln);
+})(DEFINITION);
+const aufgeloest = (w) => String(w).replace(/var\((--[a-z0-9-]+)\)/g, (alles, t) => SCHATTEN_TOKEN.get(t) || alles);
+function innenlinien(paare) {
+  return paare.filter(([sel, schatten]) => GEWAEHLT.test(sel) && SEITLICHE_INNENLINIE.test(aufgeloest(schatten))).map(([sel, w]) => sel + ' { box-shadow: ' + w + ' }');
+}
+const paareAusCss = (css) => regeln(css).flatMap((r) => { const w = wert(r, 'box-shadow'); return w === null ? [] : r.selektoren.map((s) => [s, w]); });
+const paareAusDefinition = () => DEFINITION.vorlagen.elemente.flatMap((e) => (e.regeln && e.regeln['box-shadow'] && e.selektor
+  ? e.selektor.split(',').map((s) => [s.trim(), e.regeln['box-shadow']]) : []));
+
+test('[Klammer] kein gewählter Seitenleisten-Eintrag zeichnet eine seitliche Innenlinie, weder in der Definition noch im Stil', () => {
+  const gewaehlt = paareAusDefinition().filter(([s]) => GEWAEHLT.test(s));
+  assert.ok(gewaehlt.length >= 2, 'gewählte Einträge in der Definition gefunden');
+  assert.deepEqual(innenlinien(paareAusDefinition()), []);
+  for (const datei of fs.readdirSync(STIL).filter((d) => d.endsWith('.css'))) {
+    assert.deepEqual(innenlinien(paareAusCss(fs.readFileSync(path.join(STIL, datei), 'utf8'))), [], datei);
+  }
+});
+
+test('[Rot-Beweis Klammer] die Regel vom 29.11. wird erkannt, direkt und über ein Token', () => {
+  assert.equal(innenlinien([['.nav-rubrik[aria-current="true"]', 'inset 2px 0 0 var(--salbei-dunkel)']]).length, 1);
+  SCHATTEN_TOKEN.set('--probe-strich', 'inset 3px 0 0 var(--salbei-dunkel)');
+  assert.equal(innenlinien(paareAusCss('html .nav-item.aktiv { box-shadow: var(--probe-strich); }')).length, 1);
+  SCHATTEN_TOKEN.delete('--probe-strich');
+  assert.deepEqual(innenlinien([['.nav-item.aktiv', '0 0 0 1px var(--line)'], ['.nav-item.aktiv', 'inset 0 3px 0 var(--person)']]), []);
+});

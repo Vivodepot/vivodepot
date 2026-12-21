@@ -7,7 +7,7 @@
    prüft Aufbau und Prüfziffer (VKVV). Gehalten wird:
    · nur die gültige Versicherungsnummer geht hinaus, ohne Leerzeichen; eine ausländische Nummer und eine vertippte Prüfziffer nicht;
    · Rot-Beweis: ohne `zeilen` gehen alle Zeilen hinaus;
-   · das Prüfziffer-Verfahren trägt die veröffentlichten Beispiele und weist jede andere letzte Ziffer ab.
+   · das Prüfziffer-Verfahren aus dem Rechtsraum-Modul trägt die veröffentlichten Beispiele und weist jede andere letzte Ziffer ab.
    Die Angaben sind erfunden; die gültigen Nummern sind veröffentlichte Beispiele.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
@@ -54,7 +54,10 @@ test('[Format·Kennungsform·RV·Rot-Beweis] ohne `zeilen` gehen alle Zeilen hin
 });
 
 test('[Format·Kennungsform·RV] das Prüfziffer-Verfahren trägt die Beispiele und weist jede andere letzte Ziffer ab', async () => {
-  const pz = ladeKern({ zusatzBindungen: ['KENNUNG_PRUEFZIFFERN'] }).V.__zusatz.KENNUNG_PRUEFZIFFERN['vkvv-versicherungsnummer'];
+  // Das Verfahren beschreibt das Rechtsraum-Modul (Nachtrag 18.12.2026); der Kern rechnet es mit den allgemeinen Bausteinen.
+  const { V } = ladeKern();
+  const beschreibung = V._rechtsraumModulDerZusammenstellung().kennungsformen['de-rv-nr'].pruefziffer;
+  const pz = (w) => V.pruefzifferStimmt(beschreibung, w);
   for (const gut of ['65170839J003', '15070649C103']) {
     assert.equal(pz(gut), true, gut);
     for (let d = 0; d <= 9; d++) if (String(d) !== gut[11]) assert.equal(pz(gut.slice(0, 11) + d), false, gut.slice(0, 11) + d);

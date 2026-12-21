@@ -622,13 +622,6 @@
       "sensibel": true
     },
     {
-      "kennung": "administration.cryptoWalletsOverview",
-      "bereich": "administration",
-      "label": "Krypto-Wallets — Übersicht",
-      "template": "vivodepot-administration.json",
-      "sensibel": true
-    },
-    {
       "kennung": "administration.seedPhraseStorageLocation",
       "bereich": "administration",
       "label": "Seed-Phrase — Ablageort",
@@ -2042,6 +2035,13 @@
       "kennung": "finance.digitalBalances",
       "bereich": "finance",
       "label": "Digitale Guthaben",
+      "template": "vivodepot-finance.json",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.cryptoWalletsOverview",
+      "bereich": "finance",
+      "label": "Krypto-Wallets — Übersicht",
       "template": "vivodepot-finance.json",
       "sensibel": true
     },

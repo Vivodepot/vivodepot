@@ -198,6 +198,7 @@
               "id": "mainEmailAddress",
               "sensibel": true,
               "typ": "text",
+              "vorbefuellen": "email",
               "eingabeTyp": "email",
               "ebene": "modul"
             },
@@ -299,12 +300,6 @@
                   "typ": "text"
                 }
               ]
-            },
-            {
-              "id": "cryptoWalletsOverview",
-              "sensibel": true,
-              "typ": "textarea",
-              "ebene": "modul"
             },
             {
               "id": "seedPhraseStorageLocation",

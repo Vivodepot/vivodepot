@@ -253,6 +253,12 @@
               "ebene": "modul"
             },
             {
+              "id": "cryptoWalletsOverview",
+              "sensibel": true,
+              "typ": "textarea",
+              "ebene": "modul"
+            },
+            {
               "id": "creditCards",
               "typ": "liste",
               "ebene": "modul",

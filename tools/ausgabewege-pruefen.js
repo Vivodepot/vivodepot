@@ -138,7 +138,8 @@ function nachfragePruefen(kernText, tabelle) {
   return rot.sort();
 }
 
-const PDF_AUFRUF = /\b(?:jsPDF|flowBereichPdf|flowSituationPdf|anlassPdfAusgeben|_dokumentPdfMitPruefung)\s*\(/;
+// ipsPdfBlob (18.12.2026): baut das Bündel-PDF für ipsPdfAusgeben und für den SHL-Link (eine Quelle).
+const PDF_AUFRUF = /\b(?:jsPDF|flowBereichPdf|flowSituationPdf|anlassPdfAusgeben|_dokumentPdfMitPruefung|ipsPdfBlob)\s*\(/;
 const TRAGENDE_REGISTERSTAENDE = Object.freeze(['echt', 'teilweise']);
 const GRUNDLINIE_PFAD = path.join(__dirname, 'ausgabe-grundsatz-grundlinie.json');
 

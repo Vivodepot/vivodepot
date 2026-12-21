@@ -38,7 +38,7 @@ function dateien() {
     const kreis = V.empfaengerkreiseListe()[0];
     await V.empfaengerkreisFachEinrichten(kreis, PW_FACH);
     const fach = kopie(await V.depotSerialisierenV4());
-    const eigeneDatei = kopie((await V.empfaengerDateiErzeugen(V.empfaengerkreiseListe()[0], PW_FACH)).umschlag);
+    const eigeneDatei = kopie((await V.empfaengerJweAnnehmen((await V.empfaengerDateiErzeugen(V.empfaengerkreiseListe()[0], PW_FACH)).jwe, PW_FACH)).umschlag);
     return { fach, eigeneDatei };
   })();
   return _dateien;

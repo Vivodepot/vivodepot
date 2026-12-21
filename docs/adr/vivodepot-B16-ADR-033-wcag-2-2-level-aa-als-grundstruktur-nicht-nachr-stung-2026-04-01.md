@@ -61,6 +61,15 @@ Weg zum Nachsehen: `git show origin/u2-kanon:docs/adr/vivodepot-B16-ADR-033-wcag
 
 Die Aussage „BFSG-konform“ steht weder in Außentexten noch in Dokumenten, solange (5) bis (7) offen sind. Die Außenaussage ist: WCAG 2.2 AA als Maßstab, automatisch geprüft nur in dem Umfang, den Punkt 3 mit seinen Grenzen nennt (gescannt werden die Sichten der Sollliste `tools/axe-sichten.json`), so wie die Erklärung sie nennt. Die offenen Punkte stehen als Aussagen mit Zustand `offen` im Block, mit Frist und Bedingung; ein Punkt wird erst geschlossen, wenn eine Probe oder eine Entscheidung dafür steht.
 
+## Nachtrag 19.12.2026: Die zwei offenen Klauseln hängen an der Mängelbehebung, ohne Datum
+
+Entscheid der Geschäftsführung vom 19.12.2026: Die Frist entfällt. Beide offenen Klauseln (manuelle Prüfung mit
+Hilfstechnik; Barrierefreiheitserklärung) sind daran gebunden, dass die Mängel aus dem BITV-Bericht behoben und die Prüfungen
+gefahren sind. Statt einer eigenen Erklärungsseite steht ein Absatz auf validierung.html. Beide Klauseln bleiben offen.
+
+Bisherige Fristen beider Klauseln: zuerst 11.12.2026; nach Ablauf in der Fristen-Grundlinie zweimal verlängert, zuletzt bis
+22.12.2026.
+
 ```yaml
 konformitaet:
   - aussage: >-
@@ -88,14 +97,16 @@ konformitaet:
       Die manuell zu prüfenden Kriterien (BIK BITV-Test + WCAG 2.2 (Web), 104 Prüfschritte, Zählweg unter 5.) und ein Test mit Hilfstechnik (VoiceOver, NVDA, TalkBack) sind
       als durchgeführt belegt.
     zustand: offen
-    frist: 2026-12-11
-    bedingung: ein Durchgang mit Hilfstechnik und die manuelle Prüfung liegen vor
+    bedingung: >-
+      Mängel aus dem BITV-Bericht behoben und Prüfungen gefahren; ein Durchgang mit Hilfstechnik und die manuelle Prüfung
+      liegen vor
     herkunft: B16-ADR-033-Nachtrag (22.10.2026)
   - aussage: >-
       Eine Barrierefreiheitserklärung steht auf der Website oder im Produkt; die Absicht „wird aktiv geführt“ aus dieser ADR ist erfüllt.
     zustand: offen
-    frist: 2026-12-11
-    bedingung: unabhängige Quellenprüfung des Erklärungsentwurfs, dann Veröffentlichung
+    bedingung: >-
+      Mängel aus dem BITV-Bericht behoben und Prüfungen gefahren; dann ein Absatz auf validierung.html statt einer eigenen
+      Erklärungsseite, nach unabhängiger Quellenprüfung
     herkunft: B16-ADR-033-Nachtrag (22.10.2026)
   - aussage: >-
       Ob die Anwendung (Bürger-App) und der Shop unter das BFSG fallen und ob die Kleinstunternehmen-Ausnahme gilt, ist rechtlich geklärt.

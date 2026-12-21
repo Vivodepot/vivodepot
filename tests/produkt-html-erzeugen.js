@@ -86,6 +86,17 @@ function produktHtmlTestfassung(slug) {
   }
   return zwischen.get(k);
 }
+/* Die Lese-App desselben Rezepts, wie sie ausgeliefert wird: mit den Modulen in ihren Plätzen und neu gerechneter CSP. Das Gerüst im Repo trägt
+   keine Inhalte, zum Beispiel keine Fragen der Hilfe und darum keinen Hilfe-Knopf (20.12.2026). */
+function leseAppHtml(slug) {
+  const k = slug + '#lese-app';
+  if (!zwischen.has(k)) {
+    const { leseAppKonfektionieren } = require('../tools/produkt-konfektionieren.js');
+    const { ziel, unsignierteModulDateien } = _bauArgumente(slug);
+    zwischen.set(k, path.join(leseAppKonfektionieren({ ziel, slug, unsignierteModulDateien }).ordner, 'vivodepot-lesen.html'));
+  }
+  return zwischen.get(k);
+}
 const LADER = path.join(__dirname, 'load-kern.js');
 
 /* Lädt den Kern einer beliebigen vivodepot.html (KERN_HTML_PATH), leert den Cache davor und danach und
@@ -117,5 +128,5 @@ async function depotImProduktLaden(slug, umschlag, passwort) {
   return { V, document, d: V.getData() };
 }
 
-module.exports = { produktHtml, produktHtmlTestfassung, kernAus, depotImProduktAnlegen, depotImProduktLaden,
+module.exports = { produktHtml, leseAppHtml, produktHtmlTestfassung, kernAus, depotImProduktAnlegen, depotImProduktLaden,
   verwaisteRaeumen, _ordnerAnlegen, VERWAIST_MUSTER };

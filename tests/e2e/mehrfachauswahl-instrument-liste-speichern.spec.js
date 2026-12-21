@@ -26,7 +26,7 @@
    mehr, ersetzt durch `.click()`/`toHaveAttribute('aria-pressed', …)`.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, listenDialogOeffnen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, listenDialogOeffnen, eintragDialogOeffnen } = require('./helpers');
 
 test('KI-Verfügung über die Instrument-Liste anlegen: ki_zweck bleibt nach dem Speichern erhalten', async ({ page }) => {
   await oeffneApp(page);
@@ -80,8 +80,8 @@ test('dieselbe Zeile erneut geöffnet: die Mehrfachauswahl-Häkchen kommen vorbe
   });
   expect(idx).toBeGreaterThanOrEqual(0);
 
-  await page.locator('[data-eintrag-bearbeiten="' + idx + '"]').first().click();
-  await page.waitForSelector('#modal-inhalt');
+  // E3 (19.12.2026): kein Bearbeiten-Knopf im Bereich; der Dialog bleibt der Weg von Gerüst und Assistent.
+  await eintragDialogOeffnen(page, 'advanceCare', 'provisionInstruments', idx);
 
   await expect(page.locator('[data-edit-multi="purpose"][value="erinnerung"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-edit-multi="purpose"][value="bildung"]')).toHaveAttribute('aria-pressed', 'true');

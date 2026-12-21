@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/hilfe-themen-modul-schema.json",
+  "title": "Vivodepot Themen-Modul der Hilfe",
+  "description": "Ein Themen-Modul nennt, welche Themen die Hilfe führt, in welcher Reihenfolge und mit wie vielen Abschnitten (U2-ADR-425). Es ist sprachfrei; die Texte stehen im Textsatz unter hilfe:<id>.titel, .einleitung und .abschnitt0 bis .abschnitt<n-1>.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "modulTyp",
+    "moduleVersion",
+    "themen"
+  ],
+  "properties": {
+    "modulTyp": {
+      "const": "hilfeThemen"
+    },
+    "kennung": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Name des Moduls im Rezept; zwei Themen-Module eines Rezepts tragen verschiedene Kennungen."
+    },
+    "moduleVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "zweck": {
+      "type": "string"
+    },
+    "themen": {
+      "type": "array",
+      "description": "Die Reihenfolge der Einträge ist die Reihenfolge in der Übersicht.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "anzahlAbschnitte"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "anzahlAbschnitte": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nurMitLogikModul": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Das Thema erscheint nur, wenn das Depot dieses Logikmodul trägt."
+          }
+        }
+      }
+    },
+    "fragenLeseApp": {
+      "type": "array",
+      "description": "Fragen der Hilfe in der Lese-App, in dieser Reihenfolge; Texte unter strings:hilfeEmpfaengerinFrage_<id> und strings:hilfeEmpfaengerinAntwort_<id>.",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]+$"
+      },
+      "uniqueItems": true
+    }
+  }
+}

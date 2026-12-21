@@ -27,6 +27,9 @@
         `embedded`, und der POST verbraucht dann NICHT — erst der GET auf
         holen.php tut es. Genau EIN Verbrauchspunkt je Freigabe.
      7  Der U-Flag-Weg (holen.php) bleibt unverändert: GET 200, zweiter 404
+     8  Zwei Dateien je Link (18.12.2026, Krypto-RbB SHL zweiter Manifest-Eintrag): `datei` und `datei2` in einem Upload;
+        das Manifest nennt beide in Reihenfolge, jede wird einzeln verbraucht, 404 erst nach der letzten; eine rohe PDF
+        als zweite Datei nimmt der Host nicht an
 
    Aufruf:
      node tools/shl-manifest-probe.js --host <pfad-zu-ablage-vorbereitung>
@@ -129,6 +132,7 @@ async function main() {
 
   /* ── Hochladen: liefert beide Adressen ───────────────────────────────── */
   const form = new FormData();
+  form.append('einwilligung', 'art9-ja');   // SHARE-ART9: ohne sie nimmt der Host nichts an
   form.append('datei', new Blob([jwe], { type: 'application/jose' }), 'probe.jwe');
   const hoch = await (await fetch(basis + '/hochladen.php', { method: 'POST', body: form })).json();
   const mtoken = String(hoch.manifest_url || '').split('m=')[1] || '';
@@ -184,6 +188,7 @@ async function main() {
 
   /* ── 6 · embeddedLengthMax erzwingt location, und der POST verbraucht NICHT ── */
   const form2 = new FormData();
+  form2.append('einwilligung', 'art9-ja');   // SHARE-ART9: ohne sie nimmt der Host nichts an
   form2.append('datei', new Blob([jwe], { type: 'application/jose' }), 'probe2.jwe');
   const hoch2 = await (await fetch(basis + '/hochladen.php', { method: 'POST', body: form2 })).json();
   const m2 = String(hoch2.manifest_url || '').split('m=')[1];
@@ -202,6 +207,7 @@ async function main() {
 
   /* ── 7 · Der U-Flag-Weg bleibt, wie er war ───────────────────────────── */
   const form3 = new FormData();
+  form3.append('einwilligung', 'art9-ja');   // SHARE-ART9: ohne sie nimmt der Host nichts an
   form3.append('datei', new Blob([jwe], { type: 'application/jose' }), 'probe3.jwe');
   const hoch3 = await (await fetch(basis + '/hochladen.php', { method: 'POST', body: form3 })).json();
   const t3 = String(hoch3.url || '').split('t=')[1];
@@ -209,6 +215,35 @@ async function main() {
   pruefe('U-Flag-Weg unverändert: erster GET 200', u1.status === 200, 'Status ' + u1.status);
   pruefe('U-Flag-Weg unverändert: Körper ist die JWE', (await u1.text()).trim() === jwe);
   pruefe('U-Flag-Weg unverändert: zweiter GET 404', (await fetch(`${basis}/holen.php?t=${t3}`)).status === 404);
+
+  /* ── 8 · Zwei Dateien je Link ───────────────────────────────────────── */
+  const jweB = jweBauen(JSON.stringify({ resourceType: 'Binary', contentType: 'application/pdf', data: Buffer.from('%PDF-1.7 Probe').toString('base64') }));
+  const form8 = new FormData();
+  form8.append('einwilligung', 'art9-ja');
+  form8.append('datei', new Blob([jwe], { type: 'application/jose' }), 'teil-1.jwe');
+  form8.append('datei2', new Blob([jweB], { type: 'application/jose' }), 'teil-2.jwe');
+  const hoch8 = await (await fetch(basis + '/hochladen.php', { method: 'POST', body: form8 })).json().catch(() => ({}));
+  const m8 = String(hoch8.manifest_url || '').split('m=')[1] || '';
+  const post8 = (koerper) => fetch(`${basis}/manifest.php?m=${m8}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(koerper) });
+  const a8 = await (await post8({ recipient: 'Probe-Empfänger', embeddedLengthMax: 10 })).json().catch(() => ({}));
+  const orte = (a8.files || []).map((f) => f.location).filter(Boolean);
+  pruefe('zwei Dateien: das Manifest nennt beide', orte.length === 2, JSON.stringify(a8).slice(0, 160));
+  for (const f of a8.files || []) pruefe('zwei Dateien: jeder Eintrag nennt FHIR R4', /application\/fhir\+json/.test(f.contentType || ''), f.contentType);
+  const g1 = orte[0] ? await fetch(orte[0].replace('https://share.vivodepot.de', basis)) : null;
+  pruefe('zwei Dateien: die erste kommt über ihren Ort', g1 && g1.status === 200 && (await g1.text()).trim() === jwe);
+  const b8 = await (await post8({ recipient: 'Probe-Empfänger', embeddedLengthMax: 10 })).json().catch(() => ({}));
+  pruefe('zwei Dateien: danach nennt das Manifest nur noch die zweite', (b8.files || []).length === 1, JSON.stringify(b8).slice(0, 160));
+  const ort2 = ((b8.files || [])[0] || {}).location;
+  const g2 = ort2 ? await fetch(ort2.replace('https://share.vivodepot.de', basis)) : null;
+  pruefe('zwei Dateien: die zweite kommt über ihren Ort', g2 && g2.status === 200 && (await g2.text()).trim() === jweB);
+  pruefe('zwei Dateien: 404 erst nach der letzten', (await post8({ recipient: 'Probe-Empfänger' })).status === 404);
+  const form9 = new FormData();
+  form9.append('einwilligung', 'art9-ja');
+  form9.append('datei', new Blob([jwe], { type: 'application/jose' }), 'teil-1.jwe');
+  form9.append('datei2', new Blob([Buffer.from('%PDF-1.7 roh')], { type: 'application/pdf' }), 'roh.pdf');
+  const r9 = await fetch(basis + '/hochladen.php', { method: 'POST', body: form9 });
+  pruefe('zwei Dateien: eine rohe PDF als zweite Datei nimmt der Host nicht an', r9.status === 400, 'Status ' + r9.status);
+  if (proben.slice(-7).every((x) => x.ok)) console.log('  2 Dateien, einzeln verbraucht');
 
   /* ── Mitschrift für den Suite-Wächter (tools/shl-host-pruefen.js) ──────────────────────
      Aufgezeichnet aus einem EIGENEN, vierten Durchlauf, damit die oben verbrauchten
@@ -218,6 +253,7 @@ async function main() {
   if (mitschriftZiel) {
     const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
     const f4 = new FormData();
+    f4.append('einwilligung', 'art9-ja');   // SHARE-ART9: ohne sie nimmt der Host nichts an
     f4.append('datei', new Blob([jwe], { type: 'application/jose' }), 'mitschrift.jwe');
     const h4 = await (await fetch(basis + '/hochladen.php', { method: 'POST', body: f4 })).json();
     const m4 = String(h4.manifest_url || '').split('m=')[1];

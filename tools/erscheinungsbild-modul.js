@@ -96,9 +96,9 @@ function _deklarationen(innen, wo) {
   return tokens;
 }
 
-function cssZuModul(cssText, id, { stil, schriften } = {}) {
+function cssZuModul(cssText, id, { stil, schriften, modulTyp } = {}) {
   const css = _ohneKommentare(cssText);
-  const modul = { modulTyp: 'erscheinungsbild', id, basis: {}, hochkontrast: {}, dunkel: {} };
+  const modul = { modulTyp: modulTyp || 'erscheinungsbild', id, basis: {}, hochkontrast: {}, dunkel: {} };
   const gesehen = new Set();
   const re = /([^{}]+)\{([^{}]*)\}/g;
   let m;
@@ -136,7 +136,7 @@ function main(argv) {
     : (quelle === QUELLE_HEUTE ? stilBauen() : undefined);
   const schriften = _arg(argv, '--schriften') ? schriftenBauen(path.resolve(_arg(argv, '--schriften')))
     : (quelle === QUELLE_HEUTE ? schriftenBauen() : undefined);
-  const soll = modulText(cssZuModul(fs.readFileSync(quelle, 'utf8'), id, { stil, schriften }));
+  const soll = modulText(cssZuModul(fs.readFileSync(quelle, 'utf8'), id, { stil, schriften, modulTyp: _arg(argv, '--modul-typ') || undefined }));
   if (argv.includes('--check')) {
     const ist = fs.existsSync(ziel) ? fs.readFileSync(ziel, 'utf8') : null;
     if (ist !== soll) {

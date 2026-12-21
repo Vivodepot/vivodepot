@@ -38,7 +38,7 @@
   },
   {
    "name": "AB_WERK_BRANDING",
-   "bytes": 241,
+   "bytes": 214,
    "marker": false
   },
   {
@@ -69,6 +69,11 @@
   {
    "name": "AB_WERK_FORMATMODUL_QUELLEN",
    "bytes": 54,
+   "marker": true
+  },
+  {
+   "name": "AB_WERK_HILFE_THEMEN",
+   "bytes": 32,
    "marker": true
   },
   {
@@ -154,7 +159,7 @@
  ],
  "eimer": {
   "struktur": {
-   "bytes": 395466
+   "bytes": 396980
   },
   "satz": {
    "bytes": 26276
@@ -5746,6 +5751,158 @@
    "auf": 395466,
    "daneben": {},
    "grund": "W2b: Filter |datum und |kompakt, Datumsmuster-Prüfung im Einlass, Geschlecht der Person (generisch, ohne Format)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 395466,
+   "auf": 395488,
+   "daneben": {},
+   "grund": "Vorprüfung liest den Text eines Blatts mit eigenem Namensraum (L10 Europass CV)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 395488,
+   "auf": 395766,
+   "daneben": {},
+   "grund": "SHL mit zwei Dateien: Original und PDF in einem Link, nur über das Manifest; Hinweis bei fehlendem PDF und PDF im Vermerk (Krypto-RbB SHL zweiter Manifest-Eintrag, Auflagen A1/A2)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 395766,
+   "auf": 395769,
+   "daneben": {},
+   "grund": "QR-Bilder: Ruhezone von vier Modulen und Beschreibung aus dem Textsatz (qrBildTag)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 395769,
+   "auf": 395788,
+   "daneben": {},
+   "grund": "Ausgabe-Module ab Werk auf dem Register bereich sind Exportwege (_formatModuleAbWerk)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 395788,
+   "auf": 395842,
+   "daneben": {},
+   "grund": "Verweis am Chip auf einen Eintrag der Mappe (typ ref, entitaet mappe), Auswahl im Angaben-Dialog",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 395842,
+   "auf": 395848,
+   "daneben": {},
+   "grund": "Gold raus aus dem Kern (19.12.2026): das Schloss an „Verschlossen“ trägt die Klasse sd-schloss statt einer eigenen Farbe",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 395848,
+   "auf": 396244,
+   "daneben": {},
+   "grund": "E3 direkte Felder (19.12.2026): Behälter-Attribute data-liste-index/-id, Übernahme beim Verlassen (popstate, pagehide, beforeunload, visibilitychange), Herkunftszeile im Eintrag",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 396244,
+   "auf": 396321,
+   "daneben": {},
+   "grund": "E3: lange Feldhinweise in bestehenden Einträgen hinter dem Info-Zeichen",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 396321,
+   "auf": 396371,
+   "daneben": {},
+   "grund": "VORDEPOT-RUECKWEG: neuer Depot-Schlüssel herausgenommeneModule (Strukturwort, kein Text), 19.12.2026",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 396371,
+   "auf": 397309,
+   "daneben": {},
+   "grund": "L9: Empfänger-Datei als JWE (RFC 7516) — Kopf, Weiche, Annehmen, PDF-Knopf im Dialog; Empfänger-PDF schließt zu (quelle ohne Rückfall), Kopf aus dem Zuschnitt — Krypto-Durchsicht 18.12.2026",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 397309,
+   "auf": 397392,
+   "daneben": {},
+   "grund": "Dialog-Hintergrund inert (BITV 2.4.3/2.4.11): Attributnamen und Kennungen in _modalHintergrundSetzen",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 397390,
+   "auf": 397461,
+   "daneben": {},
+   "grund": "Zuschnitt: ein bestehender Bereich gibt genau die Stellen frei, deren Herkunft laut Umzugstabelle er ist; der Kreis-Dialog misst sein Angebot mit den Vermerken des Umzugs; eine stehengebliebene Umzugsquelle heißt im Dialog wie ihr Ziel, mit dem Bereich davor (kreis genau, 20.12.2026)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "AB_WERK_HILFE_THEMEN",
+   "von": 0,
+   "auf": 32,
+   "daneben": {
+    "struktur": -591
+   },
+   "grund": "Leerer Andockpunkt für das Themen-Modul der Hilfe (U2-ADR-425, Nachtrag 19.12.2026); die Liste der Themen verlässt den Kern"
+  },
+  {
+   "ziel": "struktur",
+   "von": 396870,
+   "auf": 396980,
+   "daneben": {},
+   "grund": "Sperre stellt das Gerüst der Seite wieder her: Attribut- und Knotennamen der Regel (Befund DOKUMENT-NACH-SPERREN-SICHTBAR, 20.12.2026); kein Satz, kein Inhalt",
    "laengste": {
     "einzel": 0,
     "lauf": 64

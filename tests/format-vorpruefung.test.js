@@ -184,3 +184,35 @@ test('[W6·Export] verletzt die Datei eine Regel, speichert der Export nichts un
   assert.ok(modale.some((m) => /class="format-inhalt-ort"/.test(String(m.koerperHTML || ''))), 'vor dem Speichern steht der Ort der Inhaltsliste');
   assert.ok(toasts.some((t) => /Vorname/.test(t) && !/\{felder\}/.test(t)), 'das nicht vorgeprüfte Feld wird gesagt: ' + JSON.stringify(toasts));
 });
+
+/* Nachtrag 18.12.2026: ein Blatt mit eigenem Namensraum (`namensraeume` am Blatt) steht im Wertebaum als { '#text', '@xmlns' }.
+   Die Vorprüfung prüft seinen Text; vorher meldete sie jedes solche Blatt als `typ`. Ein Objekt mit Kindelementen bleibt `typ`. */
+test('[W6·Namensraum am Blatt] die Vorprüfung liest den Text des Blatts, ein Fehler im Text bleibt ein Fehler', async () => {
+  const { V } = ladeKern();
+  V.setData(V.leeresDepot());
+  await V.depotAnlegen('pw');
+  V.akteurSelbstErklaeren('Tester');
+  V.betreteApp();
+  V.sektorFeldSetzen('identity', 'givenName', 'Ann');
+  V.sektorFeldSetzen('identity', 'familyName', 'Bö');
+  const modul = {
+    modulTyp: 'format', moduleVersion: 1, sprache: 'de', format: 'probe-blatt-namensraum', richtung: 'export', schreiber: 'xml@1',
+    sektor: 'identity', label: 'Probe', wurzel: 'Akte', namensraum: 'urn:vivodepot:probe:a',
+    zuordnung: [{ feld: 'familyName', ziel: 'Person.Nachname' }, { feld: 'givenName', ziel: 'Person.Vorname' }],
+    namensraeume: { 'Person.Nachname': 'urn:vivodepot:probe:b' },
+    pruefung: [
+      { ziel: 'Person', min: 1, max: 1, gruppe: true },
+      { ziel: 'Person.Nachname', name: 'Nachname', min: 1, max: 1, typ: 'string', laenge: [1, 5] },
+      { ziel: 'Person.Vorname', name: 'Vorname', min: 0, max: 1, typ: 'string' },
+    ],
+  };
+  const lauf = () => { const opt = { _vorpruefung: null }; const xml = V.formatModulZuExportKanal(modul).baue(opt); return { xml, vp: opt._vorpruefung }; };
+  const a = lauf();
+  assert.match(a.xml, /<Nachname xmlns="urn:vivodepot:probe:b">Bö<\/Nachname>/, 'Vorbedingung: das Blatt trägt seinen Namensraum');
+  assert.deepEqual(a.vp.fehler, []);
+  V.sektorFeldSetzen('identity', 'familyName', 'Beispielname');
+  assert.deepEqual(lauf().vp.fehler.map((f) => f.ziel + ':' + f.grund), ['Person.Nachname:laenge'], 'die Länge des Texts wird geprüft');
+  // Rot-Beweis: ein Blatt, das Kindelemente trägt, ist kein Text und bleibt `typ`.
+  assert.deepEqual(kern().formatVorpruefung({ Person: { Nachname: { '#text': 'Bö', Mehr: 'x' } } }, kern().formatPruefungFormPruefen(modul.pruefung))
+    .fehler.map((f) => f.ziel + ':' + f.grund), ['Person.Nachname:typ']);
+});

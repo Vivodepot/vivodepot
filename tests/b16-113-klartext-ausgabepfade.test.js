@@ -163,7 +163,11 @@ const NUR_CHIFFRAT = [
 // Moduls als Anhang und als Code. Dieselbe Feld-Grenze wie das PDF eines Bereichs: die Vorlage liest allein bereichAusgabe (ohne Kennung,
 // eine sensible Angabe nur mit Freigabe), gerufen innerhalb von mitVereinbarung, danach die Nachfrage. Kein Geheimnis, kein Schlüssel.
 // Probe: tests/plan-ausgabe-blatt.test.js [Plan·PDF].
-const ERLAUBTE_KLARTEXT_ANZAHL = 34;
+// 34 → 35 am 18.12.2026 (L9, Wort der Gegenlesung): `empfaengerPdfHerausgeben` — der Ausschnitt eines Empfängerkreises als PDF neben
+// der Empfängerdatei (JWE). Dieselbe Feld-Grenze wie die Datei: das Modell liest allein empfaengerZuschnittModell(kreis), der Anhang ist
+// dieser Zuschnitt. Ausdrücklich gewählt, am selben Rechteweg (vereinbarungFreigabeHolen, Vermerk); der Knopf zeigt das offene Schloss, der
+// Satz an der Wahl sagt „nicht verschlüsselt“ (wie L8). Kein Passwort, keine Kennung der Datei. Probe: tests/empfaenger-datei-jwe.test.js [Empfänger-JWE·PDF].
+const ERLAUBTE_KLARTEXT_ANZAHL = 35;
 
 test('[Klausel] Bindung an ' + ADR + ' über das Fundament', () => {
   bindungPruefen(ADR, HERKUNFT, PRUEFUNGEN, __filename);

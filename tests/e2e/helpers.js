@@ -744,10 +744,10 @@ async function listenDialogOeffnen(page, feldId, { bereich = '', sektor = null, 
     // sonst bliebe ein leerer Eintrag „nicht hinterlegt“ vor dem eigentlichen stehen (03.11.2026, Air-Rotliste).
     if (!vorbelegen) knopf = page.locator(vor + '[data-feld-liste="' + feldId + '"] [data-eintrag-bearbeiten]').last();
   }
-  if (!(await knopf.count())) throw new Error('listenDialogOeffnen: kein Einstieg in den Dialog für ' + feldId + ' (leere kurze Liste ohne vorbelegen?)');
+  if (!(await knopf.count()) && !angelegt) throw new Error('listenDialogOeffnen: kein Einstieg in den Dialog für ' + feldId + ' (leere kurze Liste ohne vorbelegen?)');
   // D39 (Konvention „Hinzufügen“): in einer gefüllten Liste eines Bereichs öffnet „Weitere … hinzufügen“ eine Zeile, keinen Dialog. Der Dialog
   // bleibt über „Bearbeiten“: der Helfer legt den Eintrag an (vorbelegen, sonst leer) und öffnet ihn, wie oben bei der langen leeren Liste.
-  if (await knopf.first().evaluate((el) => el.classList.contains('liste-weitere'))) {
+  if ((await knopf.count()) && await knopf.first().evaluate((el) => el.classList.contains('liste-weitere'))) {
     if (!angelegt) {
     const sektorId = sektor || await page.evaluate((fid) => {
       const b = window.__vdOeffentlich.bereicheAlle().find((x) => [].concat(...(x.sektionen || []).map((s) => s.felder || []), x.felder || []).some((f) => f && f.id === fid));
@@ -762,7 +762,59 @@ async function listenDialogOeffnen(page, feldId, { bereich = '', sektor = null, 
   }
   // Liste | Detail (U-4): im Detail steht nur die gewählte Rubrik. Wie von Hand erst die Rubrik der Liste wählen, dann der Einstieg.
   await rubrikOeffnen(page, '[data-feld-liste="' + feldId + '"]');
-  await knopf.first().click();
+  if (await knopf.count()) { await knopf.first().click(); return; }
+  /* E3 (19.12.2026, direkte Felder): ein bestehender Eintrag steht im Bereich als Eingaben, ohne Bearbeiten-Knopf. Der Dialog bleibt der
+     Weg des Bereichsgerüsts und des Assistenten und rendert dieselben Unterfelder (listenEintragInputsHTML); Proben, die ihn prüfen,
+     öffnen ihn am letzten Eintrag über die Anwendung. Den Weg im Bereich prüft tests/e2e/e3-eintrag-direkte-felder.spec.js. */
+  const geoeffnet = await page.evaluate((fid) => {
+    const o = window.__vdOeffentlich;
+    const b = o.bereicheAlle().find((x) => [].concat(...(x.sektionen || []).map((s) => s.felder || []), x.felder || []).some((f) => f && f.id === fid));
+    const feld = b && [].concat(...(b.sektionen || []).map((s) => s.felder || []), b.felder || []).find((f) => f && f.id === fid);
+    const liste = b && o.ankerDaten().sektoren[b.id] && o.ankerDaten().sektoren[b.id][fid];
+    if (!feld || !Array.isArray(liste) || !liste.length) return false;
+    o.flowListenEintragBearbeiten(b.id, feld, liste.length - 1);
+    return true;
+  }, feldId);
+  if (!geoeffnet) throw new Error('listenDialogOeffnen: kein Eintrag zum Öffnen für ' + feldId);
+}
+
+/* E3 (19.12.2026): der Dialog an einem bestehenden Listeneintrag, ohne Bearbeiten-Knopf im Bereich — über die Anwendung, wie ihn
+   Bereichsgerüst und Assistent öffnen. `index` fehlt: der letzte Eintrag. */
+async function eintragDialogOeffnen(page, sektorId, feldId, index) {
+  const ok = await page.evaluate(({ sektorId, feldId, index }) => {
+    const o = window.__vdOeffentlich;
+    const b = o.bereicheAlle().find((x) => x.id === sektorId);
+    const feld = b && [].concat(...(b.sektionen || []).map((s) => s.felder || []), b.felder || []).find((f) => f && f.id === feldId);
+    const liste = o.ankerDaten().sektoren[sektorId] && o.ankerDaten().sektoren[sektorId][feldId];
+    if (!feld || !Array.isArray(liste) || !liste.length) return false;
+    o.flowListenEintragBearbeiten(sektorId, feld, Number.isInteger(index) ? index : liste.length - 1);
+    return true;
+  }, { sektorId, feldId, index });
+  if (!ok) throw new Error('eintragDialogOeffnen: kein Eintrag ' + sektorId + '.' + feldId);
+  await page.waitForSelector('#m-ok', { timeout: 10000 });
+}
+/* E3: einen Listeneintrag anlegen, wie ein früher eingetragener, und den Bereich neu zeichnen; und die Einträge einer Liste lesen. */
+async function listenEintragAnlegen(page, sektorId, feldId, werte) {
+  await page.evaluate(({ sektorId, feldId, werte }) => {
+    window.__vdOeffentlich.listenEintragHinzufuegen(sektorId, feldId, werte || {});
+    window.__vdOeffentlich.oeffneSektor(sektorId);
+  }, { sektorId, feldId, werte });
+}
+async function listenEintraegeLesen(page, sektorId, feldId) {
+  return page.evaluate(({ sektorId, feldId }) => {
+    const s = window.__vdOeffentlich.ankerDaten().sektoren[sektorId];
+    return JSON.parse(JSON.stringify((s && s[feldId]) || []));
+  }, { sektorId, feldId });
+}
+/* E3: ein bestehender Listeneintrag im Bereich verlassen, ohne Neuzeichnen — wie ein Tab aus dem letzten Feld. */
+async function eintragVerlassen(page, feldId, index) {
+  await page.evaluate(({ feldId, index }) => {
+    const box = document.querySelector('#content [data-feld-liste="' + feldId + '"] [data-liste-index="' + index + '"]');
+    const el = box && box.querySelector('input:not([type=hidden]),select,textarea,button');
+    if (!el) throw new Error('kein Eingabefeld im Eintrag ' + feldId + '/' + index);
+    el.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+  }, { feldId, index });
+  await page.waitForTimeout(50);
 }
 
 /* Wahl statt Sperre (Schutz-Wagen, E3). Ein Modul aus einer Datei, das weder ab Werk noch signiert ist, wird erst nach der
@@ -813,7 +865,7 @@ async function mappeOeffnen(page) {
 }
 
 module.exports = {
-  dateiNamenDialogBestaetigen, schubfachOeffnen, mappeOeffnen, eintragDetailOeffnenMobil, rubrikZeileTippen, profilTraegtGlas, baubar, inLeisteKlicken, listenDialogOeffnen, ausgabeWegHerunterladen,
+  dateiNamenDialogBestaetigen, schubfachOeffnen, mappeOeffnen, eintragDetailOeffnenMobil, rubrikZeileTippen, profilTraegtGlas, baubar, inLeisteKlicken, listenDialogOeffnen, eintragDialogOeffnen, eintragVerlassen, listenEintragAnlegen, listenEintraegeLesen, ausgabeWegHerunterladen,
   unterDerNotiz, notizVerborgen, streifenUeberdeckt,
   KERN_URL, KERN_URL_NACKT, KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, KERN_URL_PRO_DE, KERN_URL_PRO_EN, KERN_URL_PRIVAT_DE_OHNE_BEREICHE,
   oeffneApp, depotAnlegen, depotAnlegenSchnell, anlegeEndzustand, inDateiSichern, eigenesPasswortWaehlen, datumSetzen, ANLEGE_WEG, ANLEGE_WEG_KANON, WILLKOMMEN_ALTSTAND, einmalDialogeSchliessen, oeffneSektor, setzeFeld, setzeModus,

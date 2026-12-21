@@ -36,7 +36,7 @@ function pruefe(css, wo) {
 }
 
 test('[Blatt·Handbuch] die Stilquelle des Dummys legt das Blatt als Raster aus 2 Spalten an, Beschriftung über dem Wert', () => {
-  pruefe(lies('tools/erscheinung/stil/dummy.css'), 'dummy.css');
+  pruefe(JSON.parse(lies('tools/erscheinung/erscheinungsbild-dummy-modul.json')).stil.dummy, 'Stilteil dummy');
 });
 
 test('[Blatt·Handbuch] das gebaute Modul trägt dieselben Regeln', () => {
@@ -56,7 +56,7 @@ test('[Blatt·Handbuch] das gerenderte Blatt trägt die Kennung des Rasters und 
 });
 
 test('[Blatt·Handbuch·Rot-Beweis] ohne die Regeln für das Raster schlägt die Prüfung an', () => {
-  const css = lies('tools/erscheinung/stil/dummy.css');
+  const css = JSON.parse(lies('tools/erscheinung/erscheinungsbild-dummy-modul.json')).stil.dummy;
   const ohne = css.replace(/#app \.sektion\[data-anlass-block\][^{]*\{[^}]*\}/g, '');
   assert.notEqual(ohne, css, 'Vorbedingung: die Regeln stehen in der Quelle');
   assert.throws(() => pruefe(ohne, 'ohne Raster'));

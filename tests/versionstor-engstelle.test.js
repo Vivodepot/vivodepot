@@ -38,7 +38,7 @@ function aufrufer(src, muster, ohneSelbst) {
 const ERLAUBT = {
   zerfallSchreiben: {
     _depotV4Schreiben: 'der eine Speicherweg für jedes Depot (U2-ADR-002: ein Mechanismus für alle Depots); wer ihn ruft, steht unter depotV4Schreiben',
-    empfaengerDateiErzeugen: 'eine eigene Empfänger-Datei, nicht die Depot-Datei',
+    _empfaengerUmschlagBauen: 'der Umschlag für die Sitzung beim Öffnen einer Empfängerdatei (JWE, L9); nicht die Depot-Datei',
   },
   // Seit 23.09.2026 (U2-ADR-002) schreiben Anker und Sub über EINEN Weg; die Aufrufer standen vorher unter zerfallSchreiben.
   depotV4Schreiben: {

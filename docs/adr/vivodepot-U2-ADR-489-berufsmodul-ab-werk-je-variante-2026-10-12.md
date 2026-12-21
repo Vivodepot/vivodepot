@@ -109,6 +109,20 @@ Ablage, über die Auslieferung“ bleibt offen: Ein Zuschnitt bekommt seinen Hos
 der Liste der eigenen Hosts im Download-Dienst); vorher gibt es keine Auslieferung, an der sie zu messen wäre. Ihre Frist setzt
 die Geschäftsführung.
 
+## Nachtrag 19.12.2026: Zwei offene Klauseln hängen am ersten Verkauf, ohne Datum
+
+Entscheid der Geschäftsführung vom 19.12.2026: Die beiden offenen Klauseln (Rezept je Zuschnitt auf der Ablage; keine Angabe
+des Shops zum Lieferinhalt) sind an den ersten Verkauf gebunden. Sie tragen kein Datum mehr und bleiben offen.
+
+Bisherige Fristen beider Klauseln:
+
+- zuerst 30.11.2026;
+- Klausel zum Rezept: am 28.11.2026 neu gesetzt (Launch-Modus 22.11.), am 01.12.2026 auf 04.12.2026, am 05.12.2026 auf
+  11.12.2026; ein Release mit abgelegten Rezepten und die Probe je Zuschnitt standen aus;
+- Klausel zum Shop: am 01.12.2026 neu gesetzt (die vier Ablehnungsfälle sind an diesem Tag von außen belegt), am
+  05.12.2026 auf 11.12.2026; der positive Fall braucht eine Bestellung;
+- nach Ablauf in der Fristen-Grundlinie zweimal verlängert, zuletzt bis 20.12.2026.
+
 ```yaml
 konformitaet:
   - aussage: >-
@@ -139,12 +153,9 @@ konformitaet:
       trägt genau sein Berufsmodul.
     zustand: offen
     herkunft: U2-ADR-489 (12.10.2026)
-    frist: 2026-12-11
-    fristgrund: >-
-      Frist am 28.11.2026 neu gesetzt, vorher 2026-11-30; Grund: Launch-Modus 22.11.: kein neues Prüfwerkzeug bzw. Posten nicht auf der Launch-Liste; Befund 28.11.2026 Probe je Zuschnitt, Ablage des Release; Eigentümer Pro. Am 01.12.2026 auf 2026-12-04 verkürzt (Entscheid 01.12.2026): erfüllbar erst nach Signatur und Auslieferung; Abnahme: Probe je Zuschnitt gegen die Ablage des Release v1075 grün; Eigentümer Pro. Am 05.12.2026 auf 2026-12-11 neu gesetzt (Entscheid 05.12.2026): Ein Release mit abgelegten Rezepten und die Probe je Zuschnitt stehen noch aus; Eigentümer: Pro.
     bedingung: >-
-      Die Artikelnummern der Zuschnitte sind eingetragen und ein Release hat die Rezepte abgelegt; Probe über die
-      Auslieferung je Zuschnitt mit Rot-Beweis (fehlendes Rezept, falsches Modul).
+      Erster Verkauf eines Zuschnitts: sein signiertes Rezept liegt auf der Ablage; Probe über die Auslieferung mit Rot-Beweis
+      (fehlendes Rezept, falsches Modul).
   - aussage: >-
       Der Signierlauf eines Release signiert für jeden Zuschnitt ein Rezept unter seiner Kennung und seiner Artikelnummer, das
       genau sein Berufsmodul trägt; fehlt ein Rezept oder trägt eines ein fremdes Modul, schreibt er nichts und hängt keine
@@ -175,13 +186,10 @@ konformitaet:
       Kennung in der Adresse, welches Rezept gebaut wird, und eine falsche Adresse wird beantwortet wie ein unbekannter Pfad.
     zustand: offen
     herkunft: U2-ADR-489 (12.10.2026)
-    frist: 2026-12-11
-    fristgrund: >-
-      Frist am 01.12.2026 neu gesetzt, vorher 2026-11-30 (Entscheid 01.12.2026): positiver Fall braucht die Kauf-Adresse einer Bestellung; die vier Ablehnungsfälle sind am 01.12.2026 von außen belegt. Abnahme: positiver Fall grün und Auslieferungs-Vermerk; Eigentümer Pro. Am 05.12.2026 auf 2026-12-11 neu gesetzt (Entscheid 05.12.2026): Der positive Fall braucht weiter eine Testbestellung; Eigentümer: Pro.
     bedingung: >-
-      Im Download-Dienst gebaut und dort geprüft (richtiger und falscher Zufallsteil, fremde Kennung, Rezept ohne Verkauf);
-      aus diesem Repository ist die Probe nicht ausführbar. Erfüllt, sobald der Dienst mit der Kauf-Adresse ausgeliefert und
-      die Prüfung von außen im Auslieferungs-Vermerk steht.
+      Erster Verkauf: eine Bestellung ist an der Kauf-Adresse durchgelaufen. Im Download-Dienst gebaut und dort geprüft
+      (richtiger und falscher Zufallsteil, fremde Kennung, Rezept ohne Verkauf); aus diesem Repository ist die Probe nicht
+      ausführbar. Erfüllt, sobald die Prüfung von außen im Auslieferungs-Vermerk steht.
   - aussage: >-
       Im Browser geöffnet hat jede Kennung einen eigenen Ursprung, und der Zufallsteil steht nach dem ersten Laden nicht mehr
       in der Adresse; er liegt in einem Cookie mit Präfix __Host-, das nur dieser Ursprung bekommt und kein Skript lesen kann.

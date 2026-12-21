@@ -233,6 +233,10 @@
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Warnung über die eigene Wahl der Person: „Das PDF ist nicht verschlüsselt. Wer es hat, kann alles darin lesen.“ Sagt, was der gewählte Weg nicht schützt, nichts über Vertrauen oder Prüfung."
     },
+    "flowEmpfaengerkreisDatei": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Dieselbe Warnung neben dem PDF-Knopf der Empfänger-Datei (L9, 18.12.2026): das PDF ist nicht verschlüsselt. Sagt, was der gewählte Weg nicht schützt, nichts über Vertrauen oder Prüfung."
+    },
     "anfrageEndeZeigen": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Dieselbe Warnung am Abschluss der Antwort, bevor die Person ihre Kopie als PDF nimmt; sagt, was nicht geschützt ist, nichts über Vertrauen oder Prüfung."

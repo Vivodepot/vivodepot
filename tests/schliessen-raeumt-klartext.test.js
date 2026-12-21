@@ -75,3 +75,59 @@ test('[Wächter·Rot-Beweis] eine Ausnahme gilt nur für ihre Funktion, eine unb
 test('[Wächter·Lesung] eine URL in einer Zeile beendet die Zeile nicht als Kommentar', () => {
   assert.equal(ohneKommentare("const u = 'https://example.test'; f();").join(''), "const u = 'https://example.test'; f();");
 });
+
+/* Befund DOKUMENT-NACH-SPERREN-SICHTBAR (20.12.2026): Räumen heißt, das ganze Gerüst vom Start wiederherzustellen, nicht einzelne Flächen zu leeren.
+   Gemessen je Fläche und Sperrweg im Browser: tests/e2e/sperre-raeumt-jede-flaeche.spec.js. Hier steht, dass die Regel verdrahtet ist. */
+function geruestVerstoesse(kern) {
+  const zeilen = ohneKommentare(kern);
+  const rumpf = (name) => { const a = zeilen.findIndex((z) => z.startsWith('function ' + name + '(')); return a < 0 ? '' : zeilen.slice(a, zeilen.indexOf('}', a)).join('\n'); };
+  const v = [];
+  if (!rumpf('_eingangsschirmDomAufraeumen').includes('_startGeruestHerstellen()')) v.push('das Aufräumen stellt das Gerüst nicht wieder her');
+  const start = rumpf('booteEingang');
+  const merken = start.indexOf('_startGeruestMerken()');
+  if (merken < 0) v.push('der Start merkt sich das Gerüst nicht');
+  else if (['vorDepotKonfigurationAnwenden(', 'renderWelcome(', 'vorfuehrungStarten('].some((w) => start.includes(w) && start.indexOf(w) < merken)) v.push('der Start merkt sich das Gerüst erst nach dem ersten Zeichnen');
+  return v;
+}
+test('[Gerüst] die Sperre stellt das Gerüst vom Start wieder her, gemerkt vor dem ersten Zeichnen', () => {
+  assert.deepEqual(geruestVerstoesse(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8')), []);
+});
+test('[Gerüst·Rot-Beweis] ohne Aufruf und bei spätem Merken rot', () => {
+  const gut = 'function _eingangsschirmDomAufraeumen() {\n  _startGeruestHerstellen();\n}\nfunction booteEingang() {\n  _startGeruestMerken();\n  renderWelcome();\n}\n';
+  assert.deepEqual(geruestVerstoesse(gut), []);
+  assert.equal(geruestVerstoesse(gut.replace('_startGeruestHerstellen();', '')).length, 1);
+  assert.equal(geruestVerstoesse(gut.replace('  _startGeruestMerken();\n  renderWelcome();', '  renderWelcome();\n  _startGeruestMerken();')).length, 1);
+});
+
+/* Befund SPERRE-RESTE-IN-DER-SEITE (20.12.2026): Eingetipptes, das nie ins Depot kam (Assistent, Zusammenstellung, Suchtreffer), blieb im Speicher. */
+test('[Speicher] der Reset leert Kontext, Selbstbedienung und die ausstehende Ansage', () => {
+  const zeilen = ohneKommentare(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'));
+  const a = zeilen.findIndex((z) => z.startsWith('function _depotSpeicherZuruecksetzen('));
+  const reset = zeilen.slice(a, zeilen.indexOf('}', a)).join('\n');
+  for (const w of ['kontextZustandZuruecksetzen()', '_subSelbstZuruecksetzen()', 'clearTimeout(_autosaveAnsageTimer)', '_autosaveAnsageFelder = []']) assert.ok(reset.includes(w), w);
+  const k = zeilen.findIndex((z) => z.startsWith('const KONTEXT_ZUSTAND'));
+  const liste = zeilen.slice(k, zeilen.indexOf('];', k)).join('\n');
+  for (const w of ['_suchtrefferText', '_suchtrefferListe', 'wizardZeilenEingabe']) assert.ok(liste.includes("['" + w + "'"), w);
+});
+
+test('[Vorschau] der Eingangsschirm hält die Stimme an und verwirft die Vorschau nicht', () => {
+  const { V } = ladeKern();
+  V.flowVorschauBetreten();
+  assert.equal(V.imVorschau(), true, 'Aufbau');
+  let angehalten = 0;
+  V._setVorleseEngine({ cancel: () => { angehalten++; }, getVoices: () => [], speak: () => {} });
+  V.renderWelcome();
+  assert.ok(angehalten > 0, 'die Stimme läuft weiter');
+  assert.equal(V.imVorschau(), true, 'die Vorschau ist verworfen');
+});
+
+/* Befund VORLESEN-NACH-SPERRE (20.12.2026): Die Stimme las nach der Sperre Angaben weiter vor. */
+test('[Stimme] Hintergrund-Sperre und Schließen halten das Vorlesen an', async () => {
+  for (const weg of ['_hintergrundWipeVielleicht', 'flowTrotzdemSchliessen']) {
+    const { V } = await gespeichertesDepot();
+    let angehalten = 0;
+    V._setVorleseEngine({ cancel: () => { angehalten++; }, getVoices: () => [], speak: () => {} });
+    V[weg]();
+    assert.ok(angehalten > 0, weg + ': die Stimme läuft weiter');
+  }
+});

@@ -57,16 +57,18 @@ test('[Belegstrecke] der Anker für --weg steht heute genau einmal im Kern', () 
   assert.equal(kern.split(WEG_ANKER).length - 1, 1, WEG_ANKER);
 });
 
-test('[Belegstrecke] wegEinsetzen: direkt lässt das Produkt, manifest setzt weg an genau einer Stelle', () => {
+test('[Belegstrecke] wegEinsetzen: direkt nimmt das PDF heraus (eine Datei, U), manifest setzt weg; je an genau einer Stelle', () => {
   const ziel = fs.mkdtempSync(path.join(os.tmpdir(), 'belegstrecke-weg-'));
   try {
     const produkt = path.join(ziel, 'produkt.html');
     fs.writeFileSync(produkt, 'a\n' + WEG_ANKER + '\nb\n');
-    assert.equal(wegEinsetzen(produkt, 'direkt', ziel), produkt);
+    const direkt = wegEinsetzen(produkt, 'direkt', ziel);
+    assert.notEqual(direkt, produkt);
+    assert.ok(fs.readFileSync(direkt, 'utf8').includes('shlProviderPayload(id, { label: e.beschriftung, pdf: null, weg: "direkt" })'));
     const kopie = wegEinsetzen(produkt, 'manifest', ziel);
     assert.notEqual(kopie, produkt);
     const text = fs.readFileSync(kopie, 'utf8');
-    assert.ok(text.includes('shlProviderPayload(id, { label: e.beschriftung, weg: "manifest" })'), text);
+    assert.ok(text.includes('shlProviderPayload(id, { label: e.beschriftung, pdf, weg: "manifest" })'), text);
     assert.equal(fs.readFileSync(produkt, 'utf8'), 'a\n' + WEG_ANKER + '\nb\n', 'das Original bleibt unberührt');
   } finally {
     fs.rmSync(ziel, { recursive: true, force: true });

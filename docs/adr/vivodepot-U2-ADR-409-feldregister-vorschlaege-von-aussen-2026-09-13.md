@@ -13,6 +13,7 @@ U2-ADR-348 (`bereichsErsatz` tauscht statt ergänzt), U2-ADR-404 ff. (Konfektion
 **Redaktioneller Nachtrag (26.09.2026):** Wortwahl angeglichen — wo diese ADR „inaktiviert“/„Inaktivierung“ sagte, steht jetzt „deaktiviert“/„Deaktivierung“, wie im Register (ein nicht öffentliches Werkzeug) und in dessen Seite. Die Entscheidung ist unverändert; Bezeichner im Code (`inaktiviert` als Parameter, `INAKTIVIERT`) bleiben.
 **Nachtrag (06.10.2026):** Lizenz (CC0 1.0 für das Eigene), eine feste Adresse je Kennung (`https://register.vivodepot.de/feld/<kennung>`, Seite und JSON-LD), das Verzeichnis der Fassungen und das npm-Paket `@vivodepot/feldregister` regelt U2-ADR-490. Diese ADR bleibt unverändert.
 **Nachtrag (08.11.2026):** Die Kennung eines Vorlage-Felds hängt nicht mehr am Label. Neuer optionaler Schlüssel `feldKennung` am Feld einer Vorlage; Regel und Gründe in Punkt 1b.
+**Nachtrag (18.12.2026):** Die Seiten zeigen je Sprache eine Fassung mit Sprachschalter; die Maschinendateien tragen weiter alle Beschriftungen. Abschnitt am Ende.
 
 **Anker — veröffentlicht, nicht rekonstruiert:** `https://register.vivodepot.de` steht seit
 Längerem als Platzhalter online (HTTP 200, `noindex`, deutsch und englisch) und sagt selbst, wozu
@@ -668,3 +669,24 @@ begonnen worden.
 **1 · Tor (Punkt 1).** Der Satz „Die Prüfung bleibt ein geschlossenes Tor: ein Modul erfindet kein Feld (`grund: 'feld-unbekannt'`)“ gilt in dieser Form nicht mehr. Nach der späteren Vorgabe vom 16.09.2026 (Register-Katalog-Plan §6 Schritt 8, Nachtrag 16.09.2026) werden unbekannte Kennungen angeglichen: sie werden abgestreift und gemeldet, und kein Bündel wird deswegen abgewiesen. Eigene Angaben der Person werden nicht abgewiesen; ihre Herkunft bleibt erkennbar. Fundstelle im Kanon: `tests/feldkennung-katalog-vorlagefeld.test.js`, Kopf.
 
 **2 · Holen aus dem Register (Punkt 9, Weg B).** Entschieden: Der Generator soll den Feldkatalog aus dem veröffentlichten Register holen, nicht als eingebettete Region lesen. **Nicht gebaut.** Heute liest der Generator den Katalog eingebettet. Die Umsetzung folgt nach dem Umbau mit eigenem Auftrag (Stand 15.11.2026).
+
+---
+
+## Nachtrag 18.12.2026 — Sprachschalter auf den Seiten
+
+**Anlass (18.12.2026):** „dazu muss es eine Umschaltmöglichkeit zwischen Deutsch und Englisch geben.“
+
+**Was Punkt 12 meinte.** Der Satz „der Erzeuger gibt die Beschriftungen je Sprache aus; die Seite zeigt beide“ stand gegen den
+Zustand davor, in dem nur die deutsche Beschriftung veröffentlicht war (Punkt 12, „Gemessen am 13.09.2026“). Gemeint war: beide
+Sprachen werden veröffentlicht, nicht nur Deutsch. Der Sprachschalter hält das ein.
+
+**Wie es gebaut ist.**
+- Beide Sprachen bleiben erreichbar. Deutsch steht an den festen Adressen (U2-ADR-490). Jede weitere Sprache bildet denselben Seitenbaum unter ihrem
+  Pfad (`en/`). Jede Seite trägt einen Schalter auf dieselbe Seite in der anderen Sprache und `hreflang`-Verweise.
+  Umgeschaltet wird ohne Skript.
+- Die Maschinendateien (`feldregister.json`, JSON-LD, SSSOM, PDF) liegen einmal in der Wurzel und tragen weiter
+  `label: {de, en}`. Die Kennung und ihre Adresse `feld/<kennung>` ändern sich nicht.
+- Die Sprachen stehen als Modul in `tools/feldregister-texte.json` (Abschnitt `sprachen`). Eine weitere Sprache ist eine
+  weitere Zeile dort und eine weitere Textspalte; der Erzeuger ändert sich dafür nicht.
+
+Probe: die Proben mit der Marke [Sprachschalter].

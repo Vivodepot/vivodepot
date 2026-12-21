@@ -196,7 +196,8 @@ test('[Landmarks] kein landmark-loser Seiteninhalt in den zehn Bereichen — ohn
 test('[Landmarks·Positivkontrolle] ohne role="dialog" wird der Dialog wieder gemeldet',
   { timeout: 180000 }, async () => {
     // Genau der Zustand, der bis zum 27.07.2026 im Baum stand.
-    const ohne = HTML.replace('id="modal-inhalt" role="dialog" aria-labelledby="modal-titel"', 'id="modal-inhalt"');
+    // Seit 13.12.2026 trägt der Dialog auch aria-modal="true" (BITV 2.4.3/2.4.11); der Eingriff nimmt beides, wie vor dem 27.07.2026.
+    const ohne = HTML.replace('id="modal-inhalt" role="dialog" aria-modal="true" aria-labelledby="modal-titel"', 'id="modal-inhalt"');
     assert.notEqual(ohne, HTML, 'die Positivkontrolle greift ins Leere — der Eingriff passt nicht mehr auf das Markup');
     const { funde } = await messen(ohne);
     assert.ok(funde.length > 0, 'der entfernte Dialog-Griff MUSS auffallen — sonst misst diese Pruefung nichts');

@@ -413,7 +413,7 @@
       }
     },
     "kennungsformen": {
-      "description": "Nachtrag 02.12.2026: die Form einer amtlichen Kennung dieses Rechtsraums (Kennung `^[a-z][a-z0-9-]{0,63}$`). Ein Format-Modul erkennt daran die passenden Zeilen einer Liste (`zeilen.kennungsform`), ohne einen Freitext zu vergleichen. `muster` gilt nach dem Entfernen der Zeichen aus `entfernen`; `pruefziffer` nennt ein Verfahren des Kerns.",
+      "description": "Nachtrag 02.12.2026: die Form einer amtlichen Kennung dieses Rechtsraums (Kennung `^[a-z][a-z0-9-]{0,63}$`). Ein Format-Modul erkennt daran die passenden Zeilen einer Liste (`zeilen.kennungsform`), ohne einen Freitext zu vergleichen. `muster` gilt nach dem Entfernen der Zeichen aus `entfernen`; `pruefziffer` beschreibt das Prüfziffer-Verfahren (Nachtrag 18.12.2026): `gewichtet` (Stellen vor der Prüfziffer von links mit `gewichte` zyklisch multipliziert, je Produkt der Wert oder die Quersumme, Summe modulo `modulus`, Prüfziffer = Rest oder `modulus` minus Rest), `iso7064-hybrid` (ISO/IEC 7064 MOD (M+1),M mit M = `modulus`) oder `iso7064-rein` (ISO/IEC 7064 reines System: der ganze Wert zur Basis `radix` modulo `modulus` ergibt 1); `buchstaben` bildet A–Z ab (`zweistellig` A = 01, `ab-10` A = 10). Der Kern rechnet nur mit diesen Bausteinen. `melden` nennt die Felder (`<bereich>.<feld>` oder `<bereich>.<liste>.<unterfeld>`), an denen eine falsche Prüfziffer beim Eintragen gemeldet wird (prüfen, sagen, nicht sperren), mit der Art (`art`) und wahlweise einer eigenen Form für die Meldung (`muster`, nach dem Entfernen von Leerraum und in Großbuchstaben); `melden` verlangt `pruefziffer`.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9-]{0,63}$"
@@ -435,10 +435,131 @@
             "maxLength": 8
           },
           "pruefziffer": {
-            "enum": [
-              "iso7064-mod11-10",
-              "vkvv-versicherungsnummer"
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "verfahren",
+                  "gewichte",
+                  "modulus"
+                ],
+                "properties": {
+                  "verfahren": {
+                    "const": "gewichtet"
+                  },
+                  "buchstaben": {
+                    "enum": [
+                      "zweistellig",
+                      "ab-10"
+                    ]
+                  },
+                  "gewichte": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 64,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99
+                    }
+                  },
+                  "produkt": {
+                    "enum": [
+                      "wert",
+                      "quersumme"
+                    ]
+                  },
+                  "modulus": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 97
+                  },
+                  "ergebnis": {
+                    "enum": [
+                      "rest",
+                      "modulus-minus-rest"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "verfahren",
+                  "modulus"
+                ],
+                "properties": {
+                  "verfahren": {
+                    "const": "iso7064-hybrid"
+                  },
+                  "modulus": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 36
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "verfahren",
+                  "modulus",
+                  "radix"
+                ],
+                "properties": {
+                  "verfahren": {
+                    "const": "iso7064-rein"
+                  },
+                  "modulus": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 9999
+                  },
+                  "radix": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 36
+                  },
+                  "buchstaben": {
+                    "enum": [
+                      "zweistellig",
+                      "ab-10"
+                    ]
+                  }
+                }
+              }
             ]
+          },
+          "melden": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "felder",
+              "art"
+            ],
+            "properties": {
+              "felder": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}(\\.[A-Za-z][A-Za-z0-9_]{0,63}){1,2}$"
+                }
+              },
+              "art": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,31}$"
+              },
+              "muster": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
           },
           "rechtsgrundlage": {
             "type": "string"
@@ -501,7 +622,7 @@
             "properties": {
               "dauer": {
                 "type": "string",
-                "pattern": "^P([1-9][0-9]?)(D|W|M|WERKTAGE)$"
+                "pattern": "^P([1-9][0-9]?)(D|W|M|Y|WERKTAGE)$"
               },
               "abFeld": {
                 "type": "string",

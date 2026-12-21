@@ -382,7 +382,7 @@
         "administration.socialMedia",
         "administration.computerDevices",
         "administration.smartphone",
-        "administration.cryptoWalletsOverview",
+        "finance.cryptoWalletsOverview",
         "administration.seedPhraseStorageLocation",
         "administration.hardwareWallet",
         "administration.olderInheritedCryptoAccess"

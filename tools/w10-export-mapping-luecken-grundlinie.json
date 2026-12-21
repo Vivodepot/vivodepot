@@ -38,7 +38,7 @@
   "format": "xoev-fim-verwaltung",
   "sektorId": "administration",
   "mappingName": "XOEV_VERWALTUNG_MAPPING",
-  "gesamt": 24,
+  "gesamt": 23,
   "gedeckt": 5,
   "ungedeckt": [
    "changingUtilityProviders",
@@ -56,7 +56,6 @@
    "bankSafeDepositBoxBankBranch",
    "keyStorageLocation",
    "alarmSystemCodeStorageLocation",
-   "cryptoWalletsOverview",
    "seedPhraseStorageLocation",
    "hardwareWallet",
    "olderInheritedCryptoAccess"
@@ -92,8 +91,8 @@
   "format": "sd-jwt-vc-finanzen",
   "sektorId": "finance",
   "mappingName": "VC_FINANZEN_MAPPING",
-  "gesamt": 17,
-  "gedeckt": 7,
+  "gesamt": 23,
+  "gedeckt": 12,
   "ungedeckt": [
    "taxAdvisor",
    "taxAdvisorContact",
@@ -104,6 +103,7 @@
    "ongoingLoansDebts",
    "valuablesStorageLocations",
    "digitalBalances",
+   "cryptoWalletsOverview",
    "outstandingClaimsGuarantees"
   ]
  },

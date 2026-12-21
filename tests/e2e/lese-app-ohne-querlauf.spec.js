@@ -14,9 +14,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { test, expect } = require('@playwright/test');
 const { ladeKern } = require('../load-kern.js');
+const { leseAppHtml } = require('../produkt-html-erzeugen.js');
 const { ANSICHTEN, querlaufMessen } = require('./support/lese-app-ansichten.js');
 
-const LESE_URL = 'file://' + (process.env.VD_LESE_DATEI || path.join(__dirname, '..', '..', 'vivodepot-lesen.html'));
+const LESE_URL = 'file://' + (process.env.VD_LESE_DATEI || leseAppHtml('privat-de'));
 const PW = 'lese-querlauf-2026-passwort';
 const WEGWERF = [];   // je Lauf angelegte Verzeichnisse der Depot-Dateien; afterAll räumt sie
 test.afterAll(() => { for (const d of WEGWERF) fs.rmSync(d, { recursive: true, force: true }); });
@@ -38,9 +39,11 @@ async function depotDatei(art) {
   const pfad = path.join(dir, art + '.vivodepot');
   if (art === 'ausschnitt') {
     await V.empfaengerkreisSetzen({ name: 'Notfall', bausteine: ['notfall'] });
-    const { umschlag } = await V.empfaengerDateiErzeugen(V.empfaengerkreiseListe()[0], PW);
-    fs.writeFileSync(pfad, V.dateiMitMagic(JSON.stringify(umschlag)), 'utf8');
-    return pfad;
+    // L9 (18.12.2026): die Empfänger-Datei ist eine JWE (RFC 7516), Endung .jwe.
+    const { jwe } = await V.empfaengerDateiErzeugen(V.empfaengerkreiseListe()[0], PW);
+    const jwePfad = pfad.replace(/\.vivodepot$/, '.jwe');
+    fs.writeFileSync(jwePfad, jwe, 'utf8');
+    return jwePfad;
   }
   await V.depotHerunterladen();
   fs.writeFileSync(pfad, geschrieben[geschrieben.length - 1], 'utf8');

@@ -13,7 +13,10 @@ const path = require('node:path');
 const stilVon = require('../tools/erscheinungsbild-modul.js').stilVon || ((m) => m.stil);
 
 const ORDNER = path.join(__dirname, '..', 'tools', 'erscheinung');
-const MODULE = fs.readdirSync(ORDNER).filter((d) => /^erscheinungsbild-.+-modul\.json$/.test(d));
+/* Module der Haupt-App, erkannt an der Signatur modulTyp „erscheinungsbild“; Module anderer Anwendungen (erscheinungsbild-lese-app,
+   erscheinungsbild-studio) haben keine .topbar des Kerns. */
+const MODULE = fs.readdirSync(ORDNER).filter((d) => d.endsWith('-modul.json'))
+  .filter((d) => JSON.parse(fs.readFileSync(path.join(ORDNER, d), 'utf8')).modulTyp === 'erscheinungsbild');
 const EBENE = 95;
 
 /* Regeln, deren Selektorliste die Kopfleiste selbst trifft (nicht ein Kind): Selektor endet auf .topbar */

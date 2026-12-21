@@ -41,7 +41,9 @@ test('[ADR-384·Positivkontrolle] AB_WERK_BRANDING besteht brandingModulPruefen 
   assert.equal(geprueft.branding.name, 'Vivodepot');
   assert.equal(geprueft.branding.domain, 'vivodepot.de');
   assert.equal(geprueft.branding.farbePrimaer, '#4F6539');
-  assert.equal(geprueft.branding.farbeSekundaer, '#8a6d3a');
+  // Keine Sekundärfarbe in der Saat (19.12.2026, Gold nur im Logo): sie kommt aus dem Marken-Modul des Rezepts.
+  assert.equal(geprueft.branding.farbeSekundaer, null);
+  assert.equal(Object.prototype.hasOwnProperty.call(V.AB_WERK_BRANDING, 'farbeSekundaer'), false);
   assert.equal(geprueft.branding.schriftart, 'Inter');
 });
 

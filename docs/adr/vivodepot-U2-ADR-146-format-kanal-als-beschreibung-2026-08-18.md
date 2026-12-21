@@ -254,13 +254,17 @@ Beta-Fassung (nur Import). Er wird wie der Bestandsschutz-Leser für alte Depots
 Bündel-Form und der Profile wird ein Format-Modul, nach dem Umzug der Kennungs-Zuordnung (KENNUNG-MAPPING); bis dahin gilt der
 Abschnitt „Die Grenzen“ für ihn weiter.
 
+## Nachtrag 19.12.2026: Die zwei offenen Klauseln hängen am fertigen Bau, ohne Datum
+
+Entscheid der Projektleitung 19.12.2026: Die beiden offenen Klauseln tragen kein Datum mehr. Sie sind an den fertigen Bau
+gebunden, wie ihre `bedingung` ihn nennt, und bleiben offen. Bisherige Frist beider Klauseln: 22.12.2026.
+
 ```yaml
 konformitaet:
   - aussage: >-
       CAMT.053 wird über ein Ab-Werk-Format-Modul gelesen; ohne Modul wird CAMT nicht angeboten; parseCamt053 gibt es nicht mehr.
     zustand: offen
     herkunft: U2-ADR-146, Nachtrag 03.12.2026
-    frist: 2026-12-22
     bedingung: >-
       Ab-Werk-Platz für Format-Module und CAMT.053 als erstes Modul gebaut; Probe mit Rot-Beweis (ein Kern mit eigenem
       CAMT-Leser bewegt sich nicht mit dem Modul).
@@ -269,7 +273,6 @@ konformitaet:
       bekommt es keinen Kanal; ein Präfix für einen Vivodepot-Namensraum oder ein schon vergebenes Präfix wird abgewiesen und gemeldet.
     zustand: offen
     herkunft: U2-ADR-146, Nachtrag 03.12.2026
-    frist: 2026-12-22
     bedingung: >-
       `praefixe` im Schreiber gebaut (Schritt XPersonenstand schreiben); Probe mit Rot-Beweis je Abweisungsgrund der Formregel.
 ```

@@ -73,7 +73,7 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
     // Die Anlass-Auswahl ist seit Zielbild 04 die Seite „Was möchten Sie erledigen?“ im App-Rahmen (renderErledigen), nicht mehr die
     // Überlagerung oeffneAnlassAuswahl. Geöffnet wie von einer Person: über den Eintrag der Seitenleiste. Der Sichtname bleibt (Sollliste).
     // Der Schließen-Schutz (#modal-rueck) vom Rückweg zur Startseite fängt sonst den Klick ab (wie in klickVersuch unten).
-    await page.evaluate(() => { const mi = document.getElementById('modal-inhalt'); if (mi) mi.innerHTML = ''; const mr = document.getElementById('modal-rueck'); if (mr) { mr.className = ''; mr.removeAttribute('style'); } });
+    await page.evaluate(() => { const mi = document.getElementById('modal-inhalt'); if (mi) mi.innerHTML = ''; const mr = document.getElementById('modal-rueck'); if (mr) { mr.className = ''; mr.removeAttribute('style'); } document.querySelectorAll('#overlay[inert], #app > [inert]:not([aria-hidden="true"])').forEach((e) => e.removeAttribute('inert')); });
     await page.locator('[data-anlass-auswahl]').first().click({ timeout: 5000 }); await scan(page, 'anlass-auswahl', alle);
     const sits = await page.evaluate(() => window.__vdOeffentlich.SITUATIONEN.map(s => s.id));
     for (const id of sits) { await page.evaluate(i => window.__vdOeffentlich.oeffneSituation(i), id); await scan(page, 'situation:' + id, alle); }
@@ -84,7 +84,7 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
     async function reset() {
       await page.evaluate(() => {
         try { const mi = document.getElementById('modal-inhalt'); if (mi) mi.innerHTML = ''; } catch (_) {}
-        try { const mr = document.getElementById('modal-rueck'); if (mr) { mr.className = ''; mr.removeAttribute('style'); } } catch (_) {}
+        try { const mr = document.getElementById('modal-rueck'); if (mr) { mr.className = ''; mr.removeAttribute('style'); } document.querySelectorAll('#overlay[inert], #app > [inert]:not([aria-hidden="true"])').forEach((e) => e.removeAttribute('inert')); } catch (_) {}
         try { if (typeof window.__vdOeffentlich.geheZuZuhause === 'function') window.__vdOeffentlich.geheZuZuhause(); } catch (_) {}
       });
     }
@@ -140,7 +140,7 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
         // „Vor dem Schließen“; sein Hintergrund #modal-rueck fängt jeden Klick ab. Zu, wie reset() ein Modal schließt.
         await page.evaluate(() => {
           const mi = document.getElementById('modal-inhalt'); if (mi) mi.innerHTML = '';
-          const mr = document.getElementById('modal-rueck'); if (mr) { mr.className = ''; mr.removeAttribute('style'); }
+          const mr = document.getElementById('modal-rueck'); if (mr) { mr.className = ''; mr.removeAttribute('style'); } document.querySelectorAll('#overlay[inert], #app > [inert]:not([aria-hidden="true"])').forEach((e) => e.removeAttribute('inert'));
         });
         if (breite) await page.setViewportSize({ width: breite, height: 844 });
         for (const sel of schritte) {

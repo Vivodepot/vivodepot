@@ -164,19 +164,80 @@ function lastGrenzeVoll(env = process.env) {
   if (Number.isFinite(n) && n > 0) return n;
   return env.VD_LAST_GRENZE ? lastGrenze(env) : 24;
 }
-function lastAbwarten({ env = process.env, grenze = lastGrenze(env), last = () => os.loadavg()[0], wartenS = 0, pauseS = 15,
+/* ECHTE LAST STATT LOAD-AVERAGE (19.12.2026, Ablaufregel vor Werkzeug). Auf macOS zählt der Load-Average auch wartende Threads
+   (I/O, Schlaf in Kernel-Aufrufen) mit; gemessen am 19.12.2026 lag er bei 40 auf 15 Kernen, während der Rechner kalt und leise war,
+   und hielt Läufe auf. Die Last aller Grenzen hier ist darum die echte CPU-Belegung: belegte Kerne aus zwei Stichproben von
+   os.cpus() (Rechenzeit außer idle durch gesamte Zeit, mal Kernzahl). Sie steigt nie über die Kernzahl, die Grenzen (12, 20, 24)
+   greifen also nur, wenn die Kerne tatsächlich voll rechnen; begrenzt wird sonst allein über die Zahl der Plätze.
+   `cpus` und `warteMs` nur für Proben. Probe: [Last·Echt] in tests/suite-platz-last-echt.test.js. */
+function echteLast({ cpus = () => os.cpus(), warteMs = 250 } = {}) {
+  const summe = (liste) => liste.reduce((a, c) => {
+    const t = c.times; const gesamt = t.user + t.nice + t.sys + t.idle + t.irq;
+    return { gesamt: a.gesamt + gesamt, idle: a.idle + t.idle };
+  }, { gesamt: 0, idle: 0 });
+  const vorher = cpus();
+  if (warteMs > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, warteMs);
+  const nachher = cpus();
+  const a = summe(vorher); const b = summe(nachher);
+  const gesamt = b.gesamt - a.gesamt;
+  if (!(gesamt > 0) || !nachher.length) return 0;
+  return Math.max(0, Math.min(nachher.length, (1 - (b.idle - a.idle) / gesamt) * nachher.length));
+}
+/* SPEICHERGRENZE (19.12.2026). Die Abstürze am 18.12.2026 waren Speicher-Abstürze (JetsamEvent 16:18 und 18:35 in
+   /Library/Logs/DiagnosticReports), nicht CPU: Load-Average und belegte Kerne messen das nicht. Ein Lauf wartet darum, solange
+   (a) `memory_pressure` weniger als SPEICHER_FREI_MIN Prozent frei meldet, (b) der Swap seit der ersten Messung nach dem letzten
+   Systemstart um mehr als SWAP_ZUWACHS_MAX_MB gewachsen ist (Basis je Start in der Datei SWAP_BASIS_DATEI der Schlange; der Swap
+   eines lange laufenden Rechners allein ist kein Grund) oder (c) `pmset -g therm` eine Temperatur- oder Leistungswarnung meldet.
+   Lässt sich ein Wert nicht lesen (anderes System), zählt er nicht. `messen` nur für Proben. Probe: [Speicher] in
+   tests/suite-platz-last-echt.test.js. */
+const SPEICHER_FREI_MIN = 25;
+const SWAP_ZUWACHS_MAX_MB = 2048;
+const SWAP_BASIS_DATEI = 'swap-basis.json';
+function _befehl(cmd, args) {
+  try { return require('node:child_process').execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 10000 }); } catch (_) { return ''; }
+}
+function speicherMessen() {
+  const mp = /free percentage:\s*(\d+)%/.exec(_befehl('memory_pressure', []));
+  const sw = /used = ([0-9.]+)M/.exec(_befehl('sysctl', ['-n', 'vm.swapusage']));
+  const bt = /sec = (\d+)/.exec(_befehl('sysctl', ['-n', 'kern.boottime']));
+  const th = _befehl('pmset', ['-g', 'therm']);
+  const warnung = th.split('\n').some((z) => /warning level|CPU_Speed_Limit|CPU_Scheduler_Limit/i.test(z) && !/No (thermal|performance) warning level has been recorded/i.test(z)
+    && !/=\s*100\b/.test(z));
+  return { freiProzent: mp ? Number(mp[1]) : null, swapMB: sw ? Number(sw[1]) : null, start: bt ? bt[1] : null, warnung };
+}
+/** Warum gerade nicht gestartet werden darf (Speicher, Swap, Temperatur), oder null. */
+function speicherGrund({ dir = null, messen = speicherMessen } = {}) {
+  const m = messen() || {};
+  if (typeof m.freiProzent === 'number' && m.freiProzent < SPEICHER_FREI_MIN) return `Speicher nur ${m.freiProzent} % frei (< ${SPEICHER_FREI_MIN} %)`;
+  if (m.warnung) return 'Temperatur- oder Leistungswarnung (pmset -g therm)';
+  if (typeof m.swapMB === 'number' && dir) {
+    const datei = path.join(dir, SWAP_BASIS_DATEI);
+    let basis = null;
+    try { basis = JSON.parse(fs.readFileSync(datei, 'utf8')); } catch (_) { /* noch keine Basis */ }
+    if (!basis || basis.start !== m.start || typeof basis.swapMB !== 'number') {
+      try { fs.mkdirSync(dir, { recursive: true }); atomarErsetzen(datei, JSON.stringify({ start: m.start, swapMB: m.swapMB })); } catch (_) { /* ohne Basis kein Swap-Grund */ }
+      return null;
+    }
+    if (m.swapMB - basis.swapMB > SWAP_ZUWACHS_MAX_MB) return `Swap seit dem Start um ${Math.round(m.swapMB - basis.swapMB)} MB gewachsen (> ${SWAP_ZUWACHS_MAX_MB} MB)`;
+  }
+  return null;
+}
+function lastAbwarten({ env = process.env, grenze = lastGrenze(env), last = () => echteLast(), speicher = speicherMessen, wartenS = 0, pauseS = 15,
   melden = () => {}, pruefen = !env.VD_SUITE_PLATZ_DIR && !env[UMGEBUNG_GEHALTEN] && !testlaeuferMerkmale(env).length } = {}) {
   if (!pruefen) return { frei: true, geprueft: false, grenze };
+  const sDir = (() => { try { return verzeichnis(env); } catch (_) { return null; } })();
   let l = last();
-  if (l < grenze) return { frei: true, geprueft: true, last: l, grenze };
-  melden({ last: l, grenze });
+  let sg = speicherGrund({ dir: sDir, messen: speicher });
+  if (l < grenze && !sg) return { frei: true, geprueft: true, last: l, grenze };
+  melden({ last: l, grenze, speicher: sg });
   const ende = Date.now() + wartenS * 1000;
   while (Date.now() < ende) {
     if (pauseS > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, pauseS * 1000);
     l = last();
-    if (l < grenze) return { frei: true, geprueft: true, last: l, grenze };
+    sg = speicherGrund({ dir: sDir, messen: speicher });
+    if (l < grenze && !sg) return { frei: true, geprueft: true, last: l, grenze };
   }
-  return { frei: false, geprueft: true, last: l, grenze };
+  return { frei: false, geprueft: true, last: l, grenze, ...(sg ? { speicher: sg } : {}) };
 }
 
 /* PLATZART AIR (s. Kopf). */
@@ -864,7 +925,7 @@ function kleinDynamisch(env = process.env) {
 }
 function kleinPlaetzeHoechstens(env = process.env, dir = null) { return Math.max(anzahlKlein(env, dir), kleinDynamisch(env)); }
 /** Wie viele Klein-Plätze jetzt genommen werden dürfen: die dynamische Zahl ohne vollen Halter und unter der Last, sonst die feste. */
-function kleinPlaetzeWirksam({ env = process.env, dir = null, last = () => os.loadavg()[0], vollHalter = null } = {}) {
+function kleinPlaetzeWirksam({ env = process.env, dir = null, last = () => echteLast(), vollHalter = null } = {}) {
   const fest = anzahlKlein(env, dir);
   const d = dir || verzeichnis(env);
   const voll = vollHalter || halter({ dir: d, n: anzahl(env, d) });
@@ -982,13 +1043,15 @@ const ZUSCHLAG_FRIST_MS = 90 * 1000;
 const KOPF_NAME = 'landung-vorbereiten';
 const KOPF_SCHRITT_BROWSER = 'browser';
 const KOPF_LAST_SCHRANKE = 15;   // = LAST_SCHRANKE des Browser-Schritts (scripts/pruefe-e2e-bereich.js); Gleichheit prüft die Probe
-function kleinStartFrei({ env = process.env, dir = null, n = null, nk = null, grenze = lastGrenzeKlein(env), last = () => os.loadavg()[0],
+function kleinStartFrei({ env = process.env, dir = null, n = null, nk = null, grenze = lastGrenzeKlein(env), last = () => echteLast(), speicher = speicherMessen,
   jetzt = Date.now(), pruefen = !env.VD_SUITE_PLATZ_DIR && !env[UMGEBUNG_GEHALTEN] && !testlaeuferMerkmale(env).length } = {}) {
   if (!pruefen) return { frei: true, geprueft: false, grenze };
   const d = dir || verzeichnis();
   const nv = n || anzahl(env, d);
   const voll = halter({ dir: d, n: nv });
   if (voll.length >= nv) return { frei: false, geprueft: true, voll: true, halter: voll, grenze };
+  const sg = speicherGrund({ dir: d, messen: speicher });
+  if (sg) return { frei: false, geprueft: true, voll: false, speicher: sg, grenze };
   const jung = (h) => jetzt - Date.parse(h.gestartetAm || 0) < ZUSCHLAG_FRIST_MS;
   const klein = halter({ dir: kleinVerzeichnis(d), n: nk || kleinPlaetzeHoechstens(env, d) });
   const zuschlag = voll.filter(jung).length * ZUSCHLAG_VOLL + klein.filter(jung).length * ZUSCHLAG_KLEIN;
@@ -1011,6 +1074,7 @@ function kleinStartFrei({ env = process.env, dir = null, n = null, nk = null, gr
 function kleinWarteGrund(s = {}) {
   if (s.voll) return `alle vollen Plätze belegt (${(s.halter || []).map((h) => h.name + ' PID ' + h.pid).join(', ')})`;
   if (s.kopfBrowser) return 'Zugkopf im Browser-Schritt';
+  if (s.speicher) return s.speicher;
   if (typeof s.last === 'number') return `Last ${s.last.toFixed(1)}` + (s.zuschlag ? ` + ${s.zuschlag} für eben gestartete Läufe` : '') + ` ≥ ${s.grenze}`;
   return 'Klein-Start nicht frei';
 }
@@ -1376,7 +1440,7 @@ module.exports = {
   airVerzeichnis, anzahlAir, airPlatzHolen, airPlatzHolenMitWarten, airPlatzFreigeben, gleicheSitzung,
   UNLESBAR_FRIST_MS, UMGEBUNG_KLEIN, kleinVerzeichnis, anzahlKlein, KLEIN_PLAETZE_DYNAMISCH, KLEIN_DYNAMISCH_LAST, kleinPlaetzeHoechstens, kleinPlaetzeWirksam, kleinTotRaeumen, kleinGruppeEintragen, gruppeLebt, gruppeBeenden, kleinPlatzHolen, kleinPlatzHolenMitWarten, kleinPlatzFreigeben,
   haengendRaeumen, ueberzeitProtokollieren, ueberzeitZeilen, psMitZeit, cpuKarte, HAENGEND_PROTOKOLL, HAENGT_S_VORGABE, HAENGT_CPU_S_VORGABE, haengtS, haengtCpuS,
-  kleinStartFrei, kleinWarteGrund, lastGrenzeVoll, lastGrenzeKlein, ZUSCHLAG_VOLL, ZUSCHLAG_KLEIN, ZUSCHLAG_FRIST_MS,
+  echteLast, speicherMessen, speicherGrund, SPEICHER_FREI_MIN, SWAP_ZUWACHS_MAX_MB, kleinStartFrei, kleinWarteGrund, lastGrenzeVoll, lastGrenzeKlein, ZUSCHLAG_VOLL, ZUSCHLAG_KLEIN, ZUSCHLAG_FRIST_MS,
   platzSchrittSetzen, KOPF_NAME, KOPF_SCHRITT_BROWSER, KOPF_LAST_SCHRANKE,
   istTestlauf, testlaeufeBewerten, testlaeufe,
   AUSLAGERBAR_NAMEN, PLAETZE_DATEI, plaetzeZentral, plaetzeSetzen, auslagerbar, wirklichAuslagerbar, pushtSelbst, airLeerlaufWarnung, airPlatteAusProtokoll, airPlatteSchreiben, airPlatteLesen, airPlatteZeile, AIR_PLATTE_DATEI,

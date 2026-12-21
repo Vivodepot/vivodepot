@@ -258,31 +258,6 @@
       "pruefer": "tests/blackbox-export.test.js"
     },
     {
-      "id": "vivodepot-empfaenger-datei",
-      "name": "Vivodepot-Empfänger-Datei (Ausschnitt für einen Empfängerkreis)",
-      "version": "eigenes Format (verschlüsselter Umschlag)",
-      "herausgeber": "Vivodepot",
-      "quelle": {
-        "url": "https://vivodepot.de/",
-        "abgerufen": "2026-10-16"
-      },
-      "lizenz": {
-        "status": "geprueft",
-        "text": "Eigenes Format von Vivodepot (EUPL-1.2 wie das Repo)."
-      },
-      "richtung": [
-        "schreiben"
-      ],
-      "bereich": "querschnitt",
-      "status": "kein-standard-vorhanden",
-      "artefakte": [],
-      "exportwege": [],
-      "importwege": [],
-      "bezuege": null,
-      "grund": "Der Ausschnitt für einen Empfängerkreis als Datei (empfaengerDateiHerausgeben über empfaengerDateiErzeugen). Probe: „[SUB-DEPOT-PERSONEN·Anfrage]“ erzeugt die Datei mit empfaengerDateiErzeugen und öffnet sie in einem zweiten Kern mit dem Passwort. Kein Eintrag in EXPORT_FORMATE, darum bleibt exportwege leer; der Prüfer ist eine eigene Probe, kein Fremdwerkzeug.",
-      "pruefer": "tests/sub-depot-personenverweise.test.js"
-    },
-    {
       "id": "vivodepot-empfaenger-qr",
       "name": "Vivodepot-Empfänger-QR (derselbe Ausschnitt mit Lese-URL)",
       "version": "eigenes Format (verschlüsselte Nutzlast im URL-Fragment)",

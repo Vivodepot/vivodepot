@@ -161,8 +161,16 @@ function pruefsatzPruefen({ jwsText, dateiBytes = null, ankerJwk, jetzt = new Da
     && uebergangAusgabestellen.includes(jwkThumbprint(cs.publicKeyJwk));
   if (cs.rolle !== REZEPT_ROLLE && !imUebergang) return { gueltig: false, grund: 'das Zertifikat trägt rolle „' + cs.rolle + '“, nicht „' + REZEPT_ROLLE + '“' };
 
-  if (dateiBytes !== null && sha256Hex(dateiBytes) !== n.produktPruefsumme) {
-    return { gueltig: false, grund: 'die Datei hat einen anderen SHA-256 als der Prüfsatz nennt (' + sha256Hex(dateiBytes).slice(0, 16) + '… statt ' + n.produktPruefsumme.slice(0, 16) + '…)' };
+  // Release-Manifest (19.12.2026, tools/lib/release-manifest.js): eine Produktdatei trägt das Manifest im Platz, der Prüfsatz nennt
+  // die Prüfsumme mit LEEREM Platz. Ein Platz in falscher Form ist keine Datei dieser Fassung.
+  if (dateiBytes !== null) {
+    let ohnePlatz;
+    try { ohnePlatz = require('./release-manifest-werkzeug.js').platzLeerenFallsDa(Buffer.from(dateiBytes)); } catch (e) {
+      return { gueltig: false, grund: 'der Manifest-Platz der Datei ist nicht lesbar (' + (e && e.message) + ')' };
+    }
+    if (sha256Hex(ohnePlatz) !== n.produktPruefsumme) {
+      return { gueltig: false, grund: 'die Datei hat einen anderen SHA-256 als der Prüfsatz nennt (' + sha256Hex(ohnePlatz).slice(0, 16) + '… statt ' + n.produktPruefsumme.slice(0, 16) + '…)' };
+    }
   }
   return { gueltig: true, nutzlast: n, stelle: { thumbprint: jwkThumbprint(cs.publicKeyJwk), bis: z.expirationDate || z.validUntil } };
 }

@@ -38,13 +38,30 @@ test('[Sub-Depot·C04a] kein zweites Muster: leer-platzhalter ist Designs vorhan
   assert.equal((CSS.match(/^\s*\.leer-platzhalter \{/gm) || []).length, 1);
 });
 
-test('[Sub-Depot·C04a] ein Zeichen, eine Farbe: das Schloss im Kartenkopf trägt die Farbe des Schlosses bei „Verschlossen“', () => {
-  const regel = CSS.match(/^\s*\.sd-schloss \{([^}]*)\}/m);
+/* Seit 19.12.2026 setzt der Kern an „Verschlossen“ keine Farbe mehr (Gold nur im Logo, Gestaltung aus dem Erscheinungsbild):
+   das Schloss dort trägt dieselbe Klasse wie das Schloss im Kartenkopf, also dieselbe Regel und dieselbe Farbe. */
+function pruefeEineFarbe(kern, css) {
+  const regel = css.match(/^\s*\.sd-schloss \{([^}]*)\}/m);
   assert.ok(regel, 'Regel .sd-schloss');
-  const farbe = (regel[1].match(/(?:^|;)\s*color:\s*([^;]+);/) || [])[1];
-  const verschlossen = (ansicht(KERN).match(/<p class="gesperrt" style="color:([^;"]+)/) || [])[1];
-  assert.ok(verschlossen, 'Zeile „Verschlossen“ mit Farbe');
-  assert.equal(farbe && farbe.trim(), verschlossen.trim());
+  assert.match(regel[1], /(?:^|;)\s*color:\s*[^;]+;/, 'die Regel .sd-schloss setzt die Farbe');
+  const zeile = (ansicht(kern).match(/<p class="gesperrt"[^\n]*STRINGS\.versiegelt \+ '<\/p>'/) || [])[0];
+  assert.ok(zeile, 'Zeile „Verschlossen“');
+  assert.match(zeile, /<span class="sd-schloss">' \+ svgIcon\(ICONS\.lock, 14\) \+ '<\/span>/, 'das Schloss an „Verschlossen“ trägt die Klasse sd-schloss');
+  assert.doesNotMatch(zeile, /color\s*:/, 'der Kern setzt an „Verschlossen“ keine eigene Farbe');
+}
+
+test('[Sub-Depot·C04a] ein Zeichen, eine Farbe: das Schloss im Kartenkopf trägt die Farbe des Schlosses bei „Verschlossen“', () => {
+  pruefeEineFarbe(KERN, CSS);
+});
+
+test('[Sub-Depot·C04a·Rot-Beweis] eine eigene Farbe im Kern oder ein Schloss ohne die gemeinsame Klasse fällt durch', () => {
+  const eigeneFarbe = KERN.replace('<p class="gesperrt" style="font-weight:var(--fw-semibold)">', '<p class="gesperrt" style="color:var(--ink2); font-weight:var(--fw-semibold)">');
+  assert.notEqual(eigeneFarbe, KERN);
+  assert.throws(() => pruefeEineFarbe(eigeneFarbe, CSS));
+  const ohneKlasse = KERN.replace(`<span class="sd-schloss">' + svgIcon(ICONS.lock, 14) + '</span> ' + STRINGS.versiegelt`, `' + svgIcon(ICONS.lock, 14) + ' ' + STRINGS.versiegelt`);
+  assert.notEqual(ohneKlasse, KERN);
+  assert.throws(() => pruefeEineFarbe(ohneKlasse, CSS));
+  assert.throws(() => pruefeEineFarbe(KERN, CSS.replace(/^(\s*\.sd-schloss \{[^}]*?)color:[^;]+;/m, '$1')));
 });
 
 test('[Sub-Depot·C04a] die Texte: kurzer Leerzustand, die Aussage zum Passwort steht am Schloss, deutsch und englisch', () => {
