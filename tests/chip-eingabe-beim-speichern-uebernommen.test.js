@@ -120,7 +120,7 @@ test('[Fokus] der getippte Text bleibt beim Verlassen der Eingabe stehen, auch o
 
 // Die Verdrahtung der Chip-Eingabe im Kern, vom Verlassen bis zum Häkchen.
 function verlassenStelle(quelle) {
-  const m = /eingabe\._chipBestaetigen = bestaetige;[\s\S]*?uebernehmenBtn\.onmousedown/.exec(String(quelle));
+  const m = /eingabe\._chipBestaetigen = bestaetige;[\s\S]*?beimLoslassenAusfuehren\(uebernehmenBtn/.exec(String(quelle));
   return m ? m[0] : null;
 }
 function verlassenBefund(quelle) {
@@ -174,4 +174,29 @@ test('[Rot-Beweis] ohne die Aufrufe findet der Prüfer die Fenster der Einträge
   const funde = befund(ohne);
   assert.ok(funde.some((f) => f.startsWith('flowListenEintragHinzufuegen')), 'Hinzufügen nicht erkannt: ' + JSON.stringify(funde));
   assert.ok(funde.some((f) => f.startsWith('flowListenEintragBearbeiten')), 'Bearbeiten nicht erkannt: ' + JSON.stringify(funde));
+});
+
+// ── Zeigereingabe abbrechbar (WCAG 2.5.2, 19.12.2026) ──────────────────────────────────────────────────────────────────
+// Treffer der Suche, Treffer im Personenfeld und Häkchen „Übernehmen“: Drücken hält nur den Fokus, ausgeführt wird beim Loslassen.
+const DRUECKEN_ERLAUBT = /^\((?:ev|e)\) => \{ (?:if \(e\.target !== feld\) e\.preventDefault\(\);|try \{ ev\.preventDefault\(\); \} catch \(_\) \{\}) \};?$/;
+const drueckenBefund = (quelle) => [...String(quelle).matchAll(/\.onmousedown = (.*)$/gm)]
+  .filter((m) => !DRUECKEN_ERLAUBT.test(m[1].trim())).map((m) => m[0].slice(0, 120));
+
+test('[Barriere·M5] Drücken allein löst nichts aus, Loslassen auf demselben Element löst genau einmal aus', () => {
+  const stelle = /function beimLoslassenAusfuehren\(el, tun\) \{[\s\S]*?\n\}/.exec(KERN);
+  assert.ok(stelle, 'beimLoslassenAusfuehren fehlt im Kern');
+  const el = {}; let n = 0, gehalten = 0;
+  new Function('return ' + stelle[0])()(el, () => { n += 1; });
+  el.onmousedown({ preventDefault: () => { gehalten += 1; } });
+  assert.deepEqual([n, gehalten], [0, 1]);
+  el.onclick({});
+  assert.equal(n, 1);
+});
+
+test('[Barriere·M5·Klasse] kein Handler im Kern führt schon beim Drücken der Taste etwas aus', () => {
+  assert.deepEqual(drueckenBefund(KERN.slice(0, KERN.indexOf('window.__vdOeffentlich = {'))), []);
+});
+
+test('[Barriere·M5·Rot-Beweis] eine Auswahl beim Drücken wird gefunden', () => {
+  assert.equal(drueckenBefund('li.onmousedown = (e) => { try { e.preventDefault(); } catch (_) {} waehleZeile(li); };').length, 1);
 });

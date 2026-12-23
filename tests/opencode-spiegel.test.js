@@ -13,6 +13,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const S = require('../tools/opencode-spiegel.js');
 const R = require('../tools/opencode-release-vorbereiten.js');
+// Die Dateien „des Tags“ in den Proben: die Fixture selbst (der Spiegel vergleicht jede Anlage Byte für Byte mit dem Tag).
+const AUS_DEM_TAG = (d) => fs.readFileSync(path.join(R.FIXTURE, d));
 
 const REPO = path.join(__dirname, '..');
 
@@ -72,17 +74,17 @@ function falscheAblage({ releaseBesteht = false, verfaelschen = null } = {}) {
 
 test('[Spiegel] Release anlegen: sieben Pakete, ein Release, alles zurückgelesen', async () => {
   const { api, aufrufe } = falscheAblage();
-  const r = await S.veroeffentlichen({ tag: 'v1.0.1', quelle: R.FIXTURE, api });
+  const r = await S.veroeffentlichen({ tag: 'v1.0.1', quelle: R.FIXTURE, tagDatei: AUS_DEM_TAG, api });
   assert.equal(r.dateien, 7);
   assert.equal(aufrufe.filter((a) => a.startsWith('PUT ')).length, 7);
   assert.equal(aufrufe.filter((a) => a === 'POST /releases').length, 1);
 });
 
 test('[Spiegel·Rot-Beweis] ein abweichend zurückgelesenes Paket bricht ab; ein bestehendes Release wird nicht neu beladen', async () => {
-  await assert.rejects(() => S.veroeffentlichen({ tag: 'v1.0.1', quelle: R.FIXTURE, api: falscheAblage({ verfaelschen: 'vivodepot-lesen.html' }).api }),
+  await assert.rejects(() => S.veroeffentlichen({ tag: 'v1.0.1', quelle: R.FIXTURE, tagDatei: AUS_DEM_TAG, api: falscheAblage({ verfaelschen: 'vivodepot-lesen.html' }).api }),
     /vivodepot-lesen\.html auf openCoDE weicht ab/);
   const { api, aufrufe } = falscheAblage({ releaseBesteht: true, verfaelschen: 'SHA256SUMS' });
-  await assert.rejects(() => S.veroeffentlichen({ tag: 'v1.0.1', quelle: R.FIXTURE, api }), /SHA256SUMS auf openCoDE weicht ab/);
+  await assert.rejects(() => S.veroeffentlichen({ tag: 'v1.0.1', quelle: R.FIXTURE, tagDatei: AUS_DEM_TAG, api }), /SHA256SUMS auf openCoDE weicht ab/);
   assert.equal(aufrufe.filter((a) => a.startsWith('PUT ') || a.startsWith('POST ')).length, 0, 'nichts hochgeladen');
 });
 
@@ -99,4 +101,24 @@ test('[Spiegel·Wächter] der Workflow holt die Tags annotiert, prüft vor dem S
   assert.match(wf, /environment: \$\{\{ github\.ref_type == 'tag' && 'opencode-spiegel-release' \|\| 'opencode-spiegel' \}\}/, 'Job im Environment, Tags mit eigener Freigabe');
   assert.match(wf, /^permissions:\n  contents: read$/m);
   assert.match(wf, /persist-credentials: false/);
+});
+
+/* BYTE FÜR BYTE DAS TAG (22.12.2026): Die Anhänge des Spiegels sind die am signierten Tag auf Pro-Texte geprüften Dateien. Weicht eine
+   Anlage der Quelle vom Tag ab, oder fehlt der Vergleich, wird nichts hochgeladen. Die Pro-Prüfung läuft hier nicht erneut ('am-tag'),
+   der Spiegel sagt das in einer Zeile. */
+test('[Spiegel·am Tag] Anlage weicht vom signierten Tag ab → nichts hochgeladen; ohne Vergleich kein Release; Hinweis „am Tag geprüft“', async () => {
+  const hoch = [];
+  const api = async (methode, pfad) => { hoch.push(methode + ' ' + pfad); return { status: 404, text: '' }; };
+  const anders = (d) => d === 'vivodepot-lesen.html' ? Buffer.concat([fs.readFileSync(path.join(R.FIXTURE, d)), Buffer.from(' ')]) : AUS_DEM_TAG(d);
+  await assert.rejects(() => S.veroeffentlichen({ tag: 'v1.0.1', quelle: R.FIXTURE, tagDatei: anders, api }), /vivodepot-lesen\.html ist nicht Byte für Byte die Datei des signierten Tags/);
+  await assert.rejects(() => S.veroeffentlichen({ tag: 'v1.0.1', quelle: R.FIXTURE, tagDatei: () => null, api }), /nicht Byte für Byte/);
+  await assert.rejects(() => S.veroeffentlichen({ tag: 'v1.0.1', quelle: R.FIXTURE, api }), /tagDatei fehlt/);
+  assert.deepEqual(hoch, [], 'nichts angefragt, nichts hochgeladen');
+  const r = R.releaseVorbereiten({ quelle: R.FIXTURE, fassung: 'v1.0.1', proPruefung: 'am-tag' });
+  assert.deepEqual(r.fehler, []);
+  assert.match(r.hinweise.join('\n'), /Pro-Texte am signierten Tag geprüft/);
+  const quelle = fs.readFileSync(path.join(__dirname, '..', 'tools', 'opencode-spiegel.js'), 'utf8');
+  assert.match(quelle, /proPruefung: 'am-tag'/);
+  assert.match(quelle, /tagDatei = \(d\) => \{ const x = spawnSync\('git', \['-C', quelle, 'show', 'refs\/tags\/' \+ tag \+ '\^\{commit\}:' \+ d\]/);
+  assert.match(quelle, /'\^\{commit\}:' \+ d\], \{ maxBuffer: [^}]*ohneGitUmgebung\(\)/);
 });

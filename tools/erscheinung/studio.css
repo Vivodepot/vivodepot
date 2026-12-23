@@ -1,0 +1,51 @@
+/* Erscheinungsbild „studio“ — die festen Werte des Studios (vivodepot-studio.html) als Modul (Wagen M-S2, 19.12.2026).
+   QUELLE; tools/erscheinungsbild-modul.js baut daraus tools/erscheinung/erscheinungsbild-studio-modul.json (id studio), mit der Glas-Teilquelle
+   tools/erscheinung/stil/studio-glas.css (Reihenfolge stil-reihenfolge-studio.json) und den Schriften aus schriften.json.
+   Werte wie heute, nichts neu entworfen. Drei Gruppen: (1) Grund-Tokens der Region STUDIO-ERSCHEINUNG, (2) die zwei Tokens, die nur das Studio setzt
+   und die das Modulvokabular kennt, (3) Tokens, die erscheinungsbildPruefen für seine Kontrastpaare verlangt, die das Studio selbst aber nicht liest
+   (Werte aus dem Ab-Werk-Modul der App, nur damit das Modul für sich prüfbar ist). */
+
+:root {
+  /* (1) Grund-Tokens der Region STUDIO-ERSCHEINUNG (Ebene basis des Ab-Werk-Moduls der App) */
+  --ink: #1d211e;
+  --ink2: #4a524b;
+  --ink3: #626a63;
+  --salbei-dunkel: #4F6539;
+  --salbei-mid: #7B9A6A;
+  --salbei-light: #eaefe3;
+  --cream: #f7f6f2;
+  --white: #ffffff;
+  --line: #e3e1d9;
+  --gold: var(--warten-text);   /* Gold nur im Logo (Designhandbuch) */
+  --warten-text: #8a5216;
+  --gold-soft: #fbf1e2;
+  --error: #a33a2a;
+  --info: #3d5878;
+  --dialog-deckkraft: 1;
+  --logo-gold-1: #AE9363;
+  --logo-gold-2: #F7E3A3;
+  --logo-gold-3: #9A7B46;
+  --logo-gruen-1: #696E4A;
+  --logo-gruen-2: #45593F;
+  --logo-gruen-3: #234731;
+  /* (2) nur im Studio gesetzt (Studio-Stil unter der Region: Felder hinterlegt, Text auf Akzent weiß) */
+  --auf-akzent: var(--white);
+  --feld-flaeche: color-mix(in srgb, var(--salbei-dunkel) 7%, var(--white));
+  /* (3) Pflicht-Token der Kontrastpaare (erscheinungsbildPruefen); das Studio liest sie nicht */
+  --papier-bereich: #f7f6f2;
+  --flaeche-warnung: var(--gold-soft);
+  --flaeche-hinweis: var(--salbei-light);
+  --modus-notfall: #a82a1c;
+  --feld-fehler-schrift: #9a3412;
+  --fehler-flaeche: #fdecea;
+  --hafer-text: #1c2a1e;
+  --hafer: #D9C9A3;
+  --schilf-text: #1c2a1e;
+  --schilf: #bbcda7;
+  --pfirsich-text: #1c2a1e;
+  --pfirsich: #F6E6DA;
+  --hellblau-text: #1c2a1e;
+  --hellblau: #E4EBF4;
+  --rose-text: #1c2a1e;
+  --rose: #F3E1DA;
+}

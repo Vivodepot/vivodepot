@@ -161,11 +161,30 @@ function paketUrl(version, datei) {
 }
 
 /* Prüft und plant; schreibt nur, wenn `ziel` gesetzt ist. Liefert { fehler:[], dateien:[], release, befehle:[] }. */
-function releaseVorbereiten({ quelle, fassung, ziel }) {
+/* KEIN PRO-TEXT (22.12.2026, Open Core): jede HTML-Anlage gegen die Merkmale der Pro-Inhalte (tools/lib/pro-merkmale.js), vor dem
+   ersten Schreiben. Die Anwendung selbst zählt vorerst nur Pro-Vorlagen (U2-ADR-398 backt die Bereiche aller Produkte ein); Lese-App,
+   Aussteller und Schlüssel-Teilen zählen auch die Texte der Pro-Bereiche. Ohne Pro-Sprachmodul hält die Vorbereitung an („nicht
+   gemessen“). Die Prüfung ist Pflicht beim Signieren des Tags (tools/oeffentlich-tag-signieren.js, intern, mit den Pro-Modulen) und
+   beim GitHub-Release. Der Spiegel nach openCoDE läuft im öffentlichen Repo ohne Pro-Module; er ruft mit `proPruefung: 'am-tag'`:
+   Seine Anhänge sind Byte für Byte die Dateien des signierten Tags (Checkout genau dieses Commits nach geprüfter Signatur, ohne
+   .gitattributes; jede hochgeladene Datei wird gegen ihre sha256 zurückgelesen), und das Tag wurde vor dem Signieren geprüft. Er sagt
+   das in einer Zeile (`hinweise`), er läuft nie still. Probe: tests/opencode-release-vorbereiten.test.js [Release·Pro-Text]. */
+const PRO_BEREICHE_ZAEHLEN_NICHT = Object.freeze(['vivodepot.html']);
+const PRO_AM_TAG_HINWEIS = 'Pro-Texte am signierten Tag geprüft (tools/oeffentlich-tag-signieren.js), hier nicht erneut gemessen';
+function releaseVorbereiten({ quelle, fassung, ziel, proModule, proPruefung = 'pflicht' }) {
+  if (proPruefung !== 'pflicht' && proPruefung !== 'am-tag') throw new Error('proPruefung ist „pflicht“ oder „am-tag“, nicht: ' + proPruefung);
   const fehler = [];
   if (!/^v1\.0\.\d+$/.test(String(fassung || ''))) fehler.push('Fassung im Format v1.0.<n> erwartet, nicht: ' + fassung);
   const fehlend = ANHAENGE.filter((d) => !fs.existsSync(path.join(quelle, d)));
   for (const d of fehlend) fehler.push('Anlage fehlt in der Quelle: ' + d);
+  const hinweise = [];
+  if (proPruefung === 'am-tag') hinweise.push(PRO_AM_TAG_HINWEIS);
+  else {
+    const PM = require('./lib/pro-merkmale.js');
+    const html = ANHAENGE.filter((d) => d.endsWith('.html') && !fehlend.includes(d))
+      .map((d) => ({ name: d, text: fs.readFileSync(path.join(quelle, d), 'utf8'), bereiche: !PRO_BEREICHE_ZAEHLEN_NICHT.includes(d) }));
+    for (const f of PM.auslieferungPruefen(html, proModule ? { module: proModule } : {})) fehler.push(f);
+  }
   const notesPfad = path.join(quelle, NOTES_ORDNER, String(fassung) + '.md');
   const notes = fs.existsSync(notesPfad) ? fs.readFileSync(notesPfad, 'utf8') : null;
   let beschreibung;
@@ -182,7 +201,7 @@ function releaseVorbereiten({ quelle, fassung, ziel }) {
     if (!abschnitt) fehler.push('kein CHANGELOG-Abschnitt für ' + fassung);
     beschreibung = abschnitt && abschnitt + '\n\n' + PRUEFSUMMEN_SATZ.de;
   }
-  if (fehler.length) return { fehler, dateien: [], release: null, befehle: [] };
+  if (fehler.length) return { fehler, hinweise, dateien: [], release: null, befehle: [] };
 
   const version = fassung.slice(1);
   const dateien = ANHAENGE.map((name) => {
@@ -208,7 +227,7 @@ function releaseVorbereiten({ quelle, fassung, ziel }) {
     // Für das GitHub-Release (gh release create --notes-file): derselbe Text wie auf openCoDE, Byte für Byte.
     fs.writeFileSync(path.join(ziel, 'github-release.md'), release.description + '\n');
   }
-  return { fehler, dateien: alle.map(({ inhalt, ...rest }) => rest), release, befehle };
+  return { fehler, hinweise, dateien: alle.map(({ inhalt, ...rest }) => rest), release, befehle };
 }
 
 function main(argv) {
@@ -216,7 +235,10 @@ function main(argv) {
   const quelle = wert('--quelle') || FIXTURE;
   const fassung = wert('--fassung') || (quelle === FIXTURE ? 'v1.0.1' : undefined);
   const ziel = wert('--ziel');
-  const r = releaseVorbereiten({ quelle, fassung, ziel });
+  // Ohne --quelle läuft der Trockenlauf gegen die Fixtures im Repo, die Pro-Merkmale eingeschlossen; jede echte Quelle misst gegen die
+  // Pro-Sprachmodule des Baums (Pflicht, siehe releaseVorbereiten).
+  const proModule = quelle === FIXTURE ? require('./lib/pro-merkmale.js').sprachmodule(path.join(__dirname, '..', 'tests', 'fixtures', 'pro-merkmale')) : undefined;
+  const r = releaseVorbereiten({ quelle, fassung, ziel, proModule });
   if (r.fehler.length) {
     for (const f of r.fehler) console.error('[opencode-release] ' + f);
     return 1;

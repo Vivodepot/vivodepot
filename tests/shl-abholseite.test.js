@@ -168,12 +168,15 @@ test('[STYLE-CSS-NICHT-OEFFENTLICH] jede Ressource, die empfangen.html lädt, li
   assert.deepEqual(fremdeRessourcenBefund(S('empfangen.html'), inShare), []);
 });
 
-test('[Negativprobe] Rot-Beweis zu STYLE-CSS-NICHT-OEFFENTLICH: style.css wieder eingebunden und ein fremder Ursprung fallen', () => {
+/* Seit 21.12.2026 liegt auch style.css der Ablage unter share/ (eine Quelle für alles Ausgelieferte); der Rot-Beweis nimmt darum
+   eine Datei, die nicht unter share/ liegt. */
+test('[Negativprobe] Rot-Beweis zu STYLE-CSS-NICHT-OEFFENTLICH: eine Datei außerhalb von share/ und ein fremder Ursprung fallen', () => {
   const echt = S('empfangen.html');
   const alt = echt.replace('<link rel="stylesheet" href="empfangen.css">',
-    '<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="empfangen.css">');
+    '<link rel="stylesheet" href="nur-auf-dem-webhost.css">\n<link rel="stylesheet" href="empfangen.css">');
   assert.notEqual(alt, echt, 'Vorbedingung: die Zeile ließ sich einsetzen');
-  assert.ok(fremdeRessourcenBefund(alt, inShare).some((x) => x.startsWith('style.css:')));
+  assert.ok(!inShare('nur-auf-dem-webhost.css'), 'Vorbedingung: die Datei liegt nicht unter share/');
+  assert.ok(fremdeRessourcenBefund(alt, inShare).some((x) => x.startsWith('nur-auf-dem-webhost.css:')));
   const fremd = echt.replace('src="empfangen.js"', 'src="https://cdn.example/empfangen.js"');
   assert.ok(fremdeRessourcenBefund(fremd, inShare).some((x) => /fremder Ursprung/.test(x)));
 });

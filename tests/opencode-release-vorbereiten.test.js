@@ -12,6 +12,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const R = require('../tools/opencode-release-vorbereiten.js');
+// Erfundenes Pro-Modul (tests/fixtures/pro-merkmale): die Pflichtprüfung der Anhänge auf Pro-Texte läuft in jedem Zuschnitt.
+const PRO_FIXTURE = require('../tools/lib/pro-merkmale.js').sprachmodule(path.join(__dirname, 'fixtures', 'pro-merkmale'));
+const RV = (o) => R.releaseVorbereiten({ proModule: PRO_FIXTURE, ...o });
 
 function mitZiel(tun) {
   const ziel = fs.mkdtempSync(path.join(os.tmpdir(), 'opencode-release-'));
@@ -27,7 +30,7 @@ function mitKopie(aendern, tun) {
 }
 
 test('[openCoDE-Release] Anhänge unverändert, SHA256SUMS stimmt, release.json mit Abschnitt und Links', () => mitZiel((ziel) => {
-  const r = R.releaseVorbereiten({ quelle: R.FIXTURE, fassung: 'v1.0.1', ziel });
+  const r = RV({ quelle: R.FIXTURE, fassung: 'v1.0.1', ziel });
   assert.deepEqual(r.fehler, []);
   for (const d of R.ANHAENGE) {
     assert.deepEqual(fs.readFileSync(path.join(ziel, d)), fs.readFileSync(path.join(R.FIXTURE, d)), d + ' unverändert');
@@ -45,7 +48,7 @@ test('[openCoDE-Release] Anhänge unverändert, SHA256SUMS stimmt, release.json 
 }));
 
 test('[openCoDE-Release] die Befehle nennen das Token nur als Umgebungsvariable und laden jede Datei hoch', () => {
-  const r = R.releaseVorbereiten({ quelle: R.FIXTURE, fassung: 'v1.0.1' });
+  const r = RV({ quelle: R.FIXTURE, fassung: 'v1.0.1' });
   const text = r.befehle.join('\n');
   assert.ok(r.befehle.filter((b) => b.includes('--upload-file')).length === R.ANHAENGE.length + 1);
   assert.match(text, /PRIVATE-TOKEN: \$OPENCODE_TOKEN/);
@@ -61,12 +64,12 @@ test('[openCoDE-Release·Trockenlauf] ohne --ziel wird nichts geschrieben', () =
 
 test('[openCoDE-Release·Rot-Beweis] eine fehlende Anlage, ein fehlender Abschnitt, ein falsches Format halten an', () => {
   mitKopie((q) => fs.rmSync(path.join(q, 'vivodepot-lesen.html')), (q) => {
-    assert.deepEqual(R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1' }).fehler, ['Anlage fehlt in der Quelle: vivodepot-lesen.html']);
+    assert.deepEqual(RV({ quelle: q, fassung: 'v1.0.1' }).fehler, ['Anlage fehlt in der Quelle: vivodepot-lesen.html']);
   });
-  assert.deepEqual(R.releaseVorbereiten({ quelle: R.FIXTURE, fassung: 'v1.0.9' }).fehler, ['kein CHANGELOG-Abschnitt für v1.0.9']);
-  assert.match(R.releaseVorbereiten({ quelle: R.FIXTURE, fassung: '1.0.1' }).fehler[0], /Format v1\.0\.<n>/);
+  assert.deepEqual(RV({ quelle: R.FIXTURE, fassung: 'v1.0.9' }).fehler, ['kein CHANGELOG-Abschnitt für v1.0.9']);
+  assert.match(RV({ quelle: R.FIXTURE, fassung: '1.0.1' }).fehler[0], /Format v1\.0\.<n>/);
   mitZiel((ziel) => {
-    R.releaseVorbereiten({ quelle: R.FIXTURE, fassung: 'v1.0.9', ziel });
+    RV({ quelle: R.FIXTURE, fassung: 'v1.0.9', ziel });
     assert.deepEqual(fs.readdirSync(ziel), [], 'bei einem Fehler entsteht keine Datei');
   });
 });
@@ -100,7 +103,7 @@ const lesen = (ziel) => ({ rel: JSON.parse(fs.readFileSync(path.join(ziel, 'rele
 
 test('[Release·Notes] mit Notes-Datei: der geprüfte Text auf beiden Seiten, Prüfsummen-Satz je Sprache, Pflichthinweise am Ende', () =>
   mitKopie(mitNotes(NOTES), (q) => mitZiel((ziel) => {
-    assert.deepEqual(R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1', ziel }).fehler, []);
+    assert.deepEqual(RV({ quelle: q, fassung: 'v1.0.1', ziel }).fehler, []);
     const { rel } = lesen(ziel);
     assert.ok(rel.description.startsWith('## Deutsch\n\n**Fassung 1'), rel.description.slice(0, 80));
     assert.doesNotMatch(rel.description, /Erste Fixture-Fassung/, 'nicht der CHANGELOG-Abschnitt');
@@ -112,7 +115,7 @@ test('[Release·Notes] mit Notes-Datei: der geprüfte Text auf beiden Seiten, Pr
 test('[Release·Notes·gleich] openCoDE und GitHub tragen denselben Text, mit und ohne Notes-Datei', () => {
   for (const aendern of [mitNotes(NOTES), () => {}]) {
     mitKopie(aendern, (q) => mitZiel((ziel) => {
-      assert.deepEqual(R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1', ziel }).fehler, []);
+      assert.deepEqual(RV({ quelle: q, fassung: 'v1.0.1', ziel }).fehler, []);
       const { rel, gh } = lesen(ziel);
       assert.equal(gh, rel.description + '\n');
     }));
@@ -122,7 +125,7 @@ test('[Release·Notes·gleich] openCoDE und GitHub tragen denselben Text, mit un
 /* RELEASE-KOPF (06.12.2026): Name, drei wichtigste Änderungen und „Privat öffnen“ entstehen aus den Notes, nicht von Hand. */
 test('[Release·Kopf] je Sprache: Stichworte und Öffnen-Link nach der Fassungszeile; der Name nennt, was neu ist; GitHub und openCoDE gleich', () =>
   mitKopie(mitNotes(NOTES), (q) => mitZiel((ziel) => {
-    assert.deepEqual(R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1', ziel }).fehler, []);
+    assert.deepEqual(RV({ quelle: q, fassung: 'v1.0.1', ziel }).fehler, []);
     const { rel, gh } = lesen(ziel);
     assert.match(rel.description, /\*\*Fassung 1 \(1\. Oktober 2026\)\*\*\n\nDas Wichtigste: Etwas auf Deutsch\n\n\[Vivodepot Privat öffnen\]\(https:\/\/privat-de\.vivodepot\.org\/\?von=github\)/);
     assert.match(rel.description, /\*\*Version 1 \(1 October 2026\)\*\*\n\nHighlights: Something in English\n\n\[Open Vivodepot Private\]\(https:\/\/privat-en\.vivodepot\.org\/\?von=github\)/);
@@ -141,7 +144,7 @@ test('[Release·Kopf·Rot-Beweis] höchstens drei Stichworte, in der Reihenfolge
 
 test('[Release·Notes·Rückfall] ohne Notes-Datei bleibt die Beschreibung, wie sie war: CHANGELOG-Abschnitt, Satz, Hinweise', () =>
   mitKopie(() => {}, (q) => {
-    const r = R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1' });
+    const r = RV({ quelle: q, fassung: 'v1.0.1' });
     const abschnitt = R.changelogAbschnitt(fs.readFileSync(path.join(q, 'CHANGELOG.md'), 'utf8'), 'v1.0.1');
     assert.equal(r.release.description, R.mitPflichthinweisen(abschnitt + '\n\n' + R.PRUEFSUMMEN_SATZ.de));
   }));
@@ -156,7 +159,7 @@ test('[Release·Notes·Rot-Beweis] eine fehlende Sprache, ein eigener SHA256SUMS
   ];
   for (const [text, muster] of faelle) {
     mitKopie(mitNotes(text), (q) => {
-      const r = R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1' });
+      const r = RV({ quelle: q, fassung: 'v1.0.1' });
       assert.equal(r.release, null, 'kein Release mit halbem Text');
       assert.ok(r.fehler.some((f) => muster.test(f)), r.fehler.join(' | '));
     });
@@ -180,8 +183,36 @@ test('[Release·Notes·openCoDE] ab v1.0.931 ohne Notes-Datei: Fehler mit Pfad; 
     const p = path.join(q, 'CHANGELOG.md');
     fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace('## [v1.0.1]', '## [v1.0.931]'));
   }, (q) => {
-    const r = R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.931' });
+    const r = RV({ quelle: q, fassung: 'v1.0.931' });
     assert.ok(r.fehler.some((f) => /Release-Notes fehlen: docs\/release-notes\/v1\.0\.931\.md/.test(f)), JSON.stringify(r.fehler));
   });
-  assert.equal(R.releaseVorbereiten({ quelle: R.FIXTURE, fassung: 'v1.0.1' }).fehler.length, 0, 'vor 931 bleibt der CHANGELOG-Rückfall');
+  assert.equal(RV({ quelle: R.FIXTURE, fassung: 'v1.0.1' }).fehler.length, 0, 'vor 931 bleibt der CHANGELOG-Rückfall');
+});
+
+/* KEIN PRO-TEXT IN DEN ANHÄNGEN (22.12.2026, Open Core): Pflicht vor dem signierten Tag und beim GitHub-Release. Gemessen mit einem
+   erfundenen Pro-Modul (tests/fixtures/pro-merkmale/). Lese-App, Aussteller und Schlüssel-Teilen zählen Pro-Vorlagen und Texte der
+   Pro-Bereiche; die Anwendung (vivodepot.html) vorerst nur Pro-Vorlagen. Rot-Beweise: je ein gepflanzter Satz; ohne Pro-Modul
+   „nicht gemessen“. Der Spiegel ruft mit 'am-tag' (tests/opencode-spiegel.test.js [Spiegel·am Tag]). */
+test('[Release·Pro-Text] Anhänge ohne Pro-Text; Rot-Beweise: gepflanzte Sätze, kein Pro-Modul, unbekannte Prüfweise', () => {
+  const q = fs.mkdtempSync(path.join(os.tmpdir(), 'release-pro-text-'));
+  try {
+    fs.cpSync(R.FIXTURE, q, { recursive: true });
+    assert.deepEqual(RV({ quelle: q, fassung: 'v1.0.1' }).fehler, []);
+    const pflanzen = (d, satz) => fs.writeFileSync(path.join(q, d), fs.readFileSync(path.join(R.FIXTURE, d), 'utf8') + '\n<!-- ' + satz + ' -->\n');
+    const BEREICH = 'Hier stehen die Falter des Gartens, geordnet nach ihrer ersten Flugzeit.';
+    const VORLAGE = 'Der Zitronenfalter überwintert als Falter im Laub und fliegt im ersten warmen Licht.';
+    pflanzen('vivodepot-lesen.html', BEREICH);
+    assert.match(RV({ quelle: q, fassung: 'v1.0.1' }).fehler.join('\n'), /Pro-Text in vivodepot-lesen\.html/);
+    fs.copyFileSync(path.join(R.FIXTURE, 'vivodepot-lesen.html'), path.join(q, 'vivodepot-lesen.html'));
+    pflanzen('vivodepot-vc-issuer.html', VORLAGE);
+    assert.match(RV({ quelle: q, fassung: 'v1.0.1' }).fehler.join('\n'), /Pro-Text in vivodepot-vc-issuer\.html/);
+    fs.copyFileSync(path.join(R.FIXTURE, 'vivodepot-vc-issuer.html'), path.join(q, 'vivodepot-vc-issuer.html'));
+    pflanzen('vivodepot.html', BEREICH);
+    assert.deepEqual(RV({ quelle: q, fassung: 'v1.0.1' }).fehler, [], 'in der Anwendung zählen vorerst nur Pro-Vorlagen');
+    pflanzen('vivodepot.html', VORLAGE);
+    assert.match(RV({ quelle: q, fassung: 'v1.0.1' }).fehler.join('\n'), /Pro-Text in vivodepot\.html/);
+    fs.copyFileSync(path.join(R.FIXTURE, 'vivodepot.html'), path.join(q, 'vivodepot.html'));
+    assert.match(R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1', proModule: { pro: [], oeffentlich: [] } }).fehler.join('\n'), /Pro-Texte nicht gemessen/);
+    assert.throws(() => R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1', proPruefung: 'aus' }), /pflicht.*am-tag/);
+  } finally { fs.rmSync(q, { recursive: true, force: true }); }
 });

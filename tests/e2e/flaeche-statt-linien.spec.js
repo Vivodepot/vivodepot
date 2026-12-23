@@ -408,6 +408,10 @@ test.describe('Fläche statt Linien', () => {
         const innen = await page.evaluate(LINIEN, { unterkanteIstGrenze: FELDREGEL.unterkanteIstGrenze, rahmenIstGrenze: FELDREGEL.rahmenIstGrenze, bedeutung: BEDEUTUNG });
         const alle = innen.concat(await ausserhalb(page));
         pruefe(slug + '/sub-depot-' + modus, alle);
+        // Benannte Abweichung (Produktentscheidung 21.12.2026, „Personenkreis behält den Rand“, WCAG 2.2 1.4.11): der Deckel trägt +8
+        // genau für den Rand des Personenkreises, ringsum in Depot-Pille und Kontextzeile. Eng: es sind genau diese 8 Linien, nicht andere.
+        const kreis = alle.filter((l) => /^span\.sub-kontext-kreis:/.test(l));
+        if (!process.env.LINIEN_DECKEL_MESSEN) expect(kreis.length, slug + '/sub-depot-' + modus + ': Rand des Personenkreises, genau 8 Linien: ' + kreis.join(', ')).toBe(8);
         if (!process.env.LINIEN_DECKEL_MESSEN) expect(alle, slug + '/sub-depot-' + modus + ': keine Farblinie an der Seitenleiste').not.toContain('nav.sidebar:Left');
       }
       messenSchreiben();

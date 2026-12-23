@@ -12,7 +12,7 @@ const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 const ADR_067 = path.join('docs', 'adr', 'vivodepot-B16-ADR-067-ci-cd-haertung-2026-05-04.md');
-const DATEIEN = ['SECURITY.md', 'FAQ.md', 'README.md', 'README_de.md', 'SOVEREIGNTY.md', 'DEVELOPING.md', 'publiccode.yml',
+const DATEIEN = ['SECURITY.md', 'SECURITY_en.md', 'FAQ.md', 'README.md', 'README_de.md', 'SOVEREIGNTY.md', 'DEVELOPING.md', 'publiccode.yml',
   'CHANGELOG.md', ADR_067];
 
 /* Leerraum und Zeilenumbruch zählen nicht: ein Satz über zwei Zeilen ist derselbe Satz. */
@@ -31,6 +31,8 @@ const VERLANGT = [
   { datei: 'SECURITY.md', satz: 'Die Produkte selbst lassen sich aus dem öffentlichen Repository nicht byte-gleich nachbauen' },
   { datei: 'SECURITY.md', satz: 'Als Maßstab legen wir die Pflichten eines wichtigen Produkts der Klasse I an' },
   { datei: 'SECURITY.md', satz: 'Konformitätsbewertung nach Modul A, sofern harmonisierte Normen' },
+  { datei: 'SECURITY_en.md', satz: 'The line „kern“ (core), the common program file of the release, can be recomputed from the source' },
+  { datei: 'SECURITY_en.md', satz: 'The products themselves cannot be rebuilt byte for byte from the public repository' },
   { datei: 'FAQ.md', satz: 'im öffentlichen Repository liegt der Kern, Vivodepots eigene Vorlagen liegen dort nicht' },
   { datei: 'CHANGELOG.md', satz: 'Aus dem öffentlichen Quelltext lässt sich der Kern nachrechnen' },
   { datei: ADR_067, satz: 'Seit v1.0.933 gilt die Verifikation gegen den Repository-Stand für den Kern' },

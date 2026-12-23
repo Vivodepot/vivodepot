@@ -161,3 +161,52 @@ test('[Datum·Fehler] Markierung und Fokus tragen die sichtbaren Teile; der Text
   assert.match(KERN, /  return STRINGS\.feldFehlerDatumTeile;\n\}\nfunction _datumEingabePlausibel/);
   assert.match(KERN, /for \(const z of _feldSichtbareTeile\(feld\)\) \{\n    if \(z\.classList\) z\.classList\.add\('feld-fehler'\);/);
 });
+
+/* BITV-Mangel M3 (Prüfbericht 19.12.2026, 9.1.3.5): der Zweck einer Angabe steht an der Felddefinition (`vorbefuellen`), der Kern setzt
+   ihn nur um. Die Felder selbst tragen ihn in ihrem Modul. */
+test('[Barriere·M3] eine Felddefinition nennt den Zweck der Angabe, Eingabe und Auswahl geben ihn als autocomplete weiter', () => {
+  const { V } = ladeKern();
+  const eingabe = (vorbefuellen) => V.feldInputHTML({ id: 'x', typ: 'text', label: 'X', vorbefuellen }, '');
+  assert.match(eingabe('given-name'), /^<input [^>]*autocomplete="given-name"/);
+  assert.match(eingabe('address-level2'), /autocomplete="address-level2"/);
+  assert.match(V.feldInputHTML({ id: 'x', typ: 'auswahl', label: 'X', optionen: [], vorbefuellen: 'sex' }, ''), /^<select [^>]*autocomplete="sex"/);
+  assert.match(eingabe(false), /autocomplete="off"/);
+  assert.doesNotMatch(eingabe(undefined), /autocomplete=/);
+  for (const nie of ['', true, 1, 'on"x', 'Given-Name', 'given-name tel', 'cc-number', 'current-password', 'new-password', 'one-time-code'])
+    assert.doesNotMatch(eingabe(nie), /autocomplete=/, 'kein Zweck: ' + JSON.stringify(nie));
+});
+
+/* Der Browser schlägt die Angaben der Person vor, die tippt (WCAG 1.3.5 gilt für ihre eigenen). Wo das Depot oder die Zeile eine andere
+   Person betrifft, steht `off`: im Sub-Depot, unter Vollmacht, in Listeneinträgen. */
+test('[Barriere·M3 Andere Person] der Zweck steht nur im eigenen Depot, sonst autocomplete="off"', async () => {
+  const { V } = ladeKern();
+  const feld = { id: 'x', typ: 'text', label: 'X', vorbefuellen: 'given-name' };
+  const wahl = { id: 'x', typ: 'auswahl', label: 'X', optionen: [], vorbefuellen: 'sex' };
+  const geburt = { id: 'birthDate', typ: 'datum', label: 'X' };
+  const eigen = () => [V.feldInputHTML(feld, ''), V.feldInputHTML(wahl, ''), V.feldInputHTML(geburt, '')];
+  const nurAus = (html, wo) => {
+    assert.match(html, /autocomplete="off"/, wo);
+    assert.doesNotMatch(html, /autocomplete="(?!off")/, wo + ': kein Vorschlag aus den Angaben der Tippenden');
+  };
+  await V.depotAnlegen('pw-zweck');
+  V.akteurSelbstErklaeren('Maria');
+  for (const html of eigen()) assert.match(html, /autocomplete="(given-name|sex|bday-day)"/, 'eigenes Depot');
+  for (const f of [feld, wahl, geburt]) nurAus(V.feldInputHTML(f, '', 'children'), 'Listeneintrag ' + f.typ);
+
+  const selbst = V.aktuellerSitzungsAkteur().personId;
+  V.setzeSitzungsAkteur({ personId: selbst, eigenschaft: 'unter-vollmacht', vollmachtsGrundlage: 'Vorsorgevollmacht' });
+  assert.equal(V.imSubKontext(), false, 'Vorbedingung: Hauptdepot, nur die Vollmacht unterscheidet');
+  for (const html of eigen()) nurAus(html, 'unter Vollmacht');
+  V.setzeSitzungsAkteur({ personId: selbst, eigenschaft: 'selbst' });
+
+  const e = await V.subDepotAnlegen({ bezeichnung: 'Depot Sophie', inhaberin: 'Sophie', verwaltungsTyp: 'verwaltet' }, 'sub-pw-zweck');
+  await V.subDepotVertrauenOeffnen(e.depotUUID, 'sub-pw-zweck');
+  V.subKontextBetreten(e.depotUUID);
+  assert.equal(V.imSubKontext(), true, 'Vorbedingung: Sub-Depot offen');
+  for (const html of eigen()) nurAus(html, 'Sub-Depot');
+});
+test('[Barriere·M3 Andere Person] die Namensfelder der Dialoge gehen über denselben Weg, keines nennt seinen Zweck fest', () => {
+  assert.doesNotMatch(KERN, /autocomplete="(given-name|family-name|bday[a-z-]*)"/);
+  assert.match(KERN, /id="id-vorname" type="text"' \+ _vorbefuellenAttr\(\{ vorbefuellen: 'given-name' \}, sub\)/);
+  assert.match(KERN, /id="herausgabe-id-vorname"[^\n]*_vorbefuellenAttr\(\{ vorbefuellen: 'given-name' \}\)/);
+});

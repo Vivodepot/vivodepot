@@ -17,7 +17,7 @@
   "gestaltung": 1450,
   "sprache": 1193,
   "rechtsraum": 57,
-  "inhalte": 923,
+  "inhalte": 922,
   "formate": 638,
   "modul-listen": 17647
  },
@@ -607,7 +607,7 @@
     "staatsangehoerigkeitFuerPid": 1,
     "textsatzModulPruefen": 1,
     "VC_FINANZEN_MAPPING": 12,
-    "VC_IDENTITAET_MAPPING": 12,
+    "VC_IDENTITAET_MAPPING": 11,
     "VC_SOZIALVERSICHERUNG_MAPPING": 23,
     "VCARD_MAPPING": 16,
     "vcardIdentitaet": 3,

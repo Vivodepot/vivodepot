@@ -1,0 +1,19 @@
+/* Studio-Gestaltung mit Farbwerten (K-S2, 19.12.2026): die Deklarationen, die bis v1094 mit festem Farbwert im Stylesheet von
+   vivodepot-studio.html standen, gleicher Selektor, gleicher Wert. Erzeugt beim Umbau, danach Quelle (von Hand gepflegt).
+   Teil `studio-werte` des Studio-Moduls (stil-reihenfolge-studio.json). */
+header.app { box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+.marke:hover { background: rgba(255,255,255,.12); }
+.logo-mark { background: #f6f5f1; }
+.lw-vivo { color: #edefea; }
+.lw-depot { color: #d5e3d9; }
+.kopf-knopf { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); }
+.kopf-knopf:hover { background: rgba(255,255,255,.26); }
+.sprach-schalter { border: 1px solid rgba(255,255,255,.35); }
+.kachel { box-shadow: 0 1px 2px rgba(28,42,30,.05); }
+.kachel:hover { box-shadow: 0 6px 18px rgba(28,42,30,.10); }
+.bau-links > .status-chip { box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+.zieh-geist { box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+dialog.dlg::backdrop { background: rgba(28,42,30,.45); }
+@media (max-width: 767px) /* umbruch: schmal */ {
+  .pal-schleier:not([hidden]) { background: rgba(0,0,0,.28); }
+}

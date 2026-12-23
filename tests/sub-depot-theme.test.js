@@ -19,9 +19,12 @@ const { ladeKern } = require('./load-kern.js');
 
 const PALETTE = ['hafer', 'ton', 'flieder', 'altrose', 'nebel', 'kiesel'];
 
+/* Alle Blöcke mit diesem Selektor, aneinandergehängt: das Erscheinungsbild legt seine Farbwerte als Token in einen eigenen Block
+   (html.dark-mode { --sg-…: … }), der vor dem Theme-Block stehen kann. */
 function block(html, sel) {
-  const i = html.indexOf(sel);
-  return html.slice(i, html.indexOf('}', i) + 1);
+  let aus = ''; let i = html.indexOf(sel);
+  while (i >= 0) { aus += html.slice(i, html.indexOf('}', i) + 1); i = html.indexOf(sel, i + sel.length); }
+  return aus;
 }
 
 test('HC: Salbei-Familie unverändert; KEINE eigene Palette-Übersteuerung mehr', () => {

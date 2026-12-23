@@ -153,6 +153,7 @@ function regionErzeugen(modul) {
   const basis = modul.basis || {};
   const fehlend = TOKENS.filter((t) => typeof basis[t] !== 'string');
   if (fehlend.length) throw new Error('Token fehlt in der Ebene basis: ' + fehlend.join(', '));
+  const wurzelIndex = zeilen.length;
   zeilen.push(':root { ' + TOKENS.map((t) => t + ': ' + basis[t] + ';').join(' ') + ' }');
   const css = (modul.stil && Object.values(modul.stil).join('\n')) || '';
   const regeln = regelnLesen(css);
@@ -176,6 +177,14 @@ function regionErzeugen(modul) {
   zeilen.push('/* deckender Rückfall: aus dem Modul für „Transparenz reduzieren“, im Studio auch im Hochkontrast (forced-colors) */');
   zeilen.push('@media (prefers-reduced-transparency: reduce), (forced-colors: active) {', ...rueckfall, '}');
   if (ohneFilter.length) zeilen.push(OHNE_FILTER_SUPPORTS + ' {', ...ohneFilter, '}');
+  // Rohwerte der Stil-Teile stehen als Token (--sg-*, --dm-*) im Stil des Moduls (M-2, 18.12.2026): was die gebackenen Flächen davon lesen,
+  // kommt mit seinem Wert aus dem Stil in die :root-Zeile, sonst bliebe die Fläche im Studio ohne Farbe.
+  const gelesen = [...new Set((zeilen.join('\n').match(/var\(--(?:sg|dm)-[\w-]+\)/g) || []).map((v) => v.slice(4, -1)))];
+  // Die Token stehen in einem :root-Block des Stils (nicht in der Basis des Moduls); ein Wert nur nachts hat hier nichts zu suchen.
+  const wertVon = (t) => { const m = css.match(new RegExp('(?:^|[{;\\s])' + t + ':\\s*([^;}]+);')); return m ? m[1].trim() : null; };
+  const ohneWert = gelesen.filter((t) => wertVon(t) === null);
+  if (ohneWert.length) throw new Error('Token der Stil-Teile ohne Wert im Stil des Moduls: ' + ohneWert.join(', '));
+  zeilen[wurzelIndex] = zeilen[wurzelIndex].replace(/ \}$/, ' ' + gelesen.map((t) => t + ': ' + wertVon(t) + ';').join(' ') + ' }');
   zeilen.push(ENDE);
   return zeilen.join('\n');
 }

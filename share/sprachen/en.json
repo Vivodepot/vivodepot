@@ -1,0 +1,68 @@
+{
+  "sprache": "en",
+  "gemeinsam": {
+    "eigenname": "English",
+    "sprachwahl": "Language",
+    "impressum": "Legal notice",
+    "datenschutz": "Privacy",
+    "titel-ablegen": "{name} — drop an encrypted file",
+    "titel-zuruecknehmen": "{name} — withdraw a share"
+  },
+  "ablegen": {
+    "titel": "Drop an encrypted file",
+    "einleitung": "This page is not part of the {name} app. The app encrypts your data on your device. It makes no network connection while doing so. Here you upload the encrypted file. This page does not see your content or the key.",
+    "datei-label": "Encrypted file (.jwe):",
+    "hochladen-knopf": "Upload",
+    "einwilligung": "I explicitly consent to {betreiberin} storing my encrypted file, which may contain specially protected information (Art. 9 GDPR), on {ablageHost} and keeping it available for retrieval until it is first retrieved, for at most seven days, so that the person or organisation I give the link to can retrieve it. {betreiberin} does not receive the key. I can withdraw at any time: using the withdrawal link this page shows me after the upload, as long as the file has not been retrieved, or by email to {kontakt}, stating the retrieval URL from this page (not the link I pass on; it contains the key). Withdrawal applies from then on, not retroactively.",
+    "ergebnis-text": "Upload complete. Copy the URL and paste it into {name}:",
+    "ergebnis-text-rueckgabe": "Upload complete. Copy the text and paste it into {name}:",
+    "abruf-text": "Retrieval URL (only for withdrawal by email, do not share):",
+    "zuruecknehmen-text-rueckgabe": "Withdrawal link, valid until retrieval. Saved in {name} if the text above is pasted there. Shown here only once.",
+    "ablauf-hinweis": "The file can be retrieved exactly once. After 7 days at the latest it can no longer be retrieved.",
+    "knopf-hinweis": "Select a file and confirm consent.",
+    "kopieren": "Copy",
+    "kopiert": "Copied",
+    "zuruecknehmen-text": "Withdrawal link, valid until retrieval. Shown only once.",
+    "fehler": {
+      "methode": "Unexpected error (method).",
+      "datei": "No file received. Please choose it again.",
+      "groesse": "File too large (limit: 5 MB).",
+      "format": "This doesn't look like a valid, encrypted {name} share.",
+      "rate-ip": "Too many uploads from this connection. Please try again in an hour.",
+      "rate-global": "The service is currently under load. Please try again later.",
+      "schreiben": "The server could not store the file. Please try again later.",
+      "verbindung": "Connection failed. Please try again.",
+      "einwilligung": "Nothing is uploaded without your consent.",
+      "unerwartet": "Unexpected error during upload."
+    }
+  },
+  "zuruecknehmen": {
+    "titel": "Withdraw a share",
+    "kopie-satz": "If the file has already been retrieved, the recipient has it. The share can then no longer be withdrawn. Only a revocation addressed to the recipient remains possible.",
+    "zuruecknehmen-knopf": "Withdraw share",
+    "ergebnis": {
+      "zurueckgenommen": [
+        "Share withdrawn. The file is deleted. The link no longer works.",
+        "In {name}, choose “Withdrawn” in the “Withdraw share” window. The window opens again via “Handed over”, “View”, “Withdraw share”."
+      ],
+      "schon_zurueckgenommen": [
+        "Share already withdrawn.",
+        ""
+      ],
+      "schon_abgeholt": [
+        "The file has already been retrieved, and the recipient has it. The share can no longer be withdrawn. Only a revocation addressed to the recipient remains possible.",
+        "In {name}, choose “Already retrieved” in the “Withdraw share” window; {name} then offers the revocation addressed to the recipient. The window opens again via “Handed over”, “View”, “Withdraw share”."
+      ],
+      "nicht_da": [
+        "This share was not found. It has expired, or the code is wrong.",
+        "After expiry the file can no longer be retrieved. Otherwise open the link again from {name}: “Handed over”, “View”, “Withdraw share”."
+      ]
+    },
+    "fehler": {
+      "code": "No valid withdrawal code. Open this page from {name}.",
+      "rate": "Too many attempts from this connection. Please try again later.",
+      "verbindung": "Connection failed. Please try again.",
+      "unerwartet": "Unexpected error."
+    }
+  }
+}

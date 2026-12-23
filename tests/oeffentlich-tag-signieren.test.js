@@ -71,7 +71,9 @@ function wegwerfUmgebung() {
   fs.writeFileSync(staende, JSON.stringify({ staende: [{ fassung: 'v1.0.843' }, { fassung: 'v1.0.857' }] }));
   // --baum-soll (05.11.2026): der Baum, den der eigene Runner grün gemessen hat; hier der Baum von HEAD, damit die Proben oben
   // aus ihrem eigenen Grund fallen. Ein Getter: er wird beim Ausbreiten in den Aufruf gelesen, nach dem jüngsten Commit.
-  const register = { auslieferungen, staende, get baumSoll() { try { return g('rev-parse', 'HEAD^{tree}').trim(); } catch { return undefined; } } };
+  // Erfundenes Pro-Modul (tests/fixtures/pro-merkmale): die Prüfung der Anhänge auf Pro-Texte läuft in jedem Zuschnitt.
+  const proModule = require('../tools/lib/pro-merkmale.js').sprachmodule(path.join(__dirname, 'fixtures', 'pro-merkmale'));
+  const register = { auslieferungen, staende, proModule, get baumSoll() { try { return g('rev-parse', 'HEAD^{tree}').trim(); } catch { return undefined; } } };
   const aufraeumen = () => fs.rmSync(tmp, { recursive: true, force: true });
   return { env, klon, g, schluessel, vertrauen, signierenEinrichten, commit, aufraeumen, register, belegFuerHead, tmp };
 }

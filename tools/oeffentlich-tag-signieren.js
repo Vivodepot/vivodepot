@@ -128,14 +128,15 @@ function fassungPruefen(tag, { standDoku, oeffentlicheStaende }) {
 
 /* Der Release-Text, den der Spiegel aus dem Stand des Tags baut: trocken auf einem Abzug (git archive) des Commits, ohne zu
    schreiben. { ok } oder { ok:false, grund }. Der Abzug liegt im Temp und wird immer entfernt. */
-function releaseTextPruefen(klon, commit, tag, env) {
+function releaseTextPruefen(klon, commit, tag, env, proModule) {
   const abzug = fs.mkdtempSync(path.join(os.tmpdir(), 'tag-signieren-abzug-'));
   try {
     const tar = git(klon, ['archive', '--format=tar', commit], { env, binaer: true });
     if (tar.status !== 0) return { ok: false, grund: 'der Stand ' + commit + ' ließ sich nicht abziehen (git archive)' };
     const x = require('./lib/kind-mit-eingabe.js').kindMitEingabe('tar', ['-x', '-C', abzug], { eingabe: tar.stdout, werfen: false, zeitgrenzeMs: 30 * 60 * 1000 });
     if (x.status !== 0) return { ok: false, grund: 'der Abzug von ' + commit + ' ließ sich nicht entpacken' };
-    const r = releaseVorbereiten({ quelle: abzug, fassung: tag });
+    // Pflicht: Pro-Texte in den Anhängen (tools/lib/pro-merkmale.js) werden hier, vor dem Signieren, gemessen; der Spiegel verlässt sich darauf.
+    const r = releaseVorbereiten({ quelle: abzug, fassung: tag, proModule });
     if (r.fehler.length) return { ok: false, grund: 'der Spiegel fände für ' + tag + ' keinen vollständigen Release-Text: ' + r.fehler.join('; ') };
     return { ok: true };
   } finally { fs.rmSync(abzug, { recursive: true, force: true }); }
@@ -152,7 +153,7 @@ function tagPruefen({ klon, tag, commit = 'HEAD', env } = {}) {
   return urteil.ok ? urteil : { ok: false, grund: urteil.grund + ' — der öffentliche Prüfweg nennte einen anderen' };
 }
 
-function signieren({ klon, tag, commit = 'HEAD', auslieferungen, staende, grundliste, baumSoll, schreiben = (t) => process.stdout.write(t), env } = {}) {
+function signieren({ klon, tag, commit = 'HEAD', auslieferungen, staende, grundliste, baumSoll, schreiben = (t) => process.stdout.write(t), env, proModule } = {}) {
   const rot = (satz) => { schreiben('[tag-signieren] ROT — ' + satz + '\n'); return 1; };
   if (!klon || !fs.existsSync(path.join(klon, '.git'))) return rot('kein Git-Klon: ' + klon);
   if (!TAG_MUSTER.test(String(tag || ''))) return rot('der Tag heißt v1.0.<Fassung>, nicht „' + tag + '“');
@@ -182,7 +183,7 @@ function signieren({ klon, tag, commit = 'HEAD', auslieferungen, staende, grundl
   if (baum !== baumSoll) return rot('der Release-Commit trägt den Baum ' + baum.slice(0, 9) + ', geprobt wurde ' + baumSoll.slice(0, 9) + ' — das Tag kommt nur auf den geprobten Baum');
   const lauf = laufBelegPruefen(belegLesen(klon, baum), { baum, grundliste: liste });
   if (!lauf.ok) return rot(lauf.grund);
-  const text = releaseTextPruefen(klon, commit, tag, env);
+  const text = releaseTextPruefen(klon, commit, tag, env, proModule);
   if (!text.ok) return rot(text.grund + ' — erst Notes oder CHANGELOG-Abschnitt in den Stand, dann der Tag');
   const loeschen = () => git(klon, ['tag', '-d', tag], { env });
   const s = git(klon, ['tag', '-s', tag, '-m', 'Vivodepot ' + tag, commit], { erben: true, env });

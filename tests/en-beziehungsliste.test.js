@@ -76,3 +76,16 @@ test('[EN-Beziehung·Klasse] keine feste deutsche Anzeige (.<name>De) geht im Ke
   const oberflaeche = e.teilB.filter((s) => s.art === 'oberflaeche');
   assert.deepEqual(oberflaeche, [], 'feste deutsche Anzeige in der Oberfläche');
 });
+
+/* 22.12.2026: „+ New person create“. Der Kern setzt Option und Zusatz zusammen (refNeuePersonOption + refOptionAnlegenSuffix), das passt nur
+   zur deutschen Wortstellung. Sprachen mit dem Verb vorn tragen es in der Option, ihr Zusatz nennt den Ort („to the list“). Der Knopf „+ …“ im Stellen-Register liest die Option allein und zeigt so denselben Wortlaut. */
+function neuOption(V, entitaet) {
+  const m = /value="__neu__">([^<]*)<\/option>/.exec(V.feldInputHTML({ id: 'x', typ: 'ref', entitaet }, null));
+  return m && m[1].trim();
+}
+test('[Neue Person·Wortlaut] die Auswahl nennt die Handlung in der Wortstellung der Sprache', async () => {
+  const de = (await mitSprache('de')).V;
+  assert.deepEqual(['person', 'institution'].map((e) => neuOption(de, e)), ['+ Neue Person anlegen', '+ Neue Institution anlegen']);
+  const en = (await mitSprache('en')).V;
+  assert.deepEqual(['person', 'institution'].map((e) => neuOption(en, e)), ['+ Add new person to the list', '+ Add new institution to the list']);
+});

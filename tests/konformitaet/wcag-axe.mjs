@@ -7,7 +7,7 @@
  * Anlass-Auswahl, alle 9 Situationen, Notfall) — die Zahl, die rauskommt, ist die
  * echte Zahl für die Seite (nicht die geerbten „31").
  *
- * Logotype-Ausnahme WCAG 1.4.3: Gold-„DEPOT"-Wortmarke (.logo-wort/.vd-logo) wird
+ * Logotype-Ausnahme WCAG 1.4.3: Gold-„DEPOT"-Wortmarke der Startsicht (.welcome-wort) wird
  * vom Kontrast-Check ausgeschlossen (Text als Teil eines Logos hat keine
  * Kontrast-Anforderung).
  *
@@ -41,11 +41,14 @@ const FILE_URL = pathToFileURL(HTML_PFAD).href;
 const SOLL = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'tools', 'axe-sichten.json'), 'utf8'));
 // EN-301-549: die axe-Regeln zu EN 301 549 V3.2.1 Kap. 9 (Web, = WCAG 2.1 AA); Registerzeile barrierefreiheit/en-301-549.
 const TAGS    = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'EN-301-549'];
-const EXCLUDE = ['.logo-wort', '.vd-logo'];   // WCAG 1.4.3 Logotype-Ausnahme
+// WCAG 1.4.3 Logotype-Ausnahme: nur die zwei Teile der Wortmarke „VIVODEPOT“ auf der Startsicht (ihr „DEPOT“ steht im Logo-Gold, Designhandbuch:
+// Gold nur im Logo). Die Wortmarke der Kopfzeile wird gemessen, ebenso anderer Text neben den zwei Teilen. Je Teil ein eigener Aufruf von
+// exclude: eine Liste in einem Aufruf liest axe als Pfad durch verschachtelte Frames, die Ausnahme griffe dann nie.
+const WORTMARKE = ['.welcome-wort > .lw-vivo-d', '.welcome-wort > .lw-depot-d'];
 const VOLLE_BREITE = { width: 1280, height: 720 };   // die Vorgabe von Playwright, hier ausgeschrieben, weil eine Sicht sie kurz verlässt
 
-async function scan(page, name, alle) {
-  const r = await new AxeBuilder({ page }).withTags(TAGS).exclude(EXCLUDE).analyze();
+async function scan(page, name, alle, axeOptionen = {}) {
+  const r = await WORTMARKE.reduce((b, teil) => b.exclude(teil), new AxeBuilder({ page }).options(axeOptionen).withTags(TAGS)).analyze();
   alle.push({ name, violations: r.violations.map(v => `${v.id}(${v.impact}×${v.nodes.length})`) });
 }
 
@@ -130,7 +133,7 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
     // vom 19.09.2026 nicht mehr global sind — zwei davon (notfall, bestand-auswahl) in einem leeren catch, ganz
     // ohne Meldung, fünf als „nicht verfügbar“; der Lauf blieb grün. Sie werden jetzt geöffnet wie von einer
     // Person: über den Knopf, den die Oberfläche dafür verdrahtet. Kein neuer Export, der Verschluss bleibt zu.
-    async function klickVersuch(name, schritte, { breite } = {}) {
+    async function klickVersuch(name, schritte, { breite, klassen = [], axeOptionen } = {}) {
       try {
         await reset();
         // reset() endet auf der Startseite, die Anwendung samt Seitenleiste ist dort ausgeblendet — erst eintreten,
@@ -143,7 +146,14 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
           const mr = document.getElementById('modal-rueck'); if (mr) { mr.className = ''; mr.removeAttribute('style'); } document.querySelectorAll('#overlay[inert], #app > [inert]:not([aria-hidden="true"])').forEach((e) => e.removeAttribute('inert'));
         });
         if (breite) await page.setViewportSize({ width: breite, height: 844 });
+        await page.evaluate((k) => { if (k.length) document.documentElement.classList.add(...k); }, klassen);
         for (const sel of schritte) {
+          // { tippen: '<Feld>', text, dann: '<Selektor>' } — in ein Feld schreiben und warten, bis das Ergebnis steht.
+          if (sel.tippen) {
+            await page.locator(sel.tippen).first().fill(sel.text, { timeout: 5000 });
+            await page.locator(sel.dann).first().waitFor({ state: 'visible', timeout: 5000 });
+            continue;
+          }
           // { aufklappen: '<details>' } — eine Gruppe der Seitenleiste per Klick auf ihre Überschrift öffnen, nur wenn sie zu ist
           // (ein zweiter Klick schlösse sie wieder).
           if (sel.aufklappen) {
@@ -153,10 +163,11 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
           }
           await page.locator(sel).first().click({ timeout: 5000 });
         }
-        await scan(page, name, alle);
+        await scan(page, name, alle, axeOptionen);
       } catch (e) {
         uebersprungen.push(name + ' (' + String((e && e.message) || e).split('\n')[0].slice(0, 90) + ')');
       } finally {
+        await page.evaluate((k) => { if (k.length) document.documentElement.classList.remove(...k); }, klassen);
         if (breite) await page.setViewportSize(VOLLE_BREITE);
       }
     }
@@ -188,6 +199,12 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
     // die Lücke: die Karten-Übersicht selbst (mit einem versiegelten Eintrag, dem Normalzustand
     // eines noch nicht geöffneten Sub-Depots) und der Entsiegeln-Dialog (`ui.modal()`, dasselbe
     // Passwort-Eingabefeld-Muster wie die übrigen Passwort-Dialoge dieser Suite).
+    // Geöffnete Suche (22.12.2026): nachts standen Eingabe und Treffer hell auf hell, und keine Sicht zeigte sie. In allen vier Modi. 1440 px:
+    // darunter steht die Lupe statt des Felds. Der Schleier ist ein ::before; ohne ignorePseudo meldet axe den Kontrast nur als unentschieden.
+    for (const [zusatz, klassen] of [['', []], [':nacht', ['dark-mode']], [':kontrast', ['high-contrast']], [':nacht-kontrast', ['dark-mode', 'high-contrast']]]) {
+      await klickVersuch('suche-geoeffnet' + zusatz, [{ tippen: '#suche-eingabe', text: 'Vollmacht', dann: '.suche-vorschlaege li[data-idx]' }],
+        { breite: 1440, klassen, axeOptionen: { checks: { 'color-contrast': { options: { ignorePseudo: true } } } } });
+    }
     t.diagnostic('Übersprungen (nicht echt scanbar): ' + (uebersprungen.length ? uebersprungen.join(' · ') : 'keine'));
 
     const mitViol = alle.filter(v => v.violations.length);

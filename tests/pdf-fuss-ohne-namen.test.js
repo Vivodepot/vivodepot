@@ -51,5 +51,5 @@ test('[AN-16·PDF-Fuß] der Bereichs-Weg gibt die Wahl an die Fuß-Angaben des P
   const start = kern.indexOf('async function ipsPdfBlob(');
   assert.ok(start > 0, 'Vorbedingung: ipsPdfBlob steht im Kern');
   const rumpf = kern.slice(start, kern.indexOf('\n}\n', start));
-  assert.match(rumpf, /vollDepotPdfMeta\(\s*opt\s*&&\s*opt\.anker\s*\)/, 'ipsPdfBlob reicht opt.anker an vollDepotPdfMeta');
+  assert.match(rumpf, /vollDepotPdfMeta\(\s*opt\s*&&\s*opt\.anker\s*[,)]/, 'ipsPdfBlob reicht opt.anker an vollDepotPdfMeta');
 });

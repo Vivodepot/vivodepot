@@ -1,1 +1,16 @@
-[]
+[
+  "fassungenKreisEngerHinweis",
+  "fassungenKreisZugangHinweis",
+  "fassungenKreiseTitel",
+  "fassungenPrivatHinweis",
+  "fassungenRuecknahmeHinweis",
+  "konfliktErsetzenKnopf",
+  "konfliktErsetzenText",
+  "konfliktErsetzenTitel",
+  "konfliktPwText",
+  "konfliktPwTitel",
+  "konfliktZusammenAbgebrochen",
+  "zugangDateiUnbestaetigt",
+  "zugangNurInDatei",
+  "zugangUnveraendert"
+]

@@ -158,7 +158,7 @@ test('[Anlass-Ausgabe·Freigabe] Datei, PDF-Anhang und Link tragen am Patienten 
   }
   // Datei, PDF-Anhang und Link: EIN Bündel. Die Probe oben deckt damit alle drei Wege der Anlass-Ausgabe.
   const koerper = funktionsKoerper('flowAnlassExport');
-  assert.match(koerper, /fhirIpsBundle\(null, \{ sensibel: [^}]*anlass: a\.datensatz \}\)/, 'das Bündel kommt aus fhirIpsBundle mit dem Anlass');
+  assert.match(koerper, /fhirIpsBundle\(null, \{ sensibel: [^}]*anlass: a\.datensatz(, anker: [^}]*)? \}\)/, 'das Bündel kommt aus fhirIpsBundle mit dem Anlass');
   assert.match(koerper, /new Blob\(\[JSON\.stringify\(ipsBundle \|\| a\.datensatz/, 'die Datei ist das Bündel');
   assert.match(koerper, /anhang = \{ inhalt: ipsBundle \|\| a\.datensatz/, 'der PDF-Anhang ist das Bündel (ohne Bündel der Datensatz)');
   assert.match(koerper, /auszugLinkTeile\(blob,/, 'der Link trägt die Datei, also das Bündel');

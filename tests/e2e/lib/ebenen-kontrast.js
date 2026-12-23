@@ -46,7 +46,12 @@ function messenImBrowser(nurIndex) {
     const feld = /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && !['checkbox', 'radio', 'hidden', 'file', 'range', 'color'].includes(e.type);
     const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     const g = grund(e);
-    if (text || feld) {
+    // Logotype-Ausnahme nach WCAG 2.2, 1.4.3 Contrast (Minimum): „Text that is part of a logo or brand name has no contrast
+    // requirement.“ Eng nur die Wortmarke „VIVODEPOT“: die zwei Teile in .logo-wort und .welcome-wort, mit genau diesem Text.
+    // Ihr „DEPOT“ steht im Logo-Gold (Designhandbuch: Gold nur im Logo). Entschieden 21.12.2026.
+    const wortmarke = e.matches(':is(.logo-wort, .welcome-wort) > :is(.lw-vivo, .lw-depot, .lw-vivo-d, .lw-depot-d)')
+      && /^(VIVO|DEPOT)$/.test(e.textContent.trim()) && e.children.length === 0;
+    if ((text || feld) && !wortmarke) {
       const f = ueber(roh(cs.color), g);
       const r = verh(f, g);
       if (r < (schwelle || 4.5)) funde.push({ art: 'schrift', sel: name(e), r: Math.round(r * 100) / 100, t: (e.textContent || e.value || '').trim().slice(0, 24) });

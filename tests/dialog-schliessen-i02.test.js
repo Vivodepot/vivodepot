@@ -164,7 +164,7 @@ test('[I02·Ausnahme·Rot-Beweis] eine weitere Stelle mit abbrechenBleibt fällt
   const gepflanzt = KERN.replace(/^function flowHerausgebenZentral\(/m, (t) => 'function _probeAusnahme() { return { abbrechenBleibt: true }; }\n' + t);
   assert.notEqual(gepflanzt, KERN, 'Vorbedingung');
   assert.notDeepEqual([...new Set(abbrechenBleibtStellen(gepflanzt))].sort(), [...ABBRECHEN_BLEIBT_STELLEN].sort());
-  const ohneAnlass = KERN.replace(/\n    abbrechenBleibt: true,\n    aufFortfahren: bauen,/, '\n    aufFortfahren: bauen,');
+  const ohneAnlass = KERN.replace(/\n    abbrechenBleibt: true,\n    aufFortfahren: (anker \? [^\n]*: )?bauen,/, '\n    aufFortfahren: bauen,');
   assert.notEqual(ohneAnlass, KERN, 'Vorbedingung: D94 steht im Kern');
   assert.notDeepEqual([...new Set(abbrechenBleibtStellen(ohneAnlass))].sort(), [...ABBRECHEN_BLEIBT_STELLEN].sort());
 });

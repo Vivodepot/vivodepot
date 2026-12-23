@@ -4,7 +4,7 @@
 eine Handänderung geht beim nächsten Lauf verloren. Der Architektur-/Migrationsabschnitt unten
 kommt unverändert aus einem Rahmentext, der mit dem Erzeuger gepflegt wird.
 
-Erzeugt aus der veröffentlichten Fassung v1101.
+Erzeugt aus der veröffentlichten Fassung v1110.
 
 ---
 
@@ -84,11 +84,11 @@ Vorlage darin wie in der App.
 
 ## Zahlen
 
-- E2E: 1263 (gezählt, nicht ausgeführt) · Wächter-Register: 164
-- Schema-Version: 114 · SCHALEN_STAND: v1101 · Build-Version: v1.0
+- E2E: 1270 (gezählt, nicht ausgeführt) · Wächter-Register: 165
+- Schema-Version: 114 · SCHALEN_STAND: v1110 · Build-Version: v1.0
 - ADR-Register: 386 Einträge
 
-Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-20, Fassung v1101. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
+Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-22, Fassung v1110. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
 
 ---
 
@@ -110,6 +110,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-20, Fassung v1101. Diese Zahlen v
 - [`QUICKSTART.md`](QUICKSTART.md) — Quickstart with the finished product
 - [`README_de.md`](README_de.md) — (kein H1-Titel)
 - [`README.md`](README.md) — (kein H1-Titel)
+- [`SECURITY_en.md`](SECURITY_en.md) — Vivodepot · Security
 - [`SECURITY.md`](SECURITY.md) — Vivodepot · Sicherheit
 - [`SOVEREIGNTY.md`](SOVEREIGNTY.md) — Vivodepot — Souveränität: woran sie im Code hängt
 - [`STANDARDS.md`](STANDARDS.md) — Vivodepot · Standards im Code: Erzeugen und Einlesen
@@ -163,7 +164,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-20, Fassung v1101. Diese Zahlen v
 - `docs/pruefmodul/` — 1 Datei(en)
 - `docs/pruefregeln/` — 6 Datei(en)
 - `docs/rechtsraum-modul/` — 2 Datei(en)
-- `docs/release-notes/` — 30 Datei(en)
+- `docs/release-notes/` — 34 Datei(en)
 - `docs/screenshots/` — 3 Datei(en)
 - `docs/security/` — 5 Datei(en)
 - `docs/situation-modul/` — 1 Datei(en)

@@ -2,7 +2,7 @@
 <html lang="de">
 <head><meta charset="UTF-8">
 <!--
-  Vivodepot — Fassung v1.0.1101. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
+  Vivodepot — Fassung v1.0.1110. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
   SPDX-License-Identifier: EUPL-1.2 AND LicenseRef-Vivodepot-Vorlagen
   Copyright (c) 2026 Vivodepot GmbH, Berlin.
 
@@ -36,7 +36,7 @@
      (Gateway: X-Frame-Options DENY und Content-Security-Policy frame-ancestors 'none' je Antwort).
      Lokal und gehostet trägt den Schutz der Block „rahmen-schutz“ unten; Probe tests/d43-etappe6-csp.test.js. -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-FPMQc0h9NeNLvzGypCv0Sh7nSosRftJInwniPU6QgcI=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-RHzPusAXF3f5wlE7ivqVAI5fvPdWeTMxq/uMwXBYU4g=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-+8/2RChiHtSVFkHpSwCQZ27XX2fx8yH3i3w4BLz0yN8=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-rPv5v5rWPoUaj0SNydo35LrX/n7vTKmlxmtYpSiMW2I=' 'sha256-x06vHNM3drQKuoX2IQQjhoVzX+XXFMDZbWkVli5UmSc=' 'sha256-s2uGTGbwgxC5NhgFB+IBHm+6bH5PIPubTb+JZdgjbiU=' 'sha256-x2iovmeHWfLbZvIMRmERPPEqZ4QI8FlhsV5xClm51+k=' 'sha256-dtqFTp3KPvTqn6plFgKJEbTm8/RT1GsACS9qoxvD3mg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self' data:; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types default">
+      content="default-src 'none'; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-FPMQc0h9NeNLvzGypCv0Sh7nSosRftJInwniPU6QgcI=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-RHzPusAXF3f5wlE7ivqVAI5fvPdWeTMxq/uMwXBYU4g=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-q3bz9FDwKOoj7T2AKDhEstMIY7/ApBnvqUj2cFLPHvY=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-rPv5v5rWPoUaj0SNydo35LrX/n7vTKmlxmtYpSiMW2I=' 'sha256-x06vHNM3drQKuoX2IQQjhoVzX+XXFMDZbWkVli5UmSc=' 'sha256-s2uGTGbwgxC5NhgFB+IBHm+6bH5PIPubTb+JZdgjbiU=' 'sha256-x2iovmeHWfLbZvIMRmERPPEqZ4QI8FlhsV5xClm51+k=' 'sha256-dtqFTp3KPvTqn6plFgKJEbTm8/RT1GsACS9qoxvD3mg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self' data:; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -3037,7 +3037,7 @@ const APP_VERSION = 1;
 // aus, zeigt der Fuß-Stempel den ALTEN Stand — der SW-Cache-Stale-Fehler wird in einer Sekunde
 // sichtbar (mehrfach am 12./13.07. aufgetreten). Zusammen mit dem live gelesenen SW-Cache-Namen
 // beantwortet der Stempel: welche Bytes sind geladen (SCHALEN_STAND) und was hält der SW (SW-Cache).
-const SCHALEN_STAND = 'v1101';   // ⚠ mit sw.js CACHE gemeinsam hochzählen — v1101 (Zug zug-folge-g12c-l4-2026-12-20): Listeneinträge direkt in den Feldern, Empfängerdatei als JWE mit PDF daneben, Sperre räumt jede Fläche, Dialog für Tastatur und Vorleser, Prüfziffern im Rechtsraum-Modul. Vorige: v1100 (Zug zug-modul-m15-l4-2026-12-20): Modul-Zug m15, Medikationsplan BMP als Format-Modul und Schweizer Stellensatz. Vorige: v1099 (Zug zug-modul-m14-l4-2026-12-20): Modul-Zug m14, Felder zur eigenen Person nennen ihren Zweck im Bereichs-Template. Vorige: v1098 (Zug zug-modul-m13-l4-2026-12-19): Modul-Zug m13, ePI als Produktinformation beschriftet. Vorige: v1097 (Zug zug-modul-m12-l4-2026-12-19-g11b): Modul-Zug m12, Gestaltung nach dem Designhandbuch, Modulart fragenliste als Schema. Vorige: v1096 (Zug zug-folge-g11-l4-2026-12-18): Sammelzug g11, SMART Health Link mit PDF, QR-Ruhezone von vier Modulen, Hinweis nach Neuladen behoben. Vorige: v1095 (Zug zug-modul-m10-l4-2026-12-18): Modul-Zug m10, elektronische Produktinformation (ePI) als Dokumenttyp-Modul im Rezept.
+const SCHALEN_STAND = 'v1110';   // ⚠ mit sw.js CACHE gemeinsam hochzählen — v1110 (Zug zug-modul-m19-l4-2026-12-22): Hinweis zum Namen in Empfängerkreisen, Reha-Frist beim Krankengeld, Suche im Nachtmodus. Vorige: v1108 (Zug zug-modul-m18-l4-2026-12-21): Gestaltung nach dem Designhandbuch (Rundung, Statuspunkte, Bereichsliste, Exportieren-Dialog), Wortstellung der Anlege-Auswahl in Englisch und Französisch. Vorige: v1105 (Zug zug-modul-m16c-l4-2026-12-20): Gestaltung nach dem Designhandbuch (Schleier, Stand-Marke). Vorige: v1103 (Zug zug-folge-g13-l4-2026-12-20): Sicherheit (zurückgehaltene Namensteile, Dialog-Handler), Anlass-Vertretung nur mit Freigabe, Barrierefreiheit (Feldzeilen, Nachtmodus), Ab-Werk-Fassungen v1101. Vorige: v1101 (Zug zug-folge-g12c-l4-2026-12-20): Listeneinträge direkt in den Feldern, Empfängerdatei als JWE mit PDF daneben, Sperre räumt jede Fläche, Dialog für Tastatur und Vorleser, Prüfziffern im Rechtsraum-Modul. Vorige: v1100 (Zug zug-modul-m15-l4-2026-12-20): Modul-Zug m15, Medikationsplan BMP als Format-Modul und Schweizer Stellensatz. Vorige: v1099 (Zug zug-modul-m14-l4-2026-12-20): Modul-Zug m14, Felder zur eigenen Person nennen ihren Zweck im Bereichs-Template. Vorige: v1098 (Zug zug-modul-m13-l4-2026-12-19): Modul-Zug m13, ePI als Produktinformation beschriftet. Vorige: v1097 (Zug zug-modul-m12-l4-2026-12-19-g11b): Modul-Zug m12, Gestaltung nach dem Designhandbuch, Modulart fragenliste als Schema. Vorige: v1096 (Zug zug-folge-g11-l4-2026-12-18): Sammelzug g11, SMART Health Link mit PDF, QR-Ruhezone von vier Modulen, Hinweis nach Neuladen behoben. Vorige: v1095 (Zug zug-modul-m10-l4-2026-12-18): Modul-Zug m10, elektronische Produktinformation (ePI) als Dokumenttyp-Modul im Rezept.
 // Nach jedem Hochzählen die zwei Erzeuger mitlaufen lassen, sonst tragen ihre Dateien den alten Stand:
 // node tools/build-standzahlen.js schreibt STANDARDS.md, node tools/faktenbasis-erzeugen.js --ohne-suite
 // schreibt docs/faktenbasis.md. landung-vorbereiten fährt beide mit.
@@ -3178,7 +3178,7 @@ function heuteLokal(d = new Date()) {
 // Konstanten waren nie aneinander gebunden. Jetzt erzwungen: tests/build-datum-lockstep.test.js
 // vergleicht diese Zeile gegen die vorige Commit-Fassung und schlägt fehl, wenn SCHALEN_STAND
 // sich geändert hat, ohne dass BUILD_DATUM ebenfalls angefasst wurde. IMMER gemeinsam bumpen.
-const BUILD_DATUM = '2026-12-20';
+const BUILD_DATUM = '2026-12-22';
 // Schwelle (Tage), ab der der Versions-Hinweis erscheint. ~6 Monate.
 const VERSION_HINWEIS_SCHWELLE_TAGE = 183;
 // Als Datei geöffnet (file://) aktualisiert sich die Anwendung nie; der Öffnen-Schirm nennt die Fassung, ab dieser Schwelle als Hinweis.
@@ -5455,17 +5455,17 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:1fc86936a24087941c65b2c2cb9893eb43c296345f2596f5be41499ffb4b77a7",
   "sha256:2370a0a9e7167a7b53da6602f5d28bdde3569ba8a36ac74b864e945889e97f9b",
   "sha256:248973cdc050f4858244c56d1b254b50f20dc313a52d22efbcfa78302f44d7dc",
-  "sha256:26d060e53b6dbb7117b9f813df54d8752817e72acd773b08cafe8a7599311d3f",
   "sha256:26f9188d5717913fbaa8169ec3cbfe09adba8fef8a062e781a1413a41595eeb4",
   "sha256:2747ab77763b6efbac38040ca77b88a3591bf0732a9bb79730e9c60e5d9fa093",
+  "sha256:27ecd5bf8b351083f3c6bb9580d90070914e56ee1c52e6444c8774035058cd56",
   "sha256:2d7704613343f15b4ae8267375e1aabd9621a1a51a86c5eaf223b38176f81e4c",
   "sha256:38750c23e770eb474305dd60b1ae57880b580d922407d7711e26f23abc2ba0b8",
-  "sha256:4237d06abb3f06a51a1d887c1818f441694ce8bef5d1fe2dfca793c0aa3066c8",
   "sha256:43273aeb261b5381620382ef557d6e75ba6f30399bc239c9625d77cee0d8dce2",
-  "sha256:47b92ecae466ae74b90af7271b75519752e7e65eaaf27967de63cf85dafbac81",
-  "sha256:4acfb5c911367fd390f92f28fe3d60788a06228aec60a44bc0644db4a60f8664",
+  "sha256:4631639e51c4beb0b66c073d5349f37140b20c2bbf935abffc56028e50ee8a24",
+  "sha256:4d032041c7b793ccab95e338cff64dcfa026563bdc42370301819376ff438474",
   "sha256:4e6de81714d346ac7cddaa1221d3b738ae2774a158add372dcc358c93f5713a6",
   "sha256:5159d5034025b359f9c82c35934b0d10f17afd56af6fe4e1962925323bc1ea48",
+  "sha256:54a2c7d59ee4fe2b08495eed6abb429d4d91ce2066868b2b417ff0ccca6b4058",
   "sha256:5e79e3d5dc4e0ebe91bafc760bc4bd72b3b14454e092c88205ce8286768e0f41",
   "sha256:5eee8766490e5169a3e2f3c6e6cb16b7c31ec53ad506468dc6abdc52fe1abd4c",
   "sha256:615e3073e35e1bd8441e21bd3832dc74244d6acc503595d373eee51b3d839993",
@@ -5476,19 +5476,16 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:6b78ff5d1555363408b631466e13a5d0c60e1778871df75efaaae32b52ec4f6e",
   "sha256:6bc5b32f95ac29fcc05de808071565999d8751c725d63b5c4aded4b050116819",
   "sha256:6d53428dc0111a94415db83f7087477918efbf99555e141fbe445c6304bbef5f",
+  "sha256:7026783e89448a27e350403774672c36626e8388709ab356fc369a0402ea048b",
   "sha256:70d8b2765d51d42136e99e8317e7bede9066e360fae269f88004cd0b97bf8637",
   "sha256:728dde1f072158de05a9e43e3cc75f5ead5ec49951bf465902f67bf9d4f716e2",
-  "sha256:74fdd5a819ed4766d6cd4ef2a8be884ebc61d754e3152f918e04e35ed6b898ed",
   "sha256:76963f3ab7f9f039f45fa5349ff9ac5d0c5f0070957670b912c428d9061ba853",
-  "sha256:7b580572456272c97303a9a6565b0873e4fcfc0ccdbfc89653dc9ecea413159b",
   "sha256:7cd041d1d210edd1e9034b664f52f8fc936734922142833d40ec3f3f84efcde6",
   "sha256:7d5b1186401628770dfe9a0dc07e8f83bd790e8299aa36b2a27612a62b03af43",
   "sha256:8211701bc1860c8baddf1258e90aa5e4e450e5adf15073df60c0188db4326055",
   "sha256:84c3748462c85b77273ee8ec65a6f8a8476a9cf37ed15e9465a68bd3214c2295",
   "sha256:850124d8adf402ffbcb9e9ee16c074a59926c7f5ef6428ac3740491a32acd28a",
   "sha256:85e0090c189575c6832712f64e3935c31dfd11a625ece695884f4595442eb73e",
-  "sha256:877b568b4daff990d80fe1beabf53a7b1fda77d028752a1119b181f2eb4ce032",
-  "sha256:885e7c838248585d76b40033af2fda120abb037d2e9eeb0f72d58a8b90917791",
   "sha256:88b6eccaae4f9fc2cf102a253d7f3a09ecb1e0d635a30745433370154a097409",
   "sha256:89dfce37d07521635653ff6e7b4eec1768bf7b73fcb464199669d6b5c0e124ef",
   "sha256:8bd39cffaa5bac829ce2780587a693cc0bf62dc43ad91c24450b72a86979598d",
@@ -5498,14 +5495,16 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:97c7c21f7242441f859bd9f7ddb369f51a43ba125467fbcf9fd5e5f62740f7b9",
   "sha256:9a01109354bbf33e180ddf0da88a573a0e31a091692f73ee7b6bdd2cc7f72a2b",
   "sha256:9ada8571ffdcc8c62e71f9dbef31ff920687c956c2749a22dc6575a262167f94",
+  "sha256:9f4602376769893504cfd60c3ad3add62f971ca4761218146b83e59b5bcae2af",
   "sha256:a2f4cad472ac0dc3c5e122b98c4b0f320c0992bc7196efe97bc54ff5d7feff1f",
   "sha256:a349e68d1d95c99b7f4d8813cc22470fb1d6716a8175ac5c8f7c0647966a6b54",
   "sha256:a584f422a89976341e43983edcb7de4bed18d4f9afe15658b9735d1780b7ef58",
   "sha256:acef7216c3e0c274c9e269b76c352593ae55a734609c02d24b989a12be19f05d",
   "sha256:b06e3470d914a61ae2847948560339881532154eaf2593e3a4b8ce4e2cc7485a",
+  "sha256:b362a2c8fdcc56054ccdedfb2f16ebd0ba453aa9648f35f792c6d11c4471b581",
   "sha256:b5e78823f9c9cb981ad6869e2b6b900108c56b07a3ace0b470e7ac12486d12cf",
   "sha256:baa7cf789d7d6dc3fc09dd7728181176a890ff3dcf4c392a6a3479c6fe02044a",
-  "sha256:bc924bac07003f0766d9cbdea99f1cb761816706a76f17be7cf7eed47de10dca",
+  "sha256:be8a979ec36566134ef067aa25291859d0358028f4d8f870ee2fb727fe4c26d2",
   "sha256:c16044fa33506aa5d41dc1d855b5261b525b70ea9c0624892e4ce5ce3fb207c8",
   "sha256:cb8b8da4abaa8dca4639eb06fbc6533f1b5ed620fa941ad28ce88e9ea5147761",
   "sha256:cc70d4e73805c6f215c48bfcbf3d7dbf2bff1a90fc2d04b78626cb879c1abac4",
@@ -5524,6 +5523,7 @@ const REZEPT_FINGERABDRUECKE_KERN = new Set([
   "sha256:f21aecb7b266f967817529605d6102583d647574adb553dec995f760e267795d",
   "sha256:f3378b01aa9404bf84a3b727d471eb57709be8f8bf3b03a528a7893b0ef4de30",
   "sha256:f7a29fabc5cc6e5f9d41b9eff24917dcf07a35f827228a44609bafce198afbe4",
+  "sha256:f9529019adcc71561e2f4e27e0bd86eceb92d7cf4589392111083005fde48306",
   "sha256:fd3e3ab4089c77e7ae3ade38e011418c8a11b1a1037aa4a578922841a7de6378",
   "sha256:feb419a2bf7efa68348d922c4748978e5649c22d93888305b6d9139247a3e69b"
 ]);
@@ -5535,6 +5535,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:00ab963029cbc80ab683a05358585a644debdd5c39bf7a78311fb3640c4453fa",
   "sha256:00e7c312a58f24e5b7fd26c8ef8ac30278acef6aea64f47671c21eb1367e4f81",
   "sha256:012e3e3a23dfeb26cccbfe40b82f7c2cc233fff2489e1860fd862b3cb42c92be",
+  "sha256:02681b9faea9a9b7b7c46dfe4f96d0f8b6ead0989d2f76d833dea549d75bb1cf",
   "sha256:02c383e4a96176ebab2a38210a16ad99a045ed22dc229044f9c3b08cb2baa052",
   "sha256:0340060ac161dc0b82642762c7de9e40815468e4833f9fb1fe9adbe30461bfd3",
   "sha256:03e4db048a46988f5fbf42c38daa60ac52b6db6d2df4f4dae2e674b4bfd2b6a1",
@@ -5591,6 +5592,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:1dd621218f4bce47d4d862cee94ba9fcca13602ef554361edb42ee42662f8b67",
   "sha256:1e1163149e56b136ed7576bd238b883f2512acc61be2f7c9a807485f4140f8eb",
   "sha256:1e2415103af3dc323d275bfafaff3a463eef0231fed6187f36137abec8ae21da",
+  "sha256:1e3bdfec2a9dab58bfec10a4f20b728d37d46cec8305f8e0f8ba0cf745ed1ab8",
   "sha256:1fc86936a24087941c65b2c2cb9893eb43c296345f2596f5be41499ffb4b77a7",
   "sha256:21097d3de63f6675423c226be663762555c6ec52403a338754f5c2faeb653dbd",
   "sha256:21b9d470296dbbc6ea0e136889279af595835a43bd478c2e147b0cfcc66d5d9e",
@@ -5603,6 +5605,8 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:264d11903184b3fcbb6d2ae13baf556fe29b81a1993d0543b01fce3824759665",
   "sha256:26626948b0e8678a0bfe0052833b5ee9f69b48047910ad1fc359decf5cd2c6f6",
   "sha256:2685b2331a675c920d9272f1c6ce819fa34b3153cc1ec58a654a5a1fa26d4bbf",
+  "sha256:26d060e53b6dbb7117b9f813df54d8752817e72acd773b08cafe8a7599311d3f",
+  "sha256:26f9188d5717913fbaa8169ec3cbfe09adba8fef8a062e781a1413a41595eeb4",
   "sha256:2747ab77763b6efbac38040ca77b88a3591bf0732a9bb79730e9c60e5d9fa093",
   "sha256:278969b99eb5c7addccd3c6bf2e52fdf83fa933c0fee9f59b03bc03a542821ad",
   "sha256:27a37b7f2da8eb000d7dbaaebef11d07793c5b5b7c44427a0ef2764eec7c8593",
@@ -5678,6 +5682,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:4a163cfd8cfefd70db6167a9e9ab4f0aaaa0c3f4bb53727bb44f5ac39b91bed4",
   "sha256:4a1a0cefc5949c7f9bef58beb621e78238a6d0407173d47eaf686e71c9a7d1cc",
   "sha256:4a4bcb2730dcd546edca37f6705caa856e58f95c2ff4fac1cb8b1505aa531dca",
+  "sha256:4acfb5c911367fd390f92f28fe3d60788a06228aec60a44bc0644db4a60f8664",
   "sha256:4cff290e574dab4e8fc152460178f2a9ff777b7a5ce4eb178b67d2b86be8afb5",
   "sha256:4d310b9b93132f9a93aa47ade4c345c85bb23b501c72e18f2b4fd3705c86dca1",
   "sha256:4d573e297e2b170d5303b1c4fd6b1a0edce40c1cb7bef9249f765fdccf15a276",
@@ -5686,6 +5691,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:4d88a0fe356eb1d9a3f6c8dd9174008b4305bfb5ea611a4ce4b073941c24d9ac",
   "sha256:4ddc762a9a37438be6bb5db7b17bc48c767605474bb90833fe0fd634d32019ef",
   "sha256:4e09a4a718c8f366875ced7888a2025d88bbb3188675320e46d070c8b1845812",
+  "sha256:4e6de81714d346ac7cddaa1221d3b738ae2774a158add372dcc358c93f5713a6",
   "sha256:4e7c9b9c03e896932f8f76b41411f4a1d7d755aeaffb294da7d2cbf8b9be9619",
   "sha256:4e86261aec15801e82968be6448c3e42df4886d549128056053efac0b72b83f6",
   "sha256:4f1e3782d92d6c27af59fcafea838cfce2cd8e9ee950ff8359526594f075b480",
@@ -5772,9 +5778,12 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:78dd73aa9315f9c51525c076ea6d636639e105d0fe0472312be9765d17d68c4d",
   "sha256:7a6d29f8509d928a3af8e6c4e6f83b9ee8d8ef205bc0b9274cc5b9e395dc9c22",
   "sha256:7ace15761552c60824583d5e43be14465571b25391e847d3a80db5b04bcb2a85",
+  "sha256:7b580572456272c97303a9a6565b0873e4fcfc0ccdbfc89653dc9ecea413159b",
   "sha256:7b79b98f9580e1db1582fa5d26ae10aaae25879357a0996f438b006f178d3098",
   "sha256:7bd48e34114213073217772500d956ce039d8061bd2388bb10a2504212ab7a26",
   "sha256:7c15098a81bca4b149daa2dadd053a6ecda6fac0d88de75fc9abd1f4eb470731",
+  "sha256:7cd041d1d210edd1e9034b664f52f8fc936734922142833d40ec3f3f84efcde6",
+  "sha256:7d5b1186401628770dfe9a0dc07e8f83bd790e8299aa36b2a27612a62b03af43",
   "sha256:7d69d04b0157f28833e9bc549ba7a5beedbef9c3dc19340b836c5388a974df08",
   "sha256:7dbbcb60b76f18385e7dd9b463a6a058ffe3cdaf0d49af97be331259ea3438c1",
   "sha256:7dc44d53750c0d0ede205bcd34bac0bbe45533c6be1f3cd594df74ee04bd25e9",
@@ -5789,6 +5798,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:844ca961fa17295314eee71b0345e7808c0366b080fde492096d6a5503efe7de",
   "sha256:8459a51fcd3cb0f7c835c64ceb16f38cc545ccccc2bac06acbded793ff54fd97",
   "sha256:8459c1a9536e90f01348d53d857e87d7e857bc7ead98f06385f307cb21695767",
+  "sha256:84c3748462c85b77273ee8ec65a6f8a8476a9cf37ed15e9465a68bd3214c2295",
   "sha256:850124d8adf402ffbcb9e9ee16c074a59926c7f5ef6428ac3740491a32acd28a",
   "sha256:85e0090c189575c6832712f64e3935c31dfd11a625ece695884f4595442eb73e",
   "sha256:8605f1cd24178980a9d121ee9be4662c9d164e8db277d38019e62cc315fe4f70",
@@ -5798,6 +5808,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:86feb644057ea7d691222e9328b1640c53a4ed937bbf805f88c0f9b11d48df97",
   "sha256:877b568b4daff990d80fe1beabf53a7b1fda77d028752a1119b181f2eb4ce032",
   "sha256:87c411606241e5868cbe05647aa30dff616d334a6eab848dea9a211d39a1a80a",
+  "sha256:885e7c838248585d76b40033af2fda120abb037d2e9eeb0f72d58a8b90917791",
   "sha256:88b6eccaae4f9fc2cf102a253d7f3a09ecb1e0d635a30745433370154a097409",
   "sha256:89cbe769c77b40e5d419f852c5cfb7def4957198575253e4111ecdb25e3c33d2",
   "sha256:89dfce37d07521635653ff6e7b4eec1768bf7b73fcb464199669d6b5c0e124ef",
@@ -5838,6 +5849,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:96f968dbe4f45737bef2a09003e1a36a413586c2f4f44c3beea6a00ef9547db3",
   "sha256:97789b5f126e243b09878ee5be9eda8dabe46f66d1b7c266f10486721fd2b120",
   "sha256:97842512e54c8535c1b3eebdf59fffe02457a9f0b33c6f462b322d7c266b129f",
+  "sha256:97c7c21f7242441f859bd9f7ddb369f51a43ba125467fbcf9fd5e5f62740f7b9",
   "sha256:9838c525bee83bef5d630269c2764a23fc57dbbcc3b375877fde0c94f5ded89d",
   "sha256:9847ed00cb1d67e2f7208a4562bfbb50ed86a475c1f1e7d82fee6dcb11873e13",
   "sha256:986a70306763735576994ec9878dc0de545b1ea53bff13ab855a3eb6c60aef88",
@@ -5866,6 +5878,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:a23b61e455773b6983c2b158b3aabba7ccd1b6ba5e912f95745ca157bb3992d2",
   "sha256:a252081f0ff2407745522e01a607b366b54891ddecbd33e2470e6adba6433024",
   "sha256:a27d1b45309b889876f075331d1ff33287e14874cef9acc59b109e76af6e38e3",
+  "sha256:a2f4cad472ac0dc3c5e122b98c4b0f320c0992bc7196efe97bc54ff5d7feff1f",
   "sha256:a349e68d1d95c99b7f4d8813cc22470fb1d6716a8175ac5c8f7c0647966a6b54",
   "sha256:a4fbede034f9b92d8f884471a4f9028de13389af1a4e6de24b8a2d325f150eb6",
   "sha256:a505d35786820273ab27f58748ce5dda2f00470c089f5a04212a881633732926",
@@ -5886,6 +5899,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:abe2b745a67daf1f9665f537464d86a3e4fd5fbf636c3ba3e1ce8772f652be23",
   "sha256:ac14b1367100968c9eb2860889363de067c769b65e1d2520ec5477405223b84e",
   "sha256:acb95bbe698bf73ad99447a4e951f2ca7bc7c9123b2b09360537c9c763b46d6d",
+  "sha256:acef7216c3e0c274c9e269b76c352593ae55a734609c02d24b989a12be19f05d",
   "sha256:adf3f3de7da57b9a4f735002c03b4cc5b8ad17770a22300cb81f9222b3b9d8d6",
   "sha256:ae8feaaef9a97730b66b098c74df82e676288e3877707e07b87a92ab5935ecf0",
   "sha256:aff45da8a394ad63aaeaa878e7d1b72389e8e044864b2c7d415aedcf1e136e58",
@@ -5902,6 +5916,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:b504cfa4b188cdfa373fc9e0e463e1148cc1d52de330bc8234352f2ed4e1806b",
   "sha256:b5621ff3ab1a7202ae33fb7f63bbba2371ff9d9346c795fc5226d402c6bc1d48",
   "sha256:b5d4af17fff8e1b4917df02c1c6995fbe7c9abd530a0e6df13cf9b9ac9ceca76",
+  "sha256:b5e78823f9c9cb981ad6869e2b6b900108c56b07a3ace0b470e7ac12486d12cf",
   "sha256:b5ec2155432f27038a809aba1d7a0fcfc583c51378429b5268fbf6ccc98ea155",
   "sha256:b60f319caff438f4288e954b9415e7076f8491eb65fee946ee3cbf68f7141448",
   "sha256:b641617bb9f69e3b0cbc005270872e00ce9397214b10d5d8d203e92e7a1ddbad",
@@ -5916,6 +5931,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:ba519b89375f4a9c27cb4462df186cd405b4992bc5f36ea58ccf94d0423da8ff",
   "sha256:baa7cf789d7d6dc3fc09dd7728181176a890ff3dcf4c392a6a3479c6fe02044a",
   "sha256:bb30e5b39b8ab5c879a5c8809f9df0110e42806469e7b9caf80287cefa2fc052",
+  "sha256:bc924bac07003f0766d9cbdea99f1cb761816706a76f17be7cf7eed47de10dca",
   "sha256:bdf413b1d19f5914cf38849bb2bd736d27ffac7b34758ed24eda32b5f351c641",
   "sha256:be63ca2cbeb63a93556c5bfee3e07dc87f7068ffe6b3cf71ce0e6f67e68e6e75",
   "sha256:bece85cef62ff71ed2d874f0e71b1080052bd4c69022f2c707f99cf70507ee44",
@@ -5940,6 +5956,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:ca6fc2a30e185ec26cee9b01c12d0a9db4c8467edccf9434c9ba38367f389e1b",
   "sha256:cb8b8da4abaa8dca4639eb06fbc6533f1b5ed620fa941ad28ce88e9ea5147761",
   "sha256:cb91ac9f67ff925892c82e39e5fbf2dd939965200f8a1cfb3b5e813b84472827",
+  "sha256:cc70d4e73805c6f215c48bfcbf3d7dbf2bff1a90fc2d04b78626cb879c1abac4",
   "sha256:ccc8a8b91c01db6598737b18d1f9512e0ee410d0a141f25b4843fdeecb51b09b",
   "sha256:cce74b9b40f8db6eed5ce31325c2ce76da986b25ffb79600c23131750f225eca",
   "sha256:ce350d318ebbd4dfca697e3b01545ca29a772b031662940d88267baad2776db7",
@@ -5954,6 +5971,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:d2010ec157465f37ff4f5870843e5e4d8ce0311bf57e4f1ba30238d63ee6db56",
   "sha256:d20c9d373ac0f71f56f08cf5cd36179008b5c128a280b679bdd0d145d60d48ed",
   "sha256:d255b188fe584b513dc956b953571e97e03ac27f33cb149ad09f80cf6a4d5f77",
+  "sha256:d2f021726195bedbfd4fc21f9c02cb548a57f98be8b75efa9a2a66e7cc16483b",
   "sha256:d3488839ef23a1d163b1a8227815b04d0b4e3686db38ff356d5dffc08deb2d93",
   "sha256:d3a0546ad8797d8dbf8fb7384befa91e35ff6f4081ebf0a5ec3ca485b21e7141",
   "sha256:d3a54da88a433998dac72e38271fd88ef37b55e14296ebac949710e81a1378f2",
@@ -6001,6 +6019,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:ed8b5d783e7ec6786d0553f14b94ae27249fc214efa20f8b4c7c25fdb1f29fba",
   "sha256:eda559dab476d53a6d18ef7b54b9266f2b096b58b3320484ea3e4012a6c689fa",
   "sha256:edd96c672d07e1f99890c7e8571133011330ee6a6d3b5084e1ea66a3a4363101",
+  "sha256:eead37a023134161136dbece83f4d63168236eeebb2f81783c5b184edb1d1dde",
   "sha256:eef7c6369adf6609257416b8e3214347656583aeec78dcd3221425803711cda2",
   "sha256:ef532d5d13a05ce4855a35dccf4dd6ac36de966c4259840f5290cc97653e7b5a",
   "sha256:efef539478c1e53ba53550084284012c7eb76ac7d3a38848580960f07e47b7cc",
@@ -6008,6 +6027,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_KERN = new Set([
   "sha256:f0aa343ddabb16159f31263cfe29e05b90429a9bc316b385e23e946f32fb6487",
   "sha256:f0cbddd473a75f669a2e81645d9ccbce564d14eefd4d195c49bc913bc61bd491",
   "sha256:f17f2bec7c6aa771c0c038ccf280c269096da99c131cb9f9c790d4df734ac08e",
+  "sha256:f21aecb7b266f967817529605d6102583d647574adb553dec995f760e267795d",
   "sha256:f276021729c7c7c35778be8726ffb1ea7b48308914f4bdb0fa12794fe0d59a38",
   "sha256:f31144245206767b4647f3ca2699d6ef09a40c04646d3bf1384e6978b3238eff",
   "sha256:f320d12207311cd455f45f48b4aae1ea0689c80adfdec6b5a91027bf3fff9ac1",
@@ -28652,7 +28672,9 @@ const FHIR_IPS_MAPPING = Object.freeze([
 ]);
 // Die klinischen Elemente, die das Einlesen (_fhirIpsFelder) als Chips zurückliest, in seiner Reihenfolge.
 const FHIR_IPS_GELESENE_ZIELE = Object.freeze(['AllergyIntolerance.code', 'MedicationStatement.medicationCodeableConcept', 'Condition.code']);
-function _fhirPatientAusIdentitaet(id, inklSensibel) {
+function _fhirPatientAusIdentitaet(roh, inklSensibel) {
+  // Zurückgehaltene Namensbestandteile gehen auch dann nicht hinaus, wenn die Aufrufstelle die Identität roh reicht.
+  const id = inklSensibel ? roh : Object.fromEntries(Object.entries(roh || {}).filter(([f]) => !_namensfelder().includes(f) || !_namensfeldZurueck(f, data)));
   const T = FHIR_IPS_MAPPING;
   const vorname = _abbildungFeld(T, 'Patient.name.given'), familie = _abbildungFelder(T, 'Patient.name.family');
   const geschlecht = _abbildungFeld(T, 'Patient.gender'), geburt = _abbildungFeld(T, 'Patient.birthDate');
@@ -30220,7 +30242,7 @@ function isikDokumente(jetzt, opt) {
     // Herkunft je Ressource (Nachtrag U2-ADR-081): die Autorin ist die Person selbst, als logischer Verweis über die KVNR
     // (dieselbe Kennung wie `subject`), nicht nur als Name. Der KDL-Code „patienteneigen" bleibt.
     author: [Object.assign({ type: 'Patient', identifier: { system: T.kvnrSystem, value: kvnr } },
-      identitaetAnzeigename(id) ? { display: identitaetAnzeigename(id) } : {})],
+      inhaberNameFreigegeben(data, !!(opt && opt.sensibel)) ? { display: inhaberNameFreigegeben(data, !!(opt && opt.sensibel)) } : {})],
     description: beschreibung,
     securityLabel: [{ coding: [Object.assign({}, T.vertraulichkeit)] }],
     content: [{
@@ -30816,7 +30838,7 @@ function flowDelegationsExportEntscheid(weiter) {
   const eintrag = ((ankerDaten() && ankerDaten().verwalteteDepots) || []).find(x => x.depotUUID === aktiverSubKontext);
   const gespeichert = _beziehungZuLesen(eintrag);   // beim Anlegen gewählt oder zuletzt hier gewählt: vorgewählt
   const ak = aktuellerSitzungsAkteur();
-  const ankerName = (ak && akteurName(ak.personId)) || '';
+  const ankerName = (ak && akteurNameZurAusgabe(ak.personId)) || '';
   const optionenHTML = Object.keys(BEZIEHUNGS_CODES)
     .filter(c => c !== 'OTH')                                  // OTH ist der „ohne"-Weg, nicht als Beziehung wählbar
     .map(c => '<option value="' + escapeAttr(c) + '"' + (c === gespeichert ? ' selected' : '') + '>' +
@@ -30850,7 +30872,8 @@ function flowDelegationsExportEntscheid(weiter) {
   };
   // U2-ADR-467: Familienname und Vornamen, wie die Person sie eingetragen hat — nie aus dem Namen abgeleitet.
   const ankerPerson = (ak && (data && data.menschen || []).find((m) => m && m.id === ak.personId)) || {};
-  const namensteile = { familyName: ankerPerson.familyName || '', givenName: ankerPerson.givenName || '' };
+  const namensteile = { familyName: _namensfeldZurueck('familyName', ankerDaten()) ? '' : (ankerPerson.familyName || ''),
+    givenName: _namensfeldZurueck('givenName', ankerDaten()) ? '' : (ankerPerson.givenName || '') };
   if (bMit) bMit.onclick = () => { const c = bezWahl(); subDepotBeziehungSetzen(aktiverSubKontext, c); schliessen(); weiter({ anker: Object.assign({ name: ankerName, beziehungCode: c }, namensteile, rechtNachWahl()) }); };
   if (bOhne) bOhne.onclick = () => { schliessen(); weiter({ anker: Object.assign({ beziehungCode: 'OTH' }, rechtNachWahl()) }); };
 }
@@ -32471,12 +32494,12 @@ function herausgabeIdentitaetHTML() {
   const label = (feldId) => anzeigeName((feldDefFuer(idB, feldId) || {}).label, STRINGS.anzeigeSammelFeld);
   let h = '<div class="herausgabe-identitaet" data-herausgabe-identitaet><p class="einst-hint">' + escapeHTML(STRINGS.herausgabeIdentitaetHinweis) + '</p>';
   if (fehltName) {
-    h += '<label for="herausgabe-id-vorname">' + escapeHTML(label('givenName')) + '</label><input id="herausgabe-id-vorname" class="eingabe" type="text" autocomplete="given-name" data-herausgabe-id="givenName">';
-    h += '<label for="herausgabe-id-nachname">' + escapeHTML(label('familyName')) + '</label><input id="herausgabe-id-nachname" class="eingabe" type="text" autocomplete="family-name" data-herausgabe-id="familyName">';
+    h += '<label for="herausgabe-id-vorname">' + escapeHTML(label('givenName')) + '</label><input id="herausgabe-id-vorname" class="eingabe" type="text"' + _vorbefuellenAttr({ vorbefuellen: 'given-name' }) + ' data-herausgabe-id="givenName">';
+    h += '<label for="herausgabe-id-nachname">' + escapeHTML(label('familyName')) + '</label><input id="herausgabe-id-nachname" class="eingabe" type="text"' + _vorbefuellenAttr({ vorbefuellen: 'family-name' }) + ' data-herausgabe-id="familyName">';
   }
   if (fehltGeb) {
     h += '<span class="einst-label" id="herausgabe-id-geburt-label">' + escapeHTML(label('birthDate')) + '</span>' +
-      _datumDreifeldHTML('data-herausgabe-id="birthDate"', ' aria-labelledby="herausgabe-id-geburt-label"', DATUM_JAHR_MIN_GEBURT + '-01-01', _datumHeuteIso(), '', true);
+      _datumDreifeldHTML('data-herausgabe-id="birthDate"', ' aria-labelledby="herausgabe-id-geburt-label"', DATUM_JAHR_MIN_GEBURT + '-01-01', _datumHeuteIso(), '', _angabeDerTippenden());
   }
   return h + '</div>';
 }
@@ -32561,7 +32584,7 @@ function flowAnlassExport(anlassId, optionen) {
     const dateiBasis = _anlassDateinameBasis(def), dateiStamm = _anlassDateiStamm(def);
     // FHIR IPS: dasselbe Bündel geht als Datei, als Anhang im PDF und hinter dem Link hinaus.
     const ipsBundle = (anlassAusgabeStandard(def) === 'fhir-ips')
-      ? fhirIpsBundle(null, { sensibel: !!(opt && opt.sensibel), sprache: textsatzSpracheAktiv(), anlass: a.datensatz })
+      ? fhirIpsBundle(null, { sensibel: !!(opt && opt.sensibel), sprache: textsatzSpracheAktiv(), anlass: a.datensatz, anker: opt && opt.anker })
       : null;
     const mime = ipsBundle ? 'application/fhir+json' : 'application/json';
     // Die drei Ausgaben stammen aus EINEM Lauf (`anlassAusgaben`) — die Datei ist die erste,
@@ -32642,7 +32665,9 @@ function flowAnlassExport(anlassId, optionen) {
     return a;
   });
   if (optionen !== undefined) return bauen(optionen);
-  flowExportUebersicht({
+  /* U2-ADR-079 im Anlass-Weg: aus einem Sub-Depot fragt derselbe Dialog wie im Bereichs-Weg, wie die vertretende Person
+     erscheint; die Antwort (`anker`) geht in das IPS-Bündel (RelatedPerson) und in den Datensatz (vertretung.handelnd). */
+  const uebersicht = (anker) => flowExportUebersicht({
     kopfHTML: () => herausgabeAnHTML(an),   // U-5 Rest (D90): „An“ und „Format“ über der Wahl
     kopfVerdrahten: (box, neuZeichnen) => herausgabeAnVerdrahten(an, box, neuZeichnen),
     kennungen: anlassKennungen(anlassId),   // KEIN sektorId — s. „DIE FALLE" in flowExportUebersicht
@@ -32659,8 +32684,10 @@ function flowAnlassExport(anlassId, optionen) {
     nichtDabeiMitgeben: true,   // Weg zur Patientenkurzakte: „nicht dabei: …“ mit „doch mitgeben“
     // U-5 Rest (D94): der Fuß trägt „Abbrechen“ neben „Herausgeben“; er geht den Schließweg des Kreuzes (dieselbe Rückfrage), keinen zweiten.
     abbrechenBleibt: true,
-    aufFortfahren: bauen,
+    aufFortfahren: anker ? (o) => bauen(Object.assign({}, o, { anker })) : bauen,
   });
+  if (imSubKontext() && typeof ui !== 'undefined' && ui.modal) return flowDelegationsExportEntscheid((d) => uebersicht(d && d.anker));
+  uebersicht(null);
 }
 
 // Woher ein Messwert kommt, als Anzeige: Gerät und App, Name der Datei. Nur gelesen, nie bewertet (U2-ADR-530).
@@ -32968,7 +32995,7 @@ function notfallKernModell() {
     // NUR für Felder mit deklariertem `verweisZweck` angewandt — ein Feld ohne Zweck bekommt
     // weiterhin die reine `_wertTextMenschlich`-Darstellung, kein stiller Verhaltenswechsel
     // für andere NOTFALL_KERN_FELDER-Einträge.
-    let wert = _wertTextMenschlich(feld, roh);
+    let wert = _wertTextMenschlich(feld, roh, {});   // die Karte ist eine Ausgabe
     if (feld.verweisZweck) {
       const entitaet = feld.entitaet || 'person';
       const angereichert = Array.isArray(roh)
@@ -33041,8 +33068,8 @@ function notfallKontakte() {
   return kontakte;
 }
 function notfallKontakteVcard() {
-  const ident = (data && data.sektoren && data.sektoren.identity) || {};
-  const patient = identitaetAnzeigename(ident);
+  const ident = identitaetOhneZurueckgehaltenenNamen(data);   // auch die Zeile N: nur mit freigegebenen Teilen
+  const patient = inhaberNameFreigegeben();
   const kontakte = notfallKontakte();
   if (!kontakte.length) return '';      // kein anrufbarer Kontakt → kein QR (graziös, wie früher leer)
   const fn = patient ? (STRINGS.notfallKontakteVcardTitel + ' · ' + patient) : STRINGS.notfallKontakteVcardTitel;
@@ -33096,12 +33123,11 @@ function flowNotfallQR() {
    funktioniert im Browser; der QR ist optional. Datenebene rein/testbar; das Zeichnen
    ist — wie der Situationsblatt-PDF-Pfad — im Headless-Harness abgesichert. */
 function notfallKartenMeta() {
-  const ident = (data && data.sektoren && data.sektoren.identity) || {};
   // U2-ADR-277: komponierte bis dahin fest [givenName, familyName, secondLastName] — die einzige
   // Namens-Kompositionsstelle, die U2-ADR-256 nicht erfasst hatte. `identitaetAnzeigename()` achtet
   // `identity.displayFamilyNameFirst` — genau das Dokument, das eine fremde Person unter Druck liest,
   // zeigte den Namen sonst in der falschen Reihenfolge, wenn die Bürgerin das Feld gesetzt hatte.
-  const name = identitaetAnzeigename(ident);
+  const name = inhaberNameFreigegeben();
   return { name, datum: datumAnzeigenAusDate(new Date()) };
 }
 
@@ -33548,7 +33574,7 @@ function _liesListenUnterfeldWerte(sektorId, sel, uf, sprachfrei) {
   if (!werte.length) return undefined;
   return (sel.typWert === '*' || werte.length > 1) ? werte : werte[0];
 }
-function _liesSektorWertText(sektorId, feldId) {
+function _liesSektorWertText(sektorId, feldId, frei) {
   const sek = SEKTOR_BY_ID[sektorId];
   const feld = sek && sek.sektionen.flatMap(s => s.felder || []).find(f => f.id === feldId);
   if (!feld) return undefined;
@@ -33557,7 +33583,7 @@ function _liesSektorWertText(sektorId, feldId) {
   if (!feldSichtbar(feld, (data && data.sektoren && data.sektoren[sektorId]) || {}, bereichFelder(sektorId))) return undefined;
   const roh = feldRohwert(sektorId, feldId);   // M1 Zug 5/Zug 1 — die EINE Auflösung
   if (!feldEingetragen(feld, roh)) return undefined;
-  return feldWertText(feld, roh);
+  return feldWertText(feld, roh, { inklSensibel: !!frei, feldFreigabe: feldFreigabeTraegtUnterfelder(feld, sektorId) });   // eine Ausgabe: voller Eigenname nur mit Freigabe
 }
 // Wie _liesSektorWertText, hinter denselben Toren — aber der Optionswert (bzw. die Liste der Optionswerte) statt der
 // Beschriftung: der Schlüssel hängt nicht an der Sprache der Oberfläche (Befund FIM-STAMMDATEN-SPRACHABHAENGIG).
@@ -33605,7 +33631,7 @@ function baueAusMapping(sektorId, mapping, optionen) {
     const lsel = m.listenwerte ? _listenSelektorZerlegen(m.feld) : null;
     let w = lsel ? _liesListenUnterfeldWerte(sektorId, lsel, def, !!(optionen && optionen.sprachfrei))
       : (optionen && optionen.sprachfrei && def && Array.isArray(def.optionen))
-      ? _liesSektorOptionswert(sektorId, m.feld) : _liesSektorWertText(sektorId, m.feld);
+      ? _liesSektorOptionswert(sektorId, m.feld) : _liesSektorWertText(sektorId, m.feld, sensibelOk);
     if (w === undefined || w === '') continue;
     // U2-ADR-030 (Nachtrag) — Wahrheits-Filter: „selbstauskunft" ist die sichere Default-Wahrheit.
     // Ein signiert-verifiziert-stämmiger Wert (Weg 2) darf NICHT in einem iss:'selbstauskunft'-Credential
@@ -33637,7 +33663,7 @@ function baueAusMapping(sektorId, mapping, optionen) {
           if (optionen && Array.isArray(optionen._zurueck)) for (const id of weg) optionen._zurueck.push({ feld: m.feld, ziel: m.ziel, eintragId: id });
           if (!feldEingetragen(def, bleib)) continue;
           rohGefiltert = bleib;
-          w = (optionen && optionen.sprachfrei && def && Array.isArray(def.optionen)) ? bleib.map(String) : feldWertText(def, bleib);
+          w = (optionen && optionen.sprachfrei && def && Array.isArray(def.optionen)) ? bleib.map(String) : feldWertText(def, bleib, { inklSensibel: sensibelOk, feldFreigabe: feldFreigabeTraegtUnterfelder(def, sektorId) });
         }
       }
     }
@@ -33653,7 +33679,7 @@ function baueAusMapping(sektorId, mapping, optionen) {
     // die Abbildung `undefined`, entfällt das Ziel (die Abbildung meldet selbst, was nicht übernommen wurde). NUR für diese
     // Zeilen: bei allen anderen bleibt ein `undefined` stehen, daran erkennt die Format-Ausgabe einen nicht abbildbaren
     // Rohwert und meldet ihn (`unabgebildetMelden`, U2-ADR-465).
-    const wert = m.ausRohwert ? m.transform(rohGefiltert || feldRohwert(sektorId, m.feld), optionen) : (m.transform ? m.transform(w) : w);
+    const wert = m.ausRohwert ? m.transform(rohGefiltert || feldRohwert(sektorId, m.feld), optionen) : (m.transform ? (m.mitOptionen ? m.transform(w, optionen) : m.transform(w)) : w);
     if (m.ausRohwert && wert === undefined) continue;
     _formatPfadSchreiben(out, m.ziel, wert);
   }
@@ -33725,6 +33751,15 @@ function geburtsortAusPid(v) {
   return ['locality', 'region', 'country'].map((k) => (typeof v[k] === 'string' ? v[k].trim() : '')).filter(Boolean).join(', ');
 }
 
+// Der Familienname der Identitäts-Abbildung, mit zweitem Nachnamen. Ein zurückgehaltener zweiter Nachname geht nur mit Freigabe der
+// Person mit und nur, wenn die Auswahl der Ausgabe ihn nennt (nurKennungen). Die Tabelle unten verweist nur auf diese Funktion.
+function familienNameMitZweitem(w, opt) {
+  const b = bereichMitRolle('ankerNameFelder') || '';
+  const darf = (!opt || !opt.nurKennungen || opt.nurKennungen.has(b + '.secondLastName'))
+    && (!!(opt && opt.sensibel) || !feldIstSensibel(feldDefFuer(b, 'secondLastName'), b));
+  return [w, darf ? _liesSektorWertText(b, 'secondLastName', !!(opt && opt.sensibel)) : ''].filter(Boolean).join(' ');
+}
+
 // Bereich 1 — Identität als SD-JWT-VC (vollständiger Muster-Fall, IETF/eIDAS-orientierte Claims).
 const VC_IDENTITAET_MAPPING = Object.freeze([
   { feld: 'givenName',       ziel: 'given_name', register: [{ ziel: 'given_name', grad: 'exakt' }] },
@@ -33734,7 +33769,7 @@ const VC_IDENTITAET_MAPPING = Object.freeze([
   // KEINE eigene Mapping-Zeile (sonst überschriebe eine zweite Zeile auf denselben Zielpfad die
   // erste, statt sie zu ergänzen) — der W-10-Grundlinie steht die bewusste Lücke.
   { feld: 'familyName',      ziel: 'family_name',
-    transform: (w) => [w, _liesSektorWertText('identity', 'secondLastName')].filter(Boolean).join(' '),   // mit Tor (U2-ADR-102 §1)
+    mitOptionen: true, transform: familienNameMitZweitem,   // mit Tor (U2-ADR-102 §1)
     register: [{ ziel: 'family_name', grad: 'exakt' }] },
   // A461 (22.08.2026): `birthdate` bleibt strikt beim vollen ISO-Datum — anders als `family_name`
   // ist es ein typisiertes Datums-Claim, kein freier Text; ein blosses Jahr wäre dort keine
@@ -34160,11 +34195,13 @@ function sdJwtVcSozialversicherung(optionen) {
   // Vertretung nicht. Darum heißt der Schlüssel in_vertretung, und vertretungsart steht nur, wo die Art bekannt
   // ist und alle benannten Felder von der Person stammen, die gerade ausgibt. Die Aussage ist dann dieselbe wie im PDF.
   const inVertretung = [];
+  const vertretende = [];   // Kennungen: zwei leere Namen gelten nicht als dieselbe Person
   for (const m of VC_SOZIALVERSICHERUNG_MAPPING) {
     if (!Object.prototype.hasOwnProperty.call(claims, m.ziel)) continue;   // nur enthaltene Felder
     const st = _letzterStempel('socialInsurance', m.feld);
     if (st && st.eigenschaft === 'unter-vollmacht') {
-      inVertretung.push({ feld: m.ziel, durch: st.eingabeDurchName || '' });
+      inVertretung.push({ feld: m.ziel, durch: personNameZurAusgabe(st.akteur, st.eingabeDurchName) });
+      vertretende.push(st.akteur);
     }
   }
   const vc = {
@@ -34182,9 +34219,9 @@ function sdJwtVcSozialversicherung(optionen) {
       in_vertretung: inVertretung,
     };
     const akteur = aktuellerSitzungsAkteur();
-    const handelnd = (akteur && akteurName(akteur.personId)) || '';
+    const handelnd = (akteur && akteurNameZurAusgabe(akteur.personId)) || '';
     const art = _aktuelleVertretungsArt();
-    if ((art === 'vollmacht' || art === 'gesetzlich') && inVertretung.every(e => e.durch === handelnd)) vc._eingabe.vertretungsart = art;
+    if ((art === 'vollmacht' || art === 'gesetzlich') && vertretende.every((id) => !!akteur && id === akteur.personId)) vc._eingabe.vertretungsart = art;
   }
   vc.claims = claims;
   // UI-Meta (`__`, wird vor Datei/EUDIW verworfen): zurückgehaltene verifiziert-stämmige Felder für den Hinweis.
@@ -43044,8 +43081,12 @@ function empfaengerZuschnittModell(kreis, d, opt) {
     const roh = feldRohwert('identity', feld, undefined, quelle);
     if (typeof roh !== 'undefined') (subset.sektoren.identity || (subset.sektoren.identity = {}))[feld] = roh;
   }
-  if (ziehtMenschen && quelle && Array.isArray(quelle.menschen)) subset.menschen = tiefKopie(quelle.menschen);
-  verweisZieleNachziehen(subset, quelle, ausgenommen);
+  /* Im Register steht die Inhaberin ohne zurückgehaltene Namensbestandteile; die Ausnahme fürs Banner gilt nur für die Zeilen oben.
+     `opt.fuerFach` (nur der Schreibweg der Fächer): das Fach nimmt eine Einheit nur, wenn sie dem vollen Wert gleicht; ein gefiltertes
+     Register fiele dort ganz weg. Bis das Fach eine eigene gefilterte Einheit trägt, vergleicht er das ungefilterte. */
+  const registerKopie = (opt && opt.fuerFach) ? null : (e) => _menschenFuerAusschnitt([e], quelle)[0];
+  if (ziehtMenschen && quelle && Array.isArray(quelle.menschen)) subset.menschen = registerKopie ? quelle.menschen.map(registerKopie) : tiefKopie(quelle.menschen);
+  verweisZieleNachziehen(subset, quelle, ausgenommen, registerKopie);
   /* VERWEIS ZIEHT SENSIBLE DATEI (21.10.2026, VD-SEC-029, HOCH): ein Verweisfeld (`ref:mappe`, etwa das Profilfoto) zog die Datei nach,
      auf die es zeigt, auch eine als sensibel markierte, in einen engen Zuschnitt. Eine sensible Datei geht nur mit dem weiten Baustein; der
      Verweis bleibt stehen und zeigt beim Empfänger „nicht hinterlegt“. Hier, am Ausgang, gilt das für jeden Weg in die Mappe.
@@ -43206,12 +43247,12 @@ function _nachgezogeneOhneZurueckgenommene(subset, quelle) {
    ausdrücklich ausgenommen (Kreis-Ausnahme 'people.menschen' bzw. 'advanceCare.provisionInstruments'), zieht nichts sie
    wieder herein — die Ausnahme geht vor. Wächter: tests/sub-depot-personenverweise.test.js
    über tools/pakete-verweise-messen.js (jeder Baustein, alle zusammen, der Angehörigen-Cache). */
-function verweisZieleNachziehen(subset, quelle, ausgenommen) {
+function verweisZieleNachziehen(subset, quelle, ausgenommen, personKopie) {
   if (!subset || !quelle) return subset;
   const frei = (sek, feld) => !(typeof ausgenommen === 'function' && ausgenommen(sek, feld));
   const instrumente = () => (((quelle.sektoren || {}).advanceCare || {}).provisionInstruments);
   const ziele = [
-    { liste: () => (frei('people', 'menschen') ? quelle.menschen : null), hin: () => subset.menschen || (subset.menschen = []) },
+    { liste: () => (frei('people', 'menschen') ? quelle.menschen : null), hin: () => subset.menschen || (subset.menschen = []), kopie: personKopie },
     { liste: () => quelle.institutionen, hin: () => subset.institutionen || (subset.institutionen = []) },
     { liste: () => quelle.mappe, hin: () => subset.mappe || (subset.mappe = []) },
     { liste: () => (frei('advanceCare', 'provisionInstruments') ? instrumente() : null), hin: () => {
@@ -43235,7 +43276,7 @@ function verweisZieleNachziehen(subset, quelle, ausgenommen) {
       if (!fehlend.length) continue;
       const hin = z.hin();
       const da = new Set(hin.map((e) => e && e.id));
-      for (const e of fehlend) if (!da.has(e.id)) { hin.push(tiefKopie(e)); neu++; }
+      for (const e of fehlend) if (!da.has(e.id)) { hin.push(z.kopie ? z.kopie(e) : tiefKopie(e)); neu++; }
     }
     if (!neu) break;
   }
@@ -46788,8 +46829,8 @@ function _blattVorschlagZeileHTML(sektorId, def, darf) {
   const daten = ' data-blatt="' + escapeHTML(p.blatt) + '" data-blatt-sektor="' + escapeHTML(sektorId)
     + '" data-blatt-feld="' + escapeHTML(def.feldId) + '"';
   const knopf = gehoben
-    ? '<button type="button" class="btn-klein btn-sek" data-blatt-senken="1"' + daten + '>' + escapeHTML(STRINGS.blattSenkenKnopf) + '</button>'
-    : '<button type="button" class="btn-klein btn-sek" data-blatt-heben="1"' + daten + '>' + escapeHTML(STRINGS.blattHebenKnopf) + '</button>';
+    ? '<button type="button" class="btn btn-sek btn-klein" data-blatt-senken="1"' + daten + '>' + escapeHTML(STRINGS.blattSenkenKnopf) + '</button>'
+    : '<button type="button" class="btn btn-sek btn-klein" data-blatt-heben="1"' + daten + '>' + escapeHTML(STRINGS.blattHebenKnopf) + '</button>';
   return '<div class="blatt-vorschlag">' + marke + knopf + '</div>';
 }
 
@@ -50916,7 +50957,7 @@ function _personLeereFelderFuellen(vorhanden, neu) {
    schon in der Zeile (eingelesen kommen sie als Namen, im Depot als Verweis ins Register; das Bündel trägt nicht jede Person). */
 function _instrumentZeileGleich(r, e) {
   if (!r || !e || r.instrument !== e.instrument) return false;
-  const namen = (x) => (Array.isArray(x) ? x : []).map((p) => personName(p));
+  const namen = (x) => (Array.isArray(x) ? x : []).map((p) => personName(p, true));
   for (const k of Object.keys(e)) {
     if (k === 'instrument' || k === 'id') continue;
     if (k === 'authorizedPersons') { const da = namen(r[k]); if (!namen(e[k]).every((n) => da.includes(n))) return false; continue; }
@@ -53788,6 +53829,7 @@ function subKontextBetreten(depotUUID) {
   // Handelnde Person aus dem Anker merken (data zeigt noch auf den Anker); Anker-Akteur sichern.
   const ankerAk = aktuellerSitzungsAkteur();
   const handelnderName = (ankerAk && akteurName(ankerAk.personId)) || '';
+  const handelnderNameFrei = (ankerAk && akteurNameZurAusgabe(ankerAk.personId)) || '';
   if (!aktiverSubKontext) { _ankerData = data; _ankerAkteur = ankerAk; }   // Anker nur beim ersten Eintritt sichern
   aktiverSubKontext = depotUUID;
   data = sess.inhalt;                                           // ab jetzt zeigt data auf den Sub-Inhalt
@@ -53826,9 +53868,16 @@ function subKontextBetreten(depotUUID) {
   }
   // Sitzungs-Akteur im Sub-Kontext: dieselbe Person, aber 'unter-vollmacht', IM Sub-Depot eingetragen.
   // Ohne das würfe das Stempeln (Bearbeiten ginge nicht) und der Name wäre im Sub nicht auflösbar.
-  const vorhanden = (data.menschen || []).find(m => m.name === handelnderName);
+  /* Wiedergefunden wird die handelnde Person an ihrer Kennung in diesem Depot (`handelndeKennung` am Eintrag des Ankers) oder am
+     gleichlautenden vollen Namen, nie am gekürzten: „Erika“ träfe auch eine andere Erika. Neu angelegt wird sie mit dem freigegebenen
+     Namen, ohne Rest ohne Namen. Ein früher mit vollem Namen angelegter Eintrag bleibt, wie er ist. */
+  const _ankerEintrag = ((ankerDaten() && ankerDaten().verwalteteDepots) || []).find(x => x.depotUUID === depotUUID);
+  const menschenImSub = data.menschen || [];
+  const vorhanden = (_ankerEintrag && _ankerEintrag.handelndeKennung && menschenImSub.find(m => m.id === _ankerEintrag.handelndeKennung))
+    || (handelnderName ? menschenImSub.find(m => m.name === handelnderName) : null);
   // Versionstor: in einem neueren Sub wird die handelnde Person nicht angelegt; gelesen wird ohne eigenen Eintrag.
-  const subPersonId = vorhanden ? vorhanden.id : ((_subNeuereFassung.has(depotUUID) || _subMigrationFehler.has(depotUUID)) ? null : personSicherstellen(handelnderName));
+  const subPersonId = vorhanden ? vorhanden.id : ((_subNeuereFassung.has(depotUUID) || _subMigrationFehler.has(depotUUID)) ? null : personSicherstellen(handelnderNameFrei));
+  if (_ankerEintrag && subPersonId && handelnderName !== handelnderNameFrei) _ankerEintrag.handelndeKennung = subPersonId;
   if (subPersonId) setzeSitzungsAkteur({ personId: subPersonId, eigenschaft: 'unter-vollmacht', vollmachtsGrundlage: depotUUID });
   kontextZustandZuruecksetzen();                                // Sub-Sicht startet beim ersten Bereich, ohne Zustand des Ankers
   // Sub-Depot-Akzentfarbe aus den Anker-Metadaten lesen (Read-time-Fallback via subDepotAkzentToken).
@@ -56889,12 +56938,16 @@ function _personIrgendwoReferenziert(id) {
 // Render-Helper: liefert den aktuellen ANZEIGE-Namen aus einem Ref-Objekt. `override` (String)
 // hat Vorrang vor der Auflösung. Leere/unbekannte Refs liefern '' — der Render-Pfad zeigt dann
 // die eine Leer-Phrase. Keine HTML-Escape hier (passiert beim Rendern).
-function personName(refObj) {
+// `voll`: die Anzeige in der eigenen App und die eigenen Erklärungen; ohne die Angabe gefiltert (s. personNameZurAusgabe).
+// Gesetzt, während eine Ausgabe an andere gezeichnet wird: dann gilt kein `voll`.
+let _nurFreigegebeneNamen = false;
+function personName(refObj, voll) {
   if (!refObj) return '';
   if (typeof refObj === 'string') return refObj;            // toleranter Fallback: blanker String wirkt wie override
   if (typeof refObj.override === 'string' && refObj.override) return refObj.override;
   const p = (data && Array.isArray(data.menschen) ? data.menschen : []).find(m => m.id === refObj.ref);
-  return (p && p.name) || '';
+  const name = (p && p.name) || '';
+  return ((voll === true && !_nurFreigegebeneNamen) || !name) ? name : personNameZurAusgabe(refObj.ref, name);
 }
 /* ── „Volle Personalie" (F8, die Freigabe 10.08.2026) ─────────────────────────────────────
    Mehrere amtliche Wortlaute (Vorsorgevollmacht, Betreuungsverfügung) verlangen für Vollmacht-
@@ -58038,11 +58091,11 @@ function institutionenVorschlag(art) {
 }
 // Generischer Dispatcher — wählt nach Entitätstyp den passenden Lookup. `typ` ist 'person',
 // 'institution' oder 'mappe' (U2-ADR-013). Weitere Entitätstypen hängen sich hier ein.
-function entitaetAnzeige(refObj, typ) {
+function entitaetAnzeige(refObj, typ, voll) {
   if (typ === 'institution') return institutionName(refObj);
   if (typ === 'mappe') return mappeName(refObj);
   if (typ === 'bank-power-of-attorney') return bankvollmachtAnzeige(refObj);
-  return personName(refObj);
+  return personName(refObj, voll);
 }
 
 /* ── E2 D0 — Verweis-Export-Regel (15.07.2026, D0-Matrix) ────────────────────────────────────
@@ -58126,7 +58179,8 @@ function _verweisExportZeile(entitaet, zweck, roh, kontextWert) {
     ? (data && Array.isArray(data.institutionen) ? data.institutionen : []).find(x => x.id === roh.ref)
     : (data && Array.isArray(data.menschen) ? data.menschen : []).find(m => m.id === roh.ref);
   if (!eintrag) return '';
-  const gefiltert = verweisExportFelder(zweck, entitaet, eintrag, kontextWert);
+  const gefiltert = verweisExportFelder(zweck, entitaet, entitaet === 'institution' ? eintrag
+    : Object.assign({}, eintrag, { name: personNameZurAusgabe(eintrag.id, eintrag.name, data) }), kontextWert);
   if (!gefiltert) return '';
   /* Die Art einer Institution ist eine Kennung ('krankenkasse'), keine Beschriftung — sie stand als Rohwert in der Notfall-Ansicht
      („Beispielkasse · krankenkasse", 26.09.2026). Angezeigt wird die Beschriftung; eine unbekannte Kennung fällt weg. */
@@ -59551,6 +59605,48 @@ function listenEintragVerschieben(sektorId, feldId, index, richtung) {
 }
 
 // Anzeige-Name eines Akteurs (Person aus data.menschen[]); '' wenn unbekannt.
+/* DER NAME DER PERSON IN EINER AUSGABE (Befund NAME-ZURUECKGEHALTEN, 20.12.2026). Zurückhalten gilt für die Weitergabe, auch für den
+   zusammengesetzten und den gespeicherten Namen: hinaus geht nur, was freigegeben ist, ohne Rest kein Name. Festgemacht an der
+   Kennung der Person, nicht am Text: für die Inhaberin (im Sub-Depot auch für die handelnde Person aus dem Anker) wird der Name aus
+   der Identität gerechnet, sobald sie einen Namensbestandteil zurückhält; jeder andere Name bleibt, wie er steht. Bildschirm und
+   Speicherung sind davon nicht berührt. */
+function _identitaetDes(depot) { return (depot && depot.sektoren && depot.sektoren.identity) || {}; }
+// Welche Felder den Namen tragen, sagt die Vorlage (Rolle `ankerNameFelder`); dieselbe Rolle speist den gespeicherten Namen.
+function _namensfelder() { const b = bereichMitRolle('ankerNameFelder'); return (b && bereichRolle(b, 'ankerNameFelder')) || []; }
+function _namensfeldZurueck(feld, depot) {
+  const b = bereichMitRolle('ankerNameFelder') || '';
+  return feldIstSensibel(feldDefFuer(b, feld) || { id: feld }, b, depot);
+}
+function nameZurueckgehalten(depot) {
+  const id = _identitaetDes(depot);
+  return _namensfelder().some((f) => !!id[f] && _namensfeldZurueck(f, depot));
+}
+function identitaetOhneZurueckgehaltenenNamen(depot) {
+  const aus = Object.assign({}, _identitaetDes(depot));
+  for (const f of _namensfelder()) if (aus[f] && _namensfeldZurueck(f, depot)) delete aus[f];
+  return aus;
+}
+// `frei`: die Person gibt das Zurückgehaltene für genau diese Weitergabe ausdrücklich frei (opt.sensibel); ohne die Angabe gefiltert.
+function inhaberNameFreigegeben(depot, frei) { return identitaetAnzeigename(frei === true ? _identitaetDes(depot || data) : identitaetOhneZurueckgehaltenenNamen(depot || data)); }
+function personNameZurAusgabe(personId, gespeichert, depot, frei) {
+  const quelle = depot || data;
+  // Ohne zurückgehaltenen Namensbestandteil gibt es nichts zu rechnen.
+  if (frei === true || !(nameZurueckgehalten(quelle) || (imSubKontext() && nameZurueckgehalten(ankerDaten())))) return gespeichert || '';
+  let von = null;
+  if (personId && imSubKontext() && ((sitzungsAkteur && personId === sitzungsAkteur.personId)
+    || personId === (_aktiverSubEintrag() || {}).handelndeKennung)) von = ankerDaten();
+  else if (personId && quelle && _ankerAkteur && quelle === _ankerData && personId === _ankerAkteur.personId) von = quelle;
+  else if (personId && quelle && (personId === quelle.inhaberPersonId
+    || (quelle === data && (personId === _inhaberPersonIdFinden()
+      || (sitzungsAkteur && sitzungsAkteur.eigenschaft === 'selbst' && personId === sitzungsAkteur.personId))))) von = quelle;
+  return (von && nameZurueckgehalten(von)) ? inhaberNameFreigegeben(von) : (gespeichert || '');
+}
+function akteurNameZurAusgabe(personId, frei) { return personNameZurAusgabe(personId, akteurName(personId), undefined, frei); }
+// Die Inhaberin eines Sub-Depots: ihr gespeicherter Name aus der Liste des Ankers, gefiltert nach IHREN Entscheidungen.
+function _menschenFuerAusschnitt(liste, depot) {
+  return tiefKopie(liste).map((m) => { if (m && m.name) m.name = personNameZurAusgabe(m.id, m.name, depot); return m; });
+}
+function subNameZurAusgabe(frei) { return (frei !== true && nameZurueckgehalten(data)) ? inhaberNameFreigegeben(data) : aktiverSubName(); }
 function akteurName(personId) {
   const p = (data && data.menschen || []).find(m => m.id === personId);
   return (p && p.name) ? p.name : '';
@@ -59736,13 +59832,20 @@ function _modalSchliesswegeSetzen(host, versuch) {
   host.onclick = (e) => { if (e && e.target === host) versuch(); };
   _modalEscHoerer = (e) => { if (e && e.key === 'Escape' && _modalBelegt() && !e.defaultPrevented) { e.preventDefault(); versuch(); } };
   if (document.addEventListener) document.addEventListener('keydown', _modalEscHoerer);
-  return _modalEscHoerer;
 }
 function _modalSchliesswegeLoesen() {
   const host = document.getElementById('modal-rueck');
   if (host) host.onclick = null;
   if (_modalEscHoerer && document.removeEventListener) document.removeEventListener('keydown', _modalEscHoerer);
   _modalEscHoerer = null;
+}
+/* Befund DIALOG-HANDLER-HAELT-PASSWORT (20.12.2026): #modal-rueck und #modal-inhalt bleiben stehen, Esc hört am Dokument. Was dort hängt, hält
+   die Umgebung seines Dialogs im Speicher, bei einem Passwort-Dialog auch das Passwort, bis der nächste Dialog öffnet. Darum löst es
+   jedes Schließen und jede Sperre. Die Knöpfe und Felder fallen mit dem Inhalt weg. Probe: tests/schliessen-raeumt-klartext.test.js. */
+function _modalHandlerLoesen() {
+  _modalSchliesswegeLoesen();
+  const box = document.getElementById('modal-inhalt');
+  if (box) { box.oninput = null; box.onchange = null; }
 }
 /* Hintergrund eines offenen Dialogs (BITV 2.4.3 Fokusreihenfolge, 2.4.11 Fokus nicht verdeckt; 13.12.2026). Vorher verließ Tab jeden
    Dialog und landete verdeckt unter dem Hintergrund in Seitenleiste und Kopfleiste. Offen: #overlay und jedes Kind von #app bekommen
@@ -59766,6 +59869,7 @@ function _modalHintergrundSetzen(offen) {
     else if (!(el.id === 'content' && el.getAttribute('aria-hidden') === 'true')) el.removeAttribute('inert');
   }
   if (!offen) {
+    _modalHandlerLoesen();   // jeder Weg, der den Dialog schließt, kommt hier vorbei
     const f = _modalHintergrundSetzen.fokus;
     _modalHintergrundSetzen.fokus = null;
     if (f && f.isConnected !== false && typeof f.focus === 'function' && !(f.closest && f.closest('[inert]'))) {
@@ -59973,12 +60077,9 @@ const ui = {
     // #overlay:100) und ist position:fixed am Viewport. Der Dialog-INHALT startet oben (host.scrollTop=0);
     // der Fenster-Scroll wird beim Schließen zurückgesetzt statt hart auf 0 (kein Verlust der Stelle).
     try { if (host.scrollTop != null) host.scrollTop = 0; } catch (_) {}
-    let meinEscHoerer = null;
     const schliessen = () => {
       host.classList.remove('an'); box.innerHTML = '';
       _modalHintergrundSetzen(false);
-      // Esc und Hintergrund lösen sich nur, wenn sie noch diesem Dialog gehören (ein später geöffneter hat eigene).
-      if (meinEscHoerer && _modalEscHoerer === meinEscHoerer) _modalSchliesswegeLoesen();
       try { if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, _scrollVorModal); } catch (_) {}
       if (_dialogAusReihe === _ausReihe) _dialogAusReihe = null;
       // Nach dem Schließen, nicht darin: ein Aufrufer, der schliesst und gleich den nächsten Dialog öffnet,
@@ -60014,7 +60115,7 @@ const ui = {
     if (abbr) abbr.onclick = abbrechenBleibt ? schliessenVersuch : abbrechenSchliessen;
     const x = document.getElementById('m-x');
     if (x) x.onclick = schliessenVersuch;
-    if (pflicht) _modalSchliesswegeLoesen(); else meinEscHoerer = _modalSchliesswegeSetzen(host, schliessenVersuch);
+    if (pflicht) _modalSchliesswegeLoesen(); else _modalSchliesswegeSetzen(host, schliessenVersuch);
     if (zweitAktion && typeof zweitAktion.handler === 'function') {
       const zweit = document.getElementById('m-zweit');
       if (zweit) zweit.onclick = () => _modalAktionMitNetz(zweitAktion.handler, schliessen);
@@ -60700,7 +60801,7 @@ function _sucheVerdrahten() {
       liste.hidden = false; aktivIdx = -1;
       try { eingabe.setAttribute('aria-expanded', 'true'); } catch (_) {}
       const neu = liste.querySelector('[data-suche-neu]');
-      if (neu) neu.onmousedown = (ev) => { try { ev.preventDefault(); } catch (_) {} neueAngabe(); };
+      if (neu) beimLoslassenAusfuehren(neu, neueAngabe);
       return;
     }
     // Gruppen mit Kopf (U-8, D99), je Treffer das Quellen-Icon und der Pfad (D98). Leere Gruppen erscheinen nicht.
@@ -60733,10 +60834,8 @@ function _sucheVerdrahten() {
     liste.innerHTML = html;
     liste.hidden = false; aktivIdx = -1;
     try { eingabe.setAttribute('aria-expanded', 'true'); } catch (_) {}
-    // mousedown VOR blur (wie comboVerdrahten): preventDefault hält den Fokus im Eingabefeld,
-    // ein anschließendes blur() feuert dafür gar nicht erst.
     liste.querySelectorAll('li[data-idx]').forEach((li, i) => {
-      li.onmousedown = (ev) => { try { ev.preventDefault(); } catch (_) {} waehleTreffer(aktuelleTreffer[i]); };
+      beimLoslassenAusfuehren(li, () => waehleTreffer(aktuelleTreffer[i]));
     });
   };
 
@@ -61783,6 +61882,13 @@ async function _depotAusPasswortFinalisieren(pw, name, vorname, nachname, bereic
   return vorschauUebernommen;
 }
 
+/* Vorschlag oder Häkchen neben einem Eingabefeld (WCAG 2.5.2, 19.12.2026): Das Drücken hält nur den Fokus im Feld (sonst liefe dessen
+   blur vor der Auswahl), ausgeführt wird beim Loslassen auf demselben Element. Wer vorher wegzieht, löst nichts aus. */
+function beimLoslassenAusfuehren(el, tun) {
+  el.onmousedown = (ev) => { try { ev.preventDefault(); } catch (_) {} };
+  el.onclick = () => tun();
+}
+
 /* FELD-FEHLER-NICHT-ZUGEORDNET (Barrierefreiheits-Audit 06.09.2026, Befund 3; WCAG 3.3.1 und 4.1.2, Stufe A): die Klasse
    feld-fehler entsteht nur in diesen Helfern. Wer ein Feld als fehlerhaft markiert, setzt zugleich aria-invalid="true" und
    aria-describedby auf einen sichtbaren Fehlertext; Lösen nimmt alle drei zurück. role="alert" an der Meldung sagt sie an,
@@ -62408,10 +62514,10 @@ function _depotIdentitaetUndPasswortAbfragen(opts) {
       // stand nur seine Beschriftung über den Knöpfen und das Feld darunter).
       (!sub ? ('<fieldset class="anlegen-name"><legend>' + escapeHTML(STRINGS.anlegenNameTitel) + '</legend>' +
         '<div class="anlegen-name-felder"><div>') : '') +
-      '<label for="id-vorname">' + STRINGS.idVornameLabel + '</label><input id="id-vorname" type="text" autocomplete="given-name" value="' + escapeHTML(opts.vornameDefault || '') + '">' +
+      '<label for="id-vorname">' + STRINGS.idVornameLabel + '</label><input id="id-vorname" type="text"' + _vorbefuellenAttr({ vorbefuellen: 'given-name' }, sub) + ' value="' + escapeHTML(opts.vornameDefault || '') + '">' +
       '<div id="id-vorname-fehler" class="feld-inline-fehler" role="alert" hidden></div>' +
       (!sub ? '</div><div>' : '') +
-      '<label for="id-nachname">' + STRINGS.idNachnameLabel + (sub ? ' <span class="vd-stand">' + escapeHTML(STRINGS.optionalKlammer) + '</span></label>' : '</label>') + '<input id="id-nachname" type="text" autocomplete="family-name" value="' + escapeHTML(opts.nachnameDefault || '') + '">' +
+      '<label for="id-nachname">' + STRINGS.idNachnameLabel + (sub ? ' <span class="vd-stand">' + escapeHTML(STRINGS.optionalKlammer) + '</span></label>' : '</label>') + '<input id="id-nachname" type="text"' + _vorbefuellenAttr({ vorbefuellen: 'family-name' }, sub) + ' value="' + escapeHTML(opts.nachnameDefault || '') + '">' +
       '<div id="id-nachname-fehler" class="feld-inline-fehler" role="alert" hidden></div>' +
       // Nur beim Anker (!sub): die Bürgerin trägt hier IHREN eigenen Namen als handelnde Person ein; der Hinweis steht oben in der
       // Gruppe (Wortlaute-und-B16-Auftrag, 14.08.2026, Zug 1; Ort seit 01.11.2026).
@@ -70013,9 +70119,9 @@ function prueftermineSektionHTML() {
           '<div class="ampel-text"><span class="ampel-label">' + escapeHTML(r.name) + '</span>' +
             '<span class="ampel-meta">' + meta + '</span></div>',
           '<div class="ampel-aktionen">' +
-            (r.sektorId ? '<button type="button" class="btn-klein btn-sek" data-prtm-bearb="' + escapeHTML(r.id) + '">' + escapeHTML(STRINGS.ampelAnsehen) + '</button>' : '') +
+            (r.sektorId ? '<button type="button" class="btn btn-sek btn-klein" data-prtm-bearb="' + escapeHTML(r.id) + '">' + escapeHTML(STRINGS.ampelAnsehen) + '</button>' : '') +
             ((r.ereignisAnlaesse && r.ereignisAnlaesse.length)
-              ? '<button type="button" class="btn-klein" data-prtm-ereignis-schliessen="' + escapeHTML(r.id) + '">' + escapeHTML(STRINGS.ereignisAnlassSchliessenKnopf) + '</button>'
+              ? '<button type="button" class="btn btn-sek btn-klein" data-prtm-ereignis-schliessen="' + escapeHTML(r.id) + '">' + escapeHTML(STRINGS.ereignisAnlassSchliessenKnopf) + '</button>'
               : '') +
             /* KEIN „geprüft" AN EINER FRIST (Posten 3, 21.08.2026). Ein Prüftermin wird
                abgehakt und kommt wieder; eine Frist verstreicht ein einziges Mal. Der Haken
@@ -70023,9 +70129,9 @@ function prueftermineSektionHTML() {
                Ein Knopf, der nichts bewirken kann, ist an dieser Stelle keine Kleinigkeit:
                die Bürgerin hakte ab und hielte die Sache für erledigt. */
             // Eine ältere Kind-Datei wird nicht abgehakt, sondern nachgezogen (U2-ADR-454).
-            (r.istKindDatei ? '<button type="button" class="btn-klein" data-prtm-kind-datei="' + escapeHTML(r.depotUUID) + '">' + escapeHTML(STRINGS.btnKindDateiAktualisieren) + '</button>' :
+            (r.istKindDatei ? '<button type="button" class="btn btn-sek btn-klein" data-prtm-kind-datei="' + escapeHTML(r.depotUUID) + '">' + escapeHTML(STRINGS.btnKindDateiAktualisieren) + '</button>' :
             (r.istFrist || r.ausZeile) ? '' :
-              '<button type="button" class="btn-klein" data-prtm-geprueft="' + escapeHTML(r.id) + '">' + escapeHTML(STRINGS.ampelGeprueft) + '</button>') +
+              '<button type="button" class="btn btn-sek btn-klein" data-prtm-geprueft="' + escapeHTML(r.id) + '">' + escapeHTML(STRINGS.ampelGeprueft) + '</button>') +
           '</div>',
         ],
       });
@@ -70070,8 +70176,8 @@ function prueftermineSektionHTML() {
           '<div class="ampel-text"><span class="ampel-label">' + escapeHTML(r.name) + '</span>' +
             '<span class="ampel-meta">' + meta + '</span></div>',
           '<div class="ampel-aktionen">' +
-            (r.sektorId ? '<button type="button" class="btn-klein btn-sek" data-prtm-bearb="' + escapeHTML(r.id) + '">' + escapeHTML(STRINGS.prueftermineOhneEintragen) + '</button>' : '') +
-            (hatEreignis ? '<button type="button" class="btn-klein" data-prtm-ereignis-schliessen="' + escapeHTML(r.id) + '">' + escapeHTML(STRINGS.ereignisAnlassSchliessenKnopf) + '</button>' : '') +
+            (r.sektorId ? '<button type="button" class="btn btn-sek btn-klein" data-prtm-bearb="' + escapeHTML(r.id) + '">' + escapeHTML(STRINGS.prueftermineOhneEintragen) + '</button>' : '') +
+            (hatEreignis ? '<button type="button" class="btn btn-sek btn-klein" data-prtm-ereignis-schliessen="' + escapeHTML(r.id) + '">' + escapeHTML(STRINGS.ereignisAnlassSchliessenKnopf) + '</button>' : '') +
           '</div>',
         ],
       });
@@ -72404,7 +72510,7 @@ function empfaengerkreisGiltBisVorschlaege(d) {
     try { bis = _fachGiltBisNormal(rec && rec.timeLimitedUntilIfAgreed); } catch (e) { bis = null; }
     if (!bis) continue;
     const personen = (Array.isArray(rec.authorizedPersons) ? rec.authorizedPersons : [])
-      .map((p) => personName(p)).filter(Boolean);
+      .map((p) => personName(p, true)).filter(Boolean);
     raus.push({ giltBis: bis, personen });
   }
   return raus;
@@ -72464,7 +72570,7 @@ function _empfaengerFaecherFuerSchreibweg(d, depotUUID) {
        Proben: tests/fach-liste-unterfelder.test.js, tests/fach-ganze-einheiten.test.js. */
     let namen = [];
     try {
-      const zuschnitt = empfaengerZuschnittModell(k, quelle);
+      const zuschnitt = empfaengerZuschnittModell(k, quelle, { fuerFach: true });
       namen = _zerfallEinheiten(zuschnitt)
         .filter((e) => _kanonischJSON(e.wert) === voll.get(e.name) || (FACH_DEFINITIONSEINHEITEN.includes(e.name) && voll.has(e.name)))
         .filter((e) => e.name !== 'eigeneWidersprueche')   // WIDERSPRUCH-SELBSTWEG: ein Kreis trägt den Widerspruch nie zu Dritten
@@ -72527,7 +72633,21 @@ async function empfaengerDateiHerausgeben(kreis, passwort, opt) {
 function empfaengerPdfModell(kreis) {
   const zuschnitt = empfaengerZuschnittModell(kreis);
   if (!zuschnitt || typeof zuschnitt !== 'object' || Array.isArray(zuschnitt)) return null;   // schließt zu, nie zurück auf data
-  const modell = vollDepotModell({ sensibel: true, quelle: zuschnitt });   // der Zuschnitt ist schon gefiltert; nichts dazu, nichts weg
+  /* Die Namensfelder stehen fürs Banner roh im Zuschnitt. Als ANGABE gedruckt wären sie nicht mehr das Banner: ein zurückgehaltener
+     Bestandteil steht nur mit dem weiten Baustein in den Zeilen. */
+  const weit = ((kreis && kreis.bausteine) || []).some((id) => !!(_empfaengerBausteinById(id) || {}).weit);
+  let zuDrucken = zuschnitt;
+  if (!weit && zuschnitt.sektoren && zuschnitt.sektoren.identity) {
+    const identity = Object.assign({}, zuschnitt.sektoren.identity);
+    for (const f of _namensfelder()) if (identity[f] && _namensfeldZurueck(f, data)) delete identity[f];
+    zuDrucken = Object.assign({}, zuschnitt, { sektoren: Object.assign({}, zuschnitt.sektoren, { identity }) });
+  }
+  // `sensibel: true` heißt hier nur „der Zuschnitt ist schon gefiltert“, nicht „die Person gibt ihren Namen frei“: Verweise auf sie
+  // selbst bleiben gefiltert, außer beim weiten Baustein.
+  let modell;
+  _nurFreigegebeneNamen = !weit;
+  try { modell = vollDepotModell({ sensibel: true, quelle: zuDrucken }); }   // der Zuschnitt ist schon gefiltert; nichts dazu
+  finally { _nurFreigegebeneNamen = false; }
   modell.bereiche = modell.bereiche.filter((b) => !b.leer);
   return { modell, zuschnitt, meta: empfaengerPdfMeta(zuschnitt) };
 }
@@ -72851,6 +72971,8 @@ function flowEmpfaengerkreisBearbeiten(id, vorauswahl) {
       _kreisBereichsbausteineSichtbar(gewaehlt).filter(id => gewaehlt.has(id) || _kreisBausteinErlaubt(id, kreis && kreis.vertretung))
         .map(id => _kreisBausteinZeileHTML(id, gewaehlt.has(id))).join('') +
       '<div id="kreis-geschuetzt"></div>' +
+      // Der Name steht als Kennzeichnung in jedem Ausschnitt (U2-ADR-060/-062), auch ein zurückgehaltener: das wird hier gesagt.
+      (STRINGS.kreiseNameBleibtHinweis ? textElement('p', 'class="einst-hint"', STRINGS.kreiseNameBleibtHinweis) : '') +
       '<div id="kreis-fehler" class="modal-fehler" role="alert" hidden></div>',
     primaerLabel: STRINGS.kreiseSpeichernKnopf,
     onPrimaer: async (schliessen) => {
@@ -76237,7 +76359,7 @@ function _gebwizSubDepotVorschlagen(idx) {
   const liste = (data.sektoren['people'] && data.sektoren['people'].childrenAndDependants) || [];
   const eintrag = liste[idx];
   if (!eintrag || eintrag.subDepotAbgelehnt) return;
-  const name = personName(eintrag.person) || STRINGS.dokumentErkanntTitel;
+  const name = personName(eintrag.person, true) || STRINGS.dokumentErkanntTitel;
   ui.modal({
     titel: STRINGS.gebwizSubDepotVorschlagTitel,
     koerperHTML: '<p>' + escapeHTML(STRINGS.gebwizSubDepotVorschlagText.replace('{name}', name)) + '</p>',
@@ -76977,7 +77099,7 @@ function _datenPrimitivLesen(def, data) {
     }
     case 'personenNamen': {
       const liste = Array.isArray(sek[def.feld]) ? sek[def.feld] : [];
-      if (def.unterfeld) return liste.map((e) => e && e[def.unterfeld] && personName(e[def.unterfeld])).filter(Boolean);
+      if (def.unterfeld) return liste.map((e) => e && e[def.unterfeld] && personName(e[def.unterfeld], true)).filter(Boolean);
       return _pvRefmNamen(liste);
     }
     case 'listenfeldPersonenNamen': {
@@ -83703,7 +83825,8 @@ function verdrahteSektorAktionen(c, sektorId, s, darf) {
       const sid = b.getAttribute('data-herausgeben');
       const anlass = kurzakteAnlassFuerBereich(sid);
       // Im Sub-Kontext entscheidet die vertretende Person am Export, ob ihr Name im Dokument steht (U2-ADR-079). Diese Wahl trägt
-      // der Bereichsweg; der Anlass-Weg kennt sie nicht. Darum führt Herausgeben für eine vertretene Person in den Bereichsweg.
+      // der Bereichsweg; Herausgeben für eine vertretene Person führt darum dorthin. Der Anlass-Weg stellt dieselbe Frage, wenn er
+      // über „Herausgeben für einen Anlass“ betreten wird (flowAnlassExport).
       if (!anlass || imSubKontext()) return flowHerausgeben(sid);
       bearbeitungSpeichern();   // offene Eingaben, auch getippter Chip-Text, gehören dazu
       return flowAnlassExport(anlass);
@@ -85050,6 +85173,15 @@ function renderSituation(sitOrId, optionen) {
   // Click-Through auf sektor-gezogene Zeilen.
   c.querySelectorAll('[data-klick-sektor]').forEach(row => {
     row.onclick = () => oeffneSektorFeld(row.getAttribute('data-klick-sektor'), row.getAttribute('data-klick-feld'));
+    if (row.tagName === 'BUTTON') return;
+    // BITV 9.2.1.1 und 9.4.1.2: die Feldzeile ist ein Verweis ins Feld, auch mit der Tastatur. Nur am Bildschirm, nie im Druck.
+    row.setAttribute('role', 'link');
+    row.setAttribute('tabindex', '0');
+    row.onkeydown = (ev) => {
+      if (ev.key !== 'Enter' || ev.target !== row) return;   // ein Knopf oder Verweis im Wert behält seine eigene Taste
+      ev.preventDefault();
+      row.onclick();
+    };
   });
   // Zug 2: Link zu einer verwandten Situation (z. B. Verwitwung → „Nach einem Todesfall").
   const verwandtBtn = c.querySelector('[data-klick-situation]');
@@ -85159,6 +85291,10 @@ function _aufzaehlungVerbinden(texte) {
   // Auch die Auslassung der BMJ-Bausteine („… befinde ...“, seit 01.10.2026 im amtlichen Wortlaut) zählt als Satzzeichen der Aufzählung.
   return texte.map(t => String(t).replace(/(?:\s*(?:\.\.\.|…))?[\s,;]*$/, '')).filter(Boolean).join(', ');
 }
+// Die Freigabe der Person für genau diese Ausgabe: `inklSensibel` (Bereichs-Wege) oder `sensibel` (Format-Optionen).
+function optFreigabe(opt) {
+  return !!(opt && (opt.inklSensibel || opt.sensibel));
+}
 function feldWertText(feld, roh, opt) {
   // opt.leer (16.11.2026): was für „nichts anzuzeigen“ steht. Vorgabe ist der Platzhalter der Anzeige; wer nur wissen will, ob es
   // etwas zu zeigen gibt (die Suche), fragt mit { leer: '' } und vergleicht keinen Anzeigetext.
@@ -85188,12 +85324,12 @@ function feldWertText(feld, roh, opt) {
       const e = mappeEintrag(roh && roh.ref);
       return (e && (e.beschriftung || e.dateiname)) || leer;
     }
-    return entitaetAnzeige(roh, feld.entitaet || 'person') || leer;
+    return entitaetAnzeige(roh, feld.entitaet || 'person', optFreigabe(opt)) || leer;
   }
   if (feld.typ === 'refMehrfach') {
     // U2-ADR-065: Array von {ref,override} → Namen, „, "-getrennt (Anzeige-Reihenfolge = Array-Reihenfolge).
     const arr = Array.isArray(roh) ? roh : [];
-    return arr.map(e => entitaetAnzeige(e, feld.entitaet || 'person')).filter(Boolean).join(', ') || leer;
+    return arr.map(e => entitaetAnzeige(e, feld.entitaet || 'person', optFreigabe(opt))).filter(Boolean).join(', ') || leer;
   }
   if (feld.typ === 'auswahl') {
     const opt = (Array.isArray(feld.optionen) ? feld.optionen : []).find(o => o.wert === roh);
@@ -85386,15 +85522,14 @@ function situationModell(sitOrId) {
 // erfunden, nur der Anker-Generierer.
 function situationPdfMeta(sitOrId) {
   const si = (typeof sitOrId === 'string') ? SITUATION_BY_ID[sitOrId] : sitOrId;
-  const ident = (data && data.sektoren && data.sektoren.identity) || {};
-  const identName = identitaetAnzeigename(ident);
+  const identName = inhaberNameFreigegeben();
   const akteur = aktuellerSitzungsAkteur();   // { personId, … } | null
-  const generierer = (akteur && akteurName(akteur.personId)) || identName || '';
+  const generierer = (akteur && akteurNameZurAusgabe(akteur.personId)) || (imSubKontext() ? '' : identName) || '';
   const datum = datumAnzeigenAusDate(new Date());
   // Teil 5.3 — im Sub-Kontext trägt der Fuß die scharfe Provenienz: der Generierer ist die
   // Bevollmächtigte (handelnde Person), der Inhaber kommt aus der Verwaltungsliste (aktiverSubName).
   const unterVollmacht = imSubKontext();
-  const inhaber = unterVollmacht ? aktiverSubName() : '';
+  const inhaber = unterVollmacht ? subNameZurAusgabe() : '';
   return { anlass: (si && si.titel) || '', generierer, datum, copyright: '© ' + _markeName(), unterVollmacht, inhaber, vertretungsArt: _aktuelleVertretungsArt() };
 }
 
@@ -86772,15 +86907,18 @@ function anlassKennungen(anlassId) {
 /* Zug 4 — die Vertretung. Der Sub-Depot-Weg existiert; was fehlte, ist die Angabe IM ERGEBNIS.
    Ein Empfänger, der nicht weiß, ob der Mensch selbst geantwortet hat, weiß das Wesentliche
    nicht. Null im Anker-Modus — dort antwortet der Mensch selbst, und eine leere Vertretungs-
-   Angabe wäre eine Aussage über nichts. */
-function anlassVertretung() {
+   Angabe wäre eine Aussage über nichts.
+   `anker` ist die Antwort auf „Wie sollen Sie erscheinen?“ (flowDelegationsExportEntscheid, U2-ADR-079): ohne Namen
+   steht die vertretende Person auch im Datensatz nicht mit Namen; die Grundlage bleibt (sie beschreibt das Recht). */
+function anlassVertretung(frei, anker) {
   if (!imSubKontext()) return null;
+  const ohneNamen = !!(anker && typeof anker === 'object' && !(typeof anker.name === 'string' && anker.name.trim()));
   const akteur = aktuellerSitzungsAkteur();
   const eintrag = (data && data.__subEintrag) || _aktiverSubEintrag();
   const grundlage = eintrag ? _vertretungsGrundlageLesen(eintrag).key : null;
   return {
-    handelnd: (akteur && akteurName(akteur.personId)) || '',
-    fuer: aktiverSubName() || '',
+    handelnd: ohneNamen ? '' : ((akteur && akteurNameZurAusgabe(akteur.personId, frei)) || ''),
+    fuer: subNameZurAusgabe(frei) || '',
     eigenschaft: grundlage || null,
     eigenschaftText: eintrag ? vertretungsGrundlageMitVollmacht(eintrag) : '',   // S2: mit der benannten Vollmacht
   };
@@ -86972,7 +87110,7 @@ function _datensatzAusEintraegen(eintraege, anlassMeta, optionen) {
     formatKennung: ANLASS_FORMAT_ID + '@' + ANLASS_FORMAT_VERSION,   // F2, U2-ADR-151
     anlass: anlassMeta,
     erstelltAm: jetzt.toISOString(),
-    vertretung: anlassVertretung(),
+    vertretung: anlassVertretung(inklSensibel, opt.anker),
     felder,
     fehlend,
     zurueckgehalten: { sensibel: zurueckSensibel },
@@ -87050,14 +87188,15 @@ function anlassPdfModell(datensatz) {
 // vollDepotPdfMeta (Teil 5.3: im Sub-Kontext trägt der Fuß die scharfe Provenienz). Generisch
 // über `datensatz.anlass.titel`, weil zusammenstellungDatensatz() denselben Datensatz-Bau
 // (_datensatzAusEintraegen) durchläuft wie anlassDatensatz() — ein Titel-Feld für beide Fälle.
-function anlassPdfMeta(datensatz) {
-  const ident = (data && data.sektoren && data.sektoren.identity) || {};
-  const identName = identitaetAnzeigename(ident);
+function anlassPdfMeta(datensatz, frei) {
+  const identName = inhaberNameFreigegeben(data, frei);
   const akteur = aktuellerSitzungsAkteur();
-  const generierer = (akteur && akteurName(akteur.personId)) || identName || '';
+  // U2-ADR-079 (AN-16): wählt die vertretende Person „ohne meinen Namen“, ist `vertretung.handelnd` leer; dann nennt auch der Fuß niemanden.
+  const ohneNamen = !!(datensatz && datensatz.vertretung && !datensatz.vertretung.handelnd);
+  const generierer = ohneNamen ? '' : ((akteur && akteurNameZurAusgabe(akteur.personId, frei)) || (imSubKontext() ? '' : identName) || '');
   const datum = datumAnzeigenAusDate(new Date());
   const unterVollmacht = imSubKontext();
-  const inhaber = unterVollmacht ? aktiverSubName() : '';
+  const inhaber = unterVollmacht ? subNameZurAusgabe(frei) : '';
   return { anlass: (datensatz && datensatz.anlass && datensatz.anlass.titel) || '',
            generierer, datum, copyright: '© ' + _markeName(), unterVollmacht, inhaber, vertretungsArt: _aktuelleVertretungsArt() };
 }
@@ -87080,7 +87219,7 @@ async function anlassPdfAusgeben(datensatz, dateiBasis, opt) {
   doc.setProperties({ title: String(modell.titel || _markeName()) });   // Dokumenttitel (18.09.2026)
   _pdfSchriftPruefungInstallieren(doc);   // U2-ADR-263
   _pdfArchivfassungInstallieren(doc);   // PDF/A-2b, mit eingebetteter Datei PDF/A-3b
-  const anlassMeta = anlassPdfMeta(datensatz);
+  const anlassMeta = anlassPdfMeta(datensatz, !!(opt && opt.sensibel));
   zeichneVollDepotPdf(doc, modell, anlassMeta);
   const funde = _pdfSchriftLueckenBuendeln(doc);
   if (funde.length) { _pdfSchriftlueckeWarnen(funde); return 'schrift-luecke'; }
@@ -87262,7 +87401,7 @@ async function ipsPdfBlob(bundle, dateiBasis, opt) {
   _pdfSchriftPruefungInstallieren(doc);   // U2-ADR-263
   _pdfArchivfassungInstallieren(doc);   // PDF/A-2b, mit eingebetteter Datei PDF/A-3b
   // Die Person im Kopf ist die des Bündels, mit Geburtsdatum (Name · geboren): die Ärztin ordnet die Kurzakte daran zu.
-  const metaBasis = vollDepotPdfMeta(opt && opt.anker);
+  const metaBasis = vollDepotPdfMeta(opt && opt.anker, !!(opt && opt.sensibel));
   const meta = Object.assign(metaBasis, { anlass: modell.titel, person: modell.untertitel || metaBasis.person });
   // Ein eingelesenes Dokument hat die Person nicht verfasst: kein „Erstellt von <Inhaberin>“; Aussteller und Datum stehen im Modell.
   if (opt && opt.modell && opt.modell.fremdesDokument) meta.generierer = '';
@@ -87298,15 +87437,14 @@ function anlassAusgaben(anlassId, optionen) {
 // handelnde Person; im Sub-Kontext trägt der Fuß die scharfe Provenienz (Bevollmächtigte +
 // Inhaber). `anlass` = der Gesamt-PDF-Titel (erste Stelle des Fuß-Texts).
 // `anker` = die Antwort auf „Wie sollen Sie erscheinen?“ (U2-ADR-079): ohne Namen nennt auch der Fuß keine handelnde Person (AN-16).
-function vollDepotPdfMeta(anker) {
-  const ident = (data && data.sektoren && data.sektoren.identity) || {};
-  const identName = identitaetAnzeigename(ident);
+function vollDepotPdfMeta(anker, frei) {
+  const identName = inhaberNameFreigegeben(data, frei);
   const akteur = aktuellerSitzungsAkteur();
   const ohneNamen = !!(anker && typeof anker === 'object' && !(typeof anker.name === 'string' && anker.name.trim()));
-  const generierer = ohneNamen ? '' : ((akteur && akteurName(akteur.personId)) || identName || '');
+  const generierer = ohneNamen ? '' : ((akteur && akteurNameZurAusgabe(akteur.personId, frei)) || (imSubKontext() ? '' : identName) || '');
   const datum = datumAnzeigenAusDate(new Date());
   const unterVollmacht = imSubKontext();
-  const inhaber = unterVollmacht ? aktiverSubName() : '';
+  const inhaber = unterVollmacht ? subNameZurAusgabe(frei) : '';
   return { anlass: STRINGS.exportGesamtPdfTitel, generierer, datum, copyright: '© ' + _markeName(), unterVollmacht, inhaber,
     person: inhaber || identName, vertretungsArt: _aktuelleVertretungsArt() };
 }
@@ -90062,7 +90200,7 @@ function _anfrageAntwortDatensatzMitPruefung(anfrage, pruef, optionen) {
     von: a.von, anbieterId: a.anbieterId, zweck: a.zweck, grundlage: a.grundlage,
     vorgang: a.vorgang, gueltigBis: a.gueltigBis,
   };
-  const absender = anfrageAbsender();
+  const absender = anfrageAbsender(!!(optionen && optionen.sensibel));   // die Freigabe für diese Antwort gilt auch dem Namen
   if (absender) ds.absender = absender;
   ds.unbekannt = ds.unbekannt || [];
   /* DER FUND AUS AUFTRAG 8, und er gehört hierher, nicht in den Abgleich: ein Feld, das die
@@ -90403,16 +90541,16 @@ function _absenderKreisPerson(kreisName, menschen, ausser) {
   });
   return treffer.length === 1 ? treffer[0] : null;
 }
-function anfrageAbsender() {
+function anfrageAbsender(frei) {
   if (!data) return null;
   const menschen = Array.isArray(data.menschen) ? data.menschen : [];
-  const eigenerName = identitaetAnzeigename((data.sektoren && data.sektoren.identity) || {});
+  const eigenerName = inhaberNameFreigegeben(data, frei);
   if (imSubKontext()) {
     const anker = ankerDaten() || {};
     const ak = _ankerAkteur;
     const p = ak && (Array.isArray(anker.menschen) ? anker.menschen : []).find(m => m && m.id === ak.personId);
-    const name = (p && p.name) || identitaetAnzeigename((anker.sektoren && anker.sektoren.identity) || {});
-    return name ? { name, rolle: 'bevollmaechtigt', fuer: aktiverSubName() || eigenerName || null } : null;
+    const name = personNameZurAusgabe(p && p.id, p && p.name, anker, frei) || inhaberNameFreigegeben(anker, frei);
+    return name ? { name, rolle: 'bevollmaechtigt', fuer: subNameZurAusgabe(frei) || eigenerName || null } : null;
   }
   const aus = data.empfaengerAusschnitt;
   if (aus && typeof aus === 'object') {
@@ -90421,12 +90559,12 @@ function anfrageAbsender() {
       ? data.sektoren.advanceCare.provisionInstruments : [];
     const bevollmaechtigt = !!person && instrumente.some(r => vollmachtFuerBehandlung(r)   // dasselbe Kriterium wie die IPS (NOTFALLKARTE-VOLLMACHTART)
       && (Array.isArray(r.authorizedPersons) ? r.authorizedPersons : []).some(v => v && v.ref === person.id));
-    const name = (person && person.name) || String(aus.kreisName || '').trim();
+    const name = (person && personNameZurAusgabe(person.id, person.name, undefined, frei)) || String(aus.kreisName || '').trim();
     // 'kreis': nur der Kreisname ist bekannt, keine Person — die Lese-App sagt dann „aus dem Teil …", nicht „von …".
     return name ? { name, rolle: person ? (bevollmaechtigt ? 'bevollmaechtigt' : 'teil') : 'kreis', fuer: eigenerName || null } : null;
   }
   const inhaber = menschen.find(m => m && m.id === _inhaberPersonIdFinden());
-  const name = (inhaber && inhaber.name) || eigenerName;
+  const name = (inhaber && personNameZurAusgabe(inhaber.id, inhaber.name, undefined, frei)) || eigenerName;
   return name ? { name, rolle: 'selbst' } : null;
 }
 
@@ -92838,11 +92976,13 @@ function flowZusammenstellungHerausgeben(kennungenOpt, nameOpt) {
   const kennungen = Array.isArray(kennungenOpt) ? kennungenOpt : zusammenstellungAuswahl();
   if (!kennungen.length) { if (ui && ui.toast) ui.toast(STRINGS.zusBehaltenLeer, 'info'); return; }
   const name = nameOpt || _zusammenstellungName || STRINGS.zusTitel;
-  flowExportUebersicht({
+  /* U2-ADR-079 auch hier: aus einem Sub-Depot fragt derselbe Dialog wie im Bereichs- und im Anlass-Weg, wie die vertretende
+     Person erscheint; die Antwort (`anker`) geht in den Datensatz (vertretung.handelnd) und damit in den Fuß des PDFs. */
+  const uebersicht = (anker) => flowExportUebersicht({
     kennungen,
     titel: name,
     aufFortfahren: (o) => mitVereinbarung('zusammenstellung', (vb) => {   // MyTerms Teil D
-      const ds = zusammenstellungDatensatz(kennungen, { id: 'zusammenstellung', titel: name }, o);
+      const ds = zusammenstellungDatensatz(kennungen, { id: 'zusammenstellung', titel: name }, anker ? Object.assign({}, o, { anker }) : o);
       const dateiBasis = _dateiNamePraefix() + '_' + _dateinameWort('dateinameZusammenstellung');
       const blob = (typeof Blob === 'function') ? new Blob([JSON.stringify(ds, null, 2)], { type: 'application/json' }) : null;
       let jsonFertig = Promise.resolve(null);
@@ -92859,6 +92999,8 @@ function flowZusammenstellungHerausgeben(kennungenOpt, nameOpt) {
       return ds;
     }),
   });
+  if (imSubKontext() && typeof ui !== 'undefined' && ui.modal) return flowDelegationsExportEntscheid((d) => uebersicht(d && d.anker));
+  uebersicht(null);
 }
 function oeffneZusammenstellen() {
   zusammenstellungZuruecksetzen();
@@ -93161,7 +93303,7 @@ function feldWertHTML(feld, roh) {
     if ((feld.entitaet || 'person') === 'mappe') return mappeRefAnzeigeHTML(roh);
     // {ref, override} → Entität (Person oder Institution, je nach feld.entitaet) auflösen;
     // override (String) hat Vorrang vor dem Lookup. U2-ADR-008-Propagation.
-    const name = entitaetAnzeige(roh, feld.entitaet || 'person');
+    const name = entitaetAnzeige(roh, feld.entitaet || 'person', true);
     // A210 (Auftragskette 14.08.2026, Glied 9): NICHT hier klickbar gemacht — feldWertHTML läuft
     // laut feldZeileHTML nur, wenn darf===false (Notfall/Angehörige, reiner Schreibschutz-Pfad).
     // Ein Klick-Ziel zu institutionAktualisieren wäre dort ein Rechte-Loch (eine Person mit nur
@@ -93177,7 +93319,7 @@ function feldWertHTML(feld, roh) {
     // `hauptpflegeperson` — im Notfall ist erkennbar, WER an erster Stelle steht. Bei genau einem
     // Eintrag ist eine Reihenfolge bedeutungslos, bleibt beim schlichten Namen (keine „1."-Zier).
     const arr = Array.isArray(roh) ? roh : [];
-    const namen = arr.map(e => entitaetAnzeige(e, feld.entitaet || 'person')).filter(Boolean);
+    const namen = arr.map(e => entitaetAnzeige(e, feld.entitaet || 'person', true)).filter(Boolean);
     if (!namen.length) return '<span class="leer">' + STRINGS.leerZustand + '</span>';
     if (namen.length === 1) return escapeHTML(namen[0]);
     return '<ol class="refm-anzeige-liste">' + namen.map(n => '<li>' + escapeHTML(n) + '</li>').join('') + '</ol>';
@@ -93262,6 +93404,7 @@ function feldAusgabeBeschriftung(uf) {
   return typeof uf.label === 'string' ? uf.label : '';
 }
 function listenEintragZusammenfassung(feld, eintrag, opt) {
+  const voll = !opt || optFreigabe(opt);   // ohne opt: Bildschirm; mit opt ist es eine Ausgabe
   if (!eintrag || typeof eintrag !== 'object') return '';
   const o = opt || {};
   const erlaubt = Array.isArray(feld.zusammenfassungFelder) ? new Set(feld.zusammenfassungFelder) : null;
@@ -93299,9 +93442,9 @@ function listenEintragZusammenfassung(feld, eintrag, opt) {
       continue;
     } else if (uf.typ === 'ref') {
       if (kuratiert && uf.entitaet === 'mappe') { teile.push(STRINGS.anhangMitDokument); continue; }
-      text = entitaetAnzeige(w, uf.entitaet || 'person');
+      text = entitaetAnzeige(w, uf.entitaet || 'person', voll);
     } else if (uf.typ === 'refMehrfach') {
-      text = (Array.isArray(w) ? w : []).map(e => entitaetAnzeige(e, uf.entitaet || 'person')).filter(Boolean).join(', ');
+      text = (Array.isArray(w) ? w : []).map(e => entitaetAnzeige(e, uf.entitaet || 'person', voll)).filter(Boolean).join(', ');
     } else if (uf.typ === 'mehrfachauswahl') {
       // Wie die Lese-App: Klartext der Optionen, nie die rohen Schlüssel.
       const opts = Array.isArray(uf.optionen) ? uf.optionen : [];
@@ -93330,6 +93473,7 @@ function listenEintragZusammenfassung(feld, eintrag, opt) {
    label ? (text ? label + ': ' + text : label) : text, getrennt durch ' · '.
    Wächter: tests/eintragszeilen-beschriftung-ueber-wert.test.js (Gleichheit je Eintrag des Katalogs). */
 function listenEintragTeile(feld, eintrag, opt) {
+  const voll = !opt || optFreigabe(opt);   // ohne opt: Bildschirm; mit opt ist es eine Ausgabe
   if (!eintrag || typeof eintrag !== 'object') return [];
   const o = opt || {};
   const erlaubt = Array.isArray(feld.zusammenfassungFelder) ? new Set(feld.zusammenfassungFelder) : null;
@@ -93353,9 +93497,9 @@ function listenEintragTeile(feld, eintrag, opt) {
       continue;
     } else if (uf.typ === 'ref') {
       if (kuratiert && uf.entitaet === 'mappe') { teile.push({ label: '', text: STRINGS.anhangMitDokument }); continue; }
-      text = entitaetAnzeige(w, uf.entitaet || 'person');
+      text = entitaetAnzeige(w, uf.entitaet || 'person', voll);
     } else if (uf.typ === 'refMehrfach') {
-      text = (Array.isArray(w) ? w : []).map(e => entitaetAnzeige(e, uf.entitaet || 'person')).filter(Boolean).join(', ');
+      text = (Array.isArray(w) ? w : []).map(e => entitaetAnzeige(e, uf.entitaet || 'person', voll)).filter(Boolean).join(', ');
     } else if (uf.typ === 'mehrfachauswahl') {
       const opts = Array.isArray(uf.optionen) ? uf.optionen : [];
       text = (Array.isArray(w) ? w : [w]).map((x) => { const oo = opts.find((y) => y.wert === x); return (oo && oo.label) || String(x); }).filter(Boolean).join(', ');
@@ -94521,7 +94665,7 @@ function _refmZeileHTML(feld, eintrag) {
   const ref = (eintrag && typeof eintrag === 'object' && 'ref' in eintrag) ? String(eintrag.ref || '') : '';
   const override = (eintrag && typeof eintrag === 'object' && typeof eintrag.override === 'string') ? eintrag.override : '';
   // Anzeige: gewählte Register-Person zeigt ihren Namen, sonst der getippte Freitext. EIN Feld trägt beides.
-  const anzeige = personName({ ref, override });
+  const anzeige = personName({ ref, override }, true);
   // Chip-Input (Zusatz 2): ein geladener Name (ref oder Bestands-Override) ist eine bestätigte Person → „gesetzt"-Quittung.
   const gesetzt = String(anzeige || '').trim().length > 0;
   const al = ' aria-label="' + escapeHTML(String(feld.label != null ? feld.label : fid)).replace(/"/g, '&quot;') + '"';
@@ -94710,6 +94854,21 @@ function medikationChipAendern(chip, feld, wert) {
   return neu;
 }
 
+/* Der Zweck einer Angabe für den Browser (BITV 9.1.3.5, WCAG 1.3.5). Er steht als `vorbefuellen` an der Felddefinition im Template:
+   `false` schaltet das Ausfüllen ab, eine Zeichenkette ist ein Schlüsselwort aus HTML (etwa `given-name`). Der Kern kennt keine Feldnamen;
+   er prüft nur die Form. Passwörter, Einmalcodes und Zahlungskarten gehen nie über eine Felddefinition. Probe: [Barriere·M3]
+   Der Browser schlägt die Angaben der Person vor, die tippt. Darum gilt der Zweck nur für ihr eigenes Depot: im Sub-Depot, beim Handeln
+   unter Vollmacht und in Listeneinträgen (weitere Personen) steht `off`. Probe: [Barriere·M3 Andere Person] */
+function _angabeDerTippenden(traeger) {
+  return !traeger && !imSubKontext() && !(sitzungsAkteur && sitzungsAkteur.eigenschaft !== 'selbst');
+}
+function _vorbefuellenAttr(feld, traeger) {
+  const z = feld ? feld.vorbefuellen : undefined;
+  if (z === false) return ' autocomplete="off"';
+  if (typeof z !== 'string' || !/^(?!cc-|one-time-code|(?:new|current)-password)[a-z]+(?:-[a-z0-9]+)*$/.test(z)) return '';
+  return ' autocomplete="' + escapeAttr(_angabeDerTippenden(traeger) ? z : 'off') + '"';
+}
+
 // Input-Renderer pro Feldtyp — wird im Edit-Modus gerendert. `roh` ist der aktuelle Wert. Liefert
 // nur das Input-Element-HTML; das umgebende .feld-zeile/.feld-wert kommt aus dem Sektion-Renderer.
 function feldInputHTML(feld, roh, traeger, sektorId, zeile) {
@@ -94791,7 +94950,7 @@ function feldInputHTML(feld, roh, traeger, sektorId, zeile) {
       // Default (DATUM_JAHR_MIN_WEIT).
       const dMin = feld.datumJahrMin != null ? feld.datumJahrMin : DATUM_JAHR_MIN_WEIT;
       const dMax = feld.keineZukunft ? _datumHeuteIso() : (_datumJahrMaxZukunft() + '-12-31');
-      return _datumDreifeldHTML('data-edit="' + escapeAttr(fid) + '" data-typ="datum"', al, dMin + '-01-01', dMax, v, fid === 'birthDate');
+      return _datumDreifeldHTML('data-edit="' + escapeAttr(fid) + '" data-typ="datum"', al, dMin + '-01-01', dMax, v, fid === 'birthDate' && _angabeDerTippenden(traeger));
     }
     case 'zahl': {
       let attrs = '';
@@ -94802,7 +94961,7 @@ function feldInputHTML(feld, roh, traeger, sektorId, zeile) {
     case 'auswahl': {
       const optionen = Array.isArray(feld.optionen) ? feld.optionen : [];
       const leerA = !optionen.some((o) => o.wert === roh);
-      let h = '<select data-edit="' + escapeAttr(fid) + '" data-typ="auswahl"' + al + '>' + _auswahlPlatzhalterHTML(leerA);
+      let h = '<select data-edit="' + escapeAttr(fid) + '" data-typ="auswahl"' + al + _vorbefuellenAttr(feld, traeger) + '>' + _auswahlPlatzhalterHTML(leerA);
       let nichtVorgesehenGewaehlt = false;
       for (const o of optionen) {
         const sel = (o.wert === roh) ? ' selected' : '';
@@ -95030,8 +95189,9 @@ function feldInputHTML(feld, roh, traeger, sektorId, zeile) {
       // Missbrauch von data-typ, damit der bestehende Speicherpfad unverändert bleibt.
       const et = (feld.eingabeTyp != null && feld.eingabeTyp !== '') ? ' data-eingabetyp="' + escapeHTML(feld.eingabeTyp) + '"' : '';
       /* `vorbefuellen: false` (15.12.2026, Bau-Wort PMO mit Kennung): die Angabe trägt nur die Person ein, die sie verantwortet (etwa
-         eine Kennung bei der Gegenzeichnung). Kein Vorschlag, kein Ausfüllen durch den Browser. Probe: [Notfall·Arztnummer leer] (U2-ADR-534) */
-      const ohneVorbefuellen = feld.vorbefuellen === false ? ' autocomplete="off"' : '';
+         eine Kennung bei der Gegenzeichnung). Kein Vorschlag, kein Ausfüllen durch den Browser. Probe: [Notfall·Arztnummer leer] (U2-ADR-534)
+         Eine Zeichenkette nennt den Zweck der Angabe (BITV 9.1.3.5), s. _vorbefuellenAttr. */
+      const ohneVorbefuellen = _vorbefuellenAttr(feld, traeger);
       return '<input type="' + escapeAttr(nativTyp) + '" data-edit="' + escapeAttr(fid) + '" data-typ="text"' + et + ph + max + im + al + ohneVorbefuellen + ' value="' + escapeAttr(v) + '">';
     }
   }
@@ -96807,7 +96967,7 @@ function _refMehrfachVerdrahten(container, feldeFinden) {
         }
         const id = personAusEingabeFinden(nm, feld.selbstbezug);
         if (id) {
-          const name = personName({ ref: id }) || nm;
+          const name = personName({ ref: id }, true) || nm;
           waehle(id, name);
           try { ui.toast(STRINGS.refmUebernommen.replace('%s', name), 'ok'); } catch (_) {}
           return;
@@ -96877,10 +97037,7 @@ function _refMehrfachVerdrahten(container, feldeFinden) {
         // Unter dem Feld ausrichten und dem Feld beim Scrollen/Resize folgen, solange die Liste offen ist.
         positionieren();
         scrollFolgeAn();
-        // Zeiger/Touch: mousedown feuert VOR blur — preventDefault hält den Fokus, dann den Vorschlag setzen.
-        liste.querySelectorAll('li').forEach(li => {
-          li.onmousedown = (e) => { try { e.preventDefault(); } catch (_) {} waehleZeile(li); };
-        });
+        liste.querySelectorAll('li').forEach(li => beimLoslassenAusfuehren(li, () => waehleZeile(li)));
       };
       eingabe.oninput = () => { refFeld.value = ''; schmutzig = true; zeigen(); zustand(); melden(); };
       eingabe.onfocus = () => { schmutzig = false; if (!refFeld.value) zeigen(); };
@@ -96906,8 +97063,8 @@ function _refMehrfachVerdrahten(container, feldeFinden) {
         if (schmutzig && !refFeld.value) { eingabe.value = ''; }
         verbergen(); zustand(); melden();
       }, 150); };
-      // „Übernehmen"-Haken: mousedown VOR blur (preventDefault hält den Fokus), dann den getippten Namen bestätigen.
-      if (uebernehmenBtn) uebernehmenBtn.onmousedown = (e) => { try { e.preventDefault(); } catch (_) {} bestaetige(); };
+      // „Übernehmen"-Haken: den getippten Namen bestätigen.
+      if (uebernehmenBtn) beimLoslassenAusfuehren(uebernehmenBtn, bestaetige);
       zustand();   // Anfangszustand: geladener Name = „gesetzt" (Haken aus); leeres Feld = nichts.
     };
     // Gerätetest v76 (F3): ↑ in der ERSTEN und ↓ in der LETZTEN Zeile taten nichts, sahen aber
@@ -97286,9 +97443,9 @@ function _chipFelderVerdrahten(container) {
     eingabe.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); bestaetige(); } };
     // Verlassen ohne Bestätigung: nichts anlegen und nichts verwerfen. Der getippte Text bleibt in der Eingabe stehen, wohin der
     // Fokus auch fällt (manche Browser geben einem angeklickten Knopf keinen Fokus); Enter, das Häkchen oder der Hauptknopf
-    // eines Fensters (chipEingabenUebernehmen) machen ihn zum Chip. mousedown auf dem Haken feuert VOR blur.
+    // eines Fensters (chipEingabenUebernehmen) machen ihn zum Chip.
     eingabe.onblur = zustand;
-    if (uebernehmenBtn) uebernehmenBtn.onmousedown = (e) => { try { e.preventDefault(); } catch (_) {} bestaetige(); };
+    if (uebernehmenBtn) beimLoslassenAusfuehren(uebernehmenBtn, bestaetige);
     zustand();
   });
 }
@@ -99052,7 +99209,7 @@ function _widerspruchListeHTML(e, darf) {
     const satz = STRINGS.widerspruchHinweis.replaceAll('{name}', name).replace('{gegenstand}', w.gegenstand).replace('{datum}', datumKurz(w.erklaertAm));
     if (w.entfernt) {
       h += '<p class="vd-hinweis"><s>' + escapeHTML(w.gegenstand) + '</s> · ' +
-        escapeHTML(STRINGS.widerspruchEntferntVermerk.replace('{datum}', datumKurz(w.entfernt.am)).replace('{name}', personName({ ref: w.entfernt.von }) || '')) + '</p>';
+        escapeHTML(STRINGS.widerspruchEntferntVermerk.replace('{datum}', datumKurz(w.entfernt.am)).replace('{name}', personName({ ref: w.entfernt.von }, true) || '')) + '</p>';
       continue;
     }
     h += _WS_P + escapeHTML(satz) + '</p>';

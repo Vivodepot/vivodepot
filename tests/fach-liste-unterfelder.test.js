@@ -89,7 +89,7 @@ test('[Ausgabe-Senken · Fach] das Fach steht als Senke im Wächter und ruft den
 
 test('[Ausgabe-Senken · Fach · Rot-Beweis] ein Fach, das den Zuschnitt umgeht, ist rot', () => {
   const html = fs.readFileSync(KERN, 'utf8');
-  const ALT = '      const zuschnitt = empfaengerZuschnittModell(k, quelle);\n';
+  const ALT = '      const zuschnitt = empfaengerZuschnittModell(k, quelle, { fuerFach: true });\n';
   assert.equal(html.split(ALT).length, 2, 'Vorbedingung: das Fach ruft den Zuschnitt an seinem Ort');
   const r = SENKEN.pruefen(html.replace(ALT, '      const zuschnitt = quelle;\n'));
   assert.ok(r.probleme.some((p) => p.includes('Zuschnitt umgangen') && p.includes('_empfaengerFaecherFuerSchreibweg')), 'rot: ' + r.probleme.join(' | '));

@@ -11,7 +11,7 @@ browsereigenen Downloadmanager.
 Diese Erweiterung hört auf `downloads.onDeterminingFilename` und erzwingt für
 jede Datei, deren Name auf `.vivodepot` endet, `conflictAction: 'overwrite'`
 statt der Vervielfachung. Keine Änderung an `vivodepot.html` nötig, keine
-Kommunikation mit der Seite, keine Kontoerstellung, keine Datenübertragung.
+Kommunikation mit der Seite, keine Datenübertragung.
 
 **Optional, nicht Pflicht** (Entscheidung 24.08.2026): Vivodepot funktioniert
 ohne diese Erweiterung genauso wie bisher — sie ist ein Zusatzangebot für

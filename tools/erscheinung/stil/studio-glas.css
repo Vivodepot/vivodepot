@@ -1,0 +1,27 @@
+/* Glas und Flächen des Studios (Wagen M-S2): (1) die Stopps des Zeichens und das Glas je Fläche samt deckendem Rückfall, wie sie die Region
+   STUDIO-ERSCHEINUNG heute trägt; (2) die eigenen Deckend-Regeln des Einreichen-Dialogs (Studio-Stil, L712–716); (3) .kachel:hover. */
+:root { --sg-weiss-66: rgba(255,255,255,.66); --sg-salbei-10: rgba(79,101,57,.10); --sg-chrome-flaeche-hell: #f7f8f4; }
+.logo-v1 { stop-color: var(--logo-gold-1); } .logo-v2 { stop-color: var(--logo-gold-2); } .logo-v3 { stop-color: var(--logo-gold-3); } .logo-v4 { stop-color: var(--logo-gruen-1); } .logo-v5 { stop-color: var(--logo-gruen-2); } .logo-v6 { stop-color: var(--logo-gruen-3); }
+/* grundflaeche = App #app .content */
+body { background-attachment: fixed; background: var(--cream); }
+/* kopf = App .topbar */
+header.app { background: var(--vd-branding-topbar-primaer, var(--sg-weiss-66)); box-shadow: 0 18px 50px var(--sg-salbei-10); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+/* karte = App #app .karte */
+.kachel, .palette, .eigenschaften, .karte-innen, .bsp-karte, .weg-liste li, .fs, .blatt-meta, .bk-blatt, .as-telefon { background: var(--white); border-radius: var(--radius-md); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* dialog = App #modal-rueck .modal */
+dialog.dlg { border-radius: var(--radius-fenster); background: var(--white); box-shadow: var(--schatten-dialog); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* vorschau = App .vorfuehrung-spalte */
+.vorschau.hat-felder, .as-rechts { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* deckender Rückfall: aus dem Modul für „Transparenz reduzieren“, im Studio auch im Hochkontrast (forced-colors) */
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  header.app { background: var(--sg-chrome-flaeche-hell); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .kachel, .palette, .eigenschaften, .karte-innen, .bsp-karte, .weg-liste li, .fs, .blatt-meta, .bk-blatt, .as-telefon { background: var(--sg-chrome-flaeche-hell); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  dialog.dlg { background: var(--sg-chrome-flaeche-hell); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .vorschau.hat-felder, .as-rechts { background: var(--sg-chrome-flaeche-hell); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+#dlg-fertig { background: #fbfcf8; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#dlg-fertig::backdrop { background: rgba(28,42,30,.55); }
+#dlg-fertig .fs, #dlg-fertig .karte-innen { background: #edefea; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#dlg-fertig .es.es-offen { background: #ffffff; box-shadow: 0 6px 20px rgba(28,42,30,.08); }
+#dlg-fertig .es.es-spaeter { background: #f6f5f1; }
+.kachel:hover { border-color: transparent; background: rgba(255,255,255,.80); }

@@ -168,3 +168,11 @@ test('[KBV-PKA · PDF] je Bündel die Datei und ihr PDF; das PDF trägt das Bün
   assert.deepEqual(JSON.parse(datenfassungAusPdfLesen(pdf)), json, 'der Anhang ist das KBV-PKA-Bündel der Datei');
   assert.ok(pdfText(pdf).replace(/\s+/g, ' ').includes('Anna Mustermann'), 'die bevollmächtigte Person steht im PDF');
 });
+
+test('[Name·zurückgehalten·ISiK] mit ausdrücklicher Freigabe nennt die Autorin den vollen Namen', async () => {
+  const { V, mappeId } = await isikDepot();
+  V.sensibelFeldSetzen('identity', 'familyName', true);
+  const r = V.isikDokumente(undefined, { sensibel: true, urschriftBestaetigt: mappeId });
+  assert.ok(r.bundle, JSON.stringify(r.gruende));
+  assert.match(JSON.stringify(r.bundle), /"display":"Maria Mustermann"/);
+});

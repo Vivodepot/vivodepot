@@ -99,6 +99,14 @@ trüge die Erfolgsmeldung eines Sparkassen-Produkts die **Fehlerfarbe**. `--succ
 auf den semantischen Grünton gesetzt, der ohnehin im Haus ist (`--ampel-gruen`); ein Wächter
 hält die Konstante gegen die CSS-Deklaration.
 
+**Nachtrag 20.12.2026: Die Ampel hat keine eigenen Töne mehr.** Nach dem Designhandbuch §2 (Entscheidung 19.12.2026)
+nehmen Ampel- und Fristpunkte die Farben für Fehler (`--feld-fehler-schrift`), Warten (`--warten-text`) und Erledigt
+(`--success`). `--ampel-gruen` verweist damit auf `--success`, nicht umgekehrt. Der semantische Grünton `#2d7d6e` bleibt
+als Konstante `_VD_BRANDING_SEMANTISCHES_GRUEN` im Kern: Dockt eine fremde Marke an, setzt der Kern `--success` auf ihn,
+und die Ampel folgt ihm. Ab Werk ist das Grün der Ampel das Salbeigrün des Hauses, unter fremder Marke `#2d7d6e`; kein
+Ampelton folgt je dem Markenton. Der Wächter über die wortgleiche CSS-Deklaration entfällt, an seiner Stelle misst eine
+Probe die Ampel unter zwei fremden Marken in allen Profilen und Modi.
+
 ### 5. Derselbe Aufrufort, dieselbe Grenze
 
 `_brandingPaletteAnwenden` wird NUR aus `vorDepotKonfigurationAnwenden` gerufen, gebunden an das
@@ -158,12 +166,12 @@ pruefung: tests/branding-palette-folgt-marke.test.js#[Palette] eine helle Marke 
 pruefung: tests/branding-palette-folgt-marke.test.js#[Palette·Gegenprobe] eine Farbe, die gegen BEIDE Kandidaten reißt, wird abgewiesen — die Palette bleibt beim Haus
 ```
 ```konformitaet
-aussage:  --success löst sich vom Markenton und trägt den semantischen Grünton, der wortgleich
-          als --ampel-gruen im CSS steht.
+aussage:  --success löst sich unter fremder Marke vom Markenton und trägt den semantischen Grünton; die Ampel
+          steht auf Fehler, Warten und Erledigt und folgt in keinem Modus dem Markenton.
 zustand:  geprüft
 herkunft: invariante
 pruefung: tests/branding-palette-folgt-marke.test.js#[Palette] --success löst sich vom Markenton — „geschafft" wird sonst rot
-pruefung: tests/branding-palette-folgt-marke.test.js#[Palette·Wächter] der semantische Grünton steht wortgleich als --ampel-gruen im CSS
+pruefung: tests/branding-palette-folgt-marke.test.js#[Palette·Wächter] die Ampel steht auf Fehler, Warten und Erledigt und folgt unter fremder Marke nie dem Markenton
 ```
 ```konformitaet
 aussage:  Kein Token, das Bedeutung trägt, steht in der Rollen-Tabelle, und

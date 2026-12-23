@@ -5,7 +5,8 @@
    ────────────────────────────────────────────────────────────────────────
    share/anfrage.html und share/empfangen.html laden je genau ein eigenes Stilblatt (CSP style-src 'self', keine Inline-Stile,
    kein Abruf von der App). Bisher standen ihre Farben dort als Literale („aus vivodepot.html übernommen“) und liefen der App
-   davon. Dieser Erzeuger schreibt in share/anfrage.css und share/empfangen.css denselben Bereich TEILEN-ERSCHEINUNG:
+   davon. Dieser Erzeuger schreibt in share/anfrage.css, share/empfangen.css und share/style.css (Ablegen und Zurücknehmen,
+   seit 21.12.2026) denselben Bereich TEILEN-ERSCHEINUNG:
      1. die Farb-Token aus dem Ab-Werk-Erscheinungsbild (ERSCHEINUNGSBILD_AB_WERK_PFAD in tools/lib/vier-produkte.js), Ebene
         `basis`; dazu die Ebenen `dunkel` (prefers-color-scheme: dark) und `hochkontrast` (prefers-contrast: more), je nur
         die Token, die das Modul dort setzt. Ein anderes Ab-Werk-Bild ändert App, Studio und Teilen-Seiten zugleich;
@@ -21,13 +22,22 @@
      node tools/teilen-erscheinung-backen.js --check         Exit 1, wenn ein Bereich nicht dem Modul und der Definition entspricht
      node tools/teilen-erscheinung-backen.js --modul <pfad>  ein anderes Erscheinungsbild-Modul (Proben)
      node tools/teilen-erscheinung-backen.js --css <pfad>    nur dieses Stilblatt (Proben; mehrfach möglich)
+     node tools/teilen-erscheinung-backen.js --marke <pfad>  ein anderes Marken-Modul für share/marke.json
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
-const { ERSCHEINUNGSBILD_AB_WERK_PFAD: MODUL } = require('./lib/vier-produkte.js');
-const ZIELE = Object.freeze([path.join(REPO, 'share', 'anfrage.css'), path.join(REPO, 'share', 'empfangen.css')]);
+const { ERSCHEINUNGSBILD_AB_WERK_PFAD: MODUL, MARKE_VIVODEPOT_PFAD: MARKE_MODUL } = require('./lib/vier-produkte.js');
+/* Die Marke der Seiten zum Ablegen und Zurücknehmen (21.12.2026): Name und Adressen aus dem Marken-Modul, als share/marke.json
+   neben den Seiten (sie laden sie über sprache.js). Ein anderes Marken-Modul ändert App und Teilen-Seiten zugleich. */
+const MARKE_ZIEL = path.join(REPO, 'share', 'marke.json');
+function markeErzeugen(marke) {
+  if (!marke || marke.modulTyp !== 'branding' || typeof marke.name !== 'string' || !marke.adressen) throw new Error('kein Marken-Modul mit Name und Adressen');
+  for (const k of ['shlAblage', 'shlZuruecknehmen']) if (typeof marke.adressen[k] !== 'string') throw new Error('Marken-Modul ohne Adresse ' + k);
+  return JSON.stringify({ herkunft: 'erzeugt von tools/teilen-erscheinung-backen.js aus dem Marken-Modul, nicht von Hand ändern', name: marke.name, adressen: { shlAblage: marke.adressen.shlAblage, shlZuruecknehmen: marke.adressen.shlZuruecknehmen } }, null, 2) + '\n';
+}
+const ZIELE = Object.freeze([path.join(REPO, 'share', 'anfrage.css'), path.join(REPO, 'share', 'empfangen.css'), path.join(REPO, 'share', 'style.css')]);
 const BEGIN = '/* TEILEN-ERSCHEINUNG:BEGIN — erzeugt von tools/teilen-erscheinung-backen.js aus dem Erscheinungsbild-Modul und der Gestaltungsdefinition, nicht von Hand ändern */';
 const ENDE = '/* TEILEN-ERSCHEINUNG:END */';
 
@@ -99,9 +109,18 @@ function main() {
     fs.writeFileSync(ziel, text.replace(alt, () => region));
     console.log('teilen-erscheinung: Bereich geschrieben in ' + path.basename(ziel));
   }
+  if (!ziele.length) {
+    const iMa = argv.indexOf('--marke');
+    const marke = markeErzeugen(JSON.parse(fs.readFileSync(iMa >= 0 ? path.resolve(argv[iMa + 1]) : MARKE_MODUL, 'utf8')));
+    const ist = fs.existsSync(MARKE_ZIEL) ? fs.readFileSync(MARKE_ZIEL, 'utf8') : null;
+    if (ist !== marke) {
+      if (check) { console.error('teilen-erscheinung: DRIFT — marke.json; Abhilfe: node tools/teilen-erscheinung-backen.js'); drift++; }
+      else { fs.writeFileSync(MARKE_ZIEL, marke); console.log('teilen-erscheinung: marke.json geschrieben'); }
+    }
+  }
   if (drift) process.exit(1);
   if (check) console.log('teilen-erscheinung: kein Drift');
 }
 
 if (require.main === module) main();
-module.exports = { regionErzeugen, regionLesen, formateZeilen, TOKENS, ZIELE, BEGIN, ENDE, MODUL, VD_FORMATE };
+module.exports = { regionErzeugen, regionLesen, formateZeilen, markeErzeugen, TOKENS, ZIELE, BEGIN, ENDE, MODUL, MARKE_MODUL, MARKE_ZIEL, VD_FORMATE };

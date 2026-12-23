@@ -181,3 +181,10 @@ test('[Lese-App · Absender] Deutsch und Englisch tragen jeden Schlüssel', () =
     assert.ok(typeof L.LESE_TEXTE_EN[k] === 'string' && L.LESE_TEXTE_EN[k].trim(), 'Englisch fehlt: ' + k);
   }
 });
+
+test('[Name·zurückgehalten·Absender] die Antwort nennt den Nachnamen nur, wenn er für sie freigegeben ist', async () => {
+  const V = await gertrud();
+  V.sensibelFeldSetzen('identity', 'familyName', true);
+  assert.equal(V.anfrageAntwortDatensatz(ANFRAGE).absender.name, 'Gertrud');
+  assert.equal(V.anfrageAntwortDatensatz(ANFRAGE, { sensibel: true }).absender.name, 'Gertrud Mustermann');
+});

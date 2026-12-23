@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Freigabe zurücknehmen (02.11.2026, Nachtrag zu U2-ADR-183). Dieselbe Bauform wie empfangen.html, aber enger:
+     diese Seite spricht nur mit ihrem eigenen Host (loeschen.php), darum connect-src 'self' statt https:.
+     Der Lösch-Code kommt im Fragment (#…), das kein Browser an einen Server schickt; zuruecknehmen.js leert es
+     sofort. Die Probe dazu läuft im Bau der Website. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title></title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="favicon.png?v=59fe5f51">
+</head>
+<body class="vd-formate">
+
+<div class="sprachwahl" id="sprachwahl" role="group"></div>
+
+<h1 class="vd-h1" data-t="titel"></h1>
+
+<div class="vd-karte" id="frage" hidden>
+  <p class="vd-hinweis" data-t="kopie-satz"></p>
+  <button type="button" class="vd-knopf--haupt" id="zuruecknehmen-knopf" data-t="zuruecknehmen-knopf"></button>
+</div>
+
+<div class="vd-karte" id="antwort" hidden>
+  <p id="antwort-text" role="status"></p>
+  <p id="antwort-hinweis" class="vd-hinweis"></p>
+</div>
+
+<p id="fehler-text" class="vd-fehler" role="alert"></p>
+
+<p class="vd-hinweis"><a data-adresse="impressum" data-t="impressum"></a> · <a data-adresse="datenschutz" data-t="datenschutz"></a></p>
+
+<script src="sprache.js"></script>
+<script src="zuruecknehmen.js"></script>
+</body>
+</html>

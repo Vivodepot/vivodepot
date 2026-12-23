@@ -140,7 +140,7 @@ Die Klausel, dass der Schlüssel der Signierstelle nichts außer Prüfvermerken 
 
 ## Nachtrag 10.11.2026: Schlüssel und Zertifikat der Signierstelle
 
-Die Signierstelle hat einen eigenen P-256-Schlüssel in der Secure Enclave des Signierrechners. Er ist nicht exportierbar, heißt immer `signierstelle-…` und trägt keine Biometrie. Die Enclave hält nur P-256, der Prüfvermerk ist darum ES256.
+Die Signierstelle hat einen eigenen P-256-Schlüssel in der Secure Enclave des Signierrechners. Er ist nicht exportierbar, heißt immer `signierstelle-…` und trägt keine Biometrie. Die Enclave hält nur P-256, der Prüfvermerk ist darum ES256. (Überholt: Seit dem Nachtrag vom 12.12.2026 kommt ein ML-DSA-65-Schlüssel in der Enclave dazu, ab macOS 26.)
 
 Der Helfer hat dafür zwei eigene Befehle. Sie nehmen keine andere Kennung, und die Befehle für Ausgabe-Schlüssel nehmen diese nicht. Der Helfer prüft die Form des Vermerks, bevor er den Schlüssel anfasst: acht Zeilen, die erste ist die Kennung des Formats, höchstens 4096 Byte. Vertraut wird diesem Schlüssel nur für Vermerke: Sein Zertifikat hat eine eigene Art, und diese Art wird nicht als Aussteller angenommen.
 
@@ -179,6 +179,44 @@ Eintrag den öffentlichen Schlüssel (`jwk`, nur `kty`, `crv`, `x`, sein RFC-763
 aus dem Zertifikats-Antrag. Mit ihm, und nur mit ihm, prüft die Signierstelle den Besitznachweis der Vorlage (siebte Zeile: SHA-256
 über die Zeichen der `vorlageJws`) und die `vorlageJws` selbst. Ein Kopf mit `jwk`, `jku`, `x5c` oder `x5u` oder mit einer
 `kid`, die nicht der Fingerabdruck ist, wird abgewiesen.
+
+## Nachtrag 11.11.2026: Abholweg über das Gateway
+
+Die Signierstelle holt über drei Pfade des Gateways ab: `liste`, `eintrag/<teil>` und `ergebnis/<teil>` unter
+`/herausgeber/signierstelle/`. Die Verbindung geht immer von der Signierstelle aus. Jede Anfrage ist nach RFC 9421 signiert, mit
+`created`, einer frischen `nonce` je Anfrage, `keyid` (RFC-7638-Fingerabdruck) und `ecdsa-p256-sha256`; ein `PUT` trägt dazu
+`content-digest` nach RFC 9530. Die Signaturbasis entsteht in einer einzigen Datei, die das Gateway als Kopie führt.
+
+Gezeichnet wird mit einem **eigenen Schlüssel** in einem eigenen Helfer, dem Zugangsschlüssel (`signierzugang-…`, P-256). Er zeichnet nur
+Signaturbasen dieser Form, der Schlüssel der Signierstelle (`signierstelle-…`) nur Prüfvermerke. Jeder Helfer prüft seine Form
+vor dem Schlüsselzugriff selbst. Der Helfer des Zugangs nimmt nur Kennungen `signierzugang-…`; der Helfer der Signierstelle findet den
+Zugangsschlüssel nicht, weil er unter einem eigenen Dienst liegt. Der Zugangsschlüssel
+belegt nur, dass die Anfrage von der Signierstelle kommt; er zeichnet nichts, was eine Nutzerin oder ein Prüfer je sieht.
+
+Das Gateway gibt die Antragsdatei byte-gleich heraus, die Kontaktadresse nie, und schreibt auf diesem Weg nur das Ergebnis
+zurück. Antwortet es nicht oder mit einem Fehler, endet der Lauf ohne Protokollzeile, und der nächste Takt versucht es wieder.
+Die Gateway-Seite der drei Pfade folgt in einem eigenen Schritt; bis dahin holt die Signierstelle über den Ablage-Ordner ab.
+
+**Ergänzung vom 20.12.2026, eigener Helfer:** Die Befehle `zugang-erzeugen` und `zugang-zeichnen` stehen nur in
+einer eigenen Quelle. Der Schlüsselbund erkennt einen Helfer an seinem Bau. Stünden die Befehle im Helfer der
+Signierstelle, änderte sich dessen Bau, und macOS fragte für jeden ihrer Schlüssel nach dem Passwort. Die Helfer des Ausgabe-Schlüssels und
+der Signierstelle bleiben darum unverändert. Der Verweis des Zugangsschlüssels liegt im Schlüsselbund unter einem eigenen Dienst
+(`de.vivodepot.signierzugang`), den die anderen Helfer nicht lesen.
+
+**Ergänzung vom 20.12.2026, keine Biometrie:** Der Zugangsschlüssel trägt keine Biometrie, wie der Schlüssel der Signierstelle (Nachtrag
+vom 10.11.2026). Er holt Anträge ab und legt Ergebnisse ab, ohne dass jemand davorsitzt. Module signiert er nicht. Es gilt dieselbe Grenze: Er
+zeichnet für jeden Prozess, der den Helfer unter diesem Benutzer aufrufen kann, und nur bei entsperrtem Rechner.
+
+**Ergänzung vom 20.12.2026, warum der erste Schritt P-256 ist:** Die Doppelsignatur der eigenen Kette (Nachtrag vom 12.12.2026) gilt für
+Zertifikat und Vermerk. Die Anfrage an das Gateway ist eine Anmeldung und kein Teil dieser Kette: Sie gilt nur im Zeitfenster und belegt
+später nichts.
+- Wer den Zugangsschlüssel bricht, kann sich als Signierstelle anmelden, Einreichungen lesen und falsche Ergebnisse ablegen, zum
+  Beispiel eine Ablehnung.
+- Einen Prüfvermerk kann er nicht fälschen. Der braucht beide Signaturen, ES256 und ML-DSA-65, unter dem Zertifikat der Signierstelle.
+- Der Zugangsschlüssel wird ohne Zeremonie getauscht: neuer Schlüssel, neuer öffentlicher Teil am Gateway.
+- Das Register der Verfahren zu RFC 9421 (IANA, „HTTP Signature Algorithms“) führt neben `ecdsa-p256-sha256` auch `ml-dsa-65`
+  (nachgesehen am 20.12.2026). Ein eingetragenes Post-Quanten-Verfahren gibt es also. Ob die Anfrage dazu eine zweite Signatur mit
+  ML-DSA-65 trägt, wird entschieden, bevor der erste Zugangsschlüssel angelegt wird und bevor die Gateway-Seite gebaut ist.
 
 ## Nachtrag 30.11.2026: Der Rückweg des Vermerks
 
@@ -246,10 +284,30 @@ konformitaet:
       gelandet mit Commit 2fac83b (01.12.2026), am 19.12.2026 erneut grün (3 Proben). Aus diesem Repository ist die Probe
       nicht ausführbar.
   - aussage: >-
+      Die Signierstelle holt über das Gateway nur mit signierten Anfragen ab; eine Anfrage ohne Signatur, mit gekippter Signatur,
+      mit fremdem Schlüssel, außerhalb des Zeitfensters oder mit wiederholter nonce wird abgewiesen. Ein Teil aus der Liste, der
+      kein Schlüssel einer Einreichung ist, wird nie gezeichnet, und ein Netzfehler endet ohne Protokollzeile.
+    zustand: prüfbar
+    pruefung:
+      - tests/signierstelle-ablage-gateway.test.js "das Gateway weist ab"
+      - tests/signierstelle-ablage-gateway.test.js "Abgleich: ein Teil oder eine Fortsetzungsmarke"
+      - tests/signierstelle-ablage-gateway.test.js "ein Netzfehler beendet den Lauf ohne Zeile"
+      - tests/http-signatur-basis.test.js "jede fremde Form fällt ab"
+    herkunft: U2-ADR-498, Nachtrag 11.11.2026
+  - aussage: >-
+      Der Zugangsschlüssel zeichnet nur Signaturbasen des Abholwegs, der Schlüssel der Signierstelle nur Prüfvermerke. Der
+      Helfer des Zugangs weist fremde Kennungen ab, bevor er einen Schlüssel berührt; der Helfer der Signierstelle findet den
+      Zugangsschlüssel nicht, weil er unter einem eigenen Dienst liegt.
+    zustand: prüfbar
+    pruefung:
+      - tests/signierstelle-ablage-gateway.test.js "der Helfer (Probe-Bau) nimmt nur Zugangsschlüssel"
+      - tests/signierstelle-ablage-gateway.test.js "der Zugangsschlüssel zeichnet nur Signaturbasen"
+    herkunft: U2-ADR-498, Nachtrag 11.11.2026
+  - aussage: >-
       Die Signierstelle nimmt keine eingehenden Verbindungen an.
     zustand: prüfbar
     pruefung:
-      - tests/signierstelle-prozess.test.js "kein Port, kein Netz, kein Schlüsselmaterial"
+      - tests/signierstelle-prozess.test.js "kein Port, kein Netz außer dem Abholweg"
     herkunft: U2-ADR-498 (10.10.2026), geteilt 11.11.2026
   - aussage: >-
       Signiert wird nur bei dem Urteil „bestanden“, das die Signierstelle selbst gefällt hat; jedes andere Urteil, eine Art ohne

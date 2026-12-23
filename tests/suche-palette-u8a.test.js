@@ -99,3 +99,37 @@ test('[U8a·Klasse] mit dem Fokus trägt das Suchfeld suche-offen, ohne Fokus ni
   ein.onblur();
   assert.equal(feld.classList.contains('suche-offen'), false);
 });
+
+/* Nacht (22.12.2026): Palette, Feld und Trefferliste lagen auf var(--ink), der hellen Schriftfarbe der Nacht, die Schrift darauf ebenfalls
+   in var(--ink): eingegebener Text und Treffer waren nicht zu lesen (1,0:1). Die Flächen kommen aus den Vorlagen suchpalette und
+   vorschlagsliste (--white, nachts die dunkle Karte). */
+const NACHT_PROFILE = ['dummy', 'salbei-glas', 'heute'];
+const nachtModul = (id) => JSON.parse(require('node:fs').readFileSync(
+  require('node:path').join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-' + id + '-modul.json'), 'utf8'));
+const nachtStil = (m) => Object.values(m.stil).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+/* Regeln an Teilen der Suche, die Schrift- und Flächenfarbe vertauschen. */
+const vertauscht = (stil) => [...stil.matchAll(/([^{}]*\.suche-[^{}]*)\{([^{}]*)\}/g)]
+  .filter((r) => /background(-color)?:\s*var\(--ink\)/.test(r[2]) || /(^|[;\s])color:\s*var\(--white\)/.test(r[2])).map((r) => r[1].trim());
+function nachtKontraste(m) {
+  const t = Object.assign({}, m.basis, m.dunkel);
+  const wert = (n) => { let v = t[n]; for (let i = 0; i < 9 && /^var\(/.test(v); i++) v = t[/^var\(\s*(--[\w-]+)/.exec(v)[1]]; return v; };
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const L = (h) => { assert.match(h, /^#[0-9a-f]{6}$/i); const c = [1, 3, 5].map((i) => lin(parseInt(h.slice(i, i + 2), 16))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const aus = [];
+  for (const schrift of ['--ink', '--ink2', '--ink3', '--salbei-nacht']) for (const flaeche of ['--white', '--salbei-light']) {
+    const a = L(wert(schrift)), b = L(wert(flaeche)), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (k < 4.5) aus.push(schrift + ' auf ' + flaeche + ' ' + k.toFixed(2));
+  }
+  return aus;
+}
+test('[U8a·Nacht] Palette, Feld und Trefferliste liegen nachts auf der dunklen Karte, jede Schrift darauf hält 4,5:1', () => {
+  for (const id of NACHT_PROFILE) {
+    const m = nachtModul(id);
+    assert.deepEqual(vertauscht(nachtStil(m)), [], id);
+    assert.deepEqual(nachtKontraste(m), [], id);
+  }
+});
+test('[U8a·Nacht·Rot-Beweis] die alten Nachtregeln fallen auf', () => {
+  const alt = nachtStil(nachtModul('dummy')) + '\nhtml.dark-mode .suche-vorschlaege { background: var(--ink); }\nhtml.dark-mode .suche-quelle-i { color: var(--white); }';
+  assert.equal(vertauscht(alt).length, 2);
+});

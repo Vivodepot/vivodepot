@@ -77,13 +77,26 @@ function tokenArt(nutzer) {
 
 /* Pakete hochladen, Release anlegen, zurücklesen. `api(methode, pfad, {body, datei})` → { status, text }.
    Ein bestehendes Release wird nicht angefasst, nur nachgeprüft. */
-async function veroeffentlichen({ tag, quelle, api, log = () => {} }) {
-  const r = R.releaseVorbereiten({ quelle, fassung: tag });
+/* Byte für Byte das Tag (22.12.2026): Im öffentlichen Repo liegen keine Pro-Module; die Anhänge wurden vor dem Signieren des Tags auf
+   Pro-Texte geprüft ('am-tag'). Darum muss jede Anlage in der Quelle genau die Datei des signierten Tags sein: `tagDatei(name)` liefert sie
+   aus dem Tag (Buffer). Fehlt der Vergleich oder weicht eine Anlage ab, wird nichts hochgeladen.
+   Ein Stück, das erst beim Release gefertigt wird (etwa ein Aussteller aus dem Rezept), liegt nicht als Datei im Tag: Für dieses Stück
+   liefert `tagDatei` das Ergebnis einer zweiten Fertigung aus dem Tag-Stand (git archive des Tags, dasselbe Werkzeug). Ist diese
+   Fertigung nicht bytegleich mit der Anlage, oder lässt sie sich nicht fertigen, hält der Spiegel an. */
+async function veroeffentlichen({ tag, quelle, api, log = () => {}, tagDatei }) {
+  if (typeof tagDatei !== 'function') throw new Error('ohne Vergleich mit dem signierten Tag ' + tag + ' kein Release (tagDatei fehlt)');
+  for (const d of R.ANHAENGE) {
+    const soll = tagDatei(d);
+    const pfad = path.join(quelle, d);
+    if (!soll || !fs.existsSync(pfad) || !Buffer.from(soll).equals(fs.readFileSync(pfad))) throw new Error(d + ' ist nicht Byte für Byte die Datei des signierten Tags ' + tag + ' — nichts hochgeladen');
+  }
+  const r = R.releaseVorbereiten({ quelle, fassung: tag, proPruefung: 'am-tag' });
   if (r.fehler.length) throw new Error(r.fehler.join('; '));
+  for (const h of r.hinweise || []) log(h);
   const version = tag.slice(1);
   const ziel = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-opencode-release-'));
   try {
-    R.releaseVorbereiten({ quelle, fassung: tag, ziel });
+    R.releaseVorbereiten({ quelle, fassung: tag, ziel, proPruefung: 'am-tag' });
     const besteht = await api('GET', '/releases/' + encodeURIComponent(tag));
     if (besteht.status === 200) {
       log('Release ' + tag + ' besteht schon — nichts hochgeladen');
@@ -162,7 +175,10 @@ async function main(argv) {
     return 0;
   }
   if (wert('--release')) {
-    await veroeffentlichen({ tag: wert('--release'), quelle: path.resolve(wert('--quelle') || '.'), api, log: (z) => console.log('[spiegel] ' + z) });
+    const tag = wert('--release');
+    const quelle = path.resolve(wert('--quelle') || '.');
+    const tagDatei = (d) => { const x = spawnSync('git', ['-C', quelle, 'show', 'refs/tags/' + tag + '^{commit}:' + d], { maxBuffer: 512 * 1024 * 1024, env: require('./lib/ohne-git-umgebung.js').ohneGitUmgebung() }); return x.status === 0 ? x.stdout : null; };
+    await veroeffentlichen({ tag, quelle, api, tagDatei, log: (z) => console.log('[spiegel] ' + z) });
     return 0;
   }
   console.error('[spiegel] unbekannter Aufruf — s. Kopf der Datei.');

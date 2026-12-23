@@ -33,7 +33,7 @@
                                 Nicht-Text begrenzen) steht als Produktentscheidung aus. */
   --salbei-light: #eaefe3;  /* helle Grün-Tönung aus dem Schild: Hover/aktive Flächen, weiche Füllungen */
   --salbei-rand: #cfdbc2;   /* Rand der Salbei-Flächen (Hinweisbox), Dummy 13.11.2026 --salbei-mittel */
-  --gold: #8a6d3a;          /* UI bleibt GOLD-FREI → frühere Gold-Akzente fallen in das Logo-Mittel-Grün */
+  --gold: var(--warten-text);   /* Gold nur im Logo (Designhandbuch; Produktentscheidung 19.12.2026): der frühere Goldton ist Bernstein-Schrift */
   --gold-soft: #fbf1e2;     /* weiche neutral-grüne Fläche (kein Gold im UI) */
   --cream: #f7f6f2;         /* „Putz": warmes Fast-Weiß als Seitenfläche */
   --papier-bereich: #f7f6f2; /* warmes Papier NUR in der Eingabe-/Bearbeitungs-Sicht (#content.sicht-bereich); Nacht/Hochkontrast ziehen auf --cream zurück */
@@ -235,11 +235,11 @@
   --dok-linie: #ccc;
   /* Die Ampel-Punkte, je Theme eigen — die Hochkontrast-Fassungen sind eigene
      Werte und keine Ableitung, weil sie gegen eine andere Flaeche rechnen. */
-  --ampel-gruen: #2d7d6e;
-  --ampel-gelb: #c97d00;
-  --ampel-gruen-hc: #1c5a4e;
-  --ampel-gelb-hc: #8f5800;
-  --ampel-rot-hc: #8c241a;
+  --ampel-gruen: var(--success);
+  --ampel-gelb: var(--warten-text);
+  --ampel-gruen-hc: var(--success);
+  --ampel-gelb-hc: var(--warten-text);
+  --ampel-rot-hc: var(--feld-fehler-schrift);
   /* ── ERSCHEINUNGSBILD-TOKENS (U2-ADR-473, Wagen v894, 02.10.2026) ──────────────────────────
      Jeder Wert hier stand vorher als Literal in einer Regel und ist Zeichen für Zeichen derselbe —
      Vivodepot ab Werk sieht unverändert aus. Ein Erscheinungsbild-Profil (Branding-Modul v2,
@@ -271,8 +271,8 @@
      Urheberzeile und alle kleinen Texte mitzuziehen. Ab Werk dieselben Werte wie bisher. */
   --fs-nachweis: var(--fs-urheber); --nachweis-schrift: var(--ink2);
   /* Radien, je Rolle */
-  --radius-karte: 10px; --radius-karte-schmal: 8px;
-  --radius-knopf: 8px; --radius-feld: 6px;   /* Feld rundum 6 px wie im Dummy 13.11.2026 (vivodepot-dummy-desktop.html:130) */
+  --radius-karte: 8px; --radius-karte-schmal: 8px;   /* Karte 8 px nach dem Designhandbuch vom 14.12.2026 (§5, Stufe --radius-6) */
+  --radius-knopf: 7px; --radius-feld: 6px;   /* Knopf 7 px nach dem Designhandbuch vom 14.12.2026 (§5, Stufe --radius-5); Feld rundum 6 px wie im Dummy 13.11.2026 (vivodepot-dummy-desktop.html:130) */
   --radius-toast: 12px; --radius-block: 6px; --radius-logo: 6px; --radius-balken: 3px;
   /* Karte und Feld: Rahmen, Fläche, Schatten, Höhe */
   --karte-rahmen: 1px solid var(--line); --karte-schatten: none;
@@ -313,9 +313,9 @@
   --diktier-hinweis-flaeche: rgba(35,71,49,0.06);
   --einfuehrung-flaeche: rgba(35, 71, 49, 0.05);
   --schalter-knopf-flaeche: #fff;
-  --deckblatt-platzhalter-nacht: #c9a86a;
-  --export-zurueck-schrift: #8a6d3a;
-  --ampel-rot: #c0392b;
+  --deckblatt-platzhalter-nacht: var(--warten-text);
+  --export-zurueck-schrift: var(--warten-text);
+  --ampel-rot: var(--feld-fehler-schrift);
   /* Dokument-Blätter (Patientenverfügung, Notfallblatt, Hilfe): Papier bleibt Papier */
   --dok-grund: #f4f6f4; --dok-leiste: #fff; --dok-papier: #fff;
   --dok-radius: 4px; --dok-schatten: 0 1px 8px rgba(0,0,0,0.12);
@@ -346,7 +346,9 @@ html.high-contrast {
      mehr nötig — gerechnet erreichen dieselben Hex-Werte + derselbe dunkle Text die
      Kriterien auch hier (Salbei-dunkel HC #4a5f3a liegt nah an Hell #4F6539), s. Palette-
      Zug-4-Bericht. Die sechs Töne und ihr Text erben unverändert aus :root. */
-  --gold: #5a4416; --gold-soft: #f3ead4;   /* Logo-Grün, im Hochkontrast vertieft (Gold→Grün) */
+  --gold: var(--warten-text); --gold-soft: #f3ead4;
+  /* Notfall im Hochkontrast: Fläche bleibt ein heller Rotton (wie --salbei-light), Schrift vertieft auf ≥ 7:1 (AAA), 7,9:1 auf der Fläche */
+  --notfall-flaeche: #f9ebe7; --notfall-schrift: #8a1f12;
   /* Profil „Salbei mit Glas“ (W5a) */
   --feld-kante: #000000;
   --feld-rahmen: 1px solid var(--feld-kante);
@@ -354,6 +356,8 @@ html.high-contrast {
 }
 
 html.dark-mode {
+  /* Nachtwert des Dialog-Schleiers: das Designhandbuch nennt keinen; eigene Nachtfarben stehen in der Nacht-Spalte (Entscheidung 19.12.2026). */
+  --schleier-modal: rgba(0,0,0,.55);
   --vollmacht-pause: #9fb0b0; --menue-hover: #dfe8d6;
   --notfall-flaeche: #2b1a17; --notfall-schrift: #ff9d8f; --fehler-flaeche: #3a1d1a; --feld-fehler-schrift: #ff9a7a;
   --link: #8eab77; --btn-sek-hover: #26301f;
@@ -368,7 +372,7 @@ html.dark-mode {
      Zug-4-Bericht. Die sechs Töne und ihr Text erben unverändert aus :root; --vm-chrome-text
      erbt ebenso (var(--auf-akzent), hier unten auf das Nacht-Ink gesetzt). */
   /* Gold→helles Grün als Rahmen-/Textfarbe (nie als Fläche) → global aufhellbar. */
-  --gold: #c9a86a;
+  --gold: var(--warten-text);
   /* Text auf Akzentfläche bleibt HELL — die Akzentflächen selbst (--salbei-dunkel,
      --error) kippen nachts nicht, also darf ihre Beschriftung es auch nicht. Nicht
      reines Weiß, sondern das Nacht-Ink: derselbe Ton wie der übrige helle Text. */

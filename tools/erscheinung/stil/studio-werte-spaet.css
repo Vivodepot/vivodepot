@@ -1,0 +1,11 @@
+/* Studio-Gestaltung mit Farbwerten (K-S2, 19.12.2026): die Deklarationen, die bis v1094 mit festem Farbwert im Stylesheet von
+   vivodepot-studio.html standen, gleicher Selektor, gleicher Wert. Erzeugt beim Umbau, danach Quelle (von Hand gepflegt).
+   Teil `studio-werte-spaet` des Studio-Moduls (stil-reihenfolge-studio.json). */
+.eingang-kachel { box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 22px 44px -26px color-mix(in srgb, var(--salbei-dunkel) 60%, transparent); }
+.eingang-kachel.eingang-folgt, .eingang-kachel.eingang-folgt:hover { background: rgba(255,255,255,.38); }
+.as-schritte i { background: rgba(255,255,255,.75); }
+.as-frage { background: rgba(255,255,255,.62); }
+.aa-karte { background: rgba(255,255,255,.62); }
+.aa-antwort { background: rgba(255,255,255,.62); }
+/* Kaskade wie bis K-S2: nach der Glas-Regel (studio-glas), die für .as-telefon border-radius und box-shadow: none setzt. */
+.as-telefon { border-radius: var(--radius-10); box-shadow: 0 24px 44px -26px color-mix(in srgb, var(--ink) 55%, transparent); }

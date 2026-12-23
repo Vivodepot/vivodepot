@@ -38,7 +38,11 @@
     "eintragen-uebersicht",
     "verwaltete-depots",
     "sub-depot-entsiegeln-dialog",
-    "sub-depot-kontext"
+    "sub-depot-kontext",
+    "suche-geoeffnet",
+    "suche-geoeffnet:nacht",
+    "suche-geoeffnet:kontrast",
+    "suche-geoeffnet:nacht-kontrast"
   ],
   "lese-app": [
     "welcome:weg-datei",

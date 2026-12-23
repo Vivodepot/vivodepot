@@ -3,6 +3,8 @@
    Hochkontrast behält seine eigenen Regeln. Werte stehen im Profil tools/erscheinung/dummy.css; Längen kommen aus der Gestaltungsdefinition
    (--abstand-N, --radius-*), hier steht keine freie Länge. Die Regeln heben das Glas auf: Papierweiß flach, Leiste Warmgrau, Karten weiß mit
    1-px-Rand, aktiver Eintrag als weiße Karte mit Rand statt dunkler Fläche. */
+/* Farbwert dieses Stil-Teils als Token --dm-* (M-2, 18.12.2026); der helle Dialog-Schatten kommt aus dem Token --schatten-dialog des Designhandbuchs. */
+html.dark-mode { --dm-schwarz-50: rgba(0,0,0,.5); }
 html:not(.dark-mode):not(.high-contrast) body,
 html:not(.dark-mode):not(.high-contrast) #app,
 html:not(.dark-mode):not(.high-contrast) #app .content { background: var(--cream); background-image: none; }
@@ -18,9 +20,10 @@ html:not(.dark-mode):not(.high-contrast) #app .karte {
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-html:not(.dark-mode):not(.high-contrast) #modal-rueck { background: rgba(25,30,25,.32); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Schleier hinter dem Dialog: Elementart schleier, Wert aus dem Token --schleier-modal (hell nach Designhandbuch 14.12.2026, Nachtwert im Modul). */
+html:not(.dark-mode):not(.high-contrast) #modal-rueck { background: var(--schleier-modal); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html:not(.dark-mode):not(.high-contrast) #modal-rueck .modal {
-  background: var(--white); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.2); -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: var(--white); border: 1px solid var(--line); box-shadow: var(--schatten-dialog); -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html:not(.dark-mode):not(.high-contrast) .vorfuehrung-spalte { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html:not(.dark-mode):not(.high-contrast) .topbar .btn, html:not(.dark-mode):not(.high-contrast) .topbar .a11y-btn,
@@ -48,9 +51,9 @@ html.dark-mode:not(.high-contrast) #app .karte {
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-html.dark-mode:not(.high-contrast) #modal-rueck { background: rgba(0,0,0,.55); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.dark-mode:not(.high-contrast) #modal-rueck { background: var(--schleier-modal); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.dark-mode:not(.high-contrast) #modal-rueck .modal {
-  background: var(--white); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: var(--white); border: 1px solid var(--line); box-shadow: 0 20px 60px var(--dm-schwarz-50); -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html.dark-mode:not(.high-contrast) .vorfuehrung-spalte { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.dark-mode:not(.high-contrast) .topbar .btn, html.dark-mode:not(.high-contrast) .topbar .a11y-btn,
@@ -71,8 +74,8 @@ html.sub-kontext.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) .topba
      elf Tönen fast Grau (etwa #f2f1f0).
    - Schrift und Knopfschrift: der Personenton, gesättigt (doppelte HSL-Sättigung) und abgedunkelt auf 26 % Helligkeit, wie im
      Dummy Braun auf Rosé. Der Name steht in Tinte. Für Browser ohne relative Farbsyntax gilt die Zeile davor (Tinte-Mischung).
-   - Farbkreis: der Personenton, 65 % auf Weiß, Schrift wie die Zeile.
-   Gerechnet für alle elf Töne: Schrift auf der Fläche mindestens 5,3:1, auf dem Kreis mindestens 4,5:1.
+   - Farbkreis: der volle Personenton aus der Grundlage (Designhandbuch §6, 20.12.2026; vorher 65 % auf Weiß).
+   Gerechnet für alle elf Töne: Schrift auf der Fläche mindestens 5,3:1, auf dem Kreis mindestens 7:1 in jedem Modus.
    Probe: tests/subdepot-band-personenfarbe.test.js. */
 /* Entscheidung 18.11.2026 („Vielleicht reicht ja eine Farbe?“ — ja): die Zeile steht für alle Personen in EINER Farbe, Hellblau wie im
    Dummy (.app[data-person="k"] .kontext: Fläche #e8eef7, Schrift #2c4a76, Name in Tinte, unten Rand --linie). Nur der Kreis trägt die Farbe
@@ -84,21 +87,12 @@ html.sub-kontext:not(.high-contrast) .sub-kontextzeile {
   padding-top: var(--space-1); padding-bottom: var(--space-1); min-height: var(--ziel);
 }
 html.sub-kontext:not(.high-contrast) .sub-kontextzeile b { color: var(--ink); }
-html.sub-kontext:not(.high-contrast) .sub-kontext-kreis {
-  background: color-mix(in srgb, var(--person) 65%, var(--white));
-  color: color-mix(in srgb, var(--person-linie) 60%, var(--ink));
-  color: hsl(from var(--person) h min(100, calc(s * 2)) 26);
-}
 html.sub-kontext:not(.high-contrast) .sub-kontextzeile .btn {
   background: var(--white); border-color: transparent; box-shadow: none;
   color: var(--band-schrift);
   font-weight: var(--fw-regular); font-size: var(--fs-role-hilfe); padding: var(--space-1) var(--space-3); min-height: 0;
 }
 html.sub-kontext:not(.high-contrast) .sub-kontextzeile .btn:hover { background: var(--flaeche-neutral); }
-html.sub-kontext.dark-mode:not(.high-contrast) .sub-kontext-kreis {
-  background: color-mix(in srgb, var(--person) 22%, #1e2023);
-  color: hsl(from var(--person) h min(100, calc(s * 2)) 91);
-}
 html.sub-kontext.dark-mode:not(.high-contrast) .sub-kontextzeile { --band-flaeche: color-mix(in srgb, #4a6fa5 28%, var(--white)); --band-schrift: #d3deee; }
 @media (max-width: 767px) {
   html.sub-kontext:not(.high-contrast) .sub-kontextzeile .btn { margin-left: 0; }
@@ -128,6 +122,47 @@ html:not(.dark-mode):not(.high-contrast) #overlay-inhalt .welcome-sekundaer .btn
 @media (max-width: 600px) {
   html:not(.dark-mode):not(.high-contrast) #overlay-inhalt.karte { border-radius: var(--radius-6); }
 }
+
+/* Schrift und Farbe nach dem Designhandbuch (19.12.2026): nur Stufen der Größenleiter, keine Schrift unter 14 px (§3), Schrift nur in
+   Palette-Tokens (§2). Drei Stellen trugen bisher die Größe des Browsers, weil keine Regel eine Rolle setzte:
+   - Abschnittsüberschrift im Hilfe-Blatt (h2, Browser 1,5em) → Rolle abschnitt, wie Überschrift 2 im Handbuch.
+   - Titel eines Dialogs (h3, Browser 1,17em) → Rolle abschnitt.
+   - Zweitknopf ohne .btn (Browser-Knopfgröße 13,33 px) → Rolle knopf.
+   Die Größen stehen in :where(), damit jede Regel mit eigener Rolle (etwa .modal h3.whc-abtippen-titel) vorgeht.
+   Die Schrift des Hilfe-Blatts stand auf den Dokument-Werten (--dok-schrift, --dok-schrift-zart), die nicht in der Palette sind:
+   hell nun Tinte (--ink) und für die Einleitung leise Tinte (--ink2). Nachts bleibt das Blatt Papier und behält die Dokument-Werte,
+   denn die Nacht-Tinte ist hell und stünde auf weißem Papier. */
+:where(.hilfe-blatt h2) { font-size: var(--fs-role-abschnitt); font-weight: var(--fw-semibold); }
+:where(.modal h3) { font-size: var(--fs-role-abschnitt); }
+:where(button.btn-sek) { font-size: var(--fs-role-knopf); }
+html:not(.dark-mode):not(.high-contrast) .hilfe-blatt { color: var(--ink); }
+html:not(.dark-mode):not(.high-contrast) .hilfe-einleitung { color: var(--ink2); }
+
+/* Runde 3 nach dem Designhandbuch: Bei hohem Kontrast trägt das Hilfe-Blatt die Tinte des Hochkontrast-Profils (--ink),
+   nicht die Papierschrift des Dokuments (#111/#333). Probe: tests/runde3-handbuch.test.js. */
+html.high-contrast .hilfe-blatt,
+html.high-contrast .hilfe-einleitung { color: var(--ink); }
+
+/* Trefferflächen nach dem Designhandbuch (§4 Raster, §10 Zugänglichkeit): Am Handy und mit dem Finger mindestens 44 px, am Rechner mit
+   Maus misst ein Knopf --treffer-knopf (das Token steigt am Handy und mit dem Finger selbst auf --treffer); geschützte Stellen nie
+   unter 24 × 24. Der Textknopf behält seine Optik (keine Fläche, kein Rand, kein Innenabstand), nur die Höhe wächst; so auch der
+   Zweitknopf ohne Grundknopf. Der Aufklapper „Weitere Angaben“ trägt die Höhe der Elementvorlage aufklapper (--treffer) auf jedem
+   Zeigegerät. Gilt in allen Darstellungen. Probe: tests/trefferflaechen-handbuch.test.js. */
+.btn-text, .vd-knopf--text, .btn-sek { min-height: var(--treffer-knopf); }
+.weitere-angaben-kopf { min-height: var(--treffer); }
+
+/* Knopfbreite nach dem Designhandbuch (Elementart knopf-haupt: Innenabstand und Mindesthöhe, keine Breite): ein Knopf der Knopfleiste
+   eines Dialogs wächst mit seiner Beschriftung, behält die Mindestbreite des Trefferziels und bricht nicht in sich um. Vorher schrumpfte
+   er in der Flex-Zeile bis auf die Mindestbreite, die Beschriftung ragte heraus oder brach um. Reicht die Zeile nicht, bricht die
+   Leiste um, auf jeder Breite (der Dialog ist auch am Rechner schmal); der Hauptknopf bleibt rechts. Gilt für jeden Dialog. */
+.modal-aktionen { flex-wrap: wrap; }
+.modal-aktionen > .btn { flex: 0 0 auto; width: auto; min-width: var(--ziel); white-space: nowrap; max-width: 100%; }
+@media (max-width: 767px) { .modal-aktionen > .btn { white-space: normal; } }
+
+/* WORTMARKE-LOGOGOLD: Das "DEPOT" der Wortmarke gehört zum Logo und nimmt das Gold des Logo-Verlaufs (--logo-gold-*),
+   nicht das Oberflächen-Gold. Hoher Kontrast behält seinen vertieften Wert. */
+html:not(.high-contrast) .lw-depot-d { color: var(--logo-gold-3); }
+html.dark-mode:not(.high-contrast) .lw-depot-d { color: var(--logo-gold-1); }
 
 /* GROESSENLEITER-DUMMY:BEGIN — erzeugt aus tools/groessenleiter.json (profile.dummy) durch tools/gestaltung-definition.js; nicht von Hand ändern */
 :root { --fs-role-anzeige: 1.375rem; --fs-role-titel: 1.375rem; --fs-role-abschnitt: 1rem; --fs-role-gruppe: 0.9375rem; --fs-role-einleitung: 0.875rem; --fs-role-text: 0.875rem; --fs-role-wert: 0.875rem; --fs-role-label: 0.875rem; --fs-role-knopf: 0.875rem; --fs-role-nav: 0.875rem; --fs-role-hilfe: 0.875rem; }
@@ -169,6 +204,81 @@ html:not(.dark-mode):not(.high-contrast) .content .btn-mini.liste-weitere:hover 
 #app .sektion[data-anlass-block] > .feld-zeile:is(.feld-zeile--mehrzeilig, .feld-zeile--voll) { flex: 1 1 100%; max-width: none; }
 #app .sektion[data-anlass-block] > .feld-zeile > .feld-label { padding-top: 0; }
 @media (max-width: 767px) { #app .sektion[data-anlass-block] > .feld-zeile { flex: 1 1 100%; max-width: none; } }
+
+/* Bereichsansicht nach dem Designhandbuch (19.12.2026): eine Seite, ein Titel, eine Gliederungsebene. Unter dem Titel steht die Zahl der
+   Angaben als graue Unterzeile; die Liste trägt keinen eigenen Kopf. Am Handy ist jede Zeile die Handy-Listenzeile (--mass-zeile-schmal)
+   mit der Schrift der Abschnittszeile, in zwei Spalten: links der Name der Rubrik, rechts ihr Stand und der Pfeil. Keine graue
+   Beschreibung unter dem Namen, die Rubrik selbst zeigt, was sie enthält. Der Name bricht zwischen Wörtern um und trennt lange Wörter
+   nach der Sprache des Dokuments. Probe: tests/bereich-gliederung-modul.test.js. */
+#app .bereich-kopf-zahl { margin: 0 0 var(--space-3); font-size: var(--fs-role-hilfe); color: var(--ink2); font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) {
+  #app .bereich-liste-zeile { min-height: var(--mass-zeile-schmal); flex-direction: row; align-items: center; gap: var(--abstand-3); font-size: var(--fs-role-label); }
+  #app .bereich-liste-titel { flex: 1 1 auto; font-size: inherit; font-weight: var(--fw-regular); overflow-wrap: break-word; hyphens: auto; }
+  #app .bereich-liste-inhalt { display: none; }
+  #app .bereich-liste-titel + .bereich-liste-stand { margin-left: 0; }
+  #app .bereich-liste-pfeil { flex: 0 0 auto; color: var(--ink3); }
+}
+/* Kopf des Eintrags nach dem Designhandbuch (Zielbild Dummy 4): Zurück oben, Titel der Rubrik, eine Beschreibung, Knöpfe nebeneinander; was
+   im Detail doppelt stünde, ist ausgeblendet. Jede Regel hängt an der Überschrift im Kopf (.bereich-detail-ueberschrift), der Hinweis an
+   der Beschreibung dort. Trägt der Kopf sie nicht, bleiben Titel und Beschreibung an ihrem Platz stehen.
+   Probe: tests/bereich-gliederung-modul.test.js. */
+.bereich-detail-kopf:has(.bereich-detail-ueberschrift) { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--space-3); margin: 0 0 var(--space-4); }
+.bereich-detail-ueberschrift { margin: 0; overflow-wrap: anywhere; }
+.bereich-detail-beschreibung { margin: var(--space-1) 0 0; font-size: var(--fs-role-einleitung); }
+.bereich-detail-aktionen { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.bereich-detail:has(> .bereich-detail-kopf .bereich-detail-ueberschrift) > .sektion[data-rubrik-offen] > .sektion-titel { display: none; }
+.bereich-detail:has(> .bereich-detail-kopf .bereich-detail-ueberschrift) .feldgruppen-karte[data-rubrik-offen][open] > summary { display: none; }
+.bereich-detail:has(> .bereich-detail-kopf .bereich-detail-beschreibung) > .sektion[data-rubrik-offen] > .sektion-hint { display: none; }
+.bereich-detail:has(> .bereich-detail-kopf .bereich-detail-beschreibung) .feldgruppen-karte[data-rubrik-offen] > .feldgruppen-karte-koerper > .sektion-hint:first-child { display: none; }
+@media (max-width: 767px) {
+  .content-narrow:has(> .eintragebereich[data-detail-offen] .bereich-detail-ueberschrift) > :is(.bereich-kopf, .sektor-intro, .toc) { display: none; }
+}
+/* Das Band des erfundenen Beispiels (Variante A, P01; 19.12.2026): statt eines gerahmten Kastens über jeder Ansicht eine Zeile unter der
+   Kopfleiste, Fläche Salbei statt Rahmen, die Marke „Erfundenes Beispiel“ statt eines Satzes, der eine Hauptknopf rechts. Gebaut von
+   beispielStreifenStellen; außerhalb des Beispiels gibt es das Band nicht. Am #app steht dann die Klasse mit-beispiel-band, das Band bekommt
+   eine eigene Zeile „auto“ im Raster. Am Handy eine Zeile aus Marke und Knopf; der Kurzsatz bleibt für Vorleseprogramme.
+   Probe: tests/beispiel-band-modul.test.js. */
+#app.an.mit-beispiel-band { grid-template-rows: var(--mass-kopfleiste) auto 1fr; }
+.beispiel-band { grid-column: 1 / 3; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-5); min-height: var(--ziel); background: var(--salbei-light); color: var(--ink);
+  font-size: var(--fs-role-hilfe); }
+.beispiel-band .beispiel-band-marke { flex: none; background: var(--white); }
+.beispiel-band-text { min-width: 0; color: var(--ink2); }
+.beispiel-band .btn { margin-left: auto; flex: none; }
+@media (max-width: 767px) {
+  #app.an.mit-beispiel-band { grid-template-rows: auto auto 1fr; }
+  #app.an.mit-beispiel-band.mit-kopf-unterzeile { grid-template-rows: auto auto auto 1fr; }
+  .beispiel-band { padding: var(--space-1) var(--space-3); }
+  .beispiel-band-text { position: absolute; width: 0; height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Kopf eines Fensters wie im Dummy (Dialog „Herausgeben“: .dialog-kopf, Titel in Tinte, Schließen am rechten Rand, Z. 146–147 des
+   Desktop-Dummys) und nach Designhandbuch §6 (Überschriften in Tinte; Symbolknopf). Nur die Lage ändert sich: das Kreuz bleibt im Baum
+   vor dem Titel (Vorlage #modal-teile) und steht im Bild rechts; Form, Trefferfläche und Wirkung bleiben die des Symbolknopfs.
+   Probe: tests/export-blatt-modul.test.js. */
+html:not(.high-contrast) #modal-rueck .modal-kopf h3 { color: var(--ink); }
+html:not(.high-contrast) #modal-rueck .modal-kopf .modal-x { order: 1; margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0; }
+/* Exportieren-Fenster nach Designhandbuch §9/§12 und Dummy „Herausgeben“: Gruppen mit kleiner Überschrift (wie .etikett im Dummy), darin
+   Zeilen als Liste mit Trennlinie (Elementart handy-liste-zeile), keine gerahmten Einzelknöpfe; die Zusatzangabe als graue zweite Zeile
+   in der Wahl. Die Schreibung der Überschrift folgt dem Profil (--label-schreibung). Probe: tests/export-blatt-modul.test.js. */
+html:not(.high-contrast) .herausgeben-chooser.hz-liste { gap: 0; }
+html:not(.high-contrast) .hz-gruppe { margin: var(--space-4) 0 var(--space-1); font-size: var(--fs-role-hilfe); font-weight: var(--fw-semibold); color: var(--ink3);
+  text-transform: var(--label-schreibung); letter-spacing: var(--ls-label-klein); }
+html:not(.high-contrast) .hz-wahl { display: flex; align-items: center; gap: var(--space-3); width: 100%; padding-left: 0; padding-right: 0; background: none;
+  border-top: 0; border-left: 0; border-right: 0; border-radius: 0; color: var(--ink); font: inherit; font-size: var(--fs-role-text); text-align: left; cursor: pointer; }
+html:not(.high-contrast) .hz-wahl:hover { background: var(--flaeche-neutral); }
+.hz-wahl[hidden] { display: none; }
+html:not(.high-contrast) .hz-wahl-weitere { color: var(--link); font-weight: var(--fw-medium); }
+html:not(.high-contrast) .hz-wahl-text { display: flex; flex-direction: column; min-width: 0; padding: var(--space-2) 0; }
+html:not(.high-contrast) .hz-wahl-unter { color: var(--ink3); font-size: var(--fs-role-hilfe); }
+html:not(.high-contrast) .hz-leer { margin: var(--space-2) 0 0; }
+/* Stufenpunkte (Designhandbuch §4, §6): 8 px, gefüllt, hohl oder halb gefüllt, in Grau. */
+.vd-stufenpunkte { display: inline-block; width: var(--abstand-2); height: var(--abstand-2); border-radius: var(--radius-kreis); background: var(--ink3); border: 1px solid var(--ink3); }
+.vd-stufenpunkte--hohl { background: transparent; }
+.vd-stufenpunkte--teilweise { background: linear-gradient(90deg, var(--ink3) 50%, transparent 50%); }
+/* Füllgrad einer Rubrik (Entscheidung 19.12.2026): vier Stufenpunkte nebeneinander am rechten Rand ihrer Zeile. Immer vier, darum stehen
+   sie untereinander in einer festen Spalte. Das Wort dazu spricht der Vorleser. Probe: tests/bereich-gliederung-modul.test.js. */
+.fuellgrad { display: inline-flex; justify-content: flex-end; align-items: center; gap: var(--abstand-0-5); flex: none; vertical-align: middle; }
+.fuellgrad .vd-stufenpunkte { flex: none; }
 
 /* Formen nach dem Designhandbuch (19.12.2026; §5 Formen, §6 Elementvorlagen, §12 Seiten). Das Handbuch gilt für die ganze Anwendung.
    Probe: tests/handbuch-formen-modul.test.js.

@@ -189,3 +189,24 @@ test('[Lese-Benutzbarkeit·Bild] der Rückweg aus der Hilfe ist neutral, die Lin
   assert.match(Q, /\.hilfe-zurueck \{[^}]*color: var\(--tinte\);[^}]*border-color: var\(--tinte-weich\);/);
   assert.match(Q, /\.herkunftsort a \{ color: var\(--akzent-text\);/);   // Nacht (30.11.2026): --akzent-text ist tags --akzent
 });
+
+/* BITV-Mangel M4 (Prüfbericht 19.12.2026, 9.1.3 und 9.3.3.2): das Einfügefeld war nur mit dem Platzhalter benannt. Der Schirm wird
+   wirklich gezeichnet, in beiden Sprachen. */
+test('[Barriere·M4] das Einfügefeld hat eine sichtbare Beschriftung und eine Beschreibung aus dem Textsatz', () => {
+  const { V } = ladeLesen();
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  for (const texte of [V.STRINGS, Object.assign({}, V.STRINGS, V.LESE_TEXTE_EN)]) {
+    const teile = {};
+    const el = (id) => (teile[id] = teile[id] || { addEventListener() {} });
+    const nichts = () => {};
+    new Function('el', 'STRINGS', 'escapeHTML', 'setModusFarbe', 'sprachUmschalterHTML', 'sprachUmschalterVerdrahten',
+      koerper('renderEinfuegen') + '\nrenderEinfuegen();')(el, texte, esc, nichts, () => '', nichts);
+    const html = teile.app.innerHTML;
+    const beschriftung = /<label for="qr-text">([^<]+)<\/label>/.exec(html);
+    assert.ok(beschriftung, 'kein <label> für #qr-text');
+    assert.equal(beschriftung[1], esc(texte.wegEinfuegen));
+    const ziel = /<textarea id="qr-text"[^>]*aria-describedby="([^"]+)"/.exec(html);
+    assert.ok(ziel, 'das Feld nennt seine Beschreibung');
+    assert.ok(html.includes('id="' + ziel[1] + '">' + esc(texte.wegEinfuegenHint) + '</p>'), 'die Beschreibung steht auf dem Schirm');
+  }
+});

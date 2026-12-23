@@ -7,6 +7,7 @@
     "sprachkennung": "en-GB"
   },
   "texte": {
+    "strings:sprunglinkText.text": "Skip to content",
     "strings:welcomeLeitsatz.text": "One place for the data of a whole life",
     "strings:appTagline.text": "Everything important in one place: from family and finances to housing, work and health.",
     "strings:welcomeUnterzeile.text": "For the doctor's appointment, the move, the emergency: put together what is needed right now.",

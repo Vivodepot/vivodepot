@@ -2,7 +2,7 @@
  "zweck": "Deckel je Datei und Gruppe für Bereichskennungen als Literal außerhalb der Gerüst-Regionen (ein nicht öffentliches Werkzeug). Sinkt nur; Ziel 0 außer den benannten Ausnahmen.",
  "datum": "2026-10-07",
  "summe": {
-  "kern": 334,
+  "kern": 333,
   "lese-app": 46
  },
  "ausnahmen": {
@@ -139,7 +139,6 @@
    "sdJwtVcSozialversicherung": 2,
    "sektorFeldSetzen": 4,
    "situationsModulEinbetten": 1,
-   "VC_IDENTITAET_MAPPING": 1,
    "VCARD_MAPPING": 1,
    "vcardIdentitaet": 4,
    "verweisZieleNachziehen": 2,

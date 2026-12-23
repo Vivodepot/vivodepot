@@ -33,7 +33,9 @@
      node tools/vier-produkte-erzeugen.js [--ziel <ordner>] [--wie-ausgeliefert]
      (Standard-Ziel: produkte/, gitignored)
      --wie-ausgeliefert: mit Service Worker und sw.js daneben, byte-gleich mit dem, was der Shop ausliefert — damit
-     lässt sich die Prüfsumme je Fassung aus SECURITY.md nachrechnen (29.09.2026).
+     lässt sich die Prüfsumme je Fassung aus SECURITY.md nachrechnen (29.09.2026). Dazu die Lese-App neben den Produkten,
+     gefertigt wie das Register sie ausliefert (tools/lib/lese-fertigen.js, Karte 808).
+     Ohne Rezept der Lese-App im Stand (öffentlicher Zuschnitt) wird sie nicht gebaut, und die Ausgabe sagt das.
      --mit-testflaeche: die Testfassung (U2-ADR-494, window.__vdOeffentlich für Proben und Messwerkzeuge); NICHT das ausgelieferte
      Produkt. Für Werkzeuge, die die Produkte im Browser über die Test-Fläche bedienen. Unverwechselbar: Standard-Ziel
      produkte-testfassung/, je Produkt der Ordner <slug>-testfassung/, und ein Kopfvermerk in der Datei, an dem jeder
@@ -100,6 +102,15 @@ function main() {
     process.stdout.write('  Module: ' + (ergebnisse[p.slug].unsignierteModule.join(', ') || '(keins — nativer Rückfall)') + '\n');
     // U2-ADR-507 (Nachtrag 29.10.2026): ein Instrument ohne Bauplan baut, trägt aber keine Schritte — gemeldet, nicht verschwiegen.
     if ((ergebnisse[p.slug].bauplanOffen || []).length) process.stdout.write('  Bauplan offen (keine Schritte): ' + ergebnisse[p.slug].bauplanOffen.join(', ') + '\n');
+  }
+
+  if (wieAusgeliefert) {
+    const L = require('./lib/lese-fertigen.js');
+    if (L.leseRezeptLesen(path.join(REPO, 'tools'))) {
+      const ziel1 = path.join(ziel, L.LESEN_DATEI);
+      fs.writeFileSync(ziel1, L.leseGefertigtLesen(path.join(REPO, L.LESEN_DATEI), { pflicht: true }));
+      process.stdout.write('erzeugt: Lese-App — ' + ziel1 + '\n');
+    } else process.stdout.write('übersprungen: Lese-App — kein Rezept der Lese-App im Stand\n');
   }
 
   process.stdout.write('\n── Wächter 1: Gerüst byte-gleich über alle vier ──\n');

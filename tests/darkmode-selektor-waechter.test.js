@@ -36,6 +36,10 @@ const AUSNAHMEN = Object.freeze({
     + 'Akzentfläche) — im Nachtmodus ist `--auf-akzent` #e9ede7 (hell), `--salbei-dunkel` '
     + 'bleibt #4F6539: 5,45:1, besteht AA. Kein Nachzieh-Fall, sondern eine Regel, die schon '
     + 'ihren eigenen, hellen Hintergrund mitbringt.',
+  'html.high-contrast .lw-depot-d':
+    'gilt nur im hohen Kontrast, dort auf Weiß 7,03:1. Für Nacht und hohen Kontrast zugleich steht darunter die eigene '
+    + 'Regel `html.dark-mode.high-contrast .lw-depot-d` mit `--salbei-nacht`: mindestens 6,08:1 in jedem Profil '
+    + '(tests/wortmarke-notfall-token.test.js prüft beide Fälle).',
 });
 
 function kernLesen() { return fs.readFileSync(KERN, 'utf8'); }

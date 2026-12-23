@@ -50,7 +50,7 @@ const LESER_AUFRUFER = [
   { funktion: 'sdJwtVcIdentitaet', grund: 'SD-JWT Identität, strukturierte Anschrift (adrLesen)' },
   { funktion: '_fimFelderMitBezug', grund: 'FIM/XÖV-Felder mit Bezug auf einen Abschnitt' },
   { funktion: 'vcardIdentitaet', grund: 'vCard der eigenen Identität' },
-  { funktion: 'VC_IDENTITAET_MAPPING', grund: 'Mapping SD-JWT Identität: family_name trägt den zweiten Nachnamen mit (transform)' },
+  { funktion: 'familienNameMitZweitem', grund: 'Mapping SD-JWT Identität: family_name trägt den zweiten Nachnamen mit (Helfer der Tabelle)' },
 ];
 /* (e) In einem Ausgabe-Mapping (`const …_MAPPING = Object.freeze(…)`) liest kein transform den Rohwert per `feldRohwert(`
    am Tor vorbei; ein weiteres Feld kommt über `_liesSektorWertText` (Durchsicht vom 03.11.2026: secondLastName). */
@@ -185,12 +185,15 @@ test('[AUSGABE-TOR] (a·Negativprobe) der Wächter schlägt an, wenn ein Ausgabe
   assert.ok(z >= 0 && zh > z, 'empfaengerZuschnittModell ruft _wertNachTor nicht');
   const ohneHelfer = torLueckenImKern(code.slice(0, zh) + '_wertOhneTor(' + code.slice(zh + '_wertNachTor('.length));
   assert.ok(ohneHelfer.some((x) => /ohne feldSichtbar.*empfaengerZuschnittModell/.test(x)), 'Zuschnitt ohne Tor nicht erkannt: ' + ohneHelfer.join(' | '));
-  // Rot-Beweis (e): ein transform, das im Mapping wieder feldRohwert liest, fällt auf.
+  // Rot-Beweis (e): ein transform in der Tabelle, das wieder feldRohwert liest, fällt auf; der Leser selbst steht im Helfer der Tabelle.
   const vc = mappingBereiche(code).find((x) => x.name === 'VC_IDENTITAET_MAPPING');
-  const t = vc ? code.indexOf('_liesSektorWertText(', vc.von) : -1;
-  assert.ok(vc && t > vc.von && t < vc.bis, 'transform des zweiten Nachnamens (Leser im Mapping) nicht gefunden');
-  const roh = torLueckenImKern(code.slice(0, t) + 'feldRohwert' + code.slice(t + '_liesSektorWertText'.length));
+  const t = vc ? code.indexOf('transform: familienNameMitZweitem', vc.von) : -1;
+  assert.ok(vc && t > vc.von && t < vc.bis, 'transform des Familiennamens (Verweis auf den Helfer) nicht in der Tabelle gefunden');
+  const roh = torLueckenImKern(code.slice(0, t) + "transform: (w) => feldRohwert('identity', 'secondLastName') || familienNameMitZweitem(w)"
+    + code.slice(t + 'transform: familienNameMitZweitem'.length));
   assert.ok(roh.some((x) => /feldRohwert im Ausgabe-Mapping VC_IDENTITAET_MAPPING/.test(x)), 'feldRohwert im Mapping nicht erkannt: ' + roh.join(' | '));
+  const helferOhneTor = code.indexOf('function familienNameMitZweitem(');
+  assert.ok(helferOhneTor >= 0 && aufrufe(code.slice(helferOhneTor, helferOhneTor + 700), '_liesSektorWertText').length === 1, 'Helfer liest den zweiten Nachnamen nicht über den Leser mit Tor');
 });
 
 test('[AUSGABE-TOR] (b) die Positivliste des halben Tors ist gepflegt: jeder Eintrag hat einen Aufruf und einen Grund, kein Ausgabeweg steht darauf', () => {

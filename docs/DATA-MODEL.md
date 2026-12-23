@@ -32,7 +32,7 @@ collide with the built-in field names.
 
 ## 3 · The field register
 
-The register is public and can be read without an account:
+The register is public and openly readable:
 
 | Address | Content |
 |---|---|

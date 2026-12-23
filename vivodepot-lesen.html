@@ -26,7 +26,7 @@
   <!-- KEIN frame-ancestors (14.12.2026): gilt nur als HTTP-Kopf, s. denselben Vermerk im Kern
        (vivodepot.html, an derselben CSP-Zeile) und tests/d43-etappe6-csp.test.js. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-LAu7nZn2HONrT2wbrCy10gsxp5rPvQW0ATfKdDCwNp0=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-s2uGTGbwgxC5NhgFB+IBHm+6bH5PIPubTb+JZdgjbiU=' 'sha256-0Y4fPX+UBSRUCa5MYjPHybiya/2XVHmg0s2iNeIWEg0=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-x06vHNM3drQKuoX2IQQjhoVzX+XXFMDZbWkVli5UmSc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types default">
+        content="default-src 'none'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-LAu7nZn2HONrT2wbrCy10gsxp5rPvQW0ATfKdDCwNp0=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-SLN3XQrIgWyOIkSDrPYtQnGtl/CYk+ilNUx0N+56GS0=' 'sha256-s2uGTGbwgxC5NhgFB+IBHm+6bH5PIPubTb+JZdgjbiU=' 'sha256-HweY6cy0jc+0K+6XrhlG2Xv8B4FIwxui3w5eT2ZXjmk=' 'sha256-Km4oSb7Pn3Hd5Ajh15gHNN7AQHh/w8iicya+4qKiP8A=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-x06vHNM3drQKuoX2IQQjhoVzX+XXFMDZbWkVli5UmSc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -656,7 +656,7 @@
 @media (max-width: 767px) { .vd-formate { --fs-role-abschnitt: 1.0625rem; --fs-role-gruppe: 1rem; --fs-role-knopf: 0.9375rem; --fs-role-label: 0.9375rem; --fs-role-text: 0.9375rem; --fs-role-titel: 1.25rem; --fs-role-wert: 1rem; --raster-spalten: minmax(0, 1fr); } }
 @media (max-width: 767px), (pointer: coarse) { .vd-formate { --feld-hoehe: 48px; --fs-role-label: 0.9375rem; --fs-role-wert: 1rem; --treffer-knopf: var(--treffer); } }
 html.high-contrast .vd-formate { --cream: #ffffff; --feld-flaeche: var(--white); --feld-kante: #000000; --flaeche-neutral: var(--cream); --gold-soft: #f3ead4; --ink: #000000; --ink2: #161616; --ink3: #262626; --line: #000000; --link: #4a5f3a; --papier-bereich: var(--cream); --salbei-dunkel: #4a5f3a; --salbei-light: #e9f0e3; --salbei-mid: #576d4a; --salbei-rand: #576d4a; --warten-text: #5a3a00; }
-html.dark-mode .vd-formate, .vd-formate.vd-dunkel { --auf-akzent: #e9ede7; --cream: #151719; --fehler-flaeche: #3a1d1a; --feld-fehler-schrift: #ff9a7a; --feld-flaeche: rgba(255,255,255,.07); --feld-kante: #7f8c78; --flaeche-neutral: var(--cream); --gold-soft: #2a2418; --ink: #f0f3ee; --ink2: #b9c3b9; --ink3: #98a498; --line: #3a3d41; --line-feiner: #2f3236; --link: #8eab77; --papier-bereich: var(--cream); --salbei-light: #26292c; --salbei-rand: #3c4a35; --success: #d4d7d1; --warten-text: #e0b878; --white: #1e2023; }
+html.dark-mode .vd-formate, .vd-formate.vd-dunkel { --auf-akzent: #e9ede7; --cream: #151719; --fehler-flaeche: #3a1d1a; --feld-fehler-schrift: #ff9a7a; --feld-flaeche: rgba(255,255,255,.07); --feld-kante: #7f8c78; --flaeche-neutral: var(--cream); --gold-soft: #2a2418; --ink: #f0f3ee; --ink2: #b9c3b9; --ink3: #98a498; --line: #3a3d41; --line-feiner: #2f3236; --link: #8eab77; --papier-bereich: var(--cream); --salbei-light: #26292c; --salbei-rand: #3c4a35; --schleier-modal: rgba(0,0,0,.55); --success: #d4d7d1; --warten-text: #e0b878; --white: #1e2023; }
 .vd-formate .vd-feld { border: var(--feld-rahmen); border-radius: var(--radius-feld); background-color: var(--feld-flaeche); color: var(--ink); }
 .vd-formate .vd-feld--mehrzeilig { border: var(--feld-rahmen); border-radius: var(--radius-feld); background-color: var(--feld-flaeche); color: var(--ink); }
 .vd-formate .vd-feld--auswahl { border: var(--feld-rahmen); border-radius: var(--radius-feld); background-color: var(--feld-flaeche); color: var(--ink); }
@@ -5109,17 +5109,17 @@ const REZEPT_FINGERABDRUECKE_LESEN = new Set([
   "sha256:1fc86936a24087941c65b2c2cb9893eb43c296345f2596f5be41499ffb4b77a7",
   "sha256:2370a0a9e7167a7b53da6602f5d28bdde3569ba8a36ac74b864e945889e97f9b",
   "sha256:248973cdc050f4858244c56d1b254b50f20dc313a52d22efbcfa78302f44d7dc",
-  "sha256:26d060e53b6dbb7117b9f813df54d8752817e72acd773b08cafe8a7599311d3f",
   "sha256:26f9188d5717913fbaa8169ec3cbfe09adba8fef8a062e781a1413a41595eeb4",
   "sha256:2747ab77763b6efbac38040ca77b88a3591bf0732a9bb79730e9c60e5d9fa093",
+  "sha256:27ecd5bf8b351083f3c6bb9580d90070914e56ee1c52e6444c8774035058cd56",
   "sha256:2d7704613343f15b4ae8267375e1aabd9621a1a51a86c5eaf223b38176f81e4c",
   "sha256:38750c23e770eb474305dd60b1ae57880b580d922407d7711e26f23abc2ba0b8",
-  "sha256:4237d06abb3f06a51a1d887c1818f441694ce8bef5d1fe2dfca793c0aa3066c8",
   "sha256:43273aeb261b5381620382ef557d6e75ba6f30399bc239c9625d77cee0d8dce2",
-  "sha256:47b92ecae466ae74b90af7271b75519752e7e65eaaf27967de63cf85dafbac81",
-  "sha256:4acfb5c911367fd390f92f28fe3d60788a06228aec60a44bc0644db4a60f8664",
+  "sha256:4631639e51c4beb0b66c073d5349f37140b20c2bbf935abffc56028e50ee8a24",
+  "sha256:4d032041c7b793ccab95e338cff64dcfa026563bdc42370301819376ff438474",
   "sha256:4e6de81714d346ac7cddaa1221d3b738ae2774a158add372dcc358c93f5713a6",
   "sha256:5159d5034025b359f9c82c35934b0d10f17afd56af6fe4e1962925323bc1ea48",
+  "sha256:54a2c7d59ee4fe2b08495eed6abb429d4d91ce2066868b2b417ff0ccca6b4058",
   "sha256:5e79e3d5dc4e0ebe91bafc760bc4bd72b3b14454e092c88205ce8286768e0f41",
   "sha256:5eee8766490e5169a3e2f3c6e6cb16b7c31ec53ad506468dc6abdc52fe1abd4c",
   "sha256:615e3073e35e1bd8441e21bd3832dc74244d6acc503595d373eee51b3d839993",
@@ -5130,19 +5130,16 @@ const REZEPT_FINGERABDRUECKE_LESEN = new Set([
   "sha256:6b78ff5d1555363408b631466e13a5d0c60e1778871df75efaaae32b52ec4f6e",
   "sha256:6bc5b32f95ac29fcc05de808071565999d8751c725d63b5c4aded4b050116819",
   "sha256:6d53428dc0111a94415db83f7087477918efbf99555e141fbe445c6304bbef5f",
+  "sha256:7026783e89448a27e350403774672c36626e8388709ab356fc369a0402ea048b",
   "sha256:70d8b2765d51d42136e99e8317e7bede9066e360fae269f88004cd0b97bf8637",
   "sha256:728dde1f072158de05a9e43e3cc75f5ead5ec49951bf465902f67bf9d4f716e2",
-  "sha256:74fdd5a819ed4766d6cd4ef2a8be884ebc61d754e3152f918e04e35ed6b898ed",
   "sha256:76963f3ab7f9f039f45fa5349ff9ac5d0c5f0070957670b912c428d9061ba853",
-  "sha256:7b580572456272c97303a9a6565b0873e4fcfc0ccdbfc89653dc9ecea413159b",
   "sha256:7cd041d1d210edd1e9034b664f52f8fc936734922142833d40ec3f3f84efcde6",
   "sha256:7d5b1186401628770dfe9a0dc07e8f83bd790e8299aa36b2a27612a62b03af43",
   "sha256:8211701bc1860c8baddf1258e90aa5e4e450e5adf15073df60c0188db4326055",
   "sha256:84c3748462c85b77273ee8ec65a6f8a8476a9cf37ed15e9465a68bd3214c2295",
   "sha256:850124d8adf402ffbcb9e9ee16c074a59926c7f5ef6428ac3740491a32acd28a",
   "sha256:85e0090c189575c6832712f64e3935c31dfd11a625ece695884f4595442eb73e",
-  "sha256:877b568b4daff990d80fe1beabf53a7b1fda77d028752a1119b181f2eb4ce032",
-  "sha256:885e7c838248585d76b40033af2fda120abb037d2e9eeb0f72d58a8b90917791",
   "sha256:88b6eccaae4f9fc2cf102a253d7f3a09ecb1e0d635a30745433370154a097409",
   "sha256:89dfce37d07521635653ff6e7b4eec1768bf7b73fcb464199669d6b5c0e124ef",
   "sha256:8bd39cffaa5bac829ce2780587a693cc0bf62dc43ad91c24450b72a86979598d",
@@ -5152,14 +5149,16 @@ const REZEPT_FINGERABDRUECKE_LESEN = new Set([
   "sha256:97c7c21f7242441f859bd9f7ddb369f51a43ba125467fbcf9fd5e5f62740f7b9",
   "sha256:9a01109354bbf33e180ddf0da88a573a0e31a091692f73ee7b6bdd2cc7f72a2b",
   "sha256:9ada8571ffdcc8c62e71f9dbef31ff920687c956c2749a22dc6575a262167f94",
+  "sha256:9f4602376769893504cfd60c3ad3add62f971ca4761218146b83e59b5bcae2af",
   "sha256:a2f4cad472ac0dc3c5e122b98c4b0f320c0992bc7196efe97bc54ff5d7feff1f",
   "sha256:a349e68d1d95c99b7f4d8813cc22470fb1d6716a8175ac5c8f7c0647966a6b54",
   "sha256:a584f422a89976341e43983edcb7de4bed18d4f9afe15658b9735d1780b7ef58",
   "sha256:acef7216c3e0c274c9e269b76c352593ae55a734609c02d24b989a12be19f05d",
   "sha256:b06e3470d914a61ae2847948560339881532154eaf2593e3a4b8ce4e2cc7485a",
+  "sha256:b362a2c8fdcc56054ccdedfb2f16ebd0ba453aa9648f35f792c6d11c4471b581",
   "sha256:b5e78823f9c9cb981ad6869e2b6b900108c56b07a3ace0b470e7ac12486d12cf",
   "sha256:baa7cf789d7d6dc3fc09dd7728181176a890ff3dcf4c392a6a3479c6fe02044a",
-  "sha256:bc924bac07003f0766d9cbdea99f1cb761816706a76f17be7cf7eed47de10dca",
+  "sha256:be8a979ec36566134ef067aa25291859d0358028f4d8f870ee2fb727fe4c26d2",
   "sha256:c16044fa33506aa5d41dc1d855b5261b525b70ea9c0624892e4ce5ce3fb207c8",
   "sha256:cb8b8da4abaa8dca4639eb06fbc6533f1b5ed620fa941ad28ce88e9ea5147761",
   "sha256:cc70d4e73805c6f215c48bfcbf3d7dbf2bff1a90fc2d04b78626cb879c1abac4",
@@ -5178,6 +5177,7 @@ const REZEPT_FINGERABDRUECKE_LESEN = new Set([
   "sha256:f21aecb7b266f967817529605d6102583d647574adb553dec995f760e267795d",
   "sha256:f3378b01aa9404bf84a3b727d471eb57709be8f8bf3b03a528a7893b0ef4de30",
   "sha256:f7a29fabc5cc6e5f9d41b9eff24917dcf07a35f827228a44609bafce198afbe4",
+  "sha256:f9529019adcc71561e2f4e27e0bd86eceb92d7cf4589392111083005fde48306",
   "sha256:fd3e3ab4089c77e7ae3ade38e011418c8a11b1a1037aa4a578922841a7de6378",
   "sha256:feb419a2bf7efa68348d922c4748978e5649c22d93888305b6d9139247a3e69b"
 ]);
@@ -5189,6 +5189,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:00ab963029cbc80ab683a05358585a644debdd5c39bf7a78311fb3640c4453fa",
   "sha256:00e7c312a58f24e5b7fd26c8ef8ac30278acef6aea64f47671c21eb1367e4f81",
   "sha256:012e3e3a23dfeb26cccbfe40b82f7c2cc233fff2489e1860fd862b3cb42c92be",
+  "sha256:02681b9faea9a9b7b7c46dfe4f96d0f8b6ead0989d2f76d833dea549d75bb1cf",
   "sha256:02c383e4a96176ebab2a38210a16ad99a045ed22dc229044f9c3b08cb2baa052",
   "sha256:0340060ac161dc0b82642762c7de9e40815468e4833f9fb1fe9adbe30461bfd3",
   "sha256:03e4db048a46988f5fbf42c38daa60ac52b6db6d2df4f4dae2e674b4bfd2b6a1",
@@ -5245,6 +5246,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:1dd621218f4bce47d4d862cee94ba9fcca13602ef554361edb42ee42662f8b67",
   "sha256:1e1163149e56b136ed7576bd238b883f2512acc61be2f7c9a807485f4140f8eb",
   "sha256:1e2415103af3dc323d275bfafaff3a463eef0231fed6187f36137abec8ae21da",
+  "sha256:1e3bdfec2a9dab58bfec10a4f20b728d37d46cec8305f8e0f8ba0cf745ed1ab8",
   "sha256:1fc86936a24087941c65b2c2cb9893eb43c296345f2596f5be41499ffb4b77a7",
   "sha256:21097d3de63f6675423c226be663762555c6ec52403a338754f5c2faeb653dbd",
   "sha256:21b9d470296dbbc6ea0e136889279af595835a43bd478c2e147b0cfcc66d5d9e",
@@ -5257,6 +5259,8 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:264d11903184b3fcbb6d2ae13baf556fe29b81a1993d0543b01fce3824759665",
   "sha256:26626948b0e8678a0bfe0052833b5ee9f69b48047910ad1fc359decf5cd2c6f6",
   "sha256:2685b2331a675c920d9272f1c6ce819fa34b3153cc1ec58a654a5a1fa26d4bbf",
+  "sha256:26d060e53b6dbb7117b9f813df54d8752817e72acd773b08cafe8a7599311d3f",
+  "sha256:26f9188d5717913fbaa8169ec3cbfe09adba8fef8a062e781a1413a41595eeb4",
   "sha256:2747ab77763b6efbac38040ca77b88a3591bf0732a9bb79730e9c60e5d9fa093",
   "sha256:278969b99eb5c7addccd3c6bf2e52fdf83fa933c0fee9f59b03bc03a542821ad",
   "sha256:27a37b7f2da8eb000d7dbaaebef11d07793c5b5b7c44427a0ef2764eec7c8593",
@@ -5332,6 +5336,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:4a163cfd8cfefd70db6167a9e9ab4f0aaaa0c3f4bb53727bb44f5ac39b91bed4",
   "sha256:4a1a0cefc5949c7f9bef58beb621e78238a6d0407173d47eaf686e71c9a7d1cc",
   "sha256:4a4bcb2730dcd546edca37f6705caa856e58f95c2ff4fac1cb8b1505aa531dca",
+  "sha256:4acfb5c911367fd390f92f28fe3d60788a06228aec60a44bc0644db4a60f8664",
   "sha256:4cff290e574dab4e8fc152460178f2a9ff777b7a5ce4eb178b67d2b86be8afb5",
   "sha256:4d310b9b93132f9a93aa47ade4c345c85bb23b501c72e18f2b4fd3705c86dca1",
   "sha256:4d573e297e2b170d5303b1c4fd6b1a0edce40c1cb7bef9249f765fdccf15a276",
@@ -5340,6 +5345,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:4d88a0fe356eb1d9a3f6c8dd9174008b4305bfb5ea611a4ce4b073941c24d9ac",
   "sha256:4ddc762a9a37438be6bb5db7b17bc48c767605474bb90833fe0fd634d32019ef",
   "sha256:4e09a4a718c8f366875ced7888a2025d88bbb3188675320e46d070c8b1845812",
+  "sha256:4e6de81714d346ac7cddaa1221d3b738ae2774a158add372dcc358c93f5713a6",
   "sha256:4e7c9b9c03e896932f8f76b41411f4a1d7d755aeaffb294da7d2cbf8b9be9619",
   "sha256:4e86261aec15801e82968be6448c3e42df4886d549128056053efac0b72b83f6",
   "sha256:4f1e3782d92d6c27af59fcafea838cfce2cd8e9ee950ff8359526594f075b480",
@@ -5426,9 +5432,12 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:78dd73aa9315f9c51525c076ea6d636639e105d0fe0472312be9765d17d68c4d",
   "sha256:7a6d29f8509d928a3af8e6c4e6f83b9ee8d8ef205bc0b9274cc5b9e395dc9c22",
   "sha256:7ace15761552c60824583d5e43be14465571b25391e847d3a80db5b04bcb2a85",
+  "sha256:7b580572456272c97303a9a6565b0873e4fcfc0ccdbfc89653dc9ecea413159b",
   "sha256:7b79b98f9580e1db1582fa5d26ae10aaae25879357a0996f438b006f178d3098",
   "sha256:7bd48e34114213073217772500d956ce039d8061bd2388bb10a2504212ab7a26",
   "sha256:7c15098a81bca4b149daa2dadd053a6ecda6fac0d88de75fc9abd1f4eb470731",
+  "sha256:7cd041d1d210edd1e9034b664f52f8fc936734922142833d40ec3f3f84efcde6",
+  "sha256:7d5b1186401628770dfe9a0dc07e8f83bd790e8299aa36b2a27612a62b03af43",
   "sha256:7d69d04b0157f28833e9bc549ba7a5beedbef9c3dc19340b836c5388a974df08",
   "sha256:7dbbcb60b76f18385e7dd9b463a6a058ffe3cdaf0d49af97be331259ea3438c1",
   "sha256:7dc44d53750c0d0ede205bcd34bac0bbe45533c6be1f3cd594df74ee04bd25e9",
@@ -5443,6 +5452,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:844ca961fa17295314eee71b0345e7808c0366b080fde492096d6a5503efe7de",
   "sha256:8459a51fcd3cb0f7c835c64ceb16f38cc545ccccc2bac06acbded793ff54fd97",
   "sha256:8459c1a9536e90f01348d53d857e87d7e857bc7ead98f06385f307cb21695767",
+  "sha256:84c3748462c85b77273ee8ec65a6f8a8476a9cf37ed15e9465a68bd3214c2295",
   "sha256:850124d8adf402ffbcb9e9ee16c074a59926c7f5ef6428ac3740491a32acd28a",
   "sha256:85e0090c189575c6832712f64e3935c31dfd11a625ece695884f4595442eb73e",
   "sha256:8605f1cd24178980a9d121ee9be4662c9d164e8db277d38019e62cc315fe4f70",
@@ -5452,6 +5462,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:86feb644057ea7d691222e9328b1640c53a4ed937bbf805f88c0f9b11d48df97",
   "sha256:877b568b4daff990d80fe1beabf53a7b1fda77d028752a1119b181f2eb4ce032",
   "sha256:87c411606241e5868cbe05647aa30dff616d334a6eab848dea9a211d39a1a80a",
+  "sha256:885e7c838248585d76b40033af2fda120abb037d2e9eeb0f72d58a8b90917791",
   "sha256:88b6eccaae4f9fc2cf102a253d7f3a09ecb1e0d635a30745433370154a097409",
   "sha256:89cbe769c77b40e5d419f852c5cfb7def4957198575253e4111ecdb25e3c33d2",
   "sha256:89dfce37d07521635653ff6e7b4eec1768bf7b73fcb464199669d6b5c0e124ef",
@@ -5492,6 +5503,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:96f968dbe4f45737bef2a09003e1a36a413586c2f4f44c3beea6a00ef9547db3",
   "sha256:97789b5f126e243b09878ee5be9eda8dabe46f66d1b7c266f10486721fd2b120",
   "sha256:97842512e54c8535c1b3eebdf59fffe02457a9f0b33c6f462b322d7c266b129f",
+  "sha256:97c7c21f7242441f859bd9f7ddb369f51a43ba125467fbcf9fd5e5f62740f7b9",
   "sha256:9838c525bee83bef5d630269c2764a23fc57dbbcc3b375877fde0c94f5ded89d",
   "sha256:9847ed00cb1d67e2f7208a4562bfbb50ed86a475c1f1e7d82fee6dcb11873e13",
   "sha256:986a70306763735576994ec9878dc0de545b1ea53bff13ab855a3eb6c60aef88",
@@ -5520,6 +5532,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:a23b61e455773b6983c2b158b3aabba7ccd1b6ba5e912f95745ca157bb3992d2",
   "sha256:a252081f0ff2407745522e01a607b366b54891ddecbd33e2470e6adba6433024",
   "sha256:a27d1b45309b889876f075331d1ff33287e14874cef9acc59b109e76af6e38e3",
+  "sha256:a2f4cad472ac0dc3c5e122b98c4b0f320c0992bc7196efe97bc54ff5d7feff1f",
   "sha256:a349e68d1d95c99b7f4d8813cc22470fb1d6716a8175ac5c8f7c0647966a6b54",
   "sha256:a4fbede034f9b92d8f884471a4f9028de13389af1a4e6de24b8a2d325f150eb6",
   "sha256:a505d35786820273ab27f58748ce5dda2f00470c089f5a04212a881633732926",
@@ -5540,6 +5553,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:abe2b745a67daf1f9665f537464d86a3e4fd5fbf636c3ba3e1ce8772f652be23",
   "sha256:ac14b1367100968c9eb2860889363de067c769b65e1d2520ec5477405223b84e",
   "sha256:acb95bbe698bf73ad99447a4e951f2ca7bc7c9123b2b09360537c9c763b46d6d",
+  "sha256:acef7216c3e0c274c9e269b76c352593ae55a734609c02d24b989a12be19f05d",
   "sha256:adf3f3de7da57b9a4f735002c03b4cc5b8ad17770a22300cb81f9222b3b9d8d6",
   "sha256:ae8feaaef9a97730b66b098c74df82e676288e3877707e07b87a92ab5935ecf0",
   "sha256:aff45da8a394ad63aaeaa878e7d1b72389e8e044864b2c7d415aedcf1e136e58",
@@ -5556,6 +5570,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:b504cfa4b188cdfa373fc9e0e463e1148cc1d52de330bc8234352f2ed4e1806b",
   "sha256:b5621ff3ab1a7202ae33fb7f63bbba2371ff9d9346c795fc5226d402c6bc1d48",
   "sha256:b5d4af17fff8e1b4917df02c1c6995fbe7c9abd530a0e6df13cf9b9ac9ceca76",
+  "sha256:b5e78823f9c9cb981ad6869e2b6b900108c56b07a3ace0b470e7ac12486d12cf",
   "sha256:b5ec2155432f27038a809aba1d7a0fcfc583c51378429b5268fbf6ccc98ea155",
   "sha256:b60f319caff438f4288e954b9415e7076f8491eb65fee946ee3cbf68f7141448",
   "sha256:b641617bb9f69e3b0cbc005270872e00ce9397214b10d5d8d203e92e7a1ddbad",
@@ -5570,6 +5585,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:ba519b89375f4a9c27cb4462df186cd405b4992bc5f36ea58ccf94d0423da8ff",
   "sha256:baa7cf789d7d6dc3fc09dd7728181176a890ff3dcf4c392a6a3479c6fe02044a",
   "sha256:bb30e5b39b8ab5c879a5c8809f9df0110e42806469e7b9caf80287cefa2fc052",
+  "sha256:bc924bac07003f0766d9cbdea99f1cb761816706a76f17be7cf7eed47de10dca",
   "sha256:bdf413b1d19f5914cf38849bb2bd736d27ffac7b34758ed24eda32b5f351c641",
   "sha256:be63ca2cbeb63a93556c5bfee3e07dc87f7068ffe6b3cf71ce0e6f67e68e6e75",
   "sha256:bece85cef62ff71ed2d874f0e71b1080052bd4c69022f2c707f99cf70507ee44",
@@ -5594,6 +5610,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:ca6fc2a30e185ec26cee9b01c12d0a9db4c8467edccf9434c9ba38367f389e1b",
   "sha256:cb8b8da4abaa8dca4639eb06fbc6533f1b5ed620fa941ad28ce88e9ea5147761",
   "sha256:cb91ac9f67ff925892c82e39e5fbf2dd939965200f8a1cfb3b5e813b84472827",
+  "sha256:cc70d4e73805c6f215c48bfcbf3d7dbf2bff1a90fc2d04b78626cb879c1abac4",
   "sha256:ccc8a8b91c01db6598737b18d1f9512e0ee410d0a141f25b4843fdeecb51b09b",
   "sha256:cce74b9b40f8db6eed5ce31325c2ce76da986b25ffb79600c23131750f225eca",
   "sha256:ce350d318ebbd4dfca697e3b01545ca29a772b031662940d88267baad2776db7",
@@ -5608,6 +5625,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:d2010ec157465f37ff4f5870843e5e4d8ce0311bf57e4f1ba30238d63ee6db56",
   "sha256:d20c9d373ac0f71f56f08cf5cd36179008b5c128a280b679bdd0d145d60d48ed",
   "sha256:d255b188fe584b513dc956b953571e97e03ac27f33cb149ad09f80cf6a4d5f77",
+  "sha256:d2f021726195bedbfd4fc21f9c02cb548a57f98be8b75efa9a2a66e7cc16483b",
   "sha256:d3488839ef23a1d163b1a8227815b04d0b4e3686db38ff356d5dffc08deb2d93",
   "sha256:d3a0546ad8797d8dbf8fb7384befa91e35ff6f4081ebf0a5ec3ca485b21e7141",
   "sha256:d3a54da88a433998dac72e38271fd88ef37b55e14296ebac949710e81a1378f2",
@@ -5655,6 +5673,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:ed8b5d783e7ec6786d0553f14b94ae27249fc214efa20f8b4c7c25fdb1f29fba",
   "sha256:eda559dab476d53a6d18ef7b54b9266f2b096b58b3320484ea3e4012a6c689fa",
   "sha256:edd96c672d07e1f99890c7e8571133011330ee6a6d3b5084e1ea66a3a4363101",
+  "sha256:eead37a023134161136dbece83f4d63168236eeebb2f81783c5b184edb1d1dde",
   "sha256:eef7c6369adf6609257416b8e3214347656583aeec78dcd3221425803711cda2",
   "sha256:ef532d5d13a05ce4855a35dccf4dd6ac36de966c4259840f5290cc97653e7b5a",
   "sha256:efef539478c1e53ba53550084284012c7eb76ac7d3a38848580960f07e47b7cc",
@@ -5662,6 +5681,7 @@ const ABWERK_FRUEHERE_FASSUNGEN_LESEN = new Set([
   "sha256:f0aa343ddabb16159f31263cfe29e05b90429a9bc316b385e23e946f32fb6487",
   "sha256:f0cbddd473a75f669a2e81645d9ccbce564d14eefd4d195c49bc913bc61bd491",
   "sha256:f17f2bec7c6aa771c0c038ccf280c269096da99c131cb9f9c790d4df734ac08e",
+  "sha256:f21aecb7b266f967817529605d6102583d647574adb553dec995f760e267795d",
   "sha256:f276021729c7c7c35778be8726ffb1ea7b48308914f4bdb0fa12794fe0d59a38",
   "sha256:f31144245206767b4647f3ca2699d6ef09a40c04646d3bf1384e6978b3238eff",
   "sha256:f320d12207311cd455f45f48b4aae1ea0689c80adfdec6b5a91027bf3fff9ac1",
@@ -29859,7 +29879,7 @@ const URHEBER_LESEN = Object.freeze({ name: HERKUNFTSORT_ANGABEN.urheberin.name,
 const VIVODEPOT_HERKUNFT_LINK = 'https://vivodepot.de/impressum.html';
 const DATENSCHUTZ_LINK = Object.freeze({ de: 'https://vivodepot.de/datenschutz.html', en: 'https://vivodepot.de/datenschutz.html?lang=en' });
 /* LESE-FASSUNG:BEGIN — generierter Bereich (tools/lese-fassung-schreiben.js); Quelle: vivodepot.html BUILD_VERSION, SCHALEN_STAND, BUILD_DATUM */
-const LESE_FASSUNG = Object.freeze({ name: "v1.0.1101", datum: "2026-12-20" });
+const LESE_FASSUNG = Object.freeze({ name: "v1.0.1110", datum: "2026-12-22" });
 /* LESE-FASSUNG:END */
 function herkunftsortHTML() {
   const datenschutz = DATENSCHUTZ_LINK[textsatzSpracheAktiv() === 'en' ? 'en' : 'de'];
@@ -31660,9 +31680,9 @@ function renderEinfuegen() {
     // Befund 1: role="main" + <h1> — eigenständiger Vollbild-Schirm, s. renderPasswort() oben.
     '<div class="sheet vd-karte" role="main">' +
       sprachUmschalterHTML() +
-      '<h1 class="vd-h1">' + escapeHTML(STRINGS.wegEinfuegen) + '</h1>' +
-      '<p class="hint vd-hinweis">' + escapeHTML(STRINGS.wegEinfuegenHint) + '</p>' +
-      '<textarea id="qr-text" class="qr-text vd-feld--mehrzeilig" placeholder="' + escapeHTML(STRINGS.qrEinfuegenPlaceholder) + '" rows="6"></textarea>' +
+      '<h1 class="vd-h1"><label for="qr-text">' + escapeHTML(STRINGS.wegEinfuegen) + '</label></h1>' +
+      '<p class="hint vd-hinweis" id="qr-text-hinweis">' + escapeHTML(STRINGS.wegEinfuegenHint) + '</p>' +
+      '<textarea id="qr-text" aria-describedby="qr-text-hinweis" class="qr-text vd-feld--mehrzeilig" placeholder="' + escapeHTML(STRINGS.qrEinfuegenPlaceholder) + '" rows="6"></textarea>' +
       '<div class="pw-fehler vd-fehler" id="qr-fehler" role="alert" hidden></div>' +
       '<div id="qr-fortschritt" class="qr-fortschritt" hidden></div>' +
       '<div class="sheet-aktionen">' +

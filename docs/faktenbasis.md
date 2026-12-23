@@ -1,6 +1,6 @@
 # Faktenbasis — maschinell erzeugt, nicht von Hand gepflegt
 
-**Erzeugt am:** 2026-12-20 · **Fassung:** v1101 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
+**Erzeugt am:** 2026-12-22 · **Fassung:** v1110 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
 
 Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-kern.js`) oder direkt aus dem Quelltext — nicht aus einem Kommentar, nicht aus dem Gedächtnis. Bei Abweichung schlägt `tests/faktenbasis-aktualitaet.test.js` an (`node tools/faktenbasis-erzeugen.js --check`).
 
@@ -98,9 +98,9 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 ## Prüfebene
 
 - Suite (Node-Tests, `node --test`): nicht neu gemessen (letzte Messung 2026-11-19, 1489be63b Basis Kanon)
-- E2E (Playwright): 986 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 277 aus Schleifen über CPU-Drosselungen = **1263 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
-- Wächter-Register (intern): 164
-- Schema-Version: 114 · SCHALEN_STAND: v1101 · Build-Version: v1.0
+- E2E (Playwright): 992 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 278 aus Schleifen über CPU-Drosselungen = **1270 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
+- Wächter-Register (intern): 165
+- Schema-Version: 114 · SCHALEN_STAND: v1110 · Build-Version: v1.0
 
 ---
 
@@ -503,18 +503,18 @@ Handkuratierte Namensliste (`DESIGN_KLASSEN` in `tools/faktenbasis-erzeugen.js`)
 
 | Klasse | Regeln im Stylesheet | Verwendung außerhalb des Stylesheets |
 |---|---|---|
-| `.btn` | 56 | 349 |
-| `.btn-sek` | 15 | 177 |
+| `.btn` | 56 | 357 |
+| `.btn-sek` | 15 | 181 |
 | `.btn-dezent` | 11 | 23 |
 | `.btn-klein` | 3 | 38 |
 | `.btn-notfall` | 2 | 0 |
 | `.btn-mini` | 14 | 52 |
 | `.karte` | 9 | 113 |
-| `.modal` | 80 | 237 |
+| `.modal` | 80 | 239 |
 | `.toast` | 10 | 413 |
 | `.banner-stapel` | 5 | 4 |
 | `.topbar` | 68 | 12 |
 | `.sidebar` | 20 | 11 |
-| `.leer` | 3 | 560 |
+| `.leer` | 3 | 561 |
 | `.pause-erlaubnis` | 2 | 2 |
 | `.hinweis-box` | 6 | 43 |

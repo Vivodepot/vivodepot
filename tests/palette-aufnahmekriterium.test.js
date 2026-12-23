@@ -107,9 +107,11 @@ test('[Aufnahmekriterium] entferneSubDepotAkzentOverride ist der einzige farbfre
 
 /* ── 3 · Die Kopfzeile: Basis Salbei, im Sub-Depot nur ein Anteil von --akzent ─── */
 
+/* Alle Blöcke mit diesem Selektor, aneinandergehängt (das Erscheinungsbild legt Farbwert-Token in einen eigenen Block gleichen Selektors). */
 function themeBlock(html, sel) {
-  const i = html.indexOf(sel);
-  return html.slice(i, html.indexOf('\n  }', i) + 4);
+  let aus = ''; let i = html.indexOf(sel);
+  while (i >= 0) { aus += html.slice(i, html.indexOf('\n  }', i) + 4); i = html.indexOf(sel, i + sel.length); }
+  return aus;
 }
 /* Seit 09.10.2026 (Entscheidung 05.10.2026, U2-ADR-236 Nachtrag) trägt die Kopfzeile im Sub-Depot den Ton des Depots, die Marke nicht.
    Bis dahin hieß dieser Abschnitt „Die Kopfzeile bleibt Salbei, in allen drei Themes“ und verbot jeden Selektor auf die Topbar im
@@ -170,7 +172,7 @@ test('[Aufnahmekriterium] Kopfzeile: kein Theme setzt die Topbar-Fläche im Sub-
   const html = kernMitHeute(ladeKern().html);
   const regeln = topbarRegeln(html);
   const flaeche = (r) => (r.match(/background(?:-color)?\s*:\s*([^;}]+)/) || [])[1];
-  const falsch = regeln.filter((r) => { const f = flaeche(r); return f && (/--vm-chrome/.test(f) || !/^color-mix\(in srgb, var\(--akzent\) \d+%, #[0-9a-f]{6}\)\s*$/i.test(f.trim())); });
+  const falsch = regeln.filter((r) => { const f = flaeche(r); return f && (/--vm-chrome/.test(f) || !/^color-mix\(in srgb, var\(--akzent\) \d+%, (?:#[0-9a-f]{6}|var\(--sg-[a-z0-9-]+\))\)\s*$/i.test(f.trim())); });
   assert.deepEqual(falsch, [], 'die Kopfzeile trägt im Sub-Kontext nur einen Anteil von --akzent');
   // Rot-Beweis: die frühere Übersteuerung auf --vm-chrome fiele auf.
   const rot = '#app.modus-vollmacht .topbar { background: var(--vm-chrome); }';

@@ -432,9 +432,9 @@ function noindexEinsetzen(text) {
    zu verschieben: eine Browser-Probe der Einstiegsseite hält das (360 und 390 px, alle Szenariotitel, mit Gegenprobe). */
 const BAU_SATZ = {
   de: { fassung: (f, c) => 'Anwendung: Vivodepot ' + f + ' · Demo-Stand ' + c, vorschau: (c) => 'Vorschau, gebaut aus dem Entwicklungsstand ' + c + ' — noch keine freigegebene Fassung.', start: 'Demo starten',
-    kennung: 'Demo · erfundene Beispielpersonen', erfunden: 'Alle Personen, Orte und Daten sind erfunden.', fuss: 'Vivodepot · läuft im Browser, ohne Konto' },
+    kennung: 'Demo · erfundene Beispielpersonen', erfunden: 'Alle Personen, Orte und Daten sind erfunden.', fuss: 'Vivodepot · läuft im Browser, ohne Installation' },
   en: { fassung: (f, c) => 'Application: Vivodepot ' + f + ' · demo build ' + c, vorschau: (c) => 'Preview built from development state ' + c + ' — not yet a released version.', start: 'Start the demo',
-    kennung: 'Demo · fictional example people', erfunden: 'All people, places and data are fictional.', fuss: 'Vivodepot · runs in the browser, no account' },
+    kennung: 'Demo · fictional example people', erfunden: 'All people, places and data are fictional.', fuss: 'Vivodepot · runs in the browser, without installation' },
 };
 function bauSatz(bau, sprache) {
   const t = BAU_SATZ[sprache] || BAU_SATZ.en;
@@ -531,6 +531,13 @@ function _arg(argv, name) {
   return argv[i + 1];
 }
 
+/* KEIN PRO-TEXT (22.12.2026, Open Core): Die Lese-App der Demo gegen die Merkmale der Pro-Inhalte, Pro-Vorlagen und Texte der
+   Pro-Bereiche (tools/lib/pro-merkmale.js). Das Produkt selbst nicht: eine Pro-Demo backt das Pro-Produkt (U2-ADR-398). Ohne
+   Pro-Sprachmodul hält der Bau an („nicht gemessen“). Probe [Demo·Pro-Text]. */
+function lesenOhneProTexte(lesenText, name = 'Lese-App', proModule) {
+  const fehler = require('./lib/pro-merkmale.js').auslieferungPruefen([{ name, text: lesenText, bereiche: true }], proModule ? { module: proModule } : {});
+  if (fehler.length) throw new Error(fehler.join('; ') + ' — keine Demo gebaut.');
+}
 function main(argv) {
   const name = _arg(argv, '--szenario');
   const produkt = _arg(argv, '--produkt');
@@ -544,6 +551,7 @@ function main(argv) {
   const produktText = fs.readFileSync(produkt, 'utf8');
   require('./lib/erscheinungsbild-zustand.js').keinGeruest(produktText, 'demo-bauen');   // v894: nie das nackte Gerüst
   const lesenText = fs.readFileSync(lesen, 'utf8');
+  lesenOhneProTexte(lesenText, lesen);
   const sz = szenarioLaden(name);
   const demo = demoBauen({ szenario: sz, produktText, lesenText, sprache });
   demoSchreiben(demo, ziel, { produktText, lesenText, titel: sz.titel && sz.titel[sprache], bau: { commit: bauCommit, fassung }, namensnennung: sz.namensnennung && sz.namensnennung[sprache], kurz: sz.kurz && sz.kurz[sprache], weiter: sz.weiter && sz.weiter[sprache] });
@@ -554,4 +562,4 @@ if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (e) { console.error('FEHLER:', e.message); process.exitCode = 1; }
 }
 
-module.exports = { linkAblageBeispielGueltig, proDepots, noindexEinsetzen, pruefungsZeile, demoBauen, anfrageInSprache, demoSchreiben, startSeite, bauSatz, szenarioLaden, lesenInBacken, standFestschreiben, idsFestschreiben, LESEN_BEGIN, LESEN_ENDE, TEXT_PFLICHT };
+module.exports = { lesenOhneProTexte, linkAblageBeispielGueltig, proDepots, noindexEinsetzen, pruefungsZeile, demoBauen, anfrageInSprache, demoSchreiben, startSeite, bauSatz, szenarioLaden, lesenInBacken, standFestschreiben, idsFestschreiben, LESEN_BEGIN, LESEN_ENDE, TEXT_PFLICHT };

@@ -22,7 +22,7 @@ const path = require('node:path');
 const { ladeKern, _standardProduktBaken } = require('./load-kern.js');
 
 const REGION = /(\/\* AB_WERK_RECHTSRAUM_PRODUKT:BEGIN \*\/\n)const AB_WERK_RECHTSRAUM_PRODUKT = (.*);\n(\/\* AB_WERK_RECHTSRAUM_PRODUKT:END \*\/)/;
-const KENNUNG = 'finance.debtorRegisterOrderDate';
+const KENNUNG = 'finance.probeFristBeginn';
 const HEUTE = new Date('2026-12-19T12:00:00Z');
 
 /* Das Standardprodukt, mit `aendern(module)` an den Ab-Werk-Rechtsraum-Modulen; geladen genau als dieser Text. */
@@ -64,7 +64,7 @@ test('[RR-FRIST-KERNSTART·1] der Kern startet mit einer Frist am Feld eines Ab-
   const regel = V._rechtsraumFristRegel(KENNUNG);
   assert.ok(regel, 'die Frist des Ab-Werk-Moduls gilt nicht');
   assert.equal(regel.dauer, 'P36M');
-  const hinweis = V._fristHinweisFuerFeld({ id: 'debtorRegisterOrderDate' }, null, { debtorRegisterOrderDate: '2026-03-15' }, HEUTE, KENNUNG);
+  const hinweis = V._fristHinweisFuerFeld({ id: 'probeFristBeginn' }, null, { probeFristBeginn: '2026-03-15' }, HEUTE, KENNUNG);
   assert.ok(hinweis.includes('2029-03-15'), 'Fälligkeit nicht 36 Monate nach dem Datum: ' + hinweis);
 });
 
@@ -75,7 +75,7 @@ test('[RR-FRIST-KERNSTART·2] P3Y am selben Feld: angenommen, gerechnet wie 36 M
   const regel = V._rechtsraumFristRegel(KENNUNG);
   assert.ok(regel && regel.dauer === 'P3Y', 'die Frist P3Y gilt nicht');
   assert.equal(V._fristDauerRechner('P3Y')('2026-03-15'), V._fristDauerRechner('P36M')('2026-03-15'));
-  const hinweis = V._fristHinweisFuerFeld({ id: 'debtorRegisterOrderDate' }, null, { debtorRegisterOrderDate: '2026-03-15' }, HEUTE, KENNUNG);
+  const hinweis = V._fristHinweisFuerFeld({ id: 'probeFristBeginn' }, null, { probeFristBeginn: '2026-03-15' }, HEUTE, KENNUNG);
   assert.ok(hinweis.includes('2029-03-15'), 'Fälligkeit nicht drei Jahre nach dem Datum: ' + hinweis);
 });
 
@@ -91,7 +91,7 @@ test('[RR-FRIST-KERNSTART·3] Jahre: fehlt der Tag im Zieljahr, gilt das Monatse
 
 test('[RR-FRIST-KERNSTART·4] Klassen-Fall: jede Einheit, jede Angabe, beide Kennungsformen — der Kern startet', () => {
   const regeln = {
-    'finance.debtorRegisterOrderDate': { dauer: 'P3Y', quelle: 'q' },
+    'finance.probeFristBeginn': { dauer: 'P3Y', quelle: 'q' },
     'socialInsurance.terminationDate': { dauer: 'P3W', quelle: 'q' },
     'probe.tage': { dauer: 'P2D', quelle: 'q' },
     'probe.monate': { dauer: 'P6M', quelle: 'q', abFeld: 'beginn' },

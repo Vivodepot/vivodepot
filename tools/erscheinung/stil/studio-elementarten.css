@@ -1,0 +1,16 @@
+/* Elementarten des Designhandbuchs im Studio (20.12.2026): Seitenkasten, Fußzeile und Reiterleiste oben, Werte wörtlich aus §6 des Handbuchs.
+   Teil `studio-elementarten` des Studio-Moduls (stil-reihenfolge-studio.json), steht nach den übrigen Teilen. Der Kern trägt für diese
+   Elemente nur Anordnung, keine Form. Probe gegen das Handbuch: tests/studio-elementarten-handbuch.test.js. */
+/* seitenkasten: „Der Seitenkasten hat innen 16 px Polster“ */
+.eigenschaften, .as-rechts { background: var(--white); border: var(--karte-rahmen); border-radius: var(--radius-6); padding: var(--abstand-4); box-shadow: none; }
+/* „ab 1100 px Breite daneben ein Seitenkasten“: die feste Breite gilt, solange er neben dem Inhalt steht; darunter füllt er die Zeile. */
+@media (min-width: 1100px) {
+  .eigenschaften, .as-rechts { width: var(--mass-seitenkasten); }
+  .bau-gitter { grid-template-columns: 290px minmax(0, 1fr) var(--mass-seitenkasten); }
+  .as-zwei { grid-template-columns: minmax(0, 1fr) var(--mass-seitenkasten); }
+}
+/* fusszeile */
+footer.app { border-top: 1px solid var(--line); padding: var(--abstand-4); max-width: var(--mass-inhalt-max); color: var(--ink2); font-size: var(--fs-role-hilfe); }
+.fuss-links { align-items: center; }   /* Knöpfe und Links der Fußzeile auf einer Linie (die Knöpfe haben Trefferhöhe) */
+/* tab-leiste-oben: „Steht die Reiterleiste über dem Inhalt, liegt ihre Linie unten.“ */
+.reiter, .tel-reiter { border-top: none; border-bottom: 1px solid var(--line); }

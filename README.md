@@ -114,7 +114,7 @@ Contains content from the SNOMED CT Global Patient Set (GPS), © 2026 SNOMED Int
 ## Further documentation
 
 - [`PRINCIPLES.md`](PRINCIPLES.md): principles
-- [`SECURITY.md`](SECURITY.md): security reports and signature verification (German)
+- [`SECURITY.md`](SECURITY.md): security reports and signature verification (German; English translation of the core sections: [`SECURITY_en.md`](SECURITY_en.md))
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): contributions
 - [`docs/JURISDICTIONS.md`](docs/JURISDICTIONS.md): adaptation to jurisdictions and languages
 
@@ -123,4 +123,4 @@ Contains content from the SNOMED CT Global Patient Set (GPS), © 2026 SNOMED Int
 
 ## Version
 
-Version v1101.
+Version v1110.

@@ -65,3 +65,47 @@ test('Lupe im Kopf bei 375 px öffnet die Palette ohne Rückfall, danach steht d
   expect(await page.evaluate(() => document.documentElement.classList.contains('suche-lupe-auf'))).toBe(false);
   await kontext.close();
 });
+
+/* Lesbarkeit der geöffneten Palette (22.12.2026): nachts standen Eingabe und Treffer hell auf hell. Gemessen wird die gemalte Farbe von Feld,
+   Gruppenkopf, Treffer, Herkunft und Quellen-Zeichen in allen vier Modi; axe entscheidet hier nicht, weil der Schleier ein Pseudo-Element ist. */
+function paletteMessen() {
+  const zf = document.createElement('canvas'); zf.width = zf.height = 1;
+  const g = zf.getContext('2d', { willReadFrequently: true });
+  const malen = (farben) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1, 1); for (const f of farben) { g.fillStyle = f; g.fillRect(0, 0, 1, 1); } return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const L = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  const aus = {};
+  for (const [name, sel] of [['Eingabe', '#suche-eingabe'], ['Gruppe', '.suche-vorschlaege li.suche-gruppe'], ['Treffer', '.suche-vorschlaege .suche-treffer-label'],
+    ['Herkunft', '.suche-vorschlaege .suche-treffer-quelle:not(.suche-alle-pfeil)'], ['Quelle', '.suche-vorschlaege .suche-quelle-i']]) {
+    const el = document.querySelector('#tb-suche-platz ' + sel);
+    if (!el) { aus[name] = 0; continue; }
+    const kette = []; for (let e = el; e; e = e.parentElement) kette.unshift(getComputedStyle(e).backgroundColor);
+    const a = L(malen([...kette, getComputedStyle(el).color])), b = L(malen(kette));
+    aus[name] = Math.round(100 * (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) / 100;
+  }
+  return aus;
+}
+
+test('[U8a·Lesbarkeit] die geöffnete Palette hält 4,5:1 in allen vier Modi; die alte Nachtfläche fällt auf', async ({ browser }) => {
+  const kontext = await browser.newContext({ viewport: { width: 1440, height: 800 }, reducedMotion: 'reduce' });
+  const page = await kontext.newPage();
+  await h.oeffneApp(page, { url: h.KERN_URL_PRIVAT_DE });
+  await h.depotAnlegenSchnell(page, { pw: 'e2e-passwort-123' });
+  for (let k = 0; k < 3; k++) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(150); }
+  await page.locator('#suche-eingabe').fill('Vollmacht');
+  await expect(page.locator('.suche-vorschlaege li[data-idx]').first()).toBeVisible();
+  const messen = async (klassen) => {
+    await page.evaluate((k) => { const c = document.documentElement.classList; c.remove('dark-mode', 'high-contrast'); if (k.length) c.add(...k); }, klassen);
+    await page.waitForTimeout(400);
+    return page.evaluate(paletteMessen);
+  };
+  for (const klassen of [[], ['dark-mode'], ['high-contrast'], ['dark-mode', 'high-contrast']]) {
+    const k = await messen(klassen);
+    for (const [name, wert] of Object.entries(k)) expect(wert, (klassen.join(' ') || 'hell') + ' ' + name).toBeGreaterThanOrEqual(4.5);
+  }
+  await page.addStyleTag({ content: 'html.dark-mode .suche-vorschlaege.suche-vorschlaege, html.dark-mode .suche-feld.suche-offen.suche-offen { background: var(--ink) !important; }' });
+  const alt = await messen(['dark-mode']);
+  expect(alt.Treffer).toBeLessThan(1.5);
+  expect(alt.Eingabe).toBeLessThan(1.5);
+  await kontext.close();
+});

@@ -1,0 +1,11 @@
+{
+  "zweck": "Erfundenes Pro-Sprachmodul für die Proben von tools/lib/pro-merkmale.js (Rot-Beweise der Auslieferungswege). Kein Text aus einem echten Modul.",
+  "texte": {
+    "dok:pro-vorlage-beispielblatt.titel": "Beispielblatt Zitronenfalter",
+    "dok:pro-vorlage-beispielblatt.absatz1": "Der Zitronenfalter überwintert als Falter im Laub und fliegt im ersten warmen Licht.",
+    "dok:pro-vorlage-beispielblatt.fuss": "Gemeinsame Fußzeile aller Beispielblätter im Testmodul.",
+    "pro-beispielbereich.label": "Beispielbereich Schmetterlinge",
+    "pro-beispielbereich.einfuehrung": "Hier stehen die Falter des Gartens, geordnet nach ihrer ersten Flugzeit.",
+    "pro-beispielbereich.falter.label": "Name des Falters im Beispielbereich"
+  }
+}

@@ -1,0 +1,69 @@
+# ════════════════════════════════════════════════════════════════════════════
+# BITV-Prüfung mit dem Screenreader NVDA (05.12.2026)
+# ----------------------------------------------------------------------------
+# Geht die Prüfwege durch Kern und Lese-App mit der Tastatur, schreibt mit, was NVDA
+# ansagt, und meldet jedes Bedienelement ohne Namen (EN 301 549, 9.4.1.2) und jede
+# erwartete Ansage, die ausbleibt (z. B. eine Fehlermeldung).
+# Werkzeug und Auswertung: tools/bitv-nvda-pruefen.js, Probe tests/bitv-nvda-ansage.test.js.
+#
+# Stufe Release: nur von Hand gestartet, einmal je Release am Zugkopf. Kein push,
+# kein pull_request, kein schedule. NVDA braucht Windows; darum ein gehosteter
+# Windows-Läufer, nur im öffentlichen Repo.
+#
+# Fassungen fest: @guidepup/guidepup 0.40.0 (devDependency, aus dem package-lock), @guidepup/setup 0.29.3, Actions auf SHA.
+# Die Gegenprobe (Eingabe gegenprobe) baut einen Schalter ohne Namen in eine Kopie
+# der Lese-App; der Schritt ist nur grün, wenn die Prüfung ihn findet.
+# ════════════════════════════════════════════════════════════════════════════
+name: BITV NVDA
+
+on:
+  workflow_dispatch:
+    inputs:
+      gegenprobe:
+        description: 'Gegenprobe: Schalter ohne Namen einbauen, Prüfung muss ihn finden'
+        type: boolean
+        default: false
+
+concurrency:
+  group: bitv-nvda
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  nvda:
+    if: github.repository == 'vivodepot/vivodepot'   # nur öffentlich: im privaten Repo verbraucht kein Job GitHub-Minuten (Runner-Bau, 02.10.2026)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: '24'
+      - name: Abhängigkeiten installieren
+        run: npm ci
+      - name: Chromium für Playwright
+        run: npx playwright install chromium
+      - name: NVDA einrichten
+        run: npx --yes @guidepup/setup@0.29.3 setup --ci
+      - name: NVDA-Prüfung
+        if: ${{ !inputs.gegenprobe }}
+        shell: bash
+        run: node tools/bitv-nvda-pruefen.js --ziel bitv-nvda --stand "$GITHUB_SHA"
+      - name: NVDA-Gegenprobe (muss den Schalter ohne Namen finden)
+        if: ${{ inputs.gegenprobe }}
+        shell: bash
+        run: |
+          set +e
+          node tools/bitv-nvda-pruefen.js --ziel bitv-nvda --stand "$GITHUB_SHA" --gegenprobe
+          code=$?
+          echo "### NVDA-Gegenprobe: Exit $code (1 = Schalter gefunden, erwartet)" >> "$GITHUB_STEP_SUMMARY"
+          test "$code" -eq 1
+      - name: Mitschrift und Bericht als Artefakt
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: bitv-nvda
+          path: bitv-nvda/
+          retention-days: 30

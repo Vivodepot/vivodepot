@@ -39,7 +39,7 @@
   {
    "nr": 6,
    "titel": "Authentisierung und Authentifizierung",
-   "hinweis": "Die Anwendung hat kein Konto beim Hersteller und keine Serversitzung; das Depot öffnet sie auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code."
+   "hinweis": "Die Angaben liegen in einer verschlüsselten Datei, die die Person selbst speichert; die Anwendung führt keine Serversitzung und öffnet das Depot auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code."
   },
   {
    "nr": 7,
@@ -772,7 +772,7 @@
    "pruefaspekt": 6,
    "gegenstand": "Authentisierung und Autorisierung getrennt; Autorisierung je Zugriff bei mehreren Rollen",
    "status": "alternative",
-   "umsetzung": "Die Anwendung hat kein Konto beim Hersteller und keine Serversitzung; das Depot öffnet sie auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code. Weitere Zugänge (Fächer für einen Empfängerkreis) öffnen mit eigenem Passwort nur die Einheiten, deren Schlüssel ihr Fach trägt; die Autorisierung liegt in der Schlüsseltrennung.",
+   "umsetzung": "Die Angaben liegen in einer verschlüsselten Datei, die die Person selbst speichert; die Anwendung führt keine Serversitzung und öffnet das Depot auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code. Weitere Zugänge (Fächer für einen Empfängerkreis) öffnen mit eigenem Passwort nur die Einheiten, deren Schlüssel ihr Fach trägt; die Autorisierung liegt in der Schlüsseltrennung.",
    "beleg": [
     "SECURITY.md"
    ],
@@ -808,7 +808,7 @@
    "pruefaspekt": 6,
    "gegenstand": "Kontext (Gerät, IP, Zeit) in die Bewertung einbeziehen",
    "status": "not-applicable",
-   "umsetzung": "Die Anwendung hat kein Konto beim Hersteller und keine Serversitzung; das Depot öffnet sie auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code.",
+   "umsetzung": "Die Angaben liegen in einer verschlüsselten Datei, die die Person selbst speichert; die Anwendung führt keine Serversitzung und öffnet das Depot auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code.",
    "beleg": [],
    "probe": []
   },
@@ -817,7 +817,7 @@
    "pruefaspekt": 6,
    "gegenstand": "Über ungewöhnliche Anmeldungen informieren",
    "status": "not-applicable",
-   "umsetzung": "Die Anwendung hat kein Konto beim Hersteller und keine Serversitzung; das Depot öffnet sie auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code.",
+   "umsetzung": "Die Angaben liegen in einer verschlüsselten Datei, die die Person selbst speichert; die Anwendung führt keine Serversitzung und öffnet das Depot auf dem Gerät mit dem Passwort oder dem Wiederherstellungs-Code.",
    "beleg": [],
    "probe": []
   },
@@ -1198,7 +1198,7 @@
    "pruefaspekt": 7,
    "gegenstand": "Tastaturaufzeichnungen für Dritte unterbinden",
    "status": "partial",
-   "umsetzung": "Einzelne Felder tragen autocomplete=\"off\" (Chip- und Vorschlagsfelder, Angaben ohne Vorbefüllung wie Kennungen). Die übrigen Datenfelder des Depots tragen kein autocomplete-Attribut, Vor- und Nachname beim Anlegen given-name/family-name. Lernfunktionen der Gerätetastatur steuert eine Web-Anwendung nicht.",
+   "umsetzung": "Einzelne Felder tragen autocomplete=\"off\" (Chip- und Vorschlagsfelder, Angaben ohne Vorbefüllung wie Kennungen). Name, Anschrift, Telefon, E-Mail, Geburtsdatum und Geschlecht der Person tragen den Zweck der Angabe als autocomplete (WCAG 1.3.5, B16-ADR-033), Vor- und Nachname auch beim Anlegen. Die übrigen Datenfelder des Depots tragen kein autocomplete-Attribut. Lernfunktionen der Gerätetastatur steuert eine Web-Anwendung nicht.",
    "beleg": [
     "vivodepot.html"
    ],

@@ -10,8 +10,8 @@ three: [`integrieren.md`](integrieren.md).
 
 **The one rule that shapes everything below:** Vivodepot runs in the person's browser. Its Content Security Policy sets `connect-src 'none'`
 (check: `grep -n "connect-src" vivodepot.html`): the app cannot send or fetch data over the network.
-Its own files may be loaded from where it is hosted, but no server holds depots or reads their contents, there is no API to
-call, and there is no account. When the person shares by link, the server stores the file only in encrypted form; the key
+Its own files may be loaded from where it is hosted, but no server holds depots or reads their contents, and there is no API to
+call. The records stay in an encrypted file that the person saves themselves. When the person shares by link, the server stores the file only in encrypted form; the key
 travels in the link. Every integration is a **file or a link that the person moves themselves**.
 
 ---

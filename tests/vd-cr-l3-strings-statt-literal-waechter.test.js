@@ -61,6 +61,6 @@ test('[VD-CR-L3·Rot-Beweis] flowPersonRegisterNeu liest STRINGS.refNeuePersonOp
   data.textsprache = 'en';
   V.textsatzNeuAnwenden();
   V.flowPersonRegisterNeu();
-  assert.equal(titelGesehen, 'New person',
-    'im englischen Modus muss der Modal-Titel "New person" lauten, nicht "Neue Person"');
+  assert.equal(titelGesehen, 'Add new person',
+    'im englischen Modus muss der Modal-Titel "Add new person" lauten, nicht "Neue Person"');
 });

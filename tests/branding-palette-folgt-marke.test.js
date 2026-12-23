@@ -117,12 +117,52 @@ test('[Palette] --success löst sich vom Markenton — „geschafft" wird sonst 
     'ohne diese Entkopplung trüge die Erfolgsmeldung die Fehlerfarbe');
 });
 
-test('[Palette·Wächter] der semantische Grünton steht wortgleich als --ampel-gruen im CSS', () => {
+/* Die Ampel nimmt die Farben für Fehler, Warten und Erledigt (Designhandbuch §2; Nachtrag U2-ADR-408 Nr. 4, 20.12.2026). Sie hängt
+   damit an --success, und --success hängt ab Werk an --salbei-dunkel. Unter einer fremden Marke setzt der Kern --success auf den
+   semantischen Grünton; diese Probe hält, dass kein Ampelton dem Markenton folgt. */
+const L = require('../tools/lib/stil-token.js');
+const PROFILE = ['dummy', 'heute', 'salbei-glas'];
+const AMPEL = ['--ampel-gruen', '--ampel-gelb', '--ampel-rot', '--ampel-gruen-hc', '--ampel-gelb-hc', '--ampel-rot-hc'];
+const profil = (id) => L.appModul(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-' + id + '-modul.json'), 'utf8')));
+/* Die sechs Ampeltöne einer Sicht, darüber die Werte, die der Kern für die Marke an die Wurzel schreibt. */
+function ampelUnterMarke(app, modus, gesetzt) {
+  const s = Object.assign(L.sicht(app, modus), gesetzt);
+  return Object.fromEntries(AMPEL.map((t) => [t, L.aufloesen(s[t], s).toLowerCase()]));
+}
+function markenWerte(V, primaer, sekundaer) {
+  const root = fakeRoot();
+  V._brandingPaletteAnwenden({ farbePrimaer: primaer, farbeSekundaer: sekundaer }, root);
+  assert.ok(root.style._werte['--salbei-dunkel'], 'Testaufbau: die Marke greift');
+  return root.style._werte;
+}
+
+test('[Palette·Wächter] die Ampel steht auf Fehler, Warten und Erledigt und folgt unter fremder Marke nie dem Markenton', () => {
+  for (const id of PROFILE) {
+    const b = profil(id).basis;
+    for (const h of ['', '-hc']) {
+      assert.equal(b['--ampel-gruen' + h], 'var(--success)', id); assert.equal(b['--ampel-gelb' + h], 'var(--warten-text)', id);
+      assert.equal(b['--ampel-rot' + h], 'var(--feld-fehler-schrift)', id);
+    }
+  }
   const V = kern();
-  const m = CSS_QUELLE.match(/--ampel-gruen:\s*(#[0-9a-fA-F]{6})/);
-  assert.ok(m, '--ampel-gruen muss im CSS deklariert sein');
-  assert.equal(m[1].toLowerCase(), V._VD_BRANDING_SEMANTISCHES_GRUEN.toLowerCase(),
-    'Konstante und CSS-Deklaration dürfen nicht auseinanderlaufen');
+  const blau = markenWerte(V, SPARKASSE_BLAU, '#F2A900'); const rot = markenWerte(V, '#E30613', '#ffffff');
+  for (const id of PROFILE) for (const modus of ['basis', 'dunkel', 'hochkontrast']) {
+    const app = profil(id); const a = ampelUnterMarke(app, modus, blau);
+    assert.deepEqual(a, ampelUnterMarke(app, modus, rot), id + ' ' + modus + ': die Ampel ändert sich mit der Marke');
+    assert.equal(a['--ampel-gruen'], V._VD_BRANDING_SEMANTISCHES_GRUEN.toLowerCase(), id + ' ' + modus);
+    const weiss = L.aufloesen(L.sicht(app, modus)['--white'], L.sicht(app, modus));
+    const voll = (x) => (x.length === 4 ? '#' + x.slice(1).replace(/./g, (c) => c + c) : x);
+    for (const t of AMPEL) assert.ok(V._brandingKontrastVerhaeltnisHex(voll(a[t]), voll(weiss)) >= 3, `${id} ${modus} ${t} ${a[t]} auf ${weiss} unter 3:1`);
+  }
+});
+
+test('[Palette·Rot-Beweis] hinge das Ampelgrün am Markenton oder setzte der Kern --success nicht, fiele es auf', () => {
+  const V = kern(); const app = profil('dummy');
+  const blau = markenWerte(V, SPARKASSE_BLAU, '#F2A900'); const rot = markenWerte(V, '#E30613', '#ffffff');
+  const ohne = (w) => { const o = Object.assign({}, w); delete o['--success']; return o; };
+  assert.notDeepEqual(ampelUnterMarke(app, 'basis', ohne(blau)), ampelUnterMarke(app, 'basis', ohne(rot)));
+  app.basis['--ampel-gruen'] = 'var(--salbei-dunkel)';
+  assert.notDeepEqual(ampelUnterMarke(app, 'basis', blau), ampelUnterMarke(app, 'basis', rot));
 });
 
 test('[Palette·Wächter] kein Token, das BEDEUTUNG trägt, steht in der Rollen-Tabelle', () => {

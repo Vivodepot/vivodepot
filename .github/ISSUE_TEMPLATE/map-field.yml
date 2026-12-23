@@ -10,7 +10,7 @@ body:
         A mapping says how a field corresponds to a field of a standard. Before a mapping is published, it is checked by
         machine (tools/zuordnungen-pruefen.js): required fields and values, duplicates, contradictions, and whether the
         target version of the standard is pinned. The published SSSOM file is generated from the checked table.
-        The field register is dedicated to the public domain under CC0 1.0 Universal; code lists of third parties (such as SNOMED CT or LOINC) are
+        The field register is published under CC0 1.0; code lists of third parties (such as SNOMED CT or LOINC) are
         not covered.
   - type: input
     id: field
@@ -52,13 +52,6 @@ body:
       description: Where the correspondence comes from (a published mapping, the standard's documentation, your own analysis).
     validations:
       required: true
-  - type: checkboxes
-    id: cc0
-    attributes:
-      label: CC0 1.0
-      options:
-        - label: "By submitting, I dedicate this mapping to the public domain under CC0 1.0 Universal. I confirm that I hold the rights in it or am authorised to apply CC0 to it."
-          required: true
   - type: checkboxes
     id: naming
     attributes:

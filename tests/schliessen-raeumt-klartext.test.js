@@ -131,3 +131,47 @@ test('[Stimme] Hintergrund-Sperre und Schließen halten das Vorlesen an', async 
     assert.ok(angehalten > 0, weg + ': die Stimme läuft weiter');
   }
 });
+
+/* Befund DIALOG-HANDLER-HAELT-PASSWORT (MITTEL, 20.12.2026): Nach dem Schließen und nach der Sperre hingen Handler des letzten Dialogs an den
+   festen Elementen und am Dokument. Sie hielten seine Umgebung im Speicher, bei einem Passwort-Dialog auch das Passwort.
+   Gemessen wird jeder Handler an den zwei festen Elementen, nicht eine Liste von Namen. */
+async function dialogHandlerReste(weg, htmlPfad) {
+  const { V, document } = ladeKern(Object.assign({ backen: true, indexedDB: createIdbMock(), location: { protocol: 'https:', href: 'https://example.test/' } }, htmlPfad ? { htmlPfad } : {}));
+  await V.depotAnlegen(PW);
+  V.akteurSelbstErklaeren('Maria Beispiel');
+  await V.depotInternSichern();
+  const tasten = new Set();
+  document.addEventListener = (art, f) => { if (art === 'keydown') tasten.add(f); };
+  document.removeEventListener = (art, f) => { if (art === 'keydown') tasten.delete(f); };
+  const fest = ['modal-rueck', 'modal-inhalt'].map((id) => [id, document.getElementById(id)]);
+  const vorher = new Map(fest.map(([id, el]) => [id, new Set(Object.keys(el).filter((n) => /^on/.test(n) && typeof el[n] === 'function'))]));
+  const tastenVorher = new Set(tasten);
+  /* Am Dokument zählen nur die Hörer, die das Öffnen des Dialogs gesetzt hat. Zeichnet der Sperrweg die Kopfleiste zum ersten Mal, kommt der
+     Escape-Hörer des Menüs dazu (menueSchliesswegeVerdrahten); er gehört der Seite und hält keinen Dialog. */
+  let dialogTasten = [];
+  const reste = () => fest.flatMap(([id, el]) => Object.keys(el).filter((n) => /^on/.test(n) && typeof el[n] === 'function' && !vorher.get(id).has(n)).map((n) => id + '.' + n))
+    .concat(dialogTasten.some((f) => tasten.has(f)) ? ['document.keydown'] : []).sort();
+  const schliessen = V.ui.modal({ titel: 'T', koerperHTML: '<p>x</p>', primaerLabel: 'OK', onPrimaer: () => PW });
+  dialogTasten = [...tasten].filter((f) => !tastenVorher.has(f));
+  const offen = reste();
+  if (weg === 'schliessen') schliessen(); else V[weg]();
+  return { offen, danach: reste() };
+}
+const DIALOG_HANDLER = ['document.keydown', 'modal-inhalt.onchange', 'modal-inhalt.oninput', 'modal-rueck.onclick'];
+for (const weg of ['schliessen', 'renderWelcome', '_hintergrundWipeVielleicht', 'flowTrotzdemSchliessen']) {
+  test('[Dialog-Handler] nach „' + weg + '“ hängt kein Handler des letzten Dialogs mehr an den festen Elementen', async () => {
+    const r = await dialogHandlerReste(weg);
+    assert.deepEqual(r.offen, DIALOG_HANDLER, 'Aufbau: der offene Dialog trägt genau diese Handler');
+    assert.deepEqual(r.danach, []);
+  });
+}
+test('[Dialog-Handler·Rot-Beweis] ohne das Lösen bleiben sie stehen, nach dem Schließen und nach der Sperre', async () => {
+  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const ohne = kern.replace('    _modalHandlerLoesen();', '    ;');
+  assert.notEqual(ohne, kern, 'der Aufruf steht im Kern');
+  const tmp = path.join(require('node:os').tmpdir(), 'dialog-handler-rot-' + process.pid + '.html');
+  fs.writeFileSync(tmp, ohne);
+  try {
+    for (const weg of ['schliessen', '_hintergrundWipeVielleicht']) assert.deepEqual((await dialogHandlerReste(weg, tmp)).danach, DIALOG_HANDLER, weg);
+  } finally { fs.unlinkSync(tmp); }
+});

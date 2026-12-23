@@ -3,7 +3,9 @@
    Seit der Enge-Stufe tb-eng-s drückte die Kopfleiste beim Ordnen nach dem Anlegen die Sicherungsanzeige bei 768 und 1100 px auf 0 px
    Breite. Die Probe des Erscheinungsbilds las „ohne Fläche“ und schaltete das Modul ab: die Anwendung stand ohne ihre Gestaltung da.
    Belegt bei 768 und 1100 px: nach dem Anlegen kein Rückfall, die Sicherungsanzeige hat Fläche.
-   Rot-Beweis: ohne die Mindestbreite der Sicherungsanzeige fällt das Erscheinungsbild bei 768 px zurück. */
+   Rot-Beweis: ohne die Mindestbreite der Sicherungsanzeige fällt das Erscheinungsbild bei einer der beiden Breiten zurück. Welche, hängt an der
+   Kopfleiste: gemessen 21.12.2026 ohne die Mindestbreite fiel es vor dem Designhandbuch-Wagen (m17+m18) bei 768 px zurück, danach bei 1100 px
+   (die Depot-Pille mit dem Personenkreis von 24 px ist breiter, die Enge-Stufen greifen anders). Der Rot-Beweis fährt darum beide Breiten. */
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -32,7 +34,8 @@ for (const breite of [768, 1100]) {
   });
 }
 
-test('Erscheinungsbild 768 Rot-Beweis: ohne die Mindestbreite der Sicherungsanzeige fällt es nach dem Anlegen zurück', async ({ page }) => {
+test('Erscheinungsbild Rot-Beweis: ohne die Mindestbreite der Sicherungsanzeige fällt es nach dem Anlegen bei 768 oder 1100 px zurück', async ({ browser }) => {
+  test.setTimeout(90000);
   // Eine Kopie des gebackenen Produkts im selben Ordner (relative Nachbardateien bleiben erreichbar), ohne die Mindestbreite.
   const original = decodeURIComponent(KERN_URL.replace(/^file:\/\//, ''));
   const text = fs.readFileSync(original, 'utf8');
@@ -40,7 +43,14 @@ test('Erscheinungsbild 768 Rot-Beweis: ohne die Mindestbreite der Sicherungsanze
   const kopie = path.join(path.dirname(original), 'rot-beweis-anzeige-' + process.pid + '-' + path.basename(original));
   fs.writeFileSync(kopie, text.replace(MINDESTBREITE, ''));
   try {
-    const r = await nachAnlegen(page, 768, 'file://' + kopie);
-    expect(Array.isArray(r.rueckfall) && r.rueckfall.length > 0, 'Rot-Beweis: ohne Mindestbreite fällt das Erscheinungsbild zurück').toBe(true);
+    const gefallen = [];
+    for (const breite of [768, 1100]) {
+      // je Breite ein frischer Kontext: ein angelegtes Depot ändert sonst den Start der nächsten Runde
+      const kontext = await browser.newContext(); const page = await kontext.newPage();
+      let r; try { r = await nachAnlegen(page, breite, 'file://' + kopie); } finally { await kontext.close(); }
+      if (Array.isArray(r.rueckfall) && r.rueckfall.some((v) => v.element === '#tb-save-status')) gefallen.push(breite);
+    }
+    test.info().annotations.push({ type: 'zurückgefallen bei', description: gefallen.join(', ') || 'keiner Breite' });
+    expect(gefallen.length, 'Rot-Beweis: ohne Mindestbreite fällt das Erscheinungsbild an der Sicherungsanzeige zurück (768 oder 1100 px)').toBeGreaterThan(0);
   } finally { fs.rmSync(kopie, { force: true }); }
 });

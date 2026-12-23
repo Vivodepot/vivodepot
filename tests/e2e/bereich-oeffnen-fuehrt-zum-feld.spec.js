@@ -8,7 +8,8 @@
 const { test, expect } = require('@playwright/test');
 const { oeffneApp, depotAnlegenSchnell: depotAnlegen, schubfachOeffnen } = require('./helpers');
 
-for (const [name, breite, hoehe] of [['390 px', 390, 844], ['Desktop 1280', 1280, 800]]) {
+// Der dritte Lauf öffnet mit der Eingabetaste statt mit der Maus (BITV-Mangel M1, 19.12.2026).
+for (const [name, breite, hoehe, taste] of [['390 px', 390, 844], ['Desktop 1280', 1280, 800], ['Desktop 1280, Tastatur', 1280, 800, 'Enter']]) {
   test('ABN-B6: „im Bereich öffnen“ öffnet die Karte und setzt den Fokus ins Feld — ' + name, async ({ page }) => {
     await page.setViewportSize({ width: breite, height: hoehe });
     await oeffneApp(page);
@@ -24,7 +25,12 @@ for (const [name, breite, hoehe] of [['390 px', 390, 844], ['Desktop 1280', 1280
     const zeile = page.locator('.klick-durch[data-klick-feld]', { hasText: 'Medikamente' }).first();
     await expect(zeile).toBeVisible();
     const sprung = { f: await zeile.getAttribute('data-klick-feld') };
-    await zeile.click();
+    if (taste) {
+      await expect(zeile).toHaveRole('link');
+      await zeile.focus();
+      await expect(zeile).toBeFocused();
+      await page.keyboard.press(taste);
+    } else await zeile.click();
 
     const feld = page.locator('[data-feld="' + sprung.f + '"], [data-feld-liste="' + sprung.f + '"]').first();
     await expect(feld).toBeVisible();

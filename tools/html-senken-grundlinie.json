@@ -111,10 +111,10 @@
    "datei": "vivodepot-lesen.html",
    "funktion": "renderEinfuegen",
    "zeile": 30083,
-   "abdruck": "416b04e745eba67a",
+   "abdruck": "e44464e0ec0871e1",
    "anzahl": 1,
-   "code": "wrap.innerHTML = '<div class=\"sheet vd-karte\" role=\"main\">' + sprachUmschalterHTML() + '<h1 class=\"vd-h1\">' + escapeHTML(STRINGS.wegEinfuegen) + '</h1>' + '<p class=\"hint vd-hinweis\">' + escapeHTML(ST",
-   "grund": "renderEinfuegen: nur STRINGS über escapeHTML, auch der placeholder. QR-Fortschritt und -Fehler werden per textContent gesetzt (14393). (22.11.2026 geprüft nach Benutzbarkeit zum Launch: neue Teile nur escapeHTML(STRINGS.*), _pwFeldHTML() und navMenueKnopfHTML() mit escapeHTML.) Am 01.12.2026 kamen nur feste Gestaltungsklassen dazu (vd-karte, vd-h1, vd-hinweis, vd-knopf--…); die Werte und ihre Maskierung sind unverändert."
+   "code": "wrap.innerHTML = '<div class=\"sheet vd-karte\" role=\"main\">' + sprachUmschalterHTML() + '<h1 class=\"vd-h1\"><label for=\"qr-text\">' + escapeHTML(STRINGS.wegEinfuegen) + '</label></h1>' + '<p class=\"hint ",
+   "grund": "renderEinfuegen: nur STRINGS über escapeHTML, auch der placeholder. QR-Fortschritt und -Fehler werden per textContent gesetzt (14393). (22.11.2026 geprüft nach Benutzbarkeit zum Launch: neue Teile nur escapeHTML(STRINGS.*), _pwFeldHTML() und navMenueKnopfHTML() mit escapeHTML.) Am 01.12.2026 kamen nur feste Gestaltungsklassen dazu (vd-karte, vd-h1, vd-hinweis, vd-knopf--…); die Werte und ihre Maskierung sind unverändert. Am 20.12.2026 kamen nur feste Teile dazu (label, id, aria-describedby für das Eingabefeld); Werte und Maskierung sind unverändert."
   },
   {
    "datei": "vivodepot-lesen.html",

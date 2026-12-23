@@ -1,7 +1,7 @@
 # Example: ask a Vivodepot user for data and open the reply
 
 This example shows the whole round trip from the receiving side: you build a data request, the person answers it in their
-own app, and you open the encrypted reply. It needs **Node 22 or later and nothing else**: no package, no account, and no
+own app, and you open the encrypted reply. It needs **Node 22 or later and nothing else**: no package and no
 Vivodepot server. The only Vivodepot file it reads is the public field register (`bereiche/feldkatalog.json`), and you
 can pass your own copy with `--register`.
 

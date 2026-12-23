@@ -296,7 +296,7 @@ test('[Empfänger-JWE·PDF] (7) das PDF trägt genau den Zuschnitt, kein Passwor
   assert.ok(fn.includes('empfaengerPdfModell(kreis)'), 'das Modell aus dem Zuschnitt');
   const m = quelle.slice(quelle.indexOf('function empfaengerPdfModell('), i);
   assert.ok(m.includes('empfaengerZuschnittModell(kreis)'), 'genau der Zuschnitt');
-  assert.ok(m.includes('quelle: zuschnitt'), 'das Modell liest den Zuschnitt als Angabe');
+  assert.ok(m.includes('quelle: zuDrucken'), 'das Modell liest den Zuschnitt als Angabe (ohne die zurückgehaltenen Namen fürs Banner)');
   assert.ok(!/(?<![\w.])data\s*=(?!=)/.test(m), 'das offene Depot bleibt unberührt: data wird nicht umgehängt');
   for (const nie of ['passwort', 'kennung', 'empfaengerJweSchreiben', 'encrypt']) assert.ok(!fn.includes(nie), 'kein ' + nie);
 });

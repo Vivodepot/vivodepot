@@ -145,7 +145,7 @@ function _subdepotPaletteInsDateiSchreiben(zielPfad, palette) {
 const PRODUKT_DATEISATZ = ['vivodepot.html'];
 // Lese-App je Rezept (04.12.2026, Stufe 2; getrennt seit 07.12.2026): ein eigenes Erzeugnis neben dem Produkt, gebacken aus
 // demselben Rezept, nur in den Plätzen, die AB_WERK_REGIONEN für sie nennt (dateien) — `leseAppKonfektionieren`, nie im
-// Produktordner. Die allgemeine Lese-App ohne Produkt bleibt die ungebackene Datei des Repos.
+// Produktordner. Die allgemeine Lese-App ohne Produkt geht gefertigt aus ihrem eigenen Rezept hinaus (tools/lib/lese-fertigen.js, 21.12.2026).
 const LESE_DATEISATZ = ['vivodepot-lesen.html'];
 
 /*, Ab-Werk-Rangfolge (08.09.2026, „Antwort ist (d)") — EINBACKEN STATT

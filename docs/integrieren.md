@@ -7,7 +7,7 @@ Portale), die Daten mit dem Vivodepot einer Person austauschen wollen. English v
 **Die eine Regel, die alles Weitere bestimmt:** Vivodepot läuft im Browser der Person. Seine Content Security Policy
 setzt `connect-src 'none'` (nachsehen: `grep -n "connect-src" vivodepot.html`). Die Anwendung kann also keine Daten
 über das Netz senden oder abrufen. Ihre eigenen Dateien darf sie von dort laden, wo sie liegt. Es gibt keinen
-Server, der Depots hält oder ihre Inhalte mitliest, keine Schnittstelle zum Aufrufen und kein Konto. Teilt die Person per Link, liegt
+Server, der Depots hält oder ihre Inhalte mitliest, und keine Schnittstelle zum Aufrufen. Die Angaben liegen in einer verschlüsselten Datei, die die Person selbst speichert. Teilt die Person per Link, liegt
 die Datei dort nur verschlüsselt; den Schlüssel trägt der Link. Jede Anbindung ist eine **Datei oder ein
 Link, den die Person selbst weitergibt**.
 
@@ -121,7 +121,7 @@ als unbekannt gemeldet, und die Antwort ist dann als unvollständig gekennzeichn
 es vor; wie, beschreibt dieselbe ADR. Die eigenen Felder eines Templates tragen den reservierten Präfix `tpl_` und
 können darum nicht mit den eingebauten Feldnamen zusammenstoßen.
 
-**Das Feldregister** ist öffentlich und ohne Konto lesbar:
+**Das Feldregister** ist öffentlich und frei lesbar:
 
 | Adresse | Inhalt |
 |---|---|

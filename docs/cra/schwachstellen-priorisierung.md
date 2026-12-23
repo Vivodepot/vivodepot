@@ -7,7 +7,7 @@
 ## Warum eine eigene Skala
 
 CVSS misst gegen ein Server-Modell: Netzzugriff, Rechteausweitung, Verfügbarkeit eines
-Dienstes. Vivodepot hat keinen Dienst, keinen Netzzugriff und keine Konten. Eine hohe
+Dienstes. Vivodepot hat keinen Dienst und keinen Netzzugriff; die Angaben liegen in einer verschlüsselten Datei, die die Person selbst speichert. Eine hohe
 CVSS-Zahl kann hier gegenstandslos sein, eine niedrige existenzbedrohend. Die Einstufung
 richtet sich deshalb nach dem, was das Produkt tatsächlich zusagt.
 

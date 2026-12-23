@@ -6,7 +6,8 @@
    Der Wächter misst im Browser, in jeder Ansicht, in allen drei Ebenen, in Ruhe und in :hover, :focus-visible, :active, [aria-invalid]
    (Einzelheiten und Regel: tests/e2e/lib/ebenen-kontrast.js). Eine neue Ansicht oder ein neuer Zustand ist ein weiterer Test in der Reihe unten.
    Rot-Beweise unten: ein Textpaar unter 4,5:1 macht ihn rot (Fläche UND Zustand), ein Element ohne Text wird nicht geprüft, ein
-   Element mit Text fällt nie heraus. */
+   Element mit Text fällt nie heraus. Einzige Ausnahme ist die Wortmarke „VIVODEPOT“ (Logotype, WCAG 2.2 1.4.3; entschieden 21.12.2026);
+   die Regel-Probe unten belegt, dass sie eng bleibt: anderer Text oder dieselbe Klasse außerhalb der Wortmarke bleibt rot. */
 const { test, expect } = require('@playwright/test');
 const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers.js');
 const { ansichtPruefen, messenImBrowser } = require('./lib/ebenen-kontrast.js');
@@ -212,11 +213,19 @@ test('[Ebenen-Kontrast·Regel] ein Element ohne Text wird nicht geprüft, ein El
   await mitDepot(page);
   await page.evaluate(() => {
     const h = document.createElement('div'); h.id = 'regel-probe';
+    const blass = 'background:#cccccc;color:#cccccc';
     h.innerHTML = '<div id="ohne" style="width:12px;height:12px;background:#cccccc;color:#cccccc"></div>'
-      + '<div id="mit" style="background:#cccccc;color:#cccccc">Text auf gleichem Grund</div>';
+      + '<div id="mit" style="background:#cccccc;color:#cccccc">Text auf gleichem Grund</div>'
+      // Logotype-Ausnahme: nur die Wortmarke selbst; derselbe Platz mit anderem Text und dieselbe Klasse außerhalb bleiben rot.
+      + '<span class="welcome-wort" style="' + blass + '"><span id="wm-depot" class="lw-depot-d" style="' + blass + '">DEPOT</span>'
+      + '<span id="wm-anderer-text" class="lw-depot-d" style="' + blass + '">Depot anlegen</span></span>'
+      + '<span id="wm-ausserhalb" class="lw-depot-d" style="' + blass + '">DEPOT</span>';
     document.body.prepend(h);
   });
   const f = await page.evaluate(messenImBrowser, null);
   expect(f.some((x) => /#ohne/.test(x.sel))).toBe(false);
   expect(f.some((x) => /#mit/.test(x.sel))).toBe(true);
+  expect(f.some((x) => /#wm-depot/.test(x.sel)), 'die Wortmarke ist Logotype (WCAG 1.4.3)').toBe(false);
+  expect(f.some((x) => /#wm-anderer-text/.test(x.sel)), 'anderer Text in der Wortmarke bleibt geprüft').toBe(true);
+  expect(f.some((x) => /#wm-ausserhalb/.test(x.sel)), 'dieselbe Klasse außerhalb der Wortmarke bleibt geprüft').toBe(true);
 });

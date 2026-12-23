@@ -357,7 +357,7 @@
     background: none; border: 0; padding: 0; font: inherit; color: var(--salbei-dunkel); text-decoration: underline; cursor: pointer;
   }
   html.dark-mode .suche-leer-neu { color: var(--salbei-nacht); }
-  html.dark-mode .suche-quelle-i { background: var(--schleier-quelle-nacht); color: var(--white); }
+  html.dark-mode .suche-quelle-i { background: var(--schleier-quelle-nacht); color: var(--ink); }
   /* Zeile „Alle N Treffer zeigen“ (14.11.2026): ein Pfeil statt einer Quellen-Marke. */
   .suche-vorschlaege .suche-alle-pfeil { background: none; padding: 0; display: inline-flex; color: var(--salbei-dunkel); }
   html.dark-mode .suche-vorschlaege .suche-alle-pfeil { background: none; color: var(--salbei-nacht); }
@@ -371,7 +371,6 @@
   }
   .suchtreffer-eintrag:hover { background: var(--salbei-light); }
   .suchtreffer-eintrag > svg { margin-left: auto; flex: 0 0 auto; }
-  html.dark-mode .suche-vorschlaege { background: var(--ink); }
   html.dark-mode .suche-treffer-quelle { background: var(--schleier-quelle-nacht); }
   /* Palette nach dem Desktop-Dummy (U-8a, 16.11.2026): ab 768 px rückt das Suchfeld der Kopfleiste beim Öffnen samt Liste als
      zentrierte, breite Palette über einen Schleier — die Eingabe oben, die Treffer darunter, je Zeile der Pfad rechts. Ein Klick auf
@@ -401,8 +400,6 @@
     .tb-suche-platz .suche-vorschlaege li[data-idx] { flex-wrap: nowrap; padding: var(--space-2) var(--space-5); }
     .tb-suche-platz .suche-vorschlaege li.suche-gruppe { padding: var(--space-3) var(--space-5) var(--space-1); }
     .tb-suche-platz .suche-vorschlaege .suche-treffer-quelle { margin-left: auto; max-width: 50%; text-align: right; }
-    html.dark-mode .tb-suche-platz .suche-feld.suche-offen,
-    html.dark-mode .tb-suche-platz .suche-feld.suche-offen input { background: var(--ink); }
   }
   /* Die Lupe im Kopf (U-8a, 17.11.2026, Desktop-Dummy D87, Handy M06): ist die Kopfleiste schmal (Handy oder tb-eng), steht statt des Felds
      eine Lupe im Kopf. Sie holt das Suchfeld in den Kopf und öffnet es als dieselbe Palette über dem Schleier (html.suche-lupe-auf,
@@ -430,15 +427,13 @@
     position: relative; top: 0; border: 0; box-shadow: none; border-radius: 0 0 var(--radius-kachel) var(--radius-kachel);
     max-height: 60vh; overflow-y: auto;
   }
-  html.dark-mode.suche-lupe-auf .tb-suche-platz .suche-feld.suche-offen,
-  html.dark-mode.suche-lupe-auf .tb-suche-platz .suche-feld.suche-offen input { background: var(--ink); }
   /* Mobil: Knöpfe voll breit gestapelt (eine Spalte). */
   @media (max-width: 560px) {
     .welcome-primaer, .welcome-sekundaer { flex-direction: column; }
   }
   .frage { font-size: var(--fs-role-abschnitt); color: var(--salbei-dunkel); font-family: var(--font-narrativ); font-weight: var(--fw-semibold); letter-spacing: var(--ls-titel); margin: 0 0 var(--space-2) 0; line-height: 1.3; }
 
-  .klasse-titel { font-size: var(--fs-role-hilfe); text-transform: var(--label-schreibung); letter-spacing: var(--ls-label-klasse); color: var(--gold); margin: var(--space-5) 0 var(--space-2) 0; font-weight: var(--fw-semibold); }
+  .klasse-titel { font-size: var(--fs-role-hilfe); text-transform: var(--label-schreibung); letter-spacing: var(--ls-label-klasse); color: var(--warten-text); margin: var(--space-5) 0 var(--space-2) 0; font-weight: var(--fw-semibold); }
   /* Auf „Was möchten Sie erledigen?“ im App-Rahmen stehen die Rubriken in Tinte; Gold bleibt im Logo (Gestaltungsleitung 31.10.2026). */
   .erledigen .klasse-titel { color: var(--ink2, var(--ink)); }
   /* min(220px, 100%) statt fester 220px: ein Track wird NIE breiter als der Container.
@@ -587,7 +582,11 @@
   .welcome-logo-mark { width: 52px; height: 52px; flex: none; }
   .welcome-wort { font-family: var(--font-inter); font-weight: var(--fw-medium); letter-spacing: var(--ls-willkommen); font-size: var(--fs-role-abschnitt); }   /* UX-Konzept §12 (25.08.2026, Produktentscheidung bestätigt): gesperrtes Inter 500 statt Serif 700 — "wirkt gestalteter als Inter 700 ohne Laufweite", löst den Konflikt mit der Schrift-Rollen-Probe (Auftrag 04.08.2026) auf. */
   .lw-vivo-d { color: var(--salbei-dunkel); }
-  .lw-depot-d { color: var(--gold); }
+  .lw-depot-d { color: var(--logo-gold-3); }
+  /* Hoher Kontrast: Logo-Gold liegt auf Weiß unter 4,5:1. „DEPOT“ trägt dort dieselbe Farbe wie „VIVO“ daneben. */
+  html.high-contrast .lw-depot-d { color: var(--salbei-dunkel); }
+  /* Nacht und hoher Kontrast zugleich (geraeteFolgeAnwenden setzt beide Klassen): Die Nachtwerte stehen zuletzt, die Fläche ist dunkel. */
+  html.dark-mode.high-contrast .lw-depot-d { color: var(--salbei-nacht); }
   /* Depot-Kontext-Pille (Struktur-Spec §2.3): Bürgersprache „Mein Depot", Klick öffnet die Liste.
      Zeigt IMMER das Hauptdepot (Zug 2, Palettentausch 04.08.2026) — auch im Sub-Kontext, die
      Kopfzeile bleibt Salbei. Darum an var(--auf-akzent) gekoppelt, NICHT an --vm-chrome-text
@@ -962,7 +961,7 @@
     [data-posteingang-eintrag] > .uebersicht-zeile-text { flex: 1 1 100%; }
     [data-posteingang-eintrag] > [data-posteingang-entfernen] { margin-left: auto; }
   }
-  .nav-item .punkt { width: 7px; height: 7px; margin-left: auto; border-radius: var(--radius-rund); background: var(--gold); flex: 0 0 auto; }
+  .nav-item .punkt { width: 7px; height: 7px; margin-left: auto; border-radius: var(--radius-rund); background: var(--warten-text); flex: 0 0 auto; }
   /* Zweizeiliger Nav-Eintrag (Label + dezenter Untertitel, z. B. „Prüftermine / Was wann erneuern"). */
   .nav-item-text { display: flex; flex-direction: column; line-height: 1.25; }
   /* 0.86 Deckkraft auf --ink (jetzt Basisfarbe statt vorher rgba(255,255,255,0.9)) auf
@@ -1073,7 +1072,8 @@
   /* Nacht × Vollmacht: heller Schiefer für den Umriss-Knopf (sonst zu dunkel). */
   html.dark-mode #app.modus-vollmacht .content .btn-sek { color: var(--vm-akzent-stark); border-color: var(--vm-akzent-stark); }
 
-  .content { background: var(--cream); overflow-y: auto; padding: var(--space-6) var(--space-7); }
+  /* Rand nach dem Dummy (Entscheidung 25.11.2026, Bildblatt A 14): 24 oben, 32 seitlich, 40 unten; schmal bleiben es 16 px rundum. */
+  .content { background: var(--cream); overflow-y: auto; padding: var(--abstand-5) var(--abstand-6) var(--abstand-7); }
   /* Warmes Papier NUR in der Eingabe-/Bearbeitungs-Sicht (aktiveAnsicht==='sektor', kein Sub-Kontext) —
      view-gebunden via JS-Toggle. Nacht/Hochkontrast: --papier-bereich zieht auf --cream zurück (Modi intakt). */
   #content.sicht-bereich { background: var(--papier-bereich); }
@@ -1163,13 +1163,19 @@
     padding: var(--space-2) var(--space-5); background: var(--cream); color: var(--ink);
     font-size: var(--fs-role-hilfe); }
   .sub-kontextzeile[hidden] { display: none; }
-  .sub-kontext-kreis { display: inline-flex; align-items: center; justify-content: center; width: 1.9em; height: 1.9em; flex: none;
-    border-radius: var(--radius-rund); background: var(--person); color: var(--person-text); font-weight: var(--fw-medium); }
+  /* Das Zeichen der Person (Designhandbuch §6, §7): ein Kreis von 24 px in ihrem vollen Ton; im eigenen Depot ohne Ton die neutrale Fläche.
+     Die Schrift ist im Sub-Depot der Schriftton des Depottons (§2, mindestens 4,5:1 in jedem Modus), sonst Tinte. Tinte allein wird nachts
+     hell und läge dann auf den hellen Tönen unter 2:1. Der Rand im kräftigen Ton der Person hält den Kreis sichtbar, auch wo der Ton so hell
+     ist wie die Zeile darunter (Hellblau, Pfirsich, Rosé). Eine Regel für Tag, Nacht und hohen Kontrast. */
+  :root { --person-ton: var(--person, var(--flaeche-neutral)); }
+  .sub-kontext-kreis { display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: var(--mass-avatar); height: var(--mass-avatar); border-radius: var(--radius-kreis); font-size: var(--fs-role-hilfe); font-weight: var(--fw-medium);
+    background: var(--person-ton); color: var(--person-text, var(--ink)); border: 1px solid var(--person-linie, transparent);
+    box-sizing: border-box; min-width: max-content; padding-inline: var(--abstand-0-5); }   /* zwei breite Buchstaben („MM“): das Zeichen wächst mit, kein Buchstabe ragt auf die Fläche daneben */
   .sub-kontextzeile .btn { margin-left: auto; }
   #tb-depot-menue-titel { font-size: var(--fs-role-hilfe); color: var(--ink3); padding: var(--space-2) var(--space-3) var(--space-1); }
   .depot-menue-eintrag small { display: block; font-size: var(--fs-role-hilfe); color: var(--ink3); }
   .depot-menue-eintrag .sub-kontext-kreis { margin-right: var(--space-2); }
-  #tb-depot-pille .sub-kontext-kreis { width: 1.6em; height: 1.6em; font-size: var(--fs-role-hilfe); }
   .vollmacht-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
     flex-wrap: wrap; background: var(--cream); color: var(--ink);
     border-left: var(--akzent-rand-modus) solid var(--vm-linie);
@@ -1245,12 +1251,12 @@
   .mappe-eintrag { display: flex; align-items: flex-start; gap: var(--space-3);
     background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md);
     padding: var(--space-3) var(--space-4); }
-  .mappe-eintrag > .ico { color: var(--gold); flex: 0 0 auto; margin-top: 2px; }
+  .mappe-eintrag > .ico { color: var(--ink2); flex: 0 0 auto; margin-top: 2px; }
   .mappe-eintrag-titel { font-weight: var(--fw-semibold); color: var(--ink); }
   .mappe-eintrag-meta { color: var(--ink3); font-size: var(--fs-role-hilfe); margin-top: 2px; }
   /* Vorschau + Suche (Schritt 5) */
   .mappe-eintrag { cursor: pointer; }
-  .mappe-eintrag:hover { border-color: var(--gold); box-shadow: var(--shadow-soft); }
+  .mappe-eintrag:hover { border-color: var(--ink2); box-shadow: var(--shadow-soft); }
   .mappe-liste-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); flex: 0 0 auto; }
   .mappe-suche { width: 100%; padding: var(--space-3); border: var(--feld-rahmen-dialog); border-radius: var(--radius-feld); font-size: var(--fs-role-text); margin: 0 0 var(--space-3); }
   .mappe-vorschau-bild { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: var(--radius-md); }
@@ -1341,7 +1347,7 @@
   /* ref:mappe-Lese-Anzeige (Schritt 4) */
   .mappe-ref { display: inline-flex; align-items: center; gap: var(--space-2); }
   .mappe-ref-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); }
-  .mappe-ref > .ico { color: var(--gold); }
+  .mappe-ref > .ico { color: var(--ink2); }
   /* Inhaltsspalte nach Zielbild S4 (.inhalt 920 px mit 48 px Rand je Seite = 824 px Karte; Mangel M12 der Vorschau v998).
      Felder bleiben in ihrer Formularspalte (--spalte-formular), schmaler als die Karte, wie im Zielbild. */
   .content-narrow { max-width: 824px; }
@@ -1918,7 +1924,7 @@
      Innenabstand verkleinert. Überschreibt die geteilte Basisregel oben (background/border/
      border-radius) — gleiche Selektor-Spezifität, gewinnt per Quellreihenfolge (später steht
      später). Die Vorschau-Karten-Variante direkt darunter braucht seither ihren VOLLEN
-     border-Shorthand, weil sie sich nicht mehr auf das `border: 1px solid var(--gold)` von oben
+     border-Shorthand, weil sie sich nicht mehr auf den früheren Goldrahmen (1px) von oben
      verlassen kann.
      Konsolidierungsfall-2-Nachtrag (27.08.2026): der Abschnitt-D-Umbau hatte diese Randlinie
      zunächst nur auf `.hinweis-box` selbst angewendet — `.install-empfehlung`/`.d37-namensbanner`
@@ -1996,7 +2002,7 @@
   /* C04 (31.10.2026): das Schloss an jeder Karte sagt, dass das Sub-Depot ein eigenes Passwort hat; der Satz steht nicht mehr im Leerzustand. */
   .sd-kopf { display: flex; align-items: center; gap: var(--space-2); }
   .sd-kopf .sd-kopf-name { flex: 1; min-width: 0; }
-  .sd-schloss { flex: 0 0 auto; display: inline-flex; color: var(--gold); }  /* GL 02.11.: dieselbe Farbe wie das Schloss bei „Verschlossen“ */
+  .sd-schloss { flex: 0 0 auto; display: inline-flex; color: var(--warten-text); }  /* GL 02.11.: dieselbe Farbe wie das Schloss bei „Verschlossen“ */
   #verwaltete-leer svg { color: var(--salbei-dunkel); }
   html.dark-mode #verwaltete-leer svg { color: var(--salbei-nacht); }  /* U2-ADR-350: derselbe Handgriff wie die Geschwister in der Nachtliste oben */
   #verwaltete-leer p { margin: var(--space-2) 0 0; }
@@ -2021,15 +2027,15 @@
     color: var(--ink3); border-radius: var(--radius-sm); line-height: 0; -webkit-tap-highlight-color: transparent; }
   .sensibel-schloss svg { width: 15px; height: 15px; display: block; }
   .sensibel-schloss:hover { color: var(--akzent); background: var(--schleier-dunkel-hover); }
-  .sensibel-schloss.an { color: var(--gold); }
-  .sensibel-tag { color: var(--gold); font-size: var(--fs-role-hilfe); font-style: italic; margin-left: var(--space-2); }
+  .sensibel-schloss.an { color: var(--warten-text); }
+  .sensibel-tag { color: var(--warten-text); font-size: var(--fs-role-hilfe); font-style: italic; margin-left: var(--space-2); }
   .situationen-leer-hint { color: var(--situationen-leer-schrift); font-size: var(--fs-role-hilfe); font-style: normal; padding: var(--space-2) var(--space-5) var(--space-3); }
   /* „Das wird exportiert"-Übersicht + Herausgeben-Chooser */
   .export-uebersicht-block { margin-bottom: var(--space-3); }
   .export-uebersicht-block h4 { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-role-hilfe); color: var(--ink2); }
   .export-uebersicht-liste { margin: 0 0 var(--space-2); padding-left: var(--space-4); color: var(--ink2); font-size: var(--fs-role-hilfe); }
   .export-uebersicht-liste li { margin: 1px 0; }
-  .export-uebersicht-liste.zurueck li { color: var(--gold); }
+  .export-uebersicht-liste.zurueck li { color: var(--warten-text); }
   .export-uebersicht-zeile { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--fs-role-hilfe); color: var(--ink2); margin-top: var(--space-2); }
   .export-uebersicht-zeile input { width: auto; margin: 0; }
   /* Per-Feld-Ausschluss in der Export-Übersicht (Schloss-Bedienung gewandert):
@@ -2061,7 +2067,7 @@
   .export-geht-liste { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
   .export-geht-liste li { padding: var(--space-1) 0; border-bottom: 1px solid var(--line); font-size: var(--fs-role-text); }
   .export-geht-liste li:last-child { border-bottom: none; }
-  .export-nicht-box { background: var(--flaeche-hinweis); border-left: var(--akzent-rand) solid var(--gold); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  .export-nicht-box { background: var(--flaeche-hinweis); border-left: var(--akzent-rand) solid var(--warning); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     padding: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); font-size: var(--fs-role-hilfe); color: var(--ink2); }
   .export-nicht-box b { display: block; margin-bottom: 2px; }
   .export-nicht-box p { margin: 0 0 var(--space-1); }
@@ -2073,7 +2079,7 @@
     padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
   .export-zz:last-child { border-bottom: none; }
   .export-zz-lab { font-size: var(--fs-role-text); min-width: 0; overflow-wrap: anywhere; }
-  .export-zz-zustand { display: block; font-size: var(--fs-role-hilfe); color: var(--gold); font-weight: var(--fw-semibold); margin-top: 1px; }
+  .export-zz-zustand { display: block; font-size: var(--fs-role-hilfe); color: var(--warten-text); font-weight: var(--fw-semibold); margin-top: 1px; }
   .export-zz-gehalten .export-zz-lab { color: var(--ink3); }
   .export-zz-format-fest .export-zz-lab { color: var(--ink3); }
   .export-zz-format-fest .export-zz-zustand { color: var(--ink3); font-weight: var(--fw-regular); font-style: italic; }
@@ -2088,7 +2094,7 @@
      Zeilen-Knöpfe tragen `.btn-mini`, das seit Zug 4 „Startseite und Oberfläche" (12.08.2026)
      unconditional 44px führt (kein `@media (pointer:coarse)`-Gate mehr). */
   .export-zz-btn { white-space: nowrap; flex: 0 0 auto; }
-  .export-zz-btn-zurueck { border-color: var(--gold); color: var(--export-zurueck-schrift); background: var(--flaeche-hinweis); }
+  .export-zz-btn-zurueck { border-color: var(--warning); color: var(--warten-text); background: var(--flaeche-hinweis); }
   /* Felder einer verwiesenen Person auf ausdrückliche Anfrage: je Person ein Zwischentitel „Name · Feld“, darunter je Feld
      eine Zeile; was die Person nicht führt, trägt den Chip „fehlt“ und keine Wahl. */
   .export-zusatz-titel { font-size: var(--fs-role-hilfe); font-weight: var(--fw-semibold); color: var(--ink2); padding: var(--space-3) 0 var(--space-1); border-bottom: 1px solid var(--line); }
@@ -2987,6 +2993,9 @@
      Sichern als PDF („Ja“ für die Datenfassung) öffnete darunter und war nicht zu klicken; Meldungen (210) blieben unsichtbar. Ist ein
      solches Blatt offen, liegen Dialog und Meldungen darüber, in derselben Reihenfolge wie ohne Blatt. Probe: tests/e2e/s9-dokument-datei.spec.js. */
   body:has(> #pv-dok-overlay, > #hilfe-overlay) #modal-rueck { z-index: 410; }
+  /* Ein Dialog, aus dem ein Blatt im Vollbild geöffnet wurde (Hilfe aus dem Dialog), ruht darunter (inert) und bleibt auf seiner
+     Ebene, damit er das Blatt nicht verdeckt (WCAG 2.4.3, BITV 9.2.4.3). Probe: tests/e2e/blatt-im-vollbild-tastatur.spec.js. */
+  body:has(> #pv-dok-overlay, > #hilfe-overlay) #modal-rueck[inert] { z-index: 200; }
   body:has(> #pv-dok-overlay, > #hilfe-overlay) #toast-host,
   body:has(> #pv-dok-overlay, > #hilfe-overlay) .banner-stapel { z-index: 420; }
   .pv-dok-toolbar { position: sticky; top: 0; z-index: 2; background: var(--dok-leiste);
@@ -3908,15 +3917,12 @@
   .modal .datum-teil > input[data-datum-teil] { margin-bottom: 0; }
   .modal .datum-dreifeld { margin-bottom: var(--space-4); }
 
-  /* Rollen-Tokens der Zielbilder 01 bis 04: Fenster, Blatt am Telefon, ruhige Fläche, Kachel, Kachelschatten, Einleitung,
-     Nummer im Wörter-Raster. */
+  /* Rollen-Tokens der Zielbilder 01 bis 04: Fenster, Blatt am Telefon, ruhige Fläche, Kachel. */
   /* Blatt (Stufe 4, 11.11.2026): Dialoge und Hilfe lesen ihre Maße aus diesen Werten und aus der Abstandsleiter (--space-*). */
   :root { --dialog-breite: 480px; --dialog-breite-weit: 560px; --blatt-breite: 21cm; --ziel-gross: 48px;
     --dialog-zeilenhoehe: 1.5; --dialog-zeilenhoehe-titel: 1.4; --entsperren-oben: clamp(var(--space-5), 18vh, 200px); }
-  :root { --radius-fenster: 24px; --radius-blatt: 20px; --radius-flaeche: 16px; --radius-kachel: 12px;
-    --schatten-kachel: 0 1px 2px rgba(22,37,23,.06), 0 4px 14px rgba(22,37,23,.05);
-    --schatten-kachel-hover: 0 2px 4px rgba(22,37,23,.08), 0 8px 22px rgba(22,37,23,.08);
-    --fs-einleitung: calc(var(--fs-base) * 1.0625); --fs-wort-nummer: 0.75rem; }
+  /* Fenster und Blatt 12 px wie Dialoge, Kachel 8 px wie Karten (Designhandbuch 14.12.2026, §5: Stufen --radius-8 und --radius-6). */
+  :root { --radius-fenster: 12px; --radius-blatt: 12px; --radius-flaeche: 16px; --radius-kachel: 8px; }
   /* Größenleiter (tools/groessenleiter.json, Zielbild 30.10.2026, Schrift): jede Schriftgröße der Anwendung zeigt auf eine dieser Stufen; rem, damit die Schriftgrößen-Einstellung der Person die ganze Leiter skaliert; unter 768 px gelten die Telefon-Größen. */
   :root { --fs-role-anzeige: 2rem; --fs-role-titel: 1.75rem; --fs-role-abschnitt: 1.25rem; --fs-role-gruppe: 1.0625rem; --fs-role-einleitung: 1.0625rem; --fs-role-text: 0.9375rem; --fs-role-wert: 0.9375rem; --fs-role-label: 0.875rem; --fs-role-knopf: 0.9375rem; --fs-role-nav: 0.875rem; --fs-role-hilfe: 0.875rem; }
   @media (max-width: 767px) { :root { --fs-role-anzeige: 1.75rem; --fs-role-titel: 1.625rem; --fs-role-text: 1rem; --fs-role-wert: 1rem; --fs-role-label: 0.9375rem; --fs-role-knopf: 1rem; --fs-role-nav: 1rem; } }

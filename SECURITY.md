@@ -2,6 +2,7 @@
 
 **Verantwortliche Stelle:** Vivodepot GmbH, Berlin
 **Anschluss:** ADR-085 mit Nachtrag vom 23.05.2026, ADR-098 (Lese-App)
+**English:** [SECURITY_en.md](SECURITY_en.md) übersetzt die Kernabschnitte; verbindlich ist diese deutsche Fassung.
 
 ---
 
@@ -23,7 +24,7 @@ Mit dem privaten Schlüssel der Vivodepot Trust-Authority werden die Zertifikate
 
 **Fingerprint (RFC-7638 JWK-Thumbprint, base64url):** `5gB8k3ITpqvDwldkESy9vewQU03F6ddv8UHx3bOAVOs` *(SHA-256 über die kanonisch sortierten Pflicht-Member des öffentlichen Schlüssels; im Code als Anbieter-Identifier verwendet, reproduzierbar über die App-Funktion `_jwkThumbprint(TRUST_AUTHORITY_PUBLIC_JWK)`.)*
 
-**Geltungsdauer:** Der Trust-Authority-Anker ist die Vertrauens-Wurzel und trägt selbst kein Ablaufdatum; er ist über seine Schlüssel-Version identifiziert (`kid: vivodepot-trust-authority-v2-22082026`, erzeugt 22.08.2026). Zeitlich begrenzt sind die von ihm **autorisierten Zertifikate**, nicht die Wurzel: externe Anbieter-Zertifikate 18 Monate (Abschnitt 3), eingebettete amtliche Zertifikate 120 Monate (BMJ/BzgA, gültig bis 23.08.2036), der Ausgabestellen-Zertifikat der Zwischenstufe (U2-ADR-146) 12 Monate. Eine Anker-Rotation erfolgt durch Neuausgabe unter einer neuen Schlüssel-Version in einem neuen Release (Mechanik in Abschnitt 3).
+**Geltungsdauer:** Der Trust-Authority-Anker ist die Vertrauens-Wurzel und trägt selbst kein Ablaufdatum; er ist über seine Schlüssel-Version identifiziert (`kid: vivodepot-trust-authority-v2-22082026`, erzeugt 22.08.2026). Zeitlich begrenzt sind die von ihm **autorisierten Zertifikate**, nicht die Wurzel: externe Anbieter-Zertifikate 18 Monate (Abschnitt 3), eingebettete amtliche Zertifikate 120 Monate (BMJ/BzgA, gültig bis 23.08.2036), das Ausgabestellen-Zertifikat der Zwischenstufe (U2-ADR-172; `ABLAUF_MONATE_AUSGABESTELLE` in `vivodepot-vc-issuer.html`) 12 Monate. Eine Anker-Rotation erfolgt durch Neuausgabe unter einer neuen Schlüssel-Version in einem neuen Release (Mechanik in Abschnitt 3).
 
 **Schlüssel-Generierung:** offline, durch Vivodepot-Operatorin, in Cold-Storage gehalten.
 
@@ -37,7 +38,7 @@ Die Authentizität des Trust-Authority-Schlüssels kann an mehreren, voneinander
 
 ### 2.1 Repository
 
-Diese `SECURITY.md` trägt den Fingerprint (Abschnitt 1). Wer ihn gegen den in der Vivodepot-Datei eingebetteten Schlüssel hält, prüft beide gegeneinander. Seit v1.0.1053 trägt jede veröffentlichte Fassung im öffentlichen Repository den annotierten Tag `v1.0.<Fassung>`; von den älteren Fassungen haben nicht alle einen (Abgleich: `git tag` gegen die Abschnitte im `CHANGELOG.md`). Jeder Tag ab v1.0.857 ist SSH-signiert, ältere nicht. Welche ausgelieferte Datei zu welcher Fassung gehört, belegt ihr SHA-256 in Abschnitt 8.
+Diese `SECURITY.md` trägt den Fingerprint (Abschnitt 1). Wer ihn gegen den in der Vivodepot-Datei eingebetteten Schlüssel hält, prüft beide gegeneinander. Fassungen im öffentlichen Repository tragen den annotierten Tag `v1.0.<Fassung>`; nicht jede ausgelieferte Fassung hat einen (Abgleich: `git tag` gegen die Abschnitte im `CHANGELOG.md`). Jeder Tag ab v1.0.857 ist SSH-signiert, ältere nicht. Welche ausgelieferte Datei zu welcher Fassung gehört, belegt ihr SHA-256 in Abschnitt 8.
 
 Den Schlüssel, gegen den die Signatur geprüft wird, veröffentlicht Vivodepot unter
 `https://vivodepot.de/.well-known/vivodepot-allowed-signers`; in diesem Repository liegt er nicht. Sein Fingerabdruck ist
@@ -113,7 +114,7 @@ Schwachstellen werden an folgende Stelle gemeldet:
 — Manipulationen der Vivodepot-Datei, die zu fremden Trust-Authority-Schlüsseln führen
 — Unerwartete Verhaltens-Abweichungen in der Krypto-Schicht (etwa: Entschlüsselungs-Erfolge bei manipulierten Headern, JWS-Signaturen, die fälschlich akzeptiert werden)
 — Schwächen in der Schlüssel-Verwaltung (etwa: extrahierbare Schlüssel, die in der Architektur als `extractable: false` markiert sind)
-— Lecks im Notfall-Cache-Pfad (Stufe 1 oder Stufe 2)
+— Lecks im Zugang der Vertrauensperson mit zweitem Passwort
 — Übergabe-Datei-Schwachstellen, die zu unerwarteten Daten-Lecks bei der Empfänger-Institution führen
 — SBOM-Inkonsistenzen, die auf eine nicht-deklarierte Dritt-Bibliothek hinweisen
 
@@ -125,7 +126,7 @@ Allgemeine UX-Mängel, Feature-Wünsche, Dokumentations-Verbesserungen werden im
 
 ## 5 · Cyber Resilience Act
 
-Der Cyber Resilience Act (Regulation EU 2024/2847) trägt **zwei** Anwendungsdaten, nicht eines:
+Für Vivodepot als Hersteller zählen **zwei** Anwendungsdaten des Cyber Resilience Act (Regulation EU 2024/2847, Art. 71 Abs. 2; das dritte, 11.06.2026, gilt für Kapitel IV, die Notifizierung der Konformitätsbewertungsstellen):
 
 - **11.09.2026 — Meldepflicht** (CRA Art. 14): die Vivodepot GmbH meldet aktiv ausgenutzte
   Schwachstellen und schwerwiegende Sicherheitsvorfälle mit Auswirkung auf das Produkt über die
@@ -178,7 +179,7 @@ Hart geprüft wird beim Setzen eines eigenen Passworts die Mindestlänge von 12 
 
 ### 6.4 Signatur der Standardvorlagen
 
-Die vier Vivodepot-Standard-Templates (Patientenverfügung, Betreuungsverfügung, Vorsorgevollmacht, Organspende) sind **mit einem eigenen Vorlagenschlüssel von Vivodepot signiert**, nicht mit dem Schlüssel der Trust-Authority (U2-ADR-040), und tragen jeweils eine eingebettete Signatur. Vivodepot gibt die Muster unverändert wieder; die Stellen, die sie herausgeben, sind an der Signatur nicht beteiligt. Den öffentlichen Teil des Vorlagenschlüssels tragen zwei Zertifikate, die die Trust-Authority ausgestellt hat, je eines für das Bundesministerium der Justiz und für die Bundeszentrale für gesundheitliche Aufklärung (heute Bundesinstitut für Öffentliche Gesundheit, BIÖG); beide sind eingebettet. Die Bürger-App prüft beim Laden zuerst das Zertifikat gegen den eingebetteten Anker (Fingerprint aus Abschnitt 1), dann die Vorlage gegen den Schlüssel im Zertifikat und gegen ihren Inhalt; nur gültig signierte Vorlagen werden als amtlich geführt. Ist allein das Zertifikat abgelaufen und stimmen Signatur und Inhalt, bleibt die Vorlage mit dem Hinweis „veraltet“ sichtbar; unsigniert, abweichend signiert oder mit widerrufenem Zertifikat wird sie **verworfen**.
+Die vier Vivodepot-Standard-Templates (Patientenverfügung, Betreuungsverfügung, Vorsorgevollmacht, Organspende) sind **mit einem eigenen Vorlagenschlüssel von Vivodepot signiert**, nicht mit dem Schlüssel der Trust-Authority (U2-ADR-040), und tragen jeweils eine eingebettete Signatur. Vivodepot gibt die Muster unverändert wieder; die Stellen, die sie herausgeben, sind an der Signatur nicht beteiligt. Den öffentlichen Teil des Vorlagenschlüssels tragen zwei Zertifikate, die die Trust-Authority ausgestellt hat, je eines für das Bundesministerium der Justiz (heute Bundesministerium der Justiz und für Verbraucherschutz, BMJV) und für die Bundeszentrale für gesundheitliche Aufklärung (heute Bundesinstitut für Öffentliche Gesundheit, BIÖG); beide sind eingebettet. Die Bürger-App prüft beim Laden zuerst das Zertifikat gegen den eingebetteten Anker (Fingerprint aus Abschnitt 1), dann die Vorlage gegen den Schlüssel im Zertifikat und gegen ihren Inhalt; nur gültig signierte Vorlagen werden als amtlich geführt. Ist allein das Zertifikat abgelaufen und stimmen Signatur und Inhalt, bleibt die Vorlage mit dem Hinweis „veraltet“ sichtbar; unsigniert, abweichend signiert oder mit widerrufenem Zertifikat wird sie **verworfen**.
 
 ### 6.5 Arbeitsspeicher in JavaScript
 
@@ -186,8 +187,8 @@ JavaScript-Engines (V8, SpiderMonkey) erstellen intern Kopien von Strings und ha
 
 **Speicher-Hygiene implementiert:**
 
-— Kurze Schlüssel-Lebenszeiten: Passwort-Strings werden nur für die Dauer der PBKDF2-Ableitung gehalten, danach gibt die Funktion die lokale Variable auf.
-— Tab-Schließen löscht den Schlüssel: `beforeunload`-Handler leert `_root` und alle Cache-Slots.
+— Kurze Passwort-Lebenszeiten: Die Anwendung verwendet das Passwort des eigenen Depots nur für den laufenden Vorgang (Öffnen, Anlegen, Passwortwechsel, Einrichten des Wiederherstellungs-Codes) und gibt danach ihre Variablen dafür auf. Wartet der Vorgang auf eine Eingabe, hält sie es so lange: beim Anlegen bis der Schritt zum Wiederherstellungs-Code abgeschlossen oder übersprungen ist, beim Öffnen bis zur Wahl zwischen dem Stand auf dem Gerät und dem der Datei, beim Passwortwechsel bis die neue Datei gespeichert ist. Bei einer einzeln geöffneten Teil-Depot-Datei gilt dasselbe für deren Passwort bis zum Ende der Bearbeitung. Der abgeleitete Sitzungsschlüssel bleibt, solange das Depot geöffnet ist.
+— Verlassen der Seite räumt die Schlüssel: bei `pagehide` und nach einer Frist im Hintergrund verwirft `_hintergrundWipeVielleicht` den geöffneten Inhalt und die Sitzungsschlüssel (U2-ADR-103, Frist U2-ADR-184); nicht, solange ungespeicherte Änderungen offen sind oder das letzte Speichern fehlgeschlagen ist.
 — Sensitive Operationen in isolierten Funktions-Scopes: `deriveKey()` und `decryptData()` sind eigenständige async-Funktionen; lokale Variablen gehen nach `return` aus dem Stack.
 
 **Keine kryptographische Garantie:** Ein Angreifer mit physischem Speicher-Zugriff (RAM-Dump, Sleep-Image) kann trotzdem auf Reste stoßen.
@@ -211,6 +212,7 @@ Die Depot-Datei beginnt mit einem Dateikopf, der Kennung `VIVODEPOT` und einem B
 - **Die Wiederherstellung** (`wiederherstellung`), wenn eingerichtet: Form, Salz und Initialisierungsvektor. Die Hülle selbst
   (`huelle`) ist verschlüsselt.
 - **Die Stand-Marke** einer heruntergeladenen Datei (`stand_marke`, in älteren Dateien `gespeichert_am`), U2-ADR-464.
+- **Die Art eines Teil-Depots** (`art: "sub"`), nur in einer Teil-Depot-Datei: steuert nur die Anzeige und ist wie jedes Feld außerhalb der Basismenge im Geheimteil gebunden.
 - **Der Ortshinweis** (`angehoerigenOrt`), wenn die Halterin einen einträgt: Text, den sie selbst schreibt, damit eine Angehörige vor
   dem Passwort erfährt, wo ein zweites Passwort liegt (U2-ADR-062-Nachtrag). Jeder, der die Datei hat, kann ihn lesen, auch ohne
   diese Anwendung. Die Anwendung sagt das beim Eintragen und rät, ihn unpräzise zu halten.
@@ -266,10 +268,10 @@ Die `SECURITY.md` ist Bestandteil der Vivodepot-Distribution. Bei Stick-Ausliefe
 ### 7.1 Ausfuhrkontrolle (Dual-Use)
 
 Der öffentliche Quelltext dieses Repositorys steht unter EUPL-1.2 und ist allgemein zugänglich im Sinne von Anhang I der
-Verordnung (EU) 2021/821, Fassung der Delegierten Verordnung (EU) 2025/2003, in Kraft seit 15.11.2025. Nach der Allgemeinen
+Verordnung (EU) 2021/821, Fassung der Delegierten Verordnung (EU) 2026/2288, in Kraft seit 20.11.2026. Nach der Allgemeinen
 Software-Anmerkung, Buchstabe b, ist er nicht von Anhang I erfasst. Der Ausschluss für Kategorie 5 Teil 2 in derselben
 Anmerkung betrifft nur die Buchstaben a und c.
-Fundstellen: `http://data.europa.eu/eli/reg/2021/821/oj`, `http://data.europa.eu/eli/reg_del/2025/2003/oj`.
+Fundstellen: `http://data.europa.eu/eli/reg/2021/821/oj`, `http://data.europa.eu/eli/reg_del/2026/2288/oj`.
 
 ---
 
@@ -302,6 +304,16 @@ die dort Fassung, Rolle und Prüfweg nennt. Nachrechnen (macOS/Linux) am öffent
 
 | Fassung | Datum | Produkt | SHA-256 |
 |---|---|---|---|
+| v1110 | 2026-12-23 | kern | `0ac854c91f3e53c18535b399b901595004d487b9c8bbcc2f89bd9c20b141bde2` |
+| v1110 | 2026-12-23 | privat-de | `b11e79237777cdff6eeb2b4d1ef1321a0fde98a1af07cd6af35df2f43591a06f` |
+| v1110 | 2026-12-23 | privat-en | `15f956fdf66e5ea8b9287e63d4ff8ad21801b28505e0fd91c21513e76e519a91` |
+| v1110 | 2026-12-23 | pro-de | `476da7048d99ad3f6ecc54bf5b1b9c5c2144065590afeffbf60cd4478a2cc8cb` |
+| v1110 | 2026-12-23 | pro-en | `c001cb65fbb1b1d29886d39e960da597a528c183c09d4c91213703fabe511665` |
+| v1110 | 2026-12-23 | pro-de-kanzlei | `a086e00c3e4019be6155f6194711c433ece107d300e2a68227c534e2119389d4` |
+| v1110 | 2026-12-23 | pro-en-kanzlei | `3316dba32a56db39b7bef27ed8078853d2a5348139e558f34a2210a7611b0818` |
+| v1110 | 2026-12-23 | pro-de-steuerberatung | `c39167ce4be934ed68bffa2c2311a555af9fc3503689f1e32948c3f10346c481` |
+| v1110 | 2026-12-23 | pro-en-steuerberatung | `8a7aea409029a50fe12bd0dbd55f3cbe369f4082d311ea44efc8d11d4d0b6198` |
+| v1110 | 2026-12-23 | service-worker | `d48626d32501e7f0a5cbf81b8bde0e2180d7a3733ac8d1d0ad5fac014aaddf31` |
 | v1101 | 2026-12-20 | kern | `2cea12c120561d4c76a51117856febf640a7a3d97b41bcf2bb57ec3f544707f7` |
 | v1101 | 2026-12-20 | privat-de | `29cbc3a6752d361bd3e38675883c9d4536b57f504e1c4068d0d9bf74c26a254c` |
 | v1101 | 2026-12-20 | privat-en | `0014e873bf32f019d7d13ff5bd237b2fc125525d012ce2bfb111250e6a1f4aca` |
@@ -781,6 +793,7 @@ Die Zahlen, Längen, Namen und Info-Präfixe in der Spalte „Wert“ sind aus `
 | Antwort als JWE, Einmalpasswort | PBES2-HS512+A256KW, PBKDF2-SHA-512 mit 600.000 Iterationen | `_jwePbes2Schluessel` | U2-ADR-449 · Auflage: externer Review |
 | SMART Health Link | JWE `alg: dir`, A256GCM, zufälliger Schlüssel 32 Byte | `_jweCompactDir` | U2-ADR-047 · externer Review empfohlen (von U2-ADR-449 und U2-ADR-457 als Auflage übernommen) |
 | Verzeichnis der Außenablagen | JWE `alg: dir`, A256GCM, `typ` im geschützten Kopf; Schlüssel per HKDF-SHA-256 aus dem Antwort-Seed des Depots, Salt leer, Info `vivodepot/aussenablage-verzeichnis/v1`; nur der Kern hält ihn, die Pod-Brücke nie | `_verzeichnisSchluessel`, `podVerzeichnisVerschluesseln` | U2-ADR-520 |
+| Mindestlänge des Passworts | 12 Zeichen für das Depot-Passwort, geprüft nur beim Setzen und Ändern; das Öffnen prüft keine Länge, ein Depot mit kürzerem Passwort aus einer früheren Fassung öffnet weiter | `PW_MIN_EIGEN`, `pwGrundFehler` | — |
 | Nicht extrahierbar | geheime Schlüssel werden mit `extractable: false` abgeleitet oder importiert; benannte Ausnahme: der Inhaltsschlüssel der Antwort als JWE (`antwortJwePasswort`), den das Einmalpasswort wickelt. Eine Prüfung der Suite sieht jede weitere Ausnahme | — | U2-ADR-026 |
 
 <!-- krypto-parameter:ende -->

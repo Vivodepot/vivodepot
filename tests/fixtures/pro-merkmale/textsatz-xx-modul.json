@@ -1,0 +1,7 @@
+{
+  "zweck": "Erfundenes öffentliches Sprachmodul neben textsatz-xx-pro-modul.json (Proben von tools/lib/pro-merkmale.js).",
+  "texte": {
+    "dok:fussnote": "Gemeinsame Fußzeile aller Beispielblätter im Testmodul.",
+    "allgemein.start": "Willkommen im erfundenen Beispiel ohne jede Pro-Angabe."
+  }
+}

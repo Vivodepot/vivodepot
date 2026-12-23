@@ -19,6 +19,56 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1110] – 2026-12-22
+
+### Geändert
+- Beim Anlegen und Ändern eines Empfängerkreises steht jetzt der Hinweis, dass Empfängerkreise Ihren Namen als Kennzeichnung des Depots sehen.
+- Lebenslage „Längere Krankheit“, Rechtsraum Deutschland: Der Hinweis zum Reha-Antrag beim Krankengeld nennt auch die Frist von vier Wochen, die die Krankenkasse ab dem 1. Januar 2027 setzen kann.
+
+### Behoben
+- Suche im Nachtmodus: Der eingegebene Text und die Treffer sind jetzt lesbar. Bisher standen sie in heller Schrift auf hellem Grund.
+
+### Sicherheit
+- VD-SEC-060 (niedrig): Behoben in v1110 (im Quellcode seit v1103).
+  Fehler: Nach dem Schließen eines Dialogs oder dem Sperren konnten Eingaben, auch das Passwort, noch im Arbeitsspeicher liegen. Betroffen sind die Fassungen ab v1053 vor v1110.
+  Behebung: Die Anwendung löst die Verweise auf diese Eingaben beim Schließen und beim Sperren.
+  Abhilfe: Auf v1110 aktualisieren. In älteren Fassungen nach der Nutzung den Browser-Tab schließen.
+
+## [v1.0.1108] – 2026-12-22
+
+### Geändert
+- Fenster und Blätter haben dieselbe, kleinere Eckenrundung. Auch die Kacheln für die Passwort-Wörter und den Wiederherstellungs-Code sind weniger stark gerundet.
+- Die Statuspunkte heben sich in jeder Darstellung (hell, Nachtmodus, hoher Kontrast) mit einem Kontrast von mindestens 3:1 vom Hintergrund ab.
+- In der Oberfläche steht Gold nur noch im Logo; Stellen, die bisher Gold trugen, erscheinen in Bernstein, die Symbole der Dokumente in Grau.
+- In der Liste eines Bereichs stehen Titel und Stand am Handy in einer Zeile, ohne Vorschau der Angaben.
+- Der Dialog zum Exportieren trägt den Titel „Exportieren“ und eine kürzere Beschreibung. In allen Fenstern steht das Kreuz zum Schließen rechts, außer bei hohem Kontrast.
+- Knöpfe in Dialogen wachsen mit ihrer Beschriftung. Textknöpfe haben eine größere Trefferfläche, bei Bedienung mit der Maus auch der Aufklapper „Alle Angaben“ in einem Eintrag.
+- Die Seiten zum Ablegen und Zurücknehmen einer Freigabe liegen jetzt im öffentlichen Quelltext. Ihre Texte, die Marke und die Angaben zur Betreiberin stehen in eigenen Dateien.
+
+### Behoben
+- Auf Englisch und mit dem französischen Sprachmodul steht der Eintrag zum Anlegen einer Person oder Institution in Auswahllisten in der richtigen Wortstellung.
+
+## [v1.0.1105] – 2026-12-21
+
+### Geändert
+- In der hellen Ansicht hat der Schleier hinter einem Dialog überall dieselbe Farbe, auch beim Anlegen einer Datei.
+- Der Stand einer Gruppe im Kopf der Gruppe erscheint jetzt in leiserer Farbe und normaler Schrift.
+
+## [v1.0.1103] – 2026-12-21
+
+### Behoben
+- Anklickbare Zeilen eines Anlasses, die zu einem Feld führen, lassen sich mit der Tastatur öffnen (Tab, Eingabetaste) und tragen für Vorleseprogramme die Rolle eines Links.
+- Eingabefelder für Name, Postleitzahl, Ort und Kontakt nennen ihren Zweck, sodass Browser und Hilfsmittel sie erkennen. Im Sub-Depot, unter Vollmacht und in Listeneinträgen bleibt das Ausfüllen durch den Browser aus.
+- Vorschläge der Suche, das Personenfeld und das Chip-Feld lösen beim Loslassen aus statt beim Drücken; wer den Zeiger wegzieht, bricht die Auswahl ab.
+- Lese-App: Das Feld zum Einfügen trägt eine sichtbare Beschriftung und eine Beschreibung.
+- Die Knöpfe der Prüftermine sind im Nachtmodus lesbar.
+
+### Sicherheit
+- VD-SEC-060 (niedrig): Behoben in v1110 (im Quellcode seit v1103).
+  Fehler: Nach dem Schließen eines Dialogs oder dem Sperren konnten Eingaben, auch das Passwort, noch im Arbeitsspeicher liegen. Betroffen sind die Fassungen ab v1053 vor v1110.
+  Behebung: Die Anwendung löst die Verweise auf diese Eingaben beim Schließen und beim Sperren.
+  Abhilfe: Auf v1110 aktualisieren. In älteren Fassungen nach der Nutzung den Browser-Tab schließen.
+
 ## [v1.0.1101] – 2026-12-20
 
 ### Neu

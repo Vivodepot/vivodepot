@@ -2,8 +2,9 @@
 // Die Kontextzeile im Sub-Depot (Entscheidung 18.11.2026, „Vielleicht reicht ja eine Farbe?“ — ja): für ALLE Personen EINE Farbe,
 // Hellblau wie im Desktop-Dummy (.app[data-person="k"] .kontext: Fläche #e8eef7, Schrift #2c4a76, Name in Tinte). Nur der Farbkreis
 // trägt die Farbe der Person, in deren Depot man ist. Geprüft wird das Ab-Werk-Erscheinungsbild (Profil Dummy) für alle elf Personentöne:
-// Fläche und Schrift sind für jeden Ton genau die Dummy-Werte, die Schrift ist darauf lesbar, der Kreis ist getönt (Sättigung ≥ 0,15)
-// und je Ton lesbar. Vorher (e35d17c8b) stand die Fläche im Personenton; davor fast grau (11 % des Linientons).
+// Fläche und Schrift sind für jeden Ton genau die Dummy-Werte, die Schrift ist darauf lesbar. Der Kreis trägt seit dem 20.12.2026 den vollen
+// Personenton aus der Grundlage (Designhandbuch §6/§7, --person-ton): getönt (Sättigung ≥ 0,15) und seine Schrift je Ton mindestens 4,5:1,
+// am Tag, in der Nacht und im hohen Kontrast; keine Regel daneben überschreibt ihn. Vorher (e35d17c8b) stand die Fläche im Personenton; davor fast grau (11 % des Linientons).
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
@@ -52,12 +53,10 @@ const gleich = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 0.6);
 const regelRumpf = (stilText, selektor) => { const m = new RegExp(selektor.replace(/[.()]/g, '\\$&') + ' \\{([^}]*)\\}').exec(stilText); return m ? m[1] : null; };
 
 // Gibt je Ton die Verstöße zurück; leer heißt: die Zeile steht für jede Person in Dummy-Hellblau, lesbar, und der Kreis zeigt die Person.
-function bandPruefen(stilText, basis, { mitKreis = true } = {}) {
+function bandPruefen(stilText, basis) {
   const zeile = regelRumpf(stilText, 'html.sub-kontext:not(.high-contrast) .sub-kontextzeile');
   if (!zeile) return ['Regel für die Kontextzeile im Sub-Depot fehlt'];
   const eigene = eigeneVariablen(zeile);
-  const kreis = mitKreis ? regelRumpf(stilText, 'html.sub-kontext:not(.high-contrast) .sub-kontext-kreis') : null;
-  if (mitKreis && !kreis) return ['Regel für den Farbkreis im Sub-Depot fehlt'];
   const fehler = [];
   for (const ton of personenToene(basis)) {
     const f = farbe(letzter(zeile, 'background') || '', basis, ton, eigene);
@@ -66,13 +65,35 @@ function bandPruefen(stilText, basis, { mitKreis = true } = {}) {
     if (!gleich(f, hex(BAND_FLAECHE))) fehler.push(ton + ': Fläche ist nicht das Hellblau des Dummys');
     if (!gleich(s, hex(BAND_SCHRIFT))) fehler.push(ton + ': Schrift ist nicht die des Dummys');
     if (kontrast(f, s) < KONTRAST_MIN) fehler.push(ton + ': Schrift auf der Fläche ' + kontrast(f, s).toFixed(2) + ':1');
-    if (mitKreis) {
-      const kf = farbe(letzter(kreis, 'background') || '', basis, ton);
-      const ks = farbe(letzter(kreis, 'color') || '', basis, ton);
-      if (!kf || !ks) return ['Fläche oder Schrift des Farbkreises ist keine lesbare Mischung'];
-      if (saettigung(kf) < SAETTIGUNG_MIN) fehler.push(ton + ': Farbkreis wirkt grau oder weiß');
-      if (kontrast(kf, ks) < KONTRAST_MIN) fehler.push(ton + ': Schrift im Farbkreis ' + kontrast(kf, ks).toFixed(2) + ':1');
-    }
+  }
+  return fehler;
+}
+
+// Der Kreis: genau EINE Regel trägt Fläche und Schrift, für jeden Modus. Gerechnet je Modus mit den Werten des Profils und --person,
+// --person-text so, wie der Kern sie je Ton setzt (_subDepotAkzentAnwenden: --<ton>, --<ton>-text).
+const L = require('../tools/lib/stil-token.js');
+function kreisPruefen(modul) {
+  const treffer = Object.values(modul.stil).flatMap((css) => L.regeln(css))
+    .filter((r) => L.deklarationen(r.rumpf).some(([k]) => /^(background|background-color|color)$/.test(k)) && r.selektor.split(',').some((s) => /\.sub-kontext-kreis$/.test(s.trim())));
+  if (treffer.length !== 1) return ['Farbregeln für den Kreis: ' + treffer.map((r) => r.selektor).join(' | ')];
+  const d = Object.fromEntries(L.deklarationen(treffer[0].rumpf));
+  const fehler = []; const app = L.appModul(modul);
+  for (const modus of ['basis', 'dunkel', 'hochkontrast']) for (const ton of personenToene(modul.basis)) {
+    const s = L.sicht(app, modus);
+    const kern = Object.assign({}, s, { '--person': 'var(--' + ton + ')', '--person-text': 'var(--' + ton + '-text)' });
+    const flaeche = hex(L.aufloesen(d.background, kern)); const schrift = hex(L.aufloesen(d.color, kern));
+    if (!gleich(flaeche, hex(L.aufloesen('var(--' + ton + ')', s)))) fehler.push(`${modus} ${ton}: Farbkreis ist nicht der volle Ton der Person`);
+    if (!(saettigung(flaeche) >= SAETTIGUNG_MIN)) fehler.push(`${modus} ${ton}: Farbkreis wirkt grau oder weiß`);
+    // Sichtbar auf der Kontextzeile: Fläche oder Rand mindestens 3:1 (Hellblau als Fläche allein läge auf dem hellblauen Band bei 1,03:1).
+    const band = modus === 'basis' ? hex(BAND_FLAECHE) : modus === 'dunkel' ? mische(hex('#4a6fa5'), hex(s['--white']), 0.28) : hex(s['--cream']);
+    const randwert = /solid var\(--person-linie/.test(d.border || '') ? hex(s['--' + ton + '-linie']) : flaeche;
+    if (!(Math.max(kontrast(flaeche, band), kontrast(randwert, band)) >= 3)) fehler.push(`${modus} ${ton}: Farbkreis hebt sich nicht von der Kontextzeile ab`);
+    if (!(kontrast(flaeche, schrift) >= KONTRAST_MIN)) fehler.push(`${modus} ${ton}: Schrift im Farbkreis ${kontrast(flaeche, schrift).toFixed(2)}:1`);
+  }
+  // Eigenes Depot: kein Ton gesetzt, neutrale Fläche, Tinte.
+  for (const modus of ['basis', 'dunkel', 'hochkontrast']) {
+    const s = L.sicht(app, modus); const v = kontrast(hex(L.aufloesen(d.background, s)), hex(L.aufloesen(d.color, s)));
+    if (!(v >= KONTRAST_MIN)) fehler.push(`${modus} eigenes Depot: Schrift im Kreis ${v.toFixed(2)}:1`);
   }
   return fehler;
 }
@@ -81,8 +102,12 @@ test('die Palette hat elf Personentöne mit Linienton', () => {
   assert.strictEqual(personenToene(MODUL.basis).length, 11);
 });
 
-test('Ab Werk steht die Kontextzeile im Sub-Depot für jede Person in Dummy-Hellblau, der Kreis in ihrer Farbe', () => {
+test('Ab Werk steht die Kontextzeile im Sub-Depot für jede Person in Dummy-Hellblau', () => {
   assert.deepStrictEqual(bandPruefen(MODUL.stil.dummy, MODUL.basis), []);
+});
+
+test('der Kreis trägt den vollen Ton der Person, seine Schrift hält 4,5:1 am Tag, nachts und im hohen Kontrast', () => {
+  assert.deepStrictEqual(kreisPruefen(MODUL), []);
 });
 
 test('der Name in der Zeile steht in Tinte (Dummy .kontext b)', () => {
@@ -93,13 +118,25 @@ test('der Name in der Zeile steht in Tinte (Dummy .kontext b)', () => {
 test('Rot-Beweis: die Zeile im Personenton (Stand vor der Entscheidung) fällt durch', () => {
   const alt = 'html.sub-kontext:not(.high-contrast) .sub-kontextzeile {\n  background: color-mix(in srgb, var(--person) 40%, var(--white));'
     + ' color: hsl(from var(--person) h min(100, calc(s * 2)) 26);\n}';
-  const fehler = bandPruefen(alt, MODUL.basis, { mitKreis: false });
+  const fehler = bandPruefen(alt, MODUL.basis);
   assert.ok(fehler.filter((f) => /Fläche ist nicht das Hellblau/.test(f)).length >= 10, fehler.join('\n'));
   assert.ok(fehler.some((f) => /^ton: Schrift ist nicht die des Dummys/.test(f)), fehler.join('\n'));
 });
 
-test('Rot-Beweis: ein weißer Farbkreis fällt durch', () => {
-  const weiss = MODUL.stil.dummy.replace(/(html\.sub-kontext:not\(\.high-contrast\) \.sub-kontext-kreis \{[^}]*?)background:[^;]+;/, '$1background: color-mix(in srgb, var(--person) 0%, var(--white));');
-  assert.notStrictEqual(weiss, MODUL.stil.dummy, 'Voraussetzung: die Kreis-Regel wurde ersetzt');
-  assert.ok(bandPruefen(weiss, MODUL.basis).some((f) => /Farbkreis wirkt grau oder weiß/.test(f)));
+test('Rot-Beweis: weißer Kreis, Tinte auf dem Ton bei Nacht und eine zweite Regel für den Kreis fallen durch', () => {
+  const mit = (a, b) => { const m = structuredClone(MODUL); assert.ok(m.stil.grundlage.includes(a), a); m.stil.grundlage = m.stil.grundlage.replace(a, b); return kreisPruefen(m); };
+  assert.ok(mit('background: var(--person-ton);', 'background: var(--white);').some((f) => /nicht der volle Ton/.test(f)));
+  const tinte = mit('color: var(--person-text, var(--ink));', 'color: var(--ink);');
+  assert.ok(tinte.some((f) => /^dunkel hellblau: Schrift im Farbkreis 1\./.test(f)), tinte.join('\n'));
+  assert.ok(mit(' border: 1px solid var(--person-linie, transparent);', '').some((f) => /^basis hellblau: Farbkreis hebt sich nicht/.test(f)));
+  const zwei = structuredClone(MODUL);
+  zwei.stil.dummy += '\nhtml.sub-kontext:not(.high-contrast) .sub-kontext-kreis { background: color-mix(in srgb, var(--person) 65%, var(--white)); }';
+  assert.ok(kreisPruefen(zwei).some((f) => /^Farbregeln für den Kreis/.test(f)));
+});
+
+test('[Personen-Zeichen·Breite] das Zeichen wächst mit zwei breiten Buchstaben, statt sie auf die Fläche daneben ragen zu lassen', () => {
+  const traegt = (css) => /\n\s*\.sub-kontext-kreis \{[^}]*min-width: max-content;/.test(css);
+  const css = Object.values(MODUL.stil).join('\n');
+  assert.ok(traegt(css));
+  assert.equal(traegt(css.replace('min-width: max-content;', '')), false, 'Rot-Beweis: ohne die Regel fällt die Probe');
 });

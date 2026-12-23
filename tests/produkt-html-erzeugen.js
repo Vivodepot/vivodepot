@@ -86,11 +86,19 @@ function produktHtmlTestfassung(slug) {
   }
   return zwischen.get(k);
 }
-/* Die Lese-App desselben Rezepts, wie sie ausgeliefert wird: mit den Modulen in ihren Plätzen und neu gerechneter CSP. Das Gerüst im Repo trägt
-   keine Inhalte, zum Beispiel keine Fragen der Hilfe und darum keinen Hilfe-Knopf (20.12.2026). */
+/* Die Lese-App, wie sie ausgeliefert wird: gefertigt aus dem Rezept der Lese-App (tools/lib/lese-fertigen.js, derselbe Schritt wie
+   die Auslieferung des Registers), mit den Modulen in ihren Plätzen und neu gerechneter CSP. Das Gerüst im Repo trägt keine Inhalte, zum
+   Beispiel keine Fragen der Hilfe und darum keinen Hilfe-Knopf (20.12.2026). Bis 21.12.2026 kam sie hier aus dem Produktrezept `slug`,
+   eine Lese-App, die nie ausgeliefert wurde (Karte 808). Ohne Rezept der Lese-App im Baum (öffentlicher Zuschnitt) bleibt der
+   Produktweg: die Module des Rezepts `slug` in den Plätzen der Lese-App. */
 function leseAppHtml(slug) {
   const k = slug + '#lese-app';
   if (!zwischen.has(k)) {
+    const L = require('../tools/lib/lese-fertigen.js');
+    if (L.leseRezeptLesen(path.join(__dirname, '..', 'tools'))) {
+      zwischen.set(k, L.leseGefertigtPfad(null, { pflicht: true }));
+      return zwischen.get(k);
+    }
     const { leseAppKonfektionieren } = require('../tools/produkt-konfektionieren.js');
     const { ziel, unsignierteModulDateien } = _bauArgumente(slug);
     zwischen.set(k, path.join(leseAppKonfektionieren({ ziel, slug, unsignierteModulDateien }).ordner, 'vivodepot-lesen.html'));

@@ -1,0 +1,51 @@
+/* Studio-Namen und -Werte (K-S2, 19.12.2026): Größenleiter, Palette und Verdrahtung, wie sie bis K-S2 im Stylesheet von
+   vivodepot-studio.html standen, gleicher Selektor, gleicher Wert, gleiche Reihenfolge. Die Verdrahtung löst an :root auf; darum bleiben
+   die Studio-Namen, wo ein Kern-Name in Hochkontrast oder Nacht einen anderen Wert hätte (Probe tests/studio-aussehen-wie-vorher.test.js).
+   Teil `studio-namen` des Studio-Moduls (stil-reihenfolge-studio.json). Erzeugt beim Umbau, danach Quelle (von Hand gepflegt). */
+/* Größenleiter (tools/groessenleiter.json, Zielbild 30.10.2026, Schrift): jede Schriftgröße der Anwendung zeigt auf eine dieser Stufen; rem, damit die Schriftgrößen-Einstellung der Person die ganze Leiter skaliert; unter 768 px gelten die Telefon-Größen. */
+:root { --fs-role-anzeige: 2rem; --fs-role-titel: 1.75rem; --fs-role-abschnitt: 1.25rem; --fs-role-gruppe: 1.0625rem; --fs-role-einleitung: 1.0625rem; --fs-role-text: 0.9375rem; --fs-role-wert: 0.9375rem; --fs-role-label: 0.875rem; --fs-role-knopf: 0.9375rem; --fs-role-nav: 0.875rem; --fs-role-hilfe: 0.875rem; }
+@media (max-width: 767px) /* umbruch: schmal */ { :root { --fs-role-anzeige: 1.75rem; --fs-role-titel: 1.625rem; --fs-role-text: 1rem; --fs-role-wert: 1rem; --fs-role-label: 0.9375rem; --fs-role-knopf: 1rem; --fs-role-nav: 1rem; } }
+:root {
+  /* Marken-Angleichung (12.09.2026): der Erzeuger trug eine FREMDE
+     Palette (Blau/Rot/Blaugrau) unter der eigenen Adresse von Vivodepot — ein Werkzeug, das wie
+     ein anderes Produkt aussah, ausgerechnet an der Stelle, wo eine Institution ihren
+     Signaturschlüssel wählt. Reines Palette-Tauschen: dieselben Variablen-NAMEN, dieselbe
+     Struktur, nur die Hex-Werte ersetzt — Werte 1:1 aus vivodepot.html:72-133 übernommen
+     (kein Bezug zwischen den Dateien: der Erzeuger lädt kein CSS von dort, darum hier als
+     Literal, nicht als var()-Verweis). Kein Neuentwurf, keine neue Rolle. */
+  --bg: #f6f5f1; --karte: #ffffff; --rand: #d8d2c4; --text: #1c2a1e; --grau: #637568;
+  --akzent: #7B9A6A; --akzent-dunkel: #4F6539; --ok: #4F6539; --ok-bg: #eef2e8;
+  --warn: var(--warten-text); --warn-bg: #f3ead4; --fehler: #c0392b; --fehler-bg: #fdecea;
+  --gefahr: #c0392b;
+  /* Nachtrag „Alles anpassbar" (17.08.2026): tokenisiert, NICHT umgefaerbt.
+     Jeder Wert unten stand vorher als Literal im Regelwerk darunter; die Farbe
+     ist Zeichen fuer Zeichen dieselbe. Umfaerben waere eine Gestaltungs-
+     entscheidung gewesen, Tokenisieren ist Anpassbarkeit — ein Modul kann jetzt
+     ersetzen, was vorher nur ein Quelltext-Eingriff aendern konnte. */
+  --auf-akzent: #fff;
+  --nav-hover: #eef2e8;
+  --nav-nr-flaeche: #e0e6d6;
+  --akzent-flaeche: #eef2e8;
+  --akzent-flaeche-rand: #d3ddc8;
+  --akzent-flaeche-zart: #f5f8f1;
+  --karte-innen: #fbfcf8;
+  --fehler-rand: #f0bcc2;
+  --fehler-rand-zart: #e6b8bd;
+  --ok-rand: #b7ddc6;
+  --warn-rand: #ecd98f;
+}
+
+:root {
+  --bg: var(--cream); --karte: var(--white); --text: var(--ink); --grau: var(--ink2);
+  --akzent: var(--salbei-mid); --akzent-dunkel: var(--salbei-dunkel); --ok: var(--salbei-dunkel);
+  --akzent-flaeche: var(--salbei-light); --akzent-flaeche-zart: color-mix(in srgb, var(--salbei-light) 55%, transparent);
+  --nav-hover: var(--salbei-light); --nav-nr-flaeche: var(--salbei-light); --karte-innen: transparent;
+  --rand: transparent; --akzent-flaeche-rand: transparent;
+  --feld-flaeche: color-mix(in srgb, var(--salbei-dunkel) 7%, var(--white));
+  --knopf-leise: color-mix(in srgb, var(--salbei-dunkel) 10%, transparent);
+  --auf-akzent: var(--white);
+}
+/* Rückfallwerte, die bis K-S2 in var() im Stylesheet standen (var(--papier, #fdfbf7), var(--weiss, #fff)). */
+:root { --papier: #fdfbf7; --weiss: #fff; }
+/* Die Linie der Nach-dem-Sichern-Liste (stand bis K-S2 an .ns-liste im Stylesheet). */
+.ns-liste { --ns-linie: color-mix(in srgb, var(--salbei-dunkel) 18%, transparent); }

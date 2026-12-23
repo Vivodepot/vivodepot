@@ -1,0 +1,10 @@
+{
+  "modulTyp": "ablageBetrieb",
+  "moduleVersion": 1,
+  "betreiberin": "Vivodepot GmbH",
+  "kontakt": "info@vivodepot.de",
+  "adressen": {
+    "impressum": "https://vivodepot.de/impressum.html",
+    "datenschutz": "https://vivodepot.de/datenschutz.html"
+  }
+}

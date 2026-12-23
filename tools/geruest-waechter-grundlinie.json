@@ -159,7 +159,7 @@
  ],
  "eimer": {
   "struktur": {
-   "bytes": 396980
+   "bytes": 397217
   },
   "satz": {
    "bytes": 26276
@@ -5903,6 +5903,61 @@
    "auf": 396980,
    "daneben": {},
    "grund": "Sperre stellt das Gerüst der Seite wieder her: Attribut- und Knotennamen der Regel (Befund DOKUMENT-NACH-SPERREN-SICHTBAR, 20.12.2026); kein Satz, kein Inhalt",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 396980,
+   "auf": 396992,
+   "daneben": {},
+   "grund": "Das Lösen der Dialog-Handler holt den Dialogkasten über seine Elementkennung modal-inhalt (12 Byte). Bezeichner, kein Inhalt; Zuwachs vollständig erklärt.",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 396987,
+   "auf": 397051,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf b3a70bd33e2c7aa24d6433619bfa70c37253b0dc nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 397051,
+   "auf": 397187,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf 076678e583935e4ffece142bf4af4a3b867df0f0 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 397116,
+   "auf": 397146,
+   "daneben": {},
+   "grund": "Anlass-Vertretung: Namens-Helfer in Anlass-Dokument, Datensatz und PDF-Fuß, Struktur ohne Inhalt.",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 397187,
+   "auf": 397217,
+   "daneben": {},
+   "grund": "Bestandszähler am Kopf efe3e5a60c080a1e70593e0f2d66713af5966a68 nachgezogen: Struktur-Bytes aus den Wagen des Zugs, gemessen vom Werkzeug",
    "laengste": {
     "einzel": 0,
     "lauf": 64

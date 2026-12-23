@@ -208,7 +208,7 @@ und `VivodepotProviderCredential`.
 ## Interner Versionsstand
 
 <!-- STANDZAHLEN:BEGIN — erzeugt von tools/build-standzahlen.js; Quelle: vivodepot.html -->
-Schema-Version 114, `SCHALEN_STAND` v1101.
+Schema-Version 114, `SCHALEN_STAND` v1110.
 <!-- STANDZAHLEN:END -->
 
 ---

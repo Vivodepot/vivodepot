@@ -1,0 +1,68 @@
+{
+  "sprache": "de",
+  "gemeinsam": {
+    "eigenname": "Deutsch",
+    "sprachwahl": "Sprache",
+    "impressum": "Impressum",
+    "datenschutz": "Datenschutz",
+    "titel-ablegen": "{name} — verschlüsselte Datei ablegen",
+    "titel-zuruecknehmen": "{name} — Freigabe zurücknehmen"
+  },
+  "ablegen": {
+    "titel": "Verschlüsselte Datei ablegen",
+    "einleitung": "Diese Seite gehört nicht zur {name}-App. Die App verschlüsselt Ihre Daten auf Ihrem Gerät. Dabei stellt sie keine Netzverbindung her. Hier laden Sie die verschlüsselte Datei hoch. Ihren Inhalt und den Schlüssel sieht diese Seite nicht.",
+    "datei-label": "Verschlüsselte Datei (.jwe):",
+    "hochladen-knopf": "Hochladen",
+    "einwilligung": "Ich willige ausdrücklich ein, dass die {betreiberin} meine verschlüsselte Datei, die besonders geschützte Angaben (Art. 9 DSGVO) enthalten kann, auf {ablageHost} speichert und zum Abruf bereithält, bis sie das erste Mal abgerufen wird, längstens sieben Tage, damit die Person oder Stelle, der ich den Link gebe, sie abrufen kann. Den Schlüssel erhält die {betreiberin} nicht. Ich kann jederzeit widerrufen: mit dem Link zum Zurücknehmen, den mir diese Seite nach dem Hochladen anzeigt, solange die Datei nicht abgerufen ist, oder per E-Mail an {kontakt} mit der Abruf-URL von dieser Seite (nicht mit dem Link, den ich weitergebe; er enthält den Schlüssel). Der Widerruf gilt ab dann, nicht rückwirkend.",
+    "ergebnis-text": "Hochladen abgeschlossen. URL kopieren und in {name} einfügen:",
+    "ergebnis-text-rueckgabe": "Hochladen abgeschlossen. Text kopieren und in {name} einfügen:",
+    "abruf-text": "Abruf-URL (nur für Widerruf per E-Mail, nicht weitergeben):",
+    "zuruecknehmen-text-rueckgabe": "Link zum Zurücknehmen, gültig bis zum Abruf. Wird in {name} gespeichert, wenn der Text oben dort eingefügt wird. Wird hier nur einmal angezeigt.",
+    "ablauf-hinweis": "Die Datei ist genau einmal abrufbar. Nach spätestens 7 Tagen ist sie nicht mehr abrufbar.",
+    "knopf-hinweis": "Datei auswählen und Einwilligung bestätigen.",
+    "kopieren": "Kopieren",
+    "kopiert": "Kopiert",
+    "zuruecknehmen-text": "Link zum Zurücknehmen, gültig bis zum Abruf. Wird nur einmal angezeigt.",
+    "fehler": {
+      "methode": "Unerwarteter Fehler (Methode).",
+      "datei": "Keine Datei erhalten. Bitte erneut auswählen.",
+      "groesse": "Datei zu groß (Grenze: 5 MB).",
+      "format": "Das sieht nicht wie eine gültige, verschlüsselte {name}-Freigabe aus.",
+      "rate-ip": "Zu viele Uploads von dieser Verbindung. Bitte in einer Stunde erneut versuchen.",
+      "rate-global": "Der Dienst ist gerade ausgelastet. Bitte später erneut versuchen.",
+      "schreiben": "Server konnte die Datei nicht speichern. Bitte später erneut versuchen.",
+      "verbindung": "Verbindung fehlgeschlagen. Bitte erneut versuchen.",
+      "einwilligung": "Ohne Ihre Einwilligung wird nichts hochgeladen.",
+      "unerwartet": "Unerwarteter Fehler beim Hochladen."
+    }
+  },
+  "zuruecknehmen": {
+    "titel": "Freigabe zurücknehmen",
+    "kopie-satz": "Wurde die Datei bereits abgerufen, liegt sie dem Empfänger vor. Die Freigabe lässt sich dann nicht mehr zurücknehmen. Möglich ist dann nur noch ein Widerruf gegenüber dem Empfänger.",
+    "zuruecknehmen-knopf": "Freigabe zurücknehmen",
+    "ergebnis": {
+      "zurueckgenommen": [
+        "Freigabe zurückgenommen. Die Datei ist gelöscht. Der Link funktioniert nicht mehr.",
+        "In {name} im Fenster „Freigabe zurücknehmen“ „Zurückgenommen“ wählen. Das Fenster öffnet sich wieder über „Herausgegeben“, „Ansehen“, „Freigabe zurücknehmen“."
+      ],
+      "schon_zurueckgenommen": [
+        "Freigabe bereits zurückgenommen.",
+        ""
+      ],
+      "schon_abgeholt": [
+        "Die Datei wurde bereits abgerufen und liegt dem Empfänger vor. Die Freigabe lässt sich nicht mehr zurücknehmen. Möglich ist nur noch ein Widerruf gegenüber dem Empfänger.",
+        "In {name} im Fenster „Freigabe zurücknehmen“ „Bereits abgerufen“ wählen; {name} bietet dann den Widerruf an den Empfänger an. Das Fenster öffnet sich wieder über „Herausgegeben“, „Ansehen“, „Freigabe zurücknehmen“."
+      ],
+      "nicht_da": [
+        "Diese Freigabe wurde nicht gefunden. Sie ist abgelaufen, oder der Code ist falsch.",
+        "Nach Ablauf ist die Datei nicht mehr abrufbar. Sonst den Link erneut über {name} öffnen: „Herausgegeben“, „Ansehen“, „Freigabe zurücknehmen“."
+      ]
+    },
+    "fehler": {
+      "code": "Kein gültiger Code zum Zurücknehmen. Seite aus {name} öffnen.",
+      "rate": "Zu viele Versuche von dieser Verbindung. Bitte später erneut versuchen.",
+      "verbindung": "Verbindung fehlgeschlagen. Bitte erneut versuchen.",
+      "unerwartet": "Unerwarteter Fehler."
+    }
+  }
+}

@@ -101,7 +101,7 @@ Lizenz und Verfügbarkeit sind zwei Fragen. Unter EUPL-1.2 steht das Programm, a
 - Der Nachweis-Aussteller (VC-Issuer): im öffentlichen Repository
 - Das Schlüssel-Teilen: im öffentlichen Repository
 - Der Konfektionierer: im öffentlichen Repository
-- Die Signier- und Zertifikatswerkzeuge: teilweise im öffentlichen Repository (18 von 22 zurückgehalten)
+- Die Signier- und Zertifikatswerkzeuge: teilweise im öffentlichen Repository (20 von 24 zurückgehalten)
 - Die Modul- und Vorlagen-Erzeuger: im öffentlichen Repository
 <!-- VERFUEGBARKEIT:END de -->
 
@@ -225,7 +225,7 @@ Licence and availability are two questions. The program, everything in the open 
 - The credential issuer (VC issuer): in the public repository
 - Key sharing: in the public repository
 - The product assembler: in the public repository
-- The signing and certificate tools: partly in the public repository (18 of 22 held back)
+- The signing and certificate tools: partly in the public repository (20 of 24 held back)
 - The module and template builders: in the public repository
 <!-- VERFUEGBARKEIT:END en -->
 

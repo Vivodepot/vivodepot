@@ -15,6 +15,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 const R = require('../tools/opencode-release-vorbereiten.js');
+// Erfundenes Pro-Modul (tests/fixtures/pro-merkmale): die Pflichtprüfung der Anhänge auf Pro-Texte läuft in jedem Zuschnitt.
+const PRO_FIXTURE = require('../tools/lib/pro-merkmale.js').sprachmodule(path.join(__dirname, 'fixtures', 'pro-merkmale'));
 
 const REPO = path.join(__dirname, '..');
 const WORTLAUT = {
@@ -66,7 +68,7 @@ test('[Fremdquellen·Wortlaut] Kern, beide README und Release-Beschreibung trage
     assert.ok(readme.includes('## LOINC\n\n' + WORTLAUT.loinc + '\n'), datei + ': LOINC');
     assert.ok(readme.includes('## SNOMED CT\n\n' + WORTLAUT.snomedAllergen + '\n'), datei + ': SNOMED CT');
   }
-  const r = R.releaseVorbereiten({ quelle: R.FIXTURE, fassung: 'v1.0.1' });
+  const r = R.releaseVorbereiten({ proModule: PRO_FIXTURE, quelle: R.FIXTURE, fassung: 'v1.0.1' });
   assert.deepEqual(r.fehler, []);
   assert.ok(r.release.description.includes('### LOINC\n\n' + WORTLAUT.loinc), 'Release: LOINC');
   assert.ok(r.release.description.includes('### SNOMED CT\n\n' + WORTLAUT.snomedAllergen), 'Release: SNOMED CT');
