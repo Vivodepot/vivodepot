@@ -196,3 +196,13 @@ konformitaet:
       - tests/messwerte-register.test.js "[Messwerte·Migration]"
       - tests/messwerte-register.test.js "[Messwerte·Versionstor]"
 ```
+
+## Nachtrag 22.12.2026: Auch die eingebauten Formate kommen über Regionen ab Werk
+
+Zu Nr. 10: Neben den Modulen, die ein Rezept einschaltet, trägt jedes Rezept die Formate, die bisher im Kern standen, als Module
+`formatEintrag` und `formatZuordnung` (U2-ADR-146, Nachtrag 22.12.2026). Sie stehen in eigenen Regionen, die in der Kern-Quelle leer sind.
+
+## Nachtrag 24.12.2026: Die Strom-Leser als Formatdateien
+
+`xml-strom@1` und `csv-strom@1` stehen seither in `formats/xml-stream.js` und `formats/csv.js` (U2-ADR-146, Nachtrag 24.12.2026). Grenzen, ZIP und die
+Zuordnung der Messwerte bleiben im Kern.

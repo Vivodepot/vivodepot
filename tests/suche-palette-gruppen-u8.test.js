@@ -79,7 +79,7 @@ test('[U8·Icon·Pfad] Initiale der Herkunft und Pfad „Bereich › Feld“ (D9
   const bereich = V.bereicheAlle().find((b) => b.id === 'health');
   const feld = bereich.sektionen.flatMap((s) => s.felder || []).find((f) => f.id === 'ongoingTreatmentNext');
   assert.equal(V._suchePfad(eigen), bereich.label + ' › ' + feld.label);
-  V.bmpPlanUebernehmen(V.bmpXmlLesen(PLAN).plan);
+  V.scanApply('medikationsplan', V.scanRead('medikationsplan', PLAN).plan);
   const eingelesen = V._sucheTreffer('Beispielol').find((e) => e.quelle === 'angabe');
   assert.equal(eingelesen.initiale, 'P', 'eingelesen: die Initiale des Ausstellers (Praxis Beispielweg)');
   const { liste } = tippe(V, 'Beispielhausen');

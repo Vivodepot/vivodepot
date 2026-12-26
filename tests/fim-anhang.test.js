@@ -109,7 +109,7 @@ test('[FIM-Anhang·Rot-Beweis] als Nachweis der Vollmacht zählt nur die Urschri
   const { ids, kanal } = await depot();
   const r = bauen(kanal, { bescheid: ids.bescheid, 'vollmacht-nachweis': ids.bescheid });
   assert.equal(r.xml, null);
-  assert.deepEqual(r.gruende, [{ rolle: 'vollmacht-nachweis', grund: 'anhang-keine-vollmacht' }]);
+  assert.deepEqual(r.gruende, [{ rolle: 'vollmacht-nachweis', grund: 'anhang-keine-urschrift' }]);
   const { ids: ids2, kanal: k2 } = await depot({ scanEntwurf: true });
   assert.deepEqual(bauen(k2, { bescheid: ids2.bescheid, 'vollmacht-nachweis': ids2.scan }).gruende,
     [{ rolle: 'vollmacht-nachweis', grund: 'anhang-ist-entwurf' }], 'ein Entwurf der Vollmacht ist keine Urschrift');

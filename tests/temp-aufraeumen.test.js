@@ -45,6 +45,22 @@ test('[Temp·Preload·Rot-Beweis] ohne Preload bleibt jedes mkdtemp liegen, mit 
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+/* Ohne Maglev kann ein Testprozess beim Ende nicht auf dessen Arbeitsfaden warten (Kopf des Preloads). Das Kind lässt eine Funktion heiß
+   werden und fragt V8 nach jedem Durchgang, ob Maglev sie übersetzt hat. */
+test('[Testende·Maglev·Rot-Beweis] mit dem Preload übersetzt Maglev nichts, ohne ihn schon', () => {
+  const code = 'function f(x){let s=0;for(let i=0;i<200;i++)s+=i*x;return s}'
+    + 'let m=false;const ende=Date.now()+(process.argv[1]==="kurz"?10000:1500);while(!m&&Date.now()<ende){for(let i=0;i<50;i++)f(i);m=%ActiveTierIsMaglev(f)}console.log(m?"maglev":"ohne")';
+  const env = { ...process.env };
+  delete env.NODE_OPTIONS;
+  const lauf = (vor, dauer) => {
+    const r = spawnSync(process.execPath, ['--allow-natives-syntax', ...vor, '-e', code, dauer], { env, encoding: 'utf8', timeout: 60000 });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  assert.equal(lauf([], 'kurz'), 'maglev', 'Gegenprobe: ohne Preload übersetzt Maglev die Funktion');
+  assert.equal(lauf(['--require', PRELOAD], 'lang'), 'ohne');
+});
+
 test('[TEMP-LECK-TESTS·Preload·Signal] auch ein per SIGTERM oder SIGINT beendeter Testprozess lässt nichts liegen', async () => {
   const tmp = eigenes();
   try {

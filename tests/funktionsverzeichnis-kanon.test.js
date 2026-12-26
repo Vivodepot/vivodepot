@@ -15,7 +15,7 @@ test('[Funktionsverzeichnis·Kanon] renderContentInner liefert die Verteilungen 
   const s = W.messeStelle(KANON, 'renderContentInner');
   assert.ok(s.eintraege.length > 0, 'keine Einträge');
   const namen = s.eintraege.map((e) => e.kennung);
-  assert.ok(namen.includes('renderNotfall'), 'renderNotfall fehlt');
+  assert.ok(namen.includes('renderQuickView'), 'renderQuickView fehlt');
   assert.ok(namen.includes('renderEintragenUebersicht'), 'renderEintragenUebersicht fehlt');
 });
 

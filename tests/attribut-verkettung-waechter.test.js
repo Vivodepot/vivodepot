@@ -59,6 +59,18 @@ test('[Attribut-Ratsche·Rot-Beweis] --check wird rot, wenn in einer Kopie des K
   assert.match(fehler, /aria-label\|STRINGS\.tocTitel/);
 });
 
+test('[Attribut-Ratsche·Quelldatei·Rot-Beweis] eine rohe Verkettung in einer Quelldatei ist neu, mit Datei und Funktion; `escaped` gilt nur mit seiner Definition', () => {
+  const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const soll = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'attribut-verkettung-grundlinie.json'), 'utf8')).stellen;
+  const neu = (texte) => A.vergleichen(A.zaehlen(A.alleStellen(kern, texte)), soll).neu;
+  assert.deepEqual(neu(sourceTexts()), []);
+  assert.deepEqual(neu(textsWithPlanted('formats/fhir-ips.js', "function added(v) { return '<p title=\"' + v.name + '\">'; }")), ['formats/fhir-ips.js · added · title|v.name (0 → 1)']);
+  const texte = sourceTexts();
+  texte['formats/fhir-ips.js'] = texte['formats/fhir-ips.js'].replace(".replace(/\"/g, '&quot;')", '');
+  assert.deepEqual(neu(texte), ['formats/fhir-ips.js · speaker · lang|escaped(language) (0 → 1)', 'formats/fhir-ips.js · speaker · xml:lang|escaped(language) (0 → 1)']);
+});
+
 test('[Attribut] escapeAttr maskiert beide Anführungszeichen und verträgt Nicht-Zeichenketten', () => {
   const { V } = require('./load-kern.js').ladeKern();
   assert.equal(V.escapeAttr('Inhalt" onmouseover="x'), 'Inhalt&quot; onmouseover=&quot;x');

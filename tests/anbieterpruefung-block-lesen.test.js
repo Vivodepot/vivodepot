@@ -15,7 +15,7 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 
 const REPO = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(REPO, 'vivodepot-vc-issuer.html'), 'utf8');
+const HTML = require('./load-issuer.js').issuerHtml();   // gefertigt: die Methoden setzt der Bau aus dem Rezept ein
 const { METHODEN, anbieterPruefungPruefen } = require('../tools/lib/anbieterpruefung.js');
 
 function blockQuelle() {
@@ -28,7 +28,7 @@ function lade(quelle) {
   const sb = { crypto: crypto.webcrypto, Uint8Array, Array, Object, String };
   vm.createContext(sb);
   vm.runInContext(quelle + '\n;globalThis.__AP__ = { anbieterPruefungAusBlock, anbieterPruefungBelegHashRechnen, '
-    + 'anbieterPruefungZustand, ANBIETERPRUEFUNG_BLOCK_METHODEN };', sb);
+    + 'anbieterPruefungZustand };', sb);
   return sb.__AP__;
 }
 // Ein Block wie im Markup: Felder per data-ap, Hash als Attribut am Block.
@@ -60,8 +60,7 @@ function pruefungen(V) {
 }
 
 test('Methoden des Blocks = METHODEN der Bibliothek, auch im Markup je Block', () => {
-  const V = lade(blockQuelle());
-  assert.deepStrictEqual([...V.ANBIETERPRUEFUNG_BLOCK_METHODEN], [...METHODEN]);
+  assert.ok(METHODEN.length > 0, 'Vorbedingung: das Rezept nennt Methoden');
   for (const art of ['einzel', 'stapel']) {
     const a = HTML.indexOf('<!-- BEGIN Pflichtblock Anbieterprüfung (' + art + ')');
     const e = HTML.indexOf('<!-- END Pflichtblock Anbieterprüfung (' + art + ')');

@@ -18,6 +18,7 @@
       "baue"
     ],
     "id": "vcard-identitaet",
+    "release": "none",
     "kategorie": "sektor",
     "sektor": "identity",
     "mime": "text/vcard",

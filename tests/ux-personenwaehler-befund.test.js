@@ -162,16 +162,16 @@ test('[Personenwähler] vor dem Druck der Notfallkarte: „Für Sabine ist keine
   const sabine = k.V.personHinzufuegen({ name: 'Sabine' });
   k.V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', [{ text: 'Penicillin', code: '' }]);
   k.V.sektorFeldSetzen('health', 'emergencyContacts', [{ ref: sabine, override: '' }]);
-  assert.deepEqual(k.V.notfallkarteOhneTelefon(), [{ id: sabine, name: 'Sabine' }]);
+  assert.deepEqual(k.V.cardPeopleWithoutPhone(), [{ id: sabine, name: 'Sabine' }]);
   const modals = modalsFangen(k.V);
-  k.V.flowNotfallkartePdf();
+  k.V.flowCardPdf();
   assert.equal(modals.length, 1, 'die Anwendung fragt vor dem Druck');
   assert.equal(modals[0].titel, k.V.STRINGS.notfallkarteTelFehltTitel);
   assert.ok(modals[0].koerperHTML.includes('Für Sabine ist keine Telefonnummer hinterlegt. Auf der Karte steht dann nur der Name.'));
   assert.equal(modals[0].primaerLabel, k.V.STRINGS.notfallkarteTelErgaenzen);
   assert.equal(modals[0].zweitAktion.label, k.V.STRINGS.notfallkarteTrotzdemDrucken);
   modals.length = 0;
-  k.V.flowNotfallkartePdf({ trotzdem: true });
+  k.V.flowCardPdf({ trotzdem: true });
   assert.equal(modals.length, 0, '„Trotzdem drucken“ fragt nicht noch einmal');
 });
 
@@ -179,8 +179,8 @@ test('[Personenwähler] mit Nummer fragt die Karte nicht und zeigt die Nummer ne
   const k = await depot();
   const sabine = k.V.personHinzufuegen({ name: 'Sabine Musterfrau', tel: '0170 333 4444' });
   k.V.sektorFeldSetzen('health', 'emergencyContacts', [{ ref: sabine, override: '' }]);
-  assert.deepEqual(k.V.notfallkarteOhneTelefon(), []);
-  const zeile = k.V.notfallKernModell().find((z) => z.feld === 'emergencyContacts');
+  assert.deepEqual(k.V.cardPeopleWithoutPhone(), []);
+  const zeile = k.V.cardModel().find((z) => z.feld === 'emergencyContacts');
   assert.ok(zeile && zeile.wert.includes('Sabine Musterfrau') && zeile.wert.includes('0170 333 4444'), 'Name und Nummer auf der Karte');
 });
 

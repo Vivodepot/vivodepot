@@ -22,6 +22,12 @@
       "en": "confirmed by {wer} on {datum}"
     }
   },
+  "bereicheAufgeloest": {
+    "assets": { "de": "Vermögen und Einkommen (abgelöst)", "en": "Assets and income (superseded)" }
+  },
+  "amtlicheNamen": {
+    "Agentur für Arbeit": { "en": "German employment agency" }
+  },
   "erfasser": {
     "vivodepot-redaktion": {
       "de": "der Vivodepot-Redaktion",
@@ -354,8 +360,8 @@
       "en": "Propose a new identifier"
     },
     "vorschlag": {
-      "de": "Fehlt eine Angabe, die eine Vorlage braucht, wird sie vorgeschlagen und nicht selbst erfunden. Der Vorschlag geht per E-Mail an register@vivodepot.de; der Eingang wird automatisch bestätigt. Über die Aufnahme entscheidet die Vivodepot GmbH binnen höchstens fünf Arbeitstagen. Wird die Kennung freigegeben, gilt sie ab diesem Zeitpunkt, ohne auf eine neue Fassung dieses Registers zu warten.",
-      "en": "If a template needs a field this register does not carry yet, it gets proposed, not invented on the spot. Send the proposal by e-mail to register@vivodepot.de; receipt is confirmed automatically. Vivodepot GmbH decides within five business days at the latest. Once approved, the identifier applies immediately, without waiting for the next edition of this register."
+      "de": "Fehlt eine Angabe, die eine Vorlage braucht, wird sie vorgeschlagen und nicht selbst gesetzt. Der Vorschlag geht per E-Mail an register@vivodepot.de; der Eingang wird automatisch bestätigt. Über die Aufnahme entscheidet die Vivodepot GmbH binnen höchstens fünf Arbeitstagen. Wird die Kennung freigegeben, gilt sie ab diesem Zeitpunkt, ohne auf eine neue Fassung dieses Registers zu warten.",
+      "en": "If a template needs a field this register does not carry yet, it is proposed here rather than defined independently. Send the proposal by e-mail to register@vivodepot.de; receipt is confirmed automatically. Vivodepot GmbH decides within five business days at the latest. Once approved, the identifier applies immediately, without waiting for the next edition of this register."
     },
     "vorschlagStudio": {
       "de": "Zusammengestellt und geprüft wird der Vorschlag im",
@@ -365,6 +371,25 @@
       "de": "Die Zuordnungen zu den {namen} stehen als Tabelle im Format SSSOM 1.0.0. Jede Zeile nennt Stufe, Datum und die Fassung des Zielstandards, dazu eine Begründung des Grades, wo sie aus den Definitionen beider Seiten belegt ist, und bei der Stufe „zu prüfen“, worin die Definitionen vom Grad abweichen. Von der Gegenseite stehen die Adresse und im Kommentar eine eigene Umschreibung ihrer Definition; Beschriftungen und Definitionstexte werden nicht übernommen.",
       "en": "The mappings to the {namen} are published as an SSSOM 1.0.0 table. Each row states its stage, date and the version of the target standard, and a justification of the degree where the definitions on both sides support one, or, at the stage “to be checked”, where the definitions depart from the degree. Of the other side, the address is given and, in the comment, a paraphrase of its definition; labels and definition texts are not copied."
     },
+    "pruefungTitel": { "de": "Wie eine Zuordnung geprüft wird", "en": "How a mapping is reviewed" },
+    "pruefungAblauf": {
+      "de": "Vor der Veröffentlichung prüft ein Programm, ob das Feld vorhanden ist, die Pflichtangaben einschließlich der Fassung des Standards vollständig sind und keine Zuordnung doppelt ist oder einer anderen widerspricht. Eine neue Zuordnung bereitet Vivodepot für die fachliche Prüfung vor und vergleicht dazu die Definitionen beider Seiten: Bedeutung, Einheit, Codeliste, Format und Grad der Entsprechung.",
+      "en": "Before publication, a program checks that the field exists, the required details, including the version of the standard, are complete, and no mapping is a duplicate or contradicts another. To prepare a new mapping for expert review, Vivodepot compares the definitions on both sides: meaning, unit, code list, format and degree of correspondence."
+    },
+    "pruefungBestaetigung": {
+      "de": "Fachlich bestätigt wird eine Zuordnung von einer Person, die den Standard kennt. Ihr Name und ihre ORCID stehen nur auf ausdrücklichen Wunsch im Register. Die Freigabe erteilt die Vivodepot GmbH.",
+      "en": "Expert confirmation of a mapping is given by a person who knows the standard. Their name and ORCID appear in the register only at their explicit request. Vivodepot GmbH gives the approval."
+    },
+    "pruefungBestaetigt": { "de": "fachlich bestätigt und freigegeben.", "en": "confirmed by an expert and approved." },
+    "pruefungErfasst": { "de": "in das Register aufgenommen, noch nicht fachlich bestätigt.", "en": "included in the register, not yet confirmed by an expert." },
+    "pruefungZuPruefen": { "de": "erfasst, die fachliche Prüfung steht aus. Eine neue Zuordnung ohne fachliche Bestätigung behält diesen Stand.", "en": "recorded, expert review pending. A new mapping without expert confirmation keeps this status." },
+    "pruefungStrittig": { "de": "Fachleute sind sich nicht einig. Die Begründung steht in der Tabelle der Zuordnungen (SSSOM).", "en": "experts disagree. The reasons are given in the table of mappings (SSSOM)." },
+    "vorschlagLink": { "de": "Vorschlagen oder diskutieren", "en": "Suggest or discuss" },
+    "beitragen": {
+      "de": "Zuordnungen vorschlagen oder berichtigen: mit einem GitHub-Konto über das {formular} oder per E-Mail an register@vivodepot.de.",
+      "en": "Suggest or correct a mapping: with a GitHub account through the {formular}, or by e-mail to register@vivodepot.de."
+    },
+    "beitragenFormular": { "de": "Formular „Map this field“ (englisch)", "en": "form “Map this field”" },
     "spracheWahl": {
       "de": "Sprache",
       "en": "Language"

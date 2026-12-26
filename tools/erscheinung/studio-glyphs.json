@@ -1,0 +1,17 @@
+{
+  "_beschreibung": "Characters used as symbols, section `glyphs` of the studio's appearance module. mirrored: the name that takes over in right-to-left documents.",
+  "check": "✓",
+  "open": "○",
+  "close": "×",
+  "remove": "✕",
+  "edit": "✎",
+  "up": "↑",
+  "down": "↓",
+  "external": "↗",
+  "to": "→",
+  "back": "←",
+  "mirrored": {
+    "back": "to",
+    "to": "back"
+  }
+}

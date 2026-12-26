@@ -42,7 +42,7 @@
       "zustand": "neu platziert"
     },
     {
-      "kennung": "data-iz-shl-empfangen",
+      "kennung": "data-iz-link-pickup",
       "art": "flow",
       "beschriftung": "Freigabe-Link einer Stelle öffnen",
       "fundort_alt": "Kanon e8beeab2e: Dialog „Wohin einlesen?“",
@@ -51,11 +51,11 @@
         "weg": {
           "375": [
             "#bt-einlesen",
-            "#content #einlesen-shl"
+            "#content #einlesen-freigabe-link"
           ],
           "1280": [
             "#tb-aktionen [data-einlesen-zentral]",
-            "#content #einlesen-shl"
+            "#content #einlesen-freigabe-link"
           ]
         },
         "erwartung": "#modal-inhalt"

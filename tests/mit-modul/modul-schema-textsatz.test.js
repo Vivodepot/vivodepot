@@ -12,6 +12,7 @@ gleichlaufProben({
   typ: 'textsatz',
   positiv: [
     ['mit bekannter Kennung', basis],
+    ...["M/d/yyyy, h:mm a", "dd.MM.yyyy 'um' HH.mm", 'HH:mm, d.M.y', 'a h:mm · yyyy/MM/dd'].map((f) => ['mit Uhrzeit im Datumsmuster ' + f, mit({ regeln: { datumsformat: f } })]),
     ['mit vollem Regeln-Kopf', mit({ regeln: { schreibrichtung: 'rtl', datumsformat: 'JJJJ-MM-TT', dezimaltrenner: '.',
       tausendertrenner: ',', waehrung: 'CHF', sprachkennung: 'it-CH' } })],
     ['mit Rechtsraum und Einlass-Marken', mit({ rechtsraum: 'CH', appVersion: 'v1', ungeprueft: true,

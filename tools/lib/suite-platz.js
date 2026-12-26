@@ -519,6 +519,35 @@ function fremderPush({ dir, n, pid }) {
     || wartende({ dir }).some((t) => t.pause && t.name === EXKLUSIV && t.pid !== pid);
 }
 
+/* LANDING WHILE THE AIR COMPUTES (25.12.2026). A landing preparation gives its slot back during its Air step; whoever asked the slots then
+   saw no landing. It now leaves a file per process in the folder below until it holds a slot again or ends. The file blocks no slot and
+   stands in no queue. An unreadable file of a living process counts as a landing; files of dead processes are removed. */
+const LANDUNG_AIR_ORDNER = 'landung-am-air';
+function landungAmAirSetzen({ pid = process.pid, dir = verzeichnis(), cwd = process.cwd(), zweck = null } = {}) {
+  const ordner = path.join(dir, LANDUNG_AIR_ORDNER);
+  fs.mkdirSync(ordner, { recursive: true });
+  const datei = path.join(ordner, pid + '.json');
+  try { fs.unlinkSync(datei); } catch (_) { /* no earlier file of this pid */ }
+  atomarAnlegen(datei, JSON.stringify({ pid, name: KOPF_NAME, cwd, host: os.hostname(), seit: new Date().toISOString(), ...(zweck ? { zweck } : {}) }));
+}
+function landungAmAirEnden({ pid = process.pid, dir = verzeichnis() } = {}) {
+  try { fs.unlinkSync(path.join(dir, LANDUNG_AIR_ORDNER, pid + '.json')); return true; } catch (_) { return false; }
+}
+function landungenAmAir({ dir = verzeichnis() } = {}) {
+  const ordner = path.join(dir, LANDUNG_AIR_ORDNER);
+  let dateien;
+  try { dateien = fs.readdirSync(ordner); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+  const aus = [];
+  for (const d of dateien) {
+    const m = /^(\d+)\.json$/.exec(d);
+    if (!m) continue;
+    const pid = Number(m[1]);
+    if (!prozessLebt(pid)) { try { fs.unlinkSync(path.join(ordner, d)); } catch (_) { /* a neighbour removed it */ } continue; }
+    aus.push({ ...(lesen(path.join(ordner, d)) || {}), name: KOPF_NAME, pid });
+  }
+  return aus;
+}
+
 function ticketAbgeben(pfad) { if (pfad) { try { fs.unlinkSync(pfad); } catch (_) { /* schon weg */ } } }
 
 /** Die lebenden Halter aller Plätze (für Meldungen und --anzeigen). */
@@ -733,14 +762,14 @@ function platzHolen(opts = {}) {
   return haengend.length ? { ...r, geraeumt: [...haengend, ...(r.geraeumt || [])] } : r;
 }
 function platzVergeben(opts) {
-  const { name, pid, dir, n, cwd = process.cwd(), ticket = null } = opts;
+  const { name, pid, dir, n, cwd = process.cwd(), ticket = null, zweck = null } = opts;
   // Ein Air-Platz derselben Sitzung sperrt hier nichts mehr (AIR-PLATZ ALS DRITTER PLATZ, 16.10.2026).
   const reihe = reiheLesen({ dir });
   if (reihe && reihe.gueltig) {
     const jetztHalter = halter({ dir, n });
     if (imBaum(reihe.baum, cwd)) {
       if (name === EXKLUSIV && fremderPush({ dir, n, pid })) return { geholt: false, halter: jetztHalter, wartende: wartende({ dir }), exklusiv: true, reihe };
-      const r = platzNehmen({ name, pid, dir, n, cwd, schlange: [], reihe });   // vor allen Tickets
+      const r = platzNehmen({ name, pid, dir, n, cwd, schlange: [], reihe, zweck });   // vor allen Tickets
       if (r.geholt) reiheGegriffenMerken({ dir, reihe });
       return r;
     }
@@ -770,7 +799,7 @@ function platzVergeben(opts) {
     const vorn = eigenerRang === 0 || (eigenerRang < 0 && schlange.length === 0);
     const darf = name !== EXKLUSIV && platzDa && kannNehmen(name) && vorn;
     if (!darf) return { geholt: false, halter: jetztHalter, wartende: wartende({ dir }), reihe };
-    return platzNehmen({ name, pid, dir, n, cwd, schlange: [], reihe });
+    return platzNehmen({ name, pid, dir, n, cwd, schlange: [], reihe, zweck });
   }
   const reiheHinweis = reihe && !reihe.gueltig ? reihe.grund : null;
   const pushHaelt = fremderPush({ dir, n, pid });
@@ -786,17 +815,17 @@ function platzVergeben(opts) {
   if (rang > 0 && n - halter({ dir, n }).length <= rang) {
     return { geholt: false, halter: halter({ dir, n }), wartende: schlange, ...(reiheHinweis ? { reiheHinweis } : {}) };
   }
-  return platzNehmen({ name, pid, dir, n, cwd, schlange, reiheHinweis });
+  return platzNehmen({ name, pid, dir, n, cwd, schlange, reiheHinweis, zweck });
 }
 
 /** Der atomare Teil: den ersten freien Platz atomar anlegen (atomarAnlegen), tote Halter einmal räumen. */
-function platzNehmen({ name, pid, dir, n, cwd, schlange, reihe = null, reiheHinweis = null, zweig = null }) {
+function platzNehmen({ name, pid, dir, n, cwd, schlange, reihe = null, reiheHinweis = null, zweig = null, zweck = null }) {
   const zusatz = { ...(reihe ? { reihe } : {}), ...(reiheHinweis ? { reiheHinweis } : {}) };
   const geraeumt = [];
   for (let k = 1; k <= n; k++) {
     const pfad = platzPfad(dir, k);
     for (let versuch = 0; versuch < 2; versuch++) {
-      const eintrag = { pid, name, cwd, host: os.hostname(), gestartetAm: new Date().toISOString(), ...(zweig ? { zweig } : {}) };
+      const eintrag = { pid, name, cwd, host: os.hostname(), gestartetAm: new Date().toISOString(), ...(zweig ? { zweig } : {}), ...(zweck ? { zweck } : {}) };
       if (!atomarAnlegen(pfad, JSON.stringify(eintrag))) {
         const inhalt = lesen(pfad);
         if (inhalt && prozessLebt(inhalt.pid)) break;          // lebend belegt: nächster Platz
@@ -1442,6 +1471,7 @@ module.exports = {
   haengendRaeumen, ueberzeitProtokollieren, ueberzeitZeilen, psMitZeit, cpuKarte, HAENGEND_PROTOKOLL, HAENGT_S_VORGABE, HAENGT_CPU_S_VORGABE, haengtS, haengtCpuS,
   echteLast, speicherMessen, speicherGrund, SPEICHER_FREI_MIN, SWAP_ZUWACHS_MAX_MB, kleinStartFrei, kleinWarteGrund, lastGrenzeVoll, lastGrenzeKlein, ZUSCHLAG_VOLL, ZUSCHLAG_KLEIN, ZUSCHLAG_FRIST_MS,
   platzSchrittSetzen, KOPF_NAME, KOPF_SCHRITT_BROWSER, KOPF_LAST_SCHRANKE,
-  istTestlauf, testlaeufeBewerten, testlaeufe,
+  istTestlauf, testlaeufeBewerten, testlaeufe, psMitBefehl,
+  landungAmAirSetzen, landungAmAirEnden, landungenAmAir,
   AUSLAGERBAR_NAMEN, PLAETZE_DATEI, plaetzeZentral, plaetzeSetzen, auslagerbar, wirklichAuslagerbar, pushtSelbst, airLeerlaufWarnung, airPlatteAusProtokoll, airPlatteSchreiben, airPlatteLesen, airPlatteZeile, AIR_PLATTE_DATEI,
 };

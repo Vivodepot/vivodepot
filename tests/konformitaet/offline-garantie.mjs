@@ -90,6 +90,11 @@ const HTML_GEBACKEN_PFAD = join(HTML_GEBACKEN_ORDNER, 'vivodepot.html');
 process.on('exit', () => { try { fs.rmSync(HTML_GEBACKEN_ORDNER, { recursive: true, force: true }); } catch (_) { /* weg */ } });
 fs.writeFileSync(HTML_GEBACKEN_PFAD, HTML_INHALT, 'utf8');
 const FILE_URL = pathToFileURL(HTML_GEBACKEN_PFAD).href;
+/* Der Text für die statischen Prüfungen: der Kern mit eingesetzten Quelldateien (crypto, formats, checks, transfers, migrations). In der Datei
+   im Repo sind deren Plätze leer (U2-ADR-146); wer sie roh liest, sieht diesen Code nicht. */
+const { kernMitBibliotheken } = require_('../../tools/lib/bibliotheken-einsetzen.js');
+const { kernelWithPlanted } = require_('../helfer/source-functions.js');
+const KERN_TEXT = kernMitBibliotheken(fs.readFileSync(HTML_PFAD, 'utf8'));
 
 /* ── Negativprobe zur Diskriminante `istExtern` (B-1, 26.07.) ────────────────────────────
    `istExtern` entscheidet, ob ein Request als extern zählt — sie ist die Diskriminante beider
@@ -216,7 +221,7 @@ import { ohneKommentareUndStrings } from '../../tools/g11-js-code-ohne-kommentar
 import { funktionsKoerper } from '../../tools/funktion-koerper.js';
 
 describe('G11 — Probe 1: die CSP-Direktive `connect-src` bleibt auf \'none\' gesperrt', () => {
-  const htmlRoh = fs.readFileSync(HTML_PFAD, 'utf8');
+  const htmlRoh = KERN_TEXT;
   const cspMetas = [...htmlRoh.matchAll(/<meta\s+http-equiv=["']Content-Security-Policy["'][^>]*>/gi)];
 
   test('[G11-CSP] genau EIN CSP-Meta-Tag — eine zweite Policy könnte die erste im Effekt aufweiten', () => {
@@ -234,7 +239,7 @@ describe('G11 — Probe 1: die CSP-Direktive `connect-src` bleibt auf \'none\' g
 });
 
 describe('G11 — Probe 2: kein Netz-Code im eigenen Kern (unabhängig von der CSP)', () => {
-  const htmlRoh = fs.readFileSync(HTML_PFAD, 'utf8');
+  const htmlRoh = KERN_TEXT;
   const { script1, script2 } = LK.extrahiereScripts(htmlRoh);
   const eigenerCodeRoh = script1 + '\n' + script2;
   const eigenerCode = ohneKommentareUndStrings(eigenerCodeRoh);
@@ -281,7 +286,7 @@ describe('G11 — Probe 2: kein Netz-Code im eigenen Kern (unabhängig von der C
    dort noch fehlte: kein Installationszwang, kein Store-Aufruf.
    ════════════════════════════════════════════════════════════════════════ */
 describe('Offline-Garantie V1 — U2-ADR-097 §10: kein App-Store-Zwang', () => {
-  const htmlRoh = fs.readFileSync(HTML_PFAD, 'utf8');
+  const htmlRoh = KERN_TEXT;
   const { script1, script2 } = LK.extrahiereScripts(htmlRoh);
   const eigenerCodeRoh = script1 + '\n' + script2;
   const eigenerCode = ohneKommentareUndStrings(eigenerCodeRoh);
@@ -392,7 +397,7 @@ describe('Offline-Garantie V1 — U2-ADR-097 §10: kein App-Store-Zwang', () => 
    je künftigem Partner-Font, das Muster selbst trägt beliebig viele Instanzen (U2-ADR-400).
    ════════════════════════════════════════════════════════════════════════ */
 describe('Offline-Garantie V1 — jsPDF-Netzpfad statisch unerreichbar (B)', () => {
-  const html = fs.readFileSync(HTML_PFAD, 'utf8');
+  const html = KERN_TEXT;
   const { script1, script2 } = LK.extrahiereScripts(html);
   const eigenerCode = script1 + '\n' + script2;
 
@@ -401,24 +406,68 @@ describe('Offline-Garantie V1 — jsPDF-Netzpfad statisch unerreichbar (B)', () 
     assert.deepEqual(pdfSchriftTuerenPruefen(html, LK.extrahiereScripts), []);
   });
 
+  /* Der Weg jedes Bildes bis zu addImage, als Liste der Abweichungen. Vier Aufrufe: zwei für das Logo der Marke (Kopf und Fuß), zwei für
+     den QR (Karte und Widerruf). Seit die Blätter aus Modulen kommen (23.12.2026), heißt das QR-Bild an der Zeichenstelle `image` und kommt
+     aus dem Modell des Blatts. Darum wird jedes Glied einzeln geprüft: Zeichenstelle, Modell, Aufruf, Zuweisung, Erzeuger. Ein Modul nennt
+     nur Namen von Flächen, nie ein Bild. */
+  const bildwegAbweichungen = (code) => {
+    const funde = [], ganz = (muster) => [...code.matchAll(muster)].map((m) => m[0].replace(/\s+/g, ' ').trim());
+    const genau = (was, muster, soll) => { const ist = ganz(muster); if (JSON.stringify(ist) !== JSON.stringify(soll)) funde.push(was + ': ' + (ist.join(' | ') || 'nichts gefunden')); };
+    const argumente = [...code.matchAll(/addImage\(\s*([^,)]+)/g)].map((m) => m[1].trim()).sort();
+    if (JSON.stringify(argumente) !== JSON.stringify(['image', 'image', 'marke.logo.dataUrl', 'marke.logo.dataUrl'])) funde.push('addImage-Argumente: ' + argumente.join(' | '));
+    // Zeichenstellen: `image` ist beide Male der Parameter der Fläche und wird nirgends neu belegt.
+    genau('Fläche der Karte', /\bcorner\(\{[^}]*\}\) \{/g, ['corner({ text, pairs, image }) {']);
+    genau('Fläche des Widerrufs', /\bcode\(sheet, image\) \{/g, ['code(sheet, image) {']);
+    for (const zeichner of ['_sheetNotice', '_sheetSurfaces']) {
+      const a = code.indexOf('function ' + zeichner + '('), koerper = a < 0 ? '' : code.slice(a, code.indexOf('\n}\n', a));
+      if ((koerper.match(/addImage\(/g) || []).length !== 1) funde.push(zeichner + ': nicht genau ein addImage');
+      for (const m of koerper.matchAll(/(?<![\w.$])image\s*=(?![=>])[^;\n]*/g)) funde.push(zeichner + ' belegt image neu: ' + m[0]);
+    }
+    genau('Wer das Blatt des Widerrufs zeichnet', /_sheetNotice\([^)]*\)/g, ['_sheetNotice(doc)', '_sheetNotice(doc)']);   // Aufruf und Definition
+    genau('Aufruf mit dem Blatt des Widerrufs', /drawFlowSheet\([^,]*, 'withdrawal'[^;]*;/g, ["drawFlowSheet(doc, 'withdrawal', withdrawalSheetModel(eintrag, n, qrDataUrl, b), {});"]);
+    // Modelle: das Bild kommt allein aus dem Argument.
+    genau('Bild im Modell der Karte', /\bimage: \(\) =>[^,\n]*/g, ['image: () => qrDataUrl || null']);
+    genau('Bild im Modell des Widerrufs', /\bqr: qrImage[^}\n]*/g, ['qr: qrImage || null']);
+    genau('Modell der Karte', /\bcardSheetModel\([^)]*\)/g, ['cardSheetModel(zeilen, meta, qrDataUrl)', 'cardSheetModel(zeilen, meta, qrDataUrl)']);
+    genau('Modell des Widerrufs', /\bwithdrawalSheetModel\([^)]*\)/g, ['withdrawalSheetModel(eintrag, nutzlast, qrImage, blatt)', 'withdrawalSheetModel(eintrag, n, qrDataUrl, b)']);
+    genau('Zeichnen der Karte', /\bdrawCardSheet\([^;{]*\)(?=[;\s])/g, ['drawCardSheet(doc, zeilen, meta, qrDataUrl)', 'drawCardSheet(doc, zeilen, cardMeta(), qrDataUrl)']);
+    // Erzeuger: null oder die Bildadresse des QR, und die ist createDataURL().
+    const zuweisungen = [...code.matchAll(/\bqrDataUrl\s*=\s*([^;\n]+)/g)].map((m) => m[1].trim());
+    if (!zuweisungen.length) funde.push('keine qrDataUrl-Zuweisung gefunden — die Analyse ist veraltet');
+    for (const z of zuweisungen) if (z !== 'null' && z !== 'qrImageAddress(qr)') funde.push('qrDataUrl kommt nicht vom QR-Erzeuger: ' + z);
+    genau('Bildadresse des QR', /function qrImageAddress\([^\n]*/g, ['function qrImageAddress(qr) { const cell = qrCell(); return qr.createDataURL(cell, qrRandPx(cell)); }']);
+    // Logo der Marke (v896): gesetzt nur, wenn pdfLogoMasse() es als data:image/(png|jpeg);base64 gelesen hat.
+    if (!/logo: \(masse && !masse\.cmyk\) \? \{ dataUrl: logoRoh, masse \} : null/.test(code)) funde.push('das Logo wird nicht nur nach pdfLogoMasse gesetzt');
+    if (!/\/\^data:image\\\/\(png\|jpeg\);base64,/.test(code)) funde.push('pdfLogoMasse lässt mehr als data:image/(png|jpeg);base64 durch');
+    return funde;
+  };
+
   test('[B-stat] JEDER addImage-Aufruf übergibt eine data:-URL, keinen abrufbaren Verweis', () => {
-    // U2-ADR-120 Zug 7 (Widerruf-PDF): ZWEITER addImage-Aufruf, gleiches Muster wie die
-    // Notfallkarte — dieselbe Variable qrDataUrl, gespeist ausschließlich aus createDataURL()/null
-    // (unten geprüft). Die Zahl wächst bewusst mit; die Garantie bleibt: KEIN abrufbarer Verweis.
-    // v896 (Marke im PDF): dazu ZWEI addImage für das Logo der Marke (Kopf und Fuß), Argument marke.logo.dataUrl — gesetzt nur,
-    // wenn pdfLogoMasse() es als data:image/(png|jpeg);base64 gelesen hat (unten geprüft).
-    const stellen = [...eigenerCode.matchAll(/addImage\(\s*([^,)]+)/g)].map(m => m[1].trim());
-    assert.equal(stellen.length, 4,
-      `Erwartet genau VIER addImage im eigenen Code (QR: Notfallkarte + Übergabe-Widerruf; Logo: Kopf + Fuß), gefunden ${stellen.length}: ${stellen.join(' | ')}`);
-    for (const s of stellen) assert.ok(s === 'qrDataUrl' || s === 'marke.logo.dataUrl', `addImage-Argument unerwartet: ${s}`);
-    assert.match(eigenerCode, /logo: \(masse && !masse\.cmyk\) \? \{ dataUrl: logoRoh, masse \} : null/, 'das Logo wird nur nach pdfLogoMasse gesetzt');
-    assert.match(eigenerCode, /\/\^data:image\\\/\(png\|jpeg\);base64,/, 'pdfLogoMasse lässt nur data:image/(png|jpeg);base64 durch');
-    // …und `qrDataUrl` stammt ausschließlich aus dem QR-Erzeuger (data:image/…;base64) oder ist null.
-    const zuweisungen = [...eigenerCode.matchAll(/\bqrDataUrl\s*=\s*([^;\n]+)/g)].map(m => m[1].trim());
-    assert.ok(zuweisungen.length > 0, 'keine qrDataUrl-Zuweisung gefunden — die Analyse ist veraltet');
-    for (const z of zuweisungen) {
-      assert.ok(/^null\b/.test(z) || /createDataURL\(/.test(z),
-        `qrDataUrl wird aus etwas anderem als createDataURL()/null gespeist: ${z}`);
+    assert.deepEqual(bildwegAbweichungen(eigenerCode), []);
+  });
+
+  test('[B-stat·Rot-Beweis] ein Verweis an jeder Stelle des Bildwegs wird gefunden', () => {
+    const adresse = "'https://example.com/bild.png'";
+    for (const [von, zu] of [
+      ["doc.addImage(image, 'PNG', SB", 'doc.addImage(' + adresse + ", 'PNG', SB"],
+      ["if (image) { try { doc.addImage(image,", 'image = ' + adresse + '; if (image) { try { doc.addImage(image,'],
+      ['image: () => qrDataUrl || null', 'image: (part) => part.address || qrDataUrl || null'],
+      ['qr: qrImage || null', 'qr: b.image || qrImage || null'],
+      ['withdrawalSheetModel(eintrag, n, qrDataUrl, b)', 'withdrawalSheetModel(eintrag, n, b.image, b)'],
+      ['drawCardSheet(doc, zeilen, cardMeta(), qrDataUrl)', 'drawCardSheet(doc, zeilen, cardMeta(), ' + adresse + ')'],
+      ['qrDataUrl = qrImageAddress(qr)', 'qrDataUrl = ' + adresse],
+      ['return qr.createDataURL(cell, qrRandPx(cell));', 'return ' + adresse + ';'],
+      ['{ dataUrl: logoRoh, masse } : null', '{ dataUrl: logoRoh, masse } : { dataUrl: logoRoh }'],
+    ]) {
+      assert.ok(eigenerCode.includes(von), 'Vorbedingung, die Stelle gibt es: ' + von);
+      assert.notDeepEqual(bildwegAbweichungen(eigenerCode.replace(von, () => zu)), [], 'nicht gefunden: ' + zu);
+    }
+  });
+
+  test('[B-stat·Rot-Beweis] ein addImage in einer Quelldatei (formats/, crypto/) wird gefunden', () => {
+    for (const datei of ['formats/vcard.js', 'crypto/answer-key.js']) {
+      const s = LK.extrahiereScripts(kernelWithPlanted(datei, 'const planted = (doc, address) => doc.addImage(address);'));
+      assert.deepEqual(bildwegAbweichungen(s.script1 + '\n' + s.script2), ['addImage-Argumente: address | image | image | marke.logo.dataUrl | marke.logo.dataUrl'], datei);
     }
   });
 
@@ -553,7 +602,7 @@ async function vollerAblauf() {
         const id = window.__vdOeffentlich.personHinzufuegen({ name: S.kontaktName, tel: S.kontaktTel });
         window.__vdOeffentlich.sektorFeldSetzen('health', 'emergencyContacts', [{ ref: id }]);
       }, SENTINEL);
-      protokoll.qrGelaufen = await page.evaluate(() => window.__vdOeffentlich.notfallKontakteVcard().length > 0);
+      protokoll.qrGelaufen = await page.evaluate(() => window.__vdOeffentlich.cardContactsQrText().length > 0);
     });
 
     /* ── 5. PDF-Erzeugung + Export im blockierten Lauf (Kern von B) ───────────
@@ -573,7 +622,7 @@ async function vollerAblauf() {
        Auftrag) — Zähler und Kopf-Kommentar unten entsprechend nachgezogen. */
     await schritt('pdf-gesamt',       () => mitDatei(page, () => window.__vdOeffentlich.flowVollDepotPdf({})));
     await schritt('pdf-bereich',      () => mitDatei(page, () => window.__vdOeffentlich.flowBereichPdf('health', {})));
-    await schritt('pdf-notfallkarte', () => mitDatei(page, () => window.__vdOeffentlich.flowNotfallkartePdf()));
+    await schritt('pdf-notfallkarte', () => mitDatei(page, () => window.__vdOeffentlich.flowCardPdf()));
     await schritt('export-fhir-ips',  () => mitDatei(page, () => window.__vdOeffentlich.flowFormatExport('fhir-ips', {})));
     await uebergabeModalWegklicken(page);   // U2-ADR-120 Zug 2 — s. Kommentar an der Funktion
 

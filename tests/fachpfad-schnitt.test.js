@@ -35,8 +35,8 @@ test('Bereich-Einlese-Chooser: keine Fachpfade, aber bereichseigenes Format + js
 
 test('Fachpfade bleiben als Formate bestehen (nur aus dem Chooser gefiltert, nicht gelöscht)', () => {
   const { V } = ladeKern();
-  assert.ok(V.IMPORT_FORMATE.some(f => f.id === 'provider-credential'), 'provider-credential existiert weiter');
-  assert.ok(V.IMPORT_FORMATE.some(f => f.id === 'vivodepot-beta'), 'vivodepot-beta existiert weiter');
+  assert.ok(V.formatListe('import').some(f => f.id === 'provider-credential'), 'provider-credential existiert weiter');
+  assert.ok(V.formatListe('import').some(f => f.id === 'vivodepot-beta'), 'vivodepot-beta existiert weiter');
   // importFormateFuerSektor (UNgefiltert) enthält sie weiter — der Filter sitzt allein im Bürger-Chooser (flowEinlesen).
   assert.ok(V.importFormateFuerSektor('finance').some(f => f.id === 'provider-credential'), 'unfiltriert weiter erreichbar');
 });

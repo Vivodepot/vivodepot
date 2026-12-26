@@ -40,6 +40,7 @@ function consentVerstoesse(c) {
   return v;
 }
 
+const consentOf = (V, e, opt) => JSON.parse(JSON.stringify(V.declarationRecord(e, opt).content));
 async function bereit(opts) {
   const k = ladeMitAusgabe(opts);
   await k.V.depotAnlegen(PW);
@@ -51,7 +52,7 @@ const eintrag = (V, angaben) => { const kn = V.uebergabeErklaerungEintragen(anga
 
 test('[Erklärung·Consent] Widerspruch deny, Freigabe permit, Widerruf inactive mit der Kennung der Freigabe; Rot-Beweis', async () => {
   const { V } = await bereit();
-  const w = V.uebergabeErklaerungConsent(eintrag(V, GUT));
+  const w = consentOf(V, eintrag(V, GUT));
   assert.deepEqual(consentVerstoesse(w), []);
   assert.equal(w.status, 'active');
   assert.equal(w.provision.type, 'deny');
@@ -61,30 +62,47 @@ test('[Erklärung·Consent] Widerspruch deny, Freigabe permit, Widerruf inactive
   assert.equal(w.contained.find((r) => r.resourceType === 'Patient').name, undefined, 'die Person ohne Namen');
 
   const eF = eintrag(V, Object.assign({}, GUT, { art: 'freigabe' }));
-  const f = V.uebergabeErklaerungConsent(eF);
+  const f = consentOf(V, eF);
   assert.deepEqual(consentVerstoesse(f), []);
   assert.equal(f.status, 'active');
   assert.equal(f.provision.type, 'permit');
 
-  const r = V.uebergabeErklaerungConsent(eF, { widerrufAm: '2026-12-13' });
+  const r = consentOf(V, eF, { widerrufAm: '2026-12-13' });
   assert.deepEqual(consentVerstoesse(r), []);
   assert.equal(r.status, 'inactive');
   assert.equal(r.identifier[0].value, 'urn:uuid:' + eF.kennung, 'derselbe Bezeichner wie die Freigabe');
   assert.equal(r.dateTime, '2026-12-13');
 
   const eR = eintrag(V, Object.assign({}, GUT, { art: 'widerruf' }));
-  assert.equal(V.uebergabeErklaerungConsent(eR).status, 'inactive', 'ein nachgetragener Widerruf ist inactive');
+  assert.equal(consentOf(V, eR).status, 'inactive', 'ein nachgetragener Widerruf ist inactive');
 
   // Ohne Normtext: die Grundlage als policyRule.text (ppc-1).
   const eG = eintrag(V, Object.assign({}, GUT, { grundlage: 'Satzung des Registers' }));
-  assert.equal(V.uebergabeErklaerungConsent(eG).policyRule.text, 'Satzung des Registers');
+  assert.equal(consentOf(V, eG).policyRule.text, 'Satzung des Registers');
   const kat = V.uebergabeErklaerungGrundlagen()[0];
   const eK = eintrag(V, Object.assign({}, GUT, { grundlage: kat.kennung }));
-  assert.ok(V.uebergabeErklaerungConsent(eK).policyRule.text.includes(kat.norm), 'aus dem Katalog: die Norm im Text');
+  assert.ok(consentOf(V, eK).policyRule.text.includes(kat.norm), 'aus dem Katalog: die Norm im Text');
 
   // Rot-Beweis: ein Consent ohne Grundlage und ohne Person fällt durch.
   const kaputt = JSON.parse(JSON.stringify(w)); delete kaputt.policyRule; delete kaputt.policy; delete kaputt.patient;
   assert.deepEqual(consentVerstoesse(kaputt), ['ppc-1', 'ppc-3 patient']);
+});
+
+test('[Erklärung·Modul·Rot-Beweis] without the row, its format or its terms nothing goes out', async () => {
+  const { kernelWithSettings } = require('./kernel-with-settings.js');
+  const record = async (change) => {
+    const V = kernelWithSettings(change);
+    await V.depotAnlegen(PW);
+    V.akteurSelbstErklaeren('Testerin');
+    const e = eintrag(V, GUT);
+    return { record: V.declarationRecord(e), out: () => V.uebergabeErklaerungHerausgeben(e) };
+  };
+  assert.equal((await record(() => {})).record.content.resourceType, 'Consent', 'precondition: with the row there is a record');
+  for (const change of [(rows) => { delete rows['third-party-declaration']; }, (rows) => { delete rows['third-party-declaration'].format; }, (rows) => { delete rows['third-party-declaration'].terms; }]) {
+    const shut = await record(change);
+    assert.equal(shut.record, null);
+    assert.equal(await shut.out(), null);
+  }
 });
 
 async function wahlFuer(k, e, widerruf) {

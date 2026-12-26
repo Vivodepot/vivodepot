@@ -33,7 +33,7 @@ const { echteSektorenListe } = require('../../tools/lib/sektoren.js');
 
 const HTML_PFAD = process.env.LESEN_HTML_PATH
   ? resolve(process.env.LESEN_HTML_PATH)
-  : join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'vivodepot-lesen.html');
+  : require('../../tools/lib/lese-fertigen.js').leseGefertigtPfad();   // die ausgelieferte Lese-App: Texte und Stil kommen aus Modulen
 const FILE_URL = pathToFileURL(HTML_PFAD).href;
 // AXE-SICHTEN-STILL-UNGEPRUEFT (22.10.2026): dieselbe Sollliste wie im Kern-Lauf, Schlüssel `lese-app`.
 const SOLL = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'tools', 'axe-sichten.json'), 'utf8'));

@@ -1,0 +1,12 @@
+{
+  "_beschreibung": "Feste Farben, gegen die der Kern rechnet. Quelle des Abschnitts `farbwerte` im Erscheinungsbild-Modul (gebaut von tools/erscheinungsbild-modul.js). textHell und textDunkel: Textfarbe auf einer Marken- oder Sub-Depot-Farbe. erledigt: der Grünton für „erledigt“, wenn eine Marke die Palette umfärbt (= --ampel-gruen). flaeche…: Bezugsflächen für Kontrast. leisteEigen: Leiste des eigenen Depots. code…: Strichcode auf dem Bildschirm.",
+  "textHell": "#ffffff",
+  "textDunkel": "#1c2a1e",
+  "erledigt": "#2d7d6e",
+  "flaecheKarte": "#ffffff",
+  "flaecheSeite": "#fdfbf7",
+  "flaecheInhalt": "#f6f5f1",
+  "leisteEigen": "#e2eada",
+  "codeHell": "#ffffff",
+  "codeDunkel": "#000000"
+}

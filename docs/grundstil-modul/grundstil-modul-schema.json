@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/grundstil-modul-schema.json",
+  "title": "Vivodepot Grundstil-Modul (Gerüst-Stil und Schutz-Stil der Anwendung)",
+  "description": "Der Grundstil füllt die beiden leeren Stilelemente der Anwendung: den Stil des Gerüsts und den Schutz-Stil für Notfall, Warnungen, Sicherungsanzeige und Fokus. Ein Rezept trägt genau ein Grundstil-Modul. Farben und Schriften stehen im Erscheinungsbild-Modul. Der Bau prüft zusätzlich, dass der Schutz-Stil alle Pflichtregeln enthält.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["modulTyp", "id", "designSystem", "schutz"],
+  "$defs": {
+    "css": {
+      "description": "CSS-Text ohne HTML, der mit einem Zeilenumbruch endet.",
+      "type": "string",
+      "allOf": [{ "pattern": "\\S" }, { "pattern": "\\n$" }],
+      "not": { "pattern": "<(/?([sS][tT][yY][lL][eE]|[sS][cC][rR][iI][pP][tT])|!--)" }
+    }
+  },
+  "properties": {
+    "modulTyp": { "const": "grundstil" },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Name des Moduls im Rezept." },
+    "designSystem": { "$ref": "#/$defs/css", "description": "Stil des Gerüsts." },
+    "schutz": { "$ref": "#/$defs/css", "description": "Schutz-Stil; ein Erscheinungsbild kann ihn weder tragen noch ersetzen." }
+  }
+}

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════
-   build-kennung-mapping-region.js — bäckt die Kennungs-/Format-Schlüssel-
-   Mapping-Tabellen als generierte Region in den Kern (Plan-Commit 3/4/5)
+   build-kennung-mapping-region.js — schreibt die Kennungs-/Format-Schlüssel-
+   Zuordnung als Inhalts-Module und schneidet den Code für die Lese-App aus dem Kern (Plan-Commit 3/4/5)
    ────────────────────────────────────────────────────────────────────────
-   Nach demselben Muster wie `tools/build-code-listen.js` (Marker-Region,
-   `--check` für CI, Quelle sind externe JSON-Dateien): der Kern braucht die
-   Alt→Neu-Tabellen zur LAUFZEIT (in `depotNormalisieren()`, Schema 80→81),
-   kann aber nichts nachladen (Offline-Garantie, G11) — also werden sie hier
-   eingebacken, genau wie CODE-LISTEN und FELDKATALOG.
+   Kern und Lese-App brauchen die Alt→Neu-Tabellen zur LAUFZEIT (Schema
+   80→81), können aber nichts nachladen (Offline-Garantie, G11). Seit
+   23.12.2026 stehen sie nicht mehr im Kern, sondern in zwei Inhalts-Modulen
+   (tools/inhalt-module/kennungs-zuordnung…, format-schluessel-zuordnung…);
+   der Produktbau setzt sie in den Platz AB_WERK_INHALT_QUELLEN.
 
    Quellen: docs/umbau-englisch-vor-v1/kennung-mapping.json (457 Zeilen,
    Feld-Kennungen) und .../format-schluessel-mapping.json (Format-Schlüssel +
@@ -30,13 +30,16 @@ const _iH = process.argv.indexOf('--html');
 const HTML = _iH >= 0 && process.argv[_iH + 1]
   ? path.resolve(process.argv[_iH + 1]) : path.join(REPO, 'vivodepot.html');
 const KENNUNG_QUELLE = path.join(REPO, 'docs', 'umbau-englisch-vor-v1', 'kennung-mapping.json');
+const INHALT_ORDNER = path.join(__dirname, 'inhalt-module');
+const KENNUNG_MODUL = path.join(INHALT_ORDNER, 'kennungs-zuordnung-inhalt-modul.json');
+const FORMAT_MODUL = path.join(INHALT_ORDNER, 'format-schluessel-zuordnung-inhalt-modul.json');
 const FORMAT_QUELLE = path.join(REPO, 'docs', 'umbau-englisch-vor-v1', 'format-schluessel-mapping.json');
 
 const LESEN = path.join(REPO, 'vivodepot-lesen.html');
 /* Zweites Ziel (15.09.2026): die Lese-App öffnet Dateien von VOR dem Umbau und braucht dieselbe
-   Umschreibung wie Kern-Stufe 80→81. Eingebacken wird die Tabelle UND der Umschreib-Code — letzterer
+   Umschreibung wie Kern-Stufe 80→81. Die Tabelle liest sie aus demselben Inhalts-Modul; eingebacken werden der Leser der Inhalts-Module und der Umschreib-Code —
    wörtlich aus vivodepot.html geschnitten (Anker: `function _kennungenNachschlageBauen(` bis vor
-   `function depotNormalisieren(`), damit es genau eine Fassung gibt. Verfehlt ein Anker, WIRFT das
+   zum Kommentar „depotKennung: die depotUUID des Depots“), damit es genau eine Fassung gibt. Verfehlt ein Anker, WIRFT das
    Werkzeug, statt eine leere Region zu schreiben. */
 const LESE_BEGIN = '/* KENNUNG-MAPPING-LESEN:BEGIN — generierter Bereich (tools/build-kennung-mapping-region.js); '
   + 'Quellen: die interne Kennungs-Zuordnung (Umbau auf englische Kennungen) + vivodepot.html (_sektorenKennungenUmschreiben) */';
@@ -46,8 +49,7 @@ const LESE_END = '/* KENNUNG-MAPPING-LESEN:END */';
    _proIdentitaetUebernehmen) fehlte der Lese-App komplett. Ein Bereich, den der Kern nach der
    Umbenennung wieder als bekannt erkennt und aus `bereicheVerwaist` zurück in `sektoren` holt,
    blieb für Angehörige unsichtbar (Lese-App zeigt nur `sektoren`). Wörtlich aus vivodepot.html
-   geschnitten, wie beim Umschreib-Code — zwei Anker, weil `_PRO_IDENTITAET_ZUORDNUNG` und die
-   beiden Funktionen im Kern nicht zusammenhängend stehen (unrelated Code dazwischen). EINE
+   geschnitten, wie beim Umschreib-Code; die Zuordnung `_PRO_IDENTITAET_FRUEHER` liest auch die Lese-App aus dem Inhalts-Modul. EINE
    Namens-Anpassung, dokumentiert: `bereichsModulPruefen` heißt in der Lese-App
    `bereichsModulPruefenLesen` (gleiche Signatur bei Aufruf ohne `opt`, gemessen) — alle anderen
    Bezeichner (SEKTOR_BY_ID, KENNUNG_MAPPING) sind bereits identisch benannt. */
@@ -84,33 +86,63 @@ function ladeFormatMapping() {
   };
 }
 
-function generiereRegion() {
-  const kennungZeilen = ladeKennungMapping();
-  const format = ladeFormatMapping();
+/* Die zwei Module als Text: eine Zeile je Zuordnung, damit ein Unterschied lesbar bleibt. */
+function modulText(kennung, name, eintraege) {
   const j = (v) => JSON.stringify(v);
-  const z = [];
-  z.push(BEGIN);
-  z.push('/* Reine Entscheidungsdaten (keine Kern-Logik) -- s. docs/umbau-englisch-vor-v1/ für');
-  z.push('   Namensregeln, Ausnahmeliste und die (leere) Liste der noch nicht amtlich bestätigten');
-  z.push('   Rechtsbegriffe. Object.freeze auf jeder Ebene, wie FELDKATALOG/CODE-LISTEN. */');
-  z.push('const KENNUNG_MAPPING = Object.freeze([');
-  z.push(kennungZeilen.map((zeile) => '  Object.freeze(' + j(zeile) + ')').join(',\n'));
-  z.push(']);');
-  z.push('const FORMAT_SCHLUESSEL_MAPPING = Object.freeze({');
-  z.push('  objektSchluessel: Object.freeze(' + j(format.objektSchluessel) + '),');
-  z.push('  werte: Object.freeze(' + j(format.werte) + '),');
-  z.push('  vcClaims: Object.freeze(' + j(format.vcClaims) + '),');
-  z.push('});');
-  z.push(END);
-  return z.join('\n');
+  const zeilen = (liste, ein) => '[\n' + liste.map((x) => ein + '  ' + j(x)).join(',\n') + '\n' + ein + ']';
+  const inhalt = Array.isArray(eintraege) ? zeilen(eintraege, '  ')
+    : '{\n' + Object.keys(eintraege).map((k) => '    ' + j(k) + ': ' + zeilen(eintraege[k], '    ')).join(',\n') + '\n  }';
+  return '{\n  "modulTyp": "inhalt",\n  "inhalt": ' + j(kennung) + ',\n  "moduleVersion": 1,\n  "herkunft": "aus-kern-gezogen",\n  "name": '
+    + j(name) + ',\n  "eintraege": ' + inhalt + '\n}\n';
+}
+function modulDateien() {
+  return [[KENNUNG_MODUL, modulText('kennungs-zuordnung', 'KENNUNG_MAPPING', ladeKennungMapping())],
+    [FORMAT_MODUL, modulText('format-schluessel-zuordnung', 'FORMAT_SCHLUESSEL_MAPPING', ladeFormatMapping())]];
+}
+
+/* Die Region trägt in der Quelle nur leere Plätze. Der Leser steht hinter ihr: er füllt die Plätze aus den Modulen, die der Produktbau einsetzt. */
+const KENNUNG_PLATZ = 'let KENNUNG_MAPPING = [];';
+const KENNUNG_LESER = "  KENNUNG_MAPPING = _tiefEingefroren(inhaltAusModul('kennungs-zuordnung', 'liste'));";
+const FORMAT_LESER = "  FORMAT_SCHLUESSEL_MAPPING = _tiefEingefroren(inhaltAusModul('format-schluessel-zuordnung', 'objekt'));";
+const leserText = (zeilen) => ['function _kennungsTabellenLesen() {', ...zeilen, '}', '_kennungsTabellenLesen();'].join('\n');
+function generiereRegion() {
+  return [BEGIN,
+    '/* Leere Plätze; gefüllt vom Leser unter der Region aus Inhalts-Modulen (tools/inhalt-module/), geschrieben von diesem Werkzeug. Ohne das',
+    '   Modul der Kennungen hebt der Kern kein älteres Depot (_altbestandVollstaendig), und der Produktbau bricht ab. */',
+    KENNUNG_PLATZ,
+    'let FORMAT_SCHLUESSEL_MAPPING = {};',
+    END].join('\n');
+}
+/* Steht der Leser genau einmal im Text, und zwar gleich hinter der Region? */
+function leserSteht(html) {
+  const e = html.indexOf(END);
+  return e >= 0 && html.slice(e + END.length).startsWith('\n' + leserText([KENNUNG_LESER, FORMAT_LESER]) + '\n')
+    && html.split(KENNUNG_LESER).length === 2 && html.split(FORMAT_LESER).length === 2;
+}
+
+/* Der Leser der Inhalts-Module für die Lese-App, wörtlich aus dem Kern. Die Lese-App führt keine benannten Regeln (INHALT_MECHANIK leer):
+   ein Modul, das eine verlangt, fällt dort ganz. */
+function inhaltLeserAusKern(kernHtml) {
+  const stueck = (von, bis) => {
+    const a = kernHtml.indexOf(von);
+    const e = a < 0 ? -1 : kernHtml.indexOf(bis, a);
+    if (e < 0) throw new Error('build-kennung-mapping-region: Anker im Kern verfehlt (' + von + ') — nichts geschrieben.');
+    return kernHtml.slice(a, e + bis.length).replace(/\s+$/, '');
+  };
+  return [stueck('/* AB_WERK_INHALT_QUELLEN:BEGIN */', '/* AB_WERK_INHALT_QUELLEN:END */'),
+    'const INHALT_MODUL_VERWORFEN = [];',
+    'const INHALT_MECHANIK = Object.freeze({});',
+    stueck('function _eigenerWert(', '\n}\n'),
+    stueck('function _inhaltDatenWert(', '\n}\n'),
+    stueck('function inhaltAusModul(', '\n}\n')].join('\n');
 }
 
 function umschreibCodeAusKern(kernHtml) {
   const start = kernHtml.indexOf('function _kennungenNachschlageBauen(');
-  const ende = kernHtml.indexOf('function depotNormalisieren(');
+  const ende = kernHtml.indexOf('/* depotKennung: die depotUUID des Depots');   // what follows belongs to the app alone: identifiers for chips, the remark on an earlier version, and the steps; the reader has its own steps (migrations/reader-legacy.js)
   if (start < 0 || ende < 0 || ende < start) {
     throw new Error('build-kennung-mapping-region: Anker für den Umschreib-Code im Kern verfehlt '
-      + '(function _kennungenNachschlageBauen / function depotNormalisieren) — nichts geschrieben.');
+      + '(function _kennungenNachschlageBauen / Kommentar „depotKennung: die depotUUID des Depots“) — nichts geschrieben.');
   }
   const code = kernHtml.slice(start, ende).replace(/\s+$/, '');
   if (!code.includes('function _sektorenKennungenUmschreiben(')) {
@@ -120,15 +152,10 @@ function umschreibCodeAusKern(kernHtml) {
 }
 
 function verwaisteRettenCodeAusKern(kernHtml) {
-  const zuordnungStart = kernHtml.indexOf('const _PRO_IDENTITAET_ZUORDNUNG = Object.freeze(');
-  if (zuordnungStart < 0) {
-    throw new Error('build-kennung-mapping-region: Anker _PRO_IDENTITAET_ZUORDNUNG im Kern verfehlt — nichts geschrieben.');
+  const zuordnungZeile = "const _PRO_IDENTITAET_FRUEHER = inhaltAusModul('pro-identitaet-frueher', 'objekt');";
+  if (!kernHtml.includes(zuordnungZeile)) {
+    throw new Error('build-kennung-mapping-region: Anker _PRO_IDENTITAET_FRUEHER im Kern verfehlt — nichts geschrieben.');
   }
-  const zuordnungEnde = kernHtml.indexOf(';\n', zuordnungStart);
-  if (zuordnungEnde < 0) {
-    throw new Error('build-kennung-mapping-region: Ende der _PRO_IDENTITAET_ZUORDNUNG-Zeile nicht gefunden.');
-  }
-  const zuordnungZeile = kernHtml.slice(zuordnungStart, zuordnungEnde + 1);
 
   const start = kernHtml.indexOf('function _proIdentitaetUebernehmen(ziel) {');
   const ende = kernHtml.indexOf('function _bereichAnzeigenameAusId(');
@@ -171,15 +198,13 @@ function generiereVerwaisteRegion(kernHtml) {
 }
 
 function generiereLeseRegion(kernHtml) {
-  const kennungZeilen = ladeKennungMapping();
-  const j = (v) => JSON.stringify(v);
   const z = [];
   z.push(LESE_BEGIN);
   z.push('/* Wörtlich aus dem Kern (Stufe 80→81) — hier NICHT von Hand ändern, sondern im Kern, dann');
   z.push('   `node tools/build-kennung-mapping-region.js`. */');
-  z.push('const KENNUNG_MAPPING = Object.freeze([');
-  z.push(kennungZeilen.map((zeile) => '  Object.freeze(' + j(zeile) + ')').join(',\n'));
-  z.push(']);');
+  z.push(inhaltLeserAusKern(kernHtml));
+  z.push(KENNUNG_PLATZ);
+  z.push(leserText([KENNUNG_LESER]));
   z.push(umschreibCodeAusKern(kernHtml));
   z.push(LESE_END);
   return z.join('\n');
@@ -197,12 +222,26 @@ function main() {
   const check = process.argv.includes('--check');
   const html = fs.readFileSync(HTML, 'utf8');
   const region = aktuelleRegion(html);
+  if (!leserSteht(fs.readFileSync(HTML, 'utf8'))) {
+    console.error('DRIFT: der Leser der Kennungs-Zuordnung steht nicht genau einmal gleich hinter der Region KENNUNG-MAPPING.');
+    return 1;
+  }
   const neu = generiereRegion();
 
   /* Lese-App: nur, wenn das Standard-Ziel läuft (kein --html), sonst prüfte ein Test mit einer
      Kern-Kopie die echte Lese-App mit. */
 
   if (_iH < 0) {
+    for (const [pfad, text] of modulDateien()) {
+      if (fs.existsSync(pfad) && fs.readFileSync(pfad, 'utf8') === text) continue;
+      if (check) {
+        console.error('DRIFT: ' + path.basename(pfad) + ' weicht von den JSON-Quellen ab. `node tools/build-kennung-mapping-region.js` ausführen.');
+        return 1;
+      }
+      fs.writeFileSync(pfad, text);
+      console.log('build-kennung-mapping-region: ' + path.basename(pfad) + ' geschrieben.');
+    }
+
     let lese = fs.readFileSync(LESEN, 'utf8');
     let leseGeaendert = false;
 
@@ -252,11 +291,11 @@ function main() {
       + ladeKennungMapping().length + ' Kennungs-Zeilen, '
       + ladeFormatMapping().objektSchluessel.length + ' Format-Schlüssel, '
       + ladeFormatMapping().werte.length + ' Werte, '
-      + ladeFormatMapping().vcClaims.length + ' VC-Claims eingebacken.');
+      + ladeFormatMapping().vcClaims.length + ' VC-Claims in den Inhalts-Modulen.');
     return 0;
   }
   if (check) {
-    console.error('DRIFT: die eingebackene Kennung-Mapping-Region weicht von den JSON-Quellen ab '
+    console.error('DRIFT: die Kennung-Mapping-Region im Kern weicht vom Werkzeug ab '
       + '(oder existiert noch nicht). `node tools/build-kennung-mapping-region.js` ausführen.');
     return 1;
   }
@@ -273,6 +312,6 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { ladeKennungMapping, ladeFormatMapping, generiereRegion, generiereLeseRegion, umschreibCodeAusKern,
+module.exports = { ladeKennungMapping, ladeFormatMapping, modulDateien, KENNUNG_MODUL, FORMAT_MODUL, inhaltLeserAusKern, generiereRegion, leserSteht, generiereLeseRegion, umschreibCodeAusKern,
   generiereVerwaisteRegion, verwaisteRettenCodeAusKern, aktuelleRegion,
   BEGIN, END, LESE_BEGIN, LESE_END, VERWAISTE_BEGIN, VERWAISTE_END, HTML, LESEN };

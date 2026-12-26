@@ -155,7 +155,7 @@ test('[Antwort·Übernahme·Klasse] jedes Verweisfeld auf Person oder Institutio
 
 test('[Antwort·Übernahme·Bestatter] der Todesfall geht im Standard der Standesämter hinaus, nicht als Feldfolge zum Abtippen', () => {
   const { V } = ladeKern();
-  assert.deepEqual(V.ANTWORT_ZIELDATEI_KANAELE.map((k) => k.id), ['xpersonenstand-sterbefall'], 'der Kanal der Antwort für den Todesfall');
+  assert.deepEqual(V.answerFileChannels().map((k) => k.id), ['xpersonenstand-sterbefall'], 'der Kanal der Antwort für den Todesfall');
   assert.equal(V.BESTATTER_PORTAL_FELDFOLGEN, undefined, 'keine Feldfolgen eines Portals im Kern');
   assert.ok(fs.existsSync(path.join(__dirname, 'antwort-xpersonenstand-sterbefall.test.js')), 'die Probe des Kanals liegt daneben');
 });

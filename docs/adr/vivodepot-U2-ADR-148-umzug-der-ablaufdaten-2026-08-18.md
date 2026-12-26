@@ -149,7 +149,7 @@ Wert-Slot, gegen den U2-ADR-144 §1 den eigenen Namensraum gewählt hat.
 **`EXPORT_TOPF_B_FELDER` bleibt unverändert.** Die Bedingung der ersten Antwort — Streichung,
 falls die Felddeklaration entfällt — ist nicht eingetreten. Die Übersicht erreicht die Zeile
 über die Auflösung wieder, und `topfB.has(f.id)` greift weiter; die Aussage „in `edci-bildung`
-bewusst nicht gemappt" gilt unverändert.
+bewusst nicht gemappt" gilt unverändert. (Nachtrag 22.12.2026: Die Liste ist entfallen, die Menge wird abgeleitet, U2-ADR-241.)
 
 ## Cross-Referenz
 

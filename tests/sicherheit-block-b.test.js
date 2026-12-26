@@ -63,3 +63,21 @@ test('B-Negativ-5: die Stärke-Anzeige wird sichtbar in den DOM geschrieben (nic
   assert.ok(anz.innerHTML.includes(V.STRINGS.pwStaerkeSchwach), 'das Wort „schwach" steht sichtbar im Hinweis');
   assert.ok(anz.innerHTML.includes(V.STRINGS.pwStaerkeBekannt), 'der Blocklisten-Hinweis ist sichtbar');
 });
+
+// The entered password is compared in lower case, so an entry with a capital letter never matches. A rename across the code once turned
+// 'computer' into an identifier in this list. Since then the words stand in modules, and no product is built with such an entry.
+test('B-Negativ-6: every word of the block list is recognised as widespread', () => {
+  const { V } = ladeKern();
+  assert.ok(V.PW_BLOCKLISTE.includes('computer'));
+  assert.equal(V.PW_BLOCKLISTE.length, 87);
+  assert.deepEqual(V.PW_BLOCKLISTE.filter((w) => !V.passwortStaerke(w).bekannt), []);
+  for (const word of ['computer', 'Computer', 'COMPUTER']) assert.equal(V.passwortStaerke(word).bekannt, true, word);
+  const { _modulAngabenPruefen } = require('../tools/lib/produkt-text-erzeugen.js');
+  const kernel = "inhaltAusModul('common-passwords', 'liste')";
+  const module = require('../tools/inhalt-module/common-passwords-inhalt-modul.json');
+  assert.doesNotThrow(() => _modulAngabenPruefen(kernel, [module], 'probe'));
+  // Red proof: the entry as it stood before, an empty list, no text.
+  for (const eintraege of [[...module.eintraege, 'computerDevices'], [], [1]]) {
+    assert.throws(() => _modulAngabenPruefen(kernel, [{ ...module, eintraege }], 'probe'), /common-passwords.*not built/);
+  }
+});

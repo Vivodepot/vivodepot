@@ -67,7 +67,7 @@ function codePruefsumme(text) {
 // die vier Produkte aus tools/vier-produkte-erzeugen.js sind vorher und nachher byte-gleich; Pin neu gehasht (vorher c08ed34b…).
 // Das Schwesterrepo trägt HEUTE einen anderen Pin, weil seine Kopie ein älterer Stand des Abschnitts ist (eigener Befund,
 // Probe folgt); „wortgleich“ oben gilt erst wieder nach dem Abgleich.
-// 01.10.2026 (U2-ADR-458): eine neue Region in AB_WERK_REGIONEN, modulTyp 'ips-begleittext' → AB_WERK_IPS_BEGLEITTEXT (genau ein
+// 01.10.2026 (U2-ADR-458): eine neue Region in AB_WERK_REGIONEN, modulTyp 'ips-begleittext' → AB_WERK_BEGLEITTEXT (genau ein
 // Modul, kein Listentyp). Pin neu gehasht (vorher a5d76c9e…); die Gateway-Kopie zieht mit der CSP-Vorleistung nach.
 // 03.10.2026 (v894, U2-ADR-473 Nachtrag): eine neue Region AB_WERK_ERSCHEINUNGSBILD_PRODUKT (modulTyp 'erscheinungsbild') und die
 // Prüfung des Erscheinungsbilds vor dem Backen (Regeln aus dem Kern, dieselben Fälle wie im Kern). Pin neu gehasht (vorher f81f1fa1…);
@@ -103,8 +103,100 @@ function codePruefsumme(text) {
 // 18.12.2026 (Open Core): Platz AB_WERK_BEREICHE_BEKANNT auch in der Lese-App; eine Lese-App ohne Platz bleibt unverändert (vorher 40d600da…).
 // 19.12.2026: _erscheinungsbildPruefen prüft den Typ der Anwendung (regeln.modulTyp, ohne Angabe „erscheinungsbild“) (vorher e2175818…).
 // 20.12.2026: Platz AB_WERK_HILFE_THEMEN (Hilfe-Themen aus dem Modul, in Kern und Lese-App); ein Altkern ohne Platz bleibt unverändert (vorher 33aadb75…).
+// 22.12.2026: App-Angaben (modulTyp 'appAngaben') füllen Namen, Farbe, Web-Manifest und Icons im Kopf von Kern und Lese-App; leerer Platz
+// ohne Modul wirft, eine Datei ohne leeren Platz bleibt unverändert (vorher 024be4d3…).
+// 23.12.2026: _grundstilAufText setzt den Text der Stilelemente aus dem Grundstil-Modul ein; ein Kern mit gefüllten Stilelementen bleibt unverändert (vorher 28c14a17…).
 // Die Gateway-Kopie zieht Kopie und Pin nach, abgestimmt am Zugkopf.
-const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = '024be4d3cbf4a31cd3edab5152a75ea3722278b5b65c2e8cb3e458a41d7cba16';
+// 23.12.2026: die Lese-App bekommt aus dem Rezept die Inhalts-Module, die sie liest (Platz AB_WERK_INHALT_QUELLEN), und wird ohne sie nicht
+// gebaut; eine Lese-App ohne Platz bleibt unverändert (vorher 7c3a570a…).
+// 23.12.2026: _pdfSchutzlisteAufText vergleicht die Schutzliste der PDF-Prüfung und setzt Anzahl und Prüfsumme in den Kern; ein Kern ohne die
+// Stelle bleibt unverändert (vorher 1cbcb936…). Die Gateway-Kopie zieht Kopie und Pin nach, abgestimmt am Zugkopf.
+// 23.12.2026: die Lese-App bekommt auch die Zuordnungen der Formate, die sie liest (Platz AB_WERK_FORMAT_ZUORDNUNGEN); eine Lese-App ohne den
+// Platz bleibt unverändert (vorher bfba9990…). Die Gateway-Kopie zieht Kopie und Pin nach, abgestimmt am Zugkopf.
+// 23.12.2026: ein Kern mit leerer Region LIZENZ-WORTLAUT wird nicht gebaut; ein Kern mit eingesetztem Wortlaut bleibt unverändert (vorher f063dc6b…).
+// 23.12.2026: die Entwicklerleiste wird auch aus dem eingesetzten Grundstil geschnitten (vorher d2a553cc…). Die Gateway-Kopie zieht
+// Kopie und Pin nach, abgestimmt am Zugkopf.
+// 23.12.2026: die Lese-App bekommt vom Erscheinungsbild auch die Maße ihres PDFs und wird ohne sie nicht gebaut (vorher 28a8950a…). Die Gateway-Kopie zieht
+// Kopie und Pin nach, abgestimmt am Zugkopf.
+// 2026-12-23: a recipe whose description of a PDF sheet leaves out a mandatory part is not built (before: b6c5aacd…). The gateway copy
+// follows with copy and pin, agreed at the head of the train.
+// 23.12.2026: ohne die Angabe umschrift im Modul sprach-rahmen wird kein Kern gebaut, der sie liest. Die Gateway-Kopie zieht
+// Kopie und Pin nach, abgestimmt am Zugkopf.
+// 23.12.2026 (U2-ADR-146, Nachtrag): ein Kern mit leerer Region FORMAT-CODE wird nicht gebaut, ebenso ein Rezept, dessen Format-Modul eine
+// Funktion nennt, die weder Kern noch Format-Datei liefert (vorher de8326c6…). Die Gateway-Kopie zieht Kopie und Pin nach.
+// 2026-12-23: a recipe whose sheets to fill in by hand (hand-sheets) leave a place or a text unanswered is not built (before: 68fb345a…).
+// The gateway copy follows with copy and pin.
+// 2026-12-23: a recipe whose module bereich-ablauf leaves a kind of input without its rule (`inputTypes`) is not built.
+// 2026-12-23: a recipe whose module bereich-ablauf leaves out the years of a date (`dateYears`) is not built.
+// 2026-12-23: a recipe with a gap in the module `question-sheet` or in the row question-sheet of format-angaben is not built (before: 3ab390d3…).
+// The gateway copy follows with copy and pin.
+// 23.12.2026 (Vertretung aus dem Kern): der Bau verlangt je Grundlage einen Umfang und je Zeilenfilter eine Positivliste. Pin neu gehasht; das Gateway zieht Kopie und Pin nach.
+// acting-person geprüft
+// row-references geprüft
+// representation-rules geprüft
+// vorsorge-ablauf Motoren geprüft
+// expiry geprüft
+// 2026-12-23: a recipe whose format module asks for a list of persons that is not allowed, or leaves out the emergency contacts, is not built (before: 632e0e01…).
+// The gateway copy follows with copy and pin.
+// 23.12.2026: der Bau verlangt die Tabellen, die ein Format-Modul nennt, und vollständige Arten gehaltener Nachweise (vorher 68fb345a…). Die Gateway-Kopie zieht
+// Kopie und Pin nach.
+// 23.12.2026: Dokument-Motoren geprüft
+// 23.12.2026: die vier Dokument-Motoren sind Pflicht, die Art der Vollmacht passt zum Zeilenfilter
+// 23.12.2026: gespeichertes Wort der handelnden Person geprüft
+// 2026-12-23: a recipe whose appearance lacks its own character for a sensitive line (glyphs.sensitive) is not built (before: 3626a399…).
+// 2026-12-23: a recipe whose module document-reminders leaves out an interval or a text is not built (before: 7aa098e1…). The gateway copy follows with copy and pin.
+// 2026-12-23: the same holds for a document module that brings a sheet of its own (before: 1e786927…).
+// 2026-12-23: the sheet of the emergency card must be complete (before: 62bda593…).
+// 2026-12-23: the blocks inside a group are mandatory too (before: c1fc282c…).
+// 2026-12-23: page, unit and signs of the PDFs are mandatory too (before: a57a3610…).
+// 2026-12-23: sheets of the listed documents, and what stands first on them (before: 2cd3da9f…).
+// 2026-12-23: sheets of the listed documents, and what stands first on them (before: 216f7a6b…).
+// 2026-12-23: sheets of the listed documents, and what stands first on them, unit and signs of a page (before: ce86608b…).
+// 2026-12-23: sheets of the listed documents, and what stands first on them, unit and signs of a page; joined with the other sheets (before: fbbadd8b…).
+// 2026-12-23: sheets of the listed documents, and what stands first on them, unit and signs of a page; joined with the other sheets (before: 9b75a38b…).
+// 23.12.2026: Tore der Patientenverfügung und Art je Motor geprüft
+// 2026-12-23: what is no block, an unknown or doubled footer part and an appendix out of place stop the build (before: a4c2e5cf…).
+// 2026-12-23: the signs of the boxes of a PDF are compared with their full version, missing or swapped ones stop the build (before: b4cb4a8c…).
+// 2026-12-23: a recipe is not built when format-angaben leaves out exportDialog, textSeparator, the reason why a reader does not take a file, the title of a due date or the labels of an answer. The gateway copy follows with copy and pin.
+// 23.12.2026 (U2-ADR-048, Nachtrag): ein Rezept ohne ein Modul mit den Dokumenttypen der Originale (dokumenttyp@1) wird nicht gebaut; ein Kern
+// ohne `originalTypes` fragt nichts ab (vorher 68fb345a…). Die Gateway-Kopie zieht Kopie und Pin nach.
+// 2026-12-23: the sheet of the card, with page, smallest type, footer and parts, is checked against the lists in the core (before: 6a9d408b…).
+// 2026-12-23: a recipe is not built when the row for a cover, a declaration, a document view or a document with the person is missing or incomplete (before: eaa81594…).
+// 2026-12-23: a delivered kernel without the format regions is built as before, also with the earlier name of a region; a kernel that reads the tables without its region is refused (before: d1a6b681…).
+// 2026-12-23: the unit of a page stands in the call, and the card names type and colours of its drawing; the build asks for both (before: eaa81594…).
+// 2026-12-23: a recipe without the certificates of its official templates is not built (before: eaa81594…).
+// 2026-12-23 (U2-ADR-431, addendum): a kernel or reader with the empty place of the author is refused (before: 5db97cd0…).
+// 2026-12-23: the card names the format of its page for a start without an appearance; the build holds it to the appearance (before: b6b8964b…).
+// 2026-12-24: engines are held by their feature, reserved names must be named, a ground can belong to some jurisdictions only (before: 2347ac8c…).
+// 2026-12-24: the tables for files of earlier versions are held to a fixed checksum (before: d04de5ca…). The gateway copy follows with copy and pin.
+// 2026-12-24: each check procedure needs its lengths per country (before: b6023cfc…). The gateway copy follows with copy and pin.
+// 2026-12-24: the words of common passwords are held to lower case (before: ef00de4c…). The gateway copy follows with copy and pin.
+// 2026-12-24: the tones of the depots need a name each (before: 26584ae6…). The gateway copy follows with copy and pin.
+// 2026-12-24: the kernel asks for a format by its role; a recipe that leaves a role without a format is not built (before: 25aec593…). The gateway copy follows with copy and pin.
+// 2026-12-24: one region for the texts of the documents, an engine names its opening sentence (before: ccf83824…). The gateway copy follows with copy and pin.
+// 2026-12-24: every task the kernel asks of a format role has to exist, and the details of the person each name their reason (before: c2d94ddd…). The gateway copy follows with copy and pin.
+// 2026-12-24: a document the recipe offers is whole: steps, wording, opening, confirmation and note on the form (before: b83e3af1…). The gateway copy follows with copy and pin.
+// 2026-12-24: a place of a text in a document names exactly one source, a reader names the readings it knows (before: 4f30a51f…). The gateway copy follows with copy and pin.
+// 2026-12-24: the kernel asks for the parts of a document by the role as well (before: ef9332ae…). The gateway copy follows with copy and pin.
+// 2026-12-24: the build asks for the optional tasks and checks what a remote station may name (before: 069b63d7…). The gateway copy follows with copy and pin.
+// 2026-12-24: addresses of the publisher (sourceCode, namespace) from the app details module (before: 9821f3a2…). The gateway copy follows with copy and pin.
+// 2026-12-24: files of other formats and the official list of currencies are named by modules (before: 0ffa4c64…). The gateway copy follows with copy and pin.
+// 2026-12-24: the withdrawal of a hand-over names its format, guide and file type (before: ac5c647c…). The gateway copy follows with copy and pin.
+// 2026-12-24: documents name the words beside their boxes; required details are checked per document (before: b6035d88…). The gateway copy follows with copy and pin.
+// 2026-12-24: readers, writers and output kinds of modules are checked (before: 0f75420f…). The gateway copy follows with copy and pin.
+// 2026-12-24: patterns of dates, paper sizes and country ranges come from modules (before: c8e13950…). The gateway copy follows with copy and pin.
+// 2026-12-24: statements of the patient summary, kept credentials, calendar word (before: c430abcd…). The gateway copy follows with copy and pin.
+// 2026-12-24: issuer of own credentials (before: cb5be53d…). The gateway copy follows with copy and pin.
+// 2026-12-24: the parts put together (before: a3447d41…). The gateway copy follows with copy and pin.
+// 2026-12-24: a recipe up to v1112 with the kind kiKorpus keeps building (before: 85467677…). The gateway copy follows with copy and pin.
+// 2026-12-24: symbol sizes, sizes of the logo and the line to write on are asked of the appearance (before: 1cff2765…). The gateway copy follows with copy and pin.
+// 2026-12-24: the note of a saved copy has as many languages as the language module names; pointing characters, characters for measuring, supplies and days off are asked of the modules (before: 68a0d3fe…). The gateway copy follows with copy and pin.
+// 2026-12-24: signs of the stored note in the table altbestand-stufen (before: ccf443db…). The gateway copy follows with copy and pin.
+// 2026-12-24: the separator of a written CSV table is demanded from the language module (before: dddf2645…). The gateway copy follows with copy and pin.
+// 2026-12-24: plural, wordmark spelling, time and date order from the modules (before: 60815ee0…). The gateway copy follows with copy and pin.
+// 2026-12-24: the earlier kind kiKorpus stays as delivered when a file is read twice (before: f9042b8c…). The gateway copy follows with copy and pin.
+// 2026-12-24: the table lese-altbestand names the place, wording and signs of the note (before: 55f39141…). The gateway copy follows with copy and pin.
+const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = '6b2d36e5bc38d7ba2a3e0ccc719a1fb9162dd3910980da8ffc8a795092bda12e';
 
 const PRODUKT_TEXT_ERZEUGEN_PFAD = path.join(__dirname, 'produkt-text-erzeugen.js');
 

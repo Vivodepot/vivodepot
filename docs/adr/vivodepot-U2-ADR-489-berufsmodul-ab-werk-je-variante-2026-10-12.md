@@ -194,9 +194,8 @@ konformitaet:
       Im Browser geöffnet hat jede Kennung einen eigenen Ursprung, und der Zufallsteil steht nach dem ersten Laden nicht mehr
       in der Adresse; er liegt in einem Cookie mit Präfix __Host-, das nur dieser Ursprung bekommt und kein Skript lesen kann.
     zustand: offen
-    frist: 2026-12-31
     bedingung: >-
-      Im Download-Dienst gebaut und dort geprüft (Umleitung nur bei gültigem Prüfwert, Cookie-Attribute, gleitende Laufzeit
+      Erster Verkauf (Entscheid der Geschäftsführung 25.12.2026, kein Datum). Im Download-Dienst gebaut und dort geprüft (Umleitung nur bei gültigem Prüfwert, Cookie-Attribute, gleitende Laufzeit
       mit Rot-Beweis, nur dieser Ursprung, Satz bei verlorenem Zugang, keine Opener-Sperre, der Zufallsteil in keiner Antwort
       außer der ersten Umleitung); aus diesem Repository ist die Probe nicht ausführbar. Erfüllt, sobald die Namen der Hosts
       eingetragen sind, der Dienst ausgeliefert ist und das Öffnen einmal am Telefon gemessen im Auslieferungs-Vermerk steht.
@@ -204,10 +203,14 @@ konformitaet:
   - aussage: >-
       Ein Zeitraum steht an der Adresse und nie in der Kennung: die Kennung eines gekauften Produkts ändert sich durch eine
       Verlängerung nicht.
-    zustand: offen
-    frist: 2026-12-31
-    bedingung: Probe an der Liste der Kauf-Adressen und am Produktverzeichnis, sobald ein Zeitraum durchgesetzt wird
-    herkunft: U2-ADR-489 (12.10.2026)
+    zustand: erfuellt
+    herkunft: >-
+      U2-ADR-489 (12.10.2026); eingetragen am 25.12.2026. Der Zeitraum wird im Download-Dienst durchgesetzt, seine Proben sind der zweite
+      Beleg und von hier aus nicht ausführbar: Eine Verlängerung ergibt eine neue Adresse mit neuem Ende, derselben Kennung und derselben
+      Bestellung ([Verlängerung·Zuordnung]); ein Eintrag mit Enddatum liefert bis zum Ende dieses Tages ([Kauf-Adresse·Ablauf]).
+    pruefung:
+      - tests/pro-zuschnitte.test.js "[Pro·Zeitraum] im Produktverzeichnis nennt keine Kennung einen Zeitraum, und kein Produkt, Rezeptkopf oder Artikel führt einen"
+      - tests/pro-zuschnitte.test.js "[Pro·Zeitraum·Rot-Beweis] eine Kennung mit Jahr oder Laufzeit und ein Artikel mit Enddatum werden gefunden"
 ```
 
 ---

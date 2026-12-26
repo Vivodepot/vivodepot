@@ -14,7 +14,7 @@
    3. If-Match: das erste Schreiben mit If-None-Match: *, jedes weitere mit dem ETag des letzten Stands; 412 schreibt nichts und
       ist ein Konflikt. `*` oder kein ETag weist die Brücke ab. Ohne ETag in der Antwort: `kind-ohne-etag`.
    4. Grant: wie bei jeder Stelle — mit Dienst per POST, `bis` = Ablauf; ohne Dienst und Inbox steht die Ablage mit Regel, ohne Grant.
-   5. Das Kind bekommt nur acl:Read; der Ablauf liegt KIND_POD_FRIST_JAHRE nach der Volljährigkeit und in der Zukunft.
+   5. Das Kind bekommt nur acl:Read; der Ablauf liegt die Frist des Rechtsraum-Moduls (`regeln.kindAblage.fristJahre`) nach der Volljährigkeit und in der Zukunft.
    6. Die WebID trägt die Person ein und bestätigt sie mit dem Klick; sie steht in `ziel.webid` und im Satz vor dem Klick.
    Ersetzen: nur ein eigener, gültiger, nicht abgelaufener Verzeichnis-Eintrag der Art `stelle` im Ablageordner; nur eine
    Depot-Datei; die Nachricht trägt genau Adresse und ETag, keine Art und keine Stelle. Rot-Beweise je Bedingung.
@@ -33,9 +33,8 @@ const SUB_PW = 'Sub-Kind-Pod-2026!';
 const KIND = 'https://kind.example/profile/card#me';
 const HERKUNFT = 'https://pod.vivodepot.de';
 
-async function elternMitKind() {
-  const k = ladeKern({ Blob });
-  const { V } = k;
+async function elternMitKind(kern) {
+  const V = kern || ladeKern({ Blob }).V;
   await V.depotAnlegen(ANKER_PW);
   V.akteurSelbstErklaeren('Mutter');
   // Das Kind steht unter den Menschen, mit Geburtsdatum; das Sub-Depot ist mit ihm verknüpft (daraus das Geburtsjahr).
@@ -175,8 +174,8 @@ test('[Kind-Pod·3 If-Match] beim ersten Schreiben gibt es keinen Konflikt; ohne
 test('[Kind-Pod·5 Ablauf] zum Jahreswechsel nach dem 24. Lebensjahr; ohne Geburtsjahr kein Ablauf', async () => {
   const { V } = await elternMitKind();
   // Frühestens zum 24. Geburtstag: Hemmung der Verjährung bis 21 (§§ 207, 209 BGB) plus drei Jahre (§ 195 BGB).
-  assert.equal(V.KIND_POD_FRIST_JAHRE, 6);
-  assert.equal(V.KIND_POD_VOLLJAEHRIG_JAHRE, 18);
+  assert.equal(V._kindPodFristJahre(), 6);
+  assert.equal(V._volljaehrigAb(), 18);
   const ab = V._kindPodAblauf(2015);
   assert.equal(ab, Date.UTC(2040, 0, 1), 'mit Ablauf des 31.12. des Jahres, in dem das Kind 24 wird');
   assert.ok(ab >= Date.UTC(2039, 2, 4), 'nie vor dem 24. Geburtstag');
@@ -187,6 +186,54 @@ test('[Kind-Pod·5 Ablauf] zum Jahreswechsel nach dem 24. Lebensjahr; ohne Gebur
   assert.equal(ziel.ablauf, ab);
   const { a } = await schreibenMit(V, e, (b, x) => b.senden(abgelegt(x, '"E1"')));
   assert.equal(a.ablauf, ab, 'der Ablauf geht mit dem ersten Auftrag');
+});
+
+// Der Kern mit einem geänderten Rechtsraum-Modul ab Werk (`regeln` durch `aendern` geführt).
+function kernMitRechtsraumRegeln(aendern) {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const modul = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'rechtsraum-de-modul.json'), 'utf8'));
+  aendern(modul.regeln);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kind-frist-'));
+  try {
+    const pfad = path.join(tmp, 'kern.html');
+    fs.writeFileSync(pfad, require('./produkt-test-backen.js').testProduktText(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'), { slug: 'privat-de' })
+      .replace(/\/\* AB_WERK_RECHTSRAUM_PRODUKT:BEGIN \*\/[\s\S]*?\/\* AB_WERK_RECHTSRAUM_PRODUKT:END \*\//,
+        () => '/* AB_WERK_RECHTSRAUM_PRODUKT:BEGIN */\nconst AB_WERK_RECHTSRAUM_PRODUKT = [' + JSON.stringify(modul) + '];\n/* AB_WERK_RECHTSRAUM_PRODUKT:END */'));
+    return ladeKern({ htmlPfad: pfad }).V;
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+test('[Kind-Pod·Frist aus dem Rechtsraum] Alter und Frist kommen aus dem Modul; fehlt eine Angabe, entsteht kein Ablauf', () => {
+  const ohneAlter = kernMitRechtsraumRegeln((r) => { delete r.volljaehrigAb; });
+  const ohneFrist = kernMitRechtsraumRegeln((r) => { delete r.kindAblage; });
+  const anders = kernMitRechtsraumRegeln((r) => { r.volljaehrigAb = 21; r.kindAblage.fristJahre = 3; });
+  assert.equal(anders._kindPodAblauf(2015), Date.UTC(2040, 0, 1), '21 + 3 + Jahreswechsel');
+  assert.equal(anders.minderjaehrigkeit({ birthDate: '2006-05-01' }, new Date('2026-06-01')).minderjaehrig, true, 'mit 20 unter der Grenze von 21');
+  for (const V of [ohneAlter, ohneFrist]) {
+    assert.equal(V._kindPodFristFehlt(), true);
+    assert.equal(V._kindPodAblauf(2015), null, 'kein Ablauf aus einem eingebauten Wert');
+  }
+  assert.equal(ohneAlter.minderjaehrigkeit({ birthDate: '1980-05-01' }, new Date('2026-06-01')).minderjaehrig, null, 'nicht feststellbar, nie volljährig');
+  assert.equal(ohneAlter.minderjaehrigkeit({ birthDate: '2020-05-01' }, new Date('2026-06-01')).alter, 6);
+  assert.equal(ohneFrist.minderjaehrigkeit({ birthDate: '1980-05-01' }, new Date('2026-06-01')).minderjaehrig, false, 'die Volljährigkeit hängt nicht an der Frist');
+});
+
+test('[Kind-Pod·Frist aus dem Rechtsraum] ohne Frist richtet der Kern nichts ein und sagt den Grund; Bestehendes bleibt, wie es ist', async () => {
+  const { V, e } = await elternMitKind(kernMitRechtsraumRegeln((r) => { delete r.kindAblage; }));
+  await assert.rejects(() => V.KIND_DATEI_ORTE.pod.einrichten(e.depotUUID, { webid: KIND }), (f) => f.code === 'kind-datei-ohne-frist' && f.message === V.STRINGS.kindDateiPodOhneFrist);
+  assert.ok(V.STRINGS.kindDateiPodOhneFrist && V.STRINGS.kindDateiPodOhneFrist !== V.STRINGS.kindDateiPodOhneGeburtsjahr);
+  // Eine Ablage mit gespeichertem Ablauf behält ihn, auch wenn der Rechtsraum keine Frist nennt.
+  const mit = { webid: KIND, ablauf: Date.UTC(2040, 0, 1), etag: '"E0"', adresse: ADRESSE };
+  e.kindDatei = { ort: 'pod', ziel: mit, eingerichtet_am: '2026-11-06T00:00:00Z', geschrieben_am: null, stand: null };
+  const { r, a } = await schreibenMit(V, e, (b, x) => b.senden(abgelegt(x, '"E1"')));
+  assert.equal(r, 'geschrieben');
+  assert.equal('ablauf' in a, false, 'das Ersetzen trägt keinen Ablauf');
+  assert.equal(mit.ablauf, Date.UTC(2040, 0, 1));
+  // Eine frühere Ablage ohne Ablauf wird nicht angefasst.
+  const ohne = { webid: KIND, ablauf: null, etag: '"E0"', adresse: ADRESSE }, vorher = JSON.stringify(ohne), b = bruecke();
+  assert.equal(await V.KIND_DATEI_ORTE.pod.schreiben(e.depotUUID, V.depotDateiAusUmschlag(e.umschlag), ohne, null, b.o), 'ohne-ablauf');
+  assert.equal(b.auftraege.length, 0);
+  assert.equal(JSON.stringify(ohne), vorher);
 });
 
 test('[Kind-Pod·6 WebID] nur eine https-WebID; sie steht im Eintrag und geht als Stelle mit dem ersten Auftrag', async () => {
@@ -216,9 +263,11 @@ test('[Kind-Pod·6 WebID] der Dialog trägt die WebID ein; ohne gültige WebID r
 });
 
 /* ── Brücke (pod/bruecke.js, vm-Kontext; Anmeldung und Pod gestellt, Chiffrat-Tür und Schreibweg sind die echten) ── */
-const QUELLE = fs.readFileSync(path.join(__dirname, '..', 'pod', 'bruecke.js'), 'utf8');
-const KONFIG = fs.readFileSync(path.join(__dirname, '..', 'pod', 'konfiguration.js'), 'utf8');
-const AUSSEN = fs.readFileSync(path.join(__dirname, '..', 'pod', 'aussenablage.js'), 'utf8');
+const QUELLE = require('../tools/lib/seiten-fertigen.js').bridgeAsDelivered();   // with its source file, as delivered
+// Marke, Texte und Herkünfte setzt der Fertigungsschritt ein (konfiguration.js); geprüft wird der ausgelieferte Ordner.
+const POD = require('../tools/lib/seiten-fertigen.js').fertigerOrdner('pod');
+const KONFIG = fs.readFileSync(path.join(POD, 'konfiguration.js'), 'utf8');
+const AUSSEN = ['solid-speicher.js', 'lws-form.js', 'aussenablage.js'].map((d) => fs.readFileSync(path.join(__dirname, '..', 'pod', d), 'utf8')).join('\n');
 const WEBID = 'https://person.example/profile/card#me';
 const SPEICHER = 'https://speicher.example/person/';
 const ABLAGE = SPEICHER + 'vivodepot/d/';
@@ -260,7 +309,7 @@ async function seite({ quelle = QUELLE, status = 201, etag = '"NEU"', dienst = f
     verzeichnis: { lesen: async () => lager.v && JSON.parse(JSON.stringify(lager.v)), schreiben: async (v) => { lager.v = JSON.parse(JSON.stringify(v)); }, loeschen: async () => { lager.v = undefined; } },
   };
   const kontext = {
-    vdPodAnmeldung: A, vdPodChiffrat: C, vdPodLws: require('../pod/lws.js'),
+    vdPodAnmeldung: A, vdPodChiffrat: C, vdPodLws: require(path.join(POD, 'lws.js')),
     document: { readyState: 'complete', getElementById: el, createElement: () => el('neu-' + Math.random()), querySelector: () => null },
     window: { opener, addEventListener: (t, f) => { if (t === 'message') hoerer = f; } },
     fetch: async () => ({ ok: true, text: async () => '<#me> <http://www.w3.org/ns/pim/space#storage> <' + SPEICHER + '>.\n' }),
@@ -343,7 +392,7 @@ test('[Kind-Pod·Brücke·erstes] ohne ETag in der Antwort bleibt nichts liegen 
   const p = s.ablagePuts();
   assert.equal(p.length, 1);
   assert.ok(s.anfragen.some((x) => x.methode === 'DELETE' && x.adresse === p[0].adresse), 'die eben angelegte Ablage wird zurückgenommen');
-  assert.equal(s.el('fehler').textContent, 'kind-ohne-etag');
+  assert.equal(s.el('fehler').textContent, 'Die Ablage ist nicht vollständig. Bitte prüfen Sie die Datei bei Ihrem Pod-Anbieter.');
   assert.deepEqual(s.antworten(), []);
   assert.equal(s.lager.v, undefined, 'kein Verzeichnis-Eintrag');
 });
@@ -773,7 +822,7 @@ test('[Kind-Pod·Nachtrag·Brücke·Reihenfolge] (b) der alte Grant fällt erst 
   n.senden(ersetzAuftrag({ ablauf: ABLAUF }));
   await n.ja();
   assert.deepEqual(n.antworten(), [], 'keine Erfolgsmeldung an die Anwendung');
-  assert.match(n.el('fehler').textContent, /grant-dienst-500/);
+  assert.match(n.el('fehler').textContent, /^Die Ablage ist nicht vollständig\. /);
   // ROT-BEWEIS (b): fiele der alte Grant zuerst, wäre er nach dem Scheitern weg.
   const zuerst = await seite({ dienst: true, vorher, grantScheitert: true,
     quelle: QUELLE.replace('var schritte = [grantNeu, eintragNeu, grantAltWeg];', 'var schritte = [grantAltWeg, grantNeu, eintragNeu];') });

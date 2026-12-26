@@ -12,6 +12,7 @@ const fs = require('node:fs');
 const { test, expect } = require('@playwright/test');
 const { dialogAbbrechen } = require('./durchklick-abnahme-helpers.js');
 const { oeffneApp, depotAnlegen, ausgabeWegHerunterladen } = require('./helpers');
+const { pdfText } = require('../helfer/pdf-text.js');
 
 async function mitPerson(page) {
   await oeffneApp(page);
@@ -119,7 +120,7 @@ test('Teil C: das Bereichs-PDF trägt nach der Freigabe die Bedingung als zweite
   await page.click('#m-dritt');
   const [download] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#m-ok'); await ausgabeWegHerunterladen(page); })()]);
   const pdf = fs.readFileSync(await download.path()).toString('latin1');
-  expect(pdf).toContain('(bedingung.json)');
+  expect(pdf).toContain(pdfText('bedingung.json'));
   expect(pdf).toContain('/AFRelationship /Supplement');
   const e = await letzterEintrag(page);
   expect(pdf).toContain(e.vereinbarung.angebot.bevorzugt.pruefsumme);
@@ -131,6 +132,6 @@ test('[Rot-Beweis] Teil C: ohne Festlegung trägt dasselbe PDF keinen Bedingungs
   await depotAnlegen(page);
   const [download] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => { window.__vdOeffentlich.flowBereichPdf('identity', { zweck: 'aufbewahren' }); })]);
   const pdf = fs.readFileSync(await download.path()).toString('latin1');
-  expect(pdf).not.toContain('(bedingung.json)');
+  expect(pdf).not.toContain(pdfText('bedingung.json'));
   expect(pdf).toContain('/AFRelationship /Data');
 });

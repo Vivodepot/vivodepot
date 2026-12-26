@@ -20,13 +20,14 @@
    fallen auf.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { webcrypto } = require('node:crypto');
 const { ladeKern } = require('./load-kern.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 
 const FINGERABDRUECKE = Object.freeze([
   ['SHA-256/SHA-512 Startwert', /0x6a09e667|\b1779033703\b/i],

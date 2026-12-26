@@ -1,5 +1,5 @@
 'use strict';
-/* K2 Geräte-Import: XML und CSV strömend lesen (xmlStromLeser, csvStromLeser im Kern). Gegenstand ist der erfundene Apple-Health-Export
+/* K2 Geräte-Import: XML und CSV strömend lesen (xml-strom@1 und csv-strom@1 aus formats/). Gegenstand ist der erfundene Apple-Health-Export
    aus tools/geraete-export-synthetisch.js (fester Seed). Geprüft wird, dass der Strom-Leser am selben kleinen Fall dieselben Records
    liefert wie xml@1 und der Erzeuger, gleich wie die Bytes in Stücke geschnitten sind, auch direkt aus dem ZIP; dass die Wurzel früh
    gemeldet wird; dass der CSV-Strom dieselben Zeilen liefert wie csv@1; und dass jede Gefahr einen benannten Grund ergibt, ohne Wurf. */
@@ -16,7 +16,7 @@ const EINHEITEN = ['Record', 'Correlation'];
 const stuecke = (buf, n) => { const out = []; for (let i = 0; i < buf.length; i += n) out.push(new Uint8Array(buf.subarray(i, i + n))); return out; };
 const xmlLesen = (buf, n, extra) => {
   const einheiten = [];
-  const l = V.xmlStromLeser(Object.assign({ einheiten: EINHEITEN, beiEinheit: (e) => { einheiten.push(e); } }, extra || {}));
+  const l = V.STROM_LESER['xml-strom@1'].neu(Object.assign({ einheiten: EINHEITEN, beiEinheit: (e) => { einheiten.push(e); } }, extra || {}));
   for (const s of stuecke(buf, n)) if (l.schreib(s) === false) break;
   return Object.assign(l.ende(), { liste: einheiten });
 };
@@ -60,7 +60,7 @@ test('[Strom·ZIP] sieben Tage aus dem ZIP: die Stücke von zipEintragLesen gehe
     const { zip, records } = G.appleExportZip({ tage: 7, seed: 1, stored });
     const e = V.zipVerzeichnisLesen(zip).eintraege[0];
     const liste = [];
-    const l = V.xmlStromLeser({ einheiten: EINHEITEN, beiEinheit: (x) => { liste.push(x); } });
+    const l = V.STROM_LESER['xml-strom@1'].neu({ einheiten: EINHEITEN, beiEinheit: (x) => { liste.push(x); } });
     let stueckZahl = 0;
     const z = await V.zipEintragLesen(zip, e, { jeStueck: (s) => { stueckZahl++; return l.schreib(s); } });
     assert.equal(z.grund, null);
@@ -75,7 +75,7 @@ test('[Strom·ZIP] sieben Tage aus dem ZIP: die Stücke von zipEintragLesen gehe
 test('[Strom·Wurzel] die Wurzel kommt mit dem ersten Stück, ohne dass die Datei gelesen ist; false bricht benannt ab', () => {
   const buf = Buffer.from(G.exportXml({ tage: 1, seed: 2 }).text, 'utf8');
   let wurzel = null, attrs = null, einheiten = 0;
-  const l = V.xmlStromLeser({ einheiten: EINHEITEN, beiWurzel: (n, a) => { wurzel = n; attrs = a; return false; }, beiEinheit: () => { einheiten++; } });
+  const l = V.STROM_LESER['xml-strom@1'].neu({ einheiten: EINHEITEN, beiWurzel: (n, a) => { wurzel = n; attrs = a; return false; }, beiEinheit: () => { einheiten++; } });
   assert.equal(l.schreib(new Uint8Array(buf.subarray(0, 120))), false);
   assert.equal(wurzel, 'HealthData');
   assert.equal(attrs.locale, 'de_DE');
@@ -112,7 +112,7 @@ test('[Strom·Rot] mehr Einheiten oder Bytes als die Grenze: strom-zu-gross; ein
   assert.equal(xmlLesen(buf, 4096, { grenzen: { einheiten: Number.MAX_SAFE_INTEGER, bytes: Number.MAX_SAFE_INTEGER } }).grund, null, 'Heben wirkt nicht, die Datei bleibt lesbar');
   const zeilen = ['a;b'];
   for (let i = 0; i < 20; i++) zeilen.push(i + ';x');
-  const c = V.csvStromLeser({ grenzen: { einheiten: 5 } });
+  const c = V.STROM_LESER['csv-strom@1'].neu({ grenzen: { einheiten: 5 } });
   c.schreib(Buffer.from(zeilen.join('\n')));
   assert.equal(c.ende().grund, 'strom-zu-gross');
 });
@@ -130,7 +130,7 @@ test('[Strom·Rot] Bytes, die kein UTF-8 sind: strom-kodierung (XML und CSV), au
   assert.equal(xmlLesen(kaputt, 3).grund, 'strom-kodierung');
   const halb = Buffer.concat([Buffer.from('<HealthData/>'), Buffer.from([0xE2, 0x82])]);
   assert.equal(xmlLesen(halb, 100).grund, 'strom-kodierung', 'halbes Zeichen am Ende');
-  const c = V.csvStromLeser({});
+  const c = V.STROM_LESER['csv-strom@1'].neu({});
   c.schreib(Buffer.concat([Buffer.from('a;b\n1;'), Buffer.from([0xFF]), Buffer.from('\n')]));
   assert.equal(c.ende().grund, 'strom-kodierung');
 });
@@ -141,7 +141,7 @@ test('[Strom·CSV] dieselben Zeilen wie csv@1: Anführungszeichen, verdoppelte "
   assert.equal(erwartet.length, 3);
   for (const n of [1, 2, 5, 1000]) {
     const zeilen = [];
-    const c = V.csvStromLeser({ beiZeile: (z) => { zeilen.push(Object.assign({}, z)); } });
+    const c = V.STROM_LESER['csv-strom@1'].neu({ beiZeile: (z) => { zeilen.push(Object.assign({}, z)); } });
     for (const s of stuecke(Buffer.from(text, 'utf8'), n)) c.schreib(s);
     const r = c.ende();
     assert.equal(r.grund, null, 'Stück ' + n);
@@ -151,10 +151,10 @@ test('[Strom·CSV] dieselben Zeilen wie csv@1: Anführungszeichen, verdoppelte "
 });
 
 test('[Strom·Rot] ein am Dateiende offenes Anführungszeichen: csv-kaputt; ein Rückruf mit false: strom-abgebrochen', () => {
-  const c = V.csvStromLeser({});
+  const c = V.STROM_LESER['csv-strom@1'].neu({});
   c.schreib(Buffer.from('a;b\n1;"offen\n2;3\n'));
   assert.equal(c.ende().grund, 'csv-kaputt');
-  const d = V.csvStromLeser({ beiZeile: () => false });
+  const d = V.STROM_LESER['csv-strom@1'].neu({ beiZeile: () => false });
   d.schreib(Buffer.from('a;b\n1;2\n3;4\n'));
   const r = d.ende();
   assert.equal(r.grund, 'strom-abgebrochen');

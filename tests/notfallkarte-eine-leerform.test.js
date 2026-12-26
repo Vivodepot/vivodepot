@@ -16,7 +16,7 @@ async function zeilenMitUnbekanntemCode(opt) {
   await V.depotAnlegen('pw');
   V.akteurSelbstErklaeren('Maria');
   V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', ['kein-code-dieser-liste']);
-  return V.notfallKernModell();
+  return V.cardModel();
 }
 
 test('[Notfallkarte] ein nicht auflösbarer Code steht nicht als „nicht hinterlegt“ auf der Karte', async () => {

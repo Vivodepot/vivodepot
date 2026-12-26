@@ -197,6 +197,11 @@ Registrar-Anker sind getrennte Listen; ein Zugangs-Anker ergibt `anker-unbekannt
   `certificatePolicies` wird an der Norm belegt. Abnahme: Tabelle im Bericht zum Wort für den Anker.
 - **Vor dem ersten Eintrag in `OID4VP_REGISTRAR_ANKER`, Frist:** Die Registrar-Anker bekommen eine Frist wie die Liste „Zugang“ (Punkt 16). Abnahme: Fall „Liste abgelaufen“ ergibt `nicht-registriert`.
 
+**Nachtrag 24.12.2026 · Ort.** Die Prüfung steht seit dem 24.12.2026 in `crypto/openid4vp.js`, die der Bau in die Anwendung einsetzt (U2-ADR-146). Im Text
+oben heißen: `oid4vpAnfragePruefen` jetzt `checkRequest` (`openid4vp.check-request`), `_anfrageRegistrierungPruefen` jetzt `checkRegistration`,
+`OID4VP_REGISTRAR_ANKER` jetzt `REGISTRAR_ANCHORS`, `oid4vpPraesentationBauen` jetzt `buildPresentation`, `_x509ClientIdBinden` jetzt `bindClientId`. Prüfungen,
+Reihenfolge, Gründe und die vier Bedingungen sind unverändert. Weg zum Nachsehen: `grep -n "function " crypto/openid4vp.js`.
+
 ### E · Der X.509-Leser
 
 20. **Eigener Leser im Produktteil des Kerns, keine Bibliothek.**
@@ -304,6 +309,12 @@ Passwort; das Einmalpasswort bleibt der zweite Weg.
     Wächter `tools/krypto-aufrufer-pruefen.js` (Aufruf und Übergabe als Wert) und gebunden in
     `tests/krypto-aufrufer-noble-seed.test.js`. Bis 02.11.2026 nannte dieser ADR die Bibliothek nicht.
 
+**Nachtrag 23.12.2026, Ort und feste Texte.** Die Ableitung aus Punkt 9 und die Domänen stehen in `crypto/answer-key.js`; der Bau setzt die Datei ein,
+kein Modul nennt einen ihrer Texte. Das Info-Präfix und die Domänen „antwort“ und „sdjwt-halter“ ändern sich nie: Mit einem anderen Zeichen entsteht ein
+anderer Schlüssel, und das Depot erkennt früher gesendete Antworten nicht mehr als eigene. `tests/answer-key-texts.test.js` hält jeden Text wörtlich, die
+Schlüssel beider Domänen aus einem festen Seed und zwei Antworten aus dem Kern vor dem Umzug. Fehlt die Datei, entsteht kein Schlüssel, und es wird
+nichts signiert. Der Kern gibt nur den Antwort-Seed hinein. Die in Punkt 36 genannte Stelle heißt dort `keyFromSeed`.
+
 ### K · Ungeprüfte Stelle: Schlüssel je Anfrage (Nachtrag 02.11.2026)
 
 37. **Abdruck in der Ableitung.** Für `aud` mit „unsigniert:“ hängt die info hinter der Kennung den SHA-256 der Anfrage
@@ -359,17 +370,25 @@ konformitaet:
       Kein Anzeigetext in Kern und Lese-App nennt eine signierte Antwort „geprüft“, „verifiziert“ oder „echt“; die Lese-App zeigt
       Unverändertheit, Schlüssel-Abdruck und „zuerst am“ bzw. „neuer Schlüssel“ als Sachangabe, und eine Antwort ohne PID gilt und
       wird nicht als mangelhaft gezeigt.
-    zustand: offen
-    frist: 2026-12-31
-    bedingung: Erweiterung von tests/vertrauen-nie-aus-selbstauskunft.test.js und Probe zur Antwort-Signatur (geplant), je mit Rot-Beweis
-    herkunft: U2-ADR-501 (15.10.2026)
+    zustand: erfuellt
+    herkunft: U2-ADR-501 (15.10.2026); eingetragen am 25.12.2026
+    pruefung:
+      - tests/vertrauen-nie-aus-selbstauskunft.test.js "[Vertrauen·Signatur] kein Text des Signaturstands der Antwort sagt „geprüft“, „verifiziert“ oder „echt“"
+      - tests/vertrauen-nie-aus-selbstauskunft.test.js "[Vertrauen·Signatur·Rot-Beweis] ein neuer Signaturtext mit „verifiziert“ wird gefunden, ohne in einer Liste zu stehen"
+      - tests/lese-app-signierte-antwort.test.js "[Signierte Antwort·Anzeige] neuer Schlüssel, dann „zuerst am“; nie „geprüft“, keine PID verlangt"
+      - tests/lese-app-signierte-antwort.test.js "[Signierte Antwort·Wortliste·Rot-Beweis] ein „geprüft“ oder eine Warnung im Signaturstand wird gefunden"
   - aussage: >-
       Der Antwort-Seed liegt im verschlüsselten Teil des Depots, wird beim ersten Bedarf angelegt, übersteht Passwortwechsel und
       Wiederherstellung, und Sicherungen aus der Fassung davor und mit Seed öffnen mit Kern und Lese-App.
-    zustand: offen
-    frist: 2026-12-31
-    bedingung: Sicherbarkeits-Probe in tests/antwort-seed-sicherbarkeit.test.js (geplant)
-    herkunft: U2-ADR-501 (15.10.2026)
+    zustand: erfuellt
+    herkunft: U2-ADR-501 (15.10.2026); eingetragen am 25.12.2026
+    pruefung:
+      - tests/antwort-seed-sicherbarkeit.test.js "[Antwort-Seed·Anlegen] ein frisches Depot trägt keinen Seed; der erste Bedarf legt 32 Byte an, jeder weitere liefert dieselben"
+      - tests/antwort-seed-sicherbarkeit.test.js "[Sicherbarkeit·Passwortwechsel] der Seed übersteht den Passwortwechsel byte-gleich"
+      - tests/antwort-seed-sicherbarkeit.test.js "[Sicherbarkeit·Wiederherstellung] der Seed übersteht die Wiederherstellung mit dem Code byte-gleich, auch in der danach geschriebenen Datei"
+      - tests/antwort-seed-sicherbarkeit.test.js "[Sicherbarkeit·vor dem Wagen] die v515-Datei und das Vorführ-Depot öffnen in der Lese-App; der Kern legt in beiden beim Bedarf einen Seed an"
+      - tests/antwort-seed-sicherbarkeit.test.js "[Sicherbarkeit·mit Seed] heutiger Kern und Lese-App öffnen eine Sicherung mit Seed; die Lese-App zeigt ihn nicht"
+      - tests/antwort-seed-sicherbarkeit.test.js "[Sicherbarkeit·Kern vor dem Wagen·Rot-Beweis] ohne Versionstor schriebe er über den Sprung; auf gleicher Stufe fiele ein verlorener Seed auf"
   - aussage: >-
       Zwei Stellen ergeben zwei verschiedene Schlüssel, dieselbe Stelle denselben; eine unsignierte Anfrage mit der Kennung einer
       geprüften Stelle ergibt nie deren Schlüssel; nach Sicherung, frischem Öffnen und Wiederherstellung mit neuem Passwort bleibt der
@@ -391,12 +410,20 @@ konformitaet:
       - tests/holder-schluessel-unverknuepfbar.test.js "[Holder·Rot-Beweis P5] ohne den Abdruck in der Ableitung ergäbe dieselbe anbieterId denselben Schlüssel"
       - tests/kern-antwort-signieren.test.js "[Antwort-Signatur·Sicherbarkeit] Sicherung, frischer Kern, Wiederherstellung mit Code und neuem Passwort: derselbe Schlüssel je Stelle"
   - aussage: >-
-      Die Lese-App nimmt nur eine Ed25519-Signatur an und weist ein geändertes Byte, ein fremdes aud und den JWS einer anderen
-      Anfrage ab.
-    zustand: offen
-    frist: 2026-12-31
-    bedingung: Proben zur Antwort-Signatur (geplant)
-    herkunft: U2-ADR-501 (15.10.2026)
+      Die Lese-App nimmt nur eine Ed25519-Signatur an und weist ein geändertes Byte und den JWS einer anderen Anfrage ab; ein
+      fremdes aud weist sie mit gebundener Kennung ab. Ohne gebundene Kennung und auf dem Weg mit Einmalpasswort gleicht sie
+      aud nicht ab, sondern nennt es nur als Sachangabe.
+      Ohne getragene Anfrage vergleicht sie den Vorgang oder die Kennung nur mit dem geschützten Kopf derselben Nachricht; eine
+      absichtlich umetikettierte Hülle erkennt sie dann nicht.
+    zustand: erfuellt
+    herkunft: U2-ADR-501 (15.10.2026), Punkte 26 und 35; Wortlaut am 25.12.2026 auf den gebauten Stand gebracht
+    pruefung:
+      - tests/lese-app-signierte-antwort.test.js "[Signierte Antwort·Abweisung] alg ES256, none und HS256: abgewiesen, bevor gerechnet wird"
+      - tests/lese-app-signierte-antwort.test.js "[Signierte Antwort·Abweisung] ein gekipptes Byte in der Nutzlast: abgewiesen"
+      - tests/lese-app-signierte-antwort.test.js "[Signierte Antwort·Abweisung] die Antwort auf eine andere Anfrage: abgewiesen"
+      - tests/lese-app-signierte-antwort.test.js "[Signierte Antwort·Abweisung·gebunden] mit einer GEBUNDENEN Kennung (Wagen V3b) weist die Prüfung ein fremdes aud ab"
+      - tests/lese-app-signierte-antwort.test.js "[Signierte Antwort·Einmalpasswort] auf dem Passwortweg gibt es keinen Abgleich; die Signatur wird geprüft, aud nur angezeigt"
+      - tests/lese-app-signierte-antwort.test.js "[Signierte Antwort·ungebunden·Rot-Beweis] ein Öffnen-Weg, der die ungebundene anbieterId auswertet, behauptete einen Abgleich"
   - aussage: >-
       ANTWORT_SIGNIEREN steht in der ersten Fassung, die das Lesen signierter Antworten ausliefert, aus; ab der Fassung des
       Umlegens läuft jeder Weg zu antwortJwe* über das Signieren.

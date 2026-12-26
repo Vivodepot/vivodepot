@@ -18,7 +18,7 @@ for (const produkt of Object.keys(FAELLE)) {
     const { V } = ladeKern({ produkt });
     await V.depotAnlegen('Kurzakte-Suche-2026!');
     V.akteurSelbstErklaeren('Probe');
-    const anlassId = V.kurzakteAnlassId();
+    const anlassId = V.summaryOccasionId();
     assert.ok(anlassId, 'der Katalog nennt einen Anlass mit IPS-Ausgabe');
     const label = V.anlaesseAlle().find((a) => a.id === anlassId).label;
     const fehlt = FAELLE[produkt].woerter.filter((w) => !V._sucheAlleTreffer(w).some((e) => e.quelle === 'anlass' && e.label === label));

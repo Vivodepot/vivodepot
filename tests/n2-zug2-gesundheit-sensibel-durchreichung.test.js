@@ -11,7 +11,7 @@
          trotzdem — bei einem Bereich, dessen Felder durchgehend Artikel 9
          DSGVO sind. Diese Hälfte allein erklärt den vollen Befund und ist
          hier vollständig mit Regel-18-Beleg geschlossen.
-     (a) — `flowGesundheitFhirExport`s `aufFortfahren`-Lambda verwarf das von
+     (a) — `flowSummaryExport`s `aufFortfahren`-Lambda verwarf das von
          `exportAuswahlEphemerAnwenden` übergebene `{sensibel:false}`. Der
          Fix ist trotzdem richtig (er hält den API-Vertrag ein, den
          `export-durchgang.test.js` Test 27 für JEDEN `aufFortfahren`-Aufrufer
@@ -103,11 +103,12 @@ test('[N2·Zug2·Rotmachbarkeit] ohne den Sensibel-Gate im Builder fällt der Mu
   const src = fs.readFileSync(KERN, 'utf8');
   // v835 (29.09.2026): die Liste des Gates trägt seither auch die vier NFD-Felder (Schwangerschaft, Weglaufgefährdung).
   // 19.10.2026: die Liste geht seither durch _rohFuerAusgabe (Unterfeld-Entscheidung); der Mutant streicht allein das Gate.
-  const gate = "    if (!inklSensibel && feldIstSensibel(def, bereich)) continue;\n";
-  // 13.12.2026 (Schema 111): die Felder des Builders stehen im Modul (zuordnung.ipsFelder), die Schleife läuft über _ipsFelder; das Gate bleibt.
-  const anker = "  for (const feldId of _ipsFelder) {\n    const bereich = ipsBereich, def = feldDefFuer(bereich, feldId);\n" + gate;
+  // 23.12.2026: das Gate steht in _releasedSummaryFields, der Stelle, die dem Schreiber (formats/fhir-ips.js) die Felder gibt.
+  const gate = "(!sensitive && feldIstSensibel(def, area))";
+  // 13.12.2026 (Schema 111): die Felder stehen im Modul (zuordnung.ipsFelder); das Gate bleibt im Kern.
+  const anker = "    if (!asked || " + gate;
   assert.ok(src.split(anker).length === 2, 'Anker des Sensibel-Gates genau einmal gefunden (sonst umbenannt)');
-  const mutantSrc = src.replace(anker, anker.slice(0, -gate.length) + '    // GEPFLANZT: kein Sensibel-Gate mehr\n');
+  const mutantSrc = src.replace(anker, anker.slice(0, -gate.length) + 'false');
   const mutantDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kern-n2-zug2-gate-mutant-'));
   const mutant = path.join(mutantDir, 'kern-n2-zug2-gate-mutant.html');
   fs.writeFileSync(mutant, mutantSrc, 'utf8');

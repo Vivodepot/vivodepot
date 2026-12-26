@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
-const { vorlageAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
+const { vorlagenOrdnerAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
 const lesen = (p) => JSON.parse(fs.readFileSync(path.join(REPO, p), 'utf8'));
 const TABELLE = require('../tools/lib/feldkatalog-voll.js').bezuegeVoll();   // volle Bezüge (18.12.2026)
 const LISTEN = lesen('bereiche/fim-codelisten.json');
@@ -25,12 +25,14 @@ const kopie = (o) => JSON.parse(JSON.stringify(o));
 const FIM = (t) => t.zeilen.filter((z) => z.datensatz === 'fim-baukasten');
 
 // Felddefinition zu einer Kennung „bereich.feld“ oder „bereich.liste/unterfeld“, aus der Bereichsvorlage des Feldkatalogs.
-const vorlagen = new Map();
+// Die Vorlage wird über Bereich und Feld gefunden: der öffentliche Katalog nennt sie nicht (22.12.2026).
+const ORDNER = vorlagenOrdnerAufloesen(REPO, path.join(REPO, 'tools', 'bereich-templates')); // zuschnitt-privat: öffentlich liest die Probe die erfundenen Gegenstücke
+const VORLAGEN = (ORDNER ? fs.readdirSync(ORDNER) : []).filter((n) => n.endsWith('.json')).sort((a, b) => a.length - b.length)   // das Grundstück vor seiner Fassung
+  .map((n) => JSON.parse(fs.readFileSync(path.join(ORDNER, n), 'utf8')));
 function feldDef(kennung) {
   const k = KATALOG.felder.find((f) => f.kennung === kennung);
   if (!k) return null;
-  // Über die Vorlagen-Auflösung: im öffentlichen Stand tritt das erfundene Gegenstück der Bereichsvorlage ein.
-  if (!vorlagen.has(k.template)) vorlagen.set(k.template, JSON.parse(fs.readFileSync(vorlageAufloesen(REPO, path.join(REPO, 'tools', 'bereich-templates', k.template)), 'utf8')));
+  // Über die Vorlagen-Auflösung: im öffentlichen Stand treten die erfundenen Gegenstücke der Bereichsvorlagen ein.
   const [feldId, unterId] = kennung.slice(kennung.indexOf('.') + 1).split('/');
   let def = null;
   const such = (o) => {
@@ -39,7 +41,7 @@ function feldDef(kennung) {
     if (o.id === feldId && o.typ) { def = o; return; }
     Object.values(o).forEach(such);
   };
-  such(vorlagen.get(k.template));
+  for (const v of VORLAGEN) such((v.bereiche || {})[k.bereich]);
   if (def && unterId) def = (def.unterFelder || []).find((u) => u.id === unterId) || null;
   return def;
 }

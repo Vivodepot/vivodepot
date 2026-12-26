@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 const { ladeLesen } = require('./load-lesen.js');
 const { ladeGenerator } = require('./load-generator.js');
-const { ladeIssuer } = require('./load-issuer.js');
+const { ladeIssuer, issuerHtml } = require('./load-issuer.js');
 
 /* ══ 1 · Kern ══════════════════════════════════════════════════════════════ */
 
@@ -91,23 +91,29 @@ test('[Glied 10·Rot 4/4] VC-Issuer: ein Modul ersetzt genau einen Text, und das
 
 /* ══ Die Zusicherungen, die für alle vier gelten ═══════════════════════════ */
 
-test('[Glied 10] der Rückfall im Markup ist byte-gleich mit der Tabelle — sonst zeigt die Seite zwei Wahrheiten', () => {
+test('[Glied 10] Studio: der Ort eines gehobenen Textes steht leer im Markup — die Tabelle ist die eine Quelle', () => {
   const fs = require('node:fs'), path = require('node:path');
-  for (const [datei, selektorText] of [
-    ['vivodepot-studio.html', null],
-    ['vivodepot-vc-issuer.html', null],
-  ]) {
-    const lader = datei.includes('studio') ? ladeGenerator : ladeIssuer;
-    const { V } = lader();
-    const quelle = fs.readFileSync(path.join(__dirname, '..', datei), 'utf8');
-    for (const ort of V.TEXTSATZ_MARKUP_ORTE) {
-      const text = V.TEXTSATZ_TEXTE_EINGEBAUT[ort.kennung];
-      assert.ok(typeof text === 'string' && text, datei + ': ' + ort.kennung + ' hat einen eingebauten Wortlaut');
-      // Der Wortlaut MUSS auch im Markup stehen — er ist der Rückfall, solange kein Skript lief.
-      assert.ok(quelle.includes('>' + text + '<'),
-        datei + ': der Wortlaut von ' + ort.kennung + ' steht nicht byte-gleich im Markup');
-    }
-    assert.equal(selektorText, null);
+  const { V } = ladeGenerator();
+  const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+  for (const ort of V.TEXTSATZ_MARKUP_ORTE) {
+    const text = V.TEXTSATZ_TEXTE_EINGEBAUT[ort.kennung];
+    assert.ok(typeof text === 'string' && text, ort.kennung + ' hat einen eingebauten Wortlaut');
+    const klasse = ort.selektor.split('.').pop();
+    const inhalt = [...quelle.matchAll(new RegExp('class="' + klasse + '"[^>]*>([^<]*)<', 'g'))].map((m) => m[1]);
+    assert.deepEqual(inhalt, [''], ort.kennung + ': der Ort trägt einen eigenen Text oder fehlt');
+  }
+});
+
+test('[Glied 10] Issuer: jede Kennung im Markup hat einen Text im Modul, und der gefertigte Aussteller zeigt genau ihn', () => {
+  const { V } = ladeIssuer();
+  const html = issuerHtml();
+  const glatt = (t) => t.replace(/<\/?(strong|code)>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const orte = [...html.matchAll(/<([a-z0-9]+)\b[^<>]*\sdata-t="([^"]+)"[^<>]*>((?:[^<]|<\/?(?:strong|code)>)*)<\/\1>/g)];
+  assert.ok(orte.length > 50, 'Vorbedingung: Orte gefunden');
+  for (const [, , kennung, inhalt] of orte) {
+    assert.ok(V.TEXTSATZ_TEXTE_EINGEBAUT[kennung], kennung + ' steht im Textsatz-Modul');
+    assert.equal(glatt(inhalt), V.T(kennung).replace(/\*\*|`/g, ''), kennung);
+    assert.doesNotMatch(inhalt + V.T(kennung), /\{(?:marke|domain|issuerId)\}/, kennung + ': ein Platzhalter bleibt sichtbar');
   }
 });
 

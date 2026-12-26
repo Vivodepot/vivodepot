@@ -4,7 +4,30 @@
   "moduleVersion": 1,
   "anbieterId": "vivodepot",
   "regeln": {
-    "sprachkennung": "en-GB"
+    "sprachkennung": "en-GB",
+    "namensgenitiv": {
+      "endung": "’s",
+      "nach": {
+        "s": "’"
+      }
+    },
+    "einheitenwoerter": [
+      "IU",
+      "drops",
+      "drop",
+      "tablets",
+      "tablet",
+      "capsules",
+      "capsule",
+      "puffs",
+      "puff",
+      "hours",
+      "years",
+      "months",
+      "days",
+      "weeks",
+      "times"
+    ]
   },
   "texte": {
     "strings:sprunglinkText.text": "Skip to content",
@@ -47,6 +70,8 @@
     "strings:idbPasswortUndBeschaedigt.text": "This password doesn't open any depot on this device. One depot here is damaged, so the password can't be tried on it.",
     "strings:mappeAndereDatei.text": "Choose another file",
     "strings:oeffnenKeinStand.text": "There's no depot on this device to open. Choose your depot file.",
+    "strings:anwendungUnvollstaendig.text": "This application is incomplete. Your depot file is unchanged. Please download the application again.",
+    "strings:applicationIncompleteNothingCreated.text": "This application is incomplete. No depot was created. Please download the application again.",
     "strings:pwMinHinweis.text": "at least 12 characters",
     "strings:pwSetzenUngleich.text": "The two passwords don't match.",
     "strings:sicherungsdateiOeffnen.text": "Open backup file",

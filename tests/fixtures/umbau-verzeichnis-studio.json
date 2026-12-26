@@ -3497,15 +3497,8 @@
       "art": "feld",
       "beschriftung": "",
       "fundort_alt": "dlg-module",
-      "zustand": "gemessen",
-      "neuer_platz": {
-        "ort": "Weitere Bausteinarten (unverändert)",
-        "weg": {
-          "alle": [
-            "#tu-orcid"
-          ]
-        }
-      }
+      "zustand": "entfällt mit Befund",
+      "befund": "KENNUNGEN-AUS-MODUL (23.12.2026): das feste Feld entfällt im HTML; das Skript baut je Kennungsart des Registers (checkedIds) ein Feld tu-<art> in #tu-kennungen, #tu-orcid steht dort weiter, wenn die Art da ist"
     },
     {
       "kennung": "tu-beitrag-knopf",

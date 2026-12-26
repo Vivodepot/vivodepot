@@ -90,7 +90,7 @@ test('[K7·6] flowEinlesenZentral: der Bereichs-Filter — aktuell sechs Bereich
      zwölf und hätte `wohnen` still aus der Zählung genommen. */
   const alle = V.bereicheAlle().map((s) => s.id);
   const mitEigenemFormat = new Set(
-    V.IMPORT_FORMATE.filter((f) => f.kategorie === 'sektor').map((f) => f.sektor)
+    V.formatListe('import').filter((f) => f.kategorie === 'sektor').map((f) => f.sektor)
   );
   const ohneEigenesFormat = alle.filter((id) => !mitEigenemFormat.has(id));
   // Diese Probe hält den GEMESSENEN Zustand fest (Regel 23/18-Beleg für den Bericht), sie ist

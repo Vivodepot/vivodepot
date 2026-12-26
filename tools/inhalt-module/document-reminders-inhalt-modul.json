@@ -1,0 +1,44 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "document-reminders",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "chips": [
+      {
+        "months": 12,
+        "text": "dokHinzuJahre1"
+      },
+      {
+        "months": 36,
+        "text": "dokHinzuJahre3"
+      },
+      {
+        "months": 120,
+        "text": "dokHinzuJahre10"
+      }
+    ],
+    "list": [
+      {
+        "months": 0,
+        "text": "erinnerungIntervallKein"
+      },
+      {
+        "months": 6,
+        "text": "erinnerungIntervall6"
+      },
+      {
+        "months": 12,
+        "text": "erinnerungIntervall12"
+      },
+      {
+        "months": 24,
+        "text": "erinnerungIntervall24"
+      },
+      {
+        "months": 36,
+        "text": "erinnerungIntervall36"
+      }
+    ]
+  }
+}

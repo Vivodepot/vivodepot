@@ -78,6 +78,7 @@
    Terminal simulieren; die CLI selbst verbietet das (s. o.).
    ════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
+const { schluesseldateiOeffnen, schluesseldateiSatz } = require('./lib/zertifikat-datei.js');
 const path = require('node:path');
 const { ladeIssuer } = require('../tests/load-issuer.js');
 const { mehrerePassphrasenVonStdinLesen } = require('./modul-erzeugen.js');
@@ -135,7 +136,7 @@ async function lauf(schluesseldateiArg, altePassphraseArg, neuePassphraseArg) {
 
   let privateKeyJwk;
   try {
-    privateKeyJwk = await ISSUER.entschluesseleSchluesselJwk(geparst, altePassphrase);
+    privateKeyJwk = await schluesseldateiOeffnen(ISSUER, geparst, altePassphrase);
   } catch (e) {
     altePassphrase = null;
     abbrechen('Entsperren mit der alten Passphrase fehlgeschlagen: ' + e.message);
@@ -170,7 +171,7 @@ async function lauf(schluesseldateiArg, altePassphraseArg, neuePassphraseArg) {
     neuerWrapper = await ISSUER.schuetzeSchluesselJwk(privateKeyJwk, neuePassphrase);
   } catch (e) {
     privateKeyJwk = null;
-    abbrechen('Neu-Schützen mit der neuen Passphrase fehlgeschlagen: ' + e.message);
+    abbrechen('Neu-Schützen mit der neuen Passphrase fehlgeschlagen: ' + schluesseldateiSatz(e));
     return false;
   }
 
@@ -180,7 +181,7 @@ async function lauf(schluesseldateiArg, altePassphraseArg, neuePassphraseArg) {
      Schlüssel zurück". */
   let rueckentsperrt;
   try {
-    rueckentsperrt = await ISSUER.entschluesseleSchluesselJwk(neuerWrapper, neuePassphrase);
+    rueckentsperrt = await schluesseldateiOeffnen(ISSUER, neuerWrapper, neuePassphrase);
   } catch (e) {
     privateKeyJwk = null;
     abbrechen('Gegenprüfung fehlgeschlagen: die neu geschützte Datei lässt sich mit der neuen Passphrase nicht wieder öffnen — NICHTS geschrieben.');

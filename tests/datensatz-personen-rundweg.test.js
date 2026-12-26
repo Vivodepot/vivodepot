@@ -11,6 +11,7 @@
    Geburtsdatum, Telefon) reisen nicht mit (Verweis-Export-Regel D0).
    ROT: ohne Block `personen` oder ohne Datensatz-Leser kommt die Person ohne Namen oder gar nicht an. Die Angaben sind erfunden. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const { ladeMitAusgabe, warteAufDateien } = require('./ausgabe-fang.js');
 
@@ -128,8 +129,8 @@ test('[Personen·Rundweg·Rot-Beweis] ohne Block personen an der Quelle kommt di
   const fs = require('node:fs');
   const os = require('node:os');
   const path = require('node:path');
-  const STELLE = '  _antwortVerweiseAufloesen(ds, [], new Set());\n  return ds;\n}';
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const STELLE = '  _antwortVerweiseAufloesen(ds, [], new Set(), inklSensibel);\n  return ds;\n}';
+  const kern = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
   assert.equal(kern.split(STELLE).length - 1, 1, 'Vorbedingung: die eine Stelle steht genau einmal');
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-personen-rundweg-rot-'));
   const kopie = path.join(ordner, 'vivodepot.html');

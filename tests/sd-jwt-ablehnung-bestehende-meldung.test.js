@@ -16,10 +16,7 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
 function gruendeDerBindung(quelltext) {
-  const start = quelltext.indexOf('async function sdJwtOffenlegungenGebunden(');
-  assert.ok(start >= 0, 'sdJwtOffenlegungenGebunden nicht gefunden');
-  const ende = quelltext.indexOf('\n}\n', start);
-  const koerper = quelltext.slice(start, ende);
+  const koerper = require('./helfer/source-functions.js').functionText('crypto/sd-jwt.js', 'disclosuresBound', quelltext);
   const aus = new Set();
   for (const m of koerper.matchAll(/grund:\s*'([a-z0-9-]+)'/g)) aus.add(m[1]);
   return [...aus].sort();
@@ -30,7 +27,7 @@ function abweichungen(textFuer, gruende, erwartet) {
 
 test('[SD-JWT·Meldung] jeder Ablehnungsgrund der Bindung zeigt den vorhandenen Satz', () => {
   const { V } = ladeKern();
-  const gruende = gruendeDerBindung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'));
+  const gruende = gruendeDerBindung();
   assert.ok(gruende.includes('offenlegung-nicht-gebunden') && gruende.length >= 4, 'Gründe nicht gelesen: ' + gruende.join(', '));
   const erwartet = V.STRINGS.importUngueltig;
   assert.ok(typeof erwartet === 'string' && erwartet.length > 0);
@@ -46,5 +43,5 @@ test('[SD-JWT·Meldung] jeder Ablehnungsgrund der Bindung zeigt den vorhandenen 
 test('[SD-JWT·Meldung·Rot-Beweis] ein Grund mit eigenem Text fällt auf', () => {
   const textFuer = (g) => (g === 'offenlegung-doppelt' ? 'Eigener Satz' : 'Vorhandener Satz');
   assert.deepEqual(abweichungen(textFuer, ['offenlegung-nicht-gebunden', 'offenlegung-doppelt'], 'Vorhandener Satz'), ['offenlegung-doppelt']);
-  assert.deepEqual(gruendeDerBindung("async function sdJwtOffenlegungenGebunden(t) {\n  return { grund: 'a-b' };\n}\n"), ['a-b']);
+  assert.deepEqual(gruendeDerBindung("  async function disclosuresBound(t) {\n    return { grund: 'a-b' };\n  }\n"), ['a-b']);
 });

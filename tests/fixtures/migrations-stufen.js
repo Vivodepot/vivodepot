@@ -435,12 +435,13 @@ const STUFEN = [
      Flachfeld-Gates — kein Wizard schreibt sie mehr, kein Nachbauweg existiert. Entscheidung (Vorlage „Weg 2 mit Migration"): 'ja' zieht als echte Instrument-Zeile um,
      DIESELBE Regel wie beim b16-Import (_b16InstrumentZeilen — eine Regel, nicht zwei), inklusive
      ihrer Detailfelder. Ein Wert, der nicht 'ja' ist (hier: 'nein'), ist im Zeilen-Modell nicht
-     eindeutig abbildbar und zieht ins Rettungsfeld (U2-ADR-050). Eine Probe deckt beide Zweige:
+     eindeutig abbildbar und steht seit 24.12.2026 in der Notiz der Person, als sensibel (vorher in einem
+     Rettungsfeld, das niemand sah). Eine Probe deckt beide Zweige:
      patientenverfuegung mit 'ja' + zwei Detailfeldern (Zeile inkl. Details, Gate+Details leer),
-     vorsorgevollmacht mit 'nein' (kein Zeile, Rettungsfeld). */
+     vorsorgevollmacht mit 'nein' (keine Zeile, Notiz). */
   { nach: 52, was: 'vollmacht_vorhanden/patientenverf_vorhanden/betreuungsverfuegung: \'ja\' wird '
                  + 'Instrument-Zeile (mit Detailfeldern, dieselbe Regel wie b16-Import), \'nein\' '
-                 + 'zieht ins Rettungsfeld („Tote Leitfelder", 11.08.2026)',
+                 + 'steht in der Notiz („Tote Leitfelder", 11.08.2026, geändert 24.12.2026)',
     baue: () => basis(51, {
       vorsorge: {
         vollmacht_vorhanden: 'nein',
@@ -459,7 +460,8 @@ const STUFEN = [
           && !liste.some((r) => r && r.instrument === 'enduring-power-of-attorney')
           && v.patientenverf_vorhanden === undefined && v.patientenverf_ort === undefined
           && v.organspende === undefined
-          && v.vollmacht_vorhanden === undefined && v.vollmacht_vorhanden_frueher === 'nein';
+          && v.vollmacht_vorhanden === undefined && v.vollmacht_vorhanden_frueher === undefined
+          && /: nein$/.test(d.sektoren.identity.furtherDetails) && d.sensibelFelder.identity.furtherDetails === true;
     } },
 
   /* ── „Tote Leitfelder", erweitert · Stufe 52 (19.09.2026, dod-stand#B8/UMBAU_RUECKSTAND,
@@ -710,8 +712,8 @@ const STUFEN = [
      beide gleich, beide verschieden mit Rettungsfeld) — ausführlicher als das vorher/nachher-
      Gerüst hier leisten könnte, wie schon bei Stufe 59 (M3 Eintrag-Bezug). */
   { nach: 63, was: 'finanzen.dt_rentenversicherungsnr entfällt als eigenes Feld, geht in '
-                 + 'sozialversicherung.rentenversicherungsnummer auf; abweichende Altwerte ins '
-                 + 'Rettungsfeld dt_rentenversicherungsnr_frueher („Die Rentenver'
+                 + 'sozialversicherung.rentenversicherungsnummer auf; abweichende Altwerte in '
+                 + 'die Notiz der Person („Die Rentenver'
                  + 'sicherungsnummer wird aufgelöst", 14.08.2026)',
     /* B8 (23.09.2026): gebaute Alt-Datei statt `geprueftIn`, damit tests/lese-app-migrations-paritaet.test.js
        diese Stufe auch durch die Lese-App schickt. Die ausführliche Probe bleibt tests/rv-nummer-vereinheitlichung.test.js. */

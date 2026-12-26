@@ -131,3 +131,8 @@ konformitaet:
       - tests/konformitaet/externe-validatoren.mjs
         "[Extern] jedes Erzeugnis des Generators traegt sein erwartetes Urteil"
 ```
+
+## Nachtrag 23.12.2026: Ort des Katalogs
+
+Die wählbaren Schlüssel für `empfaengerkreis.vertretung` stehen im Inhalts-Modul `representation-grounds` (U2-ADR-129, Nachtrag vom selben Tag).
+Was der Kreis unter einer Grundlage tragen darf, nennt dort `scope`; ohne Angabe nichts.

@@ -272,13 +272,14 @@ konformitaet:
       - tests/antwort-dateiname.test.js "[Antwort·Dateiname·Rot-Beweis] mit dem alten Ausdruck stünde das Aktenzeichen im Namen und im Label"
   - aussage: >-
       Ohne Passwort zeigt die Tabelle der Fach-Einträge keine Lücke, ein Vielfaches von vier Einträgen in einer Feldform und
-      keinen neuen Tür-Salt gleich dem Depot-Salt; Inhaberin und Empfänger öffnen wie vorher, der Lesepfad ist der von v1038.
+      keinen neuen Tür-Salt gleich dem Depot-Salt; Inhaberin und Empfänger öffnen wie vorher, der Lesepfad ist bis auf die
+      Fehlerkennungen der von v1038.
     zustand: erfuellt
     herkunft: U2-ADR-520 Nr. 3, Posten HUELLE-AUFBAU-VERDECKEN (04.11.2026)
     pruefung:
       - tests/huelle-aufbau-verdecken.test.js "[Hülle·Fächer] ohne Passwort: keine Lücke, vier gleich gebaute Fach-Einträge, kein Tür-Salt gleich dem Depot-Salt"
       - tests/huelle-aufbau-verdecken.test.js "[Hülle·Öffnen] Inhaberin und Empfänger öffnen wie vorher, ein falsches Passwort meldet dasselbe"
-      - tests/huelle-aufbau-verdecken.test.js "[Hülle·ältere Leser] der Lesepfad in Kern und Lese-App ist zeichengleich mit v1038; er öffnet die Datei mit Attrappen"
+      - tests/huelle-aufbau-verdecken.test.js "[Hülle·ältere Leser] der Lesepfad in Kern und Lese-App ist bis auf die Fehlerkennungen zeichengleich mit v1038; er öffnet die Datei mit Attrappen"
       - tests/huelle-aufbau-verdecken.test.js "[Hülle·Rot-Beweis] ohne Attrappen fehlt Fach 3 sichtbar und die Fachzahl verrät die Kreise"
       - tests/huelle-aufbau-verdecken.test.js "[Hülle·Rot-Beweis] mit dem Depot-Salt als Tür-Salt wären echte Fächer von den Attrappen zu unterscheiden"
       - tests/huelle-aufbau-verdecken.test.js "[Hülle·Schutz] ein Fach-Eintrag mit anderer Feldform wird nicht geschrieben"

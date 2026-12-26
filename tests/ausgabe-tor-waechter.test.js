@@ -47,14 +47,15 @@ const AUSGABEWEGE = [
    ohne Tor). */
 const LESER_AUFRUFER = [
   { funktion: 'baueAusMapping', grund: 'Formate aus einem Feld-Mapping, prüft das Tor zusätzlich vor der Sensibel-Prüfung' },
-  { funktion: 'sdJwtVcIdentitaet', grund: 'SD-JWT Identität, strukturierte Anschrift (adrLesen)' },
-  { funktion: '_fimFelderMitBezug', grund: 'FIM/XÖV-Felder mit Bezug auf einen Abschnitt' },
-  { funktion: 'vcardIdentitaet', grund: 'vCard der eigenen Identität' },
+  { funktion: '_formatAddress', grund: 'die Anschrift als ein Objekt in einem Schreiber nach Modulangaben (Identitätsnachweis), prüft das Tor vor der Regel für die Anschrift' },
+  { funktion: '_referencedValues', grund: 'FIM/XÖV-Felder mit Bezug auf einen Abschnitt' },
+  { funktion: '_releasedIdentity', grund: 'Kontaktdaten der eigenen Identität für die Format-Datei (vCard)' },
   { funktion: 'familienNameMitZweitem', grund: 'Mapping SD-JWT Identität: family_name trägt den zweiten Nachnamen mit (Helfer der Tabelle)' },
 ];
-/* (e) In einem Ausgabe-Mapping (`const …_MAPPING = Object.freeze(…)`) liest kein transform den Rohwert per `feldRohwert(`
+/* (e) In einem Ausgabe-Mapping (`const …_MAPPING = Object.freeze(…)`, seit 19.12.2026 auch die Mechanik der Format-Module
+   `const FORMAT_MECHANIK` und `const FORMAT_BAUSTEINE`) liest kein transform den Rohwert per `feldRohwert(`
    am Tor vorbei; ein weiteres Feld kommt über `_liesSektorWertText` (Durchsicht vom 03.11.2026: secondLastName). */
-const MAPPING_RE = /(?:^|\n)const\s+([A-Z0-9_]*MAPPING)\s*=\s*Object\.freeze\(/g;
+const MAPPING_RE = /(?:^|\n)const\s+([A-Z0-9_]*MAPPING|FORMAT_MECHANIK|FORMAT_BAUSTEINE)\s*=\s*Object\.freeze\(/g;
 function mappingBereiche(code) {
   const out = [];
   let m;
@@ -72,7 +73,7 @@ function mappingBereiche(code) {
 }
 const HALBES_TOR_ERLAUBT = [
   { funktion: 'wizardSchrittVerborgen', grund: 'Assistenten-Schritt: das Tor liest die Tasche des Schritts, kein Abschnittsfeld eines Bereichs' },
-  { funktion: '_pvDokumentDaten', grund: 'Patientenverfügungs-Dokument: Tore der Schritte des Bauplans, ausgewertet gegen dieselbe Tasche wie im Assistenten' },
+  { funktion: '_engineData', grund: 'Patientenverfügungs-Dokument: Tore der Schritte des Bauplans, ausgewertet gegen dieselbe Tasche wie im Assistenten' },
   { funktion: 'docxBereichModell', grund: 'Word-Modell ohne Aufrufer im Kern (Export seit 21.08.2026 entfallen), eigener Posten NIEDRIG; '
     + 'wird es wieder an eine Ausgabe gehängt, gehört es ins Register oben' },
 ];
@@ -185,13 +186,14 @@ test('[AUSGABE-TOR] (a·Negativprobe) der Wächter schlägt an, wenn ein Ausgabe
   assert.ok(z >= 0 && zh > z, 'empfaengerZuschnittModell ruft _wertNachTor nicht');
   const ohneHelfer = torLueckenImKern(code.slice(0, zh) + '_wertOhneTor(' + code.slice(zh + '_wertNachTor('.length));
   assert.ok(ohneHelfer.some((x) => /ohne feldSichtbar.*empfaengerZuschnittModell/.test(x)), 'Zuschnitt ohne Tor nicht erkannt: ' + ohneHelfer.join(' | '));
-  // Rot-Beweis (e): ein transform in der Tabelle, das wieder feldRohwert liest, fällt auf; der Leser selbst steht im Helfer der Tabelle.
-  const vc = mappingBereiche(code).find((x) => x.name === 'VC_IDENTITAET_MAPPING');
-  const t = vc ? code.indexOf('transform: familienNameMitZweitem', vc.von) : -1;
-  assert.ok(vc && t > vc.von && t < vc.bis, 'transform des Familiennamens (Verweis auf den Helfer) nicht in der Tabelle gefunden');
-  const roh = torLueckenImKern(code.slice(0, t) + "transform: (w) => feldRohwert('identity', 'secondLastName') || familienNameMitZweitem(w)"
-    + code.slice(t + 'transform: familienNameMitZweitem'.length));
-  assert.ok(roh.some((x) => /feldRohwert im Ausgabe-Mapping VC_IDENTITAET_MAPPING/.test(x)), 'feldRohwert im Mapping nicht erkannt: ' + roh.join(' | '));
+  // Rot-Beweis (e): ein Wandler in der Mechanik, der wieder feldRohwert liest, fällt auf; der Leser selbst steht im Helfer.
+  const vc = mappingBereiche(code).find((x) => x.name === 'FORMAT_MECHANIK');
+  const verweis = ': familienNameMitZweitem,';
+  const t = vc ? code.indexOf(verweis, vc.von) : -1;
+  assert.ok(vc && t > vc.von && t < vc.bis, 'Wandler des Familiennamens (Verweis auf den Helfer) nicht in der Mechanik gefunden');
+  const roh = torLueckenImKern(code.slice(0, t) + ': (w) => feldRohwert(x, y) || familienNameMitZweitem(w),'
+    + code.slice(t + verweis.length));
+  assert.ok(roh.some((x) => /feldRohwert im Ausgabe-Mapping FORMAT_MECHANIK/.test(x)), 'feldRohwert im Mapping nicht erkannt: ' + roh.join(' | '));
   const helferOhneTor = code.indexOf('function familienNameMitZweitem(');
   assert.ok(helferOhneTor >= 0 && aufrufe(code.slice(helferOhneTor, helferOhneTor + 700), '_liesSektorWertText').length === 1, 'Helfer liest den zweiten Nachnamen nicht über den Leser mit Tor');
 });
@@ -203,7 +205,8 @@ test('[AUSGABE-TOR] (b) die Positivliste des halben Tors ist gepflegt: jeder Ein
   assert.deepEqual(HALBES_TOR_ERLAUBT.filter((e) => !genutzt.has(e.funktion)).map((e) => e.funktion), [],
     'Positivliste nennt Funktionen ohne Aufruf (Eintrag streichen)');
   const mappings = mappingBereiche(code);
-  assert.ok(mappings.length >= 5, 'Messweg läuft nicht: zu wenige Ausgabe-Mappings gefunden (' + mappings.length + ')');
+  // Seit 19.12.2026 (Kern raus, Klasse 5) stehen die Wandler der Ausgabe-Mappings gesammelt in FORMAT_MECHANIK.
+  assert.ok(mappings.some((b) => b.name === 'FORMAT_MECHANIK'), 'Messweg läuft nicht: FORMAT_MECHANIK nicht gefunden (' + mappings.map((b) => b.name).join(', ') + ')');
   const leserGenutzt = new Set(aufrufe(code, '_liesSektorWertText').map((a) =>
     (mappings.find((b) => b.von < a.pos && a.pos < b.bis) || {}).name || umschliessend(fns, a.pos)));
   assert.deepEqual(LESER_AUFRUFER.filter((e) => !leserGenutzt.has(e.funktion)).map((e) => e.funktion), [],

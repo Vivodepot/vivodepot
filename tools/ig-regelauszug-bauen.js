@@ -65,6 +65,17 @@ const LIZENZ = 'CC0-1.0';
 // Codes aus Systemen dieser Herausgeberin (HL7) stehen unter CC0 wie die Pakete; alles andere bleibt draußen (s. Kopf, BINDUNGEN).
 const HL7_SYSTEM = /^http:\/\/(?:hl7\.org\/fhir\/|terminology\.hl7\.org\/)/;
 const BINDUNG_STAERKEN = Object.freeze(['required', 'extensible']);
+/* The wording of the result: ids of the text set. The kernel reads them from here and knows no rule by name (U2-ADR-045, addendum 2026-12-23). */
+const TEXTS = Object.freeze({
+  passed: 'strings:igChipGeprueft.text',
+  oneDeviation: 'strings:igChipAbweichung.text',
+  deviations: 'strings:igChipAbweichungen.text',
+  deviationsTitle: 'strings:igAbschnittAbweichungen.text',
+  notesTitle: 'strings:igAbschnittHinweise.text',
+  notChecked: 'strings:igAbschnittUngeprueft.text',
+  limits: 'strings:igOhneTerminologie.text',
+  rules: Object.freeze({ min: 'strings:igRegelMin.text', max: 'strings:igRegelMax.text', fix: 'strings:igRegelFix.text', pat: 'strings:igRegelPat.text', ziel: 'strings:igRegelZiel.text', bindung: 'strings:igRegelBindung.text' }),
+});
 const MODUL_KOPF = Object.freeze({ modulTyp: 'pruefmodul', kennung: 'fhir-dokumente', art: 'fhir-struktur@1' });
 
 function _paketLesen(ordner, kennung, cache) {
@@ -329,7 +340,7 @@ function bauen({ ordner = FIXTURE_ORDNER, dokumente = FIXTURE_DOKUMENTE, ohnePro
     for (const f of [...p.benutzt].sort()) { const roh = quellen.find((x) => x.datei === f).roh; for (const x of [h, h5]) { x.update(f + '\n'); x.update(roh); } }
     return { paket: p.kennung, lizenz: p.lizenz, dateien: p.benutzt.size, sha256: h.digest('hex'), sha512: h5.digest('hex') };
   });
-  return { ...MODUL_KOPF, ...(kennung ? { kennung } : {}), fhirBasis: FHIR_BASIS, ...(core ? { basisPaket: R4_CORE } : {}), fassung: 1, erzeugtVon: 'tools/ig-regelauszug-bauen.js', pakete, dokumente: docs, profile, basis,
+  return { ...MODUL_KOPF, ...(kennung ? { kennung } : {}), fhirBasis: FHIR_BASIS, ...(core ? { basisPaket: R4_CORE } : {}), fassung: 1, erzeugtVon: 'tools/ig-regelauszug-bauen.js', texts: TEXTS, pakete, dokumente: docs, profile, basis,
     ...(Object.keys(wertemengen).length ? { wertemengen } : {}) };
 }
 

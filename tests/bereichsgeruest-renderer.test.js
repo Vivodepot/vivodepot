@@ -117,7 +117,7 @@ test('[Gerüst] Chip „Keine“ an der Liste: setzen, zurücknehmen, mit Eintra
   k.V.ausdruecklichKeineSetzen('identity', 'formerNames', false);
   k.V.listenEintragHinzufuegen('identity', 'formerNames', { name: 'Meier' });
   assert.ok(!inhalt(k).includes('data-ausdruecklich-keine-setzen="identity.formerNames"'), 'mit Eintrag gibt es keinen Chip');
-  assert.throws(() => k.V.ausdruecklichKeineSetzen('identity', 'formerNames', true), /befüllt/);
+  assert.throws(() => k.V.ausdruecklichKeineSetzen('identity', 'formerNames', true), { code: 'ausdruecklich-keine-befuellt' });
 });
 
 test('[Gerüst] Listeneinträge klappen auf: Eintrag vor Person, Fachdetail zugeklappt, Knöpfe bleiben', async () => {
@@ -154,12 +154,31 @@ test('[Gerüst] die Prüfung der Deklaration nennt Verstöße gegen die Gerüst-
   const meldung = (g) => V.geruestDeklarationPruefen({ gruppen: g }, ids).join('|');
   assert.match(meldung([{ id: 'B', felder: ['a'] }, { id: 'D', felder: ['a'] }]), /feld-doppelt/);
   assert.match(meldung([{ id: 'D', felder: ['a'] }, { id: 'B', felder: ['b'] }]), /reihenfolge/);
-  assert.match(meldung([{ id: 'E', felder: ['a'] }]), /e-ohne-eingabefelder/);
-  assert.match(meldung([{ id: 'F', felder: ['a', 'b'] }]), /f-nicht-genau-ein-feld/);
-  assert.match(meldung([{ id: 'A1', titel: 't' }, { id: 'A2', titel: 't' }, { id: 'A3', titel: 't' }, { id: 'A3', titel: 't' }]), /reihenfolge|zu-viele/);
+  assert.match(meldung([{ id: 'E', felder: ['a'] }]), /fristen-ohne-eingabefelder/);
+  assert.match(meldung([{ id: 'F', felder: ['a', 'b'] }]), /zu-viele-felder:F/);
+  assert.match(meldung([{ id: 'A1', titel: 't' }, { id: 'A2', titel: 't' }, { id: 'A3', titel: 't' }, { id: 'A3', titel: 't' }]), /reihenfolge/);
   assert.match(meldung([{ id: 'B', felder: ['zz'] }]), /feld-unbekannt/);
-  assert.match(meldung([{ id: 'E', abgeleitet: [{ feld: 'a' }] }]), /e-feld-ohne-heimat/);
+  assert.match(meldung([{ id: 'E', abgeleitet: [{ feld: 'a' }] }]), /frist-feld-ohne-heimat/);
   assert.match(meldung([{ id: 'X' }]), /gruppe-unbekannt/);
+});
+
+test('[Gerüst·Plätze] Reihenfolge, Titel und Darstellung kommen aus dem Modul bereich-ablauf; ohne sie gibt es keinen Platz', async () => {
+  assert.doesNotMatch(fs.readFileSync(KERN, 'utf8'), /\['A1', 'A2'|geruestTitel[A-Z]/);
+  const text = ladeKern({}).html;
+  const stelle = /"geruestPlaetze":(\[[^\]]*\])/;
+  const plaetze = JSON.parse(stelle.exec(text)[1]);
+  assert.deepEqual(plaetze.map((p) => p.id), ['A1', 'A2', 'A3', 'B', 'C', 'D', 'E', 'F']);
+  const mit = (neu) => {
+    const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-geruest-'));
+    TEMP_ORDNER.push(ordner);
+    fs.writeFileSync(path.join(ordner, 'vivodepot.html'), text.replace(stelle, () => '"geruestPlaetze":' + JSON.stringify(neu)));
+    return ladeKern({ htmlPfad: path.join(ordner, 'vivodepot.html') }).V;
+  };
+  // Rot-Beweis: ein anderes Modul ordnet anders, ein leeres kennt keinen Platz.
+  const zweiPlaetze = { gruppen: [{ id: 'D', felder: ['a'] }, { id: 'B', felder: ['b'] }] };
+  assert.deepEqual(mit(plaetze).geruestDeklarationPruefen(zweiPlaetze), ['reihenfolge:B']);
+  assert.deepEqual(mit(plaetze.slice().reverse()).geruestDeklarationPruefen(zweiPlaetze), []);
+  assert.deepEqual(mit([]).geruestDeklarationPruefen(zweiPlaetze), ['gruppe-unbekannt:D', 'gruppe-unbekannt:B']);
 });
 
 test('[Gerüst] das Register ist leer, solange kein Bereich eine Deklaration trägt; Bereiche ohne Eintrag rendern wie bisher', async () => {

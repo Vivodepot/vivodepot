@@ -1,0 +1,41 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "card-places",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "EMPFAENGER_ZUSCHNITT",
+  "eintraege": {
+    "empfaengerName": [
+      {
+        "sektor": "identity",
+        "feld": "givenName"
+      },
+      {
+        "sektor": "identity",
+        "feld": "familyName"
+      },
+      {
+        "sektor": "identity",
+        "feld": "secondLastName"
+      }
+    ],
+    "angehoerigenName": [
+      {
+        "sektor": "identity",
+        "feld": "givenName"
+      },
+      {
+        "sektor": "identity",
+        "feld": "familyName"
+      }
+    ],
+    "menschen": {
+      "sektor": "people",
+      "feld": "menschen"
+    },
+    "instrumente": {
+      "sektor": "advanceCare",
+      "feld": "provisionInstruments"
+    }
+  }
+}

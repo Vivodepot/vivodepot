@@ -4,7 +4,7 @@
 
    Bisher zeigte die Mappen-Vorschau eines Entlassbriefs oder einer Patientenkurzakte nur das Narrativ des Ausstellers und
    eine lose Messwerttabelle. Was nur in der Struktur steht (Diagnose in Condition.code, Allergie, Dosierung, Blutdruck in
-   component[]), fehlte. `_fhirSektionStruktur` liest jede Composition.section in Dokumentreihenfolge, löst ihre
+   component[]), fehlte. `document.read` (formats/fhir-document.js) liest jede Composition.section in Dokumentreihenfolge, löst ihre
    section.entry-Verweise NUR innerhalb des Bündels auf und liefert je Ressource eine Zeile aus Daten (kein HTML). Nichts wird
    abgeleitet oder berechnet; fehlt ein Feld, bleibt es leer. Das Narrativ bleibt je Sektion erhalten (Alles-oder-nichts-Regel
    aus U2-ADR-076 unverändert).
@@ -20,20 +20,37 @@ const lies = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', n), 'utf8')
 const IPS = () => lies('fhir-struktur-eigenprobe-ips.json');
 const HDR = () => lies('fhir-struktur-eigenprobe-hdr.json');
 
+/* Since 2026-12-23 formats/fhir-document.js reads the document (`document.read`); the kernel cleans the passages and draws. */
+const lesen = (V, text) => V.FORMAT_FUNCTIONS.internal['document.read'](text);
 function struktur(text) {
   const { V } = ladeKern();
-  assert.equal(typeof V._fhirSektionStruktur, 'function', '_fhirSektionStruktur fehlt im Kern');
-  return { V, s: V._fhirSektionStruktur(text) };
+  assert.equal(typeof V.FORMAT_FUNCTIONS.internal['document.read'], 'function', 'formats/fhir-document.js fehlt im Kern');
+  return { V, s: lesen(V, text) };
 }
-const sektion = (s, titel) => s.sektionen.find((x) => x.titel === titel);
+const sektion = (s, titel) => s.sections.find((x) => x.title === titel);
+
+/* The file itself as text, for a red proof: one place changed, called with the kernel functions that it uses for reading. */
+const QUELLE = fs.readFileSync(path.join(__dirname, '..', 'formats', 'fhir-document.js'), 'utf8');
+function leserAus(quelle) {
+  const kernel = { ownValue: (map, key) => (Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined),
+    parseJson: (text) => { try { return JSON.parse(text); } catch (e) { return null; } },
+    settings: (format) => ladeKern().V.formatAngaben(format), listed: (entries) => ladeKern().V.listed(entries), listedGroups: (entries) => entries.join('; '),
+    dosageText: (resource, element) => ladeKern().V._calledFormat('document', 'dosage')(JSON.stringify({ resource, element })) };
+  return new Function('kernel', quelle + '\nreturn format_fhir_document(kernel);')(kernel).internal['document.read'].write;
+}
+function mitAenderung(alt, neu) {
+  assert.equal(QUELLE.split(alt).length, 2, 'Vorbedingung: die Stelle steht genau einmal in der Datei');
+  return leserAus(QUELLE.replace(alt, () => neu));
+}
 
 test('[FHIR-Struktur·HDR] die Diagnose steht nur in Condition.code und wird je Sektion gelesen', () => {
   const { s } = struktur(HDR());
   const d = sektion(s, 'Diagnosen bei Entlassung');
   assert.ok(d, 'Sektion „Diagnosen bei Entlassung“');
   assert.equal(d.code, '11535-2');
-  assert.equal(d.zeilen.length, 1);
-  assert.deepEqual(d.zeilen[0], { typ: 'Condition', diagnose: 'Lungenentzündung <script>alert(1)</script>', status: 'Resolved', beginn: '2026-10-11' },
+  assert.equal(d.rows.length, 1);
+  assert.equal(d.rows[0].type, 'Condition');
+  assert.deepEqual(d.rows[0].read, { diagnosis: 'Lungenentzündung <script>alert(1)</script>', status: 'Resolved', onset: '2026-10-11' },
     'Rohwert aus der Struktur; das Escapen ist Sache der Darstellung');
 });
 
@@ -51,75 +68,79 @@ test('[FHIR-Struktur·Sektionscodes] alle Codes einer Sektion bleiben erhalten, 
 
 test('[FHIR-Struktur·IPS] Allergie, Medikation, Impfung, Eingriff und Gerät kommen aus der Struktur', () => {
   const { s } = struktur(IPS());
-  assert.deepEqual(sektion(s, 'Allergien und Intoleranzen').zeilen,
-    [{ typ: 'AllergyIntolerance', substanz: 'Penicillin', kritikalitaet: 'high', reaktion: 'Nesselsucht', status: 'Active' }]);
-  assert.deepEqual(sektion(s, 'Medikation').zeilen, [{ typ: 'MedicationStatement', wirkstoff: 'Ramipril 5 mg', dosierung: '1-0-0 morgens', status: 'active' }]);
-  assert.deepEqual(sektion(s, 'Impfungen').zeilen, [{ typ: 'Immunization', impfstoff: 'Tetanus-Diphtherie', datum: '2024-05-10', status: 'completed' }]);
-  assert.deepEqual(sektion(s, 'Eingriffe').zeilen, [{ typ: 'Procedure', prozedur: 'Blinddarmentfernung', datum: '1988-07-14' }]);
-  assert.deepEqual(sektion(s, 'Medizinprodukte').zeilen, [{ typ: 'Device', geraet: 'Herzschrittmacher' }]);
-  assert.deepEqual(sektion(s, 'Probleme').zeilen, [{ typ: 'Condition', diagnose: 'Bluthochdruck', status: 'Active', beginn: '2019-03-01' }]);
+  const gelesen = (titel) => sektion(s, titel).rows.map((z) => ({ type: z.type, ...z.read }));
+  assert.deepEqual(gelesen('Allergien und Intoleranzen'),
+    [{ type: 'AllergyIntolerance', substance: 'Penicillin', criticality: 'high', reaction: 'Nesselsucht', status: 'Active' }]);
+  assert.deepEqual(gelesen('Medikation'), [{ type: 'MedicationStatement', substance: 'Ramipril 5 mg', dosage: '1-0-0 morgens', status: 'active' }]);
+  assert.deepEqual(gelesen('Impfungen'), [{ type: 'Immunization', vaccine: 'Tetanus-Diphtherie', date: '2024-05-10', status: 'completed' }]);
+  assert.deepEqual(gelesen('Eingriffe'), [{ type: 'Procedure', procedure: 'Blinddarmentfernung', date: '1988-07-14' }]);
+  assert.deepEqual(gelesen('Medizinprodukte'), [{ type: 'Device', device: 'Herzschrittmacher' }]);
+  assert.deepEqual(gelesen('Probleme'), [{ type: 'Condition', diagnosis: 'Bluthochdruck', status: 'Active', onset: '2019-03-01' }]);
 });
 
 test('[FHIR-Struktur·Werte] Blutdruck aus component[] und eine Herzfrequenz als valueInteger erscheinen', () => {
   const { s } = struktur(IPS());
-  const z = sektion(s, 'Ergebnisse').zeilen;
+  const z = sektion(s, 'Ergebnisse').rows;
   assert.equal(z.length, 2);
-  assert.equal(z[0].analyt, 'Blutdruck');
-  assert.equal(z[0].wert, 'systolisch 120 mmHg; diastolisch 80 mmHg', 'jede Komponente mit eigenem Namen, nichts zusammengerechnet; UCUM-Code ohne eckige Klammern');
-  assert.equal(z[1].wert, '64');
-  assert.equal(z[1].datum, '2026-10-28');
+  assert.equal(z[0].read.analyte, 'Blutdruck');
+  assert.equal(z[0].read.value, 'systolisch 120 mmHg; diastolisch 80 mmHg', 'jede Komponente mit eigenem Namen, nichts zusammengerechnet; UCUM-Code ohne eckige Klammern');
+  assert.equal(z[1].read.value, '64');
+  assert.equal(z[1].read.day, '2026-10-28');
 });
 
 test('[FHIR-Struktur·Reihenfolge] die Sektionen stehen in Dokumentreihenfolge', () => {
-  const { s } = struktur(IPS());
-  assert.deepEqual(s.sektionen.map((x) => x.titel),
+  const { V, s } = struktur(IPS());
+  assert.deepEqual(s.sections.map((x) => x.title),
     ['Probleme', 'Medikation', 'Allergien und Intoleranzen', 'Impfungen', 'Ergebnisse', 'Eingriffe', 'Medizinprodukte', 'Sozialanamnese', 'Sonstiges']);
 });
 
 test('[FHIR-Struktur·Rückfall] ohne Einträge bleibt das Narrativ; ein unbekannter Typ wird benannt, nicht verschluckt', () => {
-  const { s } = struktur(IPS());
+  const { V, s } = struktur(IPS());
   const soz = sektion(s, 'Sozialanamnese');
-  assert.deepEqual(soz.zeilen, []);
-  assert.match(soz.narrativ.html, /Nichtraucherin/);
+  assert.deepEqual(soz.rows, []);
+  assert.match(V._safeMarkup(soz.markup), /Nichtraucherin/);
   const sonst = sektion(s, 'Sonstiges');
-  assert.deepEqual(sonst.zeilen, []);
-  assert.deepEqual(sonst.unbekannt, ['Flag']);
-  assert.match(sonst.narrativ.html, /Hinweis im Text/);
+  assert.deepEqual(sonst.rows, []);
+  assert.deepEqual(sonst.unknown, ['Flag']);
+  assert.match(V._safeMarkup(sonst.markup), /Hinweis im Text/);
 });
 
 test('[FHIR-Struktur·Grenze] ein Verweis nach außen wird nicht aufgelöst', () => {
-  const { s } = struktur(HDR());
+  const { V, s } = struktur(HDR());
   const v = sektion(s, 'Weiteres Vorgehen');
-  assert.deepEqual(v.zeilen, []);
-  assert.equal(v.unaufgeloest, 1);
-  assert.match(v.narrativ.html, /Kontrolle in vier Wochen/);
+  assert.deepEqual(v.rows, []);
+  assert.equal(v.unresolved, 1);
+  assert.match(V._safeMarkup(v.markup), /Kontrolle in vier Wochen/);
 });
 
 test('[FHIR-Struktur·Kopf] Patientin, Aussteller, Datum und Aufenthalt aus der Struktur', () => {
   const { s } = struktur(HDR());
-  assert.deepEqual(s.kopf, { patient: 'Erika Beispiel', geburtsdatum: '1961-04-02', aussteller: 'Testklinik Musterhausen', datum: '2026-10-20',
-    aufenthalt: { art: 'inpatient encounter', von: '2026-10-12', bis: '2026-10-20' } });
+  // The view never showed the day of birth; the PDF does, and reads it from `facts`.
+  assert.deepEqual(s.facts.person, [{ text: 'Erika Beispiel' }, { day: '1961-04-02' }]);
+  assert.equal(ladeKern().V.documentPdfModel(HDR(), {}).untertitel, 'Erika Beispiel · 02.04.1961');
+  assert.deepEqual(s.head, { patient: 'Erika Beispiel', issuer: 'Testklinik Musterhausen', day: '2026-10-20',
+    stay: { kind: 'inpatient encounter', from: '2026-10-12', until: '2026-10-20' } });
 });
 
 test('[FHIR-Struktur·Lose] Messwerte ohne Sektion bleiben erhalten, verwiesene nicht doppelt', () => {
-  const { s } = struktur(IPS());
-  assert.deepEqual(s.ohneSektion.map((z) => z.analyt), ['Körpergewicht']);
+  const { V, s } = struktur(IPS());
+  assert.deepEqual(s.outside.map((z) => z.read.analyte), ['Körpergewicht']);
 });
 
 test('[FHIR-Struktur·Defekt] ein defektes text.div unterdrückt das Narrativ, die Struktur bleibt', () => {
   const b = JSON.parse(HDR());
   b.entry[0].resource.section[1].text.div = '<div>offen';
-  const { s } = struktur(JSON.stringify(b));
+  const { V, s } = struktur(JSON.stringify(b));
   const d = sektion(s, 'Diagnosen bei Entlassung');
-  assert.equal(d.narrativ.defekt, true);
-  assert.equal(d.narrativ.html, '');
-  assert.equal(d.zeilen.length, 1);
+  assert.equal(V._safeMarkup(d.markup), null);
+  assert.equal(V._documentPassagesHTML(s).broken, true);
+  assert.equal(V._documentPassagesHTML(s).html, '');
+  assert.equal(d.rows.length, 1);
 });
 
-test('[FHIR-Struktur·Obergrenze] je Sektion höchstens FHIR_STRUKTUR_HOECHSTENS Zeilen, das Kappen wird gemeldet', () => {
+test('[FHIR-Struktur·Obergrenze] je Sektion höchstens 200 Zeilen, das Kappen wird gemeldet', () => {
   const { V } = ladeKern();
-  const n = V.FHIR_STRUKTUR_HOECHSTENS;
-  assert.ok(Number.isInteger(n) && n > 0);
+  const n = 200;
   const b = JSON.parse(IPS());
   const comp = b.entry[0].resource;
   const viele = [];
@@ -128,31 +149,24 @@ test('[FHIR-Struktur·Obergrenze] je Sektion höchstens FHIR_STRUKTUR_HOECHSTENS
     viele.push({ reference: 'urn:uuid:viel-' + i });
   }
   comp.section[0].entry = viele;
-  const p = V._fhirSektionStruktur(JSON.stringify(b)).sektionen[0];
-  assert.equal(p.zeilen.length, n);
-  assert.equal(p.gekappt, true);
+  const p = lesen(V, JSON.stringify(b)).sections[0];
+  assert.equal(p.rows.length, n);
+  assert.equal(p.truncated, true);
 });
 
 test('[FHIR-Struktur·Leser] kein Bündel, kein Composition: leeres Ergebnis, keine Ausnahme', () => {
   const { V } = ladeKern();
   for (const t of ['', 'kein json', '{"resourceType":"Patient"}', '{"resourceType":"Bundle","entry":[]}']) {
-    assert.deepEqual(V._fhirSektionStruktur(t), { kopf: null, sektionen: [], ohneSektion: [] }, t);
+    assert.deepEqual(lesen(V, t), /"Bundle"/.test(t) ? { measurements: [] } : null, t);
+    assert.equal(V.documentPdfModel(t, {}), null, t);
   }
 });
 
 test('[FHIR-Struktur·Rot-Beweis] ohne den component[]-Zweig bliebe der Blutdruck leer', () => {
-  const os = require('node:os');
-  const roh = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const alt = '  if (Array.isArray(o.component) && o.component.length) {';
-  assert.equal(roh.split(alt).length, 2, 'Vorbedingung: der Zweig steht genau einmal im Kern');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fhir-struktur-'));
-  try {
-    const kopie = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(kopie, roh.replace(alt, '  if (false) {'));
-    const { V } = ladeKern({ htmlPfad: kopie, backen: true });
-    const z = V._fhirSektionStruktur(IPS()).sektionen.find((x) => x.titel === 'Ergebnisse').zeilen;
-    assert.equal(z[0].wert, '', 'die Kopie ohne den Zweig liest den Blutdruck nicht');
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  const ergebnisse = (lese) => lese(IPS()).sections.find((x) => x.title === 'Ergebnisse').rows;
+  assert.notEqual(ergebnisse(leserAus(QUELLE))[0].read.value, '', 'Vorbedingung: unverändert liest die Datei den Blutdruck');
+  const z = ergebnisse(mitAenderung('return own ? [own] : list(o.component).map(', 'return [].map('));
+  assert.equal(z[0].read.value, '', 'die Kopie ohne den Zweig liest den Blutdruck nicht');
 });
 
 /* Fremde Schlüssel (Gegenlesung 30.11.2026, MITTEL): ein Ressourcentyp wie „constructor“ trifft in einer einfachen Tabelle
@@ -170,49 +184,43 @@ function mitFremdenTypen(typen = FREMDE_TYPEN) {
 
 test('[FHIR-Struktur·Eigene Schlüssel] constructor, __proto__, toString: unbekannter Typ, keine Ausnahme, kein falscher Typ', () => {
   const { V } = ladeKern();
-  const p = V._fhirSektionStruktur(mitFremdenTypen()).sektionen[0];
-  assert.deepEqual(p.zeilen, [], 'keine Zeile aus einer geerbten Bau-Funktion');
-  assert.deepEqual(p.unbekannt.slice().sort(), FREMDE_TYPEN.slice().sort());
-  for (const typ of FREMDE_TYPEN) assert.equal(V._fhirZeileHTML({ typ }), '', typ + ': keine Felder aus dem Prototyp');
-  assert.doesNotThrow(() => V._fhirDokumentAnsichtHTML(mitFremdenTypen()));
+  const p = lesen(V, mitFremdenTypen()).sections[0];
+  assert.deepEqual(p.rows, [], 'keine Zeile aus einer geerbten Bau-Funktion');
+  assert.deepEqual(p.unknown.slice().sort(), FREMDE_TYPEN.slice().sort());
+  assert.doesNotThrow(() => V.documentViewHTML(mitFremdenTypen()));
 });
 
-test('[FHIR-Struktur·Deckel] höchstens FHIR_STRUKTUR_TIEFE Ebenen verschachtelter Abschnitte', () => {
+test('[FHIR-Struktur·Deckel] höchstens 8 Ebenen verschachtelter Abschnitte, höchstens 200 Abschnitte', () => {
   const { V } = ladeKern();
-  const n = V.FHIR_STRUKTUR_TIEFE;
-  assert.ok(Number.isInteger(n) && n > 0 && Number.isInteger(V.FHIR_STRUKTUR_SEKTIONEN));
+  const n = 8;
   const b = JSON.parse(IPS());
   let s = { title: 'E1' };
   b.entry[0].resource.section = [s];
   for (let i = 2; i <= n + 5; i++) { const u = { title: 'E' + i }; s.section = [u]; s = u; }
-  assert.equal(V._fhirSektionStruktur(JSON.stringify(b)).sektionen.length, n);
+  assert.equal(lesen(V, JSON.stringify(b)).sections.length, n);
+  b.entry[0].resource.section = Array.from({ length: 205 }, (_, i) => ({ title: 'S' + i }));
+  assert.equal(lesen(V, JSON.stringify(b)).sections.length, 200);
 });
 
 test('[FHIR-Struktur·Eigene Schlüssel·Rot-Beweis] mit dem alten Tabellenzugriff bricht ein „constructor“ die Vorschau', () => {
-  const os = require('node:os');
-  const roh = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const neuZ = '      const bau = _eigenerWert(_FHIR_STRUKTUR_ZEILE, r.resourceType);';
-  assert.equal(roh.split(neuZ).length, 2, 'Vorbedingung: der Zugriff steht genau einmal im Kern');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fhir-struktur-eigen-'));
-  try {
-    const kopie = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(kopie, roh.replace(neuZ, '      const bau = _FHIR_STRUKTUR_ZEILE[r.resourceType];'));
-    const { V } = ladeKern({ htmlPfad: kopie, backen: true });
-    const p = V._fhirSektionStruktur(mitFremdenTypen(['constructor'])).sektionen[0];
-    assert.ok(p.zeilen.length > 0, 'die Kopie baut Zeilen aus geerbten Eigenschaften');
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  const fremd = mitFremdenTypen(['constructor']);
+  const alt = leserAus(QUELLE.split('kernel.ownValue(ROWS, r.resourceType)').join('ROWS[r.resourceType]').split('kernel.ownValue(ROWS, resource.resourceType)').join('ROWS[resource.resourceType]'));
+  assert.deepEqual(leserAus(QUELLE)(fremd).sections[0].unknown, ['constructor'], 'Vorbedingung: unverändert ein unbekannter Typ');
+  let p = null;
+  try { p = alt(fremd); } catch (e) { p = null; }
+  assert.ok(p === null || p.sections[0].unknown.length === 0, 'die Kopie hält „constructor“ für einen bekannten Typ');
 });
 
 /* ── Darstellung: die Mappen-Vorschau baut aus der Struktur je Sektion eine Karte ──────────────────────────────────── */
-const ansicht = (text) => ladeKern().V._fhirDokumentAnsichtHTML(text);
+const ansicht = (text) => ladeKern().V.documentViewHTML(text);
 
 test('[FHIR-Struktur·Ansicht] je Sektion Überschrift, Einträge aus der Struktur, das Narrativ zum Aufklappen', () => {
   const h = ansicht(HDR());
   assert.match(h, /<h4>Diagnosen bei Entlassung<\/h4>/);
   assert.match(h, /<strong>Lungenentzündung &lt;script&gt;alert\(1\)&lt;\/script&gt;<\/strong> · 11\.10\.2026/, 'Diagnose escaped, Beginn als TT.MM.JJJJ');
   assert.doesNotMatch(h, /<script>/, 'kein Rohwert aus der Struktur als HTML');
-  assert.match(h, /<details class="doku-mehr fhir-narrativ-aufklapper"><summary>Text des Ausstellers<\/summary><div class="fhir-narrativ-inhalt">/);
-  assert.match(h, /<p class="fhir-kopf">Für Erika Beispiel · von Testklinik Musterhausen · 20\.10\.2026<\/p>/, 'Kopfzeile');
+  assert.match(h, /<details class="doku-mehr document-passage-more"><summary>Text des Ausstellers<\/summary><div class="document-passage-text">/);
+  assert.match(h, /<p class="document-head">Für Erika Beispiel · von Testklinik Musterhausen · 20\.10\.2026<\/p>/, 'Kopfzeile');
   assert.match(h, /Kontrolle in vier Wochen/, 'Sektion ohne lesbare Einträge: Narrativ offen');
   assert.ok(h.indexOf('Verlauf') < h.indexOf('Diagnosen bei Entlassung') && h.indexOf('Diagnosen bei Entlassung') < h.indexOf('Weiteres Vorgehen'), 'Dokumentreihenfolge');
 });
@@ -242,8 +250,8 @@ test('[FHIR-Struktur·Einheit] der Anzeigetext der Einheit geht vor, sonst der C
   const b = JSON.parse(IPS());
   const obs = b.entry.map((e) => e.resource).find((r) => r.resourceType === 'Observation' && Array.isArray(r.component));
   obs.component[0].valueQuantity.unit = 'mmHg (Anzeige)';
-  const z = V._fhirSektionStruktur(JSON.stringify(b)).sektionen.find((x) => x.titel === 'Ergebnisse').zeilen;
-  assert.equal(z[0].wert, 'systolisch 120 mmHg (Anzeige); diastolisch 80 mmHg');
+  const z = lesen(V, JSON.stringify(b)).sections.find((x) => x.title === 'Ergebnisse').rows;
+  assert.equal(z[0].read.value, 'systolisch 120 mmHg (Anzeige); diastolisch 80 mmHg');
 });
 
 test('[FHIR-Struktur·Kopf-Teile] fehlt ein Teil der Kopfzeile, entfällt er samt Trenner', () => {
@@ -251,5 +259,48 @@ test('[FHIR-Struktur·Kopf-Teile] fehlt ein Teil der Kopfzeile, entfällt er sam
   const comp = b.entry[0].resource;
   delete comp.author;
   const h = ansicht(JSON.stringify(b));
-  assert.match(h, /<p class="fhir-kopf">Für Erika Beispiel · 20\.10\.2026<\/p>/);
+  assert.match(h, /<p class="document-head">Für Erika Beispiel · 20\.10\.2026<\/p>/);
+});
+
+/* ── The border between the file and the kernel (2026-12-23): the file hands over foreign markup as it stands, only the kernel cleans it ── */
+function kernelWith(old, replacement) {
+  const os = require('node:os');
+  const { html } = ladeKern();
+  assert.equal(html.split(old).length, 2, 'precondition: the place stands once: ' + old);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'document-view-'));
+  try {
+    const file = path.join(dir, 'vivodepot.html');
+    fs.writeFileSync(file, html.replace(old, () => replacement));
+    return ladeKern({ htmlPfad: file }).V;
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+function hostile() {
+  const b = JSON.parse(HDR());
+  b.entry[0].resource.section[1].text.div = '<div><p onclick="alert(1)">MARK-PASSAGE</p><script>alert(2)</script></div>';
+  return JSON.stringify(b);
+}
+
+test('[Document·Markup] foreign markup reaches the page only through the cleaning of the kernel', () => {
+  const { V, s } = struktur(hostile());
+  assert.match(sektion(s, 'Diagnosen bei Entlassung').markup, /<script>/, 'precondition: the file does not clean');
+  const h = V.documentViewHTML(hostile());
+  assert.match(h, /<p>MARK-PASSAGE<\/p>/);
+  assert.doesNotMatch(h, /alert\(2\)|onclick/);
+  const pdf = JSON.stringify(V.documentPdfModel(hostile(), {}));
+  assert.match(pdf, /MARK-PASSAGE/);
+  assert.doesNotMatch(pdf, /alert\(2\)|onclick/);
+  const open = kernelWith("  const wrap = parseXML('<vdnarrwrap>' + s + '</vdnarrwrap>', true);", '  return s;\n  const wrap = null;');
+  assert.match(open.documentViewHTML(hostile()), /onclick="alert\(1\)"/, 'red proof: without the cleaning the handler reaches the page');
+});
+
+test('[Document·Reader] without a reader there is no view; one that throws stops the view and the PDF, nothing goes out empty', () => {
+  const without = kernelWith("'document.read': Object.freeze({ input: 'foreignText', write: original })", "'document.gone': Object.freeze({ input: 'foreignText', write: original })");
+  assert.equal(without.documentViewHTML(HDR()), '');
+  assert.throws(() => without.documentPdfModel(HDR(), {}), /format-function-missing:document\.read/);
+  const throwing = kernelWith("'document.read': Object.freeze({ input: 'foreignText', write: original })", "'document.read': Object.freeze({ input: 'foreignText', write: () => { throw new Error('broken'); } })");
+  assert.throws(() => throwing.documentViewHTML(HDR()), /broken/);
+  assert.throws(() => throwing.documentPdfModel(HDR(), {}), /broken/);
+  const noLine = kernelWith('  function resultParts(text) {\n', "  function resultParts(text) {\n    throw new Error('broken');\n");
+  assert.throws(() => noLine._formatFunction('document.result-parts')('{}'), /broken/, 'a result without its line stops the summary instead of standing there empty');
+  assert.notEqual(ansicht(HDR()), '', 'red proof: with the reader there is a view');
 });

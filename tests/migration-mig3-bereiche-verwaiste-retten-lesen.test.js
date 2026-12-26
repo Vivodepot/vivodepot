@@ -37,6 +37,10 @@ function frischeLesenInstanz() {
   return x.V || x;
 }
 
+/* Die Lese-App zieht nichts mehr um (U2-ADR-517 Nr. 5, Nachtrag 23.12.2026). Verglichen wird alles andere: derselbe Umzug wie im Kern,
+   hier von der Probe gerufen, muss danach dasselbe Ergebnis liefern. */
+function oeffnenUndUmziehen(L, d) { L._foldVollmachtenLesen(d); L._feldUmzuegeAnwenden(d); return d; }
+
 function jeBereichEinFeld(V, opt) {
   const out = {};
   for (const z of V.KENNUNG_MAPPING) {
@@ -77,7 +81,7 @@ test('[MIG3] bereicheVerwaist: Lese-App = Kern — dieselbe Rettung nach sektore
   const bauen = () => { const d = { schemaVersion: 80, bereicheVerwaist: {} };
     for (const [b, def] of Object.entries(je)) d.bereicheVerwaist[b] = { [def.feldAlt]: 'wert-' + b }; return d; };
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
 
   assert.deepEqual(kern.bereicheVerwaist, {}, 'Vorbedingung Kern: jeder Bereich ist wieder erkannt');
   gleich(lesen.bereicheVerwaist, kern.bereicheVerwaist, 'bereicheVerwaist: Lese-App weicht vom Kern ab');
@@ -94,7 +98,7 @@ test('[MIG3] feldDefinitionenVerwaist[]: Lese-App = Kern — dieselbe Rettung na
   const je = jeBereichEinFeld(V);
   const bauen = () => ({ schemaVersion: 80, feldDefinitionenVerwaist: Object.keys(je).map((b, i) => ({ sektorId: b, feldId: 'f' + i, typ: 'text', label: 'X' })) });
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
 
   assert.equal(kern.feldDefinitionenVerwaist.length, 0, 'Vorbedingung Kern: alle 13 sind gerettet');
   gleich(lesen.feldDefinitionenVerwaist, kern.feldDefinitionenVerwaist, 'feldDefinitionenVerwaist: Lese-App weicht vom Kern ab');
@@ -106,7 +110,7 @@ test('[MIG3] proIdentitaet: eine alte Pro-Datei zeigt Telefon/E-Mail in identity
   const L = frischeLesenInstanz();
   const bauen = () => ({ schemaVersion: 80, sektoren: { 'pro-identitaet': { tpl_telefon: '0151 1234567', tpl_e_mail: 'a@b.example.de', notiz: 'x' } } });
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
 
   assert.equal(kern.sektoren['pro-identitaet'], undefined, 'Vorbedingung Kern: pro-identitaet ist übernommen, nicht mehr vorhanden');
   assert.equal(kern.sektoren.identity.telephone, '0151 1234567');
@@ -121,7 +125,7 @@ test('[MIG3·Rot-Beweis] am echten Bestand: ohne die neuen Aufrufe in _foldVollm
   assert.equal(quelle.split(marker).length, 2, 'die beiden Aufrufzeilen stehen genau einmal — sonst trifft die Mutation nichts');
   const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'mig3-lesen-'));
   const mutant = path.join(tmp, 'vivodepot-lesen.html');
-  fs.writeFileSync(mutant, quelle.replace(marker, ''));
+  fs.writeFileSync(mutant, require('./load-lesen.js')._feldUmzuegeEinsetzen(quelle.replace(marker, ''), 'privat-de'));
   try {
     const vorher = process.env.LESEN_HTML_PATH;
     process.env.LESEN_HTML_PATH = mutant;
@@ -137,4 +141,29 @@ test('[MIG3·Rot-Beweis] am echten Bestand: ohne die neuen Aufrufe in _foldVollm
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+/* The regions that the reader takes from the kernel. What they call must exist in the reader: a call to a missing name inside a try fails without a word.
+   Found on 25.12.2026: the region carried two functions that belong to the kernel alone; the reader never called them, and neither could have worked. */
+const callsIn = (code) => {
+  const bare = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/'(?:[^'\\\n]|\\.)*'/g, "''");
+  const own = new Set([...bare.matchAll(/\b(?:const|let|function)\s+([\w$]+)/g)].map((m) => m[1]));
+  for (const m of bare.matchAll(/function\s*[\w$]*\s*\(([^)]*)\)/g)) for (const p of m[1].split(',')) own.add(p.trim());
+  const words = ['if', 'for', 'while', 'switch', 'catch', 'return', 'typeof', 'function', 'of'];
+  return [...new Set([...bare.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\(/g)].map((m) => m[1]))].filter((n) => !own.has(n) && !words.includes(n));
+};
+const missingInReader = (code, sandbox) => callsIn(code).filter((n) => require('node:vm').runInContext('typeof ' + n, sandbox) === 'undefined');
+test('[Lese-Regionen] what the reader takes from the kernel calls nothing that the reader lacks', () => {
+  const read = (name) => fs.readFileSync(path.join(__dirname, '..', name), 'utf8'), reader = read('vivodepot-lesen.html');
+  const { sandbox } = require('./load-lesen.js').ladeLesen();
+  for (const name of ['KENNUNG-MAPPING-LESEN', 'BEREICHE-VERWAISTE-RETTEN-LESEN']) {
+    const from = reader.indexOf('/* ' + name + ':BEGIN'), to = reader.indexOf('/* ' + name + ':END */');
+    assert.ok(from > 0 && to > from, name);
+    const region = reader.slice(from, to);
+    assert.ok(callsIn(region).length > 1, name + ': the probe finds calls');
+    assert.deepEqual(missingInReader(region, sandbox), [], name);
+  }
+  // Counter-proof: the two functions of the kernel, as the region carried them.
+  const kernel = read('vivodepot.html'), former = kernel.slice(kernel.indexOf('let _chipDepotKennung = null;'), kernel.indexOf('/* The steps of the upgrade chain ('));
+  assert.deepEqual(missingInReader(former, sandbox).sort(), ['_chipsMitKennung', '_vorDepotTextErzwingen', 'feldDefFuer']);
 });

@@ -1,0 +1,502 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "fruehere-felder",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "ALT_LABEL_REGISTER",
+  "eintraege": [
+    {
+      "sektor": "finance",
+      "entferntAm": "2026-08-14",
+      "adr": "U2-ADR-139",
+      "feld": {
+        "id": "dt_rentenversicherungsnr",
+        "sensibel": true,
+        "label": "Rentenversicherungsnummer",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "socialInsurance",
+      "entferntAm": "2026-07-29",
+      "adr": "U2-ADR-116",
+      "feld": {
+        "id": "pflegedienst_kontakt",
+        "label": "Pflegedienst — Name & Kontakt",
+        "typ": "ref",
+        "entitaet": "institution"
+      }
+    },
+    {
+      "sektor": "advanceCare",
+      "entferntAm": "2026-07-10",
+      "adr": "U2-ADR-067",
+      "feld": {
+        "id": "palliativ_wunsch",
+        "label": "Palliativversorgung & Sterbebegleitung",
+        "typ": "textarea"
+      }
+    },
+    {
+      "sektor": "advanceCare",
+      "entferntAm": "2026-07-10",
+      "adr": "U2-ADR-067",
+      "feld": {
+        "id": "patientenverf_haltung",
+        "label": "Grundhaltung — Behandlung bei aussichtsloser Lage",
+        "typ": "auswahl",
+        "optionen": [
+          {
+            "wert": "lebenserhalt",
+            "label": "Lebenserhaltende Maßnahmen ausschöpfen, solange Aussicht auf Besserung besteht"
+          },
+          {
+            "wert": "leiden_lindern",
+            "label": "Keine lebensverlängernden Maßnahmen — im Vordergrund steht die Linderung von Leiden"
+          },
+          {
+            "wert": "palliativ",
+            "label": "Ausschließlich palliative Begleitung; ein Sterben in Würde zulassen"
+          },
+          {
+            "wert": "arzt_vertrauen",
+            "label": "Im Zweifel sollen meine Ärztinnen/Ärzte mit meiner Vertrauensperson entscheiden"
+          }
+        ]
+      }
+    },
+    {
+      "sektor": "advanceCare",
+      "entferntAm": "2026-07-10",
+      "adr": "U2-ADR-067",
+      "feld": {
+        "id": "patientenverf_wunsch",
+        "label": "Behandlungswünsche (Kurzform)",
+        "typ": "textarea"
+      }
+    },
+    {
+      "sektor": "administration",
+      "entferntAm": "2026-07-11",
+      "adr": "U2-ADR-069",
+      "feld": {
+        "id": "ki_verhalten_grundsatz",
+        "label": "Darf eine digitale Version von mir in meinem Namen auftreten und handeln?",
+        "typ": "auswahl",
+        "optionen": [
+          {
+            "wert": "ja",
+            "label": "ja"
+          },
+          {
+            "wert": "nein",
+            "label": "nein"
+          },
+          {
+            "wert": "familie",
+            "label": "Familie entscheidet"
+          }
+        ]
+      }
+    },
+    {
+      "sektor": "administration",
+      "entferntAm": "2026-07-11",
+      "adr": "U2-ADR-069",
+      "feld": {
+        "id": "ki_verhalten_fuer_wen",
+        "label": "Für wen darf eine digitale Version von mir handeln?",
+        "typ": "auswahl",
+        "optionen": [
+          {
+            "wert": "angehoerige",
+            "label": "engste Angehörige"
+          },
+          {
+            "wert": "familie",
+            "label": "die ganze Familie und enge Freunde"
+          },
+          {
+            "wert": "wissenschaft",
+            "label": "wissenschaftliche Zwecke"
+          },
+          {
+            "wert": "offen",
+            "label": "ohne Einschränkung"
+          }
+        ]
+      }
+    },
+    {
+      "sektor": "administration",
+      "entferntAm": "2026-07-11",
+      "adr": "U2-ADR-069",
+      "feld": {
+        "id": "ki_verhalten_dauer",
+        "label": "Wie lange darf eine digitale Version aktiv sein?",
+        "typ": "auswahl",
+        "optionen": [
+          {
+            "wert": "kinder",
+            "label": "solange meine Kinder leben"
+          },
+          {
+            "wert": "10jahre",
+            "label": "max. 10 Jahre nach meinem Tod"
+          },
+          {
+            "wert": "unbegrenzt",
+            "label": "unbegrenzt"
+          },
+          {
+            "wert": "familie",
+            "label": "die Familie soll das entscheiden"
+          }
+        ]
+      }
+    },
+    {
+      "sektor": "administration",
+      "entferntAm": "2026-07-11",
+      "adr": "U2-ADR-069",
+      "feld": {
+        "id": "ki_verhalten_rahmen",
+        "label": "In welchen Situationen darf sie handeln?",
+        "typ": "auswahl",
+        "optionen": [
+          {
+            "wert": "fragen",
+            "label": "nur Fragen über mein Leben"
+          },
+          {
+            "wert": "gespraech",
+            "label": "auch Ansprechperson für die Familie"
+          },
+          {
+            "wert": "entscheidungen",
+            "label": "auch bei Entscheidungen mitwirken"
+          },
+          {
+            "wert": "familie",
+            "label": "die Familie soll das entscheiden"
+          }
+        ]
+      }
+    },
+    {
+      "sektor": "administration",
+      "entferntAm": "2026-07-11",
+      "adr": "U2-ADR-069",
+      "feld": {
+        "id": "ki_verhalten_notiz",
+        "label": "Eigene Ergänzungen",
+        "typ": "textarea"
+      }
+    },
+    {
+      "sektor": "people",
+      "entferntAm": "2026-06-19",
+      "adr": "U2-ADR-022",
+      "feld": {
+        "id": "erwachsene_kinder",
+        "label": "Erwachsene Kinder",
+        "typ": "liste",
+        "unterFelder": [
+          {
+            "id": "vorname",
+            "label": "Vorname",
+            "typ": "text"
+          },
+          {
+            "id": "familyName",
+            "label": "Nachname",
+            "typ": "text"
+          },
+          {
+            "id": "yearOfBirthIfTheExactDayIs",
+            "label": "Geburtsjahr",
+            "typ": "text"
+          },
+          {
+            "id": "wohnort",
+            "label": "Wohnort",
+            "typ": "text"
+          },
+          {
+            "id": "telefon",
+            "label": "Telefon",
+            "typ": "text"
+          },
+          {
+            "id": "anmerkung",
+            "label": "Anmerkung",
+            "typ": "text"
+          }
+        ]
+      }
+    },
+    {
+      "sektor": "health",
+      "entferntAm": "2026-07-04",
+      "adr": "U2-ADR-050",
+      "feld": {
+        "id": "laborwerte",
+        "label": "Laborwerte (Hb, Kreatinin, CRP)",
+        "typ": "liste",
+        "unterFelder": [
+          {
+            "id": "analyt",
+            "label": "Laborwert",
+            "typ": "auswahl",
+            "optionen": [
+              {
+                "wert": "hb",
+                "label": "Hämoglobin (Hb)"
+              },
+              {
+                "wert": "kreatinin",
+                "label": "Kreatinin"
+              },
+              {
+                "wert": "crp",
+                "label": "CRP (C-reaktives Protein)"
+              }
+            ]
+          },
+          {
+            "id": "wert",
+            "label": "Messwert",
+            "typ": "text"
+          },
+          {
+            "id": "einheit",
+            "label": "Einheit",
+            "typ": "text"
+          },
+          {
+            "id": "ref_low",
+            "label": "Referenzbereich von",
+            "typ": "text"
+          },
+          {
+            "id": "ref_high",
+            "label": "Referenzbereich bis",
+            "typ": "text"
+          },
+          {
+            "id": "datum",
+            "label": "Datum der Messung",
+            "typ": "datum"
+          }
+        ]
+      }
+    },
+    {
+      "sektor": "identity",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "ausweis_nr",
+        "sensibel": true,
+        "label": "Personalausweis-Nummer",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "identity",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "ausweis_ausgestellt",
+        "sensibel": true,
+        "label": "Personalausweis — ausgestellt am",
+        "typ": "datum"
+      }
+    },
+    {
+      "sektor": "identity",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "ausweis_gueltig",
+        "sensibel": true,
+        "label": "Personalausweis — gültig bis",
+        "typ": "datum"
+      }
+    },
+    {
+      "sektor": "identity",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "aufenthaltstitel_nr",
+        "sensibel": true,
+        "label": "Aufenthaltstitel — Nummer",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "identity",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "aufenthaltstitel_ausgestellt",
+        "sensibel": true,
+        "label": "Aufenthaltstitel — ausgestellt am",
+        "typ": "datum"
+      }
+    },
+    {
+      "sektor": "identity",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "aufenthaltstitel_gueltig",
+        "sensibel": true,
+        "label": "Aufenthaltstitel — gültig bis",
+        "typ": "datum"
+      }
+    },
+    {
+      "sektor": "identity",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "aufenthaltstitel_behoerde",
+        "sensibel": true,
+        "label": "Aufenthaltstitel — zuständige Ausländerbehörde",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "identity",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "aufenthaltstitel_aktenzeichen",
+        "sensibel": true,
+        "label": "Aufenthaltstitel — Aktenzeichen",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "mobility",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "elefand_nr",
+        "sensibel": true,
+        "label": "ELEFAND-Registrierungsnr.",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "mobility",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "elefand_laender",
+        "label": "ELEFAND-Länder",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "mobility",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "elefand_gueltig",
+        "sensibel": true,
+        "label": "ELEFAND-Registrierung — gültig bis",
+        "typ": "datum"
+      }
+    },
+    {
+      "sektor": "health",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "krankenkassenkarte_ort",
+        "sensibel": true,
+        "label": "Krankenkassenkarte — Ablageort",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "health",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "krankenkassenkarte_gueltig",
+        "sensibel": true,
+        "label": "Krankenkassenkarte (inkl. EHIC) — gültig bis",
+        "typ": "datum"
+      }
+    },
+    {
+      "sektor": "socialInsurance",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "rentenversicherungsnummer",
+        "sensibel": true,
+        "label": "Rentenversicherungsnummer",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "socialInsurance",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "pflegekasse_nr",
+        "sensibel": true,
+        "label": "Pflegekasse-Nummer",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "socialInsurance",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "schwerbehindertenausweis_ort",
+        "sensibel": true,
+        "label": "Schwerbehindertenausweis — Ablageort",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "socialInsurance",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "schwerbehindertenausweis_gueltig",
+        "sensibel": true,
+        "label": "Ausweis gültig bis",
+        "typ": "datum"
+      }
+    },
+    {
+      "sektor": "administration",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "bundid_email",
+        "label": "BundID — E-Mail-Adresse",
+        "typ": "text"
+      }
+    },
+    {
+      "sektor": "administration",
+      "entferntAm": "2026-08-22",
+      "adr": "U2-ADR-161",
+      "feld": {
+        "id": "bundid_ort",
+        "sensibel": true,
+        "label": "BundID — Unterlagen (Ablageort)",
+        "typ": "text"
+      }
+    }
+  ]
+}

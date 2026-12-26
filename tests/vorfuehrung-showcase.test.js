@@ -75,9 +75,9 @@ test('[Ab Werk·Rot-Beweis] die Freigabe der geschützten Angaben greift nie au�
   V.akteurSelbstErklaeren('Echte Person');
   V.sektorFeldSetzen('health', 'chronicConditionsDiagnoses', [V.chipAusEingabe('icd10', 'Hypertonie')]);
   assert.equal(V.imVorfuehrung(), false);
-  assert.equal(V.vorfuehrungFhirIpsBundle(), null, 'echtes Depot: keine Freigabe am Schritt der Bürgerin vorbei');
+  assert.equal(V.vorfuehrungDatei('fhir-ips'), null, 'echtes Depot: keine Freigabe am Schritt der Bürgerin vorbei');
   V.flowVorschauBetreten();
-  assert.equal(V.vorfuehrungFhirIpsBundle(), null, 'gewöhnliche Vorschau: ebenso nicht');
+  assert.equal(V.vorfuehrungDatei('fhir-ips'), null, 'gewöhnliche Vorschau: ebenso nicht');
 });
 
 // ── Werkzeug ─────────────────────────────────────────────────────────────
@@ -194,7 +194,7 @@ test('[Gebacken] Kaltstart geht in die Vorführung: Vorschau-Zustand mit Beispie
   assert.equal(V.vorfuehrungSchleifeLaeuft(), true);
   mock.timers.tick(8000 * NUTZLAST_DE.stationen.length);
   assert.equal(V.vorfuehrungSchleifeLaeuft(), true, 'die Schleife läuft rund, alle Stationen ohne Wurf');
-  assert.deepEqual(fehler.filter((f) => f.includes('[Vorführung]')), [], 'keine Station wirft');
+  assert.deepEqual(fehler.filter((f) => f.startsWith('vorfuehrung-')), [], 'keine Station wirft');
 });
 
 test('[Gebacken] Sperren: Passwort setzen, Übernehmen, Depot anlegen, Modul-Einlass', async (t) => {
@@ -235,12 +235,12 @@ test('[Gebacken] FHIR-IPS-Station trägt Allergie, Medikation und Diagnose der B
   const { V } = ladeGebacken();
   V.booteEingang();
   V.vorfuehrungSchleifeBeenden();
-  const codes = V.vorfuehrungFhirIpsBundle().entry
+  const codes = V.vorfuehrungDatei('fhir-ips').entry
     .map((e) => e.resource)
     .flatMap((r) => ((r.code && r.code.coding) || []).map((c) => r.resourceType + ':' + c.code));
   assert.ok(codes.includes('Condition:I10.90'), 'Diagnose I10.90 fehlt: ' + codes.join(', '));
   assert.ok(codes.includes('AllergyIntolerance:91936005'), 'Allergie fehlt: ' + codes.join(', '));
-  const auszug = V.vorfuehrungFhirAuszug(V.vorfuehrungFhirIpsBundle());
+  const auszug = V.vorfuehrungDateiAuszug(V.formatAngaben('showcase').views['fhir-ips']);
   // Seit v872 zeigt der Auszug auch die Vertretung (RelatedPerson, Consent): die Vorführung der Vertretung im Patient Summary (myHealth-Demo).
   assert.deepEqual([...new Set(auszug.entry.map((e) => e.resource.resourceType))].sort(), ['AllergyIntolerance', 'Condition', 'Consent', 'MedicationStatement', 'Provenance', 'RelatedPerson']);
   assert.ok(auszug.meta.profile.some((p) => /Bundle-uv-ips/.test(p)), 'die Profile stehen im Auszug');
@@ -271,4 +271,32 @@ test('[Gebacken·Rot-Beweis] eine Berührung verschiebt den Leerlauf', (t) => {
   V.vorfuehrungBeruehrt();
   mock.timers.tick(60000);
   assert.equal(V.vorfuehrungSchleifeLaeuft(), false, '120 s seit Start, aber nur 60 s seit der letzten Berührung');
+});
+
+/* What the showcase shows of a format stands in the module (format-angaben, entry `showcase`; U2-ADR-146, U2-ADR-413). The kernel names no format there. */
+test('[Showcase·Module] another station and another link of the module are offered without a change to the kernel', () => {
+  const { kernelWithSettings } = require('./kernel-with-settings.js');
+  const V = kernelWithSettings((rows) => {
+    rows.showcase.views['card-file'] = { format: 'fhir-ips', name: 'Invented', excerpt: ['Patient'] };
+    rows.showcase.links['ausgabe:invented'] = 'fhir-ips';
+  });
+  assert.ok(V.vorfuehrungAnsichten().includes('card-file') && V.vorfuehrungAnsichten().includes('fhir-ips'));
+  assert.equal(typeof V.vorfuehrungAusgaben()['ausgabe:invented'], 'function');
+  const shipped = ladeKern().V;
+  assert.ok(!shipped.vorfuehrungAnsichten().includes('card-file'), 'proof of red: the shipped module does not name it');
+  assert.deepEqual(shipped.vorfuehrungAnsichten().filter((a) => /^fhir/.test(a)), ['fhir-ips']);
+  assert.deepEqual(Object.keys(shipped.vorfuehrungAusgaben()), ['ausgabe:anfrage-antwort', 'ausgabe:link-senden-ips']);
+});
+
+test('[Showcase·Module·Build] a gap or a name of the kernel stops the build; the shipped module passes', () => {
+  const P = require('../tools/lib/produkt-text-erzeugen.js');
+  const module = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'format-module', 'zuordnung-format-angaben-modul.json'), 'utf8'));
+  const text = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const check = (change) => { const m = JSON.parse(JSON.stringify(module)); change(m.zeilen.showcase); P._showcaseCheck(text, [m], 'x.html'); };
+  assert.doesNotThrow(() => check(() => {}));
+  for (const [change, name] of [[(s) => { delete s.views; }, 'views'], [(s) => { s.views['fhir-ips'].excerpt = []; }, 'views.fhir-ips'],
+    [(s) => { delete s.views['fhir-ips'].name; }, 'views.fhir-ips'], [(s) => { s.views.mappe = s.views['fhir-ips']; }, 'views.mappe'], [(s) => { delete s.links; }, 'links'],
+    [(s) => { s.links['ausgabe:anfrage-antwort'] = 'fhir-ips'; }, 'links.ausgabe:anfrage-antwort'], [(s) => { s.readable = []; }, 'readable']]) {
+    assert.throws(() => check(change), (e) => e.message.endsWith('nicht gebaut: ' + name), name);
+  }
 });

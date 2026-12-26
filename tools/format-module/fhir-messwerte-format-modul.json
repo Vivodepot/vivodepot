@@ -22,27 +22,41 @@
       "pdf"
     ],
     "id": "fhir-messwerte",
+    "release": "none",
     "kategorie": "sektor",
     "sektor": {
-      "getter": "fhir-messwerte.sektor@1"
+      "getter": "bereich-mit-export@1",
+      "mit": {
+        "export": "fhir-messwerte"
+      }
     },
     "nurExport": true,
     "ohneAuswahl": true,
     "mime": {
-      "getter": "fhir-messwerte.mime@1"
+      "getter": "ausgabe-angabe@1",
+      "mit": {
+        "register": "messwerte",
+        "angabe": "mime",
+        "sonst": "application/octet-stream"
+      }
     },
     "endung": {
-      "getter": "fhir-messwerte.endung@1"
+      "getter": "ausgabe-angabe@1",
+      "mit": {
+        "register": "messwerte",
+        "angabe": "endung",
+        "sonst": "bin"
+      }
     },
     "dateiname": "dateinameMesswerte",
     "toastLeerFn": {
-      "wandler": "fhir-messwerte.toastLeerFn@1"
+      "wandler": "measurements.empty@1"
     },
     "baue": {
-      "wandler": "fhir-messwerte.baue@1"
+      "wandler": "measurements.build@1"
     },
     "pdf": {
-      "wandler": "fhir-messwerte.pdf@1"
+      "wandler": "measurements.pdf@1"
     },
     "texte": {
       "toast": "exportMesswerteFertig",

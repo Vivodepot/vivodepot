@@ -10,7 +10,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const { mitGrundstil } = require('../tools/lib/grundstil.js');
 const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+// Der Stil steht seit dem 23.12.2026 im Modul; gelesen wird der Kern mit eingesetztem Grundstil, wie ihn der Bau erzeugt.
+const MIT_STIL = mitGrundstil(KERN);
 
 function stueck(von, bis) {
   const a = KERN.indexOf(von);
@@ -27,12 +30,22 @@ test('[Unterlage·Warnfarbe] der Zeilenknopf „Entfernen“ trägt die Warnvari
   assert.ok(/<span class="liste-eintrag-aktionen"><button[^>]*data-mappe-zeile-entfernen/.test(liste), 'der Knopf steht im Aktionsplatz der Zeile');
 });
 
+const STILREGELN = [
+  ['hell: Schrift und Rand in --error', /\.btn-mini\.btn-mini-warnung \{[^}]*color: var\(--error\) !important;[^}]*border-color: var\(--error\) !important;/],
+  ['Nacht: die hellere Fehlerschrift (--error auf dunklem Grund reicht nicht)', /html\.dark-mode \.btn-mini\.btn-mini-warnung \{[^}]*color: var\(--feld-fehler-schrift\) !important;/],
+  ['rechts am Zeilenrand', /\.mappe-eintrag > \.liste-eintrag-aktionen \{[^}]*margin-left: auto !important;/],
+];
+const stilMaengel = (text) => STILREGELN.filter(([, regel]) => !regel.test(text)).map(([name]) => name);
 test('[Unterlage·Warnfarbe] die Warnvariante ist in --error, nachts in der Fehlerschrift, und rückt an den rechten Zeilenrand', () => {
-  assert.ok(/\.btn-mini\.btn-mini-warnung \{[^}]*color: var\(--error\) !important;[^}]*border-color: var\(--error\) !important;/.test(KERN),
-    'hell: Schrift und Rand in --error');
-  assert.ok(/html\.dark-mode \.btn-mini\.btn-mini-warnung \{[^}]*color: var\(--feld-fehler-schrift\) !important;/.test(KERN),
-    'Nacht: die hellere Fehlerschrift (--error auf dunklem Grund reicht nicht)');
-  assert.ok(/\.mappe-eintrag > \.liste-eintrag-aktionen \{[^}]*margin-left: auto !important;/.test(KERN), 'rechts am Zeilenrand');
+  assert.deepEqual(stilMaengel(MIT_STIL), []);
+});
+
+test('[Unterlage·Warnfarbe·Rot-Beweis] jede der drei Regeln fehlt einzeln im Grundstil: die Probe nennt genau sie', () => {
+  for (const [name, regel] of STILREGELN) {
+    const ohne = MIT_STIL.replace(regel, '');
+    assert.notEqual(ohne, MIT_STIL, 'Vorbedingung: ' + name);
+    assert.deepEqual(stilMaengel(ohne), [name]);
+  }
 });
 
 test('[Unterlage·Warnfarbe] die gemeinsame Rückfrage „unumkehrbar“: „Abbrechen“ ist der Hauptknopf, das Bestätigen der zweite mit warnung', () => {

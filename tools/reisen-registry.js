@@ -237,14 +237,14 @@ const REISE_1_MARLIES = {
    Persona-Korrektur gegenüber dem Prozess-Standard vom 28.05.2026 (interner Nachtrag vom
    03.08.2026): „Notfall-Sicht ohne Passwort" ist seit U2-ADR-078 (12.07.2026) nicht mehr baubar — der
    passwortlose In-App-Zugang wurde ersatzlos gestrichen. Einziger heute realer passwortloser Weg
-   ist die gedruckte Notfallkarte/QR-PDF (`flowNotfallkartePdf`, U2-ADR-097). Petra selbst — eine
+   ist die gedruckte Notfallkarte/QR-PDF (`flowCardPdf`, U2-ADR-097). Petra selbst — eine
    Fremde am Gerät einer Bürgerin — lässt sich nicht automatisiert fahren (kein DOM-Zustand für
    „eine andere Person hält die gedruckte Karte in der Hand"). Automatisiert geprüft wird darum der
    EIGENTÜMERINNEN-Weg: Akutdaten hinterlegen, die Notfall-Sicht öffnen (DOM-Protokoll,
    erfasseZustandBrowser deckt „Notfall-Sicht-Inhalt und -Reihenfolge",
    interner UX-Durchgangsplan vom 26.07.2026), dann die Notfallkarte als PDF herunterladen
    (`dateiExport`-Baustein, tools/lib/reisen-kern.js — kein DOM-Ertrag, ein echter Download).
-   `voroperationen` bewusst NICHT befüllt: das Feld steht nicht in `NOTFALL_KERN_FELDER`
+   `voroperationen` bewusst NICHT befüllt: das Feld steht nicht in `CARD_FIELDS`
    (vivodepot.html) und hätte keinerlei Wirkung auf Notfall-Sicht oder Notfallkarte — nur
    `blutgruppe` befüllen, echte Akutdaten-Wirkung, ohne die fragile Chip-UI der codeListe-Felder
    (allergien/krankheiten) anzufassen. */
@@ -336,7 +336,7 @@ const REISE_2_PETRA = {
       veraendernd: false,
       aktion: async (seite) => {
         await seitenleisteOeffnenMobil(seite);
-        await seite.click('[data-notfall="1"]', { timeout: 5000 });
+        await seite.click('[data-quick="1"]', { timeout: 5000 });
         await seite.waitForSelector('#n-karte', { state: 'visible', timeout: 10000 });
       },
     },
@@ -349,7 +349,7 @@ const REISE_2_PETRA = {
         mindestBytes: 2000,
         aktion: async (seite) => { await seite.click('#n-karte', { timeout: 5000 }); await seite.click('#m-zweit', { timeout: 5000 }); },   // der Ausgang: „Als PDF“
         bekannteFluechtigeWerte: async (seite) => {
-          const meta = await seite.evaluate(() => window.__vdOeffentlich.notfallKartenMeta());
+          const meta = await seite.evaluate(() => window.__vdOeffentlich.cardMeta());
           return [meta.datum];
         },
       },

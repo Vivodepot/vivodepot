@@ -305,7 +305,9 @@ test('[Empfänger-JWE·PDF·Modell] (7) das PDF-Modell zeigt den Zuschnitt und l
   const { V } = await datei();
   const vorher = JSON.stringify(V.getData ? V.getData() : null);
   const { modell, zuschnitt } = V.empfaengerPdfModell(KREIS);
-  for (const b of modell.bereiche) assert.ok(Object.prototype.hasOwnProperty.call(zuschnitt.sektoren, b.id), b.id + ' steht im Zuschnitt');
+  // Der Bereich der Personenliste steht auch ohne eigene Felder im Blatt, wenn der Kreis ihn trägt und der Zuschnitt Personen hat (22.12.2026).
+  const imZuschnitt = (id) => Object.prototype.hasOwnProperty.call(zuschnitt.sektoren, id) || (id === 'people' && (zuschnitt.menschen || []).length > 0);
+  for (const b of modell.bereiche) assert.ok(imZuschnitt(b.id), b.id + ' steht im Zuschnitt');
   assert.ok(modell.bereiche.length > 0 && modell.bereiche.every((b) => !b.leer));
   assert.ok(!JSON.stringify(modell).includes('kennung'));
   assert.equal(JSON.stringify(V.getData ? V.getData() : null), vorher);

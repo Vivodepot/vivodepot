@@ -12,7 +12,7 @@
    Gemessen wird ohne jsPDF: ein Stellvertreter-Dokument nimmt jeden Zeichenaufruf an, davor der ECHTE Torwächter des
    Kerns (_pdfSchriftPruefungInstallieren / _pdfSchriftLueckenBuendeln) — derselbe, der im Browser die PDF-Erzeugung abbricht.
    Die beiden roten Proben standen als `todo`, bis der Fix landete (25.09.2026): die Kästchen werden seit v796 als
-   Vektor gezeichnet (PDF_KAESTCHEN, U2-ADR-263-Nachtrag); der Klassenwächter lässt darum „zugesagt ODER Vektor“ gelten. */
+   Vektor gezeichnet (pdfBoxes, U2-ADR-263-Nachtrag); der Klassenwächter lässt darum „zugesagt ODER Vektor“ gelten. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -49,7 +49,7 @@ async function vollmachtFunde({ gesundheitssorge, name = 'Anna Beispiel' }) {
   const e = V.getData().sektoren.advanceCare.provisionInstruments[0];
   const doc = stellvertreter();
   V._pdfSchriftPruefungInstallieren(doc);
-  V.zeichneDokumentPdf(doc, 'vorsorgevollmacht', e.id);
+  V.drawDocumentSheet(doc, 'vorsorgevollmacht', e.id);
   return V._pdfSchriftLueckenBuendeln(doc);
 }
 
@@ -65,7 +65,7 @@ test('[VOLLMACHT-PDF-KAESTCHEN·Klasse] jedes Zeichen, das ein Blocktyp der Gene
     const a = kern.indexOf('const MODUL_BLOCK_HANDLER = {');
     const quelle = kern.slice(a, kern.indexOf('\n};\n', a)).replace(/\/\/[^\n]*/g, '');
     const literale = [...quelle.matchAll(/'([^'\\]*)'/g)].map((m) => m[1]).join('');
-    const aus = [...new Set([...literale].map((z) => z.codePointAt(0)))].filter((cp) => cp >= 0x20 && !V.pdfZeichenUnterstuetzt(cp) && !V.PDF_KAESTCHEN[String.fromCodePoint(cp)]);
+    const aus = [...new Set([...literale].map((z) => z.codePointAt(0)))].filter((cp) => cp >= 0x20 && !V.pdfZeichenUnterstuetzt(cp) && !V.pdfBoxes().kinds[String.fromCodePoint(cp)]);
     assert.deepEqual(aus.map((cp) => 'U+' + cp.toString(16).toUpperCase()), []);
   });
 

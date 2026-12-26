@@ -21,6 +21,7 @@
       "pdf"
     ],
     "id": "vcard-menschen",
+    "release": "none",
     "kategorie": "sektor",
     "sektor": "people",
     "mime": "text/vcard",
@@ -29,7 +30,7 @@
     "dateiname": "dateinameKontakte",
     "ohneAuswahl": true,
     "zurueckgehaltenFn": {
-      "wandler": "vcard-menschen.zurueckgehaltenFn@1"
+      "wandler": "contacts.withheld@1"
     },
     "baue": {
       "wandler": "vcard-menschen.baue@1"
@@ -63,7 +64,20 @@
       "wandler": "vcard-menschen.erkennen@1"
     },
     "parse": {
-      "wandler": "vcard-menschen.parse@1"
+      "wandler": "vcard-karten.parse@1",
+      "mit": {
+        "sektor": "people",
+        "ziel": "menschen",
+        "fields": {
+          "name": "name",
+          "phone": "tel",
+          "email": "email",
+          "family": "familyName",
+          "given": "givenName",
+          "address": "adresse",
+          "note": "rolle"
+        }
+      }
     },
     "texteGetter": {
       "label": "importVcardMenschenLabel"

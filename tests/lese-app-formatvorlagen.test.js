@@ -11,12 +11,13 @@
    ROT-BEWEIS: eine von Hand veränderte Region weicht vom Erzeuger ab.
    ═════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitLeseStil } = require('../tools/lib/lese-fertigen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { LESEN_PATH } = require('./load-lesen.js');
 const B = require('../tools/lesen-formate-backen.js');
 
-const HTML = fs.readFileSync(LESEN_PATH, 'utf8');
+const HTML = mitLeseStil(fs.readFileSync(LESEN_PATH, 'utf8'));
 
 test('[Lesen·Formate·L1] die Region LESEN-FORMATE ist der gebackene Block VD-FORMATE', () => {
   const r = B.regionLesen(HTML);

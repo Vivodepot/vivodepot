@@ -2,7 +2,7 @@
 /* EINLESEN-HINWEIS-NENNT-DEPOT-DAS-ES-NICHT-GIBT (19.11.2026, MITTEL; eingebaut 30.11.2026): Beim Einlesen der Geburtsurkunde einer anderen Person sagte der
    Hinweis immer „Lina Maries eigene Angaben stehen in Lina Maries Depot“, auch wenn die geöffnete Person kein Depot für sie führt.
    Der Satz behauptete Bestand. Jetzt sind es zwei Texte: importXpsAnderePerson (immer) und importXpsAnderePersonDepot (nur mit
-   einem geführten Depot der Person, gefunden über _xpsDepotDerPerson).
+   einem geführten Depot der Person, gefunden über _managedDepotOf).
    Gehalten: ohne Depot kein Satz über ein Depot, in Deutsch und Englisch; mit Depot steht er, mit dem Genitiv des Vornamens.
    Rot-Beweis: der dritte Satz wieder in importXpsAnderePerson — der Fall ohne Depot nennt dann ein Depot. */
 const { test } = require('node:test');
@@ -32,19 +32,19 @@ function alsAnna(V) {
 function hinweisOhneUndMit(V) {
   alsAnna(V);
   V.ankerDaten().verwalteteDepots = [];
-  const ohne = V.xpsGeburtVorschauModell(URKUNDE);
+  const ohne = V.personImportModel('xpersonenstand-geburt', URKUNDE);
   V.ankerDaten().verwalteteDepots = [{ depotUUID: 'd-lina', inhaberin: 'Lina Marie Musterkind' }];
-  const mit = V.xpsGeburtVorschauModell(URKUNDE);
+  const mit = V.personImportModel('xpersonenstand-geburt', URKUNDE);
   return { ohne, mit };
 }
 
 test('[Einlesen·Hinweis·Depot] ohne geführtes Depot kein Satz über ein Depot der Person; mit Depot steht er', async () => {
   const V = await anna();
   const { ohne, mit } = hinweisOhneUndMit(V);
-  assert.equal(ohne.art, 'andere');
-  assert.equal(ohne.hinweis, 'Auf der Urkunde steht Lina Marie Musterkind, nicht Sie. In Ihr Depot kommt sie als Dokument.');
-  assert.doesNotMatch(ohne.hinweis, /Depot\.$/, 'kein Satz, der ein Depot der Person behauptet');
-  assert.equal(mit.hinweis, ohne.hinweis + ' Lina Maries eigene Angaben stehen in Lina Maries Depot.');
+  assert.equal(ohne.kind, 'other');
+  assert.equal(ohne.hint, 'Auf der Urkunde steht Lina Marie Musterkind, nicht Sie. In Ihr Depot kommt sie als Dokument.');
+  assert.doesNotMatch(ohne.hint, /Depot\.$/, 'kein Satz, der ein Depot der Person behauptet');
+  assert.equal(mit.hint, ohne.hint + ' Lina Maries eigene Angaben stehen in Lina Maries Depot.');
 });
 
 test('[Einlesen·Hinweis·Depot·EN] die englischen Texte: zwei Sätze, der dritte nur mit Depot', () => {
@@ -61,15 +61,15 @@ test('[Einlesen·Hinweis·Depot·EN] die englischen Texte: zwei Sätze, der drit
 
 test('[Einlesen·Hinweis·Depot·Rot-Beweis] hängt der Kern den dritten Satz ohne Prüfung an, nennt der Fall ohne Depot ein Depot', async (t) => {
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const MIT_PRUEFUNG = "(depot ? ' ' + STRINGS.importXpsAnderePersonDepot : '')";
+  const MIT_PRUEFUNG = "kind === 'other' && depot ? textFolge(say('other'), say('otherDepot'))";
   assert.equal(quelle.split(MIT_PRUEFUNG).length - 1, 1, 'Vorbedingung: der Kern hängt den Satz genau einmal an das Depot');
   const tmp = path.join(os.tmpdir(), 'einlesen-hinweis-rot-' + process.pid + '.html');
-  fs.writeFileSync(tmp, quelle.replace(MIT_PRUEFUNG, "(' ' + STRINGS.importXpsAnderePersonDepot)"));
+  fs.writeFileSync(tmp, quelle.replace(MIT_PRUEFUNG, () => MIT_PRUEFUNG.replace(' && depot', '')));
   t.after(() => fs.rmSync(tmp, { force: true }));
   const { V } = ladeKern({ htmlPfad: tmp, backen: true });
   await V.depotAnlegen('pw');
   V.akteurSelbstErklaeren('Tester');
   alsAnna(V);
   V.ankerDaten().verwalteteDepots = [];
-  assert.match(V.xpsGeburtVorschauModell(URKUNDE).hinweis, /Lina Maries Depot\.$/);
+  assert.match(V.personImportModel('xpersonenstand-geburt', URKUNDE).hint, /Lina Maries Depot\.$/);
 });

@@ -1,0 +1,18 @@
+/* Erscheinungsbild „teiler“ — die festen Angaben der Seite „Schlüssel teilen“ als Modul (22.12.2026).
+   QUELLE; tools/erscheinungsbild-modul.js baut daraus tools/erscheinung/erscheinungsbild-teiler-modul.json (id teiler, modulTyp
+   erscheinungsbild-teiler) mit der Teilquelle stil/teiler-oberflaeche.css. Angaben wie bisher:
+     node tools/erscheinungsbild-modul.js --quelle tools/erscheinung/teiler.css --ziel tools/erscheinung/erscheinungsbild-teiler-modul.json \
+       --id teiler --modul-typ erscheinungsbild-teiler --stil-reihenfolge tools/erscheinung/stil-reihenfolge-teiler.json
+   Eine andere Marke ist ein anderes Modul dieser Art, genannt im Rezept der Seite. */
+:root {
+  --grund: #ffffff;
+  --schrift: #1b2318;
+  --gedaempft: #4a5545;
+  --linie: #c9d2c2;
+  --flaeche: #f3f6f1;
+  --salbei: #4d6b45;
+  --salbei-dunkel: #35502f;
+  --warn-rand: #a32020;
+  --warn-flaeche: #fdeceb;
+  --fokus: #1f4fd8;
+}

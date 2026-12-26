@@ -23,6 +23,8 @@ const WORTLAUT = {
   loinc: fs.readFileSync(path.join(REPO, 'code-listen/wortlaut/LOINC_short_license.txt'), 'utf8'),
   snomedAllergen: fs.readFileSync(path.join(REPO, 'code-listen/wortlaut/snomed-gps-hinweis.txt'), 'utf8'),
 };
+// Der Kern, wie er hinausgeht: der Bau hat den Pflicht-Wortlaut eingesetzt.
+const ausgeliefert = () => require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* Die sichtbaren Hinweise einer gerenderten Ansicht: { quelle: text } aus den Absätzen mit data-fremdquelle. */
@@ -50,6 +52,25 @@ test('[Fremdquellen·sichtbar] Einstellungen → Anbieter zeigt LOINC und SNOMED
   assert.ok(herkunft.indexOf('data-fremdquelle="loinc"') > 0 && herkunft.indexOf('data-fremdquelle="snomedAllergen"') > 0, 'im Herkunftsort, nicht anderswo');
 });
 
+test('[Fremdquellen·Sprache] das lang-Attribut kommt aus der Liste und dem Prüfmodul; der Kern nennt keine Sprache', () => {
+  const quelle = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  assert.doesNotMatch(quelle, /herkunft-fremdquelle"[^\n]*lang="[a-z]/);
+  const { V } = ladeKern();
+  const absaetze = V._ueberHinweiseAbschnitteHTML().match(/<p class="[^"]*herkunft-fremdquelle[^>]*>/g);
+  assert.ok(absaetze.length >= 3, 'LOINC, SNOMED und die Einheitentabelle');
+  for (const a of absaetze) assert.match(a, / lang="en" /);
+  for (const id of ['loinc', 'snomedAllergen']) assert.equal(V.CODE_LISTEN[id].lizenzSprache, 'en');
+  // Rot-Beweis: ein Hinweis in einer anderen Sprache trägt deren Kennung, einer ohne Angabe kein Attribut.
+  const ordner = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'vd-lizenzsprache-'));
+  const p = path.join(ordner, 'vivodepot.html');
+  try {
+    fs.writeFileSync(p, ladeKern().html.replace(/"lizenzSprache":"en"/g, '"lizenzSprache":"fr"').replace(/"sprache":"en"(,"hinweis":"Copyright)/g, '"sprache":""$1'));
+    const html = ladeKern({ htmlPfad: p }).V._ueberHinweiseAbschnitteHTML();
+    assert.match(html, /herkunft-fremdquelle" lang="fr" data-fremdquelle="loinc"/);
+    assert.match(html, /herkunft-fremdquelle" data-fremdquelle="ucum-einheiten"/);
+  } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
+});
+
 test('[Fremdquellen·sichtbar·Rot-Beweis] ein geänderter Wortlaut, eine fehlende Zeile und ein Hinweis nur als Konstante fallen auf', () => {
   const { V } = ladeKern();
   const html = V._ueberHinweiseAbschnitteHTML();
@@ -59,7 +80,7 @@ test('[Fremdquellen·sichtbar·Rot-Beweis] ein geänderter Wortlaut, eine fehlen
 });
 
 test('[Fremdquellen·Wortlaut] Kern, beide README und Release-Beschreibung tragen dieselben Bytes wie code-listen/wortlaut/', () => {
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const kern = ausgeliefert();
   assert.ok(kern.includes('loinc: ' + JSON.stringify(WORTLAUT.loinc)), 'LIZENZ_WORTLAUT.loinc');
   assert.ok(kern.includes('snomedAllergen: ' + JSON.stringify(WORTLAUT.snomedAllergen)), 'LIZENZ_WORTLAUT.snomedAllergen');
   // README.md und README_de.md (seit 21.10.2026): beide liegen auf der Download-Seite, beide tragen die Pflichtwortlaute.
@@ -93,13 +114,13 @@ function adressenBefunde(kern) {
 }
 
 test('[Fremdquellen·Adressen] die zwei Adressen des SNOMED-Wortlauts stehen nur in LIZENZ-WORTLAUT — kein Abruf, kein Link', () => {
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const kern = ausgeliefert();
   assert.deepEqual(adressenBefunde(kern), []);
   // Dass beide Adressen in der Positivliste der https-Adressen stehen, hält deren eigene Probe (drinnen).
 });
 
 test('[Fremdquellen·Adressen·Rot-Beweis] ein fetch, ein connect-src und ein Link auf eine der Adressen fallen auf', () => {
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const kern = ausgeliefert();
   const vorne = (zusatz) => zusatz + '\n' + kern;
   assert.match(adressenBefunde(vorne('// siehe https://creativecommons.org/licenses/by-nd/4.0/')).join(), /creativecommons.*1× außerhalb/);
   assert.match(adressenBefunde(vorne("fetch('https://www.snomed.org/gps');")).join(), /snomed\.org\/gps: 1× außerhalb/);

@@ -18,7 +18,7 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN_TEXT = kernMitHeute(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
+const KERN_TEXT = kernMitHeute(require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html')));
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(REPO, 'docs', 'design-modul', 'design-modul-schema.json'), 'utf8'));
 
 /* Ausdrücklich FEST — kein Profil setzt sie. Jede Zeile mit Grund. */

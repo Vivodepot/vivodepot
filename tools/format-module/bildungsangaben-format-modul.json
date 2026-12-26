@@ -16,9 +16,11 @@
       "dateibasis",
       "dateiname",
       "toast",
-      "baue"
+      "baue",
+      "feldTabelle"
     ],
     "id": "bildungsangaben",
+    "release": "none",
     "fruehereKennungen": [
       "edci-bildung"
     ],
@@ -29,8 +31,26 @@
     "dateibasis": "Vivodepot_Bildung",
     "dateiname": "dateinameBildung",
     "baue": {
-      "wandler": "bildungsangaben.baue@1"
+      "wandler": "angaben-schreiben.baue@1",
+      "mit": {
+        "huelle": {
+          "schemaVersion": "vivodepot-bildung-1",
+          "erstelltAm": {
+            "aus": "zeitpunkt"
+          },
+          "_hinweis": {
+            "aus": "angabe",
+            "format": "edci-bildung",
+            "angabe": "hinweis"
+          },
+          "learningAchievements": {
+            "aus": "zuordnung",
+            "zuordnung": "edci-bildung"
+          }
+        }
+      }
     },
+    "feldTabelle": "edci-bildung",
     "texte": {
       "toast": "exportBildungFertig"
     },
@@ -58,10 +78,35 @@
     "sektor": "education",
     "akzeptiert": ".json,application/json",
     "erkennen": {
-      "wandler": "bildungsangaben.erkennen@1"
+      "wandler": "json-form.erkennen@1",
+      "mit": {
+        "auchListe": true,
+        "alle": [
+          {
+            "feld": "schemaVersion",
+            "gleich": [
+              "vivodepot-bildung-1",
+              "edci-1.0-vivodepot"
+            ]
+          },
+          {
+            "feld": "learningAchievements",
+            "art": "verschachtelt"
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "bildungsangaben.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "json",
+        "felder": [
+          {
+            "zuordnung": "edci-bildung",
+            "aus": "learningAchievements"
+          }
+        ]
+      }
     },
     "texteGetter": {
       "label": "importBildungLabel"

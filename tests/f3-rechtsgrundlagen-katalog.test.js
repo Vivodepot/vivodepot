@@ -10,16 +10,16 @@
    kein Grundlinie-Eintrag nötig — es gibt nichts, das der Wächter je markiert
    hätte).
 
-   `RECHTSGRUNDLAGEN_VERTRETUNG` ist jetzt die EINE Quelle. `instrumentWaehlbar`
+   `REPRESENTATION_GROUNDS` ist jetzt die EINE Quelle. `asInstrument`
    kennzeichnet, ob ein Wert bei `vorsorge_instrumente.art` wählbar ist (ein
-   besessenes Instrument); `grundlageWaehlbar`, ob er bei einem Sub-Depot als
+   besessenes Instrument); `asGround`, ob er bei einem Sub-Depot als
    `vertretungsGrundlage` wählbar ist (woraus sich die Befugnis ableitet, ein
    fremdes Depot zu führen). Beide Fragen sind nicht dieselbe — eine Vollmacht
    kann beides sein, eine Betreuerbestellung nur das zweite.
 
    `betreuung` („Betreuungsvollmacht") bleibt im Katalog (Label unverändert,
    bestehende Tests in verwaltete-depots.test.js lesen ihn weiter) — aber
-   `grundlageWaehlbar:false`: rechtlich leer (Befund), darum nicht mehr für
+   `asGround:false`: rechtlich leer (Befund), darum nicht mehr für
    NEUE Sub-Depots wählbar, dieselbe Konsequenz wie am `art`-Feld (Zug 3),
    konsistent auf beide Kataloge gezogen.
    ════════════════════════════════════════════════════════════════════════ */
@@ -29,27 +29,27 @@ const { ladeKern } = require('./load-kern.js');
 
 const PW = 'pw';
 
-test('[F3] RECHTSGRUNDLAGEN_VERTRETUNG: die fünf alten Werte + die zwei neuen/bestehenden gesetzlichen Grundlagen, mit Kennzeichnung', async () => {
+test('[F3] REPRESENTATION_GROUNDS: die fünf alten Werte + die zwei neuen/bestehenden gesetzlichen Grundlagen, mit Kennzeichnung', async () => {
   const { V } = ladeKern();
-  const K = V.RECHTSGRUNDLAGEN_VERTRETUNG;
+  const K = V.REPRESENTATION_GROUNDS;
   assert.equal(K.vorsorge.label, 'Vorsorgevollmacht');
-  assert.equal(K.vorsorge.instrumentWaehlbar, true);
-  assert.equal(K.vorsorge.grundlageWaehlbar, true);
-  assert.equal(K.bank.instrumentWaehlbar, true);
-  assert.equal(K.bank.grundlageWaehlbar, true);
-  assert.equal(K.gesundheit.instrumentWaehlbar, false, 'Umfang, kein eigenes Instrument (Zug 3)');
-  assert.equal(K.gesundheit.grundlageWaehlbar, true);
-  assert.equal(K.general.instrumentWaehlbar, false);
-  assert.equal(K.general.grundlageWaehlbar, true);
-  assert.equal(K.betreuung.instrumentWaehlbar, false);
-  assert.equal(K.betreuung.grundlageWaehlbar, false, 'rechtlich leer — nicht mehr neu wählbar');
+  assert.equal(K.vorsorge.asInstrument, true);
+  assert.equal(K.vorsorge.asGround, true);
+  assert.equal(K.bank.asInstrument, true);
+  assert.equal(K.bank.asGround, true);
+  assert.equal(K.gesundheit.asInstrument, false, 'Umfang, kein eigenes Instrument (Zug 3)');
+  assert.equal(K.gesundheit.asGround, true);
+  assert.equal(K.general.asInstrument, false);
+  assert.equal(K.general.asGround, true);
+  assert.equal(K.betreuung.asInstrument, false);
+  assert.equal(K.betreuung.asGround, false, 'rechtlich leer — nicht mehr neu wählbar');
   assert.equal(K.betreuung.label, 'Betreuungsvollmacht', 'Label unverändert — Bestandsdaten bleiben lesbar');
   assert.ok(K.gesetzliche_betreuung, 'neue Grundlage existiert (Zug 2)');
-  assert.equal(K.gesetzliche_betreuung.instrumentWaehlbar, false, 'kein Dokument der Inhaberin, sondern eines über sie');
-  assert.equal(K.gesetzliche_betreuung.grundlageWaehlbar, true);
+  assert.equal(K.gesetzliche_betreuung.asInstrument, false, 'kein Dokument der Inhaberin, sondern eines über sie');
+  assert.equal(K.gesetzliche_betreuung.asGround, true);
   assert.match(K.gesetzliche_betreuung.label, /Betreuungsgericht|§ ?1814/);
-  assert.equal(K.elterliche_sorge.grundlageWaehlbar, true);
-  assert.equal(K.elterliche_sorge.instrumentWaehlbar, false);
+  assert.equal(K.elterliche_sorge.asGround, true);
+  assert.equal(K.elterliche_sorge.asInstrument, false);
 });
 
 test('[F3] vertretungsGrundlageLabel liest weiterhin alle Bestandsschlüssel unverändert (Regression)', async () => {

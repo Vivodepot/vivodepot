@@ -35,7 +35,7 @@ test('[M5] echter Kern: personLoeschen wirft für die Inhaberin (data.inhaberPer
   await V.depotAnlegen(PW);
   const akteur = V.akteurSelbstErklaeren('Maria Musterfrau');
   V.getData().inhaberPersonId = akteur.personId;
-  assert.throws(() => V.personLoeschen(akteur.personId), /Inhaberin/i);
+  assert.throws(() => V.personLoeschen(akteur.personId), { code: 'inhaberin-nicht-entfernbar' });
 });
 
 test('[M5] echter Kern: personLoeschen wirft für die Inhaberin auch OHNE explizites inhaberPersonId (Identitäts-Name-Auflösung, Stufe 3)', async () => {
@@ -49,7 +49,7 @@ test('[M5] echter Kern: personLoeschen wirft für die Inhaberin auch OHNE expliz
   assert.equal(V.getData().inhaberPersonId, null, 'Vorbedingung: kein explizites Feld gesetzt (Default aus leeresDepot())');
   V.sektorFeldSetzen('identity', 'givenName', 'Maria');
   V.sektorFeldSetzen('identity', 'familyName', 'Musterfrau');
-  assert.throws(() => V.personLoeschen(akteur.personId), /Inhaberin/i);
+  assert.throws(() => V.personLoeschen(akteur.personId), { code: 'inhaberin-nicht-entfernbar' });
 });
 
 test('[M5] echter Kern: eine andere Person bleibt weiterhin löschbar', async () => {

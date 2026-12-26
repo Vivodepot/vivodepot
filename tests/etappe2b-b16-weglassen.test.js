@@ -10,7 +10,7 @@
    zieht). Fehlt beides, wandert der Wert verlustfrei in die Sammel-Notiz,
    statt einen falschen Sektor-Slot anzulegen.
 
-   Heute lösen ALLE Ziele von `B16_FELD_MAPPING` auf — die Basis-12-Sektoren
+   Heute lösen ALLE Ziele von `B16_FELDER` auf — die Basis-12-Sektoren
    werden nie entfernt, nur angedockte Module fügen hinzu (`bereicheAlle` =
    `SEKTOREN.concat(_BEREICHS_MODUL_REGISTRY)`). Der Rot-Beleg für „existiert
    nicht" braucht darum eine ERFUNDENE Sektor/Feld-Kombination — dieselbe
@@ -22,22 +22,22 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 
-// Vier B16_FELD_MAPPING-Einträge zeigen auf Felder, die es im heutigen Katalog nicht mehr gibt —
+// Vier B16_FELDER-Einträge zeigen auf Felder, die es im heutigen Katalog nicht mehr gibt —
 // gefunden durch DIESE Probe, nicht vorher bekannt. Zwei sind U2-ADR-067 (10.07.2026, formal
 // entfernt, s. ALT_LABEL_REGISTER); der dritte (`sorgerecht_ort`) hat keinen ADR-Eintrag — die
 // Sorgerechtsverfügung wurde zur Instrument-Liste (U2-ADR-096) und ein Ablageort-Unterfeld kam
 // dabei nie mit. VOR diesem Bau schrieb `_b16Felder` alle vier klaglos in einen Phantom-Slot
 // (`data.sektoren.advanceCare.<feldId>`) — sichtbar für niemanden. Der neue Wächter (`_b16ZielExistiert`)
 // lenkt sie jetzt in die Sammel-Notiz, wie jedes andere unplatzierbare Rest-Unterfeld. Bewusst
-// NICHT aus B16_FELD_MAPPING entfernt — der Wächter fängt sie zur Laufzeit ohnehin ab, und ein
+// NICHT aus B16_FELDER entfernt — der Wächter fängt sie zur Laufzeit ohnehin ab, und ein
 // Entfernen wäre eine zweite, hier nicht beauftragte Änderung an derselben Tabelle.
 const B16_STALE_ZIELE_BEKANNT = Object.freeze([
   'patientenverf_wunsch', 'patientenverfuegung_text', 'palliativ_wunsch', 'sorgerecht_ort',
 ]);
 
-test('[2b] jedes B16_FELD_MAPPING-Ziel existiert im Katalog — bis auf die bekannten Altlasten', () => {
+test('[2b] jedes B16_FELDER-Ziel existiert im Katalog — bis auf die bekannten Altlasten', () => {
   const { V } = ladeKern();
-  const fehlend = V.B16_FELD_MAPPING.filter((m) => !V._b16ZielExistiert(m.sektorId, m.feldId));
+  const fehlend = V.B16_FELDER.filter((m) => !V._b16ZielExistiert(m.sektorId, m.feldId));
   const unbekannt = fehlend.filter((m) => !B16_STALE_ZIELE_BEKANNT.includes(m.alt));
   assert.deepEqual(unbekannt, [], 'eine NEUE tote Mapping-Zeile — benennen (mit Grund) oder korrigieren');
   assert.equal(fehlend.length, B16_STALE_ZIELE_BEKANNT.length,

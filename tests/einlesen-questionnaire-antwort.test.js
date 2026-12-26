@@ -9,6 +9,9 @@
    laufende Nummer statt der frage-id ([Fragen·Ausgabe] rot). Personen, Stellen und Antworten sind erfunden. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 const { ladeKern } = require('./load-kern.js');
 
 const PW = 'questionnaire-antwort-2026!';
@@ -26,7 +29,7 @@ async function depotMitFragen() {
   const neu = V.frageAnlegen({ ziel, frage: 'Fallen neue Gebühren an?', an: { ref: bank }, gestellt: '2026-11-08' });
   const gleich = V.frageAnlegen({ ziel, frage: 'Gilt der Dispo weiter?', an: { ref: bank }, gestellt: '2026-11-08' });
   const anders = V.frageAnlegen({ ziel, frage: 'Wer ist bevollmächtigt?', an: { ref: bank }, gestellt: '2026-11-08' });
-  const q = V.gespraechsblattQuestionnaire(V.gespraechsblattModell({ ref: bank }));
+  const q = V.questionSheetDocument(V.questionSheetModel({ ref: bank }));
   // Zwei Fragen sind schon beantwortet: eine so, wie die Datei sie bringt, eine anders.
   V.frageBeantworten(gleich, { antwort: 'Ja', antwortVon: { ref: bank }, antwortAm: '2026-11-20' });
   V.frageBeantworten(anders, { antwort: 'Niemand', antwortVon: { ref: bank }, antwortAm: '2026-11-20' });
@@ -58,7 +61,7 @@ test('[Fragen·Rundweg] neue Antwort kommt an, Gleiches bleibt, Abweichendes als
   const text = JSON.stringify(antwortAus(q, { ['frage-' + ids.neu]: 'Nein, keine', ['frage-' + ids.gleich]: 'Ja', ['frage-' + ids.anders]: 'Rosa Beispiel' }));
   const erkannt = V.importFormatErkennen(text);
   assert.equal(erkannt && (erkannt.id || erkannt), 'fhir-questionnaire-response', 'die Registry erkennt die Antwort');
-  const def = V.IMPORT_FORMATE.find((f) => f.id === 'fhir-questionnaire-response');
+  const def = V.formatListe('import').find((f) => f.id === 'fhir-questionnaire-response');
   const modale = [];
   V.ui.modal = (o) => { modale.push(o); return () => {}; };
   let nach = 0, ohne = 0;
@@ -84,7 +87,7 @@ test('[Fragen·Rundweg] neue Antwort kommt an, Gleiches bleibt, Abweichendes als
 test('[Fragen·Nichts neu] ohne neue Antwort: die Vorschau sagt es, nichts wird geschrieben', async () => {
   const { V, ids, q } = await depotMitFragen();
   const text = JSON.stringify(antwortAus(q, { ['frage-' + ids.gleich]: 'Ja' }));
-  const def = V.IMPORT_FORMATE.find((f) => f.id === 'fhir-questionnaire-response');
+  const def = V.formatListe('import').find((f) => f.id === 'fhir-questionnaire-response');
   const modale = [];
   V.ui.modal = (o) => { modale.push(o); return () => {}; };
   let ohne = 0;
@@ -98,7 +101,7 @@ test('[Fragen·Nichts neu] ohne neue Antwort: die Vorschau sagt es, nichts wird 
 
 test('[Fragen·Erkennung] eine QuestionnaireResponse ohne Frage des Formats frage-<id> gehört nicht diesem Eintrag', () => {
   const { V } = ladeKern();
-  const def = V.IMPORT_FORMATE.find((f) => f.id === 'fhir-questionnaire-response');
+  const def = V.formatListe('import').find((f) => f.id === 'fhir-questionnaire-response');
   assert.equal(def.erkennen(JSON.stringify({ resourceType: 'QuestionnaireResponse', item: [{ linkId: '1', answer: [{ valueString: 'x' }] }] })), false);
   assert.equal(def.erkennen(JSON.stringify({ resourceType: 'Questionnaire', item: [] })), false);
   assert.equal(def.erkennen('kein json'), false);
@@ -113,7 +116,7 @@ test('[Fragen·Altes Blatt] eine Antwort auf frage-<Nummer> wird über den Frage
       { linkId: 'frage-1', text: 'Fallen neue Gebühren an?', answer: [{ valueString: 'Ab Januar 2 Euro' }] },
       { linkId: 'frage-2', text: 'Eine Frage, die es hier nicht gibt', answer: [{ valueString: 'Unklar' }] },
     ] }] });
-  const def = V.IMPORT_FORMATE.find((f) => f.id === 'fhir-questionnaire-response');
+  const def = V.formatListe('import').find((f) => f.id === 'fhir-questionnaire-response');
   assert.equal(def.erkennen(text), true, 'das alte Blatt wird erkannt');
   const modale = [];
   V.ui.modal = (o) => { modale.push(o); return () => {}; };
@@ -122,4 +125,25 @@ test('[Fragen·Altes Blatt] eine Antwort auf frage-<Nummer> wird über den Frage
   modale[0].onPrimaer(() => {});
   assert.equal(V.getData().fragen.find((x) => x.id === ids.neu).antwort, 'Ab Januar 2 Euro');
   assert.equal(V.getData().fragen.find((x) => x.id === ids.neu).antwortAm, '2026-11-29');
+});
+
+/* How the identifier of a question begins stands in the module; the kernel names neither the standard nor the prefix (23.12.2026). */
+test('[Fragen·Modul·Rot-Beweis] the reader follows the prefix of the module; without it nothing counts as an answer', async () => {
+  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  assert.doesNotMatch(kern, /'QuestionnaireResponse'/, 'the kernel does not name the standard');
+  const format_ = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'formats', 'fhir-questionnaire-response.js'), 'utf8') + '\n;format_fhir_questionnaire_response;');
+  const read = (prefix, text) => JSON.parse(JSON.stringify(format_({ parseJson: (t) => { try { return JSON.parse(t); } catch (e) { return null; } },
+    settings: () => (prefix === undefined ? {} : { own: { questionPrefix: prefix } }) }).internal['question-answers.read'].original(text)));
+  const file = (link) => JSON.stringify({ resourceType: 'QuestionnaireResponse', authored: '2026-12-01T08:00:00Z', item: [{ linkId: link, text: 'F', answer: [{ valueString: ' Ja ' }] }] });
+  assert.deepEqual(read('frage-', file('frage-' + FREMD)), { answers: [{ id: FREMD, text: '', answer: 'Ja' }], date: '2026-12-01' });
+  assert.deepEqual(read('pregunta-', file('pregunta-' + FREMD)).answers.length, 1, 'another module, another prefix');
+  assert.deepEqual(read('pregunta-', file('frage-' + FREMD)).answers, []);
+  assert.deepEqual(read(undefined, file('frage-' + FREMD)).answers, [], 'without the entry of the module nothing counts as an answer');
+  assert.deepEqual(read('frage-', file('frage-3')).answers, [{ id: null, text: 'F', answer: 'Ja' }], 'older sheets carry a number');
+  // Entries of a sheet of the studio without an identifier of their own: the names of today and those of files already sent are read alike.
+  const mixed = (own) => JSON.stringify({ resourceType: 'QuestionnaireResponse', authored: '2026-12-01', item: [{ linkId: own, text: 'A', answer: [{ valueString: 'x' }] },
+    { linkId: own.startsWith('entry') ? 'group-2' : 'gruppe-2', item: [{ linkId: 'frage-' + FREMD, answer: [{ valueString: 'Ja' }] }] }] });
+  assert.deepEqual(read('frage-', mixed('entry-1')), read('frage-', mixed('angabe-1')));
+  assert.deepEqual(read('frage-', mixed('angabe-1')).answers, [{ id: FREMD, text: '', answer: 'Ja' }]);
+  assert.deepEqual(read('frage-', 'kein json'), { answers: [], date: '' });
 });

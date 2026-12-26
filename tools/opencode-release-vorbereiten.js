@@ -8,7 +8,8 @@
    gibt Lesenden die Dateien der Fassung an einem Ort.
 
    WAS ES TUT: Aus einem Ordner mit dem Stand des Fassungs-Tags (Checkout des öffentlichen Repos) legt es in `--ziel`
-     · die Anwendungsdateien (ANHAENGE), unverändert kopiert,
+     · die Anwendungsdateien (ANHAENGE), kopiert; die Seiten neben dem Kern gefertigt (GEFERTIGT, 22.12.2026): im Repo stehen ihre
+       Icons in Modulen, beim Aussteller und bei „Schlüssel teilen“ auch Texte, Gestaltung und Marke. Bliebe eine leer, hält das Werkzeug an,
      · `SHA256SUMS` über sie,
      · `release.json` (Name, Tag, Beschreibung aus docs/release-notes/<fassung>.md, sonst aus dem CHANGELOG-Abschnitt der
        Fassung, Links auf die Paketdateien) und `github-release.md` mit genau derselben Beschreibung,
@@ -30,6 +31,8 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { fertigText } = require('./lib/app-angaben.js');
+const { kernMitBibliotheken, wieAusgeliefert, plaetze } = require('./lib/bibliotheken-einsetzen.js');
 
 const HOST = 'https://gitlab.opencode.de';
 const PROJEKT_ID = 10391;   // vivodepot/vivodepot — nachsehen: GET <HOST>/api/v4/projects/vivodepot%2Fvivodepot
@@ -39,8 +42,69 @@ const ANHAENGE = Object.freeze([
   'vivodepot-vc-issuer.html', 'vivodepot.sbom.cdx.json',
 ]);
 const FIXTURE = path.join(__dirname, '..', 'tests', 'fixtures', 'opencode-release-quelle');
-
+const ISSUER = 'vivodepot-vc-issuer.html';
+const { issuerFertigen, fertigMaengel, rezeptFinden } = require('./lib/issuer-fertigen.js');
+const { SCHEMA_PFAD } = require('./lib/schemata-einsetzen.js');
+/* Der Aussteller aus dem Stand des Tags, mit Modulen und Schema desselben Stands. Das Rezept ist das des Stands; der öffentliche Stand trägt es
+   unter tools/lib/issuer-rezept-oeffentlich.json (gleicher Inhalt, gehalten von tests/issuer-aus-modulen.test.js). Eine ältere Fassung ohne
+   Regionen geht unverändert durch. */
+const ISSUER_REZEPT_OEFFENTLICH = path.join('tools', 'lib', 'issuer-rezept-oeffentlich.json');
+function issuerAnhang(quelle) {
+  const roh = fs.readFileSync(path.join(quelle, ISSUER), 'utf8');
+  const modulOrdner = path.join(quelle, 'tools');
+  const oeffentlich = path.join(quelle, ISSUER_REZEPT_OEFFENTLICH);
+  const rezept = rezeptFinden(modulOrdner) || (fs.existsSync(oeffentlich) ? oeffentlich : undefined);
+  const text = issuerFertigen(roh, { rezept, modulOrdner, schemaOrdner: path.join(quelle, SCHEMA_PFAD) });
+  const maengel = fertigMaengel(text);
+  if (maengel.length) throw new Error(ISSUER + ' wäre leer oder unvollständig: ' + maengel.join(', '));
+  return Buffer.from(text);
+}
+/* „Schlüssel teilen“ ebenso: Rezept und Module des Stands, öffentlich das Rezept in tools/lib. */
+const TEILER = 'vivodepot-schluessel-teilen.html';
+const TF = require('./lib/teiler-fertigen.js');
+function teilerAnhang(quelle) {
+  const modulOrdner = path.join(quelle, 'tools'), oeffentlich = path.join(quelle, TF.REZEPT_OEFFENTLICH);
+  const rezept = TF.rezeptFinden(modulOrdner) || (fs.existsSync(oeffentlich) ? oeffentlich : undefined);
+  const text = TF.fertigen(fs.readFileSync(path.join(quelle, TEILER), 'utf8'), { rezept, modulOrdner });
+  const maengel = TF.fertigMaengel(text);
+  if (maengel.length) throw new Error(TEILER + ' wäre leer oder unvollständig: ' + maengel.join(', '));
+  return Buffer.from(text);
+}
+/* Die Lese-App (23.12.2026): derselbe Bauschritt wie im Register (leseFertigen), mit Ab-Werk-Listen, Modulen und Bibliotheken des Stands.
+   Öffentlich gilt das öffentliche Rezept mit den Gegenstücken (standQuelle in tools/lib/lese-fertigen.js). Die Bytes bleiben die der ausgelieferten Datei (tests/lese-app-anlage-wie-ausgeliefert.test.js).
+   Eine ältere Fassung, deren Ab-Werk-Listen noch im Text stehen, geht wie bisher mit ihren Icons hinaus. */
+const LESEN = 'vivodepot-lesen.html';
+function leseAnhang(quelle) {
+  const L = require('./lib/lese-fertigen.js');
+  const roh = fs.readFileSync(path.join(quelle, LESEN), 'utf8');
+  if (!require('./lib/ab-werk-listen.js').zustand(roh).leer.length) return null;
+  return Buffer.from(L.leseFertigen(roh, { pflicht: true, quelle: L.standQuelle(quelle) }), 'utf8');
+}
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+
+/* Der Inhalt einer Anlage aus einem Stand: gefertigte Stücke (GEFERTIGT) aus den Modulen dieses Stands, alle übrigen die Datei selbst.
+   Derselbe Stand gibt immer dieselben Bytes; wer eine Anlage mit dem Tag vergleicht, ruft dies auf einem Abzug des Tags auf.
+   Gefertigt sind die Seiten neben dem Kern, mit ihren Icons (tools/lib/app-angaben.js). Eine ältere Fassung geht unverändert durch.
+   Jede Anwendung geht mit eingesetzten Fremdbibliotheken aus demselben Stand hinaus (U2-ADR-536), auch der Kern; `<datei>.html.sha256`
+   nennt darum die Prüfsumme der Anlage daneben, nicht die der Quelldatei. */
+const GEFERTIGT = Object.freeze(ANHAENGE.filter((n) => n.endsWith('.html') && n !== 'vivodepot.html'));
+const anhangInhalt = (quelle, name) => {
+  if (name === ISSUER) return issuerAnhang(quelle);   // Texte, Gestaltung, Marke und Icons
+  if (name === TEILER) return teilerAnhang(quelle);
+  const lese = name === LESEN ? leseAnhang(quelle) : null;
+  if (lese) return lese;
+  const inhalt = fs.readFileSync(path.join(quelle, name));
+  const m = /^(.+\.html)\.sha256$/.exec(name);
+  if (m && fs.existsSync(path.join(quelle, m[1])) && plaetze(fs.readFileSync(path.join(quelle, m[1]), 'utf8')).length) {
+    return Buffer.from(sha256(anhangInhalt(quelle, m[1])) + '  ' + m[1] + '\n', 'utf8');
+  }
+  if (!name.endsWith('.html')) return inhalt;
+  // Der Kern trägt dazu die Ab-Werk-Listen dieses Stands: Die Anlage ist die Kern-Zeile der Fassung in SECURITY.md.
+  const setzen = name === 'vivodepot.html' ? wieAusgeliefert : kernMitBibliotheken;
+  const text = setzen(inhalt.toString('utf8'), { ordner: path.join(quelle, 'bibliotheken'), repo: quelle });
+  const fertig = GEFERTIGT.includes(name) ? fertigText(text, name, { toolsOrdner: path.join(quelle, 'tools') }) : text;
+  return fertig === inhalt.toString('utf8') ? inhalt : Buffer.from(fertig, 'utf8');
+};
 
 /* Der Abschnitt „## [v1.0.843] – …“ bis zur nächsten Fassungs-Überschrift, ohne die Überschrift selbst. */
 function changelogAbschnitt(text, fassung) {
@@ -177,12 +241,14 @@ function releaseVorbereiten({ quelle, fassung, ziel, proModule, proPruefung = 'p
   if (!/^v1\.0\.\d+$/.test(String(fassung || ''))) fehler.push('Fassung im Format v1.0.<n> erwartet, nicht: ' + fassung);
   const fehlend = ANHAENGE.filter((d) => !fs.existsSync(path.join(quelle, d)));
   for (const d of fehlend) fehler.push('Anlage fehlt in der Quelle: ' + d);
+  const inhalte = new Map();
+  for (const d of ANHAENGE.filter((n) => !fehlend.includes(n))) { try { inhalte.set(d, anhangInhalt(quelle, d)); } catch (e) { fehler.push(e.message); } }
   const hinweise = [];
   if (proPruefung === 'am-tag') hinweise.push(PRO_AM_TAG_HINWEIS);
   else {
     const PM = require('./lib/pro-merkmale.js');
-    const html = ANHAENGE.filter((d) => d.endsWith('.html') && !fehlend.includes(d))
-      .map((d) => ({ name: d, text: fs.readFileSync(path.join(quelle, d), 'utf8'), bereiche: !PRO_BEREICHE_ZAEHLEN_NICHT.includes(d) }));
+    const html = ANHAENGE.filter((d) => d.endsWith('.html') && inhalte.has(d))   // gemessen wird die Anlage selbst, gefertigte Stücke also gefertigt
+      .map((d) => ({ name: d, text: inhalte.get(d).toString('utf8'), bereiche: !PRO_BEREICHE_ZAEHLEN_NICHT.includes(d) }));
     for (const f of PM.auslieferungPruefen(html, proModule ? { module: proModule } : {})) fehler.push(f);
   }
   const notesPfad = path.join(quelle, NOTES_ORDNER, String(fassung) + '.md');
@@ -205,7 +271,7 @@ function releaseVorbereiten({ quelle, fassung, ziel, proModule, proPruefung = 'p
 
   const version = fassung.slice(1);
   const dateien = ANHAENGE.map((name) => {
-    const inhalt = fs.readFileSync(path.join(quelle, name));
+    const inhalt = inhalte.get(name);
     return { name, sha256: sha256(inhalt), groesse: inhalt.length, inhalt };
   });
   const summen = dateien.map((d) => d.sha256 + '  ' + d.name).join('\n') + '\n';
@@ -256,5 +322,5 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { HOST, ANHAENGE, GITHUB_REPO, GITHUB_ANHAENGE, githubReleaseBefehle, PROJEKT_ID, PFLICHTHINWEISE, mitPflichthinweisen, changelogAbschnitt, paketUrl, releaseVorbereiten, signierBefehle, main, FIXTURE,
+module.exports = { HOST, ANHAENGE, GITHUB_REPO, GITHUB_ANHAENGE, githubReleaseBefehle, PROJEKT_ID, PFLICHTHINWEISE, mitPflichthinweisen, GEFERTIGT, anhangInhalt, issuerAnhang, changelogAbschnitt, paketUrl, releaseVorbereiten, signierBefehle, main, FIXTURE,
   NOTES_ORDNER, SPRACHEN, PRUEFSUMMEN_SATZ, notesPruefen, notesMitPruefsummen, notesMitKopf, releaseTitel, stichworte, OEFFNEN };

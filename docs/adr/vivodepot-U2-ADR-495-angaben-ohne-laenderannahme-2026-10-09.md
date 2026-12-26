@@ -46,13 +46,13 @@ Woher sollen Rechtsform, Land und Rechtsraum kommen?
 ```yaml
 konformitaet:
   - aussage: >-
-      Das Studio kennt Rechtsräume, ihre Namen und Rechtsformen nur aus den Rechtsraum-Modulen; die gebackene Region gleicht den
+      Das Studio kennt Rechtsräume, ihre Namen und Rechtsformen nur aus den Rechtsraum-Modulen; sein Register gleicht den
       Modulen, eine Handänderung ist rot.
     zustand: erfuellt
     herkunft: U2-ADR-495 (09.10.2026)
     pruefung:
-      - tests/studio-rechtsraeume.test.js "[Rechtsräume] die Region STUDIO-RECHTSRAEUME steht genau einmal und gleicht den Rechtsraum-Modulen"
-      - tests/studio-rechtsraeume.test.js "[Rechtsräume · Rot-Beweis] eine von Hand ergänzte Rechtsform in der Region fällt auf"
+      - tests/studio-rechtsraeume.test.js "[Rechtsräume] das Register des Studios gleicht den Rechtsraum-Modulen"
+      - tests/studio-rechtsraeume.test.js "[Rechtsräume · Rot-Beweis] eine von Hand ergänzte Rechtsform im Register fällt auf"
   - aussage: >-
       Das Einreich-Schema kennt keine feste Rechtsform-Liste; Rechtsform und Rechtsraum sind freiwillig, in allen drei Kopien gleich.
     zustand: erfuellt

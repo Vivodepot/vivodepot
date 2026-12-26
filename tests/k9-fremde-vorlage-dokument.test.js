@@ -41,7 +41,7 @@ function baueCert(publicKeyJwk) {
 }
 async function importPlanMitVorlage(V, opts) {
   const sentinelSign = await V._jwsImportSignKey(SENTINEL_PRIVATE_JWK);
-  const { pubJwk, privJwk } = await anbieterKeypair();
+  const { pubJwk, privJwk } = (opts && opts.stelle) || await anbieterKeypair();   // `stelle`: der Schlüssel sagt, welche Stelle es ist
   const certJws = await V._signJWS(baueCert(pubJwk), sentinelSign, {});
   const anbieterSign = await V._jwsImportSignKey(privJwk);
   const templateJws = await V._signJWS(probeTemplate(), anbieterSign, {});
@@ -133,9 +133,10 @@ test('[K9] zweiter Import derselben Vorlage legt KEINEN zweiten Eintrag an (Dedu
   const { V } = ladeKern();
   await V.depotAnlegen('K9-Test-2026!');
   V.akteurSelbstErklaeren('Testerin');
-  const plan1 = await importPlanMitVorlage(V);
+  const stelle = await anbieterKeypair();
+  const plan1 = await importPlanMitVorlage(V, { stelle });
   V.importAnwenden(plan1, {});
-  const plan2 = await importPlanMitVorlage(V);
+  const plan2 = await importPlanMitVorlage(V, { stelle });
   const ergebnis2 = V.importAnwenden(plan2, {});
   assert.equal(ergebnis2.vorlageAngelegt, false);
   assert.equal(V.getData().importierteVorlagen.length, 1);
@@ -207,7 +208,7 @@ test('[K9] das PDF trägt denselben Wortlaut wie das Blatt (nicht nur die HTML-A
     splitTextToSize: (t) => [String(t)],
     text: (z) => { zeilen.push(Array.isArray(z) ? z.join(' ') : z); },
   };
-  V.zeichneDokumentPdf(fakeDoc, vorlage.id, null);
+  V.drawDocumentSheet(fakeDoc, vorlage.id, null);
   const ganzerText = zeilen.join(' | ');
   assert.match(ganzerText, /Ich, Name Vorname, lege hiermit meine Vorsorge-Erklärung fest/, 'der Wortlaut steht auch im PDF-Text');
 });

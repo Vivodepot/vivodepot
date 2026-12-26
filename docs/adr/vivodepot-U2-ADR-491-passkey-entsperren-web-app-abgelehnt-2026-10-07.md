@@ -39,10 +39,12 @@ konformitaet:
   - aussage: >-
       Kern, Lese-App und Web-App bieten keinen Entsperrweg über WebAuthn an; im ausgelieferten Code steht kein Aufruf von
       navigator.credentials.
-    zustand: offen
-    frist: 2026-12-31
-    bedingung: ein Wächter gegen navigator.credentials in den ausgelieferten Dateien, gültig solange keine ADR einen gerätegebundenen Weg erlaubt
-    herkunft: U2-ADR-491 (07.10.2026)
+    zustand: erfuellt
+    herkunft: >-
+      U2-ADR-491 (07.10.2026); eingetragen am 25.12.2026. Die Probe gilt, solange keine ADR einen gerätegebundenen Weg erlaubt.
+    pruefung:
+      - tests/no-device-bound-unlock.test.js "[Unlock·WebAuthn] no delivered file calls navigator.credentials"
+      - tests/no-device-bound-unlock.test.js "[Unlock·WebAuthn·Rot-Beweis] each way of writing the call is found in the real application, similar words are not"
 ```
 
 ---

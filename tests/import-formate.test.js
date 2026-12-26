@@ -48,7 +48,7 @@ async function roundTrip(setzeA, formatId, exportOpt) {
 
 test('1) IMPORT_FORMATE spiegelt EXPORT_FORMATE: jede Export-ID hat eine Import-ID', async () => {
   const { V } = await frischMitDepot();
-  for (const ex of V.EXPORT_FORMATE) {
+  for (const ex of V.formatListe('export')) {
     if (ex.nurExport) continue;   // reine Ausgabe-Formate (FHIR-Laborbericht) haben bewusst KEIN Import-
                                   // Gegenstück (medizinischer Interchange-OUT; die Datenportabilität der
                                   // Laborwerte deckt der JSON-Voll-Export). Symmetrisch zu nurImport.
@@ -57,7 +57,7 @@ test('1) IMPORT_FORMATE spiegelt EXPORT_FORMATE: jede Export-ID hat eine Import-
   // und umgekehrt: kein symmetrisches Import-Format ohne Export-Gegenstück.
   // Ausnahme: Welle-2-EINLESE-Standards (nurImport) haben bewusst KEIN Export-Gegenstück
   // (externe Quell-Formate wie Kontoauszug/Meldedaten/Steuerdaten — reiner Einlese-Pfad).
-  for (const im of V.IMPORT_FORMATE) {
+  for (const im of V.formatListe('import')) {
     if (im.nurImport) continue;
     assert.ok(V.EXPORT_FORMAT_BY_ID[im.id], 'Export-Format für Import-ID fehlt: ' + im.id);
   }
@@ -65,7 +65,7 @@ test('1) IMPORT_FORMATE spiegelt EXPORT_FORMATE: jede Export-ID hat eine Import-
 
 test('2) Bürger-Sprache: Import-Labels ohne Format-Abkürzungen', async () => {
   const { V } = await frischMitDepot();
-  for (const im of V.IMPORT_FORMATE) {
+  for (const im of V.formatListe('import')) {
     assert.ok(!/SD-?JWT|XÖV|FIM|vCard|VCARD|ICS|EDCI|FHIR/.test(im.label), 'Label ohne Kürzel: ' + im.label);
   }
 });
@@ -258,7 +258,7 @@ test('13) Round-Trip FIM-JSON: Stammdaten identisch', async () => {
 test('13b) `bundIdKennung`/`unterlagenAblage` fehlen im FIM-Export — Mapping entfallen, nicht der Round-Trip schuld', async () => {
   const { V } = await frischMitDepot();
   V.listenEintragHinzufuegen('administration', 'bundid', { system: 'DE', bundidEmailAddress: 'hans@example.de', bundidDocumentsStorageLocation: 'Schreibtisch' });
-  const stammdaten = V.fimVerwaltung({ sensibel: true }).stammdaten;
+  const stammdaten = V.buildFormat('fim-json', { sensibel: true }).stammdaten;
   assert.equal(stammdaten.bundIdKennung, undefined, 'kein Mapping mehr auf bundid_email — Liste statt Skalar');
   assert.equal(stammdaten.unterlagenAblage, undefined, 'kein Mapping mehr auf bundid_ort — Liste statt Skalar');
 });
@@ -378,7 +378,7 @@ test('23) Parser mutieren `data` nicht (reine Lese-/Parse-Schicht)', async () =>
   a.V.sektorFeldSetzen('identity', 'givenName', 'Maria');
   const text = exportText(a.V, 'vcard-identitaet');
   const vorher = JSON.stringify(a.V.getData());
-  a.V.parseVCards(text);
+  a.V.FORMAT_MECHANIK['vcard-identitaet.parse@1'](text);
   a.V.kernAPI.importVorschau('vcard-identitaet', text);   // nur Vorschau, kein Anwenden
   assert.equal(JSON.stringify(a.V.getData()), vorher, 'Parsen/Vorschau ohne Mutation');
 });

@@ -126,7 +126,7 @@ test('[PW-12·Fach] ein Fach-Passwort unter 12 Zeichen wird beim Einrichten abge
   await V.depotAnlegen('anker-passwort-fach-12');
   await V.empfaengerkreisSetzen({ name: 'Anja', bausteine: [] });
   const k = V.empfaengerkreiseListe()[0];
-  await assert.rejects(() => V.empfaengerkreisFachEinrichten(k, 'elf-zeichen'), /mindestens 12 Zeichen/);
+  await assert.rejects(() => V.empfaengerkreisFachEinrichten(k, 'elf-zeichen'), /passwort-zu-kurz:12/);
   // Seit 14.12.2026 (K-05) gilt beim Fach zusätzlich „stark“: 12 Zeichen allein reichen nicht mehr (tests/passwort-weitergabe-stark.test.js).
   await assert.rejects(() => V.empfaengerkreisFachEinrichten(k, 'zwoelf-zeich'), /zu schwach/);
   await V.empfaengerkreisFachEinrichten(k, 'Zwoelf-Zeich-2026');
@@ -143,6 +143,24 @@ test('[PW-12·Fach·Öffnen] ein Fach mit 8-Zeichen-Passwort aus einer früheren
   await alt.empfaengerkreisFachEinrichten(alt.empfaengerkreiseListe()[0], FACH_ALT);
   const umschlag = await alt.depotSerialisieren();
   assert.equal(await oeffnetMitPasswort(ladeKern().V, umschlag, FACH_ALT), true, 'das Fach mit dem kurzen Passwort öffnet im heutigen Kern');
+});
+
+/* The words of common passwords stand in a module (2026-12-24). No product is built without them; should the list be empty nevertheless, an own
+   password never counts as strong, the suggestion still does, and the message on sharing names that way. Opening asks for no strength. */
+test('[PW-12·Liste] Rot-Beweis: without the list no own password counts as strong, the suggestion does, and a depot still opens', async () => {
+  const OWN = 'abcdefgh-1234567', PLACE = "const PW_BLOCKLISTE = inhaltAusModul('common-passwords', 'liste');";
+  assert.equal(KERN.split(PLACE).length, 2);
+  const { V: whole } = ladeKern();
+  assert.equal(whole.passwortStaerke(OWN).stufe, 'stark');
+  await whole.depotAnlegen('acht-zch');
+  const umschlag = await whole.depotSerialisieren();
+  const { V } = kernKopieLaden(KERN.replace(PLACE, 'const PW_BLOCKLISTE = Object.freeze([]);'));
+  assert.equal(V.passwortStaerke(OWN).stufe, 'mittel');
+  assert.equal(V.pwGrundFehler(OWN), null, 'a depot can still be created with an own password');
+  assert.equal(V.pwWeitergabeFehler(OWN), 'schwach');
+  assert.equal(V.pwWeitergabeFehler(whole.passwortVorschlag()), null);
+  assert.ok(V.STRINGS.pwVorschlagKnopf && V.STRINGS.kreiseFehlerPwSchwach.includes(V.STRINGS.pwVorschlagKnopf), V.STRINGS.kreiseFehlerPwSchwach);
+  assert.equal(await oeffnetMitPasswort(V, umschlag, 'acht-zch'), true);
 });
 
 /* Prüfstand (U2-ADR-099): Deklaration per Referenz — je Klausel-Probe die Diskriminante, die sie wirklich benutzt. */

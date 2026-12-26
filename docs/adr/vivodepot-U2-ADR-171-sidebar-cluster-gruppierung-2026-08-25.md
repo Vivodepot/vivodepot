@@ -134,3 +134,14 @@ DE und EN, mit angedocktem Fremd-Bereich, damit der Auffang-Cluster überhaupt e
 trägt) —, dass keine Gruppen-Überschrift das Wort „Modul"/„Module" trägt. Rot-Beweis von Hand
 geführt: Zeile probeweise auf „Module" zurückgesetzt, Test kippt exakt an der erwarteten Stelle,
 danach zurückgestellt.
+
+---
+
+## Nachtrag (24.12.2026)
+
+**Die fünf Gruppen stehen im Modul.** Kennung, Reihenfolge und Titel der Gruppen nennt das Inhalts-Modul `bereich-ablauf` (`groups`), neben der Zuordnung der
+Bereiche (`cluster`). Der Kern kennt nur noch die Auffanggruppe `'module'` für Bereiche ohne Gruppe. Nennt ein Bereich eine Gruppe, die das Modul nicht führt,
+steht er in der Auffanggruppe und verschwindet nicht; der Bau eines Produkts hält dann an. Reihenfolge, Titel und Zuordnung sind dieselben wie vorher.
+
+**Probe:** `tests/person-fields-from-module.test.js`, „[Area groups] order, titles and members come from the module; an invented group works, and no area
+disappears“.

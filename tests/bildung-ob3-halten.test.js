@@ -70,7 +70,7 @@ test('[OB3 halten] alle sieben Beispiele werden verbatim als Original abgelegt �
     assert.equal(e.beschriftung, b.titel, name);
     assert.equal(e.aussteller, b.aussteller, name);
     assert.equal(e.mime, b.mime, name);
-    assert.equal(e.gepruefteIG, V.OB3_KENNUNG, name);
+    assert.equal(e.gepruefteIG, V.HELD_ORIGINALS.find((d) => d.typ === 'ob3').package, name);
     assert.ok(e.dateiname.endsWith(b.endung), name + ': ' + e.dateiname);
   }
 });
@@ -93,7 +93,7 @@ test('[OB3 halten] „Werte übernehmen" bleibt freiwillig möglich: der Plan sc
   for (const name of ['json', 'jwt', 'pngJwt']) {
     const { V } = await mitDepot(ladeKern());
     const id = ablegen(V, BADGES[name].datei);
-    const plan = V.medDokFelderPlan(id);
+    const plan = V.originalFieldsPlan(id);
     assert.ok(plan && !plan.ungueltig, name + ': kein Plan aus dem Badge-Original');
     assert.ok(JSON.stringify(plan).includes(BADGES[name].titel + ' (' + BADGES[name].aussteller + ')'), name);
   }
@@ -135,7 +135,7 @@ test('[OB3 halten] ein Badge ist kein FHIR-Dokument: der SHL-Weg (U2-ADR-047) le
   const { V } = await mitDepot(ladeKern());
   const id = ablegen(V, BADGES.json.datei);
   assert.ok(id && V.mappeEintrag(id).autoritativ, 'Voraussetzung: der Badge liegt als Original vor');
-  await assert.rejects(() => V.shlProviderPayload(id, {}), /SHL:bildungsnachweis/);
+  await assert.rejects(() => V.documentLinkParts(id, {}), { code: 'link:kind-not-shared' });
 });
 
 test('[OB3 halten · Ansicht] das Original zeigt den ehrlichen Hinweis, Herunterladen und „Werte übernehmen" — keinen SHL-Knopf; ein Bild-Badge zeigt das Bild', async () => {
@@ -148,7 +148,7 @@ test('[OB3 halten · Ansicht] das Original zeigt den ehrlichen Hinweis, Herunter
     assert.ok(!m.includes('Siegel'), name + ': ein Badge trägt kein Siegel');
     assert.ok(m.includes('data-mappe-herunterladen'), name + ': Herunterladen fehlt');
     assert.ok(m.includes('data-mappe-uebernehmen'), name + ': „Werte übernehmen" fehlt');
-    assert.ok(!m.includes('data-mappe-shl'), name + ': SHL-Knopf an einem Badge');
+    assert.ok(!m.includes('data-mappe-link'), name + ': SHL-Knopf an einem Badge');
     assert.equal(m.includes('mappe-vorschau-bild'), name === 'pngJson', name + ': Bildvorschau');
   }
 });
@@ -160,7 +160,7 @@ test('[U2-ADR-097 §6 · OB3] kein Export-Weg stellt einen Badge aus — auch ni
   const { V } = await mitDepot(ladeKern());
   ablegen(V, BADGES.komplett.datei);
   const funde = [];
-  for (const def of V.EXPORT_FORMATE) {
+  for (const def of V.formatListe('export')) {
     let inhalt;
     try { inhalt = await V.formatExportInhalt(def, { sensibel: true }); } catch (e) { continue; }
     if (stelltBadgeAus(inhalt)) funde.push(def.id);

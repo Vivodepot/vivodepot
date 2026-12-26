@@ -28,13 +28,13 @@ const { ladeKern } = require('./load-kern.js');
 
 test('Wächter 1: jeder EXPORT_FORMATE-Eintrag benennt einen Erzeuger, der opt entgegennimmt', () => {
   const { V } = ladeKern();
-  const ohneOpt = V.EXPORT_FORMATE.filter(def => def.baue.length < 1).map(def => def.id);
+  const ohneOpt = V.formatListe('export').filter(def => def.baue.length < 1).map(def => def.id);
   assert.deepEqual(ohneOpt, [], 'Erzeuger ohne opt-Parameter: ' + ohneOpt.join(', '));
 });
 
 test('[Rot-Beweis] Wächter 1 schlägt an, wenn ein Erzeuger ohne opt eingesetzt wird', () => {
   const { V } = ladeKern();
-  const fingiert = V.EXPORT_FORMATE.concat([{ id: 'fingiert-ohne-opt', baue: () => 'x' }]);
+  const fingiert = V.formatListe('export').concat([{ id: 'fingiert-ohne-opt', baue: () => 'x' }]);
   const ohneOpt = fingiert.filter(def => def.baue.length < 1).map(def => def.id);
   assert.deepEqual(ohneOpt, ['fingiert-ohne-opt'], 'Wächter 1 ist blind für einen opt-losen Erzeuger');
 });

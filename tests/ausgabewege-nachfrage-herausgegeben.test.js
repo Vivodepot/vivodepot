@@ -88,7 +88,7 @@ test('[Herausgegeben] ein Auszug aus JSON und PDF fragt einmal, wenn eine Datei 
 test('[Herausgegeben·Weg] die Erbschein-Vorbereitung fragt nach der Datei', async () => {
   const { V, document } = ladeKern();
   await V.depotAnlegen(PW);
-  const weg = await V.flowErbscheinXmlSichern();
+  const weg = await V.flowExtractXml();
   assert.notEqual(weg, 'abgebrochen');
   assert.ok(offen(document), 'Nachfrage nach der XML-Datei');
 });
@@ -124,12 +124,12 @@ test('[Herausgegeben·Wächter·Rot-Beweis] ein Einstieg ohne Aufruf wird rot, a
 });
 
 test('[Herausgegeben·Wächter·Rot-Beweis] ein Notfall-Weg mit Nachfrage wird rot', () => {
-  const kopf = 'function flowNotfallkartePdf(';
+  const kopf = 'function flowCardPdf(';
   const i = KERN.indexOf(kopf);
   assert.ok(i > 0);
   const auf = KERN.indexOf('{', i) + 1;
   const mit = KERN.slice(0, auf) + "\n  _nachWeitergabeNachfragen('notfallkarte', 'download', null);" + KERN.slice(auf);
-  assert.deepEqual(nachfragePruefen(mit), ['flowNotfallkartePdf: Notfall-Weg mit Nachfrage']);
+  assert.deepEqual(nachfragePruefen(mit), ['flowCardPdf: Notfall-Weg mit Nachfrage']);
 });
 
 test('[Herausgegeben·Wächter·Rot-Beweis] eine Weitergabe-Zeile ohne Angabe wird rot, eine Angabe außerhalb der Weitergabe auch', () => {

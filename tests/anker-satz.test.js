@@ -80,7 +80,7 @@ for (const [name, V] of [['Kern', K], ['Lese-App', L]]) {
     const mitV2 = await V.verifiziereProviderCredential(await signieren(K, A.priv, null), { ankerSatz: s, jetzt: JETZT });
     assert.equal(mitV2.gueltig, true, mitV2.grund); assert.equal(mitV2.ankerKid, V2);
     const mitV3 = await V.verifiziereProviderCredential(await signieren(K, B.priv, null), { ankerSatz: s, jetzt: JETZT });
-    assert.equal(mitV3.gueltig, false); assert.equal(mitV3.grund, 'JWS: Signatur ungültig');
+    assert.equal(mitV3.gueltig, false); assert.equal(mitV3.grund, 'jws-signatur-ungueltig');
     const ohneV2 = await V.verifiziereProviderCredential(await signieren(K, B.priv, null), { ankerSatz: [s[1]], jetzt: JETZT });
     assert.equal(ohneV2.gueltig, false); assert.equal(ohneV2.grund, 'anker-ohne-kid-fehlt');
   });

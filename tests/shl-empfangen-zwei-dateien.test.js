@@ -18,7 +18,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { webcrypto } = require('node:crypto');
 
-const JS = fs.readFileSync(path.join(__dirname, '..', 'share', 'empfangen.js'), 'utf8');
+const { fertigerOrdner } = require('../tools/lib/seiten-fertigen.js');
+const JS = fs.readFileSync(path.join(fertigerOrdner(), 'empfangen.js'), 'utf8');
+const SEITEN_MODULE = JSON.parse(/const SEITEN_MODULE = ([\s\S]*?);\n\/\* SEITEN-MODULE:END \*\//.exec(JS)[1]);
 const MANIFEST_URL = 'https://share.example.org/manifest.php?m=' + 'a'.repeat(64);
 const ORT_URL = 'https://share.example.org/holen.php?l=' + 'b'.repeat(64);
 
@@ -43,7 +45,7 @@ function seite(antworten, { js = JS } = {}) {
   assert.ok(a > 0 && b > a, 'Hol- und Entschlüsselungsteil in empfangen.js');
   const anfragen = [];
   const k = {
-    URL, TextDecoder, TextEncoder, Uint8Array, atob, console: { error() {} }, crypto: webcrypto,
+    SEITEN_MODULE, URL, TextDecoder, TextEncoder, Uint8Array, atob, console: { error() {} }, crypto: webcrypto,
     fetch: async (url, opt = {}) => {
       anfragen.push({ url: String(url), opt: JSON.stringify(opt) });
       const r = antworten(String(url), opt);
@@ -135,8 +137,50 @@ test('[SHL·zwei·S4] ein ausgefallener Eintrag ist sichtbar und verwirft den an
   await assert.rejects(ohne.k.abrufen({ url: MANIFEST_URL, key: b64u(new Uint8Array(32)), flag: '' }), /manifestform/);
 });
 
+/* Fragen und Antworten stehen seit dem 24.12.2026 in transfers/health-link-receive.js, die Form der Datei in transfers/sealed-file.js. Was
+   hinausgeht und was die Person liest, ist dasselbe wie vorher. */
+test('[SHL·Abholen·Protokoll] die Anfragen gehen Zeichen für Zeichen wie bisher hinaus', async () => {
+  const schluessel = webcrypto.getRandomValues(new Uint8Array(32)), key = b64u(schluessel), jwe = await jweVon(FHIR, schluessel);
+  const ohne = { credentials: 'omit', referrerPolicy: 'no-referrer' };
+  const lauf = async (url, flag) => {
+    const { k, anfragen } = seite(() => ({ status: 200, text: jwe, json: { files: [{ embedded: jwe }] } }));
+    k.document = { getElementById: () => ({ value: ' F9K4S3 ' }) };
+    await k.abrufen({ url, key, flag });
+    return anfragen.map((a) => [a.url, JSON.parse(a.opt)]);
+  };
+  const post = (body) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body, ...ohne });
+  assert.deepEqual(await lauf(ORT_URL, 'U'), [[ORT_URL + '&recipient=Probe', { method: 'GET', ...ohne }]]);
+  assert.deepEqual(await lauf(MANIFEST_URL, ''), [[MANIFEST_URL, post('{"recipient":"Probe"}')]]);
+  assert.deepEqual(await lauf(MANIFEST_URL, 'P'), [[MANIFEST_URL, post('{"recipient":"Probe","passcode":"F9K4S3"}')]]);
+});
+
+test('[SHL·Abholen·Protokoll] jede Ablehnung behält ihren Grund; 401 heißt nur beim Manifest falscher Passcode', async () => {
+  const grund = async (flag, status, json) => {
+    const { k } = seite(() => ({ status, json }));
+    k.document = { getElementById: () => ({ value: '' }) };
+    try { await k.abrufen({ url: MANIFEST_URL, key: 'AA', flag }); } catch (e) { return [e.message, e.rest]; }
+    return null;
+  };
+  for (const flag of ['U', 'P']) for (const [status, soll] of [[404, 'verbraucht'], [410, 'verbraucht'], [500, 'verbindung'], [403, 'verbindung']]) assert.deepEqual(await grund(flag, status), [soll, undefined], flag + status);
+  assert.deepEqual(await grund('P', 401, { remainingAttempts: 3 }), ['passcode', 3]);
+  assert.deepEqual(await grund('P', 401, null), ['passcode', null], 'ohne lesbare Zahl eben ohne');
+  assert.deepEqual(await grund('U', 401), ['verbindung', undefined]);
+  for (const files of [[null], ['x'], [{}], [{ embedded: '' }]]) assert.deepEqual(await grund('', 200, { files }), ['manifestform', undefined]);
+  assert.deepEqual(await grund('', 200, { files: [{ location: 'http://a.example/x' }] }), ['nichthttps', undefined]);
+});
+
+test('[SHL·Abholen·Protokoll] Art eines Dokuments wie bisher; die Seite nennt keine Angabe des Protokolls', () => {
+  const { k } = seite(() => ({ status: 404 }));
+  const art = (o) => k.artErkennen(new TextEncoder().encode(typeof o === 'string' ? o : JSON.stringify(o)));
+  assert.equal(art({ resourceType: 'Bundle', meta: { profile: ['https://a.example/P', 'x'] } }), 'Bundle · https://a.example/P');
+  assert.equal(art(PDF_BINARY), 'Binary · application/pdf');
+  for (const o of ['kein JSON', 'null', '{}', '[]']) assert.equal(art(o), '—', o);
+  const quelle = fs.readFileSync(path.join(__dirname, '..', 'share', 'empfangen.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+  assert.doesNotMatch(quelle, /resourceType|\.profile|remainingAttempts|\.embedded|\.location\b|recipient|application\/jose|\b40[14]\b|\b410\b/);
+});
+
 test('[SHL·zwei·Seite] mehrere Dateien: je Datei eine Zeile und ein eigener Knopf; der Auftrag nimmt genau eine Datei', () => {
-  assert.match(fs.readFileSync(path.join(__dirname, '..', 'share', 'empfangen.html'), 'utf8'), /id="abgeholt-dateien"/);
+  assert.match(fs.readFileSync(path.join(fertigerOrdner(), 'empfangen.html'), 'utf8'), /id="abgeholt-dateien"/);
   assert.match(JS, /k\.addEventListener\('click', \(\) => klartextSpeichern\(e\.klartext\)\)/);
   assert.match(JS, /liste\.length === 1 && liste\[0\]\.jwe \? antwortJwe\(liste\[0\]\.jwe\) : null/);
 });

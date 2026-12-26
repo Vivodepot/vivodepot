@@ -125,7 +125,7 @@ function aktualisierungenVerstoesse(ergebnis, erwartet) {
   const knopf = herkunft.includes('id="einst-version-suchen"');
   if (erwartet && !knopf) v.push('Knopf „Nach neuer Version suchen" fehlt');
   if (!erwartet && knopf) v.push('Knopf „Nach neuer Version suchen" steht ohne Partner-Adresse');
-  if (!herkunft.includes('href="' + V.VIVODEPOT_HERKUNFT_LINK + '"')) v.push('Herkunftsort verliert den Herkunftslink');
+  if (!herkunft.includes('href="' + V.HERKUNFT_LINK + '"')) v.push('Herkunftsort verliert den Herkunftslink');
   return v;
 }
 

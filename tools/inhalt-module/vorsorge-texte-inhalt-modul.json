@@ -1,0 +1,32 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "vorsorge-texte",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_VORSORGE_TEXTE",
+  "eintraege": {
+    "sorgerecht": {
+      "gemeinsam": "gemeinsame elterliche Sorge",
+      "allein": "alleinige elterliche Sorge",
+      "vormund": "Vormundschaft / Pflegschaft",
+      "andere": "andere Regelung"
+    },
+    "vertretung": {
+      "betreuung": "rechtliche Betreuung",
+      "vorsorgevollmacht": "Vorsorgevollmacht",
+      "ehegattennotvertretung": "Ehegattennotvertretung"
+    },
+    "ihreAngaben": "Ihre Angaben",
+    "kopieHinweis": "Diese Datei ist eine Kopie des Entwurfs, keine wirksame Verfügung.",
+    "personalien": {
+      "geboren": "geboren {wert}",
+      "am": "am {wert}",
+      "in": "in {wert}",
+      "wohnhaft": "wohnhaft in {wert}",
+      "aufzaehlung": "{a}, {b}",
+      "beschriftung": "{a}: {b}",
+      "gruppen": "{a}; {b}",
+      "platzhalter": "(Name, Vorname, geboren am, wohnhaft in)"
+    }
+  }
+}

@@ -59,9 +59,10 @@ function erscheinungsbildQuellen(repo = REPO) {
   const ordner = path.join(repo, 'tools', 'erscheinung');
   if (!fs.existsSync(ordner)) return [];
   const stil = path.join(ordner, 'stil');
+  const grundstil = path.join(ordner, 'grundstil');   // der Text der Stilelemente des Kerns
   return [
     ...fs.readdirSync(ordner).filter((f) => f.endsWith('.css')).map((f) => path.join(ordner, f)),
-    ...(fs.existsSync(stil) ? fs.readdirSync(stil).filter((f) => f.endsWith('.css')).map((f) => path.join(stil, f)) : []),
+    ...[stil, grundstil].flatMap((o) => (fs.existsSync(o) ? fs.readdirSync(o).filter((f) => f.endsWith('.css')).map((f) => path.join(o, f)) : [])),
   ].sort();
 }
 

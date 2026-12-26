@@ -59,7 +59,7 @@ test('Schritt 3: Cert mit eingebettetem Plain-Template OHNE templateJws → Temp
   assert.equal(plan.zeilen.length, 1, 'attestierte Werte (blutgruppe) laufen weiter');
   assert.equal(plan.feldDefinitionen.length, 0, 'unsigniertes Template → KEINE Definitionen übernommen');
   assert.ok(plan.verworfeneFelder.some(v => v.grund === 'template-ungueltig'), 'Template namentlich verworfen');
-  assert.ok(plan.verworfeneFelder.some(v => /Signatur/.test(v.detail || '')), 'Grund nennt die fehlende Signatur');
+  assert.ok(plan.verworfeneFelder.some(v => v.detail === 'ohne-signatur'), 'Grund nennt die fehlende Signatur');
 });
 
 // ── Fall 2: Gegenprobe — dasselbe Template MIT gültiger templateJws → übernommen
@@ -88,5 +88,5 @@ test('Schritt 3: falsch signierte templateJws (Fremd-Key) → ganzer Import abge
   const plan = await V.importPlanGeprueft('provider-credential', certJws, Object.assign({}, OPTS, { templateJws }));
   assert.equal(plan.ungueltig, true, 'falsche Template-Signatur → ganzer Import abgelehnt (nicht nur strippen)');
   assert.equal(plan.zeilen.length, 0, 'keine Claims bei Manipulations-Signal');
-  assert.match(plan.grund, /Template-Signatur ungültig/);
+  assert.match(plan.grund, /template-signatur-ungueltig/);
 });

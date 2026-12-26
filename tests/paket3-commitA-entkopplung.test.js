@@ -23,14 +23,17 @@
    aus U2-ADR-246/250/251). Gefunden bei der Vorbereitung des Paket-5-Teilauszugs
    (Messung "kann institutionsArt heute schon als Modul heraus" — ja, aber nur
    mit dieser Korrektur zuerst, sonst entstünde beim Herauslösen genau die Lücke,
-   die hier für die anderen vier bereits geschlossen wurde). Berührt NICHT
-   `INSTITUTION_ART` selbst — der Handkopien-Wächter (U2-ADR-262,
-   tools/handkopien-gegen-original-pruefen.js) vergleicht dessen Werte weiterhin
-   gegen die unveränderte Kopie in vivodepot-studio.html.
+   die hier für die anderen vier bereits geschlossen wurde). Seit
+   23.12.2026 kommt die Liste aus dem Inhalts-Modul `institutions-arten`; das Studio liest dieselbe
+   Moduldatei über sein Register, eine Handkopie gibt es nicht mehr.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
+const { createIdbMock } = require('./idb-mock.js');
 
 /* ══ Die vier reservierten Listen — Werte fest, gegen den bisherigen
    `<Array>.map(...)`-Stand geprüft ════════════════════════════════════ */
@@ -42,6 +45,117 @@ test('[Entkopplung] BEREICH_IDS_EINGEBAUT trägt exakt die dreizehn nativen Sekt
     'education', 'socialInsurance', 'advanceCare', 'administration', 'housing', 'emergencyPreparedness',
     'pets', 'personal',   // pets vor personal (U2-ADR-041: personal steht am Ende)
   ]);
+});
+
+/* Seit 23.12.2026 führt der Kern keine eigene Liste mehr: Menge und Folge kommen aus dem Bereichs-Katalog, den der Bau in jedes Produkt setzt. */
+const KERN_PFAD = path.join(__dirname, '..', 'vivodepot.html');
+const KATALOG_LEER = '\nconst BEREICHE_NATIV_KATALOG = null;\n';
+const PW = 'zz-probe-katalog-Passwort-7';
+const katalogFehlt = (e) => e.code === 'bereichs-katalog-fehlt';
+
+test('[Bereichs-Katalog·Rot-Beweis] ein Bereich mehr im Katalog ist eine Kennung mehr, ohne Eingriff in den Kern', () => {
+  const quelle = fs.readFileSync(KERN_PFAD, 'utf8');
+  assert.equal(quelle.split(KATALOG_LEER).length, 2, 'Vorbedingung: die Region steht leer im Gerüst');
+  const ids = [...ladeKern().V.BEREICH_IDS_EINGEBAUT, 'zzprobe'];
+  const katalog = { modulTyp: 'bereicheNativ', bereiche: Object.fromEntries(ids.map((id) => [id, { label: id, icon: 'folder', sektionen: [] }])) };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bereichs-katalog-'));
+  try {
+    const pfad = path.join(dir, 'vivodepot.html');
+    fs.writeFileSync(pfad, quelle.replace(KATALOG_LEER, () => '\nconst BEREICHE_NATIV_KATALOG = ' + JSON.stringify(katalog) + ';\n'));
+    assert.deepEqual([...ladeKern({ htmlPfad: pfad }).V.BEREICH_IDS_EINGEBAUT], ids);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('[Bereichs-Katalog·Fest] weder ein Modul in der Datei noch eines vor dem Depot ändert die eingebauten Kennungen', async () => {
+  const { V } = ladeKern();
+  const vorher = [...V.BEREICH_IDS_EINGEBAUT];
+  assert.ok(Object.isFrozen(V.BEREICH_IDS_EINGEBAUT));
+  const modul = (id) => ({ modulTyp: 'bereich', moduleVersion: 1, herkunft: 'fremd.example', sprache: 'de',
+    bereiche: { [id]: { label: 'Fremd', icon: 'folder', sektionen: [{ id: 's', label: 'S', felder: [{ id: 'f', label: 'F', typ: 'text' }] }] } } });
+  await V.depotAnlegen(PW);
+  const d = V.getData();
+  d.bereichsModule = [modul('zz-fremd'), modul('housing')];
+  d.abWerkMitschrift = Object.assign({}, d.abWerkMitschrift, { bereich: [modul('zz-mitschrift')] });
+  const umschlag = await V.depotSerialisieren();
+  await V.depotLaden(umschlag, PW);
+  // Nach dem Öffnen ist ein unsigniertes fremdes Modul nicht gewählt und wirkt nicht.
+  assert.equal(V.bereicheAlle().some((b) => b.id === 'zz-fremd'), false, 'ungewählt bleibt das fremde Modul ohne Wirkung');
+  assert.deepEqual([...V.BEREICH_IDS_EINGEBAUT], vorher);
+  // Dasselbe Depot mit gewählten Modulen: die Module sind angemeldet, die eingebauten Kennungen bleiben.
+  const gewaehlt = JSON.parse(JSON.stringify(V.getData()));
+  V.setData(gewaehlt);
+  V._bereichsModuleAusDepotAnmelden(gewaehlt);
+  assert.ok(V.bereicheAlle().some((b) => b.id === 'zz-fremd'), 'Vorbedingung: das fremde Modul ist angedockt');
+  assert.deepEqual([...V.BEREICH_IDS_EINGEBAUT], vorher);
+  assert.equal(V.bereichsModulPruefen(modul('housing')).verworfene[0].grund, 'reserviert', 'eine Kennung des Katalogs bleibt reserviert');
+});
+
+test('[Bereichs-Katalog·Fehlt] ohne Katalog entsteht kein Depot und öffnet keines, und die Meldung sagt es', async () => {
+  const a = ladeKern();
+  await a.V.depotAnlegen(PW);
+  const umschlag = await a.V.depotSerialisieren();
+  const mitKatalog = ladeKern({ blank: true });
+  await mitKatalog.V.depotAnlegen(PW);
+  assert.ok(mitKatalog.V.getData(), 'Gegenprobe: das Gerüst mit Katalog legt ein Depot an');
+
+  const { V } = ladeKern({ blank: true, ohneBereichsKatalog: true });
+  assert.deepEqual([...V.BEREICH_IDS_EINGEBAUT], []);
+  await assert.rejects(() => V.depotAnlegen(PW), katalogFehlt);
+  await assert.rejects(() => V.depotLaden(umschlag, PW), katalogFehlt);
+  await assert.rejects(() => V.depotMitCodeLaden(umschlag, 'zz-kein-code', PW + '-neu'), katalogFehlt, 'auch nicht mit dem Wiederherstellungs-Code');
+  assert.equal(V.getData(), null, 'nichts ist offen');
+
+  const satz = a.V.oeffnenAbweisungText({ code: 'bereichs-katalog-fehlt' });
+  assert.match(satz, /unvollständig/);
+  assert.equal(satz, a.V.STRINGS.anwendungUnvollstaendig);
+  assert.match(satz, /Depot-Datei ist unverändert\. .*erneut herunter/);
+  const creating = a.V.anlegenAbweisungText({ code: 'bereichs-katalog-fehlt' });
+  assert.equal(creating, a.V.STRINGS.applicationIncompleteNothingCreated);
+  assert.doesNotMatch(creating, /Datei/, 'beim Anlegen gibt es noch keine Depot-Datei');
+});
+
+/* „Ihre Depot-Datei ist unverändert“ und „Es wurde kein Depot angelegt“ stimmen nur, wenn vor der Absage nichts geschrieben und kein Dateiziel geöffnet wurde. */
+test('[Bereichs-Katalog·Fehlt·Nichts geschrieben] Anlegen, Öffnen und Öffnen mit dem Code brechen vor dem Dateidialog und vor jedem Schreiben ab', async () => {
+  const mock = createIdbMock();
+  const place = { protocol: 'https:', href: 'https://vivodepot.example/app' };
+  const a = ladeKern({ indexedDB: mock, location: place });
+  await a.V.depotAnlegen(PW);
+  await a.V.depotInIdbSichern();
+  const envelope = await a.V.depotSerialisieren();
+  const stored = () => JSON.stringify([...mock._dbs], (key, value) => (value instanceof Map ? [...value] : value));
+  const before = stored();
+  assert.ok(before.includes(envelope.depotUUID), 'Vorbedingung: der Stand liegt auf dem Gerät');
+  const { V } = ladeKern({ blank: true, ohneBereichsKatalog: true, indexedDB: createIdbMock({ _dbs: mock._dbs }), location: place });
+  await assert.rejects(() => V._depotAusPasswortFinalisieren(PW, 'Probe', 'Probe', '', undefined), katalogFehlt);
+  await assert.rejects(() => V.depotLaden(envelope, PW), katalogFehlt);
+  await assert.rejects(() => V.depotAusIdbLaden(PW), katalogFehlt);
+  await assert.rejects(() => V.depotMitCodeLaden(envelope, 'zz-kein-code', PW + '-neu'), katalogFehlt);
+  assert.equal(stored(), before, 'der Stand auf dem Gerät ist unverändert');
+  // Ohne Gerätespeicher fragt das Anlegen nach einem Dateiziel; die Prüfung muss davor stehen, sonst wäre eine gewählte Datei schon berührt.
+  const source = fs.readFileSync(KERN_PFAD, 'utf8');
+  const start = source.indexOf('async function _depotAusPasswortFinalisieren(');
+  const body = source.slice(start, source.indexOf('\n}', start));
+  const check = body.indexOf('_bereichsKatalogPflicht();');
+  assert.ok(check > 0 && check < body.indexOf('_dateizielFuerAnlegenSichern('), 'erst der Katalog, dann der Dateidialog');
+});
+
+/* Die Klasse: jeder Weg, der einen entschlüsselten Inhalt zum offenen Depot macht oder ein leeres anlegt, fragt zuerst nach dem Katalog. */
+test('[Bereichs-Katalog·Fehlt·Klasse] jeder Weg zu einem offenen Depot prüft den Katalog vor seinem ersten Schritt', () => {
+  const funktionen = fs.readFileSync(KERN_PFAD, 'utf8').split(/\n(?=(?:async )?function )/).filter((f) => /^(?:async )?function /.test(f)).map((f) => f.slice(0, f.indexOf('\n}')));
+  const name = (f) => /function (\w+)/.exec(f)[1];
+  const wege = funktionen.filter((f) => name(f) !== '_depotGeoeffnetUebernehmen' && /_depotGeoeffnetUebernehmen\(|^ *data = leeresDepot\(\)/m.test(f));
+  assert.deepEqual(wege.map(name).sort(), ['depotAnlegen', 'depotLaden', 'depotMitCodeLaden', 'vorschauDepotErzeugen']);
+  for (const f of wege) assert.match(f.split('\n')[1], /^  _bereichsKatalogPflicht\(\);/, name(f));
+});
+
+test('[Bereichs-Katalog·Fehlt·Gerätespeicher] auch beim Stand auf dem Gerät nennt der Abbruch den fehlenden Katalog', async () => {
+  const mock = createIdbMock();
+  const ort = { protocol: 'https:', href: 'https://vivodepot.example/app' };
+  const a = ladeKern({ indexedDB: mock, location: ort });
+  await a.V.depotAnlegen(PW);
+  await a.V.depotInIdbSichern();
+  const { V } = ladeKern({ blank: true, ohneBereichsKatalog: true, indexedDB: createIdbMock({ _dbs: mock._dbs }), location: ort });
+  await assert.rejects(() => V.depotAusIdbLaden(PW), katalogFehlt);
 });
 
 test('[Entkopplung] SITUATION_IDS_EINGEBAUT trägt exakt die zehn nativen Situations-IDs', () => {
@@ -78,8 +192,8 @@ test('[Entkopplung·U2-ADR-275] INSTITUTION_ART_EINGEBAUT trägt exakt die dreiz
     'bank', 'versicherung', 'standesamt', 'meldebehoerde', 'behoerde', 'arbeitgeber',
     'apotheke', // U2-ADR-523, 06.11.2026
   ]);
-  assert.deepEqual(V.INSTITUTION_ART_EINGEBAUT.slice().sort(), Object.values(V.INSTITUTION_ART).slice().sort(),
-    'dieselben dreizehn Werte wie das (weiterhin vorhandene) INSTITUTION_ART-Objekt, nur nicht mehr davon abgeleitet');
+  assert.deepEqual(V.INSTITUTION_ART_EINGEBAUT, require('../tools/inhalt-module/institutions-arten-inhalt-modul.json').eintraege,
+    'die Liste kommt aus dem Inhalts-Modul `institutions-arten`, der Kern führt keine zweite');
 });
 
 /* ══ *Alle() ohne angemeldetes Modul == das native Array — der eigentliche

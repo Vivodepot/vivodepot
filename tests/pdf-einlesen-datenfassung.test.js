@@ -265,12 +265,14 @@ test('[PDF-Einlesen·Lese-App] ein Anhang, den die Lese-App als Datei liest, geh
   assert.match(rumpf, /_leseDateiArt\(/, 'der Anhang wird mit derselben Erkennung geprüft');
   assert.match(src, /function _leseDateiText\(text\) \{\n  const art = _leseDateiArt\(text\);/, 'Datei und Anhang teilen _leseDateiArt');
   assert.match(rumpf, /renderFehler\(STRINGS\.pdfOhneLesbarenAnhang\)/, 'ohne Anhang der eigene Fehlersatz');
-  assert.match(src, /pdfOhneLesbarenAnhang: '/, 'DE-Satz');
+  // Die Sätze der Lese-App stehen in ihren zwei Sprachmodulen.
+  const leseSatz = (sprache, k) => JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools', 'lese-textsatz-' + sprache + '-modul.json'), 'utf8')).texte[k];
+  assert.ok(leseSatz('de', 'pdfOhneLesbarenAnhang'), 'DE-Satz');
   assert.match(rumpf, /_leseHinweisZeigen\(STRINGS\.importPdfWeitereAnhaenge\)/, 'mehrere passende Anhänge: derselbe Satz wie im Kern');
-  assert.match(src, /importPdfWeitereAnhaenge: 'Weitere Anhänge des PDF wurden nicht importiert\.'/, 'Lese-App-Satz gleich dem Kern-Satz (Kennung strings:importPdfWeitereAnhaenge.text)');
+  assert.equal(leseSatz('de', 'importPdfWeitereAnhaenge'), 'Weitere Anhänge des PDF wurden nicht importiert.', 'Lese-App-Satz gleich dem Kern-Satz (Kennung strings:importPdfWeitereAnhaenge.text)');
   const de = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools', 'textsatz-de-modul.json'), 'utf8')).texte['strings:importPdfWeitereAnhaenge.text'];
   assert.equal(de, 'Weitere Anhänge des PDF wurden nicht importiert.', 'dieselbe Textquelle: das deutsche Sprachmodul trägt denselben Satz');
-  assert.match(src, /pdfOhneLesbarenAnhang: "/, 'EN-Satz');
+  assert.ok(leseSatz('en', 'pdfOhneLesbarenAnhang'), 'EN-Satz');
 });
 
 test('[PDF-Einlesen·Eine Stelle] beide Kern-Einlesewege rufen dieselbe Funktion vor dem Ablegen', () => {
@@ -281,8 +283,12 @@ test('[PDF-Einlesen·Eine Stelle] beide Kern-Einlesewege rufen dieselbe Funktion
     assert.ok(r.includes('await _pdfEinlesenOderAblegen('), kopf + ': ruft den PDF-Eingang');
     assert.ok(!r.includes('_pdfAblegenAnbieten('), kopf + ': legt nicht selbst ab, das tut der Eingang erst ohne Datenfassung');
   }
-  assert.equal(src.split('await pdfAnhaengeLesen(').length - 1, 1, 'genau ein Aufrufer des Anhang-Lesers im Kern');
-  assert.match(rumpf('async function _pdfEingangAufloesen('), /pdfAnhaengeLesen\(/, 'der eine Aufrufer ist der Eingang');
+  // Zwei Aufrufer, benannt: der Eingang liest die Daten; das Nachtragen (22.12.2026) vergleicht nur Bytes und übernimmt nichts.
+  assert.equal(src.split('await pdfAnhaengeLesen(').length - 1, 2, 'kein weiterer Aufrufer des Anhang-Lesers im Kern');
+  assert.match(rumpf('async function _pdfEingangAufloesen('), /pdfAnhaengeLesen\(/, 'fürs Einlesen ruft ihn der Eingang');
+  const nachtragen = rumpf('async function _pdfNebenOriginalFinden(');
+  assert.match(nachtragen, /pdfAnhaengeLesen\(/, 'der zweite Aufrufer ist das Nachtragen der Markierung');
+  assert.ok(!/importPlan\(|importFormatErkennen\(|TextDecoder/.test(nachtragen), 'es liest keine Daten ein');
   const ein = rumpf('async function _pdfEinlesenOderAblegen(');
   assert.ok(ein.indexOf('_pdfEingangAufloesen(') < ein.indexOf('_pdfAblegenAnbieten('), 'erst die Datenfassung, dann das Ablegen');
 });

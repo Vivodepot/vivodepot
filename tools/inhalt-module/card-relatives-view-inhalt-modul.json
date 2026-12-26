@@ -1,0 +1,444 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "card-relatives-view",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_ANG_CACHE_ERLAUBT",
+  "eintraege": [
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "health",
+      "feld": "bloodType"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "health",
+      "feld": "allergiesMedicationFoodOther"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "health",
+      "feld": "chronicConditionsDiagnoses"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "health",
+      "feld": "medicationOngoing"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "health",
+      "feld": "implantsProsthesesPacemakers"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "aidsEGWalkerHearingAid"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "health",
+      "feld": "ongoingTreatmentNext"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "health",
+      "feld": "healthInsurance"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "health",
+      "feld": "insuranceNumber"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "instrument:living-will"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:living-will:storageLocation"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "instrument:enduring-power-of-attorney"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "provisionInstruments"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "spousalRepresentationObjection"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "spousalRepresentationObjectionSince"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "spousalObjectionRegistered"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "communicationLanguage"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "communicationSupport"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "supportPerson"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "advanceCare",
+      "feld": "whatHelpsMe"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "emergencyPreparedness",
+      "feld": "specialSituation"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "emergencyPreparedness",
+      "feld": "noteForEmergencyResponders"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "people",
+      "feld": "menschen"
+    },
+    {
+      "blatt": "krankenhausakut",
+      "quelle": "personal",
+      "feld": "letterForTheHospitalScenario"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "health",
+      "feld": "chronicConditionsDiagnoses"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "health",
+      "feld": "medicationOngoing"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "advanceCare",
+      "feld": "aidsEGWalkerHearingAid"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "health",
+      "feld": "allergiesMedicationFoodOther"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "socialInsurance",
+      "feld": "careLevel"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "socialInsurance",
+      "feld": "careLevelSinceYear"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "socialInsurance",
+      "feld": "careLevelTimeLimitedUntil"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "socialInsurance",
+      "feld": "longTermCareFund"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "socialInsurance",
+      "feld": "longTermCareFundNumbers"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "socialInsurance",
+      "feld": "longTermCareFundPhone"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "socialInsurance",
+      "feld": "homeCareServiceNameContact"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "advanceCare",
+      "feld": "instrument:enduring-power-of-attorney"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "advanceCare",
+      "feld": "provisionInstruments"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "advanceCare",
+      "feld": "instrument:custodianship-declaration"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:living-will:storageLocation"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "advanceCare",
+      "feld": "personalCareDignity"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "advanceCare",
+      "feld": "dietSpecialRequirements"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "advanceCare",
+      "feld": "dailyRoutineActivities"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "advanceCare",
+      "feld": "otherWishesNotes"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "people",
+      "feld": "menschen"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "health",
+      "feld": "emergencyContacts"
+    },
+    {
+      "blatt": "pflegeheimakut",
+      "quelle": "personal",
+      "feld": "letterForTheCareHomeAdmission"
+    },
+    {
+      "blatt": "beerdigung",
+      "quelle": "personal",
+      "feld": "typeOfFuneral"
+    },
+    {
+      "blatt": "beerdigung",
+      "quelle": "personal",
+      "feld": "funeralHome"
+    },
+    {
+      "blatt": "beerdigung",
+      "quelle": "personal",
+      "feld": "preferredLocationGraveUrnSite"
+    },
+    {
+      "blatt": "beerdigung",
+      "quelle": "personal",
+      "feld": "funeralAlreadyPlannedInAdvance"
+    },
+    {
+      "blatt": "beerdigung",
+      "quelle": "personal",
+      "feld": "preArrangementContractStorage"
+    },
+    {
+      "blatt": "beerdigung",
+      "quelle": "people",
+      "feld": "menschen"
+    },
+    {
+      "blatt": "beerdigung",
+      "quelle": "personal",
+      "feld": "letterForTheDeathScenario"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "instrument:will"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:will:storageLocation"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "instrument:contract-of-inheritance"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:contract-of-inheritance:storageLocation"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "heirsBriefOverview"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:enduring-power-of-attorney:centralRegisterOfPowersOf"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "instrument:enduring-power-of-attorney"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "provisionInstruments"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_sterbeurkunde"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_erbschein"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_testament_eroeffnung"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_nachlassgericht"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_originaldokumente"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "identity",
+      "feld": "familyRegisterBookStorage"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "identity",
+      "feld": "birthCertificateStorage"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "identity",
+      "feld": "marriageCertificateStorage"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_lebensversicherung"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_sterbegeld"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_unfallversicherung"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_versicherungen_kuendigen"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_konten"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_geldanlagen"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_immobilien"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_schulden"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_wertgegenstaende"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_vertraege_kuendigen"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_wohnung"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_renten"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_digitales"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_notar"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_steuerberater"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "sit:erbfall",
+      "feld": "erb_zu_informieren"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "people",
+      "feld": "menschen"
+    },
+    {
+      "blatt": "meine_menschen",
+      "quelle": "people",
+      "feld": "menschen"
+    }
+  ]
+}

@@ -80,11 +80,12 @@ test('[Wohnsitz·Texte] Beschriftung in Deutsch und Englisch, auch die Optionen'
 });
 
 test('[Wohnsitz·Karte] die Felder stehen in den Kartengruppen der Hauptwohnung und der Person', () => {
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  // Über die laufende Anwendung: die Karten stehen im Inhalts-Modul `statuskarten`.
+  const karten = Object.values(ladeKern().V.SEKTION_STATUSKARTEN_CLUSTER).flat();
   const gruppe = (id) => {
-    const m = kern.match(new RegExp("\\{ id: '" + id + "'[^\\n]*felder: \\[([^\\]]*)\\]"));
-    assert.ok(m, id + ' fehlt');
-    return m[1].split(',').map((s) => s.trim().replace(/'/g, ''));
+    const karte = karten.find((k) => k.id === id);
+    assert.ok(karte, id + ' fehlt');
+    return karte.felder;
   };
   const wohnung = gruppe('fg-wohnen-hauptwohnung');
   for (const id of Object.keys(ERWARTET)) assert.ok(wohnung.includes(id), id + ' fehlt in der Kartengruppe');

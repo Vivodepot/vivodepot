@@ -206,7 +206,7 @@ test('[Fremdtext·Kern·Rot-Beweis] eine Zusammenstellung aus dem Depot bringt �
 test('[Fremdtext·Lese-App·Rot-Beweis] die Lückensätze (aus einem Sprachmodul überschreibbar) gehen maskiert in den Block', () => {
   /* STRINGS der Lese-App ist zur Laufzeit unveränderlich; ein Sprachmodul setzt die Sätze nur signiert. Darum hier an der
      Quelle: in _lueckenBlockHTML steht jeder Lückensatz in escapeHTML, bevor die (ebenfalls maskierten) Werte hineinkommen. */
-  const src = fs.readFileSync(process.env.LESEN_HTML_PATH || path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
+  const src = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(process.env.LESEN_HTML_PATH || path.join(__dirname, '..', 'vivodepot-lesen.html'));
   const a = src.indexOf('function _lueckenBlockHTML(');
   const koerper = src.slice(a, src.indexOf('\n}\n', a));
   const saetze = koerper.match(/(?:escapeHTML\()?STRINGS\.lueckenSatz\w+/g) || [];

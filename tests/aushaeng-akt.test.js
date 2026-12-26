@@ -129,7 +129,7 @@ test('Aushängen ohne Sitzungs-Akteur wirft — keine namenlose Übergabe, keine
 
   assert.throws(
     () => V.subDepotAushaengen(eintrag.depotUUID, { empfaenger: 'Y' }),
-    /Sitzungs-Akteur|U2-ADR-005/,
+    { code: 'kein-akteur' },
     'ohne Akteur kann nicht ausgehängt werden'
   );
   // Vor jeder Mutation geworfen: Status bleibt aktiv, kein Audit-Eintrag.
@@ -143,7 +143,7 @@ test('Doppeltes Aushängen wirft — ein bereits archiviertes Depot wird nicht e
   V.subDepotAushaengen(eintrag.depotUUID, { empfaenger: 'Oma' });
   assert.throws(
     () => V.subDepotAushaengen(eintrag.depotUUID, { empfaenger: 'Oma' }),
-    /archiviert/i,
+    { code: 'sub-depot-archiviert' },
     'kein zweiter Aushäng-Akt am selben Eintrag'
   );
   // Nur ein Aushäng-Eintrag im Audit.

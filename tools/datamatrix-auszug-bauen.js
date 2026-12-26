@@ -271,7 +271,7 @@ function blockAusKern(kern) {
 
 function main() {
   if (process.argv.includes('--pruefen')) {
-    const kern = fs.readFileSync(argWert('--kern') || path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+    const kern = require('./lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(argWert('--kern') || path.join(__dirname, '..', 'vivodepot.html'));
     const block = blockAusKern(kern);
     if (!block) { console.error('kein Data-Matrix-Block im Kern'); process.exit(1); }
     const marke = kern.match(/@vd-lib name="zxing-library" version="([^"]+)"[^>]*?sha256="([0-9a-f]{64})"/);

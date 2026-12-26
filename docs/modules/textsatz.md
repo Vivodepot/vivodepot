@@ -16,13 +16,28 @@ formatting rules (date format, decimal and thousands separator, currency, writin
 
 Optional: `rechtsraum` (the legal system the texts are meant for) and `regeln`. Of the rules,
 `schreibrichtung` (`ltr`/`rtl`) and `sprachkennung` set `dir` and `lang` of the page.
-`datumsformat` (one of `TT.MM.JJJJ`, `JJJJ-MM-TT`, `MM/TT/JJJJ`, `TT/MM/JJJJ`), `dezimaltrenner`
+`datumsformat`, `dezimaltrenner`
 and `tausendertrenner` are applied to dates and numbers shown in the interface, through one
 formatting point (`datumAnzeigen`/`zahlAnzeigen`). Machine formats (file names, FHIR, PDF metadata)
 stay ISO 8601, and the browser's native date picker follows the browser's language. Without a
 language module, the app and the read-only view show ISO 8601 dates, `.` as decimal separator and
 no thousands separator. `waehrung`
 (three capital letters) is checked and stored; no screen shows an amount yet.
+
+A language brings its own date form. `datumsformat` is a Unicode CLDR date pattern (UTS 35) with
+exactly one day (`d`, `dd`), one month (`M`, `MM`) and one year (`y`, `yyyy`), in any order, with a
+separator between them. Letters used as text stand in single quotes: `dd.MM.yyyy`,
+`yyyy. MM. dd.`, `d 'de' M 'de' y`. Digits, `"`, `<`, `>` and `&` are not allowed in the text.
+The same pattern may name the time, before or after the date: `H` or `HH` with `mm` (24 hours), or `h`
+or `hh` with `mm` and `a` (12 hours): `M/d/yyyy, h:mm a`. The words for `a` are the texts
+`uhrzeitVormittag` and `uhrzeitNachmittag`. A pattern without a time gets `HH:mm` after a comma. The
+order of the three input fields for a date and of month and year in words follow the pattern too.
+The short form drops the century unless the year comes first. The earlier spelling with `TT` and
+`JJJJ` is still read. A pattern that does not fit is dropped and named.
+
+`namensgenitiv` says what is added to a first name (`{"endung": "s", "nach": {"s": "’"}}`: the
+longest matching ending in `nach` wins); without it the name stays as it is. `einheitenwoerter`
+lists written-out units that must not be separated from their number (`["Tropfen", "Std."]`).
 
 ## Where the identifiers come from
 

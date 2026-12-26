@@ -4,7 +4,7 @@
    ───────────────────────────────────────────────────────────
    Das xShare Industry Label Silber (Urkunde vom 20.11.2026) stand in keiner Quelle der Anwendung. Jetzt trägt
    tools/nachweise-register/*.json je Nachweis Kennung, Datum und den Schlüssel seines Satzes; den Wortlaut tragen die
-   Sprachmodule (de und en). tools/standards-seite-erzeugen.js schreibt den Block NACHWEISE_SEITE, die Über-Seite zeigt
+   Sprachmodule (de und en). tools/standards-seite-erzeugen.js schreibt das Inhalts-Modul standards-seite, die Über-Seite zeigt
    den Abschnitt „Nachweise“. Die Probe hält: (a) der Satz steht in der aktiven Sprache auf der Seite, de wie en, im Wortlaut
    der freigegebenen Fassung; (b) kein Bild, kein Logo; (c) ein neuer Register-Eintrag erscheint ohne Änderung am Kern;
    (d) das Register nimmt keinen Wortlaut und kein Bild an. Rot-Beweis: ohne Register-Eintrag fehlt der Abschnitt.
@@ -46,21 +46,22 @@ test('[Nachweise·en] im englischen Produkt steht der englische Satz', () => {
   assert.ok(!nachweis.includes(DE));
 });
 
-test('[Nachweise·Rot-Beweis] ohne Register-Eintrag fehlt der Abschnitt; ein neuer Eintrag erscheint im Block', () => {
+test('[Nachweise·Rot-Beweis] ohne Register-Eintrag fehlt der Abschnitt; ein neuer Eintrag erscheint im Modul', () => {
   const seite = S.seitenEintraege(S.registerLesen(REPO));
-  const leer = S.blockErzeugen(seite, []);
-  assert.ok(leer.includes('const NACHWEISE_SEITE = Object.freeze([]);'));
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-  const ohne = S.einsetzen(kern, leer);
+  assert.deepEqual(JSON.parse(S.modulErzeugen(seite, [])).eintraege.nachweise, []);
+  // Die Tabelle steht im Inhalts-Modul (23.12.2026); geleert wird sie im gebauten Produkt, wie der Bau sie aus einem leeren Register einsetzte.
+  const produkt = fs.readFileSync(require('./produkt-html-erzeugen.js').produktHtml('privat-de'), 'utf8');
+  const tabelle = '"nachweise":' + JSON.stringify(S.nachweisEintraege(NACHWEISE));
+  assert.equal(produkt.split(tabelle).length, 2, 'Vorbedingung: das Produkt trägt die Tabelle genau einmal');
   const p = path.join(require('node:os').tmpdir(), 'vd-nachweise-leer-' + process.pid + '.html');
-  fs.writeFileSync(p, ohne);
+  fs.writeFileSync(p, produkt.replace(tabelle, '"nachweise":[]'));
   try {
-    const { V } = ladeKern({ htmlPfad: p, backen: true });
+    const { V } = ladeKern({ htmlPfad: p });
     assert.equal(V._ueberNachweiseHTML(), '');
     assert.ok(!V._ueberHinweiseAbschnitteHTML().includes('ueber-nachweise'));
   } finally { fs.rmSync(p, { force: true }); }
-  const neu = S.blockErzeugen(seite, S.nachweisEintraege(NACHWEISE.concat([{ id: 'probe-nachweis', datum: '2027-01-01', text: 'probeText' }])));
-  assert.ok(neu.includes('"probe-nachweis"'));
+  const neu = JSON.parse(S.modulErzeugen(seite, S.nachweisEintraege(NACHWEISE.concat([{ id: 'probe-nachweis', datum: '2027-01-01', text: 'probeText' }]))));
+  assert.ok(neu.eintraege.nachweise.some((n) => n.id === 'probe-nachweis'));
 });
 
 test('[Nachweise·Register·Klasse] Wortlaut, Bild oder fremde Felder im Register fallen auf', () => {

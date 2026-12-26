@@ -23,7 +23,7 @@ const {
 } = require('./helpers');
 
 const PW = 'buergerweg-vier-produkte-2026';
-const LESE_APP = 'file://' + path.resolve(__dirname, '../../vivodepot-lesen.html');
+const LESE_APP = 'file://' + require('../../tools/lib/lese-fertigen.js').leseGefertigtPfad();
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 function werkzeug(cmd, args, eingabe) {
@@ -210,18 +210,18 @@ async function wegeLesen(z, haelfte) {
     const wege = [
       ['voll-depot-pdf', () => window.__vdOeffentlich.flowVollDepotPdf({ zweck: 'aufbewahren' }), null, 'pdf', false],
       ['voll-depot-pdf-mit-sensiblem', () => window.__vdOeffentlich.flowVollDepotPdf({ sensibel: true, zweck: 'aufbewahren' }), null, 'pdf', true],
-      ['notfallkarte-pdf', () => window.__vdOeffentlich.flowNotfallkartePdf({ zweck: 'aufbewahren' }), null, 'pdf', false],
+      ['notfallkarte-pdf', () => window.__vdOeffentlich.flowCardPdf({ zweck: 'aufbewahren' }), null, 'pdf', false],
       ['situation-pdf', (id) => window.__vdOeffentlich.flowSituationPdf(id, { zweck: 'aufbewahren' }), situation, 'pdf', false],
       ['zusammenstellung', (a) => window.__vdOeffentlich.flowZusammenstellungHerausgeben(a.k, 'Klick'), { k: ['identity.givenName'] }, 'pdf|json', false],
       ['anlass', (id) => window.__vdOeffentlich.flowAnlassExport(id), situation, 'pdf|json', false],
-      ['fhir', () => window.__vdOeffentlich.flowGesundheitFhirExport(), null, 'json', false],
-      ['erbschein-xml', () => window.__vdOeffentlich.flowErbscheinXmlSichern(), null, 'xml', false],
+      ['fhir', () => window.__vdOeffentlich.flowSummaryExport('fhir-ips'), null, 'json', false],
+      ['erbschein-xml', () => window.__vdOeffentlich.flowExtractXml(), null, 'xml', false],
     ];
     // Sensibles wird ohne Freigabe zurückgehalten (Opt-in); der Verlust-Abgleich läuft darum mit Freigabe.
     for (const b of werte) wege.push(['bereich-pdf-' + b.bereich, (id) => window.__vdOeffentlich.flowBereichPdf(id, { sensibel: true, zweck: 'aufbewahren' }), b.bereich, 'pdf', false, b.wert]);
     return wege;
   }
-  const formate = await page.evaluate(() => (window.__vdOeffentlich.EXPORT_FORMATE || []).map((f) => f.id));
+  const formate = await page.evaluate(() => (window.__vdOeffentlich.formatListe('export') || []).map((f) => f.id));
   const wege = [];
   for (const id of formate) wege.push(['format-' + id, (i) => window.__vdOeffentlich.flowFormatExport(i), id, null, false, id === 'vcard-menschen' ? personName : id === 'vcard-identitaet' ? werte[0].wert : null]);
   for (const id of formate) wege.push(['format-mit-sensiblem-' + id, (i) => window.__vdOeffentlich.flowFormatExport(i, { sensibel: true }), id, null, false, id === 'vcard-menschen' ? personName : null]);

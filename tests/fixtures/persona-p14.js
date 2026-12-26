@@ -179,9 +179,10 @@ function pruefungen(assert) {
         // U2-ADR-480: gezählt an den ERLAUBTEN Regeln — `waehrung` hat keinen eingebauten Wert mehr, bleibt aber eine Regel.
         // 14.12.2026: anfuehrungszeichen kam mit dem Sprachmodul Griechisch dazu; die Liste steht wörtlich, eine neue Regel fällt hier auf.
         const regeln = Object.keys(V.TEXTSATZ_REGELN_ERLAUBT);
-        assert.deepEqual(regeln, ['schreibrichtung', 'datumsformat', 'dezimaltrenner', 'tausendertrenner', 'anfuehrungszeichen', 'waehrung', 'sprachkennung'],
+        assert.deepEqual(regeln, ['schreibrichtung', 'datumsformat', 'dezimaltrenner', 'tausendertrenner', 'anfuehrungszeichen', 'namensgenitiv', 'einheitenwoerter', 'waehrung', 'sprachkennung'],
           'die Regeln, gemessen: ' + regeln.join(', '));
-        assert.ok(!regeln.some((r) => /name/i.test(r)),
+        // 23.12.2026: namensgenitiv sagt, wie ein Name im Genitiv endet, nicht in welcher Folge Vor- und Familienname stehen.
+        assert.ok(!regeln.some((r) => r !== 'namensgenitiv' && /name/i.test(r)),
           'keine Regel für die Namensfolge — obwohl sie dieselbe Art Regel wäre wie das Datumsformat');
       } },
   ];

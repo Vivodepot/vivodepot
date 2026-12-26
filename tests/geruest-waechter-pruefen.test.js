@@ -169,10 +169,13 @@ test('[Gerüst-Wächter·Eimer] ein nicht eingetragener Bibliotheksblock ist NIC
 
 const ECHT = fs.readFileSync(STANDARD_DATEI, 'utf8');
 const KONSTANTEN = konstantenMessen(ECHT);
-const GRUNDLINIE = grundlinieLesen();
+/* STRUKTUR-STAND ALS EIGENE PROBE (23.12.2026): Der Struktur-Eimer ist ein Bestandszähler. Eine einzelne Änderung zieht ihn nicht mehr nach; das
+   geschieht einmal für alle zusammen. Damit bis dahin genau eine Probe davon rot ist ([…·Struktur-Stand]), rechnen alle übrigen gegen die Grundlinie mit dem heutigen Struktur-Wert. Alles andere der Grundlinie bleibt für sie, wie es in der Datei steht. */
+const GRUNDLINIE_DATEI = grundlinieLesen();
 // Mit den Belegen, wie messen() sie liest (Terminologie und Pflicht-Wortlaut, tools/lib/geruest-belege.js).
-const OPT = { fremdcode: GRUNDLINIE.fremdcode, technischeWoerter: GRUNDLINIE.technischeWoerter, ...require('../tools/lib/geruest-belege.js').belegeLesen() };
+const OPT = { fremdcode: GRUNDLINIE_DATEI.fremdcode, technischeWoerter: GRUNDLINIE_DATEI.technischeWoerter, ...require('../tools/lib/geruest-belege.js').belegeLesen() };
 const LITERALE = literaleMessen(ECHT, OPT);
+const GRUNDLINIE = { ...GRUNDLINIE_DATEI, eimer: { ...GRUNDLINIE_DATEI.eimer, struktur: { bytes: LITERALE.eimer.struktur } } };
 const ECHT_MESSUNG = { ...KONSTANTEN, probleme: [...KONSTANTEN.probleme, ...LITERALE.probleme], literale: LITERALE };
 const fremdSumme = (l) => Object.values(l.fremdcode).reduce((a, b) => a + b, 0);
 
@@ -189,7 +192,9 @@ function eroeffnung(name) {
   const m = /^const \S+ = (?:Object\.freeze\()?([{[])/.exec(rest);
   return m ? { name, klammer: m[1], pos: i + m[0].length } : null;
 }
-const OHNE_MARKER = NACH_GROESSE.filter((k) => !k.marker).map((k) => eroeffnung(k.name)).find(Boolean);
+// Eine erfundene Konstante mit Inhalt und ohne Andockpunkt; im Gerüst steht seit 22.12.2026 keine mehr.
+const MIT_INHALT_NAME = ab('PROBE_MIT_INHALT');
+const MIT_INHALT = 'const ' + MIT_INHALT_NAME + ' = "' + 'k'.repeat(1024) + '";';
 const MIT_MARKER = NACH_GROESSE.filter((k) => k.marker).map((k) => eroeffnung(k.name)).find(Boolean);
 function mitZusatz(ziel, zusatz) {
   const eintrag = ziel.klammer === '{' ? "zz: '" + zusatz + "'," : "'" + zusatz + "',";
@@ -199,21 +204,79 @@ const KENNUNG_1KB = 'k'.repeat(1024);
 const SATZ_1KB = 'Ein deutscher Satz, der nicht ins Gerüst gehört. '.repeat(21).slice(0, 1024);
 const alsAbschnitt = (js) => ECHT + '\n<script>\n' + js + '\n</script>\n';
 
-test('[Gerüst-Wächter] die echte vivodepot.html entspricht EXAKT der Grundlinie — grün gelandet, Deckel scharf', () => {
+test('[Gerüst-Wächter] die echte vivodepot.html entspricht EXAKT der Grundlinie, Struktur-Eimer ausgenommen — grün gelandet, Deckel scharf', () => {
   assert.deepEqual(ECHT_MESSUNG.probleme, []);
   assert.deepEqual(pruefen(ECHT_MESSUNG, GRUNDLINIE).fehler, []);
 });
 
-test('[Gerüst-Wächter] die drei Eimer der echten Datei ergeben die Gesamtzahl der Zeichenketten außerhalb der Regionen auf das Byte', () => {
-  assert.equal(LITERALE.eimer.struktur + LITERALE.eimer.satz + fremdSumme(LITERALE), LITERALE.ausserhalb);
-  assert.ok(LITERALE.eimer.struktur > 0 && LITERALE.eimer.satz > 0 && fremdSumme(LITERALE) > 0, 'jeder Eimer ist belegt gemessen');
+/* Der einzige Vergleich mit der gespeicherten Struktur-Zahl. */
+test('[Gerüst-Wächter·Struktur-Stand] eimer.struktur: wächst um kein Byte gegen die Grundlinie', () => {
+  assert.deepEqual(pruefen(ECHT_MESSUNG, GRUNDLINIE_DATEI).fehler, []);
+});
+/* Rot-Beweis: Nur die Zahl des Struktur-Eimers ist ausgenommen. Lange Kette, langer Base64-Lauf, Satz, eine neue Konstante und Bytes in
+   einer Bibliothek fallen auch dann, wenn die Grundlinie den heutigen Struktur-Wert trägt. */
+test('[Gerüst-Wächter·Struktur-Grenzen·Rot-Beweis] mit freiem Struktur-Wert fallen lange Ketten, Base64, Satz und neue Konstanten weiter', () => {
+  const frei = (js) => {
+    const m = messenVeraendert(alsAbschnitt(js));
+    return pruefen(m, { ...GRUNDLINIE_DATEI, eimer: { ...GRUNDLINIE_DATEI.eimer, struktur: { bytes: m.literale.eimer.struktur } } }).fehler;
+  };
+  assert.deepEqual(frei('const _a = "klein";'), [], 'Gegenprobe: ein kleiner Zuwachs ist frei');
+  assert.ok(frei('const _k = "' + 'k'.repeat(1025) + '";').length > 0, 'lange Kette');
+  assert.ok(frei('const _b = ' + Array.from({ length: 4 }, () => '"' + 'QUJD'.repeat(100) + '"').join(' + ') + ';').length > 0, 'zusammengesetzter Base64-Lauf');
+  assert.ok(frei('const _s = "Ein deutscher Satz im Gerüst.";').some((f) => /satz/.test(f)), 'Satz');
+  assert.ok(frei('const ' + ab('PROBE_NEU') + ' = 1;').some((f) => /NEUE AB_WERK-Konstante/.test(f)), 'neue Konstante');
 });
 
-test('[Gerüst-Wächter] die Positivliste hängt an den Konstanten: sie führt auch die ohne Andockpunkt, mit Deckel', () => {
-  const ohne = GRUNDLINIE.konstanten.filter((k) => !k.marker);
-  // Die Untergrenze war die damals gemessene Zahl (5) und fiel mit jedem Schnitt, der eine markerlose Konstante entfernt (Schema 87: AB_WERK_AUSZUG_BUNDLE_TEXTE).
-  // Gemeint ist nur: es gibt mehrere, die zweite Spalte ist eigen — nicht: es müssen so viele bleiben.
-  assert.ok(ohne.length >= 2, 'mehrere Konstanten ohne Marker sind gedeckelt: die zweite Spalte ist eigen');
+/* Die Bibliotheken liegen in bibliotheken/ und kommen beim Bau an ihren Platz. Gemessen wird der Kern mit eingesetzten Bibliotheken; das
+   Register dazu folgt aus den Plätzen des Kerns (Kennung des Blocks, sonst der Lizenzkopf der Datei), nicht aus einer eigenen Liste. */
+const { kernMitBibliotheken, plaetze } = require('../tools/lib/bibliotheken-einsetzen.js');
+const BIBLIOTHEK_ORDNER = path.join(__dirname, '..', 'bibliotheken');
+const bibliothekText = (name) => fs.readFileSync(path.join(BIBLIOTHEK_ORDNER, name + '.js'), 'utf8');
+let _mitBibliotheken = null;
+function mitBibliotheken() {
+  if (_mitBibliotheken) return _mitBibliotheken;
+  const register = [...ECHT.matchAll(/<script\b([^>]*)>\s*\/\* VD-BIBLIOTHEK ([a-z0-9-]+) /g)].map(([, attribute, name]) => {
+    const id = /\bid="([^"]+)"/.exec(attribute);
+    const kopf = /@license[\s*]*([^\n]+)/.exec(bibliothekText(name).slice(0, 600));
+    assert.ok(id || kopf, name + ': weder Kennung noch Lizenzkopf');
+    return { name, herkunft: 'bibliotheken/' + name + '.js, eingesetzt beim Bau an ihrem Platz im Kern', erkennung: id ? { scriptId: id[1] } : { lizenzKopf: kopf[1].trim() }, bytes: 0 };
+  });
+  const text = kernMitBibliotheken(ECHT);
+  const literale = literaleMessen(text, { ...OPT, fremdcode: register });
+  for (const e of register) e.bytes = literale.fremdcode[e.name];
+  _mitBibliotheken = { register, text, literale };
+  return _mitBibliotheken;
+}
+
+test('[Gerüst-Wächter] die drei Eimer der echten Datei ergeben die Gesamtzahl der Zeichenketten außerhalb der Regionen auf das Byte', () => {
+  assert.equal(LITERALE.eimer.struktur + LITERALE.eimer.satz + fremdSumme(LITERALE), LITERALE.ausserhalb);
+  assert.ok(LITERALE.eimer.struktur > 0 && LITERALE.eimer.satz > 0);
+  assert.equal(fremdSumme(LITERALE), 0, 'im Kern steht keine Bibliothek');
+  // Dieselbe Zerlegung dort, wo die Bibliotheken liegen: jede Datei hat genau einen Platz, und jede zählt mit genau ihren eigenen Zeichenketten.
+  const { register, literale } = mitBibliotheken();
+  assert.deepEqual(literale.probleme, []);
+  const dateien = fs.readdirSync(BIBLIOTHEK_ORDNER).filter((d) => d.endsWith('.js')).map((d) => d.slice(0, -3)).sort();
+  assert.deepEqual(register.map((e) => e.name).sort(), dateien);
+  assert.deepEqual(plaetze(ECHT).map((e) => e.name).sort(), dateien);
+  assert.equal(literale.eimer.struktur + literale.eimer.satz + fremdSumme(literale), literale.ausserhalb);
+  assert.ok(literale.eimer.struktur > 0 && literale.eimer.satz > 0 && register.every((e) => e.bytes > 0), 'jeder Eimer ist belegt gemessen');
+  for (const e of register) assert.equal(e.bytes, literaleMessen('<script type="module">' + bibliothekText(e.name) + '</script>', {}).ausserhalb, e.name);
+});
+
+test('[Gerüst-Wächter·Rot-Beweis] steht eine echte Bibliothek wieder im Kern, ist sie kein Fremdcode, sondern Zuwachs', () => {
+  const name = 'qrcode-generator';
+  const imKern = ECHT.replace(/\/\* VD-BIBLIOTHEK qrcode-generator [^*]*\*\//, () => bibliothekText(name));
+  assert.notEqual(imKern, ECHT, 'Vorbedingung: der Platz ist gefüllt');
+  const m = messenVeraendert(imKern);
+  assert.equal(fremdSumme(m.literale), 0);
+  assert.ok(m.literale.eimer.struktur > LITERALE.eimer.struktur || m.literale.eimer.satz > LITERALE.eimer.satz);
+  const grund = { ...GRUNDLINIE, eimer: { struktur: { bytes: LITERALE.eimer.struktur }, satz: { bytes: LITERALE.eimer.satz } } };
+  assert.ok(pruefen(m, grund).fehler.some((f) => /^eimer\.(?:struktur|satz): .*w(?:ächst|achsen) um/.test(f)));
+});
+
+test('[Gerüst-Wächter] die Positivliste hängt an den Konstanten: jede mit Deckel, und keine ohne Andockpunkt', () => {
+  // Seit 22.12.2026 (Bedingungskatalog und eigene Marke aus dem Kern) trägt keine Konstante mehr Inhalt: jede ist ein leerer Andockpunkt.
+  assert.deepEqual(GRUNDLINIE.konstanten.filter((k) => !k.marker).map((k) => k.name), [], 'keine Konstante mit Inhalt im Gerüst');
   assert.ok(GRUNDLINIE.konstanten.every((k) => Number.isInteger(k.bytes)), 'jede Konstante trägt einen Deckel, keine Lücke');
   const groesster = NACH_GROESSE[0];
   assert.equal(GRUNDLINIE.konstanten.find((k) => k.name === groesster.name).bytes, groesster.bytes, 'der größte Posten steht mit exaktem Deckel drin');
@@ -221,7 +284,7 @@ test('[Gerüst-Wächter] die Positivliste hängt an den Konstanten: sie führt a
 });
 
 test('[Gerüst-Wächter] jeder Fremdcode-Block trägt Herkunft und Erkennung namentlich, und der Grundlinie fehlt kein Eintrag', () => {
-  assert.ok(GRUNDLINIE.fremdcode.length >= 2);   // jsPDF, qrcode — der Inter-Block ist mit v896 ins Erscheinungsbild-Modul gezogen
+  assert.equal(GRUNDLINIE.fremdcode.length, 0, 'Fremdbibliotheken liegen in bibliotheken/ (U2-ADR-536), keine kommt in den Kern zurück');
   for (const r of GRUNDLINIE.fremdcode) {
     assert.ok(r.name && r.herkunft && r.herkunft.length >= 30, r.name + ': Herkunft');
     assert.ok(r.erkennung && (r.erkennung.scriptId || r.erkennung.lizenzKopf), r.name + ': Erkennung über id oder Lizenzkopf, nie über Zeichenketten');
@@ -230,12 +293,10 @@ test('[Gerüst-Wächter] jeder Fremdcode-Block trägt Herkunft und Erkennung nam
   assert.ok(Array.isArray(GRUNDLINIE.technischeWoerter) && GRUNDLINIE.technischeWoerter.length > 10);
 });
 
-test('[Gerüst-Wächter·Rot-Beweis] 1 KB an eine gedeckelte Konstante OHNE Andockpunkt wird gefangen (an der echten Grundlinie)', () => {
-  assert.ok(OHNE_MARKER, 'Vorbedingung: es gibt eine gedeckelte Konstante ohne Marker');
-  const r = pruefen(messenVeraendert(mitZusatz(OHNE_MARKER, KENNUNG_1KB)), GRUNDLINIE);
-  const fund = r.fehler.find((f) => f.startsWith(OHNE_MARKER.name));
-  assert.ok(fund, 'Fängt der Wächter nur Konstanten mit Andockpunkt, ist er nicht fertig. Funde: ' + JSON.stringify(r.fehler));
-  assert.match(fund, /wächst um \d+ Byte/);
+test('[Gerüst-Wächter·Rot-Beweis] eine Konstante mit Inhalt OHNE Andockpunkt wird gefangen (an der echten Grundlinie)', () => {
+  const r = pruefen(messenVeraendert(alsAbschnitt(MIT_INHALT)), GRUNDLINIE);
+  assert.ok(r.fehler.some((f) => f.includes(MIT_INHALT_NAME) && /NEUE AB_WERK-Konstante/.test(f)),
+    'Fängt der Wächter nur Konstanten mit Andockpunkt, ist er nicht fertig. Funde: ' + JSON.stringify(r.fehler));
 });
 
 test('[Gerüst-Wächter·Rot-Beweis] dasselbe an einer Konstante MIT Andockpunkt wird ebenfalls gefangen', () => {
@@ -261,14 +322,22 @@ test('[Gerüst-Wächter·Rot-Beweis] 1 KB KENNUNG trifft NUR den Struktur-Eimer 
   assert.ok(!r.fehler.some((f) => f.startsWith('eimer.satz')), 'der Satz-Eimer bleibt still');
 });
 
+/* Der Kern trägt keine Fremdbibliothek mehr (U2-ADR-536). Der Mechanismus wird an einem erfundenen Block gezeigt. */
+const PROBE_BIBLIOTHEK = '/** @license Probe-Bibliothek 1.0 */\nvar _fremd = "fremd fremd fremd";\n';
+function mitProbeBibliothek() {
+  const eintrag = { name: 'probe-bibliothek', herkunft: 'erfundene Bibliothek nur für diese Probe', erkennung: { lizenzKopf: 'Probe-Bibliothek 1.0' }, bytes: 0 };
+  const text = ECHT + '\n<script>\n' + PROBE_BIBLIOTHEK + '</script>\n';
+  const bytes = messen(text, { ...GRUNDLINIE, fremdcode: [eintrag] }).literale.fremdcode['probe-bibliothek'];
+  assert.ok(bytes > 0, 'Vorbedingung: der Block wird erkannt und gemessen');
+  return { text, g: { ...GRUNDLINIE, fremdcode: [{ ...eintrag, bytes }] } };
+}
+
 test('[Gerüst-Wächter·Rot-Beweis] 1 KB im Bibliotheksblock trifft NUR diesen Fremdcode-Block, und ein NEUER Block ohne Eintrag ist nicht Fremdcode', () => {
-  const lib = GRUNDLINIE.fremdcode.find((r) => r.erkennung.lizenzKopf) || GRUNDLINIE.fremdcode[0];
-  const marke = lib.erkennung.lizenzKopf || ('id="' + lib.erkennung.scriptId + '"');
-  const i = ECHT.indexOf(marke);
-  const ende = ECHT.indexOf('\n', ECHT.indexOf('*/', i));
-  const veraendert = ECHT.slice(0, ende + 1) + 'var _zz = "' + KENNUNG_1KB + '";\n' + ECHT.slice(ende + 1);
-  const r = pruefen(messenVeraendert(veraendert), GRUNDLINIE);
-  assert.ok(r.fehler.some((f) => f.startsWith('fremdcode.' + lib.name + ': wächst um 1024 Byte')), JSON.stringify(r.fehler));
+  const { text, g } = mitProbeBibliothek();
+  const veraendert = text.replace(PROBE_BIBLIOTHEK, () => PROBE_BIBLIOTHEK + 'var _zz = "' + KENNUNG_1KB + '";\n');
+  assert.deepEqual(pruefen(messen(text, g), g).fehler.filter((f) => f.startsWith('fremdcode.')), [], 'Vorbedingung: unverändert still');
+  const r = pruefen(messen(veraendert, g), g);
+  assert.ok(r.fehler.some((f) => f.startsWith('fremdcode.probe-bibliothek: wächst um 1024 Byte')), JSON.stringify(r.fehler));
   assert.ok(!r.fehler.some((f) => f.startsWith('eimer.')), 'die Eimer bleiben still');
   const neuerBlock = pruefen(messenVeraendert(alsAbschnitt('/** Fremde Bibliothek 9.9 */ const _f = "' + SATZ_1KB + '";')), GRUNDLINIE);
   assert.ok(neuerBlock.fehler.some((f) => f.startsWith('eimer.satz')), 'unbekannt heißt Inhalt, rot statt still');
@@ -307,9 +376,9 @@ test('[Gerüst-Wächter·Rot-Beweis] ein zu hoher Deckel ist ein Fund — sonst 
     const g = { ...GRUNDLINIE, eimer: { ...GRUNDLINIE.eimer, [art]: { bytes: GRUNDLINIE.eimer[art].bytes + 1024 } } };
     assert.ok(pruefen(ECHT_MESSUNG, g).fehler.some((f) => f.startsWith('eimer.' + art) && /Deckel zu hoch/.test(f)), art);
   }
-  const f0 = GRUNDLINIE.fremdcode[0];
-  const g = { ...GRUNDLINIE, fremdcode: GRUNDLINIE.fremdcode.map((r) => (r === f0 ? { ...r, bytes: r.bytes + 1024 } : r)) };
-  assert.ok(pruefen(ECHT_MESSUNG, g).fehler.some((f) => f.startsWith('fremdcode.' + f0.name) && /Deckel zu hoch/.test(f)));
+  const f = mitProbeBibliothek();
+  const zuHochFremd = { ...f.g, fremdcode: f.g.fremdcode.map((r) => ({ ...r, bytes: r.bytes + 1024 })) };
+  assert.ok(pruefen(messen(f.text, zuHochFremd), zuHochFremd).fehler.some((x) => x.startsWith('fremdcode.probe-bibliothek') && /Deckel zu hoch/.test(x)));
 });
 
 test('[Gerüst-Wächter·Rot-Beweis] eine Konstante, die aus dem Gerüst verschwunden ist, lässt ihre Zeile in der Positivliste als Fund stehen', () => {
@@ -434,6 +503,12 @@ test('[Gerüst-Wächter·Zuwachs] mit Schalter und Grund: der Zuwachs wird benan
   assert.deepEqual(pruefen(messungMit('struktur', 59, 5000), alsGrundlinie(r)).fehler, [], 'mit der neuen Grundlinie ist die Messung grün');
 });
 
+// Die Basis mit den echten Bibliotheken als Register, gemessen an ihrem Platz im gebauten Kern.
+function fremdBasis() {
+  const { register, literale } = mitBibliotheken();
+  return { basis: { ...BASIS, fremdcode: register }, gemessen: literale.fremdcode };
+}
+
 test('[Gerüst-Wächter·Zuwachs·Rot-Beweis] wächst struktur und sinkt satz im selben Lauf, steht jeder Eimer für sich da — keine der beiden Zahlen geht in einer Summe unter', () => {
   const messung = {
     ...ECHT_MESSUNG,
@@ -452,10 +527,18 @@ test('[Gerüst-Wächter·Zuwachs·Rot-Beweis] wächst struktur und sinkt satz im
   assert.deepEqual(zuwaechsePruefen(alsGrundlinie(r)), []);
   assert.deepEqual(pruefen(messung, alsGrundlinie(r)).fehler, [], 'mit der neuen Grundlinie ist die Messung grün');
   // ein Fremdcode-Block, der im selben Lauf sinkt, steht unter seinem eigenen Namen
-  const f0 = BASIS.fremdcode[0];
-  const mitFremd = { ...messung, literale: { ...messung.literale, fremdcode: { ...LITERALE.fremdcode, [f0.name]: f0.bytes - 10 } } };
-  const r2 = grundlinieAktualisieren(mitFremd, BASIS, { anhebungen: [{ ziel: 'struktur', grund: GRUND }] });
-  assert.deepEqual(r2.zuwaechse[0].daneben, { satz: -42, ['fremdcode:' + f0.name]: -10 });
+  assert.deepEqual(BASIS.fremdcode, [], 'im Kern steht keine Bibliothek; gemessen wird an den Bibliotheken an ihrem Platz');
+  const { basis, gemessen } = fremdBasis();
+  for (const f0 of basis.fremdcode) {
+    const mitFremd = (delta) => ({ ...messung, literale: { ...messung.literale, fremdcode: { ...gemessen, [f0.name]: f0.bytes + delta } } });
+    const r2 = grundlinieAktualisieren(mitFremd(-10), basis, { anhebungen: [{ ziel: 'struktur', grund: GRUND }] });
+    assert.equal(r2.ok, true, JSON.stringify(r2.verweigert));
+    assert.deepEqual(r2.zuwaechse[0].daneben, { satz: -42, ['fremdcode:' + f0.name]: -10 });
+    // Rot-Beweis: wächst der Block im selben Lauf unbenannt, wird nichts geschrieben.
+    const r3 = grundlinieAktualisieren(mitFremd(10), basis, { anhebungen: [{ ziel: 'struktur', grund: GRUND }] });
+    assert.equal(r3.ok, false, f0.name);
+    assert.ok(r3.verweigert.join('|').includes(f0.name), JSON.stringify(r3.verweigert));
+  }
 });
 
 test('[Gerüst-Wächter·Zuwachs·Rot-Beweis] am Satz-Eimer wird NIE angehoben, auch nicht mit Schalter und Grund', () => {
@@ -488,13 +571,17 @@ test('[Gerüst-Wächter·Zuwachs] es gibt keine Anzahl-Grenze: ein zweiter, wied
 });
 
 test('[Gerüst-Wächter·Zuwachs] ein Fremdcode-Block darf bei einer Bibliotheks-Aktualisierung wachsen, benannt und ohne Größengrenze', () => {
-  const lib = BASIS.fremdcode[0];
-  const messung = { ...ECHT_MESSUNG, literale: { ...LITERALE, fremdcode: { ...LITERALE.fremdcode, [lib.name]: lib.bytes + 20000 } } };
-  const ohne = grundlinieAktualisieren(messung, BASIS);
-  assert.equal(ohne.ok, false);
-  const mit = grundlinieAktualisieren(messung, BASIS, { anhebungen: [{ ziel: 'fremdcode:' + lib.name, grund: 'Aktualisierung von ' + lib.name + ' auf eine neuere Version, Herkunft im Register.' }] });
-  assert.equal(mit.ok, true, JSON.stringify(mit.verweigert));
-  assert.equal(mit.fremdcode.find((r) => r.name === lib.name).bytes, lib.bytes + 20000);
+  assert.deepEqual(BASIS.fremdcode, [], 'im Kern steht keine Bibliothek; gemessen wird an den Bibliotheken an ihrem Platz');
+  const { basis, gemessen } = fremdBasis();
+  for (const lib of basis.fremdcode) {
+    const messung = { ...ECHT_MESSUNG, literale: { ...LITERALE, fremdcode: { ...gemessen, [lib.name]: lib.bytes + 20000 } } };
+    const ohne = grundlinieAktualisieren(messung, basis);
+    assert.equal(ohne.ok, false);
+    assert.ok(ohne.verweigert.join('|').includes(lib.name), 'Rot-Beweis: unbenannt wird der Zuwachs von ' + lib.name + ' verweigert');
+    const mit = grundlinieAktualisieren(messung, basis, { anhebungen: [{ ziel: 'fremdcode:' + lib.name, grund: 'Aktualisierung von ' + lib.name + ' auf eine neuere Version, Herkunft im Register.' }] });
+    assert.equal(mit.ok, true, JSON.stringify(mit.verweigert));
+    assert.equal(mit.fremdcode.find((r) => r.name === lib.name).bytes, lib.bytes + 20000);
+  }
 });
 
 /* ── Der Sollwert der Marker-Regionen ────────────────────────────────────────────────────── */
@@ -542,9 +629,11 @@ test('[Gerüst-Wächter·Regionen] die echte Grundlinie führt den Sollwert, ihr
   // erzeugt aus einer Quelle und byte-gleich gehalten (tests/vorlagen-hinweis.test.js).
   // GESENKT von 7 auf 6 (02.12.2026, Neuschnitt FHIR-Prüfer): IG-REGELAUSZUG ist kein Teil des Kerns mehr; der Regelauszug ist ein
   // Prüfmodul (tools/ig-regelauszug.json), das das Rezept einschaltet (AB_WERK_PRUEFMODUL_QUELLEN, im Gerüst leer).
-  assert.ok(R.dauerhaft.length <= 6, 'dauerhaft über 0 stehen nur Lizenz- und Urheberhinweise, die erzeugte Standards-Seite, amtliche Namen aus einer gepinnten Quelle und der erzeugte IG-Regelauszug');
-  assert.deepEqual(R.dauerhaft.map((e) => e.name).sort(), ['CODE-LISTEN', 'FIM-BEZUEGE', 'HERKUNFTSORT-ANGABEN', 'LIZENZ-WORTLAUT', 'STANDARDS-SEITE', 'VORLAGEN-HINWEIS'], 'jede dauerhafte Region ist benannt');
-  for (const e of R.dauerhaft) assert.ok(e.satz > 0 && e.grund.length >= 40, e.name);
+  // GESENKT von 6 auf 3 (23.12.2026, Kern leeren): Code-Listen, FIM-Bezüge und Standards-Seite stehen in Inhalts-Modulen, ihre Regionen tragen keinen Satz mehr.
+  // VORLAGEN-HINWEIS ist gestrichen (23.12.2026): der Bau setzt den Wortlaut ein, die Quelldatei trägt ihn nicht mehr (tests/vorlagen-hinweis.test.js).
+  // LIZENZ-WORTLAUT ebenso (23.12.2026, tests/lizenz-wortlaut-im-kern.test.js).
+  // GESENKT auf 0 (23.12.2026): auch HERKUNFTSORT-ANGABEN ist in der Quelldatei leer, der Bau setzt die Angaben ein (tests/herkunftsort-angaben-gleich.test.js).
+  assert.deepEqual(R.dauerhaft, [], 'keine Region der Quelldatei trägt einen Satz');
 });
 
 test('[Gerüst-Wächter·Regionen·Rot-Beweis] satzförmiger Inhalt in einer Region, die in keiner Liste steht, ist rot', () => {
@@ -608,20 +697,25 @@ const WERKZEUG = path.join(__dirname, '..', 'tools', 'geruest-waechter-pruefen.j
 
 test('[Gerüst-Wächter·CLI] ohne Argument prüft sie die Datei im Repo: Exit 0, die Eimer stehen in der Ausgabe', () => {
   const r = spawnSync(process.execPath, [WERKZEUG], { encoding: 'utf8', timeout: 90000 });
+  // Einzig der Struktur-Stand darf hier abweichen; ihn hält [Gerüst-Wächter·Struktur-Stand].
+  const funde = r.stderr.split('\n').filter((z) => /^ {2}- /.test(z));
+  assert.deepEqual(funde.filter((z) => !/^ {2}- eimer\.struktur: /.test(z)), []);
+  if (funde.length) return;
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, new RegExp(GRUNDLINIE.konstanten.length + ' AB_WERK-Konstanten'));
   assert.match(r.stdout, /struktur \d+, satz \d+, fremdcode \d+ Byte/);
   assert.match(r.stdout, /OK/);
 });
 
-test('[Gerüst-Wächter·CLI·Rot-Beweis] --datei mit einer gewachsenen Konstante ohne Andockpunkt: Exit 1 und der Name im Fund', () => {
+test('[Gerüst-Wächter·CLI·Rot-Beweis] --datei mit einer Konstante mit Inhalt ohne Andockpunkt: Exit 1 und der Name im Fund', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'geruest-waechter-'));
   try {
     const datei = path.join(tmp, 'kern.html');
-    fs.writeFileSync(datei, mitZusatz(OHNE_MARKER, KENNUNG_1KB));
+    fs.writeFileSync(datei, alsAbschnitt(MIT_INHALT));
     const r = spawnSync(process.execPath, [WERKZEUG, '--datei', datei], { encoding: 'utf8', timeout: 90000 });
     assert.equal(r.status, 1);
-    assert.ok(r.stderr.includes(OHNE_MARKER.name + ': wächst um'), r.stderr);
+    assert.match(r.stderr, /NEUE AB_WERK-Konstante/);
+    assert.ok(r.stderr.includes(MIT_INHALT_NAME), r.stderr);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
@@ -677,31 +771,16 @@ const LEER_NAME = ab('NEUER_ANDOCKPUNKT_QUELLEN');
 const leer = (name = LEER_NAME) => konstantenMessen(ECHT + '\n/* ' + name + ':BEGIN */\nconst ' + name + ' = Object.freeze([]);\n/* ' + name + ':END */\n');
 const GRUND_ANDOCKPUNKT = 'Neuer leerer Andockpunkt für die Quellen des Sprachangebots: ein Loch im Lochbild, das die Konfektionierung füllt — kein Inhalt im Gerüst.';
 
-/* Vorbedingung der Schwellen-Messung: beide Gruppen besetzt. Seit R1 (U2-ADR-504 § 3) hat die Gruppe „mit Inhalt“ zwei Mitglieder;
-   die Untergrenze ist darum zwei statt drei. Mit nur einer oder keiner Konstante mit Inhalt trüge die Messung keine Trennung mehr —
-   dann schlägt sie an (Rot-Beweis unten). */
-function andockpunktGruppenBesetzt(mit, ohne) {
-  assert.ok(mit.length >= 10 && ohne.length >= 2, 'beide Gruppen sind besetzt: ' + mit.length + ' / ' + ohne.length);
-}
+/* Die Schwelle trennte zwei Gruppen: leere Andockpunkte und Konstanten mit Inhalt. Die zweite Gruppe ist seit 22.12.2026 leer (Bedingungskatalog
+   352 Byte, eigene Marke 214 Byte sind Module). Gemessen wird darum gegen ihre letzten zwei Größen; dass keine neue entsteht, hält die Probe der Positivliste oben. */
+const LETZTE_MIT_INHALT = Object.freeze([214, 352]);
 
-test('[Gerüst-Wächter·Andockpunkt·Messung] die Schwelle trägt die Trennung: alle heutigen Andockpunkte darunter, alle Konstanten mit Inhalt darüber', () => {
+test('[Gerüst-Wächter·Andockpunkt·Messung] die Schwelle trägt die Trennung: alle heutigen Andockpunkte darunter, die letzten Konstanten mit Inhalt darüber', () => {
   const mit = GRUNDLINIE.konstanten.filter((k) => k.marker).map((k) => k.bytes);
-  const ohne = GRUNDLINIE.konstanten.filter((k) => !k.marker).map((k) => k.bytes);
-  /* R1 (U2-ADR-504 § 3): die kleinste Konstante mit Inhalt, `AB_WERK_RECHTSRAUM_DE` (157 Byte), ist aus dem Gerüst entfallen —
-     der deutsche Rechtsraum kommt als Moduldatei. Die Gruppe „mit Inhalt“ hat seitdem zwei Mitglieder (241, 352 Byte); die
-     Vorbedingung zählt darum mindestens zwei statt drei. Die Trennung selbst (Schwelle dazwischen) bleibt unverändert geprüft. */
   assert.equal(GRUNDLINIE.konstanten.some((k) => k.name === 'AB_WERK_RECHTSRAUM_DE'), false, 'R1: der feste deutsche Rechtsraum steht nicht mehr im Gerüst');
-  andockpunktGruppenBesetzt(mit, ohne);
+  assert.ok(mit.length >= 10, 'die Gruppe der Andockpunkte ist besetzt: ' + mit.length);
   assert.ok(Math.max(...mit) <= ANDOCKPUNKT_HOECHSTENS, 'der größte leere Andockpunkt (' + Math.max(...mit) + ' Byte) liegt unter der Schwelle ' + ANDOCKPUNKT_HOECHSTENS);
-  assert.ok(Math.min(...ohne) > ANDOCKPUNKT_HOECHSTENS, 'die kleinste Konstante mit Inhalt (' + Math.min(...ohne) + ' Byte) liegt über der Schwelle');
-});
-
-test('[Gerüst-Wächter·Andockpunkt·Messung·Rot-Beweis] mit nur einer oder keiner Konstante mit Inhalt schlägt die Vorbedingung an', () => {
-  const mit = GRUNDLINIE.konstanten.filter((k) => k.marker).map((k) => k.bytes);
-  const ohne = GRUNDLINIE.konstanten.filter((k) => !k.marker).map((k) => k.bytes);
-  assert.doesNotThrow(() => andockpunktGruppenBesetzt(mit, ohne), 'Vorbedingung: der echte Stand ist besetzt');
-  assert.throws(() => andockpunktGruppenBesetzt(mit, ohne.slice(0, 1)), /beide Gruppen sind besetzt/, 'eine Konstante mit Inhalt');
-  assert.throws(() => andockpunktGruppenBesetzt(mit, []), /beide Gruppen sind besetzt/, 'keine Konstante mit Inhalt');
+  assert.ok(Math.min(...LETZTE_MIT_INHALT) > ANDOCKPUNKT_HOECHSTENS, 'die kleinste letzte Konstante mit Inhalt liegt über der Schwelle');
 });
 
 test('[Gerüst-Wächter·Andockpunkt·Messung] die Namenslänge steckt in den Bytes: das Statement ist Name plus 12–29 Byte, die Schwelle trägt Namen bis 67 Zeichen — der längste heutige hat 36', () => {
@@ -763,7 +842,8 @@ test('[Gerüst-Wächter·Andockpunkt·Prozess] die Kommandozeile: ohne Antrag Ex
     const kern = path.join(dir, 'kern.html');
     const gl = path.join(dir, 'grundlinie.json');
     fs.writeFileSync(kern, ECHT + '\n/* ' + LEER_NAME + ':BEGIN */\nconst ' + LEER_NAME + ' = Object.freeze([]);\n/* ' + LEER_NAME + ':END */\n', 'utf8');
-    fs.copyFileSync(GRUNDLINIE_PFAD, gl);
+    const glVorher = JSON.stringify(GRUNDLINIE, null, 1) + '\n';   // mit dem heutigen Struktur-Wert (s. [Gerüst-Wächter·Struktur-Stand])
+    fs.writeFileSync(gl, glVorher);
     const env = Object.assign({}, process.env); delete env.NODE_TEST_CONTEXT;
     const lauf = (...args) => spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'geruest-waechter-pruefen.js'), '--datei', kern, '--grundlinie-datei', gl, ...args], { env, encoding: 'utf8' });
 
@@ -774,7 +854,7 @@ test('[Gerüst-Wächter·Andockpunkt·Prozess] die Kommandozeile: ohne Antrag Ex
     const ohne = lauf('--grundlinie-schreiben');
     assert.equal(ohne.status, 1, 'ohne Antrag wird nichts geschrieben');
     assert.ok(ohne.stderr.includes('--anhebung ' + LEER_NAME), 'die Meldung nennt den zugelassenen Weg: ' + ohne.stderr);
-    assert.equal(fs.readFileSync(gl, 'utf8'), fs.readFileSync(GRUNDLINIE_PFAD, 'utf8'), 'die Grundlinie ist byte-identisch geblieben');
+    assert.equal(fs.readFileSync(gl, 'utf8'), glVorher, 'die Grundlinie ist byte-identisch geblieben');
 
     const mit = lauf('--grundlinie-schreiben', '--anhebung', LEER_NAME, '--grund', GRUND_ANDOCKPUNKT);
     assert.equal(mit.status, 0, mit.stderr);
@@ -818,9 +898,25 @@ test('[Gerüst-Wächter·Lange Ketten·Rot-Beweis] ein 2-KB-Base64-Literal fäll
     'ein Eintrag mit zu langer Einzelkette fällt auch in der gespeicherten Liste');
 });
 
+const ZEICHEN_DATEI = path.join(__dirname, '..', 'tools', 'erscheinung', 'zeichen.json');
+const ZEICHEN_BEKANNT = [
+  '5252883f90bed93442a194b8acd307506e59e1d0e57a3fef17577427735b138c',
+  '838fe3063ab209eedbe98a6bf9ad3f7c614c4c3d7b53bbac9026bc1a36061e7d',
+  'a1d41d505930bc2094f9482004e2d50650c73c058cf4df62f7e2b9ff4166bd76',
+];
+const langeIn = (objekt) => Object.values(objekt).filter((w) => typeof w === 'string' && Buffer.byteLength(w, 'utf8') > ZUWACHS_HOECHSTENS)
+  .map((w) => require('node:crypto').createHash('sha256').update(w).digest('hex')).sort();
 test('[Gerüst-Wächter·Lange Ketten] die bekannten langen Ketten stehen in der Grundlinie, und keine neue ist dazugekommen', () => {
-  assert.ok(Array.isArray(GRUNDLINIE.langeKettenBekannt) && GRUNDLINIE.langeKettenBekannt.length > 0, 'Vorbedingung: Liste erhoben');
-  assert.ok(GRUNDLINIE.langeKettenBekannt.every((k) => k.bytes > ZUWACHS_HOECHSTENS && /^[0-9a-f]{64}$/.test(k.sha256)));
+  assert.deepEqual(GRUNDLINIE.langeKettenBekannt, [], 'der Kern trägt keine lange Kette, die Liste ist leer und bleibt es');
+  assert.deepEqual(LITERALE.langeKetten, []);
+  assert.deepEqual(mitBibliotheken().literale.langeKetten, [], 'auch mit eingesetzten Bibliotheken steht keine außerhalb ihrer Blöcke');
+  // Die drei bekannten Ketten sind die Zeichen des Erscheinungsbilds; sie liegen in dessen Quelle.
+  const zeichen = JSON.parse(fs.readFileSync(ZEICHEN_DATEI, 'utf8'));
+  assert.deepEqual(langeIn(zeichen), ZEICHEN_BEKANNT);
+  // Rot-Beweis: eine weitere Kette in der Quelle fällt auf, und eine bekannte fällt, sobald sie in den Kern zurückkehrt.
+  assert.notDeepEqual(langeIn({ ...zeichen, probe: BASE64(2048) }), ZEICHEN_BEKANNT);
+  const zurueck = messen(alsAbschnitt('const _z = ' + JSON.stringify(Object.values(zeichen).find((w) => typeof w === 'string' && w.length > ZUWACHS_HOECHSTENS)) + ';'), GRUNDLINIE);
+  assert.ok(pruefen(zurueck, GRUNDLINIE).fehler.some((f) => /neue lange Zeichenkette/.test(f)));
 });
 
 /* ── Terminologie und Pflicht-Wortlaut (06.10.2026, ICD-Anzeige, Befund ICD-TITEL-LIVE-VERAENDERT) ─────────────────────────
@@ -830,43 +926,64 @@ test('[Gerüst-Wächter·Lange Ketten] die bekannten langen Ketten stehen in der
 const { belegeLesen } = require('../tools/lib/geruest-belege.js');
 const BELEGE = belegeLesen();
 const echteMessung = (text, belege = BELEGE) => messen(text, GRUNDLINIE, belege);
+/* Die Listen stehen seit 23.12.2026 in einem Inhalts-Modul. Gemessen wird sein Inhalt, für die Probe in die Region gesetzt, mit derselben Obergrenze wie zuvor im Kern. */
+const LISTEN_OBERGRENZE = 1892;
+const MIT_LISTEN = (() => {
+  const modul = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'inhalt-module', 'code-listen-inhalt-modul.json'), 'utf8'));
+  const a = ECHT.indexOf('*/', ECHT.indexOf('/* CODE-LISTEN:BEGIN')) + 2;
+  return ECHT.slice(0, a) + '\nconst _LISTEN = ' + JSON.stringify(modul.eintraege) + ';\n' + ECHT.slice(ECHT.indexOf('/* CODE-LISTEN:END */', a));
+})();
+const LISTEN_SATZ = () => echteMessung(MIT_LISTEN).literale.regionen['CODE-LISTEN'].satz;
+const grundMitListen = () => ({ ...GRUNDLINIE, regionen: { ...GRUNDLINIE.regionen, dauerhaft: [...GRUNDLINIE.regionen.dauerhaft,
+  { name: 'CODE-LISTEN', satz: LISTEN_SATZ(), grund: 'Die Listen des Inhalts-Moduls, für die Probe in die Region des Kerns gesetzt.', probe: 'tests/code-listen-lizenzhinweise-im-kern.test.js' }] } });
 
 test('[Gerüst-Wächter·Terminologie] amtliche Begriffe in CODE-LISTEN zählen nicht als Satz; Rot-Beweis: ein eigener Text im anzeigeName fällt', () => {
-  const m = echteMessung(ECHT);
+  const m = echteMessung(MIT_LISTEN);
+  const grund = grundMitListen();
+  assert.ok(LISTEN_SATZ() <= LISTEN_OBERGRENZE, 'der eigene Text in den Code-Listen wächst: ' + LISTEN_SATZ());
   assert.ok(m.literale.regionen['CODE-LISTEN'].terminologie > 0, 'Vorbedingung: belegte Begriffe erkannt');
-  assert.deepEqual(regionenPruefen(m.literale.regionen, GRUNDLINIE.regionen), []);
+  assert.deepEqual(regionenPruefen(m.literale.regionen, grund.regionen), []);
   const alt = '"anzeigeName":"Bluthochdruck"';
-  assert.ok(ECHT.includes(alt), 'Vorbedingung: der Alltagsbegriff steht im Kern');
+  assert.ok(MIT_LISTEN.includes(alt), 'Vorbedingung: der Alltagsbegriff steht im Modul');
   const eigenerText = 'Hoher Druck im Blut';
-  const eigen = echteMessung(ECHT.replace(alt, '"anzeigeName":"' + eigenerText + '"'));
+  const eigen = echteMessung(MIT_LISTEN.replace(alt, '"anzeigeName":"' + eigenerText + '"'));
   // Unabhängig vom Deckel: der eigene Text zählt mit seinen vollen Byte als Satz der Region.
   assert.equal(eigen.literale.regionen['CODE-LISTEN'].satz - m.literale.regionen['CODE-LISTEN'].satz, Buffer.byteLength(eigenerText));
-  assert.match(regionenPruefen(eigen.literale.regionen, GRUNDLINIE.regionen).join('\n'), /regionen\.CODE-LISTEN \(dauerhaft\): wächst um/);
+  assert.match(regionenPruefen(eigen.literale.regionen, grund.regionen).join('\n'), /regionen\.CODE-LISTEN \(dauerhaft\): wächst um/);
 });
+
+/* Der Pflicht-Wortlaut steht seit 23.12.2026 in seinem Modul; für die Probe wird er eingesetzt wie beim Bau und mit seinem gemessenen Wert geführt. */
+const BAU = require('../tools/lib/bibliotheken-einsetzen.js');
+const MIT_WORTLAUT = BAU.wortlautEinsetzen(ECHT, (d) => fs.readFileSync(path.join(__dirname, '..', d), 'utf8'));
+const grundMitWortlaut = () => ({ ...GRUNDLINIE, regionen: { ...GRUNDLINIE.regionen, dauerhaft: [...GRUNDLINIE.regionen.dauerhaft,
+  { name: 'LIZENZ-WORTLAUT', satz: echteMessung(MIT_WORTLAUT).literale.regionen['LIZENZ-WORTLAUT'].satz, grund: 'Der Pflicht-Wortlaut des Moduls, für die Probe in die Region des Kerns gesetzt.', probe: 'tests/lizenz-wortlaut-im-kern.test.js' }] } });
 
 test('[Gerüst-Wächter·Wortlaut] LIZENZ-WORTLAUT steigt benannt, wenn alles byte-gleich im Original steht; CODE-LISTEN und ein fremder Satz nie', () => {
   const zusatz = ' Zusatzsatz, der in keinem Original steht.';
   const anker = 'Der Druck erfolgt unter Verwendung der maschinenlesbaren Fassung des Bundesinstituts für Arzneimittel und Medizinprodukte (BfArM)."';
-  assert.ok(ECHT.includes(anker), 'Vorbedingung: der Band-2-Wortlaut steht im Kern');
-  const gewachsen = ECHT.replace(anker, anker.slice(0, -1) + zusatz + '"');
+  assert.ok(MIT_WORTLAUT.includes(anker), 'Vorbedingung: der Band-2-Wortlaut steht im Modul');
+  const gewachsen = MIT_WORTLAUT.replace(anker, anker.slice(0, -1) + zusatz + '"');
   const antrag = (ziel) => ({ anhebungen: [{ ziel, grund: 'Rot-Beweis: benannte Anhebung einer dauerhaften Region im Test' }] });
   // Ohne Beleg im Original: verweigert.
-  const r1 = grundlinieAktualisieren(echteMessung(gewachsen), GRUNDLINIE, antrag('region:LIZENZ-WORTLAUT'));
+  const r1 = grundlinieAktualisieren(echteMessung(gewachsen), grundMitWortlaut(), antrag('region:LIZENZ-WORTLAUT'));
   assert.equal(r1.ok, false);
   assert.match(r1.verweigert.join('\n'), /region:LIZENZ-WORTLAUT: \d+ Byte satzförmiger Inhalt stehen in keiner Datei unter code-listen\/wortlaut/);
   // Steht der neue Wert byte-gleich in den Originalen: angenommen, als benannter Zuwachs.
   const wert = (() => { const i = gewachsen.indexOf(zusatz); const a = gewachsen.lastIndexOf('"', gewachsen.lastIndexOf('icd10:', i) + 8); return gewachsen.slice(a + 1, gewachsen.indexOf('"', i)); })();
   const mitBeleg = { terminologie: BELEGE.terminologie, wortlaut: new Set([...BELEGE.wortlaut, wert]) };
-  const r2 = grundlinieAktualisieren(echteMessung(gewachsen, mitBeleg), GRUNDLINIE, antrag('region:LIZENZ-WORTLAUT'));
+  const r2 = grundlinieAktualisieren(echteMessung(gewachsen, mitBeleg), grundMitWortlaut(), antrag('region:LIZENZ-WORTLAUT'));
   assert.equal(r2.ok, true, (r2.verweigert || []).join('\n'));
   assert.ok(r2.zuwaechse.some((z) => z.ziel === 'region:LIZENZ-WORTLAUT'), 'der Zuwachs steht benannt im Register');
   // CODE-LISTEN: dieselbe Anhebung wird verweigert — ihr Inhalt ist nicht byte-gleich gegen Originale geprüft.
-  const cl = ECHT.replace('"anzeigeName":"Bluthochdruck"', '"anzeigeName":"Bluthochdruck, eigener Zusatz"');
-  const r3 = grundlinieAktualisieren(echteMessung(cl), GRUNDLINIE, antrag('region:CODE-LISTEN'));
+  const cl = MIT_LISTEN.replace('"anzeigeName":"Bluthochdruck"', '"anzeigeName":"Bluthochdruck, eigener Zusatz"');
+  const r3 = grundlinieAktualisieren(echteMessung(cl), grundMitListen(), antrag('region:CODE-LISTEN'));
   assert.equal(r3.ok, false);
   assert.match(r3.verweigert.join('\n'), /region:CODE-LISTEN: \d+ Byte satzförmiger Inhalt stehen in keiner Datei unter code-listen\/wortlaut/);
   // Ein Übergang steigt nie, auch nicht benannt.
-  const r4 = grundlinieAktualisieren(echteMessung(ECHT), GRUNDLINIE, antrag('region:KDL-LIZENZ'));
+  const mitUebergang = JSON.parse(JSON.stringify(GRUNDLINIE));   // seit 23.12.2026 trägt der Kern keinen Übergang; hier ein gepflanzter
+  mitUebergang.regionen.uebergang = [{ name: 'PROBE-UEBERGANG', satz: 0, posten: 'Rot-Beweis', probe: 'tests/geruest-waechter-pruefen.test.js' }];
+  mitUebergang.regionen.uebergangDeckel = 1;
+  const r4 = grundlinieAktualisieren(echteMessung(ECHT), mitUebergang, antrag('region:PROBE-UEBERGANG'));
   assert.equal(r4.ok, false);
-  assert.match(r4.verweigert.join('\n'), /region:KDL-LIZENZ: ein Übergang steigt nie/);
+  assert.match(r4.verweigert.join('\n'), /region:PROBE-UEBERGANG: ein Übergang steigt nie/);
 });

@@ -46,7 +46,7 @@
       "zuordnungenVeroeffentlicht": true,
       "kernZuordnung": { "vokabular": "HL7 Europe Patient Summary", "fassung": "1.0.0-ballot" },
       "kurz": "EHDS",
-      "name": { "de": "EHDS, Europäisches Austauschformat für EHR", "en": "EHDS, European electronic health record exchange format" },
+      "name": { "de": "EHDS, Europäisches Austauschformat für EHR (Zuordnung über Profile von HL7 Europe)", "en": "EHDS, European electronic health record exchange format (mapped via HL7 Europe profiles)" },
       "herausgeber": { "de": "Europäische Union", "en": "European Union" },
       "fassung": { "de": "Verordnung (EU) 2025/327, Art. 15; Durchführungsrechtsakt noch nicht erlassen (Frist 26.03.2027). Zuordnungen nach HL7 Europe Patient Summary 1.0.0-ballot", "en": "Regulation (EU) 2025/327, Art. 15; implementing act not yet adopted (due by 26 March 2027). Mappings follow HL7 Europe Patient Summary 1.0.0-ballot" },
       "quelle": "https://eur-lex.europa.eu/eli/reg/2025/327/oj",
@@ -57,6 +57,23 @@
         "abbildungPflicht": true,
         "abbildung": { "PatientEuEps": "patient-eu-eps", "AllergyIntoleranceOblEuEps": "allergyintolerance-obl-eu-eps", "MedicationStatementEuEps": "MedicationStatement-eu-eps", "ConditionOblEuEps": "condition-obl-eu-eps", "ProcedureEuEps": "procedure-eu-eps", "DeviceEuEps": "device-eu-eps", "ImmunizationOblEuEps": "immunization-obl-eu-eps", "ObservationPregnancyStatusEuEps": "observation-pregnancy-status-eu-ips", "ObservationPregnancyEddEuEps": "observation-pregnancy-edd-eu-eps", "FlagAlertOblEuEps": "flag-alert-obl-eu-eps" },
         "herkunft": "kanonische url der StructureDefinition (hl7.fhir.eu.eps 1.0.0-ballot): Profilname → id; Element-ID hinter #"
+      }
+    },
+    {
+      "datensatz": "ehds-logikmodelle",
+      "zuordnungenVeroeffentlicht": true,
+      "kurz": "EHDS-LM",
+      "name": { "de": "EHDS-Logikmodelle (Xt-EHR)", "en": "EHDS logical models (Xt-EHR)" },
+      "herausgeber": { "de": "Xt-EHR", "en": "Xt-EHR" },
+      "fassung": { "de": "EHDS Logical Information Models 1.0.0 vom 13.04.2026. Vermerk: Der Kommissionsentwurf Ares(2026)10884928 vom 23.11.2026 ist noch nicht erlassen, Elementnamen können abweichen", "en": "EHDS Logical Information Models 1.0.0 of 13 April 2026. Note: the Commission draft Ares(2026)10884928 of 23 November 2026 has not yet been adopted, element names may differ" },
+      "quelle": "https://www.xt-ehr.eu/fhir/models/",
+      "iri": {
+        "praefix": "xtehr",
+        "basis": "http://www.xt-ehr.eu/fhir/models/StructureDefinition/",
+        "vorlage": "http://www.xt-ehr.eu/fhir/models/StructureDefinition/{vor}#{nach}",
+        "abbildungPflicht": true,
+        "abbildung": { "EHDSAddress": "EHDSAddress", "EHDSAdvanceDirective": "EHDSAdvanceDirective", "EHDSAlert": "EHDSAlert", "EHDSAllergyIntolerance": "EHDSAllergyIntolerance", "EHDSCondition": "EHDSCondition", "EHDSCurrentPregnancy": "EHDSCurrentPregnancy", "EHDSDeviceUse": "EHDSDeviceUse", "EHDSDosage": "EHDSDosage", "EHDSHumanName": "EHDSHumanName", "EHDSImmunisation": "EHDSImmunisation", "EHDSMedication": "EHDSMedication", "EHDSMedicationUse": "EHDSMedicationUse", "EHDSObservation": "EHDSObservation", "EHDSPatient": "EHDSPatient", "EHDSProcedure": "EHDSProcedure", "EHDSTelecom": "EHDSTelecom" },
+        "herkunft": "kanonische url der StructureDefinition (xtehr.eu.ehds.models 1.0.0): Modellname = id; Element-ID hinter #"
       }
     },
     {

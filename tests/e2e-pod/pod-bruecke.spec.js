@@ -34,6 +34,7 @@ const { oeffneApp, depotAnlegen, einstellungenAbschnittOeffnen } = require('../e
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { fertigerOrdner } = require('../../tools/lib/seiten-fertigen.js');
 const http = require('node:http');
 const https = require('node:https');
 const { execFileSync } = require('node:child_process');
@@ -41,7 +42,6 @@ const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 
 const CSS = process.env.VD_POD_CSS;
-const W = path.join(__dirname, '..', '..');   // Repo-Wurzel (share/, pod/)
 // Zwei Wegwerf-Konten je Lauf, Passwörter frisch gezogen: nichts davon steht im Repo, der Server lebt nur in diesem Lauf.
 const KONTEN = ['person', 'stelle'].map((name) => ({ email: name + '@pod-spike.test', password: crypto.randomBytes(18).toString('base64url'), pods: [{ name }] }));
 test.skip(!CSS, 'VD_POD_CSS nicht gesetzt: Strecke gegen lokalen Pod übersprungen');
@@ -94,9 +94,12 @@ test.beforeAll(async () => {
 
   const ausliefern = (q, a) => {
     const u = new URL(q.url, 'http://x');
-    const basis = W;
-    const datei = path.normalize(path.join(basis, decodeURIComponent(u.pathname)));
-    if (!/^\/(pod|share)\//.test(u.pathname) || !datei.startsWith(basis) || !fs.existsSync(datei)) { a.writeHead(404); a.end(); return; }
+    // Teilen-Seiten und Pod-Brücke kommen, wie ausgeliefert, aus dem Fertigungsschritt.
+    const ordner = (/^\/(pod|share)\//.exec(u.pathname) || [])[1];
+    if (!ordner) { a.writeHead(404); a.end(); return; }
+    const basis = fertigerOrdner(ordner);
+    const datei = path.normalize(path.join(basis, decodeURIComponent(u.pathname.slice(ordner.length + 1))));
+    if ( !datei.startsWith(basis) || !fs.existsSync(datei)) { a.writeHead(404); a.end(); return; }
     let inhalt = fs.readFileSync(datei);
     const typ = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(datei)] || 'application/octet-stream';
     a.writeHead(200, { 'Content-Type': typ, 'Cache-Control': 'no-store' }); a.end(inhalt);
@@ -252,7 +255,7 @@ test('[Pod·Link] Freigabe-Link: Ressource öffentlich, Container nicht; entschl
   const d = crypto.createDecipheriv('aes-256-gcm', Buffer.from(key, 'base64url'), Buffer.from(teile[2], 'base64url'));
   d.setAAD(Buffer.from(teile[0])); d.setAuthTag(Buffer.from(teile[4], 'base64url'));
   expect(Buffer.concat([d.update(Buffer.from(teile[3], 'base64url')), d.final()]).toString('utf8')).toBe(klar);
-  // Die Abholseite share/empfangen.html (unverändert, nur https) holt die Freigabe aus dem Pod und entschlüsselt sie.
+  // Die Abholseite share/empfangen.html (gefertigt, nur https) holt die Freigabe aus dem Pod und entschlüsselt sie.
   const shlink = 'shlink:/' + b64u(JSON.stringify({ url: adresse, key, flag: 'U', label: 'Spike', exp: Math.floor(Date.now() / 1000) + 3600 }));
   const ctx = await browser.newContext(); const p = await ctx.newPage(); anfragenZaehlen(p);
   await p.goto(BR.replace('/pod/bruecke.html', '/share/empfangen.html'));
@@ -343,7 +346,7 @@ async function stufe2Kontext(browser) {
   if (browser.browserType().name() === 'chromium') await ctx.grantPermissions(['local-network-access']);
   await ctx.route('https://pod.vivodepot.de/**', (r) => {
     const name = new URL(r.request().url()).pathname.replace(/^\//, '');
-    const datei = path.join(W, 'pod', name);
+    const datei = path.join(fertigerOrdner('pod'), name);
     if (!/^[a-z-]+\.(html|js|css)$/.test(name) || !fs.existsSync(datei)) return r.fulfill({ status: 404, body: '' });
     const typ = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css' }[name.split('.').pop()];
     return r.fulfill({ status: 200, contentType: typ, body: fs.readFileSync(datei) });
@@ -511,8 +514,27 @@ test('[Pod·Rücknahme] Zurücknehmen und Ablauf löschen die Ressource im Pod',
   // der Ablauf.
   await person.reload();
   await expect(person.locator('#wer')).toHaveText('Nicht angemeldet');
-  await anmelden(person, KONTEN[0], { wieder: true });
-  await expect.poll(() => person.evaluate((a) => self.vdPodAnmeldung.podFetch(a).then((r) => r.status), a2)).toBe(404);
+  /* Die Brücke löscht zuerst die Ressource und schreibt DANACH die Ablaufliste (Regel für k/, dann a1.json). Ein 404 heißt darum
+     noch nicht „fertig“: Am 25.12.2026 fiel der Rest in die nächste Probe, die alle Schreibanfragen zählt. Hier hält ein Tor die
+     Regel an, bis das 404 da ist; so ist die Reihenfolge jedes Mal dieselbe und nicht Sache der Last. */
+  const regel = '**/vivodepot/k/.acl';
+  let toreOeffnen, angehalten = 0;
+  const tor = new Promise((ja) => { toreOeffnen = ja; });
+  await person.route(regel, async (weg) => {
+    if (weg.request().method() === 'PUT') { angehalten++; await tor; }
+    await weg.continue();
+  });
+  const inAblaufliste = () => person.evaluate((a) => self.vdPodAnmeldung.podFetch(a.replace(/vivodepot\/.*$/, 'vivodepot/k/a1.json'))
+    .then((r) => r.json()).then((j) => j.ablagen.some((e) => e.adresse === a)), a2);
+  try {
+    await anmelden(person, KONTEN[0], { wieder: true });
+    await expect.poll(() => person.evaluate((a) => self.vdPodAnmeldung.podFetch(a).then((r) => r.status), a2)).toBe(404);
+    await expect.poll(() => angehalten, 'die Brücke schreibt nach dem Löschen noch').toBe(1);
+    expect(await inAblaufliste(), 'Rot-Beweis: beim 404 steht der Eintrag noch in der Ablaufliste').toBe(true);
+  } finally { toreOeffnen(); }
+  await expect.poll(inAblaufliste, 'erst jetzt ist die Rücknahme fertig').toBe(false);
+  await expect(person.locator('#fehler')).toHaveText('');
+  await person.unroute(regel);
 });
 
 test('[Pod·Tür·Rot-Beweis] Klartext wird abgewiesen, und keine Schreibanfrage geht an den Pod', async () => {
@@ -521,7 +543,7 @@ test('[Pod·Tür·Rot-Beweis] Klartext wird abgewiesen, und keine Schreibanfrage
   await person.check('#art input[name="art"][value="eigen"]');
   await person.setInputFiles('#datei', { name: 'klar.txt', mimeType: 'text/plain', buffer: Buffer.from('Name: Erna Beispiel') });
   await person.click('#ablegen');
-  await expect(person.locator('#fehler')).toContainText('nicht-chiffrat');
+  await expect(person.locator('#fehler')).toContainText('keine passende verschlüsselte Datei');
   expect(schreib).toEqual([]);
 });
 

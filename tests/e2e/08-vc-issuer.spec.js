@@ -14,7 +14,8 @@
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
 
-const ISSUER_URL = 'file://' + path.join(__dirname, '..', '..', 'vivodepot-vc-issuer.html');
+// Gefertigt: Texte, Gestaltung und Marke kommen aus den Modulen des Rezepts.
+const ISSUER_URL = require('../load-issuer.js').issuerUrl();
 
 // TEST-ONLY Sentinel-Private-Key (passt zum eingebetteten TEST_SENTINEL_PUBLIC_JWK).
 const SENTINEL_PRIVATE_JWK = {
@@ -75,6 +76,7 @@ test('Voller Ausstell-Workflow: VC ausstellen → F-7-Verifikation erscheint', a
   await page.fill('#pubKeyText', JSON.stringify(ANBIETER_PUBLIC_JWK));
   await pflichtblockAusfuellen(page, 'apEinzelBlock');
 
+  await page.click('#officeRegisterNewBtn');   // without the register of offices nothing is issued
   await page.click('#issueBtn');
 
   await expect(page.locator('#resultCard')).toBeVisible();
@@ -93,6 +95,15 @@ test('Voller Ausstell-Workflow: VC ausstellen → F-7-Verifikation erscheint', a
   // im Speicher). Beides zusammen belegt die Freigabe.
   await expect(page.locator('#issueStatus')).toContainText('aus dem Speicher entfernt');
   await expect(page.locator('#keyStatus')).toHaveText(/Kein Schlüssel geladen/);
+
+  // Refused after that: the certificate issued before is gone from the page.
+  await page.setInputFiles('#keyFile', jwkDatei('sentinel-private.jwk', SENTINEL_PRIVATE_JWK));
+  await expect(page.locator('#keyStatus')).toHaveText(/geladen/);
+  await page.fill('#anbieterId', 'vivodepot-partner');
+  await page.click('#issueBtn');
+  await expect(page.locator('#issueStatus')).toContainText('vorbehalten');
+  await expect(page.locator('#resultCard')).toBeHidden();
+  await expect(page.locator('#jwsOut')).toBeEmpty();
 });
 
 test('Submission-Paket-Import füllt Anbieter-Felder (F-4/T-A-05)', async ({ page }) => {
@@ -140,6 +151,7 @@ test('Stapel: nur bestätigte Einträge werden ausgestellt, der Rest steht benan
   // F-6 je Eintrag: nur der erste wird bestätigt.
   await page.locator('#stapel-ok-1').check();
   await pflichtblockAusfuellen(page, 'apStapelBlock');
+  await page.click('#officeRegisterNewBtn');   // without the register of offices nothing is issued
   await page.locator('#stapelAusstellenBtn').click();
 
   await expect(page.locator('#stapelStatus')).toHaveText(/1 ausgestellt, 2 übersprungen/);

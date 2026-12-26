@@ -1,0 +1,73 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "b16-instrumente",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "B16_INSTRUMENT_IMPORT",
+  "eintraege": [
+    {
+      "typ": "enduring-power-of-attorney",
+      "gate": "vollmacht_vorhanden",
+      "felder": {
+        "vollmacht_person": "authorizedPersons",
+        "notar": "certifyingBody",
+        "zvr_nummer": "centralRegisterOfPowersOf"
+      },
+      "persons": {
+        "authorizedPersons": "refMehrfach"
+      }
+    },
+    {
+      "typ": "living-will",
+      "gate": "patientenverf_vorhanden",
+      "felder": {
+        "patientenverf_ort": "storageLocation",
+        "patientenverf_arzt": "medicalSupervisionBy",
+        "organspende": "organDonation",
+        "organspende_einschraenkung": "whatRestriction"
+      },
+      "persons": {
+        "medicalSupervisionBy": "ref"
+      }
+    },
+    {
+      "typ": "will",
+      "gate": "testament_vorhanden",
+      "felder": {
+        "testament_ort": "storageLocation",
+        "testament_datum": "dateOfLastChange",
+        "erbfolge_hinweis": "statutorySuccessionOr",
+        "vermaechtnisse": "personalNotesOnThis"
+      }
+    },
+    {
+      "typ": "custodianship-declaration",
+      "gate": "betreuungsverfuegung",
+      "felder": {
+        "betreuung_person": "proposedPerson",
+        "betreuung_ersatz": "alternatePerson",
+        "betreuung_ort": "storageLocation",
+        "betreuung_wuensche": "whatTheCareArrangementShould",
+        "betreuung_ausschluss": "whatTheCareArrangementShould2"
+      },
+      "persons": {
+        "proposedPerson": "ref",
+        "alternatePerson": "ref"
+      }
+    },
+    {
+      "typ": "guardian-nomination",
+      "gate": "sorgerechtsverfuegung",
+      "felder": {
+        "sorgerechtsverfuegung_person": "proposedPerson2",
+        "sorgerechtsverfuegung_ersatz": "alternatePerson2",
+        "sorgerechtsverfuegung_ort": "storageLocation",
+        "sorgerechtsverfuegung_wuensche": "wishesForUpbringingCare"
+      },
+      "persons": {
+        "proposedPerson2": "ref",
+        "alternatePerson2": "ref"
+      }
+    }
+  ]
+}

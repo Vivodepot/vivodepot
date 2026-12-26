@@ -4,6 +4,10 @@
 module.exports = {
  "de": [
   [
+   "Das geht mit (0)",
+   "Ausgewählt (0)"
+  ],
+  [
    "Für den medizinischen Export (Patientenkurzakte) werden dein Name und dein Geburtsdatum benötigt. Möchtest du sie jetzt ergänzen?",
    "Für den medizinischen Export (Patientenkurzakte) werden Ihr Name und Ihr Geburtsdatum benötigt. Möchten Sie sie jetzt ergänzen?"
   ],
@@ -85,7 +89,7 @@ module.exports = {
   ],
   [
    " — bleiben in der Quelldatei, wurden hier nicht mit aufgenommen.",
-   " (bleiben in der Quelldatei, wurden hier nicht aufgenommen)."
+   " (nur in der Quelldatei enthalten)."
   ],
   [
    "Bitte entscheiden — beide Fassungen haben dieses Feld geändert",
@@ -181,7 +185,7 @@ module.exports = {
   ],
   [
    " — dieses Format kann sie nicht abbilden.",
-   " (dieses Format kann sie nicht abbilden)."
+   " (in diesem Format nicht möglich)."
   ],
   [
    "Ganzes Depot — Datei automatisch erkennen",
@@ -241,7 +245,7 @@ module.exports = {
   ],
   [
    " – besonders geschützt, bleiben hier.",
-   " (besonders geschützt, bleiben hier)."
+   "."
   ],
   [
    "Welchen Stand möchten Sie verwenden?",
@@ -249,7 +253,7 @@ module.exports = {
   ],
   [
    " – besonders geschützt, bleibt hier.",
-   " (besonders geschützt, bleibt hier)."
+   "."
   ],
   [
    "Ändern, was diese Person sehen darf",
@@ -581,7 +585,7 @@ module.exports = {
   ],
   [
    "Wird bei der Herausgabe (z. B. Kontaktkarten-Export) nicht mitgegeben.",
-   "Wird beim Export (z. B. von Kontaktkarten) nicht mitgegeben."
+   "Wird nicht exportiert, z. B. bei Kontaktkarten."
   ],
   [
    "Einlesen",
@@ -877,7 +881,7 @@ module.exports = {
   ],
   [
    "Manche Angaben sind besonders geschützt, zum Beispiel Diagnosen, Medikamente oder die Versicherung. Sie gehen nicht von selbst mit, auch nicht, wenn Sie den ganzen Bereich herausgeben.",
-   "Manche Angaben sind besonders geschützt, zum Beispiel Diagnosen, Medikamente oder die Versicherung. Sie gehen nicht von selbst mit, auch nicht, wenn Sie den ganzen Bereich exportieren."
+   "Manche Angaben sind besonders geschützt, zum Beispiel Diagnosen, Medikamente oder die Versicherung. Sie werden nicht automatisch exportiert, auch nicht, wenn Sie den ganzen Bereich exportieren."
   ],
   [
    "Auch ein ausdrückliches Nein können Sie festhalten, ohne es herauszugeben. Es bleibt in Ihrem Depot erklärt und geht nicht mit. Die Empfängerin sieht, dass etwas zurückgehalten wurde, nie aber den Inhalt.",
@@ -967,7 +971,7 @@ module.exports = {
   ],
   [
    " — remain in the source file, were not brought into this one.",
-   " (remain in the source file, not included here)."
+   " (only in the source file)."
   ],
   [
    "Written — {marke} cannot confirm whether the file arrived.",
@@ -1063,11 +1067,11 @@ module.exports = {
   ],
   [
    " — specially protected, these stay here.",
-   " (specially protected, these stay here)."
+   "."
   ],
   [
    " — specially protected, this stays here.",
-   " (specially protected, this stays here)."
+   "."
   ],
   [
    "Cancelled — your password is unchanged.",
@@ -1111,7 +1115,7 @@ module.exports = {
   ],
   [
    " — this format cannot represent them.",
-   " (this format cannot represent them)."
+   " (not supported by this format)."
   ],
   [
    "Which version would you like to use?",
@@ -1734,7 +1738,7 @@ module.exports = {
    ],
    "strings:anfrageFeldZweckLabel.text": [
     "Wozu diese Angabe:",
-    "Zweck der Angabe:"
+    "Zweck der Angabe: {zweck}"
    ],
    "strings:anfrageVorhandenTitel.text": [
     "Das haben Sie",
@@ -1794,15 +1798,15 @@ module.exports = {
    ],
    "strings:exportNichtMitgeschicktSchutzSuffix.text": [
     " – besonders geschützt, bleiben hier.",
-    " (besonders geschützt, bleiben hier)."
+    "{namen}."
    ],
    "strings:exportNichtMitgeschicktSchutzSuffixEinzahl.text": [
     " – besonders geschützt, bleibt hier.",
-    " (besonders geschützt, bleibt hier)."
+    "{namen}."
    ],
    "strings:exportNichtMitgeschicktFormatSuffix.text": [
     " — dieses Format kann sie nicht abbilden.",
-    " (dieses Format kann sie nicht abbilden)."
+    "{namen} (in diesem Format nicht möglich)."
    ],
    "strings:herausgebenWoherTitel.text": [
     "Woraus herausgeben?",
@@ -1874,7 +1878,7 @@ module.exports = {
    ],
    "strings:importVollNichtUebernommenSuffix.text": [
     " — bleiben in der Quelldatei, wurden hier nicht mit aufgenommen.",
-    " (bleiben in der Quelldatei, wurden hier nicht aufgenommen)."
+    "{namen} (nur in der Quelldatei enthalten)."
    ],
    "strings:notfallKarteTitel.text": [
     "Notfall — wichtige Informationen",
@@ -2276,7 +2280,7 @@ module.exports = {
    ],
    "strings:anfrageFeldZweckLabel.text": [
     "Why this detail:",
-    "Purpose of this detail:"
+    "Purpose of this detail: {zweck}"
    ],
    "strings:anfrageVorhandenTitel.text": [
     "What you have",
@@ -2336,15 +2340,15 @@ module.exports = {
    ],
    "strings:exportNichtMitgeschicktSchutzSuffix.text": [
     " — specially protected, these stay here.",
-    " (specially protected, these stay here)."
+    "{namen}."
    ],
    "strings:exportNichtMitgeschicktSchutzSuffixEinzahl.text": [
     " — specially protected, this stays here.",
-    " (specially protected, this stays here)."
+    "{namen}."
    ],
    "strings:exportNichtMitgeschicktFormatSuffix.text": [
     " — this format cannot represent them.",
-    " (this format cannot represent them)."
+    "{namen} (not supported by this format)."
    ],
    "strings:herausgebenWoherTitel.text": [
     "Where to share from?",
@@ -2416,7 +2420,7 @@ module.exports = {
    ],
    "strings:importVollNichtUebernommenSuffix.text": [
     " — remain in the source file, were not brought into this one.",
-    " (remain in the source file, not included here)."
+    "{namen} (only in the source file)."
    ],
    "strings:notfallKarteTitel.text": [
     "Emergency — important information",

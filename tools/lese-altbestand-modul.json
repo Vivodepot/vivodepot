@@ -1,0 +1,99 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "lese-altbestand",
+  "moduleVersion": 2,
+  "name": "Ältere Dateien in der Lese-App",
+  "zweck": "Was die Lese-App beim Lesen älterer Dateien zusätzlich zu den Stufen der App braucht: feste Zeilen-Kennungen, welche Unterfelder Verweise sind, die früheren Gate-Felder der Vorsorge, der Ort der Notiz und die Sicht auf mehrere Zeilen. Bereiche und Felder der übrigen Stufen stehen im Modul altbestand-stufen, das auch der Kern liest.",
+  "eintraege": {
+    "refFelder": {
+      "konten": [
+        "bank"
+      ],
+      "fachaerzte": [
+        "arzt"
+      ],
+      "haustiere": [
+        "betreuung",
+        "tierarzt"
+      ],
+      "weitere_wohnungen": [
+        "vermieter"
+      ]
+    },
+    "kiZeile": {
+      "praefix": "ki_",
+      "id": "ki-fold"
+    },
+    "instrumente": [
+      {
+        "typ": "will",
+        "gate": "testament_vorhanden",
+        "felder": {
+          "datum": "testament_datum",
+          "ort": "testament_ort",
+          "erbfolge_hinweis": "erbfolge_hinweis",
+          "vermaechtnisse": "vermaechtnisse"
+        }
+      },
+      {
+        "typ": "living-will",
+        "gate": "patientenverf_vorhanden",
+        "felder": {
+          "ort": "patientenverf_ort",
+          "patientenverf_arzt": "patientenverf_arzt",
+          "organspende": "organspende",
+          "organspende_einschraenkung": "organspende_einschraenkung"
+        }
+      },
+      {
+        "typ": "custodianship-declaration",
+        "gate": "betreuungsverfuegung",
+        "felder": {
+          "ort": "betreuung_ort",
+          "betreuung_person": "betreuung_person",
+          "betreuung_ersatz": "betreuung_ersatz",
+          "betreuung_wuensche": "betreuung_wuensche",
+          "betreuung_ausschluss": "betreuung_ausschluss"
+        }
+      },
+      {
+        "typ": "guardian-nomination",
+        "gate": "sorgerechtsverfuegung",
+        "felder": {
+          "ort": "sorgerechtsverfuegung_ort",
+          "sorgerechtsverfuegung_person": "sorgerechtsverfuegung_person",
+          "sorgerechtsverfuegung_ersatz": "sorgerechtsverfuegung_ersatz",
+          "sorgerechtsverfuegung_wuensche": "sorgerechtsverfuegung_wuensche"
+        }
+      }
+    ],
+    "provision": {
+      "registerNumber": "zvr_nummer",
+      "gate": "vollmacht_vorhanden",
+      "certifier": "notar",
+      "certifierAs": "stelle"
+    },
+    "dependants": {
+      "textRowId": "lese-stufe42-schutzbefohlene"
+    },
+    "yes": "ja",
+    "auswahlform": {
+      "provisionInstruments": {
+        "will": "neueste",
+        "living-will": "neueste",
+        "ki-verfuegung": "neueste",
+        "custodianship-declaration": "neueste",
+        "enduring-power-of-attorney": "alle",
+        "guardian-nomination": "alle"
+      }
+    },
+    "note": {
+      "area": "identity",
+      "field": "furtherDetails",
+      "differing": "{label}: „{text}“",
+      "entries": "; ",
+      "parts": ", ",
+      "remarks": " | "
+    }
+  }
+}

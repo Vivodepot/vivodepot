@@ -1,0 +1,37 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "sheet-studio",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "blocks": [
+      {
+        "block": "header",
+        "title": "titel",
+        "extra": "kopf"
+      },
+      {
+        "block": "each",
+        "part": "abschnitte",
+        "stage": "section",
+        "skipEmpty": true,
+        "blocks": [
+          {
+            "block": "paragraph",
+            "part": "text",
+            "stage": "sentence"
+          },
+          {
+            "block": "entries",
+            "part": "zeilen",
+            "stacked": true
+          },
+          {
+            "block": "codes",
+            "part": "qrCodes"
+          }
+        ]
+      }
+    ]
+  }
+}

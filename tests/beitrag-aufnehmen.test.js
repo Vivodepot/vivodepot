@@ -356,11 +356,11 @@ test('[Beitrag·GitUmgebung·Rot-Beweis] ohne Bereinigung landet git -C <baum> c
 
 /* ── Zuordnung aus dem Issue „Map this field“ (.github/ISSUE_TEMPLATE/map-field.yml) ─────────────────────────────────────
    Eine Zuordnung geht durch dieselbe Prüfung wie jeder Vorschlag (tools/zuordnung-vorschlag-pruefen.js) und landet als Zeile
-   in bereiche/bezuege.json. Ohne angehakte CC0-Zeile wird sie abgewiesen; das Formular trägt diese Zeile noch nicht.
+   in bereiche/bezuege.json. Ohne angehakte CC0-Zeile (Pflicht-Haken im Formular seit 18.12.2026) wird sie abgewiesen.
    Bestand und Quellen: die erfundene Fixture tests/fixtures/zuordnungen-pruefen/. */
 const ZP = require('../tools/zuordnungen-pruefen.js');
 const NENNUNG_ISSUE = '- [X] (optional) I consent to Vivodepot GmbH publishing my name …';
-const CC0_ISSUE = '- [X] By submitting, I release this mapping under CC0 1.0. I confirm that I am entitled to do so.';
+const CC0_ISSUE = '- [X] By submitting, I dedicate this mapping to the public domain under CC0 1.0 Universal. I confirm that I hold the rights in it or am authorised to apply CC0 to it.';
 function zuordnungsIssue({ cc0 = true, nennung = true, name = 'Erika Beispiel' } = {}) {
   return ['### Field', '', 'identity.familyName', '', '### Target standard and version', '', 'probe-xdf 1.0', '',
     '### Target element or code', '', 'F99000001', '', '### Kind of correspondence', '', 'close (skos:closeMatch)', '',
@@ -398,7 +398,7 @@ test('[Beitrag·Issue·Zuordnung] Issue mit CC0-Zeile und Nennung: Hülle ohne B
   assert.deepEqual(Object.keys(W.SKOS_GRAD).map((k) => W.SKOS_GRAD[k]).sort(), [...ZP.GRADE].sort(), 'jeder SKOS-Grad trifft einen Grad der Tabelle');
 });
 
-test('[Beitrag·Issue·Zuordnung·Rot-Beweis] ohne CC0-Zeile, wie das Formular heute ist, wird abgewiesen und nichts geschrieben', () => {
+test('[Beitrag·Issue·Zuordnung·Rot-Beweis] ohne angehakte CC0-Zeile wird abgewiesen und nichts geschrieben', () => {
   const t = zuordnungsBaum();
   const vorher = lesen(t, 'bereiche/bezuege.json');
   const text = zuordnungsIssue({ cc0: false });
@@ -449,4 +449,26 @@ test('[Formular·Gleichlauf·Rot-Beweis] ein geändertes Wort in der Nennung und
   assert.deepEqual(gleichlaufMaengel(karte.replace('publishing my name', 'showing my name'), uebersetzen), ['naming weicht vom Übersetzungs-Formular ab']);
   const fremd = karte + '  - type: checkboxes\n    id: extra\n    attributes:\n      label: Extra\n      options:\n        - label: "I agree to something else."\n';
   assert.deepEqual(gleichlaufMaengel(fremd, uebersetzen), ['Haken ohne Lesung in der Aufnahme: - label: "I agree to something else."']);
+});
+
+/* Vokabular aus der Angabe (18.12.2026): pinnt die Quellenliste je Vokabular, liest das Issue das Vokabular mit; die Fassung ist die
+   gepinnte, die in der Angabe steht. Erfundene Quellenliste im Muster von bereiche/bezuege-quellen.json. */
+const VOK_QUELLEN = { quellen: [
+  { datensatz: 'probe-fhir', paket: 'probe.fhir.core 9.9.9 (erfunden)', fassung: '9.9.9', dateien: [{ vokabular: 'PROBE FHIR', fassung: '9.9.9' }] },
+  { datensatz: 'probe-semic', paket: 'Probe Vokabulare (erfunden)', fassung: '1', dateien: [{ vokabular: 'Probe Person', fassung: '2.1.2' }, { vokabular: 'Probe Ort', fassung: '2.1.1' }] },
+  { datensatz: 'probe-karte', paket: 'Probe-Karte (erfunden)', fassung: 'RFC 9999', dateien: [{ vokabular: 'Karte', fassung: 'RFC 9999' }] },
+] };
+const mitStandard = (s) => zuordnungsIssue().replace('probe-xdf 1.0', s);
+test('[Beitrag·Issue·Vokabular] Vokabular und Fassung aus der Angabe, auch ohne Kennung des Datensatzes; die Zeile ist gepinnt', () => {
+  const lesen = (s) => W.huelleAusIssueZuordnung({ erklaerung: mitStandard(s), tag: '2026-12-18', quellen: VOK_QUELLEN }).inhalt.zuordnungen[0];
+  assert.deepEqual([lesen('PROBE FHIR 9.9.9')].map((z) => [z.datensatz, z.vokabular, z.fassung]), [['probe-fhir', 'PROBE FHIR', '9.9.9']]);
+  assert.deepEqual([lesen('Probe Person 2.1.2')].map((z) => [z.datensatz, z.vokabular, z.fassung]), [['probe-semic', 'Probe Person', '2.1.2']]);
+  assert.deepEqual([lesen('Karte RFC 9999')].map((z) => [z.datensatz, z.vokabular, z.fassung]), [['probe-karte', 'Karte', 'RFC 9999']]);
+  const z = lesen('PROBE FHIR 9.9.9');
+  const pin = (zeile) => ZP.pruefen({ tabelle: { zeilen: [Object.assign({ stufe: 'vorgeschlagen', vorgeschlagenVon: 'extern', bestaetigtVon: '', datum: '2026-12-18' }, zeile)] }, lock: VOK_QUELLEN })
+    .befunde.filter((b) => b.art === 'quelle-nicht-gepinnt');
+  assert.deepEqual(pin(z), [], 'mit Vokabular gepinnt');
+  // Rot-Beweis: ohne Vokabular, wie das Issue es bis zum 18.12. las, ist dieselbe Zeile nicht gepinnt.
+  const ohne = Object.assign({}, z); delete ohne.vokabular;
+  assert.equal(pin(ohne).length, 1, 'ohne Vokabular nicht gepinnt');
 });

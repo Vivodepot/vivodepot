@@ -49,6 +49,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
+const { kernMitBibliotheken, mitBibliothekenLesen } = require('./lib/bibliotheken-einsetzen.js');
 const REPO = path.join(__dirname, '..');
 const argv = process.argv.slice(2);
 const arg = (n, s) => { const i = argv.indexOf('--' + n); return i >= 0 && argv[i + 1] ? path.resolve(argv[i + 1]) : s; };
@@ -236,27 +237,26 @@ function gebuendeltePakete(inhalt) {
   });
 }
 
-function xshareZeichenHashes(html) {
-  const start = html.indexOf('const YB_ZEICHEN = Object.freeze({');
-  if (start < 0) return null;
-  const ende = html.indexOf('});', start);
-  const treffer = [...html.slice(start, ende).matchAll(/data:image\/png;base64,([A-Za-z0-9+/=]+)'/g)];
+// Die Zeichen stehen seit 23.12.2026 nicht mehr im Kern, sondern im Erscheinungsbild-Modul, das jedes Produkt mitbekommt (wie die Schriften).
+function xshareZeichenHashes(quelle = path.join(REPO, 'tools', 'erscheinung', 'zeichen.json')) {
+  if (!fs.existsSync(quelle)) return null;
+  const zeichen = JSON.parse(fs.readFileSync(quelle, 'utf8'));
+  const treffer = ['download', 'upload', 'share'].map((k) => /^data:image\/png;base64,([A-Za-z0-9+/]+=*)$/.exec(zeichen[k] || '')).filter(Boolean);
   if (treffer.length !== 3) throw new Error(`Erwartet drei xShare-Zeichen, gefunden: ${treffer.length}.`);
   const alle = [];
   for (const m of treffer) alle.push(...hashesVonBuffer(Buffer.from(m[1], 'base64')));
   return alle;
 }
 
-/* 02.10.2026, Befund LUCIDE-LIZENZHINWEIS: die Icons des Kerns (`const ICONS` in vivodepot.html) sind
-   Lucide-Pfaddaten (ISC, Feather-Anteil MIT) und standen in keiner SBOM. Gehasht wird der Text des
-   ganzen Blocks von `const ICONS = Object.freeze({` bis zum schließenden `});` — die Pfade sind Text im
-   Skript, kein abgrenzbares Bild. Fehlt der Block (Icons im Branding-Modul, v901), gibt es hier nichts. */
-function lucideIconsBlock(html) {
-  const start = html.indexOf('const ICONS = Object.freeze({');
-  if (start < 0) return null;
-  const ende = html.indexOf('\n});', start);
-  if (ende < 0) throw new Error('const ICONS ohne schließendes }); — Block beschädigt?');
-  return html.slice(start, ende + '\n});'.length);
+/* 02.10.2026, Befund LUCIDE-LIZENZHINWEIS: die Icons sind Lucide-Pfaddaten (ISC, Feather-Anteil MIT) und standen in keiner SBOM.
+   Seit 23.12.2026 stehen sie nicht mehr im Kern, sondern im Abschnitt `symbols` des Erscheinungsbild-Moduls, das jedes Produkt
+   mitbekommt. Gehasht wird der Text der Formen aus Lucide; SYMBOLS_OWN sind eigene Zeichnungen.
+   Fehlt die Quelle (öffentlicher Zuschnitt), gibt es hier nichts. */
+const SYMBOLS_OWN = Object.freeze(['searchField', 'commandKey', 'place', 'info']);
+function lucideShapes(quelle = path.join(REPO, 'tools', 'erscheinung', 'symbols.json')) {
+  if (!fs.existsSync(quelle)) return null;
+  const shapes = Object.entries(JSON.parse(fs.readFileSync(quelle, 'utf8')).shapes || {}).filter(([name]) => !SYMBOLS_OWN.includes(name));
+  return shapes.length ? shapes.map(([name, shape]) => name + ': ' + shape).join('\n') : null;
 }
 
 const REFERENZ = {
@@ -334,7 +334,7 @@ const REFERENZ = {
     author: 'Vitaly Puzrin, Andrei Tuputcyn', // LICENSE des Tags 2.1.0, github.com/nodeca/pako
     supplier: { name: 'nodeca', url: ['https://github.com/nodeca/pako'] },
   },
-  // 23.09.2026: die drei Zeichen des xShare Yellow Button (YB_ZEICHEN in vivodepot.html), je als
+  // 23.09.2026: die drei Zeichen des xShare Yellow Button (tools/erscheinung/zeichen.json, Erscheinungsbild-Modul), je als
   // data:-URI eingebettetes PNG. Gehasht wird das dekodierte PNG, wie bei font-inter.
   'xshare-yellow-button': {
     supplier: { name: 'xShare (Horizon Europe, Grant Agreement No. 101136734)', url: ['https://xshare-project.eu'] },
@@ -346,7 +346,7 @@ const REFERENZ = {
   'lucide-icons': {
     author: 'Lucide Contributors; Cole Bemis (Feather)', // LICENSE von lucide-static 0.350.0 und feather-icons 4.29.2
     supplier: { name: 'Lucide Icons and Contributors', url: ['https://lucide.dev', 'https://github.com/lucide-icons/lucide'] },
-    dateinamen: ['vivodepot.html (const ICONS)'],
+    dateinamen: ['erscheinungsbild-modul.json (symbols)'],
     klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
   },
   'code-liste-atc': {
@@ -367,7 +367,7 @@ const REFERENZ = {
   },
   // 02.10.2026 (Klassensuche nach Lucide): drei Fremdbestandteile standen in NOTICE.md und THIRD_PARTY_LICENSES,
   // aber nicht in der SBOM. Die Wortlisten stehen in den Sprachmodulen (strings:passwortWortliste.text), die IHE-Codes
-  // im Terminologie-Block `@vd-terminologie isik` des Kerns. Gehasht wird jeweils genau dieser Text.
+  // in den Begriffen des Format-Moduls ISiK. Gehasht wird jeweils genau dieser Text.
   'wortliste-de-dys2p': {
     author: 'dys2p', // github.com/dys2p/wordlists-de, README
     supplier: { name: 'dys2p', url: ['https://github.com/dys2p/wordlists-de'] },
@@ -383,7 +383,7 @@ const REFERENZ = {
   'terminologie-ihe-xds-value-sets': {
     author: 'IHE Deutschland e.V.',
     supplier: { name: 'IHE Deutschland e.V.', url: ['https://github.com/IHE-Germany/ITI.XDS.VS'] },
-    dateinamen: ['vivodepot.html (@vd-terminologie isik)'],
+    dateinamen: ['tools/format-module/isik-format-modul.json (begriffe)'],
     klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
   },
   'fhir-ig-regelauszug': {
@@ -395,7 +395,7 @@ const REFERENZ = {
   'fhir-pruefmodul-studio-ausgaben': {
     author: 'Vivodepot GmbH (Auszug), Health Level Seven International (Quellpaket hl7.fhir.r4.core)',
     supplier: { name: 'Vivodepot GmbH', url: ['https://vivodepot.de'] },
-    dateinamen: ['tools/pruefmodul-studio-ausgaben.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN und im Studio, Bereich FHIR-PRUEFER)'],
+    dateinamen: ['tools/pruefmodul-studio-ausgaben.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN und im Register des Studios)'],
     klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
   },
   'ucum-einheiten': {
@@ -423,16 +423,22 @@ const REFERENZ = {
     dateinamen: ['vivodepot.html (Codes der HL7-Terminologie, FHIR-Ausgaben)'],
     klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
   },
+  'unicode-confusables': {
+    author: 'Unicode, Inc.', // Copyright line of https://www.unicode.org/license.txt
+    supplier: { name: 'Unicode, Inc.', url: ['https://www.unicode.org/Public/17.0.0/security/confusables.txt'] },
+    dateinamen: ['tools/letter-lookalikes-modul.json (letters)'],
+    klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
+  },
   'terminologie-ihe-formatcode': {
     author: 'IHE International, Inc.',
     supplier: { name: 'IHE International, Inc.', url: ['https://profiles.ihe.net/fhir/ihe.formatcode.fhir/'] },
-    dateinamen: ['vivodepot.html (@vd-terminologie isik)'],
+    dateinamen: ['tools/format-module/isik-format-modul.json (begriffe)'],
     klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
   },
   'terminologie-kbv-nfd-runaway-risk': {
     author: 'Kassenärztliche Bundesvereinigung (KBV)',
     supplier: { name: 'Kassenärztliche Bundesvereinigung (KBV)', url: ['https://github.com/kassenaerztliche-bundesvereinigung/MIOParser'] },
-    dateinamen: ['vivodepot.html (@vd-terminologie ips-nfd, kbvWeglauf)'],
+    dateinamen: ['code-listen/terminologie/ips-nfd.json (kbvWeglauf)'],
     klasse: { executable: 'non-executable', archive: 'no archive', structured: 'structured' },
   },
   'code-liste-snomed-allergen': {
@@ -547,17 +553,29 @@ function wortlisteAusModul(sprache, repo) {
   return text;
 }
 
-/* Der Terminologie-Block `<name>`: die Kommentarzeile `/* @vd-terminologie <name> — Herkunft … *\/` und die folgende Zeile mit dem
-   Anmelde-Aufruf. Seit U2-ADR-494 (09.10.2026) steht er in der Region CODE-LISTEN innerhalb des Kern-Verschlusses, nicht mehr als
-   eigener <script>-Block; tools/build-code-listen.js schreibt genau diese zwei Zeilen. */
-function terminologieBlock(html, name) {
-  const marker = html.indexOf(`/* @vd-terminologie ${name} `);
-  if (marker < 0) return null;
-  const kommentarEnde = html.indexOf('\n', marker);
-  const zeilenEnde = kommentarEnde < 0 ? -1 : html.indexOf('\n', kommentarEnde + 1);
-  if (zeilenEnde < 0) return null;
-  const block = html.slice(marker, zeilenEnde);
-  return block.split('\n')[1].startsWith('ipsBegriffeAnmelden(') ? block : null;
+/* The signs from the Unicode data in the module of the issuer, without the additions of our own. */
+function unicodeConfusables(repo = REPO) {
+  const { letters } = JSON.parse(fs.readFileSync(path.join(repo, 'tools', 'letter-lookalikes-modul.json'), 'utf8'));
+  if (!letters || !Object.keys(letters).length) throw new Error('letter-lookalikes-modul.json: letters is missing.');
+  return letters;
+}
+
+/* Die Begriffe der ISiK-Ausgabe aus ihrem Format-Modul; gehasht wird genau dieser Text. */
+function isikBegriffeAusModul(repo) {
+  const begriffe = JSON.parse(fs.readFileSync(path.join(repo, 'tools', 'format-module', 'isik-format-modul.json'), 'utf8')).begriffe;
+  if (!begriffe || !begriffe.isik || !begriffe.isik.xdsTyp) throw new Error('Format-Modul ISiK: die Begriffe fehlen (begriffe.isik).');
+  return JSON.stringify(begriffe.isik);
+}
+
+/* Die Begriffe der FHIR-Ausgaben aus ihrem Inhaltsmodul, und der Text aller Module, deren feste Codes jede Ausgabe setzen kann. */
+const FHIR_BEGRIFFE_MODUL = path.join('tools', 'inhalt-module', 'terminologie-begriffe-inhalt-modul.json');
+function fhirBegriffeAusModul(repo) {
+  return JSON.parse(fs.readFileSync(path.join(repo, FHIR_BEGRIFFE_MODUL), 'utf8')).eintraege[0] || {};
+}
+function fhirCodesAusModulen(repo) {
+  const ordner = path.join(repo, 'tools', 'format-module');
+  return [...fs.readdirSync(ordner).filter((n) => n.endsWith('-modul.json')).sort().map((n) => path.join(ordner, n)), path.join(repo, FHIR_BEGRIFFE_MODUL)]
+    .map((p) => fs.readFileSync(p, 'utf8')).join('\n');
 }
 
 function hashesAusDateien(dateinamen, repo) {
@@ -577,6 +595,19 @@ function hashesAusDateien(dateinamen, repo) {
    bricht die SBOM ab (zwei Fassungen derselben Bibliothek liefen sonst still auseinander). Genannt wird der Träger mit dem Titel
    seiner Seite, nicht mit dem Dateinamen: im öffentlichen Zuschnitt fehlt eine interne Anwendung, und die SBOM nennt keine Datei,
    die nicht hinausgeht. Probe: tests/qrcode-kopie-gleichlauf.test.js */
+/* Der Name einer weiteren Anwendung: ihr Titel. Das Studio trägt ihn als leeren Platz, ihn setzt der Bau aus den Modulen ein;
+   die Lese-App nimmt ihn aus ihrem Sprachmodul ab Werk (strings appName). */
+function leseTitel() {
+  const satz = require('./lib/lese-fertigen.js').eigeneModule(__dirname).map((m) => m.roh).find((m) => m && m.modulTyp === 'textsatz-lese-app');
+  return String((satz && satz.texte && (satz.texte.appName || satz.texte['strings:appName.text'])) || '').trim();
+}
+function titelVon(html, datei) {
+  const t = (html.match(/<title\b[^>]*>([^<]*)<\/title>/) || [null, ''])[1].trim();
+  if (t) return t;
+  if (datei === 'vivodepot-lesen.html') return leseTitel() || datei;
+  const g = datei === 'vivodepot-studio.html' ? require('./lib/studio-fertigen.js').studioFertigen(html) : '';
+  return (g.match(/<title\b[^>]*>([^<]*)<\/title>/) || [null, ''])[1].trim() || datei;
+}
 function zusaetzlicheTraeger(name, kernHtml, repo = REPO) {
   const marker = `@vd-lib name="${name}"`;
   const blockVon = (html) => {
@@ -586,14 +617,14 @@ function zusaetzlicheTraeger(name, kernHtml, repo = REPO) {
     const ende = html.indexOf('</script>', m);
     return ende < 0 ? null : html.slice(anfang, ende + '</script>'.length);
   };
-  const soll = blockVon(kernHtml);
+  const soll = blockVon(kernMitBibliotheken(kernHtml));
   const traeger = [];
   for (const d of fs.readdirSync(repo).filter((x) => x.endsWith('.html') && x !== 'vivodepot.html').sort()) {
-    const html = fs.readFileSync(path.join(repo, d), 'utf8');
+    const html = kernMitBibliotheken(fs.readFileSync(path.join(repo, d), 'utf8'));
     const ist = blockVon(html);
     if (ist === null) continue;
     if (ist !== soll) throw new Error(`${name}: eine weitere Anwendung trägt eine abweichende Kopie (${d}) — byte-gleich zum Kern nachziehen.`);
-    const titel = (html.match(/<title>([^<]*)<\/title>/) || [null, d])[1].trim();
+    const titel = titelVon(html, d);
     traeger.push(titel);
   }
   return traeger;
@@ -606,14 +637,15 @@ function interPdfTraeger(dateinamen, repo = REPO, traegerWurzel = repo) {
   const soll = dateinamen.map((d) => { try { return fs.readFileSync(path.join(repo, d)); } catch (e) { return null; } }).filter(Boolean);
   const traeger = [];
   for (const d of fs.readdirSync(traegerWurzel).filter((x) => x.endsWith('.html') && x !== 'vivodepot.html').sort()) {
-    const html = fs.readFileSync(path.join(traegerWurzel, d), 'utf8');
+    // Im Studio steht die Region leer; die Schnitte setzt der Bau ein. Geprüft wird, was er einsetzt.
+    const html = require('./studio-pdf-schrift-bauen.js').schriftEinsetzen(fs.readFileSync(path.join(traegerWurzel, d), 'utf8'));
     const m = /const STUDIO_PDF_SCHRIFTEN = (\[[\s\S]*?\]);\n\/\* STUDIO-PDF-SCHRIFT:END \*\//.exec(html);
     if (!m) continue;
     for (const s of JSON.parse(m[1])) {
       const b = Buffer.from(String(s.ttf || ''), 'base64');
       if (!soll.some((x) => x.equals(b))) throw new Error(`font-inter-pdf: ${d} trägt einen Schnitt (${s.art}), der keiner Datei der Komponente gleicht — node tools/studio-pdf-schrift-bauen.js`);
     }
-    traeger.push((html.match(/<title>([^<]*)<\/title>/) || [null, d])[1].trim());
+    traeger.push(titelVon(html, d));
   }
   return traeger;
 }
@@ -677,7 +709,7 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
 
   // xShare Yellow Button — drei eingebettete PNG, ein Komponenten-Eintrag (wie font-inter).
   {
-    const yb = xshareZeichenHashes(html);
+    const yb = xshareZeichenHashes();
     if (yb) {
       const alt = bisherigesSbom.components.find((c) => c.name === 'xshare-yellow-button') || {};
       komponenten.push({
@@ -696,9 +728,9 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
     }
   }
 
-  // Lucide-Icons — ein Textblock im Skript, ein Komponenten-Eintrag (wie xshare-yellow-button).
+  // Lucide-Icons — Textformen im Erscheinungsbild-Modul, ein Komponenten-Eintrag (wie xshare-yellow-button).
   {
-    const block = lucideIconsBlock(html);
+    const block = lucideShapes();
     if (block) {
       const alt = bisherigesSbom.components.find((c) => c.name === 'lucide-icons') || {};
       komponenten.push({
@@ -706,7 +738,7 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
         type: 'file',
         name: 'lucide-icons',
         version: alt.version || 'auswahl-aus-lucide-static-0.300.0-bis-0.495.0',
-        description: alt.description || 'Pfaddaten von 35 Icons, als Text in der Skript-Konstante ICONS eingebettet. '
+        description: alt.description || 'Pfaddaten von 35 Icons, als Text im Abschnitt symbols des Erscheinungsbild-Moduls. '
           + 'Abgeleitet aus lucide-static, 31 wörtlich, 4 verändert. Nachweis: NOTICE.md, THIRD_PARTY_LICENSES Abschnitt 6.',
         purl: 'pkg:npm/lucide-static',
         author: REFERENZ['lucide-icons'].author,
@@ -781,10 +813,9 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
     kompNamen.push(kompName);
   }
 
-  // IHE Deutschland — Value Sets for XDS (ISiK-Ausgabe) — Hash über den Terminologie-Block `@vd-terminologie isik`.
+  // IHE Deutschland — Value Sets for XDS (ISiK-Ausgabe) — Hash über die Begriffe des Format-Moduls ISiK (seit 22.12.2026 nicht mehr im Kern).
   {
-    const block = terminologieBlock(html, 'isik');
-    if (!block) throw new Error('Kein Block @vd-terminologie isik im Kern gefunden (Region CODE-LISTEN).');
+    const block = isikBegriffeAusModul(repo);
     komponenten.push({
       'bom-ref': 'terminologie-ihe-xds-value-sets', type: 'data', name: 'terminologie-ihe-xds-value-sets', version: '4.0.0',
       description: 'IHE Deutschland, Value Sets for XDS 4.0.0 (Commit aa1e0e5b): vier Codes mit unveränderter Bezeichnung in der Ausgabe für Krankenhäuser (ISiK). Der gehashte Block trägt daneben eigene und fremde Kennungen ohne Werkcharakter (Profil-URL, KDL-Codes, s. NOTICE.md). Nachweis: NOTICE.md, THIRD_PARTY_LICENSES.',
@@ -799,7 +830,9 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
   {
     // Seit dem Neuschnitt FHIR-Prüfer (02.12.2026) stehen die Muster-Codes der IG-Profile im Prüfmodul, das jedes Rezept einbackt,
     // nicht mehr im Kern: gezählt wird beides, damit jedes ausgelieferte System seinen Lizenzbeleg behält.
-    const genutzt = hl7SystemeImKern(html + '\n' + fs.readFileSync(path.join(REPO, 'tools', 'ig-regelauszug.json'), 'utf8'));
+    // Ebenso die Format-Module (22.12.2026): ihre Codes standen vorher im Kern, jedes Rezept backt sie ein.
+    // Und die Begriffe der FHIR-Ausgaben (23.12.2026): sie stehen im Inhaltsmodul terminologie-begriffe.
+    const genutzt = hl7SystemeImKern([html, fs.readFileSync(path.join(REPO, 'tools', 'ig-regelauszug.json'), 'utf8'), fhirCodesAusModulen(repo)].join('\n'));
     const unbelegt = [...genutzt.keys()].filter((id) => !HL7_THO_CC0.includes(id) && !HL7_THO_OFFEN.includes(id));
     if (unbelegt.length) throw new Error(`HL7-Codesystem ohne Lizenzbeleg im Kern: ${unbelegt.join(', ')} — Feld copyright des CodeSystems messen, dann HL7_THO_CC0 oder HL7_THO_OFFEN ergänzen.`);
     const belegt = [...genutzt.entries()].filter(([id]) => HL7_THO_CC0.includes(id)).sort(([x], [y]) => (x < y ? -1 : 1));
@@ -817,9 +850,8 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
   // KBV-CodeSystem NFD Runaway Risk — Quelle MIOParser der KBV (Apache-2.0: CodeSystem/NFDRunawayRisk.ts mit Apache-Kopf,
   // Anzeige in ConceptMap/NFDRunawayRiskGerman.ts); NOTICE des Werks in THIRD_PARTY_LICENSES.
   {
-    const m = /"kbvWeglauf":(\{[^}]*\})/.exec(html);
-    if (!m) throw new Error('KBV NFD Runaway Risk: kbvWeglauf im Kern nicht gefunden — Komponente prüfen.');
-    const k = JSON.parse(m[1]);
+    const k = fhirBegriffeAusModul(repo).kbvWeglauf;
+    if (!k || !k.system || !k.code || !k.display) throw new Error('KBV NFD Runaway Risk: kbvWeglauf im Inhaltsmodul terminologie-begriffe nicht gefunden — Komponente prüfen.');
     komponenten.push({
       'bom-ref': 'terminologie-kbv-nfd-runaway-risk', type: 'data', name: 'terminologie-kbv-nfd-runaway-risk', version: k.version || '1.0.0',
       description: 'KBV_CS_MIO_NFD_Runaway_Risk: ein Code (' + k.code + ', Anzeige „' + k.display + '“) im IPS-Export. Quelle: MIOParser der KBV, src/Definitions/KBV/PKA/1.0.0/CodeSystem/NFDRunawayRisk.ts, Apache License 2.0; NOTICE des Werks in THIRD_PARTY_LICENSES.',
@@ -832,8 +864,8 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
 
   // IHE formatcode (ISiK-Ausgabe) — CC BY 4.0, Namensnennung in NOTICE.md.
   {
-    const codes = [...html.matchAll(/ihe\.formatcode\.fhir\/CodeSystem\/formatcode","code":"([^"]+)"/g)].map((m) => m[1]);
-    if (!codes.length) throw new Error('IHE formatcode: kein Code im Kern gefunden — Komponente prüfen.');
+    const codes = [...isikBegriffeAusModul(repo).matchAll(/ihe\.formatcode\.fhir\/CodeSystem\/formatcode","code":"([^"]+)"/g)].map((m) => m[1]);
+    if (!codes.length) throw new Error('IHE formatcode: kein Code im Format-Modul ISiK gefunden — Komponente prüfen.');
     komponenten.push({
       'bom-ref': 'terminologie-ihe-formatcode', type: 'data', name: 'terminologie-ihe-formatcode', version: 'ihe.formatcode.fhir',
       description: 'Some content from IHE® Copyright © 2015 IHE International, Inc., lizenziert unter CC BY 4.0. Genutzt: ' + [...new Set(codes)].sort().join(', ') + '. Nachweis: NOTICE.md.',
@@ -881,6 +913,19 @@ function erzeugeSBOM(html, bisherigesSbom, repo = REPO, traegerWurzel = repo) {
       hashes: hashes(tabelle), properties: eigenschaften('ucum-einheiten'),
     });
     kompNamen.push('ucum-einheiten');
+  }
+
+  // Letters of other scripts that look like a Latin one, in the issuer. Only `letters` is Unicode data; `ownLetters` are additions of our own.
+  {
+    const letters = unicodeConfusables(repo);
+    komponenten.push({
+      'bom-ref': 'unicode-confusables', type: 'data', name: 'unicode-confusables', version: '17.0.0',
+      description: 'Auswahl aus confusables.txt (Unicode Technical Standard #39): Zeichen anderer Schriften, die einem der Buchstaben ' + Object.keys(letters).sort().join(', ')
+        + ' ähnlich sehen. Im Aussteller, nicht im Kern. Nachweis: NOTICE.md, THIRD_PARTY_LICENSES Abschnitt 11.',
+      author: REFERENZ['unicode-confusables'].author, supplier: REFERENZ['unicode-confusables'].supplier,
+      licenses: [{ license: { id: 'Unicode-3.0' } }], hashes: hashes(JSON.stringify(letters)), properties: eigenschaften('unicode-confusables'),
+    });
+    kompNamen.push('unicode-confusables');
   }
 
   // sRGB-Farbprofil (Ausgabe-Intent jeder PDF/A-Ausgabe): gehasht wird das dekodierte Profil, wie THIRD_PARTY_LICENSES Nr. 6
@@ -986,7 +1031,7 @@ function drifteListe(alt, neu) {
 }
 
 function pruefeUndPflege() {
-  const htmlText = fs.readFileSync(HTML, 'utf8');
+  const htmlText = mitBibliothekenLesen(HTML);   // die Bibliotheken liegen in bibliotheken/, gehasht wird, was im Produkt steht
   const sbomText = fs.readFileSync(SBOM, 'utf8');
   const bisherig = JSON.parse(sbomText);
   const neu = erzeugeSBOM(htmlText, bisherig, REPO, TRAEGER_WURZEL);
@@ -1039,7 +1084,7 @@ function main() {
 if (require.main === module) main();
 module.exports = {
   gebuendeltePakete,
-  lucideIconsBlock,
-  hl7SystemeImKern, HL7_THO_CC0, HL7_THO_OFFEN, terminologieBlock, wortlisteAusModul,
-  zusaetzlicheTraeger, interPdfTraeger, HANDGEPFLEGT, hashesAusDateien, vdLibsInline, ersetzeEindeutig, ersetzeAlle, pruefeUndPflege, erzeugeSBOM, skriptInhaltNachMarker, fontInterHashesUndDateien, codeListenBlockText,
+  lucideShapes, unicodeConfusables,
+  hl7SystemeImKern, HL7_THO_CC0, HL7_THO_OFFEN, isikBegriffeAusModul, fhirBegriffeAusModul, fhirCodesAusModulen, wortlisteAusModul,
+  titelVon, zusaetzlicheTraeger, interPdfTraeger, HANDGEPFLEGT, hashesAusDateien, vdLibsInline, ersetzeEindeutig, ersetzeAlle, pruefeUndPflege, erzeugeSBOM, skriptInhaltNachMarker, fontInterHashesUndDateien, codeListenBlockText,
   CODE_KOMPONENTEN, codeListenKomponenten, ladeCodeListenQuellen, CYCLONEDX_VERSION, CYCLONEDX_SCHEMA, annotationNach16 };

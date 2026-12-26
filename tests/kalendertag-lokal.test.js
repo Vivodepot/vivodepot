@@ -73,11 +73,11 @@ const ERLAUBT = {
   _basisAblaufFaellig:
     'Rueckgabe eines GESPEICHERTEN ISO-Datums: `new Date(ablaufISO)` verankert auf ' +
     'UTC-Mitternacht, toISOString gibt exakt denselben Tag zurueck. Kein „heute" im Spiel.',
-  notvertretungAblaufText:
+  representationExpiryText:
     'dito: `new Date(roh + "T00:00:00Z")` plus setUTCMonth(+6). Der Tag stammt aus dem ' +
     'Depot, nicht aus der Systemzeit; der Rundgang ist verlustfrei.',
   // W-7, Zug 3 („W-7 und W-12", 09.08.2026) — dieselbe Begruendung wie
-  // notvertretungAblaufText: reine Kalender-Arithmetik auf einem GESPEICHERTEN Bezugsdatum
+  // representationExpiryText: reine Kalender-Arithmetik auf einem GESPEICHERTEN Bezugsdatum
   // (Sterbedatum/Kenntnisdatum/Geburtsdatum/Bescheiddatum), kein „jetzt" im Ein- oder Ausgang.
   _fristPlusWochen:
     'dito: `new Date(roh + "T00:00:00Z")` plus setUTCDate(+n*7). Der Tag stammt aus dem ' +
@@ -86,7 +86,7 @@ const ERLAUBT = {
     'dito: `new Date(roh + "T00:00:00Z")` plus setUTCMonth(+n). Der Tag stammt aus dem ' +
     'Depot, nicht aus der Systemzeit; der Rundgang ist verlustfrei.',
   _fristPlusWerktage:
-    'dito: `new Date(roh + "T00:00:00Z")` plus taegliches setUTCDate(+1) mit Sa/So-Ueberspringen. ' +
+    'dito: `new Date(roh + "T00:00:00Z")` plus taegliches setUTCDate(+1) mit Ueberspringen der freien Wochentage. ' +
     'Der Tag stammt aus dem Depot, nicht aus der Systemzeit; der Rundgang ist verlustfrei.',
 };
 
@@ -109,6 +109,27 @@ test('[Kalendertag] kein toISOString().slice(0,10) ausserhalb der benannten Ausn
     'Ein Kalendertag fuer Menschen ist LOKAL. Diese Stellen nehmen UTC und liegen zwischen ' +
     '00:00 und 02:00 Ortszeit einen Tag daneben:\n  ' + verstoesse.join('\n  ') +
     '\nEntweder auf heuteLokal() umstellen, oder mit Begruendung in ERLAUBT aufnehmen.');
+});
+
+/* Schreib- und Leseseite in jeder Quelldatei, die der Bau einsetzt (crypto/, formats/ …). Dort gibt es keine Ausnahme; ERLAUBT gilt nur im Kern. */
+const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+function fundeInQuelldateien(texte) {
+  const raus = [];
+  for (const [datei, roh] of Object.entries(texte)) {
+    const text = ohneKommentare(roh);
+    for (const { name, re } of [{ name: 'toISOString().slice(0,10)', re: MUSTER }, ...LESE_MUSTER]) {
+      for (const m of text.matchAll(re)) raus.push(`${datei}:${text.slice(0, m.index).split('\n').length} ${funktionUm(text, m.index)}() — ${name}`);
+    }
+  }
+  return raus;
+}
+test('[Kalendertag·Quelldateien] kein Kalendertag aus UTC und keiner per Zeichen-Operation in einer Quelldatei; gepflanzte werden gefunden', () => {
+  assert.deepEqual(fundeInQuelldateien(sourceTexts()), []);
+  for (const code of ['new Date().toISOString().slice(0, 10)', "String(1).split('T')[0]", 'String(1).substring(0, 10)']) {
+    const f = fundeInQuelldateien(textsWithPlanted('formats/icalendar.js', 'function _basisAblaufFaellig() { return ' + code + '; }'));
+    assert.equal(f.length, 1, code);
+    assert.match(f[0], /^formats\/icalendar\.js:\d+ _basisAblaufFaellig\(\)/, 'auch unter einem Namen, der im Kern erlaubt ist');
+  }
 });
 
 test('[Kalendertag] die Ausnahmeliste ist vollstaendig belegt — kein toter Eintrag', () => {

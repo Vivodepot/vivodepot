@@ -15,7 +15,7 @@ const FELD = '[data-chip-liste="medicationOngoing"]';
 async function zurMedikation(page) {
   await oeffneSektor(page, 'health');
   await rubrikOeffnen(page, FELD);
-  const liste = page.locator('#content [data-medikation-liste]');
+  const liste = page.locator('#content [data-entry-list]');
   await expect(liste).toHaveCount(1);
   return liste;
 }

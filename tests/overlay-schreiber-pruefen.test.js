@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pruefen, POSITIV } = require('../tools/overlay-schreiber-pruefen.js');
+const { pruefen, inQuelldateien, POSITIV } = require('../tools/overlay-schreiber-pruefen.js');
 
 const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
 
@@ -16,6 +16,13 @@ test('[Overlay·Wächter] jeder Aufruf eines Overlay-Schreibers holt das Overlay
   assert.deepEqual(r.ungedeckt.map((s) => s.schluessel), []);
   assert.deepEqual(r.verwaist, [], 'kein Eintrag der Positivliste ohne Stelle');
   for (const [k, grund] of Object.entries(POSITIV)) assert.match(grund, /nur bei sichtbarem Overlay|nur beim Start|Schluss-Sicht/, k + ': ohne Grund');
+});
+
+test('[Overlay·Wächter·Quelldateien] keine Quelldatei schreibt ein Overlay; ein gepflanzter Aufruf wird gefunden, auch gedeckt', () => {
+  const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+  assert.deepEqual(inQuelldateien(sourceTexts()), []);
+  const mit = textsWithPlanted('transfers/link-address.js', 'function added(overlayModalOeffnen, renderWelcome) { overlayModalOeffnen(); renderWelcome(); }');
+  assert.deepEqual(inQuelldateien(mit).map((s) => s.replace(/:\d+ /, ' ')), ['transfers/link-address.js added']);
 });
 
 // Deckel: die Positivliste darf nur schrumpfen — 15 Stellen über 14 Einträge (zwei Boot-Aufrufe teilen einen), 01.10.2026.

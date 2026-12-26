@@ -138,9 +138,11 @@ test('[Eingang · 6 · Rot-Beweis] ohne Bindung von „Weitere Möglichkeiten ze
 
 /* Die Fläche der Kacheln kommt aus dem Ab-Werk-Modul der vier Produkte (Region STUDIO-ERSCHEINUNG, tools/studio-erscheinung-backen.js);
    ob das Modul Glas trägt oder eine deckende Fläche, entscheidet das Modul, nicht das Studio. */
-test('[Eingang · Fläche] die Kacheln tragen die Fläche des Moduls (Region STUDIO-ERSCHEINUNG)', () => {
-  const region = HTML.slice(HTML.indexOf('/* STUDIO-ERSCHEINUNG:BEGIN'), HTML.indexOf('/* STUDIO-ERSCHEINUNG:END */'));
-  assert.match(region, /\n\.kachel, [^{]*\{ background: [^;]+;[^}]*backdrop-filter: [^;]+; \}/);
+// K-S2 (19.12.2026): die Fläche steht im Studio-Modul ab Werk (Stil-Teil studio-glas), nicht mehr als Region im Studio.
+test('[Eingang · Fläche] die Kacheln tragen die Fläche des Moduls (Studio-Modul ab Werk, Stil-Teil studio-glas)', () => {
+  assert.equal(HTML.indexOf('/* STUDIO-ERSCHEINUNG:BEGIN'), -1, 'keine Region im Studio');
+  const glas = '\n' + JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-studio-modul.json'), 'utf8')).stil['studio-glas'];
+  assert.match(glas, /\n\.kachel, [^{]*\{ background: [^;]+;[^}]*backdrop-filter: [^;]+; \}/);
 });
 
 /* ── (7) Schmale Bildschirme: die Kacheln bleiben kompakt (10.10.2026) ─────────────────────────────────────────────────

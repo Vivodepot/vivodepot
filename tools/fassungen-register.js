@@ -124,6 +124,8 @@ const KERN_ABSATZ = [
   'Wurzelverzeichnis des öffentlichen Repositorys unterscheidet sich davon nur in Zeile 5, der ersten Zeile des Kopfkommentars,',
   'die dort Fassung, Rolle und Prüfweg nennt. Nachrechnen (macOS/Linux) am öffentlichen Tag der Fassung:',
   '`sed \'5s/.*/  Vivodepot — Bürger-App (Clean-Slate-Kern)/\' vivodepot.html | shasum -a 256`.',
+  'Liegt am Tag der Ordner `bibliotheken/`, stehen die Fremdbibliotheken dort; der Kern nennt an ihrer Stelle ihre Prüfsummen. Dann:',
+  '`sed \'5s/.*/  Vivodepot — Bürger-App (Clean-Slate-Kern)/\' vivodepot.html | node tools/lib/bibliotheken-einsetzen.js | shasum -a 256`.',
 ];
 // Reihenfolge der Produkte: die aus tools/lib/vier-produkte.js — die Zusammensetzung steht an ihren Orten
 // (U2-ADR-386), nicht als weitere Liste hier.
@@ -297,7 +299,9 @@ function kernAusCommit(repo, commit, { fassung, datum }) {
   const s = /const SCHALEN_STAND = '(v[0-9]+)'/.exec(roh.toString('utf8'));
   if (!s || s[1] !== fassung) throw new Error('fassungen-register: ' + commit + ' trägt Kern ' + (s ? s[1] : '(ohne SCHALEN_STAND)') + ', nicht ' + fassung);
   const kurz = execFileSync('git', ['-C', repo, 'rev-parse', '--short=9', commit + '^{commit}'], { env: ohneGitUmgebung() }).toString().trim();
-  return [{ fassung, produkt: KERN_ZEILE, datum, kanonCommit: kurz, sha256: crypto.createHash('sha256').update(roh).digest('hex'),
+  // Ausgeliefert ist der Kern mit Ab-Werk-Listen und Fremdbibliotheken aus demselben Commit; ein älterer Kern trägt sie schon.
+  const geliefert = require('./lib/bibliotheken-einsetzen.js').ausgeliefertAusCommit((args) => execFileSync('git', ['-C', repo, ...args], { maxBuffer: 1 << 30, env: ohneGitUmgebung() }), commit);
+  return [{ fassung, produkt: KERN_ZEILE, datum, kanonCommit: kurz, sha256: crypto.createHash('sha256').update(geliefert).digest('hex'),
     herkunft: 'git show ' + kurz + ':vivodepot.html (ausgelieferter Kern, kern/' + fassung + '.html)' }];
 }
 

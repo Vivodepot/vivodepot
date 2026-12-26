@@ -9,10 +9,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const P = require('../tools/lib/produkt-text-erzeugen.js');
-const { cssZuModul, modulText, stilBauen, schriftenBauen, SCHRIFTEN_HEUTE, PROFIL_DUMMY: PROFIL } = require('../tools/erscheinungsbild-modul.js');
+const { cssZuModul, modulText, stilBauen, schriftenBauen, abschnitteBauen, SCHRIFTEN_HEUTE, PROFIL_DUMMY: PROFIL } = require('../tools/erscheinungsbild-modul.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
 const MODUL_DATEI = PROFIL.ziel;
 
 function kopfPruefen(modul) {
@@ -22,7 +22,7 @@ function kopfPruefen(modul) {
 
 test('[Dummy] das eingecheckte Modul ist genau der Bau aus der Quelle', () => {
   const stil = stilBauen({ reihenfolge: PROFIL.stilReihenfolge, ordner: path.join(path.dirname(PROFIL.stilReihenfolge), 'stil') });
-  const gebaut = cssZuModul(fs.readFileSync(PROFIL.quelle, 'utf8'), PROFIL.id, { stil, schriften: schriftenBauen(SCHRIFTEN_HEUTE) });
+  const gebaut = cssZuModul(fs.readFileSync(PROFIL.quelle, 'utf8'), PROFIL.id, { stil, schriften: schriftenBauen(SCHRIFTEN_HEUTE), abschnitte: abschnitteBauen() });
   assert.equal(fs.readFileSync(MODUL_DATEI, 'utf8'), modulText(gebaut), 'das Modul neu bauen (tools/erscheinungsbild-modul.js mit den Pfaden aus PROFIL_DUMMY)');
 });
 

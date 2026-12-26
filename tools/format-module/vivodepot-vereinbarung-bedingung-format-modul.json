@@ -1,0 +1,37 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "vivodepot-vereinbarung-bedingung",
+  "moduleVersion": 2,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 4,
+    "schluessel": [
+      "id",
+      "role",
+      "kategorie",
+      "nurImport",
+      "label",
+      "akzeptiert",
+      "einlesen",
+      "erkennen",
+      "parse"
+    ],
+    "id": "vivodepot-vereinbarung-bedingung",
+    "role": "agreement-condition",
+    "kategorie": "depot",
+    "nurImport": true,
+    "akzeptiert": ".json,application/json",
+    "einlesen": {
+      "wandler": "vivodepot-vereinbarung-bedingung.einlesen@1"
+    },
+    "erkennen": {
+      "wandler": "vivodepot-vereinbarung-bedingung.erkennen@1"
+    },
+    "parse": {
+      "wandler": "ohne-felder.parse@1"
+    },
+    "texteGetter": {
+      "label": "importVereinbarungBedingungLabel"
+    }
+  }
+}

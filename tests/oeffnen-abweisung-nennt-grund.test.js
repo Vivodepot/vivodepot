@@ -65,7 +65,7 @@ test('[Öffnen·Abweisung·Klasse] eine Datei einer anderen Krypto-Fassung wird 
 
 test('[Öffnen·Abweisung·Klasse] jeder Code führt zu einer eigenen Meldung, keine davon ist die zum Passwort', () => {
   const { V } = ladeKern();
-  for (const code of ['krypto-fassung', 'datei-defekt', 'kein-stand']) {
+  for (const code of ['krypto-fassung', 'datei-defekt', 'kein-stand', 'bereichs-katalog-fehlt']) {
     const text = V.oeffnenAbweisungText({ code });
     assert.ok(typeof text === 'string' && text.length > 10 && !text.startsWith('strings:'), code + ': eine Meldung aus dem Textsatz');
     assert.notEqual(text, V.STRINGS.entsperrPasswortFalsch, code + ' ist kein falsches Passwort');

@@ -49,7 +49,7 @@ const HAUPTANSICHTEN = [
   ['anlass', '[data-anlass-auswahl]'], ['mappe', '[data-mappe]'], ['prueftermine', '[data-prueftermine]'],
   ['herausgegeben', '[data-uebergabe-protokoll]'], ['herausgeben', '[data-weitergeben-zentral]'],
   ['einlesen', '[data-einlesen-zentral]'], ['verwaltete-depots', '[data-verwaltete-depots]'],
-  ['hilfe', '[data-hilfe]'], ['notfall', '[data-notfall]'],
+  ['hilfe', '[data-hilfe]'], ['notfall', '[data-quick]'],
 ];
 
 /* ── Vergleich zweier PNG im Browser: Zahl der abweichenden Pixel, Rahmen, Differenzbild ── */

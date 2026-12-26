@@ -5,8 +5,8 @@
    U2-ADR-037 Stufe 3: data.feldDefinitionen[] rendert als eigene, inhaltlich
    benannte, sichtbare Abschnitte am Bereich-Ende (Kern-Look über feldZeileHTML).
    Geprüft:
-   - Übersetzer-Härtung: Slug-Kollision (zwei feldnames → eine tpl_-feldId) →
-     zweite als 'id-kollision' verworfen (Template-Fehler, namentlich), erste gewinnt.
+   - Übersetzer-Härtung: zwei feldnames mit derselben Kurzform bekommen zwei Kennungen,
+     die erste behält die bisherige (vorher verworfen als 'id-kollision').
    - Adapter: Feld-Modell-Def → feldZeileHTML-Form (id=feldId, mehrzeilig→textarea,
      codeListe=codeSystemId, optionen durch).
    - Gruppierung nach abschnitt; unbekannter Typ wird NICHT gerendert, bleibt aber
@@ -21,17 +21,15 @@ const { ladeKern } = require('./load-kern.js');
 const PW = 'Korrekt-Pferd-Batterie-Heftklammer-9';
 
 // ── Übersetzer-Härtung: Slug-Kollision ──────────────────────────────────────
-test('B3 id-kollision: zwei feldnames → eine tpl_-feldId; zweite namentlich verworfen, erste gewinnt', () => {
+test('B3 zwei feldnames, dieselbe Kurzform: die erste behält die Kennung, die zweite bekommt eine eigene (vorher id-kollision)', () => {
   const { V } = ladeKern();
   const u = V._templateFelderUebersetzen({ felder: [
     { feldname: 'Zähler-Punkt', feldtyp: 'text', bereich: 'housing' },
     { feldname: 'Zähler Punkt', feldtyp: 'zahl', bereich: 'housing' },
   ] }, 23);
-  assert.equal(u.feldDefinitionen.length, 1, 'nur die erste Definition übernommen');
-  assert.equal(u.feldDefinitionen[0].typ, 'text', 'erste gewinnt (text, nicht zahl)');
-  assert.equal(u.verworfeneFelder.length, 1, 'zweite verworfen');
-  assert.equal(u.verworfeneFelder[0].grund, 'id-kollision', 'Grund = id-kollision (Template-Fehler)');
-  assert.equal(u.verworfeneFelder[0].name, 'Zähler Punkt', 'namentlich genannt');
+  assert.deepEqual(u.feldDefinitionen.map((d) => [d.label, d.typ, d.feldId]), [
+    ['Zähler-Punkt', 'text', 'tpl_zaehler_punkt'], ['Zähler Punkt', 'zahl', 'tpl_zaehler_punkt_2']]);
+  assert.deepEqual(u.verworfeneFelder, [], 'kein Feld geht verloren (U2-ADR-409, Nachtrag 24.12.2026)');
 });
 
 // ── Adapter ─────────────────────────────────────────────────────────────────

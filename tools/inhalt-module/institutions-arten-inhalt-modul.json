@@ -1,0 +1,22 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "institutions-arten",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "INSTITUTION_ART_EINGEBAUT",
+  "eintraege": [
+    "krankenkasse",
+    "pflegekasse",
+    "pflegedienst",
+    "krankenhaus",
+    "arztpraxis",
+    "bestatter",
+    "bank",
+    "versicherung",
+    "standesamt",
+    "meldebehoerde",
+    "behoerde",
+    "arbeitgeber",
+    "apotheke"
+  ]
+}

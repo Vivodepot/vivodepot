@@ -1,0 +1,100 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "hand-sheets",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "sheets": {
+      "password": {
+        "title": "nfbBlattTitel",
+        "note": "nfbHandschriftHinweis",
+        "lines": [
+          {
+            "label": "nfbFeldPasswort"
+          },
+          {
+            "label": "nfbFeldDatum"
+          },
+          {
+            "label": "nfbFeldOrt",
+            "example": "nfbFeldOrtBeispiel"
+          }
+        ],
+        "sections": [
+          {
+            "title": "nfbAngehoerigeTitel",
+            "text": "nfbAngehoerigeText"
+          },
+          {
+            "title": "nfbAufbewahrungTitel",
+            "text": "nfbAufbewahrungText"
+          }
+        ],
+        "screenHint": "nfbToolbarHinweis",
+        "print": "nfbDruckenKnopf"
+      },
+      "recovery-code": {
+        "style": "whc-blatt",
+        "title": "whcBlattTitel",
+        "note": "whcBlattHand",
+        "lines": [
+          {
+            "label": "whcBlattFeldCode"
+          },
+          {
+            "label": "whcBlattFeldDatum"
+          }
+        ],
+        "sections": [
+          {
+            "title": "whcNichtZumPasswort",
+            "text": "whcNichtZumPasswortText"
+          },
+          {
+            "title": "whcBlattGebrauchTitel",
+            "text": "whcBlattGebrauchText"
+          }
+        ],
+        "screenHint": "whcBlattToolbarHinweis",
+        "print": "whcBlattDruckenKnopf"
+      }
+    },
+    "places": {
+      "create-password": {
+        "sheet": "password",
+        "button": "nfbDruckenKnopf"
+      },
+      "create-code": {
+        "sheet": "password",
+        "button": "nfbDruckenKnopf"
+      },
+      "password-changed": {
+        "sheet": "password",
+        "button": "nfbDruckenKnopf"
+      },
+      "settings-password": {
+        "sheet": "password",
+        "button": "nfbDruckenKnopf"
+      },
+      "access-secured": {
+        "sheet": "password",
+        "button": "nfbDruckenKnopf",
+        "title": "nfbAnbietenTitel",
+        "text": "nfbAnbietenText",
+        "later": "nfbSpaeter"
+      },
+      "create-code-blank": {
+        "sheet": "recovery-code",
+        "button": "whcBlattLeerKnopf"
+      },
+      "code-shown": {
+        "sheet": "recovery-code",
+        "button": "whcBlattKnopf"
+      },
+      "settings-code": {
+        "sheet": "recovery-code",
+        "button": "whcBlattLeerKnopf"
+      }
+    }
+  }
+}

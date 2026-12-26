@@ -1,0 +1,73 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "sheet-depot",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "blocks": [
+      {
+        "block": "header",
+        "title": "titel",
+        "extra": "titelZusatz",
+        "person": "person",
+        "right": [
+          "asOf"
+        ],
+        "spaceAfter": true
+      },
+      {
+        "block": "each",
+        "part": "bereiche",
+        "stage": "gruppe",
+        "skipEmpty": true,
+        "skipRepeated": true,
+        "blocks": [
+          {
+            "block": "each",
+            "part": "sektionen",
+            "stage": "untergruppe",
+            "skipEmpty": true,
+            "blocks": [
+              {
+                "block": "table",
+                "part": "zeilen"
+              },
+              {
+                "block": "entries",
+                "part": "zeilen",
+                "colon": true,
+                "spaceAfter": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "block": "note",
+        "part": "missing",
+        "text": "withoutEntries",
+        "single": "notOnFile"
+      },
+      {
+        "block": "code",
+        "part": "qr"
+      },
+      {
+        "block": "footer",
+        "parts": [
+          "occasion",
+          "author",
+          "liability",
+          "date",
+          "moduleOrigin",
+          "moduleState",
+          "madeWith",
+          "version",
+          "withheld",
+          "pageNumber"
+        ],
+        "grow": true
+      }
+    ]
+  }
+}

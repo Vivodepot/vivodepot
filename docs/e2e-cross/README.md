@@ -19,7 +19,7 @@ Die vier Komponenten:
 ## Das Krypto-Block-Hash-Gate (der wichtigste Test)
 
 Alle vier Komponenten tragen denselben **VdCrypto-Block** (Script 1) — byte-identisch,
-SHA-256 `4cd539cd…`, gleich `vivodepot-krypto-kern-PORT-VERBATIM.js`. Genau deshalb kann die
+SHA-256 `e0d98065…`, gleich `vivodepot-krypto-kern-PORT-VERBATIM.js`. Genau deshalb kann die
 Lese-App entschlüsseln, was die Bürger-App schreibt, und genau deshalb verifizieren alle
 gegen denselben JWS-Block und denselben Test-Sentinel.
 
@@ -53,9 +53,9 @@ Alle Reisen liegen in [`tests/e2e-cross/`](../../tests/e2e-cross/); die Tabelle 
 Dazu die beiden statischen Gates:
 
 - **T-CROSS-07** Krypto-Block-Hash-Gate (siehe oben).
-- **T-CROSS-08** Submission-Schema-Konsistenz: Das eingebettete Submission-Schema ist in
-  Generator und VC-Issuer byte-identisch und stimmt mit `docs/template-generator/
-  submission-schema.json` überein; das Beispiel-Paket validiert gegen beide Komponenten-
+- **T-CROSS-08** Submission-Schema-Konsistenz: Studio und VC-Issuer tragen gefertigt
+  dasselbe Submission-Schema; es kommt beim Bau aus `docs/template-generator/
+  submission-schema.json`. Das Beispiel-Paket validiert gegen beide Komponenten-
   Validatoren; ein manipuliertes Paket wird abgelehnt. Ergänzt T-A-05/T-A-06 der Säulen.
 
 ## Wie der Datei-Transfer simuliert wird

@@ -12,6 +12,7 @@
    4. Kaputter Kopf gibt eine Meldung; fremde Werte gehen nur als Text in die Seite.
    Rot-Beweis: mit dem alten Lesen des Fragments (nur anfrage und vorlage) bleibt die Seite leer. Die Angaben sind erfunden. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -20,7 +21,8 @@ const { createHash } = require('node:crypto');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 
 const WURZEL = path.join(__dirname, '..');
-const A = require('../share/anfrage.js');
+const { fertigerOrdner } = require('../tools/lib/seiten-fertigen.js');
+const A = require(path.join(fertigerOrdner(), 'anfrage.js'));
 
 const PW = 'probe-passwort-abholseite-antrag';   // frei erfunden, nur hier
 const MODUL = { modulTyp: 'bereich', moduleVersion: 1, herkunft: 'probe', bereiche: { probe: { id: 'probe', label: 'Probe', sektionen: [] } } };
@@ -28,7 +30,7 @@ const MODUL = { modulTyp: 'bereich', moduleVersion: 1, herkunft: 'probe', bereic
 /* Der QR-Link genau so, wie das Studio ihn für die Antragsdatei baut. */
 async function studioAntragLink() {
   const g = ladeGenerator();
-  const html = fs.readFileSync(GEN_PATH, 'utf8');
+  const html = mitBibliothekenLesen(GEN_PATH);
   const a = html.indexOf('<script id="qrcode_VivodepotInline">');
   vm.runInContext(html.slice(html.indexOf('>', a) + 1, html.indexOf('</script>', a)), g.sandbox);
   vm.runInContext('ABHOLSEITE_LIVE = true', g.sandbox);
@@ -52,7 +54,7 @@ async function studioAntragLink() {
 
 /* ── die Seite in einer kleinen Nachbildung des Dokuments ── */
 function nachbau() {
-  const html = fs.readFileSync(path.join(WURZEL, 'share/anfrage.html'), 'utf8');
+  const html = fs.readFileSync(path.join(fertigerOrdner(), 'anfrage.html'), 'utf8');
   const elemente = {};
   const mk = (id) => ({
     id, hidden: false, textContent: '', children: [], attrs: {}, ereignisse: {}, files: null, value: '',
@@ -131,7 +133,7 @@ test('[Abholseite·Antrag] kaputter Kopf gibt eine Meldung; fremde Werte nur als
   }
   const el = await seite('https://share.vivodepot.de/anfrage.html#antrag=' + b({ antragId: '<img src=x>', einreichungsArt: '<b>x</b>', sha256: 'a'.repeat(64) }));
   assert.equal(el['pruefung-nummer'].textContent, '<img src=x>');
-  const js = fs.readFileSync(path.join(WURZEL, 'share/anfrage.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const js = fs.readFileSync(path.join(fertigerOrdner(), 'anfrage.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/\b(fetch|XMLHttpRequest|innerHTML|outerHTML|insertAdjacentHTML)\b/.test(js), 'kein Netz, keine HTML-Senke');
 });
 

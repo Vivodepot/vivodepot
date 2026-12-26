@@ -1,0 +1,37 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "sheet-withdrawal",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "blocks": [
+      {
+        "block": "header",
+        "title": "titel",
+        "right": [
+          "rechts"
+        ]
+      },
+      {
+        "block": "code",
+        "part": "qr"
+      },
+      {
+        "block": "entries",
+        "part": "zeilen"
+      },
+      {
+        "block": "paragraph",
+        "part": "hinweis",
+        "stage": "note"
+      },
+      {
+        "block": "footer",
+        "parts": [
+          "liability",
+          "madeWith"
+        ]
+      }
+    ]
+  }
+}

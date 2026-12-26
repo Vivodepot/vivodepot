@@ -1,0 +1,14 @@
+{
+  "modulTyp": "appAngaben",
+  "moduleVersion": 1,
+  "id": "app-beschreibung-de",
+  "_dok": "Sprachteil der App-Angaben: Beschreibung im Web-Manifest und Texte der Firefox-Erweiterung. {marke} steht für den Namen aus dem Markenteil. Eine weitere Sprache ist eine weitere Datei dieser Art.",
+  "sprache": "de",
+  "richtung": "ltr",
+  "beschreibung": "Ihr digitales Depot — offline, verschlüsselt, in Ihrer Hand.",
+  "erweiterung": {
+    "name": "{marke} — Datei überschreiben statt vervielfachen",
+    "kurzname": "{marke}-Speicherhilfe",
+    "beschreibung": "Behebt das Firefox-eigene Vervielfachen (\"Mein-{marke} (1)\", \"(2)\", …) beim wiederholten Speichern derselben .vivodepot-Datei. Keine Datenübertragung — reiner Dateinamen-Filter im Downloadmanager. Ohne Erweiterung funktioniert {marke} unverändert wie bisher."
+  }
+}

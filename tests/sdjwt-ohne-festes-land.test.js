@@ -38,10 +38,10 @@ for (const p of PRODUKTE) {
 }
 
 test('[SD-JWT·Land·Rot-Beweis] ein Kern mit dem alten Literal liefert „DE“ und fällt', async () => {
-  const zeile = '  const adr = {};';
+  const zeile = '  return Object.fromEntries(parts.filter((p) => a[p]).map((p) => [targets[p], a[p]]));';   // _formatAddress
   assert.equal(KERN.split(zeile).length, 2, 'Vorbedingung: die Zeile steht genau einmal im Kern');
   const pfad = path.join(os.tmpdir(), 'sdjwt-land-rot-' + process.pid + '.html');
-  fs.writeFileSync(pfad, KERN.replace(zeile, "  const adr = { country_code: 'DE' };"));
+  fs.writeFileSync(pfad, KERN.replace(zeile, () => zeile.replace('return ', "return Object.assign({ country_code: 'DE' }, ").replace(/;$/, ');')));
   try {
     const vc = await payload(ladeKern({ htmlPfad: pfad, backen: true }).V);
     assert.equal(vc.claims.address.country_code, 'DE');

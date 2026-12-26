@@ -143,10 +143,13 @@ test('[SHL·Kopf] der SHL-JWE trägt genau alg, enc und cty application/fhir+jso
   const { V } = ladeKern();
   const schl = webcrypto.getRandomValues(new Uint8Array(32));
   for (const inhalt of ['{"resourceType":"Bundle"}', new TextEncoder().encode('{"resourceType":"Bundle"}')]) {
-    assert.ok(shlKopfGilt(kopfVon(await V._jweCompactDir(inhalt, schl))));
+    assert.ok(shlKopfGilt(kopfVon(await V._jweCompactDir(inhalt, schl, 'application/fhir+json'))));
   }
   const quelle = fs.readFileSync(HTML_PATH, 'utf8');
-  assert.equal(quelle.split("{ cty: 'application/fhir+json' }").length, 2, 'der Kern setzt cty an genau einer Stelle');
+  assert.equal(quelle.split('{ cty: kopfArt }').length, 2, 'der Kern setzt cty an genau einer Stelle, mit dem Typ des Aufrufers');
+  const link = fs.readFileSync(path.join(__dirname, '..', 'crypto', 'health-link.js'), 'utf8');
+  assert.equal(link.split("const ENCRYPTED_CONTENT = 'application/fhir+json';").length, 2, 'der Typ steht fest in der Datei des Standards');
+  assert.deepEqual([...link.matchAll(/await encryptDirect\(([^)]*)\)/g)].map((m) => m[1].split(', ').pop()), ['ENCRYPTED_CONTENT', 'ENCRYPTED_CONTENT'], 'und nur er geht an die Hülle');
   assert.ok(!/cty:\s*'application\/(smart-health-card|smart-api-access)/.test(quelle), 'kein feinerer Inhaltstyp');
 });
 

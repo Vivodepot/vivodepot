@@ -15,7 +15,7 @@
    Bekannte Grenze: ein Feldname, der zur Laufzeit zusammengesetzt wird ('unge' + 'prueft'), wird nicht gefunden. Gegen
    eine Absicht hilft kein Textwächter; gegen das Versehen, das hier gemeint ist, reicht er.
 
-   Aufruf:  node tools/vertrauen-lesestellen-pruefen.js [--datei <pfad>]…   (ohne Argument: Kern und Lese-App)
+   Aufruf:  node tools/vertrauen-lesestellen-pruefen.js [--datei <pfad>]…   (ohne Argument: Kern, Lese-App und jede Quelldatei)
    Ausgabe: je Stelle `datei | funktion | feld | code`; Exit 0. Die Bewertung macht die Probe gegen die Positivliste. */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -100,10 +100,11 @@ function skripte(html) {
 }
 
 /* Jede Codezeile mit der Funktion, in der sie steht: [{ funktion, code }]. `funktion` ist die zuletzt begonnene benannte Funktion
-   oder die Top-Level-Deklaration (const/let/var), in der die Zeile steht. Kommentare sind entfernt. */
-function codezeilen(html) {
+   oder die Top-Level-Deklaration (const/let/var), in der die Zeile steht. Kommentare sind entfernt. `quelldatei`: der Text ist
+   selbst der Code (crypto/, formats/ …), kein HTML; er wird ganz gelesen. */
+function codezeilen(html, quelldatei) {
   const raus = [];
-  for (const block of skripte(html)) {
+  for (const block of (quelldatei ? [html] : skripte(html))) {
     let fn = '?';
     for (const zeile of ohneKommentare(block).split('\n')) {
       let m = zeile.match(/^\s*(?:async\s+)?function\s*\*?\s*([A-Za-z0-9_$]+)/);
@@ -117,9 +118,9 @@ function codezeilen(html) {
   return raus;
 }
 /* Alle Lesestellen: [{ funktion, feld, art, code }]. */
-function lesestellen(html) {
+function lesestellen(html, quelldatei) {
   const raus = [];
-  for (const { funktion, code } of codezeilen(html)) {
+  for (const { funktion, code } of codezeilen(html, quelldatei)) {
     for (const [art, re] of MUSTER) {
       const t = code.match(re);
       if (t) { raus.push({ funktion, feld: art === 'zeichenkette' ? t[2] : t[1], art, code }); break; }
@@ -135,8 +136,9 @@ if (require.main === module) {
   const pfade = [];
   for (let k = 0; k < args.length; k++) if (args[k] === '--datei' && args[k + 1]) pfade.push(args[++k]);
   if (!pfade.length) for (const d of Object.values(DATEIEN)) pfade.push(path.join(__dirname, '..', d));
+  if (!args.includes('--datei')) for (const f of require('./lib/source-files.js').allSourceFiles(path.join(__dirname, '..'))) pfade.push(path.join(__dirname, '..', f.path));
   for (const p of pfade) {
-    const s = lesestellen(fs.readFileSync(p, 'utf8'));
+    const s = lesestellen(fs.readFileSync(p, 'utf8'), p.endsWith('.js'));
     process.stdout.write('### ' + p + ' — ' + s.length + ' Stellen\n');
     for (const x of s) process.stdout.write([path.basename(p), x.funktion, x.feld, x.code].join(' | ') + '\n');
   }

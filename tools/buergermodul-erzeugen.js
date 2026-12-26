@@ -62,7 +62,7 @@ const REGISTER_QUELLEN = Object.freeze([
   Object.freeze({ typ: 'situation', quelle: 'SITUATIONEN', pruefer: 'situationsModulPruefen', schluessel: 'situationen', reserviert: 'SITUATION_IDS_EINGEBAUT' }),
   Object.freeze({ typ: 'wizard', quelle: 'WIZARDS', pruefer: 'wizardsModulPruefen', schluessel: 'wizards', reserviert: 'WIZARD_IDS_EINGEBAUT' }),
   Object.freeze({ typ: 'ereignisAchse', quelle: 'EREIGNIS_ACHSE_FELDER', pruefer: 'ereignisAchseModulPruefen', schluessel: 'eintraege', reserviert: null }),
-  Object.freeze({ typ: 'institutionsArt', quelle: 'INSTITUTION_ART', pruefer: 'institutionsArtModulPruefen', schluessel: 'arten', reserviert: 'INSTITUTION_ART_EINGEBAUT' }),
+  Object.freeze({ typ: 'institutionsArt', quelle: 'INSTITUTION_ART_LABEL', pruefer: 'institutionsArtModulPruefen', schluessel: 'arten', reserviert: 'INSTITUTION_ART_EINGEBAUT' }),
 ]);
 
 /* Übersetzt den nativen Bestand in die Form, die der jeweilige Prüfer erwartet. Die

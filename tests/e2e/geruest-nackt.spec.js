@@ -8,7 +8,7 @@
        Eingaben ist sichtbar, und die Notfall-Ansicht ist ohne Umweg erreichbar.
    Alle übrigen Browser-Proben laufen gegen das gebackene Erzeugnis (tests/e2e/global-setup.js); diese eine gegen das Gerüst. */
 const { test, expect } = require('@playwright/test');
-const { KERN_URL_NACKT, oeffneApp } = require('./helpers.js');
+const { KERN_URL_NACKT, kernUrlNacktMitKatalog, oeffneApp } = require('./helpers.js');
 
 function kontrast(a, b) {
   const L = (rgb) => {
@@ -30,14 +30,27 @@ test('[Gerüst·nackt] lädt ohne Seitenfehler und zeigt kein Profil', async ({ 
     salbei: getComputedStyle(document.documentElement).getPropertyValue('--salbei-dunkel'),
     ink: getComputedStyle(document.documentElement).getPropertyValue('--ink'),
   }));
-  expect(zustand).toEqual({ gueltig: false, grund: 'kein-modul', blaetter: 0, salbei: '', ink: '' });
+  // Die Schutzregeln setzt erst der Bau ein; ohne sie nimmt der Kern kein Modul an und nennt das als Grund.
+  expect(zustand).toEqual({ gueltig: false, grund: 'keine-regeln', blaetter: 0, salbei: '', ink: '' });
   expect(fehler).toEqual([]);
 });
 
+test('[Gerüst·nackt] ohne Bereichs-Katalog entsteht kein Depot, auch keine Vorschau', async ({ page }) => {
+  await oeffneApp(page, { url: KERN_URL_NACKT });
+  await page.click('#w-anfangen');
+  await page.waitForTimeout(1500);   // so lange, dass eine Vorschau offen wäre; mit Katalog öffnet derselbe Klick sie (Probe darunter)
+  await expect(page.locator('#app.an')).toHaveCount(0);
+  await expect(page.locator('#w-anfangen')).toBeVisible();          // der Willkommens-Schirm steht noch
+  await expect(page.locator('#tb-pw-hinweis')).toBeHidden();        // nichts Ungesichertes, also kein Hinweis darauf
+  await page.click('#w-anlegen');                                   // auch der Weg zum eigenen Depot öffnet die Anwendung nicht
+  await expect(page.locator('#app.an')).toHaveCount(0);
+});
+
+// Ab hier mit dem Bereichs-Katalog, den jeder Bau einsetzt: ohne ihn legt das Gerüst kein Depot an (Probe darüber).
 test('[Gerüst·nackt] Schutzregeln: Mindestkontrast, Hinweis auf Ungesichertes sichtbar, Notfall erreichbar', async ({ page }) => {
   const fehler = [];
   page.on('pageerror', (e) => fehler.push(String(e && e.message)));
-  await oeffneApp(page, { url: KERN_URL_NACKT });
+  await oeffneApp(page, { url: kernUrlNacktMitKatalog() });
   const farben = await page.evaluate(() => {
     const rgb = (s) => (s.match(/\d+(\.\d+)?/g) || []).slice(0, 4).map(Number);
     let el = document.body, grund = null;
@@ -68,7 +81,7 @@ test('[Gerüst·nackt] Schutzregeln: Mindestkontrast, Hinweis auf Ungesichertes 
     await page.waitForTimeout(150);
   }
   await expect(page.locator('#modal-rueck.an')).toHaveCount(0);
-  const notfall = page.locator('[data-notfall]').first();
+  const notfall = page.locator('[data-quick]').first();
   await expect(notfall).toBeVisible();
   await notfall.click();
   expect(fehler).toEqual([]);

@@ -51,11 +51,11 @@ test('[A479·Vorbedingung] Kern und Lese-App lesen datumsformat/dezimaltrenner/t
     const f = [...vorher.matchAll(/\nfunction (\w+)\(/g)].pop();
     return f ? f[1] : '?';
   }))];
-  // Seit 27.11.2026 (Patientenkurzakte als PDF, U2-ADR-412) auch `_ipsDatum`: die Regel kommt aus dem IPS-Begleittext der
-  // Exportsprache, nicht aus textsatzRegeln(), und gilt nur im PDF der Patientenkurzakte, das die Lese-App nicht erzeugt.
-  // Seit 30.11.2026 (Formatstelle, U2-ADR-484): `datumKurzAnzeige` liest die Regel nicht mehr selbst, sondern über `_datumNachRegel`,
-  // die eine Stelle hinter `datumAnzeigen`.
-  assert.deepEqual([...leser].sort(), ['_datumNachRegel', '_ipsDatum'], 'der Kern liest `.datumsformat` außerhalb von _ipsDatum und der Formatstelle _datumNachRegel');
+  // Das Datum im PDF der Patientenkurzakte (27.11.2026, U2-ADR-412) nimmt die Regel aus dem Begleittext der Exportsprache; sie liest seit dem
+  // 23.12.2026 die Quelldatei formats/fhir-ips.js, nicht mehr der Kern. Die Lese-App erzeugt dieses PDF nicht.
+  // Seit 30.11.2026 (Formatstelle, U2-ADR-484): `datumKurzAnzeige` liest die Regel nicht mehr selbst, sondern über `_datumsregel`,
+  // die eine Stelle hinter `datumAnzeigen` und `uhrzeitAnzeigen` (24.12.2026).
+  assert.deepEqual([...leser].sort(), ['_datumsregel'], 'der Kern liest `.datumsformat` außerhalb der Formatstelle _datumsregel');
   // U2-ADR-480: der Kern liest die Währung an GENAU einer Stelle, `textsatzWaehrung()` — die Lese-App kennt keine
   // Zusammenstellung und liest keine Währung. Jeder andere Leser ist rot (dasselbe Werkzeug wie tests/waehrung-fest.test.js).
   assert.deepEqual(require('../tools/waehrung-fest-erheben.js').leserFinden(KERN_QUELLE), [],
@@ -67,9 +67,11 @@ test('[A479·Vorbedingung] Kern und Lese-App lesen datumsformat/dezimaltrenner/t
 test('[A479·Verdrahtung] beide Anwenden-Funktionen laufen GENAU EINMAL, direkt nach der Registry-Anmeldung', () => {
   assert.equal((LESEN_QUELLE.match(/\n\s*try \{ textsatzSchreibrichtungAnwenden\(\); \}/g) || []).length, 1);
   assert.equal((LESEN_QUELLE.match(/\n\s*try \{ textsatzSprachkennungAnwenden\(\); \}/g) || []).length, 1);
-  const anmelden = LESEN_QUELLE.indexOf('_textsatzModuleAusDepotAnmelden(obj)');
-  const dir = LESEN_QUELLE.indexOf('textsatzSchreibrichtungAnwenden();');
-  const lang = LESEN_QUELLE.indexOf('textsatzSprachkennungAnwenden();');
+  // The way of the opened file. The switch before opening sets language and direction too (spracheAttributSetzen), there no file is registered yet.
+  const weg = /\nfunction _registerDepotModules\(obj\) \{[\s\S]*?\n\}/.exec(LESEN_QUELLE)[0];
+  const anmelden = weg.indexOf('_textsatzModuleAusDepotAnmelden(obj)');
+  const dir = weg.indexOf('textsatzSchreibrichtungAnwenden();');
+  const lang = weg.indexOf('textsatzSprachkennungAnwenden();');
   assert.ok(anmelden > 0 && dir > anmelden && lang > dir, 'Reihenfolge: erst die Registry, dann die zwei Wirkungen');
 });
 

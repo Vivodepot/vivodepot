@@ -77,8 +77,8 @@ test('[EN-Beziehung·Klasse] keine feste deutsche Anzeige (.<name>De) geht im Ke
   assert.deepEqual(oberflaeche, [], 'feste deutsche Anzeige in der Oberfläche');
 });
 
-/* 22.12.2026: „+ New person create“. Der Kern setzt Option und Zusatz zusammen (refNeuePersonOption + refOptionAnlegenSuffix), das passt nur
-   zur deutschen Wortstellung. Sprachen mit dem Verb vorn tragen es in der Option, ihr Zusatz nennt den Ort („to the list“). Der Knopf „+ …“ im Stellen-Register liest die Option allein und zeigt so denselben Wortlaut. */
+/* 22.12.2026: „+ New person create“. Der Kern setzte Option und Zusatz zusammen, das passt nur zur deutschen Wortstellung.
+   Seit 24.12.2026 steht der ganze Satz im Sprachmodul (refNeuePersonAnlegenOption, refNeueInstitutionAnlegenOption); der Knopf „+ …“ im Stellen-Register liest weiter die kurze Fassung. */
 function neuOption(V, entitaet) {
   const m = /value="__neu__">([^<]*)<\/option>/.exec(V.feldInputHTML({ id: 'x', typ: 'ref', entitaet }, null));
   return m && m[1].trim();

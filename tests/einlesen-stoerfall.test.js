@@ -249,7 +249,7 @@ for (const [weg, kopf, lesen, depotDatei] of [
   ['Module einlassen', 'function verdrahteEinstellungen(', 'leser.readAsText(f)', false],
   ['Sub-Depot einhängen', 'function flowSubDepotEinhaengen(', 'reader.readAsText(f)', true],
   ['Vereinbarungs-Antwort', 'function _vereinbarungAntwortDialog(', 'await datei.files[0].text()', false],
-  ['KDL-Tabelle', 'function _kdlSelbstLadenDialog(', 'await f.arrayBuffer()', false],
+  ['KDL-Tabelle', 'function flowLoadTerms(', 'await f.arrayBuffer()', false],
   ['Wiederherstellungs-Code', 'async function codeOverlayOeffnen(', 'await datei.text()', true],
 ]) {
   test(`[Einlesen·Weg·${weg}] die Größe wird vor dem Lesen gemessen, an der Grenze ${depotDatei ? 'der Sicherung' : 'des Eingangs'}`, () => {

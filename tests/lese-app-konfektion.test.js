@@ -18,6 +18,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { konfektionieren, leseAppKonfektionieren, gerüstByteGleich, PRODUKT_DATEISATZ, LESE_DATEISATZ } = require('../tools/produkt-konfektionieren.js');
 const { ladeLesen } = require('./load-lesen.js');
+const { vorlageAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
 
 const REPO = path.join(__dirname, '..');
 const LESE = fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
@@ -35,7 +36,12 @@ function brandingModul(name) {
   fs.writeFileSync(pfad, JSON.stringify({ modulTyp: 'branding', moduleVersion: 1, name, domain: 'praxis.example', herkunft: 'partner' }));
   return pfad;
 }
-function bauen(slug, dateien, leseQuelle) {
+// Die Inhaltstabellen bringt jedes Produktrezept mit; ohne sie wird keine Lese-App gebaut. Hier die aus dem Rezept der allgemeinen Lese-App.
+const REZEPT_ORDNER = path.join(REPO, 'tools');
+const INHALTE = JSON.parse(fs.readFileSync(path.join(REZEPT_ORDNER, 'lib', 'lese-rezept-oeffentlich.json'), 'utf8')).module
+  .filter((m) => /^inhalt-module\/|^feld-umzuege/.test(m)).map((m) => vorlageAufloesen(REPO, path.join(REZEPT_ORDNER, m)));
+function bauen(slug, eigene, leseQuelle) {
+  const dateien = INHALTE.concat(eigene);
   return leseAppKonfektionieren({ ziel: TEMP, slug, unsignierteModulDateien: dateien, leseQuelle }).ordner;
 }
 const leseName = (ordner) => ladeLesen({ html: fs.readFileSync(path.join(ordner, 'vivodepot-lesen.html'), 'utf8') }).V._markeName();
@@ -75,13 +81,13 @@ test('[Lese-App·Konfektion·Gerüst] außerhalb der Plätze ist die Lese-App zw
 test('[Lese-App·Konfektion·Ohne Rezept] die Lese-App des Repos startet und zeigt den nativen Namen', () => {
   const { V } = ladeLesen({ html: LESE });
   assert.equal(V._markeName(), 'Vivodepot');
-  assert.equal(V._markeDomain(), 'vivodepot.de');
+  assert.equal(V._markeDomain(), '', 'die Quelldatei nennt keine Domain; gefertigt folgt sie aus dem Impressum der Urheberin (tests/lese-app-marke.test.js)');
   const ohne = bauen('lk-ohne', []);
   assert.equal(leseName(ohne), 'Vivodepot', 'ein Produkt ohne Branding-Modul: nativer Name');
 });
 
 test('[Lese-App·Konfektion·Rot-Beweis] eine Kopie mit eingebackenem Namen außerhalb des Platzes bewegt sich nicht mit dem Modul', () => {
-  const zeile = "  return _abWerkMarkeLesen('name') || 'Vivodepot';";
+  const zeile = "  return _abWerkMarkeLesen('name') || HERKUNFTSORT_ANGABEN.urheberin.marke;";
   assert.equal(LESE.split(zeile).length, 2, 'Vorbedingung: die Zeile steht genau einmal in der Lese-App');
   const kopie = LESE.replace(zeile, "  return 'Praxis Aurelia';");
   const fehler = nameFolgtDemRezept(kopie);
@@ -116,8 +122,9 @@ test('[Lese-App·Konfektion·Pfad·Rot-Beweis] ein wörtlicher Vergleich mit dem
 test('[Lese-App·Konfektion·Getrennt] das Produkt bleibt eine Datei, die Lese-App ist ein eigenes Erzeugnis', () => {
   assert.deepEqual(PRODUKT_DATEISATZ, ['vivodepot.html']);
   assert.equal(PRODUKT_DATEISATZ.includes('vivodepot-lesen.html'), false);
+  const VP = require('../tools/lib/vier-produkte.js');
   const r = konfektionieren({ ziel: path.join(TEMP, 'produkt'), slug: 'lk-produkt', modulauswahl: [], vorDepotKonfigurationInhaltFn: fn,
-    unsignierteModulDateien: [brandingModul('Praxis Aurelia')] });
+    unsignierteModulDateien: VP.modulDateienFuer(VP.PRODUKTE.find((p) => p.slug === 'privat-de')) });
   assert.deepEqual(fs.readdirSync(r.ordner), ['vivodepot.html']);
   assert.deepEqual(r.dateien, ['vivodepot.html']);
 });

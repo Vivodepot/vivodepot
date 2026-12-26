@@ -238,3 +238,21 @@ quelle:    invariante
 ```
 
 *Bindung nachgetragen 28.09.2026 (Code-System-URIs, Schema 90).*
+
+## Nachtrag — die Zertifikate der Herausgeber stehen im Modul, Anker und Prüfung im Kern (23.12.2026)
+
+Die eingebetteten Zertifikate (Schritt 1 und der Nachtrag vom 07.11.2026) stehen nicht mehr als Literal im Kern, sondern im Inhalts-Modul
+`official-template-certificates`, neben den Vorlagen, zu denen sie gehören. Es sind dieselben Werte; nichts wurde neu unterschrieben.
+
+1. **Der Kern vertraut dem Modul nicht.** `TRUST_AUTHORITY_PUBLIC_JWK`, `WIDERRUFS_LISTE` und die Prüfung (`verifiziereTemplateKette`) bleiben im Kern und
+   kommen nie aus einem Modul. Ein Zertifikat, das der Anker nicht unterschrieben hat, gilt nicht, auch wenn es eingebaut ist.
+2. **Nur vom Bau.** Der Kern liest die Module des Baus, nie ein geladenes Modul und nie ein Depot.
+3. **Kein stiller Ausfall.** Der Bau lehnt ein Rezept ab, dem das Modul fehlt, dessen Zertifikat keine Signaturform hat oder das eine Vorlage ohne
+   Zertifikat bringt.
+4. **Zeremonie.** Das Einsetzen schreibt das Modul und die Widerrufsliste, bei einem Fehler stehen beide wieder wie vorher. Die Prüfung vor dem Push
+   vergleicht Anker, Zertifikate und die vier `templateJws` weiter von Commit zu Commit, auch über diesen Umzug hinweg.
+
+Ein anderer Rechtsraum bringt seine Vorlagen und sein Modul mit eigenen Zertifikaten mit; der Kern bleibt unverändert.
+
+Weg zum Nachsehen (ersetzt den vom 07.11.2026): `tools/inhalt-module/official-template-certificates-inhalt-modul.json`; nach der Zeremonie trägt `eintraege`
+genau den Schlüssel `vivodepot`. Probe: `tests/official-template-certificates.test.js`.

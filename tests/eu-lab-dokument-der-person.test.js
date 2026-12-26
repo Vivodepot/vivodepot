@@ -67,7 +67,7 @@ async function mitLabor() {
 test('[EU-Lab·Person] neues Dokument, Original byte-gleich im Anhang', async () => {
   const { V, id, bytes } = await mitLabor();
   assert.ok(id, 'Vorbedingung: autoritativ eingelesen');
-  const doc = V.euLabDokumentDerPerson(id, new Date('2026-10-22T10:00:00Z'));
+  const doc = V.personDocument(id, new Date('2026-10-22T10:00:00Z'));
   assert.deepEqual(befund(doc, bytes), []);
   const comp = ressourcen(doc, 'Composition')[0];
   assert.equal(comp.date, '2026-10-22T10:00:00.000Z');
@@ -78,7 +78,7 @@ test('[EU-Lab·Person] neues Dokument, Original byte-gleich im Anhang', async ()
 
 test('[EU-Lab·Person] Quelle ist nur das Original: kein Depot-Feld geht in das Dokument', async () => {
   const { V, id } = await mitLabor();
-  const text = JSON.stringify(V.euLabDokumentDerPerson(id));
+  const text = JSON.stringify(V.personDocument(id));
   assert.equal(/Wilhelmine|Depotfeldmann/.test(text), false, 'Name aus dem Depot im Dokument');
 });
 
@@ -91,7 +91,7 @@ test('[EU-Lab·Person] im Sub-Kontext ist die Autorin eine RelatedPerson für de
   V.subKontextBetreten(e.depotUUID);
   const bytes = fs.readFileSync(LABOR);
   const id = V.importAutoritativDokument(bytes.toString('utf8'), new Uint8Array(bytes));
-  const doc = V.euLabDokumentDerPerson(id);
+  const doc = V.personDocument(id);
   assert.deepEqual(befund(doc, bytes), []);
   const comp = ressourcen(doc, 'Composition')[0];
   const rp = doc.entry.find((x) => x.fullUrl === comp.author[0].reference).resource;
@@ -106,15 +106,29 @@ test('[EU-Lab·Person] nur für einen EU-Laborbefund: ein Entlassbrief ergibt ke
   const bytes = fs.readFileSync(path.join(__dirname, 'fixtures', 'eigenprobe-eu-hdr.json'));
   const id = V.importAutoritativDokument(bytes.toString('utf8'), new Uint8Array(bytes));
   assert.ok(id, 'Vorbedingung: Entlassbrief eingelesen');
-  assert.throws(() => V.euLabDokumentDerPerson(id), /eu-lab-kein-original/);
+  assert.equal(V.personDocumentType(V.mappeEintrag(id)), null, 'kein Knopf');
+  assert.throws(() => V.personDocument(id), /person-document-no-original/);
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  assert.match(kern, /if \(e\.autoritativ && e\.inhalt && _igSelbesPaket\(e\.gepruefteIG, FHIR_LAB_DOC_IG\)\) \{\n\s+koerperHTML \+= '<button type="button" class="btn btn-sek" data-mappe-eu-lab-person=/);
-  assert.match(kern, /data-mappe-eu-lab-person\]'\); if \(bEl\) bEl\.onclick = \(\) => mappeAktivBestaetigen\(_aktivFunde, \(\) => flowMappeEuLabDerPersonHerunterladen\(id\)\)/);
+  assert.match(kern, /const personType = e\.inhalt \? personDocumentType\(e\) : null;\n\s+if \(personType\) \{\n\s+koerperHTML \+= '<button type="button" class="btn btn-sek" data-mappe-person-document=/);
+  assert.match(kern, /data-mappe-person-document\]'\); if \(bEl\) bEl\.onclick = \(\) => mappeAktivBestaetigen\(_aktivFunde, \(\) => flowPersonDocumentDownload\(id\)\)/);
+});
+
+test('[EU-Lab·Person·Module·Rot-Beweis] without the format that writes the note there is no document and no button', async () => {
+  const { kernelWithSettings } = require('./kernel-with-settings.js');
+  const offered = async (change) => {
+    const V = kernelWithSettings(change);
+    await V.depotAnlegen('EuLab-Modul-2026!');
+    V.akteurSelbstErklaeren('Maria');
+    const bytes = fs.readFileSync(LABOR);
+    return !!V.personDocumentType(V.mappeEintrag(V.importAutoritativDokument(bytes.toString('utf8'), new Uint8Array(bytes))));
+  };
+  assert.equal(await offered(() => {}), true, 'precondition: with the row it is offered');
+  assert.equal(await offered((rows) => { delete rows['eu-lab'].base; }), false);
 });
 
 test('[EU-Lab·Person·Rot-Beweis] ein Byte im Anhang, ein Messwert, ein Verwahrer und die Klinik als Autorin fallen', async () => {
   const { V, id, bytes } = await mitLabor();
-  const gut = V.euLabDokumentDerPerson(id);
+  const gut = V.personDocument(id);
   const kopie = () => JSON.parse(JSON.stringify(gut));
   const a = kopie(); const bin = ressourcen(a, 'Binary')[0];
   const roh = Buffer.from(bin.data, 'base64'); roh[10] ^= 1; bin.data = roh.toString('base64');

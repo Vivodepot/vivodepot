@@ -59,7 +59,7 @@ test('[A378 · Zug 1 · Rot-Beweis] eine FREI ERFUNDENE Liste wird benannt abgew
   const fremd = { felder: erg.felder,
     codeListen: [Object.assign({}, KAMMER_CODELISTE, { uri: FREMDES_SYSTEM_URI })] };
   const grund = V.validateTemplate(fremd);
-  assert.match(String(grund), /codeListe-Herkunft unbekannt/,
+  assert.match(String(grund), /^codeliste-herkunft: /,
     'eine Kammer kann eigene WERTE zu einem geführten System liefern — kein eigenes System');
   assert.match(String(grund), /kammer-example\.invalid/, 'und das System wird BENANNT, nicht nur gezählt');
 });

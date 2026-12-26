@@ -41,7 +41,7 @@ const ZWEIT_PW    = 'Zweit-Bogen-2026!';
 /* Die Rollen, in denen derselbe Bogen laufen muss. Die Namen sind Fixture —
    geprüft wird, dass die BEZIEHUNG in allen dieselbe ist. Wer eine siebte
    Rolle hat, hängt eine Zeile an; die Zusicherungen bleiben unberührt.
-   `grundlage` muss ein Schlüssel aus RECHTSGRUNDLAGEN_VERTRETUNG sein — ein
+   `grundlage` muss ein Schlüssel aus REPRESENTATION_GROUNDS sein — ein
    unbekannter Wert fällt still auf null (Whitelist im Kern), und die Zeile
    prüfte dann heimlich einen anderen Fall als ihr Name behauptet. */
 const ROLLEN = [
@@ -177,9 +177,12 @@ test('[Bogen·Rolle] es gibt keine Depot-SORTE: das Einhängen prüft Umschlag u
      ein Umschlag ohne kryptoVersion wirft darum zuerst wegen der Version, nicht wegen der
      Feldzahl. `kryptoVersion` gehört dazu, damit diese Zeile weiterhin den Sechs-Felder-Pfad
      prüft, nicht nur den vorgelagerten Versions-Gate. */
-  assert.throws(() => V.pruefeBlackboxUmschlag({ kryptoVersion: 3, ct: 'x' }), /sechs Felder/,
-    'die Prüfung nennt die sechs Umschlagfelder — und nur die');
-  assert.throws(() => V.pruefeBlackboxUmschlag(null), /kein gültiger Umschlag/,
+  assert.throws(() => V.pruefeBlackboxUmschlag({ kryptoVersion: 3, ct: 'x' }), /^Error: umschlag-form:felder-v3$/,
+    'die Prüfung verlangt die sechs Umschlagfelder');
+  const six = { kryptoVersion: 3, ct: 'x', depotSalt: 'x', depotUUID: 'x', iv: 'x', pbkdf2: { salt: 'x' } };
+  assert.throws(() => V.pruefeBlackboxUmschlag(six), (e) => /^umschlag-form:/.test(e.message) && e.message !== 'umschlag-form:felder-v3', 'genau diese sechs gelten als vollständig');
+  assert.throws(() => V.pruefeBlackboxUmschlag({ ...six, sorte: 'kind' }), /^Error: umschlag-form:felder-v3$/, '… und nur die: ein Feld für eine Sorte wird abgewiesen');
+  assert.throws(() => V.pruefeBlackboxUmschlag(null), (e) => e.code === 'kein-umschlag',
     'und weist Unsinn ab, statt ihn zu deuten');
 });
 

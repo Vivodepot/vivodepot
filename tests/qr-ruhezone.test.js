@@ -46,7 +46,7 @@ test('[QR·Ruhezone] das Bild aus qrBildTag hat vier Module Rand und die Beschre
   const { V } = ladeKern();
   const q = kernBibliotheken().qrcode(0, 'M'); q.addData('BEGIN:VCARD'); q.make();
   const n = q.getModuleCount();
-  const tag = V.qrBildTag(q, 5, 'Notfallkontakte als QR-Code');
+  const tag = V.qrBildTag(q, 'qrCellCard', 'Notfallkontakte als QR-Code');
   assert.match(tag, new RegExp('width="' + ((n + 2 * V.QR_RUHEZONE_MODULE) * 5) + '"'), 'Breite = (Module + 2 × Ruhezone) × Zelle');
   assert.match(tag, /alt="Notfallkontakte als QR-Code"/);
   // Rot-Beweis: der frühere Aufruf gab nur 8 Pixel Rand.
@@ -57,8 +57,13 @@ test('[QR·Beschreibung] jedes QR-Bild des Kerns auf dem Bildschirm geht über q
   const k = lesen('vivodepot.html');
   const tags = k.match(/\.createImgTag\(/g) || [];
   assert.equal(tags.length, 1, 'allein qrBildTag ruft createImgTag (die Bibliothek definiert es nur)');
-  const aufrufe = k.match(/qrBildTag\(\w+, \d+, STRINGS\.\w+/g) || [];
+  const aufrufe = [...k.matchAll(/(?<!function )qrBildTag\(\w+, '\w+', ([\w.]+)\)/g)].map((m) => m[1]);
   assert.equal(aufrufe.length, 4, 'Notfall, Vereinbarung, Empfänger-QR, QR-Teile');
+  assert.equal(aufrufe.length, (k.match(/(?<!function )qrBildTag\(\w/g) || []).length, 'kein Aufruf in anderer Form');
+  // Die Teile tragen ihre Nummer, ein Satz des Textsatzes mit den zwei Zahlen.
+  assert.deepEqual(aufrufe.filter((a) => !/^STRINGS\.\w+$/.test(a)), ['nummer']);
+  assert.match(k.slice(k.indexOf('function qrTeileBilderHTML('), k.indexOf("qrBildTag(qr, 'qrCell', nummer)")), /const nummer = satzMit\(STRINGS\.exportBereichQrTeilVon, /);
+  assert.deepEqual(k.match(/qrBildTag\(\w+, \d+/g), null, 'keine feste Zellgröße im Kern');
 });
 
 test('[QR·Ruhezone] im PDF gezeichnete Module lassen vier Module Rand in der Fläche', () => {

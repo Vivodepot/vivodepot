@@ -54,17 +54,17 @@ const SIGNATUREN = new Set(['ecdsa-with-SHA256', 'ecdsa-with-SHA384', 'ecdsa-wit
 // Die Erweiterungen, die der Leser versteht (Namen, wie openssl sie druckt).
 const BEKANNT = new Set(['X509v3 Basic Constraints', 'X509v3 Key Usage', 'X509v3 Subject Alternative Name', 'X509v3 Extended Key Usage']);
 const RICHTLINIE = new Set(['X509v3 Policy Constraints', 'X509v3 Policy Mappings', 'X509v3 Inhibit Any Policy']);
-/* Die erlaubten EKU-Zwecke kommen aus dem Kern selbst (_X509_EKU_ERLAUBT, eine Zeile), nicht aus einer zweiten Liste hier;
+/* Die erlaubten EKU-Zwecke kommen aus derselben Tabelle wie im Leser (Format-Modul, format-angaben, `x509`), nicht aus einer zweiten Liste hier;
    übersetzt in den Text, den openssl druckt (eine OID ohne Namen druckt openssl als OID). */
 const OPENSSL_EKU_NAME = Object.freeze({
   '1.3.6.1.5.5.7.3.1': 'TLS Web Server Authentication', '1.3.6.1.5.5.7.3.2': 'TLS Web Client Authentication', '2.5.29.37.0': 'Any Extended Key Usage',
 });
-function ekuAusKern(kernPfad = path.join(REPO, 'vivodepot.html')) {
-  const m = /^const _X509_EKU_ERLAUBT = Object\.freeze\(\[([^\]]*)\]\);/m.exec(fs.readFileSync(kernPfad, 'utf8'));
-  if (!m) throw new Error('_X509_EKU_ERLAUBT nicht im Kern gefunden');
-  return [...m[1].matchAll(/'([0-9.]+)'/g)].map((x) => OPENSSL_EKU_NAME[x[1]] || x[1]);
+function ekuAusModul(pfad = path.join(REPO, 'tools', 'format-module', 'zuordnung-format-angaben-modul.json')) {
+  const liste = ((JSON.parse(fs.readFileSync(pfad, 'utf8')).zeilen || {}).x509 || {}).ekuErlaubt;
+  if (!Array.isArray(liste) || !liste.length) throw new Error('x509.ekuErlaubt nicht im Format-Modul gefunden');
+  return liste.map((oid) => OPENSSL_EKU_NAME[oid] || oid);
 }
-const EKU_AUS_KERN = new Set(ekuAusKern());
+const EKU_ERLAUBT = new Set(ekuAusModul());
 const GROESSE_GRENZE = 5 * 1024 * 1024;
 const STICHPROBE = 50;
 
@@ -203,7 +203,7 @@ function einteilen(t, info, ids) {
   if (blatt.lesbar) {
     if (!blatt.ku) regel.push('Blatt ohne keyUsage');
     else if (!blatt.ku.includes('Digital Signature') && !blatt.ku.includes('Non Repudiation')) regel.push('Blatt-keyUsage ohne digitalSignature/nonRepudiation');
-    if (blatt.eku && !blatt.eku.some((o) => EKU_AUS_KERN.has(o))) regel.push('Blatt-EKU ohne erlaubte OID');
+    if (blatt.eku && !blatt.eku.some((o) => EKU_ERLAUBT.has(o))) regel.push('Blatt-EKU ohne erlaubte OID');
   }
   /* Regeln für jedes ausstellende Zertifikat: CA:TRUE und keyCertSign, Inhaber nicht leer, eine EKU nur aus der erlaubten Menge.
      Durchgesetzt, wenn JEDER Anker sie verletzt (jede tragende Kette endet an einem Anker); an einem Zwischenzertifikat aus dem
@@ -211,7 +211,7 @@ function einteilen(t, info, ids) {
   const caRegeln = [
     ['CA ohne CA:TRUE oder keyCertSign', (z) => !z.ca || !z.ku || !z.ku.includes('Certificate Sign'), true],
     ['CA mit leerem Inhaber-Namen', (z) => z.inhaberLeer, true],
-    ['CA-EKU ohne erlaubte OID', (z) => !!z.eku && !z.eku.some((o) => EKU_AUS_KERN.has(o)), false],
+    ['CA-EKU ohne erlaubte OID', (z) => !!z.eku && !z.eku.some((o) => EKU_ERLAUBT.has(o)), false],
     // Anker mit irgendeiner EKU: vorläufig abgewiesen (anker-eku), Lesung offen 15.10.
     ['Anker mit EKU', (z) => !!z.eku, 'nurAnker'],
   ];

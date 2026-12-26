@@ -13,11 +13,11 @@
    ════════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { messen, erkennerKlasse, regexSchreibbar } = require('../tools/formate-dreischnitt.js');
+const { messen, writerOf, erkennerKlasse, regexSchreibbar } = require('../tools/formate-dreischnitt.js');
 
 test('[Dreischnitt] der Erkenner-Klassierer trennt Regex, Funktionsaufruf und Rumpf', () => {
   assert.equal(erkennerKlasse((t) => /BEGIN:VCARD/i.test(t)).klasse, 'regex');
-  assert.equal(erkennerKlasse((t) => _istAutoritativesMedDokument(t)).klasse, 'funktion');   // eslint-disable-line no-undef
+  assert.equal(erkennerKlasse((t) => recognisedOriginal(t)).klasse, 'funktion');   // eslint-disable-line no-undef
   assert.equal(erkennerKlasse(function (t) { let n = 0; for (const c of t) n++; return n > 0; }).klasse, 'rumpf');
   assert.equal(erkennerKlasse(undefined).klasse, 'keiner');
 });
@@ -50,7 +50,19 @@ test('[Dreischnitt] die Messung am echten Kern liefert für jeden Kanal alle dre
     assert.ok(['tabelle', 'code'].includes(i.zuordnung), i.id);
     assert.ok(Array.isArray(i.geteilt), i.id);
   }
-  // Der Export wird eine Ebene tiefer gemessen; ein Erzeuger mit einer Zeile wäre
+  // Der Export wird eine Ebene tiefer gemessen; „(inline)“ oder ein Erzeuger mit einer Zeile wäre
   // der Beweis, dass die Delegation nicht aufgelöst wurde.
-  assert.ok(exporte.every((e) => e.zeilen > 1), 'kein Erzeuger darf als Einzeiler durchgehen');
+  assert.deepEqual(exporte.filter((e) => e.erzeuger === '(inline)' || !(e.zeilen > 1)).map((e) => e.id), [], 'kein Erzeuger darf als Hülle durchgehen');
+});
+
+test('[Dreischnitt·Rot-Beweis] die Hülle selbst zählt nie als Erzeuger, auch nicht mit mehreren Zeilen', () => {
+  const huelle = (opt) => {
+    const o = opt || {};
+    return o;
+  };
+  assert.deepEqual(writerOf({}, huelle, undefined), { name: '(inline)', source: '' });
+  const beschrieben = writerOf({}, huelle, { wandler: 'x@1', mit: { huelle: { a: 'b', c: { aus: 'zuordnung', zuordnung: 'd' } } } });
+  assert.equal(beschrieben.name, 'x@1 (Format-Modul)');
+  assert.equal(beschrieben.table, true);
+  assert.equal(writerOf({}, huelle, { wandler: 'x@1', mit: { huelle: { a: 'b' } } }).table, false);
 });

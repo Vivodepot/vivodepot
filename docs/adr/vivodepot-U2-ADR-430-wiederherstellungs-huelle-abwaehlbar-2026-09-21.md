@@ -458,3 +458,9 @@ der vierte Block, alles Übrige entsteht mit dem Bau und steht vor dem Landen:
 - Der Code trägt mindestens 128 Bit Entropie — gemessen an dem, was erzeugt wird, nicht an der Absicht
 - Rundlauf: mit dem Code öffnen, was mit dem Passwort verschlüsselt wurde
 - Eine Datei mit Hülle behält sie beim Speichern
+
+## Nachtrag 23.12.2026 — das Code-Blatt kommt aus einem Inhalts-Modul
+
+Ziffer 3 und ihr Nachtrag vom 27.09.2026 gelten unverändert: eigenes Blatt, ohne Code gedruckt, ohne Feld für das Passwort. Zeilen, Texte und die
+Stellen des Angebots stehen im Inhalts-Modul `hand-sheets`, zusammen mit dem Passwort-Blatt (U2-ADR-095, Nachtrag 23.12.2026). Der Kern gibt dem
+Blatt nur dessen Kennung, nie den Code. Probe: `tests/hand-sheets.test.js`.

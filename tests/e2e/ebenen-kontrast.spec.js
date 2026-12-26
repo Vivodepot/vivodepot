@@ -54,7 +54,7 @@ test('[Ebenen-Kontrast] Bereich Finanzen: Schrift ≥ 4,5:1 und Feldrand ≥ 3:1
 
 test('[Ebenen-Kontrast] Notfall: Schrift ≥ 4,5:1 und Feldrand ≥ 3:1 in Hell, Nacht, Hochkontrast, in Ruhe und allen Zuständen', async ({ page }) => {
   test.setTimeout(240000);
-  await (async (page) => { await mitDepot(page); await klick(page, '[data-notfall]'); await page.waitForTimeout(300); })(page);
+  await (async (page) => { await mitDepot(page); await klick(page, '[data-quick]'); await page.waitForTimeout(300); })(page);
   expect(await ansichtPruefen(page)).toEqual([]);
 });
 

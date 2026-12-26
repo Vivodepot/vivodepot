@@ -1,0 +1,88 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "representation-rules",
+  "moduleVersion": 2,
+  "herkunft": "aus-kern-gezogen",
+  "name": "REPRESENTATION_RULES",
+  "eintraege": {
+    "prefill": [
+      {
+        "field": "basisOfRepresentation",
+        "grounds": {
+          "betreuung": "gesetzliche_betreuung",
+          "vorsorgevollmacht": "vorsorge",
+          "ehegattennotvertretung": "ehegattennotvertretung"
+        },
+        "open": {}
+      },
+      {
+        "field": "legalRepresentationParental",
+        "grounds": {
+          "gemeinsam": "elterliche_sorge",
+          "allein": "elterliche_sorge"
+        },
+        "open": {
+          "vormund": "mehrdeutig",
+          "andere": "ohne-grundlage"
+        }
+      }
+    ],
+    "expiry": {
+      "field": "basisOfRepresentation",
+      "sinceField": "validSince",
+      "grounds": {
+        "ehegattennotvertretung": {
+          "instrument": "spousal-emergency-representation",
+          "jurisdictions": [
+            "DE"
+          ],
+          "months": [
+            "fristenVorrang",
+            "monate"
+          ],
+          "running": {
+            "satz": "notvertretungLaeuftAb"
+          },
+          "expired": {
+            "satz": "notvertretungAbgelaufen"
+          },
+          "note": {
+            "satz": "notvertretungNurGesundheit"
+          }
+        }
+      }
+    },
+    "document": {
+      "persons": "authorizedPersons",
+      "until": "timeLimitedUntilIfAgreed"
+    },
+    "overview": [
+      {
+        "when": {
+          "type": "betreuter_erwachsener"
+        },
+        "field": "basisOfRepresentation",
+        "labels": "vertretung"
+      },
+      {
+        "when": {},
+        "field": "legalRepresentationParental",
+        "labels": "sorgerecht"
+      }
+    ],
+    "proof": {
+      "field": "vertretungsVollmacht",
+      "text": {
+        "satz": "vollmachtVomDatum"
+      }
+    },
+    "offer": [
+      {
+        "when": {
+          "type": "betreuter_erwachsener"
+        },
+        "satz": "kindSubDepotBetreuungHinweis"
+      }
+    ]
+  }
+}

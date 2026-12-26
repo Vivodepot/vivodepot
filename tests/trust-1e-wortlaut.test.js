@@ -32,24 +32,24 @@ test('1E additiv: Template OHNE wortlaut bleibt gültig (Rückwärts-Kompatibili
 
 test('1E: wortlaut ohne wortlautQuelle → Grund (Herkunft/Lizenz Pflicht)', () => {
   const { V } = ladeKern();
-  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 'amtlicher Text' }), /wortlautQuelle/);
+  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 'amtlicher Text' }), /^wortlaut-ohne-quelle$/);
 });
 
 test('1E: wortlaut kein String → Grund', () => {
   const { V } = ladeKern();
-  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 42, wortlautQuelle: QUELLE }), /kein Text/);
+  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 42, wortlautQuelle: QUELLE }), /^wortlaut$/);
 });
 
 test('1E: wortlaut über dem Cap (60 KB) → Grund', () => {
   const { V } = ladeKern();
-  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 'a'.repeat(60 * 1024 + 1), wortlautQuelle: QUELLE }), /zu lang/);
+  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 'a'.repeat(60 * 1024 + 1), wortlautQuelle: QUELLE }), /^wortlaut-zu-lang: /);
 });
 
 test('1E: wortlautQuelle ohne behoerde/titel/lizenz → jeweils Grund', () => {
   const { V } = ladeKern();
-  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 't', wortlautQuelle: { titel: 'T', lizenz: 'L' } }), /behoerde/);
-  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 't', wortlautQuelle: { behoerde: 'B', lizenz: 'L' } }), /titel/);
-  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 't', wortlautQuelle: { behoerde: 'B', titel: 'T' } }), /lizenz/);
+  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 't', wortlautQuelle: { titel: 'T', lizenz: 'L' } }), /^wortlautquelle-behoerde$/);
+  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 't', wortlautQuelle: { behoerde: 'B', lizenz: 'L' } }), /^wortlautquelle-titel$/);
+  assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 't', wortlautQuelle: { behoerde: 'B', titel: 'T' } }), /^wortlautquelle-lizenz$/);
 });
 
 test('1E ok: wortlautQuelleBroschuere (zweite Quelle) gültig → null', () => {
@@ -61,7 +61,7 @@ test('1E ok: wortlautQuelleBroschuere (zweite Quelle) gültig → null', () => {
 test('1E: wortlautQuelleBroschuere ohne url → Grund', () => {
   const { V } = ladeKern();
   assert.match(V.validateTemplate({ felder: [FELD], wortlaut: 't', wortlautQuelle: QUELLE,
-    wortlautQuelleBroschuere: { behoerde: 'BMJ', titel: 'T' } }), /wortlautQuelleBroschuere\.url/);
+    wortlautQuelleBroschuere: { behoerde: 'BMJ', titel: 'T' } }), /^broschuere-url$/);
 });
 
 // ── End-to-end: Signatur-Kette trägt den Wortlaut (Test-Key, KEY tabu) ────────

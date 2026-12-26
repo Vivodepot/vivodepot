@@ -42,7 +42,42 @@ test('[Marker-Bestand·Rot-Beweis] ein Backplatz mit Inhalt im Gerüst ist rot (
   assert.notEqual(t, KERN, 'Testvoraussetzung');
   assert.equal(M.leerImGeruest(KERN, 'LEBENSLAGEN_KATALOG'), true);
   assert.ok(M.bestand({ text: t }).nichtLeer.includes('LEBENSLAGEN_KATALOG'));
+  const hinweis = KERN.replace('const VORLAGEN_HINWEIS = Object.freeze({});', "const VORLAGEN_HINWEIS = Object.freeze({ gesamt: 'x' });");
+  assert.notEqual(hinweis, KERN, 'Testvoraussetzung');
+  assert.ok(M.bestand({ text: hinweis }).nichtLeer.includes('VORLAGEN-HINWEIS'));
+  const angabe = KERN.replace('const HERKUNFTSORT_ANGABEN = null;', "const HERKUNFTSORT_ANGABEN = { urheberin: { name: 'x' } };");
+  assert.notEqual(angabe, KERN, 'Testvoraussetzung');
+  assert.ok(M.bestand({ text: angabe }).nichtLeer.includes('HERKUNFTSORT-ANGABEN'));
   assert.equal(M.leerImGeruest(KERN, 'AB_WERK_VOR_DEPOT_KONFIGURATION'), true, 'HTML-Hülle mit = null gilt als leer');
+  // Die Listen ab Werk stehen im Gerüst als leere Tabelle über zwei Zeilen; ein Eintrag darin ist Inhalt.
+  for (const [name, leer, voll] of [['ANHANG-ROLLEN', 'const ANHANG_ROLLEN = Object.freeze({\n});', "const ANHANG_ROLLEN = Object.freeze({\n  x: 1,\n});"],
+    ['TEXTSATZ-ABSATZFORM-KERN', 'const _TEXTSATZ_HTML_ERLAUBT = new Set([\n]);', "const _TEXTSATZ_HTML_ERLAUBT = new Set([\n  'b',\n]);"]]) {
+    assert.equal(M.leerImGeruest(KERN, name), true, name);
+    const t2 = KERN.replace(leer, voll);
+    assert.notEqual(t2, KERN, 'Testvoraussetzung');
+    assert.ok(M.bestand({ text: t2 }).nichtLeer.includes(name), name);
+  }
+});
+
+/* Die leeren Plätze der ausgezogenen Tabellen: ihr Deckel in der Grundlinie des Gerüst-Wächters ist genau der leere Zustand. */
+const LEERE_PLAETZE = { AB_WERK_INHALT_QUELLEN: 'Object.freeze([])', AB_WERK_CARD: 'Object.freeze([])', AB_WERK_FORMAT_EINTRAEGE: 'Object.freeze([])',
+  AB_WERK_FORMAT_ZUORDNUNGEN: 'Object.freeze([])', AB_WERK_BEDINGUNGSKATALOG: 'null' };
+test('[Marker-Bestand·Rot-Beweis] die Plätze der ausgezogenen Tabellen sind leer, und jeder Inhalt darin macht den Gerüst-Wächter rot', () => {
+  const G = require('../tools/geruest-waechter-pruefen.js');
+  const grundlinie = G.grundlinieLesen(G.GRUNDLINIE_PFAD);
+  const funde = (text) => G.pruefen(G.messen(text, grundlinie), grundlinie).fehler;
+  const heute = funde(KERN);
+  let voll = KERN;
+  for (const [name, leer] of Object.entries(LEERE_PLAETZE)) {
+    const zeile = 'const ' + name + ' = ' + leer + ';';
+    assert.equal(KERN.split(zeile).length, 2, name + ': leer in der Quelle');
+    assert.equal(M.leerImGeruest(KERN, name), true, name);
+    assert.deepEqual(heute.filter((f) => f.startsWith(name + ':')), [], name + ': Deckel gleich dem leeren Zustand');
+    voll = voll.replace(zeile, 'const ' + name + ' = ' + (leer === 'null' ? '{ probe: 1 }' : 'Object.freeze([1])') + ';');
+    assert.equal(M.leerImGeruest(voll, name), false, name + ' mit Inhalt');
+  }
+  const rot = funde(voll);
+  for (const name of Object.keys(LEERE_PLAETZE)) assert.ok(rot.some((f) => f.startsWith(name + ':')), name);
 });
 
 /* PDF-ICC-B64 steht als dauerhafte Region nur, solange ihre Bytes das unveränderte Profil aus dem Manifest sind. */

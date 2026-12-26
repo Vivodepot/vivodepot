@@ -1,5 +1,6 @@
 {
-  "_beschreibung": "Die EINE Quelle der unersetzbaren Angaben am Herkunftsort (Spezifikation 34.7, md5 aa468bfa: eine Quelle auch über die Anwendungen hinweg). tools/herkunftsort-angaben-schreiben.js erzeugt daraus je Träger denselben Block HERKUNFTSORT_ANGABEN (Kern und Lese-App); tests/herkunftsort-angaben-gleich.test.js vergleicht. Nicht in einem Träger von Hand ändern. Name der Urheberin: zwei Sorten Angabe aus zwei Gründen — der Name, weil die Urheberschaft nicht entfernbar sein darf; die Lizenzkennung, weil eine falsche Lizenzkennung eine falsche Aussage über die Rechtslage wäre (25.8).",
+  "modulTyp": "authorship",
+  "_beschreibung": "Das Modul der Urheberin: die EINE Quelle der unersetzbaren Angaben am Herkunftsort (Spezifikation 34.7: eine Quelle auch über die Anwendungen hinweg). Kern und Lese-App tragen nur den leeren Platz HERKUNFTSORT-ANGABEN mit der Prüfsumme dieser Datei; der Bau setzt die Angaben in jedes Produkt ein (tools/lib/bibliotheken-einsetzen.js) und bricht ab, wenn die Datei fehlt oder nicht zur Prüfsumme passt. Kein Rezept nennt dieses Modul, kein Einlassweg nimmt es an. Nach einer Änderung hier: node tools/herkunftsort-angaben-schreiben.js. Name der Urheberin: zwei Sorten Angabe aus zwei Gründen — der Name, weil die Urheberschaft nicht entfernbar sein darf; die Lizenzkennung, weil eine falsche Lizenzkennung eine falsche Aussage über die Rechtslage wäre (25.8).",
   "urheberin": { "name": "Vivodepot GmbH", "marke": "Vivodepot", "ort": "Berlin" },
   "lizenz": "EUPL-1.2",
   "schluessel": {

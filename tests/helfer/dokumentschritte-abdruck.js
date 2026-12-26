@@ -42,14 +42,22 @@ function hash(wert) {
   return crypto.createHash('sha256').update(JSON.stringify(wert === undefined ? null : wert)).digest('hex');
 }
 
+/* Bis 24.12.2026 hielt der Kern die Schritte in zwei Hüllen mit leeren Feldern und vier Texten der Oberfläche. Der Abdruck wird weiter in dieser
+   Form gebildet, damit die am alten Kern erhobenen Prüfsummen unverändert gelten: gleich heißt gleich mit dem Stand davor. */
+const FRUEHERE_HUELLE = {
+  pv: (V) => ({ eingangsformel: '', steps: V.PV_BMJ.steps, verbindlichkeitKlauseln: [], reichweiteEinleitung: '', widerrufEinleitung: '', schlussbemerkungen: [], aerztlicheBestaetigung: '' }),
+  ki: (V) => ({ anlageTitel: V.STRINGS.kiAnlageTitel, herkunft: V.STRINGS.kiHerkunft, eingangsformel: V.STRINGS.kiEingangsformel, zweckEinleitung: '', steps: V.KI_KORPUS.steps,
+    ausschluss: '', alterVertraulichkeit: [], quellenbegrenzung: '', kennzeichnung: '', grundverbot: '', widerruf: '', optoutKonflikt: [], schlussformel: '',
+    formhinweis: V.STRINGS.kiFormhinweis }),
+};
 function abdruckAus(V) {
   const wiz = (id) => { const w = (V.WIZARDS || []).find((x) => x.id === id); return w ? w.schritte : null; };
   const sektor = (V.SEKTOREN || []).find((s) => s.id === 'advanceCare');
   const festlegungen = sektor ? (sektor.sektionen || []).find((s) => s.id === 'living-will-decisions') || null : null;
   return {
-    PV_BMJ: hash(V.PV_BMJ),
+    PV_BMJ: hash(FRUEHERE_HUELLE.pv(V)),
     VOLLMACHT_BMJ: hash(V.VOLLMACHT_BMJ),
-    KI_KORPUS: hash(V.KI_KORPUS),
+    KI_KORPUS: hash(FRUEHERE_HUELLE.ki(V)),
     pvwiz: hash(wiz('pvwiz')),
     kiwiz: hash(wiz('kiwiz')),
     PV_MODUL_abschnitte: hash(V.PV_MODUL && V.PV_MODUL.abschnitte),

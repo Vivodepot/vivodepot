@@ -46,7 +46,7 @@ const LESER = Object.freeze([
     probe: PROBE,
   }),
   Object.freeze({
-    funktion: 'notvertretungAblaufText',
+    funktion: 'representationExpiryText',
     beiLeer: "Zeile ohne eigenen Rechtsraum: kein Katalogwert, also kein Ablauf-Hinweis ('').",
     probe: PROBE,
   }),
@@ -56,6 +56,15 @@ const LESER = Object.freeze([
     probe: PROBE,
   }),
 ]);
+
+/* Der Code einer HTML-Datei ohne Kommentare, je Skript für sich (23.12.2026): ein einzelnes Anführungszeichen im HTML-Teil öffnete sonst für den
+   Zerleger eine Zeichenkette, und dahinter lägen Kommentare als Code. Ein Text ohne Skript und was hinter </html> steht, gilt als Code. */
+function codeOhneKommentare(quelltext) {
+  const skripte = [...quelltext.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
+  if (!skripte.length) return ohneKommentare(quelltext);
+  const ende = quelltext.lastIndexOf('</html>');
+  return skripte.map((m) => ohneKommentare(m[1])).concat(ende < 0 ? [] : [ohneKommentare(quelltext.slice(ende + 7))]).join('\n');
+}
 
 /* Alle Funktionsdeklarationen mit ihrem Körperbereich; je Aufruf die INNERSTE umschließende. Kommentare zählen nicht. */
 function funktionsBereiche(text) {
@@ -71,7 +80,7 @@ function funktionsBereiche(text) {
 }
 
 function leserFinden(quelltext, funktion = FUNKTION) {
-  const text = ohneKommentare(quelltext);
+  const text = codeOhneKommentare(quelltext);
   const bereiche = funktionsBereiche(text);
   const leser = new Map();
   const aufruf = new RegExp('\\b' + funktion + '\\s*\\(', 'g');
@@ -127,14 +136,9 @@ const WAEHRUNG_LESER = Object.freeze([
 const WAEHRUNG_DIREKT = Object.freeze([
   Object.freeze({ funktion: 'textsatzWaehrung', art: 'lesestelle',
     beiNull: 'gibt null zurück, nie einen eingebauten Wert (U2-ADR-480)', probe: '[U2-ADR-480·P5·Rot-Beweis]' }),
-  Object.freeze({ funktion: '_elsterFelder', art: 'import',
-    beiNull: 'ohne Währung in der Datei die der Format-Definition (IMPORT_FORMATE elster); fehlt auch sie, wird nichts angehängt — nie still EUR',
-    probe: 'tests/waehrung-fest.test.js' }),
-  Object.freeze({ funktion: 'parseCamt053', art: 'import',
-    beiNull: 'die Währung kommt aus der Datei (Ccy); fehlt sie, bleibt sie leer — nie still EUR', probe: 'tests/waehrung-fest.test.js' }),
   Object.freeze({ funktion: '_rechtsraumRegelnGrund', art: 'pruefung',
     beiNull: 'prüft nur die Form eines gesetzten regeln.waehrung; ohne Wert kein Befund, keine Ausgabe', probe: '[U2-ADR-480·Stufe 1·Rot-Beweis]' }),
-  Object.freeze({ funktion: 'iso4217CodesImGebrauch', art: 'pruefung',
+  Object.freeze({ funktion: 'officialListCodesInUse', art: 'pruefung',
     beiNull: 'sammelt nur gesetzte Codes für den Abgleich; ohne Wert kein Eintrag, keine Ausgabe', probe: 'tests/iso4217-selbst-laden.test.js' }),
   Object.freeze({ funktion: '_waehrungNurAusSaat', art: 'pruefung',
     beiNull: 'Schutz-Wagen S4: entfernt regeln.waehrung eines nicht zugelassenen Moduls (Fach und Mitschrift); ohne Wert nichts zu tun, keine Ausgabe',
@@ -152,7 +156,7 @@ const _DIREKT_ARTEN = Object.freeze(['lesestelle', 'import', 'pruefung', 'anzeig
 
 /* Funktionen mit direkter Lesung des Währungsfelds → Anzahl. Ein Array-Literal ['waehrung'] ist keine Lesung. */
 function direkteLeserFinden(quelltext) {
-  const text = ohneKommentare(quelltext);
+  const text = codeOhneKommentare(quelltext);
   const bereiche = funktionsBereiche(text);
   const leser = new Map();
   const re = /\.\s*waehrung\b|[\w$)\]]\s*\[\s*['"]waehrung['"]\s*\]|\{[^{}]*\bwaehrung\b[^{}]*\}\s*=(?!=)/g;
@@ -169,7 +173,7 @@ function _funktionsKoerper(text, name) {
   return funktionsBereiche(text).filter((b) => b.name === name).map((b) => text.slice(b.von, b.bis)).join('\n');
 }
 function pruefenWaehrung(quelltext, liste = WAEHRUNG_LESER, direkt = WAEHRUNG_DIREKT) {
-  const text = ohneKommentare(quelltext);
+  const text = codeOhneKommentare(quelltext);
   const dGefunden = direkteLeserFinden(quelltext);
   const dErlaubt = new Set(direkt.map((l) => l.funktion));
   const direktUnbekannt = [...dGefunden.keys()].filter((n) => !dErlaubt.has(n));

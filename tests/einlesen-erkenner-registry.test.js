@@ -29,7 +29,7 @@ test('[Erkenner-Registry·Einlesestelle] beide Datei-Wege fragen den Eintrag, ni
 
 test('[Erkenner-Registry·Einträge] jeder Eintrag mit eigenem Weg trägt einlesen, jeder andere parse', () => {
   const { V } = ladeKern();
-  for (const f of V.IMPORT_FORMATE) {
+  for (const f of V.formatListe('import')) {
     if (f.autoritativDoc || f.xpsAbgleich) assert.equal(typeof f.einlesen, 'function', f.id + ': einlesen');
     else if (!f.signiert) assert.ok(typeof f.parse === 'function' || typeof f.einlesen === 'function', f.id + ': parse oder einlesen');   // signiert: nur über den geprüften Pfad
   }
@@ -57,7 +57,7 @@ test('[Erkenner-Registry·Haken] ein Eintrag mit einlesen bekommt den Kontext, o
 
 test('[Erkenner-Registry·Rang] ein spezifischer Erkenner geht vor dem allgemeinen, auch wenn das Ziel dessen Bereich ist', () => {
   const { V } = ladeKern();
-  const ips = V.IMPORT_FORMATE.find((f) => f.id === 'fhir-ips');
+  const ips = V.formatListe('import').find((f) => f.id === 'fhir-ips');
   assert.equal(ips.erkennerRang, 1, 'fhir-ips ist allgemein');
   // Ein beliebiges Bundle ohne spezifischen Eintrag bleibt beim allgemeinen Erkenner.
   assert.equal(V.importFormatErkennen('{"resourceType":"Bundle","type":"collection","entry":[]}', 'advanceCare'), 'fhir-ips');

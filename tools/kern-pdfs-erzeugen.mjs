@@ -10,7 +10,7 @@
    (die Datei aus dem Download, der Zweck als Vorgabe statt Dialog), sonst mit denselben Funktionen und Seitenformaten:
      vollmappe.pdf    flowVollDepotPdf({ zweck: 'aufbewahren' }) — mit eingebetteter Datenfassung, PDF/A-3b
      vollmappe-upload.pdf  flowVollDepotPdf({ zweck: 'hochladen' }) — ohne eingebettete Datei, PDF/A-2b (v908)
-     notfallkarte.pdf zeichneNotfallkarte im Format A6 (wie flowNotfallkartePdf, ohne QR)
+     notfallkarte.pdf drawCardSheet im Format A6 (wie flowCardPdf, ohne QR)
      anlass.pdf       flowSituationPdf für das erste Situationsblatt, Zweck „aufbewahren“ (situationModell ist nicht öffentlich)
      bereich-identitaet.pdf, bereich-vorsorge.pdf  flowBereichPdf('identity'|'advanceCare'), Zweck „aufbewahren“, PDF/A-3b
      widerruf.pdf     uebergabeWiderrufPdfErzeugen für einen erfundenen Protokolleintrag, mit QR, ohne Anhang, PDF/A-2b
@@ -66,7 +66,7 @@ export async function kernPdfsErzeugen({ ziel, kern = null } = {}) {
         const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a6' });
         doc.setProperties({ title: 'Notfallkarte' });
         V._pdfArchivfassungInstallieren(doc);
-        V.zeichneNotfallkarte(doc, V.notfallKernModell(), V.notfallKartenMeta(), null);
+        V.drawCardSheet(doc, V.cardModel(), V.cardMeta(), null);
         aus.notfallkarte = bytes(doc);
       }
       return aus;

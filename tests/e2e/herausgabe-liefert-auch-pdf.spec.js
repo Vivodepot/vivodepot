@@ -7,7 +7,7 @@
    JSON-Datei — `anlassAusgaben()` berechnete `pdfModell` bereits (Kommentar
    dort: "die drei Ausgaben entstehen aus EINEM Lauf"), aber nichts zeichnete
    oder gab das PDF je aus. `anlassPdfAusgeben()` schließt die Lücke, mit
-   derselben Zeichenfunktion (`zeichneVollDepotPdf`) wie das Gesamt-/Bereichs-PDF.
+   derselben Zeichenfunktion (`drawFlowSheet`) wie das Gesamt-/Bereichs-PDF.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
 const { oeffneApp, depotAnlegenSchnell: depotAnlegen, ausgabeWegHerunterladen } = require('./helpers');

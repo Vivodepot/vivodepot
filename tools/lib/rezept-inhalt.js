@@ -49,7 +49,8 @@ const ART = Object.freeze({
 });
 // Dokumente, die ein Produkt nur liest (ältere Dateien), nicht anbietet: kein Eintrag. pvBmj in Pro: P2 d950f48da,
 // pro (intern), Entscheidung 27.10.2026. Ein angebotenes Dokument ohne Namensquelle bricht ab.
-const NUR_LESEN = Object.freeze(['pvBmj']);
+// kiKorpus: Wortlaut eines Dokuments, dessen Namen das Dokumentmodul trägt (bis 24.12.2026 ein eigener Modultyp ohne Eintrag).
+const NUR_LESEN = Object.freeze(['pvBmj', 'kiKorpus']);
 
 function _lesen(datei) { return JSON.parse(fs.readFileSync(datei, 'utf8')); }
 
@@ -85,9 +86,8 @@ const MODULARTEN = Object.freeze({
   },
   textsatz: null, erscheinungsbild: null, bereicheBekannt: null, bereicheBenennen: null, bereicheNativ: null,
   rechtsraum: null, 'ips-begleittext': null, sprachangebot: null,
-  // U2-ADR-507 (Nachtrag 29.10.2026): die Bauplan-Ergänzung geht im Rechtsraum-Modul auf, der KI-Korpus ist Wortlaut eines Dokuments,
-  // dessen Namen das Dokumentmodul trägt — beide tragen nichts bei.
-  rechtsraumBauplan: null, kiKorpus: null,
+  // U2-ADR-507 (Nachtrag 29.10.2026): die Bauplan-Ergänzung geht im Rechtsraum-Modul auf und trägt nichts bei.
+  rechtsraumBauplan: null, appAngaben: null,
   // Rechtsraum-Textsatz (03.12.2026): die Texte eines Rechtsraums in einer Sprache; sie gehören zum Rechtsraum-Modul und tragen nichts bei.
   rechtsraumTextsatz: null,
   // Prüfmodul (02.12.2026): die Regeln, gegen die der Kern ein Dokument prüft (Art fhir-struktur@1); Werkzeug, kein Inhalt der Person.
@@ -96,8 +96,17 @@ const MODULARTEN = Object.freeze({
   format: null,
   // Feld-Umzüge (16.12.2026): die Tabelle, nach der Werte zwischen Bereichen umziehen; Mechanik des Produkts, kein Inhalt der Person.
   feldUmzuege: null,
+  // Kern leeren W02 (22.12.2026): Formate und ihre Zuordnungstabellen — Lesart und Schreibart für Dateien, kein Inhalt für Leser.
+  formatEintrag: null, formatZuordnung: null,
   // Hilfe-Themen (19.12.2026): die Liste der Themen der Bedienungsanleitung; Teil des Produkts, kein Inhalt der Person.
   hilfeThemen: null,
+  // Inhalts-Module (22.12.2026): Tabellen der App (Statuskarten, Ereignis-Achse, Lese-Sichten, Leitfelder, Umzugsgruppen); sie ordnen
+  // vorhandene Felder an und bieten nichts Eigenes an.
+  inhalt: null,
+  // Bedingungskatalog (22.12.2026): das Vokabular der Bedingungen einer Herausgabe (Kennungen mit Quelle); kein Inhalt der Person.
+  bedingungskatalog: null,
+  // Grundstil (23.12.2026): der Text der Stilelemente; Gestaltung des Produkts, kein Inhalt der Person.
+  grundstil: null,
 });
 
 // Die Module eines Produkts in der Reihenfolge des Rezepts (s. `_rezeptBauen`): Bereichsersatz, Pro-Modul, Bereiche,

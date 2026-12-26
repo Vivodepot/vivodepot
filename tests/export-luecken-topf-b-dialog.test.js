@@ -44,7 +44,7 @@ test('XÖV-Verwaltung — ein Topf-B-Feld fehlt in „Geht mit", steht in „Nic
   const html = document.getElementById('modal-inhalt').innerHTML;
   assert.ok(!html.includes('data-feld="passwordManager"'), 'pw_manager steht NICHT in der Geht-mit-Liste');
   assert.ok(html.includes('data-feld="bundidVerificationLevel"'), 'ein gemapptes Feld bleibt normal in der Geht-mit-Liste');
-  assert.match(html, /Passwort-Manager.*dieses Format kann sie nicht abbilden/s,
+  assert.match(html, /Passwort-Manager.*in diesem Format nicht möglich/s,
     'pw_manager steht in der Nicht-mitgeschickt-Box mit der Format-Erklärung');
 });
 
@@ -59,7 +59,7 @@ test('XÖV-Verwaltung — für ein ANDERES Format ist dasselbe Feld nicht mehr f
   V.flowExportUebersicht({ sektorId: 'administration', titel: 'Test', aufFortfahren: () => {} });
   const html = document.getElementById('modal-inhalt').innerHTML;
   assert.ok(html.includes('data-feld="bundidVerificationLevel"'), 'bundid_status (nicht schema-sensibel) geht ohne Format-Bindung normal mit');
-  assert.ok(!html.includes('dieses Format kann sie nicht abbilden'), 'ohne Format-Bindung keine Format-Erklärung — auch nicht für pw_manager');
+  assert.ok(!html.includes('in diesem Format nicht möglich'), 'ohne Format-Bindung keine Format-Erklärung — auch nicht für pw_manager');
 });
 
 test('EDCI-Bildung — ein Topf-B-Feld fehlt in „Geht mit", ein Topf-A-Feld geht mit', async () => {

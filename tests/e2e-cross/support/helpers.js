@@ -42,8 +42,8 @@ gebackeneProdukteSicherstellen();
 const URLS = {
   // das GEBACKENE Produkt (support/global-setup.js), nicht das nackte Gerüst der rohen Datei
   kern:      'file://' + GEBACKENE_PRODUKT_PFADE['privat-de'],
-  lesen:     'file://' + path.join(REPO, 'vivodepot-lesen.html'),
-  issuer:    'file://' + path.join(REPO, 'vivodepot-vc-issuer.html'),
+  lesen:     'file://' + require('../../../tools/lib/lese-fertigen.js').leseGefertigtPfad(),
+  issuer:    require('../../load-issuer.js').issuerUrl(),
   // Gefertigt (tools/lib/studio-fertigen.js): Inhalte aus den Modulen.
   generator: require('../../../tools/lib/studio-fertigen.js').studioGefertigtUrl(path.join(REPO, 'vivodepot-studio.html')),
 };
@@ -256,7 +256,7 @@ const kern = {
   // Inline-Edit (kein #b-bearb/#b-fertig); Commit über bearbeitungSpeichern()+renderContent() — sektorweit
   // speichern + Stempel mit dem AKTUELLEN Akteur, SOFORT (richtiger Stempel-Zeitpunkt, vgl. T-CROSS-06).
   async setzeFeld(page, feldId, wert) {
-    if (await page.locator(`[data-medikation-liste][data-chip-liste="${feldId}"]`).count()) {
+    if (await page.locator(`[data-entry-list][data-chip-liste="${feldId}"]`).count()) {
       // Medikation als Liste: der ganze Wert geht in das Feld Medikament der neuen Zeile, Speichern legt den Eintrag an
       const zeile = page.locator(`[data-chip-liste="${feldId}"] [data-med-neu-zeile]`);
       const hinzu = page.locator(`[data-chip-liste="${feldId}"] [data-med-hinzufuegen]`);
@@ -347,8 +347,8 @@ const kern = {
    (weg-qr/Kamera-Tür entfernt, U2-ADR-085 §5, 14.07.2026)
    ════════════════════════════════════════════════════════════════════════ */
 const lesen = {
-  async oeffnen(page) {
-    await page.goto(URLS.lesen);
+  async oeffnen(page, url) {
+    await page.goto(url || URLS.lesen);
     await page.waitForSelector('#weg-datei', { state: 'visible' });
   },
   // Datei wählen (verstecktes #datei-input direkt befüllen) + Passwort eingeben + öffnen.
@@ -397,6 +397,7 @@ const issuer = {
     await b.locator('input[type=date]').fill('2026-11-06');
     await b.locator('[data-ap="geprueftVon"]').fill('Prüferin A');
     await b.locator('input[type=file]').setInputFiles({ name: 'beleg.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 Beleg') });
+    await page.click('#officeRegisterNewBtn');   // without the register of offices nothing is issued
     await page.click('#issueBtn');
     await page.waitForSelector('#resultCard', { state: 'visible' });
     const jws = (await page.locator('#jwsOut').textContent() || '').trim();

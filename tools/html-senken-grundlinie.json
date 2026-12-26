@@ -5,16 +5,16 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderWelcome",
-   "zeile": 28451,
+   "zeile": 8696,
    "abdruck": "01e49ae748867936",
    "anzahl": 1,
    "code": "wrap.innerHTML = '<div class=\"welcome vd-karte\" role=\"main\">' + sprachUmschalterHTML() + '<h1 class=\"vd-h1\">' + escapeHTML(STRINGS.welcomeTitel) + '</h1>' + '<div class=\"welcome-text\">' + absaetze + '",
-   "grund": "renderWelcome: jeder STRINGS-Text läuft über escapeHTML, ebenso in wegKarteHTML; sprachUmschalterHTML setzt nur feste Namen ein und maskiert das aria-label (nötig, weil STRINGS über den Proxy aus Depot-Sprachmodulen überschreibbar ist). Kein Inhalt einer geöffneten Datei oder Antwort. Neu geprüft am 31.10.2026, als herkunftsortHTML() dazukam: Urheberin, Ort, Lizenz, beide Linktexte über escapeHTML, die Ziele sind die unersetzbaren Konstanten VIVODEPOT_HERKUNFT_LINK und DATENSCHUTZ_LINK, ebenfalls über escapeHTML. (22.11.2026 geprüft nach Benutzbarkeit zum Launch: neue Teile nur escapeHTML(STRINGS.*), _pwFeldHTML() und navMenueKnopfHTML() mit escapeHTML.) Am 01.12.2026 kamen nur feste Gestaltungsklassen dazu (vd-karte, vd-h1, vd-hinweis, vd-knopf--…); die Werte und ihre Maskierung sind unverändert."
+   "grund": "renderWelcome: jeder STRINGS-Text läuft über escapeHTML, ebenso in wegKarteHTML; sprachUmschalterHTML setzt nur feste Namen ein und maskiert das aria-label (nötig, weil STRINGS über den Proxy aus Depot-Sprachmodulen überschreibbar ist). Kein Inhalt einer geöffneten Datei oder Antwort. Neu geprüft am 31.10.2026, als herkunftsortHTML() dazukam: Urheberin, Ort, Lizenz, beide Linktexte über escapeHTML, die Ziele sind die unersetzbaren Konstanten HERKUNFT_LINK und DATENSCHUTZ_LINK, ebenfalls über escapeHTML. (22.11.2026 geprüft nach Benutzbarkeit zum Launch: neue Teile nur escapeHTML(STRINGS.*), _pwFeldHTML() und navMenueKnopfHTML() mit escapeHTML.) Am 01.12.2026 kamen nur feste Gestaltungsklassen dazu (vd-karte, vd-h1, vd-hinweis, vd-knopf--…); die Werte und ihre Maskierung sind unverändert."
   },
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderQrPdf",
-   "zeile": 28617,
+   "zeile": 8878,
    "abdruck": "07ac3d3cb37eb8e6",
    "anzahl": 1,
    "code": "wrap.innerHTML = html",
@@ -23,7 +23,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderQrBereich",
-   "zeile": 28645,
+   "zeile": 8906,
    "abdruck": "961d20974b9a62fe",
    "anzahl": 1,
    "code": "wrap.innerHTML = html",
@@ -32,7 +32,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderPasswort",
-   "zeile": 28688,
+   "zeile": 8949,
    "abdruck": "00687334d319adfe",
    "anzahl": 1,
    "code": "wrap.innerHTML = '<div class=\"sheet vd-karte\" role=\"main\">' + sprachUmschalterHTML() + '<h1 class=\"vd-h1\">' + escapeHTML(STRINGS.pwTitel) + '</h1>' + '<p class=\"hint vd-hinweis\">' + escapeHTML(hint) +",
@@ -41,7 +41,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderVollExport",
-   "zeile": 28757,
+   "zeile": 9021,
    "abdruck": "9fa807c394112c4c",
    "anzahl": 1,
    "code": "wrap.innerHTML = topbarHTML(STRINGS.sichtVoll, true) + subBannerHTML() + herkunftBlockHTML(modulHerkunftBerechnen(data)) + moduleNichtAngewandtZeileHTML(data) + standBlockHTML(moduleStandBerechnen(dat",
@@ -50,7 +50,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "wireSidebar",
-   "zeile": 28972,
+   "zeile": 9236,
    "abdruck": "f2e62e7a27b4a71a",
    "anzahl": 1,
    "code": "sb.innerHTML = sidebarHTML()",
@@ -62,7 +62,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "inhaltZeigen",
-   "zeile": 29016,
+   "zeile": 9279,
    "abdruck": "e844ce3f646e5c86",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -71,7 +71,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "drucken",
-   "zeile": 29059,
+   "zeile": 9329,
    "abdruck": "f08b030bc4864016",
    "anzahl": 1,
    "code": "s.innerHTML = sektorHTML(b.id)",
@@ -80,7 +80,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "hilfeUmschalten",
-   "zeile": 29084,
+   "zeile": 9354,
    "abdruck": "04a1872237cdb493",
    "anzahl": 1,
    "code": "d.innerHTML = '<button type=\"button\" class=\"btn btn-sek hilfe-zurueck vd-knopf--neben\" id=\"btn-hilfe-zurueck\">' + escapeHTML(STRINGS.hilfeZurueck) + '</button>' + hilfeEmpfaengerinHTML()",
@@ -89,7 +89,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderSituationOnly",
-   "zeile": 30024,
+   "zeile": 10345,
    "abdruck": "5845cd06ada2bce1",
    "anzahl": 1,
    "code": "wrap.innerHTML = topbarHTML(STRINGS.sichtSituation, true) + subBannerHTML() + herkunftBlockHTML(modulHerkunftBerechnen(data)) + moduleNichtAngewandtZeileHTML(data) + standBlockHTML(moduleStandBerechne",
@@ -100,17 +100,17 @@
   },
   {
    "datei": "vivodepot-lesen.html",
-   "funktion": "renderNotfall",
-   "zeile": 30070,
-   "abdruck": "f94bc3f400c1ce49",
+   "funktion": "renderQuickView",
+   "zeile": 10398,
+   "abdruck": "8f93b87da7634745",
    "anzahl": 1,
    "code": "wrap.innerHTML = html",
-   "grund": "renderNotfall: z.label, z.wert und cache.stand aus dem QR bzw. Depot laufen über escapeHTML (14352-14361), STRINGS ebenfalls."
+   "grund": "renderQuickView: z.label, z.wert, der Name, der Stand aus dem QR bzw. Depot, der Gruppenname der Karte und jeder Text aus den Modulen card und quick-view laufen über escapeHTML. Roh steht nur das Markup der eigenen Bausteine (Kopfzeile, Herkunft, Stand)."
   },
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderEinfuegen",
-   "zeile": 30083,
+   "zeile": 10411,
    "abdruck": "e44464e0ec0871e1",
    "anzahl": 1,
    "code": "wrap.innerHTML = '<div class=\"sheet vd-karte\" role=\"main\">' + sprachUmschalterHTML() + '<h1 class=\"vd-h1\"><label for=\"qr-text\">' + escapeHTML(STRINGS.wegEinfuegen) + '</label></h1>' + '<p class=\"hint ",
@@ -119,10 +119,10 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderAntwortOeffnen",
-   "zeile": 30219,
-   "abdruck": "61d9eac6fe5db534",
+   "zeile": 10547,
+   "abdruck": "19477bb15f29fb52",
    "anzahl": 1,
-   "code": "wrap.innerHTML = '<div class=\"sheet vd-karte\" role=\"main\">' + '<h1 class=\"vd-h1\">' + escapeHTML(STRINGS.antwortTitel) + '</h1>' + '<p class=\"hint vd-hinweis\" id=\"antwort-kopf\">' + escapeHTML(STRINGS.a",
+   "code": "wrap.innerHTML = '<div class=\"sheet vd-karte\" role=\"main\">' + '<h1 class=\"vd-h1\">' + escapeHTML(STRINGS.antwortTitel) + '</h1>' + '<p class=\"hint vd-hinweis\" id=\"antwort-kopf\"><span id=\"antwort-vorgan",
    "grund": "renderAntwortOeffnen: nur feste Texte (STRINGS), jeder über escapeHTML; kein Wert aus der Datei oder der Antwort im Markup — der Vorgang kommt danach über textContent (04.10.2026). Probe: tests/lese-app-antwort-schluesseldatei.test.js, [Lese-App · Senke]. Am 01.12.2026 kamen nur feste Gestaltungsklassen dazu (vd-karte, vd-h1, vd-hinweis, vd-knopf--…); die Werte und ihre Maskierung sind unverändert.",
    "probe": [
     "tests/lese-app-antwort-schluesseldatei.test.js"
@@ -131,7 +131,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderAntwort",
-   "zeile": 30449,
+   "zeile": 10779,
    "abdruck": "5b7c818089afb0b4",
    "anzahl": 1,
    "code": "wrap.innerHTML = h",
@@ -140,7 +140,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderAnlass",
-   "zeile": 30514,
+   "zeile": 10843,
    "abdruck": "94323e8605665744",
    "anzahl": 1,
    "code": "wrap.innerHTML = h",
@@ -149,7 +149,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "lesePdfFrageZeigen",
-   "zeile": 30916,
+   "zeile": 11283,
    "abdruck": "7c6f49c49c9cdd3b",
    "anzahl": 1,
    "code": "host.innerHTML = '<p class=\"pdf-frage-titel\" id=\"antwort-pdf-frage-titel\"><strong>' + escapeHTML(o.titel) + '</strong></p>' + o.koerperHTML + '<div class=\"sheet-aktionen\">' + '<button type=\"button\" cl",
@@ -161,16 +161,16 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderKamera",
-   "zeile": 31082,
-   "abdruck": "03069feb7c5c5cdf",
+   "zeile": 11876,
+   "abdruck": "39924733d7e4e3aa",
    "anzahl": 1,
    "code": "wrap.innerHTML = '<div class=\"sheet vd-karte\" role=\"main\">' + '<h1 class=\"vd-h1\">' + escapeHTML(STRINGS.kameraTitel) + '</h1>' + '<p class=\"hint vd-hinweis\" id=\"kamera-hint\">' + escapeHTML(STRINGS.kam",
-   "grund": "renderKamera: nur STRINGS über escapeHTML. QR-Ergebnisse gehen per textContent in die Fehler- und Fortschrittsfelder (14714, 14728). Am 01.12.2026 kamen nur feste Gestaltungsklassen dazu (vd-karte, vd-h1, vd-hinweis, vd-knopf--…); die Werte und ihre Maskierung sind unverändert."
+   "grund": "renderKamera: nur STRINGS über escapeHTML. QR-Ergebnisse gehen per textContent in die Fehler- und Fortschrittsfelder (kamera-fehler, kamera-fortschritt). Am 01.12.2026 kamen nur feste Gestaltungsklassen dazu, am 23.12.2026 fiel nur die feste Stilangabe am Videobild weg (sie steht im Erscheinungsbild unter #kamera-video); die Werte und ihre Maskierung sind unverändert."
   },
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderHinweisMitZurueck",
-   "zeile": 31131,
+   "zeile": 11925,
    "abdruck": "5a38ca087028d622",
    "anzahl": 1,
    "code": "wrap.innerHTML = '<div class=\"sheet vd-karte\" role=\"main\"><p class=\"hint vd-hinweis\" role=\"alert\">' + escapeHTML(text) + '</p>' + '<div class=\"sheet-aktionen\"><button class=\"btn btn-sek vd-knopf--nebe",
@@ -179,7 +179,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "onSchliessen",
-   "zeile": 31147,
+   "zeile": 11941,
    "abdruck": "e9064f4db6d3b87b",
    "anzahl": 1,
    "code": "wrap.innerHTML = '<div class=\"sheet vd-karte\"><p class=\"hint vd-hinweis\">' + escapeHTML(STRINGS.schliessenHinweis) + '</p>' + '<div class=\"sheet-aktionen\"><button class=\"btn vd-knopf--haupt\" id=\"btn-n",
@@ -188,7 +188,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "renderEmpfaengerQrPasswort",
-   "zeile": 31227,
+   "zeile": 12023,
    "abdruck": "6e27d65f21b793a8",
    "anzahl": 1,
    "code": "wrap.innerHTML = '<div class=\"sheet vd-karte\" role=\"main\">' + sprachUmschalterHTML() + '<h1 class=\"vd-h1\">' + escapeHTML(STRINGS.pwTitel) + '</h1>' + '<p class=\"hint vd-hinweis\">' + escapeHTML(STRINGS",
@@ -197,7 +197,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "_vorfuehrungLesenZeigen",
-   "zeile": 31300,
+   "zeile": 12096,
    "abdruck": "4cbbbb5b91631cb1",
    "anzahl": 1,
    "code": "wrap.innerHTML = _vorfuehrungLesenAnfrageHTML(n)",
@@ -206,7 +206,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "_vorfuehrungLesenZeigen",
-   "zeile": 31305,
+   "zeile": 12101,
    "abdruck": "4d6f48eaa2628144",
    "anzahl": 1,
    "code": "wrap.innerHTML = '<div class=\"sheet vorfuehrung-szene-blatt\" role=\"main\" id=\"vorfuehrung-szene-blatt\"><p class=\"vorfuehrung-szene\">' + escapeHTML(st.szene) + '</p></div>'",
@@ -215,7 +215,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "_vorfuehrungLesenZeigen",
-   "zeile": 31332,
+   "zeile": 12128,
    "abdruck": "b4257f4fe6cf1474",
    "anzahl": 1,
    "code": "karte.innerHTML = _vorfuehrungLesenSpalteHTML(n, st, nr, gesamt)",
@@ -224,7 +224,7 @@
   {
    "datei": "vivodepot-lesen.html",
    "funktion": "_vorfuehrungLesenWechsel",
-   "zeile": 31414,
+   "zeile": 12210,
    "abdruck": "634d12dc25e0961d",
    "anzahl": 1,
    "code": "k.innerHTML = '<div class=\"vorfuehrung-wechsel-karte\"><p class=\"vorfuehrung-wechsel-satz\">' + escapeHTML(satz) + '</p>' + '<p class=\"vorfuehrung-rolle-text\">' + escapeHTML(st.rolle.text) + '</p>' + '<",
@@ -233,43 +233,43 @@
   {
    "datei": "vivodepot-schluessel-teilen.html",
    "funktion": "onErzeugen",
-   "zeile": 2171,
+   "zeile": 2127,
    "abdruck": "bf24002459045720",
    "anzahl": 1,
    "code": "if (ergebnisFeld) ergebnisFeld.innerHTML = erzeugungsKopfHTML(ergebnis) + teilenErgebnisHTML(ergebnis)",
-   "grund": "erzeugungsKopfHTML (1539) und teilenErgebnisHTML/anteilsblattHTML (1516/1477) setzen jeden dynamischen Wert über h() ein (1471, maskiert & < > \" ')."
+   "grund": "erzeugungsKopfHTML, teilenErgebnisHTML und anteilsblattHTML setzen jeden dynamischen Wert über h() ein; die Texte kommen aus dem Textsatz-Modul und laufen über TH(), das Text und eingesetzte Angaben mit h() maskiert."
   },
   {
    "datei": "vivodepot-schluessel-teilen.html",
    "funktion": "onTeilen",
-   "zeile": 2201,
+   "zeile": 2157,
    "abdruck": "f7f3894800e05744",
    "anzahl": 1,
    "code": "sentinelFeld.innerHTML = sentinelWarnungHTML()",
-   "grund": "sentinelWarnungHTML (1555) ist fester Text ohne Parameter."
+   "grund": "sentinelWarnungHTML setzt nur Texte aus dem Textsatz-Modul über TH(); Text und eingesetzte Angaben sind mit h() maskiert."
   },
   {
    "datei": "vivodepot-schluessel-teilen.html",
    "funktion": "onTeilen",
-   "zeile": 2204,
+   "zeile": 2160,
    "abdruck": "37751e3d56c8cf9e",
    "anzahl": 1,
    "code": "if (ergebnisFeld) ergebnisFeld.innerHTML = teilenErgebnisHTML(ergebnis)",
-   "grund": "teilenErgebnisHTML (1516) setzt alle Werte aus der geladenen JWK bzw. Berechnung über h() ein (1471)."
+   "grund": "teilenErgebnisHTML setzt alle Werte aus der geladenen JWK bzw. Berechnung über h() ein, die Texte des Moduls über TH() (maskiert mit h())."
   },
   {
    "datei": "vivodepot-schluessel-teilen.html",
    "funktion": "onZusammensetzen",
-   "zeile": 2356,
-   "abdruck": "1cf938a59318c554",
+   "zeile": 2314,
+   "abdruck": "9a25b8dea699a51d",
    "anzahl": 1,
-   "code": "ergebnisFeld.innerHTML = '<div class=\"karte\"><dl>' + '<dt>Schlüssel</dt><dd class=\"zeichen\">' + h(ergebnis.thumbprint) + '</dd>' + '<dt>Verwendete Anteile</dt><dd>' + h(ergebnis.verwendet.join(', ')) ",
-   "grund": "ergebnis.thumbprint und verwendet aus eingelesenen Anteilen laufen über h() (1471). Dazu kommt nur der feste Text von sentinelWarnungHTML."
+   "code": "ergebnisFeld.innerHTML = '<div class=\"karte\"><dl>' + '<dt>' + TH('teiler:schluessel.text') + '</dt><dd class=\"zeichen\">' + h(ergebnis.thumbprint) + '</dd>' + '<dt>' + TH('teiler:verwendeteAnteile.text",
+   "grund": "ergebnis.thumbprint und verwendet aus eingelesenen Anteilen laufen über h(). Die Beschriftungen aus dem Textsatz-Modul und sentinelWarnungHTML laufen über TH(), das mit h() maskiert."
   },
   {
    "datei": "vivodepot-studio.html",
    "funktion": "el",
-   "zeile": 13321,
+   "zeile": 8917,
    "abdruck": "1953723bff696bf4",
    "anzahl": 1,
    "code": "else if (k === 'html') e.innerHTML = attrs[k]",
@@ -278,11 +278,11 @@
   {
    "datei": "vivodepot-studio.html",
    "funktion": "oberflaechenText",
-   "zeile": 16832,
+   "zeile": 12958,
    "abdruck": "5359eaea9628140e",
    "anzahl": 1,
    "code": "['data-t', (n, t) => { n.textContent = t; }], ['data-t-html', (n, t) => { n.innerHTML = t; }], ['data-t-ph', (n, t) => { n.setAttribute('placeholder', t); }], ['data-t-aria', (n, t) => { n.setAttribut",
-   "grund": "MARKUP_TEXT_ARTEN, data-t-html (Lader markupTexteSetzen): t ist oberflaechenText(Kennung aus dem Attribut data-t-html des eigenen Markups); alle data-t-html-Kennungen beginnen mit studio: und gehen über T() an STUDIO_TEXTE. STUDIO_TEXTE ist die eingefrorene, beim Bau erzeugte Region STUDIO-TEXTSATZ (tools/build-studio-textsatz.js aus tools/textsatz-<sprache>-studio-modul.json im Repo); zur Laufzeit lädt das Studio kein fremdes Textmodul nach. Fehlt ein Text, wird die Kennung gesetzt (Name aus Buchstaben, Ziffern, Doppelpunkt, Punkt). Ersetzt die frühere Senke in sprachAnwenden (data-en-html): derselbe statische Markup-Text, jetzt aus dem Modul statt aus dem Attribut.",
+   "grund": "MARKUP_TEXT_ARTEN, data-t-html (Lader markupTexteSetzen): t ist oberflaechenText(Kennung aus dem Attribut data-t-html des eigenen Markups); alle data-t-html-Kennungen beginnen mit studio: und gehen über T() an STUDIO_TEXTE. STUDIO_TEXTE wird seit 19.12.2026 einmal beim Start aus abWerkModule('textsatz') gesät und dabei eingefroren (studioTexteSaeen, nur Kennungen studio:); abWerkModule liefert nur Module ab Werk, deren Prüfsumme im gültigen Release-Manifest steht, also die Studio-Textsatz-Module des Produkts (tools/textsatz-<sprache>-studio-modul.json); ein Modul, das eine Person später lädt, kommt dort nicht hinein. Fehlt ein Text, bleibt der Text des eigenen Markups stehen. Ersetzt die frühere Senke in sprachAnwenden (data-en-html): derselbe statische Markup-Text, jetzt aus dem Modul statt aus dem Attribut.",
    "probe": [
     "tests/studio-markup-senke.test.js"
    ]
@@ -290,7 +290,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "hilfeOeffnen",
-   "zeile": 16088,
+   "zeile": 6918,
    "abdruck": "43ec850035f2f1f9",
    "anzahl": 1,
    "code": "wrapper.innerHTML = hilfeOverlayHTML(themaId)",
@@ -298,8 +298,20 @@
   },
   {
    "datei": "vivodepot.html",
+   "funktion": "_markeAnzeigeAnwenden",
+   "zeile": 9464,
+   "abdruck": "86cebb49afde6e19",
+   "anzahl": 1,
+   "code": "wortEl.innerHTML = _wortmarkeHTML('')",
+   "grund": "_markeAnzeigeAnwenden: Die Wortmarke kommt aus _wortmarkeHTML: Klassen als feste Literale, die ein oder zwei Stücke der Bau-Region WORTMARKE (App-Angaben, vom Bau gegen eine Form ohne <, > und Anführungszeichen geprüft) über escapeHTML, ohne Region der Markenname über escapeHTML; Probe [Wortmarke] in tests/marke-anzeige-anwenden.test.js. Stand 23.12.2026.",
+   "probe": [
+    "tests/marke-anzeige-anwenden.test.js"
+   ]
+  },
+  {
+   "datei": "vivodepot.html",
    "funktion": "_brandingProduktIconAnwenden",
-   "zeile": 18847,
+   "zeile": 9864,
    "abdruck": "030cb52dfa993396",
    "anzahl": 1,
    "code": "logoMark.innerHTML = (_fall2Marke.modell === 'white-label' && bild) ? bild : bild + _VD_BILDMARKE_SVG('logo-svg')",
@@ -308,7 +320,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_vorfuehrungKarteHandSetzen",
-   "zeile": 21208,
+   "zeile": 12126,
    "abdruck": "0b90bc14d21fc74e",
    "anzahl": 1,
    "code": "karte.innerHTML = _vorfuehrungSpalteHTML({ situation: AB_WERK_SHOWCASE.situation, rolle: station.rolle, titel: AB_WERK_SHOWCASE.schrittTitel, nr, gesamt, station, text: _vorfuehrungText, }, escapeHTML",
@@ -317,7 +329,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_vorfuehrungWechselSetzen",
-   "zeile": 21256,
+   "zeile": 12174,
    "abdruck": "f3ca00f332a63f1f",
    "anzahl": 1,
    "code": "k.innerHTML = '<div class=\"vorfuehrung-wechsel-karte\"><p class=\"vorfuehrung-wechsel-satz\">' + escapeHTML(satz) + '</p>' + '<p class=\"vorfuehrung-rolle-text\">' + escapeHTML(station.rolle.text) + '</p>'",
@@ -326,7 +338,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_vorfuehrungWarnungZeigen",
-   "zeile": 21457,
+   "zeile": 12375,
    "abdruck": "2c5e6f70bac07633",
    "anzahl": 1,
    "code": "el.innerHTML = '<div class=\"vorfuehrung-karte\"><p class=\"vorfuehrung-karte-text\">' + escapeHTML(_vorfuehrungText('leerlaufHinweis')) + '</p><button type=\"button\" class=\"btn\" id=\"vorfuehrung-weiter\">' ",
@@ -335,7 +347,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_ablageorteAufStartseiteZeigen",
-   "zeile": 24102,
+   "zeile": 15081,
    "abdruck": "f9c985b36886bf56",
    "anzahl": 1,
    "code": "ort.innerHTML = _ablageortKnoepfeHTML(alle, vorDepotText('ablageortOeffnen'))",
@@ -347,7 +359,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_ablageortEinstellungZeigen",
-   "zeile": 24127,
+   "zeile": 15106,
    "abdruck": "a6e7294ad9c60baf",
    "anzahl": 1,
    "code": "ort.innerHTML = _ablageortGemerktHTML(gemerkt.name)",
@@ -359,7 +371,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_ablageortEinstellungZeigen",
-   "zeile": 24133,
+   "zeile": 15112,
    "abdruck": "351ec28afdff6588",
    "anzahl": 1,
    "code": "ort.innerHTML = textElement('p', 'class=\"einst-hint\"', STRINGS.ablageortNichtGemerktHinweis) + '<button type=\"button\" class=\"btn btn-sek\" id=\"einst-ablageort-merken\">' + escapeHTML(STRINGS.ablageortMe",
@@ -368,10 +380,10 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_formatHerkunftChip",
-   "zeile": 29329,
-   "abdruck": "6ea9146430c07d28",
+   "zeile": 21144,
+   "abdruck": "bc2d6055f7fc7ff0",
    "anzahl": 1,
-   "code": "zeichen.innerHTML = svgIcon(ICONS.users, 14)",
+   "code": "zeichen.innerHTML = svgIcon(ICONS.users, 'iconNote')",
    "grund": "festes SVG aus ICONS, kein Nutzerwert: das Argument ist eine ICONS-Konstante mit fester Größe; Name, Wert, Herkunft und Ziel der Zeile gehen nur über textContent und Attribute (U2-ADR-465 Nachtrag W6b, Bau aus Elementen 08.11.2026). Gehalten von tests/format-herkunft.test.js [Senken].",
    "probe": [
     "tests/format-herkunft.test.js"
@@ -380,10 +392,10 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_formatInhaltKnoten",
-   "zeile": 29375,
-   "abdruck": "0798c7e04c3607bf",
+   "zeile": 21190,
+   "abdruck": "599f947346596917",
    "anzahl": 1,
-   "code": "warn.innerHTML = svgIcon(ICONS.alertTriangle, 14)",
+   "code": "warn.innerHTML = svgIcon(ICONS.alertTriangle, 'iconNote')",
    "grund": "festes SVG aus ICONS, kein Nutzerwert: das Argument ist eine ICONS-Konstante mit fester Größe; Name, Wert, Herkunft und Ziel der Zeile gehen nur über textContent und Attribute (U2-ADR-465 Nachtrag W6b, Bau aus Elementen 08.11.2026). Gehalten von tests/format-herkunft.test.js [Senken].",
    "probe": [
     "tests/format-herkunft.test.js"
@@ -392,7 +404,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "anlassFertigZeigen",
-   "zeile": 29629,
+   "zeile": 21628,
    "abdruck": "0e93d6c432a07dc6",
    "anzahl": 1,
    "code": "c.innerHTML = anlassFertigHTML(f)",
@@ -401,11 +413,11 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderEinlesen",
-   "zeile": 44994,
-   "abdruck": "8ba631a6b2204de0",
+   "zeile": 36658,
+   "abdruck": "96cde058eb63d075",
    "anzahl": 1,
    "code": "c.innerHTML = '<div class=\"content-narrow einlesen-seite\" data-ansicht=\"einlesen\">' + '<div class=\"bereich-kopf\"><h1>' + esc(STRINGS.einlesenSeiteTitel) + '</h1></div>' + textElement('p', 'class=\"sekt",
-   "grund": "renderEinlesen (U-6 Einlesen-Seite, U-3 eine Tür): nur feste Struktur und esc(STRINGS…), keine Nutzerdaten; die Zeile Freigabe-Link (#einlesen-shl) trägt feste Attribute und esc(STRINGS.shlEmpfangTitel), die Wege-Zeilen sind entfallen (17.11.2026). Der schließende Rahmen kommt seit U-3b aus der folgenden Zeile. Seit 28.11.2026 (leerer Text): die STRINGS-Sätze laufen über textElement, das escapeHTML anwendet und bei leerem Satz kein Element setzt.",
+   "grund": "renderEinlesen (U-6 Einlesen-Seite, U-3 eine Tür): nur feste Struktur und esc(STRINGS…), keine Nutzerdaten; die Zeile Freigabe-Link (#einlesen-freigabe-link) trägt feste Attribute und esc(_linkText(…)), den Satz nennt die Angabe link-share ab Werk, die Wege-Zeilen sind entfallen (17.11.2026). Der schließende Rahmen kommt seit U-3b aus der folgenden Zeile. Seit 28.11.2026 (leerer Text): die STRINGS-Sätze laufen über textElement, das escapeHTML anwendet und bei leerem Satz kein Element setzt. Seit 24.12.2026 steht der Satz der Ablage im Sprachmodul: satzMit(esc(STRINGS…)) setzt ziehen und knopf ein, beide festes Markup mit esc(STRINGS…).",
    "probe": [
     "tests/umbau-einlesen-seite.test.js"
    ]
@@ -413,7 +425,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderEinlesen",
-   "zeile": 45003,
+   "zeile": 36666,
    "abdruck": "2506cf304a66251b",
    "anzahl": 1,
    "code": "c.innerHTML = [c.innerHTML, _einlesenPosteingangHTML(), '</div>'].join('')",
@@ -426,7 +438,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderUebergabeProtokoll",
-   "zeile": 48849,
+   "zeile": 40620,
    "abdruck": "5f769ac393443b4f",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -435,7 +447,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "zeigeKernFehler",
-   "zeile": 52670,
+   "zeile": 44717,
    "abdruck": "6d2007c8b2262951",
    "anzahl": 1,
    "code": "box.innerHTML = '<h3 id=\"modal-titel\">' + (titelHTML != null ? titelHTML : escapeHTML(String(titel))) + '</h3>' + '<div class=\"modal-koerper\">' + koerperHTML + '</div>' + '<div class=\"modal-aktionen\">",
@@ -447,7 +459,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_installBlockAktualisieren",
-   "zeile": 52931,
+   "zeile": 44979,
    "abdruck": "b35fd5e8c004083b",
    "anzahl": 1,
    "code": "hosts[i].innerHTML = blockHtml",
@@ -456,7 +468,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_sucheVerdrahten",
-   "zeile": 53361,
+   "zeile": 45486,
    "abdruck": "dc2886099ca45459",
    "anzahl": 1,
    "code": "liste.innerHTML = leer",
@@ -468,7 +480,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_sucheVerdrahten",
-   "zeile": 53395,
+   "zeile": 45520,
    "abdruck": "df32084762622f0c",
    "anzahl": 1,
    "code": "liste.innerHTML = html",
@@ -480,39 +492,41 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderWelcome",
-   "zeile": 56966,
-   "abdruck": "cb7596e194c12377",
+   "zeile": 45611,
+   "abdruck": "063e76e8cdbb767a",
    "anzahl": 1,
-   "code": "el.innerHTML = '<div class=\"welcome-kopf\">' + vorDepotSprachKnopfHTML() + '<h1 class=\"welcome-brand\" id=\"overlay-titel\">' + _vdBildmarkeHTML('welcome-logo-mark') + '<span class=\"welcome-wort\"><span cl",
-   "grund": "renderWelcome: auch der Leitsatz steht als escapeHTML(vorDepotText('welcomeLeitsatz')) darin (17.11.2026, Design D04–D07/M01, fester Text). jedes vorDepotText(...) steht in escapeHTML. Sonst gibt es nur feste Literale (der leere Behälter w-ablageorte, U2-ADR-463), svgIcon(ICONS.x), installBlock aus _installBlockHTML, das ebenfalls maskiert ist, und die Bildmarke: _vdBildmarkeHTML liefert genau zwei Formen (Probe tests/white-label-bildmarke-formen.test.js): das feste Vivodepot-SVG oder, nur in Modell B, ein <img>, dessen src allein das Logo der Bau-Region ist, geprüft mit _brandingLogoZulaessig (data:image/(png|jpeg);base64, höchstens 200 KB) und escapeAttr-maskiert; die Klasse ist an jedem Aufrufort ein festes Literal und ebenfalls maskiert. Kein Wert aus Depot-Datei oder Einlass. Neu geprüft am 06.10.2026. 07.10.2026: auch „Depot anlegen“ (welcomeDepotAnlegen) und „Erst umsehen“ (welcomeHierAnfangen) gehen über escapeHTML(vorDepotText(...)); Probe [Einstieg·Escape] mit Rot-Beweis in tests/umschau-eintragen-klasse.test.js. Seit „Einstieg nach Zustand“ (13.10.2026) steht dort auch der Speicher-Hinweis: sein Text ist STRINGS.internSpeicherProbeFehlgeschlagen in escapeHTML, sichtbar gemacht über die Eigenschaft hidden, nicht über HTML. 29.10.2026: der Sprachknopf kommt aus vorDepotSprachKnopfHTML(); Sprachcode (Schlüssel der Modul-Registry) in escapeAttr, sein Name (Intl.DisplayNames, sonst der Code) in escapeHTML; Probe [Vor-Depot·Kern·Escape] mit Rot-Beweis in tests/vor-depot-sprachwahl-module.test.js. 01.11.2026: am Ende steht die leise Haftungszeile (ueberHinweiseVorDepotZeileHTML): STRINGS.fussHaftung und STRINGS.ueberHinweiseTitel in escapeHTML, sonst feste Literale; Probe tests/ueber-und-hinweise-erreichbar.test.js. vorDepotSpracheOhneModulHTML() (14.12.2026, Vor-Depot ohne volles Sprachmodul): der Satz steht in escapeHTML, der Knopf kommt aus _aktualisierungsKnopfHTML über textElement (maskiert), die Adresse ist nur der host aus new URL der Marke.",
+   "code": "el.innerHTML = '<div class=\"welcome-kopf\">' + vorDepotSprachKnopfHTML() + '<h1 class=\"welcome-brand\" id=\"overlay-titel\">' + _vdBildmarkeHTML('welcome-logo-mark') + '<span class=\"welcome-wort\">' + _wor",
+   "grund": "renderWelcome: auch der Leitsatz steht als escapeHTML(vorDepotText('welcomeLeitsatz')) darin (17.11.2026, Design D04–D07/M01, fester Text). jedes vorDepotText(...) steht in escapeHTML. Sonst gibt es nur feste Literale (der leere Behälter w-ablageorte, U2-ADR-463), svgIcon(ICONS.x), installBlock aus _installBlockHTML, das ebenfalls maskiert ist, und die Bildmarke: _vdBildmarkeHTML liefert genau zwei Formen (Probe tests/white-label-bildmarke-formen.test.js): das feste Vivodepot-SVG oder, nur in Modell B, ein <img>, dessen src allein das Logo der Bau-Region ist, geprüft mit _brandingLogoZulaessig (data:image/(png|jpeg);base64, höchstens 200 KB) und escapeAttr-maskiert; die Klasse ist an jedem Aufrufort ein festes Literal und ebenfalls maskiert. Kein Wert aus Depot-Datei oder Einlass. Neu geprüft am 06.10.2026. 07.10.2026: auch „Depot anlegen“ (welcomeDepotAnlegen) und „Erst umsehen“ (welcomeHierAnfangen) gehen über escapeHTML(vorDepotText(...)); Probe [Einstieg·Escape] mit Rot-Beweis in tests/umschau-eintragen-klasse.test.js. Seit „Einstieg nach Zustand“ (13.10.2026) steht dort auch der Speicher-Hinweis: sein Text ist STRINGS.internSpeicherProbeFehlgeschlagen in escapeHTML, sichtbar gemacht über die Eigenschaft hidden, nicht über HTML. 29.10.2026: der Sprachknopf kommt aus vorDepotSprachKnopfHTML(); Sprachcode (Schlüssel der Modul-Registry) in escapeAttr, sein Name (Intl.DisplayNames, sonst der Code) in escapeHTML; Probe [Vor-Depot·Kern·Escape] mit Rot-Beweis in tests/vor-depot-sprachwahl-module.test.js. 01.11.2026: am Ende steht die leise Haftungszeile (ueberHinweiseVorDepotZeileHTML): STRINGS.fussHaftung und STRINGS.ueberHinweiseTitel in escapeHTML, sonst feste Literale; Probe tests/ueber-und-hinweise-erreichbar.test.js. vorDepotSpracheOhneModulHTML() (14.12.2026, Vor-Depot ohne volles Sprachmodul): der Satz steht in escapeHTML, der Knopf kommt aus _aktualisierungsKnopfHTML über textElement (maskiert), die Adresse ist nur der host aus new URL der Marke. 23.12.2026: die Wortmarke kommt aus _wortmarkeHTML: Klassen als feste Literale, die ein oder zwei Stücke der Bau-Region WORTMARKE (App-Angaben, vom Bau gegen eine Form ohne <, > und Anführungszeichen geprüft) über escapeHTML, ohne Region der Markenname über escapeHTML; Probe [Wortmarke] in tests/marke-anzeige-anwenden.test.js.",
    "probe": [
     "tests/white-label-bildmarke-formen.test.js",
     "tests/umschau-eintragen-klasse.test.js",
     "tests/willkommen-speicher-hinweis-escape.test.js",
     "tests/vor-depot-sprachwahl-module.test.js",
     "tests/ueber-und-hinweise-erreichbar.test.js",
-    "tests/vor-depot-sprache-ohne-volles-modul.test.js"
+    "tests/vor-depot-sprache-ohne-volles-modul.test.js",
+    "tests/marke-anzeige-anwenden.test.js"
    ]
   },
   {
    "datei": "vivodepot.html",
    "funktion": "renderCryptoOverlay",
-   "zeile": 53668,
-   "abdruck": "981664e00eac81c8",
+   "zeile": 45796,
+   "abdruck": "5de0d9648b0fcc8c",
    "anzahl": 1,
-   "code": "el.innerHTML = '<div class=\"karte entsperren-karte\">' + '<div class=\"entsperren-kopf\">' + '<p class=\"welcome-brand\">' + _vdBildmarkeHTML('welcome-logo-mark') + '<span class=\"welcome-wort\"><span class=",
-   "grund": "Die vorDepotText-Texte stehen in escapeHTML. dateiZeile maskiert _cryptoDatei.name, den Namen der gewählten Datei, mit escapeHTML; alles Übrige sind feste Literale, ICONS und die Bildmarke: _vdBildmarkeHTML liefert genau zwei Formen (Probe tests/white-label-bildmarke-formen.test.js): das feste Vivodepot-SVG oder, nur in Modell B, ein <img>, dessen src allein das Logo der Bau-Region ist, geprüft mit _brandingLogoZulaessig (data:image/(png|jpeg);base64, höchstens 200 KB) und escapeAttr-maskiert; die Klasse ist an jedem Aufrufort ein festes Literal und ebenfalls maskiert. Kein Wert aus Depot-Datei oder Einlass. Neu geprüft am 06.10.2026. 29.10.2026: der Sprachknopf kommt aus vorDepotSprachKnopfHTML(); Sprachcode (Schlüssel der Modul-Registry) in escapeAttr, sein Name (Intl.DisplayNames, sonst der Code) in escapeHTML; Probe [Vor-Depot·Kern·Escape] mit Rot-Beweis in tests/vor-depot-sprachwahl-module.test.js. 01.11.2026: am Ende steht die leise Haftungszeile (ueberHinweiseVorDepotZeileHTML): STRINGS.fussHaftung und STRINGS.ueberHinweiseTitel in escapeHTML, sonst feste Literale; Probe tests/ueber-und-hinweise-erreichbar.test.js. 06.11.2026 (Zielbild 03): die Karte trägt Marke, Sprachknopf, Überschrift „Willkommen zurück“ und zwei leise Wege; jeder vorDepotText-Text steht in escapeHTML, sonst feste Literale. Probe tests/sperrschirm-und-dialog-texte-maskiert.test.js mit Rot-Beweis. 07.11.2026 (Import-Anzeige): neu sind zwei Blöcke mit Zweitknöpfen nach einer Abweisung (crypto-fehler-weiter: mappeAndereDatei, fehlerbeschreibungSpeichern; crypto-fehler-misch: sicherungsdateiOeffnen); jeder Text steht in escapeHTML(vorDepotText(...)), ids und Klassen sind feste Literale. Kein neuer eingesetzter Wert. 11.11.2026: beide Fassungen zusammengeführt (Gestaltungs-Kette b20 auf den Kanon), dieselben Maskierungen. 20.11.2026 (v1070, Öffnen-Schirm): neu ist der Baustein _dateiFassungZeileHTML; beide Sätze (oeffnenFassungSatz mit dem Datum aus BUILD_DATUM, oeffnenFassungLink mit dem Host der Aktualisierungs-Adresse der Marke) stehen in escapeHTML, ids und Klassen sind feste Literale. Kein Wert aus Depot-Datei oder Einlass. Seit 24.11.2026 (Anlegen: Schreibweise) steht der Hinweis zur Schreibweise am Feld: ein Text aus vorDepotText in escapeHTML, die Kennung des Hinweises fest bzw. escapeAttr(id).",
+   "code": "el.innerHTML = '<div class=\"karte entsperren-karte\">' + '<div class=\"entsperren-kopf\">' + '<p class=\"welcome-brand\">' + _vdBildmarkeHTML('welcome-logo-mark') + '<span class=\"welcome-wort\">' + _wortmar",
+   "grund": "Die vorDepotText-Texte stehen in escapeHTML. dateiZeile maskiert _cryptoDatei.name, den Namen der gewählten Datei, mit escapeHTML; alles Übrige sind feste Literale, ICONS und die Bildmarke: _vdBildmarkeHTML liefert genau zwei Formen (Probe tests/white-label-bildmarke-formen.test.js): das feste Vivodepot-SVG oder, nur in Modell B, ein <img>, dessen src allein das Logo der Bau-Region ist, geprüft mit _brandingLogoZulaessig (data:image/(png|jpeg);base64, höchstens 200 KB) und escapeAttr-maskiert; die Klasse ist an jedem Aufrufort ein festes Literal und ebenfalls maskiert. Kein Wert aus Depot-Datei oder Einlass. Neu geprüft am 06.10.2026. 29.10.2026: der Sprachknopf kommt aus vorDepotSprachKnopfHTML(); Sprachcode (Schlüssel der Modul-Registry) in escapeAttr, sein Name (Intl.DisplayNames, sonst der Code) in escapeHTML; Probe [Vor-Depot·Kern·Escape] mit Rot-Beweis in tests/vor-depot-sprachwahl-module.test.js. 01.11.2026: am Ende steht die leise Haftungszeile (ueberHinweiseVorDepotZeileHTML): STRINGS.fussHaftung und STRINGS.ueberHinweiseTitel in escapeHTML, sonst feste Literale; Probe tests/ueber-und-hinweise-erreichbar.test.js. 06.11.2026 (Zielbild 03): die Karte trägt Marke, Sprachknopf, Überschrift „Willkommen zurück“ und zwei leise Wege; jeder vorDepotText-Text steht in escapeHTML, sonst feste Literale. Probe tests/sperrschirm-und-dialog-texte-maskiert.test.js mit Rot-Beweis. 07.11.2026 (Import-Anzeige): neu sind zwei Blöcke mit Zweitknöpfen nach einer Abweisung (crypto-fehler-weiter: mappeAndereDatei, fehlerbeschreibungSpeichern; crypto-fehler-misch: sicherungsdateiOeffnen); jeder Text steht in escapeHTML(vorDepotText(...)), ids und Klassen sind feste Literale. Kein neuer eingesetzter Wert. 11.11.2026: beide Fassungen zusammengeführt (Gestaltungs-Kette b20 auf den Kanon), dieselben Maskierungen. 20.11.2026 (v1070, Öffnen-Schirm): neu ist der Baustein _dateiFassungZeileHTML; beide Sätze (oeffnenFassungSatz mit dem Datum aus BUILD_DATUM, oeffnenFassungLink mit dem Host der Aktualisierungs-Adresse der Marke) stehen in escapeHTML, ids und Klassen sind feste Literale. Kein Wert aus Depot-Datei oder Einlass. Seit 24.11.2026 (Anlegen: Schreibweise) steht der Hinweis zur Schreibweise am Feld: ein Text aus vorDepotText in escapeHTML, die Kennung des Hinweises fest bzw. escapeAttr(id). 23.12.2026: die Wortmarke kommt aus _wortmarkeHTML: Klassen als feste Literale, die ein oder zwei Stücke der Bau-Region WORTMARKE (App-Angaben, vom Bau gegen eine Form ohne <, > und Anführungszeichen geprüft) über escapeHTML, ohne Region der Markenname über escapeHTML; Probe [Wortmarke] in tests/marke-anzeige-anwenden.test.js.",
    "probe": [
     "tests/white-label-bildmarke-formen.test.js",
     "tests/vor-depot-sprachwahl-module.test.js",
     "tests/ueber-und-hinweise-erreichbar.test.js",
-    "tests/sperrschirm-und-dialog-texte-maskiert.test.js"
+    "tests/sperrschirm-und-dialog-texte-maskiert.test.js",
+    "tests/marke-anzeige-anwenden.test.js"
    ]
   },
   {
    "datei": "vivodepot.html",
    "funktion": "renderCodeOeffnen",
-   "zeile": 53985,
+   "zeile": 46131,
    "abdruck": "eed9dc8d0a14b263",
    "anzahl": 1,
    "code": "el.innerHTML = '<div class=\"welcome-kopf\"><h1 class=\"welcome-brand\" id=\"overlay-titel\">' + escapeHTML(vorDepotText('whcOeffnenCodeLabel')) + '</h1></div>' + '<p class=\"crypto-auff\" id=\"whc-oeffnen-auf",
@@ -521,7 +535,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderErledigen",
-   "zeile": 54136,
+   "zeile": 46283,
    "abdruck": "f966c8823ce361eb",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -533,55 +547,56 @@
   {
    "datei": "vivodepot.html",
    "funktion": "pwStaerkeAnzeigeVerdrahten",
-   "zeile": 54672,
-   "abdruck": "431409dbef178a50",
+   "zeile": 46829,
+   "abdruck": "0d00f0a344cae48f",
    "anzahl": 1,
-   "code": "a.innerHTML = '<span class=\"pw-staerke-balken\" aria-hidden=\"true\"><i></i><i></i><i></i></span>' + '<span class=\"pw-staerke-text\">' + escapeHTML(STRINGS.pwStaerkeLabel + ' ' + wort) + (tipp ? (' · ' + ",
+   "code": "a.innerHTML = '<span class=\"pw-staerke-balken\" aria-hidden=\"true\"><i></i><i></i><i></i></span>' + '<span class=\"pw-staerke-text\">' + escapeHTML(satzMit(STRINGS.pwStaerkeLabel, { stufe: wort })) + (tip",
    "grund": "Es werden nur STRINGS-Texte eingesetzt, alle mit escapeHTML. Das Passwort selbst gelangt nicht ins HTML; s.stufe steht nur in className."
   },
   {
    "datei": "vivodepot.html",
    "funktion": "renderBlattOverlay",
-   "zeile": 55600,
+   "zeile": 47788,
    "abdruck": "07661f8fae9790ed",
    "anzahl": 1,
    "code": "ov.innerHTML = '<div class=\"pv-dok-toolbar\">' + '<p class=\"pv-dok-hinweis\">' + escapeHTML(hinweis) + '</p>' + '<div class=\"pv-dok-knoepfe\"><button class=\"btn\" id=\"nfb-drucken\">' + escapeHTML(knopf) + ",
-   "grund": "hinweis und knopf stehen in escapeHTML; der Knopf „Herausgeben“ setzt nur STRINGS.herausgebenKnopf über escapeHTML ein und erscheint nur, wenn ein Aufrufer eine Funktion übergibt. blattHtml hat nur zwei Aufrufer: notfallblattHTML und codeblattHTML; beide setzen ausschließlich STRINGS über escapeHTML bzw. _nfbLinie ein, die ebenfalls maskiert."
+   "grund": "hinweis und knopf stehen in escapeHTML; der Knopf „Herausgeben“ setzt nur STRINGS.herausgebenKnopf über escapeHTML ein und erscheint nur, wenn ein Aufrufer eine Funktion übergibt. Die leeren Blätter kommen aus handSheetHTML, das ausschließlich STRINGS über escapeHTML einsetzt."
   },
   {
    "datei": "vivodepot.html",
    "funktion": "zeigeSchlussSicht",
-   "zeile": 56308,
-   "abdruck": "15b5c1b22296eea9",
+   "zeile": 48482,
+   "abdruck": "887b33bbfca24ca1",
    "anzahl": 1,
-   "code": "if (el) el.innerHTML = '<div class=\"welcome-kopf\">' + '<h1 class=\"welcome-brand\" id=\"overlay-titel\">' + _vdBildmarkeHTML('welcome-logo-mark') + '<span class=\"welcome-wort\"><span class=\"lw-vivo-d\">VIVO",
-   "grund": "escapeHTML(STRINGS.schlussSichtText) und die Bildmarke: _vdBildmarkeHTML liefert genau zwei Formen (Probe tests/white-label-bildmarke-formen.test.js): das feste Vivodepot-SVG oder, nur in Modell B, ein <img>, dessen src allein das Logo der Bau-Region ist, geprüft mit _brandingLogoZulaessig (data:image/(png|jpeg);base64, höchstens 200 KB) und escapeAttr-maskiert; die Klasse ist an jedem Aufrufort ein festes Literal und ebenfalls maskiert. Kein Wert aus Depot-Datei oder Einlass. Neu geprüft am 06.10.2026. Seit 28.11.2026 (leerer Text): die STRINGS-Sätze laufen über textElement, das escapeHTML anwendet und bei leerem Satz kein Element setzt.",
+   "code": "if (el) el.innerHTML = '<div class=\"welcome-kopf\">' + '<h1 class=\"welcome-brand\" id=\"overlay-titel\">' + _vdBildmarkeHTML('welcome-logo-mark') + '<span class=\"welcome-wort\">' + _wortmarkeHTML('-d') + '",
+   "grund": "escapeHTML(STRINGS.schlussSichtText) und die Bildmarke: _vdBildmarkeHTML liefert genau zwei Formen (Probe tests/white-label-bildmarke-formen.test.js): das feste Vivodepot-SVG oder, nur in Modell B, ein <img>, dessen src allein das Logo der Bau-Region ist, geprüft mit _brandingLogoZulaessig (data:image/(png|jpeg);base64, höchstens 200 KB) und escapeAttr-maskiert; die Klasse ist an jedem Aufrufort ein festes Literal und ebenfalls maskiert. Kein Wert aus Depot-Datei oder Einlass. Neu geprüft am 06.10.2026. Seit 28.11.2026 (leerer Text): die STRINGS-Sätze laufen über textElement, das escapeHTML anwendet und bei leerem Satz kein Element setzt. 23.12.2026: die Wortmarke kommt aus _wortmarkeHTML: Klassen als feste Literale, die ein oder zwei Stücke der Bau-Region WORTMARKE (App-Angaben, vom Bau gegen eine Form ohne <, > und Anführungszeichen geprüft) über escapeHTML, ohne Region der Markenname über escapeHTML; Probe [Wortmarke] in tests/marke-anzeige-anwenden.test.js.",
    "probe": [
-    "tests/white-label-bildmarke-formen.test.js"
+    "tests/white-label-bildmarke-formen.test.js",
+    "tests/marke-anzeige-anwenden.test.js"
    ]
   },
   {
    "datei": "vivodepot.html",
    "funktion": "renderSaveStatus",
-   "zeile": 63834,
-   "abdruck": "7c79e34629cdaedc",
+   "zeile": 55422,
+   "abdruck": "aad3489fe5cce943",
    "anzahl": 1,
-   "code": "if (ico) ico.innerHTML = warnZustand ? svgIcon(ICONS.alertTriangle, 16) : ''",
+   "code": "if (ico) ico.innerHTML = warnZustand ? svgIcon(ICONS.alertTriangle, 'iconText') : ''",
    "grund": "Nur feste Symbole (svgIcon aus ICONS) und die Knopfbeschriftung aus dem Textsatz über escapeHTML; der Zustand wählt nur, welches feste Symbol erscheint."
   },
   {
    "datei": "vivodepot.html",
    "funktion": "renderSaveStatus",
-   "zeile": 63868,
-   "abdruck": "64840b81d3ad5ef8",
+   "zeile": 55465,
+   "abdruck": "9755940ccd09ca9d",
    "anzahl": 1,
-   "code": "knopf.innerHTML = svgIcon(ICONS.save, 16) + svgIcon(ICONS.alertTriangle, 16) + '<span class=\"tb-save-knopf-text\">' + escapeHTML(knopfLabel) + '</span>'",
+   "code": "knopf.innerHTML = svgIcon(ICONS.save, 'iconText') + svgIcon(ICONS.alertTriangle, 'iconText') + '<span class=\"tb-save-knopf-text\">' + escapeHTML(knopfLabel) + '</span>'",
    "grund": "Nur feste Symbole (svgIcon aus ICONS) und die Knopfbeschriftung aus dem Textsatz über escapeHTML; der Zustand wählt nur, welches feste Symbol erscheint."
   },
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 63935,
+   "zeile": 55547,
    "abdruck": "0d664774140cffe2",
    "anzahl": 1,
    "code": "if (ico && !ico.innerHTML) ico.innerHTML = svgIcon(ICONS.menu)",
@@ -590,7 +605,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 63956,
+   "zeile": 55568,
    "abdruck": "060ff225dec3e61f",
    "anzahl": 1,
    "code": "btUebersicht.querySelector('.ico').innerHTML = svgIcon(ICONS.home)",
@@ -599,7 +614,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 63962,
+   "zeile": 55574,
    "abdruck": "67d0247482aa2d62",
    "anzahl": 1,
    "code": "btBereiche.querySelector('.ico').innerHTML = svgIcon(ICONS.folder)",
@@ -608,7 +623,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 63968,
+   "zeile": 55580,
    "abdruck": "466909caf7d0c828",
    "anzahl": 1,
    "code": "btEinlesen.querySelector('.ico').innerHTML = svgIcon(ICONS.fileText)",
@@ -617,7 +632,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 63974,
+   "zeile": 55586,
    "abdruck": "62bb99d235d12bfa",
    "anzahl": 1,
    "code": "btHerausgeben.querySelector('.ico').innerHTML = svgIcon(ICONS.fileDown)",
@@ -626,7 +641,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 64070,
+   "zeile": 55683,
    "abdruck": "cf44eab03bc9aac0",
    "anzahl": 1,
    "code": "kontrast.querySelector('.ico').innerHTML = svgIcon(ICONS.contrast)",
@@ -635,7 +650,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 64075,
+   "zeile": 55688,
    "abdruck": "4064824e6d61d2b0",
    "anzahl": 1,
    "code": "nacht.querySelector('.ico').innerHTML = svgIcon(ICONS.moon)",
@@ -644,7 +659,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 64089,
+   "zeile": 55702,
    "abdruck": "745d126c90aa1ff3",
    "anzahl": 1,
    "code": "if (ico) ico.innerHTML = svgIcon(ICONS.volume2)",
@@ -653,7 +668,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 64101,
+   "zeile": 55714,
    "abdruck": "7db126404a7c716d",
    "anzahl": 1,
    "code": "einst.querySelector('.ico').innerHTML = svgIcon(ICONS.settings)",
@@ -662,7 +677,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 64109,
+   "zeile": 55722,
    "abdruck": "a032fcaf300d5a37",
    "anzahl": 1,
    "code": "const ico = schliessenBtn.querySelector('.ico')",
@@ -671,7 +686,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderTopbar",
-   "zeile": 64120,
+   "zeile": 55733,
    "abdruck": "ba8be2b0c2dc3716",
    "anzahl": 1,
    "code": "const ico = pwHinweis.querySelector('.ico')",
@@ -680,11 +695,11 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderUeberHinweise",
-   "zeile": 64568,
+   "zeile": 56179,
    "abdruck": "2bf108cb204a217b",
    "anzahl": 1,
    "code": "c.innerHTML = '<div class=\"content-narrow ueber-hinweise\" data-ansicht=\"ueber-hinweise\">' + '<div class=\"bereich-kopf\"><h1>' + escapeHTML(STRINGS.ueberHinweiseTitel) + '</h1></div>' + textElement('p',",
-   "grund": "renderUeberHinweise: jeder STRINGS-Text, auch die Satzform des Haftungshinweises (ueberHaftungSaetze), steht in escapeHTML; die Abschnitte kommen aus _ueberHinweiseAbschnitteHTML, in der dasselbe gilt. Der Herkunftsort (herkunftsortHTML) setzt Texte in escapeHTML, den Impressums-Link aus VIVODEPOT_HERKUNFT_LINK (https-Konstante) und den Datenschutz-Link aus DATENSCHUTZ_LINK, beides in escapeHTML; die Kontaktadresse steht hinter dem festen Präfix mailto: (javascript: ist damit ausgeschlossen), _markeKontakt und _markeAktualisierungen prüfen die Depotwerte beim Lesen gegen _BRANDING_KONTAKT_MUSTER bzw. _BRANDING_AKTUALISIERUNGEN_MUSTER (^https://). QUELLCODE_LINK ist eine https-Konstante. Version und Build-Nummer kommen aus BUILD_VERSION und SCHALEN_STAND, das Datum aus _datumDeutsch(BUILD_DATUM), alles in escapeHTML. Die sichtbaren Pflichthinweise der Codelisten (l.lizenz, l.systemId) stehen in escapeHTML (Probe tests/fremdquellen-hinweis-sichtbar.test.js). Die Standards-Zeilen kommen aus STRINGS (_ueberStandardsHTML) in escapeHTML. Der Hinweisort „Bereitgestellt mit“ steht im Zweig !_herkunftHinweisAppAus(); der Schalter liest nur das letzte geprüfte, signierte Branding-Modul und erzeugt kein HTML aus Modulwerten. Kein Wert aus Depot-Datei oder Antwort. Geprüft am 01.11.2026, als die Seite an die Stelle der Fußzeile trat (frühere Senke renderFooter, gleiche Quellen). Seit 28.11.2026 (leerer Text): die STRINGS-Sätze laufen über textElement, das escapeHTML anwendet und bei leerem Satz kein Element setzt.",
+   "grund": "renderUeberHinweise: jeder STRINGS-Text, auch die Satzform des Haftungshinweises (ueberHaftungSaetze), steht in escapeHTML; die Abschnitte kommen aus _ueberHinweiseAbschnitteHTML, in der dasselbe gilt. Der Herkunftsort (herkunftsortHTML) setzt Texte in escapeHTML, den Impressums-Link aus HERKUNFT_LINK (https-Konstante) und den Datenschutz-Link aus DATENSCHUTZ_LINK, beides in escapeHTML; die Kontaktadresse steht hinter dem festen Präfix mailto: (javascript: ist damit ausgeschlossen), _markeKontakt und _markeAktualisierungen prüfen die Depotwerte beim Lesen gegen _BRANDING_KONTAKT_MUSTER bzw. _BRANDING_AKTUALISIERUNGEN_MUSTER (^https://). QUELLCODE_LINK ist eine https-Konstante. Version und Build-Nummer kommen aus BUILD_VERSION und SCHALEN_STAND, das Datum aus _datumDeutsch(BUILD_DATUM), alles in escapeHTML. Die sichtbaren Pflichthinweise der Codelisten (l.lizenz, l.systemId) stehen in escapeHTML (Probe tests/fremdquellen-hinweis-sichtbar.test.js). Die Standards-Zeilen kommen aus STRINGS (_ueberStandardsHTML) in escapeHTML. Der Hinweisort „Bereitgestellt mit“ steht im Zweig !_herkunftHinweisAppAus(); der Schalter liest nur das letzte geprüfte, signierte Branding-Modul und erzeugt kein HTML aus Modulwerten. Kein Wert aus Depot-Datei oder Antwort. Geprüft am 01.11.2026, als die Seite an die Stelle der Fußzeile trat (frühere Senke renderFooter, gleiche Quellen). Seit 28.11.2026 (leerer Text): die STRINGS-Sätze laufen über textElement, das escapeHTML anwendet und bei leerem Satz kein Element setzt.",
    "probe": [
     "tests/ueber-und-hinweise-erreichbar.test.js",
     "tests/fremdquellen-hinweis-sichtbar.test.js",
@@ -694,7 +709,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderSuchtreffer",
-   "zeile": 64615,
+   "zeile": 56226,
    "abdruck": "c285ce9eeb2926ef",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -706,10 +721,10 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_staleCacheWarnungAnzeigen",
-   "zeile": 64696,
-   "abdruck": "dc1fcb08f87e0e4b",
+   "zeile": 56307,
+   "abdruck": "026e7ba9f2f58cd3",
    "anzahl": 1,
-   "code": "el.innerHTML = '<span class=\"stale-warnung\">' + svgIcon(ICONS.alertTriangle, 14) + ' ' + escapeHTML(STRINGS.fussStaleCacheWarnung) + '</span>'",
+   "code": "el.innerHTML = '<span class=\"stale-warnung\">' + svgIcon(ICONS.alertTriangle, 'iconNote') + ' ' + escapeHTML(STRINGS.fussStaleCacheWarnung) + '</span>'",
    "grund": "svgIcon(ICONS.alertTriangle) plus escapeHTML(STRINGS.fussStaleCacheWarnung); die Warnung steht im eigenen Band #stale-band (01.11.2026, vorher als Anhang der Fußzeile).",
    "probe": [
     "tests/fix-a70-stale-cache-warnung.test.js"
@@ -718,7 +733,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_kreisPersonAuswahlVerdrahten",
-   "zeile": 65049,
+   "zeile": 56724,
    "abdruck": "c45b1f71248196fd",
    "anzahl": 1,
    "code": "maske.innerHTML = _personNeuMaskeHTML('kreis', '', false)",
@@ -730,7 +745,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderEintragenUebersicht",
-   "zeile": 66710,
+   "zeile": 58479,
    "abdruck": "9361fe00a27d0043",
    "anzahl": 1,
    "code": "c.innerHTML = _uebersichtHTML()",
@@ -739,11 +754,11 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_kopfLupe",
-   "zeile": 66854,
-   "abdruck": "0fae3ec3d089b0b8",
+   "zeile": 58645,
+   "abdruck": "ef5901fcbf818cdf",
    "anzahl": 1,
-   "code": "k.innerHTML = svgIcon(ICONS.search, 20)",
-   "grund": "_kopfLupe (U-8a, Lupe im Kopf): nur svgIcon(ICONS.search, 20), fester Text aus der eingefrorenen Konstante ICONS; kein Wert der Person, kein STRINGS-Text. Geprüft 17.11.2026.",
+   "code": "k.innerHTML = svgIcon(ICONS.search, 'iconRow')",
+   "grund": "_kopfLupe (U-8a, Lupe im Kopf): nur svgIcon(ICONS.search, 'iconRow'), fester Text aus der eingefrorenen Konstante ICONS; kein Wert der Person, kein STRINGS-Text. Geprüft 17.11.2026.",
    "probe": [
     "tests/suche-lupe-u8a.test.js"
    ]
@@ -751,7 +766,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderSidebar",
-   "zeile": 67085,
+   "zeile": 58876,
    "abdruck": "1e1883d7587a639f",
    "anzahl": 1,
    "code": "sb.innerHTML = html",
@@ -760,7 +775,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderSidebar",
-   "zeile": 67093,
+   "zeile": 58884,
    "abdruck": "6903f999685d4b37",
    "anzahl": 1,
    "code": "sb.insertAdjacentHTML('afterbegin', sucheHtml)",
@@ -769,7 +784,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderSidebar",
-   "zeile": 67095,
+   "zeile": 58886,
    "abdruck": "480c27af9b132cb1",
    "anzahl": 2,
    "code": "if (_platzAktionen) _platzAktionen.innerHTML = kopfAktionen",
@@ -778,7 +793,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "dokumentOeffnen",
-   "zeile": 70733,
+   "zeile": 62254,
    "abdruck": "07884a8930007c34",
    "anzahl": 1,
    "code": "ov.innerHTML = '<div class=\"pv-dok-toolbar\">' + da.toolbarHinweisHTML + (da.lueckenFelder ? _identitaetLueckenHinweisHTML(da.lueckenFelder) : '') + '<div class=\"pv-dok-knoepfe\"><button class=\"btn\" id=",
@@ -790,7 +805,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderWizard",
-   "zeile": 71832,
+   "zeile": 63288,
    "abdruck": "e51136f776799851",
    "anzahl": 1,
    "code": "if (!def) { c.innerHTML = '<div class=\"content-narrow\"><div class=\"hinweis-box\">' + STRINGS.bereichLeer + '</div></div>'; return; } const sichtbar = wizardSichtbareIndizes(def)",
@@ -799,7 +814,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderWizard",
-   "zeile": 71852,
+   "zeile": 63308,
    "abdruck": "8fb1c671b6fef07e",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -808,7 +823,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderAngehoerigenBlatt",
-   "zeile": 72627,
+   "zeile": 64060,
    "abdruck": "052daf1b3e5ed353",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -817,7 +832,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "sprachfassungHinweisAnzeigen",
-   "zeile": 72776,
+   "zeile": 64209,
    "abdruck": "d6eeebf8c8957612",
    "anzahl": 1,
    "code": "if (sprachfassungLueckenAnzahl() > 0) c.insertAdjacentHTML('afterbegin', sprachfassungHinweisHTML())",
@@ -826,7 +841,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderContent",
-   "zeile": 72901,
+   "zeile": 64335,
    "abdruck": "565df87b166f9212",
    "anzahl": 1,
    "code": "c.insertAdjacentHTML('afterbegin', namenlosHinweisHTML())",
@@ -835,7 +850,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderAuszuege",
-   "zeile": 73229,
+   "zeile": 64663,
    "abdruck": "fb0a47dedbffd339",
    "anzahl": 1,
    "code": "c.innerHTML = h",
@@ -847,16 +862,16 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderPrueftermine",
-   "zeile": 73293,
-   "abdruck": "a6890c1d1296ae1d",
+   "zeile": 64727,
+   "abdruck": "5a38ffb217f5d15c",
    "anzahl": 1,
-   "code": "c.innerHTML = '<div class=\"content-narrow\">' + '<div class=\"bereich-kopf\"><span class=\"ico\">' + icon('clock', 24) + '</span><h2>' + escapeHTML(STRINGS.prueftermineTitel) + '</h2></div>' + vorgeschlage",
+   "code": "c.innerHTML = '<div class=\"content-narrow\">' + '<div class=\"bereich-kopf\"><span class=\"ico\">' + icon('clock', 'iconHeading') + '</span><h2>' + escapeHTML(STRINGS.prueftermineTitel) + '</h2></div>' + v",
    "grund": "prueftermineSektionHTML (40008) maskiert r.id, r.name, die Meta-Texte und die Ereignistexte mit escapeHTML. Die Klasse des Ampelpunkts kommt aus einer festen Abbildung (_ampelDotKlasse). vorgeschlageneLageBannerHTML maskiert lageId und Texte."
   },
   {
    "datei": "vivodepot.html",
    "funktion": "renderDokumente",
-   "zeile": 73518,
+   "zeile": 64951,
    "abdruck": "16eef024a8eda956",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -868,7 +883,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "verdrahteDokumente",
-   "zeile": 73596,
+   "zeile": 65029,
    "abdruck": "fc6ec41b4f0d8c44",
    "anzahl": 1,
    "code": "if (chipsHost) chipsHost.innerHTML = _dokListeChipsHTML()",
@@ -880,7 +895,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "verdrahteDokumente",
-   "zeile": 73597,
+   "zeile": 65030,
    "abdruck": "d11ed1eaded1cbe1",
    "anzahl": 1,
    "code": "if (host) host.innerHTML = dokumenteListeHTML(_dokListeFilter)",
@@ -892,7 +907,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "verdrahteDokumente",
-   "zeile": 73607,
+   "zeile": 65040,
    "abdruck": "f922589e76908714",
    "anzahl": 1,
    "code": "if (suche) suche.oninput = () => { _dokListeFilter.suche = suche.value; if (host) { host.innerHTML = dokumenteListeHTML(_dokListeFilter); _dokListeZeilenVerdrahten(host); } }",
@@ -904,7 +919,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderMappe",
-   "zeile": 73734,
+   "zeile": 65167,
    "abdruck": "d6749c181bbd00f6",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -913,7 +928,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderMappe",
-   "zeile": 73756,
+   "zeile": 65189,
    "abdruck": "de0ca421dd2120f8",
    "anzahl": 1,
    "code": "host.innerHTML = mappeListeHTML(mappeSuche(eintraege, suche.value))",
@@ -922,7 +937,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderSektor",
-   "zeile": 76174,
+   "zeile": 67762,
    "abdruck": "291c392747a20509",
    "anzahl": 1,
    "code": "c.innerHTML = nichtWirksam || ('<div class=\"content-narrow\"><div class=\"hinweis-box\">' + STRINGS.bereichLeer + '</div></div>')",
@@ -931,7 +946,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderSektor",
-   "zeile": 76628,
+   "zeile": 68213,
    "abdruck": "e6ce21ad458a147e",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -940,7 +955,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderSituation",
-   "zeile": 76798,
+   "zeile": 68381,
    "abdruck": "c57bc1a04dcfe611",
    "anzahl": 1,
    "code": "if (!si) { c.innerHTML = '<div class=\"content-narrow\"><div class=\"hinweis-box\">' + STRINGS.bereichLeer + '</div></div>'; return; } const sitId = si.id",
@@ -949,7 +964,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderSituation",
-   "zeile": 77019,
+   "zeile": 68601,
    "abdruck": "8565e08fba948fc7",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -958,7 +973,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderAnfrage",
-   "zeile": 83210,
+   "zeile": 75579,
    "abdruck": "5332d5563a59d9a3",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -967,7 +982,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderZusammenstellen",
-   "zeile": 84329,
+   "zeile": 76656,
    "abdruck": "90aa4e9ecc43af25",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -979,7 +994,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "eintragebereichVerdrahten",
-   "zeile": 85291,
+   "zeile": 77519,
    "abdruck": "c3825463b6ead3ce",
    "anzahl": 1,
    "code": "if (ico) ico.innerHTML = svgIcon(ICONS.chevronRight)",
@@ -988,7 +1003,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "eintragebereichVerdrahten",
-   "zeile": 85302,
+   "zeile": 77530,
    "abdruck": "8a91c028d345d0c4",
    "anzahl": 1,
    "code": "if (ico) ico.innerHTML = svgIcon(ICONS.fileDown)",
@@ -997,7 +1012,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_refSubPickerVerdrahten",
-   "zeile": 88056,
+   "zeile": 80361,
    "abdruck": "6b18a30d5287f68d",
    "anzahl": 1,
    "code": "inlineInst.innerHTML = listenEintragInputsHTML(institutionFeld, {}) + '<button type=\"button\" class=\"btn-mini\" data-neu-anlegen=\"' + escapeAttr(fid) + '\">' + STRINGS.btnHinzufuegen + '</button> ' + '<b",
@@ -1006,7 +1021,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_refSubPickerVerdrahten",
-   "zeile": 88097,
+   "zeile": 80402,
    "abdruck": "f72a26c5b6835c43",
    "anzahl": 1,
    "code": "inline.innerHTML = _personNeuMaskeHTML(fid, '', mitGeburt)",
@@ -1018,7 +1033,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_refMehrfachVerdrahten",
-   "zeile": 88272,
+   "zeile": 80577,
    "abdruck": "aa967beafcaad2a7",
    "anzahl": 1,
    "code": "maske.innerHTML = _personNeuMaskeHTML(fid, nm, false)",
@@ -1030,7 +1045,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_refMehrfachVerdrahten",
-   "zeile": 88405,
+   "zeile": 80707,
    "abdruck": "4d3d34324af1d48c",
    "anzahl": 1,
    "code": "tmp.innerHTML = _refmZeileHTML(feld, { ref: '', override: '' })",
@@ -1038,12 +1053,12 @@
   },
   {
    "datei": "vivodepot.html",
-   "funktion": "_medikationListeVerdrahten",
-   "zeile": 88497,
-   "abdruck": "01587e17beb0f123",
+   "funktion": "_wireEntryList",
+   "zeile": 80800,
+   "abdruck": "fb2c04d10e5122c5",
    "anzahl": 1,
-   "code": "zeile.innerHTML = _medikationEintragInnenHTML(chip)",
-   "grund": "Neue Zeile der Medikationsliste nach dem Speichern: jeder Wert der Zeile geht über escapeAttr (value, Platzhalter, aria-label), die übrigen Angaben über escapeHTML, der Knopftext über escapeAttr(STRINGS.chipWeg). Geschwister von _chipFelderVerdrahten (Entscheid 02.12.2026).",
+   "code": "zeile.innerHTML = _entryInnerHTML(kind, chip)",
+   "grund": "Neue Zeile der Medikationsliste nach dem Speichern: jeder Wert der Zeile geht über escapeAttr (value, Platzhalter, aria-label), die übrigen Angaben über escapeHTML, der Knopftext über escapeAttr(STRINGS.chipWeg). Geschwister von _chipFelderVerdrahten (Entscheid 02.12.2026). Neu geprüft am 23.12.2026, als die Liste für jede Art von Eintrag gilt: Felder und Beschriftungen nennt die Art, Feldname, Klassen, Beschriftung und Beispiel gehen über escapeAttr oder escapeHTML, das Attribut ist ein fester Text im Kern.",
    "probe": [
     "tests/medikation-seite.test.js"
    ]
@@ -1051,25 +1066,25 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_chipFelderVerdrahten",
-   "zeile": 88576,
+   "zeile": 80838,
    "abdruck": "cfd046f4450ce204",
    "anzahl": 1,
    "code": "span.innerHTML = chipInnerHTML(chip)",
-   "grund": "chipInnerHTML läuft über codeChipInhaltHTML (Name, Alltags- und amtlicher Begriff, Kennung nur über escapeHTML; die Dosis über escapeHTML), dazu chipDosisKnopfHTML und escapeHTML(STRINGS.chipWeg). Eine Stelle: chipZeichnen zeichnet jeden Chip neu (Anlegen, Dosis, Unterangaben aus dem Template), Stand 03.12.2026."
+   "grund": "chipInnerHTML läuft über codeChipInhaltHTML (Name, Alltags- und amtlicher Begriff, Kennung nur über escapeHTML; die Dosis über escapeHTML), dazu entryAmountButtonHTML und escapeHTML(STRINGS.chipWeg). Eine Stelle: chipZeichnen zeichnet jeden Chip neu (Anlegen, Dosis, Unterangaben aus dem Template), Stand 03.12.2026."
   },
   {
    "datei": "vivodepot.html",
-   "funktion": "renderNotfall",
-   "zeile": 89703,
-   "abdruck": "6dab99aa1520f08f",
+   "funktion": "renderQuickView",
+   "zeile": 82119,
+   "abdruck": "6f2d8ee73927bfbe",
    "anzahl": 1,
    "code": "c.innerHTML = html",
-   "grund": "renderNotfall (55966) maskiert z.label und z.wert mit escapeHTML. notfallZeileZuEingabeHTML maskiert Sektor, Feld und Beschriftung. Roh stehen nur STRINGS (reiner Text) und svgIcon(ICONS.*)."
+   "grund": "renderQuickView maskiert z.label, z.wert, Name und Nummern mit escapeHTML, ebenso jeden Text aus den Modulen card und quick-view (_cardText, _quickText) und die Titel der Gruppen; Schlüssel der Gruppen und Schalter mit escapeAttr. rowToEntryHTML maskiert Sektor, Feld und Beschriftung. Roh stehen nur STRINGS (reiner Text) und svgIcon(ICONS.*)."
   },
   {
    "datei": "vivodepot.html",
    "funktion": "renderSubDepotKonzept",
-   "zeile": 90049,
+   "zeile": 82392,
    "abdruck": "7e31b124906f7eba",
    "anzahl": 1,
    "code": "c.innerHTML = html",
@@ -1078,7 +1093,7 @@
   {
    "datei": "vivodepot.html",
    "funktion": "renderVerwalteteDepots",
-   "zeile": 90119,
+   "zeile": 82462,
    "abdruck": "a3bd919b8855afe5",
    "anzahl": 2,
    "code": "c.innerHTML = html",

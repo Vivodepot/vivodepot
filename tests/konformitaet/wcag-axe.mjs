@@ -171,7 +171,7 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
         if (breite) await page.setViewportSize(VOLLE_BREITE);
       }
     }
-    await klickVersuch('notfall',              ['[data-notfall]']);
+    await klickVersuch('notfall',              ['[data-quick]']);
     // Mappe und Prüftermine stehen in der Gruppe „Austausch“ der Seitenleiste, die zugeklappt ist, solange keiner ihrer Einträge aktiv ist.
     const AUSTAUSCH = { aufklappen: 'details.nav-gruppe-austausch' };
     await klickVersuch('prueftermine',         [AUSTAUSCH, '[data-prueftermine]']);

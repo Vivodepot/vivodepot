@@ -6,7 +6,7 @@
    ────────────────────────────────────────────────────────────────────────
    Geprüft: die Policy-Konstante VORSORGE_EINZIGARTIG (Design-Entscheidung 4/5),
    die generalisierte Existenz-Prüfung _instrumentVorhanden() (Verallgemeinerung
-   von _vorsorgevollmachtVorhanden()), die Speicher-Sperre _listenEintragPruefen()
+   von _rowReferenceHintHTML()), die Speicher-Sperre _listenEintragPruefen()
    (Pflicht war bisher nur ein visueller Marker, hier erstmals durchgesetzt —
    kein Bestandsfeld trug vorher pflicht:true), und die Verdrahtung im echten
    Modal-Speicherpfad (flowListenEintragHinzufuegen/-Bearbeiten).

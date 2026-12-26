@@ -22,7 +22,7 @@ const { ladeKern } = require('./load-kern.js');
 const { erscheinungsbildSchriftenVorBacken } = require('../tools/lib/produkt-text-erzeugen.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
 const AB_WERK = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
 const INTER = AB_WERK.schriften.find((s) => s.pdf && s.stil === 'normal');
 const FX = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', 'pdf-schrift', n)).toString('base64');
@@ -98,4 +98,52 @@ test('[PDF-Profilschrift·Rot-Beweis] fehlt auch Inter ein Zeichen, hält der To
   const funde = K._pdfSchriftLueckenBuendeln(doc);
   assert.equal(funde.length, 1);
   assert.deepEqual(funde[0].zeichen, ['漢']);
+});
+
+/* The signs of the appearance (`pdf.satzzeichen`) stand in no text of the depot. If the profile font lacks one, the whole document is set in Inter;
+   otherwise the check before the export would hold the PDF back. The test sign stands in no fixed text, so nothing else brings it in. */
+const SIGN = '\u25AA';
+// The same font with one of its characters answering to the test sign.
+function withSign(ttf, keep) {
+  const b = Buffer.from(ttf, 'base64');
+  for (let i = 0, n = b.readUInt16BE(4); i < n; i++) {
+    const r = 12 + i * 16;
+    if (b.toString('latin1', r, r + 4) !== 'cmap') continue;
+    const cmap = b.readUInt32BE(r + 8);
+    for (let k = 0; k < b.readUInt16BE(cmap + 2); k++) {
+      const off = cmap + b.readUInt32BE(cmap + 4 + k * 8 + 4);
+      if (b.readUInt16BE(off) !== 4) continue;
+      const x2 = b.readUInt16BE(off + 6), last = off + 14, first = last + x2 + 2, delta = first + x2, sign = SIGN.codePointAt(0);
+      for (let s = 0; s < x2; s += 2) {
+        const cp = b.readUInt16BE(first + s);
+        if (cp === 0xFFFF || cp !== b.readUInt16BE(last + s) || keep.includes(String.fromCodePoint(cp))) continue;
+        if (!b.readUInt16BE(delta + x2 + s)) b.writeUInt16BE((cp + b.readUInt16BE(delta + s) - sign) & 0xFFFF, delta + s);   // the glyph stays
+        b.writeUInt16BE(sign, first + s); b.writeUInt16BE(sign, last + s);
+        return b.toString('base64');
+      }
+    }
+  }
+  return null;
+}
+test('[PDF-Profilschrift·Signs] a sign of the appearance that the profile font lacks sets the document in Inter; red proof: without it in the fixed texts the PDF is held back', () => {
+  const fixed = ladeKern({ zusatzBindungen: ZUSATZ }).V.__zusatz._pdfFesteTexte();
+  assert.ok(!fixed.includes(SIGN), 'precondition: no fixed text carries the test sign');
+  const fonts = AB_WERK.schriften.map((s) => (s.pdf ? Object.assign({}, s, { ttf: withSign(s.ttf, fixed) || s.ttf }) : s));
+  assert.ok(fonts.some((s, i) => s.ttf !== AB_WERK.schriften[i].ttf), 'precondition: Inter carries the test sign');
+  const pdf = Object.assign({}, AB_WERK.pdf, { satzzeichen: Object.assign({}, AB_WERK.pdf.satzzeichen, { listenpunkt: SIGN }) });
+  const modul = Object.assign({}, AB_WERK, { pdf, schriften: fonts.concat([Object.assign({}, INTER, { familie: 'Probeschrift' })]) });
+  const run = (K) => {
+    const doc = { text() {}, splitTextToSize: (t) => [t], getTextWidth: () => 1 };
+    K._pdfSchriftPruefungInstallieren(doc);
+    doc.text(SIGN + ' Eintrag', 10, 10);
+    return [K._pdfSchriftWaehlen(K._pdfDruckProbe()), K._pdfSchriftLueckenBuendeln(doc).flatMap((f) => [...f.zeichen])];
+  };
+  assert.deepEqual(run(ladeKern({ erscheinungsbildModul: modul, zusatzBindungen: ZUSATZ }).V.__zusatz), ['Inter', []]);
+  const core = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'), line = 'dazu(_pdfSign(name));';
+  assert.equal(core.split(line).length, 2, 'precondition: the line stands in the core once');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'pdf-signs-'));
+  try {
+    const file = path.join(dir, 'vivodepot.html'); fs.writeFileSync(file, core.replace(line, ';'));
+    assert.deepEqual(run(ladeKern({ htmlPfad: file, backen: true, erscheinungsbildModul: modul, zusatzBindungen: ZUSATZ }).V.__zusatz), ['Probeschrift', [SIGN]]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

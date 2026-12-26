@@ -99,7 +99,7 @@ test('[Brücke·Antwort·pad·Rot-Beweis] eine echte Antwort-JWE des Kerns geht 
 /* Der Grant geht nur mit POST an den Dienst des Pods oder an die Inbox der Stelle, nie als Datei in den Ordner der Brücke
    (U2-ADR-520 Nr. 3). Ein Grant per PUT oder in vivodepot/ stünde im Pod im Klartext mit Stelle, Adresse und Ablauf. */
 test('[Außenablage·Grant·Rot-Beweis] ein Grant per PUT oder in den Ordner der Brücke wird vor dem Netz abgewiesen, per POST an den Dienst geht er', async () => {
-  const L = require('../pod/lws.js');
+  const L = require(require('../tools/lib/seiten-fertigen.js').fertigerOrdner('pod') + '/lws.js');
   const grant = JSON.stringify(L.grantBauen({ storage: 'https://pod.example/', stelle: 'https://heim.example/profil#ich',
     adresse: 'https://pod.example/vivodepot/d/a.jwe', bis: '2099-12-31T00:00:00Z', zweck: null, inbox: null }));
   const gesendet = [];

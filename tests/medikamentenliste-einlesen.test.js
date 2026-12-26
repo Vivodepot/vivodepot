@@ -177,7 +177,9 @@ test('[M6·Kern ohne Inhalte] der Einleseweg nennt keinen Ressourcentyp, kein El
   const src = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
   const namen = ['Medication', 'MedicationRequest', 'MedicationDispense', 'MedicationStatement', 'dosage', 'dosageInstruction',
     'authoredOn', 'whenHandedOver', 'medicationReference', 'medicationCodeableConcept', 'StructureDefinition', 'coding', 'system'];
-  for (const n of ['_fhirProfilBasis', '_fhirRessourcenBuendelLesen', '_formatChipzuordnungKopie', '_formatChipVergleichKopie',
+  const datei = fs.readFileSync(path.join(__dirname, '..', 'formats', 'fhir-reader.js'), 'utf8').replace(/\n {2}/g, '\n');
+  for (const n of ['profileBase', 'readResources']) assert.deepEqual(namen.filter((w) => new RegExp('\\b' + w + '\\b').test(ohneKommentare(funktion(datei, n)))), [], n + ' trägt einen Namen des Standards');
+  for (const n of ['_formatChipzuordnungKopie', '_formatChipVergleichKopie',
     '_formatChipPfadLesen', '_formatChipVergleich', '_formatChipsEinlesen']) {
     const roh = ohneKommentare(funktion(src, n));
     assert.deepEqual(namen.filter((w) => new RegExp('\\b' + w + '\\b').test(roh)), [], n + ' trägt einen Namen des Standards');

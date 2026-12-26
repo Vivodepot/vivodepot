@@ -26,7 +26,7 @@ const ERGEBNIS_SIGNIERT = { format: 'vivodepot-signierstelle-ergebnis/1', antrag
   signierstelleVermerk: { jws: JSON.stringify({ payload: 'dmVybWVyaw', signatures: [{ protected: 'e30', signature: 'c2ln' }, { protected: 'e30', signature: 'c2ln' }] }), zertifikatJws: ZERT }, zeit: '2026-12-02T09:00:00Z' };
 const ERGEBNIS_ABGELEHNT = { format: 'vivodepot-signierstelle-ergebnis/1', antragId: ANTRAG_ID, signiert: false,
   grund: 'urteil-abgewiesen', fundstellen: ['R-QUELLE-01', 'R-BLOCK-03'], zeit: '2026-12-02T09:00:00Z' };
-const ANTRAG = { format: 'vivodepot-herausgeber-antragsdatei/1', art: 'vorlage', antragId: ANTRAG_ID, ausstelltag: '2026-11-30',
+const ANTRAG = { format: 'vivodepot-herausgeber-antragsdatei/2', art: 'vorlage', antragId: ANTRAG_ID, ausstelltag: '2026-11-30',
   schluesselFingerabdruck: 'F'.repeat(43), vorlageJws: JWS_MODUL };
 const leer = () => ({ ergebnis: null, ergebnisName: '', zertifikatJws: null, zertifikatName: '', zertifikatGrund: '', antrag: null, antragName: '', meldung: '' });
 
@@ -51,6 +51,8 @@ test('[Studio·Übernahme] jede Datei wird an ihrem Format erkannt', () => {
   assert.equal(art(ERGEBNIS_SIGNIERT), 'ergebnis');
   assert.equal(art(ERGEBNIS_ABGELEHNT), 'ergebnis');
   assert.equal(art(ANTRAG), 'antrag');
+  assert.equal(art(Object.assign({}, ANTRAG, { format: 'vivodepot-herausgeber-antragsdatei/1' })), 'antrag', 'ein Antrag von früher kommt weiter zurück');
+  assert.equal(art(Object.assign({}, ANTRAG, { format: 'vivodepot-herausgeber-antragsdatei/3' })), 'unlesbar');
   assert.equal(art(ZERT), 'zertifikat');
   assert.equal(art({ zertifikat: ZERT }), 'zertifikat');
   assert.equal(art(Object.assign({}, ERGEBNIS_SIGNIERT, { signierstelleVermerk: null })), 'unlesbar', 'signiert ohne Vermerk');

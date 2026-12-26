@@ -1,11 +1,12 @@
 'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
 /* ═════════════════════════════════════════════════════════════════
-   Der Hinweis LicenseRef-Vivodepot-Vorlagen steht in Kern und Lese-App, erzeugt aus der einen Quelle (U2-ADR-514 Nr. 2 und 6)
+   Der Hinweis LicenseRef-Vivodepot-Vorlagen steht in jeder ausgelieferten Anwendung, eingesetzt aus der einen Quelle (U2-ADR-514 Nr. 2 und 6)
    ─────────────────────────────────────────────────────────────────
    Ab der Umstellungsfassung stehen Vivodepots eigene Vorlagen unter einem kurzen Hinweis statt EUPL; das Programm bleibt EUPL-1.2.
-   Diese Datei ist die Probe der DAUERHAFTEN Region VORLAGEN-HINWEIS (tools/geruest-waechter-grundlinie.json, regionen.dauerhaft):
-   rot, wenn die Region fehlt oder von tools/vorlagen-hinweis.json abweicht, wenn ein Kopf die Kennung nicht trägt, oder wenn ein Kopf
-   sich noch als Ganzes zur EUPL erklärt („Lizenziert unter der European Union Public Licence“), was den Hinweis aufhöbe.
+   In den Quelldateien ist die Region VORLAGEN-HINWEIS leer (23.12.2026), der Bau setzt den Wortlaut ein (tools/lib/bibliotheken-einsetzen.js).
+   Rot, wenn die Quelldatei Wortlaut trägt, wenn die gebaute Anwendung ihn nicht oder anders als tools/vorlagen-hinweis.json trägt, wenn ein
+   Bauweg ohne Modul durchläuft, wenn ein Kopf die Kennung nicht trägt, oder wenn ein Kopf sich noch als Ganzes zur EUPL erklärt
+   („Lizenziert unter der European Union Public Licence“), was den Hinweis aufhöbe.
    ═════════════════════════════════════════════════════════════════ */
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -14,11 +15,15 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const H = require('../tools/vorlagen-hinweis-schreiben.js');
+const B = require('../tools/lib/bibliotheken-einsetzen.js');
+const P = require('../tools/lib/produkt-text-erzeugen.js');
 const { istOeffentlich } = require('./helfer/nur-privat.js');
 
 const REPO = path.join(__dirname, '..');
 const WERKZEUG = path.join(REPO, 'tools', 'vorlagen-hinweis-schreiben.js');
 const lese = (d) => fs.readFileSync(path.join(REPO, d), 'utf8');
+/** Der Träger, wie er hinausgeht: der Bauschritt hat den Wortlaut eingesetzt. */
+const gebaut = (d) => B.mitBibliothekenLesen(path.join(REPO, d));
 const fahre = (args) => spawnSync(process.execPath, [WERKZEUG, ...args], { encoding: 'utf8', timeout: 60000 });
 const WEG = [];
 after(() => { for (const d of WEG) fs.rmSync(d, { recursive: true, force: true }); });
@@ -43,12 +48,48 @@ function maengel(text, soll) {
   return m;
 }
 
-test('[Vorlagen-Hinweis] jeder Träger trägt Region, Kennung und Verweis, byte-gleich aus der Quelle (Werkzeug Exit 0)', () => {
+test('[Vorlagen-Hinweis] die Quelldatei trägt die Region leer, die gebaute Anwendung Region, Kennung und Verweis, byte-gleich aus der Quelle', () => {
   const r = fahre(['--check']);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal((r.stdout.match(/: gleich/g) || []).length, H.TRAEGER.length, 'Positivkontrolle: jeder Träger wurde verglichen');
   const soll = H.blockErzeugen(H.quelleLesen());
-  for (const t of H.TRAEGER) assert.deepEqual(maengel(lese(t.datei), soll), [], t.datei);
+  for (const t of H.TRAEGER) {
+    assert.deepEqual(maengel(lese(t.datei), H.blockErzeugen(null)), [], t.datei + ': Quelldatei');
+    const text = gebaut(t.datei);
+    assert.deepEqual(maengel(text, soll), [], t.datei + ': gebaut');
+    assert.equal(B.kernMitBibliotheken(text), text, t.datei + ': zweimal bauen ändert nichts');
+  }
+});
+
+test('[Vorlagen-Hinweis · Rot-Beweis] ohne Modul oder mit beschnittenem Modul bricht jeder Bauweg ab', () => {
+  const roh = lese('tools/vorlagen-hinweis.json');
+  const q = JSON.parse(roh);
+  const ohne = (f) => { const m = JSON.parse(roh); f(m); return JSON.stringify(m); };
+  const faelle = [[null, /fehlt — ohne Lizenz und Urheberangabe/], ['{', /kein JSON/], [ohne((m) => { delete m.modulTyp; }), /modulTyp/],
+    [ohne((m) => { delete m.fassung; }), /fassung fehlt/], [ohne((m) => { m.kennung = 'EUPL-1.2'; }), /falsche Kennung/],
+    [ohne((m) => { m.gesamt.de = ' '; }), /gesamt\.de fehlt/], [ohne((m) => { delete m.einzeln; }), /einzeln\.de fehlt/],
+    [ohne((m) => { m.beitrag.en = 'Free for all.'; }), /beitrag\.en ohne Urheberangabe/], [ohne((m) => { m.gesamt.en += ' v1.0.1'; }), /nennt eine Fassung selbst/]];
+  for (const t of H.TRAEGER) {
+    for (const [inhalt, muster] of faelle) assert.throws(() => B.hinweisEinsetzen(lese(t.datei), () => inhalt), muster, t.datei);
+  }
+  assert.equal(B.hinweisLesen(roh).gesamt.de, q.gesamt.de.split('{fassung}').join(q.fassung), 'Gegenprobe: das vollständige Modul geht durch');
+  // Weg Ordner: ein Stand mit Bibliotheken, aber ohne das Modul.
+  const stand = fs.mkdtempSync(path.join(os.tmpdir(), 'vorlagen-stand-'));
+  WEG.push(stand);
+  fs.cpSync(B.ORDNER, path.join(stand, 'bibliotheken'), { recursive: true });
+  for (const t of H.TRAEGER) assert.throws(() => B.kernMitBibliotheken(lese(t.datei), { ordner: path.join(stand, 'bibliotheken') }), /vorlagen-hinweis\.json fehlt/, t.datei);
+  // Weg Commit: Bibliotheken und Modul aus demselben Commit; fehlt das Modul dort, hilft kein anderer Stand aus.
+  const git = (mitModul) => ([, ziel]) => {
+    const pfad = ziel.slice(ziel.indexOf(':') + 1);
+    if (!mitModul && pfad === B.HINWEIS_DATEI) throw new Error('gibt es dort nicht');
+    return fs.readFileSync(path.join(REPO, pfad));
+  };
+  assert.throws(() => B.kernMitBibliotheken(lese('vivodepot.html'), { holen: B.ausCommit(git(false), 'x') }), /vorlagen-hinweis\.json fehlt/);
+  assert.equal(B.kernMitBibliotheken(lese('vivodepot.html'), { holen: B.ausCommit(git(true), 'x') }), gebaut('vivodepot.html'));
+  // Weg Produkt: wer den Schritt auslässt, bekommt kein Produkt.
+  const leer = (d) => gebaut(d).replace(B.hinweisZeile(H.quelleLesen()), () => B.HINWEIS_LEER);
+  assert.throws(() => P.produktTextErzeugen(leer('vivodepot.html'), { modulauswahl: [] }), /Lizenz und Urheberschaft der Vorlagen ist nicht eingesetzt/);
+  assert.throws(() => P.leseTextErzeugen(leer('vivodepot-lesen.html'), { unsignierteModule: [] }), /Lizenz und Urheberschaft der Vorlagen ist nicht eingesetzt/);
 });
 
 test('[Vorlagen-Hinweis] die Quelle trägt alle drei Formen in beiden Sprachen, die Fassung und die Kennung', () => {
@@ -76,7 +117,7 @@ test('[Vorlagen-Hinweis · Rot-Beweis] eine Quelle ohne die Form beitrag bricht 
 
 test('[Vorlagen-Hinweis · Rot-Beweis] fehlende Region, geänderter Satz, alter Kopf und Gesamterklärung zur EUPL sind rot', () => {
   const soll = H.blockErzeugen(H.quelleLesen());
-  const kern = lese('vivodepot.html');
+  const kern = gebaut('vivodepot.html');
   const b = H.blockFinden(kern);
   assert.deepEqual(maengel(kern.slice(0, b.a) + kern.slice(b.e), soll), ['region-fehlt']);
   assert.deepEqual(maengel(kern.replace('ohne weitere Kosten', 'kostenlos'), soll), ['region-weicht-ab']);
@@ -88,7 +129,7 @@ test('[Vorlagen-Hinweis · Rot-Beweis] fehlende Region, geänderter Satz, alter 
 test('[Vorlagen-Hinweis · Rot-Beweis] das Werkzeug meldet eine abweichende Region mit Exit 1 und schreibt sie neu', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vorlagen-hinweis-'));
   WEG.push(tmp);
-  for (const t of H.TRAEGER) fs.writeFileSync(path.join(tmp, t.datei), lese(t.datei).replace('unbefristet und unwiderruflich', 'unbefristet'));
+  for (const t of H.TRAEGER) fs.writeFileSync(path.join(tmp, t.datei), lese(t.datei).replace(B.HINWEIS_LEER, "const VORLAGEN_HINWEIS = Object.freeze({ kennung: 'von Hand' });"));
   for (const d of TEXTE_IM_STAND) kopiere(tmp, d, lese(d));
   const rot = fahre(['--check', '--depot', tmp]);
   assert.equal(rot.status, 1, rot.stdout);
@@ -128,7 +169,7 @@ test('[Vorlagen-Hinweis · Fassung · Rot-Beweis] ein Lizenztext mit anderer Fas
    außer in den Lizenztexten auch im Dateikopf von Kern, Lese-App und Studio und im Textsatz (strings:herkunftLizenzhinweis, DE-Modul,
    EN-Vollabdeckung und die daraus erzeugten Module) — dort von Hand. Abnahme: eine andere Fassung allein in der Quelle ändert jede
    dieser Stellen, danach ist --check gleich und keine Stelle nennt die alte Fassung. */
-test('[Vorlagen-Hinweis · Fassung · eine Quelle] eine andere Fassung in der Quelle ändert Kopf, Region, Lizenztexte und Textsatz', () => {
+test('[Vorlagen-Hinweis · Fassung · eine Quelle] eine andere Fassung in der Quelle ändert Kopf, eingesetzte Region, Lizenztexte und Textsatz', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vorlagen-quelle-'));
   WEG.push(tmp);
   const q = H.quelleLesen();
@@ -147,6 +188,10 @@ test('[Vorlagen-Hinweis · Fassung · eine Quelle] eine andere Fassung in der Qu
     const alt = new RegExp('\\b(?:Fassung|version) ' + q.fassung.replace(/\./g, '\\.') + '\\b|fassung: "' + q.fassung + '"');
     assert.doesNotMatch(text, alt, d + ': nennt die alte Fassung nicht mehr');
     assert.ok(text.includes(neu), d + ': nennt die Fassung der Quelle');
+  }
+  for (const t of H.TRAEGER) {
+    const text = B.hinweisEinsetzen(fs.readFileSync(path.join(tmp, t.datei), 'utf8'), (pfad) => (pfad === B.HINWEIS_DATEI ? fs.readFileSync(quelle, 'utf8') : lese(pfad)));
+    assert.ok(H.blockFinden(text).text.includes('fassung: "' + neu + '"'), t.datei + ': die eingesetzte Region nennt die Fassung der Quelle');
   }
   for (const t of H.TRAEGER) assert.ok(H.kopfNennungen(fs.readFileSync(path.join(tmp, t.datei), 'utf8')) > 0, t.datei + ': Kopf nennt die Fassung');
 });

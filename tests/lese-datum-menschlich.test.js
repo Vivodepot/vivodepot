@@ -54,7 +54,7 @@ function leseApp() {
 
 test('[LeseDatum] Notfallblatt: deutsches Datum, nicht ISO', () => {
   const V = leseApp();
-  const werte = V.notfallKernModell().map(z => String(z.wert)).join(' | ');
+  const werte = V.cardModel().map(z => String(z.wert)).join(' | ');
   assert.ok(werte.includes('07.03.1950'),
     'Das Notfallblatt wird unter Zeitdruck von Menschen gelesen, die das Produkt nicht kennen. '
     + '„1950-03-07" ist dort keine Schoenheitsfrage: ' + werte);
@@ -79,8 +79,8 @@ test('[LeseDatum] auch die uebrigen Datums-Felder, nicht nur das Geburtsdatum', 
 test('[LeseDatum] wortgleich mit dem Kern — beide Apps zeigen dasselbe', () => {
   const K = ladeKern().V;
   K.setData(DEPOT());
-  const kern = K.notfallKernModell().map(z => z.label + '=' + z.wert).join(' | ');
-  const lese = leseApp().notfallKernModell().map(z => z.label + '=' + z.wert).join(' | ');
+  const kern = K.cardModel().map(z => z.label + '=' + z.wert).join(' | ');
+  const lese = leseApp().cardModel().map(z => z.label + '=' + z.wert).join(' | ');
   assert.equal(lese, kern,
     'Paritaet (Invariante 5): Kern und Lese-App zeigen fuer dasselbe Depot dasselbe');
 });

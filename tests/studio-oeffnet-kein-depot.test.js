@@ -41,6 +41,10 @@ const FAECHER = Object.freeze(['textsatzModule', 'rechtsraumModule', 'institutio
   'situationsModule', 'wizardsModule', 'ereignisAchseModule', 'brandingModule', 'logikModule', 'stellensatzModule',
   'erscheinungsModule', 'blattformatModule', 'bedingungskatalogModule', 'angehoerigenVorlagenModule', 'MODUL_SLOTS', 'EINLASS_REGISTER']);
 
+/* Ein Fach, das der Code liest. `STUDIO_REGISTER` ist die Konstante, die der Bau einsetzt (tools/lib/studio-register.js), kein Depot; ihre
+   Schlüssel heißen nach dem Inhalts-Modul, `institutions-arten` also wie das Fach. Jeder andere Zugriff mit dem Namen zählt. */
+const faecherIn = (code) => FAECHER.filter((f) => new RegExp('(?<!\\bSTUDIO_REGISTER\\.)\\b' + f + '\\b').test(code));
+
 function dateiEingaben(html) {
   return [...html.matchAll(/<input\b[^>]*\btype="file"[^>]*>/g)].map((m) => {
     const id = /\bid="([^"]+)"/.exec(m[0]);
@@ -70,8 +74,8 @@ test('[Studio·kein Depot·Rot-Beweis] eine neue Dateieingabe ohne Eintrag fäll
 
 test('[Studio·kein Depot] kein Studio-Code liest ein Modul-Fach eines Depots', () => {
   const code = ohneKommentare(STUDIO);
-  const treffer = FAECHER.filter((f) => new RegExp('\\b' + f + '\\b').test(code));
-  assert.deepEqual(treffer, []);
+  assert.deepEqual(faecherIn(code), []);
+  assert.equal((code.match(/\bSTUDIO_REGISTER = /g) || []).length, 1, 'das Register wird genau einmal gesetzt, vom Bau');
   // Positivkontrolle: die Fächer werden in Kommentaren erwähnt — das Muster findet sie dort, nur dort.
   assert.ok(FAECHER.some((f) => STUDIO.includes(f)), 'Positivkontrolle: im Quelltext samt Kommentaren steht mindestens ein Fach');
 });
@@ -79,5 +83,8 @@ test('[Studio·kein Depot] kein Studio-Code liest ein Modul-Fach eines Depots', 
 test('[Studio·kein Depot·Rot-Beweis] ein Lesezugriff auf ein Modul-Fach fällt auf', () => {
   const gepflanzt = STUDIO.replace('</script>', 'const _probe = (d) => d.brandingModule;\n</script>');
   const code = ohneKommentare(gepflanzt);
-  assert.ok(FAECHER.some((f) => new RegExp('\\b' + f + '\\b').test(code)));
+  assert.deepEqual(faecherIn(code), ['brandingModule']);
+  for (const zugriff of ['d.institutionsArten', "d['institutionsArten']", 'const { institutionsArten } = d', 'x.MEIN_STUDIO_REGISTER.institutionsArten']) {
+    assert.deepEqual(faecherIn(ohneKommentare(STUDIO.replace('</script>', zugriff + ';\n</script>'))), ['institutionsArten'], zugriff);
+  }
 });

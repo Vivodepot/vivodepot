@@ -13,7 +13,7 @@ const path = require('node:path');
 const { parseFarbe: rgbFarbe, verhaeltnis, ueber } = require('../tools/lib/kontrast.js');
 
 const REPO = path.join(__dirname, '..');
-const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const kern = require('../tools/lib/grundstil.js').mitGrundstil(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));   // der Text der Stilelemente kommt aus dem Grundstil-Modul
 const modul = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/erscheinung/erscheinungsbild-dummy-modul.json'), 'utf8'));
 
 const SCHUTZ = '\n<style id="schutz-stil">\n';

@@ -55,10 +55,10 @@ test('[N2·Zug1·Rotmachbarkeit] der alte Zustand (nilknown fest verdrahtet) fä
   const path = require('node:path');
   const cp = require('node:child_process');
   const KERN = path.join(__dirname, '..', 'vivodepot.html');
-  const src = fs.readFileSync(KERN, 'utf8');
-  const anker = "code: 'notasked', display: anzeigeNichtGefragt }], text: leerText };";
+  const src = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(KERN);   // the reason comes from formats/fhir-ips.js
+  const anker = "...fhir.code('nichtGefragt'), display:";
   assert.ok(src.includes(anker), 'Anker der notasked-Verdrahtung gefunden (sonst umbenannt)');
-  const mutantSrc = src.replace(anker, "code: 'nilknown', display: anzeigeNichtGefragt }], text: leerText };");
+  const mutantSrc = src.replace(anker, "...fhir.code('nichtGefragt'), code: 'nilknown', display:");
   const mutantDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kern-n2-zug1-nilknown-mutant-'));
   const mutant = path.join(mutantDir, 'kern-n2-zug1-nilknown-mutant.html');
   fs.writeFileSync(mutant, mutantSrc, 'utf8');

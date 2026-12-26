@@ -123,7 +123,7 @@ test('[Klasse-A][B2] v3-only: Konstanten gesetzt; setupMasterSession ohne Direkt
   const u = await V.depotSerialisieren();
   for (const alt of [1, 2]) {
     const fremd = JSON.parse(JSON.stringify(u)); fremd.kryptoVersion = alt;
-    await assert.rejects(() => ladeKern().V.depotLaden(fremd, PW), /kryptoVersion/,
+    await assert.rejects(() => ladeKern().V.depotLaden(fremd, PW), /krypto-fassung/,
       'depotLaden lehnt kryptoVersion ' + alt + ' ab (v3-only, vor der Ableitung)');
   }
 });
@@ -148,7 +148,7 @@ test('[Klasse-A][B2] Versions-Gate lehnt VOR der PBKDF2-Ableitung ab (Allowlist 
   webcrypto.subtle.deriveBits = function (...a) { ableitungen++; return orig.apply(this, a); };
   try {
     const K = ladeKern();
-    await assert.rejects(() => K.V.depotLaden(fremd, PW), /kryptoVersion/,
+    await assert.rejects(() => K.V.depotLaden(fremd, PW), /krypto-fassung/,
       'kryptoVersion 2 wird abgelehnt');
     assert.equal(ableitungen, 0,
       'keine einzige PBKDF2-Ableitung vor der Ablehnung (Gate liegt VOR der Schlüsselableitung)');

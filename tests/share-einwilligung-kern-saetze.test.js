@@ -1,7 +1,7 @@
 'use strict';
 /* Sätze 5 und 6b zum Teilen über die Ablage (Blatt zur Einwilligung vom 28.11.2026, freigegeben 03.12.2026), in allen vier Produkten:
    - Satz 5: Über dem Knopf zur Ablage-Seite steht eine Zeile. Sie sagt, dass dort ein Häkchen die Einwilligung gibt und ohne
-     das Häkchen nichts hochgeladen wird (shlAblageEinwilligungHinweis, im Dialog von _shlDialogZeigen).
+     das Häkchen nichts hochgeladen wird (shlAblageEinwilligungHinweis, im Dialog von _linkDialog).
    - Satz 6b: Der Knopf für den Widerruf an den Empfänger heißt „Widerruf an Empfänger“ / „Revoke with recipient“
      (uebergabeZuruecknehmenCta), damit er sich von „Freigabe zurücknehmen“ und „Eintrag löschen“ unterscheidet.
    Die Sätze kommen aus den Sprachmodulen; Pro trägt sie über seine erzeugten Sprachmodule.
@@ -29,7 +29,7 @@ function dialogHTML(opts) {
   const { V } = ladeKern(opts);
   const modale = [];
   V.ui.modal = (o) => { modale.push(o); return () => {}; };
-  V._shlDialogZeigen({ jwe: 'a.b.c.d.e', key: 'k'.repeat(43), label: 'Probe', exp: Math.floor(Date.now() / 1000) + 3600, weg: 'direkt' }, { titel: 'T', vorHTML: '' });
+  V._linkDialog({ jwe: 'a.b.c.d.e', key: 'k'.repeat(43), label: 'Probe', exp: Math.floor(Date.now() / 1000) + 3600, weg: 'direkt' }, { titel: 'T', vorHTML: '' });
   assert.equal(modale.length, 1, 'der Dialog öffnet sich');
   return { V, html: modale[0].koerperHTML };
 }
@@ -41,7 +41,7 @@ for (const produkt of PRODUKTE) {
     assert.equal(V.STRINGS.shlAblageEinwilligungHinweis, SATZ5[sprache], 'Byte für Byte die Fassung vom 03.12.2026');
     assert.equal(V.STRINGS.shlAblageOeffnenKnopf, sprache === 'de' ? 'share.vivodepot.de öffnen' : 'Open share.vivodepot.de');
     assert.equal(V.STRINGS.uebergabeZuruecknehmenCta, SATZ6B[sprache]);
-    const hinweis = html.indexOf('id="shl-einwilligung-hinweis"');
+    const hinweis = html.indexOf('id="link-share-einwilligung-hinweis"');
     const knopf = html.indexOf(V.MARKEN_ADRESSEN.shlAblage);
     assert.ok(hinweis > 0 && knopf > hinweis, 'die Zeile steht vor dem Knopf zur Ablage-Seite');
     assert.ok(html.includes(V.escapeHTML(SATZ5[sprache])), 'mit dem Wortlaut von Satz 5');
@@ -50,7 +50,7 @@ for (const produkt of PRODUKTE) {
 
 test('[Teilen·Satz 5·Rot-Beweis] ohne die Zeile im Kern fehlt der Hinweis im Dialog', () => {
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const zeile = /\n[^\n]*id="shl-einwilligung-hinweis"[^\n]*\n/;
+  const zeile = /\n[^\n]*id="link-share-einwilligung-hinweis"[^\n]*\n/;
   assert.match(quelle, zeile, 'Vorbedingung: der Kern trägt die Zeile');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-satz5-'));
   try {
@@ -95,7 +95,7 @@ test('[Teilen·Satz 5·Modul] ein anderes Branding-Modul ändert Betreiberin und
 
 // Der Verstoß: der Knopf zur Ablage nennt im Text einen anderen Host als sein Linkziel.
 function knopfVerstoesse(html) {
-  const m = /<a class="btn btn-sek" href="([^"]+)"[^>]*>(?:<svg[\s\S]*?<\/svg>)?\s*([^<]*)<\/a>/.exec(html.slice(html.indexOf('id="shl-einwilligung-hinweis"')));
+  const m = /<a class="btn btn-sek" href="([^"]+)"[^>]*>(?:<svg[\s\S]*?<\/svg>)?\s*([^<]*)<\/a>/.exec(html.slice(html.indexOf('id="link-share-einwilligung-hinweis"')));
   if (!m) return ['kein Knopf zur Ablage'];
   let host = null;
   try { host = new URL(m[1].replace(/&amp;/g, '&')).host; } catch (e) { return ['Linkziel keine Adresse: ' + m[1]]; }
@@ -119,7 +119,7 @@ test('[Teilen·Satz 5·Knopf·Hinweis] eine Adresse auf dem Host des Moduls gilt
     // Attrappe für den Ausgabeknoten: sammelt die angehängten Knoten (das Test-DOM hängt nicht an).
     const fremd = (host) => {
       const out = { textContent: '', knoten: [], appendChild(k) { this.knoten.push(k); return k; } };
-      V._shlHostBestaetigungZeigen(out, host, () => {});
+      V._linkHostConfirm(out, host, () => {});
       assert.ok(out.knoten.length > 0, 'Vorbedingung: die Bestätigung wurde gebaut');
       return out.knoten.some((k) => k.className === 'einst-hint');
     };
@@ -146,12 +146,12 @@ function ablageUmgelenkt(V) {
   const raus = [];
   const modale = [];
   V.ui.modal = (o) => { modale.push(o); return () => {}; };
-  V._shlDialogZeigen({ jwe: 'a.b.c.d.e', key: 'k'.repeat(43), label: 'Probe', exp: Math.floor(Date.now() / 1000) + 3600, weg: 'direkt' }, { titel: 'T', vorHTML: '' });
+  V._linkDialog({ jwe: 'a.b.c.d.e', key: 'k'.repeat(43), label: 'Probe', exp: Math.floor(Date.now() / 1000) + 3600, weg: 'direkt' }, { titel: 'T', vorHTML: '' });
   const html = modale[0].koerperHTML;
   if (html.includes('eingeschleust.example')) raus.push('Knopf nennt oder führt auf den Host des ungeprüften Moduls');
   if (!html.includes('href="' + V.MARKEN_ADRESSEN.shlAblage + '"')) raus.push('Linkziel ist nicht die Ablage ab Werk');
   const out = { textContent: '', knoten: [], appendChild(k) { this.knoten.push(k); return k; } };
-  V._shlHostBestaetigungZeigen(out, 'ablage.eingeschleust.example', () => {});
+  V._linkHostConfirm(out, 'ablage.eingeschleust.example', () => {});
   if (!out.knoten.some((k) => k.className === 'einst-hint')) raus.push('Link-Warnung für den fremden Host stumm');
   if (String(V.STRINGS.shlAblageEinwilligungHinweis).includes('Fremde Ablage AG')) raus.push('Satz 5 nennt die Betreiberin des ungeprüften Moduls');
   return raus;

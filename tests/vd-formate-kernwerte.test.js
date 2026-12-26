@@ -13,7 +13,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
 const BLOCK = fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'vd-formate.css'), 'utf8');
 const DEF = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'definition.json'), 'utf8'));
 const MODUL = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));

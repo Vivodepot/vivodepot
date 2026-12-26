@@ -5,7 +5,7 @@
    Anker offenbar ja").
    ────────────────────────────────────────────────────────────────────────────
    Inventur (tools/vd-messen, s. Bericht): sechs PDF-Erzeuger — flowVollDepotPdf,
-   flowBereichPdf, flowNotfallkartePdf, flowSituationPdf, uebergabeWiderrufPdfErzeugen,
+   flowBereichPdf, flowCardPdf, flowSituationPdf, uebergabeWiderrufPdfErzeugen,
    flowDokumentDateiSichern (über _dokumentPdfMitPruefung). Jeder wird hier einmal je
    Kontext (Anker als Positivkontrolle, Sub-Depot als eigentliche Probe) gefahren:
    Klick-Äquivalent (derselbe Aufruf, den der jeweilige Knopf auslöst) → Download-
@@ -84,11 +84,17 @@ async function alleSechsErzeuger(page, kontext) {
 
   await erwarteDownload(page, () => window.__vdOeffentlich.flowVollDepotPdf({ zweck: 'aufbewahren' }));
   await erwarteDownload(page, () => window.__vdOeffentlich.flowBereichPdf('identity', { zweck: 'aufbewahren' }));
-  await erwarteDownload(page, () => window.__vdOeffentlich.flowNotfallkartePdf({ zweck: 'aufbewahren' }));
+  await erwarteDownload(page, () => window.__vdOeffentlich.flowCardPdf({ zweck: 'aufbewahren' }));
 
   const sitId = await page.evaluate(() => Object.keys(window.__vdOeffentlich.SITUATION_BY_ID || {})[0] || null);
   expect(sitId, 'mindestens eine eingebaute Situation muss existieren').toBeTruthy();
-  await erwarteDownload(page, (id) => window.__vdOeffentlich.flowSituationPdf(id, { zweck: 'aufbewahren' }), sitId);
+  // Im Sub-Depot fragt das Blatt zuerst, wie die vertretende Person erscheinen will (Befund VERTRETUNGSNAME-OHNE-FRAGE, 22.12.2026).
+  await erwarteDownload(page, ([id, imSub]) => {
+    window.__vdOeffentlich.flowSituationPdf(id, { zweck: 'aufbewahren' });
+    const ohneNamen = document.getElementById('del-ohne');
+    if (!!ohneNamen !== imSub) throw new Error('Die Frage steht genau im Sub-Depot, hier: ' + !!ohneNamen);
+    if (ohneNamen) ohneNamen.click();
+  }, sitId, kontext === 'Sub-Depot');
 
   const eintrag = { kennung: 'e2e-widerruf-abc123', empfaenger: 'Test-Empfaenger', zweck: 'Test-Zweck', zeitpunkt: new Date().toISOString() };
   await erwarteDownload(page, (e) => window.__vdOeffentlich.uebergabeWiderrufPdfErzeugen(e, undefined, undefined, { zweck: 'aufbewahren' }), eintrag);

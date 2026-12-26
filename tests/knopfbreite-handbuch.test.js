@@ -44,7 +44,7 @@ test('[Knopfbreite·Handbuch] der Stilsatz dummy im Modul: Knöpfe wachsen mit d
 
 test('[Knopfbreite·Handbuch] der Exportdialog der Notfalldaten setzt seine Wege als .btn in die Knopfleiste', () => {
   const kern = fs.readFileSync(path.join(wurzel, 'vivodepot.html'), 'utf8');
-  assert.match(kern, /_ausgabeWegWaehlen\(STRINGS\.notfallAusgabeTitel,/, 'Vorbedingung: der Dialog geht über _ausgabeWegWaehlen');
+  assert.match(kern, /_ausgabeWegWaehlen\(_cardText\('handOutTitle'\),/, 'Vorbedingung: der Dialog geht über _ausgabeWegWaehlen');
   const a = kern.indexOf("'<div class=\"modal-aktionen\">' +");
   assert.ok(a > 0, 'Vorbedingung: die Knopfleiste in ui.modal');
   const leiste = kern.slice(a, kern.indexOf("'</div>';", a));

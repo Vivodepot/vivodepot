@@ -1,5 +1,5 @@
 'use strict';
-const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
+const { studioLesefassung, studioText } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 /* ═════════════════════════════════════════════════════════════════════════════
    Studio · Befund STUDIO-EMPFEHLUNG-OHNE-WEG (10.10.2026): jede Meldung hat einen Weg zur Stelle, an der sie behoben wird
    ─────────────────────────────────────────────────────────────────────────────
@@ -63,9 +63,15 @@ function beispielMeldung(ausdruck) {
     const lit = /^'((?:[^'\\]|\\.)*)'$/.exec(t);
     if (lit) return lit[1].replace(/\\(.)/g, '$1');
     if (t === 'nr') return 'Feld 1 („Name“)';
+    /* TQ('studio:…', { p1: nr, p2: … }): der Text der Quellsprache, `nr` als Feldnummer, jeder andere Wert ein Platzhalter. */
+    const tq = /^TQ\('(studio:[^']+)'/.exec(t);
+    if (tq) return String(studioText(tq[1])).replace(/\{(p\d+)\}/g, (m, p) => (new RegExp('\\b' + p + ': nr\\b').test(t) ? 'Feld 1 („Name“)' : 'X'));
     return 'X';
   }).join('');
 }
+const REGISTER = require('../tools/lib/studio-register.js').registerLesen();
+// Die Meldungen je Feld der Anschrift und der Rechtsangaben stehen im Registermodul (addressFields.missing, legalFields.invalid).
+const JE_FELD = { 'TQ(f.missing)': REGISTER.addressFields.map((f) => f.missing), 'TQ(f.invalid)': REGISTER.legalFields.map((f) => f.invalid).filter(Boolean) };
 /* Alle Meldungen der beiden Prüfungen, statisch aus dem Quelltext. */
 function meldungenAusQuelle(html) {
   const out = [];
@@ -73,7 +79,9 @@ function meldungenAusQuelle(html) {
     const q = rumpf(html, name);
     for (const m of q.matchAll(/\b(?:blocker|warnungen|fehler)\.push\(/g)) {
       const auf = m.index + m[0].length - 1;
-      out.push({ funktion: name, meldung: beispielMeldung(argumentAb(q, auf)) });
+      const argument = argumentAb(q, auf);
+      const zeilen = JE_FELD[argument] ? JE_FELD[argument].map((k) => "TQ('" + k + "')") : [argument];
+      for (const z of zeilen) out.push({ funktion: name, meldung: beispielMeldung(z) });
     }
     for (const m of q.matchAll(/\breturn \['((?:[^'\\]|\\.)*)'\]/g)) out.push({ funktion: name, meldung: m[1] });
   }
@@ -158,4 +166,27 @@ test('[Empfehlung mit Weg · Schritt 3 · Rot-Beweis] ein Render ohne pruefZeile
   const kopie = HTML.replace('res.warnungen.forEach((w) => ul.appendChild(pruefZeile(w)))', "res.warnungen.forEach((w) => ul.appendChild(el('li', { text: meldungL(w) })))");
   assert.notEqual(kopie, HTML);
   assert.doesNotMatch(rumpf(kopie, 'renderefPruefung'), /res\.warnungen\.forEach\(\(w\) => ul\.appendChild\(pruefZeile\(w\)\)\)/);
+});
+
+// 23.12.2026: die Meldungen werden an der Kennung erkannt, nicht am deutschen Satz. Dasselbe Studio mit einem anderen Wortlaut.
+test('[Empfehlung mit Weg · Kennung statt Wortlaut] Feld-Meldungen und Schlüssel-Meldung sind auch mit anderem Wortlaut dieselben', () => {
+  const g = ladeGenerator(FX);
+  const felder = [{ feldname: 'A', feldtyp: 'gibt-es-nicht', bereich: 'identity' }];
+  const messen = () => {
+    const alle = nativ(g.V.pruefeKonformitaet({ felder, anbieter: { anbieterName: '' }, publicKeyJwk: null }).blocker);
+    return { alle, feld: alle.filter((b) => g.sandbox.istFeldMeldung(b)), schluessel: alle.filter((b) => g.sandbox.meldungErkennen('studio:pruef.esWurdeNochKeinSchluesselpaar', b)) };
+  };
+  const vorher = messen();
+  assert.equal(vorher.feld.length, 2, 'Feldtyp und Pflicht-Status');
+  assert.ok(vorher.feld.every((b) => /^Feld 1/.test(b)));
+  assert.equal(vorher.schluessel.length, 1);
+  const texte = Object.assign({}, g.V.STUDIO_TEXTE[g.V.SITUATION_TITEL_QUELLE], { 'studio:pruef.feldNr': 'Posten {p1}', 'studio:pruef.feldNrName': 'Posten {p1} ({p2})',
+    'studio:pruef.esWurdeNochKeinSchluesselpaar': 'Kein Paar da.' });
+  g.V.studioTexteSaeen([{ modulTyp: 'textsatz', sprache: g.V.SITUATION_TITEL_QUELLE, moduleVersion: 1, texte }]);
+  const nachher = messen();
+  assert.equal(nachher.alle.length, vorher.alle.length);
+  assert.equal(nachher.feld.length, 2, 'dieselben Feld-Meldungen');
+  assert.deepEqual(nachher.schluessel, ['Kein Paar da.']);
+  // Rot-Beweis: die frühere Erkennung am Satzanfang fände keine mehr.
+  assert.equal(nachher.alle.filter((b) => /^Feld \d/.test(b)).length, 0);
 });

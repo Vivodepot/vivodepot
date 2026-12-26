@@ -144,8 +144,8 @@ function jsDateien(repo, ordner) {
   });
 }
 
-/** Alle Senken des Repos. */
-function senken(repo) {
+/** Alle Senken des Repos, auch die der Quelldateien, die der Bau einsetzt (crypto/, formats/ …), jede unter ihrer eigenen Datei. */
+function senken(repo, quelltexte = require('./source-files.js').textsOf(repo)) {
   const aus = [];
   for (const f of fs.readdirSync(repo).filter((x) => x.endsWith('.html')).sort()) {
     for (const s of skripte(fs.readFileSync(path.join(repo, f), 'utf8'))) aus.push(...senkenIn(s.text, f, s.zeile0));
@@ -153,6 +153,7 @@ function senken(repo) {
   for (const f of ['sw.js', ...jsDateien(repo, 'share'), ...jsDateien(repo, 'firefox-erweiterung')]) {
     if (fs.existsSync(path.join(repo, f))) aus.push(...senkenIn(fs.readFileSync(path.join(repo, f), 'utf8'), f));
   }
+  for (const [f, text] of Object.entries(quelltexte)) aus.push(...senkenIn(text, f));
   return aus;
 }
 

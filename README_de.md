@@ -37,6 +37,10 @@ Die Anwendung ist eine einzelne HTML-Datei, die vollständig im Browser läuft. 
 
 Die Vorlagen sind Teil der fertigen Produkte auf [vivodepot.de](https://vivodepot.de/?von=github). Der Bau aus dem Quelltext verwendet Ersatzvorlagen.
 
+Die Anwendungsdateien im Wurzelordner, etwa `vivodepot.html`, sind Gerüste: Die Module mit ihren Oberflächentexten und ihrer
+Gestaltung sind noch nicht eingebaut. Zum Benutzen die Anwendung mit `node tools/vier-produkte-erzeugen.js` bauen, dann
+`produkte/privat-de/vivodepot.html` öffnen. Näheres: [`DEVELOPING.md`](DEVELOPING.md) (englisch).
+
 ### Aufbau
 
 - **Kern:** Struktur
@@ -120,4 +124,4 @@ Contains content from the SNOMED CT Global Patient Set (GPS), © 2026 SNOMED Int
 
 ## Stand
 
-Fassung v1110.
+Fassung v1117.

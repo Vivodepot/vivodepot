@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="und">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,107 +19,78 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; connect-src https:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/png" href="favicon.png?v=59fe5f51">
 <meta name="referrer" content="no-referrer">
-<title>Vivodepot — Freigabe abholen / retrieve a shared document</title>
+<title data-fertigen="titel"></title>
 <link rel="stylesheet" href="empfangen.css">
 </head>
 <body class="vd-formate">
 
-<div class="sprachwahl" role="group" aria-label="Sprache / Language">
-  <button type="button" class="vd-knopf--haupt" id="sprache-de" aria-pressed="true">Deutsch</button>
-  <button type="button" class="vd-knopf--neben" id="sprache-en" aria-pressed="false">English</button>
-</div>
+<div class="sprachwahl" role="group" data-fertigen="sprachwahl"></div>
 
-<h1 class="vd-h1" data-t="titel">Freigabe abholen</h1>
+<h1 class="vd-h1" data-t="titel"></h1>
 
 <!-- Auftragsmodus: nur sichtbar, wenn Vivodepot diese Seite geöffnet und einen Auftrag geschickt hat (empfangen.js). -->
 <div class="vd-karte" id="auftrag" hidden>
-  <p data-t="auftrag-text">Abholauftrag: Den Schlüssel behält die Anwendung, die diese Seite geöffnet hat. Diese Seite holt nur die verschlüsselte Datei und gibt sie zurück.</p>
+  <p data-t="auftrag-text"></p>
   <dl id="auftrag-liste"></dl>
-  <button class="vd-knopf--haupt" id="auftrag-knopf" data-t="auftrag-knopf">Abholen und zurückgeben</button>
+  <button class="vd-knopf--haupt" id="auftrag-knopf" data-t="auftrag-knopf"></button>
   <p id="auftrag-fehler" class="vd-fehler" role="status"></p>
-  <button class="vd-knopf--haupt" id="auftrag-datei-knopf" data-t="auftrag-datei-knopf" hidden>Verschlüsselte Datei speichern (.jwe)</button>
+  <button class="vd-knopf--haupt" id="auftrag-datei-knopf" data-t="auftrag-datei-knopf" hidden></button>
 </div>
 
 
-<p class="vd-hinweis" data-t="einleitung">
-  Hat Ihnen jemand einen Freigabe-Link geschickt — eine Praxis, ein Labor, ein Krankenhaus —,
-  dann holt diese Seite das Dokument ab und entschlüsselt es auf Ihrem Gerät. Danach speichern
-  Sie es und lesen es in Vivodepot ein. Diese Seite ist NICHT Teil der Vivodepot-App; die App
-  selbst macht zu keinem Zeitpunkt einen Netzaufruf.
-</p>
+<p class="vd-hinweis" data-t="einleitung"></p>
 
-<p class="vd-hinweis" data-t="schluessel-hinweis">
-  Der Schlüssel steckt im Link und bleibt auf Ihrem Gerät. Weder der Server, der die Datei
-  ausliefert, noch Vivodepot bekommt ihn zu sehen.
-</p>
+<p class="vd-hinweis" data-t="schluessel-hinweis"></p>
 
-<p class="vd-hinweis" data-t="nicht-klicken">
-  <strong>Kommt der Link als anklickbare Adresse: bitte nicht anklicken, sondern kopieren und
-  hier einfügen.</strong> Ein Klick öffnet unter Umständen den Betrachter des Absenders, und der
-  ruft die Freigabe sofort ab — dann ist sie verbraucht, bevor Sie sie hier haben.
-</p>
+<p class="vd-hinweis" data-t="nicht-klicken"></p>
 
 <!-- Schritt 1: rein lokal. Es wird NICHTS abgerufen, solange der Knopf unten nicht gedrückt
      ist. Diese Trennung ist der ganze Zweck des zweistufigen Aufbaus — s. Warnkasten. -->
 <div class="vd-karte">
-  <label class="vd-beschriftung" for="link-eingabe" data-t="link-label">Freigabe-Link (beginnt mit <code>shlink:/</code>):</label>
+  <label class="vd-beschriftung" for="link-eingabe" data-t="link-label"></label>
   <textarea class="vd-feld--mehrzeilig" id="link-eingabe" rows="4" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-  <button class="vd-knopf--haupt" id="pruefen-knopf" data-t="pruefen-knopf">Link prüfen</button>
+  <button class="vd-knopf--haupt" id="pruefen-knopf" data-t="pruefen-knopf"></button>
   <p id="fehler-text" class="vd-fehler" role="alert"></p>
 </div>
 
 <!-- Schritt 2: erst was drinsteht, dann die Warnung, dann der Abruf. -->
 <div class="vd-karte" id="befund" hidden>
-  <p data-t="befund-text">Der Link ist lesbar. Das steht darin:</p>
+  <p data-t="befund-text"></p>
   <dl id="befund-liste"></dl>
 
-  <p class="vd-hinweis" data-t="warnung-einmal">
-    <strong>Bitte einmal lesen, bevor Sie abrufen.</strong>
-    Eine Freigabe gilt für genau einen Abruf. Danach ist der Link tot — auch für Sie.
-    Speichern Sie das Dokument also, sobald es da ist.
-  </p>
-  <p class="vd-hinweis" data-t="warnung-cors">
-    Es kann sein, dass der fremde Server den Abruf aus einem Browser nicht erlaubt. Dann
-    erscheint hier ein Fehler, obwohl der Server die Datei möglicherweise schon herausgegeben
-    hat — die Freigabe wäre dann verbraucht. Das liegt an der Gegenstelle und lässt sich von
-    hier aus nicht verhindern. Fragen Sie in dem Fall dort nach einem neuen Link.
-  </p>
+  <p class="vd-hinweis" data-t="warnung-einmal"></p>
+  <p class="vd-hinweis" data-t="warnung-cors"></p>
 
   <!-- Nur sichtbar, wenn der Link das `P`-Flag trägt. Die Absenderin teilt den Passcode
        getrennt vom Link mit — genau das ist sein Zweck. -->
   <div id="passcode-feld" hidden>
-    <label class="vd-beschriftung" for="passcode-eingabe" data-t="passcode-label">Passcode (dieser Link verlangt einen — die Absenderin hat ihn separat mitgeteilt):</label>
+    <label class="vd-beschriftung" for="passcode-eingabe" data-t="passcode-label"></label>
     <input type="text" class="vd-feld" id="passcode-eingabe" autocomplete="off" spellcheck="false" autocapitalize="characters">
   </div>
 
-  <button class="vd-knopf--haupt" id="abrufen-knopf" data-t="abrufen-knopf">Jetzt abrufen und entschlüsseln</button>
+  <button class="vd-knopf--haupt" id="abrufen-knopf" data-t="abrufen-knopf"></button>
 </div>
 
 <!-- Was der fremde Server geantwortet hat, sichtbar gemacht: die Bürgerin sieht, woher ihre
      Datei kommt. Beim Direkt-Weg (U-Flag) bleibt der Kasten leer — dort gibt es kein
      Verzeichnis, die Datei liegt unmittelbar hinter der Adresse. -->
 <div class="vd-karte" id="manifest-kasten" hidden>
-  <p class="vd-hinweis" data-t="manifest-text-hinweis">Was die Gegenstelle auf Ihren Abruf geantwortet hat — das Verzeichnis der freigegebenen Datei:</p>
+  <p class="vd-hinweis" data-t="manifest-text-hinweis"></p>
   <pre class="vd-feld--mehrzeilig" id="manifest-text"></pre>
-  <button class="vd-knopf--haupt" id="manifest-knopf" data-t="manifest-knopf">Manifest speichern</button>
+  <button class="vd-knopf--haupt" id="manifest-knopf" data-t="manifest-knopf"></button>
 </div>
 
 <!-- Schritt 3: das Ergebnis, und der Weg ins Depot. -->
 <div class="vd-karte" id="abgeholt" hidden>
-  <p data-t="abgeholt-text">Abgeholt und entschlüsselt. Das Dokument liegt jetzt in diesem Browser-Fenster — sonst nirgends.</p>
+  <p data-t="abgeholt-text"></p>
   <dl id="abgeholt-liste"></dl>
-  <button class="vd-knopf--haupt" id="speichern-knopf" data-t="speichern-knopf">Dokument speichern</button>
+  <button class="vd-knopf--haupt" id="speichern-knopf" data-t="speichern-knopf"></button>
   <div id="abgeholt-dateien"></div>
-  <p class="vd-hinweis" data-t="import-hinweis">
-    Danach in Vivodepot öffnen: <em>Daten importieren</em> → die gespeicherte Datei wählen. Der
-    Befund wird als Original in Ihrer Mappe abgelegt, unverändert.
-  </p>
-  <p class="vd-hinweis" data-t="formate-hinweis">
-    Als Original in Ihre Mappe übernimmt Vivodepot drei Dokumentarten: <strong>Laborbefund</strong>, <strong>Entlassbrief</strong> und <strong>Patientenkurzakte</strong>. Alles andere können Sie hier trotzdem abholen und speichern — die Datei gehört dann Ihnen, unabhängig davon, ob Vivodepot sie ablegt.
-  </p>
+  <p class="vd-hinweis" data-t="import-hinweis"></p>
+  <p class="vd-hinweis" data-t="formate-hinweis"></p>
 </div>
 
-<p class="vd-hinweis"><a href="https://vivodepot.de/impressum.html" rel="noreferrer noopener">Impressum</a> (legal notice) · <a href="https://vivodepot.de/datenschutz.html" rel="noreferrer noopener">Datenschutz</a> (privacy)</p>
+<p class="vd-hinweis" data-fertigen="rechtslinks"></p>
 
 <script src="empfangen.js"></script>
 </body>

@@ -2,7 +2,13 @@
 // U2-ADR-183 — Upload-Logik dieser eigenständigen Seite. Läuft NIE im Kontext von
 // vivodepot.html — das ist der ganze Punkt (connect-src 'none' bleibt dort unangetastet).
 
+/* Typ und Endung der verschlüsselten Datei. Ohne die Quelldatei (ungefertigte Seite) bleibt der Knopf aus. */
+/* SOURCE-FILE:BEGIN transfers/sealed-file.js — filled by the build. */
+const SEALED_FILE = null;
+/* SOURCE-FILE:END */
+
 const dateiEingabe = document.getElementById('datei-eingabe');
+if (SEALED_FILE) dateiEingabe.accept = '.' + SEALED_FILE.ending() + ',' + SEALED_FILE.mediaType();
 const knopf = document.getElementById('hochladen-knopf');
 const fehlerText = document.getElementById('fehler-text');
 const ergebnis = document.getElementById('ergebnis');
@@ -32,12 +38,18 @@ function b64uAusBytes(bytes) {
 }
 /* SHARE-ZURUECKNEHMEN-OHNE-WEG (07.11.2026): unabhängig vom Schalter oben bekommt die Person den Link zum Zurücknehmen
    (zuruecknehmen.html#<Lösch-Code base64url>), in einem eigenen Feld, nur in diesem Feld. Die Probe dazu läuft im Bau der Website. */
+/* Die Adresse der Seite zum Zurücknehmen, nach ihrer Rolle aus marke.json. Fehlt sie, bleibt der Knopf zum Hochladen aus: eine Freigabe ohne
+   Weg zum Zurücknehmen entsteht nicht. */
+const ruecknahmeAdresse = (marke) => {
+  const a = marke && marke.adressenNachRolle && marke.adressenNachRolle.takeBack;
+  return typeof a === 'string' && /^https:\/\/[^\s"<>#]+$/.test(a) ? a : null;
+};
 function zuruecknehmenLink(loeschHex) {
   if (!/^[0-9a-f]{64}$/.test(String(loeschHex || ''))) return '';
   const code = new Uint8Array(32);
   for (let i = 0; i < 32; i++) code[i] = parseInt(loeschHex.slice(2 * i, 2 * i + 2), 16);
   if (!texte) return '';
-  return texte.marke.adressen.shlZuruecknehmen + '#' + b64uAusBytes(code);
+  return ruecknahmeAdresse(texte.marke) + '#' + b64uAusBytes(code);
 }
 function rueckgabeText(url, loeschHex) {
   if (!RUECKGABE_MIT_LOESCH_CODE || !/^[0-9a-f]{64}$/.test(String(loeschHex || ''))) return url;
@@ -94,8 +106,8 @@ knopf.addEventListener('click', async () => {
   }
   const formular = new FormData();
   if (zeilen.length === 2) {
-    formular.append('datei', new Blob([zeilen[0]], { type: 'application/jose' }), 'teil-1.jwe');
-    formular.append('datei2', new Blob([zeilen[1]], { type: 'application/jose' }), 'teil-2.jwe');
+    formular.append('datei', new Blob([zeilen[0]], { type: SEALED_FILE.mediaType() }), 'teil-1.' + SEALED_FILE.ending());
+    formular.append('datei2', new Blob([zeilen[1]], { type: SEALED_FILE.mediaType() }), 'teil-2.' + SEALED_FILE.ending());
   } else {
     formular.append('datei', datei);
   }
@@ -133,4 +145,4 @@ knopf.addEventListener('click', async () => {
   }
 });
 
-window.shareTexte.laden('ablegen').then((api) => { texte = api; knopfStellen(); }, () => { /* ohne Module bleibt der Knopf aus */ });
+window.shareTexte.laden('ablegen').then((api) => { if (SEALED_FILE && ruecknahmeAdresse(api.marke)) texte = api; knopfStellen(); }, () => { /* ohne Module bleibt der Knopf aus */ });

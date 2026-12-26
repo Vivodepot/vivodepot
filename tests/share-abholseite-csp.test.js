@@ -14,7 +14,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const SEITE = path.join(__dirname, '..', 'share', 'empfangen.html');
+const { fertigerOrdner } = require('../tools/lib/seiten-fertigen.js');
+const SEITE = path.join(fertigerOrdner(), 'empfangen.html');
 const ERWARTETE_SKRIPTE = Object.freeze(['empfangen.js']);
 
 function cspVon(html) {

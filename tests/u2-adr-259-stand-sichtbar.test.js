@@ -219,7 +219,7 @@ test('[259·Lesen] jede Sicht mit Depot-Inhalt trägt die Marke — keine Ausnah
   const sichten = [
     ['Depot-Ansicht', () => V.renderVollExport()],
     ['Situationsblatt', () => V.renderSituationOnly(V.SITUATIONEN[0].id)],
-    ['Notfall-Sicht', () => V.renderNotfall()],
+    ['Notfall-Sicht', () => V.renderQuickView()],
   ];
   for (const [name, zeichnen] of sichten) {
     zeichnen();

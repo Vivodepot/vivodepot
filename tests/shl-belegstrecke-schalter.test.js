@@ -64,11 +64,11 @@ test('[Belegstrecke] wegEinsetzen: direkt nimmt das PDF heraus (eine Datei, U), 
     fs.writeFileSync(produkt, 'a\n' + WEG_ANKER + '\nb\n');
     const direkt = wegEinsetzen(produkt, 'direkt', ziel);
     assert.notEqual(direkt, produkt);
-    assert.ok(fs.readFileSync(direkt, 'utf8').includes('shlProviderPayload(id, { label: e.beschriftung, pdf: null, weg: "direkt" })'));
+    assert.ok(fs.readFileSync(direkt, 'utf8').includes('documentLinkParts(id, { label: e.beschriftung, pdf: null, weg: "direkt" })'));
     const kopie = wegEinsetzen(produkt, 'manifest', ziel);
     assert.notEqual(kopie, produkt);
     const text = fs.readFileSync(kopie, 'utf8');
-    assert.ok(text.includes('shlProviderPayload(id, { label: e.beschriftung, pdf, weg: "manifest" })'), text);
+    assert.ok(text.includes('documentLinkParts(id, { label: e.beschriftung, pdf, weg: "manifest" })'), text);
     assert.equal(fs.readFileSync(produkt, 'utf8'), 'a\n' + WEG_ANKER + '\nb\n', 'das Original bleibt unberührt');
   } finally {
     fs.rmSync(ziel, { recursive: true, force: true });
@@ -79,7 +79,7 @@ test('[Belegstrecke·Rot-Beweis] wegEinsetzen bricht ab, wenn der Anker fehlt od
   const ziel = fs.mkdtempSync(path.join(os.tmpdir(), 'belegstrecke-weg-'));
   try {
     const ohne = path.join(ziel, 'ohne.html');
-    fs.writeFileSync(ohne, 'shlProviderPayload(id, {})\n');
+    fs.writeFileSync(ohne, 'documentLinkParts(id, {})\n');
     assert.throws(() => wegEinsetzen(ohne, 'manifest', ziel), /0× im Produkt/);
     const doppelt = path.join(ziel, 'doppelt.html');
     fs.writeFileSync(doppelt, WEG_ANKER + '\n' + WEG_ANKER + '\n');

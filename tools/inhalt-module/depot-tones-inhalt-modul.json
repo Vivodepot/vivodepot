@@ -1,0 +1,41 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "depot-tones",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_DEPOT_TONES",
+  "eintraege": [
+    {
+      "id": "ton",
+      "satz": "subFarbeNameTon"
+    },
+    {
+      "id": "altrose",
+      "satz": "subFarbeNameAltrose"
+    },
+    {
+      "id": "nebel",
+      "satz": "subFarbeNameNebel"
+    },
+    {
+      "id": "kiesel",
+      "satz": "subFarbeNameKiesel"
+    },
+    {
+      "id": "malve",
+      "satz": "subFarbeNameMalve"
+    },
+    {
+      "id": "pfirsich",
+      "satz": "subFarbeNamePfirsich"
+    },
+    {
+      "id": "hellblau",
+      "satz": "subFarbeNameHellblau"
+    },
+    {
+      "id": "rose",
+      "satz": "subFarbeNameRose"
+    }
+  ]
+}

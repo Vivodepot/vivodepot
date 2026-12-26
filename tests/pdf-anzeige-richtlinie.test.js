@@ -5,6 +5,7 @@
    'none'), worker-src unverändert. Die Fassung der Bibliothek ist mindestens 4.2.67 (CVE-2024-4367), ihr Block passt zu
    seiner Marke, und der Kern ruft sie mit isEvalSupported: false auf. Rot-Beweis: dieselbe Prüfung meldet jede Lockerung. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,7 +14,7 @@ const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const { fassungMindestens, MINDESTFASSUNG, blockAusKern, SCRIPT_ID } = require('../tools/pdfjs-einbetten.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 
 /* Die Direktiven außer script-src, wie sie vor der PDF-Anzeige standen. Ändert sich eine, ist das eine eigene Entscheidung. */
 const UNVERAENDERT = Object.freeze({

@@ -14,13 +14,14 @@
    müssen scheitern. */
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 
-const REPO = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(REPO, 'vivodepot-vc-issuer.html'), 'utf8');
+const { ladeIssuer, issuerHtml } = require('./load-issuer.js');
+const HTML = issuerHtml();
+// Die Meldungen kommen aus dem Textsatz-Modul; der Ausschnitt läuft mit der Auflösung des Ausstellers.
+const TEXT = ladeIssuer().V.T;
+const { METHODEN } = require('../tools/lib/anbieterpruefung.js');   // dieselbe Liste, die der Bau aus dem Rezept einsetzt
 
 function zwischen(a, e, quelle = HTML) {
   const i = quelle.indexOf(a);
@@ -77,7 +78,7 @@ function fuelle(block, { methode, am, von, hash, ohne } = {}) {
 }
 
 function lade(pruefQuelle, document) {
-  const sb = { crypto: crypto.webcrypto, Uint8Array, Array, Object, String, Error, document };
+  const sb = { crypto: crypto.webcrypto, Uint8Array, Array, Object, String, Error, document, T: TEXT, ISSUER_MODULE: { checkMethods: METHODEN.map((id) => ({ id })) } };
   vm.createContext(sb);
   vm.runInContext(BLOCK_JS() + '\n' + pruefQuelle
     + '\n;globalThis.__AP__ = { lies: _anbieterPruefungAusOberflaeche, fuer: anbieterPruefungFuerAusstellung };', sb);

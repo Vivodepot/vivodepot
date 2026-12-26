@@ -2,6 +2,7 @@
 /* Jede SHA-256 in THIRD_PARTY_LICENSES passt zu ihrem Gegenstand (Befund THIRD-PARTY-HASHES-VERALTET, 03.10.2026).
    Werkzeug: tools/third-party-hashes-pruefen.js. Rot-Beweis: ein Hash um ein Zeichen verändert. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,7 +10,7 @@ const { pruefen, gitShowAusRepo } = require('../tools/third-party-hashes-pruefen
 
 const REPO = path.join(__dirname, '..');
 const TEXT = fs.readFileSync(path.join(REPO, 'THIRD_PARTY_LICENSES'), 'utf8');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
 
 test('jede SHA-256 in THIRD_PARTY_LICENSES stimmt (inline-Blöcke, Schriftdateien, Quelle in der Git-Historie)', () => {
   const r = pruefen({ text: TEXT, kern: KERN, gitShow: gitShowAusRepo });
@@ -96,7 +97,7 @@ test('Rot-Beweis @noble/post-quantum: ein geändertes Byte im ML-DSA-Teil macht 
   const { NOBLE_PQ_TRAEGER } = require('../tools/third-party-hashes-pruefen.js');
   const { ANFANG } = require('../tools/noble-pq-einbetten.js');
   const traeger = {};
-  for (const d of NOBLE_PQ_TRAEGER) traeger[d] = fs.readFileSync(path.join(REPO, d), 'utf8');
+  for (const d of NOBLE_PQ_TRAEGER) traeger[d] = mitBibliothekenLesen(path.join(REPO, d));
   assert.deepEqual(pruefen({ text: TEXT, kern: KERN, traeger, gitShow: gitShowAusRepo }).befunde, [], 'Vorbedingung: alle drei grün');
   const zeile = (b) => b.filter((x) => /@noble\/post-quantum in /.test(x));
   for (const d of NOBLE_PQ_TRAEGER) {

@@ -124,7 +124,7 @@ test('[Pod·Kern] die drei Aufrufer geben das Chiffrat ihres Datei-Wegs, die Dep
   assert.match(herausgeben, /podAblegenMitHinweis\('stelle', jwe\)/);
   assert.match(herausgeben, /new Blob\(\[jwe\]/, 'derselbe Ausdruck wie die Datei');
   assert.ok(herausgeben.indexOf('vereinbarungFreigabeHolen') < herausgeben.indexOf('podAblegenMitHinweis'), 'die Vereinbarung gilt auch für den Pod');
-  const dialog = quelle('_shlDialogZeigen');
+  const dialog = quelle('_linkDialog');
   assert.match(dialog, /podAblegenMitHinweis\('link', teile\.jwe\)/);
   assert.match(dialog, /new Blob\(\[teile\.jwe\]/);
   const sicherung = quelle('podSicherungAblegen');

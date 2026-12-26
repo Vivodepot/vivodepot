@@ -15,7 +15,7 @@ const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./signiert-einlassen')
 async function buendelAnwenden(page, modulAenderung) {
   const anker = await page.evaluate(browserEd25519SchluesselpaarErzeugen);
   const anbieter = await page.evaluate(browserEd25519SchluesselpaarErzeugen);
-  const modul = await page.evaluate((a) => Object.assign({}, window.__vdOeffentlich.AB_WERK_BRANDING, a), modulAenderung || {});
+  const modul = await page.evaluate((a) => Object.assign({}, window.__vdOeffentlich.AB_WERK_BRANDING_PRODUKT, a), modulAenderung || {});
   const cert = {
     '@context': ['https://www.w3.org/ns/credentials/v2'], type: ['VerifiableCredential', 'VivodepotProviderCredential'],
     issuer: 'did:web:vivodepot.de', issuanceDate: '2026-01-01T00:00:00Z', expirationDate: '2027-01-01T00:00:00Z',

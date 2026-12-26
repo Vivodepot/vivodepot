@@ -23,7 +23,7 @@ function inlineManifest(html) {
 }
 // Die Dateiarten, mit denen der Kern seine Sicherung schreibt (showSaveFilePicker-types).
 function schreibArten(html) {
-  return [...html.matchAll(/description: 'Vivodepot-Sicherung', accept: \{ '([^']+)': \['([^']+)'\] \}/g)].map((m) => m[1] + ' ' + m[2]);
+  return [...html.matchAll(/description: STRINGS\.backupFileKind\.replace\('\{name\}', \(\) => HERKUNFTSORT_ANGABEN\.urheberin\.marke\), accept: \{ '([^']+)': \['([^']+)'\] \}/g)].map((m) => m[1] + ' ' + m[2]);
 }
 
 function befunde(manifest, arten) {

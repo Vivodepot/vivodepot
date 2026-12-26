@@ -158,6 +158,13 @@ vorher wird nichts eingelassen. Ungeprüfte Erweiterungen gibt es nicht.
 Der Punkt „Altbestand“ vom 29.11.2026 gilt weiter für alles, was nie geprüft wurde. Was mit der Signatur der Signierstelle eingelassen
 wurde, wirkt auch nach dem Ablauf oder Widerruf eines Zertifikats weiter (U2-ADR-186; Regel in U2-ADR-499, Nachtrag 13.12.2026).
 
+## Nachtrag 22.12.2026: Reservierte Format-Kennungen kommen aus den Modulen ab Werk
+
+Zu Nr. 5: Die Formate stehen in Format-Modulen, die der Produktbau mitgibt (U2-ADR-146, Nachtrag 22.12.2026). Reserviert ist jede Kennung und
+jede frühere Kennung dieser Module, auch wenn der Kern ein Modul verworfen hat: Reserviert ist, was mitgeliefert wird, nicht, was gelingt
+(`formatKennungenAbWerk`). Die Prüfung ist dieselbe wie bisher (`formatModulPruefen`, Grund `reserviert`).
+Probe: `tests/kern-raus-format-modul-probe.test.js`, „[Kern raus K5·Reservierung]“.
+
 ## Cross-Referenz
 
 `tests/einlassweg-module.test.js` · `tests/a437-anbieter-kennung-register.test.js` ·

@@ -1,0 +1,89 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "lese-sichten",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "CROSS_SEKTOR_FELDER",
+  "eintraege": [
+    {
+      "quelle": "education",
+      "feld": "grossMonthlyIncome",
+      "ziel": "finance"
+    },
+    {
+      "quelle": "education",
+      "feld": "netMonthlyIncome",
+      "ziel": "finance"
+    },
+    {
+      "quelle": "education",
+      "feld": "typeOfIncome",
+      "ziel": "finance"
+    },
+    {
+      "quelle": "health",
+      "feld": "healthInsurance",
+      "ziel": "socialInsurance"
+    },
+    {
+      "quelle": "health",
+      "feld": "insuranceNumber",
+      "ziel": "socialInsurance"
+    },
+    {
+      "quelle": "health",
+      "feld": "ehicCardEuropeanHealth",
+      "ziel": "socialInsurance"
+    },
+    {
+      "quelle": "health",
+      "feld": "emergencyContacts",
+      "ziel": "people"
+    },
+    {
+      "quelle": "personal",
+      "feld": "chaplainPastoralCarer",
+      "ziel": "people"
+    },
+    {
+      "quelle": "personal",
+      "feld": "whoDependsOnMe",
+      "ziel": "people"
+    },
+    {
+      "quelle": "identity",
+      "feld": "street",
+      "ziel": "housing"
+    },
+    {
+      "quelle": "identity",
+      "feld": "houseNumber",
+      "ziel": "housing"
+    },
+    {
+      "quelle": "identity",
+      "feld": "postalCode",
+      "ziel": "housing"
+    },
+    {
+      "quelle": "identity",
+      "feld": "city",
+      "ziel": "housing"
+    },
+    {
+      "quelle": "identity",
+      "feld": "streetAddress",
+      "ziel": "housing"
+    },
+    {
+      "quelle": "identity",
+      "feld": "postcodeCity",
+      "ziel": "housing"
+    },
+    {
+      "quelle": "socialInsurance",
+      "feld": "pensionInsuranceNumbers",
+      "ziel": "finance"
+    }
+  ]
+}

@@ -101,7 +101,7 @@ test('[Zweck·Zug 2] die drei nicht eindeutigen Fälle stehen namentlich', () =>
      nachzuschärfen ist. Wer sie glättet, nimmt die Frage weg. */
   const m = mess();
   const offen = m.wege.filter((w) => !w.eindeutig).map((w) => w.kennung).sort();
-  assert.deepEqual(offen, ['flowAnlassExport', 'flowNotfallkartePdf', 'flowSubDepotBlackboxExport'],
+  assert.deepEqual(offen, ['flowAnlassExport', 'flowCardPdf', 'flowSubDepotBlackboxExport'],
     'die Menge der unklaren Fälle hat sich verändert: ' + offen.join(', '));
 });
 

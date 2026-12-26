@@ -40,15 +40,15 @@ const MARKE = 'data-qr-adresse';
 /* Je QR-Stelle: Datei, Funktion mit dem `qrcode(`-Aufruf, Sorte, Inhalt. Bei sorte `adresse` zusätzlich `anzeige`:
    die Funktion, die Code und Adresse auf den Bildschirm bringt (oft dieselbe). */
 const STELLEN = Object.freeze([
-  Object.freeze({ datei: 'vivodepot.html', funktion: 'flowNotfallQR', sorte: 'keine-adresse', inhalt: 'vCard der Notfallkontakte' }),
-  Object.freeze({ datei: 'vivodepot.html', funktion: 'flowNotfallkartePdf', sorte: 'keine-adresse', inhalt: 'dieselbe vCard, im PDF der Notfallkarte' }),
+  Object.freeze({ datei: 'vivodepot.html', funktion: 'flowCardQr', sorte: 'keine-adresse', inhalt: 'vCard der Notfallkontakte' }),
+  Object.freeze({ datei: 'vivodepot.html', funktion: 'flowCardPdf', sorte: 'keine-adresse', inhalt: 'dieselbe vCard, im PDF der Notfallkarte' }),
   Object.freeze({ datei: 'vivodepot.html', funktion: '_vereinbarungAngebotZeigen', sorte: 'keine-adresse', inhalt: 'Vereinbarung als Text (Präfix VDVB1:)' }),
   Object.freeze({ datei: 'vivodepot.html', funktion: 'uebergabeWiderrufPdfErzeugen', sorte: 'keine-adresse', inhalt: 'Widerruf-Nutzlast als JSON, ohne Adressfeld' }),
   Object.freeze({ datei: 'vivodepot.html', funktion: '_empfaengerQrErgebnisModal', sorte: 'adresse', host: 'marke', anzeige: '_empfaengerQrErgebnisModal',
     inhalt: 'Adresse der Lese-Seite (MARKEN_ADRESSEN.empfaengerQrLesen), der verschlüsselte Inhalt im Fragment' }),
   Object.freeze({ datei: 'vivodepot.html', funktion: 'qrTeileBilderHTML', sorte: 'keine-adresse', inhalt: 'Datenrahmen der mehrteiligen Ausgabe (EUDIW-Übergabe und Antwort-JWE, seit 16.11.2026 eine gemeinsame Stelle)' }),
   Object.freeze({ datei: 'vivodepot.html', funktion: '_antwortQrBild', sorte: 'keine-adresse', inhalt: 'Zieldatei der Antwort als Binärstring im PDF an die Stelle; passt sie nicht, trägt der Code den Link aus „Link senden“, und das PDF schreibt Host und Pfad darunter (antwortPdfQr, adresse)' }),
-  Object.freeze({ datei: 'vivodepot.html', funktion: '_shlLinkKopierenUndQr', sorte: 'keine-adresse', inhalt: 'shlink:/-Link (SMART Health Link): base64url-Nutzlast mit der Ablage-Adresse, deren Host die Halterin bestätigt hat, und dem Schlüssel' }),
+  Object.freeze({ datei: 'vivodepot.html', funktion: '_linkCopyAndQr', sorte: 'keine-adresse', inhalt: 'shlink:/-Link (SMART Health Link): base64url-Nutzlast mit der Ablage-Adresse, deren Host die Halterin bestätigt hat, und dem Schlüssel' }),
   Object.freeze({ datei: 'vivodepot-studio.html', funktion: 'kurzlinkAushangBild', sorte: 'adresse', host: 'stelle', anzeige: 'anfrageQrTeilAnhaengen', bild: 'kurzlinkAushangBild',
     inhalt: 'dieselbe kurze Adresse, als Bild für den Aushang mit der Adresse als Text im Bild' }),
   Object.freeze({ datei: 'vivodepot-studio.html', funktion: 'kurzlinkQrDataUrl', sorte: 'adresse', host: 'stelle', anzeige: 'anfrageQrTeilAnhaengen', bild: 'kurzlinkAushangBild',

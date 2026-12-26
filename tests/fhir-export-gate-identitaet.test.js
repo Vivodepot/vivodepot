@@ -170,15 +170,30 @@ test('u2-111-kein-buergerinnen-weg-erreicht-den-builder-am-gate-vorbei', () => {
   // Glied 7 (18.08.2026): der Punkt-Zugriff wurde zu `exportFormatFuerId(format)`, damit auch
   // eingelassene Format-Kanäle (U2-ADR-146) über EINE Auflösung laufen. Die Ausnahme für
   // `fhir-ips` ist unverändert — sie ist der Gegenstand dieser Probe, nicht die Schreibweise.
-  assert.match(quelle, /exportFormatFuerId\(format\) && format !== 'fhir-ips'/,
+  // Since 2026-12-23 the exception stands in the module of the format (`exportDialog`), and the dispatcher asks it before the registry.
+  const verteiler = /\nfunction flowSektorExport\([\s\S]*?\n\}\n/.exec(quelle)[0];
+  assert.match(verteiler, /if \(formatAngaben\(format\)\.exportDialog === true\) return flowSummaryExport\(format, undefined, vorab\);[^\n]*\n  if \(_documentsRow\(format\)\)[^\n]*\n  if \(exportFormatFuerId\(format\)\) return flowFormatExport\(/,
     'flowSektorExport nimmt `fhir-ips` vom generischen Registry-Weg aus — sonst liefe der '
     + 'Buergerinnen-Weg am Gate vorbei');
-  assert.match(quelle, /if \(format === 'fhir-ips'\) return flowGesundheitFhirExport\(undefined, vorab\)/,
-    'und leitet ihn in den gegateten Flow');
+  const zeilen = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'format-module', 'zuordnung-format-angaben-modul.json'), 'utf8')).zeilen;
+  assert.deepEqual(Object.keys(zeilen).filter((k) => zeilen[k].exportDialog !== undefined), ['fhir-ips'], 'und genau dieses Format leitet sein Modul in den gegateten Flow');
+  assert.equal(zeilen['fhir-ips'].exportDialog, true);
   // Und die DOM-Griffe fuer einen FHIR-Export gehen ueber genau diesen Dispatcher.
   assert.match(quelle, /data-h-format/, 'der Chooser-Griff existiert');
   assert.match(quelle, /return flowSektorExport\(formId, vorab\);/,
     'und ist an den Dispatcher verdrahtet — es gibt keinen zweiten Griff daneben');
+});
+
+test('[Export dialog · build] no product is built when the format with a choice of language has no dialog of its own', () => {
+  const fs = require('node:fs'), path = require('node:path'), P = require('../tools/lib/produkt-text-erzeugen.js'), VP = require('../tools/lib/vier-produkte.js');
+  const kern = require('../tools/lib/bibliotheken-einsetzen.js').kernMitBibliotheken(require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot.html')));
+  const build = (change) => {
+    const module = VP.modulDateienFuer(VP.PRODUKTE.find((p) => p.slug === 'privat-de')).map((p) => ({ roh: JSON.parse(fs.readFileSync(p, 'utf8')), basisname: path.basename(p) }));
+    change(module.find((m) => m.roh.zuordnung === 'format-angaben').roh.zeilen);
+    return P.produktTextErzeugen(kern, { modulauswahl: [], vorDepotKonfigurationInhaltFn: (l) => 'window.__vorDepotKonfiguration = ' + JSON.stringify(l) + ';\n', unsignierteModule: module });
+  };
+  assert.doesNotThrow(() => build(() => {}));
+  for (const change of [(z) => { delete z['fhir-ips'].exportDialog; }, (z) => { z['fhir-ips'].exportDialog = 'ja'; }]) assert.throws(() => build(change), /fhir-ips\.exportDialog \(format-angaben\) fehlt/);
 });
 
 /* ── Bindung ─────────────────────────────────────────────────────────────── */

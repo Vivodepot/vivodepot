@@ -1,6 +1,6 @@
 'use strict';
 /* „Meine Dokumente“ zeigt bei einem Original, woher es kommt (05.11.2026). Beim Einlesen speichert der Kern den Aussteller
-   (importAutoritativDokument → _medDokAussteller) und das Einlese-Datum (importDatum). Angezeigt wurde beides nirgends; die
+   (importAutoritativDokument → document.issuer) und das Einlese-Datum (importDatum). Angezeigt wurde beides nirgends; die
    Liste nannte nur Bereich, Größe und das Datum des Hinzufügens, die Vorschau nur den Inhalt.
    Gehalten wird:
    · (a) die Liste beginnt die Meta-Zeile eines Originals mit dem Aussteller und nennt das Einlese-Datum;

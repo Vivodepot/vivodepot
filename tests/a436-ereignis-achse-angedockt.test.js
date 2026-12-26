@@ -138,7 +138,7 @@ test('[A436] ein angedocktes FLACHES Personen-Feld trifft dieselbe Grenze wie er
   assert.ok(feld, 'der Sammler sieht es');
   const eintrag = V._ereignisAchseEintragFuer(feld);
   assert.ok(eintrag.ausgenommen, 'und die Achse benennt die Grenze, statt zu schweigen');
-  assert.match(eintrag.ausgenommen, /ohne Zeilen-Bezug/);
+  assert.equal(eintrag.ausgenommen, 'ohne-zeilen-bezug');
   // Dieselbe Grenze wie beim eingebauten Geschwister — Parität heisst dieselbe Regel.
   const erben = V.EREIGNIS_ACHSE_FELDER.find((e) => e.feldId === 'heirsBriefOverview');
   assert.ok(erben && erben.ausgenommen, 'Vorbedingung: das eingebaute flache Feld ist ebenso ausgenommen');

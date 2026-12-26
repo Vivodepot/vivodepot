@@ -6,7 +6,7 @@
    Prüft, ob jede Feld-ID, auf die ein Zeiger im Schema zeigt, dort auch als
    Felddefinition existiert — über die ECHTEN Produkt-Resolver, nicht über
    eine eigene Nachbildung: `feldDefFuer(sektor, feld)` (der Resolver, den
-   `notfallKernModell()` selbst für NOTFALL_KERN_FELDER nutzt, kennt bereits
+   `cardModel()` selbst für CARD_FIELDS nutzt, kennt bereits
    die `liste:<f>:<typ>:<uf>`-Selektor-Form) und `crossRefFeldUndRoh(quelle,
    feld)` (der Resolver hinter `akutZeileHTML()`, kennt zusätzlich die
    virtuelle `instrument:<typ>`-Existenzfrage, die `meine-menschen`/`menschen`-
@@ -15,7 +15,7 @@
    im Produkt — genau die Fehlerklasse, die dieser Wächter selbst prüft.
 
    Drei geprüfte Zeiger-Quellen:
-     · NOTFALL_KERN_FELDER — über `feldDefFuer`.
+     · CARD_FIELDS — über `feldDefFuer`.
      · SITUATIONEN[].bloecke[].eintraege[] mit { quelle, feld } — über
        `crossRefFeldUndRoh`. Einträge der Form { feld: {id,...} } definieren
        ihr Feld selbst und sind kein Zeiger.
@@ -44,10 +44,10 @@ const GRUNDLINIE = path.join(REPO, 'tools', 'w9-feldverweise-grundlinie.json');
 
 function pruefeNotfallKernFelder(V) {
   const funde = [];
-  for (const e of V.NOTFALL_KERN_FELDER || []) {
+  for (const e of V.CARD_FIELDS || []) {
     const feld = V.feldDefFuer(e.sektor, e.feld);
     if (!feld) {
-      funde.push({ klasse: 'NOTFALL_KERN_FELDER', zeiger: e.sektor + '.' + e.feld,
+      funde.push({ klasse: 'CARD_FIELDS', zeiger: e.sektor + '.' + e.feld,
         grund: `feldDefFuer('${e.sektor}', '${e.feld}') liefert nichts` });
     }
   }

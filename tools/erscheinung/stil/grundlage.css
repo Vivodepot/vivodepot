@@ -485,8 +485,8 @@
      Sub-Depot-Akzent (U2-ADR-236, D47-Rücknahme), sekundär kleiner Umriss, tertiär dezenter
      Textlink. Basis-Fallback hier — die reale Ablage trägt immer .sektion[data-sub], das eigene,
      spezifischere Regel oben gewinnt. Ziel-Größe ≥ 44px bleibt (ältere Zielgruppe). */
-  .btn-vertretung { background: transparent; color: var(--vm-akzent-stark); border: 2px solid var(--vm-linie); }
-  .btn-vertretung:hover { background: color-mix(in srgb, var(--vm-linie) 14%, transparent); }
+  .btn-vertretung { background: transparent; color: var(--vm-akzent-stark); border: 2px solid var(--vm-linie, var(--line)); }
+  .btn-vertretung:hover { background: color-mix(in srgb, var(--vm-linie, var(--line)) 14%, transparent); }
   .btn-klein { padding: var(--space-2) var(--space-4); font-size: var(--fs-role-hilfe); min-height: var(--treffer-knopf); }
   .btn-dezent { background: none; border: none; color: var(--ink2); font-size: var(--fs-role-hilfe);
     text-decoration: underline; padding: var(--space-2) 0; min-height: var(--treffer-knopf); }
@@ -526,16 +526,19 @@
   /* Sub-Depots: Aufbau, der vorher als style= im Kern stand (Design-Gegenlesung 30.11.2026: Aufbau ohne Art, Abstände als Token) */
   .sd-bildzeile { display: flex; justify-content: space-between; max-width: 720px; margin: var(--space-2) auto var(--space-6); font-size: var(--fs-role-hilfe); color: var(--ink2); text-align: center; }
   .sd-gedimmt { opacity: 0.55; }
+  .sd-state.sd-state { font-weight: var(--fw-semibold); }
+  .sd-state.sd-state--archived { color: var(--ink2); }
+  .sd-state.sd-state--open { font-size: var(--fs-role-hilfe); color: var(--success); }
   .sd-knopfreihe { margin-top: var(--space-3); display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
-  label[for="shl-url"] { display: block; margin-top: var(--space-3); }
+  label[for="link-share-url"] { display: block; margin-top: var(--space-3); }
   /* D47 (2026-06-10) — ZURÜCKGENOMMEN, U2-ADR-236 (03.09.2026): der Primär-Button war absichtlich
      mit der Sub-Depot-Farbe GEFÜLLT. Nicht falsch entschieden — von der allgemeinen Fläche→Rand-
      Regel (27.08.2026, Bruch C) überholt, die bei den Sub-Depots selbst nie nachgezogen wurde.
      Jetzt Rand, dasselbe Muster wie der Banner-Knopf (Nachtrag2·Fund2, 2px + "stark"-Textfarbe,
      AA-sicher — die -linie-Töne selbst reichen für Text nicht, s. Kommentar dort). NUR der
      Primär-Button; Sekundär-Buttons bleiben unverändert neutral. */
-  .sektion[data-sub] .btn-vertretung { background: transparent; color: var(--sd-akzent-stark, var(--vm-akzent-stark)); border: 2px solid var(--sd-akzent-linie, var(--vm-linie)); }
-  .sektion[data-sub] .btn-vertretung:hover { background: color-mix(in srgb, var(--sd-akzent-linie, var(--vm-linie)) 14%, transparent); }
+  .sektion[data-sub] .btn-vertretung { background: transparent; color: var(--sd-akzent-stark, var(--vm-akzent-stark)); border: 2px solid var(--sd-akzent-linie, var(--vm-linie, var(--line))); }
+  .sektion[data-sub] .btn-vertretung:hover { background: color-mix(in srgb, var(--sd-akzent-linie, var(--vm-linie, var(--line))) 14%, transparent); }
   html.dark-mode .verwaltete-sicht .btn-sek { color: var(--verwaltet-nacht); border-color: var(--verwaltet-nacht); }
   html.dark-mode .btn-dezent { color: var(--dezent-nacht); }
 
@@ -803,7 +806,7 @@
      übersteuert, Rand-Breite/Schatten/Radius bleiben wie überall im Content unverändert. */
   #app.modus-vollmacht .content .feldgruppen-karte,
   #app.modus-vollmacht .content .situation-block,
-  #app.modus-vollmacht .content .anfragen-ort { border-left-color: var(--vm-linie); }
+  #app.modus-vollmacht .content .anfragen-ort { border-left-color: var(--vm-linie, var(--line)); }
   /* Fix (Screenshot-Review 27.08.2026) — der Status-Text wirkte "flatternd": bei
      display:flex/justify-content:space-between zählt das generierte `::after`-Pfeil-Pseudo-
      Element als DRITTES Flex-Item — die Startposition des mittleren Items (Status) wandert
@@ -1000,7 +1003,7 @@
   /* Karten-Rand (NEU, 27.08.2026): dieselbe verdunkelte ≥3:1-Fassung wie --sd-akzent-linie
      ("nie betreten"-Karten, Gesamtbild-UX-Konzept Abschnitt C) — --vm-linie wird beim
      Betreten gesetzt (setzeSubDepotAkzent), keine neue Kontrastrechnung nötig. */
-  #app.modus-vollmacht .content .sektion { border-color: var(--vm-linie); }
+  #app.modus-vollmacht .content .sektion { border-color: var(--vm-linie, var(--line)); }
   /* Aktions-Elemente im Content: NUR der Umriss-Knopf (.btn-sek) bleibt farbig — er war
      schon ein Rand, kein Fläche-Fall. Der Primärknopf (füllend) ist seit 27.08.2026 wieder
      neutral wie im Ankerdepot (keine .btn:not(.btn-sek)-Füllregel mehr). */
@@ -1178,7 +1181,7 @@
   .depot-menue-eintrag .sub-kontext-kreis { margin-right: var(--space-2); }
   .vollmacht-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
     flex-wrap: wrap; background: var(--cream); color: var(--ink);
-    border-left: var(--akzent-rand-modus) solid var(--vm-linie);
+    border-left: var(--akzent-rand-modus) solid var(--vm-linie, var(--line));
     padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); margin: 0 0 var(--space-5);
     font-size: var(--fs-role-hilfe); }
   .vm-banner-text { font-weight: var(--fw-semibold); }
@@ -1224,7 +1227,7 @@
     text-transform: var(--label-schreibung); margin: var(--space-4) 0 var(--space-2); }   /* Versalien nur über das Erscheinungsbild (heute: uppercase, Dummy: none) */
   .dok-liste-zeile { align-items: center; }
   .dok-liste-symbol { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; padding: var(--space-2);
-    color: var(--salbei-dunkel); background: var(--salbei-light); border-radius: var(--radius-klein); }
+    color: var(--salbei-dunkel); background: var(--salbei-light); border-radius: var(--radius-kachel); }
   .dok-liste-pfeil { margin-left: auto; color: var(--ink3); display: inline-flex; }
   .dok-liste-meta { display: flex; align-items: center; gap: var(--space-1); }
   .dok-liste-punkt { flex: 0 0 auto; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); }
@@ -1239,7 +1242,7 @@
   .dok-liste-kachel { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); width: calc(var(--space-8) + var(--space-5)); cursor: pointer;
     background: none; border: none; padding: 0; font: inherit; color: var(--ink); text-align: center; }
   .dok-liste-kachel-bild { display: flex; align-items: center; justify-content: center; width: 100%; height: calc(var(--space-8) + var(--space-6));
-    background: var(--salbei-light); color: var(--salbei-dunkel); border-radius: var(--radius-klein); }
+    background: var(--salbei-light); color: var(--salbei-dunkel); border-radius: var(--radius-kachel); }
   .dok-liste-kachel-name { font-size: var(--fs-role-hilfe); hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
   .dok-liste-plus { justify-content: flex-start; }
   .dok-liste-karte-titel { margin: 0; }
@@ -1271,7 +1274,7 @@
   .mappe-narrativ { max-height: 68vh; overflow-y: auto; font-size: var(--fs-role-hilfe); line-height: 1.5; color: var(--ink); }
   .mappe-narrativ h3 { font-size: var(--fs-role-text); color: var(--salbei-dunkel); margin: 0 0 var(--space-2); }
   .mappe-narrativ h4 { font-size: var(--fs-role-hilfe); color: var(--salbei-dunkel); margin: var(--space-3) 0 var(--space-1); }
-  .fhir-narrativ-sektion { margin: 0 0 var(--space-3); }
+  .document-passage { margin: 0 0 var(--space-3); }
   .mappe-narrativ p { margin: 0 0 var(--space-2); }
   .mappe-narrativ ul, .mappe-narrativ ol { margin: 0 0 var(--space-2) var(--space-4); }
   .mappe-narrativ table { border-collapse: collapse; width: 100%; margin: var(--space-1) 0 var(--space-3); font-size: var(--fs-role-hilfe); }
@@ -1313,10 +1316,10 @@
   .uebergabe-detail dd { margin: 0; }
   /* Struktur je Sektion (Nachtrag U2-ADR-076, 02.11.2026): Einträge bündig unter der Überschrift, ohne Aufzählungspunkt; Kopfzeile gedämpft;
      das Narrativ im Aufklapper eingerückt. */
-  .mappe-narrativ .fhir-struktur-liste { list-style: none; margin: 0 0 var(--space-2); padding: 0; }
-  .mappe-narrativ .fhir-struktur-liste li { margin: 0 0 var(--abstand-1-5); }
-  .mappe-narrativ .fhir-kopf { color: var(--ink3); margin: 0 0 var(--space-2); }
-  .mappe-narrativ .doku-mehr > .fhir-narrativ-inhalt { padding-left: var(--space-4); }
+  .mappe-narrativ .document-rows { list-style: none; margin: 0 0 var(--space-2); padding: 0; }
+  .mappe-narrativ .document-rows li { margin: 0 0 var(--abstand-1-5); }
+  .mappe-narrativ .document-head { color: var(--ink3); margin: 0 0 var(--space-2); }
+  .mappe-narrativ .doku-mehr > .document-passage-text { padding-left: var(--space-4); }
   /* Upload-Modal (Schritt 3) */
   .mappe-vorschau { display: block; max-width: 100%; max-height: 220px; border-radius: var(--radius-md); border: 1px solid var(--line); margin: 0 0 var(--space-4); object-fit: contain; }
   .mappe-bereich-wahl { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); }
@@ -1696,7 +1699,7 @@
   .liste-eintrag-wert { color: var(--ink); font-weight: var(--fw-regular); overflow-wrap: break-word; }
   html.high-contrast .liste-eintrag-label, html.high-contrast .liste-eintrag-wert,
   html.dark-mode .liste-eintrag-label, html.dark-mode .liste-eintrag-wert { font-weight: var(--fw-regular); }
-  .btn-mini { font-size: var(--fs-role-hilfe); padding: var(--space-1) var(--space-2); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-klein); color: var(--ink2); cursor: pointer; }
+  .btn-mini { font-size: var(--fs-role-hilfe); padding: var(--space-1) var(--space-2); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-knopf); color: var(--ink2); cursor: pointer; }
   .btn-mini:hover { background: var(--flaeche-hover); }
   /* Gerätetest v76 (F3): ein Knopf, der nichts tut, darf nicht bedienbar aussehen. Betrifft die
      ↑/↓-Ränder (erste/letzte Zeile); `.btn-mini` hatte bisher gar keinen Aus-Zustand.
@@ -2107,7 +2110,7 @@
   .export-gruppe-titel { flex: 1; min-width: 0; font-weight: var(--fw-semibold); }
   .export-gruppe-zahl { font-size: var(--fs-role-hilfe); color: var(--ink3); white-space: nowrap; }
   .export-gruppe-fehlt .export-gruppe-titel { color: var(--ink3); font-weight: var(--fw-regular); }
-  .export-gruppen-haken { flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--ink3); border-radius: var(--radius-klein); position: relative; }
+  .export-gruppen-haken { flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--ink3); border-radius: var(--radius-sm); position: relative; }
   .export-gruppen-haken[aria-checked="true"], .export-gruppen-haken[aria-checked="mixed"] { background: var(--salbei-dunkel); border-color: var(--salbei-dunkel); }
   .export-gruppen-haken[aria-checked="true"]::after { content: ""; position: absolute; left: 0.3rem; top: 0.05rem; width: 0.35rem; height: 0.7rem; border: solid var(--white); border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .export-gruppen-haken[aria-checked="mixed"]::after { content: ""; position: absolute; left: 0.2rem; right: 0.2rem; top: calc(50% - 1px); height: 2px; background: var(--white); }
@@ -2191,7 +2194,7 @@
      396×24, exakt auf der 2.5.8-AA-Pflichtgrenze ohne Puffer, wie die zwölf Sektorfeld-Selects
      (Teil 2 dieses Auftrags) — hier aber ohne Layout-Spannung, weil ein Modal ohnehin ein
      eigenständiger, seltener aufgerufener Dialog ist, keine dichte Feldliste. */
-  .modal select { min-height: 44px; }
+  .modal select { min-height: 44px; margin-bottom: var(--space-4); }   /* Abstand nach unten wie .modal input */
   .modal input { width: 100%; padding: var(--space-3); border: var(--feld-rahmen-dialog); border-radius: var(--radius-feld); font-size: var(--fs-role-text); margin-bottom: var(--space-4); }
   /* D48: Feld-Markierung bei Passwort-Mismatch — bestehendes Error-Token, keine neue Farbe. */
   .modal input.feld-fehler { border-color: var(--error); box-shadow: 0 0 0 2px color-mix(in srgb, var(--error) 28%, transparent); }
@@ -2369,6 +2372,8 @@
   .einst-zeile { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-2) 0; flex-wrap: wrap; }
   .einst-label { color: var(--ink2); font-size: var(--fs-role-hilfe); }
   .einst-hint { color: var(--ink3); font-size: var(--fs-role-hilfe); margin: 0 0 var(--space-2); }
+  .einst-hint.einst-hint--spaced { margin-top: var(--space-3); }
+  #link-share-uri { word-break: break-all; }
   .einst-anbieter { color: var(--ink); font-size: var(--fs-role-hilfe); margin: 0 0 var(--space-1); }
   /* Einheitliche Werte-Rolle (Version/Stand/Hash/Lizenz gleich behandelt, keiner größer als die
      anderen — vorher waren Version/Stand/Lizenz unstyled und liefen auf Ambient-Größe, während
@@ -2400,6 +2405,8 @@
      ist ein Angebot, keine Aufforderung — und es steht unter dem Feld, zu dem es gehört. */
   .blatt-vorschlag { margin: 0 0 var(--space-3) var(--space-3); border-left: 2px solid var(--line); padding-left: var(--space-3); }
   .blatt-vorschlag-hinweis { margin-bottom: var(--space-2); }
+  /* One button per name at a field with several names: a gap beside and below each. */
+  [data-field-name-choice] { margin: 0 var(--space-2) var(--space-2) 0; }
   .einst-knopfreihe { display: inline-flex; gap: 0; }
   /* GESTALTUNG-ELEMENT:segment — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
   .einst-knopfreihe, .vd-segment { border: 1px solid var(--line); border-radius: var(--radius-5); overflow: hidden; }
@@ -3537,13 +3544,13 @@
   .dok-hinzu-imdepot { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-role-hilfe); color: var(--ink2); }
   .dok-hinzu-bereich { margin: 0; }
   /* Strukturprüfung gegen die IG (Mappe-Vorschau): der Chip ist der Aufklapper, darunter die Pfade. */
-  .ig-chip-abweichung { border-color: var(--warning); background: transparent; }
-  .ig-befund-inhalt { padding-left: var(--space-4); font-size: var(--fs-role-hilfe); }
-  .ig-befund-titel { margin: var(--space-2) 0 var(--space-1); color: var(--ink2); }
-  .ig-befund-liste { list-style: none; margin: 0; padding: 0; }
-  .ig-befund-liste li { margin: 0 0 var(--abstand-1-5); overflow-wrap: anywhere; }
-  .ig-befund-liste code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: inherit; color: var(--ink2); }
-  .ig-fassung { white-space: nowrap; }
+  .check-chip-abweichung { border-color: var(--warning); background: transparent; }
+  .check-result-inhalt { padding-left: var(--space-4); font-size: var(--fs-role-hilfe); }
+  .check-result-titel { margin: var(--space-2) 0 var(--space-1); color: var(--ink2); }
+  .check-result-liste { list-style: none; margin: 0; padding: 0; }
+  .check-result-liste li { margin: 0 0 var(--abstand-1-5); overflow-wrap: anywhere; }
+  .check-result-liste code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: inherit; color: var(--ink2); }
+  .check-version { white-space: nowrap; }
   .doku-felder-block { margin: var(--space-3) 0 0; }
   .doku-felder-titel { font-size: var(--fs-role-hilfe); color: var(--ink2); margin: 0 0 var(--space-1); }
   /* Liste angelegter Dokumente: eine Karte je Dokument (UX-Befund 14.09.2026 — vorher zwei
@@ -3687,6 +3694,9 @@
     box-shadow: var(--notiz-schatten); transform: rotate(1.5deg); }
   .vorfuehrung-notiz::before { content: ''; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px;
     border-radius: 50%; background: var(--error); box-shadow: var(--notiz-nadel-schatten); }
+  /* Das Elternelement des Ankers trägt die Notiz; der Platz davor wird in einem Flex-Dialog nicht gestaucht. */
+  .vorfuehrung-notiz-eltern { position: relative; }
+  .vorfuehrung-notiz-platz { flex-shrink: 0; }
   .vorfuehrung-notiz-text { margin: 0; }
   /* Höchstens drei Zeilen; der Rest hinter „mehr“ (aufklappen, nicht verlieren). */
   .vorfuehrung-notiz:not(.offen) .vorfuehrung-notiz-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -4107,3 +4117,5 @@
     #overlay:has(.entsperren-karte) { padding-top: var(--space-5); }
     .entsperren-karte { padding: var(--space-6) var(--space-5) var(--space-5); }
   }
+/* Das Kamerabild beim Scannen (Anfrage und Einlesen): so breit wie der Dialog, höchstens 480px. */
+video[id$="-kamera-video"] { width: 100%; max-width: 480px; }

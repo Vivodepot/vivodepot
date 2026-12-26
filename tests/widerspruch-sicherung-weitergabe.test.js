@@ -2,7 +2,8 @@
 /* Der eigene Widerspruch der Person in Sicherung, Umzug und Weitergabe (30.11.2026). `eigeneWidersprueche` ist eine eigene Angabe der
    Person. Die Sicherung und ihre Wiederherstellung tragen sie vollständig, ebenso der Umzug (`vollExportJSON({ sensibel: true })`).
    Zurückgehalten wird sie nur in der Weitergabe an Dritte (`vollExportJSON()` ohne Freigabe), wie die Delegationsgeschichte.
-   Rot-Beweis: eine Kern-Kopie ohne die Einordnung gibt den Widerspruch auch in der Weitergabe an Dritte heraus. */
+   Two things hold it back: its place in the list, and the rule that a key in no list does not go out. Rot-Beweis: ohne die Einordnung hält die Regel
+   ihn noch zurück; ohne beide gibt die Kern-Kopie ihn heraus, und als Struktur eingeordnet trotz der Regel auch. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -42,10 +43,21 @@ test('[Widerspruch·Weitergabe·Rot-Beweis] ohne die Einordnung ginge der Widers
   const zeile = "  'eigeneWidersprueche',\n";
   assert.equal(quelle.split(zeile).length, 2, 'Vorbedingung: die Einordnung steht einmal im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-widerspruch-rot-'));
+  const regel = '...Object.keys(kopie).filter((s) => !eingeordnet.has(s))';
+  assert.equal(quelle.split(regel).length, 2, 'Vorbedingung: die Regel für nicht eingeordnete Schlüssel steht einmal im Kern');
+  const struktur = 'const VOLLEXPORT_STRUKTURELL_SCHLUESSEL = Object.freeze([\n';
+  assert.equal(quelle.split(struktur).length, 2, 'Vorbedingung: die Liste der Struktur steht einmal im Kern');
   try {
     const kopie = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(kopie, quelle.replace(zeile, ''));
-    const { V } = await depot({ htmlPfad: kopie, backen: true });
-    assert.deepEqual(weitergabe(V).eigeneWidersprueche, LISTE);
+    const anDritte = async (text) => {
+      fs.writeFileSync(kopie, text);
+      const { V } = await depot({ htmlPfad: kopie, backen: true });
+      return weitergabe(V).eigeneWidersprueche;
+    };
+    const ohneEinordnung = quelle.replace(zeile, '');
+    assert.deepEqual(await anDritte(ohneEinordnung), [], 'ohne die Einordnung hält die Regel für nicht eingeordnete Schlüssel');
+    assert.deepEqual(await anDritte(quelle.replace(regel, '')), [], 'ohne die Regel hält die Einordnung');
+    assert.deepEqual(await anDritte(ohneEinordnung.replace(regel, '')), LISTE, 'ohne beide ginge er hinaus');
+    assert.deepEqual(await anDritte(ohneEinordnung.replace(struktur, struktur + zeile)), LISTE, 'als Struktur eingeordnet ginge er hinaus');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

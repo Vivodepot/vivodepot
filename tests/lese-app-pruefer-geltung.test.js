@@ -120,7 +120,7 @@ test('[Lese-App·Geltung·Gegenprobe] trägt die Geltung das Modul und nennt es 
 });
 
 test('[Lese-App·Geltung·Rot-Beweis] eine Lese-App, die die Stufe wieder allein aus dem Zertifikat nimmt, gibt die Prüfer-Stufe ohne passende Geltung', async () => {
-  const html = fs.readFileSync(LESEN_PATH, 'utf8');
+  const html = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(LESEN_PATH);
   const neu = '_pruefstufeFuerModul(certRes, tv.nutzlast, summen).stufe';
   // Seit dem Vor-Depot-Bündel (31.10.2026) prüft die Lese-App Sprachmodule an zwei Stellen: aus der Datei und vor dem
   // Entschlüsseln. Der Rot-Beweis nimmt die Geltung an jeder Stelle heraus, nicht nur an der ersten.
@@ -171,10 +171,10 @@ test('[Lese-App·Summe·Werkzeug] das Werkzeug der Prüfstelle rechnet je Sprach
   for (const sprache of OS.LESE_SPRACHEN) assert.equal(ausBaum.lesen[sprache], await L._originaleSummeLesen(sprache), sprache);
   assert.deepEqual([...OS.LESE_SPRACHEN], [...L.ORIGINALE_SPRACHEN_LESEN]);
   // Positivkontrolle: das Werkzeug liest die Sätze wirklich. Ein geänderter Satz ändert die Summe genau dieser Sprache.
-  const leseText = fs.readFileSync(LESEN_PATH, 'utf8');
+  const leseText = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(LESEN_PATH);
   const schluessel = OS.zusicherungsSchluesselLesen(leseText);
   assert.ok(schluessel.length > 10, 'die Zusicherungs-Schlüssel der Lese-App sind gelesen');
-  const de = OS.satztabelleLesen(leseText, 'de');
+  const de = OS.satztabelleLesen(fs.readFileSync(path.join(REPO, 'tools', 'lese-textsatz-de-modul.json'), 'utf8'), 'de');
   assert.equal(typeof de[schluessel[0]], 'string', 'der erste Zusicherungssatz steht in der deutschen Satztabelle');
   const geaendert = Object.assign({}, de, { [schluessel[0]]: de[schluessel[0]] + ' ' });
   assert.notEqual(OS.summeLesen(geaendert, 'de', schluessel), ausBaum.lesen.de);
@@ -251,7 +251,7 @@ test('[Lese = Kern·Geltung] _prueferGeltung und _geltungPasst antworten in Kern
   ];
   for (const c of ketten) assert.deepEqual(plain(L._prueferGeltung(c)), plain(K._prueferGeltung(c)), JSON.stringify(c));
   // Rot-Beweis: je eine Regel der Lese-App entfernt — die Probe sieht den Unterschied zum Kern.
-  const html = fs.readFileSync(LESEN_PATH, 'utf8');
+  const html = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(LESEN_PATH);
   const regeln = [
     ["  if (typeof modul.sprache === 'string' && !geltung.sprachen.includes(modul.sprache)) return { passt: false, grund: 'geltung-sprache' };\n", [{ modulTypen: ['textsatz'], sprachen: ['fr'] }, { modulTyp: 'textsatz', sprache: 'hu' }]],
     ["  if (!modul || !geltung.modulTypen.includes(modul.modulTyp)) return { passt: false, grund: 'geltung-modultyp' };\n", [{ modulTypen: ['bereich'], sprachen: ['hu'] }, { modulTyp: 'textsatz', sprache: 'hu' }]],

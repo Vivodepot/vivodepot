@@ -12,7 +12,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
-const { vorlageAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
 
 const PW = 'Suchwoerter-Sprachmodul-2026!';
 const PRIVAT = {
@@ -62,10 +61,10 @@ for (const [produkt, woerter] of [['privat-de', PRO.de], ['privat-en', PRO.en]])
 
 test('[Suchwörter·Template] kein Situations-Template ab Werk trägt suchbegriffe', () => {
   // Die Quellen kommen aus dem Rezept jedes Produkts, das hier gebaut wird (Module und Templates mit Situationen).
-  // Öffentlich fehlen die zurückgehaltenen Vorlagen; vorlageAufloesen nimmt dort ihr erfundenes Gegenstück, im Kanon wirft es, wenn eine fehlt.
-  const { PRODUKTE } = require('../tools/lib/vier-produkte.js');
-  const quellen = [...new Set(PRODUKTE.filter((p) => baubar(p.slug)).flatMap((p) => [...(p.modulPfade || []), ...(p.templatePfade || [])]))]
-    .map((q) => ({ q, j: JSON.parse(fs.readFileSync(vorlageAufloesen(path.join(__dirname, '..'), q), 'utf8')) })).filter(({ j }) => j && j.situationen);
+  // Öffentlich fehlen die zurückgehaltenen Vorlagen; modulDateienFuer nimmt dort ihre erfundenen Gegenstücke, im Kanon wirft es, wenn eine fehlt.
+  const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
+  const quellen = [...new Set(PRODUKTE.filter((p) => baubar(p.slug)).flatMap((p) => modulDateienFuer(p)))]
+    .map((q) => ({ q, j: JSON.parse(fs.readFileSync(q, 'utf8')) })).filter(({ j }) => j && j.situationen);
   assert.ok(quellen.length > 0, 'Vorbedingung: die Rezepte nennen Situations-Quellen');
   for (const { q, j } of quellen) {
     const mit = Object.entries(j.situationen).filter(([, s]) => s && s.suchbegriffe !== undefined).map(([id]) => id);

@@ -17,19 +17,21 @@ const GESCHUETZT = 'dok:erbschein-vorbereitung#0.titel';
 const GEWOEHNLICH = 'advanceCare#erbschein-vorbereitung.label';
 const FREMD = 'FREMDER TITEL AUS DER DATEI';
 const EN_AB_WERK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-en-modul.json'), 'utf8'));
-const HTML = fs.readFileSync(LESEN_PATH, 'utf8');
+const HTML = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(LESEN_PATH);
 const SCHUTZREGEL = "    if (_istSchutzKennung(kennung) && !schutzVertraut) { verworfene.push({ kennung, grund: 'schutz' }); continue; }\n";
 /* Befund LESE-APP-MODULE-OHNE-WAHL (17.10.2026): ein unsigniertes Sprachmodul der Datei wird in der Lese-App gar nicht angewandt.
    Die Schutzliste ist die zweite Schicht dahinter (sie gilt für jedes Modul, das wirkt, etwa ein signiertes); geprüft wird sie darum
    an einer Lese-App ohne den Markierungsaufruf. Die echte Lese-App muss dieselben Verletzungen ebenso vermeiden. */
 const OHNE_MARKIERUNG = HTML.replace('  _depotModuleNichtAngewandtMarkierenLesen(obj);\n', '');
 
-async function oeffnen(sprache, modul, html) {
+// `mitManifest` (21.12.2026): ab Werk über ein Probe-Manifest über EN_AB_WERK (die Liste ist eingefroren, tests/helfer/probe-manifest.js).
+async function oeffnen(sprache, modul, html, mitManifest) {
   const { V } = ladeLesen(html ? { html } : undefined);
+  const opts = mitManifest ? await require('./helfer/probe-manifest.js').probeManifestOpts(V, [EN_AB_WERK]) : undefined;
   const d = { schemaVersion: 80, menschen: [], urheberschaft: {}, mappe: [], sektoren: {}, feldDefinitionen: [],
     sensibelFelder: {}, logikModule: [BUNDLE],
     textsatzModule: [modul || { sprache, moduleVersion: 1, texte: { [GESCHUETZT]: FREMD, [GEWOEHNLICH]: 'Eigene Beschriftung' } }] };
-  V.setData(await V._depotUebernehmenGeprueft(d));
+  V.setData(await V._depotUebernehmenGeprueft(d, opts));
   return V;
 }
 function titel(V) {
@@ -38,7 +40,7 @@ function titel(V) {
 }
 
 test('[Lese-App·Schutzliste·Vorbedingung] die Kennung steht auf der Schutzliste des Kerns', () => {
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const kern = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot.html'));
   const region = kern.slice(kern.indexOf('SCHUTZ-SCHLUESSEL-KERN:BEGIN'), kern.indexOf('SCHUTZ-SCHLUESSEL-KERN:END'));
   assert.ok(region.includes('"' + GESCHUETZT + '"'), GESCHUETZT + ' fehlt in SCHUTZ_SCHLUESSEL_KERN');
   assert.ok(!region.includes('"' + GEWOEHNLICH + '"'), GEWOEHNLICH + ' taugt nicht als Positivkontrolle');
@@ -70,7 +72,7 @@ test('[Lese-App·Schutzliste] ein Modul aus der Datei überschreibt keinen gesch
 });
 
 test('[Lese-App·Schutzliste·Gegenprobe] ein ab Werk geliefertes en-Modul setzt seinen Titel weiter — die Herkunft entscheidet, nicht die Sprache', async () => {
-  const V = await oeffnen('en', JSON.parse(JSON.stringify(EN_AB_WERK)));
+  const V = await oeffnen('en', JSON.parse(JSON.stringify(EN_AB_WERK)), undefined, true);
   assert.equal(V.textLesen(GESCHUETZT), EN_AB_WERK.texte[GESCHUETZT]);
   assert.equal(titel(V)[0], EN_AB_WERK.texte[GESCHUETZT]);
 });
@@ -79,7 +81,7 @@ test('[Lese-App·Schutzliste·Gegenprobe] dasselbe en-Modul mit einem geänderte
   const m = JSON.parse(JSON.stringify(EN_AB_WERK));
   m.texte[GESCHUETZT] = FREMD;
   m.abWerk = true;   // selbst behauptet — liest niemand
-  const V = await oeffnen('en', m);
+  const V = await oeffnen('en', m, undefined, true);   // das Manifest trägt nur das unveränderte Modul
   assert.notEqual(V.textLesen(GESCHUETZT), FREMD);
   assert.ok(!titel(V).includes(FREMD));
 });

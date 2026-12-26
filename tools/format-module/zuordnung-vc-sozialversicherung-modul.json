@@ -12,10 +12,22 @@
       "ausRohwert": true,
       "alsListe": true,
       "transform": {
-        "wandler": "vc-sozialversicherung.0.transform@1"
+        "wandler": "spaltenliste.transform@1",
+        "mit": {
+          "spalten": {
+            "system": "system",
+            "pensionInsuranceNumber": "number"
+          }
+        }
       },
       "rueck": {
-        "wandler": "vc-sozialversicherung.0.rueck@1"
+        "wandler": "spaltenliste.rueck@1",
+        "mit": {
+          "spalten": {
+            "system": "system",
+            "pensionInsuranceNumber": "number"
+          }
+        }
       }
     },
     {
@@ -25,10 +37,22 @@
       "ausRohwert": true,
       "alsListe": true,
       "transform": {
-        "wandler": "vc-sozialversicherung.1.transform@1"
+        "wandler": "spaltenliste.transform@1",
+        "mit": {
+          "spalten": {
+            "system": "system",
+            "longTermCareFundNumber": "number"
+          }
+        }
       },
       "rueck": {
-        "wandler": "vc-sozialversicherung.1.rueck@1"
+        "wandler": "spaltenliste.rueck@1",
+        "mit": {
+          "spalten": {
+            "system": "system",
+            "longTermCareFundNumber": "number"
+          }
+        }
       }
     },
     {
@@ -38,10 +62,24 @@
       "ausRohwert": true,
       "alsListe": true,
       "transform": {
-        "wandler": "vc-sozialversicherung.2.transform@1"
+        "wandler": "spaltenliste.transform@1",
+        "mit": {
+          "spalten": {
+            "system": "system",
+            "storageLocation": "storage_location",
+            "validUntil": "valid_until"
+          }
+        }
       },
       "rueck": {
-        "wandler": "vc-sozialversicherung.2.rueck@1"
+        "wandler": "spaltenliste.rueck@1",
+        "mit": {
+          "spalten": {
+            "system": "system",
+            "storageLocation": "storage_location",
+            "validUntil": "valid_until"
+          }
+        }
       }
     },
     {
@@ -51,10 +89,22 @@
       "ausRohwert": true,
       "alsListe": true,
       "transform": {
-        "wandler": "vc-sozialversicherung.3.transform@1"
+        "wandler": "spaltenliste.transform@1",
+        "mit": {
+          "spalten": {
+            "reductionPurpose": "purpose",
+            "reductionValidUntil": "valid_until"
+          }
+        }
       },
       "rueck": {
-        "wandler": "vc-sozialversicherung.3.rueck@1"
+        "wandler": "spaltenliste.rueck@1",
+        "mit": {
+          "spalten": {
+            "reductionPurpose": "purpose",
+            "reductionValidUntil": "valid_until"
+          }
+        }
       }
     },
     {

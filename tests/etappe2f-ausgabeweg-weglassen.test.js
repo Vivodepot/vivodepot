@@ -19,18 +19,18 @@ const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 
 const TABELLEN = [
-  ['identity', 'VC_IDENTITAET_MAPPING'],
-  ['finance', 'VC_FINANZEN_MAPPING'],
-  ['socialInsurance', 'VC_SOZIALVERSICHERUNG_MAPPING'],
-  ['administration', 'XOEV_VERWALTUNG_MAPPING'],
-  ['education', 'EDCI_BILDUNG_MAPPING'],
-  ['identity', 'XMELD_IDENTITAET_MAPPING'],
+  ['identity', 'vc-identitaet'],
+  ['finance', 'vc-finanzen'],
+  ['socialInsurance', 'vc-sozialversicherung'],
+  ['administration', 'xoev-verwaltung'],
+  ['education', 'edci-bildung'],
+  ['identity', 'xmeld-identitaet'],
 ];
 
 test('[2f] keine der sechs Rückrichtungs-Mapping-Tabellen führt ein totes Ziel-Feld', () => {
   const { V } = ladeKern();
   for (const [sektor, name] of TABELLEN) {
-    const tabelle = V[name];
+    const tabelle = V.formatZuordnung(name);
     assert.ok(Array.isArray(tabelle) && tabelle.length, name + ' geladen');
     const tote = tabelle.filter((m) => !V._feldDef(sektor, m.feld)).map((m) => m.feld);
     assert.deepEqual(tote, [], name + ': ein neuer toter Zeiger — benennen (mit Grund) oder korrigieren, wie bei B16');
@@ -53,15 +53,15 @@ test('[2f] Rot-Beleg gilt auch für den alsListe-Zweig', () => {
 
 test('[2f · Gegenprobe] ein echtes Ziel-Feld bleibt unverändert (VC_IDENTITAET_MAPPING → givenName)', () => {
   const { V } = ladeKern();
-  const out = V._ausMappingZurueck('identity', V.VC_IDENTITAET_MAPPING, { given_name: 'Marlies' });
+  const out = V._ausMappingZurueck('identity', V.formatZuordnung('vc-identitaet'), { given_name: 'Marlies' });
   const treffer = out.find((e) => e.feldId === 'givenName');
   assert.ok(treffer, 'ein lebendiges Ziel-Feld erscheint weiterhin');
   assert.equal(treffer.wert, 'Marlies');
 });
 
-test('[2f · Gegenprobe] echter XMeld-Rundlauf bleibt vollständig (_xmeldFelder)', () => {
+test('[2f · Gegenprobe] echter XMeld-Rundlauf bleibt vollständig', () => {
   const { V } = ladeKern();
-  const felder = V._xmeldFelder({ vorname: 'Anna', nachname: 'Muster', geburtsdatum: '', geburtsname: '', geburtsort: '', nationalitaet: '', strasse: '', plz_ort: '', familienstand: '', ausweis_nr: '' });
+  const felder = V.readFormat('xmeld', '<xmeld><natuerlichePerson><vorname>Anna</vorname><familienname><name>Muster</name></familienname></natuerlichePerson></xmeld>').felder;
   const namen = felder.map((f) => f.feldId).sort();
   assert.deepEqual(namen, ['familyName', 'givenName'], 'nur die belegten, lebendigen Felder — leere Ziele bleiben ohnehin schon aussen vor');
 });

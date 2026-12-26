@@ -77,7 +77,7 @@ function beispielDatensatz() {
 }
 
 test('[S-6a · Standard] die Antwort ist eine QuestionnaireResponse nach FHIR R4', () => {
-  const qr = V.antwortQuestionnaireResponse(beispielDatensatz());
+  const qr = V.answerDocument(beispielDatensatz());
   assert.deepEqual(r4Befunde(qr), []);
   assert.equal(qr.status, 'completed');
   assert.deepEqual(qr.identifier, { system: 'urn:vivodepot:anfrage:tv-erfunden', value: 'AZ-2026-0042' });
@@ -85,7 +85,7 @@ test('[S-6a · Standard] die Antwort ist eine QuestionnaireResponse nach FHIR R4
   assert.deepEqual(qr.source, { display: 'Erika Beispiel' });
 });
 test('[S-6a · Standard · Rot-Beweis] ein fremdes Element, ein doppelter linkId und zwei Werte in einer Antwort fielen auf', () => {
-  const qr = V.antwortQuestionnaireResponse(beispielDatensatz());
+  const qr = V.answerDocument(beispielDatensatz());
   const kaputt = JSON.parse(JSON.stringify(qr));
   kaputt.antworten = [];
   kaputt.item.push(Object.assign({}, kaputt.item[0]));
@@ -97,7 +97,7 @@ test('[S-6a · Standard · Rot-Beweis] ein fremdes Element, ein doppelter linkId
 });
 
 test('[S-6a · Werte] jede Angabe in ihrer Form, das Fehlende ohne Antwort, die Kennung der Anfrage als linkId', () => {
-  const qr = V.antwortQuestionnaireResponse(beispielDatensatz());
+  const qr = V.answerDocument(beispielDatensatz());
   const nach = new Map(qr.item.map((it) => [it.linkId, it]));
   assert.deepEqual([...nach.keys()], ['identity.vorname', 'identity.geburtsdatum', 'health.organspende', 'finance.kinder',
     'health.blutgruppe', 'identity.anschrift', 'contact.email']);
@@ -113,20 +113,20 @@ test('[S-6a · Werte] jede Angabe in ihrer Form, das Fehlende ohne Antwort, die 
 });
 test('[S-6a · Werte · Rot-Beweis] ohne den Eintrag des Fehlenden sähe die Teilantwort vollständig aus', () => {
   const ds = beispielDatensatz();
-  const mit = V.antwortQuestionnaireResponse(ds);
-  const ohne = V.antwortQuestionnaireResponse(Object.assign({}, ds, { fehlend: [] }));
+  const mit = V.answerDocument(ds);
+  const ohne = V.answerDocument(Object.assign({}, ds, { fehlend: [] }));
   assert.ok(mit.item.some((it) => !it.answer));
   assert.ok(!ohne.item.some((it) => !it.answer));
 });
 
 test('[S-6a · Datei] der Dateiname trägt weder Aktenzeichen noch Zweck, der Medientyp ist application/fhir+json', () => {
   const ds = beispielDatensatz();
-  const d = V.antwortStandardDatei(ds);
+  const d = V.answerFile(ds);
   assert.equal(d.mime, 'application/fhir+json');
   assert.match(d.dateiname, /_Antwort_\d{4}-\d{2}-\d{2}-questionnaireresponse\.json$/);
   assert.ok(!d.dateiname.includes('AZ-2026') && !d.dateiname.includes('Aufnahme'));
   assert.equal(d.format, 'fhir-r4-questionnaireresponse');
-  assert.deepEqual(JSON.parse(d.inhalt), V.antwortQuestionnaireResponse(ds));
+  assert.deepEqual(JSON.parse(d.inhalt), V.answerDocument(ds));
 });
 test('[S-6a · Datei · Rot-Beweis] ein Name mit Aktenzeichen fiele auf', () => {
   const name = 'Vivodepot_Antwort_AZ-2026-0042-questionnaireresponse.json';
@@ -180,4 +180,27 @@ test('[S-6a · Anschluss · Rot-Beweis] ohne die Zieldatei führt weder das PDF 
   const { V: L } = ladeLesen();
   assert.equal(L.antwortZieldateiModell(ds), null);
   assert.equal(L.antwortZieldateiModell({ zieldatei: { inhalt: '{}', mime: 'application/x-unbekannt' } }), null);
+});
+
+/* F5 (23.12.2026, U2-ADR-146): form, name and MIME type stand in the format module (format-angaben, row `answer`); the kernel names no format. */
+const { kernelWithSettings } = require('./kernel-with-settings.js');
+test('[S-6a · Modul] the form of the answer comes from the module: another template gives another file, without a change in the kernel', () => {
+  const W = kernelWithSettings((rows) => { rows.answer = { format: 'example', mime: 'application/json', dateiname: 'dateinameAntwort', suffix: '.example.json',
+    vorlage: { sender: '{{sender}}', ids: [{ '@je': 'items', '@als': 'i', id: '{{i.id}}' }] } }; });
+  const file = W.answerFile({ absender: { name: 'Erika' }, felder: [{ kennung: 'a', wert: 'x', roh: 'x' }] });
+  assert.equal(file.format, 'example');
+  assert.match(file.dateiname, /\.example\.json$/);
+  assert.deepEqual(JSON.parse(file.inhalt), { sender: 'Erika', ids: [{ id: 'a' }] });
+});
+test('[S-6a · Modul · Rot-Beweis] without the template there is no file, and the kernel does not guess one', () => {
+  for (const change of [(rows) => { delete rows.answer; }, (rows) => { delete rows.answer.vorlage; }]) {
+    const W = kernelWithSettings(change);
+    assert.equal(W.answerFile({ felder: [{ kennung: 'a', wert: 'x', roh: 'x' }] }), null);
+  }
+});
+test('[S-6a · Modul] the source of the kernel names neither the resource nor its elements', () => {
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const from = source.indexOf('function _answerContext('), to = source.indexOf('async function linkUploadBlocked(', from);
+  assert.ok(from > 0 && to > from);
+  assert.doesNotMatch(source.slice(from, to), /resourceType|QuestionnaireResponse|valueString|linkId/);
 });

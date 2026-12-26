@@ -34,8 +34,10 @@ test('[Farbe] die Lese-App trägt den Salbei-Wert, nicht mehr den Forest-Wert', 
   // Der konkrete Fund, aus dem die Probe entstand — beide Fundstellen, CSS und JavaScript.
   const code = _maskiereKommentare(fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8'));
   assert.ok(!code.toLowerCase().includes('#3d5a2a'), 'der abgelöste Forest-Wert steht nicht mehr im Code');
-  assert.match(code, /--akzent:\s*#4F6539/i, 'das CSS-Token trägt den Salbei-Wert');
-  assert.match(code, /anker:\s*'#4F6539'/i, 'die JS-Modusfarbe trägt ihn ebenfalls');
+  const M = require('../tools/lese-erscheinungsbild-modul.json');   // seit 23.12.2026 trägt das Modul das Aussehen der Lese-App
+  assert.ok(!JSON.stringify(M).toLowerCase().includes('#3d5a2a'), 'auch nicht im Modul');
+  assert.match(M.stil.join('\n'), /--akzent:\s*#4F6539/i, 'das CSS-Token trägt den Salbei-Wert');
+  assert.equal(M.werte.modusFarbe.anker, '#4F6539', 'die JS-Modusfarbe trägt ihn ebenfalls');
 });
 
 test('[Farbe] jeder abgelöste Wert nennt seine Entscheidung UND seinen Nachfolger', () => {
@@ -79,6 +81,7 @@ test('[Farbe·Rot] ein gepflanzter abgelöster Wert macht das Gate rot — an ei
     fs.copyFileSync(path.join(REPO, 'tools/textsatz-umstellen.js'), path.join(kopieRepo, 'tools', 'textsatz-umstellen.js'));
     // textsatz-umstellen liest den deutschen Satz seit S8 über tools/lib/textsatz-de-quelle.js (Sprachmodul-Datei) — die Kopie trägt die Bibliothek und das Modul mit.
     fs.cpSync(path.join(REPO, 'tools', 'lib'), path.join(kopieRepo, 'tools', 'lib'), { recursive: true });
+    fs.cpSync(path.join(REPO, 'tools', 'format-module'), path.join(kopieRepo, 'tools', 'format-module'), { recursive: true });   // vier-produkte.js liest den Ordner beim Laden
     fs.copyFileSync(path.join(REPO, 'tools', 'textsatz-de-modul.json'), path.join(kopieRepo, 'tools', 'textsatz-de-modul.json'));
     // Der gepflanzte Rückfall: im Erscheinungsbild steht wieder der Forest-Wert. Seit v894 tragen die Token-Werte
     // nicht mehr der Kern, sondern tools/erscheinung/*.css (das Modul, das in jedes Produkt reist).
@@ -129,6 +132,7 @@ test('[Farbe·Gegenstück·Rot] eine gepflanzte Farbe ohne Token-Gegenstück wir
     fs.copyFileSync(path.join(REPO, 'tools/textsatz-umstellen.js'), path.join(kopieRepo, 'tools', 'textsatz-umstellen.js'));
     // textsatz-umstellen liest den deutschen Satz seit S8 über tools/lib/textsatz-de-quelle.js (Sprachmodul-Datei) — die Kopie trägt die Bibliothek und das Modul mit.
     fs.cpSync(path.join(REPO, 'tools', 'lib'), path.join(kopieRepo, 'tools', 'lib'), { recursive: true });
+    fs.cpSync(path.join(REPO, 'tools', 'format-module'), path.join(kopieRepo, 'tools', 'format-module'), { recursive: true });   // vier-produkte.js liest den Ordner beim Laden
     fs.copyFileSync(path.join(REPO, 'tools', 'textsatz-de-modul.json'), path.join(kopieRepo, 'tools', 'textsatz-de-modul.json'));
     fs.copyFileSync(GEGENSTUECK_GRUNDLINIE, path.join(kopieRepo, 'tools', 'farben-ohne-gegenstueck-grundlinie.json'));
 
@@ -171,11 +175,14 @@ test('[Farbe·Negativkontrolle] ein abgelöster Wert IM KOMMENTAR bleibt grün',
   const gegenRot = (text) => ohneGegenstueckImText('vivodepot-studio.html', text, tokenWerte()).anzahl > 0;
   const B = require('../tools/studio-erscheinung-backen.js');
   const STUDIO_TEXT = require('node:fs').readFileSync(B.STUDIO, 'utf8');
-  const REGION = B.regionLesen(STUDIO_TEXT);
+  // K-S2 (19.12.2026): das Studio trägt die Region nicht mehr (Werte im Studio-Modul ab Werk). Die Rot-Beweise setzen sie ein:
+  // eine von Hand veränderte und eine doppelte Region bleiben rot, die echte Datei hat keine.
+  const REGION = B.regionErzeugen(JSON.parse(require('node:fs').readFileSync(B.MODUL, 'utf8')));
+  const mitRegion = (r) => STUDIO_TEXT.replace('</style>\n</head>', r + '\n</style>\n</head>');
   const varianten = {
     fremdAussen: STUDIO_TEXT.replace('</style>\n</head>', '.fremd { color: #1b6ec2; }\n</style>\n</head>'),
-    vonHand: STUDIO_TEXT.replace(REGION, REGION.replace('#f7f8f4', '#1b6ec2')),
-    zweiteRegion: STUDIO_TEXT.replace('</style>\n</head>', REGION + '\n</style>\n</head>'),   // nur die Marken doppelt, keine Fremdfarbe
+    vonHand: mitRegion(REGION.replace('#f7f8f4', '#1b6ec2')),
+    zweiteRegion: mitRegion(REGION + '\n' + REGION),   // nur die Marken doppelt, keine Fremdfarbe
   };
   for (const [name, text] of Object.entries(varianten)) {
     test('[Region STUDIO-ERSCHEINUNG · Rot-Beweis ' + name + '] ' + 'Gegenrichtung: zählt mehr als null', () => {
@@ -183,10 +190,11 @@ test('[Farbe·Negativkontrolle] ein abgelöster Wert IM KOMMENTAR bleibt grün',
       assert.equal(gegenRot(text), true);
     });
   }
-  test('[Region STUDIO-ERSCHEINUNG] die echte Studio-Datei: Region genau einmal, gleich dem Modul, ausgeblendet; nichts rot', () => {
+  test('[Region STUDIO-ERSCHEINUNG] die echte Studio-Datei: keine Region, keine Farbe; nichts rot', () => {
     const r = B.regionGeprueftAusblenden(STUDIO_TEXT);
     assert.equal(r.fehler, null);
-    assert.equal(r.ausgeblendet, true);
+    assert.equal(r.ausgeblendet, false);
+    assert.equal(B.regionLesen(STUDIO_TEXT), null);
     assert.equal(r.text.length, STUDIO_TEXT.length, 'zeilentreu');
     assert.equal(gegenRot(STUDIO_TEXT), false);
   });

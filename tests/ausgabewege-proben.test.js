@@ -54,7 +54,7 @@ test('[Ausgabewege·Proben·Ratsche] die Zahl der benannten Lücken darf nur sin
 
 test('[Ausgabewege·Proben·Formate] jedes Format der Export-Registry hat eine Probe am Inhalt, und die Bindung nennt kein Format, das es nicht gibt', () => {
   const { V } = ladeKern();
-  const ids = V.EXPORT_FORMATE.map((e) => e.id).sort();
+  const ids = V.formatListe('export').map((e) => e.id).sort();
   assert.deepEqual(Object.keys(FORMATE).sort(), ids, 'FORMATE und EXPORT_FORMATE weichen ab');
   const text = lesenEcht(FORMAT_DATEI);
   for (const id of ids) {

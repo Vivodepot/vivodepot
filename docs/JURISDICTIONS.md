@@ -52,7 +52,7 @@ These are in the core and not yet carried by a module:
   language module (`grep -n "DIE FORMATSTELLE" vivodepot.html`). Dates in the wording of legal
   documents follow the legal system module, not the interface language (`grep -n "function rechtstextDatumAnzeigen" vivodepot.html`).
 - **Currency in the tax data import.** The ELSTER import adds `EUR` to an amount whose file states
-  no currency (`grep -n "' EUR'" vivodepot.html`).
+  no currency (`grep -n '"fest": "EUR"' tools/format-module/elster-format-modul.json`).
 
 Translation is not adaptation. A translated help text can still describe German institutions
 (for example the role of a notary). Pairing a legal system module with matching texts is the

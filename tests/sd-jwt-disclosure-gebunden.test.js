@@ -73,28 +73,29 @@ test('[SD-JWT·gebunden] eine doppelte Offenlegung ergibt ungültig (RFC 9901 §
 /* WÄCHTER GEGEN DIE KLASSE. Zwei Seiten:
    (1) Kein Einleseformat übernimmt eine kompakte Form mit ungebundener Offenlegung: die Prüfung in importPlanGeprueft läuft
        vor dem Format, für jedes Format aus IMPORT_FORMATE — ein neues Format ist damit ohne eigenen Handgriff geschützt.
-   (2) Die kompakte Form wird im Kern und in der Lese-App nur an den bekannten Stellen zerlegt (`.split('~')`). Eine neue
-       Lesestelle fällt hier auf und muss die Bindung über sdJwtOffenlegungenGebunden prüfen, bevor sie in die Liste kommt. */
+   (2) Die kompakte Form wird im Kern, in der Lese-App und in jeder Quelldatei, auch der Formate, nur an den bekannten Stellen zerlegt
+       (`.split('~')`). Eine neue Lesestelle fällt hier auf und muss die Bindung über disclosuresBound (crypto/sd-jwt.js) prüfen, bevor sie in die
+       Liste kommt. Ein Eintrag nennt Datei und Funktion: Namen wie `read` stehen in vielen Quelldateien. */
 const fs = require('node:fs');
 const path = require('node:path');
 const ZERLEGT_ERLAUBT = Object.freeze({
-  'sdJwtKompaktLesen': { anzahl: 1, grund: 'reines Lesen; die Übernahme läuft über importPlanGeprueft (Bindung vorher)' },
-  'sdJwtSelbstSignaturPruefen': { anzahl: 1, grund: 'prüft Signatur und ruft sdJwtOffenlegungenGebunden' },
-  'sdJwtOffenlegungenGebunden': { anzahl: 1, grund: 'die Bindungsprüfung selbst' },
-  'anfrageAusKompakt': { anzahl: 1, grund: 'Anfrage-Transport JWS~Zertifikat, keine SD-JWT-Offenlegungen' },
+  'crypto/sd-jwt.js#read': { anzahl: 1, grund: 'reines Lesen; die Übernahme läuft über importPlanGeprueft (Bindung vorher)' },
+  'crypto/sd-jwt.js#checkSignature': { anzahl: 1, grund: 'prüft Signatur und ruft disclosuresBound' },
+  'crypto/sd-jwt.js#disclosuresBound': { anzahl: 1, grund: 'die Bindungsprüfung selbst' },
+  'vivodepot.html#anfrageAusKompakt': { anzahl: 1, grund: 'Anfrage-Transport JWS~Zertifikat, keine SD-JWT-Offenlegungen' },
 });
 /* Jede Zerlegung an „~“, in jeder Schreibweise: split('~'), split("~"), split(`~`), split('~', n), split(/~/). Gezählt je
    Definition oberster Ebene (Funktion oder Konstante, auch eine Pfeilfunktion `const x = (…) =>`); eine zweite Stelle in einer
    erlaubten Funktion fällt über die Anzahl auf (Gegenlesung Prüfregeln 20.11.2026, M1). */
 const ZERLEGUNG = /\.split\(\s*(?:(['"`])~\1|\/~\/[a-z]*)\s*[,)]/;
-const DEFINITION = /^(?:async\s+)?function\s*\*?\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/;
-function zerlegStellen(quelltext) {
+const DEFINITION = /^ {0,4}(?:async\s+)?function\s*\*?\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/;
+function zerlegStellen(quelltext, datei) {
   const aus = {};
   let ort = '(oben)';
   for (const z of quelltext.split('\n')) {
     const m = DEFINITION.exec(z);
     if (m) ort = m[1] || m[2];
-    if (ZERLEGUNG.test(z)) aus[ort] = (aus[ort] || 0) + 1;
+    if (ZERLEGUNG.test(z)) aus[datei + '#' + ort] = (aus[datei + '#' + ort] || 0) + 1;
   }
   return aus;
 }
@@ -112,7 +113,7 @@ test('[SD-JWT·gebunden·Klasse] kein Einleseformat übernimmt eine ungebundene 
   const { V, ser } = await ausgabe();
   const kaputt = wertTauschen(ser, 'given_name', 'Mallory');
   const durch = [];
-  for (const f of V.IMPORT_FORMATE) {
+  for (const f of V.formatListe('import')) {
     let plan;
     try { plan = await V.importPlanGeprueft(f.id, kaputt); } catch (e) { continue; }   // ein Format, das wirft, übernimmt nichts
     if (!plan || !plan.ungueltig) durch.push(f.id);
@@ -123,10 +124,9 @@ test('[SD-JWT·gebunden·Klasse] kein Einleseformat übernimmt eine ungebundene 
 test('[SD-JWT·gebunden·Klasse] die kompakte Form wird nur an bekannten Stellen zerlegt', () => {
   const wurzel = path.join(__dirname, '..');
   const gesamt = {};
-  for (const datei of ['vivodepot.html', 'vivodepot-lesen.html']) {
-    const stellen = zerlegStellen(fs.readFileSync(path.join(wurzel, datei), 'utf8'));
-    for (const [ort, n] of Object.entries(stellen)) gesamt[ort] = (gesamt[ort] || 0) + n;
-  }
+  const liste = (...pfad) => JSON.parse(fs.readFileSync(path.join(wurzel, ...pfad), 'utf8')).files;
+  const quelldateien = [...liste('tools', 'source-files.json').map((f) => f.path), ...liste('formats', 'formats.json').map((f) => 'formats/' + f.format + '.js')];
+  for (const datei of ['vivodepot.html', 'vivodepot-lesen.html', ...quelldateien]) Object.assign(gesamt, zerlegStellen(fs.readFileSync(path.join(wurzel, datei), 'utf8'), datei));
   assert.deepEqual(zerlegAbweichungen(gesamt), [], 'Zerlegestelle der kompakten Form ohne Bindungsprüfung oder mit anderer Anzahl');
   // Die Liste ist ausgeschöpft: jede erlaubte Funktion zerlegt wirklich, sonst steht ein Eintrag als Luft da.
   assert.deepEqual(Object.keys(ZERLEGT_ERLAUBT).filter((f) => !gesamt[f]), [], 'Eintrag ohne Stelle');
@@ -134,16 +134,19 @@ test('[SD-JWT·gebunden·Klasse] die kompakte Form wird nur an bekannten Stellen
 
 test('[SD-JWT·gebunden·Klasse·Rot-Beweis] jede Schreibweise und jede zweite Stelle wird gefunden', () => {
   const faelle = [
-    ['function neuerLeser(t) {\n  const teile = t.split(\'~\');\n}\n', 'neuerLeser: nicht in der Liste (1)'],
-    ['function neuerLeser(t) {\n  return t.split("~");\n}\n', 'neuerLeser: nicht in der Liste (1)'],
-    ['function neuerLeser(t) {\n  return t.split(`~`);\n}\n', 'neuerLeser: nicht in der Liste (1)'],
-    ['function neuerLeser(t) {\n  return t.split(/~/);\n}\n', 'neuerLeser: nicht in der Liste (1)'],
-    ['function neuerLeser(t) {\n  return t.split(\'~\', 2);\n}\n', 'neuerLeser: nicht in der Liste (1)'],
-    ['const neuerLeser = (t) => t.split(\'~\');\n', 'neuerLeser: nicht in der Liste (1)'],
-    ['function sdJwtKompaktLesen(t) {\n  const a = t.split(\'~\');\n  const b = t.split(/~/);\n}\n', 'sdJwtKompaktLesen: 2 Stellen statt 1'],
+    ['function neuerLeser(t) {\n  const teile = t.split(\'~\');\n}\n', 'vivodepot.html#neuerLeser: nicht in der Liste (1)'],
+    ['function neuerLeser(t) {\n  return t.split("~");\n}\n', 'vivodepot.html#neuerLeser: nicht in der Liste (1)'],
+    ['function neuerLeser(t) {\n  return t.split(`~`);\n}\n', 'vivodepot.html#neuerLeser: nicht in der Liste (1)'],
+    ['function neuerLeser(t) {\n  return t.split(/~/);\n}\n', 'vivodepot.html#neuerLeser: nicht in der Liste (1)'],
+    ['function neuerLeser(t) {\n  return t.split(\'~\', 2);\n}\n', 'vivodepot.html#neuerLeser: nicht in der Liste (1)'],
+    ['const neuerLeser = (t) => t.split(\'~\');\n', 'vivodepot.html#neuerLeser: nicht in der Liste (1)'],
+    ['    function read(t) {\n  const a = t.split(\'~\');\n  const b = t.split(/~/);\n}\n', 'crypto/sd-jwt.js#read: 2 Stellen statt 1', 'crypto/sd-jwt.js'],
+    // Derselbe Name in einer anderen Datei ist nicht erlaubt.
+    ['  function read(t) {\n    return t.split(\'~\');\n  }\n', 'formats/sd-jwt.js#read: nicht in der Liste (1)', 'formats/sd-jwt.js'],
+    ['    function checkSignature(t) {\n      return t.split(\'~\');\n    }\n', 'crypto/health-link.js#checkSignature: nicht in der Liste (1)', 'crypto/health-link.js'],
   ];
-  for (const [quelle, erwartet] of faelle) assert.deepEqual(zerlegAbweichungen(zerlegStellen(quelle)), [erwartet], quelle);
-  assert.deepEqual(zerlegAbweichungen(zerlegStellen('function x(t) {\n  return t.split(\'.\');\n}\n')), [], 'anderes Trennzeichen zählt nicht');
+  for (const [quelle, erwartet, datei = 'vivodepot.html'] of faelle) assert.deepEqual(zerlegAbweichungen(zerlegStellen(quelle, datei)), [erwartet], quelle);
+  assert.deepEqual(zerlegAbweichungen(zerlegStellen('function x(t) {\n  return t.split(\'.\');\n}\n', 'vivodepot.html')), [], 'anderes Trennzeichen zählt nicht');
 });
 
 /* GEGENLESUNG 23.11.2026 (RFC 9901 §7.1, ohne stilles Behandeln). Gebunden wird an die oberste Ebene, weil sdJwtKompaktLesen

@@ -114,3 +114,8 @@ Ablösen, nur eine benannte Grenze.
 Wird ein Schlüssel der Signierstelle in `WIDERRUFS_LISTE` eingetragen, bringt dieselbe Auslieferung in `PRUEFVERMERK_BESTAND` die
 Einträge (Inhalt und Schlüssel der Herausgeberin) aller Fassungen mit, die die Signierstelle wirklich geprüft hat. Sonst wirkten bereits eingelassene Erweiterungen beim
 nächsten Öffnen nicht mehr (U2-ADR-186; U2-ADR-499, Nachtrag 13.12.2026). Die Proben nennt U2-ADR-499, Nachtrag 13.12.2026.
+
+## Nachtrag 24.12.2026 — Neuer Schlüssel nach einem Widerruf
+
+Das neue Zertifikat einer Stelle nennt ihre früheren Schlüssel (U2-ADR-366, Nachtrag 24.12.2026). Ein widerrufener zählt dabei nicht: Eine Vorlage oder ein Modul mit
+dem alten Schlüssel gilt für den neuen als das einer anderen Stelle. Die Stelle gibt beides mit dem neuen Schlüssel neu aus.

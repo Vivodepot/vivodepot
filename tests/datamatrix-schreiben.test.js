@@ -1,7 +1,7 @@
 'use strict';
 /* Probe — Data-Matrix-Schreibteil des eingebetteten Auszugs (@zxing/library 0.23.0, vdDataMatrix.schreiben) und
    Kern-Hilfe planTraegerBild (Plan-Ausgabe, 18.12.2026). Der Kern gibt einen Träger ohne Netz als Code aus; der Leser im Kern
-   (bmpDataMatrixLesen, ein reiner Data-Matrix-Leser) muss dieselbe Zeichenkette zurückgeben. Text und Maße sind erfunden. Belegt:
+   (dataMatrixRead, ein reiner Data-Matrix-Leser) muss dieselbe Zeichenkette zurückgeben. Text und Maße sind erfunden. Belegt:
      • [DM·Schreiben·Rundweg] ein XML mit Umlauten → Symbol → Bild (4 Pixel je Modul, Ruhezone 4 Module) → Leser → gleiche
        Zeichenkette; Zeichen 0x80–0xFF gehen als ISO-8859-1 hinein, nicht als UTF-8;
      • [DM·Schreiben·Fax] dasselbe, das Bild auf 200 dpi gerastert (40 mm Kante = 315 Pixel, 3 mm Ruhezone), geschwellt, gelesen;
@@ -13,6 +13,7 @@
        Ersatzes ist der Rundweg rot — ErrorCorrection an einem Symbol ab 52×52 (mehrere verschränkte Blöcke), Upper Shift im
        C40-Modus (Großbuchstaben mit Umlauten) und im Text-Modus (Kleinbuchstaben mit Umlauten). */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -31,7 +32,7 @@ function blockLaden(block) {
   vm.runInContext(block + '\nthis.__dm = vdDataMatrix;', kontext);
   return kontext.__dm;
 }
-const kernBlock = () => blockAusKern(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'));
+const kernBlock = () => blockAusKern(mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html')));
 
 function xmlAusDepot() { return { k: ladeKern(), xml: XML }; }
 
@@ -70,7 +71,7 @@ test('[DM·Schreiben·Rundweg] ein XML mit Umlauten kommt als Code zurück: glei
     assert.equal(m.breite, m.hoehe, 'quadratisches Symbol');
     assert.equal(m.bits.length, m.breite * m.hoehe);
     const { rgba, b } = bildAusMatrix(m, 4, 4);
-    assert.equal(k.V.bmpDataMatrixLesen(rgba, b, b), xml, 'die Zeichenkette kommt bytegenau zurück');
+    assert.equal(k.V.dataMatrixRead(rgba, b, b), xml, 'die Zeichenkette kommt bytegenau zurück');
   } finally { delete global.vdDataMatrix; }
 });
 
@@ -81,7 +82,7 @@ test('[DM·Schreiben·Fax] auf 200 dpi gerastert und geschwellt: 40 mm Kante, 3 
     const bild = k.V.planTraegerBild(xml, MASS);
     const f = faxBild(bild, bild.kanteMm, bild.ruhezoneMm);
     assert.equal(f.kante, 315, '40 mm bei 200 dpi sind 315 Pixel');
-    assert.equal(k.V.bmpDataMatrixLesen(f.rgba, f.b, f.b), xml, 'gelesen: gleiche Zeichenkette');
+    assert.equal(k.V.dataMatrixRead(f.rgba, f.b, f.b), xml, 'gelesen: gleiche Zeichenkette');
     console.log('Fax: ' + bild.breite + ' x ' + bild.hoehe + ' Module, ' + bild.modulMm.toFixed(3) + ' mm je Modul, '
       + (bild.kante || f.kante / bild.breite).toString().slice(0, 6) + ' Pixel je Modul');
   } finally { delete global.vdDataMatrix; }
@@ -139,7 +140,7 @@ test('[DM·Schreiben·Rot-Beweis] kodierte der Schreiber UTF-8 statt ISO-8859-1,
     global.vdDataMatrix = dm;
     try {
       const { rgba, b } = bildAusMatrix(dm.schreiben(xml), 4, 4);
-      return k.V.bmpDataMatrixLesen(rgba, b, b);
+      return k.V.dataMatrixRead(rgba, b, b);
     } finally { delete global.vdDataMatrix; }
   };
   assert.equal(lesen(blockLaden(block)), xml, 'Vorbedingung: mit dem Schreiber des Kerns ist der Rundweg gleich');
@@ -166,7 +167,7 @@ function rundweg(k, dm, text) {
     const m = dm.schreiben(text);
     const { rgba, b } = bildAusMatrix(m, 4, 4);
     let gelesen = null;
-    try { gelesen = k.V.bmpDataMatrixLesen(rgba, b, b); } catch (_) { gelesen = null; }
+    try { gelesen = k.V.dataMatrixRead(rgba, b, b); } catch (_) { gelesen = null; }
     return { gelesen, kante: m.breite };
   } finally { delete global.vdDataMatrix; }
 }

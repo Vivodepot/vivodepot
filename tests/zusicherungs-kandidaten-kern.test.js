@@ -18,7 +18,7 @@ const { kandidaten } = require('../tools/lib/zusicherungs-kandidaten.js');
 const E = require('../tools/zusicherungs-schluessel-erheben.js');
 
 const REPO = path.join(__dirname, '..');
-const QUELLE = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const QUELLE = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
 const GRUND = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'zusicherungs-kandidaten-kern-grundlinie.json'), 'utf8'));
 const GESPERRT = E.erhebenAusFunktionen(QUELLE, E.ZUSTAND_FUNKTIONEN_KERN, E.ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT).schluessel;
 

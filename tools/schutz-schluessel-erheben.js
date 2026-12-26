@@ -127,8 +127,13 @@ const NAMENTLICH = Object.freeze([
   'strings:antwortPasswortKurzTrotzdem.text',
 ]);
 
-function korpusWurzeln(kern) {
-  const wurzeln = [...kern.matchAll(/^\s*_textsatzAufSchrittsatzAnwenden\(\s*[A-Z_][A-Z0-9_]*\s*,\s*'([A-Za-z][A-Za-z0-9]*)'/gm)].map((m) => m[1]);
+/* Seit 22.12.2026 nennt der Kern die Wurzeln nicht mehr selbst: er wendet je Motor die Wurzel an, die das Inhalts-Modul `vorsorge-ablauf`
+   trägt (motoren.<motor>.schrittsatz). Der Anker im Kern bleibt der Aufruf; ohne ihn oder ohne Wurzel im Modul bricht die Erhebung ab. */
+const ABLAUF_MODUL = path.join(__dirname, 'inhalt-module', 'vorsorge-ablauf-inhalt-modul.json');
+function korpusWurzeln(kern, ablauf) {
+  const m = ablauf || JSON.parse(fs.readFileSync(ABLAUF_MODUL, 'utf8'));
+  const wurzeln = /^\s*if \(wurzel\) _textsatzAufSchrittsatzAnwenden\(satz, wurzel, tun\);/m.test(kern)
+    ? Object.values(m.eintraege.motoren || {}).map((e) => e.schrittsatz).filter(Boolean) : [];
   if (!wurzeln.length) throw new Error('schutz-schluessel: kein Aufruf von _textsatzAufSchrittsatzAnwenden im Kern gefunden — der Anker trägt nicht mehr.');
   return [...new Set(wurzeln)].sort();
 }
@@ -180,7 +185,7 @@ function main() {
   const arg = (n, s) => { const i = a.indexOf('--' + n); return i >= 0 && a[i + 1] ? a[i + 1] : s; };
   const datei = path.resolve(arg('datei', KERN));
   const textsatz = path.resolve(arg('textsatz', TEXTSATZ_DE));
-  const kern = fs.readFileSync(datei, 'utf8');
+  const kern = require('./lib/ab-werk-listen.js').gefuelltLesen(datei);
   const texte = JSON.parse(fs.readFileSync(textsatz, 'utf8')).texte;
   let r;
   try { r = erheben(kern, texte); } catch (e) { console.error(e.message); process.exit(1); }
@@ -189,7 +194,7 @@ function main() {
     const check = a.includes('--check');
     const ziele = [{ datei, t: TRAEGER.kern }, { datei: path.resolve(arg('lese', LESE)), t: TRAEGER.lese }];
     for (const z of ziele) {
-      const text = fs.readFileSync(z.datei, 'utf8');
+      const text = require('./lib/ab-werk-listen.js').gefuelltLesen(z.datei);
       const alte = alteSchluesselAus(text, z.t);
       /* Ein `dok:`-Text darf die Liste verlassen, wenn der Träger die Regel trägt, die den Wortlaut jedes Ab-Werk-Logikmoduls schützt
          (12.12.2026: der Pro-Wortlaut steht nicht mehr im öffentlichen Textsatz; geschützt bleibt er über die Saat des Produkts bzw. die
@@ -208,7 +213,7 @@ function main() {
         console.error('schutz-schluessel: die Schutzliste in ' + path.basename(z.datei) + ' weicht von der Erhebung ab. Beheben mit: npm run schutz:build');
         process.exit(1);
       }
-      if (z.drift) fs.writeFileSync(z.datei, neu, 'utf8');
+      if (z.drift) require('./lib/ab-werk-listen.js').geleertSchreiben(z.datei, neu);
     }
     const geschrieben = ziele.filter((z) => z.drift).map((z) => path.basename(z.datei));
     console.log('schutz-schluessel: ' + r.schluessel.length + ' Kennungen (Dokument ' + r.anzahl.dokument + ', Korpus ' + r.anzahl.korpus

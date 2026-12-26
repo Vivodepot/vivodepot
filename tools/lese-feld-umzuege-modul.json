@@ -1,0 +1,7 @@
+{
+  "modulTyp": "feldUmzuege",
+  "kennung": "lese-feld-umzuege",
+  "moduleVersion": 1,
+  "zweck": "Die allgemeine Lese-App zieht keine Felder um: Das Dokument einer früheren Datei liest den alten Ort. Die leere Liste sagt das ausdrücklich; ein fehlendes Modul hielte den Bau an.",
+  "umzuege": []
+}

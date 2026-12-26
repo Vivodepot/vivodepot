@@ -149,3 +149,10 @@ test('[Klassenprobe] Studio, Kern und Lese-App filtern Code-Werte nicht nach dem
     assert.deepEqual(treffer, [], datei + ': Code-Werte werden nach dem Code gefiltert — eine Option ohne Code fiele still weg');
   }
 });
+
+test('[Option ohne Code] die erste Option eines neuen Auswahlfelds: Text aus dem Textsatz, Code aus dem Text', () => {
+  const { sandbox } = ladeGenerator();
+  const erste = (basis) => j(sandbox.feldAusBasisBauen(Object.assign({ feldname: 'Wahl' }, basis), 'identity').feld.codeWerte);
+  for (const feldtyp of ['auswahl', 'mehrfachauswahl']) assert.deepEqual(erste({ feldtyp }).map((c) => [c.code, c.anzeige]), [['option-1', sandbox.T('studio:option1.text')]]);
+  assert.deepEqual(erste({ feldtyp: 'auswahl', codeWerte: [{ code: 'ja', anzeige: 'Ja' }] }).map((c) => c.code), ['ja']);
+});

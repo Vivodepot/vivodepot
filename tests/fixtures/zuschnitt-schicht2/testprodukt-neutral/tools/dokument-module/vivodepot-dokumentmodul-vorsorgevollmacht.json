@@ -8,129 +8,151 @@
   "dokumentModule": {
     "vorsorgevollmacht": {
       "motor": "vm",
+      "texte": {
+        "platzhalterPerson": "Testtext 1",
+        "answers": {
+          "ja": "Testtext 2",
+          "nein": "Testtext 3"
+        },
+        "eingang": [
+          "Testtext 4",
+          "{eigene}",
+          "",
+          "Testtext 5",
+          "{bevollmaechtigte}",
+          "",
+          "Testtext 6",
+          "",
+          "Testtext 7"
+        ],
+        "vertretung": {
+          "nacheinander": "Testtext 8",
+          "gleichwertig": "Testtext 9"
+        }
+      },
       "abschnitte": [
         {
           "eingangsformel": true
-        },
-        {
-          "titel": "Testtext 1",
-          "bloecke": [
-            {
-              "typ": "auswahlPaar",
-              "feldId": "healthCareGeneralDecision",
-              "text": "Testtext 2"
-            },
-            {
-              "typ": "auswahlPaar",
-              "feldId": "healthCareMedicalProcedures",
-              "text": "Testtext 3"
-            },
-            {
-              "typ": "auswahlPaar",
-              "feldId": "healthCareMedicalRecords",
-              "text": "Testtext 4"
-            },
-            {
-              "typ": "auswahlPaarGruppe",
-              "einleitung": "Testtext 5",
-              "abschluss": "entscheiden.",
-              "punkte": [
-                {
-                  "feldId": "healthCarePlacementDepriving",
-                  "text": "Testtext 6"
-                },
-                {
-                  "feldId": "healthCareMeasuresDepriving",
-                  "text": "Testtext 7"
-                },
-                {
-                  "feldId": "healthCareCompulsoryMedical",
-                  "text": "Testtext 8"
-                },
-                {
-                  "feldId": "healthCareAdmissionToHospital",
-                  "text": "Testtext 9"
-                }
-              ]
-            }
-          ]
         },
         {
           "titel": "Testtext 10",
           "bloecke": [
             {
               "typ": "auswahlPaar",
-              "feldId": "determinePlaceOfResidence",
+              "feldId": "healthCareGeneralDecision",
               "text": "Testtext 11"
             },
             {
               "typ": "auswahlPaar",
-              "feldId": "manageAnExistingTenancyWindUp",
+              "feldId": "healthCareMedicalProcedures",
               "text": "Testtext 12"
             },
             {
               "typ": "auswahlPaar",
-              "feldId": "concludeAndTerminateANew",
+              "feldId": "healthCareMedicalRecords",
               "text": "Testtext 13"
             },
             {
-              "typ": "auswahlPaar",
-              "feldId": "concludeAndTerminateHousingAnd",
-              "text": "Testtext 14"
+              "typ": "auswahlPaarGruppe",
+              "einleitung": "Testtext 14",
+              "abschluss": "entscheiden.",
+              "punkte": [
+                {
+                  "feldId": "healthCarePlacementDepriving",
+                  "text": "Testtext 15"
+                },
+                {
+                  "feldId": "healthCareMeasuresDepriving",
+                  "text": "Testtext 16"
+                },
+                {
+                  "feldId": "healthCareCompulsoryMedical",
+                  "text": "Testtext 17"
+                },
+                {
+                  "feldId": "healthCareAdmissionToHospital",
+                  "text": "Testtext 18"
+                }
+              ]
             }
           ]
         },
         {
-          "titel": "Testtext 15",
+          "titel": "Testtext 19",
           "bloecke": [
             {
               "typ": "auswahlPaar",
-              "feldId": "representationWithAuthorities",
-              "text": "Testtext 16"
-            }
-          ]
-        },
-        {
-          "titel": "Testtext 17",
-          "bloecke": [
-            {
-              "typ": "auswahlPaar",
-              "feldId": "assetManagementGeneral",
-              "text": "Testtext 18"
-            },
-            {
-              "typ": "auswahlPaar",
-              "feldId": "disposeOfAssets",
-              "text": "Testtext 19"
-            },
-            {
-              "typ": "auswahlPaar",
-              "feldId": "acceptPaymentsAndValuables",
+              "feldId": "determinePlaceOfResidence",
               "text": "Testtext 20"
             },
             {
               "typ": "auswahlPaar",
-              "feldId": "enterIntoLiabilities",
+              "feldId": "manageAnExistingTenancyWindUp",
               "text": "Testtext 21"
             },
             {
               "typ": "auswahlPaar",
-              "feldId": "accountsCustodyAccountsSafes",
+              "feldId": "concludeAndTerminateANew",
               "text": "Testtext 22"
             },
             {
               "typ": "auswahlPaar",
-              "feldId": "customaryGiftsWithinWhatCare",
+              "feldId": "concludeAndTerminateHousingAnd",
               "text": "Testtext 23"
+            }
+          ]
+        },
+        {
+          "titel": "Testtext 24",
+          "bloecke": [
+            {
+              "typ": "auswahlPaar",
+              "feldId": "representationWithAuthorities",
+              "text": "Testtext 25"
+            }
+          ]
+        },
+        {
+          "titel": "Testtext 26",
+          "bloecke": [
+            {
+              "typ": "auswahlPaar",
+              "feldId": "assetManagementGeneral",
+              "text": "Testtext 27"
+            },
+            {
+              "typ": "auswahlPaar",
+              "feldId": "disposeOfAssets",
+              "text": "Testtext 28"
+            },
+            {
+              "typ": "auswahlPaar",
+              "feldId": "acceptPaymentsAndValuables",
+              "text": "Testtext 29"
+            },
+            {
+              "typ": "auswahlPaar",
+              "feldId": "enterIntoLiabilities",
+              "text": "Testtext 30"
+            },
+            {
+              "typ": "auswahlPaar",
+              "feldId": "accountsCustodyAccountsSafes",
+              "text": "Testtext 31"
+            },
+            {
+              "typ": "auswahlPaar",
+              "feldId": "customaryGiftsWithinWhatCare",
+              "text": "Testtext 32"
             },
             {
               "typ": "freitextSatz",
               "feldId": "transactionsExpresslyExcluded",
-              "satz": "Testtext 24"
+              "satz": "Testtext 33"
             },
             {
               "typ": "crossRef",
-              "text": "Testtext 25",
+              "text": "Testtext 34",
               "bedingung": {
                 "typ": "oder",
                 "bedingungen": [
@@ -164,57 +186,57 @@
           ]
         },
         {
-          "titel": "Testtext 26",
+          "titel": "Testtext 35",
           "bloecke": [
             {
               "typ": "auswahlPaar",
               "feldId": "mailAndTelecommunications",
-              "text": "Testtext 27"
+              "text": "Testtext 36"
             }
           ]
         },
         {
-          "titel": "Testtext 28",
+          "titel": "Testtext 37",
           "bloecke": [
             {
               "typ": "auswahlPaar",
               "feldId": "representationInCourt",
-              "text": "Testtext 29"
+              "text": "Testtext 38"
             }
           ]
         },
         {
-          "titel": "Testtext 30",
+          "titel": "Testtext 39",
           "bloecke": [
             {
               "typ": "auswahlPaar",
               "feldId": "mayGrantASubPowerOfAttorney",
-              "text": "Testtext 31"
+              "text": "Testtext 40"
             }
           ]
         },
         {
-          "titel": "Testtext 32",
+          "titel": "Testtext 41",
           "bloecke": [
             {
               "typ": "auswahlPaar",
               "feldId": "alsoProposeTheAuthorizedPerson",
-              "text": "Testtext 33"
+              "text": "Testtext 42"
             }
           ]
         },
         {
-          "titel": "Testtext 34",
+          "titel": "Testtext 43",
           "bloecke": [
             {
               "typ": "auswahlPaar",
               "feldId": "appliesBeyondDeath",
-              "text": "Testtext 35"
+              "text": "Testtext 44"
             }
           ]
         },
         {
-          "titel": "Testtext 36",
+          "titel": "Testtext 45",
           "bloecke": [
             {
               "typ": "freitext",

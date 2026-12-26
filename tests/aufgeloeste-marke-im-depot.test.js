@@ -102,7 +102,7 @@ async function fremdmarkenBuendel(V) {
 
 function variantenAusKern(V) {
   // Deutscher UND englischer Katalog: die Wächter-Zusicherung gilt unabhängig von der Sprache.
-  const marken = [{ name: V.AB_WERK_BRANDING.name, domain: V.AB_WERK_BRANDING.domain }, FREMD];
+  const marken = [{ name: V.AB_WERK_BRANDING_PRODUKT.name, domain: V.AB_WERK_BRANDING_PRODUKT.domain }, FREMD];
   const de = aufgeloesteVarianten(V.TEXTSATZ_DE_QUELLE.texte, marken);
   const en = aufgeloesteVarianten((V.TEXTSATZ_EN_QUELLE && V.TEXTSATZ_EN_QUELLE.texte) || {}, marken);
   return new Map([...de, ...en]);

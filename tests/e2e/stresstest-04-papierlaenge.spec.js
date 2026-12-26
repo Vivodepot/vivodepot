@@ -6,7 +6,7 @@
    die Grenzen des sehr vollen Depots als Zahlen gemessen wurden.
    Messwerkzeug: `tools/sehr-volles-depot-messen.mjs`.
 
-   DER FUND (21.08.2026): `zeichneVollDepotPdf` brach die Seite JE BLOCK um, nicht
+   DER FUND (21.08.2026): `drawFlowSheet` brach die Seite JE BLOCK um, nicht
    je Zeile. `seitenUmbruch(wl.length * 13 + 6)` fragte, ob der GANZE Wert auf die
    Restseite paßt; paßte er nicht, begann eine neue Seite — und dann zeichnete
    `doc.text(wl, …)` **alle** Zeilen auf einmal ab dem Seitenanfang. Was über den
@@ -88,12 +88,12 @@ test('[S4] ein Feldwert über einer Seite läuft im Gesamt-PDF auf der nächsten
          die Aussage unten hält, ohne eine Spaltenbreite fest zu verdrahten. */
       doc.setFont('times', 'normal'); doc.setFontSize(10);
       const zeilenNoetig = doc.splitTextToSize(wert, 595.28 - 2 * 56).length;
-      window.__vdOeffentlich.zeichneVollDepotPdf(doc, window.__vdOeffentlich.vollDepotModell({ sensibel: true }), window.__vdOeffentlich.vollDepotPdfMeta());
+      window.__vdOeffentlich.drawFlowSheet(doc, 'depot', window.__vdOeffentlich.vollDepotModell({ sensibel: true }), window.__vdOeffentlich.vollDepotPdfMeta());
       raus.push({ zeichen, zeilenNoetig, seiten: doc.internal.getNumberOfPages() });
     }
 
     /* SCHLANKES MODELL, ohne `vollDepotModell()` — ein Bereich, eine Sektion, ein
-       Feld, in der Form, die `zeichneVollDepotPdf` selbst erwartet (s. dort:
+       Feld, in der Form, die `drawFlowSheet` selbst erwartet (s. dort:
        `modell.bereiche[].sektionen[].zeilen[].{label,wert}`). Keine anderen
        Bereiche, die Seite 1 schon füllen, bevor der lange Wert überhaupt dran ist. */
     const schlank = [];
@@ -105,7 +105,7 @@ test('[S4] ein Feldwert über einer Seite läuft im Gesamt-PDF auf der nächsten
         bereiche: [{ id: 'test', titel: 'Test-Bereich', leer: false,
           sektionen: [{ titel: 'Test-Sektion', zeilen: [{ label: 'Wert', wert }] }] }],
       };
-      window.__vdOeffentlich.zeichneVollDepotPdf(doc, modell, window.__vdOeffentlich.vollDepotPdfMeta());
+      window.__vdOeffentlich.drawFlowSheet(doc, 'depot', modell, window.__vdOeffentlich.vollDepotPdfMeta());
       schlank.push({ zeichen, seiten: doc.internal.getNumberOfPages() });
     }
 

@@ -9,27 +9,18 @@
    durchläuft wie ein fremdes Institutions-Branding. „Alles ist modular" gilt
    erst, wenn auch die EIGENE Marke ein Modul ist, kein impliziter Rest.
 
-   GEMESSEN, NICHT MEHR ZWEIMAL GESETZT (U2-ADR-384, 08.09.2026): bis dahin
-   stand hier eine von Hand getippte zweite Fassung derselben Werte — derselbe
-   Fehler, den `ein nicht öffentliches Werkzeug` für den Markennamen schon
-   ausschließt („DER MARKENNAME WIRD GEMESSEN, NICHT GESETZT"). Seit U2-ADR-384
-   ist `AB_WERK_BRANDING` ein echter Kern-Wert (`vivodepot.html`, direkt vor
-   `_markeName`) — Vivodepots eigene Marke läuft dort ab Werk durch dieselbe
-   `brandingModulPruefen`-Prüfung wie ein fremdes Institutions-Branding, nur
-   ohne Signatur (Konfektionieren ist nicht Einlassen — der signierte Weg
-   bleibt FREMDEN Modulen vorbehalten, s. Kopf-Kommentar dort). Dieses
-   Werkzeug liest den Kern-Wert über `ladeKern()`, statt ihn ein zweites Mal
-   zu behaupten — eine Abweichung fiele hier sofort auf, weil es nichts mehr
-   gäbe, das abweichen könnte.
+   EINE QUELLE: das Marken-Modul `tools/marken/vivodepot-marke.json`, das jedes Rezept in die Region
+   AB_WERK_BRANDING_PRODUKT setzt (seit 22.12.2026 steht die Marke nicht mehr im Kern; vorher las dieses
+   Werkzeug die Konstante AB_WERK_BRANDING, U2-ADR-384). Im Produkt läuft dasselbe Modul durch dieselbe
+   `brandingModulPruefen` wie ein fremdes Institutions-Branding, nur ohne Signatur.
 
    Signiert NICHTS. Fasst keinen Schlüssel an. Nur Dateninhalt — derselbe
    Grundsatz wie tools/betriebssatz-aufbereiten.js.
    ════════════════════════════════════════════════════════════════════════════ */
+const fs = require('node:fs');
 const path = require('node:path');
-const { ladeKern } = require(path.join(__dirname, '..', 'tests', 'load-kern.js'));
 
-const { V } = ladeKern();
-const VIVODEPOT_BRANDING = V.AB_WERK_BRANDING;
+const VIVODEPOT_BRANDING = Object.freeze(JSON.parse(fs.readFileSync(path.join(__dirname, 'marken', 'vivodepot-marke.json'), 'utf8')));
 
 if (require.main === module) {
   console.log(JSON.stringify(VIVODEPOT_BRANDING, null, 2));

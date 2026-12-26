@@ -18,6 +18,10 @@
       "baue"
     ],
     "id": "isik",
+    "release": {
+      "date": "2026-10-28",
+      "reason": "u2-adr-468-weg-2-geschaeftsfuehrung"
+    },
     "kategorie": "sektor",
     "sektor": "health",
     "nurExport": true,
@@ -25,7 +29,10 @@
     "mime": "application/fhir+json",
     "endung": "json",
     "baue": {
-      "wandler": "isik.baue@1"
+      "wandler": "bundle.build@1",
+      "mit": {
+        "format": "isik"
+      }
     },
     "texte": {
       "toast": "isikExportiert"
@@ -52,17 +59,38 @@
     "nurImport": true,
     "akzeptiert": ".json,application/fhir+json,application/json",
     "erkennen": {
-      "wandler": "isik.erkennen@1"
+      "wandler": "resource-profile.detect@1",
+      "mit": {
+        "marker": "ISiKDokumentenMetadaten",
+        "profile": {
+          "getter": "terms@1",
+          "mit": {
+            "terms": "isik",
+            "name": "profil"
+          }
+        },
+        "resource": "DocumentReference"
+      }
     },
     "parse": {
-      "wandler": "isik.parse@1"
+      "wandler": "isik.parse@1",
+      "mit": {
+        "profile": {
+          "getter": "terms@1",
+          "mit": {
+            "terms": "isik",
+            "name": "profil"
+          }
+        },
+        "summaryFormat": "fhir-ips"
+      }
     },
     "texteGetter": {
       "label": "isikExportLabel"
     }
   },
   "begriffe": {
-    "_zweck": "Codes der ISiK-Ausgabe Stufe 6 (U2-ADR-468): zwei DocumentReferences nach ISiKDokumentenMetadaten. Die Anzeigetexte (display) stehen hier erst, wenn ihre Nutzung erlaubt ist: IHE-D unter CC-BY-4.0 (Namensnennung in NOTICE), die KDL-Codes stehen in der eigenen Datei kdl.json (Lizenzentscheidung offen) — das ist das Tor, hinter dem der ISiK-Export steht. Gelesen über IPS_BEGRIFFE.isik.",
+    "_zweck": "Codes der ISiK-Ausgabe Stufe 6 (U2-ADR-468): zwei DocumentReferences nach ISiKDokumentenMetadaten. Die Anzeigetexte (display) stehen hier erst, wenn ihre Nutzung erlaubt ist: IHE-D unter CC-BY-4.0 (Namensnennung in NOTICE), die KDL-Codes stehen in der eigenen Datei kdl.json (Lizenzentscheidung offen) — das ist das Tor, hinter dem der ISiK-Export steht. Gelesen über TERMINOLOGY.isik.",
     "isik": {
       "_herkunft": "Codes: de.ihe-d.terminology#3.0.1 (IHEXDStypeCode PATD, IHEXDSclassCode ADM, PAT in NichtPatientBezogeneGesundheitsversorgung und NichtaerztlicheFachrichtungen, formatCode aus IHEXDSformatCodeINTL), de.gematik.isik#6.0.0 (Profil, ISiKConfidentialityCodes), de.basisprofil.r4 (KVNR-System). Gemessen am validator_cli 6.9.12 am 01.10.2026. Erlaubnis IHE-D: Creative Commons BY 4.0 vom Rechteinhaber IHE Deutschland e.V., Quelle github.com/IHE-Germany/ITI.XDS.VS Commit aa1e0e5bed8c5fbcf3ff64636dbce74e6ca8f3b1 (sushi-config, Feld license), Codes und Anzeigetexte gleich de.ihe-d.terminology 3.0.1, gemessen mit tools/fhir-paket-herkunft-vergleichen.js --codes am 01.10.2026; Namensnennung in NOTICE.",
       "profil": "https://gematik.de/fhir/isik/StructureDefinition/ISiKDokumentenMetadaten",

@@ -1,6 +1,6 @@
 'use strict';
 /* Entschlüsselt eine SHL-JWE (alg:dir, enc:A256GCM, RFC 7516 compact) — Node-Crypto-Spiegel
-   von shlUriBauen/shlProviderPayload aus vivodepot.html (U2-ADR-047). Kein Vivodepot-Code
+   von shlUriBauen/documentLinkParts aus vivodepot.html (U2-ADR-047). Kein Vivodepot-Code
    verändert; dieselbe Mathematik wie tests/shl-provider.test.js:jweDirDecrypt (dort bereits
    bewiesen: JWE-Klartext == importiertes Original, byte-genau). Hier für die Empfänger-Seite
    der Demo-Aufnahme genutzt, weil Vivodepot selbst keinen shlink:/-Konsumenten hat. */

@@ -48,11 +48,16 @@ test('[U2-ADR-507·Bauplan offen] ohne Bauplan-Ergänzung baut der Produktbau mi
   const modul = JSON.parse(fs.readFileSync(RECHTSRAUM_DE_PFAD, 'utf8'));
   assert.equal(modul.typen['living-will'].bauplan, null, 'das veröffentlichte Rechtsraum-Modul trägt keinen Bauplan');
   assert.equal(modul.typen['enduring-power-of-attorney'].bauplan, null);
-  const ohne = modulDateienFuer(PRODUKTE.find((p) => p.slug === 'privat-de')).filter((f) => !RECHTSRAUM_BAUPLAN_PFADE.includes(f));
+  // A recipe that offers a document without its steps is not built (24.12.2026); without the plans the two documents that need them stay out as well.
+  const alle = modulDateienFuer(PRODUKTE.find((p) => p.slug === 'privat-de')).filter((f) => !RECHTSRAUM_BAUPLAN_PFADE.includes(f));
+  const ohne = alle.filter((f) => !/dokumentmodul-(?:patientenverfuegung|vorsorgevollmacht)\.json$/.test(f));
+  assert.equal(alle.length - ohne.length, 2, 'die Dokumentmodule von Patientenverfügung und Vollmacht');
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-bauplan-offen-'));
   try {
-    const r = konfektionieren({ ziel: ordner, slug: 'privat-de', modulauswahl: [], vorDepotKonfigurationInhaltFn: ladeIssuer().V.vorDepotKonfigurationDateiInhalt,
-      unsignierteModulDateien: ohne });
+    const bau = (dateien) => konfektionieren({ ziel: ordner, slug: 'privat-de', modulauswahl: [], vorDepotKonfigurationInhaltFn: ladeIssuer().V.vorDepotKonfigurationDateiInhalt,
+      unsignierteModulDateien: dateien });
+    assert.throws(() => bau(alle), /patientenverfuegung steps.*vorsorgevollmacht steps.*nicht gebaut/, 'mit den Dokumenten, ohne ihre Schritte');
+    const r = bau(ohne);
     assert.deepEqual(r.bauplanOffen, ['DE/enduring-power-of-attorney', 'DE/living-will']);
     assert.ok(fs.readFileSync(path.join(r.ordner, 'vivodepot.html'), 'utf8').includes('"bauplan":null'), 'das Rechtsraum-Modul ist eingebacken, mit offenem Bauplan');
   } finally { fs.rmSync(ordner, { recursive: true, force: true }); }

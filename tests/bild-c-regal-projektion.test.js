@@ -16,7 +16,7 @@ const { ladeKern } = require('./load-kern.js');
 // früher `typ`, heisst laut kennung-mapping.json (advanceCare.provisionInstruments/instrument)
 // und laut listenZeilenWaehlen()-Kommentar (Zeile ~44343 in vivodepot.html: "r.typ existiert
 // nicht mehr, nur r.instrument") jetzt `instrument` — modulSichtbarkeitsKarten/
-// sichtbarkeitsKartenHTML/_bankvollmachtRecords/_instrumentVorhanden lesen bereits `.instrument`.
+// sichtbarkeitsKartenHTML/_rowReferenceRows/_instrumentVorhanden lesen bereits `.instrument`.
 // (modulKarteStatus/_bvZeile lesen dagegen noch `.typ` — eine bestehende Inkonsistenz, s.
 // Abschlussbericht; NICHT hier künstlich angeglichen.)
 function mitVollmachten(liste) {

@@ -24,6 +24,8 @@ const TYPFEHLER = (e) => e && e.name === 'TypeError';
 const META = (policy) => `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
 const ANWENDUNGEN_SOLL = ['vivodepot-lesen.html', 'vivodepot-schluessel-teilen.html', 'vivodepot-studio.html', 'vivodepot-vc-issuer.html', 'vivodepot.html'];
 const lies = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
+// Mit eingesetzten Fremdbibliotheken, wie im Produkt; lies bleibt für die Dateien, wie sie im Repo liegen.
+const liesVoll = (f) => require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(path.join(REPO, f));
 /* Netzweg im gebauten Produkt: dieselben zwei Prüfungen wie die Offline-Garantie am Roh-Kern (CSP connect-src 'none', kein
    Netz-Code), hier über alle Inline-Skripte des Produkts. Liefert die Funde als Liste, leer = kein Netzweg.
    Ausgenommen vom Netz-Code-Verbot sind nur die eingebetteten Fremdbibliotheken (SBOM-gepinnt, Lizenz in THIRD_PARTY_LICENSES);
@@ -293,16 +295,16 @@ function ohneKernGleicheBibliotheken(html, kern) {
 }
 
 test('[Vertrauensregel] die Skript-Adressen der Liste sind die, die der Kern wirklich lädt — und keine andere Anwendung lädt Skript', () => {
-  const kern = lies('vivodepot.html');
+  const kern = liesVoll('vivodepot.html');
   assert.match(kern, /navigator\.serviceWorker\.register\('sw\.js'\)/);
   assert.match(kern, /const VOR_DEPOT_KONFIGURATION_PFAD = '\.\/vorabkonfiguration\.js';/);
   for (const f of ANWENDUNGEN_SOLL.filter((x) => x !== 'vivodepot.html')) {
-    assert.doesNotMatch(ohneKernGleicheBibliotheken(lies(f), kern), SKRIPT_LADEN, f);
+    assert.doesNotMatch(ohneKernGleicheBibliotheken(liesVoll(f), kern), SKRIPT_LADEN, f);
   }
 });
 
 test('[Vertrauensregel·Rot-Beweis] eine Bibliothek fällt nur byte-gleich zum Kern heraus; ein Byte anders oder Skript außerhalb bleibt rot', () => {
-  const kern = lies('vivodepot.html');
+  const kern = liesVoll('vivodepot.html');
   const block = vdLibBlock(kern, 'jspdf');
   assert.ok(block && SKRIPT_LADEN.test(block), 'Vorbedingung: der jsPDF-Block des Kerns trägt die Fundstelle');
   const seite = (b, dazu = '') => '<title>Probe</title><script>let a = 1;</script>' + b + dazu;

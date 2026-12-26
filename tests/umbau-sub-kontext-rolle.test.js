@@ -87,3 +87,39 @@ test('[U-1·Rolle · Rot-Beweis] ein Kern ohne Rolle in der Kontextzeile fällt 
   const z = await imSubDepot(kernOhneRolle(), 'PRN');
   assert.notEqual(z.text, 'Sie sind im Depot von Mia Mustermann · Sie verwalten es als Elternteil');
 });
+
+/* The nouns come from the checked code (2026-12-24): the core held a list of fifteen relationships, each with its key. A new relationship now
+   needs its code in the list and its word in the language module. */
+function kernelWithNewCode(change) {
+  const { html } = ladeKern();
+  const code = '\"FRND\":{\"system\"', word = '\"strings:subRolleFRND.text\":';
+  for (const anchor of [code, word]) assert.equal(html.split(anchor).length - 1, 1, 'precondition: the anchor stands once: ' + anchor);
+  let text = html.replace(code, () => '\"NBOR\":{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-RoleCode\",\"displayEn\":\"neighbor\"},' + code)
+    .replace(word, () => '\"strings:subRolleNBOR.text\":\"Nachbarin oder Nachbar\",' + word);
+  if (change) text = change(text);
+  const tmp = path.join(os.tmpdir(), 'sub-role-from-code-' + process.pid + '.html');
+  fs.writeFileSync(tmp, text);
+  try { return ladeKern({ htmlPfad: tmp, zusatzBindungen: ['_roleText'] }); } finally { fs.rmSync(tmp, { force: true }); }
+}
+test('[U-1·New relationship] a code in the list with a word in the language module gets its noun, without a change to the core', () => {
+  assert.equal(kernelWithNewCode().V.__zusatz._roleText('NBOR'), 'Nachbarin oder Nachbar');
+});
+test('[U-1·New relationship·Red] a core with its own list of relationships does not know the new one', () => {
+  const read = "_eigenerWert(STRINGS, 'subRolle' + code)";
+  const { V } = kernelWithNewCode((text) => {
+    assert.equal(text.split(read).length - 1, 1, 'precondition: the core reads the noun at one place');
+    return text.replace(read, () => "_eigenerWert({ PRN: STRINGS.subRollePRN }, code)");
+  });
+  assert.equal(V.__zusatz._roleText('PRN'), 'Elternteil');
+  assert.equal(V.__zusatz._roleText('NBOR'), '');
+});
+test('[U-1·Every relationship] each code of the list has its noun; a code outside the list, OTH and an inherited name have none', () => {
+  const { V } = ladeKern({ zusatzBindungen: ['_roleText'] });
+  const codes = Object.keys(V.BEZIEHUNGS_CODES).filter((c) => c !== 'OTH');
+  assert.ok(codes.length > 0, 'precondition: the list has codes');
+  for (const c of codes) {
+    assert.ok(V.TEXTSATZ_DE_QUELLE.texte['strings:subRolle' + c + '.text'], 'no noun for ' + c);
+    assert.equal(V.__zusatz._roleText(c), V.TEXTSATZ_DE_QUELLE.texte['strings:subRolle' + c + '.text']);
+  }
+  for (const c of ['OTH', 'NBOR', 'constructor', '', null, undefined]) assert.equal(V.__zusatz._roleText(c), '');
+});

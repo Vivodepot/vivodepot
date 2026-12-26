@@ -49,7 +49,7 @@ test('[Vorsorge-Anweisung] setzen und entfernen; die Spur nennt Person und Zeit,
 test('[Vorsorge-Anweisung] ein ungültiger Prüftermin wird null; ein unbekanntes Sub-Depot wirft', async () => {
   const { V, e } = await mitSub();
   assert.equal(V.subDepotVorsorgeAnweisungSetzen(e.depotUUID, { text: TEXT, pruefenAm: '1.3.2027' }).pruefenAm, null);
-  assert.throws(() => V.subDepotVorsorgeAnweisungSetzen('gibt-es-nicht', { text: TEXT }), /vorsorge-anweisung-sub-depot-unbekannt/);
+  assert.throws(() => V.subDepotVorsorgeAnweisungSetzen('gibt-es-nicht', { text: TEXT }), { code: 'vorsorge-anweisung-sub-depot-unbekannt' });
 });
 
 test('[Vorsorge-Anweisung] beim Anlegen mitgegeben', async () => {

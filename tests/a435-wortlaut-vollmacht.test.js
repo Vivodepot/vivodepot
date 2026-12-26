@@ -79,11 +79,11 @@ test('[A435] die Liste der Vollmacht-Typen ist geschlossen und nennt genau einen
      Liste, ist das eine Entscheidung — und diese Probe zwingt, sie zu treffen. Der achte kam am
      27.10.2026 mit dem Erbvertrag (§ 2276 BGB) dazu: eine Verfügung von Todes wegen, keine Vollmacht. */
   const { V } = ladeKern();
-  assert.deepEqual([...V.EREIGNIS_VOLLMACHT_TYPEN], ['enduring-power-of-attorney']);
+  assert.deepEqual([...V.EVENT_NOTICES.familienstand.addition.documentTypes], ['enduring-power-of-attorney']);
   const typFeld = V.SEKTOR_BY_ID.advanceCare.sektionen.flatMap((s) => s.felder || [])
     .find((f) => f.id === 'provisionInstruments').unterFelder.find((u) => u.id === 'instrument');
   assert.equal(typFeld.optionen.length, 8, 'acht Instrument-Typen — sieben davon keine Vollmacht');
-  for (const t of V.EREIGNIS_VOLLMACHT_TYPEN) {
+  for (const t of V.EVENT_NOTICES.familienstand.addition.documentTypes) {
     assert.ok(typFeld.optionen.some((o) => o.wert === t), t + ' steht nicht in der Typenliste');
   }
 });

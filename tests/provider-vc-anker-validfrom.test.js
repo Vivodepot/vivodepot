@@ -22,8 +22,9 @@ const REPO = path.join(__dirname, '..');
 const KID = 'probe-anker-vc20';
 const ANKER_ENDE = '2026-12-31';
 const JETZT = '2026-11-15T12:00:00Z';
-const NEUE_ZEILE = "const ausgestellt = n.validFrom || n.issuanceDate || (typeof n.iat === 'number'";
-const ALTE_ZEILE = "const ausgestellt = n.issuanceDate || (typeof n.iat === 'number'";
+// The rule lives in crypto/credential-time.js; the old kernel read only the old name and iat, in the line of the anchor.
+const NEUE_ZEILE = 'const ausgestellt = CREDENTIAL_TIME.issued(n);';
+const ALTE_ZEILE = "const ausgestellt = n.issuanceDate || (typeof n.iat === 'number' ? new Date(n.iat * 1000).toISOString() : null);";
 
 const ISSUER = ladeIssuer().V;
 

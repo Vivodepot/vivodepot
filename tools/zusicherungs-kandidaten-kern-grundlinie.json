@@ -1,17 +1,13 @@
 {
   "hinweis": "Kern-Funktionen mit Zustands-Vokabular, deren Schlüssel WEDER im Funktionsanker (ZUSTAND_FUNKTIONEN_KERN) NOCH namentlich geschützt (ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT) sind (Stand 19.09.2026), je mit Entscheidung. Die zwölf ursprünglich offenen Funktionen sind entschieden: ihre Vertrauens-/Haftungssätze stehen jetzt in der Sperrliste (Deckel 0). Ein NEUER Fund macht tests/zusicherungs-kandidaten-kern.test.js rot: Schlüssel in ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT (oder Funktion in den Anker) aufnehmen, oder hier mit Grund als kein-zusicherungssatz eintragen.",
   "funktionen": {
+    "subDepotWiderspruchErfassen": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Legt den Eintrag an, den die Person selbst macht, und wirft nur Eingabefehler (23.12.2026) — keine Aussage über den Zustand der Datei oder der Anwendung."
+    },
     "renderDokumente": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Seite „Dokumente“ (Wagen D3, 30.11.2026): liest STRINGS.navBestand nur als Beschriftung des Knopfs „Inhalt des Depots“, der in die Bestandsansicht führt — keine Aussage über den Zustand der Anwendung oder einer Datei."
-    },
-    "gespraechsblattPdfModell": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Stand-Zeile des Gesprächsblatts (Datum des Blatts), das die Person selbst herausgibt — keine Aussage über Dritte oder über den Zustand der Anwendung."
-    },
-    "gespraechsblattHTML": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Beschriftung eines Datums: „Stand“ ist der Tag, an dem das Blatt für das Gespräch erstellt wurde, nichts über Vertrauen oder Prüfung (U2-ADR-523)."
     },
     "_fristFaelligkeitText": {
       "entscheidung": "kein-zusicherungssatz",
@@ -65,10 +61,6 @@
       "entscheidung": "kein-zusicherungssatz",
       "grund": "„Geöffnet: Depot mit Stand vom …“ nennt nur, welchen Stand die Person gerade selbst geöffnet hat; der Satz verspricht weder Unversehrtheit noch Echtheit (Import-Anzeige, IDB-FALSCHES-PASSWORT, 07.11.2026)."
     },
-    "iso4217StandSatz": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Stand in den Einstellungen: welche ISO-4217-Fassung gilt und ob die Codes im Depot darin stehen (U2-ADR-480). An die Person selbst, in keiner Ausgabe; nachprüfbar über „ISO-4217-Liste selbst laden“. Einzelwort der Gegenlesung 23.10.2026."
-    },
     "klartextBindungHinweisText": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Warnung, dass eine Datei nach dem Speichern verändert wurde (Klartext-Bindung, U2-ADR-156-Nachtrag); sagt nichts über Herkunft oder Prüfung aus. Alle vier Texte stehen auf der Schutzliste, kein Modul überschreibt sie. Einzelwort der Gegenlesung 05.10.2026."
@@ -77,7 +69,7 @@
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Warnung, dass eine Datei nach dem Speichern verändert wurde (Klartext-Bindung, U2-ADR-156-Nachtrag); sagt nichts über Herkunft oder Prüfung aus. Alle vier Texte stehen auf der Schutzliste, kein Modul überschreibt sie. Einzelwort der Gegenlesung 05.10.2026."
     },
-    "notfallBetriebHTML": {
+    "operationsHTML": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Notfall-Betrieb (Pro): liest STRINGS.leerZustand nur als Beschriftung einer leeren Zeile; im Anker sperrte es leerZustand für jedes Sprachmodul (Entscheid 30.11.2026). Die Zusage „ein gesetzter Wert zeigt nie ‚nicht hinterlegt‘, auch nicht bei 0“ hält die Verhaltensprobe tests/zusicherungs-anker-ig-notfall.test.js."
     },
@@ -108,10 +100,6 @@
     "nachweisGueltigkeitSaetze": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Gültigkeitsangaben aus dem Nachweis selbst (validFrom/validUntil, issuanceDate/expirationDate) gegen den lokalen Tag; „Status nicht geprüft“ verneint eine Prüfung, statt eine zu behaupten."
-    },
-    "notvertretungAblaufText": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Frist-/Termin-Beschriftung aus den Angaben der Nutzerin selbst."
     },
     "prueftermineSektionHTML": {
       "entscheidung": "kein-zusicherungssatz",
@@ -169,21 +157,17 @@
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Beschriftung eines leeren Werts (leerZustand) — sagt nichts über Vertrauen oder Zustand der Anwendung."
     },
+    "_sheetHasValue": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Restschlüssel: leerZustand (Leerwert-Beschriftung) — dieselbe Prüfung auf eine leere Zeile wie vorher im Situationsblatt, sagt nichts über Vertrauen oder Prüfung."
+    },
     "vorleseTextSituation": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Beschriftung eines leeren Werts (leerZustand) — sagt nichts über Vertrauen oder Zustand der Anwendung."
     },
-    "zeichneVollDepotPdf": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Restschlüssel: exportGesamtPdfStand (Datums-Beschriftung) und leerZustand (Leerwert-Beschriftung); die pdfHerkunft*-Sätze stehen in ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT."
-    },
-    "zeichneWiderrufPdf": {
+    "withdrawalSheetModel": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Widerrufs-Dokument, das die Nutzerin selbst erzeugt — keine Aussage über Dritte."
-    },
-    "shlEmpfangFehlerText": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Fehlertext beim Einlesen eines Freigabe-Links („Der Link ist abgelaufen.“): sagt nur, was der Kern am eingefügten Link selbst gelesen hat, nichts über den Zustand der Anwendung oder einer Datei."
     },
     "herkunftsortHTML": {
       "entscheidung": "kein-zusicherungssatz",
@@ -213,21 +197,13 @@
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Beschriftung eines leeren Eintrags im Bereichsgerüst (leerZustand, „Nicht hinterlegt“) — sagt nichts über Vertrauen oder Zustand der Anwendung."
     },
-    "notfallKernModell": {
+    "_sheetAsRows": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "liest STRINGS.leerZustand nur zum Vergleich, ob eine Zeile des PDF-Blatts leer ist (kein Satz über Herkunft/Prüfung)."
+    },
+    "cardModel": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "liest STRINGS.leerZustand nur zum Vergleich, ob eine Kartenzeile einen Wert trägt (kein Satz über Herkunft/Prüfung)."
-    },
-    "zeichneNotfallkarte": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Restschlüssel: notfallKarteStand (Datums-Beschriftung „Stand: …“ im Fuß der Karte, seit 01.11.2026 statt der Haftungszeile) — sagt, wann die Karte erstellt wurde, nichts über Vertrauen oder Prüfung."
-    },
-    "zeichneSituationPdf": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Restschlüssel: exportGesamtPdfStand (Datums-Beschriftung) und leerZustand (Leerwert-Beschriftung); die pdfHerkunft*-Sätze stehen in ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT. Seit 31.10.2026 (Zielbild S6) trägt das Situationsblatt denselben Kopf mit Stand wie das Gesamt-PDF."
-    },
-    "renderNotfall": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Restschlüssel: notfallKarteStand (Datums-Beschriftung „Stand: …“ auf der Notfallkarte am Bildschirm, U-7, dieselbe Beschriftung wie im PDF von zeichneNotfallkarte) — sagt, wann die Angaben zuletzt geändert wurden, nichts über Vertrauen oder Prüfung."
     },
     "_ausgabeWegWaehlen": {
       "entscheidung": "kein-zusicherungssatz",
@@ -243,7 +219,7 @@
     },
     "antwortKopieModell": {
       "entscheidung": "kein-zusicherungssatz",
-      "grund": "Beschriftung eines Datums: „Hinausgegeben am {datum}“ ist der Tag, an dem die Antwort hinausging, in der eigenen Kopie der Person."
+      "grund": "Beschriftung eines Datums: „Exportiert am {datum}“ ist der Tag, an dem die Antwort exportiert wurde, in der eigenen Kopie der Person."
     },
     "antwortPdfModell": {
       "entscheidung": "kein-zusicherungssatz",
@@ -284,6 +260,10 @@
     "uebergabeFreigabeAblaufText": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Ablaufdatum des eigenen Freigabe-Links nach der Uhr des Geräts („gültig bis“, „abgelaufen am“); keine Aussage, dass die Ablage etwas gelöscht hat."
+    },
+    "_personZeilen": {
+      "entscheidung": "kein-zusicherungssatz",
+      "grund": "Beschriftung eines leeren Werts (leerZustand) — sagt nichts über Vertrauen oder Zustand der Anwendung."
     }
   }
 }

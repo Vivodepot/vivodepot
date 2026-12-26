@@ -55,6 +55,6 @@ test('[K2] feldDefFuer und _feldDef kennen das Feld eines ruhenden Bereichs', as
 test('[K2] der Typ-Wächter in sektorFeldSetzen greift auch im ruhenden Bereich', async () => {
   const { V, aufraeumen } = await proKern();
   try {
-    assert.throws(() => V.sektorFeldSetzen('finance', 'accounts', 'Text'), /Listenfeld/);
+    assert.throws(() => V.sektorFeldSetzen('finance', 'accounts', 'Text'), /liste-nur-ueber-listeneintrag/);
   } finally { aufraeumen(); }
 });

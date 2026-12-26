@@ -64,7 +64,7 @@ test('[Depot-Liste] Anker-Kontext (kein Sub offen): unverändert nur „Mein Dep
   const html = document.getElementById('modal-inhalt').innerHTML || '';
   assert.ok(html.includes(V.STRINGS.depotPilleEigen), '„Mein Depot" steht in der Liste');
   assert.match(html, /depot-liste-eintrag aktiv[^]*Mein Depot/, '„Mein Depot" trägt weiterhin die aktiv-Klasse');
-  assert.ok(!html.includes(V.STRINGS.depotPilleVollmacht), 'keine Sub-Zeile ohne offenen Sub-Kontext');
+  assert.ok(!html.includes(V.STRINGS.depotPilleVollmacht.replace('{name}', '').trim()), 'keine Sub-Zeile ohne offenen Sub-Kontext');
 
   const labels = knopfBeschriftungen(document);
   assert.deepEqual(labels, [V.STRINGS.btnSchliessen], 'unverändert genau ein Ausgang ohne Sub-Kontext (Regressionsschutz)');

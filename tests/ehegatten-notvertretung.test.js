@@ -27,7 +27,7 @@ async function mitAblehnung(V, wert = 'ja') {
 }
 const ANFRAGE_KOPF = { modulTyp: 'anfrage', anfrageVersion: 1, von: 'Kliniksozialdienst (Beispiel)', zweck: 'Klärung der Vertretung',
   grundlage: 'Notvertretung durch Ehegatten', vorgang: 'NV-1', gestelltAm: '2026-09-25', gueltigBis: '2026-12-31', antwort: { art: 'einmalpasswort' } };
-const karte = (V) => V.notfallKernModell().map((z) => z.label + ': ' + z.wert).join(' | ');
+const karte = (V) => V.cardModel().map((z) => z.label + ': ' + z.wert).join(' | ');
 
 test('[Notvertretung] die vier Felder überleben Speichern und Laden', async () => {
   const { V } = ladeKern();
@@ -121,7 +121,7 @@ test('[Notvertretung·Lese-App] die Notfallkarte der Lese-App zeigt die Ablehnun
   const karteLesen = (werte) => {
     const Lr = ladeLesen(); const L = Lr.V || Lr;
     L.setData({ schemaVersion: 88, sektoren: { advanceCare: werte }, menschen: [] });
-    return L.notfallKernModell().map((z) => z.label + ': ' + z.wert).join(' | ');
+    return L.cardModel().map((z) => z.label + ': ' + z.wert).join(' | ');
   };
   const ja = karteLesen({ spousalRepresentationObjection: 'ja', spousalObjectionRegistered: 'ja', spousalObjectionRegisterNumber: 'ZVR-2024-000111' });
   assert.match(ja, /Notvertretung durch meinen Ehegatten in Gesundheitsfragen ab: ja/);

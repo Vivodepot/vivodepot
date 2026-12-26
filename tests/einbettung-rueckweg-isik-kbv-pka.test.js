@@ -31,7 +31,7 @@ async function leer() {
 
 test('[Rückweg·PKA] ein KBV-PKA-Bündel wird als kbv-pka erkannt, auch mit Ziel health — nicht als fhir-ips', async () => {
   const V = await pkaDepot();
-  const bundles = V.kbvPkaVollmacht(JETZT, { sensibel: true }).bundles;
+  const bundles = V.formatDocuments('kbv-pka', JETZT, { sensibel: true }).bundles;
   assert.ok(bundles.length > 0, 'Positivkontrolle: das Tor ist offen');
   const text = JSON.stringify(bundles[0]);
   for (const ziel of ['advanceCare', 'health', undefined]) assert.equal(V.importFormatErkennen(text, ziel), 'kbv-pka', 'Ziel ' + ziel);
@@ -40,7 +40,7 @@ test('[Rückweg·PKA] ein KBV-PKA-Bündel wird als kbv-pka erkannt, auch mit Zie
 test('[Rückweg·PKA] Rundweg: Datum, Ablageort und bevollmächtigte Person kommen in eine Vollmacht-Zeile zurück', async () => {
   const A = await pkaDepot();
   const quelle = A.getData().sektoren.advanceCare.provisionInstruments[0];
-  const bundles = A.kbvPkaVollmacht(JETZT, { sensibel: true }).bundles;
+  const bundles = A.formatDocuments('kbv-pka', JETZT, { sensibel: true }).bundles;
   const namen = bundles.map((b) => b.entry.map((e) => e.resource).filter((r) => r.resourceType === 'Consent')
     .map((r) => (((r.provision || {}).actor || [])[0] || {}).reference).filter(Boolean)[0].display);
   const B = await leer();
@@ -63,17 +63,17 @@ test('[Rückweg·PKA·Rot] ein FHIR-Bündel ohne KBV- oder ISiK-Profil geht nich
   const ips = JSON.stringify(V.fhirIpsBundle(new Date(JETZT), { sensibel: true }));
   const id = V.importFormatErkennen(ips, 'advanceCare');
   assert.ok(id && !['kbv-pka', 'isik'].includes(id), 'der Rang greift nur beim Profil: ' + id);
-  const b = V.kbvPkaVollmacht(JETZT, { sensibel: true }).bundles[0];
+  const b = V.formatDocuments('kbv-pka', JETZT, { sensibel: true }).bundles[0];
   const ohne = Object.assign({}, b, { entry: b.entry.filter((e) => !(e.resource.resourceType === 'Consent' && e.resource.provision)) });
-  const r = V.kbvPkaLesen(JSON.stringify(ohne));
+  const r = V.formatListe('import').find((f) => f.id === 'kbv-pka').parse(JSON.stringify(ohne));
   assert.equal(r.angenommen, false);
   assert.deepEqual(r.listen, []);
 });
 
 // ── ISiK ──
 function platzhalter(V) {
-  const kdl = Object.fromEntries(Object.entries(V.KDL_GEBRAUCHT).map(([k, code]) => [k, { system: V.KDL_SYSTEM, code }]));
-  const T = Object.assign({}, V.IPS_BEGRIFFE.isik, kdl);
+  const kdl = Object.fromEntries(Object.entries(V.termSource('kdl').codes).map(([k, code]) => [k, { system: V.termSource('kdl').system, code }]));
+  const T = Object.assign({}, V.TERMINOLOGY.isik, kdl);
   const aus = {};
   for (const k of ['kdlVollmacht', 'kdlPatienteneigen', 'xdsTyp', 'xdsKlasse', 'einrichtung', 'fachrichtung']) aus[T[k].system + '|' + T[k].code] = 'Platzhalter ' + k;
   return aus;
@@ -90,7 +90,7 @@ async function isikDepot() {
   const mappeId = V.mappeEintragHinzufuegen({ beschriftung: 'Vollmacht', dateiname: 'vollmacht.pdf', mime: 'application/pdf', groesse: 100, bereich: 'advanceCare', inhalt: pdfInhalt });
   const doc = V.dokumentAnlegen({ typ: 'enduring-power-of-attorney', sektorId: 'advanceCare', name: 'Vorsorgevollmacht', gueltigAb: '2025-03-01' });
   V.dokumentSetzen(doc.id, 'mappeRef', { ref: mappeId });
-  const r = V.isikDokumente(new Date(JETZT), { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: platzhalter(V) });
+  const r = V.formatBundle('isik', new Date(JETZT), { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: platzhalter(V) });
   return { V, r };
 }
 
@@ -103,9 +103,10 @@ test('[Rückweg·ISiK] ein ISiK-Bündel wird als isik erkannt, auch mit Ziel adv
 
 test('[Rückweg·ISiK] Rundweg: die IPS geht durch den einen fhir-ips-Leser, die Urschrift kommt Byte für Byte zurück', async () => {
   const { V, r } = await isikDepot();
-  const aus = V.isikLesen(JSON.stringify(r.bundle));
+  const aus = V.importFormatFuerId('isik').parse(JSON.stringify(r.bundle));
   assert.equal(aus.angenommen, true);
-  const erwartet = V._fhirIpsFelder(r.ips, []);
+  const erwartet = V._fhirIpsFelder(r.summary, []);
+  assert.ok(erwartet.length > 0, 'Positivkontrolle: die Kurzakte trägt Felder');
   for (const f of erwartet) assert.ok(aus.felder.some((g) => g.sektorId === f.sektorId && g.feldId === f.feldId), f.sektorId + '.' + f.feldId);
   assert.ok(aus.felder.some((f) => f.sektorId === 'health' && f.feldId === 'insuranceNumber' && f.wert === KVNR), 'Versichertennummer');
   assert.equal(aus.dokumente.length, 1, 'die Urschrift');

@@ -176,8 +176,8 @@ test('[Speichern·Grenze] ein Feld namens __proto__ wird nicht zum Prototyp: es 
    hält den Riegel selbst, indem sie die Liste im geladenen Kern absichtlich um ein Feld kürzt. */
 test('[Speichern·Riegel] fehlt dem Kern ein Feld in der Liste, überschreibt der gemerkte alte Wert das frisch geschriebene NICHT', async () => {
   const quelle = fs.readFileSync(produktHtml('privat-de'), 'utf8');
-  // Seit U2-ADR-430 steht 'wiederherstellung' hinter 'angehoerigenOrt' — der Eingriff nimmt nur 'angehoerigenOrt' heraus.
-  const kurz = quelle.replace(", 'umschlagTabelle', 'angehoerigenOrt',", ", 'umschlagTabelle',");
+  // Die Liste entsteht aus der Form je Kryptofassung (UMSCHLAG_FORM) — der Eingriff nimmt 'angehoerigenOrt' aus dem Ergebnis, nicht aus einer Form.
+  const kurz = quelle.replace('const UMSCHLAG_FELDER_BEKANNT = [...new Set(Object.values(UMSCHLAG_FORM).flat())];', "const UMSCHLAG_FELDER_BEKANNT = [...new Set(Object.values(UMSCHLAG_FORM).flat())].filter((k) => k !== 'angehoerigenOrt');");
   assert.notEqual(kurz, quelle, 'Vorbedingung: der Eingriff findet die Liste');
   const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'feldliste-kurz-')), 'vivodepot.html');
   fs.writeFileSync(tmp, kurz);
@@ -233,7 +233,7 @@ test('[Sub-Depot-Wege·Einhängen] eine Depot-Datei mit dem Feld wird eingehäng
 test('[Sub-Depot-Wege·Einhängen] eine Export-Datei, deren Umschlag das Feld trägt, wird laut abgewiesen — der Weg nimmt sie nicht auf', async () => {
   const { V, mit } = await subUmschlagMitFeld();
   assert.throws(() => V.subDepotEinhaengen({ dateiTyp: 'vivodepot-blackbox-export', formatVersion: 1, umschlag: JSON.parse(JSON.stringify(mit)) }, { bezeichnung: 'B', inhaberin: 'B' }),
-    /genau die sechs Felder|genau die/);
+    /umschlag-form:felder-v4/);
 });
 
 /* Das Wischen der Sitzung: die gemerkten Felder stehen nach dem Sperren nicht mehr im Arbeitsspeicher. Kein Tester merkt es an einer Datei — darum
@@ -257,14 +257,16 @@ test('[Speichern·Wischen] die Vorschau (vorschauDepotErzeugen) räumt die gemer
 /* Der Wächter gegen die Klasse: `UMSCHLAG_FELDER_BEKANNT` muss jedes Feld enthalten, das der Kern selbst auf oberster Ebene schreibt —
    fehlte eines, wäre es beim nächsten Speichern ein „Fremdfeld", das eine gemerkte, veraltete Kopie zurückbrächte. */
 test('[Speichern·Wächter] die Liste der bekannten Umschlag-Felder deckt alles, was der Kern selbst schreibt (V3 und V4)', async () => {
-  const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const m = /const UMSCHLAG_FELDER_BEKANNT = \[([^\]]*)\]/.exec(quelle);
-  assert.ok(m, 'die Liste steht im Kern');
-  const bekannt = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
   const { V } = await depotImProduktLaden('privat-de', (await dateiMitFremdemFeld('privat-de')).ohne, PW);
+  const bekannt = [...V.UMSCHLAG_FELDER_BEKANNT];
+  // Die Liste ist aus der Form je Krypto-Fassung abgeleitet; Felder ausgelieferter Fassungen bleiben darin, sonst gälten sie beim Öffnen als fremd.
+  assert.deepEqual(bekannt.slice().sort(), ['angehoerigenOrt', 'ct', 'depotSalt', 'depotUUID', 'einheiten', 'iv', 'kryptoVersion', 'pbkdf2', 'umschlagTabelle', 'wiederherstellung']);
+  assert.throws(() => V._umschlagNachForm({ kryptoVersion: 4, neuesFeld: 1 }), /^Error: umschlag-schreibform:neuesFeld$/, 'ein Feld außerhalb der Form wird nicht geschrieben');
+  assert.throws(() => V._umschlagNachForm({ kryptoVersion: 5 }), /^Error: umschlag-schreibform:kryptoVersion$/, 'eine Fassung ohne Form wird nicht geschrieben');
   const v4 = await V.depotSerialisieren();
   const v3 = await V.depotSerialisierenV3();
   for (const [name, umschlag] of [['V4', v4], ['V3', v3]]) {
+    assert.ok(Object.keys(umschlag).every((k) => V.UMSCHLAG_FORM[umschlag.kryptoVersion].includes(k)), name + ' hält seine Form');
     for (const k of Object.keys(umschlag)) assert.ok(bekannt.includes(k), name + ' schreibt `' + k + '`, das nicht in UMSCHLAG_FELDER_BEKANNT steht');
   }
   assert.ok(Object.keys(v4).length >= 6 && Object.keys(v3).length >= 6, 'Vorbedingung: beide Formen tragen ihre Felder');

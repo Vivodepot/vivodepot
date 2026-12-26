@@ -89,7 +89,7 @@ test('[WHC·#8 #12 #22] einrichten mit Kontrolle, Zustand in den Einstellungen, 
 
   // Code-Blatt: leer gedruckt, ohne Passwortfeld.
   await page.click('#whc-blatt');
-  const blatt = await page.locator('#notfallblatt-overlay').innerText();
+  const blatt = await page.locator('#sheet-overlay').innerText();
   expect(blatt).not.toContain(code);
   expect(blatt).not.toContain(T('nfbFeldPasswort'));
   await page.click('#nfb-schliessen');

@@ -106,3 +106,19 @@ test('[Lese-App·Rückfall] Deutsch und Englisch zeigen keinen Hinweis', async (
   const { L: de } = await oeffnen(modul({ sprache: 'de' }), 'de');
   assert.equal(de.sprachfassungHinweisHTML(), '');
 });
+
+/* Mirror of the core probe: the reading app writes the mark itself and reads no module text for it. */
+test('[Lese-App·Sprachmodul·Ein Vermerk] jeder Zusicherungssatz trägt genau einen Vermerk', async () => {
+  const { V: L0 } = ladeLesen();
+  const schluessel = Object.keys(L0.ZUSICHERUNG_TEXTE_EN);
+  assert.ok(schluessel.length > 1, 'Vorbedingung: die Lese-App führt Zusicherungssätze');
+  const texte = Object.fromEntries(schluessel.map((k) => ['strings:' + k + '.text', 'HU ' + L0.ZUSICHERUNG_TEXTE_EN[k]]));
+  for (const [stelle, anbieter] of [['intern', 'vivodepot'], ['pruefer', 'uebersetzer-hu']]) {
+    const inhalt = modul({ texte });
+    const { L } = await oeffnen(Object.assign({}, inhalt, { beleg: await belegFuer(stelle, inhalt) }));
+    for (const k of schluessel) {
+      assert.equal(L.STRINGS[k].split(' [' + stelle + ' · ' + anbieter + ']').length - 1, 1, stelle + ' ' + k + ': ' + L.STRINGS[k].slice(0, 200));
+      assert.ok(L.STRINGS[k].startsWith('HU '), stelle + ' ' + k);
+    }
+  }
+});

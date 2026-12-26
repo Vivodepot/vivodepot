@@ -42,7 +42,7 @@ const FAELLE = {
 const LICHT = [{ name: 'gut', kontrast: 1, hell: 0 }, { name: 'schwach', kontrast: 0.35, hell: -40 }];
 
 function qrBlock() {
-  const html = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const html = require('./lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
   const b = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((x) => /QR Code Generator/.test(x.slice(0, 300)));
   if (!b) throw new Error('eingebetteter QR-Generator im Kern nicht gefunden');
   return b;

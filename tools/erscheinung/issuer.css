@@ -1,0 +1,68 @@
+/* Erscheinungsbild „issuer“ — das Aussehen des Ausstellers (vivodepot-vc-issuer.html) nach dem Designhandbuch (23.12.2026).
+   QUELLE; tools/erscheinungsbild-modul.js baut daraus tools/erscheinung/erscheinungsbild-issuer-modul.json (id issuer, modulTyp
+   erscheinungsbild-issuer) mit den Teilquellen stil/issuer-*.css in der Reihenfolge stil-reihenfolge-issuer.json:
+     node tools/erscheinungsbild-modul.js --quelle tools/erscheinung/issuer.css --ziel tools/erscheinung/erscheinungsbild-issuer-modul.json \
+       --id issuer --modul-typ erscheinungsbild-issuer --zustand-anzeige inline --stil-reihenfolge tools/erscheinung/stil-reihenfolge-issuer.json
+   Der Wert `ab-werk` heißt: Der Bau nimmt ihn aus dem Ab-Werk-Erscheinungsbild oder den Grundwerten der Gestaltungsdefinition, für Tag,
+   Nacht und hohen Kontrast. Hier steht darum keine Farbe. Ändert sich die Definition, wird dieses Modul mit demselben Befehl neu gebaut.
+   Eine andere Marke ist ein anderes Modul dieser Art, genannt im Rezept des Ausstellers. */
+:root {
+  --ink: ab-werk;
+  --ink2: ab-werk;
+  --ink3: ab-werk;
+  --line: ab-werk;
+  --white: ab-werk;
+  --cream: ab-werk;
+  --link: ab-werk;
+  --salbei-dunkel: ab-werk;
+  --salbei-light: ab-werk;
+  --salbei-rand: ab-werk;
+  --auf-akzent: ab-werk;
+  --btn-hover: ab-werk;
+  --flaeche-hinweis: ab-werk;
+  --flaeche-neutral: ab-werk;
+  --flaeche-warnung: ab-werk;
+  --warten-text: ab-werk;
+  --error: ab-werk;
+  --fehler-flaeche: ab-werk;
+  --feld-fehler-schrift: ab-werk;
+  --feld-flaeche: ab-werk;
+  --feld-kante: ab-werk;
+  --feld-hoehe: ab-werk;
+  --schalter-knopf-flaeche: ab-werk;
+  --schatten-schalter-knopf: ab-werk;
+  --schatten-ring: ab-werk;
+  --fokus: ab-werk;
+  --fokus-breite: ab-werk;
+  --font-inter: ab-werk;
+  --fw-regular: ab-werk;
+  --fw-medium: ab-werk;
+  --fw-semibold: ab-werk;
+  --fw-titel: ab-werk;
+  --zh-titel: ab-werk;
+  --zh-text: ab-werk;
+  --radius-4: ab-werk;
+  --radius-5: ab-werk;
+  --radius-6: ab-werk;
+  --radius-rund: ab-werk;
+  --radius-kreis: ab-werk;
+  --abstand-0-5: ab-werk;
+  --abstand-1: ab-werk;
+  --abstand-1-5: ab-werk;
+  --abstand-2: ab-werk;
+  --abstand-2-5: ab-werk;
+  --abstand-3: ab-werk;
+  --abstand-3-5: ab-werk;
+  --abstand-4: ab-werk;
+  --abstand-4-5: ab-werk;
+  --abstand-6: ab-werk;
+  --abstand-7-5: ab-werk;
+  --treffer: ab-werk;
+  --treffer-knopf: ab-werk;
+  --mass-schalter-breite: ab-werk;
+  --mass-schalter-hoehe: ab-werk;
+  --mass-symbol: ab-werk;
+  --dauer-mittel: ab-werk;
+  /* Für Schlüssel, Signaturen und Prüfsummen; die Definition nennt keine Schrift mit fester Breite. */
+  --font-mono: "SFMono-Regular", Menlo, Consolas, monospace;
+}

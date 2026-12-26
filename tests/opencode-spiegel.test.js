@@ -122,3 +122,38 @@ test('[Spiegel·am Tag] Anlage weicht vom signierten Tag ab → nichts hochgelad
   assert.match(quelle, /tagDatei = \(d\) => \{ const x = spawnSync\('git', \['-C', quelle, 'show', 'refs\/tags\/' \+ tag \+ '\^\{commit\}:' \+ d\]/);
   assert.match(quelle, /'\^\{commit\}:' \+ d\], \{ maxBuffer: [^}]*ohneGitUmgebung\(\)/);
 });
+
+/* EIN GEFERTIGTES STÜCK (22.12.2026): Der Aussteller liegt im Tag ohne Texte und Gestaltung; hochgeladen wird die gefertigte Datei. Verglichen
+   wird sie mit einer zweiten Fertigung aus einem Abzug des Tags. Gemessen an einem kleinen Git-Baum mit einem Tag. */
+test('[Spiegel·am Tag·gefertigt] der Aussteller wird aus dem Tag erneut gefertigt und Byte für Byte verglichen; Rot-Beweise', async () => {
+  const os = require('node:os');
+  const { spawnSync } = require('node:child_process');
+  const { ohneGitUmgebung } = require('../tools/lib/ohne-git-umgebung.js');
+  const ISSUER = R.GEFERTIGT.find((n) => n === 'vivodepot-vc-issuer.html');
+  const REZEPT = path.join('tools', 'lib', 'issuer-rezept-oeffentlich.json');
+  const q = fs.mkdtempSync(path.join(os.tmpdir(), 'spiegel-gefertigt-'));
+  const git = (...a) => { const x = spawnSync('git', ['-C', q, '-c', 'user.name=probe', '-c', 'user.email=probe@example.org', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { env: ohneGitUmgebung() }); assert.equal(x.status, 0, String(x.stderr)); };
+  try {
+    fs.cpSync(R.FIXTURE, q, { recursive: true });
+    const rezept = JSON.parse(fs.readFileSync(path.join(REPO, REZEPT), 'utf8'));
+    const module = rezept.textsaetze.concat([rezept.erscheinungsbild, rezept.marke, rezept.schriften, rezept.sprachRahmen, rezept.commonPasswords, rezept.letterLookalikes]).map((d) => path.join('tools', d));
+    const icons = require('../tools/lib/app-angaben.js').APP_ANGABEN_DATEIEN.map((d) => path.join('tools', d));
+    const schema = path.join('docs', 'template-generator', 'submission-schema.json');
+    const quellen = ['tools/source-files.json', ...JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'source-files.json'), 'utf8')).files.map((f) => f.path)];
+    for (const d of [ISSUER, REZEPT, schema, ...quellen, ...icons, ...module]) { fs.mkdirSync(path.dirname(path.join(q, d)), { recursive: true }); fs.copyFileSync(path.join(REPO, d), path.join(q, d)); }
+    git('init', '-q'); git('add', '-A'); git('commit', '-q', '-m', 'Stand'); git('tag', 'v1.0.1');
+    const ausDemTag = (d) => (R.GEFERTIGT.includes(d) ? S.ausTagFertigen(q, 'v1.0.1', d) : fs.readFileSync(path.join(R.FIXTURE, d)));
+    const roh = fs.readFileSync(path.join(q, ISSUER));
+    assert.equal(ausDemTag(ISSUER).equals(roh), false, 'die Anlage ist die gefertigte, nicht die leere Datei');
+    const { api, aufrufe } = falscheAblage();
+    assert.equal((await S.veroeffentlichen({ tag: 'v1.0.1', quelle: q, tagDatei: ausDemTag, api })).dateien, 7);
+    assert.equal(aufrufe.filter((a) => a.startsWith('PUT ')).length, 7);
+    const haelt = async (tagDatei, muster) => { const f = falscheAblage(); await assert.rejects(() => S.veroeffentlichen({ tag: 'v1.0.1', quelle: q, tagDatei, api: f.api }), muster); assert.deepEqual(f.aufrufe, [], 'nichts angefragt'); };
+    // Rot: die leere Datei des Tags statt der Fertigung; ein Tag, das es nicht gibt; ein Modul, das nach dem Tag geändert wurde.
+    await haelt((d) => (d === ISSUER ? roh : ausDemTag(d)), /vivodepot-vc-issuer\.html ist nicht Byte für Byte/);
+    assert.equal(S.ausTagFertigen(q, 'v1.0.2', ISSUER), null);
+    const m = path.join(q, module[0]); const j = JSON.parse(fs.readFileSync(m, 'utf8')); const k = Object.keys(j.texte)[0]; j.texte[k] += ' anders'; fs.writeFileSync(m, JSON.stringify(j));
+    await haelt(ausDemTag, /vivodepot-vc-issuer\.html ist nicht Byte für Byte/);
+    assert.match(fs.readFileSync(path.join(REPO, 'tools', 'opencode-spiegel.js'), 'utf8'), /R\.GEFERTIGT\.includes\(d\) \? ausTagFertigen\(quelle, tag, d\) : tagDatei\(d\)/);
+  } finally { fs.rmSync(q, { recursive: true, force: true }); }
+});

@@ -93,7 +93,7 @@ test('[A4·Gesamt-PDF] ein Wert über einer Seite wächst das Papier — und kei
   V.sektorFeldSetzen('identity', 'furtherDetails', 'x'.repeat(20000));
 
   const doc = docMitUmbruch(60);                     // 20 000 Zeichen ⇒ 334 Zeilen
-  V.zeichneVollDepotPdf(doc, V.vollDepotModell({ sensibel: true }), V.vollDepotPdfMeta());
+  V.drawFlowSheet(doc, 'depot', V.vollDepotModell({ sensibel: true }), V.vollDepotPdfMeta());
 
   // 334 Wertzeilen ⇒ mindestens sechs Seiten (56 je Seite). Unter dem alten
   // Verhalten blieb es bei einer einzigen Seite mit 334 übereinander
@@ -113,7 +113,7 @@ test('[A4·Situationsblatt] derselbe Helfer, derselbe Schutz', async () => {
     bloecke: [{ titel: 'Block', zeilen: [{ label: 'Feld', wert: 'y'.repeat(12000) }] }],
   };
   const doc = docMitUmbruch(60);                     // 12 000 Zeichen ⇒ 200 Zeilen
-  V.zeichneSituationPdf(doc, modell, V.vollDepotPdfMeta());
+  V.drawFlowSheet(doc, 'situation', modell, V.vollDepotPdfMeta());
   assert.ok(doc._seiten() >= 4, 'mindestens vier Seiten, gemessen: ' + doc._seiten());
   for (const g of doc._gezeichnet().filter(z => /^y{60}$/.test(z.text))) {
     assert.ok(g.y + 14 <= 842 - 48, 'Wertzeile unter dem Blattrand: y=' + g.y);

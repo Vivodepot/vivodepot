@@ -2,7 +2,12 @@
 /* ════════════════════════════════════════════════════════════════════════════
    share/austausch/smart-backend.js — Anmeldung bei einer FHIR-Gegenstelle nach SMART App Launch, Backend Services
    (client_credentials, private_key_jwt, ES384 oder ES256). Für die Austausch-Brücke (share/austausch/bruecke.js); läuft ebenso unter Node
-   (Proben). Herkunft: tools/lib/smart-backend-anmeldung.js (Werkzeug vom 19.11.2026), hier ohne Buffer.
+   (Proben).
+
+   Standard: SMART App Launch 2.2.0, Backend Services und .well-known/smart-configuration
+   Standard: RFC 7523 (JWT Client Assertion), RFC 6749 (client_credentials)
+
+   Herkunft: tools/lib/smart-backend-anmeldung.js (Werkzeug vom 19.11.2026), hier ohne Buffer.
    ────────────────────────────────────────────────────────────────────────────
    - Verfahren: SMART App Launch 2.2.0 verlangt vom Client ES384 und RS384 (client-confidential-asymmetric.html); die Brücke nimmt
      ES384, wenn die Gegenstelle es in token_endpoint_auth_signing_alg_values_supported nennt, sonst ES256, wenn sie nur das nennt
@@ -18,12 +23,14 @@
    ════════════════════════════════════════════════════════════════════════════ */
 (function (wurzel) {
   var ASSERTION_LEBENSDAUER_S = 60;
-  var CLIENT_NAME = 'Vivodepot';
+  var K = wurzel.VD_AUSTAUSCH_KONFIG || (typeof require === 'function' ? require('./konfiguration.js') : null);
+  if (!K) throw new Error('seiten-module-fehlen');
+  var CLIENT_NAME = K.name;   // der Name der Marke
   var VERFAHREN = Object.freeze({
     ES384: Object.freeze({ kurve: 'P-384', hash: 'SHA-384', laenge: 96 }),
     ES256: Object.freeze({ kurve: 'P-256', hash: 'SHA-256', laenge: 64 }),
   });
-  var VORRANG = Object.freeze(['ES384', 'ES256']);
+  var VORRANG = Object.freeze(['{{signaturVorrang}}']);
   function verfahrenWaehlen(angeboten) {
     var a = Array.isArray(angeboten) ? angeboten : [];
     for (var i = 0; i < VORRANG.length; i++) if (a.indexOf(VORRANG[i]) >= 0) return VORRANG[i];
@@ -49,6 +56,23 @@
     if (a.origin !== b.origin) throw new Error('adresse-fremde-herkunft');
     return a.href;
   }
+
+  /* Die Beschreibung der Gegenstelle holen: { konfiguration, schritt }. */
+  var ERKUNDEN_PFAD = '.well-known/smart-configuration';
+  function erkunden(o) {
+    var adresse = new URL(ERKUNDEN_PFAD, o.basis);
+    return o.abruf('GET', adresse.href, { accept: 'application/json' }).then(function (r) {
+      if (r.status !== 200) throw new Error('erkunden-' + r.status);
+      var sk; try { sk = JSON.parse(r.koerper); } catch (_) { throw new Error('erkunden-kein-json'); }
+      return { konfiguration: sk, schritt: { methode: 'GET', pfad: adresse.pathname, status: r.status } };
+    });
+  }
+  /* Woran die Kennungen der Fehler dieser Datei zu erkennen sind; den Satz dazu wählt die Seite. */
+  var FEHLER = Object.freeze({
+    erkunden: /^erkunden-/,
+    anmeldung: /^(registrierung|token)-|^(kein-private-key-jwt|kein-verfahren)$/,
+    adresse: /^adresse-(nicht-https|fremde-herkunft)$/,
+  });
 
   function schluesselpaarErzeugen(alg) {
     var v = VERFAHREN[alg || 'ES384'];
@@ -102,7 +126,7 @@
       return clientAssertionBauen({ privateKey: schluessel.privateKey, alg: alg, kid: kid, clientId: clientId, tokenEndpoint: tokenEndpoint });
     }).then(function (assertion) {
       var form = new URLSearchParams({ grant_type: 'client_credentials', scope: o.scope,
-        client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer', client_assertion: assertion }).toString();
+        client_assertion_type: '{{assertionTyp}}', client_assertion: assertion }).toString();
       return o.abruf('POST', tokenEndpoint, { 'content-type': 'application/x-www-form-urlencoded' }, form);
     }).then(function (t) {
       schritte.push({ methode: 'POST', pfad: new URL(tokenEndpoint).pathname, status: t.status });
@@ -113,7 +137,7 @@
     });
   }
 
-  var api = { CLIENT_NAME: CLIENT_NAME, ASSERTION_LEBENSDAUER_S: ASSERTION_LEBENSDAUER_S, gleicheHerkunft: gleicheHerkunft, VERFAHREN: VERFAHREN, verfahrenWaehlen: verfahrenWaehlen,
+  var api = { FEHLER: FEHLER, erkunden: erkunden, CLIENT_NAME: CLIENT_NAME, ASSERTION_LEBENSDAUER_S: ASSERTION_LEBENSDAUER_S, gleicheHerkunft: gleicheHerkunft, VERFAHREN: VERFAHREN, verfahrenWaehlen: verfahrenWaehlen,
     schluesselpaarErzeugen: schluesselpaarErzeugen, clientAssertionBauen: clientAssertionBauen, anmelden: anmelden, bytesZuB64url: bytesZuB64url };
   if (typeof module === 'object' && module.exports) module.exports = api; else wurzel.VD_SMART = api;
 })(typeof self !== 'undefined' ? self : globalThis);

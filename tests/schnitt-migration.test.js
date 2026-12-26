@@ -24,7 +24,7 @@ const path = require('node:path');
 const M = require('../tools/schnitt-migration-messen.js');
 
 const KERN = process.env.KERN_HTML_PATH || path.join(__dirname, '..', 'vivodepot.html');
-const quelle = () => fs.readFileSync(KERN, 'utf8');
+const quelle = () => M.quelleLesen(KERN);
 
 /* ── Die Antwort auf 1.0 ─────────────────────────────────────────────────── */
 

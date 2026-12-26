@@ -18,7 +18,11 @@
    ════════════════════════════════════════════════════════════════════════ */
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
+const { vorlageAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
+const REPO = path.join(__dirname, '..');
 
 /* GOLDEN-FIXTURE: ein Depot aus der Zeit VOR Block E. Absichtlich als wörtliches
    Literal und nicht aus dem heutigen Modell erzeugt — ein aus dem Modell abgeleiteter
@@ -180,6 +184,56 @@ test('[Mig40] Kollision: der aufgehobene Altwert steht in Sie-Form an der Zeile'
   assert.ok(/\bSie\b|\bIhr/.test(z.morePreciseDescription),
     'Buerger-Texte durchgehend in der Sie-Form — auch Hinweise aus einer Migration');
   assert.ok(!/\bdu\b|\bdein/i.test(z.morePreciseDescription), 'keine Du-Form');
+});
+
+/* Der Vermerk kommt aus dem Modul der Sprache des Depots (22.12.2026). Der deutsche Wortlaut ist der bisherige; fehlt das Modul, bleibt die
+   Angabe stehen und das Heben läuft durch; ein Vermerk, der schon im Depot steht, wird nicht übersetzt und nicht verdoppelt. */
+const KOLLISION = (mehr) => Object.assign({
+  schemaVersion: 39,
+  sektoren: {
+    verwaltung: { ki_grundentscheidung: 'untersagung' },
+    vorsorge: { vorsorge_instrumente: [{ id: 'k1', typ: 'ki-verfuegung', ki_grundentscheidung: 'erlaubnis' }] },
+  },
+}, mehr);
+const vermerk = (V, mehr) => kiZeile(V.depotNormalisieren(KOLLISION(mehr))).morePreciseDescription;
+
+test('[Mig40·Vermerk] deutsch: wörtlich der bisherige Satz', () => {
+  const { V } = ladeKern();
+  assert.match(vermerk(V), /^Aus einer früheren Fassung übernommen, weil Ihre Angabe hier bereits ausgefüllt war — bitte prüfen Sie, welche gelten soll: .+: „untersagung"$/);
+});
+
+test('[Mig40·Vermerk] ein Depot in anderer Sprache bekommt den Satz aus deren Modul, eine unbekannte Sprache den des Produkts', () => {
+  const { V } = ladeKern();
+  for (const sprache of ['en', 'fr']) {
+    let pfad;
+    try { pfad = vorlageAufloesen(REPO, path.join(REPO, 'tools', 'textsatz-' + sprache + '-modul.json')); }
+    catch (e) { if (e.code === 'VORLAGE_NICHT_OEFFENTLICH' && sprache === 'fr') continue; throw e; }   // im öffentlichen Zuschnitt reist es nicht mit
+    const modul = JSON.parse(fs.readFileSync(pfad, 'utf8'));
+    V._TEXTSATZ_MODUL_REGISTRY[sprache] = { '': modul.texte };
+    const v = vermerk(V, { textsprache: sprache });
+    assert.ok(v.startsWith(modul.texte['strings:altfassungVermerkGrund.text'] + ' — '), sprache + ': ' + v);
+    assert.ok(v.includes('untersagung'));
+  }
+  assert.ok(vermerk(V, { textsprache: 'xx' }).startsWith('Aus einer früheren Fassung'));
+});
+
+test('[Mig40·Vermerk] ohne Modul scheitert das Heben nicht, und die Angabe bleibt stehen', () => {
+  const { V } = ladeKern();
+  for (const s of Object.keys(V._TEXTSATZ_MODUL_REGISTRY)) delete V._TEXTSATZ_MODUL_REGISTRY[s];
+  const v = vermerk(V, { textsprache: 'en' });
+  assert.match(v, /„untersagung"$/);
+  assert.doesNotMatch(v, /strings:|Fassung/);
+});
+
+test('[Mig40·Vermerk] ein Vermerk, der schon im Depot steht, bleibt Zeichen für Zeichen', () => {
+  const { V } = ladeKern();
+  const erst = V.depotNormalisieren(KOLLISION());
+  const alt = kiZeile(erst).morePreciseDescription;
+  erst.textsprache = 'en';
+  assert.equal(kiZeile(V.depotNormalisieren(JSON.parse(JSON.stringify(erst)))).morePreciseDescription, alt);
+  const mitAltem = KOLLISION({ textsprache: 'en' });
+  mitAltem.sektoren.vorsorge.vorsorge_instrumente[0].zusatz = 'Eigener Text.';
+  assert.ok(kiZeile(V.depotNormalisieren(mitAltem)).morePreciseDescription.startsWith('Eigener Text. | '));
 });
 
 test('[Mig40] KEINE Kollisions-Notiz, wenn der Altwert mit dem Zeilenwert uebereinstimmt', () => {

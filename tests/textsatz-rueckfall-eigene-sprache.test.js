@@ -25,6 +25,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { probeManifestOpts } = require('./helfer/probe-manifest.js');
 const { einlassenSigniert, probeOpts } = require('./helfer/modul-signiert-einlassen.js');
 
 const EN = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-en-modul.json'), 'utf8'));
@@ -70,7 +71,8 @@ test('[Rückfall·Vor-Depot] eine Datei mit altem Modul zeigt den Text aus dem B
 test('[Rückfall·Mitschrift] eine Datei mit altem Modul und Mitschrift derselben Sprache zeigt den Text', async () => {
   const umschlag = await dateiMitAltemModul(true);
   const { V } = ladeKern();
-  await V.depotLaden(umschlag, 'rueckfall-probe-2026');
+  // Ab Werk über ein Probe-Manifest des Moduls von heute (die Liste im Kern ist eingefroren, tests/helfer/probe-manifest.js).
+  await V.depotLaden(umschlag, 'rueckfall-probe-2026', await probeManifestOpts(V, [EN]));
   V.textsatzNeuAnwenden();
   /* Wahl beim Öffnen (Schutz-Wagen): das alte Modul reist in der Datei mit und ist nicht gewählt — das Fach füllt die
      Mitschrift derselben Sprache (U2-ADR-398) direkt, ohne Rückfall. Der Text kommt so oder so an. */

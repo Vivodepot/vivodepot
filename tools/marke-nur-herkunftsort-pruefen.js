@@ -37,6 +37,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { PRODUKTE, modulDateienFuer, abgeleitetesSprachmodulQuelle } = require('./lib/vier-produkte.js');
 
+const { hinweisEinsetzen, insertAuthorship } = require('./lib/bibliotheken-einsetzen.js');
+
 const REPO = path.join(__dirname, '..');
 
 // Seit dem Schnitt (17.09.2026) liegt ein Teil dessen, was ein Produkt trägt, nicht mehr
@@ -91,7 +93,11 @@ function erheben(dateien = DATEIEN) {
   for (const rel of dateien) {
     const abs = path.join(REPO, rel);
     if (!fs.existsSync(abs)) continue;
-    const zeilen = ohneKommentare(fs.readFileSync(abs, 'utf8')).split('\n');
+    // Der Hinweis der Vorlagen steht in der Quelldatei leer; gezählt wird er, wie er hinausgeht.
+    const roh = fs.readFileSync(abs, 'utf8');
+    const standDatei = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
+    const text = rel.endsWith('.html') ? insertAuthorship(hinweisEinsetzen(roh, standDatei), standDatei) : roh;
+    const zeilen = ohneKommentare(text).split('\n');
     zeilen.forEach((zeile, i) => {
       MUSTER.lastIndex = 0;
       let treffer;
@@ -156,6 +162,9 @@ function klassifizieren(eintrag) {
   if (datei === 'tools/marken/vivodepot-marke.json' && /"name": "Vivodepot"/.test(kontext)) {
     return 'Marken-Modul — Vivodepots eigene Marke als Modul (Name, Domain, Adressen), von jedem Produkt in AB_WERK_BRANDING_PRODUKT gebacken; der eine Ort, an dem die Marke gesetzt wird (13.12.2026, Kern ohne Inhalte).';
   }
+  if (datei === 'tools/marken/vivodepot-app-angaben-modul.json' && /"(?:name|kurzname)": "Vivodepot"/.test(kontext)) {
+    return 'Marken-Modul — Name und Kurzname der installierten Anwendung (Web-Manifest, Home-Bildschirm) als Modul der App-Angaben; eine andere Marke ist ein anderes Modul (23.12.2026, Kern leeren).';
+  }
   if (datei === 'vivodepot.html' && /<title>Vivodepot|apple-mobile-web-app-title|application-name/.test(kontext)) {
     return 'Statischer <head>-Tag — von _markeAnzeigeAnwenden() bei jedem Boot überschrieben, bevor die Bürgerin etwas sieht.';
   }
@@ -165,8 +174,8 @@ function klassifizieren(eintrag) {
   if (/description: 'Vivodepot-Sicherung'/.test(kontext)) {
     return 'Datei-Picker-Beschreibung für das .vivodepot-Format, kein Markenauftritt.';
   }
-  if (/dateibasis:\s*'Vivodepot_/.test(kontext)) {
-    return 'EXPORT_FORMATE-Registry-Literal — Quelltext-Vorkommen, aber vor Ausgabe von exportDateiname() über _dateiNamePraefix() ersetzt (empirisch geprüft, Zug 2 wirkt); nie nutzersichtbar.';
+  if (/"dateibasis": "Vivodepot_/.test(kontext)) {
+    return 'Dateiname-Stamm eines Format-Moduls (tools/format-module/) — Quelltext-Vorkommen, aber vor Ausgabe von exportDateiname() über _dateiNamePraefix() ersetzt (empirisch geprüft, Zug 2 wirkt); nie nutzersichtbar.';
   }
   if (/\bVIVODEPOT_[A-Z_]+\b/.test(kontext)) {
     return 'Interner Bezeichner (Konstantenname wie DATEI_MAGIC) — Wert ist kleingeschrieben oder ein Link, nie im DOM/PDF/Dateinamen sichtbar.';

@@ -67,7 +67,8 @@ export function mdBauen(j) {
 }
 
 function qrBaustein() {
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const { mitBibliothekenLesen } = createRequire(import.meta.url)('./lib/bibliotheken-einsetzen.js');
+  const kern = mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
   const a = kern.indexOf('\nvar qrcode = function() {');
   const e = kern.indexOf('\n}();', a);
   if (a < 0 || e < 0) throw new Error('QR-Baustein im Kern nicht gefunden');

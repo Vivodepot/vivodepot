@@ -38,8 +38,8 @@ function kernMit(neu, alt) {
 const alsText = (x) => (typeof x === 'string' ? x : JSON.stringify(x));
 
 /* ── Weg 1: JSON-Vollexport ohne sensible Angaben ───────────────────────────────────────────────────────────────────────── */
-const VOLL_NEU = '        const freigabeTraegt = feldFreigabeTraegtUnterfelder(f, sektorId);\n';
-const VOLL_ALT = '        const freigabeTraegt = false;\n';
+const VOLL_NEU = '        const freigabeTraegt = feldFreigabeTraegtUnterfelder(f, sektorId), whole = ';
+const VOLL_ALT = '        const freigabeTraegt = false, whole = ';
 const voll = (V) => alsText(V.vollExportJSON({}));
 
 test('[Restwege·Vollexport] die Feldfreigabe trägt die Unterfelder, die engere Rücknahme gilt, Konten bleiben geschützt', async () => {

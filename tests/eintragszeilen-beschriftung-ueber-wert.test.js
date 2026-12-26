@@ -18,6 +18,7 @@
    Beschriftung); Rot-Beweise je Teil stehen unten.
    ═══════════════════════════════════════════════════════════════════════════ */
 const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);   // nur-privat: s. tests/helfer/nur-privat.js
+const { mitLeseStil } = require('../tools/lib/lese-fertigen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -201,7 +202,7 @@ test('[Eintragszeile·Bildschirm·Rot-Beweis] die alte Bildschirmzeile (escapter
 
 /* ── CSS ───────────────────────────────────────────────────────────────────── */
 const CSS = fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'stil', 'grundlage.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const LESEN_CSS = (fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8').match(/<style[^>]*>[\s\S]*?<\/style>/g) || []).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+const LESEN_CSS = (mitLeseStil(fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8')).match(/<style[^>]*>[\s\S]*?<\/style>/g) || []).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
 function regelnFuer(css, klasse) {
   return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1], m[2]]).filter(([sel]) => sel.split(',').some((s) => s.trim().endsWith(klasse)));
 }

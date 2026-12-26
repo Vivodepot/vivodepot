@@ -1,0 +1,287 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "vorsorge-dokumente",
+  "moduleVersion": 2,
+  "herkunft": "aus-kern-gezogen",
+  "name": "VORSORGE_MODULE",
+  "eintraege": [
+    {
+      "id": "patientenverfuegung",
+      "titel": "Patientenverfügung",
+      "mehrfach": false,
+      "herkunft": "amtlich",
+      "karte": {
+        "herkunft": "amtlich"
+      },
+      "form": {
+        "paragraf": {
+          "katalog": [
+            "formvorschriften",
+            "paragraf"
+          ]
+        }
+      },
+      "sektor": "advanceCare",
+      "wizardId": "pvwiz",
+      "dokumentTyp": "living-will",
+      "istAnlage": false,
+      "generator": "pv",
+      "listeId": "provisionInstruments",
+      "instrumentTyp": "living-will",
+      "dokAusgabe": {
+        "h1": {
+          "titel": true
+        },
+        "klasse": "",
+        "herkunftText": null,
+        "unterschriften": [
+          {
+            "satz": "unterschriftLabel"
+          }
+        ],
+        "extra": {
+          "klasse": "pv-dok-arzt",
+          "titel": {
+            "satz": "pvAerztlicheAufklaerungTitel"
+          },
+          "text": {
+            "dokument": "pvBmj",
+            "teil": "aerztlicheBestaetigung"
+          },
+          "unterschriftslinie": true
+        },
+        "fussText": {
+          "satz": "pvFussAmtlich"
+        },
+        "kernGate": ["name", "geburtsdatum"],
+        "lueckenFelder": [
+          "adresse"
+        ],
+        "knopfAttr": "pv-dokument",
+        "dateiBasis": "Patientenverfuegung",
+        "dateiname": "dateinamePatientenverfuegung",
+        "toolbarHinweis": {
+          "satz": "pvToolbarHinweis"
+        }
+      }
+    },
+    {
+      "id": "vorsorgevollmacht",
+      "titel": "Vorsorgevollmacht",
+      "mehrfach": true,
+      "herkunft": "amtlich",
+      "karte": {
+        "herkunft": "amtlich"
+      },
+      "form": null,
+      "sektor": "advanceCare",
+      "wizardId": null,
+      "dokumentTyp": "enduring-power-of-attorney",
+      "istAnlage": false,
+      "generator": "vm",
+      "listeId": "provisionInstruments",
+      "instrumentTyp": "enduring-power-of-attorney",
+      "referenzZiele": {
+        "sichtbarkeit": [
+          {
+            "sektor": "finance",
+            "bedingung": {
+              "feld": "typeOfPowerOfAttorney",
+              "wert": "bank"
+            }
+          }
+        ],
+        "daten": [
+          {
+            "feld": "authorizedPersons",
+            "entitaet": "person"
+          }
+        ]
+      },
+      "dokAusgabe": {
+        "h1": {
+          "satz": "vollmachtDokTitel"
+        },
+        "klasse": "vm-dok",
+        "herkunftText": {
+          "satz": "vollmachtHerkunftText"
+        },
+        "unterschriften": [
+          {
+            "satz": "unterschriftVollmachtnehmerinLabel"
+          },
+          {
+            "satz": "unterschriftVollmachtgeberinLabel"
+          }
+        ],
+        "fussText": {
+          "satz": "formularFussAmtlich"
+        },
+        "kernGate": ["name", "geburtsdatum"],
+        "lueckenFelder": [
+          "geburtsort",
+          "adresse",
+          "kontakt"
+        ],
+        "knopfAttr": "vm-dokument",
+        "dateiBasis": "Vollmacht",
+        "dateiname": "dateinameVollmacht",
+        "toolbarHinweis": {
+          "satz": "vollmachtToolbarHinweis"
+        }
+      },
+      "titleField": "typeOfPowerOfAttorney"
+    },
+    {
+      "id": "betreuungsverfuegung",
+      "titel": "Betreuungsverfügung",
+      "mehrfach": false,
+      "herkunft": "amtlich",
+      "karte": {
+        "herkunft": "amtlich"
+      },
+      "form": null,
+      "sektor": "advanceCare",
+      "wizardId": null,
+      "dokumentTyp": "custodianship-declaration",
+      "istAnlage": false,
+      "generator": "bv",
+      "listeId": "provisionInstruments",
+      "instrumentTyp": "custodianship-declaration",
+      "dokAusgabe": {
+        "h1": {
+          "titel": true
+        },
+        "klasse": "bv-dok",
+        "herkunftText": {
+          "satz": "betreuungHerkunftText"
+        },
+        "unterschriften": [
+          {
+            "satz": "unterschriftLabel"
+          }
+        ],
+        "fussText": {
+          "satz": "formularFussAmtlich"
+        },
+        "kernGate": ["name", "geburtsdatum"],
+        "lueckenFelder": [
+          "geburtsort",
+          "adresse",
+          "kontakt"
+        ],
+        "knopfAttr": "bv-dokument",
+        "dateiBasis": "Betreuungsverfuegung",
+        "dateiname": "dateinameBetreuungsverfuegung",
+        "toolbarHinweis": {
+          "satz": "betreuungToolbarHinweis"
+        }
+      }
+    },
+    {
+      "id": "testament-erbe",
+      "titel": "Testament",
+      "mehrfach": false,
+      "herkunft": "amtlich",
+      "karte": {
+        "herkunft": "eigenhaendig"
+      },
+      "form": null,
+      "sektor": "advanceCare",
+      "wizardId": null,
+      "dokumentTyp": "will",
+      "istAnlage": false,
+      "generator": null,
+      "listeId": "provisionInstruments",
+      "instrumentTyp": "will"
+    },
+    {
+      "id": "sorgerechtsverfuegung",
+      "titel": "Sorgerechtsverfügung",
+      "mehrfach": false,
+      "herkunft": "amtlich",
+      "karte": {
+        "herkunft": "eigenhaendig"
+      },
+      "form": null,
+      "sektor": "advanceCare",
+      "wizardId": null,
+      "dokumentTyp": null,
+      "istAnlage": false,
+      "generator": null,
+      "listeId": "provisionInstruments",
+      "instrumentTyp": "guardian-nomination"
+    },
+    {
+      "id": "ki-verfuegung",
+      "titel": "Verfügung zur digitalen Nachbildung",
+      "mehrfach": false,
+      "herkunft": {
+        "art": "forschung",
+        "beleg": "Edilife/Cambridge/Zürich",
+        "hinweis": "kein amtlicher Standard"
+      },
+      "karte": {
+        "herkunft": "eigenhaendig"
+      },
+      "form": {
+        "paragraf": {
+          "katalog": [
+            "formvorschriften",
+            "paragraf"
+          ]
+        }
+      },
+      "sektor": "advanceCare",
+      "wizardId": "kiwiz",
+      "dokumentTyp": null,
+      "istAnlage": true,
+      "anlageZu": "will",
+      "generator": "ki",
+      "listeId": "provisionInstruments",
+      "instrumentTyp": "ki-verfuegung",
+      "festgelegtStattVorhanden": true,
+      "referenzZiele": {
+        "daten": [
+          {
+            "feld": "digitalEstateAdministration2",
+            "entitaet": "person"
+          }
+        ]
+      },
+      "dokAusgabe": {
+        "h1": {
+          "satz": "kiAnlageTitel"
+        },
+        "klasse": "ki-dok",
+        "herkunftText": {
+          "satz": "kiHerkunft"
+        },
+        "unterschriften": [
+          {
+            "satz": "unterschriftLabel"
+          }
+        ],
+        "extra": {
+          "klasse": "ki-dok-form",
+          "titel": null,
+          "text": {
+            "satz": "kiFormhinweis"
+          },
+          "unterschriftslinie": false
+        },
+        "fussText": {
+          "satz": "kiFussText"
+        },
+        "kernGate": false,
+        "lueckenFelder": null,
+        "knopfAttr": "ki-dokument",
+        "dateiBasis": "KI-Verfuegung",
+        "dateiname": "dateinameKIVerfuegung",
+        "toolbarHinweis": {
+          "satz": "kiToolbarHinweis"
+        }
+      }
+    }
+  ]
+}

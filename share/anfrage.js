@@ -10,81 +10,27 @@
    Fremde Werte gehen nur über textContent in die Seite, nie über innerHTML. Die reinen Funktionen sind ohne Seite prüfbar
    (qr-abholseite-quelle (intern)). */
 
-const ANFRAGE_ZIELE = Object.freeze({ de: 'https://privat-de.vivodepot.org/', en: 'https://privat-en.vivodepot.org/' });
+/* SEITEN-MODULE:BEGIN — leer in der Quelle; tools/lib/seiten-fertigen.js setzt Texte, Marke und Betrieb vor der Auslieferung ein */
+const SEITEN_MODULE = null;
+/* SEITEN-MODULE:END */
+if (!SEITEN_MODULE) throw new Error('seiten-module-fehlen');
+/* Die Texte, die nur dieses Skript setzt; die übrigen nennt das Markup (data-t). Der Fertigungsschritt verlangt jeden in jeder Sprache. */
+const TEXT_KENNUNGEN = Object.freeze(['titel-anfrage', 'titel-vorlage', 'titel-antrag', 'titel-modul', 'kennung-text', 'fassung', 'pflicht', 'ohne-name',
+  'fehler-kein-entpacken', 'fehler-inhalt', 'fehler-anfrage', 'pruefung-nummer-antrag', 'pruefung-nummer-modul',
+  'pruefung-passt', 'pruefung-passt-nicht', 'pruefung-nicht-lesbar']);
+const TEXTE = SEITEN_MODULE.texte;
+const ANFRAGE_ZIELE = SEITEN_MODULE.anwendung;
 const MAX_FRAGMENT = 200000;      // Zeichen des Inhalts im Link
 const MAX_ENTPACKT = 1000000;     // Bytes nach dem Entpacken
 const MAX_FELDER_ANZEIGE = 200;
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 
-const TEXTE = Object.freeze({
-  de: Object.freeze({
-    'titel-leer': 'Anfrage oder Vorlage öffnen',
-    'titel-anfrage': 'Anfrage öffnen',
-    'titel-vorlage': 'Vorlage öffnen',
-    'leer-1': 'Diese Seite öffnet, was eine Stelle Ihnen über einen Code oder Link schickt: eine Anfrage nach Ihren Angaben oder eine Vorlage für ein Formular.',
-    'anfrage-1': 'Sie haben eine Anfrage bekommen.',
-    'anfrage-2': 'Der Inhalt der Anfrage bleibt im Link und wird nicht an einen Server geschickt.',
-    'anfrage-weiter': 'Weiter zu Vivodepot',
-    'anfrage-3': 'Geht es nicht von selbst weiter, öffnen Sie diesen Link.',
-    'vorlage-felder': 'Diese Angaben fragt die Vorlage ab:',
-    'vorlage-speichern': 'Als Datei speichern',
-    'vorlage-hinweis': 'Die Datei öffnen Sie danach im Vivodepot Studio.',
-    'kennung-hinweis': 'Die Datei dieser Vorlage bekommen Sie bei der Stelle, die Ihnen den Code geschickt hat.',
-    'kennung-text': 'Dieser Code verweist auf die Vorlage „{name}“{fassung}.',
-    'fassung': 'Fassung {n}',
-    'pflicht': 'Pflichtangabe',
-    'ohne-name': 'Vorlage ohne Namen',
-    'fehler-kein-entpacken': 'Dieser Browser kann den Inhalt nicht entpacken. Öffnen Sie den Link in einem aktuellen Browser.',
-    'fehler-inhalt': 'Der Inhalt dieses Links ist nicht lesbar. Bitten Sie die Stelle, Ihnen den Code oder Link noch einmal zu schicken.',
-    'fehler-anfrage': 'Der Inhalt dieser Anfrage ist nicht lesbar. Bitten Sie die Stelle, Ihnen den Code oder Link noch einmal zu schicken.',
-    'titel-antrag': 'Antrag prüfen',
-    'titel-modul': 'Modul prüfen',
-    'pruefung-nummer-antrag': 'Antragsnummer',
-    'pruefung-nummer-modul': 'Modul-ID',
-    'pruefung-art-titel': 'Art',
-    'pruefung-abdruck-titel': 'Prüfsumme (SHA-256)',
-    'pruefung-datei-titel': 'Datei wählen',
-    'pruefung-passt': 'Prüfsumme stimmt überein.',
-    'pruefung-passt-nicht': 'Prüfsumme stimmt nicht überein.',
-    'pruefung-nicht-lesbar': 'Datei nicht lesbar.',
-  }),
-  en: Object.freeze({
-    'titel-leer': 'Open a request or template',
-    'titel-anfrage': 'Open a request',
-    'titel-vorlage': 'Open a template',
-    'leer-1': 'This page opens what an organisation sends you as a code or link: a request for your details, or a template for a form.',
-    'anfrage-1': 'You have received a request.',
-    'anfrage-2': 'The content of the request stays in the link and is not sent to a server.',
-    'anfrage-weiter': 'Continue to Vivodepot',
-    'anfrage-3': 'If it does not continue by itself, open this link.',
-    'vorlage-felder': 'This template asks for:',
-    'vorlage-speichern': 'Save as file',
-    'vorlage-hinweis': 'You then open the file in Vivodepot Studio.',
-    'kennung-hinweis': 'You get the file of this template from the organisation that sent you the code.',
-    'kennung-text': 'This code points to the template “{name}”{fassung}.',
-    'fassung': 'version {n}',
-    'pflicht': 'required',
-    'ohne-name': 'Template without a name',
-    'fehler-kein-entpacken': 'This browser cannot unpack the content. Open the link in a current browser.',
-    'fehler-inhalt': 'The content of this link cannot be read. Ask the organisation to send you the code or link again.',
-    'fehler-anfrage': 'The content of this request cannot be read. Ask the organisation to send you the code or link again.',
-    'titel-antrag': 'Check application',
-    'titel-modul': 'Check module',
-    'pruefung-nummer-antrag': 'Application number',
-    'pruefung-nummer-modul': 'Module ID',
-    'pruefung-art-titel': 'Type',
-    'pruefung-abdruck-titel': 'Checksum (SHA-256)',
-    'pruefung-datei-titel': 'Choose file',
-    'pruefung-passt': 'Checksum matches.',
-    'pruefung-passt-nicht': 'Checksum does not match.',
-    'pruefung-nicht-lesbar': 'File could not be read.',
-  }),
-});
-
 function sprache(suche, navigatorSprache) {
-  const m = /(?:^|[?&])lang=([a-z]{2})/i.exec(String(suche || ''));
-  const w = m ? m[1].toLowerCase() : String(navigatorSprache || '').slice(0, 2).toLowerCase();
-  return w === 'en' ? 'en' : 'de';
+  const m = /(?:^|[?&])lang=([a-z0-9-]+)/i.exec(String(suche || ''));
+  const w = (m ? m[1] : String(navigatorSprache || '')).toLowerCase();
+  // The whole code first (pt-BR as a language of its own), then the language itself, two or three letters, without a region.
+  const find = (code) => SEITEN_MODULE.sprachen.find((s) => s.toLowerCase() === code);
+  return find(w) || find(w.split('-')[0]) || SEITEN_MODULE.standard;
 }
 
 // Der Inhalt hinter dem Gatter: { art: 'anfrage'|'vorlage'|'antrag'|'modul'|null, wert }. Der Wert wird hier nur auf die Zeichen geprüft.
@@ -134,7 +80,7 @@ function anfrageWertGueltig(wert) {
 }
 
 function anfrageZiel(wert, spr) {
-  return ANFRAGE_ZIELE[spr === 'en' ? 'en' : 'de'] + '#anfrage=' + wert;
+  return (ANFRAGE_ZIELE[spr] || ANFRAGE_ZIELE[SEITEN_MODULE.standard]) + '#anfrage=' + wert;
 }
 
 function base64urlZuBytes(text) {
@@ -169,11 +115,12 @@ async function entpacken(bytes) {
 
 function istObjekt(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
 
-// Ein Text je Sprache: eine Zeichenkette oder ein Objekt { de, en, … }.
+// Ein Text je Sprache: eine Zeichenkette oder ein Objekt mit einem Text je Sprache; sonst die erste Sprache der Seite, die da ist.
 function sprachText(x, spr) {
   if (typeof x === 'string') return x.trim();
   if (istObjekt(x)) {
-    const w = x[spr] != null ? x[spr] : (x.de != null ? x.de : x.en);
+    const da = [spr, ...SEITEN_MODULE.sprachen].find((s) => x[s] != null);
+    const w = x[da];
     if (typeof w === 'string') return w.trim();
     const erster = Object.values(x).find((v) => typeof v === 'string');
     return typeof erster === 'string' ? erster.trim() : '';
@@ -220,11 +167,12 @@ async function vorlageLesen(wert, spr) {
   return { art: 'vorlage', name: vorlageName(v, spr), version, felder, text: JSON.stringify(v, null, 2) };
 }
 
-function dateiname(name) {
-  const slug = String(name || '').toLowerCase()
-    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+// Der Name der Datei folgt der Sprache der Seite; ohne Angabe gilt die Standardsprache.
+function dateiname(name, spr = SEITEN_MODULE.standard) {
+  const namen = SEITEN_MODULE.dateinamen[spr];
+  const slug = Array.from(String(name || '').toLowerCase(), (z) => (Object.prototype.hasOwnProperty.call(SEITEN_MODULE.umschrift, z) ? SEITEN_MODULE.umschrift[z] : z)).join('')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
-  return 'vivodepot-vorlage-' + (slug || 'vorlage') + '.json';
+  return namen.vorlage + '-' + (slug || namen.vorlageOhneNamen) + '.json';
 }
 
 /* ── die Seite ─────────────────────────────────────────────────────────── */
@@ -240,12 +188,13 @@ function seiteStarten(doc, ort, nav, urlApi) {
 
   function malen() {
     doc.documentElement.lang = spr;
+    doc.documentElement.dir = SEITEN_MODULE.schreibrichtung[spr];
     for (const el of doc.querySelectorAll('[data-t]')) { const k = el.getAttribute('data-t'); if (TEXTE[spr][k] != null) el.textContent = TEXTE[spr][k]; }
-    $('sprache-de').setAttribute('aria-pressed', String(spr === 'de'));
-    $('sprache-en').setAttribute('aria-pressed', String(spr === 'en'));
-    // Die gewählte Sprache trägt den Hauptknopf, die andere den Nebenknopf (Formatvorlagen, wie in der Lese-App).
-    $('sprache-de').className = spr === 'de' ? 'vd-knopf--haupt' : 'vd-knopf--neben';
-    $('sprache-en').className = spr === 'en' ? 'vd-knopf--haupt' : 'vd-knopf--neben';
+    // Die gewählte Sprache trägt den Hauptknopf, jede andere den Nebenknopf (Formatvorlagen, wie in der Lese-App).
+    for (const s of SEITEN_MODULE.sprachen) {
+      $('sprache-' + s).setAttribute('aria-pressed', String(s === spr));
+      $('sprache-' + s).className = s === spr ? 'vd-knopf--haupt' : 'vd-knopf--neben';
+    }
     const z = zustand;
     if (z.art === 'leer') { alleKaesten('leer'); $('titel').textContent = t('titel-leer'); }
     else if (z.art === 'anfrage') {
@@ -265,7 +214,7 @@ function seiteStarten(doc, ort, nav, urlApi) {
       zeigen('vorlage-felder-titel', z.felder.length > 0);
     } else if (z.art === 'kennung') {
       alleKaesten('vorlage-kennung'); $('titel').textContent = t('titel-vorlage');
-      $('kennung-text').textContent = t('kennung-text').replace('{name}', () => z.name).replace('{fassung}', () => fassung(z.version));
+      $('kennung-text').textContent = t('kennung-text').replace('{vorlage}', () => z.name).replace('{fassung}', () => fassung(z.version));
     } else if (z.art === 'pruefung') {
       alleKaesten('pruefung'); $('titel').textContent = t(z.quelle === 'modul' ? 'titel-modul' : 'titel-antrag');
       $('pruefung-nummer-titel').textContent = t(z.quelle === 'modul' ? 'pruefung-nummer-modul' : 'pruefung-nummer-antrag');
@@ -287,7 +236,7 @@ function seiteStarten(doc, ort, nav, urlApi) {
     const href = urlApi.createObjectURL(blob);
     const a = doc.createElement('a');
     a.setAttribute('href', href);
-    a.setAttribute('download', dateiname(zustand.name));
+    a.setAttribute('download', dateiname(zustand.name, spr));
     doc.body.appendChild(a);
     a.click();
     doc.body.removeChild(a);
@@ -327,8 +276,7 @@ function seiteStarten(doc, ort, nav, urlApi) {
     if (zustand.art === 'pruefung' && zustand.sha256 === erwartet) { zustand = Object.assign({}, zustand, { ergebnis }); malen(); }
   }
 
-  $('sprache-de').addEventListener('click', () => { spr = 'de'; malen(); });
-  $('sprache-en').addEventListener('click', () => { spr = 'en'; malen(); });
+  for (const s of SEITEN_MODULE.sprachen) $('sprache-' + s).addEventListener('click', () => { spr = s; malen(); });
   $('vorlage-speichern').addEventListener('click', speichern);
   $('pruefung-datei').addEventListener('change', dateiVergleichen);
   malen();

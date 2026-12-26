@@ -198,7 +198,7 @@ test('[Einmal-Dialoge·Klasse] im Kern plant niemand außerhalb der Reihe mit se
    Krypto-Strang): sieben warten jetzt in der Reihe, der WHC-Weg behält seine Frist und lässt beim Aufgeben los. */
 const ACHT = {
   neuereFassungHinweisZeigen: 'reihe', abWerkErsetztHinweisZeigen: 'reihe', erweiterungenWahlZeigen: 'reihe',
-  migrationsHinweisZeigen: 'reihe', akteurBootstrapFehlerHinweisZeigen: 'reihe', notfallblattAnbieten: 'reihe',
+  migrationsHinweisZeigen: 'reihe', akteurBootstrapFehlerHinweisZeigen: 'reihe', offerHandSheet: 'reihe',
   klartextBindungHinweisZeigen: 'reihe', _whcWennDialogFrei: 'frist',
 };
 test('[Einmal-Dialoge·acht Stellen] alle acht früheren Warteschleifen sind umgestellt: sieben in der Reihe, der WHC-Weg mit Frist', () => {

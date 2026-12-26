@@ -39,7 +39,7 @@ const crypto = require('node:crypto');
 const REPO = path.join(__dirname, '..', '..');
 
 // Erwarteter VdCrypto-Block-Hash (== vivodepot-krypto-kern-PORT-VERBATIM.js).
-const BLOCK_HASH_ERWARTET = '4cd539cd564738e3f7d165235708bde0ea1253328fd5317e144a80b9a1d4fd98';
+const BLOCK_HASH_ERWARTET = 'e0d980652592cb2347c4f2b2e94db05d1e1b9c475cec2dfab7fa35001becd835';
 
 // Die vier Komponenten der Architektur (ADR-098).
 const KOMPONENTEN = [
@@ -72,7 +72,7 @@ function ladeBlock(relPfad) {
   return ersterScriptBlock(html);
 }
 
-test('[Klasse-A] T-CROSS-07: VdCrypto-Block in allen vier HTMLs == erwarteter Hash (4cd539cd…)', () => {
+test('[Klasse-A] T-CROSS-07: VdCrypto-Block in allen vier HTMLs == erwarteter Hash (e0d98065…)', () => {
   for (const k of KOMPONENTEN) {
     const block = ladeBlock(k.datei);
     const ist = sha256(block);

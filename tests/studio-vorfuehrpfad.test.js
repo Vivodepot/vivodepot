@@ -42,8 +42,18 @@ test('[Vorführpfad · Zeichen] der Vorschlag ist Platzhalter: Getipptes ersetzt
   tippeZeichen(V, 'MA-117');
   assert.equal(V.anfrageAssistentState().anfrage.vorgang, 'MA-117');
 });
+test('[Vorführpfad · Zeichen] der Vorschlag kommt aus dem Sprachmodul; ein Vorgang, der schon steht, bleibt', () => {
+  const { V, sandbox } = ladeGenerator(FX);
+  const sprache = (s) => require('node:vm').runInContext('LANG = ' + JSON.stringify(s), sandbox);
+  sprache('en');
+  V.anfrageAssistentNeu();
+  assert.match(V.ANF_AS.vorgangVorschlag, /^Request-\d{4}-\d{2}-\d{2}$/);
+  V.ANF_AS.vorgang = 'Anfrage-2026-11-02';
+  sprache('de');
+  assert.equal(V.anfrageAssistentState().anfrage.vorgang, 'Anfrage-2026-11-02');
+});
 test('[Vorführpfad · Zeichen · Rot-Beweis] mit dem Vorschlag als Text hängt Getipptes an', () => {
-  const { V } = ladeGenerator({ ...FX, html: ersetztEcht("vorgang: '', vorgangVorschlag: 'Anfrage-' + _aaHeute(),", "vorgang: 'Anfrage-' + _aaHeute(), vorgangVorschlag: '',") });
+  const { V } = ladeGenerator({ ...FX, html: ersetztEcht("vorgang: '', vorgangVorschlag: T('studio:datei.vorgangVorschlag.text', { p1: _aaHeute() }),", "vorgang: T('studio:datei.vorgangVorschlag.text', { p1: _aaHeute() }), vorgangVorschlag: '',") });
   V.anfrageAssistentNeu();
   tippeZeichen(V, 'MA-117');
   assert.match(V.anfrageAssistentState().anfrage.vorgang, /^Anfrage-\d{4}-\d{2}-\d{2}MA-117$/);
@@ -215,7 +225,7 @@ test('[Vorführpfad · Editor · Rot-Beweis] ohne die Übernahme der Unterfelder
 });
 
 test('[Vorführpfad · Raumwechsel] ein neuer Raum beginnt oben, sofort und ohne Animation', () => {
-  const quelle = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+  const quelle = require('../tools/lib/studio-fertigen.js').mitStudioGrundstil(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
   const ab = quelle.indexOf('function raumZeigen(');
   const rumpf = quelle.slice(ab, quelle.indexOf('\n}\n', ab));
   assert.ok(/html \{ scroll-behavior: smooth; \}/.test(quelle), 'Vorbedingung: die Seite rollt sonst weich');
@@ -337,7 +347,7 @@ test('[Vorführpfad · Anfrage] das Ergebnis zeigt zuerst den Brief, dann das Pa
   const k = ergebnisKoerper(HTML);
   const i = ["ergebnisKarte({ id: 'brief'", "ergebnisKarte({ id: 'passwort'", "ergebnisKarte({ id: 'link'"].map((t) => HTML.indexOf(t));
   assert.ok(i.every((x) => x > 0) && i[0] < i[1] && i[1] < i[2], JSON.stringify(i));
-  for (const t of ["L('Speichern', 'Save') + ': ' + k.titel", "L('Brief für die Person', 'Letter for the person')", "L('Passwort', 'Password')", 'Anfrage als Datei (zum Anhängen)', 'Request as a file (to attach)']) assert.ok(HTML.includes(t), t);
+  for (const t of ["labelled(L('Speichern', 'Save'), k.titel)", "L('Brief für die Person', 'Letter for the person')", "L('Passwort', 'Password')", 'Anfrage als Datei (zum Anhängen)', 'Request as a file (to attach)']) assert.ok(HTML.includes(t), t);
   assert.ok(!/herunterladen'|'Download /.test(k), 'kein Knopf ohne Empfänger');
   assert.match(HTML, /Die Person sieht „Nicht geprüft“, weil Ihre Anfrage nicht signiert ist\. Fragen können Sie trotzdem\. .*den brauchen Sie jetzt nicht\./);
   assert.match(HTML, /data-en="The person sees “Not verified” because your request is not signed\. You can still ask\. .*you do not need one now\."/);

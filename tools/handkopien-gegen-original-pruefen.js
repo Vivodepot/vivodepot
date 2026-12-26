@@ -57,24 +57,32 @@ function trackierteDateien(repo) {
   return new Set(out.split('\n').filter(Boolean));
 }
 
-/* Dieselbe Form wie konstantenWert() in tools/krypto-block-propagation-pruefen.js —
-   bewusst dieselbe Regex, nicht neu erfunden: `[^;]+` greift, weil keiner der
-   hier geführten Werte ein literales Semikolon enthält (geprüft, nicht angenommen). */
+/* The value ends at the first semicolon where it can be read as an expression: a semicolon also stands in patterns and comments.
+   Without such a place the text goes up to the first semicolon, and the caller names it as unreadable. */
 function konstantenText(quelle, name) {
-  const m = new RegExp('const\\s+' + name + '\\s*=\\s*([^;]+);').exec(quelle);
-  return m ? m[1].trim() : null;
+  const m = new RegExp('const\\s+' + name + '\\s*=\\s*').exec(quelle);
+  if (!m) return null;
+  const von = m.index + m[0].length, erstes = quelle.indexOf(';', von);
+  if (erstes < 0) return null;
+  for (let bis = erstes, n = 0; bis >= 0 && n < 200; bis = quelle.indexOf(';', bis + 1), n += 1) {
+    const text = quelle.slice(von, bis).trim();
+    try { new Function('return (' + text + '\n)'); return text; } catch (_) { /* the semicolon belongs to the value */ } // eslint-disable-line no-new-func
+  }
+  return quelle.slice(von, erstes).trim();
 }
 
 function wertAusText(text) {
   return new Function('return (' + text + ')')(); // eslint-disable-line no-new-func
 }
 
-function liesKonstante(repo, tracked, datei, name) {
+/* `ausModul`: Schlüssel, deren Inhalt jede Datei aus ihrem eigenen Modul liest; verglichen wird der feste Rest. */
+function liesKonstante(repo, tracked, datei, name, ausModul) {
   if (!tracked.has(datei)) return { fehlt: true, grund: 'Datei nicht von git verfolgt — übersprungen' };
   let quelle;
   try { quelle = fs.readFileSync(path.join(repo, datei), 'utf8'); }
   catch { return { fehlt: true, grund: 'Datei nicht lesbar' }; }
-  const text = konstantenText(quelle, name);
+  let text = konstantenText(quelle, name);
+  for (const k of ausModul || []) if (text !== null) text = text.replace(new RegExp('^\\s*' + k + ':\\s*[A-Za-z_][A-Za-z0-9_]*(?:\\(\\))?,.*$', 'm'), '');
   if (text === null) return { fehlt: true, grund: 'Konstante `' + name + '` in dieser Datei nicht gefunden' };
   try { return { wert: wertAusText(text) }; }
   catch (e) { return { fehlt: true, grund: 'Ausdruck nicht auswertbar: ' + e.message }; }
@@ -111,14 +119,9 @@ function objektDiff(original, kopie) {
 /* art: 'wert' (primitiver Literal, strikte Gleichheit) | 'liste' (Array,
    Mengenvergleich) | 'objekt' (Objekt aus Primitiven/Arrays/RegExp,
    schlüsselweiser Vergleich) | 'werte-aus-objekt' (Original ist ein Objekt,
-   die Kopie führt dessen Object.values() als flaches Array — INSTITUTION_ART
-   vs. INSTITUTION_ART_EINGEBAUT). */
+   die Kopie führt dessen Object.values() als flaches Array; bis 23.12.2026
+   die Institutions-Arten, seither liest das Studio dieselbe Moduldatei). */
 const REGISTRY = [
-  // Befund ANBIETERPRUEFUNG-STILL-UMGANGEN (06.11.2026): der Aussteller im Browser prüft die Anbieterprüfung vor jeder Signatur
-  // mit denselben Methoden wie die Ausstellungswerkzeuge; er kann die Bibliothek nicht requiren.
-  { label: 'ANBIETERPRUEFUNG_METHODEN', art: 'liste',
-    original: { datei: 'tools/lib/anbieterpruefung.js', name: 'METHODEN' },
-    kopien: [{ datei: 'vivodepot-vc-issuer.html', name: 'ANBIETERPRUEFUNG_METHODEN' }] },
   /* Seit 11.12.2026 trägt das Studio die Format-Modul-Prüfung des Kerns wörtlich als erzeugte Region
      (FORMAT-MODUL-PRUEFER, tools/build-format-modul-pruefer.js). Die drei Listen stehen dort als derselbe Quelltext;
      die benannten Ausnahmen der früheren Handkopie (Schreiber, XML-Namensräume, Vorprüfung, Standard, Teile, Antrag, …)
@@ -154,9 +157,6 @@ const REGISTRY = [
   { label: '_TEMPLATE_FELDID_PRAEFIX', art: 'wert',
     original: { datei: 'vivodepot.html', name: '_TEMPLATE_FELDID_PRAEFIX' },
     kopien: [{ datei: 'vivodepot-studio.html', name: '_TEMPLATE_FELDID_PRAEFIX' }] },
-  { label: 'INSTITUTION_ART → INSTITUTION_ART_EINGEBAUT', art: 'werte-aus-objekt',
-    original: { datei: 'vivodepot.html', name: 'INSTITUTION_ART' },
-    kopien: [{ datei: 'vivodepot-studio.html', name: 'INSTITUTION_ART_EINGEBAUT' }] },
   { label: 'JWS_ALG_FALLBACK', art: 'wert',
     original: { datei: 'vivodepot.html', name: 'JWS_ALG_FALLBACK' },
     kopien: [
@@ -188,14 +188,10 @@ const REGISTRY = [
   { label: 'MODUL_HERKUNFT_FORMAT', art: 'wert',
     original: { datei: 'vivodepot.html', name: 'MODUL_HERKUNFT_FORMAT' },
     kopien: [{ datei: 'vivodepot-lesen.html', name: 'MODUL_HERKUNFT_FORMAT' }] },
-  // NOTFALLKARTE-VOLLMACHTART (18.10.2026): die Lese-App wählt die Bevollmächtigte nach derselben Regel wie der Kern.
-  { label: 'IPS_VORSORGE_ARTEN_AUSGENOMMEN', art: 'liste',
-    original: { datei: 'vivodepot.html', name: 'IPS_VORSORGE_ARTEN_AUSGENOMMEN' },
-    kopien: [{ datei: 'vivodepot-lesen.html', name: 'IPS_VORSORGE_ARTEN_AUSGENOMMEN' }] },
-  { label: 'NOTFALL_KERN_FELDER', art: 'liste-von-objekten',
-    original: { datei: 'vivodepot.html', name: 'NOTFALL_KERN_FELDER' },
-    kopien: [{ datei: 'vivodepot-lesen.html', name: 'NOTFALL_KERN_FELDER' }] },
-  { label: 'TEXTSATZ_REGELN_EINGEBAUT', art: 'objekt',
+  // Die Ausnahme der Bankvollmacht ist seit 23.12.2026 keine Handkopie mehr: Kern und Lese-App lesen sie aus dem Modul vorsorge-ablauf.
+  // CARD_FIELDS ist seit 23.12.2026 keine Handkopie mehr: Kern und Lese-App lesen dieselben Module (tests/notfall-karte-module.test.js).
+  // Die Sprachkennung steht in keiner der beiden Dateien: Kern aus dem Sprachrahmen, Lese-App aus ihrem Ab-Werk-Textsatz. Ein festes Wort dort wäre wieder rot.
+  { label: 'TEXTSATZ_REGELN_EINGEBAUT', art: 'objekt', ausModul: ['sprachkennung'],
     original: { datei: 'vivodepot.html', name: 'TEXTSATZ_REGELN_EINGEBAUT' },
     kopien: [{ datei: 'vivodepot-lesen.html', name: 'TEXTSATZ_REGELN_EINGEBAUT' }] },
   { label: 'TEXTSATZ_REGELN_ERLAUBT', art: 'objekt',
@@ -205,14 +201,13 @@ const REGISTRY = [
     original: { datei: 'vivodepot.html', name: 'TEXTSATZ_REGEL_FORM' },
     kopien: [{ datei: 'vivodepot-lesen.html', name: 'TEXTSATZ_REGEL_FORM' }] },
   // Nachtrag (04.09.2026, Anlass: Frage nach der Vollständigkeit der Registry
-  // während einer Warte-Etappe): beide unten stehenden Funde tragen JEWEILS eine `tools/`-Kopie,
+  // während einer Warte-Etappe): der untere Fund trägt eine `tools/`-Kopie,
   // damit außerhalb des Vierer-Fokus (Generator/Lesen/vc-issuer), auf den die ursprüngliche Suche
   // begrenzt war.
   { label: 'AUSGABESTELLE_ANBIETERTYP', art: 'wert',
     original: { datei: 'vivodepot.html', name: 'AUSGABESTELLE_ANBIETERTYP' },
     kopien: [
       { datei: 'vivodepot-vc-issuer.html', name: 'AUSGABESTELLE_ANBIETERTYP' },
-      { datei: 'tools/herausgeber-onboarding-dienst.js', name: 'AUSGABESTELLE_ANBIETERTYP' },
     ] },
   { label: 'KRYPTO_VERSION_ALLOWLIST (Node-Werkzeug-Kopie)', art: 'liste',
     original: { datei: 'vivodepot.html', name: 'KRYPTO_VERSION_ALLOWLIST' },
@@ -230,7 +225,7 @@ function schluesselFuerListeVonObjekten(objekt) {
 }
 
 function pruefeEintrag(repo, tracked, eintrag) {
-  const original = liesKonstante(repo, tracked, eintrag.original.datei, eintrag.original.name);
+  const original = liesKonstante(repo, tracked, eintrag.original.datei, eintrag.original.name, eintrag.ausModul);
   if (original.fehlt) {
     return [{ ...eintrag, kopie: null, ok: false,
       meldung: 'Original `' + eintrag.original.name + '` in ' + eintrag.original.datei + ': ' + original.grund }];
@@ -238,7 +233,7 @@ function pruefeEintrag(repo, tracked, eintrag) {
   const originalWert = eintrag.art === 'werte-aus-objekt' ? Object.values(original.wert) : original.wert;
 
   return eintrag.kopien.map((kopieRef) => {
-    const kopie = liesKonstante(repo, tracked, kopieRef.datei, kopieRef.name);
+    const kopie = liesKonstante(repo, tracked, kopieRef.datei, kopieRef.name, eintrag.ausModul);
     if (kopie.fehlt) {
       return { ...eintrag, kopie: kopieRef, ok: false,
         meldung: '`' + kopieRef.name + '` in ' + kopieRef.datei + ': ' + kopie.grund };

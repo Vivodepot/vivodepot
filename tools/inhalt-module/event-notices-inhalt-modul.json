@@ -1,0 +1,24 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "event-notices",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "EVENT_NOTICES",
+  "eintraege": {
+    "familienstand": {
+      "satz": "ereignisAnlassFamilienstand",
+      "addition": {
+        "documentTypes": [
+          "enduring-power-of-attorney"
+        ],
+        "satz": "ereignisAnlassFamilienstandVollmacht"
+      }
+    },
+    "tod": {
+      "satz": "ereignisAnlassTod"
+    },
+    "betreuung": {
+      "satz": "ereignisAnlassBetreuung"
+    }
+  }
+}

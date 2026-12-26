@@ -72,7 +72,7 @@ test('Basis: templateJws von einem FREMDEN Key → Kette ungültig (Stufe 2 schl
   const templateJws = await V._signJWS(TPL, fremdSign, {});
   const r = await V.verifiziereTemplateKette(certJws, templateJws, OPTS);
   assert.equal(r.gueltig, false);
-  assert.match(r.grund, /Template-Signatur ungültig/);
+  assert.match(r.grund, /template-signatur-ungueltig/);
 });
 
 // ── basisVorlagenVerifizieren füllt den Cache ────────────────────────────────

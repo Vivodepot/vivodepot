@@ -132,7 +132,7 @@
    Der Sollwert misst Zeichenketten-Inhalt, nicht die Länge der Region: eine geleerte Region
    (`const X = Object.freeze([]);`, ihre eigene Deklaration) trägt 0 Byte Satz, der Sollwert ist also
    erreichbar. Nach S4, S7 und dem S5-Rest blieben im ganzen Gerüst 1 945 Byte satzförmig, und das war
-   Lizenztext (Stand 20.09.2026; heute: regionen.dauerhaft in der Grundlinie). Grenze: auch das ist ein Zeichenketten-Maß; ob eine Nutzlast-Konstante geparst leer ist
+   Lizenztext (Stand 20.09.2026; seit 23.12.2026 keine Region mehr: Lizenztexte und die Urheberangabe setzt der Bau ein). Grenze: auch das ist ein Zeichenketten-Maß; ob eine Nutzlast-Konstante geparst leer ist
    (`[]`, `{}`, `null`), prüft es nicht.
 
    AUFLAGE BEIM LANDEN IM KANON. Die Deckel sind gegen den Stand gemessen, auf dem dieser Zweig gebaut

@@ -51,7 +51,7 @@ test('[Dateinamen-Reichweite] depotDateiname() trägt die angedockte Marke, NICH
 
 test('[Dateinamen-Reichweite] exportDateiname() trägt dieselbe Marke im Registry-Präfix', async () => {
   const V = await frischMitBranding();
-  const def = V.EXPORT_FORMATE.find((f) => f.id === 'fhir-ips');
+  const def = V.formatListe('export').find((f) => f.id === 'fhir-ips');
   assert.ok(def, 'Voraussetzung: die fhir-ips-Registry-Zeile existiert');
   const name = V.exportDateiname(def);
   assert.equal(name, 'Berliner-Sparkasse_Gesundheit_IPS.json');

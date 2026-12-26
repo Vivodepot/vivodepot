@@ -41,8 +41,7 @@ function dseDatei(inhalt) { const d = path.join(wegwerfOrdner(), 'datenschutz.ht
 function podKopie(aendern) {
   const ziel = wegwerfOrdner();
   const pod = path.join(ziel, 'pod');
-  fs.mkdirSync(pod);
-  for (const d of fs.readdirSync(path.join(WURZEL, 'pod'))) fs.copyFileSync(path.join(WURZEL, 'pod', d), path.join(pod, d));
+  fs.cpSync(path.join(WURZEL, 'pod'), pod, { recursive: true });
   fs.copyFileSync(path.join(WURZEL, 'vivodepot.html'), path.join(ziel, 'vivodepot.html'));
   aendern(pod, ziel);
   return { pod, kern: path.join(ziel, 'vivodepot.html') };

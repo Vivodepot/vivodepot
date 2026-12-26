@@ -20,7 +20,8 @@ const path = require('node:path');
 const W = require('../tools/ig-regelauszug-bauen.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+// Der Kern samt der Prüfung, die der Bau aus checks/fhir-structure-check.js einsetzt.
+const KERN = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
 
 function kern(t, text) {
   if (!text) { delete require.cache[require.resolve('./load-kern.js')]; return require('./load-kern.js').ladeKern().V; }
@@ -109,7 +110,7 @@ test('[Bindung·ohne Code] ein Element nur mit Text oder data-absent-reason wird
 });
 
 test('[Bindung·Rot-Beweis] ein Kern ohne den Aufruf der Bindungsprüfung übersieht den required-Verstoß', (t) => {
-  const AUFRUF = "      if (r.b && typeof r.b.vs === 'string') bindungPruefen(w, r, pfad, weich);\n";
+  const AUFRUF = "        if (r.b && typeof r.b.vs === 'string') examineBinding(w, r, path, soft);\n";
   assert.equal(KERN.split(AUFRUF).length, 2, 'Vorbedingung: der Aufruf steht genau einmal im Kern');
   const V = kern(t, KERN.replace(AUFRUF, ''));
   const b = V._igStrukturPruefen(sammlung((s) => { s.zustand = 'kaputt'; }), MODUL, [MODUL, TERMINOLOGIE]);

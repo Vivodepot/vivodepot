@@ -19,13 +19,13 @@ const { ladeKern } = require('./load-kern.js');
 test('[Frühere Namen·Zug2] W-10: keine der sieben EXPORT_FORMATE-Mapping-Tabellen erwähnt fruehere_namen', () => {
   const { V } = ladeKern();
   const tabellen = {
-    VC_IDENTITAET_MAPPING: V.VC_IDENTITAET_MAPPING,
-    XOEV_VERWALTUNG_MAPPING: V.XOEV_VERWALTUNG_MAPPING,
-    EDCI_BILDUNG_MAPPING: V.EDCI_BILDUNG_MAPPING,
-    VC_FINANZEN_MAPPING: V.VC_FINANZEN_MAPPING,
-    VC_SOZIALVERSICHERUNG_MAPPING: V.VC_SOZIALVERSICHERUNG_MAPPING,
-    XMELD_IDENTITAET_MAPPING: V.XMELD_IDENTITAET_MAPPING,
-    B16_FELD_MAPPING: V.B16_FELD_MAPPING,
+    VC_IDENTITAET_MAPPING: V.formatZuordnung('vc-identitaet'),
+    XOEV_VERWALTUNG_MAPPING: V.formatZuordnung('xoev-verwaltung'),
+    EDCI_BILDUNG_MAPPING: V.formatZuordnung('edci-bildung'),
+    VC_FINANZEN_MAPPING: V.formatZuordnung('vc-finanzen'),
+    VC_SOZIALVERSICHERUNG_MAPPING: V.formatZuordnung('vc-sozialversicherung'),
+    XMELD_IDENTITAET_MAPPING: V.formatZuordnung('xmeld-identitaet'),
+    B16_FELDER: V.B16_FELDER,
   };
   const treffer = [];
   for (const [name, arr] of Object.entries(tabellen)) {

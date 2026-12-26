@@ -96,3 +96,36 @@ test('[RecOnly] die Lese-App antwortet gleich (Paritaet)', () => {
     'Kern und Lese-App muessen dieselbe Aussage treffen — sonst sagt die Institution etwas '
     + 'anderes als die Buergerin sieht');
 });
+
+/* The word comes from the language module in both files (24.12.2026): in the reading file it stood fixed in German, also on an English sheet for relatives. */
+const REPO = require('node:path').join(__dirname, '..');
+const template = (...way) => JSON.parse(require('node:fs').readFileSync(require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(REPO, require('node:path').join(REPO, 'tools', ...way)), 'utf8'));
+// Invented modules, the same in every edition of the repository: the module of the reading file with a word of its own per language, a sheet of one row.
+const WORDS = { de: 'vorhanden', en: 'in place', fr: 'pr\u00e9sent' };
+const TEXT_SETS = Object.keys(WORDS).map((sprache) => {
+  const module = template('lese-textsatz-de-modul.json');
+  return Object.assign(module, { sprache, texte: Object.assign({}, module.texte, { instrumentVorhanden: WORDS[sprache] }) });
+});
+const SHEET = (sprache) => ({ modulTyp: 'angehoerigenVorlage', moduleVersion: 1, herkunft: 'ab-werk-' + sprache, sprache, rechtsraum: 'DE', rechtsraumName: 'Deutschland',
+  situationen: { behoerden_nachlass: { titel: 'Probe', icon: 'scale', einfuehrung: 'Probe.', bloecke: [{ id: 'aus-vorsorge', titel: 'Probe', eintraege: [{ quelle: 'advanceCare', feld: 'instrument:will' }] }] } } });
+const OF_FILE = (sprache) => { const m = require('./helfer/deutsche-mitschrift.js').deutschesModul(); return Object.assign({}, m, { sprache, texte: Object.assign({}, m.texte, { 'strings:instrumentVorhanden.text': WORDS[sprache] }) }); };
+const wordOnSheet = (language, html) => {
+  const { V } = ladeLesen(Object.assign({ abWerkTextsatz: TEXT_SETS }, html ? { html } : {}));
+  V.setData(V._foldVollmachtenLesen(Object.assign(MIT_TESTAMENT(), { textsprache: language,
+    abWerkMitschrift: { angehoerigen: [SHEET('de')], sprache: require('./helfer/deutsche-mitschrift.js').deutschesModul() },
+    textsatzModule: language === 'de' ? [] : [OF_FILE(language)] })));
+  V._textsatzModuleAusDepotAnmelden(V.getData());
+  const m = V.instrumentZeileModellLesen('will');
+  const sheet = V.angehoerigenBlattHTML('behoerden_nachlass');
+  return { text: V.feldWertText(m.feld, m.roh), onSheet: sheet.includes('>' + V.feldWertText(m.feld, m.roh) + '<') };
+};
+test('[RecOnly·Sprache] die Lese-App sagt „vorhanden“ in der Sprache der Datei, auch auf dem Blatt für Angehörige', () => {
+  for (const s of TEXT_SETS) assert.deepEqual(wordOnSheet(s.sprache), { text: s.texte.instrumentVorhanden, onSheet: true }, s.sprache);
+  assert.equal(new Set(TEXT_SETS.map((s) => s.texte.instrumentVorhanden)).size, 3, 'Vorbedingung: drei verschiedene Wörter');
+});
+test('[RecOnly·Sprache·Rot-Beweis] mit festem Wort bleibt es in en und fr deutsch', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
+  const planted = html.replace("label: STRINGS.instrumentVorhanden", "label: 'vorhanden'");
+  assert.notEqual(planted, html, 'Vorbedingung: der Anker steht');
+  for (const g of ['en', 'fr']) assert.equal(wordOnSheet(g, planted).text, 'vorhanden', g);
+});

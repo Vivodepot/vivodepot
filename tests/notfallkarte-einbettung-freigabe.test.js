@@ -1,7 +1,7 @@
 'use strict';
 /* Die Notfallkarte bettet ihre Angaben ein (30.11.2026, Einbetten-Frage vor jeder PDF-Ausgabe). Bedingung: die eingebettete
    Datei folgt GENAU der Freigabe der Karte. Was die Person unter „Was auf der Karte steht“ abgeschaltet hat, steht nicht darin;
-   nur die Kartenzeilen (notfallKernModell). Gelesen wird die echte Ausgabe: jsPDF erzeugt die Karte, der Anhang-Leser
+   nur die Kartenzeilen (cardModel). Gelesen wird die echte Ausgabe: jsPDF erzeugt die Karte, der Anhang-Leser
    (tools/pdf-anhang-datenfassung-lesen.js) holt die eingebettete Datei heraus. Rot-Beweis: derselbe Wert erscheint, sobald der
    Schalter an ist — die Probe sieht ihn also, wenn er hineingeriete. */
 const { test } = require('node:test');
@@ -21,14 +21,14 @@ async function eingebettet(medikationAn) {
   V.sektorFeldSetzen('health', 'bloodType', 'A+');
   V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', [{ text: SICHTBAR }]);
   V.sektorFeldSetzen('health', 'medicationOngoing', [{ text: GEHEIM }]);
-  await V.notfallKarteSchalten('medication', medikationAn);
+  await V.switchCardField('medication', medikationAn);
   const vorher = k.gefangen.length;   // was das Anlegen schon ausgegeben hat, zählt nicht mit
-  V.flowNotfallkartePdf({ trotzdem: true, zweck: 'aufbewahren' });
+  V.flowCardPdf({ trotzdem: true, zweck: 'aufbewahren' });
   assert.equal(await warteAufDateien(k, vorher + 1, 8000), vorher + 1, 'die Karte wurde ausgegeben');
   assert.match(k.gefangen[vorher].name, /Notfallkarte\.pdf$/);
   const text = datenfassungAusPdfLesen(await k.bytes(vorher));
   assert.ok(text, 'die Karte trägt eine eingebettete Datei');
-  return { text, karte: JSON.stringify(V.notfallKernModell()) };
+  return { text, karte: JSON.stringify(V.cardModel()) };
 }
 
 test('[Notfallkarte·Einbettung] die eingebettete Datei trägt nur die Kartenzeilen; ein abgeschaltetes Feld fehlt', async () => {

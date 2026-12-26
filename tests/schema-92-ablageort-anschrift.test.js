@@ -22,20 +22,23 @@ const altDepot = (schemaVersion) => ({
   ] } },
 });
 
+// Die Anschriftteile, die die Ausgabe verlangt; sie stehen im Format-Modul, der leere Kern der Proben trägt keines.
+const ANSCHRIFTTEILE = [...ladeKern().V.formatAngaben('kbv-pka').documents.required.instrumentFields];
+
 // Die Prüfung: der Freitext steht unverändert, kein Anschriftteil ist entstanden.
 function nichtsGeraten(V, d, freitexte) {
   const zeilen = d.sektoren.advanceCare.provisionInstruments;
   const funde = [];
   zeilen.forEach((z, i) => {
     if (z.storageLocation !== freitexte[i]) funde.push('Zeile ' + i + ': Freitext verändert');
-    for (const k of V.KBV_PKA_ANSCHRIFT) if (k in z) funde.push('Zeile ' + i + ': ' + k + ' gesetzt');
+    for (const k of ANSCHRIFTTEILE) if (k in z) funde.push('Zeile ' + i + ': ' + k + ' gesetzt');
   });
   return funde;
 }
 
 test('[Stufe 92·a] die Stufe schreibt nichts: Freitext byte-gleich, keine Anschriftteile', () => {
-  const { V } = ladeKern({ blank: true });
-  assert.deepEqual([...V.KBV_PKA_ANSCHRIFT], ['storageStreet', 'storageHouseNumber', 'storagePostalCode', 'storageCity']);
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
+  assert.deepEqual(ANSCHRIFTTEILE, ['storageStreet', 'storageHouseNumber', 'storagePostalCode', 'storageCity']);
   const d = altDepot(91);
   V.depotNormalisieren(d);
   assert.ok(d.schemaVersion >= 92, 'Stufe 92 erreicht');
@@ -45,10 +48,10 @@ test('[Stufe 92·a] die Stufe schreibt nichts: Freitext byte-gleich, keine Ansch
 });
 
 test('[Stufe 92·b] ein Depot auf 92 mit eingetragener Anschrift bleibt unverändert', () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
   const d = altDepot(92);
   Object.assign(d.sektoren.advanceCare.provisionInstruments[0], { storageStreet: 'Rennweg', storageHouseNumber: '35', storagePostalCode: '56626', storageCity: 'Andernach' });
-  const teile = () => d.sektoren.advanceCare.provisionInstruments.map((z) => JSON.stringify([z.storageLocation, ...V.KBV_PKA_ANSCHRIFT.map((k) => z[k])]));
+  const teile = () => d.sektoren.advanceCare.provisionInstruments.map((z) => JSON.stringify([z.storageLocation, ...ANSCHRIFTTEILE.map((k) => z[k])]));
   const vorher = teile();
   V.depotNormalisieren(d);
   // Mindestens 92: spätere Stufen (93 ff., U2-ADR-482) heben weiter; was diese Probe hält, sind die 92-Felder darunter.
@@ -57,7 +60,7 @@ test('[Stufe 92·b] ein Depot auf 92 mit eingetragener Anschrift bleibt unverän
 });
 
 test('[Stufe 92·Rot] die Prüfung schlägt an, wenn eine Stufe die Anschrift aus dem Freitext rät', () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
   const d = altDepot(91);
   V.depotNormalisieren(d);
   Object.assign(d.sektoren.advanceCare.provisionInstruments[0], { storageStreet: 'Hauptstraße', storageHouseNumber: '5', storagePostalCode: '80331', storageCity: 'München' });

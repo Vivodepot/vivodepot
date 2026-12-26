@@ -1,19 +1,17 @@
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════
-   build-code-listen.js (Paket 3) — generiert die inline @vd-codeliste-Blöcke
+   build-code-listen.js (Paket 3) — generiert die Inhalts-Module der Code-Listen
    ────────────────────────────────────────────────────────────────────────
    Quelle der Wahrheit sind die JSON-Dateien unter code-listen/<systemId>.json.
-   Dieses Skript wandelt sie in Anmelde-Aufrufe zwischen den Markern
-   CODE-LISTEN:BEGIN … CODE-LISTEN:END (analog zum byte-identischen
-   Krypto-Block-Pattern: EINE generierte Region, deterministisch).
-   Seit U2-ADR-494 (09.10.2026) steht die Region INNERHALB des Kern-Verschlusses
-   (Script 2, direkt vor `@vd-kern-verschluss-ende`) und ruft codeListeAnmelden /
-   ipsBegriffeAnmelden bare. Vorher waren es eigene <script>-Blöcke am Dateiende, die
-   über window.__vdOeffentlich riefen — damit hing das ausgelieferte Produkt an der
-   Test-Fläche. Test- und Auslieferungsfassung tragen die Region jetzt gleich.
+   Seit 23.12.2026 schreibt dieses Skript daraus zwei Inhalts-Module (tools/inhalt-module/code-listen…, terminologie-begriffe…);
+   der Produktbau setzt sie in den Platz AB_WERK_INHALT_QUELLEN. Im Kern steht zwischen den Markern
+   CODE-LISTEN:BEGIN … CODE-LISTEN:END nichts mehr; der Leser dahinter meldet die Module an. Region und Leser stehen
+   INNERHALB des Kern-Verschlusses (Script 2, direkt vor `@vd-kern-verschluss-ende`, U2-ADR-494); der Leser ruft
+   codeListeAnmelden / registerTerminology bare. Der Pflicht-Wortlaut der Lizenzgeber steht in
+   tools/lizenz-wortlaut-modul.json; der Bau setzt ihn in die Region LIZENZ-WORTLAUT ein.
 
    Update einer Liste: code-listen/<systemId>.json bearbeiten (oder neue Datei
-   anlegen / alte löschen), dann `node tools/build-code-listen.js` — die HTML wird
+   anlegen / alte löschen), dann `node tools/build-code-listen.js` — Module und HTML werden
    neu geschrieben. `--check` schreibt nichts, sondern meldet Drift (Exit 1) — für CI.
 
    Der VdCrypto-Block und der App-Block werden NICHT berührt; nur die Region
@@ -21,6 +19,8 @@
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
+
+const { modulText, modulPfad, modulStand } = require('./lib/inhalt-modul-text.js');
 
 const REPO = path.join(__dirname, '..');
 /* Umlenkbar (`--html <pfad>`, A60/29.07.2026) — die stehende Schreibregel verlangt, dass ein
@@ -31,18 +31,22 @@ const _iH = process.argv.indexOf('--html');
 const HTML = _iH >= 0 && process.argv[_iH + 1]
   ? path.resolve(process.argv[_iH + 1]) : path.join(REPO, 'vivodepot.html');
 const QUELLEN = path.join(REPO, 'code-listen');
+const _iM = process.argv.indexOf('--module');
+const MODUL_ORDNER = _iM >= 0 && process.argv[_iM + 1] ? path.resolve(process.argv[_iM + 1]) : path.join(__dirname, 'inhalt-module');
 const BEGIN = '/* CODE-LISTEN:BEGIN — generierter Bereich (tools/build-code-listen.js); Quellen: code-listen/<systemId>.json */';
 const END = '/* CODE-LISTEN:END */';
 /* LIZENZ-WORTLAUT (27.09.2026): die Pflicht-Quellenangaben, die der Lizenzgeber IM weitergegebenen Exemplar
-   verlangt (LOINC § 10, BfArM-Downloadbedingungen ICD-10-GM § 1 und ATC-GM § 1), stehen als eigene Region im
-   Hauptskript, byte-gleich aus code-listen/wortlaut/<datei>. Eine Liste mit `lizenzWortlaut` bettet in CODE-LISTEN
+   verlangt (LOINC § 10, BfArM-Downloadbedingungen ICD-10-GM § 1 und ATC-GM § 1), stehen in einem eigenen Modul,
+   byte-gleich aus code-listen/wortlaut/<datei>. Der Bau setzt sie ein (tools/lib/bibliotheken-einsetzen.js); die Quelldatei ist leer. Eine Liste mit `lizenzWortlaut` bettet in CODE-LISTEN
    nur den Verweis ein; ihr `lizenz`-Feld muss mit der Datei übereinstimmen, sonst bricht der Bau ab. Eine Liste
    ohne Daten trägt keine Hinweispflicht und bettet ihre Lizenzzeile nicht ein. */
 const WORTLAUT = path.join(QUELLEN, 'wortlaut');
+const { WORTLAUT_DATEI, WORTLAUT_LEER } = require('./lib/bibliotheken-einsetzen.js');
+const WORTLAUT_MODUL = path.join(_iM >= 0 ? MODUL_ORDNER : __dirname, path.basename(WORTLAUT_DATEI));
 // Der BEGIN-Marker ist ein einzeiliger Kommentar (tools/herkunftsort-pruefen.js paart Regionen zeilenweise), die Erläuterung folgt getrennt.
-const W_BEGIN = '/* LIZENZ-WORTLAUT:BEGIN — DAUERHAFT, ERZEUGT aus code-listen/wortlaut/<datei> (node tools/build-code-listen.js), byte-gleich, nicht von Hand ändern. */\n'
-  + '/* Die Quellenangaben, die der Lizenzgeber im weitergegebenen Exemplar verlangt (tools/geruest-waechter-grundlinie.json, regionen.dauerhaft;\n'
-  + '   Probe tests/lizenz-wortlaut-im-kern.test.js). */';
+const W_BEGIN = '/* LIZENZ-WORTLAUT:BEGIN — DAUERHAFT; der Bau setzt den Wortlaut aus tools/lizenz-wortlaut-modul.json ein (tools/lib/bibliotheken-einsetzen.js); in der Quelldatei leer. */\n'
+  + '/* Die Quellenangaben, die der Lizenzgeber im weitergegebenen Exemplar verlangt, byte-gleich aus code-listen/wortlaut/; ohne sie bricht der Bau ab\n'
+  + '   (Probe tests/lizenz-wortlaut-im-kern.test.js). */';
 const W_END = '/* LIZENZ-WORTLAUT:END */';
 
 // Stabile Reihenfolge (sonst alphabetisch) — hält den Diff klein.
@@ -67,69 +71,75 @@ function ladeQuellen() {
   return listen;
 }
 
-function generiereWortlaut(listen) {
-  const eintraege = listen.filter((l) => l.lizenzWortlaut).map((l) => '  ' + (/^[A-Za-z_$][\w$]*$/.test(l.systemId) ? l.systemId : JSON.stringify(l.systemId)) + ': ' + JSON.stringify(l.lizenz));
-  return '\nconst LIZENZ_WORTLAUT = Object.freeze({\n' + eintraege.join(',\n') + '\n});\n';
+function wortlautModul(listen) {
+  const mit = listen.filter((l) => l.lizenzWortlaut);
+  return JSON.stringify({ modulTyp: 'lizenzWortlaut', moduleVersion: 1,
+    zweck: 'Die Quellenangaben, die Lizenzgeber im weitergegebenen Exemplar verlangen, byte-gleich aus code-listen/wortlaut/; erzeugt von tools/build-code-listen.js, nicht von Hand ändern.',
+    fuer: mit.map((l) => l.systemId), texte: Object.fromEntries(mit.map((l) => [l.systemId, l.lizenz])) }, null, 1) + '\n';
 }
 
-function blockFuer(liste) {
-  const j = (v) => JSON.stringify(v);
-  const eintraege = (liste.daten || []).map(e => '    ' + j(e)).join(',\n');
-  const datenJs = (liste.daten && liste.daten.length) ? '[\n' + eintraege + '\n  ]' : '[]';
-  return [
-    // Ohne `hinweis` (27.09.2026): codeListeAnmelden übernimmt das Feld nicht, es war im Kern nur Kommentartext, zweimal je
-    // Liste. Es bleibt in code-listen/<id>.json, der Quelle.
-    `/* @vd-codeliste ${liste.systemId} */`,
-    // U2-ADR-494: bare, innerhalb des Kern-Verschlusses — nicht über window.__vdOeffentlich (die Fläche fehlt im Produkt).
-    `codeListeAnmelden(${j(liste.systemId)}, {`,
-    `  uri: ${j(liste.uri || '')}, version: ${j(liste.version || '')}, kuerzel: ${j(liste.kuerzel || liste.systemId)},`,
+/* Ein Eintrag des Moduls je Liste: genau die Felder, die codeListeAnmelden liest. `hinweis` und die Belege unter `alphabet` bleiben in der Quelle. */
+function lizenzSprache(liste) {
+  if (typeof liste.lizenzSprache !== 'string' || !/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(liste.lizenzSprache)) throw new Error('code-listen: ' + liste.systemId + ' zeigt einen Lizenzhinweis, nennt aber dessen Sprache nicht (lizenzSprache)');
+  return liste.lizenzSprache;
+}
+function eintragFuer(liste) {
+  const mitDaten = !!(liste.daten && liste.daten.length);
+  return {
+    systemId: liste.systemId, uri: liste.uri || '', version: liste.version || '', kuerzel: liste.kuerzel || liste.systemId,
     // teilliste (C2): Ausschnitt eines größeren Systems — vom Oberbegriff-Matching ausgenommen.
-    ...(liste.teilliste ? ['  teilliste: true,'] : []),
+    ...(liste.teilliste ? { teilliste: true } : {}),
     // anzeigeNameEigen (26.09.2026, SNOMED GPS): die Anzeige ist eine eigene Bezeichnung, kein Begriff des Systems;
     // der unveränderte Begriff steht je Eintrag in quellBegriff und allein er geht als coding.display hinaus.
-    ...(liste.anzeigeNameEigen ? ['  anzeigeNameEigen: true,'] : []),
+    ...(liste.anzeigeNameEigen ? { anzeigeNameEigen: true } : {}),
     // herkunftPflicht (06.10.2026, ICD-Anzeige): jeder angezeigte Text ist amtlich oder gekennzeichnet; die Belege (Nummer im
-    // amtlichen Verzeichnis) bleiben in der JSON-Quelle unter `alphabet`, der Kern braucht nur die Texte.
-    ...(liste.herkunftPflicht ? ['  herkunftPflicht: true,'] : []),
+    // amtlichen Verzeichnis) bleiben in der JSON-Quelle unter `alphabet`, die App braucht nur die Texte.
+    ...(liste.herkunftPflicht ? { herkunftPflicht: true } : {}),
     // codingVersion (28.09.2026): die Fassung, die als Coding.version hinausgeht (Basisprofil DE: Pflicht für ICD-10-GM und
     // ATC, die Jahreszahl). aliasUris: frühere System-URIs derselben Liste; sie werden an jedem Einlass und im Export auf
-    // `uri` umgeschrieben (kanonischesCodeSystem im Kern) und dürfen im Produktcode nur hier stehen.
-    ...(liste.codingVersion ? [`  codingVersion: ${j(liste.codingVersion)},`] : []),
-    ...(Array.isArray(liste.aliasUris) && liste.aliasUris.length ? [`  aliasUris: ${j(liste.aliasUris)},`] : []),
+    // `uri` umgeschrieben (kanonischesCodeSystem im Kern).
+    ...(liste.codingVersion ? { codingVersion: liste.codingVersion } : {}),
+    ...(Array.isArray(liste.aliasUris) && liste.aliasUris.length ? { aliasUris: liste.aliasUris } : {}),
     // lizenzSichtbar (04.10.2026): der Lizenzgeber verlangt den Hinweis SICHTBAR dort, wo das Produkt geholt wird; die
     // Einstellungen zeigen ihn (Abschnitt Anbieter), ohne dass der Kern ein System beim Namen nennt.
-    ...(liste.lizenzWortlaut && liste.lizenzSichtbar ? ['  lizenzSichtbar: true,'] : []),
+    // lizenzSprache (23.12.2026): die Sprache dieses Wortlauts, für das lang-Attribut des sichtbaren Hinweises; ohne sie bricht der Bau ab.
+    ...(liste.lizenzWortlaut && liste.lizenzSichtbar ? { lizenzSichtbar: true, lizenzSprache: lizenzSprache(liste) } : {}),
     // hinweispflicht: false (U2-ADR-480, iso4217): der Lizenzgeber verlangt keinen Hinweis im weitergegebenen Exemplar; die
-    // Quellenangabe steht in NOTICE.md/THIRD_PARTY_LICENSES, die Region CODE-LISTEN trägt dann keinen Satztext dafür.
-    ...(liste.lizenzWortlaut ? [`  lizenzWortlaut: ${j(liste.systemId)},`]
-      : (liste.daten && liste.daten.length && liste.hinweispflicht !== false) ? [`  lizenz: ${j(liste.lizenz || '')},`] : []),
-    `  daten: ${datenJs}`,
-    '});',
-  ].join('\n');
+    // Quellenangabe steht in NOTICE.md/THIRD_PARTY_LICENSES, das Modul trägt dann keinen Satztext dafür.
+    ...(liste.lizenzWortlaut ? { lizenzWortlaut: liste.systemId }
+      : (mitDaten && liste.hinweispflicht !== false) ? { lizenz: liste.lizenz || '' } : {}),
+    // official (U2-ADR-480): the official file of the list that the person loads: the format that reads it, the pin (date, size, SHA-256) and the texts.
+    ...(liste.official ? { official: liste.official } : {}),
+    daten: liste.daten || [],
+  };
 }
 
+/* Die Region bleibt in der Quelle leer (nur dieser Hinweis). Der Leser steht hinter ihr, noch im Kern-Verschluss. */
 function generiereRegion() {
-  const listen = ladeQuellen();
-  const kopf = [
-    '/* ════════════════════════════════════════════════════════════════════════',
-    '   CODE-LISTEN (Paket 3) — öffentliche Daten, KEINE Krypto. Je ein Aufruf pro System,',
-    '   registriert über codeListeAnmelden() innerhalb des Kern-Verschlusses (U2-ADR-494).',
-    '   SEED/STUB-Stand — generiert aus code-listen/<systemId>.json. NICHT von Hand editieren;',
-    '   stattdessen die JSON-Quellen ändern und `node tools/build-code-listen.js` laufen lassen.',
-    '   SNOMED: zwei Konzepte aus dem Global Patient Set (CC BY-ND 4.0, siehe THIRD_PARTY_LICENSES). ════ */',
-  ].join('\n');
-  return '\n' + kopf + '\n\n' + listen.map(blockFuer).concat(terminologieBloecke()).join('\n\n') + '\n';
+  return '\n' + [
+    '/* CODE-LISTEN (Paket 3) — öffentliche Daten, KEINE Krypto. In der Quelle leer: die Listen und die Begriffe fremder Code-Systeme stehen',
+    '   in Inhalts-Modulen (tools/inhalt-module/), erzeugt aus code-listen/ (`node tools/build-code-listen.js`). */',
+  ].join('\n') + '\n';
+}
+const LESER = Object.freeze([
+  "for (const l of inhaltAusModul('code-listen', 'liste')) codeListeAnmelden(l.systemId, l);",
+  "for (const b of inhaltAusModul('terminologie-begriffe', 'liste')) registerTerminology(b);",
+]);
+/* Jede Leserzeile steht genau einmal, hinter der Region und vor dem Ende des Kern-Verschlusses. */
+function leserSteht(html) {
+  const e = html.indexOf(END), v = html.indexOf('// @vd-kern-verschluss-ende');
+  return LESER.every((z) => html.split(z).length === 2 && html.indexOf(z) > e && html.indexOf(z) < v);
 }
 
 /* TERMINOLOGIE-LITERALE (29.09.2026, v835): Begriffe fremder Code-Systeme und IPS-Sektionstitel, die der Export braucht,
    die aber weder Produkttext (Textsatz) noch eine Eingabeliste sind. Quelle code-listen/terminologie/<name>.json; je
-   Datei ein Aufruf, der sie über ipsBegriffeAnmelden in den Kern hebt (bare, innerhalb des Kern-Verschlusses, U2-ADR-494). Felder mit `_` (Zweck,
-   Herkunft) bleiben in der Quelle; die Herkunft steht als Kommentar im Block. */
-function terminologieBloecke() {
+   Datei ein Eintrag, den der Kern über registerTerminology aufnimmt. Felder mit `_` (Zweck, Herkunft) bleiben in der
+   Quelle; die Herkunft steht im Modul unter `quellen`. */
+function terminologie() {
   const dir = path.join(QUELLEN, 'terminologie');
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => {
-    const roh = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  const eintraege = [], quellen = [];
+  if (!fs.existsSync(dir)) return { eintraege, quellen };
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
     const herkunft = [];
     const ohne = (o) => {
       const r = {};
@@ -139,13 +149,19 @@ function terminologieBloecke() {
       }
       return r;
     };
-    const daten = ohne(roh);
-    const name = f.replace(/\.json$/, '');
-    return [
-      `/* @vd-terminologie ${name} — Herkunft: ${herkunft.join(' · ').replace(/\*\//g, '* /')} */`,
-      `ipsBegriffeAnmelden(${JSON.stringify(daten)});`,
-    ].join('\n');
-  });
+    eintraege.push(ohne(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))));
+    quellen.push({ name: f.replace(/\.json$/, ''), herkunft: herkunft.join(' · ') });
+  }
+  return { eintraege, quellen };
+}
+
+function modulDateien() {
+  const t = terminologie();
+  return [
+    [WORTLAUT_MODUL, wortlautModul(ladeQuellen())],
+    [modulPfad(MODUL_ORDNER, 'code-listen'), modulText({ inhalt: 'code-listen', name: 'CODE_LISTEN', eintraege: ladeQuellen().map(eintragFuer) })],
+    [modulPfad(MODUL_ORDNER, 'terminologie-begriffe'), modulText({ inhalt: 'terminologie-begriffe', name: 'TERMINOLOGY', eintraege: t.eintraege, quellen: t.quellen })],
+  ];
 }
 
 function aktuelleRegion(html) {
@@ -168,21 +184,27 @@ function main() {
   const w = wortlautRegion(html);
   // Fehlen die Marker, ist das Drift wie jede andere Abweichung (--check meldet sie, Exit 1); schreiben lässt sich ohne Marker nicht.
   if (!w && !check) throw new Error('LIZENZ-WORTLAUT:BEGIN/END-Marker nicht gefunden.');
-  const wNeu = generiereWortlaut(ladeQuellen());
+  const wNeu = '\n' + WORTLAUT_LEER + '\n';
   const wortlautDrift = !w || w.inhalt !== wNeu;
   if (wortlautDrift && !check) html = w.vor + wNeu + w.nach;
   const { vor, inhalt, nach } = aktuelleRegion(html);
   const neu = generiereRegion();
-  if (inhalt === neu && !wortlautDrift) {
-    console.log('Code-Listen inline aktuell (kein Drift). Systeme: ' + ladeQuellen().map(l => l.systemId).join(', '));
+  if (!leserSteht(html)) {
+    console.error('DRIFT: die Leserzeilen der Code-Listen stehen nicht genau einmal hinter der Region CODE-LISTEN im Kern-Verschluss.');
+    return 1;
+  }
+  const modulDrift = modulDateien().filter(([p, text]) => modulStand(p) !== text);
+  if (inhalt === neu && !wortlautDrift && !modulDrift.length) {
+    console.log('Code-Listen aktuell (kein Drift). Systeme: ' + ladeQuellen().map(l => l.systemId).join(', '));
     return 0;
   }
   if (check) {
-    console.error('DRIFT: die inline Code-Listen weichen von code-listen/*.json ab. `node tools/build-code-listen.js` ausführen.');
+    console.error('DRIFT: Module oder Kern-Region weichen von code-listen/ ab. `node tools/build-code-listen.js` ausführen.');
     return 1;
   }
+  for (const [p, text] of modulDrift) fs.writeFileSync(p, text);
   fs.writeFileSync(HTML, vor + (inhalt === neu ? inhalt : neu) + nach);
-  console.log('Code-Listen inline neu geschrieben. Systeme: ' + ladeQuellen().map(l => l.systemId).join(', '));
+  console.log('Code-Listen neu geschrieben. Systeme: ' + ladeQuellen().map(l => l.systemId).join(', '));
   return 0;
 }
 

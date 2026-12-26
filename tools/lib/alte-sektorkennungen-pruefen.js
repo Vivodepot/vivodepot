@@ -13,10 +13,8 @@
    docs/umbau-englisch-vor-v1/kennung-mapping.json ist ein verbotenes Muster (`sektoren.<alt>`,
    `sektoren['<alt>']`, `sektoren["<alt>"]`) — außer in einer NAMENTLICH GEFÜHRTEN,
    funktionsscharfen Ausnahme: Code, der ausdrücklich eine ROHE, VOR-UMBAU-Datei liest, um sie zu
-   migrieren oder zu falten (Kern: `depotNormalisieren`; Lese-App: die `_fold…Lesen`-Kette für
-   Vollmachten/KI-Ort, die die Lücke „keine eigene Migrationskette für rohe alte Dateien"
-   schließt). Diese Funktionen MÜSSEN die alten Schlüssel lesen können — sie sind der Grund, warum
-   das Muster nicht einfach verboten werden kann.
+   migrieren oder zu falten. Seit 24.12.2026 führt keine der beiden Apps mehr eine solche Ausnahme: die alten
+   Schlüssel der Umstellung stehen im Modul `altbestand-stufen` (U2-ADR-108), die der Lese-App in migrations/reader-legacy.js.
 
    Ein Treffer außerhalb der Allowlist ist ein Fund. Verschwindet eine gelistete Funktion aus der
    Datei (umbenannt/entfernt), bricht die Probe ebenfalls ab — die Allowlist referenziert echten

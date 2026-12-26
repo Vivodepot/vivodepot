@@ -87,7 +87,7 @@ konformitaet:
     herkunft: U2-ADR-337 (06.09.2026)
     pruefung:
       - tests/u2-adr-337-en-modul-regeln.test.js
-        "[U2-ADR-337] das Modul traegt genau vier Regeln — keine Waehrung, keinen Rechtsraum"
+        "[U2-ADR-337] das Modul traegt genau sechs Regeln — keine Waehrung, keinen Rechtsraum"
       - tests/u2-adr-337-en-modul-regeln.test.js
         "[U2-ADR-337] belegt, nicht erfunden: britisches statt US-amerikanisches Englisch im Wortschatz"
 

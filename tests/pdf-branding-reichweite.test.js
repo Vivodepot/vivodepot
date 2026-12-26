@@ -14,7 +14,7 @@
    Hier: EIN echtes Branding-Modul angedockt (`data.brandingModule`, derselbe
    Lesepfad wie `_markeName()`/`_markeFarbePrimaerHex()` ihn tatsächlich
    benutzen — nicht `_AB_WERK_BRANDING` direkt gesetzt, das wäre ein zweiter,
-   schwächerer Weg), dann `zeichneVollDepotPdf`/`zeichneSituationPdf` gegen
+   schwächerer Weg), dann `drawFlowSheet` gegen
    einen `fakeDoc`, der `setTextColor`/`setDrawColor`-Aufrufe MITSCHREIBT
    (der Stub in gesamt-pdf.test.js verwirft sie als No-Op — hier bewusst
    nachgerüstet, weil DAS die eigentliche Reichweite-Frage ist). */
@@ -29,8 +29,8 @@ const MUSTER_BRANDING = Object.freeze({
   farbePrimaer: '#112233', farbeSekundaer: '#445566', schriftart: 'Inter', logo: null,
 });
 
-async function frischMitBranding() {
-  const { V } = ladeKern();
+async function frischMitBranding(laden) {
+  const { V } = ladeKern(laden);
   await V.depotAnlegen(PW);
   V.akteurSelbstErklaeren('Tester');
   const d = V.getData();
@@ -80,7 +80,7 @@ function ohneHaftungshinweis(V, joined) {
 test('[PDF-Reichweite] zeichneVollDepotPdf zeigt den angedockten Markennamen, NICHT „VIVODEPOT"', async () => {
   const V = await frischMitBranding();
   const doc = fakeDocMitFarben();
-  V.zeichneVollDepotPdf(doc, V.vollDepotModell({}), V.vollDepotPdfMeta());
+  V.drawFlowSheet(doc, 'depot', V.vollDepotModell({}), V.vollDepotPdfMeta());
   assert.ok(doc._joined().includes('MUSTER AG'), 'der angedockte Markenname muss im Wortzug stehen');
   assert.ok(!ohneHaftungshinweis(V, doc._joined()).includes('VIVODEPOT'), 'das native Literal darf außerhalb des Haftungshinweis-Fußes nicht mehr auftauchen, sobald ein Branding-Modul andockt ist');
 });
@@ -88,7 +88,7 @@ test('[PDF-Reichweite] zeichneVollDepotPdf zeigt den angedockten Markennamen, NI
 test('[PDF-Reichweite] zeichneVollDepotPdf zeichnet mit den angedockten Marken-Farben, nicht den nativen GOLD/SALBEI-Konstanten', async () => {
   const V = await frischMitBranding();
   const doc = fakeDocMitFarben();
-  V.zeichneVollDepotPdf(doc, V.vollDepotModell({}), V.vollDepotPdfMeta());
+  V.drawFlowSheet(doc, 'depot', V.vollDepotModell({}), V.vollDepotPdfMeta());
   const primaerRgb = hexZuRgbTupel(MUSTER_BRANDING.farbePrimaer);
   const sekundaerRgb = hexZuRgbTupel(MUSTER_BRANDING.farbeSekundaer);
   assert.ok(doc._textFarben().some((f) => f.join(',') === sekundaerRgb.join(',')),
@@ -106,7 +106,7 @@ test('[PDF-Reichweite] zeichneSituationPdf zeigt denselben angedockten Markennam
   const sitId = situationen && situationen.length ? situationen[0].id : null;
   if (!sitId) return; // defensiv: falls sich die Situationsliste je ändert, blockt das diese Probe nicht sinnlos
   const doc = fakeDocMitFarben();
-  V.zeichneSituationPdf(doc, V.situationModell(sitId), V.situationPdfMeta(sitId));
+  V.drawFlowSheet(doc, 'situation', V.situationModell(sitId), V.situationPdfMeta(sitId));
   assert.ok(doc._joined().includes('MUSTER AG'), 'derselbe Wortzug-Lesepfad wie beim Gesamt-PDF');
   assert.ok(!ohneHaftungshinweis(V, doc._joined()).includes('VIVODEPOT'));
 });
@@ -116,7 +116,14 @@ test('[PDF-Reichweite·Rot-Beweis] OHNE angedocktes Branding zeichnet zeichneVol
   await V.depotAnlegen(PW);
   V.akteurSelbstErklaeren('Tester');
   const doc = fakeDocMitFarben();
-  V.zeichneVollDepotPdf(doc, V.vollDepotModell({}), V.vollDepotPdfMeta());
+  V.drawFlowSheet(doc, 'depot', V.vollDepotModell({}), V.vollDepotPdfMeta());
   assert.ok(doc._joined().includes('VIVODEPOT'), 'ohne Branding-Modul bleibt der native Wortzug — belegt, dass die obere Probe wirklich das Andocken misst, nicht zufällig grün ist');
   assert.ok(doc._textFarben().some((f) => f.join(',') === '138,109,58'), 'ohne Branding-Modul bleibt die native GOLD-Farbe');
+});
+
+test('[PDF-Reichweite] der Fuß tauscht die Marke am Satzanfang, gleich in welcher Schreibweise das Sprachmodul sie setzt', async () => {
+  const V = await frischMitBranding({ zusatzBindungen: ['_haftungMitMarke'] }), fuss = V.__zusatz._haftungMitMarke;
+  assert.ok(V._dokFussHaftungMitMarke().startsWith('Muster AG · '), 'unser Satz wie bisher');
+  assert.deepEqual(['VIVODEPOT · Satz', 'Vivodepot · Satz', 'Vivodepots · Satz', 'Satz · Vivodepot'].map((s) => fuss(s)),
+    ['Muster AG · Satz', 'Muster AG · Satz', 'Vivodepots · Satz', 'Satz · Vivodepot']);
 });

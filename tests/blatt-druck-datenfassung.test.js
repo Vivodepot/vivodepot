@@ -91,8 +91,8 @@ async function mitKernKopie(stelle, ersatz, opts, fn) {
 }
 
 test('[Datenfassung·Rot-Beweis] liest die Datenfassung die Regel des Blatts nicht, fehlt das Zweckfeld dort', async () => {
-  await mitKernKopie('anlassDatensatz(sitId, { sensibel: false, freigegeben: blattDruckFreiAdressen(sitId) })',
-    'anlassDatensatz(sitId, { sensibel: false, freigegeben: new Set() })',
+  await mitKernKopie('anlassDatensatz(sitId, { sensibel: false, freigegeben: blattDruckFreiAdressen(sitId), anker })',
+    'anlassDatensatz(sitId, { sensibel: false, freigegeben: new Set(), anker })',
     { zusatzBindungen: ['situationPdfDatensatz'] }, async (k) => {
       await k.V.depotAnlegen(PW);
       k.V.akteurSelbstErklaeren('B');

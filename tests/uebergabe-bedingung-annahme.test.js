@@ -95,7 +95,7 @@ test('[Vereinbarung] ein Übergabe-Eintrag trägt sie bereinigt; eine widersprü
   const ohne = V.uebergabeProtokollEintragen({ empfaenger: 'Praxis', zweck: 'Behandlung', umfang: 'Medikation' });
   assert.equal('vereinbarung' in ohne, false, 'ohne Vereinbarung kein leeres Feld');
   assert.throws(() => V.uebergabeProtokollEintragen({ empfaenger: 'Praxis', zweck: 'Behandlung', umfang: 'Medikation', vereinbarung: { angebot: a, status: 'angenommen', angenommen: 'bevorzugt', annahme: annahmeFuer(a.ausweich) } }),
-    /Vereinbarung ist unvollständig oder widersprüchlich/);
+    { code: 'vereinbarung-ungueltig' });
 });
 
 test('[Annahme] Form: Stelle, Zeitpunkt, Prüfsumme sind Pflicht; geprueft ist nur true, wenn ausdrücklich so gesetzt', () => {

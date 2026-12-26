@@ -5,7 +5,7 @@
    Gemessen gegen die ECHTEN Produkt-Resolver (`feldDefFuer`,
    `crossRefFeldUndRoh`), nicht gegen eine Nachbildung — s. Kopf von
    `tools/w9-feldverweise-pruefen.js`. Grundlinie ist LEER: alle heute
-   deklarierten Zeiger (10 NOTFALL_KERN_FELDER, 144 Cross-Sektor-Verweise in
+   deklarierten Zeiger (10 CARD_FIELDS, 144 Cross-Sektor-Verweise in
    SITUATIONEN/_ANG_SITUATIONEN) lösen real auf. Die drei im Auftrag
    genannten Gate-Felder existieren im heutigen Code nicht mehr (Regel 23,
    Abweichung von der SP-Lesung — s. Bericht).
@@ -24,7 +24,7 @@ test('[W-9] echter Kern: kein Verweis ins Leere gegen die Grundlinie', async () 
   assert.equal(rot, false);
 });
 
-test('[W-9] die Grundlinie ist heute leer — 10 NOTFALL_KERN_FELDER + 144 Cross-Sektor-Verweise lösen real auf', () => {
+test('[W-9] die Grundlinie ist heute leer — 10 CARD_FIELDS + 144 Cross-Sektor-Verweise lösen real auf', () => {
   assert.deepEqual(GRUNDLINIE, []);
 });
 
@@ -52,12 +52,12 @@ test('[W-9·Rotmachbarkeit] Negativkontrolle: derselbe Zeiger auf ein echtes Fel
   assert.deepEqual(funde, []);
 });
 
-test('[W-9] NOTFALL_KERN_FELDER: liste:-Selektor wird über feldDefFuer aufgelöst (Positiv- und Negativfall)', async () => {
+test('[W-9] CARD_FIELDS: liste:-Selektor wird über feldDefFuer aufgelöst (Positiv- und Negativfall)', async () => {
   const { V } = ladeKern();
   await V.depotAnlegen('w9-test-pw');
   const { pruefeNotfallKernFelder } = require('../tools/w9-feldverweise-pruefen.js');
   const gepflanztOhne = [{ sektor: 'vorsorge', feld: 'liste:vorsorge_instrumente:living-will:_test_kein_unterfeld' }];
-  assert.equal(pruefeNotfallKernFelder(Object.assign({}, V, { NOTFALL_KERN_FELDER: gepflanztOhne })).length, 1);
+  assert.equal(pruefeNotfallKernFelder(Object.assign({}, V, { CARD_FIELDS: gepflanztOhne })).length, 1);
   const echtes = [{ sektor: 'advanceCare', feld: 'liste:provisionInstruments:living-will:organDonation' }];
-  assert.equal(pruefeNotfallKernFelder(Object.assign({}, V, { NOTFALL_KERN_FELDER: echtes })).length, 0);
+  assert.equal(pruefeNotfallKernFelder(Object.assign({}, V, { CARD_FIELDS: echtes })).length, 0);
 });

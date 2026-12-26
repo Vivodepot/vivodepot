@@ -9,7 +9,7 @@ header.app { background: var(--vd-branding-topbar-primaer, var(--sg-weiss-66)); 
 /* karte = App #app .karte */
 .kachel, .palette, .eigenschaften, .karte-innen, .bsp-karte, .weg-liste li, .fs, .blatt-meta, .bk-blatt, .as-telefon { background: var(--white); border-radius: var(--radius-md); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* dialog = App #modal-rueck .modal */
-dialog.dlg { border-radius: var(--radius-fenster); background: var(--white); box-shadow: var(--schatten-dialog); -webkit-backdrop-filter: none; backdrop-filter: none; }
+dialog.dlg { border-radius: var(--radius-8); background: var(--white); box-shadow: var(--schatten-dialog); -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* vorschau = App .vorfuehrung-spalte */
 .vorschau.hat-felder, .as-rechts { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* deckender Rückfall: aus dem Modul für „Transparenz reduzieren“, im Studio auch im Hochkontrast (forced-colors) */

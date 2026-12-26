@@ -1,0 +1,107 @@
+{
+ "modulTyp": "studioRegisterGrund",
+ "moduleVersion": 1,
+ "hinweis": "Von Hand gepflegt. Was das Studio über Bereiche und Modularten wissen muss und sich nicht aus Kern oder Modulen erzeugen lässt.",
+ "standardBereich": "identity",
+ "requestValidDays": 30,
+ "officeKinds": [
+  { "id": "praxis", "text": "studio:praxis.text" },
+  { "id": "kanzlei", "text": "studio:kanzlei.text" },
+  { "id": "verein", "text": "studio:verein.text" },
+  { "id": "schule", "text": "studio:schule.text" },
+  { "id": "behoerde", "text": "studio:behoerde2.text" },
+  { "id": "unternehmen", "text": "studio:unternehmen.text" },
+  { "id": "andere", "text": "studio:andere.text" }
+ ],
+ "addressFields": [
+  { "id": "strasse", "text": "studio:strasseUndHausnummer.text", "required": true, "autocomplete": "street-address", "wide": true, "missing": "studio:pruef.bitteGebenSieDieStrasse", "named": "studio:dieStrasse.text" },
+  { "id": "plz", "text": "studio:plz.text", "required": true, "autocomplete": "postal-code", "missing": "studio:pruef.bitteGebenSieDiePostleitzahl", "named": "studio:diePostleitzahl.text" },
+  { "id": "ort", "text": "studio:ort.text", "required": true, "autocomplete": "address-level2", "missing": "studio:pruef.bitteGebenSieDenOrt", "named": "studio:derOrt.text" },
+  { "id": "land", "text": "studio:land.text", "required": true, "autocomplete": "country-name", "wide": true, "jurisdiction": true, "missing": "studio:pruef.bitteGebenSieDasLand", "named": "studio:dasLand.text" }
+ ],
+ "legalFields": [
+  { "id": "rechtsform", "key": "rechtsform", "detail": "rechtsform", "text": "studio:rechtsform.text", "required": true, "start": true, "forms": true, "maxLength": 120, "invalid": "studio:pruef.dieRechtsformIstZuLang", "shown": "studio:meldung.rechtsformUngueltig", "named": "studio:dieRechtsform.text" }
+ ],
+ "labelLanguages": [
+  { "language": "de", "text": "studio:beschriftungDeutsch.text", "sample": "studio:zBPflegegradZielwert.text", "missing": "studio:pruef.dieDeutscheBeschriftungFehlt" },
+  { "language": "en", "text": "studio:beschriftungEnglisch.text", "sample": "studio:zBTargetCareLevel2.text", "missing": "studio:pruef.dieEnglischeBeschriftungFehlt" }
+ ],
+ "moduleReaders": [
+  { "id": "json@1", "text": "studio:jsonDokument.text" },
+  { "id": "vcard-erste@1", "text": "studio:vcardErsteKarte.text" },
+  { "id": "xml@1", "text": "studio:xmlBaum.text" },
+  { "id": "csv@1", "text": "studio:csvTabelle.text" }
+ ],
+ "footerTexts": [
+  { "id": "nutzung", "text": "studio:nutzungsbedingungen.text" },
+  { "id": "einreichung", "text": "studio:einreichungsbedingungen.text" },
+  { "id": "datenschutz", "text": "studio:datenschutz.text" },
+  { "id": "lizenz", "text": "studio:lizenz.text" }
+ ],
+ "footerLinks": [
+  { "id": "register", "brand": "register", "text": "studio:register.text" },
+  { "id": "website", "brand": "website", "text": "studio:vivodepotDe.text" },
+  { "id": "impressum", "brand": "impressum", "text": "studio:impressum.text" },
+  { "id": "datenschutzerklaerung", "brand": "datenschutz", "text": "studio:datenschutzerklaerung.text" }
+ ],
+ "sourceModules": [
+  { "address": "https://github.com/vivodepot/vivodepot/blob/main/tools/textsatz-en-modul.json", "text": "studio:ausgangsmodulEnglisch.text" },
+  { "address": "https://github.com/vivodepot/vivodepot/blob/main/tools/textsatz-de-modul.json", "text": "studio:ausgangsmodulDeutsch.text" }
+ ],
+ "glossary": [
+  { "term": "studio:bereich.text", "text": "studio:einThemenfeldImDepotZum.text" },
+  { "term": "studio:codeSystem.text", "text": "studio:einStandardisierterKatalogVonCodes.text", "expertOnly": true },
+  { "term": "studio:trustAuthority.text", "text": "studio:dieStelleBeiVivodepotDie.text", "expertOnly": true },
+  { "term": "studio:zertifikat.text", "text": "studio:bestaetigtVonWemEineVorlage.text" },
+  { "term": "studio:fhir.text", "text": "studio:internationalerStandardFuerDenAustausch.text", "expertOnly": true }
+ ],
+ "csvColumns": { "name": "feldname", "type": "feldtyp", "required": "pflicht", "area": "bereich", "codeSystem": "code_system", "codeValues": "code_werte", "help": "hilfetext" },
+ "csvWords": {
+  "*": { "types": { "boolean": "jaNein", "bool": "jaNein" }, "required": ["true", "1", "x"] },
+  "de": { "types": { "text": "text", "freitext": "text", "zahl": "zahl", "numerisch": "zahl", "datum": "datum", "janein": "jaNein", "ja/nein": "jaNein", "ja-nein": "jaNein",
+   "auswahl": "auswahl", "auswahl-liste": "auswahl", "mehrfachauswahl": "mehrfachauswahl", "mehrfach-auswahl": "mehrfachauswahl",
+   "freitext-lang": "textarea", "mehrzeilig": "textarea", "langtext": "textarea", "liste": "liste", "tabelle": "liste", "wiederholung": "liste",
+   "referenz": "ref", "person": "ref", "refmehrfach": "refMehrfach", "verweis-mehrfach": "refMehrfach", "mehrere-verweise": "refMehrfach", "personen": "refMehrfach" },
+   "required": ["ja", "pflicht"] },
+  "en": { "types": { "number": "zahl", "date": "datum", "select": "auswahl", "single-select": "auswahl", "multi-select": "mehrfachauswahl", "multiselect": "mehrfachauswahl",
+   "textarea": "textarea", "memo": "textarea", "list": "liste", "table": "liste", "ref": "ref", "reference": "ref" }, "required": ["yes"] }
+ },
+ "checkedIds": {
+  "orcid": { "form": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$", "radix": 2, "modulus": 11, "digits": "0123456789X",
+   "length": 19, "sample": "0000-0000-0000-0000",
+   "label": "studio:beitragOrcid.text", "printed": "studio:beitragNennungOrcid.text", "wrongForm": "studio:beitragOrcidForm.text" }
+ },
+ "preCheckDetails": {
+  "institutionsArt": [
+   { "detail": "moduleVersion", "text": "studio:modulVersion.text" }, { "detail": "sprache", "text": "studio:sprache.text" },
+   { "detail": "herkunft", "text": "studio:preCheckDetail.origin.text" }, { "detail": "arten", "text": "studio:institutionsArten.text", "entries": true }
+  ],
+  "rechtsraum": [
+   { "detail": "moduleVersion", "text": "studio:modulVersion.text" }, { "detail": "rechtsraum", "text": "studio:rechtsraum2.text" }, { "detail": "sprache", "text": "studio:sprache.text" },
+   { "detail": "typen", "text": "studio:rechtsinstrumentTyp.text", "entries": true, "parts": [
+    { "detail": "katalogVersion", "text": "studio:katalogVersion.text" }, { "detail": "wortlaut", "text": "studio:wortlaut.text" },
+    { "detail": "formvorschriften", "text": "studio:preCheckDetail.formalRules.text" }, { "detail": "fristenVorrang", "text": "studio:preCheckDetail.deadlinePriority.text" },
+    { "detail": "zweck", "text": "studio:zweck.text" } ] }
+  ],
+  "branding": [
+   { "detail": "moduleVersion", "text": "studio:modulVersion.text" }, { "detail": "farbePrimaer", "text": "studio:preCheckDetail.primaryColour.text" },
+   { "detail": "farbeSekundaer", "text": "studio:preCheckDetail.secondaryColour.text" }, { "detail": "schriftart", "text": "studio:preCheckDetail.typeface.text" },
+   { "detail": "name", "text": "studio:preCheckDetail.name.text" }, { "detail": "herkunft", "text": "studio:preCheckDetail.origin.text" }, { "detail": "logo", "text": "studio:preCheckDetail.logo.text" }
+  ]
+ },
+ "outputCheck": {
+  "medium": "application/fhir+json",
+  "texts": { "checked": "studio:fhirStrukturGeprueft.text", "noModule": "studio:fhirNichtGeprueftKeinModul.text", "noRules": "studio:fhirNichtGeprueftKeinProfil.text" }
+ },
+ "blattZeiger": {
+  "register": { "quelle": "people", "feld": "menschen", "text": "studio:meineMenschenRegister.text" },
+  "eintrag": { "quelle": "advanceCare", "feld": "instrument:{typ}", "text": "studio:eintrag.text" },
+  "ablageort": { "quelle": "advanceCare", "feld": "liste:provisionInstruments:{typ}:storageLocation", "text": "studio:ablageort.text" }
+ },
+ "csvTextspalten": {
+  "gruppe": "gruppe", "situation": "situation", "entitaet": "entitaet", "rolle": "rolle", "verweis_zweck": "verweisZweck", "beispiel": "beispiel"
+ },
+ "modulKacheln": {
+  "institutionsArt": "ia", "bereich": "bm", "rechtsraum": "rr", "format": "fm", "branding": "bd", "wizard": "wm", "logikModul": "lm", "textsatz": "ts"
+ }
+}

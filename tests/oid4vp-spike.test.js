@@ -26,7 +26,7 @@ const REPO = path.join(__dirname, '..');
 const KERN_PFAD = path.join(REPO, 'vivodepot.html');
 const FIX = path.join(__dirname, 'fixtures', 'oid4vp');
 const JETZT = '2026-10-14T12:00:00Z';
-const NAMEN = ['_x509Lesen', '_x509StellePruefen', '_x509ClientIdBinden', '_oid4vpJwsPruefen'];
+const NAMEN = ['_x509Lesen', '_x509StellePruefen', 'PLACE_REQUEST_FUNCTIONS', '_oid4vpJwsPruefen'];
 // WebKit erkennt der Kern an einer Fähigkeit (_webkitEngine: CSS.supports('font', '-apple-system-body')), nicht am Namen.
 const CSS_WEBKIT = { supports: (p, v) => p === 'font' && v === '-apple-system-body' };
 
@@ -56,7 +56,7 @@ test('[OID4VP·JWS·Gegenprobe] die Anfrage ES256 trägt über den Eingang der S
     const r = await K()._oid4vpJwsPruefen(j, k.blatt.spki);
     assert.equal(r.gueltig, true, name + ': ' + r.grund);
     assert.equal(r.nutzlast.client_id, 'x509_san_dns:verifier.test.invalid');
-    assert.deepEqual({ ...(await K()._x509ClientIdBinden(r.nutzlast.client_id, k.blatt)) }, { gueltig: true, kennung: 'verifier.test.invalid' });
+    assert.deepEqual({ ...(await K().PLACE_REQUEST_FUNCTIONS['openid4vp.bind-client-id'](r.nutzlast.client_id, k.blatt)) }, { gueltig: true, kennung: 'verifier.test.invalid' });
   }
 });
 

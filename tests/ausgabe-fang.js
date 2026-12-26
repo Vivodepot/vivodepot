@@ -2,6 +2,7 @@
 /* Hilfe für tests/ausgabewege-*.test.js (AUS1): lädt den Kern mit dem ECHTEN jsPDF des Produkts (die
    eingebettete Bibliothek aus vivodepot.html, kein Stub) und fängt jede herausgegebene Datei ab. */
 const fs = require('node:fs');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const path = require('node:path');
 const vm = require('node:vm');
 const { ladeKern } = require('./load-kern.js');
@@ -13,7 +14,7 @@ let _qr = null;
 function echtesJsPdf(ohneSchriften) {
   if (ohneSchriften && _jspdfOhne) return _jspdfOhne;
   if (!ohneSchriften && _jspdf) return _jspdf;
-  const html = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const html = require('../tools/lib/ab-werk-listen.js').listenFuellen(mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html')));
   const bloecke = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   const lib = bloecke.find((b) => /jsPDF - PDF Document creation from JavaScript/.test(b.slice(0, 400)));
   if (!lib) throw new Error('eingebettetes jsPDF nicht gefunden — Form der Skriptblöcke geändert?');
@@ -45,7 +46,7 @@ function echtesJsPdf(ohneSchriften) {
    Registrier-Block „pdf-schriften-registrieren“ des Kerns, nicht über eine eigene Registrierung. Für Proben eines Erscheinungsbilds
    mit Schrift-Modul (F10, 17.12.2026); das gecachte echtesJsPdf() bleibt unberührt. */
 function jsPdfMitSchriften(schriften) {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const html = require('../tools/lib/ab-werk-listen.js').listenFuellen(mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html')));
   const bloecke = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   const lib = bloecke.find((b) => /jsPDF - PDF Document creation from JavaScript/.test(b.slice(0, 400)));
   const registrieren = /<script id="pdf-schriften-registrieren">([\s\S]*?)<\/script>/.exec(html);

@@ -56,10 +56,10 @@ test('[Erledigen·Dummy] die drei gebauten Erscheinungsbild-Module tragen diesel
 });
 
 test('[Erledigen·Dummy] „Keine Sicherungskopie“ steht rot, im Schutz-CSS des Kerns (ein Modul darf Warnfarben nicht setzen)', () => {
-  const kern = lies('vivodepot.html');
+  const kern = require('../tools/lib/grundstil.js').mitGrundstil(lies('vivodepot.html'));
   assert.match(kern, /<div class="erledigen-whc" data-erledigen-sicherung="1" role="note">/, 'die Zeile trägt die Markierung nicht mehr');
   const schutz = /<style id="schutz-stil">([\s\S]*?)<\/style>/.exec(kern);
-  assert.ok(schutz, 'kein Schutz-CSS im Kern');
+  assert.ok(schutz, 'kein Schutz-CSS im Grundstil');
   const sicherung = letzte(schutz[1], '.erledigen-whc[data-erledigen-sicherung]');
   assert.match(sicherung, /background:\s*var\(--fehler-flaeche\)\s*!important/, '„Keine Sicherungskopie“ steht nicht rot (Entscheidung 17.11.2026)');
   assert.match(sicherung, /border-color:\s*var\(--error\)\s*!important/, '„Keine Sicherungskopie“ trägt keinen roten Rand');

@@ -2,7 +2,7 @@
 /* ════════════════════════════════════════════════════════════════════════
    Notfall-Sicht nach Zielbild 06 — jeder Wert kommt maskiert heraus (07.11.2026).
    ────────────────────────────────────────────────────────────────────────
-   Die Sicht (renderNotfall, notfallPersonHTML) setzt ihre Teile aus Bausteinen zusammen: Nummer, Rolle und Adresse
+   Die Sicht (renderQuickView, quickPersonHTML) setzt ihre Teile aus Bausteinen zusammen: Nummer, Rolle und Adresse
    unter dem Namen, das Geburtsdatum im Kopf, den Verweis zur Eingabe im Gruppenkopf, die Gruppen im Raster und die
    Zeilen jeder Gruppe. Die Ratsche der Textknoten (tools/textknoten-verkettung-pruefen.js) zählt diese
    Zusammensetzungen nur; ob die Werte darin maskiert sind, zeigt diese Probe.
@@ -49,8 +49,8 @@ async function sichtMitNutzlast(htmlPfad) {
   V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', [{ text: roh(WERTE.allergie) }]);
   V.listenEintragHinzufuegen('advanceCare', 'provisionInstruments',
     { instrument: 'enduring-power-of-attorney', authorizedPersons: [{ ref: id }], storageLocation: roh(WERTE.ablage) });
-  V.geheZuNotfall();
-  V.renderNotfall();
+  V.openQuickView();
+  V.renderQuickView();
   return document.getElementById('content').innerHTML;
 }
 
@@ -63,7 +63,7 @@ function befund(html) {
 
 test('[Notfall·Maskierung] jeder Wert der Notfall-Sicht kommt maskiert heraus, keiner roh', async () => {
   const html = await sichtMitNutzlast();
-  for (const teil of ['notfall-person', 'notfall-wer-rolle', 'notfall-einleitung', 'data-notfall-gruppe="anrufen"', 'data-notfall-gruppe="akut"', 'data-notfall-gruppe="verfuegungen"', 'notfall-raster']) {
+  for (const teil of ['quick-person', 'quick-who-role', 'quick-intro', 'data-quick-group="anrufen"', 'data-quick-group="akut"', 'data-quick-group="verfuegungen"', 'quick-grid']) {
     assert.ok(html.includes(teil), 'Positivkontrolle: ' + teil + ' gezeichnet');
   }
   const b = befund(html);

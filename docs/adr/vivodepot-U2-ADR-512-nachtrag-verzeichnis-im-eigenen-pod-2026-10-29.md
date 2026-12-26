@@ -49,6 +49,8 @@ Weg zum Nachsehen: `grep -n "kopieUebernehmen\|KOPIE_FELDER\|function eintragGil
    412 liest die Brücke neu und wendet dieselbe Änderung auf den neuen Stand an, höchstens dreimal.
 7. **Abmelden** löscht weiter alles lokal (Nr. 6 bleibt); die Kopie bleibt im Pod. Die Rückfrage vor dem Abmelden aus Teil 1
    bleibt. Liegt eine Kopie vor, sagt sie, dass die Seite die Ablaufdaten nach der nächsten Anmeldung durchsetzt.
+   *Ersetzt am 23.12.2026:* Die Rückfrage nennt nur noch die Zahl der Dateien, die im Pod liegen, und
+   bietet an, sie zu löschen und abzumelden, abzumelden oder abzubrechen. Das Verhalten bleibt.
 
 Damit ändert sich Nr. 9: Das Chiffrat bleibt nur noch dann über seinen Ablauf hinaus im Pod, wenn die Person die Brücke auf keinem
 Gerät wieder öffnet und ihren Speicher bestätigt.
@@ -108,8 +110,7 @@ konformitaet:
     pruefung:
       - tests/pod-bruecke-verzeichnis-pod.test.js "[Pod·Verzeichnis] eine veränderte Kopie oder Ablaufliste: fremde Adressen und Felder fallen weg, gelöscht wird nur in den eigenen Ordnern"
   - aussage: >-
-      Vor dem Abmelden fragt die Brücke weiter nach offenen Ablagen; mit Kopie im Pod sagt sie, dass die Seite sie wieder kennt,
-      wenn sie aus Vivodepot geöffnet wird.
+      Vor dem Abmelden fragt die Brücke weiter nach offenen Ablagen und nennt ihre Zahl; seit 23.12.2026 ohne weitere Erklärung.
     zustand: erfuellt
     herkunft: U2-ADR-512-Nachtrag Verzeichnis im eigenen Pod (29.10.2026)
     pruefung:

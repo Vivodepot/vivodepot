@@ -15,6 +15,7 @@
    Das Bündel baut die Kette wie tests/lese-app-vor-depot-sprachmodul.test.js (Test-Anker, kein Schlüsselmaterial).
    ═════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -22,7 +23,7 @@ const vm = require('node:vm');
 const { ladeKern, webcrypto } = require('./load-kern.js');
 const { ladeLesen, LESEN_PATH } = require('./load-lesen.js');
 
-const HTML = fs.readFileSync(LESEN_PATH, 'utf8');
+const HTML = mitBibliothekenLesen(LESEN_PATH);
 const ANKER_PRIV = Object.freeze({
   kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519',
   d: '-XFGcY2Rd9PBxjiBwWXGsOdiSGj5Vf1L90l09_FW4NE', x: 'kmz5gD4oi4pZe0CdR7FhXahRnjZqrAkKCe0VNskNf60', key_ops: ['sign'], ext: true,
@@ -172,7 +173,7 @@ test('[Lese-App·Ausgabe] entladen, Abbrechen und ein Eingang ohne Datei verwerf
 test('[Lese-App·Ausgabe] ein eingelesenes PDF gibt seinen Anhang ins PDF, kein PDF im PDF', async () => {
   const { V, sb, gespeichert, blobs } = lesenMitAusgabe();
   await V.vorDepotAusgabePruefenLesen([await buendel()], OPTS);
-  const pdfEin = new Uint8Array(vm.runInContext('lesePdfBauen', sb)({ titel: 'ein', abschnitte: [],
+  const pdfEin = new Uint8Array(vm.runInContext('readerSheetPdf', sb)({ titel: 'ein', abschnitte: [],
     anhaenge: [{ inhalt: DATEI, dateiname: 'a.json', beziehung: 'quelle', mime: 'application/json' }] }));
   V.geoeffneteDateiSetzen(pdfEin, 'ein.pdf', 'application/pdf', { bytes: DATEI, name: 'a.json' });
   await V.geoeffneteDateiAusgeben('datei');
@@ -273,7 +274,7 @@ test('[Lese-App·Ausgabe·Klartext] offenes Schloss und der Satz am Knopf', asyn
 
 test('[Lese-App·Ausgabe] im Ausgabeweg steht kein Krypto-Aufruf', () => {
   const VERBOTEN = /crypto\.subtle|VdCrypto|[Uu]mschlag|jwe|JWE|verschl|signier|_signJWS|_verifyJWS/;
-  for (const fn of ['geoeffneteDateiAusgeben', 'ausgabePdfModell', 'ausgabeQrModell', '_ausgabeQrZeigen', '_dateiHerunterladen', 'geoeffneteDateiSetzen', 'druckBereiche']) {
+  for (const fn of ['geoeffneteDateiAusgeben', '_leseAusgaben', 'ausgabePdfModell', 'ausgabeQrModell', '_ausgabeQrZeigen', '_dateiHerunterladen', 'geoeffneteDateiSetzen', 'druckBereiche']) {
     const a = HTML.search(new RegExp('\\n(?:async )?function ' + fn + '\\('));
     assert.ok(a > 0, fn);
     const r = HTML.slice(a, HTML.indexOf('\n}', a + 1));
@@ -284,7 +285,8 @@ test('[Lese-App·Ausgabe] im Ausgabeweg steht kein Krypto-Aufruf', () => {
 });
 
 test('[Lese-App·Ausgabe·Rot-Beweis] ein Weg, der das Depot im Speicher ausgibt, fiele auf', () => {
-  const a = HTML.indexOf('async function geoeffneteDateiAusgeben(');
+  const a = HTML.indexOf('function _leseAusgaben(');
+  assert.ok(a > 0);
   const rumpf = HTML.slice(a, HTML.indexOf('\n}', a));
   assert.doesNotMatch(rumpf, /\bdata\b/);
   const kopie = rumpf.replace('new Blob([d.bytes]', 'new Blob([JSON.stringify(data)]');

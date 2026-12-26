@@ -8,6 +8,8 @@
    Tabellen und schreibt je Angabe `register: [{ datensatz, ziel, grad, begruendung? }]` eine Zeile in bereiche/bezuege.json.
    Gebaut wird einmal an der Quelle: eine neue oder geänderte Tabellenzeile im Kern ändert die Registerzeile, nie umgekehrt.
 
+   Seit 22.12.2026 stehen die Tabellen in Format-Modulen (tools/format-module/zuordnung-<kennung>-modul.json); gelesen werden sie
+   weiter über den Kern (formatZuordnung). `konstante` ist der frühere Name und bleibt die Marke `quelle` der Registerzeilen.
    Welche Tabellen gelesen werden, steht in KERN_TABELLEN; der Bereich einer Zeile ist `sektor` der Zeile oder der Bereich der
    Tabelle, der Standard `datensatz` der Zeile oder der Standard der Tabelle. Vokabular und Fassung je Standard stehen in tools/feldregister-standards.json unter `kernZuordnung` — ein neuer
    Standard ist dort ein neuer Eintrag, der Kern bleibt unberührt. Ein Ziel `null` heißt: noch nicht zugeordnet, keine Zeile.
@@ -33,12 +35,12 @@ const QUELLEN = path.join(REPO, 'bereiche', 'bezuege-quellen.json');
 const REDAKTION = 'vivodepot-redaktion';
 
 const KERN_TABELLEN = Object.freeze([
-  { konstante: 'VC_IDENTITAET_MAPPING', sektor: 'identity', datensatz: 'pid-eudi-wallet' },
-  { konstante: 'XMELD_IDENTITAET_MAPPING', sektor: 'identity', datensatz: 'xmeld' },
-  { konstante: 'XOEV_VERWALTUNG_MAPPING', sektor: 'administration' },
-  { konstante: 'EDCI_BILDUNG_MAPPING', sektor: 'education', datensatz: 'elm-europass' },
-  { konstante: 'FHIR_IPS_MAPPING', sektor: null },
-  { konstante: 'VCARD_MAPPING', sektor: null },
+  { konstante: 'VC_IDENTITAET_MAPPING', kennung: 'vc-identitaet', sektor: 'identity', datensatz: 'pid-eudi-wallet' },
+  { konstante: 'XMELD_IDENTITAET_MAPPING', kennung: 'xmeld-identitaet', sektor: 'identity', datensatz: 'xmeld' },
+  { konstante: 'XOEV_VERWALTUNG_MAPPING', kennung: 'xoev-verwaltung', sektor: 'administration' },
+  { konstante: 'EDCI_BILDUNG_MAPPING', kennung: 'edci-bildung', sektor: 'education', datensatz: 'elm-europass' },
+  { konstante: 'FHIR_IPS_MAPPING', kennung: 'fhir-ips', sektor: null },
+  { konstante: 'VCARD_MAPPING', kennung: 'vcard', sektor: null },
 ]);
 
 const WERT_SCHLUESSEL = Object.freeze(['wertart', 'codeliste', 'codes', 'code', 'wahr', 'mehrfach', 'ohneCode']);
@@ -50,8 +52,8 @@ function kernZeilen({ V, standards, kennungen, heute, quellen = null }) {
   const pins = quellen ? new Map((quellen.quellen || []).map((q) => [q.datensatz, q.dateien || []])) : null;
   const raus = [];
   for (const t of KERN_TABELLEN) {
-    const tabelle = V[t.konstante];
-    if (!Array.isArray(tabelle)) throw new Error('zuordnungen-aus-kern: ' + t.konstante + ' fehlt im Kern oder ist keine Liste.');
+    const tabelle = V.formatZuordnung(t.kennung);
+    if (!Array.isArray(tabelle)) throw new Error('zuordnungen-aus-kern: die Zuordnung ' + t.kennung + ' fehlt oder ist keine Liste.');
     for (const zeile of tabelle) {
       for (const r0 of zeile.register || []) {
         // Eine Tabelle, die nur einen Standard bedient, nennt ihn hier statt in jeder Kernzeile (datensatz der Tabelle).

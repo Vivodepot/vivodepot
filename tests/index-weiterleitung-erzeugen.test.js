@@ -9,6 +9,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { indexWeiterleitungInhalt } = require('../tools/index-weiterleitung-erzeugen.js');
 
+const { testProduktText } = require('./produkt-test-backen.js');
+
 const REPO = path.join(__dirname, '..');
 
 function mitFixture(html, fn) {
@@ -54,10 +56,16 @@ test('[Index-Weiterleitung·Rot-Beweis] fehlt <html lang>, wird geworfen statt g
   });
 });
 
-test('[Index-Weiterleitung] gegen den echten Kern: Wurzel-vivodepot.html ist lang="de"', () => {
-  const inhalt = indexWeiterleitungInhalt(path.join(REPO, 'vivodepot.html'));
-  assert.match(inhalt, /<html lang="de">/);
-  assert.match(inhalt, /url=\.\/vivodepot\.html/);
+test('[Index-Weiterleitung] am gebauten Produkt: die Sprache ist die seines Sprachmoduls, der Kern allein nennt keine', () => {
+  const quelle = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  for (const [slug, lang] of [['privat-de', 'de-DE'], ['privat-en', 'en-GB']]) {
+    mitFixture(testProduktText(quelle, { slug }), (p) => {
+      const inhalt = indexWeiterleitungInhalt(p);
+      assert.ok(inhalt.includes('<html lang="' + lang + '">'), slug);
+      assert.match(inhalt, /url=\.\/vivodepot\.html/);
+    });
+  }
+  assert.match(indexWeiterleitungInhalt(path.join(REPO, 'vivodepot.html')), /<html lang="und">/, 'ohne Sprachmodul unbestimmt');
 });
 
 test('[Index-Weiterleitung] enthält Titel und charset — kein leeres Gerüst', () => {

@@ -42,7 +42,7 @@ test('urheberschaftZeileHTML (Teil 5.2): vom Anker selbst → STILL; abweichend 
   const html = V.urheberschaftZeileHTML('identity', 'telephone');
   assert.ok(html.includes('class="feld-urheber"'), 'eigene Klasse');
   assert.ok(!html.includes('style='), 'gar kein Inline-Style — Größe kommt aus der CSS-Klasse');
-  assert.ok(html.includes(V.STRINGS.urheberVon + ' B'), 'dezent „von B" (Snapshot, nicht der neue Name)');
+  assert.ok(html.includes(V.STRINGS.urheberVon.replace('{name}', 'B')), 'dezent „von B" (Snapshot, nicht der neue Name)');
   assert.ok(!html.includes('C'), 'nicht der aktuelle Name');
   assert.ok(/\d{2}\.\d{2}\.\d{2}/.test(html), 'Datum tt.mm.jj vorhanden');
   assert.ok(!/\d{4}-\d{2}-\d{2}/.test(html), 'kein ISO-Datum mehr');
@@ -56,7 +56,7 @@ test('urheberschaftZeileHTML: unter Vollmacht wird immer gezeigt (Bevollmächtig
   V.setzeSitzungsAkteur({ personId: pid, eigenschaft: 'unter-vollmacht', vollmachtsGrundlage: 'vorsorge' });
   V.sektorFeldSetzen('identity', 'telephone', '0151');
   const html = V.urheberschaftZeileHTML('identity', 'telephone');
-  assert.ok(html.includes(V.STRINGS.urheberVon + ' Hans Vertreter'), 'von Hans Vertreter');
+  assert.ok(html.includes(V.STRINGS.urheberVon.replace('{name}', 'Hans Vertreter')), 'von Hans Vertreter');
   assert.ok(html.includes(V.STRINGS.urheberUnterVollmacht), 'mit Vollmacht-Vermerk');
 });
 

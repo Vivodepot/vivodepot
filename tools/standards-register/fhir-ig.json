@@ -123,7 +123,7 @@
         "fhir-lab"
       ],
       "bezuege": null,
-      "grund": "Der Kern liest Laborbefunde nach diesem IG (FHIR_LAB_DOC_IG); die eingehende Datei wird nicht gegen das IG validiert. Herausgegeben wird ein eingelesener Laborbefund zusätzlich als eigenes EU-Labordokument der Person (euLabDokumentDerPerson, flowMappeEuLabDerPersonHerunterladen; K18, Nachtrag U2-ADR-444); kein Eintrag in EXPORT_FORMATE. Geprüft im Konformitätslauf mit dem HL7-Validator gegen Bundle-eu-lab 2.0.0: Fall eu-lab-dokument-der-person gültig, eu-lab-dokument-ohne-befund ungültig. Läuft nicht in npm test, nur mit beschafftem Validator und dem Paket im lokalen Cache.",
+      "grund": "Der Kern liest Laborbefunde nach diesem IG (tools/originale-gesundheit-dokumenttyp-modul.json); die eingehende Datei wird nicht gegen das IG validiert. Herausgegeben wird ein eingelesener Laborbefund zusätzlich als eigenes EU-Labordokument der Person (personDocument, formats/eu-lab.js, flowPersonDocumentDownload; K18, Nachtrag U2-ADR-444); kein Eintrag in EXPORT_FORMATE. Geprüft im Konformitätslauf mit dem HL7-Validator gegen Bundle-eu-lab 2.0.0: Fall eu-lab-dokument-der-person gültig, eu-lab-dokument-ohne-befund ungültig. Läuft nicht in npm test, nur mit beschafftem Validator und dem Paket im lokalen Cache.",
       "pruefer": "tests/konformitaet/externe-validatoren.mjs"
     },
     {
@@ -179,7 +179,7 @@
       "exportwege": [],
       "importwege": [],
       "bezuege": null,
-      "grund": "Der Kern erzeugt den shlink:/-Payload mit Flag U (Direkt-GET, kein Manifest) und eine JWE dir/A256GCM über das verwahrte Original (U2-ADR-047, flowShlVorbereiten); der Weg ist kein Eintrag in EXPORT_FORMATE. Geprüft nur im eigenen JWE-Rundlauf (tests/shl-provider.test.js), kein Fremdprüfer. Für den shlink:/-Rahmen ist noch kein Prüfer recherchiert; das FHIR-Dokument im JWE soll vor jeder Ausgabe durch den HL7-Validator (Hinweis in tools/shl-belegstrecke.js).",
+      "grund": "Der Kern erzeugt den shlink:/-Payload mit Flag U (Direkt-GET, kein Manifest) und eine JWE dir/A256GCM über das verwahrte Original (U2-ADR-047, flowDocumentLink); der Weg ist kein Eintrag in EXPORT_FORMATE. Geprüft nur im eigenen JWE-Rundlauf (tests/shl-provider.test.js), kein Fremdprüfer. Für den shlink:/-Rahmen ist noch kein Prüfer recherchiert; das FHIR-Dokument im JWE soll vor jeder Ausgabe durch den HL7-Validator (Hinweis in tools/shl-belegstrecke.js).",
       "kandidat": {
         "werkzeug": "HL7 FHIR Validator (validator_cli, Apache-2.0; im Manifest 6.9.12) über das FHIR-Dokument im JWE; deckt den shlink:/-Rahmen nicht",
         "quelle": "https://github.com/hapifhir/org.hl7.fhir.core/releases"
@@ -207,7 +207,7 @@
       "exportwege": [],
       "importwege": [],
       "bezuege": null,
-      "grund": "Das Original mit Verwahrungsnachweis (verwahrungsNachweisBundle, flowMappeVerwahrungHerunterladen; U2-ADR-444); kein Eintrag in EXPORT_FORMATE. Geprüft im Konformitätslauf mit dem HL7-Validator: Fälle verwahrung-laborbefund und verwahrung-entlassbrief gültig, verwahrung-ohne-target ungültig. Läuft nicht in npm test, nur mit beschafftem Validator.",
+      "grund": "Das Original mit Verwahrungsnachweis (custodyCover, flowMappeVerwahrungHerunterladen; U2-ADR-444); kein Eintrag in EXPORT_FORMATE. Geprüft im Konformitätslauf mit dem HL7-Validator: Fälle verwahrung-laborbefund und verwahrung-entlassbrief gültig, verwahrung-ohne-target ungültig. Läuft nicht in npm test, nur mit beschafftem Validator.",
       "pruefer": "tests/konformitaet/externe-validatoren.mjs"
     },
     {
@@ -263,7 +263,7 @@
         "fhir-questionnaire-response"
       ],
       "bezuege": null,
-      "grund": "Antworten auf ein Gesprächsblatt: der linkId frage-<frage-id> trägt die Frage zurück, die Antworten (valueString) gehen nach der Vorschau über frageBeantworten ins Depot; Abweichendes als Konflikt, eine Antwort ohne Frage angezeigt. Die Probe hält den Rundweg, ein Validator-Lauf ist nicht eingehängt. Schreiben: S-6a (neu aufgesetzt 30.11.2026): Nennt die Anfrage kein Format, trägt die Antwort ihre Angaben als QuestionnaireResponse (antwortStandardDatei) als Zieldatei; PDF (Anhang, QR) und Lese-App führen sie über den Weg jeder Zieldatei. Die Probe hält die Elemente der R4-Ressource; ein Validator-Lauf ist noch nicht eingehängt. (Probe des Schreibwegs: tests/studio-antwort-questionnaireresponse.test.js.)",
+      "grund": "Antworten auf ein Gesprächsblatt: der linkId frage-<frage-id> trägt die Frage zurück, die Antworten (valueString) gehen nach der Vorschau über frageBeantworten ins Depot; Abweichendes als Konflikt, eine Antwort ohne Frage angezeigt. Die Probe hält den Rundweg, ein Validator-Lauf ist nicht eingehängt. Schreiben: S-6a (neu aufgesetzt 30.11.2026): Nennt die Anfrage kein Format, trägt die Antwort ihre Angaben als QuestionnaireResponse (answerFile, Vorlage in format-angaben, Zeile answer) als Zieldatei; PDF (Anhang, QR) und Lese-App führen sie über den Weg jeder Zieldatei. Die Probe hält die Elemente der R4-Ressource; ein Validator-Lauf ist noch nicht eingehängt. (Probe des Schreibwegs: tests/studio-antwort-questionnaireresponse.test.js.)",
       "pruefer": "tests/einlesen-questionnaire-antwort.test.js"
     },
     {

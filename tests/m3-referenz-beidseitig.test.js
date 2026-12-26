@@ -118,6 +118,6 @@ test('[M3·9] flowPersonRegisterEntfernen: der Lösch-Hinweis bleibt bestehen UN
   V.sektorFeldSetzen('health', 'generalPractitioner', { ref: arztId, override: '' });
   V.flowPersonRegisterEntfernen(arztId);
   const html = document.getElementById('modal-inhalt').innerHTML;
-  assert.match(html, /wird noch verwendet/);
+  assert.match(html, /Nach dem Entfernen fehlt der Name hier:/);
   assert.match(html, /data-referenz-sektor="health"/);
 });

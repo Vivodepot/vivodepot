@@ -211,6 +211,19 @@ davon (U2-ADR-503).
   Produkt ohne Anker und sendet nichts.
 - **Anmeldung in Sandbox oder Playground** einer Stelle: nicht erteilt; sie betrifft U2-ADR-503.
 
+## Nachtrag 24.12.2026: der Code steht in einer eigenen Datei
+
+Die Prüfung der Anfrage, die Präsentation und die Antwort-JWE stehen in `crypto/openid4vp.js` (U2-ADR-146, Nachtrag 23.12.2026). „Im Kern“ in Nr. 6 und Nr. 12 heißt
+seitdem: in dieser Datei, die nur der Bau in die Anwendung einsetzt und deren Prüfsumme in `tools/source-files.json` steht. Der Kern trägt den Platz, die Bausteine,
+die die Datei bekommt, und das Angebot nach Nr. 2.
+
+- **Namen:** `oid4vpAnfragePruefen` → `openid4vp.check-request`, `oid4vpPraesentationBauen` → `openid4vp.build-presentation`, `oid4vpAntwortJwe` →
+  `openid4vp.encrypt-response`, `_x509ClientIdBinden` → `openid4vp.bind-client-id`.
+- **Unverändert:** jede Prüfung, ihre Reihenfolge, die Gründe, die Rückgaben, die Prüfvermerke (Nr. 13), der Schlüssel je Stelle und der ANTWORT-JWE-BLOCK.
+- **Kein Modul greift ein:** Ein geladenes Modul kann keine Prüfung ersetzen, abschalten oder weiter machen. Das Angebot wird einmal beim Start aus den Modulen ab
+  Werk gebildet und eingefroren; ein später geladenes Modul erweitert es nicht. Die Liste der Registrar-Anker steht in der Datei und ist leer.
+- **Fehlt die Datei**, bricht der Bau ab. In der Quelle steht an ihrem Platz `null`; dann gibt es keine Funktion und keine Anfrage wird angenommen.
+
 ## Konformität
 
 ```yaml
@@ -241,7 +254,7 @@ konformitaet:
     pruefung:
       - tests/oid4vp-praesentation.test.js "[OID4VP·Präsentation·je Stelle] zwei Stellen, zwei Halter-Schlüssel; dieselbe Stelle, derselbe; getrennt von antwort und vom Passwort-Schlüssel"
       - tests/oid4vp-praesentation.test.js "[OID4VP·Präsentation·Vektor] Halter-Schlüssel je Stelle: info, öffentlicher Schlüssel, unabhängig nachgerechnet; nur für signiert:"
-      - tests/oid4vp-praesentation.test.js "[OID4VP·Präsentation·Rot-Beweis] ein Kern mit dem Schlüssel aus dem Passwort machte zwei Stellen gleich"
+      - tests/oid4vp-praesentation.test.js "[OID4VP·Präsentation·Rot-Beweis] ein Kern mit einem Schlüssel für alle Stellen machte zwei Stellen gleich"
       - tests/kern-antwort-signieren.test.js "[Antwort-Signatur·Sicherbarkeit·sdjwt-halter] Sicherung, frischer Kern, Wiederherstellung mit Code und neuem Passwort: derselbe Halter-Schlüssel je Stelle"
   - aussage: >-
       Das KB-JWT trägt typ kb+jwt, alg passend zum cnf-Schlüssel, aud gleich der client_id, nonce aus der Anfrage, iat und

@@ -83,13 +83,14 @@ test('[Herkunft·leer] eine Antwort ohne Angaben zeigt keine Herkunftszeile', ()
   assert.ok(!document.getElementById('app').innerHTML.includes('antwort-herkunft-zaehlung'));
 });
 
+// Der Satz einer Kennung je Sprache, aus den Ab-Werk-Textsätzen, die die Lese-App liest.
+const jeSprache = (k) => ['de', 'en'].map((s) => ladeLesen().V._abWerkTextLesen(s, k));
+
 test('[Herkunft·DE/EN] beide Sprachen führen die Texte, die Zählung mit beiden Platzhaltern', () => {
-  const { html } = ladeLesen();
   for (const k of ['antwortHerkunftGeprueft', 'antwortHerkunftEingetragen', 'antwortHerkunftZaehlung', 'antwortHerkunftAlleEingetragen', 'antwortHerkunftAlleGeprueft']) {
-    assert.equal((html.match(new RegExp('\\n  ' + k + ': ', 'g')) || []).length, 2, k + ' steht in DE und EN');
+    for (const text of jeSprache(k)) assert.ok(typeof text === 'string' && text, k + ' steht in DE und EN');
   }
-  const zeilen = html.split('\n').filter((z) => z.startsWith('  antwortHerkunftZaehlung: '));
-  for (const z of zeilen) assert.ok(z.includes('{n}') && z.includes('{m}'), z);
+  for (const z of jeSprache('antwortHerkunftZaehlung')) assert.ok(z.includes('{n}') && z.includes('{m}'), z);
 });
 
 test('[Herkunft·Rot-Beweis] eine Anzeige, die alles als geprüft ausgibt, fällt an der Probe „keine geprüft“ durch', () => {
@@ -119,26 +120,23 @@ test('[Herkunft·Befund·Rot-Beweis] der alte Stand, der `verifiziert: true` aus
    Prüfung, in keiner Sprache. Die Lese-App
    zeigt ihn in der Ansicht, im PDF (antwortPdfModell) und hinter dem QR; alle drei lesen denselben Eintrag. */
 test('[Herkunft·Wortlaut] alle Angaben selbst eingetragen: der Satz nennt die Herkunft, ohne Nachsatz über Prüfung (DE und EN)', () => {
-  const { html } = ladeLesen();
-  const zeilen = html.split('\n').filter((z) => z.startsWith('  antwortHerkunftAlleEingetragen: '));
+  const zeilen = jeSprache('antwortHerkunftAlleEingetragen');
   assert.deepEqual(zeilen, [
-    "  antwortHerkunftAlleEingetragen: 'Alle Angaben hat die Person selbst eingetragen.',",
-    '  antwortHerkunftAlleEingetragen: "The person entered all details themselves.",',
+    'Alle Angaben hat die Person selbst eingetragen.',
+    'The person entered all details themselves.',
   ]);
 });
 
 // Ein Nachsatz über Prüfung erkennt die Probe am Wortstamm, nicht an einer festen Zeichenfolge.
 const NACHSATZ_PRUEFUNG = /gepr(ü|ue)f|verif/i;
 test('[Herkunft·Wortlaut] der Satz trägt in keiner Sprache einen Nachsatz über Prüfung', () => {
-  const { html } = ladeLesen();
-  const zeilen = html.split('\n').filter((z) => z.startsWith('  antwortHerkunftAlleEingetragen: '));
+  const zeilen = jeSprache('antwortHerkunftAlleEingetragen');
   assert.equal(zeilen.length, 2);
   for (const z of zeilen) assert.doesNotMatch(z, NACHSATZ_PRUEFUNG, z);
 });
 
 test('[Herkunft·Wortlaut·Gegenprobe] die Probe erkennt einen Satz, der über Prüfung spricht', () => {
-  const { html } = ladeLesen();
-  const andere = html.split('\n').filter((z) => z.startsWith('  antwortHerkunftAlleGeprueft: '));
+  const andere = jeSprache('antwortHerkunftAlleGeprueft');
   assert.equal(andere.length, 2);
   for (const z of andere) assert.match(z, NACHSATZ_PRUEFUNG, 'derselbe Prüfer schlägt bei „geprüft“/„verified“ an: ' + z);
 });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="und">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,89 +10,83 @@
      ist ein Skript, das hier läuft. Ausgeliefert wird sie später mit derselben CSP als Kopfzeile und frame-ancestors 'none'. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Vivodepot — Pod-Brücke</title>
+<title data-fertigen="titel"></title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="bruecke.css">
 </head>
 <body>
-<h1>Pod-Brücke</h1>
-<p class="hinweis">Diese Seite ist nicht Teil der Vivodepot-Anwendung. Sie legt Dateien, die Vivodepot verschlüsselt gespeichert
-  hat, in Ihrem Pod ab und holt sie wieder. Andere Dateien nimmt sie nicht an. Ihr Passwort und Ihre Schlüssel kennt sie nicht.</p>
-<p class="hinweis">Wer den Pod betreibt, sieht Ihre IP-Adresse, wie groß die Dateien sind und wann sie abgelegt und abgerufen werden,
-  dazu Adresse und Ablauf jeder Ablage, für die Sie einen Ablauf angeben, an der Zugriffsregel, ob eine Ablage über einen Link abrufbar
-  oder für welche Stelle sie freigegeben ist, und, wenn Ihr Pod einen Dienst für Freigaben anbietet, die Freigabe. Neben jeder
-  verschlüsselten Datei stehen Angaben zum Verfahren, bei einem Depot auch zu seinem Aufbau; bei einem Link erkennt er, dass es ein
-  Freigabe-Link ist. Den Inhalt der Dateien kann er nicht lesen; das Verzeichnis Ihrer Ablagen liegt dort nur verschlüsselt, welche
-  Ablagen es gibt, kann er aber an den Angaben oben ablesen. Einzelheiten stehen in Ziffer 7b der Datenschutzerklärung. Eine Sicherung
-  im Pod ist so stark wie Ihr Passwort.</p>
+<h1 data-t="titel"></h1>
+<p class="hinweis" data-t="hinweis-seite"></p>
+<p class="hinweis" data-t="hinweis-betreiber"></p>
 <p id="wer"></p>
 <div id="ziel" class="kasten" hidden>
-  <p>Ihr Profil nennt diesen Speicher. Die Brücke legt nur dort ab:</p>
+  <p data-t="ziel-satz"></p>
   <p><output id="ziel-adresse"></output></p>
-  <p class="hinweis">Kennen Sie diese Adresse nicht, legen Sie nichts ab und melden Sie sich ab.</p>
-  <button id="ziel-ja" type="button">Ja, das ist mein Speicher</button>
-  <button id="ziel-nein" type="button">Nein, abmelden</button>
+  <p class="hinweis" data-t="ziel-hinweis"></p>
+  <button id="ziel-ja" type="button" data-t="knopf-ziel-ja"></button>
+  <button id="ziel-nein" type="button" data-t="knopf-ziel-nein"></button>
 </div>
 <p id="fehler" class="fehler" role="alert"></p>
 <div id="auftrag" class="kasten" hidden>
   <p id="auftrag-satz"></p>
-  <button id="auftrag-ja" type="button">Ablegen</button>
-  <button id="auftrag-nein" type="button">Nicht ablegen</button>
+  <button id="auftrag-ja" type="button" data-t="knopf-auftrag-ja"></button>
+  <button id="auftrag-nein" type="button" data-t="knopf-auftrag-nein"></button>
 </div>
 
 <div id="anmelden-bereich" class="kasten">
-  <label for="aussteller">Adresse Ihres Pod-Anbieters</label>
+  <label for="aussteller" data-t="feld-aussteller"></label>
   <input id="aussteller" type="url" autocomplete="off" spellcheck="false">
-  <button id="anmelden" type="button">Anmelden</button>
+  <button id="anmelden" type="button" data-t="knopf-anmelden"></button>
 </div>
 
 <div id="ablage-bereich" class="kasten" hidden>
-  <label for="datei">Datei aus Vivodepot</label>
+  <label for="datei" data-t="feld-datei"></label>
   <input id="datei" type="file">
   <fieldset id="art" class="art-wahl">
-    <legend>Wofür</legend>
-    <label class="art-karte"><input type="radio" name="art" value="stelle" checked><span class="art-titel">Für eine Stelle</span>
-      <span class="chips"><span class="chip"><svg class="symbol" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>Anbieter sieht: keinen Inhalt, aber welche Stelle</span><span class="chip"><svg class="symbol" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>Öffnen kann: nur diese Stelle</span></span></label>
-    <label class="art-karte"><input type="radio" name="art" value="link"><span class="art-titel">Für einen Freigabe-Link</span>
-      <span class="chips"><span class="chip"><svg class="symbol" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>Anbieter sieht: keinen Inhalt</span><span class="chip"><svg class="symbol" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>Öffnen kann: wer den Link hat</span></span></label>
-    <label class="art-karte"><input type="radio" name="art" value="eigen"><span class="art-titel">Eigene Sicherung</span>
-      <span class="chips"><span class="chip"><svg class="symbol" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>Anbieter sieht: keinen Inhalt</span><span class="chip"><svg class="symbol" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>Öffnen kann: nur Sie</span></span></label>
+    <legend data-t="art-frage"></legend>
+    <label class="art-karte"><input type="radio" name="art" value="stelle" checked><span class="art-titel" data-t="art-stelle"></span>
+      <span class="chips"><span class="chip"><svg class="symbol" data-symbol="eye"></svg><span data-t="art-stelle-sieht"></span></span><span class="chip"><svg class="symbol" data-symbol="key"></svg><span data-t="art-stelle-oeffnet"></span></span></span></label>
+    <label class="art-karte"><input type="radio" name="art" value="link"><span class="art-titel" data-t="art-link"></span>
+      <span class="chips"><span class="chip"><svg class="symbol" data-symbol="eye"></svg><span data-t="art-link-sieht"></span></span><span class="chip"><svg class="symbol" data-symbol="key"></svg><span data-t="art-link-oeffnet"></span></span></span></label>
+    <label class="art-karte"><input type="radio" name="art" value="eigen"><span class="art-titel" data-t="art-eigen"></span>
+      <span class="chips"><span class="chip"><svg class="symbol" data-symbol="eye"></svg><span data-t="art-eigen-sieht"></span></span><span class="chip"><svg class="symbol" data-symbol="key"></svg><span data-t="art-eigen-oeffnet"></span></span></span></label>
   </fieldset>
   <div id="stelle-bereich">
-    <label for="stelle">WebID der Stelle</label>
+    <label for="stelle" data-t="feld-stelle"></label>
     <input id="stelle" type="url" autocomplete="off" spellcheck="false">
-    <label for="zweck">Zweck der Stelle (Adresse aus ihrer Anfrage, optional)</label>
+    <label for="zweck" data-t="feld-zweck"></label>
     <input id="zweck" type="url" autocomplete="off" spellcheck="false">
-    <label for="inbox">Posteingang der Stelle (aus ihrer Anfrage, optional)</label>
+    <label for="inbox" data-t="feld-inbox"></label>
     <input id="inbox" type="url" autocomplete="off" spellcheck="false">
   </div>
-  <label for="tage">Gilt für Tage (leer: bis Sie zurücknehmen)</label>
+  <label for="tage" data-t="feld-tage"></label>
   <input id="tage" type="number" min="1" max="3650">
-  <p class="hinweis">Das Ablaufdatum setzt diese Seite durch, wenn Sie sie wieder öffnen; ein Pod löscht nichts von selbst. Eine
-    Rücknahme gilt für künftige Abrufe. Wer schon abgerufen hat, behält seine Kopie.</p>
-  <button id="ablegen" type="button">Im Pod ablegen</button>
-  <p>Adresse: <output id="ergebnis"></output></p>
-  <h2>Abgelegt</h2>
+  <p class="hinweis" data-t="hinweis-ablauf"></p>
+  <button id="ablegen" type="button" data-t="knopf-ablegen"></button>
+  <p><span data-t="ergebnis-adresse"></span> <output id="ergebnis"></output></p>
+  <h2 data-t="abgelegt"></h2>
   <ul id="liste"></ul>
-  <h2>Abholen</h2>
-  <label for="abhol-adresse">Adresse im Pod</label>
+  <h2 data-t="abholen"></h2>
+  <label for="abhol-adresse" data-t="feld-abhol-adresse"></label>
   <input id="abhol-adresse" type="url" autocomplete="off" spellcheck="false">
-  <button id="abholen" type="button">Abholen</button>
+  <button id="abholen" type="button" data-t="knopf-abholen"></button>
   <div id="abholung"></div>
-  <button id="abmelden" type="button">Abmelden</button>
+  <button id="abmelden" type="button" data-t="knopf-abmelden"></button>
 </div>
 
 <!-- Die Rückfrage vor dem Abmelden steht außerhalb des Ablagebereichs: Sie erscheint auch, wenn der Speicher noch nicht bestätigt
      und der Ablagebereich daher verborgen ist („Nein, abmelden“). -->
 <div id="abmelden-pruefen" class="kasten" hidden>
   <p id="abmelden-satz"></p>
-  <button id="abmelden-alle" type="button">Alle zurücknehmen und abmelden</button>
-  <button id="abmelden-lassen" type="button">Abmelden, Ablagen bleiben im Pod</button>
-  <button id="abmelden-abbrechen" type="button">Abbrechen</button>
+  <button id="abmelden-alle" type="button"></button>
+  <button id="abmelden-lassen" type="button" data-t="knopf-abmelden"></button>
+  <button id="abmelden-abbrechen" type="button" data-t="knopf-abmelden-abbrechen"></button>
 </div>
 
 <script src="konfiguration.js"></script>
 <script src="chiffrat-pruefen.js"></script>
+<script src="solid-speicher.js"></script>
+<script src="lws-form.js"></script>
 <script src="aussenablage.js"></script>
 <script src="lws.js"></script>
 <script src="solid-oidc.js"></script>

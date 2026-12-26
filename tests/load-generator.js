@@ -16,6 +16,35 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 const { webcrypto } = crypto;
 const { studioFertigen } = require('../tools/lib/studio-fertigen.js');
+/* Das Studio trägt seine Oberflächentexte, seine Gestaltung und seine Marke nicht selbst: Der Bau setzt die Module ein (studio-fertigen.js,
+   STUDIO_INHALT.module). Genau diesen Weg geht der Lader. `optionen.textsatzModule` und `optionen.abWerk` ersetzen die Module für
+   Proben (eine erfundene Sprache, kein Modul); dann bleibt die Region ohne sie, und abWerkStub liefert die genannten über abWerkModule. */
+function _tief(o) { if (o && typeof o === 'object') { Object.values(o).forEach(_tief); Object.freeze(o); } return o; }
+function studioTextsatzModule() {
+  return _tief(require('../tools/build-studio-textsatz.js').studioModule());
+}
+function abWerkStub(textsatzModule) {
+  const vorgabe = (textsatzModule || studioTextsatzModule()).slice();
+  let bereit = null;
+  const schluessel = (m) => [String(m.kennung || ''), String(m.version || '')];
+  const reihe = (x, y) => { const a = schluessel(x), b = schluessel(y); return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0); };
+  function aufnehmen(quelle) {
+    const raus = new Map();
+    for (const m of quelle) {
+      if (!m || typeof m !== 'object' || typeof m.modulTyp !== 'string' || !m.modulTyp) continue;
+      if (!raus.has(m.modulTyp)) raus.set(m.modulTyp, []);
+      raus.get(m.modulTyp).push(_tief(JSON.parse(JSON.stringify(m))));
+    }
+    for (const l of raus.values()) l.sort(reihe);
+    bereit = raus;
+  }
+  return {
+    abWerkBereit: async (opts) => { try { aufnehmen(opts && Array.isArray(opts.abWerkModulQuelle) ? opts.abWerkModulQuelle : vorgabe); return true; } catch (_) { bereit = new Map(); return false; } },
+    abWerkModule: (modulTyp) => { const l = bereit && bereit.get(modulTyp); return l ? l.slice() : []; },
+    // Nur für den Lader: der Start (studioStarten) wartet im Browser auf abWerkBereit; die Probe lädt synchron.
+    _sofortBereit: () => aufnehmen(vorgabe),
+  };
+}
 
 const REPO = path.join(__dirname, '..');
 const GEN_PATH = process.env.GENERATOR_HTML_PATH
@@ -26,7 +55,7 @@ const GEN_PATH = process.env.GENERATOR_HTML_PATH
 // v1" (14.09.2026): zwei Kennung-Beispiele im Kopf-Kommentar mitgezogen, s. load-kern.js --
 // per Block-Vertrag (tools/krypto-block-propagation-pruefen.js) auf ALLE Träger (auch Issuer/
 // Teiler) durchgezogen, nicht nur die vier Umbau-Dateien.
-const BLOCK_HASH_ERWARTET = '4cd539cd564738e3f7d165235708bde0ea1253328fd5317e144a80b9a1d4fd98';
+const BLOCK_HASH_ERWARTET = 'e0d980652592cb2347c4f2b2e94db05d1e1b9c475cec2dfab7fa35001becd835';
 
 function extrahiereScripts(html) {
   const OPEN = '<script>', CLOSE = '</script>';
@@ -77,8 +106,10 @@ function makeEl() {
    `body` sind im Browser nie `null`, sie tragen nur kein id-Attribut. Genau dieser
    Punkt hat zwei fruehere Messungen (378 und 261 „blinde Proben") verdorben.
    Positivkontrolle 16.08.: Menge geleert → 0 Fehlschlaege. Die Proben dieses Harnischs schlagen KEIN Element ueber eine ID nach; die Schaerfung ist hier reine Vorsorge und aendert heute nichts. Das steht hier, damit die Null nicht als gemessene Deckung gelesen wird. */
+// Die Listen im Markup (Anschrift, Sprachen einer Beschriftung …) setzt der Bau aus dem Registermodul ein; ihre IDs gehören dazu.
+const mitMarkupListen = (html) => require('../tools/lib/studio-register.js').markupEinsetzen(html, require('../tools/lib/studio-register.js').registerLesen());
 const _VORHANDENE_IDS = new Set(
-  (fs.readFileSync(GEN_PATH, 'utf8').match(/\sid="[A-Za-z0-9_-]+"/g) || [])
+  (mitMarkupListen(fs.readFileSync(GEN_PATH, 'utf8')).match(/\sid="[A-Za-z0-9_-]+"/g) || [])
     .map((treffer) => treffer.slice(5, -1))
     .concat(['__html', '__body']));
 
@@ -109,6 +140,9 @@ const EXPORT_HOOK = `
   TEXTSATZ_SPRACHE_EINGEBAUT, TEXTSATZ_TEXTE_EINGEBAUT, TEXTSATZ_MARKUP_ORTE,
   textsatzModulPruefen, textsatzModulAnwenden, textsatzSpracheAktiv, textLesen,
   textsatzAufMarkupAnwenden,
+  // Ab Werk im Studio (K-A1, 19.12.2026): dieselbe Schnittstelle wie in der Lese-App
+  abWerkBereit, abWerkModule, ABWERK_MODULE_PLATZ_ID, RELEASE_MANIFEST_PLATZ_ID, RELEASE_MANIFEST_JWS_TYP,
+  RELEASE_MANIFEST_NUTZLAST_TYP, _modulRezeptFingerabdruck, _releaseManifestPruefen,
   // Gemeinsamer JWS-Block
   JWS_TYP, JWS_ALG_PRIMAER, JWS_ALG_FALLBACK,
   _signJWS, _verifyJWS, _jwsImportSignKey, _jwsImportVerifyKey,
@@ -119,9 +153,13 @@ const EXPORT_HOOK = `
   // Kette, Auftrag 7, Zug 5 (20.08.2026) — die zweite Ausgabeart: eine Anfrage
   ANFRAGE_SCHEMA, FELDKATALOG, anfrageFelderSuchen, anfrageFeldkatalogKennt,
   // A5 (20.08.2026): der erzeugte Torwaechter des Empfaengers und die Auskunft darueber.
-  KERN_TORWAECHTER, fehlstellenAuskunft, fehlstellenSaetze,
+  KERN_TORWAECHTER, fehlstellenAuskunft, fehlstellenSaetze, kernTorSatz,
   baueAnfrage, validiereAnfrage, pruefeAnfrage, baueAnfrageSigniert,
-  anfrageAlsText, anfrageAlsLink, anfrageDateiname, ANFRAGE_LINK_ZIELE,
+  anfrageAlsText, anfrageAlsLink, anfrageDateiname,
+  // K-S2 (19.12.2026): die Ziele der Anfrage-Links kommen aus der Marke ab Werk (markeAdresse('anfrageZiel')); bis dahin ANFRAGE_LINK_ZIELE.
+  ANFRAGE_LINK_ZIELE: (typeof ANFRAGE_LINK_ZIELE !== 'undefined' ? ANFRAGE_LINK_ZIELE : undefined),
+  // K-S2: die Marken-Stelle und die Prüfstelle der Bildmarke (Marke allein aus abWerkModule('branding')).
+  studioMarke: () => (typeof STUDIO_MARKE !== 'undefined' ? STUDIO_MARKE : undefined),
   anfrageStateLesen, anfrageRendern, anfrageTrefferRendern, anfrageGewaehltRendern, anfrageErzeugen,
   // Kette, Auftrag 8, Zug 1 (20.08.2026) — das Empfangs-Schlüsselpaar (ECDH P-256)
   erzeugeEmpfangsSchluesselpaar, anfrageSchluesselErzeugen, empfangDateiname, empfangAnfrageAbdruck, anfrageSchluesselBlockZeigen, anfrageSchluesselLaden,
@@ -150,8 +188,8 @@ const EXPORT_HOOK = `
   get STUDIO_INHALT() { return typeof STUDIO_INHALT === 'undefined' ? undefined : STUDIO_INHALT; },
   codeSystemeFuerBereich, uuidV4, isoJetzt, slug, landKuerzel,
   erzeugeSchluesselpaarRoh, publicJwkFuerSubmission,
-  // 16.10.2026 — die Antragsdatei des Herausgeber-Diensts mit Besitznachweis /2 (wortgleicher Block der gemeinsamen Rechenregeln)
-  ANGABEN_KENNUNG, NACHWEIS_KENNUNG, FORM, FormFehler, kontoAus, angabenZeilen, nachweisZeilen, sha256Hex, istKalendertag,
+  // 16.10.2026 — die Antragsdatei des Herausgeber-Diensts mit Besitznachweis /2 (der Bau setzt den Block der gemeinsamen Rechenregeln ein)
+  /* PUBLISHER-FORM */ ANGABEN_KENNUNG, NACHWEIS_KENNUNG, FORM, FormFehler, kontoAus, angabenZeilen, nachweisZeilen, sha256Hex, istKalendertag,
   ANTRAGSDATEI_FORMAT, baueAntragsdatei, antragsdateiMitNachweis, antragsdateiErstellen, antragsdateiDateiname,
   modulAntragVorbereiten, modulAntragsdatei, modulAntragAusgeben,
   SCHLUESSEL_NACHWEIS_KNOPF, SCHLUESSEL_NACHWEIS_EINGABE,
@@ -185,15 +223,18 @@ const EXPORT_HOOK = `
   institutionsArtStateLesen, institutionsArtZeilenRendern, institutionsArtErzeugen,
   // 22.09.2026 — achte Ausgabeart, Sprachmodul (textsatz): der Generator prüft und gibt aus
   sprachmodulPruefen, baueSprachmodulModul, pruefeSprachmodul, baueSprachmodulSigniert, sprachmodulAlsText, sprachmodulDateiname,
-  sprachmodulBerichtRendern, sprachmodulErzeugen, SPRACHMODUL_GRENZE, STUDIO_TEXTE, T,
+  sprachmodulBerichtRendern, sprachmodulErzeugen, SPRACHMODUL_GRENZE, get STUDIO_TEXTE() { return STUDIO_TEXTE; }, T,
+  // Seit 19.12.2026: die Studio-Texte aus den Modulen ab Werk (ältere Fassungen: undefined)
+  get studioTexteSaeen() { return typeof studioTexteSaeen === 'undefined' ? undefined : studioTexteSaeen; },
+  get studioTexteLaden() { return typeof studioTexteLaden === 'undefined' ? undefined : studioTexteLaden; },
   _SPRACHMODUL_MAX_BYTES, _SPRACHMODUL_MAX_TIEFE, _SPRACHMODUL_TAG_ODER_REFERENZ, _SPRACHMODUL_SCHLUESSEL,
   // 07.12.2026 — Neue Sprache übersetzen: die Übersetzungsmaske der Sprachmodul-Kachel
   UEBERSETZUNG_SEITE, UEBERSETZUNG_ZWISCHENSTAND, UEBERSETZUNG, uebersetzungStart, uebersetzungSetzen, uebersetzungFortschritt,
-  uebersetzungFunde, uebersetzungZeilen, uebersetzungModul, uebersetzungZwischenstand, uebersetzungLaden, xliffAusStand, standAusXliff,
+  uebersetzungFunde, uebersetzungZeilen, uebersetzungModul, uebersetzungZwischenstand, uebersetzungLaden, uebersetzungsdateiAusStand, standAusUebersetzungsdatei,
   uebersetzungDateistamm, uebersetzungAusgeben, uebersetzungZeilenRendern,
   // 07.12.2026 — Haken beim Einreichen (eine Komponente für Beitrag und Einreichung)
-  BEITRAG_HAKEN, BEITRAG_OBERFLAECHE, BEITRAG_FORMAT, BEITRAG_LIZENZTEXT, beitragHakenArten, beitragHakenErfuellt, beitragHakenWortlaut,
-  beitragLizenzAngaben, beitragNameGueltig, beitragOrcidGueltig, beitragNennungZeile, beitragHuelle, einreichungVorlagenKennungen,
+  BEITRAG_HAKEN, BEITRAG_OBERFLAECHE, BEITRAG_FORMAT, BEITRAG_LIZENZTEXT, beitragLizenztextAdresse, beitragHakenArten, beitragHakenErfuellt, beitragHakenWortlaut,
+  beitragLizenzAngaben, beitragNameGueltig, checkedIdValid, beitragNennungZeile, beitragHuelle, einreichungVorlagenKennungen,
   // EINLASS_REGISTER-Ausbau, bereich (27.08.2026) — vierte Ausgabeart
   bereichsModulPruefen,
   baueBereichModul, pruefeBereich, baueBereichSigniert,
@@ -234,7 +275,7 @@ const EXPORT_HOOK = `
   // U2-ADR-460 Nachtrag (22.11.2026) — die Anfrage als QR-Serie, Zerleger aus dem Kern (Bereich QR-TEILE)
   KERN_QR_TEILE, anfrageQrSerie, anfrageQrTeilBild, anfrageAushangPdf, anfrageAushangModell,
   // E1 (05.10.2026) — Vorprüfung in Klartext
-  STUDIO_EINLASS_PRUEFEN, einlassUrteil, einlassZeileText, vorabUrteilVorlage,
+  STUDIO_EINLASS_PRUEFEN, einlassUrteil, einlassKopfText, einlassZeileText, vorabUrteilVorlage,
   // Start der einen Arbeitsfläche (14.11.2026): Angaben der Stelle und einfache Beispiele
   ASSISTENT, get ASSISTENT_BEISPIELE() { return typeof assistentBeispiele === 'function' ? assistentBeispiele() : ASSISTENT_BEISPIELE; }, ASSISTENT_REGISTER, beispielFelder, startBeispielLaden, startAngabenUebernehmen, feldAusBasisBauen, feldAusKatalog,
   vorhandenesRegisterfeld,
@@ -245,7 +286,7 @@ const EXPORT_HOOK = `
   // W4 (09.10.2026) — eingegangene Antworten öffnen
   antwortJweOeffnen, ANTWORT_JWE_MAX_ZEICHEN, antwortStudioModell, antwortFehlerText, antwortenOeffnen, antwortSignaturPruefen, _antwortErwartetAusKopf, antwortJweTraegtJws, antwortSignaturZeile, stellenKennung, _jwkThumbprint,
   // Antwort auf Klick speichern (27.11.2026): Datei im Standard, PDF, QR-Serie
-  antwortQuestionnaireResponse, antwortQrSerie, antwortKarte,
+  answerSheet, antwortQrSerie, antwortKarte,
   // Befund STUDIO-EMPFEHLUNG-OHNE-WEG (10.10.2026) — jede Meldung der Prüfung hat ein Ziel, Schritt 3 einen Knopf „Beheben“
   MELDUNG_ZIEL, meldungZiel, meldungBeheben, pruefZeile, STAMMDATEN_FEHLER_FELD,
   // Anordnung nach Bereichen (15.10.2026)
@@ -289,12 +330,21 @@ function studioJsPdf(html) {
   return lib;
 }
 
+/* Die Ab-Werk-Module des Studios, soweit sie im Baum liegen. Kern und Module landen getrennt (Regel 17.12.2026): ohne die Moduldateien
+   liefert der Stub leere Listen, und das Studio zeigt sich ohne Gestaltung und Marke (fail closed), statt dass der Lader wirft. */
+function abWerkVorgabe() {
+  const lies = (p) => { const d = path.join(REPO, p); return fs.existsSync(d) ? [JSON.parse(fs.readFileSync(d, 'utf8'))] : []; };
+  return { branding: lies('tools/studio-branding-modul.json'), 'erscheinungsbild-studio': lies('tools/erscheinung/erscheinungsbild-studio-modul.json') };
+}
+
 function ladeGenerator(optionen) {
+  const ersetzt = !!optionen && (optionen.textsatzModule !== undefined || optionen.abWerk !== undefined);
   // `optionen.html`: ein Quelltext statt der Datei — für die Rot-Beweise (eine absichtlich verschlechterte Fassung).
   /* Das Studio wird gefertigt geladen (tools/lib/studio-fertigen.js): die Region STUDIO-INHALTE der Quelle ist leer, die Inhalte kommen
      aus den Modulen. Ein Quelltext mit gefüllter Region oder ohne sie (älterer Stand) geht unverändert durch. */
-  const html = studioFertigen((optionen && typeof optionen.html === 'string') ? optionen.html : fs.readFileSync(GEN_PATH, 'utf8'),
-    optionen && optionen.modulOrdner ? { modulOrdner: optionen.modulOrdner } : undefined);
+  // `optionen.nackt`: die Quelldatei selbst, ohne Fertigung (leere Regionen).
+  const html = optionen && optionen.nackt ? fs.readFileSync(GEN_PATH, 'utf8') : studioFertigen((optionen && typeof optionen.html === 'string') ? optionen.html : fs.readFileSync(GEN_PATH, 'utf8'),
+    Object.assign({}, optionen && optionen.modulOrdner ? { modulOrdner: optionen.modulOrdner, oberflaecheOrdner: path.join(REPO, 'tools') } : {}, ersetzt ? { ohneOberflaeche: true } : {}));
   const { script1, script2 } = extrahiereScripts(html);
 
   const documentStub = makeDocument();
@@ -304,6 +354,7 @@ function ladeGenerator(optionen) {
   // Studio-Schritt 5 (12.11.2026): window.jspdf ist die echte Bibliothek des Studios (jsPDF-Block samt Block studio-pdf-schrift),
   // erst beim ersten Zugriff geladen — die übrigen Proben zahlen nichts dafür.
   Object.defineProperty(windowStub, 'jspdf', { configurable: true, enumerable: true, get: () => studioJsPdf(html) });
+  const stub = abWerkStub(optionen && optionen.textsatzModule);
   const sandbox = {
     crypto: studioCrypto,
     TextEncoder, TextDecoder,
@@ -327,14 +378,31 @@ function ladeGenerator(optionen) {
      wählen (V.L) oder eine umgebaute Lesefassung laden (tests/studio-lesefassung.js, dort steht wieder `L('…', '…')`), bekommen
      hier die frühere Wahl: die zweite Sprache bei LANG en, sonst die Quellsprache. */
   sandbox.L = (de, en) => (sandbox.LANG === 'en' ? en : de);
-  const source = script1 + '\n' + script2 + '\n' + EXPORT_HOOK;
+  // Die Regeln der Gestaltung stehen im Block `erscheinungsbild` davor; das Skript des Studios liest sie beim Laden.
+  const regeln = (/\nconst ERSCHEINUNGSBILD_REGELN = Object\.freeze\(\{\n[\s\S]*?\n?\}\);\n/.exec(html) || [''])[0];
+  /* Die Quelldatei selbst trägt die Rechenregeln der Antragsdatei nicht; ihre Namen gibt es erst im gefertigten Studio. */
+  const hook = html.includes('// ==HERAUSGEBER_FORM:BEGIN==') ? EXPORT_HOOK : EXPORT_HOOK.replace(/^ *\/\* PUBLISHER-FORM \*\/.*\n/m, '');
+  const source = regeln + script1 + '\n' + script2 + '\n' + hook;
   vm.runInContext(source, sandbox, { filename: path.basename(GEN_PATH) + '(concat)' });
-
   if (sandbox.__GEN__ && !sandbox.__GEN__.L) sandbox.__GEN__.L = sandbox.L;
+  if (ersetzt) {
+    stub._sofortBereit();
+    const abWerk = optionen.abWerk !== undefined ? optionen.abWerk : abWerkVorgabe();
+    if (abWerk) {
+      sandbox.abWerkModule = (typ) => (Array.isArray(abWerk[typ]) ? abWerk[typ].slice() : typ === 'textsatz' ? stub.abWerkModule(typ) : []);
+      sandbox.abWerkBereit = () => Promise.resolve();
+    }
+    if (typeof sandbox.studioTexteSaeen === 'function') sandbox.studioTexteSaeen(stub.abWerkModule('textsatz'));
+  }
+  // Was der Start vor boot() tut (studioTexteLaden, studioAbWerkLaden), hier synchron. Eine ältere Fassung kennt studioModule nicht.
+  if (typeof sandbox.studioModule === 'function') {
+    if (!ersetzt) sandbox.studioTexteSaeen(sandbox.studioModule('textsatz'));
+    sandbox.studioMarkeSetzen(sandbox.studioModule('branding'));
+  }
   return { V: sandbox.__GEN__, document: documentStub, html, script1, script2, sandbox, windowStub };
 }
 
 module.exports = {
-  ladeGenerator, extrahiereScripts, kryptoBlock, sha256,
+  ladeGenerator, extrahiereScripts, kryptoBlock, sha256, abWerkVorgabe, studioTextsatzModule, abWerkStub,
   GEN_PATH, BLOCK_HASH_ERWARTET, webcrypto,
 };

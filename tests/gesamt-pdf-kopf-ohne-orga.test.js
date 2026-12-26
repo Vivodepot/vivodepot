@@ -1,5 +1,5 @@
 'use strict';
-/* Oben die Person, unten die Orga-Angaben (Produktentscheidung 13.11.2026). Jedes Gesamt-PDF (zeichneVollDepotPdf: Gesamt-PDF,
+/* Oben die Person, unten die Orga-Angaben (Produktentscheidung 13.11.2026). Jedes Gesamt-PDF (drawFlowSheet: Gesamt-PDF,
    Patientenkurzakte, Anlass-PDF) trägt unter dem Titel keinen Vermerk mehr: weder „Erstellt mit …“ noch die Fassung noch den
    Hinweis zur Vollständigkeit. Diese Angaben stehen im Fuß jeder Seite, die Fassung dort genau einmal.
    Belegt: [Kopf·Orga] (Seite 1 oberhalb des ersten Abschnitts), [Fuß·Fassung] (einmal im Fuß), [Fuß·Hinweis] (Vollständigkeit im
@@ -49,7 +49,7 @@ test('[Kopf·Orga] Seite 1 trägt oberhalb des ersten Abschnitts keinen Orga-Ver
   const V = await depot();
   const modell = V.vollDepotModell({ sensibel: true });
   const doc = fakeDoc();
-  V.zeichneVollDepotPdf(doc, modell, Object.assign(V.vollDepotPdfMeta(), { zurueckgehaltenAnzahl: 2 }));
+  V.drawFlowSheet(doc, 'depot', modell, Object.assign(V.vollDepotPdfMeta(), { zurueckgehaltenAnzahl: 2 }));
   const oben = vorErstemAbschnitt(doc, modell);
   assert.deepEqual(orgaFunde(V, oben), [], 'oben: ' + oben.join(' | '));
   assert.ok(!oben.some((x) => x.includes(String(V.STRINGS.pdfHerkunftTeilauszugMehrere).split('{')[0].trim())), 'kein Hinweis zur Vollständigkeit oben');
@@ -58,7 +58,7 @@ test('[Kopf·Orga] Seite 1 trägt oberhalb des ersten Abschnitts keinen Orga-Ver
 test('[Fuß·Fassung] die Fassung steht im Fuß, genau einmal je Seite', async () => {
   const V = await depot();
   const doc = fakeDoc();
-  V.zeichneVollDepotPdf(doc, V.vollDepotModell({ sensibel: true }), V.vollDepotPdfMeta());
+  V.drawFlowSheet(doc, 'depot', V.vollDepotModell({ sensibel: true }), V.vollDepotPdfMeta());
   const fassung = String(V.STRINGS.pdfHerkunftVersion).replace('{version}', V.BUILD_VERSION);
   const seiten = doc.internal.getNumberOfPages();
   for (let p = 1; p <= seiten; p++) {
@@ -70,7 +70,7 @@ test('[Fuß·Fassung] die Fassung steht im Fuß, genau einmal je Seite', async (
 test('[Fuß·Hinweis] der Hinweis zur Vollständigkeit steht im Fuß', async () => {
   const V = await depot();
   const doc = fakeDoc();
-  V.zeichneVollDepotPdf(doc, V.vollDepotModell({ sensibel: true }), Object.assign(V.vollDepotPdfMeta(), { zurueckgehaltenAnzahl: 0 }));
+  V.drawFlowSheet(doc, 'depot', V.vollDepotModell({ sensibel: true }), Object.assign(V.vollDepotPdfMeta(), { zurueckgehaltenAnzahl: 0 }));
   const fuss = V.pdfFussText(Object.assign(V.vollDepotPdfMeta(), { hinweise: [V.STRINGS.pdfHerkunftVollstaendig] }));
   assert.ok(fuss.includes(V.STRINGS.pdfHerkunftVollstaendig), fuss);
   assert.ok(doc._texte().some((x) => x.text.includes(V.STRINGS.pdfHerkunftVollstaendig)), 'der Hinweis ist gezeichnet');

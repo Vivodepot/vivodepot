@@ -118,3 +118,29 @@ test('[Zug3·Familienstand] beide Schreibpfade verdrahtet (sektorFeldSetzen + be
   assert.equal(V.bereichRolle('identity', 'familienstandFeld'), 'maritalStatus',
     'die Rolle zeigt auf genau das Feld, das der Anker früher wörtlich nannte');
 });
+
+// 23.12.2026: welches Instrument welches Ereignis auslöst und welche Kennung die Versichertennummer ist, sagen die Module, nicht der Kern.
+test('[Zug3·Modul·Rot-Beweis] ohne die Angabe im Modul löst kein Instrument ein Ereignis aus; nennt es ein anderes, gilt das andere', async () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const html = require('./produkt-test-backen.js').testProduktText(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'), { slug: 'privat-de' });
+  const regel = /"ereignisBeiNeuemInstrument":\s*\{\s*"custodian-appointment":\s*"betreuung"\s*\}/;
+  assert.match(html, regel, 'Vorbedingung: die Angabe kommt aus dem Modul vorsorge-ablauf');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ereignis-modul-'));
+  const markiert = async (ersatz, instrument) => {
+    const pfad = path.join(tmp, 'kern.html');
+    fs.writeFileSync(pfad, html.replace(regel, ersatz));
+    const { V } = ladeKern({ htmlPfad: pfad });
+    await V.depotAnlegen('ereignis-modul-pw');
+    V.akteurSelbstErklaeren('Prüfung');
+    const id = V.personHinzufuegen({ name: 'Anna Bevollmächtigte' });
+    V.listenEintragHinzufuegen('advanceCare', 'provisionInstruments', { instrument: 'enduring-power-of-attorney', typeOfPowerOfAttorney: 'vorsorge', authorizedPersons: [{ ref: id }] });
+    const zeile = V.getData().sektoren.advanceCare.provisionInstruments[0];
+    V.listenEintragHinzufuegen('advanceCare', 'provisionInstruments', { instrument });
+    return V.dokumenteFuerEintrag('advanceCare', 'provisionInstruments', zeile.id).length;
+  };
+  try {
+    assert.equal(await markiert('"ereignisBeiNeuemInstrument":{"custodian-appointment":"betreuung"}', 'custodian-appointment'), 1);
+    assert.equal(await markiert('"ereignisBeiNeuemInstrument":{}', 'custodian-appointment'), 0);
+    assert.equal(await markiert('"ereignisBeiNeuemInstrument":{"guardian-nomination":"betreuung"}', 'guardian-nomination'), 1);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

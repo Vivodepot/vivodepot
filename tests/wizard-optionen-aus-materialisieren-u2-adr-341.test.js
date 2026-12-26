@@ -254,7 +254,7 @@ test('[U2-ADR-341 · Gegenprobe] Auflage 2: trägt die Quelle einen Verweis und 
       },
       ({ V }) => V,
     );
-  }, /found zero fields with optionenAus/,
+  }, /^Error: wizard-optionenAus-ohne-treffer$/,
   'die Quelle trägt optionenAus, der Durchlauf liest daran vorbei — er muss beim Laden werfen, nicht still durchlaufen');
 });
 
@@ -316,7 +316,7 @@ test('[U2-ADR-346 · Gegenprobe] alle acht katalogOptionenAus-Verweise entfernt,
       },
       ({ V }) => V,
     );
-  }, /found zero fields with katalogOptionenAus/,
+  }, /^Error: wizard-katalogOptionenAus-ohne-treffer$/,
   'alle acht katalogOptionenAus-Verweise sind entfernt — der Katalog-Zweig muss beim Laden werfen, unabhängig vom Situations-Zweig');
 });
 
@@ -344,7 +344,7 @@ test('[U2-ADR-346 · Riegel-Rot-Beweis] `wizards.pvwiz` im Bündel wirft wirklic
   const { V } = require('./load-kern.js').ladeKern();
   assert.throws(
     () => V.buergermodulBuendelAnwenden({ wizards: { pvwiz: { schritte: [] } } }),
-    /wizards. trägt „pvwiz"/,
+    /wizard-nur-ueber-dokumente:pvwiz/,
     'ein `wizards`-Eintrag für `pvwiz` MUSS werfen — er läuft über `dokumente` (U2-ADR-344), '
       + 'nicht über `wizards` (U2-ADR-346). Zwei Wege für denselben Wizard würden sich sonst '
       + 'still überschreiben.',
@@ -355,7 +355,7 @@ test('[U2-ADR-346 · Riegel-Rot-Beweis] `wizards.kiwiz` im Bündel wirft wirklic
   const { V } = require('./load-kern.js').ladeKern();
   assert.throws(
     () => V.buergermodulBuendelAnwenden({ wizards: { kiwiz: { schritte: [] } } }),
-    /wizards. trägt „kiwiz"/,
+    /wizard-nur-ueber-dokumente:kiwiz/,
     'ein `wizards`-Eintrag für `kiwiz` MUSS werfen — er läuft über `dokumente` (U2-ADR-344), '
       + 'nicht über `wizards` (U2-ADR-346). Zwei Wege für denselben Wizard würden sich sonst '
       + 'still überschreiben.',

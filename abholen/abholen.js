@@ -8,6 +8,7 @@
    frei eingegebene Adresse, nur dort gilt connect-src https:. Jede Seite lädt nur die Module ihres Wegs und nimmt beim
    Rücksprung nur einen Vorgang ihres Wegs an. */
 (function () {
+  if (!self.VD_ABHOLEN_KONFIG) throw new Error('seiten-module-fehlen');   // ohne die eingesetzte Marke läuft die Seite nicht
   var WAHL = 'vd-abholen-wahl';
   var A = self.vdAbholenAnmeldung, D = self.vdAbholenDaten;
   var T = null, VERZ = null, MODULE = {};
@@ -22,6 +23,11 @@
     Object.keys(werte || {}).forEach(function (w) { s = s.split('{' + w + '}').join(String(werte[w])); });
     return s;
   }
+  /* Two entries, joined by the text of the language; a module that forgets {a} or {b} loses no entry (built-in rule as in the core). */
+  function verbunden(a, b) {
+    var form = t('aufzaehlungWeiter'), regel = form.indexOf('{a}') >= 0 && form.indexOf('{b}') >= 0 ? form : '{a} · {b}';
+    return regel.replace(/\{([ab])\}/g, function (_, k) { return k === 'a' ? a : b; });
+  }
   function fehlerText(e) {
     var code = String((e && e.message) || '');
     if (/^abruf-5\d\d$/.test(code)) code = 'abruf-5xx';
@@ -31,8 +37,10 @@
 
   function spracheWaehlen(vz) {
     var q = new URLSearchParams(location.search).get('sprache');
-    var wunsch = [q].concat(navigator.languages || [navigator.language]).filter(Boolean).map(function (s) { return String(s).slice(0, 2).toLowerCase(); });
-    return wunsch.find(function (s) { return vz.sprachen.indexOf(s) >= 0; }) || vz.standard;
+    var wunsch = [q].concat(navigator.languages || [navigator.language]).filter(Boolean);
+    // For each wish the whole code first (pt-BR as a language of its own), then the language without a region.
+    var find = function (code) { return vz.sprachen.find(function (s) { return s.toLowerCase() === code; }); };
+    return wunsch.map(function (s) { var w = String(s).toLowerCase(); return find(w) || find(w.split('-')[0]); }).find(Boolean) || vz.standard;
   }
   function modulPruefen(m, id) {
     if (!m || m.id !== id || typeof m.name !== 'string' || typeof m.scope !== 'string' || !Array.isArray(m.abfragen)) throw new Error('modul-ungueltig');
@@ -41,6 +49,7 @@
 
   function texteSetzen() {
     document.documentElement.lang = T.sprache;
+    document.documentElement.dir = T.schreibrichtung;
     $('titel').textContent = t('titel'); document.title = t('titel');
     $('einleitung').textContent = t('einleitung');
     if (ART === 'fest') $('einrichtung-beschriftung').textContent = t('einrichtung');
@@ -73,7 +82,7 @@
   function dateiKnopf(text, name, inhalt) {
     var b = document.createElement('button'); b.type = 'button'; b.textContent = text;
     b.addEventListener('click', function () {
-      var url = URL.createObjectURL(new Blob([JSON.stringify(inhalt, null, 2)], { type: 'application/fhir+json' }));
+      var url = URL.createObjectURL(new Blob([JSON.stringify(inhalt, null, 2)], { type: D.MEDIENTYP }));
       var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
     });
@@ -91,9 +100,9 @@
       var bundle = D.sammlung(erg.ressourcen, s.basis, zeit);
       if (!bundle && !erg.dokumente.length) throw new Error('nichts-abgeholt');
       $('stand').textContent = t('abgeholt', { anzahl: erg.ressourcen.length + erg.dokumente.length });
-      if (erg.nichtAngeboten.length) { $('nicht-angeboten').textContent = t('nichtAngeboten', { liste: erg.nichtAngeboten.join(', ') }); $('nicht-angeboten').hidden = false; }
-      if (bundle) dateiKnopf(t('dateiSpeichern'), D.dateiname(s.basis, zeit), bundle);
-      erg.dokumente.forEach(function (d, i) { dateiKnopf(t('dokumentSpeichern', { titel: d.titel || String(i + 1) }), D.dateiname(s.basis, zeit, i + 1), d.bundle); });
+      if (erg.nichtAngeboten.length) { $('nicht-angeboten').textContent = t('nichtAngeboten', { liste: erg.nichtAngeboten.reduce(function (a, b) { return verbunden(a, b); }) }); $('nicht-angeboten').hidden = false; }
+      if (bundle) dateiKnopf(t('dateiSpeichern'), D.dateiname(T.dateiname, s.basis, zeit), bundle);
+      erg.dokumente.forEach(function (d, i) { dateiKnopf(t('dokumentSpeichern', { titel: d.titel || String(i + 1) }), D.dateiname(T.dateinameDokument, s.basis, zeit, i + 1), d.bundle); });
     });
   }
 

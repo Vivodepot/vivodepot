@@ -13,6 +13,8 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { ladeKern } = require('./load-kern.js');
+const { vorlageAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
+const { REPO, DOKUMENT_MODUL_PFADE_4 } = require('../tools/lib/vier-produkte.js');
 
 const PW = 'pw';
 async function frischMitDepot() {
@@ -103,7 +105,7 @@ test('3c) Dokument-Generator ist Zusammensteller: gewählte Bausteine 1:1, Bezug
   for (const z of sitZeilen) assert.ok(alleLabels.has(z.slice(2)), 'Situations-Zeile wörtlich aus PV_BMJ: ' + z);
 });
 
-test('3d) SP-Wortlaut-Korrekturen (BMJ 1:1): Organspende-Vorrang, Verbindlichkeit-Rollen, Aktualisierung', async () => {
+test('3d) SP-Wortlaut-Korrekturen (BMJ 1:1): Organspende-Vorrang, Aktualisierung', async () => {
   const { V } = await frischMitDepot();
   const def = V.WIZARD_BY_ID.pvwiz;
   const setz = (fid, wert) => V.wizardSchrittSetzen('pvwiz', def.schritte.findIndex(s => s.feld.id === fid), wert);
@@ -130,6 +132,14 @@ test('3d) SP-Wortlaut-Korrekturen (BMJ 1:1): Organspende-Vorrang, Verbindlichkei
   const t2 = V2.pvDokumentAbschnitte().flatMap(a => a.zeilen).join('\n');
   assert.ok(!t2.includes('gehen die Bestimmungen in meiner Patientenverfügung vor.'), 'kein Vorrang bei Ablehnung');
 
+  // Aktualisierung (2.14): amtlicher Platzhalter „(Zeitangabe)".
+  const bef = V.PV_BMJ.steps.find(s => s.feld.id === 'validityDuration').feld.optionen.find(o => o.wert === 'befristet').label;
+  assert.ok(bef.includes('nach Ablauf von (Zeitangabe)'), 'amtlicher Platzhalter (Zeitangabe)');
+  assert.ok(!bef.includes('einer bestimmten Zeit'), 'alte Formulierung raus');
+});
+
+test('3d-Rollen) SP-Wortlaut-Korrekturen (BMJ 1:1): Verbindlichkeit-Rollen, Auswahl und Dokument gleich', async () => {
+  const { V } = await frischMitDepot();
   // Verbindlichkeit (2.6): amtliche Rollen-Wortlaute; Option-Label == Dokument-Text (kein Drift).
   for (const wert of ['bevollmaechtigt', 'betreuer', 'arzt']) {
     const optLabel = V.PV_BMJ.steps.find(s => s.feld.id === 'whoseViewMattersIfUnregulated').feld.optionen.find(o => o.wert === wert).label;
@@ -140,12 +150,27 @@ test('3d) SP-Wortlaut-Korrekturen (BMJ 1:1): Organspende-Vorrang, Verbindlichkei
   // beide Vorkommen (reichweite + widerruf) identisch amtlich
   const wr = V.PV_BMJ.steps.find(s => s.feld.id === 'whoseViewMattersIfDeviatingWill').feld.optionen.map(o => o.label).join('|');
   assert.ok(wr.includes('der behandelnden Ärztin oder dem behandelnden Arzt.') && wr.includes('anderer Person: …'), 'Widerruf-Rollen amtlich');
-
-  // Aktualisierung (2.14): amtlicher Platzhalter „(Zeitangabe)".
-  const bef = V.PV_BMJ.steps.find(s => s.feld.id === 'validityDuration').feld.optionen.find(o => o.wert === 'befristet').label;
-  assert.ok(bef.includes('nach Ablauf von (Zeitangabe)'), 'amtlicher Platzhalter (Zeitangabe)');
-  assert.ok(!bef.includes('einer bestimmten Zeit'), 'alte Formulierung raus');
 });
+
+/* Die Rollen im Dokument kommen aus dem Dokumentmodul. Diese Probe liest es über den Weg der Anwendung (vorlageAufloesen) und läuft darum auch
+   im öffentlichen Zuschnitt, dort gegen das erfundene Gegenstück. Den amtlichen Wortlaut prüft „3d-Rollen“. */
+test('3d-Rollen-Form) jede Rolle im Dokument ist der Text des Dokumentmoduls, der Name kommt an seine Stelle', async () => {
+  const { V } = await frischMitDepot();
+  const treffer = DOKUMENT_MODUL_PFADE_4.map((p) => rollenTexte(JSON.parse(fs.readFileSync(vorlageAufloesen(REPO, p), 'utf8')))).filter(Boolean);
+  assert.equal(treffer.length, 1, 'genau ein Dokumentmodul des Rezepts trägt die Rollen');
+  const [texte] = treffer;
+  const rollen = ['bevollmaechtigt', 'betreuer', 'arzt'];
+  for (const wert of rollen) assert.equal(V._pvRolleLabel(wert), texte.rollen[wert], wert);
+  assert.equal(new Set(rollen.map((x) => V._pvRolleLabel(x))).size, rollen.length, 'zwei Rollen tragen denselben Text');
+  assert.equal(V._pvRolleLabel('andere', 'Frau Muster'), String(texte.rolleAndere || '{name}').replace('{name}', () => 'Frau Muster'));
+  assert.equal(V._pvRolleLabel('gibt-es-nicht'), '', 'eine unbekannte Rolle hat keinen Text');
+});
+function rollenTexte(o) {
+  if (!o || typeof o !== 'object') return null;
+  if (o.rollen && typeof o.rollen === 'object' && 'bevollmaechtigt' in o.rollen) return o;
+  for (const v of Object.values(o)) { const f = rollenTexte(v); if (f) return f; }
+  return null;
+}
 
 test('3e) Aktualisierung (2.14): Frist wird INLINE in „(Zeitangabe)" eingesetzt, kein Zusatzsatz', async () => {
   // Mit Eingabe: Frist ersetzt den Platzhalter im EINEN amtlichen Satz.

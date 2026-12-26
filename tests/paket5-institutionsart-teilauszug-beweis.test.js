@@ -4,7 +4,7 @@
    der native Bestand unangetastet
    ────────────────────────────────────────────────────────────────────────────
    NICHT das, was der Name „Teilauszug" zuerst vermuten lässt: die zwölf nativen
-   Institutions-Arten werden hier NICHT aus `INSTITUTION_ART`/
+   Institutions-Arten werden hier NICHT aus
    `INSTITUTION_ART_EINGEBAUT` entfernt. Zwei unabhängige Gründe, beide in
    U2-ADR-274 ausführlich:
 
@@ -54,11 +54,7 @@ const ECHTE_ZWOELF = Object.freeze({
 function kernkopieOhneNativeInstitutionsarten() {
   const echterPfad = path.join(__dirname, '..', 'vivodepot.html');
   const html = fs.readFileSync(echterPfad, 'utf8');
-  const marker = "const INSTITUTION_ART_EINGEBAUT = Object.freeze([\n"
-    + "  'krankenkasse', 'pflegekasse', 'pflegedienst', 'krankenhaus', 'arztpraxis', 'bestatter',\n"
-    + "  'bank', 'versicherung', 'standesamt', 'meldebehoerde', 'behoerde', 'arbeitgeber',\n"
-    + "  'apotheke', // U2-ADR-523\n"
-    + "]);";
+  const marker = "const INSTITUTION_ART_EINGEBAUT = inhaltAusModul('institutions-arten', 'liste');";
   if (!html.includes(marker)) {
     throw new Error('INSTITUTION_ART_EINGEBAUT-Block nicht im erwarteten Wortlaut gefunden — '
       + 'Test veraltet gegen den aktuellen Kern (nach U2-ADR-275), nicht stillschweigend anpassen.');

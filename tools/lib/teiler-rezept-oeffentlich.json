@@ -1,0 +1,15 @@
+{
+  "modulTyp": "teilerAbWerk",
+  "zweck": "Öffentliches Rezept der Seite „Schlüssel teilen“, gleicher Inhalt. Pfade relativ zu tools/.",
+  "textsaetze": [
+    "teiler-textsatz-de-modul.json",
+    "teiler-textsatz-en-modul.json"
+  ],
+  "beischriftSprache": "en",
+  "erscheinungsbild": "erscheinung/erscheinungsbild-teiler-modul.json",
+  "marke": "marken/vivodepot-marke.json",
+  "commonPasswords": "key-file-passwords-modul.json",
+  "schluesselInhaber": "Vivodepot GmbH",
+  "kennungVorgabe": "vivodepot-trust-authority-v2",
+  "dateiPraefix": "vivodepot"
+}

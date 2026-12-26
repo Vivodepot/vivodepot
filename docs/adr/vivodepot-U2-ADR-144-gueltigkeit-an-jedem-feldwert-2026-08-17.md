@@ -130,3 +130,13 @@ Nachzulesen in `U2-ADR-148`.
 Feld ohne Gültigkeitsangabe verhält sich exakt wie vor dem Umbau" (§3) und der Schnitt der Stufe
 63 → 64 (§5).
 
+## Nachtrag 23.12.2026: ein nicht eingeordneter Schlüssel wird zurückgehalten
+
+Der Vollexport ohne Freigabe sensibler Angaben kennt drei Listen: zurückgehalten, strukturell, je Eintrag entschieden. Ein Schlüssel
+der obersten Ebene, der in keiner der drei steht, ging bisher mit. Er wird jetzt zurückgehalten, bis er eingeordnet ist; der Umzug
+(mit Freigabe) nimmt ihn mit. Die Schlüssel, die erst im Gebrauch entstehen und schon bisher mitgingen, stehen dafür namentlich in
+`VOLLEXPORT_STRUKTURELL_SCHLUESSEL`; der Export eines vorhandenen Depots ändert sich nicht.
+
+Einen Schlüssel, der zu einem Thema gehört, meldet das Thema mit `_depotSchluesselAnmelden` an. Er steht dann im leeren Depot, wird
+zurückgehalten und beim Umzug mitgenommen. Angemeldet wird nur im Kern selbst, nie aus einem Depot oder einem geladenen Modul.
+Probe: `tests/kern-raus-altbestand-modul-probe.test.js`.

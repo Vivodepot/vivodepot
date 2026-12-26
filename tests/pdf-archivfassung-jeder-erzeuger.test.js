@@ -9,12 +9,13 @@
    Dazu die reinen Teile: das XMP trägt Teil und Stufe und spiegelt die Info-Werte, das Datum wird ISO 8601.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 const ABSTAND = 8;
 
 function erzeugerOhneArchiv(text) {

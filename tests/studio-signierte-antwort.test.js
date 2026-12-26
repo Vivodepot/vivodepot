@@ -163,3 +163,15 @@ test('[Studio·Signatur·Rot-Beweis] ohne die Signaturprüfung öffnet das Studi
   const { karten } = await oeffneImStudio([await einmalJwe(signiert(), { cty: 'JWT' })], STUDIO.replace(zweig, '        if (false) {'));
   assert.equal(karten.length, 0, 'ohne Prüfung ist der JWS kein lesbarer Datensatz');
 });
+
+// Zwei Fälle, zwei Sätze: Eine Antwort kann auch ohne Schlüssel scheitern, deshalb steht dort nicht der Satz zum Signieren.
+test('[Studio·Antwort] scheitert die Antwort oder das Signieren, steht je Fall der eigene Satz', () => {
+  const lies = (p) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', p), 'utf8');
+  const texte = JSON.parse(lies('tools/textsatz-de-studio-modul.json')).texte;
+  assert.equal(texte['studio:antwortKonnteNichtErzeugtWerden.text'], 'Antwort konnte nicht erzeugt werden.');
+  assert.equal(texte['studio:signierenFehlgeschlagen.text'], 'Signieren fehlgeschlagen.');
+  const quelle = lies('vivodepot-studio.html');
+  const anzeige = /baueVereinbarungsAntwortSigniert\(antwort, state, null\)\);\s*\} catch \(e\) \{[\s\S]*?fehlerSatz\(e\) \|\| T\('([^']+)'\)/.exec(quelle);
+  assert.equal(anzeige && anzeige[1], 'studio:antwortKonnteNichtErzeugtWerden.text');
+  assert.equal(quelle.split("fehlerSatz(e) || T('studio:signierenFehlgeschlagen.text')").length - 1, 4);
+});

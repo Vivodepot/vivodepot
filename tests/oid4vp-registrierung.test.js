@@ -2,7 +2,7 @@
 /* ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
    oid4vp-registrierung.test.js — Schritt 9 der Anfrageprüfung: das Registrierungszertifikat in verifier_info (U2-ADR-501 Punkt 18)
    ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Gegenstand: oid4vpAnfragePruefen in der Spanne OID4VP-ANFRAGE von vivodepot.html, Schritt 9 (_anfrageRegistrierungPruefen).
+   Gegenstand: `openid4vp.check-request` aus crypto/openid4vp.js, Schritt 9 (checkRegistration).
    Quellen: OpenID4VP 1.0 §5.1; ETSI TS 119 472-2 V1.3.1 §6.3.2.2 (RO-01 bis RO-16); ETSI TS 119 475 V1.2.1.
    Was gilt, je mit eigenem Fall:
    · ein gültiges Zertifikat unter einem Registrar-Anker gibt registrierung.stand „registriert“, mit Zweck, Name und Ablauf; data in
@@ -18,21 +18,17 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
+const O = require('./helfer/openid4vp.js');
 const W = require('./lib/wrprc-test-material.js');
 const Z = require('./lib/x509-test-zertifikate.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-const NAMEN = ['oid4vpAnfragePruefen', 'OID4VP_REGISTRAR_ANKER'];
 const JETZT = '2026-11-04T12:00:00Z';
 const LISTE_BIS = '2026-12-31T00:00:00Z';
 const VCT = 'urn:beispiel:nur-test:1';
 
 let _K = null;
-const K = () => (_K = _K || ladeKern({ zusatzBindungen: NAMEN }).V.__zusatz);
+const K = () => (_K = _K || O.functionsOf(ladeKern({ zusatzBindungen: O.BINDINGS }).V.__zusatz));
 const b64u = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
 
 /* Eine Stelle mit organizationIdentifier W.KENNUNG, client_id x509_hash, und ein Registrar. */
@@ -50,7 +46,7 @@ function anfrage(n) {
   return eingabe + '.' + crypto.sign('sha256', Buffer.from(eingabe), { key: S.blattSchluessel.privat, dsaEncoding: 'ieee-p1363' }).toString('base64url');
 }
 const opts = (extra) => Object.assign({ anker: S.anker, ankerGueltigBis: LISTE_BIS, jetzt: JETZT, registrarAnker: REG.anker }, extra || {});
-const pruefen = async (jws, o, kern) => ({ ...(await (kern || K()).oid4vpAnfragePruefen(jws, o || opts())) });
+const pruefen = async (jws, o, kern) => ({ ...(await (kern || K()).checkRequest(jws, o || opts())) });
 const mitZert = (wrprc, weitere) => ({ verifier_info: [W.verifierInfo(wrprc)].concat(weitere || []) });
 
 test('[Registrierung·gültig] Zertifikat unter dem Registrar-Anker: „registriert“, mit Zweck, Name, Nutzung und Ablauf', async () => {
@@ -170,24 +166,31 @@ test('[Registrierung·abgewiesen] je Detail ein Fall', async () => {
 });
 
 test('[Registrierung·Wächter] die Registrar-Anker im Produkt: leer, oder jede Zeile nennt ein Wort mit Datum', () => {
-  assert.ok(Object.isFrozen(K().OID4VP_REGISTRAR_ANKER));
-  const m = /const OID4VP_REGISTRAR_ANKER = Object\.freeze\(\[([\s\S]*?)\]\);/.exec(KERN);
-  assert.ok(m, 'Vorbedingung: die Liste steht im Kern');
+  const m = /const REGISTRAR_ANCHORS = Object\.freeze\(\[([\s\S]*?)\]\);/.exec(O.TEXT);
+  assert.ok(m, 'Vorbedingung: die Liste steht eingefroren in der Datei');
   const zeilen = m[1].split('\n').map((z) => z.trim()).filter(Boolean);
   for (const z of zeilen) assert.match(z, /mit Wort vom \d{4}-\d{2}-\d{2}/, 'Anker ohne Wort: ' + z.slice(0, 80));
-  assert.equal(K().OID4VP_REGISTRAR_ANKER.length, zeilen.length, 'je Anker genau eine Zeile');
+  // Genau eine Lesestelle: keine andere Quelle für Anker als die Liste und das, was der Aufrufer für die Probe mitgibt.
+  assert.equal(O.CODE.split('REGISTRAR_ANCHORS').length, 3, 'einmal gesetzt, einmal gelesen');
 });
 
-const ABGLEICH = '  const mehr = _registrierungAbgleich(nutzlast.dcql_query, n.credentials);';
+const ABGLEICH = '  const more = moreThanRegistered(payload.dcql_query, n.credentials);';
 test('[Registrierung·Rot-Beweis] ohne den Abgleich nähme der Kern eine Anfrage an, die mehr verlangt, als registriert ist', async () => {
-  assert.equal(KERN.split(ABGLEICH).length, 2, 'Vorbedingung: der Abgleich steht genau einmal');
   const mehr = anfrage(Object.assign(mitZert(W.wrprc(REG, W.nutzlast())), { dcql_query: { credentials: [{ id: 'a', format: 'dc+sd-jwt', meta: { vct_values: [VCT] }, claims: [{ path: ['family_name'] }] }] } }));
   assert.equal((await pruefen(mehr)).grund, 'registrierung-abgewiesen', 'der Kern selbst weist ab');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-oid4vp-registrierung-rot-'));
+  const k = O.weakenedKernel(ABGLEICH, '  const more = null;', 'der Abgleich');
   try {
-    const p = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(p, KERN.replace(ABGLEICH, '  const mehr = null;'));
-    const R = ladeKern({ htmlPfad: p, backen: true, zusatzBindungen: NAMEN }).V.__zusatz;
+    const R = O.functionsOf(ladeKern({ htmlPfad: k.p, zusatzBindungen: O.BINDINGS }).V.__zusatz);
     assert.equal((await pruefen(mehr, opts(), R)).gueltig, true, 'die geschwächte Fassung nimmt das Mehrverlangen an — die Probe oben würde rot');
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { k.away(); }
+});
+
+test('[Registrierung·Typ·Rot-Beweis] ein Kern mit einem anderen Typ nähme ein Zertifikat mit fremdem typ an', async () => {
+  const fremd = anfrage(mitZert(W.wrprc(REG, W.nutzlast(), { kopf: { typ: 'JWT' } })));
+  assert.equal((await pruefen(fremd)).grund, 'registrierung-abgewiesen', 'der Kern selbst weist ab');
+  const k = O.weakenedKernel("const REGISTRATION_TYPE = 'rc-wrp+jwt';", "const REGISTRATION_TYPE = 'JWT';", 'der Typ der Registrierung');
+  try {
+    const R = O.functionsOf(ladeKern({ htmlPfad: k.p, zusatzBindungen: O.BINDINGS }).V.__zusatz);
+    assert.equal((await pruefen(fremd, opts(), R)).gueltig, true, 'die geschwächte Fassung nimmt den fremden Typ an');
+  } finally { k.away(); }
 });

@@ -21,10 +21,11 @@
             verlustfrei importiert (validiereSubmission == 0; Anbieter-Daten +
             publicKeyJwk übernommen; VC ausstellbar & verifizierbar).
      T-A-07 Sorge-Markierung — „Sub-tauglich“ erscheint korrekt im Paket.
-     T-A-08 Block-Integrität — VdCrypto-Block-Hash == Kern (4cd539cd…);
+     T-A-08 Block-Integrität — VdCrypto-Block-Hash == Kern (e0d98065…);
             JWS-Block byte-identisch zum Kern.
    ════════════════════════════════════════════════════════════════════════ */
 const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -302,10 +303,10 @@ test('[Klasse-A · Gegenprobe] ein Zusatzfeld auf PAKET-Ebene (nicht nur im temp
 test('[Klasse-A] T-A-08 Block-Integrität: VdCrypto-Hash == Kern; JWS byte-identisch', () => {
   const { script1, script2 } = ladeGenerator();
   // VdCrypto-Block-Hash byte-identisch zur Bürger-App / zum Issuer.
-  assert.equal(sha256(kryptoBlock(script1)), BLOCK_HASH_ERWARTET, 'VdCrypto-Block-Hash muss 4cd539cd… sein');
+  assert.equal(sha256(kryptoBlock(script1)), BLOCK_HASH_ERWARTET, 'VdCrypto-Block-Hash muss e0d98065… sein');
 
   // JWS-Block byte-identisch zum Kern.
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const kern = mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
   const B = '// >>> VIVODEPOT-JWS-BLOCK BEGIN', E = '// >>> VIVODEPOT-JWS-BLOCK END <<<';
   const kernJws = kern.slice(kern.indexOf(B), kern.indexOf(E) + E.length);
   const genJws = script2.slice(script2.indexOf(B), script2.indexOf(E) + E.length);
@@ -419,7 +420,7 @@ function klasseAOhneKernGleicheBibliotheken(html, kern) {
   }
   return rest;
 }
-const KLASSE_A_KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KLASSE_A_KERN = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 
 test('[Klasse-A·Rot-Beweis] eine Bibliothek fällt nur byte-gleich zum Kern heraus; ein Byte anders oder Code außerhalb bleibt rot', () => {
   const block = klasseAVdLibBlock(KLASSE_A_KERN, 'jspdf');
@@ -433,7 +434,7 @@ test('[Klasse-A·Rot-Beweis] eine Bibliothek fällt nur byte-gleich zum Kern her
 });
 
 test('[Klasse-A] Sicherheit: kein Storage, kein Netzwerk in der Generator-Quelle', () => {
-  const html = klasseAOhneKernGleicheBibliotheken(fs.readFileSync(GEN_PATH, 'utf8'), KLASSE_A_KERN);
+  const html = klasseAOhneKernGleicheBibliotheken(mitBibliothekenLesen(GEN_PATH), KLASSE_A_KERN);
   // Ausführungs-Muster (nicht bloße Erwähnungen in Kommentaren/Doku):
   KLASSE_A_MUSTER.forEach((re) => assert.equal(re.test(html), false, 'verbotenes Ausführungs-Muster gefunden: ' + re));
   // CSP-Meta vorhanden mit connect-src 'none'
@@ -1075,9 +1076,9 @@ test('[RR-10] ohne Private-Key entsteht additiv ein unsignierter Umschlag, kein 
 
 test('[RR-11] Grund-Parität mit dem echten (inline) Kern-Prüfer für jeden Ablehnungsfall der Maske', () => {
   const { V: GEN } = ladeGenerator();
-  /* R1 (U2-ADR-504 § 3, Punkt 4): Parität mit dem Kern OHNE Ab-Werk-Saat (nacktes Gerüst) — wie das Studio reserviert er keinen
-     Code. Die Reservierung im DE-Produkt hält [RR-04·Rot-Beweis]. */
-  const { V: KERN } = require('./load-kern.js').ladeKern({ blank: true });
+  /* R1 (U2-ADR-504 § 3, Punkt 4): Parität mit einem Produkt OHNE Rechtsraum ab Werk — wie das Studio reserviert es keinen Code. Seine
+     Dokumenttypen kennt es aus den Inhalts-Modulen. Die Reservierung im DE-Produkt hält [RR-04·Rot-Beweis]. */
+  const { V: KERN } = require('./load-kern.js').ladeKern({ rechtsraumModule: [] });
   assert.deepEqual(Object.keys(KERN._rechtsraumAbWerkRegistrySeed()), [], 'Vorbedingung: der Vergleichskern hat keine Ab-Werk-Saat');
   const faelle = [
     { modulTyp: 'rechtsraum', rechtsraum: '', moduleVersion: 1, typen: { will: { katalogVersion: 1 } } },
@@ -1086,13 +1087,37 @@ test('[RR-11] Grund-Parität mit dem echten (inline) Kern-Prüfer für jeden Abl
     { modulTyp: 'rechtsraum', rechtsraum: 'AT', moduleVersion: 1, typen: {} },
     { modulTyp: 'rechtsraum', rechtsraum: 'AT', moduleVersion: 1, typen: { will: { katalogVersion: 1, wortlaut: 'x' } } },
     { modulTyp: 'rechtsraum', rechtsraum: 'AT', moduleVersion: 1, sprache: 'de', typen: { will: { katalogVersion: 1, wortlaut: 'x' } } },
+    { modulTyp: 'rechtsraum', rechtsraum: 'AT', moduleVersion: 1, typen: { 'unbekannter-typ': { katalogVersion: 1 } } },
+    { modulTyp: 'rechtsraum', rechtsraum: 'AT', moduleVersion: 1, typen: { will: { katalogVersion: 1 }, 'unbekannter-typ': { katalogVersion: 1 } } },
+    ...[...KERN._RECHTSRAUM_TYPEN].map((t) => ({ modulTyp: 'rechtsraum', rechtsraum: 'AT', moduleVersion: 1, typen: { [t]: { katalogVersion: 1 } } })),
   ];
   for (const f of faelle) {
     const g = GEN.rechtsraumModulPruefen(f);
     const k = kernRechtsraumPruefen(KERN, f);
     assert.equal(g.gueltig, k.gueltig, 'gueltig muss übereinstimmen: ' + JSON.stringify(f));
     assert.equal(g.grund, k.grund, 'grund muss übereinstimmen: ' + JSON.stringify(f));
+    assert.deepEqual(rein(g.verworfene), rein(k.verworfene), 'verworfene müssen übereinstimmen: ' + JSON.stringify(f));
   }
+});
+
+test('[RR-11·Land] ein Produkt ohne Rechtsraum ab Werk nimmt das Rechtsraum-Modul eines Landes an; ein unbekannter Typ bleibt abgewiesen', async () => {
+  const { V: KERN } = require('./load-kern.js').ladeKern({ rechtsraumModule: [] });
+  assert.deepEqual(rein(KERN._rechtsraumAbWerkRegistrySeed()), {}, 'Vorbedingung: kein Rechtsraum ab Werk');
+  const modul = (typen) => ({ modulTyp: 'rechtsraum', rechtsraum: 'XA', moduleVersion: 1, typen });
+  await KERN.depotAnlegen('test-pw-12345');
+  KERN.akteurSelbstErklaeren('B');
+  const ja = await einlassenSigniert(KERN, JSON.stringify(modul({ will: { katalogVersion: 1 }, 'living-will': { katalogVersion: 1 } })));
+  assert.equal(ja.angenommen, true, 'angenommen: ' + ja.grund);
+  // Dieselbe Antwort wie der Kern mit fester Typliste (v1111).
+  assert.deepEqual(rein(kernRechtsraumPruefen(KERN, modul({ 'unbekannter-typ': { katalogVersion: 1 } }))),
+    { gueltig: false, grund: 'typen', verworfene: [{ typ: 'unbekannter-typ', grund: 'namensraum' }] });
+  assert.equal(kernRechtsraumPruefen(KERN, modul({ tpl_eigener: { katalogVersion: 1 } })).gueltig, true, 'ein eigener Typ mit tpl_ geht weiter');
+});
+test('[RR-11·Rot-Beweis] ohne die Dokumenttypen des Produkts kennt der Kern keinen Typ, und das Land wird abgewiesen', () => {
+  const { V: KERN } = require('./load-kern.js').ladeKern({ blank: true });
+  assert.deepEqual(rein(KERN._RECHTSRAUM_TYPEN), []);
+  assert.deepEqual(rein(kernRechtsraumPruefen(KERN, { modulTyp: 'rechtsraum', rechtsraum: 'XA', moduleVersion: 1, typen: { will: { katalogVersion: 1 } } })),
+    { gueltig: false, grund: 'typen', verworfene: [{ typ: 'will', grund: 'namensraum' }] });
 });
 
 /* ── EINLASS_REGISTER-Ausbau, format (27.08.2026) ──────────────────────────────────────────
@@ -1322,10 +1347,11 @@ test('[BD-06] Grund-Parität mit dem echten Kern-Prüfer für jeden Ablehnungsfa
 
 // ── Einreichadresse (16.09.2026) ────────────────────────────────────────────
 test('[Generator·Einreichen] nach dem Submission-Paket nennt der Generator die Einreichadresse — keine erfundene „in der Begrüßung genannte"', () => {
-  const quelle = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
-  assert.match(quelle, /const EINREICH_ADRESSE = 'register@vivodepot\.de';/);
+  const quelle = mitBibliothekenLesen(require('node:path').join(__dirname, '..', 'vivodepot-studio.html'));
+  assert.ok(!/register@/.test(quelle), 'die Adresse steht im Marken-Modul, nicht im Studio');
+  assert.equal(JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'tools', 'studio-branding-modul.json'), 'utf8')).kontakt, 'register@vivodepot.de');
   const erfolg = quelle.slice(quelle.indexOf('function fertigKarteZeigen('), quelle.indexOf('function fertigKarteZuruecksetzen('));
   assert.ok(erfolg.length > 0, 'Vorbedingung: der Erfolgs-Abschnitt ist gefunden');
-  assert.ok(erfolg.includes('EINREICH_ADRESSE'), 'die Erfolgsmeldung nennt die Einreichadresse nicht');
+  assert.ok(erfolg.includes('submissionAddressText()'), 'die Erfolgsmeldung nennt die Einreichadresse nicht');
   assert.ok(!/in der Begrüßung genannte/.test(quelle), 'der Verweis auf eine Adresse, die die Begrüßung nie nannte, ist zurück');
 });

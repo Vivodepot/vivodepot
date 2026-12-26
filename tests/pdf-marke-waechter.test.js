@@ -9,11 +9,12 @@
    wird rot, ohne dass jemand an diese Datei denkt. Rot-Beweis: derselbe Lauf gegen eine Kopie mit entferntem Aufruf.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 const HELFER = /\b(?:pdfMarke(?:KopfZeichnen|FussAufAllenSeiten)|pdfKopfZeichnen)\(/;   // pdfKopfZeichnen: der Rahmen der Ausgaben (Zielbild S6), liest _pdfMarke
 
 // Funktionsrümpfe des Kerns: Name → Text (top-level `function`/`async function` bis zur nächsten Zeile `}`).
@@ -29,10 +30,10 @@ function rumpfe(quelle) {
 }
 function erreichtHelfer(name, r, tiefe = 0, gesehen = new Set()) {
   const f = r.get(name);
-  if (!f || gesehen.has(name) || tiefe > 2) return false;
+  if (!f || gesehen.has(name) || tiefe > 3) return false;
   gesehen.add(name);
   if (HELFER.test(f.text)) return true;
-  const aufrufe = [...f.text.matchAll(/\b(zeichne[A-Za-z]*)\(/g)].map((x) => x[1]);
+  const aufrufe = [...f.text.matchAll(/\b((?:zeichne|draw|_sheet)[A-Z][A-Za-z]*)\(/g)].map((x) => x[1]);
   return aufrufe.some((n) => erreichtHelfer(n, r, tiefe + 1, gesehen));
 }
 function erzeugerOhneMarke(quelle) {
@@ -52,8 +53,8 @@ test('jeder PDF-Erzeuger erreicht einen Marken-Helfer', () => {
   assert.deepEqual(ohne, []);
 });
 
-test('Rot-Beweis: ohne den Aufruf in zeichneNotfallkarte wird flowNotfallkartePdf gemeldet', () => {
-  const kopie = KERN.replace("pdfMarkeFussAufAllenSeiten(doc, RAND, 2.6, 'mm');", '');
+test('Rot-Beweis: ohne den Aufruf in _sheetSurfaces wird flowCardPdf gemeldet', () => {
+  const kopie = KERN.replace("pdfMarkeFussAufAllenSeiten(doc, left, NK.laenge('markeUnten'), 'mm');", '');
   assert.notEqual(kopie, KERN);
-  assert.deepEqual(erzeugerOhneMarke(kopie).ohne, ['flowNotfallkartePdf']);
+  assert.deepEqual(erzeugerOhneMarke(kopie).ohne, ['flowCardPdf']);
 });

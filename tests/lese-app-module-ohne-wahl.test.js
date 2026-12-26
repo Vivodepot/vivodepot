@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeLesen, LESEN_PATH, webcrypto } = require('./load-lesen.js');
 const { ladeKern } = require('./load-kern.js');
+const { probeManifestOpts, depotModule } = require('./helfer/probe-manifest.js');
 
 const LESE_HTML = fs.readFileSync(LESEN_PATH, 'utf8');
 const KERN_HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
@@ -68,9 +69,9 @@ function depotMitAllen() {
   for (const slot of Object.keys(MODULE)) d[slot] = [kopie(MODULE[slot])];
   return d;
 }
-async function oeffnen(html, d) {
+async function oeffnen(html, d, opts) {
   const { V } = ladeLesen(Object.assign({ ohneSaat: true }, html ? { html } : {}));
-  V.setData(await V._depotUebernehmenGeprueft(d || depotMitAllen()));
+  V.setData(await V._depotUebernehmenGeprueft(d || depotMitAllen(), opts));
   return V;
 }
 /* Was in jedem Register der Lese-App von den Probe-Modulen angekommen ist. */
@@ -173,7 +174,9 @@ test('[Ohne-Wahl·Gegenprobe·ab Werk] Module, die nach Inhalt ab Werk sind, wir
   const rr = ms.rechtsraumModule[0];
   assert.ok(logik && logik.id && rr && rr.rechtsraum, 'Vorbedingung: die Mitschrift trägt ein Logik- und ein Rechtsraum-Modul');
   const d = () => ({ schemaVersion: 89, sektoren: {}, logikModule: [kopie(logik)], rechtsraumModule: [kopie(rr)] });
-  const V = await oeffnen(null, d());
+  // Die Module von heute belegt im ausgelieferten Produkt sein gezeichnetes Manifest; hier das Manifest der Probe über genau diese Mitschrift.
+  const manifest = await probeManifestOpts(ladeKern().V, depotModule({ abWerkMitschrift: ms }));
+  const V = await oeffnen(null, d(), manifest);
   assert.ok(V._abWerkHerkunftLesen(V.getData().logikModule[0]) && V._abWerkHerkunftLesen(V.getData().rechtsraumModule[0]),
     'Vorbedingung: nach Inhalt ab Werk festgestellt');
   assert.ok(V._logikModuleAlleLesen(V.getData()).some((m) => m && m.id === logik.id), 'das Ab-Werk-Logikmodul wirkt');
@@ -183,7 +186,7 @@ test('[Ohne-Wahl·Gegenprobe·ab Werk] Module, die nach Inhalt ab Werk sind, wir
   // Dasselbe Logikmodul, ein Zeichen im Titel verändert: nicht mehr ab Werk, nicht angewandt.
   const veraendert = d();
   veraendert.logikModule[0].titel = String(veraendert.logikModule[0].titel) + ' ';
-  const W = await oeffnen(null, veraendert);
+  const W = await oeffnen(null, veraendert, manifest);
   assert.ok(!W._logikModuleAlleLesen(W.getData()).some((m) => m && m.id === logik.id && m.titel === veraendert.logikModule[0].titel));
   assert.equal(W.moduleNichtAngewandtLesen(W.getData()).length, 1);
 });

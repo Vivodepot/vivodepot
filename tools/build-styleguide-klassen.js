@@ -26,7 +26,8 @@ function _argWert(name) {
   return (i >= 0 && process.argv[i + 1]) ? process.argv[i + 1] : null;
 }
 const KERN = path.resolve(_argWert('--kern') || path.join(REPO, 'vivodepot.html'));
-const LEITFADEN = path.resolve(_argWert('--leitfaden') || path.join(REPO, 'vivodepot-style-guide.html'));
+const LEITFADEN_DATEI = 'vivodepot-style-guide.html';
+const LEITFADEN = path.resolve(_argWert('--leitfaden') || path.join(REPO, LEITFADEN_DATEI));
 const BEGIN = '<!-- KLASSEN-VOLLSTAENDIG:BEGIN — generierter Bereich (tools/build-styleguide-klassen.js) -->';
 const END = '<!-- KLASSEN-VOLLSTAENDIG:END -->';
 
@@ -98,4 +99,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { tabelle };
+module.exports = { tabelle, LEITFADEN_DATEI };

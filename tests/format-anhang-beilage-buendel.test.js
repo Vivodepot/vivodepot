@@ -79,6 +79,10 @@ test('[Beilage·Rot-Beweis] ohne gültige Kennung keine Datei; ohne `beilage` ke
   assert.equal(V.formatModulZuExportKanal(modul('antrag 1')).baue(o), null);
   assert.deepEqual(o._anhangGruende, [{ rolle: 'antrag-pdf', grund: 'anhang-beilage-ohne-kennung' }]);
   assert.deepEqual(o._beilagen, []);
+  // Ohne Dateinamen steht keine Anlage in der Datei; der Kern erfindet keinen Namen.
+  const namenlos = { _antragPdf: { b64: PDF.toString('base64') }, _beilagen: [], _anhangGruende: [] };
+  assert.equal(V.formatModulZuExportKanal(modul()).baue(namenlos), null);
+  assert.deepEqual(namenlos._anhangGruende, [{ rolle: 'antrag-pdf', grund: 'anhang-antrag-pdf-fehlt' }]);
   const ohne = V.formatModulZuExportKanal(modul(null, true));
   assert.equal(ohne.beilagen, false);
 });

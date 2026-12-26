@@ -58,7 +58,7 @@ test('[ePI·Erkennung] mit dem Modul liegt die Packungsbeilage als ePI in der Ma
   assert.equal(e.autoritativ, true);
   assert.equal(e.aussteller, 'Beispiel-Pharma (fiktiv)');
   assert.equal(e.inhalt, 'data:application/fhir+json;base64,' + Buffer.from(TEXT, 'utf8').toString('base64'), 'byte-gleich');
-  assert.equal(V.mappeMedDokumentPdfTemplate(e).pdf.kurzform, 'ePI');
+  assert.equal(V.originalPdfTemplate(e).pdf.kurzform, 'ePI');
   assert.notEqual(e.gepruefteIG, 'hl7.fhir.uv.ips', 'nicht als IPS');
   assert.equal(e.beschriftung, 'Produktinformation (ePI)', 'die Beschriftung aus dem deutschen Textmodul');
 });
@@ -102,14 +102,14 @@ test('[ePI·HL7-Profil·Rot-Beweis] eine abweichende Profil-Adresse bleibt unerk
 
 test('[ePI·Ansicht] die Ansicht zeigt die Narrative der Abschnitte', async (t) => {
   const { V } = await mitEpi(t, true);
-  const html = V._fhirDokumentAnsichtHTML(TEXT);
+  const html = V.documentViewHTML(TEXT);
   assert.ok(html.includes('Mittelin ist ein erfundenes Mittel für Proben.'), 'Abschnitt 1');
   assert.ok(html.includes('Nehmen Sie Mittelin nicht ein.'), 'Abschnitt 3');
 });
 
 test('[ePI·PDF] „Als PDF“ ergibt ein PDF, der Anhang ist das Original', async (t) => {
   const { k, V, id } = await mitEpi(t, true);
-  await V.flowMappeMedDokumentPdf(id);
+  await V.flowOriginalPdf(id);
   await warteAufDateien(k, 1, 8000);
   assert.equal(k.gefangen.length, 1, 'genau eine Datei');
   assert.match(k.gefangen[0].name, /\.pdf$/);
@@ -120,7 +120,7 @@ test('[ePI·PDF] „Als PDF“ ergibt ein PDF, der Anhang ist das Original', asy
 
 test('[ePI·Link] die SHL-Nutzlast ist das Original, der Link geht über die Abholseite', async (t) => {
   const { V, id } = await mitEpi(t, true);
-  const teile = await V.shlProviderPayload(id);
+  const teile = await V.documentLinkParts(id);
   const [protHdr, , ivB, ctB, tagB] = String(teile.jwe).split('.');
   const d = nodeCrypto.createDecipheriv('aes-256-gcm', b64uToBuf(teile.key), b64uToBuf(ivB));
   d.setAAD(Buffer.from(protHdr, 'ascii'));

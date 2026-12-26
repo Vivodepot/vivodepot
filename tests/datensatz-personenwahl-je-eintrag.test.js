@@ -9,7 +9,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 
-const ZUSATZ = ['dokumentModulDatensatzUebernehmen', '_bvZeile', 'akteurSelbstErklaeren', '_dokumentDatensatzWert'];
+const ZUSATZ = ['dokumentModulDatensatzUebernehmen', 'akteurSelbstErklaeren', '_dokumentDatensatzWert'];
 const ZWEI = Object.freeze({
   proposedPerson: [{ ref: 'quelle-1', name: 'Anna Schmidt', tel: '030 111' }],
   alternatePerson: [{ ref: 'quelle-2', name: 'Anna Schmidt', tel: '040 222' }],
@@ -36,7 +36,7 @@ test('[Wahl·Eintrag] zwei gleichnamige Personen sind zwei Einträge; „Neu anl
   const r2 = Z.dokumentModulDatensatzUebernehmen('betreuungsverfuegung', ZWEI, { herkunft: 'PDF Test', personen: wahl });
   assert.equal(r2.ok, true, JSON.stringify(r2));
   assert.equal(annas(V).length, 2, 'zwei Personen angelegt, nicht eine');
-  const bv = Z._bvZeile();
+  const bv = V._bvZeile();
   assert.notEqual(bv.proposedPerson.ref, bv.alternatePerson.ref, 'die Felder zeigen auf zwei Personen');
   assert.deepEqual([telVon(V, bv.proposedPerson), telVon(V, bv.alternatePerson)], ['030 111', '040 222'], 'jede mit ihren Angaben');
 });
@@ -49,8 +49,8 @@ test('[Wahl·Eintrag·Gemischt] die eine wird die Person aus dem Depot, die ande
   const r2 = Z.dokumentModulDatensatzUebernehmen('betreuungsverfuegung', ZWEI, { personen: { [erste]: 'p-anna', [zweite]: 'anlegen' } });
   assert.equal(r2.ok, true, JSON.stringify(r2));
   assert.equal(annas(V).length, 2);
-  assert.deepEqual(Z._bvZeile().proposedPerson, { ref: 'p-anna' });
-  assert.equal(telVon(V, Z._bvZeile().alternatePerson), '040 222', 'die zweite ist eine neue Person mit ihren Angaben');
+  assert.deepEqual(V._bvZeile().proposedPerson, { ref: 'p-anna' });
+  assert.equal(telVon(V, V._bvZeile().alternatePerson), '040 222', 'die zweite ist eine neue Person mit ihren Angaben');
 });
 
 test('[Wahl·Liste] zwei fehlende Personen einer Liste werden in derselben Runde angeboten, der Wert wartet ganz', () => {
@@ -64,7 +64,7 @@ test('[Wahl·Liste] zwei fehlende Personen einer Liste werden in derselben Runde
 
 test('[Wahl·Dialog] der Dialog fragt je Eintrag; bei gleichem Namen ist keiner auf die Person im Depot vorgewählt', async () => {
   const { V, document } = kern([{ id: 'p-anna', name: 'Anna Schmidt', tel: '030 111' }]);
-  const def = V.IMPORT_FORMATE.find((f) => f.id === 'vivodepot-datensatz');
+  const def = V.formatListe('import').find((f) => f.id === 'vivodepot-datensatz');
   let nach = 0;
   await def.einlesen({ formatId: def.id, text: JSON.stringify({ format: 'vivodepot-anlass', formatKennung: 'vivodepot-anlass@1', felder: [],
     dokument: { art: 'dokument', modulId: 'betreuungsverfuegung', daten: ZWEI } }), nachEinlesen: () => { nach++; }, ohneDaten: () => {} });

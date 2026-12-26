@@ -1,0 +1,575 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "altbestand-stufen",
+  "moduleVersion": 3,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_ALTBESTAND_STUFEN",
+  "eintraege": {
+    "kinder": {
+      "sektorId": "people",
+      "liste": "childrenAndDependants",
+      "global": "schutzbefohlene_vertretung",
+      "vertretung": "legalRepresentationParental",
+      "zusatz": "custodyAdditionalDetailPartial",
+      "schluessel": [
+        "gemeinsam",
+        "allein",
+        "vormund",
+        "andere"
+      ]
+    },
+    "listeAusFeldern": {
+      "sektorId": "vorsorge",
+      "artFeld": "vollmachtsGrundlage",
+      "artAls": "art",
+      "refFeld": "bevollmaechtigter",
+      "liste": "vollmachten",
+      "felder": {
+        "bevollmaechtigter": "vollmacht_person",
+        "form": "vollmachtsTyp",
+        "ort": "vollmacht_ort"
+      },
+      "zusatz": {
+        "art": "gesundheit",
+        "felder": {
+          "bevollmaechtigter": "gesundheitsvollmacht_person",
+          "ort": "gesundheitsvollmacht_ort"
+        }
+      }
+    },
+    "instrument": {
+      "sektorId": "vorsorge",
+      "typ": "vorsorgevollmacht",
+      "liste": "vorsorge_instrumente",
+      "listeNeu": "provisionInstruments",
+      "dokumentMitArt": {
+        "typ": "bankvollmacht",
+        "art": "bank"
+      },
+      "typFeld": "typ",
+      "typFeldNeu": "instrument",
+      "artFeld": "art"
+    },
+    "umfangAusArt": {
+      "artNeu": "vorsorge",
+      "felderJeArt": {
+        "gesundheit": [
+          "vm_gesundheit_entscheiden",
+          "vm_gesundheit_eingriffe",
+          "vm_gesundheit_schweigepflicht"
+        ],
+        "general": [
+          "vm_gesundheit_entscheiden",
+          "vm_gesundheit_eingriffe",
+          "vm_gesundheit_schweigepflicht",
+          "vm_aufenthalt_bestimmen",
+          "vm_wohnung_mietvertrag",
+          "vm_wohnung_neuer_mietvertrag",
+          "vm_wohnung_betreuungsvertrag",
+          "vm_behoerden",
+          "vm_vermoegen_verwalten",
+          "vm_vermoegen_verfuegen",
+          "vm_vermoegen_zahlungen",
+          "vm_vermoegen_verbindlichkeiten",
+          "vm_vermoegen_konten",
+          "vm_vermoegen_schenkungen",
+          "vm_post_fernmeldeverkehr",
+          "vm_gericht",
+          "vm_untervollmacht",
+          "vm_betreuungsverfuegung_verweis",
+          "vm_tod_hinaus"
+        ]
+      },
+      "auswahlFeld": "vm_gesundheit_freiheitsentzug",
+      "auswahl": [
+        "unterbringung",
+        "massnahmen",
+        "zwangsmassnahmen",
+        "krankenhaus"
+      ]
+    },
+    "auswahlZuFeldern": {
+      "feld": "vm_gesundheit_freiheitsentzug",
+      "felder": {
+        "unterbringung": "vm_freiheitsentzug_unterbringung",
+        "massnahmen": "vm_freiheitsentzug_massnahmen",
+        "zwangsmassnahmen": "vm_freiheitsentzug_zwangsmassnahmen",
+        "krankenhaus": "vm_freiheitsentzug_krankenhaus"
+      }
+    },
+    "bereichUmzug": {
+      "von": "verwaltung",
+      "nach": "krisenvorsorge",
+      "felder": [
+        "ks_wasser_liter",
+        "ks_wasser_ort",
+        "ks_wasser_haltbar",
+        "ks_lebensmittel_was",
+        "ks_lebensmittel_ort",
+        "ks_lebensmittel_haltbar",
+        "ks_taschenlampe",
+        "ks_kerzen",
+        "ks_batterien",
+        "ks_radio",
+        "ks_powerbank",
+        "ks_heizung_notfall",
+        "ks_erstehilfe_ort",
+        "ks_erstehilfe_datum",
+        "ks_medikamente_vorrat",
+        "ks_rucksack_vorhanden",
+        "ks_rucksack_ort",
+        "ks_rucksack_liste",
+        "ks_sammelplatz",
+        "ks_fluchtweg",
+        "ks_ausweichort_2",
+        "ks_nachbar",
+        "ks_besondere_situation",
+        "ks_feuerwehr_notiz"
+      ]
+    },
+    "kiVerfuegung": {
+      "typ": "ki-verfuegung",
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments",
+      "typFeld": "typ",
+      "von": "verwaltung",
+      "nach": "vorsorge",
+      "liste": "vorsorge_instrumente",
+      "notizFeld": "zusatz",
+      "angabeForm": "„…\"",
+      "unterfelder": {
+        "ki_grundentscheidung": "basicDecision",
+        "ki_zweck": "purpose",
+        "ki_berechtigte": "authorizedParties",
+        "ki_berechtigte_personen": "namedIndividuals",
+        "ki_raum": "scope",
+        "ki_datenarten": "permittedDataTypes",
+        "ki_befristung": "timeLimit",
+        "ki_befristung_jahre": "numberOfYears",
+        "ki_befristung_zeitpunkt": "date",
+        "ki_verhaltensgrenze": "behaviouralLimit",
+        "ki_nachlassverwaltung": "digitalEstateAdministration",
+        "ki_nachlassverwalter": "digitalEstateAdministration2"
+      }
+    },
+    "kataloge": {
+      "bereiche": [
+        {
+          "sektorId": "identitaet",
+          "feldId": "steuerklasse"
+        },
+        {
+          "sektorId": "bildung",
+          "feldId": "einkommensart"
+        },
+        {
+          "sektorId": "verwaltung",
+          "feldId": "bundid_status"
+        }
+      ],
+      "situationen": [
+        {
+          "situationId": "erbfall",
+          "feldId": "erb_erbschein"
+        },
+        {
+          "situationId": "volljaehrig",
+          "feldId": "vj_krankenversicherung"
+        },
+        {
+          "situationId": "geburt",
+          "feldId": "geburt_kind_kv"
+        }
+      ]
+    },
+    "modulAbgeloest": {
+      "id": "erbschein-vorbereitung",
+      "idStufe81": "zugang-zum-recht-beratungshilfe"
+    },
+    "anschrift": {
+      "sektorId": "identity",
+      "street": "streetAddress",
+      "town": "postcodeCity",
+      "personLine": "adresse"
+    },
+    "annahmeRechtsraum": {
+      "listen": [
+        {
+          "sektorId": "vorsorge",
+          "feldId": "vorsorge_instrumente"
+        },
+        {
+          "sektorId": "advanceCare",
+          "feldId": "provisionInstruments"
+        }
+      ]
+    },
+    "umschlagFelderFrueher": [
+      "notfallCache"
+    ],
+    "textVorsaetze": [
+      "vollmacht:",
+      "feld."
+    ],
+    "nurMitWert": [
+      "bundidVerificationLevelEarlier",
+      "schoolLeavingQualification2",
+      "typeOfIncomeEarlierEntry",
+      "universityEarlierEntry",
+      "vocationalTrainingEarlierEntry",
+      "drinkingWaterSupplyEarlierNote",
+      "foodSuppliesEarlierNoteOnShelf",
+      "choiceOfNameAfterMarriage2",
+      "taxClassEarlierEntry",
+      "drivingLicenceEarlierEntry",
+      "guidedBirthEntryChildsNameNot",
+      "guidedBirthEntryDateOfBirthNot",
+      "guidedBirthEntryRelationship",
+      "longTermCareAllowanceEarlier",
+      "erb_erbschein_frueher",
+      "geburt_kind_kv_frueher",
+      "heirat_ehevertrag_frueher",
+      "heirat_name_frueher",
+      "vj_krankenversicherung_frueher"
+    ],
+    "stufen": {
+      "25": [
+        {
+          "step": "codeToText",
+          "area": "gesundheit",
+          "fields": [
+            "impfungen",
+            "implantate"
+          ]
+        }
+      ],
+      "31": [
+        {
+          "step": "referenceToList",
+          "area": "vorsorge",
+          "field": "erben"
+        }
+      ],
+      "33": [
+        {
+          "step": "referenceToList",
+          "area": "gesundheit",
+          "field": "hauptpflegeperson"
+        }
+      ],
+      "34": [
+        {
+          "step": "referencesToRows",
+          "area": "gesundheit",
+          "list": "fachaerzte",
+          "fields": [
+            "facharzt_1",
+            "facharzt_2",
+            "facharzt_3"
+          ],
+          "as": "arzt",
+          "blank": "fach"
+        }
+      ],
+      "35": [
+        {
+          "step": "fieldsToRows",
+          "area": "mobilitaet",
+          "list": "fahrzeuge",
+          "rows": [
+            {
+              "bezeichnung": "auto1",
+              "fahrzeugausweis_ort": "auto1_ausweis"
+            },
+            {
+              "bezeichnung": "auto2",
+              "leasing_ort": "auto2_leasing"
+            }
+          ]
+        },
+        {
+          "step": "fieldsToRows",
+          "area": "finanzen",
+          "list": "kreditkarten",
+          "rows": [
+            {
+              "karte": "kreditkarte1"
+            },
+            {
+              "karte": "kreditkarte2"
+            }
+          ]
+        },
+        {
+          "step": "fieldsToRows",
+          "area": "identitaet",
+          "list": "haustiere",
+          "rows": [
+            {
+              "name": "tier_name",
+              "betreuung": "tier_betreuung",
+              "tierarzt": "tier_tierarzt",
+              "futter": "tier_futter",
+              "sonstiges": "tier_sonstiges"
+            }
+          ]
+        },
+        {
+          "step": "fieldsToRows",
+          "area": "persoenliches",
+          "list": "persoenliche_briefe",
+          "rows": [
+            {
+              "text": "brief_1"
+            },
+            {
+              "text": "brief_2"
+            },
+            {
+              "text": "brief_3"
+            }
+          ]
+        },
+        {
+          "step": "fieldsToRows",
+          "area": "wohnen",
+          "list": "weitere_wohnungen",
+          "prefix": "zw_",
+          "rows": [
+            {
+              "strasse": "zw_strasse",
+              "plz_ort": "zw_plz_ort",
+              "typ": "zw_typ",
+              "vermieter": "zw_vermieter",
+              "vermieter_tel": "zw_vermieter_tel",
+              "miete": "zw_miete",
+              "kaution": "zw_kaution",
+              "mietvertrag_ort": "zw_mietvertrag_ort",
+              "wohnsituation_bem": "zw_wohnsituation_bem"
+            }
+          ]
+        }
+      ],
+      "36": [
+        {
+          "step": "textToRow",
+          "area": "persoenliches",
+          "field": "abhaengige_personen",
+          "as": "wer"
+        }
+      ],
+      "37": [
+        {
+          "step": "textsToRow",
+          "area": "finanzen",
+          "list": "konten",
+          "fields": {
+            "bank": "konto_haupt_bank",
+            "iban": "konto_haupt_iban"
+          }
+        }
+      ],
+      "38": [
+        {
+          "step": "valueToChip",
+          "area": "gesundheit",
+          "fields": [
+            "allergien",
+            "medikamente",
+            "krankheiten"
+          ]
+        }
+      ],
+      "41": [
+        {
+          "step": "valueToRows",
+          "area": "gesundheit",
+          "field": "voroperationen",
+          "as": "eingriff"
+        },
+        {
+          "step": "valueToRows",
+          "area": "gesundheit",
+          "field": "familienanamnese",
+          "as": "erkrankung"
+        },
+        {
+          "step": "valueToRows",
+          "area": "finanzen",
+          "field": "nachlass_vermoegen",
+          "as": "wert"
+        },
+        {
+          "step": "valueToRows",
+          "area": "verwaltung",
+          "field": "wohnungsschluessel_ort",
+          "as": "anmerkung"
+        },
+        {
+          "step": "splitContact",
+          "area": "wohnen",
+          "field": "vermieter_tel",
+          "mail": "vermieter_email",
+          "list": "weitere_wohnungen"
+        }
+      ],
+      "42": [
+        {
+          "step": "renameRowParts",
+          "area": "meine-menschen",
+          "list": "kinder",
+          "parts": [
+            [
+              "kind",
+              "person"
+            ],
+            [
+              "kind_beziehung",
+              "art"
+            ]
+          ],
+          "text": "schutzbefohlene",
+          "as": "anmerkung"
+        }
+      ],
+      "43": [
+        {
+          "step": "textToInstitution",
+          "area": "gesundheit",
+          "field": "kv_art"
+        },
+        {
+          "step": "textToInstitution",
+          "area": "mobilitaet",
+          "field": "kfz_versicherung"
+        },
+        {
+          "step": "textToInstitution",
+          "area": "sozialversicherung",
+          "field": "pflegekasse"
+        },
+        {
+          "step": "textToInstitution",
+          "area": "finanzen",
+          "list": "konten",
+          "field": "bank"
+        }
+      ],
+      "44": [
+        {
+          "step": "moveToEmptyField",
+          "area": "sozialversicherung",
+          "from": "pflegedienst_kontakt",
+          "to": "pflegedienst"
+        }
+      ],
+      "49": [
+        {
+          "step": "textToOptions",
+          "area": "sozialversicherung",
+          "field": "gdb_merkmale"
+        }
+      ],
+      "51": [
+        {
+          "step": "noDateAside",
+          "area": "krisenvorsorge",
+          "fields": [
+            "ks_wasser_haltbar",
+            "ks_lebensmittel_haltbar"
+          ]
+        }
+      ],
+      "56": [
+        {
+          "step": "textToInstitution",
+          "area": "mobilitaet",
+          "field": "botschaft",
+          "blankToReference": true
+        }
+      ],
+      "57": [
+        {
+          "step": "textAside",
+          "area": "mobilitaet",
+          "field": "fuehrerschein"
+        },
+        {
+          "step": "emptyTexts",
+          "area": "mobilitaet",
+          "fields": [
+            "fuehrerschein_ort"
+          ]
+        },
+        {
+          "step": "textToChoice",
+          "area": "bildung",
+          "field": "schulabschluss"
+        },
+        {
+          "step": "textToChoice",
+          "area": "bildung",
+          "field": "studium"
+        },
+        {
+          "step": "textToChoice",
+          "area": "sozialversicherung",
+          "field": "pflegegeld"
+        },
+        {
+          "step": "situationTextAside",
+          "situationId": "hauskauf",
+          "field": "heirat_ehevertrag",
+          "then": [
+            "heirat_ehevertrag_vorhanden",
+            "heirat_ehevertrag_ort"
+          ]
+        }
+      ],
+      "58": [
+        {
+          "step": "textToChoice",
+          "area": "identitaet",
+          "field": "heirat_namenswahl"
+        },
+        {
+          "step": "situationTextAside",
+          "situationId": "hauskauf",
+          "field": "heirat_name"
+        }
+      ],
+      "60": [
+        {
+          "step": "textToChoice",
+          "area": "bildung",
+          "field": "ausbildung"
+        },
+        {
+          "step": "emptyTexts",
+          "area": "bildung",
+          "fields": [
+            "ausbildung_beruf",
+            "ausbildung_betrieb",
+            "ausbildung_jahr"
+          ]
+        }
+      ],
+      "63": [
+        {
+          "step": "mergeSameNumber",
+          "area": "finanzen",
+          "field": "dt_rentenversicherungsnr",
+          "toArea": "sozialversicherung",
+          "toField": "rentenversicherungsnummer"
+        }
+      ],
+      "75": [
+        {
+          "step": "endToBeginning",
+          "area": "finanzen",
+          "field": "bav_rentenbeginn"
+        }
+      ]
+    }
+  }
+}

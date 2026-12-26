@@ -6,9 +6,9 @@
    Gefahren: (1) die Wahl führt kein PDF, (2) das PDF trägt etwas anderes als die Datei, (3) das PDF trägt das Bündel nicht mit.
    Der Weg wird wirklich gefahren, mit dem eingebetteten jsPDF des Produkts (tests/ausgabe-fang.js): Übersicht → Sprachwahl →
    Wahl → „Als PDF“ und „Herunterladen“. Gelesen wird das PDF mit poppler (Text) und mit tools/pdf-anhang-datenfassung-lesen.js
-   (der erste Anhang); der Anhang muss das Bündel der Datei sein. Das Modell des PDF ist ipsPdfModell (U2-ADR-412); seine eigenen Proben
+   (der erste Anhang); der Anhang muss das Bündel der Datei sein. Das Modell des PDF ist documentLinesModel (U2-ADR-412); seine eigenen Proben
    (tests/ips-pdf-zwilling.test.js u. a.) prüfen Abschnitte, Herkunft und Sprache.
-   ROT-BEWEIS: ohne `pdfAusgeben` im Aufruf von flowGesundheitFhirExport ist der zweite Knopf der Wahl „Link senden“, kein PDF.
+   ROT-BEWEIS: ohne `pdfAusgeben` im Aufruf von flowSummaryExport ist der zweite Knopf der Wahl „Link senden“, kein PDF.
    ═══════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -51,13 +51,13 @@ async function bisZurWahl(sprache) {
   const sprachFeld = { value: sprache };
   let box = null;
   k.document.getElementById = (id) => {
-    if (id === 'ips-exportsprache') return sprachFeld;
+    if (id === 'export-language') return sprachFeld;
     if (id !== 'modal-inhalt' || !modale.length) return echt(id);
     box = haekchenBox(letztes().koerperHTML);
     return box;
   };
   const warteAufModal = async (n) => { for (let i = 0; i < 300 && modale.length < n; i++) await tick(10); return modale.length >= n; };
-  V.flowGesundheitFhirExport();
+  V.flowSummaryExport('fhir-ips');
   assert.equal(modale.length, 1, 'die Übersicht öffnet sich');
   // Die Diagnose ist sensibel und darum zunächst zurückgehalten: sie wird in der Übersicht gewählt (wie die Person es täte).
   for (let i = 0; i < 50; i++) {

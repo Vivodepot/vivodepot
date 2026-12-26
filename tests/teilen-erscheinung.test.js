@@ -1,8 +1,9 @@
 'use strict';
 /* Die Teilen-Seiten (share/anfrage.html, share/empfangen.html) tragen die Token der App (30.11.2026): Farben aus dem
    Ab-Werk-Erscheinungsbild samt dunkel und hohem Kontrast, Abstände, Radien und Gewichte aus der Gestaltungsdefinition,
-   gebacken von tools/teilen-erscheinung-backen.js in den Bereich TEILEN-ERSCHEINUNG beider Stilblätter. Gehalten wird:
-   1. der Bereich ist der, den der Erzeuger heute aus Modul und Definition baut (Drift ist rot, Rot-Beweis an einer Kopie);
+   gebaut von tools/teilen-erscheinung-backen.js in den Bereich TEILEN-ERSCHEINUNG beider Stilblätter. Gelesen werden die Seiten, wie
+   sie ausgeliefert werden (tools/lib/seiten-fertigen.js). Gehalten wird:
+   1. der Bereich ist der, den der Erzeuger aus Modul und Definition baut; ein anderer Wert im Modul kommt im Stilblatt an;
    2. außerhalb des Bereichs steht in den Regeln keine Farbe als Wert, nur Verweise;
    3. die Seiten laden weiter genau ein eigenes Stilblatt;
    4. die Formatvorlagen VD-FORMATE stehen Zeichen für Zeichen aus tools/erscheinung/vd-formate.css im Bereich, ihr Block „dunkel“
@@ -14,14 +15,15 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const T = require('../tools/teilen-erscheinung-backen.js');
+const F = require('../tools/lib/seiten-fertigen.js');
 
 const WURZEL = path.join(__dirname, '..');
-const lesen = (p) => fs.readFileSync(path.join(WURZEL, p), 'utf8');
+const lesen = (p) => fs.readFileSync(path.join(F.fertigerOrdner(), p), 'utf8');
 const MODUL = JSON.parse(fs.readFileSync(path.resolve(T.MODUL), 'utf8'));
 
-test('[Teilen·Erscheinung] jedes Stilblatt trägt den Bereich, den der Erzeuger aus Modul und Definition baut', () => {
+test('[Teilen·Erscheinung] beide Stilblätter tragen den Bereich, den der Erzeuger aus Modul und Definition baut', () => {
   const soll = T.regionErzeugen(MODUL);
-  for (const f of ['share/anfrage.css', 'share/empfangen.css', 'share/style.css']) {
+  for (const f of ['anfrage.css', 'empfangen.css', 'style.css']) {
     assert.equal(T.regionLesen(lesen(f)), soll, f);
     assert.match(soll, /--ink: /);
     assert.match(soll, /@media \(prefers-color-scheme: dark\)/);
@@ -29,19 +31,16 @@ test('[Teilen·Erscheinung] jedes Stilblatt trägt den Bereich, den der Erzeuger
   }
 });
 
-test('[Teilen·Erscheinung·Rot-Beweis] ein geänderter Wert im Bereich ist Drift', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'teilen-erscheinung-'));
-  const kopie = path.join(tmp, 'anfrage.css');
-  fs.writeFileSync(kopie, lesen('share/anfrage.css').replace('--ink: ' + MODUL.basis['--ink'] + ';', '--ink: #123456;'));
-  let rot = false;
-  try { execFileSync(process.execPath, [path.join(WURZEL, 'tools', 'teilen-erscheinung-backen.js'), '--check', '--css', kopie], { stdio: 'pipe' }); }
-  catch (e) { rot = e.status === 1; }
-  fs.rmSync(tmp, { recursive: true, force: true });
-  assert.ok(rot, 'die Kopie mit fremdem Wert muss rot sein');
+test('[Teilen·Erscheinung·Rot-Beweis] ein anderer Wert im Modul steht im Stilblatt, ein fremder Wert im Bereich fällt auf', () => {
+  const m = F.moduleLesen();
+  m.erscheinung = Object.assign({}, m.erscheinung, { basis: Object.assign({}, m.erscheinung.basis, { '--ink': '#123456' }) });
+  const css = F.seitenFertigen(m)['anfrage.css'];
+  assert.equal(T.regionLesen(css), T.regionErzeugen(m.erscheinung));
+  assert.notEqual(T.regionLesen(css), T.regionErzeugen(MODUL), 'der Vergleich oben wäre mit fremdem Wert rot');
 });
 
 test('[Teilen·Erscheinung·Verweise] außerhalb des Bereichs keine Farbe als Wert', () => {
-  for (const f of ['share/anfrage.css', 'share/empfangen.css', 'share/style.css']) {
+  for (const f of ['anfrage.css', 'empfangen.css', 'style.css']) {
     const t = lesen(f);
     const rest = t.replace(T.regionLesen(t), '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\("data:[^"]*"\)/g, '');
     assert.deepEqual(rest.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g) || [], [], f);
@@ -49,13 +48,13 @@ test('[Teilen·Erscheinung·Verweise] außerhalb des Bereichs keine Farbe als We
 });
 
 test('[Teilen·Erscheinung·Ein Stilblatt] jede Seite lädt genau ihr eigenes Stilblatt', () => {
-  for (const [html, css] of [['share/anfrage.html', 'anfrage.css'], ['share/empfangen.html', 'empfangen.css'], ['share/index.html', 'style.css'], ['share/zuruecknehmen.html', 'style.css']]) {
+  for (const [html, css] of [['anfrage.html', 'anfrage.css'], ['empfangen.html', 'empfangen.css'], ['index.html', 'style.css'], ['zuruecknehmen.html', 'style.css']]) {
     assert.deepEqual([...lesen(html).matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]), [css]);
   }
 });
 
-const SEITEN = ['share/anfrage.html', 'share/empfangen.html', 'share/index.html', 'share/zuruecknehmen.html'];
-const STILE = ['share/anfrage.css', 'share/empfangen.css', 'share/style.css'];
+const SEITEN = ['anfrage.html', 'empfangen.html', 'index.html', 'zuruecknehmen.html'];
+const STILE = ['anfrage.css', 'empfangen.css', 'style.css'];
 
 test('[Teilen·Formate] der Bereich trägt VD-FORMATE wörtlich, dazu dunkel nach der Einstellung des Geräts', () => {
   const quelle = fs.readFileSync(T.VD_FORMATE, 'utf8').trimEnd();
@@ -86,17 +85,12 @@ test('[Teilen·Formate] das Hand-CSS gestaltet keine Elemente, die eine Formatvo
   }
 });
 
-test('[Teilen·Formate·Rot-Beweis] ohne Block „dunkel“ in VD-FORMATE bricht der Erzeuger ab; ein fremder Bereich ist Drift', () => {
+test('[Teilen·Formate·Rot-Beweis] ohne Block „dunkel“ in VD-FORMATE bricht der Erzeuger ab; ein fremder Bereich fällt auf', () => {
   assert.throws(() => T.regionErzeugen(MODUL, () => '.vd-formate { --ink: #000; }'), /dunkel/);
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'teilen-formate-'));
-  const kopie = path.join(tmp, 'empfangen.css');
-  const t = lesen('share/empfangen.css');
-  fs.writeFileSync(kopie, t.replace('.vd-formate .vd-hinweis {', '.vd-formate .vd-hinweis { color: red;'));
-  let rot = false;
-  try { execFileSync(process.execPath, [path.join(WURZEL, 'tools', 'teilen-erscheinung-backen.js'), '--check', '--css', kopie], { stdio: 'pipe' }); }
-  catch (e) { rot = e.status === 1; }
-  fs.rmSync(tmp, { recursive: true, force: true });
-  assert.ok(rot, 'eine geänderte Formatvorlage im Bereich muss rot sein');
+  const t = lesen('empfangen.css');
+  const fremd = t.replace('.vd-formate .vd-hinweis {', '.vd-formate .vd-hinweis { color: red;');
+  assert.notEqual(fremd, t, 'Vorbedingung: die Formatvorlage steht im Bereich');
+  assert.notEqual(T.regionLesen(fremd), T.regionErzeugen(MODUL));
 });
 
 test('[Teilen·Marke] share/marke.json ist aus dem Marken-Modul gebacken; Rot-Beweis: ein anderes Modul ist Drift', () => {
@@ -111,4 +105,8 @@ test('[Teilen·Marke] share/marke.json ist aus dem Marken-Modul gebacken; Rot-Be
   fs.rmSync(tmp, { recursive: true, force: true });
   assert.ok(rot, 'eine Marke, die nicht dem Modul entspricht, muss rot sein');
   assert.throws(() => T.markeErzeugen({ modulTyp: 'branding', name: 'X', adressen: {} }), /shlAblage/);
+  assert.equal(JSON.parse(T.markeErzeugen(marke)).adressenNachRolle.takeBack, marke.adressen.shlZuruecknehmen, 'die Rolle führt zur Adresse der Marke');
+  for (const falsch of ['', 'http://a.example/z.html', 'https://a.example/z.html#x', 'javascript:alert(1)']) {
+    assert.throws(() => T.markeErzeugen(Object.assign({}, marke, { adressen: Object.assign({}, marke.adressen, { shlZuruecknehmen: falsch }) })), /Zurücknehmen/, falsch);
+  }
 });

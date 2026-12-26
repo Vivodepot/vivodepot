@@ -49,7 +49,7 @@ function bedarfMessen({ kern = path.join(REPO, 'vivodepot.html'), ausserhalb = [
   const { testProduktText } = require(path.join(REPO, 'tests', 'produkt-test-backen.js'));
   const { PRODUKTE } = require(path.join(REPO, 'tools', 'lib', 'vier-produkte.js'));
   const pin = pinLesen();
-  const roh = fs.readFileSync(kern, 'utf8');
+  const roh = require('./lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(kern);
   const html = ohneGepinntenPruefteil(roh, pin);
   const alle = new Set(bedarfAus(html));
   const aussen = Object.fromEntries(ausserhalb.map((r) => [r, new Set(bedarfAus(html))]));

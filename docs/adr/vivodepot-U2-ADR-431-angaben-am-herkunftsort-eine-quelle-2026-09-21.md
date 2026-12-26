@@ -46,6 +46,23 @@ Der produktive Konfektionierer ist die Kopie von `produktTextErzeugen` im Schwes
 
 Die Prüfsumme des Abschnitts ist bewusst angehoben. Die Kopie im Schwesterrepo trägt den neuen Abschnitt noch nicht (sie trägt auch die Region `sprachangebot` noch nicht); der Nachzug ist ein Auftrag mit zwei Stücken (Abschnitt byte-gleich samt Pin, Rezept-Fixtures), keine neue Datei. Bis dahin ist der Abgleich eine nicht öffentliche Probe nicht still, sondern deckt genau den bekannten Vorstand des Schwesterrepos, befristet bis 2026-09-26; ein anderer Stand dort ist wieder ein Fund, und die Frist selbst wird unabhängig vom Schwesterrepo geprüft. Abnahme: der Abgleich ist grün ohne die Ausnahme, und die Suite des Schwesterrepos ist grün mit dem neuen Pin.
 
+## Nachtrag 23.12.2026: die Angabe steht in einem eigenen Modul, der Bau setzt sie ein
+
+Entscheidung der Geschäftsführung vom 23.12.2026: Der Name der Urheberin und die Lizenzkennung stehen nicht mehr in den Quelldateien des Kerns und
+der Lese-App. Der Beschluss vom 21.09.2026 „Urheberin (bleibt im Gerüst)“ gilt der Rolle; „im Gerüst“ heißt jetzt „in jedem gebauten Produkt“.
+
+1. **Das Modul** ist `tools/herkunftsort-angaben.json` (`modulTyp: "authorship"`). Es ist öffentlich und gehört zu keinem Rezept.
+2. **Der Platz.** Kern und Lese-App tragen die Region `HERKUNFTSORT-ANGABEN` mit `const HERKUNFTSORT_ANGABEN = null;` und der SHA-256-Prüfsumme des
+   Moduls. `tools/herkunftsort-angaben-schreiben.js` schreibt den Platz, nicht die Angabe. Das ersetzt den erzeugten Block aus Nr. 1.
+3. **Der Bau setzt ein.** `insertAuthorship` in `tools/lib/bibliotheken-einsetzen.js` füllt den Platz auf jedem Bauweg: Produkte, Lese-App, Modul-Apps und
+   Pages. Fehlt das Modul, ist es unvollständig, passt es nicht zur Prüfsumme oder steht im Platz schon ein anderer Name, bricht der Bau ab. Ein anderer
+   Name im Platz fällt nur auf, solange die Prüfsumme daneben steht; ohne sie werden die Proben zur Region rot, nicht der Bau. Der Konfektionierer nimmt außerdem keinen Text mit leerem Platz an (`_bibliothekenPflicht`, auch in der Kopie des Workers).
+4. **Nicht ersetzbar.** Kein Rezept nennt das Modul, kein Einlassweg kennt den Typ, und kein Feld eines Branding- oder Sprachmoduls erreicht den Platz.
+   Nr. 3 bis 8 oben gelten unverändert; die Schlüssel und ihre Platzhalter liest der Kern weiter aus der Konstante.
+5. **Gleich bleibt** der Wortlaut in jedem Produkt, der Copyright-Vermerk im Kopf der Quelldateien und die Angabe in Dateien älterer Fassungen. Ein älterer
+   Stand trägt den gefüllten Block ohne Prüfsumme; das Einsetzen lässt ihn unverändert.
+6. **Folge für Nr. 2:** Die Region ist in der Quelldatei leer. Der Gerüst-Wächter führt darum keine dauerhafte Region mit Satz mehr.
+
 ## Folgen für Bindungen
 
 Eine `pruefung:`-Zeile bindet an einen TESTTITEL — an einen Namen, den jeder frei ändern darf. Sie bricht bei jeder Umbenennung, aber sie bricht LAUT (`pruefstand-bindung`), im Unterschied zu einer Prüfung, die grün bleibt, weil ihr Gegenstand fehlt. Wer einen Titel ändert (wie „genau vier“ → „genau fünf“ in eine nicht öffentliche Probe), zieht die Bindung in derselben Änderung nach.
@@ -53,16 +70,30 @@ Eine `pruefung:`-Zeile bindet an einen TESTTITEL — an einen Namen, den jeder f
 ```yaml
 konformitaet:
   - aussage: >-
-      Die Angaben der Urheberin am Herkunftsort stehen in einer Quelle und in jedem Träger als derselbe erzeugte Block; ein Träger, der abweicht oder ihn verliert, macht die Prüfung rot.
+      Die Angaben der Urheberin am Herkunftsort stehen in einem Modul; der Bau setzt sie in jedes Produkt, die Lese-App und die Modul-Apps ein, überall im selben Wortlaut. Ein Träger, dessen Platz abweicht oder fehlt, macht die Prüfung rot.
     zustand: erfuellt
-    herkunft: U2-ADR-431 (21.09.2026)
+    herkunft: U2-ADR-431 (21.09.2026, Nachtrag 23.12.2026)
     pruefung:
       - tests/herkunftsort-angaben-gleich.test.js
-        "[Herkunftsort-Angaben] jeder Träger trägt den erzeugten Block, byte-gleich mit dem aus der Quelle (Exit 0)"
+        "[Herkunftsort-Angaben] jeder Träger trägt den leeren Platz mit der Prüfsumme des Moduls (Exit 0)"
       - tests/herkunftsort-angaben-gleich.test.js
-        "[Herkunftsort-Angaben·Rot-Beweis] eine Abweichung in einem Träger und ein fehlender Block sind rot (Exit 1)"
+        "[Herkunftsort-Angaben] jedes gebaute Produkt, die Lese-App und die Modul-Apps tragen den Wortlaut"
       - tests/herkunftsort-angaben-gleich.test.js
-        "[Herkunftsort-Angaben] die Angabe steht NUR im Block: kein zweites Literal des Namens in einem Träger"
+        "[Herkunftsort-Angaben·Rot-Beweis] eine andere Prüfsumme, eine Angabe im Platz und ein fehlender Platz sind rot (Exit 1), Schreiben behebt es"
+      - tests/herkunftsort-angaben-gleich.test.js
+        "[Herkunftsort-Angaben] die Angabe steht nicht in der Quelldatei, und im gebauten Text genau einmal, im Wortlaut"
+
+  - aussage: >-
+      Fehlt das Modul der Urheberin, ist es unvollständig oder weicht es ab, wird nichts gebaut; kein Branding, kein Sprachmodul und kein angedocktes Modul ersetzt die Angabe.
+    zustand: erfuellt
+    herkunft: U2-ADR-431 (Nachtrag 23.12.2026)
+    pruefung:
+      - tests/herkunftsort-angaben-gleich.test.js
+        "[Herkunftsort-Angaben·Rot-Beweis] der Bau bricht ab, wenn das Modul fehlt, unvollständig ist, abweicht oder der Platz schon anders gefüllt ist"
+      - tests/herkunftsort-angaben-gleich.test.js
+        "[Herkunftsort-Angaben·Rot-Beweis] der Konfektionierer nimmt keinen Kern und keine Lese-App mit leerem Platz an"
+      - tests/herkunftsort-angaben-gleich.test.js
+        "[Herkunftsort-Angaben·Rot-Beweis] kein Branding, kein Sprachmodul und kein angedocktes Modul ersetzt die Angabe"
 
   - aussage: >-
       Ein Text eines Herkunftsort-Schlüssels ohne die Platzhalter oder mit `{marke}` wird auf JEDER Vertrauensstufe abgewiesen; `{marke}` löst dort nicht aus dem Branding auf, sonst überall weiter.

@@ -31,6 +31,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { tarballLesen, sha256 } = require('./datamatrix-auszug-bauen.js');
 
+const { ORDNER, platzFuer, mitBibliothekenLesen } = require('./lib/bibliotheken-einsetzen.js');
 const VERSION = '4.10.38';
 const MINDESTFASSUNG = '4.2.67';
 const PAKET = Object.freeze({
@@ -142,7 +143,7 @@ function main() {
   const kernPfad = argWert('--kern') || path.join(__dirname, '..', 'vivodepot.html');
   const paket = argWert('--paket');
   if (process.argv.includes('--pruefen')) {
-    const kern = fs.readFileSync(kernPfad, 'utf8');
+    const kern = mitBibliothekenLesen(kernPfad);
     const block = blockAusKern(kern);
     if (!block) { console.error('kein pdf.js-Block im Kern'); process.exit(1); }
     const marke = kern.match(/@vd-lib name="pdfjs-dist" version="([^"]+)"[^>]*?sha256="([0-9a-f]{64})"/);
@@ -163,7 +164,10 @@ function main() {
   }
   if (!paket) { console.error('Aufruf: --paket <pdfjs-dist-' + VERSION + '.tgz> [--kern <html>] | --pruefen [--paket <tgz>]'); process.exit(2); }
   const { text } = bauen(fs.readFileSync(paket));
-  fs.writeFileSync(kernPfad, einsetzen(fs.readFileSync(kernPfad, 'utf8'), text));
+  // Der Block geht in die Bibliotheksdatei, im Kern steht nur der Platz mit der Prüfsumme.
+  const inhalt = '\n' + text;
+  fs.writeFileSync(path.join(ORDNER, 'pdfjs-dist.js'), inhalt);
+  fs.writeFileSync(kernPfad, einsetzen(fs.readFileSync(kernPfad, 'utf8'), text).replace('>' + inhalt + '</script>', () => '>' + platzFuer('pdfjs-dist', inhalt) + '</script>'));
   console.log('eingesetzt: pdfjs-dist ' + VERSION + ' · ' + Buffer.byteLength(text, 'utf8') + ' Byte · sha256 ' + sha256(text));
 }
 

@@ -5,7 +5,7 @@
    ────────────────────────────────────────────────────────────────────────────
    DER FUND (Fuzzing 15.08.2026, A239): eine abgeschnittene CAMT.053-Datei
    liefert kein `null`, sondern ein Objekt mit `"DE00"` als IBAN — ein valide
-   AUSSEHENDER Treffer. `_camt053Listen` prüfte nur auf Nicht-Leere.
+   AUSSEHENDER Treffer. Der CAMT-Leser prüfte nur auf Nicht-Leere.
 
    PRODUKTENTSCHEIDUNG (15.08.2026): derselbe Fall wie CC-02, es gilt die
    dortige Entscheidung. Unplausibel importiert nichts, **die Datei wird nicht
@@ -38,21 +38,21 @@ const CAMT_VOLLSTAENDIG = `<?xml version="1.0" encoding="UTF-8"?>
 </Document>`;
 
 function listenAus(V, xml) {
-  const geparst = V.parseCamt053(xml);
-  return { geparst, listen: V._camt053Listen(geparst) };
+  const geparst = V.readFormat('camt053', xml);
+  return { geparst, listen: (geparst && geparst.listen) || [] };
 }
 
 test('[A250·Rot] die abgeschnittene Datei setzt das IBAN-Feld NICHT mehr', () => {
   const { V } = ladeKern();
   const { geparst, listen } = listenAus(V, CAMT_ABGESCHNITTEN);
 
-  /* Vorbedingung: der Parser liest weiterhin tolerant und liefert den Rohwert.
-     Ohne sie prüfte die Probe vielleicht nur, dass der Parser jetzt abstürzt —
+  /* Vorbedingung: der Leser liest weiterhin tolerant und kommt an die Stelle der IBAN: dieselbe abgeschnittene
+     Datei mit einer gültigen IBAN liefert sie. Ohne das prüfte die Probe vielleicht nur, dass der Leser abstürzt —
      und das wäre die falsche Reparatur. */
   assert.ok(geparst, 'der leniente XML-Modus liefert weiterhin ein Objekt, kein null');
-  assert.equal(geparst.iban, 'DE00',
-    'Vorbedingung: der Parser liest „DE00" — genau der Fuzzing-Fund. Liest er etwas anderes, '
-    + 'misst diese Probe nicht mehr den Fall, für den sie geschrieben wurde.');
+  assert.ok(CAMT_ABGESCHNITTEN.endsWith('<IBAN>DE00'), 'die Datei bricht in der IBAN ab, genau der Fuzzing-Fund');
+  const gueltig = listenAus(V, CAMT_ABGESCHNITTEN.replace(/DE00$/, 'DE89370400440532013000')).listen.flatMap((l) => l.eintraege || []);
+  assert.equal(gueltig[0].iban, 'DE89370400440532013000', 'an dieser Stelle liest der Leser die IBAN');
 
   const eintraege = listen.flatMap((l) => l.eintraege || []);
   for (const e of eintraege) {
@@ -127,4 +127,18 @@ test('[A250] ein unbekannter Ländercode wird nicht pauschal abgelehnt', () => {
   assert.equal(V.IBAN_LAENGE.BR, undefined, 'Vorbedingung: BR steht nicht in der Tabelle');
   assert.equal(V._ibanPlausibel('BR9700360305000010009795493P1'), true,
     'eine prüfsummenrichtige brasilianische IBAN muss durchkommen');
+});
+
+// Since 2026-12-24 the lengths stand in the module `number-lengths`; the core only calculates.
+test('[A250] Rot-Beweis: without the table of lengths no number is taken over, and no product is built', () => {
+  const { V } = ladeKern({ blank: true });
+  assert.deepEqual(Object.keys(V.IBAN_LAENGE), [], 'the bare core names no country');
+  assert.equal(V._ibanPlausibel('DE89370400440532013000'), false, 'nothing is taken over that cannot be checked');
+  const { _modulAngabenPruefen } = require('../tools/lib/produkt-text-erzeugen.js');
+  const kernel = "inhaltAusModul('number-lengths', 'objekt') _NUMBER_LENGTHS.iso13616";
+  const module = require('../tools/inhalt-module/number-lengths-inhalt-modul.json');
+  assert.doesNotThrow(() => _modulAngabenPruefen(kernel, [module], 'probe'));
+  for (const eintraege of [{}, { iso13616: {} }, { iso13616: { DE: '22' } }, { iso13616: { DE: 0 } }]) {
+    assert.throws(() => _modulAngabenPruefen(kernel, [{ ...module, eintraege }], 'probe'), /number-lengths.*iso13616.*not built/);
+  }
 });

@@ -1,0 +1,192 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "card-fields",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "CARD_FIELDS",
+  "eintraege": [
+    {
+      "sektor": "identity",
+      "feld": "givenName",
+      "gruppe": "kopf",
+      "rang": 0,
+      "rolle": "name"
+    },
+    {
+      "sektor": "identity",
+      "feld": "familyName",
+      "gruppe": "kopf",
+      "rang": 1,
+      "rolle": "name"
+    },
+    {
+      "sektor": "identity",
+      "feld": "birthDate",
+      "gruppe": "kopf",
+      "rang": 2,
+      "rolle": "birthDate"
+    },
+    {
+      "sektor": "health",
+      "feld": "bloodType",
+      "gruppe": "kopf",
+      "rang": 3,
+      "rolle": "bloodType"
+    },
+    {
+      "sektor": "health",
+      "feld": "allergiesMedicationFoodOther",
+      "gruppe": "kritisch",
+      "rang": 5,
+      "pflicht": true
+    },
+    {
+      "sektor": "health",
+      "feld": "medicationOngoing",
+      "gruppe": "kritisch",
+      "rang": 6,
+      "pflicht": true
+    },
+    {
+      "sektor": "health",
+      "feld": "chronicConditionsDiagnoses",
+      "gruppe": "kritisch",
+      "rang": 7,
+      "pflicht": true
+    },
+    {
+      "sektor": "health",
+      "feld": "emergencyContacts",
+      "gruppe": "kopf",
+      "rang": 4,
+      "rolle": "call"
+    },
+    {
+      "sektor": "advanceCare",
+      "feld": "liste:provisionInstruments:living-will:organDonation"
+    },
+    {
+      "sektor": "advanceCare",
+      "feld": "liste:provisionInstruments:living-will:organDonationDecisionPerson",
+      "nurMitListe": {
+        "unterfeld": "organDonation",
+        "wert": "person"
+      }
+    },
+    {
+      "sektor": "advanceCare",
+      "feld": "liste:provisionInstruments:living-will:storageLocation",
+      "gruppe": "versorgung",
+      "rang": 13,
+      "pflicht": true,
+      "rolle": "place"
+    },
+    {
+      "sektor": "health",
+      "feld": "implantsProsthesesPacemakers",
+      "gruppe": "kritisch",
+      "rang": 8,
+      "pflicht": true
+    },
+    {
+      "sektor": "health",
+      "feld": "pregnancy",
+      "nurWenn": "ja"
+    },
+    {
+      "sektor": "health",
+      "feld": "pregnancyEstimatedDueDate",
+      "nurMit": {
+        "feld": "pregnancy",
+        "wert": "ja"
+      }
+    },
+    {
+      "sektor": "health",
+      "feld": "wanderingRisk",
+      "nurWenn": "ja"
+    },
+    {
+      "sektor": "health",
+      "feld": "wanderingRiskDetails",
+      "nurMit": {
+        "feld": "wanderingRisk",
+        "wert": "ja"
+      },
+      "maxZeichen": 175
+    },
+    {
+      "sektor": "health",
+      "feld": "bodyWeightKg",
+      "gruppe": "versorgung",
+      "rang": 12
+    },
+    {
+      "sektor": "health",
+      "feld": "healthInsurance",
+      "gruppe": "versorgung",
+      "rang": 10
+    },
+    {
+      "sektor": "health",
+      "feld": "insuranceNumber",
+      "gruppe": "versorgung",
+      "rang": 11
+    },
+    {
+      "sektor": "health",
+      "feld": "generalPractitioner",
+      "gruppe": "versorgung",
+      "rang": 9,
+      "pflicht": true
+    },
+    {
+      "sektor": "advanceCare",
+      "feld": "liste:provisionInstruments:enduring-power-of-attorney:authorizedPersons",
+      "nur": "behandlung",
+      "rolle": "proxy"
+    },
+    {
+      "sektor": "advanceCare",
+      "feld": "liste:provisionInstruments:enduring-power-of-attorney:storageLocation",
+      "nur": "behandlung",
+      "rolle": "place"
+    },
+    {
+      "sektor": "advanceCare",
+      "feld": "spousalRepresentationObjection",
+      "nurWenn": "ja"
+    },
+    {
+      "sektor": "advanceCare",
+      "feld": "spousalObjectionRegistered",
+      "nurWenn": "ja",
+      "nurMit": {
+        "feld": "spousalRepresentationObjection",
+        "wert": "ja"
+      }
+    },
+    {
+      "sektor": "advanceCare",
+      "feld": "communicationLanguage"
+    },
+    {
+      "sektor": "advanceCare",
+      "feld": "communicationSupport"
+    },
+    {
+      "sektor": "advanceCare",
+      "feld": "supportPerson"
+    },
+    {
+      "sektor": "emergencyPreparedness",
+      "feld": "specialSituation",
+      "maxZeichen": 160
+    },
+    {
+      "sektor": "emergencyPreparedness",
+      "feld": "noteForEmergencyResponders",
+      "maxZeichen": 160
+    }
+  ]
+}

@@ -65,7 +65,7 @@ test('[W3 · Anlegen] auf dem Anfrage-Weg kein Code-Schritt und kein Notfall-Dia
   const zweig = /if \(grund === 'anfrage'\) \{ ([^\n]*) return; \}\n/.exec(f);
   assert.ok(zweig, 'der Anfrage-Weg zweigt ab');
   assert.match(zweig[1], /^pw = null;/, 'Anfrage-Weg: die Referenz fällt zuerst');
-  assert.doesNotMatch(zweig[1], /wiederherstellungAnbieten|anlegenCodeSchritt|notfallblattAnbieten|fortsetzen\b/, 'Anfrage-Weg: keiner der Dialoge');
+  assert.doesNotMatch(zweig[1], /wiederherstellungAnbieten|anlegenCodeSchritt|offerHandSheet|fortsetzen\b/, 'Anfrage-Weg: keiner der Dialoge');
   const ohne = /const ohneAngebot = (\(\) => \{[^\n]*\});/.exec(f);
   assert.ok(ohne && /pw = null;/.test(ohne[1]) && !/const p = pw|wiederherstellungAnbieten|anlegenCodeSchritt/.test(ohne[1]), 'die Fortsetzung des Anfrage-Wegs reicht das Passwort nicht weiter');
   assert.ok(f.indexOf(zweig[0]) < f.indexOf('\n      fortsetzen();\n'), 'der Zweig steht vor dem allgemeinen Weg');
@@ -122,7 +122,7 @@ test('[W3 · Anlegen · Klasse] kein Anfrage-Weg hält ein Passwort: nur der Anl
   assert.ok((KERN.match(/whcCodeZeigen\(undefined, /g) || []).length >= 2, 'Endbildschirm und Nachholen fragen neu ab');
 });
 test('[W3 · Anlegen · Klasse · Rot-Beweis] eine Anfrage-Funktion, die ein Passwort an den Code reicht, wird gemeldet', () => {
-  const a = 'whcCodeZeigen(undefined, () => { try { notfallblattAnbieten(); } catch (_) {} });';
+  const a = 'whcCodeZeigen(undefined, () => { try { offerHandSheet(\'access-secured\'); } catch (_) {} });';
   assert.ok(KERN.includes(a));
   const kaputt = KERN.replace(a, 'whcCodeZeigen(pw, () => {});');
   assert.deepEqual(klassenVerstoesse(kaputt), ['anfrageEndeZeigen: whcCodeZeigen(pw)', 'anfrageEndeZeigen']);
@@ -274,8 +274,8 @@ test('[W3 · Code] whcCodeZeigen schreibt den Code nur in den Dialog: keine Kons
   assert.equal((rumpf('function anlegenCodeSchritt(').match(/_whcCodeAnzeigeHTML\(code(, true)?\)/g) || []).length, 1);
   assert.equal((rumpf('function _whcCodeAnzeigeHTML(').match(/whcCodeGruppiert\(code\)/g) || []).length, 1);
   // Das Code-Blatt (Klick auf „Blatt“) bekommt den Code nicht.
-  assert.match(rumpf('function _whcCodeDialogVerdrahten('), /bl\.onclick = \(\) => _codeblattOeffnen\(\);/);
-  assert.match(rumpf('function _codeblattOeffnen('), /codeblattHTML\(\)/);
+  assert.match(rumpf('function _whcCodeDialogVerdrahten('), /_handSheetButtonWire\('whc-blatt', place\);/);
+  assert.match(rumpf('function _handSheetButtonWire('), /openHandSheet\(at\.sheet\)/);
 });
 
 /* ── (7) Depot-Format: die zwei Marken sind optional ────────────────────── */

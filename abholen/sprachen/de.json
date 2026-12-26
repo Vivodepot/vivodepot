@@ -1,7 +1,8 @@
 {
   "sprache": "de",
+  "schreibrichtung": "ltr",
   "titel": "Gesundheitsdaten abholen",
-  "einleitung": "Holt Ihre Gesundheitsdaten bei einer Einrichtung ab und speichert sie als Datei. Die Datei öffnen Sie in Vivodepot unter Importieren.",
+  "einleitung": "Holt Ihre Gesundheitsdaten bei einer Einrichtung ab und speichert sie als Datei. Die Datei öffnen Sie in {name} unter Importieren.",
   "einrichtung": "Einrichtung",
   "andereAdresse": "Andere Einrichtung (FHIR-Adresse)",
   "zurAuswahl": "Zur Auswahl der Einrichtungen",
@@ -9,9 +10,12 @@
   "anmelden": "Anmelden und abholen",
   "laeuft": "Daten werden abgeholt …",
   "abgeholt": "Abgeholt: {anzahl} Einträge",
+  "aufzaehlungWeiter": "{a}, {b}",
   "nichtAngeboten": "Nicht angeboten: {liste}",
   "dateiSpeichern": "Datei speichern",
   "dokumentSpeichern": "Dokument speichern: {titel}",
+  "dateiname": "abgeholt-{einrichtung}-{tag}",
+  "dateinameDokument": "abgeholt-{einrichtung}-{tag}-dokument-{nr}",
   "abmelden": "Abmelden",
   "abgemeldet": "Abgemeldet.",
   "fehler": {

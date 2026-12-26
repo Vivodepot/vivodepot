@@ -23,11 +23,46 @@
    EIN SCHREIBWEG (U2-ADR-520): Jeder Körper, der das Gerät verlässt, geht durch pod/aussenablage.js (W.schreiben). Die Probe
    tests/aussenablage-einziger-weg.test.js hält, dass hier keine andere Schreibstelle steht. */
 
+/* SOURCE-FILE:BEGIN outputs/text-for-number.js — filled by the build. */
+const TEXT_FOR_NUMBER = null;
+/* SOURCE-FILE:END */
 (function () {
+  var K = self.VD_POD_KONFIG;   // Texte, Marke und Herkünfte: konfiguration.js, gefüllt vor der Auslieferung
+  if (!K || !TEXT_FOR_NUMBER) throw new Error('seiten-module-fehlen');   // both are filled before the delivery
+  /* Die Texte, die nur die Skripte setzen; die übrigen nennt das Markup (data-t). Der Fertigungsschritt verlangt jeden. */
+  const TEXT_KENNUNGEN = Object.freeze(['dateiname-abgeholt', 'client-name', 'wer-angemeldet', 'wer-nicht', 'liste-bis', 'liste-zurueck', 'art-eigen', 'art-link', 'art-stelle', 'abmelden-eine',
+    'abmelden-mehrere', 'sign-out-delete-one', 'sign-out-delete-many',
+    'abmelden-loeschen-aus', 'textFolge', 'liste-abgleich-aus', 'groesse-kb', 'groesse-mb', 'auftrag-satz', 'auftrag-wer',
+    'auftrag-wer-unbekannt', 'auftrag-eigen', 'auftrag-link', 'auftrag-stelle', 'auftrag-kind', 'auftrag-ersetzen',
+    'auftrag-nachtrag', 'auftrag-warnung',
+    'fehler-adresse-https', 'fehler-adresse-form', 'fehler-kein-anbieter', 'fehler-verfahren',
+    'fehler-zuordnung', 'fehler-abgebrochen', 'fehler-abgelaufen', 'fehler-anmeldung',
+    'fehler-profil', 'fehler-profil-anbieter', 'fehler-webid', 'fehler-datei',
+    'fehler-datei-link', 'fehler-datei-sicherung', 'fehler-ablauf', 'fehler-speicher-bestaetigen',
+    'fehler-freigabe', 'fehler-ablegen', 'fehler-unvollstaendig', 'fehler-geaendert',
+    'fehler-ersetzen', 'fehler-abholen', 'fehler-fremd', 'fehler-loeschen',
+    'fehler-liste', 'fehler-auftrag-abgelaufen', 'fehler-keine-datei', 'fehler-allgemein']);
+  /* Der Text zu einer Kennung, {platz} durch den Wert ersetzt. Der Wert wird nicht noch einmal gelesen. */
+  function satz(k, werte) {
+    if (TEXT_KENNUNGEN.indexOf(k) < 0) throw new Error('text-' + k);
+    return K.texte[k].replace(/\{([a-z]+)\}/g, function (platz, w) { return werte && Object.prototype.hasOwnProperty.call(werte, w) ? String(werte[w]) : platz; });
+  }
+  /* Two finished texts that follow each other as the language wants it. A language module that forgets {a} or {b} loses no text. */
+  function textFolge(a, b) {
+    var form = satz('textFolge');
+    return form.indexOf('{a}') >= 0 && form.indexOf('{b}') >= 0 ? satz('textFolge', { a: a, b: b }) : a + ' ' + b;
+  }
+  /* The text that fits a number: `one` for exactly 1, `other` with the forms the language module writes into it. */
+  function satzNachZahl(n, one, other, werte) {
+    var rule = function (x) { return new Intl.PluralRules(K.gebietsschema).select(x); };
+    return TEXT_FOR_NUMBER.choose(n, satz(one, werte), satz(other, werte), rule);
+  }
   var A = self.vdPodAnmeldung;
   var C = self.vdPodChiffrat;
   var L = self.vdPodLws;
   var W = self.vdAussenablage;
+  var S = self.vdPodSpeicher;   // was die Standards über Speicherort, Ordner und Zugriffsregeln sagen
+  var iri = S.iri;
   /* Neutrale Ordner (U2-ADR-520 Nr. 3): Am Pfad liest der Anbieter weder Art noch Stelle. Alle drei Arten liegen im selben Ordner;
      Verzeichnis und Ablaufliste in einem zweiten. ORDNER_ALT nennt die sprechenden Ordner früherer Fassungen: Dort schreibt die
      Brücke nichts mehr, Ablagen von dort nimmt sie aber weiter zurück. */
@@ -38,32 +73,57 @@
   var kopie = null;            // { liste, etag } der Kopie des Verzeichnisses, mit dem Kern zuletzt gelesen oder geschrieben; nur im Speicher
 
   function zeigen(id, text) { var e = $(id); if (e) e.textContent = text || ''; }
-  function fehler(text) { zeigen('fehler', text); }
+  /* Welchen Satz die Seite zu einer Fehlerkennung zeigt; die erste passende Zeile gilt. Ohne Zeile (Netz, Browser) gilt der allgemeine Satz. */
+  const FEHLER_SAETZE = Object.freeze([
+    [/^(aussteller|speicher)-nicht-https$|^endpunkt-nicht-https:/, 'fehler-adresse-https'],
+    [/^adresse-form$/, 'fehler-adresse-form'],
+    [/^discovery-|^aussteller-abweichend$/, 'fehler-kein-anbieter'],
+    [/^(pkce-s256-fehlt|keine-registrierung|token-nicht-dpop|id-token-alg)$/, 'fehler-verfahren'],
+    [/^(kein-anmeldevorgang|state-abweichend|iss-abweichend)$/, 'fehler-zuordnung'],
+    [/^anmeldung-access_denied$/, 'fehler-abgebrochen'],
+    [/^(nicht-angemeldet|neu-anmelden|kein-dpop-schluessel|kein-speicher|id-token-abgelaufen)$/, 'fehler-abgelaufen'],
+    [/^(id-token|token|registrierung|anmeldung)-/, 'fehler-anmeldung'],
+    [/^webid-profil-/, 'fehler-profil'],
+    [/^webid-aussteller-nicht-im-profil$/, 'fehler-profil-anbieter'],
+    [/^(stelle-webid|webid-form)$/, 'fehler-webid'],
+    [/^nicht-chiffrat:|^passt-nicht-zur-art$/, 'fehler-datei'],
+    [/^link-nur-fuer-shl$/, 'fehler-datei-link'],
+    [/^(eigen-nur-fuer-depot|ersetzen-nur-depot)$/, 'fehler-datei-sicherung'],
+    [/^(ablauf-vergangen|ablauf-jahresende|nachtrag-hat-ablauf)$/, 'fehler-ablauf'],
+    [/^ziel-nicht-bestaetigt$/, 'fehler-speicher-bestaetigen'],
+    [/^(grant|aussenablage):/, 'fehler-freigabe'],
+    [/^(ordner|ablegen)-/, 'fehler-ablegen'],
+    [/^(acl|grant-dienst)-|^kind-ohne-etag$/, 'fehler-unvollstaendig'],
+    [/^(konflikt|ersetzen-etag)$/, 'fehler-geaendert'],
+    [/^ersetzen-/, 'fehler-ersetzen'],
+    [/^abholen-/, 'fehler-abholen'],
+    [/^(fremde-herkunft|ruecknahme-ziel)$/, 'fehler-fremd'],
+    [/^loeschen-/, 'fehler-loeschen'],
+    [/^liste-abgleich-aus$/, 'liste-abgleich-aus'],
+    [/^(verzeichnis|kopie|ablauf)-/, 'fehler-liste'],
+    [/^auftrag-abgelaufen$/, 'fehler-auftrag-abgelaufen'],
+    [/^keine-datei$/, 'fehler-keine-datei']]);
+  /* Die Seite zeigt den Satz, die Konsole die Kennung. */
+  function fehler(kennung) {
+    if (!kennung) { zeigen('fehler', ''); return; }
+    var zeile = FEHLER_SAETZE.find(function (z) { return z[0].test(kennung); });
+    console.error('pod-bruecke', String(kennung));
+    zeigen('fehler', satz(zeile ? zeile[1] : 'fehler-allgemein'));
+  }
 
   function pfadZufall() { var a = new Uint8Array(16); crypto.getRandomValues(a); var s = ''; for (var i = 0; i < 16; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 
-  function iri(s) {
-    var u = new URL(s);
-    if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('webid-form');
-    if (/[<>"{}|\\^`\s]/.test(u.href)) throw new Error('webid-form');
-    return '<' + u.href + '>';
-  }
-
-  /* Speicherort aus dem WebID-Dokument (pim:storage); sonst der Ordner über /profile/. */
   /* Das Profil ist öffentlich: ohne Anmeldung geholt, damit das Token nie an eine Adresse aus fremdem Text geht. */
   function speicherOrt(webid) {
-    return fetch(webid.split('#')[0], { credentials: 'omit', headers: { Accept: 'text/turtle' } }).then(function (r) { return r.text(); }).then(function (t) {
-      var m = t.match(/(?:pim:storage|<http:\/\/www\.w3\.org\/ns\/pim\/space#storage>)\s+<([^>]+)>/);
-      var ort = m ? new URL(m[1], webid).href : new URL('../', webid.split('#')[0]).href;
+    return fetch(webid.split('#')[0], { credentials: 'omit', headers: { Accept: S.MEDIENTYP } }).then(function (r) { return r.text(); }).then(function (t) {
+      var ort = S.speicherOrt(t, webid);
       return A.speicherSetzen(ort).then(function () { return ort; });
     });
   }
 
   function aclAdresse(adresse) {
     return A.podFetch(adresse, { method: 'HEAD' }).then(function (r) {
-      var l = r.headers.get('Link') || '';
-      var m = l.match(/<([^>]+)>\s*;\s*rel="?acl"?/);
-      var acl = m ? new URL(m[1], adresse).href : adresse + '.acl';
+      var acl = S.regelAdresse(r.headers.get('Link'), adresse);
       if (new URL(acl).origin !== new URL(adresse).origin) throw new Error('acl-fremde-herkunft');
       return acl;
     });
@@ -72,14 +132,8 @@
   /* Jeder Körper, der das Gerät verlässt, geht durch W.schreiben (U2-ADR-520 Nr. 1). Die Methode steht wörtlich im Aufruf. */
   function aclSetzen(adresse, regeln) {
     return aclAdresse(adresse).then(function (acl) {
-      return W.schreiben(A.podFetch, 'PUT', acl, 'acl', regeln, { 'Content-Type': 'text/turtle' });
+      return W.schreiben(A.podFetch, 'PUT', acl, 'acl', regeln, { 'Content-Type': S.MEDIENTYP });
     }).then(function (r) { if (!r.ok) throw new Error('acl-' + r.status); });
-  }
-
-  var PRAEFIX = '@prefix acl: <http://www.w3.org/ns/auth/acl#>.\n@prefix foaf: <http://xmlns.com/foaf/0.1/>.\n';
-  function regelEigen(webid, ziel, mitVererbung) {
-    return '<#eigen> a acl:Authorization; acl:agent ' + iri(webid) + '; acl:accessTo <' + ziel + '>;' +
-      (mitVererbung ? ' acl:default <' + ziel + '>;' : '') + ' acl:mode acl:Read, acl:Write, acl:Control.\n';
   }
 
   /* Container anlegen und auf die Person allein setzen, ohne Vererbung nach außen. */
@@ -88,22 +142,20 @@
     return A.podFetch(ziel, { method: 'HEAD' }).then(function (h) {
       if (h.ok) return;
       if (h.status !== 404) throw new Error('ordner-' + h.status);
-      return W.schreiben(A.podFetch, 'PUT', ziel, 'container', undefined, { 'Content-Type': 'text/turtle', 'If-None-Match': '*' })
+      return W.schreiben(A.podFetch, 'PUT', ziel, 'container', undefined, { 'Content-Type': S.MEDIENTYP, 'If-None-Match': '*' })
         .then(function (r) { if (!r.ok) throw new Error('ordner-' + r.status); });
     })
-      .then(function () { return aclSetzen(ziel, PRAEFIX + regelEigen(webid, ziel, true)); })
+      .then(function () { return aclSetzen(ziel, S.regeln({ person: webid, ziel: ziel, vererbt: true })); })
       .then(function () { return ziel; });
   }
 
   /* Storage Description lesen (LWS 11.1); bietet der Speicher einen AccessGrantService an, geht der Grant dorthin. */
   function grantDienstFinden(wurzel) {
     return A.podFetch(wurzel, { method: 'HEAD' }).then(function (r) {
-      var l = r.headers.get('Link') || '';
-      var m = l.match(/<([^>]+)>\s*;\s*rel="?[^"]*storageDescription"?/);
-      if (!m) return null;
-      var adr = new URL(m[1], wurzel).href;
+      var adr = L.beschreibungAdresse(r.headers.get('Link'), wurzel);
+      if (!adr) return null;
       if (new URL(adr).origin !== new URL(wurzel).origin) return null;
-      return A.podFetch(adr, { headers: { Accept: L.MEDIENTYP + ', application/ld+json' } })
+      return A.podFetch(adr, { headers: { Accept: [L.MEDIENTYP, L.MEDIENTYP_JSONLD].join(',') } })
         .then(function (d) { return d.ok ? d.json().catch(function () { return null; }) : null; })
         .then(function (j) { var u = L.grantDienst(j); return u && new URL(u).origin === new URL(wurzel).origin ? u : null; });
     }).catch(function () { return null; });
@@ -185,7 +237,7 @@
         return ordnerBereit(wurzel, s.webid, art);
       }).then(function (ordner) {
         if (adresse.indexOf(ordner) !== 0) throw new Error('ordner-' + art);
-        var typ = befund.art === 'depot' ? 'application/octet-stream' : 'application/jose';
+        var typ = befund.art === 'depot' ? 'application/octet-stream' : C.MEDIENTYP_JWE;
         var etag = null;
         return W.schreiben(A.podFetch, 'PUT', adresse, 'chiffrat', text, { 'Content-Type': typ, 'If-None-Match': '*' })
           .then(function (r) { if (!r.ok) throw new Error('ablegen-' + r.status); etag = r.headers.get('ETag'); })
@@ -198,10 +250,7 @@
           return Promise.resolve().then(function () {
             // Ohne ETag könnte die Anwendung den Stand nie ersetzen: dann bleibt nichts liegen.
             if (z.mitEtag && !etagGilt(etag)) throw new Error('kind-ohne-etag');
-            var regeln = PRAEFIX + regelEigen(s.webid, adresse, false);
-            if (art === 'link') regeln += '<#link> a acl:Authorization; acl:agentClass foaf:Agent; acl:accessTo <' + adresse + '>; acl:mode acl:Read.\n';
-            if (art === 'stelle') regeln += '<#stelle> a acl:Authorization; acl:agent ' + iri(stelleWebid) + '; acl:accessTo <' + adresse + '>; acl:mode acl:Read.\n';
-            return aclSetzen(adresse, regeln);
+            return aclSetzen(adresse, S.regeln({ person: s.webid, ziel: adresse, link: art === 'link', stelle: art === 'stelle' ? stelleWebid : null }));
           })
           .then(function () {
             var grant = art === 'stelle' ? grantAnlegen(wurzel, s, adresse, stelleWebid, bis, z.zweck, z.inbox) : Promise.resolve(null);
@@ -231,7 +280,7 @@
      - Geschrieben wird nur mit If-Match auf das ETag, das die Anwendung zuletzt bekam; `*` oder kein ETag weist die Brücke ab.
        412: ein anderer Stand liegt dort, nichts geschrieben (Fehler 'konflikt').
      - Ohne ETag in der Antwort ließe sich nicht weiter ersetzen: Fehler 'kind-ohne-etag'. */
-  var ETAG_MUSTER = /^(W\/)?"[\x21\x23-\x7e\x80-\xff]*"$/;
+  var ETAG_MUSTER = /^(W\/)?"[!#-~\x80-\xff]*"$/;
   function etagGilt(etag) { return typeof etag === 'string' && etag.length <= 256 && ETAG_MUSTER.test(etag); }
 
   function jahreswechselNach(ms) { return Date.UTC(new Date(ms).getUTCFullYear() + 1, 0, 1); }
@@ -308,7 +357,7 @@
 
   /* ── Was im Pod über die Ablagen liegt (U2-ADR-520; ersetzt Nr. 3 des Nachtrags zu U2-ADR-512 vom 29.10.2026) ──────────────
      Das lokale Verzeichnis überdauert weder das Abmelden noch gelöschte Website-Daten noch ein zweites Gerät. Darum liegen unter
-     vivodepot/k/, nur für die WebID der Person lesbar (regelEigen mit Vererbung), zwei Dateien:
+     vivodepot/k/, nur für die WebID der Person lesbar (S.regeln mit Vererbung), zwei Dateien:
      - v1.jose, die Kopie des Verzeichnisses, nur als Chiffrat. Die Brücke kennt keinen Schlüssel. Sie bittet den Kern während
        eines Auftrags aus der Anwendung, die Kopie zu öffnen (vd-pod-verzeichnis-oeffnen) oder zu verschließen
        (vd-pod-verzeichnis-schliessen). Ohne Kern (Datei-Weg, nach dem Auftrag, Herkunft 'null') liest und schreibt sie die Kopie
@@ -361,7 +410,6 @@
   function kernVerfuegbar() { return !!zielBestaetigt && kernDa() && !kopieGesperrt; }
   // Geschrieben wird die Kopie erst nach dem Abgleich: sonst ersetzte sie Einträge, die nur dieses Gerät kennt.
   function kopieMoeglich() { return kernVerfuegbar() && kopie !== null; }
-  function kopieImPod() { return !!(kopie && kopie.liste !== null); }
 
   function kernBitte(typ, antwortTyp, zusatz) {
     if (!kernDa()) return Promise.reject(new Error('verzeichnis-ohne-kern'));
@@ -382,7 +430,7 @@
   }
 
   function kopieLesen(wurzel) {
-    return A.podFetch(kopieAdresse(wurzel), { headers: { Accept: 'application/jose' } }).then(function (r) {
+    return A.podFetch(kopieAdresse(wurzel), { headers: { Accept: C.MEDIENTYP_JWE } }).then(function (r) {
       if (r.status === 404) return { liste: null, etag: null };
       if (!r.ok) throw new Error('kopie-lesen-' + r.status);
       var etag = r.headers.get('ETag');
@@ -406,7 +454,7 @@
       return kernBitte('vd-pod-verzeichnis-schliessen', 'vd-pod-verzeichnis-verschlossen', { liste: rein });
     }).then(function (d) {
       if (d.fehler) throw new Error('verzeichnis-' + d.fehler);
-      var kopf = { 'Content-Type': 'application/jose' };
+      var kopf = { 'Content-Type': C.MEDIENTYP_JWE };
       if (stand.etag) kopf['If-Match'] = stand.etag; else if (stand.liste === null) kopf['If-None-Match'] = '*';
       return W.schreiben(A.podFetch, 'PUT', kopieAdresse(s.wurzel), 'chiffrat', d.daten, kopf);
     }).then(function (r) {
@@ -559,15 +607,12 @@
       .then(function () { angemeldetZeigen(null); });
   }
 
-  /* Mit Kopie im Pod (in dieser Sitzung mit dem Kern gelesen oder geschrieben) kennt die Seite die Ablagen wieder, wenn sie aus
-     der Anwendung geöffnet wird; ohne sie gilt der Satz aus Teil 1. */
+  /* Die Rückfrage nennt nur, wie viele Dateien noch im Pod liegen (Entscheidung der Produktverantwortung 23.12.2026); was damit
+     geschieht, entscheidet die Person mit den Knöpfen. */
   function rueckfrageZeigen(anzahl, mitRuecknahme, zusatz) {
-    zeigen('abmelden-satz', 'In Ihrem Pod ' + (anzahl === 1 ? 'liegt noch eine Ablage' : 'liegen noch ' + anzahl + ' Ablagen') +
-      ' aus dieser Seite. ' + (kopieImPod()
-        ? 'Eine verschlüsselte Liste davon liegt in Ihrem Pod: Öffnen Sie die Seite wieder aus Vivodepot und bestätigen Ihren' +
-          ' Speicher, können Sie zurücknehmen.'
-        : 'Nach dem Abmelden kennt die Seite sie nicht mehr: zurücknehmen können Sie sie dann nur noch bei Ihrem Pod-Anbieter.') +
-      ' Ablaufdaten setzt die Seite nach jeder Anmeldung durch, sobald Sie Ihren Speicher bestätigen.' + (zusatz ? ' ' + zusatz : ''));
+    var offen = satzNachZahl(anzahl, 'abmelden-eine', 'abmelden-mehrere', { anzahl: anzahl });
+    zeigen('abmelden-satz', zusatz ? textFolge(offen, zusatz) : offen);
+    zeigen('abmelden-alle', satzNachZahl(anzahl, 'sign-out-delete-one', 'sign-out-delete-many'));
     $('abmelden-alle').hidden = !mitRuecknahme;
     $('abmelden-pruefen').hidden = false;
   }
@@ -577,7 +622,7 @@
     if (!zielBestaetigt) {
       return verzeichnis().then(function (v) {
         if (!v.length) return abmeldenLokal();
-        rueckfrageZeigen(v.length, false, 'Zurücknehmen kann die Seite erst, wenn Sie Ihren Speicher bestätigt haben.');
+        rueckfrageZeigen(v.length, false);
       });
     }
     return abgelaufeneLoeschen().then(verzeichnis).then(function (offen) {
@@ -585,9 +630,9 @@
       rueckfrageZeigen(offen.length, true);
       return verzeichnisZeigen();
     }).catch(function (e) {
-      fehler(e.message);
+      fehler(e && e.message || 'unbekannt');
       return verzeichnis().then(function (v) {
-        if (v.length) rueckfrageZeigen(v.length, false, 'Die abgelaufenen konnte die Seite gerade nicht löschen.');
+        if (v.length) rueckfrageZeigen(v.length, false, satz('abmelden-loeschen-aus'));
       });
     });
   }
@@ -596,7 +641,7 @@
     fehler('');
     return verzeichnis().then(function (v) {
       return v.reduce(function (p, e) { return p.then(function () { return zuruecknehmen(e.adresse); }); }, Promise.resolve());
-    }).then(abmeldenLokal, function (e) { fehler(e.message); return verzeichnisZeigen(); });
+    }).then(abmeldenLokal, function (e) { fehler(e && e.message || 'unbekannt'); return verzeichnisZeigen(); });
   }
 
   function abholen(adresse) {
@@ -617,7 +662,6 @@
      Unterordner, Hilfsdateien, fremde Pfade und Kodierungen heraus. Gelesen wird nur; den Grant kennt die Brücke so nicht, er fällt
      beim nächsten Abgleich mit dem Kern und gilt bis dahin nur bis zu seinem Ablauf. */
   var ABLAGE_NAME = /^[A-Za-z0-9_-]{22}$/;
-  var LDP_ENTHAELT = ['http://www.w3.org/ns/ldp#contains', 'ldp:contains', 'contains'];
   var ORDNER_DECKEL = 500;
   function ablageImOrdner(adresse, wurzel) {
     try {
@@ -630,25 +674,9 @@
   }
   /* Die Kinder genau dieses Containers, die `gilt` annimmt; höchstens ORDNER_DECKEL. Liest nur. */
   function kinderLesen(ordner, gilt) {
-    return A.podFetch(ordner, { headers: { Accept: 'application/ld+json' } }).then(function (r) {
+    return A.podFetch(ordner, { headers: { Accept: L.MEDIENTYP_JSONLD } }).then(function (r) {
       if (!r.ok || r.redirected || (r.url && r.url !== ordner)) return [];
-      return r.json().then(function (j) {
-        var kinder = [];
-        [].concat(j && j['@graph'] ? j['@graph'] : j).forEach(function (k) {
-          if (!k || typeof k !== 'object' || typeof k['@id'] !== 'string') return;
-          var id; try { id = new URL(k['@id'], ordner).href; } catch (_) { return; }
-          if (id !== ordner) return;
-          LDP_ENTHAELT.forEach(function (p) {
-            [].concat(k[p] || []).forEach(function (c) {
-              var roh = c && typeof c === 'object' ? c['@id'] : c;
-              if (typeof roh !== 'string' || kinder.length >= ORDNER_DECKEL) return;
-              var a; try { a = new URL(roh, ordner).href; } catch (_) { return; }
-              if (gilt(a) && kinder.indexOf(a) < 0) kinder.push(a);
-            });
-          });
-        });
-        return kinder;
-      });
+      return r.json().then(function (j) { return S.kinder(j, ordner, gilt, ORDNER_DECKEL); });
     }).catch(function () { return []; });
   }
   function ordnerLesen() {
@@ -690,36 +718,40 @@
     return zuruecknehmen(adresse).then(function () { ausOrdner = ausOrdner.filter(function (a) { return a !== adresse; }); });
   }
 
+  /* Wie die Seite eine Art nennt: mit denselben Worten wie in der Auswahl oben. Eine Art, die sie nicht kennt, nennt sie nicht. */
+  const ART_TEXTE = Object.freeze({ eigen: 'art-eigen', link: 'art-link', stelle: 'art-stelle' });
+  function artText(art) { return Object.prototype.hasOwnProperty.call(ART_TEXTE, art) ? satz(ART_TEXTE[art]) + ' · ' : ''; }
+
   function verzeichnisZeigen() {
     return verzeichnis().then(function (v) {
       var ul = $('liste'); ul.textContent = '';
       v.forEach(function (e) {
         var li = document.createElement('li');
-        li.textContent = (e.art ? e.art + ' · ' : '') + e.adresse + (e.bis ? ' · gilt bis ' + new Date(e.bis).toLocaleDateString('de-DE') : '');
-        var k = document.createElement('button'); k.type = 'button'; k.textContent = 'Zurücknehmen (für künftige Abrufe)';
-        k.onclick = function () { zuruecknehmen(e.adresse).then(verzeichnisZeigen, function (x) { fehler(x.message); }); };
+        li.textContent = artText(e.art) + e.adresse + (e.bis ? ' · ' + satz('liste-bis', { datum: new Date(e.bis).toLocaleDateString(K.gebietsschema) }) : '');
+        var k = document.createElement('button'); k.type = 'button'; k.textContent = satz('liste-zurueck');
+        k.onclick = function () { zuruecknehmen(e.adresse).then(verzeichnisZeigen, function (x) { fehler(x && x.message || 'unbekannt'); }); };
         li.appendChild(k); ul.appendChild(li);
       });
       var da = v.map(function (e) { return e.adresse; });
       ausOrdner.filter(function (a) { return da.indexOf(a) < 0; }).forEach(function (a) {
         var li = document.createElement('li');
         li.textContent = a.slice(a.lastIndexOf('/') + 1);   // nur der Name, nie HTML aus der Liste
-        var k = document.createElement('button'); k.type = 'button'; k.textContent = 'Zurücknehmen (für künftige Abrufe)';
-        k.onclick = function () { zuruecknehmenImOrdner(a).then(verzeichnisZeigen, function (x) { fehler(x.message); }); };
+        var k = document.createElement('button'); k.type = 'button'; k.textContent = satz('liste-zurueck');
+        k.onclick = function () { zuruecknehmenImOrdner(a).then(verzeichnisZeigen, function (x) { fehler(x && x.message || 'unbekannt'); }); };
         li.appendChild(k); ul.appendChild(li);
       });
     });
   }
 
   function angemeldetZeigen(webid) {
-    zeigen('wer', webid ? 'Angemeldet als ' + webid : 'Nicht angemeldet');
+    zeigen('wer', webid ? satz('wer-angemeldet', { webid: webid }) : satz('wer-nicht'));
     $('anmelden-bereich').hidden = !!webid; $('ablage-bereich').hidden = true; $('ziel').hidden = true;
     if (!webid) { zielBestaetigt = null; kopie = null; ausOrdner = []; return; }
     return speicherOrt(webid).then(function (wurzel) {
       if (zielBestaetigt && zielBestaetigt.webid === webid && zielBestaetigt.wurzel === wurzel) return zielGezeigt();
       zeigen('ziel-adresse', new URL('vivodepot/', wurzel).href);
       $('ziel').hidden = false;
-      $('ziel-ja').onclick = function () { zielBestaetigt = { webid: webid, wurzel: wurzel }; $('ziel').hidden = true; zielGezeigt().catch(function (e) { fehler(e.message); }); };
+      $('ziel-ja').onclick = function () { zielBestaetigt = { webid: webid, wurzel: wurzel }; $('ziel').hidden = true; zielGezeigt().catch(function (e) { fehler(e && e.message || 'unbekannt'); }); };
     });
   }
   /* Erst nach der Bestätigung: abgelaufene Ablagen löschen (lokal und aus der Ablaufliste) und das Verzeichnis zeigen. Scheitert
@@ -730,7 +762,7 @@
     return abgelaufeneLoeschen().catch(function (e) {
       if (!/^ablauf-/.test(e.message)) throw e;
       zielBestaetigt = null; kopie = null; $('ablage-bereich').hidden = true;
-      throw new Error('Die Liste der Ablagen ließ sich nicht abgleichen. Nichts wurde geändert, abgelaufene Ablagen sind noch nicht gelöscht. Bitte öffnen Sie die Seite später erneut.');
+      throw new Error('liste-abgleich-aus');
     }).then(alteGrantsLoeschen).then(ordnerLesen).then(verzeichnisZeigen).then(bereitMelden);
   }
 
@@ -803,12 +835,11 @@
   // Kind-Datei ohne Ablauf im Pod: Ersetzen mit Nachtrag des Ablaufs (Befund KIND-POD-OHNE-ABLAUF).
   var NACHRICHT_FELDER_NACHTRAG = NACHRICHT_FELDER_ERSETZEN.concat(['ablauf']);
   var KERN_ANTWORTEN = ['vd-pod-verzeichnis-offen', 'vd-pod-verzeichnis-verschlossen'];
-  var WAS = {
-    eigen: 'eine verschlüsselte Sicherung (nur für Sie lesbar)',
-    link: 'eine verschlüsselte Datei als Freigabe-Link (für jeden lesbar, der den Link hat)',
-    stelle: 'eine verschlüsselte Datei für eine Stelle (nur für die WebID lesbar, die Sie unten eintragen)'
-  };
-  function groesse(n) { return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB'; }
+  var ARTEN = ['eigen', 'link', 'stelle'];
+  function groesse(n) {
+    return n < 1024 * 1024 ? satz('groesse-kb', { zahl: Math.max(1, Math.round(n / 1024)) })
+      : satz('groesse-mb', { zahl: (n / (1024 * 1024)).toLocaleString(K.gebietsschema, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false }) });
+  }
 
   function artGewaehlt() { var r = document.querySelector('input[name="art"]:checked'); return r ? r.value : null; }
   function artSetzen(art) { var r = document.querySelector('input[name="art"][value="' + art + '"]'); if (r) r.checked = true; }
@@ -818,7 +849,7 @@
     if (!window.opener || e.source !== window.opener) return;
     if (d && typeof d === 'object' && KERN_ANTWORTEN.indexOf(d.typ) >= 0) return kernAntwort(e, d);
     if (!zielBestaetigt || auftragGenommen) return;   // bereit meldet sich die Seite erst mit bestätigtem Ziel; ein Auftrag je Laden
-    var bekannt = ((self.VD_POD_KONFIG && self.VD_POD_KONFIG.herkuenfte) || []).indexOf(e.origin) >= 0;
+    var bekannt = (K.herkuenfte || []).indexOf(e.origin) >= 0;
     if (!bekannt && e.origin !== 'null') return;
     if (!d || typeof d !== 'object' || d.typ !== 'vd-pod-ablegen' || d.fassung !== 1) return;
     var ersetzt = Object.prototype.hasOwnProperty.call(d, 'adresse');
@@ -828,7 +859,7 @@
     if (Object.keys(d).some(function (k) { return felder.indexOf(k) < 0; })) return;
     if (ersetzt && felder.some(function (k) { return !Object.prototype.hasOwnProperty.call(d, k); })) return;
     var art = ersetzt ? 'stelle' : d.art;
-    if (!ID_MUSTER.test(d.id || '') || !WAS[art] || !(d.daten instanceof ArrayBuffer)) return;
+    if (!ID_MUSTER.test(d.id || '') || ARTEN.indexOf(art) < 0 || !(d.daten instanceof ArrayBuffer)) return;
     if (typeof d.bis !== 'number' || !isFinite(d.bis) || d.bis <= Date.now()) return;
     if (ersetzt && (typeof d.adresse !== 'string' || !etagGilt(d.etag))) return;
     if (nachtrag && !ablaufGilt(d.ablauf)) return;
@@ -848,14 +879,12 @@
       ersetzen: ersetzt ? { adresse: d.adresse, etag: d.etag, ablauf: nachtrag ? d.ablauf : null } : null, kind: kindErst ? { stelle: d.stelle, ablauf: d.ablauf } : null };
     kern = { id: d.id, quelle: e.source, herkunft: e.origin, bis: d.bis };
     vorab = auftragVorab();
-    var wer = bekannt ? 'Vivodepot möchte ' : 'Eine Anwendung ohne erkennbare Herkunft (zum Beispiel Vivodepot vom Stick) möchte ';
-    zeigen('auftrag-satz', wer + (ersetzt
-      ? 'die verschlüsselte Datei unter ' + d.adresse + ' durch einen neuen Stand (' + groesse(d.daten.byteLength) + ') ersetzen' +
-        (nachtrag ? ' und ihr den Ablauf ' + new Date(d.ablauf).toISOString().slice(0, 10) + ' nachtragen (Ablaufliste und Grant mit Ablauf).' : '.')
-      : kindErst
-        ? 'eine verschlüsselte Kind-Datei (' + groesse(d.daten.byteLength) + ') in Ihrem Pod ablegen, nur lesbar für die WebID ' + d.stelle + '.'
-        : WAS[art] + ' (' + groesse(d.daten.byteLength) + ') in Ihrem Pod ablegen.') +
-      (bekannt ? '' : ' Haben Sie nicht gerade selbst in Vivodepot „Im Pod ablegen“ gewählt, legen Sie nichts ab.'));
+    var g = groesse(d.daten.byteLength);
+    var was = nachtrag ? satz('auftrag-nachtrag', { adresse: d.adresse, groesse: g, datum: new Date(d.ablauf).toISOString().slice(0, 10) })
+      : ersetzt ? satz('auftrag-ersetzen', { adresse: d.adresse, groesse: g })
+      : kindErst ? satz('auftrag-kind', { groesse: g, webid: d.stelle }) : satz('auftrag-' + art, { groesse: g });
+    var frage = satz('auftrag-satz', { wer: satz(bekannt ? 'auftrag-wer' : 'auftrag-wer-unbekannt'), was: was });
+    zeigen('auftrag-satz', bekannt ? frage : textFolge(frage, satz('auftrag-warnung')));
     artSetzen(art);
     // Die WebID des Kindes kommt aus der Anwendung und steht im Satz oben; sie ist hier nicht mehr zu ändern.
     if (kindErst) { $('stelle').value = d.stelle; $('stelle').readOnly = true; }
@@ -924,7 +953,7 @@
         return (eigeneSicherung ? zurueckGeben(a, adresse, an) : Promise.resolve()).then(verzeichnisZeigen);
       })
       .catch(function (x) {
-        fehler(x.message);
+        fehler(x && x.message || 'unbekannt');
         // Ein anderer Stand liegt an der Adresse: die Anwendung erfährt es und übernimmt nichts.
         if (a.ersetzen && x.message === 'konflikt') { a.quelle.postMessage({ typ: 'vd-pod-konflikt', fassung: 1, id: a.id }, an); kern = null; }
       });
@@ -944,7 +973,7 @@
       return Promise.resolve(vorab).then(function () { kern = null; });
     };
     $('ziel-nein').onclick = abmeldenPruefen;
-    $('anmelden').onclick = function () { fehler(''); A.anmelden($('aussteller').value).catch(function (e) { fehler(e.message); }); };
+    $('anmelden').onclick = function () { fehler(''); A.anmelden($('aussteller').value).catch(function (e) { fehler(e && e.message || 'unbekannt'); }); };
     $('abmelden').onclick = abmeldenPruefen;
     $('abmelden-alle').onclick = alleZuruecknehmenUndAbmelden;
     $('abmelden-lassen').onclick = abmeldenLokal;
@@ -955,16 +984,16 @@
       var f = $('datei').files[0]; if (!f) { fehler('keine-datei'); return; }
       f.text().then(function (t) { return ablegen(t, artGewaehlt(), $('stelle').value, Number($('tage').value) || null, { zweck: $('zweck').value || null, inbox: $('inbox').value || null }); })
         .then(function (adresse) { zeigen('ergebnis', adresse); return verzeichnisZeigen(); })
-        .catch(function (e) { fehler(e.message); });
+        .catch(function (e) { fehler(e && e.message || 'unbekannt'); });
     };
     $('abholen').onclick = function () {
       fehler('');
-      abholen($('abhol-adresse').value).then(function (t) { dateiAnbieten(t, 'abgeholt.vivodepot'); }).catch(function (e) { fehler(e.message); });
+      abholen($('abhol-adresse').value).then(function (t) { dateiAnbieten(t, satz('dateiname-abgeholt')); }).catch(function (e) { fehler(e && e.message || 'unbekannt'); });
     };
     A.ruecksprungVerarbeiten()
       .then(function (w) { return w || A.sitzung().then(function (s) { return s && s.webid; }); })
       .then(angemeldetZeigen)
-      .catch(function (e) { fehler(e.message); angemeldetZeigen(null); });
+      .catch(function (e) { fehler(e && e.message || 'unbekannt'); angemeldetZeigen(null); });
   }
 
   // _probe.abgleichen: der Schritt, den „Ablegen“ vor dem Ablegen geht, für Proben, die danach selbst ablegen.

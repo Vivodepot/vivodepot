@@ -16,10 +16,10 @@ test('Notfall-Sicht zeigt die akute Allowlist (Blutgruppe), die übrigen Daten n
 
   // In den Notfall-Modus wechseln → Notfall-Sicht mit der Blutgruppe.
   await setzeModus(page, 'notfall');
-  await expect(page.locator('.notfall-rahmen')).toBeVisible();
+  await expect(page.locator('.quick-frame')).toBeVisible();
   await expect(page.locator('#content')).toContainText('A+');   // seit 01.11.2026 ohne Leerzeichen (Zielbild S6, Regel 6)
   // Notfall-Sicht ist nur lesend: seit Zielbild 06 (05.11.2026) ein kleines Etikett statt eines roten Hinweissatzes.
-  await expect(page.locator('.notfall-rahmen .notfall-etikett').filter({ hasText: 'Nur zum Lesen' })).toBeVisible();
+  await expect(page.locator('.quick-frame .quick-tag').filter({ hasText: 'Nur zum Lesen' })).toBeVisible();
   await expect(page.locator('#content')).not.toContainText('Nur-Lese-Ansicht');
 });
 

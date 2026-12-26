@@ -73,9 +73,9 @@ const VERMERK = path.join(REPO, 'docs', 'testfassung-stand.md');
 function dateisatzUndIndexAblegen(ziel) {
   for (const datei of DATEISATZ) {
     // v894: vivodepot.html ist das nackte Gerüst — gelegt wird das konfektionierte privat-de, wie der Shop es liefert
-    // (tools/lib/pages-erzeugnis.js). Die übrigen Dateien bleiben Kopien.
+    // (tools/lib/pages-erzeugnis.js). Lese-App und Manifest bekommen ihre Icons (tools/lib/app-angaben.js), sw.js bleibt eine Kopie.
     if (datei === 'vivodepot.html') fs.writeFileSync(path.join(ziel, datei), require('./lib/pages-erzeugnis.js').produktFuerPages('privat-de'), 'utf8');
-    else fs.copyFileSync(path.join(REPO, datei), path.join(ziel, datei));
+    else require('./lib/app-angaben.js').gefertigtKopieren(path.join(REPO, datei), path.join(ziel, datei));
   }
   fs.writeFileSync(path.join(ziel, 'index.html'), indexWeiterleitungInhalt(path.join(ziel, 'vivodepot.html')));
 }

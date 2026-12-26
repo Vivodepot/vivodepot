@@ -100,7 +100,7 @@ test('[Lese-Benutzbarkeit·H-1] Hilfe in der Notfall-Sicht: „Zurück zu den An
     const ctx = await browser.newContext({ viewport: { width: breite, height: 812 }, locale: 'de-DE' });
     const page = await ctx.newPage();
     await page.goto(LESE_URL);
-    await page.evaluate(() => renderNotfall());
+    await page.evaluate(() => renderQuickView());
     await expect(page.locator('#content')).toBeVisible();
     await expect(page.locator('#sidebar')).toHaveCount(0);
     const vorher = (await page.locator('#content').innerText()).trim();

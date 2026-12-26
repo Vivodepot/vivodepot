@@ -9,6 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { ladeGenerator } = require('./load-generator.js');
 const { ladeKern } = require('./load-kern.js');
 const { EIGENSCHAFTEN, GENERATOR_NUR, rundlauf } = require('../tools/feld-eigenschaften-rundlauf-messen.js');
@@ -194,13 +195,15 @@ test('[Feld-Eigenschaften·CSV·Trennzeichen·Rot-Beweis] wer nur am Komma trenn
 });
 test('[Feld-Eigenschaften·CSV·Trennzeichen·Klasse] Erzeuger und Kern erkennen mit derselben Liste und derselben Regel', () => {
   const lies = (datei) => fs.readFileSync(path.join(__dirname, '..', datei), 'utf8');
-  const liste = (t) => (/const _CSV_TRENNZEICHEN = Object\.freeze\((\[[^\]]*\])\);/.exec(t) || [])[1];
-  const regel = (t) => (/\nfunction _csvTrennzeichen\(kopf\) \{[\s\S]*?\n\}\n/.exec(t) || [])[0];
-  const kern = lies('vivodepot.html'), erzeuger = lies('vivodepot-studio.html');
-  assert.ok(liste(kern) && regel(kern), 'Vorbedingung: der Kern trägt Liste und Regel');
-  assert.equal(liste(erzeuger), liste(kern), 'dieselben Trennzeichen');
-  assert.equal(regel(erzeuger), regel(kern), 'dieselbe Regel, wörtlich');
-  assert.notEqual(regel(erzeuger.replace("if (!inQ && c === t) n++;", 'if (c === t) n++;')), regel(kern), 'Rot-Beweis: eine abweichende Regel fällt auf');
+  const list = (t, name) => (new RegExp('const ' + name + ' = Object\\.freeze\\((\\[[^\\]]*\\])\\);').exec(t) || [])[1];
+  const format = lies('formats/csv.js'), studio = lies('vivodepot-studio.html');
+  const ofStudio = (t) => vm.runInNewContext('const _CSV_TRENNZEICHEN = ' + list(t, '_CSV_TRENNZEICHEN') + ';' + /\nfunction _csvTrennzeichen\(kopf\) \{[\s\S]*?\n\}\n/.exec(t)[0] + '_csvTrennzeichen');
+  const ofFormat = vm.runInNewContext('const SEPARATORS = ' + list(format, 'SEPARATORS') + ';' + /\n  function separatorOf\(header\) \{[\s\S]*?\n  \}\n/.exec(format)[0] + 'separatorOf');
+  assert.equal(list(studio, '_CSV_TRENNZEICHEN'), list(format, 'SEPARATORS'), 'dieselben Trennzeichen');
+  const headers = ['a,b;c;d', 'a;b,c,d', 'a\tb\tc;d', 'a|b|c,d', '"a;b;c;d",e,f', 'a', '', ';,', ',;', '"x";"y,z,u"', '"a""b;c";d;e,f'];
+  const same = (rule) => headers.every((h) => rule(h) === ofFormat(h));
+  assert.equal(same(ofStudio(studio)), true, 'dieselbe Regel');
+  assert.equal(same(ofStudio(studio.replace('if (!inQ && c === t) n++;', 'if (c === t) n++;'))), false, 'Rot-Beweis: eine abweichende Regel fällt auf');
 });
 
 /* ── CSV: eine kaputte Tabelle wird benannt oder verkraftet, nie still verschluckt (Nachtrag 11.10.2026) ───────────────
@@ -231,6 +234,6 @@ test('[Feld-Eigenschaften·CSV·kaputt·Gegenprobe] die heile Tabelle bleibt unb
   assert.deepEqual(csvFelder(csvMit(';')), CSV_SOLL);
   const quelle = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'));
   const rumpf = quelle.slice(quelle.indexOf('function csvDateiGewaehlt('), quelle.indexOf('function csvDateiGewaehlt(') + 1600);
-  assert.match(rumpf, /if \(!erg\.felder\.length\) throw new Error\(L\('Die Datei enthält keine Felder\.'/);
-  assert.match(rumpf, /status\.className = 'meldung fehler';\n\s+status\.textContent = L\('Die Tabelle konnte nicht gelesen werden: '/, 'Fehlermeldung in beiden Sprachen, als Fehler gekennzeichnet');
+  assert.match(rumpf, /if \(!erg\.felder\.length\) throw studioFehler\('studio:dieDateiEnthaeltKeineFelder\.text'\)/);
+  assert.match(rumpf, /status\.className = 'meldung fehler';\n\s+status\.textContent = satzMitGrund\(L\('Die Tabelle konnte nicht gelesen werden'/, 'Fehlermeldung in beiden Sprachen, als Fehler gekennzeichnet');
 });

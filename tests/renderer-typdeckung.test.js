@@ -122,7 +122,7 @@ test('[TypDeck] jede Entitaet eines ref-Verweises loest in BEIDEN Apps auf', asy
   // Bankvollmacht: entsteht als art:'bank'-Zeile in der Instrument-Liste, nicht als eigenes Register.
   K.listenEintragHinzufuegen('advanceCare', 'provisionInstruments',
     { instrument: 'enduring-power-of-attorney', typeOfPowerOfAttorney: 'bank', storageLocation: 'Sparkasse Nord' });
-  const bankId = (K.bankvollmachtVorschlag() || [])[0];
+  const bankId = (K.rowReferenceOptions('bank-power-of-attorney') || [])[0];
 
   const d = JSON.parse(JSON.stringify(K.getData()));
   const Lr = ladeLesen(); const L = Lr.V || Lr;
@@ -135,7 +135,9 @@ test('[TypDeck] jede Entitaet eines ref-Verweises loest in BEIDEN Apps auf', asy
   const fehler = [];
   for (const [ent, wert] of faelle) {
     const feld = { id: 'p', label: 'P', typ: 'ref', entitaet: ent };
-    const a = K.feldWertText(feld, wert), b = L.feldWertText(feld, wert);
+    // Verglichen wird die Anzeige am Bildschirm; eine Ausgabe des Kerns hält den geschützten Ablageort der Bankvollmacht zurück.
+    const a = K.feldWertText(feld, wert, { inklSensibel: true }), b = L.feldWertText(feld, wert);
+    if (!lesbar(K.feldWertText(feld, wert, { leer: '' }))) fehler.push('AUSGABE ref/' + ent + ' → leer, obwohl der Eintrag da ist');
     if (!lesbar(b)) fehler.push('LESE ref/' + ent + ' → ' + JSON.stringify(b));
     if (String(a) !== String(b)) fehler.push('UNGLEICH ref/' + ent + ' → Kern ' + JSON.stringify(a) + ' / Lese ' + JSON.stringify(b));
   }

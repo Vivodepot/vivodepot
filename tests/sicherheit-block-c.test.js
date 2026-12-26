@@ -75,7 +75,7 @@ test('C-Negativ-1: gekippte Signatur → abgelehnt, keine Claims übernommen', a
   const plan = await V.importPlanGeprueft('provider-credential', teile.join('.'), JETZT);
   assert.equal(plan.ungueltig, true, 'defekte Signatur → ungültig (Angriff scheitert)');
   assert.equal(plan.zeilen.length, 0, 'keine Claims übernommen');
-  assert.match(plan.grund, /Signatur ungültig/);
+  assert.match(plan.grund, /jws-signatur-ungueltig/);
 });
 
 // Befund 3a-2 — alg:none / Algorithmus-Confusion: Header behauptet „none", keine Signatur.
@@ -88,7 +88,7 @@ test('C-Negativ-2: alg:none → abgelehnt (alg-Mismatch, keine Confusion)', asyn
   const plan = await V.importPlanGeprueft('provider-credential', gefaelscht, JETZT);
   assert.equal(plan.ungueltig, true, 'alg:none → ungültig (Angriff scheitert)');
   assert.equal(plan.zeilen.length, 0, 'keine Claims übernommen');
-  assert.match(plan.grund, /alg-Mismatch|none/);
+  assert.match(plan.grund, /jws-alg-ungleich:none:/);
 });
 
 // Befund 3a-3 — manipulierte Nutzlast: Feldwert nachträglich geändert, alte Signatur behalten.
@@ -102,7 +102,7 @@ test('C-Negativ-3: manipulierte Nutzlast → abgelehnt, gefälschter Wert nicht 
   const plan = await V.importPlanGeprueft('provider-credential', teile.join('.'), JETZT);
   assert.equal(plan.ungueltig, true, 'manipulierte Nutzlast → ungültig (Angriff scheitert)');
   assert.equal(plan.zeilen.length, 0, 'gefälschter Wert wird NICHT übernommen');
-  assert.match(plan.grund, /Signatur ungültig/);
+  assert.match(plan.grund, /jws-signatur-ungueltig/);
 });
 
 // Befund 3a-4 — abgelaufenes Zertifikat: gültig signiert, aber expirationDate in der Vergangenheit.
@@ -112,7 +112,7 @@ test('C-Negativ-4: abgelaufenes Zertifikat → abgelehnt', async () => {
   const plan = await V.importPlanGeprueft('provider-credential', jws, JETZT);
   assert.equal(plan.ungueltig, true, 'abgelaufen → ungültig (Angriff scheitert)');
   assert.equal(plan.zeilen.length, 0, 'keine Claims übernommen');
-  assert.match(plan.grund, /abgelaufen/);
+  assert.match(plan.grund, /jws-abgelaufen:/);
 });
 
 // Befund 3a-5 — blanke JSON-Claims statt signiertem Compact: dürfen nicht durchrutschen.
@@ -121,7 +121,7 @@ test('C-Negativ-5: blanke JSON-Claims (kein signierter Compact) → abgelehnt', 
   const plan = await V.importPlanGeprueft('provider-credential', JSON.stringify(providerVC()), JETZT);
   assert.equal(plan.ungueltig, true, 'unsignierte JSON-Claims → ungültig (Angriff scheitert)');
   assert.equal(plan.zeilen.length, 0, 'keine Claims übernommen');
-  assert.match(plan.grund, /Compact/);
+  assert.match(plan.grund, /jws-form/);
 });
 
 // Fail-closed — der synchrone importPlan darf signierte Formate NIE roh nehmen (Bypass-Schutz).

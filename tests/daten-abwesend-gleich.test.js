@@ -1,7 +1,8 @@
 'use strict';
 /* DATEN ABWESEND AN EINER QUELLE (14.12.2026, Wagen Impfpass 113). Zwei Ausgabestellen schrieben das dataAbsentReason-Objekt
    wörtlich aus, obwohl `_datenAbwesend()` es liefert: die offene Fassung einer Codierung im IPS-Bündel (`coding._version`) und
-   die unbekannte Autorschaft der KBV-PKA-Composition (`author`). Beide rufen jetzt die Funktion. Diese Probe lädt den Kern
+   die unbekannte Autorschaft der KBV-PKA-Composition (`author`). Die erste ruft jetzt die Funktion; die zweite steht seit 23.12.2026 in der
+   Vorlage des Format-Moduls und nimmt dieselbe Adresse aus der Zeile `fhir`. Diese Probe lädt den Kern
    zweimal, einmal wie er ist und einmal mit den beiden alten Schreibweisen zurückgesetzt, und vergleicht die Ausgaben beider
    Wege byte-gleich (nach Ersetzen der zufälligen UUIDs in Reihenfolge und der Uhrzeiten des Laufs). Rot-Beweis: eine Kopie mit anderem valueCode an
    einer der beiden Stellen weicht ab. Personen und Nummern sind erfunden. */
@@ -13,23 +14,23 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 const { vorsorgeDepotAnlegen } = require('../tools/lib/ips-vorsorge-beispiel.js');
 const { kvnr } = require('../tools/isik-validieren.js');
+const { kernMitBibliotheken } = require('../tools/lib/bibliotheken-einsetzen.js');
 
-const REPO = path.join(__dirname, '..');
 const DAR = 'http://hl7.org/fhir/StructureDefinition/data-absent-reason';
 const JETZT = '2026-10-02T12:00:00Z';
-const ALT_VERSION = "coding._version = { extension: [{ url: '" + DAR + "', valueCode: '@' }] };";
-const ALT_AUTOR = "author: [{ extension: [{ url: '" + DAR + "', valueCode: '@' }] }],";
-const NEU_VERSION = 'coding._version = _datenAbwesend();';
-const NEU_AUTOR = 'author: [_datenAbwesend()],';
+const ALT_VERSION = "{ _version: { extension: [{ url: '" + DAR + "', valueCode: '@' }] } }";
+const ALT_AUTOR = '"author":[{"extension":[{"url":"' + DAR + '","valueCode":"@"}]}]';
+const NEU_VERSION = '{ _version: fhir.absent() }';
+const NEU_AUTOR = '"author":[{"extension":[{"url":"{{fhir.systeme.angabeFehlt}}","valueCode":"unknown"}]}]';
 
 // Die Kopien des Kerns liegen in Wegwerf-Ordnern; sie werden nach den Proben geräumt.
 const ORDNER = [];
 after(() => { for (const d of ORDNER) fs.rmSync(d, { recursive: true, force: true }); });
 
 function kopie(versionCode, autorCode) {
-  const html = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-  assert.equal(html.split(NEU_VERSION).length, 2, 'Vorbedingung: genau eine Stelle coding._version über _datenAbwesend()');
-  assert.equal(html.split(NEU_AUTOR).length, 2, 'Vorbedingung: genau eine Stelle author über _datenAbwesend()');
+  const html = kernMitBibliotheken(ladeKern({ backen: true }).html);   // mit den Dateien aus formats/ (erste Stelle) und den Format-Modulen (zweite Stelle)
+  assert.equal(html.split(NEU_VERSION).length, 2, 'Vorbedingung: genau eine Stelle _version über absent()');
+  assert.equal(html.split(NEU_AUTOR).length, 2, 'Vorbedingung: genau eine Stelle author mit der Adresse aus der Zeile fhir');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'daten-abwesend-'));
   ORDNER.push(dir);
   const datei = path.join(dir, 'vivodepot.html');
@@ -44,7 +45,7 @@ function ohneZufall(obj) {
 }
 
 async function ausgaben(htmlPfad) {
-  const { V } = htmlPfad ? ladeKern({ htmlPfad, backen: true }) : ladeKern({ backen: true });
+  const { V } = htmlPfad ? ladeKern({ htmlPfad }) : ladeKern({ backen: true });
   await vorsorgeDepotAnlegen(V);
   V.sektorFeldSetzen('health', 'insuranceNumber', kvnr('A', '12345678'));
   V.sektorFeldSetzen('identity', 'gender', 'w');
@@ -58,7 +59,7 @@ async function ausgaben(htmlPfad) {
     'Vorbedingung: das Feld Erkrankungen trägt die Liste ICD-10-GM');
   V.sektorFeldSetzen('health', feld.id, [{ text: 'Altwert', code: { system: liste.uri, code: 'I10.90' } }]);
   const ips = await V.fhirIpsBundle(JETZT, { sensibel: true });
-  const pka = V.kbvPkaVollmacht(JETZT, { sensibel: true }).bundles;
+  const pka = V.formatDocuments('kbv-pka', JETZT, { sensibel: true }).bundles;
   return { ips, pka };
 }
 

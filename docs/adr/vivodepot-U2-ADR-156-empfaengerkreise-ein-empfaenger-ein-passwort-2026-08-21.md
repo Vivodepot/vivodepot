@@ -262,6 +262,14 @@ herkunft: Nachtrag 03.11.2026 (mit Wort vom 03.11.2026)
 pruefung: tests/ausgabe-tor-waechter.test.js#[AUSGABE-TOR] (a) jeder Ausgabeweg im Register ruft feldSichtbar mit Geltungsbereich, das halbe Tor steht nur auf der Positivliste
 ```
 
+### Nachtrag 24.12.2026 — das zurückgenommene Personenverzeichnis
+
+Hat die Person ihr Personenverzeichnis zurückgenommen, geht es weder in den Angehörigen-Ausschnitt noch in einen engen
+Baustein, auch nicht über das Fach. Das ist dieselbe Regel wie für jede andere zurückgenommene Angabe. Wen die Person in
+einem Feld selbst nennt, etwa als Notfallkontakt, der geht mit diesem Feld mit. Der weite Baustein bleibt nach §3 weit;
+enger machen ihn nur die Ausnahmen des Kreises.
+Probe: „[Rücknahme·Personenverzeichnis]“.
+
 ---
 
 *Vivodepot GmbH · 21.08.2026*

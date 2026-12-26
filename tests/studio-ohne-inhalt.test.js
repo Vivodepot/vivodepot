@@ -18,15 +18,23 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { ladeGenerator } = require('./load-generator.js');
 const F = require('../tools/lib/studio-fertigen.js');
+const { seiteFertigen } = require('../tools/lib/app-angaben.js');
 
 const REPO = path.join(__dirname, '..');
+const mitIcons = (t) => seiteFertigen(t, { toolsOrdner: path.join(REPO, 'tools'), datei: 'das Studio' });
 const QUELLE = fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8');
+// Die Quelle mit eingesetzten Schemata und Register (beides auch ohne Module); hier geht es um die Region STUDIO-INHALTE.
+const { kernMitBibliotheken } = require('../tools/lib/bibliotheken-einsetzen.js');
+const { schriftEinsetzen } = require('../tools/studio-pdf-schrift-bauen.js');
+const ohneInhalte = (t) => require('../tools/lib/csp-nach-bau.js').cspNachBau(require('../tools/lib/studio-register.js')
+  .registerEinsetzen(require('../tools/lib/schemata-einsetzen.js').schemataEinsetzen(t)));
+const OHNE_MODULE = ohneInhalte(schriftEinsetzen(F.mitStudioGrundstil(require('../tools/lib/ab-werk-listen.js').listenFuellen(kernMitBibliotheken(QUELLE)))));
 // Konstanten, deren Inhalt aus den Modulen kommt (Name → Feld in STUDIO_INHALT).
 const AUS_MODUL = Object.freeze({
   VD_CODE_LISTEN: 'codeListen', BEREICH_CODESYSTEME: 'bereichCodesysteme', STUDIO_ANZEIGENAMEN: 'anzeigenamen', STUDIO_GRUPPEN: 'gruppen',
   ANSCHRIFT_KENNUNGEN: 'anschriftKennungen', FREIWILLIGE_KENNUNGEN: 'freiwilligeKennungen', ASSISTENT_REGISTER: 'assistentRegister',
   ASSISTENT_MUSS: 'assistentMuss', ANF_AS_HINZU: 'anfrageHinzu', VORLAGE_AUSGABE_NACH_BEREICH: 'vorlageAusgabeNachBereich',
-  BLATT_INSTRUMENTE: 'blattInstrumente', BLATT_OHNE_EINTRAG: 'blattOhneEintrag', ANF_AS_GRUNDLAGEN: 'anfrageGrundlagen',
+  BEITRAG_LIZENZTEXT: 'beitragLizenztext', BLATT_INSTRUMENTE: 'blattInstrumente', RECHTSRAUM_AUSWAHL: 'rechtsraumAuswahl', BLATT_OHNE_EINTRAG: 'blattOhneEintrag', ANF_AS_GRUNDLAGEN: 'anfrageGrundlagen',
 });
 
 /** Befunde in einem Studio-Quelltext: was nicht aus den Modulen kommt. */
@@ -78,10 +86,10 @@ test('2. Neue Sprache: ein drittes Beispielmodul ergibt Beispiele in dieser Spra
   assert.equal(vm.runInContext('assistentBeispiele().andere.titel', g.sandbox), 'Zork F');
   vm.runInContext('LANG = "de"', g.sandbox);
   assert.equal(vm.runInContext('Object.keys(beispielVorlagen()).length', g.sandbox), 0, 'keine Sprache leiht sich die Beispiele einer anderen');
-  // Außerhalb der Region ändert die Fertigung nur die CSP-Hashes.
+  // Außerhalb der Region, der Schemata und des Registers ändert die Fertigung nur die CSP-Hashes und setzt die Icons der App-Angaben ein.
   const ohneRegion = (t) => t.slice(0, t.indexOf(F.BEGIN)) + t.slice(t.indexOf(F.ENDE));
   const ohneCsp = (t) => t.replace(/'sha256-[^']*'/g, '');
-  assert.equal(ohneCsp(ohneRegion(gefertigt)), ohneCsp(ohneRegion(QUELLE)));
+  assert.equal(ohneCsp(ohneRegion(gefertigt)), ohneCsp(ohneRegion(mitIcons(OHNE_MODULE))));
 });
 
 test('3. Englisch: eigene Beispiele ohne deutsche Wörter', () => {
@@ -102,14 +110,17 @@ test('3. Englisch: eigene Beispiele ohne deutsche Wörter', () => {
 test('4. Ohne Module: das Studio startet ohne Beispiele und ohne Fehler; die Auslieferung bricht ab', () => {
   const leer = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-studio-ohne-module-'));
   process.once('exit', () => fs.rmSync(leer, { recursive: true, force: true }));
-  assert.equal(F.studioFertigen(QUELLE, { modulOrdner: leer }), QUELLE);
-  assert.throws(() => F.studioFertigen(QUELLE, { modulOrdner: leer, pflicht: true }), /studio-inhalt-modul\.json fehlt/);
+  assert.equal(F.studioFertigen(QUELLE, { modulOrdner: leer }), ohneInhalte(kernMitBibliotheken(QUELLE)), 'ohne Module auch kein Grundstil und keine PDF-Schrift');
+  assert.throws(() => F.studioFertigen(QUELLE, { modulOrdner: leer, pflicht: true }), /ohne Schutz-CSS nicht hinaus/);
+  assert.throws(() => F.studioFertigen(QUELLE, { modulOrdner: leer, oberflaecheOrdner: path.join(REPO, 'tools'), pflicht: true }), /studio-inhalt-modul\.json fehlt/);
   const g = ladeGenerator({ html: QUELLE, modulOrdner: leer });
   assert.equal(vm.runInContext('JSON.stringify([Object.keys(beispielVorlagen()).length, Object.keys(VD_CODE_LISTEN).length, STUDIO_GRUPPEN.length])', g.sandbox), '[0,0,0]');
   vm.runInContext('beispielKachelnBauen(); spracheWaehlen("en")', g.sandbox);
 });
 
 test('5. Ein älteres Studio ohne die Region geht unverändert durch', () => {
-  const alt = QUELLE.slice(0, QUELLE.indexOf(F.BEGIN)) + QUELLE.slice(QUELLE.indexOf(F.ENDE) + F.ENDE.length);
+  // Ein älteres Studio trägt seine Icons noch selbst.
+  const voll = mitIcons(OHNE_MODULE);
+  const alt = voll.slice(0, voll.indexOf(F.BEGIN)) + voll.slice(voll.indexOf(F.ENDE) + F.ENDE.length);
   assert.equal(F.studioFertigen(alt, { pflicht: true }), alt);
 });

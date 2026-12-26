@@ -12,6 +12,7 @@
    Ausgenommen ist nur der statische <title> im <head>: er wird beim Start durch `document.title` ersetzt
    (tests/versionsname-eine-quelle.test.js hält ihn auf „Vivodepot · “ + BUILD_VERSION). */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -20,7 +21,7 @@ const { ohneFremdbloecke } = require('../tools/lib/html-senken.js');
 /* Stil des Ab-Werk-Moduls über stilVon (Kernstil, sobald das Modul keinen stil mehr trägt); ohne stilVon gilt modul.stil. */
 const stilVon = require('../tools/erscheinungsbild-modul.js').stilVon || ((m) => m.stil);
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 
 // Code ohne Kommentare (Block- und Zeilenkommentare), Zeile für Zeile mit Zeilennummer.
 function codeZeilen(text) {

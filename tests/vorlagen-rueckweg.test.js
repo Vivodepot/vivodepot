@@ -48,13 +48,14 @@ async function paar() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   return { pub: await webcrypto.subtle.exportKey('jwk', kp.publicKey), priv: await webcrypto.subtle.exportKey('jwk', kp.privateKey) };
 }
-async function stelle(V, anbieterId, name, ablauf) {
+async function stelle(V, anbieterId, name, ablauf, fruehere) {
   const p = await paar();
   const cert = {
     '@context': ['https://www.w3.org/ns/credentials/v2'], type: ['VerifiableCredential', 'VivodepotProviderCredential'],
     issuer: 'did:web:vivodepot.de', issuanceDate: '2026-05-31T12:00:00Z', expirationDate: ablauf || '2099-11-30T12:00:00Z',
     credentialSubject: { anbieterId, anbieterName: name, anbieterTyp: 'institution/klinik', publicKeyJwk: p.pub },
   };
+  if (fruehere) cert.credentialSubject.earlierKeys = await Promise.all(fruehere.map((s) => V._jwkThumbprint(s.pub)));
   return { anbieterId, pub: p.pub, certJws: await V._signJWS(cert, await V._jwsImportSignKey(SENTINEL_PRIVATE_JWK), {}), sign: await V._jwsImportSignKey(p.priv) };
 }
 async function vorlageImportieren(V, s, feldnamen) {
@@ -228,8 +229,9 @@ async function depotMitZweitzertifikat() {
   const { V } = ladeKern();
   await V.depotAnlegen('Vorlagen-Rueckweg-Probe-2026!');
   V.akteurSelbstErklaeren('Anna Probe');
-  const sA = await stelle(V, A, 'Musterklinik');
+  // The office has a new key since then; its new certificate names the earlier one (24.12.2026). Without that it would be another office.
   const sV = await stelle(V, A, 'Musterklinik', '2030-06-30T12:00:00Z');
+  const sA = await stelle(V, A, 'Musterklinik', null, [sV]);
   await vorlageImportieren(V, sV, ['Hausarzt-Praxis']);
   const d = V.getData();
   d.sektoren.health = d.sektoren.health || {};
@@ -265,7 +267,9 @@ test('[Vorlagen-Rückweg·P15] ein widerrufenes Anbieter-Zertifikat der Vorlage 
   const abdruck = require('node:crypto').createHash('sha256').update(teile[0] + '.' + teile[1]).digest('hex');
   const mitEintrag = async (schluessel) => (await V.anfrageAntwortDatensatzGeprueft(u, { sensibel: false,
     pruefOpts: Object.assign({}, gesperrt, { pruefvermerkBestand: [abdruck + ':' + schluessel] }) })).felder.length;
-  assert.equal(await mitEintrag(await V._jwkThumbprint(sV.pub)), 1, 'mit Eintrag: beantwortet');
+  /* Until 24.12.2026 the entry was enough. Now the request comes with another key, and a revoked key does not count as an earlier one of the same
+     office (U2-ADR-366, addendum 24.12.2026): the template stays usable in the depot, but a new key gets nothing out of it. */
+  assert.equal(await mitEintrag(await V._jwkThumbprint(sV.pub)), 0, 'mit Eintrag: ein widerrufener Schlüssel verbindet den neuen nicht');
   assert.equal(await mitEintrag(await V._jwkThumbprint(sA.pub)), 0, 'der Eintrag nennt einen anderen Schlüssel: nicht beantwortet');
 });
 
@@ -301,4 +305,33 @@ test('[Vorlagen-Rückweg·P17] ein Vorlagenfeld ohne anbieterId an der Definitio
   d.importierteVorlagen = (d.importierteVorlagen || []).concat([{ id: 'alt-1', vorlageId: null, anbieterId: null, feldIds: ['tpl_altvorlage'], wortlaut: 'Alt.' }]);
   const zu = V.anfrageAntwortDatensatz(anfrage('Irgendwer', ['health.tpl_altvorlage']), { sensibel: false });
   assert.deepEqual(zu.unbekannt, [{ kennung: 'health.tpl_altvorlage', grund: 'unbekannt' }], 'mit Vorlagen-Eintrag gesperrt, byte-gleich mit unbekannt');
+});
+
+/* Befund ANBIETERKENNUNG-DOPPELT (24.12.2026): die Kennung einer Stelle entsteht aus Name und Land. Zwei gleichnamige Städte eines
+   Landes tragen dieselbe, jede mit eigenem Schlüssel und eigenem gültigem Zertifikat. */
+const { ladeGenerator } = require('./load-generator.js');
+async function zweiGleichnamige() {
+  const G = ladeGenerator().V;
+  const id = (ort) => G.baueAnbieter({ anbieterName: 'Stadtverwaltung Neustadt', adresse: { land: 'Deutschland', ort } }).anbieterId;
+  const { V } = ladeKern();
+  await V.depotAnlegen('Vorlagen-Rueckweg-Probe-2026!');
+  V.akteurSelbstErklaeren('Anna Probe');
+  const eins = await stelle(V, id('Neustadt an der Weinstraße'), 'Stadtverwaltung Neustadt'), zwei = await stelle(V, id('Neustadt in Holstein'), 'Stadtverwaltung Neustadt');
+  assert.notEqual(eins.pub.x, zwei.pub.x, 'Vorbedingung: zwei Schlüssel');
+  await vorlageImportieren(V, eins, ['Hausarzt-Praxis']);
+  V.sektorFeldSetzen('health', 'tpl_hausarzt_praxis', 'Praxis Dr. Muster');
+  const fragen = async (s, k) => V.anfrageAntwortDatensatzGeprueft(await umschlag(V, s, anfrage('Stadtverwaltung Neustadt', k)), { sensibel: false, pruefOpts: PRUEF });
+  return { eins, zwei, fragen };
+}
+test('[Vorlagen-Rückweg·Gleichnamig] zwei Stellen mit gleichem Namen und Land: die eine bekommt das Feld aus der Vorlage der anderen nicht, in beiden Formen', async () => {
+  const { eins, zwei, fragen } = await zweiGleichnamige();
+  const eigen = await fragen(eins, [ANB(eins.anbieterId), INT]);
+  assert.equal(eigen.felder.length, 2, 'Gegenprobe: die Stelle der Vorlage bekommt es');
+  const fremd = await fragen(zwei, [ANB(eins.anbieterId), INT]);
+  assert.doesNotMatch(JSON.stringify(fremd), /Praxis Dr\. Muster/, 'Kennungen: ' + eins.anbieterId + ' und ' + zwei.anbieterId);
+  assert.equal(fremd.unbekannt.length, 2);
+});
+test('[Vorlagen-Rückweg·Gleichnamig] der Erzeuger gibt zwei gleichnamigen Stellen in verschiedenen Orten verschiedene Kennungen', async () => {
+  const { eins, zwei } = await zweiGleichnamige();
+  assert.notEqual(eins.anbieterId, zwei.anbieterId);
 });

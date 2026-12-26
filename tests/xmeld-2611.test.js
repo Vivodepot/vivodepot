@@ -1,6 +1,6 @@
 'use strict'; require('./helfer/platz-isoliert.js').platzIsolieren();   // eigener Suite-Platz (PLATZ-LECK-HOOK-TESTS)
 /* ═════════════════════════════════════════════════════════════════
-   Befund XMELD-2611-NICHT-GELESEN (06.11.2026, HOCH): `parseXMeld` war an einer erfundenen Form gebaut
+   Befund XMELD-2611-NICHT-GELESEN (06.11.2026, HOCH): der XMeld-Leser war an einer erfundenen Form gebaut
    (`natuerlichePerson`, `vorname`, `familienname`) und las eine Meldebescheinigung der gültigen Fassung XMeld 26.11
    (Nachricht 1701, Namensraum http://www.osci.de/xmeld2611) nicht: Vorname, Nachname und Geburtsname blieben leer,
    die Erkennung am Inhalt griff nicht, und die Anschrift kam aus der ersten Wohnung, nicht aus der Hauptwohnung.
@@ -54,25 +54,28 @@ test('[XMeld 26.11] Person und Hauptwohnung werden gelesen, nichts vom Partner',
   assert.doesNotMatch(alles, /Partnername|Paul|Partnerstraße|Nebengasse/, 'kein Wert vom Partner oder aus der Nebenwohnung');
 });
 
+const gelesen = (V, xml) => Object.fromEntries((((V.readFormat('xmeld', xml) || {}).felder) || []).map((f) => [f.feldId, f.wert]));
+
 test('[XMeld 26.11] Staatsangehörigkeit und Familienstand wie in der bisherigen Form', async () => {
   const V = await frisch();
-  const p = V.parseXMeld(XMELD_2611);
-  assert.deepEqual(p.nationalitaet, ['000']);
-  assert.equal(p.familienstand, 'verheiratet');
+  const p = gelesen(V, XMELD_2611);
+  assert.deepEqual([].concat(p.nationality).map((e) => (e && e.code) || e), ['000']);
+  assert.equal(p.maritalStatus, V._wertAusText(V.feldDefFuer('identity', 'maritalStatus'), 'verheiratet'));
+  assert.equal(p.maritalStatus, gelesen(V, XMELD_ALT).maritalStatus);
 });
 
 test('[XMeld 26.11] die bisherige Form liest weiter wie zuvor', async () => {
   const V = await frisch();
-  const p = V.parseXMeld(XMELD_ALT);
-  assert.deepEqual([p.vorname, p.nachname, p.geburtsname, p.geburtsdatum, p.strasse, p.ort], ['Maria', 'Mustermann', 'Müller', '1980-05-15', 'Lindenweg', 'München']);
+  const p = gelesen(V, XMELD_ALT);
+  assert.deepEqual([p.givenName, p.familyName, p.birthName, p.birthDate, p.street, p.city], ['Maria', 'Mustermann', 'Müller', '1980-05-15', 'Lindenweg', 'München']);
 });
 
 test('[XMeld 26.11·Rot-Beweis] ohne Wohnungsstatus käme die Anschrift aus der Nebenwohnung', async () => {
   const V = await frisch();
   const ohneStatus = XMELD_2611.replace(/<xmeld:statusderwohnung>[\s\S]*?<\/xmeld:statusderwohnung>/g, '');
-  const p = V.parseXMeld(ohneStatus);
-  assert.equal(p.strasse, 'Nebengasse', 'ohne Status bleibt nur die erste Wohnung — die Probe oben fiele');
-  assert.notEqual(V.parseXMeld(XMELD_2611).strasse, p.strasse);
+  const p = gelesen(V, ohneStatus);
+  assert.equal(p.street, 'Nebengasse', 'ohne Status bleibt nur die erste Wohnung — die Probe oben fiele');
+  assert.notEqual(gelesen(V, XMELD_2611).street, p.street);
 });
 
 test('[XMeld 26.11·Werkzeug] tools/xmeld-echt-pruefen.js: am Fixture jedes Feld gelesen; ein leerer Leser fiele auf', async () => {

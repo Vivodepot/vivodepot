@@ -23,6 +23,7 @@ const path = require('node:path');
 const nodeCrypto = require('node:crypto');
 const { ladeKern, webcrypto } = require('./load-kern.js');
 const { ladeLesen } = require('./load-lesen.js');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 
 const KERN_PFAD = path.join(__dirname, '..', 'vivodepot.html');
 const KERN = fs.readFileSync(KERN_PFAD, 'utf8');
@@ -118,12 +119,13 @@ test('[Antwort-Signatur·je Stelle] zwei Stellen, zwei Schlüssel; dieselbe Stel
 });
 
 test('[Antwort-Signatur·je Stelle·Rot-Beweis] eine Ableitung ohne die Kennung in info machte zwei Stellen gleich', async () => {
-  const zeile = '  info.set(k, i); i += k.length;\n  info.set(z, i);\n  return info;';
-  assert.equal(KERN.split(zeile).length, 2, 'Vorbedingung: die Zeile steht genau einmal');
+  const zeile = '      info.set(k, i); i += k.length;\n      info.set(z, i);\n      return info;';   // crypto/answer-key.js, vom Bau eingesetzt
+  const gebaut = mitBibliothekenLesen(KERN_PFAD);
+  assert.equal(gebaut.split(zeile).length, 2, 'Vorbedingung: die Zeile steht genau einmal');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-antwort-signieren-rot-'));
   try {
     const p = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(p, KERN.replace(zeile, '  return info.slice(0, i - 2);'));
+    fs.writeFileSync(p, gebaut.replace(zeile, '      return info.slice(0, i - 2);'));
     const V = ladeKern({ htmlPfad: p, backen: true }).V;
     const z = seedZiel(nodeCrypto.randomBytes(32));
     const a = await V.antwortSchluesselJeStelle(kennung('heim/a'), z);
@@ -150,20 +152,20 @@ test('[Antwort-Signatur·Sicherbarkeit] Sicherung, frischer Kern, Wiederherstell
 
 // Der Halter-Schlüssel der Präsentation (U2-ADR-502 Punkt 9) hängt am selben Seed: auch er übersteht Sicherung und Wiederherstellung.
 test('[Antwort-Signatur·Sicherbarkeit·sdjwt-halter] Sicherung, frischer Kern, Wiederherstellung mit Code und neuem Passwort: derselbe Halter-Schlüssel je Stelle', async () => {
-  const MIT_HALTER = { zusatzBindungen: ['sdjwtHalterSchluessel'] };
+  const MIT_HALTER = { zusatzBindungen: ['FORMAT_CALLS'] };
   const { V } = ladeKern(MIT_HALTER);
   await mitDepot(V);
-  const vorher = (await V.__zusatz.sdjwtHalterSchluessel(kennung(STELLE))).jwk.x;
+  const vorher = (await V.__zusatz.FORMAT_CALLS['sd-jwt.holder-key'](kennung(STELLE))).jwk.x;
   assert.notEqual(vorher, (await V.antwortSchluesselJeStelle(kennung(STELLE))).jwk.x, 'eigene Domäne');
   const code = V.whcCodeErzeugen();
   await V.whcHuelleWickeln(PW, code.slice(0, V.WHC_STELLEN));
   const datei = kopie(await V.depotSerialisieren());
   const W = ladeKern(MIT_HALTER).V;
   await W.depotLaden(kopie(datei), PW);
-  assert.equal((await W.__zusatz.sdjwtHalterSchluessel(kennung(STELLE))).jwk.x, vorher, 'frisches Profil, dieselbe Sicherung');
+  assert.equal((await W.__zusatz.FORMAT_CALLS['sd-jwt.holder-key'](kennung(STELLE))).jwk.x, vorher, 'frisches Profil, dieselbe Sicherung');
   const X = ladeKern(MIT_HALTER).V;
   await X.depotMitCodeLaden(kopie(datei), V.whcCodeGruppiert(code), PW_NEU);
-  assert.equal((await X.__zusatz.sdjwtHalterSchluessel(kennung(STELLE))).jwk.x, vorher, 'nach Wiederherstellung mit neuem Passwort');
+  assert.equal((await X.__zusatz.FORMAT_CALLS['sd-jwt.holder-key'](kennung(STELLE))).jwk.x, vorher, 'nach Wiederherstellung mit neuem Passwort');
 });
 
 /* ══ Signierte Antwort, Kern → Lese-App ══ */

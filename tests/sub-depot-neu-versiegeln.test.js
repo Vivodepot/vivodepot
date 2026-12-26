@@ -109,10 +109,10 @@ test('[NeuVersiegeln] ein NICHT offenes Sub-Depot wird abgewiesen, nicht stillsc
     { bezeichnung: 'Zu', inhaberin: 'Kind', verwaltungsTyp: 'verwaltet' }, SUB_PW);
 
   // Angelegt, aber nie entsiegelt: es gibt keinen Sub-Schlüssel in der Sitzung.
-  await assert.rejects(() => V.subDepotNeuVersiegeln(e.depotUUID), /nicht offen/i,
+  await assert.rejects(() => V.subDepotNeuVersiegeln(e.depotUUID), new RegExp('^Error: sub-depot-nicht-offen:' + e.depotUUID + '$'),
     'Ohne Sub-Schlüssel kann nicht versiegelt werden. Ein stiller No-op wäre hier das\n' +
     'Gefährlichste: der Aufrufer hielte die Bearbeitung für gesichert.');
 
-  await assert.rejects(() => V.subDepotNeuVersiegeln('gibt-es-nicht'), /nicht offen/i,
+  await assert.rejects(() => V.subDepotNeuVersiegeln('gibt-es-nicht'), /^Error: sub-depot-nicht-offen:gibt-es-nicht$/,
     'dasselbe für eine unbekannte UUID — kein Unterschied in der Behandlung');
 });

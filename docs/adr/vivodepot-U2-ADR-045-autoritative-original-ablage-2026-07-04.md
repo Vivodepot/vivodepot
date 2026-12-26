@@ -115,3 +115,17 @@ eine Lücke fest, die außen anders beschrieben war: Vivodepot prüft eingelesen
 Gleichlauf mit den Suite-Fällen des HL7-Validators an den Vorführdokumenten), `tests/ig-regelauszug-bauen.test.js`
 (Abbruch bei einem erreichten Profil mit Fremdlizenz; Rot-Beweis: dasselbe Fremdpaket mit CC0 würde übernommen).
 Gleichheit von Region und Datei: `tests/ig-validierung-im-kern.test.js` [IG-Prüfung·Region].
+
+## Nachtrag (2026-12-23) — Die Prüfung ist eine Quelldatei, ihre Texte nennt das Prüfmodul
+
+**Anlass:** Der Kern trägt keinen Code eines Standards mehr. Bisher stand die Strukturprüfung im Kern und als erzeugte Kopie im Studio.
+
+**Entscheidung:**
+- Die Prüfung steht einmal in `checks/fhir-structure-check.js`. Der Bau setzt sie in Kern und Studio ein (U2-ADR-146, Nachtrag Quelldateien).
+  Die Datei bekommt das gelesene Dokument und die Prüfmodule, sonst nichts; der Kern liest das Dokument und zeigt das Ergebnis.
+- Das Prüfmodul nennt unter `texts` die Kennungen der Texte, mit denen das Ergebnis gezeigt wird. Schema `pruefmodul`, Fassung 2.
+- Fehlt die Prüfung oder nennt ein Modul nicht alle Texte, heißt das Dokument „Nicht geprüft“, nie „geprüft“.
+- Die Aussage, ihre Reichweite und die Anzeige bleiben unverändert. Die oben genannten Namen `_igStrukturPruefen` und `_igBefundHTML` gibt es
+  im Kern nicht mehr.
+
+**Proben:** `tests/ig-validierung-im-kern.test.js`, `tests/pruefmodul-eine-fassung.test.js`, dazu die Bereichsprobe des FHIR-Prüfers im Studio.

@@ -27,6 +27,15 @@ test('[Verweisziel] der Bestand entspricht der Grundlinie, jede Stelle mit Grund
   assert.deepEqual(W.vergleichen(W.zaehlen(W.messen(REPO, W.DATEIEN)), GRUNDLINIE), []);
 });
 
+test('[Verweisziel·Quelldatei·Rot-Beweis] ein Ziel in einer Quelldatei ist neu, auch ein im Kern bekannter Ausdruck', () => {
+  const { textsWithPlanted } = require('./helfer/source-functions.js');
+  for (const [code, ausdruck] of [["const added = (doc, v) => { doc.link.href = v.ziel; };", 'v.ziel'], ["const added = (el, q) => el.setAttribute('href', q);", 'q']]) {
+    const f = W.vergleichen(W.zaehlen(W.messen(REPO, W.DATEIEN, textsWithPlanted('transfers/link-address.js', code))), GRUNDLINIE);
+    assert.equal(f.length, 1, f.join('\n'));
+    assert.ok(f[0].startsWith('NEU, ohne Grund: transfers/link-address.js|' + ausdruck), f[0]);
+  }
+});
+
 test('[Verweisziel·Rot-Beweis] ein neues Ziel ohne Schemaprüfung ist rot, auch maskiert', () => {
   const f = mitZusatz("h += '<a href=\"' + escapeHTML(vorlage.quelle) + '\">x</a>';");
   assert.ok(f.some((x) => /NEU, ohne Grund: vivodepot\.html\|escapeHTML\(vorlage\.quelle\)/.test(x)), f.join('\n'));

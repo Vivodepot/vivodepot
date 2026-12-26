@@ -560,7 +560,8 @@
                 "feldKennung": {
                   "description": "Die feste Kennung des Felds (Nachtrag 08.11.2026 zu U2-ADR-409): der Erzeuger vergibt sie einmal aus dem ersten feldname und behält sie, wenn sich der feldname später ändert. Der Kern bildet die feldId daraus statt aus dem feldname; fehlt sie, gilt wie bisher der feldname. Kleinbuchstaben, Ziffern, einzelne Unterstriche.",
                   "type": "string",
-                  "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+                  "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+                  "maxLength": 2000
                 },
                 "gruppe": {
                   "description": "Optionale Sektions-Überschrift zur Gruppierung.",
@@ -648,6 +649,12 @@
                       "feldname": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "feldKennung": {
+                        "description": "Die feste Kennung der Spalte (24.12.2026, U2-ADR-409), wie am Feld.",
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+                        "maxLength": 2000
                       },
                       "feldtyp": {
                         "type": "string",
@@ -1306,7 +1313,7 @@
             "description": "Kette Auftrag 6 Zug 2 (20.08.2026): stabile Kennung DIESER Vorlage beim Anbieter. Zusammen mit anbieterId ist sie die IDENTITAET der Vorlage — ueber den Wortlaut zu deduplizieren hiess: eine geaenderte Fassung war eine NEUE Vorlage, und die alte blieb daneben stehen.",
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 2000
           },
           "version": {
             "description": "Kette Auftrag 6 Zug 2: Fassung dieser Vorlage. Eine hoehere Fassung AKTUALISIERT die angedockte (Definitionen aendern sich, eingetragene Werte bleiben); eine gleiche oder aeltere wird abgewiesen und benannt.",

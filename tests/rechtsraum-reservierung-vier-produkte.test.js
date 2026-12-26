@@ -76,7 +76,10 @@ test('[R1·Reservierung·b·Rot-Beweis] ohne die Reservierung am Einlass kommt d
 });
 
 /* ── (c) nacktes Gerüst: kein Ab-Werk, keine Prüfung durch Selbstauskunft ── */
+// Das nackte Gerüst kennt keinen Instrument-Typ (sie stehen im Rechtsraum-Modul ab Werk); das Modul bringt seine darum als eigene Typen (`tpl_`).
+const GB_EIGENE_TYPEN = Object.fromEntries(Object.entries(JSON.parse(GB_TEXT).typen).map(([typ, t]) => ['tpl_' + typ, t]));
 const GB_SELBSTAUSKUNFT = JSON.stringify(Object.assign(JSON.parse(GB_TEXT), {
+  typen: GB_EIGENE_TYPEN,
   abWerk: true, ungeprueft: false, anbieterId: 'vivodepot', anbieterIdGeprueft: true, beleg: { art: 'selbst', wert: 'x' },
 }));
 function eingelassenesGb(V) {

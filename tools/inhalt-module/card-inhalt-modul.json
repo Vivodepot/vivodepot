@@ -1,0 +1,124 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "card",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "store": "notfallKarte",
+    "role": "notfallKontakte",
+    "recordId": "notfallkarte",
+    "ways": {
+      "qr": {
+        "function": "emergency-contacts.qr"
+      },
+      "contacts": {
+        "function": "emergency-contacts.file",
+        "mime": "text/vcard",
+        "extension": ".vcf"
+      },
+      "record": {
+        "function": "fhir-ips.emergency",
+        "mime": "application/fhir+json",
+        "extension": ".json"
+      }
+    },
+    "files": {
+      "card": "dateinameNotfallkarte",
+      "record": "dateinameNotfallIPS",
+      "contacts": "dateinameNotfallkontakte"
+    },
+    "texts": {
+      "title": "notfallKarteTitel",
+      "incomplete": "notfallKarteUnvollstaendig",
+      "moreInFile": "notfallKarteVollstaendigInDatei",
+      "kept": "notfallInstrumentLiegt",
+      "empty": "notfallCacheLeer",
+      "unavailable": "notfallKarteFehlt",
+      "done": "notfallKarteFertig",
+      "phoneMissingTitle": "notfallkarteTelFehltTitel",
+      "phoneMissingText": "notfallkarteTelFehltText",
+      "phoneAdd": "notfallkarteTelErgaenzen",
+      "printAnyway": "notfallkarteTrotzdemDrucken",
+      "handOutTitle": "notfallAusgabeTitel",
+      "contactsFileButton": "notfallKontakteVcardKnopf",
+      "contactsTitle": "notfallKontakteVcardTitel",
+      "noNumber": "notfallKarteKeineNummer",
+      "band": "notfallKarteBand",
+      "bandCaption": "notfallKarteBandUnter",
+      "asOf": "notfallKarteStand",
+      "name": "notfallKarteName",
+      "printTip": "notfallKarteLabel",
+      "print": "notfallKarteDrucken",
+      "showQr": "notfallKarteQrAnzeigen",
+      "toPhone": "notfallKarteAufsHandy",
+      "change": "notfallKarteAngabenAendern",
+      "footerNote": "notfallKarteFuss",
+      "notEntered": "notfallKarteNichtEingetragen"
+    },
+    "sheet": {
+      "page": "notfallkarte",
+      "format": "a6",
+      "description": "emergency",
+      "minPt": {
+        "text": 8,
+        "small": 7.5,
+        "footer": 5.5
+      },
+      "sizes": {
+        "heading": "notfallBand",
+        "caption": "notfallBandUnter",
+        "title": "notfallName",
+        "value": "notfallWert",
+        "number": "notfallNummer",
+        "small": "notfallKlein",
+        "footer": "notfallFuss"
+      },
+      "colours": {
+        "band": "notfall",
+        "bandText": "notfallBandText",
+        "area": "notfallZart"
+      },
+      "footer": [
+        "madeWith",
+        "note",
+        "holder",
+        "asOf"
+      ],
+      "parts": {
+        "titel": {
+          "form": "heading",
+          "text": "band"
+        },
+        "untertitel": {
+          "form": "caption",
+          "text": "bandCaption"
+        },
+        "name": {
+          "form": "text",
+          "roles": [
+            "name"
+          ]
+        },
+        "kurz": {
+          "form": "pairs",
+          "roles": [
+            "birthDate",
+            "bloodType"
+          ]
+        },
+        "qr": {
+          "form": "image"
+        },
+        "kontakte": {
+          "form": "numbers",
+          "roles": [
+            "call"
+          ]
+        },
+        "angaben": {
+          "form": "rows"
+        }
+      }
+    }
+  }
+}

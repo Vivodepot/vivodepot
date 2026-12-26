@@ -40,7 +40,7 @@ const MUSTER = [
 ];
 
 function stellen(quelle, datei) {
-  const ende = quelle.indexOf('/** @license');
+  const ende = datei.endsWith('.js') ? -1 : quelle.indexOf('/** @license');   // eine Quelldatei wird ganz gelesen
   const text = ende > 0 ? quelle.slice(0, ende) : quelle;
   const raus = [];
   text.split('\n').forEach((zeile, nr) => {
@@ -77,8 +77,9 @@ function vergleichen(ist, grundlinie) {
   return fehler;
 }
 
-function messen(repo, dateien) {
-  const alle = [];
+/* Mit der Vorgabe DATEIEN auch jede Quelldatei, die der Bau einsetzt (crypto/, formats/ …), unter ihrem Pfad. */
+function messen(repo, dateien, quelltexte = dateien === DATEIEN ? require('./lib/source-files.js').textsOf(repo) : {}) {
+  const alle = Object.entries(quelltexte).flatMap(([datei, text]) => stellen(text, datei));
   for (const d of dateien) {
     const p = path.isAbsolute(d) ? d : path.join(repo, d);
     alle.push(...stellen(fs.readFileSync(p, 'utf8'), path.basename(d)));

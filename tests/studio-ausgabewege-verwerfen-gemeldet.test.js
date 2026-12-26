@@ -72,6 +72,7 @@ const L = 'leer', M = 'gemeldet', K = 'kein-ausgabeweg';
 /* Schlüssel: „<funktion> | <prädikat>". Bei `gemeldet` nennt `stelle` die Funktion, die den Verlust meldet. */
 const FILTER = {
   'rechtsraumModulPruefen | Boolean': [K, 'Bereich FORMAT-MODUL-PRUEFER (Kern wörtlich, 17.12.2026 M6): _formatChipzuordnungKopie baut die Liste erlaubter Angaben-Schlüssel eines Chip-Felds, verwirft keine Angabe'],
+  'rechtsraumModulPruefen | (w) => /^[A-Za-z]{1,6}$/.test(w)': [K, 'Bereich FORMAT-MODUL-PRUEFER (Kern wörtlich, 24.12.2026): _datePatternLetters liest die Bausteine eines Datumsmusters aus den Format-Angaben des Produkts; einen ungültigen weist schon der Bau ab (module-form.dateParts), verwirft keine Angabe'],
   'rechtsraumModulPruefen | (z) => z.anhang': [K, 'Bereich FORMAT-MODUL-PRUEFER (Kern wörtlich, 11.12.2026): zählt Anhang-Rollen auf Doppel, verwirft keine Angabe'],
   'rechtsraumModulPruefen | (s) => s.index === \'*\'': [K, 'Bereich FORMAT-MODUL-PRUEFER (Kern wörtlich, 17.12.2026): _formatSternGruppen nennt die Wiederholungsgruppen eines Ziels, um Zuordnungen gleicher Gruppe zu vergleichen; verwirft keine Angabe'],
   'rechtsraumModulPruefen | (s) => [\'ziel\', \'anhang\', \'pflicht\', \'vertreter\', \'angabe\']': [K, 'Bereich FORMAT-MODUL-PRUEFER (Kern wörtlich): prüft, ob ein Eintrag allein steht, verwirft keine Angabe'],
@@ -95,8 +96,8 @@ const FILTER = {
   'feldUebernehmen | _codeWertHatInhalt': [K, 'zählt Optionen für die Editor-Prüfung'],
   'fehlstellenAuskunft | (k) => k !== \'_typRoh\' && !KERN_TORWAECHTER.FELD_SCHLUESSEL.has(k)': [K, 'die Auskunft selbst: sammelt, was der Kern verwirft'],
   '_kennungNameSlug | Boolean': [L, 'leere Wortteile einer Kennung'],
-  'wegAktualisieren | (b) => /^Feld \\d|^Es ist noch kein Feld/.test(b) && !/^Es ist noch kein Feld/.test(b)': [K, 'Anzeige der Blocker'],
-  'renderefPruefung | (b) => !/^Es wurde noch kein Schlüsselpaar erzeugt\\./.test(b)': [K, 'Anzeige der Blocker in „Fertig“: der fehlende Schlüssel entsteht in derselben Ansicht; das Tor zählt ihn weiter'],
+  'wegAktualisieren | istFeldMeldung': [K, 'Anzeige der Blocker'],
+  'renderefPruefung | (b) => !meldungErkennen(\'studio:pruef.esWurdeNochKeinSchluesselpaar\', b)': [K, 'Anzeige der Blocker in „Fertig“: der fehlende Schlüssel entsteht in derselben Ansicht; das Tor zählt ihn weiter'],
   'anfrageAssistentTrefferZeigen | (t) => !drin.has(t.kennung)': [K, 'Suche im Assistenten Anfrage: blendet schon gewählte Angaben aus der Trefferliste aus'],
   'paletteEintraege | (e) => e.kennung.indexOf(\'/\') < 0 && e.kennung.indexOf(\'[\') < 0': [K, 'Palette'],
   // Steht nach paletteEintraege in der Konstante STUDIO_GRUPPEN, die Klassenprobe ordnet sie dieser Funktion zu.
@@ -111,7 +112,6 @@ const FILTER = {
   '_vorlagePdfAbschnitte | Boolean': [L, 'leere Teile der Zeile zur Quelle des Wortlauts im Vorlage-PDF (Titel, Behörde, Lizenz)'],
   'studioPdfBauen | Boolean': [L, 'leere Teile der Kopfzeile eines Ausgabe-PDFs (Anbieter, Herkunft); die Angaben selbst stehen in den Anhängen'],
   '_studioPdfAnhang | (a) => a.spec != null': [K, 'Anhänge des PDFs: nennt im Katalog nur die schon geschriebenen Dateibeschreibungen, verwirft keine Angabe'],
-  'p | function(t){return"content"!=t': [K, 'jsPDF, byte-gleiche Kopie des Kern-Blocks: Eigenschaften eines Formularfelds beim Schreiben, keine Angabe des Studios'],
   '_brandingStapelTeile | (t) => t && !/^var\\(/i.test(t)': [K, 'zerlegt den Schriftstapel des Erscheinungsbilds, um eine Schriftart zu beurteilen (Einlass-Bereich aus dem Kern)'],
   // Übersetzungsmaske und „Als Beitrag einreichen“ (Studio, Zug v1080): Zählen, Prüfen, Anzeige; keine Angabe geht verloren
   'uebersetzungFortschritt | (k) => Object.prototype.hasOwnProperty.call(stand.quelle, k)': [K, 'zählt übersetzte Zeilen für die Fortschrittsanzeige'],
@@ -124,13 +124,29 @@ const FILTER = {
   '_fruehestesEnde | (e) => e != null': [L, 'Zertifikat ohne Ende: kein Ablauf angegeben, keine Angabe des Studios'],
   '_cidSchluesselLesen | (m) => m && typeof m === \'object\' && m.id === id': [K, 'Zertifikat der Signierstelle: Schlüssel zur assertionMethod nachschlagen; verwirft keine Angabe'],
   'beitragNennungZeile | (t) => t !== \'\'': [L, 'Nennungszeile im Beitrags-PDF: entfernt ausschließlich die leere ORCID-Stelle; Probe [Haken·Nennungszeile] in studio-beitrag-haken'],
-  // FHIR-Prüfer Schritt 5: Bereich FHIR-PRUEFER, wörtlich aus dem Kern (vom Erheber des FHIR-Prüfers erzeugt); Prüfung, nichts geht in eine Datei
-  'pruefmoduleDerArt | (m) => m && typeof m === \'object\' && m.art === art': [K, 'wählt die Prüfmodule einer Prüfer-Art'],
-  '_igStrukturPruefen | (m) => m && m !== auszug && m.profile': [K, 'Prüfung: weitere Module mit Profilen für die Profilsuche'],
-  '_igStrukturPruefen | (r) => String(r.i).split(\'.\')[0] === typ': [K, 'Prüfung: Regeln des Ressourcentyps'],
-  '_igStrukturPruefen | (s) => {': [K, 'Prüfung: Scheiben gleichen Typs bei der Zuordnung'],
-  '_igStrukturPruefen | Boolean': [K, 'Prüfung: Zieltypen eines Verweises ohne unbekannte Profile'],
-  "_igStrukturPruefen | (c) => c && typeof c.code === 'string'": [K, 'Prüfung: Codes eines Werts gegen die Wertemenge der Bindung'],
+  // Check before the output (2026-12-23): the check is a source file and puts nothing into a file; the studio only selects its modules
+  'studioCheckModules | (m) => m && typeof m === \'object\' && m.art === DOCUMENT_CHECK.kind()': [K, 'wählt die Prüfmodule einer Prüfer-Art'],
+  // Register des Studios (Wort der Gegenlesung 22.12.2026 16:01); die ersten beiden stehen in Konstanten nach studioModule, die Klassenprobe ordnet sie dieser Funktion zu
+  // Gestaltung, Marke und Texte des Studios als Module, vom Bau eingesetzt (23.12.2026): Auswahl unter den Modulen des Studios; keine Angabe geht verloren
+  '_ebRegelnOben | Boolean': [K, 'zerlegt einen Stil-Teil des Erscheinungsbilds, leere Stücke (Mechanik aus dem Kern)'],
+  '_ebRueckfall | function (b) { return b !== _ebModulBlatt; }': [K, 'nimmt das Stylesheet des Moduls zurück (Mechanik aus dem Kern)'],
+  "_validateSchema | (m) => !!m && typeof m === 'object'": [K, 'Konstante STUDIO_MODULE: die vom Bau eingesetzten Module'],
+  'studioModule | (m) => m.modulTyp === modulTyp': [K, 'wählt die Module des Studios nach ihrer Signatur'],
+  'studioMarkeSetzen | (m) => abWerk.indexOf(m) >= 0': [K, 'Marke nur aus einem Modul des Baus oder ab Werk; Probe studio-marke-nur-geprueftes-modul'],
+  "studioErscheinungAnwenden | (m) => !!m && typeof m === 'object'": [K, 'wählt das Erscheinungsbild des Studios'],
+  'uiSymbolsFill | (p) => p[1]': [L, 'Bereichs-Namen je Sprache: ein Bereich ohne Namen in dieser Sprache; angezeigt wird dann der der Quellsprache'],
+  'uiSymbolsFill | (b) => b.pro': [K, 'wählt die Bereiche des Bereichsersatzes aus den Ziel-Bereichen; die Liste der Ziele bleibt vollständig'],
+  // The sheet of the studio, drawn by the core (2026-12-23); the probes are in studio-ausgabewege-questionnaire and pdf-flow-sheet
+  '_sheetFooter | (n) => !named.includes(n)': [K, 'nennt die Pflichtteile der Fußzeile, die eine Beschreibung auslässt, und stellt sie dazu; der Bau bricht dann ab; Probe [Flow sheet·Build]'],
+  '_sheetAsRows | (k) => !done.includes(k) && !_SHEET_NOT_FOR_PAPER.includes(k)': [K, 'sammelt Teile, die noch nicht auf dem Blatt stehen, für das Blattende; Probe [Studio sheet·Loaded] every part stands on the sheet'],
+  '_sheetEach | _sheetHasValue': [K, 'trennt Zeilen ohne Angabe ab und nennt sie in der Liste des Fehlenden; im Studio stehen sie als Zeile auf dem Blatt; Probe [Studio sheet·Loaded] a row without a value'],
+  "_sheetList | (x) => x && typeof x === 'object'": [K, 'Einträge einer Beschreibung ohne Objektform; der Bau bricht dann ab und nennt Blatt und Stelle; Probe [Studio sheet·Build]'],
+  '_sheetFooter | (n, i, all) => known.includes(n) && all.indexOf(n) === i': [K, 'unbekannte und doppelte Namen der Fußzeile; der Bau bricht dann ab und nennt Blatt und Namen; Proben [Flow sheet·Build·Shape], [Studio sheet·Build]'],
+  // Legal form and tax fields of a provider come from the module of the area of law (2026-12-24). The three places stand in constants; the probe names the function before them.
+  'leseStammdatenForm | (f) => f.invalid': [K, 'Konstante: ordnet die Meldung eines Felds seiner Stelle im Formular zu; verwirft keine Angabe'],
+  'fertigKarteZuruecksetzen | (f) => f.invalid': [K, 'Konstante: ordnet die Meldung eines Felds seiner Anzeige zu; verwirft keine Angabe'],
+  'assistentRechtsformVorschlagen | (f) => f.start': [K, 'Konstante: Felder, die der Assistent schon am Anfang zeigt; die übrigen stehen im Formular'],
+  'fertigungLuecken | (x) => x[1]': [K, 'nennt, was einer nicht gefertigten Datei fehlt; keine Angabe des Studios'],
 };
 
 function filterStellen(quelle) {
@@ -178,7 +194,8 @@ test('[Klassenprobe] jede verwerfende Stelle nennt eine Prüfstelle, die es gibt
    einlassUrteilZeigen — die Datei bauen sie aus dem State (baue…Signiert), nie aus dem Urteil. Beides hält die Probe fest; ein
    weiteres Feld des geprüften Inhalts (etwa r.branding.logo) oder ein anderer Weg des Urteils fällt auf. */
 function einlassLeser(quelle) {
-  const stellen = [...quelle.matchAll(/STUDIO_EINLASS_PRUEFEN/g)].length;
+  const ohneKommentar = quelle.replace(/\/\*[\s\S]*?\*\//g, '');
+  const stellen = [...ohneKommentar.matchAll(/STUDIO_EINLASS_PRUEFEN/g)].length;
   const a = quelle.indexOf('function einlassUrteil(');
   const e = quelle.indexOf('\nfunction ', a + 1);
   const koerper = a >= 0 ? quelle.slice(a, e) : '';
@@ -197,7 +214,7 @@ function einlassLeser(quelle) {
 }
 test('[Klassenprobe·Art K] die Urteile des Einlass-Bereichs fließen nur als Anzeige ins Studio, nie in ein Modul oder eine Datei', () => {
   const l = einlassLeser(STUDIO);
-  assert.equal(l.stellen, 3, 'genau: Definition, typeof-Prüfung und Aufruf in einlassUrteil');
+  assert.equal(l.stellen, 4, 'genau: Definition, typeof-Prüfung und Aufruf in einlassUrteil, Prüfung der eigenen Marke in studioMarkeSetzen');
   assert.deepEqual(l.gelesen, ['branding', 'branding.domain', 'branding.name', 'grund', 'gueltig', 'verworfene']);
   assert.deepEqual(l.marke, ['einlassUrteil:aus', 'einlassUrteilZeigen:u'], 'marke entsteht in einlassUrteil und wird nur angezeigt');
   assert.deepEqual(l.nutzung, ['.urteil', 'const', 'zeigen'], 'das Urteil geht nur in die Anzeige');

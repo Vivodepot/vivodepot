@@ -93,9 +93,9 @@ test('[Studio·Tresor·Nachweis·Rot-Beweis] eine Fassung ohne Sperre gegen den 
   const fs = require('node:fs');
   const path = require('node:path');
   const html = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
-  const sperre = "      if (nachweisGezeichnet) throw new Error(";
+  const sperre = "      if (nachweisGezeichnet) throw ";
   assert.equal(html.split(sperre).length, 2, 'die Sperre steht genau einmal');
-  const ohne = html.replace(sperre, '      if (false) throw new Error(');
+  const ohne = html.replace(sperre, '      if (false) throw ');
   const gen = ladeGenerator({ html: ohne });
   const T = gen.V.SCHLUESSEL_TRESOR;
   const r = await T.erzeugen({ passwort: PW });

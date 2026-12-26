@@ -83,7 +83,7 @@ test('[Verselbststaendigung-Feld] ein Import mit true ändert nichts — der Imp
   V.akteurSelbstErklaeren('Tester');
   const aus = V.vollExportJSON({ sensibel: true });
   aus.depot.verselbststaendigungMoeglich = true;
-  const fmt = V.IMPORT_FORMATE.find((f) => f.id === 'json');
+  const fmt = V.formatListe('import').find((f) => f.id === 'json');
   const plan = fmt.parse(JSON.stringify(aus));
   assert.ok(plan, 'Vorbedingung: der Import liest die Datei');
   assert.equal(JSON.stringify(plan).includes('verselbststaendigungMoeglich'), false, 'der Import-Plan trägt den Schlüssel nicht');

@@ -1,5 +1,5 @@
 {
-  "hinweis": "ERZEUGT von einem nicht öffentlichen Werkzeug aus vivodepot.html SEKTOREN und den nicht öffentlichen Bereichs-Vorlagen. Nicht von Hand bearbeiten — Kern und Template-Dateien sind die Quelle. Der Template-Generator liest von hier, damit eine Anfrage nur Kennungen nennen kann, die es gibt. `template` nennt die Herkunftsdatei, `null` heißt: kommt noch aus dem Kern, nicht aus einem eigenen Template.",
+  "hinweis": "ERZEUGT von einem nicht öffentlichen Werkzeug aus vivodepot.html SEKTOREN und den nicht öffentlichen Bereichs-Vorlagen. Nicht von Hand bearbeiten — Kern und Template-Dateien sind die Quelle. Der Template-Generator liest von hier, damit eine Anfrage nur Kennungen nennen kann, die es gibt.",
   "schluesselraum": "kennung",
   "anzahl": 606,
   "felder": [
@@ -7,7 +7,6 @@
       "kennung": "health.medicationOngoing/dose",
       "bereich": "health",
       "label": "Dosierschema",
-      "template": null,
       "textSchluessel": "health.medicationOngoing/dose.label",
       "sensibel": true
     },
@@ -15,7 +14,6 @@
       "kennung": "health.medicationOngoing/instruction",
       "bereich": "health",
       "label": "Hinweise",
-      "template": null,
       "textSchluessel": "health.medicationOngoing/instruction.label",
       "sensibel": true
     },
@@ -23,7 +21,6 @@
       "kennung": "health.medicationOngoing/reason",
       "bereich": "health",
       "label": "Grund",
-      "template": null,
       "textSchluessel": "health.medicationOngoing/reason.label",
       "sensibel": true
     },
@@ -31,7 +28,6 @@
       "kennung": "health.medicationOngoing/note",
       "bereich": "health",
       "label": "Zusatzzeile",
-      "template": null,
       "textSchluessel": "health.medicationOngoing/note.label",
       "sensibel": true
     },
@@ -39,578 +35,492 @@
       "kennung": "advanceCare.applicableSituations",
       "bereich": "advanceCare",
       "label": "Situationen",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.ownAdditionalSituation",
       "bereich": "advanceCare",
       "label": "Eigene Beschreibung der Anwendungssituation",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.lifeSustainingMeasures",
       "bereich": "advanceCare",
       "label": "Lebenserhaltende Maßnahmen",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.painAndSymptomTreatment",
       "bereich": "advanceCare",
       "label": "Schmerz- und Symptombehandlung",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.acceptsLifeShorteningFromPain",
       "bereich": "advanceCare",
       "label": "Lebensverkürzung durch Schmerzbehandlung in Kauf nehmen",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.artificialNutritionAndHydration",
       "bereich": "advanceCare",
       "label": "Künstliche Ernährung und Flüssigkeitszufuhr",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.resuscitationInDescribedSituations",
       "bereich": "advanceCare",
       "label": "Wiederbelebung in den oben beschriebenen Situationen",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.emergencyDoctorNotified",
       "bereich": "advanceCare",
       "label": "Hinweis an den Notarzt",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.resuscitationInAllCases",
       "bereich": "advanceCare",
       "label": "Wiederbelebung (alle Fälle)",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.artificialVentilation",
       "bereich": "advanceCare",
       "label": "Künstliche Beatmung",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.dialysis",
       "bereich": "advanceCare",
       "label": "Dialyse",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.antibiotics",
       "bereich": "advanceCare",
       "label": "Antibiotika",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.bloodAndBloodProducts",
       "bereich": "advanceCare",
       "label": "Blut und Blutbestandteile",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.placeOfTreatmentOrDeath",
       "bereich": "advanceCare",
       "label": "Ort der Behandlung / des Sterbens",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.supportFromThesePersons",
       "bereich": "advanceCare",
       "label": "Beistand durch folgende Personen",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.supportFromChurchOrCommunity",
       "bereich": "advanceCare",
       "label": "Beistand durch Vertreter/in folgender Kirche oder Weltanschauungsgemeinschaft",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.hospiceSupport",
       "bereich": "advanceCare",
       "label": "Hospizlicher Beistand",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.confidentialityWaiverFor",
       "bereich": "advanceCare",
       "label": "Entbindung von der Schweigepflicht gegenüber folgenden Personen",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.whoseViewMattersIfUnregulated",
       "bereich": "advanceCare",
       "label": "Maßgebliche Auffassung bei ungeregelten Situationen",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.whoseViewMattersOtherPersonName",
       "bereich": "advanceCare",
       "label": "Andere Person (Name)",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.whoseViewMattersIfDeviatingWill",
       "bereich": "advanceCare",
       "label": "Maßgebliche Auffassung bei abweichendem Willen",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.whoseViewMattersIfDeviatingOther",
       "bereich": "advanceCare",
       "label": "Andere Person (Name)",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.personalValuesOrFurtherDocuments",
       "bereich": "advanceCare",
       "label": "Wertvorstellungen / sonstige Unterlagen",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.organDonationDecision",
       "bereich": "advanceCare",
       "label": "Organspende",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.priorityIfOrganDonationConflict",
       "bereich": "advanceCare",
       "label": "Vorrang, wenn Organspende und Patientenverfügung sich widersprechen",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.waivesFurtherMedicalInformation",
       "bereich": "advanceCare",
       "label": "Verzicht auf weitere ärztliche Aufklärung",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.informationOrCounsellingReceived",
       "bereich": "advanceCare",
       "label": "Informiert bei/durch",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.counsellingBy",
       "bereich": "advanceCare",
       "label": "Beraten lassen durch",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.validityDuration",
       "bereich": "advanceCare",
       "label": "Gültigkeit",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "advanceCare.validityDurationDeadline",
       "bereich": "advanceCare",
       "label": "Dauer der Befristung",
-      "template": null,
       "sensibel": true
     },
     {
       "kennung": "people.person",
       "bereich": "people",
       "label": "Menschen, die mir wichtig sind",
-      "template": null,
       "textSchluessel": "menschenRegister.label"
     },
     {
       "kennung": "people.person/name",
       "bereich": "people",
       "label": "Name im Depot",
-      "template": null,
       "textSchluessel": "menschenRegister/name.label"
     },
     {
       "kennung": "people.person/familyName",
       "bereich": "people",
       "label": "Familienname",
-      "template": null,
       "textSchluessel": "menschenRegister/familyName.label"
     },
     {
       "kennung": "people.person/givenName",
       "bereich": "people",
       "label": "Vornamen",
-      "template": null,
       "textSchluessel": "menschenRegister/givenName.label"
     },
     {
       "kennung": "people.person/relationship",
       "bereich": "people",
       "label": "Rolle / Beziehung",
-      "template": null,
       "textSchluessel": "menschenRegister/beziehung.label"
     },
     {
       "kennung": "people.person/birthDate",
       "bereich": "people",
       "label": "Geburtsdatum",
-      "template": null,
       "textSchluessel": "menschenRegister/birthDate.label"
     },
     {
       "kennung": "people.person/birthYear",
       "bereich": "people",
       "label": "Geburtsjahr (falls der Tag unbekannt ist)",
-      "template": null,
       "textSchluessel": "menschenRegister/yearOfBirthIfTheExactDayIs.label"
     },
     {
       "kennung": "people.person/birthPlace",
       "bereich": "people",
       "label": "Geburtsort",
-      "template": null,
       "textSchluessel": "menschenRegister/birthPlace.label"
     },
     {
       "kennung": "people.person/telephone",
       "bereich": "people",
       "label": "Telefon",
-      "template": null,
       "textSchluessel": "menschenRegister/tel.label"
     },
     {
       "kennung": "people.person/email",
       "bereich": "people",
       "label": "E-Mail",
-      "template": null,
       "textSchluessel": "menschenRegister/email.label"
     },
     {
       "kennung": "people.person/street",
       "bereich": "people",
       "label": "Straße",
-      "template": null,
       "textSchluessel": "menschenRegister/street.label"
     },
     {
       "kennung": "people.person/houseNumber",
       "bereich": "people",
       "label": "Hausnummer",
-      "template": null,
       "textSchluessel": "menschenRegister/houseNumber.label"
     },
     {
       "kennung": "people.person/postalCode",
       "bereich": "people",
       "label": "Postleitzahl",
-      "template": null,
       "textSchluessel": "menschenRegister/postalCode.label"
     },
     {
       "kennung": "people.person/city",
       "bereich": "people",
       "label": "Ort",
-      "template": null,
       "textSchluessel": "menschenRegister/city.label"
     },
     {
       "kennung": "people.person/institution",
       "bereich": "people",
       "label": "Wo arbeitet diese Person?",
-      "template": null,
       "textSchluessel": "menschenRegister/institution.label"
     },
     {
       "kennung": "people.person/deceased",
       "bereich": "people",
       "label": "Verstorben",
-      "template": null,
       "textSchluessel": "strings:kontaktVerstorbenLabel.text"
     },
     {
       "kennung": "administration.bundid",
       "bereich": "administration",
-      "label": "BundID",
-      "template": "vivodepot-administration.json"
+      "label": "BundID"
     },
     {
       "kennung": "administration.bundid/system",
       "bereich": "administration",
-      "label": "Land / System",
-      "template": "vivodepot-administration.json"
+      "label": "Land / System"
     },
     {
       "kennung": "administration.bundid/bundidEmailAddress",
       "bereich": "administration",
-      "label": "BundID — E-Mail-Adresse",
-      "template": "vivodepot-administration.json"
+      "label": "BundID — E-Mail-Adresse"
     },
     {
       "kennung": "administration.bundid/bundidDocumentsStorageLocation",
       "bereich": "administration",
       "label": "BundID — Unterlagen (Ablageort)",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.bundidVerificationLevel",
       "bereich": "administration",
-      "label": "BundID — Verifizierungsstufe",
-      "template": "vivodepot-administration.json"
+      "label": "BundID — Verifizierungsstufe"
     },
     {
       "kennung": "administration.bundidVerificationLevelEarlier",
       "bereich": "administration",
-      "label": "BundID — Verifizierungsstufe (frühere Angabe)",
-      "template": "vivodepot-administration.json"
+      "label": "BundID — Verifizierungsstufe (frühere Angabe)"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases",
       "bereich": "administration",
-      "label": "Laufende Verwaltungsvorgänge",
-      "template": "vivodepot-administration.json"
+      "label": "Laufende Verwaltungsvorgänge"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/authority",
       "bereich": "administration",
-      "label": "Behörde",
-      "template": "vivodepot-administration.json"
+      "label": "Behörde"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/typeOfCase",
       "bereich": "administration",
-      "label": "Art des Vorgangs",
-      "template": "vivodepot-administration.json"
+      "label": "Art des Vorgangs"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/fileReferenceNumber",
       "bereich": "administration",
-      "label": "Aktenzeichen",
-      "template": "vivodepot-administration.json"
+      "label": "Aktenzeichen"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/start",
       "bereich": "administration",
-      "label": "Datum (Antrag/Beginn)",
-      "template": "vivodepot-administration.json"
+      "label": "Datum (Antrag/Beginn)"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/deadline",
       "bereich": "administration",
-      "label": "Gültig bis / Frist",
-      "template": "vivodepot-administration.json"
+      "label": "Gültig bis / Frist"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/amount",
       "bereich": "administration",
-      "label": "Betrag",
-      "template": "vivodepot-administration.json"
+      "label": "Betrag"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/direction",
       "bereich": "administration",
-      "label": "Zahlungsrichtung",
-      "template": "vivodepot-administration.json"
+      "label": "Zahlungsrichtung"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/currency",
       "bereich": "administration",
-      "label": "Währung",
-      "template": "vivodepot-administration.json"
+      "label": "Währung"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/frequency",
       "bereich": "administration",
-      "label": "Häufigkeit",
-      "template": "vivodepot-administration.json"
+      "label": "Häufigkeit"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/contactPerson",
       "bereich": "administration",
-      "label": "Referenz / Kontaktperson",
-      "template": "vivodepot-administration.json"
+      "label": "Referenz / Kontaktperson"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/note",
       "bereich": "administration",
-      "label": "Notiz",
-      "template": "vivodepot-administration.json"
+      "label": "Notiz"
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/opposingParty",
       "bereich": "administration",
       "label": "Gegenseite",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.ongoingAdministrativeCases/alreadyAdvisedBy",
       "bereich": "administration",
       "label": "Bereits beraten durch",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.changingUtilityProviders",
       "bereich": "administration",
-      "label": "Versorger-Wechsel & Adressänderungen",
-      "template": "vivodepot-administration.json"
+      "label": "Versorger-Wechsel & Adressänderungen"
     },
     {
       "kennung": "administration.computerDevices",
       "bereich": "administration",
-      "label": "Computer / Geräte",
-      "template": "vivodepot-administration.json"
+      "label": "Computer / Geräte"
     },
     {
       "kennung": "administration.smartphone",
       "bereich": "administration",
-      "label": "Smartphone",
-      "template": "vivodepot-administration.json"
+      "label": "Smartphone"
     },
     {
       "kennung": "administration.cloudServices",
       "bereich": "administration",
-      "label": "Cloud-Dienste",
-      "template": "vivodepot-administration.json"
+      "label": "Cloud-Dienste"
     },
     {
       "kennung": "administration.mainEmailAddress",
       "bereich": "administration",
       "label": "Haupt-E-Mail-Adresse",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.furtherEmailAddress",
       "bereich": "administration",
-      "label": "Weitere E-Mail-Adresse",
-      "template": "vivodepot-administration.json"
+      "label": "Weitere E-Mail-Adresse"
     },
     {
       "kennung": "administration.protonMailEncryptedEmail",
       "bereich": "administration",
-      "label": "Proton Mail / verschlüsselte E-Mail",
-      "template": "vivodepot-administration.json"
+      "label": "Proton Mail / verschlüsselte E-Mail"
     },
     {
       "kennung": "administration.socialMedia",
       "bereich": "administration",
-      "label": "Social Media",
-      "template": "vivodepot-administration.json"
+      "label": "Social Media"
     },
     {
       "kennung": "administration.passwordManager",
       "bereich": "administration",
       "label": "Passwort-Manager",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.masterPasswordStorageLocation",
       "bereich": "administration",
       "label": "Master-Passwort (Ablageort)",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.passwordBackupStorageLocation",
       "bereich": "administration",
       "label": "Passwort-Backup (Ablageort)",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.computerPasswordStorage",
       "bereich": "administration",
       "label": "Computer-Passwort (Ablageort)",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.smartphonePinStorageLocation",
       "bereich": "administration",
       "label": "Smartphone-PIN (Ablageort)",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.safeLocation",
       "bereich": "administration",
       "label": "Tresor / Safe — Standort",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.safeCodeStorageLocation",
       "bereich": "administration",
       "label": "Tresor-Code — Ablageort",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.bankSafeDepositBoxBankBranch",
       "bereich": "administration",
       "label": "Bankschließfach — Bank & Filiale",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.keyStorageLocation",
       "bereich": "administration",
       "label": "Schlüssel — Ablageort",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.alarmSystemCodeStorageLocation",
       "bereich": "administration",
       "label": "Alarmanlage-Code (Ablageort)",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.homeKeyWhoHoldsOne",
       "bereich": "administration",
       "label": "Wohnungsschlüssel — wer hat einen?",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.homeKeyWhoHoldsOne/who",
       "bereich": "administration",
       "label": "Person mit Schlüssel",
-      "template": "vivodepot-administration.json",
       "verweistAuf": "people.person",
       "sensibel": true
     },
@@ -618,334 +528,282 @@
       "kennung": "administration.homeKeyWhoHoldsOne/note",
       "bereich": "administration",
       "label": "Anmerkung",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.seedPhraseStorageLocation",
       "bereich": "administration",
       "label": "Seed-Phrase — Ablageort",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.hardwareWallet",
       "bereich": "administration",
       "label": "Hardware-Wallet",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "administration.olderInheritedCryptoAccess",
       "bereich": "administration",
       "label": "Ältere/geerbte Krypto-Zugänge",
-      "template": "vivodepot-administration.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments",
       "bereich": "advanceCare",
-      "label": "Vorsorgedokumente",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Vorsorgedokumente"
     },
     {
       "kennung": "advanceCare.provisionInstruments/instrument",
       "bereich": "advanceCare",
-      "label": "Art des Dokuments",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Art des Dokuments"
     },
     {
       "kennung": "advanceCare.provisionInstruments/form",
       "bereich": "advanceCare",
-      "label": "Form, etwa notariell oder handschriftlich",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Form, etwa notariell oder handschriftlich"
     },
     {
       "kennung": "advanceCare.provisionInstruments/certifyingBody",
       "bereich": "advanceCare",
-      "label": "Beurkundende / beglaubigende Stelle",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Beurkundende / beglaubigende Stelle"
     },
     {
       "kennung": "advanceCare.provisionInstruments/storageLocation",
       "bereich": "advanceCare",
       "label": "Ablageort",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/storageStreet",
       "bereich": "advanceCare",
       "label": "Ablageort: Straße",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/storageHouseNumber",
       "bereich": "advanceCare",
       "label": "Ablageort: Hausnummer",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/storagePostalCode",
       "bereich": "advanceCare",
       "label": "Ablageort: Postleitzahl",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/storageCity",
       "bereich": "advanceCare",
       "label": "Ablageort: Ort",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/attachedDocument",
       "bereich": "advanceCare",
       "label": "Unterschriebenes Dokument",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/dateOfLastChange",
       "bereich": "advanceCare",
-      "label": "Datum der letzten Änderung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Datum der letzten Änderung"
     },
     {
       "kennung": "advanceCare.provisionInstruments/timeLimitedUntilIfAgreed",
       "bereich": "advanceCare",
-      "label": "Befristet gültig bis (falls vereinbart)",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Befristet gültig bis (falls vereinbart)"
     },
     {
       "kennung": "advanceCare.provisionInstruments/typeOfPowerOfAttorney",
       "bereich": "advanceCare",
-      "label": "Art der Vollmacht",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Art der Vollmacht"
     },
     {
       "kennung": "advanceCare.provisionInstruments/note",
       "bereich": "advanceCare",
-      "label": "Hinweis",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Hinweis"
     },
     {
       "kennung": "advanceCare.provisionInstruments/morePreciseDescription",
       "bereich": "advanceCare",
-      "label": "Genauere Beschreibung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Genauere Beschreibung"
     },
     {
       "kennung": "advanceCare.provisionInstruments/authorizedPersons",
       "bereich": "advanceCare",
-      "label": "Bevollmächtigte Person(en)",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Bevollmächtigte Person(en)"
     },
     {
       "kennung": "advanceCare.provisionInstruments/howDoThePeopleRepresentYou",
       "bereich": "advanceCare",
-      "label": "Art der Vertretung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Art der Vertretung"
     },
     {
       "kennung": "advanceCare.provisionInstruments/healthCareGeneralDecision",
       "bereich": "advanceCare",
       "label": "Gesundheitssorge — allgemein entscheiden",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/healthCareMedicalProcedures",
       "bereich": "advanceCare",
       "label": "Gesundheitssorge — ärztliche Eingriffe, auch mit Lebensgefahr oder Gefahr eines schweren, länger dauernden Gesundheitsschadens (§ 1829 BGB)",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/healthCareMedicalRecords",
       "bereich": "advanceCare",
       "label": "Gesundheitssorge — Krankenunterlagen, Schweigepflichtentbindung",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/healthCarePlacementDepriving",
       "bereich": "advanceCare",
       "label": "Gesundheitssorge — freiheitsentziehende Unterbringung (§ 1831 Absatz 1 BGB)",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/healthCareMeasuresDepriving",
       "bereich": "advanceCare",
       "label": "Gesundheitssorge — freiheitsentziehende Maßnahmen in Einrichtung (§ 1831 Absatz 4 BGB)",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/healthCareCompulsoryMedical",
       "bereich": "advanceCare",
       "label": "Gesundheitssorge — ärztliche Zwangsmaßnahmen (§ 1832 Absatz 1 BGB)",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/healthCareAdmissionToHospital",
       "bereich": "advanceCare",
       "label": "Gesundheitssorge — Verbringung ins Krankenhaus bei drohender Zwangsmaßnahme (§ 1832 Absatz 4 BGB)",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/determinePlaceOfResidence",
       "bereich": "advanceCare",
-      "label": "Aufenthalt bestimmen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Aufenthalt bestimmen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/manageAnExistingTenancyWindUp",
       "bereich": "advanceCare",
-      "label": "Bestehenden Mietvertrag wahrnehmen, Haushalt auflösen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Bestehenden Mietvertrag wahrnehmen, Haushalt auflösen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/concludeAndTerminateANew",
       "bereich": "advanceCare",
-      "label": "Neuen Mietvertrag abschließen und kündigen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Neuen Mietvertrag abschließen und kündigen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/concludeAndTerminateHousingAnd",
       "bereich": "advanceCare",
-      "label": "Wohn- und Betreuungsvertrag abschließen und kündigen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Wohn- und Betreuungsvertrag abschließen und kündigen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/representationWithAuthorities",
       "bereich": "advanceCare",
-      "label": "Vertretung bei Behörden, Versicherungen, Sozialleistungsträgern",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Vertretung bei Behörden, Versicherungen, Sozialleistungsträgern"
     },
     {
       "kennung": "advanceCare.provisionInstruments/assetManagementGeneral",
       "bereich": "advanceCare",
-      "label": "Vermögensverwaltung — allgemein",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Vermögensverwaltung — allgemein"
     },
     {
       "kennung": "advanceCare.provisionInstruments/disposeOfAssets",
       "bereich": "advanceCare",
-      "label": "Über Vermögensgegenstände verfügen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Über Vermögensgegenstände verfügen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/acceptPaymentsAndValuables",
       "bereich": "advanceCare",
-      "label": "Zahlungen und Wertgegenstände annehmen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Zahlungen und Wertgegenstände annehmen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/enterIntoLiabilities",
       "bereich": "advanceCare",
-      "label": "Verbindlichkeiten eingehen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Verbindlichkeiten eingehen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/accountsCustodyAccountsSafes",
       "bereich": "advanceCare",
-      "label": "Konten, Depots, Safes — Geschäftsverkehr mit Kreditinstituten",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Konten, Depots, Safes — Geschäftsverkehr mit Kreditinstituten"
     },
     {
       "kennung": "advanceCare.provisionInstruments/customaryGiftsWithinWhatCare",
       "bereich": "advanceCare",
-      "label": "Übliche Schenkungen im betreuungsrechtlich zulässigen Rahmen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Übliche Schenkungen im betreuungsrechtlich zulässigen Rahmen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/transactionsExpresslyExcluded",
       "bereich": "advanceCare",
-      "label": "Ausdrücklich ausgeschlossene Geschäfte",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Ausdrücklich ausgeschlossene Geschäfte"
     },
     {
       "kennung": "advanceCare.provisionInstruments/mailAndTelecommunications",
       "bereich": "advanceCare",
-      "label": "Post und Fernmeldeverkehr (auch elektronisch)",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Post und Fernmeldeverkehr (auch elektronisch)"
     },
     {
       "kennung": "advanceCare.provisionInstruments/representationInCourt",
       "bereich": "advanceCare",
-      "label": "Vertretung vor Gericht",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Vertretung vor Gericht"
     },
     {
       "kennung": "advanceCare.provisionInstruments/mayGrantASubPowerOfAttorney",
       "bereich": "advanceCare",
-      "label": "Untervollmacht erteilen dürfen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Untervollmacht erteilen dürfen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/alsoProposeTheAuthorizedPerson",
       "bereich": "advanceCare",
-      "label": "Bevollmächtigte Person auch als Betreuer/in vorschlagen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Bevollmächtigte Person auch als Betreuer/in vorschlagen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/appliesBeyondDeath",
       "bereich": "advanceCare",
-      "label": "Geltung über den Tod hinaus",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Geltung über den Tod hinaus"
     },
     {
       "kennung": "advanceCare.provisionInstruments/furtherProvisions",
       "bereich": "advanceCare",
-      "label": "Weitere Regelungen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Weitere Regelungen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/note2",
       "bereich": "advanceCare",
-      "label": "Hinweis",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Hinweis"
     },
     {
       "kennung": "advanceCare.provisionInstruments/centralRegisterOfPowersOf",
       "bereich": "advanceCare",
       "label": "Zentrales Vorsorgeregister — Eintragungsnummer",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/copyDepositedInTheRegister",
       "bereich": "advanceCare",
       "label": "Abschrift im Register hinterlegt",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/copyDepositedOn",
       "bereich": "advanceCare",
       "label": "Abschrift hinterlegt am",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/depositedBy",
       "bereich": "advanceCare",
       "label": "Hinterlegt durch",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/medicalSupervisionBy",
       "bereich": "advanceCare",
       "label": "Ärztlich begleitet durch",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person",
       "sensibel": true
     },
@@ -953,14 +811,12 @@
       "kennung": "advanceCare.provisionInstruments/organDonation",
       "bereich": "advanceCare",
       "label": "Organspende",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/organDonationDecisionPerson",
       "bereich": "advanceCare",
       "label": "Person, die über die Organspende entscheidet",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person",
       "sensibel": true
     },
@@ -968,42 +824,36 @@
       "kennung": "advanceCare.provisionInstruments/whatRestriction",
       "bereich": "advanceCare",
       "label": "Einschränkung",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/organDonationRegister",
       "bereich": "advanceCare",
       "label": "Organspende-Register — Erklärungs-ID",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/postMortemDataDonation",
       "bereich": "advanceCare",
       "label": "Datenspende nach dem Tod",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/postMortemDataDonationScope",
       "bereich": "advanceCare",
       "label": "Daten und Zwecke",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/postMortemDataDonationExcluded",
       "bereich": "advanceCare",
       "label": "Ausgeschlossen",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/postMortemDataDonationTrustee",
       "bereich": "advanceCare",
       "label": "Vertrauensperson, die entscheidet",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person",
       "sensibel": true
     },
@@ -1011,1126 +861,951 @@
       "kennung": "advanceCare.provisionInstruments/postMortemDataHolders",
       "bereich": "advanceCare",
       "label": "Ablageort der Gesundheitsdaten",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/statutorySuccessionOr",
       "bereich": "advanceCare",
-      "label": "Erbfolge (gesetzlich oder eigene Regelung)",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Erbfolge (gesetzlich oder eigene Regelung)"
     },
     {
       "kennung": "advanceCare.provisionInstruments/personsNamedInTheWill",
       "bereich": "advanceCare",
       "label": "Bedachte Person(en)",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/aboutTheWill",
       "bereich": "advanceCare",
-      "label": "Zum Testament",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Zum Testament"
     },
     {
       "kennung": "advanceCare.provisionInstruments/personalNotesOnThis",
       "bereich": "advanceCare",
-      "label": "Persönliche Notizen dazu",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Persönliche Notizen dazu"
     },
     {
       "kennung": "advanceCare.provisionInstruments/proposedPerson",
       "bereich": "advanceCare",
       "label": "Vorgeschlagen als Betreuerin oder Betreuer",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "advanceCare.provisionInstruments/alternatePerson",
       "bereich": "advanceCare",
       "label": "Ersatzperson",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "advanceCare.provisionInstruments/whoShouldNotBeAppointed",
       "bereich": "advanceCare",
       "label": "Nicht als Betreuerin oder Betreuer vorgesehene Personen",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "advanceCare.provisionInstruments/whatTheCareArrangementShould",
       "bereich": "advanceCare",
       "label": "Gewünschte Regelungen der Betreuung",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/whatTheCareArrangementShould2",
       "bereich": "advanceCare",
-      "label": "Nicht gewünschte Regelungen der Betreuung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Nicht gewünschte Regelungen der Betreuung"
     },
     {
       "kennung": "advanceCare.provisionInstruments/proposedPerson2",
       "bereich": "advanceCare",
       "label": "Vorgeschlagene Person",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "advanceCare.provisionInstruments/alternatePerson2",
       "bereich": "advanceCare",
       "label": "Ersatzperson",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "advanceCare.provisionInstruments/wishesForUpbringingCare",
       "bereich": "advanceCare",
-      "label": "Wünsche zur Erziehung & Betreuung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Wünsche zur Erziehung & Betreuung"
     },
     {
       "kennung": "advanceCare.provisionInstruments/basicDecision",
       "bereich": "advanceCare",
-      "label": "Erlaubnis einer KI-Nachbildung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Erlaubnis einer KI-Nachbildung"
     },
     {
       "kennung": "advanceCare.provisionInstruments/purpose",
       "bereich": "advanceCare",
-      "label": "Zulässiger Zweck der Nachbildung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Zulässiger Zweck der Nachbildung"
     },
     {
       "kennung": "advanceCare.provisionInstruments/authorizedParties",
       "bereich": "advanceCare",
-      "label": "Zur Nutzung berechtigte Personen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Zur Nutzung berechtigte Personen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/namedIndividuals",
       "bereich": "advanceCare",
-      "label": "Namentlich benannte Personen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Namentlich benannte Personen"
     },
     {
       "kennung": "advanceCare.provisionInstruments/scope",
       "bereich": "advanceCare",
-      "label": "Zulässiger Einsatz der Nachbildung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Zulässiger Einsatz der Nachbildung"
     },
     {
       "kennung": "advanceCare.provisionInstruments/permittedDataTypes",
       "bereich": "advanceCare",
-      "label": "Zulässige Angaben",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Zulässige Angaben"
     },
     {
       "kennung": "advanceCare.provisionInstruments/timeLimit",
       "bereich": "advanceCare",
-      "label": "Befristung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Befristung"
     },
     {
       "kennung": "advanceCare.provisionInstruments/numberOfYears",
       "bereich": "advanceCare",
-      "label": "Anzahl Jahre",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Anzahl Jahre"
     },
     {
       "kennung": "advanceCare.provisionInstruments/date",
       "bereich": "advanceCare",
-      "label": "Zeitpunkt",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Zeitpunkt"
     },
     {
       "kennung": "advanceCare.provisionInstruments/behaviouralLimit",
       "bereich": "advanceCare",
-      "label": "Zulässige Äußerungen der KI-gestützten Nachbildung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Zulässige Äußerungen der KI-gestützten Nachbildung"
     },
     {
       "kennung": "advanceCare.provisionInstruments/digitalEstateAdministration",
       "bereich": "advanceCare",
-      "label": "Verwaltung des digitalen Erbes",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Verwaltung des digitalen Erbes"
     },
     {
       "kennung": "advanceCare.provisionInstruments/digitalEstateAdministration2",
       "bereich": "advanceCare",
-      "label": "Digitale Nachlassverwaltung — Person",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Digitale Nachlassverwaltung — Person"
     },
     {
       "kennung": "advanceCare.provisionInstruments/whoWasAppointedAsCourt",
       "bereich": "advanceCare",
-      "label": "Bestellte Betreuerin oder bestellter Betreuer",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Bestellte Betreuerin oder bestellter Betreuer"
     },
     {
       "kennung": "advanceCare.provisionInstruments/areasOfResponsibility",
       "bereich": "advanceCare",
       "label": "Aufgabenbereiche",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/careCourt",
       "bereich": "advanceCare",
       "label": "Betreuungsgericht",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/fileReferenceNumber",
       "bereich": "advanceCare",
       "label": "Aktenzeichen",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.provisionInstruments/appointedSince",
       "bereich": "advanceCare",
-      "label": "Bestellt seit",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Bestellt seit"
     },
     {
       "kennung": "advanceCare.provisionInstruments/nextCourtReviewDateIfKnown",
       "bereich": "advanceCare",
-      "label": "Nächster gerichtlicher Überprüfungstermin (falls bekannt)",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Nächster gerichtlicher Überprüfungstermin (falls bekannt)"
     },
     {
       "kennung": "advanceCare.spousalRepresentationObjection",
       "bereich": "advanceCare",
-      "label": "Ich lehne eine Notvertretung durch meinen Ehegatten in Gesundheitsfragen ab",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Ich lehne eine Notvertretung durch meinen Ehegatten in Gesundheitsfragen ab"
     },
     {
       "kennung": "advanceCare.spousalRepresentationObjectionSince",
       "bereich": "advanceCare",
-      "label": "Erklärt am",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Erklärt am"
     },
     {
       "kennung": "advanceCare.spousalObjectionRegistered",
       "bereich": "advanceCare",
-      "label": "Im Zentralen Vorsorgeregister eingetragen",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Im Zentralen Vorsorgeregister eingetragen"
     },
     {
       "kennung": "advanceCare.spousalObjectionRegisterNumber",
       "bereich": "advanceCare",
       "label": "Eintragungsnummer der Ablehnung im Zentralen Vorsorgeregister",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.heirsBriefOverview",
       "bereich": "advanceCare",
-      "label": "Erben — Kurzübersicht",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Erben — Kurzübersicht"
     },
     {
       "kennung": "advanceCare.ecpConversationDate",
       "bereich": "advanceCare",
-      "label": "Datum des Gesprächs",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Datum des Gesprächs"
     },
     {
       "kennung": "advanceCare.ecpConversationFacilitator",
       "bereich": "advanceCare",
       "label": "Gesprächsbegleitung",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "advanceCare.ecpInvolvedPersons",
       "bereich": "advanceCare",
-      "label": "Einbezogene Vertretung und Angehörige",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Einbezogene Vertretung und Angehörige"
     },
     {
       "kennung": "advanceCare.ecpTreatmentGoal",
       "bereich": "advanceCare",
       "label": "Therapieziel",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.ecpResuscitation",
       "bereich": "advanceCare",
       "label": "Wiederbelebung",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.ecpHospitalAdmission",
       "bereich": "advanceCare",
       "label": "Krankenhauseinweisung",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.ecpIntensiveCare",
       "bereich": "advanceCare",
       "label": "Intensivbehandlung",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.ecpInvasiveVentilation",
       "bereich": "advanceCare",
       "label": "Invasive Beatmung",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.ecpFurtherOrders",
       "bereich": "advanceCare",
       "label": "Weitere Festlegungen und Einschränkungen",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.ecpPhysician",
       "bereich": "advanceCare",
       "label": "Gegengezeichnet von (Ärztin oder Arzt)",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "advanceCare.ecpPhysicianIdentifier",
       "bereich": "advanceCare",
       "label": "Arztnummer der gegenzeichnenden Ärztin oder des gegenzeichnenden Arztes",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.ecpPhysicianSignedOn",
       "bereich": "advanceCare",
-      "label": "Datum der ärztlichen Gegenzeichnung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Datum der ärztlichen Gegenzeichnung"
     },
     {
       "kennung": "advanceCare.ecpPersonSignedOn",
       "bereich": "advanceCare",
-      "label": "Datum Ihrer Unterschrift",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Datum Ihrer Unterschrift"
     },
     {
       "kennung": "advanceCare.ecpNextReview",
       "bereich": "advanceCare",
-      "label": "Nächste Überprüfung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Nächste Überprüfung"
     },
     {
       "kennung": "advanceCare.ecpStorageLocation",
       "bereich": "advanceCare",
       "label": "Ablageort des Originals",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.personalCareDignity",
       "bereich": "advanceCare",
       "label": "Körperpflege & Würde",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.dietSpecialRequirements",
       "bereich": "advanceCare",
       "label": "Ernährung & Besonderheiten",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.dailyRoutineActivities",
       "bereich": "advanceCare",
       "label": "Alltag & Aktivitäten",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.otherWishesNotes",
       "bereich": "advanceCare",
       "label": "Sonstige Wünsche & Hinweise",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.aidsEGWalkerHearingAid",
       "bereich": "advanceCare",
       "label": "Hilfsmittel (z. B. Rollator, Hörgerät, Rollstuhl)",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "advanceCare.contentOfTheAdvanceDirective",
       "bereich": "advanceCare",
-      "label": "Inhalt der Patientenverfügung mit der bevollmächtigten Person besprochen?",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Inhalt der Patientenverfügung mit der bevollmächtigten Person besprochen?"
     },
     {
       "kennung": "advanceCare.contentOfTheAdvanceDirective2",
       "bereich": "advanceCare",
-      "label": "Inhalt der Patientenverfügung mit der vorgeschlagenen Betreuerin oder dem Betreuer besprochen?",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Inhalt der Patientenverfügung mit der vorgeschlagenen Betreuerin oder dem Betreuer besprochen?"
     },
     {
       "kennung": "advanceCare.provisionDocumentsCheckedIn",
       "bereich": "advanceCare",
-      "label": "Vorsorgedokumente bei Pflegebedarf geprüft?",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Vorsorgedokumente bei Pflegebedarf geprüft?"
     },
     {
       "kennung": "advanceCare.communicationLanguage",
       "bereich": "advanceCare",
-      "label": "Sprache, in der man sich am besten mit Ihnen verständigt",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Sprache, in der man sich am besten mit Ihnen verständigt"
     },
     {
       "kennung": "advanceCare.communicationSupport",
       "bereich": "advanceCare",
-      "label": "Unterstützung bei der Verständigung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Unterstützung bei der Verständigung"
     },
     {
       "kennung": "advanceCare.supportPerson",
       "bereich": "advanceCare",
       "label": "Begleit- oder Vertrauensperson bei Gesprächen",
-      "template": "vivodepot-advanceCare.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "advanceCare.whatHelpsMe",
       "bereich": "advanceCare",
-      "label": "Hilfreiche Unterstützung",
-      "template": "vivodepot-advanceCare.json"
+      "label": "Hilfreiche Unterstützung"
     },
     {
       "kennung": "advanceCare.doNotInform",
       "bereich": "advanceCare",
       "label": "Nicht zu informierende Personen",
-      "template": "vivodepot-advanceCare.json",
       "sensibel": true
     },
     {
       "kennung": "education.schoolLeavingQualification",
       "bereich": "education",
-      "label": "Schulabschluss",
-      "template": "vivodepot-education.json"
+      "label": "Schulabschluss"
     },
     {
       "kennung": "education.schoolLeavingQualificationYear",
       "bereich": "education",
-      "label": "Schulabschluss — Jahr",
-      "template": "vivodepot-education.json"
+      "label": "Schulabschluss — Jahr"
     },
     {
       "kennung": "education.schoolLeavingQualification2",
       "bereich": "education",
-      "label": "Schulabschluss — frühere Angabe",
-      "template": "vivodepot-education.json"
+      "label": "Schulabschluss — frühere Angabe"
     },
     {
       "kennung": "education.school",
       "bereich": "education",
-      "label": "Schule",
-      "template": "vivodepot-education.json"
+      "label": "Schule"
     },
     {
       "kennung": "education.vocationalTraining",
       "bereich": "education",
-      "label": "Berufsausbildung — Abschlussart",
-      "template": "vivodepot-education.json"
+      "label": "Berufsausbildung — Abschlussart"
     },
     {
       "kennung": "education.vocationalTrainingTrained",
       "bereich": "education",
-      "label": "Berufsausbildung — Ausbildungsberuf",
-      "template": "vivodepot-education.json"
+      "label": "Berufsausbildung — Ausbildungsberuf"
     },
     {
       "kennung": "education.vocationalTrainingCompany",
       "bereich": "education",
-      "label": "Berufsausbildung — Betrieb / Kammer",
-      "template": "vivodepot-education.json"
+      "label": "Berufsausbildung — Betrieb / Kammer"
     },
     {
       "kennung": "education.vocationalTrainingYear",
       "bereich": "education",
-      "label": "Berufsausbildung — Jahr",
-      "template": "vivodepot-education.json"
+      "label": "Berufsausbildung — Jahr"
     },
     {
       "kennung": "education.vocationalTrainingEarlierEntry",
       "bereich": "education",
-      "label": "Berufsausbildung — frühere Angabe",
-      "template": "vivodepot-education.json"
+      "label": "Berufsausbildung — frühere Angabe"
     },
     {
       "kennung": "education.universityDegreeType",
       "bereich": "education",
-      "label": "Studium — Abschlussart",
-      "template": "vivodepot-education.json"
+      "label": "Studium — Abschlussart"
     },
     {
       "kennung": "education.universitySubject",
       "bereich": "education",
-      "label": "Studium — Fach",
-      "template": "vivodepot-education.json"
+      "label": "Studium — Fach"
     },
     {
       "kennung": "education.universityInstitution",
       "bereich": "education",
-      "label": "Studium — Hochschule",
-      "template": "vivodepot-education.json"
+      "label": "Studium — Hochschule"
     },
     {
       "kennung": "education.universityYear",
       "bereich": "education",
-      "label": "Studium — Jahr",
-      "template": "vivodepot-education.json"
+      "label": "Studium — Jahr"
     },
     {
       "kennung": "education.universityEarlierEntry",
       "bereich": "education",
-      "label": "Studium — frühere Angabe",
-      "template": "vivodepot-education.json"
+      "label": "Studium — frühere Angabe"
     },
     {
       "kennung": "education.certificatesQualifications",
       "bereich": "education",
       "label": "Zeugnisse / Abschlüsse — Ablageort",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "education.occupationRole",
       "bereich": "education",
-      "label": "Beruf / Tätigkeit",
-      "template": "vivodepot-education.json"
+      "label": "Beruf / Tätigkeit"
     },
     {
       "kennung": "education.employer",
       "bereich": "education",
-      "label": "Arbeitgeber",
-      "template": "vivodepot-education.json"
+      "label": "Arbeitgeber"
     },
     {
       "kennung": "education.employmentContractFixedTerm",
       "bereich": "education",
-      "label": "Arbeitsvertrag — befristet bis (falls befristet)",
-      "template": "vivodepot-education.json"
+      "label": "Arbeitsvertrag — befristet bis (falls befristet)"
     },
     {
       "kennung": "education.employerAddress",
       "bereich": "education",
-      "label": "Arbeitgeber-Adresse",
-      "template": "vivodepot-education.json"
+      "label": "Arbeitgeber-Adresse"
     },
     {
       "kennung": "education.lastEmployer",
       "bereich": "education",
-      "label": "Letzter Arbeitgeber",
-      "template": "vivodepot-education.json"
+      "label": "Letzter Arbeitgeber"
     },
     {
       "kennung": "education.typeOfIncome",
       "bereich": "education",
       "label": "Einkommensart",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "education.typeOfIncomeEarlierEntry",
       "bereich": "education",
       "label": "Einkommensart — frühere Angabe",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "education.grossMonthlyIncome",
       "bereich": "education",
       "label": "Brutto-Monatseinkommen",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "education.netMonthlyIncome",
       "bereich": "education",
       "label": "Netto-Monatseinkommen",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "education.payslipStorageLocation",
       "bereich": "education",
       "label": "Gehaltsnachweis (Ablageort)",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "education.qualifications",
       "bereich": "education",
-      "label": "Qualifikationen",
-      "template": "vivodepot-education.json"
+      "label": "Qualifikationen"
     },
     {
       "kennung": "education.volunteerWork",
       "bereich": "education",
       "label": "Ehrenamt",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "education.schoolCertificatesStorage",
       "bereich": "education",
       "label": "Schulzeugnisse (Ablageort)",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "education.trainingCertificateStorage",
       "bereich": "education",
       "label": "Ausbildungszeugnis (Ablageort)",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "education.universityDegreeCertificate",
       "bereich": "education",
       "label": "Hochschulzeugnis (Ablageort)",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "education.employmentReferenceStorage",
       "bereich": "education",
       "label": "Arbeitszeugnis (Ablageort)",
-      "template": "vivodepot-education.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.numberOfPeopleForTheSupply",
       "bereich": "emergencyPreparedness",
-      "label": "Personenzahl für die Vorratsrechnung",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Personenzahl für die Vorratsrechnung"
     },
     {
       "kennung": "emergencyPreparedness.drinkingWaterSupplyAmount",
       "bereich": "emergencyPreparedness",
-      "label": "Trinkwasser-Vorrat — Menge",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Trinkwasser-Vorrat — Menge"
     },
     {
       "kennung": "emergencyPreparedness.drinkingWaterSupplyStorage",
       "bereich": "emergencyPreparedness",
       "label": "Trinkwasser-Vorrat — Ablageort",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.drinkingWaterSupplyCheckShelf",
       "bereich": "emergencyPreparedness",
-      "label": "Trinkwasser-Vorrat — Haltbarkeit prüfen bis",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Trinkwasser-Vorrat — Haltbarkeit prüfen bis"
     },
     {
       "kennung": "emergencyPreparedness.drinkingWaterSupplyEarlierNote",
       "bereich": "emergencyPreparedness",
-      "label": "Trinkwasser-Vorrat — frühere Angabe zur Haltbarkeit",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Trinkwasser-Vorrat — frühere Angabe zur Haltbarkeit"
     },
     {
       "kennung": "emergencyPreparedness.foodSuppliesWhatIsStored",
       "bereich": "emergencyPreparedness",
-      "label": "Vorräte — was ist eingelagert",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Vorräte — was ist eingelagert"
     },
     {
       "kennung": "emergencyPreparedness.foodSuppliesStorageLocation",
       "bereich": "emergencyPreparedness",
       "label": "Vorräte — Ablageort",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.foodSuppliesCheckShelfLifeBy",
       "bereich": "emergencyPreparedness",
-      "label": "Vorräte — Haltbarkeit prüfen bis",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Vorräte — Haltbarkeit prüfen bis"
     },
     {
       "kennung": "emergencyPreparedness.foodSuppliesEarlierNoteOnShelf",
       "bereich": "emergencyPreparedness",
-      "label": "Vorräte — frühere Angabe zur Haltbarkeit",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Vorräte — frühere Angabe zur Haltbarkeit"
     },
     {
       "kennung": "emergencyPreparedness.torch",
       "bereich": "emergencyPreparedness",
-      "label": "Taschenlampe",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Taschenlampe"
     },
     {
       "kennung": "emergencyPreparedness.candles",
       "bereich": "emergencyPreparedness",
-      "label": "Kerzen",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Kerzen"
     },
     {
       "kennung": "emergencyPreparedness.batteriesSupply",
       "bereich": "emergencyPreparedness",
-      "label": "Batterien (Vorrat)",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Batterien (Vorrat)"
     },
     {
       "kennung": "emergencyPreparedness.crankBatteryRadio",
       "bereich": "emergencyPreparedness",
-      "label": "Kurbelradio / Batterieradio",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Kurbelradio / Batterieradio"
     },
     {
       "kennung": "emergencyPreparedness.powerBank",
       "bereich": "emergencyPreparedness",
-      "label": "Powerbank",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Powerbank"
     },
     {
       "kennung": "emergencyPreparedness.emergencyHeatingOption",
       "bereich": "emergencyPreparedness",
-      "label": "Heizmöglichkeit im Notfall",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Heizmöglichkeit im Notfall"
     },
     {
       "kennung": "emergencyPreparedness.firstAidKitStorageLocation",
       "bereich": "emergencyPreparedness",
       "label": "Erste-Hilfe-Set — Ablageort",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.firstAidKitLastChecked",
       "bereich": "emergencyPreparedness",
-      "label": "Erste-Hilfe-Set — zuletzt geprüft",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Erste-Hilfe-Set — zuletzt geprüft"
     },
     {
       "kennung": "emergencyPreparedness.medicationSupply",
       "bereich": "emergencyPreparedness",
       "label": "Medikamenten-Vorrat",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.emergencyBackpackInPlace",
       "bereich": "emergencyPreparedness",
-      "label": "Notfallrucksack vorhanden",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Notfallrucksack vorhanden"
     },
     {
       "kennung": "emergencyPreparedness.emergencyBackpackStorage",
       "bereich": "emergencyPreparedness",
       "label": "Notfallrucksack — Ablageort",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.emergencyBackpackContents",
       "bereich": "emergencyPreparedness",
-      "label": "Notfallrucksack — Inhalt",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Notfallrucksack — Inhalt"
     },
     {
       "kennung": "emergencyPreparedness.folderWithImportantDocumentsIn",
       "bereich": "emergencyPreparedness",
-      "label": "Mappe mit wichtigen Dokumenten vorhanden",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Mappe mit wichtigen Dokumenten vorhanden"
     },
     {
       "kennung": "emergencyPreparedness.documentFolderStorageLocation",
       "bereich": "emergencyPreparedness",
       "label": "Dokumenten-Mappe — Ablageort",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.cashReserveInPlace",
       "bereich": "emergencyPreparedness",
-      "label": "Bargeld-Reserve vorhanden",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Bargeld-Reserve vorhanden"
     },
     {
       "kennung": "emergencyPreparedness.cashReserveStorageLocation",
       "bereich": "emergencyPreparedness",
       "label": "Bargeld-Reserve — Ablageort",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.hygieneSuppliesWhatIsStored",
       "bereich": "emergencyPreparedness",
-      "label": "Hygiene-Vorrat — was ist eingelagert",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Hygiene-Vorrat — was ist eingelagert"
     },
     {
       "kennung": "emergencyPreparedness.hygieneSuppliesStorageLocation",
       "bereich": "emergencyPreparedness",
       "label": "Hygiene-Vorrat — Ablageort",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.meetingPointFamily",
       "bereich": "emergencyPreparedness",
       "label": "Sammelplatz (Familie/Nachbarschaft)",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.escapeRouteFromTheHome",
       "bereich": "emergencyPreparedness",
       "label": "Fluchtweg aus der Wohnung",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.fallbackLocation2ndStage",
       "bereich": "emergencyPreparedness",
-      "label": "Ausweichort",
-      "template": "vivodepot-emergencyPreparedness.json"
+      "label": "Ausweichort"
     },
     {
       "kennung": "emergencyPreparedness.neighbourForEmergencies",
       "bereich": "emergencyPreparedness",
       "label": "Nachbar für den Notfall",
-      "template": "vivodepot-emergencyPreparedness.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "emergencyPreparedness.specialSituation",
       "bereich": "emergencyPreparedness",
       "label": "Besondere Situation",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "emergencyPreparedness.noteForEmergencyResponders",
       "bereich": "emergencyPreparedness",
       "label": "Hinweis für Rettungskräfte",
-      "template": "vivodepot-emergencyPreparedness.json",
       "sensibel": true
     },
     {
       "kennung": "finance.taxIdsTaxNumbers",
       "bereich": "finance",
-      "label": "Steuer-IDs / Steuernummern",
-      "template": "vivodepot-finance.json"
+      "label": "Steuer-IDs / Steuernummern"
     },
     {
       "kennung": "finance.taxIdsTaxNumbers/system",
       "bereich": "finance",
-      "label": "Land / System",
-      "template": "vivodepot-finance.json"
+      "label": "Land / System"
     },
     {
       "kennung": "finance.taxIdsTaxNumbers/taxNumber",
       "bereich": "finance",
       "label": "Steuer-ID / Steuernummer",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.companyPensionSchemeBav",
       "bereich": "finance",
-      "label": "Betriebliche Altersvorsorge (bAV) — Anbieter",
-      "template": "vivodepot-finance.json"
+      "label": "Betriebliche Altersvorsorge (bAV) — Anbieter"
     },
     {
       "kennung": "finance.companyPensionScheme",
       "bereich": "finance",
-      "label": "Betriebliche Altersvorsorge — Durchführungsweg",
-      "template": "vivodepot-finance.json"
+      "label": "Betriebliche Altersvorsorge — Durchführungsweg"
     },
     {
       "kennung": "finance.companyPensionPolicyNumber",
       "bereich": "finance",
       "label": "Versichertennummer bAV",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.companyPensionAgreedStartDate",
       "bereich": "finance",
-      "label": "bAV — vereinbarter Rentenbeginn",
-      "template": "vivodepot-finance.json"
+      "label": "bAV — vereinbarter Rentenbeginn"
     },
     {
       "kennung": "finance.privatePensionProvision",
       "bereich": "finance",
-      "label": "Private Altersvorsorge — Institut",
-      "template": "vivodepot-finance.json"
+      "label": "Private Altersvorsorge — Institut"
     },
     {
       "kennung": "finance.policyContractNumber",
       "bereich": "finance",
       "label": "Policen- / Vertragsnummer",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.privatePensionProvisionAgreed",
       "bereich": "finance",
-      "label": "Private Altersvorsorge — vereinbarter Ablauf/Rentenbeginn",
-      "template": "vivodepot-finance.json"
+      "label": "Private Altersvorsorge — vereinbarter Ablauf/Rentenbeginn"
     },
     {
       "kennung": "finance.privateInsurancePolicies",
       "bereich": "finance",
-      "label": "Private Sachversicherungen",
-      "template": "vivodepot-finance.json"
+      "label": "Private Sachversicherungen"
     },
     {
       "kennung": "finance.privateInsurancePolicies/insuranceType",
       "bereich": "finance",
-      "label": "Art der Versicherung",
-      "template": "vivodepot-finance.json"
+      "label": "Art der Versicherung"
     },
     {
       "kennung": "finance.privateInsurancePolicies/insurer",
       "bereich": "finance",
-      "label": "Versicherer",
-      "template": "vivodepot-finance.json"
+      "label": "Versicherer"
     },
     {
       "kennung": "finance.privateInsurancePolicies/insurancePolicyNumber",
       "bereich": "finance",
       "label": "Versicherungsschein-Nummer",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.privateInsurancePolicies/insuranceContactPerson",
       "bereich": "finance",
-      "label": "Ansprechpartner",
-      "template": "vivodepot-finance.json"
+      "label": "Ansprechpartner"
     },
     {
       "kennung": "finance.privateInsurancePolicies/insuranceTerminationMethod",
       "bereich": "finance",
-      "label": "Kündigungsweg",
-      "template": "vivodepot-finance.json"
+      "label": "Kündigungsweg"
     },
     {
       "kennung": "finance.privateInsurancePolicies/note",
       "bereich": "finance",
-      "label": "Notiz",
-      "template": "vivodepot-finance.json"
+      "label": "Notiz"
     },
     {
       "kennung": "finance.accounts",
       "bereich": "finance",
-      "label": "Konten",
-      "template": "vivodepot-finance.json"
+      "label": "Konten"
     },
     {
       "kennung": "finance.accounts/institution",
       "bereich": "finance",
-      "label": "Bank / Institut",
-      "template": "vivodepot-finance.json"
+      "label": "Bank / Institut"
     },
     {
       "kennung": "finance.accounts/accountType",
       "bereich": "finance",
-      "label": "Art des Kontos",
-      "template": "vivodepot-finance.json"
+      "label": "Art des Kontos"
     },
     {
       "kennung": "finance.accounts/iban",
       "bereich": "finance",
       "label": "IBAN",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.accounts/bankingPowersOfAttorneyFrom",
       "bereich": "finance",
-      "label": "Bankvollmachten aus dem Bereich Vorsorge",
-      "template": "vivodepot-finance.json"
+      "label": "Bankvollmachten aus dem Bereich Vorsorge"
     },
     {
       "kennung": "finance.accounts/note",
       "bereich": "finance",
-      "label": "Notiz",
-      "template": "vivodepot-finance.json"
+      "label": "Notiz"
     },
     {
       "kennung": "finance.accounts/garnishmentProtection",
       "bereich": "finance",
-      "label": "Pfändungsschutzkonto (P-Konto)",
-      "template": "vivodepot-finance.json"
+      "label": "Pfändungsschutzkonto (P-Konto)"
     },
     {
       "kennung": "finance.taxAdvisor",
       "bereich": "finance",
       "label": "Steuerberater",
-      "template": "vivodepot-finance.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "finance.taxAdvisorContact",
       "bereich": "finance",
-      "label": "Kontakt Steuerberater",
-      "template": "vivodepot-finance.json"
+      "label": "Kontakt Steuerberater"
     },
     {
       "kennung": "finance.latestTaxReturnStorageLocation",
       "bereich": "finance",
       "label": "Letzte Steuererklärung — Ablageort",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.taxSoftware",
       "bereich": "finance",
-      "label": "Steuer-Software",
-      "template": "vivodepot-finance.json"
+      "label": "Steuer-Software"
     },
     {
       "kennung": "finance.taxParticulars",
       "bereich": "finance",
       "label": "Steuerliche Besonderheiten",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.financialAdvisorNameContact",
       "bereich": "finance",
       "label": "Finanzberatung — Name & Kontakt",
-      "template": "vivodepot-finance.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "finance.ongoingLoansDebts",
       "bereich": "finance",
       "label": "Laufende Kredite & Schulden",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.valuablesStorageLocations",
       "bereich": "finance",
       "label": "Wertgegenstände & Ablageorte",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.digitalBalances",
       "bereich": "finance",
       "label": "Digitale Guthaben",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.cryptoWalletsOverview",
       "bereich": "finance",
       "label": "Krypto-Wallets — Übersicht",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.creditCards",
       "bereich": "finance",
-      "label": "Kreditkarten",
-      "template": "vivodepot-finance.json"
+      "label": "Kreditkarten"
     },
     {
       "kennung": "finance.creditCards/providerLast4Digits",
       "bereich": "finance",
       "label": "Anbieter · letzte 4 Ziffern",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.creditCards/validUntil",
       "bereich": "finance",
-      "label": "Gültig bis",
-      "template": "vivodepot-finance.json"
+      "label": "Gültig bis"
     },
     {
       "kennung": "finance.outstandingClaimsGuarantees",
       "bereich": "finance",
       "label": "Offene Forderungen & Bürgschaften",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.assetsForTheEstate",
       "bereich": "finance",
-      "label": "Vermögenswerte für den Nachlass",
-      "template": "vivodepot-finance.json"
+      "label": "Vermögenswerte für den Nachlass"
     },
     {
       "kennung": "finance.assetsForTheEstate/asset",
       "bereich": "finance",
       "label": "Vermögenswert",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.assetsForTheEstate/withWhom",
       "bereich": "finance",
       "label": "Ort / Stelle",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.additionalTypesOfIncome",
       "bereich": "finance",
       "label": "Weitere Einkommensarten",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.incomeOfOtherPeopleInThe",
       "bereich": "finance",
       "label": "Einkommen weiterer Personen im Haushalt",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.monthlyCommitments",
       "bereich": "finance",
       "label": "Monatliche Belastungen",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.maintenanceObligations",
       "bereich": "finance",
       "label": "Unterhaltsverpflichtungen",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "finance.formerNetMonthlyIncome",
       "bereich": "finance",
       "label": "Netto-Einkommen (aus früherer Angabe)",
-      "template": "vivodepot-finance.json",
       "sensibel": true
     },
     {
       "kennung": "health.generalPractitioner",
       "bereich": "health",
       "label": "Hausärztin / Hausarzt",
-      "template": "vivodepot-health.json",
       "verweistAuf": "people.person",
       "sensibel": true
     },
@@ -2138,14 +1813,12 @@
       "kennung": "health.specialistDoctors",
       "bereich": "health",
       "label": "Fachärztinnen und Fachärzte",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.specialistDoctors/specialistDoctor",
       "bereich": "health",
       "label": "Fachärztin / Facharzt",
-      "template": "vivodepot-health.json",
       "verweistAuf": "people.person",
       "sensibel": true
     },
@@ -2153,256 +1826,219 @@
       "kennung": "health.specialistDoctors/specialty",
       "bereich": "health",
       "label": "Fachgebiet",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.ongoingTreatmentNext",
       "bereich": "health",
       "label": "Laufende Behandlung / nächste Termine",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.bloodType",
       "bereich": "health",
       "label": "Blutgruppe",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.allergiesMedicationFoodOther",
       "bereich": "health",
       "label": "Allergien (Medikamente, Nahrung, Sonstiges)",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.chronicConditionsDiagnoses",
       "bereich": "health",
       "label": "Chronische Erkrankungen / Diagnosen",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.healthInsurance",
       "bereich": "health",
       "label": "Krankenversicherung",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.medicationOngoing",
       "bereich": "health",
       "label": "Medikamente (laufend)",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.insuranceNumber",
       "bereich": "health",
       "label": "Versichertennummer",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.implantsProsthesesPacemakers",
       "bereich": "health",
       "label": "Implantate / Prothesen / Schrittmacher",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.pregnancy",
       "bereich": "health",
       "label": "Schwangerschaft",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.pregnancyEstimatedDueDate",
       "bereich": "health",
       "label": "Errechneter Entbindungstermin",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.wanderingRisk",
       "bereich": "health",
       "label": "Weglaufgefährdung",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.wanderingRiskDetails",
       "bereich": "health",
       "label": "Weglaufgefährdung — Umstände",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.heightCm",
       "bereich": "health",
       "label": "Körpergröße (cm)",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.bodyWeightKg",
       "bereich": "health",
       "label": "Körpergewicht (kg)",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.vaccinationRecordStorage",
       "bereich": "health",
       "label": "Impfbuch — Ablageort",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.emergencyContacts",
       "bereich": "health",
-      "label": "Notfallkontakte",
-      "template": "vivodepot-health.json"
+      "label": "Notfallkontakte"
     },
     {
       "kennung": "health.insuredThrough",
       "bereich": "health",
       "label": "Versichert über",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.supplementaryInsurance",
       "bereich": "health",
       "label": "Zusatzversicherungen",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.healthInsuranceCards",
       "bereich": "health",
-      "label": "Krankenkassenkarten",
-      "template": "vivodepot-health.json"
+      "label": "Krankenkassenkarten"
     },
     {
       "kennung": "health.healthInsuranceCards/system",
       "bereich": "health",
-      "label": "Land / System",
-      "template": "vivodepot-health.json"
+      "label": "Land / System"
     },
     {
       "kennung": "health.healthInsuranceCards/storageLocation",
       "bereich": "health",
       "label": "Ablageort",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.healthInsuranceCards/validUntilInclEhic",
       "bereich": "health",
       "label": "Gültig bis",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.emergencyCardPatientId",
       "bereich": "health",
       "label": "Notfallkarte / Patientenausweis",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.smoking",
       "bereich": "health",
       "label": "Rauchen",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.alcohol",
       "bereich": "health",
       "label": "Alkohol",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.vaccinations",
       "bereich": "health",
       "label": "Impfungen",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.vaccinations/vaccine",
       "bereich": "health",
       "label": "Impfstoff",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.vaccinations/date",
       "bereich": "health",
       "label": "Datum",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.vaccinations/doseNumber",
       "bereich": "health",
       "label": "Dosis",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.vaccinations/targetDisease",
       "bereich": "health",
       "label": "Erkrankung, gegen die geimpft wird",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.vaccinations/lotNumber",
       "bereich": "health",
       "label": "Chargenbezeichnung",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.vaccinations/manufacturer",
       "bereich": "health",
       "label": "Hersteller",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.vaccinations/performer",
       "bereich": "health",
       "label": "Geimpft durch",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.findingsOnAUsbStick",
       "bereich": "health",
       "label": "Befunde auf USB-Stick",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.preventiveCheckUpsLatestDates",
       "bereich": "health",
       "label": "Vorsorgeuntersuchungen — letzte Termine",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.dentistNameContact",
       "bereich": "health",
       "label": "Zahnärztin / Zahnarzt — Name & Kontakt",
-      "template": "vivodepot-health.json",
       "verweistAuf": "people.person",
       "sensibel": true
     },
@@ -2410,1223 +2046,1036 @@
       "kennung": "health.dentalBonusBookletStorage",
       "bereich": "health",
       "label": "Bonusheft — Ablageort",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.ehicCardEuropeanHealth",
       "bereich": "health",
       "label": "Europäische Krankenversicherungskarte",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.operationsProcedures",
       "bereich": "health",
       "label": "Operationen / Eingriffe",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.operationsProcedures/procedure",
       "bereich": "health",
       "label": "Eingriff",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.operationsProcedures/year",
       "bereich": "health",
       "label": "Jahr",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.familyMedicalHistory",
       "bereich": "health",
       "label": "Familienanamnese",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.familyMedicalHistory/familyMember",
       "bereich": "health",
       "label": "Angehörige / Angehöriger",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.familyMedicalHistory/condition",
       "bereich": "health",
       "label": "Erkrankung",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.familyMedicalHistory/ageAtDiagnosis",
       "bereich": "health",
       "label": "Alter bei Erkrankung",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.researchDecisions",
       "bereich": "health",
       "label": "Forschungsentscheidungen",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.researchDecisions/kind",
       "bereich": "health",
       "label": "Art der Entscheidung",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.researchDecisions/institution",
       "bereich": "health",
       "label": "Stelle",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.researchDecisions/declaredOn",
       "bereich": "health",
       "label": "Datum der Erklärung",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.researchDecisions/scope",
       "bereich": "health",
       "label": "Umfang",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.researchDecisions/validUntil",
       "bereich": "health",
       "label": "Gilt bis",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.researchDecisions/storedUntil",
       "bereich": "health",
       "label": "Gespeichert bis",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.researchDecisions/withdrawalRoute",
       "bereich": "health",
       "label": "Widerrufsweg",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "health.researchDecisions/status",
       "bereich": "health",
       "label": "Stand",
-      "template": "vivodepot-health.json",
       "sensibel": true
     },
     {
       "kennung": "housing.moveInDate",
       "bereich": "housing",
-      "label": "Eingezogen am",
-      "template": "vivodepot-housing.json"
+      "label": "Eingezogen am"
     },
     {
       "kennung": "housing.registrationCertificate",
       "bereich": "housing",
       "label": "Meldebescheinigung",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.ownedOrRented",
       "bereich": "housing",
-      "label": "Eigentum oder Miete",
-      "template": "vivodepot-housing.json"
+      "label": "Eigentum oder Miete"
     },
     {
       "kennung": "housing.landlordPropertyManagement",
       "bereich": "housing",
       "label": "Vermieter / Hausverwaltung",
-      "template": "vivodepot-housing.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "housing.landlordPhone",
       "bereich": "housing",
-      "label": "Vermieter — Telefon",
-      "template": "vivodepot-housing.json"
+      "label": "Vermieter — Telefon"
     },
     {
       "kennung": "housing.landlordEmail",
       "bereich": "housing",
-      "label": "Vermieter — E-Mail",
-      "template": "vivodepot-housing.json"
+      "label": "Vermieter — E-Mail"
     },
     {
       "kennung": "housing.landlordIsOwner",
       "bereich": "housing",
-      "label": "Wohnungsgeber ist auch Eigentümer der Wohnung",
-      "template": "vivodepot-housing.json"
+      "label": "Wohnungsgeber ist auch Eigentümer der Wohnung"
     },
     {
       "kennung": "housing.ownerName",
       "bereich": "housing",
-      "label": "Name des Eigentümers",
-      "template": "vivodepot-housing.json"
+      "label": "Name des Eigentümers"
     },
     {
       "kennung": "housing.landlordConfirmationCode",
       "bereich": "housing",
       "label": "Zuordnungsmerkmal der Wohnungsgeberbestätigung",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.monthlyRentServiceCharges",
       "bereich": "housing",
       "label": "Monatliche Miete / HV-Kosten",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.currency",
       "bereich": "housing",
       "label": "Währung",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.rentalDepositBankAmount",
       "bereich": "housing",
       "label": "Mietkaution — Bank & Betrag",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.tenancyAgreementStorage",
       "bereich": "housing",
       "label": "Mietvertrag — Ablageort",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.tenancyAgreementFixedTermUntil",
       "bereich": "housing",
-      "label": "Mietvertrag — befristet bis (falls Zeitmietvertrag)",
-      "template": "vivodepot-housing.json"
+      "label": "Mietvertrag — befristet bis (falls Zeitmietvertrag)"
     },
     {
       "kennung": "housing.heatingCostsInRent",
       "bereich": "housing",
       "label": "Heizung, in der Miete enthalten (Betrag im Monat)",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.hotWaterCostsInRent",
       "bereich": "housing",
       "label": "Warmwasser, in der Miete enthalten (Betrag im Monat)",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.garageCostsInRent",
       "bereich": "housing",
       "label": "Garage, in der Miete enthalten (Betrag im Monat)",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.parkingSpaceCostsInRent",
       "bereich": "housing",
       "label": "Stellplatz, in der Miete enthalten (Betrag im Monat)",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.serviceChargeFlatRate",
       "bereich": "housing",
       "label": "Servicepauschale, z. B. beim betreuten Wohnen (Betrag im Monat)",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.householdEnergyCosts",
       "bereich": "housing",
       "label": "Haushaltsstrom oder Kochenergie, in der Miete enthalten (Betrag im Monat)",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.costsPaidToThirdParties",
       "bereich": "housing",
       "label": "Nebenkosten, die Sie direkt an Dritte zahlen (Betrag im Monat)",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.rentSubsidyProvider",
       "bereich": "housing",
-      "label": "Mietzuschuss: Zahlstelle",
-      "template": "vivodepot-housing.json"
+      "label": "Mietzuschuss: Zahlstelle"
     },
     {
       "kennung": "housing.rentSubsidyAmount",
       "bereich": "housing",
       "label": "Mietzuschuss: Betrag im Monat",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.rentSubsidyFrom",
       "bereich": "housing",
-      "label": "Mietzuschuss: seit",
-      "template": "vivodepot-housing.json"
+      "label": "Mietzuschuss: seit"
     },
     {
       "kennung": "housing.rentSubsidyUntil",
       "bereich": "housing",
-      "label": "Mietzuschuss: bis (falls befristet)",
-      "template": "vivodepot-housing.json"
+      "label": "Mietzuschuss: bis (falls befristet)"
     },
     {
       "kennung": "housing.commercialUseArea",
       "bereich": "housing",
-      "label": "Für Gewerbe oder Beruf genutzte Fläche (m²)",
-      "template": "vivodepot-housing.json"
+      "label": "Für Gewerbe oder Beruf genutzte Fläche (m²)"
     },
     {
       "kennung": "housing.subtenants",
       "bereich": "housing",
       "label": "Mitbewohnerinnen, Mitbewohner, Untermieterinnen und Untermieter",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.subtenants/subtenantRelationship",
       "bereich": "housing",
       "label": "Wohnt hier als",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.subtenants/subtenantRoomSize",
       "bereich": "housing",
       "label": "Größe des Zimmers (m²)",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.subtenants/mainResidence",
       "bereich": "housing",
       "label": "Lebensmittelpunkt in dieser Wohnung",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.subtenants/mainResidenceSince",
       "bereich": "housing",
       "label": "Lebensmittelpunkt hier seit",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.subtenants/subtenantServiceCharges",
       "bereich": "housing",
       "label": "Anteil an den Nebenkosten (Betrag im Monat)",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.specialLivingSituation",
       "bereich": "housing",
       "label": "Besondere Wohnsituation",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.tenancyTerminationHandover",
       "bereich": "housing",
-      "label": "Mietverhältnis — Kündigung & Übergabe",
-      "template": "vivodepot-housing.json"
+      "label": "Mietverhältnis — Kündigung & Übergabe"
     },
     {
       "kennung": "housing.noticeDate",
       "bereich": "housing",
-      "label": "Kündigungstermin",
-      "template": "vivodepot-housing.json"
+      "label": "Kündigungstermin"
     },
     {
       "kennung": "housing.moveOutDate",
       "bereich": "housing",
-      "label": "Auszugstermin",
-      "template": "vivodepot-housing.json"
+      "label": "Auszugstermin"
     },
     {
       "kennung": "housing.handoverDateNewHome",
       "bereich": "housing",
-      "label": "Übergabetermin (neue Wohnung)",
-      "template": "vivodepot-housing.json"
+      "label": "Übergabetermin (neue Wohnung)"
     },
     {
       "kennung": "housing.furtherHomes",
       "bereich": "housing",
-      "label": "Weitere Wohnungen",
-      "template": "vivodepot-housing.json"
+      "label": "Weitere Wohnungen"
     },
     {
       "kennung": "housing.furtherHomes/streetHouseNumber",
       "bereich": "housing",
-      "label": "Straße & Hausnummer",
-      "template": "vivodepot-housing.json"
+      "label": "Straße & Hausnummer"
     },
     {
       "kennung": "housing.furtherHomes/postcodeCity",
       "bereich": "housing",
-      "label": "PLZ & Ort",
-      "template": "vivodepot-housing.json"
+      "label": "PLZ & Ort"
     },
     {
       "kennung": "housing.furtherHomes/ownedOrRented",
       "bereich": "housing",
-      "label": "Eigentum oder Miete",
-      "template": "vivodepot-housing.json"
+      "label": "Eigentum oder Miete"
     },
     {
       "kennung": "housing.furtherHomes/propertyManagement",
       "bereich": "housing",
       "label": "Vermieter / Hausverwaltung",
-      "template": "vivodepot-housing.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "housing.furtherHomes/landlordPhone",
       "bereich": "housing",
-      "label": "Vermieter — Telefon",
-      "template": "vivodepot-housing.json"
+      "label": "Vermieter — Telefon"
     },
     {
       "kennung": "housing.furtherHomes/landlordEmail",
       "bereich": "housing",
-      "label": "Vermieter — E-Mail",
-      "template": "vivodepot-housing.json"
+      "label": "Vermieter — E-Mail"
     },
     {
       "kennung": "housing.furtherHomes/serviceCharges",
       "bereich": "housing",
       "label": "Monatliche Miete / HV-Kosten",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.furtherHomes/rentalDepositBankAmount",
       "bereich": "housing",
       "label": "Mietkaution — Bank & Betrag",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.furtherHomes/tenancyAgreementStorage",
       "bereich": "housing",
       "label": "Mietvertrag — Ablageort",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.furtherHomes/tenancyAgreementFixedTermUntil",
       "bereich": "housing",
-      "label": "Mietvertrag — befristet bis (falls Zeitmietvertrag)",
-      "template": "vivodepot-housing.json"
+      "label": "Mietvertrag — befristet bis (falls Zeitmietvertrag)"
     },
     {
       "kennung": "housing.furtherHomes/specialLivingSituation",
       "bereich": "housing",
-      "label": "Besondere Wohnsituation",
-      "template": "vivodepot-housing.json"
+      "label": "Besondere Wohnsituation"
     },
     {
       "kennung": "housing.livingSituation",
       "bereich": "housing",
-      "label": "Wohnsituation",
-      "template": "vivodepot-housing.json"
+      "label": "Wohnsituation"
     },
     {
       "kennung": "housing.homeSize",
       "bereich": "housing",
-      "label": "Wohnungsgröße",
-      "template": "vivodepot-housing.json"
+      "label": "Wohnungsgröße"
     },
     {
       "kennung": "housing.numberOfPeopleInTheHome",
       "bereich": "housing",
-      "label": "Personenzahl in der Wohnung",
-      "template": "vivodepot-housing.json"
+      "label": "Personenzahl in der Wohnung"
     },
     {
       "kennung": "housing.housingCostsTotal",
       "bereich": "housing",
       "label": "Wohnkosten — gesamt",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.housingCostsOwnShare",
       "bereich": "housing",
       "label": "Wohnkosten — eigener Anteil",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "housing.housingCostsBorneAlone",
       "bereich": "housing",
       "label": "Wohnkosten — allein getragen",
-      "template": "vivodepot-housing.json",
       "sensibel": true
     },
     {
       "kennung": "identity.givenName",
       "bereich": "identity",
-      "label": "Vorname",
-      "template": "vivodepot-identity.json"
+      "label": "Vorname"
     },
     {
       "kennung": "identity.familyName",
       "bereich": "identity",
-      "label": "Nachname",
-      "template": "vivodepot-identity.json"
+      "label": "Nachname"
     },
     {
       "kennung": "identity.secondLastName",
       "bereich": "identity",
-      "label": "Zweiter Nachname",
-      "template": "vivodepot-identity.json"
+      "label": "Zweiter Nachname"
     },
     {
       "kennung": "identity.academicDegree",
       "bereich": "identity",
-      "label": "Doktorgrad",
-      "template": "vivodepot-identity.json"
+      "label": "Doktorgrad"
     },
     {
       "kennung": "identity.displayFamilyNameFirst",
       "bereich": "identity",
-      "label": "Familienname zuerst anzeigen",
-      "template": "vivodepot-identity.json"
+      "label": "Familienname zuerst anzeigen"
     },
     {
       "kennung": "identity.birthDate",
       "bereich": "identity",
-      "label": "Geburtsdatum",
-      "template": "vivodepot-identity.json"
+      "label": "Geburtsdatum"
     },
     {
       "kennung": "identity.yearOfBirthIfTheExactDayIs",
       "bereich": "identity",
-      "label": "Geburtsjahr (falls der Tag unbekannt ist)",
-      "template": "vivodepot-identity.json"
+      "label": "Geburtsjahr (falls der Tag unbekannt ist)"
     },
     {
       "kennung": "identity.telephone",
       "bereich": "identity",
-      "label": "Telefon",
-      "template": "vivodepot-identity.json"
+      "label": "Telefon"
     },
     {
       "kennung": "identity.street",
       "bereich": "identity",
-      "label": "Straße",
-      "template": "vivodepot-identity.json"
+      "label": "Straße"
     },
     {
       "kennung": "identity.houseNumber",
       "bereich": "identity",
-      "label": "Hausnummer",
-      "template": "vivodepot-identity.json"
+      "label": "Hausnummer"
     },
     {
       "kennung": "identity.postalCode",
       "bereich": "identity",
-      "label": "Postleitzahl",
-      "template": "vivodepot-identity.json"
+      "label": "Postleitzahl"
     },
     {
       "kennung": "identity.city",
       "bereich": "identity",
-      "label": "Ort",
-      "template": "vivodepot-identity.json"
+      "label": "Ort"
     },
     {
       "kennung": "identity.streetAddress",
       "bereich": "identity",
-      "label": "Bisherige Anschrift: Straße & Hausnummer",
-      "template": "vivodepot-identity.json"
+      "label": "Bisherige Anschrift: Straße & Hausnummer"
     },
     {
       "kennung": "identity.postcodeCity",
       "bereich": "identity",
-      "label": "Bisherige Anschrift: PLZ & Ort",
-      "template": "vivodepot-identity.json"
+      "label": "Bisherige Anschrift: PLZ & Ort"
     },
     {
       "kennung": "identity.email",
       "bereich": "identity",
-      "label": "E-Mail",
-      "template": "vivodepot-identity.json"
+      "label": "E-Mail"
     },
     {
       "kennung": "identity.nationality",
       "bereich": "identity",
       "label": "Staatsangehörigkeit",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.birthName",
       "bereich": "identity",
       "label": "Geburtsname",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.birthPlace",
       "bereich": "identity",
-      "label": "Geburtsort",
-      "template": "vivodepot-identity.json"
+      "label": "Geburtsort"
     },
     {
       "kennung": "identity.gender",
       "bereich": "identity",
       "label": "Geschlecht",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.maritalStatus",
       "bereich": "identity",
-      "label": "Familienstand",
-      "template": "vivodepot-identity.json"
+      "label": "Familienstand"
     },
     {
       "kennung": "identity.maritalPropertyRegime",
       "bereich": "identity",
-      "label": "Güterstand",
-      "template": "vivodepot-identity.json"
+      "label": "Güterstand"
     },
     {
       "kennung": "identity.dateOfSeparation",
       "bereich": "identity",
-      "label": "Trennungsdatum",
-      "template": "vivodepot-identity.json"
+      "label": "Trennungsdatum"
     },
     {
       "kennung": "identity.choiceOfNameAfterMarriage",
       "bereich": "identity",
-      "label": "Namenswahl nach der Heirat",
-      "template": "vivodepot-identity.json"
+      "label": "Namenswahl nach der Heirat"
     },
     {
       "kennung": "identity.choiceOfNameAfterMarriage2",
       "bereich": "identity",
-      "label": "Namenswahl nach der Heirat — frühere Angabe",
-      "template": "vivodepot-identity.json"
+      "label": "Namenswahl nach der Heirat — frühere Angabe"
     },
     {
       "kennung": "identity.idDocuments",
       "bereich": "identity",
-      "label": "Ausweisdokumente",
-      "template": "vivodepot-identity.json"
+      "label": "Ausweisdokumente"
     },
     {
       "kennung": "identity.idDocuments/system",
       "bereich": "identity",
-      "label": "Land / System",
-      "template": "vivodepot-identity.json"
+      "label": "Land / System"
     },
     {
       "kennung": "identity.idDocuments/documentNumber",
       "bereich": "identity",
       "label": "Ausweisnummer",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.idDocuments/issuedOn",
       "bereich": "identity",
       "label": "Ausgestellt am",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.idDocuments/validUntil",
       "bereich": "identity",
       "label": "Gültig bis",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.residencePermitType",
       "bereich": "identity",
       "label": "Aufenthaltstitel — Art",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.residencePermit",
       "bereich": "identity",
-      "label": "Aufenthaltstitel",
-      "template": "vivodepot-identity.json"
+      "label": "Aufenthaltstitel"
     },
     {
       "kennung": "identity.residencePermit/system",
       "bereich": "identity",
-      "label": "Land / System",
-      "template": "vivodepot-identity.json"
+      "label": "Land / System"
     },
     {
       "kennung": "identity.residencePermit/number",
       "bereich": "identity",
       "label": "Nummer",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.residencePermit/issuedOn",
       "bereich": "identity",
       "label": "Ausgestellt am",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.residencePermit/validUntil",
       "bereich": "identity",
       "label": "Gültig bis",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.residencePermit/responsibleImmigration",
       "bereich": "identity",
       "label": "Zuständige Ausländerbehörde",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.residencePermit/fileReferenceNumber",
       "bereich": "identity",
       "label": "Aktenzeichen",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.profilePhotoCoverPage",
       "bereich": "identity",
-      "label": "Profilfoto (Deckblatt)",
-      "template": "vivodepot-identity.json"
+      "label": "Profilfoto (Deckblatt)"
     },
     {
       "kennung": "identity.furtherDetails",
       "bereich": "identity",
-      "label": "Weitere Angaben",
-      "template": "vivodepot-identity.json"
+      "label": "Weitere Angaben"
     },
     {
       "kennung": "identity.taxClass",
       "bereich": "identity",
       "label": "Steuerklasse",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.taxClassEarlierEntry",
       "bereich": "identity",
-      "label": "Steuerklasse — frühere Angabe",
-      "template": "vivodepot-identity.json"
+      "label": "Steuerklasse — frühere Angabe"
     },
     {
       "kennung": "identity.reRegistrationWithTheResidents",
       "bereich": "identity",
-      "label": "Ummeldung beim Einwohnermeldeamt",
-      "template": "vivodepot-identity.json"
+      "label": "Ummeldung beim Einwohnermeldeamt"
     },
     {
       "kennung": "identity.formerNames",
       "bereich": "identity",
-      "label": "Frühere Namen",
-      "template": "vivodepot-identity.json"
+      "label": "Frühere Namen"
     },
     {
       "kennung": "identity.formerNames/name",
       "bereich": "identity",
       "label": "Name",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.formerNames/usedUntil",
       "bereich": "identity",
       "label": "geführt bis",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.formerNames/reason",
       "bereich": "identity",
       "label": "Anlass",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.formerNames/note",
       "bereich": "identity",
-      "label": "Hinweis",
-      "template": "vivodepot-identity.json"
+      "label": "Hinweis"
     },
     {
       "kennung": "identity.formerNames/proofStorageLocation",
       "bereich": "identity",
       "label": "Nachweis — Ablageort",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.birthCertificateStorage",
       "bereich": "identity",
       "label": "Eigene Geburtsurkunde — Ablageort",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.marriageCertificateStorage",
       "bereich": "identity",
       "label": "Ehe- oder Lebenspartnerschaftsurkunde — Ablageort",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "identity.familyRegisterBookStorage",
       "bereich": "identity",
       "label": "Familienstammbuch — Ablageort",
-      "template": "vivodepot-identity.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.vehicles",
       "bereich": "mobility",
-      "label": "Fahrzeuge",
-      "template": "vivodepot-mobility.json"
+      "label": "Fahrzeuge"
     },
     {
       "kennung": "mobility.vehicles/registrationPlate",
       "bereich": "mobility",
-      "label": "Fahrzeug (Marke, Modell, Kennzeichen)",
-      "template": "vivodepot-mobility.json"
+      "label": "Fahrzeug (Marke, Modell, Kennzeichen)"
     },
     {
       "kennung": "mobility.vehicles/vehicleRegistrationDocument",
       "bereich": "mobility",
       "label": "Fahrzeugschein (Zulassungsbescheinigung Teil I) — Ablageort",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.vehicles/leaseAgreementStorageLocation",
       "bereich": "mobility",
       "label": "Leasingvertrag — Ablageort",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.carInsurance",
       "bereich": "mobility",
-      "label": "KFZ-Versicherung",
-      "template": "vivodepot-mobility.json"
+      "label": "KFZ-Versicherung"
     },
     {
       "kennung": "mobility.policyNumber",
       "bereich": "mobility",
       "label": "Versicherungsschein-Nummer",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.drivingLicenceClasses",
       "bereich": "mobility",
       "label": "Führerschein — Klassen",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.drivingLicenceStorageLocation",
       "bereich": "mobility",
       "label": "Führerschein — Ablageort",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.drivingLicenceEarlierEntry",
       "bereich": "mobility",
       "label": "Führerschein — frühere Angabe",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.drivingLicenceValidUntil",
       "bereich": "mobility",
       "label": "Führerschein — gültig bis",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.deutschlandticketPublic",
       "bereich": "mobility",
-      "label": "Deutschlandticket / ÖPNV",
-      "template": "vivodepot-mobility.json"
+      "label": "Deutschlandticket / ÖPNV"
     },
     {
       "kennung": "mobility.passportNo",
       "bereich": "mobility",
       "label": "Reisepass-Nr.",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.passportIssuedOn",
       "bereich": "mobility",
       "label": "Reisepass — ausgestellt am",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.passportValidUntil",
       "bereich": "mobility",
       "label": "Reisepass — gültig bis",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.elefandRegistrations",
       "bereich": "mobility",
-      "label": "ELEFAND-Registrierungen",
-      "template": "vivodepot-mobility.json"
+      "label": "ELEFAND-Registrierungen"
     },
     {
       "kennung": "mobility.elefandRegistrations/system",
       "bereich": "mobility",
-      "label": "System",
-      "template": "vivodepot-mobility.json"
+      "label": "System"
     },
     {
       "kennung": "mobility.elefandRegistrations/registrationNo",
       "bereich": "mobility",
       "label": "Registrierungsnr.",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.elefandRegistrations/countries",
       "bereich": "mobility",
-      "label": "Länder",
-      "template": "vivodepot-mobility.json"
+      "label": "Länder"
     },
     {
       "kennung": "mobility.elefandRegistrations/validUntil",
       "bereich": "mobility",
       "label": "Gültig bis",
-      "template": "vivodepot-mobility.json",
       "sensibel": true
     },
     {
       "kennung": "mobility.embassyContact",
       "bereich": "mobility",
-      "label": "Botschaftskontakt",
-      "template": "vivodepot-mobility.json"
+      "label": "Botschaftskontakt"
     },
     {
       "kennung": "people.childrenAndDependants",
       "bereich": "people",
-      "label": "Kinder und Schutzbefohlene",
-      "template": "vivodepot-people.json"
+      "label": "Kinder und Schutzbefohlene"
     },
     {
       "kennung": "people.childrenAndDependants/person",
       "bereich": "people",
       "label": "Person",
-      "template": "vivodepot-people.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "people.childrenAndDependants/type",
       "bereich": "people",
-      "label": "Art",
-      "template": "vivodepot-people.json"
+      "label": "Art"
     },
     {
       "kennung": "people.childrenAndDependants/typeAdditionalDetail",
       "bereich": "people",
-      "label": "Art — Ergänzung",
-      "template": "vivodepot-people.json"
+      "label": "Art — Ergänzung"
     },
     {
       "kennung": "people.childrenAndDependants/note",
       "bereich": "people",
-      "label": "Anmerkung",
-      "template": "vivodepot-people.json"
+      "label": "Anmerkung"
     },
     {
       "kennung": "people.childrenAndDependants/legalRepresentationParental",
       "bereich": "people",
-      "label": "Gesetzliche Vertretung (elterliche Sorge)",
-      "template": "vivodepot-people.json"
+      "label": "Gesetzliche Vertretung (elterliche Sorge)"
     },
     {
       "kennung": "people.childrenAndDependants/custodyAdditionalDetailPartial",
       "bereich": "people",
-      "label": "Sorgerecht — Ergänzung (Teilsorge u. Ä.)",
-      "template": "vivodepot-people.json"
+      "label": "Sorgerecht — Ergänzung (Teilsorge u. Ä.)"
     },
     {
       "kennung": "people.childrenAndDependants/custodyArrangement",
       "bereich": "people",
-      "label": "Betreuungsmodell",
-      "template": "vivodepot-people.json"
+      "label": "Betreuungsmodell"
     },
     {
       "kennung": "people.childrenAndDependants/training",
       "bereich": "people",
-      "label": "In Ausbildung / Studium",
-      "template": "vivodepot-people.json"
+      "label": "In Ausbildung / Studium"
     },
     {
       "kennung": "people.childrenAndDependants/trainingExpectedToEnd",
       "bereich": "people",
-      "label": "Ausbildung voraussichtlich bis",
-      "template": "vivodepot-people.json"
+      "label": "Ausbildung voraussichtlich bis"
     },
     {
       "kennung": "people.childrenAndDependants/birthCertificateStorage",
       "bereich": "people",
       "label": "Geburtsurkunde — Ablageort",
-      "template": "vivodepot-people.json",
       "sensibel": true
     },
     {
       "kennung": "people.childrenAndDependants/basisOfRepresentation",
       "bereich": "people",
       "label": "Grundlage der Vertretung",
-      "template": "vivodepot-people.json",
       "sensibel": true
     },
     {
       "kennung": "people.childrenAndDependants/areasOfResponsibility",
       "bereich": "people",
       "label": "Aufgabenbereiche",
-      "template": "vivodepot-people.json",
       "sensibel": true
     },
     {
       "kennung": "people.childrenAndDependants/careCourt",
       "bereich": "people",
       "label": "Betreuungsgericht",
-      "template": "vivodepot-people.json",
       "sensibel": true
     },
     {
       "kennung": "people.childrenAndDependants/fileReferenceNumber",
       "bereich": "people",
       "label": "Aktenzeichen",
-      "template": "vivodepot-people.json",
       "sensibel": true
     },
     {
       "kennung": "people.childrenAndDependants/validSince",
       "bereich": "people",
-      "label": "Bestellt / gültig seit",
-      "template": "vivodepot-people.json"
+      "label": "Bestellt / gültig seit"
     },
     {
       "kennung": "people.guidedBirthEntryChildsNameNot",
       "bereich": "people",
-      "label": "Geburts-Assistent — Name des Kindes (noch nicht übernommen)",
-      "template": "vivodepot-people.json"
+      "label": "Geburts-Assistent — Name des Kindes (noch nicht übernommen)"
     },
     {
       "kennung": "people.guidedBirthEntryDateOfBirthNot",
       "bereich": "people",
-      "label": "Geburts-Assistent — Geburtsdatum (noch nicht übernommen)",
-      "template": "vivodepot-people.json"
+      "label": "Geburts-Assistent — Geburtsdatum (noch nicht übernommen)"
     },
     {
       "kennung": "people.guidedBirthEntryRelationship",
       "bereich": "people",
-      "label": "Geburts-Assistent — Verhältnis (noch nicht übernommen)",
-      "template": "vivodepot-people.json"
+      "label": "Geburts-Assistent — Verhältnis (noch nicht übernommen)"
     },
     {
       "kennung": "people.maintenanceObligationsAnd",
       "bereich": "people",
-      "label": "Unterhaltsverpflichtungen und -ansprüche",
-      "template": "vivodepot-people.json"
+      "label": "Unterhaltsverpflichtungen und -ansprüche"
     },
     {
       "kennung": "people.maintenanceObligationsAnd/person",
       "bereich": "people",
       "label": "Person",
-      "template": "vivodepot-people.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "people.maintenanceObligationsAnd/type",
       "bereich": "people",
-      "label": "Art",
-      "template": "vivodepot-people.json"
+      "label": "Art"
     },
     {
       "kennung": "people.maintenanceObligationsAnd/amount",
       "bereich": "people",
       "label": "Betrag",
-      "template": "vivodepot-people.json",
       "sensibel": true
     },
     {
       "kennung": "people.maintenanceObligationsAnd/currency",
       "bereich": "people",
       "label": "Währung",
-      "template": "vivodepot-people.json",
       "sensibel": true
     },
     {
       "kennung": "people.maintenanceObligationsAnd/frequency",
       "bereich": "people",
       "label": "Häufigkeit",
-      "template": "vivodepot-people.json",
       "sensibel": true
     },
     {
       "kennung": "people.maintenanceObligationsAnd/direction",
       "bereich": "people",
-      "label": "Richtung",
-      "template": "vivodepot-people.json"
+      "label": "Richtung"
     },
     {
       "kennung": "people.maintenanceObligationsAnd/start",
       "bereich": "people",
-      "label": "Beginn",
-      "template": "vivodepot-people.json"
+      "label": "Beginn"
     },
     {
       "kennung": "people.maintenanceObligationsAnd/end",
       "bereich": "people",
-      "label": "Ende",
-      "template": "vivodepot-people.json"
+      "label": "Ende"
     },
     {
       "kennung": "people.maintenanceObligationsAnd/note",
       "bereich": "people",
-      "label": "Anmerkung",
-      "template": "vivodepot-people.json"
+      "label": "Anmerkung"
     },
     {
       "kennung": "people.whoProvidesThePrimaryCare",
       "bereich": "people",
       "label": "Hauptpflegeperson",
-      "template": "vivodepot-people.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "people.careLeaveFamilyCareLeave",
       "bereich": "people",
       "label": "Pflegezeit / Familienpflegezeit",
-      "template": "vivodepot-people.json",
       "sensibel": true
     },
     {
       "kennung": "people.spouseOrCivilPartner",
       "bereich": "people",
       "label": "Ehepartnerin/Ehepartner oder Lebenspartnerin/Lebenspartner",
-      "template": "vivodepot-people.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "personal.physicalPhotosStorageLocation",
       "bereich": "personal",
       "label": "Physische Fotos (Ablageort)",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.digitalPhotosStorageLocation",
       "bereich": "personal",
       "label": "Digitale Fotos (Ablageort)",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.otherKeepsakesStorageLocation",
       "bereich": "personal",
       "label": "Weitere Erinnerungsstücke — Ablageort",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.personalBelongingsWishes",
       "bereich": "personal",
-      "label": "Persönliche Gegenstände & Wünsche",
-      "template": "vivodepot-personal.json"
+      "label": "Persönliche Gegenstände & Wünsche"
     },
     {
       "kennung": "personal.householdItemsClothesFurniture",
       "bereich": "personal",
-      "label": "Haushalt, Kleider, Möbel — Wünsche",
-      "template": "vivodepot-personal.json"
+      "label": "Haushalt, Kleider, Möbel — Wünsche"
     },
     {
       "kennung": "personal.whoDependsOnMe",
       "bereich": "personal",
       "label": "Personen, die auf mich angewiesen sind",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.whoDependsOnMe/whoDependsOnYou",
       "bereich": "personal",
       "label": "Personen, die auf Sie angewiesen sind",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.whoDependsOnMe/whatToBearInMind",
       "bereich": "personal",
       "label": "Situation / was zu beachten ist",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.notesOnFamilyCircumstances",
       "bereich": "personal",
       "label": "Hinweise zu familiären Besonderheiten",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.religiousAffiliation",
       "bereich": "personal",
       "label": "Religionszugehörigkeit / Konfession",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.chaplainPastoralCarer",
       "bereich": "personal",
       "label": "Seelsorgerin / Seelsorger",
-      "template": "vivodepot-personal.json",
       "verweistAuf": "people.person",
       "sensibel": true
     },
@@ -3634,362 +3083,307 @@
       "kennung": "personal.ritualsPrayersSpiritualWishes",
       "bereich": "personal",
       "label": "Rituale, Gebete, spirituelle Wünsche",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.letterForTheEmergencyDoctor",
       "bereich": "personal",
-      "label": "Brief für den Notarzt",
-      "template": "vivodepot-personal.json"
+      "label": "Brief für den Notarzt"
     },
     {
       "kennung": "personal.letterForTheHospitalScenario",
       "bereich": "personal",
-      "label": "Brief fürs Krankenhaus",
-      "template": "vivodepot-personal.json"
+      "label": "Brief fürs Krankenhaus"
     },
     {
       "kennung": "personal.letterForTheCareHomeAdmission",
       "bereich": "personal",
-      "label": "Brief für die Aufnahme ins Pflegeheim",
-      "template": "vivodepot-personal.json"
+      "label": "Brief für die Aufnahme ins Pflegeheim"
     },
     {
       "kennung": "personal.letterForTheDeathScenario",
       "bereich": "personal",
-      "label": "Brief für den Todesfall",
-      "template": "vivodepot-personal.json"
+      "label": "Brief für den Todesfall"
     },
     {
       "kennung": "personal.handwrittenLettersStorage",
       "bereich": "personal",
       "label": "Handgeschriebene Briefe — Ablageort",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.personalLettersWordsToPeople",
       "bereich": "personal",
       "label": "Persönliche Briefe / Worte an Personen",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.personalLettersWordsToPeople/toWhom",
       "bereich": "personal",
       "label": "Empfänger",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.personalLettersWordsToPeople/words",
       "bereich": "personal",
       "label": "Brief / Worte",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.whatElseIWantToSayWhatElse",
       "bereich": "personal",
       "label": "Was ich noch sagen möchte — was noch wichtig ist",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.typeOfFuneral",
       "bereich": "personal",
       "label": "Bestattungsart",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "personal.funeralAlreadyPlannedInAdvance",
       "bereich": "personal",
-      "label": "Bestattung bereits vorausgeplant?",
-      "template": "vivodepot-personal.json"
+      "label": "Bestattung bereits vorausgeplant?"
     },
     {
       "kennung": "personal.funeralHome",
       "bereich": "personal",
-      "label": "Bestattungsunternehmen",
-      "template": "vivodepot-personal.json"
+      "label": "Bestattungsunternehmen"
     },
     {
       "kennung": "personal.preferredLocationGraveUrnSite",
       "bereich": "personal",
-      "label": "Gewünschter Ort / Grab / Urnenstätte / Friedhof",
-      "template": "vivodepot-personal.json"
+      "label": "Gewünschter Ort / Grab / Urnenstätte / Friedhof"
     },
     {
       "kennung": "personal.preArrangementContractStorage",
       "bereich": "personal",
       "label": "Vorsorgevertrag — Ablageort",
-      "template": "vivodepot-personal.json",
       "sensibel": true
     },
     {
       "kennung": "pets.pets",
       "bereich": "pets",
-      "label": "Tiere",
-      "template": "vivodepot-pets.json"
+      "label": "Tiere"
     },
     {
       "kennung": "pets.pets/petNameSpecies",
       "bereich": "pets",
-      "label": "Tier — Name & Art",
-      "template": "vivodepot-pets.json"
+      "label": "Tier — Name & Art"
     },
     {
       "kennung": "pets.pets/chipNumber",
       "bereich": "pets",
-      "label": "Chipnummer",
-      "template": "vivodepot-pets.json"
+      "label": "Chipnummer"
     },
     {
       "kennung": "pets.pets/emergencyCarePersonContact",
       "bereich": "pets",
       "label": "Betreuung im Notfall — Person & Kontakt",
-      "template": "vivodepot-pets.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "pets.pets/vetNameContact",
       "bereich": "pets",
       "label": "Tierarzt — Name & Kontakt",
-      "template": "vivodepot-pets.json",
       "verweistAuf": "people.person"
     },
     {
       "kennung": "pets.pets/medication",
       "bereich": "pets",
-      "label": "Futter / Besonderheiten / Medikamente",
-      "template": "vivodepot-pets.json"
+      "label": "Futter / Besonderheiten / Medikamente"
     },
     {
       "kennung": "pets.pets/otherNotes",
       "bereich": "pets",
-      "label": "Weitere Hinweise",
-      "template": "vivodepot-pets.json"
+      "label": "Weitere Hinweise"
     },
     {
       "kennung": "socialInsurance.pensionInsuranceNumbers",
       "bereich": "socialInsurance",
-      "label": "Rentenversicherungsnummern",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Rentenversicherungsnummern"
     },
     {
       "kennung": "socialInsurance.pensionInsuranceNumbers/system",
       "bereich": "socialInsurance",
-      "label": "Land / System",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Land / System"
     },
     {
       "kennung": "socialInsurance.pensionInsuranceNumbers/pensionInsuranceNumber",
       "bereich": "socialInsurance",
       "label": "Rentenversicherungsnummer",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.longTermCareFund",
       "bereich": "socialInsurance",
       "label": "Pflegekasse",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.longTermCareFundNumbers",
       "bereich": "socialInsurance",
-      "label": "Pflegekasse-Nummern",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Pflegekasse-Nummern"
     },
     {
       "kennung": "socialInsurance.longTermCareFundNumbers/system",
       "bereich": "socialInsurance",
-      "label": "Land / System",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Land / System"
     },
     {
       "kennung": "socialInsurance.longTermCareFundNumbers/longTermCareFundNumber",
       "bereich": "socialInsurance",
       "label": "Pflegekasse-Nummer",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.longTermCareFundPhone",
       "bereich": "socialInsurance",
       "label": "Pflegekasse — Telefon",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.careLevel",
       "bereich": "socialInsurance",
       "label": "Pflegegrad",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.careLevelSinceYear",
       "bereich": "socialInsurance",
       "label": "Pflegegrad seit (Jahr)",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.noticeDated",
       "bereich": "socialInsurance",
       "label": "Bescheid vom",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.careLevelTimeLimitedUntil",
       "bereich": "socialInsurance",
       "label": "Pflegegrad — befristet bis",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.longTermCareAllowanceTypeOf",
       "bereich": "socialInsurance",
       "label": "Pflegegeld — Leistungsart",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.longTermCareAllowanceAmount",
       "bereich": "socialInsurance",
       "label": "Pflegegeld — Betrag",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.longTermCareAllowanceEarlier",
       "bereich": "socialInsurance",
       "label": "Pflegegeld — frühere Angabe",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.degreeOfDisabilityGdb",
       "bereich": "socialInsurance",
       "label": "Grad der Behinderung (GdB)",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.markers",
       "bereich": "socialInsurance",
       "label": "Merkzeichen",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.gdbReviewReAssessmentDate",
       "bereich": "socialInsurance",
       "label": "GdB — Nachprüfung / Heilungsbewährung am",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.severeDisabilityCards",
       "bereich": "socialInsurance",
-      "label": "Schwerbehindertenausweise",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Schwerbehindertenausweise"
     },
     {
       "kennung": "socialInsurance.severeDisabilityCards/system",
       "bereich": "socialInsurance",
-      "label": "Land / System",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Land / System"
     },
     {
       "kennung": "socialInsurance.severeDisabilityCards/storageLocation",
       "bereich": "socialInsurance",
       "label": "Ablageort",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.severeDisabilityCards/validUntil",
       "bereich": "socialInsurance",
       "label": "Gültig bis",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.reducedRateProofs",
       "bereich": "socialInsurance",
-      "label": "Nachweise für eine Ermäßigung",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Nachweise für eine Ermäßigung"
     },
     {
       "kennung": "socialInsurance.reducedRateProofs/reductionPurpose",
       "bereich": "socialInsurance",
-      "label": "Zweck der Ermäßigung",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Zweck der Ermäßigung"
     },
     {
       "kennung": "socialInsurance.reducedRateProofs/reductionValidUntil",
       "bereich": "socialInsurance",
       "label": "Nachweis gilt bis",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.reducedRateProofs/document",
       "bereich": "socialInsurance",
       "label": "Datei",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.homeCareServiceNameContact",
       "bereich": "socialInsurance",
       "label": "Ambulanter Pflegedienst — Name & Kontakt",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.careHomeAssistedLiving",
       "bereich": "socialInsurance",
       "label": "Pflegeheim / Betreutes Wohnen",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.careContractStorageLocation",
       "bereich": "socialInsurance",
       "label": "Pflegevertrag — Ablageort",
-      "template": "vivodepot-socialInsurance.json",
       "sensibel": true
     },
     {
       "kennung": "socialInsurance.terminationDate",
       "bereich": "socialInsurance",
-      "label": "Kündigungsdatum",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Kündigungsdatum"
     },
     {
       "kennung": "socialInsurance.registeredAsJobSeekingOn",
       "bereich": "socialInsurance",
-      "label": "Meldung arbeitsuchend am",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Meldung arbeitsuchend am"
     },
     {
       "kennung": "socialInsurance.registeredAsUnemployedOn",
       "bereich": "socialInsurance",
-      "label": "Arbeitslosmeldung am",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Arbeitslosmeldung am"
     },
     {
       "kennung": "socialInsurance.noticeFromTheAgenturFRArbeit",
       "bereich": "socialInsurance",
-      "label": "Bescheid der Agentur für Arbeit",
-      "template": "vivodepot-socialInsurance.json"
+      "label": "Bescheid der Agentur für Arbeit"
     }
   ]
 }

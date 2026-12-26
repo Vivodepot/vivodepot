@@ -21,8 +21,8 @@
    Quelle wie die App; das handgepflegte CSS des Studios verweist auf diese Token statt auf freie Zahlen. Er hängt an der Wurzelklasse .vd-formate (am body) und an den
    Klassen .vd-*, die das Studio seinen Elementen gibt (vdFormatKlassen im Studio); das handgepflegte CSS setzt dort keine Form.
 
-     node tools/studio-erscheinung-backen.js                 Regionen neu schreiben
-     node tools/studio-erscheinung-backen.js --check         Exit 1, wenn die Region nicht dem Modul entspricht
+     node tools/studio-erscheinung-backen.js                 stil-Teil studio-formate neu schreiben (K-S2: nicht mehr in den Kern)
+     node tools/studio-erscheinung-backen.js --check         Exit 1 bei Drift des stil-Teils, einer Region im Kern oder eines Umbruchpunkts
      node tools/studio-erscheinung-backen.js --modul <pfad>  ein anderes Modul (Proben)
      node tools/studio-erscheinung-backen.js --studio <pfad> eine andere Studio-Datei (Proben)
    ════════════════════════════════════════════════════════════════════════════ */
@@ -256,42 +256,63 @@ function umbruecheSetzen(text, definition) {
 }
 function definitionLaden() { return JSON.parse(fs.readFileSync(require('./gestaltung-definition.js').DEFINITION, 'utf8')); }
 
+/* K-S2 (19.12.2026): das Studio trägt keine Gestaltung mehr im Kern. Die Regionen STUDIO-ERSCHEINUNG und STUDIO-FORMATE sind aus
+   vivodepot-studio.html heraus; die Werte reisen im Erscheinungsbild-Modul des Studios (tools/erscheinung/erscheinungsbild-studio-modul.json,
+   id studio), angewandt beim Start aus abWerkModule('erscheinungsbild'). Dieser Erzeuger schreibt darum nur noch den stil-Teil
+   studio-formate (Grundwerte der Definition und VD-FORMATE) nach tools/erscheinung/stil/studio-formate.css; das Modul baut
+   tools/erscheinungsbild-modul.js daraus (Befehl in STUDIO_MODUL_BAUEN). In den Kern schreibt er nichts: die Umbruchpunkte
+   prüft er dort nur (--check). */
+const STIL_FORMATE = path.join(REPO, 'tools', 'erscheinung', 'stil', 'studio-formate.css');
+const STUDIO_MODUL_BAUEN = 'node tools/erscheinungsbild-modul.js --quelle tools/erscheinung/studio.css --ziel tools/erscheinung/erscheinungsbild-studio-modul.json --id studio --modul-typ erscheinungsbild-studio --stil-reihenfolge tools/erscheinung/stil-reihenfolge-studio.json --schriften tools/erscheinung/schriften.json';
+/* Die handgeschriebenen stil-Teile des Studios, deren Breitenbedingungen eine Umbruch-Marke tragen; das Modul trägt keine Kommentare. */
+const STIL_MIT_UMBRUCH = ['studio-stil.css', 'studio-stil-spaet.css', 'studio-namen.css', 'studio-werte.css'].map((d) => path.join(REPO, 'tools', 'erscheinung', 'stil', d));
+const STIL_FORMATE_KOPF = '/* stil-Teil studio-formate des Studio-Moduls — erzeugt von tools/studio-erscheinung-backen.js aus tools/erscheinung/definition.json\n'
+  + '   (Grundwerte) und VD-FORMATE (tools/erscheinung/vd-formate.css); nicht von Hand ändern. Danach das Modul neu bauen (STUDIO_MODUL_BAUEN). */\n';
+function stilFormateErzeugen(modulPfad) {
+  return STIL_FORMATE_KOPF + umbruecheSetzen(formateErzeugen(modulPfad), definitionLaden()).text + '\n';
+}
+
 function main() {
   const argv = process.argv.slice(2);
   const arg = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
   const modulPfad = arg('--modul') || MODUL;
   const studioPfad = arg('--studio') || STUDIO;
-  const region = regionErzeugen(JSON.parse(fs.readFileSync(modulPfad, 'utf8')));
+  const zielPfad = arg('--ziel') || STIL_FORMATE;
+  const soll = stilFormateErzeugen(modulPfad);
   const text = fs.readFileSync(studioPfad, 'utf8');
-  const formate = formateErzeugen(modulPfad);
+  const u = umbruecheSetzen(text, definitionLaden());
   if (argv.includes('--check')) {
-    if (regionLesen(text) !== region) {
-      console.error('studio-erscheinung-backen --check: DRIFT — die Region in ' + path.relative(REPO, studioPfad) + ' entspricht nicht dem Modul. node tools/studio-erscheinung-backen.js ausführen.');
-      process.exit(1);
+    let rot = false;
+    if (!fs.existsSync(zielPfad) || fs.readFileSync(zielPfad, 'utf8') !== soll) {
+      console.error('studio-erscheinung-backen --check: DRIFT — ' + path.relative(REPO, zielPfad) + ' entspricht nicht VD-FORMATE. node tools/studio-erscheinung-backen.js, danach ' + STUDIO_MODUL_BAUEN);
+      rot = true;
     }
-    if (formateLesen(text) !== formate) {
-      console.error('studio-erscheinung-backen --check: DRIFT — die Region STUDIO-FORMATE in ' + path.relative(REPO, studioPfad) + ' entspricht nicht VD-FORMATE. node tools/studio-erscheinung-backen.js ausführen.');
-      process.exit(1);
+    if (regionLesen(text) != null || formateLesen(text) != null) {
+      console.error('studio-erscheinung-backen --check: ' + path.relative(REPO, studioPfad) + ' trägt wieder eine gebackene Gestaltungs-Region (K-S2: Werte nur im Modul).');
+      rot = true;
     }
-    const u = umbruecheSetzen(text, definitionLaden());
     if (u.text !== text) {
-      console.error('studio-erscheinung-backen --check: DRIFT — ein Umbruchpunkt in ' + path.relative(REPO, studioPfad) + ' entspricht nicht der Definition. node tools/studio-erscheinung-backen.js ausführen.');
-      process.exit(1);
+      console.error('studio-erscheinung-backen --check: DRIFT — ein Umbruchpunkt in ' + path.relative(REPO, studioPfad) + ' entspricht nicht der Definition (von Hand nachziehen, der Erzeuger schreibt nicht in den Kern).');
+      rot = true;
     }
+    for (const p of STIL_MIT_UMBRUCH) {
+      const css = fs.readFileSync(p, 'utf8');
+      if (umbruecheSetzen(css, definitionLaden()).text !== css) {
+        console.error('studio-erscheinung-backen --check: DRIFT — ein Umbruchpunkt in ' + path.relative(REPO, p) + ' entspricht nicht der Definition.');
+        rot = true;
+      }
+    }
+    if (rot) process.exit(1);
     if (u.offen.length) console.log('studio-erscheinung-backen --check: offen, die Definition trägt noch nicht: ' + u.offen.join(', '));
     console.log('studio-erscheinung-backen --check: kein Drift.');
     return;
   }
-  let neu = studioMitRegion(text, region);
-  const fAlt = formateLesen(neu);
-  if (fAlt == null) throw new Error('vivodepot-studio.html trägt keine Region STUDIO-FORMATE');
-  neu = neu.replace(fAlt, () => formate);
-  const um = umbruecheSetzen(neu, definitionLaden());
-  neu = um.text;
-  if (um.offen.length) console.log('studio-erscheinung-backen: offen, die Definition trägt noch nicht: ' + um.offen.join(', '));
-  if (neu !== text) fs.writeFileSync(studioPfad, neu);
-  console.log('studio-erscheinung-backen: ' + (neu !== text ? 'geschrieben' : 'unverändert') + ' (' + ROLLEN.length + ' Flächen).');
+  const alt = fs.existsSync(zielPfad) ? fs.readFileSync(zielPfad, 'utf8') : null;
+  if (alt !== soll) fs.writeFileSync(zielPfad, soll);
+  if (u.text !== text) console.log('studio-erscheinung-backen: ein Umbruchpunkt im Studio weicht von der Definition ab (nicht geschrieben, von Hand nachziehen).');
+  if (u.offen.length) console.log('studio-erscheinung-backen: offen, die Definition trägt noch nicht: ' + u.offen.join(', '));
+  console.log('studio-erscheinung-backen: ' + path.relative(REPO, zielPfad) + ' ' + (alt !== soll ? 'geschrieben' : 'unverändert') + '. Danach: ' + STUDIO_MODUL_BAUEN);
 }
 
-module.exports = { umbruecheSetzen, UMBRUCH_MARKE, formateErzeugen, formateLesen, formateSpanne, F_BEGIN, F_ENDE, regionErzeugen, regionGeprueftAusblenden, regionLesen, studioMitRegion, regelnLesen, glasFuer, ROLLEN, TOKENS, BEGIN, ENDE, MODUL, STUDIO };
+module.exports = { STIL_MIT_UMBRUCH, stilFormateErzeugen, STIL_FORMATE, STUDIO_MODUL_BAUEN, umbruecheSetzen, UMBRUCH_MARKE, formateErzeugen, formateLesen, formateSpanne, F_BEGIN, F_ENDE, regionErzeugen, regionGeprueftAusblenden, regionLesen, studioMitRegion, regelnLesen, glasFuer, ROLLEN, TOKENS, BEGIN, ENDE, MODUL, STUDIO };
 if (require.main === module) main();

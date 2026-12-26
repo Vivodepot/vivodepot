@@ -62,7 +62,7 @@ test('[Bestätigt] die Zeile neben der Angabe nennt die Stelle aus dem geprüfte
   assert.equal(st.verifiziert, true);
   assert.deepEqual({ ...st.bestaetigtVon }, { anbieterId: 'beratung-nord', anbieterName: 'Beratung Nord' });
   const zeile = V.urheberschaftZeileHTML(SEKTOR, FELD);
-  assert.ok(zeile.includes(V.STRINGS.urheberBestaetigtVon + ' Beratung Nord'), zeile);
+  assert.ok(zeile.includes(V.STRINGS.urheberBestaetigtVon.replace('{name}', 'Beratung Nord')), zeile);
   assert.ok(!zeile.includes(V.STRINGS.importProviderQuelle), 'das Format-Etikett weicht dem Namen der Stelle');
 });
 

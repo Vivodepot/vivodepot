@@ -1,4 +1,5 @@
 {
+ "modulTyp": "vorlagenHinweis",
  "_beschreibung": "Die EINE Quelle des Hinweises LicenseRef-Vivodepot-Vorlagen (U2-ADR-514 Nr. 2 und 6). tools/vorlagen-hinweis-schreiben.js erzeugt daraus die dauerhafte Region VORLAGEN-HINWEIS in Kern und Lese-App, byte-gleich; der Dateikopf beider Dateien verweist auf sie. Wortlaut: Fassung 4, freigegeben 22.10.2026. Form 1a gilt, wenn die Vivodepot GmbH Rechteinhaberin ist; Form 1b steht an einer Vorlage einer anderen Herausgeberin, {rechteinhaber} ist dann deren Name. Form beitrag (Entscheid 07.12.2026) steht an einer Übersetzung oder Bearbeitung einer Vorlage von Vivodepot: © Vivodepot GmbH und Beitragende. Nicht in einem Träger von Hand ändern.",
  "kennung": "LicenseRef-Vivodepot-Vorlagen",
  "fassung": "v1.0.1075",

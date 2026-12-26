@@ -25,7 +25,7 @@ function datenFussVerstoesse(teile, satz) {
 async function ohneEntwurf(slug) {
   const { V } = ladeKern({ produkt: slug });
   await V.depotAnlegen('datenfuss-pw-2026');
-  for (const meta of [{ datum: '14.11.2026' }, { generierer: 'Anna', unterVollmacht: true, inhaber: 'Maria', datum: '14.11.2026', anlass: 'X' }]) {
+  for (const meta of [{ datum: '14.11.2026' }, { generierer: 'Anna', forOther: true, inhaber: 'Maria', datum: '14.11.2026', anlass: 'X' }]) {
     assert.deepEqual(datenFussVerstoesse(V.pdfFussText(meta, true), V._datenFussHaftungMitMarke()), []);
   }
 }

@@ -32,8 +32,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 
-const MAPPING_TABELLEN = ['VC_IDENTITAET_MAPPING', 'XOEV_VERWALTUNG_MAPPING', 'EDCI_BILDUNG_MAPPING',
-  'XMELD_IDENTITAET_MAPPING', 'B16_FELD_MAPPING', 'VC_FINANZEN_MAPPING', 'VC_SOZIALVERSICHERUNG_MAPPING'];
+// B16_FELDER liest der Kern aus seinem Inhalts-Modul, die übrigen Tabellen in Format-Modulen (formatZuordnung).
+const tabelleLesen = (V, name) => (name === 'B16_FELDER' ? V.B16_FELDER : V.formatZuordnung(name));
+const MAPPING_TABELLEN = ['vc-identitaet', 'xoev-verwaltung', 'edci-bildung',
+  'xmeld-identitaet', 'B16_FELDER', 'vc-finanzen', 'vc-sozialversicherung'];
 
 async function depot(V) {
   await V.depotAnlegen('pw');
@@ -49,14 +51,14 @@ test('[Ziele·Zug 0] alle bestehenden Ziele sind flach — 200 über sieben Tabe
   const { V } = ladeKern();
   let ziele = 0, mitPunkt = 0;
   for (const n of MAPPING_TABELLEN) {
-    const m = V[n];
-    assert.ok(Array.isArray(m), n + ' fehlt');
+    const m = tabelleLesen(V, n);
+    assert.ok(Array.isArray(m) && m.length, n + ' fehlt');
     ziele += m.length;
     mitPunkt += m.filter((x) => String(x.ziel || '').includes('.')).length;
   }
   // Schnitt Glied 3 (22.08.2026, A448, U2-ADR-161): 215 -> 191, weil 24 Zeilen bewusst entfielen
   // (Korb-1-Felder wurden mehrwertig — 11 in den sechs Reverse-Mapping-Tabellen, s. Kommentare an
-  // VC_IDENTITAET_MAPPING u.a., PLUS 13 in B16_FELD_MAPPING selbst, s. Kommentare dort).
+  // VC_IDENTITAET_MAPPING u.a., PLUS 13 in B16_FELDER selbst, s. Kommentare dort).
   // U2-ADR-467 (02.10.2026, angesehen): 191 -> 193 — XMELD_IDENTITAET_MAPPING liest Straße, Hausnummer, PLZ und Ort getrennt
   // (strasse/hausnummer/plz/ort) statt zweier Zeilen (strasse/plz_ort); alle Ziele bleiben flach.
   // Befunde PID-BIRTHPLACE-STRUKTUR und PID-KONTAKT-CLAIMNAMEN (05.11.2026, angesehen): 193 -> 196 — VC_IDENTITAET_MAPPING
@@ -78,12 +80,12 @@ test('[Ziele·Rückwärts] jedes bestehende Mapping liefert weiterhin eine FLACH
   V.sektorFeldSetzen('identity', 'givenName', 'Anna');
   V.sektorFeldSetzen('administration', 'furtherEmailAddress', 'a@b.example.de');
   V.sektorFeldSetzen('education', 'occupationRole', 'Tischlerin');
-  const bereichVon = { VC_IDENTITAET_MAPPING: 'identity', XOEV_VERWALTUNG_MAPPING: 'administration',
-    EDCI_BILDUNG_MAPPING: 'education', XMELD_IDENTITAET_MAPPING: 'identity',
-    B16_FELD_MAPPING: 'identity', VC_FINANZEN_MAPPING: 'finance',
-    VC_SOZIALVERSICHERUNG_MAPPING: 'socialInsurance' };
+  const bereichVon = { 'vc-identitaet': 'identity', 'xoev-verwaltung': 'administration',
+    'edci-bildung': 'education', 'xmeld-identitaet': 'identity',
+    B16_FELDER: 'identity', 'vc-finanzen': 'finance',
+    'vc-sozialversicherung': 'socialInsurance' };
   for (const n of MAPPING_TABELLEN) {
-    const out = V.baueAusMapping(bereichVon[n], V[n], { sensibel: true });
+    const out = V.baueAusMapping(bereichVon[n], tabelleLesen(V, n), { sensibel: true });
     for (const [k, w] of Object.entries(out)) {
       assert.ok(!k.includes('.'), n + ': ein Schlüssel trägt einen Punkt — ' + k);
       assert.ok(w === null || typeof w !== 'object' || Array.isArray(w),

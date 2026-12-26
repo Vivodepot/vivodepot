@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const T = require('../tools/krypto-aufrufer-pruefen.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = T.ownCode(path.join(__dirname, '..', 'vivodepot.html'));
 const GRUNDLINIE = JSON.parse(fs.readFileSync(T.GRUNDLINIE, 'utf8'));
 
 test('[Krypto-Aufrufer] der Kern trägt außerhalb des gepinnten Blocks keinen unbenannten Zuwachs', () => {
@@ -31,12 +31,12 @@ test('[Negativprobe] [Krypto-Aufrufer·Rot-Beweis] ein zusätzlicher unwrapKey, 
 
 /* Weitere Dateien (09.10.2026): das Studio trägt seit W4 das Öffnen der Antworten; es wird ganz gemessen, mit eigener Grundlinie. */
 test('[Krypto-Aufrufer] das Studio trägt keinen unbenannten Zuwachs', () => {
-  const lesen = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const lesen = (rel) => T.ownCode(path.join(__dirname, '..', rel));
   assert.ok(T.WEITERE_DATEIEN.includes('vivodepot-studio.html'));
   assert.deepEqual(T.pruefenWeitere(lesen, GRUNDLINIE), []);
 });
 test('[Negativprobe] [Krypto-Aufrufer·Rot-Beweis] ein zusätzlicher unwrapKey im Studio wird gefunden', () => {
-  const lesen = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8') + (rel === 'vivodepot-studio.html' ? '\nconst x = await crypto.subtle.unwrapKey("raw", a, b, c, "AES-GCM", false, []);\n' : '');
+  const lesen = (rel) => T.ownCode(path.join(__dirname, '..', rel)) + (rel === 'vivodepot-studio.html' ? '\nconst x = await crypto.subtle.unwrapKey("raw", a, b, c, "AES-GCM", false, []);\n' : '');
   const f = T.pruefenWeitere(lesen, GRUNDLINIE);
   assert.ok(f.some((x) => x.startsWith('vivodepot-studio.html · unwrapKey:')), JSON.stringify(f));
 });
@@ -74,17 +74,26 @@ test('[Negativprobe] [Krypto-Aufrufer·verify/sign·Rot-Beweis] ein zweites veri
 });
 
 test('[Krypto-Aufrufer] Lese-App und VC-Issuer werden gemessen und tragen keinen unbenannten Zuwachs', () => {
-  const lesen = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const lesen = (rel) => T.ownCode(path.join(__dirname, '..', rel));
   for (const datei of ['vivodepot-lesen.html', 'vivodepot-vc-issuer.html']) assert.ok(T.WEITERE_DATEIEN.includes(datei), datei + ' wird nicht gemessen');
   assert.deepEqual(T.pruefenWeitere(lesen, GRUNDLINIE), []);
 });
 
 test('[Negativprobe] [Krypto-Aufrufer·Rot-Beweis] je weiterer Datei wird eine zusätzliche Stelle gefunden: verify, sign und eine der früheren Operationen', () => {
   for (const datei of T.WEITERE_DATEIEN) {
-    const lesen = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')
+    const lesen = (rel) => T.ownCode(path.join(__dirname, '..', rel))
       + (rel === datei ? '\nconst ok = await crypto.subtle.verify({ name: "Ed25519" }, k, sig, bytes);\nconst sg = await crypto.subtle.sign({ name: "Ed25519" }, k, bytes);\nconst e = await crypto.subtle.exportKey("jwk", k);\n' : '');
     const f = T.pruefenWeitere(lesen, GRUNDLINIE);
     for (const op of ['verify', 'sign', 'exportKey']) assert.ok(f.some((x) => x.startsWith(datei + ' · ' + op + ':')), datei + ' · ' + op + ': ' + JSON.stringify(f));
     assert.ok(f.every((x) => x.startsWith(datei + ' · ')), 'nur die geänderte Datei meldet: ' + JSON.stringify(f));
+  }
+});
+
+/* 23.12.2026: Krypto-Stellen stehen auch in Quelldateien (crypto/), die der Bau einsetzt. Sie zählen mit; eine Datei ohne sie zählte weniger. */
+test('[Krypto-Aufrufer·Quelldateien·Rot-Beweis] eine Stelle in einer Quelldatei zählt mit; das Studio trägt kein Öffnen eines Links', () => {
+  const roh = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  for (const [datei, messen, oeffnen] of [['vivodepot.html', T.messen, 1], ['vivodepot-studio.html', T.messenGanz, 0]]) {
+    const mit = messen(T.ownCode(path.join(__dirname, '..', datei))), ohne = messen(roh(datei));
+    assert.equal(mit.decrypt - ohne.decrypt, oeffnen, datei + ': das Öffnen in crypto/health-link-open.js');
   }
 });

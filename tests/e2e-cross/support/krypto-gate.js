@@ -16,7 +16,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const REPO = path.join(__dirname, '..', '..', '..');
-const BLOCK_HASH_ERWARTET = '4cd539cd564738e3f7d165235708bde0ea1253328fd5317e144a80b9a1d4fd98';
+const BLOCK_HASH_ERWARTET = 'e0d980652592cb2347c4f2b2e94db05d1e1b9c475cec2dfab7fa35001becd835';
 
 const KOMPONENTEN = [
   { name: 'Bürger-App (Kern)',  datei: 'vivodepot.html' },

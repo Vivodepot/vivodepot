@@ -77,6 +77,7 @@ AUSGENOMMEN = {
     'fhir-pruefmodul-studio-ausgaben':   'Prüfmodul aus hl7.fhir.r4.core (CC0), Daten',
     'farbprofil-srgb2014':               'ICC-Farbprofil (sRGB2014) im PDF, Daten',
     'code-liste-destatis-staatsangehoerigkeit': 'amtliche Code-Liste, Daten',
+    'unicode-confusables':               'Datentabelle von Unicode (ähnliche Buchstaben), kein Paket, Daten',
 }
 
 # EINGEORDNET: Meldungen, die von Hand geprüft sind und den eingebetteten Stand nicht betreffen (Kennung → Grund).

@@ -121,7 +121,8 @@ test('[B1 Inventur] alle vier Leaf-Funktionen normalisieren; L2/L4 mit genau ein
   // Etappe 2g (U2-ADR-160): depotAnlegen traegt seither ein optionales zweites Argument
   // (`opts.bereichssatz`) — die Norm-Zeile bleibt ungebrancht. Seit 07.12.2026 steht davor nur der Riegel gegen ein fehlendes oder
   // leeres Passwort (_neuesPasswortPflicht, tests/sub-depot-passwort-pflicht.test.js); er wirft oder lässt das Passwort unverändert.
-  assert.ok(/async function depotAnlegen\(password, opts\) \{\s*\n\s*_neuesPasswortPflicht\(password, '[a-z-]+'\);[^\n]*\n\s*password = pwNeuForm\(password\);/.test(src), 'L1 normalisiert (pwNeuForm: NFC, sechs Wörter in Kanonform; tests/passwort-nfc-klasse.test.js [Passwort-NFC·pwNeuForm])');
+  // Seit 23.12.2026 steht als erste Zeile die Prüfung des Bereichs-Katalogs; sie bekommt das Passwort nicht. Andere Zeilen sind hier nicht erlaubt.
+  assert.ok(/async function depotAnlegen\(password, opts\) \{\s*\n(?:\s*_bereichsKatalogPflicht\(\);[^\n]*\n)?\s*_neuesPasswortPflicht\(password, '[a-z-]+'\);[^\n]*\n\s*password = pwNeuForm\(password\);/.test(src), 'L1 normalisiert (pwNeuForm: NFC, sechs Wörter in Kanonform; tests/passwort-nfc-klasse.test.js [Passwort-NFC·pwNeuForm])');
   assert.ok(/async function subDepotVersiegeln\(inhalt, subPasswort\) \{\s*\n\s*_neuesPasswortPflicht\(subPasswort, '[a-z-]+'\);[^\n]*\n\s*subPasswort = pwNeuForm\(subPasswort\);/.test(src), 'L3 normalisiert (pwNeuForm)');
   // L2/L4 Fallback-Guard (Entscheid 18.10.2026, Kryptografie): GENAU ein NFD-Versuch, wenn NFD != NFC — gleich, in welcher Form getippt
   // wurde. Die frühere Bedingung „nur wenn die Eingabe nicht schon NFC ist“ ist entfallen (tests/passwort-nfc-klasse.test.js).

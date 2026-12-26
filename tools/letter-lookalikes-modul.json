@@ -1,0 +1,22 @@
+{
+  "modulTyp": "letterLookalikes",
+  "moduleVersion": 1,
+  "herkunft": "vivodepot",
+  "purpose": "Letters and digits of other scripts that look like the Latin letter in front, small or capital, without marks. The issuer refuses an identifier that looks like its own; any other name in these scripts passes.",
+  "source": "letters: chosen from Unicode Technical Standard #39, Unicode Security Mechanisms, confusables.txt, version 17.0.0, https://www.unicode.org/Public/17.0.0/security/confusables.txt",
+  "license": "letters: Unicode-3.0, Copyright \u00a9 1991-2026 Unicode, Inc.; the full text is in THIRD_PARTY_LICENSES",
+  "ownPurpose": "ownLetters: added by Vivodepot, not part of the Unicode data, which counts these signs to another letter.",
+  "letters": {
+    "v": "\u03bd\u0475\u05d8\u0667\u06f7\u142f\u1d20\u2d38\ua4e6\ua6df\uaba9\ud801\udd1d\ud805\udf06\ud806\udcc0\ud81b\udf08",
+    "i": "\u0131\u0142\u019a\u01c0\u0268\u0269\u026a\u026b\u026d\u03b9\u0456\u04cf\u0582\u05d5\u05df\u0627\u0661\u0673\u06f1\u07ca\u16c1\u1d7b\u1d7c\u2c93\u2d4f\ua4f2\ua647\uab75\ud800\ude8a\ud800\udf09\ud800\udf20\ud806\udcc3\ud81b\udf28\ud83a\udcc7",
+    "o": "\u00f8\u0275\u03b8\u03bf\u03c3\u03ed\u043e\u0473\u04e9\u0585\u05e1\u0647\u0665\u06be\u06c1\u06d5\u06f5\u06ff\u07c0\u0966\u09e6\u0a66\u0ae6\u0b20\u0b66\u0be6\u0c66\u0ce6\u0d20\u0d66\u0e50\u0ed0\u1010\u101d\u1040\u10d7\u10ff\u12d0\u17e0\u1c82\u1d0f\u1d11\u2c91\u2c9f\u2d31\u2d41\u2d54\u3007\ua4f3\ua74b\uab3d\uab3e\uab74\uab8e\uabbb\ud800\ude92\ud800\udeab\ud801\udc2c\ud801\udcea\ud801\udd16\ud805\udcd0\ud806\udcc8\ud806\udcd5\ud806\udcd7\ud806\udce0",
+    "d": "\u00f0\u0111\u018c\u0256\u0257\u0501\u146f\u15de\u15ea\ua4d2\ua4d3\uab70\uabb7",
+    "e": "\u0247\u03b5\u0435\u04bd\u04bf\u2d39\ua4f0\uab32\uab7c\ud800\ude86\ud806\udcc6\ud806\udcce",
+    "p": "\u00fe\u01a5\u01bf\u03c1\u03f8\u0440\u146d\u1d7d\u2ca3\u2ccf\ua4d1\uabb2\ud800\ude95",
+    "t": "\u0167\u01ad\u0288\u03c4\u0442\u04ad\u1c84\u1c85\u1d75\u2c66\u2ca7\ua4d4\uab72\ud800\ude97\ud800\udeb1\ud800\udf15\ud806\udcdc\ud81b\udf0a"
+  },
+  "ownLetters": {
+    "e": "\u0454\u025b",
+    "v": "\u028b\u03c5"
+  }
+}

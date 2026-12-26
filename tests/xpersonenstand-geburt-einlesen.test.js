@@ -82,51 +82,51 @@ const identitaet = (V, vor, nach, geb) => {
 test('[Gleich] gleicher Name und gleiches Geburtsdatum: die Angaben gehen ohne Rückfrage in die Identität', async () => {
   const { V } = await frisch();
   identitaet(V, 'lina marie', 'Musterkind', '2026-10-01');
-  const m = V.xpsGeburtVorschauModell(URKUNDE);
-  assert.equal(m.art, 'gleich');
-  assert.equal(m.fid, 'xpersonenstand-geburt');
-  assert.deepEqual(m.wege, [], 'keine Frage, keine Wahl');
-  assert.ok(m.hinweis.includes('Lina Marie Musterkind'), 'die Vorschau nennt den Namen auf der Urkunde');
+  const m = V.personImportModel('xpersonenstand-geburt', URKUNDE);
+  assert.equal(m.kind, 'same');
+  assert.equal(m.formatId, 'xpersonenstand-geburt');
+  assert.deepEqual(m.ways, [], 'keine Frage, keine Wahl');
+  assert.ok(m.hint.includes('Lina Marie Musterkind'), 'die Vorschau nennt den Namen auf der Urkunde');
 });
 
 test('[Name] eine andere Person: die Vorschau nennt den Namen und bietet die zwei Wege', async () => {
   const { V } = await frisch();
   identitaet(V, 'Anna', 'Musterfrau', '1990-04-02');
-  let m = V.xpsGeburtVorschauModell(URKUNDE);
-  assert.equal(m.art, 'andere');
-  assert.equal(m.fid, 'xpersonenstand-geburt-kind');
-  assert.ok(m.hinweis.includes('Lina Marie Musterkind'), 'der Name von der Urkunde steht im Hinweis');
+  let m = V.personImportModel('xpersonenstand-geburt', URKUNDE);
+  assert.equal(m.kind, 'other');
+  assert.equal(m.formatId, 'xpersonenstand-geburt-kind');
+  assert.ok(m.hint.includes('Lina Marie Musterkind'), 'der Name von der Urkunde steht im Hinweis');
   // Wortlaut nach dem Desktop-Dummy (Umbau, Zeilen 564–567; Beispiel Mia): der Satz nennt, wer auf der Urkunde steht, wohin sie kommt und wo
   // die eigenen Angaben der Person stehen. Der Genitiv des Vornamens: endet er auf s, ß, x oder z, steht nur der Apostroph, sonst ein s.
   // Den Satz über das Depot der Person gibt es nur, wenn eines geführt wird (tests/einlesen-hinweis-depot-nur-wenn-gefuehrt.test.js).
-  assert.equal(m.hinweis, 'Auf der Urkunde steht Lina Marie Musterkind, nicht Sie. In Ihr Depot kommt sie als Dokument.');
-  assert.deepEqual(m.wege, ['unterlage'], 'ohne Depot für die Person nur die Unterlage');
+  assert.equal(m.hint, 'Auf der Urkunde steht Lina Marie Musterkind, nicht Sie. In Ihr Depot kommt sie als Dokument.');
+  assert.deepEqual(m.ways, ['document'], 'ohne Depot für die Person nur die Unterlage');
   V.ankerDaten().verwalteteDepots = [{ depotUUID: 'd-lina', inhaberin: 'Lina Marie Musterkind' }];
-  m = V.xpsGeburtVorschauModell(URKUNDE);
-  assert.deepEqual(m.wege, ['unterlage', 'depot'], 'mit Depot der Person auch der Wechsel dorthin');
+  m = V.personImportModel('xpersonenstand-geburt', URKUNDE);
+  assert.deepEqual(m.ways, ['document', 'depot'], 'mit Depot der Person auch der Wechsel dorthin');
   assert.equal(m.depotUUID, 'd-lina');
   assert.equal(m.labels.depot, 'In Lina Maries Depot importieren', 'der Wechsel nennt die Person im Genitiv');
-  assert.equal(m.labels.unterlage, 'Als Dokument ablegen');   // Wörter des Zuordnens seit 23.11.2026 (Produktentscheidung, Abweichung vom Dummy D72)
-  const jonas = V.xpsGeburtVorschauModell(URKUNDE.replace('<name>Lina Marie</name>', '<name>Jonas</name>'));
+  assert.equal(m.labels.document, 'Als Dokument ablegen');   // Wörter des Zuordnens seit 23.11.2026 (Abweichung vom Dummy D72)
+  const jonas = V.personImportModel('xpersonenstand-geburt', URKUNDE.replace('<name>Lina Marie</name>', '<name>Jonas</name>'));
   assert.equal(jonas.labels.depot, 'In Jonas’ Depot importieren', 'auf s: nur der Apostroph');
-  assert.ok(!jonas.hinweis.includes('Jonas’ Depot'), 'für Jonas wird kein Depot geführt: kein Satz über sein Depot');
+  assert.ok(!jonas.hint.includes('Jonas’ Depot'), 'für Jonas wird kein Depot geführt: kein Satz über sein Depot');
   // Gleicher Name, anderes Geburtsdatum: nicht dieselbe Person.
   identitaet(V, 'Lina Marie', 'Musterkind', '1990-01-01');
-  assert.equal(V.xpsGeburtVorschauModell(URKUNDE).art, 'andere');
+  assert.equal(V.personImportModel('xpersonenstand-geburt', URKUNDE).kind, 'other');
 });
 
 test('[Offen] ein Depot ohne eigene Identität: der Name steht da, und die Person wählt', async () => {
   const { V } = await frisch();
-  const m = V.xpsGeburtVorschauModell(URKUNDE);
-  assert.equal(m.art, 'offen');
-  assert.ok(m.hinweis.includes('Lina Marie Musterkind'));
-  assert.deepEqual(m.wege, ['unterlage', 'meine']);
+  const m = V.personImportModel('xpersonenstand-geburt', URKUNDE);
+  assert.equal(m.kind, 'open');
+  assert.ok(m.hint.includes('Lina Marie Musterkind'));
+  assert.deepEqual(m.ways, ['document', 'mine']);
 });
 
 test('[Unterlage] die Urkunde einer anderen Person: Datei in der Mappe und Eintrag bei den Kindern, beide mit Herkunft', async () => {
   const { V } = await frisch();
   identitaet(V, 'Anna', 'Musterfrau');
-  const r = V.xpsGeburtAlsUnterlage(URKUNDE);
+  const r = V.personImportAsDocument('xpersonenstand-geburt', URKUNDE);
   const kinder = V.feldRohwert('people', 'childrenAndDependants');
   assert.equal(kinder.length, 1, 'ein Kind steht in der Liste');
   const ablage = V.mappeEintrag(r.mappeId);
@@ -142,15 +142,15 @@ test('[Kinder·Doppel] ein Kind mit gleichem Namen und Geburtsdatum wird ergänz
   const { V } = await frisch();
   identitaet(V, 'Anna', 'Musterfrau');
   const ohneOrt = URKUNDE.replace(/<geburtsort>[\s\S]*?<\/geburtsort>/, '');
-  V.xpsGeburtAlsUnterlage(ohneOrt);
-  V.xpsGeburtAlsUnterlage(URKUNDE);
+  V.personImportAsDocument('xpersonenstand-geburt', ohneOrt);
+  V.personImportAsDocument('xpersonenstand-geburt', URKUNDE);
   const kinder = V.feldRohwert('people', 'childrenAndDependants');
   assert.equal(kinder.length, 1, 'kein zweiter Eintrag');
   const p = V.ankerDaten().menschen.filter((x) => x.name === 'Lina Marie Musterkind');
   assert.equal(p.length, 1, 'keine zweite Person im Register');
   assert.equal(p[0].birthPlace, 'Beispielstadt', 'der fehlende Geburtsort wird ergänzt');
   // Ein anderes Geburtsdatum ist ein anderes Kind.
-  V.xpsGeburtAlsUnterlage(URKUNDE.replace('2026-10-01', '2024-02-03'));
+  V.personImportAsDocument('xpersonenstand-geburt', URKUNDE.replace('2026-10-01', '2024-02-03'));
   assert.equal(V.feldRohwert('people', 'childrenAndDependants').length, 2);
 });
 
@@ -195,15 +195,17 @@ test('[Abweisung] das NOOTS-Beispiel ohne XPersonenstand-Nachrichtenelement wird
   assert.equal(plan.zeilen.length, 0);
 });
 
-test('[Rot-Beweis] ohne das Format im Kern fällt die Zusicherung', async () => {
-  const quelle = fs.readFileSync(KERN_PFAD, 'utf8');
-  const ANKER = "{ id: 'xpersonenstand-geburt', ";
-  assert.equal(quelle.split(ANKER).length, 2, 'das Format steht genau einmal im Kern');
+test('[Rot-Beweis] ohne das Format im Produkt fällt die Zusicherung', async () => {
+  /* Seit 19.12.2026 (Kern raus, Klasse 5) steht das Format im Format-Modul `xpersonenstand-geburt` (tools/format-module/), nicht im
+     Kern. Der Rot-Beweis ändert darum das gebackene Produkt: die Kennung des Moduls und seines Import-Eintrags. */
+  const quelle = ladeKern().html;
+  const ANKER = ['"format":"xpersonenstand-geburt",', '"id":"xpersonenstand-geburt",'];
+  for (const a of ANKER) assert.equal(quelle.split(a).length, 2, 'das Format steht genau einmal im Produkt: ' + a);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xps-geburt-'));
   try {
     const pfad = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(pfad, quelle.replace(ANKER, "{ id: 'xpersonenstand-geburt-entfernt', "));
-    const { V } = await frisch({ htmlPfad: pfad, backen: true });
+    fs.writeFileSync(pfad, ANKER.reduce((t, a) => t.replace(a, a.replace('xpersonenstand-geburt"', 'xpersonenstand-geburt-entfernt"')), quelle));
+    const { V } = await frisch({ htmlPfad: pfad });
     assert.notEqual(V.importFormatErkennen(URKUNDE, 'identity'), 'xpersonenstand-geburt');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
@@ -225,7 +227,7 @@ async function wechselKnopfDruecken(opt) {
   V.ui.modal = (o) => { gesehen.push(o); return () => {}; };
   V.ui.toast = () => {};
   try {
-    V.flowXpsGeburtVorschau(URKUNDE);
+    V.flowPersonImport('xpersonenstand-geburt', URKUNDE);
     const vorschau = gesehen.shift();
     assert.ok(vorschau && vorschau.zweitAktion, 'die Vorschau bietet den zweiten Weg');
     assert.equal(vorschau.zweitAktion.label, 'In Lina Maries Depot importieren');
@@ -244,12 +246,12 @@ test('[D75·Wechsel] der Knopf „In Lina Maries Depot importieren“ wechselt n
 
 test('[D75·Wechsel·Rot-Beweis] schreibt der Knopf zusätzlich, ist die Probe rot', async () => {
   const quelle = fs.readFileSync(KERN_PFAD, 'utf8');
-  const ANKER = '  flowSubKontextBetreten(depotUUID);\n  if (typeof ui !== \'undefined\' && ui.toast) ui.toast(STRINGS.importXpsImDepotDanach';
+  const ANKER = '  flowSubKontextBetreten(depotUUID);\n  if (typeof ui !== \'undefined\' && ui.toast) ui.toast(message, \'info\')';
   assert.equal(quelle.split(ANKER).length, 2, 'der Wechsel-Weg steht genau einmal im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xps-wechsel-'));
   try {
     const pfad = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(pfad, quelle.replace(ANKER, "  flowSubKontextBetreten(depotUUID);\n  xpsGeburtAlsUnterlage(\"\");\n  sektorFeldSetzen('identity', 'givenName', 'Geschrieben');\n  if (typeof ui !== 'undefined' && ui.toast) ui.toast(STRINGS.importXpsImDepotDanach"));
+    fs.writeFileSync(pfad, quelle.replace(ANKER, "  flowSubKontextBetreten(depotUUID);\n  personImportAsDocument('', '');\n  sektorFeldSetzen('identity', 'givenName', 'Geschrieben');\n  if (typeof ui !== 'undefined' && ui.toast) ui.toast(message, 'info')"));
     const r = await wechselKnopfDruecken({ htmlPfad: pfad, backen: true });
     assert.notEqual(r.nachher, r.vorher, 'ein Knopf, der zusätzlich schreibt, fällt in der Probe auf');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

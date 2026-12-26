@@ -3,7 +3,7 @@
    Verweis auf die bestimmte Vollmacht im Sub-Depot (05.11.2026)
    ────────────────────────────────────────────────────────────────────────────
    Die Website sagt, man könne „vermerken, auf welcher Vollmacht die Sorge beruht“. Gemessen am Kern vor diesem Commit:
-   vermerkt wurde nur die Art der Grundlage (RECHTSGRUNDLAGEN_VERTRETUNG), keine bestimmte Vollmacht.
+   vermerkt wurde nur die Art der Grundlage (REPRESENTATION_GROUNDS), keine bestimmte Vollmacht.
 
    Jetzt: im geöffneten Sub-Depot lässt sich eine Zeile aus dessen Vollmachten-Liste (Vorsorgevollmacht oder
    Betreuerbestellung) als die Vollmacht benennen. Gespeichert wird nur der Verweis, im versiegelten Inhalt. Die Karte und
@@ -34,11 +34,11 @@ const DATUM = /01\.03\.2025/;
 
 test('[Vollmacht·Verweis] benannt: Grundlage und Vertretungsangabe nennen Art und Datum der Vollmacht', async () => {
   const { V, e } = await mitOffenemSub();
-  const ohne = V.vertretungsGrundlageMitVollmacht(e);
+  const ohne = V.representationGroundWithProof(e);
   assert.doesNotMatch(ohne, DATUM, 'ohne Verweis nur die Art');
-  assert.equal(V.subDepotVollmachtSetzen(e.depotUUID, ZEILE.id), true);
-  assert.equal(V._vertretungsVollmachtLesen(e).ref, ZEILE.id);
-  const mit = V.vertretungsGrundlageMitVollmacht(e);
+  assert.equal(V.subDepotProofSet(e.depotUUID, ZEILE.id), true);
+  assert.equal(V._representationProofRead(e).ref, ZEILE.id);
+  const mit = V.representationGroundWithProof(e);
   assert.ok(mit.startsWith(ohne + ' · '), mit);
   assert.match(mit, DATUM);
   assert.match(V.anlassVertretung().eigenschaftText, DATUM, 'die Antwort nennt sie');
@@ -46,39 +46,39 @@ test('[Vollmacht·Verweis] benannt: Grundlage und Vertretungsangabe nennen Art u
 
 test('[Vollmacht·Verweis] nur Vorsorgevollmacht oder Betreuerbestellung, nur vorhandene Zeilen; leer löscht', async () => {
   const { V, e } = await mitOffenemSub();
-  assert.equal(V.subDepotVollmachtSetzen(e.depotUUID, 'pv-probe'), false, 'eine Patientenverfügung ist keine Vollmacht');
-  assert.equal(V.subDepotVollmachtSetzen(e.depotUUID, 'gibt-es-nicht'), false);
-  assert.equal(V.subDepotVollmachtSetzen(e.depotUUID, ZEILE.id), true);
-  assert.equal(V.subDepotVollmachtSetzen(e.depotUUID, ''), true);
-  assert.equal(V._vertretungsVollmachtLesen(e), null);
+  assert.equal(V.subDepotProofSet(e.depotUUID, 'pv-probe'), false, 'eine Patientenverfügung ist keine Vollmacht');
+  assert.equal(V.subDepotProofSet(e.depotUUID, 'gibt-es-nicht'), false);
+  assert.equal(V.subDepotProofSet(e.depotUUID, ZEILE.id), true);
+  assert.equal(V.subDepotProofSet(e.depotUUID, ''), true);
+  assert.equal(V._representationProofRead(e), null);
 });
 
 test('[Vollmacht·Verweis] die Zeile ist weg: es bleibt bei der Art, nichts geraten', async () => {
   const { V, e } = await mitOffenemSub();
-  V.subDepotVollmachtSetzen(e.depotUUID, ZEILE.id);
+  V.subDepotProofSet(e.depotUUID, ZEILE.id);
   V.getData().sektoren.advanceCare.provisionInstruments.shift();
-  assert.equal(V._vertretungsVollmachtLesen(e), null);
-  assert.doesNotMatch(V.vertretungsGrundlageMitVollmacht(e), DATUM);
+  assert.equal(V._representationProofRead(e), null);
+  assert.doesNotMatch(V.representationGroundWithProof(e), DATUM);
 });
 
 test('[Vollmacht·Verweis] der Verweis liegt versiegelt und bleibt nach dem Neu-Versiegeln', async () => {
   const { V, e } = await mitOffenemSub();
-  V.subDepotVollmachtSetzen(e.depotUUID, ZEILE.id);
+  V.subDepotProofSet(e.depotUUID, ZEILE.id);
   const klartext = Object.assign({}, e); delete klartext.umschlag;
   assert.ok(!JSON.stringify(klartext).includes(ZEILE.id), 'nicht im Klartext des Ankers');
   await V.subKontextVerlassen();
   await V.subDepotNeuVersiegeln(e.depotUUID);
   V.subDepotVertrauenSchliessen(e.depotUUID);
-  assert.equal(V._vertretungsVollmachtLesen(e), null, 'geschlossen nicht lesbar');
+  assert.equal(V._representationProofRead(e), null, 'geschlossen nicht lesbar');
   await V.subDepotVertrauenOeffnen(e.depotUUID, SUB_PW);
-  assert.equal((V._vertretungsVollmachtLesen(e) || {}).ref, ZEILE.id);
+  assert.equal((V._representationProofRead(e) || {}).ref, ZEILE.id);
 });
 
 test('[Vollmacht·Auswahl] die Auswahl trägt leer zuerst, dann nur die Vollmacht-Zeilen, die benannte vorgewählt', async () => {
   const { V, e } = await mitOffenemSub();
-  V.subDepotVollmachtSetzen(e.depotUUID, ZEILE.id);
+  V.subDepotProofSet(e.depotUUID, ZEILE.id);
   const optionen = [];
-  V._vollmachtAuswahlFuellen({ appendChild: (o) => optionen.push(o) }, e);
+  V._proofSelectFill({ appendChild: (o) => optionen.push(o) }, e);
   assert.deepEqual(optionen.map((o) => o.value), ['', ZEILE.id]);
   assert.equal(optionen.filter((o) => o.selected === true).map((o) => o.value).join(), ZEILE.id);
   assert.match(optionen[1].textContent, DATUM);
@@ -89,9 +89,9 @@ test('[Vollmacht·Karte] die geöffnete Karte zeigt die Grundlage mit Vollmacht 
   const i = kern.indexOf('\nfunction renderVerwalteteDepots(');
   assert.ok(i > 0);
   const rumpf = kern.slice(i, kern.indexOf('\n}\n', i));
-  assert.match(rumpf, /metaZeile\(STRINGS\.grundlageLabel, escapeHTML\(vertretungsGrundlageMitVollmacht\(e\)\)\)/);
-  assert.match(rumpf, /data-vollmacht-wahl=/);
-  assert.match(rumpf, /_vollmachtAuswahlFuellen\(sel, e\)/);
+  assert.match(rumpf, /metaZeile\(STRINGS\.grundlageLabel, escapeHTML\(representationGroundWithProof\(e\)\)\)/);
+  assert.match(rumpf, /data-representation-choice=/);
+  assert.match(rumpf, /_proofSelectFill\(sel, e\)/);
 });
 
 /* Rot-Beweis: der Kern vor diesem Commit kannte keinen Verweis — die Vertretungsangabe trug nur die Art. Nachgestellt mit

@@ -21,6 +21,9 @@ const vm = require('node:vm');
 const { webcrypto } = require('node:crypto');
 
 const QUELLE = fs.readFileSync(path.join(__dirname, '..', 'pod', 'solid-oidc.js'), 'utf8');
+// Marke, Texte und Herkünfte setzt der Fertigungsschritt ein (konfiguration.js); geprüft wird der ausgelieferte Ordner.
+const POD = require('../tools/lib/seiten-fertigen.js').fertigerOrdner('pod');
+const KONFIG = fs.readFileSync(path.join(POD, 'konfiguration.js'), 'utf8');
 const AUSSTELLER = 'https://anmeldung.example/';
 const WEBID = 'https://person.example/profile/card#me';
 const CLIENT = 'client-1';
@@ -108,6 +111,7 @@ async function lauf(fall = {}) {
   kontext.self = kontext;
   if (fall.probeSchalter) kontext.VD_POD_SPIKE = true;
   vm.createContext(kontext);
+  vm.runInContext(KONFIG, kontext);
   vm.runInContext(fall.quelle || QUELLE, kontext);
   const A = kontext.vdPodAnmeldung;
   if (fall.vorgang !== null) ss.setItem('vd-pod-pkce', JSON.stringify(Object.assign({ verifier: 'V', state: 'S', nonce: 'N', aussteller: AUSSTELLER }, fall.vorgang || {})));
@@ -209,11 +213,9 @@ test('[Pod·Anmeldung] Abmelden löscht Schlüssel, Registrierung, Vorgang und S
   assert.equal(await r.A.sitzung(), null);
 });
 
-/* Die WebID der Stelle wird in eine Zugriffsregel (Turtle) geschrieben. iri() aus pod/bruecke.js darf nie ein Zeichen
+/* Die WebID der Stelle wird in eine Zugriffsregel (Turtle) geschrieben. iri() aus pod/solid-speicher.js darf nie ein Zeichen
    durchlassen, das die Regel schließt und eine zweite anhängt. */
-const BRUECKE = fs.readFileSync(path.join(__dirname, '..', 'pod', 'bruecke.js'), 'utf8');
-const iriQuelle = BRUECKE.match(/function iri\(s\) \{[\s\S]*?\n {2}\}/)[0];
-const iri = new Function(iriQuelle + '; return iri;')();
+const { iri } = require('../pod/solid-speicher.js');
 test('[Pod·WebID·Rot-Beweis] eine WebID mit > oder Leerzeichen bricht keine Zugriffsregel auf', () => {
   for (const boese of ['https://x.example/a> ; acl:mode acl:Write .\n<#b', 'https://x.example/a>\n<#zwei> a acl:Authorization', 'https://x.example/"a"']) {
     let aus; try { aus = iri(boese); } catch (x) { aus = x.message; }

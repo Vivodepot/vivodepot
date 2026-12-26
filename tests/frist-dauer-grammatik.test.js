@@ -42,6 +42,30 @@ test('[Frist-Grammatik·Bestand] die fünf bisherigen Dauern rechnen dieselben D
   }
 });
 
+test('[Frist-Grammatik·Werktage] welche Wochentage nicht zählen, sagt das Rechtsraum-Modul; ohne die Angabe gibt es kein Datum', () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { testProduktText } = require('./produkt-test-backen.js');
+  const { PRODUKTE } = require('../tools/lib/vier-produkte.js');
+  const text = testProduktText(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'), { slug: PRODUKTE[0].slug });
+  const mit = (aendern) => {
+    const neu = text.replace(/(\nconst AB_WERK_RECHTSRAUM_PRODUKT = )(.*)(;\n)/, (z, a, liste, b) => {
+      const module = JSON.parse(liste);
+      module.forEach((m) => aendern(m.regeln));
+      return a + JSON.stringify(module).replace(/</g, '\\u003c') + b;
+    });
+    assert.notEqual(neu, text, 'Vorbedingung: das Modul ist geändert');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frist-werktage-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'vivodepot.html'), neu);
+      return ladeKern({ htmlPfad: path.join(dir, 'vivodepot.html') }).V._fristDauerRechner('P3WERKTAGE')('2026-01-30');   // ein Freitag
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  };
+  assert.equal(mit((r) => { r.arbeitsfreieWochentage = [7]; }), '2026-02-03', 'nur der Sonntag frei: Sa, Mo, Di');
+  assert.equal(mit((r) => { r.arbeitsfreieWochentage = [5, 6]; }), '2026-02-03', 'Freitag und Samstag frei: So, Mo, Di');
+  assert.equal(mit((r) => { delete r.arbeitsfreieWochentage; }), null);
+  assert.equal(mit((r) => { r.arbeitsfreieWochentage = [1, 2, 3, 4, 5, 6, 7]; }), null, 'eine Woche ohne Werktag weist das Modul ab');
+});
+
 test('[Frist-Grammatik·Monatsende] fehlt der Tag im Zielmonat, gilt das Monatsende; sonst derselbe Tag', () => {
   const V = frisch();
   assert.equal(V._fristDauerRechner('P1M')('2026-01-31'), '2026-02-28');
@@ -86,7 +110,6 @@ test('[Frist-Grammatik·Einlass] ein Rechtsraum-Modul mit P3M kommt über den Ei
 
 test('[Frist-Grammatik·Apostroph] das Apostroph ist ein erlaubter Tausendertrenner und gruppiert', () => {
   const V = frisch();
-  assert.ok(V.TEXTSATZ_REGELN_ERLAUBT.tausendertrenner.includes("'"));
   const verworfene = [];
   const regeln = V._textsatzRegelnPruefen({ tausendertrenner: "'", dezimaltrenner: '.' }, verworfene);
   assert.deepEqual(verworfene, []);

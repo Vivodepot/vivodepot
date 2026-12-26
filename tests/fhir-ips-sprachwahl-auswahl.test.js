@@ -3,9 +3,9 @@
    FHIR-IPS-Export: Feld-Auswahl und Sprachwahl zusammen (Probe zur Beobachtung der RbB xshare-l2, 02.11.2026)
    ───────────────────────────────────────────────────────────────────────────
    Gefahr: `exportAuswahlEphemerAnwenden` setzt die Sensibel-Markierung für die Dauer von `aufFortfahren` und stellt sie im
-   `finally` wieder her. Öffnet `aufFortfahren` nur das Sprachwahl-Modal (ipsExportSpracheWaehlen, ≥ 2 Sprachen) und kehrt
+   `finally` wieder her. Öffnet `aufFortfahren` nur das Sprachwahl-Modal (chooseDocumentLanguage, ≥ 2 Sprachen) und kehrt
    zurück, läuft der Bau des Bundles erst im Modal-Callback, also NACH der Wiederherstellung — die Auswahl der Person wäre weg.
-   Diese Probe fährt den echten Weg: flowGesundheitFhirExport → Übersicht (Teile wählen) → „Herausgeben“ → Sprachwahl →
+   Diese Probe fährt den echten Weg: flowSummaryExport → Übersicht (Teile wählen) → „Herausgeben“ → Sprachwahl →
    kernAPI.exportiere → Datei. Nicht fhirIpsBundle mit opt.sensibel.
    ═══════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
@@ -45,9 +45,9 @@ async function exportFahren(wahlFeld, sprache, vorab) {
     return box;
   };
   const sprachFeld = { value: sprache };
-  k.document.getElementById = (id) => (id === 'modal-inhalt' ? (modale.length ? boxBauen() : null) : id === 'ips-exportsprache' ? sprachFeld : echt(id));
+  k.document.getElementById = (id) => (id === 'modal-inhalt' ? (modale.length ? boxBauen() : null) : id === 'export-language' ? sprachFeld : echt(id));
 
-  V.flowGesundheitFhirExport();
+  V.flowSummaryExport('fhir-ips');
   assert.equal(modale.length, 1, 'die Übersicht öffnet sich');
   // „Etwas zurückhalten“ öffnen, dann jede Zeile auf den gewünschten Zustand klicken: nur wahlFeld geht mit.
   for (let n = 0; n < 200; n++) {
@@ -65,7 +65,7 @@ async function exportFahren(wahlFeld, sprache, vorab) {
   const uebersichtFertig = letztes().onPrimaer(() => {});
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(modale.length, vorSprachwahl + 1, 'danach öffnet sich das Sprachwahl-Modal');
-  assert.match(letztes().koerperHTML, /ips-exportsprache/, 'es ist das Sprachwahl-Modal');
+  assert.match(letztes().koerperHTML, /export-language/, 'es ist das Sprachwahl-Modal');
   letztes().onPrimaer(() => {});                                        // Sprache bestätigen
   await uebersichtFertig;
   // Seit L2 (Patient Summary per Link) folgt die Wahl „Herunterladen“ / „Link senden“ (wie beim Anlass-Auszug); hier: Herunterladen.
@@ -146,11 +146,11 @@ const tick = (ms) => new Promise((r) => setTimeout(r, ms || 0));
 function kernMitSpion() {
   const ersetze = (t, alt, neu) => { assert.equal(t.split(alt).length, 2, 'Vorbedingung, genau einmal im Kern: ' + alt); return t.replace(alt, neu); };
   let t = KERN;
-  // 1) mitVereinbarung: unmittelbar vor dem Bau (fortfahren) 2) EUDIW: vor def.baue 3) ISiK: vor isikDokumente; das Tor ist hier offen.
+  // 1) mitVereinbarung: unmittelbar vor dem Bau (fortfahren) 2) EUDIW: vor def.baue 3) ISiK: vor formatBundle; das Tor ist hier offen.
   t = ersetze(t, 'if (vb) return fortfahren(vb); });', 'if (vb) { if (window.__bauSpion) window.__bauSpion(); return fortfahren(vb); } });');
   t = ersetze(t, 'try { vc = def.baue(optionen || {}); } catch (e) { vc = null; }', 'if (window.__bauSpion) window.__bauSpion(); try { vc = def.baue(optionen || {}); } catch (e) { vc = null; }');
-  t = ersetze(t, 'const r = isikDokumente(undefined, { sensibel: !!(opt && opt.sensibel), urschriftBestaetigt: opt && opt.urschriftBestaetigt });', 'if (window.__bauSpion) window.__bauSpion(); const r = isikDokumente(undefined, { sensibel: !!(opt && opt.sensibel), urschriftBestaetigt: opt && opt.urschriftBestaetigt });');
-  t = ersetze(t, 'function isikErlaubnisFehlt(opt) {', 'function isikErlaubnisFehlt(opt) { return [];');
+  t = ersetze(t, 'const r = formatBundle(format, undefined, { sensibel: !!(opt && opt.sensibel), urschriftBestaetigt: opt && opt.urschriftBestaetigt });', 'if (window.__bauSpion) window.__bauSpion(); const r = formatBundle(format, undefined, { sensibel: !!(opt && opt.sensibel), urschriftBestaetigt: opt && opt.urschriftBestaetigt });');
+  t = ersetze(t, 'function formatBundleReasons(format, opt) {', 'function formatBundleReasons(format, opt) { return [];');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-auswahl-spion-'));
   const p = path.join(dir, 'vivodepot.html');
   fs.writeFileSync(p, t);
@@ -212,8 +212,8 @@ async function bisZweitesModal({ vorbereiten, start }) {
 // Zustand der Auswahl: das gewählte Feld ist nicht sensibel (geht mit), das andere ist es (bleibt zurück).
 function auswahlStand(V, z) {
   // Während des Exports setzt die Auswahl für JEDEN Kandidaten eine ausdrückliche Überschreibung (V.feldSensibelUeberschreibung).
-  const m = (V.getData().sensibelFelder || {});
-  const ue = (r) => (m[r.sektor] && Object.prototype.hasOwnProperty.call(m[r.sektor], r.feld)) ? !!m[r.sektor][r.feld] : undefined;
+  // Sie liegt seit 22.12.2026 über dem Depot, nicht darin; gelesen wird sie, wo jeder Ausgabeweg sie liest.
+  const ue = (r) => V.feldSensibelUeberschreibung(r.sektor, r.feld);
   return { gewaehltMit: ue(z.gewaehlt) === false, anderesZurueck: ue(z.anderes) === true };
 }
 const AUSWAHL_STEHT = { gewaehltMit: true, anderesZurueck: true };
@@ -235,7 +235,7 @@ for (const weg of ['ja', 'nein', 'abbruch']) {
         const doc = V.dokumentAnlegen({ typ: 'enduring-power-of-attorney', sektorId: 'advanceCare', name: 'Vorsorgevollmacht', gueltigAb: '2025-03-01' });
         V.dokumentSetzen(doc.id, 'mappeRef', { ref: mappeId });
       },
-      start: (V) => V.flowIsikExport(),
+      start: (V) => V.flowFormatBundleExport('isik'),
     });
     assert.equal(t.letztes().primaerLabel, t.V.STRINGS.isikUrschriftJa, 'es ist die Urschrift-Frage');
     offenPruefen(t, 'ISiK');
@@ -243,7 +243,7 @@ for (const weg of ['ja', 'nein', 'abbruch']) {
     else if (weg === 'nein') t.letztes().zweitAktion.handler(() => {});
     else t.letztes().onAbbrechen();
     await endePruefen(t, 'ISiK/' + weg, { gebaut: weg !== 'abbruch' });
-    GETRIEBEN.add('flowIsikExport');
+    GETRIEBEN.add('flowFormatBundleExport');
   });
 }
 
@@ -276,13 +276,13 @@ async function vereinbarungsWeg(name, start, { vorbereiten } = {}) {
   }
   GETRIEBEN.add(name);
 }
-test('[Auswahl·Klasse·Vereinbarung·flowGesundheitFhirExport] Sprachwahl, dann Vereinbarung offen', async () => {
+test('[Auswahl·Klasse·Vereinbarung·flowSummaryExport] Sprachwahl, dann Vereinbarung offen', async () => {
   // Zweites Modal ist hier die Sprachwahl; die Vereinbarung folgt. Getrieben bis zum Vereinbarungs-Dialog.
   for (const weg of ['abbruch', 'ohne-bedingung']) {
-    const t = await bisZweitesModal({ vorbereiten: (V) => V.bedingungFestlegen('SD-BASE', 'PDC-AI'), start: (V) => V.flowGesundheitFhirExport() });
-    assert.match(t.letztes().koerperHTML, /ips-exportsprache/);
+    const t = await bisZweitesModal({ vorbereiten: (V) => V.bedingungFestlegen('SD-BASE', 'PDC-AI'), start: (V) => V.flowSummaryExport('fhir-ips') });
+    assert.match(t.letztes().koerperHTML, /export-language/);
     const sp = t.V.ipsExportSprachen()[0];
-    t.k.document.getElementById = ((alt) => (id) => (id === 'ips-exportsprache' ? { value: sp } : alt(id)))(t.k.document.getElementById);
+    t.k.document.getElementById = ((alt) => (id) => (id === 'export-language' ? { value: sp } : alt(id)))(t.k.document.getElementById);
     t.letztes().onPrimaer(() => {});
     for (let n = 0; n < 100 && t.letztes().titel !== t.V.STRINGS.vereinbarungTitel; n++) await tick(10);
     assert.equal(t.letztes().titel, t.V.STRINGS.vereinbarungTitel);
@@ -291,7 +291,7 @@ test('[Auswahl·Klasse·Vereinbarung·flowGesundheitFhirExport] Sprachwahl, dann
     else { t.letztes().drittAktion.handler(() => {}); t.letztes().onPrimaer(() => {}); }
     await endePruefen(t, 'IPS/Vereinbarung/' + weg, { gebaut: weg !== 'abbruch' });
   }
-  GETRIEBEN.add('flowGesundheitFhirExport');
+  GETRIEBEN.add('flowSummaryExport');
 });
 test('[Auswahl·Klasse·Vereinbarung·flowBereichPdf] Vereinbarung offen', async () => {
   await vereinbarungsWeg('flowBereichPdf', (V) => V.flowBereichPdf('health'));
@@ -305,26 +305,27 @@ test('[Auswahl·Klasse·Vereinbarung·flowAnlassExport] Vereinbarung offen', asy
 test('[Auswahl·Klasse·Vereinbarung·flowZusammenstellungHerausgeben] Vereinbarung offen', async () => {
   await vereinbarungsWeg('flowZusammenstellungHerausgeben', (V) => V.flowZusammenstellungHerausgeben(['health.' + GEWAEHLT.feld, 'health.' + ANDERES.feld], 'Probe'));
 });
-test('[Auswahl·Klasse·Vereinbarung·flowEudiwUebergabe] Vereinbarung offen (wartet im aufFortfahren selbst)', async () => {
-  await vereinbarungsWeg('flowEudiwUebergabe', (V) => V.flowEudiwUebergabe('identity'));
+test('[Auswahl·Klasse·Vereinbarung·flowHandover] Vereinbarung offen (wartet im aufFortfahren selbst)', async () => {
+  await vereinbarungsWeg('flowHandover', (V) => V.flowHandover('identity'));
 });
 
 /* ── Wächter: die Aufrufer ─────────────────────────────────────────────────── */
 const AUFRUFER_UEBERSICHT = {
-  flowGesundheitFhirExport: { art: 'treibt', grund: 'Sprachwahl vor dem Bau (Modal), danach Vereinbarung' },
-  flowIsikExport: { art: 'treibt', grund: 'Urschrift-Frage vor dem Bau (Modal)' },
+  flowSummaryExport: { art: 'treibt', grund: 'Sprachwahl vor dem Bau (Modal), danach Vereinbarung' },
+  flowFormatBundleExport: { art: 'treibt', grund: 'Urschrift-Frage vor dem Bau (Modal)' },
   flowAnlassExport: { art: 'treibt', grund: 'Bau erst im Callback von mitVereinbarung' },
   flowBereichPdf: { art: 'treibt', grund: 'Bau erst im Callback von mitVereinbarung' },
   flowZusammenstellungHerausgeben: { art: 'treibt', grund: 'Bau erst im Callback von mitVereinbarung' },
-  flowEudiwUebergabe: { art: 'treibt', grund: 'Vereinbarung vor dem Bau, aufFortfahren gibt das Versprechen von _eudiwAusgeben zurück' },
-  flowKbvPkaExport: { art: 'synchron', grund: 'kbvPkaVollmacht baut die Bundles vor mitVereinbarung und vor dem Hinweis-Modal',
-    belege: [/const r = kbvPkaVollmacht\(undefined, \{ sensibel: !!\(opt && opt\.sensibel\) \}\);[\s\S]{0,400}mitVereinbarung\('kbv-pka'/] },
+  flowHandover: { art: 'treibt', grund: 'Vereinbarung vor dem Bau, aufFortfahren gibt das Versprechen von _handoverOutput zurück' },
+  flowDocumentSeriesExport: { art: 'synchron', grund: 'formatDocuments baut die Bundles vor mitVereinbarung und vor dem Hinweis-Modal',
+    belege: [/const r = formatDocuments\(format, undefined, \{ sensibel: !!\(opt && opt\.sensibel\) \}\);[\s\S]{0,400}mitVereinbarung\(format,/] },
   flowVollDepotPdf: { art: 'synchron', grund: 'vollDepotModell steht am Anfang von bauen; die Einbetten-Frage (U2-ADR-476) kommt erst bei der Ausgabe (pdfAusgabeBlob, 30.11.2026)',
     belege: [/const bauen = \(opt, zweckVorgabe\) => \{\s*const modell = vollDepotModell\(opt\);/] },
-  flowFormatExport: { art: 'synchron', grund: 'der Anhang-Dialog (_formatAnhangWahl) erscheint nur bei def.anhaenge; kein Format der Registry hat welche; der Weg hält die Auswahl über sein Versprechen trotzdem',
+  // The PDF, the link and the way back to a question run after the overview has closed (2026-12-25); driven in its own file.
+  flowFormatExport: { art: 'treibt', grund: 'Datei im Fenster der Übersicht; PDF, Link und der Weg zurück zur Frage erst danach', probe: 'format-pdf-keeps-selection.test.js',
     belege: [/new Promise\(\(fertig, scheitern\) => \{[^\n]*\n\s*const r = _formatAnhangWahl\(/] },
-  flowGespraechsblatt: { art: 'synchron', grund: 'gespraechsblattModell steht am Anfang von bauen, vor mitVereinbarung und vor dem Druck-Overlay (U2-ADR-523)',
-    belege: [/const bauen = \(exportOpt\) => \{\s*const modell = gespraechsblattModell\(adressat, ausschnitt, exportOpt\);/] },
+  openQuestionSheet: { art: 'synchron', grund: 'questionSheetModel steht am Anfang von build, vor mitVereinbarung und vor dem Druck-Overlay (U2-ADR-523)',
+    belege: [/const build = \(exportOpt\) => \{\s*const model = questionSheetModel\(recipient, fields, exportOpt\);/] },
   flowHerausgeben: { art: 'synchron', grund: 'gibt nichts aus: mit nurAuswahl reicht das Fenster die Wahl an den Schritt Übergabe; gebaut wird erst in der gewählten Form, die das Fenster mit vorab durch dieselbe Stelle führt',
     belege: [/nurAuswahl: true,\s*aufFortfahren: \(auswahl\) => flowHerausgabeUebergabe\(sektorId, auswahl\),/, /if \(opt && opt\.nurAuswahl\) \{ if \(typeof opt\.aufFortfahren === 'function'\) opt\.aufFortfahren\(\{ gewaehlt \}\); return; \}/] },
   _anfrageHerausgeben: { art: 'wartet', grund: 'aufFortfahren ist async und baut selbst (anfrageAntwortDatensatzGeprueft); die Übersicht wartet darauf',
@@ -347,7 +348,8 @@ test('[Auswahl·Klasse·Wächter] jeder Aufrufer von flowExportUebersicht steht 
   assert.deepEqual(ist, Object.keys(AUFRUFER_UEBERSICHT).sort(), 'ein neuer (oder entfernter) Aufrufer von flowExportUebersicht: erst treiben oder als „baut synchron“ begründen');
   for (const [name, e] of Object.entries(AUFRUFER_UEBERSICHT)) {
     assert.ok(['treibt', 'synchron', 'wartet'].includes(e.art) && e.grund, name + ': Art und Grund');
-    if (e.art === 'treibt') assert.ok(GETRIEBEN.has(name), name + ' ist als „treibt“ eingetragen, wurde aber nicht getrieben');
+    if (e.art === 'treibt' && e.probe) assert.match(fs.readFileSync(path.join(__dirname, e.probe), 'utf8'), new RegExp('\\bV\\.' + name + '\\('), name + ': die genannte Probe treibt ihn');
+    else if (e.art === 'treibt') assert.ok(GETRIEBEN.has(name), name + ' ist als „treibt“ eingetragen, wurde aber nicht getrieben');
     for (const b of e.belege || []) assert.ok(b.test(KERN), name + ': der Beleg für „' + e.art + '“ steht nicht mehr im Kern');
   }
   assert.equal((KERN.match(/\banhaenge:\s*\[/g) || []).length, 0, 'ein Format der Registry hat jetzt Anhänge: flowFormatExport treiben');
@@ -355,7 +357,7 @@ test('[Auswahl·Klasse·Wächter] jeder Aufrufer von flowExportUebersicht steht 
 test('[Auswahl·Klasse·Wächter] exportAuswahlEphemerAnwenden rufen nur die zwei Zweige von flowExportUebersicht, mit dem Versprechen von aufFortfahren', () => {
   assert.deepEqual(aufruferVon('(?<![A-Za-z_])await exportAuswahlEphemerAnwenden\\(').sort(), ['flowExportUebersicht']);
   assert.equal((KERN.match(/await exportAuswahlEphemerAnwenden\(/g) || []).length, 2, 'ein weiterer Aufruf: Positivliste erweitern und treiben');
-  assert.ok(/await Promise\.resolve\(aufFortfahren\(\{ sensibel: false, _zurueckgehaltenAnzahl: zurueckgehaltenAnzahl \}\)\);\s*\}\s*finally \{/.test(KERN), 'das finally wartet auf aufFortfahren');
+  assert.ok(/await Promise\.resolve\(aufFortfahren\(\{ sensibel: false, _zurueckgehaltenAnzahl: zurueckgehaltenAnzahl, _auswahl: auswahlFesthalten\(schicht\) \}\)\);\s*\}\s*finally \{/.test(KERN), 'das finally wartet auf aufFortfahren');
 });
 
 test('[Auswahl·Klasse·Wächter·Rot-Beweis] ein gepflanzter neuer Aufrufer fällt auf, ebenso ein finally, das nicht wartet', () => {
@@ -363,9 +365,9 @@ test('[Auswahl·Klasse·Wächter·Rot-Beweis] ein gepflanzter neuer Aufrufer fä
   const ist = aufruferVon('(?<![A-Za-z_])flowExportUebersicht\\(\\{', gepflanzt).filter((n) => n !== 'flowExportUebersicht');
   assert.notDeepEqual(ist, Object.keys(AUFRUFER_UEBERSICHT).sort(), 'der gepflanzte Aufrufer muss die Positivliste sprengen');
   assert.ok(ist.includes('flowGepflanzterExport'));
-  const ohneWarten = KERN.replace('await Promise.resolve(aufFortfahren({ sensibel: false, _zurueckgehaltenAnzahl: zurueckgehaltenAnzahl }));',
-    'aufFortfahren({ sensibel: false, _zurueckgehaltenAnzahl: zurueckgehaltenAnzahl });');
+  const ohneWarten = KERN.replace('await Promise.resolve(aufFortfahren({ sensibel: false, _zurueckgehaltenAnzahl: zurueckgehaltenAnzahl, _auswahl: auswahlFesthalten(schicht) }));',
+    'aufFortfahren({ sensibel: false, _zurueckgehaltenAnzahl: zurueckgehaltenAnzahl, _auswahl: auswahlFesthalten(schicht) });');
   assert.notEqual(ohneWarten, KERN, 'die Pflanzstelle muss im Kern stehen');
-  assert.ok(!/await Promise\.resolve\(aufFortfahren\(\{ sensibel: false, _zurueckgehaltenAnzahl: zurueckgehaltenAnzahl \}\)\);\s*\}\s*finally \{/.test(ohneWarten),
+  assert.ok(!/await Promise\.resolve\(aufFortfahren\(\{ sensibel: false, _zurueckgehaltenAnzahl: zurueckgehaltenAnzahl, _auswahl: auswahlFesthalten\(schicht\) \}\)\);\s*\}\s*finally \{/.test(ohneWarten),
     'ein finally ohne Warten muss den Beleg verlieren');
 });

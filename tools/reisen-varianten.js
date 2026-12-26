@@ -4,7 +4,7 @@
    Cognitive-Walkthrough-Reisen
    ────────────────────────────────────────────────────────────────────────────
    Auftrag M1_Messgeraet_Haerten, Zug 4 (03.08.2026). 15 der 37 unerreichten
-   Regeln (`.pv-dok*`, `.nfb-*`, `#notfallblatt-overlay`, Zug-2-Bericht §4b)
+   Regeln (`.pv-dok*`, `.nfb-*`, `#sheet-overlay`, Zug-2-Bericht §4b)
    hängen an einer einzigen abgewählten Entscheidung: beide echten Reisen
    rufen bei `S4-notfallblatt-angebot` `einmalDialogeSchliessen()` — sie lehnen
    das Notfallblatt-Angebot ab. Diese Datei baut den fehlenden Zweig NACH,
@@ -54,7 +54,7 @@ const NOTFALLBLATT_ANGENOMMEN = {
         // Seit S2 (31.10.2026) steht das Passwort-Blatt in Schritt 2 des Anlegens neben dem Code; kein eigenes Angebot danach.
         await seite.waitForSelector('#whc-angebot', { state: 'visible', timeout: 10000 });
         await seite.click('#whc-pw-blatt', { timeout: 5000 });
-        await seite.waitForSelector('#notfallblatt-overlay', { state: 'visible', timeout: 5000 });
+        await seite.waitForSelector('#sheet-overlay', { state: 'visible', timeout: 5000 });
       },
     },
   ],

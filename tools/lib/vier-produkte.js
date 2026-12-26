@@ -27,7 +27,7 @@
    ════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
-const { vorlageAufloesen, vorlagenOrdnerAufloesen } = require('./vorlage-aufloesen.js');
+const { vorlageAufloesen, sammelAufloesen, vorlagenOrdnerAufloesen } = require('./vorlage-aufloesen.js');
 
 const REPO = path.join(__dirname, '..', '..');
 
@@ -115,6 +115,9 @@ const BEREICHE_BEKANNT_PRODUKT = fs.existsSync(BEREICHE_BEKANNT_MIT_TEXTEN_PFAD)
 // (Aktualisierungen, QR-Leser, Ablage, Abholen, Zurücknehmen, Pod-Brücke). Jedes Produkt backt sie in AB_WERK_BRANDING_PRODUKT;
 // ein White-Label-Produkt backt stattdessen sein eigenes Marken-Modul.
 const MARKE_VIVODEPOT_PFAD = path.join(REPO, 'tools', 'marken', 'vivodepot-marke.json');
+/* Der Bedingungskatalog ab Werk (22.12.2026, Entscheidung 19.12.2026; Region AB_WERK_BEDINGUNGSKATALOG). Alle vier Produkte tragen
+   denselben; der Kern ohne Rezept hat keinen. */
+const BEDINGUNGSKATALOG_PFAD = path.join(REPO, 'tools', 'bedingungskatalog', 'vivodepot-bedingungskatalog.json');
 // Die Bereiche der Berufsmodule zum Benennen (modulTyp bereicheBenennen, 20.10.2026): eine eigene Zutat jedes Produkts, nur in
 // Anzeigeform, eingespeist wie eine Mitschrift aus einer Datei; erzeugt vom selben (nicht öffentlichen) Werkzeug wie die Datei oben. Öffentlich fehlt sie.
 const BEREICHE_BENENNEN_PFAD = path.join(REPO, 'tools', 'berufsmodule-benennen', 'vivodepot-bereiche-benennen.json'); // zuschnitt-privat: öffentlich fehlt der Ordner, das Produkt backt dann keine
@@ -176,12 +179,12 @@ const DOKUMENT_MODUL_PFADE_4 = Object.freeze([
   'vivodepot-dokumentmodul-vorsorgevollmacht.json', 'vivodepot-dokumentmodul-betreuungsverfuegung.json',
 ].map((datei) => path.join(DOKUMENT_MODUL_VERZEICHNIS, datei)));
 
-// Gerüst-Schnitt S2/S6 (20.09.2026): die Dokument-Wortlaute, vormals AB_WERK_DOKUMENTE_DE im Kern, jetzt eine Moduldatei (modulTyp
+// Gerüst-Schnitt S2/S6 (20.09.2026): die Dokument-Wortlaute, vormals im Kern, jetzt eine Moduldatei (modulTyp
 // 'dokumente'), in jedem Bürgerprodukt. Seit U2-ADR-507 (Nachtrag 29.10.2026) trägt sie nur noch die Textteile der Patientenverfügung
 // und den Umschlag ihres Assistenten; die Schritte von Patientenverfügung und Vollmacht stehen als Bauplan im Rechtsraum-Modul.
 const DOKUMENTE_DE_PFAD = path.join(DOKUMENT_MODUL_VERZEICHNIS, 'vivodepot-dokumente-de.json');
 // U2-ADR-507 (Nachtrag 29.10.2026): der KI-Korpus ist eigene Redaktion (U2-ADR-396) und steht in einer eigenen Moduldatei (modulTyp
-// 'kiKorpus', Region AB_WERK_KI_KORPUS), in jedem Bürgerprodukt; Pro trägt ihn nicht.
+// 'dokumente', seit 24.12.2026 derselbe Typ wie die Datei darüber), in jedem Bürgerprodukt; Pro trägt ihn nicht.
 const KI_KORPUS_PFAD = path.join(DOKUMENT_MODUL_VERZEICHNIS, 'vivodepot-ki-korpus.json');
 // Pro P2 (24.10.2026, U2-ADR-243 §9): Pro bietet keine Gesundheit an und trägt kein Dokumentmodul; diese schlanke Datei hält nur die
 // Schritte der Patientenverfügung, damit vorhandene Festlegungen ruhend lesbar bleiben. Seit U2-ADR-507 ist sie eine Bauplan-Ergänzung
@@ -271,11 +274,54 @@ const PRUEFMODUL_EINHEITEN_PFAD = path.join(REPO, 'tools', 'ucum-einheiten-pruef
 /* Format-Module ab Werk (05.12.2026, U2-ADR-530): die Messreihe eines Geräte-Exports (Region AB_WERK_FORMATMODUL_QUELLEN). Eine Liste
    für alle vier Produkte: Pro ist Privat plus Berufsmodule und trägt dieselben Format-Module (Entscheid Pro nach E2, 05.12.2026). */
 // 09.12.2026: dazu die Ausgabe der Messwerte als HL7 FHIR R4 (Format-Modul mit Teil `ausgabe`); der Kern setzt sie nicht selbst zusammen.
+/* Kern raus, Klasse 5 (19.12.2026): die Formate des Produkts und ihre Zuordnungstabellen (tools/format-module/, gezogen mit
+   tools/format-module-aus-kern-ziehen.js). Alle vier Produkte tragen dieselben; ein Produkt ohne sie bietet kein Fachformat an. */
+const FORMAT_EINTRAG_PFADE = Object.freeze(fs.readdirSync(path.join(REPO, 'tools', 'format-module')).filter((n) => n.endsWith('-modul.json')).sort()
+  .map((n) => path.join(REPO, 'tools', 'format-module', n)));
+/* Inhalts-Module ab Werk (22.12.2026, Entscheidung 19.12.2026): die Tabellen, die bis dahin im Kern standen (Region AB_WERK_INHALT_QUELLEN).
+   Alle vier Produkte tragen dieselben. Die Module der Notfallkarte (tools/lib/notfall-karte-module.js) kommen in eine eigene Region. */
+const INHALT_MODUL_PFADE = Object.freeze(['ausgabe-zwecke', 'bereich-ablauf', 'ereignis-achse', 'event-notices', 'erkennung-leitfelder', 'korb1-gruppen', 'lese-sichten', 'statuskarten',
+  // Altbestand (22.12.2026): womit der Kern ältere Dateien und die der Vorgänger-App liest.
+  'akzente-frueher', 'altbestand-stufen', 'b16-felder', 'b16-instrumente', 'b16-schritte', 'bereichsnamen-frueher', 'code-listen', 'dokumenttypen-frueher', 'fim-bezuege', 'format-schluessel-zuordnung', 'fruehere-felder', 'kennungs-zuordnung', 'pro-identitaet-frueher', 'situationsfelder-frueher', 'standards-seite', 'terminologie-begriffe',
+  // Codes, die als ein anderer gelesen werden (23.12.2026).
+  'rechtsraum-alias',
+  // Intervals of the product in days (23.12.2026).
+  'product-intervals',
+  // Certificates of the publishers of the official templates; the core checks each one against its own anchor (23.12.2026).
+  'official-template-certificates',
+  'sprach-rahmen', 'institutions-arten',
+  // What stands where on the flowing sheets of the PDF (drawFlowSheet).
+  'sheet-answer', 'sheet-depot', 'sheet-document', 'sheet-emergency', 'sheet-situation', 'sheet-withdrawal',
+  // Sheets to fill in by hand and where they are offered (2026-12-23).
+  'hand-sheets',
+  // What the dialog names per list when two versions of a file are merged (2026-12-25).
+  'merge-view',
+  // Questions on entries and the sheet for one conversation (2026-12-23).
+  'question-sheet',
+  // The card: key of the saved choice, texts, names of the files (2026-12-23).
+  'card',
+  // The view to read quickly: mode, texts, groups and their order (2026-12-23).
+  'quick-view',
+  // Intervals for the reminder to check a document, with their texts (2026-12-23).
+  'document-reminders',
+  // Arten von Einträgen mit Einzelangaben (23.12.2026).
+  'entry-kinds',
+  // Vorsorge (22.12.2026): Dokumente, Ablauf, Regeln und Texte.
+  'vorsorge-ablauf', 'vorsorge-dokumente', 'vorsorge-regeln', 'vorsorge-texte',
+  // Vertretung (23.12.2026): Grundlagen mit Umfang, Nachweise, Vorbelegung und Ablauf, Zeilenfilter.
+  'acting-person', 'list-row-filters', 'representation-grounds', 'representation-proofs', 'representation-rules', 'row-references',
+  // Names of situations and assistants that no module from outside may take (2026-12-24).
+  'reserved-names', 'number-lengths', 'common-passwords', 'depot-tones']
+  .map((n) => path.join(REPO, 'tools', 'inhalt-module', n + '-inhalt-modul.json')).concat(require('./notfall-karte-module.js').NOTFALL_KARTE_PFADE));
 const FORMATMODUL_PFADE = Object.freeze([path.join(REPO, 'tools', 'geraete-apple-health-modul.json'), path.join(REPO, 'tools', 'fhir-messwerte-ausgabe-modul.json')]); // zuschnitt-privat: nur der Produktbau liest diese Pfade; öffentlich tritt für das Apple-Health-Modul das erfundene Gegenstück ein (tools/lib/vorlage-aufloesen.js)
 /* Prüfmodul Studio-Ausgaben (07.12.2026): Kernregeln aus hl7.fhir.r4.core für Questionnaire, QuestionnaireResponse,
    CodeSystem und Bundle collection, Ressourcen ohne erklärtes Profil (die Ausgaben des Studios, die der Kern als Anfrage und Antwort liest).
    Gebaut von tools/ig-regelauszug-bauen.js (--ohne-profil). Das Studio übernimmt die Prüfmodule des Kern-Produkts. */
 const PRUEFMODUL_STUDIO_AUSGABEN_PFAD = path.join(REPO, 'tools', 'pruefmodul-studio-ausgaben.json');
+/* Die Originale der Gesundheit (23.12.2026): Laborbefund, Laborbericht nach MyHealth@EU, Entlassbrief und Patientenkurzakte als Dokumenttypen aus
+   einem Prüfmodul der Art dokumenttyp@1. Es steht vor jedem anderen Modul dieser Art, der erste Eintrag eines Typs oder Pakets gilt. Ohne ein Modul
+   dieser Art wird kein Produkt gebaut. Probe: tests/original-types-from-module.test.js. */
+const ORIGINALE_GESUNDHEIT_PFAD = path.join(REPO, 'tools', 'originale-gesundheit-dokumenttyp-modul.json');
 /* ePI-Packungsbeilage (17.12.2026): die elektronische Packungsbeilage (EU ePI 1.0.0, FHIR R5) als Dokumenttyp aus einem Prüfmodul der Art
    dokumenttyp@1, dazu ihre Beschriftung je Sprache als Textmodul. Jedes Produkt schaltet beides ein; eine weitere Sprache ist ein
    weiteres Textmodul. Probe: tests/epi-packungsbeilage-modul.test.js. */
@@ -297,12 +343,18 @@ const PRO_SITUATIONEN_PFAD_EN = path.join(REPO, 'tools', 'templates', 'vivodepot
 /* Notar in Pro RUHT (Nachtrag U2-ADR-427, Entscheidung der Geschäftsführung 07.10.2026): das Notariatsmodul (Kanzleivertretung)
    kommt für den Erstverkauf nicht ab Werk in pro-de/pro-en; es kehrt mit der Berufsmodul-Wahl beim Kauf zurück (ADR 489). Die
    Moduldateien bleiben im Bestand (PRO_NOTAR_TEMPLATE_PFAD_DE/EN oben). Das Verbot steht im DoD-Werkzeug (TEMPLATES_VERBOTEN_JE_SLUG). */
+/* App-Angaben (22.12.2026): Name, Farben, Icons und Beschreibung der installierten Anwendung (Home-Bildschirm, Browser-Tab,
+   Web-Manifest), modulTyp appAngaben. Markenteil und Sprachteil sind zwei Module; jedes Produkt trägt beide, angehängt an
+   modulPfade. Eine andere Marke oder Sprache tauscht die Datei. Ohne sie bricht der Produktbau ab. */
+const APP_ANGABEN_PFADE = Object.freeze(require('./app-angaben.js').APP_ANGABEN_DATEIEN.map((d) => path.join(REPO, 'tools', d)));
+/* Grundstil (23.12.2026): der Text der Stilelemente design-system und schutz-stil, gemeinsam für jedes Rezept (tools/grundstil-modul.js). */
+const GRUNDSTIL_PFAD = path.join(REPO, 'tools', 'erscheinung', 'grundstil', 'grundstil-modul.json');
 const PRODUKTE_ALLE = Object.freeze([
-  Object.freeze({ slug: 'privat-de', sprache: 'de', sprachModulPfad: DE_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: null, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PRODUKT, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRIVAT_13.concat(DOKUMENT_MODUL_PFADE_4, [DOKUMENTE_DE_PFAD, KI_KORPUS_PFAD, RECHTSRAUM_DE_PFAD], RECHTSRAUM_TEXTSATZ_DE_PFADE, RECHTSRAUM_BAUPLAN_PFADE, STANDARD_VORLAGEN_PFADE_4, [BEREICHE_NATIV_KATALOG_PFAD, LEBENSLAGEN_KATALOG_PFAD, FELD_UMZUEGE_PFAD, HILFE_THEMEN_PFAD], AB_WERK_FIXTURE_PFADE_4, [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD, PRUEFMODUL_STUDIO_AUSGABEN_PFAD, PRUEFMODUL_EINHEITEN_PFAD], EPI_PACKUNGSBEILAGE_PFADE, FORMATMODUL_PFADE, FORMATMODUL_TEXTSATZ_PFADE, [AMTLICHE_VORLAGEN_PFAD], [ANGEHOERIGEN_VORLAGE_PFAD_DE], [SPRACHANGEBOT_EN_PFAD]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD]), markePfad: MARKE_VIVODEPOT_PFAD }),
-  Object.freeze({ slug: 'privat-en', sprache: 'en', sprachModulPfad: EN_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: null, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PRODUKT, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRIVAT_13.concat(DOKUMENT_MODUL_PFADE_4, [DOKUMENTE_DE_PFAD, KI_KORPUS_PFAD, RECHTSRAUM_DE_PFAD], RECHTSRAUM_TEXTSATZ_DE_PFADE, RECHTSRAUM_BAUPLAN_PFADE, STANDARD_VORLAGEN_PFADE_4, [BEREICHE_NATIV_KATALOG_PFAD, LEBENSLAGEN_KATALOG_PFAD, FELD_UMZUEGE_PFAD, HILFE_THEMEN_PFAD], AB_WERK_FIXTURE_PFADE_4, [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD, PRUEFMODUL_STUDIO_AUSGABEN_PFAD, PRUEFMODUL_EINHEITEN_PFAD], EPI_PACKUNGSBEILAGE_PFADE, FORMATMODUL_PFADE, FORMATMODUL_TEXTSATZ_PFADE, [AMTLICHE_VORLAGEN_PFAD], [ANGEHOERIGEN_VORLAGE_PFAD_EN]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD]), markePfad: MARKE_VIVODEPOT_PFAD }),
-  Object.freeze({ slug: 'pro-de', sprache: 'de', sprachModulPfad: DE_PRO_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: PRO_MODUL_PFAD, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PRODUKT, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRO_6.concat([BEREICH_TEMPLATE_PFAD_IDENTITY_PRO], [PRO_DOKUMENTE_FESTLEGUNGEN_PFAD], [RECHTSRAUM_DE_PFAD], RECHTSRAUM_TEXTSATZ_DE_PFADE, [BEREICHE_NATIV_KATALOG_PFAD, FELD_UMZUEGE_PFAD, FELD_UMZUEGE_PRO_PFAD, HILFE_THEMEN_PFAD, HILFE_THEMEN_PRO_PFAD], [PRO_SITUATIONEN_PFAD_DE], [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD, PRUEFMODUL_STUDIO_AUSGABEN_PFAD, PRUEFMODUL_EINHEITEN_PFAD], EPI_PACKUNGSBEILAGE_PFADE, FORMATMODUL_PFADE, FORMATMODUL_TEXTSATZ_PFADE, [SPRACHANGEBOT_EN_PRO_PFAD]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD, ...PRO_AUSZUG_PFADE_DE, ...PRO_E2_VORLAGE_PFADE_DE]), markePfad: MARKE_VIVODEPOT_PFAD }),
-  Object.freeze({ slug: 'pro-en', sprache: 'en', sprachModulPfad: EN_PRO_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: PRO_MODUL_PFAD_EN, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PRODUKT, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRO_6.concat([BEREICH_TEMPLATE_PFAD_IDENTITY_PRO], [PRO_DOKUMENTE_FESTLEGUNGEN_PFAD], [RECHTSRAUM_DE_PFAD], RECHTSRAUM_TEXTSATZ_DE_PFADE, [BEREICHE_NATIV_KATALOG_PFAD, FELD_UMZUEGE_PFAD, FELD_UMZUEGE_PRO_PFAD, HILFE_THEMEN_PFAD, HILFE_THEMEN_PRO_PFAD], [PRO_SITUATIONEN_PFAD_EN], [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD, PRUEFMODUL_STUDIO_AUSGABEN_PFAD, PRUEFMODUL_EINHEITEN_PFAD], EPI_PACKUNGSBEILAGE_PFADE, FORMATMODUL_PFADE, FORMATMODUL_TEXTSATZ_PFADE), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD, ...PRO_AUSZUG_PFADE_EN, ...PRO_E2_VORLAGE_PFADE_EN]), markePfad: MARKE_VIVODEPOT_PFAD }),
-]);
+  Object.freeze({ slug: 'privat-de', sprache: 'de', sprachModulPfad: DE_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: null, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PRODUKT, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRIVAT_13.concat(DOKUMENT_MODUL_PFADE_4, [DOKUMENTE_DE_PFAD, KI_KORPUS_PFAD, RECHTSRAUM_DE_PFAD], RECHTSRAUM_TEXTSATZ_DE_PFADE, RECHTSRAUM_BAUPLAN_PFADE, STANDARD_VORLAGEN_PFADE_4, [BEREICHE_NATIV_KATALOG_PFAD, BEDINGUNGSKATALOG_PFAD, LEBENSLAGEN_KATALOG_PFAD, FELD_UMZUEGE_PFAD, HILFE_THEMEN_PFAD], AB_WERK_FIXTURE_PFADE_4, [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD, PRUEFMODUL_STUDIO_AUSGABEN_PFAD, PRUEFMODUL_EINHEITEN_PFAD, ORIGINALE_GESUNDHEIT_PFAD], EPI_PACKUNGSBEILAGE_PFADE, INHALT_MODUL_PFADE, FORMATMODUL_PFADE, FORMAT_EINTRAG_PFADE, FORMATMODUL_TEXTSATZ_PFADE, [AMTLICHE_VORLAGEN_PFAD], [ANGEHOERIGEN_VORLAGE_PFAD_DE], [SPRACHANGEBOT_EN_PFAD]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD]), markePfad: MARKE_VIVODEPOT_PFAD }),
+  Object.freeze({ slug: 'privat-en', sprache: 'en', sprachModulPfad: EN_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: null, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PRODUKT, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRIVAT_13.concat(DOKUMENT_MODUL_PFADE_4, [DOKUMENTE_DE_PFAD, KI_KORPUS_PFAD, RECHTSRAUM_DE_PFAD], RECHTSRAUM_TEXTSATZ_DE_PFADE, RECHTSRAUM_BAUPLAN_PFADE, STANDARD_VORLAGEN_PFADE_4, [BEREICHE_NATIV_KATALOG_PFAD, BEDINGUNGSKATALOG_PFAD, LEBENSLAGEN_KATALOG_PFAD, FELD_UMZUEGE_PFAD, HILFE_THEMEN_PFAD], AB_WERK_FIXTURE_PFADE_4, [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD, PRUEFMODUL_STUDIO_AUSGABEN_PFAD, PRUEFMODUL_EINHEITEN_PFAD, ORIGINALE_GESUNDHEIT_PFAD], EPI_PACKUNGSBEILAGE_PFADE, INHALT_MODUL_PFADE, FORMATMODUL_PFADE, FORMAT_EINTRAG_PFADE, FORMATMODUL_TEXTSATZ_PFADE, [AMTLICHE_VORLAGEN_PFAD], [ANGEHOERIGEN_VORLAGE_PFAD_EN]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD]), markePfad: MARKE_VIVODEPOT_PFAD }),
+  Object.freeze({ slug: 'pro-de', sprache: 'de', sprachModulPfad: DE_PRO_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: PRO_MODUL_PFAD, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PRODUKT, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRO_6.concat([BEREICH_TEMPLATE_PFAD_IDENTITY_PRO], [PRO_DOKUMENTE_FESTLEGUNGEN_PFAD], [RECHTSRAUM_DE_PFAD], RECHTSRAUM_TEXTSATZ_DE_PFADE, [BEREICHE_NATIV_KATALOG_PFAD, BEDINGUNGSKATALOG_PFAD, FELD_UMZUEGE_PFAD, FELD_UMZUEGE_PRO_PFAD, HILFE_THEMEN_PFAD, HILFE_THEMEN_PRO_PFAD], [PRO_SITUATIONEN_PFAD_DE], [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD, PRUEFMODUL_STUDIO_AUSGABEN_PFAD, PRUEFMODUL_EINHEITEN_PFAD, ORIGINALE_GESUNDHEIT_PFAD], EPI_PACKUNGSBEILAGE_PFADE, INHALT_MODUL_PFADE, FORMATMODUL_PFADE, FORMAT_EINTRAG_PFADE, FORMATMODUL_TEXTSATZ_PFADE, [SPRACHANGEBOT_EN_PRO_PFAD]), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD, ...PRO_AUSZUG_PFADE_DE, ...PRO_E2_VORLAGE_PFADE_DE]), markePfad: MARKE_VIVODEPOT_PFAD }),
+  Object.freeze({ slug: 'pro-en', sprache: 'en', sprachModulPfad: EN_PRO_MODUL_PFAD, erscheinungsbildModulPfad: ERSCHEINUNGSBILD_AB_WERK_PFAD, proModulPfad: PRO_MODUL_PFAD_EN, bereichsErsatzPfad: null, vorlagenPfad: null, bereicheBekanntPfad: BEREICHE_BEKANNT_PRODUKT, bereicheBenennenPfad: BEREICHE_BENENNEN_PRODUKT, modulPfade: BEREICH_TEMPLATE_PFADE_PRO_6.concat([BEREICH_TEMPLATE_PFAD_IDENTITY_PRO], [PRO_DOKUMENTE_FESTLEGUNGEN_PFAD], [RECHTSRAUM_DE_PFAD], RECHTSRAUM_TEXTSATZ_DE_PFADE, [BEREICHE_NATIV_KATALOG_PFAD, BEDINGUNGSKATALOG_PFAD, FELD_UMZUEGE_PFAD, FELD_UMZUEGE_PRO_PFAD, HILFE_THEMEN_PFAD, HILFE_THEMEN_PRO_PFAD], [PRO_SITUATIONEN_PFAD_EN], [IPS_BEGLEITTEXT_PFAD], [PRUEFMODUL_FHIR_DOKUMENTE_PFAD, PRUEFMODUL_STUDIO_AUSGABEN_PFAD, PRUEFMODUL_EINHEITEN_PFAD, ORIGINALE_GESUNDHEIT_PFAD], EPI_PACKUNGSBEILAGE_PFADE, INHALT_MODUL_PFADE, FORMATMODUL_PFADE, FORMAT_EINTRAG_PFADE, FORMATMODUL_TEXTSATZ_PFADE), templatePfade: Object.freeze([ZUGANG_RECHT_TEMPLATE_PFAD, ERBSCHEIN_TEMPLATE_PFAD, ...PRO_AUSZUG_PFADE_EN, ...PRO_E2_VORLAGE_PFADE_EN]), markePfad: MARKE_VIVODEPOT_PFAD }),
+].map((p) => Object.freeze({ ...p, modulPfade: (p.modulPfade || []).concat(APP_ANGABEN_PFADE, [GRUNDSTIL_PFAD]) })));
 /* Im öffentlichen Zuschnitt fehlen die Vorlagen der zweiten Schicht (Pro und andere) und haben kein erfundenes Gegenstück: dort besteht PRODUKTE nur aus den Produkten, die
    sich bauen lassen. Jeder Aufrufer, der alle Produkte durchläuft (der Bauweg, die E2E-Vorbereitung, die Gates), sieht damit die baubaren und bricht nicht an einem
    Produkt, das es dort nicht gibt. Im Kanon bleibt es bei allen vier: fehlt dort eine Vorlage, wirft vorlageAufloesen beim Gebrauch (kein stilles Weglassen, tools/lib/vorlage-aufloesen.js). */
@@ -339,6 +391,9 @@ const PRODUKTE = require('./wurzel-kopfzeile.js').wurzelIstOeffentlich(REPO)
    steht der deutsche Satz nicht mehr im Kern, sondern in `tools/textsatz-de-modul.json`; wer eine Textänderung gegen eine Wegwerf-Kopie pflanzen will
    (ein nicht öffentliches Werkzeug), mutiert diese Kopie, nicht die geteilte Datei im Arbeitsbaum. */
 function modulDateienFuer(p, opts) {
+  /* Das Studio (19.12.2026): seine Oberflächentexte liest es zur Laufzeit aus den Modulen ab Werk; welche Dateien das sind, sagt
+     die Signatur der Module (tools/build-studio-textsatz.js, istStudioTextsatz), nicht eine Liste hier. */
+  if (p === 'studio') return require('../build-studio-textsatz.js').studioModulDateien();
   const basis = [p.sprachModulPfad, p.erscheinungsbildModulPfad, p.bereichsErsatzPfad, p.vorlagenPfad, p.proModulPfad, p.bereicheBekanntPfad, p.bereicheBenennenPfad, p.markePfad, ...(p.modulPfade || []), ...(p.templatePfade || [])].filter(Boolean);
   const bereichsUeberschreibung = opts && opts.bereichTemplateVerzeichnis;
   const fixtureUeberschreibung = opts && opts.abWerkFixtureVerzeichnis;
@@ -346,8 +401,7 @@ function modulDateienFuer(p, opts) {
   const textsatzDeUeberschreibung = opts && opts.textsatzDeModulPfad;   // S8: der deutsche Satz ist ein Modul; die Positivkontrolle der Bestandserhebung mutiert eine Kopie
   // Fehlt eine Vorlage der zweiten Schicht, greift im öffentlichen Zuschnitt ihr erfundenes Gegenstück, im Kanon wirft es (tools/lib/vorlage-aufloesen.js).
   const aufloesen = (pfad) => vorlageAufloesen(REPO, pfad);
-  if (!bereichsUeberschreibung && !fixtureUeberschreibung && !standardVorlagenUeberschreibung && !textsatzDeUeberschreibung) return basis.map(aufloesen);
-  return basis.map((pfad) => {
+  const einzeln = (pfad) => {
     if (bereichsUeberschreibung && path.dirname(pfad) === BEREICH_TEMPLATE_VERZEICHNIS) {
       return path.join(bereichsUeberschreibung, path.basename(pfad));
     }
@@ -359,7 +413,14 @@ function modulDateienFuer(p, opts) {
     }
     if (textsatzDeUeberschreibung && pfad === DE_MODUL_PFAD) return textsatzDeUeberschreibung;
     return aufloesen(pfad);
-  });
+  };
+  /* Die Bereichsvorlagen von Privat gehen als Liste: öffentlich steht an ihrer Stelle eine Sammeldatei. Das gilt auch, wenn der Aufrufer
+     einen anderen Pfad umlenkt; nur ein eigener Ordner für die Bereichsvorlagen selbst geht vor. */
+  const sammel = new Set(BEREICH_TEMPLATE_PFADE_PRIVAT_13);
+  const bereiche = basis.filter((pfad) => sammel.has(pfad));
+  if (bereichsUeberschreibung || bereiche.length !== sammel.size) return basis.map(einzeln);
+  const ersatz = sammelAufloesen(REPO, bereiche);
+  return basis.flatMap((pfad) => (!sammel.has(pfad) ? [einzeln(pfad)] : ersatz.length === bereiche.length ? [pfad] : pfad === bereiche[0] ? ersatz : []));
 }
 
 /* Was ein Rezept über die Zusammensetzung hinaus trägt (15.09.2026, „Produkt als signiertes
@@ -543,13 +604,13 @@ function deutscheZeilenImEnglischenProdukt(V, deTexte, enModul) {
 }
 
 module.exports = {
-  verkaufteArtikelTabelle,
+  verkaufteArtikelTabelle, ORIGINALE_GESUNDHEIT_PFAD,
   REPO, EN_MODUL_PFAD, DE_MODUL_PFAD, DE_PRO_MODUL_PFAD, EN_PRO_MODUL_PFAD, ABGELEITETE_SPRACHMODULE, abgeleitetesSprachmodulQuelle, SPRACHANGEBOT_EN_PFAD, SPRACHANGEBOT_EN_PRO_PFAD, ABGELEITETE_SPRACHANGEBOTE, PRO_MODUL_PFAD, PRO_MODUL_PFAD_EN,
   proDokEnText,
   PRO_BEREICHS_ERSATZ_PFAD, PRO_VORLAGE_DE_PFAD, PRO_VORLAGE_EN_PFAD, PRO_SITUATIONEN_PFAD_DE, PRO_SITUATIONEN_PFAD_EN, PRO_NOTAR_TEMPLATE_PFAD_DE, PRO_NOTAR_TEMPLATE_PFAD_EN, PRO_AUSZUG_KENNUNGEN, PRO_AUSZUG_PFADE_DE, PRO_AUSZUG_PFADE_EN, PRO_E2_VORLAGE_KENNUNGEN, PRO_E2_VORLAGE_PFADE_DE, PRO_E2_VORLAGE_PFADE_EN, PRODUKTE, REZEPT_KOEPFE,
-  BEREICHE_BEKANNT_PFAD, BEREICHE_BEKANNT_MIT_TEXTEN_PFAD, BEREICHE_BENENNEN_PFAD, MARKE_VIVODEPOT_PFAD, ERSCHEINUNGSBILD_HEUTE_PFAD, ERSCHEINUNGSBILD_AB_WERK_PFAD, modulDateienFuer,
+  BEREICHE_BEKANNT_PFAD, BEREICHE_BEKANNT_MIT_TEXTEN_PFAD, BEREICHE_BENENNEN_PFAD, MARKE_VIVODEPOT_PFAD, BEDINGUNGSKATALOG_PFAD, APP_ANGABEN_PFADE, ERSCHEINUNGSBILD_HEUTE_PFAD, ERSCHEINUNGSBILD_AB_WERK_PFAD, GRUNDSTIL_PFAD, modulDateienFuer,
   BEREICH_TEMPLATE_VERZEICHNIS, BEREICH_TEMPLATE_PFADE_PRIVAT_13, BEREICH_TEMPLATE_PFADE_PRO_6,
-  DOKUMENT_MODUL_VERZEICHNIS, DOKUMENT_MODUL_PFADE_4, DOKUMENTE_DE_PFAD, KI_KORPUS_PFAD, RECHTSRAUM_DE_PFAD, RECHTSRAUM_BAUPLAN_PFADE, rechtsraumBauplanPfade, STANDARD_VORLAGEN_PFADE_4, BEREICHE_NATIV_KATALOG_PFAD, FELD_UMZUEGE_PFAD, FELD_UMZUEGE_PRO_PFAD, HILFE_THEMEN_PFAD, HILFE_THEMEN_PRO_PFAD, LEBENSLAGEN_KATALOG_PFAD, AB_WERK_FIXTURE_VERZEICHNIS, AB_WERK_FIXTURE_PFADE_4,
+  DOKUMENT_MODUL_VERZEICHNIS, DOKUMENT_MODUL_PFADE_4, DOKUMENTE_DE_PFAD, KI_KORPUS_PFAD, RECHTSRAUM_DE_PFAD, RECHTSRAUM_BAUPLAN_PFADE, rechtsraumBauplanPfade, STANDARD_VORLAGEN_PFADE_4, BEREICHE_NATIV_KATALOG_PFAD, FELD_UMZUEGE_PFAD, FELD_UMZUEGE_PRO_PFAD, FORMAT_EINTRAG_PFADE, INHALT_MODUL_PFADE, HILFE_THEMEN_PFAD, HILFE_THEMEN_PRO_PFAD, LEBENSLAGEN_KATALOG_PFAD, AB_WERK_FIXTURE_VERZEICHNIS, AB_WERK_FIXTURE_PFADE_4,
   deutscheZeilenImEnglischenProdukt,
   PRODUKT_ZUSCHNITTE, ZUSCHNITT_KENNUNG, ZUSCHNITT_ODOO_PRODUKT_VORLAGE, BERUFSMODUL_VERZEICHNIS, berufsmoduleImBestand, zuschnitteAus, zuschnittRezeptKopf, auslieferbareProdukte, rezeptKoepfeAlle,
   ZUSCHNITT_ARTIKEL_BELEG_PFAD, zuschnittArtikelBelegLesen, zuschnittArtikelAbweichungen, zuschnittZurueckhaltung,

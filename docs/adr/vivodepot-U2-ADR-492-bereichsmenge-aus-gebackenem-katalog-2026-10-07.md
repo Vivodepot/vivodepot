@@ -57,8 +57,12 @@ konformitaet:
   - aussage: >-
       Die Menge der eingebauten Bereiche wird aus dem gebackenen Katalog und der gebackenen Region des Produkts abgeleitet;
       ein Fremdmodul mit einer gebackenen Kennung wird als reserviert abgewiesen.
-    zustand: offen
-    frist: 2026-12-31
-    bedingung: Frist am 28.10.2026 neu gesetzt, vorher 2026-10-31; Eigentümer Strang Pro; Abnahme Ableitung der Menge aus gebackenem Katalog durch Probe belegt. Frist am 28.11.2026 neu gesetzt, vorher 2026-11-27; Grund: Launch-Modus 22.11.: kein neues Prüfwerkzeug bzw. Posten nicht auf der Launch-Liste; Befund 28.11.2026 Feste Liste BEREICH_IDS_EINGEBAUT; Eigentümer Pro.
-    herkunft: U2-ADR-492 (07.10.2026), Bau in einem Folgecommit
+    zustand: erfuellt
+    herkunft: >-
+      U2-ADR-492 (07.10.2026); erfüllt seit dem 23.12.2026: Der Kern führt keine eigene Liste mehr, die Menge kommt aus dem Katalog, den der
+      Bau in jedes Produkt setzt. Eingetragen am 25.12.2026; die Frist war zuletzt der 31.12.2026.
+    pruefung:
+      - tests/paket3-commitA-entkopplung.test.js "[Bereichs-Katalog·Rot-Beweis] ein Bereich mehr im Katalog ist eine Kennung mehr, ohne Eingriff in den Kern"
+      - tests/paket3-commitA-entkopplung.test.js "[Bereichs-Katalog·Fest] weder ein Modul in der Datei noch eines vor dem Depot ändert die eingebauten Kennungen"
+      - tests/buergermodul-aufrufer.test.js "[Aufrufer·ROT] der Einlassweg bleibt verriegelt — ein FREMDES Modul wird abgewiesen"
 ```

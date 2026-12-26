@@ -141,7 +141,12 @@ test('[Sensibel-Filter·Klasse·Rot-Beweis] ein enger Baustein ohne Filter fäll
   // Das Prädikat: ein neuer enger Baustein, etwa aus einem Modul, ist gefiltert — auch mit dem Namen eines Blatts als Bereich.
   assert.equal(V.empfaengerSensibelFilterGilt({ id: 'modul-blatt', weit: false }), true);
   assert.equal(V.empfaengerSensibelFilterGilt({ id: 'notfall', bereich: 'health', weit: false }), true);
-  assert.equal(V.empfaengerSensibelFilterGilt({ id: 'notfall', weit: false }), false);
+  // Die Ausnahme gilt nur für das Blatt ab Werk (`abWerk` aus dem Register); die Kennung allein hebt den Filter nicht auf.
+  const notfall = V.empfaengerBausteineAlle().find((b) => b.id === 'notfall');
+  assert.equal(notfall.abWerk, true, 'das Register nennt das eigene Notfall-Blatt ab Werk');
+  assert.equal(V.empfaengerSensibelFilterGilt(notfall), false);
+  assert.equal(V.empfaengerSensibelFilterGilt({ id: 'notfall', weit: false }), true, 'die Kennung allein genügt nicht');
+  assert.equal(V.empfaengerSensibelFilterGilt({ id: 'notfall', weit: false, abWerk: false }), true, 'ein fremdes Blatt mit derselben Kennung ist gefiltert');
   assert.equal(V.empfaengerSensibelFilterGilt({ id: 'erbe', weit: true }), false, 'weit heisst weit');
 });
 

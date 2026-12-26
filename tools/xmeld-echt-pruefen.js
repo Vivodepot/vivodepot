@@ -57,14 +57,16 @@ function ausDatei(xml) {
   };
 }
 
-// Was der Kern liest.
+// Was der Kern liest. Der Familienstand steht im Depot als Auswahlwert; verglichen wird das Wort der Nachricht, aus dem er entsteht.
+const FAMILIENSTAND_WORT = (V, wert) => Object.values(FAMILIENSTAND).find((w) => V._wertAusText(V.feldDefFuer('identity', 'maritalStatus'), w) === wert) || wert || '';
 function ausKern(V, xml) {
-  const k = V.parseXMeld(xml);
-  if (!k) return null;
+  const r = V.readFormat('xmeld', xml);
+  if (!r || !Array.isArray(r.felder)) return null;
+  const k = Object.fromEntries(r.felder.map((f) => [f.feldId, f.wert]));
   return {
-    vorname: k.vorname || '', nachname: k.nachname || '', geburtsname: k.geburtsname || '', geburtsdatum: k.geburtsdatum || '',
-    staatsangehoerigkeit: (k.nationalitaet || []).join(', '), familienstand: k.familienstand || '',
-    anschrift: [k.strasse, k.hausnummer, k.plz, k.ort].map((x) => String(x || '').trim()).join('|').replace(/^\|+$/, ''),
+    vorname: k.givenName || '', nachname: k.familyName || '', geburtsname: k.birthName || '', geburtsdatum: k.birthDate || '',
+    staatsangehoerigkeit: (Array.isArray(k.nationality) ? k.nationality.map((e) => (e && e.code) || e) : [k.nationality]).filter(Boolean).join(', '), familienstand: FAMILIENSTAND_WORT(V, k.maritalStatus),
+    anschrift: [k.street, k.houseNumber, k.postalCode, k.city].map((x) => String(x || '').trim()).join('|').replace(/^\|+$/, ''),
   };
 }
 

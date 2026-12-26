@@ -1,0 +1,42 @@
+# ERZEUGT vom Erzeuger des Feldregisters aus tools/feldregister-htaccess.txt. Nicht von Hand bearbeiten.
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+
+<IfModule mod_speling.c>
+CheckSpelling Off
+</IfModule>
+
+<IfModule mod_headers.c>
+<FilesMatch "\.html$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
+
+AddType application/ld+json .jsonld
+
+# Studio und Lese-App liegen unter eigenen Adressen. Hier nur die Wurzel-Adressen; /v<stand>/ regelt der nächste Block.
+RedirectMatch 301 ^/studio\.html$ https://studio.vivodepot.org/
+RedirectMatch 301 ^/lesen/?$ https://lesen.vivodepot.org/
+RedirectMatch 301 ^/lesen/index\.html$ https://lesen.vivodepot.org/
+
+# Alte Fassungen des Studios leiten auf die aktuelle Fassung (22.12.2026): genau die aufgezählten Stände, alle anderen
+# Dateien unter /v<stand>/ bleiben erreichbar. Gilt für register.vivodepot.de/v<stand>/ und für vivodepot.de/register/v<stand>/.
+RedirectMatch 301 ^(?:/register)?/v(?:931|933|943|952|955|1007|1040|1047|1053|1060|1061|1065|1069|1070|1073|1074|1077)/studio\.html$ https://studio.vivodepot.org/
+
+# Gegen Einbetten in fremde Seiten (Clickjacking).
+<IfModule mod_headers.c>
+Header always set X-Frame-Options "DENY"
+Header always set Content-Security-Policy "frame-ancestors 'none'"
+</IfModule>
+
+# Seiten ohne eigene Meta-CSP. Die der Startseite entsteht bei jedem Bau aus ihren Blöcken.
+<If "%{REQUEST_URI} == '/' || %{REQUEST_URI} == '/index.html'">
+  <IfModule mod_headers.c>
+  Header always set Content-Security-Policy "{{CSP_STARTSEITE}}"
+  </IfModule>
+</If>
+<If "%{REQUEST_URI} == '/generator.html'">
+  <IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  </IfModule>
+</If>

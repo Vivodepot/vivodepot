@@ -13,7 +13,7 @@
 
    „Bekannter sicherer Zwischenschritt" ist eine FESTE, KLEINE Liste
    (baueAusMapping, docxBereichModell, _bereichSektionenModell,
-   vollExportJSON) — Funktionen, die ihrerseits bereits geprüft
+   vollExportJSON, angabeNachKennungSensibel) — Funktionen, die ihrerseits bereits geprüft
    `feldIstSensibel`/`unterfeldIstSensibel` aufrufen. Kein rekursiver
    Graph-Durchlauf: ein NEUER Zwischenschritt, der selbst nicht auf dieser
    Liste steht, fällt als Fund auf statt still als „sicher" durchzugehen.
@@ -21,7 +21,7 @@
    Ergänzend geprüft: die drei weiteren bekannten Ausgabewege außerhalb der
    Registry — `situationModell` (Situationsblatt-PDF), `akutZeileHTML` +
    `angehoerigenCacheModell` (Angehörigen-Modus). Die Notfallkarte
-   (`notfallKernModell`/`zeichneNotfallkarte`/…) ist eine bekannte,
+   (`cardModel`/`drawCardSheet`/…) ist eine bekannte,
    dokumentierte Ausnahme (Produktabsicht, s. Grundlinie) — bewusst NICHT
    scharf geprüft, sondern nur benannt.
    ════════════════════════════════════════════════════════════════════════ */
@@ -30,7 +30,10 @@ const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 const GRUNDLINIE = path.join(REPO, 'tools', 'w13-ausgabeweg-ohne-sensibel-grundlinie.json');
-const SICHERE_ZWISCHENSCHRITTE = ['baueAusMapping', 'docxBereichModell', '_bereichSektionenModell', 'vollExportJSON'];
+const ANGABE_PRUEFER = 'angabeNachKennungSensibel';
+const SICHERE_ZWISCHENSCHRITTE = ['baueAusMapping', '_formatMapped', 'docxBereichModell', '_bereichSektionenModell', 'vollExportJSON',
+  ANGABE_PRUEFER,   // 23.12.2026: prüft die Angabe samt der ganzen Liste und ruft selbst feldIstSensibel
+  '_personFieldWithheld'];   // 25.12.2026: ein Feld der Person; der zweite Nachname folgt dem Nachnamen, jedes andere Feld fragt feldIstSensibel
 const SENSIBEL_MUSTER = /\bfeldIstSensibel\s*\(|\bunterfeldIstSensibel\s*\(/;
 
 // Extrahiert den Funktionskörper von `function <name>(...) { ... }` per Klammerzählung —
@@ -50,14 +53,64 @@ function funktionsKoerper(html, name) {
   return tiefe === 0 ? html.slice(start, i - 1) : null;
 }
 
+const SCHREIB_QUELLEN = 'FORMAT_WRITE_SOURCES';
+const QUELLEN_OHNE_ANGABEN = ['zeitpunkt', 'angabe', 'bezugsstand'];   // Zeit, Angabe des Moduls, Fassung des Katalogs: nichts von der Person
+function quellenPruefen(html, tiefe) {
+  const m = /const FORMAT_WRITE_SOURCES = Object\.freeze\(\{\n([\s\S]*?)\n\}\);/.exec(html);
+  if (!m) return { ok: null, grund: 'Quellen des Schreibers nicht gefunden' };
+  const zeilen = m[1].split('\n').map((z) => /^  '([\w-]+)': \([^)]*\) => (.*)$/.exec(z)).filter(Boolean);
+  for (const [, id, ausdruck] of zeilen) {
+    if (QUELLEN_OHNE_ANGABEN.includes(id)) continue;
+    const fn = (/^([A-Za-z_$][\w$]*)\(/.exec(ausdruck) || [])[1];
+    const r = fn ? prueftSensibel(html, fn, tiefe - 1) : { ok: false };
+    if (r.ok !== true) return { ok: false, grund: 'Quelle ' + id + ' ohne Prüfung auf sensible Felder' };
+  }
+  return { ok: zeilen.length > QUELLEN_OHNE_ANGABEN.length, grund: 'jede Quelle mit Angaben der Person prüft selbst' };
+}
+
+/* The patient summary gets its data from one kernel function that puts together parts (`name: _released…(`). Each part checks by itself, so one part without a
+   check is a finding, whatever the others do. Without data of the person: time and language. The exporting person is named by the caller, not read from
+   the depot; the rows of an occasion come from its record, so the check is asked there. */
+const SUMMARY_SOURCE = '_releasedSummary';
+const SUMMARY_PARTS_WITHOUT_DATA = ['created', 'language', 'representative'];
+const SUMMARY_CHECKED_AT = { _releasedOccasion: '_datensatzAusEintraegen' };
+function summaryPruefen(html) {
+  const m = /return _frozenCopy\(\{([\s\S]*?)\n?\s*\}\);/.exec(funktionsKoerper(html, SUMMARY_SOURCE) || '');
+  if (!m) return { ok: null, grund: 'Teile der Kurzakte nicht gefunden' };
+  const text = m[1].replace(/\/\/[^\n]*/g, ''), parts = [];
+  for (let i = 0, depth = 0, from = 0; i <= text.length; i++) {
+    if ('([{'.includes(text[i]) && i < text.length) depth++;
+    else if (')]}'.includes(text[i]) && i < text.length) depth--;
+    if (i === text.length || (text[i] === ',' && depth === 0)) { if (text.slice(from, i).trim()) parts.push(text.slice(from, i).trim()); from = i + 1; }
+  }
+  let checked = 0;
+  for (const part of parts) {
+    const name = (/^(\w+):/.exec(part) || [])[1];
+    if (SUMMARY_PARTS_WITHOUT_DATA.includes(name)) continue;
+    const fn = (/^\w+: (?:_summaryOccasion\(opt\) \? \[\] : )?(_released\w+)\(/.exec(part) || [])[1];
+    const body = fn && funktionsKoerper(html, SUMMARY_CHECKED_AT[fn] || fn);
+    const asks = body && (SENSIBEL_MUSTER.test(body) || /\bsensibel !== true\b/.test(body)
+      || (new RegExp('\\b' + ANGABE_PRUEFER + '\\s*\\(').test(body) && prueftSensibel(html, ANGABE_PRUEFER, 0).ok === true));
+    if (!asks) return { ok: false, grund: 'Teil ' + (name || part.slice(0, 40)) + ' der Kurzakte ohne Prüfung auf sensible Felder' };
+    checked++;
+  }
+  return { ok: checked > 0, grund: 'jeder Teil der Kurzakte prüft selbst' };
+}
+
 function prueftSensibel(html, name, tiefe) {
+  if (name === SUMMARY_SOURCE) return summaryPruefen(html);
+  // Der Schreiber nach Angaben eines Moduls hat statt eines Körpers eine Tabelle seiner Quellen: jede, die Angaben der Person liefert, prüft selbst.
+  if (name === SCHREIB_QUELLEN) return quellenPruefen(html, tiefe);
   const koerper = funktionsKoerper(html, name);
   if (koerper == null) return { ok: null, grund: 'Funktion nicht gefunden' };
+  // A writer goes through FORMAT_WRITE_SOURCES, its source and _formatMapped to baueAusMapping: one step more than a function of its own.
   if (SENSIBEL_MUSTER.test(koerper)) return { ok: true, grund: 'direkter Aufruf im Funktionskörper' };
-  if (tiefe > 0) {
+  // The check itself (ANGABE_PRUEFER) is no step on the way: it counts at any depth and is read like every other function.
+  {
     for (const z of SICHERE_ZWISCHENSCHRITTE) {
+      if (tiefe <= 0 && z !== ANGABE_PRUEFER) continue;
       if (new RegExp('\\b' + z + '\\s*\\(').test(koerper)) {
-        const tief = prueftSensibel(html, z, tiefe - 1);
+        const tief = prueftSensibel(html, z, z === '_formatMapped' ? tiefe : tiefe - 1);
         if (tief.ok) return { ok: true, grund: 'über bekannten Zwischenschritt ' + z };
       }
     }
@@ -71,7 +124,10 @@ function prueftSensibel(html, name, tiefe) {
 function bauZielFunktion(html, formatId) {
   const eintrag = new RegExp("id:\\s*'" + formatId + "'(?:(?!\\{\\s*id:)[\\s\\S])*?baue:\\s*\\([^)]*\\)\\s*=>\\s*([A-Za-z_$][\\w$]*)\\s*\\(");
   const m = eintrag.exec(html);
-  return m ? m[1] : null;
+  if (m) return m[1];
+  // Seit 19.12.2026 (Kern raus, Klasse 5) steht der Eintrag im Format-Modul (`baue: { wandler: '<format>.baue@1' }`), die Funktion
+  // unter diesem Namen in FORMAT_MECHANIK des Kerns (tools/lib/format-module-lesen.js).
+  return require('./lib/format-module-lesen.js').bauZielAusMechanik(html, formatId);
 }
 
 // 'json' entfernt (U2-ADR-508, 18.09.2026): der offene JSON-Vollexport ist aus EXPORT_FORMATE

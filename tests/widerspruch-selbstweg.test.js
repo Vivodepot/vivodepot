@@ -57,7 +57,7 @@ test('[Selbstweg·P1] die Person erfasst in ihrer eigenen Kopie; nach dem Einhä
   const { V, e } = await ankerMitSub();
   const datei = V.subDepotBlackboxExportieren(e.depotUUID);
   const umschlag = V.umschlagAusDatei(datei);
-  await assert.rejects(V.subDepotEigenenWiderspruchErfassen(umschlag, SUB_PW, { gegenstand: '  ' }), /widerspruch-ohne-gegenstand/);
+  await assert.rejects(V.subDepotEigenenWiderspruchErfassen(umschlag, SUB_PW, { gegenstand: '  ' }), { code: 'widerspruch-ohne-gegenstand' });
   await assert.rejects(V.subDepotEigenenWiderspruchErfassen(umschlag, 'falsch-2026!', { gegenstand: 'x' }));
   const neu = await V.subDepotEigenenWiderspruchErfassen(umschlag, SUB_PW, { gegenstand: 'Weitergabe an die Schule' });
   assert.equal(neu.depotUUID, umschlag.depotUUID, 'dieselbe depotUUID — kein neues Sub');

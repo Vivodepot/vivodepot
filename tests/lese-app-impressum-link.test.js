@@ -40,14 +40,14 @@ test('[Impressum·Lese-App] der Eingangsschirm zeigt den Herkunftsort', () => {
 
 test('[Impressum·Lese-App] der Herkunftsort trägt Impressum- und Datenschutz-Link mit dem unersetzbaren Ziel', () => {
   const { V } = ladeLesen();
-  assert.equal(V.VIVODEPOT_HERKUNFT_LINK, IMPRESSUM);
+  assert.equal(V.HERKUNFT_LINK, IMPRESSUM);
   assert.deepEqual(herkunftsortBefunde(V.herkunftsortHTML()), []);
   assert.match(V.hilfeEmpfaengerinHTML(), /herkunft-impressum-link/, 'die Hilfe behält den Herkunftsort');
 });
 
 test('[Impressum·Kern] der Impressumslink am Herkunftsort des Kerns zeigt auf dasselbe Ziel', () => {
   const { V } = ladeKern();
-  assert.equal(V.VIVODEPOT_HERKUNFT_LINK, IMPRESSUM);
+  assert.equal(V.HERKUNFT_LINK, IMPRESSUM);
 });
 
 test('[Impressum·Rot-Beweis] ohne Herkunftsort am Eingangsschirm und ohne Link am Herkunftsort fällt die Probe', () => {

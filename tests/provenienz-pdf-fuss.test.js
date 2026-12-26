@@ -29,15 +29,15 @@ test('1) pdfFussText im Anker: „Erstellt von [Name]", ohne Vollmacht-Zusatz', 
   V.akteurSelbstErklaeren('Berta');
   const meta = V.situationPdfMeta('geburt');
   const fuss = V.pdfFussText(meta);
-  assert.ok(fuss.includes(V.STRINGS.pdfFussErstelltVon + ' Berta'));
-  assert.ok(!fuss.includes(V.STRINGS.pdfFussUnterVollmachtFuer), 'kein Vollmacht-Zusatz im Anker');
+  assert.ok(fuss.includes(V.STRINGS.pdfFussErstelltVon.replace('{name}', 'Berta')));
+  assert.ok(!fuss.includes(V.STRINGS.pdfFussErstelltUnterVollmacht.replace('{name}', 'Berta').split('{')[0].trim()), 'kein Vollmacht-Zusatz im Anker');
 });
 
-test('2) situationPdfMeta im Sub-Kontext: unterVollmacht + echter Inhaber-Name', async () => {
+test('2) situationPdfMeta im Sub-Kontext: forOther + echter Inhaber-Name', async () => {
   const { V } = ladeKern();
   await imSubKontext(V);
-  const meta = V.situationPdfMeta('geburt');
-  assert.equal(meta.unterVollmacht, true);
+  const meta = V.situationPdfMeta('geburt', { name: 'Berta Bevollmächtigte' });
+  assert.equal(meta.forOther, true);
   assert.equal(meta.generierer, 'Berta Bevollmächtigte', 'handelnde Person = Bevollmächtigte');
   assert.equal(meta.inhaber, 'Anna Inhaber', 'Inhaber aus der Verwaltungsliste');
 });
@@ -45,7 +45,7 @@ test('2) situationPdfMeta im Sub-Kontext: unterVollmacht + echter Inhaber-Name',
 test('3) pdfFussText im Sub-Kontext: „Erstellt von [Bevollmächtigte] unter Vollmacht für [Inhaber]"', async () => {
   const { V } = ladeKern();
   await imSubKontext(V);
-  const fuss = V.pdfFussText(V.situationPdfMeta('geburt'));
+  const fuss = V.pdfFussText(V.situationPdfMeta('geburt', { name: 'Berta Bevollmächtigte' }));
   assert.ok(fuss.includes('Erstellt von Berta Bevollmächtigte in Vertretung für Anna Inhaber'),
     'voller Provenienz-Satz mit echten Werten: ' + fuss);
 });
@@ -53,6 +53,6 @@ test('3) pdfFussText im Sub-Kontext: „Erstellt von [Bevollmächtigte] unter Vo
 test('4) keine Platzhalter — die Werte sind echt (nicht „[Inhaber]" o. ä.)', async () => {
   const { V } = ladeKern();
   await imSubKontext(V);
-  const fuss = V.pdfFussText(V.situationPdfMeta('geburt'));
+  const fuss = V.pdfFussText(V.situationPdfMeta('geburt', { name: 'Berta Bevollmächtigte' }));
   assert.ok(!/\[|\]/.test(fuss), 'keine eckigen Klammern / Platzhalter');
 });

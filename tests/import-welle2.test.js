@@ -70,17 +70,13 @@ test('W2-3) Bereich-Chooser bietet die neuen Formate an', async () => {
 
 /* ── CAMT.053 ─────────────────────────────────────────────────────────────── */
 
-test('W2-4) CAMT.053: Buchungen (Ntry) vollständig geparst — Amt/CdtDbtInd/BookgDt/Zweck + CLBD-Saldo', async () => {
+test('W2-4) CAMT.053: gelesen werden Bank und IBAN; Saldo, Währung und Buchungen kommen nicht ins Depot', async () => {
   const { V } = await frischMitDepot();
   // deshalb wird über JSON verglichen statt referenz-gleich (deepStrictEqual).
-  const p = JSON.parse(JSON.stringify(V.parseCamt053(CAMT)));
-  assert.equal(p.iban, 'DE89370400440532013000');
-  assert.equal(p.bank, 'Commerzbank München');
-  assert.equal(p.waehrung, 'EUR');
-  assert.deepEqual(p.saldo, { betrag: '2540.55', waehrung: 'EUR', ind: 'CRDT' });
-  assert.equal(p.buchungen.length, 2);
-  assert.deepEqual(p.buchungen[0], { betrag: '1200.00', waehrung: 'EUR', ind: 'DBIT', datum: '2026-05-02', zweck: 'Miete Mai 2026 Wohnung Lindenweg 4' });
-  assert.deepEqual(p.buchungen[1], { betrag: '3200.00', waehrung: 'EUR', ind: 'CRDT', datum: '2026-05-28', zweck: 'Gehalt Mai 2026' });
+  assert.match(CAMT, /2540\.55[\s\S]*Miete Mai 2026|Miete Mai 2026[\s\S]*2540\.55/, 'Vorbedingung: die Datei trägt Saldo und Buchungen');
+  const p = JSON.parse(JSON.stringify(V.readFormat('camt053', CAMT)));
+  assert.deepEqual(p.listen.map((l) => l.eintraege), [[{ institution: 'Commerzbank München', iban: 'DE89370400440532013000' }]]);
+  assert.doesNotMatch(JSON.stringify(p), /2540\.55|1200\.00|Miete|Gehalt|EUR/);
 });
 
 test('W2-5) CAMT.053: Fixture → Import → Konto-Identität als konten-Eintrag in Finanzen (U2-ADR-074)', async () => {
@@ -91,7 +87,7 @@ test('W2-5) CAMT.053: Fixture → Import → Konto-Identität als konten-Eintrag
   assert.equal(konten.length, 1);
   assert.equal(konten[0].iban, 'DE89370400440532013000');
   // A55 (30.07.2026): `institution` ist ein ref-Unterfeld — der Import liefert {override}, nicht den rohen
-  // String (der Parser `p.bank` oben bleibt roh; die Umwandlung geschieht im Import, nicht im Parser).
+  // String (der Leser oben bleibt roh; die Umwandlung geschieht im Import, nicht im Parser).
   assert.deepEqual(konten[0].institution, { override: 'Commerzbank München' });
 });
 
@@ -143,7 +139,7 @@ test('W2-9) XMeld: belegtes Feld bleibt (Konflikt), leeres wird gefüllt (Merge)
 /* ── ELSTER ───────────────────────────────────────────────────────────────── */
 
 // Schnitt Glied 3 (22.08.2026, A448, U2-ADR-161): `steuerid` ist zu einer Liste geworden
-// (mehrwertig). _elsterFelder schreibt die Steuer-ID seither NICHT mehr in ein eigenes Feld —
+// (mehrwertig). Der ELSTER-Leser schreibt die Steuer-ID seither NICHT mehr in ein eigenes Feld —
 // sie landet unverändert (verlustfrei, nur nicht mehr strukturiert) in derselben Sammel-Notiz
 // wie Finanzamt/Steuernummer/Veranlagung. Ein eigener Konflikt-Status für die Steuer-ID entfällt
 // darum (offener Punkt, s. Registerzeile) — W2-11 prüfte genau den, ist jetzt Teil von W2-10.
@@ -184,8 +180,8 @@ test('W2-13) Ungültiges XML → ungueltig-Plan, kein Wurf, keine Mutation', asy
 test('W2-14) Parser/Vorschau mutieren `data` nicht (reine Lese-Schicht)', async () => {
   const { V } = await frischMitDepot();
   const vorher = JSON.stringify(V.getData());
-  V.parseCamt053(CAMT);
-  V.parseXMeld(XMELD);
+  V.readFormat('camt053', CAMT);
+  V.readFormat('xmeld', XMELD);
   V.kernAPI.importVorschau('camt053', CAMT);
   V.kernAPI.importVorschau('xmeld', XMELD);
   V.kernAPI.importVorschau('elster', ELSTER);

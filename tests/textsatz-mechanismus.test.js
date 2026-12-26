@@ -483,7 +483,7 @@ test('[Textsatz·Zug 2] der Kopf trägt die Regeln — und ein Modul ohne Kopf g
 test('[Textsatz·Zug 2] eine unbekannte oder unerlaubte Regel wird NAMENTLICH verworfen — das Modul bleibt gültig', () => {
   const { V } = ladeKern();
   const r = V.textsatzModulPruefen({ sprache: 'ar', moduleVersion: 1, texte: {},
-    regeln: { schreibrichtung: 'rtl', datumsformat: 'JJJJ-MM-TT', unfug: 'x', dezimaltrenner: '·' } });
+    regeln: { schreibrichtung: 'rtl', datumsformat: 'JJJJ-MM-TT', unfug: 'x', dezimaltrenner: '#' } });
   assert.equal(r.gueltig, true, 'ein verworfener Eintrag verwirft nicht das Modul');
   assert.deepEqual(r.regeln, { schreibrichtung: 'rtl', datumsformat: 'JJJJ-MM-TT' });
   assert.deepEqual(r.verworfene.map((v) => v.kennung + ':' + v.grund).sort(),
@@ -508,7 +508,7 @@ test('[Textsatz·Zug 2·Rot] ein Modul schaltet die Schreibrichtung um — und w
   assert.equal(V._textsatzModuleAusDepotAnmelden(V.getData()), 1);
   assert.equal(V.textsatzSchreibrichtungAnwenden(dok), 'rtl');
   assert.equal(dok.documentElement.getAttribute('dir'), 'rtl');
-  assert.equal(V.textsatzRegeln().datumsformat, 'JJJJ-MM-TT',
+  assert.equal(V.textsatzRegeln().datumsformat, 'yyyy-MM-dd',
     'was das Modul nicht sagt, bleibt der eingebaute (neutrale) Wert');
 
   V.getData().textsprache = 'de';
@@ -587,8 +587,9 @@ test('[Textsatz·Zug 2·Rot] ein Modul ersetzt einen STRINGS-Text — und der R�
 
 test('[Textsatz·Nachtrag] die Sprachkennung ist eine Regel im Kopf, kein Text', () => {
   const { V } = ladeKern();
-  assert.equal(V.TEXTSATZ_REGELN_EINGEBAUT.sprachkennung, 'de-DE');
-  assert.equal(V.textsatzRegeln().sprachkennung, 'de-DE', 'ohne Modul der eingebaute Wert');
+  assert.equal(V.TEXTSATZ_REGELN_EINGEBAUT.sprachkennung, 'de', 'eingebaut ist nur der Sprachcode, kein Land');
+  assert.equal(ladeKern({ blank: true }).V.textsatzRegeln().sprachkennung, '', 'das nackte Gerüst nennt keine Sprache');
+  assert.equal(V.textsatzRegeln().sprachkennung, 'de-DE', 'im deutschen Produkt die Kennung seines Sprachmoduls');
   // Sie darf NICHT über textLesen erreichbar sein — sonst wäre sie ein Text.
   assert.equal(Object.keys(V.TEXTSATZ_REGELN_EINGEBAUT).includes('sprachkennung'), true);
 });
@@ -857,7 +858,8 @@ test('[Textsatz·U2-ADR-208·Rot] ohne den Fallback bleibt die Sprachkennung am 
     V.getData().textsprache = 'en';
     V.getData().textsatzModule = [{ sprache: 'en', moduleVersion: 1, texte: {} }];
     assert.equal(V._textsatzModuleAusDepotAnmelden(V.getData()), 1);
-    assert.equal(V.textsatzRegeln().sprachkennung, 'de-DE',
+    assert.notEqual(V.textsatzRegeln().sprachkennung, 'en');
+    assert.equal(V.textsatzRegeln().sprachkennung, V.TEXTSATZ_REGELN_EINGEBAUT.sprachkennung,
       'genau der Fund von heute — ohne den Fallback bleibt es beim eingebauten Wert, obwohl Englisch aktiv ist');
   } finally {
     if (zuvor === undefined) delete process.env.KERN_HTML_PATH; else process.env.KERN_HTML_PATH = zuvor;

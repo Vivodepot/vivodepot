@@ -33,10 +33,12 @@ const vm = require('node:vm');
 const { webcrypto, randomBytes } = require('node:crypto');
 const C = require('../pod/chiffrat-pruefen.js');
 
-const QUELLE = fs.readFileSync(path.join(__dirname, '..', 'pod', 'bruecke.js'), 'utf8');
-const KONFIG = fs.readFileSync(path.join(__dirname, '..', 'pod', 'konfiguration.js'), 'utf8');
+const QUELLE = require('../tools/lib/seiten-fertigen.js').bridgeAsDelivered();   // with its source file, as delivered
+// Marke, Texte und Herkünfte setzt der Fertigungsschritt ein (konfiguration.js); geprüft wird der ausgelieferte Ordner.
+const POD = require('../tools/lib/seiten-fertigen.js').fertigerOrdner('pod');
+const KONFIG = fs.readFileSync(path.join(POD, 'konfiguration.js'), 'utf8');
 // Der einzige Schreibweg (U2-ADR-520) läuft in derselben Seite, wie bruecke.html ihn lädt.
-const AUSSENABLAGE = fs.readFileSync(path.join(__dirname, '..', 'pod', 'aussenablage.js'), 'utf8');
+const AUSSENABLAGE = ['solid-speicher.js', 'lws-form.js', 'aussenablage.js'].map((d) => fs.readFileSync(path.join(__dirname, '..', 'pod', d), 'utf8')).join('\n');
 const WEBID = 'https://person.example/profile/card#me';
 const SPEICHER = 'https://speicher.example/person/';
 const INTERN = SPEICHER + 'vivodepot/k/';
@@ -161,7 +163,7 @@ async function geraet(pod, { quelle = QUELLE, zielBestaetigen = true, speicher =
     }
   };
   const kontext = {
-    vdPodAnmeldung: A, vdPodChiffrat: C, vdPodLws: require('../pod/lws.js'),
+    vdPodAnmeldung: A, vdPodChiffrat: C, vdPodLws: require(path.join(POD, 'lws.js')),
     document: { readyState: 'complete', getElementById: el, querySelector: () => null, createElement: () => el('neu-' + Math.random()), body: { dataset: {} } },
     window: { opener, addEventListener: (t, f) => { if (t === 'message') hoerer = f; } },
     fetch: async () => ({ ok: true, text: async () => '<#me> <http://www.w3.org/ns/pim/space#storage> <' + SPEICHER + '>.\n' }),
@@ -594,7 +596,7 @@ test('[Pod·Verzeichnis] abmelden, Ablagen lassen, mit Kern neu öffnen: die inz
   const adresse = await ablegenStelle(g);
   assert.ok(pod.res.has(adresse));
   await g.klick('abmelden');
-  assert.match(g.el('abmelden-satz').textContent, /verschlüsselte Liste davon liegt in Ihrem Pod/);
+  assert.equal(g.el('abmelden-satz').textContent, 'In Ihrem Pod liegt noch eine Datei aus Vivodepot.', 'mit Verzeichnis im Pod derselbe Satz');
   await g.klick('abmelden-lassen');
   assert.equal(g.lokal(), undefined, 'lokal gelöscht');
   ablaufVorziehen(pod, g, adresse);

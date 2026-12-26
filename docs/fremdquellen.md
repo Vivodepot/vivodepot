@@ -268,7 +268,7 @@ nächsten Prüfer nicht, WORAUF er achten soll. Ein benannter Anlass tut das.
 - **Herausgeber:** xShare-Konsortium (Horizon Europe, Grant Agreement No. 101136734)
 - **Adresse:** `https://xshare-project.eu/wp-content/uploads/2026/07/xShare-Yellow-Button-Visual-identity-kit.zip`
 - **Erfasster Stand:** Dateidatum im ZIP 22.07.2026, 20 PNG, keine Nutzungsbedingungen im Kit (geprüft 16.09.2026)
-- **Wo verwendet:** `vivodepot.html` — `YB_ZEICHEN` / `ybZeichenHTML` (drei eingebettete PNG, Varianten
+- **Wo verwendet:** `tools/erscheinung/zeichen.json` (Erscheinungsbild-Modul), gezeigt von `ybZeichenHTML` in `vivodepot.html` (drei PNG, Varianten
   „Full – light background" DOWNLOAD/UPLOAD/ONE_TIME_SHARE, verkleinert auf 136×64 px); Orte s.
   U2-ADR-400, Nachtrag 16.09.2026. Nachsehen: `grep -n "ybZeichenHTML(" vivodepot.html`
 - **Anlass:** wenn das Programm eine neue Fassung des Kits veröffentlicht (neues Upload-Datum im Pfad)

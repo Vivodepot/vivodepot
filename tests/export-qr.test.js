@@ -4,10 +4,10 @@
    ────────────────────────────────────────────────────────────────────────
    NEUER VERTRAG (U2-ADR-077): Der Notfall-QR trägt eine KONTAKTE-vCard —
    nur Name + Telefonnummer der Notfallkontakte, KEIN Gesundheitsdatum. Der
-   frühere Klartext-QR (notfallKernText, entfernt) trug alle NOTFALL_KERN_FELDER
+   frühere Klartext-QR (notfallKernText, entfernt) trug alle CARD_FIELDS
    im Klartext, darunter vier Art.-9-Felder (Blutgruppe, Allergien, Medikamente,
    ICD-10-Diagnosen); am iPhone leckte er an die Websuche. Die Gesundheits-Angaben
-   stehen weiter auf der GEDRUCKTEN Karte (notfallKernModell → zeichneNotfallkarte)
+   stehen weiter auf der GEDRUCKTEN Karte (cardModel → drawCardSheet)
    und im passwortlosen Cache — nur der QR wechselt.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
@@ -42,8 +42,8 @@ function mitKontakten(V, menschen, hauptpflegeperson, extraGesundheit) {
 
 test('1) Allowlist ist eingefroren und akut-fokussiert (Name, Blutgruppe, Allergien, Kontakt …)', async () => {
   const { V } = await frischMitDepot();
-  assert.ok(Object.isFrozen(V.NOTFALL_KERN_FELDER));
-  const paare = V.NOTFALL_KERN_FELDER.map(e => e.sektor + '.' + e.feld);
+  assert.ok(Object.isFrozen(V.CARD_FIELDS));
+  const paare = V.CARD_FIELDS.map(e => e.sektor + '.' + e.feld);
   assert.ok(paare.includes('health.bloodType'));
   assert.ok(paare.includes('health.allergiesMedicationFoodOther'));
   assert.ok(paare.includes('identity.givenName'));
@@ -52,7 +52,7 @@ test('1) Allowlist ist eingefroren und akut-fokussiert (Name, Blutgruppe, Allerg
   // (flaches Sektorfeld UND Listen-Unterfeld-Selektor, U2-ADR-096). Die frueher hier gebaute
   // eigene id-Liste kannte nur die flache Form und meldete „Feld existiert nicht" fuer Felder,
   // die sehr wohl existierten — eine Testkopie einer Regel, die auseinandergelaufen war.
-  for (const e of V.NOTFALL_KERN_FELDER) {
+  for (const e of V.CARD_FIELDS) {
     assert.ok(V.SEKTOR_BY_ID[e.sektor], 'Sektor existiert: ' + e.sektor);
     assert.ok(V.feldDefFuer(e.sektor, e.feld), 'Feld existiert: ' + e.sektor + '.' + e.feld);
   }
@@ -60,8 +60,8 @@ test('1) Allowlist ist eingefroren und akut-fokussiert (Name, Blutgruppe, Allerg
 
 test('2) leeres Depot → leere QR-vCard und leeres Kartenmodell (nichts zu zeigen)', async () => {
   const { V } = await frischMitDepot();
-  assert.equal(V.notfallKontakteVcard(), '');
-  assert.equal(V.notfallKernModell().length, 0);
+  assert.equal(V.cardContactsQrText(), '');
+  assert.equal(V.cardModel().length, 0);
 });
 
 test('3) Kartenmodell: nur GEFÜLLTE Felder rein; Label + Klartext-Wert (unverändert, für Karte + Cache)', async () => {
@@ -69,7 +69,7 @@ test('3) Kartenmodell: nur GEFÜLLTE Felder rein; Label + Klartext-Wert (unverä
   V.sektorFeldSetzen('identity', 'givenName', 'Maria');
   V.sektorFeldSetzen('health', 'bloodType', 'A+');
   V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', [{ text: 'Penicillin' }]);
-  const m = V.notfallKernModell();
+  const m = V.cardModel();
   const labels = m.map(z => z.label);
   assert.ok(labels.includes('Vorname'));
   assert.ok(labels.includes('Blutgruppe'));
@@ -104,7 +104,7 @@ test('u2-077a-vcard-kein-note-kein-gesundheit: ANTI-LECK — QR-vCard trägt Kon
     // Die drei Listenfelder in der Form, in der das Depot sie speichert ([{ text }]): ein blanker Text löst sich nicht auf und stünde
     // seit der einen Leerform (v1014) gar nicht auf der Karte — die Gegenprobe unten liefe dann ins Leere.
     { bloodType: 'A+', allergiesMedicationFoodOther: [{ text: 'Penicillin' }], medicationOngoing: [{ text: 'Ramipril 5mg' }], chronicConditionsDiagnoses: [{ text: 'Diabetes mellitus' }] });
-  const vcard = V.notfallKontakteVcard();
+  const vcard = V.cardContactsQrText();
   // Der QR IST eine vCard mit dem Kontakt.
   assert.ok(vcard.startsWith('BEGIN:VCARD'), 'QR ist eine vCard');
   assert.ok(vcard.includes('Anna Schulz'), 'Kontakt-Name im QR');
@@ -113,7 +113,7 @@ test('u2-077a-vcard-kein-note-kein-gesundheit: ANTI-LECK — QR-vCard trägt Kon
   const leck = vcardLeckVerstoesse(vcard);
   assert.deepEqual(leck, [], 'Gesundheits-/NOTE-Leck in der Notfall-vCard:\n  ' + leck.join('\n  '));
   // Gegenprobe: die gedruckte Karte (Kartenmodell) trägt die Gesundheitsdaten SEHR WOHL weiter.
-  const kartenLabels = V.notfallKernModell().map(z => z.label).join('|');
+  const kartenLabels = V.cardModel().map(z => z.label).join('|');
   assert.ok(/Blutgruppe/.test(kartenLabels), 'Karte behält Blutgruppe');
   assert.ok(/Chronische Erkrankungen \/ Diagnosen/.test(kartenLabels), 'Karte behält Diagnosen');
 });
@@ -123,7 +123,7 @@ test('5) QR-vCard: EIN Block, FN mit Patientenname, je Kontakt-mit-Nummer TEL + 
   mitKontakten(V,
     [{ id: 'p1', name: 'Anna Schulz', tel: '+49 151 111' }, { id: 'p2', name: 'Ben Klein', tel: '+49 151 222' }],
     [{ ref: 'p1', override: '' }, { ref: 'p2', override: '' }]);
-  const vcard = V.notfallKontakteVcard();
+  const vcard = V.cardContactsQrText();
   // Genau EIN vCard-Block (iOS nimmt nur den ersten).
   assert.equal((vcard.match(/BEGIN:VCARD/g) || []).length, 1, 'genau ein Block');
   assert.ok(/VERSION:3\.0/.test(vcard), 'VERSION 3.0 (X-ABLabel-Träger, am Gerät belegt)');
@@ -138,12 +138,12 @@ test('6) Kontakt OHNE Telefonnummer erscheint NICHT im QR (kein Anruf-Ziel), Kon
   mitKontakten(V,
     [{ id: 'p1', name: 'Anna Schulz', tel: '+49 151 111' }, { id: 'p2', name: 'Ben Klein' /* keine tel */ }],
     [{ ref: 'p1', override: '' }, { ref: 'p2', override: '' }]);
-  const vcard = V.notfallKontakteVcard();
+  const vcard = V.cardContactsQrText();
   assert.ok(vcard.includes('Anna Schulz'), 'Kontakt mit Nummer ist drin');
   assert.ok(!vcard.includes('Ben Klein'), 'Kontakt ohne Nummer nicht im QR');
   // Nur Kontakte ohne Nummer → gar kein QR.
   mitKontakten(V, [{ id: 'p2', name: 'Ben Klein' }], [{ ref: 'p2', override: '' }]);
-  assert.equal(V.notfallKontakteVcard(), '', 'kein anrufbarer Kontakt → leerer QR');
+  assert.equal(V.cardContactsQrText(), '', 'kein anrufbarer Kontakt → leerer QR');
 });
 
 /* 6b (30.10.2026): der Hinweis am Feld „Notfallkontakte" sagt, was Probe 6 hält. Er versprach „im Notfall-QR erscheinen
@@ -171,18 +171,18 @@ test('6b·Rot-Beweis) der Hinweis bis 30.10.2026 („erscheinen alle“) fällt'
   for (const sprache of ['DE', 'EN']) assert.doesNotMatch(QR_HINWEIS_BIS_30_10[sprache], QR_HINWEIS_PFLICHT[sprache], sprache);
 });
 
-test('7) flowNotfallQR wirft nicht — ohne anrufbaren Kontakt Hinweis, ohne Bibliothek Hinweis', async () => {
+test('7) flowCardQr wirft nicht — ohne anrufbaren Kontakt Hinweis, ohne Bibliothek Hinweis', async () => {
   const { V } = await frischMitDepot();
-  assert.doesNotThrow(() => V.flowNotfallQR());      // leer → Toast
+  assert.doesNotThrow(() => V.flowCardQr());      // leer → Toast
   mitKontakten(V, [{ id: 'p1', name: 'Anna Schulz', tel: '+49 151 111' }], [{ ref: 'p1', override: '' }]);
-  assert.doesNotThrow(() => V.flowNotfallQR());      // Kontakt da, aber keine qrcode-Lib im Harness → Toast
+  assert.doesNotThrow(() => V.flowCardQr());      // Kontakt da, aber keine qrcode-Lib im Harness → Toast
 });
 
 test('8) read-only: der QR-Aufbau verändert die Laufzeitdaten nicht', async () => {
   const { V } = ladeKern();
   mitKontakten(V, [{ id: 'p1', name: 'Anna Schulz', tel: '+49 151 111' }], [{ ref: 'p1', override: '' }]);
   const vorher = JSON.stringify(V.getData());
-  V.notfallKernModell(); V.notfallKontakteVcard(); V.flowNotfallQR();
+  V.cardModel(); V.cardContactsQrText(); V.flowCardQr();
   assert.equal(JSON.stringify(V.getData()), vorher);
 });
 

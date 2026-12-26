@@ -103,4 +103,48 @@ konformitaet:
     pruefung:
       - tests/anschrift-ausgaben-spiegel.test.js "[Anschrift·Spiegel] nur der Ort eingetragen: keine Ausgabe verliert die bisherige Zeile"
       - tests/anschrift-blatt-alte-zeile.test.js "[Blatt·Identität·Rot-Beweis] nur der Ort gesetzt: beide alten Zeilen bleiben"
+  - aussage: >-
+      Eine Person mit der Markierung „Privat“ bleibt aus Kontakten und Antworten heraus, unter jedem Namen, den das Modul der Markierung gibt; nennt das Modul
+      keine Markierung, gilt jede Person als zurückgehalten.
+    zustand: erfuellt
+    herkunft: U2-ADR-467, Nachtrag 24.12.2026 Nr. 1
+    pruefung:
+      - tests/person-fields-from-module.test.js "[Person marks] a marked person stays out; an invented module with another name for the mark works the same"
+      - tests/person-fields-from-module.test.js "[Person marks] without the mark in the module nobody is given away"
+  - aussage: >-
+      Eine Stelle kann nur die Personenfelder anfragen, die das Modul nennt; ohne die Liste keines.
+    zustand: erfuellt
+    herkunft: U2-ADR-467, Nachtrag 24.12.2026 Nr. 2
+    pruefung:
+      - tests/person-fields-from-module.test.js "[Person marks] an authority may ask only for what the module lists; without the list for nothing"
+      - tests/person-fields-from-module.test.js "[Person marks · build] no product is built when one of these statements is missing or names something unknown"
 ```
+
+## Nachtrag 23.12.2026: Die FHIR-Address baut formats/fhir-ips.js
+
+Der Kern entscheidet, ob die getrennten Teile oder die bisherige Zeile gelten, und gibt sie freigegeben weiter. Welches Element welcher Teil füllt, steht im
+Format-Modul (`Patient.address.*`). Ohne bestätigte Teile bleibt es bei `text`, geraten wird nichts.
+
+## Nachtrag 24.12.2026: Die bisherigen Zeilen nennt das Modul
+
+Welche Felder die bisherigen Anschriftzeilen sind, liest der Kern überall aus `orte.anschriftAlt` im Modul `bereich-ablauf`, erst die Straße, dann den Ort. Die
+gespeicherten Schlüssel bleiben. Fehlt eine der beiden, wird nicht gebaut.
+
+## Nachtrag 24.12.2026: Markierungen, anfragbare Felder und frühere Namen der Personen stehen im Modul
+
+Entscheidung vom 19.12.2026: Der Kern trägt keine Inhalte. Die gespeicherten Schlüssel ändern sich nicht, für die Person ändert sich nichts.
+
+1. **Markierungen.** Das Modul `bereich-ablauf` nennt an den Feldern des Personeneintrags, welches „Privat“ (`withhold`) und welches „verstorben“ (`deceased`, U2-ADR-158)
+   trägt. Nennt es für `withhold` keines, gilt jede Person als zurückgehalten. Der Bau verlangt die Felder, unter denen vorhandene Depots die Häkchen tragen.
+2. **Anfragbare Felder.** Welche Personenfelder eine Anfrage nennen darf, steht dort unter `requestable`. Beziehung, Institution und E-Mail bleiben draußen (U2-ADR-117).
+3. **Frühere Namen.** Die Namen vor Schema 88 (`previousKeys`), die Dokumenttypen vor Schema 84 und 86 und der frühere Bereich der Kinder stehen in den Modulen, aus denen
+   Kern und Lese-App ältere Depots lesen. Fehlt eine Angabe, wird kein älteres Depot gehoben, und es bleibt unverändert.
+
+## Nachtrag 23.12.2026 zu Nr. 7: Straße und Hausnummer gehen zusammen hinaus oder gar nicht
+
+Hält die Person Straße oder Hausnummer zurück, fehlen beide in jeder Ausgabe, die zurückgehaltene Angaben achtet: Kurzakte, Hülle mit Verwahrungsnachweis
+(U2-ADR-444), vCard, FIM, SD-JWT, Verwaltung, Anlässe, Gesamt-Auszug und Kreise. Eine Hausnummer ohne Straße wäre eine falsche Angabe. Postleitzahl und Ort bleiben,
+solange sie freigegeben sind. Die Regel steht an einer Stelle, `_addressLinePartner`, gelesen von `feldIstSensibel` und `angabeZurueckgenommen`; die Übersicht vor
+der Ausgabe folgt ihr. Ein gesetztes Häkchen in dieser Übersicht geht vor: Kreuzt die Person nur die Straße an, geht genau die Straße mit.
+Vorausgewählt wird keine von beiden, solange eine zurückgehalten ist. Der Druck der Anlass-Blätter folgt derselben Regel. Die Lese-App zeigt nach derselben Regel. Eingangsformel und Personaliensatz der Dokumente, die die Person selbst erstellt und unterschreibt, bleiben unverändert.
+Proben: `tests/anschrift-ausgaben-spiegel.test.js`, „[Anschrift·Paar]“, und `tests/verwahrungsnachweis-huelle.test.js`, „[Anschrift·Gesperrt]“.

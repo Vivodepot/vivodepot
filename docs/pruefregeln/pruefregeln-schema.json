@@ -56,7 +56,7 @@
         "kennung": { "type": "string", "pattern": "^[a-z][A-Za-z]*\\.[A-Za-z][A-Za-z0-9-]*$", "description": "Art, Punkt, Kennwort. Bleibt über Fassungen stabil." },
         "art": { "$ref": "#/$defs/art" },
         "kernGrund": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }], "description": "Der Ablehnungsgrund, wie ihn die App zurückgibt. null: eine Zeile der Vorab-Prüfung selbst, kein Grund der App." },
-        "abgleich": { "enum": ["gleich", "anfang", "ende"], "description": "Wie kernGrund verglichen wird. Fehlt die Angabe: gleich." },
+        "abgleich": { "enum": ["gleich", "kennung", "anfang", "ende"], "description": "Wie kernGrund verglichen wird. Fehlt die Angabe: gleich. kennung: der Grund ist die Kennung, allein oder gefolgt von „: “ und den Daten zum Fall." },
         "schwere": { "enum": ["abweisung", "meldung", "hinweis"] },
         "satz": { "$ref": "#/$defs/satz" },
         "dynamisch": { "const": true, "description": "Die App setzt diesen Grund zur Laufzeit zusammen; er steht in ihrem Quelltext nicht als Literal." }

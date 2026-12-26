@@ -23,11 +23,15 @@ test('die Dialogfläche der App im Modul liest das Token, kein fester Wert', () 
 /* Das Studio bäckt seine Dialogfläche aus dem Ab-Werk-Modul (tools/studio-erscheinung-backen.js). Ist sie durchscheinend, liest sie
    das Token; ein fest eingetragenes rgba(255,255,255,.nn) ist rot, eine deckende Fläche aus einem Token (var(--white)) nicht. */
 const studioDialog = (text) => { const m = text.match(/^dialog\.dlg \{[^}]*?background: ([^;]+);/m); return m ? m[1] : null; };
+/* K-S2 (19.12.2026): das Glas des Studios steht im Studio-Modul ab Werk (Stil-Teil studio-glas, tools/erscheinung/erscheinungsbild-studio-modul.json),
+   nicht mehr im Studio; das Studio selbst setzt keine Dialogfläche mit Wert. */
+const studioModul = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/erscheinung/erscheinungsbild-studio-modul.json'), 'utf8'));
 test('die Dialogfläche des Studios liest das Token oder ist deckend aus einem Token, kein fester Wert', () => {
-  const w = studioDialog(studio);
-  assert.ok(w, 'keine gebackene Dialogregel im Studio');
+  const w = studioDialog(studioModul.stil['studio-glas']);
+  assert.ok(w, 'keine gebackene Dialogregel im Studio-Modul');
   assert.ok(/var\(--dialog-deckkraft\)/.test(w) || /^var\(--[a-z-]+\)$/.test(w), 'Studio-Dialog: ' + w);
-  assert.match(studio, /:root \{[^}]*--dialog-deckkraft: /);
+  assert.ok(studioModul.basis['--dialog-deckkraft'] !== undefined || !/var\(--dialog-deckkraft\)/.test(w), 'das Modul bringt --dialog-deckkraft');
+  assert.equal(studioDialog(studio), null, 'das Studio selbst trägt keine gebackene Dialogregel');
 });
 
 test('[Rot-Beweis] eine fest eingetragene Deckkraft in einer Dialogfläche fällt', () => {

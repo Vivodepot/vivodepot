@@ -196,3 +196,21 @@ quelle:    invariante
 ```
 
 *Bindung nachgetragen 05.08.2026 (ADR-Konformitäts-Wächter, Tranche 1).*
+
+## Nachtrag 23.12.2026 — das Blatt kommt aus einem Inhalts-Modul
+
+Beschluss B gilt unverändert: Das Passwort-Blatt trägt nur leere Linien und vorgedruckte Hinweise, die App setzt nirgends ein Passwort ein.
+Neu ist nur der Ort der Angaben (Entscheidung 19.12.2026, der Kern trägt keine Inhalte):
+
+- Das Inhalts-Modul `hand-sheets` nennt die Blätter (Titel, Linien, Hinweise) und die Stellen, an denen sie angeboten werden, als Schlüssel
+  der Sprachmodule. Der Kern zeichnet Linien und Texte. Er nimmt nur die Kennung eines Blatts entgegen, nie einen Inhalt.
+- Beantwortet das Modul eine Stelle nicht oder fehlt einem Blatt ein Text, bricht der Produktbau ab. `null` heißt ausdrücklich „hier kein Blatt“.
+- Fehlt die Angabe zur Laufzeit, wird kein Blatt angeboten. Die Dialoge darum herum bleiben bedienbar.
+
+```konformitaet
+aussage:   Ein Blatt zum Ausfüllen von Hand trägt nie ein Passwort und nie einen Code; der Kern kennt weder seine Zeilen noch seine Texte, und
+           ohne vollständige Angabe im Modul wird nicht gebaut.
+zustand:   prüfbar
+pruefung:  tests/hand-sheets.test.js#[hand-sheets] a password or a code never reaches a sheet: the only argument is the name of a sheet
+quelle:    invariante
+```

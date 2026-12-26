@@ -86,9 +86,9 @@ test('[Wichtigkeit·Tokens] Rot ist rot, Warnung gelb/orange, erledigt grün', (
 });
 
 test('[Wichtigkeit·Kern] Speicheranzeige und „Keine Sicherungskopie“ stehen in den kritischen Zuständen rot', () => {
-  const kern = lies('vivodepot.html');
+  const kern = require('../tools/lib/grundstil.js').mitGrundstil(lies('vivodepot.html'));
   const schutz = /<style id="schutz-stil">([\s\S]*?)<\/style>/.exec(kern);
-  assert.ok(schutz, 'kein Schutz-CSS im Kern');
+  assert.ok(schutz, 'kein Schutz-CSS im Grundstil');
   const css = schutz[1];
   assert.match(css, /\.tb-save-status:is\(\.ist-ungespeichert, \.ist-unbestaetigt, \.ist-keine-datei\) \{ color: var\(--error\) !important; background: var\(--fehler-flaeche\) !important;/,
     'die Speicheranzeige ohne aktuelle Datei steht nicht rot');

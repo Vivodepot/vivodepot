@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/grundstil.js').mitGrundstil(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'));   // die Druckregel steht im Grundstil
 const stil = (src) => (src.match(/<style[^>]*>[\s\S]*?<\/style>/g) || []).join('\n');
 
 // Die Regel, die im Druck die Kinder von body ausblendet (Selektor beginnt mit „body > *“).
@@ -56,7 +56,7 @@ test('[Druckweg·Rot-Beweis] ein neues Overlay mit Druckknopf ohne Merkmal fäll
     + '  ov.innerHTML = \'<button class="btn" id="probe-drucken">x</button>\';\n}\nfunction renderBlattOverlay(');
   const ohne = druckknoepfe(neu).find((x) => x.id === 'probe-drucken');
   assert.ok(ohne && !/data-druckbar/.test(ohne.koerper));
-  const alt = KERN.replace(/body:has\(>\s*\[data-druckbar\]\)\s*>\s*\*:not\(\[data-druckbar\]\)/, 'body > *:not(#pv-dok-overlay):not(#notfallblatt-overlay)');
+  const alt = KERN.replace(/body:has\(>\s*\[data-druckbar\]\)\s*>\s*\*:not\(\[data-druckbar\]\)/, 'body > *:not(#pv-dok-overlay):not(#sheet-overlay)');
   assert.doesNotMatch(ausblendRegeln(alt)[0] || '', /^body:has\(>\s*\[data-druckbar\]\)\s*>\s*\*:not\(\[data-druckbar\]\)\s*\{/);
   const immer = KERN.replace(/body:has\(>\s*\[data-druckbar\]\)\s*>/, 'body >');
   assert.doesNotMatch(ausblendRegeln(immer)[0] || '', /^body:has/, 'die frühere Regel ohne :has blendete auch ohne Blatt alles aus');
@@ -64,7 +64,7 @@ test('[Druckweg·Rot-Beweis] ein neues Overlay mit Druckknopf ohne Merkmal fäll
 
 test('[Druckweg·Lage] keine Bildschirm-Regel mit !important hält ein druckbares Overlay im Druck fest (fixed statt static)', () => {
   const s = stil(KERN);
-  for (const id of ['notfallblatt-overlay', 'pv-dok-overlay', 'hilfe-overlay']) {
+  for (const id of ['sheet-overlay', 'pv-dok-overlay', 'hilfe-overlay']) {
     const re = new RegExp('(^|\\n)#' + id + '\\s*\\{[^}]*position:\\s*fixed\\s*!important', 'g');
     assert.doesNotMatch(s, re, '#' + id + ' außerhalb einer Medienabfrage mit position: fixed !important schlägt die Druckregel');
   }

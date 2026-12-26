@@ -5,7 +5,7 @@
    design (Kontrast, Trefferfläche, Uneinheitlichkeit).
    Misst am GERENDERTEN Zustand. Jeder Zustand prüft, dass er erreicht ist. */
 const path = require('node:path');
-const HTML = 'file://' + path.join(__dirname, '..', 'vivodepot.html');
+const HTML = 'file://' + require('./lib/bibliotheken-einsetzen.js').mitBibliothekenPfad(path.join(__dirname, '..', 'vivodepot.html'));
 const { echteSektorenListe } = require('./lib/sektoren.js');
 const SEKTOREN = echteSektorenListe();
 

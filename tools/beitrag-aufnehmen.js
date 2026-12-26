@@ -49,8 +49,8 @@ const OBERFLAECHE = /^(?:strings|hilfe):/;
 const HAKEN = Object.freeze({
   eupl: Object.freeze({ spdx: 'EUPL-1.2', pr: /EUPL-1\.2/ }),
   nutzungsrecht: Object.freeze({ spdx: 'LicenseRef-Vivodepot-Vorlagen', pr: /Nutzungsrecht|right of use/i }),
-  /* Zuordnungen (Feldregister unter CC0). Der Wortlaut des Hakens im Formular .github/ISSUE_TEMPLATE/map-field.yml steht noch aus;
-     bis zu seiner Freigabe trägt kein Issue die Zeile, und jede Zuordnung daraus wird abgewiesen. */
+  /* Zuordnungen (Feldregister unter CC0). Der Pflicht-Haken steht im Formular .github/ISSUE_TEMPLATE/map-field.yml (18.12.2026);
+     eine Zuordnung ohne angehakte Zeile wird abgewiesen. */
   cc0: Object.freeze({ spdx: 'CC0-1.0', pr: /CC0/ }),
 });
 function hakenArten(b) {
@@ -126,17 +126,30 @@ function abschnitt(text, titel) {
   const w = raus.join(' ');
   return w === '_No response_' ? '' : w;
 }
+/* Vokabular (18.12.2026): Wo die Quellenliste ihre Dateien je Vokabular pinnt (FHIR IPS, FHIR R4, SEMIC Core Person, I14Y …),
+   gilt eine Zuordnung nur mit dem Vokabular. Es wird aus der Angabe gelesen: der längste Vokabularname der Quellenliste, der in
+   ihr steht (so findet „FHIR IPS 2.0.1“ den Datensatz fhir-ips auch ohne seine Kennung), sonst das eine Vokabular des Datensatzes.
+   Die Fassung ist die längste gepinnte Fassung, die in der Angabe steht („RFC 6350“), sonst das letzte Wort. */
+const laengste = (liste) => liste.sort((a, b) => b.length - a.length)[0];
 function huelleAusIssueZuordnung({ erklaerung, tag, quellen }) {
   const standard = abschnitt(erklaerung, 'Target standard and version');
   const klein = standard.toLowerCase();
-  const q = ((quellen && quellen.quellen) || []).find((x) => x && (klein.includes(String(x.datensatz).toLowerCase())
-    || (x.paket && klein.includes(String(x.paket).split(' (')[0].toLowerCase()))));
+  const alle = ((quellen && quellen.quellen) || []).filter(Boolean);
+  const steht = (w) => w && klein.includes(String(w).toLowerCase());
+  const vokName = laengste([...new Set(alle.flatMap((x) => (x.dateien || []).map((d) => d.vokabular)))].filter(steht));
+  const q = alle.find((x) => steht(x.datensatz) || (x.paket && steht(String(x.paket).split(' (')[0])))
+    || (vokName ? alle.find((x) => (x.dateien || []).some((d) => d.vokabular === vokName)) : undefined);
+  const dateien = (q && q.dateien) || [];
+  const vokabulare = [...new Set(dateien.map((d) => d.vokabular).filter((v) => v !== undefined))];
+  const vokabular = vokabulare.includes(vokName) ? vokName : (vokabulare.length === 1 ? vokabulare[0] : undefined);
+  const fassungen = dateien.filter((d) => vokabular === undefined || d.vokabular === vokabular).map((d) => d.fassung).filter((f) => f !== undefined && steht(f));
   const art = (abschnitt(erklaerung, 'Kind of correspondence').match(/^\w+/) || [''])[0].toLowerCase();
   const zuordnung = {
     kennung: abschnitt(erklaerung, 'Field'),
     datensatz: q ? q.datensatz : '',
     ziel: abschnitt(erklaerung, 'Target element or code'),
-    fassung: standard.split(/\s+/).pop() || '',
+    ...(vokabular !== undefined ? { vokabular } : {}),
+    fassung: laengste(fassungen.map(String)) || standard.split(/\s+/).pop() || '',
     grad: SKOS_GRAD[art] || '',
     begruendung: abschnitt(erklaerung, 'Source of the mapping'),
   };
@@ -152,7 +165,7 @@ const BEKANNTE_SPDX = Object.freeze(['EUPL-1.2', 'CC0-1.0', 'LicenseRef-Vivodepo
 const MITWIRKENDE = path.join('bereiche', 'mitwirkende.json');
 const EMAIL = /[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+/;
 const ORCID = /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/;
-/* Prüfziffer nach ISO 7064 MOD 11-2, wie beitragOrcidGueltig im Studio. */
+/* Prüfziffer nach ISO 7064 MOD 11-2, wie checkedIdValid im Studio. */
 function orcidGueltig(o) {
   const t = String(o || '').trim();
   if (!ORCID.test(t)) return false;

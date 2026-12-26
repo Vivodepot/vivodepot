@@ -60,22 +60,24 @@ const ZUSTAND_KLASSEN = Object.freeze(['klartext-warn', 'herkunft-marke', 'stand
 /* NAMENTLICH GEFÜHRTE SCHLÜSSEL DER LESE-APP (30.11.2026, U2-ADR-499) — wie ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT unten: Aussagen über eine
    Prüfung, die in einer Zeile ohne Zustands-Klasse stehen (`moduleNichtAngewandtZeileHTML`). Jeder Name wird gegen den Quelltext gemessen;
    wird er nirgends mehr als `STRINGS.<name>` gelesen, bricht die Erhebung ab. */
-const ZUSTAND_SCHLUESSEL_LESEN_EXPLIZIT = Object.freeze(['erweiterungPruefungWiderrufen', 'erweiterungPruefungAbgelaufen']);
+const ZUSTAND_SCHLUESSEL_LESEN_EXPLIZIT = Object.freeze(['erweiterungPruefungWiderrufen', 'erweiterungPruefungAbgelaufen',
+  // Weg A (23.12.2026): der Satz „nicht freigegeben“ steht in `_nichtFreigegebenSatzLesen`, für die Zeile im Bereich und für das Dokument.
+  'freigabeNicht', 'freigabeNichtVon']);
 
 const ZUSTAND_FUNKTIONEN_KERN = Object.freeze(['modulHerkunftSatz', 'modulHerkunftFussText', 'moduleStandSatz', 'moduleStandFussText', 'vorlageZustandsSatz', '_einlesenDatensatzDokument',
   // Aufsetzen Stapel 2 auf Stapel 1 (30.11.2026): _einlesenDatensatzDokument liest den Fehlersatz jetzt über
   // importUngueltigNachricht() (xShare ce7b499cbe3b), nicht mehr direkt als STRINGS.importUngueltig; der Satzbauer gehört
   // darum mit in den Anker, sonst fiele importUngueltig aus der Sperre.
   'importUngueltigNachricht',
-  // Entscheid 30.11.2026 (Zusicherungs-Kandidat b1, nach Lesung der Krypto-Rolle): _igBefundHTML sagt „geprüft“ nur bei 0 Fehlern und
+  // Entscheid 30.11.2026 (Zusicherungs-Kandidat b1, nach Lesung der Krypto-Rolle): _documentCheckHTML sagt „geprüft“ nur bei 0 Fehlern und
   // nennt immer, was nicht geprüft ist. Probe: tests/zusicherungs-anker-ig-notfall.test.js.
-  '_igBefundHTML',
+  '_documentCheckHTML', '_documentCheckResult',
   // Widerspruch im Selbstweg eines Sub-Depots (30.11.2026): „festgehalten“ nur, wenn die Datei hinausging
   // (Probe tests/sub-selbst-widerspruch-abbruch.test.js).
   '_subSelbstWiderspruchZeigen']);
 
 /* NAMENTLICH GEFÜHRTE SCHLÜSSEL (ZS2-Nachtrag, 19.09.2026) — Vertrauens- und Haftungsaussagen, die in
-   GROSSEN Render-/PDF-Funktionen stehen (`einstellungenHTML`, `renderAnfrage`, `zeichneVollDepotPdf`,
+   GROSSEN Render-/PDF-Funktionen stehen (`einstellungenHTML`, `renderAnfrage`, `drawFlowSheet`,
    …). Deren ganzen Körper in den Funktionsanker zu nehmen hieße, jede Beschriftung der Sicht zu
    sperren (Begründung s. `erheben`, eigenerBlock). Darum hier der Schlüssel selbst, nicht die
    Funktion. Jeder Name wird gegen den Quelltext gemessen: wird der Schlüssel nirgends mehr als
@@ -123,6 +125,9 @@ const ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT = Object.freeze([
   // An eine Stelle senden (Nachtrag zu U2-ADR-512, 13.12.2026): eine gewählte Gegenstelle ist beim Öffnen an Prüfung oder Beleg
   // gescheitert (Widerruf, anderes Gerät, neuere Prüfregel) — Aussage über eine Prüfung, von der Empfängerin nicht selbst prüfbar.
   'austauschStelleNichtGeprueft',
+  // The wording of the document check (U2-ADR-045, addendum 2026-12-23): the check modules name these ids in `texts`, the kernel does not.
+  'igChipGeprueft', 'igChipAbweichung', 'igChipAbweichungen', 'igAbschnittAbweichungen', 'igAbschnittHinweise', 'igAbschnittUngeprueft',
+  'igOhneTerminologie',
 ]);
 
 function funktionsIndex(quelle) {
@@ -206,10 +211,53 @@ function erheben(quelle) {
    zweiter Scan-Algorithmus — der Unterschied ist nur, WELCHE Funktionen den Körper liefern.
    Ein Name, der nicht gefunden wird, ist ein FEHLSCHLAG (umbenannt oder entfernt), kein leerer
    Fund — der Aufrufer (main) bricht dann ab, statt eine geschrumpfte Sperre festzuschreiben. */
+/* Die Vorsorge-Dokumente stehen seit 22.12.2026 im Inhalts-Modul; ihre Vorlage nennt den Satz dort mit {"satz": "<schlüssel>"} statt als
+   STRINGS.<name> im Kern. Beide Orte gelten als gelesen; steht ein Schlüssel an keinem, bricht die Erhebung weiter ab. */
+const VORSORGE_DOKUMENTE = path.join(REPO, 'tools', 'inhalt-module', 'vorsorge-dokumente-inhalt-modul.json');
+/* The check modules name the ids of their wording in `texts` (U2-ADR-045, addendum 2026-12-23). */
+const CHECK_MODULES = ['ig-regelauszug.json', 'pruefmodul-studio-ausgaben.json'];
+function satzSchluesselAusPruefmodulen() {
+  const ids = new Set();
+  for (const file of CHECK_MODULES) {
+    const texts = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', file), 'utf8')).texts || {};
+    for (const id of Object.values(texts).concat(Object.values(texts.rules || {}))) { const m = /^strings:(\w+)\.text$/.exec(id); if (m) ids.add(m[1]); }
+  }
+  return ids;
+}
+/* The formats name the ids of their wording in `zeilen.<format>.texte` of this module (24.12.2026); the kernel reads them from there. */
+const FORMAT_DETAILS = path.join(REPO, 'tools', 'format-module', 'zuordnung-format-angaben-modul.json');
+function satzSchluesselAusFormaten(datei = FORMAT_DETAILS) {
+  const formats = Object.values(JSON.parse(fs.readFileSync(datei, 'utf8')).zeilen || {});
+  return new Set(formats.flatMap((f) => Object.values((f && f.texte) || {})).filter((id) => typeof id === 'string'));
+}
+/* The supplies name the ids of their wording in `eintraege.supplies[].texts` of the flow module (24.12.2026); the kernel reads them from there. */
+const AREA_FLOW = path.join(REPO, 'tools', 'inhalt-module', 'bereich-ablauf-inhalt-modul.json');
+function satzSchluesselAusVorraeten(datei = AREA_FLOW) {
+  const supplies = (JSON.parse(fs.readFileSync(datei, 'utf8')).eintraege || {}).supplies;
+  return new Set((Array.isArray(supplies) ? supplies : []).flatMap((s) => Object.values((s && s.texts) || {})).filter((id) => typeof id === 'string'));
+}
+/* An anchored function that takes its sentences from a module: the ids it reads there belong to the anchor like `STRINGS.<name>` in its body. */
+function ablehnungenAusFormaten(datei = FORMAT_DETAILS) {
+  const ids = new Set();
+  const walk = (o) => { if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (k === 'checkRejections' && v && typeof v === 'object') Object.values(v).forEach((id) => ids.add(id)); else walk(v); } };
+  walk(JSON.parse(fs.readFileSync(datei, 'utf8')));
+  return ids;
+}
+const SAETZE_AUS_MODUL = Object.freeze({ importUngueltigNachricht: ablehnungenAusFormaten });
+function satzSchluesselAusModul(datei = VORSORGE_DOKUMENTE) {
+  const aus = new Set();
+  const gehen = (o) => { if (o && typeof o === 'object') for (const [k, w] of Object.entries(o)) { if (k === 'satz' && typeof w === 'string') aus.add(w); else gehen(w); } };
+  gehen(JSON.parse(fs.readFileSync(datei, 'utf8')));
+  for (const id of satzSchluesselAusPruefmodulen()) aus.add(id);
+  for (const id of satzSchluesselAusFormaten()) aus.add(id);
+  for (const id of satzSchluesselAusVorraeten()) aus.add(id);
+  return aus;
+}
+
 function erhebenAusFunktionen(quelle, funktionsNamen, explizit) {
   const index = funktionsIndex(quelle);
   const schluessel = new Set();
-  const gelesen = new Set(stringsSchluessel(quelle));
+  const gelesen = new Set([...stringsSchluessel(quelle), ...satzSchluesselAusModul()]);
   const explizitListe = Array.isArray(explizit) ? explizit : [];
   for (const k of explizitListe) if (gelesen.has(k)) schluessel.add(k);
   const gefunden = [];
@@ -218,6 +266,7 @@ function erhebenAusFunktionen(quelle, funktionsNamen, explizit) {
     if (!koerper) continue;
     gefunden.push(name);
     for (const k of stringsSchluessel(koerper)) schluessel.add(k);
+    if (koerper.includes('_rejectionSentence(') && SAETZE_AUS_MODUL[name]) for (const k of SAETZE_AUS_MODUL[name]()) schluessel.add(k);
   }
   return {
     funktionenGefunden: gefunden,
@@ -318,11 +367,11 @@ function regionKern(schluessel) {
 }
 
 function mainKern(a, datei) {
-  const quelle = fs.readFileSync(datei, 'utf8');
+  const quelle = require('./lib/ab-werk-listen.js').gefuelltLesen(datei);
   const r = erhebenAusFunktionen(quelle, ZUSTAND_FUNKTIONEN_KERN, ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT);
   if (r.explizitFehlend.length) {
     console.error('zusicherungs-schluessel-kern: diese namentlich geführten Schlüssel (ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT) '
-      + 'werden in ' + path.basename(datei) + ' nirgends mehr als STRINGS.<name> gelesen: ' + r.explizitFehlend.join(', ')
+      + 'werden in ' + path.basename(datei) + ' nirgends mehr als STRINGS.<name> gelesen, auch nicht in den Modulen der Vorsorge-Dokumente, der Formate, der Prüfungen und der Abläufe: ' + r.explizitFehlend.join(', ')
       + '.\nUmbenannt oder entfernt? Erst den Anker nachziehen, dann erheben.');
     process.exit(1);
   }
@@ -347,7 +396,7 @@ function mainKern(a, datei) {
     }
     const neuQuelle = regionErsetzen(quelle, regionKern(r.schluessel), path.basename(datei), BEGIN_KERN, ENDE_KERN);
     const drift = neuQuelle !== quelle;
-    if (drift && !check) fs.writeFileSync(datei, neuQuelle, 'utf8');
+    if (drift && !check) require('./lib/ab-werk-listen.js').geleertSchreiben(datei, neuQuelle);
     if (drift && check) {
       console.error('zusicherungs-schluessel-kern: die Sperrliste in ' + path.basename(datei)
         + ' weicht von der Erhebung ab. Beheben mit: npm run zusicherungen:build');
@@ -371,7 +420,7 @@ function main() {
   const i = a.indexOf('--datei');
   const datei = (i >= 0 && a[i + 1]) ? path.resolve(a[i + 1]) : LESE;
   if (datei === KERN) { mainKern(a, datei); return; }
-  const quelle = fs.readFileSync(datei, 'utf8');
+  const quelle = require('./lib/ab-werk-listen.js').gefuelltLesen(datei);
   const r = erheben(quelle);
   const explizitFehlend = r.explizitFehlend;
   if (explizitFehlend.length) {
@@ -380,7 +429,8 @@ function main() {
       + '.\nUmbenannt oder entfernt? Erst den Anker nachziehen, dann erheben.');
     process.exit(1);
   }
-  const fehlend = gegenprobe(quelle);
+  // Der Stil steht im Modul der Lese-App, nicht in der Datei: für die Gegenprobe an seine Stelle gesetzt.
+  const fehlend = gegenprobe(require('./lib/lese-fertigen.js').mitLeseStil(quelle));
   if (fehlend.length) {
     console.error('zusicherungs-schluessel: der Anker ist unvollständig — diese Klassen tragen die '
       + 'Warn-Farben, stehen aber nicht in ZUSTAND_KLASSEN: ' + fehlend.join(', ') + '.\n'
@@ -401,7 +451,7 @@ function main() {
     }
     const neuQuelle = regionErsetzen(quelle, region(r.schluessel), path.basename(datei));
     const drift = neuQuelle !== quelle;
-    if (drift && !check) fs.writeFileSync(datei, neuQuelle, 'utf8');
+    if (drift && !check) require('./lib/ab-werk-listen.js').geleertSchreiben(datei, neuQuelle);
     if (drift && check) {
       console.error('zusicherungs-schluessel: die Sperrliste in ' + path.basename(datei)
         + ' weicht von der Erhebung ab. Beheben mit: npm run zusicherungen:build');
@@ -429,5 +479,5 @@ function main() {
 if (require.main === module) main();
 module.exports = {
   erheben, gegenprobe, region, regionErsetzen, ZUSTAND_KLASSEN, BEGIN, ENDE, LESE,
-  erhebenAusFunktionen, regionKern, ZUSTAND_FUNKTIONEN_KERN, ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT, ZUSTAND_SCHLUESSEL_LESEN_EXPLIZIT, BEGIN_KERN, ENDE_KERN, KERN,
+  satzSchluesselAusPruefmodulen, satzSchluesselAusFormaten, satzSchluesselAusVorraeten, ablehnungenAusFormaten, erhebenAusFunktionen, regionKern, ZUSTAND_FUNKTIONEN_KERN, ZUSTAND_SCHLUESSEL_KERN_EXPLIZIT, ZUSTAND_SCHLUESSEL_LESEN_EXPLIZIT, BEGIN_KERN, ENDE_KERN, KERN,
 };

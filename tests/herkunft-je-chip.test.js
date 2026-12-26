@@ -83,7 +83,7 @@ test('[Export·Sub] im Sub-Depot trägt nur der Chip der Bedienerin die Vertretu
   const chips = V.getData().sektoren.health.allergiesMedicationFoodOther;
   const st = (t) => V._eintragStempel(...FELD, chips.find((c) => c.text === t).id);
   assert.equal(st('VonBedienerin').eigenschaft, 'unter-vollmacht');
-  // Die Art der Vollmacht steht eingefroren im Stempel (Stand beim Eintragen, nicht beim Lesen); Schlüssel aus RECHTSGRUNDLAGEN_VERTRETUNG oder null.
+  // Die Art der Vollmacht steht eingefroren im Stempel (Stand beim Eintragen, nicht beim Lesen); Schlüssel aus REPRESENTATION_GROUNDS oder null.
   assert.ok('vertretungsArt' in st('VonBedienerin'), 'Stempel ohne vertretungsArt');
   assert.equal(st('Eingelesen').eingabeArt, 'import');
   assert.notEqual(st('Eingelesen').listenAenderung, undefined);

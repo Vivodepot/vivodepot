@@ -37,7 +37,8 @@ const MODULE = Object.entries(SPRACHEN).flatMap(([k, p]) => [[k, p], [k + '-pro'
 function vorDemFix() {
   const log = execFileSync('git', ['log', '--format=%H', '--reverse', '-S', 'function shlEinmaligZusage(', 'HEAD', '--', 'vivodepot.html'],
     { cwd: WURZEL, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, env: ohneGitUmgebung() }).trim().split('\n').filter(Boolean);
-  return log.length ? log[0] + '^' : 'HEAD';
+  if (!log.length) throw new Error('der Commit mit der Erkennung ist nicht zu finden');
+  return log[0] + '^';
 }
 const tick = (ms) => new Promise((r) => setTimeout(r, ms || 0));
 
@@ -85,13 +86,12 @@ test('[Einmalig·Erkennung] „ja“ nur für holen.php?t=<48 hex> und manifest.
 });
 test('[Einmalig·Erkennung] der Vergleichswert ist die Adresse shlAblage der Marke, kein Literal in der Erkennung', () => {
   const t = fs.readFileSync(path.join(WURZEL, KERN_DATEI), 'utf8');
-  const a = t.indexOf('function shlEinmaligZusage(');
-  assert.ok(a > 0, 'shlEinmaligZusage steht im Kern');
-  const rumpf = t.slice(a, t.indexOf('\n}\n', a));
-  assert.match(rumpf, /_shlAblageAdresse\(\)/);
-  assert.match(t, /\nfunction _shlAblageAdresse\(\) \{ return _markeAdresse\('shlAblage'\); \}\n/, 'der Leser liest die Adresse shlAblage der Marke');
+  const rumpf = require('./helfer/source-functions.js').functionText('transfers/link-address.js', 'oneTime');
+  assert.match(rumpf, /depositAddress\(\)/);
+  assert.match(t, /depositAddress: \(\) => _depositAddress\(\)/, 'der Kern reicht die Adresse herein');
+  assert.match(t, /\nfunction _depositAddress\(\) \{ return _linkAddress\('deposit'\); \}\n/, 'der Leser liest die Adresse shlAblage der Marke');
   assert.doesNotMatch(rumpf, /share\.vivodepot\.de/, 'kein Host-Literal');
-  assert.match(rumpf, /shlAblageUrlPruefen\(/, 'erst die Prüfung der Adresse, dann die Erkennung');
+  assert.match(rumpf, /!check\(url\)\.ok/, 'erst die Prüfung der Adresse, dann die Erkennung');
 });
 
 /* ── Dialog treiben ────────────────────────────────────────────────────────── */
@@ -110,7 +110,7 @@ async function dialogFahren({ url, ueber }) {
     if (/^up-/.test(id)) return new Proxy({ value: 'Probe', textContent: '', classList: { add() {}, remove() {}, contains: () => false }, style: {} }, { get: (t, p) => (p in t ? t[p] : () => null), set: (t, p, v) => { t[p] = v; return true; } });
     if (id !== 'modal-inhalt' || !modale.length) return echt(id);
     return {
-      querySelector: (s) => ({ '#shl-datei': els.datei, '#shl-bauen': els.bauen, '#shl-url': els.url, '#shl-ergebnis': els.ergebnis, '#shl-yb-zeichen': els.zeichen, '#shl-pod': els.pod })[s] || null,
+      querySelector: (s) => ({ '#link-share-datei': els.datei, '#link-share-bauen': els.bauen, '#link-share-url': els.url, '#link-share-ergebnis': els.ergebnis, '#link-share-yb-zeichen': els.zeichen, '#link-share-pod': els.pod })[s] || null,
       querySelectorAll: () => [],
     };
   };
@@ -119,15 +119,15 @@ async function dialogFahren({ url, ueber }) {
   if (ueber === 'link') {
     await V.flowLinkSenden(async () => teile, 'Probe', { nachfrage: { weg: 'fhir-ips', vorbelegung: { umfang: 'Patient Summary' } } });
   } else {
-    V._shlDialogZeigen(teile, { titel: 'T', gueltigBis: V.STRINGS.linkSendenGueltigBis, vorHTML: '' });
+    V._linkDialog(teile, { titel: 'T', gueltigBis: V.STRINGS.linkSendenGueltigBis, vorHTML: '' });
   }
   const dialog = modale[modale.length - 1];
   els.url.value = url;
   els.bauen.onclick();
-  const ok = erzeugt.find((e) => e.id === 'shl-host-ok');
+  const ok = erzeugt.find((e) => e.id === 'link-share-host-ok');
   if (ok) ok.onclick();
-  const chip = erzeugt.filter((e) => e.id === 'shl-einmalig').pop();
-  const uri = erzeugt.find((e) => e.id === 'shl-uri');
+  const chip = erzeugt.filter((e) => e.id === 'link-share-einmalig').pop();
+  const uri = erzeugt.find((e) => e.id === 'link-share-uri');
   return { V, modale, dialog, chip, uri, zeichen: els.zeichen, bis: V.heuteLokal(new Date(exp * 1000)) };
 }
 
@@ -137,7 +137,7 @@ async function oberflaecheVerstoesse() {
     const r = await dialogFahren({ url });
     if (!r.uri) { raus.push('kein Link: ' + url); continue; }
     if (!r.chip) { raus.push('kein Ergebnis zur Einmaligkeit: ' + url); continue; }
-    if (!String(r.chip.className).split(/\s+/).includes('shl-einmalig-' + z)) raus.push('Klasse ' + r.chip.className + ' statt shl-einmalig-' + z + ': ' + url);
+    if (!String(r.chip.className).split(/\s+/).includes('link-share-einmalig-' + z)) raus.push('Klasse ' + r.chip.className + ' statt link-share-einmalig-' + z + ': ' + url);
     const soll = String(z === 'ja' ? r.V.STRINGS.shlZusageEinmalig : r.V.STRINGS.shlZusageNichtEinmalig).replace('{datum}', r.V._datumDeutsch(r.bis));
     if (!soll || /undefined/.test(soll) || r.chip.textContent !== soll) raus.push('Text „' + r.chip.textContent + '“ statt „' + soll + '“: ' + url);
   }
@@ -149,9 +149,9 @@ test('[Einmalig·Oberfläche] das Ergebnis sagt sichtbar „Einmal abrufbar“ o
 
 test('[Einmalig·Zeichen] das One-Time-Share-Zeichen ist nur bei erkannter Ablage sichtbar, vorher und bei „nein“ verborgen', async () => {
   const t = fs.readFileSync(path.join(WURZEL, KERN_DATEI), 'utf8');
-  const a = t.indexOf('async function flowShlVorbereiten(');
+  const a = t.indexOf('async function flowDocumentLink(');
   const rumpf = t.slice(a, t.indexOf('\n}\n', a));
-  assert.match(rumpf, /<p id="shl-yb-zeichen" hidden>' \+ ybZeichenFuerQuelle\('share', e\)/, 'das Zeichen steht verborgen im Dialog');
+  assert.match(rumpf, /<p id="link-share-yb-zeichen" hidden>' \+ ybZeichenFuerQuelle\('share', e\)/, 'das Zeichen steht verborgen im Dialog');
   assert.doesNotMatch(rumpf, /'<p>' \+ ybZeichenFuerQuelle\('share'/, 'kein offenes Zeichen vor der Adresswahl');
   const ja = await dialogFahren({ url: JA[0] });
   assert.equal(ja.zeichen.hidden, false, 'bei „ja“ sichtbar');
@@ -246,7 +246,7 @@ test('[Einmalig·Rot-Beweis] vor dem Fix fehlen Erkennung und Ergebnis, das Zeic
   const alt = (d) => execFileSync('git', ['show', VOR + ':' + d], { cwd: WURZEL, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: ohneGitUmgebung() });
   const kern = alt(KERN_DATEI);
   assert.ok(!kern.includes('function shlEinmaligZusage('), 'vorher: keine Erkennung');
-  assert.ok(!kern.includes("'shl-einmalig'"), 'vorher: kein Ergebnis zur Einmaligkeit');
+  assert.ok(!kern.includes("'link-share-einmalig'"), 'vorher: kein Ergebnis zur Einmaligkeit');
   assert.match(kern, /'<p>' \+ ybZeichenFuerQuelle\('share', e\) \+ '<\/p>'/, 'vorher: das Zeichen steht offen vor der Adresswahl');
   const hilfe = JSON.parse(alt(SPRACHEN.de)).texte['hilfe:weitergeben-empfaengerin.abschnitt0'];
   assert.match(hilfe, /einmal abrufbar und sieben Tage gültig/, 'vorher: ohne Bedingung');
@@ -274,8 +274,8 @@ test('[Einmalig·Datum] der Hinweis zeigt den Tag als TT.MM.JJJJ wie jede Datums
   const { V } = ladeKern();
   assert.equal(V._datumDeutsch('2026-11-09'), '09.11.2026');
   const kern = fs.readFileSync(path.join(WURZEL, KERN_DATEI), 'utf8');
-  const rumpf = kern.slice(kern.indexOf('function _shlZusageZeigen('), kern.indexOf('function _shlVermerkUmfang('));
+  const rumpf = kern.slice(kern.indexOf('function _linkPromiseShow('), kern.indexOf('function _linkNoteScope('));
   assert.match(rumpf, /replace\('\{datum\}', _datumDeutsch\(bis\)\)/, 'der Hinweis formatiert das Datum über _datumDeutsch');
-  const vermerk = kern.slice(kern.indexOf('function _shlVermerkUmfang('), kern.indexOf('function _shlVermerkUmfang(') + 800);
+  const vermerk = kern.slice(kern.indexOf('function _linkNoteScope('), kern.indexOf('function _linkNoteScope(') + 800);
   assert.match(vermerk, /_datumDeutsch\(info\.bis/, 'der Vermerk ebenso, nicht roh JJJJ-MM-TT');
 });

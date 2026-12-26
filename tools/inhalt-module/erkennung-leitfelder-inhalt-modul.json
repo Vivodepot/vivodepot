@@ -13,7 +13,7 @@
         "feldId": "instrument:enduring-power-of-attorney"
       },
       "erfuellt": {
-        "wandler": "erkennung-leitfelder.enduring-power-of-attorney.erfuellt@1"
+        "wandler": "ist-ja@1"
       },
       "gueltigAbFeld": {
         "sektorId": "advanceCare",
@@ -29,7 +29,7 @@
         "feldId": "instrument:living-will"
       },
       "erfuellt": {
-        "wandler": "erkennung-leitfelder.living-will.erfuellt@1"
+        "wandler": "ist-ja@1"
       },
       "gueltigAbFeld": {
         "sektorId": "advanceCare",
@@ -45,7 +45,7 @@
         "feldId": "instrument:custodianship-declaration"
       },
       "erfuellt": {
-        "wandler": "erkennung-leitfelder.custodianship-declaration.erfuellt@1"
+        "wandler": "ist-ja@1"
       },
       "gueltigAbFeld": {
         "sektorId": "advanceCare",
@@ -61,7 +61,7 @@
         "feldId": "instrument:will"
       },
       "erfuellt": {
-        "wandler": "erkennung-leitfelder.will.erfuellt@1"
+        "wandler": "ist-ja@1"
       },
       "gueltigAbFeld": {
         "sektorId": "advanceCare",
@@ -77,7 +77,7 @@
         "feldId": "passportValidUntil"
       },
       "erfuellt": {
-        "wandler": "erkennung-leitfelder.passport.erfuellt@1"
+        "wandler": "ist-datum@1"
       },
       "gueltigAbVomLeitfeld": true,
       "textKey": "dokumentErkanntTextReisepass"
@@ -90,7 +90,7 @@
         "feldId": "drivingLicenceValidUntil"
       },
       "erfuellt": {
-        "wandler": "erkennung-leitfelder.driving-licence.erfuellt@1"
+        "wandler": "ist-datum@1"
       },
       "gueltigAbVomLeitfeld": true,
       "textKey": "dokumentErkanntTextFuehrerschein"

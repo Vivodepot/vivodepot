@@ -11,6 +11,7 @@
    ═══════════════════════════════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { pdfTextLesen } = require('./helfer/pdf-text.js');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -36,7 +37,7 @@ function anhaenge(bytes) {
     out.push({ mime: mime.replace(/#2F/g, '/'), inhalt: bytes.slice(start, start + laenge) });
     i = start + laenge;
   }
-  const namen = [...text.matchAll(/\/Type \/Filespec\s+\/F \(([^)]*)\)/g)].map((m) => m[1]);
+  const namen = [...text.matchAll(/\/Type \/Filespec\s+\/F (<[0-9A-F]*>)/g)].map((m) => pdfTextLesen(m[1]));
   return out.map((a, n) => Object.assign(a, { name: namen[n] || '' }));
 }
 
@@ -119,10 +120,10 @@ test('[Einbettung·Gesamt] das Gesamt-PDF trägt je Bereich die Datei im Standar
 
 test('[Einbettung·Anlass/Zusammenstellung] am PDF hängt die Datei des Datei-Wegs, auch ohne Standard', () => {
   const anlass = KERN.slice(KERN.indexOf("const bauen = (opt) => mitVereinbarung('anlass:' + def.id")).slice(0, 12000);
-  assert.match(anlass, /const anhang = \{ inhalt: ipsBundle \|\| a\.datensatz, name: dateiStamm \+ '\.json', mime \};/);
+  assert.match(anlass, /const anhang = \{ inhalt: summary \|\| a\.datensatz, name: dateiStamm \+ '\.json', mime \};/);
   assert.match(KERN, /anlassPdfAusgeben\(ds, dateiBasis, \{ anhang: \{ inhalt: ds, name: dateiBasis \+ '\.json', mime: 'application\/json' \} \}\)/);
-  const rot = anlass.split('ipsBundle || a.datensatz').join('ipsBundle');
-  assert.doesNotMatch(rot, /const anhang = \{ inhalt: ipsBundle \|\| a\.datensatz/, 'Rot-Beweis: ohne Datensatz fiele es auf');
+  const rot = anlass.split('summary || a.datensatz').join('summary');
+  assert.doesNotMatch(rot, /const anhang = \{ inhalt: summary \|\| a\.datensatz/, 'Rot-Beweis: ohne Datensatz fiele es auf');
 });
 
 test('[Einbettung·Rückfall] ohne Standard ist die Datei der Datensatz des Bereichs, in der Hülle des Anlasses, mit derselben Zurückhaltung', async () => {
@@ -157,7 +158,7 @@ async function vorsorgeRoh(sensibel, htmlPfad) {
     datensatz: roh.filter((x) => x.datensatz && x.sektorId === 'advanceCare').length,
     pka: roh.filter((x) => x.def && x.def.id === 'kbv-pka').length,
     ics: roh.filter((x) => x.def && (x.def.id === 'ics-vorsorge' || x.def.endung === 'ics')).length,
-    bundles: sensibel ? V.kbvPkaVollmacht(undefined, { sensibel: true }).bundles.length : 0,
+    bundles: sensibel ? V.formatDocuments('kbv-pka', undefined, { sensibel: true }).bundles.length : 0,
   };
 }
 

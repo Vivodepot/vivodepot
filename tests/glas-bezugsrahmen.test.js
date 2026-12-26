@@ -17,7 +17,7 @@ function befunde(kern, css) {
   const f = [];
   const pos = /const positionieren = \(\) => \{[\s\S]{0,700}?\n      \};/.exec(kern);
   if (!pos) return ['positionieren() nicht gefunden'];
-  if (!/const v = bezugVersatz\(\);/.test(pos[0]) || !/r\.left - v\.x/.test(pos[0]) || !/r\.bottom \+ 3 - v\.y/.test(pos[0])) f.push('positionieren() zieht den Bezugsrahmen nicht ab');
+  if (!/const v = bezugVersatz\(\);/.test(pos[0]) || !/r\.left - v\.x/.test(pos[0]) || !/r\.bottom \+ uiMeasure\('listGap'\) - v\.y/.test(pos[0])) f.push('positionieren() zieht den Bezugsrahmen nicht ab');
   if (!/const bezugVersatz = \(\) => \{[\s\S]{0,400}backdropFilter/.test(kern)) f.push('bezugVersatz() erkennt backdrop-filter nicht');
   if (!/\.feldgruppen-karte:has\(\.refm-vorschlaege:not\(\[hidden\]\)\)[^{]*\{[^}]*z-index:\s*70/.test(css)) f.push('die offene Liste hebt ihre Karte nicht');
   return f;

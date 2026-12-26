@@ -38,8 +38,13 @@ const MARKER_DAUERHAFT = Object.freeze({
   'KERN_TESTFLAECHE': { art: 'mechanik', grund: 'Die Test-Fläche window.__vdOeffentlich (U2-ADR-494): nur die Zuweisung, keine Nutzlast; produktTextErzeugen und Weg B schneiden sie aus jedem Erzeugnis, nur die Testfassung trägt sie (Probe der Kern-Testfläche).' },
   'VOR_DEPOT_NACHLADEN': { art: 'mechanik', grund: 'Der Zweig, der die Vor-Depot-Konfiguration als Begleitdatei nachlädt (U2-ADR-182, Weg B); die vier Produkte backen sie ein, ihr Backschritt schneidet den Zweig (U2-ADR-494).' },
   'ENTWICKLERLEISTE': { art: 'mechanik', grund: 'Code der Entwicklerleiste (?dev=1), keine Nutzlast; produktTextErzeugen schneidet die Spannen aus jedem Produkt (der Schnitt-Probe der Entwicklerleiste; seit 14.10.2026 fünf, die fünfte trägt den OID4VP-Spike). Vermerkt: 77 B struktur darin zählt W0 nicht.' },
-  'X509-LESER': { art: 'mechanik', grund: 'Der X.509-Leser des Produkts (DER mit festen Grenzen, Zertifikat, Kette gegen eine Ankerliste, client_id-Bindung, die eine ECDSA-Prüfstelle; Entscheidung 15.10.2026 „eigener Leser, kein pkijs"). Code, keine Nutzlast; die Spanne wird NICHT geschnitten, das hält die Schnitt-Probe in tests/x509-leser.test.js.' },
-  'OID4VP-ANFRAGE': { art: 'mechanik', grund: 'Die Prüfung der Anfrage einer Stelle über OpenID4VP im Produkt (U2-ADR-501 Abschnitt D, Wagen H1): Form, Kette über den X.509-Leser, Signatur, client_id-Bindung, Antwortadresse, DCQL-Teilmenge, mit fester Liste der Gründe. Code, keine Nutzlast; die Spanne wird NICHT geschnitten und ruft den Spike nicht, das hält tests/oid4vp-anfrage-pruefen.test.js.' },
+  'FORMAT-CODE': { art: 'mechanik', grund: 'Platz für die Quelldateien der Formate (U2-ADR-146, Nachtrag 23.12.2026): in der Quelle eine leere Tabelle, der Bau setzt die Dateien aus formats/ ein (tools/lib/format-code.js).' },
+  'SOURCE-FILE': { art: 'mechanik', grund: 'Platz für eine Quelldatei mit fachlichem Code außerhalb der Formate (U2-ADR-146, Nachtrag 23.12.2026): in der Quelle null, der Bau setzt die Datei ein (tools/lib/source-files.js).' },
+  'X509-LESER': { art: 'mechanik', grund: 'Der X.509-Leser des Produkts (DER mit festen Grenzen, Zertifikat, Kette gegen eine Ankerliste, die eine ECDSA-Prüfstelle; Entscheidung 15.10.2026 „eigener Leser, kein pkijs"). Code, keine Nutzlast; die Spanne wird NICHT geschnitten, das hält die Schnitt-Probe in tests/x509-leser.test.js.' },
+  'KENNUNG-MAPPING': { art: 'mechanik', grund: 'Zwei leere Plätze der Kennungs-Zuordnung, gefüllt vom Leser gleich dahinter; die Tabellen stehen in den Inhalts-Modulen kennungs-zuordnung und format-schluessel-zuordnung (tools/build-kennung-mapping-region.js).' },
+  'CODE-LISTEN': { art: 'mechanik', grund: 'In der Quelle leer; der Leser dahinter meldet Code-Listen und Terminologie-Begriffe an. Die Tabellen stehen in den Inhalts-Modulen code-listen und terminologie-begriffe (tools/build-code-listen.js).' },
+  'LIZENZ-WORTLAUT': { art: 'mechanik', grund: 'In der Quelle leer; der Bau setzt die Quellenangaben ein, die Lizenzgeber im weitergegebenen Exemplar verlangen (tools/lizenz-wortlaut-modul.json, tools/lib/bibliotheken-einsetzen.js), und bricht ohne sie ab.' },
+  'STANDARDS-SEITE': { art: 'mechanik', grund: 'Der Leser der Standards-Seite: die Tabellen stehen im Inhalts-Modul standards-seite (tools/standards-seite-erzeugen.js).' },
   'ZUSICHERUNGS-SCHLUESSEL-KERN': { art: 'mechanik', grund: 'Die Zusicherungs-Schlüssel des Kerns — die Versprechen sitzen im Gerüst (Entscheidung 03.09.2026, U2-ADR-423).' },
   'SCHUTZ-SCHLUESSEL-KERN': { art: 'mechanik', grund: 'Die Kennungen, die nur die Anwendung selbst setzt (Haftung, amtlicher Wortlaut), erzeugt von tools/schutz-schluessel-erheben.js — gehört wie die Zusicherungs-Schlüssel ins Gerüst (04.10.2026).' },
   'ABWERK-SCHUTZ-ZURUECKGEZOGEN-KERN': { art: 'mechanik', grund: 'Fingerabdrücke früher ausgelieferter Sprach-Fassungen, deren geschützte Texte nicht mehr gelten; ihnen vertraut der Kern für den Schutz nicht, es gilt der Rückfall mit Sprachangabe (HAFTUNG-SPRACHGRENZE, 07.10.2026).' },
@@ -52,24 +57,34 @@ const MARKER_DAUERHAFT = Object.freeze({
   'AB_WERK_BEREICHS_ERSATZ': { art: 'leer', grund: 'Backplatz des Bereichsersatzes in Zuweisungsform, im Gerüst ohne Zeile; W0 sieht ihn als Konstante nicht (Befund W0-BLIND, Achsen-Ratsche v892).' },
   'BEREICHE_NATIV_KATALOG': { art: 'leer', grund: 'Backplatz des nativen Bereichskatalogs (= null), gefüllt aus einem nicht öffentlichen Katalogmodul; Region ohne AB_WERK-Präfix (Befund W0-BLIND, Achsen-Ratsche v892).' },
   'PDF-ICC-B64': { art: 'mechanik', grund: 'Das Farbprofil sRGB2014 des International Color Consortium (Revision Februar 2015), unverändert als Base64: der Ausgabe-Intent jeder PDF/A-Ausgabe. Quelle registry.color.org/rgb-registry/profiles/sRGB2014.icc, Lizenz „may be copied, distributed, embedded, made, used, and sold without restriction“; Prüfsumme im Manifest tools/standards-artefakte.json › icc-srgb2014 (Probe tests/marker-bestand.test.js). Sprach-, rechtsraum- und markenunabhängig, darum im Gerüst.' },
+  'NAVICON': { art: 'leer', grund: 'Backplatz der Icons im Kopf (HTML), im Gerüst ohne Zeile; produktTextErzeugen füllt ihn aus dem Modul appAngaben und bricht ohne es ab (22.12.2026).' },
+  'ERSCHEINUNGSBILD-REGELN': { art: 'leer', grund: 'Backplatz der Regeln eines Erscheinungsbilds (leere Tabelle), vom Bau gefüllt aus tools/ab-werk-listen-modul.json (erscheinungsbildRegeln; 23.12.2026).' },
+  'TEXTSATZ-ABSATZFORM-KERN': { art: 'leer', grund: 'Backplatz der in Sätzen erlaubten Auszeichnungen (leere Tabelle), vom Bau gefüllt aus tools/ab-werk-listen-modul.json (textsatzAbsatzform; 23.12.2026).' },
+  'ERSCHEINUNG-GESPERRT-KERN': { art: 'leer', grund: 'Backplatz der im Profil gesperrten Erscheinungsangaben (leere Tabelle), vom Bau gefüllt aus tools/ab-werk-listen-modul.json (erscheinungGesperrt; 23.12.2026).' },
+  'TOKEN-KATEGORIEN-KERN': { art: 'leer', grund: 'Backplatz der Kategorien der Gestaltungsangaben (leere Tabelle), vom Bau gefüllt aus tools/ab-werk-listen-modul.json (tokenKategorien; 23.12.2026).' },
+  'ANHANG-ROLLEN': { art: 'leer', grund: 'Backplatz der Rollen eines Anhangs (leere Tabelle), vom Bau gefüllt aus tools/ab-werk-listen-modul.json (anhangRollen; 23.12.2026).' },
+  'VERWEIS-ZWECKE-KERN': { art: 'leer', grund: 'Backplatz der Zwecke eines Verweises (leere Tabelle), vom Bau gefüllt aus tools/ab-werk-listen-modul.json (verweisZwecke; 23.12.2026).' },
+  'HERKUNFTSORT-ANGABEN': { art: 'leer', grund: 'Backplatz für Name der Urheberin und Lizenzkennung (= null) mit der Prüfsumme des Moduls; der Bau setzt die Angaben aus tools/herkunftsort-angaben.json ein und bricht ab, wenn das Modul fehlt oder abweicht (U2-ADR-431, Nachtrag 23.12.2026).' },
+  'HERKUNFTSORT-ADRESSEN': { art: 'leer', grund: 'Backplatz für Impressum und Datenschutzerklärung der Urheberin (= null), gefüllt aus dem Modul appAngaben (Felder impressum, datenschutz); ohne Angabe kein Link (23.12.2026).' },
+  'FORMAT-CODE': { art: 'leer', grund: 'Backplatz für den Code der Formate (= Object.freeze({})); der Bau setzt die Dateien aus formats/ ein, die das Rezept nennt, und bricht ohne sie ab (U2-ADR-146, Nachtrag 23.12.2026).' },
+  'WORTMARKE': { art: 'leer', grund: 'Backplatz der Wortmarke (= null), gefüllt aus dem Modul appAngaben (Feld wortmarke); ohne Angabe bricht der Bau ab (23.12.2026).' },
+  'VORLAGEN-HINWEIS': { art: 'leer', grund: 'Backplatz für Lizenz und Urheberangabe der Vorlagen (= Object.freeze({})); der Bau setzt den Wortlaut aus tools/vorlagen-hinweis.json ein und bricht ohne ihn ab (23.12.2026).' },
   'LEBENSLAGEN_KATALOG': { art: 'leer', grund: 'Backplatz des Lebenslagen-Katalogs (= null), gefüllt aus einem nicht öffentlichen Katalogmodul; Region ohne AB_WERK-Präfix (Befund W0-BLIND, Achsen-Ratsche v892).' },
 });
 const MARKER_UEBERGANG = Object.freeze({
-  'KENNUNG-MAPPING': 'Trägt Inhalt der Achse Felder (97 KB) — Abbaupfad bei der Achsen-Ratsche (Achsen-Ratsche tools/geruest-achsen-halter.json, ab v892).',
-  'FIM-BEZUEGE': 'Trägt Inhalt der Achse Felder (2 KB) — Abbaupfad bei der Achsen-Ratsche (Achsen-Ratsche tools/geruest-achsen-halter.json, ab v892).',
 });
-const UEBERGANG_DECKEL = 2;   // v896: PDF-INTER-B64 ist ins Erscheinungsbild-Modul gezogen
+const UEBERGANG_DECKEL = 0;   // 23.12.2026: KENNUNG-MAPPING und FIM-BEZUEGE lesen ihre Tabellen aus Inhalts-Modulen
 const MARKER_AUSSERHALB_W0 = Object.freeze({ ...Object.fromEntries(Object.entries(MARKER_DAUERHAFT).map(([n, e]) => [n, e.grund])), ...MARKER_UEBERGANG });
 
 /* Sollwert „leer im Gerüst" eines Backplatzes: zwischen den Markern, ohne Kommentare, nur nichts oder EINE Zuweisung eines
-   leeren Werts (null, [], {}, Object.freeze([])) — auch in einer <script>-Hülle. */
+   leeren Werts (null, [], {}, Object.freeze([]), Object.freeze({}), new Set([]); auch über zwei Zeilen) — auch in einer <script>-Hülle. */
 function leerImGeruest(text, name) {
   const a = text.indexOf(name + ':BEGIN');
   const e = text.indexOf(name + ':END', a);
   if (a < 0 || e < 0) return false;
   let innen = text.slice(text.indexOf('\n', a) + 1, text.lastIndexOf('\n', e));
   innen = innen.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[^>]*>|<\/script>/g, '').trim();
-  return innen === '' || /^(const\s+[A-Za-z_$][\w$]*|[A-Za-z_$][\w$.]*)\s*=\s*(null|\[\]|\{\}|Object\.freeze\(\[\]\))\s*;?$/.test(innen);
+  return innen === '' || /^(const\s+[A-Za-z_$][\w$]*|[A-Za-z_$][\w$.]*)\s*=\s*(null|\[\s*\]|\{\s*\}|(?:Object\.freeze|new Set)\((?:\[\s*\]|\{\s*\})\))\s*;?$/.test(innen);
 }
 
 function markerImText(text) {

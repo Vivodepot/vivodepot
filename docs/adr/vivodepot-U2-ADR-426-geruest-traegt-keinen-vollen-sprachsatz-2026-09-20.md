@@ -104,6 +104,27 @@ pruefung: tests/textsatz-en-ueberall.test.js#[EN·Gerüst] das Gerüst trägt ke
 pruefung: tests/textsatz-en-ueberall.test.js#[EN·DE-Produkt] ohne Datei bleibt ein deutsches Produkt deutsch
 ```
 
+## Nachtrag vom 23.12.2026: die Lese-App trägt keinen Textsatz mehr
+
+Der Nachzug vom 21.09.2026 hatte der Lese-App ihre deutschen Sätze und die englischen Tabellen gelassen. Seit diesem Schritt steht in
+`vivodepot-lesen.html` nur noch der Kennungsraum `LESE_TEXT_SCHLUESSEL` und der leere Platz `AB_WERK_TEXTSATZ_LESE_APP`. Die Sätze stehen je
+Sprache in einem Modul mit eigener Signatur (`modulTyp: textsatz-lese-app`, `tools/lese-textsatz-de-modul.json`,
+`tools/lese-textsatz-en-modul.json`), das Rezept der Lese-App nennt sie, der Bau setzt sie ein (`tools/lib/lese-fertigen.js`). Eine weitere
+Sprache kommt allein durch ein weiteres Modul dazu.
+
+- Die Zusicherungssätze (U2-ADR-331) ziehen wortgleich mit; ihre Summen (`tools/originale-summen-stand.json`) ändern sich nicht. Der Bau
+  bricht ab, wenn einer fehlt oder abweicht. Ein Modul aus einer Datei überschreibt sie weiterhin nicht.
+- Ohne eingesetztes Modul öffnet und zeigt die Lese-App eine Datei weiter; statt der Oberflächentexte stehen die Kennungen da.
+- Unverändert im Quelltext bleiben der zweisprachige Hinweis der vom Browser gespeicherten Kopie (er muss ohne Skript stehen) und die
+  Prüfgründe der Signaturprüfung, die in allen Anwendungen gleich lauten.
+
+```konformitaet
+aussage:  Die Lese-App trägt keinen Oberflächentext im Quelltext; jede Sprache kommt aus einem Ab-Werk-Modul, Zusicherungssätze nur vollständig und unverändert.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/lese-app-sprache-nur-aus-modul.test.js#[Lese·Sprache·Modul] (g) der Bau bricht bei fehlendem oder geändertem Zusicherungssatz ab; die ungefüllte Lese-App zeigt keine Zusicherung
+```
+
 ---
 
 *Vivodepot GmbH · Berlin · 20.09.2026*

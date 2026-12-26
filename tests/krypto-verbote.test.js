@@ -37,6 +37,13 @@ function eigenCode(src) {
   return src.split('\n').filter((z, i) => !vendor.has(i + 1) && !kommentar.has(i + 1)).join('\n');
 }
 const CODE = eigenCode(HTML);
+// Der rohe Kern trägt den Code der Quelldateien (crypto/, formats/ …) nicht. Jede wird für sich gelesen, neben dem Kern.
+const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+const eigenJeDatei = (texte) => Object.entries(texte).map(([datei, text]) => [datei, eigenCode(text)]);
+const CODES = [['vivodepot.html', CODE], ...eigenJeDatei(sourceTexts())];
+const jeDatei = (codes, regel) => codes.flatMap(([datei, code]) => regel(code).map((v) => datei + ': ' + v));
+const LEGACY = [/deriveKeyLegacy/, /PBKDF2_ITERATIONS_LEGACY/, /kryptoVersion\s*===?\s*[12]\b/, /migriereKrypto|kryptoMigration/i];
+const legacyVerstoesse = (code) => LEGACY.filter((m) => m.test(code)).map((m) => 'Legacy-Krypto-Pfad gefunden (' + m + ')');
 
 // Balancierter Block ab `const <name>` (für Object.freeze({…}) / […]).
 function konstanteBlock(src, name, auf = '{', zu = '}') {
@@ -73,10 +80,7 @@ test('u2-002-016-v3-only-keine-legacy-lesepfade', () => {
   const gates = (CODE.match(/KRYPTO_VERSION_ALLOWLIST\.includes\(/g) || []).length;
   assert.ok(gates >= 2, 'Lade-Gate fehlt: nur ' + gates + '× KRYPTO_VERSION_ALLOWLIST.includes(');
   // Keine Legacy-Ableitung / kein v1-/v2-Lesepfad zurück.
-  for (const muster of [/deriveKeyLegacy/, /PBKDF2_ITERATIONS_LEGACY/,
-                        /kryptoVersion\s*===?\s*[12]\b/, /migriereKrypto|kryptoMigration/i]) {
-    assert.ok(!muster.test(CODE), 'Legacy-Krypto-Pfad gefunden (' + muster + ')');
-  }
+  assert.deepEqual(jeDatei(CODES, legacyVerstoesse), []);
 });
 
 // ── U2-015 (AAD-Teil) — Zeitmarke nie in der AAD ──
@@ -122,7 +126,7 @@ function cacheModellKoerper(code) {
 }
 
 test('u2-078-kein-passwortloser-stufe1-cache', () => {
-  const v = stufe1CacheVerstoesse(CODE);
+  const v = jeDatei(CODES, stufe1CacheVerstoesse);
   assert.deepEqual(v, [], 'U2-ADR-078 (ersatzlos entfallen):\n  ' + v.join('\n  '));
 });
 
@@ -147,7 +151,8 @@ test('u2-062-angehoerigen-cache-ohne-schluessel-und-volldepot', () => {
 function importKeyAufrufe(code) {
   const aufrufe = [];
   let i = 0;
-  while ((i = code.indexOf('crypto.subtle.importKey(', i)) >= 0) {
+  // Ohne `crypto.` davor: die Quelldateien schreiben `webCrypto.subtle.importKey(`.
+  while ((i = code.indexOf('subtle.importKey(', i)) >= 0) {
     const auf = code.indexOf('(', i);
     let tiefe = 0, j = auf;
     for (; j < code.length; j++) {
@@ -178,7 +183,10 @@ function extractableVerstoesse(code) {
 test('u2-062-geheime-schluessel-nie-extrahierbar', () => {
   assert.ok(importKeyAufrufe(CODE).length >= 5,
     'zu wenige importKey-Aufrufe gefunden (' + importKeyAufrufe(CODE).length + ') — Anker prüfen');
-  const v = extractableVerstoesse(CODE);
+  // Wo die Quelldateien Schlüssel importieren, muss die Suche sie finden, sonst prüft sie dort nichts.
+  assert.deepEqual(CODES.slice(1).map(([datei, code]) => [datei, importKeyAufrufe(code).length]).filter(([, n]) => n),
+    [['crypto/answer-key.js', 3], ['crypto/health-link-open.js', 1], ['crypto/openid4vp.js', 2]], 'importKey in den Quelldateien');
+  const v = jeDatei(CODES, extractableVerstoesse);
   assert.deepEqual(v, [], 'Geheimer/privater Schlüssel als extrahierbar importiert:\n  ' + v.join('\n  '));
 });
 
@@ -232,6 +240,14 @@ test('[Negativprobe] u2-062 (Schlüssel) feuert auf die Mutation — und nur auf
   // Gegenrichtung: ein ÖFFENTLICHER verify-Schlüssel darf true tragen.
   assert.deepEqual(extractableVerstoesse("crypto.subtle.importKey('jwk', jwk, { name: 'Ed25519' }, true, ['verify'])"), [],
     'öffentlicher verify-Schlüssel fälschlich als geheim gewertet');
+});
+
+test('[Negativprobe] die Verbote sehen die Quelldateien: ein Verstoß dort wird rot, mit der Datei genannt', () => {
+  const mit = (code) => eigenJeDatei(textsWithPlanted('crypto/answer-key.js', code));
+  const importiert = mit("const weak = (webCrypto, raw) => webCrypto.subtle.importKey('raw', raw, 'HKDF', true, ['deriveBits']);");
+  assert.match(jeDatei(importiert, extractableVerstoesse).join('\n'), /^crypto\/answer-key\.js: extractable=true/);
+  assert.match(jeDatei(mit('const older = (d) => d.kryptoVersion === 2;'), legacyVerstoesse).join('\n'), /^crypto\/answer-key\.js: Legacy/);
+  assert.match(jeDatei(mit('function notfallCacheBauen(d) { return d; }'), stufe1CacheVerstoesse).join('\n'), /^crypto\/answer-key\.js: Entfernter/);
 });
 
 // ── Bindungen ans Fundament ──
@@ -295,6 +311,35 @@ test('[Krypto a–d · Positivkontrolle] das echte Repo ist grün, jede Wurzel-S
   const { DATEISATZ } = require('../scripts/ausgeliefertes-dateiset.js');
   for (const d of DATEISATZ.filter((x) => x.endsWith('.html'))) assert.ok(r.seiten.includes(d), d);
   assert.ok(r.karte.length >= 50, 'zu wenige Aufrufe gefunden (' + r.karte.length + ') — Anker prüfen');
+  // Die Quelldateien (crypto/, formats/ …): alle gelesen, und die bekannten Importe werden dort gefunden, je Funktion.
+  assert.deepEqual(r.quelldateien, Object.keys(sourceTexts()));
+  assert.deepEqual(r.karte.filter((a) => a.datei.endsWith('.js')).map((a) => a.datei + ' · ' + a.funktion + ' · ' + a.art), [
+    'crypto/answer-key.js · keyFromSeed · importKey', 'crypto/answer-key.js · keyFromSeed · importKey', 'crypto/answer-key.js · placeKey · importKey',
+    'crypto/health-link-open.js · open · importKey',
+    // 24.12.2026: aus dem Kern umgezogen (dort oid4vpAntwortJweRoh), die flüchtigen Schlüssel der Antwort nach OpenID4VP.
+    ...['importKey', 'generateKey', 'exportKey', 'importKey'].map((art) => 'crypto/openid4vp.js · encryptAnswerRaw · ' + art),
+  ]);
+  assert.doesNotMatch(fs.readFileSync(path.join(REPO_WURZEL, 'vivodepot.html'), 'utf8'), /oid4vpAntwortJweRoh/, 'umgezogen, nicht dazugekommen');
+});
+
+test('[Krypto b, c · Quelldatei · Rot-Beweis] ein herausholbarer Schlüssel, ein exportKey und ein privates JWK in einer Quelldatei werden gefunden', () => {
+  const lauf = (code) => EXPORT.pruefen(REPO_WURZEL, { quelltexte: textsWithPlanted('crypto/sd-jwt.js', code) }).fehler;
+  assert.deepEqual(lauf('const nothing = null;'), []);
+  for (const [code, erwartet] of [
+    ["async function added(webCrypto, j) { return webCrypto.subtle.importKey('jwk', j, { name: 'Ed25519' }, true, ['sign']); }", '(b) crypto/sd-jwt.js · added: importKey'],
+    ["async function added(webCrypto) { return webCrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']); }", '(b) crypto/sd-jwt.js · added: generateKey'],
+    ["async function added(webCrypto, p) { return webCrypto.subtle.exportKey('jwk', p.privateKey); }", '(c) crypto/sd-jwt.js · added: exportKey'],
+    // Direkt nach einem einzeiligen Pfeil: gemeldet, unter dem Namen der Funktion darum. Ein Pfeil mit Rumpf nennt sich weiter selbst.
+    ["async function added(webCrypto, p) {\n  const no = (grund) => ({ gueltig: false, grund });\n  return webCrypto.subtle.exportKey('jwk', p.privateKey);\n}", '(c) crypto/sd-jwt.js · added: exportKey'],
+    ["const added = (webCrypto, p) => webCrypto.subtle.exportKey('jwk', p.privateKey);", '(c) crypto/sd-jwt.js · added: exportKey'],
+    ["const added = async (webCrypto, p) => {\n  return webCrypto.subtle.exportKey('jwk', p.privateKey);\n};", '(c) crypto/sd-jwt.js · added: exportKey'],
+    ["function added(seed, x) { return { kty: 'OKP', crv: 'Ed25519', x, d: seed }; }", '(c) crypto/sd-jwt.js · added: baut ein privates JWK'],
+    ['function added(Json, sig) { return Json.stringify(sig.jwk); }', '(c) crypto/sd-jwt.js · added: gibt ein privates JWK als Text heraus'],
+  ]) {
+    const f = lauf(code);
+    assert.equal(f.length, 1, code + '\n' + f.join('\n'));
+    assert.ok(f[0].startsWith(erwartet), f[0]);
+  }
 });
 
 test('[Krypto a · Rot-Beweis] eine Seite der Auslieferungsliste, die nicht als Wurzel-Seite vorliegt', () => {

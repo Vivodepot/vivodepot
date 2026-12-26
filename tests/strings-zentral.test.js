@@ -21,9 +21,9 @@ test('1) neue zentrale Schlüssel existieren mit den erwarteten Werten', async (
   assert.equal(S.refNeuePersonOption, 'Neue Person');
   assert.equal(S.refNeueInstitutionOption, 'Neue Institution');
   assert.equal(S.refFreitextPlatzhalter, 'oder Freitext');
-  assert.equal(S.listenEintragSg, 'Eintrag');
-  assert.equal(S.listenEintragPl, 'Einträge');
-  assert.equal(S.pdfSeite, 'Seite');
+  assert.equal(S.listenEintragSg, '{n} Eintrag');
+  assert.equal(S.listenEintragPl, '{n} Einträge');
+  assert.equal(S.pdfSeite, 'Seite {seite}/{seiten}');
 });
 
 test('2) QR-vCard nutzt den zentralisierten Kontakte-Titel im FN (U2-ADR-077)', () => {
@@ -33,7 +33,7 @@ test('2) QR-vCard nutzt den zentralisierten Kontakte-Titel im FN (U2-ADR-077)', 
   d.menschen = [{ id: 'p1', name: 'Anna Schulz', tel: '+49 151 111' }];
   d.sektoren.health = Object.assign({}, d.sektoren.health, { emergencyContacts: [{ ref: 'p1', override: '' }] });
   V.setData(d);
-  const vcard = V.notfallKontakteVcard();
+  const vcard = V.cardContactsQrText();
   assert.ok(vcard.startsWith('BEGIN:VCARD'), 'QR ist eine vCard');
   assert.ok(vcard.includes('FN:' + V.STRINGS.notfallKontakteVcardTitel), 'zentralisierter Titel im FN');
 });

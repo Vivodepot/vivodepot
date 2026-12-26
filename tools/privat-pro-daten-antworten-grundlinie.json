@@ -4,6 +4,7 @@
   "funde": {
     "de leer _angedocktVomBereichVerdeckt @ identity": "Pro-Rezept: Pro trägt unter identity fünf Felder der Firma aus seiner Fassung der identity-Vorlage. Privat kennt sie nicht; die 36 gemeinsamen Felder antworten gleich.",
     "de leer _b16ZielExistiert @ identity": "Pro-Rezept: Pro trägt unter identity fünf Felder der Firma aus seiner Fassung der identity-Vorlage. Privat kennt sie nicht; die 36 gemeinsamen Felder antworten gleich.",
+    "de leer _b16ZielSensibel @ identity": "Pro-Rezept: Pro trägt unter identity fünf Felder der Firma aus seiner Fassung der identity-Vorlage, keines davon sensibel. Privat kennt sie nicht und hält ein unbekanntes Ziel als sensibel; die 36 gemeinsamen Felder antworten gleich, und keine Zuordnung der Übernahme zielt auf die fünf.",
     "de leer _bereichAusgabeRoh @ administration": "Pro-Rezept: education, administration und health gehören zu den zwölf Bereichen, die Pro ersetzt (bereichsErsatz.ersetzt); Pro bietet für sie keinen eigenen Ausgabeweg an. Kein Wert eines Bereichs, den Pro trägt, fehlt in der Ausgabe.",
     "de leer _bereichAusgabeRoh @ education": "Pro-Rezept: education, administration und health gehören zu den zwölf Bereichen, die Pro ersetzt (bereichsErsatz.ersetzt); Pro bietet für sie keinen eigenen Ausgabeweg an. Kein Wert eines Bereichs, den Pro trägt, fehlt in der Ausgabe.",
     "de leer _bereichAusgabeRoh @ health": "Pro-Rezept: education, administration und health gehören zu den zwölf Bereichen, die Pro ersetzt (bereichsErsatz.ersetzt); Pro bietet für sie keinen eigenen Ausgabeweg an. Kein Wert eines Bereichs, den Pro trägt, fehlt in der Ausgabe.",
@@ -15,9 +16,10 @@
     "de leer _urheberschaftMergefaehig @ identity": "Pro-Rezept: Pro trägt unter identity fünf Felder der Firma aus seiner Fassung der identity-Vorlage. Privat kennt sie nicht; die 36 gemeinsamen Felder antworten gleich.",
     "de leer feldDefFuer @ identity": "Pro-Rezept: Pro trägt unter identity fünf Felder der Firma aus seiner Fassung der identity-Vorlage. Privat kennt sie nicht; die 36 gemeinsamen Felder antworten gleich.",
     "de leer herausgabeFormatTraegt @ identity": "Pro-Rezept: die Ausgabe von identity nennt in Pro zuerst die Registerfelder aus dem Pro-Template; die Felder der Person bleiben enthalten.",
-    "de leer kurzakteAnlassFuerBereich @ health": "Rezept: Pro ersetzt die privaten Bereiche, kein health — kein Kurzakte-Anlass (U2-ADR-421-Nachtrag, tools/lib/vier-produkte.js). Pro kennt keinen Anlass mit Ausgabe fhir-ips, darum zeigt Pro auch keinen Knopf zur Patientenkurzakte.",
+    "de leer summaryOccasionForArea @ health": "Rezept: Pro ersetzt die privaten Bereiche, kein health — kein Kurzakte-Anlass (U2-ADR-421-Nachtrag, tools/lib/vier-produkte.js). Pro kennt keinen Anlass mit Ausgabe fhir-ips, darum zeigt Pro auch keinen Knopf zur Patientenkurzakte.",
     "en leer _angedocktVomBereichVerdeckt @ identity": "Pro-Rezept: Pro trägt unter identity fünf Felder der Firma aus seiner Fassung der identity-Vorlage. Privat kennt sie nicht; die 36 gemeinsamen Felder antworten gleich.",
     "en leer _b16ZielExistiert @ identity": "Pro-Rezept: Pro trägt unter identity fünf Felder der Firma aus seiner Fassung der identity-Vorlage. Privat kennt sie nicht; die 36 gemeinsamen Felder antworten gleich.",
+    "en leer _b16ZielSensibel @ identity": "Pro-Rezept: Pro trägt unter identity fünf Felder der Firma aus seiner Fassung der identity-Vorlage, keines davon sensibel. Privat kennt sie nicht und hält ein unbekanntes Ziel als sensibel; die 36 gemeinsamen Felder antworten gleich, und keine Zuordnung der Übernahme zielt auf die fünf.",
     "en leer _bereichAusgabeRoh @ administration": "Pro-Rezept: education, administration und health gehören zu den zwölf Bereichen, die Pro ersetzt (bereichsErsatz.ersetzt); Pro bietet für sie keinen eigenen Ausgabeweg an. Kein Wert eines Bereichs, den Pro trägt, fehlt in der Ausgabe.",
     "en leer _bereichAusgabeRoh @ education": "Pro-Rezept: education, administration und health gehören zu den zwölf Bereichen, die Pro ersetzt (bereichsErsatz.ersetzt); Pro bietet für sie keinen eigenen Ausgabeweg an. Kein Wert eines Bereichs, den Pro trägt, fehlt in der Ausgabe.",
     "en leer _bereichAusgabeRoh @ health": "Pro-Rezept: education, administration und health gehören zu den zwölf Bereichen, die Pro ersetzt (bereichsErsatz.ersetzt); Pro bietet für sie keinen eigenen Ausgabeweg an. Kein Wert eines Bereichs, den Pro trägt, fehlt in der Ausgabe.",
@@ -29,7 +31,7 @@
     "en leer _urheberschaftMergefaehig @ identity": "Pro-Rezept: Pro trägt unter identity fünf Felder der Firma aus seiner Fassung der identity-Vorlage. Privat kennt sie nicht; die 36 gemeinsamen Felder antworten gleich.",
     "en leer feldDefFuer @ identity": "Pro-Rezept: Pro trägt unter identity fünf Felder der Firma aus seiner Fassung der identity-Vorlage. Privat kennt sie nicht; die 36 gemeinsamen Felder antworten gleich.",
     "en leer herausgabeFormatTraegt @ identity": "Pro-Rezept: die Ausgabe von identity nennt in Pro zuerst die Registerfelder aus dem Pro-Template; die Felder der Person bleiben enthalten.",
-    "en leer kurzakteAnlassFuerBereich @ health": "Rezept: Pro ersetzt die privaten Bereiche, kein health — kein Kurzakte-Anlass (U2-ADR-421-Nachtrag, tools/lib/vier-produkte.js). Pro kennt keinen Anlass mit Ausgabe fhir-ips, darum zeigt Pro auch keinen Knopf zur Patientenkurzakte."
+    "en leer summaryOccasionForArea @ health": "Rezept: Pro ersetzt die privaten Bereiche, kein health — kein Kurzakte-Anlass (U2-ADR-421-Nachtrag, tools/lib/vier-produkte.js). Pro kennt keinen Anlass mit Ausgabe fhir-ips, darum zeigt Pro auch keinen Knopf zur Patientenkurzakte."
   },
   "fristen": {}
 }

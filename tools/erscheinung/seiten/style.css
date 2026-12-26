@@ -1,0 +1,19 @@
+/* Das Stilblatt der Seiten zum Ablegen (index.html) und Zurücknehmen (zuruecknehmen.html). Die CSP erlaubt style-src 'self' und
+   keine Inline-Stile; die Schrift kommt aus dem System wie bei den anderen Teilen-Seiten.
+   Farben, Abstände, Radien, Gewichte und Maße kommen aus dem Bereich TEILEN-ERSCHEINUNG (tools/teilen-erscheinung-backen.js: Token
+   des Ab-Werk-Erscheinungsbilds samt dunkel und hohem Kontrast, Grundwerte der Gestaltungsdefinition). Die Regeln unten
+   verweisen nur darauf. */
+/* Das Aussehen der Elemente kommt aus den Formatvorlagen (Bereich oben, Wurzel .vd-formate am body); hier steht nur Anordnung. */
+body { font-family: var(--font-inter); line-height: var(--zh-text); max-width: var(--mass-palette); margin: var(--abstand-7) auto; padding: 0 var(--abstand-4); color: var(--ink); background: var(--cream); }
+.vd-karte { padding: var(--abstand-5); margin: var(--abstand-5) 0; }
+.vd-karte > :first-child { margin-top: 0; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: default; }   /* wie empfangen.css: gesperrt gedämpft */
+a { color: var(--link); overflow-wrap: anywhere; }
+.sprachwahl { display: flex; justify-content: flex-end; gap: var(--abstand-2); margin-bottom: var(--abstand-2); }
+input[type=file] { display: block; margin: var(--abstand-4) 0; }
+.vd-feld { width: 100%; box-sizing: border-box; min-height: var(--feld-hoehe); padding: 0 var(--abstand-2); }
+[data-kopiert-aus] { margin: var(--abstand-1-5) 0 var(--abstand-2-5); }
+#ergebnis { display: none; }
+#ergebnis.zeigen { display: block; }
+[hidden] { display: none !important; }

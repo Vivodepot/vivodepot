@@ -19,7 +19,9 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
 const PW = 'anker-pw-zuruecknehmen-123';
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+// The checks below search for functions; a call by name (_formatFunction) counts as a call of the function behind it.
+const { resolveFormatCalls } = require('../tools/lib/format-code.js');
+const KERN = resolveFormatCalls(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'));
 const URL_GUT = 'https://share.vivodepot.de/holen.php?t=' + 'ab'.repeat(24);
 const L_BYTES = Uint8Array.from({ length: 32 }, (_, i) => (i * 7 + 3) & 0xff);
 const b64u = (bytes) => Buffer.from(bytes).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -89,12 +91,12 @@ test('[P3 Gegenprobe] setzt man den Rückgabe-Text als Adresse ein, scheitert de
   assert.throws(() => V.shlUriBauen(TEILE, rueckgabe(URL_GUT, L)));
 });
 
-test('[P3] der Dialog baut den Link nur über shlLinkAusRueckgabe (kein zweiter Weg zu shlUriBauen)', () => {
-  const a = KERN.indexOf('function _shlDialogZeigen(');
+test('[P3] der Dialog baut den Link nur aus dem Rückgabe-Text (kein zweiter Weg)', () => {
+  const a = KERN.indexOf('function _linkDialog(');
   const b = KERN.indexOf('\n}\n', a);
   const rumpf = KERN.slice(a, b);
-  assert.ok(rumpf.includes('shlLinkAusRueckgabe('), 'Dialog liest den Rückgabe-Text');
-  assert.ok(!rumpf.includes('shlUriBauen('), 'Dialog ruft shlUriBauen nicht direkt');
+  assert.ok(rumpf.includes("_calledFormat('keyedLink', 'build-from-return')("), 'Dialog liest den Rückgabe-Text');
+  assert.ok(!rumpf.includes("_calledFormat('keyedLink', 'build')"), 'der Dialog baut den Link nicht direkt');
   assert.match(rumpf, /maxlength="2[0-9]{2}"/, 'das Feld fasst den Rückgabe-Text');
 });
 

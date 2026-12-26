@@ -140,7 +140,7 @@ test('[Fremdparser·Produkt] die vCards „Meine Menschen", vom Kern erzeugt, be
 
 test('[Fremdparser·Produkt] der Prüftermin-Kalender, vom Kern erzeugt, besteht ical.js', async () => {
   const V = await depotMitAngaben();
-  assert.ok(V.icsHatTermine(), 'Vorbedingung: das Depot hat einen Prüftermin');
+  assert.ok(!V.FORMAT_MECHANIK['ics-vorsorge.toastLeerFn@1'](), 'Vorbedingung: das Depot hat einen Prüftermin');
   const ics = V.kernAPI.exportiere('ics-vorsorge');
   const { p, aufraeumen } = datei(ics, 'ics');
   try {

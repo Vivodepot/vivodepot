@@ -2,7 +2,7 @@
 
 **Datum:** 04.07.2026
 **Status:** **Angenommen** (02.08.2026 offiziell angenommen) · vorher Entwurf · 04.07.2026 (gebaut inkl. „Werte übernehmen"-Option, Suite/Gates grün; Annahme = Produktentscheidung).
-**Status heute:** gilt — `MED_DOK_TYPEN` führt weiterhin den Eintrag `{ typ: 'ips', … uebernahmeFormat: 'fhir-ips' }` (`vivodepot.html`, mit Verweis auf U2-ADR-049 im Code-Kommentar).
+**Status heute:** gilt — das Modul `tools/originale-gesundheit-dokumenttyp-modul.json` führt den Eintrag `ips` mit `uebernahmeFormat: 'fhir-ips'` (U2-ADR-048, Nachtrag 23.12.2026).
 **Nummer:** U2-ADR-049 (verifiziert: höchste belegte in `docs/adr/` ist U2-ADR-048).
 **Typ:** Interoperabilität/Verhaltensänderung (Import-Routing für profilierte IPS-Dokumente).
 **Bezug:** U2-ADR-048 (MED_DOK_TYPEN, eu-lab/eu-hdr) · U2-ADR-045 (autoritative Ablage) · U2-ADR-047 (SHL, profil-agnostisch). Der bestehende `fhir-ips`-Flatten-Import (`_fhirIpsFelder`) + die Selbst-Erzeugung `fhirIpsBundle`.

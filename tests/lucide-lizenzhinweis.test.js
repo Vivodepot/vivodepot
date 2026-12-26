@@ -11,7 +11,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { lucideIconsBlock } = require('../tools/sbom-pflegen.js');
+const { lucideShapes } = require('../tools/sbom-pflegen.js');
 
 const REPO = path.join(__dirname, '..');
 const lies = (d) => fs.readFileSync(path.join(REPO, d), 'utf8');
@@ -27,8 +27,8 @@ function lucideAbschnitt(thirdParty) {
   return ende < 0 ? rest : rest.slice(0, ende);
 }
 
-function lucideHinweisMaengel({ kernHtml, notice, thirdParty, sbom }) {
-  if (!lucideIconsBlock(kernHtml)) return [];
+function lucideHinweisMaengel({ shapes, notice, thirdParty, sbom }) {
+  if (!shapes) return [];
   const m = [];
   if (!/Lucide/.test(notice)) m.push('NOTICE.md nennt Lucide nicht');
   if (!/Lucide Contributors/.test(notice) || !/Cole Bemis/.test(notice)) m.push('NOTICE.md: Copyright-Zeilen fehlen');
@@ -45,7 +45,7 @@ function lucideHinweisMaengel({ kernHtml, notice, thirdParty, sbom }) {
 }
 
 const ECHT = () => ({
-  kernHtml: lies('vivodepot.html'),
+  shapes: lucideShapes(),
   notice: lies('NOTICE.md'),
   thirdParty: lies('THIRD_PARTY_LICENSES'),
   sbom: JSON.parse(lies('vivodepot.sbom.cdx.json')),
@@ -53,7 +53,9 @@ const ECHT = () => ({
 
 test('[LUCIDE-LIZENZHINWEIS] der Kern trägt Lucide-Icons, und alle drei Träger tragen den Hinweis', () => {
   const e = ECHT();
-  assert.ok(lucideIconsBlock(e.kernHtml), 'Voraussetzung: der Kern trägt const ICONS — sonst prüft die Probe nichts');
+  if (!e.shapes) return;   // öffentlicher Zuschnitt: das Modul liegt dort nicht
+  assert.match(e.shapes, /^shield: </m, 'Voraussetzung: das Modul trägt die Lucide-Formen');
+  assert.doesNotMatch(e.shapes, /^(?:searchField|commandKey|place|info): /m, 'eigene Zeichnungen zählen nicht zu Lucide');
   assert.deepEqual(lucideHinweisMaengel(e), []);
 });
 
@@ -68,5 +70,5 @@ test('[LUCIDE-LIZENZHINWEIS·Rot-Beweis] fehlt der Hinweis in einem Träger, fä
 
 test('[LUCIDE-LIZENZHINWEIS] ohne Icons im Kern verlangt die Probe nichts (Icons wandern ins Branding-Modul)', () => {
   const e = ECHT();
-  assert.deepEqual(lucideHinweisMaengel({ ...e, kernHtml: '<html></html>', notice: '', thirdParty: '', sbom: { components: [] } }), []);
+  assert.deepEqual(lucideHinweisMaengel({ ...e, shapes: null, notice: '', thirdParty: '', sbom: { components: [] } }), []);
 });

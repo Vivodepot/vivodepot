@@ -10,7 +10,7 @@
    erschiene der Vertrauensperson in der Lese-App weiter mit rohem feldId als
    Beschriftung. Anders als bei B16 (Schreibweg) gibt es hier vor diesem Bau
    KEINEN bekannten toten Zeiger — `tests/w9-feldverweise-pruefen.test.js`
-   bestätigt eine leere Grundlinie (10 NOTFALL_KERN_FELDER + 144 Cross-Sektor-
+   bestätigt eine leere Grundlinie (10 CARD_FIELDS + 144 Cross-Sektor-
    Verweise lösen real auf). Der Wächter hier ist vorbeugend: er ändert das
    heutige Verhalten nicht, verhindert aber, dass ein künftig verwaister
    Zeiger (wie die vier bei B16 gefundenen) als Beschriftung `feldId` ohne

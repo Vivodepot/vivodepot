@@ -3,6 +3,16 @@
   "rechtsraum": "DE",
   "moduleVersion": 1,
   "anbieterId": "vivodepot",
+  "legalFields": [
+    {
+      "id": "ustid",
+      "key": "ustId",
+      "detail": "taxId",
+      "text": "studio:ustIdFallsVorhanden.text",
+      "plainText": "studio:umsatzsteuerNummerFallsVorhanden.text",
+      "named": "studio:dieUstIdnr.text"
+    }
+  ],
   "blattInstrumente": [
     [
       "living-will",
@@ -28,6 +38,14 @@
       "spousal-emergency-representation",
       "studio:notvertretungDurchEhegatten.text"
     ]
+  ],
+  "rechtsraumAuswahl": [
+    "enduring-power-of-attorney",
+    "custodianship-declaration",
+    "living-will",
+    "ki-verfuegung",
+    "will",
+    "spousal-emergency-representation"
   ],
   "blattOhneEintrag": [
     "spousal-emergency-representation"

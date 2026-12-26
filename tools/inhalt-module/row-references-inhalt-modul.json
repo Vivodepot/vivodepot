@@ -1,0 +1,37 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "row-references",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "ROW_REFERENCES",
+  "eintraege": {
+    "bank-power-of-attorney": {
+      "area": "advanceCare",
+      "list": "provisionInstruments",
+      "where": {
+        "instrument": "enduring-power-of-attorney",
+        "typeOfPowerOfAttorney": "bank"
+      },
+      "persons": "authorizedPersons",
+      "details": [
+        "storageLocation"
+      ],
+      "fallback": {
+        "satz": "grundlageLabelBank"
+      },
+      "empty": {
+        "satz": "bankvollmachtKeine"
+      },
+      "hint": {
+        "satz": "bankvollmachtVorsorgeHinweis",
+        "whenField": {
+          "vollmacht_vorhanden": "ja"
+        },
+        "whenRow": {
+          "instrument": "enduring-power-of-attorney",
+          "typeOfPowerOfAttorney": "vorsorge"
+        }
+      }
+    }
+  }
+}

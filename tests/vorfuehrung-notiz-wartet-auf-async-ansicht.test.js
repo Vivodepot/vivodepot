@@ -44,7 +44,8 @@ function ohneWarten(text) {
 test('jede Station mit asynchroner Ansicht setzt _vorfuehrungAnsichtWartet', () => {
   assert.ok(asyncFunktionen(KERN).has('_anfrageHerausgeben'), 'Vorbedingung: _anfrageHerausgeben ist im Kern asynchron');
   const alle = faelle(KERN).map((f) => f.name);
-  for (const n of ['fhir-ips', 'freigabe', 'ausgabe', 'bereich']) assert.ok(alle.includes(n), 'der Fall ' + n + ' wird gelesen');
+  for (const n of ['default', 'freigabe', 'ausgabe', 'bereich'])   // default: the file of a format (module)
+    assert.ok(alle.includes(n), 'der Fall ' + n + ' wird gelesen');
   assert.deepEqual(ohneWarten(KERN), []);
 });
 

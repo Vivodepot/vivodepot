@@ -2,8 +2,9 @@
 /* ═════════════════════════════════════════════════════════════════════════════
    Studio · Neugestaltung A+ mit Glas, Wagen S0 (08.10.2026): dasselbe Glas wie die App, und zwei Zugangsbefunde
    ─────────────────────────────────────────────────────────────────────────────
-   (1) GLAS WIE IN DER APP. vivodepot-studio.html trägt die Region STUDIO-ERSCHEINUNG, gebacken aus dem Erscheinungsbild-
-       Modul der App (tools/studio-erscheinung-backen.js). Die Werte jeder Fläche sind die des Moduls — hier unabhängig vom
+   (1) GLAS WIE IN DER APP. Das Glas des Studios steht seit K-S2 (19.12.2026) im Erscheinungsbild-Modul des Studios ab Werk
+       (tools/erscheinung/erscheinungsbild-studio-modul.json, Stil-Teil studio-glas), nicht mehr als Region STUDIO-ERSCHEINUNG im
+       Studio; es gleicht Zeile für Zeile dem, was der Erzeuger aus dem Modul der App bäckt (tools/studio-erscheinung-backen.js). Die Werte jeder Fläche sind die des Moduls — hier unabhängig vom
        Erzeuger gegen das Modul gelesen —, und bei „Transparenz reduzieren“ und im Hochkontrast fällt jede Glasfläche auf
        eine deckende Fläche ohne backdrop-filter zurück. Rot-Beweise: ein veränderter Wert im Modul, eine von Hand
        veränderte Region und ein Modul ohne Rückfall werden gefangen.
@@ -26,11 +27,21 @@ const { studioText } = require('./studio-lesefassung.js');   // Text einer Kennu
 
 const REPO = path.join(__dirname, '..');
 const HTML = fs.readFileSync(B.STUDIO, 'utf8');
+const REGISTER = require('../tools/lib/studio-register.js').registerLesen();
+const MIT_LISTEN = require('../tools/lib/studio-register.js').markupEinsetzen(HTML, REGISTER);   // die Felder der Anschrift setzt der Bau ein
 const MODUL = JSON.parse(fs.readFileSync(B.MODUL, 'utf8'));
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-glas-'));
 after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
-const region = () => B.regionLesen(HTML);
+const STUDIO_MODUL = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-studio-modul.json'), 'utf8'));
+const region = () => STUDIO_MODUL.stil['studio-glas'];
+const flach = (t) => String(t).replace(/\s+/g, ' ').trim();
+/* Die Glas-Zeilen, die der Erzeuger aus einem Modul der App bäckt (ab den Logofarben, ohne Kommentare und Schlusszeile). */
+function glasZeilen(modul) {
+  const z = B.regionErzeugen(modul).split('\n');
+  return z.slice(z.findIndex((l) => l.startsWith('.logo-v1')), z.length - 1).filter((l) => !/^\/\*/.test(l));
+}
+const fehlendeGlasZeilen = (modul, glas) => { const da = new Set(glas.split('\n').map(flach)); return glasZeilen(modul).filter((l) => !da.has(flach(l))); };
 const kopie = (x) => JSON.parse(JSON.stringify(x));
 
 /* Unabhängig vom Erzeuger: die Deklaration einer Regel im Modul-CSS außerhalb jedes @-Blocks, per Textsuche. */
@@ -62,9 +73,11 @@ function modulDeklaration(appSelektor, eigenschaft) {
 }
 
 /* ── (1) Glas wie in der App ─────────────────────────────────────────────── */
-test('[Glas] die Studio-Datei trägt die Region STUDIO-ERSCHEINUNG, genau so, wie der Erzeuger sie aus dem Modul bäckt', () => {
-  assert.ok(region(), 'keine Region STUDIO-ERSCHEINUNG');
-  assert.equal(region(), B.regionErzeugen(MODUL));
+test('[Glas] das Studio-Modul ab Werk trägt das Glas, genau so, wie der Erzeuger es aus dem Modul der App bäckt; das Studio trägt keine Region', () => {
+  assert.equal(B.regionLesen(HTML), null, 'die Region STUDIO-ERSCHEINUNG gehört nicht ins Studio');
+  assert.ok(region(), 'das Studio-Modul trägt keinen Stil-Teil studio-glas');
+  assert.ok(glasZeilen(MODUL).length > 5);
+  assert.deepEqual(fehlendeGlasZeilen(MODUL, region()), []);
 });
 
 /* Seit 24.11.2026 bäckt der Erzeuger aus dem Ab-Werk-Modul der vier Produkte (ERSCHEINUNGSBILD_AB_WERK_PFAD); trägt es kein Glas
@@ -100,7 +113,10 @@ test('[Glas · Rot-Beweis] ein veränderter Wert im Modul passt nicht mehr zur R
   const m = kopie(MODUL);
   assert.ok(m.basis['--ink'], 'Vorbedingung: das Modul trägt --ink');
   m.basis['--ink'] = '#000001';
-  assert.notEqual(B.regionErzeugen(m), region());
+  assert.notEqual(B.regionErzeugen(m), B.regionErzeugen(MODUL));
+  const vorher = kopie(MODUL);
+  for (const k of Object.keys(vorher.stil)) vorher.stil[k] = vorher.stil[k].replace(/blur\(\d+px\)/, 'blur(1px)');
+  assert.ok(fehlendeGlasZeilen(vorher, region()).length > 0, 'ein veränderter Glaswert fällt gegen das Studio-Modul auf');
 });
 
 test('[Glas · Rot-Beweis] ein Modul ohne Rückfall für „Transparenz reduzieren“ bricht den Erzeuger ab', () => {
@@ -109,19 +125,18 @@ test('[Glas · Rot-Beweis] ein Modul ohne Rückfall für „Transparenz reduzier
   assert.throws(() => B.regionErzeugen(m), /Rückfall/);
 });
 
-test('[Glas · Rot-Beweis] eine von Hand veränderte Region macht --check rot', () => {
+test('[Glas · Rot-Beweis] eine Region STUDIO-ERSCHEINUNG im Studio macht --check rot', () => {
   const datei = path.join(TMP, 'studio-verfaelscht.html');
-  const verfaelscht = region().replace(/--ink: [^;]+;/, '--ink: #000001;');
-  assert.notEqual(verfaelscht, region(), 'Vorbedingung: die Verfälschung ändert die Region');
-  fs.writeFileSync(datei, HTML.replace(region(), verfaelscht));
+  const mitRegion = HTML.replace('</head>', '<style>\n' + B.regionErzeugen(MODUL) + '\n</style>\n</head>');
+  assert.notEqual(mitRegion, HTML, 'Vorbedingung: die Pflanzung greift');
+  fs.writeFileSync(datei, mitRegion);
   assert.throws(() => execFileSync(process.execPath, [path.join(REPO, 'tools', 'studio-erscheinung-backen.js'), '--check', '--studio', datei], { stdio: 'pipe' }));
   assert.doesNotThrow(() => execFileSync(process.execPath, [path.join(REPO, 'tools', 'studio-erscheinung-backen.js'), '--check'], { stdio: 'pipe' }));
 });
 
 /* ── (2) Text auf Glas ───────────────────────────────────────────────────── */
 function stilBlock() {
-  const a = HTML.indexOf('<style id="studio-erscheinung">');
-  return HTML.slice(a, HTML.indexOf('</style>', a));
+  return ['studio-stil', 'studio-stil-spaet'].map((n) => String(STUDIO_MODUL.stil[n])).join('\n');   // seit 23.12.2026 im Studio-Modul
 }
 test('[Text auf Glas] jede Glasfläche setzt Schrift und das gedämpfte Grau auf --ink', () => {
   const zeile = stilBlock().split('\n').find((z) => /\{ --grau: var\(--ink\); color: var\(--ink\); \}/.test(z));
@@ -150,9 +165,9 @@ function fehlerSandbox() {
       getAttribute: (k) => attr.get(k), appendChild: (c) => { kinder.push(c); return c; }, focus() { fokus = id; } };
   };
   const $ = (id) => { if (!id) return null; if (!elemente.has(id)) elemente.set(id, neu(id)); return elemente.get(id); };
-  const ctx = { $, L: (de) => de, T: (k) => studioText(k, 'de'), meldungL: (x) => x, leeren: (e) => { e.kinder.length = 0; }, el: (tag, o) => ({ tag, o, appendChild() {} }), Object };
+  const ctx = { $, ADDRESS_FIELDS: REGISTER.addressFields, LEGAL_FIELDS: REGISTER.legalFields, L: (de) => de, T: (k) => studioText(k, 'de'), TQ: (k) => studioText(k, 'de'), meldungL: (x) => x, leeren: (e) => { e.kinder.length = 0; }, el: (tag, o) => ({ tag, o, appendChild() {} }), Object };
   vm.createContext(ctx);
-  vm.runInContext(quelleVon('const STAMMDATEN_FEHLER_FELD') + '\n' + quelleVon('function stammdatenFehlerZeigen') + '\nthis.zeigen = stammdatenFehlerZeigen; this.KARTE = STAMMDATEN_FEHLER_FELD;', ctx);
+  vm.runInContext(quelleVon('const STAMMDATEN_FEHLER_FELD') + '\n' + quelleVon('function stammdatenFehlerFeld(') + '\n' + quelleVon('function stammdatenFehlerZeigen') + '\nthis.zeigen = stammdatenFehlerZeigen; this.KARTE = STAMMDATEN_FEHLER_FELD;', ctx);
   return { ctx, $, fokus: () => fokus };
 }
 test('[B6] die Fehlerliste ist role="alert"; betroffene Felder tragen aria-invalid, der Fokus steht im ersten', () => {
@@ -176,21 +191,21 @@ test('[B6 · Rot-Beweis] eine Meldung ohne Feld setzt den Fokus auf die Liste, n
 
 test('[B6 · Klasse] jede Meldung von validiereStammdaten, die ein Feld der Maske meint, ist einem Feld zugeordnet, und das Feld existiert', () => {
   const quelle = quelleVon('function validiereStammdaten');
-  const meldungen = [...quelle.matchAll(/fehler\.push\('([^']+)'\)/g)].map((m) => m[1]).filter((t) => !/Entwurf/.test(t));
+  const meldungen = [...quelle.matchAll(/fehler\.push\(TQ\('([^']+)'\)\)/g)].map((m) => m[1]).concat(REGISTER.addressFields.map((f) => f.missing), REGISTER.legalFields.map((f) => f.invalid).filter(Boolean)).filter((k) => !/Entwurf/.test(studioText(k, 'de')));
   assert.ok(meldungen.length >= 7, 'zu wenige Meldungen gelesen: ' + meldungen.length);   // 8 bis S-C (10.11.2026): die Namens-Meldung der Ansprechperson entfiel, der Name ist freiwillig
   const s = fehlerSandbox();
   const karte = s.ctx.KARTE;
   assert.deepEqual(meldungen.filter((m) => !karte[m]), [], 'Meldung ohne Feld');
-  for (const id of Object.values(karte)) assert.ok(HTML.includes('id="' + id + '"'), id + ' fehlt in der Maske');
+  for (const id of Object.values(karte)) assert.ok(MIT_LISTEN.includes('id="' + id + '"'), id + ' fehlt in der Maske');
   // Rot-Beweis: eine neue Meldung ohne Zuordnung fiele hier auf.
-  const mitNeuer = meldungen.concat(['Bitte geben Sie die Hausnummer an.']);
+  const mitNeuer = meldungen.concat(['studio:pruef.neueMeldungOhneFeld']);
   assert.equal(mitNeuer.filter((m) => !karte[m]).length, 1);
 });
 
 /* ── (4) B7: Editor als Blatt ────────────────────────────────────────────── */
 test('[B7] schmal öffnet der Feld-Editor als Blatt von unten; Öffnen setzt, Schließen und Ausprobieren nehmen die Klasse', () => {
   const css = stilBlock();
-  const m = css.match(/@media \(max-width: 767px\) \/\* umbruch: schmal \*\/ \{\s*\.eigenschaften\.editor-offen \{([^}]*)\}/);
+  const m = css.match(/@media \(max-width: 767px\)\s*\{\s*\.eigenschaften\.editor-offen \{([^}]*)\}/);
   assert.ok(m, 'keine Blatt-Regel für schmale Bildschirme');
   assert.match(m[1], /position: fixed;/);
   assert.match(m[1], /bottom: 0;/);

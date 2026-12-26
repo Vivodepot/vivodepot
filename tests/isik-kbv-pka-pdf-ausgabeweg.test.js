@@ -5,10 +5,10 @@
    Gefahren: (1) die Wahl nach dem ISiK-Export führt kein PDF, (2) das PDF trägt etwas anderes als die Datei, (3) das PDF des
    KBV-PKA-Wegs fehlt oder trägt nicht sein Bündel.
    Gefahren werden die Wege mit dem eingebetteten jsPDF des Produkts (tests/ausgabe-fang.js); gelesen wird der erste Anhang des PDF
-   (tools/pdf-anhang-datenfassung-lesen.js) und der Text (poppler). Das PDF baut ipsPdfModell (U2-ADR-412): bei ISiK aus der
+   (tools/pdf-anhang-datenfassung-lesen.js) und der Text (poppler). Das PDF baut documentLinesModel (U2-ADR-412): bei ISiK aus der
    Patientenkurzakte, die als Dokument im Bündel liegt, bei KBV-PKA aus dem Bündel selbst. Der Anhang ist in beiden Fällen das
    Bündel der Datei. Die KDL-Texte und die Personen sind erfunden.
-   ROT-BEWEIS: ohne `pdfAusgeben` im ISiK-Weg ist der zweite Knopf der Wahl „Link senden“; ohne ipsPdfAusgeben im KBV-PKA-Weg
+   ROT-BEWEIS: ohne `pdfAusgeben` im ISiK-Weg ist der zweite Knopf der Wahl „Link senden“; ohne documentPdfOutput im KBV-PKA-Weg
    entsteht je Bündel nur die Datei.
    ═══════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
@@ -38,9 +38,9 @@ function pdfText(bytes) {
 
 const SCAN = 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4\nScan\n%%EOF').toString('base64');
 function kdl(V) {
-  const [cv, cp] = [V.KDL_GEBRAUCHT.kdlVollmacht, V.KDL_GEBRAUCHT.kdlPatienteneigen];
+  const [cv, cp] = [V.termSource('kdl').codes.kdlVollmacht, V.termSource('kdl').codes.kdlPatienteneigen];
   return new Uint8Array(Buffer.from(JSON.stringify({
-    resourceType: 'CodeSystem', url: V.KDL_SYSTEM, version: V.KDL_FASSUNGEN[0], status: 'active',
+    resourceType: 'CodeSystem', url: V.termSource('kdl').system, version: V.termSource('kdl').fassungen[0], status: 'active',
     concept: [{ code: 'XX', display: 'Erfundene Oberklasse', concept: [{ code: cv, display: 'Erfundene Klasse V' }, { code: cp, display: 'Erfundene Klasse P' }] }],
   }), 'utf8'));
 }
@@ -58,9 +58,9 @@ async function isikDepot() {
   const mappeId = V.mappeEintragHinzufuegen({ beschriftung: 'Vollmacht', dateiname: 'v.pdf', mime: 'application/pdf', groesse: 30, bereich: 'advanceCare', inhalt: SCAN });
   const doc = V.dokumentAnlegen({ typ: 'enduring-power-of-attorney', sektorId: 'advanceCare', name: 'Vorsorgevollmacht', gueltigAb: '2025-03-01' });
   V.dokumentSetzen(doc.id, 'mappeRef', { ref: mappeId });
-  const r = await V.kdlEinlesen('kdl.json', kdl(V));
+  const r = await V.loadTerms('kdl', 'kdl.json', kdl(V));
   assert.equal(r.ok, true, 'Vorbedingung: die erfundene KDL ist eingelesen');
-  assert.deepEqual(V.isikErlaubnisFehlt(), [], 'Vorbedingung: das Tor ist offen');
+  assert.deepEqual(V.formatBundleReasons('isik'), [], 'Vorbedingung: das Tor ist offen');
   return { k, V, mappeId };
 }
 
@@ -72,7 +72,7 @@ const ipsAusIsik = (bundle) => {
 
 test('[ISiK · PDF] ohne Wahl gehen Datei und PDF hinaus; der Anhang ist das ISiK-Bündel, der Text die Patientenkurzakte darin', async () => {
   const { k, V, mappeId } = await isikDepot();
-  assert.equal(V.flowIsikExport({ sensibel: true, urschriftBestaetigt: mappeId }), 'datei');
+  assert.equal(V.flowFormatBundleExport('isik', { sensibel: true, urschriftBestaetigt: mappeId }), 'datei');
   assert.equal(await warteAufDateien(k, 2, 8000), 2, 'Datei und PDF: ' + k.gefangen.map((g) => g.name).join(', '));
   const iJson = k.gefangen.findIndex((g) => /\.json$/.test(g.name)), iPdf = k.gefangen.findIndex((g) => /\.pdf$/.test(g.name));
   assert.ok(iJson >= 0 && iPdf >= 0, 'beide Dateien: ' + k.gefangen.map((g) => g.name).join(', '));
@@ -100,7 +100,7 @@ async function klickweg(auswahl) {
   const angeboten = m.enthalten.concat(m.zurueckgehalten);
   assert.ok(angeboten.some((e) => e.feld === 'insuranceNumber' && m.zurueckgehalten.includes(e)),
     'die Versichertennummer steht in der Übersicht und ist nicht vorausgewählt (sensibel)');
-  V.flowIsikExport(undefined, { gewaehlt: new Set(angeboten.filter(auswahl).map((e) => e.sektor + '/' + e.feld)) });
+  V.flowFormatBundleExport('isik', undefined, { gewaehlt: new Set(angeboten.filter(auswahl).map((e) => e.sektor + '/' + e.feld)) });
   // Die Datei der Vollmacht trägt das Kennzeichen nicht: einmal bestätigen, dass sie die unterschriebene ist.
   const frage = () => modale.find((x) => x.primaerLabel === V.STRINGS.isikUrschriftJa);
   for (let i = 0; i < 100 && !frage(); i++) await tick(10);
@@ -145,8 +145,8 @@ test('[ISiK · Klickweg] die Versichertennummer angehakt, die Diagnose nicht: di
   assert.ok(!JSON.stringify(ipsAusIsik(JSON.parse(json))).includes('MARKE-Asthma'), 'die nicht angehakte Diagnose fehlt in der Datei');
   assert.ok(!pdfText(await k.bytes(iPdf)).includes('MARKE-Asthma'), 'und im PDF');
   // Der Link trägt dieselbe Datei (derselbe Blob, einmal gebaut): kein eigener Bau, der die Wahl übergehen könnte.
-  assert.match(V.flowIsikExport.toString(), /_herausgabeDreiWege\(\{[^}]*\bblob\b/, 'der Link sendet den Blob der Datei (über den Helfer der drei Wege)');
-  assert.match(V._herausgabeDreiWege.toString(), /flowLinkSenden\(\(o\) => auszugLinkTeile\(blob,/, 'der Helfer verschlüsselt genau diesen Blob');
+  assert.match(V.flowFormatBundleExport.toString(), /_herausgabeDreiWege\(\{[^}]*\bblob\b/, 'der Link sendet den Blob der Datei (über den Helfer der drei Wege)');
+  assert.match(require('../tools/lib/format-code.js').resolveFormatCalls(V._herausgabeDreiWege.toString(), fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8')), /flowLinkSenden\(\(o\) => _calledFormat\('keyedLink', 'from-file'\)\(blob,/, 'der Helfer verschlüsselt genau diesen Blob');
 });
 
 test('[KBV-PKA · PDF] je Bündel die Datei und ihr PDF; das PDF trägt das Bündel als Anhang', async () => {
@@ -157,7 +157,7 @@ test('[KBV-PKA · PDF] je Bündel die Datei und ihr PDF; das PDF trägt das Bün
   V.sektorFeldSetzen('identity', 'gender', 'w');
   Object.assign(V.getData().sektoren.advanceCare.provisionInstruments[0],
     { storageStreet: 'Rennweg', storageHouseNumber: '35', storagePostalCode: '56626', storageCity: 'Andernach' });
-  assert.equal(V.flowKbvPkaExport({ sensibel: true }), 'datei');
+  assert.equal(V.flowDocumentSeriesExport('kbv-pka', { sensibel: true }), 'datei');
   assert.equal(await warteAufDateien(k, 2, 8000), 2, 'Datei und PDF: ' + k.gefangen.map((g) => g.name).join(', '));
   const [d, p] = k.gefangen;
   assert.match(d.name, /_KBV_PKA_Vorsorgevollmacht_\d{4}-\d{2}-\d{2}\.json$/);
@@ -172,7 +172,7 @@ test('[KBV-PKA · PDF] je Bündel die Datei und ihr PDF; das PDF trägt das Bün
 test('[Name·zurückgehalten·ISiK] mit ausdrücklicher Freigabe nennt die Autorin den vollen Namen', async () => {
   const { V, mappeId } = await isikDepot();
   V.sensibelFeldSetzen('identity', 'familyName', true);
-  const r = V.isikDokumente(undefined, { sensibel: true, urschriftBestaetigt: mappeId });
+  const r = V.formatBundle('isik', undefined, { sensibel: true, urschriftBestaetigt: mappeId });
   assert.ok(r.bundle, JSON.stringify(r.gruende));
   assert.match(JSON.stringify(r.bundle), /"display":"Maria Mustermann"/);
 });

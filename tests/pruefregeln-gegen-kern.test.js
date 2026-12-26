@@ -84,7 +84,7 @@ test('[Prüfregeln·Rot-Beweis] fehlt eine Regel, fällt der Grund auf; eine erf
   const ohne = kopie(REGELN);
   ohne.regeln = ohne.regeln.filter((x) => x.kennung !== 'vorlage.verweis-nicht-https' && x.kennung !== 'format.zuordnung-nur-fest');
   const r1 = regelnGegenKern(ohne, KERN);
-  assert.ok(r1.fehlend.some((f) => f.startsWith('vorlage · verweis mit unzulässigem Schema')), 'der Satz der Vorlagenprüfung fehlt in ' + JSON.stringify(r1.fehlend));
+  assert.ok(r1.fehlend.some((f) => f.startsWith('vorlage · verweis-nicht-https')), 'der Satz der Vorlagenprüfung fehlt in ' + JSON.stringify(r1.fehlend));
   assert.ok(r1.fehlend.includes('format · zuordnung-nur-fest'), 'das Kennwort des Format-Prüfers fehlt');
   const mehr = kopie(REGELN);
   mehr.regeln.push({ kennung: 'textsatz.gibt-es-nicht', art: 'textsatz', kernGrund: 'gibt-es-nicht', schwere: 'abweisung', satz: { de: 'x', en: 'x' } });
@@ -206,10 +206,10 @@ test('[Vorab-Prüfung] Gründe der App, die keine Datei herbeiführt, finden ihr
   const ang = pruefe({ modulTyp: 'angehoerigenVorlage' }, { registerTypen: ['angehoerigenVorlage'],
     einlassen: () => ({ angenommen: false, grund: 'modulTyp', verworfene: [] }) });
   assert.equal(ang.zeilen[0].regel, 'angehoerigenVorlage.modulTyp');
-  for (const [satz, regel] of [['Template nicht serialisierbar', 'vorlage.nicht-serialisierbar'], ['Template zu groß (99999 Byte)', 'vorlage.zu-gross'],
-    ['wortlaut zu lang (70000)', 'vorlage.wortlaut-zu-lang']]) {
-    const e = pruefe({ felder: [{}] }, { vorlagePruefen: () => satz });
-    assert.equal(e.urteil, 'abgewiesen', satz);
+  for (const [grund, regel] of [['nicht-serialisierbar', 'vorlage.nicht-serialisierbar'], ['zu-gross: [99999]', 'vorlage.zu-gross'],
+    ['wortlaut-zu-lang: [70000]', 'vorlage.wortlaut-zu-lang']]) {
+    const e = pruefe({ felder: [{}] }, { vorlagePruefen: () => grund });
+    assert.equal(e.urteil, 'abgewiesen', grund);
     assert.equal(e.zeilen[0].regel, regel);
   }
 });
@@ -237,14 +237,14 @@ test('[Vorab-Prüfung] ein Register nur für signierte Module: die Form wird gep
   assert.ok(schlecht.zeilen.some((z) => z.regel === 'branding.nichts-gueltiges-gesetzt'));
 });
 
-test('[Vorab-Prüfung] Vorlage und Paket: der Satz der App wird zur Regel, die Fundstelle nennt die Vorlage im Paket', () => {
-  const v = pruefe({ felder: [{}] }, { vorlagePruefen: () => 'verweis mit unzulässigem Schema (nur https: erlaubt): Formular' });
+test('[Vorab-Prüfung] Vorlage und Paket: die Kennung der App wird zur Regel, die Fundstelle nennt die Vorlage im Paket', () => {
+  const v = pruefe({ felder: [{}] }, { vorlagePruefen: () => 'verweis-nicht-https: ["Formular"]' });
   assert.equal(v.urteil, 'abgewiesen');
   assert.equal(v.zeilen[0].regel, 'vorlage.verweis-nicht-https');
   const q = pruefe({ felder: [{}] }, { vorlagePruefen: () => 'wortlautQuelleBroschuere.url:ungueltig' });
   assert.equal(q.zeilen[0].regel, 'vorlage.quelle-url-ungueltig');
   const paket = { anbieter: {}, templates: [{ felder: [{}] }, { felder: [] }] };
-  const p = pruefe(paket, { vorlagePruefen: (t) => (t.felder.length ? null : 'felder fehlt oder ist leer') }, { schemaPruefen: () => [] });
+  const p = pruefe(paket, { vorlagePruefen: (t) => (t.felder.length ? null : 'felder') }, { schemaPruefen: () => [] });
   assert.equal(p.urteil, 'abgewiesen');
   assert.deepEqual([p.zeilen[0].regel, p.zeilen[0].fundstelle], ['vorlage.felder', 'templates[1]']);
   const ohneSchema = pruefe({ anbieter: {}, templates: [{ felder: [{}] }] }, {}, { schemaPruefen: () => null });
@@ -257,7 +257,7 @@ test('[Vorab-Prüfung] das Schema nennt die Stelle und kippt das Urteil nicht; e
   const e = pruefe(BLATT, {}, { schemaPruefen: () => [{ fundstelle: '/format', text: 'must be equal to one of the allowed values' }] });
   assert.equal(e.urteil, 'bestanden');
   assert.deepEqual([e.zeilen[0].regel, e.zeilen[0].schwere, e.zeilen[0].fundstelle], ['allgemein.schema', 'hinweis', '/format']);
-  const beides = pruefe({ anbieter: {}, templates: [{ felder: [] }] }, { vorlagePruefen: () => 'felder fehlt oder ist leer' }, { schemaPruefen: () => null });
+  const beides = pruefe({ anbieter: {}, templates: [{ felder: [] }] }, { vorlagePruefen: () => 'felder' }, { schemaPruefen: () => null });
   assert.equal(beides.urteil, 'abgewiesen');
 });
 

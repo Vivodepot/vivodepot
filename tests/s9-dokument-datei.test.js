@@ -49,44 +49,44 @@ async function baueDepot(V) {
   return d;
 }
 
-test('[S9·1] zeichneDokumentPdf schreibt Wirksamkeits-Hinweis, H1 und Wortlaut-Text in den Stub', async () => {
+test('[S9·1] drawDocumentSheet schreibt Wirksamkeits-Hinweis, H1 und Wortlaut-Text in den Stub', async () => {
   const { V } = ladeKern({ Blob });
   await baueDepot(V);
   const doc = fakeDoc();
-  V.zeichneDokumentPdf(doc, 'patientenverfuegung');
+  V.drawDocumentSheet(doc, 'patientenverfuegung');
   const t = doc._joined();
   assert.match(t, /keine wirksame Verfügung/, 'Wirksamkeits-Hinweis steht an der Datei');
   assert.match(t, /Patientenverfügung/);
   assert.match(t, /aller Wahrscheinlichkeit nach unabwendbar im unmittelbaren Sterbeprozess/, 'Wortlaut-Inhalt landet im PDF');
 });
 
-test('[S9·2] zeichneDokumentPdf bricht die Seite um, wenn der Inhalt eine kleine Seite sprengt', async () => {
+test('[S9·2] drawDocumentSheet bricht die Seite um, wenn der Inhalt eine kleine Seite sprengt', async () => {
   const { V } = ladeKern({ Blob });
   await baueDepot(V);
   const kleineSeite = fakeDoc(120);   // absichtlich winzig — erzwingt mehrere addPage()
-  V.zeichneDokumentPdf(kleineSeite, 'patientenverfuegung');
+  V.drawDocumentSheet(kleineSeite, 'patientenverfuegung');
   assert.ok(kleineSeite._seiten() > 1, 'mehrseitiger Inhalt auf einer winzigen Seite muss umbrechen');
 });
 
-test('[S9·3] zeichneDokumentPdf trägt die zweite Unterschriftszeile bei der Vollmacht (zwei Parteien)', async () => {
+test('[S9·3] drawDocumentSheet trägt die zweite Unterschriftszeile bei der Vollmacht (zwei Parteien)', async () => {
   const { V } = ladeKern({ Blob });
   await baueDepot(V);
   const doc = fakeDoc();
-  V.zeichneDokumentPdf(doc, 'vorsorgevollmacht', 'vm-1');
+  V.drawDocumentSheet(doc, 'vorsorgevollmacht', 'vm-1');
   assert.match(doc._joined(), /Vollmachtnehmerin\/des Vollmachtnehmers/);
   assert.match(doc._joined(), /Vollmachtgeberin\/des Vollmachtgebers/);
 });
 
 /* ── „Die Ausgabewege, an denen die Prüfung vorbeiläuft" (12.08.2026), Befund 1 ──
    `extraHTML` (ärztliche Aufklärung PV, KI-Formhinweis) erreichte den PDF-Pfad nie —
-   `zeichneDokumentPdf` kannte nur `abschnitte`. Seit „Nur PDF" (10.08.2026) ist die PDF-Datei
+   `drawDocumentSheet` kannte nur `abschnitte`. Seit „Nur PDF" (10.08.2026) ist die PDF-Datei
    der EINZIGE Ausgabeweg — was dort fehlt, existiert für den Empfänger nicht. Behoben über eine
    strukturierte Zwillingsform `extraAbschnitt` (dieselben Inhalte wie `extraHTML`, PDF-tauglich). */
 test('[Befund 1] PV-PDF trägt die ärztliche Aufklärung (Titel + Wortlaut)', async () => {
   const { V } = ladeKern({ Blob });
   await baueDepot(V);
   const doc = fakeDoc();
-  V.zeichneDokumentPdf(doc, 'patientenverfuegung');
+  V.drawDocumentSheet(doc, 'patientenverfuegung');
   const t = doc._joined();
   assert.match(t, /Ärztliche Aufklärung.*Einwilligungsfähigkeit/,
     'die Aufklärungs-Überschrift muss im PDF stehen — bisher fehlte sie vollständig');
@@ -101,7 +101,7 @@ test('[Befund 1] KI-Verfügungs-PDF trägt den Formhinweis', async () => {
   d.sektoren.advanceCare.provisionInstruments.push({ id: 'ki-1', instrument: 'ki-verfuegung' });
   V.setData(d);
   const doc = fakeDoc();
-  V.zeichneDokumentPdf(doc, 'ki-verfuegung', 'ki-1');
+  V.drawDocumentSheet(doc, 'ki-verfuegung', 'ki-1');
   const t = doc._joined();
   const erwarteterHinweis = V.VORSORGE_MODUL_BY_ID['ki-verfuegung'].dokAusgabe.extraAbschnitt().zeilen[0];
   assert.ok(t.includes(erwarteterHinweis), 'der KI-Formhinweis muss im PDF stehen — bisher fehlte er vollständig');
@@ -115,14 +115,14 @@ test('[Rotmachbarkeit Befund 1] ohne extraAbschnitt fehlt der Inhalt real im PDF
   const wortlautAusschnitt = original().zeilen[0].slice(0, 40);
   // Grün: mit extraAbschnitt.
   const docGruen = fakeDoc();
-  V.zeichneDokumentPdf(docGruen, 'patientenverfuegung');
+  V.drawDocumentSheet(docGruen, 'patientenverfuegung');
   assert.ok(docGruen._joined().includes(wortlautAusschnitt), 'Vorbedingung: der Text steht im unveränderten PDF');
   // Rot: extraAbschnitt entfernt (simuliert den Zustand vor diesem Fix) — derselbe Wortlaut darf
   // dann NICHT mehr im PDF stehen.
   V.VORSORGE_MODUL_BY_ID.patientenverfuegung.dokAusgabe.extraAbschnitt = null;
   try {
     const docRot = fakeDoc();
-    V.zeichneDokumentPdf(docRot, 'patientenverfuegung');
+    V.drawDocumentSheet(docRot, 'patientenverfuegung');
     assert.ok(!docRot._joined().includes(wortlautAusschnitt),
       'ohne extraAbschnitt darf der Aufklärungs-Wortlaut nicht im PDF stehen — genau das war der gemeldete Fehler');
   } finally {

@@ -18,8 +18,13 @@
   },
   {
    "name": "AB_WERK_BEDINGUNGSKATALOG",
-   "bytes": 352,
-   "marker": false
+   "bytes": 39,
+   "marker": true
+  },
+  {
+   "name": "AB_WERK_BEGLEITTEXT",
+   "bytes": 33,
+   "marker": true
   },
   {
    "name": "AB_WERK_BEREICH_QUELLEN",
@@ -37,13 +42,13 @@
    "marker": true
   },
   {
-   "name": "AB_WERK_BRANDING",
-   "bytes": 214,
-   "marker": false
-  },
-  {
    "name": "AB_WERK_BRANDING_PRODUKT",
    "bytes": 38,
+   "marker": true
+  },
+  {
+   "name": "AB_WERK_CARD",
+   "bytes": 39,
    "marker": true
   },
   {
@@ -52,8 +57,8 @@
    "marker": true
   },
   {
-   "name": "AB_WERK_DOKUMENTE_DE",
-   "bytes": 34,
+   "name": "AB_WERK_DOKUMENTE",
+   "bytes": 44,
    "marker": true
   },
   {
@@ -67,6 +72,16 @@
    "marker": true
   },
   {
+   "name": "AB_WERK_FORMAT_EINTRAEGE",
+   "bytes": 51,
+   "marker": true
+  },
+  {
+   "name": "AB_WERK_FORMAT_ZUORDNUNGEN",
+   "bytes": 53,
+   "marker": true
+  },
+  {
    "name": "AB_WERK_FORMATMODUL_QUELLEN",
    "bytes": 54,
    "marker": true
@@ -77,13 +92,8 @@
    "marker": true
   },
   {
-   "name": "AB_WERK_IPS_BEGLEITTEXT",
-   "bytes": 37,
-   "marker": true
-  },
-  {
-   "name": "AB_WERK_KI_KORPUS",
-   "bytes": 31,
+   "name": "AB_WERK_INHALT_QUELLEN",
+   "bytes": 49,
    "marker": true
   },
   {
@@ -159,68 +169,13 @@
  ],
  "eimer": {
   "struktur": {
-   "bytes": 397217
+   "bytes": 280822
   },
   "satz": {
-   "bytes": 26276
+   "bytes": 2524
   }
  },
- "fremdcode": [
-  {
-   "name": "jsPDF",
-   "herkunft": "jsPDF (MrRio/yWorks), eingebettet als eigener Skriptblock; Version aus dem @license-Kopf",
-   "version": "4.2.1",
-   "erkennung": {
-    "lizenzKopf": "jsPDF - PDF Document creation from JavaScript"
-   },
-   "bytes": 47170
-  },
-  {
-   "name": "qrcode",
-   "herkunft": "QR Code Generator for JavaScript (Kazuhiko Arase, MIT), eingebettet als eigener Skriptblock; der Kopf nennt keine Version",
-   "version": "ohne Versionsangabe",
-   "erkennung": {
-    "scriptId": "qrcode_VivodepotInline"
-   },
-   "bytes": 1354
-  },
-  {
-   "name": "noble-ed25519",
-   "herkunft": "noble-ed25519 (Paul Miller, MIT) am von Cure53 geprüften Commit fa14496908cf286da53d17b739accd8f7c3790be (pentest-report_ed25519.pdf, 02/2022, S. 4), Build `tsc -p tsconfig.esm.json --types node` mit typescript 4.5.4 und @types/node 16.11.21 (lib/esm/index.js, SHA-256 579c9fe63a4c54602f3655353173885241e4fe67e1ed55abd40a420d54d02517); eingebettet mit einer geänderten Zeile (Node-Import → const nodeCrypto = undefined;), SHA-256 15974ff9d8ae30b1a5c649f7e03857b4341a7faac4decb26fd1f57bc5153201b; Probe tests/halter-schluessel-noble.test.js. Nur getPublicKey wird genutzt (U2-ADR-457, Nachtrag v865). ABWEICHUNG vom Upstream, genau eine Zeile: lib/esm/index.js Z. 2 „import nodeCrypto from 'crypto';“ ist ersetzt durch „const nodeCrypto = undefined;“. Grund: ein Node-Import ist im Browser nicht auflösbar und der Block lädt nichts nach. Wirkung: nur der zweite Zweig der Umgebungswahl in utils.randomBytes/utils.sha512 (crypto.node) entfällt; im Browser greift WebCrypto wie upstream, ohne WebCrypto wirft die Bibliothek (fail-closed). Keine Kurvenrechnung, keine Prüfung berührt. Upstream-Build SHA-256 579c9fe63a4c54602f3655353173885241e4fe67e1ed55abd40a420d54d02517 (am 02.10.2026 aus github.com/paulmillr/noble-ed25519@fa14496 nachgebaut). Krypto-Gegenlesung 02.10.2026: unabhängiger Prüfer und TOP, nicht-funktional, fail-closed.",
-   "version": "fa14496 (1.6.0-pre-audit)",
-   "erkennung": {
-    "scriptId": "noble_ed25519_VivodepotInline"
-   },
-   "bytes": 2201
-  },
-  {
-   "name": "zxing-library",
-   "herkunft": "@zxing/library 0.23.0 (ZXing authors, Apache-2.0), nur der Lese-Teil für Data Matrix: 53 Dateien aus dem ESM-Baum des npm-Pakets, gebündelt mit tools/datamatrix-auszug-bauen.js aus dem Tarball mit geprüfter Integrität (sha512 des Registry-Eintrags), Bindung nicht beschreibbar; ts-custom-error ist durch eine eigene Zeile ersetzt (CustomError als Unterklasse von Error), sonst unverändert. SHA-256 des Blocks in der @vd-lib-Marke, Prüfung: node tools/datamatrix-auszug-bauen.js --pruefen. Konsument: Medikationsplan einlesen (BMP), Bild des Codes; eingebettet wie qrcode-generator (U2-ADR-524).",
-   "version": "0.23.0",
-   "erkennung": {
-    "scriptId": "zxing_DataMatrixInline"
-   },
-   "bytes": 18420
-  },
-  {
-   "name": "pdfjs-dist",
-   "herkunft": "pdf.js 4.10.38 (Mozilla Foundation, Apache-2.0), legacy/build/pdf.worker.min.mjs und legacy/build/pdf.min.mjs aus dem npm-Paket pdfjs-dist, gebaut mit tools/pdfjs-einbetten.js aus dem Tarball mit geprüfter Integrität (sha512 des Registry-Eintrags); nur die abschließenden export-Anweisungen sind durch nicht beschreibbare Bindungen ersetzt (pdfjsWorker, vdPdfjs), sonst unverändert. SHA-256 des Blocks in der @vd-lib-Marke, Prüfung: node tools/pdfjs-einbetten.js --pruefen. Konsument: ein PDF im Depot ansehen (mappePdfSeitenZeichnen, isEvalSupported aus). Fassung ab 4.2.67 (CVE-2024-4367), Probe tests/pdf-anzeige-richtlinie.test.js.",
-   "version": "4.10.38",
-   "erkennung": {
-    "scriptId": "pdfjs_VivodepotInline"
-   },
-   "bytes": 467917
-  },
-  {
-   "name": "noble-post-quantum",
-   "herkunft": "@noble/post-quantum 0.7.1 (Paul Miller, MIT) mit @noble/hashes 2.4.0 und @noble/curves 2.4.0, die Module ab package/ml-dsa.js aus den npm-Tarballs (sha512 des Registry-Eintrags geprüft), zusammengefügt mit tools/noble-pq-einbetten.js: nur Import- und Exportzeilen ersetzt, sonst Byte für Byte. Nach außen geht nur verify von ML-DSA-65 (globalThis.vdNobleMlDsa65, eingefroren). SHA-256 der Rohdateien und des eingebetteten Teils in THIRD_PARTY_LICENSES, Prüfung: node tools/third-party-hashes-pruefen.js und node tools/noble-pq-einbetten.js --noble <ordner> --pruefen. Konsument: _mlDsaVerifizieren, die ML-DSA-Hälfte der doppelten Signatur (U2-ADR-486, A3). Eintrag mit Wort 05.12.2026.",
-   "version": "0.7.1",
-   "erkennung": {
-    "scriptId": "noble_mldsa65_VivodepotInline"
-   },
-   "bytes": 5840
-  }
- ],
+ "fremdcode": [],
  "technischeWoerter": [
   "Alphanumeric",
   "Arguments",
@@ -286,53 +241,9 @@
   "Immunization"
  ],
  "regionen": {
-  "uebergangDeckel": 1,
-  "uebergang": [
-   {
-    "name": "KDL-LIZENZ",
-    "satz": 59,
-    "posten": "Halter Achse Rechtsraum (Strang Felder und Kataloge) · Ziel: DE-Rechtsraum-Modul, mit der Nachfolge-ADR zu U2-ADR-285. Rechtsgebunden, nicht übersetzbar, KDL nur DE. Wort der Gegenlesung 02.10.2026, uebergangDeckel 0 → 1.",
-    "probe": "tests/kdl-selbst-laden.test.js"
-   }
-  ],
-  "dauerhaft": [
-   {
-    "name": "CODE-LISTEN",
-    "satz": 1892,
-    "grund": "Die Lizenz- und Urheberhinweise der eingebetteten Codelisten, deren Wortlaut nicht in LIZENZ-WORTLAUT steht (etwa die SNOMED-GPS-Zeile), und die Verweise darauf: Texte, die wir führen müssen; sie wegzulassen wäre eine Rechtsverletzung, kein Aufräumen. Die Probe sichert ihr Vorhandensein. Dazu die Daten der Codelisten selbst. Angehoben 1241 → 1349 am 29.09.2026 von Hand (das Werkzeug hat für Regionen keinen Anhebungsweg), mit Wort der Gegenlesung: Codelisten-Daten C56 und drei ATC-Codes, amtlich, Demo Patientin (v829). Angehoben 1349 → 1677 am 30.09.2026 von Hand, mit Wort der Gegenlesung: fünf LOINC-Codes der NFD-Abbildung (Sektionen, Schwangerschaftsstatus, Entbindungstermin) und die Terminologie-Konstante des IPS (SNOMED-GPS-Begriffe, KBV-Code, Sektionstitel), amtliche Daten statt Gerüst (v835). Angehoben 1677 → 1687 am 01.10.2026 von Hand, mit Wort der Gegenlesung: Rollencode-Platzhalter in eigenem Namensraum, frühere URI urn:xoev-de als aliasUris, Kürzel „Rollencode“ statt „XÖV“ (v840). Angehoben 1687 → 1705 am 02.10.2026 von Hand, mit Wort der Gegenlesung: der Sektionstitel „Advance Directives“ in IPS_BEGRIFFE.sektionen, wörtlich aus hl7.fhir.uv.ips#2.0.0 (Composition-uv-ips, sectionAdvanceDirectives), U2-ADR-466. Angehoben 1705 → 1818 am 02.10.2026 von Hand, mit ausdrücklichem Ja des Halters der Übergangsregion (Bedingung der Gegenlesung): +113 B IHE-D-Anzeigetexte (v863), Abbau mit dem Ab-Werk-Modul Codelisten (Achse Felder). Die vier amtlichen Anzeigetexte von IHE Deutschland für die ISiK-Ausgabe, unter CC BY 4.0 mit Namensnennung, erzeugt aus code-listen/terminologie/isik.json (U2-ADR-468). Angehoben 1751 → 2009 am 05.10.2026 von Hand, mit ausdrücklichem Ja des Halters der Übergangsregion und Wort der Gegenlesung (02.10.2026, +258 relativ, bestätigt 04.10.2026): +258 B KBV-PKA-Festwerte (U2-ADR-471), Abbau mit dem Ab-Werk-Modul Codelisten (Achse Felder). Angehoben 1772 → 1785 am 30.11.2026 von Hand, mit Wort vom 30.11.2026: der Sektionstitel „Immunizations“ in IPS_BEGRIFFE.sektionen, aus code-listen/terminologie/ips-nfd.json, wörtlich aus hl7.fhir.uv.ips#2.0.0 (Composition-uv-ips, sectionImmunizations). Angehoben 1785 → 1892 am 01.12.2026 von Hand, mit Wort der Gegenlesung: die LOINC-Kennungen der Klinik-Abbildung als Codelisten-Einträge.",
-    "probe": "tests/code-listen-lizenzhinweise-im-kern.test.js"
-   },
-   {
-    "name": "HERKUNFTSORT-ANGABEN",
-    "satz": 20,
-    "grund": "Der Name der Urheberin und die Lizenzkennung am Herkunftsort: Text, den wir führen müssen — die Urheberschaft darf nicht entfernbar sein (Spezifikation 34.7), und eine falsche Lizenzkennung wäre eine falsche Aussage (25.8). Der Block ist aus tools/herkunftsort-angaben.json erzeugt und in Kern und Lese-App byte-gleich. Die Probe sichert sein VORHANDENSEIN und seine Gleichheit, nicht das Weglassen.",
-    "probe": "tests/herkunftsort-angaben-gleich.test.js"
-   },
-   {
-    "name": "STANDARDS-SEITE",
-    "satz": 2333,
-    "grund": "Die Seite „Standards und Vereinbarungen“ als erzeugte Daten aus tools/standards-register: Name, Herausgeber und Fassung je Standard, den das Produkt liest oder schreibt. Kein Handtext: der Block kommt aus tools/standards-seite-erzeugen.js, die Probe vergleicht ihn mit der Ausgabe des Registers (Rot-Beweis: Handtext und geänderter Name fallen auf). Aufgenommen 16.11.2026 (U-ST) mit Einzelwort. Angehoben 1819 → 1941 am 17.11.2026 um genau die Zeile XPersonenstand (Antwort des Geburtenregisters lesen). Angehoben 1941 → 2015 am 30.11.2026 um die Register-Einträge aus dem Datensatz-Import (FHIR QuestionnaireResponse, White-Label-Seitenblöcke), Wort der Gegenlesung. Angehoben 2015 → 2262 am 01.12.2026 um die Register-Einträge aus Stapel 2, aus dem Register erzeugt, Wort der Gegenlesung. Angehoben 2262 → 2300 am 01.12.2026 um genau die erzeugte Zeile FHIR R4 Questionnaire (Importweg des Gesprächsblatts im Register), Wort der Gegenlesung. Angehoben 2300 → 2336 am 05.12.2026 um genau die erzeugte Zeile FHIR R4 Observation (HL7 International; Exportweg fhir-messwerte, U2-ADR-530), Wort der Gegenlesung.",
-    "probe": "tests/standards-seite-erzeugt.test.js"
-   },
-   {
-    "name": "LIZENZ-WORTLAUT",
-    "satz": 3820,
-    "grund": "Die Quellenangaben, die der Lizenzgeber IM weitergegebenen Exemplar verlangt (LOINC § 10, BfArM-Downloadbedingungen ICD-10-GM § 1 und ATC-GM § 1); der Kern reist als einzelne Datei, eine NOTICE reist nicht mit. Genau drei Werte, jeder byte-gleich mit seinem Original unter code-listen/wortlaut/ — ein eigener Satz ist rot. Aufgenommen am 27.09.2026 mit Wort der Gegenlesung, CODE-LISTEN sank um dieselben Byte. Seit 04.10.2026 auch der SNOMED-GPS-Pflichtwortlaut (CC BY-ND 4.0; Ticket 61950 Pkt. 6, dazu der CAP-Satz der GPS-Seite), 2383 → 2890 Byte, von Hand mit Wort der Gegenlesung (das Werkzeug kennt für dauerhafte Regionen nur Senken). Angehoben 2890 → 3820 am 07.10.2026, Zi-Band 2, mit Wort der Gegenlesung.",
-    "probe": "tests/lizenz-wortlaut-im-kern.test.js"
-   },
-   {
-    "name": "FIM-BEZUEGE",
-    "satz": 746,
-    "grund": "Die Namen der FIM-Bausteine in der gepinnten Fassung: amtliche Bezeichnungen, kein eigener Text, wie die Daten in CODE-LISTEN. tools/bezuege-erheben.js meldet jede Abweichung von der Quelle. Eingetragen am 10.11.2026 mit Wort erteilt am 10.11.2026. Angehoben am 30.11.2026 auf den gemessenen Wert mit Wohngeld und FIM-Delta (Region vollständig aus bezuege.json erzeugt, Einträge sind Kennungen), mit Wort erteilt am 30.11.2026.",
-    "probe": "tests/fim-bezuege.test.js"
-   },
-   {
-    "name": "VORLAGEN-HINWEIS",
-    "satz": 3892,
-    "grund": "Der Hinweis LicenseRef-Vivodepot-Vorlagen in Gesamt- und Einzelform, deutsch und englisch (U2-ADR-514 Nr. 2 und 6): Text, den wir führen müssen — er gibt jeder Person die Nutzungsrechte an Vorlagen und Texten und benennt den Rechteinhaber; ohne ihn fehlte die Rechtsgrundlage der Weitergabe. Kein Handtext: die Region ist aus tools/vorlagen-hinweis.json erzeugt (tools/vorlagen-hinweis-schreiben.js), in Kern und Lese-App byte-gleich, Fassung v1.0.1075. Die Probe sichert ihr Vorhandensein und die Gleichheit mit der Quelle. Eingetragen am 30.11.2026 mit Wort der Gegenlesung vom 04.11.2026 und Wort vom 30.11.2026 (dauerhafte Regionen genau 7). Angehoben 2556 → 3892 am 07.12.2026 von Hand auf den gemessenen Wert: dritte Form beitrag (Übersetzung oder Bearbeitung einer Vorlage von Vivodepot, © Vivodepot GmbH und Beitragende), Entscheid 07.12.2026 zur Lizenz für Übersetzungen und Bearbeitungen von Vorlagen, Wortlaut freigegeben 07.12.2026, mit Wort erteilt am 07.12.2026; Region auch im Studio.",
-    "probe": "tests/vorlagen-hinweis.test.js"
-   }
-  ]
+  "uebergangDeckel": 0,
+  "uebergang": [],
+  "dauerhaft": []
  },
  "zuwaechse": [
   {
@@ -806,7 +717,7 @@
    "von": 232000,
    "auf": 232080,
    "daneben": {},
-   "grund": "Notfallkarte: Ablageort der Vorsorgevollmacht in NOTFALL_KERN_FELDER (Nachtrag U2-ADR-096 §5), v845; Wort der Gegenlesung 01.10.2026.",
+   "grund": "Notfallkarte: Ablageort der Vorsorgevollmacht in CARD_FIELDS (Nachtrag U2-ADR-096 §5), v845; Wort der Gegenlesung 01.10.2026.",
    "laengste": {
     "einzel": 0,
     "lauf": 62
@@ -824,14 +735,14 @@
    }
   },
   {
-   "ziel": "AB_WERK_IPS_BEGLEITTEXT",
+   "ziel": "AB_WERK_BEGLEITTEXT",
    "von": 0,
    "auf": 37,
    "daneben": {
     "struktur": 1047,
     "satz": -493
    },
-   "grund": "v852: Sprachwahl im IPS-Export und Region AB_WERK_IPS_BEGLEITTEXT (U2-ADR-458)"
+   "grund": "v852: Sprachwahl im IPS-Export und Region AB_WERK_BEGLEITTEXT (U2-ADR-458)"
   },
   {
    "ziel": "struktur",
@@ -840,7 +751,7 @@
    "daneben": {
     "satz": -493
    },
-   "grund": "v852: Sprachwahl im IPS-Export und Region AB_WERK_IPS_BEGLEITTEXT (U2-ADR-458)",
+   "grund": "v852: Sprachwahl im IPS-Export und Region AB_WERK_BEGLEITTEXT (U2-ADR-458)",
    "laengste": {
     "einzel": 0,
     "lauf": 62
@@ -1841,7 +1752,7 @@
    "von": 265237,
    "auf": 265277,
    "daneben": {},
-   "grund": "NOTFALLKARTE-VOLLMACHTART: Filter nur:'behandlung' an zwei Vollmacht-Zeilen von NOTFALL_KERN_FELDER und Kennung listen-filter-unbekannt",
+   "grund": "NOTFALLKARTE-VOLLMACHTART: Filter nur:'behandlung' an zwei Vollmacht-Zeilen von CARD_FIELDS und Kennung listen-filter-unbekannt",
    "laengste": {
     "einzel": 0,
     "lauf": 64
@@ -3088,7 +2999,7 @@
    "von": 300681,
    "auf": 300716,
    "daneben": {},
-   "grund": "notfallTelHref: nur Ziffern und führendes + als tel:-Ziel, sonst kein Link (Probe tests/notfall-tel-verweis.test.js)",
+   "grund": "phoneHref: nur Ziffern und führendes + als tel:-Ziel, sonst kein Link (Probe tests/notfall-tel-verweis.test.js)",
    "laengste": {
     "einzel": 0,
     "lauf": 64
@@ -5110,7 +5021,7 @@
    "von": 377918,
    "auf": 378041,
    "daneben": {},
-   "grund": "Medikations-Angaben: Kennungen im Feldregister (MEDIKATION_REGISTER_*) und ihre Beschriftungen am Bildschirm aus dem Textsatz (medikationAngabeText)",
+   "grund": "Medikations-Angaben: Kennungen im Feldregister (Inhalts-Modul entry-kinds) und ihre Beschriftungen am Bildschirm aus dem Textsatz (entryDetailText)",
    "laengste": {
     "einzel": 0,
     "lauf": 64
@@ -5962,23 +5873,341 @@
     "einzel": 0,
     "lauf": 64
    }
+  },
+  {
+   "ziel": "AB_WERK_FORMAT_EINTRAEGE",
+   "von": 0,
+   "auf": 51,
+   "daneben": {},
+   "grund": "Leerer Andockpunkt im Gerüst (Object.freeze([])): die Tabellen dazu haben den Kern verlassen, der Produktbau setzt die Module des Rezepts ein (23.12.2026)."
+  },
+  {
+   "ziel": "AB_WERK_FORMAT_ZUORDNUNGEN",
+   "von": 0,
+   "auf": 53,
+   "daneben": {},
+   "grund": "Leerer Andockpunkt im Gerüst (Object.freeze([])): die Tabellen dazu haben den Kern verlassen, der Produktbau setzt die Module des Rezepts ein (23.12.2026)."
+  },
+  {
+   "ziel": "AB_WERK_INHALT_QUELLEN",
+   "von": 0,
+   "auf": 49,
+   "daneben": {},
+   "grund": "Leerer Andockpunkt im Gerüst (Object.freeze([])): die Tabellen dazu haben den Kern verlassen, der Produktbau setzt die Module des Rezepts ein (23.12.2026)."
+  },
+  {
+   "ziel": "AB_WERK_CARD",
+   "von": 0,
+   "auf": 48,
+   "daneben": {},
+   "grund": "Leerer Andockpunkt im Gerüst (Object.freeze([])): die Tabellen dazu haben den Kern verlassen, der Produktbau setzt die Module des Rezepts ein (23.12.2026)."
+  },
+  {
+   "ziel": "struktur",
+   "von": 283496,
+   "auf": 283501,
+   "daneben": {},
+   "grund": "Die Prüfung der Zeit eines Nachweises nennt ohne ihre Quelldatei die vorhandene Kennung jws-pruef-fehler mit dem Namen der Datei statt einer Kennung ohne Satz.",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 281133,
+   "auf": 281153,
+   "daneben": {},
+   "grund": "The core reads the lengths per country from the module number-lengths",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 280453,
+   "auf": 280457,
+   "daneben": {},
+   "grund": "The kernel asks a format by its role, the module names the format",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "AB_WERK_DOKUMENTE",
+   "von": 0,
+   "auf": 44,
+   "daneben": {
+    "struktur": -40
+   },
+   "grund": "Teil 5 (24.12.2026): eine leere Andockstelle für die Texte aller Dokumente statt zweier nach dem Inhalt benannter (AB_WERK_DOKUMENTE_DE, AB_WERK_KI_KORPUS entfallen)"
+  },
+  {
+   "ziel": "struktur",
+   "von": 280417,
+   "auf": 280456,
+   "daneben": {},
+   "grund": "Teil 5: ein unvollständiges Dokument wird nicht angeboten",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 280450,
+   "auf": 280478,
+   "daneben": {},
+   "grund": "Teil 5: nur Text zählt als Angabe zur Person",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 280478,
+   "auf": 280490,
+   "daneben": {},
+   "grund": "Teil 5: leer zählt bei einem Dokument wie fehlend",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 279627,
+   "auf": 279630,
+   "daneben": {},
+   "grund": "Kern leeren 5b: Regeln für Paletten, Anführungszeichen und Schriftgrad kommen aus Modulen, der Kern liest sie über Namen",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278921,
+   "auf": 278947,
+   "daneben": {},
+   "grund": "Die Wörter an den Kästchen kommen aus dem Dokument-Modul, je Dokument nennt das Modul seine Pflichtangaben.",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278313,
+   "auf": 278332,
+   "daneben": {},
+   "grund": "Der Kern erkennt die falsche Kodierung an den Bytes und reicht das den Formatdateien als Werkzeug.",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278239,
+   "auf": 278240,
+   "daneben": {},
+   "grund": "Huelle eines Links: genau zwei Kopfarten, Inhaltstyp steht fest in crypto/health-link.js (Kern leeren, Teil 5b)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278240,
+   "auf": 278260,
+   "daneben": {},
+   "grund": "zusammengesetzter Stand aus Formaten, Diensten, Austausch und Studio (Kern leeren, Teil 5b)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278214,
+   "auf": 278958,
+   "daneben": {},
+   "grund": "Symbolmaße, Unterschriftslinie und Namen aus Modulen, zusammengesetzt (Kern leeren, Teil 5b)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278958,
+   "auf": 278965,
+   "daneben": {},
+   "grund": "Symbolmaße der Lese-App und der Darstellungstaste aus dem Modul (Kern leeren, Teil 5b)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278687,
+   "auf": 278719,
+   "daneben": {},
+   "grund": "Fünf Grenzfälle und freie Wochentage aus Modulen (Kern leeren, Teil 5b)",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278719,
+   "auf": 278732,
+   "daneben": {},
+   "grund": "Zusammenbau Teil 5b: Trennzeichen, Schreibrichtung und die Stücke der drei Agenten, Pins nachgeführt",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278732,
+   "auf": 278771,
+   "daneben": {},
+   "grund": "Zusammenbau Teil 5b: Mehrzahl, Schreibweise der Marke, Uhrzeit und Datumsfolge aus den Modulen",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278580,
+   "auf": 278669,
+   "daneben": {},
+   "grund": "Straße und Hausnummer folgen dem Rechtsraum-Modul; ein Parameter hieß wie eine Kern-Funktion und verhinderte den Studio-Bau.",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278669,
+   "auf": 278684,
+   "daneben": {},
+   "grund": "Der Anteil der Akzentfarbe in Texten kommt aus dem Erscheinungsbild statt aus dem Kern.",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278542,
+   "auf": 278543,
+   "daneben": {},
+   "grund": "Formate und Vorgänger-Import: Beschriftung und Gruppen aus Sprachmodul oder Datenzeichen.",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278507,
+   "auf": 278515,
+   "daneben": {},
+   "grund": "Das Substantiv zur Beziehung kommt aus dem geprüften Code und dem Sprachmodul; die feste Liste der Beziehungen im Kern entfällt",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278504,
+   "auf": 278517,
+   "daneben": {},
+   "grund": "Ziffern in den Gruppen der Sprache statt eines festen Dreiermusters; die Namen always und integer von Intl.NumberFormat",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278514,
+   "auf": 278525,
+   "daneben": {},
+   "grund": "PDF eines Anlasses nennt offene Angaben: Bezeichner im Kern, kein Text",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278525,
+   "auf": 278549,
+   "daneben": {},
+   "grund": "Angaben aus älteren Dateien beim Öffnen zuordnen: Bezeichner im Kern, kein Text",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278549,
+   "auf": 278761,
+   "daneben": {},
+   "grund": "Feldkennungen für Namen in anderer Schrift: Bezeichner im Kern, kein Text",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278761,
+   "auf": 278801,
+   "daneben": {},
+   "grund": "Vorlagen gleichnamiger Stellen nach Schlüssel getrennt: Bezeichner im Kern, kein Text",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 278801,
+   "auf": 280800,
+   "daneben": {},
+   "grund": "Auswahl, Sperre und Zusammenführen: Kennungen, Objektschlüssel und Trennzeichen im Kern, kein Text",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 280769,
+   "auf": 280822,
+   "daneben": {},
+   "grund": "Liste der Ausgabestellen für das Release-Manifest: Bezeichner und Kennung im Kern, kein Text",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
   }
  ],
- "langeKettenBekannt": [
-  {
-   "bytes": 11938,
-   "sha256": "a1d41d505930bc2094f9482004e2d50650c73c058cf4df62f7e2b9ff4166bd76",
-   "beispiel": "data:image/png;base64,iVBORw0KGgoAAAANSU"
-  },
-  {
-   "bytes": 11750,
-   "sha256": "838fe3063ab209eedbe98a6bf9ad3f7c614c4c3d7b53bbac9026bc1a36061e7d",
-   "beispiel": "data:image/png;base64,iVBORw0KGgoAAAANSU"
-  },
-  {
-   "bytes": 13050,
-   "sha256": "5252883f90bed93442a194b8acd307506e59e1d0e57a3fef17577427735b138c",
-   "beispiel": "data:image/png;base64,iVBORw0KGgoAAAANSU"
-  }
- ]
+ "langeKettenBekannt": []
 }

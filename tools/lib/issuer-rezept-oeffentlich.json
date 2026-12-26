@@ -1,0 +1,29 @@
+{
+  "modulTyp": "issuerAbWerk",
+  "zweck": "Öffentliches Rezept des Ausstellers: nennt nur öffentliche Module; daraus entsteht der Anhang der Releases. Pfade relativ zu tools/.",
+  "textsaetze": [
+    "issuer-textsatz-de-modul.json",
+    "issuer-textsatz-en-modul.json"
+  ],
+  "beischriftSprache": "en",
+  "erscheinungsbild": "erscheinung/erscheinungsbild-issuer-modul.json",
+  "schriften": "erscheinung/erscheinungsbild-dummy-modul.json",
+  "marke": "marken/vivodepot-marke.json",
+  "commonPasswords": "key-file-passwords-modul.json",
+  "letterLookalikes": "letter-lookalikes-modul.json",
+  "sprachRahmen": "inhalt-module/sprach-rahmen-inhalt-modul.json",
+  "nachweisStandardkontext": "https://www.w3.org/ns/credentials/v2",
+  "nachweisKontext": "https://vivodepot.de/credentials/v1",
+  "issuerId": "did:web:vivodepot.de",
+  "checkMethods": [
+    { "id": "registerauszug", "text": "issuer:registerauszug.text" },
+    { "id": "email-bestaetigung", "text": "issuer:eMailBestaetigung.text" },
+    { "id": "ausweis-von-hand", "text": "issuer:ausweisVonHand.text" }
+  ],
+  "validityMonths": {
+    "provider": 18,
+    "authority": 120,
+    "issuingOffice": 12,
+    "testingOffice": 12
+  }
+}

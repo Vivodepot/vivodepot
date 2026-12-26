@@ -86,5 +86,9 @@ function neuStarten(fehlt) {
 }
 
 if (istTestLauf(process.execArgv) && fehlendeGrenzen(process.execArgv).length) neuStarten(fehlendeGrenzen(process.execArgv));
+// Klemmt ein Testprozess nach seinem letzten Test beim Beenden, sieht ihn --test-timeout nicht; der Runner beendet und nennt ihn (24.12.2026).
+if (istTestLauf(process.execArgv)) require('./test-exit-watch.js').watch();
+// --test-force-exit wartet nicht, bis die letzten Meldungen geschrieben sind; so meldete ein grüner Lauf zu wenige Proben (24.12.2026).
+if (istTestLauf(process.execArgv) || process.env.NODE_TEST_CONTEXT) require('./test-exit-watch.js').completeReports();
 
 module.exports = { VORGABE_MS, schonGesetzt, istTestLauf, fehlendeGrenzen };

@@ -1,0 +1,150 @@
+{
+  "_beschreibung": "Gestaltung der PDF-Ausgaben. Quelle des Abschnitts `pdf` im Erscheinungsbild-Modul (gebaut von tools/erscheinungsbild-modul.js). farben: [r, g, b] 0-255. stufen: Schriftstufen mit Grad in pt, Schnitt und Farbname. groessen: einzelne Schriftgrade in pt. linien: Strichstärken in pt. masse: größte Höhe des Logos im Kopf in pt (logoKopf) und im Fuß in mm (logoFussMm), Zeilenhöhe je Schriftgrad (zeileJeGrad). Dazu je Blatt oder Baustein eine Gruppe mit Rändern, Zeilen und Abständen, in mm: notfallkarte, widerruf, markeFuss, leseblatt (Antwort-PDF der Lese-App und PDF des Studios; grad… in pt und grau… von 0 bis 255 liest nur die Lese-App), planblatt (Zeilen im Blatt eines Format-Moduls; Ort und Schriftgrad je Feld stehen im Format-Modul), studioblatt (dazu Codes und Abschnitte im PDF des Studios); in pt: widerrufZeilen, dokument, auszug (Bereich, Gesamt, Situation), tabelle, antwort, kopf, marke, fuss, qrBlock; kaestchen: Anteile an Schriftgrad und Kästchen, strichMindest in der Einheit des Blatts. beschriftung: Anteil der Spalte an der Satzbreite. leseblatt.zeile und leseblatt.grundlinie: mm je pt Schriftgrad und Anteil an der Zeile. tabelle: Anteile der drei Spalten an der Satzbreite. schrift.rueckfall: die Familie aus `schriften`, die gilt, wenn die eigene Schrift des Erscheinungsbilds ein Zeichen nicht trägt. schrift.breitenzeichen: Zeichen dieser Schrift, die beim Umbruch für ein Zeichen einer Ergänzungsschrift stehen (nächstliegende Breite, bei Gleichstand das frühere). schrift.kaestchenBreite: das Zeichen, dessen Breite ein Ankreuzkästchen einnimmt. Fehlt eine Angabe, zeichnet der Kern schlicht in Schwarz. blatt: Format und Einheit, mit denen ein Blatt angelegt wird; die Maße des Blatts gelten in dieser Einheit. seite: jedes Blatt in pt, widerruf, notfallkarte und leseblatt (Lese-App und Studio) in mm. Ein Blattformat-Modul geht bei seite und widerruf vor, bei der Karte nie. satzzeichen: Zeichen, die die Gestaltung setzt, je genau eines, das jede PDF-Schrift trägt: listenpunkt vor einem Punkt einer Liste, trenner zwischen zwei Angaben in einer Zeile. schreibung: wie der Name der Marke als Wort im Kopf steht, `gross` in Großbuchstaben, `wie-angegeben` so, wie die Marke ihn schreibt.",
+  "farben": {
+    "blatt": [255, 255, 255],
+    "text": [20, 20, 20],
+    "tinte": [31, 42, 26],
+    "tinte2": [85, 96, 77],
+    "tinte3": [122, 132, 115],
+    "grau": [120, 120, 120],
+    "linieZart": [217, 223, 210],
+    "kasten": [244, 246, 241],
+    "wortmarke": [138, 109, 58],
+    "akzent": [79, 101, 57],
+    "antwortTitel": [92, 117, 72],
+    "notfall": [168, 50, 31],
+    "notfallZart": [251, 243, 240],
+    "notfallBandText": [255, 255, 255],
+    "code": [0, 0, 0]
+  },
+  "stufen": {
+    "titel": { "pt": 18, "art": "bold", "farbe": "tinte" },
+    "gruppe": { "pt": 12.5, "art": "bold", "farbe": "tinte" },
+    "untergruppe": { "pt": 10.5, "art": "bold", "farbe": "tinte2" },
+    "beschriftung": { "pt": 9, "art": "normal", "farbe": "tinte2" },
+    "wert": { "pt": 10.5, "art": "normal", "farbe": "tinte" },
+    "neben": { "pt": 9, "art": "normal", "farbe": "tinte2" },
+    "fuss": { "pt": 7.5, "art": "normal", "farbe": "tinte3" }
+  },
+  "groessen": {
+    "wortmarke": 16,
+    "wortmarkeKlein": 12,
+    "wortmarkeFuss": 7,
+    "zusatz": 9.5,
+    "klein": 8.5,
+    "fuss": 8,
+    "antwortTitel": 18,
+    "antwortAbschnitt": 13,
+    "antwortText": 11,
+    "antwortSatz": 10,
+    "antwortKlein": 9,
+    "notfallBand": 15,
+    "notfallBandUnter": 8,
+    "notfallName": 11,
+    "notfallNummer": 10,
+    "notfallWert": 8.5,
+    "notfallKlein": 7.5,
+    "notfallFuss": 5.5
+  },
+  "linien": {
+    "haar": 0.5,
+    "unterschrift": 0.75,
+    "kopf": 1,
+    "kasten": 2,
+    "tabelleKopf": 0.8,
+    "tabelleZeile": 0.4
+  },
+  "masse": {
+    "logoKopf": 34,
+    "logoFussMm": 4,
+    "zeileJeGrad": 1.45,
+    "notfallkarte": {
+      "rand": 6, "fussZeile": 2.2, "fussLuft": 1.5, "band": 11, "bandTitel": 5.8, "bandUntertitel": 9.3,
+      "nachBand": 4.5, "qr": 20, "qrOben": 1.5, "qrAbstand": 3, "nameZeile": 4.2, "zeile": 3.5, "nachKopf": 2,
+      "seitenKopf": 4, "zeichenBreite": 1.5, "nummerAbstand": 5, "adresseZeile": 3, "personNach": 1, "trennung": 2.2,
+      "flaecheNach": 2, "titelHoehe": 3.2, "titelTiefer": 1, "flaecheUeber": 2.5, "flaecheOben": 1,
+      "flaecheRadius": 1.4, "personOben": 3, "nummerTiefer": 0.2, "semikolonPlatz": 1.6, "punktAbstand": 2.4,
+      "punktNachName": 1, "zeichenAbstand": 0.3, "adresseHoeher": 0.4, "punktVorAdresse": 1.5, "trennlinieHoch": 1.6,
+      "nachPersonen": 2, "beschriftung": 0.44, "spaltenAbstand": 2.5, "gruppeBedarf": 6, "gruppeAbstand": 2.4,
+      "gruppeLinieHoch": 3.8, "listenZeile": 3.15, "zeileUnten": 2.4, "nachAngabe": 0.5, "fussLinieHoch": 2.2,
+      "markeUnten": 2.6
+    },
+    "widerruf": {
+      "rand": 18, "qr": 36, "qrHoch": 4, "qrAbstand": 6, "beschriftung": 0.38, "beschriftungMindest": 20,
+      "spaltenAbstand": 4, "wertMindest": 30, "nachQr": 4, "markeUnten": 5
+    },
+    "widerrufZeilen": {
+      "zeile": 15, "nachAngabe": 5, "vorHinweis": 8, "nachAbsatz": 4, "vorLinie": 6, "nachLinie": 10
+    },
+    "dokument": {
+      "rand": 51, "unten": 60, "kastenEinzug": 22, "kastenZeile": 13, "kastenLuft": 14, "kastenHoch": 4,
+      "kastenStrich": 1, "kastenText": 12, "kastenGrundlinie": 10, "nachKasten": 14, "nachHerkunft": 12,
+      "vorTitel": 6, "nachTitel": 6, "nachZeile": 8, "unterschriftLuecke": 24, "unterschriftBedarf": 64,
+      "schreibraum": 40, "unterschriftText": 12, "nachUnterschrift": 24, "nachErsatz": 4, "vorAnhang": 10,
+      "vorFuss": 10, "fussBedarf": 40, "nachFussLinie": 12, "nachFuss": 2, "seitenzahlUnten": 26, "markeUnten": 22
+    },
+    "auszug": {
+      "rand": 51, "fuss": 74, "nachKopf": 6, "beschriftung": 0.42, "spaltenAbstand": 12, "gruppeBedarf": 48,
+      "vorGruppe": 8, "nachGruppe": 20, "sektionBedarf": 36, "vorSektion": 4, "nachSektion": 17,
+      "nachSektionsende": 4, "zeile": 15, "nachAngabe": 5, "nachTabelle": 4, "schlussBedarf": 36, "vorLinie": 6,
+      "nachLinie": 14
+    },
+    "tabelle": {
+      "spaltenAbstand": 10, "zeile": 14, "kopfLinie": 4, "nachKopf": 4, "zeilenLinie": 5, "nachZeile": 5
+    },
+    "antwort": {
+      "rand": 56, "fuss": 48, "titelZeile": 22, "nachLinie": 18, "zeileUnten": 4, "zeilenLuft": 3, "nachStand": 8,
+      "vorFelder": 8, "nachAngabe": 6, "vorAbschnitt": 10, "nachAbschnitt": 2, "nachSatz": 4, "nachZeile": 3,
+      "vorAnhang": 6
+    },
+    "kopf": {
+      "titel": 18, "zeichen": 30, "nachZeichen": 8, "marke": 12, "markeKlein": 10, "nachMarkeKlein": 30,
+      "titelZeile": 21, "unterZeile": 14, "rechts": 150, "rechtsOben": 10, "rechtsZeile": 12, "hoeheMindest": 30,
+      "vorLinie": 8, "nachLinie": 16
+    },
+    "marke": {
+      "logoHoch": 12, "vorschub": 22, "nachLogo": 8
+    },
+    "markeFuss": {
+      "logoTiefer": 0.6, "nachMarke": 2
+    },
+    "fuss": {
+      "unten": 28, "zeile": 10, "luft": 24, "linieHoch": 12, "seitenSpalte": 80, "breiteMindest": 40
+    },
+    "qrBlock": {
+      "vor": 14, "qr": 140, "nach": 22
+    },
+    "kaestchen": {
+      "seite": 0.86, "strich": 0.06, "strichMindest": 0.35, "ecke": 0.2, "hakenLinks": 0.55, "hakenUnten": 0.42
+    },
+    "leseblatt": {
+      "rand": 20, "breite": 170, "unten": 277, "zeile": 0.42, "grundlinie": 0.8, "nachTitel": 3, "nachKopf": 5,
+      "nachAbschnitt": 1.5, "nachText": 1.5, "nachBeschriftung": 0.8, "nachWert": 0.5, "nachAngabe": 2.5,
+      "nachBlock": 3,
+      "gradTitel": 18, "gradKopf": 10, "gradAbschnitt": 12.5, "gradText": 10, "gradBeschriftung": 11, "gradWert": 10,
+      "grauText": 20, "grauNeben": 70, "grauKopf": 90
+    },
+    "planblatt": {
+      "zeileJeGrad": 1.18, "grundlinie": 0.8, "einzug": 1
+    },
+    "studioblatt": {
+      "abschnittBedarf": 16, "code": 75, "codeLuecke": 10, "codeFuss": 8, "codeText": 4, "nachCodes": 3
+    }
+  },
+  "tabelle": {
+    "spalten": [0.34, 0.28, 0.38]
+  },
+  "schrift": {
+    "rueckfall": "Inter",
+    "breitenzeichen": "iljtfrIsJczaexkvyLnuhgdbqopFTZSPEBKXVYRCADHNUGOQwmMW",
+    "kaestchenBreite": "M"
+  },
+  "blatt": {
+    "seite": { "format": "a4", "einheit": "pt" },
+    "widerruf": { "format": "a4", "einheit": "mm" },
+    "notfallkarte": { "format": "a6", "einheit": "mm" },
+    "leseblatt": { "format": "a4", "einheit": "mm" }
+  },
+  "satzzeichen": { "listenpunkt": "•", "trenner": "·" },
+  "schreibung": { "wortmarke": "gross" }
+}

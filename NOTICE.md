@@ -129,6 +129,8 @@ entfernt, Würfelnummern weggelassen.
 
 **HL7 Terminology (THO)** — Codes aus elf Codesystemen der HL7 Terminology. THO is copyright ©1989+ Health Level Seven International and is made available under the CC0 designation (https://creativecommons.org/publicdomain/zero/1.0/). Die Liste der Systeme steht in `THIRD_PARTY_LICENSES` und in der SBOM (`terminologie-hl7-tho`).
 
+**Unicode confusables** — Copyright © 1991-2026 Unicode, Inc., lizenziert unter der Unicode License v3 (`Unicode-3.0`, https://www.unicode.org/license.txt). Quelle: Unicode Technical Standard #39, confusables.txt, Fassung 17.0.0, https://www.unicode.org/Public/17.0.0/security/confusables.txt. Genutzt wird im Aussteller eine Auswahl: Zeichen anderer Schriften, die einem der Buchstaben d, e, i, o, p, t, v ähnlich sehen, je Buchstabe zusammengefasst. Vier weitere Zeichen im selben Modul sind eine eigene Ergänzung von Vivodepot und dort als solche gekennzeichnet. Wortlaut der Lizenz in `THIRD_PARTY_LICENSES`, Abschnitt 11.
+
 **KDL (Klinische Dokumentenklassen-Liste, DVMD e.V.) — nicht Teil von Vivodepot.** Die Person lädt die KDL selbst unter GPL-3.0-or-later (https://www.gnu.org/licenses/gpl-3.0.html), Quelle https://packages.fhir.org/dvmd.kdl.r4. Vivodepot verteilt nichts aus ihr; der Kern kennt nur zwei Codes und die URI (U2-ADR-468, Nachtrag 02.10.2026).
 
 ---
@@ -145,7 +147,7 @@ unverändert. Das Kit enthält keine eigenen Nutzungsbedingungen.
 
 ## Eingebettete Icons
 
-**Lucide-Icons** — 35 Icons als Pfaddaten in der Skript-Konstante `ICONS`, abgeleitet aus lucide-static,
+**Lucide-Icons** — 35 Icons als Pfaddaten im Abschnitt `symbols` des Erscheinungsbild-Moduls, abgeleitet aus lucide-static,
 31 wörtlich, 4 verändert (heart-pulse, contrast, volume-2, square). ISC License: Copyright (c) for portions
 of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are
 held by Lucide Contributors 2022. Die aus Feather stammenden Icons (lock, alert-triangle, plus,

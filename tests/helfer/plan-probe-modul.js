@@ -3,6 +3,7 @@
    `planProbeModul(aend)` dasselbe mit Seiten, Träger und Blatt. Kein Standard; Namen, Maße und Grenzen sind erfunden. `aend(m)` ändert
    die Kopie. Dazu der eingebettete Data-Matrix-Auszug des Kerns. */
 const fs = require('node:fs');
+const { mitBibliothekenLesen } = require('../../tools/lib/bibliotheken-einsetzen.js');
 const path = require('node:path');
 const vm = require('node:vm');
 
@@ -78,7 +79,7 @@ function dataMatrixLaden() {
   if (global.vdDataMatrix) return;
   const { blockAusKern } = require('../../tools/datamatrix-auszug-bauen.js');
   const kontext = vm.createContext({ Uint8ClampedArray, Int32Array, Uint8Array, TextDecoder, Map, Error, Math, Object, Array });
-  vm.runInContext(blockAusKern(fs.readFileSync(path.join(__dirname, '..', '..', 'vivodepot.html'), 'utf8')) + '\nthis.__dm = vdDataMatrix;', kontext);
+  vm.runInContext(blockAusKern(mitBibliothekenLesen(path.join(__dirname, '..', '..', 'vivodepot.html'))) + '\nthis.__dm = vdDataMatrix;', kontext);
   global.vdDataMatrix = kontext.__dm;
 }
 module.exports = { planProbeBasis, planProbeModul, PLAN_PROBE_FORMAT, dataMatrixLaden };

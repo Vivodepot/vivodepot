@@ -77,18 +77,30 @@ function tokenArt(nutzer) {
 
 /* Pakete hochladen, Release anlegen, zurücklesen. `api(methode, pfad, {body, datei})` → { status, text }.
    Ein bestehendes Release wird nicht angefasst, nur nachgeprüft. */
+/* Ein gefertigtes Stück noch einmal, aus einem Abzug des Tags (git archive): Buffer, oder null, wenn es keinen Abzug gibt oder das Stück
+   sich nicht fertigen lässt. Der Abzug liegt im Temp und wird immer entfernt. */
+function ausTagFertigen(quelle, tag, name) {
+  const abzug = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-spiegel-tag-'));
+  try {
+    const tar = spawnSync('git', ['-C', quelle, 'archive', '--format=tar', 'refs/tags/' + tag + '^{commit}'], { maxBuffer: 2048 * 1024 * 1024, env: require('./lib/ohne-git-umgebung.js').ohneGitUmgebung() });
+    if (tar.status !== 0) return null;
+    const x = require('./lib/kind-mit-eingabe.js').kindMitEingabe('tar', ['-x', '-C', abzug], { eingabe: tar.stdout, werfen: false, zeitgrenzeMs: 30 * 60 * 1000 });
+    if (x.status !== 0) return null;
+    return R.anhangInhalt(abzug, name);
+  } catch { return null; } finally { fs.rmSync(abzug, { recursive: true, force: true }); }
+}
 /* Byte für Byte das Tag (22.12.2026): Im öffentlichen Repo liegen keine Pro-Module; die Anhänge wurden vor dem Signieren des Tags auf
    Pro-Texte geprüft ('am-tag'). Darum muss jede Anlage in der Quelle genau die Datei des signierten Tags sein: `tagDatei(name)` liefert sie
    aus dem Tag (Buffer). Fehlt der Vergleich oder weicht eine Anlage ab, wird nichts hochgeladen.
    Ein Stück, das erst beim Release gefertigt wird (etwa ein Aussteller aus dem Rezept), liegt nicht als Datei im Tag: Für dieses Stück
    liefert `tagDatei` das Ergebnis einer zweiten Fertigung aus dem Tag-Stand (git archive des Tags, dasselbe Werkzeug). Ist diese
-   Fertigung nicht bytegleich mit der Anlage, oder lässt sie sich nicht fertigen, hält der Spiegel an. */
+   Fertigung nicht bytegleich mit der Anlage, oder lässt sie sich nicht fertigen, hält der Spiegel an. Welche Stücke das sind, sagt
+   GEFERTIGT in tools/opencode-release-vorbereiten.js; verglichen wird die Anlage, die hochgeladen wird (anhangInhalt). */
 async function veroeffentlichen({ tag, quelle, api, log = () => {}, tagDatei }) {
   if (typeof tagDatei !== 'function') throw new Error('ohne Vergleich mit dem signierten Tag ' + tag + ' kein Release (tagDatei fehlt)');
   for (const d of R.ANHAENGE) {
     const soll = tagDatei(d);
-    const pfad = path.join(quelle, d);
-    if (!soll || !fs.existsSync(pfad) || !Buffer.from(soll).equals(fs.readFileSync(pfad))) throw new Error(d + ' ist nicht Byte für Byte die Datei des signierten Tags ' + tag + ' — nichts hochgeladen');
+    if (!soll || !fs.existsSync(path.join(quelle, d)) || !Buffer.from(soll).equals(R.anhangInhalt(quelle, d))) throw new Error(d + ' ist nicht Byte für Byte die Datei des signierten Tags ' + tag + ' — nichts hochgeladen');
   }
   const r = R.releaseVorbereiten({ quelle, fassung: tag, proPruefung: 'am-tag' });
   if (r.fehler.length) throw new Error(r.fehler.join('; '));
@@ -178,7 +190,8 @@ async function main(argv) {
     const tag = wert('--release');
     const quelle = path.resolve(wert('--quelle') || '.');
     const tagDatei = (d) => { const x = spawnSync('git', ['-C', quelle, 'show', 'refs/tags/' + tag + '^{commit}:' + d], { maxBuffer: 512 * 1024 * 1024, env: require('./lib/ohne-git-umgebung.js').ohneGitUmgebung() }); return x.status === 0 ? x.stdout : null; };
-    await veroeffentlichen({ tag, quelle, api, tagDatei, log: (z) => console.log('[spiegel] ' + z) });
+    const ausDemTag = (d) => (R.GEFERTIGT.includes(d) ? ausTagFertigen(quelle, tag, d) : tagDatei(d));
+    await veroeffentlichen({ tag, quelle, api, tagDatei: ausDemTag, log: (z) => console.log('[spiegel] ' + z) });
     return 0;
   }
   console.error('[spiegel] unbekannter Aufruf — s. Kopf der Datei.');
@@ -186,4 +199,4 @@ async function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error('[spiegel] ABBRUCH: ' + e.message); process.exitCode = 1; });
-module.exports = { spiegelPlan, tagPruefen, tokenFrist, tokenArt, veroeffentlichen, ERSTE_SIGNIERTE, WARN_TAGE };
+module.exports = { ausTagFertigen, spiegelPlan, tagPruefen, tokenFrist, tokenArt, veroeffentlichen, ERSTE_SIGNIERTE, WARN_TAGE };

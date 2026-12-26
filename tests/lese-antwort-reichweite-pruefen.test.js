@@ -26,10 +26,10 @@ test('[A5·lese-antwort-reichweite-pruefen] läuft grün gegen die heutigen (eng
    die TEILANTWORT-Beschriftung entfernt ist — genau der MUSS-Eintrag „TEILANTWORT" (Kopf des
    Werkzeugs) darf dann nicht mehr auf dem Blatt stehen. */
 test('[A5·lese-antwort-reichweite-pruefen·Rot-Beweis] eine fehlende TEILANTWORT-Beschriftung lässt das Werkzeug DRIFT melden', () => {
-  const original = fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
-  const ANKER = "antwortTeilantwort: 'Dies ist eine TEILANTWORT. Nicht alle Angaben, nach denen Sie gefragt haben, sind enthalten.',";
+  const original = require('../tools/lib/lese-fertigen.js').leseGefertigtLesen();   // die Beschriftung steht im eingesetzten Textsatz
+  const ANKER = 'Dies ist eine TEILANTWORT. Nicht alle Angaben, nach denen Sie gefragt haben, sind enthalten.';
   assert.equal(original.split(ANKER).length, 2, 'Anker für den Rot-Beweis trifft nicht genau einmal');
-  const mutiert = original.replace(ANKER, "antwortTeilantwort: 'Alles vollstaendig.',");
+  const mutiert = original.replace(ANKER, 'Alles vollstaendig.');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lese-antwort-rotbeweis-'));
   const ziel = path.join(tmp, 'vivodepot-lesen.html');
   fs.writeFileSync(ziel, mutiert);

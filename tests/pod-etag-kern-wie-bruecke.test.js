@@ -16,7 +16,7 @@ const { ladeKern } = require('./load-kern.js');
 const KIND = 'https://kind.example/profile/card#me';
 const ADRESSE = 'https://speicher.example/person/vivodepot/d/' + 'Z'.repeat(22);
 
-const QUELLE = fs.readFileSync(path.join(__dirname, '..', 'pod', 'bruecke.js'), 'utf8');
+const QUELLE = require('../tools/lib/seiten-fertigen.js').bridgeAsDelivered();   // with its source file, as delivered
 const m = /var ETAG_MUSTER = (\/.*\/);\n/.exec(QUELLE);
 assert.ok(m, 'die Brücke führt ihr ETag-Muster als ETAG_MUSTER');
 const BRUECKE_MUSTER = new Function('return ' + m[1])();

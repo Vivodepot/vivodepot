@@ -69,7 +69,7 @@ test('[Sperre·Rot-Beweis] ohne Annahme und ohne Ja der Person kein Auszug', asy
   const { V } = ladeKern();
   const e = await depotMitAngebot(V);
   assert.equal(V.vereinbarungAusgabeErlaubt(e), false);
-  assert.throws(() => V.vereinbarungAusgabeVermerken(e.kennung), /Keine Freigabe/);
+  assert.throws(() => V.vereinbarungAusgabeVermerken(e.kennung), { code: 'vereinbarung-keine-freigabe' });
   assert.equal(V.vereinbarungPersonGibtFrei(e.kennung), true);
   assert.equal(V.vereinbarungAusgabeErlaubt(e), true);
   assert.equal(e.vereinbarung.status, 'ohne-vereinbarung');
@@ -144,8 +144,8 @@ test('[Festlegung] aus dem Katalog gesetzt, bereinigt, aufhebbar; gleiche Beding
   V._bedingungskatalogModuleAusDepotAnmelden({ bedingungskatalogModule: [] });
   const f = await V.bedingungFestlegen('SD-BASE', 'PDC-AI');
   assert.equal(f.bevorzugt.kennung, 'SD-BASE'); assert.equal(f.ausweich.kennung, 'PDC-AI'); assert.equal(f.bevorzugt.katalog, 'vivodepot');
-  await assert.rejects(() => V.bedingungFestlegen('SD-BASE', 'SD-BASE'), /verschieden/);
-  await assert.rejects(() => V.bedingungFestlegen('GIBT-ES-NICHT'), /nicht im Katalog/);
+  await assert.rejects(() => V.bedingungFestlegen('SD-BASE', 'SD-BASE'), { code: 'bedingung-gleich' });
+  await assert.rejects(() => V.bedingungFestlegen('GIBT-ES-NICHT'), { code: 'bedingung-nicht-im-katalog' });
   assert.equal(await V.bedingungFestlegen(null), null);
 });
 

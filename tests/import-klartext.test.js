@@ -37,7 +37,7 @@ const SATZ = (k) => `Vivodepot kennt diese Art von Datei — ${k}.`;
 const KENNUNG = 'strings:importKlartext.';
 function idsUndKlartext() {
   const { V } = ladeKern();
-  const ids = [...(V.IMPORT_FORMATE || [])].map((f) => f.id);
+  const ids = [...(V.formatListe('import') || [])].map((f) => f.id);
   const klar = Object.create(null);
   for (const k of Object.keys(V.TEXTSATZ_DE_QUELLE.texte)) {
     if (k.indexOf(KENNUNG) !== 0) continue;

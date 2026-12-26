@@ -26,7 +26,7 @@ const crypto = require('node:crypto');
 const { ladeKern } = require('./load-kern.js');
 const L = require('./lib/x509-limbo-lauf.js');
 
-const NAMEN = ['_x509Lesen', '_x509KettePruefen', '_x509ClientIdBinden'];
+const NAMEN = ['_x509Lesen', '_x509KettePruefen', 'PLACE_REQUEST_FUNCTIONS'];
 let _K = null;
 const K = () => (_K = _K || ladeKern({ zusatzBindungen: NAMEN }).V.__zusatz);
 

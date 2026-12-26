@@ -12,7 +12,7 @@ const path = require('node:path');
 const stilVon = require('../tools/erscheinungsbild-modul.js').stilVon || ((m) => m.stil);
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').listenFuellen(require('../tools/lib/grundstil.js').mitGrundstil(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8')));   // wie im Bau: Stiltext aus dem Grundstil-Modul, die gesperrten Token aus den Ab-Werk-Listen
 const GLAS = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
 
 function schutzStil(kern) {
@@ -37,6 +37,9 @@ test('[Speicherstatus·Schutz] die Fehler-Plakette malt mit der Tinte der Wurzel
 });
 
 test('[Speicherstatus·Schutz·Rot-Beweis] der frühere Wortlaut fällt auf', () => {
+  const offen = KERN.replace(/("geschuetzt": \[[^\]]*)"--auf-fehler-kern",?/, '$1');
+  assert.notEqual(offen, KERN);
+  assert.deepEqual(funde(offen, glasStil), ['--auf-fehler-kern nicht geschützt']);
   const alt = KERN.replace(/\.tb-save-status\.ist-fehlgeschlagen \{ color: var\(--auf-fehler-kern\)/, '.tb-save-status.ist-fehlgeschlagen { color: var(--auf-akzent)');
   assert.ok(funde(alt, glasStil).includes('Fehlerzustand malt mit --auf-akzent'));
   assert.ok(funde(KERN.replace(':root { --auf-fehler-kern: var(--auf-akzent) !important; }', ''), glasStil).includes('keine Ableitung an :root'));

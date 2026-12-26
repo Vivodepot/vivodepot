@@ -93,6 +93,44 @@ Die Herkunft hängt am Chip, nicht an der Dosis (Schema 104, Herkunft je Chip): 
 von Hand ein, bekommt der Chip einen eigenen Stempel „geaendert“ mit ihr als Akteurin; der Stempel des Einlesens bleibt in der Kette. Der Chip
 bleibt fremd (kein `name`), die Kette zeigt, wer ihn zuletzt geändert hat. Probe: tests/ips-medikation-dosierung.test.js [Eingabe·Herkunft].
 
+## Nachtrag 23.12.2026: Aufbau im Modul
+
+1. Elemente, Attribute und Zielfelder des Plans stehen im Format-Modul (`format-angaben`, `medikationsplan`). Der Kern liest danach; ohne die Zeile gibt es
+   keinen Import.
+2. Der Import über Code, Bild oder Datei ist ein allgemeiner Weg des Kerns (`scanRead`, `scanApply`); was er liest und wohin er schreibt, steht in der Zeile
+   `medikationsplan` unter `scan`. `scanApply` ersetzt `bmpPlanUebernehmen` aus dem Nachtrag vom 09.11.2026.
+3. Welche Angaben ein Medikament trägt, ihre Reihenfolge und ihre Beschriftung stehen im Inhalts-Modul `entry-kinds`. Die Felddefinition wählt die Art weiter
+   mit `dosisAmChip`; eine Definition ohne das Merkmal bekommt keine Art. Gespeicherte Einträge ändern sich nicht. Fehlt das Modul, bricht der Bau ab.
+4. Was der Import aus einem Plan liest und ins Depot schreibt, ändert dieser Umbau nicht.
+
+## Nachtrag 23.12.2026: was die Einnahme bestimmt, steht in der Dosis
+
+1. Der Leser setzt die Dosis so zusammen, wie der Plan sie druckt (Anlage 3, Fassung 2.8): Zwischenüberschrift, Wochentag einer wöchentlichen Dosis
+   (`wo`, 1 = Montag bis 7 = Sonntag, in der Sprache der Oberfläche), Schema oder Freitext, Einheit (`dud` oder das Wort zu `du`), Freitext-Darreichungsform
+   (`fd`). So steht sie in `dosis`, in jeder lesbaren Ausgabe und im IPS (`dosage[0].text`). Beispiel: „Bedarfsmedikation: Mittwoch 1-0-0-0 Hub“.
+2. Ein anderer Wert für den Wochentag steht vor der Dosis („Angabe unbekannt (wo=8) 1-0-0-0“). Sie liest sich so nie als tägliche.
+3. Die Wörter zu den Codes der Einheiten und der Zwischenüberschriften kommen aus dem Textsatz-Modul, nicht aus dem Kern. Ohne Wort nennt die
+   Dosis den Code („Einheit unbekannt (Code 6)“, „Angabe unbekannt (c=499)“).
+4. Die Stärke neben einem Handelsnamen steht im Feld `strength`, wenn der Handelsname sie nicht selbst nennt.
+5. Die Vorschau nennt alles, was der Import nicht aufnimmt: Allergien und die übrigen Angaben zur Person (`O`), Freitextzeilen, unbekannte Attribute und Elemente.
+6. Ein Eintrag, den ein früherer Import unvollständig angelegt hat, wird beim nächsten Import desselben Plans am Platz berichtigt, solange er unverändert ist.
+   Das gilt für jede frühere Schreibweise der Dosis: nur das Schema, mit Wochentag, mit den Codes statt der Wörter. Die Vorschau nennt
+   die bisherige Dosis. Ein geänderter Eintrag bleibt stehen.
+7. Steht dasselbe Mittel mehrmals im Plan, bleibt jede Zeile ein eigener Eintrag. Unterscheiden sich zwei Zeilen nur in Stärke, PZN, Form, Einheit oder
+   Wirkstoff, nennt ihr Text den Unterschied; sind sie ganz gleich, trägt der zweite „(2)“. Berichtigt wird nur, was vor dem Import dastand und eindeutig zu einer Zeile
+   gehört. Sonst bleiben alter und neuer Eintrag stehen, und die Vorschau nennt den alten mit Name und Dosis.
+
+Nr. 3 der Entscheidung gilt weiter: Der Import schreibt nur in die laufende Medikation.
+
+## Nachtrag 23.12.2026: die Dosis aus FHIR
+
+1. Beim Einlesen aus FHIR (Patientenkurzakte, Format-Module mit der Lesart `fhir-ressourcen@1`) und in der Dokument-Ansicht wird jede Dosierung ein Satz:
+   der Text der Quelle, dahinter in Klammern, was die Quelle strukturiert dazu sagt und der Text nicht nennt (Menge, Häufigkeit, Tage, Tageszeit,
+   „bei Bedarf“, Höchstmenge, Anwendung). Widersprechen sich beide, steht beides da.
+2. Was sich nicht in Worte fassen lässt, steht wörtlich da („count=7“). Kein Element fällt weg. Die Wörter kommen aus dem Textsatz-Modul.
+3. `doNotPerform` steht wörtlich in der Dosis.
+4. Zwei Verordnungen desselben Mittels mit verschiedener Dosis, Stärke, PZN, Form oder Einheit bleiben zwei Einträge.
+
 ## Erwogen und verworfen
 
 - **Decoder als WebAssembly (zxing-cpp):** braucht `wasm-unsafe-eval` in der CSP; die reine JS-Fassung liest die Größen
@@ -103,6 +141,32 @@ bleibt fremd (kein `name`), die Kette zeigt, wer ihn zuletzt geändert hat. Prob
 
 ```yaml
 konformitaet:
+  - aussage: >-
+      Was die Einnahme bestimmt, steht nach dem Import in der Dosis, in der lesbaren Ausgabe und im IPS; jedes Attribut des Plans steht im Ergebnis
+      oder in der Vorschau; ein früher unvollständig eingelesener, unveränderter Eintrag wird berichtigt, ein geänderter bleibt.
+    zustand: erfuellt
+    herkunft: U2-ADR-524 Nachtrag 23.12.2026
+    pruefung:
+      - tests/bmp-wochendosis.test.js "[Einnahme] Wochentag, Einheit, Form, Überschrift und Stärke stehen im Eintrag, in der lesbaren Ausgabe und im IPS"
+      - tests/bmp-wochendosis.test.js "[Einnahme·Tabellen] ein Code für Einheit und Überschrift steht als Wort in der Dosis, ohne Wort steht der Code darin"
+      - tests/bmp-wochendosis.test.js "[Einnahme·Tage] 1 bis 7 sind Montag bis Sonntag; ein anderer Wert steht wörtlich in der Dosis und wird nie zur täglichen"
+      - tests/bmp-wochendosis.test.js "[Einnahme·Attribute] jedes Attribut, einzeln gesetzt, steht im Ergebnis oder in der Vorschau"
+      - tests/bmp-wochendosis.test.js "[Einnahme·Allergien] Allergien stehen in der Vorschau als nicht importiert, auch von der zweiten Seite"
+      - tests/bmp-wochendosis.test.js "[Einnahme·Altbestand] der nächste Import desselben Plans berichtigt den unvollständigen Eintrag, die Vorschau nennt die bisherige Dosis"
+      - tests/bmp-wochendosis.test.js "[Einnahme·Zwischenstand] auch ein Eintrag nur mit Wochentag oder ohne die Wörter der Tabellen wird berichtigt, nichts steht doppelt"
+      - tests/bmp-wochendosis.test.js "[Einnahme·Mehrfach] dasselbe Mittel mehrmals im Plan: jede Zeile bleibt ein Eintrag, in beiden Reihenfolgen und beim dritten Import, Mehrdeutiges bleibt"
+      - tests/bmp-wochendosis.test.js "[Einnahme·Neue Stärke] ein neuer Plan mit anderer Stärke kommt neben den alten Eintrag, einmal"
+      - tests/bmp-wochendosis.test.js "[Einnahme·Eigenes] ein von der Person geänderter Eintrag bleibt, der richtige kommt daneben"
+  - aussage: >-
+      Jedes Element einer Dosierung aus FHIR steht nach dem Einlesen und in der Dokument-Ansicht in der Dosis, in Worten oder wörtlich; jede weitere
+      Dosierung und jede zweite Verordnung desselben Mittels bleibt.
+    zustand: erfuellt
+    herkunft: U2-ADR-524 Nachtrag 23.12.2026, Dosis aus FHIR
+    pruefung:
+      - tests/fhir-dosis-vollstaendig.test.js "[FHIR·Dosis] Menge, Häufigkeit, Tag, Tageszeit und Bedarf stehen in Worten da, ohne und neben dem Text"
+      - tests/fhir-dosis-vollstaendig.test.js "[FHIR·Alle Dosierungen] jede Dosierung steht da, im Eintrag, in der lesbaren Ausgabe und in der Dokument-Ansicht"
+      - tests/fhir-dosis-vollstaendig.test.js "[FHIR·Elemente] jedes Element einer Dosierung, einzeln gesetzt, steht im Ergebnis, mit und ohne Wörter im Textsatz"
+      - tests/fhir-dosis-vollstaendig.test.js "[FHIR·Format-Modul] die Lesart der Module liefert die ganze Dosierung, zwei Verordnungen desselben Mittels bleiben zwei Einträge"
   - aussage: >-
       Die Person trägt eine Dosis am Chip ein; sie geht als dosage[0].text hinaus und kommt gleich zurück, ein leeres Feld entfernt sie, und nur das Merkmal dosisAmChip zeigt den Knopf.
     zustand: erfuellt
@@ -147,16 +211,16 @@ konformitaet:
     zustand: erfuellt
     herkunft: U2-ADR-524 Nr. 1 und 2 (06.11.2026)
     pruefung:
-      - tests/bmp-einlesen.test.js "[BMP·a] bmpXmlLesen liest Kopf, Patient und Einträge eines erfundenen Plans"
-      - tests/bmp-einlesen.test.js "[BMP·c] bmpXmlLesen weist ab, was kein BMP ist — mit Kennung"
+      - tests/bmp-einlesen.test.js "[BMP·a] der Leser liest Kopf, Patient und Einträge eines erfundenen Plans"
+      - tests/bmp-einlesen.test.js "[BMP·c] scanRead weist ab, was kein BMP ist — mit Kennung"
       - tests/bmp-einlesen.test.js "[BMP·d] mehrseitig: nur vollständig und mit gleicher Instanz-ID"
   - aussage: >-
       Jeder Eintrag wird ein Chip in der laufenden Medikation, ohne Doppel und in kein anderes Feld.
     zustand: erfuellt
     herkunft: U2-ADR-524 Nr. 3 (06.11.2026)
     pruefung:
-      - tests/bmp-einlesen.test.js "[BMP·b] bmpEintragText setzt einen lesbaren Chip-Text zusammen"
-      - tests/bmp-einlesen.test.js "[BMP·e] bmpPlanUebernehmen legt Chips in der laufenden Medikation an, ohne Doppel"
+      - tests/bmp-einlesen.test.js "[BMP·b] der Leser setzt einen lesbaren Chip-Text zusammen"
+      - tests/bmp-einlesen.test.js "[BMP·e] scanApply legt Chips in der laufenden Medikation an, ohne Doppel"
       - tests/bmp-einlesen.test.js "[BMP·f] Rot-Beweis: ein Plan schreibt in kein anderes Feld als die laufende Medikation"
   - aussage: >-
       Der Knopf steht nur an der laufenden Medikation und nur mit Schreibrecht; Dateien in ISO-8859-1 und UTF-8 werden gelesen.
@@ -164,7 +228,7 @@ konformitaet:
     herkunft: U2-ADR-524 Nr. 4 (06.11.2026)
     pruefung:
       - tests/bmp-einlesen.test.js "[BMP·Oberfläche] Knopf nur an der laufenden Medikation und nur mit Schreibrecht"
-      - tests/bmp-einlesen.test.js "[BMP·Datei] bmpDateienLesen liest ISO-8859-1 und UTF-8, ein Bild ohne Bildleser wird abgewiesen"
+      - tests/bmp-einlesen.test.js "[BMP·Datei] scanReadFiles liest ISO-8859-1 und UTF-8, ein Bild ohne Bildleser wird abgewiesen"
   - aussage: >-
       Der eingebettete Data-Matrix-Auszug liest einen Code bytegenau; Marke, SBOM und Lizenzdatei tragen denselben Hash.
     zustand: erfuellt

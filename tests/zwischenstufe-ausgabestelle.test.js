@@ -76,7 +76,7 @@ test('[Zwischenstufe·Rechte-Erweiterung·Gegenprobe] ein gewöhnliches Zertifik
 
   const res = await V.verifiziereProviderCredential(kundeCertJws, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT, ausstellerZertifikatJws: fremdCertJws });
   assert.equal(res.gueltig, false, 'ein Nicht-Ausgabestellen-Zertifikat darf niemals als Aussteller durchgehen');
-  assert.match(res.grund, /Ausgabestellen-Zertifikat/);
+  assert.match(res.grund, /^ausstellerzertifikat-ungueltig:/);
 });
 
 test('[Zwischenstufe·Kaskade] ein ABGELAUFENER Ausgabe-Schlüssel reißt seine Kundenzertifikate mit', async () => {
@@ -163,7 +163,7 @@ test('[Zwischenstufe·Prüfstelle·Rechte-Erweiterung·Gegenprobe] ein vivodepot
 
   const res = await V.verifiziereProviderCredential(kundeCertJws, { ankerJwk: SENTINEL_PUBLIC_JWK, jetzt: JETZT, ausstellerZertifikatJws: kernCertJws });
   assert.equal(res.gueltig, false, 'vivodepot/kern ist kein Zwischenstufen-Typ — direkt gegen den Anker, keine eigenen Aussteller-Rechte');
-  assert.match(res.grund, /Ausgabestellen-Zertifikat/);
+  assert.match(res.grund, /^ausstellerzertifikat-ungueltig:/);
 });
 
 test('[Zwischenstufe·Prüfstelle·Kaskade] ein WIDERRUFENER Prüfstellen-Schlüssel reißt seine Kundenzertifikate mit — dieselbe WIDERRUFS_LISTE', async () => {

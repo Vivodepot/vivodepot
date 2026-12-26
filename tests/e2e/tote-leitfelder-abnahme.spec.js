@@ -87,7 +87,7 @@ test('Gegentest: Zeile wieder entfernen lässt den Vorschlag verschwinden', asyn
   // gesucht, nicht über den Index (der ist nur innerhalb SEINER Liste eindeutig, nicht seitenweit).
   const zeile = page.locator('li[data-eintrag]', { hasText: 'Betreuungsverfügung' }).first();
   // E3 (19.12.2026, direkte Felder): Entfernen steht am Eintrag selbst; danach die Rückfrage.
-  await zeile.locator('[data-eintrag-entfernen]').evaluate((b) => b.click());
+  await zeile.locator('[data-eintrag-entfernen]').click();   // echter Klick: ein ausgeblendeter Knopf fällt hier auf
   await page.waitForSelector('#m-zweit');
   await page.click('#m-zweit');   // Rückfrage „unumkehrbar“: Entfernen ist der zweite Knopf in Warnfarbe, „Abbrechen“ der Hauptknopf
   await page.waitForFunction(() => !document.querySelector('#modal-rueck.an')).catch(() => {});

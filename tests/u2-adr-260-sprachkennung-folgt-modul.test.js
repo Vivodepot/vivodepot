@@ -133,6 +133,14 @@ test('[U2-ADR-260·lang] ein DRITTES Sprachmodul wird richtig deklariert — kei
     + 'Vorzeichen — genau das fängt dieser dritte Sprachfall');
 });
 
+test('[U2-ADR-260·dir] der Sprachschalter vor dem Depot setzt die Schreibrichtung der gewählten Sprache mit', () => {
+  const { V, document } = ladeKern();
+  const gesetzt = [];
+  document.documentElement.setAttribute = (name, value) => { if (name === 'dir') gesetzt.push(value); };
+  V.vorDepotSpracheUmschalten();
+  assert.deepEqual(gesetzt, ['ltr']);
+});
+
 test('[U2-ADR-260·lang·Gegenprobe] OHNE Modul bleibt der Schalter die Quelle — unverändert de/en', () => {
   const { V, document } = ladeKern();
   assert.equal(V.textsatzSpracheAktiv(), 'de', 'Vorbedingung: kein Sprachmodul angedockt');
@@ -208,7 +216,7 @@ test('[U2-ADR-278] Rechtsraum passt NICHT, kein rechtsraumloses Fach — die Ken
   // korrekt trotz fehlendem Fach) steht unveraendert in der Zeile darunter.
   assert.equal(V.textLesen('health.label'), null,
     'kein Fach für Rechtsraum DE und kein leeres Fach — keine Kennung findet einen Satz, also null');
-  assert.equal(V.textsatzRegeln().sprachkennung, 'de-DE',
+  assert.equal(V.textsatzRegeln().sprachkennung, 'de',
     'DAS IST DER FUND: ohne diese Behebung stand hier "my" — Vorlese-Stimme/`lang` behaupteten '
     + 'Malaiisch, während jeder Text deutsch blieb (WCAG 2.2 SC 3.1.1)');
 });
@@ -255,7 +263,7 @@ test('[U2-ADR-278·Positivkontrolle] die alte Fassung fällt bei genau dieser Pr
     rechtsraum: 'MY', texte: { 'health.label': 'Kesihatan' } }));
   assert.notEqual(V.textsatzRegeln().sprachkennung, alteFassung('my'),
     'neue und alte Fassung liefern im Fehlerfall denselben Wert — dann misst die Probe den Unterschied nicht');
-  assert.equal(V.textsatzRegeln().sprachkennung, 'de-DE');
+  assert.equal(V.textsatzRegeln().sprachkennung, 'de');
 });
 
 /* Vor dem Depot aus den Regeln des Moduls (02.12.2026): der Schalter trägt nach dem Umschalten die Kennung aus

@@ -1,6 +1,6 @@
 'use strict';
 /* DIE MELDUNG NACH DEM ABLEGEN NENNT DIE ART DES DOKUMENTS (Befund 30.11.2026). Beim Ablegen eines Entlassbriefs meldete die App
-   „Laborbefund abgelegt“: die medizinischen Typen (MED_DOK_TYPEN) tragen kein eigenes `fertig`, und der Rückfall war ein fester Satz.
+   „Laborbefund abgelegt“: die medizinischen Typen (Module der Art dokumenttyp@1) tragen kein eigenes `fertig`, und der Rückfall war ein fester Satz.
    Jetzt trägt das Sprachmodul den Satz mit {art}, der Kern setzt die Bezeichnung des Typs ein (flowImportAutoritativ).
    Rot-Beweis: am Zugkopf vor diesem Stück meldet der Entlassbrief „Laborbefund abgelegt (Original, unverändert).“ */
 const test = require('node:test');

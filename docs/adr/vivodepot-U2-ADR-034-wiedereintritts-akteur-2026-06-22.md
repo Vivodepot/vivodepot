@@ -61,3 +61,12 @@ Die oben als „read-only" verifizierte Vorbedingung ruhte bis hierher **allein 
 - Kein Krypto-Eingriff; Block-Pins `8d31c678…`/`d0541ea7…` unberührt. Suite 1090/1089/0 (1 skip).
 
 Damit hängt das read-only-Versprechen des Angehörigen-Modus nicht mehr an einer einzigen Render-Annahme.
+
+## Nachtrag 23.12.2026: eine Lesestelle für das Handeln für eine andere Person
+
+Der gespeicherte Wert `unter-vollmacht` bleibt. Er steht im Modul `acting-person` (`storedValue`), nicht mehr in Kern und Lese-App; alle Leser
+fragen `actsForOther()`. Der Produktbau nimmt nur diesen Wert an, weil er in jedem gespeicherten Depot steht. Fehlt er zur Laufzeit, zählt jeder
+Stempel, der nicht `selbst` ist, als Handeln für eine andere Person, und neu eingetragen wird niemand. Die Sätze je Art der Vertretung (Fußzeile der PDF, Export ohne Namen) und der Schlüssel der Datenfassung stehen im Modul
+`acting-person`. Eine Art, die das Modul nicht nennt, bekommt den neutralen Satz. Fehlt ein Satz, wird kein Produkt gebaut. Die Regeln aus
+Nr. 2 (Stempel nur im Sub-Depot, nie am Anker) gelten unverändert. Beleg: `tests/acting-person.test.js`,
+`tests/wiedereintritt-akteur.test.js`.

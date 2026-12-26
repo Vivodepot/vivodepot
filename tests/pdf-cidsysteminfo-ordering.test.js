@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 const UPSTREAM = 'i("/Ordering ("+n.encoding+")")';
 const GEPATCHT = 'i("/Ordering ("+("Identity-H"===n.encoding||"Identity-V"===n.encoding?"Identity":n.encoding)+")")';
 

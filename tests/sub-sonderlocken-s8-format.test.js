@@ -111,7 +111,7 @@ test('[S8·Einhängen] ein Kennzeichen mit anderem Wert wird abgewiesen, kein Ei
   const huelle = { dateiTyp: HUELLE, formatVersion: 1, umschlag: Object.assign(kopie(umschlag), { art: 'anker' }) };
   const E = await empfaenger();
   const vorher = (E.getData().verwalteteDepots || []).length;
-  assert.throws(() => E.subDepotEinhaengen(huelle, {}), /V4-Umschlag braucht genau die sechs Felder/);
+  assert.throws(() => E.subDepotEinhaengen(huelle, {}), /umschlag-form:felder-v4/);
   assert.equal((E.getData().verwalteteDepots || []).length, vorher, 'keine Mutation');
 });
 
@@ -119,12 +119,12 @@ test('[S8·Einhängen] eine Depot-Datei mit fremder kryptoVersion wird lesbar ab
   const { V, umschlag } = await subUmschlag();
   for (const altVer of [1, 2]) {
     const d = Object.assign(kopie(V.depotDateiAusUmschlag(umschlag)), { kryptoVersion: altVer });
-    assert.throws(() => V.umschlagAusDatei(d), (e) => /^Einhängen: keine Depot-Datei\.$/.test(e.message),
-      'Version ' + altVer + ': die Meldung, die das Einhängen anzeigt');
+    assert.throws(() => V.umschlagAusDatei(d), (e) => e.code === 'krypto-fassung' && /^krypto-fassung$/.test(e.message),
+      'Version ' + altVer + ': die Kennung, aus der das Einhängen den Satz bildet');
   }
   const E = await empfaenger();
   const d = Object.assign(kopie(V.depotDateiAusUmschlag(umschlag)), { kryptoVersion: 1 });
-  assert.throws(() => E.subDepotEinhaengen(d, {}), /keine Depot-Datei/, 'auch die Aufnahme selbst');
+  assert.throws(() => E.subDepotEinhaengen(d, {}), /krypto-fassung/, 'auch die Aufnahme selbst');
 });
 
 /* Klasse: der Kern schreibt die Hülle nicht mehr. Der Name der Hülle steht genau einmal (als Konstante), und das einzige Objekt

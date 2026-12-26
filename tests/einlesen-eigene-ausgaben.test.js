@@ -12,8 +12,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { ladeKern, webcrypto } = require('./load-kern.js');
+const { formatModuleLesen } = require('../tools/lib/format-module-lesen.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
 const PW = 'eigene-ausgaben-probe-lang-genug-2026';
 const NAMEN = ['antwortSignieren', 'eigeneAntwortPruefen', 'uebergabeWiderrufDatensatz', '_jwsB64uFromBytes'];
 const b64u = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -43,7 +43,7 @@ const BEDINGUNG = JSON.stringify({ art: 'vivodepot-vereinbarung-bedingung', vers
 
 async function einlesen(V, text) {
   const id = V.importFormatErkennen(text, null);
-  const def = V.IMPORT_FORMATE.find((f) => f.id === id);
+  const def = V.formatListe('import').find((f) => f.id === id);
   assert.ok(def && typeof def.einlesen === 'function', 'erkannt als Eintrag mit eigenem Weg: ' + id);
   let nach = 0, ohne = 0;
   const vorher = (V.getData().mappe || []).length;
@@ -109,6 +109,26 @@ test('[Eigene Ausgaben·Widerruf] der eigene Widerruf (DPV) wird erkannt und unv
   assert.match(r.neu[0].beschriftung, /Verein Beispiel/);
 });
 
+/* Der Datensatz, wie ihn die Fassung v1.0.1110 schrieb (mit deren Funktion erzeugt, Angaben erfunden). Der Schreiber steht seit 24.12.2026 in
+   formats/dpv-consent.js: er schreibt Zeichen für Zeichen dasselbe, und eine alte Datei wird weiter erkannt und unverändert abgelegt. */
+const WIDERRUF_V1110 = '{"@context":{"dpv":"https://w3id.org/dpv#","dct":"http://purl.org/dc/terms/"},"@id":"urn:uuid:w-1","@type":"dpv:ConsentRecord","dct:conformsTo":{"@id":"https://w3id.org/dpv/guides/consent-27560"},"dct:identifier":"w-1","dct:modified":"2026-11-30T12:00:00Z","dpv:hasDataSubject":{"@type":"dpv:DataSubject"},"dpv:hasRecipient":{"@type":"dpv:Recipient","dct:title":"Verein Beispiel"},"dpv:hasPurpose":{"@type":"dpv:Purpose","dct:description":"Mitgliedschaft"},"dpv:hasConsentStatus":[{"@type":"dpv:ConsentGiven","dct:date":"2026-11-01T12:00:00Z"},{"@type":"dpv:ConsentWithdrawn","dct:date":"2026-11-30T12:00:00Z"}],"dpv:hasPersonalData":{"@type":"dpv:PersonalData","dct:description":"Kopie der Satzung"}}';
+test('[Eigene Ausgaben·Widerruf·v1110] der Datensatz bleibt zeichengleich, und eine Datei aus v1.0.1110 wird weiter gelesen', async () => {
+  const { V } = ladeKern({ zusatzBindungen: NAMEN });
+  await depot(V);
+  const angaben = { kennung: 'w-1', widerrufZeitpunkt: '2026-11-30T12:00:00Z', empfaenger: 'Verein Beispiel', urspruenglicherZweck: 'Mitgliedschaft', urspruenglicherZeitpunkt: '2026-11-01T12:00:00Z' };
+  const schreib = (eintrag) => JSON.stringify(V.__zusatz.uebergabeWiderrufDatensatz(eintrag, angaben));
+  assert.equal(schreib({ kennung: 'w-1', umfang: 'Kopie der Satzung' }), WIDERRUF_V1110);
+  const ohneUmfang = JSON.parse(WIDERRUF_V1110);
+  delete ohneUmfang['dpv:hasPersonalData'];
+  assert.equal(schreib({ kennung: 'w-1' }), JSON.stringify(ohneUmfang), 'ein Eintrag ohne Umfang trägt ihn nicht');
+  const r = await einlesen(V, WIDERRUF_V1110);
+  assert.equal(r.id, 'vivodepot-widerruf-eigen');
+  assert.equal(inhalt(r.neu[0]), WIDERRUF_V1110);
+  assert.match(r.neu[0].dateiname, /\.jsonld$/);
+  // Rot-Beweis: ein anderer Leitfaden oder ein anderer Typ ist kein eigener Widerruf.
+  for (const [von, zu] of [['consent-27560', 'consent-anders'], ['dpv:ConsentRecord', 'dpv:Notice']]) assert.notEqual(V.importFormatErkennen(WIDERRUF_V1110.replace(von, zu), null), 'vivodepot-widerruf-eigen', zu);
+});
+
 test('[Eigene Ausgaben·Bedingung] die Bedingung einer Vereinbarung wird erkannt und unverändert abgelegt', async () => {
   const { V } = ladeKern({ zusatzBindungen: NAMEN });
   await depot(V);
@@ -120,11 +140,15 @@ test('[Eigene Ausgaben·Bedingung] die Bedingung einer Vereinbarung wird erkannt
 });
 
 test('[Negativprobe] [Eigene Ausgaben·Rot-Beweis] ohne die drei Registry-Einträge bleiben die Dateien unerkannt', async () => {
-  const a = KERN.indexOf('  // Eigene Ausgaben zurück (30.11.2026, Einbettung Leseseite)');
-  const b = KERN.indexOf("  { id: 'json', kategorie: 'depot'", a);
-  assert.ok(a > 0 && b > a, 'Vorbedingung: der Block der drei Einträge steht vor dem json-Eintrag');
+  // Seit 22.12.2026 stehen auch die eigenen Formate in Format-Modulen; die Gegenprobe nimmt die drei Module aus dem gebackenen Produkt.
+  const drei = ['vivodepot-antwort-eigen', 'vivodepot-widerruf-eigen', 'vivodepot-vereinbarung-bedingung'];
+  const text = ladeKern().html;
+  const module = formatModuleLesen(text);
+  const rest = module.filter((m) => !drei.includes(m.format));
+  assert.equal(module.length - rest.length, 3, 'Vorbedingung: das Produkt trägt die drei Module');
   const tmp = path.join(os.tmpdir(), 'eigene-ausgaben-rot-' + process.pid + '.html');
-  fs.writeFileSync(tmp, KERN.slice(0, a) + KERN.slice(b));
+  fs.writeFileSync(tmp, text.replace(/(\/\* AB_WERK_FORMAT_EINTRAEGE:BEGIN \*\/\n)[\s\S]*?(\/\* AB_WERK_FORMAT_EINTRAEGE:END \*\/)/,
+    (_, a, e) => a + 'const AB_WERK_FORMAT_EINTRAEGE = ' + JSON.stringify(rest) + ';\n' + e));
   try {
     const { V } = ladeKern({ htmlPfad: tmp, zusatzBindungen: NAMEN });
     await depot(V);
@@ -132,7 +156,7 @@ test('[Negativprobe] [Eigene Ausgaben·Rot-Beweis] ohne die drei Registry-Eintr�
     for (const t of [jws, widerruf(V), BEDINGUNG]) {
       const id = V.importFormatErkennen(t, null);
       assert.ok(!['vivodepot-antwort-eigen', 'vivodepot-widerruf-eigen', 'vivodepot-vereinbarung-bedingung'].includes(id), String(id));
-      const def = id && V.IMPORT_FORMATE.find((f) => f.id === id);
+      const def = id && V.formatListe('import').find((f) => f.id === id);
       assert.ok(!def || typeof def.einlesen !== 'function', 'kein eigener Weg: ' + id);
     }
   } finally {

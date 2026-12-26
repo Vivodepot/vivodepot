@@ -33,12 +33,12 @@ const PARTNER = Object.freeze({
 });
 const ERSTELLT = { de: 'Erstellt mit Vivodepot', en: 'Created with Vivodepot' };
 const LIEST = /\b_ausgabeErstelltMit\(/;
-// zeichneVollDepotPdf trägt seit dem 13.11.2026 keinen Kopf-Vermerk mehr (Produktentscheidung: oben die Person, unten die
+// drawFlowSheet trägt seit dem 13.11.2026 keinen Kopf-Vermerk mehr (Produktentscheidung: oben die Person, unten die
 // Orga-Angaben); „Erstellt mit“ steht dort nur noch im Fuß, also über pdfFussText (tests/gesamt-pdf-kopf-ohne-orga.test.js).
-const FUSS_QUELLEN = ['pdfFussText', 'zeichneNotfallkarte', 'zeichneDokumentPdf', 'zeichneWiderrufPdf'];
+const FUSS_QUELLEN = ['pdfFussText', '_sheetSurfaces', '_sheetDocument', '_sheetNotice'];
 // Ein Fuß-Träger: was heute einen Dokument-Fuß liefert (Haftung C, Segmente, der Export-Fuß).
-const FUSS_TRAEGER = /\b(pdfFussText|_dokFussHaftungMitMarke|_dokFussSegmente)\(|\bSTRINGS\.notfallKarteStand\b/;   // die Notfallkarte trägt statt C den Stand
-const JSPDF_SCHREIBT = /\bdoc\.text\(|\babsatz\(/;
+const FUSS_TRAEGER = /\b(pdfFussText|_dokFussHaftungMitMarke|_dokFussSegmente)\(|\b_surfaceFooter\(/;   // die Notfallkarte trägt statt C den Stand
+const JSPDF_SCHREIBT = /\bdoc\.text\(|\babsatz\(|\b_sheetWrite\(/;
 const MAX_TIEFE = 4;
 
 // Funktionsrümpfe des Kerns: Name → Text (top-level `function` bis zur nächsten Zeile `}`), dieselbe Bauform wie
@@ -148,14 +148,14 @@ function ausgabenTexte(V) {
   const aus = {};
   aus.pdfFussText = [V.pdfFussText({ anlass: 'Probe', generierer: '', datum: '18.10.2026' })];
   let s = stellvertreter('mm');
-  V.zeichneNotfallkarte(s.doc, V.notfallKernModell(), V.notfallKartenMeta(), null); aus.notfallkarte = s.texte;
+  V.drawCardSheet(s.doc, V.cardModel(), V.cardMeta(), null); aus.notfallkarte = s.texte;
   s = stellvertreter('pt');
-  V.zeichneDokumentPdf(s.doc, 'vorsorgevollmacht'); aus.dokumentPdf = s.texte;
+  V.drawDocumentSheet(s.doc, 'vorsorgevollmacht'); aus.dokumentPdf = s.texte;
   const e = V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Müller', zweck: 'Behandlung', umfang: 'Kopie Patientenverfügung' });
   s = stellvertreter('mm');
-  V.zeichneWiderrufPdf(s.doc, e, V.uebergabeWiderrufNutzlast(e), null); aus.widerrufPdf = s.texte;
+  V.drawFlowSheet(s.doc, 'withdrawal', V.withdrawalSheetModel(e, V.uebergabeWiderrufNutzlast(e), null), {}); aus.widerrufPdf = s.texte;
   s = stellvertreter('pt');
-  V.zeichneVollDepotPdf(s.doc, V.vollDepotModell({}), V.vollDepotPdfMeta()); aus.deckblatt = s.texte.filter((t) => t.includes(V.BUILD_VERSION));
+  V.drawFlowSheet(s.doc, 'depot', V.vollDepotModell({}), V.vollDepotPdfMeta()); aus.deckblatt = s.texte.filter((t) => t.includes(V.BUILD_VERSION));
   return aus;
 }
 
@@ -269,16 +269,19 @@ test('[Powered by·d] die App-Fußzeile trägt den Hinweisort, auch unter der Pa
 test('[Erstellt mit·Klasse] jeder jsPDF-Erzeuger und jeder Fuß-Schreiber erreicht den Schlüssel', () => {
   const k = klassenVerstoesse(KERN);
   assert.ok(k.erzeuger.length >= 7, 'mindestens die sieben bekannten jsPDF-Erzeuger gefunden: ' + k.erzeuger.join(', '));
-  for (const n of ['zeichneNotfallkarte', 'zeichneWiderrufPdf', 'zeichneDokumentPdf', 'pdfFussZeichnen']) assert.ok(k.fussSchreiber.includes(n), 'Positivkontrolle: ' + n + ' gilt als Fuß-Schreiber');
+  for (const n of ['_sheetSurfaces', '_sheetNotice', '_sheetDocument', 'pdfFussZeichnen']) assert.ok(k.fussSchreiber.includes(n), 'Positivkontrolle: ' + n + ' gilt als Fuß-Schreiber');
   assert.deepEqual(fussOhneSchluessel(KERN), []);
 });
 
 test('[Erstellt mit·Klasse·Rot-Beweis] ein Fuß-Schreiber ohne den Schlüssel wird gemeldet, samt seinem Erzeuger', () => {
-  const zeile = "  absatz(_ausgabeErstelltMit(), 'fuss', 2);";
-  assert.ok(KERN.includes(zeile), 'die Zeile steht in zeichneDokumentPdf');
-  const ohne = klassenVerstoesse(KERN.replace(zeile, '')).ohne;
-  assert.ok(ohne.includes('zeichneDokumentPdf'), 'Fuß-Schreiber gemeldet: ' + ohne.join(', '));
-  assert.ok(ohne.includes('_dokumentPdfMitPruefung'), 'Erzeuger gemeldet: ' + ohne.join(', '));
+  const zeile = "        if (name === 'madeWith') _sheetWrite(sheet, 'footer', _ausgabeErstelltMit());";
+  const ab = KERN.indexOf('\nfunction _sheetDocument('), stelle = KERN.indexOf(zeile, ab);
+  assert.ok(ab > 0 && stelle > ab && stelle < KERN.indexOf('\n}\n', ab), 'die Zeile steht in _sheetDocument');
+  const ohne = klassenVerstoesse(KERN.slice(0, stelle) + KERN.slice(stelle + zeile.length)).ohne;
+  assert.deepEqual(ohne, ['_sheetDocument'], 'Fuß-Schreiber gemeldet');
+  // Die Blätter teilen sich drawFlowSheet: der Erzeuger verliert den Schlüssel erst, wenn ihn kein Blatt mehr liest.
+  const nirgends = klassenVerstoesse(KERN.replaceAll('_ausgabeErstelltMit()', "''")).ohne;
+  assert.ok(nirgends.includes('_dokumentPdfMitPruefung'), 'Erzeuger gemeldet: ' + nirgends.join(', '));
 });
 
 /* ── Proben-Deklaration (U2-ADR-099): je Wächter die Diskriminante, die er ruft und deren Liste er leer verlangt.

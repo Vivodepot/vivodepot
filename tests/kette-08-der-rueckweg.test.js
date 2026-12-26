@@ -441,7 +441,8 @@ test('[Kette 08 · Abbruchklausel 3] der offene EUDIW-Punkt aus U2-ADR-085 ist v
   assert.ok(adr.includes('Bei\nReaktivierung von EUDIW ist es die erste zu klärende Frage')
     || adr.includes('Reaktivierung von EUDIW'), 'Vorbedingung: der offene Punkt steht in der ADR');
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  assert.ok(kern.includes('EUDIW_SICHTBAR = false'),
+  assert.ok(kern.includes("_handover('visible') === true && handoverFormat("), 'der Knopf hängt an der Angabe des Moduls');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools/format-module/zuordnung-format-angaben-modul.json'), 'utf8')).zeilen['credential-handover'].visible, false,
     'der EUDIW-Pfad bleibt ausgeblendet — dieser Auftrag reaktiviert ihn nicht');
   // Und der Empfänger dieses Wegs IST die Lese-App, also gilt die Prämisse von Entscheidung 1.
   const lesen = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');

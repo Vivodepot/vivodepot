@@ -58,8 +58,8 @@ test('[Übersetzen·Kennung·Rot-Beweis] eine Kennung außerhalb der Quelle wird
   assert.equal(V.uebersetzungSetzen(st, 'strings:b.text', 'ორი'), true);
   const geladen = V.uebersetzungLaden(st, { texte: { 'strings:a.text': 'გამარჯობა {name}', 'strings:fremd.text': 'x' } });
   assert.deepEqual(j(geladen), { gueltig: true, uebernommen: 1, abgewiesen: ['strings:fremd.text'] });
-  const xliff = V.xliffAusStand(st).replace('name="strings:b.text"', 'name="strings:untergeschoben.text"');
-  const x = V.standAusXliff(V.uebersetzungStart(KLEIN, 'ka').stand, xliff);
+  const xliff = V.uebersetzungsdateiAusStand(st).replace('name="strings:b.text"', 'name="strings:untergeschoben.text"');
+  const x = V.standAusUebersetzungsdatei(V.uebersetzungStart(KLEIN, 'ka').stand, xliff);
   assert.deepEqual(j(x.abgewiesen), ['strings:untergeschoben.text']);
   assert.equal(x.uebernommen, 1);
   assert.deepEqual(Object.keys(V.uebersetzungModul(st).texte).sort(), ['strings:a.text', 'strings:b.text']);
@@ -107,13 +107,13 @@ test('[Übersetzen·XLIFF] XLIFF 2.1 hin und zurück ist verlustfrei: Kennung im
   const st = V.uebersetzungStart(KLEIN, 'ka').stand;
   V.uebersetzungSetzen(st, 'strings:a.text', 'გამარჯობა {name} — "x" & \'y\'');
   V.uebersetzungSetzen(st, 'betrieb:x/y+z.text', 'A & B <ok> &amp;');
-  const xml = V.xliffAusStand(st);
+  const xml = V.uebersetzungsdateiAusStand(st);
   assert.match(xml, /<xliff xmlns="urn:oasis:names:tc:xliff:document:2\.0" version="2\.1" srcLang="en" trgLang="ka">/);
   for (const id of xml.match(/<unit id="([^"]*)"/g).map((m) => m.slice(10, -1))) assert.match(id, /^[A-Za-z_][A-Za-z0-9._-]*$/, 'id ist ein NMTOKEN ohne / und +');
   assert.match(xml, /<unit id="u3" name="betrieb:x\/y\+z\.text">/);
   assert.match(xml, /<segment state="initial">\s*<source>Two<\/source>\s*<\/segment>/, 'eine offene Zeile trägt kein target');
   const zurueck = V.uebersetzungStart(KLEIN, 'ka').stand;
-  const r = V.standAusXliff(zurueck, xml);
+  const r = V.standAusUebersetzungsdatei(zurueck, xml);
   assert.deepEqual(j(r), { gueltig: true, grund: null, uebernommen: 2, abgewiesen: [] });
   assert.deepEqual(j(zurueck.texte), j(st.texte));
 });
@@ -121,12 +121,12 @@ test('[Übersetzen·XLIFF] XLIFF 2.1 hin und zurück ist verlustfrei: Kennung im
 test('[Übersetzen·XLIFF·Rot-Beweis] eine Datei ohne XLIFF-2-Namensraum, eine andere Zielsprache und Inline-Elemente im Ziel werden abgewiesen', () => {
   const V = gen();
   const st = V.uebersetzungStart(KLEIN, 'ka').stand;
-  assert.equal(V.standAusXliff(st, '<xliff version="1.2"><file/></xliff>').grund, 'kein-xliff');
+  assert.equal(V.standAusUebersetzungsdatei(st, '<xliff version="1.2"><file/></xliff>').grund, 'form');
   V.uebersetzungSetzen(st, 'strings:b.text', 'ორი');
-  const xml = V.xliffAusStand(st);
-  assert.equal(V.standAusXliff(V.uebersetzungStart(KLEIN, 'ka').stand, xml.replace('trgLang="ka"', 'trgLang="hy"')).grund, 'zielsprache');
+  const xml = V.uebersetzungsdateiAusStand(st);
+  assert.equal(V.standAusUebersetzungsdatei(V.uebersetzungStart(KLEIN, 'ka').stand, xml.replace('trgLang="ka"', 'trgLang="hy"')).grund, 'zielsprache');
   const inline = xml.replace('<target>ორი</target>', '<target>ორი <ph id="1"/></target>');
-  const r = V.standAusXliff(V.uebersetzungStart(KLEIN, 'ka').stand, inline);
+  const r = V.standAusUebersetzungsdatei(V.uebersetzungStart(KLEIN, 'ka').stand, inline);
   assert.deepEqual(j(r.abgewiesen), ['strings:b.text']);
 });
 
@@ -165,7 +165,7 @@ test('[Übersetzen·Kachel] die Maske steht in der Sprachmodul-Kachel, ihre Text
   const i = HTML.indexOf('id="ts-block"');
   const block = HTML.slice(i, HTML.indexOf('</details>', i));
   for (const id of ['tu-quelle', 'tu-ziel', 'tu-starten', 'tu-zeilen', 'tu-laden', 'tu-speichern', 'tu-ausgeben']) assert.ok(block.includes('id="' + id + '"'), id);
-  assert.match(block, /href="https:\/\/github\.com\/vivodepot\/vivodepot\/blob\/main\/tools\/textsatz-en-modul\.json"/);
+  assert.ok(block.includes('<!-- STUDIO-MARKUP:sourceModules -->'), 'die Links auf die Ausgangsmodule setzt der Bau hier ein (tests/studio-module-vom-bau.test.js)');
   const kennungen = [...block.matchAll(/data-t(?:-ph|-aria|-html)?="(studio:[^"]+)"/g)].map((m) => m[1]);
   const t = texteJeSprache();   // die Texte, wie das Studio sie eingebacken trägt
   for (const sp of ['de', 'en']) for (const k of kennungen) assert.ok(typeof (t[sp] || {})[k] === 'string' && t[sp][k].trim(), sp + ': ' + k);

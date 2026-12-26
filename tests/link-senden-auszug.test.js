@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const nodeCrypto = require('node:crypto');
 const { ladeKern } = require('./load-kern.js');
+const { sourceText } = require('./helfer/source-functions.js');
 
 const b64uToBuf = (s) => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
 
@@ -69,15 +70,18 @@ test('[Link senden·Auszug] ein FHIR-Auszug geht mit seinen Bytes hinein, nicht 
 
 test('[Link senden·Auszug·Rot-Probe] ein beliebiger Typ der Datei erreicht weder den Kopf noch das Binary', async () => {
   const { V } = ladeKern();
+  const erlaubt = [...sourceText('crypto/health-link.js').match(/CONTENT_TYPES = Object\.freeze\(\[([^\]]*)\]\)/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.ok(erlaubt.includes('application/pdf') && !erlaubt.includes('text/html'), 'Vorbedingung: die Liste ist gelesen');
   for (const fremd of ['evil/x', 'application/json; charset=utf-8\r\nX: y', '', 'text/html']) {
     const teile = await V.auszugLinkTeile(new Blob(['x'], { type: 'text/plain' }), { mime: fremd });
     const { kopf, bytes } = jweEntschluesseln(teile.jwe, teile.key);
     assert.deepEqual(kopf, FHIR_KOPF, fremd);
     const typ = binaryAus(bytes).contentType;
-    assert.ok(V.AUSZUG_INHALTSTYPEN.includes(typ) || typ === 'application/octet-stream', fremd + ' → ' + typ);
+    assert.ok(erlaubt.includes(typ) || typ === 'application/octet-stream', fremd + ' → ' + typ);
   }
-  assert.equal(V._auszugInhaltstyp('evil/x'), 'application/octet-stream');
-  assert.equal(V._auszugInhaltstyp('Application/JSON; charset=utf-8'), 'application/json');
+  const typVon = (mime) => JSON.parse(V.FORMAT_CALLS['health-link.wrap'](new Uint8Array([120]), mime)).contentType;
+  assert.equal(typVon('evil/x'), 'application/octet-stream');
+  assert.equal(typVon('Application/JSON; charset=utf-8'), 'application/json');
 });
 
 test('[Link senden·Auszug] jeder Link hat einen eigenen Schlüssel', async () => {
@@ -88,34 +92,66 @@ test('[Link senden·Auszug] jeder Link hat einen eigenen Schlüssel', async () =
   assert.throws(() => jweEntschluesseln(a.jwe, b.key));
 });
 
-test('[Link senden·Auszug] der Weg des importierten Originals bleibt: _jweCompactDir trägt application/fhir+json', async () => {
+test('[Link senden·Auszug] der Weg des importierten Originals bleibt: die Datei eines Links trägt application/fhir+json', async () => {
   const { V } = ladeKern();
   const schluessel = new Uint8Array(32).fill(7);
-  const jwe = await V._jweCompactDir('{"resourceType":"Bundle"}', schluessel);
+  const jwe = await V._jweCompactDir('{"resourceType":"Bundle"}', schluessel, 'application/fhir+json');
   const { kopf, bytes } = jweEntschluesseln(jwe, Buffer.from(schluessel).toString('base64url'));
   assert.deepEqual(kopf, FHIR_KOPF);
   assert.equal(bytes.toString('utf8'), '{"resourceType":"Bundle"}');
 });
 
+/* Der Inhaltstyp ist seit dem 24.12.2026 ein Parameter der Hülle. Byte für Byte dieselbe Datei: Kopf, zusätzliche Daten und Chiffrat werden hier ohne
+   den Kern nachgerechnet, mit dem Kopf, wie er vorher fest dastand, und mit dem Zufallswert, den die Datei selbst nennt. */
+function nachgerechnet(kopfText, klartext, schluessel, jwe) {
+  const kopf = Buffer.from(kopfText, 'utf8').toString('base64url'), iv = jwe.split('.')[2];
+  const c = require('node:crypto').createCipheriv('aes-256-gcm', schluessel, Buffer.from(iv, 'base64url'));
+  c.setAAD(Buffer.from(kopf, 'ascii'));
+  const chiffrat = Buffer.concat([c.update(klartext), c.final()]);
+  return [kopf, '', iv, chiffrat.toString('base64url'), c.getAuthTag().toString('base64url')].join('.');
+}
+test('[Link senden·Kopf] derselbe Umschlag Byte für Byte, für Text und Bytes, für das Verzeichnis und für den Link aus crypto/health-link.js', async () => {
+  const { V } = ladeKern();
+  const schluessel = new Uint8Array(32).fill(7), text = '{"resourceType":"Bundle","x":"ä€"}', bytes = new TextEncoder().encode(text);
+  const FEST = '{"alg":"dir","enc":"A256GCM","cty":"application/fhir+json"}', VERZEICHNIS = '{"alg":"dir","enc":"A256GCM","typ":"vivodepot-verzeichnis+jwe"}';
+  for (const inhalt of [text, bytes]) {
+    const link = await V._jweCompactDir(inhalt, schluessel, 'application/fhir+json');
+    assert.equal(link, nachgerechnet(FEST, bytes, schluessel, link));
+    const ablagen = await V._jweCompactDir(inhalt, schluessel, 'verzeichnis');
+    assert.equal(ablagen, nachgerechnet(VERZEICHNIS, bytes, schluessel, ablagen));
+    assert.notEqual(link, nachgerechnet(VERZEICHNIS, bytes, schluessel, link), 'Rot-Beweis: ein anderer Kopf gibt andere Bytes');
+  }
+  // Ein Auszug, der selbst ein PDF ist: der Typ der Datei steht innen, nie im Kopf.
+  const teile = await V.auszugLinkTeile(new Blob(['%PDF-1.7'], { type: 'application/pdf' }));
+  assert.equal(Buffer.from(teile.jwe.split('.')[0], 'base64url').toString('utf8'), FEST);
+});
+test('[Link senden·Kopf·Rot-Beweis] ohne Kopfart, leer, kein Text oder keine der zwei Arten: Abbruch, bevor verschlüsselt wird', async () => {
+  const { V } = ladeKern();
+  const schluessel = new Uint8Array(32).fill(7);
+  for (const art of [undefined, null, '', ' ', 'Verzeichnis', 'verzeichnis ', 'json', 'application/', 'application/fhir+json; x=1', 5, true, {}, ['application/fhir+json'], { alg: 'none' }]) {
+    await assert.rejects(() => V._jweCompactDir('geheim', schluessel, art), /jwe-head-missing/, JSON.stringify(art));
+  }
+});
+
 test('[Link senden·Auszug] der Schalter steht seit L1b an; auszugLinkTeile rufen nur die Antwort, der Anlass-Auszug, die Patient Summary und die Demo-Station', () => {
   const { V } = ladeKern();
   assert.equal(V.LINK_SENDEN_FUER_AUSZUEGE, true);   // L1b, 19.10.2026: Oberfläche gebaut, Vorschau freigegeben, Beleg im Repo
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  // die Definition, antwortLinkTeile, der Anlass-Auszug (tests/link-senden-antwort.test.js) und die Patient Summary
-  // (flowGesundheitFhirExport, L2 02.11.2026, tests/link-senden-patient-summary.test.js; freigegeben für genau diesen Aufrufer).
-  // Seit 28.11.2026 (Regel Maschine, PDF, QR; Wort der Abstimmung je Aufrufer) dazu: ISiK (flowIsikExport), die Registry-Formate
-  // (_formatExportDownload, tests/format-export-drei-wege.test.js), das Gesprächsblatt (gespraechsblattHerausgeben,
+  const kern = require('../tools/lib/format-code.js').resolveFormatCalls(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'));
+  // antwortLinkTeile, der Anlass-Auszug (tests/link-senden-antwort.test.js) und die Patient Summary
+  // (flowSummaryExport, L2 02.11.2026, tests/link-senden-patient-summary.test.js; freigegeben für genau diesen Aufrufer).
+  // Seit 28.11.2026 (Regel Maschine, PDF, QR; Wort der Abstimmung je Aufrufer) dazu: ISiK (flowFormatBundleExport), die Registry-Formate
+  // (_formatExportDownload, tests/format-export-drei-wege.test.js), das Gesprächsblatt (questionSheetHandOut,
   // tests/gespraechsblatt-drei-wege.test.js) und der Widerruf (uebergabeWiderrufHerausgeben, tests/widerruf-drei-wege.test.js).
-  // Dazu die Demo-Station „Link senden“ (_vorfuehrungLinkSendenIps, 05.11.2026: nur in der Vorführung, Beispiel-Adresse, kein Upload).
+  // Dazu die Demo-Station „Link senden“ (_vorfuehrungLinkSenden, 05.11.2026: nur in der Vorführung, Beispiel-Adresse, kein Upload).
   // Seit 02.12.2026 gehen die Registry-Formate, ISiK und KBV-PKA über einen Helfer an der Quelle (_herausgabeDreiWege,
-  // tests/export-drei-wege-alle-formate.test.js); er ersetzt die zwei Aufrufer _formatExportDownload und flowIsikExport.
+  // tests/export-drei-wege-alle-formate.test.js); er ersetzt die zwei Aufrufer _formatExportDownload und flowFormatBundleExport.
   // Seit dem Nachtrag 02.12.2026 (K3, Wort der Abstimmung 02.12.2026 „PDF/QR ohne XML“): _formatOhneStandardDatei. Fehlt ein Wert für
   // die Datei im Standard, bekommt die Person ihre Angaben als PDF und als Link mit QR-Code; der Link trägt die Angaben als JSON
   // (tests/mit-modul/format-uebergabe.test.js).
-  assert.equal((kern.match(/auszugLinkTeile\(/g) || []).length, 9, 'auszugLinkTeile hat einen Aufrufer mehr als geprüft');
-  const ruft = [...kern.matchAll(/(?<!function )auszugLinkTeile\(/g)].map((m) => ([...kern.slice(0, m.index).matchAll(/^(?:async )?function\s+([A-Za-z0-9_]+)\s*\(/gm)].pop() || [])[1]);
-  assert.deepEqual(ruft.sort(), ['_formatOhneStandardDatei', '_herausgabeDreiWege', '_vorfuehrungLinkSendenIps', 'antwortLinkTeile', 'flowAnlassExport', 'flowGesundheitFhirExport',
-    'gespraechsblattHerausgeben', 'uebergabeWiderrufHerausgeben'], 'wer auszugLinkTeile ruft');
+  assert.equal((kern.match(/_calledFormat\('keyedLink', 'from-file'\)\(/g) || []).length, 8, 'health-link.from-file hat einen Aufrufer mehr als geprüft');
+  const ruft = [...kern.matchAll(/_calledFormat\('keyedLink', 'from-file'\)\(/g)].map((m) => ([...kern.slice(0, m.index).matchAll(/^(?:async )?function\s+([A-Za-z0-9_]+)\s*\(/gm)].pop() || [])[1]);
+  assert.deepEqual(ruft.sort(), ['_formatOhneStandardDatei', '_herausgabeDreiWege', '_vorfuehrungLinkSenden', 'antwortLinkTeile', 'flowAnlassExport', 'flowSummaryExport',
+    'questionSheetHandOut', 'uebergabeWiderrufHerausgeben'], 'wer health-link.from-file ruft');
 });
 
 test('[Link senden·Auszug·Rot-Beweis] ein Text-Umweg veränderte eine PDF: die Gleichheitsprobe fiele', () => {

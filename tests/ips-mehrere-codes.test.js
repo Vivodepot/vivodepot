@@ -13,7 +13,7 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
 const KERN_PFAD = path.join(__dirname, '..', 'vivodepot.html');
-const KERN = fs.readFileSync(KERN_PFAD, 'utf8');
+const KERN = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(KERN_PFAD);   // with the format files: the reader stands in formats/fhir-reader.js
 const LISTE = path.join(__dirname, '..', 'tools', 'coding-erster-eintrag-positivliste.json');
 
 const SNOMED = 'http://snomed.info/sct';
@@ -156,11 +156,11 @@ test('[Med·Verweis] eine Medication, auf die nichts verweist, bleibt genannt', 
   assert.deepEqual(r.verworfene.map((v) => v.name + ':' + v.grund), ['Medication:ressource-nicht-gelesen']);
 });
 
-test('[Rot·Mitgelesen] ohne die mitgelesene Medication stünde sie unter verworfene', () => mitKopie([["typeof r !== 'object' || mitgelesen.has(r) || nachTabelle.has(r)) continue;", "typeof r !== 'object' || nachTabelle.has(r)) continue;"]], async (k) => {
+test('[Rot·Mitgelesen] ohne die mitgelesene Medication stünde sie unter verworfene', () => mitKopie([["if (!isObject(r) || readWith.has(r) || taken.has(r)) continue;", "if (!isObject(r) || taken.has(r)) continue;"]], async (k) => {
   assert.deepEqual(einlesen(k, MIT_VERWEIS).verworfene.map((v) => v.name), ['Medication']);
 }));
 
-test('[Rot·Einmal] mit einer zweiten Nennung stünde der Verweis ins Leere doppelt da', () => mitKopie([["patientGelesen = true; }\n", "patientGelesen = true; continue; }\n    if (typ === 'MedicationStatement') dazu(typ, 'ohne-text');\n"]], async (k) => {
+test('[Rot·Einmal] mit einer zweiten Nennung stünde der Verweis ins Leere doppelt da', () => mitKopie([["patientRead = true; }\n", "patientRead = true; continue; }\n      if (kind === 'MedicationStatement') count(kind, 'ohne-text');\n"]], async (k) => {
   assert.deepEqual(einlesen(k, INS_LEERE).verworfene.map((v) => v.name), ['MedicationStatement']);
 }));
 
@@ -198,17 +198,17 @@ test('[Vermerk·Vorschau] die Vorschau nennt das Feld und spricht nicht von eine
   assert.ok(KERN.includes("importAnzeigeModell('vorlage', { defVerworfen: _tplVDatei })"), 'die Einträge der Datei stehen in der Vorschau');
 });
 
-test('[Rot·Alle] nur den ersten Eintrag gelesen, ist der Rundlauf kaputt', () => mitKopie([['const alle = _fhirCodesAus(cc && cc.coding);', 'const alle = _fhirCodesAus(cc && cc.coding).slice(0, 1);']], async (k) => {
+test('[Rot·Alle] nur den ersten Eintrag gelesen, ist der Rundlauf kaputt', () => mitKopie([['const codes = codesOf(concept.coding);', 'const codes = codesOf(concept.coding).slice(0, 1);']], async (k) => {
   const chip = feld(k.V._fhirIpsFelder(bundle(diagnose(DREI))), 'chronicConditionsDiagnoses').wert[0];
   assert.equal('weitereCodes' in chip, false);
 }));
 
-test('[Rot·Export] ohne die weiteren Codes im Export fehlen sie', () => mitKopie([['return { coding: [e].concat(e.weitereCodes || []).map(_ccCoding(e.anzeigeName)), text: e.anzeigeName };', 'return { coding: [e].map(_ccCoding(e.anzeigeName)), text: e.anzeigeName };']], async (k) => {
+test('[Rot·Export] ohne die weiteren Codes im Export fehlen sie', () => mitKopie([['return { coding: entry.codings.map((c) =>', 'return { coding: entry.codings.slice(0, 1).map((c) =>']], async (k) => {
   const chips = [{ text: 'A', code: { system: SMS, code: 'S-1' }, weitereCodes: [{ system: SMS, code: 'S-2' }] }];
   assert.equal(ressourcen(ausgabe(k, 'chronicConditionsDiagnoses', chips), 'Condition')[0].code.coding.length, 1);
 }));
 
-test('[Rot·Kanon] ohne Kanonisierung bleibt die alte URI', () => mitKopie([['const eintrag = { system: kanonischesCodeSystem(c.system), code: c.code };', 'const eintrag = { system: c.system, code: c.code };']], async (k) => {
+test('[Rot·Kanon] ohne Kanonisierung bleibt die alte URI', () => mitKopie([['const entry = { system: kernel.codeSystem(c.system), code: c.code };', 'const entry = { system: c.system, code: c.code };']], async (k) => {
   const chip = feld(k.V._fhirIpsFelder(bundle(diagnose([DREI[0], DREI[1]]))), 'chronicConditionsDiagnoses').wert[0];
   assert.equal(chip.weitereCodes[0].system, ICD_ALT);
 }));
@@ -218,13 +218,13 @@ test('[Rot·Deckel] ohne Grenze bleiben alle', () => mitKopie([['CHIP_WEITERE_CO
   assert.equal(feld(k.V._fhirIpsFelder(bundle(diagnose(viele))), 'chronicConditionsDiagnoses').wert[0].weitereCodes.length, 11);
 }));
 
-test('[Rot·Verweis] ohne Auflösung entsteht aus dem Verweis kein Chip', () => mitKopie([['{ medicationCodeableConcept: _fhirMedikationAufloesen(bundle, r) }', '{ medicationCodeableConcept: null }']], async (k) => {
+test('[Rot·Verweis] ohne Auflösung entsteht aus dem Verweis kein Chip', () => mitKopie([['return referencedConcept(bundle, r);', 'return null;']], async (k) => {
   const v = [];
   assert.equal(feld(k.V._fhirIpsFelder(bundle({ fullUrl: 'urn:uuid:m', resource: MED }, { resource: MS({ medicationReference: { reference: 'urn:uuid:m' } }) }), v), 'medicationOngoing'), undefined);
   assert.equal(v.length, 1);
 }));
 
-test('[Rot·Vermerk] ohne Vermerk ist der Verlust still', () => mitKopie([['if (!text) { if (zaehler) zaehler.ungelesen(); return null; }', 'if (!text) return null;']], async (k) => {
+test('[Rot·Vermerk] ohne Vermerk ist der Verlust still', () => mitKopie([['if (!text) { counted.unreadable++; return null; }', 'if (!text) return null;']], async (k) => {
   const v = [];
   k.V._fhirIpsFelder(bundle(MS({ medicationReference: { reference: 'Medication/fehlt' } })), v);
   assert.equal(v.length, 0);
@@ -232,7 +232,7 @@ test('[Rot·Vermerk] ohne Vermerk ist der Verlust still', () => mitKopie([['if (
 
 /* Wächter gegen die Klasse: wer nur coding[0] liest, verliert die übrigen Codes. */
 const STELLEN = (quelle) => quelle.split('\n').filter((z) => /coding\[0\]/.test(z) && !/^\s*(\/\/|\*)/.test(z));
-function funktionDerZeile(zeile) { const m = /function\s+([A-Za-z0-9_$]+)/.exec(zeile); return m ? m[1] : ''; }
+function funktionDerZeile(zeile) { const m = /(?:function\s+|^\s*const\s+(?=[\w$]+ = \([^)]*\) =>))([A-Za-z0-9_$]+)/.exec(zeile); return m ? m[1] : ''; }
 function pruefe(quelle, liste) {
   const erlaubt = new Set(liste.eintraege.map((e) => e.funktion));
   const fremd = STELLEN(quelle).filter((z) => !erlaubt.has(funktionDerZeile(z)));
@@ -246,6 +246,7 @@ test('[Waechter·coding0] jede Stelle mit dem ersten coding-Eintrag steht mit Gr
     const quelle = fs.readFileSync(path.join(__dirname, '..', n), 'utf8');
     assert.deepEqual(pruefe(quelle, liste).fremd, [], n);
   }
+  assert.deepEqual(pruefe(KERN, liste).fremd, [], 'der Kern mit den Quelldateien');
   assert.equal(pruefe(KERN, liste).zahl, liste.eintraege.length, 'die Zahl der Einträge ist genau die Zahl der Stellen');
 });
 

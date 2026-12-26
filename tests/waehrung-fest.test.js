@@ -93,18 +93,20 @@ const ELSTER_OHNE_WAEHRUNG = JSON.stringify({
   steuerpflichtiger: { finanzamt: 'Finanzamt Erfunden' },
   lohnsteuerbescheinigung: { bruttoarbeitslohn: '100.00', lohnsteuer: '10.00' },
 });
-const FORMAT_ZEILE = "    waehrung: 'EUR',";
+/* Seit 19.12.2026 (Kern raus, Klasse 5) steht die Währung der Format-Definition im Format-Modul `elster` (tools/format-module/), nicht
+   mehr im Kern. Die Probe ändert darum das gebackene Modul, nicht den Kern: die zwei Währungsangaben des ELSTER-Eintrags (Bruttolohn und Lohnsteuer). */
+const FORMAT_ZEILE = '{"fest":"EUR"}';
 
 async function notizNachImport(htmlPfad, format, inhalt) {
-  const { V } = ladeKern(htmlPfad ? { htmlPfad, backen: true } : {});
+  const { V } = ladeKern(htmlPfad ? { htmlPfad } : {});
   await V.depotAnlegen('Waehrung-Probe-2026!');
   V.akteurSelbstErklaeren('Tester');
   V.kernAPI.importiere(format, inhalt, { alleKonflikte: true });
   return JSON.stringify(V.getData().sektoren.finance || {});
 }
 function kernMit(ersetzen) {
-  const text = fs.readFileSync(HTML_PATH, 'utf8');
-  assert.equal(text.split(FORMAT_ZEILE).length, 2, 'die Format-Definition trägt genau eine Währungszeile');
+  const text = ladeKern().html;   // das gebackene Produkt (privat-de) samt Format-Modulen
+  assert.equal(text.split(FORMAT_ZEILE).length, 3, 'nur das Format-Modul elster trägt eine Währungsangabe, je Betrag eine');
   const pfad = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vd-waehrung-kern-')), 'vivodepot.html');
   fs.writeFileSync(pfad, ersetzen(text));
   return pfad;
@@ -114,7 +116,7 @@ test('[Währung·A] ELSTER ohne Währung trägt die Währung der Format-Definiti
   const notiz = await notizNachImport(null, 'elster', ELSTER_OHNE_WAEHRUNG);
   assert.match(notiz, /Bruttoarbeitslohn: 100\.00 EUR/);
   assert.match(notiz, /Lohnsteuer: 10\.00 EUR/);
-  const pfad = kernMit((t) => t.replace(FORMAT_ZEILE, "    waehrung: 'CHF',"));
+  const pfad = kernMit((t) => t.replaceAll(FORMAT_ZEILE, '{"fest":"CHF"}'));
   try {
     const anders = await notizNachImport(pfad, 'elster', ELSTER_OHNE_WAEHRUNG);
     assert.match(anders, /Lohnsteuer: 10\.00 CHF/, 'die Währung folgt der Format-Definition, nicht einem Literal im Gerüst');
@@ -123,7 +125,7 @@ test('[Währung·A] ELSTER ohne Währung trägt die Währung der Format-Definiti
 });
 
 test('[Währung·B] ohne Währung in Datei und Format hängt kein Import EUR an', async () => {
-  const pfad = kernMit((t) => t.replace(FORMAT_ZEILE + '\n', ''));
+  const pfad = kernMit((t) => t.replaceAll(FORMAT_ZEILE, '{"fest":""}'));
   try {
     const notiz = await notizNachImport(pfad, 'elster', ELSTER_OHNE_WAEHRUNG);
     assert.match(notiz, /Lohnsteuer: 10\.00(?! EUR)/);
@@ -132,8 +134,8 @@ test('[Währung·B] ohne Währung in Datei und Format hängt kein Import EUR an'
   const camt = fs.readFileSync(path.join(__dirname, 'fixtures', 'camt053.example.xml'), 'utf8')
     .replace(/<Ccy>[A-Z]{3}<\/Ccy>/g, '').replace(/ Ccy="[A-Z]{3}"/g, '');
   const { V } = ladeKern();
-  const p = V.parseCamt053(camt);
-  assert.ok(p && p.buchungen.length > 0, 'die Probe-Datei wird gelesen');
+  const p = V.readFormat('camt053', camt);
+  assert.ok(p && p.listen.length === 1, 'die Probe-Datei wird gelesen');
   assert.doesNotMatch(JSON.stringify(p), /EUR/, 'CAMT ohne Ccy: keine Währung erfunden');
 });
 
@@ -157,10 +159,9 @@ test('[Währung·CAMT] eine Kontoauszugsdatei ohne Währung ergibt keine — nie
   const { V } = ladeKern();
   const roh = fs.readFileSync(path.join(__dirname, 'fixtures', 'camt053.example.xml'), 'utf8');
   assert.ok(/Ccy/.test(roh), 'Vorbedingung: die Fixture trägt Währungen');
-  const mit = JSON.stringify(V.parseCamt053(roh));
-  assert.match(mit, /"waehrung":"EUR"/, 'Gegenprobe: mit Währung in der Datei kommt sie an');
+  assert.ok(!/EUR/.test(JSON.stringify(V.readFormat('camt053', roh))), 'gelesen werden Bank und IBAN, keine Währung');
   const ohne = roh.replace(/\s+Ccy="[A-Z]{3}"/g, '').replace(/<Ccy>[A-Z]{3}<\/Ccy>/g, '');
-  const r = JSON.stringify(V.parseCamt053(ohne));
+  const r = JSON.stringify(V.readFormat('camt053', ohne));
   assert.ok(r && r !== 'null', 'Vorbedingung: die Datei ohne Währung wird gelesen');
   assert.ok(!/EUR/.test(r), 'ohne Währung in der Datei steht EUR im Ergebnis: ' + r.slice(0, 200));
 });

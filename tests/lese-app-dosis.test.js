@@ -29,16 +29,16 @@ test('[Lese·Dosis] eine Angabe, die schon im Text steht, steht nicht doppelt', 
 
 test('[Lese·Dosis] ein Komma in der Dosis macht das Semikolon zum Trenner', () => {
   const { V } = ladeLesen();
-  assert.equal(V.chipListenTrenner([{ dosis: '1,5 mg' }, { dosis: '5 mg' }]), '; ');
-  assert.equal(V.chipListenTrenner([{ dosis: '5 mg' }]), ', ');
+  assert.equal(V.chipsListed([{ dosis: '1,5 mg' }, { dosis: '5 mg' }], ['x', 'y']), 'x; y');
+  assert.equal(V.chipsListed([{ dosis: '5 mg' }], ['x', 'y']), 'x, y');
 });
 
 test('[Lese·Dosis·Rot-Beweis] die alte Form verliert die Dosis aus dem fremden IPS', () => {
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
-  const neu = "  const werte = CHIP_MEDIKATION_ANGABEN.map((f) => [f, _chipFeldText(chip, f)]);\n";
+  const neu = "  const werte = ENTRY_DETAILS.map((f) => [f, _chipFeldText(chip, f)]);\n";
   assert.equal(quelle.split(neu).length - 1, 1, 'Vorbedingung: die Zeile steht genau einmal in chipAusgabeZeile');
   const datei = path.join(require('node:os').tmpdir(), 'lese-dosis-rot-' + process.pid + '.html');
-  fs.writeFileSync(datei, quelle.replace(neu, "  const werte = CHIP_MEDIKATION_ANGABEN.filter((f) => bez || f !== 'dosis').map((f) => [f, _chipFeldText(chip, f)]);\n"));
+  fs.writeFileSync(datei, quelle.replace(neu, "  const werte = ENTRY_DETAILS.filter((f) => bez || f !== 'dosis').map((f) => [f, _chipFeldText(chip, f)]);\n"));
   const alt = process.env.LESEN_HTML_PATH;
   try {
     process.env.LESEN_HTML_PATH = datei;
@@ -58,7 +58,7 @@ test('[Lese·Angaben] jede Angabe trägt ihre Beschriftung aus dem Sprachmodul; 
   const { V } = ladeLesen();
   assert.equal(V.chipAusgabeZeile(chip, 'Beispielol'), erwartet);
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
-  const anker = "    const label = _medikationAngabeLabelLesen(f);\n";
+  const anker = "    const label = _entryDetailLabel(f);\n";
   assert.equal(quelle.split(anker).length - 1, 1, 'Vorbedingung: die Lesestelle steht genau einmal');
   const datei = path.join(require('node:os').tmpdir(), 'lese-angaben-rot-' + process.pid + '.html');
   fs.writeFileSync(datei, quelle.replace(anker, "    const label = '';\n"));

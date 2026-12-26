@@ -19,9 +19,8 @@
      · Normzitate (§, Art.) in Texten und Platzhaltern — dafür gilt eine eigene Prüfung
      · `address.country_code` der SD-JWT-Identität — eigene Prüfung am Ausgabeweg
      · eine feste Währung — eigene Prüfung
-     · der generierte Bereich RECHTSRAUM_BEKANNT (Kollisionsschutz, kein Gate)
-     · die Region STUDIO-RECHTSRAEUME: sie IST Modulinhalt, gebacken aus tools/rechtsraum-*-modul.json; dass sie den Modulen
-       gleicht, prüft tools/studio-rechtsraeume-backen.js --check
+     · die Region STUDIO-REGISTER eines gefertigten Studios: sie IST Modulinhalt (tools/studio-register-modul.json); dass das Register
+       den Rechtsraum-Modulen gleicht, prüft tools/studio-rechtsraeume-backen.js --check
      · die Copyright-Zeile („Vivodepot GmbH, Berlin“) und Sätze über die Vivodepot GmbH
 
    GEZÄHLT WIRD JE ZEILE: zwei Treffer in einer Zeile sind eine Stelle, ein mehrzeiliges `enum` ist so viele Stellen, wie es
@@ -44,6 +43,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { lesenMitErgaenzung, ergaenzungPfad } = require('./lib/mit-interner-ergaenzung.js');
+const { schemataEinsetzen } = require('./lib/schemata-einsetzen.js');
 
 const REPO = path.join(__dirname, '..');
 const GRUNDLINIE_PFAD = path.join(__dirname, 'laenderannahme-grundlinie.json');
@@ -64,13 +64,15 @@ function teilungPruefen(oeffentlich, istZurueck) {
 }
 /* R1 „Rechtsraum als Modul im Kern“ (17.10.2026): dazu der Kern und jedes Pro-Modul der vier Produkte (Abnahme von
    RECHTSRAUM-FEST-IM-KERN). Die Pro-Module kommen aus tools/lib/vier-produkte.js, nicht aus einer Liste hier — ein neues Pro-Modul
-   wird so ohne Zutun mitgezählt. Gezählt wird der Moduldatei-Text; Grundlinie 0 je Datei. */
+   wird so ohne Zutun mitgezählt. Gezählt wird der Moduldatei-Text; Grundlinie 0 je Datei. Ein Modul, das auch ein Produkt ohne
+   Pro-Modul trägt, ist kein Pro-Modul, gleich wie es heißt (23.12.2026: die Umzugstabellen früherer Kennungen stehen in jedem Produkt). */
 function _proModulPfade() {
   const { PRODUKTE } = require('./lib/vier-produkte.js');
   const raus = new Set();
+  const inJedem = new Set(PRODUKTE.filter((p) => !p.proModulPfad).flatMap((p) => p.modulPfade));
   for (const p of PRODUKTE) {
     if (p.proModulPfad) raus.add(path.relative(REPO, p.proModulPfad));
-    for (const f of p.modulPfade) if (/(^|[/-])pro-/.test(path.basename(f))) raus.add(path.relative(REPO, f));
+    for (const f of p.modulPfade) if (/(^|[/-])pro-/.test(path.basename(f)) && !inJedem.has(f)) raus.add(path.relative(REPO, f));
   }
   return [...raus].sort();
 }
@@ -107,8 +109,7 @@ const ARTEN = Object.freeze({
 function bereinigen(text) {
   const leer = (m) => m.replace(/[^\n]/g, ' ');
   return String(text)
-    .replace(/\/\* RECHTSRAUM_BEKANNT:BEGIN[\s\S]*?RECHTSRAUM_BEKANNT:END \*\//g, leer)
-    .replace(/\/\* STUDIO-RECHTSRAEUME:BEGIN[\s\S]*?STUDIO-RECHTSRAEUME:END \*\//g, leer)
+    .replace(/\/\* STUDIO-REGISTER:BEGIN[\s\S]*?STUDIO-REGISTER:END \*\//g, leer)
     .replace(/<!--[\s\S]*?-->/g, leer)
     .replace(/\/\*[\s\S]*?\*\//g, leer)
     .replace(/(^|[^:'"\\])\/\/[^\n]*/g, (m, a) => a + leer(m.slice(a.length)));
@@ -128,8 +129,13 @@ function zaehlen(text) {
 }
 function messen() {
   const jeDatei = {};
-  for (const rel of GEFUEHRT) jeDatei[rel] = zaehlen(fs.readFileSync(path.join(REPO, rel), 'utf8'));
+  for (const rel of GEFUEHRT) jeDatei[rel] = zaehlen(schemataEinsetzen(fs.readFileSync(path.join(REPO, rel), 'utf8')));   // Studio und Aussteller mit dem Schema, das sie gefertigt tragen
   return jeDatei;
+}
+/* Jede Quelldatei und jedes Format, das der Bau einsetzt (crypto/, formats/ …): dort steht keine Länderannahme, darum gibt es für sie keine Grundlinie. */
+function quelldateienPruefen(quelltexte = require('./lib/source-files.js').textsOf(REPO)) {
+  return Object.entries(quelltexte).flatMap(([rel, text]) => Object.entries(zaehlen(text)).filter(([, n]) => n > 0)
+    .map(([art, n]) => rel + ' · ' + art + ': ' + n + ' in einer Quelldatei (neue Länderannahme)'));
 }
 function vergleichen(ist, soll) {
   const befunde = [];
@@ -140,7 +146,7 @@ function vergleichen(ist, soll) {
   }
   return befunde;
 }
-module.exports = { zaehlen, messen, vergleichen, bereinigen, grundlinieLesen, teilen, teilungPruefen, intern, GEFUEHRT, PRO_MODULE, ARTEN, GRUNDLINIE_PFAD };
+module.exports = { zaehlen, messen, quelldateienPruefen, vergleichen, bereinigen, grundlinieLesen, teilen, teilungPruefen, intern, GEFUEHRT, PRO_MODULE, ARTEN, GRUNDLINIE_PFAD };
 
 if (require.main === module) {
   const arg = process.argv.slice(2);
@@ -158,7 +164,7 @@ if (require.main === module) {
     process.exit(0);
   }
   const soll = grundlinieLesen();
-  const b = vergleichen(ist, soll).concat(teilungPruefen(JSON.parse(fs.readFileSync(GRUNDLINIE_PFAD, 'utf8')).jeDatei, istZurueck));
+  const b = vergleichen(ist, soll).concat(teilungPruefen(JSON.parse(fs.readFileSync(GRUNDLINIE_PFAD, 'utf8')).jeDatei, istZurueck), quelldateienPruefen());
   if (b.length) { console.error('[laenderannahme] ROT\n  ' + b.join('\n  ')); process.exit(1); }
   console.log('[laenderannahme] grün: ' + JSON.stringify(ist));
 }

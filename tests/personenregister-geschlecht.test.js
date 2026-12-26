@@ -72,9 +72,9 @@ test('(b) mit Freigabe Code und listVersionID="1"; ohne Freigabe keine Datei und
   assert.deepEqual(geschlechtElement(mit.zieldatei && mit.zieldatei.inhalt), { version: '1', code: 'w' });
   const ohne = await antwort(V);
   assert.equal(ohne.zieldatei && ohne.zieldatei.grund, 'pflichtangabe-fehlt');
-  const m = V.sterbefallGeschlechtModell(anfrage());
-  assert.ok(m && m.art === 'hinweis' && typeof m.satz === 'string' && m.satz.length > 20, 'der Satz steht da: ' + JSON.stringify(m));
-  assert.equal(V.sterbefallGeschlechtModell(anfrage('anderes-format')), null, 'ohne die Nachricht 084021 kein Satz');
+  const m = V.answerQuestionModel(anfrage());
+  assert.ok(m && m.kind === 'note' && typeof m.text === 'string' && m.text.length > 20, 'der Satz steht da: ' + JSON.stringify(m));
+  assert.equal(V.answerQuestionModel(anfrage('anderes-format')), null, 'ohne die Nachricht 084021 kein Satz');
 });
 
 test('(c) das Register der Menschen führt gender, sensibel, mit den Werten der Identität, ohne Leser in einer Ausgabe', async () => {
@@ -118,33 +118,33 @@ test('(f) bei „keine Angabe“ ohne Wahl keine Datei; die Übersicht nennt den
   const V = await kern('k');
   const ds = await antwort(V, { sensibel: true });
   assert.equal(ds.zieldatei && ds.zieldatei.grund, 'pflichtangabe-fehlt', 'k wird nicht umgeschlüsselt');
-  const m = V.sterbefallGeschlechtModell(anfrage());
-  assert.ok(m && m.art === 'wahl', 'Wahl angeboten: ' + JSON.stringify(m));
-  assert.ok(typeof m.satz === 'string' && m.satz.length > 20);
-  assert.deepEqual(m.werte.map((w) => w.wert), VIER_WERTE);
-  for (const w of m.werte) assert.ok(w.label && w.label !== w.wert, 'Beschriftung für ' + w.wert);
-  const html = V.sterbefallGeschlechtKopfHTML(m);
+  const m = V.answerQuestionModel(anfrage());
+  assert.ok(m && m.kind === 'choice', 'Wahl angeboten: ' + JSON.stringify(m));
+  assert.ok(typeof m.text === 'string' && m.text.length > 20);
+  assert.deepEqual(m.values.map((w) => w.wert), VIER_WERTE);
+  for (const w of m.values) assert.ok(w.label && w.label !== w.wert, 'Beschriftung für ' + w.wert);
+  const html = V.answerQuestionHTML(m);
   assert.equal((html.match(/<option value="[mwdx]"/g) || []).length, 4, 'vier Werte zur Wahl');
   assert.ok(!/<option value="k"/.test(html), 'k steht nicht zur Wahl');
-  assert.ok(/id="sterbefall-geschlecht-uebernehmen"/.test(html) && !/checked/.test(html) && !/<option value="[a-z]+"[^>]*selected/.test(html), 'nichts vorgewählt, auch nicht die Übernahme ins Depot (gewählt ist nur der Platzhalter)');
+  assert.ok(/id="answer-question-keep"/.test(html) && !/checked/.test(html) && !/<option value="[a-z]+"[^>]*selected/.test(html), 'nichts vorgewählt, auch nicht die Übernahme ins Depot (gewählt ist nur der Platzhalter)');
   assert.ok(html.includes('data-platzhalter="1">' + V.STRINGS.auswahlPlatzhalter + '</option>'), 'der Platzhalter kommt aus der einen Quelle aller Auswahlfelder');
-  assert.ok(/<label class="export-uebersicht-zeile"><input type="checkbox" id="sterbefall-geschlecht-uebernehmen">/.test(html), 'Ankreuzzeile: Beschriftung neben dem Kästchen');
+  assert.ok(/<label class="export-uebersicht-zeile"><input type="checkbox" id="answer-question-keep">/.test(html), 'Ankreuzzeile: Beschriftung neben dem Kästchen');
   // auch ohne Eintrag
   const V2 = await kern(undefined);
-  assert.equal((V2.sterbefallGeschlechtModell(anfrage()) || {}).art, 'wahl');
+  assert.equal((V2.answerQuestionModel(anfrage()) || {}).kind, 'choice');
 });
 
 test('(g) nach der Wahl trägt die Datei den gewählten Code; k im Depot bleibt', async () => {
   const V = await kern('k');
-  const ds = await antwort(V, { sensibel: false, registerGeschlecht: 'w' });
+  const ds = await antwort(V, { sensibel: false, answerChoice: 'w' });
   assert.deepEqual(geschlechtElement(ds.zieldatei && ds.zieldatei.inhalt), { version: '1', code: 'w' });
   assert.equal(V.getData().sektoren.identity.gender, 'k', 'die Angabe im Depot bleibt');
-  assert.equal(V.sterbefallGeschlechtUebernehmen('k'), false, 'k wird nicht übernommen');
+  assert.equal(V.answerChoiceKeep(FORMAT, 'k'), false, 'k wird nicht übernommen');
   assert.equal(V.getData().sektoren.identity.gender, 'k');
-  assert.equal(V.sterbefallGeschlechtUebernehmen('w'), true, 'auf ausdrücklichen Wunsch übernommen');
+  assert.equal(V.answerChoiceKeep(FORMAT, 'w'), true, 'auf ausdrücklichen Wunsch übernommen');
   assert.equal(V.getData().sektoren.identity.gender, 'w');
   const V2 = await kern('k');
-  const falsch = await antwort(V2, { sensibel: true, registerGeschlecht: 'k' });
+  const falsch = await antwort(V2, { sensibel: true, answerChoice: 'k' });
   assert.equal(falsch.zieldatei && falsch.zieldatei.grund, 'pflichtangabe-fehlt', 'nur einer der vier Werte gilt als Wahl');
 });
 
@@ -154,22 +154,22 @@ test('(h) „im Register ohne Geschlechtseintrag“ geht auf Code x', async () =
   assert.ok(werte.includes('x') && werte.includes('k'), 'x neu, k bleibt: ' + werte.join(','));
   const ds = await antwort(V, { sensibel: true });
   assert.deepEqual(geschlechtElement(ds.zieldatei && ds.zieldatei.inhalt), { version: '1', code: 'x' });
-  assert.equal(V.XPS_GESCHLECHT.k, undefined, 'k hat keinen Code');
+  assert.equal(V.formatZuordnung('format-angaben').personenstand.geschlecht.k, undefined, 'k hat keinen Code');
 });
 
 test('(i) ohne Bearbeitungsrecht kein Häkchen zur Übernahme und kein Schreiben; die Wahl bleibt', async () => {
   const V = await kern('k');
-  const mit = V.sterbefallGeschlechtModell(anfrage());
-  assert.ok(mit.uebernehmen && /id="sterbefall-geschlecht-uebernehmen"/.test(V.sterbefallGeschlechtKopfHTML(mit)), 'mit Recht: Häkchen da');
+  const mit = V.answerQuestionModel(anfrage());
+  assert.ok(mit.keep && /id="answer-question-keep"/.test(V.answerQuestionHTML(mit)), 'mit Recht: Häkchen da');
   V.Modus._setzeIntern('notfall');
   assert.equal(V.Modus.darfBearbeiten(), false, 'Lage: Nur lesen');
-  const m = V.sterbefallGeschlechtModell(anfrage());
-  assert.equal(m.art, 'wahl');
-  assert.equal(m.uebernehmen, null);
-  const html = V.sterbefallGeschlechtKopfHTML(m);
-  assert.ok(!/sterbefall-geschlecht-uebernehmen/.test(html), 'kein Häkchen');
+  const m = V.answerQuestionModel(anfrage());
+  assert.equal(m.kind, 'choice');
+  assert.equal(m.keep, null);
+  const html = V.answerQuestionHTML(m);
+  assert.ok(!/answer-question-keep/.test(html), 'kein Häkchen');
   assert.equal((html.match(/<option value="[mwdx]"/g) || []).length, 4, 'die Wahl bleibt');
-  assert.equal(V.sterbefallGeschlechtUebernehmen('w'), false, 'nichts geschrieben');
+  assert.equal(V.answerChoiceKeep(FORMAT, 'w'), false, 'nichts geschrieben');
   assert.equal(V.getData().sektoren.identity.gender, 'k');
   V.Modus._setzeIntern('anker');
 });
@@ -211,7 +211,7 @@ test('(k) ohne Bereich mit der Rolle ankerNameFelder bleibt das Geschlecht zurü
   assert.equal(V.bereichRolle('identity', 'ankerNameFelder'), null, 'Vorbedingung: die Identität trägt die Rolle nicht mehr');
   try {
     assert.equal(patient(V.fhirIpsBundle(null, { sensibel: false })).gender, undefined, 'ohne Rolle und ohne Freigabe kein gender');
-    assert.equal(V.sterbefallGeschlechtModell(anfrage()), null, 'ohne Rolle keine Wahl und kein Hinweis zum Geschlecht');
+    assert.equal(V.answerQuestionModel(anfrage()), null, 'ohne Rolle keine Wahl und kein Hinweis zum Geschlecht');
   } finally {
     s.rollen = rollenAlt;
   }

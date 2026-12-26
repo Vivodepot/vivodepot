@@ -1,0 +1,21 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "list-row-filters",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "LIST_ROW_FILTERS",
+  "eintraege": {
+    "behandlung": {
+      "instrument": [
+        "enduring-power-of-attorney"
+      ],
+      "typeOfPowerOfAttorney": [
+        "vorsorge",
+        "gesundheit",
+        "betreuung",
+        "general",
+        null
+      ]
+    }
+  }
+}

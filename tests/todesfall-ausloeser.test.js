@@ -63,7 +63,7 @@ test('[Tod·Auflage] die INHABERIN lässt sich hier NICHT als verstorben kennzei
   const { V } = await depotMitVollmacht();
   const inhaberId = V._inhaberPersonIdFinden();
   assert.ok(inhaberId, 'die Inhaberin ist auflösbar — sonst prüfte die Probe nichts');
-  assert.throws(() => V.personAktualisieren(inhaberId, { verstorben: true }), /Inhaberin|Todesfall/,
+  assert.throws(() => V.personAktualisieren(inhaberId, { verstorben: true }), { code: 'inhaberin-nicht-verstorben' },
     'dafür gibt es die Lebenslage Todesfall und die Depot-Übernahme');
   assert.equal(typeof V.getData().menschen.find((m) => m.id === inhaberId).verstorben, 'undefined');
 });

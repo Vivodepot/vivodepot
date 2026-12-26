@@ -133,7 +133,7 @@ konformitaet:
     herkunft: U2-ADR-423 (19.09.2026)
     pruefung:
       - tests/lese-app-depot-einstieg-geprueft.test.js
-        "[Lese-App·Einstieg] `_foldVollmachtenLesen(` wird nur im geprüften Einstieg aufgerufen"
+        "[Lese-App·Einstieg] `_upgradeOpenedDepot(` wird nur im geprüften Einstieg aufgerufen"
       - tests/lese-app-depot-einstieg-geprueft.test.js
         "[Lese-App·Einstieg·Rot-Beweis] eine Zuweisung am Einstieg vorbei wird gefunden"
       - tests/lese-app-depot-einstieg-geprueft.test.js

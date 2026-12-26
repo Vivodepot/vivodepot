@@ -84,3 +84,9 @@ pruefung: tests/fhir-ips-exportsprache.test.js#[IPS·Modul·Produkte] alle vier 
 ---
 
 *Vivodepot GmbH · Berlin · 01.10.2026*
+
+## Nachtrag 23.12.2026: Die Sätze liest formats/fhir-ips.js
+
+Die Sprachen, die der Export anbietet, die Prüfung auf ein vollständiges Fach und den Hinweis auf eine ungeprüfte Übersetzung rechnet die Quelldatei
+`formats/fhir-ips.js` (U2-ADR-146). Der Kern gibt ihr das eingebackene Modul unverändert. Die Regel bleibt: Eine Sprache ohne vollständiges Fach wird nicht
+angeboten, und eine unbekannte Wahl führt zur Voreinstellung.

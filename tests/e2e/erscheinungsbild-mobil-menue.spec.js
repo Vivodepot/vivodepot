@@ -3,7 +3,7 @@
    ───────────────────────────────────────────────────────────────────────────────────────────────
    Befund UX-MOBIL-ERSCHEINUNGSBILD-WAECHTER: bei 390 px, Touch, fiel die ganze Anwendung auf ungestaltetes HTML zurück, sobald
    das Menü über der Notfall-Ansicht aufging. Die Laufzeitprobe des Erscheinungsbilds sah die geschützte Notfall-Ansicht
-   (.notfall-rahmen, data-schutz) von Seitenleiste und Hintergrund überdeckt; beide standen nicht in ueberdeckenErlaubt.
+   (.quick-frame, data-schutz) von Seitenleiste und Hintergrund überdeckt; beide standen nicht in ueberdeckenErlaubt.
    Jetzt dürfen sie überdecken, solange das Menü offen ist (html.menue-auf).
 
    Geprüft in Privat und Pro, bei 390 × 844 mit Touch:
@@ -46,8 +46,8 @@ test('Menü über Notfall-Ansicht und Dialog lässt das Erscheinungsbild stehen,
     const mitNotfall = produkt === 'privat';
     if (mitNotfall) {
       await menue(page, true);
-      await page.locator('.sidebar [data-notfall]').click();
-      await expect(page.locator('.notfall-rahmen')).toBeVisible();
+      await page.locator('.sidebar [data-quick]').click();
+      await expect(page.locator('.quick-frame')).toBeVisible();
       await page.waitForTimeout(600);
       await menue(page, true);
       expect(await zustand(page), produkt + ': Menü offen über Notfall').toEqual({ rueckfall: false, verstoesse: null });
@@ -97,12 +97,12 @@ test('Menü über Notfall-Ansicht und Dialog lässt das Erscheinungsbild stehen,
     //     Notfall-Ansicht führt weiter zum Rückfall.
     if (mitNotfall) {
       await menue(page, true);
-      await page.locator('.sidebar [data-notfall]').click();
-      await expect(page.locator('.notfall-rahmen')).toBeVisible();
+      await page.locator('.sidebar [data-quick]').click();
+      await expect(page.locator('.quick-frame')).toBeVisible();
       if (await page.locator('#app.menue-auf').count()) await menue(page, false);
       await istOffen(page, false);
       await page.evaluate(() => {
-        const r = document.querySelector('.notfall-rahmen').getBoundingClientRect();
+        const r = document.querySelector('.quick-frame').getBoundingClientRect();
         const d = document.createElement('div');
         d.style.cssText = 'position:fixed;z-index:9999;background:#fff;left:0;top:' + r.top + 'px;width:100vw;height:' + r.height + 'px';
         document.body.appendChild(d);

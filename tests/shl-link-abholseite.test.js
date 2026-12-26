@@ -1,7 +1,7 @@
 'use strict';
 /* Der Link für Menschen trägt die Abholseite davor (14.11.2026). Vorher gab der Dialog „Sicher weitergeben“ (und „Link senden“)
    ein blankes shlink:/… aus; ein Klick darauf öffnete im Browser nichts, und der Hinweis „Über den Link kann die Datei
-   heruntergeladen werden.“ wäre nicht wahr gewesen. Jetzt steht vor der URI die Abholseite (SHL_ABHOL_URL) mit #, wie es
+   heruntergeladen werden.“ wäre nicht wahr gewesen. Jetzt steht vor der URI die Abholseite (PICKUP_PAGE) mit #, wie es
    HL7 SMART Health Cards and Links IG 1.0.0 (STU 1), Health Links Specification, „Construct a SMART Health Link Payload“
    erlaubt („Optionally prefixed with a viewer URL that ends with #“).
    Belegt: [Link·Präfix] (angezeigter Link, Kopie und QR tragen dieselbe Form; nach dem # steht genau die URI aus shlUriBauen),
@@ -27,24 +27,24 @@ async function dialogFahren() {
   document.getElementById = (id) => {
     if (id !== 'modal-inhalt' || !modale.length) return echt(id);
     return {
-      querySelector: (s) => ({ '#shl-datei': els.datei, '#shl-bauen': els.bauen, '#shl-url': els.url, '#shl-ergebnis': els.ergebnis, '#shl-yb-zeichen': els.zeichen, '#shl-pod': els.pod })[s] || null,
+      querySelector: (s) => ({ '#link-share-datei': els.datei, '#link-share-bauen': els.bauen, '#link-share-url': els.url, '#link-share-ergebnis': els.ergebnis, '#link-share-yb-zeichen': els.zeichen, '#link-share-pod': els.pod })[s] || null,
       querySelectorAll: () => [],
     };
   };
   const teile = { jwe: 'a.b.c.d.e', key: 'k'.repeat(43), label: 'Probe', exp: Math.floor(Date.now() / 1000) + 7 * 24 * 3600   /* relativ zu heute: ein festes Datum lief am 30.11.2026 ab, shlLinkLesen meldet dann „abgelaufen“ */, weg: 'direkt' };
-  V._shlDialogZeigen(teile, { titel: 'T', gueltigBis: V.STRINGS.shlGueltigBis, vorHTML: '' });
+  V._linkDialog(teile, { titel: 'T', gueltigBis: V.STRINGS.shlGueltigBis, vorHTML: '' });
   els.url.value = ABLAGE;
   els.bauen.onclick();
-  const ok = erzeugt.find((e) => e.id === 'shl-host-ok');
+  const ok = erzeugt.find((e) => e.id === 'link-share-host-ok');
   if (ok) ok.onclick();
-  const link = erzeugt.find((e) => e.id === 'shl-uri');
+  const link = erzeugt.find((e) => e.id === 'link-share-uri');
   return { V, teile, link: link ? String(link.textContent) : null };
 }
 
 // Der Verstoß gegen die Regel: ein Link für Menschen ohne Abholseite davor, oder mit einer anderen URI nach dem #.
 function praefixVerstoesse(V, link, uri) {
   const raus = [];
-  const soll = V.SHL_ABHOL_URL + '#';
+  const soll = V.PICKUP_PAGE + '#';
   if (typeof link !== 'string' || !link.startsWith(soll)) raus.push('ohne Abholseite: ' + String(link).slice(0, 40));
   else if (link.slice(soll.length) !== uri) raus.push('nach dem # nicht die URI aus shlUriBauen');
   return raus;
@@ -53,7 +53,7 @@ function praefixVerstoesse(V, link, uri) {
 test('[Link·Präfix] der Dialog gibt den Link mit der Abholseite davor aus; nach dem # steht die URI aus shlUriBauen', async () => {
   const { V, teile, link } = await dialogFahren();
   assert.ok(link, 'Positivkontrolle: der Dialog hat einen Link gebaut');
-  assert.match(V.SHL_ABHOL_URL, /^https:\/\/[^#]+$/, 'die Abholseite ist eine https-Adresse ohne eigenes #');
+  assert.match(V.PICKUP_PAGE, /^https:\/\/[^#]+$/, 'die Abholseite ist eine https-Adresse ohne eigenes #');
   const uri = V.shlUriBauen(teile, ABLAGE);
   assert.ok(uri.startsWith('shlink:/'), 'shlUriBauen bleibt bei der blanken Protokollform');
   assert.deepEqual(praefixVerstoesse(V, link, uri), []);
@@ -82,5 +82,5 @@ test('[Link·Präfix·Rot-Beweis] ein blanker Link für Menschen wird erkannt', 
   const { V, teile } = await dialogFahren();
   const uri = V.shlUriBauen(teile, ABLAGE);
   assert.equal(praefixVerstoesse(V, uri, uri).length, 1, 'der frühere Stand (blankes shlink:/) ist ein Verstoß');
-  assert.equal(praefixVerstoesse(V, V.SHL_ABHOL_URL + '#shlink:/anders', uri).length, 1);
+  assert.equal(praefixVerstoesse(V, V.PICKUP_PAGE + '#shlink:/anders', uri).length, 1);
 });

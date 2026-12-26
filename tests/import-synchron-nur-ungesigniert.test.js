@@ -20,11 +20,11 @@ const KERN = path.join(__dirname, '..', 'vivodepot.html');
 const AUFRUFSTELLEN = Object.freeze({
   importPlan: 1,               // die Definition
   importPlanGeprueft: 1,       // der einzige Aufrufer mit Marke
-  xpsGeburtVorschauModell: 1,  // XPS-Geburtsurkunde: JSON, nie kompakt
-  xpsGeburtAlsUnterlage: 1,
-  flowXpsGeburtVorschau: 2,
+  personImportModel: 1,  // XPS-Geburtsurkunde: JSON, nie kompakt
+  personImportAsDocument: 1,
+  flowPersonImport: 2,
   kernAPI: 2,                  // importVorschau, importiere: ohne Marke, also abgelehnt
-  medDokFelderPlan: 1,
+  originalFieldsPlan: 1,
 });
 
 function aufrufstellen(quelltext) {
@@ -90,7 +90,7 @@ test('[Import·synchron·Wächter] kein Format bringt synchron Werte aus einer k
   const kompakt = await eigeneKompakteAusgabe(V);
   const durchgelassen = async (lesen) => {
     const durch = [];
-    for (const def of V.IMPORT_FORMATE) {
+    for (const def of V.formatListe('import')) {
       let plan;
       try { plan = await lesen(def.id); } catch (_) { continue; }
       const werte = (plan.zeilen || []).length + (plan.listen || []).length + (plan.register || []).length;
@@ -98,7 +98,7 @@ test('[Import·synchron·Wächter] kein Format bringt synchron Werte aus einer k
     }
     return durch;
   };
-  assert.ok(V.IMPORT_FORMATE.length > 10, 'Formate gelesen');
+  assert.ok(V.formatListe('import').length > 10, 'Formate gelesen');
   assert.deepEqual(await durchgelassen((id) => V.importPlan(id, kompakt)), []);
   // Rot-Beweis des Wächters: derselbe Zähler sieht die Werte, wenn der Weg sie hereinlässt (hier der geprüfte).
   assert.ok((await durchgelassen((id) => V.importPlanGeprueft(id, kompakt))).includes('sd-jwt-vc-identitaet'), 'der Zähler sieht hereingelassene Werte');

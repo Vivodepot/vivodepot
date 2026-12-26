@@ -20,6 +20,7 @@
        Schlüssel in `_TEXTSATZ_HTML_ERLAUBT` tragen nur eine feste Absatzform;
      - `escapeXml(` nur in einer Datei, die die eingebettete QR-Bibliothek mit genau dieser Funktion trägt
        (`var escapeXml = function(s)`, ersetzt `<`, `>`, `&`, `"`; geprüft von der Probe des Trägers).
+     - `escaped(` nur in einer Quelldatei, in der seine Definition genau so steht wie in tools/lib/source-files.js (& < > " ').
    HTML-BAUER (`…HTML(…)`, `svgIcon(…)`, `icon(…)`) gelten NICHT als geschützt, nur weil sie HTML liefern sollen:
    eine Namensregel ließe jeden künftigen Bauer still durch. Sie stehen gezählt in der Grundlinie.
 
@@ -88,7 +89,9 @@ function geschuetzt(ausdruck, mitEsc, mitEscXml) {
 }
 
 function stellen(quelle, datei) {
-  const ende = quelle.indexOf('/** @license');
+  const quelldatei = datei.endsWith('.js');   // eine Quelldatei (crypto/, formats/ …) wird ganz gelesen
+  const eigeneMaske = quelldatei && require('./lib/source-files.js').definesEscaped(quelle);
+  const ende = quelldatei ? -1 : quelle.indexOf('/** @license');
   const text = ende > 0 ? quelle.slice(0, ende) : quelle;
   const mitEsc = /const esc = escapeHTML\b/.test(text);
   const mitEscXml = /var escapeXml = function\(s\)/.test(text);
@@ -97,6 +100,7 @@ function stellen(quelle, datei) {
     const gesehen = new Set();
     const nimm = (a, pos) => {
       a = a.replace(/^(?:return|throw|yield|await)\s+/, '');
+      if (eigeneMaske && /^escaped\s*\(/.test(a)) return;
       if (!a || geschuetzt(a, mitEsc, mitEscXml) || gesehen.has(pos)) return;
       if (/^['"`]/.test(a) || /^\d+$/.test(a)) return;   // ein Literal ist kein Wert
       gesehen.add(pos);
@@ -130,8 +134,9 @@ function vergleichen(ist, soll) {
   return fehler;
 }
 
-function messen(repo, dateien) {
-  const alle = [];
+/* Mit der Vorgabe DATEIEN auch jede Quelldatei, die der Bau einsetzt, unter ihrem Pfad. */
+function messen(repo, dateien, quelltexte = dateien === DATEIEN ? require('./lib/source-files.js').textsOf(repo) : {}) {
+  const alle = Object.entries(quelltexte).flatMap(([datei, text]) => stellen(text, datei));
   for (const d of dateien) alle.push(...stellen(fs.readFileSync(path.isAbsolute(d) ? d : path.join(repo, d), 'utf8'), path.basename(d)));
   return alle;
 }

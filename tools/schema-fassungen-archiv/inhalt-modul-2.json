@@ -1,0 +1,401 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/inhalt-modul-schema.json",
+  "title": "Vivodepot Inhalts-Modul (Tabellen des Produkts)",
+  "description": "Ein Inhalts-Modul trägt eine Tabelle, die der Kern unter ihrer Kennung liest (inhaltAusModul). Es liefert nur Daten, nie Code: Braucht ein Eintrag eine Regel, nennt er die Kern-Mechanik beim Namen. Welche Spalten eine Tabelle hat, legt die lesende Stelle im Kern fest; dieses Schema prüft den Rahmen und dass der Inhalt reine Daten sind. Mehrere Module derselben Kennung werden aneinandergereiht.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "modulTyp",
+    "inhalt",
+    "moduleVersion",
+    "herkunft",
+    "eintraege"
+  ],
+  "$defs": {
+    "schluessel": {
+      "description": "Schlüssel einer Tabelle oder eines Eintrags.",
+      "type": "string",
+      "minLength": 1,
+      "not": {
+        "enum": [
+          "__proto__",
+          "constructor",
+          "prototype"
+        ]
+      }
+    },
+    "mechanik": {
+      "description": "Verweis auf eine Regel des Kerns: Name und Fassung, sonst kein Schlüssel im selben Objekt.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wandler"
+      ],
+      "properties": {
+        "wandler": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*@[1-9][0-9]*$"
+        }
+      }
+    },
+    "daten": {
+      "description": "Reine Daten; ein Objekt mit dem Schlüssel `wandler` ist immer ein Verweis auf die Kern-Mechanik.",
+      "if": {
+        "type": "object",
+        "required": [
+          "wandler"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/mechanik"
+      },
+      "else": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null",
+          "array",
+          "object"
+        ],
+        "items": {
+          "$ref": "#/$defs/daten"
+        },
+        "propertyNames": {
+          "$ref": "#/$defs/schluessel"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/daten"
+        }
+      }
+    },
+    "sheetText": {
+      "description": "One text of a sheet, by name: a part of the finished model, or a text the core writes.",
+      "enum": [
+        "titel",
+        "titelZusatz",
+        "person",
+        "asOf",
+        "purpose",
+        "stillOpen",
+        "withoutEntries",
+        "notOnFile"
+      ]
+    },
+    "sheetBlock": {
+      "description": "One block of a flowing sheet: names from fixed lists and switches, never a measure, a colour, a wording or free text.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "title"
+          ],
+          "properties": {
+            "block": {
+              "const": "header"
+            },
+            "title": {
+              "$ref": "#/$defs/sheetText"
+            },
+            "extra": {
+              "$ref": "#/$defs/sheetText"
+            },
+            "person": {
+              "$ref": "#/$defs/sheetText"
+            },
+            "right": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/sheetText"
+              }
+            },
+            "spaceAfter": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part",
+            "stage",
+            "blocks"
+          ],
+          "properties": {
+            "block": {
+              "const": "each"
+            },
+            "part": {
+              "enum": [
+                "bloecke",
+                "bereiche",
+                "sektionen"
+              ]
+            },
+            "stage": {
+              "enum": [
+                "gruppe",
+                "untergruppe"
+              ]
+            },
+            "openRows": {
+              "const": true
+            },
+            "skipEmpty": {
+              "const": true
+            },
+            "skipRepeated": {
+              "const": true
+            },
+            "blocks": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/sheetBlock"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "table"
+            },
+            "part": {
+              "enum": [
+                "zeilen"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "entries"
+            },
+            "part": {
+              "enum": [
+                "zeilen"
+              ]
+            },
+            "colon": {
+              "const": true
+            },
+            "spaceAfter": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part",
+            "text"
+          ],
+          "properties": {
+            "block": {
+              "const": "note"
+            },
+            "part": {
+              "enum": [
+                "missing"
+              ]
+            },
+            "text": {
+              "$ref": "#/$defs/sheetText"
+            },
+            "single": {
+              "$ref": "#/$defs/sheetText"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "code"
+            },
+            "part": {
+              "enum": [
+                "qr"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "parts"
+          ],
+          "properties": {
+            "block": {
+              "const": "footer"
+            },
+            "parts": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "occasion",
+                  "author",
+                  "liability",
+                  "date",
+                  "moduleOrigin",
+                  "moduleState",
+                  "madeWith",
+                  "version",
+                  "withheld",
+                  "pageNumber"
+                ]
+              }
+            },
+            "grow": {
+              "const": true
+            }
+          }
+        }
+      ]
+    },
+    "sheet": {
+      "description": "What stands where on a flowing sheet (`sheet-*`), read by drawFlowSheet. Which names must appear says SHEET_MANDATORY in the core.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocks"
+      ],
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sheetBlock"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "modulTyp": {
+      "const": "inhalt"
+    },
+    "inhalt": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Kennung der Tabelle; unter ihr liest der Kern."
+    },
+    "moduleVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "herkunft": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "description": "Nur Auskunft: Name der Tabelle im Kern."
+    },
+    "quellen": {
+      "description": "Nur Auskunft: Herkunft und Lizenz je Teil der Tabelle; der Kern liest dieses Feld nicht.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "herkunft"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "herkunft": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "eintraege": {
+      "description": "Die Tabelle, als Liste oder als Objekt je Schlüssel, nie leer.",
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/daten"
+          }
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "not": {
+            "required": [
+              "wandler"
+            ]
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/schluessel"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/daten"
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "inhalt"
+        ],
+        "properties": {
+          "inhalt": {
+            "type": "string",
+            "pattern": "^sheet-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "eintraege": {
+            "$ref": "#/$defs/sheet"
+          }
+        }
+      }
+    }
+  ]
+}

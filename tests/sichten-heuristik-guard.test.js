@@ -35,7 +35,7 @@ const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8
 // die dritte Kontrolle unten prüft genau das.
 const WEITERE_SICHTEN_NAMENTLICH = [
   'wiedereinstiegHinweisZeigen', 'zeigeInternenWiedereintritt',
-  'passwortWechselAbschlussZeigen', 'notfallblattOeffnen', 'zeigeSchlussSicht',
+  'passwortWechselAbschlussZeigen', 'zeigeSchlussSicht',
   'ueberHinweiseVorDepotZeigen',
 ];
 
@@ -47,7 +47,7 @@ const AUSGESCHLOSSENE_FEHLALARME = [
   // ausgenommen; seit der Reihe der Einmal-Dialoge nullstellig. E2E-Erfassung offen, Befund
   // EINMAL-HINWEISE-OHNE-SICHT-ERFASSUNG; Abnahme: die sieben in WEITERE_SICHTEN_NAMENTLICH, dieser Eintrag weg.
   'klartextBindungHinweisZeigen', 'abWerkErsetztHinweisZeigen', 'erweiterungenWahlZeigen',
-  'migrationsHinweisZeigen', 'akteurBootstrapFehlerHinweisZeigen', 'notfallblattAnbieten', 'neuereFassungHinweisZeigen',
+  'migrationsHinweisZeigen', 'akteurBootstrapFehlerHinweisZeigen', 'neuereFassungHinweisZeigen',
   // Dazu (27.11.2026, Befund WHC-ANLEGEN-DATEI-OHNE-CODE): der Einmal-Hinweis „Ihre Datei enthält den Code noch nicht“, derselbe Grund.
   'dateiOhneCodeHinweisVielleichtZeigen',
   // Orchestrator/Schließer/Navigation — Ziel ist ausschließlich eine schon gezählte Sicht:
@@ -60,7 +60,7 @@ const AUSGESCHLOSSENE_FEHLALARME = [
   // „Fertig“ der Anlass-Seite (U-AS, 23.11.2026): prüft die Zeilen und ruft wizardAbschluss, keine eigene Sicht.
   'wizardFertig',
   // Reine Event-Verdrahtung, kein Rendering:
-  'verdrahteEinstellungen', 'blattVorschlagVerdrahten', 'depotMenueVerdrahten',
+  'verdrahteEinstellungen', 'blattVorschlagVerdrahten', 'connectTemplateFieldNames', 'depotMenueVerdrahten',
   // Reine Zustands-/Zähler-Buchhaltung (Speicher-Status); der sichtbare Effekt läuft über
   // `renderSaveStatus`, das schon in Klasse 3 (nullstellige render*) gezählt ist:
   'markiereBasislinieOhneVorherigeSitzung', 'markiereGespeichert', 'markiereAlsDateiGesichert',

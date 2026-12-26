@@ -216,12 +216,24 @@ Die Darstellung (Karten je Sektion, Narrativ eingeklappt) folgt in einem eigenen
 Gestaltungsleitung. Gehalten wird das Lesen von `tests/fhir-struktur-render.test.js` mit selbst erzeugten Eigenproben
 (`tests/fixtures/fhir-struktur-eigenprobe-ips.json`, `-hdr.json`).
 
+## Nachtrag (23.12.2026) — Lesen im Format, Bereinigung im Kern
+
+Die Entscheidung bleibt, der Ort ändert sich: Was ein Dokument trägt (Kopf, Abschnitte, Zeilen, Messwerte), liest
+`formats/fhir-document.js` (`document.read`, U2-ADR-146). Die Texte des Ausstellers verlassen diese Datei unverändert als
+fremdes Markup. Allein der Kern bereinigt sie (`_safeMarkup`, abschließende Listen `SAFE_MARKUP_TAGS` und `SAFE_MARKUP_ATTRS`),
+wendet Alles-oder-nichts an (`_documentPassagesHTML`) und zeichnet die Ansicht (`documentViewHTML`) und das Modell des PDF
+(`documentPdfModel`). Eine Formatdatei liefert nie HTML an die Seite. Die Texte nennt das Format-Modul (Zeile `document-view`).
+Die Namen in den Abschnitten oben sind die von damals: `_fhirNarrativeSicher` heißt heute `_safeMarkup`,
+`_fhirDokumentAnsichtHTML` heißt `documentViewHTML`, `_fhirSektionStruktur` ist `document.read`.
+Das Verhalten bleibt: Wirft das Lesen eines Dokuments, brechen Ansicht und PDF ab. Ohne Modell gibt es kein PDF; ein fremdes
+Dokument geht nie als eigene Kurzakte hinaus (Probe `[Mappe·PDF·Reader]` in tests/mappe-med-dokument-pdf.test.js).
+
 ## Konformität
 
 ```konformitaet
 aussage:   U2-076: kein `<a>` in der abschließenden Tag-Allowlist des FHIR-Narrativ-Sanitizers
-           (_FHIR_NARR_TAGS) und kein Link-/Ressourcen-Attribut (href/src/xlink:href) in der
-           Attribut-Allowlist (_FHIR_NARR_ATTRS) — „<a> raus", Allowlist abschließend.
+           (SAFE_MARKUP_TAGS) und kein Link-/Ressourcen-Attribut (href/src/xlink:href) in der
+           Attribut-Allowlist (SAFE_MARKUP_ATTRS) — „<a> raus", Allowlist abschließend.
 zustand:   prüfbar
 pruefung:  tests/allowlist-verbote.test.js#u2-076-kein-a-in-sanitizer-allowlist
 quelle:    invariante

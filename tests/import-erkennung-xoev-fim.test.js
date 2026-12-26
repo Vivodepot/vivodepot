@@ -28,7 +28,7 @@ async function frisch(gefuellt) {
 const text = (o) => JSON.stringify(o, null, 2);
 const erkenner = (V, id) => V.IMPORT_FORMAT_BY_ID[id].erkennen;
 
-// Seit 18.12.2026 schreibt auch `xoev-verwaltung` FIM (`fimVerwaltung`): sein Export wird als FIM erkannt und gelesen.
+// Seit 18.12.2026 schreibt auch `xoev-verwaltung` FIM (`fim-json`): sein Export wird als FIM erkannt und gelesen.
 for (const [id, name] of [['xoev-verwaltung', 'xoev'], ['fim-json', 'fim']]) {
   test(`[ERKENNUNG·${name}] der eigene Export wird in jedem Kontext als FIM erkannt, gefüllt und leer`, async () => {
     for (const gefuellt of [true, false]) {
@@ -87,7 +87,7 @@ test('[ERKENNUNG·fremd] Rot-Beweis: kein anderer Export, keine Sicherung, kein 
   const eigene = ['xoev-verwaltung', 'fim-json'].map((id) => [id, erkenner(V, id)]);
   for (const [, e] of eigene) assert.equal(typeof e, 'function', 'beide tragen einen Erkenner');
   const fremde = [];
-  for (const f of V.EXPORT_FORMATE) {
+  for (const f of V.formatListe('export')) {
     if (f.id === 'xoev-verwaltung' || f.id === 'fim-json') continue;
     let r;
     try { r = await f.baue({ sensibel: true }); } catch (e) { continue; }

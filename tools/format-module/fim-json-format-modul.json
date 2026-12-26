@@ -17,9 +17,11 @@
       "dateiname",
       "dateinameStandard",
       "toast",
-      "baue"
+      "baue",
+      "feldTabelle"
     ],
     "id": "fim-json",
+    "release": "none",
     "kategorie": "sektor",
     "sektor": "administration",
     "rechtsraumGebunden": true,
@@ -29,8 +31,41 @@
     "dateiname": "dateinameVerwaltung",
     "dateinameStandard": "FIM",
     "baue": {
-      "wandler": "fim-json.baue@1"
+      "wandler": "angaben-schreiben.baue@1",
+      "mit": {
+        "huelle": {
+          "standard": {
+            "aus": "angabe",
+            "format": "fim-json",
+            "angabe": "standard"
+          },
+          "bezugsdatensatz": "fim-baukasten",
+          "bezugsstand": {
+            "aus": "bezugsstand",
+            "tabelle": "fim-bezuege"
+          },
+          "freigabestatusListe": {
+            "aus": "angabe",
+            "format": "fim-json",
+            "angabe": "freigabestatusListe"
+          },
+          "erstelltAm": {
+            "aus": "zeitpunkt"
+          },
+          "felder": {
+            "aus": "bezuege",
+            "tabelle": "fim-bezuege",
+            "schluessel": "fimFeld"
+          },
+          "stammdaten": {
+            "aus": "zuordnung",
+            "zuordnung": "xoev-verwaltung",
+            "sprachfrei": true
+          }
+        }
+      }
     },
+    "feldTabelle": "xoev-verwaltung",
     "texte": {
       "toast": "exportFimFertig"
     },
@@ -55,10 +90,41 @@
     "sektor": "administration",
     "akzeptiert": ".json,application/json",
     "erkennen": {
-      "wandler": "fim-json.erkennen@1"
+      "wandler": "json-form.erkennen@1",
+      "mit": {
+        "alle": [
+          {
+            "feld": "stammdaten",
+            "art": "objekt"
+          }
+        ],
+        "eine": [
+          {
+            "feld": "bezugsdatensatz",
+            "gleich": [
+              "fim-baukasten"
+            ]
+          },
+          {
+            "feld": "fimSchema",
+            "gleich": [
+              "fim-stammdaten-0001"
+            ]
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "fim-json.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "json",
+        "felder": [
+          {
+            "zuordnung": "xoev-verwaltung",
+            "aus": "stammdaten"
+          }
+        ]
+      }
     },
     "texte": {
       "hinweis": "einlesenBundidHinweis"

@@ -12,7 +12,7 @@ const { ZIEL_HEUTE } = require('../../tools/erscheinungsbild-modul.js');
 const GRAMMATIK = require('../helfer/erscheinungsbild-grammatik-faelle.js');
 
 const REPO = path.join(__dirname, '..', '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = require('../../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
 const HEUTE = JSON.parse(fs.readFileSync(ZIEL_HEUTE, 'utf8'));
 const R = P.erscheinungsbildRegelnLesen(KERN);
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(REPO, 'docs', 'design-modul', 'erscheinungsbild-modul-schema.json'), 'utf8'));
@@ -22,6 +22,13 @@ const mit = (ebene, token, wert) => { const m = JSON.parse(JSON.stringify(HEUTE)
 test('[Erscheinungsbild·Schema] „heute" ist gültig, und die Schlüssel des Schemas sind die Schlüssel der Regeln im Kern', () => {
   assert.equal(pruefe(HEUTE), true, JSON.stringify(pruefe.errors));
   assert.deepEqual(Object.keys(SCHEMA.properties).sort(), [...R.schluessel].sort());
+});
+
+test('[Erscheinungsbild·Schema] ein Modul der bisherigen Fassung ohne `pdf.schreibung` bleibt gültig, eine unbekannte Schreibung nicht', () => {
+  const m = JSON.parse(JSON.stringify(HEUTE)); delete m.pdf.schreibung;
+  assert.equal(pruefe(m), true, JSON.stringify(pruefe.errors));
+  m.pdf.schreibung = { wortmarke: 'klein' };
+  assert.equal(pruefe(m), false);
 });
 
 test('[Erscheinungsbild·Schema·Rot-Beweis] jeder Grammatikfall wird vom Schema abgewiesen — und auch von der Prüfung im Bauweg', () => {

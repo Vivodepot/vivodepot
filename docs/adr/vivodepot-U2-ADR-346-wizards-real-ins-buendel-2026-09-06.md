@@ -363,3 +363,8 @@ pruefung: tests/wizard-optionen-aus-materialisieren-u2-adr-341.test.js#`wizards.
 pruefung: tests/wizard-optionen-aus-materialisieren-u2-adr-341.test.js#`wizards.kiwiz` im Bündel wirft wirklich, statt nur eine Zusicherung zu behaupten
 pruefung: tests/wizard-optionen-aus-materialisieren-u2-adr-341.test.js#eine ERLAUBTE Wizard-Id im selben Bündel-Zweig wirft NICHT — der Riegel trifft gezielt, nicht pauschal
 ```
+
+## Nachtrag 24.12.2026 — der Riegel liest seine Namen aus dem Modul
+
+`WIZARD_BUENDEL_VERBOTENE_IDS` sind die Assistenten, die `vorsorge-ablauf` unter `assistenten` nennt, heute `pvwiz` und `kiwiz`. Der Riegel selbst und
+sein Grund (§4) bleiben unverändert.

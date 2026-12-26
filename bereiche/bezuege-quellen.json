@@ -680,6 +680,113 @@
       ]
     },
     {
+      "datensatz": "ehds-logikmodelle",
+      "paket": "xtehr.eu.ehds.models 1.0.0 (Xt-EHR, EHDS Logical Information Models, StructureDefinitions)",
+      "fassung": "1.0.0",
+      "lizenz": "CC0-1.0",
+      "bezugsort": "_quellen-bezuege (außerhalb des Repos; Quelle je Ordner im MANIFEST.json dort)",
+      "paketQuelle": "https://www.xt-ehr.eu/fhir/models/package.tgz",
+      "paketSha256": "0147cf54708bf1c3ddd98afada80d7e287abd4e0860f3c41d557a1c41457cf47",
+      "dateien": [
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSAddress.json",
+          "sha256": "c88a396ec0f6bd35c424e8875578126651258514a06b5d38caa17e964b51913f",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSAdvanceDirective.json",
+          "sha256": "a7a6d53006aadc5f92b343b10bc8cdcb409658942c00e05a0e9fe99184ba614f",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSAlert.json",
+          "sha256": "961ea931834e33b5badeec890697b5e2b9d005f48ba90a7892111b3b1d1e1f40",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSAllergyIntolerance.json",
+          "sha256": "1ea59ea857a09a6dd920ece296fc47349a177a9764e951f952335d4bb0483ca0",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSCondition.json",
+          "sha256": "14ae7f32ad8f58f781ae45e008f69d8c2b31450509a87614948e84aa224fae4c",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSCurrentPregnancy.json",
+          "sha256": "b670a4d2950f621fc5f8fe4b38f20f93379dc540460bb6a61a572f6889d7751d",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSDeviceUse.json",
+          "sha256": "2f85ebedcc9f9674beb2e6308116a676f4e15167b173e2541cfed25df40db3da",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSDosage.json",
+          "sha256": "e50e0ed96eadb71503992dac72138a855746d4cb819951494247cc945d7a6fee",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSHumanName.json",
+          "sha256": "649ad799ae57879735a48150884f989c94291e5643f64f42a5822c42f05a648d",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSImmunisation.json",
+          "sha256": "ae928e7a238df4c2a31d04c242101e9fb4062924ab130d66c138f025ad40a6d4",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSMedication.json",
+          "sha256": "8a17b46eade172df8bf28bfa3bf92ad0df7e7ac7aa2e0640acb62988a351081b",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSMedicationUse.json",
+          "sha256": "dfcca3900c3ee8fd56f0fdabb64bc1ffdf8d41e8c1f1d78c39f8ac645b0298cd",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSObservation.json",
+          "sha256": "f48c12b954b090c8ac1f555b43accf65ab35187b25cc2caadf60d49056f2b0b7",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSPatient.json",
+          "sha256": "ff53b0664b94cb2bfd8bee199be1fc27b513ef05993324aea54d7f165961b42e",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSProcedure.json",
+          "sha256": "d32eaaa0e77862ffad959673ec0a07a61f883ad23c615dee425ce0cc73435e3c",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        },
+        {
+          "pfad": "xtehr.eu.ehds.models-1.0.0/package/StructureDefinition-EHDSTelecom.json",
+          "sha256": "b2841c1687e839d8ae16292c8a2bef2548fe455986a1ca6eea883f28f4ff507e",
+          "vokabular": "EHDS Logical Information Models",
+          "fassung": "1.0.0"
+        }
+      ]
+    },
+    {
       "datensatz": "elm-europass",
       "paket": "European Learning Model, Ontologie (RDF/XML)",
       "fassung": "3.3.0",

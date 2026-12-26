@@ -52,6 +52,13 @@ test('[Lese-App] ein weißgelabeltes Depot zeigt die Partnermarke — im Tab-Tit
   assert.equal(document.title, 'Muster AG · Lesen', 'der Tab-Titel muss dieselbe Marke tragen — bislang gab es dafür keinen Aufrufort');
 });
 
+test('[Lese-App] das Wort im Tab-Titel ist das der Kopfzeile, in jeder Sprache, und steht nicht im Kern der Lese-App', () => {
+  const quelle = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
+  assert.match(quelle, /document\.title = _markeName\(\) \+ ' · ' \+ STRINGS\.topbarLesen;/);
+  assert.doesNotMatch(quelle, /' · Lesen'|'vivodepot\.de'/);
+  assert.equal(ladeLesen().V._markeDomain(), 'vivodepot.de', 'die Domain der Urheberin folgt aus ihrem Impressum');
+});
+
 test('[Lese-App·Rot-Beweis] entladen() setzt den Tab-Titel sofort zurück — keine Marke des vorigen Depots bleibt hängen', () => {
   const { V, document } = ladeLesen();
   V.setData({ sektoren: {}, menschen: [], brandingModule: [MUSTER_BRANDING] });

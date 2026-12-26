@@ -88,12 +88,12 @@ test('[Platzhalter·HTML-Satz] in einem Satz, der HTML sein darf, steht eine ein
    eingelassenen Satz ist das der Satz, den der Einlass geprüft hat. Für die mitgelieferten Sätze hält diese Probe, dass
    keiner außerhalb der Liste der Markup-Sätze die Regel verfehlt: der Zweig zeigt dann nie etwas anderes als reinen Text. */
 test('[Platzhalter·Bestand] kein mitgelieferter Satz außerhalb der Markup-Liste verfehlt die Reiner-Text-Regel', () => {
-  const kernText = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const kernText = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot.html'));
   const muster = /const _TAG_ODER_REFERENZ = (\/.*\/);/.exec(kernText);
-  const liste = /const _TEXTSATZ_HTML_ERLAUBT = Object\.freeze\(\{([\s\S]*?)\}\);/.exec(kernText);
+  const liste = /const _TEXTSATZ_HTML_ERLAUBT = new Set\(\[([\s\S]*?)\]\);/.exec(kernText);
   assert.ok(muster && liste, 'Testvoraussetzung: Muster und Liste stehen im Kern');
   const TAG = new RegExp(muster[1].slice(1, -1));
-  const erlaubt = new Set(liste[1].match(/'strings:[A-Za-z0-9]+\.text'/g).map((s) => s.slice(1, -1)));
+  const erlaubt = new Set(liste[1].match(/"strings:[A-Za-z0-9]+\.text"/g).map((s) => s.slice(1, -1)));
   assert.ok(erlaubt.size >= 1, 'Testvoraussetzung: die Liste ist besetzt');
   let saetze = 0;
   for (const datei of ['textsatz-de-modul.json', 'textsatz-en-modul.json']) {

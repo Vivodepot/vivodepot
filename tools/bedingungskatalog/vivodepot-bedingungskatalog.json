@@ -1,0 +1,33 @@
+{
+  "modulTyp": "bedingungskatalog",
+  "moduleVersion": 1,
+  "herkunft": "vivodepot",
+  "anbieterId": "vivodepot",
+  "eintraege": [
+    {
+      "kennung": "SD-BASE",
+      "quelle": "https://myterms.info/agreements/",
+      "beispiel": true
+    },
+    {
+      "kennung": "SD-BASE-DP",
+      "quelle": "https://myterms.info/agreements/",
+      "beispiel": true
+    },
+    {
+      "kennung": "PDC-AI",
+      "quelle": "https://myterms.info/agreements/",
+      "beispiel": true
+    },
+    {
+      "kennung": "PDC-GOOD",
+      "quelle": "https://myterms.info/agreements/",
+      "beispiel": true
+    },
+    {
+      "kennung": "PDC-INTENT",
+      "quelle": "https://myterms.info/agreements/",
+      "beispiel": true
+    }
+  ]
+}

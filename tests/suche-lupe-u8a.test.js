@@ -11,7 +11,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const { mitGrundstil } = require('../tools/lib/grundstil.js');
+// Der Kern mit eingesetztem Grundstil, wie im Produkt: die Lupen-Regel steht seit dem 23.12.2026 im Grundstil-Modul.
+const KERN = mitGrundstil(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'));
 const CSS = fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', 'stil', 'grundlage.css'), 'utf8');
 
 function funktion(kern, name) {
@@ -31,7 +33,7 @@ function maengel(kern, css) {
   if (!/aria-label', STRINGS\.sucheLabel/.test(lupe)) f.push('Lupe ohne Namen');
   // HTML-Senke des Knopfs (html-senken-grundlinie): nur das Icon aus der eingefrorenen Konstante ICONS, nie fremder Text.
   const senken = lupe.match(/\.innerHTML\s*=[^;]*;/g) || [];
-  if (senken.length !== 1 || senken[0] !== '.innerHTML = svgIcon(ICONS.search, 20);') f.push('Lupe setzt anderes Markup als das Icon');
+  if (senken.length !== 1 || senken[0] !== ".innerHTML = svgIcon(ICONS.search, 'iconRow');") f.push('Lupe setzt anderes Markup als das Icon');
   if (!/_kopfLupe\(\);/.test(kern)) f.push('Lupe wird nicht angelegt');
   // .a11y-btn (display: inline-flex) steht im Gerüst hinter der Lupen-Regel: ohne den Kopf-Selektor wäre die Lupe auch bei breiter Leiste
   // sichtbar und nähme dem Suchfeld 44 px (gemessen 17.11.2026 bei 1440 und 1600 px).
@@ -60,7 +62,7 @@ test('[U-8a·Lupe·Rot-Beweis] ohne Lupe, mit Feld in der Seitenleiste und ohne 
   assert.deepEqual(maengel(offenBleibt, CSS), ['Fokusverlust schließt die Lupe nicht']);
   const unsichtbar = CSS.replace(/\.topbar\.tb-suche-lupe \.tb-lupe \{\s*display: inline-flex;/, '.topbar.tb-suche-lupe .tb-lupe { display: none;');
   assert.deepEqual(maengel(KERN, unsichtbar), ['Lupe nicht sichtbar gestaltet']);
-  const fremd = KERN.replace('k.innerHTML = svgIcon(ICONS.search, 20);', 'k.innerHTML = svgIcon(ICONS.search, 20) + STRINGS.sucheLabel;');
+  const fremd = KERN.replace("k.innerHTML = svgIcon(ICONS.search, 'iconRow');", "k.innerHTML = svgIcon(ICONS.search, 'iconRow') + STRINGS.sucheLabel;");
   assert.notEqual(fremd, KERN, 'Vorbedingung: die Senke steht im Kern');
   assert.deepEqual(maengel(fremd, CSS), ['Lupe setzt anderes Markup als das Icon']);
   const immer = KERN.replace('\n  .topbar .tb-lupe { display: none; }', '\n  .tb-lupe { display: none; }');

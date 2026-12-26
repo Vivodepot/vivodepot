@@ -63,6 +63,18 @@ const SPRACHWAHL = 'textsatzSpracheAktiv';
 /* 27.09.2026 (Befund LOGIK-BLOCKTYP-PROTOTYP): `_eigenerWert(KONSTANTE, schluessel)` ist ein reiner Lesezugriff auf
    eine Konstante — die Konstante selbst steht als Kennung im Aufruf und wird unten wie jede andere gelesen. */
 const EIGENER_WERT = '_eigenerWert';
+/* 24.12.2026: `labelled(Beschriftung, Angabe)` setzt das Zeichen der Sprache zwischen die zwei. Erlaubt sind genau diese zwei
+   Aufrufe in genau dieser Datei, je einmal; Beschriftung und Angabe werden weiter als Kennungen gelesen. Jeder andere Aufruf bleibt indirekt. */
+const BESCHRIFTUNG_ERLAUBT = Object.freeze({
+  'vivodepot-lesen.html': Object.freeze([
+    "labelled(STRINGS.herkunftUrheberin, URHEBER_LESEN.name + ' · ' + URHEBER_LESEN.ort)",
+    'labelled(STRINGS.herkunftLizenzLabel, URHEBER_LESEN.lizenz)',
+  ]),
+});
+// Nimmt nur den Namen der Funktion heraus, die Klammer mit den Kennungen bleibt; `replace` mit einer Zeichenkette trifft nur die erste Stelle.
+function erlaubteBeschriftung(fenster, datei) {
+  return (Object.hasOwn(BESCHRIFTUNG_ERLAUBT, datei) ? BESCHRIFTUNG_ERLAUBT[datei] : []).reduce((f, aufruf) => f.replace('escapeHTML(' + aufruf + ')', () => 'escapeHTML(' + aufruf.slice('labelled'.length) + ')'), fenster);
+}
 const LITERAL = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g;
 
 // Die Regionen fallen heraus, ihre Zeilenumbrüche bleiben: so stimmen Zeilennummern im Rest mit denen der Datei überein.
@@ -193,7 +205,7 @@ function pruefenTexte({ dateien, register, dateisatz }) {
     const artVon = (k) => (angaben[k] || {}).art || (block && k.startsWith('STRINGS.') && block.schluessel[k.slice(8)] ? (block.schluessel[k.slice(8)].includes('{urheberin}') ? 'name' : 'lizenz') : undefined);
     for (const s of stellen) {
       if (s.ende < 0) { v(a.datei, 'herkunftsort-nicht-lesbar', 'Zeile ' + s.zeile + ': kein schließendes </div>-Literal — die Kennungen sind nicht bestimmbar'); continue; }
-      const ks = kennungen(rest.slice(s.start, s.ende));
+      const ks = kennungen(erlaubteBeschriftung(rest.slice(s.start, s.ende), a.datei));
       gemessen.kennungen += ks.filter((k) => !k.startsWith('()')).length;
       if (!ks.length) v(a.datei, 'herkunftsort-leer', 'Zeile ' + s.zeile + ': der Herkunftsort trägt keine Kennung');
       if (!ks.some((k) => unersetzbar.includes(k) && artVon(k) === 'name')) v(a.datei, 'urheberangabe-fehlt', 'Zeile ' + s.zeile + ': keine unersetzbare Kennung der Art „name“ am Herkunftsort — die Lizenzkennung allein nennt keine Urheberin');
@@ -234,12 +246,20 @@ function dateisatzLesen(depot) {
   return m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : null;
 }
 
+/* Geprüft wird die Datei, wie der Bau sie macht: mit der Angabe der Urheberin (tools/lib/bibliotheken-einsetzen.js) und den Listen
+   (tools/lib/ab-werk-listen.js). Ein Prüfstand ohne Listen-Modul bleibt, wie er ist; fehlt das Modul der Urheberin, bricht die Prüfung wie der Bau ab. */
+function _wieGebaut(text, depot) {
+  const AL = require('./lib/ab-werk-listen.js');
+  const mitAngabe = require('./lib/bibliotheken-einsetzen.js').insertAuthorship(text, (p) => (fs.existsSync(path.join(depot, p)) ? fs.readFileSync(path.join(depot, p), 'utf8') : null));
+  return fs.existsSync(path.join(depot, AL.MODUL_REL)) ? AL.listenFuellen(mitAngabe, { repo: depot }) : mitAngabe;
+}
+
 function pruefen(depot, registerPfad) {
   const rp = registerPfadFuer(depot, registerPfad);
   if (!rp) throw new Error('kein Register gefunden (tools/herkunftsort-register.json oder register.json in ' + depot + ')');
   const register = require('./lib/mit-interner-ergaenzung.js').lesenMitErgaenzung(rp);
   const dateien = {};
-  for (const n of fs.readdirSync(depot)) if (n.endsWith('.html')) dateien[n] = fs.readFileSync(path.join(depot, n), 'utf8');
+  for (const n of fs.readdirSync(depot)) if (n.endsWith('.html')) dateien[n] = _wieGebaut(fs.readFileSync(path.join(depot, n), 'utf8'), depot);
   return pruefenTexte({ dateien, register, dateisatz: dateisatzLesen(depot) });
 }
 

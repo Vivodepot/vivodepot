@@ -13,14 +13,11 @@ const assert = require('node:assert/strict');
 const { ladeLesen } = require('./load-lesen.js');
 
 const flach = (v) => (Array.isArray(v) ? Array.prototype.slice.call(v).join('\n') : String(v));
+// Die Sprachregeln tragen kein Wort, nur Platz und Satzzeichen; in Deutsch und Englisch sind sie gleich.
+const NUR_ZEICHEN = ['aufzaehlungWeiter', 'aufzaehlungGruppen', 'beschriftungAngabe', 'satzSchluss'];
 const platzhalter = (v) => (flach(v).match(/\{[a-z]+\}/gi) || []).sort().join(',');
 const DEUTSCH = /[äöüßÄÖÜ]/;
 
-function pdfFrageDe() {
-  const html = require('node:fs').readFileSync(process.env.LESEN_HTML_PATH || require('node:path').join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
-  const roh = html.slice(html.indexOf('const PDF_FRAGE_TEXTE_LESEN = Object.freeze(') + 44);
-  return JSON.parse(roh.slice(0, roh.indexOf(');\n'))).de;
-}
 function englisch(V, k) {
   if (Object.prototype.hasOwnProperty.call(V.ZUSICHERUNG_TEXTE_EN, k)) return V.ZUSICHERUNG_TEXTE_EN[k];
   if (Object.prototype.hasOwnProperty.call(V.LESE_TEXTE_EN, k)) return V.LESE_TEXTE_EN[k];
@@ -37,19 +34,19 @@ test('[Lese-App·EN·Oberfläche] JEDER Text der Lese-App hat eine englische Fas
 
 test('[Lese-App·EN·Oberfläche] die App-eigene Tabelle führt nur echte Schlüssel, keine Zusicherungen, gleiche Platzhalter, keine deutschen Zeichen', () => {
   const V = ladeLesen().V;
-  // Die Frage nach dem Einbetten trägt ihre deutschen Texte in der erzeugten Region PDF_FRAGE_TEXTE_LESEN, nicht in STRINGS.
-  const frage = pdfFrageDe();
-  const keys = new Set(Object.keys(V.STRINGS).concat(Object.keys(frage)));
+  // Auch die Frage nach dem Einbetten liest ihre Texte seit 23.12.2026 über STRINGS.
+  const keys = new Set(Object.keys(V.STRINGS));
   const tabelle = Object.keys(V.LESE_TEXTE_EN);
   assert.ok(tabelle.length >= 60, 'Ausbeute: ' + tabelle.length);
   const fehler = [];
   for (const k of tabelle) {
     if (!keys.has(k)) fehler.push(k + ': kein Text der Lese-App');
     if (V.ZUSICHERUNGS_SCHLUESSEL_LESEN.includes(k)) fehler.push(k + ': Zusicherung — gehört in ZUSICHERUNG_TEXTE_EN');
-    const de = Object.prototype.hasOwnProperty.call(V.STRINGS, k) ? V.STRINGS[k] : frage[k], en = V.LESE_TEXTE_EN[k];
+    const de = V.STRINGS[k], en = V.LESE_TEXTE_EN[k];
     if (Array.isArray(de) !== Array.isArray(en) || (Array.isArray(de) && de.length !== en.length)) fehler.push(k + ': Form (Absatzzahl) verschieden');
     if (platzhalter(de) !== platzhalter(en)) fehler.push(k + ': Platzhalter verschieden');
     if (DEUTSCH.test(flach(en))) fehler.push(k + ': deutsche Zeichen in der englischen Fassung');
+    if (NUR_ZEICHEN.includes(k)) { if (/\p{L}/u.test(flach(en).replace(/\{[a-z]+\}/g, ''))) fehler.push(k + ': trägt ein Wort und braucht eine eigene Fassung'); continue; }
     if (flach(de) === flach(en) && flach(de).trim() !== '') fehler.push(k + ': englische Fassung = deutscher Satz');
   }
   assert.equal(fehler.length, 0, fehler.join('\n'));

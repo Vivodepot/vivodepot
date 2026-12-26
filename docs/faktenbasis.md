@@ -1,6 +1,6 @@
 # Faktenbasis — maschinell erzeugt, nicht von Hand gepflegt
 
-**Erzeugt am:** 2026-12-22 · **Fassung:** v1110 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
+**Erzeugt am:** 2026-12-26 · **Fassung:** v1117 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
 
 Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-kern.js`) oder direkt aus dem Quelltext — nicht aus einem Kommentar, nicht aus dem Gedächtnis. Bei Abweichung schlägt `tests/faktenbasis-aktualitaet.test.js` an (`node tools/faktenbasis-erzeugen.js --check`).
 
@@ -10,18 +10,18 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 
 | Kennung | Erzeuger | MIME | Endung | Sektor | Flags | Versions-/Profil-Belege im Code |
 |---|---|---|---|---|---|---|
-| `fhir-ips` | `fhirIpsBundle` | application/fhir+json | json | health | — | `http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Medication-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Procedure-uv-ips`, `http://hl7.eu/fhir/eps/StructureDefinition/device-eu-eps`, `http://hl7.eu/fhir/eps/StructureDefinition/deviceUseStatement-eu-eps`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-status-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-edd-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Flag-alert-uv-ips`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips`, `http://hl7.eu/fhir/eps/StructureDefinition/composition-eu-eps`, `http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips`, `http://hl7.eu/fhir/eps/StructureDefinition/bundle-eu-eps`, `resourceType:AllergyIntolerance`, `resourceType:Medication`, `resourceType:MedicationStatement`, `resourceType:Condition`, `resourceType:Procedure`, `resourceType:Device`, `resourceType:DeviceUseStatement`, `resourceType:Observation`, `resourceType:Flag`, `resourceType:Composition`, `resourceType:RelatedPerson`, `resourceType:Provenance`, `resourceType:Bundle` |
-| `isik` | `isikDokumente` | application/fhir+json | json | health | nurExport | `resourceType:DocumentReference`, `resourceType:Provenance`, `resourceType:Bundle`, `https://gematik.de/fhir/isik/StructureDefinition/ISiKDokumentenMetadaten` |
-| `kbv-pka` | `kbvPkaExportBundles` | application/fhir+json | json | advanceCare | nurExport | `https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_NFDxDPE_Bundle|1.0.0`, `https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_DPE_Composition_DPE|1.0.0`, `https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_DPE_Patient_DPE|1.0.0`, `https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_DPE_Consent_Personal_Consent|1.0.0`, `https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_NFDxDPE_Consent_Active_Advance_Directive|1.0.0`, `https://fhir.kbv.de/StructureDefinition/KBV_EX_MIO_NFDxDPE_Consent_Description_File_Location`, `https://fhir.kbv.de/StructureDefinition/KBV_EX_Base_Terminology_German`, `http://fhir.de/StructureDefinition/gender-amtlich-de` |
-| `sd-jwt-vc-identitaet` | `sdJwtVcIdentitaet` | application/dc+sd-jwt | sd-jwt | identity | — | `vct:urn:vivodepot:identitaet` |
-| `xoev-verwaltung` | `fimVerwaltung` | application/json | json | administration | — | `bezugsdatensatz:fim-baukasten`, `bezugsstand:2026-09-28` |
-| `bildungsangaben` | `edciBildung` | application/json | json | education | — | kein Versions-/Profil-Marker im Code gefunden |
-| `sd-jwt-vc-finanzen` | `sdJwtVcFinanzen` | application/dc+sd-jwt | sd-jwt | finance | — | `vct:urn:vivodepot:finanzen` |
-| `sd-jwt-vc-sozialversicherung` | `sdJwtVcSozialversicherung` | application/dc+sd-jwt | sd-jwt | socialInsurance | — | `vct:urn:vivodepot:sozialversicherung` |
-| `fim-json` | `fimVerwaltung` | application/json | json | administration | — | `bezugsdatensatz:fim-baukasten`, `bezugsstand:2026-09-28` |
-| `vcard-identitaet` | `vcardIdentitaet` | text/vcard | vcf | identity | — | `VERSION:4.0` |
-| `vcard-menschen` | `vcardMenschen` | text/vcard | vcf | people | ohneAuswahl | kein Versions-/Profil-Marker im Code gefunden |
-| `ics-vorsorge` | `icsKalender` | text/calendar | ics | advanceCare | nurExport, ohneAuswahl | kein Versions-/Profil-Marker im Code gefunden |
+| `fhir-ips` | `formats/fhir-ips.js build` | application/fhir+json | json | health | — | `resourceType:Composition`, `resourceType:Bundle`, `resourceType:Patient`, `resourceType:Medication`, `resourceType:MedicationStatement`, `resourceType:Procedure`, `resourceType:AllergyIntolerance`, `resourceType:Condition`, `resourceType:Observation`, `resourceType:Flag`, `resourceType:Consent`, `resourceType:Practitioner`, `resourceType:Coverage`, `resourceType:Binary`, `resourceType:RelatedPerson`, `resourceType:Provenance`, `resourceType:Device`, `resourceType:DeviceUseStatement` |
+| `isik` | `formatBundle` | application/fhir+json | json | health | nurExport | `resourceType:Bundle`, `resourceType:DocumentReference`, `resourceType:Provenance`, `https://gematik.de/fhir/isik/StructureDefinition/ISiKDokumentenMetadaten` |
+| `kbv-pka` | `formatDocuments` | application/fhir+json | json | advanceCare | nurExport | `resourceType:Bundle`, `resourceType:Composition`, `resourceType:Consent`, `resourceType:Patient`, `resourceType:Provenance`, `https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_NFDxDPE_Bundle|1.0.0`, `https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_DPE_Composition_DPE|1.0.0`, `https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_DPE_Patient_DPE|1.0.0`, `https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_DPE_Consent_Personal_Consent|1.0.0`, `https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_NFDxDPE_Consent_Active_Advance_Directive|1.0.0`, `https://fhir.kbv.de/StructureDefinition/KBV_EX_MIO_NFDxDPE_Consent_Description_File_Location`, `https://fhir.kbv.de/StructureDefinition/KBV_EX_Base_Terminology_German`, `http://fhir.de/StructureDefinition/gender-amtlich-de` |
+| `sd-jwt-vc-identitaet` | `angaben-schreiben.baue@1 (Modul sd-jwt-vc-identitaet)` | application/dc+sd-jwt | sd-jwt | identity | — | `vct:urn:vivodepot:identitaet` |
+| `xoev-verwaltung` | `angaben-schreiben.baue@1 (Modul xoev-verwaltung)` | application/json | json | administration | — | `bezugsdatensatz:fim-baukasten`, `bezugsstand:2026-09-28` |
+| `bildungsangaben` | `angaben-schreiben.baue@1 (Modul bildungsangaben)` | application/json | json | education | — | kein Versions-/Profil-Marker im Code gefunden |
+| `sd-jwt-vc-finanzen` | `angaben-schreiben.baue@1 (Modul sd-jwt-vc-finanzen)` | application/dc+sd-jwt | sd-jwt | finance | — | `vct:urn:vivodepot:finanzen` |
+| `sd-jwt-vc-sozialversicherung` | `angaben-schreiben.baue@1 (Modul sd-jwt-vc-sozialversicherung)` | application/dc+sd-jwt | sd-jwt | socialInsurance | — | `vct:urn:vivodepot:sozialversicherung` |
+| `fim-json` | `angaben-schreiben.baue@1 (Modul fim-json)` | application/json | json | administration | — | `bezugsdatensatz:fim-baukasten`, `bezugsstand:2026-09-28` |
+| `vcard-identitaet` | `formats/vcard.js writeIdentity` | text/vcard | vcf | identity | — | `VERSION:4.0` |
+| `vcard-menschen` | `formats/vcard.js writePeople` | text/vcard | vcf | people | ohneAuswahl | `VERSION:4.0` |
+| `ics-vorsorge` | `formats/icalendar.js writeDueDates` | text/calendar | ics | advanceCare | nurExport, ohneAuswahl | `VERSION:2.0` |
 | `fhir-messwerte` | `messwerteAusgabe` | application/fhir+json | json | health | nurExport, ohneAuswahl | kein Versions-/Profil-Marker im Code gefunden |
 
 ---
@@ -38,26 +38,26 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | `vivodepot-gespraechsblatt-eigen` | `(kein Import-Pfad — Funktion liefert stets null)` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 | `json` | `_vollDepotParsen` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 | `fhir-lab` | `flowImportAutoritativ (autoritativDoc — Ablage-Zweig statt Feld-Vorschau; `parse` liefert bewusst null, reine Absicherung)` | health | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `kbv-pka` | `kbvPkaLesen` | advanceCare | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `isik` | `isikLesen` | health | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `fhir-ips` | `_jsonParse` | health | — | kein Versions-/Profil-Marker im Code gefunden |
-| `sd-jwt-vc-identitaet` | `_sdJwtVcObjekt` | identity | — | kein Versions-/Profil-Marker im Code gefunden |
-| `sd-jwt-vc-finanzen` | `_sdJwtVcObjekt` | finance | — | kein Versions-/Profil-Marker im Code gefunden |
-| `sd-jwt-vc-sozialversicherung` | `_sdJwtVcObjekt` | socialInsurance | — | kein Versions-/Profil-Marker im Code gefunden |
-| `xoev-verwaltung` | `_jsonParse` | administration | — | kein Versions-/Profil-Marker im Code gefunden |
-| `fim-json` | `_jsonParse` | administration | — | kein Versions-/Profil-Marker im Code gefunden |
-| `bildungsangaben` | `_jsonParse` | education | — | kein Versions-/Profil-Marker im Code gefunden |
-| `edci-europass-extern` | `_edciExternNutzlast` | education | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `openbadges-3-extern` | `_ob3Lesen` | education | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `vcard-identitaet` | `parseVCards` | identity | — | kein Versions-/Profil-Marker im Code gefunden |
-| `vcard-menschen` | `parseVCards` | people | — | kein Versions-/Profil-Marker im Code gefunden |
-| `camt053` | `parseCamt053` | finance | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `xmeld` | `parseXMeld` | identity | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `xpersonenstand-sterbefall` | `_xpsSterbefallFelder` | identity | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `xpersonenstand-geburt` | `parseXpsGeburt` | identity | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `xpersonenstand-geburt-kind` | `parseXpsGeburt` | people | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `elster` | `_jsonParse` | finance | nurImport | kein Versions-/Profil-Marker im Code gefunden |
-| `vivodepot-beta` | `parseVivodepotBeta` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `kbv-pka` | `formats/kbv-pka.js parse` | advanceCare | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `isik` | `formats/isik.js parse` | health | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `fhir-ips` | `formats/fhir-reader.js parse` | health | — | kein Versions-/Profil-Marker im Code gefunden |
+| `sd-jwt-vc-identitaet` | `angaben-lesen.parse@1 (Modul sd-jwt-vc-identitaet)` | identity | — | kein Versions-/Profil-Marker im Code gefunden |
+| `sd-jwt-vc-finanzen` | `angaben-lesen.parse@1 (Modul sd-jwt-vc-finanzen)` | finance | — | kein Versions-/Profil-Marker im Code gefunden |
+| `sd-jwt-vc-sozialversicherung` | `angaben-lesen.parse@1 (Modul sd-jwt-vc-sozialversicherung)` | socialInsurance | — | kein Versions-/Profil-Marker im Code gefunden |
+| `xoev-verwaltung` | `angaben-lesen.parse@1 (Modul xoev-verwaltung)` | administration | — | kein Versions-/Profil-Marker im Code gefunden |
+| `fim-json` | `angaben-lesen.parse@1 (Modul fim-json)` | administration | — | kein Versions-/Profil-Marker im Code gefunden |
+| `bildungsangaben` | `angaben-lesen.parse@1 (Modul bildungsangaben)` | education | — | kein Versions-/Profil-Marker im Code gefunden |
+| `edci-europass-extern` | `formats/edci-europass.js parse` | education | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `openbadges-3-extern` | `formats/open-badges-3.js parse` | education | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `vcard-identitaet` | `formats/vcard.js parseIdentity` | identity | — | kein Versions-/Profil-Marker im Code gefunden |
+| `vcard-menschen` | `formats/vcard.js parse` | people | — | kein Versions-/Profil-Marker im Code gefunden |
+| `camt053` | `angaben-lesen.parse@1 (Modul camt053)` | finance | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `xmeld` | `angaben-lesen.parse@1 (Modul xmeld)` | identity | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `xpersonenstand-sterbefall` | `angaben-lesen.parse@1 (Modul xpersonenstand-sterbefall)` | identity | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `xpersonenstand-geburt` | `angaben-lesen.parse@1 (Modul xpersonenstand-geburt)` | identity | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `xpersonenstand-geburt-kind` | `angaben-lesen.parse@1 (Modul xpersonenstand-geburt-kind)` | people | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `elster` | `angaben-lesen.parse@1 (Modul elster)` | finance | nurImport | kein Versions-/Profil-Marker im Code gefunden |
+| `vivodepot-beta` | `EARLIER_APP_FUNCTIONS.read` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 | `provider-credential` | `felderAusClaims (fachpfad — kein `parse`, geprüfte Nutzlast wird direkt auf Felder abgebildet, s. Kommentar in vivodepot.html)` | — | nurImport | kein Versions-/Profil-Marker im Code gefunden |
 
 ---
@@ -98,13 +98,13 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 ## Prüfebene
 
 - Suite (Node-Tests, `node --test`): nicht neu gemessen (letzte Messung 2026-11-19, 1489be63b Basis Kanon)
-- E2E (Playwright): 992 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 278 aus Schleifen über CPU-Drosselungen = **1270 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
-- Wächter-Register (intern): 165
-- Schema-Version: 114 · SCHALEN_STAND: v1110 · Build-Version: v1.0
+- E2E (Playwright): 1008 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 278 aus Schleifen über CPU-Drosselungen = **1286 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
+- Wächter-Register (intern): 168
+- Schema-Version: 114 · SCHALEN_STAND: v1117 · Build-Version: v1.0
 
 ---
 
-## ADR-Register (386)
+## ADR-Register (388)
 
 | Nummer | Titel |
 |---|---|
@@ -231,6 +231,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | U2-ADR-156 | Die Empfängerdatei eines Empfängerkreises als JWE, mit PDF daneben |
 | U2-ADR-156 | Die Tür eines Fachs: was ihre Trennung vom Anker-Schlüssel trägt |
 | U2-ADR-156 | Klartext-Bindung: Ort-Hinweis und weitergetragene Felder im Geheimteil gebunden |
+| U2-ADR-156 | Private Kontakte: kein enger Baustein, der weite bleibt weit |
 | U2-ADR-156 | QR-Übergabe eines Empfängerkreises: Format v2 mit gebundener Version |
 | U2-ADR-156 | Sensibel-Filter: jeder enge Baustein, ausgenommen die drei Ab-Werk-Blätter |
 | U2-ADR-157 | Ein Modul schlägt vor, die Bürgerin hebt |
@@ -494,6 +495,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | U2-ADR-531 | Gültigkeits-Vorschlag: Dauer und Altersstufe stehen am Feld, nicht im Kern |
 | U2-ADR-533 | EUDI-Nachweise halten: fremd ausgestellte Nachweise annehmen, verwahren, weitergeben |
 | U2-ADR-535 | Die Lese-App gibt eine geöffnete Datei wieder aus |
+| U2-ADR-536 | Fremdbibliotheken liegen neben dem Kern und werden beim Bau eingesetzt |
 
 ---
 
@@ -503,18 +505,18 @@ Handkuratierte Namensliste (`DESIGN_KLASSEN` in `tools/faktenbasis-erzeugen.js`)
 
 | Klasse | Regeln im Stylesheet | Verwendung außerhalb des Stylesheets |
 |---|---|---|
-| `.btn` | 56 | 357 |
-| `.btn-sek` | 15 | 181 |
+| `.btn` | 56 | 356 |
+| `.btn-sek` | 15 | 180 |
 | `.btn-dezent` | 11 | 23 |
-| `.btn-klein` | 3 | 38 |
+| `.btn-klein` | 3 | 39 |
 | `.btn-notfall` | 2 | 0 |
 | `.btn-mini` | 14 | 52 |
-| `.karte` | 9 | 113 |
-| `.modal` | 80 | 239 |
-| `.toast` | 10 | 413 |
+| `.karte` | 9 | 114 |
+| `.modal` | 80 | 236 |
+| `.toast` | 10 | 409 |
 | `.banner-stapel` | 5 | 4 |
 | `.topbar` | 68 | 12 |
-| `.sidebar` | 20 | 11 |
-| `.leer` | 3 | 561 |
+| `.sidebar` | 20 | 10 |
+| `.leer` | 3 | 533 |
 | `.pause-erlaubnis` | 2 | 2 |
-| `.hinweis-box` | 6 | 43 |
+| `.hinweis-box` | 6 | 44 |

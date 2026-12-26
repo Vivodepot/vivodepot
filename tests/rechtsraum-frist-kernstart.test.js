@@ -65,7 +65,7 @@ test('[RR-FRIST-KERNSTART·1] der Kern startet mit einer Frist am Feld eines Ab-
   assert.ok(regel, 'die Frist des Ab-Werk-Moduls gilt nicht');
   assert.equal(regel.dauer, 'P36M');
   const hinweis = V._fristHinweisFuerFeld({ id: 'probeFristBeginn' }, null, { probeFristBeginn: '2026-03-15' }, HEUTE, KENNUNG);
-  assert.ok(hinweis.includes('2029-03-15'), 'Fälligkeit nicht 36 Monate nach dem Datum: ' + hinweis);
+  assert.ok(hinweis.includes('15.03.2029'), 'Fälligkeit nicht 36 Monate nach dem Datum: ' + hinweis);
 });
 
 test('[RR-FRIST-KERNSTART·2] P3Y am selben Feld: angenommen, gerechnet wie 36 Monate', () => {
@@ -76,7 +76,7 @@ test('[RR-FRIST-KERNSTART·2] P3Y am selben Feld: angenommen, gerechnet wie 36 M
   assert.ok(regel && regel.dauer === 'P3Y', 'die Frist P3Y gilt nicht');
   assert.equal(V._fristDauerRechner('P3Y')('2026-03-15'), V._fristDauerRechner('P36M')('2026-03-15'));
   const hinweis = V._fristHinweisFuerFeld({ id: 'probeFristBeginn' }, null, { probeFristBeginn: '2026-03-15' }, HEUTE, KENNUNG);
-  assert.ok(hinweis.includes('2029-03-15'), 'Fälligkeit nicht drei Jahre nach dem Datum: ' + hinweis);
+  assert.ok(hinweis.includes('15.03.2029'), 'Fälligkeit nicht drei Jahre nach dem Datum: ' + hinweis);
 });
 
 test('[RR-FRIST-KERNSTART·3] Jahre: fehlt der Tag im Zieljahr, gilt das Monatsende', () => {

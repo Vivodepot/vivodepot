@@ -4,6 +4,7 @@
    Kennung oder demselben Lizenzkopf, aber anderem Inhalt, bleibt stehen und wird gemessen wie eigener Code. Die Liste und ihr Deckel
    stehen unter dem Netz-Code-Verbot in tests/csp-hashes-vertrauensregel.test.js. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,7 +12,7 @@ const { ohneFremdbloecke } = require('../tools/lib/html-senken.js');
 const { FREMDBIBLIOTHEKEN, fremdbibliothek } = require('../tools/lib/fremdbibliotheken.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
 const BLOECKE = [...KERN.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)];
 
 /* Welche Prüfer mit diesem Ausschnitt messen, hält eine eigene Probe fest. */

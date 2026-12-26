@@ -19,6 +19,7 @@
    ROT-BEWEIS: die Namensbildung vor diesem Commit (Sub, Export, Kreis).
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -37,7 +38,7 @@ test('[Dateiname·Person] Haupt-, Sub-, Export- und Kreis-Dateien tragen keinen 
   const namen = [
     V.depotDateiname(new Date('2026-09-28T10:00:00Z')),
     V.empfaengerDateiname({ id: 'a1b2c3d4-0000', name: 'Tante Erika' }),
-    ...V.EXPORT_FORMATE.map((def) => V.exportDateiname(def)),
+    ...V.formatListe('export').map((def) => V.exportDateiname(def)),
   ];
   assert.ok(namen.length > 5, 'Vorbedingung: mehrere Dateinamen erzeugt');
   for (const n of namen) assert.doesNotMatch(n, NAMEN, 'Personenname im Dateinamen: ' + n);
@@ -57,11 +58,11 @@ test('[Dateiname·Person·Wege] PDF-, FHIR-, XML-, Zusammenstellungs- und Kalend
   V.sektorFeldSetzen('identity', 'givenName', 'Maria');
   V.sektorFeldSetzen('identity', 'familyName', 'Musterfrau');
   const wege = [
-    () => V.flowGesundheitFhirExport({}), () => V.flowNotfallkartePdf(), () => V.flowBereichPdf('identity', {}),
-    () => V.flowVollDepotPdf({}), () => V.flowSituationPdf('arzt', { zweck: 'aufbewahren' }), () => V.flowErbscheinXmlSichern(),
+    () => V.flowSummaryExport('fhir-ips', {}), () => V.flowCardPdf(), () => V.flowBereichPdf('identity', {}),
+    () => V.flowVollDepotPdf({}), () => V.flowSituationPdf('arzt', { zweck: 'aufbewahren' }), () => V.flowExtractXml(),
     () => V.flowAnlassExport('geburt', {}),
     // Jedes Registry-Exportformat (XÖV, EDCI, vCard, …) über denselben Download-Weg; dort hing bis heute der Vorname am Namen.
-    ...V.EXPORT_FORMATE.map((def) => () => V._formatExportDownload(def, {})),
+    ...V.formatListe('export').map((def) => () => V._formatExportDownload(def, {})),
   ];
   let n = 0;
   for (const w of wege) { try { w(); n += 1; await warteAufDateien(k, k.gefangen.length + 1, 4000); } catch (_) { /* ein Weg ohne Daten gibt nichts aus */ } }
@@ -70,7 +71,7 @@ test('[Dateiname·Person·Wege] PDF-, FHIR-, XML-, Zusammenstellungs- und Kalend
 });
 
 test('[Dateiname·Person·Klasse] keine dateiAusgeben-Stelle baut den Namen aus Personen-Feldern', () => {
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const kern = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
   const PERSON = /bezeichnung|inhaberin|givenName|familyName|vorname|nachname|kreis\.name|\bbez\b/;
   const AUSNAHMEN = [/dateiAusgeben\(blob, zielname,/, /dateiAusgeben\(new Blob\(\[bytes\], \{ type: mime \}\), basis \+ '\.json', mime\)/];
   const zeilen = kern.split('\n').filter((z) => z.includes('dateiAusgeben(') && !/function dateiAusgeben/.test(z) && !/^\s*(\/\/|\*)/.test(z));
@@ -89,14 +90,17 @@ test('[Dateiname·Person·Rot-Beweis] die Namensbildung vor diesem Commit fällt
 });
 
 /* ── Alle Dateinamen-Erzeuger (29.09.2026, Wiedereröffnung DATEINAME-PERSON) ────────────────────────────────────────
-   Der Export an die EUDI-Wallet hängte über _eudiwDateiname weiter den Vornamen an. Die Klasse oben sah es nicht: sie
+   Der Export an die EUDI-Wallet hängte über _fileNameWithEnding weiter den Vornamen an. Die Klasse oben sah es nicht: sie
    prüft nur die Aufrufzeile von dateiAusgeben, und dort stand der Helfer, nicht das Feld. Jetzt:
      (a) jede Funktion mit „dateiname“ im Namen liest in ihrem Rumpf kein Personenfeld;
      (b) jede Stelle, die einen Dateinamen setzt — zweites Argument von dateiAusgeben, `.download =`, `suggestedName:` —
          ruft für den Namen nur solche Helfer auf oder benannte, namensfreie Bausteine.
-   ROT-BEWEIS: der Rumpf von _eudiwDateiname vor diesem Commit fällt unter (a). */
+   ROT-BEWEIS: der Rumpf von _fileNameWithEnding vor diesem Commit fällt unter (a). */
 const PERSON_FELD = /givenName|familyName|\bvorname\b|\bnachname\b|\.bezeichnung\b|\.inhaberin\b|kreis\.name|identity\b/;
 const NAMENSFREI = new Set(['_dateiNamePraefix', 'heuteLokal', 'String', '_dateiKurzkennung', 'Date']);
+// Die Textkennung eines Formats aus der Tabelle „format-angaben“ (tools/format-module): genau diese Form, das Format als Literal oder als Variable `format`
+// (ein Weg für alle Formate mit Vorlage), dazu die beiden festen Namensteile daraus (Versand, Übergabe), sonst zählt formatAngaben als fremd.
+const FORMAT_DATEINAME = /formatAngaben\((?:'[a-z0-9-]+'|format)\)\.dateiname\b/g;
 function ohneKommentare(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
     .replace(/(^|[^:'"\\])\/\/[^\n]*/g, (m, a) => a + ' '.repeat(m.length - a.length));
@@ -109,7 +113,7 @@ function kernFunktionen(src) {
   return liste.map((f, i) => ({ name: f.name, rumpf: text.slice(f.start, i + 1 < liste.length ? liste[i + 1].start : text.length) }));
 }
 function dateinamenHelferMitPerson(src) {
-  return kernFunktionen(src).filter((f) => /dateiname/i.test(f.name))
+  return kernFunktionen(src).filter((f) => /dateiname|fileName/i.test(f.name))
     .filter((f) => PERSON_FELD.test(f.rumpf.split('\n').slice(0, 40).join('\n'))).map((f) => f.name);
 }
 // Ein Ausdruck ab `i` bis zum nächsten Komma/`;`/`}`/`)` auf Tiefe 0 — Zeichenketten übersprungen.
@@ -155,15 +159,15 @@ function namensAusdruecke(src) {
   return aus;
 }
 function fremdeAufrufe(ausdruck) {
-  return [...ausdruck.matchAll(/(?<![\w.$])([A-Za-z_$][\w$]*)\s*\(/g)].map((m) => m[1])
-    .filter((n) => !/dateiname/i.test(n) && !NAMENSFREI.has(n));
+  return [...ausdruck.replace(FORMAT_DATEINAME, "''").matchAll(/(?<![\w.$])([A-Za-z_$][\w$]*)\s*\(/g)].map((m) => m[1])
+    .filter((n) => !/dateiname|fileName/i.test(n) && !NAMENSFREI.has(n));
 }
 
 test('[Dateiname·Person·Erzeuger] kein Dateinamen-Helfer liest ein Personenfeld, und jede Namensstelle ruft nur solche Helfer', () => {
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const kern = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
   const bis = kern.indexOf('/*! pako') > 0 ? kern.indexOf('<!-- @vd-lib name="jspdf"') : kern.length;   // eingebettete Bibliotheken zählen nicht
   const eigener = kern.slice(0, bis);
-  const helfer = kernFunktionen(eigener).filter((f) => /dateiname/i.test(f.name)).map((f) => f.name);
+  const helfer = kernFunktionen(eigener).filter((f) => /dateiname|fileName/i.test(f.name)).map((f) => f.name);
   assert.ok(helfer.length >= 6, 'Vorbedingung: die Dateinamen-Helfer werden gefunden (' + helfer.join(', ') + ')');
   assert.deepEqual(dateinamenHelferMitPerson(eigener), [], 'ein Dateinamen-Helfer liest ein Personenfeld');
   const ausdruecke = namensAusdruecke(eigener);
@@ -174,9 +178,11 @@ test('[Dateiname·Person·Erzeuger] kein Dateinamen-Helfer liest ein Personenfel
 });
 
 test('[Dateiname·Person·Erzeuger·Rot-Beweis] der Helfer des EUDI-Wallet-Exports vor diesem Commit fällt', () => {
-  const alt = "function _eudiwDateiname(basis, endung) {\n  const roh = (data && data.sektoren && data.sektoren.identity && typeof data.sektoren.identity.givenName === 'string')\n    ? data.sektoren.identity.givenName.trim() : '';\n  const vorname = roh.replace(/[^\\p{L}\\p{N}_-]+/gu, '-');\n  return (vorname ? basis + '_' + vorname : basis) + '.' + endung;\n}\n";
-  assert.deepEqual(dateinamenHelferMitPerson(alt), ['_eudiwDateiname']);
+  const alt = "function _fileNameWithEnding(basis, endung) {\n  const roh = (data && data.sektoren && data.sektoren.identity && typeof data.sektoren.identity.givenName === 'string')\n    ? data.sektoren.identity.givenName.trim() : '';\n  const vorname = roh.replace(/[^\\p{L}\\p{N}_-]+/gu, '-');\n  return (vorname ? basis + '_' + vorname : basis) + '.' + endung;\n}\n";
+  assert.deepEqual(dateinamenHelferMitPerson(alt), ['_fileNameWithEnding']);
   assert.deepEqual(fremdeAufrufe("personName(e) + '.json'"), ['personName'], 'ein fremder Aufruf in einer Namensstelle wird gefunden');
+  assert.deepEqual(fremdeAufrufe("_dateinameWort(formatAngaben('kbv-pka').dateiname)"), [], 'die Textkennung eines Formats trägt keine Person');
+  assert.deepEqual(fremdeAufrufe("formatAngaben('kbv-pka').inhaber"), ['formatAngaben'], 'jede andere Angabe eines Formats bleibt ein fremder Aufruf');
   const verfolgt = namensAusdruecke("function f() {\n  const n = data.sektoren.identity.givenName;\n  return dateiAusgeben(blob, n + '.json', 'x');\n}\n");
   assert.ok(verfolgt.some((a) => PERSON_FELD.test(a)), 'eine Variable mit einem Personenfeld wird bis zur Zuweisung verfolgt');
 });
@@ -186,7 +192,7 @@ test('[Dateiname·Person·EUDIW] der Dateiname des Exports an die EUDI-Wallet tr
   await V.depotAnlegen('Dateiname-Eudiw-2026!');
   V.akteurSelbstErklaeren('Maria Musterfrau');
   V.sektorFeldSetzen('identity', 'givenName', 'Maria');
-  const n = V._eudiwDateiname('Vivodepot_Gesundheit_EUDIW', 'sd-jwt');
+  const n = V._fileNameWithEnding('Vivodepot_Gesundheit_EUDIW', 'sd-jwt');
   assert.doesNotMatch(n, NAMEN);
   assert.equal(n, 'Vivodepot_Gesundheit_EUDIW.sd-jwt');
 });

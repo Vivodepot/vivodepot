@@ -35,9 +35,9 @@ function dialoge(V) { const gesehen = []; V.ui.modal = (opt) => { gesehen.push(o
 
 test('[Widerspruch] festhalten verlangt Gegenstand und „erklärt von“; der Eintrag nennt, wer erfasst hat', async () => {
   const { V, e } = await mitSub();
-  assert.throws(() => V.subDepotWiderspruchErfassen(e.depotUUID, { gegenstand: '', erklaertVon: 'person-selbst' }), /widerspruch-ohne-gegenstand/);
-  assert.throws(() => V.subDepotWiderspruchErfassen(e.depotUUID, { gegenstand: 'x' }), /widerspruch-ohne-erklaert-von/);
-  assert.throws(() => V.subDepotWiderspruchErfassen(e.depotUUID, { gegenstand: 'x', erklaertVon: 'weitergegeben' }), /widerspruch-ohne-weitergeber/);
+  assert.throws(() => V.subDepotWiderspruchErfassen(e.depotUUID, { gegenstand: '', erklaertVon: 'person-selbst' }), { code: 'widerspruch-ohne-gegenstand' });
+  assert.throws(() => V.subDepotWiderspruchErfassen(e.depotUUID, { gegenstand: 'x' }), { code: 'widerspruch-ohne-erklaert-von' });
+  assert.throws(() => V.subDepotWiderspruchErfassen(e.depotUUID, { gegenstand: 'x', erklaertVon: 'weitergegeben' }), { code: 'widerspruch-ohne-weitergeber' });
   const w = V.subDepotWiderspruchErfassen(e.depotUUID, { gegenstand: 'Weitergabe an die Schule', erklaertVon: 'person-selbst', wiedervorlageAm: '2026-12-01' });
   assert.equal(w.erklaertVon, 'person-selbst');
   assert.ok(w.erfasstVon, 'wer festhält, ist benannt');

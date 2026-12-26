@@ -22,7 +22,7 @@ const LESEN_PATH = process.env.LESEN_HTML_PATH
 
 // Erwarteter VdCrypto-Block-Hash (== Kern == PORT-VERBATIM.js). Umbau „Englisch vor v1"
 // (14.09.2026): zwei Kennung-Beispiele im Kopf-Kommentar mitgezogen, s. load-kern.js.
-const BLOCK_HASH_ERWARTET = '4cd539cd564738e3f7d165235708bde0ea1253328fd5317e144a80b9a1d4fd98';
+const BLOCK_HASH_ERWARTET = 'e0d980652592cb2347c4f2b2e94db05d1e1b9c475cec2dfab7fa35001becd835';
 
 function extrahiereScripts(html) {
   const OPEN = '<script>', CLOSE = '</script>';
@@ -149,7 +149,7 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   /* U2-ADR-323: SEKTOR_BY_ID ist seit der Bereichs-Anmeldung eine let-Bindung. Als Wert
      exportiert waere es der Schnappschuss VOR dem Anmelden — eine Probe saehe die
      angedockten Bereiche nie, egal wie richtig der Code ist. Getter statt Wert. */
-  STRINGS, SEKTOREN, NOTFALL_KERN_FELDER,
+  STRINGS, SEKTOREN, CARD_FIELDS,
   // SIT2a: die Situationen kommen aus der Datei und sind let-Bindungen — Getter statt Wert.
   get SITUATIONEN() { return SITUATIONEN; }, get SITUATION_BY_ID() { return SITUATION_BY_ID; },
   situationenAlleLesen, situationByIdLesen, _situationenAusDepotAnmeldenLesen, SITUATIONEN_VERWORFEN_LESEN,
@@ -165,7 +165,7 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   pwWoerterKanon: (typeof pwWoerterKanon === 'function' ? pwWoerterKanon : undefined),   // PASSWORT-TRENNZEICHEN
   subBannerHTML,   // U2-ADR-156: trägt den Empfänger-Ausschnitt-Satz
   magicStrippen,
-  parseNotfallQrText, qrTeilAufnehmen, _qrRahmenParsen,
+  parseCardText, qrTeilAufnehmen, _qrRahmenParsen,
   verarbeiteQrText, verarbeiteDatei,   // U2-ADR-082: QR-Kette Ende-zu-Ende testbar
   // Kette, Auftrag 8 (20.08.2026) — der verschlüsselte Rückweg
   ANTWORT_FORMAT_ID, ANTWORT_FORMAT_VERSION, ANTWORT_VERFAHREN, ANTWORT_ECDH_KURVE,
@@ -195,8 +195,8 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   // mit Code- und Optionen-Aufloesung (Zug 1 „Die Empfaengerseite").
   _tplDefAlsFeld, _tplAbschnitte,
   feldSensibelUeberschreibung, feldIstSensibel, unterfeldIstSensibel,
-  personName, institutionName, mappeName, mappeEintrag, _mappeInhaltAlsQuelleLesen, entitaetAnzeige, _wertTextMenschlich, _datumDeutsch, situationModell, notfallKernModell, notfallZeileBeschriftung, notfallZeilenGeordnet,
-  _bankvollmachtRecordsLesen, _kiHatDatenLesen, _bereichLabelTextLesen,
+  personName, institutionName, mappeName, mappeEintrag, _mappeInhaltAlsQuelleLesen, entitaetAnzeige, _wertTextMenschlich, _datumDeutsch, situationModell, cardModel, cardRowLabel, cardRowsInOrder,
+  _rowReferenceRows, rowReferenceText, _kiHatDatenLesen, _bereichLabelTextLesen,
   liesUrheberschaft, stempelName, urheberschaftZeileHTML, aktuellerAnkerName,
   /* U2-ADR-325: die Datenlesen-Schicht der Logik-Module. Eine Probe ueber sektorHTML allein
      kann NICHT zeigen, WELCHE Zeile zurueckgehalten wurde — sie sieht nur, was am Ende dasteht.
@@ -207,10 +207,12 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   /* U2-ADR-331: die erzeugte Sperrliste und ihr Praedikat. Die Probe vergleicht sie gegen die
      Erhebung — eine abgeschriebene Liste im Test verglichen zwei Kopien miteinander. */
   ZUSICHERUNGS_SCHLUESSEL_LESEN: (typeof ZUSICHERUNGS_SCHLUESSEL_LESEN !== 'undefined' ? ZUSICHERUNGS_SCHLUESSEL_LESEN : undefined),
-  ZUSICHERUNG_TEXTE_EN: (typeof ZUSICHERUNG_TEXTE_EN !== 'undefined' ? ZUSICHERUNG_TEXTE_EN : undefined),
-  LESE_TEXTE_EN: (typeof LESE_TEXTE_EN !== 'undefined' ? LESE_TEXTE_EN : undefined),
-  ANTWORT_BESCHRIFTUNG: (typeof ANTWORT_BESCHRIFTUNG !== 'undefined' ? ANTWORT_BESCHRIFTUNG : undefined),
-  ANTWORT_WERT: (typeof ANTWORT_WERT !== 'undefined' ? ANTWORT_WERT : undefined),
+  // Kein Text im Kern: der Kennungsraum und die Ab-Werk-Sätze aus dem Platz AB_WERK_TEXTSATZ_LESE_APP.
+  LESE_TEXT_SCHLUESSEL: (typeof LESE_TEXT_SCHLUESSEL !== 'undefined' ? LESE_TEXT_SCHLUESSEL : undefined),
+  _abWerkTextsaetzeLesen: (typeof _abWerkTextsaetzeLesen !== 'undefined' ? _abWerkTextsaetzeLesen : undefined),
+  _abWerkTextLesen: (typeof _abWerkTextLesen !== 'undefined' ? _abWerkTextLesen : undefined),
+  antwortBeschriftung: (typeof antwortBeschriftung === 'function' ? antwortBeschriftung : undefined),
+  antwortWertText: (typeof antwortWertText === 'function' ? antwortWertText : undefined),
   _textsatzModuleBelegPruefen: (typeof _textsatzModuleBelegPruefen !== 'undefined' ? _textsatzModuleBelegPruefen : undefined),
   bereicheSichtbarLesen: (typeof bereicheSichtbarLesen !== 'undefined' ? bereicheSichtbarLesen : undefined),
   HILFE_LESEN_FRAGEN: (typeof HILFE_LESEN_FRAGEN !== 'undefined' ? HILFE_LESEN_FRAGEN : undefined),
@@ -223,11 +225,16 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   _umschlagFormPruefen: (typeof _umschlagFormPruefen !== 'undefined' ? _umschlagFormPruefen : undefined),
   _pwFeldHTML: (typeof _pwFeldHTML !== 'undefined' ? _pwFeldHTML : undefined),
   LESE_FASSUNG: (typeof LESE_FASSUNG !== 'undefined' ? LESE_FASSUNG : undefined),
-  VIVODEPOT_HERKUNFT_LINK: (typeof VIVODEPOT_HERKUNFT_LINK !== 'undefined' ? VIVODEPOT_HERKUNFT_LINK : undefined),
+  HERKUNFT_LINK: (typeof HERKUNFT_LINK !== 'undefined' ? HERKUNFT_LINK : undefined),
   bereichUebersetztLesen: (typeof bereichUebersetztLesen !== 'undefined' ? bereichUebersetztLesen : undefined),
   nichtUebersetzteZeigenSetzenLesen: (typeof nichtUebersetzteZeigenSetzenLesen !== 'undefined' ? nichtUebersetzteZeigenSetzenLesen : undefined),
   _depotUebernehmenGeprueft: (typeof _depotUebernehmenGeprueft !== 'undefined' ? _depotUebernehmenGeprueft : undefined),
   _abWerkGleichLesen: (typeof _abWerkGleichLesen !== 'undefined' ? _abWerkGleichLesen : undefined),
+  // Ab Werk über das Release-Manifest (19.12.2026): die Prüfung beim Öffnen und die eigenen Module, je mit typeof-Schutz.
+  _depotModuleAbWerkPruefenLesen: (typeof _depotModuleAbWerkPruefenLesen === 'function' ? _depotModuleAbWerkPruefenLesen : undefined),
+  abWerkBereit: (typeof abWerkBereit === 'function' ? abWerkBereit : undefined),
+  _releaseManifestPruefen: (typeof _releaseManifestPruefen === 'function' ? _releaseManifestPruefen : undefined),
+  abWerkModule: (typeof abWerkModule === 'function' ? abWerkModule : undefined),
   /* Befund LESE-APP-MODULE-OHNE-WAHL (17.10.2026): Module der Datei wirken nur nach den Ausnahmen des Kerns. */
   MODUL_SLOT_TYP_LESEN: (typeof MODUL_SLOT_TYP_LESEN !== 'undefined' ? MODUL_SLOT_TYP_LESEN : undefined),
   _depotModuleBelegPruefenLesen: (typeof _depotModuleBelegPruefenLesen !== 'undefined' ? _depotModuleBelegPruefenLesen : undefined),
@@ -254,7 +261,7 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   _pruefstufeFuerModul: (typeof _pruefstufeFuerModul === 'function' ? _pruefstufeFuerModul : undefined),
   _originaleSummeLesen: (typeof _originaleSummeLesen === 'function' ? _originaleSummeLesen : undefined),
   _originaleSummenLesen: (typeof _originaleSummenLesen === 'function' ? _originaleSummenLesen : undefined),
-  ORIGINALE_SPRACHEN_LESEN: (typeof ORIGINALE_SPRACHEN_LESEN !== 'undefined' ? ORIGINALE_SPRACHEN_LESEN : undefined),
+  get ORIGINALE_SPRACHEN_LESEN() { return (typeof _originaleSprachenLesen === 'function' ? Object.freeze(_originaleSprachenLesen()) : undefined); },
   _TEXTSATZ_BELEGT: (typeof _TEXTSATZ_BELEGT !== 'undefined' ? _TEXTSATZ_BELEGT : undefined),
   sprachfassungLueckenAnzahl: (typeof sprachfassungLueckenAnzahl !== 'undefined' ? sprachfassungLueckenAnzahl : undefined),
   sprachfassungHinweisHTML: (typeof sprachfassungHinweisHTML !== 'undefined' ? sprachfassungHinweisHTML : undefined),
@@ -295,7 +302,9 @@ function __bereichsDefinitionenPruefenSynchron(d) {
      verworfen. Dass beide Wege gleich urteilen, haelt eine nicht oeffentliche Probe. */
   _bereichsDefinitionenPruefenSynchronLesen: __bereichsDefinitionenPruefenSynchron,
   _bereichsDefinitionAusgeliefertLesen: (typeof _bereichsDefinitionAusgeliefertLesen !== 'undefined' ? _bereichsDefinitionAusgeliefertLesen : undefined),
-  _foldVollmachtenLesen: (d) => { __bereichsDefinitionenPruefenSynchron(d); return _foldVollmachtenLesen(d); },
+  // The step is called _upgradeOpenedDepot in the reader since 23.12.2026; the probes keep its earlier name. typeof: an older reader still has that one.
+  _foldVollmachtenLesen: (d) => { __bereichsDefinitionenPruefenSynchron(d); return (typeof _upgradeOpenedDepot === 'function' ? _upgradeOpenedDepot : _foldVollmachtenLesen)(d); },
+  READER_LEGACY: (typeof READER_LEGACY !== 'undefined' ? READER_LEGACY : undefined),
   /* U2-ADR-323 (06.09.2026): angedockte Bereiche erreichen den Empfaenger. Mit
      typeof-Absicherung — parallele Zweige tragen diese Fassung der Lese-App noch nicht, und ein
      fehlender Name beendete hier nicht diese eine Probe, sondern JEDE Probe der Lese-App mit
@@ -315,7 +324,8 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   _lueckenBlockHTML: (typeof _lueckenBlockHTML !== 'undefined' ? _lueckenBlockHTML : undefined),
   get BEREICHS_MODUL_VERWORFEN_LESEN() { return (typeof BEREICHS_MODUL_VERWORFEN_LESEN !== 'undefined' ? BEREICHS_MODUL_VERWORFEN_LESEN : undefined); },
   // Glied 8 (18.08.2026): die uebrigen Andockschluessel erreichen den Empfaenger
-  TEXTSATZ_SPRACHE_EINGEBAUT, textsatzModulPruefen, _textsatzModuleAusDepotAnmelden,
+  pdfWertEinheitGeschuetzt: (typeof pdfWertEinheitGeschuetzt === 'function' ? pdfWertEinheitGeschuetzt : undefined),
+  get TEXTSATZ_SPRACHE_EINGEBAUT() { return _textsatzSpracheEingebaut(); }, textsatzModulPruefen, _textsatzModuleAusDepotAnmelden,
   textsatzSpracheAktiv, textLesen, _textsatzKennungBekannt,
   vorSpracheAktiv, sprachUmschalterHTML, setVorSprache: (k) => { _vorSprache = k; },
   // Sprachmodule vor dem Entschlüsseln aus dem Vor-Depot-Bündel (30.10.2026)
@@ -325,7 +335,7 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   geoeffneteDateiAusgeben, ausgabePdfModell, ausgabeQrModell, ausgabeKnoepfeHTML, _ausgabeDateiname, entladen,
   get _geoeffneteDatei() { return _geoeffneteDatei; },
   // Die Zeile eines Medikaments (U2-ADR-524, Nachtrag 30.11.; tests/lese-app-dosis.test.js)
-  chipAusgabeZeile, chipListenTrenner,
+  chipAusgabeZeile, chipsListed,
   get _VOR_DEPOT_TEXTSATZ_LESEN() { return _VOR_DEPOT_TEXTSATZ_LESEN; },
   get _TEXTSATZ_MODUL_REGISTRY() { return _TEXTSATZ_MODUL_REGISTRY; }, set _TEXTSATZ_MODUL_REGISTRY(v) { _TEXTSATZ_MODUL_REGISTRY = v; },
   AB_WERK_TEXTSATZ_EN: (typeof AB_WERK_TEXTSATZ_EN !== 'undefined' ? AB_WERK_TEXTSATZ_EN : undefined),
@@ -342,7 +352,7 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   modulHerkunftOhnePruefung, modulHerkunftAnzahl, modulHerkunftSatz, herkunftBlockHTML,
   // U2-ADR-259 (04.09.2026) — die zweite Angabe auf demselben Weg (Stand statt Herkunft)
   moduleStandBerechnen, moduleStandAnzahl, moduleStandSatz, standBlockHTML,
-  antwortAnzeigeModell, renderAntwort, renderVollExport, renderSituationOnly, renderNotfall,
+  antwortAnzeigeModell, renderAntwort, renderVollExport, renderSituationOnly, renderQuickView,
   renderQrPdf, renderQrBereich,   // U2-ADR-082 — schreiben in document.getElementById('app')
   _sektorDatenFuerLesen,   // Schema 89 (U2-ADR-439): liest die Urkunden-Ablageorte auch aus einem Stand bis Schema 88
   // QR-Übergabe empfangen (b16-Wiedereinbau, Krisenvorsorge-Auftrag 24.08.2026, Zug 3c)
@@ -355,7 +365,7 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   _markeFarbeAnwenden, _brandingKontrastVerhaeltnisHex, _brandingTopbarKontrastText,
   // U2-ADR-473 W2 — Branding v2: das Token-Profil in der Lese-App (tests/lese-app-branding-v2-erscheinung.test.js)
   _lesenErscheinungPruefen, _markeErscheinungAnwenden, _markeErscheinungRaeumen,
-  _LESEN_ERSCHEINUNG_ZUORDNUNG, _LESEN_ERSCHEINUNG_GESPERRT, _LESEN_ERSCHEINUNG_AB_WERK,
+  _lesenGestaltungWert, _LESEN_ERSCHEINUNG_GESPERRT, _LESEN_ERSCHEINUNG_AB_WERK,
   _VD_BRANDING_TOPBAR_CSS_EIGENSCHAFTEN,
   // Nachtrag 13.09.2026 — die fünf Palette-Tokens (Fund, direkt im Anschluss an U2-ADR-408)
   _markePaletteAnwenden, _lesenPaletteAbleiten, _brandingHexZuHsl, _brandingHslZuHex,
@@ -368,7 +378,7 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   setLeseModus: (v) => { leseModus = v; },
   getSubInfo: () => subInfo,
   setSubInfo: (v) => { subInfo = v; },
-  setNotfallStufe1: (v) => { notfallStufe1 = v; },
+  setNotfallStufe1: (v) => { scannedCard = v; },
   setKlartextWarnung: (v) => { klartextWarnung = v; },
   entladen,
 };
@@ -388,27 +398,50 @@ function _situationenSaat() {
    Standard-Produkt bäckt, setzt ladeLesen beim Standard-Pfad die Umzugsmodule des Produkts ein (Vorgabe privat-de, `opts.produkt`
    oder VD_TEST_PRODUKT); nur diesen einen Platz, alles andere bleibt wie die Datei. `opts.html`/LESEN_HTML_PATH meinen genau den Text.
    Ebenso seit 18.12.2026 die bekannten Bereiche (Platz AB_WERK_BEREICHE_BEKANNT, ein Modul je Produkt): die Lese-App-Quelle trägt sie nicht
-   mehr, der Bau setzt sie aus dem Rezept ein. Und seit 19.12.2026 die Fragen der Hilfe (Platz AB_WERK_HILFE_THEMEN). */
+   mehr, der Bau setzt sie aus dem Rezept ein. Und seit 19.12.2026 die Fragen der Hilfe (Platz AB_WERK_HILFE_THEMEN),
+   seit 23.12.2026 die Notfallkarte (Platz AB_WERK_CARD). Die Inhaltstabellen der Lese-App setzt _eigeneModuleEinsetzen ein. */
 function _feldUmzuegeEinsetzen(html, produkt) {
   const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
-  const { AB_WERK_REGIONEN, _regionNutzlastSetzen } = require('../tools/lib/produkt-text-erzeugen.js');
+  const { AB_WERK_REGIONEN, _regionNutzlastSetzen, _appAngabenAufText } = require('../tools/lib/produkt-text-erzeugen.js');
   const p = PRODUKTE.find((x) => x.slug === produkt);
   if (!p) throw new Error('ladeLesen: unbekanntes Produkt ' + produkt);
   const module = modulDateienFuer(p).map((d) => JSON.parse(fs.readFileSync(d, 'utf8')));
-  for (const [modulTyp, liste] of [['feldUmzuege', true], ['hilfeThemen', true], ['bereicheBekannt', false]]) {
+  for (const [modulTyp, liste] of [['feldUmzuege', true], ['hilfeThemen', true], ['bereicheBekannt', false], ['inhaltNotfallKarte', true]]) {
     const region = AB_WERK_REGIONEN.find((r) => r.modulTyp === modulTyp);
     if (!region || html.indexOf(region.begin) < 0) continue;
-    const treffer = module.filter((m) => m && m.modulTyp === modulTyp);
+    const notfall = (m) => m.modulTyp === 'inhalt' && String(m.inhalt).startsWith('card-');
+    const treffer = module.filter((m) => m && (modulTyp === 'inhaltNotfallKarte' ? notfall(m) : m.modulTyp === modulTyp));
     if (!liste && !treffer.length) continue;
     html = _regionNutzlastSetzen(html, region, liste ? treffer : treffer[0], 'vivodepot-lesen.html');
+  }
+  // Und seit 23.12.2026 Impressum und Datenschutzerklärung am Herkunftsort (Modul appAngaben, derselbe Schritt wie im Bau).
+  return _appAngabenAufText(html, module, 'vivodepot-lesen.html');
+}
+
+/* Die Textsätze der Lese-App (23.12.2026): im Repo steht der Platz leer, der Bau setzt sie ein (tools/lib/lese-fertigen.js). Jede Probe
+   bekommt sie wie ausgeliefert, auch mit `opts.html`; ein schon gefüllter oder fehlender Platz (gebaute oder ältere Datei) bleibt.
+   `opts.abWerkTextsatz`, `opts.abWerkInhalt`, `opts.abWerkFormat`: eigene Liste der Probe (leer = ohne Ab-Werk-Modul). */
+function _eigeneModuleEinsetzen(html, opts) {
+  const { AB_WERK_REGIONEN, _regionNutzlastSetzen, erscheinungsbildNurSchriften } = require('../tools/lib/produkt-text-erzeugen.js');
+  const { eigeneModule, leerePlaetze, EIGENE_TYPEN } = require('../tools/lib/lese-fertigen.js');
+  const bild = eigeneModule().find((m) => m.roh.modulTyp === 'erscheinungsbild');
+  const eigene = { erscheinungsbild: bild && !opts.ohneAbWerkErscheinung ? [erscheinungsbildNurSchriften(bild.roh, bild.basisname)] : [], 'textsatz-lese-app': opts.abWerkTextsatz, 'erscheinungsbild-lese-app': opts.abWerkErscheinung, inhalt: opts.abWerkInhalt, formatZuordnung: opts.abWerkFormat };
+  for (const region of leerePlaetze(html).filter((r) => EIGENE_TYPEN.includes(r.modulTyp))) {
+    const module = Array.isArray(eigene[region.modulTyp]) ? eigene[region.modulTyp]
+      : eigeneModule().map((m) => m.roh).filter((m) => m.modulTyp === region.modulTyp && !String(m.inhalt).startsWith('card-'));
+    const liste = region.modulTyp === 'textsatz-lese-app' || region.modulTyp === 'inhalt' || region.modulTyp === 'formatZuordnung';
+    if (module.length) html = _regionNutzlastSetzen(html, AB_WERK_REGIONEN.find((r) => r.modulTyp === region.modulTyp), liste ? module : module[0], 'vivodepot-lesen.html');
   }
   return html;
 }
 
 function ladeLesen(opts) {
   opts = opts || {};
-  let html = opts.html || fs.readFileSync(LESEN_PATH, 'utf8');
+  let html = require('../tools/lib/bibliotheken-einsetzen.js').kernMitBibliotheken(opts.html || fs.readFileSync(LESEN_PATH, 'utf8'));
+  // Wie in load-kern.js: die Ab-Werk-Listen wie beim Bau eingesetzt; `opts.ohneAbWerkListen` lädt die ungefüllte Lese-App.
+  if (!opts.ohneAbWerkListen) html = require('../tools/lib/ab-werk-listen.js').listenFuellen(html);
   if (!opts.html && !process.env.LESEN_HTML_PATH && !opts.ohneUmzuege) html = _feldUmzuegeEinsetzen(html, opts.produkt || process.env.VD_TEST_PRODUKT || 'privat-de');
+  html = _eigeneModuleEinsetzen(html, opts);
   const { script1, script2 } = extrahiereScripts(html);
 
   const documentStub = makeDocument();
@@ -449,6 +482,20 @@ function ladeLesen(opts) {
   const source = script1 + '\n' + script2 + '\n' + (opts.exportHook || EXPORT_HOOK);
   vm.runInContext(source, sandbox, { filename: path.basename(LESEN_PATH) + '(concat)' });
 
+  /* Die englischen Tabellen stehen seit 23.12.2026 nicht mehr im Kern. Für die Proben, die die englische Fassung der Lese-App prüfen,
+     zwei Sichten auf den englischen Ab-Werk-Satz, den die Lese-App selbst liest (_abWerkTextsaetzeLesen): ZUSICHERUNG_TEXTE_EN = die
+     Zusicherungssätze (ZUSICHERUNGS_SCHLUESSEL_LESEN), LESE_TEXTE_EN = die übrigen. Keine Kopie: beide lesen das Modul, das die Lese-App liest. */
+  if (!opts.exportHook && typeof sandbox.__LESEN__._abWerkTextsaetzeLesen === 'function') {
+    const V = sandbox.__LESEN__;
+    const enSicht = (zusicherung) => {
+      const satz = V._abWerkTextsaetzeLesen().saetze.en;
+      const raus = {};
+      if (satz) for (const k of Object.keys(satz.texte)) if (V.ZUSICHERUNGS_SCHLUESSEL_LESEN.includes(k) === zusicherung) raus[k] = satz.texte[k];
+      return Object.freeze(raus);
+    };
+    Object.defineProperty(V, 'ZUSICHERUNG_TEXTE_EN', { get: () => enSicht(true), enumerable: true });
+    Object.defineProperty(V, 'LESE_TEXTE_EN', { get: () => enSicht(false), enumerable: true });
+  }
   if (!opts.ohneSaat && !opts.exportHook) {
     const V = sandbox.__LESEN__;
     const setDataRoh = V.setData;

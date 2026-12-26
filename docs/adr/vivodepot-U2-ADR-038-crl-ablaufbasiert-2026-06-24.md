@@ -76,6 +76,13 @@ kein Zertifikat, keine Sperrliste, keinen Ablauf — s. U2-ADR-186. Ein widerruf
 Zertifikat verhindert also einen **neuen** Einlass, entfernt aber kein bereits eingelassenes Modul.
 Dieses ADR bleibt für den Import-Pfad unverändert gültig — **kein Ablösen, nur eine benannte Grenze.**
 
+## Nachtrag (23.12.2026) — Die Laufzeiten stehen im Rezept des Ausstellers
+
+Die Laufzeiten sind unverändert: 18 Monate, eingebettete Behörden-Zertifikate 120, Ausgabestelle und Prüfstelle je 12. Sie stehen nicht mehr im Code des
+Ausstellers, sondern im Rezept (`validityMonths`). Nur der Bau setzt sie ein. Ein Rezept kann sie kürzen, nicht verlängern: Der Ablauf ist der einzige
+Weg, ein Zertifikat zu beenden. Ohne die Angabe endet ein Zertifikat im Augenblick seiner Ausstellung, und der Bau meldet den Mangel.
+Probe: `tests/issuer-aus-modulen.test.js`.
+
 ## Konformität
 
 ```konformitaet

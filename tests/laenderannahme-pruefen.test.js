@@ -6,12 +6,19 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const W = require('../tools/laenderannahme-pruefen.js');
+const { schemataEinsetzen } = require('../tools/lib/schemata-einsetzen.js');   // Studio und Aussteller tragen das Einreich-Schema erst gefertigt
 
 const FIXTURE = fs.readFileSync(path.join(__dirname, 'fixtures', 'laenderannahme', 'vorgaben.js'), 'utf8');
 
 test('[Länderannahme] die geführten Dateien stehen auf der Grundlinie, nicht darüber und nicht darunter', () => {
   const soll = W.grundlinieLesen();
   assert.deepEqual(W.vergleichen(W.messen(), soll), []);
+});
+test('[Länderannahme · Quelldateien] keine Quelldatei trägt eine Länderannahme; eine gepflanzte ist rot', () => {
+  const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+  assert.deepEqual(W.quelldateienPruefen(sourceTexts()), []);
+  const mit = textsWithPlanted('outputs/contact-card.js', "const added = (c) => c.land || 'Deutschland';");
+  assert.deepEqual(W.quelldateienPruefen(mit), ['outputs/contact-card.js · land-vorgabe: 1 in einer Quelldatei (neue Länderannahme)']);
 });
 test('[Länderannahme · Rot-Beweis] das Fixture zählt jede Art, Kommentar, Normzitat und country_code nicht', () => {
   assert.deepEqual(W.zaehlen(FIXTURE), { 'land-vorgabe': 3, 'rechtsraum-vorgabe': 1, 'rechtsform-liste': 1 });
@@ -29,7 +36,7 @@ test('[Länderannahme · Rot-Beweis] ein neuer Rückfall auf „Deutschland“ i
 const SCHEMA_KOPIEN = ['vivodepot-studio.html', 'vivodepot-vc-issuer.html', path.join('docs', 'template-generator', 'submission-schema.json')];
 test('[Länderannahme · Schema-Default] in keiner der drei Kopien des Einreich-Schemas trägt adresse.land einen Vorgabewert', () => {
   for (const rel of SCHEMA_KOPIEN) {
-    const text = fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+    const text = schemataEinsetzen(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
     const a = text.indexOf('"adresse": {');
     assert.ok(a >= 0, rel + ': kein adresse-Objekt im Schema');
     const land = text.indexOf('"land": {', a);
@@ -41,11 +48,11 @@ test('[Länderannahme · Schema-Default] in keiner der drei Kopien des Einreich-
 test('[Länderannahme · Schema-Default · Rot-Beweis] der Wächter zählt einen Vorgabewert „Deutschland“ im Schema, auch in der Studio-Datei', () => {
   const studio = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
   const ist = W.messen();
-  ist['vivodepot-studio.html'] = W.zaehlen(studio.replace('"land": {', '"land": {\n "default": "Deutschland",'));
+  ist['vivodepot-studio.html'] = W.zaehlen(schemataEinsetzen(studio).replace('"land": {', '"land": {\n "default": "Deutschland",'));
   assert.equal(W.vergleichen(ist, W.grundlinieLesen()).length, 1);
   const issuer = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-vc-issuer.html'), 'utf8');
   const ist2 = W.messen();
-  ist2['vivodepot-vc-issuer.html'] = W.zaehlen(issuer.replace('"land": {', '"land": {\n "default": "Deutschland",'));
+  ist2['vivodepot-vc-issuer.html'] = W.zaehlen(schemataEinsetzen(issuer).replace('"land": {', '"land": {\n "default": "Deutschland",'));
   assert.equal(W.vergleichen(ist2, W.grundlinieLesen()).length, 1, 'der VC-Issuer ist mitgemessen');
 });
 test('[Länderannahme · Drift] eine entfernte Stelle ohne nachgezogene Grundlinie ist ebenfalls rot', () => {

@@ -75,11 +75,11 @@ test('[Korrektur] Platz ungleich 0 oder ohne Master: abgewiesen, nichts geschrie
 test('[Verweis] Vollmacht bei gesetzlicher Grundlage: an der Karte und in der Vertretungsangabe nicht genannt; zurück: wieder da', async () => {
   const { V } = ladeKern();
   const e = await sub(V, 'vorsorge');
-  assert.equal(V.subDepotVollmachtSetzen(e.depotUUID, VOLLMACHT.id), true);
+  assert.equal(V.subDepotProofSet(e.depotUUID, VOLLMACHT.id), true);
   assert.match(V.anlassVertretung().eigenschaftText, DATUM_V);
   V.subDepotGrundlageSetzen(e.depotUUID, 'elterliche_sorge');
-  assert.equal(V._vertretungsVollmachtLesen(e), null);
-  assert.doesNotMatch(V.vertretungsGrundlageMitVollmacht(e), DATUM_V, 'Karte');
+  assert.equal(V._representationProofRead(e), null);
+  assert.doesNotMatch(V.representationGroundWithProof(e), DATUM_V, 'Karte');
   assert.doesNotMatch(V.anlassVertretung().eigenschaftText, DATUM_V, 'Vertretungsangabe der Antwort');
   V.subDepotGrundlageSetzen(e.depotUUID, 'vorsorge');
   assert.match(V.anlassVertretung().eigenschaftText, DATUM_V, 'der Verweis blieb gespeichert');
@@ -88,22 +88,22 @@ test('[Verweis] Vollmacht bei gesetzlicher Grundlage: an der Karte und in der Ve
 test('[Verweis] Betreuerbestellung gehört zur gesetzlichen Betreuung, nicht zur Vollmacht und nicht zur elterlichen Sorge', async () => {
   const { V } = ladeKern();
   const e = await sub(V, 'gesetzliche_betreuung');
-  assert.equal(V.subDepotVollmachtSetzen(e.depotUUID, VOLLMACHT.id), false, 'keine Vorsorgevollmacht bei gesetzlicher Betreuung');
-  assert.equal(V.subDepotVollmachtSetzen(e.depotUUID, BESTELLUNG.id), true);
+  assert.equal(V.subDepotProofSet(e.depotUUID, VOLLMACHT.id), false, 'keine Vorsorgevollmacht bei gesetzlicher Betreuung');
+  assert.equal(V.subDepotProofSet(e.depotUUID, BESTELLUNG.id), true);
   assert.match(V.anlassVertretung().eigenschaftText, DATUM_B);
   V.subDepotGrundlageSetzen(e.depotUUID, 'vorsorge');
   assert.doesNotMatch(V.anlassVertretung().eigenschaftText, DATUM_B);
   V.subDepotGrundlageSetzen(e.depotUUID, 'elterliche_sorge');
-  assert.doesNotMatch(V.vertretungsGrundlageMitVollmacht(e), DATUM_B);
+  assert.doesNotMatch(V.representationGroundWithProof(e), DATUM_B);
 });
 
 test('[Verweis] die Auswahl bietet nur passende Zeilen an; ohne bekannte Grundlage bleibt ein Verweis erhalten', async () => {
   const { V } = ladeKern();
   const e = await sub(V, 'vorsorge');
-  assert.deepEqual(auswahl(V, '_vollmachtAuswahlFuellen', e).map((o) => o.value), ['', VOLLMACHT.id]);
-  V.subDepotVollmachtSetzen(e.depotUUID, VOLLMACHT.id);
+  assert.deepEqual(auswahl(V, '_proofSelectFill', e).map((o) => o.value), ['', VOLLMACHT.id]);
+  V.subDepotProofSet(e.depotUUID, VOLLMACHT.id);
   V.subDepotGrundlageSetzen(e.depotUUID, '');
-  assert.match(V.vertretungsGrundlageMitVollmacht(e), DATUM_V);
+  assert.match(V.representationGroundWithProof(e), DATUM_V);
 });
 
 test('[Karte] die Auswahl zeigt die aktuelle Grundlage; eine frühere Angabe steht als erste Zeile', async () => {
@@ -123,13 +123,13 @@ test('[Karte·Sichern] eine Änderung an der Karte steht nach dem Schließen und
   const { V } = ladeKern();
   const e = await sub(V, 'vorsorge');
   await V.subKontextVerlassen();
-  V.subDepotVollmachtSetzen(e.depotUUID, VOLLMACHT.id);
+  V.subDepotProofSet(e.depotUUID, VOLLMACHT.id);
   V.subDepotGrundlageSetzen(e.depotUUID, 'general');
   await V._karteSubAenderungSichern(e.depotUUID, {});
   V.subDepotVertrauenSchliessen(e.depotUUID);
   await V.subDepotVertrauenOeffnen(e.depotUUID, SUB_PW);
   assert.equal(V.sessionSubKeys.get(e.depotUUID).inhalt.vertretungsGrundlage, 'general');
-  assert.equal((V._vertretungsVollmachtLesen(e) || {}).ref, VOLLMACHT.id);
+  assert.equal((V._representationProofRead(e) || {}).ref, VOLLMACHT.id);
 });
 
 test('[Klasse] Grundlage und Beziehung aus dem Export (im Sub-Kontext) stehen nach Verlassen und Schließen im Sub-Depot', async () => {
@@ -149,12 +149,12 @@ test('[Versionstor] neuere Fassung, nur an der Karte geöffnet: kein Schreiben, 
   const { V } = ladeKern();
   const e = await sub(V, 'vorsorge');
   await V.subKontextVerlassen();
-  V.subDepotVollmachtSetzen(e.depotUUID, VOLLMACHT.id);
+  V.subDepotProofSet(e.depotUUID, VOLLMACHT.id);
   const inhalt = V.sessionSubKeys.get(e.depotUUID).inhalt;
   inhalt.schemaVersion = 99999;
   assert.equal(V.subDepotGrundlageSetzen(e.depotUUID, 'general'), false);
   assert.equal(V.subDepotGrundlageSetzen(e.depotUUID, ''), false);
-  assert.equal(V.subDepotVollmachtSetzen(e.depotUUID, ''), false);
+  assert.equal(V.subDepotProofSet(e.depotUUID, ''), false);
   assert.equal(V.subDepotBeziehungSetzen(e.depotUUID, 'CHILD'), false);
   assert.equal(inhalt.vertretungsGrundlage, 'vorsorge');
   assert.equal(V._delExportGrundlageHTML(e.depotUUID, null), '', 'keine Auswahl im Export');
@@ -190,9 +190,9 @@ test('[Karte·Wächter] jede Auswahl der Karte, die das Sub-Depot ändert, siche
   const i = kern.indexOf('\nfunction renderVerwalteteDepots(');
   assert.ok(i > 0);
   const rumpf = kern.slice(i, kern.indexOf('\n}\n', i));
-  assert.equal((rumpf.match(/subDepot(Vollmacht|Grundlage)Setzen\(/g) || []).length, 2);
+  assert.equal((rumpf.match(/subDepot(GrundlageSetzen|ProofSet)\(/g) || []).length, 2);
   assert.equal((rumpf.match(/_karteSubAenderungSichern\(e\.depotUUID, stand\)/g) || []).length, 2);
-  assert.doesNotMatch(rumpf, /subDepot(Vollmacht|Grundlage)Setzen\([^\n]*speichernOderFehlschlagMarkieren/);
+  assert.doesNotMatch(rumpf, /subDepot(GrundlageSetzen|ProofSet)\([^\n]*speichernOderFehlschlagMarkieren/);
 });
 
 test('[Rot] ohne Neu-Versiegeln ist die Änderung an der Karte nach dem Schließen weg', () => mitKern(
@@ -209,10 +209,10 @@ test('[Rot] ohne Neu-Versiegeln ist die Änderung an der Karte nach dem Schließ
 ));
 
 test('[Rot] ohne Passt-Prüfung nennt die Angabe die Vollmacht auch bei elterlicher Sorge', () => mitKern(
-  ['\n    .filter((z) => _vollmachtPasstZurGrundlage(z, inhalt.vertretungsGrundlage));', ';'],
+  ['\n    .filter((z) => _proofFitsGround(z, inhalt.vertretungsGrundlage));', ';'],
   async (V) => {
     const e = await sub(V, 'vorsorge');
-    V.subDepotVollmachtSetzen(e.depotUUID, VOLLMACHT.id);
+    V.subDepotProofSet(e.depotUUID, VOLLMACHT.id);
     V.subDepotGrundlageSetzen(e.depotUUID, 'elterliche_sorge');
     assert.match(V.anlassVertretung().eigenschaftText, DATUM_V);
   },
@@ -228,7 +228,7 @@ test('[Rot] ohne die Prüfung von Platz und Master schreibt auch ein Fach-Zugang
 ));
 
 test('[Rot] ohne den Zweig für leer lässt sich eine Grundlage nicht zurücknehmen', () => mitKern(
-  ["    if (!bisher || !bisher.grundlageWaehlbar) return false;\n    sitz.inhalt.vertretungsGrundlage = null;", '    return false;'],
+  ["    if (!bisher || !bisher.asGround) return false;\n    sitz.inhalt.vertretungsGrundlage = null;", '    return false;'],
   async (V) => {
     const e = await sub(V, 'vorsorge');
     assert.equal(V.subDepotGrundlageSetzen(e.depotUUID, ''), false);

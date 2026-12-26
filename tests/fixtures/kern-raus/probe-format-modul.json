@@ -1,0 +1,18 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "probe-visitenkarte",
+  "moduleVersion": 1,
+  "herkunft": "probe",
+  "export": {
+    "reihe": 100,
+    "id": "probe-visitenkarte",
+    "release": "none",
+    "kategorie": "sektor",
+    "sektor": "identity",
+    "mime": "text/vcard",
+    "endung": "vcf",
+    "dateibasis": "Probe_Visitenkarte",
+    "baue": { "wandler": "vcard-identitaet.baue@1" },
+    "texteGetter": { "label": "exportVcardLabel" }
+  }
+}

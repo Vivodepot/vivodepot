@@ -93,3 +93,30 @@ test('[Studio·Tresor·Modul-Nachweis·Abweisung] falscher Knopf, unechter oder 
   assert.equal(zaehler.sign, vorher + 1, 'nur die fremde Signatur, kein Nachweis');
   assert.equal(T.zustand().vorhanden, false);
 });
+
+test('[Studio·Fehlersätze] ein Satz erscheint nur mit Kennung; Kennungen und Meldungen des Browsers bekommen den Satz der Stelle', async () => {
+  const g = ladeGenerator();
+  const { fehlerSatz, satzMitGrund, T: text } = g.sandbox;
+  const roh = [];
+  g.sandbox.console = { ...console, warn: (...a) => { roh.push(a); } };
+  for (const m of ['nachweis-zeilen', 'jws-alg-schluessel-ungleich:Ed25519', 'anfrage-fehlt', 'Unexpected token < in JSON']) assert.equal(fehlerSatz(new Error(m)), '', m);
+  assert.equal(fehlerSatz(Object.assign(new Error('The operation was aborted'), { code: 20 })), '', 'die Nummer einer DOMException ist keine Kennung');
+  assert.equal(fehlerSatz(undefined), '');
+  assert.deepEqual(roh.map((z) => z.join(' ')), [...Array(5).fill('[studio] Error'), '[studio] undefined'], 'die Konsole nennt nur die Fehlerart');
+  let bruch; try { JSON.parse('{"d":"geheimer-teil", kaputt'); } catch (e) { bruch = e; }
+  assert.equal(fehlerSatz(bruch), '');
+  assert.equal(roh[6].join(' '), '[studio] SyntaxError', 'kein Stück der Datei in der Konsole');
+  assert.equal(fehlerSatz(g.sandbox.studioFehler('studio:derKlickIstZuAlt.text')), text('studio:derKlickIstZuAlt.text'));
+  const kurz = await g.V.SCHLUESSEL_TRESOR.erzeugen({ passwort: 'kurz' }).then(() => null, (e) => e);
+  assert.equal(fehlerSatz(kurz), text('studio:dasPasswortIstZuKurz.text', { p1: g.V.SCHLUESSEL_PASSWORT_MINDESTLAENGE }));
+  assert.equal(satzMitGrund(text('studio:dasPdfKonnteNichtErstellt.text'), ''), 'Das PDF konnte nicht erstellt werden.');
+  assert.equal(satzMitGrund('Le PDF n’a pas pu être créé', ''), 'Le PDF n’a pas pu être créé.');
+  assert.equal(satzMitGrund(text('studio:dasPdfKonnteNichtErstellt.text'), 'Die Schrift fehlt.'), 'Das PDF konnte nicht erstellt werden: Die Schrift fehlt.');
+});
+
+test('[Studio·Fehlersätze] der Tresor weist mit Satz und Kennung ab; an keiner Anzeige steht eine rohe Meldung', async () => {
+  const { T, eingabe, V } = await aufbau();
+  const e = await T.modulMitNachweisZeichnen(klick('pr-submit'), arbeitFuer(V, MODUL(9)), eingabe).then(() => null, (x) => x);
+  assert.equal(e && e.code, 'studio:signiertWirdNurAmKnopf2.text');
+  assert.doesNotMatch(ladeGenerator().script2, /(text:|textContent =|Meldung\(|fehler\()[^\n]*\be\.message\b(?!\s*===)/, 'eine Anzeige zeigt e.message');
+});

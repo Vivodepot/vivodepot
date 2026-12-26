@@ -74,13 +74,13 @@ test('[Speichergrenzen] die drei Aufrufer von mappeEintragHinzufuegen teilen sic
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
   const treffer = [...quelle.matchAll(/mappeEintragHinzufuegen\(/g)];
   // 1x Funktionsdefinition + 4 Aufrufer = 5 Vorkommen des Bezeichners gefolgt von „(" — der vierte ist das
-  // Bildungsnachweis-Original (_edcOriginalAblegen, U2-ADR-443), das denselben Prüfpunkt durchläuft; der fünfte der
-  // Open Badge (_ob3OriginalAblegen, U2-ADR-445), ebenso; der sechste die Geburtsurkunde als Unterlage (xpsGeburtAlsUnterlage, 13.11.2026).
+  // Original eines Bildungsnachweises (_keepOriginal, U2-ADR-443, -445), das denselben Prüfpunkt durchläuft; der fünfte die Geburtsurkunde als Unterlage (personImportAsDocument, 13.11.2026).
   // 7 → 10 am 01.12.2026: die eigene Ausgabe in der Mappe (_eigeneAusgabeAblegen), das eingelesene Dokument mit Datei
   // (dokumentMitDateiAblegen) und „Dokument hinzufügen“ (dokumentHinzufuegenSpeichern, D1); alle drei rufen dieselbe Funktion
   // mit dem einen Prüfpunkt und fangen deren Wurf über der harten Grenze.
   // 10 → 11 am 12.12.2026: der Ablage-Kanal eines Format-Moduls (formatModulZuImportKanal, U2-ADR-533); flowImportAutoritativ fängt den Wurf.
-  assert.equal(treffer.length, 11, 'unerwartete Zahl an mappeEintragHinzufuegen-Vorkommen — Prüfung ggf. umgangen worden');
+  // 11 → 10 am 23.12.2026: EDC und Open Badge gehen durch eine Funktion.
+  assert.equal(treffer.length, 10, 'unerwartete Zahl an mappeEintragHinzufuegen-Vorkommen — Prüfung ggf. umgangen worden');
   const projizierteGroesse = quelle.match(/projizierteGroesse = depotGroesseBytes\(\) \+/g) || [];
   assert.equal(projizierteGroesse.length, 1, 'die harte-Grenze-Prüfung sollte genau EINMAL im Quelltext stehen (ein Prüfpunkt, keine drei)');
 });

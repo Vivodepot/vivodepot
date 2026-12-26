@@ -173,8 +173,8 @@ function standMessen(repo, opt) {
       || (def.signiert === true && typeof def.felderAusClaims === 'function');
     kanaele.set(def.id, e);
   };
-  for (const d of V.IMPORT_FORMATE) merke(d, 'import');
-  for (const d of V.EXPORT_FORMATE) merke(d, 'export');
+  for (const d of V.formatListe('import')) merke(d, 'import');
+  for (const d of V.formatListe('export')) merke(d, 'export');
 
   return {
     kanaele,
@@ -380,7 +380,8 @@ function ankerLesen(datei, text, stand) {
    einer Handliste — darum wächst die Prüfung mit, wenn ein zweiter Nachweis-Typ
    dazukommt. */
 function standardFamilienPruefen(repo, stand) {
-  const kern = fs.readFileSync(path.join(repo, 'vivodepot.html'), 'utf8');
+  // Die Typ-Namen stehen seit 23.12.2026 in den Quelldateien der Formate, nicht mehr im Kern.
+  const kern = [fs.readFileSync(path.join(repo, 'vivodepot.html'), 'utf8'), ...require('./lib/source-files.js').allSourceFiles(repo).map((f) => f.text)].join('\n');
   const funde = [];
   const signierte = [...stand.kanaele.values()].filter((k) => k.signiert);
   if (!signierte.length) return funde;

@@ -143,6 +143,6 @@ test('[Festlegen·Kein Tipp] beim Tippen steht nur „Passwort-Stärke: <Stufe>�
     V.pwStaerkeAnzeigeVerdrahten('id-pw', 'id-pw-staerke');
     const wort = s.stufe === 'stark' ? V.STRINGS.pwStaerkeStark : s.stufe === 'mittel' ? V.STRINGS.pwStaerkeMittel : V.STRINGS.pwStaerkeSchwach;
     const text = document.getElementById('id-pw-staerke').innerHTML.replace(/<[^>]*>/g, '');
-    assert.equal(text, V.STRINGS.pwStaerkeLabel + ' ' + wort, pw + ' → ' + text);
+    assert.equal(text, V.STRINGS.pwStaerkeLabel.replace('{stufe}', wort), pw + ' → ' + text);
   }
 });

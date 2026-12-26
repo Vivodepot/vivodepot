@@ -65,5 +65,7 @@ test('[Prüfziffer·ab Werk·Rot-Beweis] ein Produkt ohne Rechtsraum-Modul sagt 
     const [sektor, feld, unterfeld] = ORT[art];
     assert.equal(V.pruefzifferHinweis(sektor, feld, UNGUELTIG[art], unterfeld), null, art);
   }
-  assert.ok(V.pruefzifferHinweis('finance', 'accounts', IBAN_DREHER, 'iban'), 'die IBAN (ISO 13616) prüft der Kern weiter');
+  // Seit 23.12.2026 nennt auch bei der IBAN (ISO 13616) das Modul das Feld; der Kern bringt nur das Rechenverfahren mit.
+  assert.equal(V.pruefzifferHinweis('finance', 'accounts', IBAN_DREHER, 'iban'), null, 'ohne Modul auch die IBAN nicht');
+  assert.ok(ladeKern().V.pruefzifferHinweis('finance', 'accounts', IBAN_DREHER, 'iban'), 'mit dem DE-Modul meldet dasselbe Produkt den Dreher');
 });

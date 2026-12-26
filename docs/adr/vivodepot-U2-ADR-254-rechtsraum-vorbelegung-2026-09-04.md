@@ -103,3 +103,14 @@ größeren Fragen (Auswahlfeld, Depot-Attribut, fremde `typ`-Katalogeinträge) m
 arbeiten. Die übrigen ~43 BGB-Referenzen im Kern (U2-ADR-121, Kontext) laufen weiterhin außerhalb
 dieses Mechanismus — bewusst, U2-ADR-121 Punkt 1: Deutschland bleibt bis auf Weiteres der einzige
 ausgelieferte Katalog-Eintrag, Inhalt eines zweiten Rechtsraums bleibt „Ausdrücklich offen".
+
+## Nachtrag 23.12.2026: Ablauf der Notvertretung aus dem Modul
+
+Welche Grundlage abläuft, ab welchem Datum und nach welchem Eintrag des Rechtsraum-Katalogs, steht im Modul `representation-rules` (`expiry`).
+Der Lesepfad heißt `representationExpiryText`, vorher `notvertretungAblaufText`. Das Verhalten ist gleich.
+
+## Nachtrag 24.12.2026 — die Frist der Ehegattenvertretung ist keine Pflicht für jeden Rechtsraum
+
+Der Produktbau verlangte von mindestens einem Rechtsraum-Modul die Angabe zur Vertretung durch den Ehegatten. Sie ist deutsches Recht. `representation-rules`
+nennt jetzt am Grund, zu welchen Rechtsräumen er gehört (`jurisdictions`). Nur deren Module müssen die Angabe tragen, außerdem jedes Rezept, dessen Dokumente
+oder Situationen sie verwenden. In einem anderen Rechtsraum fehlt der Hinweis auf den Ablauf. Probe: `tests/representation-modules.test.js`.

@@ -12,7 +12,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 
-const HTML = fs.readFileSync(GEN_PATH, 'utf8');
+// Die Gestaltung liegt im Studio-Modul; gelesen wird sie aus seinen Stil-Quellen.
+const STIL = ['studio-namen', 'studio-stil', 'studio-stil-spaet'].map((n) => fs.readFileSync(require('node:path').join(__dirname, '..', 'tools', 'erscheinung', 'stil', n + '.css'), 'utf8')).join('\n');
 const text = (b) => String(b.attrs.text != null ? b.attrs.text : b.kinder.filter((k) => typeof k === 'string').join(''));
 
 function mitRaum() {
@@ -26,7 +27,7 @@ const ERG = { pdf: true, name: 'Bibliotheksausweis', stelle: 'Stadtbibliothek Pr
   qr: { art: 'inhalt', link: 'https://privat-de.vivodepot.de/v.html#t=abc', qr: { dataUrl: 'data:image/gif;base64,R0lGOD' } } };
 
 test('[Fertig-Seite 1] nach dem Sichern ruht die Arbeitsfläche; nur Ergebnis und „Wie geht es weiter“ bleiben', () => {
-  assert.match(HTML, /\n {2}\.raum-bau\.gesichert > :not\(#sichern-ergebnis\):not\(#nach-sichern\) \{ display: none; \}/, 'die Regel für den eigenen Bildschirm fehlt');
+  assert.match(STIL, /\n {2}\.raum-bau\.gesichert > :not\(#sichern-ergebnis\):not\(#nach-sichern\) \{ display: none; \}/, 'die Regel für den eigenen Bildschirm fehlt');
   const { g, klassen } = mitRaum();
   g.sandbox.vorlageErgebnisZeigen(ERG);
   assert.ok(klassen.has('gesichert'), 'die Arbeitsfläche ruht nach dem Sichern nicht');

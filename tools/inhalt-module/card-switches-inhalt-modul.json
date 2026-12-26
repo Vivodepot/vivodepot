@@ -1,0 +1,59 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "card-switches",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "CARD_SWITCHES",
+  "eintraege": [
+    {
+      "id": "allergies",
+      "textSchluessel": "notfallSchalterAllergien",
+      "felder": [
+        "allergiesMedicationFoodOther"
+      ]
+    },
+    {
+      "id": "medication",
+      "textSchluessel": "notfallSchalterMedikation",
+      "felder": [
+        "medicationOngoing"
+      ]
+    },
+    {
+      "id": "conditions",
+      "textSchluessel": "notfallSchalterDiagnosen",
+      "felder": [
+        "chronicConditionsDiagnoses"
+      ]
+    },
+    {
+      "id": "bloodType",
+      "textSchluessel": "notfallSchalterBlutgruppe",
+      "felder": [
+        "bloodType"
+      ]
+    },
+    {
+      "id": "contacts",
+      "textSchluessel": "notfallSchalterKontakt",
+      "felder": [
+        "emergencyContacts"
+      ]
+    },
+    {
+      "id": "livingWill",
+      "textSchluessel": "notfallSchalterVerfuegung",
+      "felder": [
+        "liste:provisionInstruments:living-will:storageLocation"
+      ]
+    },
+    {
+      "id": "organDonation",
+      "textSchluessel": "notfallSchalterOrganspende",
+      "felder": [
+        "liste:provisionInstruments:living-will:organDonation",
+        "liste:provisionInstruments:living-will:organDonationDecisionPerson"
+      ]
+    }
+  ]
+}

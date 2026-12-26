@@ -114,8 +114,16 @@
             "sammeln"
           ]
         },
+        "signedByPerson": {
+          "description": "`true`: a document the person completes and signs herself, not an extract. It carries what is entered, also what the person holds back in outputs. Counts only for a module of the product itself.",
+          "type": "boolean"
+        },
         "karte": {
           "$ref": "#/$defs/karte"
+        },
+        "sheet": {
+          "description": "What stands where on the PDF of this document. Without it the document has the common sheet. What a description leaves out, the core adds in front of the signature lines.",
+          "$ref": "#/$defs/documentSheet"
         }
       },
       "if": {
@@ -1132,6 +1140,235 @@
                 "pattern": "^[a-z][a-z0-9-]*$"
               }
             }
+          }
+        }
+      }
+    },
+    "documentSheetInner": {
+      "description": "A block inside a section or an appendix.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part",
+            "stage"
+          ],
+          "properties": {
+            "block": {
+              "const": "paragraph"
+            },
+            "part": {
+              "enum": [
+                "herkunftText",
+                "zeilen"
+              ]
+            },
+            "stage": {
+              "enum": [
+                "note",
+                "value"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "signatures"
+            },
+            "part": {
+              "enum": [
+                "signatures"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "documentSheet": {
+      "description": "Blocks of a document sheet: names from fixed lists and switches, never a measure, a colour, a wording or free text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocks"
+      ],
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block",
+                  "title",
+                  "person",
+                  "right"
+                ],
+                "properties": {
+                  "block": {
+                    "const": "header"
+                  },
+                  "title": {
+                    "enum": [
+                      "titel"
+                    ]
+                  },
+                  "person": {
+                    "enum": [
+                      "person"
+                    ]
+                  },
+                  "right": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "enum": [
+                        "draftOf"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block",
+                  "part"
+                ],
+                "properties": {
+                  "block": {
+                    "const": "box"
+                  },
+                  "part": {
+                    "enum": [
+                      "hinweis"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block",
+                  "part",
+                  "stage"
+                ],
+                "properties": {
+                  "block": {
+                    "const": "paragraph"
+                  },
+                  "part": {
+                    "enum": [
+                      "herkunftText",
+                      "zeilen"
+                    ]
+                  },
+                  "stage": {
+                    "enum": [
+                      "note",
+                      "value"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block",
+                  "part"
+                ],
+                "properties": {
+                  "block": {
+                    "const": "signatures"
+                  },
+                  "part": {
+                    "enum": [
+                      "signatures"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block",
+                  "part",
+                  "stage",
+                  "blocks"
+                ],
+                "properties": {
+                  "block": {
+                    "const": "each"
+                  },
+                  "part": {
+                    "enum": [
+                      "abschnitte",
+                      "zusatz"
+                    ]
+                  },
+                  "stage": {
+                    "enum": [
+                      "section",
+                      "appendix"
+                    ]
+                  },
+                  "skipEmpty": {
+                    "const": true
+                  },
+                  "blocks": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "$ref": "#/$defs/documentSheetInner"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block",
+                  "parts"
+                ],
+                "properties": {
+                  "block": {
+                    "const": "footer"
+                  },
+                  "parts": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "enum": [
+                        "documentSource",
+                        "liability",
+                        "madeWith",
+                        "pageNumber"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }

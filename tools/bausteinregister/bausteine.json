@@ -1,7 +1,7 @@
 {
   "hinweis": "ERZEUGT von tools/bausteinregister-bauen.js aus vivodepot.html (EINLASS_REGISTER) und tools/bausteinregister/beschriftungen.json. Nicht von Hand bearbeiten.",
   "fassung": {
-    "kern": "v1110"
+    "kern": "v1117"
   },
   "lizenz": {
     "spdx": "CC0-1.0",
@@ -35,8 +35,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/textsatz-modul-schema.json",
-        "fassung": 2,
-        "fassungAdresse": "https://vivodepot.de/schemas/textsatz-modul/2.json"
+        "fassung": 4,
+        "fassungAdresse": "https://vivodepot.de/schemas/textsatz-modul/4.json"
       }
     },
     {
@@ -69,8 +69,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/rechtsraum-modul-schema.json",
-        "fassung": 15,
-        "fassungAdresse": "https://vivodepot.de/schemas/rechtsraum-modul/15.json"
+        "fassung": 18,
+        "fassungAdresse": "https://vivodepot.de/schemas/rechtsraum-modul/18.json"
       }
     },
     {
@@ -103,8 +103,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/blattformat-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/blattformat-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/blattformat-modul/2.json"
       }
     },
     {
@@ -137,8 +137,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/format-modul-schema.json",
-        "fassung": 17,
-        "fassungAdresse": "https://vivodepot.de/schemas/format-modul/17.json"
+        "fassung": 18,
+        "fassungAdresse": "https://vivodepot.de/schemas/format-modul/18.json"
       }
     },
     {
@@ -154,8 +154,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/bereich-modul-schema.json",
-        "fassung": 3,
-        "fassungAdresse": "https://vivodepot.de/schemas/bereich-modul/3.json"
+        "fassung": 4,
+        "fassungAdresse": "https://vivodepot.de/schemas/bereich-modul/4.json"
       }
     },
     {
@@ -256,8 +256,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/logik-modul-schema.json",
-        "fassung": 3,
-        "fassungAdresse": "https://vivodepot.de/schemas/logik-modul/3.json"
+        "fassung": 5,
+        "fassungAdresse": "https://vivodepot.de/schemas/logik-modul/5.json"
       }
     },
     {

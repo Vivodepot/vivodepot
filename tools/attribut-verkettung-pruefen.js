@@ -54,8 +54,11 @@ function ausdruckLesen(zeile, start) {
   return zeile.slice(start, i).trim();
 }
 
-function rohStellen(quelle) {
-  const ende = quelle.indexOf('/** @license');
+/* `quelldatei`: der Pfad einer Quelldatei, die der Bau einsetzt (crypto/, formats/ …). Sie wird ganz gelesen; ihre Stellen tragen Datei und Funktion. */
+function rohStellen(quelle, quelldatei) {
+  const { definesEscaped, functionAtLine } = require('./lib/source-files.js');
+  const eigeneMaske = !!quelldatei && definesEscaped(quelle);
+  const ende = quelldatei ? -1 : quelle.indexOf('/** @license');
   const text = ende > 0 ? quelle.slice(0, ende) : quelle;
   const raus = [];
   const rx = /\s([A-Za-z][\w:-]*)="'\s*\+\s*/g;
@@ -65,7 +68,8 @@ function rohStellen(quelle) {
     while ((m = rx.exec(zeile))) {
       const ausdruck = ausdruckLesen(zeile, m.index + m[0].length);
       if (!ausdruck || MASKIERT.test(ausdruck) || ANFUEHRUNG_ERSETZT.test(ausdruck)) continue;
-      raus.push({ zeile: nr + 1, attribut: m[1], ausdruck });
+      if (eigeneMaske && /^escaped\s*\(/.test(ausdruck)) continue;
+      raus.push({ zeile: nr + 1, attribut: (quelldatei ? quelldatei + ' · ' + functionAtLine(quelle, nr + 1) + ' · ' : '') + m[1], ausdruck });
     }
   });
   return raus;
@@ -84,11 +88,13 @@ function vergleichen(ist, soll) {
   return { neu: neu.sort(), verschwunden: verschwunden.sort() };
 }
 
+const alleStellen = (kern, quelltexte) => rohStellen(kern).concat(Object.entries(quelltexte).flatMap(([datei, text]) => rohStellen(text, datei)));
+
 function main() {
   const args = process.argv.slice(2);
   const ki = args.indexOf('--kern');
   const kern = ki >= 0 ? path.resolve(args[ki + 1]) : path.join(REPO, 'vivodepot.html');
-  const stellen = rohStellen(fs.readFileSync(kern, 'utf8'));
+  const stellen = alleStellen(fs.readFileSync(kern, 'utf8'), require('./lib/source-files.js').textsOf(REPO));
   const ist = zaehlen(stellen);
   if (args.includes('--grundlinie-schreiben')) {
     const sortiert = Object.fromEntries(Object.keys(ist).sort().map((k) => [k, ist[k]]));
@@ -119,5 +125,5 @@ function main() {
   return 0;
 }
 
-module.exports = { rohStellen, zaehlen, vergleichen, ausdruckLesen };
+module.exports = { rohStellen, alleStellen, zaehlen, vergleichen, ausdruckLesen };
 if (require.main === module) process.exit(main());

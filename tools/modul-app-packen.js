@@ -39,6 +39,8 @@
                        Kern-Dateien neu (nicht `vorabkonfiguration.js` — die
                        ändert sich nur, wenn ein neues Modul geliefert wird).
                        EIN Commit für den ganzen Sync-Durchlauf.
+   `--rezept <slug>`  From which recipe the module of the legal area comes; without it `privat-de` (tools/lib/pages-erzeugnis.js). An app
+                       that already carries another legal area is not packed until the recipe is named, and never with `--alle`.
    `--ziel <pfad>`    Wie testfassung-legen: Default `../vivodepot-ios-test`.
    `--push`           Nach dem Commit auch pushen. Ohne dieses Flag bleibt der
                        Commit lokal im Zielrepo liegen.
@@ -60,12 +62,12 @@ const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 // testfassung-legen.js — JEDE Modul-App braucht ihre EIGENE index.html, die auf ihr
 // eigenes vivodepot.html zeigt (nicht eine gemeinsame an der Wurzel). Separater
 // Schritt, nicht Teil von DATEISATZ — dieselbe Begründung wie dort.
-function dateisatzUndIndexAblegen(zielOrdner) {
+function dateisatzUndIndexAblegen(zielOrdner, recipe = 'privat-de') {
   for (const datei of DATEISATZ) {
     // v894: nie das nackte Gerüst — Weg B bekommt das Gerüst mit gebackenem Erscheinungsbild; Sprache und Module kommen
     // weiter zur Laufzeit aus vorabkonfiguration.js (tools/lib/pages-erzeugnis.js).
-    if (datei === 'vivodepot.html') fs.writeFileSync(path.join(zielOrdner, datei), require('./lib/pages-erzeugnis.js').geruestMitErscheinungsbild(), 'utf8');
-    else fs.copyFileSync(path.join(REPO, datei), path.join(zielOrdner, datei));
+    if (datei === 'vivodepot.html') fs.writeFileSync(path.join(zielOrdner, datei), require('./lib/pages-erzeugnis.js').geruestMitErscheinungsbild({ recipe }), 'utf8');
+    else require('./lib/app-angaben.js').gefertigtKopieren(path.join(REPO, datei), path.join(zielOrdner, datei));
   }
   fs.writeFileSync(path.join(zielOrdner, 'index.html'), indexWeiterleitungInhalt(path.join(zielOrdner, 'vivodepot.html')));
 }
@@ -216,6 +218,17 @@ function moduleVersionRegressionPruefen(eintraege, ziel, slug, funde) {
   }
 }
 
+/* An app keeps its legal area: age of majority and retention periods depend on it. */
+function legalAreaKept(ziel, slug, recipe, findings, named) {
+  const { legalAreaOfRecipe, legalAreasIn } = require('./lib/pages-erzeugnis.js');
+  const file = path.join(ziel, MODULE_APPS_UNTERPFAD, slug, 'vivodepot.html');
+  let next;
+  try { next = legalAreaOfRecipe(recipe).filter((m) => m.roh.modulTyp === 'rechtsraum').map((m) => m.roh.rechtsraum).sort(); } catch (e) { findings.push(e.message); return; }
+  if (!next.length) findings.push('The recipe ' + recipe + ' names no module of the legal area.');
+  const now = fs.existsSync(file) ? legalAreasIn(fs.readFileSync(file, 'utf8')) : [];
+  if (!named && now.length && now.join() !== next.join()) findings.push(slug + ' carries the legal area ' + now.join() + ', the recipe ' + recipe + ' brings ' + next.join() + '. Pack it alone with --slug and --rezept.');
+}
+
 function vorbedingungenEinzeln(ziel, slug, bundlePfad, zielOpt = {}) {
   const funde = [];
   if (!slugGueltig(slug)) funde.push('Ungültiger Slug „' + slug + '" — nur Kleinbuchstaben/Ziffern, einzelne Bindestriche, kein führender/schließender/doppelter Bindestrich.');
@@ -230,6 +243,7 @@ function vorbedingungenEinzeln(ziel, slug, bundlePfad, zielOpt = {}) {
       if (slugGueltig(slug)) moduleVersionRegressionPruefen(buendel, ziel, slug, funde);
     }
   }
+  if (slugGueltig(slug)) legalAreaKept(ziel, slug, zielOpt.recipe || 'privat-de', funde, Boolean(zielOpt.recipe));
   const quellCommit = eigenerBaumUndHeadOk(funde);
   zielRepoOk(ziel, funde, zielOpt);
   return { funde, quellCommit, buendel };
@@ -238,6 +252,7 @@ function vorbedingungenEinzeln(ziel, slug, bundlePfad, zielOpt = {}) {
 function vorbedingungenAlle(ziel, zielOpt = {}) {
   const funde = [];
   for (const slug of vorhandeneSlugs(ziel)) {
+    legalAreaKept(ziel, slug, 'privat-de', funde);
     const datei = path.join(ziel, MODULE_APPS_UNTERPFAD, slug, 'vorabkonfiguration.js');
     if (fs.existsSync(datei)) sprachdeckungPruefen(vorabkonfigurationLesen(datei), funde, slug);
   }
@@ -265,7 +280,7 @@ function vorhandeneSlugs(ziel) {
     .sort();
 }
 
-function packeEinzeln(ziel, slug, buendel, quellCommit, push, dryRun) {
+function packeEinzeln(ziel, slug, buendel, quellCommit, push, dryRun, recipe) {
   const zielOrdner = path.join(ziel, MODULE_APPS_UNTERPFAD, slug);
   const zielPfadRelativ = MODULE_APPS_UNTERPFAD + '/' + slug;
 
@@ -278,7 +293,7 @@ function packeEinzeln(ziel, slug, buendel, quellCommit, push, dryRun) {
   if (dryRun) { process.stdout.write('\n--dry-run: nichts geschrieben, nichts committet.\n'); return; }
 
   fs.mkdirSync(zielOrdner, { recursive: true });
-  dateisatzUndIndexAblegen(zielOrdner);
+  dateisatzUndIndexAblegen(zielOrdner, recipe);
 
   const ISSUER = ladeIssuer().V;
   fs.writeFileSync(path.join(zielOrdner, 'vorabkonfiguration.js'), ISSUER.vorDepotKonfigurationDateiInhalt(buendel), 'utf8');
@@ -344,6 +359,7 @@ function main() {
   const alle = argv.includes('--alle');
   const slug = argWert('--slug');
   const bundlePfad = argWert('--bundle');
+  const recipe = argWert('--rezept') || undefined;
 
   if (alle) {
     const { funde, quellCommit } = vorbedingungenAlle(ziel, { nachziehen: !dryRun });
@@ -356,13 +372,13 @@ function main() {
     return;
   }
 
-  const { funde, quellCommit, buendel } = vorbedingungenEinzeln(ziel, slug, bundlePfad, { nachziehen: !dryRun });
+  const { funde, quellCommit, buendel } = vorbedingungenEinzeln(ziel, slug, bundlePfad, { nachziehen: !dryRun, recipe });
   if (funde.length) {
     process.stderr.write('modul-app-packen: VORBEDINGUNG NICHT ERFÜLLT — es wird NICHTS gepackt.\n\n');
     funde.forEach((f) => process.stderr.write('  · ' + f + '\n'));
     process.exit(1);
   }
-  packeEinzeln(ziel, slug, buendel, quellCommit, push, dryRun);
+  packeEinzeln(ziel, slug, buendel, quellCommit, push, dryRun, recipe);
 }
 
 if (require.main === module) main();
@@ -371,6 +387,6 @@ module.exports = {
   DATEISATZ, MODULE_APPS_UNTERPFAD, slugGueltig, buendelListeAusDatei,
   vermerkInhalt, resyncVermerkInhalt, vorhandeneSlugs, packeEinzeln, packeAlle, _addPfadeFuerSlug,
   vorbedingungenEinzeln, vorbedingungenAlle, sprachdeckungPruefen, vorabkonfigurationLesen,
-  moduleVersionRegressionPruefen,
+  moduleVersionRegressionPruefen, legalAreaKept,
   dateisatzUndIndexAblegen,
 };

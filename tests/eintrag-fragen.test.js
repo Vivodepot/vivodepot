@@ -5,7 +5,7 @@
    Eine Person bereitet ein Gespräch vor: an einem Eintrag ihres Depots notiert sie eine Frage an eine
    Stelle oder einen Menschen, nimmt das Blatt für dieses Gespräch mit und trägt die Antwort mit Quelle
    und Datum ein. Die Fragen stehen in EINEM Register `data.fragen[]` (Muster der Register aus U2-ADR-008),
-   jede mit ihrem Ziel {bereich, feld, eintragId?}. Welche Felder Ziel sein dürfen, sagt FRAGEN_ZIELFELDER.
+   jede mit ihrem Ziel {bereich, feld, eintragId?}. Welche Felder Ziel sein dürfen, sagt QUESTION_TARGETS.
 
    Geprüft wird, gleichrangig an zwei Bereichen (Konten mit Eintrag, Medikation auf Feldebene):
      - eine Frage ohne Antwort ist offen; eine Antwort ohne Quelle oder Datum wird abgewiesen;
@@ -42,10 +42,10 @@ async function depotMitKontoUndStellen() {
 
 test('[Fragen] Konten und Medikation sind gleichrangig erlaubte Ziele, sonst nichts Unbenanntes', async () => {
   const { V } = await frischesDepot();
-  assert.ok(Array.isArray(V.FRAGEN_ZIELFELDER));
-  assert.ok(V.FRAGEN_ZIELFELDER.includes('finance.accounts'));
-  assert.ok(V.FRAGEN_ZIELFELDER.includes('health.medicationOngoing'));
-  assert.ok(Object.isFrozen(V.FRAGEN_ZIELFELDER));
+  assert.ok(Array.isArray(V.QUESTION_TARGETS));
+  assert.ok(V.QUESTION_TARGETS.includes('finance.accounts'));
+  assert.ok(V.QUESTION_TARGETS.includes('health.medicationOngoing'));
+  assert.ok(Object.isFrozen(V.QUESTION_TARGETS));
 });
 
 test('[Fragen] ein neues Depot trägt das Register leer', async () => {
@@ -123,10 +123,10 @@ test('[Fragen·c] das Blatt für Adressat A trägt keine Frage an Adressat B', a
   const { V, bank, apotheke, konto } = await depotMitKontoUndStellen();
   V.frageAnlegen({ ziel: { bereich: 'finance', feld: 'accounts', eintragId: konto }, frage: 'Frage an die Bank', an: { ref: bank }, gestellt: '2026-11-06' });
   V.frageAnlegen({ ziel: { bereich: 'health', feld: 'medicationOngoing' }, frage: 'Frage an die Apotheke', an: { ref: apotheke }, gestellt: '2026-11-06' });
-  const blatt = V.gespraechsblattModell({ ref: apotheke });
-  assert.deepEqual(blatt.fragen.map((f) => f.frage), ['Frage an die Apotheke']);
-  assert.equal(blatt.adressat, 'Apotheke am Probeplatz');
-  const html = V.gespraechsblattHTML(blatt);
+  const blatt = V.questionSheetModel({ ref: apotheke });
+  assert.deepEqual(blatt.questions.map((f) => f.question), ['Frage an die Apotheke']);
+  assert.equal(blatt.recipient, 'Apotheke am Probeplatz');
+  const html = V.questionSheetHTML(blatt);
   assert.match(html, /Frage an die Apotheke/);
   assert.doesNotMatch(html, /Frage an die Bank/);
   assert.match(html, /Apotheke am Probeplatz/, 'der Titel nennt den Adressaten');
@@ -138,7 +138,7 @@ test('[Fragen] beantwortete Fragen stehen nicht auf dem Blatt, nur offene', asyn
   const b = V.frageAnlegen({ ziel: { bereich: 'finance', feld: 'accounts', eintragId: konto }, frage: 'Schon geklärt', an: { ref: bank }, gestellt: '2026-11-06' });
   V.frageBeantworten(b, { antwort: 'Ja.', antwortVon: { ref: bank }, antwortAm: '2026-11-07' });
   assert.ok(a);
-  assert.deepEqual(V.gespraechsblattModell({ ref: bank }).fragen.map((f) => f.frage), ['Offen bleibt diese']);
+  assert.deepEqual(V.questionSheetModel({ ref: bank }).questions.map((f) => f.question), ['Offen bleibt diese']);
 });
 
 test('[Fragen·Schema] Stufe 95 legt das leere Register an und ändert keinen Wert', async () => {
@@ -183,8 +183,8 @@ async function boeseAusgaben(opts) {
   V.sensibelFeldSetzen('health', 'medicationOngoing', false);
   return {
     dialog: V._fragenDialogHTML('finance', 'accounts'),
-    blatt: V.gespraechsblattHTML(V.gespraechsblattModell({ ref: bank })),
-    blattApotheke: V.gespraechsblattHTML(V.gespraechsblattModell({ ref: apo })),
+    blatt: V.questionSheetHTML(V.questionSheetModel({ ref: bank })),
+    blattApotheke: V.questionSheetHTML(V.questionSheetModel({ ref: apo })),
   };
 }
 function rohesMarkup(html) {
@@ -221,54 +221,54 @@ test('[Fragen·Maskierung·Rot-Beweis] ohne escapeHTML steht das rohe <script> i
 test('[Fragen·Blatt] das Blatt für die Apotheke trägt die laufende Medikation (Voreinstellung)', async () => {
   const { V, apotheke } = await depotMitKontoUndStellen();
   V.frageAnlegen({ ziel: { bereich: 'health', feld: 'medicationOngoing' }, frage: 'Abstand zum Frühstück?', an: { ref: apotheke }, gestellt: '2026-11-06' });
-  assert.deepEqual(V.gespraechsblattAusschnittVorgabe(apotheke), ['health.medicationOngoing']);
-  const zurueck = V.gespraechsblattModell({ ref: apotheke });
-  assert.deepEqual(zurueck.angaben, [], 'ab Werk ist die Medikation sensibel: ohne Freigabe nicht auf dem Blatt');
-  assert.equal(zurueck.zurueckgehalten, 1);
-  assert.match(V.gespraechsblattHTML(zurueck), /Zurückgehalten, weil sensibel: 1/, 'das Blatt nennt die Zahl');
-  assert.equal(V.gespraechsblattModell({ ref: apotheke }, null, { sensibel: true }).angaben.length, 1, 'mit Freigabe darauf');
+  assert.deepEqual(V.questionSheetFields(apotheke), ['health.medicationOngoing']);
+  const zurueck = V.questionSheetModel({ ref: apotheke });
+  assert.deepEqual(zurueck.details, [], 'ab Werk ist die Medikation sensibel: ohne Freigabe nicht auf dem Blatt');
+  assert.equal(zurueck.withheld, 1);
+  assert.match(V.questionSheetHTML(zurueck), /Zurückgehalten, weil sensibel: 1/, 'das Blatt nennt die Zahl');
+  assert.equal(V.questionSheetModel({ ref: apotheke }, null, { sensibel: true }).details.length, 1, 'mit Freigabe darauf');
   V.sensibelFeldSetzen('health', 'medicationOngoing', false);
-  const m = V.gespraechsblattModell({ ref: apotheke });
-  assert.equal(m.angaben.length, 1, 'die Person hat die Medikation als nicht sensibel eingestuft');
-  assert.match(m.angaben[0].text, /Beispielmittel 100 mg/);
-  assert.match(V.gespraechsblattHTML(m), /gespraechsblatt-angaben[\s\S]*Beispielmittel 100 mg[\s\S]*Abstand zum Frühstück/);
+  const m = V.questionSheetModel({ ref: apotheke });
+  assert.equal(m.details.length, 1, 'die Person hat die Medikation als nicht sensibel eingestuft');
+  assert.match(m.details[0].text, /Beispielmittel 100 mg/);
+  assert.match(V.questionSheetHTML(m), /question-sheet-details[\s\S]*Beispielmittel 100 mg[\s\S]*Abstand zum Frühstück/);
   const ohneFrage = await depotMitKontoUndStellen();
-  assert.deepEqual(ohneFrage.V.gespraechsblattAusschnittVorgabe(ohneFrage.apotheke), ['health.medicationOngoing'], 'auch ohne offene Frage');
+  assert.deepEqual(ohneFrage.V.questionSheetFields(ohneFrage.apotheke), ['health.medicationOngoing'], 'auch ohne offene Frage');
 });
 
 test('[Fragen·Blatt·Freigabe] die Medikation kommt nur aufs Blatt, wenn sie in der Übersicht vor dem Senden angekreuzt ist', async () => {
   const { V, apotheke } = await depotMitKontoUndStellen();
-  const ausschnitt = V.gespraechsblattAusschnittVorgabe(apotheke);
+  const ausschnitt = V.questionSheetFields(apotheke);
   const m = V.exportUebersichtModell(null, null, ausschnitt);
   const kandidaten = m.enthalten.concat(m.zurueckgehalten);
   assert.deepEqual(kandidaten.map((e) => e.sektor + '/' + e.feld), ['health/medicationOngoing'], 'die Übersicht bietet die Medikation an');
   const blatt = async (gewaehlt) => {
     let modell = null;
-    await V.exportAuswahlEphemerAnwenden(kandidaten, gewaehlt, (o) => { modell = V.gespraechsblattModell({ ref: apotheke }, ausschnitt, o); });
+    await V.exportAuswahlEphemerAnwenden(kandidaten, gewaehlt, (o) => { modell = V.questionSheetModel({ ref: apotheke }, ausschnitt, o); });
     return modell;
   };
   const ohne = await blatt(new Set());
-  assert.deepEqual(ohne.angaben, [], 'nicht angekreuzt: nicht auf dem Blatt');
+  assert.deepEqual(ohne.details, [], 'nicht angekreuzt: nicht auf dem Blatt');
   const mit = await blatt(new Set(['health/medicationOngoing']));
-  assert.match(mit.angaben[0].text, /Beispielmittel 100 mg/, 'angekreuzt: auf dem Blatt');
-  assert.equal(V.gespraechsblattModell({ ref: apotheke }).angaben.length, 0, 'die Auswahl gilt nur für dieses Blatt');
+  assert.match(mit.details[0].text, /Beispielmittel 100 mg/, 'angekreuzt: auf dem Blatt');
+  assert.equal(V.questionSheetModel({ ref: apotheke }).details.length, 0, 'die Auswahl gilt nur für dieses Blatt');
 });
 
 test('[Fragen·Blatt·Rot-Beweis] das Blatt für die Bank trägt keine Medikation; ein eigener Ausschnitt ersetzt die Voreinstellung', async () => {
   const { V, bank, apotheke, konto } = await depotMitKontoUndStellen();
   V.frageAnlegen({ ziel: { bereich: 'finance', feld: 'accounts', eintragId: konto }, frage: 'Kündigungsfrist?', an: { ref: bank }, gestellt: '2026-11-06' });
   V.sensibelFeldSetzen('health', 'medicationOngoing', false);
-  const html = V.gespraechsblattHTML(V.gespraechsblattModell({ ref: bank }));
+  const html = V.questionSheetHTML(V.questionSheetModel({ ref: bank }));
   assert.doesNotMatch(html, /Beispielmittel/, 'die Medikation geht nicht an die Bank');
-  assert.deepEqual(V.gespraechsblattAusschnittVorgabe(bank), ['finance.accounts']);
-  const leer = V.gespraechsblattModell({ ref: apotheke }, []);
-  assert.deepEqual(leer.angaben, [], 'ein leerer Ausschnitt trägt keine Angabe');
+  assert.deepEqual(V.questionSheetFields(bank), ['finance.accounts']);
+  const leer = V.questionSheetModel({ ref: apotheke }, []);
+  assert.deepEqual(leer.details, [], 'ein leerer Ausschnitt trägt keine Angabe');
 });
 
 test('[Fragen·Oberfläche] der Druck des Blatts ist eine Weitergabe mit Nachfrage', () => {
   const { AUSGABEWEGE_EINORDNUNG: EINORDNUNG } = require('../tools/lib/ausgabewege-einordnung.js');
-  const e = (EINORDNUNG || {}).flowGespraechsblatt;
-  assert.ok(e, 'flowGespraechsblatt ist eingeordnet');
+  const e = (EINORDNUNG || {}).openQuestionSheet;
+  assert.ok(e, 'openQuestionSheet ist eingeordnet');
   assert.equal(e.klasse, 'weitergabe');
   assert.equal(e.nachfrage, 'selbst');
 });

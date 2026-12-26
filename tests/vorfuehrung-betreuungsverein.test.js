@@ -32,7 +32,7 @@ test('[Betreuungsverein·Notfall] die Notfallkarte zeigt für Gerda, wen man anr
   const V = V_PRODUKT();
   const n = WERKZEUG.vorfuehrungNutzlastErzeugen({ sprache: 'de', daten: DEPOT, szenen: SZENEN, V, dokumentOrdner: ORDNER });
   V.setData(JSON.parse(JSON.stringify(n.depot)));
-  const zeilen = V.notfallKernModell();
+  const zeilen = V.cardModel();
   const kontakte = zeilen.find((z) => /Notfallkontakt/.test(String(z.label)));
   assert.ok(kontakte && /\+49 30 23125020/.test(String(kontakte.wert)), 'Notfallkontakte mit Telefon');
   const ablage = zeilen.find((z) => /Vorsorgevollmacht/.test(String(z.label)) && /mittlere Schublade/.test(String(z.wert)));
@@ -49,6 +49,6 @@ test('[Betreuungsverein·Notfall·Rot-Beweis] ohne Ablageort im Depot fehlt die 
     for (const k of Object.keys(o)) streiche(o[k]);
   })(depot);
   V.setData(depot);
-  const zeilen = V.notfallKernModell();
+  const zeilen = V.cardModel();
   assert.equal(zeilen.find((z) => /Vorsorgevollmacht/.test(String(z.label)) && /Schublade/.test(String(z.wert))), undefined);
 });

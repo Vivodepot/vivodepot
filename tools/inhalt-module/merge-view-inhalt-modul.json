@@ -1,0 +1,262 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "merge-view",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "MERGE_VIEW",
+  "eintraege": {
+    "menschen": {
+      "name": {
+        "satz": "fassungenRegisterMenschen"
+      },
+      "shown": [
+        "givenName",
+        "familyName",
+        "beziehung",
+        "birthDate",
+        "yearOfBirthIfTheExactDayIs",
+        "birthPlace",
+        "tel",
+        "email",
+        "street",
+        "houseNumber",
+        "postalCode",
+        "city",
+        "adresse",
+        "aufgabe",
+        "fachrichtung",
+        "notariatsnummer",
+        "anmerkung"
+      ]
+    },
+    "institutionen": {
+      "name": {
+        "satz": "fassungenRegisterStellen"
+      },
+      "shown": [
+        "art",
+        "tel",
+        "email",
+        "adresse",
+        "anmerkung"
+      ]
+    },
+    "mappe": {
+      "name": {
+        "satz": "importVollLabelMappe"
+      },
+      "title": [
+        "beschriftung",
+        "dateiname"
+      ],
+      "shown": [
+        "dateiname",
+        "aussteller",
+        "hinzugefuegtAm"
+      ],
+      "labels": {
+        "bereich": {
+          "satz": "mappeDetailBereich"
+        }
+      }
+    },
+    "posteingang": {
+      "name": {
+        "satz": "importVollLabelMappe"
+      },
+      "title": [
+        "dateiname"
+      ],
+      "shown": [
+        "eingelesenAm"
+      ]
+    },
+    "dokumente": {
+      "name": {
+        "satz": "importVollLabelMappe"
+      },
+      "shown": [
+        "gueltigAb",
+        "ablaufDatum",
+        "aktualisiertAm",
+        "partei",
+        "adresse"
+      ],
+      "labels": {
+        "gueltigAb": {
+          "satz": "dokumentDatumLabel"
+        },
+        "sektorId": {
+          "satz": "dokHinzuBereich"
+        }
+      }
+    },
+    "fragen": {
+      "name": {
+        "satz": "gespraechsblattFragenGruppe"
+      },
+      "title": [
+        "frage"
+      ],
+      "shown": [
+        "gestellt",
+        "antwort",
+        "antwortAm"
+      ],
+      "labels": {
+        "antwort": {
+          "satz": "fragenFeldAntwort"
+        },
+        "antwortVon": {
+          "satz": "fragenFeldAntwortVon"
+        },
+        "antwortAm": {
+          "satz": "fragenFeldAntwortAm"
+        }
+      }
+    },
+    "anfragen": {
+      "name": {
+        "satz": "importVollLabelAnfragen"
+      },
+      "line": [
+        "von",
+        "zweck"
+      ],
+      "shown": [
+        "grundlage",
+        "gueltigBis",
+        "empfangenAm"
+      ]
+    },
+    "zusammenstellungen": {
+      "name": {
+        "satz": "importVollLabelZusammenstellungen"
+      },
+      "shown": [
+        "erstelltAm"
+      ]
+    },
+    "empfaengerkreise": {
+      "name": {
+        "satz": "anzeigeSammelKreis"
+      },
+      "shown": [
+        "giltBis",
+        "stand"
+      ]
+    },
+    "verwalteteDepots": {
+      "name": {
+        "satz": "importVollLabelVerwalteteDepots"
+      },
+      "title": [
+        "bezeichnung",
+        "inhaberin"
+      ],
+      "shown": [
+        "inhaberin"
+      ]
+    },
+    "uebergabeProtokoll": {
+      "name": {
+        "satz": "importVollLabelUebergabeProtokoll"
+      },
+      "line": [
+        "empfaenger",
+        "zweck",
+        "umfang",
+        "zeitpunkt"
+      ]
+    },
+    "eigeneWidersprueche": {
+      "name": {
+        "satz": "uebergabeErklaerungArtWiderspruch"
+      },
+      "title": [
+        "gegenstand"
+      ],
+      "shown": [
+        "erklaertAm"
+      ]
+    },
+    "delegationsGeschichte": {
+      "name": {
+        "satz": "importVollLabelDelegationsGeschichte"
+      }
+    },
+    "bevollmaechtigte": {
+      "name": {
+        "satz": "importVollLabelBevollmaechtigte"
+      }
+    },
+    "schwangerschaften": {
+      "name": {
+        "satz": "importVollLabelSchwangerschaften"
+      }
+    },
+    "messwerte": {
+      "name": {
+        "satz": "dateinameMesswerte"
+      }
+    },
+    "feldDefinitionen": {
+      "title": [
+        "label"
+      ]
+    },
+    "situationFeldDefinitionen": {
+      "title": [
+        "label"
+      ]
+    },
+    "feldDefinitionenVerwaist": {
+      "title": [
+        "label"
+      ]
+    },
+    "codeListen": {
+      "title": [
+        "quelle"
+      ]
+    },
+    "situationen": {
+      "name": {
+        "satz": "importVollLabelSituationen"
+      }
+    },
+    "dokumentOrte": {
+      "name": {
+        "satz": "importVollLabelMappe"
+      }
+    },
+    "blattFelder": {
+      "name": {
+        "satz": "sucheQuelleAngehoerigenBlatt"
+      }
+    },
+    "angehoerigen_passwort_ort": {
+      "name": {
+        "satz": "importVollLabelAngehoerigenPasswortOrt"
+      },
+      "readable": true
+    },
+    "todUebergangsWege": {
+      "name": {
+        "satz": "importVollLabelTodUebergangsWege"
+      }
+    },
+    "ankerWechselEmpfehlung": {
+      "name": {
+        "satz": "importVollLabelAnkerWechselEmpfehlung"
+      }
+    },
+    "_dialog": {
+      "fields": 4,
+      "text": 200,
+      "excerpt": 80,
+      "before": 20,
+      "cut": "…"
+    }
+  }
+}

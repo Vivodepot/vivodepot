@@ -510,7 +510,7 @@
   {
    "seite": "app",
    "beispiel": "gerda",
-   "ansicht": "gespraechsblatt",
+   "ansicht": "question-sheet",
    "ziel": "freigabe",
    "adressat": "apotheke",
    "freigabe": [
@@ -535,7 +535,7 @@
   {
    "seite": "app",
    "beispiel": "gerda",
-   "ansicht": "gespraechsblatt",
+   "ansicht": "question-sheet",
    "adressat": "apotheke",
    "rolle": {
     "art": "person",
@@ -581,7 +581,7 @@
   {
    "seite": "app",
    "beispiel": "gerda",
-   "ansicht": "gespraechsblatt",
+   "ansicht": "question-sheet",
    "adressat": "bank",
    "rolle": {
     "art": "person",

@@ -16,28 +16,152 @@
       "einlesen",
       "akzeptiert",
       "erkennen",
-      "parse"
+      "parse",
+      "abgleich"
     ],
     "id": "xpersonenstand-geburt-kind",
     "kategorie": "sektor",
     "sektor": {
-      "getter": "xpersonenstand-geburt-kind.sektor@1"
+      "getter": "bereich-mit-rolle@1",
+      "mit": {
+        "rolle": "schutzbefohleneListe"
+      }
     },
     "nurImport": true,
     "xpsAbgleich": true,
     "einlesen": {
-      "wandler": "xpersonenstand-geburt-kind.einlesen@1"
+      "wandler": "person-details.import@1"
     },
     "akzeptiert": ".xml,application/xml,text/xml",
     "erkennen": {
-      "wandler": "xpersonenstand-geburt-kind.erkennen@1"
+      "wandler": "text-muster.erkennen@1",
+      "mit": {
+        "eines": [
+          {
+            "muster": "xmlns(:[\\w.-]+)?=\"http:\\/\\/xpsw\\.domap\\.de\\/xpsw\\d+\"",
+            "flags": ""
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "xpersonenstand-geburt-kind.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "xml",
+        "sektor": {
+          "getter": "bereich-mit-rolle@1",
+          "mit": {
+            "rolle": "schutzbefohleneListe"
+          }
+        },
+        "vorher": {
+          "muster": {
+            "muster": "<(?:[\\w.-]+:)?datenabruf2StA\\.AntwortGeburt(?:Synchron\\.018011|Asynchron\\.018012)[\\s>\\/]",
+            "flags": ""
+          },
+          "ablehnung": "importXpsKeineGeburtsantwort",
+          "grund": "kein-xpersonenstand-geburtsantwort"
+        },
+        "knoten": {
+          "register": "//registernummer",
+          "geburt": "//geburt",
+          "tag": "$geburt//geburtstag",
+          "kind": "//kind",
+          "namen": "$kind//kindNamen"
+        },
+        "quelle": {
+          "trenner": " · ",
+          "verbinden": [
+            "$register//standesamtsname",
+            {
+              "trenner": " ",
+              "verbinden": [
+                "$register/registerart/code",
+                {
+                  "trenner": "/",
+                  "verbinden": [
+                    "$register//erstbeurkundungsjahr",
+                    "$register//eintragsnummer"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "felder": [],
+        "listen": [
+          {
+            "liste": {
+              "rolle": "schutzbefohleneListe"
+            },
+            "gleichesKind": [
+              "birthDate",
+              "yearOfBirthIfTheExactDayIs"
+            ],
+            "braucht": "name",
+            "person": {
+              "name": {
+                "anzeigename": {
+                  "givenName": {
+                    "stelle": "$namen//vornamen",
+                    "wert": [
+                      {
+                        "alle": "//name"
+                      },
+                      "."
+                    ]
+                  },
+                  "familyName": [
+                    {
+                      "stelle": "$namen//geburtsname",
+                      "wert": [
+                        {
+                          "alle": "//name"
+                        },
+                        "."
+                      ]
+                    },
+                    {
+                      "stelle": "$namen//familienname",
+                      "wert": [
+                        {
+                          "alle": "//name"
+                        },
+                        "."
+                      ]
+                    }
+                  ]
+                }
+              },
+              "birthDate": {
+                "wert": "$tag//jahrMonatTag",
+                "pruefverfahren": "birth-date"
+              },
+              "yearOfBirthIfTheExactDayIs": {
+                "wert": [
+                  "$tag//jahr",
+                  "$tag//jahrMonat"
+                ],
+                "muster": {
+                  "muster": "^(\\d{4})",
+                  "flags": ""
+                },
+                "gruppe": 1,
+                "wennLeer": {
+                  "wert": "$tag//jahrMonatTag",
+                  "pruefverfahren": "birth-date"
+                }
+              },
+              "birthPlace": "$geburt//geburtsort"
+            }
+          }
+        ]
+      }
     },
     "texteGetter": {
       "label": "importXpsGeburtKindLabel",
       "quelle": "importXpsGeburtQuelle"
-    }
+    },
+    "abgleich": "kind"
   }
 }

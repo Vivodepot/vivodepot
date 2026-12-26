@@ -8,7 +8,7 @@
    mit denselben Ausdrücken auf beiden Seiten wird `T('studio:…', { p1: ausdruck, … })` mit Platzhaltern `{p1}` im Text.
    Jedes `data-en`/`data-en-ph`/`data-en-aria`/`data-en-html` wird `data-t…="studio:<schlüssel>.text"`; der deutsche Text
    bleibt im Markup als Rückfall. Die Texte stehen danach in tools/textsatz-de-studio-modul.json (Quellsprache) und
-   tools/textsatz-en-studio-modul.json; tools/build-studio-textsatz.js backt sie ins Studio.
+   tools/textsatz-en-studio-modul.json; das Studio liest sie seit 19.12.2026 beim Start aus den Modulen ab Werk.
 
    DIE SICHERUNG IST EIN VERGLEICH, KEINE REGEX: für jede Stelle wertet das Werkzeug beide Seiten des alten Aufrufs aus, mit
    eindeutigen Markern statt der Ausdrücke, und vergleicht sie mit dem Text samt Platzhaltern, den es ins Modul schreibt. Weicht

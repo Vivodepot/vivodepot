@@ -128,9 +128,9 @@ const AUSNAHMEN = [
   { ort: 'css', muster: /\.wizard-eingabe select\s*\{\s*font-size: 16px$/,
     grund: 'iOS-Zoomsperre: unter 16 px zoomt Safari beim Tippen in ein Feld. Der Kommentar an der Regel sagt '
       + '„kein Token, damit der mobile Breakpoint sie NICHT mit verkleinert" — ein Profil darf das auch nicht.' },
-  { ort: 'html', muster: /id="eingang-fehler-hinweis"/,
+  { ort: 'css', muster: /^#eingang-fehler-hinweis \{/,
     grund: 'Auffangposten des Eingangswegs (Befund F4, 22.09.2026): erscheint, wenn kein Modul geladen '
-      + 'werden konnte — auch dann, wenn das Stylesheet fehlt. Er darf von keinem Token abhängen.' },
+      + 'werden konnte — auch dann, wenn das Erscheinungsbild fehlt. Er darf von keinem Token abhängen.' },
 ];
 
 function ausgenommen(ort, ausschnitt) {
@@ -285,6 +285,7 @@ function jsZaehlen(teile, zeile, stellen) {
    das, was ein Produkt anwendet — darum zählt beim Kern das Stylesheet aus den Quellen mit, als eigener style-Block. */
 function _mitStilQuellen(roh, pfad) {
   if (path.resolve(pfad) !== path.resolve(KERN) || !roh.includes('\n<style id="schutz-stil">\n')) return roh;
+  roh = require('./lib/grundstil.js').mitGrundstil(roh);   // die Stilelemente sind im Repo leer
   const reihenfolge = path.join(REPO, 'tools', 'erscheinung', 'stil-reihenfolge.json');
   if (!fs.existsSync(reihenfolge)) return roh;
   const stil = JSON.parse(fs.readFileSync(reihenfolge, 'utf8'))

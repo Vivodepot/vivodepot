@@ -200,3 +200,42 @@ zu.
 war sie an eine Übergangsarchitektur gebunden, die mit v1 selbst endet (weil der App-Code dann
 ohnehin öffentlich und geprüft ausgeliefert wird, nicht mehr „exponiert")? Offene Frage, notiert
 im Bericht zur Repo-Umstellung auf v1 (13.08.2026).
+
+## Nachtrag 23.12.2026 — Texte, Dateinamen und Speicherschlüssel der Karte kommen aus dem Modul `card`
+
+**Anlass.** Entscheidung vom 19.12.2026: Der Kern trägt keine Inhalte. Für die Person ändert sich nichts.
+
+1. **Was umzieht.** Das Inhalts-Modul `card` nennt den Schlüssel, unter dem das Depot die Auswahl der Person führt (`store`), die Texte, die Wörter der
+   Dateinamen, die Wege der Ausgabe (Funktion des Formats, Medientyp, Endung) und die Kennung des Datensatzes. Die Felder, Schalter, Pflichtangaben, Reihenfolge und Längen standen schon in den Modulen
+   `card-*`. Die Funktionen im Kern heißen neutral (`cardModel`, `cardChoice`, `cardMeta`, `CARD_FIELDS`); die Rolle eines Feldes sagt, was
+   die Karte damit tut (`call`, `proxy`, `place`).
+2. **Was bleibt.** Der QR trägt nur Anruf-Ziele. Zurückgenommenes und Abgeschaltetes steht weder in Sicht noch Karte noch QR. Der gespeicherte Schlüssel
+   ist unverändert, auch in Depots früherer Fassungen.
+3. **Fehlt eine Angabe,** wird nicht gebaut; ebenso bei einem anderen gespeicherten Schlüssel, weil die Wahl der Person sonst ungelesen bliebe. Fehlt das
+   Modul zur Laufzeit, ist die Wahl nicht lesbar: Dann steht keine Angabe auf der Karte, und sie sagt, dass sie unvollständig ist.
+4. **Noch im Kern.** Die gezeichnete Seite der Karte (`zeichneNotfallkarte`) und der Datensatz im Standard (`notfallIpsBundle`); beide sind im Code als
+   Anschlussstelle benannt.
+
+```yaml
+konformitaet:
+  - aussage: >-
+      Texte, Dateinamen und Speicherschlüssel der Karte stehen im Modul card; fehlt eine Angabe oder weicht der Schlüssel ab, bricht der Bau ab.
+    zustand: erfuellt
+    herkunft: U2-ADR-077, Nachtrag 23.12.2026 Nr. 1, 3
+    pruefung:
+      - tests/card-module.test.js "[card] core and reader name neither the key of the saved choice nor a text of the card"
+      - tests/card-module.test.js "[card·Build] every gap, a second module and any other key for the saved choice stop the build"
+  - aussage: >-
+      Was die Person abgeschaltet hat, bleibt von der Karte weg; ist ihre Wahl nicht lesbar, steht keine Angabe darauf, und die Karte sagt es.
+    zustand: erfuellt
+    herkunft: U2-ADR-077, Nachtrag 23.12.2026 Nr. 2, 3
+    pruefung:
+      - tests/card-module.test.js "[card·Choice] the choice is saved under the same key as before, and what is switched off stays off"
+      - tests/card-module.test.js "[card·Strict] without the module the choice cannot be read: no detail, no contact, and the card says that it is incomplete"
+  - aussage: >-
+      Fehlt der Name des gespeicherten Schlüssels der Kartenauswahl, hält der Klartext-Export sie trotzdem zurück und zählt sie.
+    zustand: erfuellt
+    herkunft: U2-ADR-077, Nachtrag 23.12.2026
+    pruefung:
+      - tests/card-module.test.js "[card·Strict] without the key of the saved choice the plain export withholds it all the same"
+```

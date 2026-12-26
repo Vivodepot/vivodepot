@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { mitRegister } = require('./helfer/studio-register-probe.js');
 
 function generatorLaden(pfad) {
   const vorher = process.env.GENERATOR_HTML_PATH;
@@ -42,11 +43,9 @@ test('[Generator·Alt-Label] jede alte Beschriftung führt auf einen Bereich, de
   assert.equal(G.normBereich('Menschen'), 'people');
   assert.equal(G.normBereich('Vorsorge'), 'advanceCare');
 
-  // Der Kern führt dieselbe Tabelle als `_BEREICH_ALT_LABEL` — gelesen aus dem Quelltext, nicht nachgebaut.
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const block = /const _BEREICH_ALT_LABEL = Object\.freeze\(\{([\s\S]*?)\}\);/.exec(kern);
-  assert.ok(block, '_BEREICH_ALT_LABEL im Kern nicht gefunden — Anker verfehlt');
-  const kernTabelle = Object.fromEntries([...block[1].matchAll(/'([^']+)':\s*'([^']+)'/g)].map((m) => [m[1], m[2]]));
+  // Der Kern liest dieselbe Tabelle (`_BEREICH_ALT_LABEL`) seit 22.12.2026 aus dem Inhalts-Modul `bereichsnamen-frueher`.
+  const kernTabelle = require('./load-kern.js').ladeKern().V._BEREICH_ALT_LABEL;
+  assert.ok(Object.keys(kernTabelle).length > 0, 'die Tabelle des Produkts ist besetzt');
   for (const label of Object.keys(G.BEREICH_ALT_LABEL)) {
     assert.equal(G.BEREICH_ALT_LABEL[label], kernTabelle[label], '„' + label + '": Generator und Kern führen auf verschiedene Bereiche');
   }
@@ -55,15 +54,13 @@ test('[Generator·Alt-Label] jede alte Beschriftung führt auf einen Bereich, de
 test('[Generator·Alt-Label·Rot-Beweis] mit dem Archiv auf den deutschen IDs fällt die Probe', () => {
   const echt = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
   const deutsch = { people: 'meine-menschen', identity: 'identitaet', advanceCare: 'vorsorge', administration: 'verwaltung' };
-  const beginn = echt.indexOf('const BEREICH_ALT_LABEL = Object.freeze({');
-  const ende = echt.indexOf('});', beginn);
-  assert.ok(beginn > 0 && ende > beginn, 'BEREICH_ALT_LABEL im Generator nicht gefunden — Anker verfehlt');
-  let region = echt.slice(beginn, ende);
-  for (const [neu, alt] of Object.entries(deutsch)) region = region.replace('"' + neu + '"', '"' + alt + '"');
+  const mutiert = mitRegister(echt, (r) => {
+    for (const [wort, id] of Object.entries(r.bereichAltNamen)) if (deutsch[id]) r.bereichAltNamen[wort] = deutsch[id];
+  });
   const o = fs.mkdtempSync(path.join(os.tmpdir(), 'generator-alt-label-'));
   try {
     const kopie = path.join(o, 'generator.html');
-    fs.writeFileSync(kopie, echt.slice(0, beginn) + region + echt.slice(ende));
+    fs.writeFileSync(kopie, mutiert);
     const G = generatorLaden(kopie);
     assert.equal(G.normBereich('Menschen'), 'meine-menschen', 'Testaufbau: die Mutation muss greifen');
     assert.ok(!G.BEREICHE.includes(G.normBereich('Menschen')), 'der alte Wert darf kein Bereich sein — sonst beweist die Probe oben nichts');

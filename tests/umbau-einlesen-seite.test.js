@@ -74,8 +74,8 @@ test('[U-6·Seite] „Einlesen“ öffnet die Seite mit Ablagefläche, Wählen, 
   for (const a of ['data-einlesen-bereich', 'data-iz-ganzes', 'data-iz-beta', 'einlesen-wege']) {
     assert.ok(!inhalt.includes(a), 'kein weiterer Weg auf der Seite: ' + a);
   }
-  assert.ok(inhalt.includes('id="einlesen-shl" data-iz-shl-empfangen="1"') && inhalt.includes(S.shlEmpfangTitel), 'Freigabe-Link als eigene Zeile');
-  assert.ok(fs.readFileSync(KERN, 'utf8').includes("verdrahteEintritt('einlesen-shl', () => flowShlEmpfangen(''));"), 'Freigabe-Link ruft den Empfang');
+  assert.ok(inhalt.includes('id="einlesen-freigabe-link" data-iz-link-pickup="1"') && inhalt.includes(S.shlEmpfangTitel), 'Freigabe-Link als eigene Zeile');
+  assert.ok(fs.readFileSync(KERN, 'utf8').includes("verdrahteEintritt('einlesen-freigabe-link', () => flowLinkReceive(''));"), 'Freigabe-Link ruft den Empfang');
   assert.ok(sb.includes('class="nav-item aktiv" data-einlesen-schmal="1"'), 'der Eintrag der Seitenleiste ist als aktiv markiert');
 });
 
@@ -88,7 +88,7 @@ test('[U-3·Beta] die Übernahme aus der alten App ist eine Zeile in den Einstel
   const k = await imDepot(ladeKern({ backen: true }));
   const html = k.V.einstellungenHTML();
   assert.ok(html.includes('id="einst-beta-uebernehmen"') && html.includes(k.V.STRINGS.importBetaLabel.replace(/&/g, '&amp;')), 'Zeile in den Einstellungen');
-  assert.ok(fs.readFileSync(KERN, 'utf8').includes("if (ebeta) ebeta.onclick = () => flowImportDatei('vivodepot-beta');"), 'Verdrahtung');
+  assert.ok(fs.readFileSync(KERN, 'utf8').includes("if (ebeta) ebeta.onclick = () => flowImportDatei(importFormatWithRole('earlier-app').id);"), 'Verdrahtung');
 });
 
 test('[U-6·Erkannt] die Erkannt-Zeile nennt Datei, Herkunft und Ablage und bietet „Anderen Bereich wählen“', async () => {
@@ -128,9 +128,9 @@ test('[M26·Stelle] ohne Aussteller keine Stelle aus dem Wegnamen; mit Quelle im
   const her = V.uebersichtHerkunft({ eingabeArt: 'import', quelle: weg });
   assert.equal(her.text, S.urheberEingelesen, 'nur „eingelesen“');
   assert.equal(V.uebersichtHerkunft({ eingabeArt: 'import', quelle: weg + ' · Praxis Dr. Beispiel' }).text,
-    S.urheberEingelesen + ' ' + S.urheberVon + ' Praxis Dr. Beispiel');
+    S.urheberEingelesenVon.replace('{stelle}', 'Praxis Dr. Beispiel'));
   // Rot-Beweis: die alte Regel (quelle als Stelle) hätte den Wegnamen genannt.
-  const alt = (st) => S.urheberEingelesen + ' ' + S.urheberVon + ' ' + st.quelle;
+  const alt = (st) => S.urheberEingelesenVon.replace('{stelle}', st.quelle);
   assert.notEqual(alt({ quelle: weg }), her.text, 'die alte Regel nannte den Wegnamen');
 });
 

@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { ladeKern, HTML_PATH } = require('./load-kern.js');
-const BRUECKE = require('../share/austausch/gegenstelle.js');
+const BRUECKE = require(require('../tools/lib/seiten-fertigen.js').fertigerOrdner() + '/austausch/gegenstelle.js');
 
 const W = path.join(__dirname, '..');
 const MODUL = JSON.parse(fs.readFileSync(path.join(W, 'tests/fixtures/austausch/gegenstelle-probe.json'), 'utf8'));
@@ -179,6 +179,17 @@ test('[Austausch·Kern·Gleichlauf] Kern und Brücke nehmen dieselben Module an 
   }
   assert.deepEqual(abweichend, []);
   assert.equal(V.gegenstelleModulPruefen(MODUL).gueltig, true);
+  // The lists that go out are those of the bridge, neither more nor less; the bridge has its own, so nobody can widen it through a module.
+  const row = JSON.parse(fs.readFileSync(path.join(W, 'tools/format-module/zuordnung-format-angaben-modul.json'), 'utf8')).zeilen['remote-station'];
+  const source = fs.readFileSync(path.join(W, 'share/austausch/gegenstelle.js'), 'utf8');
+  const ofBridge = { signIn: [/anmeldung !== '([^']+)'/.exec(source)[1]], transport: [/transport !== '([^']+)'/.exec(source)[1]], scopes: [.../SCOPES = Object\.freeze\(\[([^\]]+)\]/.exec(source)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) };
+  assert.deepEqual(row, ofBridge);
+  // Ways and permissions come from the row `remote-station`: without it no station is let in, with another entry only that one.
+  const { kernelWithSettings } = require('./kernel-with-settings.js');
+  assert.equal(kernelWithSettings((rows) => { delete rows['remote-station']; }).gegenstelleModulPruefen(MODUL).grund, 'anmeldung', 'red proof');
+  const other = kernelWithSettings((rows) => { rows['remote-station'].transport = ['probe-way']; });
+  assert.equal(other.gegenstelleModulPruefen(MODUL).grund, 'transport');
+  assert.equal(other.gegenstelleModulPruefen(Object.assign({}, MODUL, { transport: 'probe-way' })).gueltig, true, 'a new way needs no change of the kernel');
   assert.ok(FAELLE.filter(([, m]) => !V.gegenstelleModulPruefen(m).gueltig).length >= 18, 'die Fälle weisen wirklich ab');
 });
 
@@ -416,15 +427,15 @@ test('[Austausch·Kern·Einstiege] Mappe und Patientenkurzakte: erst die Vereinb
   const roh = fs.readFileSync(HTML_PATH, 'utf8');
   assert.match(roh, /if \(_mappeSendenAngebot\(e\)\) \{\n\s+koerperHTML \+= '<button type="button" class="btn btn-sek" data-mappe-senden=/);
   assert.match(roh, /bSenden\.onclick = \(\) => mappeAktivBestaetigen\(_aktivFunde, \(\) => flowMappeSenden\(id\)\)/);
-  const ips = q('flowGesundheitFhirExport');
-  assert.ok(ips.indexOf("mitVereinbarung('fhir-ips'") < ips.indexOf('austauschSendenMitHinweis'), 'im Auszug nach der Vereinbarung');
-  assert.match(ips, /const senden = ipsStellen\.length \? /);
+  const ips = q('flowSummaryExport');
+  assert.ok(ips.indexOf("mitVereinbarung(format") < ips.indexOf('austauschSendenMitHinweis'), 'im Auszug nach der Vereinbarung');
+  assert.match(ips, /const senden = stellen\.length \? /);
   assert.match(ips, /\(_austauschBrueckeUrl\(\) && GEGENSTELLEN_VERWORFEN\.length\) \? \(\) => \{ if \(typeof ui !== 'undefined' && ui\.toast\) ui\.toast\(STRINGS\.austauschStelleNichtGeprueft, 'fehler'\)/, 'auch im Auszug wird der Ausfall genannt');
-  assert.match(ips, /new Blob\(\[ipsText\]/, 'derselbe Text wie die Datei');
+  assert.match(ips, /new Blob\(\[text\]/, 'derselbe Text wie die Datei');
   // Die Herausgabe aus dem Bereich endet auf der Seite „Fertig“ (flowAnlassExport): dort steht derselbe Weg, mit demselben Bündel.
   const anlass = q('flowAnlassExport');
-  assert.match(anlass, /const ipsText = ipsBundle \? JSON\.stringify\(ipsBundle, null, 2\) : '';/, 'derselbe Text wie die Datei der Herausgabe');
-  assert.match(anlass, /\(ipsText && _austauschBrueckeUrl\(\)\) \? gegenstellenFuer\(ipsText\) : \[\]/, 'nur mit Brücke und passender Stelle');
+  assert.match(anlass, /const summaryText = summary \? JSON\.stringify\(summary, null, 2\) : '';/, 'derselbe Text wie die Datei der Herausgabe');
+  assert.match(anlass, /\(summaryText && _austauschBrueckeUrl\(\)\) \? gegenstellenFuer\(summaryText\) : \[\]/, 'nur mit Brücke und passender Stelle');
   assert.ok(anlass.indexOf("mitVereinbarung('anlass:'") < anlass.indexOf('austauschSendenMitHinweis'), 'auf der Seite „Fertig“ nach der Vereinbarung');
   const fertig = (senden) => V.anlassFertigHTML({ stelle: '', zeit: '12:00', wege: [], qr: false, link: false, senden });
   assert.ok(fertig(true).includes('data-fertig-senden>' + V.STRINGS.austauschSendenKnopf + '<'), 'mit Stelle steht der Knopf auf der Seite');
@@ -437,8 +448,17 @@ test('[Austausch·Kern·Einstiege] Mappe und Patientenkurzakte: erst die Vereinb
 test('[Austausch·Kern·Marke] die Adresse der Brücke kommt aus dem Marken-Modul; ohne sie gibt es den Weg nicht', async () => {
   const marke = JSON.parse(fs.readFileSync(path.join(W, 'tools/marken/vivodepot-marke.json'), 'utf8'));
   assert.equal(marke.adressen.austauschBruecke, HERKUNFT + '/austausch/bruecke.html', 'die Adresse steht im Marken-Modul');
-  const { V } = ladeKern({ blank: true });
-  assert.equal(V._austauschBrueckeUrl(), null, 'Vorbedingung: ungebacken bringt keine Marke die Adresse');
+  // Das Produkt mit einer Marke ohne diese Adresse; alles andere, auch die Wege der Gegenstelle, trägt es.
+  const { _standardProduktBaken } = require('./load-kern.js');
+  const ordner = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'austausch-ohne-bruecke-'));
+  const text = _standardProduktBaken(fs.readFileSync(path.join(W, 'vivodepot.html'), 'utf8'));
+  const ohne = text.replace(/"austauschBruecke":\s*"[^"]*",?/g, '');
+  assert.notEqual(ohne, text, 'Vorbedingung: das Produkt trägt die Adresse');
+  fs.writeFileSync(path.join(ordner, 'vivodepot.html'), ohne);
+  const { V } = ladeKern({ blank: true, htmlPfad: path.join(ordner, 'vivodepot.html') });
+  fs.rmSync(ordner, { recursive: true, force: true });
+  assert.equal(V.gegenstelleModulPruefen(MODUL).gueltig, true, 'Vorbedingung: die Gegenstelle gilt');
+  assert.equal(V._austauschBrueckeUrl(), null, 'Vorbedingung: keine Marke bringt die Adresse');
   const a = aufbau();
   await assert.rejects(V.austauschSenden(MODUL, ENTLASSBRIEF, '18842-5', a.o), /austausch-keine-bruecke/);
   assert.deepEqual(a.geoeffnet, [], 'kein Fenster ohne Adresse');

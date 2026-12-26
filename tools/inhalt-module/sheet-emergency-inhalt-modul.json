@@ -1,0 +1,29 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "sheet-emergency",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "blocks": [
+      {
+        "block": "band",
+        "heading": "titel",
+        "caption": "untertitel"
+      },
+      {
+        "block": "corner",
+        "text": "name",
+        "pairs": "kurz",
+        "image": "qr"
+      },
+      {
+        "block": "numberList",
+        "numbers": "kontakte"
+      },
+      {
+        "block": "grid",
+        "rows": "angaben"
+      }
+    ]
+  }
+}

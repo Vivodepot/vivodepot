@@ -295,7 +295,7 @@ test('[Rechtsraum-Modul·Signatur] ein Modul, signiert von einem FREMDEN Key, wi
 
   const r = await V.verifiziereTemplateKette(certJws, modulJws, OPTS);
   assert.equal(r.gueltig, false);
-  assert.match(r.grund, /Signatur ungültig/);
+  assert.match(r.grund, /jws-signatur-ungueltig/);
 });
 
 test('[Rechtsraum-Modul·Signatur] ein manipuliertes Modul (Rechtsraum nachträglich geändert) wird abgelehnt', async () => {
@@ -314,5 +314,5 @@ test('[Rechtsraum-Modul·Signatur] ein manipuliertes Modul (Rechtsraum nachträg
 
   const r = await V.verifiziereTemplateKette(certJws, manipuliert, OPTS);
   assert.equal(r.gueltig, false);
-  assert.match(r.grund, /Signatur ungültig/);
+  assert.match(r.grund, /jws-signatur-ungueltig/);
 });

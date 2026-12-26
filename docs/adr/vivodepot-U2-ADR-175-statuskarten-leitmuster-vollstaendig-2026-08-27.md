@@ -133,3 +133,12 @@ verwaist nicht ein drittes Mal, wenn `bundid-vorgaenge` künftig auch migriert o
 **Noch offen — Rest-Fragmente neben bereits umgestellten Karten:** Identität & Person
 (`fruehere-namen`, `haustiere`), diverse Querverweis-Blöcke in mehreren Bereichen (Ausnahme,
 s. o.), `bundid-vorgaenge` und `bestattung-abschied` (Neubewertung fällig, s. o.).
+
+## Nachtrag 22.12.2026 — die Zuordnung steht in einem Modul
+
+Entscheidung vom 19.12.2026: Der Kern trägt keine Inhalte. Welche Felder auf welcher Karte stehen, sagt das Inhalts-Modul
+`tools/inhalt-module/statuskarten-inhalt-modul.json`. Wer eine Karte ergänzt, ändert dieses Modul, ein weiteres Inhalts-Modul oder das
+Bereichs-Template (`karten`), nicht den Kern. `SEKTION_STATUSKARTEN_CLUSTER` bleibt der Name der eingefrorenen Sicht darauf.
+Ein Feld ohne Karte erscheint wie bisher unter „Weiteres“.
+
+Probe: `tests/kern-raus-inhalt-modul-probe.test.js`.

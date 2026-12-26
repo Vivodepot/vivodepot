@@ -142,7 +142,7 @@ test('Stempeln ohne Sitzungs-Akteur wirft — keine vorgetäuschte Urheberschaft
   const { V } = ladeKern();
   await V.depotAnlegen(PW);   // kein akteurSelbstErklaeren
 
-  assert.throws(() => V.sektorFeldSetzen(STUB_SEKTOR, STUB_FELD, 'wert'), /Sitzungs-Akteur/,
+  assert.throws(() => V.sektorFeldSetzen(STUB_SEKTOR, STUB_FELD, 'wert'), { code: 'kein-akteur' },
     'ohne Akteur kann nicht gestempelt werden');
   // Vor jeder Mutation geworfen: weder Feldwert noch Provenance-Struktur entstanden.
   const data = V.getData();
@@ -156,8 +156,8 @@ test('Eigenschaft-Validierung: unbekannte Eigenschaft und fehlende Vollmachts-Gr
   const id = V.personSicherstellen('X');
   assert.throws(() => V.setzeSitzungsAkteur({ personId: id, eigenschaft: 'irgendwas' }), /eigenschaft/,
     "nur 'selbst' | 'unter-vollmacht'");
-  assert.throws(() => V.setzeSitzungsAkteur({ personId: id, eigenschaft: 'unter-vollmacht' }), /vollmachtsGrundlage/,
+  assert.throws(() => V.setzeSitzungsAkteur({ personId: id, eigenschaft: 'unter-vollmacht' }), /akteur-ohne-vollmachtsgrundlage/,
     'unter-vollmacht braucht eine Grundlage');
-  assert.throws(() => V.setzeSitzungsAkteur({ eigenschaft: 'selbst' }), /personId/,
+  assert.throws(() => V.setzeSitzungsAkteur({ eigenschaft: 'selbst' }), /akteur-ohne-person/,
     'Akteur braucht eine personId');
 });

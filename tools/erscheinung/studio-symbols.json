@@ -1,0 +1,29 @@
+{
+  "_beschreibung": "Symbols of the studio, section `symbols` of its appearance module (built by tools/erscheinungsbild-modul.js). frame: grid, stroke width, line cap and line join. frames: a different frame for single symbols.",
+  "frame": {
+    "grid": 24,
+    "stroke": 1.8,
+    "cap": "round",
+    "join": "round",
+    "size": 26
+  },
+  "frames": {
+    "tileNew": {
+      "stroke": 2,
+      "cap": "round",
+      "join": "miter"
+    },
+    "tileDraft": {
+      "cap": "butt"
+    }
+  },
+  "shapes": {
+    "tileNew": "<path d=\"M12 5v14M5 12h14\"/>",
+    "tileOpen": "<path d=\"M12 16V4m0 0-4 4m4-4 4 4M5 20h14\"/>",
+    "tilePerson": "<path d=\"M16 11a3 3 0 1 0-6 0 3 3 0 0 0 6 0zM5 20a7 7 0 0 1 14 0M19 8h3M20.500 6.500v3\"/>",
+    "tileDraft": "<path d=\"M6 3h9l4 4v14H6zM14 3v5h5\"/>",
+    "tileRequest": "<path d=\"M4 5h16v11H10l-4 4v-4H4z\"/><path d=\"M8 9.5h8M8 12.5h5\"/>",
+    "tileReceive": "<path d=\"M12 4v9m0 0-4-4m4 4 4-4\"/><path d=\"M4 15v5h16v-5\"/>",
+    "tileProvide": "<path d=\"M12 16V4m0 0-4 4m4-4 4 4\"/><path d=\"M5 20h14\"/>"
+  }
+}

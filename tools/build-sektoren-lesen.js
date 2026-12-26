@@ -43,7 +43,7 @@
    geschätzt) — wächst ein Bedürfnis, wächst die Liste HIER, benannt.
 
    Aufruf:
-     node tools/build-sektoren-lesen.js            → schreibt die Region
+     node tools/build-sektoren-lesen.js            → schreibt tools/lese-bereiche-modul.json
      node tools/build-sektoren-lesen.js --check    → schreibt nichts, meldet Drift (Exit 1)
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
@@ -51,15 +51,13 @@ const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 const KERN = path.join(REPO, 'vivodepot.html');
-const LESEN = path.join(REPO, 'vivodepot-lesen.html');
-const BEGIN = '/* SEKTOREN:BEGIN — generierter Bereich (tools/build-sektoren-lesen.js); Quelle: vivodepot.html V.bereicheAlle() (ladeKern) */';
-const ENDE = '/* SEKTOREN:END */';
+const MODUL = path.join(REPO, 'tools', 'lese-bereiche-modul.json');
 
 // Gemessen (grep über den heutigen SEKTOREN-Block, 17.09.2026) — s. Kopf-Kommentar.
 const BEREICH_SCHLUESSEL = Object.freeze([
   'id', 'label', 'format', 'icon', 'einfuehrungstext', 'exporte', 'wizards', 'wizardId', 'deckblatt', 'rollen', 'sektionen',
 ]);
-const ROLLEN_SCHLUESSEL = Object.freeze(['ankerNameFelder']);
+const ROLLEN_SCHLUESSEL = Object.freeze(['ankerNameFelder', 'instrumentTypUnterfeld', 'notfallKontakte']);   // notfallKontakte: ohne die Module der Notfallkarte zeigt die Lese-App daraus die Kontakte
 const SEKTION_SCHLUESSEL = Object.freeze(['id', 'label', 'felder']);
 const FELD_SCHLUESSEL = Object.freeze([
   'id', 'label', 'ausgabeLabel', 'typ', 'beispiel', 'hint', 'sensibel', 'optionen', 'sichtbarWenn', 'verborgenWenn',
@@ -112,7 +110,7 @@ function sektionFiltern(s, kartenTitel) {
    Situationen-Erzeuger (entfallen). Ein blinder Passthrough hätte hier zweierlei falsch
    gemacht: drei nie befüllte Zwischenspeicherfelder eingeführt und das zentrale
    Personen-Register aus der Lese-App entfernt. Beides ist HIER benannt, nicht in einer
-   späteren Handkorrektur an der generierten Region — die ginge beim nächsten Lauf wieder
+   späteren Handkorrektur am erzeugten Modul — die ginge beim nächsten Lauf wieder
    verloren. */
 
 // 1 · Reine Zwischenspeicher-Felder des Geburts-Assistenten (gebwiz) — zwischen Assistent-
@@ -276,48 +274,35 @@ function sektorenAusKern() {
   return raus;
 }
 
-function region(sektoren) {
-  return [
-    BEGIN,
-    'const SEKTOR_FORMATE = Object.freeze({',
-    "  FHIR_IPS: 'FHIR_IPS', SD_JWT_VC: 'SD_JWT_VC', W3C_VC: 'W3C_VC', EDCI: 'EDCI',",
-    "  ISO_18013: 'ISO_18013', MDOC: 'MDOC', GENERISCH: 'GENERISCH', VERWALTUNG: 'VERWALTUNG',",
-    '});',
-    'const SEKTOREN = Object.freeze(' + JSON.stringify(sektoren, null, 2) + ');',
-    ENDE,
-  ].join('\n');
+/* Das Inhalts-Modul der Lese-App (modulTyp `inhalt`, Kennung `lese-bereiche`); der Bau setzt es in den Steckplatz AB_WERK_INHALT_QUELLEN. */
+function modulText(sektoren) {
+  return JSON.stringify({ modulTyp: 'inhalt', inhalt: 'lese-bereiche', moduleVersion: 1, name: 'Bereiche der Lese-App',
+    zweck: 'Bereiche, Abschnitte und Felder, die die Lese-App zeigt. Erzeugt aus dem Kern: node tools/build-sektoren-lesen.js', eintraege: sektoren }, null, 2) + '\n';
 }
-
-function regionErsetzen(quelle, neu, datei) {
-  const a = quelle.indexOf(BEGIN), b = quelle.indexOf(ENDE);
-  if (a < 0 || b < 0) throw new Error('SEKTOREN-Marker fehlen in ' + datei);
-  return quelle.slice(0, a) + neu + quelle.slice(b + ENDE.length);
-}
+function bereicheAusModul(datei) { return JSON.parse(fs.readFileSync(datei || MODUL, 'utf8')).eintraege; }
 
 function main() {
   const check = process.argv.includes('--check');
   const sektoren = sektorenAusKern();
   console.log('build-sektoren-lesen: ' + sektoren.length + ' Bereiche aus dem Kern gelesen: '
     + sektoren.map((s) => s.id).join(', '));
-  const neuRegion = region(sektoren);
-  const q = fs.readFileSync(LESEN, 'utf8');
-  const neu = regionErsetzen(q, neuRegion, path.basename(LESEN));
-  if (neu === q) {
-    console.log('build-sektoren-lesen: kein Drift — die Lese-App führt dieselben Sektoren wie der Kern.');
+  const neu = modulText(sektoren);
+  if (fs.existsSync(MODUL) && fs.readFileSync(MODUL, 'utf8') === neu) {
+    console.log('build-sektoren-lesen: kein Drift — die Lese-App führt dieselben Bereiche wie der Kern.');
     return;
   }
   if (check) {
-    console.error('build-sektoren-lesen: DRIFT — vivodepot-lesen.html (SEKTOREN-Region)');
+    console.error('build-sektoren-lesen: DRIFT — tools/lese-bereiche-modul.json');
     console.error('  Abhilfe: node tools/build-sektoren-lesen.js');
     process.exit(1);
   }
-  fs.writeFileSync(LESEN, neu);
-  console.log('build-sektoren-lesen: Region geschrieben.');
+  fs.writeFileSync(MODUL, neu);
+  console.log('build-sektoren-lesen: Modul geschrieben.');
 }
 
 if (require.main === module) main();
 module.exports = {
-  sektorenAusKern, region, regionErsetzen, BEGIN, ENDE, KERN, LESEN,
+  sektorenAusKern, modulText, bereicheAusModul, KERN, MODUL,
   BEREICH_SCHLUESSEL, ROLLEN_SCHLUESSEL, SEKTION_SCHLUESSEL, KARTE_SCHLUESSEL, FELD_SCHLUESSEL, OPTION_SCHLUESSEL,
   bereichFiltern, sektionFiltern, karteFiltern, feldFiltern,
   PEOPLE_ZWISCHENSPEICHER_AUSGESCHLOSSEN, MENSCHEN_REGISTER_SEKTION, peopleSonderfallAnwenden,

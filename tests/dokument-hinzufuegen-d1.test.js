@@ -109,7 +109,7 @@ test('[D1·Blatt] Name aus dem Dateinamen, die Datei liegt im Depot', async () =
 
 test('[D1·Rot-Beweis] ohne den Ort-Aufruf im Speichern bliebe das Register leer', async () => {
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const stelle = '  if (ort) dokumentOrtSetzen(doc.id, ort);\n';
+  const stelle = '  if (ort) dokumentOrtSetzen(doc.id, ort, data);\n';
   assert.equal(quelle.split(stelle).length, 2, 'die Stelle im Kern ist genau einmal da');
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'dok-hinzu-d1-'));
   const datei = path.join(ordner, 'kern.html');

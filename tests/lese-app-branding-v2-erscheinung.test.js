@@ -4,13 +4,14 @@
    byte-gleiche Kopie der Kern-Fassung (Bedingung der Gegenlesung Kryptografie): die Probe unten vergleicht den Quelltext beider
    Listen Zeichen für Zeichen, mit Rot-Beweis. */
 const { test } = require('node:test');
+const { mitLeseStil } = require('../tools/lib/lese-fertigen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeLesen } = require('./load-lesen.js');
 const { ladeKern } = require('./load-kern.js');
 
-const LESEN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
+const LESEN = mitLeseStil(require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot-lesen.html')));
 const v2 = (tokens, extra) => ({ modulTyp: 'branding', moduleVersion: 2, herkunft: 'x', erscheinung: { tokens: { basis: tokens } }, ...(extra || {}) });
 const gesetzt = (document, n) => document.documentElement.style.getPropertyValue(n);
 
@@ -68,7 +69,7 @@ test('[U2-ADR-473·Lese-App] das Profil gewinnt gegen die Palette und geht beim 
 });
 
 /* Byte-Gleichheit der Sperrliste: der Text zwischen `Object.freeze([` und `]);` der beiden Deklarationen. */
-const KERN_TEXT = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN_TEXT = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot.html'));
 function listenText(text, name) {
   const kopf = 'const ' + name + ' = Object.freeze([';
   const a = text.indexOf(kopf);
@@ -94,12 +95,12 @@ test('[U2-ADR-473·Lese-App·Sperrliste] die Sperrliste der Lese-App ist byte-gl
   assert.ok(K.ERSCHEINUNG_PROFIL_GESPERRT.length >= 20, 'Vorbedingung: die Liste ist nicht leer gelaufen');
 });
 test('[U2-ADR-473·Lese-App·Sperrliste·Rot-Beweis] ein fehlender, ein umgestellter oder ein anders geschriebener Eintrag macht die Probe rot', () => {
-  const lesenOhne = LESEN.replace("'--ampel-rot-hc',\n]);", "\n]);");
+  const lesenOhne = LESEN.replace(',\n  "--ampel-rot-hc"\n]);', "\n]);");
   assert.notEqual(lesenOhne, LESEN, 'Vorbedingung: der letzte Eintrag steht in der Lese-App');
   assert.equal(sperrlisteAbweichung(KERN_TEXT, lesenOhne), 'Sperrliste weicht ab', 'fehlender Eintrag');
-  const umgestellt = LESEN.replace("'--error', '--warning',", "'--warning', '--error',");
+  const umgestellt = LESEN.replace('  "--error",\n  "--warning",', '  "--warning",\n  "--error",');
   assert.equal(sperrlisteAbweichung(KERN_TEXT, umgestellt), 'Sperrliste weicht ab', 'gleiche Menge, andere Folge');
-  const leerzeichen = LESEN.replace("'--error', '--warning',", "'--error',  '--warning',");
+  const leerzeichen = LESEN.replace('  "--error",\n  "--warning",', '  "--error", \n  "--warning",');
   assert.equal(sperrlisteAbweichung(KERN_TEXT, leerzeichen), 'Sperrliste weicht ab', 'gleicher Wert, andere Bytes');
   const zweiteKopie = LESEN + '\nconst _LESEN_ERSCHEINUNG_GESPERRT = Object.freeze([]);';
   assert.equal(sperrlisteAbweichung(KERN_TEXT, zweiteKopie), 'Deklaration fehlt oder steht doppelt');
@@ -114,7 +115,7 @@ function zuordnungVerstoesse(V, K, lesen = LESEN) {
   const root = t ? Object.fromEntries(t[1].split(';').map((x) => x.trim()).filter(Boolean).map((x) => x.split(/:\s*/))) : {};
   const gegen = Object.fromEntries(TAG_ZUORDNUNG);
   const v = [];
-  for (const [kernName, leseName] of Object.entries(V._LESEN_ERSCHEINUNG_ZUORDNUNG)) {
+  for (const [kernName, leseName] of Object.entries(V._lesenGestaltungWert('zuordnung', {}))) {
     const m = gegen[leseName] === kernName && /^#[0-9a-fA-F]{6}$/.test(root[leseName] || '') ? [null, root[leseName]] : null;
     if (!m) { v.push(leseName + ' ist in :root nicht als Gegenstück von ' + kernName + ' ausgewiesen'); continue; }
     if (V._LESEN_ERSCHEINUNG_AB_WERK[leseName].toLowerCase() !== m[1].toLowerCase()) v.push(leseName + ': Ab-Werk-Wert weicht von :root ab');

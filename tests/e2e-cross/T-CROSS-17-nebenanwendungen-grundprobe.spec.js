@@ -22,11 +22,8 @@
    der Nachweis bricht dann im LAUF und nicht erst beim nächsten Hash-Vergleich.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const path = require('node:path');
 const H = require('./support/helpers');
-
-const REPO = path.join(__dirname, '..', '..');
-const URL = (datei) => 'file://' + path.join(REPO, datei);
+const TEILER = require('../../tools/lib/teiler-fertigen.js');
 
 /* ── WIE DER NACHWEIS WIRKLICH GEHT, und der erste Entwurf ging es nicht ─────
    `VdCrypto` ist im Browser NICHT global — es ist eine `const` im Modul-Scope.
@@ -39,7 +36,7 @@ const URL = (datei) => 'file://' + path.join(REPO, datei);
    statisch über die Dateien vergleicht. Hier wird er IM LAUF gelesen — aus dem
    Dokument, das der Browser wirklich geladen hat. Das bricht genau dann, wenn
    der Block wechselt und diese Anwendung nicht mitgezogen wurde. */
-const BLOCK_HASH_ERWARTET = '4cd539cd564738e3f7d165235708bde0ea1253328fd5317e144a80b9a1d4fd98';
+const BLOCK_HASH_ERWARTET = 'e0d980652592cb2347c4f2b2e94db05d1e1b9c475cec2dfab7fa35001becd835';
 
 async function blockHashImLauf(page) {
   return page.evaluate(async () => {
@@ -110,7 +107,7 @@ test.describe('T-CROSS-17 Grundproben der drei Anwendungen ohne E2E', () => {
     test.setTimeout(90000);
     const ctx = await browser.newContext({ acceptDownloads: true });
     const p = await ctx.newPage();
-    await p.goto(URL('vivodepot-studio.html'));
+    await p.goto(require('../../tools/lib/studio-fertigen.js').studioGefertigtUrl());   // gefertigt wie ausgeliefert: die Quelldatei trägt kein Register
     await p.waitForSelector('#start-leer', { state: 'visible' });
     await pruefeGeneration4(p, 'Vorlagen-Erzeuger');
 
@@ -131,7 +128,7 @@ test.describe('T-CROSS-17 Grundproben der drei Anwendungen ohne E2E', () => {
     test.setTimeout(90000);
     const ctx = await browser.newContext({ acceptDownloads: true });
     const p = await ctx.newPage();
-    await p.goto(URL('vivodepot-schluessel-teilen.html'));
+    await p.goto('file://' + TEILER.gefertigtPfad(null, { rezept: TEILER.rezept() }));   // vivodepot-schluessel-teilen.html, gefertigt: Texte und Gestaltung kommen aus den Modulen des Rezepts
     await p.waitForSelector('#abschnitt-teilen', { state: 'attached' });
 
     /* Seit der Entscheidung „Teiler-Isolation" (23.08.2026, Kopfkommentar der Datei:
@@ -158,8 +155,7 @@ test.describe('T-CROSS-17 Grundproben der drei Anwendungen ohne E2E', () => {
     test.setTimeout(60000);
     const ctx = await browser.newContext();
     const p = await ctx.newPage();
-    await p.goto(URL('vivodepot-lesen.html'));
-    await p.waitForSelector('#weg-datei', { state: 'visible' });
+    await H.lesen.oeffnen(p);   // gefertigt wie ausgeliefert: Name und Gestaltung kommen aus den Modulen
     /* Die Mutation sitzt am GELADENEN Dokument: der Text des ersten <script>
        verliert die Generation-4-Primitiven. Genau so sähe eine Anwendung aus,
        die den Block-Wechsel nicht mitgemacht hat. */

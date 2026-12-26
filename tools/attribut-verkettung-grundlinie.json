@@ -12,8 +12,6 @@
     "aria-pressed|(drin ? 'true' : 'false')": 1,
     "aria-pressed|(kontrastAn ? 'true' : 'false')": 1,
     "aria-pressed|(nachtAn ? 'true' : 'false')": 1,
-    "cx|(mitte + 7)": 1,
-    "cx|(mitte - 7)": 1,
     "data-anfrage-geprueft|(eintrag.geprueft ? '1' : '0')": 1,
     "data-ausdruecklich-keine-setzen|bezug": 1,
     "data-ausdruecklich-keine-zuruecknehmen|bezug": 1,
@@ -35,7 +33,6 @@
     "data-k|esc(z.sektorId": 1,
     "data-lage|esc(b.id)": 1,
     "data-refm-bestaetigt|(gesetzt ? '1' : '')": 1,
-    "erfasst|(erfasst ? 'ja' : 'nein')": 1,
     "title|bezeichnung": 1
   }
 }

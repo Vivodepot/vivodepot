@@ -1,0 +1,859 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/inhalt-modul-schema.json",
+  "title": "Vivodepot Inhalts-Modul (Tabellen des Produkts)",
+  "description": "Ein Inhalts-Modul trägt eine Tabelle, die der Kern unter ihrer Kennung liest (inhaltAusModul). Es liefert nur Daten, nie Code: Braucht ein Eintrag eine Regel, nennt er die Kern-Mechanik beim Namen. Welche Spalten eine Tabelle hat, legt die lesende Stelle im Kern fest; dieses Schema prüft den Rahmen und dass der Inhalt reine Daten sind. Mehrere Module derselben Kennung werden aneinandergereiht.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "modulTyp",
+    "inhalt",
+    "moduleVersion",
+    "herkunft",
+    "eintraege"
+  ],
+  "$defs": {
+    "schluessel": {
+      "description": "Schlüssel einer Tabelle oder eines Eintrags.",
+      "type": "string",
+      "minLength": 1,
+      "not": {
+        "enum": [
+          "__proto__",
+          "constructor",
+          "prototype"
+        ]
+      }
+    },
+    "mechanik": {
+      "description": "Verweis auf eine Regel des Kerns: Name und Fassung, sonst kein Schlüssel im selben Objekt.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wandler"
+      ],
+      "properties": {
+        "wandler": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*@[1-9][0-9]*$"
+        }
+      }
+    },
+    "daten": {
+      "description": "Reine Daten; ein Objekt mit dem Schlüssel `wandler` ist immer ein Verweis auf die Kern-Mechanik.",
+      "if": {
+        "type": "object",
+        "required": [
+          "wandler"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/mechanik"
+      },
+      "else": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null",
+          "array",
+          "object"
+        ],
+        "items": {
+          "$ref": "#/$defs/daten"
+        },
+        "propertyNames": {
+          "$ref": "#/$defs/schluessel"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/daten"
+        }
+      }
+    },
+    "sheetText": {
+      "description": "One text of a sheet, by name: a part of the finished model, or a text the core writes.",
+      "enum": [
+        "titel",
+        "titelZusatz",
+        "person",
+        "asOf",
+        "purpose",
+        "stillOpen",
+        "withoutEntries",
+        "notOnFile",
+        "kopf",
+        "rechts",
+        "draftOf"
+      ]
+    },
+    "sheetBlock": {
+      "description": "One block of a flowing sheet: names from fixed lists and switches, never a measure, a colour, a wording or free text.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "title"
+          ],
+          "properties": {
+            "block": {
+              "const": "header"
+            },
+            "title": {
+              "$ref": "#/$defs/sheetText"
+            },
+            "extra": {
+              "$ref": "#/$defs/sheetText"
+            },
+            "person": {
+              "$ref": "#/$defs/sheetText"
+            },
+            "right": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/sheetText"
+              }
+            },
+            "spaceAfter": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part",
+            "stage",
+            "blocks"
+          ],
+          "properties": {
+            "block": {
+              "const": "each"
+            },
+            "part": {
+              "enum": [
+                "bloecke",
+                "bereiche",
+                "sektionen",
+                "abschnitte",
+                "zusatz"
+              ]
+            },
+            "stage": {
+              "enum": [
+                "gruppe",
+                "untergruppe",
+                "section",
+                "appendix"
+              ]
+            },
+            "openRows": {
+              "const": true
+            },
+            "skipEmpty": {
+              "const": true
+            },
+            "skipRepeated": {
+              "const": true
+            },
+            "blocks": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/sheetBlock"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "table"
+            },
+            "part": {
+              "enum": [
+                "zeilen"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "entries"
+            },
+            "part": {
+              "enum": [
+                "zeilen",
+                "kopf",
+                "felder"
+              ]
+            },
+            "colon": {
+              "const": true
+            },
+            "spaceAfter": {
+              "const": true
+            },
+            "stacked": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part",
+            "stage"
+          ],
+          "properties": {
+            "block": {
+              "const": "paragraph"
+            },
+            "part": {
+              "enum": [
+                "stand",
+                "saetze",
+                "anhang",
+                "hinweis",
+                "text",
+                "herkunftText",
+                "zeilen"
+              ]
+            },
+            "stage": {
+              "enum": [
+                "note",
+                "muted",
+                "sentence",
+                "small",
+                "value"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "list"
+            },
+            "part": {
+              "enum": [
+                "zeilen"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part",
+            "text"
+          ],
+          "properties": {
+            "block": {
+              "const": "note"
+            },
+            "part": {
+              "enum": [
+                "missing"
+              ]
+            },
+            "text": {
+              "$ref": "#/$defs/sheetText"
+            },
+            "single": {
+              "$ref": "#/$defs/sheetText"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "code"
+            },
+            "part": {
+              "enum": [
+                "qr"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "codes"
+            },
+            "part": {
+              "enum": [
+                "qrCodes"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "parts"
+          ],
+          "properties": {
+            "block": {
+              "const": "footer"
+            },
+            "parts": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "occasion",
+                  "author",
+                  "liability",
+                  "date",
+                  "moduleOrigin",
+                  "moduleState",
+                  "madeWith",
+                  "version",
+                  "withheld",
+                  "pageNumber",
+                  "documentSource"
+                ]
+              }
+            },
+            "grow": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "box"
+            },
+            "part": {
+              "enum": [
+                "hinweis"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "part"
+          ],
+          "properties": {
+            "block": {
+              "const": "signatures"
+            },
+            "part": {
+              "enum": [
+                "signatures"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "heading",
+            "caption"
+          ],
+          "properties": {
+            "block": {
+              "const": "band"
+            },
+            "heading": {
+              "enum": [
+                "titel"
+              ]
+            },
+            "caption": {
+              "enum": [
+                "untertitel"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "text",
+            "pairs",
+            "image"
+          ],
+          "properties": {
+            "block": {
+              "const": "corner"
+            },
+            "text": {
+              "enum": [
+                "name"
+              ]
+            },
+            "pairs": {
+              "enum": [
+                "kurz"
+              ]
+            },
+            "image": {
+              "enum": [
+                "qr"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "numbers"
+          ],
+          "properties": {
+            "block": {
+              "const": "numberList"
+            },
+            "numbers": {
+              "enum": [
+                "kontakte"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "block",
+            "rows"
+          ],
+          "properties": {
+            "block": {
+              "const": "grid"
+            },
+            "rows": {
+              "enum": [
+                "angaben"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "sheet": {
+      "description": "What stands where on a flowing sheet (`sheet-*`), read by the drawing in core, reading app and studio. Which names must appear says SHEET_MANDATORY there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocks"
+      ],
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sheetBlock"
+          }
+        }
+      }
+    },
+    "cardSheet": {
+      "description": "The sheet of the card (`card`, `sheet`): names only, never a wording. The core holds the floor of the type and what the footer must carry.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page",
+        "format",
+        "description",
+        "minPt",
+        "footer",
+        "parts",
+        "sizes",
+        "colours"
+      ],
+      "properties": {
+        "page": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+        },
+        "format": {
+          "description": "The page when the app starts without an appearance; the build holds it to `pdf.blatt` of the appearance.",
+          "enum": [
+            "a3",
+            "a4",
+            "a5",
+            "a6",
+            "letter",
+            "legal",
+            "government-letter"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+        },
+        "minPt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "small",
+            "footer"
+          ],
+          "properties": {
+            "text": {
+              "type": "number",
+              "minimum": 8
+            },
+            "small": {
+              "type": "number",
+              "minimum": 7.5
+            },
+            "footer": {
+              "type": "number",
+              "minimum": 5.5
+            }
+          }
+        },
+        "footer": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "prefixItems": [
+            {
+              "const": "madeWith"
+            }
+          ],
+          "items": {
+            "enum": [
+              "madeWith",
+              "note",
+              "holder",
+              "asOf"
+            ]
+          }
+        },
+        "parts": {
+          "type": "object",
+          "minProperties": 7,
+          "maxProperties": 7,
+          "propertyNames": {
+            "enum": [
+              "titel",
+              "untertitel",
+              "name",
+              "kurz",
+              "qr",
+              "kontakte",
+              "angaben"
+            ]
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "form",
+                  "text"
+                ],
+                "properties": {
+                  "form": {
+                    "enum": [
+                      "heading",
+                      "caption"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "form",
+                  "roles"
+                ],
+                "properties": {
+                  "form": {
+                    "enum": [
+                      "text",
+                      "pairs",
+                      "numbers"
+                    ]
+                  },
+                  "roles": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "form"
+                ],
+                "properties": {
+                  "form": {
+                    "enum": [
+                      "image",
+                      "rows"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "sizes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "caption",
+            "title",
+            "value",
+            "number",
+            "small",
+            "footer"
+          ],
+          "properties": {
+            "heading": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            },
+            "caption": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            },
+            "title": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            },
+            "number": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            },
+            "small": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            },
+            "footer": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            }
+          }
+        },
+        "colours": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "band",
+            "bandText",
+            "area"
+          ],
+          "properties": {
+            "band": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            },
+            "bandText": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            },
+            "area": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "modulTyp": {
+      "const": "inhalt"
+    },
+    "inhalt": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Kennung der Tabelle; unter ihr liest der Kern."
+    },
+    "moduleVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "herkunft": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "description": "Nur Auskunft: Name der Tabelle im Kern."
+    },
+    "quellen": {
+      "description": "Nur Auskunft: Herkunft und Lizenz je Teil der Tabelle; der Kern liest dieses Feld nicht.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "herkunft"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "herkunft": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "eintraege": {
+      "description": "Die Tabelle, als Liste oder als Objekt je Schlüssel, nie leer.",
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/daten"
+          }
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "not": {
+            "required": [
+              "wandler"
+            ]
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/schluessel"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/daten"
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "inhalt"
+        ],
+        "properties": {
+          "inhalt": {
+            "type": "string",
+            "pattern": "^sheet-"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "eintraege": {
+            "$ref": "#/$defs/sheet"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "inhalt"
+        ],
+        "properties": {
+          "inhalt": {
+            "const": "card"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "eintraege": {
+            "properties": {
+              "sheet": {
+                "$ref": "#/$defs/cardSheet"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

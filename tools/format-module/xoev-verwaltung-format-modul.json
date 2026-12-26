@@ -17,9 +17,11 @@
       "dateiname",
       "dateinameStandard",
       "toast",
-      "baue"
+      "baue",
+      "feldTabelle"
     ],
     "id": "xoev-verwaltung",
+    "release": "none",
     "kategorie": "sektor",
     "sektor": "administration",
     "rechtsraumGebunden": true,
@@ -29,8 +31,41 @@
     "dateiname": "dateinameVerwaltung",
     "dateinameStandard": "FIM",
     "baue": {
-      "wandler": "xoev-verwaltung.baue@1"
+      "wandler": "angaben-schreiben.baue@1",
+      "mit": {
+        "huelle": {
+          "standard": {
+            "aus": "angabe",
+            "format": "fim-json",
+            "angabe": "standard"
+          },
+          "bezugsdatensatz": "fim-baukasten",
+          "bezugsstand": {
+            "aus": "bezugsstand",
+            "tabelle": "fim-bezuege"
+          },
+          "freigabestatusListe": {
+            "aus": "angabe",
+            "format": "fim-json",
+            "angabe": "freigabestatusListe"
+          },
+          "erstelltAm": {
+            "aus": "zeitpunkt"
+          },
+          "felder": {
+            "aus": "bezuege",
+            "tabelle": "fim-bezuege",
+            "schluessel": "fimFeld"
+          },
+          "stammdaten": {
+            "aus": "zuordnung",
+            "zuordnung": "xoev-verwaltung",
+            "sprachfrei": true
+          }
+        }
+      }
     },
+    "feldTabelle": "xoev-verwaltung",
     "texte": {
       "toast": "exportVerwaltungFertig"
     },
@@ -55,10 +90,37 @@
     "sektor": "administration",
     "akzeptiert": ".json,application/json",
     "erkennen": {
-      "wandler": "xoev-verwaltung.erkennen@1"
+      "wandler": "json-form.erkennen@1",
+      "mit": {
+        "alle": [
+          {
+            "feld": "datensatz",
+            "art": "objekt"
+          },
+          {
+            "feld": "nachrichtentyp",
+            "muster": {
+              "muster": "^vivodepot\\.verwaltung\\.\\d{4}$",
+              "flags": ""
+            }
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "xoev-verwaltung.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "json",
+        "felder": [
+          {
+            "zuordnung": "xoev-verwaltung",
+            "aus": [
+              "datensatz",
+              "stammdaten"
+            ]
+          }
+        ]
+      }
     },
     "texte": {
       "hinweis": "einlesenBundidHinweis"

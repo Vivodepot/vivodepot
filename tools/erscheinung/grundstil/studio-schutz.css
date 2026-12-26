@@ -1,0 +1,4 @@
+/* Schutz-CSS des Studios (K-S2, 19.12.2026), wie „schutz-stil“ in vivodepot.html: gilt mit und ohne Erscheinungsbild-Modul und wird von
+   erscheinungsbildAnwenden zusätzlich als letztes Blatt angelegt. Der Fokus bleibt sichtbar, auch wenn kein Modul eine Farbe setzt.
+   Die Breite steht als `medium` (3 px) im Schutz-CSS, damit kein Modul sie nimmt; der Abstand kommt aus dem Modul. Ohne !important wie bis K-S2 (.as-titel:focus bleibt ohne Ring); ein Modul darf :focus-visible ohnehin nicht tragen (ERSCHEINUNGSBILD_REGELN.geschuetzt). */
+:focus-visible { outline: medium solid var(--salbei-dunkel, currentColor); outline-offset: var(--st-fokus-abstand, 0); }

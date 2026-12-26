@@ -1,0 +1,44 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "json",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 6,
+    "schluessel": [
+      "id",
+      "role",
+      "kategorie",
+      "nurImport",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "json",
+    "role": "whole-depot",
+    "kategorie": "depot",
+    "nurImport": true,
+    "akzeptiert": "",
+    "erkennen": {
+      "wandler": "text-muster.erkennen@1",
+      "mit": {
+        "eines": [
+          {
+            "muster": "\"vivodepot-klartext-export\"|\"sektoren\"\\s*:",
+            "flags": ""
+          }
+        ]
+      }
+    },
+    "parse": {
+      "wandler": "json.parse@1"
+    },
+    "texte": {
+      "ablehnung": "importMigrationFehler"
+    },
+    "texteGetter": {
+      "label": "importJsonLabel"
+    }
+  }
+}

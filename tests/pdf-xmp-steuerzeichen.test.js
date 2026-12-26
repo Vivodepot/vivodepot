@@ -5,14 +5,15 @@
    Geprüft wird der Baustein so, wie er im Kern steht und wie die Lese-App ihn trägt (erzeugt aus derselben Quelle,
    tools/build-pdf-schrift-lesen.js), mit dem echten jsPDF des Produkts. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { echtesJsPdf } = require('./ausgabe-fang.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-const LESEN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').listenFuellen(mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html')));
+const LESEN = require('../tools/lib/ab-werk-listen.js').listenFuellen(mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot-lesen.html')));
 const VERBOTEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 // Das XMP steht im PDF als UTF-8-Binärzeichenkette; U+FFFE/U+FFFF sind dort EF BF BE/BF, ein einzelnes Surrogat ED A0–BF xx.
 const VERBOTEN_UTF8 = /\xEF\xBF[\xBE\xBF]|\xED[\xA0-\xBF][\x80-\xBF]/;

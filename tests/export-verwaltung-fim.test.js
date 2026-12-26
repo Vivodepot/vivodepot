@@ -1,8 +1,8 @@
 'use strict';
 /* Probe: der Export `xoev-verwaltung` gibt FIM aus (18.12.2026).
    Die Kennung bleibt (gespeicherte Einstellungen, Rechtsraum-Modul, alte Dateien), der Inhalt ist der FIM-Export
-   `fimVerwaltung`: FIM-Baukasten (XDatenfelder, Fassung je Baustein wie im Portal), je Feld Kennung und gepinnte Fassung (U2-ADR-456), Bezugsstand
-   `FIM_BEZUEGE_STAND`. Das frühere eigene JSON (`vivodepot.verwaltung.0001`) wird nicht mehr geschrieben, aber weiter
+   `fim-json`: FIM-Baukasten (XDatenfelder, Fassung je Baustein wie im Portal), je Feld Kennung und gepinnte Fassung (U2-ADR-456), Bezugsstand
+   `stand` der Bezugstabelle. Das frühere eigene JSON (`vivodepot.verwaltung.0001`) wird nicht mehr geschrieben, aber weiter
    gelesen (tests/import-erkennung-xoev-fim.test.js). Das Standards-Register führt den Weg unter dem FIM-Eintrag, der
    Wächter der Ausgabewege meldet für ihn keine Lücke mehr; das PDF steht im selben Herausgabe-Fenster daneben.
    Gemessen am geladenen Kern und an den Register-Dateien. */

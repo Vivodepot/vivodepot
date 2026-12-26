@@ -1,0 +1,21 @@
+/* Anordnung der Abholseite für Anfragen und Vorlagen (share/anfrage.html). Teil des Moduls tools/erscheinung/seiten-stil-modul.json;
+   tools/lib/seiten-fertigen.js setzt daraus und aus dem Bereich TEILEN-ERSCHEINUNG das eine Stilblatt der Seite zusammen. Die Regeln
+   verweisen nur auf Token. Keine Schrift als Datei: die Systemschrift genügt für diese kleine Seite und braucht keinen Abruf. */
+/* Das Aussehen der Elemente kommt aus den Formatvorlagen (Bereich oben, Wurzel .vd-formate am body); hier steht nur Anordnung. */
+body { font-family: var(--font-inter); line-height: 1.6; max-width: 640px; margin: var(--abstand-7-5) auto; padding: 0 var(--abstand-4); color: var(--ink); background: var(--cream); }
+h2 { margin: 0 0 var(--abstand-2); overflow-wrap: anywhere; }
+.vd-karte { padding: var(--abstand-5); margin: var(--abstand-5) 0; }
+.vd-karte > :first-child { margin-top: 0; }
+.vd-fehler { margin: 0; }
+button { cursor: pointer; }
+a { color: var(--link); overflow-wrap: anywhere; }
+#vorlage-felder { padding-left: var(--abstand-4-5); margin: var(--abstand-2) 0 var(--abstand-4-5); }
+#vorlage-felder li { overflow-wrap: anywhere; }
+.sprachwahl { display: flex; justify-content: flex-end; gap: var(--abstand-2); margin-bottom: var(--abstand-2); }
+[hidden] { display: none !important; }
+#pruefung dl { margin: 0 0 var(--abstand-4); }
+#pruefung dt { font-weight: var(--fw-semibold); margin-top: var(--abstand-2-5); }
+#pruefung dd { margin: var(--abstand-0-5) 0 0; overflow-wrap: anywhere; }
+#pruefung .abdruck { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; }
+#pruefung-ergebnis[data-ergebnis="passt"] { color: var(--link); font-weight: var(--fw-semibold); }
+#pruefung-ergebnis[data-ergebnis="passt-nicht"], #pruefung-ergebnis[data-ergebnis="nicht-lesbar"] { color: var(--feld-fehler-schrift); font-weight: var(--fw-semibold); }

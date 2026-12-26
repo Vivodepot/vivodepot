@@ -13,11 +13,6 @@
    "notiz": "Liegt in einem Headroom-Bereich von tools/font-subset.py, der beim Zuschnitt vollständig behalten wurde — fehlt also schon in der Inter-Quelle, kein Zuschnitt-Verlust."
   },
   {
-   "cp": "U+21E2",
-   "grund": "quelle",
-   "notiz": "Liegt in einem Headroom-Bereich von tools/font-subset.py, der beim Zuschnitt vollständig behalten wurde — fehlt also schon in der Inter-Quelle, kein Zuschnitt-Verlust."
-  },
-  {
    "cp": "U+2259",
    "grund": "quelle",
    "notiz": "Liegt in einem Headroom-Bereich von tools/font-subset.py, der beim Zuschnitt vollständig behalten wurde — fehlt also schon in der Inter-Quelle, kein Zuschnitt-Verlust."
@@ -99,11 +94,6 @@
    "cp": "U+27E7",
    "grund": "nur-code",
    "notiz": "Nur in Code-Kommentaren (β, ②, ⟦M⟧, ⟹, ⟺)."
-  },
-  {
-   "cp": "U+27F9",
-   "grund": "nur-code",
-   "notiz": "Nur in Code-Kommentaren (β, ②, ⟦M⟧, ⟹, ⟺). In der Quelle vorhanden (Inter 4.001), beim Zuschnitt nicht behalten, weil der Kern das Zeichen damals noch nicht verwendete; ein neuer Zuschnitt holt es zurück, sobald es sichtbar gebraucht wird."
   },
   {
    "cp": "U+27FA",
@@ -226,7 +216,7 @@
    "von": "U+0370",
    "bis": "U+04FF",
    "grund": "nur-export",
-   "region": "AB_WERK_IPS_BEGLEITTEXT",
+   "region": "AB_WERK_BEGLEITTEXT",
    "notiz": "Griechisch und Kyrillisch der IPS-Begleittexte in 24 EU-Sprachen (eine nicht öffentliche Datei). Sie gehen nur als FHIR-Narrativ in die Exportdatei; die App zeichnet sie nicht mit ihrer Schrift. Geprüft: kein Zeichen dieses Bereichs kommt in einem der vier Produkte außerhalb der Region vor — einzeln gelistete Codepunkte (β) gehen vor."
   }
  ]

@@ -13,6 +13,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 // nur-privat: der Test gegen die echten SBOM-Träger braucht die Studio-Datei, die der Zuschnitt zurückhält.
 const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -51,7 +52,7 @@ test('[SBOM-Pflege] echte vivodepot.html + echte SBOM: keine Drift (Positivkontr
 });
 
 test('[TR-03183] die erzeugte SBOM trägt alle sechs Pflichtfelder', () => {
-  const html = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const html = mitBibliothekenLesen(ECHTE_HTML);
   const bisherig = JSON.parse(fs.readFileSync(ECHTE_SBOM, 'utf8'));
   const neu = erzeugeSBOM(html, bisherig);
 
@@ -87,7 +88,7 @@ test('[TR-03183] die erzeugte SBOM trägt alle sechs Pflichtfelder', () => {
 test('[Negativprobe / Rotmachbarkeit] eine gepflanzte Versions-Drift wird gefunden', () => {
   // Volle echte HTML als Grundlage (nicht die Mini-Fixture) — font-face/Code-Listen müssen
   // vorhanden sein, damit erzeugeSBOM() durchläuft; nur die jspdf-Marker-Version wird gekippt.
-  const echtesHtml = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const echtesHtml = mitBibliothekenLesen(ECHTE_HTML);
   const gekippt = ersetzeEindeutig(echtesHtml,
     '@vd-lib name="jspdf" version="4.2.1"', '@vd-lib name="jspdf" version="4.2.2"', 'jspdf#version-Marker')
     .split('pkg:npm/jspdf@4.2.1').join('pkg:npm/jspdf@4.2.2');
@@ -111,7 +112,7 @@ test('[Negativprobe / Rotmachbarkeit] eine gepflanzte Versions-Drift wird gefund
 });
 
 test('[Rotmachbarkeit] ein fehlendes Pflichtfeld im BISHERIGEN Stand wird als Drift erkannt', () => {
-  const html = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const html = mitBibliothekenLesen(ECHTE_HTML);
   const bisherig = JSON.parse(fs.readFileSync(ECHTE_SBOM, 'utf8'));
   const neu = erzeugeSBOM(html, bisherig);
 
@@ -149,7 +150,7 @@ test('[SBOM-Pflege] ersetzeAlle ersetzt JEDES Vorkommen (freier Beschreibungstex
 /* ── Von Hand gepflegte Komponenten (15.09.2026): erhalten, und --check meldet eine fehlende ── */
 
 function mitSbomArgs(sbomObjekt, fn) {
-  const html = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const html = mitBibliothekenLesen(ECHTE_HTML);
   const htmlPfad = tempDatei(html, '.html');
   const sbomPfad = tempDatei(JSON.stringify(sbomObjekt, null, 2) + '\n', '.json');
   const alteArgv = process.argv;
@@ -174,7 +175,7 @@ test('[SBOM-Pflege·Handgepflegt] font-inter-pdf ist registriert und steht in de
 });
 
 test('[SBOM-Pflege·Handgepflegt] beim Neuschreiben bleibt eine nicht erzeugte Komponente an ihrer Stelle erhalten', () => {
-  const html = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const html = mitBibliothekenLesen(ECHTE_HTML);
   const bisherig = JSON.parse(fs.readFileSync(ECHTE_SBOM, 'utf8'));
   const neu = erzeugeSBOM(html, bisherig);
   assert.deepEqual(neu.components.map((c) => c.name), bisherig.components.map((c) => c.name), 'dieselben Komponenten in derselben Reihenfolge');
@@ -233,7 +234,7 @@ test('[SBOM-Pflege·xShare] die echte SBOM führt die drei Zeichen mit SHA-256 u
 });
 
 test('[SBOM-Pflege·pako·Rot-Beweis] ohne pako-Kopfzeile im Bundle entfällt die Unterkomponente — die Drift zeigt es', () => {
-  const html = fs.readFileSync(ECHTE_HTML, 'utf8').replace('/*! pako 2.1.0', '/*! pakx 2.1.0');
+  const html = mitBibliothekenLesen(ECHTE_HTML).replace('/*! pako 2.1.0', '/*! pakx 2.1.0');
   const bisherig = JSON.parse(fs.readFileSync(ECHTE_SBOM, 'utf8'));
   const leer = fs.mkdtempSync(path.join(os.tmpdir(), 'sbom-leer-'));   // die Studio-Kopie gleicht dem veränderten Kern nicht
   const neu = erzeugeSBOM(html, bisherig, undefined, leer);
@@ -271,14 +272,14 @@ function fehlendeKopfzeilen(html, sbom) {
 }
 
 test('[SBOM·Klasse] jede Bibliothek mit eigener Kopfzeile in einem eingebetteten Block steht in der SBOM', () => {
-  const html = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const html = mitBibliothekenLesen(ECHTE_HTML);
   const sbom = JSON.parse(fs.readFileSync(ECHTE_SBOM, 'utf8'));
   assert.ok(kopfzeilenInBloecken(html).some((b) => b.name === 'pako'), 'Vorbedingung: die pako-Kopfzeile wird gefunden');
   assert.deepEqual(fehlendeKopfzeilen(html, sbom), []);
 });
 
 test('[SBOM·Klasse·Rot-Beweis] eine gepflanzte Kopfzeile „fflate 0.8.2“ im jsPDF-Block fällt, eine andere pako-Version auch', () => {
-  const html = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const html = mitBibliothekenLesen(ECHTE_HTML);
   const sbom = JSON.parse(fs.readFileSync(ECHTE_SBOM, 'utf8'));
   const gepflanzt = html.replace('/*! pako 2.1.0', '/*! fflate 0.8.2 https://github.com/101arrowz/fflate */ /*! pako 2.1.0');
   assert.deepEqual(fehlendeKopfzeilen(gepflanzt, sbom), ['fflate 0.8.2 (im Block jspdf)']);
@@ -314,7 +315,7 @@ function fehlendePakete(html, sbom) {
 }
 
 test('[SBOM·Bündel] jedes in einen eingebetteten Block gebündelte npm-Paket steht in der SBOM, mit Name, Version und Hash', () => {
-  const html = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const html = mitBibliothekenLesen(ECHTE_HTML);
   const sbom = JSON.parse(fs.readFileSync(ECHTE_SBOM, 'utf8'));
   const pakete = gebuendeltePakete(html);
   assert.ok(pakete.has('@noble/hashes') && pakete.has('@noble/curves'), 'Vorbedingung: die gebündelten noble-Pakete werden gefunden');
@@ -323,7 +324,7 @@ test('[SBOM·Bündel] jedes in einen eingebetteten Block gebündelte npm-Paket s
 });
 
 test('[SBOM·Bündel·Rot-Beweis] ein gepflanztes drittes Paket fällt, eine Unterkomponente ohne Hash auch', () => {
-  const html = fs.readFileSync(ECHTE_HTML, 'utf8');
+  const html = mitBibliothekenLesen(ECHTE_HTML);
   const sbom = JSON.parse(fs.readFileSync(ECHTE_SBOM, 'utf8'));
   const gepflanzt = html.replace('// ── Modul node_modules/@noble/hashes/utils.js ──', '// ── Modul node_modules/@erfunden/probe/x.js ──\n// ── Modul node_modules/@noble/hashes/utils.js ──');
   assert.deepEqual(fehlendePakete(gepflanzt, sbom).filter((z) => z.startsWith('@erfunden')), ['@erfunden/probe (im Block noble-post-quantum)']);

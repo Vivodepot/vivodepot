@@ -1,7 +1,7 @@
 'use strict';
 /* Jedes Depot, das die Lese-App öffnet, läuft durch einen Einstieg, der die Signaturketten der Sprachmodule zuerst prüft (Voll, Sub, Klartext, Klartext-roh, Empfänger-QR).
    Vorher lief die Prüfung nur an zwei der vier Stellen: eine Klartext-Datei mit gültig signiertem Sprachmodul zeigte ihre Zusicherungssätze nicht in der Modulsprache.
-   Wächter: `_foldVollmachtenLesen(` steht nur im Einstieg; Rot-Beweis: eine Zuweisung daran vorbei; Verhalten: signiertes Modul in einer Klartext-Datei. */
+   Wächter: `_upgradeOpenedDepot(` steht nur im Einstieg; Rot-Beweis: eine Zuweisung daran vorbei; Verhalten: signiertes Modul in einer Klartext-Datei. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -11,7 +11,7 @@ const { ladeLesen } = require('./load-lesen.js');
 
 const QUELLE = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
 
-/* Stellen im Quelltext, an denen `_foldVollmachtenLesen(` AUFGERUFEN wird (nicht die Definition, nicht Kommentare), mit dem Namen der umgebenden Funktion. */
+/* Stellen im Quelltext, an denen `_upgradeOpenedDepot(` AUFGERUFEN wird (nicht die Definition, nicht Kommentare), mit dem Namen der umgebenden Funktion. */
 function ohneKommentare(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"\w])\/\/[^\n]*/g, '$1');
 }
@@ -21,12 +21,12 @@ function aufrufer(text) {
   ohneKommentare(text).split('\n').forEach((z, i) => {
     const m = z.match(/^(?:async )?function ([A-Za-z0-9_]+)\(/);
     if (m) funktion = m[1];
-    if (/_foldVollmachtenLesen\(/.test(z) && !/^function _foldVollmachtenLesen\(/.test(z)) raus.push({ zeile: i + 1, funktion });
+    if (/_upgradeOpenedDepot\(/.test(z) && !/^function _upgradeOpenedDepot\(/.test(z)) raus.push({ zeile: i + 1, funktion });
   });
   return raus;
 }
 
-test('[Lese-App·Einstieg] `_foldVollmachtenLesen(` wird nur im geprüften Einstieg aufgerufen', () => {
+test('[Lese-App·Einstieg] `_upgradeOpenedDepot(` wird nur im geprüften Einstieg aufgerufen', () => {
   const stellen = aufrufer(QUELLE);
   const fremd = stellen.filter((x) => x.funktion !== '_depotUebernehmenGeprueft');
   assert.ok(stellen.some((x) => x.funktion === '_depotUebernehmenGeprueft'), 'Positivkontrolle: der Einstieg ruft den Fold auf');
@@ -39,7 +39,7 @@ test('[Lese-App·Einstieg] alle vier Öffnungswege benutzen den Einstieg', () =>
 });
 
 test('[Lese-App·Einstieg·Rot-Beweis] eine Zuweisung am Einstieg vorbei wird gefunden', () => {
-  const mutiert = QUELLE.replace('_depotUebernehmenGeprueft(obj.depot).then((d) => { data = d; renderVollExport(); })', 'Promise.resolve(_foldVollmachtenLesen(obj.depot)).then((d) => { data = d; renderVollExport(); })');
+  const mutiert = QUELLE.replace('_depotUebernehmenGeprueft(obj.depot).then((d) => { data = d; renderVollExport(); })', 'Promise.resolve(_upgradeOpenedDepot(obj.depot)).then((d) => { data = d; renderVollExport(); })');
   assert.notEqual(mutiert, QUELLE, 'Mutationsstelle fehlt');
   assert.ok(aufrufer(mutiert).some((x) => x.funktion !== '_depotUebernehmenGeprueft'));
 });

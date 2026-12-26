@@ -111,7 +111,7 @@ test('[Nur lesen·Senke·kein Nur-lesen-Zustand] Notfall-Modus: die eigene Sitzu
   await M.depotAnlegen(PW);
   M.akteurSelbstErklaeren('Gerda Beispiel');
   M.sektorFeldSetzen('identity', 'givenName', 'Vor-Notfall');
-  M.geheZuNotfall();
+  M.openQuickView();
   assert.equal(M.Modus.darfBearbeiten(), false, 'Notfall sperrt die Bearbeitung in der Ansicht');
   assert.ok(await M.depotSerialisieren(), 'die eigene Sitzung speichert');
   await M.depotInIdbSichern();

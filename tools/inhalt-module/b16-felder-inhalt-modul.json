@@ -1,0 +1,654 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "b16-felder",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "B16_FELDER",
+  "eintraege": [
+    {
+      "alt": "vorname",
+      "sektorId": "identity",
+      "feldId": "givenName"
+    },
+    {
+      "alt": "nachname",
+      "sektorId": "identity",
+      "feldId": "familyName"
+    },
+    {
+      "alt": "geburtsdatum",
+      "sektorId": "identity",
+      "feldId": "birthDate"
+    },
+    {
+      "alt": "geburtsname",
+      "sektorId": "identity",
+      "feldId": "birthName"
+    },
+    {
+      "alt": "geburtsort",
+      "sektorId": "identity",
+      "feldId": "birthPlace"
+    },
+    {
+      "alt": "geschlecht",
+      "sektorId": "identity",
+      "feldId": "gender"
+    },
+    {
+      "alt": "familienstand",
+      "sektorId": "identity",
+      "feldId": "maritalStatus"
+    },
+    {
+      "alt": "strasse",
+      "sektorId": "identity",
+      "feldId": "streetAddress"
+    },
+    {
+      "alt": "plz_ort",
+      "sektorId": "identity",
+      "feldId": "postcodeCity"
+    },
+    {
+      "alt": "email",
+      "sektorId": "identity",
+      "feldId": "email"
+    },
+    {
+      "alt": "telefon",
+      "sektorId": "identity",
+      "feldId": "telephone"
+    },
+    {
+      "alt": "nationalitaet",
+      "sektorId": "identity",
+      "feldId": "nationality"
+    },
+    {
+      "alt": "staatsangehoerigkeit",
+      "sektorId": "identity",
+      "feldId": "nationality"
+    },
+    {
+      "alt": "reisepass_nr",
+      "sektorId": "mobility",
+      "feldId": "passportNo"
+    },
+    {
+      "alt": "botschaft",
+      "sektorId": "mobility",
+      "feldId": "embassyContact"
+    },
+    {
+      "alt": "steuer_besonders",
+      "sektorId": "finance",
+      "feldId": "taxParticulars"
+    },
+    {
+      "alt": "steuer_ablage",
+      "sektorId": "finance",
+      "feldId": "latestTaxReturnStorageLocation"
+    },
+    {
+      "alt": "steuer_software",
+      "sektorId": "finance",
+      "feldId": "taxSoftware"
+    },
+    {
+      "alt": "steuerberater",
+      "sektorId": "finance",
+      "feldId": "taxAdvisor"
+    },
+    {
+      "alt": "steuerberater_tel",
+      "sektorId": "finance",
+      "feldId": "taxAdvisorContact"
+    },
+    {
+      "alt": "finanzberater",
+      "sektorId": "finance",
+      "feldId": "financialAdvisorNameContact"
+    },
+    {
+      "alt": "schulden",
+      "sektorId": "finance",
+      "feldId": "ongoingLoansDebts"
+    },
+    {
+      "alt": "wertgegenstaende",
+      "sektorId": "finance",
+      "feldId": "valuablesStorageLocations"
+    },
+    {
+      "alt": "digitale_guthaben",
+      "sektorId": "finance",
+      "feldId": "digitalBalances"
+    },
+    {
+      "alt": "krypto",
+      "sektorId": "finance",
+      "feldId": "digitalBalances"
+    },
+    {
+      "alt": "forderungen",
+      "sektorId": "finance",
+      "feldId": "outstandingClaimsGuarantees"
+    },
+    {
+      "alt": "versorgungswerk",
+      "sektorId": "finance",
+      "feldId": "privatePensionProvision"
+    },
+    {
+      "alt": "hausarzt",
+      "sektorId": "health",
+      "feldId": "generalPractitioner"
+    },
+    {
+      "alt": "zahnarzt",
+      "sektorId": "health",
+      "feldId": "dentistNameContact"
+    },
+    {
+      "alt": "behandlung_aktuell",
+      "sektorId": "health",
+      "feldId": "ongoingTreatmentNext"
+    },
+    {
+      "alt": "blutgruppe",
+      "sektorId": "health",
+      "feldId": "bloodType"
+    },
+    {
+      "alt": "allergien",
+      "sektorId": "health",
+      "feldId": "allergiesMedicationFoodOther"
+    },
+    {
+      "alt": "krankheiten",
+      "sektorId": "health",
+      "feldId": "chronicConditionsDiagnoses"
+    },
+    {
+      "alt": "medikamente",
+      "sektorId": "health",
+      "feldId": "medicationOngoing"
+    },
+    {
+      "alt": "impfungen",
+      "sektorId": "health",
+      "feldId": "vaccinations"
+    },
+    {
+      "alt": "implantate",
+      "sektorId": "health",
+      "feldId": "implantsProsthesesPacemakers"
+    },
+    {
+      "alt": "koerpergroesse",
+      "sektorId": "health",
+      "feldId": "heightCm"
+    },
+    {
+      "alt": "koerpergewicht",
+      "sektorId": "health",
+      "feldId": "bodyWeightKg"
+    },
+    {
+      "alt": "hauptpflegeperson",
+      "sektorId": "health",
+      "feldId": "emergencyContacts"
+    },
+    {
+      "alt": "kv_art",
+      "sektorId": "health",
+      "feldId": "healthInsurance"
+    },
+    {
+      "alt": "krankenkasse",
+      "sektorId": "health",
+      "feldId": "healthInsurance"
+    },
+    {
+      "alt": "kv_nummer",
+      "sektorId": "health",
+      "feldId": "insuranceNumber"
+    },
+    {
+      "alt": "kv_versicherter",
+      "sektorId": "health",
+      "feldId": "insuredThrough"
+    },
+    {
+      "alt": "kv_zusatz",
+      "sektorId": "health",
+      "feldId": "supplementaryInsurance"
+    },
+    {
+      "alt": "notfallkarte_ort",
+      "sektorId": "health",
+      "feldId": "emergencyCardPatientId"
+    },
+    {
+      "alt": "rauchen",
+      "sektorId": "health",
+      "feldId": "smoking"
+    },
+    {
+      "alt": "alkohol",
+      "sektorId": "health",
+      "feldId": "alcohol"
+    },
+    {
+      "alt": "arztberichte_stick",
+      "sektorId": "health",
+      "feldId": "findingsOnAUsbStick"
+    },
+    {
+      "alt": "vorsorge_uebersicht",
+      "sektorId": "health",
+      "feldId": "preventiveCheckUpsLatestDates"
+    },
+    {
+      "alt": "bonusheft_ort",
+      "sektorId": "health",
+      "feldId": "dentalBonusBookletStorage"
+    },
+    {
+      "alt": "schulabschluss",
+      "sektorId": "education",
+      "feldId": "schoolLeavingQualification"
+    },
+    {
+      "alt": "schule_name",
+      "sektorId": "education",
+      "feldId": "school"
+    },
+    {
+      "alt": "ausbildung",
+      "sektorId": "education",
+      "feldId": "vocationalTraining"
+    },
+    {
+      "alt": "studium",
+      "sektorId": "education",
+      "feldId": "universityDegreeType"
+    },
+    {
+      "alt": "dok_abschluss",
+      "sektorId": "education",
+      "feldId": "certificatesQualifications"
+    },
+    {
+      "alt": "beruf",
+      "sektorId": "education",
+      "feldId": "occupationRole"
+    },
+    {
+      "alt": "arbeitgeber",
+      "sektorId": "education",
+      "feldId": "employer"
+    },
+    {
+      "alt": "arbeitgeber_adresse",
+      "sektorId": "education",
+      "feldId": "employerAddress"
+    },
+    {
+      "alt": "letzter_arbeitgeber",
+      "sektorId": "education",
+      "feldId": "lastEmployer"
+    },
+    {
+      "alt": "einkommensart",
+      "sektorId": "education",
+      "feldId": "typeOfIncome"
+    },
+    {
+      "alt": "brutto_monat",
+      "sektorId": "education",
+      "feldId": "grossMonthlyIncome"
+    },
+    {
+      "alt": "netto_monat",
+      "sektorId": "education",
+      "feldId": "netMonthlyIncome"
+    },
+    {
+      "alt": "gehaltsnachweis_ort",
+      "sektorId": "education",
+      "feldId": "payslipStorageLocation"
+    },
+    {
+      "alt": "qualifikationen",
+      "sektorId": "education",
+      "feldId": "qualifications"
+    },
+    {
+      "alt": "ehrenamt",
+      "sektorId": "education",
+      "feldId": "volunteerWork"
+    },
+    {
+      "alt": "zeugnis_schule_ort",
+      "sektorId": "education",
+      "feldId": "schoolCertificatesStorage"
+    },
+    {
+      "alt": "zeugnis_ausbildung_ort",
+      "sektorId": "education",
+      "feldId": "trainingCertificateStorage"
+    },
+    {
+      "alt": "zeugnis_studium_ort",
+      "sektorId": "education",
+      "feldId": "universityDegreeCertificate"
+    },
+    {
+      "alt": "zeugnis_arbeit_ort",
+      "sektorId": "education",
+      "feldId": "employmentReferenceStorage"
+    },
+    {
+      "alt": "pflegekasse",
+      "sektorId": "socialInsurance",
+      "feldId": "longTermCareFund"
+    },
+    {
+      "alt": "pflegekasse_tel",
+      "sektorId": "socialInsurance",
+      "feldId": "longTermCareFundPhone"
+    },
+    {
+      "alt": "pflegegrad",
+      "sektorId": "socialInsurance",
+      "feldId": "careLevel"
+    },
+    {
+      "alt": "pflegegrad_seit",
+      "sektorId": "socialInsurance",
+      "feldId": "careLevelSinceYear"
+    },
+    {
+      "alt": "pflegedienst",
+      "sektorId": "socialInsurance",
+      "feldId": "homeCareServiceNameContact"
+    },
+    {
+      "alt": "pflegeheim",
+      "sektorId": "socialInsurance",
+      "feldId": "careHomeAssistedLiving"
+    },
+    {
+      "alt": "pflegevertrag_ort",
+      "sektorId": "socialInsurance",
+      "feldId": "careContractStorageLocation"
+    },
+    {
+      "alt": "gdb",
+      "sektorId": "socialInsurance",
+      "feldId": "degreeOfDisabilityGdb"
+    },
+    {
+      "alt": "gdb_merkmale",
+      "sektorId": "socialInsurance",
+      "feldId": "markers"
+    },
+    {
+      "alt": "patientenverf_wunsch",
+      "sektorId": "advanceCare",
+      "feldId": "patientenverf_wunsch"
+    },
+    {
+      "alt": "patientenverfuegung_text",
+      "sektorId": "advanceCare",
+      "feldId": "patientenverf_wunsch"
+    },
+    {
+      "alt": "palliativ_wunsch",
+      "sektorId": "advanceCare",
+      "feldId": "palliativ_wunsch"
+    },
+    {
+      "alt": "pflegewuensche_koerper",
+      "sektorId": "advanceCare",
+      "feldId": "personalCareDignity"
+    },
+    {
+      "alt": "pflegewuensche_ernaehrung",
+      "sektorId": "advanceCare",
+      "feldId": "dietSpecialRequirements"
+    },
+    {
+      "alt": "pflegewuensche_alltag",
+      "sektorId": "advanceCare",
+      "feldId": "dailyRoutineActivities"
+    },
+    {
+      "alt": "pflegewuensche_sonstiges",
+      "sektorId": "advanceCare",
+      "feldId": "otherWishesNotes"
+    },
+    {
+      "alt": "hilfsmittel",
+      "sektorId": "advanceCare",
+      "feldId": "aidsEGWalkerHearingAid"
+    },
+    {
+      "alt": "sorgerecht_ort",
+      "sektorId": "advanceCare",
+      "feldId": "sorgerechtsverfuegung_ort"
+    },
+    {
+      "alt": "bundid_status",
+      "sektorId": "administration",
+      "feldId": "bundidVerificationLevel"
+    },
+    {
+      "alt": "pw_manager",
+      "sektorId": "administration",
+      "feldId": "passwordManager"
+    },
+    {
+      "alt": "pw_masterkey_ort",
+      "sektorId": "administration",
+      "feldId": "masterPasswordStorageLocation"
+    },
+    {
+      "alt": "pw_backup_ort",
+      "sektorId": "administration",
+      "feldId": "passwordBackupStorageLocation"
+    },
+    {
+      "alt": "computer_pw_ort",
+      "sektorId": "administration",
+      "feldId": "computerPasswordStorage"
+    },
+    {
+      "alt": "smartphone_pin_ort",
+      "sektorId": "administration",
+      "feldId": "smartphonePinStorageLocation"
+    },
+    {
+      "alt": "computer",
+      "sektorId": "administration",
+      "feldId": "computerDevices"
+    },
+    {
+      "alt": "smartphone",
+      "sektorId": "administration",
+      "feldId": "smartphone"
+    },
+    {
+      "alt": "cloud_dienst",
+      "sektorId": "administration",
+      "feldId": "cloudServices"
+    },
+    {
+      "alt": "proton_email",
+      "sektorId": "administration",
+      "feldId": "protonMailEncryptedEmail"
+    },
+    {
+      "alt": "social_media",
+      "sektorId": "administration",
+      "feldId": "socialMedia"
+    },
+    {
+      "alt": "alarm_code_ort",
+      "sektorId": "administration",
+      "feldId": "alarmSystemCodeStorageLocation"
+    },
+    {
+      "alt": "tresor_ort",
+      "sektorId": "administration",
+      "feldId": "safeLocation"
+    },
+    {
+      "alt": "tresor_code_ort",
+      "sektorId": "administration",
+      "feldId": "safeCodeStorageLocation"
+    },
+    {
+      "alt": "schliessf_ort",
+      "sektorId": "administration",
+      "feldId": "bankSafeDepositBoxBankBranch"
+    },
+    {
+      "alt": "schliessf_schluessel",
+      "sektorId": "administration",
+      "feldId": "keyStorageLocation"
+    },
+    {
+      "alt": "email_haupt",
+      "sektorId": "administration",
+      "feldId": "mainEmailAddress"
+    },
+    {
+      "alt": "email2",
+      "sektorId": "administration",
+      "feldId": "furtherEmailAddress"
+    },
+    {
+      "alt": "fotos_physisch",
+      "sektorId": "personal",
+      "feldId": "physicalPhotosStorageLocation"
+    },
+    {
+      "alt": "fotos_digital",
+      "sektorId": "personal",
+      "feldId": "digitalPhotosStorageLocation"
+    },
+    {
+      "alt": "erinnerungen_sonstiges",
+      "sektorId": "personal",
+      "feldId": "otherKeepsakesStorageLocation"
+    },
+    {
+      "alt": "gegenstaende_wuensche",
+      "sektorId": "personal",
+      "feldId": "personalBelongingsWishes"
+    },
+    {
+      "alt": "haushalt_spenden",
+      "sektorId": "personal",
+      "feldId": "householdItemsClothesFurniture"
+    },
+    {
+      "alt": "konflikte_hinweise",
+      "sektorId": "personal",
+      "feldId": "notesOnFamilyCircumstances"
+    },
+    {
+      "alt": "religion",
+      "sektorId": "personal",
+      "feldId": "religiousAffiliation"
+    },
+    {
+      "alt": "seelsorger",
+      "sektorId": "personal",
+      "feldId": "chaplainPastoralCarer"
+    },
+    {
+      "alt": "spirituelle_wuensche",
+      "sektorId": "personal",
+      "feldId": "ritualsPrayersSpiritualWishes"
+    },
+    {
+      "alt": "brief_krankenhaus",
+      "sektorId": "personal",
+      "feldId": "letterForTheHospitalScenario"
+    },
+    {
+      "alt": "brief_todesfall",
+      "sektorId": "personal",
+      "feldId": "letterForTheDeathScenario"
+    },
+    {
+      "alt": "briefe_ablage",
+      "sektorId": "personal",
+      "feldId": "handwrittenLettersStorage"
+    },
+    {
+      "alt": "sonstiges_persoenlich",
+      "sektorId": "personal",
+      "feldId": "whatElseIWantToSayWhatElse"
+    },
+    {
+      "alt": "bestattung_art",
+      "sektorId": "personal",
+      "feldId": "typeOfFuneral"
+    },
+    {
+      "alt": "bestattung_voraus",
+      "sektorId": "personal",
+      "feldId": "funeralAlreadyPlannedInAdvance"
+    },
+    {
+      "alt": "bestattung_unternehmen",
+      "sektorId": "personal",
+      "feldId": "funeralHome"
+    },
+    {
+      "alt": "bestattung_ort",
+      "sektorId": "personal",
+      "feldId": "preferredLocationGraveUrnSite"
+    },
+    {
+      "alt": "bestattung_vorsorge_nachweis",
+      "sektorId": "personal",
+      "feldId": "preArrangementContractStorage"
+    },
+    {
+      "alt": "wohnung_typ",
+      "sektorId": "housing",
+      "feldId": "ownedOrRented"
+    },
+    {
+      "alt": "vermieter",
+      "sektorId": "housing",
+      "feldId": "landlordPropertyManagement"
+    },
+    {
+      "alt": "miete",
+      "sektorId": "housing",
+      "feldId": "monthlyRentServiceCharges"
+    },
+    {
+      "alt": "kaution",
+      "sektorId": "housing",
+      "feldId": "rentalDepositBankAmount"
+    },
+    {
+      "alt": "mietvertrag_ort",
+      "sektorId": "housing",
+      "feldId": "tenancyAgreementStorage"
+    },
+    {
+      "alt": "wohnsituation_bem",
+      "sektorId": "housing",
+      "feldId": "specialLivingSituation"
+    }
+  ]
+}

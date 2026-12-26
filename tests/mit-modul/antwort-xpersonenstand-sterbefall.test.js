@@ -11,7 +11,7 @@
    · Jede Angabe, die das Depot führt, die Anfrage nennt und der Typ kennt, geht hinaus (gezählt je Zeile der Zuordnung).
    · Die Reihenfolge folgt dem Typ; Pflicht sind familienname und geschlecht, sonst gibt es den Grund `pflichtangabe-fehlt`.
    · Die Kinderzahl geht nur als Zahl hinaus, kein Geburtsdatum (Verweis-Export-Regel D0), und nur bei eindeutiger Zuordnung.
-   · Neben den eingelassenen Format-Modulen nimmt die Antwort nur die Kanäle der Liste ANTWORT_ZIELDATEI_KANAELE, jeder mit
+   · Neben den eingelassenen Format-Modulen nimmt die Antwort nur die Kanäle der Liste answerFileChannels(), jeder mit
      der Marke `antwortZieldatei: true`. Die Liste ist eine Positivliste mit Deckel (unten); der Deckel sinkt nur.
    ROT-BEWEISE (je einer gegen die vier Wege, auf denen die Sperre fallen könnte):
    (1) ein Kanal der Liste ohne Marke ergibt `format-fehlt`;
@@ -111,7 +111,7 @@ test('[Sterbefall·je Feld] jede geführte, angefragte Angabe geht hinaus, in de
   assert.ok(element(verstorbener, 'familienstand'), 'familienstand geht hinaus');
   assert.match(element(verstorbener, 'familienstand'), /^<nichtGelisteterWert>[^<]+<\/nichtGelisteterWert>$/);
   // Gezählt je Zeile der Zuordnung: jede Zeile landet in genau einem Element des Typs.
-  const ziele = new Set(V.XPS_STERBEFALL_ZUORDNUNG.map((m) => m.ziel));
+  const ziele = new Set(V.formatZuordnung('xps-sterbefall').map((m) => m.ziel));
   const inDatei = { vorname: 'vorname', familienname: 'familienname', geburtsname: 'geburtsname', geburtstag: 'geburtstag',
     geburtsort: 'geburtsort', geschlecht: 'geschlecht', strasse: 'letzterWohnsitz', hausnummer: 'letzterWohnsitz', plz: 'letzterWohnsitz',
     ort: 'letzterWohnsitz', staatsangehoerigkeit: 'staatsangehoerigkeit', familienstand: 'familienstand' };
@@ -172,15 +172,15 @@ test('[Sterbefall·Nachweis] ein Familienname aus einem signierten Nachweis geht
   assert.equal(element(z.inhalt, 'familienname'), 'Beispiel');
   // Rot-Beweis: ohne die ausdrückliche Wahl hält derselbe Aufruf den Namen zurück (Selbstauskunft-Exporte unverändert).
   const zurueck = [];
-  const mitFilter = V.baueAusMapping('identity', V.XPS_STERBEFALL_ZUORDNUNG, { _zurueck: zurueck });
+  const mitFilter = V.baueAusMapping('identity', V.formatZuordnung('xps-sterbefall'), { _zurueck: zurueck });
   assert.equal('familienname' in mitFilter, false, 'der Wahrheits-Filter greift ohne die Wahl');
   assert.ok(zurueck.some((r) => r.feld === 'familyName'), 'und meldet den Namen als zurückgehalten');
-  assert.equal(V.baueAusMapping('identity', V.XPS_STERBEFALL_ZUORDNUNG, { ohneWahrheitsFilter: true }).familienname, 'Beispiel');
+  assert.equal(V.baueAusMapping('identity', V.formatZuordnung('xps-sterbefall'), { ohneWahrheitsFilter: true }).familienname, 'Beispiel');
 });
 
 test('[Sterbefall·Rot-Beweis 2] ein nicht angefragtes Feld fehlt; derselbe Kanal ohne Filter trüge es', async () => {
   const V = await kern(IDENTITAET);
-  const kanal = V.ANTWORT_ZIELDATEI_KANAELE.find((k) => k.id === FORMAT);
+  const kanal = V.answerFileChannels().find((k) => k.id === FORMAT);
   assert.match(kanal.baue({}), /<geburtsort>/, 'Vorbedingung: ohne Filter steht der Geburtsort in der Datei');
   const z = (await antwort(V, anfrage(['identity.familyName', 'identity.gender'], FORMAT))).zieldatei;
   assert.equal(element(z.inhalt, 'verstorbener'), '<familienname>Beispiel</familienname><geschlecht listVersionID="1"><code xmlns="">w</code></geschlecht>');
@@ -246,7 +246,7 @@ test('[Sterbefall·Kinderzahl] nur Zahlen, nur bei eindeutiger Zuordnung, nur we
 
 test('[Sterbefall·Deckel] die Liste der eingebauten Antwort-Kanäle hat genau diesen einen Eintrag mit Marke', () => {
   const { V } = ladeKern();
-  const liste = V.ANTWORT_ZIELDATEI_KANAELE;
+  const liste = V.answerFileChannels();
   assert.ok(Object.isFrozen(liste), 'die Liste ist eingefroren');
   assert.ok(liste.length <= DECKEL_KANAELE, 'Deckel ' + DECKEL_KANAELE + ': ' + liste.map((k) => k.id).join(', '));
   assert.deepEqual(liste.map((k) => k.id), [FORMAT]);
@@ -270,10 +270,10 @@ test('[Sterbefall·Pinnung] die Nachrichten der Portale sind mit Adresse und Pr�
 /* Wächter zur Wahl ohneWahrheitsFilter (U2-ADR-030, Nachtrag 20.11.2026). Die Wahl ist ein gewöhnlicher Optionsschlüssel.
    Ein Aufrufer, der Optionen durchreicht, darf damit kein Selbstauskunft-Credential vom Filter befreien. Darum steht sie im
    Kern an genau diesen Stellen: gelesen in baueAusMapping, auf true gesetzt nur am Sterbefall-Kanal, ausdrücklich false in den
-   drei Selbstauskunft-Erzeugern. Eine weitere Stelle ist rot, bis sie hier eingetragen und begründet ist. */
+   Schreiber nach Modulangaben (_formatMapped), durch den jede Selbstauskunft geht. Eine weitere Stelle ist rot, bis sie hier eingetragen und begründet ist. */
 const WAHL_STELLEN = Object.freeze({
-  baueAusMapping: 'lesen', sdJwtVcIdentitaet: 'false', sdJwtVcFinanzen: 'false', sdJwtVcSozialversicherung: 'false',
-  xpsSterbefallVerstorbenerXml: 'true',
+  baueAusMapping: 'lesen', _formatMapped: 'false',
+  _answerFileXml: 'true',
 });
 function wahlStellen(kernText) {
   const funde = [];
@@ -308,13 +308,13 @@ test('[Sterbefall·Wahl·Wächter] ohneWahrheitsFilter steht im Kern genau an de
 
 test('[Sterbefall·Wahl·Wächter·Rot-Beweis] eine dritte Stelle mit true ist rot, ebenso ein Erzeuger ohne die ausdrückliche Wahl', () => {
   const kern = KERN_TEXT();
-  const anker = 'function sdJwtVcFinanzen(optionen) {';
+  const anker = 'function _formatMapped(row, run) {';
   assert.ok(kern.includes(anker));
-  const mitDritter = kern.replace('function sdJwtVcFinanzen(optionen) {\n', 'function _durchreicher(o) { return baueAusMapping(\'finance\', [], Object.assign({}, o, { ohneWahrheitsFilter: true })); }\nfunction sdJwtVcFinanzen(optionen) {\n');
+  const mitDritter = kern.replace('function _formatMapped(row, run) {\n', 'function _durchreicher(o) { return baueAusMapping(\'finance\', [], Object.assign({}, o, { ohneWahrheitsFilter: true })); }\nfunction _formatMapped(row, run) {\n');
   assert.ok(wahlBefunde(mitDritter).some((b) => b.startsWith('_durchreicher: true')), wahlBefunde(mitDritter).join(' | '));
-  const ohneWahl = kern.replace("Object.assign({}, optionen || {}, { ohneWahrheitsFilter: false }));   // Selbstauskunft, s. sdJwtVcIdentitaet", 'optionen);');
-  assert.notEqual(ohneWahl, kern, 'Vorbedingung: die Wahl in sdJwtVcFinanzen gefunden');
-  assert.ok(wahlBefunde(ohneWahl).some((b) => b.startsWith('sdJwtVcFinanzen: 0×')), wahlBefunde(ohneWahl).join(' | '));
+  const ohneWahl = kern.replace('{ ohneWahrheitsFilter: false, _zurueck', '{ _zurueck');
+  assert.notEqual(ohneWahl, kern, 'Vorbedingung: die Wahl in _formatMapped gefunden');
+  assert.ok(wahlBefunde(ohneWahl).some((b) => b.startsWith('_formatMapped: 0×')), wahlBefunde(ohneWahl).join(' | '));
 });
 
 test('[Sterbefall·Wahl] die drei Selbstauskunft-Erzeuger filtern weiter, auch wenn ein Aufrufer ohneWahrheitsFilter durchreicht', async () => {

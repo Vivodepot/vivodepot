@@ -50,7 +50,7 @@
       ],
       "grund": "eigene Antwort; eine Standarddatei nur, wenn die Anfrage ein Format nennt"
     },
-    "weg:flowErbscheinXmlSichern": {
+    "weg:flowExtractXml": {
       "kennung": "L2",
       "fehlt": [
         "standard"

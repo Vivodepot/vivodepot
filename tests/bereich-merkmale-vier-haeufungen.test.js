@@ -154,8 +154,10 @@ test('[Teil A·Gegenprobe] ein angedockter Bereich, der heimlich Verhalten mitbr
 
 test('[Teil A] die Warnung an krypto_seed_ort bleibt eine namentliche Stelle — mit Grund', () => {
   const { src } = ladeKern();
-  assert.ok(/sektorId === 'administration' && feld\.id === 'seedPhraseStorageLocation'/.test(src),
-    'sie steht noch da');
+  // Seit 22.12.2026 nennt das Inhalts-Modul das Feld; es bleibt bei genau einer Stelle.
+  const modul = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'tools', 'inhalt-module', 'bereich-ablauf-inhalt-modul.json'), 'utf8'));
+  assert.deepEqual(modul.eintraege.feldWarnung, [{ bereich: 'administration', feld: 'seedPhraseStorageLocation', satz: 'kryptoSeedWarnungVorFeld' }], 'sie steht noch da, und nur sie');
+  assert.ok(/\(_BEREICH_ABLAUF\.feldWarnung \|\| \[\]\)\.find\(/.test(src), 'der Kern liest sie von dort');
   assert.ok(/als Ausnahme genau EINES Feldes und nicht als Muster/.test(src),
     'und der Grund steht daneben: sie zu einer Bereichs-Eigenschaft zu machen hiesse, aus der Ausnahme ein Muster zu machen');
 });

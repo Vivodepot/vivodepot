@@ -130,9 +130,10 @@ async function depotImProduktAnlegen(slug, passwort, vorbereiten) {
 
 /* Produktwechsel, Zielseite: bootet das Produkt `slug` und lädt den Umschlag über den echten Leseweg.
    Liefert { V, document, d } mit d = V.getData() nach dem Laden. */
-async function depotImProduktLaden(slug, umschlag, passwort) {
+// `belegOpts` (21.12.2026): nur Test-Injektion, etwa ein Probe-Manifest (tests/helfer/probe-manifest.js); produktiv fehlt es.
+async function depotImProduktLaden(slug, umschlag, passwort, belegOpts) {
   const { V, document } = kernAus(produktHtml(slug));
-  await V.depotLaden(umschlag, passwort);
+  await V.depotLaden(umschlag, passwort, belegOpts);
   return { V, document, d: V.getData() };
 }
 

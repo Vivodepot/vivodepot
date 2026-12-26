@@ -12,8 +12,8 @@ const KVNR = kvnr('A', '12345678');
 const pdfInhalt = 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4\nUrschrift\n%%EOF').toString('base64');
 
 function platzhalter(V) {
-  const kdl = Object.fromEntries(Object.entries(V.KDL_GEBRAUCHT).map(([k, code]) => [k, { system: V.KDL_SYSTEM, code }]));
-  const T = Object.assign({}, V.IPS_BEGRIFFE.isik, kdl);
+  const kdl = Object.fromEntries(Object.entries(V.termSource('kdl').codes).map(([k, code]) => [k, { system: V.termSource('kdl').system, code }]));
+  const T = Object.assign({}, V.TERMINOLOGY.isik, kdl);
   const aus = {};
   for (const k of ['kdlVollmacht', 'kdlPatienteneigen', 'xdsTyp', 'xdsKlasse', 'einrichtung', 'fachrichtung']) aus[T[k].system + '|' + T[k].code] = 'Platzhalter ' + k;
   return aus;
@@ -29,7 +29,7 @@ async function isikBuendel() {
   const mappeId = V.mappeEintragHinzufuegen({ beschriftung: 'Vollmacht', dateiname: 'vollmacht.pdf', mime: 'application/pdf', groesse: 100, bereich: 'advanceCare', inhalt: pdfInhalt });
   const doc = V.dokumentAnlegen({ typ: 'enduring-power-of-attorney', sektorId: 'advanceCare', name: 'Vorsorgevollmacht', gueltigAb: '2025-03-01' });
   V.dokumentSetzen(doc.id, 'mappeRef', { ref: mappeId });
-  return V.isikDokumente(new Date(JETZT), { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: platzhalter(V) }).bundle;
+  return V.formatBundle('isik', new Date(JETZT), { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: platzhalter(V) }).bundle;
 }
 // Das Bündel mit einer anderen Dateiart an der Urschrift (alles außer der Patientenkurzakte).
 // `typ` null: die Angabe fehlt ganz. `inhalt`: andere Bytes an der Urschrift.

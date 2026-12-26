@@ -299,14 +299,16 @@ function schemaKopf() {
 function schemaSeite() {
   return ['<!doctype html>', '<html lang="de">', '<head>', '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<title>Feldregister — Vivodepot</title>', FAVICON_LINK,
+    '<title>Feldregister · Field register — Vivodepot</title>', FAVICON_LINK,
     '<link rel="canonical" href="' + ADRESS_BASIS + '">',
     '<link rel="alternate" type="application/ld+json" href="/' + SCHEMA_JSONLD_DATEI + '">',
     '</head>', '<body>',
     '<p>Unter dieser Adresse liegt je Kennung des <a href="/">Feldregisters</a> eine eigene Seite: <code>'
       + ADRESS_BASIS + '&lt;kennung&gt;</code>. Das ganze Verzeichnis: <a href="/' + SCHEMA_JSONLD_DATEI + '">'
       + SCHEMA_JSONLD_DATEI + '</a>.</p>',
-    '<p lang="en">Every identifier of the <a href="/">field register</a> has its own page under this address.</p>',
+    '<p lang="en">Every identifier of the <a href="/en/">field register</a> has its own page under this address: <code>'
+      + ADRESS_BASIS + '&lt;identifier&gt;</code>. The whole register: <a href="/' + SCHEMA_JSONLD_DATEI + '">'
+      + SCHEMA_JSONLD_DATEI + '</a>.</p>',
     '</body>', '</html>', ''].join('\n');
 }
 

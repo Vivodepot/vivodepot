@@ -6,9 +6,9 @@
      Das lokale Verzeichnis ist die einzige Liste der Ablagen; „Abmelden“ löscht es (U2-ADR-512 Nr. 6). Danach setzt die
      Brücke keinen Ablauf mehr durch und kann nichts zurücknehmen. Darum gilt beim Knopf „Abmelden“:
      1. Abgelaufene Ablagen löscht die Brücke vorher, Grant und Ressource, wie nach der Anmeldung.
-     2. Liegen danach noch offene Ablagen, meldet sie sich nicht ab, sondern nennt sie und bietet an: alle zurücknehmen und
-        abmelden, abmelden und die Ablagen im Pod lassen, oder abbrechen.
-     3. „Alle zurücknehmen“ löscht Grant und Ressource jeder offenen Ablage und meldet erst danach ab. Scheitert eine Rücknahme,
+     2. Liegen danach noch offene Ablagen, meldet sie sich nicht ab, sondern nennt ihre Zahl und bietet an: löschen und
+        abmelden, abmelden (die Dateien bleiben im Pod) oder abbrechen.
+     3. „Dateien löschen und abmelden“ löscht Grant und Ressource jeder offenen Ablage und meldet erst danach ab. Scheitert eine Rücknahme,
         bleibt die Person angemeldet und das Verzeichnis erhalten.
      4. Ohne offene Ablage meldet sie sich gleich ab. Ohne bestätigtes Ziel („Nein, abmelden“) schreibt sie nichts in den Pod.
      5. Rot-Beweis: mit dem Abmelden ohne diese Prüfung bleibt die abgelaufene Ablage im Pod liegen, und das Verzeichnis ist weg.
@@ -22,11 +22,13 @@ const vm = require('node:vm');
 const { webcrypto } = require('node:crypto');
 const C = require('../pod/chiffrat-pruefen.js');
 
-const QUELLE = fs.readFileSync(path.join(__dirname, '..', 'pod', 'bruecke.js'), 'utf8');
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'pod', 'bruecke.html'), 'utf8');
-const KONFIG = fs.readFileSync(path.join(__dirname, '..', 'pod', 'konfiguration.js'), 'utf8');
+const QUELLE = require('../tools/lib/seiten-fertigen.js').bridgeAsDelivered();   // with its source file, as delivered
+// Marke, Texte und Herkünfte setzt der Fertigungsschritt ein (konfiguration.js); geprüft wird der ausgelieferte Ordner.
+const POD = require('../tools/lib/seiten-fertigen.js').fertigerOrdner('pod');
+const KONFIG = fs.readFileSync(path.join(POD, 'konfiguration.js'), 'utf8');
+const HTML = fs.readFileSync(path.join(POD, 'bruecke.html'), 'utf8');
 // Der einzige Schreibweg (U2-ADR-520) läuft in derselben Seite, wie bruecke.html ihn lädt.
-const AUSSENABLAGE = fs.readFileSync(path.join(__dirname, '..', 'pod', 'aussenablage.js'), 'utf8');
+const AUSSENABLAGE = ['solid-speicher.js', 'lws-form.js', 'aussenablage.js'].map((d) => fs.readFileSync(path.join(__dirname, '..', 'pod', d), 'utf8')).join('\n');
 const WEBID = 'https://person.example/profile/card#me';
 const SPEICHER = 'https://speicher.example/person/';
 const TAG = 86400000;
@@ -97,7 +99,7 @@ async function seite({ quelle = QUELLE, html = HTML, eintraege = [], zielBestaet
     }
   };
   const kontext = {
-    vdPodAnmeldung: A, vdPodChiffrat: C, vdPodLws: require('../pod/lws.js'),
+    vdPodAnmeldung: A, vdPodChiffrat: C, vdPodLws: require(path.join(POD, 'lws.js')),
     document: { readyState: 'complete', getElementById: el, querySelector: () => null, createElement: () => el('neu-' + Math.random()), body: { dataset: {} } },
     window: { opener: null, addEventListener: () => {} },
     fetch: async () => ({ ok: true, text: async () => '<#me> <http://www.w3.org/ns/pim/space#storage> <' + SPEICHER + '>.\n' }),
@@ -135,19 +137,17 @@ test('[Pod·Abmelden] abgelaufene Ablage wird vor dem Abmelden gelöscht, eine o
   assert.deepEqual(s.deletes(), [ABGELAUFEN.grant, ABGELAUFEN.adresse], 'Grant und Ressource der abgelaufenen Ablage gelöscht');
   assert.equal(s.abgemeldet(), false, 'mit offener Ablage meldet sich die Brücke nicht still ab');
   assert.equal(s.el('abmelden-pruefen').hidden, false, 'die Rückfrage erscheint');
-  assert.match(s.el('abmelden-satz').textContent, /eine Ablage/);
-  // Ohne Kern (Datei-Weg) gibt es kein verschlüsseltes Verzeichnis; die Ablaufliste setzt den Ablauf weiter durch. Den Satz mit
-  // Verzeichnis hält tests/pod-bruecke-verzeichnis-pod.test.js.
-  assert.match(s.el('abmelden-satz').textContent, /kennt die Seite sie nicht mehr/);
-  assert.match(s.el('abmelden-satz').textContent, /Ablaufdaten setzt die Seite nach jeder Anmeldung durch/);
+  assert.equal(s.el('abmelden-satz').textContent, 'In Ihrem Pod liegt noch eine Datei aus Vivodepot.');
+  assert.equal(s.el('abmelden-alle').textContent, 'Datei löschen und abmelden');
   assert.deepEqual(s.verzeichnis().map((e) => e.adresse), [OFFEN.adresse]);
 });
 
-test('[Pod·Abmelden] „Alle zurücknehmen“ löscht jede offene Ablage und meldet erst danach ab', async () => {
+test('[Pod·Abmelden] „Dateien löschen und abmelden“ löscht jede offene Ablage und meldet erst danach ab', async () => {
   const s = await seite();
   s.verzeichnisSetzen([OFFEN, OHNE_ABLAUF]);
   await klick(s, 'abmelden');
-  assert.match(s.el('abmelden-satz').textContent, /2 Ablagen/);
+  assert.equal(s.el('abmelden-satz').textContent, 'In Ihrem Pod liegen noch 2 Dateien aus Vivodepot.');
+  assert.equal(s.el('abmelden-alle').textContent, 'Dateien löschen und abmelden');
   await klick(s, 'abmelden-alle');
   assert.deepEqual(s.deletes(), [OFFEN.adresse, OHNE_ABLAUF.adresse]);
   const abmelden = s.ablauf.indexOf('abmelden');
@@ -163,10 +163,10 @@ test('[Pod·Abmelden] scheitert eine Rücknahme, bleibt die Person angemeldet un
   await klick(s, 'abmelden-alle');
   assert.equal(s.abgemeldet(), false);
   assert.deepEqual(s.verzeichnis().map((e) => e.adresse), [OHNE_ABLAUF.adresse], 'die gescheiterte bleibt im Verzeichnis');
-  assert.match(s.el('fehler').textContent, /loeschen-500/);
+  assert.match(s.el('fehler').textContent, /^Die Ablage wurde nicht gelöscht\. /);
 });
 
-test('[Pod·Abmelden] „Ablagen im Pod lassen“ meldet ab, ohne zurückzunehmen; „Abbrechen“ tut nichts', async () => {
+test('[Pod·Abmelden] „Abmelden“ in der Rückfrage meldet ab, ohne zu löschen; „Abbrechen“ tut nichts', async () => {
   const a = await seite();
   a.verzeichnisSetzen([OFFEN]);
   await klick(a, 'abmelden');
@@ -203,8 +203,7 @@ test('[Pod·Abmelden] neu geladen, Ziel unbestätigt, offene Ablage: keine still
   assert.ok(s.sichtbar('abmelden-pruefen'), 'die Rückfrage ist sichtbar, kein umschließender Bereich ist verborgen');
   assert.ok(s.sichtbar('abmelden-lassen'), 'der Knopf zum Abmelden ist erreichbar');
   assert.equal(s.el('abmelden-alle').hidden, true, 'ohne bestätigtes Ziel keine Rücknahme');
-  assert.match(s.el('abmelden-satz').textContent, /2 Ablagen[\s\S]*Speicher bestätigt/);
-  assert.match(s.el('abmelden-satz').textContent, /Pod-Anbieter/, 'ohne gelesene Kopie gilt der Satz aus Teil 1');
+  assert.equal(s.el('abmelden-satz').textContent, 'In Ihrem Pod liegen noch 2 Dateien aus Vivodepot.');
   assert.deepEqual(s.ablauf.filter((a) => !a.startsWith('GET ')), [], 'ein unbestätigter Speicher wird nicht beschrieben');
   await klick(s, 'abmelden-lassen');
   assert.equal(s.abgemeldet(), true);
@@ -231,11 +230,11 @@ test('[Pod·Abmelden] scheitert das Löschen der abgelaufenen, erscheint die Rü
   const s = await seite({ deleteStatus: (a) => (a === ABGELAUFEN.grant ? 503 : 204) });
   s.verzeichnisSetzen([ABGELAUFEN, OFFEN]);
   await klick(s, 'abmelden');
-  assert.match(s.el('fehler').textContent, /loeschen-503/);
+  assert.match(s.el('fehler').textContent, /^Die Ablage wurde nicht gelöscht\. /);
   assert.equal(s.abgemeldet(), false);
   assert.equal(s.el('abmelden-pruefen').hidden, false);
   assert.equal(s.el('abmelden-alle').hidden, true);
-  assert.match(s.el('abmelden-satz').textContent, /nicht löschen/);
+  assert.equal(s.el('abmelden-satz').textContent, 'In Ihrem Pod liegen noch 2 Dateien aus Vivodepot. Die abgelaufenen konnte die Seite gerade nicht löschen.');
   await klick(s, 'abmelden-abbrechen');
   assert.equal(s.el('abmelden-pruefen').hidden, true);
   assert.deepEqual(s.verzeichnis().map((e) => e.adresse), [ABGELAUFEN.adresse, OFFEN.adresse]);
@@ -256,6 +255,8 @@ test('[Pod·Abmelden] die Seite trägt die Rückfrage mit drei Knöpfen', () => 
     assert.match(HTML, new RegExp('id="' + id + '"'), id);
   }
   assert.match(HTML, /<div id="abmelden-pruefen"[^>]*\bhidden\b/, 'die Rückfrage ist zu Beginn verborgen');
+  assert.match(HTML, /id="abmelden-lassen"[^>]*>Abmelden<\/button>/);
+  assert.match(HTML, /id="abmelden-abbrechen"[^>]*>Abbrechen<\/button>/);
 });
 
 test('[Pod·Abmelden·Rot-Beweis] mit der alten Abmeldung bleibt die abgelaufene Ablage liegen und das Verzeichnis ist weg', async () => {

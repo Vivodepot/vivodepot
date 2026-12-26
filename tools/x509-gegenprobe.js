@@ -64,7 +64,7 @@ async function main() {
   let K = null;
   if (a.mitLeser) {
     const { ladeKern } = require('../tests/load-kern.js');
-    K = ladeKern({ zusatzBindungen: ['_x509Lesen', '_x509KettePruefen', '_x509ClientIdBinden'] }).V.__zusatz;
+    K = ladeKern({ zusatzBindungen: ['_x509Lesen', '_x509KettePruefen', 'PLACE_REQUEST_FUNCTIONS'] }).V.__zusatz;
   }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'x509-gegenprobe-'));
   const zeilen = [];

@@ -7,14 +7,15 @@
    (3) Die QR-Serie ist kein zweiter Download-Pfad: die Lese-App behält genau ein `.download =` (T-A-03, tests/lese-app.test.js).
    Jede Prüfung hat einen Rot-Beweis. Gleichlauf der QR-Bibliothek mit dem Kern: tests/qrcode-kopie-gleichlauf.test.js. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { ladeLesen, LESEN_PATH } = require('./load-lesen.js');
 
-const HTML = fs.readFileSync(LESEN_PATH, 'utf8');
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const HTML = mitBibliothekenLesen(LESEN_PATH);
+const KERN = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 /* Gezählt wird ohne den Block jsPDF, und nur solange er dem Kern-Block gleicht (dieselbe Ausnahme wie T-A-03 in tests/lese-app.test.js). */
 function ohneKernJspdf(text) {
   const blk = (q) => { const m = q.indexOf('@vd-lib name="jspdf"'); if (m < 0) return null; const a = q.lastIndexOf('<!--', m); return { a, t: q.slice(a, q.indexOf('</script>', m) + 9) }; };

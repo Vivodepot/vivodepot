@@ -1,18 +1,7 @@
 {
   "hinweis": "Namen der Kern-Mechanik, die die Inhalts-Module nennen; der Kern hält je Name eine Funktion.",
   "namen": [
-    "erkennung-leitfelder.custodianship-declaration.erfuellt@1",
-    "erkennung-leitfelder.driving-licence.erfuellt@1",
-    "erkennung-leitfelder.enduring-power-of-attorney.erfuellt@1",
-    "erkennung-leitfelder.living-will.erfuellt@1",
-    "erkennung-leitfelder.passport.erfuellt@1",
-    "erkennung-leitfelder.will.erfuellt@1",
-    "notfall-karte-schalter.0.etikett@1",
-    "notfall-karte-schalter.1.etikett@1",
-    "notfall-karte-schalter.2.etikett@1",
-    "notfall-karte-schalter.3.etikett@1",
-    "notfall-karte-schalter.4.etikett@1",
-    "notfall-karte-schalter.5.etikett@1",
-    "notfall-karte-schalter.6.etikett@1"
+    "ist-datum@1",
+    "ist-ja@1"
   ]
 }

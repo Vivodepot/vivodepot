@@ -38,16 +38,17 @@ const SCHRITTE = Object.freeze([
     grund: 'Schritt 3 des Generators; der Private-Key verlässt den Browser nicht.' },
   { nr: 3, was: 'Gegen das Einreich-Schema prüfen',
     datei: 'vivodepot-studio.html', anker: 'SUBMISSION_SCHEMA', zustand: 'ja',
-    grund: 'Das Schema liegt IM Generator (und byte-gleich im VC-Issuer und als Datei) — die formale Prüfung läuft lokal.' },
+    grund: 'Das Schema liegt im gefertigten Generator und im gefertigten VC-Issuer, beide aus derselben Datei — die formale Prüfung läuft lokal.' },
   { nr: 4, was: 'Das eigene Template mit dem eigenen Schlüssel signieren',
     datei: 'vivodepot-studio.html', anker: 'Fertigstellen und einreichen', zustand: 'ja',
     grund: 'Im Generator „Fertigstellen und einreichen" (seit dem Umbau zur Arbeitsfläche, GEN1) — signiert über den Schlüssel-Tresor. '
       + 'Diese Signatur sagt „von mir" — sie sagt NICHT „geprüft".' },
   { nr: 5, was: 'Das Submission-Paket EINREICHEN — und zwar an wen?',
-    datei: 'vivodepot-studio.html', anker: 'mailto:register@vivodepot.de', zustand: 'ja',
+    datei: 'vivodepot-studio.html', anker: "'mailto:' + submissionAddress()", zustand: 'ja',
     grund: 'NACHGEZOGEN 19.09.2026 (GEN1): der Abriss ist geschlossen. Der Generator führt auf dem „Weg zur Einreichung" '
       + 'zu einer vorbereiteten Nachricht an register@vivodepot.de (mailto mit lesbarem Text, das Paket als Datei dabei). '
-      + 'Vorher: eine Datei und der Name des prüfenden Teams, aber keine Adresse.' },
+      + 'Vorher: eine Datei und der Name des prüfenden Teams, aber keine Adresse. '
+      + 'Seit 24.12.2026 nennt das Modul tools/studio-branding-modul.json die Adresse (`kontakt`).' },
   { nr: 6, was: 'Ein Zertifikat von der Trust Authority bekommen',
     datei: 'vivodepot-vc-issuer.html', anker: 'submissionId', zustand: 'halb',
     grund: 'Der VC-Issuer ist gebaut und importiert genau dieses Paket — aber er ist UNSER Werkzeug '

@@ -14,9 +14,13 @@ const WURZEL = path.join(__dirname, '..', '..');
 const LEITER_DATEI = path.join(__dirname, '..', 'groessenleiter.json');
 const FIXTURE_ORDNER = path.join(__dirname, '..', 'schriftgroessen-leiter-fixtures');
 const ANWENDUNG = ['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html', 'vivodepot-vc-issuer.html'];
-// Die Stilquellen des Kerns: das Modul füllt den Abschnitt `stil` aus ihnen (tools/erscheinung/stil-reihenfolge*.json).
+// Die Stilquellen des Kerns und der Lese-App: das Modul füllt den Abschnitt `stil` aus ihnen (tools/erscheinung/stil-reihenfolge*.json).
 const KERN_STILQUELLEN = ['tools/erscheinung/stil/grundlage.css', 'tools/erscheinung/stil/salbei-glas.css', 'tools/erscheinung/stil/ohne-icons.css',
-  'tools/erscheinung/heute.css', 'tools/erscheinung/salbei-glas.css'];
+  'tools/erscheinung/stil/lese-app.css',   // der Stil der Lese-App (23.12.2026, vorher in vivodepot-lesen.html)
+  'tools/erscheinung/heute.css', 'tools/erscheinung/salbei-glas.css',
+  'tools/erscheinung/grundstil/design-system.css', 'tools/erscheinung/grundstil/schutz-stil.css',
+  // Der Aussteller: sein Erscheinungsbild ist seit 22.12.2026 ein Modul aus diesen Quellen.
+  'tools/erscheinung/issuer.css', 'tools/erscheinung/stil/issuer-groessen.css', 'tools/erscheinung/stil/issuer-oberflaeche.css'];
 
 function leiterLaden(datei = LEITER_DATEI) { return JSON.parse(fs.readFileSync(datei, 'utf8')); }
 function leiterTokens(leiter) { return new Set(leiter.stufen.map((s) => s.token)); }

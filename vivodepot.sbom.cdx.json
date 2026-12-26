@@ -4,7 +4,7 @@
   "specVersion": "1.6",
   "version": 3,
   "metadata": {
-    "timestamp": "2026-12-18T00:00:00Z",
+    "timestamp": "2026-12-24T00:00:00Z",
     "authors": [
       {
         "name": "Vivodepot GmbH"
@@ -691,17 +691,17 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "768a15aaa0331bda9c9b635b66a1b762e285549cbd616d42a3c9592e9e35167a"
+          "content": "fee1db2022850fc138de33c3d52700478ef2a73e52477a61caa8a0faafb4f50d"
         },
         {
           "alg": "SHA-512",
-          "content": "9211b5e1e677d654658c0fd2e6b84c48b863ccee449243039c7cc86091ec177f79d73dff7d480c9baf1f937c2f09f6e50d30512ed2ea404ad16c63ddf91d12a7"
+          "content": "d9ac7d9a67eceb35701d4162c6e4d838a8645e170f673b51c34d0957e45c53f490bbac6340be467611ed679c85b2dacd0e1c151012f5edd25b372681c4acb90e"
         }
       ],
       "properties": [
         {
           "name": "bsi:component:filename",
-          "value": "vivodepot.html (const ICONS)"
+          "value": "erscheinungsbild-modul.json (symbols)"
         },
         {
           "name": "bsi:component:executable",
@@ -838,17 +838,17 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "606fd99181db1e97b4111ab8f5925c9c46e4351d07540fe48cbd08a9c2188f86"
+          "content": "5f6ab8b9265384b3923488d17651a3db7770cad79563025d6dbb682c240e248f"
         },
         {
           "alg": "SHA-512",
-          "content": "f5c738fbe97a189b1abe65310da4c446fc9614d07db00e49d2f72fad68830993e016479b2b960ef27ce8bf4207d0e2b81da0b4fd5a191262271438b75c18f02c"
+          "content": "ba5fe8029fad2865771c37b8a2496281895d306de4233827cce456c9f8f2853b7d47290e3c1ca96696b617f74187284307c9d69b2f57f4a5a92f717ad84208f8"
         }
       ],
       "properties": [
         {
           "name": "bsi:component:filename",
-          "value": "vivodepot.html (@vd-terminologie isik)"
+          "value": "tools/format-module/isik-format-modul.json (begriffe)"
         },
         {
           "name": "bsi:component:executable",
@@ -887,11 +887,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f3052260eae680bc7a597ca0edd383e0ae59395bb19a653a4cf467135a651167"
+          "content": "cccff4e352a245c80cdcddddf13854f429a34b6455ee2630724a050bcd2b1af0"
         },
         {
           "alg": "SHA-512",
-          "content": "43cf2051d58d96d7d1f93c0b5e8852d2f12b9ace8747ee866625cad7f1c0951b90fc40b3b0a5e1fe85092512aeee2c447117fad20bd65d63eb57542f86af1d07"
+          "content": "eb60090366bec5695b29f3bf7f901c39b6245bc57922fb737056ef7ca82c58c4e916f7bf129fc6c7b1c93b5028fd29fd2806723596c643182b5371606c9515bf"
         }
       ],
       "properties": [
@@ -1030,7 +1030,7 @@
       "properties": [
         {
           "name": "bsi:component:filename",
-          "value": "vivodepot.html (@vd-terminologie ips-nfd, kbvWeglauf)"
+          "value": "code-listen/terminologie/ips-nfd.json (kbvWeglauf)"
         },
         {
           "name": "bsi:component:executable",
@@ -1079,7 +1079,7 @@
       "properties": [
         {
           "name": "bsi:component:filename",
-          "value": "vivodepot.html (@vd-terminologie isik)"
+          "value": "tools/format-module/isik-format-modul.json (begriffe)"
         },
         {
           "name": "bsi:component:executable",
@@ -1416,11 +1416,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "86458b023cbda212b9fe279435218b4f248d4ea8601d3d29bf7da34f8f1f8034"
+          "content": "396153974fa403becaf3bb81df0baca0abb7705ecb4e937b8c1be294eab1f8c1"
         },
         {
           "alg": "SHA-512",
-          "content": "d9e1c12ed04f73451e9942e8214094572c66be9ee1494a372af30956842247be7a4afcdfb24234fd241561b3a5b7b8f5794673fcc0284a31fcae2df3aa66be39"
+          "content": "c34e3e85feb4334c53236c085c346c571d70dfc65074f87658b4dfa2ed0ba60c16fc7058f73ae046979c4b68ac9aff2df79527d36e51d82789f214470a25be22"
         }
       ],
       "properties": [
@@ -2079,17 +2079,17 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f934d4da6b724e4b97b6930021b82e8c06ef595b0d46aa651d461c32a62dca2d"
+          "content": "eb8f49823ad912f948a04ff139327f899c2362b1ea4a06de4c07b377b896eda1"
         },
         {
           "alg": "SHA-512",
-          "content": "aa9e95cffbd3f3f1ac2eb7fe50635b571660d16bd7d97881fce38dc39e9c228fb85e79f1014e321d3ea7496effcf7c618e06e9385b652f4c13519caf6830a755"
+          "content": "3e885689610b7bc14040498e63a2ca5a860a874cec91fb16c9ba37dc7584fb54d50900e8242969b1474dece82c2ececc134b210f2795a27a77ab5abd0856d31f"
         }
       ],
       "properties": [
         {
           "name": "bsi:component:filename",
-          "value": "tools/pruefmodul-studio-ausgaben.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN und im Studio, Bereich FHIR-PRUEFER)"
+          "value": "tools/pruefmodul-studio-ausgaben.json (Prüfmodul, im Produkt AB_WERK_PRUEFMODUL_QUELLEN und im Register des Studios)"
         },
         {
           "name": "bsi:component:executable",
@@ -2196,6 +2196,55 @@
           "value": "structured"
         }
       ]
+    },
+    {
+      "bom-ref": "unicode-confusables",
+      "type": "data",
+      "name": "unicode-confusables",
+      "version": "17.0.0",
+      "description": "Auswahl aus confusables.txt (Unicode Technical Standard #39): Zeichen anderer Schriften, die einem der Buchstaben d, e, i, o, p, t, v ähnlich sehen. Im Aussteller, nicht im Kern. Nachweis: NOTICE.md, THIRD_PARTY_LICENSES Abschnitt 11.",
+      "author": "Unicode, Inc.",
+      "supplier": {
+        "name": "Unicode, Inc.",
+        "url": [
+          "https://www.unicode.org/Public/17.0.0/security/confusables.txt"
+        ]
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Unicode-3.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "141c50351ad296368aff08aeaab55bcb6f18cd9acc63b760d6694374e0e6f6b4"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "71eafd9b202b16ea16a0b6227cc161e6411e6b9dcd953fefa7ee73f5c3b9e8e998b755e973184140ebb57997998cef3aab32eda25a0ba435b9a7e2a7994a4b01"
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsi:component:filename",
+          "value": "tools/letter-lookalikes-modul.json (letters)"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "non-executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -2230,7 +2279,8 @@
         "code-liste-destatis-staatsangehoerigkeit",
         "noble-post-quantum",
         "fhir-pruefmodul-studio-ausgaben",
-        "ucum-essence"
+        "ucum-essence",
+        "unicode-confusables"
       ]
     },
     {
@@ -2364,6 +2414,10 @@
     },
     {
       "ref": "ucum-essence",
+      "dependsOn": []
+    },
+    {
+      "ref": "unicode-confusables",
       "dependsOn": []
     },
     {

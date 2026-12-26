@@ -131,7 +131,7 @@ test('[Lese-App·Sprache·lang] nach jedem Ansichtswechsel bleibt lang die Sprac
 });
 test('[Lese-App·Sprache·lang·Rot-Beweis] mit der früheren Zeile setzt jede Ansicht lang wieder auf „en“', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
-  const neu = "    document.documentElement.setAttribute('lang', (sprache !== TEXTSATZ_SPRACHE_EINGEBAUT && kennung === TEXTSATZ_REGELN_EINGEBAUT.sprachkennung) ? sprache : kennung);";
+  const neu = "    document.documentElement.setAttribute('lang', (sprache !== _textsatzSpracheEingebaut() && kennung === TEXTSATZ_REGELN_EINGEBAUT.sprachkennung) ? sprache : kennung);";
   assert.equal(html.split(neu).length, 2, 'die Zeile steht genau einmal in der Lese-App');
   const datei = path.join(TMP, 'lesen-lang-alt.html');
   fs.writeFileSync(datei, html.replace(neu, "    document.documentElement.setAttribute('lang', sprache);"));

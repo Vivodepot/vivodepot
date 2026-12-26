@@ -52,7 +52,7 @@ test('Kontakt markieren → Export lässt ihn weg + Box nennt ihn; zurücknehmen
 
   await page.waitForSelector('.toast:has-text("Anna Schmidt")', { timeout: 3000 });
   const toastText = await page.locator('.toast:has-text("Anna Schmidt")').textContent();
-  expect(toastText).toContain('Nicht mitgeschickt');
+  expect(toastText).toContain('Nicht exportiert');
   expect(toastText).toContain('Anna Schmidt');
   await page.screenshot({ path: path.join(ARTIFACTS, 'kontakt-markierung-toast-nach-export.png'), fullPage: true });
   // Übergabe-Protokoll-Nachtrag (U2-ADR-120) öffnet nach JEDEM Export unbedingt sein eigenes
@@ -85,5 +85,5 @@ test('unmarkierte Kontakte: kein Nicht-mitgeschickt-Toast nach dem Export', asyn
   await download.path();
   await page.waitForTimeout(300);
   const toasts = await page.locator('.toast').allTextContents();
-  expect(toasts.join(' ')).not.toContain('Nicht mitgeschickt');
+  expect(toasts.join(' ')).not.toContain('Nicht exportiert');
 });

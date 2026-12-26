@@ -25,6 +25,7 @@
    tests/mit-modul/ (Schicht 1 läuft ohne externes Modul, tests/schicht-1-ohne-lieferkette.test.js).
    ════════════════════════════════════════════════════════════════════════ */
 const test = require('node:test');
+const { mitBibliothekenLesen } = require('../../../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -34,7 +35,7 @@ const M = require('../../../tools/modul-schemas-messen.js');
 const { ALLE_REGISTER_BEISPIELE: REGISTER_BEISPIELE } = require('../../helfer/register-beispiele.js');
 
 const WURZEL = path.join(__dirname, '..', '..', '..');
-const KERN = fs.readFileSync(path.join(WURZEL, 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(WURZEL, 'vivodepot.html'));
 
 function schemaLaden(typ) {
   return JSON.parse(fs.readFileSync(path.join(WURZEL, M.schemaPfad(typ)), 'utf8'));

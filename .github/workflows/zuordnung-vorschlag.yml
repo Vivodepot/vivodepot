@@ -1,0 +1,85 @@
+# Vorschlag einer Zuordnung über das Issue „Map this field“ (18.12.2026).
+# Ein Lauf je Issue-Ereignis, kein Zeitplan, kein Push-Auslöser, kein Abfragen: Bei einem neuen oder geänderten Issue prüft der
+# Lauf den Vorschlag mit derselben Prüfung wie jede andere Einreichung (tools/zuordnung-vorschlag-issue.js) und schreibt das
+# Ergebnis als einen Kommentar; bei einer Änderung wird derselbe Kommentar ersetzt. Über die Aufnahme entscheidet die Vivodepot
+# GmbH mit dem Etikett „angenommen“. Bei jedem solchen Ereignis schließt der Lauf außerdem jedes offene angenommene Issue, dessen
+# Zuordnung schon in den Bezügen steht.
+# Rechte (19.12.2026): oben nur Lesen; `issues: write` steht allein in den beiden Jobs, die kommentieren und schließen.
+name: Zuordnung vorschlagen
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    # Von den Etiketten löst nur „field-mapping“ eine Prüfung aus. Liefe sie auch bei „angenommen“, bräche dieser Lauf den Lauf
+    # einer Änderung ab, der das Etikett gerade wegnehmen will.
+    if: github.repository == 'vivodepot/vivodepot' && github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'field-mapping') && contains(fromJSON('["opened:","edited:","labeled:field-mapping"]'), format('{0}:{1}', github.event.action, github.event.label.name))
+    runs-on: ubuntu-latest
+    # Zwei schnelle Änderungen: Es zählt der jüngste Lauf.
+    concurrency:
+      group: zuordnung-vorschlag-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      # Die Annahme gilt dem Text, der angenommen wurde. Eine Änderung nimmt das Etikett darum weg, vor der Prüfung.
+      - name: Etikett „angenommen“ nach einer Änderung entfernen
+        if: github.event.action == 'edited'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMMER: ${{ github.event.issue.number }}
+        run: |
+          etiketten="$(gh issue view "$NUMMER" -R "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name')"
+          if grep -qx 'angenommen' <<< "$etiketten"; then
+            gh issue edit "$NUMMER" -R "$GITHUB_REPOSITORY" --remove-label angenommen
+          fi
+      # Der Text kommt aus der Ereignisdatei in eine Datei, nie in eine Variable; dieser Schritt hat kein Token.
+      - name: Vorschlag prüfen
+        shell: bash
+        run: |
+          jq -r '.issue.body // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/issue.md"
+          node tools/zuordnung-vorschlag-issue.js --issue "$RUNNER_TEMP/issue.md" --kommentar "$RUNNER_TEMP/kommentar.md" || true
+          test -s "$RUNNER_TEMP/kommentar.md"
+      - name: Ergebnis kommentieren
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMMER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMMER" -R "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/kommentar.md" --edit-last \
+            || gh issue comment "$NUMMER" -R "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/kommentar.md"
+
+  schliessen:
+    # Nach der Prüfung: Erst fällt das Etikett eines geänderten Issues, dann wird gelesen, was angenommen ist.
+    needs: pruefen
+    if: github.repository == 'vivodepot/vivodepot' && contains(github.event.issue.labels.*.name, 'field-mapping') && !cancelled() && contains(fromJSON('["success","skipped"]'), needs.pruefen.result)
+    runs-on: ubuntu-latest
+    # Ein neues Issue löst mehrere Ereignisse aus; nacheinander schließt nur der erste Lauf.
+    concurrency:
+      group: zuordnung-vorschlag-schliessen
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Aufgenommene Vorschläge schließen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list -R "$GITHUB_REPOSITORY" --label angenommen --state open --json number,body --limit 200 > "$RUNNER_TEMP/issues.json"
+          node tools/zuordnung-vorschlag-issue.js --aufgenommen "$RUNNER_TEMP/issues.json" | while IFS="$(printf '\t')" read -r nummer kennung; do
+            gh issue close "$nummer" -R "$GITHUB_REPOSITORY" --comment "Added to the field register: https://register.vivodepot.de/feld/$kennung"
+          done

@@ -108,7 +108,7 @@ test('[Anfrage oben · 5] Link und QR-Code der Vorlage mit live stehender Abhols
   const i = HTML.indexOf('async function vorlageSichern(');
   const f = HTML.slice(i, HTML.indexOf('\n}\n', i));
   assert.match(f, /const qr = ABHOLSEITE_LIVE \? await vorlageQr\(template\) : null;/, 'der QR-Code der Vorlage entsteht ohne den Schalter');
-  assert.match(f, /if \(qr\) blobDownload\(basis \+ \(qr\.aushang \? '-qr\.png' : '-qr\.gif'\)/, 'die QR-Datei geht beim Sichern nicht mehr hinaus');
+  assert.match(f, /if \(qr\) blobDownload\(T\('studio:datei\.qr\.text', \{ p1: basis \}\) \+ \(qr\.aushang \? '\.png' : '\.gif'\)/, 'die QR-Datei geht beim Sichern nicht mehr hinaus');
   const j = HTML.indexOf('async function anfrageQrTeilAnhaengen(');
   const t = HTML.slice(j, HTML.indexOf('\n}\n', j));
   assert.ok(!/markeAdresse\('anfrageAblage'\)/.test(t), 'der QR-Teil der Anfrage verlinkt die Abholseite');

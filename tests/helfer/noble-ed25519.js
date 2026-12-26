@@ -12,7 +12,7 @@ const ENDE = '// noble-ed25519 fa14496 — Ende der eingebetteten Bibliothek\n';
 
 // { block, bibliothek }: der ganze Skriptblock und nur der Text der Bibliothek zwischen den Markierungen.
 function eingebettet(html) {
-  const t = html || fs.readFileSync(HTML, 'utf8');
+  const t = html || require('../../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(HTML);
   const o = t.indexOf(OEFFNEN);
   if (o < 0) throw new Error('Skriptblock noble_ed25519_VivodepotInline fehlt');
   const block = t.slice(o + OEFFNEN.length, t.indexOf('</script>', o));

@@ -53,8 +53,6 @@ const GESPIEGELTE_FUNKTIONEN = [
 ];
 const GESPIEGELTE_KONSTANTEN = [
   '_BRANDING_HEX_MUSTER',
-  '_VD_BRANDING_TOPBAR_TEXT_KANDIDATEN',
-  '_VD_BRANDING_TOPBAR_MIN_KONTRAST',
 ];
 
 test('[Hülle·tragend] die vier Kontrast-Funktionen sind in Kern und Lese-App byte-identisch', () => {
@@ -69,7 +67,27 @@ test('[Hülle·tragend] die vier Kontrast-Funktionen sind in Kern und Lese-App b
   }
 });
 
-test('[Hülle] die zwei begleitenden Konstanten (Hex-Muster, AA-Schwelle, Text-Kandidaten) sind gleich', () => {
+/* Die Textfarb-Kandidaten kommen im Kern aus dem Erscheinungsbild-Modul (Abschnitt `farbwerte`), die Lese-App aus ihrem eigenen Modul.
+   Verglichen wird darum der Wert, den der gebackene Kern rechnet, nicht der Text der Deklaration. */
+test('[Hülle] die Text-Kandidaten der Lese-App sind die des Ab-Werk-Erscheinungsbilds', () => {
+  const { ERSCHEINUNGSBILD_AB_WERK_PFAD } = require('../tools/lib/vier-produkte.js');
+  const f = JSON.parse(fs.readFileSync(ERSCHEINUNGSBILD_AB_WERK_PFAD, 'utf8')).farbwerte;
+  const { V } = require('./load-kern.js').ladeKern({ zusatzBindungen: ['_VD_BRANDING_TOPBAR_TEXT_KANDIDATEN'] });
+  const imKern = [...V.__zusatz._VD_BRANDING_TOPBAR_TEXT_KANDIDATEN];
+  assert.deepEqual(imKern, [f.textHell, f.textDunkel], 'der Kern liest sie aus dem Modul');
+  const inLese = require('../tools/lese-erscheinungsbild-modul.json').werte.topbarText;
+  assert.deepEqual(inLese, imKern);
+});
+
+test('[Hülle] der Mindestkontrast der Lese-App ist der des Kerns', () => {
+  // Beide lesen ihn aus ihrem Modul (Quelle: die Schutzregel kontrastMindest), darum der Wert, nicht der Text der Deklaration.
+  const name = '_VD_BRANDING_TOPBAR_MIN_KONTRAST';
+  const { V } = require('./load-kern.js').ladeKern({ zusatzBindungen: [name] });
+  assert.ok(V.__zusatz[name] > 0);
+  assert.equal(require('../tools/lese-erscheinungsbild-modul.json').werte.kontrastMindest, V.__zusatz[name]);
+});
+
+test('[Hülle] die begleitende Konstante (Hex-Muster) ist gleich', () => {
   const kern = fs.readFileSync(KERN_PFAD, 'utf8');
   const lesen = fs.readFileSync(LESEN_PFAD, 'utf8');
   for (const name of GESPIEGELTE_KONSTANTEN) {

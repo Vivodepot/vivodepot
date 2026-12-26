@@ -30,7 +30,7 @@ test('[T3-GEB] depotHatGeburtsdatum: leer → false, ungültig → false, ISO-Da
 test('[T3-GEB] „Jetzt ergänzen" führt in den Bereich Identität (Brücke wie D37)', async () => {
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
-  V.flowFhirGeburtsdatumErgaenzen();
+  V.flowCompletePerson();
   const vs = V.getViewState();
   assert.equal(vs.aktiverSektorId, 'identity', 'navigiert in den Identitäts-Bereich');
   assert.equal(vs.aktiveAnsicht, 'sektor', 'Bereichs-Sicht');
@@ -44,19 +44,19 @@ test('[T3-GEB] Export-Guard: ohne Geburtsdatum Hinweis-Modal, mit Geburtsdatum k
   const modalInhalt = () => document.getElementById('modal-inhalt').innerHTML;
 
   // ohne Geburtsdatum → der Guard zeigt das Hinweis-Modal (kein Übersichts-/Download-Pfad).
-  V.flowGesundheitFhirExport({});                          // optionen-Pfad (überspringt Übersicht)
+  V.flowSummaryExport('fhir-ips', {});                          // optionen-Pfad (überspringt Übersicht)
   assert.ok(modalInhalt().includes('Geburtsdatum benötigt'), 'ohne Geburtsdatum: Hinweis-Modal erscheint');
 
   // Modal-Inhalt zurücksetzen; mit Geburtsdatum darf KEIN Hinweis mehr kommen (Export läuft).
   document.getElementById('modal-inhalt').innerHTML = '';
   V.sektorFeldSetzen('identity', 'birthDate', '1965-04-23');
-  V.flowGesundheitFhirExport({});
+  V.flowSummaryExport('fhir-ips', {});
   assert.ok(!modalInhalt().includes('Geburtsdatum benötigt'), 'mit Geburtsdatum: kein Hinweis, Export-Pfad läuft');
 });
 
 test('[T3-GEB] Guard ist im Export-Flow verdrahtet (vor der Übersicht)', () => {
   const { src } = ladeKern();
-  // Der Guard muss in flowGesundheitFhirExport stehen: Prädikat + Hinweis + früher return.
+  // Der Guard muss in flowSummaryExport stehen: Prädikat + Hinweis + früher return.
   assert.ok(/!depotHatGeburtsdatum\(\)[\s\S]{0,160}?ui\.modal/.test(src), 'fehlendes Geburtsdatum → ui.modal-Hinweis');
-  assert.ok(/onPrimaer:[\s\S]{0,80}?flowFhirGeburtsdatumErgaenzen\(\)/.test(src), '„Jetzt ergänzen" → Identitäts-Brücke');
+  assert.ok(/onPrimaer:[\s\S]{0,80}?flowCompletePerson\(\)/.test(src), '„Jetzt ergänzen" → Identitäts-Brücke');
 });

@@ -52,17 +52,17 @@ test('[VC·Finanzen·Optionswert] die Arten der Einnahmen gehen als Optionswerte
   const V = await depotGefuellt();
   const w = V.sdJwtVcFinanzen({ sensibel: true }).claims.additional_income_types;
   assert.ok(Array.isArray(w) && w.every((x) => /^[a-z]+$/.test(x)), JSON.stringify(w));
-  const zeile = V.VC_FINANZEN_MAPPING.find((m) => m.feld === 'additionalTypesOfIncome');
+  const zeile = V.formatZuordnung('vc-finanzen').find((m) => m.feld === 'additionalTypesOfIncome');
   assert.deepEqual(zeile.rueck(w), ['wohngeld', 'kindergeld'], 'beim Einlesen dieselben Optionswerte');
 });
 
 test('[VC·Finanzen·Rot-Beweis] ohne die Zeile im Mapping fehlt der Claim', async () => {
   const V = await depotGefuellt();
   for (const f of FAELLE) {
-    const ohne = V.VC_FINANZEN_MAPPING.filter((m) => m.feld !== f.feld);
+    const ohne = V.formatZuordnung('vc-finanzen').filter((m) => m.feld !== f.feld);
     const claims = V.baueAusMapping('finance', ohne, { sensibel: true });
     assert.equal(claims[f.ziel], undefined, f.ziel + ' fehlt ohne Zeile');
-    const mit = V.baueAusMapping('finance', V.VC_FINANZEN_MAPPING, { sensibel: true });
+    const mit = V.baueAusMapping('finance', V.formatZuordnung('vc-finanzen'), { sensibel: true });
     assert.notEqual(mit[f.ziel], undefined, f.ziel + ' steht mit Zeile');
   }
 });

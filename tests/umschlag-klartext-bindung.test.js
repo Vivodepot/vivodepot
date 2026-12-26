@@ -22,7 +22,7 @@ const { ladeKern } = require('./load-kern.js');
 const PW = 'anker-pw-bindung-12345';
 const FACH_PW = 'fach-passwort-der-anja-1';
 const ORT = 'Versiegelter Umschlag im Tresor';
-const KERN_QUELLE = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN_QUELLE = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot.html'));
 
 async function depotMitFach(V, ort) {
   await V.depotAnlegen(PW);
@@ -144,7 +144,7 @@ test('[Klartext-Bindung] die Basismenge ist eingefroren: genau der Stand vom 05.
   // Jedes Basisfeld schreibt der Kern selbst: im Serialisieren (bekannt) oder als Hüllfeld beim Herunterladen.
   const huelle = ['stand_marke', 'gespeichert_am'];
   for (const k of V.UMSCHLAG_FELDER_BASIS) assert.ok(V.UMSCHLAG_FELDER_BEKANNT.includes(k) || huelle.includes(k), 'Basis ⊆ bekannt ∪ Hülle: ' + k);
-  const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const quelle = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot.html'));
   assert.match(quelle, /Object\.assign\(\{\}, umschlag, marke \? \{ stand_marke: marke \} : \{ gespeichert_am: ts \}\)/,
     'die Hüllfelder der Basis sind genau die, die depotHerunterladen anhängt — ändert sich das, gehört die Basis neu entschieden');
 });

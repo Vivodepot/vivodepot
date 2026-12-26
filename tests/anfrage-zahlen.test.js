@@ -56,7 +56,7 @@ async function mitKopie(ersetze, tue) {
 const AUFRUF = 'anfrageZahlenHTML(anfrageZahlen(eintrag, ab)) +';
 const CHIP = `'<span class="doku-std-badge" data-anfrage-zahl="verlangt">'`;
 const STELLE = '_anfrageStellenKennung(x) === stelle';
-const SENSIBEL = 'const def = kennungFeldDef(f.fuellKennung || f.kennung);\n  return !!(def && feldIstSensibel(def, f.bereich));';
+const SENSIBEL = 'return _kennungSensibel(f.fuellKennung || f.kennung, f.bereich);';
 const KNOPF = `if (zustand !== 'abgelaufen' && zustand !== 'abgelehnt') {\n      html += '<div class="bereich-aktionen anfrage-aktionen"><button class="btn" id="anfrage-antworten">'`;
 
 const WERTEND = /zu viel|ungewöhnlich|auffällig|unangemessen|warnung|übermäßig|too many|unusual|excessive|warning|suspicious/i;

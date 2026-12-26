@@ -18,7 +18,7 @@ const h = require('./helpers.js');
 const PRODUKTE = [['privat-de', h.KERN_URL_PRIVAT_DE], ['privat-en', h.KERN_URL_PRIVAT_EN], ['pro-de', h.KERN_URL_PRO_DE], ['pro-en', h.KERN_URL_PRO_EN]].filter(([slug]) => h.baubar(slug));
 const ANSICHTEN = { privat: ['finance', 'advanceCare', 'people'], pro: ['pro-gesellschaft-nachfolge', 'pro-vertretung-vollmachten', 'pro-kontakte-vertretungsplan'] };
 const DECKEL_PFAD = path.join(__dirname, 'fixtures', 'linien-deckel.json');
-const LESE_APP = 'file://' + path.resolve(__dirname, '../../vivodepot-lesen.html');
+const LESE_APP = 'file://' + require('../../tools/lib/lese-fertigen.js').leseGefertigtPfad();
 /* Die Feldregel, an EINER Stelle. WCAG 2.2 Understanding 1.4.11: ein Feld ist an einer Unterkante mit 3:1 zu erkennen (Abb. 31) oder,
    ohne Rand, an einer Fläche mit 3:1 gegen die Umgebung (Abb. 34). `unterkante`: die Unterkante ist die Feldgrenze und zählt nicht als
    Linie, sie muss 3:1 halten. `flaeche`: kein Rand, die Fläche selbst muss 3:1 halten. `flaeche-mit-beschriftung`: kein Rand, die

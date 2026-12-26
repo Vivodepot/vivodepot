@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/format-eintrag-modul-schema.json",
+  "title": "Vivodepot Format-Eintrag",
+  "description": "Ein Format des Produkts als Daten: wie es heißt, zu welchem Bereich es gehört und mit welcher Mechanik des Kerns es geschrieben (export) und gelesen (import) wird. Ein neues Format entsteht durch ein neues Modul im Rezept (U2-ADR-146, Nachtrag 22.12.2026).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "modulTyp",
+    "format",
+    "moduleVersion"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "export"
+      ]
+    },
+    {
+      "required": [
+        "import"
+      ]
+    }
+  ],
+  "properties": {
+    "modulTyp": {
+      "const": "formatEintrag"
+    },
+    "moduleVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "herkunft": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Kennung des Formats; ein Modul aus dem Depot darf sie nicht belegen."
+    },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "release",
+        "baue"
+      ],
+      "properties": {
+        "reihe": {
+          "type": "number",
+          "description": "Platz in der Liste der Formate."
+        },
+        "schluessel": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Reihenfolge der Eigenschaften des Eintrags."
+        },
+        "id": {
+          "type": "string"
+        },
+        "release": {
+          "description": "Whether the output needs a release (U2-ADR-468): 'none' (needs none), 'pending' (needs one, not given yet) or date and reason of the release given. Without a readable statement the output stays shut and the product does not build.",
+          "oneOf": [
+            {
+              "enum": [
+                "none",
+                "pending"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "date",
+                "reason"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "reason": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              }
+            }
+          ]
+        },
+        "fruehereKennungen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Kennungen, unter denen ältere Dateien das Format nennen; auch sie sind belegt."
+        },
+        "kategorie": {
+          "type": "string"
+        },
+        "sektor": {
+          "$ref": "#/$defs/textOderGetter"
+        },
+        "texte": {
+          "$ref": "#/$defs/textSchluessel"
+        },
+        "texteGetter": {
+          "$ref": "#/$defs/textSchluessel"
+        },
+        "mime": {
+          "$ref": "#/$defs/textOderGetter"
+        },
+        "endung": {
+          "$ref": "#/$defs/textOderGetter"
+        },
+        "dateibasis": {
+          "type": "string"
+        },
+        "dateiname": {
+          "type": "string"
+        },
+        "dateinameStandard": {
+          "type": "string"
+        },
+        "baue": {
+          "$ref": "#/$defs/mechanik"
+        },
+        "pdf": {
+          "$ref": "#/$defs/mechanik"
+        },
+        "zurueckgehaltenFn": {
+          "$ref": "#/$defs/mechanik"
+        },
+        "toastLeerFn": {
+          "$ref": "#/$defs/mechanik"
+        },
+        "nurExport": {
+          "type": "boolean"
+        },
+        "ohneAuswahl": {
+          "type": "boolean"
+        },
+        "rechtsraumGebunden": {
+          "type": "boolean"
+        },
+        "eigenesTor": {
+          "type": "boolean"
+        },
+        "einbettenWennTorOffen": {
+          "type": "boolean"
+        },
+        "kompakt": {
+          "type": "boolean"
+        },
+        "sensibelOpt": {
+          "type": "boolean"
+        },
+        "eudiw": {
+          "type": "boolean"
+        },
+        "presentation": {
+          "type": "string",
+          "pattern": "^\\S+$",
+          "description": "Type of the credential (vct) under which a request for a presentation finds this output; without it the output is not offered there."
+        },
+        "feldTabelle": {
+          "type": "string"
+        },
+        "danebenGetragen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "import": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "reihe": {
+          "type": "number",
+          "description": "Platz in der Liste der Formate."
+        },
+        "schluessel": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Reihenfolge der Eigenschaften des Eintrags."
+        },
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "whole-depot",
+            "earlier-app",
+            "template-certificate",
+            "agreement-condition"
+          ],
+          "description": "What this import is to the product, asked by the core instead of the id: the full depot, the file of an earlier app, the signed certificate of a template, or the condition of an agreement. At most one format per role; without it the core offers no such way."
+        },
+        "fruehereKennungen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Kennungen, unter denen ältere Dateien das Format nennen; auch sie sind belegt."
+        },
+        "kategorie": {
+          "type": "string"
+        },
+        "sektor": {
+          "$ref": "#/$defs/textOderGetter"
+        },
+        "texte": {
+          "$ref": "#/$defs/textSchluessel"
+        },
+        "texteGetter": {
+          "$ref": "#/$defs/textSchluessel"
+        },
+        "akzeptiert": {
+          "type": "string"
+        },
+        "erkennen": {
+          "$ref": "#/$defs/mechanik"
+        },
+        "erkennerRang": {
+          "type": "number"
+        },
+        "parse": {
+          "$ref": "#/$defs/mechanik"
+        },
+        "einlesen": {
+          "$ref": "#/$defs/mechanik"
+        },
+        "einlesenWenn": {
+          "$ref": "#/$defs/mechanik"
+        },
+        "felderAusClaims": {
+          "$ref": "#/$defs/mechanik"
+        },
+        "sprache": {
+          "type": "string"
+        },
+        "abgleich": {
+          "enum": [
+            "eigene",
+            "kind"
+          ],
+          "description": "Mit wessen Angaben die gelesene Urkunde verglichen wird."
+        },
+        "nurImport": {
+          "type": "boolean"
+        },
+        "autoritativDoc": {
+          "type": "boolean"
+        },
+        "fachpfad": {
+          "type": "boolean"
+        },
+        "signiert": {
+          "type": "boolean"
+        },
+        "xpsAbgleich": {
+          "type": "boolean"
+        }
+      }
+    },
+    "begriffe": {
+      "type": "object",
+      "description": "Begriffe des Standards (Code, Anzeigetext, System), die das Format braucht."
+    }
+  },
+  "$defs": {
+    "mechanik": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wandler"
+      ],
+      "description": "Name einer Funktion der Kern-Mechanik, dazu die Angaben, die sie braucht. Code steht nie im Modul; ein unbekannter Name verwirft das Format.",
+      "properties": {
+        "wandler": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+@[0-9]+$"
+        },
+        "mit": {
+          "type": "object"
+        }
+      }
+    },
+    "textOderGetter": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "getter"
+          ],
+          "properties": {
+            "getter": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]+@[0-9]+$"
+            },
+            "mit": {
+              "type": "object"
+            }
+          }
+        }
+      ]
+    },
+    "textSchluessel": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Eigenschaft des Eintrags und der Schlüssel ihres Textes im Textsatz; nie der Text selbst."
+    }
+  }
+}

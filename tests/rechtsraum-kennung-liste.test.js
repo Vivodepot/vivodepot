@@ -343,7 +343,7 @@ test('[U2-ADR-477·Rot-Beweis] eine Reservierung, die Listeneinträge nicht ansi
 });
 
 test('[U2-ADR-477·Rot-Beweis] ein Alias von „UK“ auf England und Wales macht die Probe rot, die die Auslegung GB verlangt', () => {
-  const V = verdorbenerKern('alias-england-wales', "const RECHTSRAUM_ALIAS = Object.freeze({ UK: 'GB' });",
+  const V = verdorbenerKern('alias-england-wales', "const RECHTSRAUM_ALIAS = inhaltAusModul('rechtsraum-alias', 'objekt');",
     "const RECHTSRAUM_ALIAS = Object.freeze({ UK: 'GB-ENG,GB-WLS' });");
   assert.equal(probeUkAlsGb(V), false);
 });

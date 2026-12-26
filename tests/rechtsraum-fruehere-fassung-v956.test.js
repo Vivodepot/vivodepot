@@ -18,8 +18,8 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 const { ladeLesen, LESEN_PATH } = require('./load-lesen.js');
 
-const KERN_HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-const LESEN_HTML = fs.readFileSync(LESEN_PATH, 'utf8');
+const KERN_HTML = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot.html'));
+const LESEN_HTML = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(LESEN_PATH);
 const V956 = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'mitschrift-fruehere-fassung-v956-rechtsraum-de.json'), 'utf8'));
 const _wegwerf = [];
 after(() => { for (const d of _wegwerf) fs.rmSync(d, { recursive: true, force: true }); });

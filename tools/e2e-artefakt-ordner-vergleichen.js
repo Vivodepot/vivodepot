@@ -11,7 +11,7 @@
      gleich              — nach dem Schnitt der beiden Regionen byte-gleich
      nur-sw-schalter     — gleich, sobald der Schalter auf `true` steht (die CSP-Hashes neu gezogen, wie im Bau)
      abweichend          — jede andere Abweichung; Exit 1
-   Die Lese-App vergleicht es byteweise mit der Datei im Baum.
+   Die Lese-App vergleicht es byteweise mit der gefertigten Datei des Baums (mit Icons, tools/lib/app-angaben.js).
    Die Zutatenliste (Region AB_WERK_ZUTATENLISTE, Spezifikation 9.8) beschreibt einen Bau mit Zielpfaden und Prüfsummen; das
    Test-Artefakt trägt keine, damit Proben über neu angelegte Depots nicht von der Prüfsumme des Kerns abhängen. Vor dem Urteil
    übernimmt es darum den Inhalt dieser einen Region aus der Ordner-Datei; jede andere Abweichung bleibt eine.
@@ -52,11 +52,13 @@ function urteil(geschnitten, ordnerText, cspNachBau) {
   return 'abweichend';
 }
 
+const { kernMitBibliotheken, mitBibliothekenLesen } = require('./lib/bibliotheken-einsetzen.js');
 function vergleichen(ordner, { produkte } = {}) {
   const { wurzelKopfzeileZuruecksetzen } = require(path.join(REPO, 'tools', 'lib', 'wurzel-kopfzeile.js'));
   const { cspNachBau } = require(path.join(REPO, 'tools', 'lib', 'csp-nach-bau.js'));
   const { PRODUKTE } = require(path.join(REPO, 'tools', 'lib', 'vier-produkte.js'));
-  const kern = wurzelKopfzeileZuruecksetzen(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
+  const { gefertigtLesen } = require(path.join(REPO, 'tools', 'lib', 'app-angaben.js'));
+  const kern = kernMitBibliotheken(wurzelKopfzeileZuruecksetzen(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8')));
   const zeilen = [];
   for (const p of PRODUKTE) {
     if (produkte && !produkte.includes(p.slug)) continue;
@@ -66,7 +68,7 @@ function vergleichen(ordner, { produkte } = {}) {
     zeilen.push({ was: p.slug, urteil: urteil(zutatenlisteUebernehmen(testArtefaktGeschnitten(kern, p.slug), ordnerText), ordnerText, cspNachBau) });
   }
   const lese = path.join(ordner, 'vivodepot-lesen.html');
-  if (fs.existsSync(lese)) zeilen.push({ was: 'vivodepot-lesen.html', urteil: fs.readFileSync(lese).equals(fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'))) ? 'gleich' : 'abweichend' });
+  if (fs.existsSync(lese)) zeilen.push({ was: 'vivodepot-lesen.html', urteil: fs.readFileSync(lese).equals(Buffer.from(gefertigtLesen(path.join(REPO, 'vivodepot-lesen.html')), 'utf8')) ? 'gleich' : 'abweichend' });
   const ok = zeilen.length > 0 && zeilen.every((z) => z.urteil === 'gleich' || z.urteil === 'nur-sw-schalter');
   return { zeilen, ok };
 }

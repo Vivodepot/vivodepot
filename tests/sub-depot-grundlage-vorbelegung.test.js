@@ -3,14 +3,14 @@
    Sub-Depot aus der Liste „Kinder und Schutzbefohlene“ — die Grundlage kommt vorbelegt mit (01.11.2026)
    ────────────────────────────────────────────────────────────────────────
    Befund NIEDRIG aus dem Bau von Vormundschaft und Notvertretung (Fassung v1008): Der Katalog
-   RECHTSGRUNDLAGEN_VERTRETUNG kennt seitdem die Notvertretung durch Ehegatten. Beim Anlegen eines Sub-Depots
+   REPRESENTATION_GROUNDS kennt seitdem die Notvertretung durch Ehegatten. Beim Anlegen eines Sub-Depots
    aus einer Zeile der Liste wurde die Grundlage aber nur für Betreuung und Vorsorgevollmacht vorbelegt; der
    Kommentar dort sagte, die Notvertretung habe keine Entsprechung im Katalog. Auch das Sorgerecht eines Kindes
    (gemeinsame oder alleinige elterliche Sorge) kam nicht mit, obwohl der Katalog die elterliche Sorge führt.
 
-   Die Vorbelegung steht jetzt als Tabelle im Kern (GRUNDLAGE_AUS_SCHUTZBEFOHLENEN). Der Klassen-Wächter
+   Die Vorbelegung steht als Tabelle im Modul representation-rules (prefill). Der Klassen-Wächter
    verlangt: Jeder Wert der beiden Auswahlfelder hat entweder eine Grundlage, die im Katalog steht und wählbar
-   ist, oder steht mit Grund (`mehrdeutig`, `ohne-grundlage`) in GRUNDLAGE_OHNE_VORBELEGUNG. Ein neuer Wert ohne Entscheidung macht rot.
+   ist, oder steht mit Grund (`mehrdeutig`, `ohne-grundlage`) dort unter `open`. Ein neuer Wert ohne Entscheidung macht rot.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -49,10 +49,10 @@ test('[Grundlage·Vorbelegung] „Vormundschaft / Pflegschaft“ und „andere R
 
 test('[Grundlage·Vorbelegung·Klasse] jeder Wert der Auswahlfelder hat eine Grundlage aus dem Katalog oder einen Grund', () => {
   const { V } = ladeKern();
-  const K = V.RECHTSGRUNDLAGEN_VERTRETUNG;
-  const TAB = V.GRUNDLAGE_AUS_SCHUTZBEFOHLENEN;
-  const OHNE = V.GRUNDLAGE_OHNE_VORBELEGUNG;
-  assert.ok(TAB && OHNE, 'die Vorbelegung steht als Tabelle im Kern');
+  const K = V.REPRESENTATION_GROUNDS;
+  const TAB = Object.fromEntries(V.REPRESENTATION_PREFILL.map((r) => [r.field, r.grounds]));
+  const OHNE = Object.fromEntries(V.REPRESENTATION_PREFILL.map((r) => [r.field, r.open]));
+  assert.deepEqual(Object.keys(TAB), ['basisOfRepresentation', 'legalRepresentationParental'], 'die Vorbelegung steht im Modul, die Grundlage der Person geht vor');
   const felder = { basisOfRepresentation: V.VERTRETUNG_ART_LABEL, legalRepresentationParental: V.SORGERECHT_LABEL };
   for (const [feld, werte] of Object.entries(felder)) {
     for (const wert of Object.keys(werte)) {
@@ -60,7 +60,7 @@ test('[Grundlage·Vorbelegung·Klasse] jeder Wert der Auswahlfelder hat eine Gru
       const grund = OHNE[feld] && Object.prototype.hasOwnProperty.call(OHNE[feld], wert) ? OHNE[feld][wert] : null;
       assert.ok(ziel || grund, feld + '=' + wert + ': weder Grundlage noch Grund');
       assert.ok(!(ziel && grund), feld + '=' + wert + ': steht in beiden Tabellen');
-      if (ziel) assert.ok(K[ziel] && K[ziel].grundlageWaehlbar, feld + '=' + wert + ' → ' + ziel + ' ist keine wählbare Grundlage im Katalog');
+      if (ziel) assert.ok(K[ziel] && K[ziel].asGround, feld + '=' + wert + ' → ' + ziel + ' ist keine wählbare Grundlage im Katalog');
       if (grund) assert.ok(['mehrdeutig', 'ohne-grundlage'].includes(grund), feld + '=' + wert + ': unbekannter Grund ' + grund);
     }
   }

@@ -1,15 +1,15 @@
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════════
-   navicon.js — das Icon jeder öffentlichen Seite aus EINER Quelle: dem Kopf des Kerns (09.10.2026)
+   navicon.js — das Icon jeder öffentlichen Seite aus EINER Quelle: den App-Angaben (09.10.2026, Quelle Modul seit 22.12.2026)
    ────────────────────────────────────────────────────────────────────────────
    Anlass: Nur der Kern trug ein Icon. Lese-App, Studio, Schlüssel teilen, VC-Issuer, Style Guide und alle Seiten des
    Registers zeigten im Browser-Tab das leere Blatt.
 
-   Quelle ist der Kopf des Kerns, nicht eine Bilddatei im Werkzeug: so kommt in einem Partnerprodukt das Icon aus dessen
-   Markenmodul, sobald der Produktbau den Bereich füllt (White Label, `--quelle <produkt-kern>`). Gelesen wird:
-     1. der markierte Bereich NAVICON:BEGIN … NAVICON:END, wenn der Kern ihn trägt (der Produktbau ersetzt nur seinen Inhalt);
-     2. sonst die zwei Zeilen <link rel="apple-touch-icon" …> und <link rel="icon" …>, wie der Kern sie heute hat;
-     3. fehlt beides, Abbruch — es gibt kein Ersatzbild hier.
+   Das Bild steht im Modul der App-Angaben, nicht im Kern: ein Partnerprodukt trägt das Icon seines eigenen Moduls. Gelesen wird:
+     1. der Bereich NAVICON:BEGIN … NAVICON:END im Kopf der Quelle, wenn er gefüllt ist (ein gebautes Produkt, `--quelle`);
+     2. ist er leer (der Kern), die Module neben der Quelle, sonst die dieses Baums (tools/lib/app-angaben.js);
+     3. ohne Bereich die zwei Zeilen <link rel="apple-touch-icon" …> und <link rel="icon" …> (ein Stand vor dem 22.12.2026);
+     4. fehlt alles, Abbruch — es gibt kein Ersatzbild hier.
    Wer das Icon trägt, sagt die Inhaltssicherheitsrichtlinie (CSP) der Seite: `cspErlaubtIcon` hält die Form des Links
    (data: oder eigener Pfad) gegen img-src bzw. default-src. Sonst stünde rel="icon" im HTML und lüde doch nicht.
    Proben: eine nicht öffentliche Probe
@@ -21,8 +21,8 @@ const REPO = path.join(__dirname, '..', '..');
 const KERN_PFAD = path.join(REPO, 'vivodepot.html');
 const KERN_BEGIN_RE = /^[ \t]*<!-- NAVICON:BEGIN\b[^\n]*-->[ \t]*$/m;
 const KERN_END_RE = /^[ \t]*<!-- NAVICON:END -->[ \t]*$/m;
-// Der Bereich in den eigenständigen Seiten, gefüllt von tools/navicon-einsetzen.js.
-const SEITE_BEGIN = '<!-- NAVICON:BEGIN — erzeugt von tools/navicon-einsetzen.js aus dem Kopf des Kerns, nicht von Hand ändern -->';
+// Der Bereich in Kern und Seiten: in der Quelldatei leer, vom Bau gefüllt.
+const SEITE_BEGIN = '<!-- NAVICON:BEGIN — Icons aus dem Modul appAngaben, vom Bau eingesetzt, nicht von Hand ändern -->';
 const SEITE_END = '<!-- NAVICON:END -->';
 // Die Kennungsseiten des Registers (rund 1.350) verweisen auf diese Datei in der Wurzel statt auf den data-URI.
 const FAVICON_DATEI = 'favicon.png';
@@ -56,8 +56,18 @@ function naviconLinksAusKern(kernText) {
   return touch.concat(icon);
 }
 
+// Der Text der Quelle mit gefülltem Bereich: ist er leer, kommen die Icons aus den Modulen neben der Quelle, sonst aus diesem Baum.
+function _quelleGefuellt(quelle) {
+  const text = fs.readFileSync(quelle, 'utf8');
+  if (!text.includes(SEITE_BEGIN + '\n' + SEITE_END)) return text;
+  const A = require('./app-angaben.js');
+  const daneben = path.join(path.dirname(quelle), 'tools');
+  const toolsOrdner = A.APP_ANGABEN_DATEIEN.some((d) => fs.existsSync(path.join(daneben, d))) ? daneben : path.join(REPO, 'tools');
+  return A.seiteFertigen(text, { toolsOrdner, datei: path.basename(quelle) });
+}
+
 function naviconLinks({ quelle = KERN_PFAD } = {}) {
-  return naviconLinksAusKern(fs.readFileSync(quelle, 'utf8')).join('\n');
+  return naviconLinksAusKern(_quelleGefuellt(quelle)).join('\n');
 }
 
 // Das Bild für favicon.png in der Register-Wurzel: der data-URI aus rel="icon", dekodiert. Nur PNG, weil die Datei so heißt.
@@ -71,11 +81,11 @@ function faviconPngAusKern(kernText) {
 }
 
 function faviconPng({ quelle = KERN_PFAD } = {}) {
-  return faviconPngAusKern(fs.readFileSync(quelle, 'utf8'));
+  return faviconPngAusKern(_quelleGefuellt(quelle));
 }
 
 function seitenBereich(links) {
-  return SEITE_BEGIN + '\n' + links + '\n' + SEITE_END;
+  return SEITE_BEGIN + '\n' + (links ? links + '\n' : '') + SEITE_END;
 }
 
 // Der markierte Bereich einer eigenständigen Seite: Lage und Text, oder null.

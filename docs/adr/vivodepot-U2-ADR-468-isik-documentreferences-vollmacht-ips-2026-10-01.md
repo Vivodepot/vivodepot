@@ -45,7 +45,7 @@ bereitstellen kann. Weg zum Nachsehen: `~/.fhir/packages/de.gematik.isik#6.0.0/p
      ValueSet nicht, auch nicht in IHE-D 4.0.0 — nicht geraten.
    - `subject.identifier`: die Krankenversichertennummer (`http://fhir.de/sid/gkv/kvid-10`), mit Prüfziffer.
    - `securityLabel` N, `masterIdentifier` `urn:oid:2.25.<UUID>`.
-   Die Codes stehen als Terminologie-Daten in `code-listen/terminologie/isik.json` (IPS_BEGRIFFE.isik); die zwei KDL-Codes als
+   Die Codes stehen als Terminologie-Daten (IPS_BEGRIFFE.isik; bis 22.12.2026 eine Datei unter `code-listen/terminologie/`, seitdem im Format-Modul `tools/format-module/isik-format-modul.json`, Feld `begriffe`); die zwei KDL-Codes als
    `KDL_GEBRAUCHT` im Kern, ohne Text.
 4. **Das Tor.** ISiK verlangt die Anzeigetexte von KDL und IHE-D wörtlich (gemessen: ein eigener Text ist ein Fehler, ein
    fehlender ebenfalls). Sie stehen im Produkt nur, wenn ihre Nutzung erlaubt ist:
@@ -137,6 +137,58 @@ nimmt auch die aktuelle Paketfassung mit geändertem Dateinamen an. Beides wird 
   KBV-Patientenkurzakte, Schema 92). Nachsehen: `git grep -n "Consent_Active_Advance_Directive" -- vivodepot.html`.
 - **Offen bleiben** der eigene KDL-Code für eine Patientenkurzakte (Anfrage an die DVMD) und ein IPS-Formatcode in IHE-D.
 
+## Nachtrag 23.12.2026 — die KDL-Angaben stehen im Format-Modul
+
+Die zwei Codes, die System-Adresse, die Bezugsquelle und die Liste der zugelassenen Fassungen standen im Kern. Sie stehen jetzt in der
+Zeile `kdl` der Tabelle `format-angaben` (`tools/format-module/zuordnung-format-angaben-modul.json`); der Kern nennt nichts davon.
+
+Der Zweck dieser ADR bleibt: kein KDL-Text im Repo, genau diese zwei Codes, keine ungemessene Fassung. Der Wächter
+`tests/kdl-nicht-im-kern.test.js` prüft das Modul und zusätzlich, dass der Kern keine der Angaben trägt. Der Kern liest nur die Module
+ab Werk, nie eines aus dem Depot. Fehlt das Modul oder eine der Angaben, gilt keine: jede KDL-Datei wird abgewiesen, und eine früher
+eingelesene gilt als nicht geladen. Eine neue Fassung kommt weiterhin nur per Commit hinzu, nachdem ihre zwei Codes gemessen sind.
+
+```konformitaet
+aussage:  Ohne die KDL-Angaben des Format-Moduls wird jede KDL-Datei abgewiesen, und eine früher eingelesene öffnet das Tor nicht.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/kdl-selbst-laden.test.js#[KDL·Fassung·ohne Angaben] ohne Modul, ohne Fassungsliste, ohne Codes oder ohne Adresse wird jede KDL-Datei abgewiesen, und eine früher eingelesene öffnet das Tor nicht
+```
+
+## Nachtrag 23.12.2026 — die Freigabe steht im Format-Modul, die Sperre bleibt im Kern
+
+Datum und Grund der Freigabe (`KDL_FREIGABE`), der Dialog zum Laden, alle Sätze, die Begriffsliste der zwei Dokumente und der Aufbau des
+Bündels standen im Kern. Sie stehen jetzt im Format-Modul `isik` und in den Zeilen `kdl` und `isik` der Tabelle `format-angaben`. Der Leser des
+CodeSystems und der Leser der ISiK-Dokumente stehen in `formats/fhir-code-system.js` und `formats/isik.js`. Der Kern nennt die KDL nicht mehr.
+
+Im Kern bleibt die Sperre, für jedes Format gleich (`_formatReleaseReason`):
+
+1. **Jedes Format sagt es ausdrücklich.** `export.release` ist `"none"` (keine Freigabe nötig), `"pending"` (nötig, noch nicht erteilt) oder
+   `{ "date": "JJJJ-MM-TT", "reason": "…" }` (erteilt). Fehlt die Aussage oder ist sie nicht lesbar, bleibt die Ausgabe zu.
+2. **Als Freigabe gilt nur ein Kalenderdatum mit nicht leerem Grund.** Ein Datum, das es nicht gibt, ein leerer Grund oder ein weiterer Schlüssel zählt nicht.
+3. **Gelesen wird nur ab Werk**, nie aus dem Depot, einem geladenen Modul oder einer Einstellung. Die Freigabe setzt weiter nur ein Commit.
+   Zwei Module mit derselben Kennung oder eine fehlende Aussage brechen den Bau ab; im Kern halten sie die Ausgabe zu.
+4. **Die anderen Bedingungen bleiben eigene Schranken:** geladene KDL, gemessene Fassung, Erlaubnis für IHE-D, Freigabe der sensiblen Angaben,
+   Versichertennummer. Keine ersetzt eine andere.
+5. **Die Prüfung steht an der Ausgabe selbst:** am Eintrag des Formats (`baue`, `pdf`), im Bau des Bündels und am benannten Schreiber
+   (`<format>.baue@1`), nicht nur im Dialog.
+
+Datum und Grund sind unverändert: 28.10.2026, `u2-adr-468-weg-2-geschaeftsfuehrung`. Die früheren Fundstellen im Kern (`KDL_FREIGABE`, `KDL_GEBRAUCHT`,
+`KDL_SYSTEM`) gelten für Fassungen bis zu diesem Nachtrag.
+
+```konformitaet
+aussage:  Ohne lesbare Aussage zur Freigabe entsteht keine Ausgabe, weder über den Dialog noch am Bau vorbei; Datum und Grund der KDL-Freigabe stehen wörtlich fest.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/format-release.test.js#[Release·Red] every statement that is not a release keeps the output shut, at the output itself and not only in the dialog
+```
+
+```konformitaet
+aussage:  Ein Produkt mit einem Format ohne lesbare Aussage zur Freigabe oder mit zwei Modulen derselben Kennung wird nicht gebaut.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/format-release.test.js#[Release·Build] a product does not build without a readable statement or with two modules of the same name
+```
+
 ## Belege
 
 Validator (validator_cli 6.9.12, offline, `-ig de.gematik.isik#6.0.0`, 01.10.2026): DR 1 und DR 2 aus dem echten Generator
@@ -161,7 +213,7 @@ pruefung: tests/kdl-selbst-laden.test.js#[KDL·Prüfen·Rot] jeder Abweisungsgru
 aussage:  Mit eingelesener KDL bleibt das Tor zu, bis ein Commit die Freigabe setzt.
 zustand:  geprüft
 herkunft: invariante
-pruefung: tests/kdl-selbst-laden.test.js#[KDL·Tor·Rot] an einer Kern-Kopie ohne Freigabe bleibt das Tor mit KDL zu („Freigabe ausstehend“) — kein Weg schreibt eine Datei
+pruefung: tests/kdl-selbst-laden.test.js#[KDL·Tor·Rot] steht die Freigabe im Format-Modul aus, bleibt das Tor mit KDL zu — kein Weg schreibt eine Datei
 ```
 
 ```konformitaet

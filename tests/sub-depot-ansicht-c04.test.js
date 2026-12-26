@@ -25,7 +25,7 @@ function ansicht(kern) {
 
 function pruefe(kern) {
   const f = ansicht(kern);
-  assert.match(f, /<div class="leer-platzhalter" id="verwaltete-leer">' \+ icon\('users', 24\) \+ '<p>' \+ escapeHTML\(STRINGS\.verwalteteLeer\)/, 'Leerzustand mit Zeichen');
+  assert.match(f, /<div class="leer-platzhalter" id="verwaltete-leer">' \+ icon\('users', 'iconHeading'\) \+ '<p>' \+ escapeHTML\(STRINGS\.verwalteteLeer\)/, 'Leerzustand mit Zeichen');
   assert.doesNotMatch(f, /hinweis-box">' \+ STRINGS\.verwalteteLeer/, 'kein grauer Kasten mit dem Satz');
   assert.match(f, /class="sd-schloss" role="img" aria-label="' \+ escapeAttr\(STRINGS\.subSchlossEigenesPasswort\) \+ '" title="' \+ escapeAttr\(STRINGS\.subSchlossEigenesPasswort\)/, 'Schloss an der Karte');
 }
@@ -44,9 +44,9 @@ function pruefeEineFarbe(kern, css) {
   const regel = css.match(/^\s*\.sd-schloss \{([^}]*)\}/m);
   assert.ok(regel, 'Regel .sd-schloss');
   assert.match(regel[1], /(?:^|;)\s*color:\s*[^;]+;/, 'die Regel .sd-schloss setzt die Farbe');
-  const zeile = (ansicht(kern).match(/<p class="gesperrt"[^\n]*STRINGS\.versiegelt \+ '<\/p>'/) || [])[0];
+  const zeile = (ansicht(kern).match(/<p class="gesperrt[^\n]*STRINGS\.versiegelt \+ '<\/p>'/) || [])[0];
   assert.ok(zeile, 'Zeile „Verschlossen“');
-  assert.match(zeile, /<span class="sd-schloss">' \+ svgIcon\(ICONS\.lock, 14\) \+ '<\/span>/, 'das Schloss an „Verschlossen“ trägt die Klasse sd-schloss');
+  assert.match(zeile, /<span class="sd-schloss">' \+ svgIcon\(ICONS\.lock, 'iconNote'\) \+ '<\/span>/, 'das Schloss an „Verschlossen“ trägt die Klasse sd-schloss');
   assert.doesNotMatch(zeile, /color\s*:/, 'der Kern setzt an „Verschlossen“ keine eigene Farbe');
 }
 
@@ -55,10 +55,10 @@ test('[Sub-Depot·C04a] ein Zeichen, eine Farbe: das Schloss im Kartenkopf träg
 });
 
 test('[Sub-Depot·C04a·Rot-Beweis] eine eigene Farbe im Kern oder ein Schloss ohne die gemeinsame Klasse fällt durch', () => {
-  const eigeneFarbe = KERN.replace('<p class="gesperrt" style="font-weight:var(--fw-semibold)">', '<p class="gesperrt" style="color:var(--ink2); font-weight:var(--fw-semibold)">');
+  const eigeneFarbe = KERN.replace('<p class="gesperrt sd-state">', '<p class="gesperrt sd-state" style="color:var(--ink2)">');
   assert.notEqual(eigeneFarbe, KERN);
   assert.throws(() => pruefeEineFarbe(eigeneFarbe, CSS));
-  const ohneKlasse = KERN.replace(`<span class="sd-schloss">' + svgIcon(ICONS.lock, 14) + '</span> ' + STRINGS.versiegelt`, `' + svgIcon(ICONS.lock, 14) + ' ' + STRINGS.versiegelt`);
+  const ohneKlasse = KERN.replace(`<span class="sd-schloss">' + svgIcon(ICONS.lock, 'iconNote') + '</span> ' + STRINGS.versiegelt`, `' + svgIcon(ICONS.lock, 'iconNote') + ' ' + STRINGS.versiegelt`);
   assert.notEqual(ohneKlasse, KERN);
   assert.throws(() => pruefeEineFarbe(ohneKlasse, CSS));
   assert.throws(() => pruefeEineFarbe(KERN, CSS.replace(/^(\s*\.sd-schloss \{[^}]*?)color:[^;]+;/m, '$1')));
@@ -74,7 +74,7 @@ test('[Sub-Depot·C04a] die Texte: kurzer Leerzustand, die Aussage zum Passwort 
 
 test('[Sub-Depot·C04a·Rot-Beweis] die frühere Form mit grauem Kasten und ohne Schloss fällt durch', () => {
   const ohneLeer = KERN
-    .replace("'<div class=\"leer-platzhalter\" id=\"verwaltete-leer\">' + icon('users', 24) + '<p>' + escapeHTML(STRINGS.verwalteteLeer) + '</p></div></div>'",
+    .replace("'<div class=\"leer-platzhalter\" id=\"verwaltete-leer\">' + icon('users', 'iconHeading') + '<p>' + escapeHTML(STRINGS.verwalteteLeer) + '</p></div></div>'",
       "'<div class=\"hinweis-box\">' + STRINGS.verwalteteLeer + '</div></div>'");
   assert.notEqual(ohneLeer, KERN);
   assert.throws(() => pruefe(ohneLeer));
@@ -86,7 +86,7 @@ test('[Sub-Depot·C04a·Rot-Beweis] die frühere Form mit grauem Kasten und ohne
 function pruefeC04b(kern) {
   const f = ansicht(kern);
   assert.match(f, /weitereAngabenHTML\('verwaltete-wofuer', STRINGS\.navSubKonzept,/, 'Aufklapper mit Designs Baustein, Kopf „Was ein Sub-Depot ist“');
-  assert.match(f, /escapeHTML\(STRINGS\.subKonzeptRahmensatz\)/, 'Rahmensatz im Aufklapper');
+  assert.match(f, /escapeHTML\(textFolge\(STRINGS\.subKonzeptRahmensatz, STRINGS\.subKonzeptVerallgemeinerung\)\)/, 'Rahmensatz im Aufklapper');
   assert.match(f, /id="verwaltete-wofuer-passwort">' \+ escapeHTML\(STRINGS\.subSchlossEigenesPasswort\)/, 'Satz zum eigenen Passwort im Aufklapper');
   assert.match(f, /id="verwaltete-subkonzept-link">' \+ escapeHTML\(STRINGS\.subKonzeptSeiteOeffnen\)/, 'Knopf zur ganzen Seite');
   assert.doesNotMatch(f, /btn-dezent" id="verwaltete-subkonzept-link"/, 'kein unterstrichener Verweis mehr');

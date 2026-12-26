@@ -20,7 +20,9 @@ function overlayKennungen(kern) {
 const fehlend = (kern, liste) => overlayKennungen(kern).filter((id) => !liste.includes(id));
 
 test('[Durchklick·Overlays] aufraeumen() schließt jedes Vollbild-Overlay des Kerns', () => {
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  // Mit eingesetztem Grundstil: ein Overlay, das nur im Stil steht, zählt mit.
+  const kern = require('../../tools/lib/grundstil.js').mitGrundstil(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
+  assert.match(kern, /#[a-z0-9-]+-overlay\s*\{/, 'Vorbedingung: der Stil ist mitgelesen');
   const gefunden = overlayKennungen(kern);
   assert.ok(gefunden.length >= 3, 'Ausbeute: die Suche findet die bekannten Overlays — sonst prüft sie nichts');
   assert.deepEqual(fehlend(kern, VOLLBILD_OVERLAYS), []);

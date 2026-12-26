@@ -1,0 +1,35 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "vivodepot-gespraechsblatt-eigen",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 5,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "nurImport",
+      "label",
+      "akzeptiert",
+      "einlesen",
+      "erkennen",
+      "parse"
+    ],
+    "id": "vivodepot-gespraechsblatt-eigen",
+    "kategorie": "depot",
+    "nurImport": true,
+    "akzeptiert": ".json,application/json,application/fhir+json",
+    "einlesen": {
+      "wandler": "own-question-sheet.import@1"
+    },
+    "erkennen": {
+      "wandler": "own-question-sheet.detect@1"
+    },
+    "parse": {
+      "wandler": "ohne-felder.parse@1"
+    },
+    "texteGetter": {
+      "label": "importEigenesGespraechsblattLabel"
+    }
+  }
+}

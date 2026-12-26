@@ -56,7 +56,7 @@ test('[Herkunft·A2] Eingelesenes: ein Zeichen und die Stelle im Wort, Dokument 
   assert.match(summary, /role="img" aria-label="[^"]+"/, 'Zeichen mit Textalternative');
   assert.ok(summary.endsWith('AOK Bayern'), 'die Stelle im Wort hinter dem Zeichen');
   const detail = (/<span class="herkunft-detail">([\s\S]*?)<\/span>/.exec(html) || [])[1] || '';
-  assert.ok(detail.includes(V.STRINGS.urheberBestaetigtVon + ' AOK Bayern') && /\d{2}\.\d{2}\.\d{2}/.test(detail), 'Detail: ' + detail);
+  assert.ok(detail.includes(V.STRINGS.urheberBestaetigtVon.replace('{name}', 'AOK Bayern')) && /\d{2}\.\d{2}\.\d{2}/.test(detail), 'Detail: ' + detail);
   einleseStempel(V, 'health', 'healthInsurance', null, 'Versichertenkarte');
   assert.ok(/<\/span>Versichertenkarte<\/summary>/.test(V.urheberschaftZeileHTML('health', 'healthInsurance')), 'ohne Stelle: die Quelle');
 });

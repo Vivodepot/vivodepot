@@ -18,7 +18,7 @@ test('[WHC·UX·1] der Warnkasten beantwortet, warum Code und Passwort getrennt 
   assert.match(t, /Ersatzschlüssel/);
   assert.match(t, /auch ohne Passwort hinein/, 'sagt, dass der Code allein öffnet');
   assert.match(t, /zusammen weg/, 'sagt, was passiert, wenn beide zusammen liegen');
-  assert.ok(V.codeblattHTML().includes(t), 'derselbe Satz auf dem Code-Blatt');
+  assert.ok(V.handSheetHTML('recovery-code').includes(t), 'derselbe Satz auf dem Code-Blatt');
   const alt = 'Der Code hilft, wenn das Passwort verloren ist';
   const rot = [alt].filter((x) => !/Ersatzschlüssel/.test(x));
   assert.ok(rot.length > 0, 'Rot-Beweis im Test: der alte Satz ohne das Bild würde nicht bestehen');

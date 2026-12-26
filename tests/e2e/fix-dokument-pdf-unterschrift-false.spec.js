@@ -1,6 +1,6 @@
 'use strict';
 /* Rot-Beweis + Fix (Auftrag 04.09.2026, Befund aus dem Bau von
-   Referenzdepot-Modul-Template-2026-09-04.vivodepot): `zeichneDokumentPdf` UND
+   Referenzdepot-Modul-Template-2026-09-04.vivodepot): `drawDocumentSheet` UND
    `dokSignaturHTML` kennen `dokAusgabe.unterschriftZeilen` nur als Bestandsform (feste
    JS-Literale wie PV_MODUL). `LOGIK_DOK_AUSGABE_SCHLUESSEL` (vivodepot.html ~13511) kennt
    dieses Feld für ein eingelassenes logikModul-Bundle GAR NICHT — nur `unterschrift`
@@ -57,7 +57,7 @@ async function bundleEinlassenUndPdfZeichnen(page, bundle) {
       const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
       const log = []; const _t = doc.text.bind(doc);
       doc.text = (t, ...rest) => { log.push(Array.isArray(t) ? t.join(' | ') : String(t)); return _t(t, ...rest); };
-      window.__vdOeffentlich.zeichneDokumentPdf(doc, b.id, null);
+      window.__vdOeffentlich.drawDocumentSheet(doc, b.id, null);
       return { angenommen: true, geworfen: false, log };
     } catch (e) {
       return { angenommen: true, geworfen: true, fehler: e.message };
@@ -72,7 +72,7 @@ test('[Fix·unterschrift:false] ein Modul mit dem Flag erzeugt ein PDF statt zu 
 
   const r = await bundleEinlassenUndPdfZeichnen(page, TEST_BUNDLE_OHNE_UNTERSCHRIFT);
   expect(r.angenommen, 'Vorbedingung: das Test-Bundle wird angenommen: ' + r.grund).toBe(true);
-  expect(r.geworfen, 'zeichneDokumentPdf darf bei unterschrift:false NICHT werfen: ' + r.fehler).toBe(false);
+  expect(r.geworfen, 'drawDocumentSheet darf bei unterschrift:false NICHT werfen: ' + r.fehler).toBe(false);
   expect(r.log.join('\n')).toContain('Dieses Testdokument wird nicht unterschrieben.');
   expect(r.log.join('\n')).not.toContain('Ort, Datum');
 });
@@ -99,7 +99,7 @@ test('[Fix·Bestandsschutz] ein eingebautes Modul mit echten unterschriftZeilen 
       const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
       const log = []; const _t = doc.text.bind(doc);
       doc.text = (t, ...rest) => { log.push(Array.isArray(t) ? t.join(' | ') : String(t)); return _t(t, ...rest); };
-      window.__vdOeffentlich.zeichneDokumentPdf(doc, 'patientenverfuegung', 'vi-pv');
+      window.__vdOeffentlich.drawDocumentSheet(doc, 'patientenverfuegung', 'vi-pv');
       return { geworfen: false, log };
     } catch (e) { return { geworfen: true, fehler: e.message }; }
   });

@@ -36,12 +36,12 @@ async function identMitDaten(V) {
   V.sektorFeldSetzen('identity', 'birthDate', '1980-05-17');
 }
 
-test('1) eudiwDefFuerSektor: nur SD-JWT-VC-Bereiche (Identität, Finanzen) sind EUDI-fähig', async () => {
+test('1) handoverFormat: nur SD-JWT-VC-Bereiche (Identität, Finanzen) sind EUDI-fähig', async () => {
   const { V } = await frischMitDepot();
-  assert.equal(V.eudiwDefFuerSektor('identity').id, 'sd-jwt-vc-identitaet');
-  assert.equal(V.eudiwDefFuerSektor('finance').id, 'sd-jwt-vc-finanzen');
-  assert.equal(V.eudiwDefFuerSektor('health'), null);
-  assert.equal(V.eudiwDefFuerSektor('administration'), null);
+  assert.equal(V.handoverFormat('identity').id, 'sd-jwt-vc-identitaet');
+  assert.equal(V.handoverFormat('finance').id, 'sd-jwt-vc-finanzen');
+  assert.equal(V.handoverFormat('health'), null);
+  assert.equal(V.handoverFormat('administration'), null);
 });
 
 test('2) SD-JWT-VC-Serialisierung: <JWT>~<Disclosure…>~, selbst signiert (Ed25519, U2-ADR-457), typ dc+sd-jwt', async () => {
@@ -174,16 +174,16 @@ test('9) read-only: Erzeugen + Flow verändern die Laufzeitdaten nicht', async (
   const vc = V.sdJwtVcIdentitaet();
   await V.eudiwSdJwtVcSerialisieren(vc);
   V.eudiwOid4vpWrapper('x', 'y');
-  V.flowEudiwUebergabe('identity');                   // keine qrcode-Lib im Harness → Hinweis, kein Wurf
+  V.flowHandover('identity');                   // keine qrcode-Lib im Harness → Hinweis, kein Wurf
   assert.equal(JSON.stringify(V.getData()), vorher);
 });
 
-test('10) flowEudiwUebergabe wirft nicht — leer (Hinweis) und mit Daten (ohne qrcode-Lib)', async () => {
+test('10) flowHandover wirft nicht — leer (Hinweis) und mit Daten (ohne qrcode-Lib)', async () => {
   const { V } = await frischMitDepot();
-  assert.doesNotThrow(() => V.flowEudiwUebergabe('identity'));       // leer → später Hinweis
-  assert.doesNotThrow(() => V.flowEudiwUebergabe('health'));         // kein EUDI-Format → Hinweis
+  assert.doesNotThrow(() => V.flowHandover('identity'));       // leer → später Hinweis
+  assert.doesNotThrow(() => V.flowHandover('health'));         // kein EUDI-Format → Hinweis
   await identMitDaten(V);
-  assert.doesNotThrow(() => V.flowEudiwUebergabe('identity'));       // Daten, keine Lib → Hinweis
+  assert.doesNotThrow(() => V.flowHandover('identity'));       // Daten, keine Lib → Hinweis
 });
 
 test('11) leere Disclosure-Liste → „<JWT>~" (keine Tilde-Doppelung)', async () => {

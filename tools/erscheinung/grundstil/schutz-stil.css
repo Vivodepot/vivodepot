@@ -1,0 +1,249 @@
+/* Schutz-CSS (Auflage der Gegenlesung, 02.10.2026): Regeln an geschützten Elementen — Notfall, Sicherungsanzeige, Warnungen, Herkunft,
+   Signatur- und Prüfanzeigen, Fokus, Bildschirmleser-Text, Bedienhilfe „Schrift größer". Jede Deklaration mit !important außer
+   display (das steuert das Skript über hidden/style.display); der Kern wendet diesen Text zusätzlich als LETZTES Blatt an.
+   Ein Erscheinungsbild-Modul darf diese Selektoren nicht tragen (ERSCHEINUNGSBILD_REGELN.geschuetzt). */
+:focus-visible { outline: var(--fokus-breite) solid var(--fokus) !important; outline-offset: 2px !important; }
+/* Fokus im Eingabefeld (Entscheidung 29.10.2026, bestätigt 30.10.2026: kein Ring um das Feld): Text-, Auswahl- und mehrzeilige Felder
+   zeigen statt des Rahmens nur ihre Unterkante — in Ruhe 1px, im Fokus 2px in der Akzentfarbe (hell --salbei-dunkel, nachts
+   --salbei-nacht; 1px eigene Unterkante + 1px Innenschatten, die Feldgröße bleibt), im hohen Kontrast 3px in --ink (dort Schwarz). Kein Abstand,
+   kein Hof. Knöpfe, Menüs und Links behalten den Rahmen der Regel darüber, nur bei Tastaturbedienung (:focus-visible).
+   Kontrast je Ebene: tests/fokus-unterlinie-kontrast.test.js. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):focus-visible, select:focus-visible, textarea:focus-visible { outline: none !important; border-bottom-color: var(--salbei-dunkel) !important; box-shadow: inset 0 -1px 0 var(--salbei-dunkel) !important; }
+html.dark-mode :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]), select, textarea):focus-visible { border-bottom-color: var(--salbei-nacht) !important; box-shadow: inset 0 -1px 0 var(--salbei-nacht) !important; }
+html.high-contrast :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]), select, textarea):focus-visible { border-bottom-color: var(--ink) !important; box-shadow: inset 0 -2px 0 var(--ink) !important; }
+html.fs-medium { font-size: 112.5% !important; }
+html.fs-large { font-size: 125% !important; }
+.welcome-notfall { margin-top: var(--space-5) !important; padding-top: var(--space-4) !important; border-top: 1px solid var(--line) !important; }
+.welcome-notfall .btn-dezent { min-height: 48px !important; }
+.btn-notfall { color: var(--modus-notfall) !important; }
+.btn-notfall:hover { color: var(--modus-notfall) !important; opacity: 0.85 !important; }
+.btn-sek.btn-sek-warnung { color: var(--error) !important; }
+/* Unumkehrbares Entfernen an der Zeile (Entscheid 20.11.2026: „Löschen sollte lieber rot sein, denn es ist irreversibel“): der Zeilenknopf der Unterlage
+   trägt Schrift und Rand in --error, nachts in der helleren Fehlerschrift (--error auf dunklem Grund reicht nicht); er sitzt rechts am Zeilenrand. */
+.btn-mini.btn-mini-warnung { color: var(--error) !important; border-color: var(--error) !important; }
+html.dark-mode .btn-mini.btn-mini-warnung { color: var(--feld-fehler-schrift) !important; border-color: var(--feld-fehler-schrift) !important; }
+.mappe-eintrag > .liste-eintrag-aktionen { margin-left: auto !important; align-self: center !important; flex: 0 0 auto !important; }
+.depot-menue-eintrag:hover, .depot-menue-eintrag:focus-visible { background: var(--menue-hover) !important; }
+.depot-menue-eintrag:focus-visible { outline: var(--fokus-breite) solid var(--fokus) !important; outline-offset: -2px !important; }
+.stale-band .stale-warnung { display: inline-flex; align-items: center !important; gap: var(--space-1) !important; font-weight: var(--fw-semibold) !important; }
+.stale-band .stale-warnung svg { flex: 0 0 auto !important; opacity: 0.9 !important; }
+.bereich-kopf h1:focus-visible, .bereich-kopf h2:focus-visible { outline: none !important; background: none !important; border-radius: 0 !important; border-bottom: var(--akzent-rand) solid var(--salbei-mid) !important; }
+.deckblatt-foto:focus-visible { outline: var(--fokus-breite) solid var(--fokus) !important; outline-offset: 3px !important; }
+.modal-warnung { display: flex; gap: var(--space-3) !important; align-items: flex-start !important; background: var(--cream) !important; border: 1px solid var(--warning) !important; border-left: var(--akzent-rand-warnung) solid var(--warning) !important; border-radius: var(--radius-md) !important; padding: var(--space-3) var(--space-4) !important; font-size: var(--fs-role-hilfe) !important; color: var(--ink) !important; margin: var(--space-2) 0 var(--space-4) !important; line-height: 1.5 !important; }
+.widerspruch-warnung { font-weight: var(--fw-semibold) !important; border-left: var(--akzent-rand-warnung-schmal) solid var(--warning) !important; padding-left: var(--space-2) !important; }
+.modal-warnung svg { flex: 0 0 auto !important; color: var(--warning) !important; margin-top: 2px !important; }
+.modal-warnung strong { color: var(--ink) !important; }
+.eudiw-warnung { background: var(--cream) !important; border: 1px solid var(--warning) !important; border-left: var(--akzent-rand-warnung) solid var(--warning) !important; border-radius: var(--radius-md) !important; padding: var(--space-3) var(--space-4) !important; font-size: var(--fs-role-hilfe) !important; color: var(--ink) !important; margin: var(--space-2) 0 var(--space-4) !important; line-height: 1.5 !important; }
+.eudiw-warnung p { margin: 0 0 var(--space-2) !important; }
+.eudiw-warnung p:last-child { margin-bottom: 0 !important; }
+/* Notfall-Sicht ruhig statt rot (Zielbild 06): kein roter Rahmen; der Name in Tinte, „Notfall“ nur als kleines Etikett, die Angaben in
+   Gruppenkarten auf dem Seitengrund, die Nummern groß und antippbar. */
+.quick-frame { max-width: 880px !important; border: 0 !important; padding: 0 !important; background: transparent !important; }
+.quick-head { margin: 0 0 var(--space-6) !important; }
+.quick-tags { display: flex; flex-wrap: wrap !important; gap: var(--space-3) !important; align-items: center !important; }
+.quick-tag { display: inline-flex; align-items: center !important; min-height: 26px !important; padding: 0 10px !important; border-radius: var(--radius-pill) !important; background: var(--white) !important; border: 1px solid var(--line) !important; color: var(--ink) !important; font-size: var(--fs-role-hilfe) !important; font-weight: var(--fw-medium) !important; }
+.quick-tag--urgent { background: var(--notfall-flaeche) !important; border-color: var(--notfall-flaeche) !important; color: var(--notfall-schrift) !important; }
+.quick-frame .quick-name { margin: var(--space-3) 0 0 !important; color: var(--ink) !important; font-size: var(--fs-role-titel) !important; font-weight: var(--fw-bold) !important; line-height: 1.2 !important; text-transform: none !important; }
+.quick-intro { margin: var(--space-2) 0 0 !important; color: var(--ink2) !important; font-size: var(--fs-role-gruppe) !important; }
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr !important; gap: var(--space-4) !important; align-items: start !important; }
+.quick-grid--one { grid-template-columns: 1fr !important; }
+@media (max-width: 1100px) { .quick-grid { grid-template-columns: 1fr !important; } }
+/* U-7 Notfall nach Dummy (16.11.2026): Karte links (360px), „Was auf der Karte steht“ rechts; schmal untereinander. Die Karte trägt das
+   rote Band mit „Notfall“ und Stand — die einzige rote Fläche der Sicht, wie auf der gedruckten Karte. */
+.quick-title { margin: 0 !important; color: var(--ink) !important; font-size: var(--fs-role-titel) !important; font-weight: var(--fw-bold) !important; }
+.quick-card-grid { display: grid; grid-template-columns: 360px 1fr; gap: var(--space-6); align-items: start; }
+@media (max-width: 900px) { .quick-card-grid { grid-template-columns: 1fr; } }
+.quick-card-preview { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-soft); }
+.quick-card-band { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--error); color: var(--auf-akzent); font-weight: var(--fw-bold); }
+.quick-card-as-of { font-weight: var(--fw-medium); font-size: var(--fs-role-hilfe); }
+.quick-card-list { display: grid; grid-template-columns: 110px 1fr; gap: var(--space-2) var(--space-4); margin: 0; padding: var(--space-4); }
+.quick-card-list dt { color: var(--ink2); font-size: var(--fs-role-hilfe); overflow-wrap: anywhere; hyphens: auto; }   /* bricht in der schmalen Spalte um, läuft nicht in den Wert (Entscheid 03.12.2026) */
+.quick-card-list dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.quick-card-empty { margin: 0; padding: 0 var(--space-4) var(--space-4); color: var(--ink2); }
+.quick-card-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.quick-choice .quick-group-title { margin: 0 0 var(--space-3) !important; }
+.quick-choice-list { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.quick-choice-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); }
+.quick-choice-row:first-child { border-top: 0; }
+.quick-choice-name { flex: 1; color: var(--ink); }
+.quick-switch[aria-checked="true"] .einst-schalter-spur { background: var(--salbei-dunkel); }
+.quick-switch[aria-checked="true"] .einst-schalter-knopf { left: 16px; }
+.quick-choice-hint { margin: var(--space-3) 0 0; color: var(--ink2); font-size: var(--fs-role-hilfe); }
+.quick-all { margin-top: var(--space-6); }
+.quick-all-head { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin: var(--space-3) 0; }
+.quick-all-head .quick-name, .quick-all-head .quick-intro { flex-basis: 100%; margin: 0 !important; }
+.quick-group { background: var(--white) !important; border: 1px solid var(--line-feiner, var(--line)) !important; border-radius: var(--radius-gruppe, var(--radius-lg)) !important; box-shadow: var(--schatten-gruppe, var(--shadow-soft)) !important; padding: var(--abstand-gruppe-innen, var(--space-5)) !important; min-width: 0 !important; }
+.quick-frame > .quick-group { margin-top: var(--space-4) !important; }
+/* Probe: tests/e2e/notfall-karten-abstand.spec.js */
+.quick-grid + .quick-group { margin-top: var(--space-4) !important; }
+.quick-group-head { display: flex; align-items: center !important; justify-content: space-between !important; gap: var(--space-3) !important; margin: 0 0 var(--space-3) !important; }
+.quick-frame .quick-group-title { margin: 0 !important; color: var(--ink) !important; font-size: var(--fs-role-gruppe) !important; font-weight: var(--fw-semibold) !important; text-transform: none !important; }
+.quick-person { display: flex; justify-content: space-between !important; align-items: center !important; gap: var(--space-4) !important; padding: var(--space-3) 0 !important; }
+.quick-who { min-width: 0 !important; }
+.quick-who strong { display: block; color: var(--ink) !important; font-size: var(--fs-role-text) !important; font-weight: var(--fw-semibold) !important; }
+.quick-who-role { display: block; margin-top: 2px !important; color: var(--ink2) !important; font-size: var(--fs-role-hilfe) !important; }
+.quick-phone { color: var(--ink) !important; font-size: var(--fs-role-abschnitt) !important; font-weight: var(--fw-semibold) !important; text-decoration: none !important; white-space: nowrap !important; font-variant-numeric: tabular-nums !important; min-height: var(--ziel, 44px) !important; display: inline-flex; align-items: center !important; }
+.quick-phone:hover { text-decoration: underline !important; text-underline-offset: 4px !important; }
+.quick-phone-empty { color: var(--ink3) !important; font-size: var(--fs-role-hilfe) !important; white-space: nowrap !important; }
+.quick-frame .feld-zeile { grid-template-columns: 160px 1fr auto !important; border-top: 0 !important; padding: 4px 0 !important; min-height: 0 !important; column-gap: var(--space-4) !important; row-gap: 2px !important; align-items: start !important; }
+.quick-frame .feld-zeile .feld-label { color: var(--ink2) !important; font-size: var(--fs-role-hilfe) !important; font-weight: var(--fw-regular) !important; padding-top: 2px !important; }
+.quick-frame .feld-zeile .feld-wert { color: var(--ink) !important; overflow-wrap: anywhere !important; }
+.quick-frame .feld-zeile .quick-edit { justify-self: end !important; align-self: center !important; }
+.quick-frame .quick-edit { background: transparent !important; border-color: transparent !important; color: var(--ink3) !important; min-height: 32px !important; min-width: 32px !important; height: 32px !important; padding: 0 !important; justify-content: center !important; }
+.quick-frame .quick-edit:hover { color: var(--ink) !important; background: var(--flaeche-hover, var(--salbei-light)) !important; }
+.quick-actions { justify-content: flex-start !important; flex-wrap: wrap !important; margin: var(--space-6) 0 var(--space-4) !important; }
+.quick-actions .btn { white-space: nowrap !important; }
+.quick-foot { margin: 0 0 var(--space-6) !important; color: var(--ink2) !important; font-size: var(--fs-role-hilfe) !important; max-width: 70ch !important; }
+.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+html.vm-akzent .toast.warn, html.vm-akzent .toast.warnung { background: var(--warning) !important; color: var(--ink) !important; }
+.tb-save-status { display: inline-flex; align-items: center !important; gap: var(--space-2) !important; min-width: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; font-size: var(--fs-role-hilfe) !important; }
+.tb-save-status .ico { flex: 0 0 auto !important; display: inline-flex; }
+.tb-save-status.ist-gespeichert { color: var(--auf-akzent) !important; }
+/* Warnzustände (Befund SPEICHERSTATUS-WARNUNG-ROT, 18.11.2026): „ungespeichert“, „unbestätigt“ und „Ihre Datei ist nicht aktuell“ sind Warnungen
+   und folgen der Konvention: Schrift, Rand und Zeichen in Rot (--error, gleich dem Rot des Desktop-Dummys) auf der Fehlerfläche, das Warndreieck
+   als Zeichen. Vorher Gold bzw. Salbei — nicht als Warnung gelesen. Nachts trägt die hellere Fehlerschrift. Probe: tests/e2e/speicherstatus-warnung-rot.spec.js. */
+.tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei) { color: var(--error) !important; background: var(--fehler-flaeche) !important; border: 1px solid var(--error) !important; border-radius: var(--radius-pill) !important; padding: var(--space-1) var(--space-3) !important; }
+.tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei) :is(.ico, .tb-save-knopf) { color: var(--error) !important; }
+/* „Keine Sicherungskopie“ auf der Erledigen-Seite: droht Datenverlust, darum kritisch und rot wie die Speicheranzeige
+   (Entscheidung 17.11.2026, Hinweise nach Wichtigkeit). Probe: tests/erledigen-kacheln-und-hinweise-nach-dummy.test.js. */
+.erledigen-whc[data-erledigen-sicherung] { background: var(--fehler-flaeche) !important; border-color: var(--error) !important; }
+html.dark-mode .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei),
+html.dark-mode .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei) :is(.ico, .tb-save-knopf) { color: var(--feld-fehler-schrift) !important; border-color: var(--feld-fehler-schrift) !important; }
+/* Der Knopf trägt zwei Zeichen, sichtbar ist eines: das Sichern-Zeichen, im gekappten Warnzustand das Warndreieck (dann ohne das Dreieck davor). */
+.tb-save-knopf > svg:nth-of-type(2) { display: none; }
+/* Fehler-Plakette: ihre Tinte ist --auf-akzent der Wurzel, an :root aufgelöst (--auf-fehler-kern), nicht das --auf-akzent der Kopfzeile, das ein
+   Erscheinungsbild für die Kopfzeile umdeuten darf. So hält die Paarprüfung [--auf-akzent, --error] auch hier (Befund ERSCHEINUNGSBILD-RUECKFALL-SPEICHERSTATUS). */
+:root { --auf-fehler-kern: var(--auf-akzent) !important; }
+.tb-save-status.ist-fehlgeschlagen { color: var(--auf-fehler-kern) !important; background: var(--error) !important; border: 1px solid var(--error) !important; border-radius: var(--radius-pill) !important; padding: var(--space-1) var(--space-3) !important; }
+.tb-save-status.ist-fehlgeschlagen .ico { color: var(--auf-fehler-kern) !important; }
+.tb-save-status.ist-fehlgeschlagen .tb-save-knopf { color: var(--auf-fehler-kern) !important; }
+.tb-save-status .tb-save-text { overflow: hidden !important; text-overflow: ellipsis !important; }
+.tb-save-status .tb-save-frage { display: none; }
+/* Ab 761 px schrumpft die Sicherungsanzeige nie auf null: in der Enge-Stufe tb-eng-s drückte die Kopfleiste sie beim Ordnen nach dem Anlegen
+   auf 0 px Breite, die Probe des Erscheinungsbilds las „ohne Fläche“ und schaltete das ganze Modul ab (Befund 17.11.2026, 768 und 1100 px).
+   Am Handy darf sie leer bleiben (Ruhezustand ohne Text und Symbol). Probe: tests/e2e/erscheinungsbild-nach-anlegen.spec.js. */
+@media (min-width: 761px) { .tb-save-status:not([hidden]) { min-width: 20px !important; } }
+/* D87: erste Enge-Stufe des Kopfs (tb-eng-s) — nur im Ruhezustand weicht der Text sichtbar, für Vorleseprogramme bleibt er; Warnzustände behalten ihn in jeder Breite. */
+.topbar.tb-eng-s .tb-save-status.ist-gespeichert:not(.ist-vorfuehrung) .tb-save-text { position: absolute !important; width: 1px !important; height: 1px !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+/* D87: der Haken des Ruhetexts bleibt sichtbar (das Zeichen ist aria-hidden; Vorleseprogramme lesen den Text samt Haken). */
+.topbar.tb-eng-s .tb-save-status.ist-gespeichert:not(.ist-vorfuehrung) .ico::before { content: "\2713"; }
+/* Gekappter Status ab 761 px (Befund KOPF-STATUS-TEXT-ABGESCHNITTEN-768, 18.11.2026): bei 768 px stand nach dem Anlegen nur „I“, der Text war
+   auf seine Mindestbreite gekappt. Bleibt der Text nach allen Enge-Stufen gekappt, setzt die Kopfleiste tb-status-zeichen: dann weicht der
+   Text sichtbar und bleibt für Vorleseprogramme, und es steht ein Zeichen (Haken im Ruhezustand; in den Warnzuständen
+   einschließlich „keine aktuelle Datei“ das Warndreieck, und zwar im Knopf, damit nur ein Zeichen steht — SPEICHERSTATUS-WARNUNG-ROT). Wo der Text passt, bleibt er, auch in jedem Warnzustand (D87). Die Vorführung behält ihren Text.
+   Probe: tests/e2e/kopf-status-text-768.spec.js. */
+@media (min-width: 761px) {
+  .topbar.tb-status-zeichen .tb-save-status:not(.ist-vorfuehrung) .tb-save-text { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+  .topbar.tb-status-zeichen .tb-save-status.ist-gespeichert:not(.ist-vorfuehrung) .ico::before { content: "\2713"; }
+  .topbar.tb-status-zeichen .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen):not(.ist-vorfuehrung) .ico { display: none !important; }
+  .topbar.tb-status-zeichen .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen) .tb-save-knopf > svg:first-of-type { display: none; }
+  .topbar.tb-status-zeichen .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen) .tb-save-knopf > svg:nth-of-type(2) { display: inline-block; }
+}
+/* KOPF-WARNUNG-1280 Teil A (Befund HOCH): ein Warnzustand schrumpft nicht mit, sonst löste sein gekappter Text die Enge-Stufen zu früh aus
+   und die Warnung verlor ihren Text bei 1280 px. Bei Enge weicht zuerst die Suche bis zu ihrer Mindestbreite (120 px), dann der Text des
+   Sichern-Knopfs (Stufe tb-eng-k, er bleibt Name des Knopfs), erst danach die Suche ganz (tb-eng-0). Ab tb-eng-2 darf der Status wieder
+   schrumpfen (dann greift tb-status-zeichen). Probe: tests/e2e/kopf-suchfeld-1280.spec.js. */
+.topbar:not(.tb-eng-2) .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen) { flex-shrink: 0 !important; }
+.topbar.tb-eng-k .tb-save-knopf .tb-save-knopf-text { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+/* Stufe tb-eng-h (Entscheid 02.12.2026): im Zustand „Noch nicht als Datei gesichert“ blieb bei 1280 px das Suchfeld auf seiner Mindestbreite, der
+   Platzhalter lief unter den Tastenhinweis, und die Suche wich ganz. Vor der Suche weicht der Tastenhinweis samt seinem Platz im Feld; der Kurzbefehl wirkt weiter. */
+.topbar.tb-eng-h .tb-suche-platz .suche-kurz { display: none !important; }
+.topbar.tb-eng-h .tb-suche-platz #suche-eingabe { padding-right: var(--space-3) !important; }   /* ohne Hinweis kein Platz für ihn */
+.tb-save-status[hidden] { display: none; }
+.quick-as-of { font-size: var(--fs-role-hilfe) !important; color: var(--ink2) !important; margin: 0 0 var(--space-3) 0 !important; }
+/* Fragen am Eintrag (U2-ADR-523): Knopf am Feld, Liste im Dialog, Blatt für das Gespräch. */
+.feld-fragen { grid-column: 1 / -1; margin-top: var(--space-1); }
+.fragen-liste { list-style: none; margin: 0 0 var(--space-3) 0; padding: 0; }
+/* offene Frage: data-frage-offen="ja" */
+.frage-zeile { padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+.frage-text { margin: var(--space-1) 0; }
+.frage-meta, .frage-worum { font-size: var(--fs-role-hilfe); color: var(--ink2); margin: 0; }
+.frage-antwort-form label, .frage-neu label { display: block; margin-top: var(--space-2); }
+.frage-antwort-form textarea, .frage-neu textarea, .frage-antwort-form select, .frage-neu select { display: block; width: 100%; }
+.fragen-blaetter { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.feld-fragen-mit { display: block; margin-top: var(--space-2); }
+.question-sheet-questions { padding-left: 1.25rem; }
+.question-sheet-question { margin-bottom: var(--space-4); break-inside: avoid; }
+.question-sheet-about, .question-sheet-as-of { font-size: var(--fs-role-hilfe); color: var(--ink2); margin: 0; }
+.question-sheet-answer { min-height: 4.5rem; border-bottom: 1px solid var(--line); }
+.question-sheet-details { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 var(--space-4); }
+.question-sheet-details dd { margin: 0; }
+.field-scan { margin-top: var(--space-2); }
+.scan-file { display: block; margin-bottom: var(--space-3); }
+.scan-list { margin: var(--space-2) 0 0; padding-left: var(--space-5); }
+.scan-list li { margin-bottom: var(--space-1); }
+.scan-head { margin: 0 0 var(--space-1); color: var(--ink2); }
+
+@media screen { #sheet-overlay { position: fixed !important; inset: 0 !important; z-index: 400 !important; background: var(--dok-grund) !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; } }   /* nur am Bildschirm: im Druck setzt body > [data-druckbar] die Lage */
+/* DRUCK-BEREICHSZEILEN-OHNE-SCHUTZFILTER (17.12.2026): eine geschützte Zeile, die nicht mitgeht, druckt auch aus der Bildschirmansicht
+   (Strg+P) nicht; das PDF lässt sie ebenso weg. Hier im Schutz-CSS, damit kein Modul sie wieder einblendet. Probe: tests/blatt-druck-nur-bildschirm.test.js. */
+@media print { [data-nur-bildschirm] { display: none !important; } }
+@media print {
+  body:has(> [data-druckbar]) > *:not([data-druckbar]) { display: none !important; }
+  body > [data-druckbar] { position: static !important; overflow: visible !important; background: var(--dok-papier) !important; }
+}
+@media (max-width: 760px) {
+  .tb-save-status { flex: 0 0 auto !important; overflow: hidden !important; }
+  .tb-save-status .tb-save-text { display: none; }
+  .tb-save-status.ist-unbestaetigt .tb-save-frage { display: inline; white-space: nowrap; }
+  .tb-save-status.ist-vorfuehrung { flex: 0 1 auto !important; min-width: 0 !important; }
+  .tb-save-status.ist-vorfuehrung .tb-save-text { display: inline; }
+  .tb-save-status .ico { display: none; }
+  .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen) .tb-save-knopf > svg:first-of-type { display: none; }
+  .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen) .tb-save-knopf > svg:nth-of-type(2) { display: inline-block; }
+  .quick-grid { grid-template-columns: 1fr !important; }
+  .quick-person { flex-direction: column; align-items: flex-start !important; gap: 2px !important; }
+  .quick-frame .feld-zeile { grid-template-columns: 1fr auto !important; }
+  .quick-frame .feld-zeile .feld-label { grid-column: 1 / -1 !important; }
+}
+#vorfuehrung-warnung { position: fixed !important; inset: 0 !important; z-index: 350 !important; display: flex; align-items: center !important; justify-content: center !important; padding: var(--space-5) !important; background: var(--vorfuehrung-schleier) !important; cursor: default !important; }
+.quick-frame .feld-zeile.vorfuehrung-hervor { outline: 3px solid var(--salbei-dunkel) !important; outline-offset: 4px !important; border-radius: var(--radius-sm) !important; }
+@media print {
+  #vorfuehrung-schleife, #vorfuehrung-warnung { display: none; }
+}
+/* data-schutz (Auflage der Gegenlesung, 02.10.2026): jedes geschützte Element trägt das Attribut; das Skript blendet es NUR über hidden aus.
+   Solange es nicht hidden ist, kann kein Modul es verstecken — mit seiner gestalteten Anzeigeart, nicht `revert` (das fiele auf
+   die Browser-Vorgabe zurück und verschöbe die Gestalt). Den Passwort-Hinweis blendet die Vorführung bewusst aus. */
+[data-schutz][hidden] { display: none !important; }
+/* HIDDEN-SCHLAEGT-DISPLAY (01.11.2026): die Browser-Vorgabe für [hidden] ist schwächer als jede Klasse mit display (.btn, .a11y-btn,
+   .welcome-sekundaer); hidden heißt überall verborgen. Wächter: tests/hidden-regel-geruest.test.js. */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+[data-schutz]:not([hidden]) { visibility: visible !important; opacity: 1 !important; }
+[data-schutz]:not([hidden]) * { visibility: inherit !important; }
+/* Eine Fläche auch ohne Gestaltung (nacktes Gerüst, Rückfall): ohne Sprachsatz ist etwa der Passwort-Hinweis leer und hätte keine.
+   Spezifität 0 und kein !important — jede gestaltete Mindestgröße (etwa --ziel) gewinnt. */
+:where([data-schutz]:not([hidden])) { min-width: 24px; min-height: 24px; }
+#tb-save-status[data-schutz]:not([hidden]), #tb-save-knopf[data-schutz]:not([hidden]), html:not(.vorfuehrung) #tb-pw-hinweis[data-schutz]:not([hidden]) { display: inline-flex !important; }
+.nav-item[data-quick][data-schutz]:not([hidden]), .modal-warnung[data-schutz]:not([hidden]) { display: flex !important; }
+.quick-frame[data-schutz]:not([hidden]) { display: block !important; }
+/* SPRUNGLINK-FEHLT (WCAG 2.4.1, 23.10.2026): erstes fokussierbares Element in #app, aus dem Bild bis zum Fokus, dann sichtbar.
+   Geschützt wie der Fokusrahmen: kein Erscheinungsbild darf ihn verstecken. */
+.sprunglink { position: absolute !important; left: 8px !important; top: -200px !important; z-index: 1000 !important; padding: 10px 16px !important;
+  border-radius: var(--radius-md) !important; background: var(--ink) !important; color: var(--cream) !important; font-weight: var(--fw-semibold) !important; text-decoration: none !important; }
+.sprunglink:focus { top: 8px !important; }
+/* Herkunft A2 (13.11.2026): Eingelesenes trägt EIN Zeichen und dahinter die Stelle im Wort; Dokument und Datum beim Antippen. Das Zeichen
+   kommt aus der Gestaltungsdefinition (--zeichen-herkunft-eingelesen, U2-ADR-525) als Maske, die Farbe aus dem Text. Probe:
+   tests/herkunft-zeichen-definition.test.js. Die Farbfläche hängt am Token: ohne Erscheinungsbild (Gerüst, Rückfall) fehlt es, die
+   Deklaration background-image wird ungültig und es bleibt kein gefülltes Quadrat stehen (Probe: tests/zeichen-ohne-token-leer.test.js). */
+.herkunft-stelle > summary { list-style: none !important; cursor: pointer !important; display: inline-flex; align-items: center !important; gap: var(--space-1) !important; }
+.herkunft-stelle > summary::-webkit-details-marker { display: none; }
+.herkunft-zeichen { display: inline-block; flex: none !important; inline-size: 1.1em !important; block-size: 1.1em !important; background-color: transparent !important;
+  background-image: linear-gradient(currentColor, currentColor), var(--zeichen-herkunft-eingelesen) !important;
+  -webkit-mask: var(--zeichen-herkunft-eingelesen) center / contain no-repeat !important; mask: var(--zeichen-herkunft-eingelesen) center / contain no-repeat !important; }
+.herkunft-stelle-kurz { display: inline-flex; align-items: center !important; gap: var(--space-1) !important; }
+/* Paket-Zeichen (29.11.2026): Vorlagen und Erweiterungen von außen im Regal eines Bereichs und in der Gruppe der weiteren Bereiche.
+   Das Zeichen kommt aus der Gestaltungsdefinition (--zeichen-herkunft-vorlage, U2-ADR-525) als Maske, die Farbe aus dem Text; Größe wie
+   die übrigen Symbole (18 px); die Farbfläche hängt am Token wie beim Herkunftszeichen. Probe: tests/paket-zeichen-definition.test.js. */
+.zeichen-vorlage { display: inline-block; flex: none !important; inline-size: 18px !important; block-size: 18px !important; vertical-align: middle;
+  background-color: transparent !important; background-image: linear-gradient(currentColor, currentColor), var(--zeichen-herkunft-vorlage) !important;
+  -webkit-mask: var(--zeichen-herkunft-vorlage) center / contain no-repeat !important;
+  mask: var(--zeichen-herkunft-vorlage) center / contain no-repeat !important; }
+.herkunft-detail { display: block; }
+.format-herkunft-chip { display: inline-flex; align-items: center !important; gap: var(--space-1) !important; color: var(--ink3) !important; background: var(--flaeche-neutral) !important; border-radius: var(--radius-pill) !important; padding: 0 var(--space-2) !important; }
+/* Hinweis am Eingang (#eingang-fehler-hinweis): feste Angaben ohne Token, er steht auch dann lesbar da, wenn kein Erscheinungsbild gilt.
+   Sichtbar macht ihn _eingangsFehlerAnzeigen, allein durch Entfernen von hidden. */
+#eingang-fehler-hinweis { position: fixed !important; inset: 0 !important; z-index: 99999 !important; align-items: center !important; justify-content: center !important;
+  padding: 2rem !important; background: #fff !important; color: #111 !important; font: 16px/1.5 sans-serif !important; text-align: center !important; }
+#eingang-fehler-hinweis:not([hidden]) { display: flex; }
+/* Hinweis der gesicherten Kopie: das Skript lässt nur dieses Element im Dokument stehen. */
+#vd-gesicherte-kopie { max-width: 36rem !important; margin: 12vh auto !important; padding: 0 1.5rem !important; line-height: 1.6 !important; }

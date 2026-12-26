@@ -189,6 +189,7 @@ function baueModul() {
       dezimaltrenner: ',',
       tausendertrenner: '.',
       sprachkennung: 'de-DE',
+      namensgenitiv: {'endung': 's', 'nach': {'s': '’', 'ß': '’', 'x': '’', 'z': '’'}},
     },
   };
 }

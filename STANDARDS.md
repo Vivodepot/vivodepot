@@ -25,7 +25,7 @@ Sektors ausgeben (keine Feld-Auswahl vor der Ausgabe).
 
 ## Gesundheitsdaten — FHIR R4 / International Patient Summary (IPS)
 
-**Export:** `fhir-ips` → `fhirIpsBundle()`, Sektor `gesundheit`, MIME `application/fhir+json`.
+**Export:** `fhir-ips` → `formats/fhir-ips.js` (`build`), Sektor health, MIME `application/fhir+json`.
 
 Die erzeugten Ressourcen tragen elf IPS-/EPS-`StructureDefinition`-Profil-URLs im Code
 (`http://hl7.org/fhir/uv/ips/StructureDefinition/{Patient,AllergyIntolerance,
@@ -41,9 +41,9 @@ liegt auf der Export-Seite.
 
 **Import als Original:** `fhir-lab` liest ein medizinisches FHIR-Dokument ein (Laborbefund nach HL7 Europe
 Laboratory Report oder MyHealth@EU, Entlassbrief nach HL7 Europe Hospital Discharge Report, Patientenkurzakte
-nach International Patient Summary mit Profil `Bundle-uv-ips`; die Arten stehen in `MED_DOK_TYPEN`) und legt
+nach International Patient Summary mit Profil `Bundle-uv-ips`; die Arten stehen in `tools/originale-gesundheit-dokumenttyp-modul.json`) und legt
 es unverändert als autoritatives Original in der Mappe ab (`_einlesenAutoritativ` → `flowImportAutoritativ`).
-`parse` liefert bewusst `null`: Der Weg erzeugt keinen Feld-Plan, sondern hält das Dokument wie ausgestellt.
+Der Weg erzeugt bewusst keinen Feld-Plan, sondern hält das Dokument wie ausgestellt.
 Aus einer abgelegten Patientenkurzakte kann die Mappe danach Werte übernehmen; eine IPS ohne Profil liest
 `fhir-ips` (U2-ADR-045/048/049, U2-ADR-360).
 
@@ -51,7 +51,7 @@ Aus einer abgelegten Patientenkurzakte kann die Mappe danach Werte übernehmen; 
 autoritative IPS-Bundles) werden verbatim gehalten, nicht neu erzeugt — eine eigene Datenklasse,
 kein Producer-Pfad.
 
-**Messwerte aus Geräten und Apps:** `fhir-messwerte` → `messwerteAusgabe()`, Sektor `gesundheit`, MIME
+**Messwerte aus Geräten und Apps:** `fhir-messwerte` → `messwerteAusgabe()`, Sektor health, MIME
 `application/fhir+json` aus dem Format-Modul, reiner Export (`nurExport`, `ohneAuswahl`). Ein Bundle vom Typ collection aus Patient und
 je Messwert einer `Observation` (FHIR R4 4.0.1), zusammengesetzt aus der Vorlage des Format-Moduls `tools/fhir-messwerte-ausgabe-modul.json`
 (der Kern kennt das Format nicht): Code und Einheit so, wie das Modul der Messreihe sie setzt (LOINC, UCUM); die Codes der Vitalwerte
@@ -71,8 +71,8 @@ Identität), U2-ADR-105 (`dataAbsentReason` für undatierte Prozeduren/Medizinpr
 **Senden:** ein autoritativer Mappe-Eintrag (verbatim gehaltenes FHIR-Dokument) wird im Kern als
 **JWE compact** nach RFC 7516 verschlüsselt (`alg: dir`, `enc: A256GCM`,
 `cty: application/fhir+json`, WebCrypto) und als `shlink:/`-Link nach der SMART-Health-Links-
-Spezifikation beschrieben (`shlProviderPayload`, `shlUriBauen`). Zwei Freigabewege
-(`SHL_FREIGABEWEGE`): „direkt“ mit `U`-Flag (Direkt-Abruf der Datei, Voreinstellung) und
+Spezifikation beschrieben (`documentLinkParts` im Kern, `build` in `crypto/health-link.js`). Zwei Freigabewege
+(`WAYS` in `crypto/health-link.js`): „direkt“ mit `U`-Flag (Direkt-Abruf der Datei, Voreinstellung) und
 „manifest“ ohne Flag (Manifest-Abruf per `POST`, der Regelweg der Spezifikation). Der Schlüssel
 reist im Link; der Ablage-Host sieht nur Chiffre.
 
@@ -95,9 +95,9 @@ Endung `.sd-jwt`:
 
 | Sektor | Kennung | Erzeuger | `vct`-Kennung im Code |
 |---|---|---|---|
-| Identität | `sd-jwt-vc-identitaet` | `sdJwtVcIdentitaet` | `urn:vivodepot:identitaet` |
-| Finanzen | `sd-jwt-vc-finanzen` | `sdJwtVcFinanzen` | `urn:vivodepot:finanzen` |
-| Sozialversicherung | `sd-jwt-vc-sozialversicherung` | `sdJwtVcSozialversicherung` | `urn:vivodepot:sozialversicherung` |
+| Identität | `sd-jwt-vc-identitaet` | `sd-jwt-vc-identitaet-format-modul.json` | `urn:vivodepot:identitaet` |
+| Finanzen | `sd-jwt-vc-finanzen` | `sd-jwt-vc-finanzen-format-modul.json` | `urn:vivodepot:finanzen` |
+| Sozialversicherung | `sd-jwt-vc-sozialversicherung` | `sd-jwt-vc-sozialversicherung-format-modul.json` | `urn:vivodepot:sozialversicherung` |
 
 Alle drei sind **Selbstauskünfte, selbst signiert** mit einem Ed25519-Schlüssel, den die App für jede Ausgabe neu aus Zufall
 erzeugt (U2-ADR-457, Nachtrag 02.11.2026): formkonform nach RFC 9901 §4.1, Vertrauen null ohne Institutionssignatur. Ein SD-JWT-VC-Prüfer lehnt
@@ -123,15 +123,15 @@ und Finanzen) und U2-ADR-457 (die Selbst-Signatur, die die unsignierte Form abl�
 
 | Kennung | Erzeuger | Sektor | Flags | Version im Code |
 |---|---|---|---|---|
-| `vcard-identitaet` | `vcardIdentitaet` | identitaet | — | `VERSION:4.0` |
-| `vcard-menschen` | `vcardMenschen` | meine-menschen | `ohneAuswahl` | `VERSION:4.0` |
-| `ics-vorsorge` | `icsKalender` | vorsorge | `nurExport`, `ohneAuswahl` | `VERSION:2.0` |
+| `vcard-identitaet` | `formats/vcard.js` (`writeIdentity`) | identity | — | `VERSION:4.0` |
+| `vcard-menschen` | `formats/vcard.js` (`writePeople`) | people | `ohneAuswahl` | `VERSION:4.0` |
+| `ics-vorsorge` | `formats/icalendar.js` (`writeDueDates`) | advanceCare | `nurExport`, `ohneAuswahl` | `VERSION:2.0` |
 
 `vcard-menschen` und `ics-vorsorge` geben immer den vollen Datensatz des Sektors aus (keine
 Feld-Auswahl); `ics-vorsorge` ist zusätzlich reiner Export ohne Gegenstück auf der Import-Seite.
 
-**Import:** `vcard-identitaet` und `vcard-menschen` lesen über `parseVCards` — dieselbe
-Parser-Funktion für beide Kennungen, kein eigenes Versions-Merkmal im Import-Pfad selbst
+**Import:** `vcard-identitaet` und `vcard-menschen` lesen über `simpleCards` in
+`formats/vcard.js` — dieselbe Parser-Funktion für beide Kennungen, kein eigenes Versions-Merkmal im Import-Pfad selbst
 nachweisbar (die Version wird beim Export geschrieben, nicht beim Import geprüft).
 
 **Relevante ADRs:** U2-ADR-072 (Personen-Cluster + Notfall-QR-Nachzug), U2-ADR-077 (Notfall-QR-
@@ -142,7 +142,7 @@ Prüfterminen — Instrument-Datum wird Dokument).
 
 ## Finanzen — CAMT.053
 
-**Import:** `camt053` → `parseCamt053`, Sektor `finanzen`, `nurImport` (reiner Import, kein
+**Import:** `camt053` → `camt053-format-modul.json`, Sektor finance, `nurImport` (reiner Import, kein
 Export-Gegenstück). Kein Versions-/Profil-Marker im Code gefunden — die Kontoauszugs-Struktur
 wird gelesen, ohne dass ein CAMT-Schema-Namensraum oder eine Versionsangabe im Erzeuger-Quelltext
 selbst auftaucht.
@@ -161,12 +161,12 @@ Eine Schema-Version behauptet dieses Dokument darum nicht.
 
 | Kanal | Export | Import | Sektor |
 |---|---|---|---|
-| Verwaltungs-Stammdaten (die Kennung ist historisch; derselbe Inhalt wie `fim-json`) | `xoev-verwaltung` → `fimVerwaltung` | `xoev-verwaltung` → `_jsonParse` (erkennt die frühere eigene Form; eine heutige Ausgabe erkennt `fim-json`) | verwaltung |
-| FIM | `fim-json` → `fimVerwaltung` | `fim-json` → `_jsonParse` | verwaltung |
-| Bildungsangaben (selbst erklärt, kein Nachweis und kein Standard dahinter) | `bildungsangaben` → `edciBildung` | `bildungsangaben` → `_jsonParse` (liest auch die frühere Kennung `edci-bildung` und die frühere Schema-Version) | bildung |
-| EDC/Europass (extern: fremd ausgestellt, als Original verwahrt, U2-ADR-443) | — | `edci-europass-extern` → `_edciExternNutzlast` (`nurImport`) | bildung |
-| ELSTER | — | `elster` → `_jsonParse` (`nurImport`) | finanzen |
-| xMeld | — | `xmeld` → `parseXMeld` (`nurImport`) | identitaet |
+| Verwaltungs-Stammdaten (die Kennung ist historisch; derselbe Inhalt wie `fim-json`) | `xoev-verwaltung` → `xoev-verwaltung-format-modul.json` | `xoev-verwaltung` → `_jsonParse` (erkennt die frühere eigene Form; eine heutige Ausgabe erkennt `fim-json`) | administration |
+| FIM | `fim-json` → `fim-json-format-modul.json` | `fim-json` → `_jsonParse` | administration |
+| Bildungsangaben (selbst erklärt, kein Nachweis und kein Standard dahinter) | `bildungsangaben` → `bildungsangaben-format-modul.json` | `bildungsangaben` → `_jsonParse` (liest auch die frühere Kennung `edci-bildung` und die frühere Schema-Version) | education |
+| EDC/Europass (extern: fremd ausgestellt, als Original verwahrt, U2-ADR-443) | — | `edci-europass-extern` → `formats/edci-europass.js` (`nurImport`) | education |
+| ELSTER | — | `elster` → `_jsonParse` (`nurImport`) | finance |
+| xMeld | — | `xmeld` → `xmeld-format-modul.json` (`nurImport`) | identity |
 
 Alle JSON-basierten Import-Pfade in dieser Gruppe laufen über denselben generischen
 `_jsonParse` — das Format-spezifische Mapping passiert erst danach, außerhalb des unmittelbar
@@ -181,8 +181,8 @@ verschlüsselte Depot-Datei („Sicherungskopie erstellen“).
 Kein externer Standard, kein Versions-/Profil-Marker im Sinne dieses Dokuments: das depot-eigene
 Format folgt der internen Datenmodell-Struktur, nicht einer externen Spezifikation.
 
-**Migration von einer Vorversion:** `vivodepot-beta` (`parseVivodepotBeta`, `nurImport`) liest
-einen früheren Vivodepot-Datenstand ein.
+**Migration von einer Vorversion:** `vivodepot-beta` (`nurImport`) liest einen früheren
+Vivodepot-Datenstand ein. Den Leser trägt `migrations/earlier-app.js`.
 
 **Anbieter-Nachweise (W3C Verifiable Credentials):** `provider-credential` ist im Import-Register
 als `nurImport`-Kanal mit `def.signiert` geführt und trägt keinen `def.parse`-Parser für
@@ -208,7 +208,7 @@ und `VivodepotProviderCredential`.
 ## Interner Versionsstand
 
 <!-- STANDZAHLEN:BEGIN — erzeugt von tools/build-standzahlen.js; Quelle: vivodepot.html -->
-Schema-Version 114, `SCHALEN_STAND` v1110.
+Schema-Version 114, `SCHALEN_STAND` v1117.
 <!-- STANDZAHLEN:END -->
 
 ---

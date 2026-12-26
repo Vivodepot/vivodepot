@@ -330,7 +330,7 @@ async function reiseD(browser, { flow, ordner, enModulAndocken }) {
     await page.evaluate(() => { const dl = document.querySelector('.dev-leiste'); if (dl) dl.style.display = 'inline-flex'; });
     await schnappschuss(page, ordner, 'd1-vor-notfall', 'Vor dem Moduswechsel (zeigt die Bedienleiste für den Wechsel)');
     await page.selectOption('#tb-modus-select', 'notfall');
-    await page.waitForSelector('.notfall-rahmen', { state: 'visible' });
+    await page.waitForSelector('.quick-frame', { state: 'visible' });
     await schnappschuss(page, ordner, 'd2-notfall-ansicht', 'Notfall-Ansicht (roter Rahmen)');
   } catch (e) { nichtErreicht(flow, 'd1-d2-notfall', e); }
 

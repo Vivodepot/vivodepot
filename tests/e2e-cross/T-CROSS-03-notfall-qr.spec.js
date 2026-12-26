@@ -16,7 +16,7 @@
    ist geschlossen. (Positiv-Seite — QR MIT Kontakt trägt Name+Nummer, kein Medizin —
    unit-belegt in export-qr.test.js; `getData/setData` sind bewusst nicht window-global.)
 
-   QR-EXTRAKTION: über die App-eigene `notfallKontakteVcard()` (window-global, da
+   QR-EXTRAKTION: über die App-eigene `cardContactsQrText()` (window-global, da
    `function`-Deklaration) — exakt der String, den der QR im Produktivbetrieb kodiert.
    Läuft am Mac / in CI. HTMLs unverändert. ⚠ nur Test-Daten.
    ════════════════════════════════════════════════════════════════════════ */
@@ -37,15 +37,15 @@ test.describe('T-CROSS-03 Notfall-QR-Anti-Leck', () => {
     await H.kern.setzeAuswahl(a, 'bloodType', FIX.akut.blutgruppe);
 
     // Der frühere Klartext-QR-Generator ist ENTFERNT (U2-ADR-077). Nur `function`-Deklarationen
-    // liegen auf window; notfallKontakteVcard ist global (wie zuvor der QR-Text), notfallKernText weg.
+    // liegen auf window; cardContactsQrText ist global (wie zuvor der QR-Text), notfallKernText weg.
     const generatorWeg = await a.evaluate(() => typeof window.notfallKernText === 'undefined');
     expect(generatorWeg, 'der leckende Klartext-Generator notfallKernText ist entfernt').toBe(true);
 
-    // Der QR-Payload ist jetzt notfallKontakteVcard(). Blutgruppe ALLEIN (kein Kontakt mit Nummer)
+    // Der QR-Payload ist jetzt cardContactsQrText(). Blutgruppe ALLEIN (kein Kontakt mit Nummer)
     // → kein QR: das Gesundheitsdatum leckt an KEINEN Payload. (Die Positiv-Seite — QR MIT Kontakt
     // trägt Name+Nummer, aber kein Medizin — ist in export-qr.test.js unit-belegt; getData/setData
     // sind bewusst NICHT window-global, daher hier der UI-erreichbare Anti-Leck-Nachweis.)
-    const vcard = await a.evaluate(() => window.__vdOeffentlich.notfallKontakteVcard());
+    const vcard = await a.evaluate(() => window.__vdOeffentlich.cardContactsQrText());
     expect(vcard, 'Blutgruppe allein erzeugt keinen QR — kein Gesundheitsdatum im Payload').toBe('');
     expect(vcard, 'Blutgruppen-Wert taucht nirgends im QR-Payload auf').not.toContain(FIX.erwartet.blutgruppeAnzeige);
 

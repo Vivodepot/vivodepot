@@ -80,7 +80,7 @@ test('1B-2 Negativ: verfälschtes Template-JWS → abgewiesen', async () => {
   t[2] = t[2].slice(0, -2) + (t[2].slice(-2) === 'AA' ? 'BB' : 'AA');   // Signatur kippen
   const plan = await V.importPlanGeprueft('provider-credential', certJws, { jetzt: JETZT, ankerJwk: SENTINEL_PUBLIC_JWK, templateJws: t.join('.') });
   assert.equal(plan.ungueltig, true, 'verfälschtes Template → ungültig');
-  assert.match(plan.grund, /Template-Signatur ungültig/);
+  assert.match(plan.grund, /template-signatur-ungueltig/);
 });
 
 test('1B-3 Negativ: Template-JWS aber kein publicKeyJwk im Zertifikat → abgewiesen', async () => {
@@ -91,7 +91,7 @@ test('1B-3 Negativ: Template-JWS aber kein publicKeyJwk im Zertifikat → abgewi
   const templateJws = await V._signJWS(templateObjekt(), anbieterSign, {});
   const plan = await V.importPlanGeprueft('provider-credential', certJws, { jetzt: JETZT, ankerJwk: SENTINEL_PUBLIC_JWK, templateJws });
   assert.equal(plan.ungueltig, true, 'kein Anbieter-Key → kann nicht geprüft werden → abgewiesen');
-  assert.match(plan.grund, /kein Anbieter-Key/);
+  assert.match(plan.grund, /template-ohne-anbieterschluessel/);
 });
 
 test('1B-4 Negativ: Template mit FREMDEM Key signiert (≠ zertifizierter publicKeyJwk) → abgewiesen', async () => {
@@ -103,7 +103,7 @@ test('1B-4 Negativ: Template mit FREMDEM Key signiert (≠ zertifizierter public
   const templateJws = await V._signJWS(templateObjekt(), fremdSign, {});
   const plan = await V.importPlanGeprueft('provider-credential', certJws, { jetzt: JETZT, ankerJwk: SENTINEL_PUBLIC_JWK, templateJws });
   assert.equal(plan.ungueltig, true, 'Template-Signatur passt nicht zum zertifizierten Anbieter-Key');
-  assert.match(plan.grund, /Template-Signatur ungültig/);
+  assert.match(plan.grund, /template-signatur-ungueltig/);
 });
 
 test('1B-5 Schritt 3 (U2-ADR-039): ohne templateJws wird das Plain-Data-cs.template verworfen', async () => {

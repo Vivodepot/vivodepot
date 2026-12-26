@@ -10,16 +10,14 @@
         Mappe-Kennzeichen UND am Merkmal in der Datei („vivodepot-kern/“, auch wieder eingelegt); eine fremde Datei erst nach
         Bestätigung; ein Scan mit Bestätigung wird DR 1, unverändert.
      4. Gates: ohne KVNR und ohne Freigabe der sensiblen Felder keine Datei, der Grund steht da.
-   GERÜST-TEST für eine Probe: [ISiK·Texte] liest den rohen Kern als TEXT und setzt die Freigabe-Konstante in einer Kopie auf
-   null, um den Grund kdl-freigabe-ausstehend zu erzeugen — die Freigabe ist ihr Gegenstand, keine Bereichsfrage; geladen wird
-   die Kopie über ladeKern mit backen.
-   Der Kern kennt von der KDL genau die zwei Codes und die System-URL (KDL_GEBRAUCHT, KDL_SYSTEM), keinen Text.
+   Die zwei Codes und die System-URL der KDL stehen im Format-Modul (format-angaben, Zeile kdl), ohne Text; die Freigabe steht im Modul isik.
    Die amtlichen Anzeigetexte stehen hier NICHT — die Probe setzt Platzhalter ein; gegen den Validator mit den echten Texten
    prüfen tools/isik-validieren.js und tests/konformitaet/externe-validatoren.mjs, die sie zur Laufzeit aus dem lokalen Paket-Cache lesen.
    ═══════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
+const { kernelWithFormats } = require('./kernel-with-settings.js');
 
 const PROFIL = 'https://gematik.de/fhir/isik/StructureDefinition/ISiKDokumentenMetadaten';
 const KDL = 'http://dvmd.de/fhir/CodeSystem/kdl';
@@ -36,8 +34,8 @@ const KVNR = kvnr('A', '12345678');
 
 // Platzhalter je Code — die Probe braucht nur „ein Text ist da“, nie den amtlichen Wortlaut.
 function platzhalter(V) {
-  const kdl = Object.fromEntries(Object.entries(V.KDL_GEBRAUCHT).map(([k, code]) => [k, { system: V.KDL_SYSTEM, code }]));
-  const T = Object.assign({}, V.IPS_BEGRIFFE.isik, kdl);
+  const kdl = Object.fromEntries(Object.entries(V.termSource('kdl').codes).map(([k, code]) => [k, { system: V.termSource('kdl').system, code }]));
+  const T = Object.assign({}, V.TERMINOLOGY.isik, kdl);
   const aus = {};
   for (const k of ['kdlVollmacht', 'kdlPatienteneigen', 'xdsTyp', 'xdsKlasse', 'einrichtung', 'fachrichtung']) aus[T[k].system + '|' + T[k].code] = 'Platzhalter ' + k;
   return aus;
@@ -66,36 +64,37 @@ const drNach = (b, code) => b.entry.map((e) => e.resource).find((r) => r.resourc
 test('[ISiK·Tor·Kern] wie ausgeliefert trägt der Kern keinen KDL-Text — das Tor ist zu, und kein Weg erzeugt eine Datei', async () => {
   const dateien = [];
   const { V, mappeId } = await depot({ ausgabeErfassen: (d) => dateien.push(d) }, { datei: { inhalt: pdfBytes('Scan') } });
-  assert.equal(V.IPS_BEGRIFFE.kdl, undefined, 'kein gebackener KDL-Block');
-  assert.deepEqual(V.isikErlaubnisFehlt(), ['kdl-nicht-geladen']);
+  assert.equal(V.TERMINOLOGY.kdl, undefined, 'kein gebackener KDL-Block');
+  assert.deepEqual(V.formatBundleReasons('isik'), ['terms-not-loaded']);
   const texte = { 'irgendein|code': 'Platzhalter' };
-  assert.ok(V.isikDokumente(undefined, { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: texte }).gruende.includes('kdl-nicht-geladen'),
+  assert.ok(V.formatBundle('isik', undefined, { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: texte }).gruende.includes('terms-not-loaded'),
     'auch eine interne Probe mit Texten kommt ohne Texte zu den KDL-Codes nicht durch');
-  assert.equal(V.flowIsikExport({ sensibel: true, urschriftBestaetigt: mappeId }), 'tor');
+  assert.equal(V.flowFormatBundleExport('isik', { sensibel: true, urschriftBestaetigt: mappeId }), 'tor');
   assert.equal(dateien.length, 0);
 });
 
 test('[ISiK·Tor] ohne eingelesene KDL: kein Bundle, der Grund steht da — und der Ausgabeweg schreibt keine Datei', async () => {
   const dateien = [];
   const { V, mappeId } = await depot({ ausgabeErfassen: (d) => dateien.push(d) }, { datei: { inhalt: pdfBytes('Scan') } });
-  assert.deepEqual(V.isikErlaubnisFehlt(), ['kdl-nicht-geladen'], 'IHE-D ist unter Creative Commons BY 4.0 belegt (NOTICE), offen ist allein die KDL (GPL-3.0-or-later)');
-  const r = V.isikDokumente(undefined, { sensibel: true, urschriftBestaetigt: mappeId });
+  assert.deepEqual(V.formatBundleReasons('isik'), ['terms-not-loaded'], 'IHE-D ist unter Creative Commons BY 4.0 belegt (NOTICE), offen ist allein die KDL (GPL-3.0-or-later)');
+  const r = V.formatBundle('isik', undefined, { sensibel: true, urschriftBestaetigt: mappeId });
   assert.equal(r.bundle, null);
-  assert.deepEqual(r.gruende.slice(0, 1), ['kdl-nicht-geladen']);
-  assert.equal(V.flowIsikExport({ sensibel: true, urschriftBestaetigt: mappeId }), 'tor');
-  assert.equal(V.flowIsikExport(), 'tor');
+  assert.deepEqual(r.gruende.slice(0, 1), ['terms-not-loaded']);
+  assert.equal(V.flowFormatBundleExport('isik', { sensibel: true, urschriftBestaetigt: mappeId }), 'tor');
+  assert.equal(V.flowFormatBundleExport('isik'), 'tor');
   assert.equal(dateien.length, 0, 'ohne Erlaubnis entsteht nie eine Datei');
   // Positivkontrolle im selben Depot: mit den Texten (nur intern) entstünden DocumentReferences — die leere Ausgabe oben ist das Tor,
   // kein Depot, aus dem ohnehin nichts entstünde.
-  const probe = V.isikDokumente(undefined, { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: platzhalter(V) });
-  assert.ok(probe.dokumente.length > 0, 'Positivkontrolle: mit Texten entstehen DocumentReferences');
+  const probe = V.formatBundle('isik', undefined, { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: platzhalter(V) });
+  const references = probe.bundle.entry.filter((e) => e.resource.resourceType === 'DocumentReference');
+  assert.ok(references.length > 0, 'Positivkontrolle: mit Texten entstehen DocumentReferences');
 });
 
 
 test('[ISiK·DR] interne Probe: zwei DocumentReferences nach ISiKDokumentenMetadaten, DR 1 die Urschrift unverändert, DR 2 die IPS', async () => {
   const scan = pdfBytes('eingescannte unterschriebene Vollmacht');
   const { V, mappeId } = await depot(undefined, { datei: { inhalt: scan } });
-  const r = V.isikDokumente('2026-10-01T12:00:00Z', { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: platzhalter(V) });
+  const r = V.formatBundle('isik', '2026-10-01T12:00:00Z', { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: platzhalter(V) });
   assert.deepEqual(r.gruende, []);
   assert.equal(r.bundle.type, 'collection');
   assert.deepEqual(r.bundle.entry.map((e) => e.resource.resourceType), ['DocumentReference', 'DocumentReference', 'Provenance'],
@@ -130,7 +129,7 @@ test('[ISiK·Urschrift] von Vivodepot erzeugt (Kennzeichen oder Merkmal in der D
     { inhalt: 'data:application/pdf;base64,' + Buffer.concat([Buffer.from('%PDF-1.4\n/Creator <FEFF'), Buffer.from(Buffer.from('vivodepot-kern/v858', 'utf16le').swap16().toString('hex').toUpperCase()), Buffer.from('>\n')]).toString('base64') },
   ]) {
     const { V, mappeId } = await depot(undefined, { datei });
-    const r = V.isikDokumente(undefined, { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: platzhalter(V) });
+    const r = V.formatBundle('isik', undefined, { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte: platzhalter(V) });
     assert.deepEqual(r.gruende, ['urschrift-ist-entwurf'], JSON.stringify(Object.keys(datei)));
     assert.equal(drNach(r.bundle, 'AM160103'), undefined);
     assert.ok(drNach(r.bundle, 'AM160199'), 'die IPS geht trotzdem');
@@ -139,10 +138,10 @@ test('[ISiK·Urschrift] von Vivodepot erzeugt (Kennzeichen oder Merkmal in der D
 
 test('[ISiK·Urschrift] ohne Bestätigung oder ohne Zuordnung kein DR 1, mit sichtbarem Grund', async () => {
   const a = await depot(undefined, { datei: { inhalt: pdfBytes('Scan') } });
-  assert.deepEqual(a.V.isikDokumente(undefined, { sensibel: true, anzeigetexte: platzhalter(a.V) }).gruende, ['urschrift-unbestaetigt']);
-  assert.deepEqual(a.V.isikDokumente(undefined, { sensibel: true, urschriftBestaetigt: 'eine-andere-id', anzeigetexte: platzhalter(a.V) }).gruende, ['urschrift-unbestaetigt']);
+  assert.deepEqual(a.V.formatBundle('isik', undefined, { sensibel: true, anzeigetexte: platzhalter(a.V) }).gruende, ['urschrift-unbestaetigt']);
+  assert.deepEqual(a.V.formatBundle('isik', undefined, { sensibel: true, urschriftBestaetigt: 'eine-andere-id', anzeigetexte: platzhalter(a.V) }).gruende, ['urschrift-unbestaetigt']);
   const b = await depot(undefined, {});
-  assert.deepEqual(b.V.isikDokumente(undefined, { sensibel: true, anzeigetexte: platzhalter(b.V) }).gruende, ['urschrift-fehlt']);
+  assert.deepEqual(b.V.formatBundle('isik', undefined, { sensibel: true, anzeigetexte: platzhalter(b.V) }).gruende, ['urschrift-fehlt']);
   for (const g of ['urschrift_fehlt', 'urschrift_unbestaetigt', 'urschrift_ist_entwurf', 'kvnr_fehlt', 'sensibel_nicht_freigegeben', 'kdl_nicht_geladen', 'kdl_freigabe_ausstehend', 'erlaubnis_ihed']) {
     assert.ok(a.V.STRINGS['isikGrund_' + g], 'der Grund wird gesagt: ' + g);
   }
@@ -150,15 +149,15 @@ test('[ISiK·Urschrift] ohne Bestätigung oder ohne Zuordnung kein DR 1, mit sic
 
 test('[ISiK·Gates] ohne KVNR oder ohne Freigabe der sensiblen Felder entsteht nichts', async () => {
   const a = await depot(undefined, { mitKvnr: false });
-  const r1 = a.V.isikDokumente(undefined, { sensibel: true, anzeigetexte: platzhalter(a.V) });
+  const r1 = a.V.formatBundle('isik', undefined, { sensibel: true, anzeigetexte: platzhalter(a.V) });
   assert.equal(r1.bundle, null);
-  assert.deepEqual(r1.gruende, ['kvnr-fehlt']);
+  assert.deepEqual(r1.gruende, ['number-missing']);
   const b = await depot(undefined, {});
-  const r2 = b.V.isikDokumente(undefined, { sensibel: false, anzeigetexte: platzhalter(b.V) });
+  const r2 = b.V.formatBundle('isik', undefined, { sensibel: false, anzeigetexte: platzhalter(b.V) });
   assert.equal(r2.bundle, null);
   assert.deepEqual(r2.gruende, ['sensibel-nicht-freigegeben']);
   b.V.sektorFeldSetzen('health', 'insuranceNumber', 'A123456789');
-  assert.ok(b.V.isikDokumente(undefined, { sensibel: true, anzeigetexte: platzhalter(b.V) }).gruende.includes('kvnr-fehlt'), 'falsche Prüfziffer');
+  assert.ok(b.V.formatBundle('isik', undefined, { sensibel: true, anzeigetexte: platzhalter(b.V) }).gruende.includes('number-missing'), 'falsche Prüfziffer');
 });
 
 test('[ISiK·Mappe] ein selbst abgelegtes Vivodepot-Dokument trägt das Kennzeichen, eine eigene Datei nicht', async () => {
@@ -174,47 +173,55 @@ test('[ISiK·Texte] jeder Grund ohne Datei wird wirklich erzeugt, und der Dialog
   // Bedingung der Gegenlesung (02.10.2026, tote-STRINGS-Ausnahme): je Schlüssel belegt, dass er entsteht UND gelesen wird.
   const erzeugt = new Set();
   const a = await depot(undefined, { datei: { inhalt: pdfBytes('Scan') } });
-  a.V.isikErlaubnisFehlt().forEach((g) => erzeugt.add(g));                                   // kdl-nicht-geladen
-  a.V.isikDokumente(undefined, { sensibel: false, anzeigetexte: platzhalter(a.V) }).gruende.forEach((g) => erzeugt.add(g));
-  a.V.isikDokumente(undefined, { sensibel: true, anzeigetexte: platzhalter(a.V) }).gruende.forEach((g) => erzeugt.add(g));   // urschrift-unbestaetigt
+  a.V.formatBundleReasons('isik').forEach((g) => erzeugt.add(g));                                   // terms-not-loaded
+  a.V.formatBundle('isik', undefined, { sensibel: false, anzeigetexte: platzhalter(a.V) }).gruende.forEach((g) => erzeugt.add(g));
+  a.V.formatBundle('isik', undefined, { sensibel: true, anzeigetexte: platzhalter(a.V) }).gruende.forEach((g) => erzeugt.add(g));   // urschrift-unbestaetigt
   const b = await depot(undefined, { mitKvnr: false });
-  b.V.isikDokumente(undefined, { sensibel: true, anzeigetexte: platzhalter(b.V) }).gruende.forEach((g) => erzeugt.add(g));   // kvnr-fehlt
+  b.V.formatBundle('isik', undefined, { sensibel: true, anzeigetexte: platzhalter(b.V) }).gruende.forEach((g) => erzeugt.add(g));   // number-missing
   const d = await depot(undefined, {});
-  d.V.isikDokumente(undefined, { sensibel: true, anzeigetexte: platzhalter(d.V) }).gruende.forEach((g) => erzeugt.add(g));   // urschrift-fehlt
+  d.V.formatBundle('isik', undefined, { sensibel: true, anzeigetexte: platzhalter(d.V) }).gruende.forEach((g) => erzeugt.add(g));   // urschrift-fehlt
   const c = await depot(undefined, { datei: { inhalt: pdfBytes('x'), erzeugtVonVivodepot: true } });
-  c.V.isikDokumente(undefined, { sensibel: true, anzeigetexte: platzhalter(c.V) }).gruende.forEach((g) => erzeugt.add(g));   // urschrift-ist-entwurf
-  const kdlDatei = (V) => new Uint8Array(Buffer.from(JSON.stringify({ resourceType: 'CodeSystem', url: V.KDL_SYSTEM, version: V.KDL_FASSUNGEN[0],
-    concept: Object.values(V.KDL_GEBRAUCHT).map((code) => ({ code, display: 'Erfundene Klasse ' + code })) })));
-  await c.V.kdlEinlesen('kdl.json', kdlDatei(c.V));
-  c.V.ipsBegriffeAnmelden({ isik: { erlaubnis: {} } });                                      // ohne IHE-D-Erlaubnis
-  c.V.isikErlaubnisFehlt().forEach((g) => erzeugt.add(g));                                   // erlaubnis-ihed
-  // kdl-freigabe-ausstehend: seit der Freigabe (U2-ADR-468, Nachtrag 28.10.2026) nur an einer Kern-Kopie ohne sie.
-  const fs = require('node:fs');
-  const os = require('node:os');
-  const path = require('node:path');
-  const html = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-isik-'));
-  const kopie = path.join(ordner, 'vivodepot.html');
-  fs.writeFileSync(kopie, html.replace(/^const KDL_FREIGABE = .*;$/m, 'const KDL_FREIGABE = null;'));
-  const vorher = process.env.KERN_HTML_PATH;
-  process.env.KERN_HTML_PATH = kopie;
-  try {
-    delete require.cache[require.resolve('./load-kern.js')];
-    const { V: O } = require('./load-kern.js').ladeKern({ backen: true });
+  c.V.formatBundle('isik', undefined, { sensibel: true, anzeigetexte: platzhalter(c.V) }).gruende.forEach((g) => erzeugt.add(g));   // urschrift-ist-entwurf
+  const kdlDatei = (V) => new Uint8Array(Buffer.from(JSON.stringify({ resourceType: 'CodeSystem', url: V.termSource('kdl').system, version: V.termSource('kdl').fassungen[0],
+    concept: Object.values(V.termSource('kdl').codes).map((code) => ({ code, display: 'Erfundene Klasse ' + code })) })));
+  await c.V.loadTerms('kdl', 'kdl.json', kdlDatei(c.V));
+  c.V.registerTerminology({ isik: { erlaubnis: {} } });                                      // ohne IHE-D-Erlaubnis
+  c.V.formatBundleReasons('isik').forEach((g) => erzeugt.add(g));                                   // licence-missing
+  // release-pending und release-missing: die Freigabe steht im Format-Modul, hier fehlt sie einmal und steht einmal aus.
+  for (const release of ['pending', undefined]) {
+    const O = kernelWithFormats((modules) => { const e = modules.find((m) => m.format === 'isik').export; if (release) e.release = release; else delete e.release; });
     await O.depotAnlegen('isik-probe-2026!');
-    await O.kdlEinlesen('kdl.json', kdlDatei(O));
-    O.isikErlaubnisFehlt().forEach((g) => erzeugt.add(g));                                   // kdl-freigabe-ausstehend
-  } finally {
-    if (vorher === undefined) delete process.env.KERN_HTML_PATH; else process.env.KERN_HTML_PATH = vorher;
-    delete require.cache[require.resolve('./load-kern.js')];
-    fs.rmSync(ordner, { recursive: true, force: true });
+    await O.loadTerms('kdl', 'kdl.json', kdlDatei(O));
+    O.formatBundleReasons('isik').forEach((g) => erzeugt.add(g));
   }
-  const erwartet = ['erlaubnis-ihed', 'kdl-freigabe-ausstehend', 'kdl-nicht-geladen', 'kvnr-fehlt', 'sensibel-nicht-freigegeben',
+  const erwartet = ['licence-missing', 'number-missing', 'release-missing', 'release-pending', 'sensibel-nicht-freigegeben', 'terms-not-loaded',
     'urschrift-fehlt', 'urschrift-ist-entwurf', 'urschrift-unbestaetigt'];
   assert.ok(erzeugt.size > 0, 'Nicht-leer-Wache: die Gründe entstehen');
   assert.deepEqual([...erzeugt].sort(), erwartet);
-  assert.ok(html.includes("_eigenerWert(STRINGS, 'isikGrund_' + g.replace(/-/g, '_'))"), 'der Dialog liest isikGrund_<grund>');
-  for (const g of erwartet) assert.ok(a.V.STRINGS['isikGrund_' + g.replace(/-/g, '_')], 'Text zu ' + g);
+  const texte = a.V.formatAngaben('isik').texte;
+  for (const g of erwartet) assert.ok(a.V.STRINGS[texte[g]], 'Text zu ' + g + ': das Modul nennt den Schlüssel');
+  const modale = [];
+  a.V.ui.modal = (x) => modale.push(x);
+  a.V.flowFormatBundleExport('isik', { sensibel: true });
+  assert.ok(modale[0].koerperHTML.includes(a.V.STRINGS[texte['terms-not-loaded']].split('{mappe}')[0]), 'der Dialog liest den Text über das Modul');
+  const fs = require('node:fs'), path = require('node:path');
   const katalog = fs.readFileSync(require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(path.join(__dirname, '..'), path.join(__dirname, '..', 'tools', 'bereiche-nativ-katalog-modul.json')), 'utf8')   // zuschnitt-privat: öffentlich liest die Probe das erfundene Gegenstück;
   assert.ok(katalog.includes('"labelSchluessel": "isikExportKurz"') && a.V.STRINGS.isikExportKurz, 'isikExportKurz: über labelSchluessel gelesen, mit Text');
+});
+
+// 23.12.2026: Bereich und Feld der Versichertennummer nennen die Format-Angaben `kennung-person`, ihre Art die Kennungsform dieses Felds im
+// Rechtsraum-Modul. Fehlt eines von beiden, trifft keine Kennungsform zu.
+test('[ISiK·Versichertennummer·Rot-Beweis] ohne das Feld in den Format-Angaben oder ohne die Art an seiner Kennungsform findet der Kern kein Pflichtfeld', () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const html = require('./produkt-test-backen.js').testProduktText(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'), { slug: 'privat-de' });
+  const feld = /("kennung-person":\s*\{\s*"sektor":\s*"health"),\s*"feld":\s*"insuranceNumber"/;
+  const art = /("felder":\s*\[\s*"health\.insuranceNumber"\s*\]),\s*"art":\s*"kvnr"/;
+  assert.match(html, feld); assert.match(html, art);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'isik-art-'));
+  try {
+    const mit = (text) => { const pfad = path.join(tmp, 'kern.html'); fs.writeFileSync(pfad, text); return ladeKern({ htmlPfad: pfad, zusatzBindungen: ['_personIdentifierSelectors'] }).V.__zusatz._personIdentifierSelectors(); };
+    assert.deepEqual(JSON.parse(JSON.stringify(mit(html))), [['health', 'insuranceNumber']]);
+    assert.equal(mit(html.replace(feld, '$1')), null);
+    assert.equal(mit(html.replace(art, '$1')), null);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

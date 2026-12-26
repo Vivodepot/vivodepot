@@ -18,7 +18,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { lesestellen, codezeilen, DATEIEN, FELDER } = require('../tools/vertrauen-lesestellen-pruefen.js');
 
-const QUELLE = Object.freeze(Object.fromEntries(Object.entries(DATEIEN).map(([k, d]) => [k, fs.readFileSync(path.join(__dirname, '..', d), 'utf8')])));
+const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+// Kern und Lese-App, dazu jede Quelldatei und jedes Format, das der Bau einsetzt (crypto/, formats/, outputs/ …), unter ihrem Pfad.
+const QUELLE = Object.freeze(Object.assign(Object.fromEntries(Object.entries(DATEIEN).map(([k, d]) => [k, fs.readFileSync(path.join(__dirname, '..', d), 'utf8')])), sourceTexts()));
+const istQuelldatei = (datei) => !Object.keys(DATEIEN).includes(datei);
 
 const G = Object.freeze({
   SCHLUESSEL: 'Feldname in einer Schlüssel- oder Metafeldliste (erlaubte bzw. auszublendende Felder), kein Lesen',
@@ -27,6 +30,7 @@ const G = Object.freeze({
   ZUORDNUNG: 'Anbieterkennung ordnet einen Wizard der Situation desselben Anbieters zu; erzeugt keine Aussage „geprüft“ oder „von …“',
   SCHREIBER: 'Schreiber der Marke, aus dem geprüften Einlass bzw. nach Inhalt (_abWerkGleich)',
   ABGELEITET: 'liest ein abgeleitetes Ergebnis (Zählung, Blatt oder Eintrag aus der Anmeldung über die Ladeprüfung, Anzeigemodell), kein Feld der Datei',
+  EIGENE_PRUEFUNG: '`ungeprueft` ist hier das Wort, das die Anzeige schreibt, kein Lesen: Es erscheint, wenn _documentCheckResult keine Aussage bilden kann. `checked` entsteht nur dort, aus der Prüfung der gespeicherten Urschrift mit den Regeln ab Werk; aus der Datei kommt es nie',
   EIGENE_SIGNATUR: 'Ergebnis der eigenen Signatur einer Ausgabe bzw. Format-Definition des Produkts, kein Feld der Datei',
   BELEG_AN_PRUEFUNG: 'reicht den Beleg an die Signaturprüfung weiter; entschieden wird allein deren Ergebnis',
   BELEG_SPEICHERN: 'legt den eben in importPlanGeprueft geprüften Beleg ab, kein Lesen aus einer Datei',
@@ -45,7 +49,6 @@ const G = Object.freeze({
   MIGRATION: 'Datenmigration eines Altstands (_zug3), schreibt bzw. entfernt, entscheidet kein Vertrauen',
   PROTOKOLL: 'Art eines eigenen Übergabe-Protokolleintrags (z. B. „manuell“), kein Vertrauensentscheid',
   EINGEBAUTE_KARTE: 'liest die eingebaute Tabelle _MODUL_KARTE des Produkts, kein Feld der Datei',
-  KORPUS_TEXT: 'Quellenangabe des eingebauten KI-Korpus (Text), kein Modul',
   VORFUEHRUNG: 'Name einer Hervorhebung der Vorführung, kein Feld',
   MITSCHRIFT_NACH_INHALT: 'liest die Mitschrift und nimmt einen Eintrag nur nach Inhalt als ab Werk (_mitschriftNachInhalt bzw. _abWerkGleichLesen), eine Bereichsdefinition nur nach Inhalt als ausgeliefert (_bereichsDefinitionAusgeliefert, in der Lese-App mit der Endung Lesen); gezeigt wird jede, jede andere gilt als „aus der Datei“ ohne Vorrechte',
   MITSCHRIFT_ANZEIGE_BEZEICHNUNG: 'liest aus der Mitschrift nur die Bezeichnung eines Codes, um sie anzuzeigen (escaped), und leitet daraus nichts ab: kein „geprüft“, keine Herkunft, kein Vertrauen (Staatsangehörigkeit, U2-ADR-482; Wort der Gegenlesung 20.10.2026)',
@@ -54,7 +57,9 @@ const G = Object.freeze({
   MITSCHRIFT_EXPORT: 'hält die Mitschrift aus dem Vollexport heraus bzw. weist sie beim Vollimport ab',
   MITSCHRIFT_PRUEFUNG: 'die Inhaltsprüfung selbst (Fingerabdruck) bzw. die Herkunftszählung, die nicht erkannte Einträge zählt',
   MITSCHRIFT_SPRACHE: 'die Sprache der Mitschrift wählt nur die Anzeigesprache; Vertrauen für Zusicherungen allein aus dem Beleg (bleibt unvertraut)',
+  MITSCHRIFT_ZURUECKLEGEN: 'legt beim Abbruch des Zusammenführens dieselben Objekte zurück, liest nichts daraus und entscheidet kein Vertrauen',
   MITSCHRIFT_UMZUG: 'räumt nach dem Umzug der Pro-Identität die leere Definition `pro-identitaet` aus dem Fach bereichsErsatz; nimmt nur heraus, entscheidet kein Vertrauen',
+  GESTALTUNG_AB_WERK: 'liest die Farben ab Werk aus dem Erscheinungsbild-Modul, das der Bau einsetzt, nie aus einer Datei; kein Vertrauensfeld',
   BAU_REGION: 'liest herkunft nur an der Bau-Region AB_WERK_BRANDING_PRODUKT (eine Konstante, die der Konfektionierer füllt, nie Datei oder Einlass); die eigene Vivodepot-Marke färbt nicht (einer nicht öffentlichen Probe, U2-ADR-297-Nachtrag); Wort der Gegenlesung 05.10.2026',
   MITSCHRIFT_AUSSCHNITT: 'der Zuschnitt eines Empfängerkreises kopiert die Definitionen der verwendeten Bereiche in den Ausschnitt; entscheidet kein Vertrauen, der Empfänger nimmt sie wie jede Mitschrift aus einer Datei (abWerk: false, nach Inhalt); Wort der Gegenlesung 19.10.2026',
   MITSCHRIFT_LESE_ANZEIGE: 'die Lese-App zeigt Logikmodule der Mitschrift; nicht erkannte zählt modulHerkunftBerechnen als Erweiterung',
@@ -106,7 +111,9 @@ const POSITIVLISTE = Object.freeze([
   ["kern", "_abWerkStrukturInsDepot", "d.abWerkMitschrift.sprache = m.sprache;", G.MITSCHRIFT_SCHREIBER],
   /* Pro-Stapel (06.10.2026, Wort der Gegenlesung je Stelle): Nachtragen hängt nur Sektionen und Felder aus den eigenen Konstanten des
      Produkts an (_abWerkMitschriftErzeugen), ändert nichts Vorhandenes (eine nicht öffentliche Probe, „Nur aus dem Produkt“). */
-  ["kern", "_abWerkMitschriftFelderNachtragen", "if (!reinesObjekt(d) || !reinesObjekt(d.abWerkMitschrift) || !Array.isArray(d.abWerkMitschrift.bereich)) return nachgetragen;", G.MITSCHRIFT_SCHREIBER],
+  ["kern", "_abWerkMitschriftFelderNachtragen", "if (d.abWerkMitschrift == null || (reinesObjekt(d.abWerkMitschrift) && d.abWerkMitschrift.bereich == null)) {", G.MITSCHRIFT_SCHREIBER],
+  ["kern", "_abWerkMitschriftFelderNachtragen", "d.abWerkMitschrift = Object.assign({}, d.abWerkMitschrift, { bereich: [] });", G.MITSCHRIFT_SCHREIBER],
+  ["kern", "_abWerkMitschriftFelderNachtragen", "if (!reinesObjekt(d.abWerkMitschrift) || !Array.isArray(d.abWerkMitschrift.bereich)) return nachgetragen;", G.MITSCHRIFT_SCHREIBER],
   ["kern", "_abWerkMitschriftFelderNachtragen", "const mitschrift = d.abWerkMitschrift.bereich;", G.MITSCHRIFT_SCHREIBER],
   /* Geweckt wird nur nach Inhalt (eine nicht öffentliche Probe, „Wecken·Rot-Beweis“). */
   ["kern", "_ruhendeSituationenWecken", "const mitschrift = (d && d.abWerkMitschrift && Array.isArray(d.abWerkMitschrift.situationen)) ? _mitschriftNachInhalt(d.abWerkMitschrift.situationen, SITUATIONEN_MODUL_VERWORFEN) : [];", G.MITSCHRIFT_NACH_INHALT],
@@ -140,6 +147,7 @@ const POSITIVLISTE = Object.freeze([
   ["kern", "_situationModulAbWerkSeed", "try { if (d && Array.isArray(d.abWerkMitschrift && d.abWerkMitschrift.situationen)) mitschrift = _mitschriftNachInhalt(d.abWerkMitschrift.situationen, SITUATIONEN_MODUL_VERWORFEN); } catch (_) {                                            }", G.MITSCHRIFT_NACH_INHALT],
   ["kern", "_wizardModulAbWerkSeed", "try { if (d && Array.isArray(d.abWerkMitschrift && d.abWerkMitschrift.wizards)) mitschrift = _mitschriftNachInhalt(d.abWerkMitschrift.wizards, WIZARDS_MODUL_VERWORFEN); } catch (_) {                                            }", G.MITSCHRIFT_NACH_INHALT],
   ["kern", "_depotModuleAbWerkPruefen", "const ms = d.abWerkMitschrift;", G.MITSCHRIFT_PRUEFUNG],
+  ["kern", "fassungenZusammenfuehren", "const keep = (d) => ({ mappe: d.mappe, posteingang: d.posteingang, importierteVorlagen: d.importierteVorlagen, abWerkMitschrift: d.abWerkMitschrift,", G.MITSCHRIFT_ZURUECKLEGEN],
   ["kern", "_proIdentitaetUebernehmen", "const fach = ziel.abWerkMitschrift && ziel.abWerkMitschrift.bereichsErsatz;", G.MITSCHRIFT_UMZUG],
   ["lesen", "_depotModuleAbWerkPruefenLesen", "try { for (const m of ((d.abWerkMitschrift && Array.isArray(d.abWerkMitschrift.logikModul)) ? d.abWerkMitschrift.logikModul : [])) if (m && typeof m.id === 'string') mitschriftIds.add(m.id); } catch (_) {            }", G.MITSCHRIFT_PRUEFUNG],
   ["lesen", "_depotModuleAbWerkPruefenLesen", "const ms = d.abWerkMitschrift;", G.MITSCHRIFT_PRUEFUNG],
@@ -168,6 +176,8 @@ const POSITIVLISTE = Object.freeze([
   ["kern", "_textsatzModuleAusDepotAnmelden", "const geprueft = textsatzModulPruefen(m, _intern ? { vertrauenswuerdig: 'intern' } : (vertrauen ? { vertrauenswuerdig: 'signiert' } : undefined));", G.OPTION],
   ["kern", "BEREICH_MODUL_SCHLUESSEL", "const BEREICH_MODUL_SCHLUESSEL = Object.freeze(['modulTyp', 'moduleVersion', 'herkunft', 'bereiche',", G.SCHLUESSEL],
   ["kern", "BEREICH_MODUL_SCHLUESSEL", "'sprache', 'appVersion', 'ungeprueft', 'eingelassenAm', 'anbieterId', 'anbieterIdGeprueft',", G.SCHLUESSEL],
+  // Die Anbieterkennung des Moduls als `publisher` des Fragebogens (Studio); der Kern liest sie nicht zurück. Wort 24.12.2026.
+  ["outputs/fhir-questionnaire.js", "head", "if (module.herkunft) sheet.publisher = String(module.herkunft);", G.ANBIETER],
   ["kern", "_bereichsModulKennung", "const h = (modul && typeof modul.herkunft === 'string') ? modul.herkunft.trim() : '';", G.ANBIETER],
   ["kern", "bereichsModulPruefen", "const abWerk = !!(opt && opt.abWerk);", G.OPTION_ABWERK],
   ["kern", "bereichsModulPruefen", "if (typeof modul.herkunft !== 'string' || !modul.herkunft.trim()) {", G.ANBIETER],
@@ -207,7 +217,7 @@ const POSITIVLISTE = Object.freeze([
   ["kern", "BLATTFORMAT_MODUL_SCHLUESSEL", "'herkunft', 'appVersion', 'ungeprueft', 'eingelassenAm', 'anbieterId', 'anbieterIdGeprueft']);", G.SCHLUESSEL],
   ["kern", "blattformatModulPruefen", "if (typeof modul.herkunft !== 'string' || !modul.herkunft.trim()) {", G.ANBIETER],
   ["kern", "blattformatModulPruefen", "return { gueltig: false, grund: 'herkunft', blattformat: null, verworfene };", G.ANBIETER],
-  ["kern", "blattformatModulPruefen", "format: modul.format.trim().toLowerCase(), herkunft: modul.herkunft.trim(),", G.ANBIETER],
+  ["kern", "blattformatModulPruefen", "format: measures || modul.format.trim().toLowerCase(), herkunft: modul.herkunft.trim(),", G.ANBIETER],
   ["kern", "blattformatModulEinbetten", "return _einbettenMitFassung(bestehende, neu, (m) => m && m.herkunft === neu.herkunft);", G.ANBIETER],
   ["kern", "BEDINGUNGSKATALOG_MODUL_SCHLUESSEL", "const BEDINGUNGSKATALOG_MODUL_SCHLUESSEL = Object.freeze(['modulTyp', 'moduleVersion', 'herkunft', 'eintraege',", G.SCHLUESSEL],
   ["kern", "BEDINGUNGSKATALOG_MODUL_SCHLUESSEL", "'appVersion', 'ungeprueft', 'eingelassenAm', 'anbieterId', 'anbieterIdGeprueft']);", G.SCHLUESSEL],
@@ -225,9 +235,12 @@ const POSITIVLISTE = Object.freeze([
   ["kern", "logikModulPruefen", "return { gueltig: false, grund: 'herkunft', logik: null, verworfene };", G.ANBIETER],
   ["kern", "logikModulPruefen", "herkunft: (typeof modul.herkunft === 'string' && modul.herkunft.trim()) || '',", G.ANBIETER],
   ["kern", "formatAusgabeErzeugen", "return r.signiert", G.EIGENE_SIGNATUR],
-  ["kern", "_formatExportDownload", "if (!aus.signiert && def.kompakt && ui && ui.toast) ui.toast(STRINGS.eudiwNichtSigniert, 'info');", G.EIGENE_SIGNATUR],
+  ["kern", "_formatExportDownload", "if (!aus.signiert && def.kompakt && ui && ui.toast) ui.toast(_handoverText('nichtSigniert'), 'info');", G.EIGENE_SIGNATUR],
   ["kern", "FORMAT_MODUL_SCHLUESSEL", "'ungeprueft', 'eingelassenAm', 'rechtsraum', 'namensraum', 'wurzel', 'hinweis', 'pruefung',", G.SCHLUESSEL],
-  ["kern", "empfaengerBausteineAlle", "raus.push(Object.freeze({ id: b.id, blatt: s.id, weit: b.weit === true, label: b.label, hint: b.hint || '', ungeprueft: s.ungeprueft === true }));", G.ABGELEITET],
+  ["kern", "empfaengerBausteineAlle", "raus.push(Object.freeze({ id: b.id, blatt: s.id, weit: b.weit === true, label: b.label, hint: b.hint || '', ungeprueft: s.ungeprueft === true, abWerk: s.abWerk === true }));", G.ABGELEITET],
+  ["kern", "empfaengerSensibelFilterGilt", "return !(baustein.abWerk === true && EMPFAENGER_BLATT_OHNE_SENSIBEL_FILTER.some((e) => e.kennung === baustein.id));", G.ABGELEITET],
+  ["kern", "empfaengerQrPayloadBauen", "return (mitNamen.zuGross && mitNamen.inhalt.abWerkMitschrift) ? _empfaengerQrPayload(kreis, pw, { ohneMitschrift: true, ohneDateien: true }) : mitNamen;", G.MITSCHRIFT_AUSSCHNITT],
+  ["lesen", "_LESEN_ERSCHEINUNG_AB_WERK", "const _LESEN_ERSCHEINUNG_AB_WERK = _lesenGestaltungWert('abWerk', {});", G.GESTALTUNG_AB_WERK],
   ["kern", "_situationModulAbWerkSeed", "SITUATIONEN_MODUL_VERWORFEN.push({ herkunft: (roh && roh.herkunft) || null, grund: 'situationen' });", G.ANBIETER],
   ["kern", "_wizardModulAbWerkSeed", "WIZARDS_MODUL_VERWORFEN.push({ herkunft: (roh && roh.herkunft) || null, grund: 'wizards' });", G.ANBIETER],
   ["kern", "blattVorschlaege", "label: def.label, herkunft: def.herkunft || null,", G.ANBIETER],
@@ -243,7 +256,7 @@ const POSITIVLISTE = Object.freeze([
   ["kern", "_vorlagenWiderrufPruefen", "if (!v || typeof v !== 'object' || !v.beleg || typeof v.beleg.providerCredentialJws !== 'string' || typeof v.beleg.templateJws !== 'string') continue;", G.BELEG_AN_PRUEFUNG],
   ["kern", "_vorlagenWiderrufPruefen", "try { r = await _vorlagenKetteImBestand(v.beleg.providerCredentialJws, v.beleg.templateJws, opts); } catch (_) { r = null; }", G.BELEG_AN_PRUEFUNG],
   ["kern", "_anfrageVorlagenBelegPruefen", "const b = v && v.beleg;", G.BELEG_AN_PRUEFUNG],
-  ["kern", "_zug3TrennenAuswahl57", "if (_m70.beleg) continue;", G.NIE_UMSCHREIBEN],
+  ["kern", "_wertAlsText40", "if (_m70.beleg) continue;", G.NIE_UMSCHREIBEN],
   ["kern", "_depotModuleBelegPruefen", "if (!m || typeof m !== 'object' || !m.beleg || modulBelegGeprueft(m)) continue;", G.BELEG_AN_PRUEFUNG],
   ["kern", "modulEinlassen", "delete markiert.abWerk;", G.SCHREIBER],
   ["kern", "_EINLASS_SELBSTAUSKUNFT_VERWORFEN", "const _EINLASS_SELBSTAUSKUNFT_VERWORFEN = Object.freeze(['pruefstufe', 'signiert', 'verifiziert', 'zutatenliste', 'kaufKennung']);", G.SCHLUESSEL],
@@ -294,14 +307,13 @@ const POSITIVLISTE = Object.freeze([
   ["kern", "ereignisAchseModulPruefen", "eintrag = { sektorId, feldId, ereignisse: Object.freeze(ereignisse.slice()), angedockt: true, herkunft: modul.herkunft };", G.ANBIETER],
   ["kern", "ereignisAchseModulEinbetten", "return _einbettenMitFassung(bestehende, neu, (m) => m && m.herkunft === neu.herkunft);", G.ANBIETER],
   ["kern", "_ereignisAchseModuleAusDepotAnmelden", "EREIGNIS_ACHSE_MODUL_VERWORFEN.push({ herkunft: (m && m.herkunft) || null, grund: geprueft.grund || 'ungueltig' });", G.ANBIETER],
-  ["kern", "FORMAT_SCHLUESSEL_MAPPING", "objektSchluessel: Object.freeze([{\"alt\":\"sektionen\",\"neu\":\"sections\"},{\"alt\":\"felder\",\"neu\":\"fields\"},{\"alt\":\"feldname\",\"neu\":\"fieldName\"},{\"alt\":\"typ\",\"neu\":\"type\"},{\"alt\":\"optionen\",\"neu\":\"options\"},{\"alt\":\"wert\",\"neu\":\"value\"},{\"alt\":\"unterFelder\",\"neu\":\"subFields\"},{\"alt\":\"entitaet\",\"neu\":\"entity\"},{\"alt\":\"sensibel\",\"neu\":\"sensitive\"},{\"alt\":\"pflicht\",\"neu\":\"required\"},{\"alt\":\"label\",\"neu\":\"label\"},{\"alt\":\"gruppe\",\"neu\":\"group\"},{\"alt\":\"hilfetext\",\"neu\":\"helpText\"},{\"alt\":\"quelle\",\"neu\":\"source\"},{\"alt\":\"bereich\",\"neu\":\"area\"},{\"alt\":\"sektor\",\"neu\":\"area\"},{\"alt\":\"sektoren\",\"neu\":\"areas\"},{\"alt\":\"stellensatz\",\"neu\":\"officeRegistry\"},{\"alt\":\"stelle\",\"neu\":\"office\"},{\"alt\":\"kennung\",\"neu\":\"identifier\"},{\"alt\":\"kennungVorschlaege\",\"neu\":\"identifierProposals\"},{\"alt\":\"begruendung\",\"neu\":\"justification\"},{\"alt\":\"anbieter\",\"neu\":\"provider\"},{\"alt\":\"anbieterId\",\"neu\":\"providerId\"},{\"alt\":\"anbieterName\",\"neu\":\"providerName\"},{\"alt\":\"anbieterTyp\",\"neu\":\"providerType\"},{\"alt\":\"modulTyp\",\"neu\":\"moduleType\"},{\"alt\":\"sprache\",\"neu\":\"language\"},{\"alt\":\"herkunft\",\"neu\":\"provenance\"},{\"alt\":\"texte\",\"neu\":\"texts\"},{\"alt\":\"schluesselraum\",\"neu\":\"keyNamespace\"},{\"alt\":\"anzahl\",\"neu\":\"count\"},{\"alt\":\"hinweis\",\"neu\":\"notice\"},{\"alt\":\"rechtsraum\",\"neu\":\"jurisdiction\"},{\"alt\":\"wortlaut\",\"neu\":\"officialWording\"},{\"alt\":\"wortlautQuelle\",\"neu\":\"wordingSource\"},{\"alt\":\"verborgenWenn\",\"neu\":\"hiddenWhen\"},{\"alt\":\"codeWerte\",\"neu\":\"codeValues\"},{\"alt\":\"codeListen\",\"neu\":\"codeLists\"},{\"alt\":\"teile\",\"neu\":\"parts\"},{\"alt\":\"trenner\",\"neu\":\"separator\"},{\"alt\":\"diskriminante\",\"neu\":\"discriminantField\"}]),", G.SCHLUESSEL],
-  ["kern", "_zug3TrennenAuswahl57", "if (Object.prototype.hasOwnProperty.call(_v66, 'beleg')) continue;", G.MIGRATION],
-  ["kern", "_zug3TrennenAuswahl57", "_v66.beleg = null;", G.MIGRATION],
-  ["kern", "_zug3TrennenAuswahl57", "if (typeof _u67.herkunft !== 'string' || !_u67.herkunft.startsWith('export:')) continue;", G.MIGRATION],
-  ["kern", "_zug3TrennenAuswahl57", "const _weg67 = _u67.herkunft.slice('export:'.length);", G.MIGRATION],
-  ["kern", "_zug3TrennenAuswahl57", "if (_def67) _u67.herkunft = 'export:' + formatKennung(_def67);", G.MIGRATION],
-  ["kern", "_zug3TrennenAuswahl57", "ziel.logikModule = ziel.logikModule.filter((m) => !(m && m.id === zugangId && m.herkunft === 'vivodepot'));", G.MIGRATION],
-  ["kern", "_zug3TrennenAuswahl57", "ziel.logikModule = ziel.logikModule.filter((m) => !(m && m.id === erbscheinId && m.herkunft === 'vivodepot'));", G.MIGRATION],
+  ["kern", "_wertAlsText40", "if (Object.prototype.hasOwnProperty.call(_v66, 'beleg')) continue;", G.MIGRATION],
+  ["kern", "_wertAlsText40", "_v66.beleg = null;", G.MIGRATION],
+  ["kern", "_wertAlsText40", "if (typeof _u67.herkunft !== 'string' || !_u67.herkunft.startsWith('export:')) continue;", G.MIGRATION],
+  ["kern", "_wertAlsText40", "const _weg67 = _u67.herkunft.slice('export:'.length);", G.MIGRATION],
+  ["kern", "_wertAlsText40", "if (_def67) _u67.herkunft = 'export:' + formatKennung(_def67);", G.MIGRATION],
+  ["kern", "_wertAlsText40", "ziel.logikModule = ziel.logikModule.filter((m) => !(m && m.id === zugangId && m.herkunft === 'vivodepot'));", G.MIGRATION],
+  ["kern", "_wertAlsText40", "ziel.logikModule = ziel.logikModule.filter((m) => !(m && m.id === altId && m.herkunft === 'vivodepot'));", G.MIGRATION],
   ["kern", "_kreisBausteinZeileHTML", "const hint = ((baustein && baustein.hint) || '') + ((baustein && baustein.ungeprueft) ? ' ' + STRINGS.angehoerigenUngeprueft : '');", G.ABGELEITET],
   ["kern", "einstellungenHTML", "const _hatUngeprueftes = _eingelassen.some((m) => !m.ausgefallen && !m.abWerk && !m.nichtGewaehlt && m.herkunft === 'ungeprueft' && !m.pruefstufe);", G.ABGELEITET],
   ["kern", "einstellungenHTML", "const _hatUnbekannte = _eingelassen.some((m) => !m.ausgefallen && m.herkunft === 'unbekannt');", G.ABGELEITET],
@@ -313,7 +325,6 @@ const POSITIVLISTE = Object.freeze([
   ["kern", "antwortAufTemplateErzeugen", "herkunft: (typeof logikModul.herkunft === 'string' && logikModul.herkunft) || null,", G.ANBIETER],
   ["kern", "_abWerkMerkmalNeuSetzen", "if (typeof m.id === 'string' && ids.has(m.id) && _istAbWerkModulInhalt(m)) m.abWerk = true;", G.SCHREIBER],
   ["kern", "_abWerkMerkmalNeuSetzen", "else delete m.abWerk;", G.SCHREIBER],
-  ["kern", "VORSORGE_MODULE", "get herkunftText() { return KI_KORPUS.herkunft; },", G.KORPUS_TEXT],
   ["kern", "modulKarteHerkunft", "const eigene = roh && roh.herkunft;", G.ANBIETER_TEXT],
   // Anzeigeregeln (28.11.2026): die Anbieterkennung nennt ein nicht übernommenes Blatt und ordnet Blätter nach Herausgeber; kein „geprüft“.
   ["kern", "_angVorlagenNichtUebernommenHTML", "const liste = ANGEHOERIGEN_VORLAGEN_MODUL_VERWORFEN.filter((v) => v && v.grund && (v.herkunft || v.id));", G.ANBIETER],
@@ -325,12 +336,15 @@ const POSITIVLISTE = Object.freeze([
   ["kern", "modulKarteHerkunft", "return km.herkunft;", G.EINGEBAUTE_KARTE],
   ["kern", "renderAngehoerigenBlatt", "if (blatt.ungeprueft === true) html += '<p class=\"sektor-intro ang-ungeprueft\">' + escapeHTML(STRINGS.angehoerigenUngeprueft) + '</p>';", G.ABGELEITET],
   ["kern", "_datensatzAusEintraegen", "if (st) eintrag.herkunft = { art: st.eingabeArt || 'eingetragen', verifiziert: st.verifiziert === true };", G.STEMPEL_IN_ANTWORT],
+  // Format-Dateien (23.12.2026, U2-ADR-146, Wort für genau diesen Eintrag): Merkmale, die ein Leser nicht setzen darf, werden verworfen.
+  ["kern", "FORMAT_PROPOSAL_DROPPED", "const FORMAT_PROPOSAL_DROPPED = Object.freeze(['geprueft', 'verifiziert', 'abWerk', 'herkunft', 'pruefstufe', 'sensibel']);", 'Merkmale, die ein Leser nicht setzen darf, werden verworfen; nichts wird daraus gelesen'],
   /* Antwort als PDF: die Herkunftszeile je Angabe aus dem eben gesetzten Stempel (_datensatzAusEintraegen), wie in der Antwort-Datei. */
   ["kern", "antwortPdfModell", "herkunftText: (f && f.herkunft) ? (f.herkunft.verifiziert ? STRINGS.antwortPdfHerkunftNachweis : STRINGS.antwortPdfHerkunftEingetragen) : '' }));", G.STEMPEL_ANZEIGE_PDF],
-  ["kern", "_eudiwAusgeben", "(res.signiert ? '' : '<p class=\"einst-hint\">' + escapeHTML(STRINGS.eudiwNichtSigniert) + '</p>') +", G.EIGENE_SIGNATUR],
-  ["kern", "_eudiwAusgeben", "const mime = res.signiert ? EUDIW_MIME : EUDIW_SELBSTAUSKUNFT_MIME;", G.EIGENE_SIGNATUR],
-  ["kern", "_eudiwAusgeben", "dateiAusgeben(blob, _eudiwDateiname(dateibasis + '_EUDIW', res.signiert ? 'sd-jwt' : 'jwt'), mime).then((weg) => {", G.EIGENE_SIGNATUR],
-  ["kern", "oid4vpPraesentationBauenRoh", "if (!sd.signiert) return nein('kein-ed25519');", G.EIGENE_SIGNATUR],
+  ["kern", "_documentCheckHTML", "if (!c.checked) return textElement('p', 'class=\"check-result-titel\" data-check-result=\"ungeprueft\"', _notCheckedText());", G.EIGENE_PRUEFUNG],
+  ["kern", "_handoverOutput", "(res.signiert ? '' : '<p class=\"einst-hint\">' + escapeHTML(_handoverText('nichtSigniert')) + '</p>') +", G.EIGENE_SIGNATUR],
+  ["kern", "_handoverOutput", "const mime = _calledFormat('signedClaims', 'mime')(res.signiert);", G.EIGENE_SIGNATUR],
+  ["kern", "_handoverOutput", "dateiAusgeben(blob, _fileNameWithEnding(dateibasis + '_' + _fileNamePart('credential-handover', 'fileWord'), _fileNamePart('credential-handover', 'endings', res.signiert ? 'signed' : 'unsigned')), mime).then((weg) => {", G.EIGENE_SIGNATUR],
+  ["crypto/openid4vp.js", "buildPresentationRaw", "if (!sd.signiert) return no('kein-ed25519');", G.EIGENE_SIGNATUR],
   ["lesen", "vorlagenPruefstandBerechnen", "if (!v.beleg || !v.beleg.providerCredentialJws || !v.beleg.templateJws) {", G.BELEG_AN_PRUEFUNG],
   ["lesen", "vorlagenPruefstandBerechnen", "try { r = await verifiziereTemplateKette(v.beleg.providerCredentialJws, v.beleg.templateJws, opts); }", G.BELEG_AN_PRUEFUNG],
   ["lesen", "logikModulPruefstandBerechnen", "if (!m.beleg || !m.beleg.providerCredentialJws || !m.beleg.modulSignaturJws) {", G.BELEG_AN_PRUEFUNG],
@@ -377,10 +391,17 @@ const POSITIVLISTE = Object.freeze([
 ]);
 
 const schluessel = (datei, s) => JSON.stringify([datei, s.funktion, s.code]);
+/* Ein unveränderter Text wird nur einmal gelesen: jeder Rot-Beweis ändert genau eine Datei. */
+const gelesen = new Map();
+function stellenIn(datei, text) {
+  if (text !== QUELLE[datei]) return lesestellen(text, istQuelldatei(datei));
+  if (!gelesen.has(datei)) gelesen.set(datei, lesestellen(text, istQuelldatei(datei)));
+  return gelesen.get(datei);
+}
 function zaehlen(quelle) {
   const ist = new Map();
-  for (const datei of Object.keys(DATEIEN)) {
-    for (const s of lesestellen(quelle[datei])) ist.set(schluessel(datei, s), (ist.get(schluessel(datei, s)) || 0) + 1);
+  for (const datei of Object.keys(quelle)) {
+    for (const s of stellenIn(datei, quelle[datei])) ist.set(schluessel(datei, s), (ist.get(schluessel(datei, s)) || 0) + 1);
   }
   return ist;
 }
@@ -391,7 +412,7 @@ function unerlaubt(quelle) {
   return raus;
 }
 
-test('[Vertrauen·Klasse] keine Stelle in Kern oder Lese-App liest ein Vertrauensfeld außerhalb der Positivliste (je Stelle)', () => {
+test('[Vertrauen·Klasse] keine Stelle in Kern, Lese-App oder Quelldatei liest ein Vertrauensfeld außerhalb der Positivliste (je Stelle)', () => {
   assert.deepEqual(unerlaubt(QUELLE), []);
 });
 
@@ -422,6 +443,17 @@ for (const datei of Object.keys(DATEIEN)) {
       }
     });
   }
+}
+
+for (const datei of ['crypto/sd-jwt.js', 'formats/fhir-ips.js', 'outputs/fhir-questionnaire.js', 'migrations/reader-legacy.js']) {
+  test('[Vertrauen·Klasse·Quelldatei·Rot-Beweis] ' + datei + ': jedes Feld in jeder Form wird gefunden, unter der Funktion dieser Datei', () => {
+    const vorher = new Set(unerlaubt(QUELLE));
+    for (const [form, bau] of FORMEN) for (const feld of FELDER) {
+      const neu = unerlaubt(Object.assign({}, QUELLE, textsWithPlanted(datei, 'function trusts(m) { ' + bau(feld) + ' }'))).filter((k) => !vorher.has(k));
+      assert.equal(neu.length, 1, form + ' / ' + feld + ': ' + neu.join(' '));
+      assert.ok(neu[0].startsWith(JSON.stringify([datei, 'trusts']).slice(0, -1)), neu[0]);
+    }
+  });
 }
 
 /* Die Herkunftszählung der Bereiche „aus der Datei“ (11.10.2026) steht mit vier Zeilen in der Positivliste: sie schreiben die
@@ -487,9 +519,9 @@ for (const [befund, datei, neu, alt] of ALTE_STAENDE) {
 const ZWEI_FAECHER_SCHREIBER = Object.freeze(['leeresDepot', '_abWerkMitschriftErzeugen', '_abWerkStrukturInsDepot', 'vollExportJSON']);
 function leserDerZweiFaecher(quelle) {
   const raus = [];
-  for (const datei of Object.keys(DATEIEN)) {
-    const mitMitschrift = new Set(lesestellen(quelle[datei]).filter((s) => s.feld === 'abWerkMitschrift').map((s) => s.funktion));
-    for (const z of codezeilen(quelle[datei])) {
+  for (const datei of Object.keys(quelle)) {
+    const mitMitschrift = new Set(stellenIn(datei, quelle[datei]).filter((s) => s.feld === 'abWerkMitschrift').map((s) => s.funktion));
+    for (const z of codezeilen(quelle[datei], istQuelldatei(datei))) {
       const nennt = /\brechtsraumKatalogQuelle\b/.test(z.code) || (mitMitschrift.has(z.funktion) && /\.\s*dokumente\b/.test(z.code));
       if (nennt && ZWEI_FAECHER_SCHREIBER.indexOf(z.funktion) < 0) raus.push(datei + ' | ' + z.funktion + ' | ' + z.code);
     }

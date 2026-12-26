@@ -194,6 +194,8 @@ Produkt, also wird die oben benannte Lücke geschlossen. Die drei offenen Fragen
 - **Trennzeichen `;`.** Ein deutsches Tabellenprogramm öffnet die Datei damit ohne Einstellung, und die Beispiele des Lesers
   haben dieselbe Form. Ein Wert mit `;`, `"` oder Zeilenumbruch steht in Anführungszeichen, ein `"` wird verdoppelt
   (RFC 4180, die Umkehrung von `_csvZerlegen`).
+  **Seit dem 24.12.2026** nennt das Sprachmodul des Produkts dieses Zeichen (`csv.texte.separator` in den Angaben der Formate, Text `csvSeparator`).
+  Deutsch, Englisch, Französisch und Griechisch behalten `;`. Fehlt es, bricht der Bau ab. Beim Lesen wird das Zeichen weiter erkannt.
 - **Zeilenende CRLF** (RFC 4180), UTF-8 ohne BOM.
 - **Form:** eine Kopfzeile mit den `ziel`-Namen in der Folge der Zuordnung und eine Datenzeile. Die Spaltenfolge steht je
   Modul fest, auch wenn ein Wert fehlt; dann bleibt die Zelle leer. Ein `ziel` mit Punkt ist ein Spaltenname, kein Pfad.
@@ -231,3 +233,12 @@ Schreib-Schnittstelle ist synchron. Entschieden ist der Weg, den die eingebauten
 
 **Prüfung:** `tests/format-schreiber-sd-jwt.test.js`; `tests/u2-adr-257-format-schreiber.test.js` Gruppe B und E;
 `tests/mit-modul/modul-schema-format.test.js`.
+
+**Nachtrag 22.12.2026.** Die Liste der bewusst nicht gebauten Schreiber steht nicht mehr als Konstante `_FORMAT_SCHREIBER_LUECKEN` im Kern,
+sondern in der Probe, die sie prüft (`tests/u2-adr-257-format-schreiber.test.js`, `SCHREIBER_LUECKEN`): Der Kern las sie nie, und ein Satz über
+ein Format gehört nicht ins Gerüst (Entscheidung 19.12.2026, alles raus aus dem Kern). Offen sind `vcard-erste@1` und `fhir-ressourcen@1`;
+die Regel „Schreiber oder benannte Lücke“ gilt unverändert.
+
+## Nachtrag 24.12.2026: CSV als Formatdatei
+
+Leser und Schreiber für CSV stehen seither in `formats/csv.js` (U2-ADR-146, Nachtrag 24.12.2026), mit derselben Lesart und Schreibweise.

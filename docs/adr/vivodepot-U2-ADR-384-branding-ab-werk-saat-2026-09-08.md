@@ -152,3 +152,23 @@ eine nicht öffentliche Probe (11, inkl. der eigenen `[U2-ADR-296]`-Proben gegen
 gemessenen Wert), `tests/konfektion-nativ-vergleichen.test.js`/`manifest-konfektionieren.test.js`/
 `produkt-konfektionieren.test.js`/`vier-produkte.test.js` (40 — unangetastet, `produkt-
 konfektionieren.js` selbst nicht verändert). SCHALEN_STAND v631 → v632.
+
+## Nachtrag 22.12.2026 — die Marke steht im Marken-Modul, nicht im Kern
+
+Entscheidungen vom 14.12.2026 (Ab-Werk-Marke raus aus dem Kern) und 19.12.2026 („Alles raus aus dem Kern“). Abgelöst sind die
+Konstante `AB_WERK_BRANDING` im Kern (Abschnitt 1) und das hartcodierte letzte Sicherheitsnetz in `_markeName`/`_markeDomain`.
+
+1. Name, Domain, Farben, Schrift und Adressen stehen in `tools/marken/vivodepot-marke.json`. Jedes Rezept setzt das Modul in die
+   Region `AB_WERK_BRANDING_PRODUKT`; im Kern ist sie leer.
+2. Ohne Modul gibt es keine Marke: Name und Domain sind leer, einen Rückfall trägt der Kern nicht.
+3. Unverändert: die Prüfung über `brandingModulPruefen`, der signierte Einlassweg für fremde Module, und dass ab Werk keine
+   Signatur nötig ist.
+4. Die eigene Marke des Hauses wird am Inhalt der Region erkannt (`_istEigeneMarkeInhalt`), der Name der Urheberin am Herkunftsort
+   (`HERKUNFTSORT_ANGABEN`, U2-ADR-400).
+
+```konformitaet
+aussage:  Der Kern trägt keine Marke und keinen Rückfall; jedes Produkt trägt sie aus dem Marken-Modul.
+zustand:  geprüft
+herkunft: entscheidung
+pruefung: tests/kern-raus-marke.test.js#[Kern raus Marke] der Kern trägt keine Marke und keinen Rückfall, nur die leere Region
+```

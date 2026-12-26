@@ -11,6 +11,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const F = require('../tools/adr-fristen-pruefen.js');
 const { bezugsdatum } = require('./helfer/bezugsdatum.js');
+const { istOeffentlich } = require('./helfer/nur-privat.js');
 
 const WERKZEUG = path.join(__dirname, '..', 'tools', 'adr-fristen-pruefen.js');
 const GRUNDLINIE = JSON.parse(fs.readFileSync(F.GRUNDLINIE_STANDARD, 'utf8'));
@@ -20,6 +21,17 @@ const erhebung = (...k) => ({ klauseln: k, klauselnGesamt: 5 });
 const leer = { deckel: 0, zeilen: [] };
 const zeileFuer = (k, o) => ({ adr: k.adr, aussage: k.aussage, art: 'abgelaufen', grund: 'Grund, der lang genug ist, um eine bewusste Handlung zu sein.', erstmals: k.frist || '2026-09-01', neueFrist: '2026-12-31', verlaengert: 0, ...o });
 const mitZeile = (z) => ({ deckel: 1, zeilen: [z] });
+/* The public repository holds back single ADRs, while the baseline goes out whole. There, only the lines count whose ADR file is present, and `deckel`
+   follows by the number of lines left out. In the private repository every line counts: a line without its ADR stays red. */
+function baselineFor(baseline, adrs, isPublic) {
+  if (!isPublic) return baseline;
+  const zeilen = baseline.zeilen.filter((z) => adrs.has(z.adr));
+  return { ...baseline, deckel: baseline.deckel - (baseline.zeilen.length - zeilen.length), zeilen };
+}
+function baselineHere() {
+  const files = require('../tools/adr-konformitaet-pruefen.js').alleAdrDateien();
+  return baselineFor(GRUNDLINIE, new Set(files.map(F.adrNummer)), istOeffentlich());
+}
 
 /* ── (1) der echte Bestand ────────────────────────────────────────────────────────────────── */
 
@@ -30,7 +42,20 @@ test('[Fristen·Bestand] jede abgelaufene oder frist-lose offene Klausel des ech
   assert.ok(e.klauseln.length > 0, 'Positivkontrolle: es gibt offene Klauseln, sonst prüfte diese Probe nichts');
   // Gemessen gegen den Bezugstag: heute, an einem ausgelieferten Stand der Tag seiner Auslieferung (tests/helfer/bezugsdatum.js).
   const { datum } = bezugsdatum();
-  assert.deepEqual(F.fristenPruefen(e, GRUNDLINIE, datum).fehler, []);
+  assert.deepEqual(F.fristenPruefen(e, baselineHere(), datum).fehler, []);
+});
+
+test('[Fristen·Bestand·Rot-Beweis] eine Zeile ohne ihre ADR-Datei ist privat rot; öffentlich zählt sie nicht, alles andere bleibt streng', () => {
+  const da = klausel({ frist: '2026-09-20' });
+  const fort = { ...zeileFuer(da), adr: 'U2-ADR-998' };
+  const beide = { deckel: 2, zeilen: [zeileFuer(da), fort] };
+  const adrs = new Set([da.adr]);
+  const fehler = (isPublic, baseline = beide, liste = adrs, k = da) => F.fristenPruefen(erhebung(k), baselineFor(baseline, liste, isPublic), HEUTE).fehler.join('|');
+  assert.match(fehler(false), /Zeile der Grundlinie ohne abgelaufene oder frist-lose offene Klausel: U2-ADR-998/, 'privat bleibt sie rot');
+  assert.equal(fehler(true), '', 'öffentlich fehlt die ADR mit Absicht');
+  assert.match(fehler(true, beide, new Set([da.adr, 'U2-ADR-998'])), /U2-ADR-998.*Zeile streichen/, 'öffentlich mit vorhandener ADR bleibt sie rot');
+  assert.match(fehler(true, { deckel: 3, zeilen: beide.zeilen }), /`deckel` senken/, 'ein falscher Deckel fällt auch öffentlich auf');
+  assert.match(fehler(true, { deckel: 1, zeilen: [fort] }), /ungedeckt/, 'eine ungedeckte Klausel bleibt öffentlich rot');
 });
 
 /* ── (2) Rot-Beweise auf der reinen Funktion ──────────────────────────────────────────────── */
@@ -216,7 +241,7 @@ test('[Fristen·CLI·Rot-Beweis am echten Bestand] an einem fernen Tag ist jede 
   assert.ok(offen && Number(offen[1]) > 0, 'Vorbedingung: es gibt offene Klauseln');
   const funde = (r.aus.match(/ungedeckt|Deckung in der Grundlinie lief am .* ab/g) || []).length;
   // Ausgenommen sind die Zeilen ohne Termin (bis + eigentuemer, 12.12.2026): sie decken bis zum Bauschritt, nicht bis zu einem Tag.
-  const ohneTermin = GRUNDLINIE.zeilen.filter((z) => z.art === 'ohne-frist' && z.bis !== undefined && z.neueFrist === undefined).length;
+  const ohneTermin = baselineHere().zeilen.filter((z) => z.art === 'ohne-frist' && z.bis !== undefined && z.neueFrist === undefined).length;
   assert.equal(funde, Number(offen[1]) - ohneTermin, 'jede einzelne mit Datum wird gemeldet');
 });
 

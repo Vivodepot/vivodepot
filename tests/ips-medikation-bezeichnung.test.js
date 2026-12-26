@@ -41,7 +41,7 @@ async function frisch(optionen) {
 }
 async function mitPlan(optionen) {
   const k = await frisch(optionen);
-  k.V.bmpPlanUebernehmen(k.V.bmpXmlLesen(PLAN).plan);
+  k.V.scanApply('medikationsplan', k.V.scanRead('medikationsplan', PLAN).plan);
   return k;
 }
 const klar = (w) => JSON.parse(JSON.stringify(w));
@@ -123,15 +123,15 @@ test('[Bez·d] ein früher eingelesener Chip: nur ein eigener Dosis-Abschnitt tr
 test('[Bez·e] zweites Einlesen trägt nach, doppelt nichts und überschreibt nichts', async () => {
   const k = await frisch();
   k.V.sektorFeldSetzen('health', 'medicationOngoing', [{ text: VOLLER_TEXT, dosis: 'eigene Angabe' }]);
-  const r = k.V.bmpPlanUebernehmen(k.V.bmpXmlLesen(PLAN).plan);
-  assert.equal(r.schonDa, 1);
+  const r = k.V.scanApply('medikationsplan', k.V.scanRead('medikationsplan', PLAN).plan);
+  assert.equal(r.present, 1);
   const c = chips(k).find((x) => x.text === VOLLER_TEXT);
   assert.equal(chips(k).filter((x) => x.text === VOLLER_TEXT).length, 1);
   assert.equal(c.dosis, 'eigene Angabe', 'eine vorhandene Angabe bleibt');
   assert.equal(c.name, 'Beispielol 5 mg');
   assert.equal(c.instruction, 'nüchtern einnehmen');
   const stand = JSON.stringify(chips(k));
-  k.V.bmpPlanUebernehmen(k.V.bmpXmlLesen(PLAN).plan);
+  k.V.scanApply('medikationsplan', k.V.scanRead('medikationsplan', PLAN).plan);
   assert.equal(JSON.stringify(chips(k)), stand, 'ein drittes Einlesen ändert nichts');
 });
 
@@ -167,9 +167,8 @@ test('[PDF] die Klartext-Ausgabe setzt die Felder einzeln und nennt auch eine fr
 });
 
 const ERLAUBT = [
-  /medicationCodeableConcept: _cc\(\{ \.\.\.e, anzeigeName: bezeichnung \}\)/,   // der eine Baustein
-  /medicationCodeableConcept: \{ coding: \[\{ system: SNOMED, code: '787481004'/,  // der feste Eintrag „keine bekannten Medikamente“
-  /\{ medicationCodeableConcept: _fhirMedikationAufloesen\(/,                       // Lesen: Medication-Verweis auflösen
+  /let medication = \{ medicationCodeableConcept: code \};/,   // der eine Baustein
+  /medicationCodeableConcept: none\('medikation'\),/,  // der feste Eintrag „keine bekannten Medikamente“
 ];
 function schreiberAusserhalb(quelle) {
   return quelle.split('\n')
@@ -178,24 +177,24 @@ function schreiberAusserhalb(quelle) {
 }
 
 test('[Klasse] der Name eines Medikaments kommt über einen einzigen Baustein ins IPS', () => {
-  const quelle = fs.readFileSync(KERN, 'utf8');
+  const quelle = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(KERN);
   assert.deepEqual(schreiberAusserhalb(quelle), []);
-  assert.equal(quelle.split('_codeEintraege(g[fMedikation], ipsBereich, fMedikation).map(').length, 2, 'die Medikation wird an genau einer Stelle gebaut');
-  assert.equal(quelle.split('..._medikationElemente(e, ').length, 2, 'der Baustein wird genau einmal aufgerufen');
+  assert.equal(quelle.split("entriesOf(b, 'MedicationStatement.medicationCodeableConcept', ").length, 2, 'die Medikation wird an genau einer Stelle gebaut');
+  assert.equal(quelle.split('const code = concept(e, name, b.fhir);').length, 2, 'der Name kommt aus genau einem Baustein');
   const nebenweg = quelle + "\nconst x = { medicationCodeableConcept: _cc(e) };\n";
   assert.equal(schreiberAusserhalb(nebenweg).length, 1, 'ein zweiter Schreiber fällt auf');
 });
 
 const STELLEN = [
-  { name: 'Name', stelle: '_cc({ ...e, anzeigeName: bezeichnung })', neu: '_cc(e)', fall: (r) => assert.equal(r.medicationCodeableConcept.text, VOLLER_TEXT) },
-  { name: 'Dosis', stelle: '...(e.dosis ? { text: e.dosis } : {})', neu: '...{}', fall: (r) => assert.equal('text' in r.dosage[0], false) },
-  { name: 'Hinweis', stelle: '...(e.instruction ? { patientInstruction: e.instruction } : {})', neu: '...{}', fall: (r) => assert.equal('patientInstruction' in r.dosage[0], false) },
-  { name: 'Grund', stelle: '...(e.reason ? { reasonCode: [{ text: e.reason }] } : {})', neu: '...{}', fall: (r) => assert.equal('reasonCode' in r, false) },
-  { name: 'Zusatz', stelle: '...(e.note ? { note: [{ text: e.note }] } : {})', neu: '...{}', fall: (r) => assert.equal('note' in r, false) },
+  { name: 'Name', stelle: 'const code = concept(e, name, b.fhir);', neu: 'const code = concept(e, e.name, b.fhir);', fall: (r) => assert.equal(r.medicationCodeableConcept.text, VOLLER_TEXT) },
+  { name: 'Dosis', stelle: '...(dose ? { text: dose } : {})', neu: '...{}', fall: (r) => assert.equal('text' in r.dosage[0], false) },
+  { name: 'Hinweis', stelle: '...(instruction ? { patientInstruction: instruction } : {})', neu: '...{}', fall: (r) => assert.equal('patientInstruction' in r.dosage[0], false) },
+  { name: 'Grund', stelle: '...(reason ? { reasonCode: [{ text: reason }] } : {})', neu: '...{}', fall: (r) => assert.equal('reasonCode' in r, false) },
+  { name: 'Zusatz', stelle: '...(note ? { note: [{ text: note }] } : {})', neu: '...{}', fall: (r) => assert.equal('note' in r, false) },
 ];
 
 test('[Rot-Beweis] ohne die jeweilige Stelle fehlt das Element', async () => {
-  const quelle = fs.readFileSync(KERN, 'utf8');
+  const quelle = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(KERN);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-med-bez-'));
   try {
     for (const s of STELLEN) {
@@ -208,8 +207,8 @@ test('[Rot-Beweis] ohne die jeweilige Stelle fehlt das Element', async () => {
 });
 
 test('[Rot-Beweis·Rückweg] ohne das Lesen der Angaben geht der Hinweis beim Einlesen verloren', async () => {
-  const quelle = fs.readFileSync(KERN, 'utf8');
-  const stelle = 'Object.assign(chip, _fhirMedikationAngaben(r));';
+  const quelle = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(KERN);
+  const stelle = 'Object.assign(entry, medicationDetails(bundle, r, Object.assign({}, names, { partsMax: limits.parts })));';
   assert.equal(quelle.split(stelle).length, 2, 'die Stelle steht genau einmal im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-med-bez-'));
   try {
@@ -222,7 +221,7 @@ test('[Rot-Beweis·Rückweg] ohne das Lesen der Angaben geht der Hinweis beim Ei
 });
 
 test('[Rot-Beweis·PDF] ohne die Einzelfelder kommt die Zeile aus dem Chip-Text', async () => {
-  const quelle = fs.readFileSync(KERN, 'utf8');
+  const quelle = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(KERN);
   const stelle = 'const name = (bez && !chip.code) ? bez : klartext;';
   assert.equal(quelle.split(stelle).length, 2, 'die Stelle steht genau einmal im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-med-bez-'));
@@ -285,10 +284,10 @@ test('[W2·Rot-Beweis] ein anderer Wert in Meta.source macht einen Eintrag nicht
 test('[W2·Rot-Beweis] das Kennzeichen trägt die Bezeichnung, ohne Ausfuhr und Rückweg fehlt sie', async () => {
   const k = await frisch();
   assert.equal(eingelesen(k, fremdesIps({ source: 'urn:vivodepot:medikationsplan' }))[0].name, 'Mittel');
-  const quelle = fs.readFileSync(KERN, 'utf8');
+  const quelle = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(KERN);
   const STELLEN_W2 = [
-    '...(e.name ? { source: FHIR_QUELLE_EIGENER_PLAN } : {})',
-    'if (r.meta && r.meta.source === FHIR_QUELLE_EIGENER_PLAN) chip.name = text;',
+    '...(ownName ? { source: names.ownPlan } : {})',
+    'if (r.meta && r.meta.source === names.ownPlan) entry.name = text;',
   ];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-med-bez-'));
   try {

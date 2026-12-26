@@ -29,10 +29,13 @@ const ANSCHRIFT = { storageStreet: 'Rennweg', storageHouseNumber: '35', storageP
 // Die Funktionen im Kern, die ein FHIR-Bundle bauen. Ein neuer Eintrag hier braucht das Wort der Gegenlesung.
 // Die Messwerte (U2-ADR-530) setzt seit dem 09.12.2026 kein Erzeuger im Kern zusammen, sondern die Vorlage eines Format-Moduls
 // (messwerteAusgabe, tools/fhir-messwerte-ausgabe-modul.json); ihr Weg steht weiter unten in WEGE und in der Probe zu den Geräten.
-const ERZEUGER = ['fhirIpsBundle', 'kbvPkaVollmacht', 'isikDokumente'];
+// Ein Eintrag in Anführung nennt ein Format, dessen Vorlage im Format-Modul steht (format-angaben, `documents` oder `bundle`, seit 23.12.2026).
+// formats/fhir-ips.js baut zwei Bündel: die Patientenkurzakte (`build`) und die Hülle um ein verwahrtes Original (`custody`). Die Hülle reicht ein fremdes Original
+// byte-gleich durch; die Person ist Verwahrerin, nicht Autorin (U2-ADR-444). Sie ist darum hier nicht geprüft, und ein drittes Bündel in der Datei ist rot.
+const ERZEUGER = ['formats/fhir-ips.js', "'kbv-pka'", "'isik'"];
+const AUFRUF = { 'formats/fhir-ips.js': 'fhirIpsBundle' };   // wie WEGE den Erzeuger ruft
 const AUSGENOMMEN = {
-  verwahrungsNachweisBundle: 'reicht ein fremdes Original byte-gleich durch; die Person ist Verwahrerin, nicht Autorin (U2-ADR-444)',
-  euLabDokumentDerPerson: 'alle Einträge kommen unverändert aus dem Original des Labors; die Person ist Autorin der Composition (Composition.author), stellt aber keine Ressource bereit — eine Provenance „von der Person“ über die Befunde wäre falsch (K18, Nachtrag U2-ADR-444, 22.10.2026)',
+  'formats/eu-lab.js': 'alle Einträge kommen unverändert aus dem Original des Labors; die Person ist Autorin der Composition (Composition.author), stellt aber keine Ressource bereit — eine Provenance „von der Person“ über die Befunde wäre falsch (K18, Nachtrag U2-ADR-444, 22.10.2026)',
 };
 
 /* Liefert die Ressourcen eines Bundles, die KEIN Ziel einer Autoren-Provenance der Person sind. Leer heißt: erfüllt. */
@@ -64,8 +67,8 @@ async function depot() {
   return V;
 }
 function isikPlatzhalter(V) {
-  const kdl = Object.fromEntries(Object.entries(V.KDL_GEBRAUCHT).map(([k, code]) => [k, { system: V.KDL_SYSTEM, code }]));
-  const T = Object.assign({}, V.IPS_BEGRIFFE.isik, kdl);
+  const kdl = Object.fromEntries(Object.entries(V.termSource('kdl').codes).map(([k, code]) => [k, { system: V.termSource('kdl').system, code }]));
+  const T = Object.assign({}, V.TERMINOLOGY.isik, kdl);
   const aus = {};
   for (const k of ['kdlVollmacht', 'kdlPatienteneigen', 'xdsTyp', 'xdsKlasse', 'einrichtung', 'fachrichtung']) aus[T[k].system + '|' + T[k].code] = 'Platzhalter ' + k;
   return aus;
@@ -74,8 +77,8 @@ function isikPlatzhalter(V) {
 const WEGE = {
   'IPS selbst': (V) => [V.fhirIpsBundle(JETZT, { sensibel: true })],
   'IPS delegiert': (V) => [V.fhirIpsBundle(JETZT, { sensibel: true, anker: { name: 'Maria Mustermann', beziehungCode: 'CHILD' } })],
-  'KBV-PKA': (V) => V.kbvPkaVollmacht(JETZT, { sensibel: true }).bundles,
-  'ISiK': (V) => [V.isikDokumente(JETZT, { sensibel: true, anzeigetexte: isikPlatzhalter(V) }).bundle],
+  'KBV-PKA': (V) => V.formatDocuments('kbv-pka', JETZT, { sensibel: true }).bundles,
+  'ISiK': (V) => [V.formatBundle('isik', JETZT, { sensibel: true, anzeigetexte: isikPlatzhalter(V) }).bundle],
   'Messwerte': (V) => [V.messwerteAusgabe({ jetzt: JETZT, sensibel: true })],
 };
 
@@ -141,6 +144,19 @@ function unbekannteErzeuger(funde) {
   return [...funde].filter((f) => !ERZEUGER.includes(f) && !Object.prototype.hasOwnProperty.call(AUSGENOMMEN, f));
 }
 const KERN_TEXT = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+/* The code of a format has stood in formats/<format>.js since 23.12.2026 (U2-ADR-146): a file that builds a bundle counts like a function of the
+   kernel, under its path. `files`: [{ name, text }], in a test also planted ones. */
+function formatFiles() {
+  const folder = path.join(__dirname, '..', 'formats');
+  return fs.readdirSync(folder).filter((n) => n.endsWith('.js')).map((n) => ({ name: 'formats/' + n, text: fs.readFileSync(path.join(folder, n), 'utf8') }));
+}
+const ROWS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'format-module', 'zuordnung-format-angaben-modul.json'), 'utf8')).zeilen;
+function allProducers(kernelText, files, rows) {
+  const found = bundleErzeuger(kernelText);
+  for (const f of files) if (bundleErzeuger(f.text).size) found.add(f.name);
+  for (const [format, row] of Object.entries(rows || {})) if (row && [row.documents, row.bundle].some((d) => d && d.vorlage && d.vorlage.resourceType === 'Bundle')) found.add("'" + format + "'");
+  return found;
+}
 
 /* Gekoppelte Proben (operating-manual §7.5, tests/pruefstand-bindung.js): ersetzt man die Diskriminante durch eine, die immer meldet,
    muss der jeweilige Wächter rot werden — sonst prüfte er über einem leeren Suchraum. */
@@ -151,18 +167,24 @@ const KOPPLUNG = { PROBEN: [
 void KOPPLUNG;
 
 test('[Herkunft·Klassenwächter] jede Funktion im Kern, die ein FHIR-Bundle baut, ist Erzeuger mit Probe oder benannt ausgenommen', () => {
-  const funde = bundleErzeuger(KERN_TEXT);
+  const funde = allProducers(KERN_TEXT, formatFiles(), ROWS);
   assert.equal(funde.size, ERZEUGER.length + Object.keys(AUSGENOMMEN).length, 'Positivkontrolle: genau die bekannten Erzeuger');
   assert.deepEqual(unbekannteErzeuger(funde), [], 'neuer FHIR-Erzeuger ohne Eintrag (ERZEUGER mit Probe in WEGE, oder AUSGENOMMEN mit Grund)');
   const verwaist = ERZEUGER.concat(Object.keys(AUSGENOMMEN)).filter((f) => !funde.has(f));
   assert.deepEqual(verwaist, [], 'Eintrag ohne Erzeuger im Kern — Liste nachziehen');
-  for (const f of ERZEUGER) assert.ok(Object.values(WEGE).some((w) => String(w).includes(f)), f + ': kein Weg in WEGE prüft diesen Erzeuger');
+  const ips = formatFiles().find((f) => f.name === 'formats/fhir-ips.js').text;
+  assert.equal((ips.match(/resourceType\s*:\s*['"]Bundle['"]/g) || []).length, 2, 'die Kurzakte und die Hülle, kein drittes Bündel');
+  for (const f of ERZEUGER) assert.ok(Object.values(WEGE).some((w) => String(w).includes(AUFRUF[f] || f)), f + ': kein Weg in WEGE prüft diesen Erzeuger');
 });
 
 test('[Negativprobe] ein neuer Bundle-Erzeuger ohne Eintrag wird gefunden, ein Bundle in einem Kommentarsatz nicht', () => {
   const gepflanzt = KERN_TEXT + "\nfunction neuerAuszug() {\n  return { resourceType: 'Bundle', type: 'collection', entry: [] };\n}\n";
   assert.deepEqual(unbekannteErzeuger(bundleErzeuger(gepflanzt)), ['neuerAuszug']);
   assert.deepEqual(unbekannteErzeuger(bundleErzeuger(KERN_TEXT)), [], 'Vorbedingung: ohne Pflanzung kein Fund');
+  const planted = [{ name: 'formats/new.js', text: "function format_new(kernel) {\n  return { resourceType: 'Bundle' };\n}\n" }];
+  assert.deepEqual(unbekannteErzeuger(allProducers(KERN_TEXT, formatFiles().concat(planted), ROWS)), ['formats/new.js'], 'a new format file that builds a bundle is found');
+  const row = { new: { documents: { vorlage: { resourceType: 'Bundle' } } } };
+  assert.deepEqual(unbekannteErzeuger(allProducers(KERN_TEXT, formatFiles(), Object.assign({}, ROWS, row))), ["'new'"], 'a new template that builds a bundle is found');
 });
 
 // Die Herkunftsfelder nennen, wer eingetragen hat (Stempel des Felds), nicht wer exportiert (Befund
@@ -170,8 +192,9 @@ test('[Negativprobe] ein neuer Bundle-Erzeuger ohne Eintrag wird gefunden, ein B
 // exportiert, zeigen die Felder auf den Patient. Den Fall „unter Vollmacht eingetragen“ prüft tests/ips-herkunft-stempel.test.js.
 test('[Herkunft·Felder] IPS: recorder/asserter/informationSource/source/performer zeigen auf die Person, die eingetragen hat, auch wenn die Vertretung exportiert', async () => {
   const V = await depot();
-  const FELDER = V.IPS_HERKUNFT_FELDER;
-  assert.ok(FELDER && Object.keys(FELDER).length > 0, 'Positivkontrolle: die Feldliste ist sichtbar');
+  // The list of the writer (formats/fhir-ips.js), read from its source.
+  const FELDER = new Function('return ' + /const ENTERED_BY = Object\.freeze\((\{[\s\S]*?\})\);/.exec(fs.readFileSync(path.join(__dirname, '..', 'formats', 'fhir-ips.js'), 'utf8'))[1])();
+  assert.ok(FELDER && Object.keys(FELDER).length > 0, 'Positivkontrolle: die Liste ist gelesen');
   for (const weg of ['IPS selbst', 'IPS delegiert']) {
     const b = WEGE[weg](V)[0];
     const ziel = b.entry.find((e) => e.resource.resourceType === 'Patient').fullUrl;

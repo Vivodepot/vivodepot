@@ -55,6 +55,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { konfektionieren } = require('./produkt-konfektionieren.js');
+const { DE_MODUL_PFAD, MARKE_VIVODEPOT_PFAD, ORIGINALE_GESUNDHEIT_PFAD } = require('./lib/vier-produkte.js');
 
 const REPO = path.join(__dirname, '..');
 const FIXTURE_ORDNER = path.join(REPO, 'tests', 'fixtures', 'dod-v1-m4-pro-topics');
@@ -64,8 +65,8 @@ function argWert(name) {
   return i >= 0 ? process.argv[i + 1] : null;
 }
 
-/* Baut ein Produkt NUR aus den gegebenen Bereichs-Template-Dateien (kein Sprachmodul, kein
-   bereichsErsatz, kein Logikmodul) und liefert die Themen-IDs für ein leeres Depot ohne
+/* Baut ein Produkt aus den gegebenen Bereichs-Template-Dateien (dazu Sprach- und Marken-Modul, ohne die kein Erzeugnis entsteht;
+   beide tragen keine Themen; kein bereichsErsatz, kein Logikmodul) und liefert die Themen-IDs für ein leeres Depot ohne
    `bereichssatz` — der Fall, den die Abnahmezeile meint ("ohne dass ein Filter eingreifen
    muss": kein Filter GESETZT, nicht nur keiner GEBRAUCHT). Eigener Temp-Ordner je Aufruf,
    aufgeräumt im `finally` des Aufrufers. */
@@ -75,7 +76,7 @@ function themenAusTemplatesBauen(templateDateien, ziel) {
   const r = konfektionieren({
     ziel, slug: 'm4-pro-topics-probe', modulauswahl: [],
     vorDepotKonfigurationInhaltFn: ISSUER.vorDepotKonfigurationDateiInhalt,
-    unsignierteModulDateien: templateDateien,
+    unsignierteModulDateien: [DE_MODUL_PFAD, MARKE_VIVODEPOT_PFAD, ORIGINALE_GESUNDHEIT_PFAD, ...templateDateien],
   });
   const htmlPfad = path.join(r.ordner, 'vivodepot.html');
   const vorher = process.env.KERN_HTML_PATH;

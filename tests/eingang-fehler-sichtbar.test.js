@@ -128,7 +128,11 @@ test('[F4·Helfer isoliert] _eingangsFehlerAnzeigen wirft selbst nicht, auch wen
 });
 
 test('[F4·Ablageort] der sichtbare Text steht als Markup, NICHT als Zeichenkette in einem Skriptblock (W0-Gerüstwächter, eimer.satz)', () => {
-  const html = fs.readFileSync(HTML, 'utf8');
+  // W10a: der Kern trägt nur den leeren Platz, der Bau setzt den Satz aus dem Sprachmodul ein; geprüft wird das Markup des Produkts.
+  const kern = fs.readFileSync(HTML, 'utf8');
+  assert.match(kern, new RegExp('<div id="' + HINWEIS_ID + '"[^>]* data-ab-werk-text="vorStartEingangFehler"></div>'), 'der Kern trägt den leeren Platz');
+  const { DE_MODUL_PFAD, MARKE_VIVODEPOT_PFAD } = require('../tools/lib/vier-produkte.js');
+  const html = require('../tools/lib/produkt-text-erzeugen.js')._vorStartTexteAufText(kern, [DE_MODUL_PFAD, MARKE_VIVODEPOT_PFAD].map((p) => JSON.parse(fs.readFileSync(p, 'utf8'))), 'vivodepot.html');
   const divAnker = '<div id="' + HINWEIS_ID + '"';
   const iDiv = html.indexOf(divAnker);
   assert.ok(iDiv >= 0, 'der Hinweis-Container steht in der Datei');
@@ -137,4 +141,36 @@ test('[F4·Ablageort] der sichtbare Text steht als Markup, NICHT als Zeichenkett
   assert.ok(vorNoscript >= 0 && vorNoscript < iDiv, 'liegt hinter dem Noscript-Hinweis (gleiches Prinzip)');
   const naechstesScript = html.indexOf('<script', iDiv);
   assert.ok(naechstesScript > iDiv, 'liegt vor dem nächsten Skriptblock — nicht darin');
+});
+
+/* Der Stil der Meldung steht im Schutz-Stil (23.12.2026), das Skript entfernt nur `hidden`. Sie muss auch ohne jedes Modul erscheinen. */
+test('[F4·ohne Modul] ohne ein einziges Modul wird die Meldung sichtbar, und kein Stil im Kern hält sie verborgen', () => {
+  const kern = fs.readFileSync(HTML, 'utf8');
+  const anker = 'function renderWelcome() {\n';
+  assert.equal(kern.split(anker).length, 2, 'Vorbedingung: der Anker kommt genau einmal vor');
+  const { document, V } = ladeMitMutation((html) => html.replace(anker, anker + '  throw new Error("F4-Sonde ohne Modul");\n'), { blank: true });
+  assert.ok(istSichtbar(document), 'der nackte Kern zeigt die Meldung');
+  assert.equal(document.getElementById(HINWEIS_ID).textContent, 'F4-Sonde ohne Modul', 'ohne Sprachmodul steht der Fehler selbst da, nie eine leere Fläche');
+  const el = document.getElementById(HINWEIS_ID);
+  el.textContent = HINWEIS_TEXT;
+  V._eingangsFehlerAnzeigen(new Error('anderer Fehler'));
+  assert.equal(el.textContent, HINWEIS_TEXT, 'Gegenprobe: der Satz des Sprachmoduls bleibt stehen');
+  assert.equal(V.AB_WERK_ERSCHEINUNGSBILD_PRODUKT || null, null, 'Vorbedingung: kein Erscheinungsbild geladen');
+  assert.doesNotMatch(new RegExp('<div id="' + HINWEIS_ID + '"[^>]*>').exec(kern)[0], /style=/, 'kein Stil am Element');
+  for (const [, css] of kern.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) assert.doesNotMatch(css, /eingang-fehler/, 'kein Stil im Kern');
+});
+
+test('[F4·Stil] jedes Produkt trägt den Stil der Meldung im Schutz-Stil; ohne ihn wird kein Produkt gebaut', () => {
+  const { PRODUKTE, GRUNDSTIL_PFAD } = require('../tools/lib/vier-produkte.js');
+  const { testProduktText } = require('./produkt-test-backen.js');
+  const P = require('../tools/lib/produkt-text-erzeugen.js');
+  const kern = fs.readFileSync(HTML, 'utf8');
+  const html = testProduktText(kern, { slug: PRODUKTE[0].slug });
+  const schutz = /<style id="schutz-stil">([\s\S]*?)<\/style>/.exec(html)[1];
+  assert.match(schutz, /#eingang-fehler-hinweis:not\(\[hidden\]\) \{ display: flex; \}/);
+  assert.match(schutz, /#eingang-fehler-hinweis \{[^}]*position: fixed !important;[^}]*inset: 0 !important;[^}]*background: #fff !important;[^}]*color: #111 !important;/);
+  const regel = /#eingang-fehler-hinweis \{[^}]*\}/.exec(schutz)[0];
+  assert.doesNotMatch(regel, /var\(/, 'kein Token: die Meldung hängt an keinem Erscheinungsbild');
+  const modul = JSON.parse(fs.readFileSync(GRUNDSTIL_PFAD, 'utf8'));
+  assert.throws(() => P._grundstilAufText(kern, [{ ...modul, schutz: modul.schutz.replace(regel, '') }], 'kern'), /schutz ohne Pflichtregel #eingang-fehler-hinweis/);
 });

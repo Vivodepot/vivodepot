@@ -49,16 +49,16 @@ function bereichsIds() {
    gemessen, sondern behauptet; gemessen wird, ob es die genannte Stelle gibt und was in ihr
    steht. Eine Sicht, die fehlt, faellt damit auf, statt zu verschwinden. */
 const SICHTEN = Object.freeze([
-  { name: 'Notfallkarte / Notfall-QR', datei: 'vivodepot.html', symbol: 'NOTFALL_KERN_FELDER',
+  { name: 'Notfallkarte / Notfall-QR', datei: 'vivodepot.html', symbol: 'CARD_FIELDS', modul: 'card-fields',
     granularitaet: 'Feld (und Listen-Unterfeld über Selektor)',
-    renderer: 'notfallKernModell → zeichneNotfallkarte / Notfall-QR',
+    renderer: 'cardModel → drawCardSheet / Notfall-QR',
     betreten: 'Bürgerin in der Kern-App (Notfall-Stelle)',
     grund: 'Aufzählung von {sektor, feld}-Paaren; legt fest, was im KLARTEXT auf Papier und in den QR geht.' },
-  { name: 'Notfallkarte (Empfänger)', datei: 'vivodepot-lesen.html', symbol: 'NOTFALL_KERN_FELDER',
+  { name: 'Notfallkarte (Empfänger)', datei: 'vivodepot-lesen.html', symbol: 'CARD_FIELDS', modul: 'card-fields',
     granularitaet: 'Feld',
-    renderer: 'notfallKernModell (Lese-App)',
+    renderer: 'cardModel (Lese-App)',
     betreten: 'Empfänger über QR-Text oder Datei',
-    grund: 'Eigene Kopie derselben Aufzählung in der zweiten Anwendung — der dritte Weg aus dem Auftrag.' },
+    grund: 'Dieselbe Aufzählung in der zweiten Anwendung, seit 23.12.2026 aus demselben Modul — der dritte Weg aus dem Auftrag.' },
   // (Die Angehörigen-Situationsblätter stehen seit ANG1 nicht mehr hier: sie sind ein Template —
   // tools/angehoerigen-vorlagen/, ab Werk eingebacken, von der Datei mitgebracht — und kein Gerüst-Bestand.
   // Was ein Angehöriger OHNE Depot-Passwort sehen darf, legt weiter die Kern-feste `_ANG_CACHE_ERLAUBT` fest;
@@ -169,7 +169,12 @@ async function messen() {
   const sichten = await Promise.all(SICHTEN.map(async (s) => {
     const q = quellen[s.datei];
     let block = bloeckeMessen(q, s.symbol);
-    if (block && block.leer) {
+    if (block && block.leer && s.modul) {
+      // Der Bestand steht im Inhalts-Modul, das der Produktbau einsetzt (tools/lib/notfall-karte-module.js); fehlt es dort, wirft das Lesen.
+      const modul = require('./lib/notfall-karte-module.js').notfallKarteModuleLesen().find((m) => m.inhalt === s.modul);
+      if (!modul || !modul.eintraege.length) throw new Error('[Sichten] „' + s.name + '“: das Modul ' + s.modul + ' fehlt oder ist leer.');
+      block = { start: block.start, ende: block.ende, text: JSON.stringify(modul.eintraege) };
+    } else if (block && block.leer) {
       const buendelKey = BUENDEL_SCHLUESSEL[s.datei + '::' + s.symbol];
       if (!buendelKey) {
         throw new Error('[Sichten] „' + s.name + '“: `' + s.symbol + '` in ' + s.datei +

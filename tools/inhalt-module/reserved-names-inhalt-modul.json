@@ -1,0 +1,30 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "reserved-names",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_RESERVED_NAMES",
+  "eintraege": {
+    "situationen": [
+      "geburt",
+      "volljaehrig",
+      "hauskauf",
+      "notar",
+      "arzt",
+      "einfach-so",
+      "krankenhaus",
+      "pflegeheim",
+      "erbfall",
+      "todesfall-uebernahme"
+    ],
+    "wizards": [
+      "gebwiz",
+      "pvwiz",
+      "kiwiz",
+      "anamwiz",
+      "pflwiz",
+      "heirwiz",
+      "umzwiz"
+    ]
+  }
+}

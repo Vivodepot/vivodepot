@@ -1,6 +1,7 @@
 'use strict';
 /* Abholseite: Anmeldung der Person bei einer Gesundheitseinrichtung (Patient Access).
-   STANDARD: SMART App Launch 2.2.0, Standalone Patient Launch, öffentlicher Client; PKCE nach RFC 7636, nur S256.
+   Standard: HL7 SMART App Launch 2.2.0 (Standalone Patient Launch, öffentlicher Client)
+   Standard: RFC 7636 (PKCE, nur S256), RFC 7591 (dynamische Registrierung)
    Die EU Health Data API (hl7.fhir.eu.health-data-api 1.0.0-ballot) nennt für Patient Access genau diesen Weg:
    SMART-Discovery, Autorisierungscode mit PKCE, patient/-Scopes.
    ABLAUF:
@@ -70,7 +71,7 @@
     return fetch(konf.registration_endpoint, {
       method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        client_name: 'Vivodepot', redirect_uris: [rueckspung()], grant_types: ['authorization_code'],
+        client_name: self.VD_ABHOLEN_KONFIG.name, redirect_uris: [rueckspung()], grant_types: ['authorization_code'],
         response_types: ['code'], token_endpoint_auth_method: 'none'
       })
     }).then(function (r) { if (!r.ok) throw new Error('registrierung-' + r.status); return r.json(); })

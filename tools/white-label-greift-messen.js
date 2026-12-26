@@ -179,7 +179,7 @@ async function messen(modulPfad, optionen) {
     const modell = V.vollDepotModell({});
     const meta = V.vollDepotPdfMeta();
     const doc = new AufzeichnendesPdf();
-    V.zeichneVollDepotPdf(doc, modell, meta);
+    V.drawFlowSheet(doc, 'depot', modell, meta);
     pdfTexte = aufrufe.filter((a) => a.name === 'text').map((a) => [].concat(a.args[0]).join(' '));
     pdfFarben = aufrufe.filter((a) => /^set(Text|Fill|Draw)Color$/.test(a.name)).map((a) => a.args.join(','));
   } catch (e) {

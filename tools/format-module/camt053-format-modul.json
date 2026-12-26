@@ -21,10 +21,41 @@
     "nurImport": true,
     "akzeptiert": ".xml,application/xml,text/xml",
     "erkennen": {
-      "wandler": "camt053.erkennen@1"
+      "wandler": "text-muster.erkennen@1",
+      "mit": {
+        "eines": [
+          {
+            "muster": "camt\\.053|<\\w*:?BkToCstmrStmt[\\s>]|<\\w*:?Stmt[\\s>]",
+            "flags": ""
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "camt053.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "xml",
+        "sektor": "finance",
+        "wurzel": "//Stmt",
+        "listen": [
+          {
+            "liste": "accounts",
+            "eintrag": {
+              "institution": [
+                "Acct/Svcr/FinInstnId/Nm",
+                "Acct/Svcr/FinInstnId/BICFI",
+                "Acct/Svcr/FinInstnId/BIC"
+              ],
+              "iban": {
+                "wert": "Acct/Id/IBAN",
+                "pruefverfahren": {
+                  "verfahren": "iso13616"
+                }
+              }
+            }
+          }
+        ]
+      }
     },
     "texteGetter": {
       "label": "importCamtLabel"

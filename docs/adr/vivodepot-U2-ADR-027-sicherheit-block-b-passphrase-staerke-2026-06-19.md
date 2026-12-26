@@ -156,3 +156,11 @@ kennt an dieser Stelle niemand. Beim Tippen steht „Passwort-Stärke: schwach/m
 Passwörtern (`pwStaerkeBekannt`) und zu Umlauten (`pwStaerkeUmlaute`) bleiben. Schranken und Bewertung ändern sich nicht;
 die Anzeige hängt an einer Stelle (`pwStaerkeAnzeigeVerdrahten`).
 Probe: `tests/anlegen-passwort-festlegen.test.js` ([Festlegen·Kein Tipp·Texte], [Festlegen·Kein Tipp]).
+
+## Nachtrag 24.12.2026 — die Wörter stehen in Modulen
+
+Die verbreiteten Passwörter stehen nicht mehr im Kern, sondern im Inhalts-Modul `common-passwords`; die kürzere Liste für Schlüsseldateien
+(Aussteller, „Schlüssel teilen“) steht in `tools/key-file-passwords-modul.json`, das die Rezepte beider Seiten nennen. Die Regeln bleiben im Kern.
+Ohne Liste gilt kein eigenes Passwort als „stark“, und der Bau bricht ab; der Vorschlag aus sechs Wörtern zählt weiter als „stark“. Das Öffnen
+prüft nichts davon. Der Eintrag `computerDevices` heißt wieder `computer`. Proben: `tests/sicherheit-block-b.test.js` (B-Negativ-6),
+`tests/passwort-min12.test.js` ([PW-12·Liste]).

@@ -55,7 +55,7 @@ describe('[Erzeuger-Marken-Palette·Rotmachbarkeit] das Werkzeug erkennt eine ei
 
 test('[Erzeuger-Marken-Palette] der echte Erzeuger ist heute sauber (Zielzustand seit 12.09.2026)', () => {
   const befund = pruefeDatei(ECHTE_DATEI);
-  assert.ok(befund.hexGesamt > 0, 'Vorbedingung: der Style-Block trägt überhaupt Hex-Farben');
+  assert.equal(befund.hexGesamt, 0, 'das Studio trägt selbst keine Farbe: sie steht im Modul erscheinungsbild-studio (23.12.2026)');
   assert.deepEqual(befund.fremde, [], 'Fremdfarbe im Erzeuger gefunden: ' + JSON.stringify(befund.fremde));
 });
 
@@ -66,11 +66,14 @@ test('[Erzeuger-Marken-Palette] der echte Erzeuger ist heute sauber (Zielzustand
   const paletteRot = (text) => { const p = temp(text); try { return !pruefeDatei(p).sauber; } finally { fs.unlinkSync(p); } };
   const B = require('../tools/studio-erscheinung-backen.js');
   const STUDIO_TEXT = require('node:fs').readFileSync(B.STUDIO, 'utf8');
-  const REGION = B.regionLesen(STUDIO_TEXT);
+  // K-S2 (19.12.2026): das Studio trägt die Region nicht mehr (Werte im Studio-Modul ab Werk). Die Rot-Beweise setzen sie ein:
+  // eine von Hand veränderte und eine doppelte Region bleiben rot, die echte Datei hat keine.
+  const REGION = B.regionErzeugen(JSON.parse(require('node:fs').readFileSync(B.MODUL, 'utf8')));
+  const mitRegion = (r) => STUDIO_TEXT.replace('</style>\n</head>', r + '\n</style>\n</head>');
   const varianten = {
     fremdAussen: STUDIO_TEXT.replace('</style>\n</head>', '.fremd { color: #1b6ec2; }\n</style>\n</head>'),
-    vonHand: STUDIO_TEXT.replace(REGION, REGION.replace('#f7f8f4', '#1b6ec2')),
-    zweiteRegion: STUDIO_TEXT.replace('</style>\n</head>', REGION + '\n</style>\n</head>'),   // nur die Marken doppelt, keine Fremdfarbe
+    vonHand: mitRegion(REGION.replace('#f7f8f4', '#1b6ec2')),
+    zweiteRegion: mitRegion(REGION + '\n' + REGION),   // nur die Marken doppelt, keine Fremdfarbe
   };
   for (const [name, text] of Object.entries(varianten)) {
     test('[Region STUDIO-ERSCHEINUNG · Rot-Beweis ' + name + '] ' + 'Marken-Palette: sauber ist falsch', () => {
@@ -78,10 +81,11 @@ test('[Erzeuger-Marken-Palette] der echte Erzeuger ist heute sauber (Zielzustand
       assert.equal(paletteRot(text), true);
     });
   }
-  test('[Region STUDIO-ERSCHEINUNG] die echte Studio-Datei: Region genau einmal, gleich dem Modul, ausgeblendet; nichts rot', () => {
+  test('[Region STUDIO-ERSCHEINUNG] die echte Studio-Datei: keine Region, keine Farbe; nichts rot', () => {
     const r = B.regionGeprueftAusblenden(STUDIO_TEXT);
     assert.equal(r.fehler, null);
-    assert.equal(r.ausgeblendet, true);
+    assert.equal(r.ausgeblendet, false);
+    assert.equal(B.regionLesen(STUDIO_TEXT), null);
     assert.equal(r.text.length, STUDIO_TEXT.length, 'zeilentreu');
     assert.equal(paletteRot(STUDIO_TEXT), false);
   });

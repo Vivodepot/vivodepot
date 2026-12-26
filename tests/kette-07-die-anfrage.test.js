@@ -748,10 +748,10 @@ test('[Kette 07 · Übersicht · Rot-Beweis] ohne den Blick auf sensible Pflicht
      sensibles Feld, und der Unterschied ließe sich daran nicht zeigen. */
   const original = fs.readFileSync(HTML_PATH, 'utf8');
   // Der Blick auf sensible Pflichtangaben ist die eine Zeile, die eine nicht nötige Angabe überspringt; ohne sie zählt keine.
-  const anker = '      if (!f.pflicht) return false;\n      const def = kennungFeldDef(f.fuellKennung);';
+  const anker = '      if (!f.pflicht) return false;\n      return _kennungSensibel(f.fuellKennung, f.bereich);';
   assert.equal(original.split(anker).length - 1, 1, 'Vorbedingung: der Anker kommt genau einmal vor');
   const tmp = path.join(os.tmpdir(), 'kette-07-uebersicht-probe-' + process.pid + '.html');
-  fs.writeFileSync(tmp, original.replace(anker, '      return false;\n      const def = kennungFeldDef(f.fuellKennung);'));
+  fs.writeFileSync(tmp, original.replace(anker, '      return false;'));
   try {
     const { V } = ladeKern({ htmlPfad: tmp, backen: true });
     await V.depotAnlegen(PW);

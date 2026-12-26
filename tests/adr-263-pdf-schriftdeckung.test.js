@@ -144,12 +144,12 @@ test('[U2-ADR-263] pdfZeichenUnterstuetzt — jeder einzelne, historische PDF_WI
 });
 
 /* ── Fund Vorlauf, 23.09.2026 (Durchklick-Abnahme P7/P10 gegen 608f6d6bb) ────────────
-   `flowNotfallkartePdf()` erzeugte für JEDE Persona mit negativer Blutgruppe (0-/A-/B-/AB-)
+   `flowCardPdf()` erzeugte für JEDE Persona mit negativer Blutgruppe (0-/A-/B-/AB-)
    KEIN PDF — `_pdfSchriftDeckungPruefenUndFortfahren` bricht ab, weil das Textsatz-Modul die
    Blutgruppen-Option ausdrücklich mit dem typografischen Minuszeichen „−" (U+2212, MINUS
    SIGN) beschriftet (tools/textsatz-de-modul.json: `.texte.health.bloodType/A-.label` u. a.
    = „A −"; tools/textsatz-en-modul.json ebenso, ohne Leerzeichen: „A−") — derselbe Wert läuft
-   über notfallKernModell()/feldWertText() unverändert in `doc.text(...)` der Notfallkarte.
+   über cardModel()/feldWertText() unverändert in `doc.text(...)` der Notfallkarte.
    PDF_INTER_BEREICHE ([0x20,0x24F], [0x2000,0x2057], [0x20A0,0x20BF]) deckt 0x2212
    (Mathematical Operators, 0x2200–0x22FF) NICHT — eine Lücke ZWISCHEN den letzten beiden
    Bereichen, weder in PDF_INTER_LUECKEN dokumentiert noch in PDF_INTER_EINZELN nachgezogen.

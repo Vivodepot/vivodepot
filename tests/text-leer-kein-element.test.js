@@ -16,7 +16,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot.html'));
 const DE_MODUL = path.join(__dirname, '..', 'tools', 'textsatz-de-modul.json');
 const modul = (texte) => ({ modulTyp: 'textsatz', sprache: 'fr', moduleVersion: 1, texte });   // „de“ ist dem eingebauten Satz vorbehalten
 
@@ -88,8 +88,7 @@ test('[Text·leer·gleich] für jeden nicht leeren Satz gibt jede umgestellte St
   const WOERTLICH_BEWACHT = [
     'STRINGS.fussPruefsummeOrt',          // kein-selbst-hash-versprechen, ueber-und-hinweise-erreichbar (Rot-Beweis)
     'STRINGS.angehoerigenUngeprueft',     // vertrauen-nie-aus-selbstauskunft
-    'STRINGS.krisenvorsorgeBedarfQuelle', // feld-hinweis-verknuepft (Ausnahme der Klasse feld-hint)
-    'STRINGS.eudiwNichtSigniert',         // vertrauen-nie-aus-selbstauskunft
+    "_handoverText('nichtSigniert'",     // vertrauen-nie-aus-selbstauskunft
     'STRINGS.einstAnbieter',              // herkunftsort-invariante (der Herkunftsort liest nur inline)
     'STRINGS.anlassEigeneAngabenSatz',    // sperrschirm-und-dialog-texte-maskiert (Erledigen-Seite)
     'STRINGS.erledigenEinleitung',        // sperrschirm-und-dialog-texte-maskiert (Erledigen-Seite)

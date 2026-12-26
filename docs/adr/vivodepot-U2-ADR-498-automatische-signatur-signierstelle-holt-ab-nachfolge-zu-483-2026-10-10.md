@@ -273,6 +273,45 @@ Die Signierstelle gehört zur eigenen Kette, und die bleibt nie klassisch (U2-AD
 **Weg zum Nachsehen:** `node --test tests/signierstelle-v3.test.js` · `_signierstelleVermerkPruefen`, `_signierstelleWiderrufen` in
 `vivodepot.html` · `zeichnenDoppel`, `pruefenDoppel` in der Bibliothek des Prüfvermerks.
 
+## Nachtrag 23.12.2026: Antragsdatei in Fassung 2
+
+Die Zeilen der Angaben tragen zwei feste Texte und einen Feldnamen, die einen Rechtsraum nennen. Fassung 2 ist neutral: das Feld heißt
+`taxId`, die festen Zeilen lauten `no-tax-id` und `no-jurisdiction`. Die festen Zeilen gehören zum gezeichneten Text und kommen darum aus dem
+Verfahren, nie aus einem Modul. Zahl, Reihenfolge und Prüfung der zehn Zeilen sind gleich geblieben.
+
+1. Die Antragsdatei nennt ihre Fassung in `format` (`vivodepot-herausgeber-antragsdatei/2`), die erste Zeile der Angaben nennt sie noch einmal
+   (`vivodepot-herausgeber-angaben/2`). Damit ist die Fassung mitgezeichnet; dieselben Angaben ergeben in beiden Fassungen verschiedene
+   Fingerabdrücke. Der Besitznachweis (`/2`) ist unverändert.
+2. Das Studio schreibt nur Fassung 2. Fassung 1 wird nur noch gelesen; ihre Zeilen stehen eingefroren in `crypto/issuer-form-v1.js`, mit
+   Prüfsumme in `tools/source-files.json`. Die Tabelle ihrer zwei freiwilligen Felder steht in `tools/issuer-form-v1-fields.json`, mit Prüfsumme im
+   Ladeweg. Keine Anwendung erhält diese Dateien.
+3. Eine unbekannte Fassung und ein Feld der jeweils anderen Fassung werden abgewiesen.
+4. Ein Eintrag der Freischaltliste nennt die Fassung seiner Angaben in `detailsVersion`. Fehlt das Feld, gilt Fassung 1; bestehende Einträge und
+   ihre Protokollzeilen bleiben unverändert gültig.
+5. Stehen Datei und Eintrag in verschiedenen Fassungen, prüft die Signierstelle zuerst den Besitznachweis der eingereichten Datei. Erst danach
+   rechnet sie die Angaben genau dieser Datei in der Fassung des Eintrags nach und vergleicht.
+6. Reihenfolge der Auslieferung: Ein Studio, das Fassung 2 schreibt, geht erst hinaus, wenn Annahmestelle und Signierstelle Fassung 2 lesen.
+   Sonst weist die Annahme jeden neuen Antrag ab.
+
+**Weg zum Nachsehen:** die Proben in der Klausel zu Fassung 1 am Ende · `grep -c "ohne-ust-idnr" vivodepot-studio.html` → 0
+
+## Nachtrag 24.12.2026: Der Bau setzt die Rechenregeln ins Studio ein
+
+Das Studio trug den Block `HERAUSGEBER_FORM` als Kopie. Verlangt sind gleiche Bytes im gezeichneten Text, nicht eine Kopie in der Quelldatei.
+
+1. Die Quelldatei des Studios trägt nur noch den leeren Platz `SOURCE-BLOCK`. Der Bau setzt den Block aus `tools/lib/herausgeber-form.js` Byte für Byte
+   ein (`tools/lib/source-files.js`). Die Prüfsumme des Blocks steht in `tools/source-files.json` unter `blocks`.
+2. Fehlt der Block, ist er geändert oder nicht eingetragen, wird kein Studio gebaut. Vor der Auslieferung prüft der Bau das noch einmal am fertigen
+   Text: Der Block steht genau einmal da und trägt die Prüfsumme der Liste.
+3. Reihenfolge und Beschriftung der Felder für die Anschrift stehen im Registermodul des Studios. Die vier Teile, die der gezeichnete Text bindet
+   (`strasse`, `plz`, `ort`, `land`), müssen dort als Pflichtfeld stehen, sonst wird kein Studio gebaut. Dasselbe gilt für die Angaben, die ein
+   Rechtsraum verlangt (`legalFields`): Die Rechtsform muss dort als Pflichtfeld stehen, die Steuernummer darf fehlen. Ihre Zeile steht im
+   Studio-Modul des Rechtsraums, die Rechtsform im Registermodul.
+4. Kennungen, Felder, Reihenfolge und Muster sind unverändert, die Annahmestelle und die Signierstelle ebenso.
+5. `tools/lib/herausgeber-form.js` liegt damit auch im öffentlichen Stand: Der Block stand dort schon im Studio, und ohne die Datei baut er nicht.
+
+**Weg zum Nachsehen:** `node --test tests/source-files.test.js` · `grep -c "vivodepot-herausgeber-angaben" vivodepot-studio.html` → 0
+
 ```yaml
 konformitaet:
   - aussage: >-
@@ -373,6 +412,20 @@ konformitaet:
       - tests/signierstelle-prozess.test.js "[Rückweg·Issuer·Passung]"
       - tests/signierstelle-prozess.test.js "[Rückweg·Issuer·Signatur]"
     herkunft: Nachtrag 30.11.2026 zu U2-ADR-498
+  - aussage: >-
+      Ein Antrag der Fassung 1 bleibt prüfbar; eine umgeschriebene Fassung macht den Besitznachweis ungültig, eine unbekannte wird abgewiesen.
+    zustand: prüfbar
+    pruefung:
+      - tests/publisher-form-versions.test.js "both versions give the lines of the vector and a valid proof"
+      - tests/publisher-form-versions.test.js "rewriting the version alone makes the proof invalid"
+      - tests/signierstelle-prozess.test.js "Datei und Eintrag aus verschiedenen Fassungen"
+    herkunft: Nachtrag 23.12.2026 zu U2-ADR-498
+  - aussage: >-
+      Die Rechenregeln der Antragsdatei stehen nur in einer Quelle; der Bau setzt ihren Block Byte für Byte ins Studio ein und baut ohne ihn nicht.
+    zustand: prüfbar
+    pruefung:
+      - tests/source-files.test.js "[Source files·Block]"
+    herkunft: Nachtrag 24.12.2026 zu U2-ADR-498
 ```
 
 ---

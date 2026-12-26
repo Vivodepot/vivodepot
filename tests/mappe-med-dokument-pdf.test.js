@@ -1,11 +1,11 @@
 'use strict';
 /* MASCHINE, PDF, QR AM EINGELESENEN DOKUMENT (29.11.2026, Befund xShare). Ein in die Mappe eingelesenes medizinisches Dokument
-   (eu-hdr, eu-lab, IPS) gibt es auch als PDF: das Template des Typs (MED_DOK_TYPEN.pdf) nennt die Kurzform, die Darstellung folgt
+   (eu-hdr, eu-lab, IPS) gibt es auch als PDF: das Template des Typs (`pdf` im Modul) nennt die Kurzform, die Darstellung folgt
    FHIR R4 Document Presentation, am PDF hängt das Original unverändert. Maschine
    (Herunterladen) und QR (SHL) bestehen schon.
-   Die Darstellung liest dieselben Quellen wie die Ansicht (fhirDokumentPdfModell): Narrative der Composition und der Abschnitte,
+   Die Darstellung liest dieselben Quellen wie die Ansicht (documentPdfModel): Narrative der Composition und der Abschnitte,
    Messwerte, dazu Aussteller, verwahrende Stelle und Datum aus dem Dokument.
-   Rot-Beweis: am Zugkopf vor diesem Stück gibt es flowMappeMedDokumentPdf und fhirDokumentPdfModell nicht. */
+   Rot-Beweis: am Zugkopf vor diesem Stück gibt es flowOriginalPdf und documentPdfModel nicht. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -30,8 +30,8 @@ async function mitDokument(datei) {
 
 test('[Mappe·PDF] der eingelesene Entlassbrief der Vorführ-Person geht als PDF hinaus, das Original hängt unverändert daran', async () => {
   const { k, V, id, text } = await mitDokument(ENTLASSBRIEF);
-  assert.equal(typeof V.flowMappeMedDokumentPdf, 'function', 'der Weg „Als PDF“ am Mappe-Eintrag');
-  await V.flowMappeMedDokumentPdf(id);
+  assert.equal(typeof V.flowOriginalPdf, 'function', 'der Weg „Als PDF“ am Mappe-Eintrag');
+  await V.flowOriginalPdf(id);
   await warteAufDateien(k, 1, 8000);
   const namen = k.gefangen.map((g) => g.name);
   assert.equal(namen.length, 1, 'genau eine Datei: ' + namen.join(', '));
@@ -52,7 +52,7 @@ test('[Mappe·PDF·Darstellung] das PDF trägt, was die Ansicht trägt: Aufentha
   const { V, id, text } = await mitDokument(ENTLASSBRIEF);
   const bundle = JSON.parse(text);
   const comp = bundle.entry.map((e) => e.resource).find((r) => r.resourceType === 'Composition');
-  const m = V.fhirDokumentPdfModell(bundle, { titel: 'Entlassbrief', kurzform: 'eu-hdr', eingelesenAm: V.mappeEintrag(id).hinzugefuegtAm });
+  const m = V.documentPdfModel(JSON.stringify(bundle), { titel: 'Entlassbrief', kurzform: 'eu-hdr', eingelesenAm: V.mappeEintrag(id).hinzugefuegtAm });
   const alle = m.bereiche.flatMap((b) => b.sektionen.flatMap((s) => s.zeilen));
   const werte = alle.map((z) => z.wert);
   // (1) die Narrative der Composition, Satz für Satz, wie die Ansicht sie zeigt
@@ -74,22 +74,58 @@ test('[Mappe·PDF·Darstellung] das PDF trägt, was die Ansicht trägt: Aufentha
 test('[Mappe·PDF·Messwerte] der Laborbefund trägt im PDF die Messwerte wie die Ansicht (eine Quelle für beide)', async () => {
   const { V, text } = await mitDokument(LABOR);
   const bundle = JSON.parse(text);
-  const m = V.fhirDokumentPdfModell(bundle, { titel: 'Laborbefund', kurzform: 'eu-lab' });
+  const m = V.documentPdfModel(JSON.stringify(bundle), { titel: 'Laborbefund', kurzform: 'eu-lab' });
   const mess = m.bereiche.find((b) => b.titel === V.STRINGS.fhirMesswerteTitel);
   assert.ok(mess, 'Messwerte');
   assert.equal(mess.sektionen[0].zeilen[0].spalten[0], 'HbA1c');
   assert.match(mess.sektionen[0].zeilen[0].spalten[1], /^9[.,]1 %/);
   assert.match(m.titelZusatz, /Laborbefund HbA1c \(eu-lab\)/);
-  assert.ok(V._fhirDokumentAnsichtHTML(text).includes('HbA1c'), 'die Ansicht zeigt denselben Wert');
+  assert.ok(V.documentViewHTML(text).includes('HbA1c'), 'die Ansicht zeigt denselben Wert');
 });
 
 test('[Mappe·PDF·Template] jeder Typ der Tabelle mit pdf hat Kurzform; ohne Template kein Knopf und kein Weg', async () => {
   const { V, id } = await mitDokument(LABOR);
   for (const d of V.MED_DOK_TYPEN) assert.ok(d.pdf && typeof d.pdf.kurzform === 'string' && d.pdf.kurzform, 'Template für ' + d.typ);
-  assert.ok(V.mappeMedDokumentPdfTemplate(V.mappeEintrag(id)), 'der Laborbefund hat ein Template');
-  assert.equal(V.mappeMedDokumentPdfTemplate({ autoritativ: true, gepruefteIG: 'unbekannt#0' }), null, 'ohne Template: kein Knopf');
-  assert.equal(await V.flowMappeMedDokumentPdf('gibt-es-nicht'), 'kein-template');
+  assert.ok(V.originalPdfTemplate(V.mappeEintrag(id)), 'der Laborbefund hat ein Template');
+  assert.equal(V.originalPdfTemplate({ autoritativ: true, gepruefteIG: 'unbekannt#0' }), null, 'ohne Template: kein Knopf');
+  assert.equal(await V.flowOriginalPdf('gibt-es-nicht'), 'kein-template');
   const src = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
   assert.match(src, /data-mappe-pdf="/, 'der Knopf am Mappe-Eintrag');
-  assert.match(src, /querySelector\('\[data-mappe-pdf\]'\)[^\n]*flowMappeMedDokumentPdf\(id\)/, 'der Knopf ruft den Weg');
+  assert.match(src, /querySelector\('\[data-mappe-pdf\]'\)[^\n]*flowOriginalPdf\(id\)/, 'der Knopf ruft den Weg');
+});
+
+/* A FOREIGN DOCUMENT NEVER GOES OUT AS THE SUMMARY OF THE HOLDER (23.12.2026). When the reader of formats/fhir-document.js fails, the output breaks off,
+   as it did while the reader stood in the kernel. Red proof: with the reader caught and the lines of a finished bundle as a fallback, a PDF of the
+   foreign document went out as one made by the holder and without the issuer, also as the second file of a share link. */
+function mitLeser(ersatz) {
+  const { ladeKern } = require('./load-kern.js');
+  const stelle = '  function original(text) {\n    const bundle = kernel.parseJson(';
+  const { html } = ladeKern();
+  assert.equal(html.split(stelle).length, 2, 'precondition: the reader stands once');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'document-reader-'));
+  try {
+    const datei = path.join(dir, 'vivodepot.html');
+    fs.writeFileSync(datei, html.replace(stelle, () => ersatz + stelle.slice(stelle.indexOf('\n'))));
+    return ladeMitAusgabe({ htmlPfad: datei });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('[Mappe·PDF·Reader] a reader that throws stops the PDF and the second file of the link; a document without a model gives none', async () => {
+  const text = fs.readFileSync(ENTLASSBRIEF, 'utf8');
+  for (const [ersatz, abbruch] of [["  function original(text) {\n    throw new Error('reader-broken');", true], ['  function original(text) {\n    return null;', false]]) {
+    const k = mitLeser(ersatz), V = k.V;
+    await V.depotAnlegen('mappe-dokument-pdf-pw-2026');
+    V.akteurSelbstErklaeren('T');
+    const id = V.importAutoritativDokument(text);
+    assert.ok(id, 'precondition: the document is held');
+    if (abbruch) {
+      await assert.rejects(async () => V.flowOriginalPdf(id), /reader-broken/);
+      await assert.rejects(async () => V.originalPdfBlob(id), /reader-broken/);
+      assert.throws(() => V.documentViewHTML(text), /reader-broken/, 'the view says nothing about a document that it could not read');
+    } else {
+      assert.equal(await V.flowOriginalPdf(id), 'kein-modell');
+      await assert.rejects(async () => V.originalPdfBlob(id), /PDF:fehlt/);
+    }
+    assert.equal(k.gefangen.length, 0, 'no file goes out');
+  }
 });

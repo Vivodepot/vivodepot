@@ -23,7 +23,7 @@
     "nurImport": true,
     "autoritativDoc": true,
     "einlesen": {
-      "wandler": "edci-europass-extern.einlesen@1"
+      "wandler": "original-ablegen.einlesen@1"
     },
     "akzeptiert": ".json,application/json",
     "erkennen": {

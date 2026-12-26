@@ -36,7 +36,7 @@ function beispiel(V, vollstaendig) {
     felder: [{ kennung: 'identity.givenName', label: 'Vorname', wert: 'Lena' }, { kennung: 'contact.email', label: 'E-Mail', wert: '' }] };
   const m = V.antwortStudioModell(ds);
   // Das Modell entsteht in der Ladeumgebung (eigener Realm); als JSON verglichen, wie es in die Datei geht.
-  return { ds, m, qr: JSON.parse(JSON.stringify(V.antwortQuestionnaireResponse(ds, m))) };
+  return { ds, m, qr: JSON.parse(JSON.stringify(V.answerSheet(ds, m))) };
 }
 
 test('[Antwort·Standard] die Antwort als FHIR R4 QuestionnaireResponse, leere Angabe ohne answer', () => {
@@ -79,7 +79,7 @@ test('[Antwort·PDF] das PDF trägt die QuestionnaireResponse selbst als einzige
   assert.equal(JSON.parse(geladen[1].inhalt).resourceType, 'QuestionnaireResponse');
 });
 test('[Antwort·PDF·Rot-Beweis] ein zweiter Anhang oder ein anderer Inhalt fiele auf', () => {
-  const zwei = PDF.replace("subtype: 'application/fhir+json' }]", "subtype: 'application/fhir+json' }, { inhalt: klartext, beziehung: 'Source' }]");
+  const zwei = PDF.replace('subtype: _sheetStandard().kind().mime }]', "subtype: _sheetStandard().kind().mime }, { inhalt: klartext, beziehung: 'Source' }]");
   assert.notEqual(zwei, PDF);
   assert.deepEqual(anhaenge(zwei), ['Data', 'Source']);
   const anders = PDF.replace('{ inhalt: _antwortQrText(ds, m),', '{ inhalt: JSON.stringify(ds),');

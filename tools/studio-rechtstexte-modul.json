@@ -1,0 +1,62 @@
+{
+ "modulTyp": "studioRechtstexte",
+ "moduleVersion": 1,
+ "hinweis": "Von Hand gepflegt. Die Rechtstexte des Studios (Kennung, Stand, Aufbau) und die Zustimmungen beim Einreichen. Der Wortlaut steht in den Textsatz-Modulen des Studios.",
+ "reihenfolge": ["nutzung", "einreichung", "datenschutz", "lizenz"],
+ "texte": {
+  "nutzung": { "titel": "studio:recht.nutzung.titel", "entwurf": false, "kennung": "RT-NUTZUNG-1", "stand": "19.09.2026", "text": [
+   {"h":"studio:recht.nutzung.1"},
+   "studio:recht.nutzung.2",
+   "studio:recht.nutzung.3",
+   {"h":"studio:recht.nutzung.4"},
+   "studio:recht.nutzung.5",
+   {"h":"studio:recht.nutzung.6"},
+   "studio:recht.nutzung.7",
+   "studio:recht.nutzung.8",
+   {"h":"studio:recht.nutzung.9"},
+   "studio:recht.nutzung.10",
+   {"z":"studio:recht.nutzung.11","beleg":"studio:recht.nutzung.11.beleg"},
+   "studio:recht.nutzung.12",
+   {"h":"studio:recht.nutzung.13"},
+   "studio:recht.nutzung.14",
+   {"h":"studio:recht.nutzung.15"},
+   "studio:recht.nutzung.16",
+   {"h":"studio:recht.nutzung.17"},
+   "studio:recht.nutzung.18"
+  ] },
+  "einreichung": { "titel": "studio:recht.einreichung.titel", "entwurf": false, "kennung": "RT-EINREICHUNG-1", "stand": "05.10.2026", "text": [
+   {"h":"studio:recht.einreichung.1"},
+   "studio:recht.einreichung.2",
+   {"h":"studio:recht.einreichung.3"},
+   "studio:recht.einreichung.4",
+   {"h":"studio:recht.einreichung.5"},
+   "studio:recht.einreichung.6",
+   "studio:recht.einreichung.7",
+   "studio:recht.einreichung.8",
+   {"h":"studio:recht.einreichung.9"},
+   "studio:recht.einreichung.10",
+   "studio:recht.einreichung.11",
+   {"h":"studio:recht.einreichung.12"},
+   "studio:recht.einreichung.13",
+   {"h":"studio:recht.einreichung.14"},
+   "studio:recht.einreichung.15"
+  ] },
+  "datenschutz": { "titel": "studio:recht.datenschutz.titel", "entwurf": false, "kennung": "RT-DATENSCHUTZ-1", "stand": "19.09.2026", "text": [
+   "studio:recht.datenschutz.1",
+   "studio:recht.datenschutz.2",
+   "studio:recht.datenschutz.3"
+  ] },
+  "lizenz": { "titel": "studio:recht.lizenz.titel", "entwurf": false, "kennung": "RT-LIZENZ-1", "stand": "19.09.2026", "text": [
+   "studio:recht.lizenz.1",
+   "studio:recht.lizenz.2",
+   "studio:recht.lizenz.3",
+   {"z":"studio:recht.lizenz.4","beleg":"studio:recht.lizenz.4.beleg"},
+   {"z":"studio:recht.lizenz.5","beleg":"studio:recht.lizenz.5.beleg"},
+   "studio:recht.lizenz.6"
+  ] }
+ },
+ "haken": {
+  "eupl": { "gilt": "oberflaeche", "spdx": "EUPL-1.2", "kennung": "BH-EUPL-1", "stand": "07.12.2026", "text": "studio:beitragHakenEupl.text" },
+  "nutzungsrecht": { "gilt": "vorlage", "spdx": "aus-vorlagenhinweis", "kennung": "BH-NUTZUNGSRECHT-2", "stand": "07.12.2026", "text": "studio:beitragHakenNutzungsrecht.text" }
+ }
+}

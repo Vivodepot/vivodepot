@@ -36,7 +36,7 @@ function einlesen(V, bundles) {
 
 test('[Doppelt·PKA·zweimal] dasselbe Bündel zweimal eingelesen: die Vollmacht steht einmal da, jede Person einmal', async () => {
   const A = await quelle();
-  const bundles = A.kbvPkaVollmacht(JETZT, { sensibel: true }).bundles;
+  const bundles = A.formatDocuments('kbv-pka', JETZT, { sensibel: true }).bundles;
   assert.ok(bundles.length > 0, 'Positivkontrolle: das Tor ist offen');
   const B = await leer();
   einlesen(B, bundles);
@@ -51,7 +51,7 @@ test('[Doppelt·PKA·gefüllt] das Bündel in das Depot, aus dem es stammt: kein
   const A = await quelle();
   const vorher = { zeilen: vollmachten(A).length, personen: personen(A) };
   assert.ok(vorher.zeilen >= 1, 'Vorbedingung: die Quelle trägt eine Vollmacht');
-  const bundles = A.kbvPkaVollmacht(JETZT, { sensibel: true }).bundles;
+  const bundles = A.formatDocuments('kbv-pka', JETZT, { sensibel: true }).bundles;
   assert.ok(bundles.length > 0, 'Positivkontrolle: das Tor ist offen');
   einlesen(A, bundles);
   assert.equal(vollmachten(A).length, vorher.zeilen, 'die vorhandene Vollmacht bekommt keinen Zwilling');

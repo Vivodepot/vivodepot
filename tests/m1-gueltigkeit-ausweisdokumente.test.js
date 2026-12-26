@@ -6,7 +6,7 @@
    Felder (die Bürgerin hat das Dokument vor sich) — die Anwendung schlägt
    nur einen Wert VOR (§ 6 Abs. 1 PAuswG / § 5 Abs. 1 PassG: zehn Jahre,
    unter 24 Jahren bei Ausstellung sechs), gesetzt wird nie automatisch.
-   Dieselbe Linie wie notvertretungAblaufText/W-7: BERECHNET, NIE GESPEICHERT.
+   Dieselbe Linie wie representationExpiryText/W-7: BERECHNET, NIE GESPEICHERT.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -58,9 +58,9 @@ test('[M1] reisepass_gueltig: die Altersstufe am Feld rechnet mit dem Geburtsdat
   try {
     V.sektorFeldSetzen('identity', 'birthDate', '2010-03-02');   // am 2026-03-01 noch 15, unter der Grenze 16 des Felds
     V.sektorFeldSetzen('mobility', 'passportIssuedOn', '2026-03-01');
-    const unter = V._fristHinweisFuerFeld('passportValidUntil', null, V.getData().sektoren.mobility, new Date('2026-03-01'));
+    const unter = V._fristHinweisFuerFeld('passportValidUntil', null, V.getData().sektoren.mobility, new Date('2026-03-01'), 'mobility.passportValidUntil');
     V.sektorFeldSetzen('identity', 'birthDate', '2010-03-01');   // am 2026-03-01 genau 16
-    const ab = V._fristHinweisFuerFeld('passportValidUntil', null, V.getData().sektoren.mobility, new Date('2026-03-01'));
+    const ab = V._fristHinweisFuerFeld('passportValidUntil', null, V.getData().sektoren.mobility, new Date('2026-03-01'), 'mobility.passportValidUntil');
     assert.match(unter, /01\.03\.2029/, 'unter der Grenze: 36 Monate aus dem Feld, Geburtsdatum sektorübergreifend gelesen');
     assert.match(ab, /01\.03\.2033/, 'ab der Grenze: 84 Monate aus dem Feld');
   } finally { p.zurueck(); }
@@ -71,7 +71,7 @@ test('[M1] ohne Ausstellungsdatum kein Vorschlag beim Reisepass — kein Erfinde
   await V.depotAnlegen('m1-pw');
   V.akteurSelbstErklaeren('Tester');
   V.sektorFeldSetzen('identity', 'birthDate', '2002-03-02');
-  const text = V._fristHinweisFuerFeld('passportValidUntil', null, V.getData().sektoren.mobility, new Date());
+  const text = V._fristHinweisFuerFeld('passportValidUntil', null, V.getData().sektoren.mobility, new Date(), 'mobility.passportValidUntil');
   assert.equal(text, '');
 });
 

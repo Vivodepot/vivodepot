@@ -113,6 +113,8 @@ const {
   produktTextErzeugen, leseTextErzeugen, _regionDateien, erscheinungsbildSchriftenVorBacken, ZUTATENLISTE_REGION,
 } = require('./lib/produkt-text-erzeugen.js');
 
+const { kernMitBibliotheken, wieAusgeliefert: textWieAusgeliefert } = require('./lib/bibliotheken-einsetzen.js');
+const { namesFunctionLeftOut } = require('./lib/format-code.js');
 const REPO = path.join(__dirname, '..');
 
 // Marke-Achse-Plan §5/§6 Schritt 6 (14.09.2026, Produktentscheidung „Option A"):
@@ -221,7 +223,7 @@ function _ohneAbWerkNutzlast(quelle, datei) {
       const { innenStart, innenEnde } = _regionSpanne(ergebnis, region, datei);
       ergebnis = ergebnis.slice(0, innenStart) + '\n' + _regionLinksseite(region) + ' = ' + region.nativerWert + ';\n' + ergebnis.slice(innenEnde);
     }
-    return require('./lib/csp-nach-bau.js').cspNeutral(ergebnis);
+    return require('./lib/csp-nach-bau.js').cspNeutral(require('./lib/app-angaben.js').plaetzeLeeren(ergebnis));
   }
   for (const region of AB_WERK_REGIONEN) {
     if (!_regionDateien(region).includes('vivodepot.html')) continue;
@@ -249,9 +251,32 @@ function _ohneAbWerkNutzlast(quelle, datei) {
   ergebnis = ergebnis.replace(/(<html\b[^>]*\blang=")[^"]*(")/, '$1*$2');
   // (14.12.2026): ebenso die Seitenbeschreibung aus dem Leitsatz des Sprachmoduls; der Kern trägt die leere Stelle, auf die sie zurückgeht.
   ergebnis = ergebnis.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="">');
+  // (22.12.2026): ebenso Name, Farbe, Manifest und Icons aus den App-Angaben des Rezepts.
+  ergebnis = require('./lib/app-angaben.js').plaetzeLeeren(ergebnis);
+  // (22.12.2026): ebenso die Texte vor dem Start, die der Backschritt je Sprache in die Plätze data-ab-werk-… setzt.
+  ergebnis = require('./lib/produkt-text-erzeugen.js').vorStartNeutral(ergebnis);
   // U2-ADR-470: die CSP-Hashes folgen den Blöcken, also auch den Regionen oben — für den Vergleich ein Platzhalter.
   ergebnis = require('./lib/csp-nach-bau.js').cspNeutral(ergebnis);
   return ergebnis;
+}
+
+/* Die App-Angaben ab Werk (22.12.2026), wie das Erscheinungsbild: nennt die Auswahl keine und trägt der Text leere Plätze, kommen die
+   beiden Module von Vivodepot dazu. Wer eine eigene Marke oder Sprache mitbringt, bringt beide Teile mit. produktTextErzeugen selbst
+   bleibt streng (leerer Platz ohne Modul wirft); die Vorgabe steht hier, beim Zusammenstellen. */
+function _appAngabenErgaenzen(text, unsignierteModule) {
+  const P = require('./lib/produkt-text-erzeugen.js');
+  const p = P.appAngabenPlaetze(text);
+  if (!p.meta.length && !p.manifest && !p.navicon && !p.adressen) return;
+  const eigene = unsignierteModule.filter((m) => m.roh && m.roh.modulTyp === P.APP_ANGABEN_TYP);
+  if (eigene.length) {
+    // Eigene Marke: Impressum und Datenschutz am Herkunftsort bleiben die der Urheberin (U2-ADR-400), nur die Felder des Herkunftsorts kommen dazu.
+    if (!p.adressen || eigene.some((m) => P.HERKUNFTSORT_FELDER.some((feld) => m.roh[feld]))) return;
+    const [marke] = require('./lib/vier-produkte.js').APP_ANGABEN_PFADE.map(_unsigniertesModulLesen);
+    const felder = ['modulTyp', 'moduleVersion', 'id', 'herkunft', ...P.HERKUNFTSORT_FELDER].filter((feld) => marke.roh[feld] !== undefined);
+    unsignierteModule.push({ ...marke, roh: Object.fromEntries(felder.map((feld) => [feld, marke.roh[feld]])) });
+    return;
+  }
+  unsignierteModule.push(...require('./lib/vier-produkte.js').APP_ANGABEN_PFADE.map(_unsigniertesModulLesen));
 }
 
 /* Liest die Modulauswahl-Datei. Anders als `buendelListeAusDatei` (das ein leeres
@@ -341,19 +366,49 @@ function vorbedingungenPruefen({ slug, bundlePfad }) {
    (`__abWerkServiceWorkerVorhanden = true`) und der sw.js des Repos daneben (dieselbe, die mit dem Stand ausgeliefert
    wird). Ohne den Schalter bleibt es beim Einzeldatei-Produkt. Anlass: eine Prüfung von außen baute
    aus dem öffentlichen Stand nach und bekam genau in dieser einen Zeile eine andere Prüfsumme als SECURITY.md. */
-function konfektionieren({ ziel, slug, modulauswahl, vorDepotKonfigurationInhaltFn, unsignierteModulDateien, subdepotPalette, kernQuelle, mitEntwicklerleiste, mitTestflaeche, wieAusgeliefert }) {
+/* `formats` (U2-ADR-146, addendum 2026-12-23): the format files the recipe names, e.g. ['vcard']; without it the product carries all. A format
+   module that names a function of a file left out is not added either. */
+function konfektionieren({ ziel, slug, modulauswahl, vorDepotKonfigurationInhaltFn, unsignierteModulDateien, subdepotPalette, kernQuelle, mitEntwicklerleiste, mitTestflaeche, wieAusgeliefert, formats }) {
   const zielOrdner = path.join(ziel, slug);
   fs.mkdirSync(zielOrdner, { recursive: true });
   const kernZiel = path.join(zielOrdner, 'vivodepot.html');
   // Aus dem öffentlichen Stand gebaut, trägt die Wurzeldatei die Zuschnitt-Kopfzeile; ein Produkt trägt die Quellzeile
   // (WURZEL_KOPFZEILE, tools/lib/wurzel-kopfzeile.js). So bleiben die Bytes gleich, woher der Kern auch kommt.
-  const kernText = wurzelKopfzeileZuruecksetzen(kernQuelle !== undefined ? kernQuelle : fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
+  // Die Ab-Werk-Listen stehen im Repo leer; jeder Kern, auch eine übergebene Quelle, geht nur gefüllt und mit Fremdbibliotheken ins Produkt.
+  const kernText = textWieAusgeliefert(wurzelKopfzeileZuruecksetzen(kernQuelle !== undefined ? kernQuelle : fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8')), { formats });
   const unsignierteModule = (unsignierteModulDateien || []).map(_unsigniertesModulLesen);
   // Das Erscheinungsbild ab Werk (v894, U2-ADR-473 Nachtrag): nennt die Auswahl kein eigenes Erscheinungsbild-Modul und trägt
   // der Kern die Region, kommt „heute" dazu — wie ein nativer Rückfall, nie ein nacktes Produkt. produktTextErzeugen selbst
   // bleibt streng (Region ohne Modul wirft); die Vorgabe steht hier, beim Zusammenstellen, nicht im Backschritt.
   if (kernText.includes('/* AB_WERK_ERSCHEINUNGSBILD_PRODUKT:BEGIN */') && !unsignierteModule.some((m) => m.roh && m.roh.modulTyp === 'erscheinungsbild')) {
     unsignierteModule.push(_unsigniertesModulLesen(require('./lib/vier-produkte.js').ERSCHEINUNGSBILD_AB_WERK_PFAD));
+  }
+  _appAngabenErgaenzen(kernText, unsignierteModule);
+  // Ebenso die Format-Module ab Werk (22.12.2026): was die Auswahl nicht selbst nennt, kommt dazu; ohne sie böte das Produkt kein Format
+  // an, auch nicht die eigene Sicherung. produktTextErzeugen bleibt streng und bricht ohne sie ab.
+  if (kernText.includes('/* AB_WERK_FORMAT_EINTRAEGE:BEGIN */')) {
+    const kennung = (m) => m.roh && (m.roh.modulTyp === 'formatEintrag' || m.roh.modulTyp === 'formatZuordnung') ? m.roh.modulTyp + ':' + (m.roh.format || m.roh.zuordnung) : null;
+    const da = new Set(unsignierteModule.map(kennung).filter(Boolean));
+    unsignierteModule.push(...require('./lib/vier-produkte.js').FORMAT_EINTRAG_PFADE.map(_unsigniertesModulLesen)
+      .filter((m) => !da.has(kennung(m)) && !namesFunctionLeftOut(m.roh, formats, REPO)));
+  }
+  // Ebenso die Inhalts-Module ab Werk (22.12.2026): was die Auswahl nicht selbst nennt, kommt dazu, sonst fehlten Statuskarten,
+  // Ereignis-Achse und die Umzugsgruppen für ältere Depots. produktTextErzeugen bleibt streng und bricht ohne sie ab.
+  if (kernText.includes('/* AB_WERK_INHALT_QUELLEN:BEGIN */')) {
+    const da = new Set(unsignierteModule.filter((m) => m.roh && m.roh.modulTyp === 'inhalt').map((m) => m.roh.inhalt));
+    unsignierteModule.push(...require('./lib/vier-produkte.js').INHALT_MODUL_PFADE.map(_unsigniertesModulLesen).filter((m) => !da.has(m.roh.inhalt)));
+  }
+  // Ebenso das gemeinsame Modul der Feld-Umzüge, wenn die Auswahl keines nennt (ein eigenes mit leerer Liste zählt als genannt).
+  if (kernText.includes('/* AB_WERK_FELD_UMZUEGE:BEGIN */') && !unsignierteModule.some((m) => m.roh && m.roh.modulTyp === 'feldUmzuege')) {
+    unsignierteModule.push(_unsigniertesModulLesen(require('./lib/vorlage-aufloesen.js').vorlageAufloesen(REPO, require('./lib/vier-produkte.js').FELD_UMZUEGE_PFAD)));
+  }
+  // Ebenso der Bereichs-Katalog (23.12.2026): aus ihm bildet der Kern die eingebauten Bereichs-Kennungen, ohne ihn baut produktTextErzeugen nicht.
+  if (kernText.includes('const BEREICH_IDS_EINGEBAUT = Object.freeze(Object.keys(') && !unsignierteModule.some((m) => m.roh && m.roh.modulTyp === 'bereicheNativ')) {
+    unsignierteModule.push(_unsigniertesModulLesen(require('./lib/vorlage-aufloesen.js').vorlageAufloesen(REPO, require('./lib/vier-produkte.js').BEREICHE_NATIV_KATALOG_PFAD)));
+  }
+  // Der Grundstil ebenso (23.12.2026): trägt der Kern leere Stilelemente und nennt die Auswahl keinen, kommt der Grundstil ab Werk dazu.
+  if (kernText.includes('\n<style id="schutz-stil">\n</style>') && !unsignierteModule.some((m) => m.roh && m.roh.modulTyp === 'grundstil')) {
+    unsignierteModule.push(_unsigniertesModulLesen(require('./lib/vier-produkte.js').GRUNDSTIL_PFAD));
   }
   // (12.09.2026): die Bedingung ist der Dateisatz, nicht das Produkt — abgeleitet
   // aus PRODUKT_DATEISATZ, nicht hart codiert, damit sie mitzieht, sollte sw.js hier je wieder
@@ -367,6 +422,7 @@ function konfektionieren({ ziel, slug, modulauswahl, vorDepotKonfigurationInhalt
   const { text, module, bauplanOffen } = produktTextErzeugen(kernText, { modulauswahl, vorDepotKonfigurationInhaltFn, unsignierteModule, serviceWorkerVorhanden, mitEntwicklerleiste, mitTestflaeche, zutatenliste });
   // U2-ADR-494: ohne die Test-Option verlässt kein Erzeugnis mit Test-Fläche diesen Weg (auch nicht aus einem Kern ohne Marken).
   if (mitTestflaeche !== true) require('./lib/produkt-text-erzeugen.js').testflaecheVerweigern(text, 'konfektionieren ' + slug);
+  if (mitTestflaeche !== true) require('./lib/produkt-text-erzeugen.js').vorStartPlaetzeVerweigern(text, 'konfektionieren ' + slug);
   // U2-ADR-470: zuletzt die CSP-Hashes der eingesetzten Blöcke (tools/lib/csp-nach-bau.js).
   fs.writeFileSync(kernZiel, require('./lib/csp-nach-bau.js').cspNachBau(text), 'utf8');
   if (wieAusgeliefert) fs.copyFileSync(path.join(REPO, 'sw.js'), path.join(zielOrdner, 'sw.js'));
@@ -391,10 +447,14 @@ function konfektionieren({ ziel, slug, modulauswahl, vorDepotKonfigurationInhalt
 function leseAppKonfektionieren({ ziel, slug, unsignierteModulDateien, leseQuelle }) {
   const zielOrdner = path.join(ziel, slug);
   fs.mkdirSync(zielOrdner, { recursive: true });
-  const unsignierteModule = (unsignierteModulDateien || []).map(_unsigniertesModulLesen);
-  const leseText = leseQuelle !== undefined ? leseQuelle : fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
+  // Die Textsätze der Lese-App kommen aus ihrem eigenen Rezept, wenn das Produktrezept keine mitbringt.
+  const unsignierteModule = require('./lib/lese-fertigen.js').mitEigenenModulen((unsignierteModulDateien || []).map(_unsigniertesModulLesen));
+  const leseText = require('./lib/ab-werk-listen.js').listenFuellen(leseQuelle !== undefined ? leseQuelle : fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8'));
+  _appAngabenErgaenzen(leseText, unsignierteModule);
+  const LF = require('./lib/lese-fertigen.js');
+  LF.zusicherungenPruefen(leseText, unsignierteModule, LF.summenBeleg(LF.ordnerQuelle(path.join(REPO, 'tools'))), true);
   fs.writeFileSync(path.join(zielOrdner, 'vivodepot-lesen.html'),
-    require('./lib/csp-nach-bau.js').cspNachBau(leseTextErzeugen(leseText, { unsignierteModule }).text), 'utf8');
+    require('./lib/csp-nach-bau.js').cspNachBau(leseTextErzeugen(kernMitBibliotheken(leseText), { unsignierteModule }).text), 'utf8');
   return { ordner: zielOrdner, dateien: [...LESE_DATEISATZ] };
 }
 

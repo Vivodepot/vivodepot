@@ -23,7 +23,7 @@
    GEMESSEN AM KANON b199d0d15 vor dem Fix: rot in Stufe 42 (`schutzbefohlene`),
    44 (`pflegedienst_kontakt`), 50 (`verwaltung.ks_*`), 65 (die Korb-1-Listen des
    Schnitt-Glieds 3 fehlten der Lese-App ganz — `_korb1MehrwertigMigrieren`) und 85
-   (`vj_versicherungen`). Behoben mit `_foldStrukturStufenLesen`, `_foldStufe85Lesen` und
+   (`vj_versicherungen`). Behoben mit `structureSteps` (migrations/reader-legacy.js), `_situationstextInListe` und
    dem bytegleichen Korb-1-Spiegel (vivodepot-lesen.html). Rot-Beweis per Mutation unten.
 
    GRENZE, benannt: (1) prüft Text-Felder (auswahl/datum/Referenzen rendert die
@@ -42,12 +42,13 @@ const { ladeKern } = require('./load-kern.js');
 
 const REPO = path.join(__dirname, '..');
 const LESEN = path.join(REPO, 'vivodepot-lesen.html');
-/* Die drei Einhängezeilen des Fixes — der Rot-Beweis entfernt alle drei. */
+/* Die Einhängezeilen des Fixes — der Rot-Beweis entfernt alle, am gebauten Text: die erste steht in migrations/reader-legacy.js. */
+const gebaut = () => require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(LESEN);
 const EINHAENGEZEILEN = Object.freeze([
-  '_foldStrukturStufenLesen(obj);   // B8: Kern-Stufen 42, 44, 50 — s. dort',
-  '  _foldStufe85Lesen(obj);\n',
+  '    structureSteps(depot, areas, entries, aside);\n',
+  '    _situationstextInListe(obj, u);\n',
   '  _korb1MehrwertigMigrieren(obj);\n',
-  '  _foldDokumenttypenLesen(obj);\n',
+  '  READER_LEGACY.documentTypes(obj, earlier);\n',
 ]);
 const TEXT = new Set(['text', 'textarea']);
 
@@ -73,6 +74,7 @@ function kernSichtbareTexte(K, d) {
     if (!werte) continue;
     for (const s of b.sektionen || []) for (const f of s.felder || []) {
       if (f.sensibel) continue;
+      if (((d.sensibelFelder || {})[b.id] || {})[f.id] === true) continue;   // von der Stufe als sensibel markiert: die Lese-App hält es zurück
       const w = werte[f.id];
       if (TEXT.has(f.typ) && typeof w === 'string' && w.trim()) raus.push({ pfad: b.id + '.' + f.id, wert: w });
       if (f.typ === 'liste' && Array.isArray(w)) for (const e of w) for (const u of f.unterFelder || []) {
@@ -174,8 +176,8 @@ test('[B8] jede Kern-Stufe der Stufenliste kommt in der Lese-App an', () => {
 
 /* 48, 53 und 62 sind rot, obwohl sie selbst nichts Neues migrieren: ihre Alt-Dateien tragen Vorsorge-Zeilen
    mit dem alten Code `vorsorgevollmacht`, den erst der Spiegel von Stufe 86 übersetzt — Aussage (3). */
-test('[B8·Rot-Beweis] ohne die B8-Aufrufe sind genau die Stufen 42, 44, 48, 50, 53, 62, 65, 84, 85 und 86 rot', () => {
-  let quelle = fs.readFileSync(LESEN, 'utf8');
+test('[B8·Rot-Beweis] ohne die B8-Aufrufe sind genau die Stufen 42, 44, 48, 50, 53, 62, 63, 65, 84, 85 und 86 rot', () => {
+  let quelle = gebaut();
   for (const z of EINHAENGEZEILEN) {
     assert.equal(quelle.split(z).length, 2, 'die Einhängezeile steht genau einmal — sonst trifft die Mutation nichts: ' + z);
     quelle = quelle.replace(z, '/* MUTATION: B8-Aufruf entfernt */\n');
@@ -186,49 +188,65 @@ test('[B8·Rot-Beweis] ohne die B8-Aufrufe sind genau die Stufen 42, 44, 48, 50,
   try {
     const rot = [];
     for (const st of MIT_FIXTURE.filter(produktDa)) if (stufePruefen(kernFuer(st), leseAus(mutant, st.produkt), st).abweichungen.length) rot.push(st.nach);
-    assert.deepEqual(rot, [42, 44, 48, 50, 53, 62, 65, 84, 85, 86], 'die Probe misst, was der Fix leistet');
+    assert.deepEqual(rot, [42, 44, 48, 50, 53, 62, 63, 65, 84, 85, 86], 'die Probe misst, was der Fix leistet');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
 
-/* Der Korb-1-Spiegel ist bytegleich zum Kern — sonst wäre er eine Nachpflege-Stelle, die still veraltet. */
-function korb1Block(datei) {
+/* Die Umzugstabellen kommen in Kern und Lese-App aus denselben Inhalts-Modulen (seit 23.12.2026). Verglichen wird, was beide gebaut lesen,
+   und die Funktion Zeichen für Zeichen; im Quelltext beider steht nur die Zeile, die das Modul liest. */
+const TABELLEN_AUS_MODUL = Object.freeze({ _KORB1_GRUPPEN: "inhaltAusModul('korb1-gruppen', 'liste')",
+  _DOKUMENTTYPEN_FRUEHER: "inhaltAusModul('dokumenttypen-frueher', 'objekt')", DOKUMENTTYP_ALT_ZU_NEU_84: '_DOKUMENTTYPEN_FRUEHER.schema84 || Object.freeze({})',
+  DOKUMENTTYP_ALT_ZU_NEU_L4: '_DOKUMENTTYPEN_FRUEHER.schema86 || Object.freeze({})', _PRO_IDENTITAET_FRUEHER: "inhaltAusModul('pro-identitaet-frueher', 'objekt')",
+  _SITUATIONSFELDER_FRUEHER: "inhaltAusModul('situationsfelder-frueher', 'objekt')" });
+function funktionsText(datei, kopf) {
   const t = fs.readFileSync(path.join(REPO, datei), 'utf8');
-  const s = t.indexOf('const _KORB1_GRUPPEN = Object.freeze([');
-  const f = t.indexOf('function _korb1MehrwertigMigrieren(d) {');
-  assert.ok(s >= 0 && f > s, datei + ': Korb-1-Deklarationen nicht gefunden');
-  return t.slice(s, t.indexOf('\n}\n', f) + 3);
+  const f = t.indexOf(kopf);
+  assert.ok(f > 0, datei + ': ' + kopf + ' nicht gefunden');
+  return t.slice(f, t.indexOf('\n}\n', f) + 3);
 }
 
-test('[B8·Drift] _KORB1_GRUPPEN und _korb1MehrwertigMigrieren sind in Kern und Lese-App Zeichen für Zeichen gleich', () => {
-  assert.equal(korb1Block('vivodepot-lesen.html'), korb1Block('vivodepot.html'));
-});
-
-/* Die Dokumenttyp-Tabellen sind bytegleich zum Kern — dieselbe Begründung wie beim Korb-1-Spiegel. */
-function tabellenBlock(datei, name) {
-  const t = fs.readFileSync(path.join(REPO, datei), 'utf8');
-  const s = t.indexOf('const ' + name + ' = Object.freeze(');
-  assert.ok(s >= 0, datei + ': ' + name + ' nicht gefunden');
-  const enden = ['\n});\n', '\n]);\n'].map((e) => t.indexOf(e, s)).filter((i) => i > 0);
-  return t.slice(s, Math.min(...enden) + 4);
-}
-
-test('[B8·Drift] DOKUMENTTYP_ALT_ZU_NEU_84/_L4 und PERSONEN_SCHLUESSEL_ALT_ZU_NEU_88 sind in Kern und Lese-App Zeichen für Zeichen gleich', () => {
-  for (const name of ['DOKUMENTTYP_ALT_ZU_NEU_84', 'DOKUMENTTYP_ALT_ZU_NEU_L4', 'PERSONEN_SCHLUESSEL_ALT_ZU_NEU_88']) {
-    assert.equal(tabellenBlock('vivodepot-lesen.html', name), tabellenBlock('vivodepot.html', name), name);
+test('[B8·Drift] die Umzugstabellen haben in Kern und Lese-App dieselbe Quelle und denselben Inhalt, die gemeinsamen Funktionen sind gleich', () => {
+  for (const kopf of ['function _korb1MehrwertigMigrieren(d) {', 'function _situationstextInListe(ziel, u) {']) {
+    assert.equal(funktionsText('vivodepot-lesen.html', kopf), funktionsText('vivodepot.html', kopf), kopf);
+  }
+  const { V: K } = ladeKern();
+  const { sandbox } = require('./load-lesen.js').ladeLesen();
+  for (const [name, quelle] of Object.entries(TABELLEN_AUS_MODUL)) {
+    for (const datei of ['vivodepot-lesen.html', 'vivodepot.html']) {
+      assert.equal(fs.readFileSync(path.join(REPO, datei), 'utf8').split('const ' + name + ' = ' + quelle + ';').length, 2, datei + ': ' + name + ' kommt aus dem Modul');
+    }
+    assert.ok(K[name] && Object.keys(K[name]).length > 0, 'der gebackene Kern trägt ' + name);
+    assert.equal(require('node:vm').runInContext('JSON.stringify(' + name + ')', sandbox), JSON.stringify(K[name]), name);
   }
 });
 
+/* Die früheren Namen im Personenregister (Schema 88) lesen beide aus `bereich-ablauf`, je über ihren eigenen Zugriff auf das Modul. */
+test('[B8·Drift] die früheren Namen des Personenregisters kommen in Kern und Lese-App aus demselben Modul und sind gleich', () => {
+  for (const [datei, zugriff] of [['vivodepot.html', 'PERSON_ENTRIES'], ['vivodepot-lesen.html', '_PERSON_ENTRIES_LESEN']]) {
+    assert.equal(fs.readFileSync(path.join(REPO, datei), 'utf8').split('const PERSONEN_SCHLUESSEL_ALT_ZU_NEU_88 = ' + zugriff + '.previousKeys || Object.freeze([]);').length, 2, datei);
+  }
+  const { sandbox } = require('./load-lesen.js').ladeLesen(), soll = [['geburtsdatum', 'birthDate'], ['geburtsjahr', 'yearOfBirthIfTheExactDayIs'], ['geburtsort', 'birthPlace']];
+  assert.deepEqual(kopie(ladeKern().V.PERSONEN_SCHLUESSEL_ALT_ZU_NEU_88), soll);
+  assert.deepEqual(JSON.parse(require('node:vm').runInContext('JSON.stringify(PERSONEN_SCHLUESSEL_ALT_ZU_NEU_88)', sandbox)), soll);
+});
+
+test('[B8·50] steht am neuen Ort schon eine Angabe, bleibt sie in der Lese-App stehen wie im Kern', () => {
+  const L = leseAus(null);
+  L.setData(L._foldVollmachtenLesen({ schemaVersion: 49, sektoren: { verwaltung: { ks_wasser_ort: 'Keller' }, krisenvorsorge: { ks_wasser_ort: 'Garage' } } }));
+  const da = JSON.stringify(L.getData().sektoren);
+  assert.ok(da.includes('Garage') && !da.includes('Keller'));
+});
 /* Stufe 52, Gate-Regel: nur 'ja' (oder Details) trägt eine Instrument-Zeile. Rot-Beweis per Mutation der
-   einen Zeile in `_foldVorsorgeWeitereInstrumenteLesen`, die 'ja' verlangt — zurück auf „jeder Wert". */
+   einen Zeile in `gateYes` (migrations/reader-legacy.js), die das Ja verlangt (`yes`, aus der Angabe des Moduls) — zurück auf „jeder Wert". */
 test('[B8·Rot-Beweis·52] ein verneintes Gate ohne die Ja-Regel zeigt eine Verfügung, die es nicht gibt', () => {
-  const quelle = fs.readFileSync(LESEN, 'utf8');
-  const ZEILE = "    const gateJa = gateRoh === 'ja';\n";
+  const quelle = gebaut();
+  const ZEILE = '    return answer === yes;\n';
   assert.equal(quelle.split(ZEILE).length, 2, 'die Ja-Regel steht genau einmal — sonst trifft die Mutation nichts');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'b8-gate-'));
   const mutant = path.join(tmp, 'vivodepot-lesen.html');
-  fs.writeFileSync(mutant, quelle.replace(ZEILE, "    const gateJa = gateRoh != null && gateRoh !== '';   /* MUTATION */\n"));
+  fs.writeFileSync(mutant, quelle.replace(ZEILE, "    return answer != null && answer !== '';   /* MUTATION */\n"));
   try {
     const st = MIT_FIXTURE.find((s) => s.nach === 52 && /patientenverf_vorhanden/.test(s.was));
     assert.ok(st, 'Vorbedingung: die Stufe-52-Probe mit verneintem Gate');
@@ -243,7 +261,12 @@ test('[B8·Rot-Beweis·52] ein verneintes Gate ohne die Ja-Regel zeigt eine Verf
     LOk.setData(LOk._foldVollmachtenLesen(kopie(roh)));
     const ok = (LOk.getData().sektoren.advanceCare || {}).provisionInstruments || [];
     assert.ok(!ok.some((z) => z && z.instrument === 'living-will'), 'mit der Ja-Regel: keine Patientenverfügungs-Zeile für „nein"');
-    assert.equal(LOk.getData().sektoren.advanceCare.patientenverf_vorhanden_frueher, 'nein', 'das „nein" bleibt im Rettungsfeld, wie im Kern');
+    assert.ok(!Object.keys(LOk.getData().sektoren.advanceCare || {}).some((k) => /^patientenverf_vorhanden/.test(k)), 'das „nein" liegt nicht unter einem Schlüssel ohne Feld');
+    const K = ladeKern().V.depotNormalisieren(kopie(roh));
+    assert.ok(/: nein$/m.test(K.sektoren.identity.furtherDetails) && K.sensibelFelder.identity.furtherDetails === true, 'im Kern steht das „nein" in der Notiz, als sensibel');
+    roh.sektoren.identitaet = { notizen_start: 'Eigene Worte' };
+    LOk.setData(LOk._foldVollmachtenLesen(kopie(roh)));
+    assert.ok(String(LOk.sektorHTML('identity')).includes('Eigene Worte'), 'die eigenen Worte der Person bleiben in der Lese-App sichtbar');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

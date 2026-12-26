@@ -1,6 +1,6 @@
 {
   "format": "showcaseSzenen/1",
-  "hinweis": "Stationen der Vorführ-Schleife und Hinweistexte, DE/EN. Reihenfolge: Ordnung zuerst, der Notfall spät und in einem Satz. `ansicht` muss in VORFUEHRUNG_ANSICHTEN des Kerns stehen.",
+  "hinweis": "Stationen der Vorführ-Schleife und Hinweistexte, DE/EN. Reihenfolge: Ordnung zuerst, der Notfall spät und in einem Satz. `ansicht` muss in vorfuehrungAnsichten() des Kerns stehen.",
   "stationSekunden": 8,
   "leerlaufSekunden": 90,
   "warnSekunden": 10,

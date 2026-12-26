@@ -5,6 +5,7 @@
    Zeichen ergibt nicht dieselbe Datei, über der Grenze des Kerns entsteht keine Serie. Dass der Zerleger der des Kerns ist,
    prüft tools/build-qr-teile.js --check. Unter tests/mit-modul/, weil jsQR ein externes Modul ist. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -12,7 +13,7 @@ const { ladeGenerator, GEN_PATH } = require('../load-generator.js');
 const { ladeLesen } = require('../load-lesen.js');
 
 function mitQr(geladen) {
-  const html = fs.readFileSync(GEN_PATH, 'utf8');
+  const html = mitBibliothekenLesen(GEN_PATH);
   const a = html.indexOf('<script id="qrcode_VivodepotInline">');
   const b = html.indexOf('</script>', a);
   vm.runInContext(html.slice(html.indexOf('>', a) + 1, b), geladen.sandbox);

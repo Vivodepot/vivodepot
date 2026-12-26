@@ -188,12 +188,12 @@ async function alleAusgaben(V) {
   const raus = [];
   const dazu = (name, wert) => raus.push({ name, text: typeof wert === 'string' ? wert : JSON.stringify(wert) });
   for (const sensibel of [false, true]) {
-    for (const def of V.EXPORT_FORMATE) dazu('format:' + def.id + (sensibel ? '+sensibel' : ''), await Promise.resolve(def.baue({ sensibel })));
+    for (const def of V.formatListe('export')) dazu('format:' + def.id + (sensibel ? '+sensibel' : ''), await Promise.resolve(def.baue({ sensibel })));
     dazu('vollExportJSON' + (sensibel ? '+sensibel' : ''), V.vollExportJSON({ sensibel }));
     dazu('vollDepotModell' + (sensibel ? '+sensibel' : ''), V.vollDepotModell({ sensibel }));
     for (const b of V.bereicheAlle()) dazu('bereichVollModell:' + b.id + (sensibel ? '+sensibel' : ''), V.bereichVollModell(b.id, { sensibel }));
   }
-  dazu('notfallKernModell', V.notfallKernModell());
+  dazu('cardModel', V.cardModel());
   dazu('angehoerigenCacheModell', V.angehoerigenCacheModell());
   dazu('empfaengerZuschnittModell:alle-bausteine', V.empfaengerZuschnittModell({ id: 'k1', name: 'Probe', bausteine: V.empfaengerBausteineAlle().map((b) => b.id) }));
   return raus;
@@ -208,7 +208,7 @@ function ausgabeBefunde(ausgaben, spuren) {
 test('[Antwort-Seed·nie in einer Ausgabe] kein Export-Format, kein Voll-Export (auch Umzug), kein PDF-Modell, kein Ausschnitt trägt den Seed', async () => {
   const { V, spuren } = await depotMitSeedUndInhalt();
   const ausgaben = await alleAusgaben(V);
-  assert.ok(ausgaben.length >= V.EXPORT_FORMATE.length * 2 + 6, 'Positivkontrolle: die Ausgaben sind erzeugt (' + ausgaben.length + ')');
+  assert.ok(ausgaben.length >= V.formatListe('export').length * 2 + 6, 'Positivkontrolle: die Ausgaben sind erzeugt (' + ausgaben.length + ')');
   assert.ok(ausgaben.some((a) => a.name === 'vollExportJSON+sensibel' && a.text.length > 1000), 'Positivkontrolle: der Umzug trägt Inhalt');
   assert.deepEqual(ausgabeBefunde(ausgaben, spuren), []);
   assert.ok(hatSeed(V), 'Vorbedingung: der Seed liegt im Depot, die Ausgaben lassen ihn nur weg');

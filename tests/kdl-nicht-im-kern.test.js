@@ -6,10 +6,10 @@
    Die KDL (DVMD e.V.) steht unter GPL-3.0-or-later. Vivodepot backt sie nie ein — die Person lädt sie selbst
    (tests/kdl-selbst-laden.test.js). Dafür kennt der Kern genau die zwei Codes, die er braucht, und die System-URL.
    DIE KLASSE, fünf Prüfungen:
-     1. Kern (immer, ohne Paket): kein @vd-terminologie-Block „kdl“, KDL_GEBRAUCHT trägt genau zwei Codes, die URL steht
-        genau in KDL_SYSTEM.
-     2. Kern (mit Paket): die KDL-Codes im Kern sind genau diese zwei — ein dritter ist rot —, und kein mehrwortiger
-        KDL-Anzeigetext steht darin, der nicht zugleich ein IHE-D-Text ist.
+     1. Format-Modul und Kern (immer, ohne Paket): die Zeile `kdl` trägt genau zwei Codes und die URL genau einmal; der Kern nennt
+        weder Code noch URL noch Bezugsquelle und trägt keinen @vd-terminologie-Block „kdl“ (seit 23.12.2026, vorher im Kern).
+     2. Mit Paket: im Modul stehen genau diese zwei KDL-Codes — ein dritter ist rot —, im Kern keiner, und kein mehrwortiger
+        KDL-Anzeigetext steht in einem von beiden, der nicht zugleich ein IHE-D-Text ist.
      3. Jede versionierte Datei (mit Paket): kein KDL-Code mit seinem Anzeigetext in der Nähe, und kein mehrwortiger
         KDL-Text überhaupt — Kommentare, Fixtures, Doku.
      4. Die erfundenen Texte der Proben gleichen keinem amtlichen Text (Rot-Beweis: ein amtlicher Text wird erkannt).
@@ -29,6 +29,8 @@ const { bereichPruefen, textPruefen } = require('../tools/kdl-historie-pruefen.j
 
 const REPO = path.join(__dirname, '..');
 const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const MODUL_PFAD = path.join(REPO, 'tools', 'format-module', 'zuordnung-format-angaben-modul.json');
+const MODUL = fs.readFileSync(MODUL_PFAD, 'utf8');
 const CACHE = process.env.FHIR_PACKAGES || path.join(os.homedir(), '.fhir', 'packages');
 const NAEHE = 160;
 
@@ -52,25 +54,34 @@ function iheDTexte() {
 const OHNE_PAKET = KDL ? false : 'ungemessen: KDL-Paket fehlt (dvmd.kdl.r4#2025.0.1 nicht im Cache ' + CACHE + ') — Einlesen, Tor, tar/gzip und Abweisung laufen trotzdem gegen ein erfundenes Paket (tests/kdl-selbst-laden.test.js)';
 
 // 1 — ohne Paket
-function gebraucht(quelle) {
-  const z = (quelle.match(/const KDL_GEBRAUCHT = Object\.freeze\(\{([^}]*)\}\)/) || [])[1];
-  return z == null ? null : [...z.matchAll(/'([A-Z]{2}\d{6})'/g)].map((m) => m[1]);
+const angabenAus = (modul) => (JSON.parse(modul).zeilen || {}).kdl || {};
+const gebraucht = (modul) => Object.values(angabenAus(modul).codes || {});
+const ohneSchema = (url) => String(url).replace(/^https?:\/\//, '');
+function modulOhnePaket(modul) {
+  const funde = [];
+  const a = angabenAus(modul);
+  const g = gebraucht(modul);
+  if (g.length !== 2) funde.push('die Zeile kdl trägt nicht genau zwei Codes (' + g.length + ')');
+  if (!a.system) funde.push('die KDL-URL fehlt');
+  else if (modul.split(ohneSchema(a.system)).length !== 2) funde.push('die KDL-URL steht nicht genau einmal im Modul');
+  return funde;
 }
 function kernOhnePaket(quelle) {
   const funde = [];
+  const a = angabenAus(MODUL);
   if (/@vd-terminologie kdl\b/.test(quelle)) funde.push('@vd-terminologie kdl');
-  const g = gebraucht(quelle);
-  if (!g || g.length !== 2) funde.push('KDL_GEBRAUCHT trägt nicht genau zwei Codes (' + (g ? g.length : 'fehlt') + ')');
-  const url = (quelle.match(/const KDL_SYSTEM = '([^']+)'/) || [])[1];
-  if (!url) funde.push('KDL_SYSTEM fehlt');
-  else if (quelle.split(url.replace(/^https?:\/\//, '')).length !== 2) funde.push('die KDL-URL steht nicht genau einmal (in KDL_SYSTEM)');
+  for (const c of gebraucht(MODUL)) if (quelle.includes(c)) funde.push('KDL-Code im Kern: ' + c);
+  for (const u of [a.system, a.quelle]) if (quelle.includes(ohneSchema(u))) funde.push('KDL-Adresse im Kern: ' + u);
+  // Die Fassungen stehen allein im Modul; der Kern liest sie dort und führt keine eigene Liste (23.12.2026).
+  if (!/source\.fassungen\.includes\(r\.version\)/.test(quelle)) funde.push('die Fassungsliste kommt nicht aus dem Modul');
+  if (/\bKDL_[A-Z]/.test(quelle)) funde.push('eine eigene KDL-Konstante im Kern');
   return funde;
 }
 // 2 — Kern mit Paket
 const KDL_CODE = /\b[A-Z]{2}\d{4}(?:\d{2})?\b/g;
-function kernMitPaket(quelle, kdl, iheD) {
+function mitPaket(quelle, kdl, iheD, erlaubteCodes) {
   const codes = new Set(kdl.map((k) => k.code));
-  const erlaubt = new Set(gebraucht(quelle) || []);
+  const erlaubt = new Set(erlaubteCodes);
   const funde = [];
   let m;
   KDL_CODE.lastIndex = 0;
@@ -95,21 +106,23 @@ function versionierteDateien() {
     .split('\0').filter(Boolean).filter((f) => fs.existsSync(path.join(REPO, f)) && fs.statSync(path.join(REPO, f)).isFile());
 }
 
-test('[KDL·Kern] kein KDL-Block, genau zwei Codes in KDL_GEBRAUCHT, die URL genau einmal', () => {
-  assert.deepEqual(kernOhnePaket(KERN), []);
-  assert.deepEqual(gebraucht(KERN), ['AM160103', 'AM160199'], 'die zwei Codes aus U2-ADR-468');
+test('[KDL·Kern] kein KDL-Block, genau zwei Codes im Format-Modul, die URL genau einmal', () => {
+  assert.deepEqual(modulOhnePaket(MODUL), []);
+  assert.deepEqual(gebraucht(MODUL), ['AM160103', 'AM160199'], 'die zwei Codes aus U2-ADR-468');
+  assert.deepEqual(kernOhnePaket(KERN), [], 'der Kern nennt nichts davon');
 });
 
-test('[KDL·Kern·Rot-Beweis] ein gebackener Block, ein dritter Code in KDL_GEBRAUCHT und eine zweite URL werden gefunden', () => {
+test('[KDL·Kern·Rot-Beweis] ein gebackener Block, ein dritter Code im Format-Modul und eine zweite URL werden gefunden', () => {
   assert.deepEqual(kernOhnePaket(KERN + '\n/* @vd-terminologie kdl — Herkunft: Probe */'), ['@vd-terminologie kdl']);
-  const drei = KERN.replace(/(const KDL_GEBRAUCHT = Object\.freeze\(\{[^}]*)\}\)/, "$1, dritte: 'ZZ999999' })");
-  assert.equal(kernOhnePaket(drei).length, 1);
-  assert.match(kernOhnePaket(drei)[0], /nicht genau zwei/);
-  assert.deepEqual(kernOhnePaket(KERN + '\n// http://dvmd.de/fhir/CodeSystem/kdl'), ['die KDL-URL steht nicht genau einmal (in KDL_SYSTEM)']);
+  assert.deepEqual(kernOhnePaket(KERN + '\n// http://dvmd.de/fhir/CodeSystem/kdl'), ['KDL-Adresse im Kern: http://dvmd.de/fhir/CodeSystem/kdl']);
+  assert.deepEqual(kernOhnePaket(KERN + '\n// ' + gebraucht(MODUL)[0]), ['KDL-Code im Kern: ' + gebraucht(MODUL)[0]]);
+  assert.deepEqual(kernOhnePaket(KERN.replace('source.fassungen.includes(r.version)', "['2025', '2099'].includes(r.version)")), ['die Fassungsliste kommt nicht aus dem Modul']);
+  assert.deepEqual(kernOhnePaket(KERN + "\nconst KDL_FASSUNGEN = ['2025'];"), ['eine eigene KDL-Konstante im Kern']);
+  const drei = JSON.parse(MODUL); drei.zeilen.kdl.codes.dritte = 'ZZ999999';
+  assert.deepEqual(modulOhnePaket(JSON.stringify(drei)), ['die Zeile kdl trägt nicht genau zwei Codes (3)']);
+  const zwei = JSON.parse(MODUL); zwei.zeilen.json.hinweis += ' http://dvmd.de/fhir/CodeSystem/kdl';
+  assert.deepEqual(modulOhnePaket(JSON.stringify(zwei)), ['die KDL-URL steht nicht genau einmal im Modul']);
 });
-
-
-
 
 test('[KDL·Paket] mit dem Paket: im Kern genau die zwei Codes und kein KDL-Text; im Repo kein Code mit Text und kein mehrwortiger Text; erfundene Texte gleichen keinem amtlichen; die Historie erkennt Code und Text', { skip: OHNE_PAKET }, () => {
   /* EIN Test für alles, was das KDL-Paket im lokalen Cache braucht (eine benannte Aussetzung ohne Paket, Unit-Skip-Ratsche). */
@@ -118,11 +131,12 @@ test('[KDL·Paket] mit dem Paket: im Kern genau die zwei Codes und kein KDL-Text
     assert.ok(KDL.length > 500, 'Ausbeute: das Paket liefert die Begriffe (' + KDL.length + ')');
     const iheD = iheDTexte();
     assert.ok(iheD.size > 50, 'Ausbeute: die IHE-D-Texte werden gelesen (' + iheD.size + ')');
-    assert.deepEqual(kernMitPaket(KERN, KDL, iheD), []);
+    assert.deepEqual(mitPaket(KERN, KDL, iheD, []), [], 'im Kern kein KDL-Code');
+    assert.deepEqual(mitPaket(MODUL, KDL, iheD, gebraucht(MODUL)), [], 'im Modul nur die zwei');
     // Rot-Beweis: ein dritter Code und ein Text — aus dem Paket gebildet, damit kein Text in dieser Datei steht.
-    const rest = KDL.find((k) => /99$/.test(k.code) && /\s/.test(k.display) && !iheD.has(k.display) && !gebraucht(KERN).includes(k.code));
-    const gepflanzt = KERN + '\n/* DR 2 (KDL ' + rest.code + ', ' + rest.display + ') */';
-    assert.deepEqual(kernMitPaket(gepflanzt, KDL, iheD).sort(), ['dritter Code ' + rest.code, 'Text zu ' + rest.code].sort());
+    const rest = KDL.find((k) => /99$/.test(k.code) && /\s/.test(k.display) && !iheD.has(k.display) && !gebraucht(MODUL).includes(k.code));
+    const gepflanzt = MODUL + '\n/* DR 2 (KDL ' + rest.code + ', ' + rest.display + ') */';
+    assert.deepEqual(mitPaket(gepflanzt, KDL, iheD, gebraucht(MODUL)).sort(), ['dritter Code ' + rest.code, 'Text zu ' + rest.code].sort());
   }
   // ── [KDL·Repo·Paket]
   {
@@ -142,7 +156,7 @@ test('[KDL·Paket] mit dem Paket: im Kern genau die zwei Codes und kein KDL-Text
     }
     assert.deepEqual(funde, []);
     // Rot-Beweis: Code und Text in einer Zeile, und mit dem Text vor dem Code.
-    const v = KDL.find((k) => k.code === gebraucht(KERN)[0]);
+    const v = KDL.find((k) => k.code === gebraucht(MODUL)[0]);
     assert.deepEqual(paare('- DR 1: KDL `' + v.code + '` ' + v.display, KDL), [v.code]);
     assert.deepEqual(paare('„' + v.display + '“ (' + v.code + ')', KDL), [v.code]);
     assert.deepEqual(paare('- DR 1: KDL `' + v.code + '`, Text im Paket', KDL), []);
@@ -160,7 +174,7 @@ test('[KDL·Paket] mit dem Paket: im Kern genau die zwei Codes und kein KDL-Text
   // ── [KDL·Historie·Paket]
   {
     const iheD = iheDTexte();
-    const v = KDL.find((k) => k.code === gebraucht(KERN)[0]);
+    const v = KDL.find((k) => k.code === gebraucht(MODUL)[0]);
     assert.deepEqual(textPruefen('KDL ' + v.code + ' (' + v.display + ')', KDL, iheD), ['KDL-Code ' + v.code + ' mit seinem Text']);
     assert.deepEqual(textPruefen('DocumentReference mit KDL ' + v.code, KDL, iheD), []);
   }

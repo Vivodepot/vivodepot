@@ -52,7 +52,7 @@ function depotMit(modul, sprache) {
 }
 
 test('[U2-ADR-331·Ausbeute] die Erhebung findet überhaupt Zustands-Blöcke und Schlüssel', () => {
-  const quelle = require('node:fs').readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
+  const quelle = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot-lesen.html'));
   const r = E.erheben(quelle);
   assert.ok(r.treffer.length >= 4,
     'ohne Fundstellen erhebt sie nichts und die Sperre wäre leer — gefunden: ' + r.treffer.length);
@@ -65,14 +65,16 @@ test('[U2-ADR-331·Ausbeute] die Erhebung findet überhaupt Zustands-Blöcke und
 test('[U2-ADR-331·Anker] jede Klasse mit den Warn-Farben steht im Anker der Erhebung', () => {
   /* Der Anker ist bewacht, nicht geglaubt. Eine neue Zustands-Klasse fände die Erhebung nicht
      von selbst — diese Gegenprobe ist der Ersatz dafür. */
-  const quelle = require('node:fs').readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
-  assert.deepEqual(E.gegenprobe(quelle).join(','), '',
+  const quelle = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot-lesen.html'));
+  const stil = require('../tools/lib/lese-fertigen.js').mitLeseStil(quelle);   // die Farben stehen im Modul
+  assert.ok(stil.includes('var(--warn-bg)'), 'der Stil ist da, sonst fände die Gegenprobe nichts');
+  assert.deepEqual(E.gegenprobe(stil).join(','), '',
     'eine Klasse trägt die Warn-Farben, steht aber nicht in ZUSTAND_KLASSEN — der Anker ist unvollständig');
 });
 
 test('[U2-ADR-331·Sperre] die erzeugte Liste in der Lese-App ist die erhobene', () => {
   const { V } = ladeLesen();
-  const quelle = require('node:fs').readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
+  const quelle = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot-lesen.html'));
   assert.equal(V.ZUSICHERUNGS_SCHLUESSEL_LESEN.join('|'), E.erheben(quelle).schluessel.join('|'),
     'Sperrliste und Erhebung müssen dieselbe Menge sein — sonst ist die Liste wieder gepflegt');
 });

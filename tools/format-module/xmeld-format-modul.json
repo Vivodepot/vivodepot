@@ -21,10 +21,148 @@
     "nurImport": true,
     "akzeptiert": ".xml,application/xml,text/xml",
     "erkennen": {
-      "wandler": "xmeld.erkennen@1"
+      "wandler": "text-muster.erkennen@1",
+      "mit": {
+        "eines": [
+          {
+            "muster": "urn:xoev-de:[\\w.-]*xmeld",
+            "flags": "i"
+          },
+          {
+            "muster": "xmlns(:\\w+)?=\"http:\\/\\/www\\.osci\\.de\\/xmeld\\d+\"",
+            "flags": ""
+          },
+          {
+            "muster": "<(\\w+:)?(natuerliche[Pp]erson|personendaten)[\\s>/]",
+            "flags": ""
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "xmeld.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "xml",
+        "wurzel": [
+          "//personendaten",
+          "//natuerlichePerson",
+          "//natuerlicheperson",
+          "//person",
+          "."
+        ],
+        "knoten": {
+          "wohnung": {
+            "aus": "wohnung",
+            "wo": {
+              "pfad": "statusderwohnung/code",
+              "gleich": [
+                "0",
+                "1"
+              ]
+            },
+            "sonstErste": true
+          },
+          "anschrift": [
+            "$wohnung//anschrift.inland",
+            "$wohnung//anschrift",
+            "//anschrift",
+            "$wohnung"
+          ],
+          "ausweis": [
+            "//ausweisdaten",
+            "."
+          ]
+        },
+        "felder": [
+          {
+            "zuordnung": "xmeld-identitaet",
+            "werte": {
+              "vorname": {
+                "stelle": [
+                  "//vornamen",
+                  "//vorname"
+                ],
+                "wert": [
+                  {
+                    "alle": "//name"
+                  },
+                  "."
+                ]
+              },
+              "nachname": {
+                "stelle": [
+                  "//familienname.unstrukturiert",
+                  "//familienname"
+                ],
+                "wert": [
+                  {
+                    "alle": "//name"
+                  },
+                  "."
+                ]
+              },
+              "geburtsname": {
+                "stelle": [
+                  "//geburtsname.unstrukturiert",
+                  "//geburtsname"
+                ],
+                "wert": [
+                  {
+                    "alle": "//name"
+                  },
+                  "."
+                ]
+              },
+              "geburtsdatum": {
+                "wert": [
+                  "//geburtsdatum//jahrMonatTag",
+                  "//geburtsdatum"
+                ],
+                "pruefverfahren": "birth-date"
+              },
+              "geburtsort": "//geburtsort",
+              "nationalitaet": {
+                "alle": [
+                  "//staatsangehoerigkeit",
+                  "//staatsangehörigkeit"
+                ],
+                "wert": [
+                  "code",
+                  "."
+                ],
+                "alsListe": true
+              },
+              "strasse": [
+                "$anschrift//strasse",
+                "$anschrift//straße"
+              ],
+              "hausnummer": "$anschrift//hausnummer",
+              "plz": [
+                "$anschrift//postleitzahl",
+                "$anschrift//plz"
+              ],
+              "ort": [
+                "$anschrift//wohnort",
+                "$anschrift//ort"
+              ],
+              "familienstand": {
+                "wert": [
+                  "//familienstandsangabe",
+                  "//familienstand//code",
+                  "//familienstand"
+                ],
+                "werteAus": {
+                  "format": "xmeld-identitaet",
+                  "angabe": "familienstand"
+                },
+                "schreibung": "gross",
+                "sonst": "roh"
+              },
+              "ausweis_nr": "$ausweis//ausweisnummer"
+            }
+          }
+        ]
+      }
     },
     "texteGetter": {
       "label": "importXmeldLabel"

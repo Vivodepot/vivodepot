@@ -10,7 +10,7 @@
    2308224a): eine Heuristik über den FUNKTIONSRUMPF (statt über den Namen)
    findet fünf echte, eigenständig gerenderte Sichten außerhalb des Namens-
    musters — `wiedereinstiegHinweisZeigen`, `zeigeInternenWiedereintritt`,
-   `passwortWechselAbschlussZeigen`, `notfallblattOeffnen`, `zeigeSchlussSicht`.
+   `passwortWechselAbschlussZeigen`, `openHandSheet`, `zeigeSchlussSicht`.
    Von Hand geprüft (nicht nur gezählt): jede rendert einen eigenen Inhalt
    (eigenes `koerperHTML`/`innerHTML`), keine ist nur ein Umweg zu einer
    bereits gezählten Sicht.

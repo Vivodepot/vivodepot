@@ -21,6 +21,7 @@ const LAUF_VARIABLEN = Object.freeze([
   'VD_ROTE_DATEIEN',          // rote Dateien für den Wiederholungslauf (Reporter, Wache)
   'VD_DATEI_ZEITEN',          // Zeiten je Testdatei (Reporter)
   'VD_DATEI_WANDZEIT',        // Wanduhrzeit je Testdatei (Reporter)
+  'VD_DATEI_VERLAUF',         // Verlauf je Testdatei für den Stillstand (Reporter)
   'VD_LV_ZEITEN',             // Zeiten je Schritt der Landungsvorbereitung
   'VD_WACKEL_QUARANTAENE',    // Wackel-Liste des äußeren Laufs (Wache)
   'VD_SUITE_PLATZ_GEHALTEN',  // gehaltener voller Platz des äußeren Laufs

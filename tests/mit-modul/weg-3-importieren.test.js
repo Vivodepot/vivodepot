@@ -90,7 +90,7 @@ async function probeDatei() {
   V.akteurSelbstErklaeren('Probe');
   V.sektorFeldSetzen('identity', 'givenName', 'Elisabeth');
   V.sektorFeldSetzen('identity', 'familyName', MARKER);
-  const def = [...(V.EXPORT_FORMATE || [])].find((d) => d.id === 'vcard-identitaet');
+  const def = [...(V.formatListe('export') || [])].find((d) => d.id === 'vcard-identitaet');
   const x = def.baue(def.sektor);
   const text = typeof x === 'string' ? x : JSON.stringify(x);
   const datei = path.join(os.tmpdir(), 'vd-weg3-' + process.pid + '-' + Date.now() + '.vcf');

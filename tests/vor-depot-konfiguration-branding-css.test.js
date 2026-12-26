@@ -43,7 +43,7 @@ test('[Branding-CSS] brandingAnwenden setzt alle drei Werte, wenn vorhanden', ()
   V.brandingAnwenden({ farbePrimaer: '#112233', farbeSekundaer: '#445566', schriftart: 'Inter' }, root);
   assert.equal(root.style._werte['--vd-branding-primaer'], '#112233');
   assert.equal(root.style._werte['--vd-branding-sekundaer'], '#445566');
-  assert.match(root.style._werte['--vd-branding-schriftart'], /^Inter,.*, sans-serif$/, 'Stapel endet auf sans-serif');
+  assert.match(root.style._werte['--vd-branding-schriftart'], /^Inter,.*,\s*sans-serif$/, 'Stapel endet auf sans-serif');
 });
 
 test('[Branding-CSS] brandingAnwenden ohne farbePrimaer setzt nichts, wirft nicht', () => {
@@ -126,7 +126,7 @@ test('[VDK-Integration·Rot-Beweis] ein UNSIGNIERTES Branding-Bündel wirkt NICH
   // Zusicherung bleibt unverändert und wird jetzt PRÄZISER geprüft: der eingeschleuste,
   // ungeprüfte Wert ('#abcdef') darf NIE ankommen — nur der native Rückfall darf.
   assert.notEqual(root.style._werte['--vd-branding-primaer'], '#abcdef', 'ungeprüftes Branding darf nie wirken (nurGeprueft)');
-  assert.equal(root.style._werte['--vd-branding-primaer'], V.AB_WERK_BRANDING.farbePrimaer,
+  assert.equal(root.style._werte['--vd-branding-primaer'], V.AB_WERK_BRANDING_PRODUKT.farbePrimaer,
     'ohne ein geprüftes Modul gilt Vivodepots eigener nativer Rückfall, wie bei _markeName()');
 });
 
@@ -147,6 +147,6 @@ test('[VDK-Reset] _depotSpeicherZuruecksetzen() räumt zuvor gesetztes Branding-
   // ein konfektioniertes Branding-Produkt zwischen zwei Depots kurz unmarkiert. Die Zusage aus
   // diesem Fund bleibt: Institution A darf NICHT mehr stehen.
   assert.notEqual(root.style.getPropertyValue('--vd-branding-primaer'), '#112233', 'Institution A darf nach dem Reset nicht mehr stehen');
-  assert.equal(root.style.getPropertyValue('--vd-branding-primaer'), V.AB_WERK_BRANDING.farbePrimaer,
+  assert.equal(root.style.getPropertyValue('--vd-branding-primaer'), V.AB_WERK_BRANDING_PRODUKT.farbePrimaer,
     'der Reset fällt auf Vivodepots eigenen nativen Rückfall zurück, nicht auf ein hartes Leer');
 });

@@ -5,7 +5,7 @@
    ────────────────────────────────────────────────────────────────────────
    Kern und Brücke stehen unter ihren festen Adressen (https://privat-de.vivodepot.org, https://share.vivodepot.de/austausch/) und
    kommen aus einer Route dieses Kontexts: der gebackene Kern wie in der E2E-Strecke (tests/e2e/global-setup.js), die Brücke aus
-   share/austausch/ im Repo. Die Gegenstelle ist eine Route unter https://gegenstelle.example (dieselbe Basis wie das Modul
+   share/austausch/ aus dem Fertigungsschritt. Die Gegenstelle ist eine Route unter https://gegenstelle.example (dieselbe Basis wie das Modul
    tests/fixtures/austausch/gegenstelle-probe.json). Sie spielt SMART Backend Services (smart-configuration mit ES384 und
    private_key_jwt, register-client, token) und nimmt POST DocumentReference mit 201 und Location an; sie antwortet mit CORS für
    die Herkunft der Brücke. Nichts davon geht ins Netz.
@@ -117,7 +117,7 @@ async function kontextBauen(browser, stelle) {
   const ctx = await browser.newContext();
   await ctx.route(BRUECKE_HERKUNFT + '/austausch/**', (r) => {
     const name = new URL(r.request().url()).pathname.replace(/^\/austausch\//, '');
-    const datei = path.join(W, 'share', 'austausch', name);
+    const datei = path.join(require('../../tools/lib/seiten-fertigen.js').fertigerOrdner(), 'austausch', name);   // wie ausgeliefert
     if (!/^[a-z-]+\.(html|js|css)$/.test(name) || !fs.existsSync(datei)) return r.fulfill({ status: 404, body: '' });
     const typ = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css' }[name.split('.').pop()];
     return r.fulfill({ status: 200, contentType: typ, body: fs.readFileSync(datei) });

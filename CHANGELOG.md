@@ -19,6 +19,185 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1117] – 2026-12-26
+
+### Geändert
+- **Neuer Aufbau der Anwendung:** Sprachen, Inhalte, Rechtsräume, Gestaltung und Ausgabeformate liegen jetzt in eigenen Modulen. Das Programm selbst enthält davon keine festen Texte mehr. Eine automatische Prüfung achtet darauf, dass es so bleibt. Vorhandene Depots lassen sich weiter öffnen.
+- Beim Öffnen einer älteren Datei werden Angaben, die inzwischen ein anderes Feld haben, diesem Feld zugeordnet. Weicht eine Angabe von einer vorhandenen ab oder passt sie zu keinem Eintrag eindeutig, steht sie in der Regel mit ihrer Bezeichnung bei der Person unter „Weitere Angaben“. Dieses Feld ist danach als sensibel markiert, bis es neu freigegeben wird. Die Lese-App ändert eine ältere Datei nicht. Kann sie eine Angabe keinem Feld zuordnen, steht bei „Weitere Angaben“ der Hinweis „Hinterlegt, nur mit Freigabe sichtbar“.
+- Fristen an einzelnen Feldern, die Gültigkeit von Angaben und Links und das Datum auf der Kopie einer Antwort stehen in der Schreibweise der gewählten Sprache. Bisher standen sie dort als Jahr-Monat-Tag. In Exporten für andere Programme ändert sich das Datum nicht.
+- Wo Dokumentnamen bei den Prüfterminen und Vorschläge für Ablageorte alphabetisch stehen, gelten die Regeln der gewählten Sprache. Bisher galt die Sprache des Browsers.
+- Studio: Einrichtungen mit einem Namen in griechischer, kyrillischer, georgischer, arabischer oder hebräischer Schrift bekommen eine eigene Kennung. Bisher bekamen solche Einrichtungen im selben Land dieselbe.
+- Aussteller: Zum Ausstellen gehört ein Verzeichnis der Institutionen. Es wird einmal angelegt und nach jedem Ausstellen als Datei gespeichert. Beim nächsten Mal die zuletzt gespeicherte Datei auswählen. Ist eine Anbieter-ID dort schon mit einem anderen Schlüssel eingetragen, wird sie abgelehnt. Ein neuer Schlüssel derselben Institution wird beim einzelnen Ausstellen ausdrücklich bestätigt.
+- Viele Texte in den Dialogen zum Exportieren und einige beim Importieren sind neu formuliert. Sie verwenden jetzt die Wörter auswählen, exportieren und importieren. Vor dem Export steht zum Beispiel „Wählen Sie aus, was exportiert wird.“
+- Wenn Sie einen Bereich, einen Anlass oder eine eigene Auswahl exportieren, stehen nicht ausgewählte Angaben im Dialog unter „Nicht exportiert“ (bisher „Nicht mitgeschickt“). Angaben, die ein Format nicht abbilden kann, sind dort mit „in diesem Format nicht möglich“ gekennzeichnet. Am Ende des Dialogs steht, wie viele Angaben ausgewählt und nicht ausgewählt sind.
+- „Selbst zusammenstellen“ hat neue Beschriftungen: Die beiden Listen heißen „Ausgewählt“ (bisher „Das geht mit“) und „Verfügbare Angaben“ (bisher „Angebot“). Die Knöpfe heißen „Hinzufügen“ und „Entfernen“ (bisher „Aufnehmen“ und „Wieder weg“). Der Knopf zum Speichern einer Zusammenstellung heißt „Speichern“ (bisher „Behalten“). Der Satz unter dem Suchfeld entfällt.
+- Auch die Hilfe zum Exportieren, zum Weitergeben und zu besonders geschützten Angaben sagt jetzt, was exportiert wird und was nicht.
+- Viele Fehlermeldungen in der Anwendung, im Studio, auf der Seite „An eine Stelle senden“ und in der Pod-Brücke sind neu formuliert, ebenso die Meldung der Lese-App, wenn sich ein PDF nicht erstellen lässt. Bisher standen dort interne Kürzel oder technische Meldungen.
+- Entfernen Sie eine Person, die noch verwendet wird, steht über den betroffenen Stellen jetzt „Nach dem Entfernen fehlt der Name hier:“.
+- Pod-Brücke: Die Rückfrage beim Abmelden ist kürzer. Sie nennt die Zahl der Dateien, die noch in Ihrem Pod liegen, und spricht vom Löschen statt vom Zurücknehmen. Löschen können Sie die Dateien dort, wenn Sie Ihren Speicher bestätigt haben.
+- Die Anzeige der Passwortstärke erkennt Groß- und Kleinbuchstaben jetzt in jeder Schrift, zum Beispiel auch in der griechischen. Bisher zählten als Buchstaben nur a bis z, die Umlaute und ß. Ein Passwort mit anderen Buchstaben kann deshalb eine andere Stufe zeigen als bisher. Das gilt auch für neue Passwörter bei Weitergaben: Dort wird nur die Stufe „stark“ angenommen. Bestehende Weitergaben öffnen wie bisher.
+- Studio: Antragsdateien für Herausgeber haben eine neue Fassung. Bisherige Antragsdateien werden weiter gelesen. Ältere Fassungen des Studios können neue Antragsdateien nicht lesen.
+- Vorgeschlagene Dateinamen und die Bezeichnung der Dateiart im Speicherdialog stehen jetzt in der Sprache der Anwendung. Bisher waren einige davon immer deutsch. Das gilt auch für Dateinamen im Studio und in der Lese-App. Die deutschen Bezeichnungen bleiben gleich. Trägt ein Depot das Erscheinungsbild einer Einrichtung, beginnen auch die Namen von Freigabe-Dateien mit dem Namen dieser Einrichtung.
+- Beim Importieren und Vergleichen stehen Angaben in den Anführungszeichen der gewählten Sprache. Bisher waren es immer die deutschen.
+- Beim Importieren eines europäischen Bildungsnachweises mit Titel in mehreren Sprachen wird der Titel in der Sprache der Anwendung übernommen, wenn er in dieser Sprache vorliegt. Bisher hatte Deutsch Vorrang. Bereits importierte Nachweise behalten ihren Titel.
+- Studio: Einige Schaltflächen und Meldungen, die bisher immer deutsch waren, stehen jetzt in der gewählten Sprache.
+- Lese-App: Bei Vorsorgedokumenten steht die Angabe „vorhanden“ jetzt in der gewählten Sprache. Bisher war sie immer deutsch.
+- Die Übersicht vor dem PDF des ganzen Depots und vor dem PDF eines Bereichs nennt jetzt auch Personen und Dokumente. Vor der Kalenderdatei steht neu eine Übersicht der Termine. Geschützte Einträge sind nicht vorausgewählt. Geschützte Dokumente und als „Privat“ markierte Personen sind gekennzeichnet.
+- Vor dem Export der Patientenkurzakte stehen auch Anschrift, Geschlecht und Vorsorgedokumente mit den Bevollmächtigten zur Wahl.
+- Die Lese-App zeigt Angaben aus älteren Dateien in dem Bereich, in dem sie in der Datei stehen.
+- Beim Öffnen eines Depots vergleichen Anwendung und Lese-App die Module darin mit einer signierten Liste der mitgelieferten Module.
+
+### Behoben
+- Beim Öffnen einer älteren Datei wurden abweichende Angaben in einigen Fällen überschrieben oder entfernt, zum Beispiel bei Testament, Vorsorgevollmacht und Krisenvorsorge. In diesen Fällen bleiben sie jetzt erhalten. Angaben, die eine frühere Fassung bereits entfernt und gespeichert hat, werden nicht wiederhergestellt.
+- Vorlagen: Feldnamen können in jeder Schrift stehen. Zwei Felder einer Vorlage mit verschiedenen Namen haben im Depot jeweils einen eigenen Platz.
+- Ein Datum, das es im Kalender nicht gibt, zum Beispiel der 30. Februar, wird jetzt auch in Listen abgelehnt. Ein solches Geburtsdatum wird beim Importieren aus FHIR-, vCard- und XMeld-Dateien und aus Geburtsurkunden nach XPersonenstand nicht mehr übernommen.
+- Studio: Die Vorprüfung gibt für Erscheinungsbilder mit Logo wieder ein Ergebnis. Bisher stand dort, dass das Studio diese Art nicht vorab prüft. Bricht die Vorprüfung ab, nennt sie die Angabe, bei der sie abgebrochen ist, und den nächsten Schritt. Lässt sich die Angabe nicht bestimmen, steht das dort.
+- Einträge einer Liste, deren Felder direkt im Bereich stehen, lassen sich wieder entfernen. Der Knopf „Entfernen“ war dort nicht sichtbar.
+- Beim Import aus der alten Vivodepot-App (Beta-Version) konnten Angaben ohne Meldung fehlen, zum Beispiel eine zweite, abweichende Nummer oder ein eigener Text zu einer Ja/Nein-Frage. Bei einem neuen Import stehen solche Angaben im passenden Bereich oder im Feld „Weitere Angaben“. In bereits importierten Depots fehlen sie weiterhin; Sie finden sie in der alten Datei.
+- Enthielt die Datei aus der alten Vivodepot-App Impfungen, brach der Import ab, nachdem ein Teil der Angaben schon gespeichert war. Das ist behoben. Bricht ein Import ab, bleibt das Depot jetzt, wie es war.
+- Einstellungen, „Bedingung für Weitergaben“: Kennt die Anwendung eine gespeicherte Bedingung nicht, bleibt sie ausgewählt. Bisher stand dort „Keine“, und eine Änderung der Ausweichbedingung löschte sie.
+- Dateien aus einer früheren Fassung öffneten sich erst nach langer Wartezeit, wenn sie ein zusätzliches, nicht verwendetes Sprachmodul enthielten. Das ist behoben.
+- Notfallkarte: Eine Liste von Notfallkontakten, die länger als eine Seite ist, wird jetzt auf der nächsten Seite fortgesetzt. Bisher konnte sie unten aus dem Blatt laufen. In anderen PDF-Dokumenten wird ein sehr langer Name im Kopf jetzt umbrochen, und ein Tabelleneintrag, der länger als eine Seite ist, wird auf der nächsten Seite fortgesetzt. Bisher konnten sie aus dem Blatt laufen.
+- Beim Zusammenführen zweier Fassungen des Depots konnten Dokumente, Empfängerkreise, Messwerte und weitere Angaben ohne Meldung verloren gehen, wenn sie nur in einer Fassung standen. Messwerte übernimmt die Anwendung jetzt aus beiden Fassungen, bei Dokumenten und Empfängerkreisen fragt sie nach.
+- Nach dem Ablegen eines Dokuments oder dem Anlegen einer Person sichert die Anwendung die Änderung wie jede andere Eingabe. Bisher konnte der Eintrag beim Schließen verloren gehen.
+- Das PDF des ganzen Depots enthält die ausgewählten Personen. „Vollständiger Auszug“ steht dort nur, wenn nichts fehlt.
+- Beim Importieren ging eine Zeile der Vorsorgedokumente ohne Meldung verloren, wenn sie sich von einer vorhandenen nur in einer Person, einer Institution oder einem Dokument unterschied. Solche Zeilen werden jetzt übernommen.
+- Beim Importieren des Medikationsplans fehlten Angaben zur Einnahme, zum Beispiel der Wochentag einer wöchentlichen Dosis, die Einheit oder „Bedarfsmedikation“. Eine wöchentliche Dosis konnte deshalb wie eine tägliche aussehen. Diese Angaben stehen jetzt in der Dosis. Allergien, Gewicht und Hinweiszeilen übernimmt der Import nicht. Die Vorschau nennt sie. Bitte importieren Sie einen früher importierten Plan erneut und vergleichen Sie die Einträge mit dem ausgedruckten Plan. Einen unveränderten Eintrag berichtigt der Import, wenn er ihn eindeutig zuordnen kann. Sonst bleibt der bisherige Eintrag stehen, und der Eintrag aus dem Plan kommt dazu, zum Beispiel wenn ein Medikament mehrmals im Plan steht oder Sie den Eintrag geändert haben. Bitte löschen Sie dann den Eintrag, der nicht mit dem Plan übereinstimmt.
+- Beim Importieren von Medikamenten aus einer Patientenkurzakte oder einem anderen Gesundheitsdokument im Format FHIR fehlten Angaben, die nicht im Text der Dosierung standen, zum Beispiel Häufigkeit, Wochentag, „bei Bedarf“ oder Höchstmenge. Sie stehen jetzt in der Dosis. Bitte prüfen Sie bei früher importierten Medikamenten die Angaben zur Einnahme.
+- Zwei Fassungen eines Depots zusammenführen: Bricht der Vorgang ab, wird keine Angabe übernommen, und die Anwendung meldet es. Bisher konnte ein Teil schon übernommen sein. Was eine der beiden Fassungen zurückhält, zum Beispiel mit der Markierung „Privat“, kann danach trotzdem zurückgehalten sein.
+- Übersetzt ein geprüftes Sprachmodul auch den Vermerk über seine Prüfung, steht dieser Vermerk nur noch einmal hinter jedem betroffenen Satz. Bisher stand er dort sehr oft, und ein PDF zu einem Anlass konnte mehrere Seiten länger werden.
+- Beim Passwort „computer“ steht wieder der Hinweis, dass es verbreitet ist.
+
+### Sicherheit
+- VD-SEC-058 (hoch), Ergänzung: Behoben in v1117 (Lese-App).
+  Fehler: Die Behebung aus v1101 wirkte in der Lese-App nicht. Stand eine geschützte Angabe in der Datei noch in ihrem früheren Bereich, konnte ein Dokument aus der Lese-App sie ohne Freigabe enthalten. Betroffen sind die Fassungen der Lese-App ab v1077 vor v1117.
+  Behebung: Die Lese-App schützt eine solche Angabe jetzt wie im neuen Bereich.
+  Abhilfe: Lese-App v1117 verwenden. Bereits weitergegebene Dokumente ändern sich dadurch nicht.
+- VD-SEC-059 (hoch): Behoben in v1117.
+  Fehler: Namensteile, die im Export-Dialog nicht ausgewählt waren, konnten trotzdem in der Ausgabe stehen, zum Beispiel in der Fußzeile eines PDFs. Betroffen sind die Fassungen vor v1117.
+  Behebung: Die Auswahl gilt jetzt auch für Fußzeile, Absender und Identitätsnachweis und für PDFs, die erst nach dem Export-Dialog entstehen.
+  Abhilfe: Auf v1117 aktualisieren. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-061 (hoch): Behoben in v1117.
+  Fehler: In Dokumenten für eine vertretene Person konnte der Name der vertretenden Person stehen, ohne dass vorher danach gefragt wurde. Betroffen sind die Fassungen vor v1117.
+  Behebung: Die Anwendung fragt vor dem Export von Dokumenten, ob dieser Name als vertretende Person erscheinen soll. Antworten auf Anfragen nennen die vertretende Person weiterhin, damit klar ist, wer antwortet.
+  Abhilfe: Auf v1117 aktualisieren. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-062 (hoch): Behoben in v1117.
+  Fehler: Im PDF des ganzen Depots oder eines Bereichs, in Antworten und in Situationsblättern konnte der Name einer als „Privat“ markierten Person stehen. Das betraf Personen in Vorsorgedokumenten und Bevollmächtigte eines Kontos. In beiden Fällen konnte der Name auch in Datei, QR-Code und PDF für Empfängerkreise stehen, die nur einzelne Bereiche erhalten. Betroffen sind die Fassungen vor v1117.
+  Behebung: Ohne Freigabe steht dort jetzt „Privat“. Notfallkarte und Notfall-Datei nennen Bevollmächtigte weiterhin mit Name und Telefonnummer.
+  Abhilfe: Auf v1117 aktualisieren und die Depot-Datei einmal speichern, wenn darin ein eigenes Passwort für eine andere Person eingerichtet ist. Bereits weitergegebene Dateien und QR-Codes ändern sich dadurch nicht.
+- VD-SEC-063 (hoch): Behoben in v1117.
+  Fehler: Verweist ein Konto auf eine Bankvollmacht, konnte deren geschützter Ablageort ohne Freigabe im PDF der Finanzen oder des ganzen Depots stehen. Empfängerkreise, die nur einzelne Bereiche erhalten, konnten in Datei, QR-Code und PDF den Ablageort und weitere geschützte Angaben einer solchen Vollmacht bekommen. Betroffen sind die Fassungen vor v1117, bei Empfängerkreisen ab v797.
+  Behebung: Geschützte Angaben der Vollmacht bleiben dort jetzt ohne Freigabe zurück.
+  Abhilfe: Auf v1117 aktualisieren und die Depot-Datei einmal speichern, wenn darin ein eigenes Passwort für eine andere Person eingerichtet ist. Bereits weitergegebene Dateien und QR-Codes ändern sich dadurch nicht.
+- VD-SEC-064 (mittel): Behoben in v1117.
+  Fehler: Ein signiertes Modul eines anderen Herausgebers konnte ein Blatt mit der Kennung des Notfall-, Pflege- oder Bestattungsblatts mitbringen. Ein Empfängerkreis mit einem solchen Blatt konnte dann auch Angaben erhalten, die als sensibel gelten. Betroffen sind die Fassungen vor v1117.
+  Behebung: Eine gleiche Kennung genügt dafür nicht mehr. Die Ausnahme für sensible Angaben gilt bei diesen drei Kennungen nur noch für die mitgelieferten Blätter.
+  Abhilfe: Auf v1117 aktualisieren und die Depot-Datei einmal speichern, wenn darin ein eigenes Passwort für eine andere Person eingerichtet ist. Bereits weitergegebene Dateien und QR-Codes ändern sich dadurch nicht.
+- VD-SEC-065 (mittel): Behoben in v1117.
+  Fehler: Beim Export als KBV-Patientenkurzakte wurde Ihr eigener Text im Feld „Ablageort“ einer Vorsorgevollmacht ohne eigene Auswahl mit exportiert, auch wenn der Ablageort im Dialog unter „Nicht exportiert“ (bis v1110: „Nicht mitgeschickt“) stand. Betroffen sind die Fassungen ab v1077 vor v1117.
+  Behebung: Der Text steht im Dialog jetzt als eigener Punkt. Er ist nicht vorausgewählt und wird nur exportiert, wenn Sie ihn auswählen.
+  Abhilfe: Auf v1117 aktualisieren. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-066 (mittel): Behoben in v1117.
+  Fehler: Beim Export als PDF mit Anhang wurden bestimmte Zeichen im Namen des Anhangs so übernommen, dass zusätzliche Einträge in das PDF gelangen konnten. Betroffen sind App und Studio in den Fassungen vor v1117 sowie die Lese-App in den Fassungen ab v1077 vor v1117.
+  Behebung: Der Name des Anhangs wird in App, Studio und Lese-App jetzt nur noch als Text in das PDF geschrieben.
+  Abhilfe: Auf v1117 aktualisieren. PDF-Dateien, die aus fremden Dateien, Antworten oder mit fremden Modulen entstanden sind, bei Bedarf neu exportieren.
+- VD-SEC-067 (mittel): Behoben in v1117.
+  Fehler: Hatten zwei Institutionen dieselbe Anbieter-ID und je ein gültiges Zertifikat, konnte eine signierte Anfrage der einen Institution Angaben aus der Vorlage der anderen zur Freigabe anbieten. Der Aussteller wies auf eine schon vergebene Anbieter-ID nicht hin. Betroffen sind die Fassungen vor v1117.
+  Behebung: Die App unterscheidet Institutionen jetzt am Schlüssel ihres geprüften Zertifikats. Der Aussteller lehnt eine Anbieter-ID ab, die in seinem Verzeichnis der Institutionen mit einem anderen Schlüssel eingetragen ist; ein neuer Schlüssel derselben Institution wird beim einzelnen Ausstellen ausdrücklich bestätigt.
+  Abhilfe: Auf v1117 aktualisieren. Wer Zertifikate ausstellt, legt im Aussteller einmal ein Verzeichnis der Institutionen an, lädt danach immer die zuletzt gespeicherte Datei und vergleicht früher vergebene Anbieter-IDs von Hand, weil sie darin zunächst fehlen.
+- VD-SEC-068 (hoch): Behoben in v1117.
+  Fehler: Als „Privat“ markierte Kontakte konnten mit Name und Telefonnummer in Situationsblättern und in Datei, QR-Code und PDF für Empfängerkreise stehen, die nur einzelne Bereiche erhalten. Betroffen sind die Fassungen vor v1117.
+  Behebung: Solche Kontakte bleiben dort jetzt zurück. Wen Sie in einem anderen Feld selbst eintragen, zum Beispiel als Notfallkontakt, nennt die Ausgabe weiterhin.
+  Abhilfe: Auf v1117 aktualisieren und die Depot-Datei einmal speichern, wenn darin ein eigenes Passwort für eine andere Person eingerichtet ist. Bereits weitergegebene Dateien und QR-Codes ändern sich dadurch nicht.
+- VD-SEC-069 (hoch): Behoben in v1117.
+  Fehler: Einige Exporte konnten Angaben enthalten, die im Export-Dialog nicht angeboten oder nicht ausgewählt waren, zum Beispiel Anschrift und Kontaktdaten von Bevollmächtigten in der Patientenkurzakte oder nicht ausgewählte Angaben in einem PDF und seinem Anhang. Betroffen sind die Fassungen vor v1117.
+  Behebung: Anschrift und Kontaktdaten von Bevollmächtigten stehen jetzt im Export-Dialog zur Auswahl; was dort nicht ausgewählt ist, wird auch im PDF und in seinem Anhang nicht exportiert. Name und Geburtsdatum können in der Patientenkurzakte auch ohne Auswahl stehen.
+  Abhilfe: Auf v1117 aktualisieren. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-070 (hoch): Behoben in v1117.
+  Fehler: Empfängerkreise, die nur einzelne Bereiche erhalten, konnten die PDF eines importierten Gesundheitsdokuments bekommen, obwohl das Dokument selbst als sensibel zurückgehalten wurde. Datei und QR-Code nannten außerdem die Bezeichnungen aller ausgefüllten Felder, ohne deren Inhalt. Betroffen sind die Fassungen vor v1117.
+  Behebung: Eine solche PDF gilt beim Importieren jetzt ebenfalls als sensibel; früher importierte markiert die Anwendung beim Öffnen des Depots, wenn sie sich eindeutig zuordnen lassen. Die Liste der ausgefüllten Felder nennt nur noch Felder, deren Inhalt enthalten ist.
+  Abhilfe: Auf v1117 aktualisieren und die Depot-Datei einmal speichern, wenn darin ein eigenes Passwort für eine andere Person eingerichtet ist. Bereits weitergegebene Dateien und QR-Codes ändern sich dadurch nicht.
+- VD-SEC-071 (hoch): Behoben in v1117.
+  Fehler: Speicherte die Anwendung während eines Exports, konnte die Auswahl dieses Exports dauerhaft im Depot bleiben. Eine nur für diesen Export ausgewählte sensible Angabe war danach auch für spätere Weitergaben freigegeben. Betroffen sind die Fassungen vor v1117.
+  Behebung: Die Auswahl eines Exports wird nicht mehr im Depot gespeichert.
+  Abhilfe: Auf v1117 aktualisieren. Eine früher gespeicherte Auswahl bleibt im Depot: Prüfen Sie vor jedem Export, welche sensiblen Angaben schon ausgewählt sind. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-072 (niedrig): Behoben in v1117.
+  Fehler: Beim Importieren eines ganzen Depots in ein leeres Depot konnten Module aus der Datei bis zum nächsten Öffnen wirksam sein, ohne dass Sie sie ausdrücklich übernommen hatten. Betroffen sind die Fassungen vor v1117.
+  Behebung: Solche Module wirken erst, wenn Sie sie ausdrücklich übernehmen.
+  Abhilfe: Auf v1117 aktualisieren.
+- VD-SEC-073 (hoch): Behoben in v1117.
+  Fehler: Dauerhaft als geschützt markierte Angaben konnten ohne Freigabe in Vorbereitungsauszügen stehen, zum Beispiel zur Beratungshilfe, Einträge einer als Ganzes geschützten Liste auch in Situationsblättern, Antworten und Dokumenten der Lese-App, Namensteile auch in der Notfall-Datei. Betroffen sind nur Depots mit einer solchen Markierung, zum Beispiel durch den Fehler in VD-SEC-071, in den Fassungen vor v1117.
+  Behebung: Solche Angaben bleiben dort jetzt ohne Freigabe zurück.
+  Abhilfe: Anwendung und Lese-App auf v1117 aktualisieren und Vorbereitungsauszüge vor dem Weitergeben auf Vollständigkeit prüfen. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-074 (hoch): Behoben in v1117.
+  Fehler: War eine Schwangerschaft oder eine Weglaufgefährdung eingetragen und nicht freigegeben, nannte das PDF der Gesundheitsangaben oder des ganzen Depots trotzdem die Bezeichnung dieser Angabe. Schon daran war zu erkennen, dass sie eingetragen ist. Betroffen sind die Fassungen vor v1117.
+  Behebung: Ohne Freigabe steht dort nur noch ein allgemeiner Vermerk ohne die Bezeichnung. Das gilt auch für den Geburtstermin und die Umstände.
+  Abhilfe: Auf v1117 aktualisieren. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-075 (hoch): Behoben in v1117.
+  Fehler: War der Widerspruch gegen die Notvertretung durch Ehegatten eingetragen, konnte die Notfall-Datei auch E-Mail-Adressen von Bevollmächtigten sowie Name und Telefonnummer des Ehegatten enthalten. Die Notfallkarte zeigte diese Angaben nicht. Betroffen sind die Fassungen vor v1117.
+  Behebung: Der Widerspruch allein fügt diese Angaben nicht mehr hinzu.
+  Abhilfe: Auf v1117 aktualisieren. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+
+## [v1.0.1115] – 2026-12-25
+
+### Geändert
+- Beim Öffnen einer älteren Datei werden Angaben, die inzwischen ein anderes Feld haben, diesem Feld zugeordnet. Weicht eine Angabe von einer vorhandenen ab oder passt sie zu keinem Eintrag eindeutig, steht sie in der Regel mit ihrer Bezeichnung bei der Person unter „Weitere Angaben“. Dieses Feld ist danach als sensibel markiert, bis es neu freigegeben wird. Die Lese-App ändert eine ältere Datei nicht. Kann sie eine Angabe keinem Feld zuordnen, steht bei „Weitere Angaben“ der Hinweis „Hinterlegt, nur mit Freigabe sichtbar“.
+- Fristen an einzelnen Feldern, die Gültigkeit von Angaben und Links und das Datum auf der Kopie einer Antwort stehen in der Schreibweise der gewählten Sprache. Bisher standen sie dort als Jahr-Monat-Tag. In Exporten für andere Programme ändert sich das Datum nicht.
+- Wo Dokumentnamen bei den Prüfterminen und Vorschläge für Ablageorte alphabetisch stehen, gelten die Regeln der gewählten Sprache. Bisher galt die Sprache des Browsers.
+- Studio: Einrichtungen mit einem Namen in griechischer, kyrillischer, georgischer, arabischer oder hebräischer Schrift bekommen eine eigene Kennung. Bisher bekamen solche Einrichtungen im selben Land dieselbe.
+- Aussteller: Zum Ausstellen gehört ein Verzeichnis der Institutionen. Es wird einmal angelegt und nach jedem Ausstellen als Datei gespeichert. Beim nächsten Mal die zuletzt gespeicherte Datei auswählen. Ist eine Anbieter-ID dort schon mit einem anderen Schlüssel eingetragen, wird sie abgelehnt. Ein neuer Schlüssel derselben Institution wird beim einzelnen Ausstellen ausdrücklich bestätigt.
+
+### Behoben
+- Beim Öffnen einer älteren Datei wurden abweichende Angaben in einigen Fällen überschrieben oder entfernt, zum Beispiel bei Testament, Vorsorgevollmacht und Krisenvorsorge. In diesen Fällen bleiben sie jetzt erhalten. Angaben, die eine frühere Fassung bereits entfernt und gespeichert hat, werden nicht wiederhergestellt.
+- Vorlagen: Feldnamen können in jeder Schrift stehen. Zwei Felder einer Vorlage mit verschiedenen Namen haben im Depot jeweils einen eigenen Platz.
+- Ein Datum, das es im Kalender nicht gibt, zum Beispiel der 30. Februar, wird jetzt auch in Listen abgelehnt. Ein solches Geburtsdatum wird beim Importieren aus FHIR-, vCard- und XMeld-Dateien und aus Geburtsurkunden nach XPersonenstand nicht mehr übernommen.
+- Studio: Die Vorprüfung gibt für Erscheinungsbilder mit Logo wieder ein Ergebnis. Bisher stand dort, dass das Studio diese Art nicht vorab prüft. Bricht die Vorprüfung ab, nennt sie die Angabe, bei der sie abgebrochen ist, und den nächsten Schritt. Lässt sich die Angabe nicht bestimmen, steht das dort.
+
+## [v1.0.1114] – 2026-12-24
+
+### Geändert
+- Vorgeschlagene Dateinamen und die Bezeichnung der Dateiart im Speicherdialog stehen jetzt in der Sprache der Anwendung. Bisher waren einige davon immer deutsch. Das gilt auch für Dateinamen im Studio und in der Lese-App. Die deutschen Bezeichnungen bleiben gleich. Trägt ein Depot das Erscheinungsbild einer Einrichtung, beginnen auch die Namen von Freigabe-Dateien mit dem Namen dieser Einrichtung.
+- Beim Importieren und Vergleichen stehen Angaben in den Anführungszeichen der gewählten Sprache. Bisher waren es immer die deutschen.
+- Beim Importieren eines europäischen Bildungsnachweises mit Titel in mehreren Sprachen wird der Titel in der Sprache der Anwendung übernommen, wenn er in dieser Sprache vorliegt. Bisher hatte Deutsch Vorrang. Bereits importierte Nachweise behalten ihren Titel.
+- Studio: Einige Schaltflächen und Meldungen, die bisher immer deutsch waren, stehen jetzt in der gewählten Sprache.
+- Lese-App: Bei Vorsorgedokumenten steht die Angabe „vorhanden“ jetzt in der gewählten Sprache. Bisher war sie immer deutsch.
+
+### Behoben
+- Die Anzeige der Passwortstärke zählt „computer“ wieder zu den verbreiteten Passwörtern.
+
+## [v1.0.1113] – 2026-12-24
+
+### Geändert
+- Die Anzeige der Passwortstärke erkennt Groß- und Kleinbuchstaben jetzt in jeder Schrift, zum Beispiel auch in der griechischen. Bisher zählten als Buchstaben nur a bis z, die Umlaute und ß. Ein Passwort mit anderen Buchstaben kann deshalb eine andere Stufe zeigen als bisher. Das gilt auch für neue Passwörter bei Weitergaben: Dort wird nur die Stufe „stark“ angenommen. Bestehende Weitergaben öffnen wie bisher.
+- Studio: Antragsdateien für Herausgeber haben eine neue Fassung. Bisherige Antragsdateien werden weiter gelesen. Ältere Fassungen des Studios können neue Antragsdateien nicht lesen.
+
+### Behoben
+- Notfallkarte: Eine Liste von Notfallkontakten, die länger als eine Seite ist, wird jetzt auf der nächsten Seite fortgesetzt. Bisher konnte sie unten aus dem Blatt laufen. In anderen PDF-Dokumenten wird ein sehr langer Name im Kopf jetzt umbrochen, und ein Tabelleneintrag, der länger als eine Seite ist, wird auf der nächsten Seite fortgesetzt. Bisher konnten sie aus dem Blatt laufen.
+
+## [v1.0.1112] – 2026-12-24
+
+### Geändert
+- Viele Fehlermeldungen in der Anwendung, im Studio, auf der Seite „An eine Stelle senden“ und in der Pod-Brücke sind neu formuliert, ebenso die Meldung der Lese-App, wenn sich ein PDF nicht erstellen lässt. Bisher standen dort interne Kürzel oder technische Meldungen.
+- Entfernen Sie eine Person, die noch verwendet wird, steht über den betroffenen Stellen jetzt „Nach dem Entfernen fehlt der Name hier:“.
+- Pod-Brücke: Die Rückfrage beim Abmelden ist kürzer. Sie nennt die Zahl der Dateien, die noch in Ihrem Pod liegen, und spricht vom Löschen statt vom Zurücknehmen. Löschen können Sie die Dateien dort, wenn Sie Ihren Speicher bestätigt haben.
+
+### Behoben
+- Beim Import aus der alten Vivodepot-App (Beta-Version) konnten Angaben ohne Meldung fehlen, zum Beispiel eine zweite, abweichende Nummer oder ein eigener Text zu einer Ja/Nein-Frage. Bei einem neuen Import stehen solche Angaben im passenden Bereich oder im Feld „Weitere Angaben“. In bereits importierten Depots fehlen sie weiterhin; Sie finden sie in der alten Datei.
+- Enthielt die Datei aus der alten Vivodepot-App Impfungen, brach der Import ab, nachdem ein Teil der Angaben schon gespeichert war. Das ist behoben. Bricht ein Import ab, bleibt das Depot jetzt, wie es war.
+- Einstellungen, „Bedingung für Weitergaben“: Kennt die Anwendung eine gespeicherte Bedingung nicht, bleibt sie ausgewählt. Bisher stand dort „Keine“, und eine Änderung der Ausweichbedingung löschte sie.
+- Dateien aus einer früheren Fassung öffneten sich erst nach langer Wartezeit, wenn sie ein zusätzliches, nicht verwendetes Sprachmodul enthielten. Das ist behoben.
+
+## [v1.0.1111] – 2026-12-23
+
+### Geändert
+- Viele Texte in den Dialogen zum Exportieren und einige beim Importieren sind neu formuliert. Sie verwenden jetzt die Wörter auswählen, exportieren und importieren. Vor dem Export steht zum Beispiel „Wählen Sie aus, was exportiert wird.“
+- Wenn Sie einen Bereich, einen Anlass oder eine eigene Auswahl exportieren, stehen nicht ausgewählte Angaben im Dialog unter „Nicht exportiert“ (bisher „Nicht mitgeschickt“). Angaben, die ein Format nicht abbilden kann, sind dort mit „in diesem Format nicht möglich“ gekennzeichnet. Am Ende des Dialogs steht, wie viele Angaben ausgewählt und nicht ausgewählt sind.
+- „Selbst zusammenstellen“ hat neue Beschriftungen: Die beiden Listen heißen „Ausgewählt“ (bisher „Das geht mit“) und „Verfügbare Angaben“ (bisher „Angebot“). Die Knöpfe heißen „Hinzufügen“ und „Entfernen“ (bisher „Aufnehmen“ und „Wieder weg“). Der Knopf zum Speichern einer Zusammenstellung heißt „Speichern“ (bisher „Behalten“). Der Satz unter dem Suchfeld entfällt.
+- Auch die Hilfe zum Exportieren, zum Weitergeben und zu besonders geschützten Angaben sagt jetzt, was exportiert wird und was nicht.
+
+### Behoben
+- Einträge einer Liste, deren Felder direkt im Bereich stehen, lassen sich wieder entfernen. Der Knopf „Entfernen“ war dort nicht sichtbar.
+
 ## [v1.0.1110] – 2026-12-22
 
 ### Geändert

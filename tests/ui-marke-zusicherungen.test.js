@@ -183,7 +183,9 @@ test('b16-030-kein-ua-sniffing-nur-feature-detection', () => {
 
 test('b16-009b-wortmarke-im-footer', () => {
   // Seit S8 (U2-ADR-428) steht der deutsche Satz in der Moduldatei: Kern-Quelltext und Modul zusammen.
-  const verstoesse = wortmarkeVerstoesse(HTML + '\n' + fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-de-modul.json'), 'utf8'));
+  // Die Angabe der Urheberin setzt der Bau ein (tools/lib/bibliotheken-einsetzen.js).
+  const gebaut = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
+  const verstoesse = wortmarkeVerstoesse(gebaut + '\n' + fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-de-modul.json'), 'utf8'));
   assert.deepEqual(verstoesse, [], 'Wortmarke im Footer: ' + verstoesse.join(' · '));
 });
 
@@ -209,7 +211,7 @@ test('[Negativprobe] b16-030 + b16-009b feuern auf die Mutation — und nur auf 
     'Wächter blind: fehlendes Herkunftsort-Element wurde NICHT erkannt');
   assert.deepEqual(wortmarkeVerstoesse(sauberHerkunftsort), [], 'nach Rücknahme der Mutation nicht wieder grün');
   // Der Platzhalter-Text ist nur mit dem Block sauber: MIT Block grün, OHNE Block (die Wortmarke steht nirgends) rot.
-  const block = Angaben.blockErzeugen(Angaben.quelleLesen());
+  const block = Angaben.blockErzeugen(Angaben.quelleRoh());
   const platzhalter = sauberHerkunftsort.replace('"Bereitgestellt mit Vivodepot"', '"Bereitgestellt mit {urheberin}"');
   assert.deepEqual(wortmarkeVerstoesse(platzhalter + '\n' + block), [], 'Platzhalter MIT Block muss die Wortmarke tragen');
   assert.ok(wortmarkeVerstoesse(platzhalter).some((x) => /Wortmarke fehlt/.test(x)), 'Platzhalter OHNE Block trägt keine Wortmarke');

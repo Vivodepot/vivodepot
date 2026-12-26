@@ -144,6 +144,102 @@ test('[Zwischenspeicher] ladeKern({ blank: true }) und ein eigener Kern-Pfad bac
   assert.equal(backvorgaenge(() => ladeKern({ htmlPfad: path.join(REPO, 'vivodepot.html'), backen: true })).gebacken, 1);
 });
 
+/* ── Die zwei Schritte vor dem Backen: Fremdbibliotheken einsetzen, Ab-Werk-Listen füllen ── */
+const EINSETZEN = require('../tools/lib/bibliotheken-einsetzen.js');
+const LISTEN = require('../tools/lib/ab-werk-listen.js');
+function vorbereitungen(fn) {
+  const vorher = B.vorbereitungsZaehler();
+  const ergebnis = fn();
+  return { ergebnis, gerechnet: B.vorbereitungsZaehler() - vorher };
+}
+const beideSchritte = (text, wurzel) => B.listenFuellenGemerkt(B.mitBibliothekenGemerkt(text, wurzel), wurzel);
+/* Ein Wegwerf-Stand mit genau den Dateien, die die zwei Schritte lesen. */
+function wegwerfStand(fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vorbereitet-'));
+  try {
+    fs.cpSync(path.join(REPO, 'bibliotheken'), path.join(dir, 'bibliotheken'), { recursive: true });
+    // Which files these are the build itself says: the reader notes each path it is asked for.
+    const lesen = (rel) => { gelesen.add(rel); return fs.existsSync(path.join(REPO, rel)) ? fs.readFileSync(path.join(REPO, rel), 'utf8') : null; };
+    const gelesen = new Set([LISTEN.MODUL_REL]);
+    EINSETZEN.kernMitBibliotheken(KERN, { holen: Object.assign((name) => lesen('bibliotheken/' + name + '.js'), { datei: lesen }) });
+    for (const rel of gelesen) {
+      if (!fs.existsSync(path.join(REPO, rel))) continue;
+      fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+      fs.copyFileSync(path.join(REPO, rel), path.join(dir, rel));
+    }
+    return fn(dir);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+const HINWEIS_ALT = /"fassung": "v1\.0\.\d+"/;
+function hinweisAendern(dir) {
+  const p = path.join(dir, EINSETZEN.HINWEIS_DATEI);
+  const alt = fs.readFileSync(p, 'utf8');
+  const neu = alt.replace(HINWEIS_ALT, '"fassung": "v1.0.99999"');
+  assert.notEqual(neu, alt, 'Vorbedingung: der Vorlagen-Hinweis nennt eine Fassung');
+  fs.writeFileSync(p, neu);
+}
+
+test('[Zwischenspeicher·Vorbereitung] die gemerkten Schritte liefern dieselben Bytes wie die des Baus, gerechnet wird je einmal', () => {
+  B.zwischenspeicherLeeren();
+  const soll = LISTEN.listenFuellen(EINSETZEN.kernMitBibliotheken(KERN));
+  const erster = vorbereitungen(() => beideSchritte(KERN));
+  // Ein eigenes Zeichenketten-Objekt gleichen Inhalts, wie es jedes neue Lesen der Datei liefert.
+  const zweiter = vorbereitungen(() => beideSchritte(Buffer.from(KERN, 'utf8').toString('utf8')));
+  assert.equal(erster.gerechnet, 2);
+  assert.equal(zweiter.gerechnet, 0);
+  assert.equal(erster.ergebnis, soll);
+  assert.equal(zweiter.ergebnis, soll);
+});
+
+test('[Zwischenspeicher·Vorbereitung] ein veränderter Kern bekommt seinen veränderten Text, auch unter demselben Pfad', () => {
+  const { ladeKern } = require('./load-kern.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kern-veraendert-'));
+  try {
+    const p = path.join(dir, 'vivodepot.html');
+    fs.writeFileSync(p, kernMitMarke('fassung-eins'));
+    assert.ok(ladeKern({ htmlPfad: p }).html.includes('<!-- fassung-eins -->'));
+    fs.writeFileSync(p, kernMitMarke('fassung-zwei'));
+    const zwei = ladeKern({ htmlPfad: p }).html;
+    assert.ok(zwei.includes('<!-- fassung-zwei -->') && !zwei.includes('<!-- fassung-eins -->'), 'der zweite Aufruf bekam den Text des ersten');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('[Zwischenspeicher·Vorbereitung] jede geänderte Datei zählt: Vorlagen-Hinweis, eine Bibliothek, das Listen-Modul', () => {
+  wegwerfStand((dir) => {
+    B.zwischenspeicherLeeren();
+    const alt = beideSchritte(KERN, dir);
+    hinweisAendern(dir);
+    const neu = beideSchritte(KERN, dir);
+    assert.notEqual(neu, alt);
+    assert.ok(neu.includes('v1.0.99999'), 'der geänderte Vorlagen-Hinweis steht nicht im Text');
+    // Eine Bibliothek mit anderen Bytes weist der Bau ab; ein Treffer im Speicher darf das nicht verdecken.
+    const bibliothek = path.join(dir, 'bibliotheken', EINSETZEN.plaetze(KERN)[0].name + '.js');
+    fs.appendFileSync(bibliothek, '\n');
+    assert.throws(() => B.mitBibliothekenGemerkt(KERN, dir), /hat die Prüfsumme/);
+  });
+  wegwerfStand((dir) => {
+    B.zwischenspeicherLeeren();
+    beideSchritte(KERN, dir);
+    fs.rmSync(path.join(dir, LISTEN.MODUL_REL));
+    assert.throws(() => beideSchritte(KERN, dir), /fehlt; ohne die Listen entsteht kein Produkt/);
+  });
+});
+
+test('[Rot-Beweis·Vorbereitung] ein Vergleich ohne die gelesenen Dateien liefert nach einer Änderung den alten Text', () => {
+  const text = fs.readFileSync(BACKEN_PFAD, 'utf8');
+  const ohneDateien = text.replace('return eintrag.gelesen.every(([pfad, inhalt]) => lesen(pfad) === inhalt);', 'return true;');
+  assert.notEqual(ohneDateien, text, 'die Zeile, die die gelesenen Dateien vergleicht, steht nicht mehr so in der Datei');
+  const m = new Module(BACKEN_PFAD, module);
+  m.filename = BACKEN_PFAD;
+  m.paths = Module._nodeModulePaths(path.dirname(BACKEN_PFAD));
+  m._compile(ohneDateien, BACKEN_PFAD);
+  wegwerfStand((dir) => {
+    const alt = m.exports.mitBibliothekenGemerkt(KERN, dir);
+    hinweisAendern(dir);
+    assert.equal(m.exports.mitBibliothekenGemerkt(KERN, dir), alt, 'der veränderte Vergleich hat doch neu gerechnet; der Rot-Beweis misst nichts');
+  });
+});
+
 test('[Rot-Beweis] ein Vergleich ohne die Modul-Inhalte liefert nach einer Moduländerung den alten Text', () => {
   // Dieselbe Datei, im Speicher verändert: die Inhalte der Moduldateien werden nicht mehr verglichen.
   const text = fs.readFileSync(BACKEN_PFAD, 'utf8');

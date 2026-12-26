@@ -7,14 +7,14 @@
    strukturell nie erreichen.
 
    Frisch gemessen (Regel 23), NICHT wie im Auftrag angenommen für alle drei gleich:
-   - `vcardIdentitaet()` liest `feldIstSensibel()` je Feld — das ist die GLOBALE, live gelesene
+   - Die eigene Kontaktkarte (`_releasedIdentity`) liest `feldIstSensibel()` je Feld — das ist die GLOBALE, live gelesene
      `data.sensibelFelder`-Landkarte, die `exportAuswahlEphemerAnwenden()` VOR dem baue()-Aufruf
      mutiert. Ein abgewähltes Feld fehlt darum schon heute in der Karte — empirisch am gefüllten
      Depot geprüft (TEL abgewählt → fehlt in der Karte, nach dem Dialog wiederhergestellt). Der
      Dialog bleibt darum FUNKTIONAL korrekt, auch ohne dass `opt` den Erzeuger je erreicht.
-   - `vcardMenschen()` liest `data.menschen[]` direkt — kein Feld dort trägt je eine Sensibel-
+   - Die Kontakte (`_releasedPeople`) lesen `data.menschen[]` direkt — kein Feld dort trägt je eine Sensibel-
      Markierung, der Dialog zeigt Sektor-Felder aus `meine-menschen`, die der Erzeuger nie liest.
-   - `icsKalender()` liest `data.dokumente` über `prueftermineDokumente()` — der Dialog zeigt
+   - Der Kalender (`_releasedDueDates`) liest `data.dokumente` über `prueftermineDokumente()` — der Dialog zeigt
      Sektor-Felder aus `vorsorge`, eine völlig andere Datenquelle als das, was exportiert wird.
 
    Für die beiden echt kaputten Formate ist die ehrlichere Zwischenlösung (Auftragstext, Zug 1):
@@ -37,7 +37,7 @@ async function frischMitDepot() {
 
 test('jeder EXPORT_FORMATE-Eintrag: baue nimmt genau einen Parameter (opt) entgegen', async () => {
   const { V } = await frischMitDepot();
-  for (const def of V.EXPORT_FORMATE) {
+  for (const def of V.formatListe('export')) {
     assert.equal(def.baue.length, 1, def.id + ': baue(' + def.baue.length + ' Parameter) — Auswahl kann den Erzeuger nicht erreichen');
   }
 });
@@ -58,12 +58,16 @@ test('vcard-menschen: flowFormatExport ohne optionen zeigt KEINEN Auswahldialog'
   assert.equal(box.innerHTML, '__SENTINEL__', 'kein Dialog — modal-inhalt bleibt unberührt');
 });
 
-test('ics-vorsorge: flowFormatExport ohne optionen zeigt KEINEN Auswahldialog', async () => {
+/* Bis 22.12.2026 ohne Dialog, weil er Felder des Bereichs gezeigt hätte, die der Kalender nicht liest. Jetzt zeigt die Übersicht genau die
+   Termine des Kalenders (Befund PDF-TRAEGT-NICHT-ANGEBOTENES): ihr Titel nennt das Dokument. */
+test('ics-vorsorge: flowFormatExport ohne optionen bietet genau die Termine des Kalenders an', async () => {
   const { V, document } = await frischMitDepot();
-  const box = document.getElementById('modal-inhalt');
-  box.innerHTML = '__SENTINEL__';
+  V.sektorFeldSetzen('advanceCare', 'dailyRoutineActivities', 'Früh aufstehen');
+  V.dokumentAnlegen({ name: 'Vollmacht Ahorn', sektorId: 'advanceCare', gueltigAb: '2026-02-03', pruefIntervallMonate: 24 });
   assert.doesNotThrow(() => V.flowFormatExport('ics-vorsorge'));
-  assert.equal(box.innerHTML, '__SENTINEL__', 'kein Dialog — modal-inhalt bleibt unberührt');
+  const felder = [...document.getElementById('modal-inhalt').innerHTML.matchAll(/data-feld="([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(felder.length, 1);
+  assert.match(felder[0], /^dokument:/);
 });
 
 test('vcard-identitaet: flowFormatExport ohne optionen zeigt weiterhin den Auswahldialog (Regression)', async () => {

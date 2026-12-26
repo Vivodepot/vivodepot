@@ -102,3 +102,7 @@ dieses Tor bleibt nach U2-ADR-080 zu. Einen Schreiber gibt es nicht (Digest asyn
 ---
 
 *Vivodepot GmbH · 20.08.2026*
+
+## Nachtrag 24.12.2026: CSV als Formatdatei
+
+Leser und Trennzeichen für CSV stehen seither in `formats/csv.js` (U2-ADR-146, Nachtrag 24.12.2026), mit derselben Lesart und Schreibweise.

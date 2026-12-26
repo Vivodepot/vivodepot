@@ -271,19 +271,19 @@ test('[Passwort-NFC·vdkey] eine neue Hülle ist unter NFC geschützt, und die V
   assert.equal(await pbkdf2Zaehlen(() => L.entschluesseleSchluesselJwk(JSON.parse(JSON.stringify(neu)), PW_NFD)), 1);
   // Falsches Passwort mit zerlegbaren Zeichen in NFD: beide Versuche, beide scheitern.
   const falschNfd = 'Gr\u00fc\u00dfe-falsch-2026'.normalize('NFD');
-  let n = await pbkdf2Zaehlen(() => assert.rejects(() => L.entschluesseleSchluesselJwk(JSON.parse(JSON.stringify(neu)), falschNfd), /Falsche Passphrase/));
+  let n = await pbkdf2Zaehlen(() => assert.rejects(() => L.entschluesseleSchluesselJwk(JSON.parse(JSON.stringify(neu)), falschNfd), /^Error: schluesseldatei-nicht-geoeffnet$/));
   assert.equal(n, 2, 'zwei Versuche, wenn roh und NFC sich unterscheiden');
   // Ohne Unterschied (ASCII, oder schon NFC): genau ein Versuch.
-  n = await pbkdf2Zaehlen(() => assert.rejects(() => L.entschluesseleSchluesselJwk(JSON.parse(JSON.stringify(neu)), 'falsch-ascii-2026'), /Falsche Passphrase/));
+  n = await pbkdf2Zaehlen(() => assert.rejects(() => L.entschluesseleSchluesselJwk(JSON.parse(JSON.stringify(neu)), 'falsch-ascii-2026'), /^Error: schluesseldatei-nicht-geoeffnet$/));
   assert.equal(n, 1, 'ASCII: ein Versuch');
-  n = await pbkdf2Zaehlen(() => assert.rejects(() => L.entschluesseleSchluesselJwk(JSON.parse(JSON.stringify(neu)), falschNfd.normalize('NFC')), /Falsche Passphrase/));
+  n = await pbkdf2Zaehlen(() => assert.rejects(() => L.entschluesseleSchluesselJwk(JSON.parse(JSON.stringify(neu)), falschNfd.normalize('NFC')), /^Error: schluesseldatei-nicht-geoeffnet$/));
   assert.equal(n, 1, 'schon NFC: ein Versuch');
 });
 
 test('[Passwort-NFC·vdkey·Rot-Beweis] ohne den Rückfall bleibt die alte Hülle zu, ohne NFC beim Schützen die neue offen nur roh', async () => {
   const alteHuelle = await leseAppMit([SCHUETZEN_MIT_NFC]).schuetzeSchluesselJwk(JWK_PROBE, PW_NFD);
   await assert.rejects(() => leseAppMit([OEFFNEN_OHNE_RUECKFALL]).entschluesseleSchluesselJwk(JSON.parse(JSON.stringify(alteHuelle)), PW_NFD),
-    /Falsche Passphrase/, 'ohne Rückfall öffnet die alte Hülle nicht');
+    /^Error: schluesseldatei-nicht-geoeffnet$/, 'ohne Rückfall öffnet die alte Hülle nicht');
   // Die alte Hülle ist NICHT unter NFC geschützt: die Roh-Kopie öffnet sie mit der NFC-Eingabe nicht. (Gegenstück zur Probe oben.)
   await assert.rejects(() => leseAppMit([OEFFNEN_NUR_ROH]).entschluesseleSchluesselJwk(JSON.parse(JSON.stringify(alteHuelle)), PW_NFC));
 });
@@ -325,7 +325,7 @@ const MINDESTBESTAND = Object.freeze([
   'vivodepot.html|depotAnlegen|VdCrypto.setupSession',
   'vivodepot.html|subDepotEntsiegeln|depotMasterHkdfKey',
   'vivodepot.html|antwortJwePasswort|_jwePbes2Schluessel',
-  'vivodepot.html|empfaengerQrPayloadBauen|_empfaengerQrSchluesselVerschluesseln',
+  'vivodepot.html|_empfaengerQrPayload|_empfaengerQrSchluesselVerschluesseln',
   'vivodepot-lesen.html|leseDepotUmschlag|VdCrypto.setupSession',
   'vivodepot-lesen.html|antwortEntschluesselnPasswort|_angDeriveKey',
   'vivodepot-lesen.html|antwortJweOeffnen|_jwePbes2Schluessel',
@@ -391,9 +391,9 @@ function ohneKommentare(s) {
 }
 
 /* Top-Level-Funktionen: Name und Bereich [von, bis) im bereinigten Text. */
-function topFunktionen(code) {
+function topFunktionen(code, eingerueckt) {   // in einer Quelldatei (crypto/, formats/ …) stehen alle Funktionen eingerückt
   const raus = [];
-  const re = /^(?:async )?function ([\w$]+)\s*\(([^)]*)\)/gm;
+  const re = eingerueckt ? /^ *(?:async )?function ([\w$]+)\s*\(([^)]*)\)/gm : /^(?:async )?function ([\w$]+)\s*\(([^)]*)\)/gm;
   let m;
   while ((m = re.exec(code)) !== null) raus.push({ name: m[1], von: m.index });
   for (let i = 0; i < raus.length; i++) raus[i].bis = i + 1 < raus.length ? raus[i + 1].von : code.length;
@@ -424,7 +424,7 @@ function ableitungenPruefen(quellen, ausnahmen) {
   const funde = [], gesehen = new Set(), gesehenPbkdf2 = new Set(), genutzt = new Set();
   for (const [datei, html] of Object.entries(quellen)) {
     const code = codeAusserhalbDesBlocks(html);
-    const funktionen = topFunktionen(code);
+    const funktionen = topFunktionen(code, datei.endsWith('.js'));
     const helferNormalisiert = new Set(funktionen.filter((f) => SENKEN.includes(f.name) && NORMALISIERT.test(code.slice(f.von, f.bis))).map((f) => f.name));
     const zeile = (at) => code.slice(0, at).split('\n').length;
     for (const senke of SENKEN) {
@@ -463,7 +463,10 @@ function ableitungenPruefen(quellen, ausnahmen) {
   const ohneGegenstand = Object.keys(ausnahmen).filter((k) => !genutzt.has(k));
   return { funde, gesehen, gesehenPbkdf2, ohneGegenstand };
 }
-const QUELLEN = () => Object.fromEntries(DATEIEN.map((d) => [d, lies(d)]));
+// Die fünf Seiten und jede Quelldatei, die der Bau einsetzt (crypto/, formats/ …), jede für sich; der rohe Kern trägt ihren Code nicht.
+const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+const alsSkript = (texte) => Object.fromEntries(Object.entries(texte).map(([d, t]) => [d, '<script>' + t + '</script>']));
+const QUELLEN = (quelltexte = sourceTexts()) => Object.assign(Object.fromEntries(DATEIEN.map((d) => [d, lies(d)])), alsSkript(quelltexte));
 
 test('[Passwort-NFC·Klasse] jede Passwort-Ableitung außerhalb des Krypto-Blocks steht hinter NFC', () => {
   const r = ableitungenPruefen(QUELLEN());
@@ -474,6 +477,15 @@ test('[Passwort-NFC·Klasse] jede Passwort-Ableitung außerhalb des Krypto-Block
   const fehltPbkdf2 = MINDESTBESTAND_PBKDF2.filter((k) => !r.gesehenPbkdf2.has(k));
   assert.deepEqual(fehltPbkdf2, [], 'die PBKDF2-Regel sieht bekannte Stellen nicht mehr');
   for (const [k, grund] of Object.entries(AUSNAHMEN)) assert.ok(grund.length > 40, 'jede Ausnahme trägt einen Grund: ' + k);
+});
+
+test('[Passwort-NFC·Klasse·Quelldatei·Rot-Beweis] ein Aufruf ohne NFC, ein eigener PBKDF2-Weg und eine Mindestlänge 8 in einer Quelldatei fallen auf', () => {
+  const mit = (code) => QUELLEN(textsWithPlanted('crypto/answer-key.js', code));
+  assert.match(ableitungenPruefen(mit('function added(depotMasterHkdfKey, pw) { return depotMasterHkdfKey(pw, 1); }')).funde.join('\n'),
+    /^crypto\/answer-key\.js:\d+ added\|depotMasterHkdfKey\|pw$/);
+  assert.match(ableitungenPruefen(mit("async function added(webCrypto, pw) { return webCrypto.subtle.importKey('raw', pw, 'PBKDF2', false, ['deriveBits']); }")).funde.join('\n'),
+    /^crypto\/answer-key\.js:\d+ PBKDF2 aus einem Rohwert in added/);
+  assert.match(grenzenPruefen(mit('const enough = (pw) => !(pw.length < 8);')).funde.join('\n'), /^crypto\/answer-key\.js:\d+ pw\.length < 8/);
 });
 
 test('[Passwort-NFC·Klasse·Rot-Beweis] ein eingepflanzter Aufruf ohne NFC wird gefunden, ebenso ein neuer PBKDF2-Weg', () => {
@@ -547,8 +559,8 @@ test('[Passwort·Empfänger 12] beim Anlegen 11 Zeichen abgewiesen, 12 angenomme
   V.akteurSelbstErklaeren('Testerin');
   await V.empfaengerkreisSetzen({ id: 'k1', name: 'Tochter', bausteine: ['notfall'] });
   const kreis = V.empfaengerkreisFinden('k1');
-  await assert.rejects(() => V.empfaengerDateiErzeugen(kreis, 'elf-zeichen'), /mindestens 12 Zeichen/);
-  await assert.rejects(() => V.empfaengerQrPayloadBauen(kreis, 'elf-zeichen'), /mindestens 12 Zeichen/);
+  await assert.rejects(() => V.empfaengerDateiErzeugen(kreis, 'elf-zeichen'), /passwort-zu-kurz:12/);
+  await assert.rejects(() => V.empfaengerQrPayloadBauen(kreis, 'elf-zeichen'), /passwort-zu-kurz:12/);
   // Seit 14.12.2026 (K-05) zusätzlich „stark“: 12 Zeichen allein reichen nicht (tests/passwort-weitergabe-stark.test.js).
   await assert.rejects(() => V.empfaengerDateiErzeugen(kreis, 'zwoelf-zeich'), /zu schwach/);
   await assert.rejects(() => V.empfaengerQrPayloadBauen(kreis, 'zwoelf-zeich'), /zu schwach/);
@@ -726,4 +738,22 @@ test('[Passwort-NFC·pwNeuForm] pwNeuForm gilt als NFC, weil es zuerst normalize
   const koerper = kern.slice(i, kern.indexOf('\n}\n', i) + 2);
   assert.match(koerper, /^function pwNeuForm\(eingabe\) \{\n  const nfc = normalizePassword\(eingabe\);\n  const teile = nfc\.trim\(\)\.split\(\/\[\\s\\-_\.,;\/\]\+\/\)\.filter\(Boolean\);\n  return \(teile\.length > 1 && pwWoerterKanon\(nfc\)\) \|\| nfc;\n\}$/,
     'pwNeuForm muss genau NFC und danach höchstens die Kanonform (a bis z, klein, nur mit Trennern) liefern');
+});
+
+// 23.12.2026: Zeichenarten nach Unicode, in jeder Schrift gleich gezählt, und nach NFC: ein zerlegter Akzent ist kein Zeichen für sich.
+test('[Passwort·Stärke·Schriften] die Stufe hängt nicht an der Schrift und nicht an der Form des Akzents, in allen drei Trägern gleich', () => {
+  const trenne = (datei) => {
+    const t = fs.readFileSync(path.join(__dirname, '..', datei), 'utf8');
+    return [...t.matchAll(/^  if \(\/.*\.test\(zeichen\)\) klassen\+\+;$/gm)].map((m) => m[0]).join('\n');
+  };
+  const zeilen = ['vivodepot.html', 'vivodepot-vc-issuer.html', 'vivodepot-schluessel-teilen.html'].map(trenne);
+  assert.equal(zeilen[0].split('\n').length, 4);
+  assert.equal(new Set(zeilen).size, 1, 'drei Träger, ein Wortlaut');
+  const { V } = ladeKern();
+  const stufe = (pw) => V.passwortStaerke(pw).stufe;
+  for (const pw of ['Übergrößenträger7', 'éèêëàâäôöûüçéè2Ab', 'Ελληνικάγράμματα5']) assert.equal(stufe(pw.normalize('NFD')), stufe(pw.normalize('NFC')), pw);
+  assert.equal(stufe('Ελληνικάγράμματα5'), stufe('Ellinikagrammata5'), 'griechische Groß- und Kleinbuchstaben zählen wie lateinische');
+  // Rot-Beweis: ohne NFC zählte die zerlegte Form eine Zeichenart mehr.
+  const arten = (z) => [/\p{Ll}/u, /\p{Lu}/u, /[0-9]/, /[^\p{Ll}\p{Lu}0-9]/u].filter((r) => r.test(z)).length;
+  assert.equal(arten('gemüse'.normalize('NFD')), arten('gemüse'.normalize('NFC')) + 1);
 });

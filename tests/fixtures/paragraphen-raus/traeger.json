@@ -22,16 +22,26 @@
    "was": "Rechtsraum-Modul, von Hand gepflegt, in jedem Produkt"
   },
   {
-   "pfad": "vivodepot-lesen.html",
+   "pfad": "tools/lese-kennungen-modul.json",
    "rolle": "erzeugnis",
    "erzeuger": [
-    "tools/build-textsatz-eingebaut-lesen.js",
+    "tools/build-textsatz-eingebaut-lesen.js"
+   ],
+   "aus": [
+    "tools/textsatz-de-modul.json"
+   ],
+   "was": "Kennungsraum der Lese-App mit der deutschen Beschriftung als Beleg"
+  },
+  {
+   "pfad": "tools/lese-bereiche-modul.json",
+   "rolle": "erzeugnis",
+   "erzeuger": [
     "tools/build-sektoren-lesen.js"
    ],
    "aus": [
     "tools/textsatz-de-modul.json"
    ],
-   "was": "nur die Regionen TEXTSATZ_EINGEBAUT_LESEN und SEKTOREN; der Rest der Lese-App ist von Hand"
+   "was": "Bereiche der Lese-App, aus dem Kern erzeugt"
   }
  ]
 }

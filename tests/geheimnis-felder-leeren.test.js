@@ -51,6 +51,27 @@ function funde(quelle) {
   return raus;
 }
 
+/* Eine Quelldatei (crypto/, formats/ …), die der Bau einsetzt, trägt kein Geheimnis-Feld: sie kennt weder Dialog noch Öffnen-Schirm. Gelesen wird Datei für
+   Datei, die Funktion ist die ihrer eigenen Datei (dort eingerückt). */
+const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+function fundeInQuelldateien(texte) {
+  const raus = [];
+  for (const [datei, text] of Object.entries(texte)) {
+    let funktion = '(oberste Ebene)';
+    for (const zeile of text.split('\n')) {
+      const m = /^\s*(?:async )?function ([A-Za-z_$][\w$]*)\s*\(/.exec(zeile);
+      if (m) funktion = m[1];
+      if (/<input[^>]*(?:type="password"|data-geheimnis)/.test(zeile)) raus.push(datei + ' · ' + funktion);
+    }
+  }
+  return raus;
+}
+test('[Geheimnis-Felder·Quelldateien] keine Quelldatei trägt ein Geheimnis-Feld; ein gepflanztes wird gefunden', () => {
+  assert.deepEqual(fundeInQuelldateien(sourceTexts()), []);
+  const mit = textsWithPlanted('crypto/health-link-open.js', 'function added() { return \'<input id="x" type="password">\'; }');
+  assert.deepEqual(fundeInQuelldateien(mit), ['crypto/health-link-open.js · added']);
+});
+
 test('[Geheimnis-Felder] jedes Geheimnis-Feld im Kern steht in einem Dialog oder im Öffnen-Schirm; beide werden geleert', () => {
   assert.deepEqual(funde(KERN), []);
   const betrete = funktionen(KERN).find((f) => f.name === 'betreteApp');

@@ -13,6 +13,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const F = require('../tools/fassungen-register.js');
 const W = require('../tools/lib/wurzel-kopfzeile.js');
+const { wieAusgeliefert } = require('../tools/lib/bibliotheken-einsetzen.js');
 
 const REPO = path.join(__dirname, '..');
 const sha = (x) => crypto.createHash('sha256').update(x).digest('hex');
@@ -25,7 +26,7 @@ function oeffentlicheZeileIstAuslieferung(kernText, register) {
   if (!s) return 'kein SCHALEN_STAND im Kern';
   const z = register.zeilen.find((r) => r.fassung === s[1] && r.produkt === F.KERN_ZEILE);
   if (!z) return null;   // Fassung ohne Kern-Zeile (Kanon nach der Auslieferung, vor dem nächsten Release)
-  const ist = sha(Buffer.from(W.wurzelKopfzeileZuruecksetzen(kernText), 'utf8'));
+  const ist = sha(Buffer.from(wieAusgeliefert(W.wurzelKopfzeileZuruecksetzen(kernText)), 'utf8'));
   return ist === z.sha256 ? null : s[1] + ': zurückgesetzt ' + ist.slice(0, 12) + '… statt Kern-Zeile ' + z.sha256.slice(0, 12) + '…';
 }
 
@@ -49,6 +50,13 @@ test('[Kern-Zeile] der Prüfweg in SECURITY.md setzt Zeile 5 auf genau die Quell
   const zeile5 = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8').split('\n')[4];
   assert.ok(zeile5 === W.WURZEL_KOPFZEILE.quellzeile || /^ {2}Vivodepot — Fassung v[0-9.]+\. /.test(zeile5), 'Zeile 5 ist die Kopfzeile (Quelle oder öffentlich)');
   assert.ok(fs.readFileSync(path.join(REPO, 'SECURITY.md'), 'utf8').includes(F.KERN_ABSATZ[0]), 'der Absatz steht im erzeugten Block');
+});
+
+test('[Kern-Zeile] der zweite Prüfweg (mit bibliotheken/) gibt genau den ausgelieferten Kern aus', () => {
+  assert.ok(F.KERN_ABSATZ.join('\n').includes('vivodepot.html | node tools/lib/bibliotheken-einsetzen.js | shasum -a 256'));
+  const text = W.wurzelKopfzeileZuruecksetzen(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
+  const raus = require('node:child_process').execFileSync(process.execPath, [path.join(REPO, 'tools', 'lib', 'bibliotheken-einsetzen.js')], { input: text, maxBuffer: 1 << 28 });
+  assert.strictEqual(sha(raus), sha(Buffer.from(wieAusgeliefert(text), 'utf8')));
 });
 
 test('[Kern-Zeile·Wächter] ab v937 braucht jede Fassung mit Produkten eine Kern-Zeile (Rot-Beweis)', () => {

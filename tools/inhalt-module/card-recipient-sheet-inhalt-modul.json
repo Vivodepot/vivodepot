@@ -1,0 +1,24 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "card-recipient-sheet",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "EMPFAENGER_BLATT_OHNE_SENSIBEL_FILTER",
+  "eintraege": [
+    {
+      "kennung": "notfall",
+      "adr": "U2-ADR-128",
+      "grund": "blatt-vertrauensgrenze"
+    },
+    {
+      "kennung": "pflege",
+      "adr": "U2-ADR-128",
+      "grund": "blatt-vertrauensgrenze"
+    },
+    {
+      "kennung": "bestattung",
+      "adr": "U2-ADR-435",
+      "grund": "blatt-vertrauensgrenze"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
    Format, daneben als HL7 FHIR R4 Questionnaire (4.0.1, https://hl7.org/fhir/R4/questionnaire.html) und als lesbares PDF aus.
    Das PDF trägt den Questionnaire (Beziehung Data) und die Vorlage (Beziehung Source) als Anhang.
    Gehalten, an der Beispielvorlage „verein“ (Mitgliedsantrag Sportverein):
-     · vorlageQuestionnaire(state): Questionnaire mit Titel, Fassung, Herausgeber; je Baustein ein Eintrag in der Reihenfolge der
+     · templateSheet(state): Questionnaire mit Titel, Fassung, Herausgeber; je Baustein ein Eintrag in der Reihenfolge der
        Vorlage, Pflicht als required, Datum als date, Auswahl als choice mit den Auswahlwerten als answerOption;
      · vorlagePdfBauen(state): ein PDF mit genau diesen zwei Anhängen, ohne Schlüssel;
      · vorlageSichern(): S-4 (16.11.2026) — die Ausgabe folgt dem Bereich der Felder (FHIR Questionnaire bei health/advanceCare,
@@ -16,6 +16,7 @@
    ROT-BEWEIS S-4: die Fälle „[Studio·Vorlage·S-4 …]“ am Kanon-Stand e8beeab2e (GENERATOR_HTML_PATH auf eine Kopie dieses Stands):
    alle Fälle „S-4“ dieser Datei (10) sind rot; die übrigen vier Proben der Datei bleiben grün (gefahren 16.11.2026). */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -24,7 +25,7 @@ const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Stud
 
 // Der QR-Block des Studios in denselben Sandkasten (der Lader nimmt nur die zwei Haupt-Skripte), wie in der Probe zum Anfrage-QR.
 function mitQr(geladen) {
-  const html = fs.readFileSync(GEN_PATH, 'utf8');
+  const html = mitBibliothekenLesen(GEN_PATH);
   const a = html.indexOf('<script id="qrcode_VivodepotInline">');
   const b = html.indexOf('</script>', a);
   vm.runInContext(html.slice(html.indexOf('>', a) + 1, b), geladen.sandbox);
@@ -70,7 +71,7 @@ function anhaenge(bytes) {
 
 test('[Studio·Vorlage·Questionnaire] FHIR R4 Questionnaire: Kopf, Reihenfolge, Pflicht, Datum, Auswahl', () => {
   const { g, V, vorlage, state } = vorbereitet();
-  const q = fn(g, 'vorlageQuestionnaire')(state);
+  const q = fn(g, 'templateSheet')(state);
   assert.equal(q.resourceType, 'Questionnaire');
   assert.ok(['draft', 'active'].includes(q.status));
   assert.equal(q.title, vorlage.titel);
@@ -86,7 +87,7 @@ test('[Studio·Vorlage·Questionnaire] FHIR R4 Questionnaire: Kopf, Reihenfolge,
   assert.ok(!nach('E-Mail').required, 'keine Pflicht ohne Pflichtangabe');
   /* Der Verein fragt seit dem Dummy-Abgleich (N10, 22.11.2026) kein Geburtsdatum mehr; den Datumstyp prüft das Praxis-Beispiel. */
   const praxis = V.BEISPIEL_TEMPLATES.praxis;
-  const qp = fn(g, 'vorlageQuestionnaire')(Object.assign({}, state, { felder: praxis.felder.map((f) => Object.assign({}, f)), dokument: { titel: praxis.titel } }));
+  const qp = fn(g, 'templateSheet')(Object.assign({}, state, { felder: praxis.felder.map((f) => Object.assign({}, f)), dokument: { titel: praxis.titel } }));
   assert.equal(eingaben(qp.item).find((x) => x.text === 'Geburtsdatum').type, 'date');
   const art = nach('Mitgliedsform');
   assert.equal(art.type, 'choice');
@@ -338,7 +339,7 @@ test('[Studio·Vorlage·PDF-Text] Titel und jede Beschriftung stehen im PDF, in 
   assert.match(alles, /Fördernd/, 'Auswahlwerte in Alltagssprache');
   assert.match(alles, /Pflichtangabe/);
   assert.ok(schriften.length && schriften.every((s) => s === 'Inter'), 'gesetzt in Inter: ' + [...new Set(schriften)].join(', '));
-  const q = fn(g, 'vorlageQuestionnaire')(state);
+  const q = fn(g, 'templateSheet')(state);
   for (const it of eingaben(q.item)) assert.ok(!texte.includes(it.linkId), 'Feldkennung im PDF: ' + it.linkId);
   for (const c of vorlage.felder.flatMap((f) => f.codeWerte || [])) assert.ok(!alles.includes(c.code + ' '), 'Code-Wert im PDF: ' + c.code);
   for (const wort of ['identity', 'administration', 'mitgliedsantrag', 'Questionnaire', 'linkId', 'FHIR']) assert.ok(!alles.includes(wort), 'Fachwort im PDF: ' + wort);
@@ -350,11 +351,22 @@ test('[Studio·PDF-Schrift] die Schrift-Region ist aktuell, und die SBOM führt 
   const path = require('node:path');
   const fs = require('node:fs');
   const REPO = path.join(__dirname, '..');
-  const studio = fs.readFileSync(S.STUDIO, 'utf8');
+  const studio = mitBibliothekenLesen(S.STUDIO);
   const modul = JSON.parse(fs.readFileSync(S.QUELLE, 'utf8'));
-  assert.equal(S.regionErsetzen(studio, S.region(modul), 'studio'), studio, 'Drift — node tools/studio-pdf-schrift-bauen.js');
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-  const titel = (studio.match(/<title>([^<]*)<\/title>/) || [])[1].trim();
+  assert.ok(studio.includes(S.LEERE_REGION), 'die Quelle trägt keine Schrift — node tools/studio-pdf-schrift-bauen.js');
+  const { studioFertigen } = require('../tools/lib/studio-fertigen.js');
+  // Der Schrift-Schritt streng wie zur Auslieferung, dann derselbe Schritt im ganzen Bau. Die übrigen Pflichtmodule des Studios prüfen eigene Proben.
+  assert.ok(S.schriftEinsetzen(studio, { ordner: path.join(REPO, 'tools'), pflicht: true }).includes(S.region(modul)), 'der Schrift-Schritt setzt beide Schnitte ein');
+  assert.ok(studioFertigen(studio, { modulOrdner: path.join(REPO, 'tools') }).includes(S.region(modul)), 'das gefertigte Studio trägt beide Schnitte');
+  // Rot-Beweise: ohne Modul oder ohne einen Schnitt geht kein Studio hinaus.
+  const leer = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'studio-ohne-schrift-'));
+  try {
+    assert.throws(() => S.schriftEinsetzen(studio, { ordner: leer, pflicht: true }), /ohne seine PDF-Schrift nicht hinaus/);
+    assert.equal(S.schriftEinsetzen(studio, { ordner: leer }), studio);
+  } finally { fs.rmSync(leer, { recursive: true, force: true }); }
+  assert.throws(() => S.schriftEinsetzen(studio, { modul: { schriften: modul.schriften.filter((s) => Number(s.gewicht) !== 700) }, pflicht: true }), /Inter bold/);
+  const kern = mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
+  const titel = require('../tools/lib/studio-fertigen.js').studioGefertigtLesen().match(/<title\b[^>]*>([^<]*)<\/title>/)[1].trim();   // den Titel setzt der Bau aus den Modulen ein
   assert.ok(zusaetzlicheTraeger('jspdf', kern, REPO).includes(titel), 'jsPDF im Studio ist byte-gleich zum Kern');
   const sbom = JSON.parse(fs.readFileSync(path.join(REPO, 'vivodepot.sbom.cdx.json'), 'utf8'));
   const traeger = (n) => (sbom.components.find((c) => c.name === n).properties || []).filter((p) => p.name === 'vivodepot:zusaetzlicher-traeger').map((p) => p.value);

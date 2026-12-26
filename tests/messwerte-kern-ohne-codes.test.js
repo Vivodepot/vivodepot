@@ -68,7 +68,7 @@ test('[Messwerte·Kern ohne Inhalte] Motor, Einlass und Ausgabe tragen keinen Fe
   const rest = ohneCodeListen(html);
   for (const w of ['unitsofmeasure', 'StructureDefinition/vitalsigns', 'observation-category', 'vital-signs', 'user-friendly-name']) assert.ok(!rest.includes(w), 'nicht im Kern: ' + w);
   for (const c of ['8867-4', '2708-6', '85354-9']) assert.ok(!rest.includes("'" + c + "'") && !rest.includes('"' + c + '"'), 'kein Vitalwert-Code im Kern: ' + c);
-  assert.ok(!/IPS_BEGRIFFE,\s*'fhirMesswerte'/.test(html), 'keine festen Angaben des Formats über die Code-Listen');
+  assert.ok(!/TERMINOLOGY,\s*'fhirMesswerte'/.test(html), 'keine festen Angaben des Formats über die Code-Listen');
   // Rot-Beweis: der Stand bis zum 09.12.2026 (der Kern setzte die Observation selbst zusammen).
   const alt = "\nfunction messwerteAusgabe(opt) {\n  const o = { resourceType: 'Observation', status: 'final' };\n  o.subject = { reference: 'urn:uuid:' + uuidV4() };\n}\n";
   assert.deepEqual(inhalte(alt).sort(), ['Observation', 'final', 'reference', 'resourceType', 'subject', 'urn:uuid:'].sort(), 'der alte Stand fiele auf');
@@ -166,7 +166,9 @@ test('[Messwerte·Ohne Angabe] ohne Eintrag in jeCode keine Kategorie, ohne einh
 });
 
 test('[Messwerte·Ohne Modul] ohne Ausgabe-Modul gibt es diese Ausgabe nicht', () => {
-  const { V } = ladeKern({ blank: true });
+  // Seit 19.12.2026 (Kern raus, Klasse 5) trägt das nackte Gerüst kein Fachformat, auch den Eintrag fhir-messwerte nicht: geprüft wird
+  // darum das Produkt mit seinen Formaten, aber ohne die Format-Module ab Werk (AB_WERK_FORMATMODUL_QUELLEN, das Ausgabe-Modul).
+  const { V } = ladeKern({ ohneFormatModule: true });
   assert.equal(V.ausgabeKanal('messwerte'), null);
   assert.equal(V.messwerteAusgabe({}), null);
   assert.equal(V.EXPORT_FORMAT_BY_ID['fhir-messwerte'].toastLeerFn(), true, 'der Weg zeigt „keine Daten“ statt einer Datei');
@@ -250,7 +252,7 @@ test('[Messwerte·Vorlage·Grenzen·Datenformat] MIME und Endung nur aus der Lis
     assert.equal(mit(mime, endung).gueltig, true, mime + ' .' + endung);
   }
   // Rot-Beweis: mit einem freien Muster ginge text/html durch.
-  const W = kernMit("  if (typeof modul.mime !== 'string' || /xhtml|html|svg|script/.test(modul.mime) || !_AUSGABE_MIME.some(", "  if (false && !_AUSGABE_MIME.some(");
+  const W = kernMit("  if (typeof modul.mime !== 'string' || _OUTPUT_MIME_BARRED.test(modul.mime)\n    || !_outputAllowed('outputKinds',", "  if (false && !_outputAllowed('outputKinds',");
   assert.equal(W.formatModulPruefen(mitAusgabe((m) => { m.mime = 'text/html'; })).gueltig, true);
 });
 

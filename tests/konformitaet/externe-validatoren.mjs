@@ -336,7 +336,7 @@ export const VALIDATOREN = [
         });
       /* U2-ADR-444 (Verwahrung V1): die Hülle mit Verwahrungsnachweis — Bundle type=collection,
          das Original als Binary, eine Provenance (transmit). Die Hülle kommt aus dem echten
-         Generator (verwahrungsNachweisBundle); gelesen wird nur das ORIGINAL, das eine fremde
+         Generator (custodyCover); gelesen wird nur das ORIGINAL, das eine fremde
          Stelle ausgestellt hat — es ist Eingabe, nicht Erzeugnis. Das kaputte Gegenstück
          streicht Provenance.target (min=1) und MUSS abgelehnt werden. */
       const bauVerwahrung = async (name, erwartet, warum, datei, beschaedigen) => {
@@ -347,7 +347,7 @@ export const VALIDATOREN = [
         V.sektorFeldSetzen('identity', 'familyName', 'Mustermann');
         const bytes = fs.readFileSync(path.join(import.meta.dirname, '..', 'fixtures', datei));
         const id = V.importAutoritativDokument(bytes.toString('utf8'), new Uint8Array(bytes));
-        const b = JSON.parse(JSON.stringify(V.verwahrungsNachweisBundle(id, new Date('2026-09-28T12:00:00Z'))));
+        const b = JSON.parse(JSON.stringify(V.custodyCover(id, new Date('2026-09-28T12:00:00Z'))));
         if (beschaedigen) beschaedigen(b);
         const p = path.join(ARBEIT, name + '.json');
         fs.writeFileSync(p, JSON.stringify(b, null, 1));
@@ -374,7 +374,7 @@ export const VALIDATOREN = [
         V.sektorFeldSetzen('identity', 'gender', 'w');
         Object.assign(V.getData().sektoren.advanceCare.provisionInstruments[0],
           { storageStreet: 'Rennweg', storageHouseNumber: '35', storagePostalCode: '56626', storageCity: 'Andernach' });
-        const b = V.kbvPkaVollmacht('2026-10-02T12:00:00Z', { sensibel: true }).bundles[0];
+        const b = V.formatDocuments('kbv-pka', '2026-10-02T12:00:00Z', { sensibel: true }).bundles[0];
         if (beschaedigen) beschaedigen(b);
         const p = path.join(ARBEIT, name + '.json');
         fs.writeFileSync(p, JSON.stringify(b, null, 1));
@@ -408,7 +408,7 @@ export const VALIDATOREN = [
         const ohneKdl = kopie(dr.vollmacht); ohneKdl.type.coding.shift();
         isik('isik-ohne-kdl', 'ungueltig', 'ISiKDokumentenMetadaten: type.coding:KDL ist Pflicht — ohne KDL-Coding muss die DR fallen', ohneKdl);
       }
-      /* K18: das EU-Labordokument der Person aus dem echten Generator (euLabDokumentDerPerson), Eingabe ist der Laborbefund der
+      /* K18: das EU-Labordokument der Person aus dem echten Generator (personDocument), Eingabe ist der Laborbefund der
          Vorführung (am 16.10.2026 bei EVS als Original DONE_PASSED). Das Gegenstück streicht den DiagnosticReport
          (Bundle.entry:diagnosticReport 1..1) und MUSS fallen. */
       if (!EU_LAB_GRUND) {
@@ -419,7 +419,7 @@ export const VALIDATOREN = [
           const bytes = fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'tools', 'vorfuehrung', 'patientin', 'laborbefund-hba1c.json'));
           const id = V.importAutoritativDokument(bytes.toString('utf8'), new Uint8Array(bytes));
           const b = beschaedigen === 'original' ? JSON.parse(bytes.toString('utf8'))
-            : JSON.parse(JSON.stringify(V.euLabDokumentDerPerson(id, new Date('2026-10-22T12:00:00Z'))));
+            : JSON.parse(JSON.stringify(V.personDocument(id, new Date('2026-10-22T12:00:00Z'))));
           if (typeof beschaedigen === 'function') beschaedigen(b);
           const p = path.join(ARBEIT, name + '.json');
           fs.writeFileSync(p, JSON.stringify(b, null, 1));

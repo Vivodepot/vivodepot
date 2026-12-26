@@ -328,6 +328,27 @@ nicht. Die drei in §3 genannten offenen Punkte sind Entscheidungen, keine verge
 
 *(wird ergänzt, wenn Commit B landet)*
 
+## 7 · Nachtrag 22.12.2026 — reservierte Achsen-Tripel sind abgeleitet
+
+`EREIGNIS_ACHSE_TRIPEL_EINGEBAUT` steht nicht mehr fest verdrahtet im Kern. Reserviert ist, was das Inhalts-Modul der Ereignis-Achse ab
+Werk belegt (Nachtrag 22.12.2026 zu U2-ADR-251). Ein Modul, das eine Person selbst einspielt, kann weiter kein eingebautes Tripel
+überschreiben: der Steckplatz füllt sich nur beim Produktbau.
+
+## 8 · Nachtrag 23.12.2026 — die eingebauten Bereichs-Kennungen kommen aus dem Bereichs-Katalog
+
+`BEREICH_IDS_EINGEBAUT` steht nicht mehr fest verdrahtet im Kern. Menge und Folge sind die Schlüssel des Katalogs der nativen Bereiche, den der
+Produktbau in jedes Produkt setzt; der Kern bildet die Liste beim Laden einmal und friert sie ein. Kein Depot, keine Vor-Depot-Konfiguration und
+kein angedocktes Modul ändert sie. Ohne Katalog wäre keine Kennung reserviert: dann baut kein Produkt, und die Anwendung legt kein Depot an,
+öffnet keines und nennt den Grund.
+
+## 9 · Nachtrag 24.12.2026 — auch Situationen und Assistenten: geprüft wird gegen die Module ab Werk
+
+`SITUATION_IDS_EINGEBAUT` und `WIZARD_IDS_EINGEBAUT` stehen nicht mehr als feste Listen im Kern. Reserviert sind die Namen aller Situationen und
+Assistenten, die das Produkt ab Werk lädt, und dazu die Namen aus dem Inhalts-Modul `reserved-names`: was andere Produkte ausliefern (Pro lädt die zehn
+privaten Situationen nicht, eine private Datei trägt sie aber mit) und was es früher gab (`anamwiz`). Beides kommt aus dem Produkt, nie aus einem Depot.
+Der Schutz wird dadurch größer: Bisher waren die vier Situationen von Pro nicht reserviert, ein fremdes Modul konnte ihren Namen übernehmen. Ohne das
+Modul gilt jeder Name als vergeben, und kein Produkt wird gebaut. Das Studio liest dieselben Namen der Assistenten aus seinem Register.
+
 ---
 
 *Vivodepot GmbH · Berlin · 04.09.2026*

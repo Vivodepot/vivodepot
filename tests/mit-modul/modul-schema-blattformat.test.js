@@ -17,6 +17,7 @@ gleichlaufProben({
     ['a3, a5, legal', mit({ format: 'legal' })],
     ['a5', mit({ format: 'A5' })],
     ['a3', mit({ format: 'a3' })],
+    ['eigene Maße in Millimetern', mit({ format: [176, 250] })],
     ['mit Rechtsraum', mit({ rechtsraum: 'US' })],
     ['Rechtsraum null', mit({ rechtsraum: null })],
     ['Rechtsraum leer', mit({ rechtsraum: '' })],
@@ -36,5 +37,9 @@ gleichlaufProben({
     ['unbekanntes Format', mit({ format: 'b5' }), 'format'],
     ['Format mit Leerzeichen innen', mit({ format: 'a 4' }), 'format'],
     ['Format Zahl', mit({ format: 4 }), 'format'],
+    ['ein Maß', mit({ format: [176] }), 'format'],
+    ['Maß als Text', mit({ format: ['176', 250] }), 'format'],
+    ['Maß zu klein', mit({ format: [20, 250] }), 'format'],
+    ['drei Maße', mit({ format: [176, 250, 3] }), 'format'],
   ],
 });

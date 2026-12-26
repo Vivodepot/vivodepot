@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const MODUL = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/grundstil.js').mitGrundstil(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'));   // samt Schutz-Stil
 
 /* Alle Regeln, deren Selektorliste den gesuchten Selektor enthält; Kommentare entfernt, @media-Hüllen aufgelöst. */
 function regelnFuer(css, selektor) {

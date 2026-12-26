@@ -23,11 +23,11 @@ test('[S6·Telefon] Ziffergruppen einer Nummer werden geschützt verbunden, ande
 test('[S6·Notfallkarte] leere Pflichtangaben stehen als Leerzeile da, eingetragene als Zeile aus dem Modell', async () => {
   const V = await frisch();
   V.sektorFeldSetzen('health', 'bloodType', '0+');
-  const leer = V._notfallKartePflichtZeilen(V.notfallKernModell());
+  const leer = V._cardRequiredRows(V.cardModel());
   assert.ok(leer.length >= 5, 'mindestens Allergien, Medikamente, Erkrankungen, Implantate, Hausarzt');
   assert.ok(leer.every((z) => z.leer === true && z.label), JSON.stringify(leer));
   V.sektorFeldSetzen('health', 'implantsProsthesesPacemakers', 'Hüft-TEP');
-  const mit = V._notfallKartePflichtZeilen(V.notfallKernModell());
+  const mit = V._cardRequiredRows(V.cardModel());
   const implantat = mit.find((z) => z.feld === 'implantsProsthesesPacemakers');
   assert.ok(implantat && !implantat.leer && implantat.wert === 'Hüft-TEP', JSON.stringify(implantat));
 });
@@ -42,7 +42,7 @@ test('[S6·Notfallkarte] die Karte schreibt jeden Notfallkontakt mit seiner Numm
     setFont() {}, setFontSize() {}, setTextColor() {}, setDrawColor() {}, setLineWidth() {}, line() {}, setPage() {}, addPage() {},
     splitTextToSize: (s) => [String(s)], text(t) { (Array.isArray(t) ? t : [t]).forEach((x) => texte.push(String(x))); },
   };
-  V.zeichneNotfallkarte(doc, V.notfallKernModell(), V.notfallKartenMeta(), null);
+  V.drawCardSheet(doc, V.cardModel(), V.cardMeta(), null);
   assert.ok(texte.includes('0171 2345678'), texte.join(' | '));
   assert.ok(texte.includes('Johanna Lichtblau'), texte.join(' | '));
 });
@@ -58,7 +58,7 @@ test('[S6·Telefon·Rot-Beweis] eine Funktion, die nichts schützt, fiele durch'
 
 test('[S6·Notfallkarte·Rot-Beweis] eine Karte ohne Leerzeilen der Pflichtangaben fiele durch', async () => {
   const V = await frisch();
-  const leer = V._notfallKartePflichtZeilen(V.notfallKernModell());
+  const leer = V._cardRequiredRows(V.cardModel());
   const ohnePflicht = leer.filter((z) => !z.leer);
   // Gegenprobe: die Bedingung der Probe oben (mindestens fünf Leerzeilen) schlägt an einer Karte ohne sie an.
   assert.ok(leer.length >= 5);

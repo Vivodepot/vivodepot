@@ -22,7 +22,7 @@ const { schemaPfad } = require('../tools/modul-schemas-messen.js');
 const { ALLE_REGISTER_BEISPIELE } = require('./helfer/register-beispiele.js');
 
 const WURZEL = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(WURZEL, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(WURZEL, 'vivodepot.html'));
 
 function groessenFelder(schema) {
   const aus = [];

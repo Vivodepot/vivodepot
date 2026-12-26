@@ -28,3 +28,20 @@ test('[Radius·Karte] das Ab-Werk-Profil dummy setzt den Karten-Radius auf 8 px 
   assert.ok(r.length > 0, 'Vorbedingung: das Modul setzt --radius-karte');
   for (const w of r) assert.equal(w, '8px');
 });
+
+/* Kleine Knöpfe („Bearbeiten“, „Entfernen“) sind Knöpfe: dieselbe Rundung wie jeder Knopf (Handbuch §5). Eine Auswahl im Dialog ist ein Feld:
+   derselbe Abstand nach unten wie eine Eingabe. */
+const grundlage = modul.stil.grundlage;
+const wertIn = (css, selektor, eigenschaft) => {
+  const werte = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((r) => r[1].trim() === selektor)
+    .map((r) => new RegExp('(?:^|[;\\s])' + eigenschaft + '\\s*:\\s*([^;]+)').exec(r[2])).filter(Boolean).map((r) => r[1].trim());
+  return werte[werte.length - 1];
+};
+test('[Radius·Knopf·klein] .btn-mini trägt den Knopf-Radius', () => {
+  assert.equal(wertIn(grundlage, '.btn-mini', 'border-radius'), 'var(--radius-knopf)');
+});
+test('[Abstand·Auswahl] im Dialog steht unter einer Auswahl derselbe Abstand wie unter einer Eingabe', () => {
+  const eingabe = wertIn(grundlage, '.modal input', 'margin-bottom');
+  assert.ok(eingabe, 'Vorbedingung: die Eingabe im Dialog setzt ihren Abstand');
+  assert.equal(wertIn(grundlage, '.modal select', 'margin-bottom'), eingabe);
+});

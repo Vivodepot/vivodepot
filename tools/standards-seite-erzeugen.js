@@ -23,6 +23,7 @@
    ═══════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
+const { modulText, modulPfad, modulStand } = require('./lib/inhalt-modul-text.js');
 
 const REPO = path.join(__dirname, '..');
 const ANFANG = '/* STANDARDS-SEITE:BEGIN — ERZEUGT aus tools/standards-register (node tools/standards-seite-erzeugen.js), nicht von Hand ändern. */';
@@ -86,6 +87,17 @@ const STATUS_EIGENES_FORMAT = Object.freeze(['fehlt', 'orientiert']);
 // `{marke}` setzt die Seite zur Laufzeit als Namen der aktiven Marke ein (White Label, U2-ADR-400): kein fester Herstellername.
 const MARKE_EIGENES_FORMAT = '{marke}-Format';
 
+// The words of a direction: the value in the register → the key of its word in the text module. The core reads them from the module.
+const DIRECTIONS = Object.freeze({
+  lesen: 'ueberStdRichtungLesen',
+  schreiben: 'ueberStdRichtungSchreiben',
+  verwahren: 'ueberStdRichtungVerwahren',
+  empfangen: 'ueberStdRichtungEmpfangen',
+  pruefen: 'ueberStdRichtungPruefen',
+  vorzeigen: 'ueberStdRichtungVorzeigen',
+  'selbstauskunft-ausgeben': 'ueberStdRichtungSelbstauskunft',
+});
+
 function mitSeite(s) {
   const o = s.seite && typeof s.seite === 'object' ? s.seite : {};
   const x = Object.assign({}, s);
@@ -113,6 +125,7 @@ function seitenFehler(register) {
     }
     const x = mitSeite(s);
     if (!(liste(x.exportwege).length || liste(x.importwege).length)) continue;
+    for (const r of liste(x.richtung)) if (!Object.prototype.hasOwnProperty.call(DIRECTIONS, r)) m.push(s.id + ': richtung ' + r + ' hat kein Wort (DIRECTIONS)');
     for (const f of ['name', 'herausgeber']) {
       if (/vivodepot/i.test(String(x[f] || ''))) m.push(s.id + ': ' + f + ' nennt den Herstellernamen fest — `{marke}` setzen (White Label, Feld seite.' + f + ')');
     }
@@ -125,14 +138,21 @@ function seitenFehler(register) {
   return m;
 }
 
-function blockErzeugen(eintraege, nachweise = []) {
-  const zeilen = eintraege.map((e) => '  Object.freeze(' + JSON.stringify(e) + '),');
-  const nZeilen = nachweise.map((e) => '  Object.freeze(' + JSON.stringify(e) + '),');
-  return ANFANG + '\n/* Je Standard, den das Produkt liest oder schreibt: Kennung, Name, Herausgeber, Fassung, Richtung, Wege (Kennungen aus\n'
-    + '   EXPORT_FORMATE und IMPORT_FORMATE). Die Seite: _ueberStandardsHTML. */\n'
-    + 'const STANDARDS_SEITE = Object.freeze([\n' + zeilen.join('\n') + '\n]);\n'
-    + '/* Je Nachweis aus tools/nachweise-register: Kennung, Datum, Schlüssel des Satzes im Textsatz. Die Seite: _ueberNachweiseHTML. */\n'
-    + 'const NACHWEISE_SEITE = Object.freeze([' + (nZeilen.length ? '\n' + nZeilen.join('\n') + '\n' : '') + ']);\n' + ENDE;
+/* Das Inhalts-Modul (23.12.2026): je Standard, den das Produkt liest oder schreibt, Kennung, Name, Herausgeber, Fassung, Richtung und Wege; je
+   Nachweis aus tools/nachweise-register Kennung, Datum und Schlüssel des Satzes im Textsatz. */
+function modulErzeugen(eintraege, nachweise = []) {
+  return modulText({ inhalt: 'standards-seite', name: 'STANDARDS_SEITE', eintraege: { standards: eintraege, nachweise, directions: DIRECTIONS } });
+}
+const modulDatei = (repo) => modulPfad(path.join(repo, 'tools', 'inhalt-module'), 'standards-seite');
+
+function blockErzeugen() {
+  return ANFANG + '\n/* Je Standard: Kennung, Name, Herausgeber, Fassung, Richtung, Wege (Kennungen aus formatListe(\'export\') und\n'
+    + '   formatListe(\'import\')); je Nachweis: Kennung, Datum, Schlüssel des Satzes im Textsatz; je Richtung der Schlüssel ihres Worts. Die Tabellen stehen im Inhalts-Modul\n'
+    + '   standards-seite. Die Seite: _ueberStandardsHTML, _ueberNachweiseHTML. */\n'
+    + "const _STANDARDS_SEITE_MODUL = _tiefEingefroren(inhaltAusModul('standards-seite', 'objekt'));\n"
+    + 'const STANDARDS_SEITE = _STANDARDS_SEITE_MODUL.standards || Object.freeze([]);\n'
+    + 'const NACHWEISE_SEITE = _STANDARDS_SEITE_MODUL.nachweise || Object.freeze([]);\n'
+    + 'const STANDARDS_DIRECTIONS = _STANDARDS_SEITE_MODUL.directions || Object.freeze({});\n' + ENDE;
 }
 
 function blockFinden(text) {
@@ -164,17 +184,21 @@ function main(argv) {
   const nachweise = nachweiseLesen(depot);
   const fehler = seitenFehler(register).concat(nachweisFehler(nachweise));
   if (fehler.length) { process.stdout.write('[standards-seite] Register:\n  ' + fehler.join('\n  ') + '\n'); return 1; }
-  const block = blockErzeugen(seitenEintraege(register), nachweisEintraege(nachweise));
+  const block = blockErzeugen();
+  const modul = modulErzeugen(seitenEintraege(register), nachweisEintraege(nachweise));
+  const mPfad = modulDatei(depot);
+  const mGleich = modulStand(mPfad) === modul;
   const b = blockFinden(text);
-  if (b && b.text === block) { process.stdout.write('[standards-seite] vivodepot.html: gleich\n'); return 0; }
+  if (b && b.text === block && mGleich) { process.stdout.write('[standards-seite] Modul und vivodepot.html: gleich\n'); return 0; }
   if (pruefen) {
-    process.stdout.write('[standards-seite] vivodepot.html: ' + (b ? 'ABWEICHUNG vom Register' : 'Block FEHLT') + ' — node tools/standards-seite-erzeugen.js\n');
+    process.stdout.write('[standards-seite] vivodepot.html: ' + (b ? 'ABWEICHUNG vom Register (Modul oder Block)' : 'Block FEHLT') + ' — node tools/standards-seite-erzeugen.js\n');
     return 1;
   }
+  if (!mGleich) fs.writeFileSync(mPfad, modul, 'utf8');
   fs.writeFileSync(pfad, einsetzen(text, block), 'utf8');
   process.stdout.write('[standards-seite] vivodepot.html: ' + (b ? 'erneuert' : 'eingesetzt') + '\n');
   return 0;
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { ANFANG, ENDE, SEITE_FELDER, STATUS_EIGENES_FORMAT, MARKE_EIGENES_FORMAT, registerLesen, nachweiseLesen, nachweisFehler, nachweisEintraege, NACHWEIS_FELDER, mitSeite, seitenEintraege, seitenFehler, blockErzeugen, blockFinden, einsetzen, fassung, main };
+module.exports = { ANFANG, ENDE, DIRECTIONS, SEITE_FELDER, STATUS_EIGENES_FORMAT, MARKE_EIGENES_FORMAT, registerLesen, nachweiseLesen, nachweisFehler, nachweisEintraege, NACHWEIS_FELDER, mitSeite, seitenEintraege, seitenFehler, modulErzeugen, modulDatei, blockErzeugen, blockFinden, einsetzen, fassung, main };

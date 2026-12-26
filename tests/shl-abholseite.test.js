@@ -25,13 +25,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const WURZEL = path.join(__dirname, '..');
-const S = (name) => fs.readFileSync(path.join(WURZEL, 'share', name), 'utf8');
+const { fertigerOrdner } = require('../tools/lib/seiten-fertigen.js');
+const S = (name) => fs.readFileSync(path.join(fertigerOrdner(), name), 'utf8');   // die Seite, wie sie ausgeliefert wird
 
-test('[U2-ADR-183] die drei Dateien der Abhol-Seite sind versioniert', () => {
+test('[U2-ADR-183] die Abhol-Seite ist versioniert: Struktur, Texte und Gestaltung, und alle drei Dateien entstehen daraus', () => {
+  for (const f of ['share/empfangen.html', 'share/empfangen.js', 'share/sprachen/de.json', 'share/betrieb.json', 'tools/erscheinung/seiten/empfangen.css']) {
+    assert.ok(fs.existsSync(path.join(WURZEL, f)), `${f} fehlt — die Seite lebte sonst nur auf dem Webhost`);
+  }
   for (const f of ['empfangen.html', 'empfangen.js', 'empfangen.css']) {
-    const p = path.join(WURZEL, 'share', f);
-    assert.ok(fs.existsSync(p), `share/${f} fehlt — die Seite lebte sonst nur auf dem Webhost`);
-    assert.ok(fs.statSync(p).size > 500, `share/${f} ist verdaechtig klein`);
+    assert.ok(S(f).length > 500, `${f} ist verdaechtig klein`);
   }
 });
 
@@ -105,18 +107,19 @@ test('[U2-ADR-183] kein Inline-Skript, keine fremden Quellen', () => {
 
 test('[U2-ADR-183] beide Freigabewege werden bedient — U und Manifest', () => {
   const j = S('empfangen.js');
-  assert.match(j, /flag[^\n]*includes\('U'\)/, 'der Direkt-Weg wird am U-Flag erkannt');
-  assert.match(j, /flag[^\n]*includes\('P'\)/, 'der Passcode wird am P-Flag erkannt');
+  assert.match(j, /function istDirektweg\(p\) \{ return linkFunction\('is-direct'\)\(p\); \}/);
+  assert.match(j, /'health-link\.is-direct': carries\('U'\)/, 'der Direkt-Weg wird am U-Flag erkannt');
+  assert.match(j, /'health-link\.asks-passcode': carries\('P'\)/, 'der Passcode wird am P-Flag erkannt');
   assert.match(j, /method:\s*'GET'/, 'U-Flag: GET');
   assert.match(j, /method:\s*'POST'/, 'Manifest: POST');
   assert.match(j, /searchParams\.set\('recipient'/, 'U-Flag: recipient als Abfrageparameter');
-  assert.match(j, /\{\s*recipient:/, 'Manifest: recipient im Koerper');
+  assert.match(j, /body: linkFunction\('manifest-request'\)\(EMPFAENGER_VORGABE, passcode\)/, 'Manifest: recipient im Koerper');
   assert.match(j, /location/, 'das Manifest darf statt embedded eine location liefern');
 });
 
 test('[U2-ADR-183] der Passcode wird NUR bei P-Flag mitgeschickt', () => {
   const j = S('empfangen.js');
-  assert.match(j, /if \(brauchtPasscode\(p\)\) koerper\.passcode =/,
+  assert.match(j, /const passcode = brauchtPasscode\(p\) \? [^\n]+ : null;/,
     'der Passcode haengt an der Flag-Pruefung, nicht am Vorhandensein einer Eingabe');
 });
 
@@ -162,7 +165,7 @@ function fremdeRessourcenBefund(html, vorhanden) {
   }
   return fehler;
 }
-const inShare = (rel) => fs.existsSync(path.join(WURZEL, 'share', rel));
+const inShare = (rel) => fs.existsSync(path.join(fertigerOrdner(), rel));   // gefertigt aus dem Repo, nichts nur auf dem Webhost
 
 test('[STYLE-CSS-NICHT-OEFFENTLICH] jede Ressource, die empfangen.html lädt, liegt versioniert unter share/', () => {
   assert.deepEqual(fremdeRessourcenBefund(S('empfangen.html'), inShare), []);
@@ -203,13 +206,15 @@ test('[Rechtslinks·Rot-Beweis] nur die zwei Rechtslinks mit noreferrer gehen du
 });
 
 /* ── Auftragsmodus (L6, 02.11.2026): der Kern hält den Schlüssel, diese Seite holt nur das Chiffrat ─────────────────────────── */
+const LINK_ZEILE = () => JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools', 'format-module', 'zuordnung-format-angaben-modul.json'), 'utf8')).zeilen['link-share'];
+const seitenWert = () => JSON.parse(/const SEITEN_MODULE = ([\s\S]*?);\n\/\* SEITEN-MODULE:END \*\//.exec(S('empfangen.js'))[1]);
 function auftragTeil() {
   const vm = require('node:vm');
   const js = S('empfangen.js');
-  const a = js.indexOf('/* ══ SHL-ABLAGE-URL-BLOCK'); const b = js.indexOf('/* ══ ENDE SHL-ABLAGE-URL-BLOCK ══ */');
+  const a = js.indexOf('/* ── base64url → Bytes.'); const b = js.indexOf('function befundZeigen(');   // Adressprüfung und Lesen des Links
   const c = js.indexOf('const AUFTRAG_FELDER'); const d = js.indexOf('function auftragZeigen');
   assert.ok(a > 0 && b > a && c > 0 && d > c, 'Block und Auftragsteil in empfangen.js');
-  const k = { URL, Date };
+  const k = { URL, Date, TextDecoder, atob, SEITEN_MODULE: seitenWert(), NACHRICHTEN: seitenWert().nachrichten };
   vm.runInNewContext(js.slice(a, b) + '\n' + js.slice(c, d) + '\nthis.pruefen = auftragPruefen; this.form = antwortJwe;', k);
   return k;
 }
@@ -237,6 +242,8 @@ test('[Auftrag] angenommen nur vom Öffner, mit genau diesen Feldern, vor Friste
     'Zugangsdaten': [{ source: oeffner, data: Object.assign({}, AUFTRAG, { url: 'https://a:b@x.example/x' }) }],
     'abgelaufen': [{ source: oeffner, data: Object.assign({}, AUFTRAG, { bis: 999 }) }],
     'id': [{ source: oeffner, data: Object.assign({}, AUFTRAG, { id: 'x' }) }],
+    'ohne Typ': [{ source: oeffner, data: Object.assign({}, AUFTRAG, { typ: undefined }) }],
+    'anderer Typ': [{ source: oeffner, data: Object.assign({}, AUFTRAG, { typ: 'vd-shl-geholt' }) }],
     'Fassung': [{ source: oeffner, data: Object.assign({}, AUFTRAG, { fassung: 2 }) }],
   };
   for (const [name, [e, o]] of Object.entries(rot)) assert.equal(pruefen(e, o === undefined ? oeffner : o, jetzt), null, name);
@@ -260,7 +267,7 @@ test('[Auftrag] Abruf nur nach Klick, jeder fetch ohne Anmeldedaten und ohne Ref
   const hoerer = js.slice(js.indexOf("window.addEventListener('message'"), js.indexOf("document.getElementById('auftrag-knopf')"));
   assert.doesNotMatch(hoerer, /jweHolen|fetch|auftragAusfuehren/, 'die Nachricht allein holt nichts');
   assert.match(js, /getElementById\('auftrag-knopf'\)\.addEventListener\('click', auftragAusfuehren\)/);
-  assert.match(js, /auftrag\.quelle\.postMessage\(\{ typ: 'vd-shl-geholt', fassung: 1, id: auftrag\.id, jwe \}/);
+  assert.match(js, /auftrag\.quelle\.postMessage\(\{ typ: NACHRICHTEN\.fetched, fassung: 1, id: auftrag\.id, jwe \}/);
   assert.doesNotMatch(js.slice(js.indexOf('async function auftragAusfuehren')), /entschluesseln\(/, 'im Auftragsmodus entschlüsselt die Seite nicht');
   assert.match(js, /linkEingabe\.closest\('\.vd-karte'\)\.hidden = true;/, 'im Auftragsmodus steht das Einfügefeld nicht daneben');
   const html = S('empfangen.html');
@@ -272,4 +279,59 @@ test('[Auftrag·Rot] vor L6 gingen die fetch-Aufrufe mit Anmeldedaten (Vorgabe s
   const fetches = fetchAufrufe(alt);
   assert.equal(fetches.length, 3);
   assert.ok(fetches.every((f) => !/credentials/.test(f)), 'ohne die Angabe fällt jede Probe oben');
+});
+
+/* Kern leeren (23.12.2026): Namen der Nachrichten, Typ des Dokuments und Hülle einer Datei stehen nicht mehr im Skript der Seite. */
+test('[Abholseite·Modul] Nachrichten und Dokumenttyp kommen aus derselben Zeile wie in der Anwendung; das Skript nennt sie nicht', () => {
+  const zeile = LINK_ZEILE(), wert = seitenWert();
+  assert.deepEqual(wert.nachrichten, zeile.messages);
+  assert.equal(wert.dokumentTyp, zeile.documentType);
+  assert.equal(AUFTRAG.typ, zeile.messages.fetch, 'die Namen in Umlauf bleiben');
+  const quelle = fs.readFileSync(path.join(WURZEL, 'share', 'empfangen.js'), 'utf8');
+  for (const w of [...Object.values(zeile.messages), zeile.documentType, 'text/vcard']) assert.ok(!quelle.includes("'" + w + "'"), w);
+});
+
+test('[Abholseite·Modul·Rot] eine fehlende, doppelte oder ausführbare Angabe bricht den Fertigungsschritt ab', () => {
+  const F = require('../tools/lib/seiten-fertigen.js');
+  const mit = (aendern) => { const m = F.moduleLesen(); aendern(m.formate.zeilen); return () => F.seitenFertigen(m); };
+  assert.doesNotThrow(mit(() => {}));
+  const rot = {
+    'ohne Zeile': (z) => { delete z['link-share']; },
+    'ohne Nachricht': (z) => { delete z['link-share'].messages.fetch; },
+    'gleiche Namen': (z) => { z['link-share'].messages.fetch = z['link-share'].messages.ready; },
+    'fremde Zeichen': (z) => { z['link-share'].messages.ready = '*'; },
+    'ohne Dokumenttyp': (z) => { delete z['link-share'].documentType; },
+    'HTML': (z) => { z['link-share'].documentType = 'text/html'; },
+    'SVG': (z) => { z['link-share'].documentType = 'image/svg+xml'; },
+  };
+  for (const [name, aendern] of Object.entries(rot)) assert.throws(mit(aendern), /link-share\./, name);
+});
+
+test('[Abholseite·Datei] die Hülle liest crypto/health-link-open.js; ohne die Quelldatei bleibt jede Datei, wie sie kam', () => {
+  const vm = require('node:vm');
+  const teil = (js) => {
+    const a = js.indexOf('/* ── base64url → Bytes.'), b = js.indexOf('function befundZeigen('), c = js.indexOf('function binaerDatei(');
+    assert.ok(a > 0 && b > a && c > b);
+    const k = { TextDecoder, atob, URL, SEITEN_MODULE: seitenWert() };
+    vm.runInNewContext(js.slice(a, b) + js.slice(c, js.indexOf('\n}\n', c) + 3) + '\nthis.f = binaerDatei;', k);
+    return k.f;
+  };
+  const bytes = (o) => new TextEncoder().encode(typeof o === 'string' ? o : JSON.stringify(o));
+  const huelle = (contentType, data) => bytes({ resourceType: 'Binary', contentType, data });
+  const f = teil(S('empfangen.js'));
+  assert.deepEqual([f(huelle('Text/VCard; charset=utf-8', 'QUI=')).typ, f(huelle('text/vcard', 'QUI=')).endung], ['text/vcard', 'vcf']);
+  assert.equal(f(huelle('application/pdf', '')).inhalt.length, 0, 'eine leere Datei bleibt eine Datei');
+  for (const x of [huelle('text/html', 'QUI='), huelle('constructor', 'QUI='), huelle('application/pdf', '%%%'), bytes({ a: 1 }), bytes('kein JSON'), bytes('null')]) assert.equal(f(x), null);
+  const ohne = teil(fs.readFileSync(path.join(WURZEL, 'share', 'empfangen.js'), 'utf8'));
+  assert.equal(ohne(huelle('application/pdf', 'QUI=')), null);
+  const js = S('empfangen.js');
+  assert.match(js, /HEALTH_LINK_OPEN\.connect\(Object\.freeze\(\{\s*Utf8Decoder: TextDecoder, Json: JSON, bytesFromBase64: base64ZuBytes, textFromBase64url: b64uZuText, checkAddress: linkAddressCheck \}\)\)/,
+    'die Seite verbindet nur das Lesen, weder Schlüsselfunktionen noch Netz');
+  // Welches Format der Link hat, setzt der Bau ein; das Skript nennt weder seinen Namen noch seine Vorsilbe.
+  const quelle = fs.readFileSync(path.join(WURZEL, 'share', 'empfangen.js'), 'utf8');
+  assert.equal(seitenWert().linkFormat, 'health-link');
+  for (const w of ["'health-link", "'shlink:/", "'Binary"]) assert.ok(!quelle.includes(w), w);
+  const F = require('../tools/lib/seiten-fertigen.js'), m = F.moduleLesen();
+  delete m.formate.zeilen['called-formats'].keyedLink;
+  assert.throws(() => F.seitenFertigen(m), /keyedLink/, 'Rot-Beweis: ohne die Angabe wird nichts gebaut');
 });

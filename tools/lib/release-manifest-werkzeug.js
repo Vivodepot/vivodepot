@@ -121,9 +121,46 @@ function manifestJwsLesen(jws) {
   return { kopf, nutzlast, nutzlastBytes };
 }
 
+/* ── Einsetzen in eine Datei, die erst nach dem Auslieferungslauf gebaut wird (Studio und Lese-App im Register) ──────────────
+   Dasselbe signierte Paar wie in den Produkten, keine zweite Signatur. `art` ist der Schlüssel in `kerne`. */
+
+/* Das signierte Paar aus einem Ordner: `manifest.jws` und das eine Ausgabestellen-Zertifikat, das die Rezept-Signaturen daneben nennen. */
+function manifestPaarLesen(ordner) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const manifestJws = fs.readFileSync(path.join(ordner, 'manifest.jws'), 'utf8').trim();
+  const zertifikate = new Set();
+  for (const n of fs.readdirSync(ordner).filter((x) => x.endsWith('.jws') && x !== 'manifest.jws').sort()) {
+    const teil = fs.readFileSync(path.join(ordner, n), 'utf8').trim().split('.')[1] || '';
+    const z = JSON.parse(Buffer.from(teil, 'base64url').toString('utf8')).ausstellerZertifikatJws;
+    if (z) zertifikate.add(z);
+  }
+  if (zertifikate.size !== 1) throw new Error('release-manifest: die Signaturen nennen nicht genau ein Ausgabestellen-Zertifikat');
+  return { manifestJws, zertifikatJws: [...zertifikate][0] };
+}
+
+/* Vor jeder Ausgabe: die Unterschrift gilt bis zum Anker und das Manifest nennt diese Fassung. Die Prüfung der Unterschrift gibt der
+   Aufrufer mit (die Auslieferung: die des Kerns). Ohne sie bricht es ab, statt durchzulassen. */
+async function manifestGueltigPruefen(eintrag, { standzahl, gueltigFn }) {
+  if (typeof gueltigFn !== 'function') throw new Error('release-manifest: ohne Prüfung der Unterschrift geht kein Manifest hinaus');
+  const r = await gueltigFn(eintrag);
+  if (!r || r.gueltig !== true) throw new Error('release-manifest: die Unterschrift des Manifests gilt nicht' + (r && r.grund ? ' (' + r.grund + ')' : ''));
+  const { fassung } = manifestJwsLesen(eintrag.manifestJws).nutzlast;
+  if (fassung !== 'v' + standzahl) throw new Error('release-manifest: das Manifest ist von ' + fassung + ', nicht von v' + standzahl);
+}
+
+/* Schreibt das Manifest in den leeren Platz. Vorher geprüft: es nennt die Summe genau dieser Datei mit leerem Platz. */
+function manifestEinsetzen(text, eintrag, { art }) {
+  const { kerne } = manifestJwsLesen(eintrag.manifestJws).nutzlast;
+  if (!Object.keys(KERN_DATEIEN).includes(art) || !kerne || !SHA256_HEX.test(String(kerne[art]))) throw new Error('release-manifest: unbekannte Art ' + art);
+  if (kerne[art] !== produktPruefsummeOhnePlatz(text)) throw new Error('release-manifest: das Manifest ist nicht das dieser Datei (' + art + ', Prüfsumme weicht ab)');
+  return platzFuellen(text, eintrag);
+}
+
 
 module.exports = {
   PLATZ_OEFFNER, PLATZ_SCHLIESSER, KERN_DATEIEN, MANIFEST_TYP, MANIFEST_JWS_TYP, MANIFEST_VERSION,
   sha256Hex, kanonischJSON, platzLeeren, platzLeerenFallsDa, platzFuellen, platzLesen, platzInhalt, produktPruefsummeOhnePlatz,
   manifestNutzlast, manifestBytes, manifestPruefsumme, signierEingabe, manifestJwsLesen,
+  manifestPaarLesen, manifestGueltigPruefen, manifestEinsetzen,
 };

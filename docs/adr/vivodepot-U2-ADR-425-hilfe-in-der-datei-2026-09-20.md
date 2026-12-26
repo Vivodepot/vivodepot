@@ -161,3 +161,9 @@ konformitaet:
       - tests/hilfe-empfaengerin-lesen.test.js
         "[Hilfe-Lesen·EN] jede Frage UND Antwort hat eine englische Fassung, eigenständig geschrieben (_STRINGS_EINGEBAUT/LESE_TEXTE_EN-Parität, bestehender Wächter deckt es)"
 ```
+
+## Nachtrag 24.12.2026: die Einstiege nennen eine Rolle, kein Thema
+
+Der Weg zur Hilfe über das Passwort und die Sätze über das Speichern lesen ihr Thema aus dem Inhalts-Modul `bereich-ablauf`
+(`helpTopics.password`, `helpTopics.storage`). Themen und Texte sind unverändert. Ohne die Angabe öffnet sich die Übersicht der Hilfe;
+der Produktbau hält an, wenn ein Thema fehlt. Probe: `tests/occasion-and-help-roles-from-module.test.js`.

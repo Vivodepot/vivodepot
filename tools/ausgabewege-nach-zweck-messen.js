@@ -34,7 +34,7 @@ function kernCode() {
    Registry selbst, nicht abgeschrieben. */
 function registryEigenschaften(V) {
   const keys = new Set();
-  for (const f of V.EXPORT_FORMATE) for (const k of Object.keys(f)) keys.add(k);
+  for (const f of V.formatListe('export')) for (const k of Object.keys(f)) keys.add(k);
   return [...keys].sort();
 }
 
@@ -53,7 +53,11 @@ const NUR_AM_AUSGABEWEG = Object.freeze(['ohneAuswahl', 'kategorie', 'eudiw', 'n
 const BEDINGUNG = /if\s*\(|\.filter\(|\.find\(|\.some\(|\?|&&|\|\|/;
 /* Die Zeile entscheidet an `.eig`, wenn VOR der letzten Fundstelle eine Bedingung steht — linear in der Zeilenlänge
    (Probe [Zweck·Linear] in tests/ausgabewege-nach-zweck.test.js). */
+/* Die Übergabe an eine Anwendung, die Nachweise verwahrt: der Kern liest die Eigenschaft unter dem Namen, den die Zeile `credential-handover` nennt
+   (23.12.2026). Für den Sucher ist das derselbe Zugriff. */
+const ZUGRIFF_UEBER_NAMEN = "[_handover('marker')]";
 function zeileVerzweigt(z, eig) {
+  if (eig === 'eudiw') z = z.split(ZUGRIFF_UEBER_NAMEN).join('.eudiw');
   if (!z.includes('.' + eig)) return false;
   const zugriff = new RegExp('\\.' + eig + '\\b', 'g');
   let letzte = -1;
@@ -100,19 +104,19 @@ const WEGE = Object.freeze([
     grund: 'dasselbe, auf einen Bereich beschränkt' },
   { kennung: 'flowSituationPdf', fundstelle: 'vivodepot.html', zweck: [GELESEN], eindeutig: true,
     grund: 'das Situationsblatt ist zum Mitnehmen zum Termin — gelesen, nicht verarbeitet' },
-  { kennung: 'zeichneWiderrufPdf', fundstelle: 'vivodepot.html', zweck: [GELESEN], eindeutig: true,
+  { kennung: 'uebergabeWiderrufPdfErzeugen', fundstelle: 'vivodepot.html', zweck: [GELESEN], eindeutig: true,
     grund: 'der Widerruf wird vorgezeigt und zur Akte genommen' },
-  { kennung: 'zeichneDokumentPdf', fundstelle: 'vivodepot.html', zweck: [GELESEN], eindeutig: true,
+  { kennung: 'drawDocumentSheet', fundstelle: 'vivodepot.html', zweck: [GELESEN], eindeutig: true,
     grund: 'das erzeugte Vorsorge-Dokument als fertiges Blatt' },
-  { kennung: 'flowNotfallkartePdf', fundstelle: 'vivodepot.html', zweck: [GELESEN, MITGENOMMEN], eindeutig: false,
+  { kennung: 'flowCardPdf', fundstelle: 'vivodepot.html', zweck: [GELESEN, MITGENOMMEN], eindeutig: false,
     grund: 'NICHT EINDEUTIG: eine Notfallkarte wird gedruckt UND in der Brieftasche mitgenommen. '
       + 'Die Entscheidung bindet „mitgenommen" an QR (kleine Nutzlast); die Karte ist Papier und wird '
       + 'trotzdem getragen. Hier ist nachzuschärfen, ob „mitgenommen" die NUTZLAST meint oder die BENUTZUNG' },
   { kennung: 'flowFormatExport (11 EXPORT_FORMATE)', fundstelle: 'vivodepot.html', zweck: [VERARBEITET], eindeutig: true,
     grund: 'jedes Format-Ziel ist zum Einlesen durch eine Maschine gedacht' },
-  { kennung: 'flowGesundheitFhirExport', fundstelle: 'vivodepot.html', zweck: [VERARBEITET], eindeutig: true,
+  { kennung: 'flowSummaryExport', fundstelle: 'vivodepot.html', zweck: [VERARBEITET], eindeutig: true,
     grund: 'FHIR-IPS für ein empfangendes System' },
-  { kennung: 'flowNotfallQR', fundstelle: 'vivodepot.html', zweck: [MITGENOMMEN], eindeutig: true,
+  { kennung: 'flowCardQr', fundstelle: 'vivodepot.html', zweck: [MITGENOMMEN], eindeutig: true,
     grund: 'kleine Nutzlast, unterwegs gescannt' },
   { kennung: 'anlassQrTeile', fundstelle: 'vivodepot.html', zweck: [MITGENOMMEN], eindeutig: true,
     grund: 'dieselbe Bindung an die kleine Nutzlast' },
@@ -131,7 +135,7 @@ function docxWege(V) {
   if (/function docxBereichModell/.test(text)) stellen.push('docxBereichModell — das Datenmodell');
   if (/function flowDocxExport/.test(text)) stellen.push('flowDocxExport — der Bereichs-Export');
   if (/data-h-docx/.test(text)) stellen.push('der Knopf im Bereichs-Herausgabe-Chooser');
-  const beiGeneratoren = /zeichneDokumentPdf[\s\S]{0,400}window\.docx/.test(text);
+  const beiGeneratoren = /drawDocumentSheet[\s\S]{0,400}window\.docx/.test(text);
   return { stellen, beiGeneratoren };
 }
 

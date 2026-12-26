@@ -65,6 +65,11 @@
    <ausstellerzertifikat.json> ist die Ausgabedatei von
    `tools/behoerden-zertifikat-ausstellen.js` (Feld `certJws` wird gelesen).
 
+   --office-register <datei.json> (24.12.2026, U2-ADR-366) — PFLICHT: das Verzeichnis der Institutionen. Trägt eine andere Institution die
+   Anbieter-ID schon, stellt das Werkzeug nichts aus. `--office-register-new` legt die Datei an, wenn es sie nicht gibt.
+   `--key-change` bestätigt für DIESE Ausstellung, dass dieselbe Institution einen neuen Schlüssel hat; das Zertifikat nennt
+   dann ihre früheren Schlüssel. Der Kern hält Institutionen am Schlüssel auseinander (tools/lib/office-register.js).
+
    Ausgabedatei: `{ anbieterId, anbieterName, anbieterTyp, issuanceDate,
    expirationDate, certJws, ausstellerZertifikatJws }` — kein Schlüsselmaterial.
 
@@ -84,7 +89,7 @@
    Rückwirkung: ein Zertifikat von vor dieser Funktion trägt keines der beiden Felder und gilt als
    „ungeprüft (vor Einführung)" (anbieterPruefungStatus in tools/lib/anbieterpruefung.js).
    ════════════════════════════════════════════════════════════════════════════ */
-const { zertifikatJwsAusDatei } = require('./lib/zertifikat-datei.js');
+const { zertifikatJwsAusDatei, schluesseldateiOeffnen } = require('./lib/zertifikat-datei.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
@@ -92,6 +97,7 @@ const { ladeIssuer } = require('../tests/load-issuer.js');
 const { pruefstellenAngabenPruefen, MAX_MONATE_PRUEFER } = require('./lib/pruefer-angaben.js');
 const { anbieterAngabenPruefen } = require('./lib/anbieter-angaben.js');
 const { anbieterPruefungPruefen } = require('./lib/anbieterpruefung.js');
+const { withOfficeRegister, registerFromArgv } = require('./lib/office-register.js');
 
 function abbrechen(meldung) {
   console.error('[kundenzertifikat-ausstellen] ' + meldung);
@@ -171,6 +177,16 @@ async function lauf(opts) {
     return false;
   }
 
+  try {
+    return await withOfficeRegister(ladeIssuer().V, { registerPath: opts && opts.registerPath, neu: opts && opts.registerNew, keyChange: opts && opts.keyChange },
+      { anbieterId, anbieterName, anbieterTyp, publicKeyJwk: subjektPubJwk }, (earlierKeys) => ausstellen({ opts, anbieterId, anbieterName, anbieterTyp, rolle, pruefAngaben, monate,
+        anbieterAngaben, anbieterPruefung, anbieterPruefungAbgeschaltet, subjektPubJwk, ausgabeSchluesselVdkeyPfad, passphrase, ausstellerZertifikatPfad, ausgabeDateiArg, earlierKeys }));
+  } catch (e) { abbrechen(e.message); return false; }
+}
+
+// Signs under the lock of the register; gives back what writes the certificate, or false when nothing was issued.
+async function ausstellen({ opts, anbieterId, anbieterName, anbieterTyp, rolle, pruefAngaben, monate,
+  anbieterAngaben, anbieterPruefung, anbieterPruefungAbgeschaltet, subjektPubJwk, ausgabeSchluesselVdkeyPfad, passphrase, ausstellerZertifikatPfad, ausgabeDateiArg, earlierKeys }) {
   let ausstellerDatei;
   try {
     ausstellerDatei = JSON.parse(fs.readFileSync(path.resolve(ausstellerZertifikatPfad), 'utf8'));
@@ -207,7 +223,7 @@ async function lauf(opts) {
   }
   let ausgabePrivatJwk;
   try {
-    ausgabePrivatJwk = await ISSUER.entschluesseleSchluesselJwk(geparst, passphrase);
+    ausgabePrivatJwk = await schluesseldateiOeffnen(ISSUER, geparst, passphrase);
   } catch (e) {
     abbrechen('Entsperren fehlgeschlagen: ' + e.message);
     return false;
@@ -251,7 +267,7 @@ async function lauf(opts) {
     issuanceDate, expirationDate,
     rechtsform: anbieterAngaben.rechtsform, rechtsraum: anbieterAngaben.rechtsraum, adresse: anbieterAngaben.adresse, kontakt: anbieterAngaben.kontakt,
     ustId: anbieterAngaben.ustId,
-    anbieterPruefung, anbieterPruefungAbgeschaltet,
+    anbieterPruefung, anbieterPruefungAbgeschaltet, earlierKeys,
   });
   if (rolle) vc.credentialSubject.rolle = rolle;
   if (pruefAngaben.geltung) vc.credentialSubject.geltung = pruefAngaben.geltung;
@@ -280,15 +296,16 @@ async function lauf(opts) {
   ergebnis.rechtsform = anbieterAngaben.rechtsform;
   if (anbieterPruefung) ergebnis.anbieterPruefung = anbieterPruefung;
   if (anbieterPruefungAbgeschaltet) ergebnis.anbieterPruefungAbgeschaltet = true;
-  fs.writeFileSync(tmpPfad, JSON.stringify(ergebnis, null, 2) + '\n', 'utf8');
-  fs.renameSync(tmpPfad, ausgabePfad); // atomar — vor diesem Punkt existiert am Zielpfad nichts Neues
+  return () => {
+    fs.writeFileSync(tmpPfad, JSON.stringify(ergebnis, null, 2) + '\n', 'utf8');
+    fs.renameSync(tmpPfad, ausgabePfad); // atomar — vor diesem Punkt existiert am Zielpfad nichts Neues
 
-  console.log('[kundenzertifikat-ausstellen] Zertifikat ausgestellt, Selbstprüfung bestanden.');
-  console.log('[kundenzertifikat-ausstellen] Ausgabedatei: ' + ausgabePfad);
-  console.log('');
-  console.log('Für das Protokollblatt:');
-  console.log('  anbieterId=' + anbieterId + '  Ablauf=' + expirationDate + '  Subjekt-Thumbprint(x)=' + subjektPubJwk.x);
-  return true;
+    console.log('[kundenzertifikat-ausstellen] Zertifikat ausgestellt, Selbstprüfung bestanden.');
+    console.log('[kundenzertifikat-ausstellen] Ausgabedatei: ' + ausgabePfad);
+    console.log('');
+    console.log('Für das Protokollblatt:');
+    console.log('  anbieterId=' + anbieterId + '  Ablauf=' + expirationDate + '  Subjekt-Thumbprint(x)=' + subjektPubJwk.x);
+  };
 }
 
 /* Interaktiv statt Kommandozeilenargument (23.08.2026, "Zertifikatsbetrieb ohne
@@ -315,6 +332,7 @@ if (require.main === module) {
     const anbieterAngabenArg = nimmJsonFlag('--anbieter-angaben');
     const anbieterPruefungArg = nimmJsonFlag('--anbieterpruefung');
     const ohneAnbieterpruefungArg = nimmBoolFlag('--ohne-anbieterpruefung');
+    const stellenVerzeichnis = registerFromArgv(argv);
     const [anbieterId, anbieterName, anbieterTyp, subjektPublicJwkPfad,
       ausgabeSchluesselVdkeyPfad, ausstellerZertifikatPfad, ausgabeDateiArg, monateArg] = argv;
     const passphrase = await passphraseVonStdinLesen();
@@ -324,7 +342,7 @@ if (require.main === module) {
       gueltigkeitMonate: monateArg ? Number(monateArg) : undefined,
       rolle: rolleArg, sprachen: sprachenArg, modulTypen: modulTypenArg,
       anbieterAngaben: anbieterAngabenArg, anbieterPruefung: anbieterPruefungArg,
-      ohneAnbieterpruefung: ohneAnbieterpruefungArg,
+      ohneAnbieterpruefung: ohneAnbieterpruefungArg, ...stellenVerzeichnis,
     }).catch((e) => abbrechen('Unerwarteter Fehler: ' + e.message));
   })();
 }

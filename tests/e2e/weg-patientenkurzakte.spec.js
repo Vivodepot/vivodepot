@@ -8,7 +8,7 @@
    gezählt bei 375 und bei 1280 px. Dazu: die Suche springt mit Fokus aufs Feld (Schritt 1), getippter Chip-Text im Bereich ist
    nach dem Verlassen gespeichert und steht im IPS-Bündel und im PDF-Anhang (Schritt 2), der Untertitel steht oben im Fenster
    (Schritt 3), Name und Geburtsdatum werden vorab ergänzt (Schritt 5), Herausgeben und Einlesen stehen breit in der Gruppe
-   (Schritt 6), „nicht dabei: …“ mit „doch mitgeben“ (Schritt 7).
+   (Schritt 6), „Nicht ausgewählt: …“ mit „Auswählen“ (Schritt 7).
    Die Spec bedient nur die Oberfläche und benutzt die Testfläche nicht; der Rot-Beweis bleibt.
    Befehl: npx playwright test tests/e2e/weg-patientenkurzakte.spec.js
    ═════════════════════════════════════════════════════════════════ */
@@ -16,9 +16,13 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const { oeffneApp, depotAnlegen, oeffneSektor, schubfachOeffnen, setzeFeld, rubrikOeffnen } = require('./helpers');
+const { pdfText, pdfTextLesen } = require('../helfer/pdf-text.js');
 
 const UNTERTITEL = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'tools', 'textsatz-de-modul.json'), 'utf8'))
   .texte['strings:herausgebenKurzakteUntertitel.text'];
+
+/* The names of the attachments, decoded from the notation of the PDF (UTF-16 in hexadecimal, entry /UF). */
+const anhangNamen = (pdf) => [...pdf.matchAll(/\/UF (<FEFF[0-9A-F]*>)/g)].map((m) => pdfTextLesen(m[1]));
 
 const BREITEN = [{ name: '375', width: 375, height: 812 }, { name: '1280', width: 1280, height: 800 }];
 
@@ -56,7 +60,7 @@ async function bereichOeffnen(page, sektorId) {
 // Ein Medikament über die Medikationsliste der Rubrik Medikation (U2-ADR-524): Name in die neue Zeile, Speichern.
 async function medikamentEintragen(page, name) {
   await rubrikOeffnen(page, '[data-chip-liste="medicationOngoing"]');
-  const liste = page.locator('#content [data-medikation-liste]');
+  const liste = page.locator('#content [data-entry-list]');
   const zeile = liste.locator('[data-med-neu-zeile]');
   if (!(await zeile.isVisible().catch(() => false))) await liste.locator('[data-med-hinzufuegen]').click();
   await zeile.locator('[data-med-neu="name"]').fill(name);
@@ -194,7 +198,11 @@ test('Getippter Chip-Text im Bereich ist nach dem Verlassen gespeichert und steh
   expect(dateien[json]).toContain('Haselnuss');
   expect(pdf, 'das PDF ist entstanden').toBeTruthy();
   expect(dateien[pdf].startsWith('%PDF')).toBe(true);
-  expect(dateien[pdf], 'das PDF trägt dasselbe Bündel als Anhang').toContain(json.replace(/\.json$/, ''));
+  const stamm = json.replace(/\.json$/, '');
+  const traegt = (text) => anhangNamen(text).some((n) => n.startsWith(stamm));
+  expect(traegt(dateien[pdf]), 'das PDF trägt dasselbe Bündel als Anhang: ' + anhangNamen(dateien[pdf]).join(', ')).toBe(true);
+  const hex = (t) => pdfText(t).slice(5, -1);
+  expect(traegt(dateien[pdf].split(hex(stamm)).join(hex('Anderes'))), 'Rot-Beweis: ein Anhang mit anderem Namen zählt nicht').toBe(false);
 });
 
 test('Untertitel oben im Fenster, auch ohne eigene Angaben', async ({ page }) => {
@@ -206,7 +214,7 @@ test('Untertitel oben im Fenster, auch ohne eigene Angaben', async ({ page }) =>
   await expect(page.locator('#modal-inhalt [data-hz-anlass]')).toHaveCount(0);
 });
 
-test('Name und Geburtsdatum werden vorab ergänzt; „nicht dabei“ mit „doch mitgeben“; Gruppe breit', async ({ page }) => {
+test('Name und Geburtsdatum werden vorab ergänzt; „Nicht ausgewählt“ mit „Auswählen“; Gruppe breit', async ({ page }) => {
   await oeffneApp(page);
   await depotAnlegen(page);
   await allergieUndMedikament(page);
@@ -221,7 +229,7 @@ test('Name und Geburtsdatum werden vorab ergänzt; „nicht dabei“ mit „doch
   await zeile.locator('[data-datum-teil="j"]').fill('1980');
   await zeile.locator('[data-datum-teil="j"]').press('Tab');   // das Datum verlassen: erst dann gilt es als eingegeben
   await expect(page.locator('#modal-inhalt [data-herausgabe-identitaet]')).toHaveCount(0);
-  // Schritt 7: eine abgewählte Angabe steht unter „nicht dabei“, ein Klick gibt sie wieder mit.
+  // Schritt 7: eine abgewählte Angabe steht unter „Nicht ausgewählt“, ein Klick gibt sie wieder mit.
   await page.locator('#modal-inhalt details.export-gruppe').evaluateAll((ds) => ds.forEach((d) => { d.open = true; }));
   const id = await page.locator('#modal-inhalt input.export-haken[data-feld="medicationOngoing"]').getAttribute('id');
   await page.locator('#modal-inhalt label[for="' + id + '"]').click();

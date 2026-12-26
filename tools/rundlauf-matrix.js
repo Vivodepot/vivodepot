@@ -75,9 +75,9 @@ function planZeilen(plan) {
 
 async function messen() {
   const V = await depotMitReferenz();
-  const importIds = V.IMPORT_FORMATE.map((f) => f.id);
+  const importIds = V.formatListe('import').map((f) => f.id);
   const raus = [];
-  for (const def of V.EXPORT_FORMATE) {
+  for (const def of V.formatListe('export')) {
     const zeile = { id: def.id, sektor: def.sektor || null, nurExport: !!def.nurExport, laeufe: {} };
     for (const sensibel of [false, true]) {
       let text = '';

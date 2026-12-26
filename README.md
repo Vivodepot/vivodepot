@@ -37,6 +37,9 @@ The application is a single HTML file that runs entirely in your browser. Entrie
 
 The templates are part of the finished products at [vivodepot.de](https://vivodepot.de/?von=github). The build from source uses stand-in templates.
 
+The application files in the root folder, such as `vivodepot.html`, are scaffolds: the modules with their interface texts and
+design are not built in yet. To use the application, build it with `node tools/vier-produkte-erzeugen.js`, then open `produkte/privat-en/vivodepot.html`. Details: [`DEVELOPING.md`](DEVELOPING.md).
+
 ### Structure
 
 - **Core:** structure
@@ -123,4 +126,4 @@ Contains content from the SNOMED CT Global Patient Set (GPS), © 2026 SNOMED Int
 
 ## Version
 
-Version v1110.
+Version v1117.

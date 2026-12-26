@@ -6,5 +6,15 @@
   "adressen": {
     "impressum": "https://vivodepot.de/impressum.html",
     "datenschutz": "https://vivodepot.de/datenschutz.html"
-  }
+  },
+  "anwendung": {
+    "de": "https://privat-de.vivodepot.org/",
+    "en": "https://privat-en.vivodepot.org/"
+  },
+  "herkuenfte": [
+    "https://privat-de.vivodepot.org",
+    "https://privat-en.vivodepot.org",
+    "https://pro-de.vivodepot.org",
+    "https://pro-en.vivodepot.org"
+  ]
 }

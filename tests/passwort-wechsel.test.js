@@ -220,7 +220,7 @@ test('[Klasse-A][ADR-095] Notfall-Blatt enthält kein Passwort und keine Eingabe
   await depotMitInhalt(V);
   await V.empfaengerkreisSetzen({ name: 'Tante Renate', bausteine: ['notfall'] });
   await V.empfaengerkreisFachEinrichten(V.empfaengerkreiseListe()[0], 'fach-passwort-der-tante-42', 'Tresor');
-  const blatt = V.notfallblattHTML();
+  const blatt = V.handSheetHTML('password');
 
   assert.ok(blatt.length > 200, 'Vorbedingung: das Blatt wurde tatsächlich gerendert');
   assert.ok(/Passwort-Blatt/.test(blatt), 'Vorbedingung: es ist das Passwort-Blatt (bis 31.10.2026 „Notfall-Blatt“)');

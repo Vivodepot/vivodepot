@@ -25,11 +25,11 @@ test('[Sensibel-U4·Regel 18] echter Kern: baueAusMapping hält ein schema-sensi
   V.sektorFeldSetzen('identity', 'birthName', 'Musterfrau');
   // geburtsname ist seit Zug 3 schema-sensibel — die Mapping-Zeile selbst trägt (Ausgangsbefund)
   // KEIN eigenes m.sensibel:true.
-  const eintrag = V.VC_IDENTITAET_MAPPING.find((m) => m.feld === 'birthName');
+  const eintrag = V.formatZuordnung('vc-identitaet').find((m) => m.feld === 'birthName');
   assert.ok(eintrag, 'geburtsname muss in VC_IDENTITAET_MAPPING stehen');
-  const ohneOptIn = V.baueAusMapping('identity', V.VC_IDENTITAET_MAPPING);
+  const ohneOptIn = V.baueAusMapping('identity', V.formatZuordnung('vc-identitaet'));
   assert.equal(ohneOptIn.birth_family_name, undefined, 'schema-sensibles Feld muss ohne Opt-in zurückgehalten werden');
-  const mitOptIn = V.baueAusMapping('identity', V.VC_IDENTITAET_MAPPING, { sensibel: true });
+  const mitOptIn = V.baueAusMapping('identity', V.formatZuordnung('vc-identitaet'), { sensibel: true });
   assert.equal(mitOptIn.birth_family_name, 'Musterfrau', 'Opt-in schaltet frei, wie überall sonst');
 });
 
@@ -42,10 +42,10 @@ test('[Sensibel-U4] `tax_id` (steuerid) bleibt aus dem Export — Mapping entfal
   const { V } = ladeKern();
   await V.depotAnlegen('pw');
   V.akteurSelbstErklaeren('Tester');
-  assert.equal(V.VC_FINANZEN_MAPPING.some((m) => m.feld === 'taxIdsTaxNumbers'), false,
+  assert.equal(V.formatZuordnung('vc-finanzen').some((m) => m.feld === 'taxIdsTaxNumbers'), false,
     'kein Mapping-Eintrag mehr für steuerid — Liste statt Skalar');
   V.listenEintragHinzufuegen('finance', 'taxIdsTaxNumbers', { system: 'DE', taxNumber: '12345678901' });
-  const out = V.baueAusMapping('finance', V.VC_FINANZEN_MAPPING);
+  const out = V.baueAusMapping('finance', V.formatZuordnung('vc-finanzen'));
   assert.equal(out.tax_id, undefined, 'kein tax_id-Claim, mit oder ohne Sensibel-Opt-in');
 });
 
@@ -54,7 +54,7 @@ test('[Sensibel-U4] baueAusMapping lässt ein nicht-sensibles Feld unverändert 
   await V.depotAnlegen('pw');
   V.akteurSelbstErklaeren('Tester');
   V.sektorFeldSetzen('identity', 'givenName', 'Maria');
-  const out = V.baueAusMapping('identity', V.VC_IDENTITAET_MAPPING);
+  const out = V.baueAusMapping('identity', V.formatZuordnung('vc-identitaet'));
   assert.equal(out.given_name, 'Maria');
 });
 
@@ -63,15 +63,16 @@ test('[Sensibel-U4] echter Kern: baueAusMapping hält JEDES schema-sensible Feld
   await V.depotAnlegen('pw');
   V.akteurSelbstErklaeren('Tester');
   const karten = [
-    ['VC_IDENTITAET_MAPPING', 'identity'],
-    ['XOEV_VERWALTUNG_MAPPING', 'administration'],
-    ['EDCI_BILDUNG_MAPPING', 'education'],
-    ['VC_FINANZEN_MAPPING', 'finance'],
-    ['VC_SOZIALVERSICHERUNG_MAPPING', 'socialInsurance'],
+    ['vc-identitaet', 'identity'],
+    ['xoev-verwaltung', 'administration'],
+    ['edci-bildung', 'education'],
+    ['vc-finanzen', 'finance'],
+    ['vc-sozialversicherung', 'socialInsurance'],
   ];
   const durchgerutscht = [];
   for (const [mapName, sektorId] of karten) {
-    const mapping = V[mapName];
+    const mapping = V.formatZuordnung(mapName);
+    assert.ok(mapping.length, mapName + ' geladen');
     for (const m of mapping) {
       const def = V.feldDefFuer(sektorId, m.feld);
       if (!def || def.sensibel !== true) continue;

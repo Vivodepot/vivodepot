@@ -36,7 +36,13 @@ const KERN_DEFAULT = path.join(REPO, 'vivodepot.html');
 
 // Alle <style>-Bloecke als EIN String, mit ihren Zeilen-Startpunkten, damit CSS-Regeln
 // nicht als „Verwendung" mitgezaehlt werden.
-function styleBloecke(html) {
+/* HTML-Kommentare zählen nicht: nennt ein Kommentar vor dem Stilblock das Element beim Namen, begann der Treffer sonst im Kommentar,
+   und ein Dateiname darin erschien als Klasse (24.12.2026, „json“). Gleich lang ersetzt, damit Offsets und Zeilennummern stimmen. */
+function ohneHtmlKommentare(html) {
+  return html.replace(/<!--[\s\S]*?-->/g, (k) => k.replace(/[^\n]/g, ' '));
+}
+function styleBloecke(roh) {
+  const html = ohneHtmlKommentare(roh);
   const bloecke = [];
   const re = /<style[^>]*>([\s\S]*?)<\/style>/gi;
   let m;
@@ -172,4 +178,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { messen, klassenMitRegel, regelnJeKlasse, verwendungsstellenAlle };
+module.exports = { ohneHtmlKommentare, messen, klassenMitRegel, regelnJeKlasse, verwendungsstellenAlle };

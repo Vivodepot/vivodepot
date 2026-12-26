@@ -1,0 +1,12 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "akzente-frueher",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "SUBDEPOT_AKZENTE_FRUEHER",
+  "eintraege": {
+    "hafer": "pfirsich",
+    "schilf": "nebel",
+    "flieder": "malve"
+  }
+}

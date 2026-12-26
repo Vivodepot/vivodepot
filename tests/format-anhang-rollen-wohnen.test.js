@@ -16,8 +16,8 @@ const NEU = ['betreuungsurkunde', 'aufenthaltstitel-nachweis', 'mietnachweis', '
 test('[Anhang·Wohnen] jede neue Rolle steht im Kern, nimmt jede Dateiart und verlangt keine Urschrift', () => {
   const { V } = ladeKern();
   for (const r of NEU) {
-    const d = V.FORMAT_ANHANG_ROLLEN[r];
-    assert.ok(d, r + ' fehlt im Kern');
+    const d = V.anhangRolle(r);
+    assert.ok(d, r + ' fehlt');
     assert.equal(d.mime, null, r);
     assert.equal(d.urschrift, false, r);
   }
@@ -25,7 +25,7 @@ test('[Anhang·Wohnen] jede neue Rolle steht im Kern, nimmt jede Dateiart und ve
 
 test('[Anhang·Wohnen] jede neue Rolle steht im Schema des Format-Moduls', () => {
   const s = JSON.stringify(lies('docs/format-modul/format-modul-schema.json'));
-  const m = s.match(/"anhang":\{"description":"[^"]*FORMAT_ANHANG_ROLLEN\.","enum":(\[[^\]]*\])/);
+  const m = s.match(/"anhang":\{"description":"[^"]*anhangRollen \(tools\/ab-werk-listen-modul\.json\)\.","enum":(\[[^\]]*\])/);
   assert.ok(m, 'enum der Rollen fehlt');
   const liste = JSON.parse(m[1]);
   for (const r of NEU) assert.ok(liste.includes(r), r + ' fehlt im Schema');

@@ -145,14 +145,14 @@ const PDF_CODE = `(async () => {
   let t0 = performance.now();
   try {
     /* WIE flowVollDepotPdf ES TUT, nur ohne Dialog und ohne Dateiausgabe:
-       zeichneVollDepotPdf(doc, modell, meta) nimmt drei Argumente. Der erste
+       drawFlowSheet(doc, 'depot', modell, meta) nimmt vier Argumente. Der erste
        Anlauf rief sie ohne und bekam „Cannot read properties of undefined
        (reading 'internal')" — mein Messmodell, nicht der Kern. */
     /* OHNE Sensibel — so, wie die Buergerin es standardmaessig bekommt. */
     const modell = V.vollDepotModell({});
     const meta = V.vollDepotPdfMeta();
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
-    V.zeichneVollDepotPdf(doc, modell, meta);
+    V.drawFlowSheet(doc, 'depot', modell, meta);
     const blob = doc.output('blob');
     t.pdfMs = performance.now() - t0;
     t.pdfKB = blob && blob.size ? Math.round(blob.size / 1024) : null;
@@ -160,7 +160,7 @@ const PDF_CODE = `(async () => {
     /* Und die obere Schranke: MIT den sensiblen Werten. */
     const t1 = performance.now();
     const docS = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
-    V.zeichneVollDepotPdf(docS, V.vollDepotModell({ sensibel: true }), V.vollDepotPdfMeta());
+    V.drawFlowSheet(docS, 'depot', V.vollDepotModell({ sensibel: true }), V.vollDepotPdfMeta());
     t.pdfVollKB = Math.round(docS.output('blob').size / 1024);
     t.pdfVollSeiten = docS.internal.getNumberOfPages();
     t.pdfVollMs = performance.now() - t1;

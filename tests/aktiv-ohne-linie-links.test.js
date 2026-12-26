@@ -70,7 +70,7 @@ function linienInDefinition(def, tok) {
   return funde;
 }
 const stilBloecke = (html) => { const a = []; const re = /<style\b[^>]*>([\s\S]*?)<\/style>/g; let m; while ((m = re.exec(html))) a.push(m[1]); return a.join('\n'); };
-const lies = (p) => fs.readFileSync(p, 'utf8');
+const lies = (p) => require('../tools/lib/studio-fertigen.js').mitStudioGrundstil(require('../tools/lib/lese-fertigen.js').mitLeseStil(fs.readFileSync(p, 'utf8')));
 const css = (ordner) => fs.readdirSync(ordner).filter((d) => d.endsWith('.css')).sort();
 
 const DEF = JSON.parse(lies(path.join(ERSCHEINUNG, 'definition.json')));
@@ -95,8 +95,15 @@ test('[Keine Klammer·Module] die gebauten Erscheinungsbild-Module zeichnen an k
 
 test('[Keine Klammer·Seiten] Anwendung, Lese-App, Studio und Teilen-Seiten zeichnen an keinem aktiven Eintrag eine Linie links', () => {
   const funde = [];
-  for (const d of ['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html']) funde.push(...linienImCss(stilBloecke(lies(path.join(WURZEL, d))), d, TOK_STIL));
-  const teilen = path.join(WURZEL, 'share');
+  // Der Stil des Kerns steht im Grundstil-Modul; ohne ihn wäre der Block leer und die Probe blind.
+  const { mitGrundstil } = require('../tools/lib/grundstil.js');
+  for (const d of ['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html']) {
+    const seite = d === 'vivodepot.html' ? mitGrundstil(fs.readFileSync(path.join(WURZEL, d), 'utf8')) : lies(path.join(WURZEL, d));
+    assert.ok(/\{[^}]*:/.test(stilBloecke(seite)), d + ': Vorbedingung, der Stil ist da');
+    funde.push(...linienImCss(stilBloecke(seite), d, TOK_STIL));
+  }
+  const teilen = require('../tools/lib/seiten-fertigen.js').fertigerOrdner();   // die Stilblätter entstehen aus Modulen
+  assert.ok(css(teilen).length >= 2, 'die Teilen-Seiten tragen ihre Stilblätter');
   for (const d of css(teilen)) funde.push(...linienImCss(lies(path.join(teilen, d)), 'share/' + d, TOK_STIL));
   assert.deepEqual(funde, []);
 });

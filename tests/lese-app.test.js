@@ -7,7 +7,7 @@
 
      T-A-01 Krypto-Roundtrip   — ein in der Bürger-App verschlüsselt gespeichertes
                                  Depot in der Lese-App öffnen → Inhalt feldweise gleich.
-     T-A-02 Block-Integrität   — VdCrypto-Block-Hash der Lese-App == Kern (4cd539cd…).
+     T-A-02 Block-Integrität   — VdCrypto-Block-Hash der Lese-App == Kern (e0d98065…).
      T-A-03 Read-only-Disziplin — keine Bearbeiten-/Schreib-API; ausgegeben wird nur die
                                  eingelesene Datei unverändert (U2-ADR-535 löst „keine
                                  Re-Export-API“ zu B16-ADR-098 ab), nie ein Depot aus dem
@@ -22,6 +22,7 @@
                                  localStorage/sessionStorage/IndexedDB/Cookies/Netz.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeLesen, kryptoBlock, sha256, BLOCK_HASH_ERWARTET, LESEN_PATH } = require('./load-lesen.js');
@@ -32,7 +33,7 @@ const { ladeKern } = require('./load-kern.js');
    er ab, bleibt er im Prüftext und die Proben schlagen an (XMLHttpRequest, eigenes .download=). Eigener Code ruft weder doc.save noch
    loadFile (Probe unten); das PDF geht als Bytes durch den einen Download-Pfad (tests/lese-antwort-pdf.test.js). Keine weitere
    Ausnahme ohne neues Wort. */
-const KERN_TEXT = fs.readFileSync(require('node:path').join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN_TEXT = mitBibliothekenLesen(require('node:path').join(__dirname, '..', 'vivodepot.html'));
 function jspdfBlock(text) {
   const m = text.indexOf('@vd-lib name="jspdf"');
   if (m < 0) return null;
@@ -85,10 +86,10 @@ test('[Klasse-A] T-A-01 Krypto-Roundtrip: Bürger-App verschlüsselt → Lese-Ap
   await assert.rejects(() => L.leseDepotUmschlag(umschlag, 'falsch'), 'falsches Passwort muss werfen');
 });
 
-test('[Klasse-A] T-A-02 Block-Integrität: VdCrypto-Block-Hash der Lese-App == Kern (4cd539cd…)', () => {
+test('[Klasse-A] T-A-02 Block-Integrität: VdCrypto-Block-Hash der Lese-App == Kern (e0d98065…)', () => {
   const { script1 } = ladeLesen();
   const hash = sha256(kryptoBlock(script1));
-  assert.equal(hash, BLOCK_HASH_ERWARTET, 'VdCrypto-Block der Lese-App muss byte-identisch zum Kern sein (4cd539cd…)');
+  assert.equal(hash, BLOCK_HASH_ERWARTET, 'VdCrypto-Block der Lese-App muss byte-identisch zum Kern sein (e0d98065…)');
 
   // Der gemeinsame JWS-Block muss ebenfalls vorhanden und der Sentinel eingebettet sein.
   const { V: L } = ladeLesen();
@@ -136,8 +137,8 @@ test('[Klasse-A] T-A-03 Read-only-Disziplin: keine Schreib-API, Ausgabe nur der 
      namentlich gemeldet. Wer sie zurücknehmen will, nimmt damit auch Zug 2 zurück. */
   /* U2-ADR-535 (18.12.2026, Entscheidung vom selben Tag): die Lese-App gibt die eingelesene Datei unverändert wieder aus. Der eine
      Download-Pfad wandert dafür in `_dateiHerunterladen`; ihn rufen genau zwei Stellen: antwortWeitergeben (die Antwort) und
-     geoeffneteDateiAusgeben (die eingelesenen Bytes aus `_geoeffneteDatei`). Ein Depot aus dem Speicher (`data`) geht weiter nie hinaus. */
-  const file = ohneKernJspdf(fs.readFileSync(LESEN_PATH, 'utf8'));
+     _leseAusgaben (die Wege, denen geoeffneteDateiAusgeben die eingelesenen Bytes aus `_geoeffneteDatei` reicht). Ein Depot aus dem Speicher (`data`) geht weiter nie hinaus. */
+  const file = ohneKernJspdf(mitBibliothekenLesen(LESEN_PATH));
   const downloads = file.match(/\.download\s*=/g) || [];
   assert.equal(downloads.length, 1,
     'GENAU EIN Download-Pfad — gefunden: ' + downloads.length);
@@ -148,10 +149,13 @@ test('[Klasse-A] T-A-03 Read-only-Disziplin: keine Schreib-API, Ausgabe nur der 
     const vor = file.slice(0, m.index); const f = vor.lastIndexOf('\nfunction ') >= vor.lastIndexOf('\nasync function ') ? vor.lastIndexOf('\nfunction ') : vor.lastIndexOf('\nasync function ');
     return (/function ([A-Za-z0-9_$]+)\(/.exec(file.slice(f, f + 80)) || [])[1];
   });
-  assert.deepEqual([...new Set(rufer)].sort(), ['antwortWeitergeben', 'geoeffneteDateiAusgeben'],
-    'den Download-Pfad rufen genau antwortWeitergeben und geoeffneteDateiAusgeben');
-  assert.ok(/_geoeffneteDatei/.test(rumpf('geoeffneteDateiAusgeben')) && !/\bdata\b/.test(rumpf('geoeffneteDateiAusgeben')),
-    'geoeffneteDateiAusgeben gibt die eingelesenen Bytes aus, nie das Depot im Speicher');
+  assert.deepEqual([...new Set(rufer)].sort(), ['_leseAusgaben', 'antwortWeitergeben'],
+    'den Download-Pfad rufen genau antwortWeitergeben und die Ausgabe-Wege der geöffneten Datei (_leseAusgaben)');
+  const wege = [...file.matchAll(/(?<!function )_leseAusgaben\(\)\[/g)];
+  assert.equal(wege.length, 1, 'einen Ausgabe-Weg ruft genau eine Stelle');
+  assert.ok(/const d = _geoeffneteDatei;/.test(rumpf('geoeffneteDateiAusgeben')) && /_leseAusgaben\(\)\[weg\]/.test(rumpf('geoeffneteDateiAusgeben')),
+    'geoeffneteDateiAusgeben reicht die eingelesenen Bytes an den Weg');
+  for (const n of ['geoeffneteDateiAusgeben', '_leseAusgaben']) assert.ok(!/\bdata\b/.test(rumpf(n)), n + ' gibt nie das Depot im Speicher aus');
   assert.ok(!/JSON\.stringify\(\s*data\b/.test(file),
     'ein geöffnetes DEPOT wird nirgends serialisiert — das bleibt verboten');
   assert.ok(!/new Blob\(\s*\[\s*JSON\.stringify\(\s*data\b/.test(file),
@@ -214,21 +218,21 @@ test('[Klasse-A] T-A-05 Provenienz-Anzeige: Stempel mit eingabeDurchName zeigt �
   assert.equal(L.urheberschaftZeileHTML('identity', 'givenName'), '', 'Stempel vom Anker selbst zeigt nichts');
 });
 
-test('[Klasse-A] T-A-06 Legacy-Notfall-QR-Empfänger: parseNotfallQrText liest den Alt-Klartext (überholt durch U2-ADR-077)', () => {
+test('[Klasse-A] T-A-06 Legacy-Notfall-QR-Empfänger: parseCardText liest den Alt-Klartext (überholt durch U2-ADR-077)', () => {
   const { V: L } = ladeLesen();
   // U2-ADR-077: Die Bürger-App erzeugt KEINEN Klartext-Notfall-QR mehr — der QR ist eine Kontakte-vCard,
   // die auf dem Telefon nativ in die Kontakte geht (kein Gesundheitsdatum im QR). Der Lese-App-Empfänger
-  // `parseNotfallQrText` bleibt als LEGACY-Parser bestehen (überholt, s. U2-ADR-077); hier gegen einen
+  // `parseCardText` bleibt als LEGACY-Parser bestehen (überholt, s. U2-ADR-077); hier gegen einen
   // Literal-Alt-QR geprüft — NICHT mehr aus dem entfernten Generator notfallKernText.
   const legacy = 'VIVODEPOT NOTFALL\nVorname: Maria\nNachname: Mustermann\nBlutgruppe: 0 negativ\nAllergien: Penicillin';
-  const modell = L.parseNotfallQrText(legacy);
+  const modell = L.parseCardText(legacy);
   assert.ok(modell && modell.zeilen.length >= 3, 'Legacy-QR liefert die Akut-Zeilen');
   const labels = modell.zeilen.map(z => z.label).join('|');
   const werte = modell.zeilen.map(z => z.wert).join('|');
   assert.ok(/Blutgruppe/.test(labels), 'Legacy-Sicht enthält Blutgruppe');
   assert.ok(/0 negativ/.test(werte), 'Legacy-Sicht zeigt den Blutgruppen-Wert');
   // Nicht-Legacy-Text (z. B. eine vCard) wird NICHT als Notfall-QR erkannt.
-  assert.equal(L.parseNotfallQrText('BEGIN:VCARD\nVERSION:3.0\nFN:Notfallkontakte\nEND:VCARD'), null, 'vCard ist kein Legacy-Notfall-QR');
+  assert.equal(L.parseCardText('BEGIN:VCARD\nVERSION:3.0\nFN:Notfallkontakte\nEND:VCARD'), null, 'vCard ist kein Legacy-Notfall-QR');
   // Mehrteilige QR-Sammlung (VDQR-Pipe-Rahmen, U2-ADR-082): eigene Tests in qr-kette.test.js.
 });
 
@@ -244,7 +248,7 @@ test('[Klasse-A] T-A-07 Keine Persistenz: entladen() nullt alles; Datei nutzt ke
   assert.equal(L.getSubInfo(), null, 'entladen() muss Sub-Info nullen');
 
   // Quell-Disziplin: keinerlei persistente Speicher oder Netz-APIs in der Datei (ohne den Kern-Block jsPDF, s. Kopf).
-  const file = ohneKernJspdf(fs.readFileSync(LESEN_PATH, 'utf8'));
+  const file = ohneKernJspdf(mitBibliothekenLesen(LESEN_PATH));
   // Kommentare entfernen (Block /* */, Zeile //, HTML <!-- -->), damit nur ECHTER Code geprüft wird.
   // Diese Kommentare BESCHREIBEN die Invariante (z. B. „Kein localStorage…") und sind kein Verstoß.
   const code = file
@@ -300,7 +304,7 @@ test('[Klasse-A] B3 Versions-Gate: Lese-App lehnt Nicht-v3-Umschlag vor der Able
 });
 
 test('[Klasse-A] Ausnahme jsPDF: nur der kerngleiche Block, eigener Code ohne doc.save und loadFile', () => {
-  const roh = fs.readFileSync(LESEN_PATH, 'utf8');
+  const roh = mitBibliothekenLesen(LESEN_PATH);
   const b = jspdfBlock(roh);
   assert.ok(b, 'die Lese-App trägt den Block jsPDF');
   assert.equal(b.text, jspdfBlock(KERN_TEXT).text, 'der Block ist zeichengleich mit dem Kern');
@@ -312,15 +316,15 @@ test('[Klasse-A] Ausnahme jsPDF: nur der kerngleiche Block, eigener Code ohne do
   assert.ok(!/@vd-lib name="jspdf"/.test(eigen), 'kein zweiter jsPDF-Block');
 });
 test('[Klasse-A] Ausnahme jsPDF · Rot-Beweis: ein veränderter Block fällt nicht heraus, ein doc.save im eigenen Code fiele auf', () => {
-  const roh = fs.readFileSync(LESEN_PATH, 'utf8');
+  const roh = mitBibliothekenLesen(LESEN_PATH);
   const veraendert = roh.replace('//# sourceMappingURL=jspdf.umd.min.js.map', '//# sourceMappingURL=jspdf.umd.min.js.map\nvar x = 1;');
   assert.notEqual(veraendert, roh);
   const geprueft = ohneKernJspdf(veraendert);
   assert.equal(geprueft, veraendert, 'ein abweichender Block bleibt im Prüftext');
   assert.ok(/XMLHttpRequest/.test(geprueft) && (geprueft.match(/\.download\s*=/g) || []).length > 1, 'und T-A-07/T-A-03 schlügen an');
-  const mitSave = ohneKernJspdf(roh.replace('function lesePdfBauen(o, ausgabe) {', 'function lesePdfBauen(o, ausgabe) { doc.save("x.pdf");'));
+  const mitSave = ohneKernJspdf(roh.replace('function readerSheetPdf(o, ausgabe) {', 'function readerSheetPdf(o, ausgabe) { doc.save("x.pdf");'));
   assert.ok(/\.save\s*\(/.test(mitSave));
-  const mitLoad = ohneKernJspdf(roh.replace('function lesePdfBauen(o, ausgabe) {', 'function lesePdfBauen(o, ausgabe) { doc.loadFile("x.ttf");'));
+  const mitLoad = ohneKernJspdf(roh.replace('function readerSheetPdf(o, ausgabe) {', 'function readerSheetPdf(o, ausgabe) { doc.loadFile("x.ttf");'));
   assert.ok(/\bloadFile\b/.test(mitLoad.replace(/<!--[\s\S]*?-->/g, '')), 'ein loadFile im eigenen Code fiele auf');
   // Direkt hinter einem HTML-Kommentar bleibt der Aufruf stehen: herausgenommen wird nur der Kommentar selbst.
   const hinterKommentar = ohneKernJspdf(roh.replace('<!-- PDF-SCHRIFTEN-REGISTRIEREN (', '<!-- x -->loadFile("x.ttf");<!-- PDF-SCHRIFTEN-REGISTRIEREN ('));

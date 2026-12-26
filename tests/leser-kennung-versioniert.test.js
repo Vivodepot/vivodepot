@@ -158,10 +158,9 @@ test('[B1·Rot] was kein XML ist, liefert null — kein halb gelesener Baum', ()
 
 test('[B1] die zwei bestehenden XML-Wege sind unberührt — der Leser kam DANEBEN', () => {
   const V = frisch();
-  assert.equal(typeof V.parseCamt053, 'function');
-  assert.equal(typeof V.parseXMeld, 'function');
-  const camt = V.parseCamt053('<Document><BkToCstmrStmt><Stmt><Acct><Id><IBAN>DE02120300000000202051</IBAN></Id></Acct></Stmt></BkToCstmrStmt></Document>');
-  assert.ok(camt && typeof camt === 'object', 'der eingebaute CAMT-Weg liest weiter');
+  assert.equal(typeof V.importFormatFuerId('xmeld').parse, 'function');
+  const camt = V.readFormat('camt053', '<Document><BkToCstmrStmt><Stmt><Acct><Id><IBAN>DE02120300000000202051</IBAN></Id></Acct></Stmt></BkToCstmrStmt></Document>');
+  assert.ok(camt && camt.listen.length === 1, 'der eingebaute CAMT-Weg liest weiter');
 });
 
 /* ══ B2 · der CSV-Leser ══════════════════════════════════════════════════ */

@@ -18,32 +18,35 @@ const QUELLEN = path.join(REPO, 'tools', 'schrift-pdf-quellen');
 
 /* Nicht geprüft: Steuerzeichen unter U+0020 (Zeilenumbruch, Tabulator) — sie erreichen doc.text nie, splitTextToSize bricht
    an ihnen; und jedes Zeichen, das NUR im Wortlaut der Vorlagen steht (das weiche Trennzeichen, ein C1-Steuerzeichen) —
-   den zeichnet kein PDF-Erzeuger, die Gegenprobe unten hält genau das fest. Die Formular-Kästchen ☐ ☑ ☒ (PDF_KAESTCHEN)
+   den zeichnet kein PDF-Erzeuger, die Gegenprobe unten hält genau das fest. Die Formular-Kästchen ☐ ☑ ☒ (pdfBoxes)
    gelten als gedeckt: sie werden seit 25.09.2026 als Vektor gezeichnet, nicht geschrieben (Befund VOLLMACHT-PDF-KAESTCHEN,
    eine nicht öffentliche Probe). Weitere Ausnahmen nur benannt in AUSNAHMEN. */
 const AUSNAHMEN = new Map();
 
 function moduldateien() {
-  const d = new Set([path.join(REPO, 'tools', 'textsatz-de-modul.json'), path.join(REPO, 'tools', 'textsatz-en-modul.json')]);
+  // Jedes Textsatz-Modul des Verzeichnisses, auch eine Sprache, die noch in keinem Produkt steckt. Nicht dabei: Aussteller, Teiler und
+  // Studio, eigene Anwendungen mit Bildschirmzeichen (Pfeile, Dreiecke); ihre Texte liest die Schriftwahl des Kerns nie.
+  const d = new Set(fs.readdirSync(path.join(REPO, 'tools')).filter((n) => /textsatz-.*-modul\.json$/.test(n) && !/^(?:issuer|teiler|studio)-|-studio-modul/.test(n)).map((n) => path.join(REPO, 'tools', n)));
+  // In jeder Fassung sind es mindestens zehn, darunter beide Grundsprachen.
+  for (const s of ['de', 'en']) assert.ok(d.has(path.join(REPO, 'tools', 'textsatz-' + s + '-modul.json')), 'Kontrolle: das Textsatz-Modul ' + s + ' ist gefunden');
+  assert.ok(d.size >= 10, 'Kontrolle: die Textsatz-Module sind gefunden (' + d.size + ')');
   for (const p of PRODUKTE) for (const f of modulDateienFuer(p)) if (f && !nurImIpsExport(f)) d.add(path.resolve(f));
   return [...d].sort();
 }
 /* Nicht geprüft: das IPS-Begleittext-Modul (U2-ADR-458). Seine Sätze gehen nur in den FHIR-IPS-Export (JSON), nie in ein PDF; es
    trägt Griechisch und Kyrillisch, die der PDF-Zuschnitt nicht zusagt und nicht zusagen muss. Gehalten von der Probe
-   [PDF-Schrift·IPS-Modul] unten: jede Lesestelle `_ipsSatz(` liegt im IPS-Bau. */
+   [PDF-Schrift·IPS-Modul] unten: die Sätze liest genau eine Stelle, formats/fhir-ips.js. */
 function nurImIpsExport(f) { return JSON.parse(fs.readFileSync(f, 'utf8')).modulTyp === 'ips-begleittext'; }
-function ipsSatzAusserhalbDesIpsBaus(quelle) {
-  const von = quelle.indexOf('function _fhirPatientAusIdentitaet(');
-  const bis = quelle.indexOf('function flowGesundheitFhirExport(');
+/* The kernel hands the sentences to the file as one frozen copy (_documentCompanion, FORMAT_KERNEL.companion) and reads no sentence itself. */
+function sentenceReaders(quelle, dateien) {
   const raus = [];
-  const re = /_ipsSatz\(/g;
-  let m;
-  while ((m = re.exec(quelle))) {
-    if (quelle.slice(m.index - 9, m.index) === 'function ') continue;
-    if (von < 0 || bis < 0 || m.index < von || m.index > bis) raus.push(m.index);
+  for (const [name, text] of [['Kern', quelle]].concat(dateien)) for (const z of text.split('\n')) {
+    if (/^\s*(\/\/|\*|\/\*)/.test(z)) continue;
+    if (/_documentCompanion\(\)\.sprachen|AB_WERK_BEGLEITTEXT\.sprachen|\bkernel\.companion\(\)\.sprachen/.test(z)) raus.push(name);
   }
   return raus;
 }
+const formatFiles = () => fs.readdirSync(path.join(REPO, 'formats')).filter((n) => n.endsWith('.js')).map((n) => [n, fs.readFileSync(path.join(REPO, 'formats', n), 'utf8')]);
 function zeichenMitOrt(dateien) {
   const raus = new Map();
   const lauf = (o, wo) => {
@@ -118,7 +121,7 @@ test('[PDF-Schrift·Klasse·Rot-Beweis] jedes Zeichen der Sprach- und Ab-Werk-Mo
   for (const [cp, orte] of zeichenMitOrt(dateien)) {
     if (cp < 0x20 || AUSNAHMEN.has(cp)) continue;
     if ([...orte].every((wo) => /\.wortlaut$/.test(wo))) continue;   // nur im Wortlaut der Vorlagen: erreicht kein PDF (Gegenprobe unten)
-    if (!V.pdfZeichenUnterstuetzt(cp) && !(V.PDF_KAESTCHEN && V.PDF_KAESTCHEN[String.fromCodePoint(cp)])) fehlt.push(hex(cp) + ' ' + String.fromCodePoint(cp) + ' ← ' + [...orte].slice(0, 2).join(', '));
+    if (!V.pdfZeichenUnterstuetzt(cp) && !V.pdfBoxes().kinds[String.fromCodePoint(cp)]) fehlt.push(hex(cp) + ' ' + String.fromCodePoint(cp) + ' ← ' + [...orte].slice(0, 2).join(', '));
   }
   assert.deepEqual(fehlt, [], 'nicht zugesagte Zeichen:\n' + fehlt.join('\n'));
 });
@@ -126,8 +129,8 @@ test('[PDF-Schrift·Klasse·Rot-Beweis] jedes Zeichen der Sprach- und Ab-Werk-Mo
 test('[PDF-Schrift·Klasse·Gegenprobe] kein PDF-Erzeuger zeichnet einen Wortlaut — die Wortlaut-Ausnahme (C1, weiches Trennzeichen) trägt', () => {
   // Früher hielt diese Probe auch fest, ☐ stehe nur im Wortlaut. Das war zu eng gedacht: der Generator selbst schreibt
   // ☒/☐ (auswahlPaar) — genau das übersah die Klasse (VOLLMACHT-PDF-KAESTCHEN). Die Kästchen sind jetzt Vektor.
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-  for (const name of ['zeichneDokumentPdf', 'zeichneNotfallkarte', 'zeichneSituationPdf', 'zeichneVollDepotPdf', 'zeichneWiderrufPdf']) {
+  const kern = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
+  for (const name of ['drawDocumentSheet', 'documentSheetModel', 'drawCardSheet', 'cardSheetModel', 'drawFlowSheet', 'withdrawalSheetModel', ...[...kern.matchAll(/\nfunction (_sheet\w+)\(/g)].map((m) => m[1])]) {
     const a = kern.indexOf('function ' + name + '(');
     assert.ok(a >= 0, name + ' gefunden');
     const rumpf = kern.slice(a, kern.indexOf('\n}\n', a));
@@ -190,12 +193,11 @@ test('[PDF-Schrift·C1·Rot-Beweis] ein C1-Steuerzeichen wird gemeldet statt als
 });
 
 test('[PDF-Schrift·IPS-Modul] die Sätze des IPS-Moduls werden nur im IPS-Bau gelesen — sonst gehört das Modul in die Probe oben', () => {
-  const quelle = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-  assert.ok(quelle.includes('function _ipsSatz('), 'Vorbedingung: die eine Lesestelle des Moduls');
-  assert.deepEqual(ipsSatzAusserhalbDesIpsBaus(quelle), []);
-  // Rot-Beweis: eine Lesestelle in einem PDF-Erzeuger fiele auf.
-  const rot = quelle + "\nfunction pdfProbe() { doc.text(_ipsSatz('patient')); }\n";
-  assert.equal(ipsSatzAusserhalbDesIpsBaus(rot).length, 1);
+  const quelle = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
+  assert.deepEqual(sentenceReaders(quelle, formatFiles()), ['fhir-ips.js'], 'eine Lesestelle, im Schreiber der Patientenkurzakte');
+  // Rot-Beweis: eine Lesestelle in einem PDF-Erzeuger des Kerns und eine in einer anderen Datei fielen auf.
+  assert.equal(sentenceReaders(quelle + "\nfunction pdfProbe() { doc.text(_documentCompanion().sprachen.de.texte.patient); }\n", formatFiles()).length, 2);
+  assert.equal(sentenceReaders(quelle, formatFiles().concat([['neu.js', 'const t = kernel.companion().sprachen;']])).length, 2);
 });
 
 test('[PDF-Schrift·Klasse·Gegenprobe] das Erscheinungsbild-Modul ist unter den Moduldateien, und nur es wird übergangen', () => {

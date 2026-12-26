@@ -208,8 +208,8 @@ test('[Rotmachbarkeit] eine absichtlich kaputte Stufe 25 loest ihre nachher-Zusa
   const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
   const { execFileSync } = require('node:child_process');
   const REPO = path.join(__dirname, '..');
-  const alt = "if (istCodierterWert(_g25[fid])) _g25[fid] = _g25[fid].anzeigeName;";
-  const neuKaputt = "if (false && istCodierterWert(_g25[fid])) _g25[fid] = _g25[fid].anzeigeName;";
+  const alt = "if (istCodierterWert(area[f])) area[f] = area[f].anzeigeName;";   // der Schritt codeToText, den allein Stufe 25 ruft (24.12.2026)
+  const neuKaputt = "if (false && istCodierterWert(area[f])) area[f] = area[f].anzeigeName;";
   const quelle = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
   assert.equal(quelle.split(alt).length - 1, 1, 'Anker fuer Stufe 25 nicht mehr eindeutig — Test nachziehen');
 
@@ -217,7 +217,7 @@ test('[Rotmachbarkeit] eine absichtlich kaputte Stufe 25 loest ihre nachher-Zusa
     const { ladeKern } = require(${JSON.stringify(path.join(__dirname, 'load-kern.js'))});
     const { STUFEN } = require(${JSON.stringify(path.join(__dirname, 'fixtures', 'migrations-stufen.js'))});
     const s = STUFEN.find(x => x.nach === 25);
-    const { V } = ladeKern();
+    const { V } = ladeKern({ backen: true });   // gebacken: ohne die Umzugsgruppen aus dem Modul hebt der Kern kein älteres Depot (22.12.2026)
     const alt = s.baue();
     const neu = V.depotNormalisieren(JSON.parse(JSON.stringify(alt)));
     process.stdout.write(JSON.stringify({ nachherWahr: !!s.nachher(neu) }));

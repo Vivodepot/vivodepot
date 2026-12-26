@@ -4,7 +4,7 @@
    an der zentralen "Wohin einlesen?"-Tür
    ────────────────────────────────────────────────────────────────────────
    Bericht „B16-Migrationsassistent — Erhebung + Vorschlag" (30.08.2026):
-   die Mechanik (parseVivodepotBeta/_b16Felder, B16_FELD_MAPPING) ist bereits
+   die Mechanik (parseVivodepotBeta/_b16Felder, B16_FELDER) ist bereits
    praktisch vollständig — Fund war reine Auffindbarkeit. `vivodepot-beta`
    trägt `fachpfad:true` und wird darum bewusst aus jedem Bereichs-Chooser
    gefiltert (U2-ADR-059, tests/fachpfad-schnitt.test.js) — richtig so, das
@@ -16,7 +16,8 @@
    ROT-BEWEIS: vor dem Fix fehlte der Knopf im gerenderten Modal (erste
    Probe unten lief rot, geprüft). Der Fix fügt GENAU einen zweiten Knopf
    direkt unter „Ganzes Depot — Datei automatisch erkennen" hinzu, der
-   direkt auf den bestehenden `flowImportDatei('vivodepot-beta')`-Weg zeigt
+   direkt auf den bestehenden `flowImportDatei`-Weg des Formats mit der Rolle
+   `earlier-app` zeigt (seit 24.12.2026 nach der Rolle, s. format-roles.test.js)
    — kein neuer Parser, keine neue Vorschau, kein neuer Bildschirm.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
@@ -36,7 +37,7 @@ test('„Wohin einlesen?" zeigt einen eigenen, benannten Knopf für die alte Viv
   function escapeHTML(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 });
 
-test('der B16-Knopf ist im Quelltext auf flowImportDatei(\'vivodepot-beta\') verdrahtet, nicht auf die generische Auto-Erkennung', () => {
+test('der B16-Knopf ist im Quelltext auf flowImportDatei des Formats mit der Rolle earlier-app verdrahtet, nicht auf die generische Auto-Erkennung', () => {
   // KEIN Klick-Simulationstest: der Test-DOM-Stub (tests/load-kern.js) implementiert
   // querySelector/querySelectorAll grundsätzlich als Attrappe (liefert immer ein
   // losgelöstes Leer-Element bzw. []) — dasträfe JEDEN data-iz-*-Knopf gleich, nicht nur
@@ -46,8 +47,8 @@ test('der B16-Knopf ist im Quelltext auf flowImportDatei(\'vivodepot-beta\') ver
   const path = require('path');
   const html = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
   assert.ok(html.includes('data-iz-beta'), 'data-iz-beta nicht im Quelltext gefunden');
-  assert.ok(/beta\.onclick\s*=\s*\(\)\s*=>\s*flowImportDatei\('vivodepot-beta'\)/.test(html),
-    'die Verdrahtung muss flowImportDatei(\'vivodepot-beta\') direkt aufrufen, nicht flowImportAuto()');
+  assert.ok(/earlierApp = importFormatWithRole\('earlier-app'\)[\s\S]*?beta\.onclick\s*=\s*\(\)\s*=>\s*flowImportDatei\(earlierApp\.id\)/.test(html),
+    'die Verdrahtung muss flowImportDatei des Formats direkt aufrufen, nicht flowImportAuto()');
 });
 
 test('der B16-Knopf steht NACH "Ganzes Depot — Datei automatisch erkennen", nicht davor', async () => {

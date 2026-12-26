@@ -65,7 +65,7 @@ async function main(argv = [], { K } = {}) {
   const daten = a.limbo ? ausLimbo(a.limbo) : ausAuswahl();
   if (!K) {
     const { ladeKern } = require('../tests/load-kern.js');
-    K = ladeKern({ zusatzBindungen: ['_x509Lesen', '_x509KettePruefen', '_x509ClientIdBinden'] }).V.__zusatz;
+    K = ladeKern({ zusatzBindungen: ['_x509Lesen', '_x509KettePruefen', 'PLACE_REQUEST_FUNCTIONS'] }).V.__zusatz;
   }
   const t0 = process.hrtime.bigint();
   const jeGruppe = {}, gruende = {}, angenommen = [];

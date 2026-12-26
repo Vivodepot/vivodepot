@@ -24,10 +24,12 @@ const vm = require('node:vm');
 const { webcrypto } = require('node:crypto');
 const C = require('../pod/chiffrat-pruefen.js');
 
-const QUELLE = fs.readFileSync(path.join(__dirname, '..', 'pod', 'bruecke.js'), 'utf8');
-const KONFIG = fs.readFileSync(path.join(__dirname, '..', 'pod', 'konfiguration.js'), 'utf8');
+const QUELLE = require('../tools/lib/seiten-fertigen.js').bridgeAsDelivered();   // with its source file, as delivered
+// Marke, Texte und Herkünfte setzt der Fertigungsschritt ein (konfiguration.js); geprüft wird der ausgelieferte Ordner.
+const POD = require('../tools/lib/seiten-fertigen.js').fertigerOrdner('pod');
+const KONFIG = fs.readFileSync(path.join(POD, 'konfiguration.js'), 'utf8');
 // Der einzige Schreibweg (U2-ADR-520) läuft in derselben Seite, wie bruecke.html ihn lädt.
-const AUSSENABLAGE = fs.readFileSync(path.join(__dirname, '..', 'pod', 'aussenablage.js'), 'utf8');
+const AUSSENABLAGE = ['solid-speicher.js', 'lws-form.js', 'aussenablage.js'].map((d) => fs.readFileSync(path.join(__dirname, '..', 'pod', d), 'utf8')).join('\n');
 const WEBID = 'https://person.example/profile/card#me';
 const SPEICHER = 'https://speicher.example/person/';
 const DEPOT = 'VIVODEPOT\u0001' + JSON.stringify({ kryptoVersion: 3, depotUUID: 'u', pbkdf2: { salt: 's', iterations: 600000 }, depotSalt: 'd', iv: 'i', ct: 'c' });
@@ -68,7 +70,7 @@ async function seite({ quelle = QUELLE, zielBestaetigen = true, rueck = null } =
     verzeichnis: { lesen: async () => undefined, schreiben: async () => {}, loeschen: async () => {} }
   };
   const kontext = {
-    vdPodAnmeldung: A, vdPodChiffrat: C, vdPodLws: require('../pod/lws.js'),
+    vdPodAnmeldung: A, vdPodChiffrat: C, vdPodLws: require(path.join(POD, 'lws.js')),
     document: { readyState: 'complete', getElementById: el, querySelector: () => null, createElement: () => el('neu-' + Math.random()) },
     window: { opener, addEventListener: (t, f) => { if (t === 'message') hoerer = f; } },
     fetch: async () => ({ ok: true, text: async () => '<#me> <http://www.w3.org/ns/pim/space#storage> <' + SPEICHER + '>.\n' }),
@@ -168,7 +170,7 @@ test('[Stufe2] ein Auftrag je Laden; nach bis kein Ablegen; eine Stelle ohne gü
   await new Promise((r) => setTimeout(r, 60));
   await spaet.ja();
   assert.equal(spaet.puts().length, 0, 'nach bis wird nicht abgelegt');
-  assert.equal(spaet.el('fehler').textContent, 'auftrag-abgelaufen');
+  assert.equal(spaet.el('fehler').textContent, 'Der Auftrag ist abgelaufen. Bitte in Vivodepot neu wählen.');
   const st = await seite();
   st.el('stelle').value = 'keine webid';
   st.senden(st.opener, KERN, auftrag('stelle', DEPOT));

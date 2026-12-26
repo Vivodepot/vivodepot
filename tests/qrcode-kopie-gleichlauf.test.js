@@ -4,6 +4,7 @@
    über den Marker gefunden, nicht über Dateinamen. Werkzeug: tools/sbom-pflegen.js (zusaetzlicheTraeger). */
 // nur-privat: der Test gegen die echten SBOM-Träger braucht die Studio-Datei, die der Zuschnitt zurückhält.
 const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -11,7 +12,7 @@ const path = require('node:path');
 const { zusaetzlicheTraeger } = require('../tools/sbom-pflegen.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
 const SBOM = JSON.parse(fs.readFileSync(path.join(REPO, 'vivodepot.sbom.cdx.json'), 'utf8'));
 
 test('[QR-Kopie] jede weitere Kopie ist byte-gleich, und die SBOM nennt genau diese Träger', () => {

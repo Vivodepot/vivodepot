@@ -24,6 +24,7 @@ const assert = require('node:assert/strict');
 const { lesbar } = require('./helfer/sdjwt-entpacken.js');   // kompakte SD-JWT-Ausgaben vor jeder Textsuche entpacken (U2-ADR-457)
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { ladeKern } = require('./load-kern.js');
 const { ladeMitAusgabe, warteAufDateien } = require('./ausgabe-fang.js');
 
@@ -65,9 +66,19 @@ test('[Bildung halten] alle drei EU-Beispiele werden verbatim als Original im Be
     assert.equal(e.beschriftung, soll.titel, name);
     assert.equal(e.aussteller, soll.aussteller, name);
     assert.equal(e.mime, soll.mime, name);
-    assert.equal(e.gepruefteIG, V.EDC_AP_KONTEXT, name);
+    assert.equal(e.gepruefteIG, V.HELD_ORIGINALS.find((d) => d.typ === 'edc').package, name);
     assert.ok(e.dateiname.endsWith('.jsonld'), name + ': ' + e.dateiname);
   }
+});
+
+test('[Bildung halten·Sprache] ein Titel in mehreren Sprachen folgt der Sprache der Anwendung, sonst steht da, was da ist', () => {
+  const doc = (title) => JSON.stringify({ type: ['VerifiableCredential', 'EuropeanDigitalCredential'], displayParameter: { title }, credentialSubject: {} });
+  const format_ = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'formats', 'edci-europass.js'), 'utf8') + '\n;format_edci_europass;');
+  const lies = (languages, title) => format_({ parseJson: (t) => JSON.parse(t), languages: () => languages, ownValue: (map, key) => (Object.hasOwn(map, key) ? map[key] : undefined) })
+    .internal['european-credential.original'].original(doc(title)).title;
+  const alle = { de: 'Zeugnis', en: 'Certificate', fr: 'Certificat' };
+  assert.deepEqual([['de'], ['en'], ['fr', 'de'], ['fr-CA'], ['el', 'en']].map((l) => lies(l, alle)), ['Zeugnis', 'Certificate', 'Certificat', 'Certificat', 'Certificate']);
+  assert.deepEqual([lies(['de'], { es: 'Certificado' }), lies(['de'], { es: '', fr: 'Certificat' }), lies(['de'], {})], ['Certificado', 'Certificat', '']);
 });
 
 test('[Bildung halten] beim Ablegen wird NICHTS geflacht — kein stiller Freitext in den Bildungsfeldern', async () => {
@@ -80,7 +91,7 @@ test('[Bildung halten] beim Ablegen wird NICHTS geflacht — kein stiller Freite
 test('[Bildung halten] „Werte übernehmen" bleibt freiwillig möglich: der Plan liest das Original und schlägt den Titel vor', async () => {
   const { V } = await mitDepot(ladeKern());
   const id = ablegen(V, 'mcSigniert');
-  const plan = V.medDokFelderPlan(id);
+  const plan = V.originalFieldsPlan(id);
   assert.ok(plan && !plan.ungueltig, 'kein Plan aus dem EDC-Original');
   assert.match(JSON.stringify(plan), /Digital micro-credential creation \(University of Zed\)/);
 });
@@ -134,7 +145,7 @@ test('[Bildung halten] ein EDC ist kein FHIR-Dokument: der SHL-Weg (U2-ADR-047) 
   const { V } = await mitDepot(ladeKern());
   const id = ablegen(V, 'certSigniert');
   assert.ok(id && V.mappeEintrag(id).autoritativ, 'Voraussetzung: das EDC liegt als Original vor — sonst misst die Ablehnung nichts');
-  await assert.rejects(() => V.shlProviderPayload(id, {}), /SHL:bildungsnachweis/);
+  await assert.rejects(() => V.documentLinkParts(id, {}), { code: 'link:kind-not-shared' });
 });
 
 /* Gefunden an der A==B-Abnahme (U2-ADR-321/372, E2E, 28.09.2026): eine erste Fassung schloss SHL für alles
@@ -145,7 +156,7 @@ test('[Bildung halten · Grenze] ein älteres Original ohne MIME-Typ bleibt übe
   const d = V.getData();
   d.mappe.push({ id: 'alt-ohne-mime', beschriftung: 'Laborbefund', autoritativ: true, inhalt: 'data:text/plain;base64,' + Buffer.from('Laborbefund, alt').toString('base64') });
   V.setData(d);
-  const teile = await V.shlProviderPayload('alt-ohne-mime', {});
+  const teile = await V.documentLinkParts('alt-ohne-mime', {});
   assert.ok(teile && teile.jwe, 'ein älteres Original ohne MIME-Typ ist nicht mehr teilbar');
 });
 
@@ -157,7 +168,7 @@ test('[Bildung halten · Ansicht] das Original zeigt den ehrlichen Hinweis, Heru
   assert.ok(m.includes(k.V.STRINGS.mappeEdcHinweis), 'Hinweis fehlt');
   assert.ok(m.includes('data-mappe-herunterladen'), 'Herunterladen fehlt');
   assert.ok(m.includes('data-mappe-uebernehmen') && m.includes('Bildungsfelder'), '„Werte übernehmen" mit Bildungs-Hinweis fehlt');
-  assert.ok(!m.includes('data-mappe-shl'), 'SHL-Knopf an einem Bildungsnachweis');
+  assert.ok(!m.includes('data-mappe-link'), 'SHL-Knopf an einem Bildungsnachweis');
   assert.ok(!m.includes('Gesundheitsfelder'), 'Gesundheits-Wortlaut an einem Bildungsnachweis');
 });
 
@@ -172,7 +183,7 @@ test('[U2-ADR-097 §6] kein Export-Weg stellt einen Bildungsnachweis aus — auc
   const { V } = await mitDepot(ladeKern());
   ablegen(V, 'mcSigniert');
   const funde = [];
-  for (const def of V.EXPORT_FORMATE) {
+  for (const def of V.formatListe('export')) {
     let inhalt;
     try { inhalt = await V.formatExportInhalt(def, { sensibel: true }); } catch (e) { continue; }
     if (stelltEdcAus(inhalt)) funde.push(def.id);

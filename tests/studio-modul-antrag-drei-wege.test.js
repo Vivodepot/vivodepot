@@ -4,11 +4,13 @@
    Abholseite der Marke). Alles in der einen Hülle modulAntragAusgeben, über dieselben Bausteine wie die Vorlage (abholQr,
    studioStandardUndPdfAusgeben). Ohne Schlüssel geht nichts hinaus. Die Angaben sind erfunden. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 const { createHash } = require('node:crypto');
+const { pdfTextLesen } = require('./helfer/pdf-text.js');
 
 const PW = 'probe-passwort-antrag-drei-wege';   // frei erfunden, nur hier
 const klick = () => ({ isTrusted: true, currentTarget: { id: 'bm-erzeugen' }, timeStamp: performance.now() });
@@ -16,7 +18,7 @@ const MODUL = { modulTyp: 'bereich', moduleVersion: 1, herkunft: 'probe', bereic
 
 function studioGeladen() {
   const g = ladeGenerator();
-  const html = fs.readFileSync(GEN_PATH, 'utf8');
+  const html = mitBibliothekenLesen(GEN_PATH);
   const a = html.indexOf('<script id="qrcode_VivodepotInline">');
   vm.runInContext(html.slice(html.indexOf('>', a) + 1, html.indexOf('</script>', a)), g.sandbox);
   vm.runInContext('ABHOLSEITE_LIVE = true', g.sandbox);
@@ -53,7 +55,8 @@ test('[Studio·Antragsdatei·Drei Wege] Datei, PDF mit der Datei als Anhang, QR-
   const pdf = hinaus.find((h) => h.name === 'Antrag-bereich-probe.pdf');
   assert.ok(pdf && pdf.typ === 'application/pdf', 'das PDF: ' + namen.join(', '));
   const pdfText = Buffer.from(pdf.inhalt).toString('latin1');
-  assert.ok(pdfText.includes('Antrag-bereich-probe.json'), 'die Datei hängt am PDF');
+  const anhaenge = [...pdfText.matchAll(/\/UF (<FEFF[0-9A-F]+>)/g)].map((m) => pdfTextLesen(m[1]));
+  assert.deepEqual(anhaenge, ['Antrag-bereich-probe.json'], 'die Datei hängt am PDF');
   assert.equal(hinaus.filter((h) => /^Antrag-bereich-probe-qr\.(png|gif)$/.test(h.name)).length, 1, 'der QR-Code: ' + namen.join(', '));
   // Der QR-Link trägt den Kopf für die Abholseite: antragId, einreichungsArt und den sha256 über die Bytes der Datei.
   assert.equal(qrs.length, 1);
@@ -78,7 +81,7 @@ test('[Studio·Antragsdatei·Drei Wege·ohne Schlüssel] ohne Schlüssel geht ni
 test('[Studio·Antragsdatei·Drei Wege·Rot-Beweis] die Hülle ruft PDF- und QR-Baustein; ohne sie bliebe nur die Datei', () => {
   const W = require('../tools/studio-ausgabewege-pruefen.js');
   const GL = JSON.parse(fs.readFileSync(W.GRUNDLINIE, 'utf8'));
-  const html = fs.readFileSync(W.STUDIO, 'utf8');
+  const html = mitBibliothekenLesen(W.STUDIO);
   assert.deepEqual(GL.geschlossen.modulAntragAusgeben.ruft, ['abholQr', 'studioStandardUndPdfAusgeben']);
   assert.ok(!('modulAntragAusgeben' in GL.luecken), 'die Lücke ist gestrichen');
   const r = W.rumpf(html, 'modulAntragAusgeben');

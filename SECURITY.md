@@ -301,9 +301,21 @@ Fassung, wie sie ausgeliefert wurde; aus ihr und den Modulen der Fassung ist jed
 Wurzelverzeichnis des öffentlichen Repositorys unterscheidet sich davon nur in Zeile 5, der ersten Zeile des Kopfkommentars,
 die dort Fassung, Rolle und Prüfweg nennt. Nachrechnen (macOS/Linux) am öffentlichen Tag der Fassung:
 `sed '5s/.*/  Vivodepot — Bürger-App (Clean-Slate-Kern)/' vivodepot.html | shasum -a 256`.
+Liegt am Tag der Ordner `bibliotheken/`, stehen die Fremdbibliotheken dort; der Kern nennt an ihrer Stelle ihre Prüfsummen. Dann:
+`sed '5s/.*/  Vivodepot — Bürger-App (Clean-Slate-Kern)/' vivodepot.html | node tools/lib/bibliotheken-einsetzen.js | shasum -a 256`.
 
 | Fassung | Datum | Produkt | SHA-256 |
 |---|---|---|---|
+| v1117 | 2026-12-26 | kern | `eafd6ed1468330d8a72ec68c0b484f7986eb21df872c097f46d77dff401a95ea` |
+| v1117 | 2026-12-26 | privat-de | `19a1237e941e1162d0adf1778b94fb3a11e3ec508d13b44b0b9c196a36095927` |
+| v1117 | 2026-12-26 | privat-en | `cf219a624a2d9381dda7eba16e384cfcc53e8217edeaa8077271e60a029cdad9` |
+| v1117 | 2026-12-26 | pro-de | `2683af0892923021446719e3d58e6a726f086450e9dc58b7765d20134edd8da0` |
+| v1117 | 2026-12-26 | pro-en | `39bc7bd17bf023d38d50c14ff210fea24e26236ae4f1207620da96fed01d6ee4` |
+| v1117 | 2026-12-26 | pro-de-kanzlei | `0199b7f02adbde1a387deceb823e55779a5f397f8b2810f51f52632b598779be` |
+| v1117 | 2026-12-26 | pro-en-kanzlei | `b343d21ee7f06960205c91cea4d8b0d1b594df83354f0e5240ff3ccc0d17c7cc` |
+| v1117 | 2026-12-26 | pro-de-steuerberatung | `ec7bc047d00913d762e5d1813b6c3ee8d071a52b664adf6e0d190888c231e178` |
+| v1117 | 2026-12-26 | pro-en-steuerberatung | `93cdc226454c6b0e3baca7c9b5ce028b5d85cef3610c7b7b21b65e36c15299b6` |
+| v1117 | 2026-12-26 | service-worker | `9fc1eeebd4bc47ebd0a9a921ec1c15e5b5592d344914847586f78c57621489ef` |
 | v1110 | 2026-12-23 | kern | `0ac854c91f3e53c18535b399b901595004d487b9c8bbcc2f89bd9c20b141bde2` |
 | v1110 | 2026-12-23 | privat-de | `b11e79237777cdff6eeb2b4d1ef1321a0fde98a1af07cd6af35df2f43591a06f` |
 | v1110 | 2026-12-23 | privat-en | `15f956fdf66e5ea8b9287e63d4ff8ad21801b28505e0fd91c21513e76e519a91` |
@@ -782,9 +794,9 @@ Die Zahlen, Längen, Namen und Info-Präfixe in der Spalte „Wert“ sind aus `
 | AAD je Feld-Einheit (Version 4) | `kryptoVersion`, `iterationen`, `kdfTyp`, `depotUUID`, `adresse` | `_aadEinheitV4` | U2-ADR-149 |
 | Feld-Einheiten | je Einheit ein eigener Inhaltsschlüssel aus 32 Zufallsbyte, unter dem Depot-Schlüssel gewickelt | `_einheitSchluesselNeu` | U2-ADR-149 |
 | Feld-Adressen | HMAC-SHA-256 über den Feldnamen, auf 16 Byte gekürzt; Schlüssel per HKDF, Info `vivodepot/v4/adressen/` + Depot-UUID | `deriveAdressKeyV4`, `ZERFALL_ADRESSE_BYTES` | U2-ADR-149 |
-| Signaturschlüssel je SD-JWT-VC-Ausgabe | Ed25519-Seed aus 32 Zufallsbyte je Datei-Ausgabe, nirgends gespeichert, nach dem Import überschrieben | `sdjwtSchluesselJeAusgabe`, `_ed25519SchluesselAusSeed` | U2-ADR-457 (Nachtrag 02.11.2026) · Auflage: externer Review |
+| Signaturschlüssel je SD-JWT-VC-Ausgabe | Ed25519-Seed aus 32 Zufallsbyte je Datei-Ausgabe, nirgends gespeichert, nach dem Import überschrieben | `outputKey`, `keyFromSeed` | U2-ADR-457 (Nachtrag 02.11.2026) · Auflage: externer Review |
 | Signaturschlüssel der Halterin (alt) | Ed25519-Seed per HKDF, Info `vivodepot/v4/halter-signatur/` + Depot-UUID; ohne Ausgabeweg seit dem Nachtrag 02.11.2026, Rückbau mit der nächsten Festschreibung der Krypto-Hülle | `deriveHalterSignaturV4` | U2-ADR-457 |
-| Signaturschlüssel je Stelle (Antwort) | Ed25519-Seed per HKDF-SHA-256 aus dem Antwort-Seed des Depots (32 Byte, Inhalt des Depots, nicht aus dem Passwort), Salt leer, Info `vivodepot/antwort-schluessel/v1` ‖ 0x00 ‖ Domäne ‖ 0x00 ‖ Länge (2 Byte) ‖ Kennung der Stelle, bei einer ungeprüften Kennung (`unsigniert:`) zusätzlich ‖ SHA-256 der Anfrage; signiert jede Antwort, solange `ANTWORT_SIGNIEREN` an ist und der Browser Ed25519 kann (sonst `unsigniert: 'browser'`) | `antwortSchluesselJeStelle`, `antwortSchluesselInfo` | U2-ADR-501 · Auflage: externer Review |
+| Signaturschlüssel je Stelle (Antwort) | Ed25519-Seed per HKDF-SHA-256 aus dem Antwort-Seed des Depots (32 Byte, Inhalt des Depots, nicht aus dem Passwort), Salt leer, Info `vivodepot/antwort-schluessel/v1` ‖ 0x00 ‖ Domäne ‖ 0x00 ‖ Länge (2 Byte) ‖ Kennung der Stelle, bei einer ungeprüften Kennung (`unsigniert:`) zusätzlich ‖ SHA-256 der Anfrage; signiert jede Antwort, solange `ANTWORT_SIGNIEREN` an ist und der Browser Ed25519 kann (sonst `unsigniert: 'browser'`) | `antwortSchluesselJeStelle`, `derivationInfo` | U2-ADR-501 · Auflage: externer Review |
 | Fach-Tür (Empfängerkreise) | PBKDF2 über das Passwort der Empfängerin mit eigenem Salt, danach HKDF mit demselben Info-String wie der Depot-Schlüssel (`vivodepot/v3/depot/`) | `_fachTuerSchluessel` | U2-ADR-156 |
 | Fach-Zugang | der Fach-Schlüssel wickelt nur die freigegebenen Einheiten; für die übrigen stehen Attrappen gleicher Länge | `_zerfallAttrappe` | U2-ADR-156 |
 | Wiederherstellungs-Hülle | Code mit 27 Stellen Crockford-Base32; PBKDF2 (600.000) mit eigenem 32-Byte-Salt, das Ergebnis dient direkt als AES-GCM-Schlüssel (IV 12 Byte) und wickelt das Ergebnis der Passwort-Ableitung | `WHC_STELLEN`, `_whcFrisch`, `_whcEinwickeln` | U2-ADR-430 |

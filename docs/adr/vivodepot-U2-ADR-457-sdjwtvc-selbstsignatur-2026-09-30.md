@@ -145,13 +145,26 @@ ohne dass ein Feld es offenlegt.
    Krypto-Hülle; ihr Rückbau geht mit der nächsten Festschreibung. Bis dahin prüft `tests/holder-schluessel-unverknuepfbar.test.js`,
    dass außer den Gliedern dieser Kette selbst nichts sie ruft, im Kern und in den anderen Oberflächen.
 
+**Nachtrag 23.12.2026, Ort.** Der Schlüssel je Ausgabe (`outputKey`) und die Funktion, die aus 32 Byte den Schlüssel macht (`keyFromSeed`, bisher
+`_ed25519SchluesselAusSeed`), stehen in `crypto/answer-key.js`; der Bau setzt die Datei ein. Der Kern übergibt ihr `getPublicKey` als Wert, sie ruft
+es genau einmal. Verfahren, Texte und Löschen sind unverändert.
+
 **Nachtrag 10.11.2026, Fassung.** Das Format SD-JWT folgt RFC 9901. SD-JWT VC ist bisher kein RFC. Die Ausgabe folgt `draft-ietf-oauth-sd-jwt-vc`, entschieden an Fassung -19 und am 10.11.2026 gegen Fassung -26 verglichen: `typ`, `vct`, `iss`, `cnf` und die Ablehnung ohne Schlüsselzuordnung sind unverändert. Weg zum Nachsehen: `tools/standards-register/signatur.json`, Eintrag `sd-jwt-vc`.
+
+**Nachtrag 24.12.2026, Aussteller.** `iss` der Selbstauskunft steht fest in `crypto/sd-jwt.js`. Nennt ein Format-Modul der eigenen Nachweise einen
+anderen Aussteller oder keinen, bricht der Bau ab (`tools/lib/produkt-text-erzeugen.js`).
 
 ## Was nicht entschieden ist
 
 - **Registrierte `vct`** statt `urn:vivodepot:*`: Es gibt dafür heute weder ein Rulebook noch einen Katalogeintrag (Teil 2 von
   SDJWTVC-OHNE-PRUEFER).
 - **Die Bindung an die Person**, also welche Identitätsangaben in eine Selbstauskunft gehören (Nachtrag zu U2-ADR-030).
+
+## Nachtrag (23.12.2026) — Ort des Codes
+
+Kopf, Digests, Signatur, Lesen und Prüfen des SD-JWT stehen in `crypto/sd-jwt.js` (Quelldatei nach U2-ADR-146, mit Prüfsumme). Den Schlüssel
+für eine Ausgabe oder eine Stelle holt sie über eine Funktion des Kerns; den Schlüssel des Depots erreicht sie nicht. Texte und Namen der Übergabe stehen im Modul `format-angaben`, Zeile
+`credential-handover`. Die Ausgabe ändert sich nicht.
 
 ## Konformität
 
@@ -212,7 +225,7 @@ konformitaet:
       - tests/sdjwt-selbstsignatur.test.js
         "[SD-JWT·Selbstsignatur·Rückfall] ohne Ed25519 entsteht die unsignierte Selbstauskunft unter eigenem typ, kein SD-JWT"
       - tests/sdjwt-selbstsignatur.test.js
-        "[SD-JWT·Selbstsignatur·Klasse] alg none steht im Kern nur neben dem eigenen Selbstauskunft-typ"
+        "[SD-JWT·Selbstsignatur·Klasse] alg none steht an genau einer Stelle, neben dem eigenen Selbstauskunft-typ"
   - aussage: >-
       Die eigene Selbst-Signatur kommt geprüft wieder herein; eine gebrochene Signatur wird nicht übernommen.
     zustand: erfuellt
@@ -245,9 +258,9 @@ konformitaet:
       - tests/halter-schluessel-noble.test.js
         "[Halter·noble·Pfad] der Kern ruft aus der Bibliothek nur getPublicKey; equals bleibt auf dem Pfad ungerufen (NBL-03-007)"
       - tests/halter-schluessel-noble.test.js
-        "[Halter·Aufrufer] eine Übergabe und ein direkter Aufruf reichen die Bibliothek in die Ableitung"
+        "[Halter·Aufrufer] zwei Übergaben und kein direkter Aufruf reichen die Bibliothek in die Ableitung"
       - tests/krypto-aufrufer-noble-seed.test.js
-        "[Noble·Seed] im Kern genau ein direkter Aufruf (_ed25519SchluesselAusSeed) und eine Übergabe als Wert (_halterSignaturHolen)"
+        "[Noble·Seed] im Kern genau zwei Übergaben als Wert (crypto/answer-key.js, _halterSignaturHolen) und kein direkter Aufruf"
       - tests/krypto-aufrufer-noble-seed.test.js
         "[Noble·Seed·Rot-Beweis] ein zweiter direkter Aufruf fällt im Wächter und in der Stellenliste auf"
       - tests/halter-schluessel-noble.test.js

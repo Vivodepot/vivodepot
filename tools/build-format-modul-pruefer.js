@@ -17,23 +17,36 @@
    erreicht wird. Lernt der Kern eine neue Prüfung, reist sie ohne Handarbeit mit.
 
    DIE GRENZE — was nicht wörtlich mitgeht, sondern als DATEN aus dem geladenen Kern:
-     · EXPORT_FORMATE, IMPORT_FORMATE und ihre BY_ID-Tafeln: nur `id` und
+     (Formate, Leser, Schreiber und Lesarten stehen als `pruefFormate` in tools/studio-register-modul.json; in der Studio-Datei
+     steht keine Liste davon, der Fertigungsschritt setzt sie ein.)
+     · formatListe(richtung) und die BY_ID-Tafeln: nur `id` und
        `fruehereKennungen` (die Prüfung fragt nur „reserviert?"),
+     · formatKennungenAbWerk(): alle Kennungen der mitgelieferten Format-Module, auch früherer und verworfener,
+     · formatZuordnung(kennung): nur die Zuordnungen, die die Prüfung liest (heute die Papierformate `plan-blatt`),
      · FORMAT_LESER: je Kennung `fruehereKennungen` (die Prüfung fragt nur „löst auf?"),
      · FORMAT_SCHREIBER: je Kennung `fruehereKennungen`, `mime`, `endung` und
-       `kanalGrund` — dieser als Verweis auf die wörtlich mitgehende Funktion,
-     · bereicheAlle(): die eingebauten Bereiche als Kennungen,
+       `kanalGrund` — dieser als Verweis auf die wörtlich mitgehende Funktion; ein Schreiber aus formats/ (U2-ADR-146, Nachtrag
+       23.12.2026) trägt statt der Funktion seine Regeln als Daten (`kanalRegeln`), gelesen von `_writerChannelReason`,
+     · bereicheAlle(): die eingebauten Bereiche als Kennungen (die Felder stehen nicht in der Region, sondern in
+       tools/studio-register-modul.json, `pruefFelder`; der Fertigungsschritt setzt sie ein, tools/lib/studio-register.js),
      · _sektorAusKatalog(): je Bereich die Felder mit `id`, `typ`, Unterfeldern, `codeListe` und den Kennungen der
        `chipAngaben` (Chipzuordnung, M6) —
        genau das, was `feldDefFuer`/`_listenFeldDef` in der Prüfung lesen,
-     · staatsangehoerigkeitAusPid/-FuerPid: im Kern Abbildungen beim Lesen und
-       Schreiben; die Prüfung fragt nur, ob es sie gibt.
+     · _formatFunction(name): im Kern die Funktionen der Formate (heute die Abbildungen eines Codefelds beim Lesen und
+       Schreiben); die Prüfung fragt nur, ob es sie gibt. Ohne diese Grenze reiste mit den Formaten der halbe Kern mit.
      · STROM_LESER (U2-ADR-530): die Lesarten der Messreihe, nur mit der Angabe, ob eine ein Behälter ist; die
        Leser selbst laufen im Kern, die Prüfung fragt nur, ob es die Lesart gibt.
      · _formatModulText: die Beschriftung in der Sprache der Anzeige gilt nur für Module ab Werk eines Produkts
        (über den Textsatz des Kerns); das Studio trägt keine, also gilt der Text des Moduls.
-     · _igEingebaut (U2-ADR-533): die Kennungen der eingebauten Dokumenttypen, medizinisch als Paketnamen, Bildung als
+     · _autoritativTypDef (U2-ADR-533): die Kennungen der eingebauten Dokumenttypen, medizinisch als Paketnamen, Bildung als
        Kennung; die Typ-Tafeln des Kerns tragen Beschriftungen aus dem Textsatz, die Prüfung fragt nur „eingebaut?".
+     · ANHANG_ROLLEN: die Rollen eines Anhangs; die Liste ist in der Quelle leer, steht mit ihren Marken vor der Kapsel und wird
+       vom Bau gefüllt wie im Kern (tools/lib/ab-werk-listen.js).
+     · ENTRY_KEYS: die Schlüssel, die ein Eintrag tragen kann, aus dem Inhalts-Modul der Arten von Einträgen (`entry-kinds`).
+     · codeFieldList (24.12.2026): which fields take their value from a code list, from the content module `bereich-ablauf` (`codeFields`),
+       as `pruefFormate.codeFields` in the register.
+     · FORMAT_VERTRETER_FELDER (24.12.2026): the fields of a representative (name and address), in the core from the content module
+       `bereich-ablauf`; here as `pruefFormate.representativeFields` in the register.
      · rechtsraumCodeliste (Nachtrag 02.12.2026, Antragsfrage mit Codeliste): im Kern die Liste aus dem Rechtsraum-Modul der
        Zusammenstellung. Das Studio trägt keinen Rechtsraum einer Zusammenstellung, also keine Liste: eine Antragsfrage mit
        `codeliste` prüft dort erst der Kern beim Einlass. Ohne diese Grenze reiste die ganze Rechtsraum-Prüfung mit.
@@ -46,9 +59,9 @@
    die beim Erzeugen galt. Angedockte Bereiche und Formate kennt sie nicht.
 
    Aufruf:
-     node tools/build-format-modul-pruefer.js            → schreibt die Region
+     node tools/build-format-modul-pruefer.js            → schreibt die Region und die Felder im Register des Studios
      node tools/build-format-modul-pruefer.js --check    → schreibt nichts, meldet Drift (Exit 1)
-     node tools/build-format-modul-pruefer.js --generator <pfad>   → --check gegen EINE Kopie
+     node tools/build-format-modul-pruefer.js --generator <pfad>   → --check gegen EINE Kopie der Studio-Datei
    Probe: tests/format-modul-pruefer-region.test.js.
    ════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
@@ -57,14 +70,27 @@ const path = require('node:path');
 const REPO = path.join(__dirname, '..');
 const KERN = path.join(REPO, 'vivodepot.html');
 const GENERATOR = path.join(REPO, 'vivodepot-studio.html');
+const SR = require('./lib/studio-register.js');
+const { ORIGINALE_GESUNDHEIT_PFAD } = require('./lib/vier-produkte.js');
+const { inhaltAlsDaten, registerTabellen } = require('./lib/studio-register-tables.js');
 
 const BEGIN = '/* FORMAT-MODUL-PRUEFER:BEGIN — generierter Bereich (tools/build-format-modul-pruefer.js); Quelle: vivodepot.html formatModulPruefen */';
 const ENDE = '/* FORMAT-MODUL-PRUEFER:END */';
 
 const WURZEL = 'formatModulPruefen';
-const GRENZE = Object.freeze(['EXPORT_FORMATE', 'IMPORT_FORMATE', 'EXPORT_FORMAT_BY_ID', 'IMPORT_FORMAT_BY_ID',
+const GRENZE = Object.freeze(['formatListe', 'formatKennungenAbWerk', 'formatZuordnung', 'EXPORT_FORMAT_BY_ID', 'IMPORT_FORMAT_BY_ID',
   'FORMAT_LESER', 'FORMAT_SCHREIBER', 'bereicheAlle', '_sektorAusKatalog',
-  'staatsangehoerigkeitAusPid', 'staatsangehoerigkeitFuerPid', 'STROM_LESER', '_formatModulText', '_igEingebaut', 'rechtsraumCodeliste']);
+  '_formatFunction', 'STROM_LESER', '_formatModulText', '_autoritativTypDef', 'rechtsraumCodeliste', 'codeFieldList', 'ENTRY_KEYS', 'FORMAT_VERTRETER_FELDER', 'ANHANG_ROLLEN']);
+// Lists that the build fills (tools/lib/ab-werk-listen.js) stand in the region with their marks, outside the capsule; without the marks the build cannot fill them.
+const FILLED_LISTS = Object.freeze(['ANHANG-ROLLEN']);
+function filledListsOf(kernQuelle) {
+  return FILLED_LISTS.map((name) => {
+    const end = '/* ' + name + ':END */';
+    const a = kernQuelle.indexOf('/* ' + name + ':BEGIN'), b = kernQuelle.indexOf(end, a);
+    if (a < 0 || b < 0) throw new Error('list not in the kernel: ' + name);
+    return kernQuelle.slice(a, b + end.length);
+  });
+}
 
 /* ── Zerleger: Zeichenketten, Vorlagen, Kommentare und reguläre Ausdrücke überspringen ──
    Gibt je Skript-Körper die Top-Level-Definitionen mit ihrem wörtlichen Text und den
@@ -187,6 +213,9 @@ function definitionenDesKerns(kernQuelle) {
   for (const k of skriptKoerper(kernQuelle)) {
     for (const d of zerlegen(k)) {
       if (alle.has(d.name)) continue;   // die erste Definition gilt (wie im gemeinsamen Geltungsbereich)
+      // Eine Tabelle aus einem Inhalts-Modul geht als Daten mit, nicht als Zugriff auf den Steckplatz des Kerns.
+      const daten = inhaltAlsDaten(d.text, true);
+      if (daten !== d.text) { d.text = daten; d.kennungen = new Set(); }
       alle.set(d.name, d);
       reihe.push(d.name);
     }
@@ -227,20 +256,32 @@ function pruefungAusKern(kernQuelle) {
   const { alle, reihe } = definitionenDesKerns(kernQuelle);
   for (const g of GRENZE) if (!alle.has(g)) throw new Error('Grenze nicht im Kern: ' + g);
   const schreiber = kanalGrundNamen(alle.get('FORMAT_SCHREIBER'));
-  const drin = huelle(alle, [WURZEL].concat(schreiber));
-  const texte = reihe.filter((n) => drin.has(n)).map((n) => alle.get(n).text);
+  const drin = huelle(alle, [WURZEL, '_writerChannelReason'].concat(schreiber));
+  const texte = reihe.filter((n) => drin.has(n)).map((n) => inhaltAlsDaten(alle.get(n).text));   // was mitgeht, braucht seinen Schlüssel im Register
   return { texte, namen: reihe.filter((n) => drin.has(n)), schreiber };
 }
 
 /* Die Daten der Grenze, aus dem GELADENEN Kern — dieselbe Quelle, nur ohne die Laufzeit. */
-function grenzDaten() {
+// Die Zuordnungen, die der mitgehende Quelltext nennt; eine neue reist ohne Handarbeit mit.
+function zuordnungenIn(texte) {
+  return Array.from(new Set(texte.flatMap((t) => [...t.matchAll(/formatZuordnung\('([^']+)'\)/g)].map((m) => m[1])))).sort();
+}
+// Of `format-angaben` only the lines that the travelling source names (`formatAngaben('…')`): the studio gets nothing it does not need.
+function tableIn(texte, name, table) {
+  if (name !== 'format-angaben') return table;
+  const used = [...new Set(texte.flatMap((t) => [...t.matchAll(/formatAngaben\('([^']+)'\)/g)].map((m) => m[1])))].sort();
+  for (const k of used) if (!table[k]) throw new Error('format-angaben: the line ' + k + ' is missing');
+  return Object.fromEntries(used.map((k) => [k, table[k]]));
+}
+function grenzDaten(texte) {
   const { ladeKern } = require('../tests/load-kern.js');
   const { V } = ladeKern();
   const kurz = (liste) => liste.map((f) => ({ id: f.id, fruehereKennungen: (f.fruehereKennungen || []).slice() }));
   const tafel = (o) => Object.keys(o).sort().map((k) => [k, { fruehereKennungen: (o[k].fruehereKennungen || []).slice() }]);
   const schreiber = Object.keys(V.FORMAT_SCHREIBER).sort().map((k) => {
     const e = V.FORMAT_SCHREIBER[k];
-    return [k, { fruehereKennungen: (e.fruehereKennungen || []).slice(), mime: e.mime || null, endung: e.endung || null }];
+    return [k, { fruehereKennungen: (e.fruehereKennungen || []).slice(), mime: e.mime || null, endung: e.endung || null,
+      ...(e.kompakt ? { kompakt: true } : {}), ...(e.kanalRegeln ? { kanalRegeln: e.kanalRegeln } : {}) }];
   });
   const sektoren = V.bereicheAlle().map((s) => {
     const sek = V._sektorAusKatalog(s.id) || { sektionen: [] };
@@ -254,47 +295,69 @@ function grenzDaten() {
     });
     return { id: s.id, felder };
   });
-  // Die Strom-Leser der Messreihe (U2-ADR-530): geprüft wird nur, ob es die Lesart gibt und ob sie ein Behälter ist; gelesen wird im Kern.
-  const strom = Object.keys(V.STROM_LESER).sort().map((k) => [k, { behaelter: !!V.STROM_LESER[k].behaelter }]);
-  // Die eingebauten Dokumenttypen (U2-ADR-533): medizinisch je Paket, Bildung je Kennung, wie _igEingebaut im Kern vergleicht.
+  // Die Strom-Leser der Messreihe (U2-ADR-530): geprüft wird nur, ob es die Lesart gibt, ob sie ein Behälter ist und ob das Modul ihre Einheiten nennt (`units`); gelesen wird im Kern.
+  const strom = Object.keys(V.STROM_LESER).sort().map((k) => [k, { behaelter: !!V.STROM_LESER[k].behaelter, ...(V.STROM_LESER[k].units ? { units: true } : {}) }]);
+  // Die Dokumenttypen ab Werk (U2-ADR-533): medizinisch je Paket aus dem Modul der Originale, Bildung je Kennung, wie _autoritativTypDef im Kern vergleicht.
   const paket = (ig) => String(ig).split('#')[0];
-  const igEingebaut = {
-    pakete: Array.from(new Set(V.MED_DOK_TYPEN.map((d) => paket(d.ig)).concat([paket(V.FHIR_LAB_DOC_IG)]))).sort(),
-    kennungen: Array.from(new Set(V.BILDUNG_DOK_TYPEN.map((d) => d.ig))).sort(),
+  const originalsBuiltIn = {
+    pakete: Array.from(new Set(JSON.parse(fs.readFileSync(ORIGINALE_GESUNDHEIT_PFAD, 'utf8')).dokumenttypen.map((d) => paket(d.paket)))).sort(),
+    kennungen: Array.from(new Set(V.HELD_ORIGINALS.map((d) => d.package))).sort(),
   };
-  return { exportFormate: kurz(V.EXPORT_FORMATE), importFormate: kurz(V.IMPORT_FORMATE), leser: tafel(V.FORMAT_LESER), schreiber, sektoren, strom, igEingebaut };
+  // The lists must be whole: a format that the kernel drops (a missing detail or function) would vanish from the check without a word.
+  for (const direction of ['export', 'import']) V.formatListe(direction);
+  if (V.FORMAT_MODUL_VERWORFEN.length) throw new Error('formats dropped, not built: ' + V.FORMAT_MODUL_VERWORFEN.map((v) => (v.format || v.zuordnung) + ' (' + (v.fehlt || [v.grund]).join(', ') + ')').join('; '));
+  return { abWerkKennungen: V.formatKennungenAbWerk().slice().sort(), exportFormate: kurz(V.formatListe('export')), importFormate: kurz(V.formatListe('import')), representativeFields: V.FORMAT_VERTRETER_FELDER.slice(), leser: tafel(V.FORMAT_LESER), schreiber, sektoren, strom, originalsBuiltIn, entryKeys: V.ENTRY_KEYS.slice(),
+    zuordnungen: Object.fromEntries(zuordnungenIn(texte).map((k) => [k, tableIn(texte, k, V.formatZuordnung(k))])) };
 }
 
-function generatorRegion(teile, daten) {
+function codeFieldsOfModule() {
+  return JSON.parse(fs.readFileSync(path.join(__dirname, 'inhalt-module', 'bereich-ablauf-inhalt-modul.json'), 'utf8')).eintraege.codeFields || {};
+}
+/* Was die Region über die Formate braucht, für das Register des Studios. */
+function formatRegister(daten) {
+  return { export: daten.exportFormate, import: daten.importFormate, abWerk: daten.abWerkKennungen, zuordnungen: daten.zuordnungen,
+    leser: daten.leser, schreiber: daten.schreiber, strom: daten.strom, entryKeys: daten.entryKeys, codeFields: codeFieldsOfModule(), representativeFields: daten.representativeFields };
+}
+function generatorRegion(teile) {
   const json = (x) => JSON.stringify(x);
-  const kanal = (k) => teile.schreiberKanal[k] ? ', kanalGrund: (k) => ' + teile.schreiberKanal[k] + '(k)' : '';
   return [
     BEGIN,
+    ...teile.filledLists,
     '/* WÖRTLICH aus vivodepot.html erzeugt — nicht von Hand bearbeiten. Der Kern ist der Empfänger; dies ist seine',
     '   Prüfung für Format-Module, damit das Studio jedes Modul so prüft, wie der Kern es beim Einlass prüft. Gekapselt:',
     '   erreichbar allein über `KERN_FORMATPRUEFER`. Die Grenze (Daten statt Laufzeit) steht im Kopf des Erzeugers. */',
     'const KERN_FORMATPRUEFER = (function () {',
-    '  const EXPORT_FORMATE = Object.freeze(' + json(daten.exportFormate) + ');',
-    '  const IMPORT_FORMATE = Object.freeze(' + json(daten.importFormate) + ');',
-    '  const EXPORT_FORMAT_BY_ID = Object.freeze(Object.fromEntries(EXPORT_FORMATE.map((f) => [f.id, f])));',
-    '  const IMPORT_FORMAT_BY_ID = Object.freeze(Object.fromEntries(IMPORT_FORMATE.map((f) => [f.id, f])));',
-    '  const FORMAT_LESER = Object.freeze(Object.fromEntries(' + json(daten.leser) + '));',
-    '  const FORMAT_SCHREIBER = Object.freeze({',
-    daten.schreiber.map(([k, e]) => '    ' + json(k) + ': Object.freeze({ fruehereKennungen: ' + json(e.fruehereKennungen)
-      + ', mime: ' + json(e.mime) + ', endung: ' + json(e.endung) + kanal(k) + ' }),').join('\n'),
-    '  });',
-    '  const _SEKTOREN_FELDER = Object.freeze(' + json(daten.sektoren) + ');',
+    '  // Welche Formate, Leser und Schreiber es gibt, steht im Register des Studios (Schlüssel `pruefFormate`), nicht in dieser Datei.',
+    '  const _FORMATE = STUDIO_REGISTER.pruefFormate || { export: [], import: [], abWerk: [], zuordnungen: {}, leser: [], schreiber: [], strom: [], entryKeys: [] };',
+    '  const _FORMAT_LISTEN = Object.freeze({ export: _FORMATE.export, import: _FORMATE.import });',
+    '  function formatListe(richtung) { return _FORMAT_LISTEN[richtung]; }',
+    '  const _FORMAT_KENNUNGEN_AB_WERK = Object.freeze(_FORMATE.abWerk);',
+    '  function formatKennungenAbWerk() { return _FORMAT_KENNUNGEN_AB_WERK; }',
+    '  const _FORMAT_ZUORDNUNGEN = Object.freeze(_FORMATE.zuordnungen);',
+    '  function formatZuordnung(kennung) { return _FORMAT_ZUORDNUNGEN[kennung] || []; }',
+    '  const EXPORT_FORMAT_BY_ID = Object.freeze(Object.fromEntries(formatListe(\'export\').map((f) => [f.id, f])));',
+    '  const IMPORT_FORMAT_BY_ID = Object.freeze(Object.fromEntries(formatListe(\'import\').map((f) => [f.id, f])));',
+    '  const FORMAT_LESER = Object.freeze(Object.fromEntries(_FORMATE.leser));',
+    '  // Die eigene Prüfung eines Schreibers: aus dem Kern mitgereist oder, für einen Schreiber aus formats/, nach seinen Regeln im Register.',
+    '  const _KANAL_GRUND = Object.freeze({ ' + Object.keys(teile.schreiberKanal).sort().map((k) => json(k) + ': (k) => ' + teile.schreiberKanal[k] + '(k)').join(', ') + ' });',
+    '  const FORMAT_SCHREIBER = Object.freeze(Object.fromEntries(_FORMATE.schreiber.map(([id, { kanalRegeln, ...e }]) => {',
+    '    const grund = kanalRegeln ? (k) => _writerChannelReason(k, kanalRegeln) : _KANAL_GRUND[id];',
+    '    return [id, Object.freeze(grund ? { ...e, kanalGrund: grund } : e)];',
+    '  })));',
+    '  const _SEKTOREN_FELDER = Object.freeze(STUDIO_REGISTER.pruefFelder || []);   // aus dem Register des Studios',
     '  function bereicheAlle() { return _SEKTOREN_FELDER.map((s) => ({ id: s.id })); }',
     '  function _sektorAusKatalog(id) { const s = _SEKTOREN_FELDER.find((x) => x.id === id); return s ? { id: s.id, sektionen: [{ felder: s.felder }] } : null; }',
-    '  function staatsangehoerigkeitAusPid() { throw new Error(\'nur im Kern\'); }',
-    '  function staatsangehoerigkeitFuerPid() { throw new Error(\'nur im Kern\'); }',
-    '  const STROM_LESER = Object.freeze(Object.fromEntries(' + json(daten.strom) + '));',
+    '  function _formatFunction() { return () => { throw new Error(\'format-pruefer:grenze\'); }; }',
+    '  const STROM_LESER = Object.freeze(Object.fromEntries(_FORMATE.strom));',
+    '  const ENTRY_KEYS = Object.freeze(_FORMATE.entryKeys || []);',
+    '  function codeFieldList(kennung) { return new Map(Object.entries(_FORMATE.codeFields || {})).get(kennung) || null; }   // aus dem Register des Studios',
+    '  const FORMAT_VERTRETER_FELDER = Object.freeze(_FORMATE.representativeFields || []);   // aus dem Register des Studios',
     '  // Die Beschriftung in der Sprache der Anzeige gilt nur für Module ab Werk eines Produkts; das Studio trägt keine, also gilt der Text des Moduls.',
     '  function _formatModulText(modul, stelle, text) { return text; }',
-    '  const _IG_EINGEBAUT = Object.freeze(' + json(daten.igEingebaut) + ');',
+    '  const _ORIGINALS_BUILT_IN = Object.freeze(STUDIO_REGISTER.pruefOriginals || { pakete: [], kennungen: [] });   // aus dem Register des Studios',
     '  // Das Studio trägt keinen Rechtsraum einer Zusammenstellung, also keine Codeliste daraus (Grenze im Kopf des Erzeugers).',
     '  function rechtsraumCodeliste() { return null; }',
-    '  function _igEingebaut(ig) { const p = typeof ig === \'string\' ? ig.split(\'#\')[0] : \'\'; return (p !== \'\' && _IG_EINGEBAUT.pakete.indexOf(p) >= 0) || _IG_EINGEBAUT.kennungen.indexOf(ig) >= 0; }',
+    '  function _autoritativTypDef(kind) { const p = typeof kind === \'string\' ? kind.split(\'#\')[0] : \'\'; return (p !== \'\' && _ORIGINALS_BUILT_IN.pakete.indexOf(p) >= 0) || _ORIGINALS_BUILT_IN.kennungen.indexOf(kind) >= 0; }',
     teile.texte.map((t) => t.split('\n').map((z) => '  ' + z).join('\n')).join('\n'),
     '  return Object.freeze({ formatModulPruefen, FORMAT_MODUL_SCHLUESSEL, FORMAT_ERKENNER_SCHLUESSEL, FORMAT_ZUORDNUNG_SCHLUESSEL,',
     '    LESER: Object.freeze(Object.keys(FORMAT_LESER)), SCHREIBER: Object.freeze(Object.keys(FORMAT_SCHREIBER)) });',
@@ -316,7 +379,7 @@ function teileAusKern(kernQuelle) {
     if (k) schreiberKanal[m[1]] = k[1];
   }
   if (Object.keys(schreiberKanal).length !== p.schreiber.length) throw new Error('FORMAT_SCHREIBER: kanalGrund nicht je Kennung zuzuordnen');
-  return { texte: p.texte, namen: p.namen, schreiberKanal };
+  return { texte: p.texte, namen: p.namen, schreiberKanal, filledLists: filledListsOf(kernQuelle) };
 }
 
 function regionErsetzen(quelle, neu, datei) {
@@ -329,10 +392,18 @@ function main() {
   const check = process.argv.includes('--check');
   const iG = process.argv.indexOf('--generator');
   const nurGenerator = iG >= 0 && process.argv[iG + 1] ? path.resolve(process.argv[iG + 1]) : null;
-  const region = generatorRegion(teileAusKern(fs.readFileSync(KERN, 'utf8')), grenzDaten());
+  const teile = teileAusKern(fs.readFileSync(KERN, 'utf8'));
+  const daten = grenzDaten(teile.texte);
+  const region = generatorRegion(teile);
+  const reg = SR.teileSetzen({ pruefFormate: formatRegister(daten), pruefFelder: daten.sektoren, pruefOriginals: daten.originalsBuiltIn, ...registerTabellen() }, { check: check || !!nurGenerator });
   const ziel = nurGenerator || GENERATOR;
   const q = fs.readFileSync(ziel, 'utf8');
   const neu = regionErsetzen(q, region, path.basename(ziel));
+  if (reg.drift.length && (check || nurGenerator)) {
+    console.error('build-format-modul-pruefer: DRIFT — tools/' + SR.DATEI + ' (' + reg.drift.join(', ') + ')');
+    console.error('  Abhilfe: node tools/build-format-modul-pruefer.js');
+    process.exit(1);
+  }
   if (neu === q) {
     console.log('build-format-modul-pruefer: kein Drift in ' + path.basename(ziel) + ' — die Prüfung ist dieselbe.');
     return;
@@ -347,4 +418,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { zerlegen, pruefungAusKern, teileAusKern, generatorRegion, regionErsetzen, grenzDaten, GRENZE, WURZEL, BEGIN, ENDE, GENERATOR, KERN };
+module.exports = { FILLED_LISTS, zerlegen, pruefungAusKern, teileAusKern, formatRegister, generatorRegion, regionErsetzen, grenzDaten, GRENZE, WURZEL, BEGIN, ENDE, GENERATOR, KERN };

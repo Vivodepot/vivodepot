@@ -108,11 +108,11 @@ test('[D2] Schließen mit gesetztem Passwort → kein Warnen (Daten liegen versc
 
 /* ── F — Schlüssel-Lifecycle / D4-Garantie ───────────────────────────────── */
 
-test('[F] Ohne Passwort gibt es keine Session → depotSerialisieren wirft „Keine offene Session"', async () => {
+test('[F] Ohne Passwort gibt es keine Session → depotSerialisieren wirft „keine-offene-sitzung"', async () => {
   const { V } = ladeKern();
   V.vorschauDepotErzeugen();                // passwortlos: sessionHkdfKey bleibt null
   V.getData().menschen.push({ id: 'p1', vorname: 'Test' });
-  await assert.rejects(() => V.depotSerialisieren(), /Keine offene Session/,
+  await assert.rejects(() => V.depotSerialisieren(), /keine-offene-sitzung/,
     'passwortlos: kein Datei-/Krypto-Write möglich');
 });
 
@@ -122,7 +122,7 @@ test('[F] Auto-Save in der Vorschau faltet NUR In-Memory — keine Session, kein
   V.getData().sektoren.identity = { givenName: 'Lena' };
   V.bearbeitungSpeichern();                 // faltet nur in `data` (keine Krypto, keine Datei)
   assert.equal(V.getData().sektoren.identity.givenName, 'Lena', 'In-Memory-Faltung vorhanden');
-  await assert.rejects(() => V.depotSerialisieren(), /Keine offene Session/,
+  await assert.rejects(() => V.depotSerialisieren(), /keine-offene-sitzung/,
     'weiterhin kein Stick-Write ohne Session');
 });
 

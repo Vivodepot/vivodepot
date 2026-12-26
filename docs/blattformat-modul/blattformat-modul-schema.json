@@ -11,9 +11,11 @@
     "moduleVersion": { "description": "Fassung des Moduls, ganzzahlig ab 1.", "type": "integer", "minimum": 1 },
     "herkunft": { "description": "Kennung des Moduls; ein späteres Modul derselben Herkunft mit höherer Fassung ersetzt es.", "type": "string", "pattern": "\\S" },
     "format": {
-      "description": "Papierformat, eines von `a4`, `a5`, `a3`, `letter`, `legal`, `government-letter`. Groß-/Kleinschreibung und Leerraum am Rand sind gleichgültig.",
-      "type": "string",
-      "pattern": "^\\s*(?:[Aa][345]|[Ll][Ee][Tt][Tt][Ee][Rr]|[Ll][Ee][Gg][Aa][Ll]|[Gg][Oo][Vv][Ee][Rr][Nn][Mm][Ee][Nn][Tt]-[Ll][Ee][Tt][Tt][Ee][Rr])\\s*$"
+      "description": "Papierformat: eines von `a4`, `a5`, `a3`, `letter`, `legal`, `government-letter` (Groß-/Kleinschreibung und Leerraum am Rand sind gleichgültig) oder die eigenen Maße als `[Breite, Höhe]` in Millimetern, je 100 bis 500.",
+      "anyOf": [
+        { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 100, "maximum": 500 } },
+        { "type": "string", "pattern": "^\\s*(?:[Aa][345]|[Ll][Ee][Tt][Tt][Ee][Rr]|[Ll][Ee][Gg][Aa][Ll]|[Gg][Oo][Vv][Ee][Rr][Nn][Mm][Ee][Nn][Tt]-[Ll][Ee][Tt][Tt][Ee][Rr])\\s*$" }
+      ]
     },
     "rechtsraum": { "description": "Freiwillig: der Rechtsraum, für den das Format gedacht ist.", "type": ["string", "null"] },
     "appVersion": { "description": "Vom Einlass gesetzt.", "type": "string" },

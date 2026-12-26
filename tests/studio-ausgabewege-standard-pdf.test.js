@@ -11,12 +11,13 @@
    ROT-BEWEIS S-4: am Kanon-Stand e8beeab2e (GENERATOR_HTML_PATH auf eine Kopie) sind alle Fälle „[Studio·Ausgabeweg·S-4 …]“ (6) rot
    (gefahren 16.11.2026); health zählt mit, weil der QR-Code fehlte. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const W = require('../tools/studio-ausgabewege-pruefen.js');
 
 const GL = JSON.parse(fs.readFileSync(W.GRUNDLINIE, 'utf8'));
-const studio = () => fs.readFileSync(W.STUDIO, 'utf8');
+const studio = () => mitBibliothekenLesen(W.STUDIO);
 
 test('[Studio·Ausgabewege] jeder Weg ist geschlossen oder geführt; „Vorlage sichern“ gibt Questionnaire und PDF aus', () => {
   const { befunde } = W.pruefen({ quelle: studio(), grundlinie: GL });
@@ -66,7 +67,7 @@ const { FX } = require('./helfer/studio-fixture-module.js');   // erfundene Stud
 
 function studioGeladen() {
   const g = ladeGenerator(FX);
-  const html = fsm.readFileSync(GEN_PATH, 'utf8');
+  const html = mitBibliothekenLesen(GEN_PATH);
   const a = html.indexOf('<script id="qrcode_VivodepotInline">');
   vm.runInContext(html.slice(html.indexOf('>', a) + 1, html.indexOf('</script>', a)), g.sandbox);
   /* Gemessen wird die Ausgabe in drei Wegen, wie sie mit hochgeladener Abholseite gilt (Schalter ABHOLSEITE_LIVE im Studio). */
@@ -146,4 +147,32 @@ test('[Studio·Ausgabewege·Hülle] ein Weg über modulAntragAusgeben zählt bei
   const rot = W.pruefen({ quelle: ohneHuelle, grundlinie: gl }).befunde;
   assert.ok(rot.includes('geschlossener Weg bereichErzeugen gibt nichts aus'), rot.join(' | '));
   assert.ok(rot.includes('Lücke modulAntragAusgeben gibt es nicht mehr — aus der Grundlinie streichen'), rot.join(' | '));
+});
+
+/* The studio itself knows no shape of a standard (23.12.2026): contact card, claims and code list come from outputs/. Red: without the file nothing goes
+   out in the standard, with another file its shape goes out. The exact output stands in the last part. */
+test('[Studio·Ausgabewege·Quelldateien] contact card, claims and code list have their shape only from outputs/', () => {
+  const source = fs.readFileSync(GEN_PATH, 'utf8');
+  assert.doesNotMatch(source, /BEGIN:VCARD|sd: 'always'|resourceType: 'CodeSystem'/, 'the studio builds none of them itself');
+  const place = (file, constant) => '/* SOURCE-FILE:BEGIN outputs/' + file + '.js — filled by the build. */\nconst ' + constant + ' = null;\n/* SOURCE-FILE:END */';
+  const plain = (g, code) => JSON.parse(vm.runInContext('JSON.stringify(' + code + ')', g.sandbox));
+  const state = "{ anbieter: { anbieterName: 'Stelle, A', kontakt: { telefon: '1' }, adresse: { ort: 'Ort' } } }";
+  const field = (area) => "{ felder: [{ feldname: 'Name', feldtyp: 'text', bereich: '" + area + "', pflicht: true }] }";
+  const ways = [['contact-card', 'CONTACT_STANDARD', 'vorlageDateienNachBereich(' + state + ', ' + field('people') + ", 'b')"],
+    ['credential-claims', 'CLAIMS_STANDARD', 'vorlageDateienNachBereich(' + state + ', ' + field('identity') + ", 'b')"],
+    ['fhir-code-system', 'CODE_LIST_STANDARD', "modulCodeSystem({ modulTyp: 'institutionsArt', arten: { bank: 'Bank' } })"]];
+  for (const [file, constant, code] of ways) {
+    assert.equal(source.split(place(file, constant)).length, 2, file + ': one place, empty in the source');
+    const built = (value) => ladeGenerator({ ...FX, html: source.replace(place(file, constant), 'const ' + constant + ' = ' + value + ';') });
+    assert.throws(() => plain(built('null'), code), /output-standard-missing/, file);
+    const other = plain(built("{ kind: () => ({ mime: 'x/y', suffix: '.x' }), build: () => 'other' }"), code);
+    assert.ok(JSON.stringify(other).includes('other'), file + ': the shape of the other file goes out');
+  }
+  const g = ladeGenerator(FX);
+  assert.deepEqual(plain(g, ways[0][2]).map((d) => [d.dateiname, d.mime, d.text]), [['b-kontakt.vcf', 'text/vcard',
+    ['BEGIN:VCARD', 'VERSION:4.0', 'FN:Stelle\\, A', 'ORG:Stelle\\, A', 'TEL;TYPE=work:1', 'ADR;TYPE=work:;;;Ort;;;', 'NOTE:' + plain(g, '_vorlageTitel({}, { felder: [] })'), 'END:VCARD', ''].join('\r\n')]]);
+  const claims = plain(g, ways[1][2]);
+  assert.deepEqual([claims[0].dateiname, claims[0].mime, JSON.parse(claims[0].text).claims],
+    ['b-sd-jwt-vc.json', 'application/json', [{ path: ['name'], display: [{ locale: 'de', label: 'Name' }], mandatory: true, sd: 'always' }]]);
+  assert.deepEqual(plain(g, ways[2][2]).concept, [{ code: 'bank', display: 'Bank' }]);
 });

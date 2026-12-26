@@ -1,7 +1,10 @@
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════════
-   share/austausch/gegenstelle.js — Gegenstelle und Sendeauftrag prüfen, DocumentReference bauen (Austausch-Brücke).
+   share/austausch/gegenstelle.js — Gegenstelle und Sendeauftrag prüfen, DocumentReference bauen und einreichen (Austausch-Brücke).
    ────────────────────────────────────────────────────────────────────────────
+   Standard: IHE MHD ITI-105 (Simplified Publish), wie die HL7 Europe Health Data API 1.0.0-ballot es nennt
+   Standard: HL7 FHIR R4 (4.0.1)
+
    Die Gegenstelle kommt als Modul (modulTyp 'gegenstelle') aus der Anwendung, die es über den geprüften Einlass genommen hat.
    Die Brücke prüft sie trotzdem neu (Gegenlesung Krypto 29.11.2026, Bedingung 3): Basis https, ohne Zugangsdaten, ohne Steuer-
    oder Leerzeichen; Registrierung als Pfad unter der Basis; Scope nur aus der festen Liste; Transport nur MHD ITI-105.
@@ -14,6 +17,7 @@
   var SCOPES = Object.freeze(['system/DocumentReference.c', 'system/DocumentReference.write']);
   var MODUL_FELDER = Object.freeze(['modulTyp', 'moduleVersion', 'id', 'name', 'basis', 'anmeldung', 'registrierung', 'scope', 'transport', 'dokumentarten']);
   var MAX_BYTES = 5 * 1024 * 1024;
+  var MEDIENTYP = 'application/fhir+json';   // für Anhang und Sendung; die Brücke nennt ihn nicht selbst
   /* Die Form einer Dokumentart, gleich wie im Kern (_gegenstelleArtenPruefen). */
   var ART_FELDER = Object.freeze(['anzeige', 'code', 'profile']);
   var ARTEN_MAX = 16, PROFILE_MAX = 8;
@@ -93,13 +97,28 @@
   function documentReferenceBauen(text, def, bundle) {
     var patient = (bundle.entry || []).map(function (e) { return e && e.resource; }).filter(function (r) { return r && r.resourceType === 'Patient'; })[0];
     var dr = { resourceType: 'DocumentReference', status: 'current',
-      type: { coding: [{ system: 'http://loinc.org', code: def.code }], text: def.anzeige },
-      content: [{ attachment: { contentType: 'application/fhir+json', data: utf8ZuB64(text) } }] };
+      type: { coding: [{ system: '{{dokumentTypSystem}}', code: def.code }], text: def.anzeige },
+      content: [{ attachment: { contentType: MEDIENTYP, data: utf8ZuB64(text) } }] };
     if (patient && typeof patient.id === 'string' && /^[A-Za-z0-9.-]{1,64}$/.test(patient.id)) dr.subject = { reference: 'Patient/' + patient.id };
     return dr;
   }
 
-  var api = { ART_FELDER: ART_FELDER, SCOPES: SCOPES, MODUL_FELDER: MODUL_FELDER, MAX_BYTES: MAX_BYTES, adressePruefen: adressePruefen,
+  /* Einreichen: POST DocumentReference mit dem Token der Anmeldung. Liefert { status, ort, schritt }; `ort` ist der Pfad aus Location, nur
+     auf der Herkunft der Basis. Bricht der Abruf ab, kann die Stelle das Dokument schon haben: eigene Kennung, damit niemand es
+     ahnungslos zweimal sendet. */
+  function einreichen(o) {
+    var basis = new URL(o.basis), adresse = new URL('DocumentReference', o.basis);
+    return o.abruf('POST', adresse.href, { authorization: 'Bearer ' + o.token, accept: MEDIENTYP, 'content-type': MEDIENTYP },
+      JSON.stringify(o.dokument)).catch(function () { throw new Error('gesendet-unklar'); }).then(function (r) {
+      var ort = null;
+      if (r.kopf && r.kopf.location) {
+        try { var u = new URL(r.kopf.location, basis); if (u.origin === basis.origin) ort = u.pathname; } catch (_) { ort = null; }
+      }
+      return { status: r.status, ort: ort, schritt: { methode: 'POST', pfad: adresse.pathname, status: r.status } };
+    });
+  }
+
+  var api = { einreichen: einreichen, ART_FELDER: ART_FELDER, SCOPES: SCOPES, MODUL_FELDER: MODUL_FELDER, MAX_BYTES: MAX_BYTES, MEDIENTYP: MEDIENTYP, adressePruefen: adressePruefen,
     artenPruefen: artenPruefen, artVon: artVon, profilForm: profilForm,
     gegenstellePruefen: gegenstellePruefen, dokumentPruefen: dokumentPruefen, documentReferenceBauen: documentReferenceBauen, utf8ZuB64: utf8ZuB64 };
   if (typeof module === 'object' && module.exports) module.exports = api; else wurzel.VD_GEGENSTELLE = api;

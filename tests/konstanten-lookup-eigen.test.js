@@ -43,6 +43,18 @@ test('[Konstanten-Lookup·Klasse] kein Lookup einer Konstanten-Map mit fremdem S
   assert.deepEqual(W.befunde(kern).map((b) => `${b.zeile}: ${b.map}[${b.ausdruck}]`), []);
 });
 
+test('[Konstanten-Lookup·Klasse] auch nicht in den Quelldateien; Rot-Beweis: der bloße Lookup in einer Quelldatei wird gefunden', () => {
+  const wurzel = path.join(__dirname, '..');
+  const dateien = require('../tools/lib/source-files.js').allSourceFiles(wurzel);
+  assert.ok(dateien.filter((f) => W.konstantenMaps(f.text, true).size).length >= 8, 'Vorbedingung: die Maps der Quelldateien werden gefunden');
+  assert.deepEqual(W.befundeQuelldateien(wurzel).map((b) => `${b.datei}:${b.zeile}: ${b.map}[${b.ausdruck}]`), []);
+  const vorher = dateien.find((f) => f.path === 'outputs/fhir-questionnaire.js').text.replace('own(FIELD_KINDS, field.feldtyp)', 'FIELD_KINDS[field.feldtyp]');
+  assert.deepEqual(W.befunde(vorher, true).map((b) => b.map), ['FIELD_KINDS']);
+  // Der Folge-Lookup hinter `own`, dem Helfer der Quelldateien; der doppelt geschützte und ein fremder Name auf …own nicht.
+  const folge = ['  const WAYS = { a: { b: 1 } };', '  const x = (own(WAYS, id) || {})[kind];', '  const y = own(WAYS, id).inner[kind];', '  const z = own(own(WAYS, id) || {}, kind);', '  const f = shown(list)[kind];'].join('\n');
+  assert.deepEqual(W.befunde(folge, true).map((b) => b.zeile + ' ' + b.map + '[' + b.ausdruck + ']'), ['2 (Wert)[kind]', '3 (Wert)[kind]']);
+});
+
 test('[Konstanten-Lookup·Klasse·Rot-Beweis] bloße Lookups werden gefunden, _eigenerWert, Literale und Kommentare nicht', () => {
   const kern = [
     'const HANDLER = { immer: 1 };',

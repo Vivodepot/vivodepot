@@ -238,7 +238,8 @@ test('[Weckung·Rot-Beweis] ohne die Weckungen bleibt der Bereich nach Einlesen 
 });
 
 test('[Weckung·Rot-Beweis] vCard: ohne den Wächter auf den Katalog kommt nichts an', async () => {
-  const k = kernKopie([["  if (!_bereichGefuehrt(ZIEL)) return [];\n  const out = [];\n  const push = (feldId, w) => { if (w != null", '  return [];\n  const out = [];\n  const push = (feldId, w) => { if (w != null']]);
+  // Der Leser (formats/) fragt den Kern nach dem Bereich; geführt ist nur, was im Katalog steht (FORMAT_KERNEL.area).
+  const k = kernKopie([["area: (format) => { const id = formatBereich(format); return id && _bereichGefuehrt(id) ? id : ''; },", "area: () => '',"]]);
   try {
     const { V } = await proKern(k.pfad);
     const plan = V.importPlan('vcard-identitaet', VCARD);

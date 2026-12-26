@@ -1,6 +1,6 @@
 'use strict';
 /* Die Codeliste iso4217 (03.10.2026, Befund WAEHRUNG-FEST-EUR): eine Quelle (code-listen/iso4217.json), zwei Inline-Kopien —
-   die generierte Region CODE-LISTEN im Kern (tools/build-code-listen.js) und VD_CODE_LISTEN im Studio (aus dem Studio-Inhaltsmodul, von Hand, darum hier
+   das Inhalts-Modul code-listen (tools/build-code-listen.js) und VD_CODE_LISTEN im Studio (aus dem Studio-Inhaltsmodul, von Hand, darum hier
    gehalten). Die Liste trägt nur die Codes, die ausgelieferte Templates verwenden: die Weitergabe der vollständigen Liste
    ist an der Primärquelle nicht geregelt (SIX Terms of Use, abgerufen 03.10.2026; tools/code-listen-freigaben.json).
    Gegen die amtliche Liste prüft tools/codelisten-amtlich-abgleich.js --iso4217 <list-one.xml>. */
@@ -90,16 +90,15 @@ test('[ISO 4217·Template-Code] nur mit genau dieser Kennung und einem Code der 
 });
 
 /* ── Option iii (Gegenlesung, 04.10.2026): im Gerüst nur der Code, den Namen liefert das Sprachmodul ── */
-test('[ISO 4217·Gerüst] die Liste trägt als Anzeige nur den Code, und die Kern-Region trägt keine Lizenzzeile dafür', () => {
+test('[ISO 4217·Gerüst] die Liste trägt als Anzeige nur den Code, und das Modul trägt keine Lizenzzeile dafür', () => {
   for (const d of QUELLE.daten) assert.equal(d.anzeigeName, d.code);
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-  // Die Region CODE-LISTEN (U2-ADR-494): je Liste ein Block `/* @vd-codeliste <systemId> */ codeListeAnmelden(…);`.
-  const marke = '/* @vd-codeliste iso4217 */';
-  const anfang = kern.indexOf(marke);
-  assert.ok(anfang > 0 && kern.indexOf(marke, anfang + 1) < 0, 'Vorbedingung: der Block steht genau einmal im Kern');
-  const block = kern.slice(anfang, kern.indexOf('\n});', anfang));
-  assert.ok(block.includes('codeListeAnmelden("iso4217"') && !/lizenz/.test(block), 'kein lizenz-Feld im iso4217-Block');
-  assert.ok(!/Euro/.test(block), 'kein Name im Gerüst');
+  // Die Listen stehen im Inhalts-Modul code-listen, je Liste ein Eintrag; der Kern meldet sie nur an.
+  const modul = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'inhalt-module', 'code-listen-inhalt-modul.json'), 'utf8'));
+  const treffer = modul.eintraege.filter((l) => l.systemId === 'iso4217');
+  assert.equal(treffer.length, 1, 'Vorbedingung: die Liste steht genau einmal im Modul');
+  const block = JSON.stringify(treffer[0]);
+  assert.ok(treffer[0].daten.length === QUELLE.daten.length && !/lizenz/.test(block), 'kein lizenz-Feld im iso4217-Eintrag');
+  assert.ok(!/Euro/.test(block), 'kein Name im Modul');
 });
 
 async function anzeigeIn(produkt, spracheSetzen) {

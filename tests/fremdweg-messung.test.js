@@ -31,6 +31,7 @@ test('[Fremdweg] der Weg reisst nirgends mehr: Schritt 5 (Einreichen) trägt ein
   assert.equal(erg.abriss, null,
     'Ein Schritt steht wieder auf „nein" — der Weg hat sich geändert und der Bericht ist überholt.');
   assert.equal(erg.schritte.find((s) => s.nr === 5).zustand, 'ja');
+  assert.match(require('../tools/studio-branding-modul.json').kontakt, /^[^@\s]+@[^@\s]+\.[a-z]+$/, 'the module of the studio names the address the message goes to');
   assert.equal(erg.schritte.find((s) => s.nr === 6).zustand, 'halb', 'das Zertifikat braucht weiter UNSER Werkzeug');
 });
 

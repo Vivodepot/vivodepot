@@ -91,13 +91,13 @@ den Aufruf `identitaetAnzeigename(` im Quelltext.
 ## Belege
 
 ```konformitaet
-aussage:  notfallKartenMeta() setzt den Namen nach identity.displayFamilyNameFirst zusammen (Nachname zuerst, wenn gesetzt).
+aussage:  cardMeta() setzt den Namen nach identity.displayFamilyNameFirst zusammen (Nachname zuerst, wenn gesetzt).
 zustand:  geprüft
-pruefung: tests/notfallkarte.test.js#[U2-ADR-277] notfallKartenMeta achtet displayFamilyNameFirst — dieselbe Einstellung, die überall sonst gilt
+pruefung: tests/notfallkarte.test.js#[U2-ADR-277] cardMeta achtet displayFamilyNameFirst — dieselbe Einstellung, die überall sonst gilt
 ```
 
 ```konformitaet
-aussage:  Ohne gesetztes identity.displayFamilyNameFirst bleibt notfallKartenMeta() bytegleich zur bisherigen Formel.
+aussage:  Ohne gesetztes identity.displayFamilyNameFirst bleibt cardMeta() bytegleich zur bisherigen Formel.
 zustand:  geprüft
 pruefung: tests/notfallkarte.test.js#[U2-ADR-277·Gegenprobe] ohne displayFamilyNameFirst bleibt die Karte bytegleich zur alten Formel
 ```

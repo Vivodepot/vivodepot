@@ -1,0 +1,26 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "dokumenttypen-frueher",
+  "moduleVersion": 2,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_DOKUMENTTYPEN_FRUEHER",
+  "eintraege": {
+    "schema84": {
+      "personalausweis": "national-id-card",
+      "reisepass": "passport",
+      "fuehrerschein": "driving-licence",
+      "krankenkassenkarte": "health-insurance-card",
+      "schwerbehindertenausweis": "severe-disability-card",
+      "aufenthaltstitel": "residence-permit"
+    },
+    "schema86": {
+      "bankvollmacht": "bank-power-of-attorney",
+      "testament": "will",
+      "vorsorgevollmacht": "enduring-power-of-attorney",
+      "patientenverfuegung": "living-will",
+      "betreuungsverfuegung": "custodianship-declaration",
+      "sorgerechtsverfuegung": "guardian-nomination",
+      "betreuerbestellung": "custodian-appointment"
+    }
+  }
+}

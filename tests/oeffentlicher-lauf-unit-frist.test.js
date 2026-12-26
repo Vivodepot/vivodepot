@@ -83,6 +83,90 @@ test('[Öffentlicher Lauf·Unit-Frist·Rot-Beweis] ohne Zeitgrenze bleibt das Ur
   assert.match(L.laufBelegPruefen({ baum: 'b', unit: { exit: 1, rot: ['x'] }, e2e: { exit: 0, rot: [] } }, { baum: 'b' }).grund, /ist rot: x/);
 });
 
+/* STILLSTAND (24.12.2026, Lauf 51475096368): eine hängende Datei hielt den Lauf 66 Min bis zur Frist, ohne Urteil. Die Proben fahren einen
+   echten kleinen Testlauf mit dem Reporter der Suite. haengt.test.js steht im ersten Lauf in einer Endlosschleife (so greift auch keine
+   Testfrist) und läuft im zweiten durch. */
+// Die Dateimuster der echten Suite, wie einzelBefehl sie im Testskript erkennt.
+const SUITE_MUSTER = require(path.join(REPO, 'package.json')).scripts.test.match(/ '[^']*\*[^']*'/g).join('');
+function testklon(dateien) {
+  const o = ordner();
+  fs.mkdirSync(path.join(o, 'tests'));
+  for (const [name, inhalt] of Object.entries(dateien)) fs.writeFileSync(path.join(o, 'tests', name), "const { test } = require('node:test');\n" + inhalt);
+  const skript = 'node --test --test-concurrency=2 --test-force-exit --test-reporter=spec --test-reporter-destination=stdout --test-reporter='
+    + path.join(REPO, 'tools', 'lib', 'datei-zeiten-reporter.mjs') + ' --test-reporter-destination=stderr' + SUITE_MUSTER;
+  fs.writeFileSync(path.join(o, 'package.json'), JSON.stringify({ name: 'testklon', scripts: { test: skript } }));
+  return o;
+}
+const EINMAL_HAENGEN = "const m = __filename + '.war'; const fs = require('node:fs'); test('erst', () => {});\n"
+  + "test('haengt', () => { if (!fs.existsSync(m)) { fs.writeFileSync(m, ''); for (;;) ; } });\n";
+const GRUEN = "test('gut', () => {});\n";
+const ROT = "test('schlecht', () => { require('node:fs').appendFileSync(__filename + '.zaehler', 'x'); throw new Error('rot'); });\n";
+function stillLauf(o) {
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const zeilen = [];
+  const unit = L.mitFrist('npm', ['test'], { cwd: o, env, stillstandS: 4 }, 60000);
+  return { unit, zeilen, e: unit.stillstand ? L.nachStillstand(unit, o, env, (t) => zeilen.push(t), { stillstandS: 4 }) : null };
+}
+
+test('[Öffentlicher Lauf·Stillstand] die hängende Datei wird genannt, läuft einmal einzeln, und dieses Ergebnis zählt', () => {
+  const o = testklon({ 'a-haengt.test.js': EINMAL_HAENGEN, 'b.test.js': GRUEN, 'c.test.js': GRUEN });
+  try {
+    const { unit, zeilen, e } = stillLauf(o);
+    assert.equal(unit.status, KF.EXIT_STILLSTAND, unit.stderr);
+    assert.deepEqual(e.stillstand, { sekunden: 4, dateien: ['tests/a-haengt.test.js'], nieBegonnen: [], wiederholt: [{ datei: 'tests/a-haengt.test.js', exit: 0, rot: [] }] });
+    assert.equal(e.exit, 0);
+    assert.match(zeilen.join(''), /STILLSTAND im unit-Teil.*tests\/a-haengt\.test\.js/);
+    const beleg = { baum: 'b', unit: e, e2e: { exit: 0, rot: [] } };
+    assert.equal(L.laufBelegPruefen(beleg, { baum: 'b' }).ok, true);
+    assert.match(L.stillstandSatz(beleg), /stand still.*tests\/a-haengt\.test\.js \(Exit 0\)/, 'der Stillstand bleibt sichtbar');
+  } finally { fs.rmSync(o, { recursive: true, force: true }); }
+});
+
+test('[Öffentlicher Lauf·Stillstand·Rot-Beweis] eine rote Probe hinter der hängenden Datei bleibt rot und läuft kein zweites Mal', () => {
+  const o = testklon({ 'a-haengt.test.js': EINMAL_HAENGEN, 'b-rot.test.js': ROT });
+  try {
+    const { e } = stillLauf(o);
+    assert.equal(e.exit, 1);
+    assert.deepEqual(e.rot, ['schlecht']);
+    assert.equal(fs.readFileSync(path.join(o, 'tests', 'b-rot.test.js.zaehler'), 'utf8'), 'x', 'einmal gelaufen');
+    assert.match(L.laufBelegPruefen({ baum: 'b', unit: e, e2e: { exit: 0, rot: [] } }, { baum: 'b' }).grund, /ist rot: schlecht/);
+  } finally { fs.rmSync(o, { recursive: true, force: true }); }
+});
+
+test('[Öffentlicher Lauf·Stillstand·Rot-Beweis] hängt die Datei auch einzeln oder kam eine nicht an die Reihe, gibt es kein Grün', () => {
+  const o = testklon({ 'a.test.js': "test('immer', () => { for (;;) ; });\n", 'b.test.js': GRUEN });
+  try {
+    const { e } = stillLauf(o);
+    assert.match(L.laufBelegPruefen({ baum: 'b', unit: e, e2e: { exit: 0, rot: [] } }, { baum: 'b' }).grund, /brach ab.*stand still: tests\/a\.test\.js hing auch einzeln/);
+  } finally { fs.rmSync(o, { recursive: true, force: true }); }
+  const nie = L.nachStillstand({ status: 142, stillstand: 4, verlauf: 'W\ta\nW\tb\nB\ta\n', stdout: '' }, '/gibt-es-nicht', {}, () => {});
+  assert.match(nie.abbruch, /1 Dateien kamen nicht an die Reihe/);
+});
+
+test('[Öffentlicher Lauf·Stillstand] ein roter Test in der hängenden Datei macht sie rot, ohne Wiederholung', () => {
+  const v = L.verlaufLesen('W\ta\nW\tb\nW\tc\nB\ta\nB\tb\nF\ta\tkaputt\nB\tc\nE\tc\trot\n');
+  assert.deepEqual(v, { offen: ['b'], nieBegonnen: [], rot: ['c', 'kaputt'] });
+});
+
+test('[Öffentlicher Lauf·Stillstand] der Verlauf nimmt keine Testläufe auf, die eine Probe selbst startet', () => {
+  const innen = "test('aussen', () => { const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;\n"
+    + "  require('node:fs').writeFileSync(__filename + '.env', String(env.VD_DATEI_VERLAUF)); });\n";
+  const o = testklon({ 'a.test.js': innen });
+  try {
+    const { unit } = stillLauf(o);
+    assert.equal(unit.status, 0, unit.stdout + unit.stderr);
+    assert.equal(fs.readFileSync(path.join(o, 'tests', 'a.test.js.env'), 'utf8'), 'undefined');
+  } finally { fs.rmSync(o, { recursive: true, force: true }); }
+});
+
+test('[Öffentlicher Lauf·Stillstand] der Lauf wartet 20 Minuten, und das echte Testskript lässt sich je Datei fahren', () => {
+  assert.equal(L.UNIT_STILLSTAND_S, 1200);
+  const b = L.einzelBefehl(require(path.join(REPO, 'package.json')).scripts.test, 'tests/x.test.js');
+  assert.match(b, /--test-timeout=300000 .* 'tests\/x\.test\.js'$/);
+  assert.doesNotMatch(b, /\*/);
+});
+
 /* Lauf 49145497667 (v1085, 13.12.2026): npm test stand zwei Stunden ohne Ausgabe, am Jobende beendete der Runner zwei verwaiste
    node-Prozesse. Ein Prozess, der npm test überlebt und die geerbte Ausgabe offen hält, hielt den alten spawnSync mit
    eingefangener Ausgabe bis zur Jobfrist auf: der wartet auf das Ende der Leitung, nicht auf das Ende von npm test. */

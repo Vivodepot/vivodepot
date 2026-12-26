@@ -178,6 +178,9 @@ const NUR_PRIVAT = {
     "[Vollmacht·Konsistenz] die festen Eingangsformel-Absätze sind exakte Teilzeichenketten des Wortlauts",
     "[Vollmacht·Zug5] jede im Wortlaut referenzierte Hinweis-Nummer hat einen tatsächlich ausgegebenen Baustein",
     "[Vollmacht·Zug5·Gegenprobe] ohne den Hinweis-Baustein wird die Probe tatsächlich rot (kein stummer Wächter)",
+    // 24.12.2026: der Wortlaut; die Form prüft [Vollmacht·14/15·Form] auch öffentlich.
+    "[Vollmacht·14] F8 Zug4: vertretungsModus \"nacheinander\" erscheint als Satz in der Eingangsformel, bei ≥2 Bevollmächtigten",
+    "[Vollmacht·15] F8 Zug4: vertretungsModus \"gleichwertig\" — anderer Satz, unterscheidbar von \"nacheinander\"",
   ] },
   "tests/anker-und-certs-echte-kette.test.js": { grund: VORLAGEN, tests: [
     "[A352·Gegenprobe] derselbe Lauf mit dem ECHTEN Anker liefert wieder alle vier",
@@ -193,6 +196,8 @@ const NUR_PRIVAT = {
   "tests/wizard-pvwiz.test.js": { grund: VORLAGEN, tests: [
     "3c) Dokument-Generator ist Zusammensteller: gewählte Bausteine 1:1, Bezugssatz, Sentinel raus",
     "3f) Eingangsformel-Prefill aus Personendaten (Bereich 1), Platzhalter als Fallback",
+    // 24.12.2026: der Wortlaut; die Form prüft „3d-Rollen-Form)“ auch öffentlich.
+    "3d-Rollen) SP-Wortlaut-Korrekturen (BMJ 1:1): Verbindlichkeit-Rollen, Auswahl und Dokument gleich",
   ] },
   "tests/anschrift-ausgaben-spiegel.test.js": { grund: VORLAGEN, tests: [
     "[Anschrift·Spiegel] alle Teile eingetragen: jede Ausgabe nimmt die Teile",
@@ -283,7 +288,7 @@ const NUR_PRIVAT = {
   ] },
   "tests/dokumente-rechtsraum-umzug-rundlauf.test.js": { grund: GIT, tests: [
     "[U2-ADR-505·Rundlauf] .rechtsraumKatalog: alter Bündel-Inhalt === Inhalt des DE-Moduls tools/rechtsraum-de-modul.json (Gerüst-Schnitt S3)",
-    "[U2-ADR-505·Rundlauf] .dokumente: alter Bündel-Inhalt === neuer AB_WERK_DOKUMENTE_DE-Inhalt (beide voll gebootet)",
+    "[U2-ADR-505·Rundlauf] .dokumente: alter Bündel-Inhalt === neuer AB_WERK_DOKUMENTE-Inhalt (beide voll gebootet)",
     "[U2-ADR-505·Rundlauf] die drei Motoren-Konstanten (PV_BMJ/VOLLMACHT_BMJ/KI_KORPUS) tragen nach der Materialisierung dieselben Schritte wie am alten Kanon",
   ] },
   "tests/druckt-rot-ohne-exit-klasse.test.js": { grund: BESTAND, tests: [

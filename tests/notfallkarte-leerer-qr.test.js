@@ -1,7 +1,7 @@
 'use strict';
 /* Befund NOTFALLKARTE-LEERER-QR (MITTEL, geschlossen), 23.09.2026, Vorlauf Durchklick-Abnahme.
    Produktentscheidung, 23.09.2026: ohne Notfallkontakt mit Telefonnummer wird KEIN QR gezeichnet
-   („Wenn es nur um die Telefonnummer geht? Dann keiner."). Vorher reichte flowNotfallkartePdf() die leere
+   („Wenn es nur um die Telefonnummer geht? Dann keiner."). Vorher reichte flowCardPdf() die leere
    vCard ungeprüft an qr.addData('') und druckte einen QR ohne Inhalt (gemessen an P18, echt gebackenes privat-en).
    Gegenprobe: mit anrufbarem Kontakt trägt die Karte weiterhin genau EINEN QR mit der vCard. */
 const { test } = require('node:test');
@@ -34,9 +34,9 @@ async function karte(mitKontakt) {
     const id = V.personHinzufuegen({ name: 'Nora Kontakt', tel: '0301234567', beziehung: 'Tochter' });
     V.sektorFeldSetzen('health', 'emergencyContacts', [{ ref: id }]);
   }
-  assert.ok(V.notfallKernModell().length > 0, 'Testaufbau: die Karte hat Zeilen, flowNotfallkartePdf bricht nicht vorher ab');
-  try { V.flowNotfallkartePdf(); } catch (_) { /* Ausgabeweg im Harness egal — nur QR-Erzeuger und Bild zählen */ }
-  return { addData, bilder, vcard: V.notfallKontakteVcard() };
+  assert.ok(V.cardModel().length > 0, 'Testaufbau: die Karte hat Zeilen, flowCardPdf bricht nicht vorher ab');
+  try { V.flowCardPdf(); } catch (_) { /* Ausgabeweg im Harness egal — nur QR-Erzeuger und Bild zählen */ }
+  return { addData, bilder, vcard: V.cardContactsQrText() };
 }
 
 test('[Notfallkarte·QR] ohne Notfallkontakt mit Telefonnummer: kein qr.addData, kein Bild', async () => {

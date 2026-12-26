@@ -47,11 +47,13 @@ stark Ihr Depot tatsächlich geschützt ist, hängt zusätzlich an Ihrem Passwor
 ## Kann ich meine Daten wieder herausbekommen?
 
 Ja: als ganze, verschlüsselte Depot-Datei und in den Austauschformaten, die die
-[Faktenbasis](docs/faktenbasis.md) unter „Export-Formate“ aufzählt. Bis auf den Kalender-Export
-liest Vivodepot jedes davon auch wieder ein. Das ist geprüft: ein Testlauf schreibt aus einem
-Referenzdepot, liest zurück und vergleicht Feld für Feld.
+[Faktenbasis](docs/faktenbasis.md) unter „Export-Formate“ aufzählt. Bis auf zwei, den Kalender-Export
+und den Export der Messwerte, liest Vivodepot jedes davon auch wieder ein. Das ist geprüft: ein Testlauf schreibt aus einem
+Referenzdepot, liest zurück und vergleicht jedes zurückgelesene Feld mit dem Original, bei der Kontaktliste den Namen. Für die ISiK- und
+die KBV-Ausgabe prüfen eigene Tests den Rückweg.
 
-Der Kalender-Export ist bewusst ein Einbahnweg. Welche Formate es gibt, steht in
+Der Kalender-Export ist bewusst ein Einbahnweg. Messwerte kommen über den Geräte-Import ins Depot,
+ihr Export hat keinen eigenen Rückweg. Welche Formate es gibt, steht in
 [`STANDARDS.md`](STANDARDS.md); was von jedem zurückkommt, in
 [`INTEROPERABILITY.md`](INTEROPERABILITY.md).
 

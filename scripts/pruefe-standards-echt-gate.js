@@ -43,6 +43,8 @@ const ITB_EIGENE_DATEIEN = [
   'tests/fixtures/edci-europass-certofpart-unsigned.jsonld',
   'tests/fixtures/edci-europass-mc-signed.jsonld',
   'tests/ob3-1edtech-adapter.test.js',
+  'formats/open-badges-3.js',   // die Leser gehaltener Nachweise, seit 23.12.2026 außerhalb des Kerns
+  'formats/edci-europass.js',
   'tools/1edtech-validator-beschaffen.mjs',
   'tools/1edtech-validator/Dockerfile',
   'tools/verapdf-beschaffen.mjs',
@@ -52,20 +54,20 @@ const ITB_EIGENE_DATEIEN = [
 ];
 const istEigene = (d) => ITB_EIGENE_DATEIEN.includes(d) || /^tests\/fixtures\/ob3-/.test(d);
 // Die Kennungen des Kernwegs, den der Lauf belegt: Erkennen, Verwahren, Herausgeben eines EDC. Hängt an Namen —
-// darum verlangt tests/pruefe-standards-echt-gate.test.js, daß jede Kern-Stelle, die EDC_AP_KONTEXT oder
-// BILDUNG_DOK_TYPEN liest, hier steht (kernStellenMitBildungstyp); ein neuer Pfad unter anderem Namen fällt dort auf.
+// darum verlangt tests/pruefe-standards-echt-gate.test.js, daß jede Kern-Stelle, die
+// HELD_ORIGINALS liest, hier steht (kernStellenMitBildungstyp); ein neuer Pfad unter anderem Namen fällt dort auf.
 // Der PDF/A-Weg im Kern: die Ausstattung (OutputIntent, XMP), der Anhang und jede Stelle, die ein PDF anlegt.
 const KERN_WEG_PDF = /_pdfArchiv[A-Za-z]*|_PDF_ICC_SRGB2014_B64|pdfArchivXmp|_pdfDatumAlsXmp|_pdfAnhangEinbetten|pdfDatenfassungEinbetten|window\.jspdf\.jsPDF\(/;
-const KERN_WEG = /_ob3[A-Za-z]*|OB3_KENNUNG|mappeNachweisGueltigkeit|mappePruefArt|openbadges-3-extern|_jsonObjektAmAnfang|_edcOriginalAblegen|_edcNutzlastWennEdc|_edciExtern|EDC_AP_KONTEXT|BILDUNG_DOK_TYPEN|edci-europass-extern|importAutoritativDokument|_bytesZuDataUrl|_autoritativRohBytes|flowMappeOriginalHerunterladen|_autoritativTypDef|_ob3OriginalAblegen|shlProviderPayload|flowMappeVorschau/;
+const KERN_WEG = /mappeNachweisGueltigkeit|mappePruefArt|openbadges-3-extern|HELD_ORIGINALS|edci-europass-extern|importAutoritativDokument|_bytesZuDataUrl|_autoritativRohBytes|flowMappeOriginalHerunterladen|_autoritativTypDef|_keepOriginal|_formatInternalOriginal|documentLinkParts|flowMappeVorschau|mappePruefKopieText|_mappeGesundheitSensibelMigrieren|heldOriginalOf/;
 
-// Jede oberste Kern-Stelle (Funktion oder Konstante auf Spalte 0), die EDC_AP_KONTEXT, OB3_KENNUNG oder BILDUNG_DOK_TYPEN liest.
+// Jede oberste Kern-Stelle (Funktion oder Konstante auf Spalte 0), die HELD_ORIGINALS liest, auch über heldOriginalOf.
 function kernStellenMitBildungstyp(kernText) {
   const stellen = new Set();
   let akt = null;
   for (const z of kernText.split('\n')) {
     const m = /^(?:async\s+)?function\s+([\w$]+)\s*\(|^(?:const|let|var)\s+([\w$]+)\s*=/.exec(z);
     if (m) akt = m[1] || m[2];
-    if (/\b(?:EDC_AP_KONTEXT|OB3_KENNUNG|BILDUNG_DOK_TYPEN)\b/.test(z) && akt) stellen.add(akt);
+    if (/\b(?:HELD_ORIGINALS|heldOriginalOf)\b/.test(z) && akt) stellen.add(akt);
   }
   return [...stellen];
 }

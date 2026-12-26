@@ -8,11 +8,12 @@
      2. Ohne WebID, ohne gültige Felder oder mit unlesbarer Frist: kein Request (Rot-Beweise).
      3. Ein Grant trägt die Pflichtfelder (context, type, storage, access mit AccessPolicy, action, assignee, target).
      4. Rot-Beweise: fehlender assignee, unbekannte action, fehlender target und jedes Feld, das wie ein Schlüssel heißt.
-     5. Die Storage Description liefert den AccessGrantService oder nichts.
+     5. Die Feldnamen für Schlüssel und Passwort in einer Sprache kommen aus den Sprachmodulen; fehlen sie, geht kein Grant hinaus.
+     6. Die Storage Description liefert den AccessGrantService oder nichts.
    ════════════════════════════════════════════════════════════════════════ */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const L = require('../pod/lws.js');
+const L = require(require('../tools/lib/seiten-fertigen.js').fertigerOrdner('pod') + '/lws.js');
 
 const ANFRAGE = {
   von: 'Stadtbibliothek Musterhausen', webid: 'https://stelle.example/profile/card#me', zweck: 'Ausleihe',
@@ -70,4 +71,35 @@ test('[Pod·LWS·Dienst] die Storage Description liefert den AccessGrantService 
     { type: 'AccessGrantService', id: 'https://pod.example/grants/' }] }), 'https://pod.example/grants/');
   assert.equal(L.grantDienst({ service: [{ type: 'AccessRequestService', id: 'https://pod.example/req/' }] }), null);
   assert.equal(L.grantDienst(null), null);
+});
+
+test('[Pod·LWS·Geheimwörter] die Wörter einer Sprache kommen aus den Sprachmodulen; ohne sie ist jeder Feldname verboten', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const ordner = require('../tools/lib/seiten-fertigen.js').fertigerOrdner('pod');
+  const js = fs.readFileSync(path.join(ordner, 'lws.js'), 'utf8'), K = require(ordner + '/konfiguration.js');
+  assert.doesNotMatch(js, /schl(ue|ü)ssel\||passwort\||geheim\|/i, 'kein Wort einer Sprache im Muster');
+  const mit = (geheimwoerter) => { const m = { exports: {} };
+    new Function('module', 'require', js)(m, () => Object.assign({}, K, { geheimwoerter })); return m.exports; };
+  const funde = (B, k) => { const g = GRANT(); if (k) g.access[0][k] = 'x'; return B.pruefen(g, 'AccessGrant').filter((x) => x.startsWith('schluesselfeld:')); };
+  const ganz = mit(K.geheimwoerter);
+  assert.deepEqual(funde(ganz), [], 'Vorbedingung: der gewöhnliche Grant geht durch');
+  for (const k of ['schluessel', 'Schlüssel', 'vd:passwort', 'geheim', 'key', 'password', 'passcode', 'secret', 'code', 'k']) assert.deepEqual(funde(ganz, k), ['schluesselfeld:access.0.' + k], k);
+  for (const k of ['monkey', 'schluesselbund', 'barcode', 'storage2']) assert.deepEqual(funde(ganz, k), [], k);
+  // Rot-Beweis: fehlende, leere oder unlesbare Wörter lassen nichts durch, auch nicht den gewöhnlichen Grant.
+  for (const falsch of [undefined, null, [], 'geheim', [''], ['geheim', 7], ['a|b'], ['.*']]) assert.ok(funde(mit(falsch)).length > 5, JSON.stringify(falsch));
+});
+
+test('[Pod·LWS·Geheimwörter·Rot-Beweis] mit nur Deutsch im Verzeichnis bleiben die festen Feldnamen der Standards zurückgehalten', () => {
+  const F = require('../tools/lib/seiten-fertigen.js');
+  const m = F.moduleLesen();
+  m.dienst.pod.verzeichnis.sprachen = ['de'];
+  const fertig = F.dienstseiteFertigen(m, 'pod')['konfiguration.js'];
+  const k = { exports: {} };
+  new Function('module', 'self', fertig)(k, {});
+  assert.deepEqual(k.exports.geheimwoerter, m.dienst.pod.sprachen.de.geheimwoerter, 'Vorbedingung: nur die deutschen Wörter');
+  const js = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'pod', 'lws.js'), 'utf8');
+  const bauen = (quelle) => { const x = { exports: {} }; new Function('module', 'require', quelle)(x, () => k.exports); return x.exports; };
+  const funde = (B, name) => { const g = GRANT(); g.access[0][name] = 'x'; return B.pruefen(g, 'AccessGrant').filter((x) => x.startsWith('schluesselfeld:')); };
+  for (const name of ['key', 'password', 'passcode', 'secret', 'code', 'k', 'schluessel', 'passwort']) assert.deepEqual(funde(bauen(js), name), ['schluesselfeld:access.0.' + name], name);
+  assert.deepEqual(funde(bauen(js.replace("'password', ", '')), 'password'), [], 'ohne den festen Namen ginge das Feld durch');
 });

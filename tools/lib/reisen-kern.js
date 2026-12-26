@@ -31,7 +31,7 @@
        ein Mensch die neue Grundlinie ausdrücklich übernimmt (Auftrag §3).
      · dateiExportPruefen     — Gegenstück zu erfasseZustandBrowser für Schritte,
        die keinen DOM-Zustand hinterlassen, sondern eine heruntergeladene Datei
-       (z. B. die Notfallkarte als PDF, `flowNotfallkartePdf`). Wortlaut aus der
+       (z. B. die Notfallkarte als PDF, `flowCardPdf`). Wortlaut aus der
        Datei, dieselbe Grundlinien-Logik — s. Kopfkommentar dort, warum ein
        generisches Datums-Muster hier NICHT geht (Geburtsdatum auf derselben
        Karte hat dieselbe Ziffernform wie das flüchtige Erstelldatum).
@@ -85,7 +85,7 @@ function erfasseZustandBrowser() {
   // Feld-Label/-Wert (`.feld-label`, `.feld-wert` — der gemeinsame Renderer `feldZeileHTML`,
   // vivodepot.html, trägt beide in jeder Feld-Zeile, ob Sektor-Ansicht, Notfall-Sicht,
   // Cross-Sektor-Referenz oder Situationsblatt). Ohne diese zwei Klassen blieb die gesamte
-  // Notfall-Sicht (`renderNotfall`, `.feld-zeile`-Markup) für die Erfassung unsichtbar — Befund
+  // Notfall-Sicht (`renderQuickView`, `.feld-zeile`-Markup) für die Erfassung unsichtbar — Befund
   // Produktverantwortung, 03.08.2026, gegen `S7-notfall-sicht-oeffnen` im Reise-2-Protokoll geprüft: `hinweise`
   // trug dort nur die zwei statischen Erklärsätze, kein einziges Feld-Label/-Wert. DOM-Reihenfolge
   // ist die feste Reihenfolge — keine Sortierung nach Inhalt, Label steht vor Wert wie im Markup.
@@ -294,7 +294,7 @@ function vergleicheProtokolle(basis, neu) {
 }
 
 /* ── Datei-Export-Schritte (z. B. Notfallkarte als PDF) — eigener Prüfmechanismus ──
-   `flowNotfallkartePdf` hinterlässt keinen neuen DOM-Zustand, den erfasseZustandBrowser
+   `flowCardPdf` hinterlässt keinen neuen DOM-Zustand, den erfasseZustandBrowser
    fassen könnte — der Ertrag ist eine heruntergeladene Datei. Playwright fängt sie über
    ein `download`-Ereignis, das GLEICHZEITIG mit dem Klick laufen muss (reiseAusfuehren
    startet beide mit Promise.all), nicht danach — der Download läuft synchron im Klick.
@@ -386,11 +386,11 @@ function pdfTjTexteAuslesen(puffer) {
 }
 
 /* Maskiert NUR exakt bekannte flüchtige Werte (z. B. das heutige Datum aus
-   notfallKartenMeta()) — bewusst KEIN Datums-MUSTER. Ein Muster wie /\d{2}\.\d{2}\.\d{4}/
+   cardMeta()) — bewusst KEIN Datums-MUSTER. Ein Muster wie /\d{2}\.\d{2}\.\d{4}/
    träfe auch ein echtes Geburtsdatum auf derselben Karte (dieselbe TT.MM.JJJJ-Form,
    _datumDeutsch) und würde eine echte Textänderung dort unsichtbar gegen die Grundlinie
    machen — genau das Gegenteil vom Zweck des Diffs. Der Aufrufer muss den flüchtigen Wert
-   selbst kennen (z. B. `seite.evaluate(() => notfallKartenMeta().datum)` im selben Schritt),
+   selbst kennen (z. B. `seite.evaluate(() => cardMeta().datum)` im selben Schritt),
    statt ihn hinterher zu erraten. */
 function maskiereFluechtigeWerte(zeilen, fluechtigeWerte) {
   const werte = (fluechtigeWerte || []).filter((w) => typeof w === 'string' && w.length > 0);

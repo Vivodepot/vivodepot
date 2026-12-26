@@ -113,6 +113,13 @@ test('[Studio·Einreichung·Formfälle] die gemeinsame Fall-Datei ist reines ASC
   const M = N.angaben.mitUstIdNrUndRechtsraum;
   assert.equal(sha([...N.angaben.zeilen.slice(0, 8), M.ustIdNr, M.rechtsraum].join('\n')), M.sha256);
   assert.notEqual(M.sha256, N.angaben.sha256);
+  // Fassung 2: dieselben Angaben, ein anderer Abdruck, weil die erste Zeile die Fassung nennt.
+  const Z = N.angabenFassung2;
+  assert.equal(sha(Z.zeilen.join('\n')), Z.sha256);
+  assert.deepEqual(Z.zeilen.slice(1, 8), N.angaben.zeilen.slice(1, 8));
+  assert.deepEqual([Z.zeilen[0], Z.zeilen[8], Z.zeilen[9]], ['vivodepot-herausgeber-angaben/2', 'no-tax-id', 'no-jurisdiction']);
+  assert.equal(sha([...Z.zeilen.slice(0, 8), Z.mitTaxIdUndRechtsraum.taxId, Z.mitTaxIdUndRechtsraum.rechtsraum].join('\n')), Z.mitTaxIdUndRechtsraum.sha256);
+  assert.equal(new Set([M.sha256, N.angaben.sha256, Z.sha256, Z.mitTaxIdUndRechtsraum.sha256]).size, 4);
   // Rechtsraum: die Regel in einer Zeile nachgerechnet; beide Ausgaenge kommen vor, der Platzhalter selbst faellt.
   for (const f of F.rechtsraum.faelle) assert.equal(/^[A-Z]{2,8}$/.test(f.wert) ? 'gilt' : 'faellt', f.soll, f.was);
   assert.deepEqual([...new Set(F.rechtsraum.faelle.map((f) => f.soll))].sort(), ['faellt', 'gilt']);

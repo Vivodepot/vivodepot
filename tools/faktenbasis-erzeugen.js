@@ -47,6 +47,8 @@ const path = require('node:path');
 const { cssQuelle } = require('./lib/kern-mit-erscheinungsbild.js');   // v894: CSS aus „Gerüst + heute"
 const { execSync, execFileSync } = require('node:child_process');
 const { ohneGitUmgebung } = require('./lib/ohne-git-umgebung.js');
+const { mechanicSource } = require('./lib/format-code.js');
+const { modulPfad } = require('./lib/inhalt-modul-text.js');
 const { suiteDateien } = require('../scripts/suite-dateien-kern.js');
 const { mitTestLauf } = require('./lib/test-lauf.js');   // eigenes TMPDIR je Testlauf (Befund TEMP-RESTE-WIEDER)
 const { testParallel } = require('./lib/test-parallel.js');   // dieselbe Parallelgrenze wie die Suite (Befund FAKTENBASIS-OHNE-PARALLELGRENZE)
@@ -102,15 +104,33 @@ function _belegeImText(src, belege) {
   for (const m of src.matchAll(/resourceType:\s*['"]([^'"]+)['"]/g)) belege.add('resourceType:' + m[1]);
 }
 
+function versionsBelegeImText(src) { const belege = new Set(); _belegeImText(src, belege); return [...belege]; }
+
+/* Der Wert einer Konstante des Kerns: ihr Literal, sonst das Feld des Inhalts-Moduls, aus dem der Kern sie liest
+   (`const X = MODUL.feld`, `const MODUL = …inhaltAusModul('<kennung>', …)`, seit 23.12.2026). Nicht auflösbar: null, nichts erfunden. */
+function _konstanteAufloesen(name, html) {
+  const literal = html.match(new RegExp('const ' + name + '\\s*=\\s*["\']([^"\']+)["\']'));
+  if (literal) return literal[1];
+  const ausModul = html.match(new RegExp('const ' + name + '\\s*=\\s*([A-Za-z_]\\w*)\\.(\\w+)\\b'));
+  const quelle = ausModul && html.match(new RegExp('const ' + ausModul[1] + "\\s*=[^\\n]*\\binhaltAusModul\\('([a-z0-9-]+)'"));
+  if (!quelle) return null;
+  const datei = path.join(REPO, 'tools', 'inhalt-module', quelle[1] + '-inhalt-modul.json');
+  if (!fs.existsSync(datei)) return null;
+  const wert = (JSON.parse(fs.readFileSync(datei, 'utf8')).eintraege || {})[ausModul[2]];
+  return typeof wert === 'string' && wert ? wert : null;
+}
+
 /* 18.12.2026: Die Belege eines Erzeugers stehen nicht immer in seinem eigenen Körper. Mit `kontext` ({ V, html }) liest der
-   Detektor darum zusätzlich in den Funktionen, die der Erzeuger direkt aufruft (eine Ebene, z. B. kbvPkaExportBundles →
-   kbvPkaVollmacht), und im eigenen Körper
-   · die Inhalte der Terminologie-Module, die eine dieser Funktionen über `IPS_BEGRIFFE.<schlüssel>` liest (die KBV-Profile
+   Detektor darum zusätzlich in den Funktionen, die der Erzeuger direkt aufruft (eine Ebene), und im eigenen Körper
+   · die Inhalte der Terminologie-Module, die eine dieser Funktionen über `TERMINOLOGY.<schlüssel>` liest (die KBV-Profile
      samt Fassung stehen im Modul, nicht im Kern), mit jeder dort genannten Profil-URL, auch ohne `/fhir/` im Pfad,
    · den Bezugsdatensatz und den Bezugsstand einer Ausgabe (`bezugsdatensatz: '…'`, `bezugsstand: KONSTANTE`; die Konstante
-     wird im Kern aufgelöst).
+     wird im Kern aufgelöst, oder im Inhalts-Modul, aus dem der Kern sie liest).
    Die allgemeinen Muster (VERSION:, Profil-URL mit `/fhir/`, vct, resourceType) gelten wie bisher nur für den eigenen Körper.
    Ohne `kontext` bleibt es beim eigenen Körper wie bisher. Probe: tests/faktenbasis-erzeugen.test.js [Versions-Belege·Module]. */
+function _profileAusBegriffen(modul) {
+  return [...new Set([...JSON.stringify(modul || {}).matchAll(/https?:\/\/[\w.-]+\/(?:[^\s'"|]*\/)?StructureDefinition\/[\w-]+(?:\|[\d.]+)?/g)].map((u) => u[0]))];
+}
 function versionsBelegeAusFunktion(fn, kontext) {
   if (typeof fn !== 'function') return [];
   const belege = new Set();
@@ -130,15 +150,15 @@ function versionsBelegeAusFunktion(fn, kontext) {
     for (const m of src.matchAll(/bezugsdatensatz:\s*['"]([^'"]+)['"]/g)) belege.add('bezugsdatensatz:' + m[1]);
     if (kontext && typeof kontext.html === 'string') {
       for (const m of src.matchAll(/bezugsstand:\s*([A-Z][A-Z0-9_]+)/g)) {
-        const k = kontext.html.match(new RegExp('const ' + m[1] + '\\s*=\\s*["\']([^"\']+)["\']'));
-        if (k) belege.add('bezugsstand:' + k[1]);
+        const wert = _konstanteAufloesen(m[1], kontext.html);
+        if (wert) belege.add('bezugsstand:' + wert);
       }
     }
-    if (V && V.IPS_BEGRIFFE) {
-      for (const m of src.matchAll(/IPS_BEGRIFFE\.([A-Za-z_]\w*)/g)) {
-        const modul = V.IPS_BEGRIFFE[m[1]];
+    if (V && V.TERMINOLOGY) {
+      for (const m of src.matchAll(/TERMINOLOGY\.([A-Za-z_]\w*)/g)) {
+        const modul = V.TERMINOLOGY[m[1]];
         if (!modul) continue;
-        for (const u of JSON.stringify(modul).matchAll(/https?:\/\/[\w.-]+\/(?:[^\s'"|]*\/)?StructureDefinition\/[\w-]+(?:\|[\d.]+)?/g)) belege.add(u[0]);
+        for (const u of _profileAusBegriffen(modul)) belege.add(u);
       }
     }
   }
@@ -163,6 +183,8 @@ function importErzeugerName(parseFn) {
   const src = parseFn.toString();
   const m = src.match(/([A-Za-zÄÖÜäöüß_][\w]*)\(text\)/);
   if (m) return m[1];
+  const teil = src.match(/\b([A-Z][A-Z_]*_FUNCTIONS\.\w+)\(text\b/);   // eine Quelldatei, im Kern unter diesem Namen eingesetzt
+  if (teil) return teil[1];
   if (/^\(\)\s*=>\s*null\s*$/.test(src.trim())) return '(kein Import-Pfad — Funktion liefert stets null)';
   return src.replace(/\s+/g, ' ').slice(0, 60);
 }
@@ -191,8 +213,62 @@ function importWegBeschreiben(def) {
   return importErzeugerName(def.parse);
 }
 
+// A reader with settings from the module (`parts` of a format file): the module names it, the file that carries the name is the producer.
+function partSource(id) {
+  const file = path.join(REPO, 'tools', 'format-module', id + '-format-modul.json'), folder = path.join(REPO, 'formats');
+  if (!fs.existsSync(file) || !fs.existsSync(folder)) return null;
+  const parse = (JSON.parse(fs.readFileSync(file, 'utf8')).import || {}).parse;
+  if (!parse || !parse.mit) return null;
+  const found = fs.readdirSync(folder).filter((n) => n.endsWith('.js')).sort().find((n) => fs.readFileSync(path.join(folder, n), 'utf8').includes("'" + parse.wandler + "'"));
+  return found ? 'formats/' + found + ' parse' : null;
+}
+/* 23.12.2026: Ein Format, das der Kern nur nach den Angaben seines Moduls liest oder schreibt, hat keine eigene Funktion. Als Erzeuger steht
+   dann der Baustein mit dem Modul; die Belege einer Ausgabe kommen aus der Hülle des Moduls. */
+const ANGABEN_BAUSTEINE = Object.freeze(['angaben-lesen.parse@1', 'angaben-schreiben.baue@1']);
+function modulAngaben(id, istImport, html) {
+  const mod = require('./lib/format-module-lesen.js').formatModuleLesen(html).find((x) => x.format === id);
+  const teil = mod && (istImport ? mod.import && mod.import.parse : mod.export && mod.export.baue);
+  return teil && ANGABEN_BAUSTEINE.includes(teil.wandler) ? teil : null;
+}
+function belegeAusHuelle(mit) {
+  const h = (mit && mit.huelle) || {};
+  const aus = [];
+  if (typeof h.vct === 'string') aus.push('vct:' + h.vct);
+  if (typeof h.bezugsdatensatz === 'string') aus.push('bezugsdatensatz:' + h.bezugsdatensatz);
+  if (h.bezugsstand && h.bezugsstand.aus === 'bezugsstand') {
+    const w = JSON.parse(fs.readFileSync(modulPfad(path.join(REPO, 'tools', 'inhalt-module'), h.bezugsstand.tabelle), 'utf8')).eintraege.stand;
+    if (w) aus.push('bezugsstand:' + w);
+  }
+  return aus;
+}
+
+/* The source of a function in a format file with every function of that file it reaches, however deep (24.12.2026): the IPS writes its
+   devices and its provenance two calls below `build`. Only functions declared in the file count. */
+function reachedSource(text, name) {
+  const blocks = new Map();
+  for (const m of text.matchAll(/^  function (\w+)\([\s\S]*?^  \}$/gm)) blocks.set(m[1], m[0]);
+  for (const m of text.matchAll(/^  const (\w+) = (?:\([^\n]*\)|\w+) =>[\s\S]*?;$/gm)) blocks.set(m[1], m[0]);
+  const reached = new Set(), open = [name];
+  while (open.length) {
+    const n = open.pop();
+    if (reached.has(n) || !blocks.has(n)) continue;
+    reached.add(n);
+    for (const m of blocks.get(n).matchAll(/(?<![\w.'])([A-Za-z_]\w*)\b/g)) if (blocks.has(m[1])) open.push(m[1]);
+  }
+  return [...reached].map((n) => blocks.get(n)).join('\n');
+}
+function resourcesInTemplate(vorlage) {
+  return [...new Set([...JSON.stringify(vorlage || {}).matchAll(/"resourceType":"(\w+)"/g)].map((m) => 'resourceType:' + m[1]))];
+}
+
 function formatEintrag(V, def, istImport, kontext) {
-  const erzeuger = istImport ? importWegBeschreiben(def) : erzeugerName(def.baue);
+  // The code of a format may live in formats/ (U2-ADR-146, addendum 2026-12-23); then the file and its function are the producer.
+  const ausDatei = mechanicSource(V, istImport ? def.parse : def.baue, REPO);
+  // Or the format module carries a template (`documents` or `bundle` in format-angaben); then its terms name the profiles.
+  const vorlage = (!istImport && typeof V.formatAngaben === 'function' && (V.formatAngaben(def.id).documents || V.formatAngaben(def.id).bundle)) || null;
+  const html = (kontext && kontext.html) || '';
+  const angaben = modulAngaben(def.id, istImport, html);
+  const erzeuger = vorlage ? (V.formatAngaben(def.id).documents ? 'formatDocuments' : 'formatBundle') : ausDatei ? ausDatei.file + ' ' + ausDatei.name : angaben ? angaben.wandler + ' (Modul ' + def.id + ')' : istImport ? partSource(def.id) || importWegBeschreiben(def) : erzeugerName(def.baue);
   const fn = istImport ? (def.parse || null) : (V[erzeuger] || null);
   return {
     id: def.id,
@@ -204,7 +280,7 @@ function formatEintrag(V, def, istImport, kontext) {
     nurExport: !!def.nurExport,
     nurImport: !!def.nurImport,
     ohneAuswahl: !!def.ohneAuswahl,
-    versionsBelege: versionsBelegeAusFunktion(fn, istImport ? undefined : kontext),
+    versionsBelege: vorlage ? [...resourcesInTemplate(vorlage.vorlage), ..._profileAusBegriffen((V.TERMINOLOGY || {})[vorlage.terms])] : ausDatei ? versionsBelegeImText(ausDatei.source + '\n' + ausDatei.helpers + (istImport ? '' : '\n' + reachedSource(fs.readFileSync(path.join(REPO, ausDatei.file), 'utf8'), ausDatei.name))) : angaben ? belegeAusHuelle(angaben.mit) : versionsBelegeAusFunktion(fn, istImport ? undefined : kontext),
   };
 }
 
@@ -425,8 +501,8 @@ function erzeugeFaktenbasis({ mitSuite = false } = {}) {
   const { V } = ladeKern();
   const htmlText = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
 
-  const exportFormate = V.EXPORT_FORMATE.map((d) => formatEintrag(V, d, false, { V, html: htmlText }));
-  const importFormate = V.IMPORT_FORMATE.map((d) => formatEintrag(V, d, true));
+  const exportFormate = V.formatListe('export').map((d) => formatEintrag(V, d, false, { V, html: htmlText }));
+  const importFormate = V.formatListe('import').map((d) => formatEintrag(V, d, true, { html: htmlText }));
 
   const sektoren = Object.values(V.SEKTOR_BY_ID || {});
   let felderGesamt = 0, unterfelderGesamt = 0;
@@ -687,7 +763,7 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = {
+module.exports = { reachedSource, resourcesInTemplate, belegeAusHuelle,
   commitHash, vonKanonErreichbar, suiteZeileGemessen, suiteZeileNichtGemessen, suiteZeileFortschreiben, herkunftAusGeschichte,
   SUITE_GEMESSEN, SUITE_NICHT_GEMESSEN, SUITE_ALT, SUITE_NICHT_ANGEGEBEN,
   erzeugeFaktenbasis, pruefebeneZahlen, formatiereMarkdown, versionsBelegeAusFunktion, erzeugerName, importErzeugerName,

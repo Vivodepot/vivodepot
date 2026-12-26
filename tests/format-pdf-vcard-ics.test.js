@@ -111,7 +111,6 @@ async function abgewandelt(alt, neu) {
 test('[vCard·PDF·Rot-Beweis] ein veränderter Anhang und ein übersehenes „Privat“ fallen auf', async () => {
   const a = await abgewandelt("_pdfAnhangEinbetten(doc, aus.inhalt, dateiname, 'quelle'", "_pdfAnhangEinbetten(doc, String(aus.inhalt).trim(), dateiname, 'quelle'");
   assert.equal(a.gleich, false, 'die Byte-Prüfung erkennt einen veränderten Anhang nicht');
-  const b = await abgewandelt('.filter((e) => e && e.id !== selbstId && !e.nichtMitgeben && e.name)   // dieselbe Auswahl wie vcardMenschen()',
-    '.filter((e) => e && e.id !== selbstId && e.name)');
+  const b = await abgewandelt('_otherPeople().filter((e) => !personWithheld(e) && !_personLeftOut(opt, e))', '_otherPeople().filter((e) => !_personLeftOut(opt, e))');
   assert.equal(b.privatImText, true, 'die Probe erkennt einen „Privat“-Kontakt im PDF nicht');
 });

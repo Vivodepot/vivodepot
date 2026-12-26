@@ -16,8 +16,8 @@ function ausgabenSammeln(V, document) {
   for (const s of (V.SITUATIONEN || [])) nimm('situation:' + s.id, () => { V.oeffneSituation(s.id); return document.getElementById('content').innerHTML; });
   nimm('vollExport', () => V.vollExportJSON({ sensibel: true }));
   nimm('vollDepotModell', () => V.vollDepotModell({ sensibel: true }));
-  nimm('notfallKern', () => V.notfallKernModell());
-  for (const def of V.EXPORT_FORMATE) nimm('export:' + def.id, () => def.baue({ sensibel: true, jetzt: new Date('2026-09-23T12:00:00Z') }));
+  nimm('notfallKern', () => V.cardModel());
+  for (const def of V.formatListe('export')) nimm('export:' + def.id, () => def.baue({ sensibel: true, jetzt: new Date('2026-09-23T12:00:00Z') }));
   return aus;
 }
 

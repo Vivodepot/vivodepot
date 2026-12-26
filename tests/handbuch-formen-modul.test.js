@@ -123,7 +123,7 @@ test('[Handbuch·Formen] das gebaute Modul „dummy“ trägt die Formen nach de
 test('[Handbuch·Formen] das gebaute Modul besteht die Prüfung des Kerns (kein Vorrang, keine geschützten Selektoren)', () => {
   const P = require('../tools/lib/produkt-text-erzeugen.js');
   const modul = JSON.parse(lies(MODUL));
-  const urteil = P._erscheinungsbildPruefen(modul, P.erscheinungsbildRegelnLesen(lies('vivodepot.html')));
+  const urteil = P._erscheinungsbildPruefen(modul, P.erscheinungsbildRegelnLesen(require('../tools/lib/ab-werk-listen.js').listenFuellen(lies('vivodepot.html'))));
   assert.deepEqual(urteil.verstoesse, []);
   assert.equal(urteil.gueltig, true);
 });

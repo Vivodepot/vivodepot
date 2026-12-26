@@ -2,7 +2,7 @@
 /* SHL-Empfang im Kern, im Browser (02.11.2026, Nachtrag zu U2-ADR-183)
    ────────────────────────────────────────────────────────────────────────────
    Der Kern liegt wie ausgeliefert unter file://. Die Abhol-Seite (share/) und der Abruf-Endpunkt der Ablage werden über
-   route() unter https://share.vivodepot.de aus dem Arbeitsbaum ausgeliefert; nichts geht ins Netz.
+   route() unter https://share.vivodepot.de aus dem Arbeitsbaum gefertigt und ausgeliefert; nichts geht ins Netz.
    Gehalten wird:
    - Link einfügen, prüfen, abholen: die Abhol-Seite öffnet sich, zeigt den Host und holt erst nach dem Klick;
    - die verschlüsselte Datei geht an den Kern zurück, der Kern entschlüsselt und legt das Original in der Mappe ab;
@@ -16,6 +16,7 @@ const { webcrypto } = require('node:crypto');
 const { oeffneApp, depotAnlegenSchnell: depotAnlegen, einmalDialogeSchliessen, inLeisteKlicken } = require('./helpers');
 
 const WURZEL = path.join(__dirname, '..', '..');
+const { fertigerOrdner } = require('../../tools/lib/seiten-fertigen.js');
 const HOST = 'https://share.vivodepot.de';
 const ABLAGE = HOST + '/holen.php?t=' + 'b'.repeat(48);
 const FIXTURE = path.join(WURZEL, 'tests', 'fixtures', 'eigenprobe-eu-lab.json');
@@ -41,7 +42,7 @@ test('[SHL-Empfang·Browser] Link im Kern einlesen: die Abhol-Seite holt nur das
     anfragen.push({ url: r.url(), daten: r.postData() || '' });
     const u = new URL(r.url());
     if (u.pathname === '/holen.php') { abrufe += 1; return route.fulfill({ status: 200, contentType: 'application/jose', body: jwe }); }
-    const datei = path.join(WURZEL, 'share', path.basename(u.pathname));
+    const datei = path.join(fertigerOrdner(), path.basename(u.pathname));
     if (!fs.existsSync(datei)) return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ status: 200, contentType: TYPEN[path.extname(datei)] || 'application/octet-stream', body: fs.readFileSync(datei) });
   });
@@ -53,10 +54,10 @@ test('[SHL-Empfang·Browser] Link im Kern einlesen: die Abhol-Seite holt nur das
   await einmalDialogeSchliessen(page);
   const link = 'shlink:/' + Buffer.from(JSON.stringify({ url: ABLAGE, key: keyB64u, flag: 'U', label: 'Laborbefund' })).toString('base64url');
   await inLeisteKlicken(page, '[data-einlesen-zentral]');
-  await page.click('[data-iz-shl-empfangen]');
-  await page.fill('#shl-empfang-link', link);
+  await page.click('[data-iz-link-pickup]');
+  await page.fill('#pickup-link', link);
   await page.click('#m-ok');
-  await expect(page.locator('#shl-empfang-befund')).toContainText('share.vivodepot.de');
+  await expect(page.locator('#pickup-findings')).toContainText('share.vivodepot.de');
   const [abholen] = await Promise.all([page.waitForEvent('popup'), page.click('#m-ok')]);
   await expect(abholen.locator('#auftrag')).toBeVisible();
   await expect(abholen.locator('#auftrag-liste')).toContainText('share.vivodepot.de');
@@ -65,8 +66,8 @@ test('[SHL-Empfang·Browser] Link im Kern einlesen: die Abhol-Seite holt nur das
   // Abgelegt: der Kern öffnet die Mappe, das Original steht darin (Beschriftung des erkannten Typs).
   await expect(page.locator('[data-mappe-id]').first()).toBeVisible({ timeout: 20000 });
   // Nach dem Ablegen ist der Dialog „Freigabe-Link einlesen“ zu (Befund 29.11.2026: er lag mit leerem Feld über dem Dokument).
-  // Rot-Beweis: ohne dialogSchliessen() in fertig() (flowShlEmpfangen) bleibt #shl-empfang-link sichtbar.
-  await expect(page.locator('#shl-empfang-link'), 'der Dialog ist nach dem Empfang geschlossen').toHaveCount(0);
+  // Rot-Beweis: ohne dialogSchliessen() in fertig() (flowLinkReceive) bleibt #pickup-link sichtbar.
+  await expect(page.locator('#pickup-link'), 'der Dialog ist nach dem Empfang geschlossen').toHaveCount(0);
   await expect(page.locator('#modal-rueck')).not.toHaveClass(/(^|\s)an(\s|$)/);
   expect(abrufe).toBe(1);
   // Schlüssel und Adresse im Depot hält tests/shl-empfang-kern.test.js [SHL-Empfang·Depot]; hier zählt der Weg im Browser.

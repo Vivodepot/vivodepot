@@ -83,16 +83,16 @@ function pruefungen(assert) {
     { name: 'DIE DATENSCHUTZFRAGE, gemessen: die Notfallkarte trägt KEIN Kind-Datum',
       fn: (V) => {
         /* Die Karte ist für den Depot-Inhaber gedacht. Sie zieht ihre Felder aus
-           `NOTFALL_KERN_FELDER` — einer festen Liste von Bereichs-Feldern des Inhabers.
+           `CARD_FIELDS` — einer festen Liste von Bereichs-Feldern des Inhabers.
            Die Angaben des Kindes stehen an der Kind-Zeile und sind dort nicht aufgeführt.
            Das ist die Antwort auf die Frage des Papiers, und sie ist gut: die Karte gibt
            nicht ungefragt die Allergie eines Kindes heraus. */
-        const felder = V.NOTFALL_KERN_FELDER.map((e) => e.sektor + '.' + e.feld);
+        const felder = V.CARD_FIELDS.map((e) => e.sektor + '.' + e.feld);
         for (const f of felder) {
           assert.equal(f.startsWith('people.childrenAndDependants'), false,
             'die Kind-Zeile ist keine Quelle der Notfallkarte: ' + f);
         }
-        const notfall = JSON.stringify(V.notfallKernModell ? V.notfallKernModell() : {});
+        const notfall = JSON.stringify(V.cardModel ? V.cardModel() : {});
         assert.equal(notfall.includes('Erdnuss'), false,
           'die Allergie des Kindes erscheint nicht auf der Karte der Mutter');
       } },

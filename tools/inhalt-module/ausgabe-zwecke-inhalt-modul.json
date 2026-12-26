@@ -1,0 +1,34 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "ausgabe-zwecke",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_AUSGABE_ZWECKE",
+  "eintraege": {
+    "wege": {
+      "fhir-ips": "herausgabeZweckVorschlagFhirIps",
+      "isik": "herausgabeZweckVorschlagIsik",
+      "kbv-pka": "herausgabeZweckVorschlagKbvPka",
+      "verwahrungsnachweis": "herausgabeZweckVorschlagVerwahrung",
+      "eu-labordokument-der-person": "herausgabeZweckVorschlagEuLab",
+      "mappe-dokument-pdf": "herausgabeZweckVorschlagFhirIps",
+      "zusammenstellung": "herausgabeZweckVorschlagZusammenstellung",
+      "situation-pdf": "herausgabeZweckVorschlagSituationPdf",
+      "shl": "herausgabeZweckVorschlagLink",
+      "link-senden": "herausgabeZweckVorschlagLink",
+      "eudiw": "herausgabeZweckVorschlagWallet",
+      "sd-jwt-vc-identitaet": "herausgabeZweckVorschlagWallet",
+      "sd-jwt-vc-finanzen": "herausgabeZweckVorschlagWallet",
+      "sd-jwt-vc-sozialversicherung": "herausgabeZweckVorschlagWallet",
+      "anfrage-antwort": "herausgabeZweckVorschlagAnfrageAntwort",
+      "empfaengerkreis": "herausgabeZweckVorschlagEmpfaengerkreis",
+      "erbschein-xml": "herausgabeZweckVorschlagErbschein",
+      "gespraechsblatt": "herausgabeZweckVorschlagGespraech"
+    },
+    "vorsatz": {
+      "anlass:": "herausgabeZweckVorschlagAnlass",
+      "bereich-pdf:": "herausgabeZweckVorschlagBereichPdf",
+      "plan:": "herausgabeZweckVorschlagFormat"
+    }
+  }
+}

@@ -31,7 +31,7 @@ test('[U2-ADR-263·Notfallkarte·Nachtrag] polnisches Sonderzeichen wird jetzt g
   const funde = await page.evaluate(() => {
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
     window.__vdOeffentlich._pdfSchriftPruefungInstallieren(doc);
-    window.__vdOeffentlich.zeichneNotfallkarte(doc, [{ label: 'Name', wert: 'Żółć Kowalski' }], { name: 'Test', datum: '04.09.2026' }, null);
+    window.__vdOeffentlich.drawCardSheet(doc, [{ label: 'Name', wert: 'Żółć Kowalski' }], { name: 'Test', datum: '04.09.2026' }, null);
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
   expect(funde, 'Ż/ł/ć/ó waren bis 13.09.2026 offen, jetzt vollständig getragen').toEqual([]);
@@ -39,7 +39,7 @@ test('[U2-ADR-263·Notfallkarte·Nachtrag] polnisches Sonderzeichen wird jetzt g
   const sauber = await page.evaluate(() => {
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
     window.__vdOeffentlich._pdfSchriftPruefungInstallieren(doc);
-    window.__vdOeffentlich.zeichneNotfallkarte(doc, [{ label: 'Name', wert: 'München Straße' }], { name: 'Test', datum: '04.09.2026' }, null);
+    window.__vdOeffentlich.drawCardSheet(doc, [{ label: 'Name', wert: 'München Straße' }], { name: 'Test', datum: '04.09.2026' }, null);
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
   expect(sauber).toEqual([]);
@@ -47,7 +47,7 @@ test('[U2-ADR-263·Notfallkarte·Nachtrag] polnisches Sonderzeichen wird jetzt g
   const cjkFund = await page.evaluate(() => {
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
     window.__vdOeffentlich._pdfSchriftPruefungInstallieren(doc);
-    window.__vdOeffentlich.zeichneNotfallkarte(doc, [{ label: 'Name', wert: '中文测试' }], { name: 'Test', datum: '04.09.2026' }, null);
+    window.__vdOeffentlich.drawCardSheet(doc, [{ label: 'Name', wert: '中文测试' }], { name: 'Test', datum: '04.09.2026' }, null);
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
   // Gegenprobe: die Erkennung selbst findet an CJK weiterhin etwas — sonst bewiese [] oben nichts.
@@ -64,7 +64,7 @@ test('[U2-ADR-263·Widerruf·Nachtrag] ungarisches Sonderzeichen wird jetzt getr
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
     window.__vdOeffentlich._pdfSchriftPruefungInstallieren(doc);
     const eintrag = { empfaenger: 'őz és tűz Kft.', zweck: 'Test', zeitpunkt: new Date().toISOString(), kennung: 'abc123de' };
-    window.__vdOeffentlich.zeichneWiderrufPdf(doc, eintrag, { widerrufZeitpunkt: new Date().toISOString() }, null);
+    window.__vdOeffentlich.drawFlowSheet(doc, 'withdrawal', window.__vdOeffentlich.withdrawalSheetModel(eintrag, { widerrufZeitpunkt: new Date().toISOString() }, null), {});
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
   const empfaengerFund = funde.find((f) => f.feld === 'Empfänger');   // STRINGS.uebergabeEmpfaengerLabel
@@ -74,7 +74,7 @@ test('[U2-ADR-263·Widerruf·Nachtrag] ungarisches Sonderzeichen wird jetzt getr
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
     window.__vdOeffentlich._pdfSchriftPruefungInstallieren(doc);
     const eintrag = { empfaenger: '中文测试 Kft.', zweck: 'Test', zeitpunkt: new Date().toISOString(), kennung: 'abc123de' };
-    window.__vdOeffentlich.zeichneWiderrufPdf(doc, eintrag, { widerrufZeitpunkt: new Date().toISOString() }, null);
+    window.__vdOeffentlich.drawFlowSheet(doc, 'withdrawal', window.__vdOeffentlich.withdrawalSheetModel(eintrag, { widerrufZeitpunkt: new Date().toISOString() }, null), {});
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
   const cjkFund = cjkFunde.find((f) => f.feld === 'Empfänger');
@@ -90,8 +90,8 @@ test('[U2-ADR-263·Situation·Nachtrag] türkisches Sonderzeichen wird jetzt get
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
     window.__vdOeffentlich._pdfSchriftPruefungInstallieren(doc);
     const modell = { titel: 'Anlass', bloecke: [{ titel: 'Block', zeilen: [{ label: 'Ort', wert: 'dağ köyü' }] }] };
-    const meta = { anlass: '', generierer: '', datum: '04.09.2026', copyright: '', unterVollmacht: false, inhaber: '' };
-    window.__vdOeffentlich.zeichneSituationPdf(doc, modell, meta);
+    const meta = { anlass: '', generierer: '', datum: '04.09.2026', copyright: '', forOther: false, inhaber: '' };
+    window.__vdOeffentlich.drawFlowSheet(doc, 'situation', modell, meta);
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
   const ortFund = funde.find((f) => f.feld === 'Ort');
@@ -101,8 +101,8 @@ test('[U2-ADR-263·Situation·Nachtrag] türkisches Sonderzeichen wird jetzt get
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
     window.__vdOeffentlich._pdfSchriftPruefungInstallieren(doc);
     const modell = { titel: 'Anlass', bloecke: [{ titel: 'Block', zeilen: [{ label: 'Ort', wert: '中文测试' }] }] };
-    const meta = { anlass: '', generierer: '', datum: '04.09.2026', copyright: '', unterVollmacht: false, inhaber: '' };
-    window.__vdOeffentlich.zeichneSituationPdf(doc, modell, meta);
+    const meta = { anlass: '', generierer: '', datum: '04.09.2026', copyright: '', forOther: false, inhaber: '' };
+    window.__vdOeffentlich.drawFlowSheet(doc, 'situation', modell, meta);
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
   const cjkFund = cjkFunde.find((f) => f.feld === 'Ort');
@@ -118,8 +118,8 @@ test('[U2-ADR-263·VollDepot·Nachtrag] tschechisches Sonderzeichen wird jetzt g
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
     window.__vdOeffentlich._pdfSchriftPruefungInstallieren(doc);
     const modell = { titel: 'Depot', untertitel: '', bereiche: [{ titel: 'Bereich', leer: false, sektionen: [{ titel: 'Sektion', zeilen: [{ label: 'Stadt', wert: 'Plzeň, řeka' }] }] }] };
-    const meta = { anlass: '', generierer: '', datum: '04.09.2026', copyright: '', unterVollmacht: false, inhaber: '' };
-    window.__vdOeffentlich.zeichneVollDepotPdf(doc, modell, meta);
+    const meta = { anlass: '', generierer: '', datum: '04.09.2026', copyright: '', forOther: false, inhaber: '' };
+    window.__vdOeffentlich.drawFlowSheet(doc, 'depot', modell, meta);
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
   const stadtFund = funde.find((f) => f.feld === 'Stadt');
@@ -130,8 +130,8 @@ test('[U2-ADR-263·VollDepot·Nachtrag] tschechisches Sonderzeichen wird jetzt g
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
     window.__vdOeffentlich._pdfSchriftPruefungInstallieren(doc);
     const modell = { titel: 'Depot', untertitel: '', bereiche: [{ titel: 'Bereich', leer: false, sektionen: [{ titel: 'Sektion', zeilen: [{ label: 'Stadt', wert: '中文测试' }] }] }] };
-    const meta = { anlass: '', generierer: '', datum: '04.09.2026', copyright: '', unterVollmacht: false, inhaber: '' };
-    window.__vdOeffentlich.zeichneVollDepotPdf(doc, modell, meta);
+    const meta = { anlass: '', generierer: '', datum: '04.09.2026', copyright: '', forOther: false, inhaber: '' };
+    window.__vdOeffentlich.drawFlowSheet(doc, 'depot', modell, meta);
     return window.__vdOeffentlich._pdfSchriftLueckenBuendeln(doc);
   });
   const cjkFund = cjkFunde.find((f) => f.feld === 'Stadt');

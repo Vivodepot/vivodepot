@@ -21,7 +21,7 @@
 
    ── WAS DIESER TEST TUT, UND WAS AUSDRÜCKLICH NICHT ────────────────────────
    Er prüft NICHT, ob die Grube leer ist — sie ist es nicht (A43, gemessen
-   29.07.: `B16_FELD_MAPPING` zielt mit drei Einträgen auf genau diese Felder,
+   29.07.: `B16_FELDER` zielt mit drei Einträgen auf genau diese Felder,
    und ein B16-Import schreibt dort Strings). Diesen Befund zu bestätigen wäre
    ein roter Test, und ein roter Test macht die Suite zum Rauschen.
 
@@ -40,21 +40,23 @@ const { ladeKern } = require('./load-kern.js');
 
 /* Die Mapping-Tabellen, die Importe auf Sektor-Felder abbilden. Aus dem Kern
    gelesen, nicht aufgezählt — ein neu hinzukommendes Format fällt sonst durch
-   das Raster, und genau so ist `B16_FELD_MAPPING` beim ersten Durchgang von
+   das Raster, und genau so ist `B16_FELDER` beim ersten Durchgang von
    A40 übersehen worden. */
+// B16_FELDER liest der Kern aus seinem Inhalts-Modul, die übrigen Tabellen in Format-Modulen (formatZuordnung).
+const tabelleLesen = (V, name) => (name === 'B16_FELDER' ? V.B16_FELDER : V.formatZuordnung(name));
 const MAPPING_TABELLEN = [
-  'B16_FELD_MAPPING', 'XMELD_IDENTITAET_MAPPING', 'VC_IDENTITAET_MAPPING',
-  'XOEV_VERWALTUNG_MAPPING', 'EDCI_BILDUNG_MAPPING', 'VC_FINANZEN_MAPPING',
-  'VC_SOZIALVERSICHERUNG_MAPPING',
+  'B16_FELDER', 'xmeld-identitaet', 'vc-identitaet',
+  'xoev-verwaltung', 'edci-bildung', 'vc-finanzen',
+  'vc-sozialversicherung',
 ];
 
 /* DIE HEUTE BEKANNTEN TREFFER — Befund A43, nicht Soll.
    Sie stehen hier, damit der Draht gespannt werden kann, ohne den Befund zu
    bestätigen. Behebt Fix-CC die Lücke, wird diese Liste leer. */
 const BEKANNTE_TREFFER = Object.freeze([
-  'B16_FELD_MAPPING → health.allergiesMedicationFoodOther',
-  'B16_FELD_MAPPING → health.chronicConditionsDiagnoses',
-  'B16_FELD_MAPPING → health.medicationOngoing',
+  'B16_FELDER → health.allergiesMedicationFoodOther',
+  'B16_FELDER → health.chronicConditionsDiagnoses',
+  'B16_FELDER → health.medicationOngoing',
 ]);
 
 /* Alle Felder, die als Chip-Array gelesen werden. Aus dem Modell, nicht aus
@@ -78,8 +80,8 @@ function treffer(V) {
   const gefunden = [];
   const unbekannteForm = [];
   for (const name of MAPPING_TABELLEN) {
-    const tab = V[name];
-    if (!Array.isArray(tab)) { unbekannteForm.push(name + ' (nicht exportiert)'); continue; }
+    const tab = tabelleLesen(V, name);
+    if (!Array.isArray(tab) || !tab.length) { unbekannteForm.push(name + ' (nicht exportiert)'); continue; }
     for (const e of tab) {
       if (e && e.sektorId && e.feldId) {
         if (code.has(e.sektorId + '.' + e.feldId)) gefunden.push(name + ' → ' + e.sektorId + '.' + e.feldId);
@@ -103,12 +105,12 @@ test('[Stolperdraht·Vorprüfung] Suchraum ist nicht leer — Code-Listen-Felder
     'Nur ' + code.size + ' Code-Listen-Feld(er) gefunden. Entweder ist die Chip-Mechanik weg, oder '
     + 'dieser Test liest das Modell falsch — in beiden Fällen prüft er ab hier nichts.');
 
-  const vorhanden = MAPPING_TABELLEN.filter((n) => Array.isArray(V[n]));
+  const vorhanden = MAPPING_TABELLEN.filter((n) => (tabelleLesen(V, n) || []).length > 0);
   assert.ok(vorhanden.length >= 5,
     'Nur ' + vorhanden.length + ' der ' + MAPPING_TABELLEN.length + ' Mapping-Tabellen erreichbar. '
     + 'Ein Draht über einen halben Suchraum ist keiner.');
 
-  const gesamt = vorhanden.reduce((n, name) => n + V[name].length, 0);
+  const gesamt = vorhanden.reduce((n, name) => n + tabelleLesen(V, name).length, 0);
   assert.ok(gesamt > 100, 'Nur ' + gesamt + ' Mapping-Einträge insgesamt — der Suchraum ist zu klein, '
     + 'um die Zusage unten zu tragen.');
 });
@@ -122,7 +124,7 @@ test('[Stolperdraht] kein NEUES Mapping zielt auf ein Code-Listen-Feld', () => {
 
   assert.equal(unbekannteForm.join('\n'), '',
     'Eine Mapping-Tabelle hat eine Form, die dieser Test nicht kennt. Sie wurde damit NICHT geprüft — '
-    + 'und ein ungeprüfter Eintrag ist genau der Weg, auf dem `B16_FELD_MAPPING` beim ersten '
+    + 'und ein ungeprüfter Eintrag ist genau der Weg, auf dem `B16_FELDER` beim ersten '
     + 'Durchgang von A40 durchgerutscht ist:\n' + unbekannteForm.join('\n'));
 
   const neu = gefunden.filter((t) => !BEKANNTE_TREFFER.includes(t));
@@ -153,10 +155,10 @@ test('[Stolperdraht] Gate-Nachweis: ein fingiertes Mapping auf ein Code-Listen-F
   const [sid, fid] = einCodeFeld.split('.');
 
   /* Gepflanztes Mapping — nur in dieser Prüfung, das Produkt bleibt unberührt. */
-  const fingiert = { B16_FELD_MAPPING: [{ alt: 'x', sektorId: sid, feldId: fid }] };
+  const fingiert = { B16_FELDER: [{ alt: 'x', sektorId: sid, feldId: fid }] };
   const gefunden = [];
-  for (const e of fingiert.B16_FELD_MAPPING) {
-    if (code.has(e.sektorId + '.' + e.feldId)) gefunden.push('B16_FELD_MAPPING → ' + e.sektorId + '.' + e.feldId);
+  for (const e of fingiert.B16_FELDER) {
+    if (code.has(e.sektorId + '.' + e.feldId)) gefunden.push('B16_FELDER → ' + e.sektorId + '.' + e.feldId);
   }
   assert.equal(gefunden.length, 1,
     'Der Erkenner findet ein gepflanztes Mapping auf ein Code-Listen-Feld nicht. Dann sagt sein Grün '

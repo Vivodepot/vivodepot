@@ -1,0 +1,33 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "entry-kinds",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "ENTRY_KINDS",
+  "eintraege": {
+    "medication": {
+      "marker": "dosisAmChip",
+      "listClass": "medikation-liste",
+      "register": "health.medicationOngoing",
+      "details": { "dosis": "dose", "instruction": "instruction", "reason": "reason", "note": "note" },
+      "amount": "dosis",
+      "rest": "note",
+      "suffix": "strength",
+      "intake": ["dosis", "instruction", "strength", "pzn", "doseForm", "unit"],
+      "listFields": ["pzn", "doseForm", "unit", "startDate", "endDate", "prescriber", "strength"],
+      "outputFields": ["strength", "doseForm", "startDate", "endDate"],
+      "parts": { "field": "ingredients", "keys": ["substance", "strength"] },
+      "row": [
+        { "field": "name", "label": "medikationSpalteName", "example": "medikationNeuPlatzhalter" },
+        { "field": "strength", "label": "medikationSpalteStaerke", "example": "medikationStaerkePlatzhalter" },
+        { "field": "dosis", "label": "medikationSpalteWann", "example": "medikationBeispielWann" }
+      ],
+      "document": [
+        { "field": "strength", "label": "medikationSpalteStaerke" },
+        { "field": "dosis", "label": "medikationSpalteWann", "onlyNamed": true },
+        { "field": "instruction", "label": "medikationSpalteHinweis" }
+      ],
+      "texts": { "changed": "medikationSpalteGeaendert", "saved": "medikationGespeichert" }
+    }
+  }
+}

@@ -32,6 +32,9 @@ const { bindungPruefen } = require('./bindung-pruefen.js');
 const HTML  = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
 const LESEN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
 
+// Dazu jede Quelldatei und jedes Format, das der Bau einsetzt (crypto/, formats/ …): die rohen Anwendungen tragen ihren Code nicht.
+const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+
 // Bindung an U2-ADR-097 §11 über das Fundament (U2-ADR-098 + Nachtrag).
 const ADR = 'U2-ADR-097';
 const HERKUNFT = 'invariante';
@@ -89,7 +92,7 @@ function schalterVerstoesse(koerper) {
 }
 
 test('b16-082-kein-praefix-skip-der-verifikation', () => {
-  for (const [name, src] of [['vivodepot.html', HTML], ['vivodepot-lesen.html', LESEN]]) {
+  for (const [name, src] of [['vivodepot.html', HTML], ['vivodepot-lesen.html', LESEN], ...Object.entries(sourceTexts())]) {
     assert.deepEqual(sentinelVerstoesse(eigenerCode(src)), [], name + ': Test-Sentinel gefunden');
   }
   const verstoesse = praefixSkipVerstoesse(koerperAb(HTML, 'async function _verifyJWS'));
@@ -141,6 +144,11 @@ test('[Negativprobe] b16-082 feuert auf die Mutation — und nur auf sie (rot �
   assert.deepEqual(sentinelVerstoesse('const k = "echter_schluessel";'), [], 'Sentinel-Zweig meldet ohne Mutation');
   assert.deepEqual(sentinelVerstoesse('const TEST_KEY_X = 1;'), ['TEST_KEY-Sentinel im Eigen-Code'],
     'Wächter blind: TEST_KEY im Eigen-Code wurde NICHT erkannt');
+});
+
+test('[Negativprobe] b16-082 sieht die Quelldateien: ein TEST_KEY dort wird rot', () => {
+  const mit = Object.entries(textsWithPlanted('crypto/sd-jwt.js', "const TEST_KEY_ID = 'x';")).filter(([, src]) => sentinelVerstoesse(eigenerCode(src)).length);
+  assert.deepEqual(mit.map(([datei]) => datei), ['crypto/sd-jwt.js']);
 });
 
 test('[Negativprobe] b16-055 feuert auf die Mutation — und nur auf sie (rot ⇄ grün)', () => {

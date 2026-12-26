@@ -127,6 +127,12 @@ der Aufruf eines nicht öffentlichen Werkzeugs, fertig. Der `pre-commit` meldet,
 ADR** — sie gehört zu Zug 4 und ist dort gemessen (drei Stellen: `vivodepot.html:16479`,
 `:17266`, `vivodepot-lesen.html:3582`).
 
+## Nachtrag 22.12.2026: die Bereiche stehen nicht mehr in der Quelldatei des Studios
+
+Die erzeugte Region zwischen `BEREICHE:BEGIN`/`:END` ist entfallen. Dasselbe Werkzeug schreibt die Bereiche jetzt in
+`tools/studio-register-modul.json`; `tools/lib/studio-register.js` setzt sie beim Fertigen in das Studio ein. Quelle bleibt der
+Kern, der Schlüsselraum bleibt die ID. Probe: `tests/studio-register-aus-modulen.test.js`.
+
 ## Cross-Referenz
 
 ein nicht öffentliches Werkzeug · ein nicht öffentliches Werkzeug (W-16) ·

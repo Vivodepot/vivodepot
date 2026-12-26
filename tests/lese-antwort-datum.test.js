@@ -116,6 +116,9 @@ test('[Antwort·Datum] der Datensatz bleibt zeichengleich, roh ISO; der Schlüss
   const erlaubt = vm.runInContext('TEXTSATZ_REGELN_ERLAUBT', lesen().sandbox);
   // Jede geschlossene Liste der Lese-App steht gleich im Schema; die freien (null) prüft das Schema über ein Muster.
   for (const k of Object.keys(erlaubt).filter((k) => Array.isArray(erlaubt[k]))) assert.deepEqual(r[k] && r[k].enum, [...erlaubt[k]], k);
+  // Die Trenner prüft das Schema nach derselben Form wie die Lese-App.
+  const form = vm.runInContext('TEXTSATZ_REGEL_FORM', lesen().sandbox);
+  for (const k of ['dezimaltrenner', 'tausendertrenner']) for (const w of [',', '.', ' ', '', '’', '\u066B', ';', '<', '&', '1', 'a', '-', ',,']) assert.equal(new RegExp(r[k].pattern, 'u').test(w), form[k].test(w), k + ' ' + JSON.stringify(w));
   assert.deepEqual(Object.keys(ds.textsatz.regeln).filter((k) => !r[k]), [], 'jeder geschriebene Schlüssel steht im Schema');
 });
 

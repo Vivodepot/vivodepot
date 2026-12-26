@@ -8,7 +8,29 @@
     "waehrung": "CHF",
     "datumsformat": "TT.MM.JJJJ",
     "dezimaltrenner": ".",
-    "tausendertrenner": "'"
+    "tausendertrenner": "'",
+    "volljaehrigAb": 18,
+    "arbeitsfreieWochentage": [
+      6,
+      7
+    ]
+  },
+  "kennungsformen": {
+    "iban": {
+      "muster": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}$",
+      "entfernen": " ",
+      "pruefziffer": {
+        "verfahren": "iso13616"
+      },
+      "melden": {
+        "felder": [
+          "finance.accounts.iban"
+        ],
+        "art": "iban"
+      },
+      "rechtsgrundlage": "Testtext 1",
+      "hinweis": "Testtext 2"
+    }
   },
   "typen": {
     "enduring-power-of-attorney": {
@@ -16,17 +38,17 @@
       "wortlaut": null,
       "bauplan": null,
       "formvorschriften": {
-        "paragraf": "Testtext 1",
-        "hinweis": "Testtext 2"
+        "paragraf": "Testtext 3",
+        "hinweis": "Testtext 4"
       },
       "fristenVorrang": null,
       "zweck": [
-        "Testtext 3",
-        "Testtext 4",
-        "Testtext 5"
+        "Testtext 5",
+        "Testtext 6",
+        "Testtext 7"
       ],
       "rechtsgrundlage": {
-        "paragraf": "Testtext 6",
+        "paragraf": "Testtext 8",
         "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_360"
       }
     },
@@ -35,15 +57,15 @@
       "wortlaut": null,
       "bauplan": null,
       "formvorschriften": {
-        "paragraf": "Testtext 7",
-        "hinweis": "Testtext 8"
+        "paragraf": "Testtext 9",
+        "hinweis": "Testtext 10"
       },
       "fristenVorrang": null,
       "zweck": [
-        "Testtext 9"
+        "Testtext 11"
       ],
       "rechtsgrundlage": {
-        "paragraf": "Testtext 10",
+        "paragraf": "Testtext 12",
         "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_370"
       }
     },
@@ -52,37 +74,20 @@
       "wortlaut": null,
       "bauplan": null,
       "formvorschriften": {
-        "paragraf": "Testtext 11",
-        "hinweis": "Testtext 12"
+        "paragraf": "Testtext 13",
+        "hinweis": "Testtext 14"
       },
       "fristenVorrang": null,
       "zweck": [
-        "Testtext 4",
-        "Testtext 5"
+        "Testtext 6",
+        "Testtext 7"
       ],
       "rechtsgrundlage": {
-        "paragraf": "Testtext 11",
+        "paragraf": "Testtext 13",
         "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_374"
       }
     },
-    "Testtext 13": {
-      "katalogVersion": 1,
-      "wortlaut": null,
-      "bauplan": null,
-      "formvorschriften": {
-        "paragraf": "Testtext 14",
-        "hinweis": "Testtext 15"
-      },
-      "fristenVorrang": null,
-      "zweck": [
-        "Testtext 9"
-      ],
-      "rechtsgrundlage": {
-        "paragraf": "Testtext 14",
-        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_378"
-      }
-    },
-    "will": {
+    "Testtext 15": {
       "katalogVersion": 1,
       "wortlaut": null,
       "bauplan": null,
@@ -92,31 +97,31 @@
       },
       "fristenVorrang": null,
       "zweck": [
-        "Testtext 18"
+        "Testtext 11"
       ],
       "rechtsgrundlage": {
         "paragraf": "Testtext 16",
-        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_498"
+        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_378"
       }
     },
-    "tpl_erbvertrag": {
+    "will": {
       "katalogVersion": 1,
       "wortlaut": null,
       "bauplan": null,
       "formvorschriften": {
-        "paragraf": "Testtext 19",
-        "hinweis": "Testtext 20"
+        "paragraf": "Testtext 18",
+        "hinweis": "Testtext 19"
       },
       "fristenVorrang": null,
       "zweck": [
-        "Testtext 18"
+        "Testtext 20"
       ],
       "rechtsgrundlage": {
-        "paragraf": "Testtext 19",
-        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_512"
+        "paragraf": "Testtext 18",
+        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_498"
       }
     },
-    "custodianship-declaration": {
+    "tpl_erbvertrag": {
       "katalogVersion": 1,
       "wortlaut": null,
       "bauplan": null,
@@ -126,10 +131,27 @@
       },
       "fristenVorrang": null,
       "zweck": [
-        "Testtext 3"
+        "Testtext 20"
       ],
       "rechtsgrundlage": {
         "paragraf": "Testtext 21",
+        "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_512"
+      }
+    },
+    "custodianship-declaration": {
+      "katalogVersion": 1,
+      "wortlaut": null,
+      "bauplan": null,
+      "formvorschriften": {
+        "paragraf": "Testtext 23",
+        "hinweis": "Testtext 24"
+      },
+      "fristenVorrang": null,
+      "zweck": [
+        "Testtext 5"
+      ],
+      "rechtsgrundlage": {
+        "paragraf": "Testtext 23",
         "uri": "https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de#art_401"
       }
     }
@@ -138,21 +160,21 @@
     "situation:erbfall.erb_schulden_kenntnis": {
       "fristRegel": {
         "dauer": "P3M",
-        "quelle": "Testtext 23"
+        "quelle": "Testtext 25"
       }
     },
     "situation:erbfall.erb_sterbeurkunde": {
       "fristRegel": {
         "abFeld": "erb_sterbedatum",
         "dauer": "P2D",
-        "quelle": "Testtext 24"
+        "quelle": "Testtext 26"
       }
     },
     "situation:geburt.geburt_kind_kv": {
       "fristRegel": {
         "abFeld": "geburt_datum",
         "dauer": "P3M",
-        "quelle": "Testtext 25"
+        "quelle": "Testtext 27"
       }
     }
   }

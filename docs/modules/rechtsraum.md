@@ -21,9 +21,19 @@ Per instrument you can give `wortlaut` (wording, or `null`), `formvorschriften`,
 and `zweck` (for example `gesundheitssorge`, `vermoegenssorge`, `nachlass`). The schema also
 describes `bauplan`; the app does not use it yet.
 
-Optional at module level: `regeln.datumsformat` (one of `TT.MM.JJJJ`, `JJJJ-MM-TT`, `MM/TT/JJJJ`,
-`TT/MM/JJJJ`): the date format for the wording of this legal system's documents, independent of the
+Optional at module level: `regeln.datumsformat` (a CLDR date pattern, for example `dd.MM.yyyy`; see
+[textsatz](textsatz.md)): the date format for the wording of this legal system's documents, independent of the
 interface language. Without it, such dates are shown in ISO 8601.
+
+`regeln.anschrift.plzOrt` is a regular expression that splits a line into postcode and town. Name its two groups `postcode` and
+`town`, in the order in which your country writes them: the app then also writes both in that order. With unnamed groups the
+first is the postcode, the second the town.
+
+`regeln.volljaehrigAb` is the age of majority in years. `regeln.arbeitsfreieWochentage` lists the
+weekdays (ISO 8601, 1 Monday to 7 Sunday) that do not count in a period of working days. `regeln.kindAblage` (`fristJahre`,
+`quelle`) says how many years after that age a child's copy in a pod is kept, with the legal
+basis. Both are read only from the module built into the app. If either is missing, no expiry is
+derived: the app sets up no new copy and leaves an existing one as it is.
 
 ## Rules the app enforces
 

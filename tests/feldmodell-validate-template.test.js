@@ -33,35 +33,35 @@ test('1C ok: auswahl MIT codeWerte → gültig', () => {
 
 test('1C L1: felder fehlt / leer / kein Array / kein Objekt → Grund', () => {
   const { V } = ladeKern();
-  assert.match(V.validateTemplate({}), /felder/);
-  assert.match(V.validateTemplate({ felder: [] }), /leer/);
-  assert.match(V.validateTemplate({ felder: 'x' }), /felder/);
-  assert.match(V.validateTemplate(null), /kein Template/);
+  assert.match(V.validateTemplate({}), /^felder$/);
+  assert.match(V.validateTemplate({ felder: [] }), /^felder$/);
+  assert.match(V.validateTemplate({ felder: 'x' }), /^felder$/);
+  assert.match(V.validateTemplate(null), /^kein-objekt$/);
 });
 
 test('1C L3: unbekannter feldtyp → Grund', () => {
   const { V } = ladeKern();
-  assert.match(V.validateTemplate({ felder: [{ feldname: 'X', feldtyp: 'raumschiff', bereich: 'wohnen' }] }), /feldtyp/);
+  assert.match(V.validateTemplate({ felder: [{ feldname: 'X', feldtyp: 'raumschiff', bereich: 'wohnen' }] }), /^feldtyp: \["raumschiff"\]$/);
 });
 
 test('1C L3: auswahl/mehrfachauswahl ohne (vollständige) codeWerte → Grund', () => {
   const { V } = ladeKern();
-  assert.match(V.validateTemplate({ felder: [{ feldname: 'X', feldtyp: 'auswahl', bereich: 'wohnen' }] }), /codeWerte/);
-  assert.match(V.validateTemplate({ felder: [{ feldname: 'X', feldtyp: 'auswahl', bereich: 'wohnen', codeWerte: [] }] }), /codeWerte/);
-  assert.match(V.validateTemplate({ felder: [{ feldname: 'X', feldtyp: 'mehrfachauswahl', bereich: 'wohnen', codeWerte: [{ code: '1' }] }] }), /codeWerte/);
+  assert.match(V.validateTemplate({ felder: [{ feldname: 'X', feldtyp: 'auswahl', bereich: 'wohnen' }] }), /^auswahl-ohne-werte: /);
+  assert.match(V.validateTemplate({ felder: [{ feldname: 'X', feldtyp: 'auswahl', bereich: 'wohnen', codeWerte: [] }] }), /^auswahl-ohne-werte: /);
+  assert.match(V.validateTemplate({ felder: [{ feldname: 'X', feldtyp: 'mehrfachauswahl', bereich: 'wohnen', codeWerte: [{ code: '1' }] }] }), /^codewerte-unvollstaendig$/);
 });
 
 test('1C L1: feldname fehlt / zu lang → Grund', () => {
   const { V } = ladeKern();
-  assert.match(V.validateTemplate({ felder: [{ feldtyp: 'text', bereich: 'wohnen' }] }), /feldname/);
-  assert.match(V.validateTemplate({ felder: [{ feldname: 'x'.repeat(400), feldtyp: 'text', bereich: 'wohnen' }] }), /zu lang/);
+  assert.match(V.validateTemplate({ felder: [{ feldtyp: 'text', bereich: 'wohnen' }] }), /^feldname$/);
+  assert.match(V.validateTemplate({ felder: [{ feldname: 'x'.repeat(400), feldtyp: 'text', bereich: 'wohnen' }] }), /^feldname-zu-lang$/);
 });
 
 test('1C Größe: übergroßes Template → Grund', () => {
   const { V } = ladeKern();
   const felder = [];
   for (let i = 0; i < 3000; i++) felder.push({ feldname: 'Feld_' + i + '_' + 'x'.repeat(40), feldtyp: 'text', bereich: 'wohnen' });
-  assert.match(V.validateTemplate({ felder }), /zu groß/);
+  assert.match(V.validateTemplate({ felder }), /^zu-gross: /);
 });
 
 // ── End-to-end durch importPlanGeprueft ─────────────────────────────────────

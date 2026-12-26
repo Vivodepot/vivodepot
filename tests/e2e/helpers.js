@@ -13,6 +13,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 const http = require('node:http');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { GEBACKENE_PRODUKT_PFADE, GEBACKENES_PRIVAT_DE_OHNE_BEREICHE_PFAD } = require('./global-setup.js');
 
@@ -25,7 +26,19 @@ const REPO_ROOT = path.join(__dirname, '..', '..');
    Die vier KERN_URL_*-Konstanten zeigen auf die von globalSetup einmalig gebackenen Dateien
    (tests/e2e/global-setup.js); KERN_URL_NACKT bleibt die rohe Kern-Datei, für eine Spec, die
    das Gerüst selbst prüfen will (z. B. gegen bereicheAlle()===0). */
-const KERN_URL_NACKT = 'file://' + path.join(__dirname, '..', '..', 'vivodepot.html');
+const KERN_URL_NACKT = 'file://' + require('../../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenPfad(path.join(__dirname, '..', '..', 'vivodepot.html'));
+// Das Gerüst mit dem Bereichs-Katalog und sonst ohne Modul: ohne den Katalog legt der Kern kein Depot an.
+let _nacktMitKatalog = null;
+function kernUrlNacktMitKatalog() {
+  if (!_nacktMitKatalog) {
+    const text = require('../produkt-test-backen.js').geruestMitModulArten(fs.readFileSync(KERN_URL_NACKT.slice('file://'.length), 'utf8'), ['bereicheNativ']);
+    const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'geruest-katalog-'));
+    process.once('exit', () => fs.rmSync(ordner, { recursive: true, force: true }));
+    _nacktMitKatalog = path.join(ordner, 'vivodepot.html');
+    fs.writeFileSync(_nacktMitKatalog, require('../../tools/lib/csp-nach-bau.js').cspNachBau(text));
+  }
+  return 'file://' + _nacktMitKatalog;
+}
 const KERN_URL_PRIVAT_DE = 'file://' + GEBACKENE_PRODUKT_PFADE['privat-de'];
 // Deutsches Produkt OHNE Bereichs-Module (S8): Sprache und Eingangsschirm da, kein Bereich — für „Depot ohne Bündel".
 const KERN_URL_PRIVAT_DE_OHNE_BEREICHE = 'file://' + GEBACKENES_PRIVAT_DE_OHNE_BEREICHE_PFAD;
@@ -867,7 +880,7 @@ async function mappeOeffnen(page) {
 module.exports = {
   dateiNamenDialogBestaetigen, schubfachOeffnen, mappeOeffnen, eintragDetailOeffnenMobil, rubrikZeileTippen, profilTraegtGlas, baubar, inLeisteKlicken, listenDialogOeffnen, eintragDialogOeffnen, eintragVerlassen, listenEintragAnlegen, listenEintraegeLesen, ausgabeWegHerunterladen,
   unterDerNotiz, notizVerborgen, streifenUeberdeckt,
-  KERN_URL, KERN_URL_NACKT, KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, KERN_URL_PRO_DE, KERN_URL_PRO_EN, KERN_URL_PRIVAT_DE_OHNE_BEREICHE,
+  KERN_URL, KERN_URL_NACKT, kernUrlNacktMitKatalog, KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, KERN_URL_PRO_DE, KERN_URL_PRO_EN, KERN_URL_PRIVAT_DE_OHNE_BEREICHE,
   oeffneApp, depotAnlegen, depotAnlegenSchnell, anlegeEndzustand, inDateiSichern, eigenesPasswortWaehlen, datumSetzen, ANLEGE_WEG, ANLEGE_WEG_KANON, WILLKOMMEN_ALTSTAND, einmalDialogeSchliessen, oeffneSektor, setzeFeld, setzeModus,
   fsaStandardAttrappeEinrichten, wizardStarten, assistentWeiter, assistentFertig, feldgruppenKartenOeffnen, rubrikOeffnen, einstellungenAbschnittOeffnen,
   erweiterungEinlesenBestaetigen, erweiterungenWaehlen,

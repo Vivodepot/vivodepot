@@ -90,3 +90,16 @@ bis die fehlende Rückwärts-Suche „welcher Bereich trägt Rolle X" existiert 
 Anforderung dokumentiert, an anderer Stelle, kein neuer Fund dieses ADRs). Auch keine
 `tpl_`-Präfix-Entfernung selbst — drei Register (Situation, Assistent, Ereignis-Achse) bleiben
 davon unabhängig für immer literal.
+
+## Nachtrag 24.12.2026: Auch Art und Stand eines Instruments kommen über Rolle und Modul
+
+Welches Unterfeld die Art eines Vorsorge-Instruments trägt, sagt die Rolle `instrumentTypUnterfeld` des Bereichs. Kern und Lese-App lesen und schreiben sie über
+`instrumentTypeField`, `instrumentTypeOf` und `newInstrumentRow`; das Lese-Modul der Bereiche trägt die Rolle mit. Das Unterfeld mit dem Datum nennt
+`orte.standFeld` im Modul `vorsorge-ablauf`. Dort steht auch, welche Antwort den eingetragenen Namen trägt (`motoren.<motor>.otherRole`). Die gespeicherten
+Schlüssel ändern sich nicht. Fehlt eine dieser Angaben, wird nicht gebaut; ohne die Rolle hat keine Zeile eine Art, und keine wird angelegt.
+
+Fehlt die Rolle zur Laufzeit doch, gilt an der Liste der Instrumente die strengere Seite. Die Adresse eines Unterfelds wird dann nicht `*`: Eine Freigabe
+wird weder eingetragen noch gelesen, eine Rücknahme für eine Art trifft alle Zeilen, und ein sensibles Unterfeld bleibt zurück. Listen ohne Art tragen
+weiter `*`.
+
+- **Beleg:** eine nicht öffentliche Probe, Fälle „Fields over roles“.

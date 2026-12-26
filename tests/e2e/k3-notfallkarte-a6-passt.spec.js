@@ -42,9 +42,9 @@ test('[K3·A6] alle neuen Felder maximal gefüllt: die Notfallkarte bleibt eine 
   await vollBefuellt(page);
   const r = await page.evaluate(() => {
     const O = window.__vdOeffentlich;
-    const zeilen = O.notfallKernModell();
+    const zeilen = O.cardModel();
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a6' });
-    O.zeichneNotfallkarte(doc, zeilen, O.notfallKartenMeta(), null);
+    O.drawCardSheet(doc, zeilen, O.cardMeta(), null);
     return { seiten: doc.internal.getNumberOfPages(), zeilen: zeilen.length,
       gekuerzt: zeilen.filter((z) => /vollständig in der Datei/.test(String(z.wert))).length,
       ablage: zeilen.some((z) => /mittlere Schublade/.test(String(z.wert)) && /Vorsorgevollmacht/.test(String(z.label))) };
@@ -58,9 +58,9 @@ test('[K3·A6·Rot-Beweis] dieselbe Messung erkennt den Umbruch, wenn der Inhalt
   await vollBefuellt(page);
   const seiten = await page.evaluate((lang) => {
     const O = window.__vdOeffentlich;
-    const zeilen = O.notfallKernModell().map((z) => (/vollständig in der Datei/.test(String(z.wert)) ? Object.assign({}, z, { wert: [lang, lang, lang, lang].join(' ') }) : z));
+    const zeilen = O.cardModel().map((z) => (/vollständig in der Datei/.test(String(z.wert)) ? Object.assign({}, z, { wert: [lang, lang, lang, lang].join(' ') }) : z));
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a6' });
-    O.zeichneNotfallkarte(doc, zeilen, O.notfallKartenMeta(), null);
+    O.drawCardSheet(doc, zeilen, O.cardMeta(), null);
     return doc.internal.getNumberOfPages();
   }, LANG);
   expect(seiten).toBeGreaterThan(1);

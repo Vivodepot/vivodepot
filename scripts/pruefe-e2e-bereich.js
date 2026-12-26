@@ -108,6 +108,28 @@ function produktTraeger() {
   return dateien;
 }
 
+/* WAS IN EIN ERZEUGNIS EINGEHT (23.12.2026): Lese-App und Studio gehen gefertigt hinaus, mit den Modulen aus dem Rezept der Lese-App
+   und den Studio-Modulen. Eine reine Änderung daran ändert das Ausgelieferte, ohne eine HTML-Datei zu berühren, und gab keinen
+   Anlass: Ein Rezept-Wechsel ging ohne Cross-, Firefox- und Drei-Browser-Lauf durch die Landungsvorbereitung. Die Moduldateien der
+   vier Produkte gaben nur für Firefox und drei Browser Anlass, nicht für Chromium und Cross. Beide Entscheidungen lesen jetzt
+   dieselbe Menge. Rezept und Studio-Module gelten nach dem Namen, damit auch eine gelöschte Datei zählt; die Module des Rezepts
+   nennt das Rezept selbst. Ist es nicht lesbar, bleibt es beim Rezept: Seine Änderung gibt den Anlass schon allein. */
+const GERUEST_BACKWEG = ['tools/lib/lese-fertigen.js', 'tools/lib/studio-fertigen.js', 'tools/lib/csp-nach-bau.js'];
+function erzeugnisTraeger(dateien, modulOrdner = null) {
+  const path = require('node:path');
+  const { leseRezeptLesen, REZEPT_NAME } = require('../tools/lib/lese-fertigen.js');
+  const { istStudioModul } = require('../tools/lib/studio-fertigen.js');
+  const fest = new Set([...produktTraeger(), ...GERUEST_BACKWEG]);
+  let rezept = null;
+  try { rezept = leseRezeptLesen(modulOrdner || path.join(__dirname, '..', 'tools')); } catch (_) { /* siehe oben */ }
+  for (const m of (rezept && rezept.module) || []) fest.add('tools/' + m.pfad);
+  return dateien.filter((d) => {
+    if (fest.has(d)) return true;
+    const name = path.posix.dirname(d) === 'tools' ? path.posix.basename(d) : '';
+    return !!name && (REZEPT_NAME.test(name) || istStudioModul(name));
+  });
+}
+
 /* OBERFLÄCHEN MIT EIGENER E2E-PROBE (29.09.2026): eine reine Änderung an einer Nebenanwendung (Anlass: das Studio)
    löste keinen Lauf aus, weil die Regel nur DATEISATZ kannte — ihre Cross-Proben liefen bei solchen Commits nie mit.
    DATEISATZ bleibt, was es ist (die Auslieferung: testfassung-legen, schalen-lockstep, FHIR-Gate lesen es); die
@@ -177,9 +199,9 @@ function anlassEntscheiden(dateien) {
 
 function firefoxAnlassGegeben(dateien, flaechen = null) {
   if (dateien === null) return { ja: true, grund: 'neuer Zweig oder kein messbarer Bereich' };
-  const produkt = produktTraeger();
+  const erzeugnis = new Set(erzeugnisTraeger(dateien));
   const drei = flaechen || dreiBrowserTraeger();
-  const t = dateien.filter((d) => FIREFOX_TRAEGER.includes(d) || drei.includes(d) || d.startsWith(E2E_FIREFOX_PFAD) || d.startsWith(E2E_DREI_BROWSER_PFAD) || produkt.has(d));
+  const t = dateien.filter((d) => FIREFOX_TRAEGER.includes(d) || drei.includes(d) || d.startsWith(E2E_FIREFOX_PFAD) || d.startsWith(E2E_DREI_BROWSER_PFAD) || erzeugnis.has(d));
   return t.length ? { ja: true, grund: 'Firefox-relevant geändert: ' + t.join(', ') } : { ja: false, grund: 'weder Oberfläche noch Firefox-Probe im Bereich' };
 }
 
@@ -192,6 +214,8 @@ function anlassGegeben(dateien, oberflaechen = null, szenarienPfade = DEMO_SZENA
   if (flaechen.length) return { ja: true, grund: 'Oberfläche mit E2E-Probe geändert: ' + flaechen.join(', ') };
   const szenarien = dateien.filter((d) => szenarienPfade.some((p) => d.startsWith(p)));
   if (szenarien.length) return { ja: true, grund: 'Demo-Szenario geändert: ' + szenarien.join(', ') };
+  const erzeugnis = erzeugnisTraeger(dateien);
+  if (erzeugnis.length) return { ja: true, grund: 'geht in ein Erzeugnis ein: ' + erzeugnis.join(', ') };
   const proben = dateien.filter((d) => d.startsWith(E2E_PFAD));
   if (proben.length) return { ja: true, grund: proben.length + ' E2E-Probe(n) geändert' };
   const cross = dateien.filter((d) => d.startsWith(E2E_CROSS_PFAD) || d === 'playwright.config.cross.js');
@@ -411,6 +435,6 @@ function laeufeFahren(anlass, firefox, { hauptVomRunner = false, ohneHaupt = fal
   return 0;
 }
 
-module.exports = { teilungLesen, dreiBrowserTraeger, DEMO_SZENARIEN_PFADE, roteReisenAus, mitBericht, spawnMitBericht, rotZeilen, specsAusArgv, oberflaechenMitProbe, anlassGegeben, OBERFLAECHE_AM_KOPF, anlassEntscheiden, geaenderteDateien, geaenderteDateienArbeitsbaum, laeufeFahren, lastMehrfach, LAST_SCHRANKE, AUSGANG_UNGEMESSEN, LAST_MESSUNGEN, E2E_PFAD, E2E_CROSS_PFAD, E2E_FIREFOX_PFAD, firefoxAnlassGegeben };
+module.exports = { teilungLesen, dreiBrowserTraeger, erzeugnisTraeger, DEMO_SZENARIEN_PFADE, roteReisenAus, mitBericht, spawnMitBericht, rotZeilen, specsAusArgv, oberflaechenMitProbe, anlassGegeben, OBERFLAECHE_AM_KOPF, anlassEntscheiden, geaenderteDateien, geaenderteDateienArbeitsbaum, laeufeFahren, lastMehrfach, LAST_SCHRANKE, AUSGANG_UNGEMESSEN, LAST_MESSUNGEN, E2E_PFAD, E2E_CROSS_PFAD, E2E_FIREFOX_PFAD, firefoxAnlassGegeben };
 
 if (require.main === module) process.exit(main());

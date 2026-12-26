@@ -100,7 +100,7 @@ test('[DATENSATZ-ROH·Klasse] kein Datensatz-Ausgang trägt eine zurückgehalten
   const pruefe = (name, wert) => { const s = nurWerte(wert); for (const m of marker) if (s.includes(m)) funde.push(name + ': ' + m); };
   pruefe('zusammenstellung:alle', V.zusammenstellungDatensatz(ALLE_KENNUNGEN, { id: 'x', titel: '' }, {}));
   for (const a of V.anlaesseMitDaten()) pruefe('anlass:' + a.id, V.anlassDatensatz(a.id, {}));
-  for (const def of V.EXPORT_FORMATE) if (typeof def.baue === 'function') pruefe('export:' + def.id, def.baue({}));
+  for (const def of V.formatListe('export')) if (typeof def.baue === 'function') pruefe('export:' + def.id, def.baue({}));
   pruefe('vollDepotModell', V.vollDepotModell({}));
   assert.deepEqual(funde, []);
   // Gegenprobe: die Marker stehen wirklich im Depot, die Prüfung ist nicht blind

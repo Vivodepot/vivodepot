@@ -5,6 +5,7 @@
    es auf: eine mit den allgemeinen Fällen, je Produkt eine mit dessen Fällen. Dass jeder Fall in genau einer Datei steht, misst
    [Sperre·Aufteilung]. Das Rechtsraum-Fixture und die Pro-Textsätze liest die aufrufende Testdatei selbst und gibt sie mit. */
 const assert = require('node:assert/strict');
+const { mitBibliothekenLesen } = require('../../tools/lib/bibliotheken-einsetzen.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern } = require('../load-kern.js');
@@ -60,13 +61,33 @@ const GEPRUEFT_SIMULIERT = 'probe/selbst-einlass-sperre';   // simulierte geprü
 const WEG = [];
 /* Ein Kern ohne Ladeprüfung, für die Probe [Sperre·Schalter]: dieselbe Datei, die Funktion umbenannt. */
 function kernOhneLadepruefung() {
-  const roh = fs.readFileSync(path.join(__dirname, '..', '..', 'vivodepot.html'), 'utf8');
+  const roh = require('../../tools/lib/bibliotheken-einsetzen.js').ausgeliefertLesen(path.join(__dirname, '..', '..', 'vivodepot.html'));
   const ohne = roh.replace(/function _depotModuleBelegPruefen\(/g, 'function _depotModuleBelegPruefenEntfernt(');
   assert.notEqual(ohne, roh, 'Vorbedingung: die Ladeprüfung steht im Kern');
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'wahl-ohne-ladepruefung-'));
   WEG.push(dir);
   const pfad = path.join(dir, 'vivodepot.html');
   fs.writeFileSync(pfad, ohne);
+  return pfad;
+}
+/* Der Abdruck eines Moduls, wie ihn der Kern beim Öffnen rechnet (_modulRezeptFingerabdruck). */
+function rezeptAbdruck(m) {
+  const kanonisch = (o) => (Array.isArray(o) ? '[' + o.map(kanonisch).join(',') + ']'
+    : o && typeof o === 'object' ? '{' + Object.keys(o).sort().map((k) => JSON.stringify(k) + ':' + kanonisch(o[k])).join(',') + '}' : JSON.stringify(o));
+  const kopie = Object.assign({}, m);
+  for (const f of ['ungeprueft', 'eingelassenAm', 'anbieterIdGeprueft', 'beleg', 'abWerk', 'pruefstufe', 'anbieterId', 'kaufKennung']) delete kopie[f];
+  return require('node:crypto').createHash('sha256').update(kanonisch(kopie)).digest('hex');
+}
+/* Ein Kern, der jeden gerechneten Modul-Abdruck am offenen Depot zählt; mit `liste` steht `abdruck` in dieser Liste des Kerns. */
+function kernMitZaehler(liste, abdruck) {
+  let html = require('../../tools/lib/bibliotheken-einsetzen.js').ausgeliefertLesen(path.join(__dirname, '..', '..', 'vivodepot.html'));
+  const setzen = (alt, neu) => { assert.equal(html.split(alt).length, 2, 'Vorbedingung: steht genau einmal im Kern: ' + alt); html = html.replace(alt, () => neu); };
+  setzen('function _modulFingerabdruck(m) {', 'function _modulFingerabdruck(m) {\n  try { if (data) data.probeAbdrucke = (data.probeAbdrucke || 0) + 1; } catch (_) { /* noch kein Depot */ }');
+  if (liste) setzen('const ' + liste + ' = new Set([', 'const ' + liste + " = new Set([\n  'sha256:" + abdruck + "',");
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sprachkopie-zaehler-'));
+  WEG.push(dir);
+  const pfad = path.join(dir, 'vivodepot.html');
+  fs.writeFileSync(pfad, html);
   return pfad;
 }
 const sprachTag = (produkt) => (produkt.endsWith('-en') ? 'en' : 'fr');
@@ -235,7 +256,7 @@ function registriere({ test, after, produkte, allgemein, uk, hilfePro, nurTitel 
   }
 
   if (allgemein) test('[Sperre·Weg 1·Rot-Beweis] ein Kern, der den Vorschlag aus den eingelassenen Modulen liest, fällt', async () => {
-    const roh = fs.readFileSync(path.join(__dirname, '..', '..', 'vivodepot.html'), 'utf8');
+    const roh = require('../../tools/lib/bibliotheken-einsetzen.js').ausgeliefertLesen(path.join(__dirname, '..', '..', 'vivodepot.html'));
     const stelle = 'Selbst-Einlass-Sperre, 04.10.2026); wählbar wird es mit der Rechtsraum-Wahl. */\n  return _rechtsraumDerZusammenstellung();';
     assert.equal(roh.split(stelle).length, 2, 'Vorbedingung: die Stelle steht genau einmal im Kern');
     const alt = roh.replace(stelle, stelle.replace('return _rechtsraumDerZusammenstellung();',
@@ -257,7 +278,7 @@ function registriere({ test, after, produkte, allgemein, uk, hilfePro, nurTitel 
      in allen vier Produkten — ein Kern, an genau der schützenden Stelle mutiert, muss die Überdeckung zeigen, die die
      Probe darüber ausschließt. Jede Mutation prüft vorher, dass ihre Stelle genau einmal im Kern steht. */
   function mutierterKern(name, stelle, ersatz, weitere) {
-    let roh = fs.readFileSync(path.join(__dirname, '..', '..', 'vivodepot.html'), 'utf8');
+    let roh = require('../../tools/lib/bibliotheken-einsetzen.js').ausgeliefertLesen(path.join(__dirname, '..', '..', 'vivodepot.html'));
     for (const [st, er] of [[stelle, ersatz]].concat(weitere || [])) {
       assert.equal(roh.split(st).length, 2, name + ': die Stelle steht genau einmal im Kern — ' + st.slice(0, 60));
       roh = roh.replace(st, er);
@@ -492,6 +513,37 @@ function registriere({ test, after, produkte, allgemein, uk, hilfePro, nurTitel 
     await V.depotLaden(JSON.parse(JSON.stringify(umschlag)), PW);
     assert.equal(V.nichtGewaehlteDepotModule().length, 1, 'auch im selben Kern: jedes Öffnen beginnt neu');
   });
+  /* OEFFNEN-MISST-SPRACHKOPIE-JE-TEXT (23.12.2026): Mit einem gesperrten Sprachmodul rechnete jede Textabfrage den Abdruck der ganzen
+     Sprachkopie neu, auch bei einer Kopie, die beim Öffnen schon als frühere Fassung erkannt war; das Öffnen dauerte über eine Minute.
+     Gezählt werden die Abdrucke, nicht die Zeit. Der Abdruck der Kopie wird in die jeweilige Liste des Kerns eingesetzt: So hängt die
+     Probe nicht daran, welche Fassung der Sprache gerade in der Liste steht. */
+  if (allgemein) test('[Sperre·Sprachkopie·einmal] viele Textabfragen messen die Sprachkopie höchstens einmal: laufende, frühere und fremde Fassung', async () => {
+    const absenderEn = (await absender('privat-en')).Q;
+    const kopie = JSON.stringify(absenderEn.getData().abWerkMitschrift.sprache);
+    const abdruck = rezeptAbdruck(JSON.parse(kopie));
+    const oeffnen = (produkt, liste, aendern) => fremdesDepotOeffnen(produkt, (d) => {
+      d.abWerkMitschrift.sprache = JSON.parse(kopie);
+      if (aendern) aendern(d.abWerkMitschrift.sprache);
+      d.textsatzModule = [manipuliert('privat-en')]; d.textsprache = 'en';
+    }, kernMitZaehler(liste, abdruck));
+    const messungen = (V, n) => { const d = V.getData(); d.probeAbdrucke = 0; for (let i = 0; i < n; i++) V.textsatzSpracheAktiv(); return d.probeAbdrucke; };
+
+    const eigen = (await oeffnen('privat-en', null)).V;
+    assert.equal(eigen.nichtGewaehlteDepotModule().length, 1, 'Vorbedingung: das Sprachmodul ist gesperrt');
+    assert.equal(messungen(eigen, 50), 0, 'dieselbe Sprache wie das Produkt: nichts zu messen');
+    for (const liste of ['REZEPT_FINGERABDRUECKE_KERN', 'ABWERK_FRUEHERE_FASSUNGEN_KERN']) {
+      const { V } = await oeffnen('privat-de', liste);
+      assert.equal(V.nichtGewaehlteDepotModule().length, 1, 'Vorbedingung: das Sprachmodul ist gesperrt');
+      assert.equal(V.textsatzSpracheAktiv(), 'en', liste + ': die erkannte Kopie trägt die Sprache');
+      assert.equal(messungen(V, 50), 0, liste + ': beim Öffnen erkannt, nichts mehr zu messen');
+    }
+    const fremd = (await oeffnen('privat-de', 'REZEPT_FINGERABDRUECKE_KERN', (m) => { m.texte['strings:fussQuellcode.text'] = 'MANIPULIERT'; })).V;
+    assert.notEqual(fremd.textsatzSpracheAktiv(), 'en', 'eine veränderte Kopie trägt die Sprache nicht');
+    await null;
+    assert.equal(messungen(fremd, 50), 1, 'eine veränderte Kopie: eine Messung je Aufruf');
+    await null;
+    assert.equal(messungen(fremd, 50), 1, 'der nächste Aufruf misst neu, kein altes Ergebnis bleibt');
+  });
   if (allgemein) test('[Sperre·Wahl·ohne Ladeprüfung] ohne Ladeprüfung wählt die Wahl nichts', async () => {
     const pfad = kernOhneLadepruefung();
     const Q = ladeKern({ produkt: 'privat-de' }).V;
@@ -539,7 +591,7 @@ function registriere({ test, after, produkte, allgemein, uk, hilfePro, nurTitel 
     assert.equal(r.grund, 'nur-signiert-erlaubt');
   });
   if (allgemein) test('[Sperre·Weg 1·zurück·Rot-Beweis] ein Kern, der die Frage wieder einführt, fällt', () => {
-    const kern = fs.readFileSync(path.join(__dirname, '..', '..', 'vivodepot.html'), 'utf8');
+    const kern = require('../../tools/lib/bibliotheken-einsetzen.js').ausgeliefertLesen(path.join(__dirname, '..', '..', 'vivodepot.html'));
     const wahl = kern.slice(kern.indexOf("modDatei.value = '';\n        if (signiertesBundle)"), kern.indexOf('leser.readAsText(f);', kern.indexOf("modDatei.value = '';\n        if (signiertesBundle)")));
     assert.ok(wahl.length > 0, 'Vorbedingung: der Zweig des Dateiwählers steht im Kern');
     const pruefe = (z) => !/ui\.modal|_erweiterung\w*Fragen\(|confirm\(/.test(z);
@@ -548,7 +600,7 @@ function registriere({ test, after, produkte, allgemein, uk, hilfePro, nurTitel 
   });
 
   if (allgemein) test('[Sperre·Schalter] den Schalter gibt es nicht mehr; die Wahl hängt an Ladeprüfung und Schutzliste', () => {
-    const kern = fs.readFileSync(path.join(__dirname, '..', '..', 'vivodepot.html'), 'utf8');
+    const kern = require('../../tools/lib/bibliotheken-einsetzen.js').ausgeliefertLesen(path.join(__dirname, '..', '..', 'vivodepot.html'));
     assert.doesNotMatch(kern, /SELBST_EINLASS_GESPERRT|_selbstEinlassFrei/);
     const fn = kern.slice(kern.indexOf('function _erweiterungWahlMoeglich('), kern.indexOf('\n}\n', kern.indexOf('function _erweiterungWahlMoeglich(')));
     assert.match(fn, /typeof _depotModuleBelegPruefen === 'function'/);
@@ -658,7 +710,7 @@ function registriere({ test, after, produkte, allgemein, uk, hilfePro, nurTitel 
     });
   }
   if (allgemein) test('[Sperre·Wahl·pruefstufe·Rot-Beweis] ein Kern, der die Prüfstufe aus dem Feld liest, fällt', async () => {
-    const roh = fs.readFileSync(path.join(__dirname, '..', '..', 'vivodepot.html'), 'utf8');
+    const roh = require('../../tools/lib/bibliotheken-einsetzen.js').ausgeliefertLesen(path.join(__dirname, '..', '..', 'vivodepot.html'));
     const STELLE_FREMD = "const fremd = nichtGewaehlt || !beleg || beleg.stufe !== 'intern';";
     const STELLE_STUFE = 'pruefstufe: beleg ? beleg.stufe : null, herausgeberName: ';
     for (const st of [STELLE_FREMD, STELLE_STUFE]) assert.equal(roh.split(st).length, 2, 'Vorbedingung: die Stelle steht genau einmal im Kern: ' + st);

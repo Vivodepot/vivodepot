@@ -31,6 +31,13 @@ const WORTLAUT = [
   ["strings:importVcardMenschenLabel.text", "Import contact cards into My People"],
   ["strings:importXmeldLabel.text", "Import registration data (residents' registration office)"],
   ["strings:urheberEingelesen.text", "imported"],
+  ["strings:zusAufgenommenAnsage.text", "{feld} added."],
+  ["strings:zusAufnehmen.text", "Add"],
+  ["strings:zusBehalten.text", "Save"],
+  ["strings:zusBehaltenOk.text", "“{name}” has been saved."],
+  ["strings:zusEntfernen.text", "Remove"],
+  ["strings:zusNochNichts.text", "Nothing added yet."],
+  ["strings:zusSchonDrin.text", "Added"],
 ];
 
 test('[B04·importieren] der englische Wortlaut der angeglichenen Kennungen steht fest', () => {

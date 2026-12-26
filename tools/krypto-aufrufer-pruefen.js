@@ -113,15 +113,23 @@ function pruefenWeitere(lesen, grundlinie) {
   return funde;
 }
 
-module.exports = { messen, messenGanz, vorkommen, pruefen, pruefenWeitere, blockGrenzen, OPERATIONEN, GRUNDLINIE, WEITERE_DATEIEN };
+/** The own code of an application as it is delivered: with the source files (crypto/, transfers/, …) and the formats the build puts in, without the
+    libraries, which are pinned by their checksum (bibliotheken/). Without this a call that moves to a source file would leave the count. */
+function ownCode(file) {
+  const read = (rel) => fs.readFileSync(path.join(WURZEL, rel), 'utf8');
+  return require('./lib/source-files.js').insertSourceFiles(require('./lib/format-code.js').insertFormatCode(fs.readFileSync(file, 'utf8'), read, {}), read);
+}
+
+module.exports = { messen, ownCode, messenGanz, vorkommen, pruefen, pruefenWeitere, blockGrenzen, OPERATIONEN, GRUNDLINIE, WEITERE_DATEIEN };
 
 if (require.main === module) {
+  // Gezählt wird der eigene Code, wie er ausgeliefert wird: mit den eingesetzten Quelldateien, ohne die gepinnten Fremdbibliotheken.
   const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
-  const kern = fs.readFileSync(arg('--kern') || path.join(WURZEL, 'vivodepot.html'), 'utf8');
+  const kern = ownCode(arg('--kern') || path.join(WURZEL, 'vivodepot.html'));
   const m = messen(kern);
   if (process.argv.includes('--messen')) { console.log(JSON.stringify(m)); return; }
   const g = JSON.parse(fs.readFileSync(GRUNDLINIE, 'utf8'));
-  const lesen = (rel) => fs.readFileSync(path.join(WURZEL, rel), 'utf8');
+  const lesen = (rel) => ownCode(path.join(WURZEL, rel));
   if (process.argv.includes('--messen-weitere')) { for (const d of WEITERE_DATEIEN) console.log(d + ' ' + JSON.stringify(messenGanz(lesen(d)))); return; }
   const op = arg('--anheben');
   const datei = arg('--datei');

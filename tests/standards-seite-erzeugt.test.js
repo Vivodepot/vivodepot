@@ -35,21 +35,24 @@ test('[Standards-Seite] jeder Standard mit Weg steht auf der Seite, mit Name und
   assert.deepEqual(fehlt, [], 'nicht auf der Seite');
 });
 
-test('[Standards-Seite·Frische] der Block im Kern ist der aus dem Register erzeugte', () => {
+const MODUL_TEXT = fs.readFileSync(S.modulDatei(REPO), 'utf8');
+const MODUL_SOLL = () => S.modulErzeugen(SEITE, S.nachweisEintraege(S.nachweiseLesen(REPO)));
+test('[Standards-Seite·Frische] das Inhalts-Modul ist das aus dem Register erzeugte, und der Block im Kern liest es', () => {
   const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
   const b = S.blockFinden(kern);
   assert.ok(b, 'Block STANDARDS-SEITE fehlt im Kern');
-  assert.equal(b.text, S.blockErzeugen(SEITE, S.nachweisEintraege(S.nachweiseLesen(REPO))), 'node tools/standards-seite-erzeugen.js');
+  assert.equal(b.text, S.blockErzeugen(), 'node tools/standards-seite-erzeugen.js');
+  assert.equal(MODUL_TEXT, MODUL_SOLL(), 'node tools/standards-seite-erzeugen.js');
 });
 
-test('[Standards-Seite·Rot-Beweis] ein neuer Register-Eintrag mit Weg erscheint im erzeugten Block, einer ohne Weg nicht', () => {
+test('[Standards-Seite·Rot-Beweis] ein neuer Register-Eintrag mit Weg erscheint im erzeugten Modul, einer ohne Weg nicht', () => {
   const neu = { id: 'probe-standard', name: 'Probe-Standard 9', herausgeber: 'Probe-Herausgeber', version: '9.0', richtung: ['lesen'], importwege: ['json'], status: 'echt' };
   const ohneWeg = { id: 'probe-ohne-weg', name: 'Ohne Weg', herausgeber: 'X', version: '1', richtung: ['lesen'], status: 'fehlt' };
-  const block = S.blockErzeugen(S.seitenEintraege(REGISTER.concat([neu, ohneWeg])));
-  assert.notEqual(block, S.blockErzeugen(SEITE));
+  const block = S.modulErzeugen(S.seitenEintraege(REGISTER.concat([neu, ohneWeg])));
+  assert.notEqual(block, S.modulErzeugen(SEITE));
   assert.ok(block.includes('"probe-standard"'));
   assert.ok(!block.includes('"probe-ohne-weg"'));
-  assert.ok(!block.includes('"status"'), 'das Status-Feld geht nicht in den Block');
+  assert.ok(!block.includes('"status"'), 'das Status-Feld geht nicht in das Modul');
 });
 
 test('[Standards-Seite·Fassung] eine kurze Kennung bleibt, eine erklärende Fassung entfällt, fassungAnzeige geht vor', () => {
@@ -121,11 +124,12 @@ test('[Standards-Seite·Seitenfelder] seite überschreibt Name, Herausgeber, Ric
 test('[Standards-Seite·Frische·Rot-Beweis] ein Handtext in der Region STANDARDS-SEITE weicht von der Ausgabe des Registers ab', () => {
   const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
   const b = S.blockFinden(kern);
-  const soll = S.blockErzeugen(SEITE, S.nachweisEintraege(S.nachweiseLesen(REPO)));
+  const soll = S.blockErzeugen();
   const gepflanzt = kern.slice(0, b.ende - S.ENDE.length) + '/* von Hand: ein Satz */\n' + kern.slice(b.ende - S.ENDE.length);
   assert.notEqual(S.blockFinden(gepflanzt).text, soll, 'Handtext in der Region fällt auf');
-  const geaendert = kern.replace(JSON.stringify(SEITE[0].name), JSON.stringify(SEITE[0].name + ' (von Hand)'));
-  assert.notEqual(S.blockFinden(geaendert).text, soll, 'ein von Hand geänderter Name fällt auf');
+  const geaendert = MODUL_TEXT.replace(JSON.stringify(SEITE[0].name), JSON.stringify(SEITE[0].name + ' (von Hand)'));
+  assert.notEqual(geaendert, MODUL_TEXT, 'Vorbedingung: der Name steht im Modul');
+  assert.notEqual(geaendert, MODUL_SOLL(), 'ein von Hand geänderter Name fällt auf');
   assert.equal(S.einsetzen(gepflanzt, soll), kern, 'der Erzeuger stellt die Region wieder her');
 });
 

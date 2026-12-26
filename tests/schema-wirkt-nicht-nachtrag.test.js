@@ -205,6 +205,6 @@ test('[U2-ADR-246] _TEMPLATE_UNTERFELD_BEKANNTE_SCHLUESSEL — der vollstaendige
     'entitaet', 'feldname', 'feldtyp', 'fristRegel', 'gueltigkeitVorschlag', 'inputmode',
     'keineZukunft', 'mitGeburt', 'pflicht', 'rolle', 'sensibel', 'sichtbarWenn',
     'unterdrueckeInZusammenfassungWennGesetzt', 'verweisKontextFeld', 'verweisZweck',
-    'vorschlaege', 'zusammenfassungFelder',
+    'vorschlaege', 'zusammenfassungFelder', 'feldKennung',
   ].sort());
 });

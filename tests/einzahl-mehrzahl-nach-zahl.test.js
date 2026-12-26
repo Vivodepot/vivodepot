@@ -26,14 +26,13 @@ function klassenMaengel(texte) {
   const f = [];
   for (const [k, t] of Object.entries(texte)) {
     if (typeof t !== 'string' || !VERB.test(t) || /\b(Alle|All) \{/.test(t)) continue;
+    if (/(Einzahl|Eins)(\.text)?$/.test(k)) continue;   // die Einzahl selbst: seit 24.12.2026 trägt auch sie {n}
     if (!einzahlFuer(texte, k)) f.push(k + ': ohne Einzahl');
     if (/\w\((n|en|er|e|s)\)/.test(t)) f.push(k + ': Klammerform');
   }
   return f;
 }
 
-/* Der Text wird außerhalb zusammengesetzt (Zahl + Leerzeichen + Text): die Einzahl muss trotzdem daneben stehen. */
-const ZUSAMMENGESETZT = ['strings:importEintraegeNeu.text'];
 const AUFRUFE = [
   ['strings:importEintraegeNeu.text', "nachZahl(l.anzahl, STRINGS.importEintraegeNeuEinzahl, STRINGS.importEintraegeNeu)"],
   ['strings:importTemplateVerworfenAnzahl.text', "nachZahl(_tplVVorlage.length, STRINGS.importTemplateVerworfenAnzahlEinzahl, STRINGS.importTemplateVerworfenAnzahl)"],
@@ -44,21 +43,31 @@ const AUFRUFE = [
   ['strings:importFragenGleich.text', "nachZahl(ab.gleich.length, STRINGS.importFragenGleichEinzahl, STRINGS.importFragenGleich)"],
   ['dokument.uebersetzungOffen', "nachZahl(_offen, textLesen('dokument.uebersetzungOffenEinzahl'), textLesen('dokument.uebersetzungOffen'))"],
 ];
+// 24.12.2026: keine Stelle wählt mehr selbst; so trägt eine Sprache mit weiteren Mehrzahlformen sie an der einen Funktion ein.
+const SELBST = /=== 1 \? '?[ ']*(?:\+ )?(?:STRINGS|say\(|c\.texts)[.\w('")]*/g;
+test('[Einzahl·Eine Regel] Kern und Lese-App wählen Einzahl und Mehrzahl nur über nachZahl', () => {
+  const LESE = fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
+  assert.deepEqual([KERN, LESE].flatMap((q) => q.match(SELBST) || []), []);
+  const alt = KERN.replace('nachZahl(n, STRINGS.eintragListeZahlEins, STRINGS.eintragListeZahl)', '(n === 1 ? STRINGS.eintragListeZahlEins : STRINGS.eintragListeZahl)');
+  assert.equal((alt.match(SELBST) || []).length, 1, 'Rot-Beweis: die alte Form fällt auf');
+});
 function kernMaengel(kern) {
   return AUFRUFE.filter(([, aufruf]) => !kern.includes(aufruf)).map(([k]) => k + ': Kern wählt nicht nach der Zahl');
 }
 
 function nachZahlAusKern(kern) {
-  const m = /function nachZahl\(n, einzahl, mehrzahl\) \{[\s\S]*?\n\}/.exec(kern);
+  const m = /function nachZahl\(n, einzahl, mehrzahl, sprache\) \{[\s\S]*?\n\}/.exec(kern);
   assert.ok(m, 'nachZahl fehlt im Kern');
-  return new Function(m[0] + '\nreturn nachZahl;')();
+  // mit der Quelldatei, die der Bau einsetzt, und einer Sprache ohne eigene Formen im Text
+  const quelle = fs.readFileSync(path.join(REPO, 'outputs', 'text-for-number.js'), 'utf8');
+  return new Function(quelle + "\nconst TEXT_FOR_NUMBER = source_text_for_number(), pluralCategory = () => () => 'other', textsatzRegeln = () => ({});\n" + m[0] + '\nreturn nachZahl;')();
 }
 
-/* Wie der Kern den Satz bildet: zusammengesetzt (Zahl + Text) oder mit Platzhalter. */
+/* Wie der Kern den Satz bildet: die Zahl steht am Platzhalter. */
 function satz(texte, k, n) {
   const nachZahl = nachZahlAusKern(KERN);
   const t = nachZahl(n, texte[einzahlFuer(texte, k)], texte[k]);
-  return ZUSAMMENGESETZT.includes(k) ? n + ' ' + t : t.replace(/\{(n|anzahl)\}/, String(n));
+  return t.replace(/\{(n|anzahl)\}/, String(n));
 }
 
 test('[Einzahl·Klasse] in allen vier Textsätzen hat jeder Satz „{n} … Verb“ eine Einzahl und keine Klammerform', () => {
@@ -66,7 +75,6 @@ test('[Einzahl·Klasse] in allen vier Textsätzen hat jeder Satz „{n} … Verb
   for (const d of SAETZE) {
     const texte = lesen(d);
     assert.deepEqual(klassenMaengel(texte), [], d);
-    for (const k of ZUSAMMENGESETZT) assert.ok(einzahlFuer(texte, k), d + ' ' + k);
   }
 });
 

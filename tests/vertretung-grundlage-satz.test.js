@@ -13,21 +13,21 @@ const WURZEL = path.join(__dirname, '..');
 const lies = (d) => fs.readFileSync(path.join(WURZEL, d), 'utf8');
 const KERN = lies('vivodepot.html');
 // Über zusatzBindungen, nicht über die feste Export-Liste: die Liste liest auch die Sprachlücken-Messung (Teil C) als Text-Träger.
-const IPS = ladeKern({ zusatzBindungen: ['AB_WERK_IPS_BEGLEITTEXT'] }).V.__zusatz.AB_WERK_IPS_BEGLEITTEXT.sprachen;
+const IPS = ladeKern({ zusatzBindungen: ['AB_WERK_BEGLEITTEXT'] }).V.__zusatz.AB_WERK_BEGLEITTEXT.sprachen;
 const TEXTSATZ = { de: JSON.parse(lies('tools/textsatz-de-modul.json')), en: JSON.parse(lies('tools/textsatz-en-modul.json')) };
 const JETZT = new Date('2026-10-01T12:00:00Z');
 const VOLLMACHT = /unter vollmacht|under power of attorney/i;
 
 /* Die Sätze kommen aus den Modulen, über dieselben Kennungen wie im Kern: die Sätze des IPS aus dem Begleittext (Platzhalter {name} wie
-   _ipsVertretungSaetze), der Fuß aus dem Textsatz je Sprache. Ein Literal stünde im öffentlichen Zuschnitt gegen erfundene Sätze. */
+   representation im Format-Modul), der Fuß aus dem Textsatz je Sprache. Ein Literal stünde im öffentlichen Zuschnitt gegen erfundene Sätze. */
 const NAME = 'Anna Beispiel';
 const IPS_KENNUNG = {
   vollmacht: { name: 'zusammengestelltVollmachtName', ohne: 'zusammengestelltVollmacht', rp: 'vertretungOhneName' },
   gesetzlich: { name: 'zusammengestelltGesetzlichName', ohne: 'zusammengestelltGesetzlich', rp: 'vertretungOhneNameGesetzlich' },
   ohne: { name: 'zusammengestelltNeutralName', ohne: 'zusammengestelltNeutral', rp: 'vertretungOhneNameNeutral' },
 };
-const FUSS_SCHLUESSEL = { vollmacht: 'pdfFussUnterVollmachtFuer', gesetzlich: 'pdfFussGesetzlichFuer', ohne: 'pdfFussInVertretungFuer' };
-const fussSatz = (sprache, art) => TEXTSATZ[sprache].texte['strings:' + FUSS_SCHLUESSEL[art] + '.text'];
+const FUSS_SCHLUESSEL = { vollmacht: 'pdfFussErstelltUnterVollmacht', gesetzlich: 'pdfFussErstelltGesetzlich', ohne: 'pdfFussErstelltInVertretung' };
+const fussSatz = (sprache, art) => TEXTSATZ[sprache].texte['strings:' + FUSS_SCHLUESSEL[art] + '.text'].replace('{name}', 'Anna Beispiel').replace('{inhaber}', 'Maria Beispiel');
 const SATZ = {};
 for (const art of Object.keys(IPS_KENNUNG)) {
   SATZ[art] = {};
@@ -64,22 +64,25 @@ for (const sprache of ['de', 'en']) {
 for (const [grundlage, art] of FAELLE) {
   test('[Grundlage·PDF] ' + grundlage + ': der Fuß nennt die Art ' + art, () => {
     const { V } = ladeKern();
-    const fuss = V.pdfFussText({ generierer: 'Anna Beispiel', unterVollmacht: true, inhaber: 'Maria Beispiel', vertretungsArt: V._vertretungsArt(grundlage), datum: '01.10.2026' });
-    assert.ok(fuss.includes('Anna Beispiel ' + SATZ[art].de.fuss + ' Maria Beispiel'), fuss);
+    const fuss = V.pdfFussText({ generierer: 'Anna Beispiel', forOther: true, inhaber: 'Maria Beispiel', vertretungsArt: V._vertretungsArt(grundlage), datum: '01.10.2026' });
+    assert.ok(fuss.includes(SATZ[art].de.fuss), fuss);
     // Die englische Fassung des Fußes trägt das englische Standardprodukt: derselbe Weg, dieselbe Kennung.
-    const en = ladeKern({ produkt: 'privat-en' }).V.pdfFussText({ generierer: 'Anna Beispiel', unterVollmacht: true, inhaber: 'Maria Beispiel', vertretungsArt: V._vertretungsArt(grundlage), datum: '01.10.2026' });
-    assert.ok(en.includes('Anna Beispiel ' + SATZ[art].en.fuss + ' Maria Beispiel'), en);
+    const en = ladeKern({ produkt: 'privat-en' }).V.pdfFussText({ generierer: 'Anna Beispiel', forOther: true, inhaber: 'Maria Beispiel', vertretungsArt: V._vertretungsArt(grundlage), datum: '01.10.2026' });
+    assert.ok(en.includes(SATZ[art].en.fuss), en);
   });
 }
 
 test('[Grundlage·Ohne] ein Fuß ohne Art nennt keine Vollmacht', () => {
   const { V } = ladeKern();
-  const fuss = V.pdfFussText({ generierer: 'Anna', unterVollmacht: true, inhaber: 'Maria', datum: '01.10.2026' });
-  assert.ok(fuss.includes('Anna ' + SATZ.ohne.de.fuss + ' Maria'), fuss);
+  const fuss = V.pdfFussText({ generierer: 'Anna Beispiel', forOther: true, inhaber: 'Maria Beispiel', datum: '01.10.2026' });
+  assert.ok(fuss.includes(SATZ.ohne.de.fuss), fuss);
 });
 
 test('[Grundlage·Neutral] der VC-Hinweis nennt keine Vollmacht', () => {
-  assert.ok(KERN.includes("hinweis: 'Einzelne Angaben wurden durch eine vertretende Person eingetragen — nicht selbst erklärt.'"), 'VC-Hinweis');
+  const { V } = ladeKern({ zusatzBindungen: ['formatAngaben'] });
+  assert.equal(V.__zusatz.formatAngaben('vc-sozialversicherung').hinweisVertretung, 'Einzelne Angaben wurden durch eine vertretende Person eingetragen — nicht selbst erklärt.', 'VC-Hinweis');
+  const row = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'tools', 'format-module', 'sd-jwt-vc-sozialversicherung-format-modul.json'), 'utf8')).export.baue.mit.huelle._eingabe;
+  assert.deepEqual([row.aus, row.format, row.angabe], ['vertretung', 'vc-sozialversicherung', 'hinweisVertretung'], 'der Nachweis nimmt genau diesen Satz');
 });
 
 test('[Grundlage·Vollständig] jede Grundlage mit Rollen-Eintrag hat eine Art', () => {
@@ -149,12 +152,12 @@ test('[Rot·Schlüssel] ein neuer Schlüssel unter_vollmacht wird gefunden', () 
 
 
 test('[Rot·Art] eine neue Grundlage ohne Art fällt', () => {
-  const a = 'const VERTRETUNG_ROLECODES = Object.freeze({\n';
+  const a = "_VERTRETUNGS_ANGABEN.rollen || {}";   // die Tabelle steht im Format-Modul; der Kern liest sie an dieser Stelle
   assert.ok(KERN.includes(a), 'die Stelle steht im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-grundlage-'));
   try {
     const kopie = path.join(dir, 'kern.html');
-    fs.writeFileSync(kopie, KERN.split(a).join(a + "  neueGrundlage: Object.freeze({ code: 'X' }),\n"));
+    fs.writeFileSync(kopie, KERN.split(a).join("{ neueGrundlage: { code: 'X' } }"));
     const { V } = ladeKern({ htmlPfad: kopie, backen: true });
     assert.deepEqual(Object.keys(V.VERTRETUNG_ROLECODES).filter((k) => !V.VERTRETUNG_ROLECODES[k].art), ['neueGrundlage']);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

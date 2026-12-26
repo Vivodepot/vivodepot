@@ -64,7 +64,7 @@ test('[Pod-Brücke·Chiffrat·Kern] die Tür kennt genau die Hüllenfelder und d
   const liste = (name) => { const m = kern.match(new RegExp('const ' + name + ' = (?:Object\\.freeze\\()?(\\[[^\\]]+\\])')); assert.ok(m, name + ' im Kern gefunden'); return JSON.parse(m[1].replace(/'/g, '"').replace(/\s+/g, ' ')); };
   // U2-ADR-520 Nr. 3: die Tür hält die Positivliste der Außenablage, nicht die volle Hülle der Datei auf dem Gerät.
   assert.deepEqual([...C.HUELLE].sort(), liste('AUSSENABLAGE_HUELLE_FELDER').sort(), 'Feldliste der Tür = Positivliste des Kerns');
-  assert.deepEqual(liste('UMSCHLAG_FELDER_BEKANNT').filter((f) => f !== 'angehoerigenOrt').sort(), [...C.HUELLE].sort(),
+  assert.deepEqual([...require('./load-kern.js').ladeKern().V.UMSCHLAG_FELDER_BEKANNT].filter((f) => f !== 'angehoerigenOrt').sort(), [...C.HUELLE].sort(),
     'die Positivliste ist die bekannte Hülle ohne den Ort-Hinweis');
   assert.match(kern, /const DATEI_MAGIC = 'VIVODEPOT';/);
   assert.match(kern, /const DATEI_MAGIC_PREFIX = DATEI_MAGIC \+ String\.fromCharCode\(DATEI_MAGIC_VERSION\);/);
@@ -72,7 +72,7 @@ test('[Pod-Brücke·Chiffrat·Kern] die Tür kennt genau die Hüllenfelder und d
 
 test('[Pod-Brücke·Chiffrat·Kern] die Kopffelder der Tür sind genau die, die der Kern schreibt', () => {
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const dir = kern.match(/const kopf = Object\.assign\(\{ alg: 'dir', enc: 'A256GCM' \},\n\s*kopfArt === 'verzeichnis' \? \{ typ: VERZEICHNIS_JWE_TYP \} : \{ cty: 'application\/fhir\+json' \}\);/);
+  const dir = kern.match(/const kopf = Object\.assign\(\{ alg: 'dir', enc: 'A256GCM' \}, verzeichnis \? \{ typ: VERZEICHNIS_JWE_TYP \} : \{ cty: kopfArt \}\);/);
   assert.ok(dir, 'SHL- und Verzeichnis-Kopf im Kern unverändert (U2-ADR-520)');
   assert.match(kern, new RegExp("const VERZEICHNIS_JWE_TYP = '" + C.VERZEICHNIS_TYP.replace('+', '\\+') + "';"), 'Tür und Kern nennen denselben typ');
   assert.deepEqual([...C.KOPF.verzeichnis].sort(), ['alg', 'enc', 'typ']);

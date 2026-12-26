@@ -2,10 +2,12 @@
 /* Kern-Testfläche (U2-ADR-494, 09.10.2026). `window.__vdOeffentlich` ist eine Fläche für Proben und Werkzeuge, nicht für das
    Produkt. Damit das ausgelieferte Produkt ohne sie auskommt, darf kein Kern-Code über sie rufen: die Code-Listen und
    Terminologie-Literale (Region CODE-LISTEN, tools/build-code-listen.js) stehen INNERHALB des Kern-Verschlusses, vor der Marke
-   `@vd-kern-verschluss-ende`, und rufen codeListeAnmelden / ipsBegriffeAnmelden bare. Bis zum 09.10. waren es eigene
+   `@vd-kern-verschluss-ende`, und rufen codeListeAnmelden / registerTerminology bare. Bis zum 09.10. waren es eigene
    <script>-Blöcke am Dateiende, die über window.__vdOeffentlich riefen.
    Liest den Kern als Text (kein ladeKern), damit die Probe die Datei selbst prüft, nicht eine zusammengesetzte Quelle. */
 const { test } = require('node:test');
+const { listenFuellen } = require('../tools/lib/ab-werk-listen.js');
+const mitBibliothekenLesen = (datei) => listenFuellen(require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(datei));   // wie der Bau: Bibliotheken und Listen
 const assert = require('node:assert/strict');
 // Der Name der Fläche, zusammengesetzt: diese Datei schreibt ihn nur in erfundene Fälle und bedient kein Produkt darüber
 // (tools/testflaeche-klasse-pruefen.js läse sonst die Fälle als Bedienung).
@@ -15,7 +17,7 @@ const path = require('node:path');
 
 const P = require('../tools/lib/produkt-text-erzeugen.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 const VERSCHLUSS_ENDE = '// @vd-kern-verschluss-ende';
 const CL_BEGIN = '/* CODE-LISTEN:BEGIN';
 const CL_END = '/* CODE-LISTEN:END */';
@@ -37,8 +39,12 @@ function codeListenFunde(kern) {
   const flaeche = kern.indexOf('window.__vdOeffentlich = {');
   if (flaeche < 0 || flaeche > anfang || kern.slice(flaeche, anfang).includes('</script>')) funde.push('Region CODE-LISTEN liegt nicht im Skript des Kern-Verschlusses');
   const region = kern.slice(anfang, ende);
+  // In der Quelle ist die Region leer; der Leser steht dahinter, noch vor dem Ende des Verschlusses.
+  if (region.split('\n').some((z) => /^(?:for|const|let|codeListeAnmelden|registerTerminology)\b/.test(z))) funde.push('Region CODE-LISTEN ist in der Quelle nicht leer');
+  const leser = kern.slice(ende, verschluss);
+  for (const n of ['code-listen', 'terminologie-begriffe']) if (leser.split("inhaltAusModul('" + n + "', 'liste')").length !== 2) funde.push('der Leser für ' + n + ' steht nicht genau einmal hinter der Region');
   if (region.includes('<script')) funde.push('Region CODE-LISTEN trägt <script>-Blöcke');
-  for (const zeile of region.split('\n')) {
+  for (const zeile of (region + leser).split('\n')) {
     if (!istKommentarzeile(zeile) && zeile.includes('window.')) funde.push('Aufruf über window in der Region: ' + zeile.slice(0, 80));
   }
   // Außerhalb von Kommentaren nennt der Kern die Fläche genau einmal: in ihrer Zuweisung.
@@ -54,9 +60,14 @@ test('[Kern-Testfläche·Code-Listen] die Region CODE-LISTEN steht im Kern-Versc
 });
 
 test('[Kern-Testfläche·Code-Listen·Rot-Beweis] ein Aufruf über die Fläche, eine Region hinter dem Verschluss und ein Aufruf außerhalb werden gefunden', () => {
-  const ueberFlaeche = KERN.replace('\ncodeListeAnmelden("atc", {', '\n' + FLAECHE + '.codeListeAnmelden("atc", {');
-  assert.notEqual(ueberFlaeche, KERN, 'Vorbedingung: der Aufruf für atc steht in der Region');
+  const ueberFlaeche = KERN.replace(' codeListeAnmelden(l.systemId, l);', ' ' + FLAECHE + '.codeListeAnmelden(l.systemId, l);');
+  assert.notEqual(ueberFlaeche, KERN, 'Vorbedingung: der Aufruf steht in der Region');
   assert.ok(codeListenFunde(ueberFlaeche).some((f) => f.startsWith('Aufruf über window')));
+
+  const gefuellt = KERN.replace(CL_END, 'codeListeAnmelden("probe", {});\n' + CL_END);
+  assert.ok(codeListenFunde(gefuellt).includes('Region CODE-LISTEN ist in der Quelle nicht leer'));
+  const ohneLeser = KERN.replace("for (const l of inhaltAusModul('code-listen', 'liste'))", 'for (const l of [])');
+  assert.ok(codeListenFunde(ohneLeser).includes('der Leser für code-listen steht nicht genau einmal hinter der Region'));
 
   const a = KERN.indexOf(CL_BEGIN), e = KERN.indexOf(CL_END) + CL_END.length;
   const region = KERN.slice(a, e);
@@ -64,7 +75,7 @@ test('[Kern-Testfläche·Code-Listen·Rot-Beweis] ein Aufruf über die Fläche, 
   const dahinter = ohne.replace('</body>', '<script>\n' + region + '\n</script>\n</body>');
   assert.ok(codeListenFunde(dahinter).includes('Region CODE-LISTEN steht nicht vor @vd-kern-verschluss-ende'));
 
-  const draussen = KERN.replace('</body>', '<script>' + FLAECHE + '.ipsBegriffeAnmelden({});</script>\n</body>');
+  const draussen = KERN.replace('</body>', '<script>' + FLAECHE + '.registerTerminology({});</script>\n</body>');
   assert.ok(codeListenFunde(draussen).some((f) => f.startsWith('der Kern nennt __vdOeffentlich')));
 });
 
@@ -138,9 +149,10 @@ function gebaut(slug, extra = {}) {
 const AUSGELIEFERT = new Map(VP.PRODUKTE.map((p) => [p.slug, { ausgeliefert: gebaut(p.slug), testfassung: gebaut(p.slug, { mitTestflaeche: true }) }]));
 // Für die Rot-Beweise, die vor jedem Modul abbrechen: der Backschritt mit leerer Zutatenliste.
 const OPTIONEN_LEER = Object.freeze({ modulauswahl: [], vorDepotKonfigurationInhaltFn: VOR_DEPOT_FN, unsignierteModule: [] });
-const _bild = VP.ERSCHEINUNGSBILD_AB_WERK_PFAD;
+const _bild = [VP.ERSCHEINUNGSBILD_AB_WERK_PFAD, ...VP.APP_ANGABEN_PFADE];
 const OPTIONEN_LEER_MIT_BILD = Object.freeze({ ...OPTIONEN_LEER,
-  unsignierteModule: [{ roh: JSON.parse(fs.readFileSync(_bild, 'utf8')), basisname: path.basename(_bild) }] });
+  // Ohne die Format-Module, die Inhalts-Module, das Umzugsmodul und den Bereichs-Katalog ab Werk baut kein Produkt (22.12.2026).
+  unsignierteModule: [..._bild, VP.ORIGINALE_GESUNDHEIT_PFAD, ...VP.FORMAT_EINTRAG_PFADE, ...VP.INHALT_MODUL_PFADE, ...[VP.FELD_UMZUEGE_PFAD, VP.BEREICHE_NATIV_KATALOG_PFAD].map((p) => require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(path.join(__dirname, '..'), p)), VP.GRUNDSTIL_PFAD].map((p) => ({ roh: JSON.parse(fs.readFileSync(p, 'utf8')), basisname: path.basename(p) })) });
 
 for (const p of VP.PRODUKTE) {
   test(`[Kern-Testfläche·Byte] ${p.slug}: Testfassung (mitTestflaeche) minus genau die Region == ausgeliefertes Produkt`, () => {

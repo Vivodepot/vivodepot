@@ -252,6 +252,26 @@ Standard: HL7 FHIR SMART Health Cards and Links IG 1.0.0 (STU 1), Health Links S
 FHIR R4 `Binary` (4.0.1). Proben: „[SHL·Studio·Quelle]“ bis „[SHL·Studio·Schritt 3]“, der QR-Rundlauf in
 `tests/mit-modul/studio-buendel-shl-qr-rundlauf.test.js`.
 
+## Nachtrag (22.12.2026) — die Abhol-Seite und die Anfrage-Seite entstehen aus Struktur und Modulen
+
+Unter `share/` liegt von `empfangen.*` und `anfrage.*` nur noch die Struktur. Texte stehen je Sprache in `share/sprachen/`, Rechtslinks,
+Anwendung je Sprache, Dateinamen und Empfängerangabe in `share/betrieb.json`, der Name im Marken-Modul, die Gestaltung im
+Ab-Werk-Erscheinungsbild und in `tools/erscheinung/seiten-stil-modul.json`. `tools/lib/seiten-fertigen.js` setzt sie vor der
+Auslieferung ein; fehlt ein Text, bricht der Schritt ab.
+
+- **Der Satz vom 26.09.2026 „byte-gleich mit der ausgelieferten Fassung“ gilt damit für die Ausgabe dieses Schritts**, nicht mehr für
+  die Datei unter `share/`. Nachbauen: `node tools/lib/seiten-fertigen.js --ziel <ordner>`, dann gegen `share.vivodepot.de` vergleichen.
+- **Eingesetzt wird vor der Auslieferung, nicht beim Öffnen.** Die Anfrage-Seite bleibt bei `connect-src 'none'`, und die Abhol-Seite
+  ruft weiter nur die Adresse aus dem Freigabe-Link ab.
+- **Links in Umlauf öffnen weiter** (`#shlink:/`, `#anfrage=`, `#vorlage=`, `#antrag=`, `#modul=`, `?lang=`). Probe:
+  `tests/share-seiten-aus-modulen.test.js`.
+- Entschlüsselung, Abruf und Prüfung der Adresse sind unverändert; Meldungen in der Konsole tragen eine Kennung statt eines Satzes.
+
+## Nachtrag (23.12.2026) — Ort des Codes
+
+Lesen, Prüfen und Entschlüsseln des Links stehen in `crypto/health-link.js` und `transfers/link-address.js`; die früheren Funktionsnamen und ihre neuen
+Orte nennt U2-ADR-047, Nachtrag 23.12.2026. An Ablage, Abholseite und Ablauf ändert sich nichts.
+
 ## Konformität
 
 ```konformitaet

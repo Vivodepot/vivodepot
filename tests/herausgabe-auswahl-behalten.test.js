@@ -93,6 +93,6 @@ test('[B23·Z3·Klasse] die Anwenden-Funktion ruft keine Ausgabe, sie endet in f
   assert.ok(a > -1, 'bereichsAuswahlAnwenden steht im Kern');
   const rumpf = KERN.slice(a, KERN.indexOf('\n}\n', a));
   assert.match(rumpf, /flowExportUebersicht\(/, 'sie endet in der Übersicht, der Kontrolle vor der Ausgabe');
-  assert.doesNotMatch(rumpf, /flowSektorExport\(|flowFormatExport\(|flowBereichPdf\(|exportAuswahlEphemerAnwenden\(|flowEudiwUebergabe\(|kernAPI\.exportiere|exportiere\(/,
+  assert.doesNotMatch(rumpf, /flowSektorExport\(|flowFormatExport\(|flowBereichPdf\(|exportAuswahlEphemerAnwenden\(|flowHandover\(|kernAPI\.exportiere|exportiere\(/,
     'eine gemerkte Auswahl wird nie stillschweigend angewandt');
 });

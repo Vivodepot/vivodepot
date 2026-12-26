@@ -1,6 +1,6 @@
 'use strict';
 /* Testhelfer Release-Manifest (19.12.2026, tools/lib/release-manifest.js) — KEIN ECHTES SCHLÜSSELMATERIAL.
-   Je Aufruf frisch erzeugt: ein Testanker (Ed25519) und eine eigene Ausgabestelle (P-256, rolle „rezept"), wie die echte Kette
+   Je Aufruf frisch erzeugt: ein Testanker (Ed25519) und eine eigene Ausgabestelle (P-256, rolle „rezept"), mit der Kennung der echten Kette
    Anker → Ausgabestelle. `testManifest` signiert ein Manifest über die genannten Kerne und Modul-Fingerabdrücke und gibt, was in
    den Platz einer Datei gehört, dazu den Anker für die Prüfung (opts.ankerJwk in Kern, Lese-App und Studio). */
 const { ladeIssuer, webcrypto } = require('../load-issuer.js');
@@ -20,7 +20,7 @@ async function testKette({ bis = '2030-12-01T00:00:00Z', cs = {} } = {}) {
   const V = ladeIssuer().V;
   const anker = await _paar({ name: 'Ed25519' });
   const stelle = await _paar({ name: 'ECDSA', namedCurve: 'P-256' });
-  const credentialSubject = { anbieterId: 'vivodepot-ausgabestelle', anbieterTyp: V.AUSGABESTELLE_ANBIETERTYP, rolle: 'rezept', publicKeyJwk: stelle.pub, ...cs };
+  const credentialSubject = { anbieterId: 'vivodepot/ausgabestelle-rezept', anbieterTyp: V.AUSGABESTELLE_ANBIETERTYP, rolle: 'rezept', publicKeyJwk: stelle.pub, ...cs };
   const zertifikatJws = await V._signJWS({ issuer: 'did:web:vivodepot.de', issuanceDate: '2026-08-23T00:00:00Z', expirationDate: bis, credentialSubject },
     await V._jwsImportSignKey(anker.priv), {});
   return { anker, stelle, zertifikatJws };

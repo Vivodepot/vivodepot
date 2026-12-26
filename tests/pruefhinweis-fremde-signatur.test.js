@@ -90,7 +90,7 @@ test('[Prüfhinweis] ein PDF mit Signaturfeld bekommt den Satz, ein PDF ohne nic
    ohnehin selbst; der Knopf ist nur bequemer. Die Ausnahme gilt für den Rumpf genau dieser Funktion und dort nur im
    Klick-Handler; die Prüfhinweis-Funktionen und jede andere Kernstelle bleiben unter dem Wächter. */
 const ZWISCHENABLAGE_ERLAUBT = Object.freeze([
-  { funktion: '_shlLinkKopierenUndQr', grund: 'Knopf Link kopieren, nur auf Klick' },
+  { funktion: '_linkCopyAndQr', grund: 'Knopf Link kopieren, nur auf Klick' },
 ]);
 function funktionsRumpf(text, name) {
   const start = text.indexOf('\nfunction ' + name + '(');
@@ -146,14 +146,14 @@ test('[Prüfhinweis·Wächter] keine Zwischenablage, keine Links auf die Prüfst
 
 test('[Prüfhinweis·Wächter·Rot-Beweis] eine Zwischenablage-Nutzung außerhalb der Ausnahme oder ohne Klick würde erkannt', () => {
   assert.equal(/navigator\.clipboard/.test('await navigator.clipboard.writeText(t);'), true);
-  const ausnahme = "\nfunction _shlLinkKopierenUndQr(out, uri) {\n  knopf.onclick = () => {\n    navigator.clipboard.writeText(uri);\n  };\n}\n";
+  const ausnahme = "\nfunction _linkCopyAndQr(out, uri) {\n  knopf.onclick = () => {\n    navigator.clipboard.writeText(uri);\n  };\n}\n";
   assert.deepEqual(zwischenablageStellen(ausnahme), { ausserhalb: [], ohneKlick: [], fehlt: [] }, 'Positivkontrolle');
   const daneben = ausnahme + "\nfunction pruefhinweisKopieren(t) {\n  navigator.clipboard.writeText(t);\n}\n";
   assert.deepEqual(zwischenablageStellen(daneben).ausserhalb, [9], 'eine andere Kernstelle bleibt rot');
   const kopieDaneben = ausnahme + "\nfunction irgendwoKopieren() {\n  document.execCommand('copy');\n}\n";
   assert.deepEqual(zwischenablageStellen(kopieDaneben).ausserhalb, [9], 'execCommand(copy) an einer anderen Kernstelle bleibt rot');
-  const nachDemHandler = "\nfunction _shlLinkKopierenUndQr(out, uri) {\n  knopf.onclick = () => {\n    navigator.clipboard.writeText(uri);\n  };\n  navigator.clipboard.writeText(uri);\n}\n";
-  assert.deepEqual(zwischenablageStellen(nachDemHandler).ohneKlick, ['_shlLinkKopierenUndQr'], 'ein Aufruf nach dem Handler bleibt rot');
-  const sofort = "\nfunction _shlLinkKopierenUndQr(out, uri) {\n  navigator.clipboard.writeText(uri);\n  knopf.onclick = () => {};\n}\n";
-  assert.deepEqual(zwischenablageStellen(sofort).ohneKlick, ['_shlLinkKopierenUndQr'], 'automatisch statt auf Klick bleibt rot');
+  const nachDemHandler = "\nfunction _linkCopyAndQr(out, uri) {\n  knopf.onclick = () => {\n    navigator.clipboard.writeText(uri);\n  };\n  navigator.clipboard.writeText(uri);\n}\n";
+  assert.deepEqual(zwischenablageStellen(nachDemHandler).ohneKlick, ['_linkCopyAndQr'], 'ein Aufruf nach dem Handler bleibt rot');
+  const sofort = "\nfunction _linkCopyAndQr(out, uri) {\n  navigator.clipboard.writeText(uri);\n  knopf.onclick = () => {};\n}\n";
+  assert.deepEqual(zwischenablageStellen(sofort).ohneKlick, ['_linkCopyAndQr'], 'automatisch statt auf Klick bleibt rot');
 });

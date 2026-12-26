@@ -7,7 +7,7 @@
      2. Kern und Lese-App bleiben bei connect-src 'none' und laden kein Skript aus austausch/.
      3. Eingebettet läuft die Seite nicht (Gegenlesung Krypto, Bedingung 4): die Prüfung auf window.top steht vor dem ersten Zuhörer.
      4. Kein Speicher (localStorage, sessionStorage, Cookies), keine Krypto des Depots; der Schlüssel entsteht nur mit extractable false.
-     5. Die Herkünfte der Anwendung sind dieselben wie in pod/konfiguration.js.
+     5. Die Herkünfte der Anwendung sind dieselben wie bei der Pod-Brücke, aus share/betrieb.json.
    Jede Prüfung hat ihren Rot-Beweis an einer veränderten Kopie im Speicher.
    ════════════════════════════════════════════════════════════════════════ */
 const test = require('node:test');
@@ -17,7 +17,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const W = path.join(__dirname, '..');
-const lesen = (d) => fs.readFileSync(path.join(W, d), 'utf8');
+const { fertigerOrdner } = require('../tools/lib/seiten-fertigen.js');
+// Die Seiten, wie sie ausgeliefert werden: share/ und pod/ aus dem Fertigungsschritt, alles andere aus dem Repo.
+const lesen = (d) => { const o = d.split('/')[0]; return fs.readFileSync(o === 'share' || o === 'pod' ? path.join(fertigerOrdner(o), d.slice(o.length + 1)) : path.join(W, d), 'utf8'); };
 const JS = ['share/austausch/bruecke.js', 'share/austausch/gegenstelle.js', 'share/austausch/smart-backend.js', 'share/austausch/konfiguration.js'];
 const CSP_SOLL = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; img-src 'self'; base-uri 'none'; form-action 'none'";
 
@@ -57,7 +59,7 @@ test('[Austausch-Brücke·Kern] Kern und Lese-App bleiben bei connect-src none u
 function zuhoererBeiEinbettung(quelltext) {
   const zuhoerer = [];
   const doc = { readyState: 'complete', body: { textContent: 'x' }, getElementById: () => ({ hidden: true, textContent: '' }) };
-  const fenster = { top: {}, opener: null, VD_GEGENSTELLE: {}, VD_SMART: {}, addEventListener: (t) => zuhoerer.push(t) };
+  const fenster = { top: {}, opener: null, VD_GEGENSTELLE: {}, VD_SMART: { FEHLER: {} }, VD_AUSTAUSCH_KONFIG: { herkuenfte: [], texte: {} }, addEventListener: (t) => zuhoerer.push(t) };
   fenster.self = fenster;
   vm.runInNewContext(quelltext, { self: fenster, document: doc, module: undefined, require: undefined });
   return { zuhoerer, leer: doc.body.textContent === '' };
@@ -93,5 +95,6 @@ test('[Austausch-Brücke·Trennung] kein Speicher, keine Krypto des Depots, der 
 
 test('[Austausch-Brücke·Herkunft] dieselben Herkünfte der Anwendung wie die Pod-Brücke', () => {
   const lade = (d, name) => { const s = {}; vm.runInNewContext(lesen(d), { self: s }); return s[name].herkuenfte.slice(); };
+  assert.equal(lade('pod/konfiguration.js', 'VD_POD_KONFIG').length, 4, 'die vier Herkünfte der Anwendung');
   assert.deepEqual(JSON.parse(JSON.stringify(lade('share/austausch/konfiguration.js', 'VD_AUSTAUSCH_KONFIG'))), JSON.parse(JSON.stringify(lade('pod/konfiguration.js', 'VD_POD_KONFIG'))));
 });

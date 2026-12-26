@@ -37,6 +37,13 @@ Jede FIM-Zeile in `bereiche/bezuege.json` trägt den Namen des Bausteins aus der
 
 Sie liefert kein Datenschema einer Verwaltungsleistung und keine Prüfung gegen dessen XSD (U2-ADR-442, eigener Schritt). Sie sagt nichts über die Werte-Entsprechung bei Feldern mit Wertelisten (Staatsangehörigkeit, Familienstand, Geschlecht); diese stehen darum als `naeherung`. Der Import liest die `felder` noch nicht zurück. Für Doktorgrad und Land gibt es kein Depot-Feld.
 
+## Nachtrag 23.12.2026: die Tabelle steht im Modul, der Kern kennt sie nicht
+
+Punkt 5 und jede Nennung einer Kern-Region gelten nicht mehr. Die Zeilen stehen im Inhalts-Modul `fim-bezuege`, erzeugt wie bisher aus
+`bereiche/bezuege.json`. Das Format-Modul `fim-json` nennt die Tabelle und den Schlüssel, unter dem der Bezug in der Datei steht. Der Kern
+schreibt Angaben mit Bezug auf einen Baustein, gleich welcher Tabelle; die Filter (sensibel, geprüfte Herkunft) bleiben bei ihm. Fehlt die
+Tabelle im Rezept, baut das Produkt nicht.
+
 ```yaml
 konformitaet:
   - aussage: >-
@@ -57,11 +64,11 @@ konformitaet:
       - tests/bezuege-erheben.test.js
         "[Bezüge·FIM] XDF-Leser: nur Kennung, Fassung und Art des ersten Bausteins — enthaltene Felder einer Gruppe nicht"
   - aussage: >-
-      Die Kern-Region FIM-BEZUEGE ist genau die Tabelle, und sie trägt ohne belegte Freigabe keinen Namen.
+      Das Inhalts-Modul der FIM-Bezüge ist genau die Tabelle, es trägt ohne belegte Freigabe keinen Namen, und der Kern nennt die Tabelle nicht.
     zustand: erfuellt
     herkunft: U2-ADR-456 (30.09.2026)
     pruefung:
-      - tests/fim-bezuege.test.js "[FIM·Region] die Kern-Region ist genau die Tabelle (tools/fim-bezuege-region.js)"
+      - tests/fim-bezuege.test.js "[FIM·Region] das Inhalts-Modul ist genau die Tabelle, und nur das Format-Modul nennt sie (tools/fim-bezuege-region.js)"
       - tests/fim-bezuege.test.js "[FIM·Name] ohne belegte Freigabe steht in der Region kein Name — auch wenn die Tabelle einen trüge"
   - aussage: >-
       Unter einem Feld steht kein FIM-Bezug; der Bezug bleibt in Region und Export.

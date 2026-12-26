@@ -15,6 +15,7 @@
    Liste fallen beide auf.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,17 +23,18 @@ const { webcrypto } = require('node:crypto');
 const { ladeKern } = require('./load-kern.js');
 const { harnessBibliothek } = require('./helfer/noble-ed25519.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 
 // Funktion → die eine Info-Konstante, aus der sie ableitet. `_deriveHkdfRaw` ist der Test-Helfer für die RFC-5869-Vektoren
-// (variable Info, kein Produktionsaufrufer), `antwortSchluesselJeStelle` leitet aus dem eigenen Seed ab (antwortSchluesselInfo).
+// (variable Info, kein Produktionsaufrufer), `source_answer_key` (crypto/answer-key.js) leitet aus dem
+// eigenen Seed ab, den ihm nur `antwortSchluesselJeStelle` hineingibt.
 const ABLEITUNGEN = Object.freeze({
   deriveSubKey: 'HKDF_INFO_SUBDEPOT_V1',
   deriveDepotKeyV2: 'HKDF_INFO_DEPOT_V2_PREFIX',
   deriveAdressKeyV4: 'HKDF_INFO_ADRESSE_V4_PREFIX',
   deriveHalterSignaturV4: 'HKDF_INFO_HALTER_SIGNATUR_V4_PREFIX',
   _deriveHkdfRaw: null,
-  antwortSchluesselJeStelle: null,
+  source_answer_key: null,
   _verzeichnisSchluessel: 'HKDF_INFO_AUSSENABLAGE_VERZEICHNIS_V1',   // aus dem Seed im Depot, für das Verzeichnis der Außenablagen (U2-ADR-520)
 });
 const VERSCHLUESSELUNG = ['HKDF_INFO_SUBDEPOT_V1', 'HKDF_INFO_DEPOT_V2_PREFIX', 'HKDF_INFO_AUSSENABLAGE_VERZEICHNIS_V1'];

@@ -11,9 +11,9 @@ const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 
-const ZUSATZ = ['dokumentModulDatensatzUebernehmen', 'dokumentMitDateiAblegen', '_DOKUMENT_MODUL_DATENLESEN_MOTOREN',
+const ZUSATZ = ['dokumentModulDatensatzUebernehmen', 'dokumentMitDateiAblegen',
   '_dokumentDatenfassung', '_modulOderVorlage', 'formatSerialisieren',
-  'PV_BMJ', 'KI_KORPUS', 'VOLLMACHT_BMJ', '_bvZeile', 'akteurSelbstErklaeren'];
+  'STEP_SETS', 'akteurSelbstErklaeren'];
 
 function kern() {
   const { V } = ladeKern({ zusatzBindungen: ZUSATZ });
@@ -59,7 +59,7 @@ test('[Rot] die Umkehrung und die Ablagestelle gibt es im Kern', () => {
 
 test('[Rundweg] Vollmacht: die Einbettung aus Depot A kommt in Depot B in einer Vollmacht-Zeile an', () => {
   const { V, Z } = kern();
-  const werte = werteAus(Z.VOLLMACHT_BMJ);
+  const werte = werteAus(V.VOLLMACHT_BMJ);
   assert.ok(Object.keys(werte).length > 0, 'Vollmacht-Korpus ohne Auswahlschritte');
   V.setData(depot({ advanceCare: { provisionInstruments: [Object.assign({ id: 'vm-1', instrument: 'enduring-power-of-attorney' }, werte)] } }));
   const daten = einbettung(Z, 'vorsorgevollmacht', 'vm-1');
@@ -68,14 +68,14 @@ test('[Rundweg] Vollmacht: die Einbettung aus Depot A kommt in Depot B in einer 
   const r = Z.dokumentModulDatensatzUebernehmen('vorsorgevollmacht', daten, { zeilenId: 'vm-1', herkunft: 'PDF Test' });
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.ok(r.zeilenId, 'neue Zeile ohne Id');
-  const zurueck = Z._DOKUMENT_MODUL_DATENLESEN_MOTOREN.vm(r.zeilenId);
+  const zurueck = V.VOLLMACHT_MODUL.datenLesen(r.zeilenId);
   for (const k of Object.keys(werte)) assert.deepEqual(zurueck[k], werte[k], k);
   assert.deepEqual(r.konflikte, []);
 });
 
 test('[Rundweg] KI: füllt die vorhandene KI-Zeile, legt keine zweite an', () => {
   const { V, Z } = kern();
-  const werte = werteAus(Z.KI_KORPUS);
+  const werte = werteAus(Z.STEP_SETS.ki);
   assert.ok(Object.keys(werte).length > 0, 'KI-Korpus ohne Auswahlschritte');
   V.setData(depot({ advanceCare: { provisionInstruments: [{ id: 'ki-b', instrument: 'ki-verfuegung' }] } }));
   akteur(V, Z);
@@ -92,7 +92,7 @@ test('[Rundweg] KI: füllt die vorhandene KI-Zeile, legt keine zweite an', () =>
 
 test('[Rundweg] PV: die Felder, die das Dokument liest, nicht der ganze Bereich und keine fremden Instrumente', () => {
   const { V, Z } = kern();
-  const werte = werteAus(Z.PV_BMJ);
+  const werte = werteAus(Z.STEP_SETS.pv);
   assert.ok(Object.keys(werte).length > 0, 'PV-Korpus ohne Auswahlschritte');
   V.setData(depot());
   akteur(V, Z);
@@ -111,7 +111,7 @@ test('[Rundweg] PV: die Felder, die das Dokument liest, nicht der ganze Bereich 
 
 test('[Konflikt] ein abweichender Wert bleibt stehen und kommt als Konflikt zurück', () => {
   const { V, Z } = kern();
-  const werte = werteAus(Z.KI_KORPUS);
+  const werte = werteAus(Z.STEP_SETS.ki);
   const k0 = Object.keys(werte)[0];
   const zeile = { id: 'ki-b', instrument: 'ki-verfuegung' };
   zeile[k0] = 'eigener-wert';
@@ -137,14 +137,14 @@ test('[Personen] Betreuung: eine fremde Person wird angeboten, nicht still angel
   assert.equal(r1.ok, true, JSON.stringify(r1));
   assert.equal(V.getData().menschen.length, vorher, 'nie still angelegt');
   assert.deepEqual(r1.personenOffen.map((o) => [o.feldId, o.name, o.angaben.tel]), [['proposedPerson', 'Erika Muster', '030 1234']]);
-  assert.equal(Z._bvZeile().proposedPerson, undefined, 'das Feld wartet');
-  assert.equal(Z._bvZeile().whatTheCareArrangementShould, 'Zu Hause bleiben');
+  assert.equal(V._bvZeile().proposedPerson, undefined, 'das Feld wartet');
+  assert.equal(V._bvZeile().whatTheCareArrangementShould, 'Zu Hause bleiben');
   assert.deepEqual(r1.verworfen, [{ feldId: 'alternatePerson', grund: 'verweis-ohne-angaben' }]);
   const r2 = Z.dokumentModulDatensatzUebernehmen('betreuungsverfuegung', daten, { herkunft: 'PDF Test', personen: { 'ref:fremde-id': 'anlegen' } });
   assert.equal(r2.ok, true, JSON.stringify(r2));
   const p = V.getData().menschen.find((m) => m.name === 'Erika Muster');
   assert.ok(p && p.tel === '030 1234', 'mit den gezeigten Angaben angelegt');
-  assert.deepEqual(Z._bvZeile().proposedPerson, { ref: p.id });
+  assert.deepEqual(V._bvZeile().proposedPerson, { ref: p.id });
   assert.deepEqual(r2.personenOffen, []);
 });
 
@@ -158,8 +158,8 @@ test('[Personen] eine Person, die es im Zieldepot gibt, wird über die ref zugeo
     alternatePerson: [{ ref: 'fremd', name: 'Gerda Gleich' }],
   }, { personen: { 'ref:fremd': 'p-gleich' } });
   assert.equal(r.ok, true, JSON.stringify(r));
-  assert.deepEqual(Z._bvZeile().proposedPerson, { ref: 'p-da' });
-  assert.deepEqual(Z._bvZeile().alternatePerson, { ref: 'p-gleich' });
+  assert.deepEqual(V._bvZeile().proposedPerson, { ref: 'p-da' });
+  assert.deepEqual(V._bvZeile().alternatePerson, { ref: 'p-gleich' });
   assert.equal(V.getData().menschen.length, vorher, 'keine Person neu angelegt');
 });
 
@@ -183,7 +183,7 @@ test('[Ablage] dokumentMitDateiAblegen: Datei in der Mappe, Datensatz mit mappeR
 
 test('[Rundweg] PV: die Einbettung des PDF bringt auch die Freitext-Felder zurück', () => {
   const { V, Z } = kern();
-  const werte = Object.assign(werteAus(Z.PV_BMJ), { ownAdditionalSituation: 'Rundweg-Situation-PV' });
+  const werte = Object.assign(werteAus(Z.STEP_SETS.pv), { ownAdditionalSituation: 'Rundweg-Situation-PV' });
   V.setData(depot({ advanceCare: Object.assign({ provisionInstruments: [{ id: 'vm-x', instrument: 'enduring-power-of-attorney' }] }, werte) }));
   const daten = einbettung(Z, 'patientenverfuegung');
   assert.equal(daten.ownAdditionalSituation, 'Rundweg-Situation-PV', 'Vorbedingung: die Einbettung trägt das Freitext-Feld');
@@ -341,7 +341,7 @@ test('[Alles oder nichts] Vorsorge-Modul: eine auf die Wahl angelegte Person ble
 
 test('[Vollmacht] dieselbe Datei ohne zeilenId ein zweites Mal: keine zweite Vollmacht', () => {
   const { V, Z } = kern();
-  const werte = werteAus(Z.VOLLMACHT_BMJ);
+  const werte = werteAus(V.VOLLMACHT_BMJ);
   V.setData(depot({ advanceCare: { provisionInstruments: [Object.assign({ id: 'vm-1', instrument: 'enduring-power-of-attorney' }, werte)] } }));
   const daten = einbettung(Z, 'vorsorgevollmacht', 'vm-1');
   V.setData(depot());
@@ -381,8 +381,8 @@ test('[Rundweg·echt] Betreuung: die eingebettete Person kommt in Depot B nament
   assert.equal(r2.ok, true, JSON.stringify(r2));
   const p = V.getData().menschen.find((m) => m.name === 'Bert Betreuer');
   assert.ok(p);
-  assert.deepEqual(Z._bvZeile().proposedPerson, { ref: p.id });
-  assert.equal(Z._bvZeile().whatTheCareArrangementShould, 'Zu Hause');
+  assert.deepEqual(V._bvZeile().proposedPerson, { ref: p.id });
+  assert.equal(V._bvZeile().whatTheCareArrangementShould, 'Zu Hause');
 });
 
 // Der Bank-Auszug des Pro-Rezepts läuft denselben Weg mit den Listen seiner Vorlagen; die Probe dazu bleibt mit ihnen drinnen (18.12.2026).
@@ -404,7 +404,7 @@ test('[Konflikt·Rot-Beweis] überschreibt die Übernahme immer, verschwindet de
   await mitKernKopie('      if (opt.ueberschreiben === true) { aus.gesetzt.push(k); return true; }', '      { aus.gesetzt.push(k); return true; }',
     { zusatzBindungen: ZUSATZ }, async ({ V }) => {
       const Z = V.__zusatz;
-      const werte = werteAus(Z.KI_KORPUS);
+      const werte = werteAus(Z.STEP_SETS.ki);
       const k0 = Object.keys(werte)[0];
       const zeile = { id: 'ki-b', instrument: 'ki-verfuegung' };
       zeile[k0] = 'eigener-wert';

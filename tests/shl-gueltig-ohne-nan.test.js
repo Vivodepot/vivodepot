@@ -17,7 +17,7 @@ const rumpf = (name) => { const a = KERN.indexOf('function ' + name + '('); retu
 
 async function dialogVorDemErzeugen(teile, gueltigBis) {
   const { V, document } = ladeKern({ Blob });
-  V._shlDialogZeigen(typeof teile === 'function' ? await teile(V) : teile, { titel: 'Sicher weitergeben', gueltigBis: gueltigBis(V) });
+  V._linkDialog(typeof teile === 'function' ? await teile(V) : teile, { titel: 'Sicher weitergeben', gueltigBis: gueltigBis(V) });
   return document.getElementById('modal-inhalt').innerHTML;
 }
 
@@ -31,7 +31,7 @@ test('[SHL·Gültig·a] vor dem Erzeugen: keine Gültig-Zeile und kein NaN, mit 
     const html = await dialogVorDemErzeugen(teile, satz);
     assert.doesNotMatch(html, /NaN/, name + ': kein NaN');
     assert.doesNotMatch(html, /[Gg]ültig bis/, name + ': keine Gültig-Zeile vor dem Erzeugen');
-    assert.match(html, /id="shl-bauen"/, name + ': Kontrolle, der Dialog ist offen');
+    assert.match(html, /id="link-share-bauen"/, name + ': Kontrolle, der Dialog ist offen');
   }
 });
 
@@ -39,16 +39,17 @@ test('[SHL·Gültig·b] nach dem Erzeugen: das Datum der Ablaufzeit des Links; o
   const { V } = ladeKern({ Blob });
   const teile = await V.auszugLinkTeile(new Blob(['{"a":1}'], { type: 'application/json' }), { label: 'Befund' });
   assert.ok(Number.isFinite(teile.exp), 'Kontrolle: echte Teile tragen eine Ablaufzeit');
-  const erwartet = V.heuteLokal(new Date(teile.exp * 1000));
-  const zeile = V._shlGueltigZeile(teile, V.STRINGS.shlGueltigBis);
+  const erwartet = V.datumAnzeigen(V.heuteLokal(new Date(teile.exp * 1000)));
+  assert.match(erwartet, /^\d{2}\.\d{2}\.\d{4}$/, 'Kontrolle: die Form der Sprache');
+  const zeile = V._linkValidLine(teile, V.STRINGS.shlGueltigBis);
   assert.ok(zeile.includes(erwartet), zeile);
   assert.doesNotMatch(zeile, /\{datum\}|NaN/);
-  assert.equal(V._shlGueltigZeile({}, V.STRINGS.shlGueltigBis), '', 'ohne Ablaufzeit keine Zeile');
-  assert.equal(V._shlGueltigZeile({ exp: 'morgen' }, V.STRINGS.shlGueltigBis), '', 'eine Ablaufzeit, die keine Zahl ist, gibt keine Zeile');
+  assert.equal(V._linkValidLine({}, V.STRINGS.shlGueltigBis), '', 'ohne Ablaufzeit keine Zeile');
+  assert.equal(V._linkValidLine({ exp: 'morgen' }, V.STRINGS.shlGueltigBis), '', 'eine Ablaufzeit, die keine Zahl ist, gibt keine Zeile');
   // Der Knopf „Link erzeugen“ setzt die Zeile erst nach dem gebauten Link, als Text, nicht als HTML.
-  const bauen = rumpf('_shlDialogZeigen');
-  const a = bauen.indexOf('_shlLinkKopierenUndQr(out, shlLinkMitAbholseite(link.uri))');
-  const b = bauen.indexOf('_shlGueltigZeile(teile', a);
+  const bauen = rumpf('_linkDialog');
+  const a = bauen.indexOf("_linkCopyAndQr(out, _calledFormat('keyedLink', 'with-page')(link.uri, _pickupPage()))");
+  const b = bauen.indexOf('_linkValidLine(teile', a);
   assert.ok(a > 0 && b > a, 'die Gültig-Zeile entsteht nach dem gebauten Link');
   assert.doesNotMatch(bauen.slice(b, bauen.indexOf('\n', b)), /innerHTML/);
 });

@@ -1595,6 +1595,12 @@
       "wizards": [
         "pflwiz"
       ],
+      "rollen": {
+        "notfallKontakte": {
+          "feld": "emergencyContacts",
+          "schalter": "contacts"
+        }
+      },
       "standardDokumente": [
         {
           "typ": "health-insurance-card",

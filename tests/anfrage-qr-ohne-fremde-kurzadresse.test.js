@@ -9,15 +9,16 @@
    (3) Rot-Beweise: ein fehlender Teil wird benannt, nie als Anfrage gelesen; über der Grenze zeigt die Serie keine Bilder.
    (4) Der Bereich QR-TEILE im Studio ist wörtlich der Kern-Quelltext; eine Abweichung fällt auf. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { ladeGenerator, GEN_PATH } = require('./load-generator.js');
 const { ladeKern, webcrypto } = require('./load-kern.js');
 const QR_TEILE = require('../tools/build-qr-teile.js');
-const KERN_QUELLE = fs.readFileSync(QR_TEILE.KERN, 'utf8');
+const KERN_QUELLE = mitBibliothekenLesen(QR_TEILE.KERN);
 
-const STUDIO = fs.readFileSync(GEN_PATH, 'utf8');
+const STUDIO = mitBibliothekenLesen(GEN_PATH);
 const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-Proben lesen die Texte aus dem Studio-Textsatz an ihrer Stelle
 const STUDIO_LESEN = studioLesefassung(STUDIO);
 /* Eine kleine Anfrage genügt: schon Signatur und Zertifikat machen die kompakte Form länger, als ein Aushang-Code fasst. */

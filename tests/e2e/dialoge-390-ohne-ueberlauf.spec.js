@@ -81,7 +81,7 @@ for (const [breite, hoehe] of [[390, 844], [1280, 800]]) {
       await pruefe(page, '#modal-inhalt', 'Herausgeben');
       await modalZu(page);
       await klick(page, '[data-einlesen-zentral]');
-      await klick(page, '#content #einlesen-shl');   // U-3: Einlesen ist eine Tür; der Dialog der Seite ist der Freigabe-Link
+      await klick(page, '#content #einlesen-freigabe-link');   // U-3: Einlesen ist eine Tür; der Dialog der Seite ist der Freigabe-Link
       await page.waitForSelector('#modal-rueck.an #modal-inhalt', { state: 'visible' });
       await pruefe(page, '#modal-inhalt', 'Freigabe-Link');
       await modalZu(page);

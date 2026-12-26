@@ -2,7 +2,7 @@
 /* ════════════════════════════════════════════════════════════════════════
    Notfall-Sicht: die Nummer zum Antippen verlinkt nur auf `tel:` (08.11.2026).
    ────────────────────────────────────────────────────────────────────────
-   notfallPersonHTML setzt die Nummer einer Person als Link mit dem Ziel aus notfallTelHref. Erlaubt ist nur
+   quickPersonHTML setzt die Nummer einer Person als Link mit dem Ziel aus phoneHref. Erlaubt ist nur
    ^tel:\+?[0-9]+$ — oder kein Link, dann steht die Nummer als Text da. Gefragt mit feindlichen und kaputten Eingaben
    („javascript:alert(1)“, „https://x“, leer, nur Leerzeichen, nur Buchstaben, „+“ mitten in der Nummer).
    Rot-Beweis: dieselben Fälle gegen eine Kern-Kopie mit der früheren Fassung des Helfers (`'tel:' + alles außer Ziffern
@@ -22,11 +22,11 @@ const FAELLE = ['javascript:alert(1)', 'https://x', '', '   ', 'abc def', '+49 3
 function verstoesse(V) {
   const raus = [];
   for (const f of FAELLE) {
-    const ziel = V.notfallTelHref(f);
-    if (ziel !== '' && !ERLAUBT.test(ziel)) raus.push('notfallTelHref(' + JSON.stringify(f) + ') = ' + JSON.stringify(ziel));
-    const html = V.notfallPersonHTML({ name: 'P', tel: f }, '');
+    const ziel = V.phoneHref(f);
+    if (ziel !== '' && !ERLAUBT.test(ziel)) raus.push('phoneHref(' + JSON.stringify(f) + ') = ' + JSON.stringify(ziel));
+    const html = V.quickPersonHTML({ name: 'P', tel: f }, '');
     for (const m of html.matchAll(/\shref="([^"]*)"/g)) {
-      if (!ERLAUBT.test(m[1])) raus.push('notfallPersonHTML(tel ' + JSON.stringify(f) + ') verlinkt auf ' + JSON.stringify(m[1]));
+      if (!ERLAUBT.test(m[1])) raus.push('quickPersonHTML(tel ' + JSON.stringify(f) + ') verlinkt auf ' + JSON.stringify(m[1]));
     }
   }
   return raus;
@@ -35,17 +35,17 @@ function verstoesse(V) {
 test('[Notfall·tel] das Ziel ist nur tel: mit Ziffern, sonst kein Link', async () => {
   const { V } = await ladeKern();
   assert.deepEqual(verstoesse(V), []);
-  assert.equal(V.notfallTelHref('+49 30 1234-567'), 'tel:+49301234567', 'eine echte Nummer bleibt antippbar');
-  const ohneZiffer = V.notfallPersonHTML({ name: 'P', tel: 'abc' }, '');
+  assert.equal(V.phoneHref('+49 30 1234-567'), 'tel:+49301234567', 'eine echte Nummer bleibt antippbar');
+  const ohneZiffer = V.quickPersonHTML({ name: 'P', tel: 'abc' }, '');
   assert.ok(!/href=/.test(ohneZiffer) && ohneZiffer.includes('abc'), 'ohne Ziffer steht die Nummer als Text da');
 });
 
 test('[Notfall·tel·Rot-Beweis] die frühere Fassung des Helfers fällt', async (t) => {
   const kern = fs.readFileSync(HTML_PATH, 'utf8');
-  const start = kern.indexOf('function notfallTelHref(tel) {');
+  const start = kern.indexOf('function phoneHref(tel) {');
   const ende = kern.indexOf('\n}\n', start);
-  assert.ok(start > 0 && ende > start, 'Vorbedingung: notfallTelHref steht im Kern');
-  const alt = kern.slice(0, start) + "function notfallTelHref(tel) {\n  return 'tel:' + String(tel || '').replace(/[^\\d+]/g, '');" + kern.slice(ende);
+  assert.ok(start > 0 && ende > start, 'Vorbedingung: phoneHref steht im Kern');
+  const alt = kern.slice(0, start) + "function phoneHref(tel) {\n  return 'tel:' + String(tel || '').replace(/[^\\d+]/g, '');" + kern.slice(ende);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'notfall-tel-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const datei = path.join(tmp, 'vivodepot.html');

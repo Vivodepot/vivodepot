@@ -20,6 +20,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const nodeCrypto = require('node:crypto');
 const { ladeKern } = require('./load-kern.js');
+const { fertigerOrdner } = require('../tools/lib/seiten-fertigen.js');
 
 const WURZEL = path.join(__dirname, '..');
 const KERN = fs.readFileSync(path.join(WURZEL, 'vivodepot.html'), 'utf8');
@@ -100,14 +101,15 @@ test('[Link senden·Antwort·K3] der Schlüssel steht nur im Link, nicht in der 
   assert.equal(payload.url.includes(teile.key), false, 'nicht in der Adresse der Ablage');
 });
 
-/* K4 an der Abholseite: die Funktion binaerDatei aus share/empfangen.js, in einer leeren Umgebung ausgeführt. */
+/* K4 an der Abholseite: die Funktion binaerDatei aus der gefertigten Seite, in einer leeren Umgebung ausgeführt. `quelle` ist das Skript im
+   Repo, `fertig` die ausgelieferte Seite mit crypto/health-link-open.js. */
 function abholseite() {
   const quelle = fs.readFileSync(path.join(WURZEL, 'share', 'empfangen.js'), 'utf8');
-  const a = quelle.indexOf('const BINAER_ENDUNGEN');
-  const e = quelle.indexOf('\n}\n', quelle.indexOf('function binaerDatei(', a)) + 3;
-  assert.ok(a > 0 && e > a, 'Vorbedingung: binaerDatei steht in der Abholseite');
-  const ctx = { TextDecoder, atob, Uint8Array, Object, JSON };
-  vm.runInNewContext(quelle.slice(a, e) + '\nthis.binaerDatei = binaerDatei;', ctx);
+  const fertig = fs.readFileSync(path.join(fertigerOrdner(), 'empfangen.js'), 'utf8');
+  const a = fertig.indexOf('/* ── base64url → Bytes.'), b = fertig.indexOf('function befundZeigen('), c = fertig.indexOf('function binaerDatei(');
+  assert.ok(a > 0 && b > a && c > b, 'Vorbedingung: binaerDatei steht in der Abholseite');
+  const ctx = { TextDecoder, atob, Uint8Array, Object, JSON, URL, SEITEN_MODULE: JSON.parse(/const SEITEN_MODULE = ([\s\S]*?);\n\/\* SEITEN-MODULE:END \*\//.exec(fertig)[1]) };
+  vm.runInNewContext(fertig.slice(a, b) + fertig.slice(c, fertig.indexOf('\n}\n', c) + 3) + '\nthis.binaerDatei = binaerDatei;', ctx);
   return { binaerDatei: ctx.binaerDatei, quelle };
 }
 
@@ -142,7 +144,8 @@ test('[Link senden·Wahl] nach „Antworten“: „Herunterladen“ und „Link 
 });
 
 test('[Link senden·Wege] Antwort und Anlass-Auszug fragen nach dem Weg, die Antwort nur signiert', () => {
-  const rumpf = (name) => { const a = KERN.indexOf('function ' + name + '('); return KERN.slice(a, KERN.indexOf('\n}\n', a)); };
+  // A call by name (_formatFunction) counts as a call of the function behind it.
+  const rumpf = (name) => { const a = KERN.indexOf('function ' + name + '('); return require('../tools/lib/format-code.js').resolveFormatCalls(KERN.slice(a, KERN.indexOf('\n}\n', a)), KERN); };
   const antwortWeg = rumpf('_anfrageAntwortSchreiben');
   // Den Link gibt es nur signiert; die QR-Serie für jede Antwort (U2-ADR-449, Nachtrag 16.11.2026).
   // TODESFALL B (20.11.2026): die Bedingung steht in linkSendenGeht; „Als PDF“ kommt als sechster Weg dazu und kann zuerst den Link öffnen.
@@ -155,28 +158,28 @@ test('[Link senden·Wege] Antwort und Anlass-Auszug fragen nach dem Weg, die Ant
   // B3 (12.11.2026): zwei Wege (PDF, Datei); „Link senden“ bleibt dabei. Seit U-5 Rest (17.11.2026) stehen sie auf der Seite „Fertig“.
   assert.match(anlassWeg, /const wege = _anlassErgebnisWege\(dateiBasis, dateiStamm\);/);
   assert.match(anlassWeg, /anlassFertigZeigen\(\{ stelle, zeit: _anlassFertigZeit\(new Date\(\)\), wege, qr: qrDa, link: LINK_SENDEN_FUER_AUSZUEGE, senden: !!senden \},/);
-  assert.match(anlassWeg, /auszugLinkTeile\(blob, Object\.assign\(\{ mime \}, o\)\), anzeigeName\(def\.titel, STRINGS\.anzeigeSammelAnlass\),/);   // KENNUNG-RUECKFALL-BREITER: der Link nennt den Anlass, sonst den Sammelnamen, nie die Kennung
-  assert.match(anlassWeg, /flowLinkSenden\(\(o\) => auszugLinkTeile\(blob,/);
+  assert.match(anlassWeg, /_calledFormat\('keyedLink', 'from-file'\)\(blob, Object\.assign\(\{ mime \}, o\)\), anzeigeName\(def\.titel, STRINGS\.anzeigeSammelAnlass\),/);   // KENNUNG-RUECKFALL-BREITER: der Link nennt den Anlass, sonst den Sammelnamen, nie die Kennung
+  assert.match(anlassWeg, /flowLinkSenden\(\(o\) => _calledFormat\('keyedLink', 'from-file'\)\(blob,/);
 });
 
 test('[Link senden·Ergebnis] der Dialog: kein Einführungssatz; nach dem Bauen der kurze Gültig-Satz, „Link kopieren“, der QR desselben Links und der Link nur eingeklappt', async () => {
   const { V, document } = ladeKern({ Blob });
   const teile = await V.auszugLinkTeile(new Blob(['{"a":1}'], { type: 'application/json' }), { label: 'Krankenhaus' });
-  V._shlDialogZeigen(teile, { titel: 'Link senden', gueltigBis: V.STRINGS.linkSendenGueltigBis });
+  V._linkDialog(teile, { titel: 'Link senden', gueltigBis: V.STRINGS.linkSendenGueltigBis });
   const html = document.getElementById('modal-inhalt').innerHTML;
   assert.doesNotMatch(html, /Schlüssel/, 'kein Einführungssatz mit „Schlüssel“ (Vorschau 19.10.2026)');
   assert.doesNotMatch(html, /Gültig bis/, 'vor dem Bauen keine Gültig-Zeile (Befund SHL-GUELTIG-NAN, 06.11.2026)');
-  assert.equal(V._shlGueltigZeile(teile, V.STRINGS.linkSendenGueltigBis), 'Gültig bis ' + V.heuteLokal(new Date(teile.exp * 1000)) + '.', 'nach dem Bauen der kurze Gültig-Satz');
-  assert.match(html, /id="shl-url"/); assert.match(html, /id="shl-bauen"/);
+  assert.equal(V._linkValidLine(teile, V.STRINGS.linkSendenGueltigBis), 'Gültig bis ' + V.datumAnzeigen(V.heuteLokal(new Date(teile.exp * 1000))) + '.', 'nach dem Bauen der kurze Gültig-Satz');
+  assert.match(html, /id="link-share-url"/); assert.match(html, /id="link-share-bauen"/);
   /* Das Klicken (Bauen → Host bestätigen → Ergebnis) braucht einen echten DOM; der Test-DOM liefert für querySelector je Aufruf
      ein leeres Element. Geprüft im Browser beim Bilderlauf (Bericht); hier hält die Probe den Quelltext des Ergebnisses. */
-  const a = KERN.indexOf('function _shlLinkKopierenUndQr(');
+  const a = KERN.indexOf('function _linkCopyAndQr(');
   const rumpf = KERN.slice(a, KERN.indexOf('\n}\n', a));
-  assert.match(rumpf, /\.id = 'shl-kopieren'/);
+  assert.match(rumpf, /\.id = 'link-share-kopieren'/);
   assert.match(rumpf, /\.textContent = String\(STRINGS\.linkKopierenKnopf/);
-  assert.match(rumpf, /\.id = 'shl-qr'/);
+  assert.match(rumpf, /\.id = 'link-share-qr'/);
   assert.match(rumpf, /addData\(uri\)/, 'der QR trägt denselben Link');
-  assert.doesNotMatch(KERN, /<textarea id="shl-uri"/, 'kein rohes Textfeld mehr (Freigabe 19.10.2026)');
+  assert.doesNotMatch(KERN, /<textarea id="link-share-uri"/, 'kein rohes Textfeld mehr (Freigabe 19.10.2026)');
   assert.match(rumpf, /createElement\('details'\)/, 'der Link nur eingeklappt');
   assert.match(rumpf, /\.textContent = String\(STRINGS\.linkAnzeigen/, '„Link anzeigen“ aus dem Textsatz');
   assert.match(rumpf, /ui\.toast\(STRINGS\.linkKopiert, 'ok'\)/, 'nach dem Kopieren der Toast');

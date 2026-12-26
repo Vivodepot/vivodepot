@@ -51,9 +51,9 @@ test('[Marken-Adressen·Rot-Beweis] eine zweite Marken-Stelle ist selbst ein Bef
 
 test('[Marken-Adressen] Herkunftsort, Kennungen und Kommentare sind keine Befunde — aber nur genau sie', () => {
   const herkunft = W.herkunftKonstanten();
-  assert.ok(herkunft.includes('VIVODEPOT_HERKUNFT_LINK') && herkunft.includes('DATENSCHUTZ_LINK'), 'aus tools/herkunftsort-register.json');
+  assert.ok(herkunft.includes('HERKUNFT_LINK') && herkunft.includes('DATENSCHUTZ_LINK'), 'aus tools/herkunftsort-register.json');
   const text = [
-    "const VIVODEPOT_HERKUNFT_LINK = 'https://vivodepot.de';",
+    "const HERKUNFT_LINK = 'https://vivodepot.de';",
     "const x = { $id: 'https://vivodepot.de/schemas/anfrage-schema.json' };",
     '// siehe https://vivodepot.de/irgendwo',
     '/* https://share.vivodepot.de/ */',

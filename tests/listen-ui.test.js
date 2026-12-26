@@ -130,7 +130,7 @@ test('2b) listenEintragHinzufuegen ohne Sitzungs-Akteur wirft VOR jeder Mutation
   const { V } = ladeKern();
   await V.depotAnlegen(PW);          // kein akteurSelbstErklaeren
   assert.throws(() => V.listenEintragHinzufuegen('test_sektor', 'kinder', { vorname: 'A' }),
-    /Sitzungs-Akteur/);
+    { code: 'kein-akteur' });
   assert.equal(V.getData().sektoren.test_sektor, undefined, 'keine Liste angelegt');
 });
 
@@ -151,7 +151,7 @@ test('2d) listenEintragAktualisieren mit ungültigem Index wirft', async () => {
   await V.depotAnlegen(PW);
   V.akteurSelbstErklaeren('Inhaberin');
   assert.throws(() => V.listenEintragAktualisieren('test_sektor', 'kinder', 0, { vorname: 'X' }),
-    /außerhalb/);
+    { code: 'listen-index-ausserhalb' });
 });
 
 test('2e) listenEintragEntfernen entfernt Eintrag, stempelt', async () => {
@@ -212,7 +212,7 @@ test('3a) feldInputHTML für typ:ref rendert <select> mit personenVorschlag und 
   V.personHinzufuegen({ name: 'Notar Müller' });
 
   const html = V.feldInputHTML(
-    { id: 'hausarzt', typ: 'ref', entitaet: 'person', rolle: V.PERSON_ROLLEN.ARZT },
+    { id: 'hausarzt', typ: 'ref', entitaet: 'person', rolle: 'arzt' },
     { ref: id1, override: '' });
 
   assert.match(html, /<div class="feld-ref-picker">/);
@@ -232,11 +232,11 @@ test('3a) feldInputHTML für typ:ref rendert <select> mit personenVorschlag und 
 test('3b) feldInputHTML für ref mit entitaet:institution nutzt institutionenVorschlag und Label „Neue Institution"', async () => {
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
-  V.institutionHinzufuegen({ name: 'AOK Bayern', art: V.INSTITUTION_ART.KRANKENKASSE });
-  V.institutionHinzufuegen({ name: 'Sparkasse', art: V.INSTITUTION_ART.BANK });
+  V.institutionHinzufuegen({ name: 'AOK Bayern', art: 'krankenkasse' });
+  V.institutionHinzufuegen({ name: 'Sparkasse', art: 'bank' });
 
   const html = V.feldInputHTML(
-    { id: 'kk', typ: 'ref', entitaet: 'institution', art: V.INSTITUTION_ART.KRANKENKASSE },
+    { id: 'kk', typ: 'ref', entitaet: 'institution', art: 'krankenkasse' },
     null);
   assert.ok(html.includes('AOK Bayern'), 'Krankenkasse in Vorschlag');
   assert.equal(html.includes('Sparkasse'), false, 'Bank NICHT im krankenkasse-Filter');
@@ -307,7 +307,7 @@ test('_institutionFelder: ohne vorgegebene Art alle sechs Felder inkl. Art-Auswa
   assert.equal(JSON.stringify(ids), JSON.stringify(['name', 'art', 'tel', 'adresse', 'email', 'anmerkung']));
   const artFeld = feld.unterFelder.find(u => u.id === 'art');
   assert.equal(artFeld.typ, 'auswahl');
-  assert.equal(artFeld.optionen.length, 13, 'INSTITUTION_ART hat 13 Typen („Person und Institution", 13.08.2026: Arztpraxis + generische Behörde ergänzt; 06.11.2026 U2-ADR-523: Apotheke)');
+  assert.equal(artFeld.optionen.length, 13, 'es gibt 13 Institutions-Arten („Person und Institution", 13.08.2026: Arztpraxis + generische Behörde ergänzt; 06.11.2026 U2-ADR-523: Apotheke)');
   assert.ok(artFeld.optionen.some(o => o.wert === 'krankenhaus' && o.label === 'Krankenhaus'));
   assert.ok(artFeld.optionen.some(o => o.wert === 'arztpraxis' && o.label === 'Arztpraxis'));
   assert.ok(artFeld.optionen.some(o => o.wert === 'behoerde' && o.label === 'Behörde'));
@@ -343,7 +343,7 @@ test('flowRefNeueEntitaet (Institution, ohne vorgegebene Art): Formular zeigt al
   for (const fid of ['name', 'art', 'tel', 'adresse', 'email', 'anmerkung']) {
     assert.match(html, new RegExp('data-edit="' + fid + '"'), fid + ' im Formular');
   }
-  assert.match(html, /<option value="krankenhaus">Krankenhaus<\/option>/, 'Art-Auswahl trägt INSTITUTION_ART-Optionen');
+  assert.match(html, /<option value="krankenhaus">Krankenhaus<\/option>/, 'Art-Auswahl trägt die Institutions-Arten');
 });
 
 test('flowRefNeueEntitaet (Institution, art vom Ref-Kontext vorgegeben): keine Art-Auswahl im Formular', async () => {

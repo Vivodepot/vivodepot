@@ -1,5 +1,7 @@
 'use strict';
 /* Pod-Brücke — Anmeldung am Pod mit Solid-OIDC (U2-ADR-512, Punkt 7).
+   Standard: Solid-OIDC 0.1.0 (Solid Community Group, 28.03.2022)
+   Standard: RFC 9449 (DPoP), RFC 7636 (PKCE), RFC 7591 (dynamische Registrierung), RFC 9207 (iss im Rücksprung)
 
    WARUM EIN EIGENER CLIENT: Die verbreitete Bibliothek @inrupt/solid-client-authn-browser 5.0.1 erzeugt den DPoP-Schlüssel
    fest als exportierbar (solid-client-authn-core, dist/index.mjs, generateDpopKeyPair: generateKeyPair(…, { extractable:
@@ -103,7 +105,7 @@
     return u.protocol === 'https:' || (self.VD_POD_SPIKE === true && u.protocol === 'http:' && (u.hostname === '127.0.0.1' || u.hostname === 'localhost'));
   }
   function ausstellerNormal(a) {
-    var u = new URL(a);
+    var u; try { u = new URL(a); } catch (_) { throw new Error('adresse-form'); }
     if (!sichereAdresse(u)) throw new Error('aussteller-nicht-https');
     u.search = ''; u.hash = '';
     return u.href.replace(/\/?$/, '/');
@@ -131,7 +133,7 @@
       return fetch(konf.registration_endpoint, {
         method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          client_name: 'Vivodepot Pod-Brücke', application_type: 'web', redirect_uris: [rueckspung()],
+          client_name: self.VD_POD_KONFIG.texte['client-name'], application_type: 'web', redirect_uris: [rueckspung()],
           grant_types: ['authorization_code'], response_types: ['code'],
           token_endpoint_auth_method: 'none', id_token_signed_response_alg: 'ES256', dpop_bound_access_tokens: true
         })

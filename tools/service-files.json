@@ -1,0 +1,41 @@
+{
+ "modulTyp": "serviceFiles",
+ "files": [
+  {
+   "path": "abholen/abholen-daten.js",
+   "sha256": "7b114879f7b61033c2e20d72259b63a9ae2036839b303f719193382984e2875b"
+  },
+  {
+   "path": "abholen/smart-patient.js",
+   "sha256": "9cf164991a4bf32c4c52d710e7863fb831fa3cf545aa777727f1079f0b415060"
+  },
+  {
+   "path": "pod/chiffrat-pruefen.js",
+   "sha256": "94876cad22c5a03340be2c546351240e81c04cb72f5f170748c075fcb24f2f75"
+  },
+  {
+   "path": "pod/lws-form.js",
+   "sha256": "11292b7f55469d6816cb7f16920e6a06c0edf6214311764685f68644a610afcf"
+  },
+  {
+   "path": "pod/lws.js",
+   "sha256": "6f8cca1b9c16ce544bbf694b0496759f6984d5cb4689cbdaa09a296e46a9d5be"
+  },
+  {
+   "path": "pod/solid-oidc.js",
+   "sha256": "feb3481e2b756e3854f646983dc260098a4f13a03212e006665f6011a5a49abc"
+  },
+  {
+   "path": "pod/solid-speicher.js",
+   "sha256": "b2bf954d9b11bbde8e79683030b38e2203f34a2ea4545351556c021f5ccb0247"
+  },
+  {
+   "path": "share/austausch/gegenstelle.js",
+   "sha256": "1a5eb29008977b7ba04ce45cde7222bb8d2d98d81c998601d73329253c1cb0dd"
+  },
+  {
+   "path": "share/austausch/smart-backend.js",
+   "sha256": "f063dd240bff925c478af54e3f58f438f16f517ecf29dfa442917151ee1f54f2"
+  }
+ ]
+}

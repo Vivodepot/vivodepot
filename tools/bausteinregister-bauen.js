@@ -39,7 +39,7 @@ const crypto = require('node:crypto');
 const { INDEX_DATEI, indexEintragBauen, indexJsonBauen, vorhandenenIndexLesen } = require('./lib/register-index.js');
 const { LIZENZ, HERAUSGEBER } = require('./lib/feldregister-adressen.js');
 const { formateZeilen } = require('./formate-einbacken.js');   // Formatvorlagen aus der einen Quelle (Umbauplan Gestaltung, Schritt 5)
-const { naviconLinksAusKern } = require('./lib/navicon.js');
+const { naviconLinks } = require('./lib/navicon.js');
 
 const REPO = path.join(__dirname, '..');
 const KERN_PFAD = path.join(REPO, 'vivodepot.html');
@@ -258,7 +258,7 @@ function bauen(opt) {
   return {
     kernStand, bausteine, json, hash,
     pruefsumme: hash + '  ' + JSON_DATEI + '\n',
-    html: seiteHtml(bausteine, kernStand, hash, naviconLinksAusKern(kern).join('\n')),
+    html: seiteHtml(bausteine, kernStand, hash, naviconLinks(o.kernPfad ? { quelle: o.kernPfad } : {})),
     indexEintrag: indexEintragBauen({ achse: INDEX_ACHSE, datei: JSON_DATEI, pruefsummeDatei: PRUEFSUMMEN_DATEI, hash, anzahl: bausteine.length, fassung: { kern: kernStand } }),
   };
 }

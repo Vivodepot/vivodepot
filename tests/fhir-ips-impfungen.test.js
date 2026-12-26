@@ -25,7 +25,7 @@ const JETZT = '2026-11-03T12:00:00Z';
 const DAR_URL = 'http://hl7.org/fhir/StructureDefinition/data-absent-reason';
 const PROFIL = 'http://hl7.org/fhir/uv/ips/StructureDefinition/Immunization-uv-ips';
 // Die Überschrift der Sektion ist ein fester Satz des Begleittexts je Exportsprache; sie wird über dieselbe Kennung gelesen wie im Kern.
-const SPRACHEN = ladeKern({ zusatzBindungen: ['AB_WERK_IPS_BEGLEITTEXT'] }).V.__zusatz.AB_WERK_IPS_BEGLEITTEXT.sprachen;
+const SPRACHEN = ladeKern({ zusatzBindungen: ['AB_WERK_BEGLEITTEXT'] }).V.__zusatz.AB_WERK_BEGLEITTEXT.sprachen;
 const TEXT = 'Tetanus, Diphtherie, Masern (Impfpass im Schrank)';
 const ZEILEN = [{ vaccine: TEXT }];
 
@@ -99,9 +99,9 @@ test('[IPS·Impfungen·Sprache] der Sektionstext steht in der Exportsprache', as
 });
 
 test('[IPS·Impfungen·Rot-Beweis] ohne den Vermerk zum Datum verletzt das Immunization die Regel occurrence[x]', async () => {
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const zeile = "if (u && u.fehlt && u.schreiben) { if (u.konzept) _ipsPfadSetzen(r, u.schreiben, _datenAbwesend()); else r['_' + u.schreiben] = _datenAbwesend(); }";
-  assert.equal(kern.split(zeile).length, 2, 'Vorbedingung: der Vermerk steht genau einmal im Kern');
+  const kern = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));   // mit dem Schreiber formats/fhir-ips.js
+  const zeile = "if (u && u.fehlt && u.schreiben) { if (u.konzept) setAt(resource, u.schreiben, fhir.absent()); else resource['_' + u.schreiben] = fhir.absent(); }";
+  assert.equal(kern.split(zeile).length, 2, 'Vorbedingung: der Vermerk steht genau einmal im Schreiber');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ips-impf-'));
   try {
     const datei = path.join(dir, 'vivodepot.html');
@@ -140,13 +140,13 @@ test('[IPS·Impfungen·Herkunft] eine eingelesene Impfung trägt die Stelle als 
 });
 
 test('[IPS·Impfungen·Herkunft·Rot-Beweis] ohne die feldId fällt die eingelesene Impfung auf die Person zurück', async () => {
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const stelle = "dazu(t, lege(r, t.feld));";
-  assert.equal(kern.split(stelle).length, 3, 'Vorbedingung: die feldId steht an den zwei Ausgabestellen der Tabelle');
+  const kern = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));   // mit dem Schreiber formats/fhir-ips.js
+  const stelle = "b.place(resource, held.origin)";
+  assert.equal(kern.split(stelle).length, 2, 'Vorbedingung: die Herkunft steht an der einen Ausgabestelle der Tabelle');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ips-impf-herk-'));
   try {
     const datei = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(datei, kern.split(stelle).join('dazu(t, lege(r));'));
+    fs.writeFileSync(datei, kern.split(stelle).join('b.place(resource)'));
     const { V } = ladeKern({ htmlPfad: datei, backen: true });
     assert.notDeepEqual(herkunftFunde(await eingelesen(V), 'Praxis Beispielweg'), []);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

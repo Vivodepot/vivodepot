@@ -34,13 +34,16 @@ const altDepot = (schemaVersion) => ({
 });
 
 test('[Stufe 90] Chip-Codes überall und mitgereiste Code-Listen tragen danach die kanonische URI; Fassung wird nicht nachgetragen', () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
   const d = altDepot(89);
   V.depotNormalisieren(d);
   assert.ok(d.schemaVersion >= 90);
   const h = d.sektoren.health;
   assert.deepEqual(h.chronicConditionsDiagnoses[0].code, { system: ICD, code: 'I10.90' }, 'keine version: in welcher Fassung eingegeben wurde, ist unbekannt');
-  assert.deepEqual(h.chronicConditionsDiagnoses[1], { text: 'frei' });
+  // Die Stufe 90 fasst den Eintrag ohne Code nicht an; die Kennung bekommt jeder Eintrag eines Code-Felds von der Stufe 104 (herkunft-je-chip.test.js).
+  const { id, ...frei } = h.chronicConditionsDiagnoses[1];
+  assert.deepEqual(frei, { text: 'frei' });
+  assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-/);
   assert.deepEqual(h.medicationOngoing[0].code, { system: ATC, code: 'C09AA05' });
   assert.equal(h.allergiesMedicationFoodOther[0].code.system, 'http://snomed.info/sct', 'eine URI ohne Alias bleibt');
   assert.equal(d.situationen.pflege.tief.liste[0].code.system, ICD, 'auch tief verschachtelt');
@@ -52,7 +55,7 @@ test('[Stufe 90] Chip-Codes überall und mitgereiste Code-Listen tragen danach d
 });
 
 test('[Stufe 90·Sicherung] die Sicherung verlässt das Depot nicht über den Export', () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
   const d = altDepot(89);
   V.depotNormalisieren(d);
   V.setData(d);
@@ -62,7 +65,7 @@ test('[Stufe 90·Sicherung] die Sicherung verlässt das Depot nicht über den Ex
 });
 
 test('[Stufe 90·Rot-Beweis] ein Depot, das schon auf 90 steht, durchläuft die Stufe nicht — die alte URI bliebe', () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
   const d = altDepot(90);
   V.depotNormalisieren(d);
   assert.equal(d.sektoren.health.chronicConditionsDiagnoses[0].code.system, ICD_ALT,
@@ -70,7 +73,7 @@ test('[Stufe 90·Rot-Beweis] ein Depot, das schon auf 90 steht, durchläuft die 
 });
 
 test('[Stufe 90] zweimal normalisiert ist wie einmal', () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
   const a = altDepot(89); V.depotNormalisieren(a);
   const b = JSON.parse(JSON.stringify(a)); V.depotNormalisieren(b);
   assert.deepEqual(b.sektoren, a.sektoren);

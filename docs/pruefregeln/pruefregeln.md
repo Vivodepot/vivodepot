@@ -2,7 +2,7 @@
 
 <!-- Erzeugt aus pruefregeln.json von tools/pruefregeln-lesbar-erzeugen.js. Nicht von Hand ändern. -->
 
-Fassung 1 · Stand 2026-10-10 · maschinenlesbar: [pruefregeln.json](pruefregeln.json), Schema: [pruefregeln-schema.json](pruefregeln-schema.json)
+Fassung 2 · Stand 2026-12-23 · maschinenlesbar: [pruefregeln.json](pruefregeln.json), Schema: [pruefregeln-schema.json](pruefregeln-schema.json)
 
 Geprüft werden Form und Regeln. Ob der Inhalt einer Vorlage richtig ist, wird nicht geprüft.
 
@@ -345,56 +345,56 @@ Das Werkzeug kennt keinen Schlüssel und öffnet keine Verbindung. Es prüft kei
 
 | Kennung | Schwere | Regel | Grund der App |
 |---|---|---|---|
-| `vorlage.kein-objekt` | abweisung | Die Vorlage ist kein JSON-Objekt. | `kein Template-Objekt` (anfang) |
-| `vorlage.nicht-serialisierbar` | abweisung | Die Vorlage lässt sich nicht als JSON schreiben. | `Template nicht serialisierbar` (anfang) |
-| `vorlage.zu-gross` | abweisung | Die Vorlage ist größer als 70 KB. | `Template zu groß` (anfang) |
+| `vorlage.kein-objekt` | abweisung | Die Vorlage ist kein JSON-Objekt. | `kein-objekt` (kennung) |
+| `vorlage.nicht-serialisierbar` | abweisung | Die Vorlage lässt sich nicht als JSON schreiben. | `nicht-serialisierbar` (kennung) |
+| `vorlage.zu-gross` | abweisung | Die Vorlage ist größer als 70 KB. | `zu-gross` (kennung) |
 | `vorlage.formatfassung-ungueltig` | abweisung | formatFassung ist angegeben, aber keine ganze Zahl ab 1. | `formatfassung-ungueltig` |
 | `vorlage.zu-neu` | abweisung | Die Vorlage trägt eine Formatfassung, die diese Fassung der Anwendung noch nicht kennt. | `vorlage-zu-neu` |
 | `vorlage.nutzlasttyp-widerspruch` | abweisung | nutzlastTyp ist angegeben, heißt aber nicht vivodepot-vorlage, oder die Datei trägt zugleich modulTyp. | `nutzlasttyp-widerspruch` |
 | `vorlage.nutzlasttyp-fehlt` | abweisung | Ab Formatfassung 2 muss die Vorlage nutzlastTyp tragen. | `nutzlasttyp-fehlt` |
 | `vorlage.modul-keine-vorlage` | abweisung | Die Datei trägt modulTyp: sie ist ein Modul und keine Vorlage. | `modul-keine-vorlage` |
-| `vorlage.felder` | abweisung | felder fehlt oder ist leer. | `felder fehlt oder ist leer` (anfang) |
-| `vorlage.feld-kein-objekt` | abweisung | Ein Eintrag in felder ist kein Objekt. | `Feld ist kein Objekt` (anfang) |
-| `vorlage.feldname` | abweisung | Ein Feld hat keinen feldname, oder eine Sprachvariante davon ist leer. | `feldname fehlt` (anfang) |
-| `vorlage.feldname-zu-lang` | abweisung | Ein feldname ist länger als 300 Zeichen. | `feldname zu lang` (anfang) |
-| `vorlage.hilfetext` | abweisung | Ein hilfetext ist angegeben, aber kein Text. | `hilfetext ist kein Text` (anfang) |
-| `vorlage.hilfetext-zu-lang` | abweisung | Ein hilfetext ist länger als 2000 Zeichen. | `hilfetext zu lang` (anfang) |
-| `vorlage.feldtyp` | abweisung | Ein Feld nennt einen feldtyp, den die App nicht kennt. | `unbekannter feldtyp` (anfang) |
-| `vorlage.auswahl-ohne-werte` | abweisung | Ein Auswahlfeld nennt weder codeWerte noch ein codeSystem. | `auswahl/mehrfachauswahl ohne codeWerte und ohne codeSystem` (anfang) |
-| `vorlage.auswahl-codesystem-ohne-liste` | abweisung | Ein Auswahlfeld verweist auf ein codeSystem, zu dem die Vorlage in codeListen keine Liste trägt. | `auswahl/mehrfachauswahl verweist auf codeSystem` (anfang) |
-| `vorlage.codewerte-unvollstaendig` | abweisung | Ein Eintrag in codeWerte ist unvollständig. | `codeWerte unvollständig` (anfang) |
-| `vorlage.freitext-mit-codewerten` | abweisung | Ein Freitextfeld trägt codeWerte. | `freitext mit codeWerte` (anfang) |
-| `vorlage.liste-zu-viele-unterfelder` | abweisung | Ein Listenfeld hat mehr als 40 unterFelder. | `liste mit zu vielen unterFelder` (anfang) |
-| `vorlage.unterfelder-keine-liste` | abweisung | unterFelder ist keine Liste. | `unterFelder ist keine Liste` (anfang) |
-| `vorlage.unterfeld-kein-objekt` | abweisung | Ein Eintrag in unterFelder ist kein Objekt. | `unterFeld ist kein Objekt` (anfang) |
-| `vorlage.unterfeld-feldname` | abweisung | Ein Unterfeld hat keinen feldname. | `unterFeld ohne feldname` (anfang) |
-| `vorlage.unterfeld-feldname-zu-lang` | abweisung | Der feldname eines Unterfelds ist länger als 300 Zeichen. | `unterFeld-feldname zu lang` (anfang) |
-| `vorlage.unterfeld-feldtyp` | abweisung | Ein Unterfeld nennt einen feldtyp, der in einer Liste nicht zulässig ist. | `unterFeld mit unbekanntem feldtyp` (anfang) |
-| `vorlage.unterfeld-auswahl-ohne-werte` | abweisung | Ein Auswahl-Unterfeld nennt keine codeWerte. | `unterFeld-auswahl ohne codeWerte` (anfang) |
-| `vorlage.unterfeld-codewerte-unvollstaendig` | abweisung | Ein Eintrag in den codeWerte eines Unterfelds ist unvollständig. | `unterFeld-codeWerte unvollständig` (anfang) |
-| `vorlage.verweis-mit-codewerten` | abweisung | Ein Verweisfeld trägt codeWerte. | `verweis mit codeWerte` (anfang) |
-| `vorlage.verweis-ohne-ziel` | abweisung | Ein Verweisfeld nennt kein ziel. | `verweis ohne ziel` (anfang) |
-| `vorlage.verweis-adresse` | abweisung | Das ziel eines Verweisfelds ist keine gültige Adresse. | `verweis mit ungültiger Adresse` (anfang) |
-| `vorlage.verweis-nicht-https` | abweisung | Das ziel eines Verweisfelds beginnt nicht mit https:. | `verweis mit unzulässigem Schema` (anfang) |
-| `vorlage.verweis-ohne-bereich` | abweisung | Ein Verweisfeld nennt keinen bereich. | `verweis ohne bereich` (anfang) |
-| `vorlage.codelisten-keine-liste` | abweisung | codeListen ist keine Liste. | `codeListen ist keine Liste` (anfang) |
-| `vorlage.codelisten-zu-viele` | abweisung | Die Vorlage trägt mehr als 20 codeListen. | `zu viele codeListen` (anfang) |
-| `vorlage.codeliste-kein-objekt` | abweisung | Ein Eintrag in codeListen ist kein Objekt. | `codeListe ist kein Objekt` (anfang) |
-| `vorlage.codeliste-systemid` | abweisung | Eine Code-Liste hat keine systemId. | `codeListe ohne systemId` (anfang) |
-| `vorlage.codeliste-systemid-zu-lang` | abweisung | Die systemId einer Code-Liste ist länger als 120 Zeichen. | `codeListe-systemId zu lang` (anfang) |
-| `vorlage.codeliste-ohne-eintraege` | abweisung | Eine Code-Liste hat keine eintraege. | `codeListe ohne eintraege` (anfang) |
-| `vorlage.codeliste-eintraege-unvollstaendig` | abweisung | Ein Eintrag einer Code-Liste ist unvollständig. | `codeListe-eintraege unvollständig` (anfang) |
-| `vorlage.codeliste-herkunft` | abweisung | Die uri einer Code-Liste nennt keine Terminologie, die die App führt. | `codeListe-Herkunft unbekannt` (anfang) |
-| `vorlage.wortlaut` | abweisung | wortlaut ist angegeben, aber kein Text. | `wortlaut ist kein Text` (anfang) |
-| `vorlage.wortlaut-zu-lang` | abweisung | wortlaut ist länger als 61440 Zeichen. | `wortlaut zu lang` (anfang) |
-| `vorlage.wortlaut-ohne-quelle` | abweisung | Die Vorlage trägt einen wortlaut, aber keine wortlautQuelle. Herkunft und Lizenz sind Pflicht. | `wortlaut ohne wortlautQuelle` (anfang) |
-| `vorlage.wortlautquelle-behoerde` | abweisung | wortlautQuelle.behoerde fehlt. | `wortlautQuelle.behoerde fehlt` (anfang) |
-| `vorlage.wortlautquelle-lizenz` | abweisung | wortlautQuelle.lizenz fehlt. | `wortlautQuelle.lizenz fehlt` (anfang) |
-| `vorlage.wortlautquelle-titel` | abweisung | wortlautQuelle.titel fehlt. | `wortlautQuelle.titel fehlt` (anfang) |
-| `vorlage.broschuere-kein-objekt` | abweisung | wortlautQuelleBroschuere ist angegeben, aber kein Objekt. | `wortlautQuelleBroschuere kein Objekt` (anfang) |
-| `vorlage.broschuere-behoerde` | abweisung | wortlautQuelleBroschuere.behoerde fehlt. | `wortlautQuelleBroschuere.behoerde fehlt` (anfang) |
-| `vorlage.broschuere-titel` | abweisung | wortlautQuelleBroschuere.titel fehlt. | `wortlautQuelleBroschuere.titel fehlt` (anfang) |
-| `vorlage.broschuere-url` | abweisung | wortlautQuelleBroschuere.url fehlt. | `wortlautQuelleBroschuere.url fehlt` (anfang) |
+| `vorlage.felder` | abweisung | felder fehlt oder ist leer. | `felder` (kennung) |
+| `vorlage.feld-kein-objekt` | abweisung | Ein Eintrag in felder ist kein Objekt. | `feld-kein-objekt` (kennung) |
+| `vorlage.feldname` | abweisung | Ein Feld hat keinen feldname, oder eine Sprachvariante davon ist leer. | `feldname` (kennung) |
+| `vorlage.feldname-zu-lang` | abweisung | Ein feldname ist länger als 300 Zeichen. | `feldname-zu-lang` (kennung) |
+| `vorlage.hilfetext` | abweisung | Ein hilfetext ist angegeben, aber kein Text. | `hilfetext` (kennung) |
+| `vorlage.hilfetext-zu-lang` | abweisung | Ein hilfetext ist länger als 2000 Zeichen. | `hilfetext-zu-lang` (kennung) |
+| `vorlage.feldtyp` | abweisung | Ein Feld nennt einen feldtyp, den die App nicht kennt. | `feldtyp` (kennung) |
+| `vorlage.auswahl-ohne-werte` | abweisung | Ein Auswahlfeld nennt weder codeWerte noch ein codeSystem. | `auswahl-ohne-werte` (kennung) |
+| `vorlage.auswahl-codesystem-ohne-liste` | abweisung | Ein Auswahlfeld verweist auf ein codeSystem, zu dem die Vorlage in codeListen keine Liste trägt. | `auswahl-codesystem-ohne-liste` (kennung) |
+| `vorlage.codewerte-unvollstaendig` | abweisung | Ein Eintrag in codeWerte ist unvollständig. | `codewerte-unvollstaendig` (kennung) |
+| `vorlage.freitext-mit-codewerten` | abweisung | Ein Freitextfeld trägt codeWerte. | `freitext-mit-codewerten` (kennung) |
+| `vorlage.liste-zu-viele-unterfelder` | abweisung | Ein Listenfeld hat mehr als 40 unterFelder. | `liste-zu-viele-unterfelder` (kennung) |
+| `vorlage.unterfelder-keine-liste` | abweisung | unterFelder ist keine Liste. | `unterfelder-keine-liste` (kennung) |
+| `vorlage.unterfeld-kein-objekt` | abweisung | Ein Eintrag in unterFelder ist kein Objekt. | `unterfeld-kein-objekt` (kennung) |
+| `vorlage.unterfeld-feldname` | abweisung | Ein Unterfeld hat keinen feldname. | `unterfeld-feldname` (kennung) |
+| `vorlage.unterfeld-feldname-zu-lang` | abweisung | Der feldname eines Unterfelds ist länger als 300 Zeichen. | `unterfeld-feldname-zu-lang` (kennung) |
+| `vorlage.unterfeld-feldtyp` | abweisung | Ein Unterfeld nennt einen feldtyp, der in einer Liste nicht zulässig ist. | `unterfeld-feldtyp` (kennung) |
+| `vorlage.unterfeld-auswahl-ohne-werte` | abweisung | Ein Auswahl-Unterfeld nennt keine codeWerte. | `unterfeld-auswahl-ohne-werte` (kennung) |
+| `vorlage.unterfeld-codewerte-unvollstaendig` | abweisung | Ein Eintrag in den codeWerte eines Unterfelds ist unvollständig. | `unterfeld-codewerte-unvollstaendig` (kennung) |
+| `vorlage.verweis-mit-codewerten` | abweisung | Ein Verweisfeld trägt codeWerte. | `verweis-mit-codewerten` (kennung) |
+| `vorlage.verweis-ohne-ziel` | abweisung | Ein Verweisfeld nennt kein ziel. | `verweis-ohne-ziel` (kennung) |
+| `vorlage.verweis-adresse` | abweisung | Das ziel eines Verweisfelds ist keine gültige Adresse. | `verweis-adresse` (kennung) |
+| `vorlage.verweis-nicht-https` | abweisung | Das ziel eines Verweisfelds beginnt nicht mit https:. | `verweis-nicht-https` (kennung) |
+| `vorlage.verweis-ohne-bereich` | abweisung | Ein Verweisfeld nennt keinen bereich. | `verweis-ohne-bereich` (kennung) |
+| `vorlage.codelisten-keine-liste` | abweisung | codeListen ist keine Liste. | `codelisten-keine-liste` (kennung) |
+| `vorlage.codelisten-zu-viele` | abweisung | Die Vorlage trägt mehr als 20 codeListen. | `codelisten-zu-viele` (kennung) |
+| `vorlage.codeliste-kein-objekt` | abweisung | Ein Eintrag in codeListen ist kein Objekt. | `codeliste-kein-objekt` (kennung) |
+| `vorlage.codeliste-systemid` | abweisung | Eine Code-Liste hat keine systemId. | `codeliste-systemid` (kennung) |
+| `vorlage.codeliste-systemid-zu-lang` | abweisung | Die systemId einer Code-Liste ist länger als 120 Zeichen. | `codeliste-systemid-zu-lang` (kennung) |
+| `vorlage.codeliste-ohne-eintraege` | abweisung | Eine Code-Liste hat keine eintraege. | `codeliste-ohne-eintraege` (kennung) |
+| `vorlage.codeliste-eintraege-unvollstaendig` | abweisung | Ein Eintrag einer Code-Liste ist unvollständig. | `codeliste-eintraege-unvollstaendig` (kennung) |
+| `vorlage.codeliste-herkunft` | abweisung | Die uri einer Code-Liste nennt keine Terminologie, die die App führt. | `codeliste-herkunft` (kennung) |
+| `vorlage.wortlaut` | abweisung | wortlaut ist angegeben, aber kein Text. | `wortlaut` (kennung) |
+| `vorlage.wortlaut-zu-lang` | abweisung | wortlaut ist länger als 61440 Zeichen. | `wortlaut-zu-lang` (kennung) |
+| `vorlage.wortlaut-ohne-quelle` | abweisung | Die Vorlage trägt einen wortlaut, aber keine wortlautQuelle. Herkunft und Lizenz sind Pflicht. | `wortlaut-ohne-quelle` (kennung) |
+| `vorlage.wortlautquelle-behoerde` | abweisung | wortlautQuelle.behoerde fehlt. | `wortlautquelle-behoerde` (kennung) |
+| `vorlage.wortlautquelle-lizenz` | abweisung | wortlautQuelle.lizenz fehlt. | `wortlautquelle-lizenz` (kennung) |
+| `vorlage.wortlautquelle-titel` | abweisung | wortlautQuelle.titel fehlt. | `wortlautquelle-titel` (kennung) |
+| `vorlage.broschuere-kein-objekt` | abweisung | wortlautQuelleBroschuere ist angegeben, aber kein Objekt. | `broschuere-kein-objekt` (kennung) |
+| `vorlage.broschuere-behoerde` | abweisung | wortlautQuelleBroschuere.behoerde fehlt. | `broschuere-behoerde` (kennung) |
+| `vorlage.broschuere-titel` | abweisung | wortlautQuelleBroschuere.titel fehlt. | `broschuere-titel` (kennung) |
+| `vorlage.broschuere-url` | abweisung | wortlautQuelleBroschuere.url fehlt. | `broschuere-url` (kennung) |
 | `vorlage.quelle-url-nicht-https` | abweisung | Die url einer Quellenangabe beginnt nicht mit https:. | `.url:schema-nicht-https` (ende) |
 | `vorlage.quelle-url-ungueltig` | abweisung | Die url einer Quellenangabe ist keine gültige Adresse. | `.url:ungueltig` (ende) |
 

@@ -94,6 +94,7 @@ außerhalb dieses Baus — die Registry wächst additiv, wenn der nächste Fund 
    (Kern + zwei weitere), keine geprüft. Das Werkzeug lädt bereits `ladeIssuer()`
    (`tests/load-issuer.js`) und könnte den Wert von dort beziehen, statt ihn erneut zu tippen —
    nicht in diesem Bau geändert, nur benannt.
+   (24.12.2026: geändert. Das Werkzeug fragt den Aussteller, seine Kopie entfällt.)
 4. **`KRYPTO_VERSION_ALLOWLIST`-Kopie in `tools/depot-umschlag-diagnose.js`**: die Kopie trägt
    den Kommentar „von Hand synchron gehalten, s. Test" — der zitierte Test existiert nicht
    (`tests/depot-umschlag-diagnose.test.js` referenziert `KRYPTO_VERSION_ALLOWLIST` an keiner

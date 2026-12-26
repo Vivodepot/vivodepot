@@ -126,13 +126,15 @@ test('[Anführungszeichen] deutsch „…“, französisch « … » mit schmale
   assert.deepEqual([...V.anfuehrungszeichen('en')], ['“', '”']);
 });
 
-/* Tausendertrenner: das Leerzeichen (Französisch) und „ohne“ stehen in TEXTSATZ_REGELN_ERLAUBT, der Prüfer verwarf sie aber
+/* Tausendertrenner: das Leerzeichen (Französisch) und „ohne“ sind erlaubt, der Prüfer verwarf sie aber
    vorher als leeren Text (`!wert.trim()`). Die Probe gilt für jeden Wert der geschlossenen Listen, in Kern und Lese-App
    (dort steht eine zweite Fassung desselben Prüfers). */
 for (const [produkt, laden] of [['Kern', () => kernAus(produktHtml('privat-de')).V], ['Lese-App', () => ladeLesen({ ohneSaat: true }).V]]) {
   test('[Regeln·' + produkt + '] jeder erlaubte Wert einer geschlossenen Liste wird angenommen, auch Leerzeichen und leer', () => {
     const V = laden();
-    for (const [schluessel, werte] of Object.entries(V.TEXTSATZ_REGELN_ERLAUBT)) {
+    // Seit dem 24.12.2026 führt der Kern keine Liste der Trenner mehr: die bisherigen gelten weiter, ein weiteres Satzzeichen (·) auch.
+    const trenner = { dezimaltrenner: [',', '.', '\u066B', '·'], tausendertrenner: ['.', ',', ' ', '', "'", '’', '\u00A0', '\u202F', '\u066C', '·'] };
+    for (const [schluessel, werte] of Object.entries(Object.assign({}, V.TEXTSATZ_REGELN_ERLAUBT, trenner))) {
       if (!Array.isArray(werte)) continue;
       for (const wert of werte) {
         const verworfene = [];
@@ -144,5 +146,11 @@ for (const [produkt, laden] of [['Kern', () => kernAus(produktHtml('privat-de'))
     const verworfene = [];
     V._textsatzRegelnPruefen({ tausendertrenner: '  ', datumsformat: ' ' }, verworfene);
     assert.deepEqual(verworfene.map((v) => v.kennung).sort(), ['regeln.datumsformat', 'regeln.tausendertrenner']);
+    // Rot-Beweis: Ziffer, Buchstabe, Vorzeichen, Markup und mehr als ein Zeichen sind keine Trenner; ein leerer Dezimaltrenner auch nicht.
+    for (const wert of ['1', 'x', '-', '−', '<', '>', '&', '"', ';', '$', ',,', '\n']) for (const k of Object.keys(trenner)) assert.deepEqual(Object.keys(V._textsatzRegelnPruefen({ [k]: wert }, [])), [], k + ' = ' + JSON.stringify(wert));
+    assert.deepEqual(Object.keys(V._textsatzRegelnPruefen({ dezimaltrenner: '' }, [])), []);
+    // Dasselbe Zeichen für beides wäre mehrdeutig: dann ohne Gruppen.
+    assert.equal(V.zahlAnzeigen(1234567.5, { regeln: { dezimaltrenner: ',', tausendertrenner: ',' } }), '1234567,5');
+    assert.equal(V.zahlAnzeigen(1234567.5, { regeln: { dezimaltrenner: ',', tausendertrenner: '.' } }), '1.234.567,5');
   });
 }

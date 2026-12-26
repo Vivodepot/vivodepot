@@ -101,7 +101,8 @@ function kernMitSubdepotPaletteLaden(palette) {
   delete require.cache[require.resolve('./load-kern.js')];
   try {
     const { ladeKern: ladeKernFrisch } = require('./load-kern.js');
-    return { ...ladeKernFrisch(), scratch, wiederherstellen: () => {
+    // Gebacken (23.12.2026): die Bezugsflächen der Prüfung stehen im Erscheinungsbild-Modul; ohne sie gilt keine Palette.
+    return { ...ladeKernFrisch({ backen: true }), scratch, wiederherstellen: () => {
       if (vorher === undefined) delete process.env.KERN_HTML_PATH; else process.env.KERN_HTML_PATH = vorher;
       delete require.cache[require.resolve('./load-kern.js')];
       fs.unlinkSync(scratch);
@@ -136,7 +137,7 @@ test('[Schritt 6·Ende-zu-Ende·Rot-Beweis] eine UNGÜLTIGE gebackene Palette bl
     assert.equal(V._subdepotPaletteAktiv(), null, 'eine ungültige Palette darf nie aktiv werden');
     assert.equal(V.subDepotAkzentFarbe('pfirsich'), 'var(--pfirsich)', 'Rückfall auf die Haus-Palette, unverändert');
     // Seit 09.10.2026 kommt der Haus-Ton aus dem Erscheinungsbild-Modul (_subDepotModulHex), nicht mehr aus _SUBDEPOT_PALETTE_HEX.
-    // Dieser Kern ist ungebacken (KERN_HTML_PATH), darum ist der Modul-Wert hier null — entscheidend ist: nicht der Partner-Hex.
+    // Entscheidend ist: der Modul-Wert, nicht der Partner-Hex.
     assert.equal(V._subDepotAkzentHexAufgeloest('pfirsich'), V._subDepotModulHex('pfirsich'), 'PDF-Pfad fällt ebenso auf den Haus-Ton zurück');
     assert.notEqual(V._subDepotAkzentHexAufgeloest('pfirsich'), kaputt.pfirsich, 'nie der Hex der verworfenen Partner-Palette');
   } finally { wiederherstellen(); }
@@ -145,6 +146,9 @@ test('[Schritt 6·Ende-zu-Ende·Rot-Beweis] eine UNGÜLTIGE gebackene Palette bl
 /* ── produkt-konfektionieren.js — dieselbe Verdrahtung wie beim Partner-Font (Schritt 5) ── */
 const { konfektionieren } = require('../tools/produkt-konfektionieren.js');
 
+// Ein Produkt braucht ein Sprachmodul und eine Marke: die Texte vor dem Start stehen nicht im Kern und nennen {marke}.
+const { DE_MODUL_PFAD, MARKE_VIVODEPOT_PFAD, ORIGINALE_GESUNDHEIT_PFAD } = require('../tools/lib/vier-produkte.js');
+const SPRACHE_UND_MARKE = [DE_MODUL_PFAD, MARKE_VIVODEPOT_PFAD, ORIGINALE_GESUNDHEIT_PFAD];
 function tmpOrdner(praefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), praefix + '-'));
 }
@@ -153,12 +157,12 @@ test('[Schritt 6·Konfektionierung] konfektionieren() mit subdepotPalette schrei
   const zielOhne = tmpOrdner('produkt-konfektionieren-subdepot-ohne');
   const zielMit = tmpOrdner('produkt-konfektionieren-subdepot-mit');
   try {
-    const rOhne = konfektionieren({ ziel: zielOhne, slug: 'privat-de', modulauswahl: [], vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n' });
+    const rOhne = konfektionieren({ ziel: zielOhne, slug: 'privat-de', modulauswahl: [], unsignierteModulDateien: SPRACHE_UND_MARKE, vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n' });
     assert.equal(rOhne.subdepotPalette, false);
     const ohneText = fs.readFileSync(path.join(rOhne.ordner, 'vivodepot.html'), 'utf8');
     assert.match(ohneText, /const AB_WERK_SUBDEPOT_PALETTE_PRODUKT = null;/);
 
-    const rMit = konfektionieren({ ziel: zielMit, slug: 'privat-de', modulauswahl: [], vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n', subdepotPalette: GUELTIGE_PARTNER_PALETTE });
+    const rMit = konfektionieren({ ziel: zielMit, slug: 'privat-de', modulauswahl: [], unsignierteModulDateien: SPRACHE_UND_MARKE, vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n', subdepotPalette: GUELTIGE_PARTNER_PALETTE });
     assert.equal(rMit.subdepotPalette, true);
     const mitText = fs.readFileSync(path.join(rMit.ordner, 'vivodepot.html'), 'utf8');
     assert.match(mitText, /const AB_WERK_SUBDEPOT_PALETTE_PRODUKT = \{"ton":"#a0522d"/);

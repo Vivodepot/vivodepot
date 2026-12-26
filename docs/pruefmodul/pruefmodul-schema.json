@@ -38,6 +38,23 @@
         "b": { "description": "Bindung: Stärke und ValueSet-URL ohne Fassung; die Codes stehen in wertemengen.", "type": "object", "additionalProperties": false, "required": ["staerke", "vs"], "properties": { "staerke": { "enum": ["required", "extensible"] }, "vs": { "$ref": "#/$defs/url" } } }
       }
     },
+    "textId": { "type": "string", "pattern": "^strings:[A-Za-z][A-Za-z0-9]*\\.text$" },
+    "texts": {
+      "description": "Kennungen der Texte, mit denen die Anwendung das Ergebnis zeigt. Fehlt eine, gilt das Dokument als nicht geprüft.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "oneDeviation", "deviations", "deviationsTitle", "notesTitle", "notChecked", "limits", "rules"],
+      "properties": {
+        "passed": { "$ref": "#/$defs/textId" },
+        "oneDeviation": { "$ref": "#/$defs/textId" },
+        "deviations": { "$ref": "#/$defs/textId" },
+        "deviationsTitle": { "$ref": "#/$defs/textId" },
+        "notesTitle": { "$ref": "#/$defs/textId" },
+        "notChecked": { "$ref": "#/$defs/textId" },
+        "limits": { "$ref": "#/$defs/textId" },
+        "rules": { "description": "Je Regelart (min, max, fix, pat, ziel, bindung) der Text der Abweichung.", "type": "object", "additionalProperties": { "$ref": "#/$defs/textId" } }
+      }
+    },
     "fhirStruktur1": {
       "description": "Prüfer-Art fhir-struktur@1: Strukturregeln aus FHIR-Paketen (nur CC0-1.0).",
       "type": "object",
@@ -51,6 +68,7 @@
         "basisPaket": { "$ref": "#/$defs/paketKennung" },
         "fassung": { "type": "integer", "minimum": 1 },
         "erzeugtVon": { "type": "string" },
+        "texts": { "$ref": "#/$defs/texts" },
         "pakete": {
           "type": "array",
           "minItems": 1,

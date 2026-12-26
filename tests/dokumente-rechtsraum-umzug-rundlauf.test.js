@@ -1,6 +1,6 @@
 'use strict';
 /* U2-ADR-505 — Rundlauf-Fidelity fuer den Umzug von `.dokumente` und `.rechtsraumKatalog` aus
-   BUERGERMODUL_BUENDEL in eigene Ab-Werk-Slots (AB_WERK_DOKUMENTE_DE /
+   BUERGERMODUL_BUENDEL in eigene Ab-Werk-Slots (AB_WERK_DOKUMENTE /
    AB_WERK_RECHTSRAUM_KATALOG_QUELLE) — Muster wie `-6c`s dokumentmodule-fidelity-pruefen.js:
    Register aus dem alten Bündel-Stand lesen, gegen den neuen Ab-Werk-Slot vergleichen, IDENTISCH,
    mit einer Positivkontrolle (Rot-Beweis), die eine echte Abweichung tatsächlich findet.
@@ -11,7 +11,7 @@
    längst gelaufen) — Äpfel gegen Birnen. `_dokumenteAusBuendelMaterialisieren()` spleißt
    `dok.vollmachtBmj.steps` PER REFERENZ (kein `JSON.parse(JSON.stringify(...))` wie beim
    Rechtsraum-/Basistemplate-Vorbild) in `VOLLMACHT_BMJ.steps`, und der anschließende Textsatz-Lauf
-   fügt dort `feld.label` HINZU — das mutiert dieselben Objekte, auf die AB_WERK_DOKUMENTE_DE
+   fügt dort `feld.label` HINZU — das mutiert dieselben Objekte, auf die AB_WERK_DOKUMENTE
    zeigt (kein Deep-Freeze, nur die oberste Ebene ist eingefroren). Das ist BESTANDSVERHALTEN,
    nicht neu durch diesen Umbau: dieselbe Splice-ohne-Klon-Form stand schon vorher am
    `BUERGERMODUL_BUENDEL.dokumente`-Weg. Der faire Vergleich lädt darum BEIDE Seiten über
@@ -165,15 +165,15 @@ function vorBmjWortlaut459(pvBmj) {
   return raus;
 }
 
-test('[U2-ADR-505·Rundlauf] .dokumente: alter Bündel-Inhalt === neuer AB_WERK_DOKUMENTE_DE-Inhalt (beide voll gebootet)', () => {
+test('[U2-ADR-505·Rundlauf] .dokumente: alter Bündel-Inhalt === neuer AB_WERK_DOKUMENTE-Inhalt (beide voll gebootet)', () => {
   const altesDokumente = altenKernLesen((V) => {
     assert.ok(V.BUERGERMODUL_BUENDEL.dokumente, 'Vergleichsbasis ungültig: alter Kanon trägt dokumente nicht mehr im Bündel');
     return V.BUERGERMODUL_BUENDEL.dokumente;
   });
   const { ladeKern } = require('./load-kern.js');
   const { V: neu } = ladeKern();
-  /* U2-ADR-507 (Nachtrag 29.10.2026): die Dokumente sind auf drei Regionen verteilt — die Textteile der Patientenverfügung in
-     AB_WERK_DOKUMENTE_DE, der KI-Korpus in AB_WERK_KI_KORPUS, die Schritte von Patientenverfügung und Vollmacht als Bauplan im
+  /* U2-ADR-507 (Nachtrag 29.10.2026): die Dokumente sind verteilt — die Textteile der Patientenverfügung und der
+     KI-Korpus in AB_WERK_DOKUMENTE (je eine Datei), die Schritte von Patientenverfügung und Vollmacht als Bauplan im
      deutschen Rechtsraum-Modul. Zusammengesetzt muss genau der alte Bündel-Inhalt herauskommen. Die Schritte stehen dabei so, wie
      der Motor sie nach dem Textsatz-Lauf trägt: die alte Seite zeigt sie so, weil ihr Splice per Referenz die Labels in die Quelle
      schrieb (Kopf). Der neue Kern liest den Bauplan als Kopie und lässt das Rechtsraum-Modul unverändert; dass der Motor genau den
@@ -181,7 +181,7 @@ test('[U2-ADR-505·Rundlauf] .dokumente: alter Bündel-Inhalt === neuer AB_WERK_
   const de = (neu.AB_WERK_RECHTSRAUM_PRODUKT || []).find((m) => m && m.rechtsraum === 'DE');
   assert.equal(de.typen['living-will'].bauplan.length, neu.PV_BMJ.steps.length, 'der Motor trägt den Bauplan der Patientenverfügung');
   assert.equal(de.typen['enduring-power-of-attorney'].bauplan.length, neu.VOLLMACHT_BMJ.steps.length, 'der Motor trägt den Bauplan der Vollmacht');
-  const neuDok = Object.assign({}, neu.AB_WERK_DOKUMENTE_DE.dokumente, { kiKorpus: neu.AB_WERK_KI_KORPUS.kiKorpus,
+  const neuDok = Object.assign({}, neu.documentTextsAbWerk(), {
     vollmachtBmj: { steps: neu.VOLLMACHT_BMJ.steps } });
   neuDok.pvBmj = Object.assign({}, neuDok.pvBmj, { steps: zifferZurueck(neu.PV_BMJ.steps) });   // v999: die Baustein-Ziffer steht am Schritt
   neuDok.pvBmj = vorBmjWortlaut459(Object.assign({}, neuDok.pvBmj, { steps: ohnePvToreSeitV808(neuDok.pvBmj.steps) }));

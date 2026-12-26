@@ -16,7 +16,7 @@ const path = require('node:path');
 const W = require('../tools/erscheinungsbild-waechter-pruefen.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/grundstil.js').mitGrundstil(require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html')));   // geprüft wird das Gerüst samt Grundstil
 const GRUNDLINIE = JSON.parse(fs.readFileSync(W.GRUNDLINIE, 'utf8'));
 
 test('[Erscheinungsbild·Wächter] der Kern ist grün: kein Profilname, Gestaltung außerhalb genau die Positivliste', () => {
@@ -84,8 +84,14 @@ const NAMENSGRAMMATIK = new RegExp('^(--[a-z0-9-]+|[a-z][a-zA-Z0-9-]*|:root|html
   + '|DOMContentLoaded)$');
 const WERTFORM = /#[0-9a-fA-F]{3}|\d\s*(px|rem|em|%)|rgba?\(|hsla?\(|^\s*-?\d/;
 
+/* A name of a browser interface is a name, even if it looks like a value ('2d'). The rule names the interface and the values its standard
+   defines for that place (HTML, HTMLCanvasElement.getContext: contextId); the same text anywhere else, or another text in that place, counts. */
+const BROWSER_NAMES = Object.freeze({ getContext: ['2d', 'bitmaprenderer', 'webgl', 'webgl2', 'webgpu'] });
+const BROWSER_CALL = new RegExp('\\.(' + Object.keys(BROWSER_NAMES).join('|') + ')\\(\\s*([\'"])([^\'"\\n]*)\\2', 'g');
+const withoutBrowserNames = (code) => code.replace(BROWSER_CALL, (all, method, quote, name) => (BROWSER_NAMES[method].includes(name) ? '.' + method + '(' : all));
+
 function nichtNamen(html) {
-  return zeichenketten(kopfSkriptOhneRegion(html)).filter((s) => !NAMENSGRAMMATIK.test(s) || WERTFORM.test(s));
+  return zeichenketten(withoutBrowserNames(kopfSkriptOhneRegion(html))).filter((s) => !NAMENSGRAMMATIK.test(s) || WERTFORM.test(s));
 }
 
 test('[Erscheinungsbild·Kopf-Skript] außerhalb der Region nur Namen — kein Wert als Zeichenkette (Bedingung Gegenlesung zur W0-Anhebung)', () => {
@@ -102,10 +108,18 @@ test('[Erscheinungsbild·Kopf-Skript·Rot-Beweis] ein eingeschmuggelter Wert wir
   }
 });
 
+test('[Erscheinungsbild·Kopf-Skript·Rot-Beweis] the name of a browser interface counts as a name only at its call', () => {
+  const call = "zf.getContext('2d'";
+  assert.equal(KERN.split(call).length, 2, 'Testvoraussetzung: Anker genau einmal');
+  assert.deepEqual(nichtNamen(KERN.replace(call, "zf.getContext('12px'")), ['12px']);
+  assert.deepEqual(nichtNamen(KERN.replace(call, "zf.setzeWert('2d'")), ['2d']);
+  assert.deepEqual(nichtNamen(KERN.replace('"pflicht": [', '"pflicht": ["2d",')), ['2d']);
+});
+
 test('[Erscheinungsbild·Kopf-Skript·Rot-Beweis] ein Wert im Layout-Vokabular (Form, Fach, Parameter) wird gefunden', () => {
   const stellen = [
-    ['Form mit Farbwert', '"marke": {"kopf":[]', '"marke": {"kopf":["#4F6539"]', '#4F6539'],
-    ['Fach mit px-Maß', '"faecher": ["kopf"', '"faecher": ["12px","kopf"', '12px'],
+    ['Form mit Farbwert', '"marke":{"kopf":[]', '"marke":{"kopf":["#4F6539"]', '#4F6539'],
+    ['Fach mit px-Maß', '"faecher":["kopf"', '"faecher":["12px","kopf"', '12px'],
     ['Parameter mit rgb', '"hilfeForm":["text"', '"hilfeForm":["rgb(0,0,0)","text"', 'rgb(0,0,0)'],
   ];
   for (const [name, alt, neu, fund] of stellen) {

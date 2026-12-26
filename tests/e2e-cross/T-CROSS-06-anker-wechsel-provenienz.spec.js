@@ -69,7 +69,7 @@ test.describe('T-CROSS-06 Provenienz nach Anker-Wechsel', () => {
        selbst liegt hinter dem Verschluss); beide Bausteine sind öffentlich. */
     /* ── Verifikation: PDF-Fuß trägt „Erstellt von Anja“ ──────────────────── */
     const fuss = await k.evaluate(
-      () => { const V = window.__vdOeffentlich; return V.STRINGS.pdfFussErstelltVon + ' ' + V.vollDepotPdfMeta().generierer; },
+      () => { const V = window.__vdOeffentlich; return V.STRINGS.pdfFussErstelltVon.replace('{name}', V.vollDepotPdfMeta().generierer); },
     );
     expect(fuss).toContain(FIX.erwartet.pdfFuss);   // „Erstellt von Anja“
 

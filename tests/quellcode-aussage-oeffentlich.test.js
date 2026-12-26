@@ -26,8 +26,8 @@ function texte() {
 const funde = (liste) => liste.filter((t) => UEBERHOLT.test(t.text)).map((t) => t.wo + ': ' + t.text.slice(0, 80));
 
 test('[Quellcode·öffentlich·Klasse] kein Text sagt, der Quellcode sei nur auf Anfrage oder nicht öffentlich — das Repo ist verlinkt', () => {
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-  assert.match(kern, /const QUELLCODE_LINK = 'https:\/\/github\.com\/vivodepot\/vivodepot';/, 'Kontrolle: das öffentliche Repo ist verlinkt');
+  // Die Adresse nennt das Modul der Urheberin; der gefüllte Kern verlinkt sie.
+  assert.equal(require('./load-kern.js').ladeKern().V.QUELLCODE_LINK, 'https://github.com/vivodepot/vivodepot', 'Kontrolle: das öffentliche Repo ist verlinkt');
   const alle = texte();
   assert.ok(alle.length > 1000, 'Kontrolle: die Texte werden gelesen (' + alle.length + ')');
   assert.deepEqual(funde(alle), []);

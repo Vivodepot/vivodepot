@@ -1,7 +1,7 @@
 # U2-ADR-523 — Fragen am Eintrag und das Blatt für ein Gespräch
 
 **Status:** Angenommen (06.11.2026)
-**Status heute:** gilt, mit Nachtrag 30.11.2026 (Nr. 11 bis 16) — Belege im `konformitaet`-Block unten.
+**Status heute:** gilt, mit Nachträgen 30.11.2026 (Nr. 11 bis 16) und 23.12.2026 (Nr. 17 bis 19) — Belege im `konformitaet`-Block unten.
 **Datum:** 2026-11-06
 **Kategorie:** DATENMODELL, BEDIENUNG
 **Linie:** U2
@@ -177,4 +177,34 @@ konformitaet:
       - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen] mit Angaben: eingebettet wird die QuestionnaireResponse, erkannt als eigenes Gesprächsblatt"
       - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen] nur Fragen: eingebettet bleibt der Questionnaire, der Einleseweg liest ihn"
       - tests/gespraechsblatt-eigen-einlesen.test.js "[Gesprächsblatt·eigen·Rot-Beweis] eine beantwortete Frage geht den Weg der Antworten, ein fremder Fragebogen keinen eigenen"
+```
+
+## Nachtrag 23.12.2026 — Ziele, Vorgaben, Texte und Form des Blatts kommen aus Modulen
+
+**Anlass.** Entscheidung vom 19.12.2026: Der Kern trägt keine Inhalte. Für die Person ändert sich nichts.
+
+17. **Die Schranke bleibt, die Liste zieht um (zu Nr. 3).** Ziel darf weiter nur ein benanntes Feld sein. Die Liste steht im Inhalts-Modul
+    `question-sheet` (`targets`), nicht mehr als `FRAGEN_ZIELFELDER` im Kern; dort heißt sie `QUESTION_TARGETS`. Dasselbe Modul nennt die Vorgabe je Art
+    einer Stelle (heute die laufende Medikation bei einer Apotheke), die Texte, den Weg der Weitergabe und das Wort im Dateinamen.
+18. **Der Kern nennt keinen Standard (zu Nr. 11, 12 und 16).** Questionnaire und QuestionnaireResponse stehen als Vorlagen in der Zeile
+    `question-sheet` der Format-Angaben, ebenso die Merkmale, an denen ein eigenes Blatt beim Einlesen erkannt wird. Der Kern legt Titel, Angaben und Fragen
+    neutral bereit und füllt die Vorlage mit dem einen Motor. Die Dateien sind byte-gleich mit den bisherigen.
+19. **Fehlt eine Angabe,** wird nicht gebaut. Fehlt das Modul zur Laufzeit, nimmt kein Feld eine Frage an; Fragen, die schon im Depot stehen, bleiben.
+
+```yaml
+konformitaet:
+  - aussage: >-
+      Zielfelder, Vorgaben und Texte der Fragen am Eintrag stehen im Modul question-sheet; fehlt eine Angabe, bricht der Bau ab.
+    zustand: erfuellt
+    herkunft: U2-ADR-523, Nachtrag 23.12.2026 Nr. 17, 19
+    pruefung:
+      - tests/question-sheet.test.js "[question-sheet] the core names no target, no default and no text of the sheet"
+      - tests/question-sheet.test.js "[question-sheet·Build] every gap stops the build; the shipped modules pass"
+      - tests/question-sheet.test.js "[question-sheet·Runtime] without the module no field takes a question; questions already in the depot stay"
+  - aussage: >-
+      Eine nicht freigegebene Angabe steht weder in der Datei noch in der Antwort zum Blatt; genannt wird nur ihre Zahl.
+    zustand: erfuellt
+    herkunft: U2-ADR-523, Nachtrag 30.11.2026 Nr. 15 und Nachtrag 23.12.2026 Nr. 18
+    pruefung:
+      - tests/question-sheet.test.js "[question-sheet·Withheld] what the person has not released is counted, never named: neither in the file nor in the filled sheet"
 ```

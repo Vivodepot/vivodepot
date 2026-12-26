@@ -35,13 +35,13 @@ const ohneKommentar = (k) => k.split('\n').filter((z) => !/^\s*(\/\/|\*|\/\*)/.t
 
 // Die Erzeuger des Kerns, je mit der Funktion, die seine Ausgabe hinausgibt (meist er selbst).
 const ERZEUGER = Object.freeze({
-  flowNotfallkartePdf: 'flowNotfallkartePdf',
+  flowCardPdf: 'flowCardPdf',
   uebergabeWiderrufPdfErzeugen: 'uebergabeWiderrufPdfErzeugen',
-  gespraechsblattPdfAusgeben: 'gespraechsblattPdfAusgeben',
+  questionSheetPdf: 'questionSheetPdf',
   _dokumentPdfMitPruefung: 'flowDokumentDateiSichern',
   flowSituationPdf: 'flowSituationPdf',
   anlassPdfAusgeben: 'anlassPdfAusgeben',
-  ipsPdfBlob: 'ipsPdfBlob',   // seit 18.12.2026 baut ipsPdfBlob das Bündel-PDF (auch für den SHL-Link); ipsPdfAusgeben gibt den Blob hinaus
+  documentPdfBlob: 'documentPdfBlob',   // seit 18.12.2026 baut documentPdfBlob das Bündel-PDF (auch für den SHL-Link); documentPdfOutput gibt den Blob hinaus
   flowVollDepotPdf: 'flowVollDepotPdf',
   flowBereichPdf: 'flowBereichPdf',
   antwortPdfAusgeben: 'antwortPdfAusgeben',
@@ -86,9 +86,9 @@ test('[PDF·Einbetten-Frage·Rot-Beweis] ein Erzeuger an der Frage vorbei, eine 
     "dateiAusgeben(pdfBlobGeprueft(doc), basis + '.pdf', 'application/pdf')); }));");
   assert.notEqual(vorbei, KERN, 'die Ersetzung muss greifen');
   assert.ok(befunde(vorbei).some((b) => /^antwortPdfAusgeben: /.test(b)), befunde(vorbei).join('; '));
-  const eigene = KERN.replace('function gespraechsblattPdfAusgeben(m, dateiBasis, questionnaire, opt) {',
-    'function gespraechsblattPdfAusgeben(m, dateiBasis, questionnaire, opt) {\n  _pdfZweckErfragen();');
-  assert.ok(befunde(eigene).includes('gespraechsblattPdfAusgeben: eigene Frage statt der einen Stelle'));
+  const eigene = KERN.replace('function questionSheetPdf(m, fileBase, sheet, opt) {',
+    'function questionSheetPdf(m, fileBase, sheet, opt) {\n  _pdfZweckErfragen();');
+  assert.ok(befunde(eigene).includes('questionSheetPdf: eigene Frage statt der einen Stelle'));
   const neu = KERN + '\nfunction neuesPdf() {\n  _pdfArchivfassungInstallieren(doc);\n}\n';
   assert.ok(befunde(neu).includes('neuer Erzeuger ohne Eintrag: neuesPdf'));
 });
@@ -124,17 +124,17 @@ test('[PDF·Einbetten-Frage·Vorgang] ein Vorgang fragt einmal, jedes weitere PD
 });
 
 test('[PDF·Einbetten-Frage·Vorgang] KBV-PKA-Kette und Anlass (Öffnen, Speichern) geben einen gemeinsamen Vorgang mit', () => {
-  const kbv = KERN.slice(KERN.indexOf("const speichern = () => mitVereinbarung('kbv-pka'"));
-  assert.match(kbv.slice(0, 1500), /const pdfVorgang = pdfAusgabeVorgang\(\);[\s\S]*ipsPdfAusgeben\(b, dateiBasis, \{ titel: STRINGS\.kbvPkaExportLabel, zweck: pdfVorgang \}\)/);
+  const kbv = KERN.slice(KERN.indexOf("const speichern = () => mitVereinbarung(format, (vb)"));
+  assert.match(kbv.slice(0, 1500), /const pdfVorgang = pdfAusgabeVorgang\(\);[\s\S]*documentPdfOutput\(b, dateiBasis, \{ titel, zweck: pdfVorgang, _auswahl: opt && opt\._auswahl \}\)/);
   const anlass = KERN.slice(KERN.indexOf("const bauen = (opt) => mitVereinbarung('anlass:' + def.id"));
   const teil = anlass.slice(0, 12000);   // der Anlass-Weg bis „Fertig“
   assert.match(teil, /const pdfVorgang = pdfAusgabeVorgang\(zweckVorgabe\);/);
-  assert.equal((teil.match(/anlassPdfAusgeben\(a\.datensatz, dateiBasis, Object\.assign\(\{ (?:nurBlob: true, )?zweck: pdfVorgang \}/g) || []).length, 2, 'Öffnen und Speichern');
+  assert.equal((teil.match(/anlassPdfAusgeben\(a\.datensatz, dateiBasis, Object\.assign\(\{ (?:nurBlob: true, )?zweck: pdfVorgang, _auswahl: opt && opt\._auswahl \}/g) || []).length, 2, 'Öffnen und Speichern');
 });
 
 test('[PDF·Einbetten-Frage·Vorgang·Rot-Beweis] ein Speichern mit eigener Frage fiele auf', () => {
   const anlass = KERN.slice(KERN.indexOf("const bauen = (opt) => mitVereinbarung('anlass:' + def.id")).slice(0, 12000);
-  const umgebaut = anlass.replace('Object.assign({ zweck: pdfVorgang }', 'Object.assign({ zweck: zweckVorgabe }');
+  const umgebaut = anlass.replace('Object.assign({ zweck: pdfVorgang, ', 'Object.assign({ zweck: zweckVorgabe, ');
   assert.notEqual(umgebaut, anlass);
-  assert.equal((umgebaut.match(/anlassPdfAusgeben\(a\.datensatz, dateiBasis, Object\.assign\(\{ (?:nurBlob: true, )?zweck: pdfVorgang \}/g) || []).length, 1);
+  assert.equal((umgebaut.match(/anlassPdfAusgeben\(a\.datensatz, dateiBasis, Object\.assign\(\{ (?:nurBlob: true, )?zweck: pdfVorgang, _auswahl: opt && opt\._auswahl \}/g) || []).length, 1);
 });

@@ -219,5 +219,11 @@ test('[Betreuung·Registry] Modul trägt einen Generator mit nichtleeren abschni
   assert.ok(Array.isArray(m.generator.abschnitte) && m.generator.abschnitte.length > 0);
   assert.equal(m.mehrfach, false);
   assert.equal(typeof m.generator.datenLesen, 'function');
-  assert.equal(m.generator.datenLesen.length, 0, 'datenLesen() nimmt kein zeilenId — mehrfach:false wie PV/KI');
+  // One reader for all engines since 23.12.2026: the effect counts, a named row does not change what a single module reads.
+  const d = V.leeresDepot();
+  d.sektoren.advanceCare = { provisionInstruments: [{ id: 'v1', instrument: 'enduring-power-of-attorney' }, { id: 'b1', instrument: 'custodianship-declaration', whatTheCareArrangementShould: 'Probe' }] };
+  V.setData(d);
+  const eigene = JSON.stringify(m.generator.datenLesen());
+  assert.match(eigene, /"Probe"/, 'Vorbedingung: die eigene Zeile ist gelesen');
+  for (const zeile of ['v1', 'b1', 'x']) assert.equal(JSON.stringify(m.generator.datenLesen(zeile)), eigene, 'eine genannte Zeile ändert nichts, mehrfach:false wie PV/KI');
 });

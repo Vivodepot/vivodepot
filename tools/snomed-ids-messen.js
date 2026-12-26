@@ -45,7 +45,8 @@ const ZAHL = /(?<![\w.])\d{6,18}(?![\w.])/g;
    mit der Beziehungen ausgewertet würden. */
 // Die IS-A-Kennung zur Laufzeit gefügt: als Literal fände der SNOMED-Erkenner sie in diesem Werkzeug selbst.
 const IS_A = ['1166', '80003'].join('');
-const HIERARCHIE = new RegExp(String.raw`\$subsumes|\$expand|subsumedBy|\bsubsumes\b|descendantOf|descendant-of|ancestorOf|memberOf|\bECL\b|['"]is-a['"]|\bis-a\b|(?:<<?|\^)\s*\d{6,18}\b|\b` + IS_A + String.raw`\b`);
+// memberOf counts as a word or at the start of a longer name (memberOfValueSet), not inside another word (rememberOffice).
+const HIERARCHIE = new RegExp(String.raw`\$subsumes|\$expand|subsumedBy|\bsubsumes\b|descendantOf|descendant-of|ancestorOf|(?<![A-Za-z])memberOf(?![a-z])|\bECL\b|['"]is-a['"]|\bis-a\b|(?:<<?|\^)\s*\d{6,18}\b|\b` + IS_A + String.raw`\b`);
 
 /* Die Modul-Kennung in einer Editions-URI (`http://snomed.info/sct/<Modul>/version/<Datum>`, RF2-Konvention) ist die Angabe,
    aus welcher Edition ein Code stammt — kein genutztes Konzept. Profile fixieren sie in `coding.version` (KBV-PKA, U2-ADR-471).

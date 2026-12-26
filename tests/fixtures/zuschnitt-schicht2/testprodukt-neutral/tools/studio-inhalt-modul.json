@@ -317,5 +317,71 @@
       "haeufig": [],
       "rolle": "eigene"
     }
-  ]
+  ],
+  "einfachWorte": [
+    {
+      "muster": "Testtext 36",
+      "alle": false,
+      "ersatz": "Testtext 37"
+    },
+    {
+      "muster": "Testtext 38",
+      "alle": false,
+      "ersatz": "Testtext 39"
+    },
+    {
+      "muster": "Testtext 40",
+      "alle": true,
+      "ersatz": "Testtext 41"
+    },
+    {
+      "muster": "Testtext 42",
+      "alle": true,
+      "ersatz": "Testtext 43"
+    },
+    {
+      "muster": "Testtext 44",
+      "alle": true,
+      "ersatz": "Testtext 45"
+    },
+    {
+      "muster": "\\bTemplates\\b",
+      "alle": true,
+      "ersatz": "Vorlagen"
+    },
+    {
+      "muster": "\\bTemplate\\b",
+      "alle": true,
+      "ersatz": "Vorlage"
+    },
+    {
+      "muster": "Testtext 46",
+      "alle": true,
+      "ersatz": "Testtext 47"
+    },
+    {
+      "muster": "Pflichtfelder",
+      "alle": true,
+      "ersatz": "Testtext 48"
+    },
+    {
+      "muster": "Pflichtfeld",
+      "alle": true,
+      "ersatz": "Testtext 49"
+    },
+    {
+      "muster": "Testtext 50",
+      "alle": true,
+      "ersatz": "Testtext 51"
+    },
+    {
+      "muster": "Testtext 52",
+      "alle": true,
+      "ersatz": "Testtext 53"
+    }
+  ],
+  "beitragLizenztext": {
+    "de": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32017D0863",
+    "en": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32017D0863"
+  }
 }

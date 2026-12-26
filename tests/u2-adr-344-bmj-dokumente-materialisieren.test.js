@@ -22,6 +22,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
+const { DOKUMENTE_DE_PFAD } = require('../tools/lib/vier-produkte.js');
+const { vorlageAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
 
 const REPO = path.join(__dirname, '..');
 const KERN = path.join(REPO, 'vivodepot.html');
@@ -47,20 +49,15 @@ function mitTemporaerVeraendertemKern(transform, tun) {
   }
 }
 
-// U2-ADR-505-NACHTRAG (17.09.2026): dieselbe Verschiebung wie bei buendelDokumenteEntfernen
-// oben — `dokumente` lebt in AB_WERK_DOKUMENTE_DE, nicht mehr im Bündel. Ein neues `dokumente`-
-// Objekt wird jetzt über dieselbe Konstante eingespielt, per Textanker statt Bündel-Mutation.
+// Die Texte der Dokumente stehen in der Region AB_WERK_DOKUMENTE (Liste von Moduldateien); eingespielt wird über ihren Textanker.
+function dokumenteRegionSetzen(quelle, dateien) {
+  const begin = '/* AB_WERK_DOKUMENTE:BEGIN */', ende = '/* AB_WERK_DOKUMENTE:END */';
+  const a = quelle.indexOf(begin), e = quelle.indexOf(ende);
+  assert.ok(a >= 0 && e > a, 'Anker AB_WERK_DOKUMENTE nicht gefunden — Test veraltet');
+  return quelle.slice(0, a + begin.length) + '\nconst AB_WERK_DOKUMENTE = ' + JSON.stringify(dateien) + ';\n' + quelle.slice(e);
+}
 function buendelErsetzen(quelle, neuesDokumenteObjekt) {
-  const begin = '/* AB_WERK_DOKUMENTE_DE:BEGIN */';
-  const ende = '/* AB_WERK_DOKUMENTE_DE:END */';
-  const start = quelle.indexOf(begin);
-  assert.ok(start >= 0, 'Anker AB_WERK_DOKUMENTE_DE:BEGIN nicht gefunden — Test veraltet');
-  const endeIdx = quelle.indexOf(ende, start);
-  assert.ok(endeIdx >= 0, 'Anker AB_WERK_DOKUMENTE_DE:END nicht gefunden');
-  const nachEnde = endeIdx + ende.length;
-  const literal = JSON.stringify(JSON.stringify({ modulTyp: 'dokumente', moduleVersion: 1, dokumente: neuesDokumenteObjekt }));
-  const ersatz = begin + '\nconst AB_WERK_DOKUMENTE_DE = Object.freeze(JSON.parse(' + literal + '));\n' + ende;
-  return quelle.slice(0, start) + ersatz + quelle.slice(nachEnde);
+  return dokumenteRegionSetzen(quelle, [{ modulTyp: 'dokumente', moduleVersion: 1, dokumente: neuesDokumenteObjekt }]);
 }
 
 test('[U2-ADR-344·Ausbeute] alle drei Dokumente tragen mindestens einen Schritt im echten Kanon', () => {
@@ -135,7 +132,7 @@ test('[U2-ADR-344·Rot-Beweis a\'] Materialisierung wirft, wenn NICHTS mehr gefu
   assert.equal(entfernt, 14, 'Ausbeute: erwartet werden 14 Datenmarkierungen, gefunden: ' + entfernt);
   assert.notEqual(neu, quelle, 'Ausbeute: die Entfernung muss greifen');
   mitTemporaerVeraendertemKern(() => neu, (laden) => {
-    assert.throws(() => laden(), /null Blockfelder mit einleitungAus\/texteAus gefunden/);
+    assert.throws(() => laden(), /dokumente-ohne-blockfelder/);
   });
 });
 
@@ -168,173 +165,91 @@ test('[U2-ADR-344·Rot-Beweis c] vollständiges Bündel — Generator-Ausgabe by
   assert.deepEqual(erneut.modulDokumentAbschnitte(erneut.KI_MODUL), erwartetKi);
 });
 
-/* NACHTRAG (07.09.2026, 0a) — das native Skelett bleibt leer, das ist keine Restarbeit.
-   0a hat gemessen: 36 Zeilen bleiben nativ (PV_BMJ 14, VOLLMACHT_BMJ 3, KI_KORPUS 19) — Struktur
-   nativ, Werte migriert und leer (§3: Object.freeze sperrt String-Felder gegen Neuzuweisung,
-   ein Array-INHALT bleibt per .splice() erreichbar — deshalb bleibt `steps: []` als Platzhalter
-   stehen, nie geloescht). Das stand bisher NUR als Absicht in §3, keine Probe hielt es fest. Hier
-   die Probe: mit einem Buendel OHNE `dokumente`-Zweig (kein Splice, keine Zuweisung laeuft) muss
-   das native Skelett GENAU seinen Leer-Zustand zeigen — und die vier bewusst nativen KI_KORPUS-
-   Felder (anlageTitel/herkunft/eingangsformel/formhinweis, s. §3: lazy Getter lesen sie weiter)
-   muessen dabei NICHT leer sein, sonst waeren sie heimlich migriert worden. */
-/* U2-ADR-505-NACHTRAG (17.09.2026): `.dokumente` lebt seither NICHT mehr im Bündel, sondern in
-   der eigenen Ab-Werk-Konstante `AB_WERK_DOKUMENTE_DE` (Muster AB_WERK_RECHTSRAUM_DE, dieselbe
-   Bewegung wie U2-ADR-382 für den Rechtsraum-Katalog). Ein `delete buendel.dokumente` hätte darum
-   keine Wirkung mehr — `_BUENDEL_DOKUMENTE` liest nicht mehr vom Bündel-Parameter, sondern
-   unbedingt von `AB_WERK_DOKUMENTE_DE`, sobald `buendel === BUERGERMODUL_BUENDEL` gilt (der
-   Identitäts-Gate bleibt, nur die Quelle dahinter wechselt). Der „kein Bündel-Zweig"-Fall wird
-   jetzt simuliert, indem die Ab-Werk-Konstante selbst geleert wird — ihre BEGIN/END-Marker
-   bleiben ein stabiler Textanker, ein Klammer-Balancierungs-Nachbau des Bündel-Wegs unnötig.  */
-function buendelDokumenteEntfernen(quelle) {
-  const begin = '/* AB_WERK_DOKUMENTE_DE:BEGIN */';
-  const ende = '/* AB_WERK_DOKUMENTE_DE:END */';
-  const start = quelle.indexOf(begin);
-  assert.ok(start >= 0, 'Anker AB_WERK_DOKUMENTE_DE:BEGIN nicht gefunden — Test veraltet');
-  const endeIdx = quelle.indexOf(ende, start);
-  assert.ok(endeIdx >= 0, 'Anker AB_WERK_DOKUMENTE_DE:END nicht gefunden');
-  const nachEnde = endeIdx + ende.length;
-  const ersatz = begin + '\nconst AB_WERK_DOKUMENTE_DE = Object.freeze({});\n' + ende;
-  return ohneBauplanUndKiKorpus(quelle.slice(0, start) + ersatz + quelle.slice(nachEnde));
-}
-/* U2-ADR-507 (Nachtrag 29.10.2026): die Schritte stehen seither als Bauplan im Rechtsraum-Modul und der KI-Korpus in AB_WERK_KI_KORPUS.
-   Der Fall „kein Dokumente-Zweig" leert darum auch diese beiden: der Bauplan wird null, die KI-Region ihre Leerform. */
-function ohneBauplanUndKiKorpus(quelle) {
-  const region = (kennung, fn) => {
-    const begin = '/* ' + kennung + ':BEGIN */', ende = '/* ' + kennung + ':END */';
-    const a = quelle.indexOf(begin), e = quelle.indexOf(ende);
-    assert.ok(a >= 0 && e > a, 'Anker ' + kennung + ' nicht gefunden — Test veraltet');
-    quelle = quelle.slice(0, a + begin.length) + '\n' + fn(quelle.slice(a + begin.length, e)) + '\n' + quelle.slice(e);
-  };
-  region('AB_WERK_KI_KORPUS', () => 'const AB_WERK_KI_KORPUS = null;');
-  region('AB_WERK_RECHTSRAUM_PRODUKT', (innen) => {
-    const m = /^\s*const AB_WERK_RECHTSRAUM_PRODUKT = ([\s\S]*);\s*$/.exec(innen);
-    assert.ok(m, 'AB_WERK_RECHTSRAUM_PRODUKT nicht gebacken — Test veraltet');
-    const module = JSON.parse(m[1]);
-    let geleert = 0;
-    for (const modul of module) for (const t of Object.values(modul.typen || {})) if (Array.isArray(t.bauplan)) { t.bauplan = null; geleert++; }
-    assert.equal(geleert, 2, 'Vorbedingung: Patientenverfügung und Vollmacht tragen je einen Bauplan');
-    return 'const AB_WERK_RECHTSRAUM_PRODUKT = ' + JSON.stringify(module) + ';';
-  });
-  return quelle;
+/* NACHTRAG (24.12.2026) — bis dahin hielt der Kern zwei Hüllen (PV_BMJ, KI_KORPUS) mit benannten, leeren Feldern, und eine Probe hielt ihr
+   Skelett fest (Nachtrag 07.09.2026). Seit „Alles raus aus dem Kern“ (19.12.2026) hält der Kern je Motor nur einen leeren Schrittsatz; welche Teile
+   ein Dokument hat, sagt allein seine Moduldatei. Die Probe prüft jetzt diese Struktur: ohne Module ist jeder Schrittsatz leer, der Kern kennt
+   kein Dokument, und die Eröffnung bleibt leer statt etwas Eigenes zu sagen. */
+function ohneDokumenteUndBauplan(quelle) {
+  let q = dokumenteRegionSetzen(quelle, []);
+  const begin = '/* AB_WERK_RECHTSRAUM_PRODUKT:BEGIN */', ende = '/* AB_WERK_RECHTSRAUM_PRODUKT:END */';
+  const a = q.indexOf(begin), e = q.indexOf(ende);
+  const m = /^\s*const AB_WERK_RECHTSRAUM_PRODUKT = ([\s\S]*);\s*$/.exec(q.slice(a + begin.length, e));
+  assert.ok(m, 'AB_WERK_RECHTSRAUM_PRODUKT nicht gebacken — Test veraltet');
+  const module = JSON.parse(m[1]);
+  let geleert = 0;
+  for (const modul of module) for (const t of Object.values(modul.typen || {})) if (Array.isArray(t.bauplan)) { t.bauplan = null; geleert++; }
+  assert.equal(geleert, 2, 'Vorbedingung: Patientenverfügung und Vollmacht tragen je einen Bauplan');
+  return q.slice(0, a + begin.length) + '\nconst AB_WERK_RECHTSRAUM_PRODUKT = ' + JSON.stringify(module) + ';\n' + q.slice(e);
 }
 
-// Die erwarteten Schluessel je Konstante — STRUKTUR, nicht Zeilenzahl (eine Zahl altert, eine
-// Struktur nicht, 07.09.2026). Ein Kollaps zur einzeiligen Huelle (jemand entfernt
-// Schluessel statt sie leer zu lassen) faellt hier auf, auch wenn die verbliebenen Werte fuer
-// sich genommen noch leer waeren.
-const PV_BMJ_SCHLUESSEL = ['eingangsformel', 'steps', 'verbindlichkeitKlauseln',
-  'reichweiteEinleitung', 'widerrufEinleitung', 'schlussbemerkungen', 'aerztlicheBestaetigung'];
-const VOLLMACHT_BMJ_SCHLUESSEL = ['steps'];
-const KI_KORPUS_SCHLUESSEL = ['anlageTitel', 'herkunft', 'eingangsformel', 'zweckEinleitung',
-  'steps', 'ausschluss', 'alterVertraulichkeit', 'quellenbegrenzung', 'kennzeichnung',
-  'grundverbot', 'widerruf', 'optoutKonflikt', 'schlussformel', 'formhinweis'];
-const KI_KORPUS_BEWUSST_NATIV = ['anlageTitel', 'herkunft', 'eingangsformel', 'formhinweis'];
-
-// Diskriminante fuer den Pruefstand (operating-manual §7.5, eine nicht öffentliche Probe):
-// erhebt, wirft aber selbst NICHT — die aufrufende Probe vergleicht das ERGEBNIS gegen einen
-// benannten Erwartungswert. Eine Funktion, die intern assert.* aufruft, laesst sich nicht per
-// Rueckgabewert-Mutation binden (der Aufruf-Nachweis ersetzt den Funktionsrumpf durch eine feste
-// Rueckgabe und muss beobachten koennen, dass die aufrufende Probe DARAUF reagiert).
-function nativesSkelettErheben(V) {
+// Diskriminante (operating-manual §7.5): erhebt, wirft aber selbst nicht — die aufrufende Probe vergleicht das Ergebnis.
+function leerenSchrittsatzErheben(V) {
   return {
-    pvBmjSchluessel: Object.keys(V.PV_BMJ).sort(),
-    vollmachtBmjSchluessel: Object.keys(V.VOLLMACHT_BMJ).sort(),
-    kiKorpusSchluessel: Object.keys(V.KI_KORPUS).sort(),
-    pvBmjLeer: {
-      stepsLength: V.PV_BMJ.steps.length,
-      eingangsformel: V.PV_BMJ.eingangsformel,
-      verbindlichkeitKlauseln: V.PV_BMJ.verbindlichkeitKlauseln,
-      reichweiteEinleitung: V.PV_BMJ.reichweiteEinleitung,
-      widerrufEinleitung: V.PV_BMJ.widerrufEinleitung,
-      schlussbemerkungen: V.PV_BMJ.schlussbemerkungen,
-      aerztlicheBestaetigung: V.PV_BMJ.aerztlicheBestaetigung,
-    },
-    vollmachtBmjStepsLength: V.VOLLMACHT_BMJ.steps.length,
-    kiKorpusLeer: {
-      stepsLength: V.KI_KORPUS.steps.length,
-      zweckEinleitung: V.KI_KORPUS.zweckEinleitung,
-      ausschluss: V.KI_KORPUS.ausschluss,
-      alterVertraulichkeit: V.KI_KORPUS.alterVertraulichkeit,
-      quellenbegrenzung: V.KI_KORPUS.quellenbegrenzung,
-      kennzeichnung: V.KI_KORPUS.kennzeichnung,
-      grundverbot: V.KI_KORPUS.grundverbot,
-      widerruf: V.KI_KORPUS.widerruf,
-      optoutKonflikt: V.KI_KORPUS.optoutKonflikt,
-      schlussformel: V.KI_KORPUS.schlussformel,
-    },
-    // Die vier bewusst nativen Felder — NICHT leer, sonst waeren sie migriert worden, nicht
-    // architektonisch zurueckgehalten (§3).
-    kiKorpusBewusstNativNichtLeer: Object.fromEntries(
-      KI_KORPUS_BEWUSST_NATIV.map((feld) => [feld, !!(V.KI_KORPUS[feld] && V.KI_KORPUS[feld].length > 0)]),
-    ),
+    schrittsaetze: Object.fromEntries(Object.entries(V.STEP_SETS).map(([name, satz]) => [name, JSON.parse(JSON.stringify(satz))])),
+    dokumente: V.documentTextsAbWerk(),
+    eroeffnung: V._pvEingangsformel(),
   };
 }
+const LEERER_SCHRITTSATZ_ERWARTET = { schrittsaetze: { pv: { steps: [] }, ki: { steps: [] }, vm: { steps: [] } }, dokumente: null, eroeffnung: '' };
 
-const NATIVES_SKELETT_ERWARTET = {
-  pvBmjSchluessel: PV_BMJ_SCHLUESSEL.slice().sort(),
-  vollmachtBmjSchluessel: VOLLMACHT_BMJ_SCHLUESSEL.slice().sort(),
-  kiKorpusSchluessel: KI_KORPUS_SCHLUESSEL.slice().sort(),
-  pvBmjLeer: {
-    stepsLength: 0, eingangsformel: '', verbindlichkeitKlauseln: [],
-    reichweiteEinleitung: '', widerrufEinleitung: '', schlussbemerkungen: [], aerztlicheBestaetigung: '',
-  },
-  vollmachtBmjStepsLength: 0,
-  kiKorpusLeer: {
-    stepsLength: 0, zweckEinleitung: '', ausschluss: '', alterVertraulichkeit: [],
-    quellenbegrenzung: '', kennzeichnung: '', grundverbot: '', widerruf: '',
-    optoutKonflikt: [], schlussformel: '',
-  },
-  kiKorpusBewusstNativNichtLeer: Object.fromEntries(KI_KORPUS_BEWUSST_NATIV.map((f) => [f, true])),
-};
-
-test('[U2-ADR-344·Natives-Skelett] ohne Buendel-Zweig "dokumente" bleibt PV_BMJ/VOLLMACHT_BMJ/KI_KORPUS beim nativen Leer-Zustand', () => {
-  mitTemporaerVeraendertemKern(
-    (q) => buendelDokumenteEntfernen(q),
-    (laden) => {
-      const erhoben = nativesSkelettErheben(laden().V);
-      assert.deepEqual(erhoben, NATIVES_SKELETT_ERWARTET);
-    },
-  );
+test('[U2-ADR-344·Leerer-Schrittsatz] ohne Dokumente und Bauplan hält der Kern je Motor nur einen leeren Schrittsatz', () => {
+  mitTemporaerVeraendertemKern(ohneDokumenteUndBauplan, (laden) => {
+    assert.deepEqual(leerenSchrittsatzErheben(laden().V), LEERER_SCHRITTSATZ_ERWARTET);
+  });
 });
 
-test('[U2-ADR-344·Natives-Skelett·Rot-Beweis Struktur] ein entfernter Schluessel wird gefunden — nicht nur ein geleerter Wert', () => {
-  mitTemporaerVeraendertemKern(
-    (q) => {
-      const ohneBuendel = buendelDokumenteEntfernen(q);
-      // Simuliert einen Kollaps zur Huelle: `optoutKonflikt` verschwindet ganz, statt leer zu bleiben.
-      const anker = 'optoutKonflikt: [],';
-      assert.ok(ohneBuendel.includes(anker), 'Anker fuer KI_KORPUS.optoutKonflikt nicht gefunden — Test veraltet');
-      return ohneBuendel.replace(anker, '');
-    },
-    (laden) => {
-      const erhoben = nativesSkelettErheben(laden().V);
-      assert.notDeepEqual(erhoben.kiKorpusSchluessel, NATIVES_SKELETT_ERWARTET.kiKorpusSchluessel,
-        'ein entfernter Schluessel muss die Schluesselmenge sichtbar aendern');
-      assert.throws(() => assert.deepEqual(erhoben, NATIVES_SKELETT_ERWARTET), assert.AssertionError);
-    },
-  );
+test('[U2-ADR-344·Leerer-Schrittsatz·Rot-Beweis] ein Text, den der Kern selbst an einen Schrittsatz schreibt, wird gefunden', () => {
+  mitTemporaerVeraendertemKern((q) => {
+    const anker = "Object.freeze({ steps: [] })])));";
+    assert.ok(q.includes(anker), 'Anker des leeren Schrittsatzes nicht gefunden — Test veraltet');
+    return ohneDokumenteUndBauplan(q).replace(anker, "Object.freeze({ steps: [], eingangsformel: 'x' })])));");
+  }, (laden) => {
+    assert.throws(() => assert.deepEqual(leerenSchrittsatzErheben(laden().V), LEERER_SCHRITTSATZ_ERWARTET), assert.AssertionError);
+  });
 });
 
-test('[U2-ADR-344·Natives-Skelett·Rot-Beweis Wert] ein bewusst natives Feld, das jemand versehentlich leert, wird gefunden', () => {
-  mitTemporaerVeraendertemKern(
-    (q) => {
-      const ohneBuendel = buendelDokumenteEntfernen(q);
-      // Simuliert genau den Fehler, vor dem dieser Waechter schuetzt: jemand "raeumt das Skelett
-      // auf" und leert ein bewusst natives Feld, weil es wie migrierbarer Rest aussieht.
-      // Seit dem Durchklick-Befund P-EN-9 (17.09.2026) ist `herkunft` ein GETTER auf STRINGS
-      // statt eines Literals (dieselbe Sprach-Getter-Bauform wie anlageTitel/eingangsformel/
-      // formhinweis) — der Anker simuliert die Verstuemmelung jetzt am Getter-Rumpf.
-      const anker = /get herkunft\(\) \{ return STRINGS\.kiHerkunft; \},/;
-      assert.ok(anker.test(ohneBuendel), 'Anker fuer KI_KORPUS.herkunft nicht gefunden — Test veraltet');
-      return ohneBuendel.replace(anker, "get herkunft() { return ''; },");
-    },
-    (laden) => {
-      const erhoben = nativesSkelettErheben(laden().V);
-      assert.equal(erhoben.kiKorpusBewusstNativNichtLeer.herkunft, false,
-        'die Verstuemmelung muss greifen — sonst prueft dieser Rot-Beweis nichts');
-      assert.throws(() => assert.deepEqual(erhoben, NATIVES_SKELETT_ERWARTET), assert.AssertionError);
-    },
-  );
+/* Die Textteile beider Verfügungen je Name (bis 24.12.2026 als leere Felder im Kern festgehalten): jeder ist da und nicht leer. Die vier Sätze der
+   KI-Verfügung, die im Textsatz stehen (Titel, Herkunft, Eingangsformel, Formhinweis), nennt das Dokumentmodul mit ihrem Schlüssel. */
+const TEXTTEILE = Object.freeze({
+  pvBmj: ['eingangsformel', 'verbindlichkeitKlauseln', 'reichweiteEinleitung', 'widerrufEinleitung', 'schlussbemerkungen', 'aerztlicheBestaetigung'],
+  kiKorpus: ['zweckEinleitung', 'steps', 'ausschluss', 'alterVertraulichkeit', 'quellenbegrenzung', 'kennzeichnung', 'grundverbot', 'widerruf', 'optoutKonflikt', 'schlussformel'],
+});
+const KI_SAETZE = Object.freeze(['kiAnlageTitel', 'kiHerkunft', 'kiEingangsformel', 'kiFormhinweis']);
+function textteilMaengel(dokumente, strings, module) {
+  const voll = (w) => (Array.isArray(w) ? w.length > 0 && w.every(voll) : typeof w === 'string' ? w.trim() !== '' : !!w && typeof w === 'object');
+  return Object.entries(TEXTTEILE).flatMap(([id, teile]) => {
+    const d = (dokumente || {})[id] || {};
+    return teile.filter((t) => !voll(d[t])).map((t) => id + '.' + t).concat(Object.keys(d).filter((t) => !teile.includes(t)).map((t) => id + '.' + t + ' unbekannt'));
+  }).concat(KI_SAETZE.filter((k) => !voll(strings[k]) || !module.includes('"satz": "' + k + '"')));
+}
+test('[U2-ADR-344·Textteile] jeder Textteil beider Verfügungen ist da und nicht leer; Rot-Beweis: ein fehlender, ein geleerter, ein fremder', () => {
+  const { V } = ladeKern();
+  const module = ['vorsorge-ablauf', 'vorsorge-dokumente'].map((n) => fs.readFileSync(path.join(REPO, 'tools/inhalt-module/' + n + '-inhalt-modul.json'), 'utf8')).join('\n');
+  const kopie = () => JSON.parse(JSON.stringify(V.documentTextsAbWerk()));
+  assert.deepEqual(textteilMaengel(kopie(), V.STRINGS, module), []);
+  const rot = (aendern) => { const d = kopie(); aendern(d); return textteilMaengel(d, V.STRINGS, module); };
+  assert.deepEqual(rot((d) => { delete d.kiKorpus.optoutKonflikt; }), ['kiKorpus.optoutKonflikt']);
+  assert.deepEqual(rot((d) => { d.pvBmj.schlussbemerkungen = []; }), ['pvBmj.schlussbemerkungen']);
+  assert.deepEqual(rot((d) => { d.pvBmj.zusatz = 'x'; }), ['pvBmj.zusatz unbekannt']);
+  assert.deepEqual(textteilMaengel(kopie(), Object.assign({}, V.STRINGS, { kiHerkunft: '' }), module), ['kiHerkunft']);
+});
+
+test('[U2-ADR-344·Neues-Dokument] ein Dokument unter anderem Namen, mit eigener Eröffnung und eigenem Assistenten, entsteht allein durch Module', () => {
+  // Same product, only modules changed: the engine names another text root and the document file brings the text under it.
+  mitTemporaerVeraendertemKern((q) => {
+    const de = JSON.parse(fs.readFileSync(vorlageAufloesen(REPO, DOKUMENTE_DE_PFAD), 'utf8'));
+    const umbenannt = { modulTyp: 'dokumente', moduleVersion: 1, dokumente: { directivaAnticipada: Object.assign({}, de.dokumente.pvBmj, {
+      eingangsformel: 'Yo, (Name, Vorname, geboren am, wohnhaft in), dispongo:' }) }, korpusWizard: de.korpusWizard };
+    const neu = dokumenteRegionSetzen(q, [umbenannt]).replaceAll('"schrittsatz":"pvBmj"', '"schrittsatz":"directivaAnticipada"')
+      .replaceAll('"dokument":"pvBmj"', '"dokument":"directivaAnticipada"');
+    assert.ok(!neu.includes('"schrittsatz":"pvBmj"'), 'Vorbedingung: der alte Name ist aus dem Modul weg');
+    return neu;
+  }, (laden) => {
+    const { V } = laden();
+    assert.equal(V._pvEingangsformel(), 'Yo, (Name, Vorname, geboren am, wohnhaft in), dispongo:');
+    assert.ok(V.STEP_SETS.pv.steps.length > 10 && V.WIZARD_BY_ID.pvwiz.schritte.length > 10, 'Schritte und Assistent wie zuvor');
+    assert.ok(V.PV_MODUL.abschnitte.some((a) => (a.bloecke || []).some((b) => b.texteAus && Array.isArray(b.texte) && b.texte.length)), 'die Klauseln kommen an');
+  });
 });
 
 test('[U2-ADR-344·Textsatz-Klasse] pvwiz/kiwiz-Schritte tragen frage/hilfetext nach der Materialisierung', () => {
@@ -356,13 +271,9 @@ test('[U2-ADR-344·Textsatz-Klasse] pvwiz/kiwiz-Schritte tragen frage/hilfetext 
   }
 });
 
-/* ── Konvention (operating-manual §7.5): Deklaration per REFERENZ, nicht per Zeichenkette ──
-   Der Aufruf-Nachweis ersetzt `nativesSkelettErheben` durch eine feste Rückgabe und prüft,
-   ob der benannte Test DARAUF reagiert (rot wird) — genau deshalb erhebt die Diskriminante
-   nur noch und wirft selbst nicht mehr; die Probe vergleicht das Ergebnis gegen
-   NATIVES_SKELETT_ERWARTET. */
+/* ── Konvention (operating-manual §7.5): Deklaration per Referenz, nicht per Zeichenkette. */
 module.exports = {
   PROBEN: [
-    { fuer: 'Natives-Skelett] ohne Buendel-Zweig', diskriminante: nativesSkelettErheben },
+    { fuer: 'Leerer-Schrittsatz] ohne Dokumente und Bauplan', diskriminante: leerenSchrittsatzErheben },
   ],
 };

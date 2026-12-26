@@ -9,7 +9,7 @@ const path = require('node:path');
 const W = require('../tools/geruest-anordnung-pruefen.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
 const GL = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'geruest-anordnung-grundlinie.json'), 'utf8'));
 const mitSkript = (js) => KERN.replace('</body>', '<script>\n' + js + '\n</script>\n</body>');
 const neue = (html, opt) => W.abgleichen(W.messen(html, opt), GL).filter((f) => f.startsWith('neu'));

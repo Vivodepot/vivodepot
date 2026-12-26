@@ -100,7 +100,10 @@ function schalenStand(html) {
   return m ? Number(m[1]) : null;
 }
 
-function pruefen({ html = fs.readFileSync(KERN, 'utf8'), grundlinie = JSON.parse(fs.readFileSync(GRUNDLINIE, 'utf8')), namen = profilNamen() } = {}) {
+// Der Grundstil (tools/erscheinung/grundstil/) wird mitgeprüft: die Stilelemente sind im Repo leer, ihr Text kommt beim Bau dazu.
+const _mitGrundstil = (html) => require('./lib/grundstil.js').mitGrundstil(html);
+
+function pruefen({ html = _mitGrundstil(fs.readFileSync(KERN, 'utf8')), grundlinie = JSON.parse(fs.readFileSync(GRUNDLINIE, 'utf8')), namen = profilNamen() } = {}) {
   const fehler = [];
   for (const f of profilNamenFunde(html, namen)) fehler.push('Profilname „' + f.name + '" im Gerüst (' + f.wo + '): ' + f.stelle);
   const ist = gestaltungAusserhalb(html);
@@ -115,7 +118,7 @@ function pruefen({ html = fs.readFileSync(KERN, 'utf8'), grundlinie = JSON.parse
 
 function main(argv) {
   const dok = argv.includes('--dokument') ? argv[argv.indexOf('--dokument') + 1] : null;
-  const html = fs.readFileSync(dok ? path.resolve(dok) : KERN, 'utf8');
+  const html = _mitGrundstil(fs.readFileSync(dok ? path.resolve(dok) : KERN, 'utf8'));
   const grundlinie = JSON.parse(fs.readFileSync(GRUNDLINIE, 'utf8'));
   const e = pruefen({ html, grundlinie });
   if (argv.includes('--grundlinie-schreiben')) {

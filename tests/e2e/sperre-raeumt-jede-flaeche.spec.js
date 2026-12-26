@@ -53,7 +53,7 @@ async function reste(page) {
     document.querySelectorAll('input, textarea').forEach((el) => { if (el.value) werte.push(el.value); });
     const alles = document.documentElement.outerHTML + '\n' + document.title + '\n' + werte.join('\n');
     const r = Object.keys(marken).filter((k) => alles.includes(marken[k]));
-    for (const id of ['pv-dok-overlay', 'hilfe-overlay', 'notfallblatt-overlay']) if (document.getElementById(id)) r.push('#' + id);
+    for (const id of ['pv-dok-overlay', 'hilfe-overlay', 'sheet-overlay']) if (document.getElementById(id)) r.push('#' + id);
     const haken = document.getElementById('probe-haken');
     if (haken && haken.checked) r.push('#probe-haken');
     return r.sort();
@@ -84,7 +84,7 @@ async function flaechenFuellen(page) {
     const rahmen = document.createElement('iframe'); rahmen.title = m.druckrahmen; document.body.appendChild(rahmen);
     V.dokumentOeffnen('patientenverfuegung');
     document.getElementById('pv-dok-overlay').appendChild(neu(m.name));   // unabhängig davon, ob die Vorlage den Namen druckt
-    V.notfallblattOeffnen();
+    V.openHandSheet('password');
   }, MARKEN);
   await page.evaluate(() => document.querySelector('[data-hilfe]').click());
 }
@@ -113,7 +113,7 @@ for (const [weg, sperren] of Object.entries(WEGE)) {
     await flaechenFuellen(page);
     const vorher = await reste(page);
     expect(vorher, 'Aufbau: jede Fläche trägt vor der Sperre ihre Marke').toEqual(
-      [...Object.keys(MARKEN), '#pv-dok-overlay', '#hilfe-overlay', '#notfallblatt-overlay', '#probe-haken'].sort());
+      [...Object.keys(MARKEN), '#pv-dok-overlay', '#hilfe-overlay', '#sheet-overlay', '#probe-haken'].sort());
     expect(await spricht(page), 'Aufbau: die Stimme liest').toBe(true);
 
     await sperren(page);

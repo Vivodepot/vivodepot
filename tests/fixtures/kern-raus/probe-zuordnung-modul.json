@@ -1,0 +1,19 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "probe-zuordnung",
+  "moduleVersion": 1,
+  "herkunft": "probe",
+  "zeilen": [
+    {
+      "feld": "givenName",
+      "ziel": "probe.rufname"
+    },
+    {
+      "feld": "birthDate",
+      "ziel": "probe.tag",
+      "transform": {
+        "wandler": "isodatum.transform@1"
+      }
+    }
+  ]
+}

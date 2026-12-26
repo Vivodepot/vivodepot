@@ -1,0 +1,47 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "standards-seite",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "STANDARDS_SEITE",
+  "eintraege": {
+    "standards": [
+      {"id":"provider-credential","name":"{marke}-Anbieter-Zertifikat (JWS)","herausgeber":"{marke}","fassung":"","richtung":["empfangen","pruefen"],"export":[],"import":["provider-credential"]},
+      {"id":"vivodepot-anlass","name":"{marke}-Anlass-Auszug (JSON)","herausgeber":"{marke}","fassung":"","richtung":["lesen","schreiben"],"export":[],"import":["vivodepot-datensatz"]},
+      {"id":"vivodepot-antwort-jws","name":"{marke}-Antwort an eine Stelle, signiert (JWS)","herausgeber":"{marke}","fassung":"","richtung":["schreiben","lesen"],"export":[],"import":["vivodepot-antwort-eigen"]},
+      {"id":"vivodepot-beta","name":"{marke}-Beta-Sicherung ({marke}-Format, Beta-Fassung)","herausgeber":"{marke}","fassung":"","richtung":["lesen"],"export":[],"import":["vivodepot-beta"]},
+      {"id":"vivodepot-vollexport","name":"{marke}-Depotsicherung ({marke}-Format)","herausgeber":"{marke}","fassung":"","richtung":["schreiben","lesen"],"export":[],"import":["json"]},
+      {"id":"vivodepot-vereinbarung-begleitdatei","name":"{marke}-Vereinbarung als Begleitdatei (JSON)","herausgeber":"{marke}","fassung":"","richtung":["schreiben","lesen"],"export":[],"import":["vivodepot-vereinbarung-bedingung"]},
+      {"id":"open-badges-3","name":"1EdTech Open Badges 3.0 (OpenBadgeCredential / AchievementCredential)","herausgeber":"1EdTech Consortium","fassung":"3.0","richtung":["empfangen","verwahren","vorzeigen"],"export":[],"import":["openbadges-3-extern"]},
+      {"id":"elm-selbstauskunft","name":"Bildungsangaben ({marke}-Format, JSON; Felder mit dem European Learning Model abgeglichen)","herausgeber":"{marke}","fassung":"","richtung":["selbstauskunft-ausgeben","lesen"],"export":["bildungsangaben"],"import":["bildungsangaben"]},
+      {"id":"dqr","name":"Deutscher Qualifikationsrahmen (DQR), Niveaus 1–8","herausgeber":"Bund und Länder (Bundesbildungsministerium, Bundeswirtschaftsministerium, KMK, WMK)","fassung":"","richtung":["empfangen","verwahren"],"export":[],"import":["edci-europass-extern"]},
+      {"id":"dpv-iso-27560-einwilligung","name":"Einwilligungs-Datensatz nach ISO/IEC TS 27560:2023 in DPV (W3C DPVCG, Consent Records and Receipts)","herausgeber":"W3C Data Privacy Vocabularies and Controls Community Group","fassung":"","richtung":["schreiben","lesen"],"export":[],"import":["vivodepot-widerruf-eigen"]},
+      {"id":"eqf","name":"Europäischer Qualifikationsrahmen (EQF), Niveaus 1–8","herausgeber":"Europäische Kommission / Amt für Veröffentlichungen der EU","fassung":"","richtung":["empfangen","verwahren"],"export":[],"import":["edci-europass-extern"]},
+      {"id":"edc-ap","name":"European Digital Credentials for Learning — Anwendungsprofil (SHACL, edc-generic-full)","herausgeber":"Europäische Kommission, GD EMPL (DEMP)","fassung":"1.1.0","richtung":["empfangen","verwahren","vorzeigen"],"export":[],"import":["edci-europass-extern"]},
+      {"id":"fhir-r4-observation","name":"FHIR R4 Observation","herausgeber":"HL7 International","fassung":"4.0.1","richtung":["schreiben"],"export":["fhir-messwerte"],"import":[]},
+      {"id":"fhir-r4-questionnaire","name":"FHIR R4 Questionnaire","herausgeber":"HL7 International","fassung":"4.0.1","richtung":["lesen","schreiben"],"export":[],"import":["vivodepot-gespraechsblatt-eigen"]},
+      {"id":"fhir-r4-questionnaireresponse","name":"FHIR R4 QuestionnaireResponse","herausgeber":"HL7 International","fassung":"4.0.1","richtung":["lesen","schreiben"],"export":[],"import":["fhir-questionnaire-response"]},
+      {"id":"fim-baukasten-xdatenfelder","name":"FIM-Baustein Datenfelder (XDatenfelder; Bezug je Angabe auf Kennung und Fassung des Bausteins)","herausgeber":"FITKO (Föderale IT-Kooperation)","fassung":"","richtung":["schreiben","lesen"],"export":["fim-json","xoev-verwaltung"],"import":["fim-json","xoev-verwaltung"]},
+      {"id":"eu-lab","name":"HL7 Europe Laboratory Report","herausgeber":"HL7 Europe","fassung":"2.0.0","richtung":["lesen","schreiben"],"export":[],"import":["fhir-lab"]},
+      {"id":"eu-eps","name":"HL7 Europe Patient Summary","herausgeber":"HL7 Europe","fassung":"1.0.0-ballot","richtung":["schreiben"],"export":["fhir-ips"],"import":[]},
+      {"id":"ips","name":"International Patient Summary Implementation Guide","herausgeber":"HL7 International / Patient Care","fassung":"2.0.0","richtung":["schreiben","lesen"],"export":["fhir-ips"],"import":["fhir-ips"]},
+      {"id":"icalendar-2","name":"Internet Calendaring and Scheduling Core Object Specification (iCalendar)","herausgeber":"IETF","fassung":"RFC 5545","richtung":["schreiben"],"export":["ics-vorsorge"],"import":[]},
+      {"id":"isik-dokumente","name":"ISiK Basismodul Stufe 6, Profil ISiKDokumentenMetadaten (DocumentReference)","herausgeber":"gematik GmbH","fassung":"6.0.0","richtung":["schreiben","lesen"],"export":["isik"],"import":["isik"]},
+      {"id":"iso-13616-iban","name":"ISO 13616 IBAN (Länge je Land, Prüfziffer nach ISO 7064 mod 97-10)","herausgeber":"ISO; Registration Authority SWIFT","fassung":"","richtung":["lesen","pruefen"],"export":[],"import":["camt053"]},
+      {"id":"camt-053","name":"ISO 20022 camt.053 BankToCustomerStatement","herausgeber":"ISO 20022 Registration Authority (SWIFT)","fassung":"camt.053.001","richtung":["lesen"],"export":[],"import":["camt053"]},
+      {"id":"iso-4217","name":"ISO 4217 Währungscodes","herausgeber":"ISO; Maintenance Agency SIX Group","fassung":"","richtung":["schreiben","lesen"],"export":[],"import":["camt053"]},
+      {"id":"kbv-mio-pka","name":"KBV MIO Patientenkurzakte (Notfalldaten und persönliche Erklärungen)","herausgeber":"Kassenärztliche Bundesvereinigung (KBV)","fassung":"1.0.0","richtung":["schreiben","lesen"],"export":["fhir-ips","kbv-pka"],"import":["kbv-pka"]},
+      {"id":"sd-jwt-vc","name":"SD-JWT-based Verifiable Digital Credentials (SD-JWT VC)","herausgeber":"IETF OAuth Working Group","fassung":"","richtung":["selbstauskunft-ausgeben","lesen"],"export":["sd-jwt-vc-identitaet","sd-jwt-vc-finanzen","sd-jwt-vc-sozialversicherung"],"import":["sd-jwt-vc-identitaet","sd-jwt-vc-finanzen","sd-jwt-vc-sozialversicherung"]},
+      {"id":"snomed-ct-gps","name":"SNOMED CT Global Patient Set","herausgeber":"SNOMED International","fassung":"20260101","richtung":["schreiben"],"export":["fhir-ips"],"import":[]},
+      {"id":"elster","name":"Steuerdaten ({marke}-Format, JSON)","herausgeber":"{marke}","fassung":"","richtung":["lesen"],"export":[],"import":["elster"]},
+      {"id":"vcard-4","name":"vCard Format Specification (vCard 4.0)","herausgeber":"IETF","fassung":"RFC 6350","richtung":["schreiben","lesen"],"export":["vcard-identitaet","vcard-menschen"],"import":["vcard-identitaet","vcard-menschen"]},
+      {"id":"verwaltungs-stammdaten","name":"Verwaltungs-Stammdaten ({marke}-Format, JSON)","herausgeber":"{marke}","fassung":"","richtung":["schreiben","lesen"],"export":[],"import":["xoev-verwaltung"]},
+      {"id":"xmeld","name":"XMeld (Fachmodul Meldewesen in XInneres), Personendaten","herausgeber":"Koordinierungsstelle für IT-Standards (KoSIT)","fassung":"","richtung":["lesen"],"export":[],"import":["xmeld"]},
+      {"id":"xpersonenstand","name":"XPersonenstand (Fachmodul von XInneres), Antwort des Geburtenregisters lesen","herausgeber":"Koordinierungsstelle für IT-Standards (KoSIT)","fassung":"26.11","richtung":["lesen"],"export":[],"import":["xpersonenstand-geburt","xpersonenstand-geburt-kind","xpersonenstand-sterbefall"]}
+    ],
+    "nachweise": [
+      {"id":"xshare-industry-label-silber-2026","datum":"2026-11-20","text":"nachweisXshareSilber"}
+    ],
+    "directions": {"lesen":"ueberStdRichtungLesen","schreiben":"ueberStdRichtungSchreiben","verwahren":"ueberStdRichtungVerwahren","empfangen":"ueberStdRichtungEmpfangen","pruefen":"ueberStdRichtungPruefen","vorzeigen":"ueberStdRichtungVorzeigen","selbstauskunft-ausgeben":"ueberStdRichtungSelbstauskunft"}
+  }
+}

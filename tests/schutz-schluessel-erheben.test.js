@@ -12,7 +12,7 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 const S = require('../tools/schutz-schluessel-erheben.js');
 
-const kern = () => fs.readFileSync(S.KERN, 'utf8');
+const kern = () => require('../tools/lib/ab-werk-listen.js').gefuelltLesen(S.KERN);
 const texteDe = () => JSON.parse(fs.readFileSync(S.TEXTSATZ_DE, 'utf8')).texte;
 
 test('[Schutzliste] die Region im Kern ist genau das Erzeugnis der Erhebung', () => {
@@ -22,14 +22,14 @@ test('[Schutzliste] die Region im Kern ist genau das Erzeugnis der Erhebung', ()
 
 /* Zweiter Träger (Schutz-Wagen, 04.10.2026): die Lese-App zeigt einem Empfänger dieselben Dokumente und hält dieselbe Liste. */
 test('[Schutzliste·Lese-App] die Region in der Lese-App ist dieselbe Menge wie im Kern', () => {
-  const lese = fs.readFileSync(S.LESE, 'utf8');
+  const lese = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(S.LESE);
   const r = S.erheben(kern(), texteDe());
   assert.deepEqual(S.alteSchluesselAus(lese, S.TRAEGER.lese), r.schluessel, 'Lese-App und Erhebung laufen auseinander — npm run schutz:build');
   assert.deepEqual(S.alteSchluesselAus(lese, S.TRAEGER.lese), S.alteSchluesselAus(kern()), 'Kern und Lese-App tragen verschiedene Schutzlisten');
 });
 
 test('[Schutzliste·Lese-App·Rot-Beweis] eine Lese-App mit veralteter Region wird erkannt', () => {
-  const lese = fs.readFileSync(S.LESE, 'utf8');
+  const lese = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(S.LESE);
   const r = S.erheben(kern(), texteDe());
   const veraltet = S.regionErsetzen(lese, S.region(r.schluessel.slice(1), S.TRAEGER.lese), S.TRAEGER.lese);
   assert.notDeepEqual(S.alteSchluesselAus(veraltet, S.TRAEGER.lese), r.schluessel);
@@ -55,7 +55,8 @@ test('[Schutzliste·Rot-Beweis] eine namentliche Kennung, die im Textsatz fehlt,
 });
 
 test('[Schutzliste·Rot-Beweis] ein Kern ohne den Korpus-Anker trägt nicht mehr', () => {
-  const ohne = kern().replace(/^\s*_textsatzAufSchrittsatzAnwenden\(\s*[A-Z_]+\s*,\s*'[A-Za-z]+'[^\n]*\n/gm, '');
+  const ohne = kern().replace(/^\s*if \(wurzel\) _textsatzAufSchrittsatzAnwenden\([^\n]*\n/gm, '');
+  assert.notEqual(ohne, kern(), 'Vorbedingung: der Anker steht im Kern');
   assert.throws(() => S.erheben(ohne, texteDe()), /der Anker trägt nicht mehr/);
 });
 

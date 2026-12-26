@@ -25,7 +25,7 @@ const baubar = (slug) => require('../tools/lib/vier-produkte.js').PRODUKTE.some(
 
 const KERN = path.join(__dirname, '..', 'vivodepot.html');
 const tick = (ms) => new Promise((r) => setTimeout(r, ms || 0));
-const EIGENE_WEGE = { isik: 'flowIsikExport', 'kbv-pka': 'flowKbvPkaExport', 'fhir-ips': 'flowGesundheitFhirExport' };
+const EIGENE_WEGE = { isik: 'flowFormatBundleExport', 'kbv-pka': 'flowDocumentSeriesExport', 'fhir-ips': 'flowSummaryExport' };
 
 test('[Drei Wege·Klasse] jedes angebotene Exportformat in privat und pro führt Datei, PDF und Link mit QR', () => {
   const produkte = ['privat-de', 'pro-de'].filter((slug) => baubar(slug));
@@ -40,7 +40,7 @@ test('[Drei Wege·Klasse] jedes angebotene Exportformat in privat und pro führt
       const eigen = EIGENE_WEGE[f];
       if (eigen) {
         const quelle = V[eigen].toString();
-        const ok = f === 'fhir-ips' ? /flowLinkSenden\(/.test(quelle) && /ipsPdfAusgeben\(/.test(quelle) : /_herausgabeDreiWege\(/.test(quelle);
+        const ok = f === 'fhir-ips' ? /flowLinkSenden\(/.test(quelle) && /documentPdfOutput\(/.test(quelle) : /_herausgabeDreiWege\(/.test(quelle);
         if (!ok) ohne.push(f + ' (' + eigen + ')');
         continue;
       }
@@ -51,7 +51,7 @@ test('[Drei Wege·Klasse] jedes angebotene Exportformat in privat und pro führt
     }
     assert.deepEqual(ohne, [], produkt);
     assert.match(V._formatExportDownload.toString(), /_herausgabeDreiWege\(\{/, produkt + ': die Registry ruft den Helfer');
-    assert.match(V._herausgabeDreiWege.toString(), /flowLinkSenden\(\(o\) => auszugLinkTeile\(blob,/, 'der Link verschlüsselt den Blob der Datei');
+    assert.match(require('../tools/lib/format-code.js').resolveFormatCalls(V._herausgabeDreiWege.toString(), fs.readFileSync(KERN, 'utf8')), /flowLinkSenden\(\(o\) => _calledFormat\('keyedLink', 'from-file'\)\(blob,/, 'der Link verschlüsselt den Blob der Datei');
   }
 });
 
@@ -66,9 +66,9 @@ async function kbvKlickweg(htmlPfad, vorbereiten) {
   if (vorbereiten) vorbereiten(V);
   const modale = [];
   V.ui.modal = (o) => { modale.push(o); return { schliessen() {} }; };
-  const m = V.exportUebersichtModell(null, undefined, V.kbvPkaKennungen());
+  const m = V.exportUebersichtModell(null, undefined, V.formatDocumentsKennungen('kbv-pka'));
   const angeboten = m.enthalten.concat(m.zurueckgehalten);
-  await V.flowKbvPkaExport(undefined, { gewaehlt: new Set(angeboten.map((e) => e.sektor + '/' + e.feld)) });
+  await V.flowDocumentSeriesExport('kbv-pka', undefined, { gewaehlt: new Set(angeboten.map((e) => e.sektor + '/' + e.feld)) });
   for (let i = 0; i < 100 && !modale.some((x) => /klartext-hinweis/.test(String(x.koerperHTML))); i++) await tick(10);
   const hinweis = modale.find((x) => /klartext-hinweis/.test(String(x.koerperHTML)));
   if (hinweis) hinweis.onPrimaer(() => {});
@@ -119,7 +119,7 @@ test('[Drei Wege·Gegenprobe] ein direkter Aufruf gibt bei KBV-PKA wie bisher Da
     { storageStreet: 'Rennweg', storageHouseNumber: '35', storagePostalCode: '56626', storageCity: 'Andernach' });
   const modale = [];
   V.ui.modal = (o) => { modale.push(o); return { schliessen() {} }; };
-  assert.equal(V.flowKbvPkaExport({ sensibel: true }), 'datei');
+  assert.equal(V.flowDocumentSeriesExport('kbv-pka', { sensibel: true }), 'datei');
   assert.equal(await warteAufDateien(k, 2, 8000), 2, 'Datei und PDF: ' + k.gefangen.map((g) => g.name).join(', '));
   assert.equal(modale.filter((x) => x.primaerLabel === V.STRINGS.herunterladenKnopf).length, 0, 'keine Wahl ohne die Oberfläche');
 });

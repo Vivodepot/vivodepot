@@ -352,9 +352,9 @@ function blattFunde(V, codeblatt, notfallblatt) {
 
 test('[WHC·#22] das Code-Blatt hat kein Passwortfeld, das Notfall-Blatt kein Codefeld; das Code-Blatt trägt das Codefeld leer', () => {
   const { V } = ladeKern();
-  const cb = V.codeblattHTML(); const nb = V.notfallblattHTML();
+  const cb = V.handSheetHTML('recovery-code'); const nb = V.handSheetHTML('password');
   assert.deepEqual(blattFunde(V, cb, nb), []);
-  const rot = blattFunde(V, cb + V._nfbLinie(V.STRINGS.nfbFeldPasswort, ''), nb);
+  const rot = blattFunde(V, cb + V.STRINGS.nfbFeldPasswort, nb);
   assert.ok(rot.length > 0, 'Rot-Beweis im Test: eine Passwortzeile im Code-Blatt würde gefunden');
   assert.ok(cb.includes(V.STRINGS.whcBlattFeldCode) && cb.includes('<p class="nfb-linie">&nbsp;</p>'), 'leere Linie unter dem Codefeld');
   assert.ok(cb.includes(V.STRINGS.whcNichtZumPasswort));
@@ -362,7 +362,7 @@ test('[WHC·#22] das Code-Blatt hat kein Passwortfeld, das Notfall-Blatt kein Co
 
 test('[WHC·#22·Rot-Beweis] eine gepflanzte Passwortzeile im Code-Blatt und eine Codezeile im Notfall-Blatt werden gefunden', () => {
   const { V } = ladeKern();
-  const f = blattFunde(V, V.codeblattHTML() + V._nfbLinie(V.STRINGS.nfbFeldPasswort, ''), V.notfallblattHTML() + V._nfbLinie(V.STRINGS.whcBlattFeldCode, ''));
+  const f = blattFunde(V, V.handSheetHTML('recovery-code') + V.STRINGS.nfbFeldPasswort, V.handSheetHTML('password') + V.STRINGS.whcBlattFeldCode);
   assert.equal(f.length, 2, f.join(', '));
 });
 
@@ -383,8 +383,8 @@ test('[WHC·#23 #8] nach dem Einrichten steht der Code in keiner Ausgabe: Blätt
   await depotMitInhalt(V);
   const code = await mitHuelle(V);
   const ausgaben = {
-    codeblatt: V.codeblattHTML(),
-    notfallblatt: V.notfallblattHTML(),
+    codeblatt: V.handSheetHTML('recovery-code'),
+    notfallblatt: V.handSheetHTML('password'),
     datei: JSON.stringify(await V.depotSerialisieren()),
     vollExport: JSON.stringify(V.vollExportJSON({ sensibel: true })),
     depotInhalt: JSON.stringify(V.getData()),
@@ -398,7 +398,7 @@ test('[WHC·#23 #8] nach dem Einrichten steht der Code in keiner Ausgabe: Blätt
 test('[WHC·#23·Rot-Beweis] ein Blatt mit hineingeschmuggeltem Code fällt durch — gruppiert und ohne Trenner', () => {
   const { V } = ladeKern();
   const code = V.whcCodeGruppiert(V.whcCodeErzeugen());
-  assert.deepEqual(codeFunde(code, { a: V.codeblattHTML() + code, b: V.codeblattHTML() + code.replace(/-/g, '').toLowerCase() }), ['a', 'b']);
+  assert.deepEqual(codeFunde(code, { a: V.handSheetHTML('recovery-code') + code, b: V.handSheetHTML('recovery-code') + code.replace(/-/g, '').toLowerCase() }), ['a', 'b']);
 });
 
 // ── #4 keine eigene Iterationszahl: ein Feld anderer Form ist keine Hülle dieser Fassung ────────────

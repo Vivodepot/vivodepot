@@ -131,7 +131,7 @@ test.describe('[Safari-Tab·WebKit] Safari-Wege', () => {
         while (Date.now() < frist) {
           if (await page.locator('#nfb-schliessen').isVisible().catch(() => false)) await page.click('#nfb-schliessen');
           else if (await page.locator('#nfb-angebot').isVisible().catch(() => false)) await page.click('#m-zweit');
-          else if (!(await page.locator('#modal-rueck.an').count()) && !(await page.locator('#notfallblatt-overlay:visible').count())) break;
+          else if (!(await page.locator('#modal-rueck.an').count()) && !(await page.locator('#sheet-overlay:visible').count())) break;
           await page.waitForTimeout(100);
         }
         await expect(page.locator('#app.an'), 'das Depot ist offen').toHaveCount(1);

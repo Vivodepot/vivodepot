@@ -27,7 +27,7 @@
 
    Aufruf:
      node tools/shl-empfangen-probe.js --seite <ordner-mit-empfangen.html>
-     node tools/shl-empfangen-probe.js            (die versionierte Seite unter share/)
+     node tools/shl-empfangen-probe.js            (die Seite aus diesem Repo, frisch gefertigt)
    ════════════════════════════════════════════════════════════════════════ */
 
 const fs = require('node:fs');
@@ -37,10 +37,9 @@ const crypto = require('node:crypto');
 const http = require('node:http');
 const { chromium } = require('playwright');
 
-/* Die Seite liegt seit SHL B (26.09.2026) versioniert in diesem Repo, unter share/. Die Vorgabe zeigt
-   dorthin und nicht mehr auf einen Heimatpfad in einem anderen Repo: sonst prüfte das Werkzeug im
-   Zweifel eine Kopie, die nicht die gelandete ist. */
-const STANDARD_SEITE = path.join(__dirname, '..', 'share');
+/* Die Seite liegt seit SHL B (26.09.2026) versioniert in diesem Repo; seit dem 22.12.2026 trägt share/ nur die Struktur, und
+   tools/lib/seiten-fertigen.js macht daraus mit den Modulen die ausgelieferte Seite. Die Vorgabe ist diese gefertigte Seite und
+   kein Heimatpfad in einem anderen Repo: sonst prüfte das Werkzeug im Zweifel eine Kopie, die nicht die gelandete ist. */
 const HOST = 'https://share.vivodepot.de';
 /* style.css gehört zur Ablage-Seite und liegt nur auf dem Host (158 KB, die Abhol-Seite braucht davon
    vier Regeln, darum gibt es empfangen.css). Lokal antwortet der Probe-Server darauf mit 404; das ändert
@@ -100,7 +99,7 @@ function seiteAusliefern(ordner) {
 async function main() {
   // Schreibt gegen den Live-Host (eine Wegwerf-Freigabe je Lauf): nicht aus einer Agentensitzung, nicht aus einem Test.
   require('./lib/live-sperre.js').liveSperreDurchsetzen('shl-empfangen-probe');
-  const ordner = arg('--seite', STANDARD_SEITE);
+  const ordner = arg('--seite', null) || require('./lib/seiten-fertigen.js').fertigerOrdner();
   const fehlend = DATEIEN.filter((d) => !fs.existsSync(path.join(ordner, d)));
   if (fehlend.length) ungemessen('Seite nicht gefunden in ' + ordner + ' (' + fehlend.join(', ') + ')');
 

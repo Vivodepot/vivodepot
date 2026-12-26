@@ -23,6 +23,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const { ladeKern, HTML_PATH } = require('./load-kern.js');
 
 const PW = 'pw';
@@ -34,7 +35,7 @@ const b64uToBuf = (s) => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, 
 const P_ZUWEISUNG = /\bflag\s*(?:\+?=|:)\s*(['"`])[^'"`\n]*P[^'"`\n]*\1/g;
 const pZuweisungen = (text) => [...text.matchAll(P_ZUWEISUNG)].map((m) => m[0]);
 
-const kernText = () => fs.readFileSync(HTML_PATH, 'utf8');
+const kernText = () => mitBibliothekenLesen(HTML_PATH);   // fertig, mit crypto/health-link.js
 
 async function befunde(V) {
   const funde = [];
@@ -45,7 +46,7 @@ async function befunde(V) {
   const eintrag = V.importAutoritativDokument(fs.readFileSync(FIXTURE, 'utf8'));
   assert.ok(eintrag, 'Fixture wird als autoritativer Eintrag erkannt');
   for (const id of Object.keys(V.SHL_FREIGABEWEGE)) {
-    const teile = await V.shlProviderPayload(eintrag, { weg: id });
+    const teile = await V.documentLinkParts(eintrag, { weg: id });
     const uri = V.shlUriBauen(teile, TEST_URL);
     const payload = JSON.parse(b64uToBuf(uri.slice(V.SHL_URI_PRAEFIX.length)).toString('utf8'));
     if (String(payload.flag || '').includes('P')) funde.push(`shlUriBauen, Weg ${id}: flag = ${payload.flag}`);
@@ -62,9 +63,9 @@ test('[SHL·kein P] der Kern setzt nie das Passcode-Flag', async () => {
 
 test('[SHL·kein P·Rot-Beweis] ein Kern mit erfundenem Passcode-Weg fällt an Tabelle, Payload und Quelltext', async () => {
   const echt = kernText();
-  const anker = "  manifest: Object.freeze({ id: 'manifest', flag: '' }),\n";
+  const anker = "    manifest: Object.freeze({ id: 'manifest', flag: '' }),\n";
   assert.ok(echt.includes(anker), 'Anker der Freigabewege gefunden');
-  const falsch = echt.replace(anker, anker + "  passcode: Object.freeze({ id: 'passcode', flag: 'P' }),\n");
+  const falsch = echt.replace(anker, anker + "    passcode: Object.freeze({ id: 'passcode', flag: 'P' }),\n");
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'shl-kein-p-'));
   try {
     const pfad = path.join(ordner, 'kern.html');

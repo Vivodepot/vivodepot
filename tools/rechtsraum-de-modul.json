@@ -8,7 +8,24 @@
     "waehrung": "EUR",
     "datumsformat": "TT.MM.JJJJ",
     "dezimaltrenner": ",",
-    "tausendertrenner": "."
+    "tausendertrenner": ".",
+    "anschrift": {
+      "plzOrt": "^(\\d{5})\\s+(\\D.*)$",
+      "strasseNr": "^([^\\s\\d]|\\S(?:(?!\\s+\\d+\\s?[a-zA-Z]?(?:\\s?[-/]\\s?\\d+\\s?[a-zA-Z]?)?$).)*(?!\\s+\\d+\\s?[a-zA-Z]?(?:\\s?[-/]\\s?\\d+\\s?[a-zA-Z]?)?$)\\D)\\s+(\\d+\\s?[a-zA-Z]?(?:\\s?[-/]\\s?\\d+\\s?[a-zA-Z]?)?)$"
+    },
+    "stellenHeute": {
+      "BMJ": "BMJV",
+      "BZgA": "BIÖG"
+    },
+    "volljaehrigAb": 18,
+    "arbeitsfreieWochentage": [
+      6,
+      7
+    ],
+    "kindAblage": {
+      "fristJahre": 6,
+      "quelle": "§§ 2, 1626 Abs. 1, § 1698 Abs. 1 Halbsatz 2 BGB: Mit 18 endet die elterliche Sorge; die Eltern geben das Vermögen heraus und legen auf Verlangen Rechenschaft über die Verwaltung ab. § 207 Abs. 1 Satz 2 Nr. 2 a, § 209 BGB: Ansprüche zwischen Kind und Eltern verjähren nicht vor dem 21. Geburtstag; danach drei Jahre (§ 195 BGB), Ende am Tag vor dem 24. Geburtstag (§§ 187, 188 BGB), mit dem Jahresschluss nach § 199 Abs. 1 BGB am 31.12. Längere Fristen (§ 197 Abs. 1, § 199 Abs. 2 bis 4, § 208 BGB) deckt die Ablage nicht."
+    }
   },
   "rechtsformen": [
     {
@@ -1601,6 +1618,21 @@
     }
   },
   "kennungsformen": {
+    "iban": {
+      "muster": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}$",
+      "entfernen": " ",
+      "pruefziffer": {
+        "verfahren": "iso13616"
+      },
+      "melden": {
+        "felder": [
+          "finance.accounts.iban"
+        ],
+        "art": "iban"
+      },
+      "rechtsgrundlage": "ISO 13616 (IBAN)",
+      "hinweis": "Ländercode, zwei Prüfziffern, Kontokennung; Länge je Land. Eine falsche Prüfsumme wird gemeldet, nicht gesperrt."
+    },
     "de-steuer-idnr": {
       "muster": "^[1-9][0-9]{10}$",
       "entfernen": " ",

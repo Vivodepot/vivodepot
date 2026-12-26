@@ -13,7 +13,7 @@
      · `fest` und die Zielwerte in `werte` müssen in der Aufzählung des Elements stehen, wenn es eine hat.
      · ein Pflichtelement ohne Zuordnung wird als Lücke BENANNT (Pfad), nicht gefüllt.
      · Elemente vom Typ xs:anyType sind Anhänge. Sie werden nur über eine ROLLE zugeordnet (`anhang`: eine
-       Rolle aus der Liste des Kerns, FORMAT_ANHANG_ROLLEN), nie über ein Feld; `pflicht` übernimmt
+       Rolle aus der Liste des Kerns, ANHANG_ROLLEN), nie über ein Feld; `pflicht` übernimmt
        das Werkzeug aus dem XSD (U2-ADR-465 Nachtrag). Bleibt ein Pflicht-Anhang ohne Zuordnung, verlangt das Werkzeug
        einen `hinweis` in der Zuordnung — sonst erzeugt es nichts. Der Wortlaut kommt aus der Zuordnung, nicht aus dem
        Werkzeug.
@@ -52,7 +52,7 @@ export const FIXTURE_JSON = Object.freeze({
   zuordnung: path.join(FX, 'S99000001-zuordnung-json.json'),
 });
 
-/* Die Rollen und Personenfelder des Kerns (FORMAT_ANHANG_ROLLEN, FORMAT_VERTRETER_FELDER) — Gleichlauf hält
+/* Die Rollen und Personenfelder des Kerns (ANHANG_ROLLEN, FORMAT_VERTRETER_FELDER) — Gleichlauf hält
    eine nicht öffentliche Probe. */
 export const ANHANG_ROLLEN = Object.freeze(['bescheid', 'vollmacht-nachweis', 'lichtbild', 'betreuungsurkunde', 'aufenthaltstitel-nachweis', 'mietnachweis', 'nachweis-kinderbetreuung', 'nachweis', 'antrag-pdf']);
 export const VERTRETER_FELDER = Object.freeze(['familyName', 'givenName', 'street', 'houseNumber', 'postalCode', 'city']);

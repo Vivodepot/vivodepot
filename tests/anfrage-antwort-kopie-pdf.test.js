@@ -88,7 +88,7 @@ test('[C·Klartext] mit dem Klartext der Antwort trägt die Kopie genau ihn, wie
   k.V.antwortKopiePdfAusgeben(k.eintrag, k.ds, klartext);
   const pdf = await dateiN(k, 0);
   assert.equal(datenfassungAusPdfLesen(pdf), klartext, 'die Kopie trägt nicht den Text, der verschlüsselt hinausging');
-  assert.match(pdf.toString('latin1'), /_Kopie\.jws/, 'der Anhang heißt nach seiner Form (.jws)');
+  assert.match((await k.V.pdfAnhaengeLesen(new Uint8Array(pdf)))[0].dateiname, /_Kopie\.jws$/, 'der Anhang heißt nach seiner Form (.jws)');
 });
 
 test('[C·Durchreichung] der Abschluss reicht den Klartext an den Endbildschirm, der ihn an die Kopie gibt', () => {

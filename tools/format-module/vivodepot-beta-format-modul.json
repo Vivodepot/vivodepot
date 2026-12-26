@@ -1,0 +1,86 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "vivodepot-beta",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 27,
+    "schluessel": [
+      "id",
+      "role",
+      "kategorie",
+      "nurImport",
+      "fachpfad",
+      "label",
+      "quelle",
+      "akzeptiert",
+      "erkennen",
+      "parse"
+    ],
+    "id": "vivodepot-beta",
+    "role": "earlier-app",
+    "kategorie": "depot",
+    "nurImport": true,
+    "fachpfad": true,
+    "akzeptiert": ".json,.htm,.html,application/json",
+    "erkennen": {
+      "wandler": "text-muster.erkennen@1",
+      "mit": {
+        "ohne": [
+          {
+            "muster": "\"sektoren\"\\s*:",
+            "flags": ""
+          },
+          {
+            "muster": "\"resourceType\"\\s*:",
+            "flags": ""
+          },
+          {
+            "muster": "\"steuerpflichtige|\"lohnsteuerbescheinigung|\"identifikationsnummer",
+            "flags": ""
+          }
+        ],
+        "eines": [
+          {
+            "muster": "\"_typ\"\\s*:\\s*\"vivodepot-beta",
+            "flags": ""
+          },
+          {
+            "muster": "\"__fokus__\"\\s*:",
+            "flags": ""
+          }
+        ],
+        "schluessel": [
+          "bundid_email",
+          "emergencyBackpackStorage",
+          "careLevelSinceYear",
+          "infokontakte",
+          "handwrittenLettersStorage",
+          "smartphonePinStorageLocation",
+          "typeOfFuneral",
+          "elefand_nr",
+          "kontakte"
+        ],
+        "mindestens": 2
+      }
+    },
+    "parse": {
+      "wandler": "earlier-app.parse@1",
+      "mit": {
+        "bundle": "vivodepot-beta",
+        "foreign": [
+          "resourceType",
+          "steuerpflichtiger",
+          "steuerpflichtige",
+          "lohnsteuerbescheinigung"
+        ]
+      }
+    },
+    "texte": {
+      "quelle": "importBetaQuelle"
+    },
+    "texteGetter": {
+      "label": "importBetaLabel"
+    }
+  }
+}

@@ -213,14 +213,11 @@ function adapterIdsLesen() {
   for (const x of block.matchAll(/^\s{4}id:\s*'([^']+)'/gm)) ids.add(x[1]);
   return ids;
 }
-/** Die Kennungen der Export- und Importformate des Kerns, aus dem Text der beiden Registries. */
+/** Die Kennungen der Export- und Importformate des Kerns: die eigenen des Kerns und die der Format-Module (Kern raus, Klasse 5,
+ *  19.12.2026; tools/lib/format-module-lesen.js), bei einem älteren Kern aus dem Literal der beiden Registries. */
 function formatIdsLesen(kernText) {
-  const block = (name) => {
-    const i = kernText.indexOf('const ' + name + ' = Object.freeze([');
-    if (i < 0) return new Set();
-    const ende = kernText.indexOf('\n]);', i);
-    return new Set([...kernText.slice(i, ende).matchAll(/\{ id: '([^']+)'/g)].map((x) => x[1]));
-  };
+  const { formateLesen } = require('./lib/format-module-lesen.js');
+  const block = (name) => new Set(formateLesen(kernText, name).map((f) => f.id));
   return { exportIds: block('EXPORT_FORMATE'), importIds: block('IMPORT_FORMATE') };
 }
 function bezuegeIdsLesen() {

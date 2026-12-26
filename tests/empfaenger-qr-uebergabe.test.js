@@ -44,8 +44,8 @@ test('[QR-Übergabe] echtes URL-Format, kein eigenes Rahmenformat (Kernbefund ge
 test('[QR-Übergabe] Passwort-Mindestlänge ist die der Empfänger-Datei (12), nicht b16s vierstellige PIN', async () => {
   const { V, kreis } = await depotMitKreis(['notfall']);
   assert.equal(V.EMPFAENGER_PW_MIN, 12);
-  await assert.rejects(() => V.empfaengerQrPayloadBauen(kreis, '1234'), /mindestens 12 Zeichen/);
-  await assert.rejects(() => V.empfaengerQrPayloadBauen(kreis, 'elf-zeichen'), /mindestens 12 Zeichen/);
+  await assert.rejects(() => V.empfaengerQrPayloadBauen(kreis, '1234'), /passwort-zu-kurz:12/);
+  await assert.rejects(() => V.empfaengerQrPayloadBauen(kreis, 'elf-zeichen'), /passwort-zu-kurz:12/);
   // Seit 14.12.2026 (K-05) zusätzlich „stark“: 12 Zeichen allein reichen nicht (tests/passwort-weitergabe-stark.test.js).
   await assert.rejects(() => V.empfaengerQrPayloadBauen(kreis, 'zwoelf-zeich'), /zu schwach/);
   await assert.doesNotReject(() => V.empfaengerQrPayloadBauen(kreis, 'Zwoelf-Zeich-2026'));

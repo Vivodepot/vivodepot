@@ -17,10 +17,12 @@ const REPO = path.join(__dirname, '..');
 
 test('[Standards-echt-Gate·Rot-Beweis] eine Datei des Prüferlaufs, der Kern am Verwahrpfad und ein nicht messbarer Bereich lösen das Gate aus', () => {
   assert.equal(anlassGegeben([ITB_EIGENE_DATEIEN[0]], []).ja, true, 'wer den Adapter ändert, muss ihn fahren');
-  assert.equal(anlassGegeben(['vivodepot.html'], ['+function _edcOriginalAblegen(text, rohBytes) {']).ja, true, 'Kern am Verwahrpfad');
+  assert.equal(anlassGegeben(['vivodepot.html'], ['+function _keepOriginal(text, rawBytes) {']).ja, true, 'Kern am Verwahrpfad');
   assert.equal(anlassGegeben(['vivodepot.html'], null).ja, true, 'Kern-Diff nicht messbar: sicher fahren');
   assert.equal(anlassGegeben(['tests/fixtures/ob3-simple.json'], []).ja, true, 'eine Badge-Testdatei geändert');
-  assert.equal(anlassGegeben(['vivodepot.html'], ['-function _ob3Lesen(text) {']).ja, true, 'Kern am Badge-Pfad');
+  assert.equal(anlassGegeben(['vivodepot.html'], ['-function _formatInternalOriginal(name, text) {']).ja, true, 'Kern am Leser des Originals');
+  assert.equal(anlassGegeben(['formats/edci-europass.js'], []).ja, true, 'der Leser des Bildungsnachweises');
+  assert.equal(anlassGegeben(['formats/open-badges-3.js'], []).ja, true, 'der Leser des Badges');
   assert.equal(anlassGegeben(null, null).ja, true, 'kein messbarer Bereich: sicher fahren');
   assert.equal(anlassGegeben(['vivodepot.html'], ['+function _pdfArchivfassungInstallieren(doc) {']).ja, true, 'Kern am PDF/A-Weg');
   assert.equal(anlassGegeben(['vivodepot.html'], ['+  const doc = new window.jspdf.jsPDF({ unit: \'pt\' });']).ja, true, 'ein neuer PDF-Erzeuger');
@@ -43,14 +45,14 @@ test('[Standards-echt-Gate·Gegenprobe] eine Kern-Zeile anderswo und eine Dokume
 /* Die Anlass-Liste im Kern hängt an Namen. Liest eine Stelle unter neuem Namen den Bildungstyp, ginge ein
    neuer EDC-Pfad am Gate vorbei — darum muß jede solche Stelle in KERN_WEG stehen (Gegenlesung, 28.09.2026). */
 const deckt = (name) => new RegExp('^(?:' + KERN_WEG.source + ')$').test(name);
-test('[Standards-echt-Gate·Vollständigkeit] jede Kern-Stelle, die EDC_AP_KONTEXT, OB3_KENNUNG oder BILDUNG_DOK_TYPEN liest, steht in der Anlass-Liste', () => {
+test('[Standards-echt-Gate·Vollständigkeit] jede Kern-Stelle, die HELD_ORIGINALS liest, steht in der Anlass-Liste', () => {
   const stellen = kernStellenMitBildungstyp(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
   assert.ok(stellen.length >= 5, 'Positivkontrolle: die Stellen werden gefunden (' + stellen.join(', ') + ')');
   assert.deepEqual(stellen.filter((n) => !deckt(n)), []);
 });
 
 test('[Standards-echt-Gate·Vollständigkeit·Rot-Beweis] eine neue Funktion, die den Bildungstyp liest, fällt auf', () => {
-  const kern = 'function _neuerEdcWeg(e) {\n  return BILDUNG_DOK_TYPEN.find((d) => d.ig === e.ig);\n}\n';
+  const kern = 'function _neuerEdcWeg(e) {\n  return HELD_ORIGINALS.find((d) => d.ig === e.ig);\n}\n';
   const stellen = kernStellenMitBildungstyp(kern);
   assert.deepEqual(stellen, ['_neuerEdcWeg']);
   assert.deepEqual(stellen.filter((n) => !deckt(n)), ['_neuerEdcWeg']);

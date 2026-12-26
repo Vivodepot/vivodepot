@@ -14,7 +14,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+/* K-S2 (19.12.2026): die Werte (Token, Glas, Dialogflächen) stehen im Studio-Modul ab Werk, nicht mehr im Studio. Das Studio legt das
+   Modul-Blatt beim Start nach seinem eigenen Stylesheet an (erscheinungsbildAnwenden, adoptedStyleSheets): die wirksame Gestaltung ist
+   darum das Studio mit dem Modul-CSS dahinter, Token als :root, dann die Stil-Teile in ihrer Reihenfolge. */
+const MODUL = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', 'erscheinungsbild-studio-modul.json'), 'utf8'));
+const MODUL_CSS = ':root { ' + Object.entries(MODUL.basis).map(([k, v]) => k + ': ' + v + ';').join(' ') + ' }\n' + Object.values(MODUL.stil).join('\n');
+const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8').replace('</head>', '<style id="modul-ab-werk">\n' + MODUL_CSS + '\n</style>\n</head>');
 
 function regel(html, selektor) {
   const i = html.indexOf('\n' + selektor + ' {');

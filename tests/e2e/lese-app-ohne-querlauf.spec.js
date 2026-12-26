@@ -102,7 +102,7 @@ test('[Lese-App·Querlauf·Rot-Beweis] die Messung meldet einen Kopf, der über 
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.goto(LESE_URL);
-  await page.evaluate(() => renderNotfall());
+  await page.evaluate(() => renderQuickView());
   expect(await page.evaluate(querlaufMessen)).toEqual([]);
   await page.evaluate(() => { const b = document.createElement('button'); b.textContent = 'x'; b.style.cssText = 'width:600px;flex-shrink:0'; document.querySelector('.topbar').appendChild(b); });
   const breit = await page.evaluate(querlaufMessen);
@@ -117,7 +117,7 @@ test('[Lese-App·Querlauf·Rot-Beweis] die Messung meldet zwei Teile des Kopfs, 
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.goto(LESE_URL);
-  await page.evaluate(() => renderNotfall());
+  await page.evaluate(() => renderQuickView());
   await page.evaluate(() => { const l = document.querySelector('.tb-marke-link'); l.style.cssText = 'flex-shrink:1;min-width:0;width:10px;white-space:nowrap;grid-row:1;grid-column:1'; });
   const ueber = await page.evaluate(querlaufMessen);
   expect(ueber.some((z) => / überlappt /.test(z)), ueber.join(' | ')).toBe(true);

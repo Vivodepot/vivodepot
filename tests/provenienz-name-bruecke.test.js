@@ -118,7 +118,7 @@ test('[ADR-017] eigene Identitäts-Namensfelder STILL; unter Vollmacht auf Namen
   V.setzeSitzungsAkteur({ personId: pid, eigenschaft: 'unter-vollmacht', vollmachtsGrundlage: 'vorsorge' });
   V.sektorFeldSetzen('identity', 'familyName', 'Schmidt');
   const zeile = V.urheberschaftZeileHTML('identity', 'familyName');
-  assert.ok(zeile.includes(V.STRINGS.urheberVon + ' Hans Vertreter'), 'unter Vollmacht auf Namensfeld sichtbar');
+  assert.ok(zeile.includes(V.STRINGS.urheberVon.replace('{name}', 'Hans Vertreter')), 'unter Vollmacht auf Namensfeld sichtbar');
   assert.ok(zeile.includes(V.STRINGS.urheberUnterVollmacht), 'mit Vollmacht-Vermerk');
 });
 
@@ -129,5 +129,5 @@ test('[ADR-017] „von [Name]" an Gesundheits-Feld bleibt erhalten (nur die Name
   V.sektorFeldSetzen('health', 'bloodType', 'A+');                       // Selbst-Stempel, Snapshot „B"
   V.getData().menschen.find(m => m.id === akteur.personId).name = 'C';        // späterer echter Namenswechsel
   const zeile = V.urheberschaftZeileHTML('health', 'bloodType');
-  assert.ok(zeile.includes(V.STRINGS.urheberVon + ' B'), 'Gesundheits-Feld zeigt weiter „von B" (Snapshot, nicht unterdrückt)');
+  assert.ok(zeile.includes(V.STRINGS.urheberVon.replace('{name}', 'B')), 'Gesundheits-Feld zeigt weiter „von B" (Snapshot, nicht unterdrückt)');
 });

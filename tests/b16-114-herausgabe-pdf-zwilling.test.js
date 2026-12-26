@@ -25,7 +25,7 @@
       gehört NICHT hierher — `tests/b16-113-klartext-ausgabepfade.test.js`
       führt es bereits unter „erlaubte Klartext-Pfade" (SD-JWT ist eine
       signierte, aber nicht AES-verschlüsselte Standard-Serialisierung, keine
-      Chiffre) — und sein PDF-Zwilling existiert bereits: der `data-h-eudiw`-
+      Chiffre) — und sein PDF-Zwilling existiert bereits: der `data-h-handover`-
       Knopf sitzt im selben Bereichs-Chooser wie `data-h-pdf`
       (`flowHerausgeben()`), genau wie bei FHIR-IPS/XÖV. Die tatsächlichen drei
       Chiffrat-Ausnahmen aus `tests/b16-113-…` (Blackbox-Export, Anfrage-
@@ -52,7 +52,7 @@ const HTML = path.join(__dirname, '..', 'vivodepot.html');
 const MIT_PDF = Object.freeze([
   {
     name: 'Anlass-Export',
-    marker: 'anlassPdfAusgeben(a.datensatz, dateiBasis, Object.assign({ zweck: pdfVorgang }',
+    marker: 'anlassPdfAusgeben(a.datensatz, dateiBasis, Object.assign({ zweck: pdfVorgang, _auswahl: opt && opt._auswahl }',
     beleg: 'flowAnlassExport ruft anlassPdfAusgeben() zusätzlich zur JSON-Ausgabe auf.',
   },
   {
@@ -62,14 +62,14 @@ const MIT_PDF = Object.freeze([
   },
   {
     name: 'Patientenkurzakte (FHIR-IPS)',
-    marker: 'ipsPdfAusgeben(bundle, dateiBasis, delegationsOpt)',
-    beleg: 'flowGesundheitFhirExport ruft ipsPdfAusgeben() zusätzlich zur JSON-Ausgabe auf; das Modell liest nur das Bündel '
+    marker: 'documentPdfOutput(bundle, dateiBasis, delegationsOpt)',
+    beleg: 'flowSummaryExport ruft documentPdfOutput() zusätzlich zur JSON-Ausgabe auf; das Modell liest nur das Bündel '
       + '(tests/ips-pdf-zwilling.test.js). Seit 27.11.2026 ein eigener Knopf der Wahl (tests/fhir-ips-pdf-ausgabeweg.test.js).',
   },
   {
     name: 'Eingelesenes medizinisches Dokument (Mappe)',
-    marker: '{ modell: fhirDokumentPdfModell(bundle, { titel: def.label, kurzform: def.pdf.kurzform',
-    beleg: 'flowMappeMedDokumentPdf gibt ein eingelesenes Dokument (eu-hdr, eu-lab, IPS) über ipsPdfAusgeben als PDF aus, das Original '
+    marker: '{ modell: documentPdfModel(text, { titel: def.label, kurzform: def.pdf.kurzform',
+    beleg: 'flowOriginalPdf gibt ein eingelesenes Dokument (eu-hdr, eu-lab, IPS) über documentPdfOutput als PDF aus, das Original '
       + 'hängt unverändert daran (tests/mappe-med-dokument-pdf.test.js, 29.11.2026).',
   },
   {
@@ -91,7 +91,7 @@ const OHNE_PDF_AUSNAHME = Object.freeze([
   },
   {
     name: 'Empfängerkreise-Ausschnitt',
-    marker: "'vivodepot-' + _dateinameWort('dateinamefuer')",
+    marker: "_dateiNamePraefix().toLowerCase() + '-' + _dateinameWort('dateinamefuer')",
     grund: 'Reguläre v4-Depot-Datei — jeder Feldwert liegt in einer eigenen AES-GCM-Einheit, im '
       + 'Klartext stehen nur Krypto-Parameter und die neutrale Fachkennung. Dieselbe Fundstelle '
       + 'wie tests/b16-113-… NUR_CHIFFRAT.',
@@ -133,7 +133,7 @@ test('[Negativprobe] der Wächter feuert wirklich, wenn ein Marker verschwindet'
 
   // Rot-Beweis: EINEN Marker aus einer Kopie des Quelltexts entfernen — derselbe Kunstgriff wie
   // in tests/b16-113-… (Mutation an einer echten Kopie, kein zweiter Parser).
-  const mitLuecke = src.replace('anlassPdfAusgeben(a.datensatz, dateiBasis, Object.assign({ zweck: pdfVorgang }', '/* entfernt für die Probe */');
+  const mitLuecke = src.replace('anlassPdfAusgeben(a.datensatz, dateiBasis, Object.assign({ zweck: pdfVorgang, _auswahl: opt && opt._auswahl }', '/* entfernt für die Probe */');
   assert.notEqual(mitLuecke, src, 'Vorbedingung: die Ersetzung muss wirklich greifen');
   const fehlend = pruefe(mitLuecke);
   assert.equal(fehlend.length, 1, 'genau EIN Marker sollte fehlen, nicht mehr und nicht weniger');

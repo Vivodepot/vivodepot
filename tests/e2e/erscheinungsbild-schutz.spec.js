@@ -8,6 +8,8 @@
         zurück — auch beim SPÄTEN Einblenden (Auflage der Gegenlesung: „Modul laden, später die Sicherungsanzeige einblenden, sie ist sichtbar").
    Gegenprobe: das Erscheinungsbild „heute" fällt nirgends zurück. */
 const { test, expect } = require('@playwright/test');
+const { listenFuellen } = require('../../tools/lib/ab-werk-listen.js');
+const mitBibliothekenLesen = (datei) => listenFuellen(require('../../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(datei));   // wie der Bau: Bibliotheken und Listen
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -27,7 +29,7 @@ function produktMit(zusatzStil) {
     const eb = module.find((m) => m.roh.modulTyp === 'erscheinungsbild');
     eb.roh = { ...eb.roh, stil: { ...eb.roh.stil, boese: zusatzStil } };
   }
-  const text = produktTextErzeugen(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'), {
+  const text = produktTextErzeugen(mitBibliothekenLesen(path.join(REPO, 'vivodepot.html')), {
     modulauswahl: [], unsignierteModule: module, serviceWorkerVorhanden: false,
     vorDepotKonfigurationInhaltFn: require(path.join(REPO, 'tests', 'load-issuer.js')).ladeIssuer().V.vorDepotKonfigurationDateiInhalt,
   }).text;
@@ -50,7 +52,7 @@ const zustand = (page) => page.evaluate(() => ({
 test('[Schutz·Gegenprobe] „heute" fällt nicht zurück — nach dem Anlegen, in Notfall und Hilfe', async ({ page }) => {
   await oeffneApp(page, { url: produktMit(null) });
   await depotAnlegen(page, { name: 'Maria Mustermann' });
-  for (const sel of ['[data-notfall]', '[data-hilfe]']) {
+  for (const sel of ['[data-quick]', '[data-hilfe]']) {
     await page.evaluate((x) => document.querySelector(x).click(), sel);
     await page.waitForTimeout(500);
   }
@@ -86,7 +88,7 @@ test('[Schutz·Rot-Beweis] ein breiter Selektor auf die Kopfzeile → die gesch�
   await page.click('#m-ok');
   await page.waitForSelector('#tb-pw-hinweis', { state: 'hidden' });
   await expect(page.locator('#tb-save-status')).toBeVisible();
-  await expect(page.locator('[data-notfall]').first()).toBeVisible();
+  await expect(page.locator('[data-quick]').first()).toBeVisible();
 });
 
 /* Abgeschnitten ist nicht überdeckt (Befund 03.10.2026, Abnahme Gestalt A am Desktop): der Notfall-Eintrag stand unten in einer

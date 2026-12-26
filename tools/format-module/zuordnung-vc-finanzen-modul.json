@@ -49,10 +49,10 @@
       "sensibel": true,
       "ausRohwert": true,
       "transform": {
-        "wandler": "vc-finanzen.7.transform@1"
+        "wandler": "liste.transform@1"
       },
       "rueck": {
-        "wandler": "vc-finanzen.7.rueck@1"
+        "wandler": "textliste.rueck@1"
       }
     },
     {

@@ -26,7 +26,7 @@ const baubar = (slug) => PRODUKTE.some((p) => p.slug === slug);
 const OHNE_PRO = baubar('pro-de') ? false : 'öffentlicher Stand ohne Pro-Produkt (pro-de wird nicht gebaut)';
 /* Der Bereich mit dem Vorsorge-Regal: in Pro „Vollmachten“, in Privat die Vorsorge. */
 const BEREICH_REGAL = { 'pro-de': 'pro-vertretung-vollmachten', 'pro-en': 'pro-vertretung-vollmachten', 'privat-de': 'advanceCare', 'privat-en': 'advanceCare' };
-const BINDUNGEN = ['_b16Felder', '_b16InstrumentZeilen', 'B16_INSTRUMENT_IMPORT', '_pvHatDaten', '_bvHatDaten', '_kiHatDaten', 'bereichKann',
+const BINDUNGEN = ['B16_INSTRUMENT_IMPORT', '_pvHatDaten', '_bvHatDaten', '_kiHatDaten', 'bereichKann',
   'dokumentHTML', 'KENNUNG_MAPPING', 'dokumentModulImRezept'];
 /* Funktionen liegen je nach Kern direkt am Objekt oder unter __zusatz. */
 const fn = (V, name) => (typeof V[name] === 'function' ? V[name] : V.__zusatz[name]);
@@ -128,22 +128,17 @@ test('[Pro·Vorsorge-Dokument·Gegenprobe] in privat-de zeigen dieselben Angaben
   assert.ok(m.bv.gezeigt && m.bv.abschnitte > 0, 'BV in Privat: ' + JSON.stringify(m.bv));
 });
 
-/* Klassenwächter, Teil 1 (Quelltext): jede Stelle, die einen Knopf für eines der vier Vorsorge-Dokumente ausgibt
-   (`data-pv-dokument`, `data-ki-dokument`, `data-bv-dokument`, `data-vm-dokument`), steht unter einer Bedingung, die das
-   Rezept fragt. Gesucht wird die Abfrage in den acht Zeilen davor. */
+/* Klassenwächter, Teil 1 (Quelltext): jeder Knopf eines Vorsorge-Dokuments (`data-<…>-dokument`) entsteht an einer Stelle, und die
+   fragt das Rezept. */
 test('[Vorsorge-Dokument·Klasse] jeder Knopf eines Vorsorge-Dokuments fragt, ob das Rezept das Modul trägt', () => {
-  const zeilen = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8').split('\n');
-  const fehlt = [];
-  let gefunden = 0;
-  zeilen.forEach((z, i) => {
-    const m = z.match(/<button[^>]*data-(pv|ki|bv|vm)-dokument/);
-    if (!m) return;
-    gefunden++;
-    const davor = zeilen.slice(Math.max(0, i - 8), i + 1).join('\n');
-    if (!davor.includes("dokumentModulImRezept('" + KNOPF_MODUL[m[1]] + "')")) fehlt.push((i + 1) + ': ' + m[0]);
-  });
-  assert.ok(gefunden >= 4, 'weniger als vier Knopfstellen gefunden, dann prüft diese Probe nichts');
-  assert.deepEqual(fehlt, []);
+  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  // Seit 24.12.2026 gibt es einen Bau für jeden Knopf (_engineButton), der Name des Attributs kommt aus dem Dokument. Ein Knopf mit festem Namen ist ein Weg daran vorbei.
+  assert.doesNotMatch(kern, /<button[^>]*data-(pv|ki|bv|vm)-dokument/);
+  const bau = /\nfunction _engineButton\([\s\S]*?\n}\n/.exec(kern);
+  assert.ok(bau && bau[0].includes('!dokumentModulImRezept(def.modul)'), 'der eine Bau fragt das Rezept');
+  assert.equal((kern.match(/data-' \+ b\.attr/g) || []).length, (kern.match(/= (?:name \? )?_engineButton\(/g) || []).length, 'jeder Knopf kommt aus diesem Bau');
+  const ablauf = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'inhalt-module', 'vorsorge-ablauf-inhalt-modul.json'), 'utf8')).eintraege;
+  for (const [motor, id] of Object.entries(KNOPF_MODUL)) assert.equal(ablauf.motoren[motor].modul, id, 'der Motor ' + motor + ' nennt sein Dokument-Modul');
 });
 
 /* Klassenwächter, Teil 2 (alle vier Produkte): `dokumentModulImRezept` sagt dasselbe wie die Moduldateien des Rezepts. */

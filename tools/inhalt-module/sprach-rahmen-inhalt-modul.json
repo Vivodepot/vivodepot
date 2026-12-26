@@ -1,0 +1,70 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "sprach-rahmen",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_SPRACH_RAHMEN",
+  "eintraege": {
+    "quellsprache": "de",
+    "rueckfall": [
+      "en",
+      "de"
+    ],
+    "anfuehrungszeichen": {
+      "default": "“…”",
+      "de": "„…“",
+      "fr": "« … »"
+    },
+    "quotedInLine": {
+      "de": "„…\""
+    },
+    "searchEndings": ["ies", "en", "er", "e", "n", "s", "y"],
+    "phonePrefixes": ["0"],
+    "datumsplatzhalterFrueher": {
+      "JJJJ": "yyyy",
+      "TT": "dd"
+    },
+    "umschrift": {
+      "ä": "ae",
+      "ö": "oe",
+      "ü": "ue",
+      "ß": "ss"
+    },
+    "einheitenkurzzeichen": [
+      "mg",
+      "µg",
+      "mcg",
+      "g",
+      "kg",
+      "ml",
+      "l",
+      "mmol",
+      "cm",
+      "mm",
+      "m",
+      "h",
+      "x",
+      "%"
+    ],
+    "einheitenwoerter": [
+      "IE",
+      "I.E.",
+      "Std.",
+      "Tbl.",
+      "Tabl.",
+      "Stk.",
+      "Tropfen",
+      "Tabletten",
+      "Tablette",
+      "Kapseln",
+      "Kapsel",
+      "Hübe",
+      "Hub",
+      "Jahre",
+      "Monate",
+      "Tage",
+      "Wochen",
+      "mal"
+    ]
+  }
+}

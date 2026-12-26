@@ -66,12 +66,39 @@ Fundstelle: `vivodepot.html:55056-55069` (`anfrageVorlagenfeldPruefen`, Konstant
 - Zwei Vorlagen verschiedener Stellen mit gleich benanntem Feld teilen sich heute denselben Platz im Depot (`tpl_<slug>`). Die
   Prüfung oben verhindert, dass eine Stelle über die Vorlage einer anderen fragt. Den gemeinsamen Platz selbst löst sie nicht
   auf. Das ist ein Folgeposten.
+  **Gelöst am 24.12.2026**, siehe den Nachtrag unten.
 
 ## Nachtrag 13.12.2026 — Ablauf und Widerruf im Bestand
 
 Eine Vorlage, die im Depot liegt, wird nach dem Ablauf ihres Zertifikats weiter beantwortet (U2-ADR-186; Regel in U2-ADR-499, Nachtrag
 13.12.2026). Nach einem Widerruf wird sie nur beantwortet, wenn ihre Fassung in `PRUEFVERMERK_BESTAND` steht. Die fragende Stelle muss
 ihre Anfrage mit einem heute gültigen Zertifikat signieren.
+
+## Nachtrag 24.12.2026 — Zwei Stellen mit derselben Kennung
+
+**Befund.** Die Kennung einer Stelle entsteht aus Name und Land. Zwei gleichnamige Stellen konnten dieselbe `anbieterId` tragen, jede mit eigenem Schlüssel
+und gültigem Zertifikat. Die Prüfung verglich die Kennung.
+
+**Festgelegt.**
+1. **Im Depot entscheidet der Schlüssel.** Verglichen wird der Fingerabdruck (RFC 7638) aus dem geprüften Zertifikat der Anfrage mit dem aus dem
+   nachgerechneten Beleg der Vorlage, nie ein Feld des Depots und nie ein Name. Dasselbe gilt, wenn ein Modul ein anderes ersetzt.
+2. **Jede Stelle bekommt beim Einlesen eigene Felder, einen eigenen Eintrag und eigene Codelisten.** Ein Feld, das Vorlagen zweier Schlüssel führen, ist für
+   beide gesperrt.
+3. **Ein neuer Schlüssel derselben Stelle** gilt, wenn ihr neues Zertifikat den früheren nennt (`credentialSubject.earlierKeys`). Das schreibt nur die
+   Ausgabe aus ihrem Verzeichnis, nie aus einem Antrag. Ein widerrufener Schlüssel zählt nicht. Darum bekommt ein neuer Schlüssel aus einer Vorlage mit
+   widerrufenem Schlüssel nichts, auch wenn ihre Fassung in `PRUEFVERMERK_BESTAND` steht; für die Person bleibt sie im Depot nutzbar.
+4. **Kein Orakel:** Gesperrtes ist byte-gleich mit `unbekannt` (Punkt 4 der Entscheidung).
+5. **Die Ausgabe vergibt keine Kennung zweimal**, auf keinem Weg: Aussteller (einzeln und Stapel), die Werkzeuge der Befehlszeile und der Dienst für
+   Herausgeber. Sie führt dafür ein Verzeichnis der Stellen (Kennung, Name, Fingerabdrücke) und vergleicht in der Form, die das Depot aus einer Kennung
+   bildet. Derselbe Schlüssel ist eine Verlängerung, ein neuer braucht die ausdrückliche Bestätigung. Ohne Verzeichnis wird nichts ausgestellt.
+6. **Das Studio** nimmt den Ort in eine neue Kennung auf, wenn er nicht schon im Namen steht. Eine vergebene Kennung ändert sich nicht.
+7. **Eine Vorlage, deren Beleg sich nicht nachrechnen lässt, bleibt bei der Stelle, die sie gebracht hat.** Das gilt für einen Eintrag ohne Beleg oder mit
+   ungültigem Beleg und für ein Feld, das kein Eintrag führt. Jede geprüfte Vorlage steht daneben, auch eine neue Fassung derselben Stelle: Nichts wird
+   ersetzt, die eingetragenen Inhalte bleiben im Depot sichtbar, und keine Anfrage erreicht sie. Der Eintrag nennt seit diesem Nachtrag auch die Felder
+   einer Situation (`situationFieldIds`), damit eine neue Fassung sie wiederfindet.
+8. **Die Arten des Hauses** (`vivodepot/…`) nimmt kein Antrag und keine Anfrage an, unabhängig von der Schreibweise. Geprüft wird mit derselben Funktion wie
+   die Kennung des Hauses. Ein Buchstabe einer anderen Schrift zählt nur, wenn er dem lateinischen an derselben Stelle ähnlich sieht (Unicode UTS 39,
+   confusables). Ein Name in griechischer, kyrillischer, georgischer oder arabischer Schrift geht darum durch, auch ohne Vorsatz.
 
 ```yaml
 konformitaet:
@@ -119,4 +146,35 @@ konformitaet:
     herkunft: U2-ADR-366-Nachtrag (09.10.2026), Punkt 7, dritte Bedingung
     pruefung:
       - tests/vorlagen-rueckweg.test.js "[Vorlagen-Rückweg·P17] ein Vorlagenfeld ohne anbieterId an der Definition bleibt gesperrt, wenn eine Vorlage es führt"
+  - aussage: >-
+      Zwei Stellen mit derselben Kennung und verschiedenen Schlüsseln bekommen im Depot getrennte Felder, Einträge, Codelisten und Module; keine bekommt
+      Inhalte der anderen. Ein neuer Schlüssel gilt nur, wenn das Zertifikat den früheren nennt und dieser nicht widerrufen ist.
+    zustand: erfuellt
+    herkunft: U2-ADR-366-Nachtrag (24.12.2026), Punkte 1 bis 4
+    pruefung:
+      - tests/vorlagen-rueckweg.test.js "[Vorlagen-Rückweg·Gleichnamig] zwei Stellen mit gleichem Namen und Land: die eine bekommt das Feld aus der Vorlage der anderen nicht, in beiden Formen"
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·D1] the other office gets nothing, in both forms; its answer equals that of a depot without the template"
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·D2] the second office gets a field and an entry of its own, each request its own content"
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·D3] a field that two offices already share is locked for both"
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·D4] a new key of the same office gets its content when the certificate names the earlier one; a revoked one does not count"
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·D5] a module of the other office stands beside the one in the depot, also after opening again"
+  - aussage: >-
+      Eine Vorlage ohne nachrechenbaren Beleg geht an keine gleichnamige zweite Stelle über: Sie bleibt unverändert, die geprüfte steht daneben, und keine
+      Anfrage bekommt, was unter ihr eingetragen ist.
+    zustand: erfuellt
+    herkunft: U2-ADR-366-Nachtrag (24.12.2026), Punkt 7
+    pruefung:
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·D8·Rot-Beweis] a kernel that takes an entry without a proof for the same office hands the content over"
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·D8] a field of a situation: each office keeps its own through new editions, also beside an entry without a proof"
+  - aussage: >-
+      Kein Ausgabeweg stellt ein Zertifikat mit einer Kennung aus, die eine andere Stelle trägt. Ein Antrag mit der Kennung oder der Art des Hauses wird
+      abgewiesen.
+    zustand: erfuellt
+    herkunft: U2-ADR-366-Nachtrag (24.12.2026), Punkte 5 und 8
+    pruefung:
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·Reserviert] the identifier of the issuer is refused in a submission and at the issue, in capitals and in letters that look like it"
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·Reserviert] a name in another script passes, whatever letter it begins with"
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·D6·Regel] taken by another key is refused, the same key is a renewal, a new key needs the confirmation"
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·D6·Stapel] two rows with one identifier: only the first gets a certificate; without a register none"
+      - tests/provider-id-duplicate.test.js "[Anbieterkennung·D6·Werkzeug] customer certificate"
 ```

@@ -42,7 +42,8 @@ function regelIndex(regeln) {
 }
 
 /* Welche Regel gehört zu diesem Grund des Kerns? `abgleich` sagt, wie verglichen wird: `gleich` (der Grund ist ein
-   Kennwort), `anfang` oder `ende` (der Grund ist ein Satz des Kerns mit angehängtem oder vorangestelltem Namen).
+   Kennwort), `kennung` (die Kennung, allein oder mit angehängten Daten: `feldtyp: ["raumschiff"]`), `anfang` oder `ende`
+   (der Grund trägt einen angehängten oder vorangestellten Namen).
    Bei mehreren Treffern gewinnt der längste Abgleich. */
 function regelFinden(index, art, kernGrund) {
   if (typeof kernGrund !== 'string') return null;
@@ -50,7 +51,8 @@ function regelFinden(index, art, kernGrund) {
   for (const r of index.nachArt.get(art) || []) {
     const k = r.kernGrund;
     if (typeof k !== 'string') continue;
-    const trifft = r.abgleich === 'anfang' ? kernGrund.startsWith(k)
+    const trifft = r.abgleich === 'kennung' ? kernGrund === k || kernGrund.startsWith(k + ': ')
+      : r.abgleich === 'anfang' ? kernGrund.startsWith(k)
       : r.abgleich === 'ende' ? kernGrund.endsWith(k)
       : kernGrund === k;
     if (trifft && (!beste || k.length > beste.kernGrund.length)) beste = r;
@@ -207,7 +209,7 @@ function pruefeEinreichung(dokument, opts) {
     if (!p.gueltig) { kernZeile(art, p.grund, quelle); setze('abgewiesen'); }
   }
 
-  /* ── Eine Vorlage: der Kern antwortet mit null (in Ordnung) oder einem Satz ── */
+  /* ── Eine Vorlage: der Kern antwortet mit null (in Ordnung) oder einer Kennung mit Daten ── */
   function vorlage(tpl, ort) {
     if (typeof kern.vorlagePruefen !== 'function') return fehlt('vorlage');
     const fehler = kern.vorlagePruefen(tpl);

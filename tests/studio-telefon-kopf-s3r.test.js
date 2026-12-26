@@ -12,7 +12,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
+// Die Gestaltung liegt im Studio-Modul: sie steht hier wieder im Stil-Block der Seite.
+const STIL = fs.readFileSync(path.join(__dirname, '..', 'tools', 'erscheinung', 'stil', 'studio-stil.css'), 'utf8');
+const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8').replace('</head>', () => '<style>\n' + STIL + '</style>\n</head>');
 
 /* Der Telefon-Block ist der @media-Block „schmal“ (Umbruchpunkt der Definition), der den Kopf regelt; einzeilige Regeln für dieselbe Breite (N16, N52) stehen davor. */
 function telefonBlock(html) {

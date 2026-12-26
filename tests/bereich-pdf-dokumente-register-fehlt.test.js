@@ -87,8 +87,9 @@ test('[Sensibel-Gegenprobe] ein als sensibel markiertes Dokument bleibt ohne ink
 
   const ohneSensibel = V.bereichVollModell('advanceCare');
   const zeilenOhne = (ohneSensibel.bereiche[0].sektionen.find((s) => s.titel === V.STRINGS.dokumentPanelTitel) || { zeilen: [] }).zeilen;
-  const sensiblesOhne = zeilenOhne.find((z) => z.label === 'Sensibles Dokument');
-  assert.ok(sensiblesOhne && sensiblesOhne.wert === V.STRINGS.zurueckgehaltenVorhanden, 'sensibel ohne inklSensibel: nur der Freigabe-Satz, keine Angaben des Dokuments');
+  // Seit 22.12.2026 (PDF-TRAEGT-NICHT-ANGEBOTENES) auch ohne den Namen: er ist Text der Person und kann die Angabe schon nennen.
+  assert.equal(JSON.stringify(zeilenOhne), JSON.stringify([{ label: V.STRINGS.exportNichtMitgeschicktLabel, wert: V.STRINGS.zurueckgehaltenVorhanden }]),
+    'sensibel ohne inklSensibel: nur der Freigabe-Satz, kein Name, keine Angaben des Dokuments');
 
   const mitSensibel = V.bereichVollModell('advanceCare', { sensibel: true });
   const labelsMit = mitSensibel.bereiche[0].sektionen.find((s) => s.titel === V.STRINGS.dokumentPanelTitel).zeilen.map((z) => z.label);

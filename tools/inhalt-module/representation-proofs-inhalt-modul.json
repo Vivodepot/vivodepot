@@ -1,0 +1,21 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "representation-proofs",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "REPRESENTATION_PROOFS",
+  "eintraege": {
+    "enduring-power-of-attorney": {
+      "kinds": [
+        "vollmacht"
+      ],
+      "dateField": "dateOfLastChange"
+    },
+    "custodian-appointment": {
+      "grounds": [
+        "gesetzliche_betreuung"
+      ],
+      "dateField": "appointedSince"
+    }
+  }
+}

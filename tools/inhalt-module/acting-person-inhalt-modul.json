@@ -1,0 +1,49 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "acting-person",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "ACTING_PERSON",
+  "eintraege": {
+    "storedValue": "unter-vollmacht",
+    "footer": {
+      "vollmacht": {
+        "satz": "pdfFussErstelltUnterVollmacht"
+      },
+      "gesetzlich": {
+        "satz": "pdfFussErstelltGesetzlich"
+      },
+      "ohne": {
+        "satz": "pdfFussErstelltInVertretung"
+      }
+    },
+    "exportWithoutName": {
+      "vollmacht": {
+        "satz": "delExportOhne"
+      },
+      "gesetzlich": {
+        "satz": "delExportOhneGesetzlich"
+      },
+      "ohne": {
+        "satz": "delExportOhneNeutral"
+      }
+    },
+    "dataField": "unterVollmachtFuer",
+    "mark": {
+      "ohne": {
+        "satz": "urheberUnterVollmacht"
+      }
+    },
+    "pill": {
+      "ohne": {
+        "satz": "depotPilleVollmacht"
+      }
+    },
+    "mode": "vollmacht",
+    "modeLabel": {
+      "ohne": {
+        "satz": "modusVollmacht"
+      }
+    }
+  }
+}

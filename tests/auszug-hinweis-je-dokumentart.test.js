@@ -66,7 +66,7 @@ function fehlende(V, p) {
     if (!reg || !reg.dokAusgabe) continue;   // im Produkt nicht wirksam (z. B. Bereich ersetzt)
     const soll = erwartet(p, m);
     const doc = fakeDoc();
-    V.zeichneDokumentPdf(doc, m.id);
+    V.drawDocumentSheet(doc, m.id);
     if (!doc._joined().replace(/\s+/g, ' ').includes(soll.replace(/\s+/g, ' ').slice(0, 60))) f.push(m.id);
   }
   return f;

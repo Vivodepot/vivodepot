@@ -63,6 +63,21 @@ test('[E2E-Artefakt·Ordner·Rot] ein geändertes Byte im Produkt und eine ander
   } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
 });
 
+test('[E2E-Artefakt·Ordner·Lese-App] gleich ist die gefertigte Lese-App mit ihren Icons; die rohe Quelldatei weicht ab', () => {
+  const { gefertigtKopieren } = require('../tools/lib/app-angaben.js');
+  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-artefakt-lesen-'));
+  const quelle = path.join(REPO, 'vivodepot-lesen.html');
+  const ziel = path.join(ordner, 'vivodepot-lesen.html');
+  const lesen = () => W.vergleichen(ordner, { produkte: [] });
+  try {
+    gefertigtKopieren(quelle, ziel);
+    assert.ok(fs.readFileSync(ziel, 'utf8').includes('rel="apple-touch-icon"'), 'Vorbedingung: die gefertigte Datei trägt die Icons');
+    assert.deepEqual(lesen(), { zeilen: [{ was: 'vivodepot-lesen.html', urteil: 'gleich' }], ok: true });
+    fs.copyFileSync(quelle, ziel);
+    assert.deepEqual(lesen(), { zeilen: [{ was: 'vivodepot-lesen.html', urteil: 'abweichend' }], ok: false }, 'Rot-Beweis: ohne Icons');
+  } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
+});
+
 /* Nur lesen und vergleichen: das Werkzeug schreibt nichts in den Kern, die Lese-App oder Erzeugnisse. Geprüft zweifach:
    statisch an den Schreibaufrufen der Quelle (erlaubt sind nur das eigene Temp-Verzeichnis und sein Aufräumen) und im Lauf an
    jedem Schreibzugriff über node:fs, den der Bau und der Vergleich auslösen. */

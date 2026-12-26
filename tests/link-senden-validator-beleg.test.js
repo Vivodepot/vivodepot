@@ -216,7 +216,7 @@ test('[Link-Validator·Beleg·Rot-Beweis] ungemessen oder rot hält den Schalter
 test('[Link-Validator·Kern-Weg·Rot-Beweis] eine fehlende Kern-Stelle ist ein Fehler, kein leerer Hash', () => {
   const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
   for (const n of W.KERN_WEG) assert.match(W.quellAusschnitt(kern, n), new RegExp('function ' + n + '\\('));
-  assert.throws(() => W.quellAusschnitt(kern.replace('async function auszugLinkTeile(', 'async function umbenannt('), 'auszugLinkTeile'), /Kern-Stelle fehlt/);
+  assert.throws(() => W.quellAusschnitt(kern.replace('async function _jweCompactDir(', 'async function umbenannt('), '_jweCompactDir'), /Kern-Stelle fehlt/);
 });
 
 /* ── Die Fälle kommen aus dem Kern ─────────────────────────────────────── */

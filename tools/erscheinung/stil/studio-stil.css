@@ -1,0 +1,456 @@
+/* Anordnung und Form der Studio-Oberfläche (23.12.2026): das Stylesheet, das bis dahin in vivodepot-studio.html stand, gleiche Regeln in
+   gleicher Reihenfolge. Erster Teil des Studio-Moduls (stil-reihenfolge-studio.json), darum bleibt die Kaskade, wie sie war.
+   Im Kern bleiben nur Regeln, die ein Modul nicht tragen darf (Warnung, Herkunft, Fokus, Zeichen); ihre Maße stehen hier als --st-…. */
+/* Farben und Schriften für Bilder und PDF, die kein Stylesheet lesen (studioFarbe, studioStilAngabe): QR-Code hell und dunkel, die Adresse
+   unter dem Code zum Aushängen, Schrift des PDFs (die Familie, deren Schnitte der Bau einbettet). */
+/* --st-farbe-beispiel: die Beispielfarbe in den Farbfeldern eines eigenen Erscheinungsbilds. */
+:root { --st-farbe-beispiel: #1f4068; --st-aushang-schrift: ui-monospace, Menlo, Consolas, monospace; --st-pdf-schrift: Inter;
+  --st-qr-hell: #ffffff; --st-qr-dunkel: #000000; --st-pdf-text: #141414; --st-pdf-neben: #464646; --st-pdf-kopf: #5a5a5a;
+  --st-pdf-grad-titel: 18pt; --st-pdf-grad-kopf: 10pt; --st-pdf-grad-abschnitt: 12.5pt; --st-pdf-grad-zeile: 11pt; --st-pdf-grad-text: 10pt; }
+:root { --st-skip-link-ebene: 100; --st-fokus-abstand: 2px; }
+:root { --st-pr-warnungen-ul-margin: var(--abstand-2) 0 0; --st-skip-link-left: -999px; --st-skip-link-border-radius: 0 0 var(--radius-6) 0; --st-start-wahl-kacheln-kachel-af-font-weight: 600; --st-sk-zeichen-li-li-before-margin: 0 var(--abstand-1) 0 calc(-1 * var(--abstand-0-5)); --st-sk-zeichen-li-li-before-font-weight: 400; --st-herkunft-satz-margin: 30px 0 0; --st-herkunft-satz-line-height: 1.5; --st-herkunft-satz-max-width: 560px; --st-herkunft-i-width: 20px; --st-herkunft-i-height: 20px; --st-herkunft-i-font-weight: 700; --st-aa-herkunft-margin: 0 0 var(--abstand-2-5); }
+  /* Gestaltung ab Werk (K-S2, 19.12.2026): Dieses Stylesheet trägt keinen Wert und keine Marke. Größen, Farben, Schriften, Glas
+     und die Formatvorlagen kommen aus dem Erscheinungsbild-Modul (abWerkModule('erscheinungsbild'), Studio-Modul id studio,
+     Quelle tools/erscheinung/studio.css mit den stil-Teilen in tools/erscheinung/stil-reihenfolge-studio.json), angewandt über
+     erscheinungsbildAnwenden (Kopf-Skript „erscheinungsbild“, wortgleich mit vivodepot.html). Ohne Modul gilt der Browser-Standard
+     mit dem Schutz-CSS. Die Studio-Namen (--bg, --akzent, --fehler …) bleiben, wo ein Kern-Name je Ebene einen anderen Wert hätte;
+     ihre Werte und die Verdrahtung stehen im stil-Teil studio-namen.
+     Probe: tests/studio-gestaltung-marke-nur-aus-modul.test.js, Aussehen gleich: tests/studio-aussehen-wie-vorher.test.js. */
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-inter); background: var(--bg); color: var(--text); line-height: 1.5; }
+  /* wartet auf Elementart: Kopfleiste (.vd-kopfleiste, Definition, Design); bis dahin Handregel */
+  header.app { background: var(--akzent-dunkel); color: var(--auf-akzent); padding: var(--abstand-4) var(--abstand-5); }
+  header.app h1 { margin: 0; font-size: var(--fs-role-abschnitt); }
+  header.app p { margin: var(--abstand-1) 0 0; font-size: var(--fs-role-hilfe); opacity: .9; }
+  main { min-width: 0; }
+  p.lead { color: var(--grau); }
+  label { display: block; font-weight: 600; margin: var(--abstand-3) 0 var(--abstand-1); }
+  input[type=text], input[type=email], input[type=tel], select, textarea {
+    width: 100%; padding: var(--abstand-2) var(--abstand-2-5); font: inherit;
+  }
+  textarea { resize: vertical; min-height: 84px; }
+  .feld-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--abstand-4); }
+  .feld-grid .voll { grid-column: 1 / -1; }
+  .hint { margin: var(--abstand-1) 0 0; }
+  /* Folge-Zeile (Auftrag „Die Folge-Zeilen im Erzeuger", 20.08.2026): sie warnt nicht, sie
+     sagt, was ohne das Häkchen gilt. Darum abgesetzt, aber nicht rot. */
+  .hint.folge-zeile { font-weight: 600; border-left: 3px solid var(--warn-rand); padding-left: var(--abstand-2); margin-top: var(--abstand-1-5); }
+  button { font: inherit; cursor: pointer; border-radius: var(--radius-6); border: 1px solid var(--akzent); background: var(--akzent); color: var(--auf-akzent); padding: var(--abstand-2) var(--abstand-4); }
+  button:hover { background: var(--akzent-dunkel); }
+  button[disabled] { opacity: .5; cursor: not-allowed; }
+  button.sekundaer:hover { background: var(--akzent-flaeche); }
+  button.mini.gefahr { color: var(--gefahr); border-color: var(--fehler-rand-zart); }
+  button.chip { padding: var(--abstand-0-5) var(--abstand-2); font-size: var(--fs-role-hilfe); margin: var(--abstand-0-5); background: var(--akzent-flaeche); color: var(--akzent-dunkel); border-color: transparent; }
+  .knopf-reihe { display: flex; gap: var(--abstand-2-5); margin-top: var(--abstand-4-5); flex-wrap: wrap; }
+  /* wartet auf Elementart: Meldung (.vd-meldung) (Definition, Design); bis dahin Handregel */
+  .meldung, .vorpruefung-nicht-moeglich { border-radius: var(--radius-6); padding: var(--abstand-3) var(--abstand-3-5); margin: var(--abstand-3-5) 0; font-size: var(--fs-role-hilfe); border: 1px solid; }
+  .meldung.fehler, #sd-fehler, #ed-fehler { background: var(--fehler-bg); border-color: var(--fehler-rand); color: var(--fehler); }
+  .meldung.ok { background: var(--ok-bg); border-color: var(--ok-rand); color: var(--ok); }
+  #pr-blocker { background: var(--fehler-bg); border: 1px solid var(--fehler-rand); color: var(--fehler); border-radius: var(--radius-6); padding: var(--abstand-3) var(--abstand-3-5); margin: var(--abstand-3-5) 0; font-size: var(--fs-role-hilfe); }
+  #pr-blocker.ok { background: var(--ok-bg); border-color: var(--ok-rand); color: var(--ok); }
+  .karte-innen { padding: var(--abstand-3-5) var(--abstand-4); margin: var(--abstand-3) 0; }
+  .schritt-kasten { border-left: 4px solid var(--akzent); padding: var(--abstand-2-5) var(--abstand-3-5); margin: var(--abstand-3) 0; background: var(--akzent-flaeche-zart); border-radius: 0 var(--radius-6) var(--radius-6) 0; }
+  /* Lage und Abstand der Stellen (Abstand bleibt bei der Stelle, tools/erscheinung/definition.json vorlagen.elemente_hinweis): */
+  details.schritt-kasten { margin-top: var(--abstand-5); }
+  .karte-innen > h4:first-child { margin-top: 0; }
+  #ed-codewerte-vorschlag { margin: var(--abstand-1-5) 0; }
+  #ed-codesystem-frei { margin-top: var(--abstand-1-5); }
+  #sk-antrag-status { margin-left: var(--abstand-2); }
+  .feld-zeile { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-3); border: 1px solid transparent; border-radius: var(--radius-6); padding: var(--abstand-2) var(--abstand-3); margin: var(--abstand-1-5) 0; background: var(--auf-akzent); }
+  .feld-haupt { display: flex; flex-direction: column; min-width: 0; }
+  .feld-name { font-weight: 600; }
+  .feld-meta { font-size: var(--fs-role-hilfe); color: var(--grau); }
+  .feld-aktionen { display: flex; gap: var(--abstand-1-5); flex-shrink: 0; }
+  .ns-zurueck { display: block; margin: 0 0 var(--abstand-2-5); }
+  .ns-weitere { display: block; margin-top: var(--abstand-3-5); }
+  .ergebnis-name { font-size: var(--fs-role-gruppe); font-weight: 700; margin: var(--abstand-1-5) 0 0; }
+  .ergebnis-zahl { color: var(--grau); margin: var(--abstand-0-5) 0 var(--abstand-1-5); }
+  .ns-liste > .ergebnis-zahl { padding: 0 var(--abstand-4) var(--abstand-3); margin: var(--abstand-1) 0 0; }   /* Hinweis in der Liste: dieselbe Einrückung wie die Zeilen */
+  .gruppe-kopf { margin: var(--abstand-3-5) 0 var(--abstand-1); }   /* Schrift aus .vd-nav-gruppe (VD-FORMATE) */
+  /* Wege nach dem Sichern als ganze Listenzeile, das Aktionswort rechts (Dummy 14.11.2026 Z. 202–211, Zeile .liste). */
+  /* Die Linie wie --linie im Dummy; --rand ist in der Arbeitsfläche durchsichtig (Gestaltung ohne Ränder). */
+  .ns-liste { margin: 0 0 var(--abstand-3); color: var(--text); }
+  .ns-liste .ns-weg { display: flex; width: 100%; text-align: left; gap: var(--abstand-2-5); align-items: center; padding: var(--abstand-3-5) var(--abstand-4); min-height: 54px; margin: 0; border: 0; border-top: 1px solid var(--ns-linie); border-radius: 0; background: none; color: inherit; font: inherit; filter: none; }
+  .ns-liste .ns-weg:first-child { border-top: 0; }
+  .ns-liste .ns-weg .t { display: block; color: var(--grau); font-size: var(--fs-role-hilfe); }
+  .ns-liste .ns-weg .w { margin-left: auto; color: var(--akzent-dunkel); font-size: var(--fs-role-hilfe); font-weight: 600; white-space: nowrap; }
+  .ns-qr { display: block; width: 168px; height: 168px; margin: var(--abstand-1-5) auto var(--abstand-3-5); image-rendering: pixelated; }
+  .ns-qr[hidden] { display: none; }
+  .leer-hinweis { color: var(--grau); font-style: italic; }
+  .cw-zeile { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto; gap: var(--abstand-2); margin: var(--abstand-1-5) 0; }
+  .cw-zeile input { padding: var(--abstand-1-5) var(--abstand-2); }
+  .mini-label { font-size: var(--fs-role-hilfe); color: var(--grau); }
+  .check-zeile { display: flex; align-items: flex-start; gap: var(--abstand-2); margin: var(--abstand-2) 0; }
+  .check-zeile input { margin-top: var(--abstand-0-5); }
+  .check-zeile label { margin: 0; font-weight: 600; }
+  .check-zeile .hint { margin: var(--abstand-0-5) 0 0; }
+  details.glossar summary { cursor: pointer; font-weight: 600; padding: var(--abstand-1-5) 0; }
+  dl.glossar dt { font-weight: 700; margin-top: var(--abstand-2-5); }
+  dl.glossar dd { margin: var(--abstand-0-5) 0 0; color: var(--grau); font-size: var(--fs-role-hilfe); }
+  /* Ein Anfrage-Link ist ein langes Zeichen ohne Trennstelle: ohne Umbruch wurde die Seite auf dem iPad über 14 000 px breit. */
+  .anfrage-qr-bild { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+  .knopf-reihe > .anfrage-qr-bild { width: 240px; }
+  .anfrage-qr-serie { display: flex; flex-wrap: wrap; gap: var(--abstand-3); margin: var(--abstand-3) 0; }
+  .anfrage-qr-serie-teil { margin: 0; flex: 0 1 220px; text-align: center; }
+  .anfrage-qr-serie-teil figcaption { font-weight: 600; margin-top: var(--abstand-1); }
+  [data-qr-adresse] { overflow-wrap: anywhere; }
+  code.sub-id { display: inline-block; background: var(--akzent-flaeche); padding: var(--abstand-1-5) var(--abstand-2-5); border-radius: var(--radius-4); font-size: var(--fs-role-text); margin: var(--abstand-1-5) 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-all; }
+  .bsp-reihe { display: flex; gap: var(--abstand-2-5); flex-wrap: wrap; }
+  .bsp-karte { padding: var(--abstand-3); flex: 1 1 200px; }
+  .bsp-karte h4 { margin: 0 0 var(--abstand-1-5); }
+  .bsp-karte p { margin: 0 0 var(--abstand-2-5); font-size: var(--fs-role-hilfe); color: var(--grau); }
+  .anzahl-badge { font-size: var(--fs-role-hilfe); color: var(--grau); }
+  .toolbar { display: flex; gap: var(--abstand-2-5); align-items: center; flex-wrap: wrap; margin: var(--abstand-2-5) 0; }
+  .vis-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  footer.app { margin: 0 auto; }
+  /* ═══ Arbeitsfläche (Umbau nach UX-Konzept, GEN1): drei Räume statt fünf Schritte.
+     Gestaltung nach der Bürger-App: warmes Papier, Salbei-Grün, runde Karten, viel Luft.
+     Alle Farben aus den Tokens oben, keine neue Palette. ═══ */
+  /* Kontrast (axe, WCAG 1.4.3): Text auf hellem Grund in --akzent (#7B9A6A) erreicht nur ~3,1:1; die Knöpfe tragen ihre Schrift in --akzent-dunkel. */
+  button { background: var(--akzent-dunkel); border-color: var(--akzent-dunkel); }
+  button:hover { background: var(--akzent-dunkel); filter: brightness(.88); }
+  button.mini.gefahr { color: var(--gefahr); }
+  .kachel-haupt .kachel-text { color: var(--text); }
+  body { font-size: var(--fs-role-text); }
+  header.app { padding: 0; position: sticky; top: 0; z-index: 20; }
+  header.app > .app-untertitel { max-width: 1320px; margin: calc(-1 * var(--abstand-1-5)) auto 0; padding: 0 var(--abstand-5) var(--abstand-2) 62px; font-size: var(--fs-role-hilfe); opacity: .88; }
+  .app-innen { max-width: 1320px; margin: 0 auto; padding: var(--abstand-2-5) var(--abstand-5); display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-3); }
+  .marke { background: none; border: 0; color: var(--auf-akzent); display: flex; align-items: center; gap: var(--abstand-2-5); padding: var(--abstand-1) var(--abstand-1-5); border-radius: var(--radius-6); }
+  /* Logo und Wortmarke wie in der App (vivodepot.html: .logo-mark, .logo-wort, dieselben Markenfarben). */
+  .logo-mark { width: 34px; height: 34px; border-radius: var(--radius-kreis); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .logo-mark img { width: 26px; height: 26px; display: block; }
+  .logo-mark[hidden] { display: none; }
+  .logo-wort { font-weight: 700; letter-spacing: .10em; font-size: var(--fs-role-gruppe); white-space: nowrap; }
+  .app-links { display: flex; align-items: center; gap: var(--abstand-2); }
+  .kopf-knopf { color: var(--auf-akzent); border-radius: var(--radius-rund); padding: var(--abstand-1-5) var(--abstand-3-5); font-size: var(--fs-role-hilfe); text-decoration: none; }
+  .sprach-schalter { display: inline-flex; border-radius: var(--radius-rund); overflow: hidden; }
+  .sprach-schalter button { background: transparent; border: 0; border-radius: 0; color: var(--auf-akzent); padding: var(--abstand-1-5) var(--abstand-3); font-size: var(--fs-role-hilfe); font-weight: 600; }
+  .sprach-schalter button[aria-pressed="true"] { background: var(--auf-akzent); color: var(--akzent-dunkel); }
+  .raum { max-width: 1320px; margin: 0 auto; padding: var(--abstand-5-5) var(--abstand-5) var(--abstand-2); }
+  #raum-start { max-width: 1040px; }
+  .held { padding: var(--abstand-4-2) 0 var(--abstand-2); }
+  .held h1 { line-height: 1.18; margin: var(--abstand-1) 0 var(--abstand-3); max-width: 24ch; }
+  .lead { font-size: var(--fs-role-gruppe); color: var(--grau); max-width: 60ch; margin: 0; }
+  .lead-klein { color: var(--grau); margin: var(--abstand-1) 0 var(--abstand-3); max-width: 70ch; }
+  .abschnitt-titel { font-size: var(--fs-role-gruppe); margin: 30px 0 var(--abstand-3); }
+  .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--abstand-3-5); }
+  .kachel { display: flex; flex-direction: column; align-items: flex-start; gap: var(--abstand-1-5); text-align: left; background: var(--karte); color: var(--text); border: 1px solid transparent; border-radius: var(--radius-10); padding: var(--abstand-4-2); cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+  .kachel:hover { background: var(--karte); border-color: var(--akzent); transform: translateY(-1px); }
+  .kachel-haupt { background: var(--akzent-flaeche); border-color: transparent; }
+  .kachel-haupt:hover { background: var(--akzent-flaeche); }
+  .kachel-icon { width: 44px; height: 44px; border-radius: var(--radius-8); display: inline-flex; align-items: center; justify-content: center; background: var(--akzent-flaeche); color: var(--akzent-dunkel); }
+  .kachel-icon > svg[data-symbol] { width: 26px; height: 26px; }
+  .kachel-haupt .kachel-icon { background: var(--akzent); color: var(--auf-akzent); }
+  .kachel-titel { font-weight: 700; font-size: var(--fs-role-text); }
+  .kachel-text { color: var(--grau); font-size: var(--fs-role-hilfe); line-height: 1.4; }
+  .kachel-datei { cursor: pointer; }
+  /* Start wie im Vorgabe-Dummy (14.11.2026): die Wahl steht als Zeilen über die Breite, jede mit „›“ am Ende;
+     die Kacheln unter „Weitere Wege“ bleiben im Raster. Probe: tests/studio-dummy-zeilen.test.js (S1c-ZEILEN). */
+  .start-wahl > .kacheln { grid-template-columns: 1fr; gap: var(--abstand-2-5); max-width: 720px; }
+  .start-wahl > .kacheln > .kachel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: var(--abstand-4); row-gap: var(--abstand-0-5); align-items: center; padding: var(--abstand-3-5) var(--abstand-4-2); }
+  .start-wahl > .kacheln > .kachel > .kachel-icon { grid-row: 1 / span 2; width: 40px; height: 40px; }
+  .start-wahl > .kacheln > .kachel > .kachel-titel { grid-column: 2; align-self: end; }
+  .start-wahl > .kacheln > .kachel > .kachel-text { grid-column: 2; align-self: start; }
+  .weg-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--abstand-4); }
+  .weg-liste li { display: flex; gap: var(--abstand-3); align-items: flex-start; background: var(--karte); border: 1px solid transparent; border-radius: var(--radius-9); padding: var(--abstand-4); }
+  .weg-liste p { margin: var(--abstand-1) 0 0; color: var(--grau); font-size: var(--fs-role-hilfe); }
+  .weg-nr { flex: none; width: 30px; height: 30px; border-radius: var(--radius-kreis); background: var(--akzent); color: var(--auf-akzent); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+  .mehr { padding-bottom: var(--abstand-5); }
+
+  .raum-bau { padding-top: var(--abstand-3-5); }
+  /* Nach dem Sichern ein eigener Bildschirm wie im Dummy (Z. 195–214): nur das Ergebnis und „Wie geht es weiter“, die Arbeitsfläche
+     ruht bis „‹ Weiter bearbeiten“. Probe: tests/studio-dummy-fertig-seite.test.js. */
+  .raum-bau.gesichert > :not(#sichern-ergebnis):not(#nach-sichern) { display: none; }
+  .bau-leiste { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-3); flex-wrap: wrap; }
+  /* Kopf auf allen Breiten wie im Vorgabe-Dummy: „‹ Studio“, der Name der Vorlage und „Vorlage sichern“ als einziger Hauptweg (N18);
+     kein „Entwurf sichern“, kein „Fertigstellen und einreichen“. Der Ansicht-Schalter steht unter den Reitern (die Vorschau mit
+     Eingaben, z. B. Einträge einer Liste). Probe: tests/studio-telefon-kopf-s3r.test.js. */
+  @media (max-width: 767px) /* umbruch: schmal */ { .bau-ort { display: none; } }   /* N16: Name der Vorlage im Kopf ab Tablet sichtbar, am Telefon nicht (Dummy 14.11.2026). */
+  .ansicht-zeile { display: flex; align-items: center; gap: var(--abstand-3); flex-wrap: wrap; margin: var(--abstand-2-5) 0 var(--abstand-1); }
+  .ansicht-zeile .weg-band ol { margin: 0; }
+  .bau-links > .status-chip { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 70; max-width: calc(100% - 32px); text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .bau-links > .status-chip.toast-an { opacity: 1; }
+  .bau-links, .bau-rechts { display: flex; align-items: center; gap: var(--abstand-2-5); flex-wrap: wrap; }
+  .haupt-knopf { font-weight: 600; }
+  .haupt-knopf:hover { background: var(--akzent-dunkel); filter: brightness(.88); }
+  /* S-5 (16.11.2026): Einreichen und Veröffentlichen stehen hinter dem Sichern; die Seite danach trägt die nächsten Schritte. */
+  .nach-sichern { margin: var(--abstand-3) 0; padding: var(--abstand-3-5) var(--abstand-4); }
+  .nach-sichern h2 { margin: 0 0 var(--abstand-2); }
+  .nach-sichern .ns-knoepfe { display: flex; gap: var(--abstand-2-5); flex-wrap: wrap; }
+  .nach-sichern #ns-anfrage { margin-top: var(--abstand-3); }
+  .knopf-link { display: inline-block; text-decoration: none; border-radius: var(--radius-6); color: var(--auf-akzent); }
+  .status-chip { font-size: var(--fs-role-hilfe); border-radius: var(--radius-rund); padding: var(--abstand-1) var(--abstand-3); background: var(--akzent-flaeche); color: var(--akzent-dunkel); border: 1px solid transparent; }
+  .status-chip.offen { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-rand); }
+  .ansicht-schalter { display: inline-flex; border: 1px solid transparent; border-radius: var(--radius-rund); overflow: hidden; background: var(--karte); }
+  .ansicht-schalter button { background: transparent; color: var(--grau); border: 0; border-radius: 0; padding: var(--abstand-1-5) var(--abstand-4); }
+  .ansicht-schalter button[aria-pressed="true"] { background: var(--akzent-dunkel); color: var(--auf-akzent); }
+  .weg-band ol { list-style: none; display: flex; gap: var(--abstand-1-5); padding: 0; margin: var(--abstand-3) 0 var(--abstand-3-5); flex-wrap: wrap; align-items: center; }
+  .weg-band li { display: flex; align-items: center; gap: var(--abstand-1-5); font-size: var(--fs-role-hilfe); color: var(--grau); }
+  .weg-band li + li::before { content: ""; width: 22px; height: 1px; background: transparent; margin-right: var(--abstand-1-5); }
+  .weg-band button { background: transparent; color: inherit; border: 0; padding: var(--abstand-0-5) var(--abstand-1); display: flex; align-items: center; gap: var(--abstand-1-5); }
+  .weg-band button:hover { background: var(--nav-hover); color: var(--text); }
+  .wb-punkt { display: inline-flex; width: 22px; height: 22px; border-radius: var(--radius-kreis); background: var(--nav-nr-flaeche); color: var(--akzent-dunkel); align-items: center; justify-content: center; font-size: var(--fs-role-hilfe); font-weight: 700; }
+  .weg-band .ist-aktiv .wb-punkt { background: var(--akzent); color: var(--auf-akzent); }
+  .weg-band .ist-fertig .wb-punkt { background: var(--ok); color: var(--auf-akzent); }
+  .weg-band .ist-fertig { color: var(--ok); }
+
+  .bau-gitter { display: grid; grid-template-columns: 290px minmax(0, 1fr) 320px; gap: var(--abstand-4-2); align-items: start; }
+  .tel-reiter { display: none; }
+  .palette { background: var(--karte); border: 1px solid transparent; border-radius: var(--radius-9); padding: var(--abstand-3-5); }
+  .palette, .eigenschaften { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; }
+  .palette h2, .eigenschaften h2 { margin: 0 0 var(--abstand-1-5); }
+  .palette-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abstand-2); }
+  .link-klein { font-size: var(--fs-role-hilfe); color: var(--akzent-dunkel); }
+  .link-knopf[disabled] { opacity: .5; cursor: default; }
+  .sk-pruefen { margin-top: 22px; }
+  .sk-pruefen-titel { margin: 0 0 var(--abstand-1); }
+  /* Einreichen als Folge (16.10.2026, Gestaltungsvorlage „ohne Prüfschritt“): ein offener Schritt, erledigte als Zeile mit Haken,
+     spätere grau. Kein Rot. Werte in der Schreibweise der Nachbarregeln (die Abstands-Tokens gibt es im Studio nicht). */
+  .es-liste { list-style: none; margin: var(--abstand-3) 0; padding: 0; }
+  /* Signiertes Modul übernehmen (Posten G): Angaben als Tabelle, Abhakliste der geladenen Dateien. */
+  .ub-tab { border-collapse: collapse; margin: var(--abstand-2) 0 var(--abstand-3); }
+  /* Eine Spaltenbreite für alle Tabellen des Dialogs, damit die Werte in einer Flucht stehen. */
+  .ub-tab th { text-align: left; font-weight: 600; padding: var(--abstand-1) var(--abstand-4) var(--abstand-1) 0; white-space: nowrap; min-width: 22ch; }
+  .ub-tab td { padding: var(--abstand-1) 0; }
+  #ub-weiter-reihe[hidden], #ub-datei-karte[hidden], #ub-modul[hidden], #ub-ausgabe-teil[hidden], #ub-zurueck-reihe[hidden] { display: none; }
+  /* Bausteinzeilen (Logikmodul, Assistent): je Zeile ein Block mit Rand oben. */
+  .bs-zeile { border-top: 1px solid transparent; padding-top: var(--abstand-3); margin-top: var(--abstand-3); }
+  .bs-zeile > button { margin-top: var(--abstand-2); justify-self: start; }
+  .ub-haken { list-style: none; margin: var(--abstand-3) 0 0; padding: 0; }
+  .ub-haken li { display: flex; gap: var(--abstand-2-5); padding: var(--abstand-1-5) 0; border-top: 1px solid transparent; }
+  .ub-haken li.ja > span:first-child { color: var(--ok); font-weight: 700; }
+  .ub-haken li.nein { color: var(--warn); }
+  .ub-haken .ub-datei { margin-left: auto; color: var(--ink2); }
+  .es:not(.fertig) .fs-nr { display: none; }
+  .es.fertig .fs-nr { font-size: 0; }
+  .es.es-spaeter .fs-kopf { color: var(--ink2); background: transparent; }
+  .es.es-spaeter .fs-nr { background: transparent; color: var(--ink2); border: 1px solid transparent; }
+  .es .fs-kopf:disabled { cursor: default; opacity: 1; }
+  .es.fertig .fs-kopf:not(:disabled) { cursor: pointer; }
+  .pr-kurz > summary { cursor: pointer; color: var(--ok); font-weight: 600; padding: var(--abstand-1) 0; }
+  .es-mehr > summary { cursor: pointer; font-weight: 600; text-decoration: underline; padding: var(--abstand-1-5) 0; }
+  .es-mehr .fs-vorhanden, .es-mehr .fs-sammlung, .es-mehr .fs-pruefen, .es-mehr .vorab { margin: var(--abstand-1-5) 0 var(--abstand-1-5) var(--abstand-3); }
+  .es-bedingungen { margin-top: var(--abstand-2-5); }
+  .sperr-hinweis { margin: var(--abstand-3) 0 0; font-size: var(--fs-role-hilfe); color: var(--ink2); }
+  .sk-pruef-erfolg, .sk-pruef-fehlschlag { border-radius: var(--radius-8); padding: var(--abstand-3); margin: var(--abstand-2-5) 0; }
+  .sk-pruef-erfolg { background: var(--ok-bg); }
+  .sk-pruef-fehlschlag { background: var(--fehler-bg); }
+  .neben-text { display: block; color: var(--grau); font-size: var(--fs-role-hilfe); font-weight: 400; }
+  .raum-bau.probieren .probier-satz { display: block; }
+  .link-knopf:hover { background: none; color: var(--text); }
+  input[type=search] { width: 100%; padding: var(--abstand-2) var(--abstand-2-5); font: inherit; }
+  .pal-gruppe { margin-top: var(--abstand-2); border-top: 1px solid transparent; }
+  .pal-gruppe > summary { cursor: pointer; padding: var(--abstand-2) var(--abstand-0-5); font-weight: 600; font-size: var(--fs-role-hilfe); list-style: none; display: flex; justify-content: space-between; }
+  .pal-gruppe > summary::-webkit-details-marker { display: none; }
+  .pal-gruppe > summary .zahl { color: var(--grau); font-weight: 400; }
+  .pal-eintrag { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-2); padding: var(--abstand-1-5) var(--abstand-2); margin: var(--abstand-0-5) 0; border: 1px solid transparent; border-radius: var(--radius-6); cursor: grab; font-size: var(--fs-role-hilfe); }
+  .pal-eintrag:hover { background: var(--nav-hover); border-color: transparent; }
+  .pal-eintrag .pal-plus { flex: none; width: 32px; height: 32px; padding: 0; border-radius: var(--radius-kreis); line-height: 1; font-size: var(--fs-role-text); }
+  .pal-eintrag small { display: block; color: var(--grau); font-size: var(--fs-role-hilfe); }
+  .vk.markiert { outline: 3px solid var(--salbei-dunkel); outline-offset: 3px; }
+  .pal-kennungen { display: flex; align-items: center; gap: var(--abstand-1-5); font-size: var(--fs-role-hilfe); color: var(--grau); margin: 0 0 var(--abstand-1-5); }
+  .pal-kennungen input { width: auto; margin: 0; }
+  @media (pointer: coarse) { .pal-kennungen { min-height: var(--treffer); } }
+  .pal-frei { margin-top: var(--abstand-2-5); border-top: 1px solid transparent; padding-top: var(--abstand-1); }
+  /* S-2 (Dummy 14.11.2026, N21/N22/N43/N68/N69): Bausteine in sechs Alltagsgruppen, häufige offen, die übrigen der Gruppe
+     hinter „Weitere“ mit eigener Suche; ein schon abgelegter Baustein steht blass und lässt sich nicht ziehen. */
+  .pal-gruppenname { margin: var(--abstand-3-5) var(--abstand-0-5) var(--abstand-1); }   /* Schrift aus .vd-nav-gruppe (VD-FORMATE) */
+  .pal-gruppenname:first-child { margin-top: var(--abstand-1); }
+  .pal-weitere > summary { cursor: pointer; padding: var(--abstand-1-5) var(--abstand-0-5); font-size: var(--fs-role-hilfe); color: var(--grau); }
+  .pal-weitere input[type=search] { margin: var(--abstand-1) 0 var(--abstand-1-5); }
+  .pal-eintrag.verwendet { opacity: .45; cursor: default; }
+  .pal-eintrag.verwendet:hover { background: transparent; border-color: transparent; }
+  .pal-eintrag.verwendet .pal-plus { display: none; }
+  .pal-fertig, .pal-auf { display: none; }
+  .pal-frei summary { cursor: pointer; font-weight: 600; padding: var(--abstand-2) var(--abstand-0-5); font-size: var(--fs-role-hilfe); }
+  .pal-fehlt { margin-top: var(--abstand-3); }
+
+  .vorschau-spalte { min-width: 0; }
+  /* wartet auf Elementart: Tab-Leiste (.vd-tab-leiste, .vd-tab) (Definition, Design); bis dahin Handregel */
+  .reiter { display: flex; gap: var(--abstand-1); margin-bottom: var(--abstand-3); }
+  .reiter button { background: transparent; color: var(--grau); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: var(--abstand-2) var(--abstand-3-5); }
+  .reiter button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--akzent-dunkel); font-weight: 600; }
+  .vorschau-kopf { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: var(--abstand-3); }   /* Knopf und Zahl der Datenfelder mit Abstand (Bild 1280/375, 27.11.2026) */
+  .vorschau { background: var(--bg); min-height: 360px; border: 2px dashed transparent; border-radius: var(--radius-9); padding: var(--abstand-4); }
+  .vorschau.hat-felder { background: var(--karte); border-style: solid; border-width: 1px; }
+  .vorschau.ziel { border-color: var(--akzent); background: var(--akzent-flaeche-zart); }
+  .vorschau-leer { text-align: center; color: var(--grau); padding: 64px var(--abstand-4-5); }
+  .vorschau-leer strong { display: block; color: var(--text); font-size: var(--fs-role-gruppe); margin-bottom: var(--abstand-1-5); }
+  .vorschau-leer .leer-schmal { display: none; }
+  @media (max-width: 767px) /* umbruch: schmal */ { .vorschau-leer .leer-breit { display: none; } .vorschau-leer .leer-schmal { display: inline; } }
+  .vb-kopf { font-size: var(--fs-role-hilfe); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--akzent-dunkel); margin: var(--abstand-4-2) 0 var(--abstand-2); padding-bottom: var(--abstand-1-5); border-bottom: 1px solid transparent; }
+  .vb-kopf:first-child { margin-top: 0; }
+  .vb-sektion { font-size: var(--fs-role-hilfe); font-weight: 600; color: var(--grau); margin: var(--abstand-3-5) 0 var(--abstand-1-5); }
+  .vk { position: relative; border: 1px solid transparent; border-radius: var(--radius-8); padding: var(--abstand-3) var(--abstand-3-5) var(--abstand-3) calc(var(--abstand-6) + var(--abstand-1)); margin: var(--abstand-2) 0; background: var(--papier); cursor: pointer; }
+  .vk:hover { border-color: var(--akzent); }
+  .vk.gewaehlt { border-color: var(--akzent-dunkel); box-shadow: 0 0 0 3px transparent; }
+  .vk.zieht { opacity: .4; }
+  .vk.drop-vor::before, .vk.drop-nach::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: var(--akzent-dunkel); border-radius: var(--radius-1); }
+  .vk.drop-vor::before { top: -6px; } .vk.drop-nach::after { bottom: -6px; }
+  .vk-griff { position: absolute; left: 10px; top: 14px; color: var(--grau); cursor: grab; font-size: var(--fs-role-text); line-height: 1; user-select: none; }
+  .vk-name { font-weight: 600; font-size: var(--fs-role-text); }
+  .vk-stern { color: var(--fehler); margin-left: var(--abstand-0-5); }
+  .geist-ausserhalb { left: -1000px; top: -1000px; }
+  .zieh-geist { position: fixed; z-index: 1000; pointer-events: none; background: var(--karte); border: 1.5px solid var(--akzent-dunkel); border-radius: var(--radius-7); padding: var(--abstand-2) var(--abstand-3); font-weight: 600; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vk-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-2); }
+  .vk-name-eingabe { flex: 1 1 14ch; min-width: 0; font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: var(--radius-6); padding: var(--abstand-1) var(--abstand-1-5); background: transparent; resize: none; overflow: hidden; overflow-wrap: anywhere; line-height: var(--zh-titel); field-sizing: content; min-height: 0; }
+  .vk-pflicht-wahl { display: inline-flex; border: 1px solid var(--akzent); border-radius: var(--radius-rund); overflow: hidden; flex: none; }
+  .vk-pflicht-knopf { font-size: var(--fs-role-hilfe); padding: var(--abstand-1) var(--abstand-2-5); min-height: var(--treffer); border: 0; background: transparent; color: var(--grau); cursor: pointer; }
+  .vk-pflicht-knopf.an { background: var(--akzent-dunkel); color: var(--auf-akzent); font-weight: 600; }
+  .pr-beheben { margin-left: var(--abstand-2); font-weight: 600; }
+  .vk-hilfe { color: var(--grau); font-size: var(--fs-role-hilfe); margin: var(--abstand-0-5) 0 var(--abstand-1-5); }
+  .vk-steuer { margin-top: var(--abstand-1-5); }
+  .vk-steuer input, .vk-steuer select, .vk-steuer textarea { width: 100%; padding: var(--abstand-2) var(--abstand-2-5); font: inherit; }
+  .vk-steuer textarea { min-height: 56px; }
+  .vk-steuer .vk-optionen { display: flex; flex-wrap: wrap; gap: var(--abstand-1-5) var(--abstand-3-5); }
+  .vk-steuer .vk-optionen label { margin: 0; font-weight: 400; display: flex; gap: var(--abstand-1-5); align-items: center; }
+  .vk-steuer .vk-optionen input { width: auto; }
+  .vk-steuer .vk-eintrag { border: 1px solid transparent; border-radius: var(--radius-7); padding: var(--abstand-2) var(--abstand-2-5); margin: 0 0 var(--abstand-2); display: grid; gap: var(--abstand-1-5); }
+  .vk-steuer .vk-unterfeld-name { display: block; font-size: var(--fs-role-hilfe); font-weight: 600; margin-bottom: var(--abstand-0-5); }
+  .vk-aktionen { position: absolute; right: 8px; top: 6px; display: none; gap: var(--abstand-1); }
+  .raum-bau:not(.probieren) .vk-steuer { pointer-events: none; opacity: .85; }
+  .raum-bau.probieren .vk { cursor: default; }
+  .raum-bau.probieren .vk-aktionen, .raum-bau.probieren .vk-griff { display: none; }
+  .raum-bau.probieren .vk { padding-left: var(--abstand-3-5); }
+  .eig-leer p { color: var(--grau); }
+  /* Eine Arbeitsfläche (14.11.2026): rechts steht die Vorschau der Anfrage; ein Feld wird in seiner Karte bearbeitet. */
+  .eig-leer { display: none; }
+  .start-stelle { max-width: 720px; margin: 0 0 var(--abstand-5); }
+  .start-angaben { margin: 0 0 var(--abstand-2); }
+  .start-angaben summary { cursor: pointer; font-weight: 600; padding: var(--abstand-1-5) 0; }
+  /* Start nach dem Dummy 14.11.2026: zwei Gruppen ohne Frageform, die übrigen Wege zugeklappt darunter (N03, N07, N13). */
+  #bsp-weitere { display: contents; }   /* die Beispielkacheln aus dem Modul stehen im Raster wie die übrigen Kacheln */
+  .start-gruppe { font-size: var(--fs-role-gruppe); font-weight: 600; margin: var(--abstand-5) 0 var(--abstand-2-5); }
+  .start-weitere { margin: var(--abstand-5-5) 0 0; }
+  /* Der Name der Vorlage steht als Ort im Kopf der Arbeitsfläche (Dummy 14.11.2026, N16). */
+  .bau-ort { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 32ch; }
+  .bau-ort:empty { display: none; }
+  .start-weitere > summary { cursor: pointer; font-weight: 600; padding: var(--abstand-2) 0; }
+  .start-weitere .weg .abschnitt-titel, .start-weitere .mehr .abschnitt-titel { margin-top: var(--abstand-4-2); }
+  .vorlage-kopf { margin: 0 0 var(--abstand-3-5); }
+  .vorlage-kopf label { display: block; font-weight: 600; margin: var(--abstand-2) 0 var(--abstand-1); }
+  .vorlage-kopf input, .vorlage-kopf textarea { width: 100%; }
+  .raum-bau.blatt-modus .vorlage-kopf, .raum-bau.blatt-modus .anfrage-vorschau { display: none; }
+  .anfrage-vorschau .av-titel { font-weight: 700; font-size: var(--fs-role-gruppe); margin: var(--abstand-1-5) 0 var(--abstand-1); }
+  .anfrage-vorschau .av-zweck { margin: 0 0 var(--abstand-2); color: var(--ink2); font-size: var(--fs-role-hilfe); }
+  .anfrage-vorschau .av-art { color: var(--ink2); flex: none; }
+  .anfrage-vorschau .av-leer { color: var(--ink2); font-size: var(--fs-role-hilfe); margin: var(--abstand-2) 0 0; }
+  .eigenschaften > .anfrage-vorschau + #feld-editor:not([hidden]), .eigenschaften > #feld-editor:not([hidden]) { margin-top: var(--abstand-3-5); }
+  .vk > #feld-editor { margin-top: var(--abstand-3); padding-top: var(--abstand-3); border-top: 1px solid transparent; cursor: auto; -webkit-user-select: text; user-select: text; }
+  .eigenschaften .feld-grid { grid-template-columns: 1fr; }
+  .eig-erweitert { margin-top: var(--abstand-3); }
+  .eig-erweitert summary, .fs-vorhanden summary, .fs-sammlung summary, .fs-pruefen summary { cursor: pointer; font-weight: 600; padding: var(--abstand-1-5) 0; }
+
+  dialog.dlg { padding: 0; width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 32px); color: var(--text); }
+  dialog.dlg-gross { width: min(860px, calc(100vw - 24px)); }
+  .dlg-kopf { display: flex; justify-content: space-between; align-items: center; padding: var(--abstand-4) 22px; border-bottom: 1px solid transparent; position: sticky; top: 0; background: var(--karte); z-index: 2; border-radius: var(--radius-10) var(--radius-10) 0 0; }
+  .dlg-kopf h2 { margin: 0; }
+  .dlg-zu { background: transparent; color: var(--grau); border: 0; font-size: var(--fs-role-titel); line-height: 1; padding: var(--abstand-0-5) var(--abstand-2-5); }
+  .dlg-zu:hover { background: var(--nav-hover); color: var(--text); }
+  .dlg-rumpf { padding: var(--abstand-4-2) 22px var(--abstand-5); overflow: auto; max-height: calc(100vh - 110px); }
+  .fs { border: 1px solid transparent; border-radius: var(--radius-9); margin: var(--abstand-3) 0; overflow: hidden; }
+  .fs-kopf { width: 100%; display: flex; align-items: center; gap: var(--abstand-3); text-align: left; background: transparent; color: var(--text); border: 0; border-radius: 0; padding: var(--abstand-3-5) var(--abstand-4); font-size: var(--fs-role-text); font-weight: 600; }
+  .fs-kopf:hover { background: var(--nav-hover); }
+  .fs-nr { flex: none; width: 28px; height: 28px; border-radius: var(--radius-kreis); background: var(--akzent); color: var(--auf-akzent); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-role-hilfe); }
+  .fs.fertig .fs-nr { background: var(--ok); }
+  .fs-titel { flex: 1; }
+  .fs-rumpf { padding: var(--abstand-1) var(--abstand-4-2) var(--abstand-4-2); }
+  .absenden { border: 2px solid var(--akzent); border-radius: var(--radius-9); padding: var(--abstand-3-5) var(--abstand-4-2); background: var(--akzent-flaeche-zart); margin-top: var(--abstand-4); }
+  .absenden h3 { margin-top: var(--abstand-1); }
+  .absenden-schritte { margin: var(--abstand-1-5) 0 var(--abstand-2-5); padding-left: var(--abstand-4-5); }
+  /* Nach dem Erzeugen ersetzt die Erfolgskarte den Dialog (Entscheidung 05.10.2026): kein Schlüssel-Hinweis und kein
+     gesperrter Knopf neben dem Erfolg. Erst wer den Dialog neu öffnet, beginnt eine neue Einreichung. */
+  /* Nach dem Erzeugen bleiben die Schritte als Zeilen mit Haken stehen; die Fertig-Karte folgt darunter. */
+  #dlg-fertig.fertig .vorab, #dlg-fertig.fertig .es .fs-rumpf { display: none; }
+  .fs-fertig { border: 1px solid var(--ok-rand); border-radius: var(--radius-8); padding: var(--abstand-4-5) 22px; background: var(--ok-bg); }
+  .fs-fertig h3 { margin: 0 0 var(--abstand-2-5); }
+  .fs-fertig .sub-id { display: inline-block; margin: var(--abstand-1) 0 var(--abstand-3); }
+  .mod-stand { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-3); flex-wrap: wrap; }
+  .mod-kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--abstand-2-5); margin: var(--abstand-3) 0; }
+  .mod-kacheln .kachel { padding: var(--abstand-3) var(--abstand-3-5); border-radius: var(--radius-8); }
+  #mod-bloecke details { display: none; }
+  #mod-bloecke details.zeigen { display: block; }
+  #mod-bloecke details > summary { display: none; }
+  .recht-text { line-height: 1.55; max-width: 66ch; }
+  .raum-bau.blatt-modus .ansicht-schalter, .raum-bau.blatt-modus .reiter, .raum-bau.blatt-modus .pal-frei, .raum-bau.blatt-modus .weg-band li:last-child { display: none; }
+  .raum-bau:not(.blatt-modus) #blatt-fertig, .raum-bau:not(.blatt-modus) #blatt-meta { display: none; }
+  dialog.blatt #pr-submit, dialog.blatt .fs-sammlung, dialog.blatt #absenden-block { display: none; }
+  dialog:not(.blatt) #ab-erzeugen { display: none; }
+  .blatt-meta { padding: var(--abstand-2) var(--abstand-3-5) var(--abstand-3); margin: 0 0 var(--abstand-3); }
+  .blatt-meta summary { cursor: pointer; font-weight: 600; padding: var(--abstand-1-5) 0; }
+  .bk-blatt { padding: var(--abstand-3) var(--abstand-3-5); margin: 0 0 var(--abstand-3-5); }
+  .bk-blatt.gewaehlt { border-color: var(--akzent-dunkel); box-shadow: 0 0 0 3px transparent; }
+  .bk-kopf { display: flex; align-items: center; gap: var(--abstand-2-5); background: transparent; color: var(--text); border: 0; padding: var(--abstand-1) 0; font-size: var(--fs-role-gruppe); font-weight: 700; width: 100%; text-align: left; }
+  .bk-kopf:hover { background: transparent; filter: none; }
+  .bk-icon { flex: none; width: 34px; height: 34px; border-radius: var(--radius-7); background: var(--akzent-flaeche); color: var(--akzent-dunkel); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-role-hilfe); }
+  .bk-einf { color: var(--grau); margin: var(--abstand-0-5) 0 var(--abstand-2); }
+  .bk-block { border: 1px dashed transparent; border-radius: var(--radius-7); padding: var(--abstand-2) var(--abstand-2-5); margin: var(--abstand-2) 0; background: var(--karte); }
+  .bk-block.gewaehlt { border-style: solid; border-color: var(--akzent); }
+  .bk-block.drop-ziel { border-color: var(--akzent-dunkel); background: var(--akzent-flaeche-zart); }
+  .bk-block-kopf { background: transparent; color: var(--akzent-dunkel); border: 0; padding: var(--abstand-0-5) 0; font-weight: 700; font-size: var(--fs-role-hilfe); text-transform: uppercase; letter-spacing: .04em; }
+  .bk-block-kopf:hover { background: transparent; filter: none; }
+  .bk-leer { color: var(--grau); font-style: italic; margin: var(--abstand-1-5) 0; }
+  .bk-eintrag { display: flex; align-items: center; gap: var(--abstand-2-5); padding: var(--abstand-1-5) var(--abstand-2); border-bottom: 1px solid var(--akzent-flaeche); }
+  .bk-eintrag.unbekannt { background: var(--warn-bg); }
+  .bk-e-name { flex: 1; font-weight: 500; }
+  .bk-e-quelle { color: var(--grau); font-size: var(--fs-role-hilfe); }
+  .bk-aktionen { position: static; display: flex; gap: var(--abstand-1); }
+  .bk-fuss { display: flex; gap: var(--abstand-2); margin-top: var(--abstand-2); flex-wrap: wrap; }
+  .recht-entwurf { background: var(--warn-bg); border: 1px solid var(--warn-rand); border-radius: var(--radius-6); padding: var(--abstand-2-5) var(--abstand-3); color: var(--warn); font-weight: 600; font-size: var(--fs-role-hilfe); }
+  .recht-zitat { margin: var(--abstand-3) 0; padding: var(--abstand-1) var(--abstand-4); border-left: 4px solid var(--akzent); background: var(--akzent-flaeche-zart); border-radius: 0 var(--radius-6) var(--radius-6) 0; }
+  .recht-zitat p { margin: var(--abstand-2) 0; }
+  .recht-zitat footer { color: var(--grau); font-size: var(--fs-role-hilfe); margin-bottom: var(--abstand-2); }
+  .recht-text h4 { margin: var(--abstand-4) 0 var(--abstand-1); }
+  .recht-text .platzhalter { background: var(--warn-bg); border: 1px solid var(--warn-rand); border-radius: var(--radius-6); padding: var(--abstand-2-5) var(--abstand-3); color: var(--warn); }
+  footer.app { margin-top: var(--abstand-5-5); }
+  .fuss-links { display: flex; flex-wrap: wrap; gap: var(--abstand-2) var(--abstand-4-2); margin-bottom: var(--abstand-2); }
+  @media (max-width: 1099px) /* umbruch: dreispaltig */ {
+    .bau-gitter { grid-template-columns: minmax(0, 1fr) 300px; }
+    .palette { grid-column: 1 / -1; position: static; max-height: 300px; }
+  }
+  @media (max-width: 767px) /* umbruch: schmal */ {
+    .app-innen { padding: var(--abstand-2) var(--abstand-3); } .raum { padding: var(--abstand-4) var(--abstand-3) var(--abstand-1); }
+    .bau-gitter { grid-template-columns: 1fr; }
+    .eigenschaften { position: static; max-height: none; }
+    /* Telefon (Dummy 14.11.2026, N67): zwei Reiter statt gestapelter Spalten; „Vorlage“ zeigt Bausteine und Vorlage,
+       „Vorschau der Anfrage“ nur die Vorschau. */
+    .tel-reiter { display: flex; gap: var(--abstand-1); margin: 0 0 var(--abstand-3); }
+    .tel-reiter button { flex: 1; min-height: var(--treffer); border: 0; background: transparent; color: var(--grau); font: inherit; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tel-reiter button.an { color: var(--text); border-bottom-color: var(--akzent-dunkel); }
+    /* N68/N69: am Telefon öffnen die Bausteine als Blatt von unten, mit „Fertig“ und Schleier. */
+    .bau-gitter > .palette { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60; max-height: 74vh; overflow: auto; margin: 0;
+      background: var(--weiss); border-radius: var(--radius-10) var(--radius-10) 0 0; border-top: 1px solid transparent; padding: var(--abstand-3-5) var(--abstand-4) calc(var(--abstand-4-5) + env(safe-area-inset-bottom));
+      transform: translateY(105%); transition: transform .2s; visibility: hidden; }
+    .bau-gitter > .palette.an { transform: none; visibility: visible; }
+    .pal-schleier:not([hidden]) { position: fixed; inset: 0; z-index: 59; }
+    .pal-fertig { display: inline-flex; }
+    .pal-auf { display: block; width: 100%; min-height: var(--treffer); margin: var(--abstand-2-5) 0 0; border: 1px dashed transparent; border-radius: var(--radius-7); background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+    .bau-gitter:not(.zeig-vorschau) > .eigenschaften:not(.editor-offen) { display: none; }   /* das Bearbeitungsblatt (B7) steht auch unter dem Reiter „Vorlage“ */
+    .bau-gitter.zeig-vorschau > :not(.eigenschaften) { display: none; }
+    .feld-grid { grid-template-columns: 1fr; } .cw-zeile { grid-template-columns: 1fr 1fr; }
+    .app-innen { flex-wrap: wrap; gap: var(--abstand-1-5); }
+    .app-links { gap: var(--abstand-1); margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .kopf-knopf { padding: var(--abstand-1) var(--abstand-2-5); font-size: var(--fs-role-hilfe); white-space: nowrap; }
+    header.app > .app-untertitel { padding-left: var(--abstand-3-5); }
+    /* Telefon wie im Vorgabe-Dummy: die Kopfzeile bleibt eine Zeile, „Vorlage sichern“ bricht nicht um; Schalter und Wegband
+       kompakt, die Knöpfe unter der Vorlage mindestens 44 px hoch. Probe: tests/studio-telefon-kopf-s3r.test.js. */
+    .bau-leiste { flex-wrap: wrap; gap: var(--abstand-2); }
+    .bau-links { order: 1; flex: 1 1 auto; min-width: 0; }
+    .bau-rechts { order: 2; flex: 0 0 auto; }
+    .bau-rechts .haupt-knopf { white-space: nowrap; min-height: var(--treffer); }
+    .ansicht-schalter button { padding: var(--abstand-1) var(--abstand-3); font-size: var(--fs-role-hilfe); min-height: 36px; }
+    .weg-band ol { gap: var(--abstand-1); }
+    .weg-band li + li::before { width: 12px; margin-right: var(--abstand-1); }
+    .ansicht-zeile { gap: var(--abstand-2); margin: var(--abstand-1-5) 0 var(--abstand-1); }
+  }
+  /* Schmal: die Navigation bekommt eine eigene Zeile unter dem Logo, statt es zu überdecken (26.09.2026). */
+  @media (max-width: 767px) /* umbruch: schmal */ {
+    .app-links { width: 100%; margin-left: 0; }
+    header.app > .app-untertitel { padding-left: var(--abstand-3); }
+  }
+  @media (prefers-reduced-motion: reduce) { .kachel { transition: none; } }
+/* aus Regeln, deren übrige Selektoren geschützt sind */
+.meldung ul, #pr-blocker ul, #sd-fehler ul { margin: var(--abstand-2) 0 0; padding-left: var(--abstand-4-5); }
+.vk-name-eingabe:hover { border-color: var(--akzent); background: var(--karte); }
+.vk:hover .vk-aktionen, .vk.gewaehlt .vk-aktionen { display: flex; }
+@media (pointer: coarse) { a.kopf-knopf, a.knopf-link, a.link-klein, a.link-knopf, .vk-steuer a, a.as-chip { display: inline-flex; align-items: center; min-height: var(--treffer); } }

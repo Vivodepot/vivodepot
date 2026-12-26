@@ -18,8 +18,18 @@ const OS = require('./lib/originale-summe.js');
 const REPO = path.join(__dirname, '..');
 const BELEG = 'tools/originale-summen-stand.json';
 
+/* Lese-App ohne Ab-Werk-Satz einer Sprache (23.12.2026): der Baum nennt für diese
+   Sprache keine Summe, weil er keinen Originalsatz trägt (die Lese-App ist dann fail closed, keine Bescheinigung trifft). Der Beleg
+   behält seinen Eintrag für sie unverändert, statt ihn zu löschen und mit dem Modul wieder anzulegen; `ohneSatz` nennt die Sprachen. */
+function _bisherigeLeseSummen(r) {
+  try { return JSON.parse(fs.readFileSync(path.join(r, BELEG), 'utf8')).lesen || {}; } catch (_) { return {}; }
+}
 function belegText(repo) {
-  const s = OS.originaleSummenAusBaum(repo || REPO);
+  const r = repo || REPO;
+  const s = OS.originaleSummenAusBaum(r);
+  const bisher = _bisherigeLeseSummen(r);
+  for (const sprache of OS.LESE_SPRACHEN) if (!s.lesen[sprache] && typeof bisher[sprache] === 'string') s.lesen[sprache] = bisher[sprache];
+  s.lesen = Object.fromEntries(Object.keys(s.lesen).sort().map((k) => [k, s.lesen[k]]));
   return JSON.stringify({
     _zweck: 'Summen der Zusicherungssätze je Anwendung und Sprache. Eine Änderung entwertet die Bescheinigungen der Prüfstellen für diese Anwendung und Sprache, bis neu gerechnet ist. Schreibt nur tools/originale-summen-beleg.js --schreiben.',
     kern: s.kern, lesen: s.lesen,
@@ -43,7 +53,9 @@ if (require.main === module) {
     console.log('[originale-summen] ' + BELEG + ' geschrieben.');
   } else {
     const p = belegPruefen(REPO);
-    if (p.gleich) console.log('[originale-summen] OK — der Beleg nennt die Summen dieses Baums.');
+    const ohneSatz = OS.LESE_SPRACHEN.filter((sp) => !OS.originaleSummenAusBaum(REPO).lesen[sp]);
+    if (p.gleich) console.log('[originale-summen] OK — der Beleg nennt die Summen dieses Baums.'
+      + (ohneSatz.length ? ' Lese-App ohne Ab-Werk-Satz für ' + ohneSatz.join(', ') + ': Beleg-Eintrag unverändert, nicht nachgerechnet.' : ''));
     else {
       console.error('[originale-summen] ABWEICHUNG: ' + BELEG + (p.ist === null ? ' fehlt.' : ' nennt andere Summen als dieser Baum.')
         + ' Ein Zusicherungssatz oder ein Schlüssel hat sich geändert: das entwertet Bescheinigungen. Mit Absicht: --schreiben.');

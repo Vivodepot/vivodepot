@@ -1,0 +1,45 @@
+{
+  "modulTyp": "erscheinungsbild-seiten",
+  "moduleVersion": 1,
+  "id": "seiten",
+  "zweck": "Gestaltung der eigenständigen Seiten: je Seite die Datei mit der Anordnung und die Schnitte der Schrift aus dem Ab-Werk-Erscheinungsbild. Pfade relativ zu dieser Datei. `dienstseiten`: die Seiten mit eigener Herkunft (Pod, Austausch, Abholen), ihr Stilblatt aus den genannten Teilen, ohne Schrift und ohne Token. `symbole`: Formen, Größe und Strichstärke der Symbole auf diesen Seiten; Raster und Linienenden kommen aus dem Ab-Werk-Erscheinungsbild.",
+  "seiten": {
+    "anfrage": {
+      "stil": "seiten/anfrage.css",
+      "schnitte": []
+    },
+    "empfangen": {
+      "stil": "seiten/empfangen.css",
+      "schnitte": [
+        400,
+        600
+      ]
+    }
+  },
+  "stilblaetter": {
+    "style": {
+      "stil": "seiten/style.css",
+      "schnitte": []
+    }
+  },
+  "symbole": {
+    "size": 16,
+    "stroke": 1.5,
+    "shapes": {
+      "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+      "key": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>"
+    }
+  },
+  "dienstseiten": {
+    "share/austausch/bruecke": [
+      "seiten/dienstseite.css"
+    ],
+    "pod/bruecke": [
+      "seiten/dienstseite.css",
+      "seiten/pod-bruecke.css"
+    ],
+    "abholen/abholen": [
+      "seiten/dienstseite.css"
+    ]
+  }
+}

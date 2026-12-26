@@ -1,7 +1,7 @@
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════
-   Test — Verlustwege-Zug 2 (03.09.2026): `EXPORT_TOPF_B_FELDER` fehlte für
-   `fim-json` ganz. `fimVerwaltung()` teilt mit `xoevVerwaltung()` dieselbe
+   Test — Verlustwege-Zug 2 (03.09.2026): die Liste der Felder ohne Ziel
+   fehlte für `fim-json` ganz (seit 22.12.2026 abgeleitet, U2-ADR-241 Nachtrag). `fimVerwaltung()` teilt mit `xoevVerwaltung()` dieselbe
    Mapping-Tabelle (`XOEV_VERWALTUNG_MAPPING`, sektor `verwaltung`) und damit
    dieselben 19 ungedeckten Felder (W-10-Werkzeug, `tools/w10-export-mapping-
    luecken-pruefen.js`, „xoev-fim-verwaltung: 5/24 gedeckt"). Ohne den Eintrag
@@ -31,7 +31,7 @@ test('[Verlustwege·Zug2·Rot-Beweis] fim-json: „Das wird herausgegeben" zeigt
   const e = [...m.enthalten, ...m.zurueckgehalten].find(x => x.feld === 'hardwareWallet');
   assert.ok(e, 'ohne die Auflösung wird die Zeile gar nicht erst erreicht');
   assert.equal(e.formatOhneZiel, true,
-    'vorher fehlte der EXPORT_TOPF_B_FELDER-Eintrag für fim-json — die Zeile stand unmarkiert und wirkte enthalten');
+    'vorher fehlte der Eintrag für fim-json — die Zeile stand unmarkiert und wirkte enthalten');
 });
 
 test('[Verlustwege·Zug2] fim-json und xoev-verwaltung tragen dieselbe Topf-B-Menge (eine Mapping-Tabelle, eine Lücke)', async () => {
@@ -45,7 +45,7 @@ test('[Verlustwege·Zug2] fim-json und xoev-verwaltung tragen dieselbe Topf-B-Me
 
 test('[Verlustwege·Zug2] der Export selbst ist unverändert — krypto war vorher schon nicht dabei, ist es weiterhin nicht', async () => {
   const V = await depotMitKrypto();
-  const bau = V.fimVerwaltung({});
+  const bau = V.buildFormat('fim-json', {});
   assert.equal(Object.prototype.hasOwnProperty.call(bau.stammdaten, 'krypto'), false,
     'die Reparatur betrifft nur die Übersicht — der Builder liest weiterhin dieselbe Mapping-Tabelle');
 });

@@ -69,8 +69,12 @@ const { funktionsKoerper } = require_('../../tools/funktion-koerper.js');
 
 const htmlRoh = fs.readFileSync(HTML_PFAD, 'utf8');
 const { script1, script2 } = LK.extrahiereScripts(htmlRoh);
-const eigenerCodeRoh = script1 + '\n' + script2;
-const eigenerCode = ohneKommentareUndStrings(eigenerCodeRoh);
+// Dazu jede Quelldatei und jedes Format, das der Bau einsetzt (crypto/, formats/ …): der rohe Kern trägt ihren Code nicht.
+const { sourceTexts, textsWithPlanted } = require_('../helfer/source-functions.js');
+const mitQuelldateien = (texte) => [script1 + '\n' + script2, ...Object.values(texte)];
+const bereinigt = (teile) => teile.map((t) => ohneKommentareUndStrings(t)).join('\n');
+const eigenerCodeRoh = mitQuelldateien(sourceTexts()).join('\n');
+const eigenerCode = bereinigt(mitQuelldateien(sourceTexts()));
 
 /* ════════════════════════════════════════════════════════════════════════
    G12 — „Ohne das Passwort der Person gibt es keinen Zugang — auch nicht
@@ -269,13 +273,21 @@ describe('U2-ADR-097 §3: kein Wiederherstellungsweg (G13)', () => {
      ihrer Zeilennummer.
 
      Rot-Beweis: `.publicKey` in `.privateKey` aendern — die Probe schlaegt an. */
+  const exportVerdaechtig = (code) => [...code.matchAll(/exportKey\s*\(([^)]*)\)/g)]
+    .map((m) => m[1].replace(/\s+/g, ' ').trim())
+    .filter((arg) => !/\.publicKey\s*$/.test(arg));
   test('[G13-Kein-Export] `exportKey` wird nur auf einen ÖFFENTLICHEN Schlüssel angewandt', () => {
-    const alle = [...eigenerCode.matchAll(/exportKey\s*\(([^)]*)\)/g)];
-    const verdaechtig = alle
-      .map((m) => m[1].replace(/\s+/g, ' ').trim())
-      .filter((arg) => !/\.publicKey\s*$/.test(arg));
+    const verdaechtig = exportVerdaechtig(eigenerCode);
     assert.deepEqual(verdaechtig, [],
       'exportKey() auf etwas anderes als einen `.publicKey` — ein abgeleiteter oder privater '
       + 'Schlüssel könnte aus dem Browser exportiert werden. Gefunden: ' + verdaechtig.join(' · '));
+  });
+
+  test('[G13-Quelldateien·Rot-Beweis] die Proben lesen die Quelldateien mit: exportKey und `masterBits` dort fallen', () => {
+    assert.match(eigenerCode, /\basync function keyFromSeed\b/, 'crypto/answer-key.js ist im gelesenen Code');
+    const mit = (code) => mitQuelldateien(textsWithPlanted('crypto/answer-key.js', code));
+    assert.equal(exportVerdaechtig(bereinigt(mit("const out = (webCrypto, k) => webCrypto.subtle.exportKey('raw', k);"))).length, 1);
+    const funde = gebundeneFunde(mit('const keep = (masterBits) => masterBits;').join('\n'));
+    assert.deepEqual(funde, ['masterBits: 2 Vorkommen außerhalb der gebundenen Funktionen']);
   });
 });

@@ -11,7 +11,7 @@
      `const MARKEN_ADRESSEN = Object.freeze({ … });` — sonst nirgends, auch nicht im Markup.
 
    Ausgenommen sind die Adressen des HERKUNFTSORTS: Konstanten der Gruppe `unersetzbar` in tools/herkunftsort-register.json
-   (VIVODEPOT_HERKUNFT_LINK, DATENSCHUTZ_LINK). Sie zeigen immer auf die Urheberin, auch unter fremder Marke, und gehören darum
+   (HERKUNFT_LINK, DATENSCHUTZ_LINK). Sie zeigen immer auf die Urheberin, auch unter fremder Marke, und gehören darum
    gerade NICHT in die Marken-Stelle, die ein Betreiber ändert. Erlaubt nur in ihrer eigenen Deklaration `const NAME = …;`.
 
    Ausgenommen ist außerdem eine benannte Positivliste von KENNUNGEN, die die Form einer Adresse haben, aber nie aufgerufen werden
@@ -50,8 +50,9 @@ const KENNUNGEN = Object.freeze([
 ]);
 
 const STELLE_BEGINN = 'const MARKEN_ADRESSEN = Object.freeze({';
-// Oberflächen ohne eigene Marken-Stelle: ihre Adressen kommen aus dem Marken-Modul.
-const OHNE_STELLE = Object.freeze(['vivodepot.html', 'vivodepot-lesen.html']);
+// Oberflächen ohne eigene Marken-Stelle: ihre Adressen kommen aus dem Marken-Modul (das Studio seit K-S2, 19.12.2026: aus dem
+// Branding-Modul ab Werk, tools/studio-branding-modul.json).
+const OHNE_STELLE = Object.freeze(['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html', 'vivodepot-vc-issuer.html', 'vivodepot-schluessel-teilen.html']);
 
 // Eine Quelle: die unersetzbaren Konstanten des Herkunftsorts (nur Namen in Großschreibung, keine STRINGS-Schlüssel).
 function herkunftKonstanten(repo = REPO) {

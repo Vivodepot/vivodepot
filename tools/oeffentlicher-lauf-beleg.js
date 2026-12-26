@@ -182,17 +182,79 @@ function unitFristMs(env = process.env) {
   const s = Number(env.VD_OEFFENTLICH_UNIT_FRIST_S);
   return (Number.isFinite(s) && s > 0 ? s : UNIT_FRIST_S) * 1000;
 }
+/* STILLSTAND (24.12.2026, Lauf 51475096368): Eine Testdatei hing, der Lauf stand 66 Min bis zur Frist und endete ohne Urteil. Nach
+   UNIT_STILLSTAND_S ohne Fortschritt (dieselbe Grenze wie in vorpruefung.yml) endet er jetzt. Begonnene, nicht beendete Dateien
+   nennt der Verlauf des Reporters; sie laufen einzeln genau einmal neu, und ihr Ergebnis zählt. Eine rote Probe wird nie
+   wiederholt: hat eine hängende Datei schon einen roten Test gemeldet, ist sie rot. Kam eine Datei nicht an die Reihe oder hängt
+   eine Wiederholung, bleibt es beim Abbruch. Der Stillstand steht in jedem Fall im Beleg und in der Ausgabe. */
+const UNIT_STILLSTAND_S = 1200;
+/* Rein: der Verlauf (Zeilen W, B, F, E) als { offen, nieBegonnen, rot }. `offen`: begonnen, nicht beendet, ohne roten Test. */
+function verlaufLesen(text) {
+  const je = new Map();
+  for (const z of String(text || '').split('\n')) {
+    const [art, datei, wert] = z.split('\t');
+    if (!datei) continue;
+    const d = je.get(datei) || { begonnen: false, ende: null, rot: [] };
+    je.set(datei, d);
+    if (art === 'B') d.begonnen = true;
+    if (art === 'E') d.ende = wert;
+    if (art === 'F') d.rot.push(wert);
+  }
+  const alle = [...je];
+  return {
+    offen: alle.filter(([, d]) => d.begonnen && !d.ende && !d.rot.length).map(([n]) => n).sort(),
+    nieBegonnen: alle.filter(([, d]) => !d.begonnen && !d.ende).map(([n]) => n).sort(),
+    rot: alle.flatMap(([n, d]) => (d.rot.length ? d.rot : d.ende === 'rot' ? [n] : [])).sort(),
+  };
+}
+/* Rein: das Testskript der package.json für genau eine Datei, oder null, wenn es keine Dateimuster in Hochkommas trägt. */
+function einzelBefehl(testskript, datei) {
+  const ohne = String(testskript || '').replace(/ '[^']*\*[^']*'/g, '');
+  return ohne !== testskript && /^[\w./-]+$/.test(datei) ? ohne + " '" + datei + "'" : null;
+}
+/* Der unit-Teil nach einem Stillstand: jede offene Datei einmal einzeln, dann ein Ergebnis über alles. */
+function nachStillstand(unit, klon, env, schreiben, d = {}) {
+  const v = verlaufLesen(unit.verlauf);
+  const stillstand = { sekunden: unit.stillstand, dateien: v.offen, nieBegonnen: v.nieBegonnen, wiederholt: [] };
+  schreiben('[oeffentlicher-lauf] STILLSTAND im unit-Teil nach ' + unit.stillstand + ' s ohne Fortschritt. Begonnen, nicht beendet: ' + (v.offen.join(', ') || 'keine Datei') + '\n');
+  const offen = (grund) => ({ exit: unit.status, rot: v.rot, enoent: [], abbruch: 'npm test stand still: ' + grund, zeitgrenze: true, stillstand });
+  if (v.nieBegonnen.length) return offen(v.nieBegonnen.length + ' Dateien kamen nicht an die Reihe');
+  if (!v.offen.length && !v.rot.length) return offen('der Verlauf nennt keine hängende Datei');
+  const skript = JSON.parse(fs.readFileSync(path.join(klon, 'package.json'), 'utf8')).scripts.test;
+  const rot = [...v.rot];
+  let enoent = enoentPfade(unitFehlerAbschnitt(unit.stdout), klon);
+  for (const datei of v.offen) {
+    const befehl = einzelBefehl(skript, datei);
+    if (!befehl) return offen('das Testskript lässt sich nicht für eine Datei fahren');
+    const r = (d.mitFrist || mitFrist)('sh', ['-c', befehl], { cwd: klon, env, stillstandS: d.stillstandS });
+    const proben = roteUnitProben(r.stdout);
+    stillstand.wiederholt.push({ datei, exit: r.status, rot: proben });
+    schreiben('[oeffentlicher-lauf] einzeln wiederholt: ' + datei + ' — Exit ' + r.status + '\n');
+    if (r.stillstand || r.zeitgrenze) return offen(datei + ' hing auch einzeln');
+    if (r.status !== 0) rot.push(...(proben.length ? proben : [datei]));
+    enoent = enoent.concat(enoentPfade(unitFehlerAbschnitt(r.stdout), klon));
+  }
+  return { exit: rot.length ? 1 : 0, rot: [...new Set(rot)], enoent, stillstand };
+}
+const stillstandSatz = (beleg) => {
+  const s = beleg && beleg.unit && beleg.unit.stillstand;
+  return s ? '[oeffentlicher-lauf] HINWEIS: Der unit-Teil stand still. Einzeln wiederholt: '
+    + (s.wiederholt.map((w) => w.datei + ' (Exit ' + w.exit + ')').join(', ') || 'keine Datei') + '. Das Ergebnis der Wiederholung zählt.\n' : '';
+};
+
 function mitFrist(befehl, args, opt = {}, fristMs = unitFristMs()) {
   const KF = require('./lib/kind-mit-frist.js');
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'oeffentlicher-unit-'));
   try {
-    const aus = path.join(ordner, 'stdout'), err = path.join(ordner, 'stderr');
+    const aus = path.join(ordner, 'stdout'), err = path.join(ordner, 'stderr'), verlauf = path.join(ordner, 'verlauf');
+    const stillstandS = opt.stillstandS || UNIT_STILLSTAND_S;
     const r = spawnSync(process.execPath, [path.join(__dirname, 'lib', 'kind-mit-frist.js'), String(fristMs), aus, err, befehl, ...args],
-      { cwd: opt.cwd, env: opt.env, stdio: ['ignore', 'inherit', 'inherit'] });
+      { cwd: opt.cwd, env: { ...(opt.env || process.env), VD_ZEITGRENZE_STILLSTAND_S: String(stillstandS), VD_DATEI_VERLAUF: verlauf }, stdio: ['ignore', 'inherit', 'inherit'] });
     const lies = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch (_) { return ''; } };
     const stdout = lies(aus), stderr = lies(err);
     const zeitgrenze = r.status === KF.EXIT_ZEITGRENZE && stderr.includes(KF.MARKE);
     const satz = zeitgrenze ? stderr.split('\n').filter((z) => z.includes(KF.MARKE)).pop() : null;
+    if (r.status === KF.EXIT_STILLSTAND && stderr.includes(KF.MARKE_STILLSTAND)) return { status: r.status, stdout, stderr, stillstand: stillstandS, verlauf: lies(verlauf) };
     return { status: r.status, stdout, stderr, ...(zeitgrenze ? { zeitgrenze: true, abbruch: 'npm test ' + satz.replace(KF.MARKE + ': ', '') } : {}) };
   } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
 }
@@ -225,7 +287,7 @@ function laufen(klon, schreiben = (t) => process.stdout.write(t), d = {}) {
     const unit = (d.spawn || mitFrist)('npm', ['test'], { cwd: klon, encoding: 'utf8', env, maxBuffer: 1 << 30 });
     laeufe.unit = unit;
     const abbruch = unit.abbruch || platzAbbruch((unit.stdout || '') + (unit.stderr || ''));
-    ergebnis.unit = { exit: unit.status, rot: roteUnitProben(unit.stdout), enoent: enoentPfade(unitFehlerAbschnitt(unit.stdout), klon),
+    ergebnis.unit = unit.stillstand ? nachStillstand(unit, klon, env, schreiben, d) : { exit: unit.status, rot: roteUnitProben(unit.stdout), enoent: enoentPfade(unitFehlerAbschnitt(unit.stdout), klon),
       ...(abbruch ? { abbruch } : {}), ...(unit.zeitgrenze ? { zeitgrenze: true } : {}) };
   }
   if (teile.includes('e2e')) {
@@ -256,6 +318,7 @@ function laufen(klon, schreiben = (t) => process.stdout.write(t), d = {}) {
   }
   belegSchreiben(klon, beleg);
   const urteil = laufBelegPruefen(beleg, { baum });
+  schreiben(stillstandSatz(beleg));
   schreiben('[oeffentlicher-lauf] Beleg für Baum ' + baum + ': npm test Exit ' + beleg.unit.exit + ' (' + beleg.unit.rot.length + ' rot), '
     + 'E2E Exit ' + beleg.e2e.exit + ' (' + beleg.e2e.rot.length + ' rot)\n');
   if (ci.runner && !/macos/i.test(ci.runner) && process.platform === 'darwin') {
@@ -310,6 +373,7 @@ function zusammenfuehren(von, ziel, schreiben = (t) => process.stdout.write(t)) 
   fs.mkdirSync(ziel, { recursive: true });
   fs.writeFileSync(path.join(ziel, z.beleg.baum + '.json'), JSON.stringify(z.beleg, null, 1) + '\n');
   const urteil = laufBelegPruefen(z.beleg, { baum: z.beleg.baum });
+  schreiben(stillstandSatz(z.beleg));
   schreiben('[oeffentlicher-lauf] Beleg aus zwei Teilen für Baum ' + z.beleg.baum + ': npm test Exit ' + z.beleg.unit.exit + ' (' + z.beleg.unit.rot.length
     + ' rot), E2E Exit ' + z.beleg.e2e.exit + ' (' + z.beleg.e2e.rot.length + ' rot)\n');
   return urteil.ok ? 0 : rot(urteil.grund);
@@ -328,4 +392,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { UNIT_FRIST_S, unitFristMs, mitFrist, TEILE, teilPfad, teileZusammenfuehren, zusammenfuehren, PROBELAUF_PW_WORKERS, e2eArgs, KLON_AUSSCHLUESSE, ausschluesseSichern, platzAbbruch, laufen, belegPfad, belegSchreiben, belegLesen, roteUnitProben, roteReisen, laufBelegPruefen, enoentPfade, fehlerTexteAusBericht, unitFehlerAbschnitt, ORDNER };
+module.exports = { UNIT_STILLSTAND_S, verlaufLesen, einzelBefehl, nachStillstand, stillstandSatz, UNIT_FRIST_S, unitFristMs, mitFrist, TEILE, teilPfad, teileZusammenfuehren, zusammenfuehren, PROBELAUF_PW_WORKERS, e2eArgs, KLON_AUSSCHLUESSE, ausschluesseSichern, platzAbbruch, laufen, belegPfad, belegSchreiben, belegLesen, roteUnitProben, roteReisen, laufBelegPruefen, enoentPfade, fehlerTexteAusBericht, unitFehlerAbschnitt, ORDNER };

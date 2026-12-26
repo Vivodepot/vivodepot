@@ -29,6 +29,9 @@ const fs = require('node:fs');
 const KERN = () => fs.readFileSync(process.env.KERN_HTML_PATH
   || path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
 
+/* Accesses to the stored key of the family name. */
+function direkteLesestellen(text) { return (text.match(/\.familyName\b/g) || []).length; }
+
 async function messen(V, ladeKern) {
   const raus = {};
 
@@ -121,7 +124,10 @@ async function messen(V, ladeKern) {
      Zu messen: Prüft irgendetwas die Anlassliste gegen eine GESCHLOSSENE Menge,
      die eine Migration auslösen würde? */
   const kern = KERN();
-  const lese = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
+  // Die Bereiche der Lese-App kommen aus ihrem Modul (23.12.2026): gemessen wird die geladene Lese-App, am Feld selbst.
+  const L = require('../tests/load-lesen.js').ladeLesen();
+  const anlassLese = ((L.V || L).SEKTOREN || []).filter((x) => x.id === 'identity').flatMap((x) => x.sektionen || []).flatMap((k) => k.felder || [])
+    .filter((f) => f.id === 'formerNames').flatMap((f) => f.unterFelder || []).filter((u) => u.id === 'reason').flatMap((u) => u.optionen || []).map((o) => o.wert);
   const anlassOptionen = (V.bereicheAlle().find((s) => s.id === 'identity').sektionen
     .flatMap((k) => k.felder || []).find((f) => f.id === 'formerNames').unterFelder || [])
     .find((u) => u.id === 'reason').optionen.map((o) => o.wert);
@@ -139,8 +145,7 @@ async function messen(V, ladeKern) {
     optionen: anlassOptionen,
     /* Die Liste steht ZWEIMAL: im Kern und in der Lese-App. Ein neuer Wert muss
        an beiden Stellen entstehen — das ist Pflege, keine Migration. */
-    auchInLeseApp: anlassOptionen.every((w) => lese.includes("wert: '" + w + "'")
-      || lese.includes('"' + w + '"') || lese.includes("'" + w + "'")),
+    auchInLeseApp: anlassOptionen.every((w) => anlassLese.includes(w)),
     unbekannterAngenommen, meldung,
     /* Wird der Wert irgendwo gegen eine feste Liste geprüft? */
     festeListenImKern: (kern.match(/ANLASS_[A-Z_]*\s*=/g) || []),
@@ -198,9 +203,11 @@ async function messen(V, ladeKern) {
   } : null;
   /* Wie viele Lesestellen gäbe es? Die Zahl entscheidet, ob „ein Schlüssel, zwei
      Formen" ein zweiter Lesepfad wäre. */
-  const leseStellen = (kern.match(/\.familyName\b/g) || []).length;
+  const leseStellen = direkteLesestellen(kern);
+  /* Since 23.12.2026 the core reads the family name by its meaning (personValue, personField); counted beside the direct ones. */
+  const bedeutungsStellen = (kern.match(/\b(?:person|entry|recordPerson)(?:Value\([^()]*,|Field\() ?'last'\)/g) || []).length;
   raus.nachname = {
-    altGelesen, listeAngenommen, listeMeldung, neuGelesen, leseStellen,
+    altGelesen, listeAngenommen, listeMeldung, neuGelesen, leseStellen, bedeutungsStellen,
     /* Der Kern führt bereits mehrwertige Felder — ihre Bauart ist der Anhalt. */
     mehrwertigeFeldarten: ['mehrfachauswahl', 'refMehrfach', 'liste'],
   };
@@ -264,4 +271,4 @@ if (require.main === module) {
   }).catch((e) => { console.error(e); process.exit(1); });
 }
 
-module.exports = { messen, bericht, laufen };
+module.exports = { messen, bericht, laufen, direkteLesestellen };

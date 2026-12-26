@@ -25,6 +25,8 @@
 const { test, expect } = require('@playwright/test');
 const H = require('./support/helpers');
 const { signiertEinlassen } = require('../e2e/signiert-einlassen');
+const { ladeKern } = require('../load-kern.js');
+const { leseUrlNachAuslieferung } = require('../helfer/probe-manifest.js');
 
 const PW = 'cross-e2e-herkunft-258';
 
@@ -108,11 +110,21 @@ test.describe('T-CROSS-20 die Herkunft eines Moduls übersteht die Datei', () =>
 
     const ctxB = await browser.newContext();
     const b = await ctxB.newPage();
-    await H.lesen.oeffnen(b);
+    // Die eigenen Module kommen aus einem frisch angelegten Depot des Produkts, nicht aus der Datei: ein fremdes Modul in der Datei fiele auf.
+    const { V } = ladeKern();
+    await V.depotAnlegen(PW);
+    await H.lesen.oeffnen(b, await leseUrlNachAuslieferung(JSON.parse(JSON.stringify(V.ankerDaten()))));
     await H.lesen.dateiOeffnen(b, datei, PW);
     const marke = b.locator('#herkunft-marke');
     await expect(marke).toBeVisible();
     await expect(marke).toContainText('ganz aus Vivodepot selbst');
+
+    // Rot-Beweis: ohne gezeichnetes Manifest kennt die Lese-App die Module von heute nicht und sagt den Satz mit den Erweiterungen.
+    const c = await ctxB.newPage();
+    await H.lesen.oeffnen(c);
+    await H.lesen.dateiOeffnen(c, datei, PW);
+    await expect(c.locator('#herkunft-marke')).toContainText('stammt aus eingelassenen Erweiterungen');
+    await expect(c.locator('#herkunft-marke')).not.toContainText('ganz aus Vivodepot selbst');
     await ctxB.close();
   });
 });

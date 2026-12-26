@@ -121,7 +121,7 @@ test('[Rein·Ergebnisse] Laborwerte bleiben am Original: byte-gleich in der Mapp
   assert.ok(id, 'das IPS ist ein erkanntes Dokument und liegt als Original in der Mappe');
   const text = k.V._autoritativKlartext(k.V.mappeEintrag(id));
   assert.equal(text, BUENDEL, 'byte-gleich');
-  const ansicht = k.V._fhirDokumentAnsichtHTML(text);
+  const ansicht = k.V.documentViewHTML(text);
   for (const w of ['Hämoglobin', '13.1', 'Kreatinin', '0.9']) assert.ok(ansicht.includes(w), 'die Ansicht zeigt ' + w);
   const plan = einlesen(k);
   const roh = lesen(k, BUENDEL);
@@ -135,7 +135,7 @@ test('[Rein·Ergebnisse] Laborwerte bleiben am Original: byte-gleich in der Mapp
 test('[Rein·Bericht] der Befundbericht bleibt am Original und erscheint in der Ansicht mit Beurteilung', async () => {
   const k = await frisch();
   const text = k.V._autoritativKlartext(k.V.mappeEintrag(k.V.importAutoritativDokument(BUENDEL)));
-  const ansicht = k.V._fhirDokumentAnsichtHTML(text);
+  const ansicht = k.V.documentViewHTML(text);
   assert.ok(ansicht.includes('Laborbefund') && ansicht.includes('Werte im Normbereich.'), 'Bezeichnung und Beurteilung sichtbar');
   const roh = lesen(k, BUENDEL);
   assert.ok((roh.amOriginal || []).some((v) => v.name === 'DiagnosticReport' && v.anzahl === 1), JSON.stringify(roh.amOriginal));
@@ -188,7 +188,7 @@ test('[Ausgabe·Impfliste] je Zeile eine Immunization, ohne Datum mit dataAbsent
 });
 
 // Kein IPS-Wissen im Kern an den neuen Stellen: Ressourcenarten, Codes, Systeme und Elemente der Tabelle stehen nur im Modul.
-const UEBERSETZER = ['_ipsRessourcenLesen', '_ipsRessourcenAusgeben'];
+const UEBERSETZER = ['readTables', 'rowOf', 'partValue', 'tableSections', 'tableRow', 'setAt'];   // the first three: formats/fhir-reader.js, the others: formats/fhir-ips.js
 function funktion(kern, name) {
   const a = kern.indexOf('\nfunction ' + name + '(');
   return a < 0 ? null : kern.slice(a, kern.indexOf('\n}\n', a) + 2);
@@ -209,8 +209,8 @@ function kernWissen(kern, modul) {
   }
   return raus;
 }
-test('[Kein Kernwissen] die Tabelle steht im Modul; die Leser im Kern nennen keinen ihrer Namen', () => {
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+test('[Kein Kernwissen] die Tabelle steht im Modul; Leser und Schreiber nennen keinen ihrer Namen', () => {
+  const kern = ['formats/fhir-reader.js', 'formats/fhir-ips.js'].map((n) => fs.readFileSync(path.join(__dirname, '..', n), 'utf8')).join('\n').replace(/\n {2}(?=function |\}\n)/g, '\n');
   // Das Modul über den Weg der Anwendung (vorlageAufloesen): so trägt die Probe auch im öffentlichen Zuschnitt.
   const { vorlageAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
   const repo = path.join(__dirname, '..');
@@ -218,6 +218,6 @@ test('[Kein Kernwissen] die Tabelle steht im Modul; die Leser im Kern nennen kei
   assert.ok(Array.isArray(modul.zuordnung.ressourcen) && modul.zuordnung.ressourcen.length, 'das Modul trägt zuordnung.ressourcen');
   assert.deepEqual(kernWissen(kern, modul), []);
   // Rot-Beweis: ein eingeschleuster Code im Leser fällt auf.
-  const gepflanzt = kern.replace('\nfunction _ipsRessourcenLesen(', "\nfunction _ipsRessourcenLesen(x = '8302-2', ");
+  const gepflanzt = kern.replace('\nfunction readTables(', "\nfunction readTables(x = '8302-2', ");
   assert.ok(kernWissen(gepflanzt, modul).some((v) => v.includes('8302-2')));
 });

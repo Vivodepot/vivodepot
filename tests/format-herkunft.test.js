@@ -161,7 +161,7 @@ test('[W6b·Ansicht·Text] Name, Wert und Herkunft aus der Datei bleiben Text, a
 });
 
 /* Die zwei HTML-Senken der Ansicht tragen nur feste Zeichen (Wort 08.11.2026): jedes `.innerHTML =` in _formatHerkunftChip und
-   _formatInhaltKnoten hat als Argument `svgIcon(ICONS.<name>, <zahl>)`. Rot-Beweis: ein Wert aus der Zeile in der Senke ist rot. */
+   _formatInhaltKnoten hat als Argument `svgIcon(ICONS.<name>, '<Maß>')`. Rot-Beweis: ein Wert aus der Zeile in der Senke ist rot. */
 function senkenFehler(quelle) {
   const fehler = [];
   for (const name of ['_formatHerkunftChip', '_formatInhaltKnoten']) {
@@ -169,7 +169,7 @@ function senkenFehler(quelle) {
     if (a < 0) { fehler.push(name + ' fehlt'); continue; }
     const e = quelle.indexOf('\nfunction ', a + 1);
     for (const m of quelle.slice(a, e < 0 ? undefined : e).matchAll(/\.innerHTML\s*=\s*([^;\n]*)/g)) {
-      if (!/^svgIcon\(ICONS\.[A-Za-z]+, \d+\)$/.test(m[1].trim())) fehler.push(name + ': ' + m[1].trim());
+      if (!/^svgIcon\(ICONS\.[A-Za-z]+, 'icon[A-Za-z]+'\)$/.test(m[1].trim())) fehler.push(name + ': ' + m[1].trim());
     }
   }
   return fehler;
@@ -178,8 +178,8 @@ test('[W6b·Senken] die HTML-Senken der Ansicht setzen nur svgIcon(ICONS.…); R
   const quelle = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot.html'), 'utf8');
   assert.deepEqual(senkenFehler(quelle), []);
   assert.equal((quelle.slice(quelle.indexOf('function _formatHerkunftChip('), quelle.indexOf('function _formatInhaltEinsetzen(')).match(/\.innerHTML\s*=/g) || []).length, 2, 'genau zwei Senken');
-  const rot1 = quelle.replace('warn.innerHTML = svgIcon(ICONS.alertTriangle, 14)', 'warn.innerHTML = String(z.name)');
+  const rot1 = quelle.replace("warn.innerHTML = svgIcon(ICONS.alertTriangle, 'iconNote')", 'warn.innerHTML = String(z.name)');
   assert.deepEqual(senkenFehler(rot1), ['_formatInhaltKnoten: String(z.name)']);
-  const rot2 = quelle.replace('zeichen.innerHTML = svgIcon(ICONS.users, 14)', 'zeichen.innerHTML = svgIcon(art, 14)');
-  assert.deepEqual(senkenFehler(rot2), ['_formatHerkunftChip: svgIcon(art, 14)']);
+  const rot2 = quelle.replace("zeichen.innerHTML = svgIcon(ICONS.users, 'iconNote')", "zeichen.innerHTML = svgIcon(art, 'iconNote')");
+  assert.deepEqual(senkenFehler(rot2), ["_formatHerkunftChip: svgIcon(art, 'iconNote')"]);
 });

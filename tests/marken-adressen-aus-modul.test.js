@@ -29,7 +29,7 @@ test('[Marke·Modul] das nackte Gerüst: keine Adresse, kein Weg, kein Wurf', as
   assert.equal(V.shlEinmaligZusage(ABLAGE_LINK), 'nein');
   assert.equal(V.podEingerichtet(), false);
   await assert.rejects(V.podAblegen('link', 'eyJ.x.y', { oeffnen: () => { throw new Error('geoeffnet'); } }), /pod-ohne-bruecke/);
-  await assert.rejects(V.shlHolen({ url: ABLAGE_LINK, flag: '' }, { oeffnen: () => { throw new Error('geoeffnet'); } }), /shl-ohne-abholseite/);
+  await assert.rejects(V.linkPickup({ url: ABLAGE_LINK, flag: '' }, { oeffnen: () => { throw new Error('geoeffnet'); } }), /link-ohne-abholseite/);
 });
 
 test('[Marke·Modul] ein White-Label-Modul bringt seine eigenen Adressen', () => {
@@ -62,13 +62,13 @@ test('[Marke·Modul] unbekannte Namen, http und der Herkunftsort verwerfen das g
 
 test('[Marke·Modul·Rot-Beweis] ein Kern mit fester Adresse statt des Modulwegs fiele auf', () => {
   const roh = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const stelle = "function _shlAbholUrl() { return _markeAdresse('shlAbholen'); }";
+  const stelle = "function _pickupPage() { return _linkAddress('pickup'); }";
   assert.equal(roh.split(stelle).length, 2, 'der Modulweg steht genau einmal');
   const os = require('node:os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'marke-modul-rot-'));
   try {
     const kopie = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(kopie, roh.replace(stelle, "function _shlAbholUrl() { return 'https://share.vivodepot.de/empfangen.html'; }"));
+    fs.writeFileSync(kopie, roh.replace(stelle, "function _pickupPage() { return 'https://share.vivodepot.de/empfangen.html'; }"));
     const { V } = ladeKern({ htmlPfad: kopie });
     assert.equal(V.shlLinkMitAbholseite('shlink:/abc'), 'https://share.vivodepot.de/empfangen.html#shlink:/abc',
       'ROT: das nackte Gerüst hätte wieder eine Vivodepot-Adresse');

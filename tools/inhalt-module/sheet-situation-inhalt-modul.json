@@ -1,0 +1,53 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "sheet-situation",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "blocks": [
+      {
+        "block": "header",
+        "title": "titel",
+        "person": "purpose",
+        "right": [
+          "asOf"
+        ]
+      },
+      {
+        "block": "each",
+        "part": "bloecke",
+        "stage": "gruppe",
+        "openRows": true,
+        "blocks": [
+          {
+            "block": "entries",
+            "part": "zeilen"
+          }
+        ]
+      },
+      {
+        "block": "note",
+        "part": "missing",
+        "text": "stillOpen"
+      },
+      {
+        "block": "code",
+        "part": "qr"
+      },
+      {
+        "block": "footer",
+        "parts": [
+          "occasion",
+          "author",
+          "liability",
+          "date",
+          "moduleOrigin",
+          "moduleState",
+          "madeWith",
+          "withheld",
+          "pageNumber"
+        ]
+      }
+    ]
+  }
+}

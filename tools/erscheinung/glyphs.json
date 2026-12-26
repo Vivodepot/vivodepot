@@ -1,0 +1,22 @@
+{
+  "_beschreibung": "Characters used as symbols, section `glyphs` of the appearance module. writingLine: one character of the line to write on in a printed document. previous, next: point back and on, next also between the parts of a path. mirrored: the name that takes over in right-to-left documents.",
+  "check": "✓",
+  "close": "×",
+  "up": "↑",
+  "down": "↓",
+  "back": "←",
+  "to": "→",
+  "expand": "▾",
+  "disclosure": "›",
+  "previous": "‹",
+  "next": "›",
+  "sensitive": "⊘",
+  "largerText": "A+",
+  "writingLine": "_",
+  "mirrored": {
+    "back": "to",
+    "to": "back",
+    "previous": "next",
+    "next": "previous"
+  }
+}

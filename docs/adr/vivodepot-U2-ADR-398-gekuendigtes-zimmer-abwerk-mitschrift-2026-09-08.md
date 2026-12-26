@@ -258,3 +258,26 @@ untergeschobene und um ein Zeichen geänderte Definition in beiden Fächern; die
 aus Punkt 2 eine Probe; das Öffnen einer fremden Datei lässt ihre Mitschrift byte-gleich; Hinweis mit einem Namen, der Markup
 enthält; Lese-App; je mit Rot-Beweis), `tests/vertrauen-nie-aus-selbstauskunft.test.js` (keine Lesestelle der Mitschrift ist
 mehr als offen geführt; die zwei Fächer ohne Leser).
+
+## Nachtrag 23.12.2026: die erzeugten Listen stehen im Modul, der Bau setzt sie ein
+
+**Anlass.** Entscheidung vom 19.12.2026 („Alles raus aus dem Kern und sicherstellen, dass nichts wieder reinkommt“). Punkt 3 dieses
+ADR und seine Nachträge führten die Abdrücke, Strukturen, Texte, Rücknahmen, Schutz- und Zusicherungs-Kennungen als Regionen im
+Quelltext von Kern und Lese-App. Jedes geänderte Modul änderte damit den Kern.
+
+1. **Ort.** Die acht Listen stehen in `tools/ab-werk-listen-modul.json`. Die Regionen in `vivodepot.html` und
+   `vivodepot-lesen.html` bleiben im Repo leer. Die Erheber schreiben nur noch das Modul.
+2. **Einsatz.** `tools/lib/ab-werk-listen.js` setzt die Listen beim Bau in das Skript ein, unter den Hash der Inhaltsrichtlinie.
+   Ausgeliefert wird der gefüllte Kern; seine Prüfsumme steht im Rezept und im signierten Release-Manifest. Zur Laufzeit lädt
+   niemand eine Liste nach, und weder ein Rezept noch eine Datei der Person kann eine liefern.
+3. **Abbruch.** Fehlt eine Liste, ist sie leer, gekürzt, doppelt oder teils gefüllt, bricht der Bau ab. Vor dem Signieren und vor dem
+   Hochladen vergleicht die Auslieferung jede Liste mit der zuletzt ausgelieferten Fassung; fehlt ein Eintrag, geht nichts hinaus.
+4. **Ohne Listen streng.** Ein ungefüllter Kern hält kein Modul der Datei für ab Werk, jede Kennung für geschützt und jeden Satz für
+   eine Zusicherung. Abgewiesene Texte und alle Angaben bleiben in der Datei.
+5. **Rücknahme zuerst.** Ein Abdruck auf der Rücknahme-Liste gilt als frühere Fassung ohne die zurückgezogenen Kennungen, auch wenn
+   die Rezept-Liste ihn nennt. Ein Modul des laufenden Manifests auf der Rücknahme-Liste bricht den Bau ab.
+6. **Umschlag-Felder.** Die Liste der bekannten Felder ist aus der Form je Krypto-Fassung abgeleitet, durch die beide Schreibwege
+   laufen. Die Menge ist dieselbe wie zuvor.
+
+**Proben:** `tests/ab-werk-listen-modul.test.js`, eine nicht öffentliche Probe zur Rücknahme,
+`tests/umschlag-unbekanntes-geschwisterfeld.test.js`; die Klasse modul-listen in `tools/kern-inventur.js` ist scharf.

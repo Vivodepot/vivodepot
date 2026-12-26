@@ -50,13 +50,13 @@ test('[YB-Zeichen] Herunterladen und Teilen eines autoritativen Originals tragen
   V.flowMappeVorschau(id);
   const html = modal(document);
   assert.match(html, /data-mappe-herunterladen="[^"]+">[^]*?data-yb-zeichen="download"/, 'Herunterladen');
-  assert.match(html, /data-mappe-shl="[^"]+">[^]*?data-yb-zeichen="share"/, 'Sicher weitergeben');
+  assert.match(html, /data-mappe-link="[^"]+">[^]*?data-yb-zeichen="share"/, 'Sicher weitergeben');
 });
 
 test('[YB-Zeichen] der Teilen-Dialog selbst zeigt das Zeichen', async () => {   // seit SHL-EINMALIG-OHNE-TRAEGER verborgen bis zur erkannten Ablage
   const { V, document, id } = await frisch();
-  await V.flowShlVorbereiten(id);
-  assert.match(modal(document), /<p id="shl-yb-zeichen" hidden><img[^>]*data-yb-zeichen="share"/);
+  await V.flowDocumentLink(id);
+  assert.match(modal(document), /<p id="link-share-yb-zeichen" hidden><img[^>]*data-yb-zeichen="share"/);
   // sichtbar erst bei erkannter Ablage: tests/shl-einmaligkeit-zusage.test.js [Einmalig·Zeichen]
 });
 

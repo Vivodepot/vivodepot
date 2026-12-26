@@ -4,7 +4,7 @@
    ────────────────────────────────────────────────────────────────────────
    Vier Befunde, ein Kern: ein Weg, auf dem Daten das Depot verlassen, wird von der zentralen
    Prüfung nicht erfasst. Befund 1 (extraHTML im PDF) steht in tests/s9-dokument-datei.test.js
-   (neben den übrigen zeichneDokumentPdf-Proben). Diese Datei deckt Befund 4 (vCard-Sensibel)
+   (neben den übrigen drawDocumentSheet-Proben). Diese Datei deckt Befund 4 (vCard-Sensibel)
    und Befund 2 (Unstimmigkeits-Ansage).
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
@@ -74,7 +74,7 @@ test('[Befund 2] _unstimmigeFelderAusPaaren: eine implausible Geburtsjahr-Zahl w
   d.sektoren.identity = { givenName: 'Test', familyName: 'Person', birthDate: '0111-01-01' };
   d.sektoren.finance = { iban: 'nicht-plausibel-aber-nicht-in-der-Paar-Liste' };
   V.setData(d);
-  const funde = V._unstimmigeFelderAusPaaren(V.NOTFALL_KERN_FELDER);
+  const funde = V._unstimmigeFelderAusPaaren(V.CARD_FIELDS);
   assert.equal(funde.length, 1);
   assert.equal(funde[0].feld, 'birthDate');
   assert.equal(funde[0].grund, 'datum');
@@ -83,7 +83,7 @@ test('[Befund 2] _unstimmigeFelderAusPaaren: eine implausible Geburtsjahr-Zahl w
 test('[Befund 2] _unstimmigeFelderAusPaaren: ein leeres Feld ist nicht unstimmig (nur eingetragene Werte zählen)', async () => {
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
-  const funde = V._unstimmigeFelderAusPaaren(V.NOTFALL_KERN_FELDER);
+  const funde = V._unstimmigeFelderAusPaaren(V.CARD_FIELDS);
   assert.deepEqual(funde, [], 'ein leeres Depot hat nichts Eingetragenes, also nichts Unstimmiges');
 });
 
@@ -96,7 +96,7 @@ test('[Befund 2 · Rotmachbarkeit] Notfallkarte: eine implausible Geburtsjahr-Za
   let modalTitel = null;
   V.ui.modal = (opt) => { modalTitel = opt.titel; };
   let fortgefahren = false;
-  V._unstimmigWarnenMitFundenDannFortfahren(V._unstimmigeFelderAusPaaren(V.NOTFALL_KERN_FELDER), () => { fortgefahren = true; });
+  V._unstimmigWarnenMitFundenDannFortfahren(V._unstimmigeFelderAusPaaren(V.CARD_FIELDS), () => { fortgefahren = true; });
   assert.equal(modalTitel, V.STRINGS.exportUnstimmigEigenerTitel, 'rot: die Ansage muss erscheinen');
   assert.equal(fortgefahren, false, 'ohne Bestätigung wird NICHT fortgefahren');
 
@@ -104,7 +104,7 @@ test('[Befund 2 · Rotmachbarkeit] Notfallkarte: eine implausible Geburtsjahr-Za
   modalTitel = null;
   d.sektoren.identity.birthDate = '1958-03-14';
   fortgefahren = false;
-  V._unstimmigWarnenMitFundenDannFortfahren(V._unstimmigeFelderAusPaaren(V.NOTFALL_KERN_FELDER), () => { fortgefahren = true; });
+  V._unstimmigWarnenMitFundenDannFortfahren(V._unstimmigeFelderAusPaaren(V.CARD_FIELDS), () => { fortgefahren = true; });
   assert.equal(modalTitel, null, 'grün: kein Umweg, wenn nichts unstimmig ist');
   assert.equal(fortgefahren, true);
 });

@@ -29,7 +29,7 @@ function einleseFunktionen(quelle) {
   const out = [];
   for (let i = 0; i < starts.length; i++) {
     const { name, at } = starts[i];
-    if (!/^(_?import|flowImport|_?parse|_?xps)/i.test(name)) continue;
+    if (!/^(_?import|flowImport|_?parse|_?xps|_?personImport|flowPersonImport)/i.test(name)) continue;
     const ende = i + 1 < starts.length ? starts[i + 1].at : quelle.length;
     out.push({ name, koerper: quelle.slice(at, ende) });
   }
@@ -59,7 +59,7 @@ test('[Autark·Lauf] als Unterlage übernommen: die verwalteten Depots bleiben u
   V.sektorFeldSetzen('identity', 'familyName', 'Musterfrau');
   V.ankerDaten().verwalteteDepots = [{ depotUUID: 'd-lina', inhaberin: 'Lina Marie Musterkind', umschlag: 'versiegelt' }];
   const vorher = JSON.stringify(V.ankerDaten().verwalteteDepots);
-  V.xpsGeburtAlsUnterlage(URKUNDE);
+  V.personImportAsDocument('xpersonenstand-geburt', URKUNDE);
   assert.equal(JSON.stringify(V.ankerDaten().verwalteteDepots), vorher);
   assert.equal(V.imSubKontext(), false, 'kein Wechsel beim Übernehmen');
 });

@@ -40,11 +40,11 @@ test('[051] validateTemplate: codeListen-Form wird geprüft (ok / ohne systemId 
   const { V } = ladeKern();
   assert.equal(V.validateTemplate(tplMitListe()), null, 'wohlgeformtes Template mit codeListen läuft durch');
   const ohneId = tplMitListe(); delete ohneId.codeListen[0].systemId;
-  assert.match(String(V.validateTemplate(ohneId)), /systemId/, 'ohne systemId abgelehnt');
+  assert.match(String(V.validateTemplate(ohneId)), /^codeliste-systemid$/, 'ohne systemId abgelehnt');
   const leer = tplMitListe(); leer.codeListen[0].eintraege = [];
-  assert.match(String(V.validateTemplate(leer)), /eintraege/, 'leere eintraege abgelehnt');
+  assert.match(String(V.validateTemplate(leer)), /^codeliste-ohne-eintraege: /, 'leere eintraege abgelehnt');
   const kaputt = tplMitListe(); kaputt.codeListen[0].eintraege = [{ code: 'x' }];
-  assert.match(String(V.validateTemplate(kaputt)), /unvollständig/, 'Eintrag ohne anzeige abgelehnt');
+  assert.match(String(V.validateTemplate(kaputt)), /^codeliste-eintraege-unvollstaendig: /, 'Eintrag ohne anzeige abgelehnt');
 });
 
 test('[051] Übersetzer: tpl_-Namensraum + Generator- → Registry-Vokabular + interne Kollision (erste gewinnt)', () => {

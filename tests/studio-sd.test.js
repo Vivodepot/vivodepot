@@ -68,7 +68,7 @@ function siegelBefunde(html) {
 const ALT = {
   hilfeBereich: ['<dd data-en="A topic in the depot, for example health, finance or advance care.">Ein Themenfeld im Depot, zum Beispiel Gesundheit, Finanzen oder Vorsorge.</dd>',
     '<dd data-en="One of the fourteen Vivodepot categories (for example health, finance, advance care).">Eine der vierzehn Vivodepot-Kategorien (z. B. Gesundheit, Finanzen, Vorsorge).</dd>'],
-  fhir: ['<dt class="nur-fach">FHIR</dt><dd class="nur-fach"', '<dt>FHIR</dt><dd'],
+  fhir: ['<dt class="nur-fach" data-en="FHIR">FHIR</dt><dd class="nur-fach"', '<dt>FHIR</dt><dd'],
   siegel: ['<h2 data-en="Preview of the request">Vorschau der Anfrage</h2>', '<h2 data-en="Verified">Geprüft</h2>'],
   hint: ['<span class="nur-fach" data-en="Your public key goes to Vivodepot with the submission.">', '<span data-en="Your public key goes to Vivodepot with the submission.">'],
   meldung: ['(ebeneIstEinfach()\n      ? L(', '(L('],

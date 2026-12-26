@@ -49,16 +49,16 @@ test('[Glied6·Torwächter] ein feldname als Sprachvarianten-Objekt kommt durch'
 
 test('[Glied6·Torwächter·Rot-Beweis] ein feldname, der weder String noch gültige Sprachvarianten ist, wird abgewiesen', () => {
   const { V } = ladeKern();
-  assert.equal(V.validateTemplate({ felder: [feldMitName({})] }), 'feldname fehlt', 'leeres Objekt ist keine Sprachvarianten-Form');
-  assert.equal(V.validateTemplate({ felder: [feldMitName({ DE: 'Lagerort' })] }), 'feldname fehlt', 'Grossbuchstaben-Schlüssel fällt durch');
-  assert.equal(V.validateTemplate({ felder: [feldMitName(42)] }), 'feldname fehlt', 'eine Zahl ist kein feldname');
-  assert.equal(V.validateTemplate({ felder: [feldMitName('')] }), 'feldname fehlt', 'ein leerer String bleibt abgewiesen — keine Regression');
+  assert.equal(V.validateTemplate({ felder: [feldMitName({})] }), 'feldname', 'leeres Objekt ist keine Sprachvarianten-Form');
+  assert.equal(V.validateTemplate({ felder: [feldMitName({ DE: 'Lagerort' })] }), 'feldname', 'Grossbuchstaben-Schlüssel fällt durch');
+  assert.equal(V.validateTemplate({ felder: [feldMitName(42)] }), 'feldname', 'eine Zahl ist kein feldname');
+  assert.equal(V.validateTemplate({ felder: [feldMitName('')] }), 'feldname', 'ein leerer String bleibt abgewiesen — keine Regression');
 });
 
 test('[Glied6·Torwächter] eine zu lange Sprachvariante wird wie ein zu langer String abgewiesen', () => {
   const { V } = ladeKern();
   const lang = 'x'.repeat(400);
-  assert.equal(V.validateTemplate({ felder: [feldMitName({ de: lang })] }), 'feldname zu lang');
+  assert.equal(V.validateTemplate({ felder: [feldMitName({ de: lang })] }), 'feldname-zu-lang');
 });
 
 /* ══ Der Übersetzer (_templateFeldZuModell / _templateFelderUebersetzen) ══ */

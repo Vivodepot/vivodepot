@@ -20,8 +20,9 @@ const path = require('node:path');
 
 const W = path.join(__dirname, '..');
 const WURZEL = path.join(__dirname, '..');
-const lesen = (d) => fs.readFileSync(path.join(W, d), 'utf8');
-const POD = ['pod/bruecke.html', 'pod/bruecke.js', 'pod/solid-oidc.js', 'pod/chiffrat-pruefen.js', 'pod/lws.js'];
+const FERTIG = require('../tools/lib/seiten-fertigen.js').fertigerOrdner('pod');   // die ausgelieferte Seite
+const lesen = (d) => fs.readFileSync(d.startsWith('pod/') ? path.join(FERTIG, d.slice(4)) : path.join(W, d), 'utf8');
+const POD = ['pod/bruecke.html', 'pod/bruecke.js', 'pod/solid-oidc.js', 'pod/chiffrat-pruefen.js', 'pod/solid-speicher.js', 'pod/lws-form.js', 'pod/aussenablage.js', 'pod/lws.js', 'pod/konfiguration.js'];
 const CSP_SOLL = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; img-src 'self'; base-uri 'none'; form-action 'none'";
 
 function cspAus(html) { const m = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/); return m && m[1].replace(/\s+/g, ' ').trim(); }
@@ -119,7 +120,25 @@ test('[Pod-Brücke·DPoP·Rot-Beweis] extractable true oder ein Export des priva
 
 test('[Pod-Brücke·Trennung] pod/ kennt keinen Schlüssel und kein Passwort des Depots', () => {
   for (const d of POD.filter((x) => x.endsWith('.js'))) {   // die Seite selbst sagt der Person, dass sie das Passwort nicht kennt
-    const ohneKommentar = lesen(d).replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
+    let ohneKommentar = lesen(d).replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
+    // Die Feldnamen, die pod/lws.js in einem Grant zurückhält, stehen als reine Liste von Wörtern in der gefüllten Konfiguration (24.12.2026).
+    if (d === 'pod/konfiguration.js') {
+      const liste = /"geheimwoerter": ?\[(\s*"\p{L}+",?)+\s*\]/gu;
+      assert.equal((ohneKommentar.match(liste) || []).length, 1, 'genau eine Liste, nur Wörter');
+      ohneKommentar = ohneKommentar.replace(liste, '');
+    }
+    // Ebenso die festen Feldnamen in pod/lws.js: genau diese eine Zeile, die sie zurückhält.
+    if (d === 'pod/lws.js') {
+      const zeile = "  var FELDNAMEN = ['key', 'password', 'passcode', 'secret', 'code', 'k'];";
+      assert.equal(ohneKommentar.split(zeile).length, 2, 'die Zeile der festen Feldnamen steht genau einmal');
+      ohneKommentar = ohneKommentar.replace(zeile, '');
+    }
+    // Und die Adressprüfung in pod/lws-form.js: eine Adresse mit Zugangsdaten wird abgewiesen, dafür nennt genau eine Zeile den Bestandteil der URL.
+    if (d === 'pod/lws-form.js') {
+      const zeile = "    try { var u = new URL(s); return u.protocol === 'https:' && !u.username && !u.password && !u.hash; } catch (_) { return false; }";
+      assert.equal(ohneKommentar.split(zeile).length, 2, 'die Zeile der Adressprüfung steht genau einmal');
+      ohneKommentar = ohneKommentar.replace(zeile, '');
+    }
     const treffer = ohneKommentar.match(DEPOT_KRYPTO);
     assert.equal(treffer, null, d + ': ' + (treffer && treffer[0]));
   }
@@ -145,18 +164,20 @@ test('[Pod-Brücke·ath·Rot-Beweis] eine Kopfzeile, die zugang neu liest, fäll
 });
 
 // Navicon: die Brücke trägt das Icon des Kerns. Ihre CSP erlaubt Bilder nur von der eigenen Herkunft (img-src 'self'), darum
-// liegt es als Datei neben der Seite, byte-gleich mit dem Bild im Kopf des Kerns (eine Quelle, tools/lib/navicon.js).
+// liegt es als Datei neben der Seite, byte-gleich mit dem Bild der App-Angaben. Der Fertigungsschritt erzeugt es (eine Quelle,
+// tools/lib/navicon.js); im Repo liegt keine Kopie.
 const NAVICON = require('../tools/lib/navicon.js');
 function bildIn(html) {
   const icon = NAVICON.iconLinksIn(html).filter((i) => i.rel === 'icon');
-  return icon.length === 1 && NAVICON.cspErlaubtIcon(html, icon[0]) && fs.existsSync(path.join(W, 'pod', icon[0].href))
-    ? fs.readFileSync(path.join(W, 'pod', icon[0].href)) : null;
+  return icon.length === 1 && NAVICON.cspErlaubtIcon(html, icon[0]) && fs.existsSync(path.join(FERTIG, icon[0].href))
+    ? fs.readFileSync(path.join(FERTIG, icon[0].href)) : null;
 }
 test('[Pod-Brücke·Navicon] die Seite trägt genau ein rel="icon", ihre CSP lädt es, und das Bild ist das des Kerns', () => {
-  const kern = NAVICON.faviconPngAusKern(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'));
+  const kern = NAVICON.faviconPng();
   const bild = bildIn(lesen('pod/bruecke.html'));
   assert.ok(bild, 'Icon fehlt, ist nicht ladbar oder die Datei fehlt');
   assert.ok(bild.equals(kern), 'pod/favicon.png ist nicht das Bild des Kerns');
+  for (const o of ['pod', 'abholen']) assert.ok(!fs.existsSync(path.join(W, o, 'favicon.png')), o + '/favicon.png: keine Kopie im Repo');
 });
 test('[Pod-Brücke·Navicon·Rot-Beweis] ein data:-Icon lüde unter img-src \'self\' nicht, eine Seite ohne Icon hat keines', () => {
   const html = lesen('pod/bruecke.html');

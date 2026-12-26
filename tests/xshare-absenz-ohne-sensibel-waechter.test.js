@@ -141,7 +141,8 @@ async function mitMutation(anker, ersatz, pruefung) {
   process.env.KERN_HTML_PATH = tmp;
   try {
     delete require.cache[require.resolve('./load-kern.js')];
-    const { V } = require('./load-kern.js').ladeKern();
+    // Seit 19.12.2026 (Kern raus, Klasse 5) kommt FHIR_IPS_MAPPING aus dem Format-Modul: die mutierte Kopie wird als Produkt gebacken.
+    const { V } = require('./load-kern.js').ladeKern({ backen: true });
     await neuesDepot(V);
     await pruefung(V);
   } finally {
@@ -154,9 +155,9 @@ async function mitMutation(anker, ersatz, pruefung) {
 
 test('[Rotmachbarkeit] fällt ein Absenz-Block weg, schlägt dieser Wächter an', async () => {
   await mitMutation(
-    // Bereich und Feld liest der IPS-Bau aus FHIR_IPS_MAPPING (kSektor, fMedikation).
-    'if (!medRefs.length && !nichtImAnlass(fMedikation) && ausdruecklichKeineGesetzt(kSektor, fMedikation)) {',
-    'if (false && ausdruecklichKeineGesetzt(kSektor, fMedikation)) {',
+    // Seit 23.12.2026 gibt der Kern dem Schreiber (formats/fhir-ips.js) die Aussage je Feld (_releasedSummaryFields).
+    'none = asked && ausdruecklichKeineGesetzt(area, field);',
+    'none = false;',
     async (V) => {
       V.ausdruecklichKeineSetzen('health', 'medicationOngoing', true);
       const sek = sektionVon(V.fhirIpsBundle(JETZT, { sensibel: false }), '10160-0');
@@ -169,8 +170,8 @@ test('[Rotmachbarkeit] wird die Aussage an sensible Daten gekoppelt, schlägt NU
   // {sensibel: true} und bliebe unter dieser Mutation vollständig grün. Der xShare-Fall
   // („ohne sensible Daten") hängt allein an dieser Datei.
   await mitMutation(
-    'if (!allergieRefs.length && !nichtImAnlass(fAllergie) && ausdruecklichKeineGesetzt(kSektor, fAllergie)) {',
-    'if (inklSensibel && !allergieRefs.length && !nichtImAnlass(fAllergie) && ausdruecklichKeineGesetzt(kSektor, fAllergie)) {',
+    'none = asked && ausdruecklichKeineGesetzt(area, field);',
+    'none = sensitive && asked && ausdruecklichKeineGesetzt(area, field);',
     async (V) => {
       V.ausdruecklichKeineSetzen('health', 'allergiesMedicationFoodOther', true);
       const mit = sektionVon(V.fhirIpsBundle(JETZT, { sensibel: true }), '48765-2');

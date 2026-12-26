@@ -157,7 +157,7 @@ function demoBauen({ szenario, produktText, lesenText, sprache = 'de', pruefberi
   if (!texte) throw new Error(sz.name + ': keine Texte für ' + sprache);
   for (const k of TEXT_PFLICHT) if (typeof texte[k] !== 'string' || !texte[k].trim()) throw new Error(sz.name + ': Text ' + k + ' (' + sprache + ') fehlt.');
   const V = S._kernAusProdukt(produktText);
-  const ansichten = V.VORFUEHRUNG_ANSICHTEN;
+  const ansichten = V.vorfuehrungAnsichten();
 
   // 1 · Beispiele: erst die mit eigenem Depot, dann die abgeleiteten.
   const beispiele = {};
@@ -240,14 +240,14 @@ function demoBauen({ szenario, produktText, lesenText, sprache = 'de', pruefberi
       /* Fragen am Eintrag (06.11.2026): Szenario-Fehler vor den Kern-Fehlern melden. Ein Gesprächsblatt nennt seinen Adressaten
          als Schlüssel einer Institution des Beispiels; die Frage-Ansicht kennt nur das Ziel `antworten`. */
       if (st.adressat !== undefined && !(kontakte[st.beispiel] && kontakte[st.beispiel].get(st.adressat))) throw new Error('Schritt ' + nr + ': Adressat „' + st.adressat + '“ gibt es im Beispiel ' + st.beispiel + ' nicht.');
-      const blatt = st.ansicht === 'gespraechsblatt';
+      const blatt = st.ansicht === 'question-sheet';
       if (blatt && st.ziel !== undefined && st.ziel !== 'freigabe') throw new Error('Schritt ' + nr + ': Gesprächsblatt-Ziel „' + st.ziel + '“ gibt es nicht (nur freigabe).');
       if (blatt && st.adressat === undefined) throw new Error('Schritt ' + nr + ': ein Gesprächsblatt braucht einen Adressaten.');
       /* Freigabe (06.11.2026): eine besonders geschützte Angabe kommt nur angekreuzt auf das Blatt, über die Übersicht vor der
          Ausgabe. `freigabe` nennt die angekreuzten Felder; jedes muss ein Feld des Kerns sein. */
       if (st.freigabe !== undefined && (!blatt || !Array.isArray(st.freigabe) || !st.freigabe.every((z) => typeof z === 'string' && V.kennungFeldDef(z)))) throw new Error('Schritt ' + nr + ': Freigabe „' + [].concat(st.freigabe).join(', ') + '“ ist kein Feld eines Gesprächsblatts.');
       if (st.ansicht === 'frage' && st.ziel !== 'antworten') throw new Error('Schritt ' + nr + ': Frage-Ziel „' + st.ziel + '“ gibt es nicht (nur antworten).');
-      if (st.ansicht === 'frage' && !(V.FRAGEN_ZIELFELDER || []).includes(st.feld)) throw new Error('Schritt ' + nr + ': Feld „' + st.feld + '“ trägt keine Fragen.');
+      if (st.ansicht === 'frage' && !(V.QUESTION_TARGETS || []).includes(st.feld)) throw new Error('Schritt ' + nr + ': Feld „' + st.feld + '“ trägt keine Fragen.');
       if (st.ansicht === 'frage' && (typeof texte.antwortBeispiel !== 'string' || !texte.antwortBeispiel.trim())) throw new Error(sz.name + ': Text antwortBeispiel (' + sprache + ') fehlt.');
       if (!ansichten.includes(st.ansicht)) throw new Error('Schritt ' + nr + ': Ansicht „' + st.ansicht + '“ kennt der Kern nicht.');
       if (st.ansicht === 'bereich' && !V.SEKTOR_BY_ID[st.ziel]) throw new Error('Schritt ' + nr + ': Bereich „' + st.ziel + '“ gibt es nicht.');
@@ -264,7 +264,7 @@ function demoBauen({ szenario, produktText, lesenText, sprache = 'de', pruefberi
       if (st.ansicht === 'freigabe' && st.ziel !== undefined && st.ziel !== 'bestaetigen') throw new Error('Schritt ' + nr + ': Freigabe-Ziel „' + st.ziel + '“ gibt es nicht (nur bestaetigen).');
       // Ausgabe (06.10.2026): ziel ist ein Ausgabeweg, den die Vorführung des Kerns wirklich fahren kann — sonst wäre die Station leer.
       if (st.ansicht === 'ausgabe') {
-        const wege = V.VORFUEHRUNG_AUSGABEN || {};
+        const wege = V.vorfuehrungAusgaben();
         if (!Object.prototype.hasOwnProperty.call(wege, st.ziel)) throw new Error('Schritt ' + nr + ': Ausgabeweg „' + st.ziel + '“ kann die Vorführung nicht fahren (' + Object.keys(wege).join(', ') + ').');
         if (st.ziel === 'ausgabe:anfrage-antwort' && !sz.anfrage) throw new Error('Schritt ' + nr + ': Ausgabe der Antwort ohne Anfrage im Szenario.');
         for (const k of ['ausgabeKopf', 'ausgabeChiffrat']) if (typeof texte[k] !== 'string' || !texte[k].trim()) throw new Error(sz.name + ': Text ' + k + ' (' + sprache + ') fehlt — ohne ihn steht die Datei unbeschriftet da.');
@@ -472,13 +472,14 @@ const EINSTIEG_STIL = ':root{--salbei-dunkel:#4F6539;--salbei-mid:#7B9A6A;--crea
   + '.bau p{margin:0 0 8px}\n.bau a{color:var(--salbei-dunkel)}\n'
   + 'footer{padding:20px 16px;color:var(--ink3);font-size:13px;text-align:center}\n';
 /* Das Seitenzeichen der Einstiegsseiten (13.10.2026): dasselbe `<link rel="icon">` wie die Produktseiten, als data:-Adresse, damit die Seite
-   weiterhin nichts nachlädt. Die EINE Quelle ist vivodepot.html; fehlt dort das Tag, bricht der Bau ab, statt Seiten ohne Zeichen zu bauen. */
+   weiterhin nichts nachlädt. Die EINE Quelle sind die App-Angaben (tools/lib/navicon.js); fehlt das Tag, bricht der Bau ab, statt Seiten ohne Zeichen zu bauen. */
 const ICON_LINK = /<link rel="icon" type="image\/png" href="data:image\/png;base64,[A-Za-z0-9+\/=]+">/;
+const { gefertigtKopieren, gefertigtLesen } = require('./lib/app-angaben.js');
 let _iconLink = null;
 function iconLink() {
   if (_iconLink) return _iconLink;
-  const m = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8').match(ICON_LINK);
-  if (!m) throw new Error('Einstiegsseite: vivodepot.html trägt kein <link rel="icon"> als data:-Adresse; die Seiten bekämen kein Seitenzeichen.');
+  const m = require('./lib/navicon.js').naviconLinks().match(ICON_LINK);
+  if (!m) throw new Error('Einstiegsseite: die App-Angaben tragen kein <link rel="icon"> als data:-Adresse; die Seiten bekämen kein Seitenzeichen.');
   return (_iconLink = m[0]);
 }
 function startSeite(start, titel, sprache, { bau, namensnennung, kurz, weiter } = {}) {
@@ -512,7 +513,7 @@ function demoSchreiben(demo, ziel, { produktText, lesenText, titel, bau, namensn
     fs.rmSync(ordner, { recursive: true, force: true });
     fs.mkdirSync(ordner, { recursive: true });
     fs.writeFileSync(path.join(ordner, dateiVon(seite)), demo.seiten[seite], 'utf8');
-    if (seite !== 'lesen') for (const f of ['sw.js', 'manifest.webmanifest']) fs.copyFileSync(path.join(REPO, f), path.join(ordner, f));
+    if (seite !== 'lesen') for (const f of ['sw.js', 'manifest.webmanifest']) gefertigtKopieren(path.join(REPO, f), path.join(ordner, f));
   }
   fs.writeFileSync(path.join(ziel, 'index.html'), startSeite(demo.start, titel, demo.sprache, { bau, namensnennung, kurz, weiter }), 'utf8');
   const pruefung = {
@@ -550,7 +551,7 @@ function main(argv) {
   const fassung = _arg(argv, '--fassung');
   const produktText = fs.readFileSync(produkt, 'utf8');
   require('./lib/erscheinungsbild-zustand.js').keinGeruest(produktText, 'demo-bauen');   // v894: nie das nackte Gerüst
-  const lesenText = fs.readFileSync(lesen, 'utf8');
+  const lesenText = require('./lib/lese-fertigen.js').leseFertigen(fs.readFileSync(lesen, 'utf8'));   // mit ihren Modulen, wie ausgeliefert
   lesenOhneProTexte(lesenText, lesen);
   const sz = szenarioLaden(name);
   const demo = demoBauen({ szenario: sz, produktText, lesenText, sprache });

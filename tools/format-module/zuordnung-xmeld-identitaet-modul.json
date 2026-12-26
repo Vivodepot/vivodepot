@@ -59,7 +59,10 @@
       "feld": "nationality",
       "ziel": "nationalitaet",
       "rueck": {
-        "wandler": "xmeld-identitaet.5.rueck@1"
+        "wandler": "rechtsraum-code.rueck@1",
+        "mit": {
+          "feld": "identity.nationality"
+        }
       },
       "register": [
         {

@@ -359,7 +359,7 @@ test('[Kennung·Mit Freigabe] mit Freigabe steht die Kennung nur am Patienten un
 });
 
 test('[Kennung·Kern] Kern und Template nennen keine Art, nur die Rolle; Art und System stehen nur im Rechtsraum-Modul; Einlass der Form', () => {
-  const { V } = ladeKern();
+  const { V } = ladeKern({ zusatzBindungen: ['formatAngaben'] });
   rechtsraumAbWerk(V);
   const src = ohneKommentare(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
   // Die Templates so, wie die Anwendung sie geladen hat (in jeder Fassung, auch im öffentlichen Zuschnitt); sie tragen die Rollen.
@@ -374,6 +374,10 @@ test('[Kennung·Kern] Kern und Template nennen keine Art, nur die Rolle; Art und
     assert.deepEqual(formIm(funktion(roh, n)), [], n + ' trägt Form des Moduls');
     assert.ok(!/kvid|KBV_NS|fhir\.de/.test(ohneKommentare(funktion(roh, n))), n + ' nennt ein System');
   }
+  // Bereich und Feld der Kennung stehen im Format-Modul unter ihrer Rolle; unter der Art steht nichts.
+  assert.deepEqual(kopie(V.__zusatz.formatAngaben('kennung-person')), { sektor: 'health', feld: 'insuranceNumber' });
+  assert.deepEqual(kopie(V.__zusatz.formatAngaben('versichertennummer')), {});
+  for (const n of ['_personIdKind', '_personIdentifierOfDepot', '_personIdentifierChosen']) assert.ok(funktion(roh, n).includes("'kennung-person'"), n + ' liest über die Rolle');
   const kv = V.rechtsraumKennungsart('person');
   assert.equal(kv && kv.system, 'http://fhir.de/sid/gkv/kvid-10');
   assert.equal(kv.art, 'versichertennummer');
@@ -385,6 +389,30 @@ test('[Kennung·Kern] Kern und Template nennen keine Art, nur die Rolle; Art und
     { x: { art: 'a', system: 'https://a', muster: '^a$', y: 1 } }, { X: { art: 'a', system: 'https://a', muster: '^a$' } }, { x: { system: 'https://a', muster: '^a$' } }]) {
     assert.equal(V.validateRechtsraumModul(Object.assign({}, rr, { kennungsarten: kaputt })), 'kennungsarten', JSON.stringify(kaputt));
   }
+  // Die Form des Systems kommt aus dem Format-Modul und ist die des Schemas; der Kern nennt keine.
+  const schema = JSON.parse(fs.readFileSync(path.join(REPO, 'docs', 'rechtsraum-modul', 'rechtsraum-modul-schema.json'), 'utf8'));
+  const formen = [];
+  (function sammeln(o) { if (!o || typeof o !== 'object') return; if (o.system && o.muster && o.art && o.system.pattern) formen.push(o.system.pattern); Object.values(o).forEach(sammeln); })(schema);
+  assert.deepEqual(formen, [V.__zusatz.formatAngaben('kennungsarten').systemForm]);
+  assert.ok(!roh.includes('urn:oid:'), 'der Kern nennt kein Kennungsschema');
+  const mitSystem = (v, system) => v.validateRechtsraumModul(Object.assign({}, rr, { kennungsarten: { x: { art: 'a', system, muster: '^a$' } } }));
+  for (const gut of ['http://a', 'https://a', 'urn:oid:1.2.276']) assert.equal(mitSystem(V, gut), '', gut);
+  for (const schlecht of ['urn:oid:', 'urn:uuid:1', 'https://a b', ' https://a', 'https://' + 'a'.repeat(201), 'https://a\n', 7]) assert.equal(mitSystem(V, schlecht), 'kennungsarten', String(schlecht));
+  // Rot-Beweis: ohne Form, mit unlesbarer Form oder mit einer, die nicht den ganzen Text prüft, wird jede Kennungsart abgewiesen.
+  assert.equal(V.rechtsraumKennungsart('person', [rr], 'DE').art, 'versichertennummer', 'Vorbedingung: mit der Form gilt die Kennungsart');
+  const text = ladeKern({}).html, stelle = '"systemForm":' + JSON.stringify(formen[0]);
+  assert.equal(text.split(stelle).length, 2, 'die Form steht genau einmal im Produkt');
+  const ordner = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'vd-kennungsform-'));
+  try {
+    for (const statt of ['"andere":1', '"systemForm":"^($"', '"systemForm":"https?://"', '"systemForm":7']) {
+      const p = path.join(ordner, 'vivodepot.html');
+      fs.writeFileSync(p, text.replace(stelle, () => statt));
+      const ohne = ladeKern({ htmlPfad: p }).V;
+      assert.equal(ohne.validateRechtsraumModul(rr), 'kennungsarten', statt);
+      assert.equal(mitSystem(ohne, 'https://a'), 'kennungsarten', statt);
+      assert.equal(ohne.rechtsraumKennungsart('person', [rr], 'DE'), null, statt);
+    }
+  } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
   // Format-Modul: Name und Art nur in ihrer Form, Pflicht nur als Wahrheitswert und nur mit Freigabe.
   const ok = kennungsModul(true);
   assert.equal(V.formatModulPruefen(ok).gueltig, true);

@@ -70,7 +70,7 @@ test('[Optionslabel·ROT] _katalogOptionen wirft weiterhin, wenn der Bereich BEF
   const { V } = ladeKern();
   assert.ok(V.SEKTOR_BY_ID.identity, 'Vorbedingung: der Bereich ist befüllt (echter Kern, echtes Bündel)');
   assert.throws(() => V._katalogOptionen('identity', 'ratsche_erfundene_kennung'),
-    /kein Katalogfeld/,
+    /katalogfeld-ohne-optionen/,
     'ein befüllter Bereich mit einer erfundenen Feld-Kennung muss weiterhin werfen — sonst verschwindet ein echter Tippfehler lautlos');
 });
 

@@ -21,7 +21,7 @@
    "standard": "fhir-r4-questionnaire",
    "pdf": true,
    "ruft": [
-    "entwurfQuestionnaire",
+    "draftSheet",
     "studioStandardUndPdfAusgeben"
    ]
   },
@@ -29,7 +29,7 @@
    "standard": "fhir-r4-questionnaire",
    "pdf": true,
    "ruft": [
-    "wizardQuestionnaires",
+    "_sheetStandard",
     "studioStandardUndPdfAusgeben"
    ]
   },
@@ -37,7 +37,7 @@
    "standard": "fhir-r4-questionnaire",
    "pdf": true,
    "ruft": [
-    "blattQuestionnaires",
+    "_sheetStandard",
     "studioStandardUndPdfAusgeben"
    ]
   },
@@ -110,14 +110,14 @@
    "standard": "SMART Health Links (HL7 SHC&L IG 1.0.0): das signierte Bündel als FHIR Binary im JWE (RFC 7516, dir/A256GCM), Link mit Abholseite und QR (U2-ADR-183, Nachtrag 30.11.2026); an derselben Ausgabe-Reihe in Schritt 3 gibt „Zertifikat als PDF“ das PDF aus",
    "pdf": true,
    "ruft": [
-    "auszugLinkTeile"
+    "linkFunction('from-file')"
    ]
   },
   "uebersetzungAusgeben": {
    "standard": "XLIFF 2.1 (OASIS Standard, 13.02.2018), dazu das Sprachmodul (Textsatz-JSON); PDF-Prüfbericht mit beiden als Anhang, Link mit Abholseite und QR über die Ablage (08.12.2026)",
    "pdf": true,
    "ruft": [
-    "xliffAusStand",
+    "uebersetzungsdateiAusStand",
     "studioStandardUndPdfAusgeben"
    ]
   },
@@ -125,7 +125,7 @@
    "standard": "XLIFF 2.1 (OASIS Standard, 13.02.2018), Zustand je Zeile; dazu der Zwischenstand (JSON); PDF mit beiden als Anhang, Link mit Abholseite und QR über die Ablage (08.12.2026)",
    "pdf": true,
    "ruft": [
-    "xliffAusStand",
+    "uebersetzungsdateiAusStand",
     "studioStandardUndPdfAusgeben"
    ]
   },
@@ -134,7 +134,7 @@
    "pdf": true,
    "ruft": [
     "beitragLizenzAngaben",
-    "xliffAusStand",
+    "uebersetzungsdateiAusStand",
     "studioStandardUndPdfAusgeben"
    ]
   }

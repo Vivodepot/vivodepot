@@ -1,0 +1,9 @@
+{
+  "_beschreibung": "Distances in px that the scripts need for placing elements, section `measures` of the studio's appearance module. dragOffset: the dragged copy next to the finger. qrCell: px per module in the QR image of a link and on the poster, qrCellPart: in one part of a series, qrCellCheck: in the checking data. posterFont, posterLine: address below the QR code of the poster. The window widths are added from definition.json.",
+  "dragOffset": 12,
+  "qrCell": 8,
+  "qrCellPart": 4,
+  "qrCellCheck": 6,
+  "posterFont": 18,
+  "posterLine": 24
+}

@@ -3,12 +3,11 @@
    oberflaechenText). Die Senke setzt zur Laufzeit nur Text aus STUDIO_TEXTE: jede data-t-html-Kennung im Markup ist eine
    studio:-Kennung, STUDIO_TEXTE und jede Sprache darin sind eingefroren, und ein Schreibversuch zur Laufzeit kommt nicht an.
    Fixture ist ein erfundener Sprengsatz. Rot-Beweis: eine Kennung außerhalb von studio: meldet die Kennungsprobe, und ohne
-   das Einfrieren der Region STUDIO-TEXTSATZ kommt der Sprengsatz in der Senke an. */
+   das Einfrieren bei der Saat aus den Ab-Werk-Modulen (studioTexteSaeen, seit 19.12.2026) kommt der Sprengsatz in der Senke an. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const S = require('../tools/build-studio-textsatz.js');
 const { ladeGenerator } = require('./load-generator.js');
 
 const STUDIO = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8');
@@ -55,9 +54,7 @@ test('[Studio·Markup·Senke·Rot-Beweis] eine Kennung außerhalb von studio: un
   const fremd = STUDIO.replace(' data-t-html="studio:', ' data-t-html="feld:probe" data-x="studio:');
   assert.notEqual(fremd, STUDIO, 'die Pflanzstelle wurde nicht gefunden');
   assert.deepEqual(kennungenAusserhalb(fremd), ['feld:probe']);
-  const a = STUDIO.indexOf(S.BEGIN), e = STUDIO.indexOf(S.ENDE);
-  assert.ok(a > 0 && e > a, 'die Region STUDIO-TEXTSATZ ist da');
-  const offen = STUDIO.slice(0, a) + STUDIO.slice(a, e).split('Object.freeze(').join('(') + STUDIO.slice(e);
-  assert.notEqual(offen, STUDIO, 'in der Region steht ein Object.freeze(');
+  const offen = STUDIO.replace('texte[sp] = Object.freeze(je[sp]);', 'texte[sp] = je[sp];').replace('STUDIO_TEXTE = Object.freeze(texte);', 'STUDIO_TEXTE = texte;');
+  assert.notEqual(offen, STUDIO, 'die Saat friert ein (studioTexteSaeen)');
   assert.ok(senke(offen).angekommen.length > 0, 'ohne Einfrieren käme der Sprengsatz in der Senke an');
 });

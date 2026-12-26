@@ -3,7 +3,7 @@
    Befund MAPPE-EINZELDATEI: die Dateiwahl nahm genau eine Datei (input.files[0]); wer 30 Kontoauszüge ablegen wollte, durchlief
    30-mal Wahl und Dialog. Befund MAPPE-5MB-JE-ABLAGE: je Datei galt eine Grenze von 5 MB, und die Person las nur „zu groß“.
    Jetzt: mappeDateienAufnehmen nimmt viele Dateien, rechnet den freien Platz über die Liste mit und nennt jede abgewiesene Datei mit
-   Grund; die Grenze je Datei entfällt, die 5 MB bleiben nur für den Link-Weg (SHL_MAPPE_MAX_BYTES), dessen Ablage höchstens 8 MB
+   Grund; die Grenze je Datei entfällt, die 5 MB bleiben nur für den Link-Weg (LINK_MAX_BYTES), dessen Ablage höchstens 8 MB
    annimmt (pod/chiffrat-pruefen.js GRENZE.link, unverändert). */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -91,17 +91,17 @@ test('[Mappe·Dialog] der Dialog für viele trägt je Zeile Beschriftung, Bereic
 
 test('[Mappe·Link] der Link-Weg trägt höchstens 5 MB; die Ablage des Links bleibt bei 8 MB', async () => {
   const { V } = await mitDepot();
-  assert.equal(V.SHL_MAPPE_MAX_BYTES, 5 * 1024 * 1024);
+  assert.equal(V.LINK_MAX_BYTES, 5 * 1024 * 1024);
   assert.equal(C.GRENZE.link, 8 * 1024 * 1024, 'Pod-Deckel unverändert');
   const d = V.getData();
-  d.mappe.push({ id: 'gross-ips', beschriftung: 'Befund', autoritativ: true, gepruefteIG: V.FHIR_IPS_DOC_IG, groesse: V.SHL_MAPPE_MAX_BYTES + 1,
+  d.mappe.push({ id: 'gross-ips', beschriftung: 'Befund', autoritativ: true, gepruefteIG: V.FHIR_IPS_DOC_IG, groesse: V.LINK_MAX_BYTES + 1,
     inhalt: 'data:application/fhir+json;base64,' + Buffer.from('{}').toString('base64') });
   d.mappe.push({ id: 'klein-ips', beschriftung: 'Befund', autoritativ: true, gepruefteIG: V.FHIR_IPS_DOC_IG, groesse: 2,
     inhalt: 'data:application/fhir+json;base64,' + Buffer.from('{}').toString('base64') });
   V.setData(d);
-  await assert.rejects(() => V.shlProviderPayload('gross-ips', {}), (e) => e.message.includes('als Datei') && e.message.includes(V.STRINGS.mappeHerunterladenKnopf) && e.message.includes(V.groesseLesbar(V.SHL_MAPPE_MAX_BYTES)),
+  await assert.rejects(() => V.documentLinkParts('gross-ips', {}), (e) => e.message.includes('als Datei') && e.message.includes(V.STRINGS.mappeHerunterladenKnopf) && e.message.includes(V.groesseLesbar(V.LINK_MAX_BYTES)),
     'die Meldung nennt die Grenze und den Weg „als Datei herausgeben“ mit dem echten Knopf');
-  const teile = await V.shlProviderPayload('klein-ips', {});
+  const teile = await V.documentLinkParts('klein-ips', {});
   assert.ok(teile && teile.jwe, 'unter der Grenze bleibt der Link');
 });
 

@@ -6,7 +6,7 @@
    eigene Faust auf — und damit auch `tpl_`-Felder aus der Vorlage einer anderen Stelle. Jetzt geht jedes Feld einer Anfrage
    durch `anfrageVorlagenfeldPruefen` (direkt oder über `_anfrageZusammenstellung`).
    REGEL: eine Funktion im Kern, die die Felder einer Anfrage durchläuft (`anfrage.felder`, `a.felder`, `g.anfrage.felder`) UND eine
-   Kennung auflöst (`kennungPruefen`, `kennungZuSelektor`, `kennungFeldDef`, `zusammenstellungDatensatz`), ruft die Prüfung —
+   Kennung auflöst (`kennungPruefen`, `kennungZuSelektor`, `kennungFeldDef`, `_kennungSensibel`, `zusammenstellungDatensatz`), ruft die Prüfung —
    Ausnahmen gibt es keine: `_anfrageZusammenstellung` ruft die Prüfung selbst. ROT-BEWEIS: synthetischer Code ohne die Prüfung fällt, mit ihr nicht.
    Die übrigen Wege mit Feldliste von außen (Angehörigen-Vorlage, Vorlagen-Dokument, logikModul) hält der Klassenbefund
    VORLAGENFELD-OHNE-EIGENTUEMERPRUEFUNG, nicht dieser Wächter.
@@ -18,7 +18,7 @@ const path = require('node:path');
 
 const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
 const DURCHLAUF = /\b(?:g\.anfrage|anfrage|a)\.felder\b/;
-const AUFLOESER = /\b(?:kennungPruefen|kennungZuSelektor|kennungFeldDef|zusammenstellungDatensatz)\(/;
+const AUFLOESER = /\b(?:kennungPruefen|kennungZuSelektor|kennungFeldDef|_kennungSensibel|zusammenstellungDatensatz)\(/;
 const PRUEFUNG = /\b(?:anfrageVorlagenfeldPruefen|_anfrageZusammenstellung)\(/;
 
 function funktionen(text) {

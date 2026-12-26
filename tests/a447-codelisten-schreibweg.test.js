@@ -67,7 +67,9 @@ test('[A447·Zug 3] bleibt die Liste aus, benennt die Meldung den SCHREIBWEG sta
   const { V } = ladeKern();
   const grund = V.validateTemplate({ felder: [FELD] });
   assert.ok(grund, 'ein Verweis ins Leere bleibt ein Fehler — die Prüfung wird nicht weich');
-  assert.ok(grund.includes('template.codeListen'), 'die Meldung nennt den Ort, an den die Liste gehört: ' + grund);
+  assert.ok(grund.startsWith('auswahl-codesystem-ohne-liste: '), 'die Kennung nennt den fehlenden Verweis: ' + grund);
+  const satz = ladeGenerator().V.fehlstellenAuskunft({ felder: [FELD] }).torGrund;
+  assert.ok(satz.includes('template.codeListen'), 'der Satz im Studio nennt den Ort, an den die Liste gehört: ' + satz);
   assert.ok(grund.includes('Aktenart'), 'und sie nennt das betroffene Feld: ' + grund);
 });
 
@@ -155,7 +157,7 @@ test('[A447·Grenze] eine Liste mit EIGENER Herkunfts-URI wird heute abgelehnt �
   const { V } = ladeKern();
   const eigene = Object.assign({}, LISTE, { uri: 'urn:rak-koeln:aktenart' });
   const grund = V.validateTemplate({ felder: [FELD], codeListen: [eigene] });
-  assert.ok(grund && grund.includes('Herkunft unbekannt'),
+  assert.ok(grund && grund.startsWith('codeliste-herkunft: '),
     'die Grenze steht nicht mehr — wenn das gewollt ist, gehört die Entscheidung in eine ADR: ' + String(grund));
   const ohneUri = Object.assign({}, LISTE); delete ohneUri.uri;
   assert.ok(V.validateTemplate({ felder: [FELD], codeListen: [ohneUri] }),

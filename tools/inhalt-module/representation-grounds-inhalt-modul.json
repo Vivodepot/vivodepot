@@ -1,0 +1,66 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "representation-grounds",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "REPRESENTATION_GROUNDS",
+  "eintraege": {
+    "vorsorge": {
+      "satz": "grundlageLabelVorsorge",
+      "asInstrument": true,
+      "asGround": true,
+      "scope": "all"
+    },
+    "bank": {
+      "satz": "grundlageLabelBank",
+      "asInstrument": true,
+      "asGround": true,
+      "scope": "all"
+    },
+    "gesundheit": {
+      "satz": "grundlageLabelGesundheit",
+      "asInstrument": false,
+      "asGround": true,
+      "scope": "all"
+    },
+    "general": {
+      "satz": "grundlageLabelGeneral",
+      "asInstrument": false,
+      "asGround": true,
+      "scope": "all"
+    },
+    "betreuung": {
+      "satz": "grundlageLabelBetreuung",
+      "asInstrument": false,
+      "asGround": false,
+      "scope": "all"
+    },
+    "gesetzliche_betreuung": {
+      "satz": "grundlageLabelGesetzlicheBetreuung",
+      "asInstrument": false,
+      "asGround": true,
+      "scope": "all"
+    },
+    "elterliche_sorge": {
+      "satz": "grundlageLabelElterlicheSorge",
+      "asInstrument": false,
+      "asGround": true,
+      "scope": "all"
+    },
+    "vormundschaft": {
+      "satz": "grundlageLabelVormundschaft",
+      "asInstrument": false,
+      "asGround": true,
+      "scope": "all"
+    },
+    "ehegattennotvertretung": {
+      "satz": "grundlageLabelEhegattennotvertretung",
+      "hintKey": "advanceCare#spousal-representation.hint",
+      "asInstrument": false,
+      "asGround": true,
+      "scope": [
+        "bereich:health"
+      ]
+    }
+  }
+}

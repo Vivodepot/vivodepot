@@ -17,10 +17,13 @@
       "dateiname",
       "sensibelOpt",
       "eudiw",
+      "presentation",
       "toast",
-      "baue"
+      "baue",
+      "feldTabelle"
     ],
     "id": "sd-jwt-vc-sozialversicherung",
+    "release": "none",
     "kategorie": "sektor",
     "sektor": "socialInsurance",
     "mime": "application/dc+sd-jwt",
@@ -30,9 +33,55 @@
     "dateiname": "dateinameSozialversicherung",
     "sensibelOpt": true,
     "eudiw": true,
+    "presentation": "urn:vivodepot:sozialversicherung",
     "baue": {
-      "wandler": "sd-jwt-vc-sozialversicherung.baue@1"
+      "wandler": "angaben-schreiben.baue@1",
+      "mit": {
+        "huelle": {
+          "vct": "urn:vivodepot:sozialversicherung",
+          "iss": "urn:vivodepot:selbstauskunft",
+          "iat": {
+            "aus": "zeitpunkt",
+            "sekunden": true
+          },
+          "_hinweis": {
+            "aus": "angabe",
+            "format": "vc-sozialversicherung",
+            "angabe": "hinweis"
+          },
+          "_sd_felder": {
+            "aus": "offenlegbar",
+            "von": "claims"
+          },
+          "_eingabe": {
+            "aus": "vertretung",
+            "von": "claims",
+            "format": "vc-sozialversicherung",
+            "angabe": "hinweisVertretung",
+            "namen": {
+              "hinweis": "hinweis",
+              "felder": "in_vertretung",
+              "feld": "feld",
+              "durch": "durch",
+              "art": "vertretungsart"
+            },
+            "arten": [
+              "vollmacht",
+              "gesetzlich"
+            ]
+          },
+          "claims": {
+            "aus": "zuordnung",
+            "zuordnung": "vc-sozialversicherung"
+          },
+          "__zurueckgehalten": {
+            "aus": "zurueckgehalten",
+            "von": "claims"
+          }
+        }
+      }
     },
+    "feldTabelle": "vc-sozialversicherung",
     "texte": {
       "toast": "exportSozialversicherungFertig"
     },
@@ -56,10 +105,34 @@
     "sektor": "socialInsurance",
     "akzeptiert": ".json,application/json,.sd-jwt,application/dc+sd-jwt",
     "erkennen": {
-      "wandler": "sd-jwt-vc-sozialversicherung.erkennen@1"
+      "wandler": "json-form.erkennen@1",
+      "mit": {
+        "leser": "claims",
+        "alle": [
+          {
+            "feld": "vct",
+            "gleich": [
+              "urn:vivodepot:sozialversicherung"
+            ]
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "sd-jwt-vc-sozialversicherung.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "claims",
+        "wurzel": [
+          "claims",
+          "."
+        ],
+        "felder": [
+          {
+            "zuordnung": "vc-sozialversicherung",
+            "aus": "."
+          }
+        ]
+      }
     },
     "texteGetter": {
       "label": "importSozialversicherungLabel"

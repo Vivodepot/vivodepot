@@ -28,6 +28,7 @@ const REPO = path.join(__dirname, '..');
 const PIN_QUELLE = 'vivodepot.html';
 
 const { STELLEN, BLOCK, EQR } = require('./helfer/pbkdf2-stellen.js');
+const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
 
 function zeileVon(text, index) { return text.slice(0, index).split('\n').length; }
 
@@ -143,7 +144,17 @@ test('[PBKDF2-Stellen] jede PBKDF2-Stelle der sechs Träger ist benannt und an d
   for (const datei of Object.keys(STELLEN)) {
     fehler.push(...traegerPruefen(datei, fs.readFileSync(path.join(REPO, datei), 'utf8'), pin));
   }
+  // Die Quelldateien (crypto/, formats/ …) tragen keine Stelle; jede Nennung dort ist unbenannt.
+  for (const [datei, text] of Object.entries(sourceTexts())) fehler.push(...traegerPruefen(datei, text, pin, {}));
   assert.deepEqual(fehler, []);
+});
+
+test('[PBKDF2-Stellen·Quelldatei·Rot-Beweis] eine Ableitung in einer Quelldatei ist rot, mit Datei und Funktion', () => {
+  const texte = textsWithPlanted('crypto/answer-key.js',
+    "async function added(webCrypto, pw, salt, key) { return webCrypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, key, 256); }");
+  const fehler = Object.entries(texte).flatMap(([datei, text]) => traegerPruefen(datei, text, pinLesen(), {}));
+  assert.equal(fehler.length, 1);
+  assert.match(fehler[0], /^crypto\/answer-key\.js: unbenannte PBKDF2-Stelle in added /);
 });
 
 test('[PBKDF2-Stellen] die Passwort-Ableitung des Depots hat genau eine Stelle, die übrigen tragen einen Zweck', () => {

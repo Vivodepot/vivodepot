@@ -401,6 +401,27 @@ const FORMPRUEFUNG_FAELLE = Object.freeze({
     "sha256": "902dfaffaaad38633330800ffc8c592509ac0463e33e7fe1792d39728194e533"
    }
   },
+  "angabenFassung2": {
+   "beschreibung": "Dieselben Angaben in Fassung 2 der Antragsdatei: andere Kennung, andere Platzhalter, das Feld heisst taxId. Fassung 1 oben wird nur noch geprueft.",
+   "zeilen": [
+    "vivodepot-herausgeber-angaben/2",
+    "institution/stadtwerke-musterstadt-de",
+    "Stadtwerke Musterstadt",
+    "Deutschland",
+    "A\u00f6R",
+    "Am Markt 1",
+    "12345",
+    "Musterstadt",
+    "no-tax-id",
+    "no-jurisdiction"
+   ],
+   "sha256": "1327139b4f4e688c5b307be46a6a8eaa984adf8196aab1f89a080c69d4e1ea08",
+   "mitTaxIdUndRechtsraum": {
+    "taxId": "DE123456789",
+    "rechtsraum": "DE",
+    "sha256": "455cc6c793d23e5132c57ca40c5536d23a8295e47590455258e8e2d69a5175f1"
+   }
+  },
   "zertifikat": {
    "zeilen": [
     "vivodepot-herausgeber-besitznachweis/2",

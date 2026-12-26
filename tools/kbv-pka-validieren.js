@@ -4,10 +4,11 @@
    Die KBV-PKA-Ausgabe der Vorsorgevollmacht (U2-ADR-471) gegen MIO Patientenkurzakte 1.0.0 prüfen
    ────────────────────────────────────────────────────────────────────────
    Baut das Beispiel-Depot (tools/lib/ips-vorsorge-beispiel.js) mit Anschrift des Ablageorts, KVNR und Geschlecht, lässt den
-   echten Generator (kbvPkaVollmacht) die DPE-Bundles erzeugen und legt sie zusammen mit drei Rot-Beweisen dem offiziellen
+   echten Generator (formatDocuments) die DPE-Bundles erzeugen und legt sie zusammen mit drei Rot-Beweisen dem offiziellen
    HL7-Validator in EINEM Aufruf vor — offline (`-tx n/a`), Paket kbv.mio.patientenkurzakte#1.0.0 (zieht kbv.basis 1.1.3 und
    de.basisprofil.r4 0.9.13 aus dem Cache).
      grün erwartet · je bevollmächtigter Person ein Bundle; dazu eines mit Geschlecht divers (other + gender-amtlich-de D)
+                     und eines mit zurückgehaltenem Vornamen und Geburtsdatum (als fehlend gekennzeichnet)
      rot erwartet  · der Ablageort als Address.text statt in Teilen (das Profil verbietet text, verlangt line/city/postalCode)
                    · die Vertretung ohne provision (actor 1..1)
                    · die PKV-Nummer statt der KVNR (der Slice ist im Profil unerfüllbar — gemessen 02.10.2026)
@@ -46,7 +47,7 @@ async function erzeugnisse(aus) {
   const z = V.getData().sektoren.advanceCare.provisionInstruments[0];
   Object.assign(z, { storageStreet: 'Rennweg', storageHouseNumber: '35', storagePostalCode: '56626', storageCity: 'Andernach' });
   z.authorizedPersons = [{ ref: personen.tochter }, { ref: V.personHinzufuegen({ name: 'Lea Beispiel' }) }];
-  const r = V.kbvPkaVollmacht(JETZT, { sensibel: true });
+  const r = V.formatDocuments('kbv-pka', JETZT, { sensibel: true });
   if (r.bundles.length !== 2 || r.gruende.length) throw new Error('Generator lieferte nicht zwei Bundles: ' + r.gruende.join(', '));
   const faelle = [];
   const schreiben = (name, res, erwartet) => { const p = path.join(aus, name + '.json'); fs.writeFileSync(p, JSON.stringify(res, null, 1)); faelle.push({ name, pfad: p, erwartet }); };
@@ -55,7 +56,15 @@ async function erzeugnisse(aus) {
   const patient = (b) => b.entry.map((e) => e.resource).find((x) => x.resourceType === 'Patient');
   r.bundles.forEach((b, i) => schreiben('dpe-vorsorgevollmacht-' + (i + 1), b, 'gueltig'));
   V.sektorFeldSetzen('identity', 'gender', 'd');
-  schreiben('dpe-geschlecht-divers', V.kbvPkaVollmacht(JETZT, { sensibel: true }).bundles[0], 'gueltig');
+  schreiben('dpe-geschlecht-divers', V.formatDocuments('kbv-pka', JETZT, { sensibel: true }).bundles[0], 'gueltig');
+
+  // Given name and date of birth held back: marked as absent, still valid (finding of 2026-12-24).
+  V.sektorFeldSetzen('identity', 'gender', 'w');
+  V.sensibelFeldSetzen('health', 'insuranceNumber', false);
+  V.sensibelFeldSetzen('identity', 'gender', false);
+  for (const f of ['storageStreet', 'storageHouseNumber', 'storagePostalCode', 'storageCity']) V.sensibelFeldSetzen('advanceCare', 'liste:provisionInstruments:enduring-power-of-attorney:' + f, false);
+  for (const f of ['givenName', 'birthDate']) V.sensibelFeldSetzen('identity', f, true);
+  schreiben('dpe-angaben-zurueckgehalten', V.formatDocuments('kbv-pka', JETZT, {}).bundles[0], 'gueltig');
 
   const alsText = kopie(r.bundles[0]);
   vertretung(alsText).sourceReference._display.extension[0].valueAddress = { text: 'Rennweg 35, 56626 Andernach' };

@@ -2,7 +2,7 @@
 /* wortmarke-notfall-token.test.js — zwei Farbstellen hängen an Token, nicht an freien Werten (Designhandbuch §2, §7, §11).
    1. Wortmarke: Das "DEPOT" der Wortmarke im Willkommensschirm (.lw-depot-d) gehört zum Logo. Es nimmt das Gold des Logo-Verlaufs
       (--logo-gold-*), nicht das Oberflächen-Gold (--gold), hell und nachts. Gelesen wird über das gebaute Erscheinungsbild-Modul.
-   2. Notfall-Etikett: .notfall-etikett--notfall steht im Schutz-CSS des Gerüsts (der Selektor fällt unter das geschützte Muster)
+   2. Notfall-Etikett: .quick-tag--urgent steht im Schutz-CSS des Gerüsts (der Selektor fällt unter das geschützte Muster)
       und trägt nur var(--notfall-flaeche) / var(--notfall-schrift). Die Werte hell, nachts und im hohen Kontrast setzt allein das Erscheinungsbild-Modul
       ab Werk; ein fremdes Profil darf sie nie setzen (ERSCHEINUNG_PROFIL_GESPERRT). */
 const { test } = require('node:test');
@@ -12,7 +12,8 @@ const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 const modul = JSON.parse(fs.readFileSync(path.join(REPO, 'tools/erscheinung/erscheinungsbild-dummy-modul.json'), 'utf8'));
-const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+// Der Stil steht seit dem 23.12.2026 im Modul; gelesen wird der Kern mit eingesetztem Grundstil, wie ihn der Bau erzeugt.
+const kern = require('../tools/lib/grundstil.js').mitGrundstil(require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html')));
 const HEX = /#[0-9a-f]{3,8}\b/i;
 function leuchte(h) {
   const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
@@ -114,9 +115,9 @@ test('[Rot-Beleg] Wortmarke im Doppelmodus: ohne die zweite Regel fällt „DEPO
 });
 
 test('Notfall-Etikett: Gerüst trägt nur die Token, das Ab-Werk-Modul die Werte', () => {
-  const zeilen = kern.split('\n').filter((z) => z.startsWith('.notfall-etikett--notfall {')).join('\n');
-  const r = regeln(zeilen, (s) => s === '.notfall-etikett--notfall');
-  assert.equal(r.length, 1, 'eine Regel .notfall-etikett--notfall im Schutz-CSS');
+  const zeilen = kern.split('\n').filter((z) => z.startsWith('.quick-tag--urgent {')).join('\n');
+  const r = regeln(zeilen, (s) => s === '.quick-tag--urgent');
+  assert.equal(r.length, 1, 'eine Regel .quick-tag--urgent im Schutz-CSS');
   assert.match(r[0].decl, /background:\s*var\(--notfall-flaeche\)/);
   assert.match(r[0].decl, /color:\s*var\(--notfall-schrift\)/);
   assert.doesNotMatch(r[0].decl, HEX, 'kein freier Farbwert im Gerüst');
@@ -133,9 +134,9 @@ test('Notfall-Etikett: Gerüst trägt nur die Token, das Ab-Werk-Modul die Werte
     assert.ok(kontrast(hc['--notfall-schrift'], hc['--notfall-flaeche']) >= 7, id + ': Notfall im hohen Kontrast ≥ 7:1');
   }
   const muster = /"geschuetztMuster":\s*"([^"]*)"/.exec(kern);
-  assert.ok(muster && new RegExp(muster[1].replace(/\\\\/g, '\\'), 'i').test('.notfall-etikett--notfall'),
+  assert.ok(muster && new RegExp(muster[1].replace(/\\\\/g, '\\'), 'i').test('.quick-tag--urgent'),
     'der Selektor fällt unter das geschützte Muster und darf darum in keinem Modul stehen');
   const gesperrt = /const ERSCHEINUNG_PROFIL_GESPERRT = Object\.freeze\(\[([\s\S]*?)\]\)/.exec(kern);
   assert.ok(gesperrt, 'Sperrliste für fremde Profile');
-  for (const t of ['--notfall-flaeche', '--notfall-schrift']) assert.ok(gesperrt[1].includes("'" + t + "'"), t + ' darf kein fremdes Profil setzen');
+  for (const t of ['--notfall-flaeche', '--notfall-schrift']) assert.ok(gesperrt[1].includes('"' + t + '"'), t + ' darf kein fremdes Profil setzen');
 });

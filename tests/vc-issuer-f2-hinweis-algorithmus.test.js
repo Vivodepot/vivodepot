@@ -5,10 +5,8 @@
 // Ausgabe-Schlüssel einer Zwischenstufe zulässig; deren Zertifikate prüft der Kern gegen ihren publicKeyJwk.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 
-const ISSUER = path.join(__dirname, '..', 'vivodepot-vc-issuer.html');
+const { issuerHtml } = require('./load-issuer.js');
 
 // Liefert den Text des ersten <p class="hint"> im Abschnitt mit der Schrittnummer F-2,
 // Leerraum zusammengezogen; null, wenn der Abschnitt oder der Hinweis fehlt.
@@ -17,7 +15,7 @@ function f2Hinweis(html) {
   if (kopf < 0) return null;
   const ende = html.indexOf('</section>', kopf);
   const abschnitt = html.slice(kopf, ende < 0 ? undefined : ende);
-  const m = abschnitt.match(/<p class="hint">([\s\S]*?)<\/p>/);
+  const m = abschnitt.match(/<p class="hint"[^>]*>([\s\S]*?)<\/p>/);
   return m ? m[1].replace(/\s+/g, ' ').trim() : null;
 }
 
@@ -37,7 +35,7 @@ function befunde(hinweis) {
 }
 
 test('[Issuer·F-2] der Hinweis nennt Ed25519 als Regelfall und Pflicht für die Trust-Authority, P-256 nur als Ausnahme für eine Zwischenstufe', () => {
-  const html = fs.readFileSync(ISSUER, 'utf8');
+  const html = issuerHtml();
   assert.deepEqual(befunde(f2Hinweis(html)), []);
 });
 

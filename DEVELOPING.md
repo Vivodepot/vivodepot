@@ -18,7 +18,7 @@ Building the application needs nothing beyond Node.js — no `npm install`.
 
 The file `vivodepot.html` in the repository root is the **scaffold** (Gerüst): the core logic, the
 cryptography and the rendering, but no language texts and no subject areas. Those come as modules.
-Opened on its own, the scaffold shows only the word mark.
+Opened on its own, the scaffold cannot be used: its modules are missing. Build the product first (see below).
 
 The runnable application is the **product**: the scaffold with its modules baked in, as one
 self-contained HTML file. From this repository two products are built from the same scaffold. Vivodepot's own
@@ -100,9 +100,10 @@ explains which and why.
 | Path | Contents |
 |---|---|
 | `vivodepot.html` | the scaffold (see above); its checksum is in `vivodepot.html.sha256`, its SBOM in `vivodepot.sbom.cdx.json` |
+| `bibliotheken/` | third-party libraries, one file each; the build inserts them into the scaffold and stops if a checksum does not match |
 | `vivodepot-lesen.html` | the reader app: opens a depot read-only, for recipients |
 | `vivodepot-vc-issuer.html` | the issuer for verifiable credentials and signed modules |
-| `vivodepot-schluessel-teilen.html` | splits a key into shares |
+| `vivodepot-schluessel-teilen.html` | splits a key into shares; the file in the repository carries no texts, appearance or brand — `node tools/lib/teiler-fertigen.js --ziel <file> --rezept tools/lib/teiler-rezept-oeffentlich.json` puts them in from the modules, the release attachment is built the same way |
 | `vivodepot-krypto-kern-PORT-VERBATIM.js` | the cryptographic core, byte-identical in every app |
 | `tools/` | build and check tools, including `vier-produkte-erzeugen.js` |
 | `tests/` | the Node tests and the Playwright journeys (`tests/e2e/`) |

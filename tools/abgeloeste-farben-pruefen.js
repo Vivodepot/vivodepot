@@ -110,9 +110,10 @@ const GEGENSTUECK_GRUNDLINIE = path.join(REPO, 'tools', 'farben-ohne-gegenstueck
 function erscheinungsbildQuellen() {
   const ordner = path.join(REPO, 'tools', 'erscheinung');
   if (!fs.existsSync(ordner)) return [];
-  const stil = path.join(ordner, 'stil');   // Lesart B (v894): das Stylesheet selbst, je Teil
   return [...fs.readdirSync(ordner).filter((n) => n.endsWith('.css')).sort().map((n) => path.join('tools', 'erscheinung', n)),
-    ...(fs.existsSync(stil) ? fs.readdirSync(stil).filter((n) => n.endsWith('.css')).sort().map((n) => path.join('tools', 'erscheinung', 'stil', n)) : [])];
+    // „stil“: das Stylesheet je Teil (v894); „grundstil“: der Text der Stilelemente des Kerns (23.12.2026).
+    ...['stil', 'grundstil'].flatMap((teil) => (fs.existsSync(path.join(ordner, teil))
+      ? fs.readdirSync(path.join(ordner, teil)).filter((n) => n.endsWith('.css')).sort().map((n) => path.join('tools', 'erscheinung', teil, n)) : []))];
 }
 
 function _stilBloecke(roh) {

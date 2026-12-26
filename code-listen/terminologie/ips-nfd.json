@@ -1,5 +1,5 @@
 {
-  "_zweck": "Eingefrorene Terminologie-Literale des IPS-Exports für die NFD-Lücken (v835, 29.09.2026) und den Abschnitt Advance Directives (v857, U2-ADR-466): Begriffe fremder Code-Systeme und die Sektionstitel des IPS, unverändert übernommen, kein Produkttext. Erzeugt in die Region CODE-LISTEN (tools/build-code-listen.js), gelesen über IPS_BEGRIFFE im Kern.",
+  "_zweck": "Eingefrorene Terminologie-Literale des IPS-Exports für die NFD-Lücken (v835, 29.09.2026) und den Abschnitt Advance Directives (v857, U2-ADR-466): Begriffe fremder Code-Systeme und die Sektionstitel des IPS, unverändert übernommen, kein Produkttext. Erzeugt in die Region CODE-LISTEN (tools/build-code-listen.js), gelesen über TERMINOLOGY im Kern.",
   "snomed": {
     "_herkunft": "SNOMED CT, Global Patient Set 20260101 (CC BY-ND 4.0), US Preferred Term unverändert; freigegeben nach Nutzungsmuster in tools/snomed-freigabe.json (U2-ADR-446).",
     "77386006": "Pregnancy",

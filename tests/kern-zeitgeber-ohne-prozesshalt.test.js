@@ -6,6 +6,7 @@
    WÄCHTER GEGEN DIE KLASSE: jeder setTimeout im Kern, dessen Verzögerung nicht als Zahl ≤ 1000 in derselben Zeile steht, läuft
    durch _ohneProzessHalt oder steht unten mit Grund. Rot-Beweis: ein neuer ungeschützter Zeitgeber über 1 s fällt. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -14,7 +15,7 @@ const { spawnSync } = require('node:child_process');
 
 const KERN = path.join(__dirname, '..', 'vivodepot.html');
 // Gemessen wird der eigene Code: gelistete Fremdbibliotheken (tools/lib/fremdbibliotheken.js) sind ausgeschnitten (17.11.2026).
-const kernEigen = () => require('../tools/lib/html-senken.js').ohneFremdbloecke(fs.readFileSync(KERN, 'utf8'));
+const kernEigen = () => require('../tools/lib/html-senken.js').ohneFremdbloecke(mitBibliothekenLesen(KERN));
 
 // Zeitgeber, die den Prozess halten DÜRFEN, mit Grund. Ein Eintrag gilt für die Zeile, die `zeile` enthält.
 const ERLAUBT = Object.freeze([
@@ -73,7 +74,7 @@ test('[Kern·Zeitgeber·Toast] ein Prozess, der eine Meldung zeigt, endet ohne W
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kern-zeitgeber-'));
   try {
     const kopie = path.join(dir, 'kern.html');
-    const quelle = fs.readFileSync(KERN, 'utf8');
+    const quelle = mitBibliothekenLesen(KERN);
     const ohneHelfer = quelle.replace('_ohneProzessHalt(setTimeout(() => el.remove(), dauer))', 'setTimeout(() => el.remove(), dauer)');
     assert.notEqual(ohneHelfer, quelle, 'die Stelle der Meldungsleiste steht im Kern');
     fs.writeFileSync(kopie, ohneHelfer);

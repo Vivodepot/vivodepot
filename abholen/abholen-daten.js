@@ -1,8 +1,11 @@
 'use strict';
 /* Abholseite: was abgeholt wird und was daraus als Datei entsteht. Kein Netz hier: der Abruf kommt als Funktion herein
    (vdAbholenAnmeldung.abruf auf der Seite, eine gestellte Gegenstelle in der Probe).
-   STANDARD: Abfragen nach HL7 IPA 1.1.0 (Ressourcen-Suche mit patient=) und IHE MHD ITI-67/68 (DocumentReference, Dokument-
-   Bundle), wie die EU Health Data API 1.0.0-ballot sie für Patient Access nennt. FHIR R4 4.0.1.
+   Standard: HL7 International Patient Access (IPA) 1.1.0
+   Standard: IHE MHD ITI-67 und ITI-68, wie die HL7 Europe Health Data API 1.0.0-ballot sie für Patient Access nennt
+   Standard: HL7 FHIR R4 (4.0.1)
+   ABFRAGEN: nach IPA (Ressourcen-Suche mit patient=) und IHE MHD ITI-67/68 (DocumentReference, Dokument-
+   Bundle).
    WAS ABGEHOLT WIRD, steht im Gegenstellen-Modul (abholen/gegenstellen/<id>.json): `abfragen` und `dokumente` als Vorlagen mit
    {patient}. Eine neue Einrichtung oder ein anderer Rechtsraum braucht nur eine neue Moduldatei.
    AUSGABE:
@@ -14,6 +17,7 @@
    eine Abfrage, die die Einrichtung nicht anbietet (sonstiger Status), wird genannt und übersprungen. */
 (function (wurzel) {
   var JE_MINUTE = 60;
+  var MEDIENTYP = 'application/fhir+json';   // der Typ jeder Datei, die hier entsteht; die Seite nennt ihn nicht selbst
   var SEITEN_HOECHSTENS = 20;
   var ABBRUCH = /^(401|403|429|5\d\d)$/;
 
@@ -116,7 +120,7 @@
     var ziele = ressourcen.map(function (r) { return { reference: r.resourceType + '/' + r.id }; });
     var herkunft = {
       resourceType: 'Provenance', recorded: zeit, target: ziele,
-      agent: [{ type: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/provenance-participant-type', code: 'performer' }] }, who: { display: 'Vivodepot' } }],
+      agent: [{ type: { coding: ['{{beteiligungAusfuehrend}}'] }, who: { display: self.VD_ABHOLEN_KONFIG.name } }],
       entity: [{ role: 'source', what: { display: basis } }]
     };
     return {
@@ -130,10 +134,12 @@
     var z = {}; ressourcen.forEach(function (r) { z[r.resourceType] = (z[r.resourceType] || 0) + 1; }); return z;
   }
 
-  function dateiname(basis, zeit, nr) {
-    var host = new URL(basis).hostname.replace(/[^a-z0-9.-]/gi, '');
-    return 'abgeholt-' + host + '-' + String(zeit).slice(0, 10) + (nr ? '-dokument-' + nr : '') + '.json';
+  /* Der Name der Datei: die Vorlage kommt aus dem Sprachmodul (dateiname, dateinameDokument) mit {einrichtung}, {tag} und {nr}. */
+  function dateiname(vorlage, basis, zeit, nr) {
+    if (!vorlage) throw new Error('dateiname-fehlt');
+    var teile = { einrichtung: new URL(basis).hostname.replace(/[^a-z0-9.-]/gi, ''), tag: String(zeit).slice(0, 10), nr: String(nr || '') };
+    return String(vorlage).replace(/\{(einrichtung|tag|nr)\}/g, function (platz, w) { return teile[w]; }) + '.json';
   }
 
-  wurzel.vdAbholenDaten = Object.freeze({ abholen: abholen, sammlung: sammlung, zaehlen: zaehlen, dateiname: dateiname, pfadFuellen: pfadFuellen, JE_MINUTE: JE_MINUTE });
+  wurzel.vdAbholenDaten = Object.freeze({ abholen: abholen, sammlung: sammlung, zaehlen: zaehlen, dateiname: dateiname, pfadFuellen: pfadFuellen, JE_MINUTE: JE_MINUTE, MEDIENTYP: MEDIENTYP });
 })(self);

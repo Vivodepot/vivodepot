@@ -57,7 +57,7 @@ async function fallFahren(K, tabelle, fall) {
     const r = await K._x509KettePruefen([blatt, ...folge.map((i) => vorrat[i])].map(b64), anker, fall.zeit);
     if (!r.gueltig) { grund = r.grund + (r.detail ? ' (' + r.detail + ')' : ''); continue; }
     if (fall.namensArt === 'DNS' && fall.name) {
-      const bindung = await K._x509ClientIdBinden('x509_san_dns:' + fall.name, r.blatt);
+      const bindung = await K.PLACE_REQUEST_FUNCTIONS['openid4vp.bind-client-id']('x509_san_dns:' + fall.name, r.blatt);
       if (!bindung.gueltig) { grund = bindung.grund; continue; }
     }
     return { angenommen: true, versuche: liste.length, grund: null };

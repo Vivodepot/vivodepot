@@ -68,5 +68,5 @@ test('[Ortshinweis·Prüfung] eine Blackbox mit einem Ortshinweis, der kein Text
   const s = await V.subDepotAnlegen({ vorname: 'Y', vertretungsGrundlage: 'vorsorge' }, 'sub-ortsprobe-pw');
   const b = { dateiTyp: 'vivodepot-blackbox-export', formatVersion: 1, umschlag: JSON.parse(JSON.stringify(V.depotDateiAusUmschlag(s.umschlag))) };   // die Hülle bis v969: der Eingang, der den Umschlag ungefiltert weitergibt
   b.umschlag.angehoerigenOrt = { verschachtelt: true };
-  assert.throws(() => V.subDepotEinhaengen(b, {}), /V4-Umschlag braucht genau die sechs Felder/);
+  assert.throws(() => V.subDepotEinhaengen(b, {}), /umschlag-form:felder-v4/);
 });

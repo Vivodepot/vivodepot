@@ -4,6 +4,14 @@
   "version": "SEED-ISO-4217-2026-09-17",
   "kuerzel": "ISO 4217",
   "anzeigeNameEigen": true,
+  "official": {
+    "format": "currency-list",
+    "published": "2026-09-17",
+    "size": 47491,
+    "sha256": "33139b438657d1cee116ba737807ea71d19d6de4b90f799a09c56f0cc6a1b0ff",
+    "texts": "iso4217",
+    "currencies": true
+  },
   "hinweispflicht": false,
   "lizenz": "Währungscodes nach ISO 4217. Die Codeliste pflegt die SIX Group als Maintenance Agency im Auftrag der ISO. Vivodepot übernimmt nur die verwendeten Codes, mit eigener Bezeichnung, keine Inhalte der Liste.",
   "status": "seed",

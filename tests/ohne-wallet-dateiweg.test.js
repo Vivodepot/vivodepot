@@ -21,7 +21,7 @@ async function frischMitDepot() {
 
 test('[Ohne Wallet·Datei] der Identitäts-Nachweis geht als Datei hinaus, ohne Wallet', async () => {
   const { V } = await frischMitDepot();
-  const def = V.EXPORT_FORMATE.find((d) => d.id === 'sd-jwt-vc-identitaet');
+  const def = V.formatListe('export').find((d) => d.id === 'sd-jwt-vc-identitaet');
   assert.ok(def && def.kompakt, 'Vorbedingung: das SD-JWT-VC-Format steht in der Registry');
   const inhalt = await V.formatExportInhalt(def, {});
   assert.equal(typeof inhalt, 'string');
@@ -33,14 +33,14 @@ test('[Ohne Wallet·Datei] der Identitäts-Nachweis geht als Datei hinaus, ohne 
 test('[Ohne Wallet·Datei] der Download je Wallet-Profil läuft ohne Wurf', async () => {
   const { V } = await frischMitDepot();
   for (const id of ['sd-jwt-vc-identitaet', 'sd-jwt-vc-finanzen']) {
-    assert.ok(V.EXPORT_FORMATE.some((d) => d.id === id), id + ' in der Registry');
+    assert.ok(V.formatListe('export').some((d) => d.id === id), id + ' in der Registry');
     assert.doesNotThrow(() => V.flowFormatExport(id), id);
   }
 });
 
 test('[Ohne Wallet·Datei·Rot-Beweis] die Formprüfung fällt bei der rohen JSON-Form, die Probe misst also die SD-JWT-Ausgabe', async () => {
   const { V } = await frischMitDepot();
-  const def = V.EXPORT_FORMATE.find((d) => d.id === 'sd-jwt-vc-identitaet');
+  const def = V.formatListe('export').find((d) => d.id === 'sd-jwt-vc-identitaet');
   assert.doesNotMatch(JSON.stringify(def.baue({})), SD_JWT, 'ohne den Datei-Erzeuger keine kompakte Form');
   assert.match(await V.formatExportInhalt(def, {}), SD_JWT, 'Gegenprobe: mit ihm schon');
 });

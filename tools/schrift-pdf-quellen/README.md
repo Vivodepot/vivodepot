@@ -23,7 +23,7 @@ das Rezept bleibt hier wörtlich:
 
 ```
 REZEPT (einmalig gefahren, 13.09.2026, Ergebnis committet — DREI Schnitte, nicht zwei:
-`zeichneVollDepotPdf` nutzt auch 'italic', ohne eigene Einbettung würde jsPDF für diesen
+`drawFlowSheet` nutzt auch 'italic', ohne eigene Einbettung würde jsPDF für diesen
 Stil eine unregistrierte Schrift anfragen — gemessen, nicht angenommen, s. Rot-Beweis):
   python3 -c "
     from fontTools.varLib.instancer import instantiateVariableFont

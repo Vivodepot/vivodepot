@@ -33,7 +33,7 @@ test('[Übergabe·18] der Termin liegt genau auf dem 18. Geburtstag, im Prüfbla
   assert.equal(t[0].faelligAm, '2028-05-17');
   assert.ok(t[0].name.includes('Lea') && t[0].hinweis.includes('Lea'), 'Name und Hinweis nennen die Person');
   assert.ok(V.prueftermineAlle('2026-09-28').some((x) => x.id === t[0].id), 'im Prüfblatt');
-  const ics = V.icsKalender();
+  const ics = V.FORMAT_MECHANIK['ics-vorsorge.baue@1']();
   assert.match(ics, /DTSTART;VALUE=DATE:20280517/);
   assert.ok(ics.includes('SUMMARY:' + t[0].name.replace(/,/g, '\\,')), 'eigener Name im Kalender, nicht „prüfen / aktualisieren“');
 });
@@ -57,7 +57,7 @@ test('[Übergabe·18] am 29.02. Geboren: Kalender am 01.03., nie ein ungültiger
   const { V } = await mitKind('2008-02-29');
   const t = V.prueftermineUebergaben('2025-01-01');
   assert.equal(t[0].faelligAm, '2026-03-01');
-  const ics = V.icsKalender();
+  const ics = V.FORMAT_MECHANIK['ics-vorsorge.baue@1']();
   assert.match(ics, /DTSTART;VALUE=DATE:20260301/);
   assert.doesNotMatch(ics, /DTSTART;VALUE=DATE:20260229/);
 });
@@ -69,7 +69,7 @@ test('[Übergabe·18] ohne volles Geburtsdatum kein Termin; nach dem Abgeben weg
   assert.equal(V.prueftermineUebergaben('2026-09-28').length, 1, 'Vorbedingung');
   V.subDepotAushaengen(e.depotUUID, { absicht: 'abgeben', empfaenger: 'Lea' });
   assert.deepEqual(V.prueftermineUebergaben('2026-09-28'), []);
-  assert.ok(!/Lea: 18/.test(V.icsKalender()), 'auch nicht mehr im Kalender');
+  assert.ok(!/Lea: 18/.test(V.FORMAT_MECHANIK['ics-vorsorge.baue@1']()), 'auch nicht mehr im Kalender');
 });
 
 test('[Übergabe·18·Rot-Beweis] ein anderer Stichtag fällt', () => {

@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, setzeFeld } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, setzeFeld, mappeOeffnen } = require('./helpers');
 
 const PW = 'zusammen-pw-463';
 
@@ -92,6 +92,68 @@ test('[Zusammenführen] zwei Geräte ändern verschiedene Felder derselben Datei
     await oeffneSektor(a, 'identity');
     await expect(a.locator('[data-edit="street"]')).toHaveValue('Lindenallee 2');
     await expect(a.locator('[data-edit="telephone"]')).toHaveValue('0301 4630000');
+  } finally {
+    await ctxA.close(); await ctxB.close();
+    for (const d of dateien) fs.rmSync(d, { force: true });
+  }
+});
+
+// Befund ZUSAMMENFUEHREN-LAESST-REGISTER-AUS (22.12.2026): das Dokument aus der Datei fehlte nach dem Zusammenführen ohne Meldung.
+async function dokumentAblegen(page, name) {
+  await mappeOeffnen(page);
+  await page.waitForSelector('#mappe-add', { state: 'visible' });
+  const [wahl] = await Promise.all([page.waitForEvent('filechooser'), page.click('#mappe-add')]);
+  await wahl.setFiles([{ name: name + '.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 ' + name, 'utf8') }]);
+  await page.click('#m-ok');
+  await expect(page.locator('[data-mappe-id]')).toHaveCount(1);
+}
+test('[Zusammenführen·Dokumente] ein Dokument auf dem Gerät und eines in der Datei sind danach beide da', async ({ browser }, info) => {
+  const dateien = [];
+  const ctxA = await browser.newContext(), ctxB = await browser.newContext();
+  try {
+    const a = await ctxA.newPage();
+    await oeffneApp(a);
+    await fsaAttrappe(a);
+    await depotAnlegen(a, { name: 'Anna Zusammen', pw: PW });
+    await oeffneSektor(a, 'identity');
+    await setzeFeld(a, 'street', 'Rosenweg 1');
+    const gemeinsam = alsDatei(await schliessenUndBytes(a), 'dokumente-gemeinsam');
+    dateien.push(gemeinsam);
+
+    const b = await ctxB.newPage();
+    await oeffneApp(b);
+    await fsaAttrappe(b);
+    await oeffnen(b, gemeinsam);
+    await b.waitForSelector('#app.an', { state: 'attached', timeout: 10000 });
+    await dokumentAblegen(b, 'mietvertrag-datei');
+    const vonB = alsDatei(await schliessenUndBytes(b), 'dokumente-von-b');
+    dateien.push(vonB);
+
+    await oeffnen(a, gemeinsam);
+    await a.waitForSelector('#app.an', { state: 'attached', timeout: 10000 });
+    await dokumentAblegen(a, 'rentenbescheid-geraet');
+    await schliessenUndBytes(a);
+
+    await oeffnen(a, vonB);
+    await a.locator('#m-dritt').click({ timeout: 10000 });
+    // Jedes der beiden steht nur in einer Fassung: gefragt, vorbelegt mit „behalten“, beide mit Namen.
+    const fragen = a.locator('.f-eintrag');
+    await expect(fragen).toHaveCount(2, { timeout: 10000 });
+    for (let i = 0; i < 2; i++) await expect(fragen.nth(i)).toBeChecked();
+    await expect(a.locator('#modal-inhalt')).toContainText('Ihre Dokumente');
+    await expect(a.locator('#modal-inhalt')).toContainText('mietvertrag-datei');
+    await expect(a.locator('#modal-inhalt')).toContainText('rentenbescheid-geraet');
+    await a.screenshot({ path: info.outputPath('zusammenfuehren-frage.png') });
+    await a.setViewportSize({ width: 390, height: 844 });
+    expect(await a.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await a.screenshot({ path: info.outputPath('zusammenfuehren-frage-390.png') });
+    await a.setViewportSize({ width: 1280, height: 900 });
+    await a.click('#m-ok');
+    await mappeOeffnen(a);
+    await expect(a.locator('[data-mappe-id]')).toHaveCount(2);
+    await expect(a.locator('#content')).toContainText('mietvertrag-datei');
+    await expect(a.locator('#content')).toContainText('rentenbescheid-geraet');
+    await a.screenshot({ path: info.outputPath('zusammenfuehren-ergebnis.png') });
   } finally {
     await ctxA.close(); await ctxB.close();
     for (const d of dateien) fs.rmSync(d, { force: true });

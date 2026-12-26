@@ -23,7 +23,50 @@ const GEBACKEN_HOECHSTENS = 4;
 let _gebacken = [];   // { wahl, html, inhalte, text }, der zuletzt genutzte Eintrag hinten
 let _backZaehler = 0;
 function backZaehler() { return _backZaehler; }
-function zwischenspeicherLeeren() { _gebacken = []; }
+function zwischenspeicherLeeren() { _gebacken = []; _vorbereitet.clear(); }
+
+/* DIE ZWEI SCHRITTE VOR DEM BACKEN (24.12.2026). ladeKern() setzt bei jedem Aufruf erst die Fremdbibliotheken samt Vorlagen-Hinweis,
+   Lizenz-Wortlaut und Bildmarke ein und füllt dann die Ab-Werk-Listen; beides zusammen kostete je Aufruf mehr als alles Übrige. Auch das sind
+   reine Funktionen ihrer Eingaben. Eingabe ist der Text und der INHALT jeder Datei, die der Schritt gelesen hat: beim Rechnen schreibt der Leser
+   mit, was er liefert (auch „fehlt“), und ein Treffer gilt nur, wenn jede dieser Dateien jetzt dasselbe liefert. Verglichen wird wie oben Zeichen
+   für Zeichen, nie der Pfad. Gerechnet wird mit denselben Funktionen wie im Bau; die merken sich selbst nichts.
+   `wurzel` ist der Stand, dessen Dateien gelten (nur für Proben ein anderer als das Repo). */
+const VORBEREITET_HOECHSTENS = 3;   // je Schritt
+const _vorbereitet = new Map();     // Schritt → [{ wurzel, text, gelesen: [[pfad, inhalt]], ergebnis }], der zuletzt genutzte hinten
+let _vorbereitungsZaehler = 0;
+function vorbereitungsZaehler() { return _vorbereitungsZaehler; }
+function _gleichGelesen(eintrag, lesen) {
+  return eintrag.gelesen.every(([pfad, inhalt]) => lesen(pfad) === inhalt);
+}
+function _gemerkt(schritt, text, wurzel, rechnen) {
+  const lesen = (pfad) => { const p = path.join(wurzel, pfad); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; };
+  if (!_vorbereitet.has(schritt)) _vorbereitet.set(schritt, []);
+  const liste = _vorbereitet.get(schritt);
+  const stelle = liste.findIndex((e) => e.wurzel === wurzel && e.text === text && _gleichGelesen(e, lesen));
+  if (stelle >= 0) {
+    const [eintrag] = liste.splice(stelle, 1);
+    liste.push(eintrag);
+    return eintrag.ergebnis;
+  }
+  const gelesen = [];
+  const ergebnis = rechnen((pfad) => { const inhalt = lesen(pfad); gelesen.push([pfad, inhalt]); return inhalt; });
+  _vorbereitungsZaehler++;
+  liste.push({ wurzel, text, gelesen, ergebnis });
+  if (liste.length > VORBEREITET_HOECHSTENS) liste.shift();
+  return ergebnis;
+}
+function mitBibliothekenGemerkt(text, wurzel = REPO) {
+  const { kernMitBibliotheken } = require(path.join(REPO, 'tools', 'lib', 'bibliotheken-einsetzen.js'));
+  return _gemerkt('bibliotheken', text, wurzel, (lesen) => kernMitBibliotheken(text, { holen: Object.assign((name) => lesen('bibliotheken/' + name + '.js'), { datei: lesen }) }));
+}
+function listenFuellenGemerkt(text, wurzel = REPO) {
+  const { listenFuellen, zustand, MODUL_REL } = require(path.join(REPO, 'tools', 'lib', 'ab-werk-listen.js'));
+  return _gemerkt('listen', text, wurzel, (lesen) => {
+    if (!zustand(text).leer.length) return text;   // schon gefüllt: der Schritt liest das Modul nicht
+    const roh = lesen(MODUL_REL);
+    return listenFuellen(text, roh === null ? { repo: wurzel } : { modul: JSON.parse(roh) });
+  });
+}
 
 function _gleicheEingabe(eintrag, wahl, html, inhalte) {
   if (eintrag.wahl !== wahl || eintrag.html !== html || eintrag.inhalte.length !== inhalte.length) return false;
@@ -54,6 +97,7 @@ function testProduktText(html, { slug = 'privat-de', ohneBereiche = false, entwi
 
 /* Der Backschritt selbst, unverändert; `inhalte[i]` ist der gelesene Text von `dateien[i]`. */
 function _backen(html, { ohneBereiche, entwicklerleiste, ohneFormatModule, dateien, inhalte }) {
+  html = require(path.join(REPO, 'tools', 'lib', 'ab-werk-listen.js')).listenFuellen(html);   // Ab-Werk-Listen wie im Auslieferungs-Bau; schon gefüllt bleibt gleich
   const { _unsigniertesModulKlassifizieren, produktTextErzeugen, erscheinungsbildSchriftenVorBacken } = require(path.join(REPO, 'tools', 'lib', 'produkt-text-erzeugen.js'));
   const { PRODUKT_DATEISATZ } = require(path.join(REPO, 'tools', 'produkt-konfektionieren.js'));
   let module = dateien.map((pfad, i) => _unsigniertesModulKlassifizieren(JSON.parse(inhalte[i]), path.basename(pfad)));
@@ -61,10 +105,11 @@ function _backen(html, { ohneBereiche, entwicklerleiste, ohneFormatModule, datei
   // Ein Kern VOR v894 trägt seine Erscheinungswerte selbst und keine Region dafür — produktTextErzeugen würde das Modul
   // dann zu Recht abweisen. Für Vergleichsläufe gegen die Geschichte (tools/design-bildvergleich.js --basis <ref>) bleibt
   // es hier darum weg. Der Auslieferungsweg kennt diese Nachsicht nicht.
-  if (!html.includes('/* AB_WERK_ERSCHEINUNGSBILD_PRODUKT:BEGIN */')) module = module.filter((k) => k.region.modulTyp !== 'erscheinungsbild');
+  if (!html.includes('/* AB_WERK_ERSCHEINUNGSBILD_PRODUKT:BEGIN */')) module = module.filter((k) => k.roh.modulTyp !== 'erscheinungsbild');
   // Dasselbe für einen Kern vor der Region der Format-Module ab Werk (U2-ADR-530, 05.12.2026), und auf Wunsch einer Probe.
   if (ohneFormatModule || !html.includes('/* AB_WERK_FORMATMODUL_QUELLEN:BEGIN */')) module = module.filter((k) => !(k.region && k.region.modulTyp === 'format'));
   if (!_vorDepotFn) _vorDepotFn = require(path.join(REPO, 'tests', 'load-issuer.js')).ladeIssuer().V.vorDepotKonfigurationDateiInhalt;
+  html = require(path.join(REPO, 'tools', 'lib', 'bibliotheken-einsetzen.js')).kernMitBibliotheken(html);
   erscheinungsbildSchriftenVorBacken(html, module);   // v896 — wie konfektionieren, vor produktTextErzeugen
   // U2-ADR-470: wie im Auslieferungs-Bau zuletzt die CSP-Hashes der eingesetzten Blöcke (tools/lib/csp-nach-bau.js).
   const { cspNachBau } = require(path.join(REPO, 'tools', 'lib', 'csp-nach-bau.js'));
@@ -78,4 +123,18 @@ function _backen(html, { ohneBereiche, entwicklerleiste, ohneFormatModule, datei
   }).text);
 }
 
-module.exports = { testProduktText, backZaehler, zwischenspeicherLeeren, GEBACKEN_HOECHSTENS };
+/* Das nackte Gerüst mit allein den Modulen ab Werk der genannten Arten (`modulTyp`), sonst nichts gebacken. Welche Dateien das sind und wo sie
+   liegen, sagt derselbe Weg wie im Bau (modulDateienFuer): öffentlich tritt für eine zurückgehaltene Datei ihr erfundenes Gegenstück ein. */
+function geruestMitModulArten(html, arten, slug = 'privat-de') {
+  const { PRODUKTE, modulDateienFuer } = require(path.join(REPO, 'tools', 'lib', 'vier-produkte.js'));
+  const { _unsigniertesModulKlassifizieren, _abWerkModuleAufText } = require(path.join(REPO, 'tools', 'lib', 'produkt-text-erzeugen.js'));
+  const module = modulDateienFuer(PRODUKTE.find((p) => p.slug === slug))
+    .map((pfad) => ({ pfad, modul: JSON.parse(fs.readFileSync(pfad, 'utf8')) }))
+    .filter(({ modul }) => arten.includes(modul.modulTyp))
+    .map(({ pfad, modul }) => _unsigniertesModulKlassifizieren(modul, path.basename(pfad)));
+  for (const art of arten) if (!module.some((k) => k.region.modulTyp === art)) throw new Error('Test-Backen: kein Modul ab Werk der Art „' + art + '" in ' + slug);
+  return _abWerkModuleAufText(html, module, 'vivodepot.html').quelle;
+}
+
+module.exports = { testProduktText, geruestMitModulArten, backZaehler, zwischenspeicherLeeren, GEBACKEN_HOECHSTENS,
+  mitBibliothekenGemerkt, listenFuellenGemerkt, vorbereitungsZaehler, VORBEREITET_HOECHSTENS };

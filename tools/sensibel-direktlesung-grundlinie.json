@@ -14,12 +14,18 @@
     "sensibel: (src.sensibel === true),": "Mappe-Eintrag: eigenes Flag am Eintrag",
     "if (d.sensibel) return { label, wert: STRINGS.zurueckgehaltenVorhanden, zurueckgehalten: true };": "Prüftermin-Dokument: eigenes Flag am Dokument",
     "(e.sensibel ? ' <span class=\"sensibel-marker\">' + escapeHTML(STRINGS.mappeSensibel) + '</span>' : '') +": "Mappe-Eintrag: eigenes Flag am Eintrag",
-    "if (!inklSensibel && d.sensibel) { dokZeilen.push({ label: d.name || STRINGS.prueftermineNamenlos, wert: STRINGS.zurueckgehaltenVorhanden }); continue; }": "Prüftermin-Dokument: eigenes Flag am Dokument",
     "kennung: k, schemaSensibel: !!f.sensibel, nutzerMarkiert: !!feldSensibelMarkiert(s.id, sel.feldId),": "Herausgabe-Übersicht zeigt die Vorgabe des Schemas an (schemaSensibel neben nutzerMarkiert)",
     "const schemaSensibel = !!f.sensibel;": "Herausgabe-Übersicht zeigt die Vorgabe des Schemas an (schemaSensibel neben nutzerMarkiert)",
     "sensibelBetroffen: vorhanden.filter(f => f.sensibel).map(f => f.kennung),": "liest das mit feldIstSensibel berechnete Ergebnis (anreichern), kein Schema-Flag",
     "for (const f of ((se && Array.isArray(se.felder)) ? se.felder : [])) if (f && typeof f.id === 'string' && f.sensibel === true) beschrieben[id].add(f.id);": "Bereich eines nicht wirksamen Moduls (_bereicheNichtWirksam): merkt die vom Modul als sensibel geführten Felder, damit sie nicht angezeigt und nicht ausgegeben werden; nur einengend (Einlass nur geprüft, 29.11.2026)",
     "sensibel: m.sensibel === true,": "Mappe-Eintrag: eigenes Flag am Eintrag; dokumenteVerwaisteAufnehmen übernimmt es an den neuen Dokument-Datensatz, gibt nichts heraus",
-    "if (e.sensibel === true && !inklSensibel) continue;": "Mappe-Eintrag: eigenes Flag am Eintrag; die IPS-Ausgabe lässt ein sensibles Original ohne Opt-in weg, nur einengend (_ipsErgebnisseAusOriginalen, Wagen IPS 111, Einzelwort 13.12.2026)"
+    "return (data && Array.isArray(data.mappe) ? data.mappe : []).filter((e) => e && e.autoritativ && originalTypeOf(originalKind(e)) && (e.sensibel !== true || (opt && opt.sensibel)))": "Mappe-Eintrag: eigenes Flag am Eintrag; die Ausgabe lässt ein sensibles Original ohne Opt-in weg, nur einengend (_releasedOriginals, vorher _ipsErgebnisseAusOriginalen, Wagen IPS 111, Einzelwort 13.12.2026; neue Zeile 24.12.2026)",
+    "function _mappeMarkiert(m) { return !!(m && m.sensibel === true); }": "Mappe-Eintrag: eigenes Flag am Eintrag; die Markierung des Originals geht auf die PDF daneben über, nur einengend, keine Ausgabe (_pdfTraegtSensibles, _pdfMarkierungNachtragen)",
+    "schemaSensibel: choice.sensibel && !t.istPrivat, formatOhneZiel: false, neuZurWahl: !!t.istUebergabe,": "Kalender-Übersicht: zeigt die Vorgabe an (schemaSensibel neben nutzerMarkiert); ob der Termin mitgeht, entscheidet feldIstSensibel davor",
+    "hinweis: t.istPrivat ? STRINGS.kontaktNichtMitgebenLabel : (choice.sensibel ? STRINGS.exportSchemaFestHinweis : '') });": "Kalender-Übersicht: wählt nur den Hinweistext; ob der Termin mitgeht, entscheidet feldIstSensibel davor",
+    "function _dokumentAuswahlFeld(d) { return { id: DOKUMENT_AUSWAHL_PRAEFIX + d.id, sensibel: !!d.sensibel }; }": "Dokument: eigenes Flag am Dokument, als Vorgabe an feldIstSensibel gereicht; die Entscheidung der Person geht dort vor",
+    "const eintrag = fest(f.id, !!f.sensibel, f.label, !!_eigenerWert(EXPORT_FORMAT_BY_ID, formatId));": "Ausgabe-Übersicht: zeigt die Vorgabe des angedockten Felds an; ob es mitgeht, entscheidet feldIstSensibel in derselben Schleife",
+    "for (const uf of f.sensibel ? [] : (f.unterFelder || []).filter((u) => feldIstSensibel(u) && Array.isArray(roh) && roh.some((z) => z && feldEingetragen(u, z[u.id])))) {": "Ausgabe-Übersicht: Unterfelder einer von sich aus geschützten Liste stehen nicht einzeln zur Wahl, die Freigabe der Liste trägt sie (feldFreigabeTraegtUnterfelder); kein Ausgabeweg",
+    "raus.push({ zurueck: feldIstSensibel(f, s.id), eintrag: fest(f.id, f.sensibel, label, _formatTraegtFeldNicht(formatId, f.id)) });": "Ausgabe-Übersicht: zeigt das Flag am Dokument an; ob es mitgeht, entscheidet feldIstSensibel in derselben Zeile"
   }
 }

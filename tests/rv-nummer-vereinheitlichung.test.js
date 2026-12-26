@@ -14,7 +14,7 @@
    - nur sozialversicherung befüllt -> unverändert
    - beide befüllt, GLEICHER Wert  -> zusammengeführt, KEIN Rettungsfeld
    - beide befüllt, VERSCHIEDENER Wert -> sozialversicherung behält ihren Wert,
-     der finanzen-Wert geht ins Rettungsfeld dt_rentenversicherungsnr_frueher
+     der finanzen-Wert geht in die Notiz der Person (bis 24.12.2026: dt_rentenversicherungsnr_frueher)
      (Verwaisungs-Regel, U2-ADR-050) — nicht stillschweigend überschrieben.
 
    Schnitt Glied 3 (22.08.2026, A448, U2-ADR-161): `sozialversicherung.rentenversicherungsnummer`
@@ -73,8 +73,9 @@ test('[RV-Vereinheitlichung·Rotmachbarkeit] beide befüllt, VERSCHIEDENER Wert 
   assert.equal(alt.sektoren.socialInsurance.pensionInsuranceNumbers[0].pensionInsuranceNumber, '65 120358 A 456',
     'ROT ERWARTET, wenn falsch: der sozialversicherung-Wert darf nicht überschrieben werden');
   assert.equal(alt.sektoren.finance.dt_rentenversicherungsnr, '');
-  assert.equal(alt.sektoren.finance.dt_rentenversicherungsnr_frueher, '12 345678 A 123',
-    'ROT ERWARTET, wenn falsch: der abweichende finanzen-Wert darf nicht kommentarlos verschwinden');
+  assert.match(alt.sektoren.identity.furtherDetails, /\S: 12 345678 A 123$/,
+    'ROT ERWARTET, wenn falsch: der abweichende finanzen-Wert steht in der Notiz, dort sieht ihn die Person (24.12.2026)');
+  assert.equal(alt.sensibelFelder.identity.furtherDetails, true, 'und die Notiz ist sensibel');
 });
 
 test('[RV-Vereinheitlichung] weder Feld befüllt — no-op', () => {

@@ -18,8 +18,9 @@
     {
       "feld": "familyName",
       "ziel": "family_name",
+      "mitOptionen": true,
       "transform": {
-        "wandler": "vc-identitaet.1.transform@1"
+        "wandler": "familienname-mit-zweitem.transform@1"
       },
       "register": [
         {
@@ -53,10 +54,18 @@
       "ziel": "place_of_birth",
       "ausRohwert": true,
       "transform": {
-        "wandler": "vc-identitaet.4.transform@1"
+        "wandler": "kein-wert.transform@1"
       },
       "rueck": {
-        "wandler": "vc-identitaet.4.rueck@1"
+        "wandler": "joined-parts.rueck@1",
+        "mit": {
+          "teile": [
+            "locality",
+            "region",
+            "country"
+          ],
+          "trenner": ", "
+        }
       },
       "register": [
         {
@@ -70,10 +79,10 @@
       "ziel": "birthplace",
       "ausRohwert": true,
       "transform": {
-        "wandler": "vc-identitaet.5.transform@1"
+        "wandler": "kein-wert.transform@1"
       },
       "rueck": {
-        "wandler": "vc-identitaet.5.rueck@1"
+        "wandler": "text.rueck@1"
       }
     },
     {
@@ -81,10 +90,16 @@
       "ziel": "nationalities",
       "ausRohwert": true,
       "transform": {
-        "wandler": "vc-identitaet.6.transform@1"
+        "wandler": "country-codes.transform@1",
+        "mit": {
+          "feld": "identity.nationality"
+        }
       },
       "rueck": {
-        "wandler": "vc-identitaet.6.rueck@1"
+        "wandler": "country-codes.rueck@1",
+        "mit": {
+          "feld": "identity.nationality"
+        }
       },
       "register": [
         {
@@ -118,10 +133,10 @@
       "ziel": "mobile_phone_number",
       "ausRohwert": true,
       "transform": {
-        "wandler": "vc-identitaet.9.transform@1"
+        "wandler": "kein-wert.transform@1"
       },
       "rueck": {
-        "wandler": "vc-identitaet.9.rueck@1"
+        "wandler": "text.rueck@1"
       }
     },
     {
@@ -129,10 +144,10 @@
       "ziel": "email_address",
       "ausRohwert": true,
       "transform": {
-        "wandler": "vc-identitaet.10.transform@1"
+        "wandler": "kein-wert.transform@1"
       },
       "rueck": {
-        "wandler": "vc-identitaet.10.rueck@1"
+        "wandler": "text.rueck@1"
       }
     }
   ]

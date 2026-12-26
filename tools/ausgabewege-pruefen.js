@@ -39,6 +39,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { KLASSEN, AUSGABEWEGE_EINORDNUNG } = require('./lib/ausgabewege-einordnung.js');
 const { registerLesen } = require('./standards-register-pruefen.js');
+const { formateLesen } = require('./lib/format-module-lesen.js');
+const { eingebauteIdsAusQuelle } = require('./bereichs-ids-erheben.js');
 
 const SENKEN = Object.freeze([
   /\bdateiAusgeben\s*\(/, /\bwindow\.print\s*\(/, /\bnavigator\.share\s*\(/,
@@ -138,26 +140,19 @@ function nachfragePruefen(kernText, tabelle) {
   return rot.sort();
 }
 
-// ipsPdfBlob (18.12.2026): baut das Bündel-PDF für ipsPdfAusgeben und für den SHL-Link (eine Quelle).
-const PDF_AUFRUF = /\b(?:jsPDF|flowBereichPdf|flowSituationPdf|anlassPdfAusgeben|_dokumentPdfMitPruefung|ipsPdfBlob)\s*\(/;
+// documentPdfBlob (18.12.2026): baut das Bündel-PDF für documentPdfOutput und für den SHL-Link (eine Quelle).
+const PDF_AUFRUF = /\b(?:jsPDF|flowBereichPdf|flowSituationPdf|anlassPdfAusgeben|_dokumentPdfMitPruefung|documentPdfBlob)\s*\(/;
 const TRAGENDE_REGISTERSTAENDE = Object.freeze(['echt', 'teilweise']);
 const GRUNDLINIE_PFAD = path.join(__dirname, 'ausgabe-grundsatz-grundlinie.json');
 
-function _literalBlock(kernText, name) {
-  const start = String(kernText).indexOf('const ' + name + ' = Object.freeze([');
-  if (start < 0) return '';
-  const ende = kernText.indexOf('\n]);', start);
-  return kernText.slice(start, ende < 0 ? undefined : ende);
-}
-
-// Die Formate der Registry mit ihrem Bereich, aus dem Literal im Kern.
+// Die Formate der Registry mit ihrem Bereich: seit 19.12.2026 (Kern raus, Klasse 5) die eigenen des Kerns und die Format-Module
+// (tools/lib/format-module-lesen.js); ein älterer Kern mit Literal wird wie bisher gelesen.
 function exportFormateLesen(kernText) {
-  return [..._literalBlock(kernText, 'EXPORT_FORMATE').matchAll(/^\s*\{ id: '([^']+)'([^\n]*)/gm)]
-    .map((m) => ({ id: m[1], sektor: (m[2].match(/sektor: '([^']+)'/) || [])[1] }));
+  return formateLesen(kernText, 'EXPORT_FORMATE').map((f) => ({ id: f.id, sektor: f.sektor }));
 }
 
 function eingebauteBereicheLesen(kernText) {
-  return [..._literalBlock(kernText, 'BEREICH_IDS_EINGEBAUT').matchAll(/'([A-Za-z]+)'/g)].map((m) => m[1]);
+  return eingebauteIdsAusQuelle(String(kernText));   // aus dem Bereichs-Katalog; ein Kern mit eigener Liste wird wie bisher gelesen
 }
 
 function _registerZeilen() {

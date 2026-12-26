@@ -91,7 +91,7 @@ test('[Mappe·Gesundheit·Migration] die Migration setzt nur sensibel:true, nie 
 
 test('[Mappe·Gesundheit·Migration] nur autoritative Gesundheitsdokumente werden gehoben; ein zweites Normalisieren ändert nichts', () => {
   const { V } = frischerLader()();
-  // Die IG steht so am Eintrag, wie die Importe sie schreiben (MED_DOK_TYPEN bzw. BILDUNG_DOK_TYPEN, je `gepruefteIG: def.ig`).
+  // Die IG steht so am Eintrag, wie die Importe sie schreiben (die Typen der Module bzw. HELD_ORIGINALS, je `gepruefteIG`).
   const d = V.depotNormalisieren({ schemaVersion: 89, sektoren: {}, mappe: [
     { id: 'a', bereich: 'health', autoritativ: true, sensibel: false, gepruefteIG: 'hl7.fhir.eu.hdr#0.1.0-ballot', inhalt: '' },
     { id: 'b', bereich: 'health', autoritativ: false, sensibel: false, inhalt: '' },

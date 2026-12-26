@@ -22,7 +22,7 @@ test('[Mappe·PDF·Browser] der eingelesene Entlassbrief trägt „Als PDF“, d
   const knopf = page.locator('[data-mappe-pdf]');
   await expect(knopf).toBeVisible();
   await expect(page.locator('[data-mappe-herunterladen]')).toBeVisible();
-  await expect(page.locator('[data-mappe-shl]')).toBeVisible();
+  await expect(page.locator('[data-mappe-link]')).toBeVisible();
   if (process.env.MAPPE_PDF_BILD) {
     await page.setViewportSize({ width: 375, height: 812 });
     await knopf.scrollIntoViewIfNeeded();

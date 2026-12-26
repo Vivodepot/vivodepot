@@ -1,0 +1,58 @@
+{
+  "modulTyp": "pruefmodul",
+  "kennung": "originale-gesundheit",
+  "art": "dokumenttyp@1",
+  "fassung": 1,
+  "quelle": {
+    "standard": "HL7 Europe Laboratory Report, MyHealth@EU Laboratory, HL7 Europe Hospital Discharge Report, International Patient Summary (FHIR R4)",
+    "url": "https://hl7.org/fhir/uv/ips/"
+  },
+  "store": "gepruefteIG",
+  "dokumenttypen": [
+    {
+      "typ": "lab",
+      "profilMuster": "laboratory/StructureDefinition/Bundle-eu-lab",
+      "paket": "hl7.fhir.eu.laboratory",
+      "bereich": "health",
+      "mime": "application/fhir+json",
+      "beschriftung": "strings:importAutoritativBeschriftung.text",
+      "pdf": {
+        "kurzform": "eu-lab"
+      }
+    },
+    {
+      "typ": "lab-myhealth",
+      "profilMuster": "fhir\\.ehdsi\\.eu/laboratory/StructureDefinition/Bundle-lab-myhealtheu",
+      "paket": "myhealth.eu.fhir.laboratory",
+      "bereich": "health",
+      "mime": "application/fhir+json",
+      "beschriftung": "strings:importAutoritativBeschriftung.text",
+      "pdf": {
+        "kurzform": "MyHealth@EU"
+      }
+    },
+    {
+      "typ": "hdr",
+      "profilMuster": "hdr/StructureDefinition/bundle-eu-hdr",
+      "paket": "hl7.fhir.eu.hdr",
+      "bereich": "health",
+      "mime": "application/fhir+json",
+      "beschriftung": "strings:importHdrBeschriftung.text",
+      "pdf": {
+        "kurzform": "eu-hdr"
+      }
+    },
+    {
+      "typ": "ips",
+      "profilMuster": "uv/ips/StructureDefinition/Bundle-uv-ips",
+      "paket": "hl7.fhir.uv.ips",
+      "bereich": "health",
+      "mime": "application/fhir+json",
+      "beschriftung": "strings:importIpsBeschriftung.text",
+      "pdf": {
+        "kurzform": "IPS"
+      },
+      "uebernahmeFormat": "fhir-ips"
+    }
+  ]
+}

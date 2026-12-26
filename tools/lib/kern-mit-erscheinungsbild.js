@@ -18,6 +18,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { anzeigeMechanik } = require('./css-zerlegen.js');
+const { mitGrundstil } = require('./grundstil.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const QUELLE = path.join(REPO, 'tools', 'erscheinung', 'heute.css');
@@ -48,6 +49,7 @@ function istGeruestOhneWerte(html) {
 }
 
 function kernMitHeute(html, { quelle = QUELLE } = {}) {
+  html = mitGrundstil(html);   // die Stilelemente sind im Repo leer, ihr Text ist das Grundstil-Modul
   if (!istGeruestOhneWerte(html)) throw new Error('kernMitHeute: kein Gerüst ohne Werte (v894) — schon ein Erzeugnis oder ein Kern davor?');
   const css = fs.readFileSync(quelle, 'utf8');
   const s = _elementAnfang(html, DESIGN) + DESIGN.length;
@@ -82,6 +84,7 @@ function kernMitHeute(html, { quelle = QUELLE } = {}) {
    Werkzeug VOR v894 gegen den heutigen Kern fahren: das alte Werkzeug kennt das Rezeptfeld nicht, und der heutige Backschritt
    wiese einen Kern mit Region ohne Modul zu Recht ab. Gegenstand solcher Proben ist anderes (z. B. der Service Worker). */
 function kernOhneErscheinungsbildRegion(html) {
+  html = mitGrundstil(html);
   const a = html.indexOf('<!-- Erscheinungsbild (U2-ADR-473 Nachtrag, v894');
   const sk = html.indexOf('<script id="erscheinungsbild">');
   if (a < 0 || sk < 0) return html;

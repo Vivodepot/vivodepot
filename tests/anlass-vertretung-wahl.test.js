@@ -7,7 +7,7 @@
    Geprüft im Sub-Kontext, über denselben Aufruf mit `optionen.anker`, den der Dialog liefert:
      · mit Namen → das Bündel trägt eine RelatedPerson mit Namen, Beziehung und Grundlage; der Datensatz nennt die Person;
      · ohne Namen → die RelatedPerson trägt keinen Namen, aber Beziehung „OTH“ und Grundlage; der Datensatz nennt niemanden;
-     · ohne `anker` (Werkzeug, Vorführung) → unverändert: keine RelatedPerson, der Datensatz nennt die handelnde Person.
+     · ohne `anker` (keine Antwort) → keine RelatedPerson, der Datensatz nennt niemanden (Befund VERTRETUNGSNAME-OHNE-FRAGE, 22.12.2026).
    Der Dialog selbst (dass er im Anlass-Weg steht) prüft die Browser-Probe des Anlass-Wegs.
    Rot-Beweis: auf dem Stand ohne den Bau (c5bc9c4ad) fehlt die RelatedPerson und `handelnd` trägt den Namen trotz „ohne“. */
 const { test } = require('node:test');
@@ -72,11 +72,11 @@ test('[Anlass·Vertretung] ohne Namen: RelatedPerson ohne Namen, mit Grundlage; 
   assert.ok(v.fuer, 'für wen gehandelt wird, bleibt gesagt');
 });
 
-test('[Anlass·Vertretung] ohne Wahl (Aufruf mit Optionen ohne anker): wie bisher', async () => {
+test('[Anlass·Vertretung] ohne Wahl (Aufruf mit Optionen ohne anker): keine RelatedPerson, kein Name', async () => {
   const k = await imSubDepot();
   const b = await buendel(k, {});
   assert.equal(relatedPersons(b).length, 0, 'ohne Wahl keine RelatedPerson');
-  assert.equal(k.V.anlassAusgaben('arzt', {}).datensatz.vertretung.handelnd, HANDELND);
+  assert.equal(k.V.anlassAusgaben('arzt', {}).datensatz.vertretung.handelnd, '');
 });
 
 test('[Anlass·Vertretung] PDF-Fuß: ohne Namen nennt der Fuß des Anlass-PDF die vertretende Person nicht, mit Namen schon (AN-16)', async () => {

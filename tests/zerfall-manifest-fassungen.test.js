@@ -64,7 +64,7 @@ test('[K02·Manifest·Gegenprobe] beide Fassungen öffnen je für sich; im neuer
 });
 
 test('[K02·Manifest·Rot-Beweis] ohne die Prüfung lebt das widerrufene Fach in der gemischten Datei wieder auf', async () => {
-  const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const KERN = ladeKern().html;   // das Produkt mit seinen Modulen: ohne die Liste verbreiteter Passwörter weist der Kern das Fach-Passwort ab
   const STELLE = "    if (!Array.isArray(geheim.adressen) || (await _zerfallInhaltHash(geheim.adressen, umschlag.einheiten, eintrag.umschlaege)) !== geheim.inhaltHash) {\n";
   assert.equal(KERN.split(STELLE).length, 2, 'Vorbedingung: die Prüfung steht genau einmal im Kern');
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'k02-'));

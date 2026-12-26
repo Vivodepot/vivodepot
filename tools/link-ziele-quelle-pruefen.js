@@ -12,7 +12,7 @@
      tools/link-ziele-quelle-grundlinie.json — mit Grund, warum ihre Quelle nicht in diesem Repo liegt. Die Liste darf nur
      sinken (tests/link-ziele-quelle-pruefen.test.js). Kennungen in Adressform (Schema-`$id`, Nachweis-Kontext) sind keine Ziele.
 
-   Aufruf:  node tools/link-ziele-quelle-pruefen.js [--datei <pfad>]…   (ohne --datei: vivodepot.html, vivodepot-studio.html)
+   Aufruf:  node tools/link-ziele-quelle-pruefen.js [--datei <pfad>]…   (ohne --datei: alle Fassungen, s. fassungen)
    Exit 0 ohne Fund, 1 mit Fund.
    ═════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
@@ -20,10 +20,20 @@ const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 const GRUNDLINIE_PFAD = path.join(__dirname, 'link-ziele-quelle-grundlinie.json');
-const STANDARD_DATEIEN = Object.freeze(['vivodepot.html', 'vivodepot-studio.html']);
+
+/* Was die Anwendung zeigt, steht im Kern und in den Modulen, aus denen ihre Rezepte sie bauen (23.12.2026): der Kern allein nennt keine
+   Adresse mehr. Gemessen wird darum je Produkt der Kern samt allen Modulen des Rezepts und das gefertigte Studio. */
+function fassungen(repo = REPO) {
+  const VP = require('./lib/vier-produkte.js');
+  const kern = fs.readFileSync(path.join(repo, 'vivodepot.html'), 'utf8');
+  return VP.PRODUKTE.map((p) => ({ datei: p.slug, text: [kern].concat(VP.modulDateienFuer(p).map((m) => fs.readFileSync(m, 'utf8'))).join('\n') }))
+    .concat([{ datei: 'vivodepot-studio.html', text: require('./lib/studio-fertigen.js').studioGefertigtLesen(path.join(repo, 'vivodepot-studio.html')) }]);
+}
 
 // Hosts, deren Seiten dieses Repo als Quelle trägt: Host → Verzeichnis.
 const HOSTS_MIT_QUELLE = Object.freeze({ 'share.vivodepot.de': 'share', 'pod.vivodepot.de': 'pod' });
+// Einzelne Adressen, deren Quelle eine Datei dieses Repos ist, obwohl der Host sonst keine trägt (beim Ausliefern des Registers wird sie dort abgelegt).
+const QUELLE_JE_ADRESSE = Object.freeze({ 'register.vivodepot.de/lesen/': 'vivodepot-lesen.html' });
 // Kennungen in Adressform, nie aufgerufen (wie in tools/marken-adressen-pruefen.js).
 const KENNUNGEN = Object.freeze(['vivodepot.de/schemas/', 'vivodepot.de/credentials/']);
 
@@ -43,6 +53,7 @@ function ziele(text) {
 }
 
 function quelleVon(ziel, repo = REPO) {
+  if (Object.hasOwn(QUELLE_JE_ADRESSE, ziel)) return fs.existsSync(path.join(repo, QUELLE_JE_ADRESSE[ziel])) ? QUELLE_JE_ADRESSE[ziel] : null;
   const i = ziel.indexOf('/');
   const host = ziel.slice(0, i);
   const verz = HOSTS_MIT_QUELLE[host];
@@ -58,9 +69,9 @@ function pruefeText(text, positivliste, repo = REPO) {
   const erlaubt = new Set((positivliste || []).map((e) => e.adresse));
   for (const z of ziele(text)) {
     const host = z.slice(0, z.indexOf('/'));
-    if (erlaubt.has(z)) continue;
+    if (erlaubt.has(z) || quelleVon(z, repo)) continue;
     if (HOSTS_MIT_QUELLE[host]) {
-      if (!quelleVon(z, repo)) befunde.push({ ziel: z, grund: 'keine Datei unter ' + HOSTS_MIT_QUELLE[host] + '/ im Repo' });
+      befunde.push({ ziel: z, grund: 'keine Datei unter ' + HOSTS_MIT_QUELLE[host] + '/ im Repo' });
     } else {
       befunde.push({ ziel: z, grund: 'weder Quelle im Repo noch in der Positivliste' });
     }
@@ -75,14 +86,13 @@ function veralteteEintraege(texte, positivliste) {
   return (positivliste || []).filter((e) => !alle.has(e.adresse)).map((e) => e.adresse);
 }
 
-function pruefen(dateien = STANDARD_DATEIEN, opt = {}) {
+// Ohne Dateiliste: alle Fassungen.
+function pruefen(dateien = null, opt = {}) {
   const repo = opt.repo || REPO;
   const gl = opt.grundlinie || grundlinieLesen();
   const befunde = [];
-  for (const d of dateien) {
-    const p = path.isAbsolute(d) ? d : path.join(repo, d);
-    for (const b of pruefeText(fs.readFileSync(p, 'utf8'), gl.ohneQuelle, repo)) befunde.push(Object.assign({ datei: d }, b));
-  }
+  const texte = dateien ? dateien.map((d) => ({ datei: d, text: fs.readFileSync(path.isAbsolute(d) ? d : path.join(repo, d), 'utf8') })) : fassungen(repo);
+  for (const { datei, text } of texte) for (const b of pruefeText(text, gl.ohneQuelle, repo)) befunde.push(Object.assign({ datei }, b));
   return befunde;
 }
 
@@ -90,10 +100,10 @@ if (require.main === module) {
   const arg = process.argv.slice(2);
   const dateien = [];
   for (let i = 0; i < arg.length; i++) if (arg[i] === '--datei' && arg[i + 1]) dateien.push(arg[++i]);
-  const b = pruefen(dateien.length ? dateien : STANDARD_DATEIEN);
+  const b = pruefen(dateien.length ? dateien : null);
   for (const f of b) console.error(f.datei + ': ' + f.ziel + ' — ' + f.grund);
   if (b.length) { console.error(b.length + ' Ziel(e) ohne Quelle'); process.exit(1); }
   console.log('OK: jedes Link-Ziel auf eigenem Host hat eine Quelle oder steht in der Positivliste');
 }
 
-module.exports = { ziele, quelleVon, pruefeText, pruefen, veralteteEintraege, grundlinieLesen, GRUNDLINIE_PFAD, STANDARD_DATEIEN, HOSTS_MIT_QUELLE };
+module.exports = { ziele, quelleVon, pruefeText, pruefen, veralteteEintraege, grundlinieLesen, GRUNDLINIE_PFAD, fassungen, HOSTS_MIT_QUELLE };

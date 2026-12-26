@@ -60,7 +60,7 @@ test('[Aufrufer·E4] Slot tot, Funktion lebt — der Boot-Aufruf verarbeitet wei
 
      buergermodulBuendelAnwenden() SELBST ist trotzdem KEIN No-op (gemessen, nicht angenommen):
      der Boot-Aufruf `buergermodulBuendelAnwenden(BUERGERMODUL_BUENDEL)` erhält zwar `null`, aber
-     `dokumente` wird UNABHÄNGIG vom Bündel-Parameter aus dem nativen Slot AB_WERK_DOKUMENTE_DE
+     `dokumente` wird UNABHÄNGIG vom Bündel-Parameter aus der Ab-Werk-Region AB_WERK_DOKUMENTE
      gespeist (U2-ADR-505) — der Bericht zeigt darum `angewandt:true` und echte `dokumente`-Zahl,
      nicht den "kein-buendel"-Kurzschluss. Zusicherung „der eingebaute Bestand ist vollständig,
      mit den richtigen Feld-/Bereichszahlen" ist zu bereicheAlle() gewandert (unten, unverändert,
@@ -77,9 +77,9 @@ test('[Aufrufer·E4] Slot tot, Funktion lebt — der Boot-Aufruf verarbeitet wei
   assert.equal(b.bereiche, 0, 'kein Bündel mehr, aus dem Bereiche kämen — die Zahl bleibt strukturell 0');
   assert.equal(b.felder, 0, 'dieselbe Quelle wie b.bereiche, dieselbe Null');
   assert.equal(b.unterFelder, 0, 'dieselbe Quelle, dieselbe Null');
-  assert.equal(b.dokumente, Object.keys(V.AB_WERK_DOKUMENTE_DE.dokumente).length,
+  assert.equal(b.dokumente, Object.keys(V.documentTextsAbWerk()).length,
     'DAS ist der lebende Teil der Funktion: dokumente kommt unabhängig vom Bündel-Parameter aus '
-    + 'AB_WERK_DOKUMENTE_DE — Slot tot, Funktion lebt, an dieser Zahl gemessen statt behauptet');
+    + 'AB_WERK_DOKUMENTE — Slot tot, Funktion lebt, an dieser Zahl gemessen statt behauptet');
   assert.deepEqual(b.verworfen, [], 'nichts verworfen');
   assert.equal(V.bereicheAlle().length, 13,   // 13 → 14 (U2-ADR-479: Tiere als vierzehnter Bereich, 05.10.2026) → 13 (Bereichsgerüst Z04, 31.10.2026: assets aufgelöst)
     'der eingebaute Bestand hat weiterhin dreizehn Bereiche — seit Stufe 2 aus ZWEI Quellen '

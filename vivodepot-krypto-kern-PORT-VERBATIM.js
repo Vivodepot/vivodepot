@@ -260,10 +260,10 @@ async function deriveSubKey(masterHkdfKey, cryptoSalt) {
 // Entscheidung, keinen Refaktor-Nebeneffekt.
 async function deriveDepotKeyV2(masterHkdfKey, cryptoSalt, depotUUID) {
   if (!depotUUID || typeof depotUUID !== 'string' || depotUUID.length === 0) {
-    throw new Error('deriveDepotKeyV2: depotUUID required (non-empty string)');
+    throw new Error('ableitung-ohne-depot-uuid');
   }
   if (!(cryptoSalt instanceof Uint8Array) || cryptoSalt.length !== SUBDEPOT_CRYPTO_SALT_LENGTH_BYTES) {
-    throw new Error('deriveDepotKeyV2: cryptoSalt must be Uint8Array of length ' + SUBDEPOT_CRYPTO_SALT_LENGTH_BYTES);
+    throw new Error('ableitung-salt-laenge:' + SUBDEPOT_CRYPTO_SALT_LENGTH_BYTES);
   }
   const enc = new TextEncoder();
   return crypto.subtle.deriveKey(
@@ -321,10 +321,10 @@ const HKDF_INFO_ADRESSE_V4_PREFIX = 'vivodepot/v4/adressen/';
 // kein AES-Schlüssel: er verschlüsselt nie, er benennt nur.
 async function deriveAdressKeyV4(masterHkdfKey, cryptoSalt, depotUUID) {
   if (!depotUUID || typeof depotUUID !== 'string' || depotUUID.length === 0) {
-    throw new Error('deriveAdressKeyV4: depotUUID required (non-empty string)');
+    throw new Error('ableitung-ohne-depot-uuid');
   }
   if (!(cryptoSalt instanceof Uint8Array) || cryptoSalt.length !== SUBDEPOT_CRYPTO_SALT_LENGTH_BYTES) {
-    throw new Error('deriveAdressKeyV4: cryptoSalt must be Uint8Array of length ' + SUBDEPOT_CRYPTO_SALT_LENGTH_BYTES);
+    throw new Error('ableitung-salt-laenge:' + SUBDEPOT_CRYPTO_SALT_LENGTH_BYTES);
   }
   const enc = new TextEncoder();
   return crypto.subtle.deriveKey(
@@ -505,7 +505,7 @@ const VdCrypto = (function () {
     // durchgereicht — ein Aufrufer musste den lebenden Sitzungsschlüssel BESITZEN, um ihn
     // hereinzureichen. Jetzt leitet die Hülle selbst ab, aus dem eigenen, verborgenen Zustand.
     adressKey: (cryptoSalt, depotUUID) => {
-      if (!sessionHkdfKey) throw new Error('VdCrypto.adressKey: keine offene Session.');
+      if (!sessionHkdfKey) throw new Error('sitzung-fehlt:adressKey');
       return deriveAdressKeyV4(sessionHkdfKey, cryptoSalt, depotUUID);
     },
     feldAdresse:   feldAdresseV4,
@@ -526,7 +526,7 @@ const VdCrypto = (function () {
     // s. Kommentar an deriveDepotKeyV2), aber ohne dass der Aufrufer den Sitzungsschlüssel
     // je in der Hand hält.
     depotSchluessel: (cryptoSalt, depotUUID) => {
-      if (!sessionHkdfKey) throw new Error('VdCrypto.depotSchluessel: keine offene Session.');
+      if (!sessionHkdfKey) throw new Error('sitzung-fehlt:depotSchluessel');
       return deriveDepotKeyV2(sessionHkdfKey, cryptoSalt, depotUUID);
     },
     // U2-ADR-457: der Signaturschlüssel der Halterin (Selbst-Signatur), ohne dass der Aufrufer den

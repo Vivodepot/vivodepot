@@ -88,12 +88,12 @@ test('Kartenmodell (N2 Zug 3): trägt Name UND Telefon je Kontakt, nicht nur den
   // Nummer ist im Ernstfall wertlos — das Kartenmodell reichert jetzt über `_verweisExportZeile`
   // an (denselben Pfad, den der docx-Export für Verweisfelder schon nutzt), statt nur den Namen
   // über `personName()` zu zeigen.
-  const modell = V.notfallKernModell();
+  const modell = V.cardModel();
   const zeile = modell.find(z => z.label === 'Notfallkontakte');
   assert.ok(zeile, 'Notfallkontakte-Zeile im Kartenmodell');
   assert.equal(zeile.wert, 'Anna Schulz · +49 151 111; Ben Klein · +49 151 222', 'Name UND Telefon je Kontakt im Kartentext');
   // Der QR (U2-ADR-077) ist unverändert eine Kontakte-vCard: Namen als X-ABLabel, Nummern als TEL.
-  const vcard = V.notfallKontakteVcard();
+  const vcard = V.cardContactsQrText();
   assert.ok(vcard.includes('Anna Schulz') && vcard.includes('Ben Klein'), 'beide Namen (X-ABLabel) im QR');
   assert.ok(vcard.includes('+49 151 111') && vcard.includes('+49 151 222'), 'beide Nummern (TEL) im QR');
   assert.ok(!/VIVODEPOT NOTFALL/.test(vcard), 'kein alter Klartext-Kopf');
@@ -107,7 +107,7 @@ test('Notfall-Kartenmodell: Override-Freitext (ref-lose Person) bleibt bei der r
     emergencyContacts: [{ ref: 'p1', override: '' }, { ref: '', override: 'Nachbarin Frau Klein' }],
   });
   V.setData(d);
-  const zeile = V.notfallKernModell().find(z => z.label === 'Notfallkontakte');
+  const zeile = V.cardModel().find(z => z.label === 'Notfallkontakte');
   // Der registrierte Kontakt bekommt seine Telefonnummer; der Freitext-Override hat kein Register,
   // also keine Anreicherung möglich — `_verweisExportZeile` liefert für ihn nur den Freitext selbst.
   assert.equal(zeile.wert, 'Anna Schulz · +49 151 111; Nachbarin Frau Klein');

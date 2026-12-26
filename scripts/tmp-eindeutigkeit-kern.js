@@ -43,6 +43,8 @@ const AUSSCHLUSS_MUSTER = /mkdtempSync|process\.pid|workerIndex|outputPath/;
    Register-`lauf()`, der dieselbe Fixtur wörtlich braucht. */
 const AUSNAHMEN = [
   { datei: 'tests/hooks-laufen-wirklich.test.js', zeile: 133 },
+  // Der Ordner eines Testläufers trägt dessen Prozess-ID als Argument (folderFor: process.pid im Läufer, process.ppid im Testprozess).
+  { datei: 'tools/lib/test-exit-watch.js', zeile: 31 },
   /* AN DEN INHALT GEBUNDEN, NICHT AN DIE ZEILE (U2-ADR-329, 06.09.2026).
      Die Vorgeschichte steht in den Nachzieh-Schritten: 2798 -> 2833 (U2-ADR-314),
      2833 -> 2836 (U2-ADR-323), und beim dritten Mal — ein neuer Register-Eintrag

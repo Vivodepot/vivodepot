@@ -60,7 +60,7 @@ test('[Austausch·Schrittfolge] nach den Angaben folgt die Übergabe: jede Form 
   const f = formen(modale[1]);
   assert.ok(f.includes('pdf'), 'das PDF steht immer zur Wahl');
   const erwartet = ['pdf'].concat(V._herausgabeFormateFuerBereich(BEREICH).map((ex) => ex.format));
-  assert.deepEqual(f.filter((x) => x !== 'eudiw'), erwartet, 'jede Form des Bereichs steht zur Wahl');
+  assert.deepEqual(f.filter((x) => x !== 'handover'), erwartet, 'jede Form des Bereichs steht zur Wahl');
   for (const id of f) {
     const zahl = new RegExp('data-h-traegt="' + id.replace(/[^\w-]/g, '.') + '"[^>]*>[\\s\\S]*?class="einst-abschnitt-status">(\\d+) ');
     assert.match(String(modale[1].koerperHTML), zahl, 'Form ' + id + ' nennt ihre Zahl');
@@ -123,7 +123,7 @@ function pdfWegBefund(quelle) {
   const knoepfe = (uebergabe.match(/<button type="button"/g) || []).length;
   const mitForm = (uebergabe.match(/<button type="button" class="btn btn-sek" data-h-form=/g) || []).length;
   if (knoepfe === 0 || knoepfe !== mitForm) fehler.push('ein Knopf der Übergabe trägt kein data-h-form (' + mitForm + ' von ' + knoepfe + ')');
-  if (/\b(?:flowSektorExport|flowEudiwUebergabe|flowBereichPdf)\s*\(/.test(uebergabe)) fehler.push('die Übergabe startet eine Form an herausgabeFormStarten vorbei');
+  if (/\b(?:flowSektorExport|flowHandover|flowBereichPdf)\s*\(/.test(uebergabe)) fehler.push('die Übergabe startet eine Form an herausgabeFormStarten vorbei');
   return fehler;
 }
 

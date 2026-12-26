@@ -28,20 +28,23 @@ const MODUL = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'ig-regelauszu
 const FASSUNG_IM_KERN = /\b(?:hl7\.fhir|myhealth\.eu\.fhir|hl7\.eu\.fhir)\.[a-z0-9.-]+#\d/g;
 // Im Code, nicht in Herkunfts- und Lizenzangaben: ein Kommentar darf die Quelle mit Fassung nennen (@vd-terminologie).
 const fassungenIn = (text) => entkommentiert(text).match(FASSUNG_IM_KERN) || [];
+const ORIGINALE = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'originale-gesundheit-dokumenttyp-modul.json'), 'utf8'));
+const paketeIn = (text) => entkommentiert(text).match(/\b(?:hl7\.fhir|myhealth\.eu\.fhir|hl7\.eu\.fhir)\.[a-z0-9.-]*[a-z0-9]/g) || [];
 
 test('[Prüfmodul·Fassung] im Kern steht keine Fassung eines FHIR-Pakets, die Ziel-IGs sind Paketnamen', () => {
   assert.deepEqual(fassungenIn(KERN), []);
-  for (const name of ['FHIR_IPS_DOC_IG', 'FHIR_LAB_DOC_IG', 'FHIR_HDR_DOC_IG', 'FHIR_LAB_MYHEALTH_DOC_IG']) {
-    const m = new RegExp('const ' + name + " = '([^']*)'").exec(KERN);
-    assert.ok(m, name + ' steht im Kern');
-    assert.ok(!m[1].includes('#'), name + ' ist ein Paketname ohne Fassung: ' + m[1]);
-  }
+  // Seit dem 23.12.2026 nennt der Kern gar kein Paket mehr; die Paketnamen stehen im Modul der Originale.
+  assert.deepEqual(paketeIn(KERN), [], 'der Kern nennt kein Paket');
+  const pakete = ORIGINALE.dokumenttypen.map((d) => d.paket);
+  assert.deepEqual(pakete, ['hl7.fhir.eu.laboratory', 'myhealth.eu.fhir.laboratory', 'hl7.fhir.eu.hdr', 'hl7.fhir.uv.ips']);
+  for (const paket of pakete) assert.ok(!paket.includes('#'), 'ein Paketname ohne Fassung: ' + paket);
 });
 
 test('[Prüfmodul·Fassung·Rot-Beweis] eine eingeschleuste Fassung im Kern fällt', () => {
-  const kopie = KERN.replace("const FHIR_IPS_DOC_IG = 'hl7.fhir.uv.ips';", "const FHIR_IPS_DOC_IG = 'hl7.fhir.uv.ips#2.0.0';");
-  assert.notEqual(kopie, KERN, 'Vorbedingung: die Zeile steht so im Kern');
+  const kopie = KERN.replace('\nfunction originalTypes() {\n', "\nconst PROBE_PAKET = 'hl7.fhir.uv.ips#2.0.0';\nfunction originalTypes() {\n");
+  assert.notEqual(kopie, KERN, 'Vorbedingung: die Stelle steht so im Kern');
   assert.deepEqual(fassungenIn(kopie), ['hl7.fhir.uv.ips#2']);
+  assert.deepEqual(paketeIn(kopie), ['hl7.fhir.uv.ips'], 'auch ohne Fassung fällt ein Paketname im Kern');
 });
 
 // (2) ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -63,7 +66,9 @@ test('[Prüfmodul·Werkzeuge·Rot-Beweis] ein Werkzeug mit eigenem IPS-Pin fäll
 });
 
 // (3) ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const PRUEFER_ART = ['_igListe', '_igGleich', '_igPasst', '_igKind', '_igBaum', '_igStrukturPruefen', '_igStrukturBefund', 'pruefmoduleDerArt'];
+// The kind is a source file since 2026-12-23 (checks/fhir-structure-check.js); in the kernel stay the selection of the modules and the display.
+const CHECK_FILE = fs.readFileSync(path.join(REPO, 'checks', 'fhir-structure-check.js'), 'utf8');
+const PRUEFER_ART = ['pruefmoduleDerArt', '_documentCheckResult', '_documentCheckHTML'];
 
 function funktion(kern, name) {
   const a = kern.indexOf('\nfunction ' + name + '(');
@@ -79,11 +84,11 @@ function verboteneNamen(modul) {
   return [...typen].sort();
 }
 
-function verstoesse(kern, modul) {
+function verstoesse(kern, modul, check = CHECK_FILE) {
   const raus = [];
   const namen = verboteneNamen(modul);
-  for (const f of PRUEFER_ART) {
-    const roh = funktion(kern, f);
+  for (const f of ['the check'].concat(PRUEFER_ART)) {
+    const roh = f === 'the check' ? check : funktion(kern, f);
     if (!roh) { raus.push(f + ' fehlt'); continue; }
     const code = entkommentiert(roh);
     for (const n of namen) if (new RegExp('\\b' + n + '\\b').test(code)) raus.push(f + ' nennt den Ressourcentyp ' + n);
@@ -100,21 +105,19 @@ test('[Prüfmodul·Art] die Prüfer-Art fhir-struktur@1 nennt keinen Ressourcent
 });
 
 test('[Prüfmodul·Art·Rot-Beweis] ein eingeschleustes „Patient“ in der Prüfer-Art fällt', () => {
-  const alt = '    const typ = res.resourceType;\n';
-  assert.equal(KERN.split(alt).length, 2, 'Vorbedingung: die Zeile steht genau einmal im Kern');
-  const kopie = KERN.replace(alt, alt + "    if (typ === 'Patient') weich = true;\n");
-  assert.deepEqual(verstoesse(kopie, MODUL), ['_igStrukturPruefen nennt den Ressourcentyp Patient']);
+  const alt = '      const typ = res.resourceType;\n';
+  assert.equal(CHECK_FILE.split(alt).length, 2, 'Vorbedingung: die Zeile steht genau einmal in der Prüfung');
+  const kopie = CHECK_FILE.replace(alt, alt + "      if (typ === 'Patient') soft = true;\n");
+  assert.deepEqual(verstoesse(KERN, MODUL, kopie), ['the check nennt den Ressourcentyp Patient']);
 });
 
 test('[Prüfmodul·Art·Rot-Beweis] ein fester Wurzeltyp „Bundle“ (N1) und die feste Basis-Adresse (N2) fallen', () => {
-  const alt = "  if (!dok || typeof dok.wurzeltyp !== 'string' || b.resourceType !== dok.wurzeltyp) return { aussage: false };\n";
-  assert.equal(KERN.split(alt).length, 2, 'Vorbedingung: die Zeile steht genau einmal im Kern');
-  const n1 = KERN.replace(alt, alt.replace('b.resourceType !== dok.wurzeltyp', "b.resourceType !== 'Bundle'"));
-  assert.deepEqual(verstoesse(n1, MODUL), ['_igStrukturPruefen nennt den Ressourcentyp Bundle']);
-  const basis = '  const fhirBasis = auszug.fhirBasis;\n';
-  assert.equal(KERN.split(basis).length, 2, 'Vorbedingung: die Basis kommt aus dem Modul');
-  const n2 = KERN.replace(basis, "  const fhirBasis = '" + MODUL.fhirBasis + "';\n");
-  assert.deepEqual(verstoesse(n2, MODUL), ['_igStrukturPruefen nennt eine Adresse']);
+  const alt = 'b.resourceType !== entry.wurzeltyp';
+  assert.equal(CHECK_FILE.split(alt).length, 2, 'Vorbedingung: der Vergleich steht genau einmal in der Prüfung');
+  assert.deepEqual(verstoesse(KERN, MODUL, CHECK_FILE.replace(alt, "b.resourceType !== 'Bundle'")), ['the check nennt den Ressourcentyp Bundle']);
+  const basis = 'const coreBase = rules.fhirBasis;';
+  assert.equal(CHECK_FILE.split(basis).length, 2, 'Vorbedingung: die Basis kommt aus dem Modul');
+  assert.deepEqual(verstoesse(KERN, MODUL, CHECK_FILE.replace(basis, "const coreBase = '" + MODUL.fhirBasis + "';")), ['the check nennt eine Adresse']);
 });
 
 // (4) ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -134,7 +137,8 @@ const REGION = /(\/\* AB_WERK_PRUEFMODUL_QUELLEN:BEGIN \*\/\n)[\s\S]*?(\/\* AB_W
 
 function kernMitModulen(t, module) {
   assert.match(KERN, REGION, 'Vorbedingung: die Region steht im Kern');
-  const text = KERN.replace(REGION, (_, a, e) => a + 'const AB_WERK_PRUEFMODUL_QUELLEN = ' + JSON.stringify(module) + ';\n' + e);
+  // The finished product, so that the texts of the language module are there; only its list of check modules is another one.
+  const text = require('./produkt-test-backen.js').testProduktText(KERN, { slug: 'privat-de' }).replace(REGION, (_, a, e) => a + 'const AB_WERK_PRUEFMODUL_QUELLEN = ' + JSON.stringify(module) + ';\n' + e);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pruefmodul-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const pfad = path.join(dir, 'vivodepot.html');
@@ -157,6 +161,8 @@ test('[Prüfmodul·Prüffrage] ein zweites Prüfmodul wirkt allein über die Mod
   // Schnittstelle zum Befundbericht (02.12.2026): Schwere wie OperationOutcome, sprachfreie Kennung, Paket der Regel (Basis-Pflichtpfad: basisPaket).
   assert.deepEqual(b.fehler[0], { pfad: 'Composition.title', regel: 'min', schwere: 'error', kennung: 'fhir-pruefer:kardinalitaet-min', paket: zweites.basisPaket });
   assert.equal(zweites.basisPaket, 'hl7.fhir.r4.core#4.0.1');
+  const wordless = kernMitModulen(t, [MODUL, Object.assign({}, zweites, { texts: {} })])._igStrukturBefund(FIXTURE_BUENDEL);
+  assert.ok(!(wordless && wordless.aussage), 'Rot-Beweis: ohne seine Texte prüft das zweite Modul nichts');
 });
 
 test('[Prüfmodul·Module] ein Profil aus einem anderen eingeschalteten Modul wird über die Kette gefunden; seine Regel trägt ihr Paket', (t) => {

@@ -320,7 +320,7 @@
       "exportwege": [],
       "importwege": [],
       "bezuege": null,
-      "grund": "Der Erbschein-Auszug (erbscheinAuszugXML, flowErbscheinXmlSichern) schreibt eigenes XML, laut eigenem Hinweis lose angelehnt, keine XJustiz-Nachricht; der Weg ist kein Eintrag in EXPORT_FORMATE. Geprüft nur durch xmllint auf Wohlgeformtheit und Wurzel, ohne Schema. Offener Befund XJUSTIZ-ERBSCHEIN-ANGELEHNT.",
+      "grund": "Der Erbschein-Auszug (extractXml, flowExtractXml) schreibt eigenes XML, laut eigenem Hinweis lose angelehnt, keine XJustiz-Nachricht; der Weg ist kein Eintrag in EXPORT_FORMATE. Geprüft nur durch xmllint auf Wohlgeformtheit und Wurzel, ohne Schema. Offener Befund XJUSTIZ-ERBSCHEIN-ANGELEHNT.",
       "kandidat": {
         "werkzeug": "KoSIT-Validator 1.6.3 (Apache-2.0) mit eigenem Szenario aus XSD und Schematron von XJustiz (beide offiziell auf xjustiz.justiz.de; ein fertiges Prüfwerkzeug bietet der Herausgeber nicht an, TeT-XJustiz ist laut Seite Tools_Anwendungen kein Validierungstool)",
         "quelle": "https://github.com/itplr-kosit/validator"

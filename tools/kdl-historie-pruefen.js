@@ -128,9 +128,9 @@ function main(argv) {
   const arg = (n) => { const k = argv.indexOf(n); return k >= 0 ? argv[k + 1] : null; };
   const wurzel = arg('--wurzel') ? path.resolve(arg('--wurzel')) : REPO;
   if (argv.includes('--datei')) {
-    const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-    const zeile = (kern.match(/const KDL_GEBRAUCHT = Object\.freeze\(\{([^}]*)\}\)/) || [])[1] || '';
-    const gebraucht = [...zeile.matchAll(/'([A-Z]{2}\d{6})'/g)].map((x) => x[1]);
+    // Die zwei gebrauchten Codes stehen im Format-Modul (U2-ADR-468, Nachtrag 23.12.2026).
+    const angaben = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'format-module', 'zuordnung-format-angaben-modul.json'), 'utf8')).zeilen.kdl;
+    const gebraucht = Object.values(angaben.codes);
     const r = dateiPruefen(fs.readFileSync(path.resolve(arg('--datei')), 'utf8'), gebraucht);
     if (r.nichtMessbar) { console.error('[kdl-historie] NICHT MESSBAR: ' + r.nichtMessbar); return 1; }
     if (!r.funde.length) { console.log('[kdl-historie] grün — ' + arg('--datei') + ': nur die zwei gebrauchten Codes, kein KDL-Text.'); return 0; }

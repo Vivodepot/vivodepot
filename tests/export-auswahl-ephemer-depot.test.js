@@ -46,8 +46,11 @@ test('[F2·Gegenprobe] ohne Wechsel ist die Markierung nach dem Export exakt die
   a.sensibelFelder = { 'health/bloodType': true };
   V.setData(a);
   let waehrend = null;
-  await V.exportAuswahlEphemerAnwenden(KANDIDATEN, new Set(['health/bloodType']), async () => { waehrend = JSON.parse(JSON.stringify(V.getData().sensibelFelder)); });
-  assert.notDeepEqual(waehrend, { 'health/bloodType': true }, 'Kontrolle: während des Exports war die Auswahl transient gesetzt');
+  await V.exportAuswahlEphemerAnwenden(KANDIDATEN, new Set(['health/bloodType']), async () => {
+    waehrend = [V.feldSensibelMarkiert('health', 'bloodType'), JSON.parse(JSON.stringify(V.getData().sensibelFelder))];
+  });
+  assert.equal(waehrend[0], false, 'Kontrolle: während des Exports gilt die Auswahl');
+  assert.deepEqual(waehrend[1], { 'health/bloodType': true }, 'am Depot steht sie nie (22.12.2026)');
   assert.deepEqual(V.getData().sensibelFelder, { 'health/bloodType': true });
 });
 

@@ -17,9 +17,15 @@
       "dateiname",
       "eudiw",
       "toast",
-      "baue"
+      "baue",
+      "feldTabelle",
+      "danebenGetragen",
+      "notIncluded",
+      "notIncludedFormer",
+      "notIncludedNoCode"
     ],
     "id": "sd-jwt-vc-identitaet",
+    "release": "none",
     "kategorie": "sektor",
     "sektor": "identity",
     "mime": "application/dc+sd-jwt",
@@ -29,13 +35,58 @@
     "dateiname": "dateinameIdentitaet",
     "eudiw": true,
     "baue": {
-      "wandler": "sd-jwt-vc-identitaet.baue@1"
+      "wandler": "angaben-schreiben.baue@1",
+      "mit": {
+        "huelle": {
+          "vct": "urn:vivodepot:identitaet",
+          "iss": "urn:vivodepot:selbstauskunft",
+          "iat": {
+            "aus": "zeitpunkt",
+            "sekunden": true
+          },
+          "_hinweis": {
+            "aus": "angabe",
+            "format": "vc-identitaet",
+            "angabe": "hinweis"
+          },
+          "claims": {
+            "aus": "zuordnung",
+            "zuordnung": "vc-identitaet",
+            "anschrift": {
+              "ziel": "address",
+              "teile": {
+                "strasseNr": "street_address",
+                "postcode": "postal_code",
+                "town": "locality",
+                "plzOrt": "locality"
+              }
+            }
+          },
+          "__nichtUebernommen": {
+            "aus": "nicht-uebernommen",
+            "von": "claims"
+          }
+        }
+      }
     },
+    "feldTabelle": "vc-identitaet",
+    "danebenGetragen": [
+      "secondLastName",
+      "streetAddress",
+      "postcodeCity",
+      "street",
+      "houseNumber",
+      "postalCode",
+      "city"
+    ],
     "texte": {
       "toast": "exportIdentitaetFertig"
     },
     "texteGetter": {
-      "label": "exportIdentitaetLabel"
+      "label": "exportIdentitaetLabel",
+      "notIncluded": "pidStaatsangehoerigkeitNichtUebernommen",
+      "notIncludedFormer": "pidStaatsangehoerigkeitAltwertSuffix",
+      "notIncludedNoCode": "pidStaatsangehoerigkeitKeinIsoSuffix"
     }
   },
   "import": {
@@ -54,10 +105,67 @@
     "sektor": "identity",
     "akzeptiert": ".json,application/json,.sd-jwt,application/dc+sd-jwt",
     "erkennen": {
-      "wandler": "sd-jwt-vc-identitaet.erkennen@1"
+      "wandler": "json-form.erkennen@1",
+      "mit": {
+        "leser": "claims",
+        "alle": [
+          {
+            "feld": "vct",
+            "gleich": [
+              "urn:vivodepot:identitaet"
+            ]
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "sd-jwt-vc-identitaet.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "claims",
+        "wurzel": [
+          "claims",
+          "."
+        ],
+        "felder": [
+          {
+            "zuordnung": "vc-identitaet",
+            "aus": "."
+          },
+          {
+            "feld": "streetAddress",
+            "wert": {
+              "wert": "address/street_address",
+              "getrimmt": true
+            }
+          },
+          {
+            "feld": "postalCode",
+            "wert": {
+              "wert": "address/postal_code",
+              "getrimmt": true
+            }
+          },
+          {
+            "feld": "city",
+            "wert": {
+              "verbinden": [
+                "address/locality"
+              ],
+              "braucht": "address/postal_code",
+              "getrimmt": true
+            }
+          },
+          {
+            "feld": "postcodeCity",
+            "wert": {
+              "wert": "address/locality",
+              "getrimmt": true,
+              "wennLeer": "address/postal_code"
+            }
+          }
+        ],
+        "sektor": "identity"
+      }
     },
     "texteGetter": {
       "label": "importIdentitaetLabel"

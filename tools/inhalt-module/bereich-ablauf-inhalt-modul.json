@@ -1,0 +1,452 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "bereich-ablauf",
+  "moduleVersion": 2,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_BEREICH_ABLAUF",
+  "eintraege": {
+    "orte": {
+      "person": "identity",
+      "vorname": "givenName",
+      "nachname": "familyName",
+      "geburtsdatum": "birthDate",
+      "anschriftAlt": [
+        "streetAddress",
+        "postcodeCity"
+      ],
+      "menschen": "people",
+      "kinder": "childrenAndDependants",
+      "partner": "spouseOrCivilPartner",
+      "messwerte": "health"
+    },
+    "cluster": {
+      "identity": "ich-mensch",
+      "people": "ich-mensch",
+      "personal": "ich-mensch",
+      "mobility": "alltag",
+      "housing": "alltag",
+      "emergencyPreparedness": "alltag",
+      "pets": "alltag",
+      "finance": "geld-absicherung",
+      "advanceCare": "geld-absicherung",
+      "health": "gesundheit-krisen",
+      "socialInsurance": "gesundheit-krisen",
+      "education": "bildung-verwaltung",
+      "administration": "bildung-verwaltung"
+    },
+    "groups": [
+      {
+        "id": "ich-mensch",
+        "satz": "gruppeIchMensch"
+      },
+      {
+        "id": "alltag",
+        "satz": "gruppeAlltag"
+      },
+      {
+        "id": "geld-absicherung",
+        "satz": "gruppeGeldAbsicherung"
+      },
+      {
+        "id": "gesundheit-krisen",
+        "satz": "gruppeGesundheitKrisen"
+      },
+      {
+        "id": "bildung-verwaltung",
+        "satz": "gruppeBildungVerwaltung"
+      }
+    ],
+    "geburt": {
+      "name": "guidedBirthEntryChildsNameNot",
+      "geburtsdatum": "guidedBirthEntryDateOfBirthNot",
+      "beziehung": "guidedBirthEntryRelationship",
+      "beziehungVorgabe": "leiblich",
+      "personGeburtsdatum": "birthDate",
+      "assistent": "gebwiz",
+      "ereignis": "geburt"
+    },
+    "feldWarnung": [
+      {
+        "bereich": "administration",
+        "feld": "seedPhraseStorageLocation",
+        "satz": "kryptoSeedWarnungVorFeld"
+      }
+    ],
+    "dissolvedAreas": {
+      "assets": {
+        "satz": "kreiseBereichVermoegenAufgeloest"
+      }
+    },
+    "hintBehindInfo": [
+      {
+        "liste": "childrenAndDependants",
+        "unterfeld": "legalRepresentationParental"
+      }
+    ],
+    "codeFields": {
+      "identity.nationality": "country-codes"
+    },
+    "geruestPlaetze": [
+      {
+        "id": "A1",
+        "fachgruppe": true
+      },
+      {
+        "id": "A2",
+        "fachgruppe": true
+      },
+      {
+        "id": "A3",
+        "fachgruppe": true
+      },
+      {
+        "id": "B",
+        "satz": "geruestTitelB"
+      },
+      {
+        "id": "C",
+        "satz": "geruestTitelC"
+      },
+      {
+        "id": "D",
+        "satz": "geruestTitelD",
+        "darstellung": "dokumente"
+      },
+      {
+        "id": "E",
+        "satz": "geruestTitelE",
+        "darstellung": "fristen"
+      },
+      {
+        "id": "F",
+        "satz": "geruestTitelF",
+        "hoechstensFelder": 1
+      }
+    ],
+    "dateYears": {
+      "born": 1900,
+      "earliest": 1800,
+      "yearsAhead": 50
+    },
+    "inputTypes": {
+      "email": {
+        "spaces": "none",
+        "letters": "lower"
+      },
+      "tel": {
+        "spaces": "single",
+        "letters": "keep"
+      },
+      "numeric": {
+        "spaces": "keep",
+        "letters": "keep"
+      },
+      "iban": {
+        "spaces": "single",
+        "letters": "upper"
+      }
+    },
+    "personFields": {
+      "first": "givenName",
+      "last": "familyName",
+      "second": "secondLastName",
+      "lastFirst": "displayFamilyNameFirst",
+      "bornAs": "birthName",
+      "born": "birthDate",
+      "bornYear": "yearOfBirthIfTheExactDayIs",
+      "bornIn": "birthPlace",
+      "sex": "gender",
+      "citizenship": "nationality",
+      "civilStatus": "maritalStatus",
+      "reachPhone": "telephone",
+      "reachMail": "email",
+      "birthRecordAt": "birthCertificateStorage",
+      "marriageRecordAt": "marriageCertificateStorage",
+      "familyBookAt": "familyRegisterBookStorage"
+    },
+    "personEntries": {
+      "textKey": "menschenRegister",
+      "fields": {
+        "full": "name",
+        "first": "givenName",
+        "last": "familyName",
+        "born": "birthDate",
+        "bornYear": "yearOfBirthIfTheExactDayIs",
+        "bornIn": "birthPlace"
+      },
+      "registerNames": {
+        "name": "name",
+        "familyName": "familyName",
+        "givenName": "givenName",
+        "beziehung": "relationship",
+        "birthDate": "birthDate",
+        "yearOfBirthIfTheExactDayIs": "birthYear",
+        "birthPlace": "birthPlace",
+        "tel": "telephone",
+        "email": "email",
+        "street": "street",
+        "houseNumber": "houseNumber",
+        "postalCode": "postalCode",
+        "city": "city",
+        "institution": "institution",
+        "verstorben": "deceased"
+      },
+      "requestable": [
+        "name",
+        "familyName",
+        "givenName",
+        "birthDate",
+        "birthYear",
+        "birthPlace",
+        "street",
+        "houseNumber",
+        "postalCode",
+        "city",
+        "telephone",
+        "deceased"
+      ],
+      "previousKeys": [
+        [
+          "geburtsdatum",
+          "birthDate"
+        ],
+        [
+          "geburtsjahr",
+          "yearOfBirthIfTheExactDayIs"
+        ],
+        [
+          "geburtsort",
+          "birthPlace"
+        ]
+      ],
+      "formFields": [
+        {
+          "id": "name",
+          "typ": "text",
+          "inContacts": true
+        },
+        {
+          "id": "familyName",
+          "typ": "text",
+          "inContacts": true
+        },
+        {
+          "id": "givenName",
+          "typ": "text",
+          "inContacts": true
+        },
+        {
+          "id": "beziehung",
+          "typ": "text",
+          "inContacts": true
+        },
+        {
+          "id": "birthDate",
+          "typ": "datum",
+          "keineZukunft": true,
+          "birthYearFloor": true
+        },
+        {
+          "id": "yearOfBirthIfTheExactDayIs",
+          "typ": "text",
+          "eingabeTyp": "numeric"
+        },
+        {
+          "id": "birthPlace",
+          "typ": "text"
+        },
+        {
+          "id": "gender",
+          "typ": "auswahl",
+          "sensibel": true,
+          "optionen": [
+            {
+              "wert": "m"
+            },
+            {
+              "wert": "w"
+            },
+            {
+              "wert": "d"
+            },
+            {
+              "wert": "x"
+            },
+            {
+              "wert": "k"
+            }
+          ]
+        },
+        {
+          "id": "tel",
+          "typ": "text",
+          "eingabeTyp": "tel",
+          "inContacts": true
+        },
+        {
+          "id": "email",
+          "typ": "text",
+          "eingabeTyp": "email",
+          "inContacts": true
+        },
+        {
+          "id": "street",
+          "typ": "text",
+          "inContacts": true
+        },
+        {
+          "id": "houseNumber",
+          "typ": "text",
+          "inContacts": true
+        },
+        {
+          "id": "postalCode",
+          "typ": "text",
+          "inContacts": true
+        },
+        {
+          "id": "city",
+          "typ": "text",
+          "inContacts": true
+        },
+        {
+          "id": "adresse",
+          "typ": "text",
+          "nurMitWert": true,
+          "nurAnzeige": true,
+          "replacedByAddress": true
+        },
+        {
+          "id": "aufgabe",
+          "typ": "text"
+        },
+        {
+          "id": "institution",
+          "typ": "ref",
+          "entitaet": "institution"
+        },
+        {
+          "id": "anmerkung",
+          "typ": "text"
+        },
+        {
+          "id": "nichtMitgeben",
+          "typ": "checkbox",
+          "mark": "withhold"
+        },
+        {
+          "id": "verstorben",
+          "typ": "checkbox",
+          "mark": "deceased"
+        }
+      ],
+      "stored": [
+        "name",
+        "familyName",
+        "givenName",
+        "beziehung",
+        "birthDate",
+        "yearOfBirthIfTheExactDayIs",
+        "birthPlace",
+        "tel",
+        "email",
+        "street",
+        "houseNumber",
+        "postalCode",
+        "city",
+        "adresse",
+        "aufgabe",
+        "fachrichtung",
+        "notariatsnummer",
+        "anmerkung"
+      ],
+      "further": [
+        "email",
+        "street",
+        "houseNumber",
+        "postalCode",
+        "city",
+        "anmerkung"
+      ]
+    },
+    "addressFields": {
+      "street": "street",
+      "number": "houseNumber",
+      "postcode": "postalCode",
+      "town": "city"
+    },
+    "subfieldsKeptUnderFormerKey": [
+      "persoenliches.abhaengige_personen/wer",
+      "verwaltung.wohnungsschluessel_ort/anmerkung"
+    ],
+    "personalDeadlineFields": [
+      "idDocuments",
+      "residencePermit"
+    ],
+    "supplyHeadcountField": "numberOfPeopleForTheSupply",
+    "supplies": [
+      {
+        "perPersonAndDay": 2,
+        "days": 10,
+        "amountPlaceholder": "liter",
+        "texts": {
+          "title": "krisenvorsorgeBedarfTitel",
+          "sentence": "krisenvorsorgeBedarfText",
+          "person": "krisenvorsorgeBedarfPersonEinzahl",
+          "persons": "krisenvorsorgeBedarfPersonMehrzahl",
+          "derived": "krisenvorsorgeBedarfHerkunftAbgeleitet",
+          "entered": "krisenvorsorgeBedarfHerkunftUeberschrieben",
+          "source": "krisenvorsorgeBedarfQuelle"
+        }
+      }
+    ],
+    "personGaps": {
+      "name": { "text": "lueckeLabelName", "anyOf": ["first", "last"], "core": true },
+      "geburtsdatum": { "text": "lueckeLabelGeburtsdatum", "anyOf": ["born"], "orYear": "bornYear", "core": true },
+      "geburtsort": { "text": "lueckeLabelGeburtsort", "anyOf": ["bornIn"] },
+      "adresse": { "text": "lueckeLabelAdresse", "address": true },
+      "kontakt": { "text": "lueckeLabelKontakt", "anyOf": ["reachPhone", "reachMail"] }
+    },
+    "explicitlyNone": {
+      "health": {
+        "allergiesMedicationFoodOther": "ausdruecklichKeineAllergien",
+        "medicationOngoing": "ausdruecklichKeineMedikamente",
+        "chronicConditionsDiagnoses": "ausdruecklichKeineDiagnosen",
+        "operationsProcedures": "ausdruecklichKeineOperationen",
+        "implantsProsthesesPacemakers": "ausdruecklichKeineMedizinprodukte"
+      }
+    },
+    "funeralField": "typeOfFuneral",
+    "occasions": {
+      "start": [
+        "arzt",
+        "geburt",
+        "umzug",
+        "eigene-vorsorge"
+      ],
+      "neverSuggested": [
+        "todesfall"
+      ],
+      "sensitivePreselected": [
+        "arzt"
+      ]
+    },
+    "events": {
+      "civilStatus": "familienstand",
+      "death": "tod",
+      "attachedField": [
+        "familienstand",
+        "tod"
+      ]
+    },
+    "lifeSituationByCivilStatus": {
+      "getrennt": "trennung-scheidung",
+      "geschieden": "trennung-scheidung",
+      "verwitwet": "verwitwung"
+    },
+    "helpTopics": {
+      "password": "depot-anlegen-passwort",
+      "storage": "speichern-sicherung"
+    }
+  }
+}

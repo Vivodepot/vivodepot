@@ -45,7 +45,7 @@ test('[Umschlag·Stapel] jede Stapelzeile trägt in `vc` den Umschlag ihrer cert
   const templateJws = await V._signJWS(template, key);
   const einreichungJws = await V._signJWS({ submissionId: 's1' }, key);
   const zeilen = [{ nr: 1, gueltig: true, bestaetigt: true, daten: { anbieterId: 'institution/umschlag-de', anbieterName: 'U', anbieterTyp: 'institution/x-de', publicKeyJwk: pub, templates: [template], templatesJws: [templateJws], einreichungJws, submissionId: 's1' } }];
-  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { anbieterPruefung: { abgeschaltet: true } });
+  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { verzeichnis: V.officeRegisterNew(), anbieterPruefung: { abgeschaltet: true } });
   assert.equal(lauf.ausgestellt, 1, JSON.stringify(lauf.zeilen.map((z) => z.grund)));
   const z = lauf.zeilen[0];
   const certJws = z.bundle && (z.bundle.providerCredentialJws || z.bundle.certJws);

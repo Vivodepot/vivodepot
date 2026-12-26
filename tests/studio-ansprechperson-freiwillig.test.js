@@ -19,10 +19,12 @@ const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-
 
 const WURZEL = path.join(__dirname, '..');
 const KOPIEN = ['vivodepot-studio.html', 'vivodepot-vc-issuer.html', path.join('docs', 'template-generator', 'submission-schema.json')];
-const lies = (rel) => fs.readFileSync(process.env.S_C_STAND ? path.join(process.env.S_C_STAND, rel) : path.join(WURZEL, rel), 'utf8');
+const { schemataEinsetzen, SCHEMA_PFAD } = require('../tools/lib/schemata-einsetzen.js');
+const STAND = process.env.S_C_STAND || WURZEL;
+const lies = (rel) => schemataEinsetzen(fs.readFileSync(path.join(STAND, rel), 'utf8'), path.join(STAND, SCHEMA_PFAD));   // Studio und Aussteller mit eingesetztem Schema
 const nativ = (x) => JSON.parse(JSON.stringify(x));
 
-/* Das Einreich-Schema steht in den HTML-Dateien als Objekt-Literal, in docs als Datei: von „$id“ rückwärts zur öffnenden Klammer. */
+/* Das Einreich-Schema steht in den gefertigten HTML-Dateien als Objekt-Literal, in docs als Datei: von „$id“ rückwärts zur öffnenden Klammer. */
 function einreichSchema(text) {
   const i = text.indexOf('"$id": "https://vivodepot.de/schemas/submission-schema.json"');
   assert.ok(i > 0, 'Einreich-Schema nicht gefunden');

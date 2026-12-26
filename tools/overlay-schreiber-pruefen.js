@@ -98,6 +98,12 @@ function pruefen(text) {
   return { stellen, ungedeckt, verwaist };
 }
 
+/* Eine Quelldatei, die der Bau einsetzt (crypto/, formats/ …), schreibt kein Overlay: jeder Aufruf dort ist ein Fund, die Positivliste gilt nur im Kern. */
+function inQuelldateien(texte) {
+  const { functionAtLine } = require('./lib/source-files.js');
+  return Object.entries(texte).flatMap(([datei, text]) => pruefen(text).stellen.map((s) => datei + ':' + s.zeile + ' ' + functionAtLine(text, s.zeile)));
+}
+
 if (require.main === module) {
   const i = process.argv.indexOf('--datei');
   const datei = i > 0 ? process.argv[i + 1] : path.join(__dirname, '..', 'vivodepot.html');
@@ -106,6 +112,8 @@ if (require.main === module) {
     + r.stellen.filter((s) => !s.gedeckt && s.grund).length + ' über die Positivliste.');
   for (const s of r.ungedeckt) console.log('  UNGEDECKT Z. ' + s.zeile + ': ' + s.schluessel);
   for (const k of r.verwaist) console.log('  VERWAIST in der Positivliste: ' + k);
-  process.exitCode = (r.ungedeckt.length || r.verwaist.length) ? 1 : 0;
+  const fremd = inQuelldateien(require('./lib/source-files.js').textsOf(path.join(__dirname, '..')));
+  for (const s of fremd) console.log('  IN EINER QUELLDATEI: ' + s);
+  process.exitCode = (r.ungedeckt.length || r.verwaist.length || fremd.length) ? 1 : 0;
 }
-module.exports = { pruefen, POSITIV, SCHREIBER };
+module.exports = { pruefen, inQuelldateien, POSITIV, SCHREIBER };

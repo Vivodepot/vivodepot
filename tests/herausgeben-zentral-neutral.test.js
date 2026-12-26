@@ -101,7 +101,7 @@ test('7) U2-ADR-059: „Ganzes Depot" trägt nur noch die Gesamt-PDF — Karte/Q
   const { V, src } = ladeKern();
   // Der frühere Sub-Chooser ist weg.
   assert.equal(typeof V.flowHerausgebenGanzesDepot, 'undefined', 'flowHerausgebenGanzesDepot entfernt');
-  // Und im Herausgeben-Türen-Kern gibt es keine Notfallkarte-/QR-Marker mehr (die leben jetzt in renderNotfall).
+  // Und im Herausgeben-Türen-Kern gibt es keine Notfallkarte-/QR-Marker mehr (die leben jetzt in renderQuickView).
   const fn = src.slice(src.indexOf('function flowHerausgebenZentral'), src.indexOf('function flowHerausgeben(sektorId)'));
   assert.ok(!fn.includes('data-hg-notfallkarte'), 'keine Notfallkarte mehr im Herausgeben-Weg');
   assert.ok(!fn.includes('data-hg-qr'), 'kein Notfall-QR mehr im Herausgeben-Weg');

@@ -1,0 +1,35 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "vivodepot-widerruf-eigen",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 3,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "nurImport",
+      "label",
+      "akzeptiert",
+      "einlesen",
+      "erkennen",
+      "parse"
+    ],
+    "id": "vivodepot-widerruf-eigen",
+    "kategorie": "depot",
+    "nurImport": true,
+    "akzeptiert": ".jsonld,application/ld+json",
+    "einlesen": {
+      "wandler": "vivodepot-widerruf-eigen.einlesen@1"
+    },
+    "erkennen": {
+      "wandler": "vivodepot-widerruf-eigen.erkennen@1"
+    },
+    "parse": {
+      "wandler": "ohne-felder.parse@1"
+    },
+    "texteGetter": {
+      "label": "importEigenerWiderrufLabel"
+    }
+  }
+}

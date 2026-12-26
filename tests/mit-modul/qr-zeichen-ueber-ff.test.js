@@ -5,6 +5,7 @@
    ECI 26 (ISO/IEC 18004, ECI-Kennung 26 = UTF-8), ein unabhängiger Leser (jsQR) liest denselben Text zurück, in allen drei Anwendungen.
    Reiner ASCII-Text bleibt ohne ECI (gleicher QR wie bisher). */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,7 +17,7 @@ const ANWENDUNGEN = ['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio
 const TEXT = '€ ő αβγ Жж 中 𠀋';
 
 function qrAus(datei, umbau = (q) => q) {
-  const html = umbau(fs.readFileSync(path.join(REPO, datei), 'utf8'));
+  const html = umbau(mitBibliothekenLesen(path.join(REPO, datei)));
   const a = html.indexOf('<script id="qrcode_VivodepotInline">');
   assert.ok(a >= 0, datei + ': QR-Block gefunden');
   const b = html.indexOf('</script>', a);
@@ -58,7 +59,7 @@ for (const datei of ANWENDUNGEN) {
 
 test('[QR·Gleich] der QR-Block ist in Kern, Lese-App und Studio byte-gleich (eine Stelle)', () => {
   const bloecke = ANWENDUNGEN.map((d) => {
-    const html = fs.readFileSync(path.join(REPO, d), 'utf8');
+    const html = mitBibliothekenLesen(path.join(REPO, d));
     const a = html.indexOf('<script id="qrcode_VivodepotInline">');
     return html.slice(a, html.indexOf('</script>', a));
   });

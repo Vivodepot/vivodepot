@@ -4,7 +4,7 @@
 **Datum:** 04.10.2026
 **Kategorie:** ARCHITEKTUR, GERÜST/TEMPLATE, STANDARDS
 **Status heute:** gilt
-**Betrifft:** `vivodepot.html` (`TEXTSATZ_REGELN_EINGEBAUT`, `_textsatzRegelnPruefen`, `textsatzWaehrung`, `_rechtsraumAbWerkModul`, `_rechtsraumRegelnGrund`, `validateRechtsraumModul`, `_RECHTSRAUM_MODUL_SCHLUESSEL`, `IMPORT_FORMATE` Eintrag `elster`, `_elsterFelder`, `codeListeAnmelden`, `codeListeAnzeigeName`, `ISO4217_PIN`, `iso4217Einlesen`, `iso4217CodesImGebrauch`, `iso4217Abgleich`, Region CODE-LISTEN), `vivodepot-lesen.html` (`TEXTSATZ_REGELN_EINGEBAUT`, `_textsatzRegelnPruefen`), `vivodepot-studio.html` (Vorlage `notariat`, `VD_CODE_LISTEN.iso4217`), `tools/rechtsraum-de-modul.json`, `docs/rechtsraum-modul/rechtsraum-modul-schema.json` (`regeln`), `code-listen/iso4217.json`, `tools/waehrung-fest-erheben.js`, `tools/rechtsraum-zusammenstellung-leser-pruefen.js` (`WAEHRUNG_LESER`, `WAEHRUNG_DIREKT`).
+**Betrifft:** `vivodepot.html` (`TEXTSATZ_REGELN_EINGEBAUT`, `_textsatzRegelnPruefen`, `textsatzWaehrung`, `_rechtsraumAbWerkModul`, `_rechtsraumRegelnGrund`, `validateRechtsraumModul`, `_RECHTSRAUM_MODUL_SCHLUESSEL`, `IMPORT_FORMATE` Eintrag `elster`, `_elsterFelder`, `codeListeAnmelden`, `codeListeAnzeigeName`, `officialList`, `officialListLoad`, `officialListCodesInUse`, `officialListCompare`, Region CODE-LISTEN), `vivodepot-lesen.html` (`TEXTSATZ_REGELN_EINGEBAUT`, `_textsatzRegelnPruefen`), `vivodepot-studio.html` (Vorlage `notariat`, `VD_CODE_LISTEN.iso4217`), `tools/rechtsraum-de-modul.json`, `docs/rechtsraum-modul/rechtsraum-modul-schema.json` (`regeln`), `code-listen/iso4217.json`, `tools/waehrung-fest-erheben.js`, `tools/rechtsraum-zusammenstellung-leser-pruefen.js` (`WAEHRUNG_LESER`, `WAEHRUNG_DIREKT`).
 **Bezug:** U2-ADR-337 (Vorgänger: die Währung als Regel des Sprachmoduls, mit eingebautem Rückfall EUR), U2-ADR-504 §3 (Rechtsraum als Modul im Kern: der Rechtsraum der Zusammenstellung), U2-ADR-255 (Rechtsraum an der Format-Definition), U2-ADR-494 (Region CODE-LISTEN), Befund WAEHRUNG-FEST-EUR (in der Befund-Ratsche).
 
 ## Frage
@@ -21,6 +21,14 @@ Bis hierher stand `waehrung: 'EUR'` als eingebauter Wert im Gerüst (`TEXTSATZ_R
 6. **ISO 4217, Weg wie OPS.** SIX stellt die Liste im Auftrag der ISO frei bereit, regelt ihre Weitergabe aber nicht (gemessen 03. und 04.10.2026). Mitgeliefert werden nur die Codes, die ausgelieferte Templates verwenden: EUR, USD, GBP, CHF (`code-listen/iso4217.json`, `status: seed`, Fassung der amtlichen Liste vom 2026-09-17; jeder Code geprüft mit `node tools/codelisten-amtlich-abgleich.js --iso4217 <list-one.xml>`). Im Gerüst steht als Anzeige nur der Code; den Namen liefert das Sprachmodul unter `codeliste:iso4217/<Code>.anzeige`, ohne Eintrag bleibt es beim Code. Die Liste trägt keine Hinweispflicht im Exemplar; die Quellenangabe steht in `NOTICE.md` und `THIRD_PARTY_LICENSES` (Gegenlesung, 04.10.2026, Option iii). Die vollständige Liste lädt die Person selbst (Einstellungen); der Kern prüft sie gegen einen Pin (Veröffentlichung 2026-09-17, 47 491 Byte, SHA-256) und hält sie nur im Arbeitsspeicher. **Sie wirkt nicht auf Felder** (Gegenlesung, 04.10.2026, Variante a): sie prüft die Codes der Templates und Module — mitgelieferte Liste, `regeln.waehrung` der Rechtsraum-Templates und Sprachmodule, an ISO 4217 gebundene Felder aus dem Studio — gegen die amtliche Fassung; ohne geladene Liste gegen die mitgelieferten Codes. Ein Code außerhalb ist rot und wird mit Fundort genannt. Die System-URI `urn:iso:std:iso:4217` ist eingefroren.
 7. **Zählung.** `tools/waehrung-fest-erheben.js --ausgeliefert` zählt feste Währungen in ausgelieferten Ausgabewegen außerhalb von Template, Format-Definition und Codeliste; Grundlinie `tools/waehrung-fest-grundlinie.json`, nur sinkend. Derselbe Lauf zählt jeden Leser der Währungsregel außerhalb von `textsatzWaehrung()`; Soll 0.
 8. **Leser bei `null`.** Kein Betrag zeigt heute eine Währung an, kein Export schreibt ein Währungsfeld: `textsatzWaehrung()` hat außer den Proben keinen Aufrufer. Die Abnahme „bei null sichtbar ‚Währung nicht festgelegt‘, kein Exportfeld“ ist darum eine **Regel für jeden künftigen Leser** (`tools/rechtsraum-zusammenstellung-leser-pruefen.js`, Liste `WAEHRUNG_LESER`): jeder Aufruf von `textsatzWaehrung()` steht dort mit `art` und seinem Verhalten bei `null`; eine Anzeige muss `STRINGS.waehrungNichtFestgelegt` nennen, ein Export erklären, dass er kein Währungsfeld schreibt; sonst rot. Dasselbe gilt für jede **direkte** Lesung des Währungsfelds aus Datei, Format oder Template (`.waehrung`, `['waehrung']`, destrukturiert) außerhalb von `textsatzWaehrung()`: Liste `WAEHRUNG_DIREKT` (Kern) bzw. `WAEHRUNG_DIREKT_LESEN` (Lese-App). Studio und Issuer lesen das Feld nicht.
+
+## Nachtrag 24.12.2026: Pin und Leser der amtlichen Liste stehen außerhalb des Kerns (zu Nr. 6)
+
+Entscheidung vom 19.12.2026 „Alles raus aus dem Kern“. Der Pin (Veröffentlichungsdatum, Größe, SHA-256), die Kennung der Liste und der Anfang der
+Textkennungen stehen am Eintrag der Liste (`official` in `code-listen/iso4217.json`, von dort im Modul der Codelisten). Die Datei `list-one.xml` liest
+`formats/currency-list.js`. Unverändert im Kern: Er prüft Größe, Prüfsumme und Fassung gegen den Pin, setzt die Obergrenze der Dateigröße und hält die
+Liste nur im Arbeitsspeicher. Der Pin kommt allein aus dem Modul ab Werk, nie aus einer eingelassenen Vorlage. Fehlt eine Angabe, gibt es den Weg nicht;
+eine unvollständige oder doppelte Angabe baut kein Produkt.
 
 ## Was diese Entscheidung nicht leistet
 
@@ -70,9 +78,11 @@ konformitaet:
       - tests/iso4217-selbst-laden.test.js "[ISO 4217·Abgleich·Rot-Beweis] ein Template-Feld aus dem Studio (codeSystem ISO 4217) mit einem Code außerhalb ist rot"
       - tests/iso4217-selbst-laden.test.js "[ISO 4217·Abgleich·Rot-Beweis] ohne Liste: ein Modul-Code außerhalb der mitgelieferten Codes ist rot"
       - tests/iso4217-selbst-laden.test.js "[ISO 4217·selbst laden·Rot-Beweis] eine andere Datei, eine andere Fassung, eine Liste ohne Codes werden abgewiesen"
+      - tests/iso4217-selbst-laden.test.js "[ISO 4217·Modul·Rot-Beweis] ohne vollständige Angabe gibt es keinen Knopf und keinen Stand"
+      - tests/iso4217-selbst-laden.test.js "[ISO 4217·Bau·Rot-Beweis] eine unvollständige oder doppelte Angabe baut kein Produkt"
       - tests/iso4217-selbst-laden.test.js "[ISO 4217·Wächter] die amtliche Liste liegt nicht im Repo — mitgeliefert sind nur die Codes der Templates"
       - tests/codeliste-iso4217.test.js "[ISO 4217·Nur verwendete Codes] jeder Code der Liste wird von einem ausgelieferten Template verwendet"
-      - tests/codeliste-iso4217.test.js "[ISO 4217·Gerüst] die Liste trägt als Anzeige nur den Code, und die Kern-Region trägt keine Lizenzzeile dafür"
+      - tests/codeliste-iso4217.test.js "[ISO 4217·Gerüst] die Liste trägt als Anzeige nur den Code, und das Modul trägt keine Lizenzzeile dafür"
       - tests/code-listen-lizenzhinweise-im-kern.test.js "[CODE-LISTEN·Lizenz] hinweispflicht: false trägt nur die benannte Liste, und ihre Quellenangabe steht in NOTICE und THIRD_PARTY_LICENSES"
   - aussage: >-
       Im Ausgelieferten steht keine feste Währung außerhalb von Template, Format-Definition und Codeliste; ELSTER trägt EUR
@@ -93,6 +103,6 @@ konformitaet:
     pruefung:
       - tests/waehrung-aus-dem-template.test.js "[U2-ADR-480·P13·Währung] jeder Leser von textsatzWaehrung() steht mit seinem Verhalten bei null auf der Positivliste"
       - tests/waehrung-aus-dem-template.test.js "[U2-ADR-480·P13·Währung·Rot-Beweis] ein Betrag ohne „Währung nicht festgelegt“ oder ohne erklärtes Verhalten bei null ist rot"
-      - tests/waehrung-aus-dem-template.test.js "[U2-ADR-480·P13·Währung·direkt] jede direkte Lesung von .waehrung steht namentlich auf der Liste — ELSTER mit seinem Verhalten bei null"
+      - tests/waehrung-aus-dem-template.test.js "[U2-ADR-480·P13·Währung·direkt] jede direkte Lesung von .waehrung steht namentlich auf der Liste"
       - tests/waehrung-aus-dem-template.test.js "[U2-ADR-480·P13·Währung·direkt·Rot-Beweis] eine neue direkte Lesung aus Datei, Format oder Template ist rot"
 ```

@@ -73,7 +73,7 @@ async function isikDokumenteBauen(cache) {
   // besteht die amtliche Datei die Prüfung nicht, ist der Einlass falsch gebaut — dann bricht das Werkzeug ab.
   const kdlDatei = path.join(cache, 'dvmd.kdl.r4#2025.0.1', 'package', 'codesystem-kdl.xml.json');
   if (!fs.existsSync(kdlDatei)) throw new Error('Paket fehlt im Cache: dvmd.kdl.r4#2025.0.1');
-  const ein = await V.kdlEinlesen('codesystem-kdl.xml.json', new Uint8Array(fs.readFileSync(kdlDatei)));
+  const ein = await V.loadTerms('kdl', 'codesystem-kdl.xml.json', new Uint8Array(fs.readFileSync(kdlDatei)));
   if (!ein.ok) throw new Error('Die amtliche KDL besteht den Einlass nicht: ' + ein.grund);
   V.akteurSelbstErklaeren('Maria Mustermann');
   V.sektorFeldSetzen('identity', 'givenName', 'Maria');
@@ -85,11 +85,11 @@ async function isikDokumenteBauen(cache) {
   const mappeId = V.mappeEintragHinzufuegen({ beschriftung: 'Vorsorgevollmacht (Scan)', dateiname: 'scan.pdf', mime: 'application/pdf', groesse: 40, bereich: 'advanceCare', inhalt: scan });
   const doc = V.dokumentAnlegen({ typ: 'enduring-power-of-attorney', sektorId: 'advanceCare', name: 'Vorsorgevollmacht', gueltigAb: '2025-03-01' });
   V.dokumentSetzen(doc.id, 'mappeRef', { ref: mappeId });
-  const kdl = Object.fromEntries(Object.entries(V.KDL_GEBRAUCHT).map(([k, code]) => [k, { system: V.KDL_SYSTEM, code }]));
-  const T = Object.assign({}, V.IPS_BEGRIFFE.isik, kdl);
+  const kdl = Object.fromEntries(Object.entries(V.termSource('kdl').codes).map(([k, code]) => [k, { system: V.termSource('kdl').system, code }]));
+  const T = Object.assign({}, V.TERMINOLOGY.isik, kdl);
   const codes = ['kdlVollmacht', 'kdlPatienteneigen', 'xdsTyp', 'xdsKlasse', 'einrichtung', 'fachrichtung'].map((k) => T[k].system + '|' + T[k].code);
   const anzeigetexte = anzeigetexteLesen(cache, codes);
-  const r = V.isikDokumente('2026-10-01T12:00:00Z', { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte });
+  const r = V.formatBundle('isik', '2026-10-01T12:00:00Z', { sensibel: true, urschriftBestaetigt: mappeId, anzeigetexte });
   if (!r.bundle || r.gruende.length) throw new Error('Generator lieferte nicht beide DocumentReferences: ' + r.gruende.join(', '));
   const nach = (code) => r.bundle.entry.map((e) => e.resource).find((d) => d.resourceType === 'DocumentReference' && d.type.coding[0].code === code);
   return { vollmacht: nach(T.kdlVollmacht.code), ips: nach(T.kdlPatienteneigen.code) };

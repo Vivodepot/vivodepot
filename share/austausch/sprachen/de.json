@@ -1,0 +1,33 @@
+{
+  "sprache": "de",
+  "schreibrichtung": "ltr",
+  "gebietsschema": "de-DE",
+  "bruecke": {
+    "fenstertitel": "An eine Stelle senden",
+    "titel": "An eine Stelle senden",
+    "hinweis-seite": "Diese Seite ist nicht Teil der {name}-Anwendung. Sie sendet ein Dokument, das Sie in {name} gewählt haben, an eine Stelle, die Gesundheitsdaten nach FHIR annimmt. Die Stelle erhält das Dokument lesbar. Ihr Passwort und Ihre Schlüssel kennt diese Seite nicht; Ihr Depot verlässt das Gerät nicht.",
+    "zeile-auftrag-was": "Dokument:",
+    "zeile-auftrag-an": "An:",
+    "zeile-auftrag-adresse": "Adresse:",
+    "zeile-auftrag-wer": "Auftrag von",
+    "knopf-auftrag-ja": "Senden",
+    "knopf-auftrag-nein": "Nicht senden",
+    "groesse-kb": "{zahl} KB",
+    "groesse-mb": "{zahl} MB",
+    "dokument": "{anzeige} ({groesse})",
+    "wer": "{name}",
+    "wer-unbekannt": "eine Anwendung ohne erkennbare Herkunft (zum Beispiel {name} vom Stick). Haben Sie nicht gerade selbst „An eine Stelle senden“ gewählt, senden Sie nichts.",
+    "abgelaufen": "Der Auftrag ist abgelaufen. Bitte in {name} neu wählen.",
+    "laeuft": "Wird gesendet …",
+    "angenommen": "Angenommen (HTTP {status})",
+    "angenommen-ort": "Angenommen (HTTP {status}): {ort}",
+    "abgelehnt": "Nicht angenommen (HTTP {status})",
+    "abgebrochen": "Nicht gesendet.",
+    "fehler-art": "Nicht gesendet. Die Stelle nimmt diese Dokumentart nicht an.",
+    "fehler-erreichbar": "Nicht gesendet. Die Stelle ist nicht erreichbar. Bitte später erneut versuchen.",
+    "fehler-anmeldung": "Nicht gesendet. Die Anmeldung bei der Stelle ist fehlgeschlagen.",
+    "fehler-adresse": "Nicht gesendet. Die hinterlegte Adresse der Stelle ist ungültig.",
+    "fehler-unklar": "Es ist nicht sicher, ob das Dokument angekommen ist. Bitte fragen Sie bei der Stelle nach, bevor Sie es erneut senden.",
+    "fehler-allgemein": "Nicht gesendet."
+  }
+}

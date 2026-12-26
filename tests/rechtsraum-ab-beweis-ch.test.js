@@ -57,6 +57,8 @@ test('[CH·Einlass] das Rechtsraum-Modul CH ist gültig und kommt über den Einl
   const { V, r } = await mitModul();
   assert.equal(r.angenommen, true, 'abgewiesen: ' + (r.grund || '') + ' ' + JSON.stringify(r.verworfene || []));
   assert.equal(V.getData().rechtsraumModule.length, 1);
+  // Angenommen heißt noch nicht wirksam: der Kern liest ein Modul nur, wenn auch die abgelegte Fassung gültig ist.
+  assert.equal(V.validateRechtsraumModul(V.getData().rechtsraumModule[0]), '', 'das abgelegte Modul ist ungültig und bliebe ohne Wirkung');
 });
 
 test('[CH·Quelle] jede Rechtsangabe trägt eine Fundstelle', () => {

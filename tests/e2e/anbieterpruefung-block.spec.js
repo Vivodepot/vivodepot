@@ -10,7 +10,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 // VD_AP_ISSUER=<pfad> nur für den Rot-Beweis des Kopfs gegen einen älteren Stand der Datei.
-const ISSUER_URL = 'file://' + (process.env.VD_AP_ISSUER || path.join(__dirname, '..', '..', 'vivodepot-vc-issuer.html'));
+const ISSUER_URL = require('../load-issuer.js').issuerUrl(process.env.VD_AP_ISSUER);
 const BILDER = process.env.VD_AP_BILDER || '';
 const BELEG = Buffer.from('Registerauszug HRB 12345 (Testbeleg)');
 const BELEG_HASH = crypto.createHash('sha256').update(BELEG).digest('hex');

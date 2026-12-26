@@ -8,6 +8,7 @@
    Es darf nichts als eingebettet geführt werden, was nicht im Code steht.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,7 +17,7 @@ const REPO = path.join(__dirname, '..');
 /* UMLENKBAR wie überall im Haus (`KERN_HTML_PATH`) — die stehende Regel „ein Prüfwerkzeug
    nimmt den zu prüfenden Gegenstand als Argument". Ohne die Umlenkung liesse sich der
    Rot-Beweis der DOCX-Streichung nur führen, indem man die echte Datei anfasst. */
-const HTML = fs.readFileSync(process.env.KERN_HTML_PATH || path.join(REPO, 'vivodepot.html'), 'utf8');
+const HTML = mitBibliothekenLesen(process.env.KERN_HTML_PATH || path.join(REPO, 'vivodepot.html'));
 const SBOM = JSON.parse(fs.readFileSync(path.join(REPO, 'vivodepot.sbom.cdx.json'), 'utf8'));
 const TPL = fs.readFileSync(path.join(REPO, 'THIRD_PARTY_LICENSES'), 'utf8');
 

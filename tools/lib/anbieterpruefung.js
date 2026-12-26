@@ -19,7 +19,8 @@
    beider Felder ist das Signal.
    ════════════════════════════════════════════════════════════════════════════ */
 
-const METHODEN = Object.freeze(['registerauszug', 'email-bestaetigung', 'ausweis-von-hand']);
+// Dieselbe Liste wie im Aussteller, aus seinem Rezept. Ohne sie wird keine Prüfung angenommen.
+const METHODEN = Object.freeze((require('./issuer-rezept-oeffentlich.json').checkMethods || []).map((m) => m.id));
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 const ISO_DATUM = /^\d{4}-\d{2}-\d{2}/;
 

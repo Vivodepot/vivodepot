@@ -117,3 +117,36 @@ test('Gegenprobe: ein zweiter Import in ein bereits bewohntes Zieldepot übersch
   assert.ok(ergebnis.restUebersprungen.includes('angehoerigen_passwort_ort'),
     'der übersprungene Schlüssel muss gemeldet werden, sonst ist der Verlust wieder still');
 });
+
+/* Selbst-Einlass-Sperre beim Einlesen eines ganzen Depots (25.12.2026): ein Modul aus der Datei kommt mit, wirkt aber erst nach einer Wahl. Ob es
+   wirkt, steht im Arbeitsspeicher am Objekt; die Kopie trug keine Marke, und das Modul wirkte bis zum nächsten Öffnen. Die Fächer kommen aus
+   dem Register und der Mitnahme-Liste, ein neues ist damit von selbst dabei. */
+const markenZeile = '    _depotModuleNichtGewaehltMarkieren({ [schluessel]: data[schluessel] });';
+function wirksameModule(V) {
+  V.setData(V.leeresDepot());
+  V.akteurSelbstErklaeren('Tester');
+  const faecher = V.EINLASS_REGISTER.map((r) => r.slot).filter((s) => V.VOLLIMPORT_MITNEHMEN_SCHLUESSEL.includes(s));
+  for (const s of faecher) V.getData()[s] = [{ name: 'zz-' + s, id: 'zz-' + s, kennung: 'zz-' + s, herkunft: 'zz-fremd', sprache: 'xx', rechtsraum: 'XX', format: 'zz', version: '1.0.0', moduleVersion: 1 }];
+  const text = JSON.stringify(V.vollExportJSON({ sensibel: true }));
+  V.setData(V.leeresDepot());
+  V.importAnwenden(V.importPlan('json', text), {});
+  const da = faecher.filter((s) => (V.getData()[s] || []).length === 1);
+  return { da, wirken: da.filter((s) => !V._depotModulNichtGewaehlt(s, V.getData()[s][0])) };
+}
+test('[Umzug·Modul] ein Modul aus dem eingelesenen Depot kommt mit und wirkt erst nach einer Wahl, je Fach', () => {
+  const { da, wirken } = wirksameModule(ladeKern().V);
+  assert.ok(da.length >= 9, 'Vorbedingung: die Module kommen mit: ' + da.join(', '));
+  assert.deepEqual(wirken, []);
+});
+test('[Umzug·Modul·Rot-Beweis] ohne die Marke wirken alle', () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  assert.equal(kern.split(markenZeile).length, 2, 'Anker trifft genau einmal');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'umzug-modul-'));
+  try {
+    const ziel = path.join(tmp, 'vivodepot.html');
+    fs.writeFileSync(ziel, kern.replace(markenZeile, ''));
+    const { da, wirken } = wirksameModule(ladeKern({ htmlPfad: ziel, backen: true }).V);
+    assert.deepEqual(wirken, da);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

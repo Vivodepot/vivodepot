@@ -31,7 +31,7 @@ function traegtNeu(p, name) {
 /* ── die Stufe ──────────────────────────────────────────────────────────────── */
 
 test('[Stufe 88] ein Depot auf Schema 87 mit deutschen Personen-Schlüsseln trägt die Werte danach unter den englischen Namen', () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
   const d = { schemaVersion: 87, menschen: [altePerson()], sektoren: {} };
   V.depotNormalisieren(d);
   traegtNeu(d.menschen[0], 'nach der Stufe');
@@ -39,7 +39,7 @@ test('[Stufe 88] ein Depot auf Schema 87 mit deutschen Personen-Schlüsseln trä
 });
 
 test('[Stufe 88·Vorrang] steht der englische Name schon, gewinnt er; der deutsche wird entfernt', () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
   const p = Object.assign(altePerson(), { [NEU.ort]: 'Bonn' });
   const d = { schemaVersion: 87, menschen: [p], sektoren: {} };
   V.depotNormalisieren(d);
@@ -48,7 +48,7 @@ test('[Stufe 88·Vorrang] steht der englische Name schon, gewinnt er; der deutsc
 });
 
 test('[Stufe 88·Sicherung] trägt eine Person beide Namen mit verschiedenen Werten, bleibt der alte in _migrationSicherung88 — nie im Export', async () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
   const d = { schemaVersion: 87, sektoren: {},
     menschen: [Object.assign(altePerson(), { [NEU.ort]: 'Bonn' }), { id: 'p-gleich', name: 'Gleich', [ALT.datum]: WERTE.datum, [NEU.datum]: WERTE.datum }] };
   V.depotNormalisieren(d);
@@ -65,7 +65,7 @@ test('[Stufe 88·Sicherung] trägt eine Person beide Namen mit verschiedenen Wer
 });
 
 test('[Stufe 88·Idempotenz] zweimal normalisiert ist dasselbe wie einmal', () => {
-  const { V } = ladeKern({ blank: true });
+  const { V } = ladeKern({ blank: true, mitInhaltsModulen: true });
   const d = { schemaVersion: 87, menschen: [altePerson()], sektoren: {} };
   V.depotNormalisieren(d);
   const einmal = JSON.stringify(d.menschen);

@@ -88,9 +88,9 @@ test('[M26·Zeile] bei 375 px endet „eingelesen von <Stelle>“ unter „Zulet
   // Eingelesen über die Oberfläche: ein Medikationsplan (erfunden) mit Aussteller; die Übernahme trägt den Aussteller als Quelle.
   await schubfachOeffnen(page);
   await oeffneSektor(page, 'health');
-  await page.locator('#content [data-bmp-einlesen]').first().click();
-  await page.locator('input[data-bmp-datei]').setInputFiles({ name: 'medikationsplan.xml', mimeType: 'text/xml', buffer: Buffer.from(PLAN, 'utf8') });
-  await page.waitForSelector('[data-bmp-vorschau] .bmp-liste li', { state: 'visible' });
+  await page.locator('#content [data-scan-import]').first().click();
+  await page.locator('input[data-scan-file]').setInputFiles({ name: 'medikationsplan.xml', mimeType: 'text/xml', buffer: Buffer.from(PLAN, 'utf8') });
+  await page.waitForSelector('[data-scan-preview] .scan-list li', { state: 'visible' });
   await page.click('#m-ok');
   await zurUebersicht(page);
   await page.locator('[data-uebersicht-feld="health|medicationOngoing"]').scrollIntoViewIfNeeded();

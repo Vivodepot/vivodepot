@@ -147,3 +147,10 @@ pruefung: tests/anfrage-klartext.test.js#[Anfrage·Beschriftung] der Freigabe-Di
 pruefung: tests/anfrage-klartext.test.js#[Anfrage·Kopf] „Anfrage vom … · gilt bis …" mit deutschem Datum; „offen" steht nicht als Wort da
 pruefung: tests/anfrage-klartext.test.js#[Anfrage·Einzeln] einzeln entschieden wird an den Häkchen, ohne zweiten Weg (Häkchen in Gruppen, 17.11.2026)
 ```
+
+## Nachtrag 23.12.2026: die Beschriftungen stehen im Format-Modul
+
+Welche Kennung welche Beschriftung trägt, steht nicht mehr als Tabelle in der App und in der Lese-App, sondern einmal in der Zeile `answer` der
+Format-Angaben (`fieldTexts`, `valueTexts`, `tools/format-module/zuordnung-format-angaben-modul.json`). Beide Seiten lesen sie dort
+(`_anfrageBeschriftung`, `antwortBeschriftung`, `antwortWertText`). Die Sätze stehen weiter im Sprachmodul. Der Bau verlangt die Angabe.
+Probe: `tests/anfrage-klartext.test.js` [Anfrage·Beschriftung].

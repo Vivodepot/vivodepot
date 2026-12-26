@@ -30,6 +30,7 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { ohneGitUmgebung } = require('./lib/ohne-git-umgebung.js');
 
+const { mitBibliothekenLesen } = require('./lib/bibliotheken-einsetzen.js');
 const REPO = path.join(__dirname, '..');
 const LIB_JE_EINTRAG = Object.freeze({ 'jsPDF': 'jspdf', 'qrcode-generator': 'qrcode-generator', '@zxing/library': 'zxing-library' });
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
@@ -59,7 +60,7 @@ function nobleBibliothek(kern) {
 const NOBLE_PQ_TRAEGER = Object.freeze(['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html']);
 function traegerAusRepo(repo) {
   const raus = {};
-  for (const d of NOBLE_PQ_TRAEGER) { try { raus[d] = fs.readFileSync(path.join(repo, d), 'utf8'); } catch (_) { raus[d] = null; } }
+  for (const d of NOBLE_PQ_TRAEGER) { try { raus[d] = mitBibliothekenLesen(path.join(repo, d)); } catch (_) { raus[d] = null; } }
   return raus;
 }
 
@@ -152,7 +153,7 @@ if (require.main === module) {
   const arg = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
   const r = pruefen({
     text: fs.readFileSync(arg('datei', path.join(REPO, 'THIRD_PARTY_LICENSES')), 'utf8'),
-    kern: fs.readFileSync(arg('kern', path.join(REPO, 'vivodepot.html')), 'utf8'),
+    kern: mitBibliothekenLesen(arg('kern', path.join(REPO, 'vivodepot.html'))),
     traeger: traegerAusRepo(REPO),
     gitShow: gitShowAusRepo,
   });

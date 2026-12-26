@@ -131,26 +131,26 @@ module.exports = {
   async senden(app, k) {
     k.aufraeumen.push(async () => { for (const u of [...offen]) abrufen(u); });
     // App: „Sicher weitergeben“ am geöffneten Dokument
-    await app.locator('[data-mappe-shl]').first().click();
-    for (let i = 0; i < 6 && !(await app.locator('#shl-datei').isVisible().catch(() => false)); i++) {
+    await app.locator('[data-mappe-link]').first().click();
+    for (let i = 0; i < 6 && !(await app.locator('#link-share-datei').isVisible().catch(() => false)); i++) {
       const ok = app.locator('#modal-rueck.an #m-ok');
       if (await ok.isVisible().catch(() => false)) await ok.click(); else await app.waitForTimeout(400);
     }
     await app.waitForTimeout(2000);
-    const [dl] = await Promise.all([app.waitForEvent('download'), app.click('#shl-datei')]);
+    const [dl] = await Promise.all([app.waitForEvent('download'), app.click('#link-share-datei')]);
     const jwe = fs.readFileSync(await dl.path(), 'utf8');
     const antwort = hochladen(jwe, k.ziel, 'ausgang.jose');
     await app.waitForTimeout(1000);
-    await app.locator('#shl-url').pressSequentially(antwort.url, { delay: 12 });
+    await app.locator('#link-share-url').pressSequentially(antwort.url, { delay: 12 });
     await app.waitForTimeout(800);
-    await app.click('#shl-bauen');
-    await app.waitForSelector('#shl-host-ok', { state: 'visible', timeout: 5000 });
+    await app.click('#link-share-bauen');
+    await app.waitForSelector('#link-share-host-ok', { state: 'visible', timeout: 5000 });
     await app.waitForTimeout(1500);
-    await app.click('#shl-host-ok');
-    await app.waitForSelector('#shl-ergebnis', { state: 'visible', timeout: 10000 });
-    await app.locator('#shl-link-anzeigen summary').click().catch(() => {});
+    await app.click('#link-share-host-ok');
+    await app.waitForSelector('#link-share-ergebnis', { state: 'visible', timeout: 10000 });
+    await app.locator('#link-share-link-anzeigen summary').click().catch(() => {});
     await app.waitForTimeout(3500);
-    const link = String(await app.textContent('#shl-uri') || '').trim();
+    const link = String(await app.textContent('#link-share-uri') || '').trim();
     const p = nutzlast(link);
 
     // Kliniksystem: Annahme
@@ -219,7 +219,7 @@ module.exports = {
         if (r.method() !== 'GET') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET' }, body: '' });
         return route.fulfill({ status: 200, contentType: 'application/jose', headers: { 'access-control-allow-origin': '*' }, body: abrufen(u.href) });
       }
-      const datei = path.join(k.produktRepo, 'share', path.basename(u.pathname));
+      const datei = path.join(require(path.join(k.produktRepo, 'tools', 'lib', 'seiten-fertigen.js')).fertigerOrdner(), path.basename(u.pathname));
       if (!fs.existsSync(datei)) return route.fulfill({ status: 404, body: '' });
       const typ = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' }[path.extname(datei)];
       return route.fulfill({ status: 200, contentType: typ || 'application/octet-stream', body: fs.readFileSync(datei) });
@@ -234,11 +234,11 @@ module.exports = {
     }
     await app.waitForTimeout(800);
     await app.locator('[data-einlesen-zentral]').first().click();
-    await app.click('[data-iz-shl-empfangen]');
-    await app.locator('#shl-empfang-link').fill(link);
+    await app.click('[data-iz-link-pickup]');
+    await app.locator('#pickup-link').fill(link);
     await app.waitForTimeout(1500);
     await app.click('#m-ok');
-    await app.locator('#shl-empfang-befund').waitFor({ state: 'visible', timeout: 10000 });
+    await app.locator('#pickup-findings').waitFor({ state: 'visible', timeout: 10000 });
     await app.waitForTimeout(2500);
     const [abhol] = await Promise.all([app.waitForEvent('popup'), app.click('#m-ok')]);
     await k.zu(abhol, 'abholseite');

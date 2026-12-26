@@ -90,10 +90,11 @@ test('[Schreibweise·Einstellungen] Knöpfe für beide leeren Blätter; die Blä
   await V.whcHuelleWickeln(KANON, code.slice(0, V.WHC_STELLEN));
   html = V.whcAbschnittHTML();
   assert.ok(html.includes('id="einst-whc-blatt"') && html.includes('id="whc-nicht-nochmal"'), 'mit Code: Knopf und Satz');
-  const blaetter = V.notfallblattHTML() + V.codeblattHTML();
+  const blaetter = V.handSheetHTML('password') + V.handSheetHTML('recovery-code');
   for (const w of KANON.split('-')) assert.ok(!blaetter.toLowerCase().includes(w), 'kein Wort auf dem Blatt: ' + w);
   assert.ok(!blaetter.toUpperCase().includes(code.slice(0, 8)), 'kein Code auf dem Blatt');
-  assert.equal(V.notfallblattHTML.length + V.codeblattHTML.length, 0, 'die Blätter nehmen kein Argument (nichts zum Einsetzen)');
+  assert.equal(V.handSheetHTML.length, 1, 'das einzige Argument ist die Kennung des Blatts');
+  assert.equal(V.handSheetHTML(KANON) + V.handSheetHTML(code), '', 'ein Passwort oder Code an ihrer Stelle ergibt kein Blatt');
 });
 
 /* ── Durchgang 24.11.2026 (fremde Nutzerin, v1072): Öffnen und Öffnen mit Code nennen zuerst, was fehlt ─────────────────────── */

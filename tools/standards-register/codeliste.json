@@ -161,7 +161,7 @@
         "camt053"
       ],
       "bezuege": null,
-      "grund": "Der Kern prüft Länge (IBAN_LAENGE, 35 SEPA-Länder) und Prüfziffer mod 97 (_ibanPlausibel, Vektoren in tests/camt-iban-plausibel.test.js); die Prüfziffer braucht das Register nicht. Register-Abgleich offen, manueller Abruf nötig: tools/codelisten-amtlich-abgleich.js --iban-register <txt> gleicht Längentabelle und Beispiel-IBANs ab, sobald die Datei von swift.com von Hand geladen ist (automatischer Abruf am 01.10.2026: HTTP 403). Ein BIC-Abgleich (ISO 9362) ist nicht gebaut.",
+      "grund": "Der Kern prüft Länge (Modul number-lengths, 35 SEPA-Länder) und Prüfziffer mod 97 (_ibanPlausibel, Vektoren in tests/camt-iban-plausibel.test.js); die Prüfziffer braucht das Register nicht. Register-Abgleich offen, manueller Abruf nötig: tools/codelisten-amtlich-abgleich.js --iban-register <txt> gleicht Längentabelle und Beispiel-IBANs ab, sobald die Datei von swift.com von Hand geladen ist (automatischer Abruf am 01.10.2026: HTTP 403). Ein BIC-Abgleich (ISO 9362) ist nicht gebaut.",
       "pruefer": "tools/codelisten-amtlich-abgleich.js"
     }
   ]

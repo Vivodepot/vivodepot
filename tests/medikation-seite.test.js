@@ -22,14 +22,14 @@ const { ladeKern } = require('./load-kern.js');
 
 const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
 // Nicht in der festen Export-Liste von load-kern.js: über zusatzBindungen (V.__zusatz).
-const ZUSATZ = { zusatzBindungen: ['medikationChipAusZeile', 'medikationChipAendern', '_pdfListenEintraegeAnhaengen', 'chipAusgabeZeile', 'liesCodeListe', '_medikationEintragInnenHTML'] };
+const ZUSATZ = { zusatzBindungen: ['entryFromRow', 'entryChanged', '_pdfListenEintraegeAnhaengen', 'chipAusgabeZeile', 'liesCodeListe', '_entryInnerHTML'] };
 const feldVon = (V) => V.SEKTOR_BY_ID.health.sektionen.flatMap((s) => s.felder || []).find((f) => f.id === 'medicationOngoing');
 const klar = (w) => JSON.parse(JSON.stringify(w));
 
 /* Rein: Funde am HTML der Medikamentenliste. */
 function listeFunde(html, anzahl) {
   const aus = [];
-  if (!/data-medikation-liste="1"/.test(html)) aus.push('keine Medikamentenliste');
+  if (!/data-entry-list="0"/.test(html)) aus.push('keine Medikamentenliste');
   const zeilen = (html.match(/class="chip med-eintrag"/g) || []).length;
   if (zeilen !== anzahl) aus.push('Zeilen ' + zeilen + ' statt ' + anzahl);
   for (const f of ['name', 'strength', 'dosis']) if (!new RegExp('data-med-neu="' + f + '"').test(html)) aus.push('neue Zeile ohne ' + f);
@@ -76,14 +76,14 @@ test('[Med·c] ein eingelesener Eintrag zeigt alle seine Angaben', async () => {
 
 test('[Med·d] die neue Zeile ergibt einen Chip', () => {
   const Z = ladeKern(ZUSATZ).V.__zusatz;
-  assert.deepEqual(klar(Z.medikationChipAusZeile('atc', { name: ' Beispielol ', strength: '5 mg', dosis: 'morgens' })),
+  assert.deepEqual(klar(Z.entryFromRow('atc', { name: ' Beispielol ', strength: '5 mg', dosis: 'morgens' })),
     { text: 'Beispielol', name: 'Beispielol', strength: '5 mg', dosis: 'morgens' });
-  assert.deepEqual(klar(Z.medikationChipAusZeile('atc', { name: 'Ohnewann', strength: '', dosis: ' ' })), { text: 'Ohnewann', name: 'Ohnewann' });
-  assert.equal(Z.medikationChipAusZeile('atc', { name: '  ', strength: '5 mg' }), null, 'ohne Medikament kein Eintrag');
+  assert.deepEqual(klar(Z.entryFromRow('atc', { name: 'Ohnewann', strength: '', dosis: ' ' })), { text: 'Ohnewann', name: 'Ohnewann' });
+  assert.equal(Z.entryFromRow('atc', { name: '  ', strength: '5 mg' }), null, 'ohne Medikament kein Eintrag');
   const liste = Z.liesCodeListe('atc');
   const treffer = liste && liste.daten[0];
   if (treffer) {
-    const c = klar(Z.medikationChipAusZeile('atc', { name: treffer.anzeigeName }));
+    const c = klar(Z.entryFromRow('atc', { name: treffer.anzeigeName }));
     assert.ok(c.code && c.code.code === treffer.code, 'ein Treffer der Liste trägt den Code');
     assert.equal(c.name, treffer.anzeigeName);
   }
@@ -92,11 +92,11 @@ test('[Med·d] die neue Zeile ergibt einen Chip', () => {
 test('[Med·e] eine geänderte Zeile ändert nur ihr Feld', () => {
   const Z = ladeKern(ZUSATZ).V.__zusatz;
   const alt = { text: 'Beispielol', name: 'Beispielol', code: { system: 's', code: 'c' }, pzn: '01234567', dosis: '1-0-0' };
-  assert.deepEqual(klar(Z.medikationChipAendern(alt, 'strength', ' 5 mg ')), { ...alt, strength: '5 mg' });
-  assert.deepEqual(klar(Z.medikationChipAendern(alt, 'dosis', '')), { text: 'Beispielol', name: 'Beispielol', code: { system: 's', code: 'c' }, pzn: '01234567' });
-  assert.deepEqual(klar(Z.medikationChipAendern(alt, 'name', 'Andersol')), { text: 'Andersol', name: 'Andersol', pzn: '01234567', dosis: '1-0-0' }, 'neuer Name ohne alten Code');
-  assert.deepEqual(klar(Z.medikationChipAendern(alt, 'name', '  ')), alt, 'ein geleerter Name behält den Eintrag');
-  assert.deepEqual(klar(Z.medikationChipAendern(alt, 'pzn', '999')), alt, 'nur die drei Felder der Zeile');
+  assert.deepEqual(klar(Z.entryChanged(alt, 'strength', ' 5 mg ')), { ...alt, strength: '5 mg' });
+  assert.deepEqual(klar(Z.entryChanged(alt, 'dosis', '')), { text: 'Beispielol', name: 'Beispielol', code: { system: 's', code: 'c' }, pzn: '01234567' });
+  assert.deepEqual(klar(Z.entryChanged(alt, 'name', 'Andersol')), { text: 'Andersol', name: 'Andersol', pzn: '01234567', dosis: '1-0-0' }, 'neuer Name ohne alten Code');
+  assert.deepEqual(klar(Z.entryChanged(alt, 'name', '  ')), alt, 'ein geleerter Name behält den Eintrag');
+  assert.deepEqual(klar(Z.entryChanged(alt, 'pzn', '999')), alt, 'nur die drei Felder der Zeile');
 });
 
 test('[Med·f] PDF je Medikament ein Block, die Zeile für QR und Notfallkarte mit Stärke', async () => {
@@ -117,17 +117,17 @@ test('[Med·f] PDF je Medikament ein Block, die Zeile für QR und Notfallkarte m
 });
 
 test('[Med·g] Verdrahtung: Speichern legt an, die neue Zeile meldet vorher nichts, Abbrechen verwirft', () => {
-  const i = KERN.indexOf('function _medikationListeVerdrahten(');
+  const i = KERN.indexOf('function _wireEntryList(');
   assert.ok(i > 0);
   const rumpf = KERN.slice(i, KERN.indexOf('\nfunction _chipFelderVerdrahten(', i));
-  assert.match(rumpf, /speichern\.onclick = \(\) => \{[\s\S]*medikationChipAusZeile\(sys, neuFelder\(\)\)[\s\S]*liste\.appendChild\(zeile\)[\s\S]*melden\(\)/);
+  assert.match(rumpf, /speichern\.onclick = \(\) => \{[\s\S]*entryFromRow\(sys, neuFelder\(\)\)[\s\S]*liste\.appendChild\(zeile\)[\s\S]*melden\(\)/);
   assert.match(rumpf, /\[data-med-neu\][\s\S]{0,200}addEventListener\('change', \(ev\) => \{ if \(ev && ev\.stopPropagation\) ev\.stopPropagation\(\); \}\)/, 'die neue Zeile meldet nichts');
   assert.match(rumpf, /abbrechen\.onclick = neuSchliessen/);
-  assert.match(KERN, /if \(feldEl\.hasAttribute\('data-medikation-liste'\)\) \{ _medikationListeVerdrahten\(feldEl\); return; \}/);
+  assert.match(KERN, /if \(feldEl\.hasAttribute\('data-entry-list'\)\) \{ _wireEntryList\(feldEl\); return; \}/);
 });
 
 test('[Med·Rot-Beweis] ohne die Weiche im Renderer steht die Chip-Wolke da', () => {
-  const ohne = KERN.replace("&& feld.dosisAmChip) {\n    return medikationListeHTML(feld, roh, sektorId);", '&& false) {\n    return medikationListeHTML(feld, roh, sektorId);');
+  const ohne = KERN.replace("&& entryKindOf(feld)) {\n    return entryListHTML(feld, roh, sektorId);", '&& false) {\n    return entryListHTML(feld, roh, sektorId);');
   assert.notEqual(ohne, KERN, 'die Weiche ist gefunden');
   const tmp = path.join(require('node:os').tmpdir(), 'medikation-rot-' + process.pid + '.html');
   fs.writeFileSync(tmp, ohne);
@@ -139,10 +139,10 @@ test('[Med·Rot-Beweis] ohne die Weiche im Renderer steht die Chip-Wolke da', ()
   } finally { fs.unlinkSync(tmp); }
 });
 
-test('[Med·Senke] die neue Zeile nach dem Speichern maskiert jeden Wert (Senke in _medikationListeVerdrahten)', () => {
+test('[Med·Senke] die neue Zeile nach dem Speichern maskiert jeden Wert (Senke in _wireEntryList)', () => {
   const { V } = ladeKern(ZUSATZ);
   const boese = '"><img src=x onerror=alert(1)>';
-  const html = V.__zusatz._medikationEintragInnenHTML({ text: boese, name: boese, strength: boese, dosis: boese, note: '<script>x</script>' });
+  const html = V.__zusatz._entryInnerHTML(V.ENTRY_KINDS.medication, { text: boese, name: boese, strength: boese, dosis: boese, note: '<script>x</script>' });
   assert.ok(html.includes('data-med-feld="name"'), 'Positivkontrolle: die Zeile ist gebaut');
   assert.ok(!/<img|<script/i.test(html), 'kein Wert wird zu Markup: ' + html);
   // Rot-Beweis: ohne Maskierung stünde das Markup da.

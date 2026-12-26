@@ -2,7 +2,7 @@
 /* ════════════════════════════════════════════════════════════════════════
    Auftrag „Drei Entscheidungsfreie", Zug 1 (17.08.2026, gebaut 26.08.2026)
    ────────────────────────────────────────────────────────────────────────
-   BEFUND (A284 Zug 1): `res.grund = 'JWS: Anbieter widerrufen'` wurde nie
+   BEFUND (A284 Zug 1): `res.grund = 'anbieter-widerrufen'` wurde nie
    angezeigt — jeder ungültige Import meldete denselben Satz ("Diese Datei
    konnte nicht gelesen werden. Bitte prüfen, ob es die richtige Datei ist.").
    Eine Bürgerin, deren Vorlagen-Anbieter widerrufen wurde, bekam dieselbe
@@ -63,7 +63,7 @@ test('[Widerruf-Meldung] eine widerrufene Anbieter-Vorlage trägt plan.widerrufe
 
   assert.equal(plan.ungueltig, true, 'ein widerrufenes Zertifikat bleibt ungültig');
   assert.equal(plan.widerrufen, true, 'der Plan trägt das Widerruf-Flag — das fehlte vor dem Bau');
-  assert.equal(plan.grund, 'JWS: Anbieter widerrufen');
+  assert.equal(plan.grund, 'anbieter-widerrufen');
 });
 
 test('[Widerruf-Meldung] eine kaputte Datei trägt KEIN Widerruf-Flag', async () => {

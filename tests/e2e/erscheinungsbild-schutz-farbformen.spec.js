@@ -9,6 +9,8 @@
    ein color-mix) und die Formtabelle: jede CSS-Farbform, die ein Erscheinungsbild schreiben kann, wird richtig gelesen.
    Nicht hier: „Notfall" in der Nacht-Ebene — das Panel hat dort einen festen hellen Grund (eigener Befund, eigener Commit). */
 const { test, expect } = require('@playwright/test');
+const { listenFuellen } = require('../../tools/lib/ab-werk-listen.js');
+const mitBibliothekenLesen = (datei) => listenFuellen(require('../../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(datei));   // wie der Bau: Bibliotheken und Listen
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -30,7 +32,7 @@ function produktMit(zusatzStil) {
     const eb = module.find((m) => m.roh.modulTyp === 'erscheinungsbild');
     eb.roh = { ...eb.roh, stil: { ...eb.roh.stil, farbprobe: zusatzStil } };
   }
-  const text = produktTextErzeugen(fs.readFileSync(KERN_PFAD, 'utf8'), {
+  const text = produktTextErzeugen(mitBibliothekenLesen(KERN_PFAD), {
     mitTestflaeche: true,   // die Probe bedient das Produkt über window.__vdOeffentlich (U2-ADR-494)
     modulauswahl: [], unsignierteModule: module, serviceWorkerVorhanden: false,
     vorDepotKonfigurationInhaltFn: require(path.join(REPO, 'tests', 'load-issuer.js')).ladeIssuer().V.vorDepotKonfigurationDateiInhalt,

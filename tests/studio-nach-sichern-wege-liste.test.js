@@ -75,7 +75,7 @@ test('[Wege · Liste 2] vorlageSichern übergibt die Datei und das PDF zum erneu
   const f = funktion('vorlageSichern');
   assert.match(f, /dateiSpeichern\(\);/, 'die Datei geht beim Sichern nicht mehr hinaus');
   assert.match(f, /pdfSpeichern: r\.pdf \? \(\) => blobDownload\(r\.dateiname, r\.bytes, 'application\/pdf'\)/);
-  assert.match(funktion('studioStandardUndPdfAusgeben'), /return \{ pdf: true, bytes, dateiname(, fhir)? \};/);
+  assert.match(funktion('studioStandardUndPdfAusgeben'), /return \{ pdf: true, bytes, dateiname(, verdicts)? \};/);
 });
 
 test('[Wege · Liste 3] nach dem Sichern kein Hinweis über der Seite; der Text bleibt in der Statuszeile', () => {
@@ -88,9 +88,11 @@ test('[Wege · Liste 3] nach dem Sichern kein Hinweis über der Seite; der Text 
 
 test('[Wege · Liste 4] Listenbild wie der Dummy: Rand, Trennlinie, Aktionswort rechts', () => {
   // Rand und Fläche der Liste kommen aus der Formatvorlage Karte (VD-FORMATE, Region STUDIO-FORMATE); vdFormatKlasse gibt .ns-liste die Klasse .vd-karte
-  assert.match(HTML, /\n {2}\.ns-liste \{ --ns-linie: color-mix\(in srgb, var\(--salbei-dunkel\) 18%, transparent\);/, 'die Trennlinie der Liste hat keinen Ton');
-  assert.match(HTML, /\.vd-formate \.vd-karte \{ background: var\(--white\); border: var\(--karte-rahmen\);/, 'die Formatvorlage Karte trägt keinen sichtbaren Rand');
+  const namen = fs.readFileSync(require('node:path').join(__dirname, '..', 'tools', 'erscheinung', 'stil', 'studio-namen.css'), 'utf8');
+  assert.match(namen, /\n\.ns-liste \{ --ns-linie: color-mix\(in srgb, var\(--salbei-dunkel\) 18%, transparent\);/, 'die Trennlinie der Liste hat keinen Ton');
+  const stil = (n) => fs.readFileSync(require('node:path').join(__dirname, '..', 'tools', 'erscheinung', 'stil', n), 'utf8');   // der Stil steht im Studio-Modul
+  assert.match(stil('studio-formate.css'), /\.vd-formate \.vd-karte \{ background: var\(--white\); border: var\(--karte-rahmen\);/, 'die Formatvorlage Karte trägt keinen sichtbaren Rand');
   assert.match(HTML, /'ns-liste'/, 'die Liste bekommt die Klasse der Karte nicht');
-  assert.match(HTML, /\n {2}\.ns-liste \.ns-weg \{ display: flex; width: 100%; text-align: left;[^}]*border-top: 1px solid var\(--ns-linie\);/, 'die Zeilen tragen keine sichtbare Trennlinie');
-  assert.match(HTML, /\n {2}\.ns-liste \.ns-weg \.w \{ margin-left: auto;/);
+  assert.match(stil('studio-stil.css'), /\n {2}\.ns-liste \.ns-weg \{ display: flex; width: 100%; text-align: left;[^}]*border-top: 1px solid var\(--ns-linie\);/, 'die Zeilen tragen keine sichtbare Trennlinie');
+  assert.match(stil('studio-stil.css'), /\n {2}\.ns-liste \.ns-weg \.w \{ margin-left: auto;/);
 });

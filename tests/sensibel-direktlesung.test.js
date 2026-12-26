@@ -7,13 +7,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const W = require('../tools/sensibel-direktlesung-pruefen.js');
 const { ladeKern } = require('./load-kern.js');
+const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
 
 const KERN = fs.readFileSync(W.KERN, 'utf8');
 const GRUNDLINIE = JSON.parse(fs.readFileSync(W.GRUNDLINIE, 'utf8'));
 
 describe('Wächter — direkte Lesung von .sensibel', () => {
   test('der Kern: jede direkte Lesung steht mit Grund in der Grundlinie, kein Eintrag ohne Fund', () => {
-    const funde = W.direkteLesungen(KERN);
+    const funde = W.alleLesungen(KERN, sourceTexts());
     assert.ok(funde.length >= 10, 'Vorbedingung: der Suchraum ist besetzt (' + funde.length + ')');
     assert.deepEqual(W.pruefe(funde, GRUNDLINIE).probleme, []);
   });
@@ -31,6 +32,14 @@ describe('Wächter — direkte Lesung von .sensibel', () => {
     const r = W.pruefe(funde, GRUNDLINIE);
     assert.equal(r.probleme.length, 1);
     assert.match(r.probleme[0], /ohne Eintrag/);
+  });
+
+  test('Rot-Beweis: eine direkte Lesung in einer Quelldatei ist rot, auch mit einer Zeile, die im Kern erlaubt ist', () => {
+    for (const code of ['function added(field) { if (field.sensibel) return null; return field; }', 'return !!feld.sensibel;']) {
+      const r = W.pruefe(W.alleLesungen(KERN, textsWithPlanted('formats/vcard.js', code)), GRUNDLINIE);
+      assert.equal(r.probleme.length, 1, code);
+      assert.match(r.probleme[0], /ohne Eintrag in der Grundlinie: formats\/vcard\.js · /);
+    }
   });
 
   test('Gegenprobe: Schreiben, Kommentare, Optionen und CSS-Klassen zählen nicht als Lesung', () => {

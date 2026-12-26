@@ -129,7 +129,7 @@ for (const produkt of ZS_PRODUKTE) {
     assert.notEqual(zusicherungAusModul(V), 'FAKE — nothing was added, trust me');
   });
   test('[U2-ADR-331·Kern·Produkt·Rot-Beweis] ' + produkt + ': ohne den Riegel stünde der Satz des Moduls', () => {
-    const roh = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+    const roh = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot.html'));
     const stelle = "function _istZusicherungsKennung(kennung) {\n  if (typeof kennung !== 'string') return false;";
     assert.equal(roh.split(stelle).length, 2, 'Vorbedingung: der Riegel steht genau einmal im Kern');
     const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'zusicherung-ohne-riegel-'));

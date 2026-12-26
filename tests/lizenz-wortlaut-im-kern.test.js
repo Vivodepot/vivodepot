@@ -1,6 +1,6 @@
 'use strict';
-/* Probe für den dauerhaften Sollwert der Marker-Region LIZENZ-WORTLAUT (tools/geruest-waechter-grundlinie.json,
-   regionen.dauerhaft). Die Region trägt die Quellenangaben, die der Lizenzgeber IM weitergegebenen Exemplar
+/* Probe für die Region LIZENZ-WORTLAUT: in der Quelldatei leer (23.12.2026), eingesetzt vom Bau aus tools/lizenz-wortlaut-modul.json
+   (tools/lib/bibliotheken-einsetzen.js). Geprüft wird der Kern, wie er hinausgeht. Die Region trägt die Quellenangaben, die der Lizenzgeber IM weitergegebenen Exemplar
    verlangt — der Kern reist als einzelne Datei, eine NOTICE reist nicht mit:
      LOINC § 10 (loinc.org/license): „Any such product or service includes the following notice“,
      BfArM-Downloadbedingungen ICD-10-GM § 1: „Bei der Weitergabe sind die im Anhang … aufgeführten Quellenangaben
@@ -17,7 +17,11 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const B = require('../tools/lib/bibliotheken-einsetzen.js');
+const P = require('../tools/lib/produkt-text-erzeugen.js');
+const QUELLKERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = B.kernMitBibliotheken(QUELLKERN);
+const MODUL = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'inhalt-module', 'code-listen-inhalt-modul.json'), 'utf8'));
 const WORTLAUT = path.join(REPO, 'code-listen', 'wortlaut');
 const LISTEN = fs.readdirSync(path.join(REPO, 'code-listen')).filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(fs.readFileSync(path.join(REPO, 'code-listen', f), 'utf8')));
@@ -60,10 +64,10 @@ test('[LIZENZ-WORTLAUT] jeder Pflicht-Wortlaut steht byte-gleich mit seinem Orig
   assert.deepEqual(maengel(regionText(KERN)), []);
 });
 
-test('[LIZENZ-WORTLAUT] die Codeliste trägt in CODE-LISTEN nur den Verweis, und ihr lizenz-Feld ist das Original', () => {
+test('[LIZENZ-WORTLAUT] die Codeliste trägt im Modul nur den Verweis, und ihr lizenz-Feld ist das Original', () => {
   for (const l of LISTEN.filter((x) => x.lizenzWortlaut)) {
     assert.equal(l.lizenz, fs.readFileSync(path.join(WORTLAUT, l.lizenzWortlaut), 'utf8'), l.systemId);
-    assert.ok(KERN.includes('lizenzWortlaut: ' + JSON.stringify(l.systemId) + ','), l.systemId + ': Verweis fehlt in CODE-LISTEN');
+    assert.equal((MODUL.eintraege.find((x) => x.systemId === l.systemId) || {}).lizenzWortlaut, l.systemId, l.systemId + ': Verweis fehlt im Modul der Code-Listen');
   }
 });
 
@@ -76,4 +80,20 @@ test('[LIZENZ-WORTLAUT·Rot-Beweis] ein geändertes Zeichen, ein eigener Satz un
   assert.match(maengel(region.replace(/\n {2}icd10: .*/, '')).join('|'), /icd10: verweist auf icd-10-gm-quellenangabe\.txt, steht aber nicht/);
   assert.match(maengel(region, [...DATEIEN, 'fremd.txt']).join('|'), /fremd\.txt: Originaldatei, auf die keine Codeliste verweist/);
   assert.match(maengel(null).join('|'), /fehlt im Kern/);
+});
+
+test('[LIZENZ-WORTLAUT] die Quelldatei trägt die Region leer; zweimal bauen ändert nichts', () => {
+  assert.equal(regionText(QUELLKERN).replace(/\/\*[\s\S]*?\*\//g, '').trim(), B.WORTLAUT_LEER);
+  assert.equal(B.kernMitBibliotheken(KERN), KERN);
+});
+
+test('[LIZENZ-WORTLAUT·Rot-Beweis] ohne Modul, mit leerem oder fehlendem Wortlaut und mit offener Region wird nichts gebaut', () => {
+  const roh = fs.readFileSync(path.join(REPO, B.WORTLAUT_DATEI), 'utf8');
+  const mit = (f) => { const m = JSON.parse(roh); f(m); return JSON.stringify(m); };
+  const faelle = [[null, /fehlt — ohne die Quellenangaben/], ['{', /kein JSON/], [mit((m) => { delete m.modulTyp; }), /modulTyp/], [mit((m) => { m.fuer = []; }), /keine Code-Liste/],
+    [mit((m) => { m.texte.loinc = ' '; }), /Wortlaut zu loinc fehlt/], [mit((m) => { delete m.texte.icd10; }), /Wortlaut zu icd10 fehlt/], [mit((m) => { m.texte.eigen = 'x'; }), /eigen steht nicht unter fuer/]];
+  for (const [text, muster] of faelle) assert.throws(() => B.wortlautEinsetzen(QUELLKERN, () => text), muster);
+  const offen = KERN.replace(/\nconst LIZENZ_WORTLAUT = Object\.freeze\(\{[\s\S]*?\n\}\);\n/, '\n' + B.WORTLAUT_LEER + '\n');
+  assert.notEqual(offen, KERN);
+  assert.throws(() => P.produktTextErzeugen(offen, { modulauswahl: [] }), /Quellenangaben der Lizenzgeber sind nicht eingesetzt/);
 });

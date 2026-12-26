@@ -28,7 +28,7 @@ test('[Studio·Name] kein alter Name in den Rechtstexten (DE und EN) und im Seit
     titel: V.rechtstextSprachen().map((sp) => V.textIn(V.RECHTSTEXTE[k].titel, sp)), text: V.rechtstextWortlaut(k) }]));
   assert.ok(JSON.stringify(aufgeloest).indexOf('studio:') < 0, 'Vorbedingung: der Wortlaut ist aufgelöst');
   assert.deepEqual(funde(aufgeloest), []);
-  const titel = (fs.readFileSync(GEN_PATH, 'utf8').match(/<title>([^<]*)<\/title>/) || [])[1];
+  const titel = (require('../tools/lib/studio-fertigen.js').studioGefertigtLesen(GEN_PATH).match(/<title[^>]*>([^<]*)<\/title>/) || [])[1];
   assert.equal(titel, 'Vivodepot Studio');
 });
 

@@ -20,16 +20,115 @@
     "id": "xpersonenstand-sterbefall",
     "kategorie": "sektor",
     "sektor": {
-      "getter": "xpersonenstand-sterbefall.sektor@1"
+      "getter": "bereich-mit-rolle@1",
+      "mit": {
+        "rolle": "ankerNameFelder"
+      }
     },
     "nurImport": true,
     "fachpfad": true,
     "akzeptiert": ".xml,application/xml,text/xml",
     "erkennen": {
-      "wandler": "xpersonenstand-sterbefall.erkennen@1"
+      "wandler": "text-muster.erkennen@1",
+      "mit": {
+        "eines": [
+          {
+            "muster": "<sterbefallAngaben\\s[^>]*xmlns=\"urn:vivodepot:antwort:xpersonenstand-sterbefall:v1\"",
+            "flags": ""
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "xpersonenstand-sterbefall.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "xml",
+        "sektor": {
+          "getter": "bereich-mit-rolle@1",
+          "mit": {
+            "rolle": "ankerNameFelder"
+          }
+        },
+        "wurzel": "//verstorbener",
+        "felder": [
+          {
+            "feld": "givenName",
+            "wert": "vorname"
+          },
+          {
+            "feld": "familyName",
+            "wert": "familienname"
+          },
+          {
+            "feld": "birthName",
+            "wert": "geburtsname"
+          },
+          {
+            "feld": "birthDate",
+            "wert": {
+              "wert": "geburtstag",
+              "muster": {
+                "muster": "^\\d{4}-\\d{2}-\\d{2}$",
+                "flags": ""
+              }
+            }
+          },
+          {
+            "feld": "birthPlace",
+            "wert": "geburtsort//ort"
+          },
+          {
+            "feld": "gender",
+            "wert": {
+              "wert": "geschlecht/code",
+              "werteAus": {
+                "format": "personenstand",
+                "angabe": "geschlecht"
+              },
+              "schreibung": "klein"
+            }
+          },
+          {
+            "feld": "street",
+            "wert": {
+              "wert": "letzterWohnsitz//strasse",
+              "muster": {
+                "muster": "^(.*\\S)\\s+(\\S*\\d\\S*)$",
+                "flags": ""
+              },
+              "gruppe": 1,
+              "sonst": "roh"
+            }
+          },
+          {
+            "feld": "houseNumber",
+            "wert": {
+              "wert": "letzterWohnsitz//strasse",
+              "muster": {
+                "muster": "^(.*\\S)\\s+(\\S*\\d\\S*)$",
+                "flags": ""
+              },
+              "gruppe": 2
+            }
+          },
+          {
+            "feld": "postalCode",
+            "wert": "letzterWohnsitz//plz"
+          },
+          {
+            "feld": "city",
+            "wert": "letzterWohnsitz//ort"
+          },
+          {
+            "feld": "nationality",
+            "wert": "staatsangehoerigkeit//nichtGelisteterWert"
+          },
+          {
+            "feld": "maritalStatus",
+            "wert": "familienstand//nichtGelisteterWert"
+          }
+        ]
+      }
     },
     "texteGetter": {
       "label": "importXpsSterbefallQuelle",

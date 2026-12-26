@@ -21,9 +21,11 @@ const REPO = path.join(__dirname, '..');
 const HTML_PFAD = path.join(REPO, 'vivodepot.html');
 const ECHT = fs.readFileSync(HTML_PFAD, 'utf8');
 
-function eigenerCodeAus(htmlRoh) {
+// Wie in kein-master-key.mjs: der eigene Code des Kerns und jede Quelldatei, die der Bau einsetzt (crypto/, formats/ …).
+const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+function eigenerCodeAus(htmlRoh, quelltexte = sourceTexts()) {
   const { script1, script2 } = LK.extrahiereScripts(htmlRoh);
-  return script1 + '\n' + script2;
+  return [script1, script2, ...Object.values(quelltexte)].join('\n');
 }
 
 /* ── Proben, als reine Funktionen — Kopien der Assertions aus kein-master-key.mjs ── */
@@ -130,6 +132,14 @@ test('[A-Zug1·Rotmachbarkeit 4] deriveKey() bekommt einen Aufrufer → G13-Tote
   const c = eigenerCodeAus(mutiert);
   assert.equal(g13ToterPfadDeriveKey(c).ok, false, 'G13-Toter-Pfad-Probe muss rot werden, wenn deriveKey() einen Aufrufer bekommt');
   assert.equal(g12PfadSetup(c).ok, true, 'setupMasterSession-Pfad-Probe darf NICHT rot werden — andere Ursache');
+});
+
+test('[A-Zug1·Rotmachbarkeit 5] dieselben Verstöße in einer Quelldatei → die jeweilige Probe rot', () => {
+  const mit = (code) => eigenerCodeAus(ECHT, textsWithPlanted('crypto/answer-key.js', code));
+  const setzer = g12EinzigerSetzer(mit('const take = (raw) => { sessionHkdfKey = raw; };'));
+  assert.match(setzer.grund || '', /zweiter Setzer/);
+  assert.match(g13BekannteWege(mit('const recoverySeed = (webCrypto) => webCrypto;')).grund || '', /recoverySeed/);
+  assert.equal(g13ToterPfadDeriveKey(mit('const again = (deriveKey, pw, salt) => deriveKey(pw, salt);')).ok, false);
 });
 
 test('[A-Zug1·masterIdentifier] die Ausnahme gilt genau dem FHIR-Feldnamen — master_key und masterSecret fallen weiter, und die Liste läuft gleich mit kein-master-key.mjs', () => {

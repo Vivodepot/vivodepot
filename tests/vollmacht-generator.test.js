@@ -24,7 +24,17 @@
    ════════════════════════════════════════════════════════════════════════ */
 const test = require('./helfer/nur-privat.js').testMitPrivat(__filename);   // VORLAGEN: öffentlich ohne die zurückgehaltenen Vorlagen
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { ladeKern } = require('./load-kern.js');
+const { vorlageAufloesen } = require('../tools/lib/vorlage-aufloesen.js');
+const { REPO, DOKUMENT_MODUL_PFADE_4 } = require('../tools/lib/vier-produkte.js');
+const { wurzelIstOeffentlich } = require('../tools/lib/wurzel-kopfzeile.js');
+
+// The two words beside the boxes stand in the document module; the public tree carries an invented counterpart with words of its own.
+const { ja: JA, nein: NEIN } = JSON.parse(fs.readFileSync(vorlageAufloesen(REPO, DOKUMENT_MODUL_PFADE_4.find((p) => p.includes('vorsorgevollmacht'))), 'utf8'))
+  .dokumentModule.vorsorgevollmacht.texte.answers;
+assert.ok(JA && NEIN && JA !== NEIN);
+if (!wurzelIstOeffentlich(REPO)) assert.deepEqual([JA, NEIN], ['ja', 'nein'], 'the words of the form');
 
 // Alle Fest-Texte, die VOLLMACHT_MODUL.abschnitte tatsächlich in ein Dokument setzen kann.
 function alleModulTexte(modul) {
@@ -137,8 +147,8 @@ test('[Vollmacht·2] F8 Zug3: ja- UND nein-Felder erscheinen, mit dem jeweils an
   const neinZeile = alleZeilen.find(z => z.startsWith('Sie darf insbesondere in eine Untersuchung des Gesundheitszustands'));
   assert.ok(jaZeile, 'ja-Feld erscheint');
   assert.ok(neinZeile, 'F8 Zug3: nein-Feld erscheint jetzt auch (bisher: unsichtbar wie ungesetzt)');
-  assert.match(jaZeile, /☒ ja  ☐ nein$/);
-  assert.match(neinZeile, /☐ ja  ☒ nein$/);
+  assert.ok(jaZeile.endsWith(`☒ ${JA}  ☐ ${NEIN}`), jaZeile);
+  assert.ok(neinZeile.endsWith(`☐ ${JA}  ☒ ${NEIN}`), neinZeile);
   assert.ok(!alleZeilen.some(z => z.startsWith('Sie darf Krankenunterlagen einsehen')), 'ungesetztes Feld bleibt unsichtbar wie zuvor');
 });
 
@@ -189,8 +199,8 @@ test('[Vollmacht·3] auswahlPaarGruppe — Einleitung + gewählte Punkte (je mit
   const neinZeile = mitWahl.find((z) => z.includes('ärztliche Zwangsmaßnahmen'));
   assert.ok(jaZeile, 'ja-Punkt erscheint');
   assert.ok(neinZeile, 'nein-Punkt erscheint — der eigentliche Punkt dieses Zugs');
-  assert.match(jaZeile, /☒ ja  ☐ nein$/);
-  assert.match(neinZeile, /☐ ja  ☒ nein$/);
+  assert.ok(jaZeile.endsWith(`☒ ${JA}  ☐ ${NEIN}`), jaZeile);
+  assert.ok(neinZeile.endsWith(`☐ ${JA}  ☒ ${NEIN}`), neinZeile);
   assert.ok(!mitWahl.some((z) => z.includes('einem Heim oder in einer sonstigen Einrichtung')), 'ungesetzter Punkt bleibt unsichtbar');
 
   const ohneWahl = V.vollmachtDokumentAbschnitte('vm-2').flatMap(a => a.zeilen);
@@ -317,6 +327,35 @@ test('[Vollmacht·15] F8 Zug4: vertretungsModus "gleichwertig" — anderer Satz,
   const kopf = V.vollmachtDokumentAbschnitte('vm-1')[0].zeilen.join('\n');
   assert.match(kopf, /gleichwertig/);
   assert.doesNotMatch(kopf, /Reihenfolge/);
+});
+
+/* Der Satz kommt aus dem Dokumentmodul, gelesen über den Weg der Anwendung (vorlageAufloesen): läuft auch im öffentlichen Zuschnitt, dort gegen
+   das erfundene Gegenstück. Den Wortlaut prüfen [Vollmacht·14] und [Vollmacht·15]. */
+test('[Vollmacht·14/15·Form] je Vertretungsmodus steht genau der Satz des Dokumentmoduls in der Eingangsformel, ab zwei Bevollmächtigten', async () => {
+  const finden = (o) => { if (!o || typeof o !== 'object') return null; if (o.vertretung && o.vertretung.nacheinander) return o.vertretung; for (const v of Object.values(o)) { const f = finden(v); if (f) return f; } return null; };
+  const treffer = DOKUMENT_MODUL_PFADE_4.map((p) => finden(JSON.parse(fs.readFileSync(vorlageAufloesen(REPO, p), 'utf8')))).filter(Boolean);
+  assert.equal(treffer.length, 1, 'genau ein Dokumentmodul des Rezepts trägt die Vertretungs-Sätze');
+  const [saetze] = treffer;
+  assert.notEqual(saetze.nacheinander, saetze.gleichwertig);
+  const { V } = ladeKern();
+  await V.depotAnlegen('Vollmacht-Test-2026!');
+  V.akteurSelbstErklaeren('Testerin');
+  V.personHinzufuegen({ name: 'Erste Person' });
+  V.personHinzufuegen({ name: 'Zweite Person' });
+  const zeilen = (modus, namen) => {
+    const d = V.getData();
+    d.sektoren.advanceCare = { provisionInstruments: [
+      { id: 'vm-1', instrument: 'enduring-power-of-attorney', authorizedPersons: namen.map((n) => ({ ref: d.menschen.find((p) => p.name === n).id })), howDoThePeopleRepresentYou: modus },
+    ] };
+    V.setData(d);
+    return V.vollmachtDokumentAbschnitte('vm-1')[0].zeilen.join('\n').split('\n');
+  };
+  for (const [modus, anderer] of [['nacheinander', 'gleichwertig'], ['gleichwertig', 'nacheinander']]) {
+    const zwei = zeilen(modus, ['Erste Person', 'Zweite Person']);
+    assert.equal(zwei.filter((z) => z === saetze[modus]).length, 1, modus + ': der Satz steht nicht genau einmal');
+    assert.ok(!zwei.includes(saetze[anderer]), modus + ': der andere Satz steht auch da');
+    assert.ok(!zeilen(modus, ['Erste Person']).includes(saetze[modus]), modus + ': bei einer Person steht kein Vertretungs-Satz');
+  }
 });
 
 test('[Vollmacht·16] F8 Zug4: ohne vertretungsModus-Wert oder bei nur einer Person erscheint kein Vertretungs-Satz', async () => {

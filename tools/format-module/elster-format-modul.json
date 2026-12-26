@@ -12,40 +12,139 @@
       "nurImport",
       "label",
       "akzeptiert",
-      "waehrung",
       "erkennen",
       "parse",
-      "sprache",
-      "notiz",
-      "beschriftungen"
+      "sprache"
     ],
     "id": "elster",
     "kategorie": "sektor",
     "sektor": "finance",
     "nurImport": true,
     "akzeptiert": ".json,application/json",
-    "waehrung": "EUR",
     "erkennen": {
-      "wandler": "elster.erkennen@1"
+      "wandler": "json-form.erkennen@1",
+      "mit": {
+        "auchListe": true,
+        "alle": [],
+        "eine": [
+          {
+            "feld": "steuerpflichtiger",
+            "art": "wahr"
+          },
+          {
+            "feld": "steuerpflichtige",
+            "art": "wahr"
+          },
+          {
+            "feld": "veranlagung",
+            "art": "wahr"
+          },
+          {
+            "feld": "lohnsteuerbescheinigung",
+            "art": "wahr"
+          },
+          {
+            "feld": "bescheid",
+            "art": "wahr"
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "elster.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "json",
+        "sektor": "finance",
+        "knoten": {
+          "person": [
+            "steuerpflichtiger",
+            "steuerpflichtige"
+          ],
+          "veranlagung": [
+            "veranlagung"
+          ],
+          "bescheid": [
+            "lohnsteuerbescheinigung",
+            "bescheid"
+          ]
+        },
+        "felder": [
+          {
+            "feld": "taxParticulars",
+            "roh": true,
+            "wert": {
+              "trenner": "; ",
+              "verbinden": [
+                {
+                  "wert": [
+                    "$person/identifikationsnummer",
+                    "$person/idNr",
+                    "$person/steuerid",
+                    "$person/steuernummer"
+                  ],
+                  "getrimmt": true,
+                  "beschriftung": "Steuer-ID"
+                },
+                {
+                  "wert": "$person/finanzamt",
+                  "beschriftung": "Finanzamt"
+                },
+                {
+                  "wert": "$person/steuernummer",
+                  "ungleich": [
+                    "$person/identifikationsnummer",
+                    "$person/idNr",
+                    "$person/steuerid",
+                    "$person/steuernummer"
+                  ],
+                  "beschriftung": "Steuernummer"
+                },
+                {
+                  "verbinden": [
+                    "$veranlagung/art",
+                    "$veranlagung/zeitraum"
+                  ],
+                  "trenner": " ",
+                  "braucht": "$veranlagung/zeitraum",
+                  "beschriftung": "Veranlagung"
+                },
+                {
+                  "verbinden": [
+                    "$bescheid/bruttoarbeitslohn",
+                    [
+                      "$bescheid/waehrung",
+                      {
+                        "fest": "EUR"
+                      }
+                    ]
+                  ],
+                  "trenner": " ",
+                  "braucht": "$bescheid/bruttoarbeitslohn",
+                  "beschriftung": "Bruttoarbeitslohn"
+                },
+                {
+                  "verbinden": [
+                    "$bescheid/lohnsteuer",
+                    [
+                      "$bescheid/waehrung",
+                      {
+                        "fest": "EUR"
+                      }
+                    ]
+                  ],
+                  "trenner": " ",
+                  "braucht": "$bescheid/lohnsteuer",
+                  "beschriftung": "Lohnsteuer"
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     "texteGetter": {
       "label": "importElsterLabel"
     },
-    "sprache": "de",
-    "notiz": {
-      "sektor": "finance",
-      "feld": "taxParticulars"
-    },
-    "beschriftungen": {
-      "steuerId": "Steuer-ID",
-      "finanzamt": "Finanzamt",
-      "steuernummer": "Steuernummer",
-      "veranlagung": "Veranlagung",
-      "bruttoarbeitslohn": "Bruttoarbeitslohn",
-      "lohnsteuer": "Lohnsteuer"
-    }
+    "sprache": "de"
   }
 }

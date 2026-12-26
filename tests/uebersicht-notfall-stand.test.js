@@ -3,7 +3,7 @@
    NOTFALL-KACHEL-STAND (26.11.2026, Befund an v1073 live)
 
    Die Kachel „Notfall“ der Übersicht sagte „aktuell · Stand heute“, auch wenn im Depot nur der Name stand: die Marke hing an
-   keiner Bedingung. Jetzt misst die Kachel dieselben Kernangaben wie der Druck (notfallKernStand): mindestens ein Notfallkontakt
+   keiner Bedingung. Jetzt misst die Kachel dieselben Kernangaben wie der Druck (cardState): mindestens ein Notfallkontakt
    mit Telefonnummer. Sind sie da, steht keine Marke, nur wann sie zuletzt geändert wurden; fehlt der Kontakt oder seine Nummer,
    nennt die Kachel das und führt dorthin.
 
@@ -33,14 +33,14 @@ async function depot(opts, kontakt) {
   return k;
 }
 const notfallTeil = (h) => {
-  const i = h.indexOf('data-uebersicht-notfall="1"');
+  const i = h.indexOf('data-overview-quick="1"');
   assert.ok(i >= 0, 'die Karte Notfall steht da');
   return h.slice(i, h.indexOf('</section>', i));
 };
 
 test('[Notfall·Stand·Name] nur der Name: die Kachel sagt, dass der Notfallkontakt fehlt', async () => {
   const { V } = await depot();
-  assert.equal(V.notfallKernStand().zustand, 'kontaktFehlt');
+  assert.equal(V.cardState().zustand, 'kontaktFehlt');
   const t = notfallTeil(V._uebersichtHTML());
   assert.ok(t.includes(V.STRINGS.uebersichtNotfallKontaktFehlt), 'der Satz „Notfallkontakt fehlt“ steht da');
   assert.ok(t.includes('data-uebersicht-feld="health|emergencyContacts"'), 'der Knopf führt zum Feld Notfallkontakte');
@@ -51,29 +51,29 @@ test('[Notfall·Stand·Name] nur der Name: die Kachel sagt, dass der Notfallkont
 
 test('[Notfall·Stand·Nummer] Kontakt ohne Nummer: die Kachel nennt die Person und öffnet sie', async () => {
   const { V } = await depot(null, { tel: '' });
-  const s = V.notfallKernStand();
+  const s = V.cardState();
   assert.equal(s.zustand, 'nummerFehlt');
   const t = notfallTeil(V._uebersichtHTML());
   assert.ok(/uebersicht-marke warten">[^<]*<\/span>/.test(t) && t.includes('>' + V.STRINGS.notfallkarteTelFehltTitel + '</span>'), 'die Marke sagt nur „Telefonnummer fehlt“, ohne Namen');
-  assert.ok(t.includes('data-notfall-kontakt="1">Anna Beispiel</div>'), 'der Name des Kontakts steht darunter in seiner Zeile');
-  assert.ok(t.includes('data-uebersicht-notfall-person="p-anna"'), 'der Knopf öffnet die Person');
+  assert.ok(t.includes('data-quick-contact="1">Anna Beispiel</div>'), 'der Name des Kontakts steht darunter in seiner Zeile');
+  assert.ok(t.includes('data-overview-quick-person="p-anna"'), 'der Knopf öffnet die Person');
   assert.ok(t.includes(V.STRINGS.uebersichtNotfallNummerEintragen), 'der Knopf heißt „Nummer eintragen“');
 });
 
 test('[Notfall·Stand·Da] Kontakt mit Nummer: keine Marke, kein Fehlt-Satz', async () => {
   const { V } = await depot(null, { tel: '+49 30 1234567' });
-  assert.equal(V.notfallKernStand().zustand, 'erfuellt');
+  assert.equal(V.cardState().zustand, 'erfuellt');
   const t = notfallTeil(V._uebersichtHTML());
   assert.ok(!t.includes('uebersicht-marke'), 'keine Marke');
-  assert.ok(!t.includes(V.STRINGS.uebersichtNotfallKontaktFehlt) && !t.includes('data-uebersicht-notfall-person'), 'kein Fehlt-Satz, kein Knopf dazu');
-  assert.ok(t.includes('data-uebersicht-notfall-ansehen="1"'), '„Notfallkarte ansehen“ bleibt');
-  assert.ok(t.includes('data-notfall-kontakt="1">Anna Beispiel · +49\u00a030\u00a01234567</div>'), 'der Kontakt steht als eigene Zeile, die Nummer mit festen Leerzeichen');
+  assert.ok(!t.includes(V.STRINGS.uebersichtNotfallKontaktFehlt) && !t.includes('data-overview-quick-person'), 'kein Fehlt-Satz, kein Knopf dazu');
+  assert.ok(t.includes('data-overview-quick-open="1"'), '„Notfallkarte ansehen“ bleibt');
+  assert.ok(t.includes('data-quick-contact="1">Anna Beispiel · +49\u00a030\u00a01234567</div>'), 'der Kontakt steht als eigene Zeile, die Nummer mit festen Leerzeichen');
 });
 
 /* Rot-Beweis: eine Kachel, die ohne Messung „erfüllt“ zeigt (wie die Marke von vorher), fällt durch [Notfall·Stand·Name]. */
 test('[Notfall·Stand·Rot-Beweis] ein Kern ohne Messung zeigt beim Depot mit nur dem Namen keinen Fehlt-Satz', async () => {
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const neu = 'const stand = notfallKernStand();';
+  const neu = 'const stand = cardState();';
   assert.equal(quelle.split(neu).length, 2, 'Vorbedingung: der Anker steht genau einmal');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'notfall-stand-rot-'));
   const datei = path.join(dir, 'vivodepot.html');

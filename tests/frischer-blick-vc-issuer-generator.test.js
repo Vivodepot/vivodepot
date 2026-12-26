@@ -30,9 +30,17 @@ const GENERATOR_PATH = path.join(__dirname, '..', 'vivodepot-studio.html');
 // ── Fund 1: zentralisierte Sign-dann-selbst-verifizieren-Sequenz ───────────
 
 test('[Fund 1 · Wächter] die Selbst-Prüfungs-Fehlermeldung steht nur EINMAL im Quelltext, nicht fünfmal dupliziert', () => {
+  // Der Satz steht im Sprachmodul, der Quelltext nennt seine Kennung. Gezählt wird beides: der Satz liegt unter genau einer
+  // Kennung, und genau eine Stelle im Quelltext wirft ihn, der Helfer selbst.
+  const SATZ = 'passt nicht zum Public-Key dieses Moduls';
   const html = fs.readFileSync(GENERATOR_PATH, 'utf8');
-  const treffer = html.split('passt nicht zum Public-Key dieses Moduls').length - 1;
-  assert.equal(treffer, 1, 'die Sign-dann-selbst-verifizieren-Sequenz muss zentralisiert sein (ein Helfer, nicht fünf Kopien)');
+  assert.equal(html.split(SATZ).length - 1, 0, 'kein fester Satz im Quelltext, auch keine Kopie neben dem Helfer');
+  const texte = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-de-studio-modul.json'), 'utf8')).texte;
+  const kennungen = Object.keys(texte).filter((k) => String(texte[k]).includes(SATZ));
+  assert.equal(kennungen.length, 1, 'der Satz liegt unter genau einer Kennung');
+  assert.equal(html.split("'" + kennungen[0] + "'").length - 1, 1, 'die Sign-dann-selbst-verifizieren-Sequenz muss zentralisiert sein (ein Helfer, nicht fünf Kopien)');
+  const helfer = html.slice(html.indexOf('async function _modulJwsMitSelbstpruefung('));
+  assert.ok(helfer.slice(0, helfer.indexOf('\n}')).includes("'" + kennungen[0] + "'"), 'die eine Stelle ist der Helfer');
 });
 
 test('[Fund 1] _modulJwsMitSelbstpruefung erzeugt eine gegen den Public-Key verifizierbare Signatur', async () => {

@@ -5,11 +5,11 @@
    Marken-Modul des Rezepts.
 
    UMFANG (Festlegung 19.12.2026, ohne Ausnahmeliste): Die PDF-Farben als RGB-Tripel (Wortmarke, Trennlinie der
-   Antwort-Kopie) nimmt der Kern-Wagen PDF und Logo in diese Probe auf, den VC-Issuer sein eigener Wagen (Anschluss an das
-   Erscheinungsbild-Modul).
+   Antwort-Kopie) nimmt der Kern-Wagen PDF und Logo in diese Probe auf. Der VC-Issuer ist seit dem 23.12.2026 dabei; sein
+   Erscheinungsbild-Modul prüft eine eigene Probe.
 
    DIE GOLD-FAMILIE: die festen Werte unten (Oberflächen-Gold hell, Nacht, hoher Kontrast, die Gold-Fläche, die Logo-Golds
-   und die Golds, die der VC-Issuer bisher selbst führt) und dazu jeder Wert, den das Ab-Werk-Erscheinungsbild für ein
+   und die Golds, die der VC-Issuer bis zum 23.12.2026 selbst führte) und dazu jeder Wert, den das Ab-Werk-Erscheinungsbild für ein
    Token `--gold…` oder `--logo-gold-…` setzt, gelesen über den Weg der Anwendung (ERSCHEINUNGSBILD_AB_WERK_PFAD).
 
    Gesucht wird im ganzen Dateitext, auch in Kommentaren: ein Kommentar nennt eine Farbe mit Namen, nicht mit Wert. */
@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
-const DATEIEN = Object.freeze(['vivodepot.html']);
+const DATEIEN = Object.freeze(['vivodepot.html', 'vivodepot-vc-issuer.html']);
 
 const FESTE_GOLDS = Object.freeze([
   '#8a6d3a', '#c9a86a', '#5a4416',            // Oberflächen-Gold: hell, Nacht, hoher Kontrast
@@ -75,21 +75,19 @@ test('[Kern ohne Gold] die Gold-Familie enthält das Oberflächen-Gold und die d
   for (const w of ['#8a6d3a', '#c9a86a', '#ae9363', '#f7e3a3', '#9a7b46']) assert.ok(f.includes(w), w);
 });
 
-test('[Kern ohne Gold] die Saat der eigenen Marke trägt keine Sekundärfarbe', () => {
-  const a = TEXTE['vivodepot.html'].indexOf('const AB_WERK_BRANDING = Object.freeze({');
-  assert.ok(a > 0, 'AB_WERK_BRANDING');
-  assert.doesNotMatch(TEXTE['vivodepot.html'].slice(a, TEXTE['vivodepot.html'].indexOf('});', a)), /farbeSekundaer/);
+test('[Kern ohne Gold] der Kern trägt keine Marke, also auch keine Sekundärfarbe', () => {
+  assert.ok(TEXTE['vivodepot.html'].includes('const AB_WERK_BRANDING_PRODUKT = null;'), 'die Bau-Region ist im Kern leer');
 });
 
 test('[Kern ohne Gold·Rot-Beweis] ein eingesetztes Gold-Literal macht die Probe rot', () => {
   const k = TEXTE['vivodepot.html'];
-  const a = k.indexOf('const AB_WERK_BRANDING = Object.freeze({');
+  const a = k.indexOf('const AB_WERK_BRANDING_PRODUKT = null;');
   const faelle = [
-    k.replace("farbePrimaer: '#4F6539', ", "farbePrimaer: '#4F6539', farbeSekundaer: '#8a6d3a', "),
+    k.replace('const AB_WERK_BRANDING_PRODUKT = null;', "const AB_WERK_BRANDING_PRODUKT = { farbeSekundaer: '#8a6d3a' };"),
     k.slice(0, a) + "const _X = 'rgb(201,168,106)';\n" + k.slice(a),
     k.slice(0, a) + "const _X = '#AE9363';\n" + k.slice(a),
     k.slice(0, a) + "const _X = '#8a6d3aff';\n" + k.slice(a),
-    k.replace('<p class="gesperrt" style="font-weight:var(--fw-semibold)">', '<p class="gesperrt" style="color:#8a6d3a; font-weight:var(--fw-semibold)">'),
+    k.replace('<p class="gesperrt sd-state">', '<p class="gesperrt sd-state" style="color:#8a6d3a">'),
   ];
   for (const t of faelle) {
     assert.notEqual(t, k);

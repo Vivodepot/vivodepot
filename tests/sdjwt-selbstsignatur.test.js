@@ -152,16 +152,44 @@ test('[SD-JWT·Selbstsignatur·Rückfall] ohne Ed25519 entsteht die unsignierte 
   assert.equal(V.sdJwtKompaktLesen(res.serialisierung).iss, 'urn:vivodepot:selbstauskunft');
 });
 
-// Klassenwächter: an keiner Stelle des Kerns steht alg none neben dem SD-JWT-typ.
-function noneMitSdJwtTyp(quelle) {
-  return quelle.split('\n').map((z, i) => [z, i + 1])
-    .filter(([z]) => /alg:\s*'none'/.test(z) && !/EUDIW_SELBSTAUSKUNFT_TYP/.test(z)).map(([, n]) => n);
+/* Klassenwächter: `alg: 'none'` steht an genau einer Stelle, in serialize (crypto/sd-jwt.js), neben dem eigenen typ der unsignierten Selbstauskunft.
+   Gelesen wird Datei für Datei: der rohe Kern und jede Quelldatei, die der Bau einsetzt. Ohne die Stelle ist die Probe rot, sonst prüfte sie nichts. */
+const { sourceTexts, sourceText, textsWithPlanted } = require('./helfer/source-functions.js');
+const UNSIGNIERT = "crypto/sd-jwt.js · serialize · header = { alg: 'none', typ: SELF_STATED_TYPE };";
+function algNoneStellen(texte) {
+  const raus = [];
+  for (const [datei, text] of Object.entries(texte)) {
+    let funktion = '(oberste Ebene)';
+    for (const zeile of text.replace(/\/\*[\s\S]*?\*\//g, (k) => k.replace(/[^\n]/g, ' ')).split('\n')) {
+      const m = /^\s*(?:async )?function ([\w$]+)\s*\(/.exec(zeile);
+      if (m) funktion = m[1];
+      if (/\balg['"]?\s*[:=]\s*(['"`])none\1/i.test(zeile)) raus.push(datei + ' · ' + funktion + ' · ' + zeile.trim());
+    }
+  }
+  return raus;
 }
-test('[SD-JWT·Selbstsignatur·Klasse] alg none steht im Kern nur neben dem eigenen Selbstauskunft-typ', () => {
-  assert.deepEqual(noneMitSdJwtTyp(fs.readFileSync(HTML_PATH, 'utf8')), []);
+const algNoneTexte = (quelltexte = sourceTexts()) => Object.assign({ 'vivodepot.html': fs.readFileSync(HTML_PATH, 'utf8') }, quelltexte);
+test('[SD-JWT·Selbstsignatur·Klasse] alg none steht an genau einer Stelle, neben dem eigenen Selbstauskunft-typ', () => {
+  assert.deepEqual(algNoneStellen(algNoneTexte()), [UNSIGNIERT]);
+  const typ = /const SELF_STATED_TYPE = '([^']+)';/.exec(sourceText('crypto/sd-jwt.js'));
+  assert.ok(typ, 'SELF_STATED_TYPE steht in crypto/sd-jwt.js');
+  assert.equal(typ[1], ladeKern().V.EUDIW_SELBSTAUSKUNFT_TYP, 'derselbe typ, den der Kern führt');
+  assert.doesNotMatch(typ[1], /sd-jwt/, 'er behauptet kein SD-JWT');
 });
-test('[SD-JWT·Selbstsignatur·Klasse·Rot-Beweis] alg none mit dem SD-JWT-typ wird gefunden', () => {
-  assert.deepEqual(noneMitSdJwtTyp("const a = 1;\n  const header = { alg: 'none', typ: EUDIW_SD_JWT_TYP };\n"), [2]);
+test('[SD-JWT·Selbstsignatur·Klasse·Rot-Beweis] eine zweite Stelle, ein anderer typ, eine andere Datei und eine fehlende Stelle fallen auf', () => {
+  const zweite = algNoneStellen(algNoneTexte(textsWithPlanted('crypto/sd-jwt.js', "const again = () => ({ alg: 'none', typ: SELF_STATED_TYPE });")));
+  assert.equal(zweite.length, 2, 'dieselbe Datei, derselbe typ');
+  const andere = algNoneStellen(algNoneTexte(textsWithPlanted('formats/sd-jwt.js', "function serialize() { return { alg: 'none', typ: SELF_STATED_TYPE }; }")));
+  assert.ok(andere.some((s) => s.startsWith('formats/sd-jwt.js · serialize · ')), andere.join('\n'));
+  const mitTausch = (alt, neu) => {
+    const texte = sourceTexts();
+    assert.equal(texte['crypto/sd-jwt.js'].split(alt).length, 2, 'Vorbedingung: ' + alt);
+    return algNoneStellen(algNoneTexte(Object.assign(texte, { 'crypto/sd-jwt.js': texte['crypto/sd-jwt.js'].replace(alt, neu) })));
+  };
+  assert.notDeepEqual(mitTausch("alg: 'none', typ: SELF_STATED_TYPE", "alg: 'none', typ: TYPE"), [UNSIGNIERT]);
+  assert.deepEqual(mitTausch("alg: 'none', typ: SELF_STATED_TYPE", 'alg: ED25519, typ: TYPE'), []);
+  const imKern = Object.assign(algNoneTexte(), { 'vivodepot.html': "  const header = { alg: 'none', typ: EUDIW_SD_JWT_TYP };\n" });
+  assert.equal(algNoneStellen(imKern).length, 2);
 });
 
 test('[SD-JWT·Selbstsignatur·Import] die eigene Selbst-Signatur kommt geprüft herein; eine gebrochene Signatur nicht', async () => {
@@ -186,9 +214,9 @@ function sdJwtNameOhneForm(formate) {
 }
 test('[SD-JWT·Name·Klasse] jedes Exportformat mit SD-JWT im Namen schreibt die signierte kompakte Form', () => {
   const { V } = ladeKern();
-  const mitName = V.EXPORT_FORMATE.filter((f) => /sd-?jwt/i.test(f.id));
+  const mitName = V.formatListe('export').filter((f) => /sd-?jwt/i.test(f.id));
   assert.ok(mitName.length >= 3, 'Vorbedingung: die drei sd-jwt-vc-*-Exporte stehen in der Registry');
-  assert.deepEqual(sdJwtNameOhneForm(V.EXPORT_FORMATE), []);
+  assert.deepEqual(sdJwtNameOhneForm(V.formatListe('export')), []);
 });
 test('[SD-JWT·Name·Klasse·Rot-Beweis] ein JSON-Export mit SD-JWT im Namen wird gefunden', () => {
   assert.deepEqual(sdJwtNameOhneForm([{ id: 'sd-jwt-vc-probe', mime: 'application/json', endung: 'json' }]), ['sd-jwt-vc-probe']);

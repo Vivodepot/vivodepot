@@ -72,7 +72,7 @@ test('[Sicherheit·5] Notfallkarte und PDF-Zeile zeigen „vermutet“ genau bei
   const status = statusJeText(ausgabe(k, CHIPS));
   const pdfZeile = k.V.feldWertText(k.V.feldDefFuer('health', FELD), k.V.getData().sektoren.health[FELD]);
   assert.deepEqual(vermutetAbweichungen(pdfZeile, status), [], 'PDF: ' + pdfZeile);
-  const karte = k.V.notfallKernModell().map((z) => JSON.stringify(z)).find((z) => z.includes('Pollen')) || '';
+  const karte = k.V.cardModel().map((z) => JSON.stringify(z)).find((z) => z.includes('Pollen')) || '';
   assert.ok(karte, 'Vorbedingung: die Allergien stehen auf der Notfallkarte');
   assert.deepEqual(vermutetAbweichungen(JSON.parse(karte).wert || '', status), [], 'Notfallkarte: ' + karte);
 });

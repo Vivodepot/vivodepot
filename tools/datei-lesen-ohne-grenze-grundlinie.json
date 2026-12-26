@@ -3,15 +3,11 @@
  "stellen": [
   {
    "datei": "vivodepot.html",
-   "text": "if (/json|text|xml|calendar|vcard/.test(typ) && blob.text) text = await blob.text();"
+   "text": "if ((formatAngaben('showcase').readable || []).some((kind) => typ.includes(kind)) && blob.text) text = await blob.text();"
   },
   {
    "datei": "vivodepot.html",
    "text": "else if (typ === 'application/jose' && blob.text) text = vorfuehrungJweAuszug(await blob.text()) || '';"
-  },
-  {
-   "datei": "vivodepot.html",
-   "text": "const bytes = new Uint8Array(await blob.arrayBuffer());"
   },
   {
    "datei": "vivodepot.html",
@@ -58,13 +54,14 @@
    "text": "try { const text = await datei.text(); return roh ? text : JSON.parse(text); } catch (e) { return undefined; }"
   },
   {
-   "datei": "vivodepot-studio.html",
-   "text": "const bytes = new Uint8Array(await blob.arrayBuffer());"
-  },
-  {
    "datei": "vivodepot.html",
    "text": "return pdfAusgabeBlob(doc, zweck || PDF_ZWECK_HOCHLADEN).then((pdf) => (pdf ? pdf.arrayBuffer() : null)).then((buf) => (buf",
    "grund": "_formatInhaltPdfBytes liest das eben erzeugte eigene PDF (Anlage der Datei im Standard), keine gewählte Datei; Wort der Gegenlesung 17.12.2026"
+  },
+  {
+   "datei": "crypto/health-link.js",
+   "text": "const bytes = new Uint8Array(await blob.arrayBuffer());",
+   "grund": "Berichtigung der Zählung, freigegeben am 24.12.2026: Die Stelle war schon da. Beim Auslagern der Links am 23.12.2026 fielen zwei gleiche Zeilen aus der Liste, je eine in vivodepot.html und vivodepot-studio.html; das Werkzeug las die Quelldateien nicht. Eine steht jetzt hier, die zweite ist wirklich weg, weil beide Anwendungen dieselbe Datei benutzen."
   }
  ]
 }

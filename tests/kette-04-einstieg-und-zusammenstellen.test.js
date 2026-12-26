@@ -218,9 +218,39 @@ test('[Kette 04 · Zug 2] der Bildschirm trägt seine vier Dinge', async () => {
   const html = document.getElementById('content').innerHTML;
   assert.match(html, /id="zus-suche"/, '1 · Suchfeld');
   assert.match(html, /id="zus-treffer"/, '2 · Treffer');
-  assert.match(html, /Das geht mit/, '3 · aufgenommene Liste');
+  assert.match(html, /Ausgewählt \(/, '3 · aufgenommene Liste');
   assert.match(html, /data-zus-nimm=/, '4 · der Knopf, mit dem etwas hineinkommt');
   assert.match(html, /data-zus-fuellen=/, 'und das Füllen an Ort und Stelle');
+  // Texte gekürzt (Entscheidung 23.12.2026): kein Hinweis unter dem Suchfeld, kein leerer Absatz und kein Verweis ins Leere.
+  const suchteil = html.slice(html.indexOf('id="zus-suche"'), html.indexOf('</div>', html.indexOf('id="zus-suche"')));
+  assert.ok(suchteil.length > 20 && !/<p|aria-describedby/.test(suchteil), 'unter dem Suchfeld steht nichts: ' + suchteil);
+});
+
+/* Die gekürzten Texte von „Selbst zusammenstellen“ (Entscheidung 23.12.2026), je Kennung der ganze Wortlaut. */
+const ZUS_TEXTE = {
+  zusIntro: 'Wählen Sie aus, was exportiert wird.', zusAufgenommen: 'Ausgewählt', zusTreffer: 'Verfügbare Angaben',
+  zusNameLabel: 'Name der Zusammenstellung', zusBehalten: 'Speichern', zusBehaltenOk: '„{name}“ ist gespeichert.',
+  zusBehaltene: 'Gespeicherte Zusammenstellungen', zusBehaltenLeer: 'Wählen Sie zuerst Angaben aus.',
+};
+const zusAbweichend = (texte) => Object.keys(ZUS_TEXTE).filter((k) => texte['strings:' + k + '.text'] !== ZUS_TEXTE[k])
+  .concat('strings:zusSucheHint.text' in texte ? ['zusSucheHint'] : []);
+const ZUS_TOOLS = require('node:path').join(__dirname, '..', 'tools');
+const zusTextsatz = (d) => JSON.parse(fs.readFileSync(require('node:path').join(ZUS_TOOLS, d), 'utf8')).texte;
+
+test('[Kette 04 · Texte] „Selbst zusammenstellen“ trägt die beschlossenen Sätze, der Suchhinweis fehlt in jeder Sprache', () => {
+  // Alle Sprachmodule, die in dieser Fassung liegen; welche das sind, hängt am Zuschnitt.
+  const module = fs.readdirSync(ZUS_TOOLS).filter((d) => /^textsatz-[a-z]+(-[a-z]+)?-modul\.json$/.test(d));
+  assert.ok(module.includes('textsatz-de-modul.json'), 'kein deutsches Sprachmodul gefunden');
+  for (const d of module) {
+    const t = zusTextsatz(d);
+    if (/^textsatz-de-/.test(d) && 'strings:zusTitel.text' in t) assert.deepEqual(zusAbweichend(t), [], d);   // das Studio hat dieses Fenster nicht
+    assert.ok(!('strings:zusSucheHint.text' in t), d);
+  }
+});
+
+test('[Kette 04 · Texte · Rot-Beweis] der Wortlaut davor fällt auf', () => {
+  const alt = { ...zusTextsatz('textsatz-de-modul.json'), 'strings:zusBehalten.text': 'Behalten', 'strings:zusSucheHint.text': 'Gesucht wird in den Beschriftungen.' };
+  assert.deepEqual(zusAbweichend(alt), ['zusBehalten', 'zusSucheHint']);
 });
 
 /* ══ Zug 3 — der Ort mit zwei Richtungen ═════════════════════════════════ */
@@ -279,7 +309,7 @@ test('[Kette 04 · Zug 4 · Gegenprobe] ohne angedocktes Feld bleibt alles wie z
 test('[Kette 04 · Zug 4 · GEMESSEN, NICHT GEBAUT] die gedruckte Notfallkarte trägt es NICHT', async () => {
   /* Der Auftrag verlangt: „ein Depot, in dem AUSSCHLIESSLICH ein Modul-Feld die Notfall-Angabe
      trägt — es muss auf dem Notfallblatt erscheinen." Gemessen: es erscheint NICHT. Und das
-     bleibt vorerst so, mit Grund: `NOTFALL_KERN_FELDER` ist eine ENTSCHIEDENE Erlaubnisliste
+     bleibt vorerst so, mit Grund: `CARD_FIELDS` ist eine ENTSCHIEDENE Erlaubnisliste
      (28.07.2026), die `tools/kampagne.js` außerhalb des Produkts als Messlatte führt — die
      gedruckte Karte ist Papier in der Brieftasche, lesbar von jedem, der sie findet. Ein
      angedocktes Feld dort automatisch aufzunehmen hiesse, diese Entscheidung ohne Entscheidung
@@ -287,7 +317,7 @@ test('[Kette 04 · Zug 4 · GEMESSEN, NICHT GEBAUT] die gedruckte Notfallkarte t
      KEINE der beiden Richtungen. */
   const { V } = await depot();
   mitModulFeld(V);
-  const karte = JSON.stringify(V.notfallKernModell());
+  const karte = JSON.stringify(V.cardModel());
   assert.equal(karte.includes('Marcumar'), false,
     'die gedruckte Karte folgt weiterhin ihrer entschiedenen Liste');
   assert.equal(V.katalogFremdeFelder('health').some((f) => f.feldId === 'tpl_notfallhinweis'), true,

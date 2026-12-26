@@ -5,7 +5,7 @@
 const { test, expect } = require('@playwright/test');
 const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
-const FELD_KNOEPFE = '#content [data-ausdruecklich-keine-setzen], #content .feld-fragen-knopf, #content [data-bmp-einlesen]';
+const FELD_KNOEPFE = '#content [data-ausdruecklich-keine-setzen], #content .feld-fragen-knopf, #content [data-scan-import]';
 const MASSE = ['fontSize', 'fontWeight', 'color', 'backgroundColor', 'borderTopColor', 'borderTopWidth', 'borderTopStyle', 'borderRadius', 'minHeight'];
 
 test('Knöpfe an einem Feld in Gesundheit: eine Gestalt, beschriftet nach dem, was geschieht', async ({ page }) => {

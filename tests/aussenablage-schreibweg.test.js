@@ -15,7 +15,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const A = require('../pod/aussenablage.js');
 const C = require('../pod/chiffrat-pruefen.js');
-const L = require('../pod/lws.js');
+const L = require(require('../tools/lib/seiten-fertigen.js').fertigerOrdner('pod') + '/lws.js');
 
 const b64u = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 const jwe = (kopf) => [b64u(kopf), '', b64u('iv-iv-iv-iv-'), b64u('chiffrat'), b64u('tag-tag-tag-tag-')].join('.');

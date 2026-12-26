@@ -16,13 +16,15 @@ const STANDARDS = [
   { datensatz: 'std-je-zeile', kernZuordnung: {} },
 ];
 const KENNUNGEN = new Set(['identity.givenName', 'health.allergies', 'administration.email']);
-const leereTabellen = () => Object.fromEntries(Z.KERN_TABELLEN.map((t) => [t.konstante, []]));
+// Ein Kern mit erfundenen Zuordnungen, je Kennung des Format-Moduls eine Tabelle.
+const kernMit = (tabellen) => ({ formatZuordnung: (kennung) => tabellen[kennung] || [] });
 
 test('(1) Kennung, Fassung, Zielform und Begründung aus der Kernzeile', () => {
-  const V = leereTabellen();
-  V.VC_IDENTITAET_MAPPING = [{ feld: 'givenName', ziel: 'given_name', register: [{ datensatz: 'std-a', ziel: 'given_name', grad: 'exakt' }] }];
-  V.FHIR_IPS_MAPPING = [{ sektor: 'health', feld: 'allergies', register: [{ datensatz: 'std-fhir', ziel: 'AllergyIntolerance.code', grad: 'exakt', begruendung: 'B.' }] }];
-  V.XOEV_VERWALTUNG_MAPPING = [{ feld: 'email', register: [{ datensatz: 'std-je-zeile', ziel: 'F1', fassung: '1.6.0', grad: 'eng', name: 'E-Mail', status: 'Entwurf' }, { datensatz: 'std-a', ziel: null }] }];
+  const tabellen = {};
+  const V = kernMit(tabellen);
+  tabellen['vc-identitaet'] = [{ feld: 'givenName', ziel: 'given_name', register: [{ datensatz: 'std-a', ziel: 'given_name', grad: 'exakt' }] }];
+  tabellen['fhir-ips'] = [{ sektor: 'health', feld: 'allergies', register: [{ datensatz: 'std-fhir', ziel: 'AllergyIntolerance.code', grad: 'exakt', begruendung: 'B.' }] }];
+  tabellen['xoev-verwaltung'] = [{ feld: 'email', register: [{ datensatz: 'std-je-zeile', ziel: 'F1', fassung: '1.6.0', grad: 'eng', name: 'E-Mail', status: 'Entwurf' }, { datensatz: 'std-a', ziel: null }] }];
   const z = Z.kernZeilen({ V, standards: STANDARDS, kennungen: KENNUNGEN, heute: '2026-12-04' });
   assert.strictEqual(z.length, 3);
   const a = z.find((x) => x.kennung === 'identity.givenName');
@@ -37,7 +39,7 @@ test('(1) Kennung, Fassung, Zielform und Begründung aus der Kernzeile', () => {
 });
 
 test('(1) unbekannte Kennung, unbekannter Standard und fehlende Fassung brechen ab', () => {
-  const lauf = (zeile) => () => Z.kernZeilen({ V: { ...leereTabellen(), VC_IDENTITAET_MAPPING: [zeile] }, standards: STANDARDS, kennungen: KENNUNGEN, heute: '2026-12-04' });
+  const lauf = (zeile) => () => Z.kernZeilen({ V: kernMit({ 'vc-identitaet': [zeile] }), standards: STANDARDS, kennungen: KENNUNGEN, heute: '2026-12-04' });
   assert.throws(lauf({ feld: 'gibtEsNicht', register: [{ datensatz: 'std-a', ziel: 'x', grad: 'exakt' }] }), /nicht im Feldkatalog/);
   assert.throws(lauf({ feld: 'givenName', register: [{ datensatz: 'std-x', ziel: 'x', grad: 'exakt' }] }), /fehlt in feldregister-standards/);
   assert.throws(lauf({ feld: 'givenName', register: [{ datensatz: 'std-je-zeile', ziel: 'x', grad: 'exakt' }] }), /keine kernZuordnung mit fassung/);
@@ -47,14 +49,15 @@ test('(1) unbekannte Kennung, unbekannter Standard und fehlende Fassung brechen 
    Freigabestatus eines FIM-Bausteins aus der gepinnten Quelle. Der Kern trägt dafür keine Adresse und kein Statuswort. */
 test('(1b) CURIE-Ziel aus dem Standards-Modul, Status aus dem Pin, falsches Präfix bricht ab', () => {
   const ST = [...STANDARDS, { datensatz: 'std-curie', kernZuordnung: { vokabular: 'C', fassung: '3', zielForm: 'curie' }, iri: { praefix: 'c', basis: 'http://c.invalid/o/' } }];
-  const V = leereTabellen();
-  V.EDCI_BILDUNG_MAPPING = [{ feld: 'givenName', sektor: 'identity', register: [{ datensatz: 'std-curie', ziel: 'c:Term', grad: 'naeherung' }] }];
-  V.XOEV_VERWALTUNG_MAPPING = [{ feld: 'email', register: [{ datensatz: 'std-je-zeile', ziel: 'F1', fassung: '1.6.0', grad: 'naeherung' }] }];
+  const tabellen = {};
+  const V = kernMit(tabellen);
+  tabellen['edci-bildung'] = [{ feld: 'givenName', sektor: 'identity', register: [{ datensatz: 'std-curie', ziel: 'c:Term', grad: 'naeherung' }] }];
+  tabellen['xoev-verwaltung'] = [{ feld: 'email', register: [{ datensatz: 'std-je-zeile', ziel: 'F1', fassung: '1.6.0', grad: 'naeherung' }] }];
   const quellen = { quellen: [{ datensatz: 'std-je-zeile', dateien: [{ kennung: 'F1', fassung: '1.6.0', freigabestatus: 'Entwurf' }] }] };
   const z = Z.kernZeilen({ V, standards: ST, kennungen: KENNUNGEN, heute: '2026-12-04', quellen });
   assert.strictEqual(z.find((x) => x.datensatz === 'std-curie').ziel, 'http://c.invalid/o/Term');
   assert.strictEqual(z.find((x) => x.datensatz === 'std-je-zeile').status, 'Entwurf');
-  V.EDCI_BILDUNG_MAPPING[0].register[0].ziel = 'x:Term';
+  tabellen['edci-bildung'][0].register[0].ziel = 'x:Term';
   assert.throws(() => Z.kernZeilen({ V, standards: ST, kennungen: KENNUNGEN, heute: '2026-12-04', quellen }), /keine CURIE/);
 });
 
@@ -108,7 +111,7 @@ test('(3b) die Register-Einträge im Kern tragen keine Begründung, kein Statusw
   const fehler = [];
   let n = 0;
   for (const t of Z.KERN_TABELLEN) {
-    for (const zeile of V[t.konstante]) {
+    for (const zeile of V.formatZuordnung(t.kennung)) {
       for (const r of zeile.register || []) {
         n += 1;
         const ds = r.datensatz || t.datensatz;
@@ -157,19 +160,19 @@ test('(4) jede veröffentlichte Zuordnung des Bestands hat ein IRI-Ziel', () => 
    Je Tabelle mit eng/weit ein Paar Teil/Ganzes aus dem echten Kern, dazu eine Gegenprobe (Ziel enger), im Kern und in
    bereiche/bezuege.json. Rot-Beweis: derselbe Abgleich an den Graden des alten Stands (eng und weit vertauscht) meldet jedes Paar. */
 const RICHTUNG_PAARE = Object.freeze([
-  { tabelle: 'FHIR_IPS_MAPPING', feld: 'houseNumber', kennung: 'identity.houseNumber', datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.address.line', bezug: 'skos:broadMatch' },
-  { tabelle: 'FHIR_IPS_MAPPING', feld: 'secondLastName', kennung: 'identity.secondLastName', datensatz: 'fhir-ips', ziel: 'PatientUvIps#Patient.name.family', bezug: 'skos:broadMatch' },
-  { tabelle: 'VCARD_MAPPING', feld: 'houseNumber', kennung: 'identity.houseNumber', datensatz: 'vcard-4', ziel: 'ADR', bezug: 'skos:broadMatch' },
-  { tabelle: 'VC_IDENTITAET_MAPPING', feld: 'nationality', kennung: 'identity.nationality', datensatz: 'pid-eudi-wallet', ziel: 'nationalities', bezug: 'skos:broadMatch' },
-  { tabelle: 'VC_IDENTITAET_MAPPING', feld: 'telephone', kennung: 'identity.telephone', datensatz: 'pid-eudi-wallet', ziel: 'phone_number', bezug: 'skos:narrowMatch' },
-  { tabelle: 'XOEV_VERWALTUNG_MAPPING', feld: 'protonMailEncryptedEmail', kennung: 'administration.protonMailEncryptedEmail', datensatz: 'fim-baukasten', ziel: 'F00000000071', bezug: 'skos:broadMatch' },
+  { tabelle: 'fhir-ips', feld: 'houseNumber', kennung: 'identity.houseNumber', datensatz: 'hl7-fhir-r4-basisprofil-de', ziel: 'Patient.address.line', bezug: 'skos:broadMatch' },
+  { tabelle: 'fhir-ips', feld: 'secondLastName', kennung: 'identity.secondLastName', datensatz: 'fhir-ips', ziel: 'PatientUvIps#Patient.name.family', bezug: 'skos:broadMatch' },
+  { tabelle: 'vcard', feld: 'houseNumber', kennung: 'identity.houseNumber', datensatz: 'vcard-4', ziel: 'ADR', bezug: 'skos:broadMatch' },
+  { tabelle: 'vc-identitaet', feld: 'nationality', kennung: 'identity.nationality', datensatz: 'pid-eudi-wallet', ziel: 'nationalities', bezug: 'skos:broadMatch' },
+  { tabelle: 'vc-identitaet', feld: 'telephone', kennung: 'identity.telephone', datensatz: 'pid-eudi-wallet', ziel: 'phone_number', bezug: 'skos:narrowMatch' },
+  { tabelle: 'xoev-verwaltung', feld: 'protonMailEncryptedEmail', kennung: 'administration.protonMailEncryptedEmail', datensatz: 'fim-baukasten', ziel: 'F00000000071', bezug: 'skos:broadMatch' },
 ]);
 
 function richtungAbgleich(V, grad = (g) => g) {
   const A = require('../tools/lib/feldregister-adressen.js');
   const fehler = [];
   for (const p of RICHTUNG_PAARE) {
-    const zeile = (V[p.tabelle] || []).find((z) => z.feld === p.feld && (z.register || []).some((r) => r.ziel === p.ziel));
+    const zeile = V.formatZuordnung(p.tabelle).find((z) => z.feld === p.feld && (z.register || []).some((r) => r.ziel === p.ziel));
     if (!zeile) { fehler.push(p.tabelle + ' ' + p.feld + ': Zeile fehlt'); continue; }
     const r = zeile.register.find((x) => x.ziel === p.ziel && (!x.datensatz || x.datensatz === p.datensatz));
     if (!r) { fehler.push(p.tabelle + ' ' + p.feld + ' → ' + p.datensatz + ': Eintrag fehlt'); continue; }

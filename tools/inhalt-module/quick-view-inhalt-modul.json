@@ -1,0 +1,82 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "quick-view",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "mode": "notfall",
+    "colour": "var(--modus-notfall)",
+    "station": "notfall",
+    "operationsRole": "notfallBetrieb",
+    "head": [
+      "name",
+      "birthDate"
+    ],
+    "changeAt": [
+      "bloodType",
+      "call"
+    ],
+    "omit": [
+      "birthDate"
+    ],
+    "groups": [
+      {
+        "key": "anrufen",
+        "title": "notfallGruppeAnrufen",
+        "kind": "calls"
+      },
+      {
+        "key": "akut",
+        "title": "notfallGruppeGesundheit",
+        "areaOf": "bloodType",
+        "order": [
+          {
+            "group": "kritisch"
+          },
+          {
+            "role": "bloodType"
+          },
+          {},
+          {
+            "group": "versorgung"
+          }
+        ]
+      },
+      {
+        "key": "verfuegungen",
+        "title": "notfallGruppeVorsorge",
+        "kind": "rest",
+        "wide": true
+      }
+    ],
+    "texts": {
+      "mode": "modusNotfall",
+      "title": "navNotfall",
+      "intro": "notfallUnterzeile",
+      "readOnlyHint": "notfallHinweis",
+      "choiceTitle": "notfallAuswahlTitel",
+      "choiceHint": "notfallAuswahlHinweis",
+      "all": "notfallAlleAngaben",
+      "readOnly": "notfallNurLesen",
+      "unnamed": "notfallCacheTitel",
+      "born": "notfallGeborenAm",
+      "entered": "notfallSelbstEingetragen",
+      "tileChanged": "uebersichtNotfallGeaendert",
+      "tileAddNumber": "uebersichtNotfallNummerEintragen",
+      "tileNoContact": "uebersichtNotfallKontaktFehlt",
+      "tileAddContact": "uebersichtNotfallKontaktEintragen",
+      "tileOpen": "uebersichtNotfallAnsehen",
+      "readerTitle": "notfallTitel",
+      "readerHint": "notfallHinweis",
+      "readerAsOf": "notfallStand",
+      "readerEmpty": "notfallLeer",
+      "readerQrHead": "notfallQrKopf"
+    },
+    "cardGroups": [
+      "kopf",
+      "kritisch",
+      "versorgung",
+      "uebrig"
+    ]
+  }
+}

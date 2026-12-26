@@ -1,6 +1,6 @@
 'use strict';
 /* Rotmachbarkeits-Helfer für n2-zug2-gesundheit-sensibel-durchreichung.test.js (Regel 18).
-   Fährt den ECHTEN End-zu-Ende-Weg: flowGesundheitFhirExport() → Übersichts-Dialog (nichts
+   Fährt den ECHTEN End-zu-Ende-Weg: flowSummaryExport() → Übersichts-Dialog (nichts
    angekreuzt) → Bestätigen → der tatsächlich geschriebene Blob wird abgefangen (Blob-Attrappe
    über ladeKern-Optionen, s. tests/load-kern.js:625) und auf den zurückgehaltenen Text geprüft.
    Eigener Prozess, weil KERN_HTML_PATH bei require() von load-kern.js festgelegt wird.
@@ -32,7 +32,7 @@ const { ladeKern } = require(path.join(__dirname, '..', 'tests', 'load-kern.js')
   V.sektorFeldSetzen('health', 'bloodType', 'A+');
   V.sensibelFeldSetzen('health', 'bloodType', false);
 
-  V.flowGesundheitFhirExport();
+  V.flowSummaryExport('fhir-ips');
   const okBtn = document.getElementById('m-ok');
   if (!okBtn || typeof okBtn.onclick !== 'function') { console.log('ROT: kein Modal geöffnet — Aufbau gebrochen'); process.exit(1); }
   /* A1 (11.11.2026): geht nichts mit und ist etwas zurückgehalten, stehen zwei Knöpfe da. Der Hauptknopf gibt die
@@ -54,7 +54,7 @@ const { ladeKern } = require(path.join(__dirname, '..', 'tests', 'load-kern.js')
   // Das Versprechen der Übersicht löst erst nach dem Bau auf (Befund EXPORT-AUSWAHL-VERFAELLT-IM-MODAL): nicht vor der Sprachwahl abwarten.
   const uebersichtFertig = knopf.onclick();
   // Seit U2-ADR-458 folgt die Wahl der Exportsprache als eigener Dialog; die Voreinstellung (Englisch) bestätigen.
-  const spracheOk = document.getElementById('ips-exportsprache') && document.getElementById('m-ok');
+  const spracheOk = document.getElementById('export-language') && document.getElementById('m-ok');
   if (!inhalt && spracheOk && typeof spracheOk.onclick === 'function') spracheOk.onclick();
   await uebersichtFertig;
   if (!inhalt) { console.log('ROT: kein Export-Blob entstanden — Aufbau gebrochen'); process.exit(1); }

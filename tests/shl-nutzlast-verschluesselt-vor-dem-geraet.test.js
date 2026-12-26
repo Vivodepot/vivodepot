@@ -9,7 +9,7 @@
      mit dem Schlüssel aus dem Link öffnet sie WebCrypto wieder zum Klartext, ein verändertes Byte öffnet sie nicht.
    - Bauart: Was zur Ablage geht, ist nur `teile.jwe` (der Knopf „Datei“ im SHL-Dialog), bei mehreren Dateien je Link (18.12.2026)
      die JWE aus `teile.jwes`, je Zeile eine. Der Kern lädt nicht selbst hoch
-     (shlDateiHochladen ist ein Riegel), und keine andere Stelle reicht Klartext oder Schlüssel in eine Datei für die Ablage.
+     (linkUploadBlocked ist ein Riegel), und keine andere Stelle reicht Klartext oder Schlüssel in eine Datei für die Ablage.
    Rot-Beweis: ein _shlTeile, das den Klartext unverschlüsselt durchreicht, und ein Dialog, der den Schlüssel in die Datei
    legt, fallen auf.
    ════════════════════════════════════════════════════════════════════════ */
@@ -32,14 +32,17 @@ function funktionsKoerper(text, name) {
   return text.slice(m.index, n ? n.index : text.length);
 }
 
-function bauartUrteil(text) {
+const QUELLE = 'crypto/health-link.js';
+const { functionText, sourceText } = require('./helfer/source-functions.js');
+function bauartUrteil(text, quelle = sourceText(QUELLE)) {
   const raus = [];
-  const teile = funktionsKoerper(text, '_shlTeile') || '';
-  if (!/const jwe = await _jweCompactDir\(klartext, keyBytes\);/.test(teile)) raus.push('_shlTeile verschlüsselt nicht über _jweCompactDir');
+  const teile = functionText(QUELLE, 'parts', quelle);
+  if (!/const jwe = await encryptDirect\(klartext, keyBytes, ENCRYPTED_CONTENT\);/.test(teile) || !/encryptDirect\(k, keyBytes, ENCRYPTED_CONTENT\)/.test(teile)) raus.push('_shlTeile verschlüsselt nicht über _jweCompactDir');
+  if (!/^  encryptDirect: \(content, key, contentType\) => _jweCompactDir\(content, key, contentType\),/m.test(text)) raus.push('der Kern reicht nicht _jweCompactDir herein');
   if (!/^\s*jwe,\s*$/m.test(teile) && !/\bjwe: jwe\b/.test(teile)) raus.push('_shlTeile gibt nicht die JWE zurück');
-  const hoch = funktionsKoerper(text, 'shlDateiHochladen') || '';
-  if (!/throw new Error\('SHL-Upload nicht aus dem Kern/.test(hoch) || /fetch\(|XMLHttpRequest|sendBeacon/.test(hoch)) raus.push('shlDateiHochladen ist kein Riegel');
-  const dialog = funktionsKoerper(text, '_shlDialogZeigen') || '';
+  const hoch = funktionsKoerper(text, 'linkUploadBlocked') || '';
+  if (!/throw _kennungsFehler\('link-upload-nur-ablage-seite'\)/.test(hoch) || /fetch\(|XMLHttpRequest|sendBeacon/.test(hoch)) raus.push('linkUploadBlocked ist kein Riegel');
+  const dialog = funktionsKoerper(text, '_linkDialog') || '';
   const dateien = [...dialog.matchAll(/new Blob\(\[([^\]]*)\]/g)].map((m) => m[1].trim());
   if (!dateien.length) raus.push('der SHL-Dialog bietet keine Datei an');
   // Ein Link mit mehreren Dateien (18.12.2026): dieselben JWE, je Zeile eine, sonst nichts.
@@ -53,10 +56,11 @@ test('[SHL·verschlüsselt·Bauart] _shlTeile verschlüsselt, der Dialog gibt nu
 });
 
 test('[SHL·verschlüsselt·Bauart·Rot-Beweis] Klartext durchgereicht und Schlüssel in der Datei fallen auf', () => {
-  const offen = KERN.replace('const jwe = await _jweCompactDir(klartext, keyBytes);', 'const jwe = String(klartext);');
-  assert.notEqual(offen, KERN, 'Vorbedingung: die Zeile steht so im Kern');
-  assert.ok(bauartUrteil(offen).some((x) => /nicht über _jweCompactDir/.test(x)));
-  const dialog = funktionsKoerper(KERN, '_shlDialogZeigen');
+  const offen = sourceText(QUELLE).replace('const jwe = await encryptDirect(klartext, keyBytes, ENCRYPTED_CONTENT);', 'const jwe = String(klartext);');
+  assert.notEqual(offen, sourceText(QUELLE), 'Vorbedingung: die Zeile steht so in der Quelldatei');
+  assert.ok(bauartUrteil(KERN.replace('encryptDirect: (content, key, contentType) => _jweCompactDir(content, key, contentType),', 'encryptDirect: (content) => content,')).some((x) => /reicht nicht _jweCompactDir herein/.test(x)));
+  assert.ok(bauartUrteil(KERN, offen).some((x) => /nicht über _jweCompactDir/.test(x)));
+  const dialog = funktionsKoerper(KERN, '_linkDialog');
   const mitSchluessel = KERN.replace(dialog, dialog.replace('new Blob([teile.jwe]', 'new Blob([teile.jwe + teile.key]'));
   assert.notEqual(mitSchluessel, KERN, 'Vorbedingung: der Dialog legt teile.jwe in eine Datei');
   assert.ok(bauartUrteil(mitSchluessel).some((x) => /anderes als die JWE/.test(x)));

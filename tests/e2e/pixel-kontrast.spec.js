@@ -16,7 +16,8 @@ const PW = 'e2e-passwort-123';
 // Die wählbare Palette, aus dem gebackenen Produkt gelesen, das die Probe öffnet (im laufenden Produkt ist SUBDEPOT_PALETTE keine globale
 // Konstante): folgt jeder Änderung der Palette.
 const { GEBACKENE_PRODUKT_PFADE } = require('./global-setup.js');
-const palette = () => JSON.parse(/const SUBDEPOT_PALETTE = Object\.freeze\((\[[^\]]*\])\)/.exec(fs.readFileSync(GEBACKENE_PRODUKT_PFADE['privat-de'], 'utf8'))[1].replace(/'/g, '"'));
+const palette = () => JSON.parse(/const AB_WERK_INHALT_QUELLEN = (?:Object\.freeze\()?(\[.*\])\)?;\n/.exec(fs.readFileSync(GEBACKENE_PRODUKT_PFADE['privat-de'], 'utf8'))[1])
+  .find((m) => m.inhalt === 'depot-tones').eintraege.map((t) => t.id);
 
 
 async function modi(page, ansicht, funde) {
@@ -54,7 +55,7 @@ test('[Pixel-Kontrast] Start, Notfall und ein Sub-Depot je wählbarer Farbe halt
   const funde = [];
   await modi(page, 'start', funde);
   await toasts(page, funde);
-  await page.click('#sidebar [data-notfall]'); await page.waitForTimeout(400);
+  await page.click('#sidebar [data-quick]'); await page.waitForTimeout(400);
   await modi(page, 'notfall', funde);
   const toene = palette();
   expect(toene.length).toBeGreaterThan(0);

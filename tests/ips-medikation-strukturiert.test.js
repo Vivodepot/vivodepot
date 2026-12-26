@@ -93,9 +93,9 @@ test('[Str·e] ohne die Felder wie bisher', async () => {
 });
 
 test('[Str·Rot-Beweis] ohne die Medication-Weiche fehlt die Medication', async () => {
-  const quelle = fs.readFileSync(KERN, 'utf8');
-  const stelle = 'if (e.doseForm || wirkstoffe.length) {';
-  assert.equal(quelle.split(stelle).length, 2, 'die Weiche steht genau einmal im Kern');
+  const quelle = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(KERN);   // mit dem Schreiber formats/fhir-ips.js
+  const stelle = 'if (form || parts.length) {';
+  assert.equal(quelle.split(stelle).length, 2, 'die Weiche steht genau einmal im Schreiber');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-med-str-'));
   try {
     const kopie = path.join(dir, 'kern.html');

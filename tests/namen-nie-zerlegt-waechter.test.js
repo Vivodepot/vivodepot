@@ -14,6 +14,7 @@
          Namensteil, den niemand eingetragen hat.
    ═════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -47,7 +48,7 @@ test('[Wächter·Kernsuche] kein Trennen an Leerzeichen im eigenen Code — Grun
 });
 
 test('[Wächter·Kernsuche·Rot-Beweis] eine gepflanzte Zerlegung wird gefunden, eine in der Fremdbibliothek nicht', () => {
-  const roh = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const roh = mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
   const vorher = fundstellen(eigenerCode(roh));
   assert.equal(fundstellen(eigenerCode(roh.replace('function depotNormalisieren(d) {',
     'function depotNormalisieren(d) { const _t = String(name).trim().split(/\\s+/);'))), vorher + 1);

@@ -15,11 +15,11 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 
-test('[A188·M1] exportAuswahlEphemerAnwenden ohne offenes Depot wirft "Kein offenes Depot."', async () => {
+test('[A188·M1] exportAuswahlEphemerAnwenden ohne offenes Depot wirft den Wächter „kein offenes Depot“', async () => {
   const { V } = ladeKern();   // KEIN depotAnlegen — data bleibt null, genau der gemeldete Fall
   await assert.rejects(
     () => V.exportAuswahlEphemerAnwenden([{ sektor: 'identity', feld: 'givenName' }], new Set(), () => {}),
-    (e) => e instanceof Error && e.message === 'Kein offenes Depot.',
+    (e) => e instanceof Error && e.code === 'kein-depot',
     'muss denselben Wächter wie die anderen 26 Schreibschutz-Stellen werfen, nicht still zurückkehren'
   );
 });

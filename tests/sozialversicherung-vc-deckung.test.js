@@ -37,12 +37,12 @@ async function listenDepot() {
 
 test('[SV-VC·Deckung] jede Kennung des Bereichs steht in der Abbildung oder ist benannt ausgenommen', () => {
   const { V } = ladeKern();
-  assert.deepEqual(ohneDeckung(V.VC_SOZIALVERSICHERUNG_MAPPING), []);
+  assert.deepEqual(ohneDeckung(V.formatZuordnung('vc-sozialversicherung')), []);
 });
 
 test('[SV-VC·Deckung·Rot-Beweis] eine gestrichene Zeile der Abbildung wird genannt', () => {
   const { V } = ladeKern();
-  const ohne = V.VC_SOZIALVERSICHERUNG_MAPPING.filter((m) => m.feld !== 'careLevel');
+  const ohne = V.formatZuordnung('vc-sozialversicherung').filter((m) => m.feld !== 'careLevel');
   assert.deepEqual(ohneDeckung(ohne), ['careLevel']);
 });
 
@@ -54,7 +54,7 @@ test('[SV-VC·Listen] die drei Listen gehen als Arrays hinaus und ohne Verlust z
   assert.deepEqual(JSON.parse(JSON.stringify(claims.care_insurance_numbers)), [{ system: 'DE', number: 'P99' }]);
   assert.deepEqual(JSON.parse(JSON.stringify(claims.severe_disability_cards)),
     [{ system: 'DE', storage_location: 'Geldbörse', valid_until: '2030-01-31' }]);
-  const zurueck = V._ausMappingZurueck('socialInsurance', V.VC_SOZIALVERSICHERUNG_MAPPING, claims);
+  const zurueck = V._ausMappingZurueck('socialInsurance', V.formatZuordnung('vc-sozialversicherung'), claims);
   const je = Object.fromEntries(zurueck.map((e) => [e.feldId, JSON.parse(JSON.stringify(e.wert))]));
   assert.deepEqual(je.pensionInsuranceNumbers, [
     { system: 'DE', pensionInsuranceNumber: '12150860K001' }, { system: 'AT', pensionInsuranceNumber: '1234150860' }]);
@@ -68,7 +68,7 @@ test('[SV-VC·Listen] die Nachweise für eine Ermäßigung gehen mit Zweck und G
   V.listenEintragHinzufuegen('socialInsurance', 'reducedRateProofs', { reductionPurpose: 'Sozialpass', reductionValidUntil: '2027-06-30', document: { ref: 'mappe-id-1' } });
   const { claims } = V.sdJwtVcSozialversicherung({ sensibel: true });
   assert.deepEqual(JSON.parse(JSON.stringify(claims.reduced_rate_proofs)), [{ purpose: 'Sozialpass', valid_until: '2027-06-30' }]);
-  const zurueck = V._ausMappingZurueck('socialInsurance', V.VC_SOZIALVERSICHERUNG_MAPPING, claims);
+  const zurueck = V._ausMappingZurueck('socialInsurance', V.formatZuordnung('vc-sozialversicherung'), claims);
   const je = Object.fromEntries(zurueck.map((e) => [e.feldId, JSON.parse(JSON.stringify(e.wert))]));
   assert.deepEqual(je.reducedRateProofs, [{ reductionPurpose: 'Sozialpass', reductionValidUntil: '2027-06-30' }]);
   assert.equal(V.sdJwtVcSozialversicherung({ sensibel: false }).claims.reduced_rate_proofs, undefined, 'ohne Freigabe nicht');
@@ -91,7 +91,7 @@ test('[SV-VC·Listen] eine Zeile nur mit dem Land entfällt, die Sd-Liste nennt 
 test('[SV-VC·Listen·Rot-Beweis] ein fremder Schlüssel in einer eingelesenen Zeile kommt nicht ins Depot', () => {
   const { V } = ladeKern();
   const fremd = JSON.parse('{"pension_insurance_numbers":[{"system":"DE","number":"1","__proto__":{"x":1},"anders":"y"},"kein Objekt"]}');
-  const [e] = V._ausMappingZurueck('socialInsurance', V.VC_SOZIALVERSICHERUNG_MAPPING, fremd);
+  const [e] = V._ausMappingZurueck('socialInsurance', V.formatZuordnung('vc-sozialversicherung'), fremd);
   assert.deepEqual(JSON.parse(JSON.stringify(e.wert)), [{ system: 'DE', pensionInsuranceNumber: '1' }]);
 });
 

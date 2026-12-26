@@ -26,7 +26,10 @@ const vm = require('node:vm');
 const { webcrypto, createHash } = require('node:crypto');
 
 const W = path.join(__dirname, '..');
-const lesen = (d) => fs.readFileSync(path.join(W, d), 'utf8');
+// Die Abholseite, wie sie ausgeliefert wird: Name der Marke, Stilblatt und Icon setzt der Fertigungsschritt ein.
+const FERTIG = require('../tools/lib/seiten-fertigen.js').fertigerOrdner('abholen');
+const lesen = (d) => fs.readFileSync(d.startsWith('abholen/') ? path.join(FERTIG, d.slice(8)) : path.join(W, d), 'utf8');
+const KONFIG = lesen('abholen/konfiguration.js');
 const ANMELDUNG = lesen('abholen/smart-patient.js');
 const DATEN = lesen('abholen/abholen-daten.js');
 const BASIS = 'https://einrichtung.example/fhir';
@@ -66,6 +69,7 @@ function kontext(quelle, opt = {}) {
   };
   ctx.self = ctx;
   vm.createContext(ctx);
+  vm.runInContext(KONFIG, ctx);
   vm.runInContext(quelle, ctx);
   return { ctx, A: ctx.vdAbholenAnmeldung, aufrufe, ss, ort };
 }
@@ -203,7 +207,7 @@ test('[Abholen·Weiterleitung·Rot-Beweis] ohne redirect error folgte der Abruf 
 /* ── Abholen ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
 function daten(quelle = DATEN) {
   const ctx = { console, URL, URLSearchParams, TextEncoder, TextDecoder, btoa, atob, Uint8Array, Promise, JSON, Date, Math, Number, String, Error, Object, Array, crypto: webcrypto, setTimeout };
-  ctx.self = ctx; vm.createContext(ctx); vm.runInContext(quelle, ctx);
+  ctx.self = ctx; vm.createContext(ctx); vm.runInContext(KONFIG, ctx); vm.runInContext(quelle, ctx);
   return ctx.vdAbholenDaten;
 }
 const IPS_DOK = { resourceType: 'Bundle', type: 'document', entry: [{ resource: { resourceType: 'Composition', title: 'Patientenkurzakte' } }] };
@@ -285,7 +289,11 @@ test('[Abholen·Kern] die Sammlung liest der Kern über den FHIR-IPS-Import ein,
   assert.equal(prov.resourceType, 'Provenance');
   assert.equal(prov.target.length, erg.ressourcen.length);
   assert.equal(D.sammlung([], BASIS, zeit), null, 'ohne Ressourcen keine Datei');
-  assert.equal(D.dateiname(BASIS, zeit), 'abgeholt-einrichtung.example-2026-12-09.json');
+  // Der Name kommt aus dem Sprachmodul; deutsch wie bisher.
+  const namen = (l) => { const s = JSON.parse(lesen('abholen/sprachen/' + l + '.json')); return [D.dateiname(s.dateiname, BASIS, zeit), D.dateiname(s.dateinameDokument, BASIS, zeit, 2)]; };
+  assert.deepEqual(namen('de'), ['abgeholt-einrichtung.example-2026-12-09.json', 'abgeholt-einrichtung.example-2026-12-09-dokument-2.json']);
+  assert.deepEqual(namen('en'), ['retrieved-einrichtung.example-2026-12-09.json', 'retrieved-einrichtung.example-2026-12-09-document-2.json']);
+  assert.throws(() => D.dateiname('', BASIS, zeit), /dateiname-fehlt/);
 
   const { ladeKern } = require('./load-kern.js');
   const { V } = ladeKern();
@@ -299,11 +307,11 @@ test('[Abholen·Kern] die Sammlung liest der Kern über den FHIR-IPS-Import ein,
 });
 
 /* ── Rand der Seite und Module ────────────────────────────────────────────────────────────────────────────────────── */
-const ORDNER = path.join(W, 'abholen');
+const ORDNER = FERTIG;
 const alle = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? alle(path.join(d, e.name)) : [path.join(d, e.name)]));
 
 /* Zwei Seiten (Entscheidung CSP Abholseite, Weg A): abholen.html nur mit festen Einrichtungen, abholen-andere-adresse.html nur mit
-   frei eingegebener Adresse. Je Seite: CSP, Weg-Marke, nur die Felder ihres Wegs, dieselben drei eigenen Skripte ohne Inline-Teil. */
+   frei eingegebener Adresse. Je Seite: CSP, Weg-Marke, nur die Felder ihres Wegs, dieselben vier eigenen Skripte ohne Inline-Teil. */
 const CSP_RAND = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src {connect}; img-src 'self'; base-uri 'none'; form-action 'none'";
 const SEITEN = {
   'abholen.html': { art: 'fest', connect: "'self' https:", hat: 'einrichtung', ohne: 'adresse', link: 'abholen-andere-adresse.html' },
@@ -318,7 +326,7 @@ function seitePruefen(html, s) {
   if (html.includes('id="' + s.ohne + '"')) fehler.push('fremdes Feld ' + s.ohne);
   if (!html.includes('<a id="anderer-weg" href="' + s.link + '">')) fehler.push('Verweis');
   const skripte = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
-  if (JSON.stringify(skripte.map((m) => (m[1].match(/src="([^"]+)"/) || [])[1])) !== JSON.stringify(['smart-patient.js', 'abholen-daten.js', 'abholen.js'])) fehler.push('Skripte');
+  if (JSON.stringify(skripte.map((m) => (m[1].match(/src="([^"]+)"/) || [])[1])) !== JSON.stringify(['konfiguration.js', 'smart-patient.js', 'abholen-daten.js', 'abholen.js'])) fehler.push('Skripte');
   if (!skripte.every((m) => m[2].trim() === '')) fehler.push('Inline-Skript');
   if (/\son[a-z]+=/i.test(html)) fehler.push('Ereignis-Attribut');
   return fehler;
@@ -376,6 +384,7 @@ async function oberflaeche(art, { adresse = '', wahl = null, ruecksprung = null,
   };
   ctx.self = ctx;
   vm.createContext(ctx);
+  vm.runInContext(KONFIG, ctx);
   vm.runInContext(quelle, ctx);
   for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
   return { el, gemeldet, abgeholt, klick: async () => { el.anmelden.lauscher.click(); for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)); } };

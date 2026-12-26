@@ -55,14 +55,14 @@ function kernFuer(nr) {
   return { V, doc, dialoge, station };
 }
 
-// Das Blatt, das die Station zeigt: derselbe Inhalt, den flowGespraechsblatt für den Adressaten der Station rendert.
+// Das Blatt, das die Station zeigt: derselbe Inhalt, den openQuestionSheet für den Adressaten der Station rendert.
 // Das Blatt so, wie die Station es zeigt: über die Ausgabe der Vorführung, mit der Freigabe der Station (oder einer geänderten).
 async function blattFuer(nr, aendern) {
   const { V, dialoge, station } = kernFuer(nr);
-  assert.equal(station.ansicht, 'gespraechsblatt', 'Vorbedingung: Schritt ' + nr + ' zeigt ein Gesprächsblatt');
+  assert.equal(station.ansicht, 'question-sheet', 'Vorbedingung: Schritt ' + nr + ' zeigt ein Gesprächsblatt');
   assert.equal(station.ziel, undefined, 'das Blatt selbst, nicht die Freigabe davor');
   assert.ok(station.adressat, 'die Station nennt ihren Adressaten');
-  await V._vorfuehrungGespraechsblatt(aendern ? aendern({ ...station }) : station);
+  await V._demoQuestionSheet(aendern ? aendern({ ...station }) : station);
   const d = dialoge.at(-1);
   assert.ok(d, 'das Blatt steht');
   return String(d.titel || '') + '\n' + String(d.koerperHTML || '');
@@ -71,7 +71,7 @@ async function blattFuer(nr, aendern) {
 const schrittNr = (pred) => D.szenarioLaden(NAME).schritte.findIndex(pred) + 1;
 
 test('[Demo · Fragen] (a) das Blatt für die Bank trägt nur die Bankfrage, keine Medikation', async () => {
-  const nr = schrittNr((s) => s.ansicht === 'gespraechsblatt' && !s.ziel && s.adressat === 'bank');
+  const nr = schrittNr((s) => s.ansicht === 'question-sheet' && !s.ziel && s.adressat === 'bank');
   assert.ok(nr > 0, 'Vorbedingung: ein Schritt mit dem Blatt für die Bank');
   const blatt = await blattFuer(nr);
   assert.ok(blatt.includes(BANKFRAGE), 'die Bankfrage steht darauf');
@@ -80,7 +80,7 @@ test('[Demo · Fragen] (a) das Blatt für die Bank trägt nur die Bankfrage, kei
 });
 
 test('[Demo · Fragen] (b) das Blatt für die Apotheke trägt Medikation und Apothekenfrage, nicht die Bankfrage', async () => {
-  const nr = schrittNr((s) => s.ansicht === 'gespraechsblatt' && !s.ziel && s.adressat === 'apotheke');
+  const nr = schrittNr((s) => s.ansicht === 'question-sheet' && !s.ziel && s.adressat === 'apotheke');
   assert.ok(nr > 0, 'Vorbedingung: ein Schritt mit dem Blatt für die Apotheke');
   const blatt = await blattFuer(nr);
   assert.ok(blatt.includes(APOTHEKENFRAGE), 'die Apothekenfrage steht darauf');
@@ -103,8 +103,8 @@ test('[Demo · Fragen] (c) der Antwort-Schritt öffnet die Apothekenfrage zum An
 
 test('[Demo · Fragen] (f) die Medikation steht erst nach der Freigabe in der Übersicht auf dem Blatt der Apotheke', async () => {
   const sz = D.szenarioLaden(NAME);
-  const nrAuswahl = schrittNr((s) => s.ansicht === 'gespraechsblatt' && s.ziel === 'freigabe');
-  const nrBlatt = schrittNr((s) => s.ansicht === 'gespraechsblatt' && !s.ziel && s.adressat === 'apotheke');
+  const nrAuswahl = schrittNr((s) => s.ansicht === 'question-sheet' && s.ziel === 'freigabe');
+  const nrBlatt = schrittNr((s) => s.ansicht === 'question-sheet' && !s.ziel && s.adressat === 'apotheke');
   assert.ok(nrAuswahl > 0 && nrBlatt === nrAuswahl + 1, 'die Freigabe ist ein eigener Schritt direkt vor dem Blatt der Apotheke');
   assert.deepEqual(sz.schritte[nrAuswahl - 1].freigabe, ['health.medicationOngoing']);
   assert.deepEqual(sz.schritte[nrBlatt - 1].freigabe, sz.schritte[nrAuswahl - 1].freigabe, 'das Blatt trägt genau die Freigabe der Übersicht');
@@ -144,7 +144,7 @@ function druckblattVon(V, doc) {
 }
 
 test('[Demo · Fragen] (g) in der Vorführung trägt das Blatt zum Drucken den Chip „Beispiel · erfundene Person“, außerhalb der Vorführung nicht', () => {
-  const { V, doc } = kernFuer(schrittNr((s) => s.ansicht === 'gespraechsblatt'));
+  const { V, doc } = kernFuer(schrittNr((s) => s.ansicht === 'question-sheet'));
   assert.equal(V.imVorfuehrung(), true, 'Vorbedingung: die Seite ist eine Vorführung');
   const mit = druckblattVon(V, doc);
   assert.match(mit, /<div class="pv-dok-blatt"><p><span class="chip" data-blatt-beispiel>Beispiel · erfundene Person<\/span><\/p><p>Blatt<\/p>/);

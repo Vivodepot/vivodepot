@@ -83,7 +83,7 @@ test('[Datensatz·Erkennung] nur die Hülle des Formats wird erkannt; ein Depot-
   assert.notEqual(V.importFormatErkennen('{"format":"anderes","felder":[]}'), 'vivodepot-datensatz');
   assert.notEqual(V.importFormatErkennen('{"format":"vivodepot-anlass","felder":{}}'), 'vivodepot-datensatz');
   assert.equal(V.importFormatErkennen('{"dateiTyp":"vivodepot-klartext-export","sektoren":{}}'), 'json');
-  const def = V.IMPORT_FORMATE.find((f) => f.id === 'vivodepot-datensatz');
+  const def = V.formatListe('import').find((f) => f.id === 'vivodepot-datensatz');
   assert.ok(def.fachpfad, 'kein eigener Knopf im Bereich, erreichbar über die automatische Erkennung');
   assert.equal(typeof def.einlesen, 'function');
   assert.equal(def.einlesenWenn('{"format":"vivodepot-anlass","felder":[]}'), false, 'ohne Dokument: die Feld-Vorschau');
@@ -92,7 +92,7 @@ test('[Datensatz·Erkennung] nur die Hülle des Formats wird erkannt; ein Depot-
 
 test('[Datensatz·Dokument] ohne Umkehrung im Dokumentmodul kommt nichts herein; die PDF bleibt der Person', async () => {
   const { V } = await depot();
-  const def = V.IMPORT_FORMATE.find((f) => f.id === 'vivodepot-datensatz');
+  const def = V.formatListe('import').find((f) => f.id === 'vivodepot-datensatz');
   let ohne = 0, nach = 0;
   const vorher = JSON.stringify(V.getData().sektoren);
   def.einlesen({ formatId: def.id, text: JSON.stringify({ format: 'vivodepot-anlass', felder: [], dokument: { art: 'dokument', modulId: 'gibt-es-nicht', daten: {} } }),
@@ -123,7 +123,7 @@ test('[Datensatz·Dokument·Personen] eine fehlende Person wird angeboten, nicht
   try {
     const k = ladeKern({ htmlPfad: datei, backen: true });
     await k.V.depotAnlegen(PW); k.V.akteurSelbstErklaeren('B');
-    const def = k.V.IMPORT_FORMATE.find((f) => f.id === 'vivodepot-datensatz');
+    const def = k.V.formatListe('import').find((f) => f.id === 'vivodepot-datensatz');
     let nach = 0, ohne = 0;
     await def.einlesen({ formatId: def.id, text: JSON.stringify({ format: 'vivodepot-anlass', formatKennung: 'vivodepot-anlass@1', felder: [],
       dokument: { art: 'dokument', modulId: 'testmodul', daten: { titel: 'x' } } }), nachEinlesen: () => { nach++; }, ohneDaten: () => { ohne++; } });

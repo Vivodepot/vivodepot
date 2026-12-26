@@ -19,6 +19,7 @@
       "baue"
     ],
     "id": "kbv-pka",
+    "release": "none",
     "kategorie": "sektor",
     "sektor": "advanceCare",
     "nurExport": true,
@@ -27,7 +28,10 @@
     "mime": "application/fhir+json",
     "endung": "json",
     "baue": {
-      "wandler": "kbv-pka.baue@1"
+      "wandler": "documents.build@1",
+      "mit": {
+        "format": "kbv-pka"
+      }
     },
     "texte": {
       "toast": "kbvPkaExportiert"
@@ -51,15 +55,37 @@
     "id": "kbv-pka",
     "kategorie": "sektor",
     "sektor": {
-      "getter": "kbv-pka.sektor@1"
+      "getter": "bereich-mit-rolle@1",
+      "mit": {
+        "rolle": "instrumenteListe"
+      }
     },
     "nurImport": true,
     "akzeptiert": ".json,application/fhir+json,application/json",
     "erkennen": {
-      "wandler": "kbv-pka.erkennen@1"
+      "wandler": "resource-profile.detect@1",
+      "mit": {
+        "marker": "KBV_PR_MIO_NFDxDPE_Bundle",
+        "profile": {
+          "getter": "terms@1",
+          "mit": {
+            "terms": "kbvPka",
+            "name": "profilBundle"
+          }
+        }
+      }
     },
     "parse": {
-      "wandler": "kbv-pka.parse@1"
+      "wandler": "kbv-pka.parse@1",
+      "mit": {
+        "instrument": "enduring-power-of-attorney",
+        "terms": {
+          "getter": "terms@1",
+          "mit": {
+            "terms": "kbvPka"
+          }
+        }
+      }
     },
     "texteGetter": {
       "label": "kbvPkaExportLabel"

@@ -1,0 +1,16 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "pro-identitaet-frueher",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_PRO_IDENTITAET_FRUEHER",
+  "eintraege": {
+    "von": "pro-identitaet",
+    "nach": "identity",
+    "felder": {
+      "tpl_telefon": "telephone",
+      "tpl_e_mail": "email",
+      "notiz": "furtherDetails"
+    }
+  }
+}

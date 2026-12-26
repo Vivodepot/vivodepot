@@ -80,9 +80,9 @@ test('[Miete·Texte] Beschriftung in Deutsch und Englisch, Optionen und Folgekno
 });
 
 test('[Miete·Karte] alle neuen Felder stehen in der Kartengruppe der Hauptwohnung', () => {
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-  const m = kern.match(/\{ id: 'fg-wohnen-hauptwohnung'[^\n]*felder: \[([^\]]*)\]/);
-  assert.ok(m, 'Kartengruppe fehlt');
-  const inGruppe = m[1].split(',').map((s) => s.trim().replace(/'/g, ''));
+  // Über die laufende Anwendung: die Karten stehen im Inhalts-Modul `statuskarten`.
+  const karte = Object.values(ladeKern().V.SEKTION_STATUSKARTEN_CLUSTER).flat().find((k) => k.id === 'fg-wohnen-hauptwohnung');
+  assert.ok(karte, 'Kartengruppe fehlt');
+  const inGruppe = karte.felder;
   for (const id of FELDER) assert.ok(inGruppe.includes(id), id + ' fehlt in der Kartengruppe');
 });

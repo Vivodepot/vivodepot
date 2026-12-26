@@ -161,7 +161,7 @@ function _arg(argv, name) { const i = argv.indexOf(name); return i >= 0 ? argv[i
 
 function main(argv) {
   const ordner = path.resolve(_arg(argv, '--modul') || MODUL_VORGABE);
-  const kernText = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const kernText = require('./lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
   if (_arg(argv, '--quelle')) schneiden(ordner, path.resolve(_arg(argv, '--quelle')), kernText);
   const { funde, groessen, fehlend } = pruefen(ordner, kernText);
   for (const [d, n] of Object.entries(groessen)) console.log(d + ': ' + n + ' Bytes, aus den Bereichen nicht in der Quelle: ' + (fehlend[d] || []).length);

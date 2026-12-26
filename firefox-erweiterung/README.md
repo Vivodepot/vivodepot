@@ -22,7 +22,11 @@ Firefox-Nutzerinnen, keine Voraussetzung.
 ```
 about:debugging#/runtime/this-firefox
 ```
-„Temporäres Add-on laden…" → `firefox-erweiterung/manifest.json` auswählen.
+„Temporäres Add-on laden…" → `manifest.json` im geschriebenen Ordner auswählen.
+
+Name, Beschreibung, Kennung und Icon stehen nicht hier, sondern in den Modulen der App-Angaben
+(`tools/lib/app-angaben.js`). Den ladbaren Ordner schreibt vorher
+`node tools/app-angaben-fertigen.js --firefox <ordner>`.
 
 ## Unit-Tests
 
@@ -35,8 +39,8 @@ node --test tests/firefox-erweiterung-download-entscheidung.test.js
 
 ## Vor einer echten Veröffentlichung auf addons.mozilla.org
 
-- `icons/icon.png` ist das reale Vivodepot-Markenzeichen (512×512, aus
-  `manifest.webmanifest` übernommen) an allen vier Icon-Größen — für die
+- `icons/icon.png` ist das reale Vivodepot-Markenzeichen (512×512, dasselbe
+  Bild wie im Web-Manifest, aus den App-Angaben) an allen vier Icon-Größen — für die
   kleinen Größen (16/32) lohnt sich vor der Veröffentlichung ein eigens
   gerenderter, schärferer Export statt eines herunterskalierten 512px-Bilds.
 - `browser_specific_settings.gecko.id` (`speicherhilfe@vivodepot.de`) ist ein

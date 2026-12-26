@@ -1,12 +1,9 @@
-#!/usr/bin/env node
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════
-   teilen-erscheinung-backen.js — die Teilen-Seiten tragen die Token der App, gebacken, nicht abgeschrieben (30.11.2026)
+   teilen-erscheinung-backen.js — der Bereich TEILEN-ERSCHEINUNG: die Teilen-Seiten tragen die Token der App (30.11.2026)
    ────────────────────────────────────────────────────────────────────────
-   share/anfrage.html und share/empfangen.html laden je genau ein eigenes Stilblatt (CSP style-src 'self', keine Inline-Stile,
-   kein Abruf von der App). Bisher standen ihre Farben dort als Literale („aus vivodepot.html übernommen“) und liefen der App
-   davon. Dieser Erzeuger schreibt in share/anfrage.css, share/empfangen.css und share/style.css (Ablegen und Zurücknehmen,
-   seit 21.12.2026) denselben Bereich TEILEN-ERSCHEINUNG:
+   Die Seiten unter share/ laden je genau ein eigenes Stilblatt (CSP style-src 'self', keine Inline-Stile, kein Abruf von der App).
+   Diese Bibliothek baut den Bereich, den jedes dieser Stilblätter trägt:
      1. die Farb-Token aus dem Ab-Werk-Erscheinungsbild (ERSCHEINUNGSBILD_AB_WERK_PFAD in tools/lib/vier-produkte.js), Ebene
         `basis`; dazu die Ebenen `dunkel` (prefers-color-scheme: dark) und `hochkontrast` (prefers-contrast: more), je nur
         die Token, die das Modul dort setzt. Ein anderes Ab-Werk-Bild ändert App, Studio und Teilen-Seiten zugleich;
@@ -14,15 +11,14 @@
         derselbe Block wie in der App (tools/gestaltung-definition.js, blockBauen);
      3. die Formatvorlagen VD-FORMATE aus tools/erscheinung/vd-formate.css, Zeichen für Zeichen wie im Studio, dazu ihr Block
         „dunkel“ unter prefers-color-scheme und die Ebene `hochkontrast` unter prefers-contrast, beide an .vd-formate.
-   Das handgepflegte CSS der Seiten verweist nur auf diese Token und trägt nur Anordnung; das Aussehen der Elemente kommt aus
-   den Klassen .vd-* der Formatvorlagen, die Wurzel .vd-formate sitzt am body. Nichts wird erfunden: fehlt ein Token in `basis`, bricht
-   der Erzeuger ab.
+   Seit dem 22.12.2026 liegt kein Stilblatt mehr unter share/: tools/lib/seiten-fertigen.js setzt den Bereich mit der Anordnung aus
+   tools/erscheinung/seiten/ vor der Auslieferung zusammen. Die Anordnung verweist nur auf diese Token; das Aussehen der Elemente
+   kommt aus den Klassen .vd-* der Formatvorlagen, die Wurzel .vd-formate sitzt am body. Nichts wird erfunden: fehlt ein Token in
+   `basis`, bricht der Erzeuger ab. Als Aufruf schreibt die Datei share/marke.json aus dem Marken-Modul.
 
-     node tools/teilen-erscheinung-backen.js                 Bereich in beiden Stilblättern neu schreiben
-     node tools/teilen-erscheinung-backen.js --check         Exit 1, wenn ein Bereich nicht dem Modul und der Definition entspricht
-     node tools/teilen-erscheinung-backen.js --modul <pfad>  ein anderes Erscheinungsbild-Modul (Proben)
-     node tools/teilen-erscheinung-backen.js --css <pfad>    nur dieses Stilblatt (Proben; mehrfach möglich)
-     node tools/teilen-erscheinung-backen.js --marke <pfad>  ein anderes Marken-Modul für share/marke.json
+     node tools/teilen-erscheinung-backen.js                 share/marke.json neu schreiben
+     node tools/teilen-erscheinung-backen.js --check         Exit 1, wenn share/marke.json nicht dem Marken-Modul entspricht
+     node tools/teilen-erscheinung-backen.js --marke <pfad>  ein anderes Marken-Modul
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -30,14 +26,20 @@ const path = require('node:path');
 const REPO = path.join(__dirname, '..');
 const { ERSCHEINUNGSBILD_AB_WERK_PFAD: MODUL, MARKE_VIVODEPOT_PFAD: MARKE_MODUL } = require('./lib/vier-produkte.js');
 /* Die Marke der Seiten zum Ablegen und Zurücknehmen (21.12.2026): Name und Adressen aus dem Marken-Modul, als share/marke.json
-   neben den Seiten (sie laden sie über sprache.js). Ein anderes Marken-Modul ändert App und Teilen-Seiten zugleich. */
+   neben den Seiten (sie laden sie über sprache.js). Ein anderes Marken-Modul ändert App und Teilen-Seiten zugleich.
+   `adressenNachRolle` (23.12.2026): welches Feld der Marke die Seite zum Zurücknehmen nennt, sagt transfers/link-address.js, dieselbe Quelldatei
+   wie in App und Studio; die Ablage-Seite kennt nur die Rolle. `adressen` bleibt daneben stehen: eine noch zwischengespeicherte Fassung von
+   upload.js liest es, und ohne die Adresse wäre ihr Link zum Zurücknehmen falsch. */
 const MARKE_ZIEL = path.join(REPO, 'share', 'marke.json');
+const LINK_ADDRESS = 'transfers/link-address.js';
+const rolleZuFeld = (rolle) => require('./lib/source-files.js').functionsOf(LINK_ADDRESS, fs.readFileSync(path.join(REPO, LINK_ADDRESS), 'utf8')).addressName(rolle);
 function markeErzeugen(marke) {
   if (!marke || marke.modulTyp !== 'branding' || typeof marke.name !== 'string' || !marke.adressen) throw new Error('kein Marken-Modul mit Name und Adressen');
   for (const k of ['shlAblage', 'shlZuruecknehmen']) if (typeof marke.adressen[k] !== 'string') throw new Error('Marken-Modul ohne Adresse ' + k);
-  return JSON.stringify({ herkunft: 'erzeugt von tools/teilen-erscheinung-backen.js aus dem Marken-Modul, nicht von Hand ändern', name: marke.name, adressen: { shlAblage: marke.adressen.shlAblage, shlZuruecknehmen: marke.adressen.shlZuruecknehmen } }, null, 2) + '\n';
+  const zuruecknehmen = marke.adressen[rolleZuFeld('takeBack')];
+  if (typeof zuruecknehmen !== 'string' || !/^https:\/\/[^\s"<>#]+$/.test(zuruecknehmen)) throw new Error('Marken-Modul ohne https-Adresse zum Zurücknehmen');
+  return JSON.stringify({ herkunft: 'erzeugt von tools/teilen-erscheinung-backen.js aus dem Marken-Modul, nicht von Hand ändern', name: marke.name, adressen: { shlAblage: marke.adressen.shlAblage, shlZuruecknehmen: marke.adressen.shlZuruecknehmen }, adressenNachRolle: { takeBack: zuruecknehmen } }, null, 2) + '\n';
 }
-const ZIELE = Object.freeze([path.join(REPO, 'share', 'anfrage.css'), path.join(REPO, 'share', 'empfangen.css'), path.join(REPO, 'share', 'style.css')]);
 const BEGIN = '/* TEILEN-ERSCHEINUNG:BEGIN — erzeugt von tools/teilen-erscheinung-backen.js aus dem Erscheinungsbild-Modul und der Gestaltungsdefinition, nicht von Hand ändern */';
 const ENDE = '/* TEILEN-ERSCHEINUNG:END */';
 
@@ -94,33 +96,15 @@ function regionLesen(text) {
 
 function main() {
   const argv = process.argv.slice(2);
-  const check = argv.includes('--check');
-  const iM = argv.indexOf('--modul');
-  const modulPfad = iM >= 0 ? path.resolve(argv[iM + 1]) : path.resolve(MODUL);
-  const ziele = argv.flatMap((a, i) => (a === '--css' ? [path.resolve(argv[i + 1])] : []));
-  const region = regionErzeugen(JSON.parse(fs.readFileSync(modulPfad, 'utf8')));
-  let drift = 0;
-  for (const ziel of ziele.length ? ziele : ZIELE) {
-    const text = fs.readFileSync(ziel, 'utf8');
-    const alt = regionLesen(text);
-    if (alt == null) { console.error('teilen-erscheinung: ' + path.basename(ziel) + ' trägt den Bereich TEILEN-ERSCHEINUNG nicht genau einmal'); process.exit(1); }
-    if (alt === region) continue;
-    if (check) { console.error('teilen-erscheinung: DRIFT — ' + path.basename(ziel) + '; Abhilfe: node tools/teilen-erscheinung-backen.js'); drift++; continue; }
-    fs.writeFileSync(ziel, text.replace(alt, () => region));
-    console.log('teilen-erscheinung: Bereich geschrieben in ' + path.basename(ziel));
+  const iMa = argv.indexOf('--marke');
+  const marke = markeErzeugen(JSON.parse(fs.readFileSync(iMa >= 0 ? path.resolve(argv[iMa + 1]) : MARKE_MODUL, 'utf8')));
+  const ist = fs.existsSync(MARKE_ZIEL) ? fs.readFileSync(MARKE_ZIEL, 'utf8') : null;
+  if (ist !== marke) {
+    if (argv.includes('--check')) { console.error('teilen-erscheinung: DRIFT — marke.json; Abhilfe: node tools/teilen-erscheinung-backen.js'); process.exit(1); }
+    fs.writeFileSync(MARKE_ZIEL, marke); console.log('teilen-erscheinung: marke.json geschrieben');
   }
-  if (!ziele.length) {
-    const iMa = argv.indexOf('--marke');
-    const marke = markeErzeugen(JSON.parse(fs.readFileSync(iMa >= 0 ? path.resolve(argv[iMa + 1]) : MARKE_MODUL, 'utf8')));
-    const ist = fs.existsSync(MARKE_ZIEL) ? fs.readFileSync(MARKE_ZIEL, 'utf8') : null;
-    if (ist !== marke) {
-      if (check) { console.error('teilen-erscheinung: DRIFT — marke.json; Abhilfe: node tools/teilen-erscheinung-backen.js'); drift++; }
-      else { fs.writeFileSync(MARKE_ZIEL, marke); console.log('teilen-erscheinung: marke.json geschrieben'); }
-    }
-  }
-  if (drift) process.exit(1);
-  if (check) console.log('teilen-erscheinung: kein Drift');
+  if (argv.includes('--check')) console.log('teilen-erscheinung: kein Drift');
 }
 
 if (require.main === module) main();
-module.exports = { regionErzeugen, regionLesen, formateZeilen, markeErzeugen, TOKENS, ZIELE, BEGIN, ENDE, MODUL, MARKE_MODUL, MARKE_ZIEL, VD_FORMATE };
+module.exports = { regionErzeugen, regionLesen, formateZeilen, markeErzeugen, TOKENS, BEGIN, ENDE, MODUL, MARKE_MODUL, MARKE_ZIEL, VD_FORMATE };

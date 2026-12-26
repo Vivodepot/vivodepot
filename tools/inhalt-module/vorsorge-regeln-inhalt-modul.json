@@ -1,0 +1,64 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "vorsorge-regeln",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_VORSORGE_REGELN",
+  "eintraege": {
+    "einzigartig": {
+      "will": true,
+      "living-will": true,
+      "custodianship-declaration": true,
+      "guardian-nomination": true,
+      "ki-verfuegung": true,
+      "custodian-appointment": true,
+      "enduring-power-of-attorney": {
+        "vorsorge": true,
+        "gesundheit": true,
+        "betreuung": true,
+        "general": true,
+        "bank": false
+      }
+    },
+    "auswahlform": {
+      "will": {
+        "katalog": [
+          "fristenVorrang",
+          "auswahlform"
+        ]
+      },
+      "living-will": "neueste",
+      "ki-verfuegung": "neueste",
+      "custodianship-declaration": "neueste",
+      "enduring-power-of-attorney": "alle",
+      "guardian-nomination": "alle"
+    },
+    "uebersetzungFeststellung": {
+      "living-will": {
+        "quelle": null,
+        "datum": null,
+        "ergebnis": null
+      },
+      "enduring-power-of-attorney": {
+        "quelle": null,
+        "datum": null,
+        "ergebnis": null
+      },
+      "custodianship-declaration": {
+        "quelle": null,
+        "datum": null,
+        "ergebnis": null
+      },
+      "ki-verfuegung": {
+        "quelle": null,
+        "datum": null,
+        "ergebnis": null
+      }
+    },
+    "deadLinkNotes": {
+      "patientenverfuegung": {
+        "satz": "patientenverfuegungLeitfadenLinkTot"
+      }
+    }
+  }
+}

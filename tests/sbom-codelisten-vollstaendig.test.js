@@ -17,12 +17,10 @@ const S = require('../tools/sbom-pflegen.js');
 const REPO = path.join(__dirname, '..');
 const lies = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 const SBOM = JSON.parse(lies('vivodepot.sbom.cdx.json'));
-const KERN = lies('vivodepot.html');
 
-/* Die systemIds der Codelisten-Blöcke im Kern, gelesen am Block selbst (`/* @vd-codeliste <systemId> — …`). */
-function codelistenImKern(html) {
-  return [...new Set([...html.matchAll(/\/\* @vd-codeliste ([A-Za-z0-9-]+) /g)].map((m) => m[1]))].sort();
-}
+/* Die systemIds der Codelisten, die das Produkt trägt: aus dem Inhalts-Modul, das der Produktbau einsetzt. */
+const MODUL = JSON.parse(lies('tools/inhalt-module/code-listen-inhalt-modul.json'));
+const codelistenImModul = (modul) => [...new Set(modul.eintraege.map((l) => l.systemId))].sort();
 
 /* Je systemId: fehlt eine Komponente mit Dateiname code-listen/<systemId>.json und dem SHA-256 des Blocks? */
 function fehlendeKomponenten(systemIds, sbom, quellen) {
@@ -37,17 +35,17 @@ function fehlendeKomponenten(systemIds, sbom, quellen) {
   return fehlend;
 }
 
-test('[SBOM·Codelisten] jede Codeliste im Kern steht in der SBOM, mit Dateiname und dem Hash ihres Blocks', () => {
-  const imKern = codelistenImKern(KERN);
-  assert.ok(imKern.length >= 7, 'Vorbedingung: die Codelisten-Blöcke werden gefunden (' + imKern.join(', ') + ')');
+test('[SBOM·Codelisten] jede Codeliste im Produkt steht in der SBOM, mit Dateiname und dem Hash ihres Blocks', () => {
+  const imKern = codelistenImModul(MODUL);
+  assert.ok(imKern.length >= 7, 'Vorbedingung: die Codelisten werden gefunden (' + imKern.join(', ') + ')');
   assert.ok(imKern.includes('iso4217'), 'Vorbedingung: ISO 4217 ist eingebunden (U2-ADR-480)');
   assert.deepEqual(fehlendeKomponenten(imKern, SBOM, S.ladeCodeListenQuellen()), []);
 });
 
-test('[SBOM·Codelisten] jede Quelle unter code-listen/ hat eine Komponente, und jeder Block im Kern hat eine Quelle', () => {
+test('[SBOM·Codelisten] jede Quelle unter code-listen/ hat eine Komponente, und jede Liste im Modul hat eine Quelle', () => {
   const quellen = S.ladeCodeListenQuellen().map((l) => l.systemId).sort();
   assert.deepEqual(S.codeListenKomponenten(S.ladeCodeListenQuellen()).map(([id]) => id), quellen);
-  assert.deepEqual(codelistenImKern(KERN), quellen);
+  assert.deepEqual(codelistenImModul(MODUL), quellen);
 });
 
 test('[SBOM·Codelisten·Rot-Beweis] eine gepflanzte Quelle ohne Komponente bricht die Erzeugung ab', () => {

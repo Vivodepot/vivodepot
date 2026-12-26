@@ -183,7 +183,7 @@ test('[M1] im Lesemodus erscheint sie nur, wenn etwas GESETZT ist', () => {
     'nichts gesetzt, kein Bedienelement — dieselbe Grenze wie bei „Ausdrücklich keine"');
   V.feldGueltigkeitSetzen('identity', 'birthDate', null, '2030-03-02');
   const h = V.feldGueltigkeitZeileHTML('identity', 'birthDate', DATUMSFELD('birthDate'), false);
-  assert.ok(h.includes('2030-03-02'), 'gesetzt: die Aussage steht');
+  assert.ok(h.includes('02.03.2030'), 'gesetzt: die Aussage steht');
   assert.ok(!h.includes('<input'), 'aber kein Eingabefeld');
 });
 
@@ -210,8 +210,8 @@ test('[M1·Zug5·Rot] im Lesemodus zeigt ein markiertes Feld OHNE `von` keine le
   V.feldGueltigkeitSetzen('mobility', 'passportValidUntil', '2020-03-02', '2030-03-02');
   const h2 = V.feldGueltigkeitZeileHTML('mobility', 'passportValidUntil',
     V.feldDefFuer('mobility', 'passportValidUntil'), false);
-  assert.ok(h2.includes('2020-03-02'), 'ein gesetztes `von` steht weiterhin');
-  assert.equal(h2.includes('2030-03-02'), false, 'das `bis` steht am Feld, nicht zweimal');
+  assert.ok(h2.includes('02.03.2020'), 'ein gesetztes `von` steht weiterhin');
+  assert.doesNotMatch(h2, /2030-03-02|02\.03\.2030/, 'das `bis` steht am Feld, nicht zweimal');
 });
 
 test('[M1] ein Feld, das kein Datum tragen kann und keine Marke hat, bekommt gar keine Zeile', () => {

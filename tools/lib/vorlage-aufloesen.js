@@ -3,7 +3,9 @@
    Fail-closed (Auflage 09.10.2026): der Ersatz greift nur, wenn die Wurzeldatei die öffentliche Kopfzeile trägt, ein Merkmal,
    das allein der Zuschnitt schreibt (tools/lib/wurzel-kopfzeile.js, wurzelIstOeffentlich). Fehlt eine Vorlage im Kanon, wirft
    die Auflösung — eine Kanon-Probe läuft nie still gegen den Ersatz. Das Gegenstück liegt unter
-   tests/fixtures/zuschnitt-schicht2/testprodukt-neutral/ mit demselben Pfad relativ zur Wurzel wie das Original. */
+   tests/fixtures/zuschnitt-schicht2/testprodukt-neutral/ mit demselben Pfad relativ zur Wurzel wie das Original.
+   Ausnahme Bereichsvorlagen (22.12.2026): Dateiname und Felder je Datei sagten, aus welcher Vorlage ein Feld kommt. Ihr Gegenstück ist darum
+   eine Sammeldatei mit allen Bereichen (SAMMEL_BEREICHE); wer die Vorlagen als Liste braucht, löst sie über sammelAufloesen auf. */
 const fs = require('node:fs');
 const path = require('node:path');
 const { wurzelIstOeffentlich } = require('./wurzel-kopfzeile.js');
@@ -48,4 +50,14 @@ function vorlagenOrdnerAufloesen(repo, ordnerAbs) {
   return ersatz;
 }
 
-module.exports = { vorlageAufloesen, vorlagenOrdnerAufloesen, ersatzPfad, ERSATZ_WURZEL };
+/* Eine LISTE von Bereichsvorlagen eines Ordners: liegen die Originale da, die Liste selbst; im öffentlichen Zuschnitt die eine Sammeldatei; im Kanon
+   wirft jede fehlende Vorlage. */
+const SAMMEL_BEREICHE = 'neutrale-bereiche.json';
+function sammelAufloesen(repo, vorlagenAbs) {
+  const fehlend = vorlagenAbs.filter((p) => !fs.existsSync(p));
+  if (!fehlend.length) return vorlagenAbs.slice();
+  if (!wurzelIstOeffentlich(repo)) return vorlagenAbs.map((p) => vorlageAufloesen(repo, p));   // wirft und nennt die fehlende
+  return [vorlageAufloesen(repo, path.join(path.dirname(fehlend[0]), SAMMEL_BEREICHE))];
+}
+
+module.exports = { vorlageAufloesen, sammelAufloesen, SAMMEL_BEREICHE, vorlagenOrdnerAufloesen, ersatzPfad, ERSATZ_WURZEL };

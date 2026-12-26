@@ -44,7 +44,7 @@ test('[Herkunft·ungekennzeichnet·Rot-Beweis] die frühere Verdrahtung fällt',
   const immer = KERN.replace("if (!st || st.eingabeArt !== 'import') return { initiale: '', herkunftZeile: '' };", 'if (!st) return { initiale: \'\', herkunftZeile: \'\' };');
   assert.notEqual(immer, KERN, 'Vorbedingung: die Stelle steht im Kern');
   assert.deepEqual(maengel(immer), ['sucheHerkunft kennzeichnet nicht nur Eingelesenes']);
-  const person = KERN.replace("return e.initiale ? escapeHTML(e.initiale) : '';", 'return e.initiale ? escapeHTML(e.initiale) : svgIcon(ICONS.user, 16);');
+  const person = KERN.replace("return e.initiale ? escapeHTML(e.initiale) : '';", "return e.initiale ? escapeHTML(e.initiale) : svgIcon(ICONS.user, 'iconText');");
   assert.notEqual(person, KERN, 'Vorbedingung: die Stelle steht im Kern');
   assert.deepEqual(maengel(person), ['eigene Angabe trägt ein Icon']);
 });
@@ -66,7 +66,7 @@ test('[Herkunft·ungekennzeichnet] im Kern: selbst eingetragen ohne Zeile und In
   V.sektorFeldSetzen('health', 'ongoingTreatmentNext', 'Praxis Eigenhausen');
   const eigen = V._sucheTreffer('Eigenhausen').find((e) => e.quelle === 'angabe');
   assert.deepEqual([eigen.herkunftZeile, eigen.initiale], ['', '']);
-  V.bmpPlanUebernehmen(V.bmpXmlLesen('<MP v="026" U="00112233445566778899AABBCCDDEEFF" l="de-DE">'
+  V.scanApply('medikationsplan', V.scanRead('medikationsplan', '<MP v="026" U="00112233445566778899AABBCCDDEEFF" l="de-DE">'
     + '<P g="Erika" f="Musterfrau" b="19600101"/><A n="Praxis Beispielweg" s="Lindenallee 3" z="12345" c="Musterstadt" t="20261106"/>'
     + '<S><M p="1234567" a="Beispielol 5 mg" m="1" v="1"><W w="Beispielwirkstoff" s="5 mg"/></M></S></MP>').plan);
   const ein = V._sucheTreffer('Beispielol').find((e) => e.quelle === 'angabe');

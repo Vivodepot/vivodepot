@@ -303,7 +303,7 @@ test('[Einfach-Weg · Schrittzeichen] „Sicherung speichern“ zeigt in der Ein
   const r = block(HTML, '<div class="fs-rumpf" id="es-sichern-rumpf"', '<div id="sk-passwort">');
   const ol = r.match(/<ol class="sk-zeichen nur-einfach"[^>]*>([^]*?)<\/ol>/);
   assert.ok(ol, 'keine Schrittzeichen');
-  const schritte = [...ol[1].matchAll(/<li[^>]*><span class="sk-z-symbol" aria-hidden="true">[^<]+<\/span><span data-en="([^"]+)">([^<]+)<\/span><\/li>/g)];
+  const schritte = [...ol[1].matchAll(/<li[^>]*><span class="sk-z-symbol" aria-hidden="true"(?: data-glyph="[a-z]+")?>[^<]*<\/span><span data-en="([^"]+)">([^<]+)<\/span><\/li>/g)];
   assert.ok(schritte.length >= 3, 'mindestens drei Schrittzeichen');
   for (const s of schritte) assert.ok(s[2].split(/\s+/).length <= 3, 'ein Schrittzeichen ist ein Wort oder zwei, kein Satz: ' + s[2]);
   assert.match(r, /<details class="sk-wofuer nur-fach"><summary data-en="What for\?">Wofür\?<\/summary><p class="hint" data-en="The backup file stays with you\./, 'die Expertensicht behält den Satz, als Aufklapper „Wofür?“ (S-B)');

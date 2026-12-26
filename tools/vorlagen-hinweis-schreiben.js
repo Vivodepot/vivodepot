@@ -1,10 +1,11 @@
 'use strict';
 /* ═════════════════════════════════════════════════════════════════
-   vorlagen-hinweis-schreiben.js — erzeugt die Region VORLAGEN-HINWEIS in Kern, Lese-App und Studio aus der einen Quelle
+   vorlagen-hinweis-schreiben.js — hält Region, Dateikopf und Lizenztexte beim Hinweis LicenseRef-Vivodepot-Vorlagen gleich
    ─────────────────────────────────────────────────────────────────
    U2-ADR-514 Nr. 2 und 6: Vivodepots eigene Vorlagen stehen ab der Umstellungsfassung unter dem kurzen Hinweis
-   LicenseRef-Vivodepot-Vorlagen. Sein Wortlaut steht in der Datei selbst, die nichts nachlädt; der Dateikopf verweist auf
-   diese Region. Quelle: tools/vorlagen-hinweis.json. Die Region ist dauerhaft (tools/geruest-waechter-grundlinie.json).
+   LicenseRef-Vivodepot-Vorlagen. Sein Wortlaut steht in der ausgelieferten Datei selbst, die nichts nachlädt; der Dateikopf verweist auf
+   diese Region. Quelle: tools/vorlagen-hinweis.json. In der Quelldatei ist die Region leer (23.12.2026); der Bau setzt den Wortlaut ein
+   (tools/lib/bibliotheken-einsetzen.js, hinweisEinsetzen) und bricht ab, wenn er fehlt. Dieses Werkzeug schreibt die leere Region.
    Die Umstellungsfassung steht nur dort (Feld `fassung`): der Wortlaut trägt `{fassung}`, und das Werkzeug schreibt sie auch in die
    Lizenztexte (TEXTE: „Fassung v1.0.N“ und „version v1.0.N“), in die Textsätze mit dem Lizenzhinweis der Herkunft (Quelle und
    abgeleitete Module) und in den Dateikopf jedes Trägers (nur der Kopf bis zum ersten „-->“). Ein anderer Stichtag ist damit eine
@@ -21,15 +22,16 @@ const { wurzelKopfzeileZuruecksetzen } = require('./lib/wurzel-kopfzeile.js');
 
 const REPO = path.join(__dirname, '..');
 const QUELLE = path.join(__dirname, 'vorlagen-hinweis.json');
-const BEGIN = '/* VORLAGEN-HINWEIS:BEGIN — DAUERHAFT, ERZEUGT aus tools/vorlagen-hinweis.json (node tools/vorlagen-hinweis-schreiben.js), nicht von Hand ändern. */';
-const END = '/* VORLAGEN-HINWEIS:END */';
+const BIB = require('./lib/bibliotheken-einsetzen.js');
+const BEGIN = BIB.HINWEIS_BEGIN;
+const END = BIB.HINWEIS_ENDE;
 // Träger und Anker: die Region steht direkt nach dem Ende des Ankers.
 const TRAEGER = Object.freeze([
   { datei: 'vivodepot.html', anker: '/* LIZENZ-WORTLAUT:END */' },
   { datei: 'vivodepot-lesen.html', anker: '/* HERKUNFTSORT-ANGABEN:END */' },
-  // Das Studio trägt Bereichs- und Feldbeschriftungen aus den Bereichsdefinitionen (Regionen BEREICHE, FELDKATALOG): dieselben Vorlagentexte,
+  // Das Studio trägt Bereichs- und Feldbeschriftungen aus den Bereichsdefinitionen (Region STUDIO-REGISTER, beim Bau gefüllt): dieselben Vorlagentexte,
   // also derselbe Hinweis (Wort der Gegenlesung 04.11.2026).
-  { datei: 'vivodepot-studio.html', anker: '/* FELDKATALOG:END */' },
+  { datei: 'vivodepot-studio.html', anker: '/* STUDIO-REGISTER:END */' },
 ]);
 // Lizenztexte, die die Umstellungsfassung nennen; jede Nennung „Fassung v1.0.N“ / „version v1.0.N“ kommt aus der Quelle.
 const TEXTE = Object.freeze(['LICENSING.md', 'NOTICE.md', 'SOVEREIGNTY.md', 'publiccode.yml',
@@ -58,39 +60,21 @@ function kopfNennungen(text) {
     .reduce((n, z) => n + (z.match(FASSUNG_IM_TEXT) || []).length, 0);
 }
 
-/* Die Formen des Hinweises (07.12.2026, Entscheid Lizenz für Übersetzungen und Bearbeitungen von Vorlagen): gesamt (Rechteinhaberin
-   Vivodepot GmbH), einzeln (Vorlage einer anderen Herausgeberin, {rechteinhaber}) und beitrag (Übersetzung oder Bearbeitung einer
-   Vorlage von Vivodepot, „© Vivodepot GmbH und Beitragende“). Jede Form trägt de und en. */
-const FORMEN = Object.freeze(['gesamt', 'einzeln', 'beitrag']);
-
+// Formen, Prüfung und Wortlautzeile stehen im Bauschritt; das Werkzeug verlangt zusätzlich die Kennung von Vivodepot.
+const FORMEN = BIB.HINWEIS_FORMEN;
 function quelleLesen(datei = QUELLE) {
-  const q = JSON.parse(fs.readFileSync(datei, 'utf8'));
-  if (!/^v1\.0\.\d+$/.test(q.fassung || '')) throw new Error('vorlagen-hinweis: fassung fehlt oder hat nicht die Form v1.0.N');
-  for (const teil of FORMEN) {
-    for (const s of ['de', 'en']) {
-      if (q[teil] && typeof q[teil][s] === 'string') {
-        if (/v1\.0\.\d/.test(q[teil][s])) throw new Error('vorlagen-hinweis: ' + teil + '.' + s + ' nennt eine Fassung selbst; dort steht {fassung}');
-        q[teil][s] = q[teil][s].split('{fassung}').join(q.fassung);
-      }
-    }
-  }
-  for (const teil of FORMEN) {
-    for (const s of ['de', 'en']) {
-      if (typeof (q[teil] && q[teil][s]) !== 'string' || !q[teil][s]) throw new Error('vorlagen-hinweis: ' + teil + '.' + s + ' fehlt');
-    }
-  }
+  const q = BIB.hinweisLesen(fs.readFileSync(datei, 'utf8'));
   if (q.kennung !== 'LicenseRef-Vivodepot-Vorlagen') throw new Error('vorlagen-hinweis: falsche Kennung ' + q.kennung);
   return q;
 }
 
+/** Die Region mit dem Wortlaut (`q`), wie sie ausgeliefert wird; ohne `q` leer, wie sie in der Quelldatei steht. */
 function blockErzeugen(q) {
-  const f = (o) => 'Object.freeze({ de: ' + JSON.stringify(o.de) + ', en: ' + JSON.stringify(o.en) + ' })';
   return BEGIN + '\n'
     + '/* Der Hinweis LicenseRef-Vivodepot-Vorlagen in drei Formen: gesamt (Rechteinhaberin Vivodepot GmbH), einzeln (an der Vorlage\n'
     + '   einer anderen Herausgeberin, {rechteinhaber} = deren Name) und beitrag (Übersetzung oder Bearbeitung einer Vorlage von\n'
     + '   Vivodepot, © Vivodepot GmbH und Beitragende). Probe tests/vorlagen-hinweis.test.js. */\n'
-    + 'const VORLAGEN_HINWEIS = Object.freeze({ kennung: ' + JSON.stringify(q.kennung) + ', fassung: ' + JSON.stringify(q.fassung)
-    + FORMEN.map((teil) => ', ' + teil + ': ' + f(q[teil])).join('') + ' });\n'
+    + (q ? BIB.hinweisZeile(q) : BIB.HINWEIS_LEER) + '\n'
     + END;
 }
 
@@ -117,7 +101,7 @@ function main(argv) {
   const depot = i >= 0 ? path.resolve(argv[i + 1]) : REPO;
   const j = argv.indexOf('--quelle');
   const q = quelleLesen(j >= 0 ? path.resolve(argv[j + 1]) : QUELLE);
-  const block = blockErzeugen(q);
+  const block = blockErzeugen(null);
   let abweichung = 0;
   for (const t of TRAEGER) {
     const pfad = path.join(depot, t.datei);

@@ -88,7 +88,7 @@
       "hinweise": [],
       "verletzt": {
         "entschieden": "Entscheidung, 22.09.2026: Endonyme sind von 7.3 nicht ausgenommen (die Ausnahme in 7.3 gilt nur je Modul-Art-Funktionen); die Liste von Sprachwerten im Gerüst ist eine Verletzung von 34.5.",
-        "messung": "Kanon aef2c810: `const TEXTSATZ_SPRACH_ENDONYME = Object.freeze({ de: 'Deutsch', en: 'English' })` steht in vivodepot.html:6312 und vivodepot-lesen.html:2799 und damit AUSSERHALB jeder Andockstelle (Kern: die Region AB_WERK_SPRACHE_PRODUKT endet in Zeile 6240, die nächste, AB_WERK_LOGIK_MODUL_QUELLEN, beginnt in Zeile 6366). Das Gerüst kennt damit zwei Werte der Achse Sprache. Nebenbefund derselben Stelle (latent, heute nicht erreichbar): die Lese-App liest den Endonym ohne Rückfall (vivodepot-lesen.html:2803), der Kern mit `|| s` (vivodepot.html:6334); beide Aufrufer übergeben nur die Literale 'en' und 'de', ein `[undefined]` erscheint erst, wenn ein Rückfallziel außerhalb {en, de} eingeführt wird.",
+        "messung": "Seit 23.12.2026 ist der Kern frei davon (Sprachnamen aus Intl.DisplayNames, Sprachen aus dem Inhalts-Modul `sprach-rahmen`); die Lese-App trägt die Liste noch. Gemessen vorher, Kanon aef2c810: `const TEXTSATZ_SPRACH_ENDONYME = Object.freeze({ de: 'Deutsch', en: 'English' })` steht in vivodepot.html:6312 und vivodepot-lesen.html:2799 und damit AUSSERHALB jeder Andockstelle (Kern: die Region AB_WERK_SPRACHE_PRODUKT endet in Zeile 6240, die nächste, AB_WERK_LOGIK_MODUL_QUELLEN, beginnt in Zeile 6366). Das Gerüst kennt damit zwei Werte der Achse Sprache. Nebenbefund derselben Stelle (latent, heute nicht erreichbar): die Lese-App liest den Endonym ohne Rückfall (vivodepot-lesen.html:2803), der Kern mit `|| s` (vivodepot.html:6334); beide Aufrufer übergeben nur die Literale 'en' und 'de', ein `[undefined]` erscheint erst, wenn ein Rückfallziel außerhalb {en, de} eingeführt wird.",
         "nachsehen": "git grep -n TEXTSATZ_SPRACH_ENDONYME -- vivodepot.html vivodepot-lesen.html; grep -n 'AB_WERK_SPRACHE_PRODUKT:\\(BEGIN\\|END\\)\\|AB_WERK_LOGIK_MODUL_QUELLEN:BEGIN' vivodepot.html"
       }
     },
@@ -127,15 +127,15 @@
       "proben": [
         {
           "pfad": "tests/herkunftsort-angaben-gleich.test.js",
-          "test": "[Herkunftsort-Angaben] jeder Träger trägt den erzeugten Block, byte-gleich mit dem aus der Quelle (Exit 0)",
-          "haelt": "Die Angabe steht in einer Quelle und erscheint in jedem Träger als erzeugte, byte-gleiche Fundstelle (nicht je Anwendung eigens: zwei Kopien sind zwei Wahrheiten).",
-          "geltungsbereich": "Kern und Lese-App (die Träger des Erzeugers); Vorlagen-Erzeuger und VC-Issuer tragen noch keinen Herkunftsort."
+          "test": "[Herkunftsort-Angaben] jedes gebaute Produkt, die Lese-App und die Modul-Apps tragen den Wortlaut",
+          "haelt": "Die Angabe steht in einem Modul und erscheint in jedem Produkt im selben Wortlaut, vom Bau eingesetzt (nicht je Anwendung eigens: zwei Kopien sind zwei Wahrheiten).",
+          "geltungsbereich": "Die gebauten Produkte, die Modul-Apps und die Lese-App; Vorlagen-Erzeuger und VC-Issuer tragen noch keinen Herkunftsort."
         }
       ],
       "geoeffnet": "2026-09-22 Aufbau des Registers; Quelltext der Proben gelesen (nicht einzeln gefahren, sie laufen in der Suite)",
       "luecke": "Nicht gehalten: (1) der erste Satz (Kennzeichen — Marke, Name, Beschreibung, Sprache, Farben — stammen aus dem Rezept): keine Probe; (2) Anwendungen ohne Herkunftsort: Vorlagen-Erzeuger und VC-Issuer (30.1, 30.3) stehen als offen in der internen Liste offener Herkunftsorte, das Werkzeug tools/herkunftsort-pruefen.js bleibt rot, solange dort etwas steht; (3) „vorhanden UND unverändert“: geprüft ist nur die Anwesenheit, ein fremder Zusatz neben den Platzhaltern kommt durch (die Grenze steht als Test in der Anwesenheits-Probe); (4) der Sonderweg der Urheberin als Anbieterin (Rolle statt Name) ist nicht als eigene Probe gelesen; (5) Erzeugnisse des Gateway-Workers liegen außerhalb des Repos, ob dort dieselbe Abweisung gilt, ist nicht gemessen; (6) die Proben wurden gelesen, nicht einzeln gefahren (sie laufen in der Suite).",
       "hinweise": [
-        "tests/herkunftsort-angaben-gleich.test.js: zwei weitere Proben (die Angabe steht nur im Block; der Konfektionierer liest dieselbe Schlüsselmenge) — nicht gegen den Satz gelesen."
+        "tests/herkunftsort-angaben-gleich.test.js: weitere Proben (leerer Platz in der Quelldatei, Abbruch des Baus ohne oder mit abweichendem Modul, kein Ersatz durch Marke, Sprache oder angedocktes Modul, dieselbe Schlüsselmenge im Konfektionierer)."
       ]
     },
     {

@@ -152,17 +152,26 @@ drei Kacheln des Eingangs („Vorlage erstellen“, „Aufnahmebogen“, „Etwa
 
 Die Zeilen des Dummys stehen je mit Kennung in `tests/studio-dummy-zeilen.test.js`. Kein Schema, keine Signatur, kein Kern.
 
+## Nachtrag 20.12.2026 — Gestaltung und Marke kommen aus Modulen
+
+**Status:** Angenommen (20.12.2026). **Bezug:** Nr. 5, in einem Punkt geändert: Es gibt keine Region im Studio mehr.
+
+1. Das Studio trägt weder Gestaltungswerte noch Marke. Beides liest es beim Start aus den Modulen ab Werk: Modultyp
+   `erscheinungsbild-studio` und `branding`. Die Werte kommen weiter aus dem Erscheinungsbild-Modul der App, jetzt beim Modulbau.
+2. Fehlt ein Modul oder ist es ungültig, zeigt das Studio den Browser-Standard und keine Marke; die Schutzregeln bleiben.
+3. Die Form von Seitenkasten, Fußzeile und Reiterleiste steht im Studio-Modul (Teil `studio-elementarten`), mit den Werten von vorher.
+
 ```yaml
 konformitaet:
   - aussage: >-
-      Das Studio trägt das Erscheinungsbild der App als gebackene Region; sie gleicht Wert für Wert dem Modul, fällt bei
-      „Transparenz reduzieren“ und im Hochkontrast deckend zurück, und eine Abweichung ist rot.
+      Das Studio trägt keine Gestaltung im eigenen Quelltext; sein Erscheinungsbild-Modul übernimmt die App-Werte Wert für Wert,
+      fällt bei „Transparenz reduzieren“ und im Hochkontrast deckend zurück, und eine Region im Studio ist rot.
     zustand: erfuellt
-    herkunft: U2-ADR-493 (08.10.2026)
+    herkunft: U2-ADR-493 (08.10.2026), Nachtrag 20.12.2026
     pruefung:
-      - tests/studio-glas-wie-app.test.js "[Glas] die Studio-Datei trägt die Region STUDIO-ERSCHEINUNG, genau so, wie der Erzeuger sie aus dem Modul bäckt"
+      - tests/studio-glas-wie-app.test.js "[Glas] das Studio-Modul ab Werk trägt das Glas, genau so, wie der Erzeuger es aus dem Modul der App bäckt; das Studio trägt keine Region"
       - tests/studio-glas-wie-app.test.js "[Glas] bei „Transparenz reduzieren“ und im Hochkontrast fällt jede Glasfläche deckend und ohne backdrop-filter zurück"
-      - tests/studio-glas-wie-app.test.js "[Glas · Rot-Beweis] eine von Hand veränderte Region macht --check rot"
+      - tests/studio-glas-wie-app.test.js "[Glas · Rot-Beweis] eine Region STUDIO-ERSCHEINUNG im Studio macht --check rot"
   - aussage: >-
       Das Studio beginnt im Start; die Ziel-Kacheln unter „Weitere Wege“ fragen nach dem Ziel, ohne Fachbegriffe und ohne
       Direktübertragung; die Fachebene liegt einen Klick dahinter, ohne Kopf-Schalter; eine Kachel ohne tragende Funktion ist ein

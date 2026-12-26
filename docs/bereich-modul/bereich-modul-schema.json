@@ -113,6 +113,16 @@
                 }
               }
             },
+            "notfallKontakte": {
+              "description": "Das Feld der Notfallkontakte dieses Bereichs und der Schalter der Notfallkarte, der sie an- oder abschaltet.",
+              "type": "object",
+              "required": ["feld", "schalter"],
+              "additionalProperties": false,
+              "properties": {
+                "feld": { "type": "string" },
+                "schalter": { "type": "string" }
+              }
+            },
             "telefonFeld": { "type": "string" },
             "emailFeld": { "type": "string" },
             "instrumentTypUnterfeld": { "type": "string" }

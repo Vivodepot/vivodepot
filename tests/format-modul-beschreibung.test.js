@@ -173,7 +173,7 @@ test('[Glied 7] die Form drückt sd-jwt-vc-identitaet VERLUSTFREI aus — Feld f
     // die als Text gelesen wird. Ebenso die Kontaktdaten (Befund PID-KONTAKT-CLAIMNAMEN): das Dokument trägt die alten Namen
     // `mobile_phone_number`/`email_address`, die der Kanal weiter als Text liest; die übrigen `ausRohwert`-Zeilen außer der
     // Staatsangehörigkeit sind solche Rückwege alter Namen.
-    zuordnung: V.VC_IDENTITAET_MAPPING.filter(m => m.ziel !== 'place_of_birth').map(m => (
+    zuordnung: V.formatZuordnung('vc-identitaet').filter(m => m.ziel !== 'place_of_birth').map(m => (
       m.feld === 'nationality' ? { feld: m.feld, ziel: m.ziel, codeliste: true }
         : m.ausRohwert ? { feld: m.feld, ziel: m.ziel }
         : m.rueck ? { feld: m.feld, ziel: m.ziel, alsListe: true } : { feld: m.feld, ziel: m.ziel }
@@ -194,12 +194,12 @@ test('[Glied 7] die beiden Kanäle OHNE Erkenner sind ausdrückbar — und beans
   const modul = {
     modulTyp: 'format', sprache: 'de', moduleVersion: 1, format: 'xoev-nachbau', richtung: 'import',
     sektor: 'administration', label: 'XÖV-Nachbau ohne Erkenner', leser: 'json', quelle: 'datensatz',
-    zuordnung: V.XOEV_VERWALTUNG_MAPPING.map(m => ({ feld: m.feld, ziel: m.ziel })),
+    zuordnung: V.formatZuordnung('xoev-verwaltung').map(m => ({ feld: m.feld, ziel: m.ziel })),
   };
   const kanal = V.formatModulZuImportKanal(modul);
   assert.ok(kanal, 'ein Kanal ohne Erkenner ist zulässig — er wird von Hand gewählt');
   assert.equal(typeof kanal.erkennen, 'undefined', 'ohne Erkenner beansprucht er keine Datei');
-  const ziel = V.XOEV_VERWALTUNG_MAPPING[0];
+  const ziel = V.formatZuordnung('xoev-verwaltung')[0];
   const dok = JSON.stringify({ datensatz: { [ziel.ziel]: 'Musterwert' } });
   assert.equal(V.IMPORT_FORMAT_BY_ID['xoev-verwaltung'].parse(dok).felder.length, 1,
     'Vorbedingung: der eingebaute Kanal liest hier genau ein Feld — sonst verglichen wir zwei leere Listen');
@@ -214,7 +214,7 @@ test('[Glied 7] ein Erkenner mit ZWEI Bedingungen trägt den EDCI-Fall — beide
     modulTyp: 'format', sprache: 'de', moduleVersion: 1, format: 'edci-nachbau', richtung: 'import',
     sektor: 'education', label: 'EDCI-Nachbau', leser: 'json', quelle: 'learningAchievements',
     erkennen: [{ pfad: 'schemaVersion', gleich: 'edci-1.0-vivodepot' }, { pfad: 'learningAchievements', istObjekt: true }],
-    zuordnung: V.EDCI_BILDUNG_MAPPING.map(m => ({ feld: m.feld, ziel: m.ziel })),
+    zuordnung: V.formatZuordnung('edci-bildung').map(m => ({ feld: m.feld, ziel: m.ziel })),
   };
   const kanal = V.formatModulZuImportKanal(modul);
   const gut = JSON.stringify({ schemaVersion: 'edci-1.0-vivodepot', learningAchievements: {} });
@@ -345,13 +345,13 @@ test('[Glied 7] die Marke reist am Modul mit — der eingelassene Kanal steht im
 });
 
 /* ══ U2-ADR-482 (06.10.2026, Wort der Gegenlesung, Variante A) · `codeliste: true` — ein Rechtsraum-Codefeld in einer Beschreibung ══
-   Das Modul nennt nur das Merkmal; die Abbildung ist DIESELBE wie die des eingebauten PID-Kanals (staatsangehoerigkeitAusPid /
-   staatsangehoerigkeitFuerPid), keine zweite. Alle oder keine, kein Raten. Ein einlesendes Modul, das ein Codefeld ohne
+   Das Modul nennt nur das Merkmal; die Abbildung ist DIESELBE wie die des eingebauten PID-Kanals (countryCodesBack /
+   countryCodesOut), keine zweite. Alle oder keine, kein Raten. Ein einlesendes Modul, das ein Codefeld ohne
    `codeliste` zuordnet, wird verworfen — sonst schriebe es den Text des Dokuments als Freitext in das Feld. */
 const fsCl = require('node:fs');
 const pathCl = require('node:path');
 const KERN_CL = fsCl.readFileSync(pathCl.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-const ZCL = ['_rechtsraumCodefeldAbbildung', 'staatsangehoerigkeitAusPid', 'staatsangehoerigkeitFuerPid', 'rechtsraumFeldBindung'];
+const ZCL = ['_rechtsraumCodefeldAbbildung', 'countryCodesBack', 'countryCodesOut', 'rechtsraumFeldBindung'];
 const LCL = 'destatis-staatsangehoerigkeit';
 const pidImport = (zeile) => ({
   modulTyp: 'format', sprache: 'de', moduleVersion: 1, format: 'pid-codeliste', richtung: 'import', sektor: 'identity',
@@ -392,14 +392,19 @@ test('[Glied 7·codeliste·Rot-Beweis] ohne die Abbildung landete der PID-Code a
     assert.deepEqual(codelisteFunde(V).map((f) => f.slice(0, f.indexOf(':'))), ['bekannt', 'unbekannter Wert', 'Teilmenge', 'PID-Sonderwert']);
   } finally { fsCl.rmSync(pfad, { force: true }); }
 });
-test('[Glied 7·codeliste] die Abbildung ist die des eingebauten Kanals — und jede Kennung aus RECHTSRAUM_CODEFELDER hat eine', () => {
+test('[Glied 7·codeliste] die Abbildung ist die des eingebauten Kanals — und jedes Codefeld des Moduls bereich-ablauf hat eine', () => {
   const { V } = ladeKern({ zusatzBindungen: ZCL });
   const abb = V.__zusatz._rechtsraumCodefeldAbbildung('identity.nationality');
-  assert.equal(abb.aus, V.__zusatz.staatsangehoerigkeitAusPid);
-  assert.equal(abb.fuer, V.__zusatz.staatsangehoerigkeitFuerPid);
-  const nat = V.VC_IDENTITAET_MAPPING.find((m) => m.feld === 'nationality');
-  assert.match(String(nat.rueck), /staatsangehoerigkeitAusPid/, 'der eingebaute Kanal nutzt dieselbe Funktion');
-  const codefelder = JSON.parse(/const RECHTSRAUM_CODEFELDER = Object\.freeze\((\[[^\]]*\])\)/.exec(KERN_CL)[1].replace(/'/g, '"'));
+  // Since 2026-12-23 both ways go through the register of format functions; compared is what they do.
+  for (const v of [['DE', 'FR'], ['DE'], [], 'DE', '', null, ['XX', 'ZZ']]) {
+    assert.deepEqual(abb.aus(v), V.__zusatz.countryCodesBack('identity.nationality', v), JSON.stringify(v));
+    assert.deepEqual(abb.fuer(v), V.__zusatz.countryCodesOut('identity.nationality', v), JSON.stringify(v));
+  }
+  assert.notDeepEqual(abb.aus(['DE']), abb.aus(['FR']), 'red proof: the functions tell values apart');
+  const nat = V.formatZuordnung('vc-identitaet').find((m) => m.feld === 'nationality');
+  assert.match(String(nat.rueck), /countryCodesBack/, 'der eingebaute Kanal nutzt dieselbe Funktion');
+  const codefelder = Object.keys(require('../tools/inhalt-module/bereich-ablauf-inhalt-modul.json').eintraege.codeFields);
+  assert.ok(codefelder.includes('identity.nationality'), 'Vorbedingung: das Modul nennt die Staatsangehörigkeit');
   for (const k of codefelder) assert.ok(V.__zusatz._rechtsraumCodefeldAbbildung(k), k + ' ohne Abbildung');
   assert.equal(V.__zusatz._rechtsraumCodefeldAbbildung('identity.birthPlace'), null);
 });

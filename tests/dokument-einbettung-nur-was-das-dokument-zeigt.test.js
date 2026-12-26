@@ -265,3 +265,59 @@ test('[Dokument·Einbettung·Hülle] die Einbettung trägt die Hülle mit Modul,
   const personen = personenIn(pv.dokument.daten, []);
   assert.ok(personen.length && personen.every((p) => p.ref !== 'p1' || p.name === 'Dr. Referenz'), 'jeder Verweis trägt den Namen: ' + JSON.stringify(personen));
 });
+
+/* What the person holds back is missing in every extract made from a logic module (U2-ADR-245, addendum): on the sheet, in the PDF and in the data embedded in it,
+   as if it had never been entered. A document she signs herself (`signedByPerson`) carries it as before. The modules come from the registry of the built products, the fields and parts of rows from their data schema. */
+test('[Dokument·Zurückgehalten] kein Auszug aus einem Logikmodul trägt eine zurückgenommene Angabe, weder auf dem Blatt noch in der Einbettung', async () => {
+  const leaks = [], seen = new Set(), signed = new Set();
+  let checked = 0;
+  for (const product of PRODUKTE_PROBE) {
+    const { V } = ladeMitAusgabe({ htmlPfad: produktKern(product) });
+    await V.depotLaden(umschlagAusFixture(), FIXTURE_PW);
+    const d = V.getData();
+    listenZeilenSetzen(V, d);
+    const modules = V.moduleMitGenerator().map((m) => [m.id, V._modulOderVorlage(m.id)]).filter(([, r]) => r && r.generator && r.generator.datenSchema);
+    const sources = (schema) => Object.values(schema).flatMap((q) => (Array.isArray(q.teile) ? q.teile : [q]).filter((t) => t.sektor && t.feld)
+      .map((t) => ({ area: t.sektor, field: t.feld, parts: q.unterfelder || (q.unterfeld ? [q.unterfeld] : []) })));
+    for (const [, r] of modules) for (const { area, field, parts } of sources(r.generator.datenSchema)) {
+      const held = d.sektoren[area] = Object.assign({}, d.sektoren[area]);
+      if (held[field] === undefined && !parts.length) held[field] = 'Probe ' + field;
+    }
+    V.setData(d);
+    const state = JSON.stringify(V.getData()), restore = (change) => { const x = JSON.parse(state); if (change) change(x); V.setData(x); };
+    const lock = (x, area, key) => { x.sensibelFelder = x.sensibelFelder || {}; (x.sensibelFelder[area] = x.sensibelFelder[area] || {})[key] = true; };
+    for (const [id, r] of modules) {
+      const sheet = () => JSON.stringify(V.modulDokumentAbschnitte(r.generator));
+      const embedded = () => datenfassungAusPdfLesen(Buffer.from(V._dokumentPdfMitPruefung(id).doc.output('arraybuffer')));
+      const compare = (what, make, locked, never) => {
+        restore(); const full = make();
+        restore(never); const absent = make();
+        restore(locked); const now = make();
+        if (absent !== full) { checked += 1; seen.add(id); }
+        if (r.dokAusgabe.signedByPerson) signed.add(id);
+        if (now !== (r.dokAusgabe.signedByPerson ? full : absent)) leaks.push(product + ' ' + id + ' ' + what);
+      };
+      const all = sources(r.generator.datenSchema);
+      for (const { area, field, parts } of all) {
+        compare(area + '.' + field, sheet, (x) => lock(x, area, field), (x) => {
+          delete x.sektoren[area][field];
+          // The second family name follows the family name: held back with it, so it is missing in the depot to compare with. Only for this field.
+          if (area === 'identity' && field === 'familyName') delete x.sektoren[area].secondLastName;
+        });
+        for (const u of parts) {
+          const rows = (x) => (Array.isArray(x.sektoren[area][field]) ? x.sektoren[area][field] : []).filter(Boolean);
+          compare(area + '.' + field + ':' + u, sheet, (x) => { for (const z of rows(x)) lock(x, area, 'liste:' + field + ':' + (z.instrument || '*') + ':' + u); },
+            (x) => { for (const z of rows(x)) delete z[u]; });
+        }
+      }
+      const stamp = (text) => JSON.stringify(datenAus(text));
+      compare('Einbettung', () => stamp(embedded()), (x) => { for (const { area, field } of all) lock(x, area, field); }, (x) => { for (const { area, field } of all) delete x.sektoren[area][field]; });
+      compare('Einbettung, Unterfelder', () => stamp(embedded()), (x) => { for (const { area, field, parts } of all) for (const u of parts) for (const z of [].concat(x.sektoren[area][field] || [])) lock(x, area, 'liste:' + field + ':' + (z.instrument || '*') + ':' + u); },
+        (x) => { for (const { area, field, parts } of all) for (const u of parts) for (const z of [].concat(x.sektoren[area][field] || [])) delete z[u]; });
+    }
+    for (const [id] of modules) assert.ok(seen.has(id), product + ' ' + id + ': das Dokument zeigt eine Angabe (Positivkontrolle)');
+  }
+  assert.equal(signed.size, PRODUKTE_PROBE.includes('pro-de') ? 4 : 0, 'die Dokumente zum Unterschreiben: ' + [...signed].join(', '));
+  assert.ok(checked > 20, 'geprüfte Angaben (Positivkontrolle): ' + checked);
+  assert.deepEqual(leaks, []);
+});

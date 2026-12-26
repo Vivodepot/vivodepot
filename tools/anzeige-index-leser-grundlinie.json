@@ -29,7 +29,7 @@
       "art": "fund",
       "grund": "Umzug gefalteter Container prüft den Anzeige-Index — Datenfrage, nicht näher geklärt."
     },
-    "_fhirIpsBereichMitFeld": {
+    "_areaWithField": {
       "art": "anzeige",
       "grund": "FHIR-IPS-Einleser (Import-Anzeige, 07.11.2026): sucht nur, welcher Bereich das Zielfeld im Template führt; liest die Struktur der Bereiche, keine Daten."
     },
@@ -149,7 +149,7 @@
       "art": "anzeige",
       "grund": "Rendert eine Sprungliste."
     },
-    "notfallKernModell": {
+    "cardModel": {
       "art": "fund",
       "grund": "Notfallkern — Datenfrage (Befund S3 der Schranke 2)."
     },
@@ -248,6 +248,10 @@
     "dokumenteListe": {
       "art": "anzeige",
       "grund": "Name des Bereichs eines Dokuments in der Dokumentliste, für Anzeige und Suche (01.12.2026 eingeordnet)."
+    },
+    "_openLabels": {
+      "art": "anzeige",
+      "grund": "Setzt den Namen des Bereichs hinter einen offenen Punkt am Ende des Blatts, wenn zwei Bereiche denselben Namen tragen; liest keine Daten."
     }
   }
 }

@@ -45,6 +45,14 @@ test('[B23·Z2] jede Weg-Kennung, die der Kern der Nachfrage übergibt, bekommt 
   const allgemein = V.__zusatz.herausgabeZweckVorschlag('gibt-es-nicht');
   const kennungen = new Set();
   for (const m of KERN.matchAll(/_nachWeitergabeNachfragen\('([^']+)'/g)) kennungen.add(m[1]);
+  // Wege, deren Kennung seit 23.12.2026 aus dem Format-Modul kommt: Formate mit Vorlage (die Kennung des Formats) und das Dokument der Person (`channel`).
+  const ordner = path.join(__dirname, '..', 'tools', 'format-module');
+  const module = fs.readdirSync(ordner).filter((n) => n.endsWith('.json')).map((n) => JSON.parse(fs.readFileSync(path.join(ordner, n), 'utf8')));
+  const ausModulen = module.filter((m) => /^(documents|bundle)\.build@\d+$/.test(((m.export || {}).baue || {}).wandler || '')).map((m) => m.export.id || m.id)
+    .concat(module.filter((m) => m.zuordnung === 'format-angaben').flatMap((m) => Object.values(m.zeilen)).map((z) => z.channel).filter(Boolean));
+  assert.equal(ausModulen.length, 3, 'zwei Formate mit Vorlage und das Dokument der Person: ' + ausModulen.join(', '));
+  assert.ok(ausModulen.every((k) => typeof k === 'string' && k), 'jede Kennung ist ein Text');
+  for (const k of ausModulen) kennungen.add(k);
   assert.ok(kennungen.size >= 10, 'die Aufrufe sind gezählt, nicht vermutet');
   for (const k of kennungen) {
     const text = V.__zusatz.herausgabeZweckVorschlag(k.endsWith(':') ? k + 'x' : k);

@@ -22,7 +22,7 @@ test('[B16] Fuß: bei „Familienname zuerst“ steht der eigene Name in Anzeige
   const V = await eigenesDepot(true);
   for (const [wo, meta] of [['Situationsblatt', V.situationPdfMeta('geburt')], ['Gesamt-PDF', V.vollDepotPdfMeta()]]) {
     assert.equal(meta.generierer, 'Mustermann Erika', wo + ': ' + meta.generierer);
-    assert.ok(V.pdfFussText(meta).includes(V.STRINGS.pdfFussErstelltVon + ' Mustermann Erika'), wo + ' Fußtext');
+    assert.ok(V.pdfFussText(meta).includes(V.STRINGS.pdfFussErstelltVon.replace('{name}', 'Mustermann Erika')), wo + ' Fußtext');
   }
 });
 

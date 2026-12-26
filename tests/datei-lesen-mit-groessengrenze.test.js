@@ -33,6 +33,12 @@ test('[Datei-Größe] die Antwort im Studio wird mit Größenprüfung gelesen', 
   assert.equal(studio[0].mitGrenze, true);
 });
 
+test('[Datei-Größe·Quelldateien] die Dateien, die der Bau einsetzt, werden mitgelesen', () => {
+  const pfade = require('../tools/lib/source-files.js').allSourceFiles(WURZEL).map((f) => f.path);
+  assert.ok(pfade.includes('crypto/health-link.js'), 'Vorbedingung');
+  assert.deepEqual(alleStellen(WURZEL).filter((s) => pfade.includes(s.datei)).map((s) => s.datei), ['crypto/health-link.js']);
+});
+
 test('[Datei-Größe·Rot-Beweis] der Finder sieht ein Einlesen ohne Grenze und eines mit', () => {
   const ohne = stellenIn('async function f(datei) {\n  const t = await datei.text();\n}');
   const mit = stellenIn('async function f(datei) {\n  if (datei.size > GRENZE_MAX_BYTES) return;\n  const t = await datei.text();\n}');

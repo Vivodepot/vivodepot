@@ -194,5 +194,67 @@
    "bereiche": [],
    "haeufig": []
   }
+ ],
+ "einfachWorte": [
+  {
+   "muster": "^Anbieter-Stammdaten unvollständig",
+   "alle": false,
+   "ersatz": "Angaben zur Einrichtung unvollständig"
+  },
+  {
+   "muster": "^Provider details incomplete",
+   "alle": false,
+   "ersatz": "Details of your organisation incomplete"
+  },
+  {
+   "muster": "\\bDas Template\\b",
+   "alle": true,
+   "ersatz": "Die Vorlage"
+  },
+  {
+   "muster": "\\bdas Template\\b",
+   "alle": true,
+   "ersatz": "die Vorlage"
+  },
+  {
+   "muster": "\\bdes Templates\\b",
+   "alle": true,
+   "ersatz": "der Vorlage"
+  },
+  {
+   "muster": "\\bTemplates\\b",
+   "alle": true,
+   "ersatz": "Vorlagen"
+  },
+  {
+   "muster": "\\bTemplate\\b",
+   "alle": true,
+   "ersatz": "Vorlage"
+  },
+  {
+   "muster": "keine Pflichtfelder",
+   "alle": true,
+   "ersatz": "kein Datenfeld mit „Pflicht“"
+  },
+  {
+   "muster": "Pflichtfelder",
+   "alle": true,
+   "ersatz": "Datenfelder mit „Pflicht“"
+  },
+  {
+   "muster": "Pflichtfeld",
+   "alle": true,
+   "ersatz": "Datenfeld mit „Pflicht“"
+  },
+  {
+   "muster": "no required fields",
+   "alle": true,
+   "ersatz": "no data field marked “required”"
+  },
+  {
+   "muster": "required fields",
+   "alle": true,
+   "ersatz": "data fields marked “required”"
+  }
  ]
 }

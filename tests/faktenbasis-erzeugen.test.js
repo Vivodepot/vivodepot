@@ -19,7 +19,7 @@ const path = require('node:path');
 
 const {
   erzeugeFaktenbasis, formatiereMarkdown, versionsBelegeAusFunktion,
-  erzeugerName, importErzeugerName, importWegBeschreiben, adrRegister, normalisiertFuerVergleich,
+  belegeAusHuelle, reachedSource, resourcesInTemplate, erzeugerName, importErzeugerName, importWegBeschreiben, adrRegister, normalisiertFuerVergleich,
   gestaltungsKlassen, DESIGN_KLASSEN,
   vonKanonErreichbar,
 } = require('../tools/faktenbasis-erzeugen.js');
@@ -119,8 +119,8 @@ test('[Gegenprobe] ein Eintrag ohne autoritativDoc/felderAusClaims verhält sich
 
 test('[Positivkontrolle·echter Bestand] fhir-lab und provider-credential werden im echten Kern korrekt als Import-Wege erkannt', () => {
   const { V } = ladeKern();
-  const fhirLab = V.IMPORT_FORMATE.find((d) => d.id === 'fhir-lab');
-  const providerCredential = V.IMPORT_FORMATE.find((d) => d.id === 'provider-credential');
+  const fhirLab = V.formatListe('import').find((d) => d.id === 'fhir-lab');
+  const providerCredential = V.formatListe('import').find((d) => d.id === 'provider-credential');
   assert.ok(fhirLab, 'fhir-lab muss im echten Bestand existieren — sonst prüft dieser Test nichts');
   assert.ok(providerCredential, 'provider-credential muss im echten Bestand existieren — sonst prüft dieser Test nichts');
   assert.match(importWegBeschreiben(fhirLab), /flowImportAutoritativ/);
@@ -145,7 +145,7 @@ test('[Versions-Belege] keine Marker im Code → leere Liste, nicht erfunden', (
   assert.deepEqual(versionsBelegeAusFunktion(fn), []);
 });
 
-/* 18.12.2026: Die KBV-Profile der Patientenkurzakte stehen samt Fassung im Terminologie-Modul (IPS_BEGRIFFE.kbvPka), den
+/* 18.12.2026: Die KBV-Profile der Patientenkurzakte stehen samt Fassung im Terminologie-Modul (TERMINOLOGY.kbvPka), den
    Bezugsstand des FIM-Baukastens trägt eine Konstante. Der Detektor las nur den Körper des Erzeugers und meldete für kbv-pka und
    fim-json „kein Versions-/Profil-Marker“. */
 test('[Versions-Belege·Module] kbv-pka trägt die KBV-Profile mit Fassung, fim-json Bezugsdatensatz und Bezugsstand', () => {
@@ -163,15 +163,35 @@ test('[Versions-Belege·Module·Rot-Beweis] ohne Kontext liest der Detektor nur 
   const { V } = ladeKern();
   const html = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
   const ohne = (name) => versionsBelegeAusFunktion(V[name]);
-  const mit = (name) => versionsBelegeAusFunktion(V[name], { V, html });
-  assert.ok(!ohne('kbvPkaExportBundles').some((b) => b.includes('fhir.kbv.de')), 'der alte Weg sah das Modul nicht');
-  assert.ok(mit('kbvPkaExportBundles').some((b) => b.includes('fhir.kbv.de')), 'mit Kontext steht das KBV-Profil da');
-  assert.ok(!ohne('fimVerwaltung').some((b) => b.startsWith('bezugsstand:')), 'der alte Weg sah die Konstante nicht');
-  assert.ok(mit('fimVerwaltung').some((b) => b.startsWith('bezugsstand:')), 'mit Kontext steht der Bezugsstand da');
+  const isik = erzeugeFaktenbasis().exportFormate.find((d) => d.id === 'isik');
+  assert.ok(!ohne('formatBundle').some((b) => b.includes('gematik.de')), 'die Funktion im Kern nennt kein Profil');
+  assert.ok(isik.versionsBelege.some((b) => b.includes('gematik.de')), 'das Profil steht im Format-Modul, die Faktenbasis nennt es');
+  // fim-json schreibt der Kern nach den Angaben des Moduls: die Belege stehen in der Hülle, nicht in einer Funktion.
+  const huelle = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'format-module', 'fim-json-format-modul.json'), 'utf8')).export.baue.mit;
+  assert.ok(belegeAusHuelle(huelle, html).some((b) => /^bezugsstand:\d{4}-\d{2}-\d{2}$/.test(b)), 'die Hülle nennt den Bezugsstand');
+  assert.deepEqual(belegeAusHuelle({ huelle: {} }, html), [], 'ohne Angabe wird nichts erfunden');
   // Eine Hilfsfunktion trägt ihre allgemeinen Muster nicht in den Erzeuger hinein: erfunden wird nichts.
   const helfer = () => 'VERSION:9.9';
   const erzeuger = () => helfer();
   assert.deepEqual(versionsBelegeAusFunktion(erzeuger, { V: { helfer } }), []);
+});
+
+/* 24.12.2026: the code of the formats stands in files and modules; no evidence may be lost on the way. */
+test('[Versions-Belege·Umzug] vct, Ressourcen der Vorlage und tiefer liegende Funktionen einer Formatdatei stehen in der Tabelle', () => {
+  const f = erzeugeFaktenbasis();
+  const belege = (id) => (f.exportFormate.find((d) => d.id === id) || {}).versionsBelege || [];
+  for (const [id, vct] of [['sd-jwt-vc-identitaet', 'identitaet'], ['sd-jwt-vc-finanzen', 'finanzen'], ['sd-jwt-vc-sozialversicherung', 'sozialversicherung']]) {
+    assert.ok(belege(id).includes('vct:urn:vivodepot:' + vct), id + ': ' + JSON.stringify(belege(id)));
+  }
+  for (const typ of ['Bundle', 'DocumentReference', 'Provenance']) assert.ok(belege('isik').includes('resourceType:' + typ), 'isik: ' + typ);
+  for (const typ of ['Device', 'DeviceUseStatement', 'Provenance']) assert.ok(belege('fhir-ips').includes('resourceType:' + typ), 'fhir-ips: ' + typ);
+});
+test('[Versions-Belege·Umzug·Rot-Beweis] eine Funktion, die der Erzeuger nicht erreicht, und eine leere Vorlage ergeben keinen Beleg', () => {
+  const text = "  function build(x) {\n    return one(x);\n  }\n  function one(x) {\n    return two(x);\n  }\n  const two = (x) => ({ resourceType: 'A' });\n  function stray() {\n    return { resourceType: 'B' };\n  }\n";
+  const erreicht = reachedSource(text, 'build');
+  assert.ok(erreicht.includes("'A'"), 'zwei Aufrufe tief gefunden');
+  assert.ok(!erreicht.includes("'B'"), 'Unerreichtes bleibt draußen');
+  assert.deepEqual(resourcesInTemplate(undefined), []);
 });
 
 test('[Positivkontrolle] echter Lauf gegen den echten Kern: keine unlesbaren ADR-Titel, mindestens 130 ADR-Einträge, 12 Export- und 25 Import-Formate', () => {

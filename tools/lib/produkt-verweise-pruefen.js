@@ -43,8 +43,12 @@ function katalogAusModulen(roheModule) {
   }
   return katalog;
 }
-/* Nur eine Vorlage liest; alles andere (Assistent, Dokument, Auszug mit Ziel) braucht den angezeigten Bereich. */
-const LESENDE_MODULTYPEN = Object.freeze(['logikModul']);
+/* Über den Katalog lösen auf: die Vorlage (liest nur) und die Formate mit ihren Zuordnungstabellen (22.12.2026, Kern leeren W02: vorher im
+   Kern und hier ungeprüft). Jedes Produkt trägt alle Formate; zeigt es deren Bereich nicht an, ist der Weg zu ihm der ruhende Bereich, den
+   das Schreiben weckt (U2-ADR-348, tests/datensatz-tor-pro-ruhend.test.js). Alles andere (Assistent, Dokument, Auszug mit Ziel) braucht den
+   angezeigten Bereich. Ein Ziel, das auch der Katalog nicht kennt, ist bei jeder Art rot. */
+/* Inhalts-Module (`inhalt`, 22.12.2026) lesen ebenfalls nur: der Kern wendet eine Zeile an, wenn das Produkt den Bereich führt. */
+const LESENDE_MODULTYPEN = Object.freeze(['logikModul', 'formatEintrag', 'formatZuordnung', 'inhalt']);
 
 /* Jeder Verweis in einem Modul: ein Objekt mit `sektor` (Zeichenkette), dazu `liste`/`listeId`/`feld`, falls genannt. */
 function verweiseSammeln(roh, modulName) {
@@ -71,6 +75,21 @@ function _feldIds(def) {
   return ids;
 }
 
+/* Löst eine Feld-Kennung so auf wie der Kern (23.12.2026: die Zeilen der Notfallkarte stehen seither in Modulen):
+   „liste:<Liste>:<Art>:<Unterfeld>“ nennt ein Unterfeld einer Listenzeile (_listenSelektorZerlegen) — Liste, Art und Unterfeld müssen
+   im Bereich stehen; das Personenregister steht nicht als Feld im Bereich, er nennt es in `rollen.personenListe`. */
+function _feldLoestAuf(def, feld) {
+  if (_feldIds(def).has(feld)) return true;
+  if (feld.startsWith('liste:')) {
+    const t = feld.slice('liste:'.length).split(':');
+    if (t.length !== 3 || t.some((x) => !x)) return false;
+    const liste = (def.sektionen || []).flatMap((s) => (s && s.felder) || []).find((f) => f && f.id === t[0]);
+    const unter = (liste && liste.unterFelder) || [];
+    return unter.some((u) => u.id === t[2]) && unter.some((u) => (u.optionen || []).some((o) => o && o.wert === t[1]));
+  }
+  return (def.merkmale || []).includes('personenRegister') && !!def.rollen && def.rollen.personenListe === feld;
+}
+
 /* Prüft Verweise gegen die Bereiche. Liefert je Verstoß einen stabilen Schlüssel „produkt|modul|pfad|art:ziel“. */
 function verweisePruefen({ produkt, verweise, bereiche, katalog }) {
   const verstoesse = [];
@@ -79,7 +98,7 @@ function verweisePruefen({ produkt, verweise, bereiche, katalog }) {
     if (!def) { verstoesse.push({ produkt, modul: v.modul, pfad: v.pfad, art: 'bereich-fehlt', ziel: v.sektor }); continue; }
     const felder = _feldIds(def);
     if (v.liste && felder.size && !felder.has(v.liste)) verstoesse.push({ produkt, modul: v.modul, pfad: v.pfad, art: 'liste-fehlt', ziel: v.sektor + '.' + v.liste });
-    if (v.feld && felder.size && !felder.has(v.feld)) verstoesse.push({ produkt, modul: v.modul, pfad: v.pfad, art: 'feld-fehlt', ziel: v.sektor + '.' + v.feld });
+    if (v.feld && felder.size && !_feldLoestAuf(def, v.feld)) verstoesse.push({ produkt, modul: v.modul, pfad: v.pfad, art: 'feld-fehlt', ziel: v.sektor + '.' + v.feld });
   }
   return verstoesse;
 }

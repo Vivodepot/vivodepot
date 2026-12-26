@@ -107,7 +107,7 @@ if (require.main === module) {
     const repo = path.join(__dirname, '..');
     let rot = 0;
     for (const d of ['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html']) {
-      const text = fs.readFileSync(path.join(repo, d), 'utf8');
+      const text = require('./lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(path.join(repo, d));
       const gleich = text.includes(r.block) && eingebettet(text) === r.bibliothek;
       console.log((gleich ? 'gleich ' : 'ABWEICHEND ') + d);
       if (!gleich) rot++;

@@ -180,7 +180,7 @@ test('[U2-ADR-284] Frist und Stelle sind EIN Eintrag: dieselbe fristRegel speist
   const heute = new Date('2026-09-05T00:00:00Z');
   const fristText = V._fristHinweisFuerFeld(feld, { dateOfSeparation: '2026-08-01' }, null, heute);
   const stelle = V._stelleFuerFeld(feld);
-  assert.match(fristText, /2026-09-01/);
+  assert.match(fristText, /01\.09\.2026/);
   assert.equal(stelle, 'Caisse Test');
 });
 

@@ -134,6 +134,20 @@ test('[W-aussagen · Richtung B] der Mechanismus: eine Standard-Übersicht ohne 
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('[W-aussagen · Richtung B] ein Typ-Name, der nur in einer Quelldatei steht, wird ebenso gefunden', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aussagen-richtung-b-quelle-'));
+  try {
+    for (const d of ['formats', 'tools']) fs.mkdirSync(path.join(tmp, d));
+    fs.writeFileSync(path.join(tmp, 'vivodepot.html'), 'const x = 1;');
+    fs.writeFileSync(path.join(tmp, 'STANDARDS.md'), '# Standards\n\nKein Hinweis auf die Familie.\n');
+    fs.writeFileSync(path.join(tmp, 'formats', 'probe.js'), "const T = 'FingierteTestCredential';");
+    fs.writeFileSync(path.join(tmp, 'formats', 'formats.json'), JSON.stringify({ modulTyp: 'formatCode', files: [{ format: 'probe', sha256: '0'.repeat(64) }] }));
+    fs.writeFileSync(path.join(tmp, 'tools', 'source-files.json'), JSON.stringify({ modulTyp: 'sourceFiles', files: [] }));
+    const funde = A.standardFamilienPruefen(tmp, { kanaele: new Map([['fingierter-kanal', { signiert: true }]]) });
+    assert.deepEqual(funde.map((f) => f.anker), ['FingierteTestCredential']);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('[W-aussagen · Richtung B·Gegenprobe] dieselbe Übersicht MIT „W3C" genannt bleibt stumm', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aussagen-richtung-b-gegen-'));
   try {

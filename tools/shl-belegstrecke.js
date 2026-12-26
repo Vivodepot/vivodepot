@@ -129,8 +129,8 @@ function jweDirEntschluesseln(jwe, keyB64u) {
 
 /* Den Freigabeweg im Produkt wählen, ohne es von außen umzubiegen. Die Oberfläche hat dafür noch
    keinen Knopf (bewusst zurückgestellt); ein Knopf täte nichts anderes, als die Option `weg` an
-   shlProviderPayload zu geben. Ein Ersetzen über window.__vdOeffentlich erreicht den internen
-   Aufruf in flowShlVorbereiten nicht (lexikalische Bindung) — also geschieht es so, wie der Kern
+   documentLinkParts zu geben. Ein Ersetzen über window.__vdOeffentlich erreicht den internen
+   Aufruf in flowDocumentLink nicht (lexikalische Bindung) — also geschieht es so, wie der Kern
    es für genau diesen Fall vorsieht: im QUELLTEXT einer KOPIE des gebackenen Produkts, an genau
    einer Stelle. Die App rechnet weiter selbst; weder die JWE noch shlUriBauen werden angefasst.
    Findet sich der Anker nicht genau einmal, ist das Produkt älter oder umgebaut: dann bricht die
@@ -138,7 +138,7 @@ function jweDirEntschluesseln(jwe, keyB64u) {
 /* Seit 18.12.2026 gibt der Mappe-Link das PDF als zweite Datei mit; zwei Dateien gehen nur über das Manifest
    (Krypto-RbB SHL zweiter Manifest-Eintrag). Der Direkt-Weg (U) belegt darum einen Link mit EINER Datei: die Kopie
    setzt `pdf: null`. Beide Wege laufen so über eine Kopie; das Produkt selbst bleibt unberührt. */
-const WEG_ANKER = 'shlProviderPayload(id, { label: e.beschriftung, pdf })';
+const WEG_ANKER = 'documentLinkParts(id, { label: e.beschriftung, pdf })';
 function wegEinsetzen(kernPfad, weg, ziel) {
   const text = fs.readFileSync(kernPfad, 'utf8');
   const treffer = text.split(WEG_ANKER).length - 1;
@@ -147,7 +147,7 @@ function wegEinsetzen(kernPfad, weg, ziel) {
       + 'das Produkt kennt die Wahl des Freigabewegs nicht oder ist umgebaut.');
   }
   const kopie = path.join(ziel, 'kern-weg-' + weg + '.html');
-  fs.writeFileSync(kopie, text.replace(WEG_ANKER, 'shlProviderPayload(id, { label: e.beschriftung, pdf' + (weg === 'direkt' ? ': null' : '') + ', weg: ' + JSON.stringify(weg) + ' })'));
+  fs.writeFileSync(kopie, text.replace(WEG_ANKER, 'documentLinkParts(id, { label: e.beschriftung, pdf' + (weg === 'direkt' ? ': null' : '') + ', weg: ' + JSON.stringify(weg) + ' })'));
   return kopie;
 }
 
@@ -286,7 +286,7 @@ async function main() {
     await modaleSchliessen(seite);
     await seite.waitForSelector('[data-mappe-id="' + id + '"]', { state: 'visible' });
     await seite.click('[data-mappe-id="' + id + '"]');
-    await seite.waitForSelector('[data-mappe-shl]', { state: 'visible' });
+    await seite.waitForSelector('[data-mappe-link]', { state: 'visible' });
     await schuss('Step20_Auswahl');
 
     /* ── Schritt 30: Freigabe-Link erzeugen ────────────────────────────── */
@@ -297,11 +297,11 @@ async function main() {
        hält nur eine Kopie der Referenz, der Kern bindet lexikalisch (Kopfkommentar an
        window.__vdOeffentlich in vivodepot.html). Genau daran hing die Strecke am 26.09.2026 in
        Schritt 30. Der Download-Ereignis des Browsers ist die Stelle, an der auch eine Bürgerin
-       die Datei bekommt; die App selbst (shlProviderPayload/shlUriBauen/die JWE) bleibt unangetastet. */
-    await seite.click('[data-mappe-shl]');
-    await seite.waitForSelector('#shl-datei', { state: 'visible' });
+       die Datei bekommt; die App selbst (documentLinkParts/shlUriBauen/die JWE) bleibt unangetastet. */
+    await seite.click('[data-mappe-link]');
+    await seite.waitForSelector('#link-share-datei', { state: 'visible' });
     await schuss('Step30a_Dialog');
-    const [herunter] = await Promise.all([seite.waitForEvent('download'), seite.click('#shl-datei')]);
+    const [herunter] = await Promise.all([seite.waitForEvent('download'), seite.click('#link-share-datei')]);
     const jwe = fs.readFileSync(await herunter.path(), 'utf8');
     merke('  verschlüsselte Datei erzeugt: ' + Buffer.byteLength(jwe) + ' Bytes, ' + String(jwe).split('.').length + ' JWE-Teile');
     fs.writeFileSync(path.join(ziel, 'freigabe.jwe'), jwe, 'utf8');
@@ -322,11 +322,11 @@ async function main() {
       merke('  KEIN Upload (--hochladen nicht gesetzt) — Platzhalter-Adresse verwendet');
     }
 
-    await seite.fill('#shl-url', ablageUrl);
-    await seite.click('#shl-bauen');
-    await seite.waitForSelector('#shl-uri', { state: 'attached' });
+    await seite.fill('#link-share-url', ablageUrl);
+    await seite.click('#link-share-bauen');
+    await seite.waitForSelector('#link-share-uri', { state: 'attached' });
     // Seit L1b steht der Link eingeklappt unter „Link anzeigen“, kein Textfeld mehr.
-    const uri = String(await seite.textContent('#shl-uri') || '').trim();
+    const uri = String(await seite.textContent('#link-share-uri') || '').trim();
 
     /* WÄCHTER: trägt der Link wirklich den Weg, der verlangt wurde? Der Grund ist konkret —
        ein Kern, der die Weiche noch nicht kennt (etwa ein älteres konfektioniertes Produkt),
@@ -345,7 +345,7 @@ async function main() {
     merke('  Freigabe-Link: ' + uri.slice(0, 60) + '… (' + uri.length + ' Zeichen)');
     fs.writeFileSync(path.join(ziel, 'freigabe-link.txt'), uri, 'utf8');
     // Für den Beleg den Link aufklappen, damit der Screenshot ihn zeigt.
-    await seite.evaluate(() => { const d = document.getElementById('shl-link-anzeigen'); if (d) d.open = true; });
+    await seite.evaluate(() => { const d = document.getElementById('link-share-link-anzeigen'); if (d) d.open = true; });
     await schuss('Step30b_Freigabe-Link');
 
     /* ── Empfänger-Seite (Monarch): Schritt 40/50 nachgespielt ─────────── */

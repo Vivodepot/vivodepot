@@ -1,0 +1,16 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "card-default",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "CARD_DEFAULT",
+  "eintraege": {
+    "allergies": true,
+    "medication": true,
+    "conditions": true,
+    "bloodType": true,
+    "contacts": true,
+    "livingWill": true,
+    "organDonation": false
+  }
+}

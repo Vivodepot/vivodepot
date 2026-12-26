@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/app-angaben-modul-schema.json",
+  "title": "Vivodepot App-Angaben-Modul (Name, Farben, Bilder und Beschreibung der installierten Anwendung)",
+  "description": "App-Angaben füllen die leeren Plätze im Seitenkopf, im Web-Manifest und im Manifest der Firefox-Erweiterung. Sie kommen in zwei Teilen: Der Markenteil trägt Name, Farben und Bilder, im Modul der Urheberin auch Impressum und Datenschutzerklärung, der Sprachteil Sprache, Schreibrichtung und Beschreibung. Eine andere Marke oder Sprache ist ein anderes Modul. Ein Rezept braucht beide Teile; jede Angabe steht nur in einem Modul.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["modulTyp", "moduleVersion", "id"],
+  "anyOf": [
+    { "required": ["name", "kurzname", "themenfarbe", "hintergrundfarbe", "bilder"] },
+    { "required": ["sprache", "richtung", "beschreibung"] }
+  ],
+  "dependentRequired": {
+    "name": ["kurzname", "themenfarbe", "hintergrundfarbe", "bilder"],
+    "kurzname": ["name"],
+    "themenfarbe": ["name"],
+    "hintergrundfarbe": ["name"],
+    "bilder": ["name"],
+    "erweiterungKennung": ["name"],
+    "impressum": ["name", "herkunft", "datenschutz"],
+    "datenschutz": ["name", "herkunft", "impressum"],
+    "sourceCode": ["impressum"],
+    "namespace": ["impressum"],
+    "sprache": ["richtung", "beschreibung"],
+    "richtung": ["sprache"],
+    "beschreibung": ["sprache"],
+    "erweiterung": ["sprache"]
+  },
+  "if": { "anyOf": [{ "required": ["impressum"] }, { "required": ["datenschutz"] }] },
+  "then": { "properties": { "herkunft": { "const": "vivodepot" } } },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "farbe": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "adresse": {
+      "description": "Eine Webadresse mit https, ohne Zeichen, die Text oder Attribut verlassen könnten.",
+      "type": "string",
+      "pattern": "^https://[a-z0-9.-]+/[A-Za-z0-9._~/?=&-]*$"
+    },
+    "png": {
+      "description": "Ein PNG-Bild als Base64, ohne data:-Vorsatz.",
+      "type": "string",
+      "pattern": "^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$"
+    }
+  },
+  "properties": {
+    "modulTyp": { "const": "appAngaben" },
+    "moduleVersion": { "type": "integer", "minimum": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Name des Moduls im Rezept." },
+    "herkunft": { "$ref": "#/$defs/text" },
+    "_dok": { "type": "string" },
+    "name": { "$ref": "#/$defs/text", "description": "Markenteil: Name der Anwendung." },
+    "kurzname": { "$ref": "#/$defs/text", "description": "Markenteil: Name unter dem Symbol auf dem Home-Bildschirm." },
+    "wortmarke": {
+      "description": "Markenteil: die Wortmarke in ein oder zwei Stücken; das zweite trägt die zweite Farbe der Gestaltung.",
+      "type": "array", "minItems": 1, "maxItems": 2,
+      "items": { "type": "string", "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M} .&'-]{0,39}$" }
+    },
+    "themenfarbe": { "$ref": "#/$defs/farbe" },
+    "hintergrundfarbe": { "$ref": "#/$defs/farbe" },
+    "erweiterungKennung": { "$ref": "#/$defs/text", "description": "Markenteil: Kennung der Firefox-Erweiterung; nötig, wenn die Erweiterung gebaut wird." },
+    "impressum": { "$ref": "#/$defs/adresse", "description": "Impressum der Urheberin. Nur im Modul der Urheberin (herkunft vivodepot)." },
+    "sourceCode": { "$ref": "#/$defs/adresse", "description": "Der öffentliche Quellcode der Anwendung. Nur im Modul der Urheberin (herkunft vivodepot)." },
+    "namespace": { "type": "string", "pattern": "^urn:[a-z0-9][a-z0-9-]{0,31}:$", "description": "Der eigene Namensraum der Urheberin; jeder andere gilt als fremder Standard (U2-ADR-465). Nur im Modul der Urheberin." },
+    "datenschutz": {
+      "description": "Datenschutzerklärung der Urheberin je Sprache. Nur im Modul der Urheberin (herkunft vivodepot).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["de", "en"],
+      "properties": {
+        "de": { "$ref": "#/$defs/adresse" },
+        "en": { "$ref": "#/$defs/adresse" }
+      }
+    },
+    "bilder": {
+      "description": "Markenteil: das Symbol in vier Kantenlängen (Bildpunkte).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["64", "180", "192", "512"],
+      "properties": {
+        "64": { "$ref": "#/$defs/png" },
+        "180": { "$ref": "#/$defs/png" },
+        "192": { "$ref": "#/$defs/png" },
+        "512": { "$ref": "#/$defs/png" }
+      }
+    },
+    "sprache": { "type": "string", "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$", "description": "Sprachteil: Sprachkennung nach BCP 47, zum Beispiel de oder pt-BR." },
+    "richtung": { "enum": ["ltr", "rtl", "auto"], "description": "Sprachteil: Schreibrichtung." },
+    "beschreibung": { "$ref": "#/$defs/text", "description": "Sprachteil: Beschreibung im Web-Manifest." },
+    "erweiterung": {
+      "description": "Sprachteil: Texte der Firefox-Erweiterung; {marke} steht für den Namen aus dem Markenteil. Nötig, wenn die Erweiterung gebaut wird.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kurzname", "beschreibung"],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "kurzname": { "$ref": "#/$defs/text" },
+        "beschreibung": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

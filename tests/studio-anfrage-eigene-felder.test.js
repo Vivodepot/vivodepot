@@ -5,7 +5,7 @@
    „Antworten empfangen“ übernimmt neben den Katalogfeldern auch die eigenen Felder der Vorlage, in der internen Form
    `bereich.tpl_<slug>`. Die signierte Anfrage setzt die Anbieterkennung aus dem Zertifikat ein (`bereich.<anbieterId>:tpl_<slug>`);
    der Weg ohne Zertifikat lässt sie weg und nennt sie. Die Antwortliste beschriftet sie mit dem Feldnamen.
-     E1  Slug-Gleichheit: `_anfrageTplSlug` im Studio rechnet wie `_tplSlug` im Kern
+     E1  Slug-Gleichheit: `feldKennungAusName` im Studio rechnet wie `_tplSlug` im Kern
      E2  Übernahme: Katalogfeld mit Katalog-Kennung, eigenes Feld intern, ein Feld ohne Bereich des Katalogs wird genannt
      E3  signiert: Anbieterkennung eingesetzt; ohne Zertifikat: eigene Felder weg, aber genannt
      E4  Beschriftung beider Formen mit dem Feldnamen
@@ -21,12 +21,11 @@ const { ladeKern, webcrypto } = require('./load-kern.js');
 
 const HTML = fs.readFileSync(GEN_PATH, 'utf8');
 const path = require('node:path');
-/* Der Kern gibt _tplSlug nicht nach außen; die Probe nimmt die Funktion aus dem Quelltext der Hauptanwendung. */
+/* Die Funktion des Kerns samt der Umschrift, die er aus dem Sprachrahmen liest. */
 function kernSlug() {
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const m = kern.match(/function _tplSlug\(text\) \{[\s\S]*?\n\}/);
-  assert.ok(m, 'Vorbedingung: _tplSlug im Kern');
-  return new Function(m[0] + '\nreturn _tplSlug;')();
+  const { V } = ladeKern();
+  assert.equal(typeof V._tplSlug, 'function', 'Vorbedingung: _tplSlug im Kern');
+  return V._tplSlug;
 }
 const NAMEN = ['Mitgliedsnummer', 'Straße und Hausnummer', 'Größe (cm)', 'Übernahme-Datum', 'Ärztin/Arzt', '2. Wohnsitz', '  Leer zeichen  ', 'Fuß-ball & Co.'];
 
@@ -36,7 +35,9 @@ function slugBefunde(studioSlug, kernSlug) {
 
 test('[Eigene Felder·E1] der Slug des Studios rechnet wie der des Kerns', () => {
   const g = ladeGenerator();
-  assert.deepEqual(slugBefunde(g.sandbox._anfrageTplSlug, kernSlug()), []);
+  assert.deepEqual(slugBefunde(g.sandbox.feldKennungAusName, kernSlug()), []);
+  assert.equal(g.sandbox.feldKennungAusName('Straße und Größe'), 'strasse_und_groesse', 'die Umschrift kommt aus dem Sprachrahmen');
+  assert.deepEqual(['Ärztin', 'Straße', 'Élan'].map((n) => g.sandbox._anfrageSuchForm(n)), ['aerztin', 'strasse', 'elan'], 'die Suche nutzt dieselbe');
 });
 
 function mitVorlage() {
@@ -127,8 +128,9 @@ test('[Eigene Felder·E5] die Kennung aus dem Studio löst im Kern bei importier
 });
 
 test('[Eigene Felder·Rot-Beweis] ein Studio-Slug ohne „ß → ss“ weicht vom Kern ab', () => {
-  const a = "'\\u00df': 'ss' }[m]))";
-  assert.ok(HTML.includes(a), 'Vorbedingung: die Stelle im Studio-Slug');
-  const g = ladeGenerator({ html: HTML.replace(a, "'\\u00df': 's' }[m]))") });
-  assert.ok(slugBefunde(g.sandbox._anfrageTplSlug, kernSlug()).some((x) => x.startsWith('Straße')));
+  // Die Umschrift steht seit dem 23.12.2026 im Sprachrahmen; der Rot-Beweis verdreht darum die eine Stelle, an der das Studio sie liest.
+  const a = '? _UMSCHRIFT_STUDIO[z] : z)';
+  assert.equal(HTML.split(a).length, 2, 'Vorbedingung: die Stelle, an der das Studio die Umschrift liest');
+  const g = ladeGenerator({ html: HTML.replace(a, "? (z === '\\u00df' ? 's' : _UMSCHRIFT_STUDIO[z]) : z)") });
+  assert.ok(slugBefunde(g.sandbox.feldKennungAusName, kernSlug()).some((x) => x.startsWith('Straße')));
 });

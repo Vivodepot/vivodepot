@@ -35,11 +35,13 @@ async function frisch(optionen) {
   const k = ladeKern(optionen);
   await k.V.depotAnlegen(PW);
   k.V.akteurSelbstErklaeren('Tester');
+  // Die Wörter der Dosiereinheiten kommen aus dem Textsatz-Modul; die Probe setzt ein eigenes.
+  for (const satz of Object.values((k.V._TEXTSATZ_MODUL_REGISTRY || {}).de || {})) satz['strings:bmpEinheiten.text'] = '1=Stück';
   return k;
 }
 async function mitPlan(xml = PLAN, optionen) {
   const k = await frisch(optionen);
-  k.V.bmpPlanUebernehmen(k.V.bmpXmlLesen(xml).plan);
+  k.V.scanApply('medikationsplan', k.V.scanRead('medikationsplan', xml).plan);
   return k;
 }
 const klar = (w) => JSON.parse(JSON.stringify(w));
@@ -53,7 +55,7 @@ test('[M1·a] Einlesen füllt pzn, ingredients, doseForm und unit; der Text blei
   assert.deepEqual(c.ingredients, [{ substance: 'Beispielwirkstoff', strength: '5 mg' }]);
   assert.equal(c.doseForm, 'TAB');
   assert.equal(c.unit, '1');
-  assert.equal(c.text, 'Beispielol 5 mg · 1-0-1-0 · nüchtern · Blutdruck', 'die Person liest den Eintrag wie bisher');
+  assert.equal(c.text, 'Beispielol 5 mg · 1-0-1-0 Stück · nüchtern · Blutdruck', 'die Person liest den Eintrag mit der Einheit');
 });
 
 test('[M1·b] ohne Angabe kein leeres Feld', async () => {
@@ -86,7 +88,7 @@ test('[M1·e] zweites Einlesen trägt nach, überschreibt nichts und legt nichts
   assert.equal(liste[i].pzn, undefined);
   liste[i].ingredients = [{ substance: 'Eigener Eintrag', strength: '5 mg' }];
   k.V.sektorFeldSetzen('health', 'medicationOngoing', liste);
-  k.V.bmpPlanUebernehmen(k.V.bmpXmlLesen(PLAN).plan);
+  k.V.scanApply('medikationsplan', k.V.scanRead('medikationsplan', PLAN).plan);
   const danach = chips(k);
   assert.equal(danach.filter((c) => c.name === 'Beispielol 5 mg').length, 1, 'nichts doppelt');
   const c = beispielol(k);
@@ -111,8 +113,8 @@ test('[M1·f] ein selbst eingetragenes Medikament trägt dieselben Felder', asyn
 test('[M1·Rot-Beweis] ohne die Felder in der Chip-Übernahme fehlen pzn und ingredients', async () => {
   const quelle = fs.readFileSync(KERN, 'utf8');
   const stellen = [
-    { stelle: "['name'].concat(CHIP_MEDIKATION_ANGABEN, CHIP_MEDIKATION_LISTENFELDER)", neu: "['name'].concat(CHIP_MEDIKATION_ANGABEN)", feld: 'pzn' },
-    { stelle: 'if (ingredients.length) neuerChip.ingredients = ingredients;', neu: '', feld: 'ingredients' },
+    { stelle: "['name'].concat(ENTRY_DETAILS, ENTRY_LIST_FIELDS)", neu: "['name'].concat(ENTRY_DETAILS)", feld: 'pzn' },
+    { stelle: '  Object.assign(neuerChip, _entryParts(chip));\n', neu: '', feld: 'ingredients' },
   ];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-medliste-'));
   try {

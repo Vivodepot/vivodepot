@@ -188,7 +188,7 @@ test('[S2·Schritt 2] „Später einrichten“ geht ohne weiteren Dialog weiter,
 test('[S2·Ablauf] flowDepotAnlegen setzt nach dem Passwort mit Schritt 2 fort; kein Angebot, kein Notfall-Blatt-Dialog', () => {
   const f = KERN.slice(KERN.indexOf('function flowDepotAnlegen('), KERN.indexOf('\n}\n', KERN.indexOf('function flowDepotAnlegen(')));
   assert.equal(f.split(FORTSETZEN).length - 1, 1, 'die Fortsetzung ruft Schritt 2');
-  assert.doesNotMatch(f, /wiederherstellungAnbieten\(|notfallblattAnbieten\b/, 'weder Angebot noch Blatt-Dialog im Anlege-Weg');
+  assert.doesNotMatch(f, /wiederherstellungAnbieten\(|offerHandSheet\b/, 'weder Angebot noch Blatt-Dialog im Anlege-Weg');
   assert.match(f, /zweiSchritte: true/);
 });
 
@@ -258,7 +258,7 @@ test('[S2·Rot-Beweis] mit der alten Fortsetzung öffnet nach dem Passwort kein 
   assert.equal(KERN.split(FORTSETZEN).length - 1, 1, 'Vorbedingung: die Fortsetzung steht genau einmal im Kern');
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'zwei-schritte-rot-'));
   const kopie = path.join(ordner, 'vivodepot.html');
-  fs.writeFileSync(kopie, KERN.replace(FORTSETZEN, () => FORTSETZEN.replace('anlegenCodeSchritt(p, nachCode);', 'wiederherstellungAnbieten(p, notfallblattAnbieten);')));
+  fs.writeFileSync(kopie, KERN.replace(FORTSETZEN, () => FORTSETZEN.replace('anlegenCodeSchritt(p, nachCode);', 'wiederherstellungAnbieten(p, () => offerHandSheet(\'access-secured\'));')));
   try {
     const { V, document } = ladeKern({ htmlPfad: kopie, backen: true });
     const f = fs.readFileSync(kopie, 'utf8');

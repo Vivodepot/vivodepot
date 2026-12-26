@@ -18,6 +18,8 @@
    verlässt den Testlauf, keiner liegt im Repo.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { ausgeliefertLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
+const { mitGrundstil } = require('../tools/lib/grundstil.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -31,6 +33,10 @@ const {
 } = require('../tools/produkt-konfektionieren.js');
 const { _entwicklerleisteSchneiden } = require('../tools/lib/produkt-text-erzeugen.js');
 const { wurzelKopfzeileZuruecksetzen } = require('../tools/lib/wurzel-kopfzeile.js');
+// Ein Produkt braucht ein Sprachmodul und eine Marke: die Texte vor dem Start stehen nicht im Kern, der Name darin kommt aus dem Marken-Modul (23.12.2026).
+// Dazu das Prüfmodul mit den Dokumenttypen der Originale: ohne es baut das Werkzeug nichts, damit kein medizinisches Dokument sein Original verliert.
+const SPRACHE_UND_MARKE = [require('../tools/lib/vier-produkte.js').DE_MODUL_PFAD, require('../tools/lib/vier-produkte.js').MARKE_VIVODEPOT_PFAD,
+  path.join(__dirname, '..', 'tools', 'originale-gesundheit-dokumenttyp-modul.json')];
 
 const REPO = path.join(__dirname, '..');
 const FIXTURES = path.join(__dirname, 'fixtures', 'produkt-konfektionieren');
@@ -163,7 +169,7 @@ test('[Produkt-Konfektionieren] konfektionieren() legt NUR vivodepot.html ab, Vo
   const ziel = tmpOrdner('produkt-konfektionieren-ziel');
   try {
     const r = konfektionieren({
-      ziel, slug: 'privat-de', modulauswahl: [],
+      ziel, slug: 'privat-de', modulauswahl: [], unsignierteModulDateien: SPRACHE_UND_MARKE,
       vorDepotKonfigurationInhaltFn: (liste) => 'window.__vorDepotKonfiguration = ' + JSON.stringify(liste) + ';\n',
     });
     assert.deepEqual(fs.readdirSync(r.ordner), ['vivodepot.html'],
@@ -181,12 +187,13 @@ test('[Produkt-Konfektionieren] die Kopie ist byte-identisch zur Quelle AUSSERHA
   const ziel = tmpOrdner('produkt-konfektionieren-ziel');
   try {
     const r = konfektionieren({
-      ziel, slug: 'privat-de', modulauswahl: [],
+      ziel, slug: 'privat-de', modulauswahl: [], unsignierteModulDateien: SPRACHE_UND_MARKE,
       vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n',
     });
+    // Die Quelle, wie der Bau sie liest: Ab-Werk-Listen, Bibliotheken und Grundstil eingesetzt (23.12.2026).
     // U2-ADR-494: der Backschritt schneidet zusätzlich die Test-Fläche und den Nachlade-Zweig der Vor-Depot-Konfiguration.
     const P494 = require('../tools/lib/produkt-text-erzeugen.js');
-    const ohneSchnitte = P494._kernTestflaecheSchneiden(_entwicklerleisteSchneiden(wurzelKopfzeileZuruecksetzen(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8')), 'vivodepot.html'), 'vivodepot.html');
+    const ohneSchnitte = P494._kernTestflaecheSchneiden(_entwicklerleisteSchneiden(mitGrundstil(wurzelKopfzeileZuruecksetzen(ausgeliefertLesen(path.join(REPO, 'vivodepot.html')))), 'vivodepot.html'), 'vivodepot.html');
     const [nlA, nlE] = P494.VOR_DEPOT_NACHLADEN_MARKEN;
     const quelle = _ohneAbWerkNutzlast(ohneSchnitte.slice(0, ohneSchnitte.indexOf(nlA)) + ohneSchnitte.slice(ohneSchnitte.indexOf(nlE) + nlE.length + 1), 'vivodepot.html');
     const kopie = _ohneAbWerkNutzlast(fs.readFileSync(path.join(r.ordner, 'vivodepot.html'), 'utf8'), 'vivodepot.html');
@@ -200,11 +207,11 @@ test('[Produkt-Konfektionieren·Wächter] zwei Konfektionen mit VERSCHIEDENER Mo
   const ziel = tmpOrdner('produkt-konfektionieren-ziel');
   try {
     const a = konfektionieren({
-      ziel, slug: 'privat-de', modulauswahl: [],
+      ziel, slug: 'privat-de', modulauswahl: [], unsignierteModulDateien: SPRACHE_UND_MARKE,
       vorDepotKonfigurationInhaltFn: (liste) => 'window.__vorDepotKonfiguration = ' + JSON.stringify(liste) + ';\n',
     });
     const b = konfektionieren({
-      ziel, slug: 'pro-de', modulauswahl: [{ providerCredentialJws: 'a.b.c', modulSignaturJws: 'd.e.f' }],
+      ziel, slug: 'pro-de', modulauswahl: [{ providerCredentialJws: 'a.b.c', modulSignaturJws: 'd.e.f' }], unsignierteModulDateien: SPRACHE_UND_MARKE,
       vorDepotKonfigurationInhaltFn: (liste) => 'window.__vorDepotKonfiguration = ' + JSON.stringify(liste) + ';\n',
     });
     const w = gerüstByteGleich(a.ordner, b.ordner);
@@ -219,11 +226,11 @@ test('[Produkt-Konfektionieren·Wächter·ROT-BEWEIS] eine einzelne Gerüst-Zeil
   const ziel = tmpOrdner('produkt-konfektionieren-ziel');
   try {
     const a = konfektionieren({
-      ziel, slug: 'privat-de', modulauswahl: [],
+      ziel, slug: 'privat-de', modulauswahl: [], unsignierteModulDateien: SPRACHE_UND_MARKE,
       vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n',
     });
     const b = konfektionieren({
-      ziel, slug: 'pro-de', modulauswahl: [],
+      ziel, slug: 'pro-de', modulauswahl: [], unsignierteModulDateien: SPRACHE_UND_MARKE,
       vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n',
     });
     // Vorbedingung: unangetastet sind sie gleich.
@@ -243,8 +250,8 @@ test('[Produkt-Konfektionieren·Wächter·ROT-BEWEIS] eine einzelne Gerüst-Zeil
 test('[Produkt-Konfektionieren·Wächter·Gegenprobe] zwei UNANGETASTETE Konfektionen bleiben in der einen Gerüst-Datei gleich', () => {
   const ziel = tmpOrdner('produkt-konfektionieren-ziel');
   try {
-    const a = konfektionieren({ ziel, slug: 'x1', modulauswahl: [], vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n' });
-    const b = konfektionieren({ ziel, slug: 'x2', modulauswahl: [], vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n' });
+    const a = konfektionieren({ ziel, slug: 'x1', modulauswahl: [], unsignierteModulDateien: SPRACHE_UND_MARKE, vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n' });
+    const b = konfektionieren({ ziel, slug: 'x2', modulauswahl: [], unsignierteModulDateien: SPRACHE_UND_MARKE, vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];\n' });
     assert.deepEqual(gerüstByteGleich(a.ordner, b.ordner), { gleich: true, abweichungen: [] });
   } finally { fs.rmSync(ziel, { recursive: true, force: true }); }
 });
@@ -268,7 +275,7 @@ test('[Produkt-Konfektionieren·Ende-zu-Ende] vier Konfektionen (privat-de/priva
     const ergebnisse = {};
     for (const [slug, modulauswahl] of slugsUndAuswahl) {
       ergebnisse[slug] = konfektionieren({
-        ziel, slug, modulauswahl,
+        ziel, slug, modulauswahl, unsignierteModulDateien: SPRACHE_UND_MARKE,
         vorDepotKonfigurationInhaltFn: ISSUER.vorDepotKonfigurationDateiInhalt,
       });
     }
@@ -370,13 +377,15 @@ test('[produktTextErzeugen·Gleichheit] liefert byte-für-byte denselben Text wi
   try {
     const modulauswahl = [{ providerCredentialJws: 'a.b.c', modulSignaturJws: 'd.e.f' }];
     const vorDepotKonfigurationInhaltFn = (liste) => 'window.__vorDepotKonfiguration = ' + JSON.stringify(liste) + ';\n';
-    const rEcht = konfektionieren({ ziel, slug: 'privat-de', modulauswahl, vorDepotKonfigurationInhaltFn });
+    const rEcht = konfektionieren({ ziel, slug: 'privat-de', modulauswahl, unsignierteModulDateien: SPRACHE_UND_MARKE, vorDepotKonfigurationInhaltFn });
 
-    const kernText = wurzelKopfzeileZuruecksetzen(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
+    const kernText = wurzelKopfzeileZuruecksetzen(ausgeliefertLesen(path.join(REPO, 'vivodepot.html')));
     // konfektionieren() legt ohne eigenes Erscheinungsbild das Ab-Werk-Modul dazu (v894 „heute", seit 07.10.2026 aus
-    // ERSCHEINUNGSBILD_AB_WERK_PFAD) — dieselbe Eingabe hier ausdrücklich, aus derselben Konstante.
-    const abWerk = require('../tools/lib/vier-produkte.js').ERSCHEINUNGSBILD_AB_WERK_PFAD;
-    const unsignierteModule = [{ roh: JSON.parse(fs.readFileSync(abWerk, 'utf8')), basisname: path.basename(abWerk), quellPfad: abWerk }];
+    // ERSCHEINUNGSBILD_AB_WERK_PFAD), danach die App-Angaben — dieselbe Eingabe hier ausdrücklich, aus denselben Konstanten.
+    // Seit 22.12.2026 kommen ebenso die Format-Module, die Inhalts-Module und das Umzugsmodul ab Werk dazu, seit 23.12.2026 der Bereichs-Katalog und der Grundstil, in dieser Reihenfolge.
+    const VP = require('../tools/lib/vier-produkte.js');
+    const unsignierteModule = [...SPRACHE_UND_MARKE, VP.ERSCHEINUNGSBILD_AB_WERK_PFAD, ...VP.APP_ANGABEN_PFADE, ...VP.FORMAT_EINTRAG_PFADE, ...VP.INHALT_MODUL_PFADE, ...[VP.FELD_UMZUEGE_PFAD, VP.BEREICHE_NATIV_KATALOG_PFAD].map((p) => require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(REPO, p)), VP.GRUNDSTIL_PFAD]
+      .map((p) => ({ roh: JSON.parse(fs.readFileSync(p, 'utf8')), basisname: path.basename(p), quellPfad: p }));
     // Die Zutatenliste (Spezifikation 9.8): konfektionieren() bildet sie aus Kern und Modulen — dieselbe Funktion hier.
     const zutatenliste = require('../tools/produkt-konfektionieren.js')._zutatenlisteLokal(kernText, unsignierteModule);
     const rPur = produktTextErzeugen(kernText, { modulauswahl, vorDepotKonfigurationInhaltFn, unsignierteModule, zutatenliste });

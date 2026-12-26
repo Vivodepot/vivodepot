@@ -48,4 +48,24 @@ function zertifikatJwsAusDatei(datei) {
   return { jws: gueltig[0].jws, feld: gueltig[0].feld };
 }
 
-module.exports = { zertifikatJwsAusDatei, FELDER };
+/* Die geschützte Schlüsseldatei (.vdkey) öffnen, mit dem Satz für die Kommandozeile. Die Hüllenschicht der Anwendungen wirft nur
+   Kennungen; jedes Werkzeug öffnet hierüber, damit eine Person am Terminal nie eine Kennung liest. Ein fremder Grund bleibt, wie er ist. */
+const SCHLUESSELDATEI_SAETZE = Object.freeze({
+  'schluesseldatei-ohne-passwort': () => 'Passphrase fehlt.',
+  'schluesseldatei-form': () => 'Das ist keine geschützte Vivodepot-Schlüsseldatei (.vdkey).',
+  'schluesseldatei-fassung': (fassung, bekannt) => 'Diese .vdkey-Datei trägt Fassung ' + fassung + ' — diese Anwendung kennt nur Fassung ' + bekannt + '.',
+  'schluesseldatei-salt': () => 'Geschützte Datei ist beschädigt (Salt nicht lesbar).',
+  'schluesseldatei-nicht-geoeffnet': () => 'Falsche Passphrase oder beschädigte Datei.',
+});
+function schluesseldateiSatz(e) {
+  const grund = String((e && e.message) || e);
+  const [art, ...daten] = grund.split(':');
+  return Object.prototype.hasOwnProperty.call(SCHLUESSELDATEI_SAETZE, art) ? SCHLUESSELDATEI_SAETZE[art](...daten) : grund;
+}
+// `V` ist die Anwendung, deren Hüllenschicht öffnet (heute der Zertifikator).
+async function schluesseldateiOeffnen(V, huelle, passphrase) {
+  try { return await V.entschluesseleSchluesselJwk(huelle, passphrase); }
+  catch (e) { throw new Error(schluesseldateiSatz(e)); }
+}
+
+module.exports = { zertifikatJwsAusDatei, FELDER, schluesseldateiOeffnen, schluesseldateiSatz, SCHLUESSELDATEI_SAETZE };

@@ -1,6 +1,6 @@
 'use strict';
-/* FIM-Bezüge im Produkt (U2-ADR-456, 30.09.2026): Kennung, Fassung und Freigabestatus je Depot-Feld, aus bereiche/bezuege.json in die
-   Kern-Region FIM-BEZUEGE erzeugt, im fim-json-Export (unter dem Feld seit 07.10.2026 nicht mehr) — und der Export geprüft gegen die gepinnten Zeilen. */
+/* FIM-Bezüge im Produkt (U2-ADR-456, 30.09.2026): Kennung, Fassung und Freigabestatus je Depot-Feld, aus bereiche/bezuege.json in das
+   Inhalts-Modul fim-bezuege erzeugt, im fim-json-Export (unter dem Feld seit 07.10.2026 nicht mehr) — und der Export geprüft gegen die gepinnten Zeilen. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -26,18 +26,20 @@ async function mitDepot() {
   return k;
 }
 
-test('[FIM·Region] die Kern-Region ist genau die Tabelle (tools/fim-bezuege-region.js)', () => {
+const MODUL_TEXT = fs.readFileSync(path.join(REPO, 'tools', 'inhalt-module', 'fim-bezuege-inhalt-modul.json'), 'utf8');
+test('[FIM·Region] das Inhalts-Modul ist genau die Tabelle, und nur das Format-Modul nennt sie (tools/fim-bezuege-region.js)', () => {
   const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-  const ist = R.regionAusKern(kern);
-  assert.ok(ist, 'Region FIM-BEZUEGE fehlt oder ist doppelt');
-  assert.equal(ist.text, R.regionText(R.zeilenAusTabelle(TABELLE, LOCK)));
+  assert.ok(!/fim-bezuege|FIM_BEZUEGE|F0000/.test(kern), 'der Kern nennt weder die Tabelle noch eine Zeile daraus');
+  const huelle = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'format-module', 'fim-json-format-modul.json'), 'utf8')).export.baue.mit.huelle;
+  assert.equal(huelle.felder.tabelle, 'fim-bezuege');
+  assert.equal(huelle.bezugsstand.tabelle, 'fim-bezuege');
+  assert.equal(MODUL_TEXT, R.modulAusTabelle(R.zeilenAusTabelle(TABELLE, LOCK)));
 });
 
-test('[FIM·Region·Rot-Beweis] eine geänderte Tabellenzeile ergibt eine andere Region', () => {
+test('[FIM·Region·Rot-Beweis] eine geänderte Tabellenzeile ergibt ein anderes Modul', () => {
   const t = kopie(TABELLE);
   t.zeilen.find((z) => z.datensatz === 'fim-baukasten').fassung = '9.9';
-  const kern = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-  assert.notEqual(R.regionAusKern(kern).text, R.regionText(R.zeilenAusTabelle(t, LOCK)));
+  assert.notEqual(MODUL_TEXT, R.modulAusTabelle(R.zeilenAusTabelle(t, LOCK)));
 });
 
 test('[FIM·Name] ohne belegte Freigabe steht in der Region kein Name — auch wenn die Tabelle einen trüge', () => {

@@ -52,10 +52,12 @@
    Kundenzertifikat, das den `publicKeyJwk` der Submission bezeugt.
    ════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
+const { schluesseldateiOeffnen } = require('./lib/zertifikat-datei.js');
 const path = require('node:path');
 const { ladeIssuer, webcrypto } = require('../tests/load-issuer.js');
 const { ladeGenerator } = require('../tests/load-generator.js');
 const { lauf: kundenzertifikatAusstellen } = require('./kundenzertifikat-ausstellen.js');
+const { registerFromArgv } = require('./lib/office-register.js');
 const { mehrerePassphrasenVonStdinLesen } = require('./modul-erzeugen.js');
 const {
   schluesselbundLesen, pruefeKeinePassphraseInArgv, wertAusArgvOderSchluesselbund,
@@ -126,7 +128,7 @@ async function lauf(opts) {
       return false;
     }
     try {
-      anbieterPrivJwk = await ISSUER.entschluesseleSchluesselJwk(geparstRes.wert, anbieterPassphrase);
+      anbieterPrivJwk = await schluesseldateiOeffnen(ISSUER, geparstRes.wert, anbieterPassphrase);
     } catch (e) {
       abbrechen('Entsperren des Anbieter-Schlüssels fehlgeschlagen: ' + e.message);
       return false;
@@ -154,6 +156,7 @@ async function lauf(opts) {
         subjektPublicJwkPfad: pubPfad, ausgabeSchluesselVdkeyPfad, passphrase: ausgabePassphrase,
         ausstellerZertifikatPfad, ausgabeDateiArg: zielZertifikatPfad, gueltigkeitMonate,
         anbieterAngaben, anbieterPruefung, ohneAnbieterpruefung,
+        registerPath: opts.registerPath, registerNew: opts.registerNew, keyChange: opts.keyChange,
       });
       if (ok !== true) { anbieterPrivJwk = null; abbrechen('Kundenzertifikat für „' + anbieter.anbieterId + '" konnte nicht ausgestellt werden.'); return false; }
       kundenDatei = JSON.parse(fs.readFileSync(zielZertifikatPfad, 'utf8'));
@@ -259,7 +262,7 @@ if (require.main === module) {
       ausgabeSchluesselVdkeyPfad, ausgabePassphrase, ausstellerZertifikatPfad,
       anbieterVdkeyPfad, anbieterZertifikatPfad, anbieterPassphrase,
       ausgabeDateiArg, gueltigkeitMonate: monateArg ? Number(monateArg) : undefined,
-      anbieterAngaben, anbieterPruefung, ohneAnbieterpruefung,
+      anbieterAngaben, anbieterPruefung, ohneAnbieterpruefung, ...registerFromArgv(argv),   // --office-register [--office-register-new] [--key-change], only for a new certificate
     }).catch((e) => { abbrechen('Unerwarteter Fehler: ' + e.message); return false; });
     if (ok !== true) process.exitCode = 1;
     ausgabePassphrase = null;

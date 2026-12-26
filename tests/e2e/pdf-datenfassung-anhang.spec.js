@@ -55,7 +55,7 @@ test('[PDF-Datenfassung · Teilauszug] ein zurückgehaltenes Feld erscheint NICH
 
     const meta = window.__vdOeffentlich.vollDepotPdfMeta();
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
-    window.__vdOeffentlich.zeichneVollDepotPdf(doc, modell, meta);
+    window.__vdOeffentlich.drawFlowSheet(doc, 'depot', modell, meta);
     window.__vdOeffentlich.pdfDatenfassungEinbetten(doc, modell, 'Teilauszug.json');
 
     const bytes = new Uint8Array(doc.output('arraybuffer'));
@@ -87,7 +87,7 @@ test('[PDF-Datenfassung · Voll-Depot] Anhang enthält dasselbe Feld, das auf de
     const modell = window.__vdOeffentlich.vollDepotModell();
     const meta = window.__vdOeffentlich.vollDepotPdfMeta();
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
-    window.__vdOeffentlich.zeichneVollDepotPdf(doc, modell, meta);
+    window.__vdOeffentlich.drawFlowSheet(doc, 'depot', modell, meta);
     window.__vdOeffentlich.pdfDatenfassungEinbetten(doc, modell, 'Alle-Daten.json');
     const bytes = new Uint8Array(doc.output('arraybuffer'));
     let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -108,9 +108,9 @@ test('[PDF-Datenfassung · Situation] Anhang enthält dasselbe Feld, das auf der
 
   const b64 = await page.evaluate(() => {
     const modell = { titel: 'Testanlass', bloecke: [{ titel: 'Block', zeilen: [{ label: 'Ort', wert: 'Berlin' }] }] };
-    const meta = { anlass: '', generierer: '', datum: '11.09.2026', copyright: '', unterVollmacht: false, inhaber: '' };
+    const meta = { anlass: '', generierer: '', datum: '11.09.2026', copyright: '', forOther: false, inhaber: '' };
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
-    window.__vdOeffentlich.zeichneSituationPdf(doc, modell, meta);
+    window.__vdOeffentlich.drawFlowSheet(doc, 'situation', modell, meta);
     window.__vdOeffentlich.pdfDatenfassungEinbetten(doc, modell, 'Anlass.json');
     const bytes = new Uint8Array(doc.output('arraybuffer'));
     let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -157,7 +157,7 @@ test('[PDF-Datenfassung · Notfallkarte] trägt bewusst KEINEN Anhang', async ({
 
   const b64 = await page.evaluate(() => {
     const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
-    window.__vdOeffentlich.zeichneNotfallkarte(doc, [{ label: 'Name', wert: 'Maria' }], { name: 'Maria', datum: '11.09.2026' }, null);
+    window.__vdOeffentlich.drawCardSheet(doc, [{ label: 'Name', wert: 'Maria' }], { name: 'Maria', datum: '11.09.2026' }, null);
     const bytes = new Uint8Array(doc.output('arraybuffer'));
     let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin);
@@ -174,7 +174,7 @@ test('[PDF-Datenfassung · Widerruf] trägt bewusst KEINEN Anhang', async ({ pag
   const b64 = await page.evaluate(() => {
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
     const eintrag = { empfaenger: 'Test GmbH', zweck: 'Test', zeitpunkt: new Date().toISOString(), kennung: 'abc123de' };
-    window.__vdOeffentlich.zeichneWiderrufPdf(doc, eintrag, { widerrufZeitpunkt: new Date().toISOString() }, null);
+    window.__vdOeffentlich.drawFlowSheet(doc, 'withdrawal', window.__vdOeffentlich.withdrawalSheetModel(eintrag, { widerrufZeitpunkt: new Date().toISOString() }, null), {});
     const bytes = new Uint8Array(doc.output('arraybuffer'));
     let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin);

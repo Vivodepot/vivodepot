@@ -20,8 +20,8 @@
     "strings:migrationsHinweisTitel.text": "migrationsHinweisNoetig",
     "strings:migrationsHinweisText.text": "migrationsHinweisNoetig",
     "strings:entsiegelt.text": "istEntsiegelt",
-    "strings:notvertretungLaeuftAb.text": "notvertretungAblaufText",
-    "strings:notvertretungAbgelaufen.text": "notvertretungAblaufText",
+    "strings:notvertretungLaeuftAb.text": "representationExpiryText",
+    "strings:notvertretungAbgelaufen.text": "representationExpiryText",
     "strings:fristFaelligAm.text": "_fristFaelligkeitText",
     "strings:fristAbgelaufen.text": "_fristFaelligkeitText"
   }

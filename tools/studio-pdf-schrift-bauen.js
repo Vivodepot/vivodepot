@@ -7,11 +7,12 @@
    Zeichen der Beschriftungen in einer eingebetteten Schrift stehen, trägt das Studio die Inter-Teilmengen, die auch das
    Ab-Werk-Erscheinungsbild des Kerns für PDF führt: Inter 400 und 700, Stil normal, `pdf: true`.
 
-   QUELLE: tools/erscheinung/erscheinungsbild-dummy-modul.json (dieselben TTF-Zuschnitte, OFL-1.1). Erzeugt, nicht gepflegt:
-   ändert sich die Schrift dort, schreibt dieses Werkzeug sie neu; landung-vorbereiten fährt es.
+   QUELLE: tools/erscheinung/erscheinungsbild-dummy-modul.json (dieselben TTF-Zuschnitte, OFL-1.1). In vivodepot-studio.html steht die
+   Region leer; der Fertigungsschritt (tools/lib/studio-fertigen.js, schriftEinsetzen) setzt beide Schnitte beim Bau ein. Mit `pflicht`
+   geht kein Studio ohne sie hinaus.
 
-     node tools/studio-pdf-schrift-bauen.js                 schreibt die Region STUDIO-PDF-SCHRIFT in vivodepot-studio.html
-     node tools/studio-pdf-schrift-bauen.js --check         schreibt nichts, Exit 1 bei Drift
+     node tools/studio-pdf-schrift-bauen.js                 leert die Region STUDIO-PDF-SCHRIFT in vivodepot-studio.html
+     node tools/studio-pdf-schrift-bauen.js --check         schreibt nichts, Exit 1, wenn sie nicht leer ist oder das Modul die Schnitte nicht trägt
      node tools/studio-pdf-schrift-bauen.js --dokument <pfad> [--check]   gegen eine andere Studio-Datei
    Probe: tests/studio-vorlage-pdf-und-questionnaire.test.js ([Studio·PDF-Schrift]).
    ════════════════════════════════════════════════════════════════════════════ */
@@ -21,7 +22,9 @@ const path = require('node:path');
 const REPO = path.join(__dirname, '..');
 const STUDIO = path.join(REPO, 'vivodepot-studio.html');
 const QUELLE = path.join(__dirname, 'erscheinung', 'erscheinungsbild-dummy-modul.json');
-const BEGIN = '/* STUDIO-PDF-SCHRIFT:BEGIN — generierter Bereich (tools/studio-pdf-schrift-bauen.js); Quelle: tools/erscheinung/erscheinungsbild-dummy-modul.json */';
+const QUELLE_IM_ORDNER = path.join('erscheinung', 'erscheinungsbild-dummy-modul.json');   // relativ zum Modulordner
+const BEGIN = '/* STUDIO-PDF-SCHRIFT:BEGIN — eingesetzt von tools/lib/studio-fertigen.js aus dem Erscheinungsbild-Modul; in der Quelldatei leer */';
+const LEER = 'const STUDIO_PDF_SCHRIFTEN = [];';
 const ENDE = '/* STUDIO-PDF-SCHRIFT:END */';
 
 /* Die zwei Schnitte, die das Studio-PDF setzt: normal und fett. */
@@ -41,6 +44,20 @@ function region(modul) {
   ].join('\n');
 }
 
+const LEERE_REGION = [BEGIN, LEER, ENDE].join('\n');
+/* Setzt die Schnitte in die leere Region. Ohne leere Region (ältere Quelle, Erzeugnis) bleibt der Text, wie er ist; ohne Modul bricht
+   `pflicht` ab, sonst bleibt die Region leer und das PDF setzt in der Grundschrift. */
+function schriftEinsetzen(text, opt) {
+  const o = opt || {};
+  if (!text.includes(LEERE_REGION)) return text;
+  const quelle = o.ordner ? path.join(o.ordner, QUELLE_IM_ORDNER) : QUELLE;
+  if (!o.modul && !fs.existsSync(quelle)) {
+    if (o.pflicht) throw new Error('studio-pdf-schrift: ' + QUELLE_IM_ORDNER + ' fehlt — das Studio geht ohne seine PDF-Schrift nicht hinaus.');
+    return text;
+  }
+  return regionErsetzen(text, region(o.modul || JSON.parse(fs.readFileSync(quelle, 'utf8'))), 'Studio');
+}
+
 function regionErsetzen(quelle, neu, datei) {
   const a = quelle.indexOf(BEGIN), b = quelle.indexOf(ENDE);
   if (a < 0 || b < a) throw new Error('studio-pdf-schrift: Region STUDIO-PDF-SCHRIFT fehlt in ' + datei);
@@ -52,7 +69,8 @@ function main(argv) {
   const ziel = arg('--dokument') ? path.resolve(arg('--dokument')) : STUDIO;
   const modul = JSON.parse(fs.readFileSync(QUELLE, 'utf8'));
   const alt = fs.readFileSync(ziel, 'utf8');
-  const neu = regionErsetzen(alt, region(modul), path.basename(ziel));
+  schnitte(modul);   // wirft, wenn dem Modul ein Schnitt fehlt
+  const neu = regionErsetzen(alt, LEERE_REGION, path.basename(ziel));
   if (argv.includes('--check')) {
     if (neu !== alt) { console.error('[studio-pdf-schrift] Drift in ' + path.basename(ziel) + ' — node tools/studio-pdf-schrift-bauen.js'); return 1; }
     console.log('[studio-pdf-schrift] ok');
@@ -64,4 +82,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { BEGIN, ENDE, region, schnitte, regionErsetzen, QUELLE, STUDIO };
+module.exports = { BEGIN, ENDE, LEERE_REGION, QUELLE_IM_ORDNER, schriftEinsetzen, region, schnitte, regionErsetzen, QUELLE, STUDIO };

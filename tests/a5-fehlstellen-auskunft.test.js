@@ -93,6 +93,18 @@ test('[A5] eine Vorlage, die das Tor nicht passiert, wird als TOTALVERLUST gemel
   assert.match(saetze[0], /geokoordinate/, 'und der Grund der Bürger-App steht wörtlich dabei');
 });
 
+test('[A5] jede Kennung des Tors hat ihren Satz im Studio-Modul; Daten stehen darin, keine Kennung bleibt sichtbar', () => {
+  const regeln = JSON.parse(fs.readFileSync(path.join(REPO, 'docs', 'pruefregeln', 'pruefregeln.json'), 'utf8')).regeln
+    .filter((r) => r.art === 'vorlage' && r.abgleich === 'kennung');
+  assert.ok(regeln.length > 40, 'die Kennungen werden gelesen (' + regeln.length + ')');
+  const { V } = ladeGenerator();
+  const ohne = (g) => regeln.map((r) => r.kernGrund).filter((k) => g.kernTorSatz(k) === k);
+  assert.deepEqual(ohne(V), []);
+  assert.equal(V.kernTorSatz('unterfeld-feldtyp: ["Kinder","liste"]'), 'unterFeld mit unbekanntem feldtyp: Kinder/liste');
+  assert.equal(V.kernTorSatz('gibt-es-nicht: ["x"]'), 'gibt-es-nicht: ["x"]', 'ohne Satz im Modul bleibt der Grund stehen');
+  assert.equal(ohne(ladeGenerator({ textsatzModule: [] }).V).length, regeln.length, 'Rot-Beweis: ohne Modul fehlt jeder Satz');
+});
+
 test('[A5] eine Liste ohne Unterfelder ist eine Fehlstelle — schema-konform und trotzdem leer', () => {
   const { V } = ladeGenerator();
   const a = V.fehlstellenAuskunft({ felder: [feld({ feldname: 'Nachweise', feldtyp: 'liste' })] });
@@ -134,7 +146,8 @@ test('[A5] die Auskunft nennt ihren Prüfmassstab — nicht das eigene Vokabular
 });
 
 test('[A5] die Anzeige benennt die Grenze der Auskunft — die Kern-Fassung des Empfängers', () => {
-  const gen = fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8');
+  // Der Satz steht seit 19.12.2026 nur im Studio-Modul (T() im Code); gelesen wird die Lesefassung mit den Texten der Module.
+  const gen = require('./studio-lesefassung.js').studioLesefassung(fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8'));
   assert.match(gen.replace(/\s+/g, ' '), /ältere Fassung der Bürger-App tut, kann diese Seite nicht wissen/,
     'die eine Lücke steht auf dem Bildschirm, nicht nur im Bericht');
   assert.ok(gen.includes('id="pr-fehlstellen"'), 'die Auskunft hat einen Platz in der Prüfansicht');

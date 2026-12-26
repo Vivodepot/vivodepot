@@ -54,7 +54,7 @@ test('[A320] eine GESETZTE Gültigkeit bleibt sichtbar, auch ohne Schreibweg —
   V.feldGueltigkeitSetzen('identity', 'birthDate', null, '2030-03-02');
   const h = V.feldGueltigkeitZeileHTML('identity', 'birthDate',
     V.feldDefFuer('identity', 'birthDate'), true);
-  assert.ok(h.includes('2030-03-02'), 'die Aussage muss stehen — sie zu verstecken wäre schlimmer');
+  assert.ok(h.includes('02.03.2030'), 'die Aussage muss stehen — sie zu verstecken wäre schlimmer');
   assert.equal(h.includes('<input'), false, 'aber kein Bedienelement, das nichts speichert');
   assert.equal(h.includes('data-gueltig-'), false, 'und kein Schreibweg-Anker');
 });

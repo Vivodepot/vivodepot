@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { ladeLesen, LESEN_PATH } = require('./load-lesen.js');
 
-const HTML = fs.readFileSync(LESEN_PATH, 'utf8');
+const HTML = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(LESEN_PATH);
 const FELDER = [];
 for (const ungeprueft of [true, false, undefined]) {
   for (const pruefstufe of ['intern', 'extern-geprueft:pruefer', 'extern-geprueft:herausgeber', 'extern-ungeprueft', undefined]) {
@@ -67,7 +67,8 @@ test('[Lese-App · Herkunft · Fall B · Gegenprobe] ein nach Inhalt ab Werk gel
   const { V } = ladeLesen();
   const enAbWerk = JSON.parse(fs.readFileSync(require('node:path').join(__dirname, '..', 'tools', 'textsatz-en-modul.json'), 'utf8'));
   const d = { textsatzModule: [enAbWerk] };
-  await V._depotUebernehmenGeprueft(d);
+  // Ab Werk über ein Probe-Manifest (die Liste ist eingefroren, tests/helfer/probe-manifest.js).
+  await V._depotUebernehmenGeprueft(d, await require('./helfer/probe-manifest.js').probeManifestOpts(V, [enAbWerk]));
   const h = V.modulHerkunftBerechnen(d);
   assert.equal(h.geprueft + h.ungeprueft + h.unbekannt, 0);
 });

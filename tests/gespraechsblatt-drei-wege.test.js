@@ -69,8 +69,8 @@ async function blattBereit(optionen) {
     frage: 'Fallen neue Gebühren an?', an: { ref: bank }, gestellt: '2026-11-08' });
   const modale = [];
   V.ui.modal = (o) => { modale.push(o); return () => {}; };
-  const m = V.gespraechsblattModell({ ref: bank }, null, optionen);
-  V.gespraechsblattHerausgeben(m, null);
+  const m = V.questionSheetModel({ ref: bank }, null, optionen);
+  V.questionSheetHandOut(m, null);
   return { k, V, m, wahl: modale[modale.length - 1] };
 }
 
@@ -115,7 +115,7 @@ test('[Gesprächsblatt · R4] die Angaben stehen schreibgeschützt mit Anfangswe
   // Ein Blatt mit Angaben: der Ausschnitt einer Apotheke trägt die laufende Medikation.
   const apo = V.institutionHinzufuegen({ name: 'Beispiel-Apotheke', art: 'apotheke' });
   V.sektorFeldSetzen('health', 'medicationOngoing', [{ text: 'Beispielmittel 100 mg', code: '' }]);
-  const mitAngaben = V.gespraechsblattQuestionnaire(V.gespraechsblattModell({ ref: apo }, null, { sensibel: true }));
+  const mitAngaben = V.questionSheetDocument(V.questionSheetModel({ ref: apo }, null, { sensibel: true }));
   const angaben = (mitAngaben.item || []).find((i) => i.linkId === 'angaben');
   assert.ok(angaben && angaben.item.length, 'das Blatt der Apotheke trägt Angaben');
   for (const a of angaben.item) {
@@ -166,8 +166,8 @@ test('[Gesprächsblatt · Freigabe] mit Freigabe für dieses Blatt steht die IBA
 
 test('[Gesprächsblatt · Knopf] das Blatt reicht „Herausgeben“ an das Overlay, neben „Drucken“', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const fn = src.slice(src.indexOf('function flowGespraechsblatt('), src.indexOf('function flowGespraechsblatt(') + 1500);
-  assert.match(fn, /\(\) => gespraechsblattHerausgeben\(modell, vb\)\)/, 'flowGespraechsblatt übergibt den Weg zum Herausgeben');
+  const fn = src.slice(src.indexOf('function openQuestionSheet('), src.indexOf('function openQuestionSheet(') + 1500);
+  assert.match(fn, /\(\) => questionSheetHandOut\(model, vb, exportOpt && exportOpt\._auswahl\)\)/, 'openQuestionSheet übergibt den Weg zum Herausgeben');
   const ov = src.slice(src.indexOf('function renderBlattOverlay('), src.indexOf('function renderBlattOverlay(') + 2000);
   assert.match(ov, /id="nfb-herausgeben"/, 'das Overlay zeichnet den Knopf, wenn ein Weg übergeben ist');
 });

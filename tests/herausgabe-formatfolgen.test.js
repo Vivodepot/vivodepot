@@ -4,7 +4,7 @@
    ────────────────────────────────────────────────────────────────────────
    `herausgabeFormatTraegt(sektorId, formatId)` sagt je Bereich und Format, welche Felder das
    Format trägt und welche nicht. Die Zuordnung ist dieselbe, aus der die Übersicht nach der
-   Wahl ihren Satz „nicht mitgeschickt" bildet (`EXPORT_TOPF_B_FELDER`, über die gemeinsame
+   Wahl ihren Satz „nicht mitgeschickt" bildet (`feldTabelle` am Format, über die gemeinsame
    Hilfsfunktion `_formatTraegtFeldNicht`) — keine zweite Kopie der Regel.
    Die Oberfläche (Halbsatz je Zeile des Auswahldialogs) baut eine andere Stelle; hier steht
    nur die Logik.
@@ -76,13 +76,13 @@ test('[B23·Z1·Klasse] flowExportUebersicht und die Übersicht benutzen die gem
   assert.ok(a > -1);
   const rumpf = KERN.slice(a, KERN.indexOf('\n}\n', a));
   assert.match(rumpf, /_formatTraegtFeldNicht\(/, 'flowExportUebersicht bildet formatFest über die gemeinsame Hilfsfunktion');
-  assert.doesNotMatch(rumpf, /EXPORT_TOPF_B_FELDER/, 'keine eigene Lesart der Zuordnung in flowExportUebersicht');
+  assert.doesNotMatch(rumpf, /\.feldTabelle/, 'keine eigene Lesart der Zuordnung in flowExportUebersicht');
   const g = KERN.indexOf('function herausgabeFormatTraegt(');
   assert.ok(g > -1, 'herausgabeFormatTraegt steht im Kern');
   assert.match(KERN.slice(g, KERN.indexOf('\n}\n', g)), /_formatTraegtFeldNicht\(/, 'herausgabeFormatTraegt nutzt dieselbe Hilfsfunktion');
-  const stellen = KERN.match(/EXPORT_TOPF_B_FELDER/g) || [];
   const m = KERN.indexOf('function _formatTraegtFeldNicht(');
   assert.ok(m > -1);
-  assert.equal(KERN.slice(m, KERN.indexOf('\n}\n', m)).includes('EXPORT_TOPF_B_FELDER'), true, 'die Zuordnung wird nur in der Hilfsfunktion gelesen');
-  assert.equal(stellen.length, 2, 'die Tabelle: eine Deklaration, eine Lesestelle (die Hilfsfunktion)');
+  const lesestellen = (text) => (text.match(/formatZuordnung\(eintrag\.feldTabelle\)|eintrag\.danebenGetragen\b/g) || []).length;
+  assert.equal(lesestellen(KERN.slice(m, KERN.indexOf('\n}\n', m))), 2, 'die Hilfsfunktion liest beide Angaben am Format');
+  assert.equal(lesestellen(KERN), 2, 'die Zuordnung wird nur in der Hilfsfunktion gelesen');
 });

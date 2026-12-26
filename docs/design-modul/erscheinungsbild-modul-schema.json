@@ -53,16 +53,34 @@
       "description": "Layout-Beschreibung des Profils (U2-ADR-473, W3). Leer = Bauform des Gerüsts. Sonst je Fach die Bausteine in ihrer Reihenfolge und Form. Welche Bausteine es gibt, in welchem Fach sie stehen dürfen, welche Formen sie dort haben und welche Pflicht sind (LAYOUT_PFLICHT), prüfen Kern und Bau gegen ERSCHEINUNGSBILD_REGELN; das Schema hält nur die Form.",
       "additionalProperties": false,
       "properties": {
-        "hilfeForm": { "enum": ["text", "info"] },
-        "feldRaster": { "enum": ["einspaltig", "zweispaltig"] },
+        "hilfeForm": {
+          "enum": [
+            "text",
+            "info"
+          ]
+        },
+        "feldRaster": {
+          "enum": [
+            "einspaltig",
+            "zweispaltig"
+          ]
+        },
         "faecher": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "kopf": { "$ref": "#/$defs/layoutFach" },
-            "seitenrand": { "$ref": "#/$defs/layoutFach" },
-            "inhalt": { "$ref": "#/$defs/layoutFach" },
-            "fuss": { "$ref": "#/$defs/layoutFach" }
+            "kopf": {
+              "$ref": "#/$defs/layoutFach"
+            },
+            "seitenrand": {
+              "$ref": "#/$defs/layoutFach"
+            },
+            "inhalt": {
+              "$ref": "#/$defs/layoutFach"
+            },
+            "fuss": {
+              "$ref": "#/$defs/layoutFach"
+            }
           }
         }
       }
@@ -76,6 +94,706 @@
       "additionalProperties": {
         "type": "string",
         "maxLength": 600000
+      }
+    },
+    "pdf": {
+      "type": "object",
+      "description": "Gestaltung der PDF-Ausgaben (Quelle tools/erscheinung/pdf.json). Fehlt der Abschnitt, zeichnet der Kern schlicht in Schwarz.",
+      "additionalProperties": false,
+      "required": [
+        "farben",
+        "stufen",
+        "groessen",
+        "linien",
+        "masse",
+        "tabelle",
+        "blatt",
+        "satzzeichen"
+      ],
+      "properties": {
+        "farben": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "blatt",
+            "text",
+            "tinte",
+            "tinte2",
+            "tinte3",
+            "grau",
+            "linieZart",
+            "kasten",
+            "wortmarke",
+            "akzent",
+            "antwortTitel",
+            "notfall",
+            "notfallZart",
+            "notfallBandText",
+            "code"
+          ],
+          "properties": {
+            "blatt": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "text": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "tinte": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "tinte2": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "tinte3": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "grau": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "linieZart": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "kasten": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "wortmarke": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "akzent": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "antwortTitel": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "notfall": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "notfallZart": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "notfallBandText": {
+              "$ref": "#/$defs/pdfFarbe"
+            },
+            "code": {
+              "$ref": "#/$defs/pdfFarbe"
+            }
+          }
+        },
+        "stufen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "titel",
+            "gruppe",
+            "untergruppe",
+            "beschriftung",
+            "wert",
+            "neben",
+            "fuss"
+          ],
+          "properties": {
+            "titel": {
+              "$ref": "#/$defs/pdfStufe"
+            },
+            "gruppe": {
+              "$ref": "#/$defs/pdfStufe"
+            },
+            "untergruppe": {
+              "$ref": "#/$defs/pdfStufe"
+            },
+            "beschriftung": {
+              "$ref": "#/$defs/pdfStufe"
+            },
+            "wert": {
+              "$ref": "#/$defs/pdfStufe"
+            },
+            "neben": {
+              "$ref": "#/$defs/pdfStufe"
+            },
+            "fuss": {
+              "$ref": "#/$defs/pdfStufe"
+            }
+          }
+        },
+        "groessen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wortmarke",
+            "wortmarkeKlein",
+            "wortmarkeFuss",
+            "zusatz",
+            "klein",
+            "fuss",
+            "antwortTitel",
+            "antwortAbschnitt",
+            "antwortText",
+            "antwortSatz",
+            "antwortKlein",
+            "notfallBand",
+            "notfallBandUnter",
+            "notfallName",
+            "notfallNummer",
+            "notfallWert",
+            "notfallKlein",
+            "notfallFuss"
+          ],
+          "properties": {
+            "wortmarke": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "wortmarkeKlein": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "wortmarkeFuss": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "zusatz": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "klein": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "fuss": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "antwortTitel": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "antwortAbschnitt": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "antwortText": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "antwortSatz": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "antwortKlein": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "notfallBand": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "notfallBandUnter": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "notfallName": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "notfallNummer": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "notfallWert": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "notfallKlein": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "notfallFuss": {
+              "$ref": "#/$defs/pdfMass"
+            }
+          }
+        },
+        "linien": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "haar",
+            "unterschrift",
+            "kopf",
+            "kasten",
+            "tabelleKopf",
+            "tabelleZeile"
+          ],
+          "properties": {
+            "haar": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "unterschrift": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "kopf": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "kasten": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "tabelleKopf": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "tabelleZeile": {
+              "$ref": "#/$defs/pdfMass"
+            }
+          }
+        },
+        "masse": {
+          "type": "object",
+          "description": "Logohöhen, Zeilenhöhe je Schriftgrad und je Blatt oder Baustein eine Gruppe mit Rändern, Zeilen und Abständen; Einheiten in tools/erscheinung/pdf.json. In einem Modul, das eine Person selbst lädt, kann eine Gruppe fehlen, dann wird das Blatt schlicht gesetzt; ein Rezept mit einem solchen Modul wird nicht gebaut.",
+          "additionalProperties": false,
+          "required": [
+            "logoKopf",
+            "logoFussMm"
+          ],
+          "properties": {
+            "logoKopf": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "logoFussMm": {
+              "$ref": "#/$defs/pdfMass"
+            },
+            "zeileJeGrad": { "$ref": "#/$defs/pdfZeileJeGrad" },
+            "notfallkarte": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rand", "fussZeile", "fussLuft", "band", "bandTitel", "bandUntertitel", "nachBand", "qr", "qrOben", "qrAbstand", "nameZeile", "zeile", "nachKopf", "seitenKopf", "zeichenBreite", "nummerAbstand", "adresseZeile", "personNach", "trennung", "flaecheNach", "titelHoehe", "titelTiefer", "flaecheUeber", "flaecheOben", "flaecheRadius", "personOben", "nummerTiefer", "semikolonPlatz", "punktAbstand", "punktNachName", "zeichenAbstand", "adresseHoeher", "punktVorAdresse", "trennlinieHoch", "nachPersonen", "beschriftung", "spaltenAbstand", "gruppeBedarf", "gruppeAbstand", "gruppeLinieHoch", "listenZeile", "zeileUnten", "nachAngabe", "fussLinieHoch", "markeUnten"],
+              "properties": {
+                "rand": { "$ref": "#/$defs/pdfAbstand" },
+                "fussZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "fussLuft": { "$ref": "#/$defs/pdfAbstand" },
+                "band": { "$ref": "#/$defs/pdfAbstand" },
+                "bandTitel": { "$ref": "#/$defs/pdfAbstand" },
+                "bandUntertitel": { "$ref": "#/$defs/pdfAbstand" },
+                "nachBand": { "$ref": "#/$defs/pdfAbstand" },
+                "qr": { "$ref": "#/$defs/pdfAbstand" },
+                "qrOben": { "$ref": "#/$defs/pdfAbstand" },
+                "qrAbstand": { "$ref": "#/$defs/pdfAbstand" },
+                "nameZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "zeile": { "$ref": "#/$defs/pdfAbstand" },
+                "nachKopf": { "$ref": "#/$defs/pdfAbstand" },
+                "seitenKopf": { "$ref": "#/$defs/pdfAbstand" },
+                "zeichenBreite": { "$ref": "#/$defs/pdfAbstand" },
+                "nummerAbstand": { "$ref": "#/$defs/pdfAbstand" },
+                "adresseZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "personNach": { "$ref": "#/$defs/pdfAbstand" },
+                "trennung": { "$ref": "#/$defs/pdfAbstand" },
+                "flaecheNach": { "$ref": "#/$defs/pdfAbstand" },
+                "titelHoehe": { "$ref": "#/$defs/pdfAbstand" },
+                "titelTiefer": { "$ref": "#/$defs/pdfAbstand" },
+                "flaecheUeber": { "$ref": "#/$defs/pdfAbstand" },
+                "flaecheOben": { "$ref": "#/$defs/pdfAbstand" },
+                "flaecheRadius": { "$ref": "#/$defs/pdfAbstand" },
+                "personOben": { "$ref": "#/$defs/pdfAbstand" },
+                "nummerTiefer": { "$ref": "#/$defs/pdfAbstand" },
+                "semikolonPlatz": { "$ref": "#/$defs/pdfAbstand" },
+                "punktAbstand": { "$ref": "#/$defs/pdfAbstand" },
+                "punktNachName": { "$ref": "#/$defs/pdfAbstand" },
+                "zeichenAbstand": { "$ref": "#/$defs/pdfAbstand" },
+                "adresseHoeher": { "$ref": "#/$defs/pdfAbstand" },
+                "punktVorAdresse": { "$ref": "#/$defs/pdfAbstand" },
+                "trennlinieHoch": { "$ref": "#/$defs/pdfAbstand" },
+                "nachPersonen": { "$ref": "#/$defs/pdfAbstand" },
+                "beschriftung": { "$ref": "#/$defs/pdfAnteil" },
+                "spaltenAbstand": { "$ref": "#/$defs/pdfAbstand" },
+                "gruppeBedarf": { "$ref": "#/$defs/pdfAbstand" },
+                "gruppeAbstand": { "$ref": "#/$defs/pdfAbstand" },
+                "gruppeLinieHoch": { "$ref": "#/$defs/pdfAbstand" },
+                "listenZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "zeileUnten": { "$ref": "#/$defs/pdfAbstand" },
+                "nachAngabe": { "$ref": "#/$defs/pdfAbstand" },
+                "fussLinieHoch": { "$ref": "#/$defs/pdfAbstand" },
+                "markeUnten": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "widerruf": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rand", "qr", "qrHoch", "qrAbstand", "beschriftung", "beschriftungMindest", "spaltenAbstand", "wertMindest", "nachQr", "markeUnten"],
+              "properties": {
+                "rand": { "$ref": "#/$defs/pdfAbstand" },
+                "qr": { "$ref": "#/$defs/pdfAbstand" },
+                "qrHoch": { "$ref": "#/$defs/pdfAbstand" },
+                "qrAbstand": { "$ref": "#/$defs/pdfAbstand" },
+                "beschriftung": { "$ref": "#/$defs/pdfAnteil" },
+                "beschriftungMindest": { "$ref": "#/$defs/pdfAbstand" },
+                "spaltenAbstand": { "$ref": "#/$defs/pdfAbstand" },
+                "wertMindest": { "$ref": "#/$defs/pdfAbstand" },
+                "nachQr": { "$ref": "#/$defs/pdfAbstand" },
+                "markeUnten": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "widerrufZeilen": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["zeile", "nachAngabe", "vorHinweis", "nachAbsatz", "vorLinie", "nachLinie"],
+              "properties": {
+                "zeile": { "$ref": "#/$defs/pdfAbstand" },
+                "nachAngabe": { "$ref": "#/$defs/pdfAbstand" },
+                "vorHinweis": { "$ref": "#/$defs/pdfAbstand" },
+                "nachAbsatz": { "$ref": "#/$defs/pdfAbstand" },
+                "vorLinie": { "$ref": "#/$defs/pdfAbstand" },
+                "nachLinie": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "dokument": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rand", "unten", "kastenEinzug", "kastenZeile", "kastenLuft", "kastenHoch", "kastenStrich", "kastenText", "kastenGrundlinie", "nachKasten", "nachHerkunft", "vorTitel", "nachTitel", "nachZeile", "unterschriftLuecke", "unterschriftBedarf", "schreibraum", "unterschriftText", "nachUnterschrift", "nachErsatz", "vorAnhang", "vorFuss", "fussBedarf", "nachFussLinie", "nachFuss", "seitenzahlUnten", "markeUnten"],
+              "properties": {
+                "rand": { "$ref": "#/$defs/pdfAbstand" },
+                "unten": { "$ref": "#/$defs/pdfAbstand" },
+                "kastenEinzug": { "$ref": "#/$defs/pdfAbstand" },
+                "kastenZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "kastenLuft": { "$ref": "#/$defs/pdfAbstand" },
+                "kastenHoch": { "$ref": "#/$defs/pdfAbstand" },
+                "kastenStrich": { "$ref": "#/$defs/pdfAbstand" },
+                "kastenText": { "$ref": "#/$defs/pdfAbstand" },
+                "kastenGrundlinie": { "$ref": "#/$defs/pdfAbstand" },
+                "nachKasten": { "$ref": "#/$defs/pdfAbstand" },
+                "nachHerkunft": { "$ref": "#/$defs/pdfAbstand" },
+                "vorTitel": { "$ref": "#/$defs/pdfAbstand" },
+                "nachTitel": { "$ref": "#/$defs/pdfAbstand" },
+                "nachZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "unterschriftLuecke": { "$ref": "#/$defs/pdfAbstand" },
+                "unterschriftBedarf": { "$ref": "#/$defs/pdfAbstand" },
+                "schreibraum": { "$ref": "#/$defs/pdfAbstand" },
+                "unterschriftText": { "$ref": "#/$defs/pdfAbstand" },
+                "nachUnterschrift": { "$ref": "#/$defs/pdfAbstand" },
+                "nachErsatz": { "$ref": "#/$defs/pdfAbstand" },
+                "vorAnhang": { "$ref": "#/$defs/pdfAbstand" },
+                "vorFuss": { "$ref": "#/$defs/pdfAbstand" },
+                "fussBedarf": { "$ref": "#/$defs/pdfAbstand" },
+                "nachFussLinie": { "$ref": "#/$defs/pdfAbstand" },
+                "nachFuss": { "$ref": "#/$defs/pdfAbstand" },
+                "seitenzahlUnten": { "$ref": "#/$defs/pdfAbstand" },
+                "markeUnten": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "auszug": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rand", "fuss", "nachKopf", "beschriftung", "spaltenAbstand", "gruppeBedarf", "vorGruppe", "nachGruppe", "sektionBedarf", "vorSektion", "nachSektion", "nachSektionsende", "zeile", "nachAngabe", "nachTabelle", "schlussBedarf", "vorLinie", "nachLinie"],
+              "properties": {
+                "rand": { "$ref": "#/$defs/pdfAbstand" },
+                "fuss": { "$ref": "#/$defs/pdfAbstand" },
+                "nachKopf": { "$ref": "#/$defs/pdfAbstand" },
+                "beschriftung": { "$ref": "#/$defs/pdfAnteil" },
+                "spaltenAbstand": { "$ref": "#/$defs/pdfAbstand" },
+                "gruppeBedarf": { "$ref": "#/$defs/pdfAbstand" },
+                "vorGruppe": { "$ref": "#/$defs/pdfAbstand" },
+                "nachGruppe": { "$ref": "#/$defs/pdfAbstand" },
+                "sektionBedarf": { "$ref": "#/$defs/pdfAbstand" },
+                "vorSektion": { "$ref": "#/$defs/pdfAbstand" },
+                "nachSektion": { "$ref": "#/$defs/pdfAbstand" },
+                "nachSektionsende": { "$ref": "#/$defs/pdfAbstand" },
+                "zeile": { "$ref": "#/$defs/pdfAbstand" },
+                "nachAngabe": { "$ref": "#/$defs/pdfAbstand" },
+                "nachTabelle": { "$ref": "#/$defs/pdfAbstand" },
+                "schlussBedarf": { "$ref": "#/$defs/pdfAbstand" },
+                "vorLinie": { "$ref": "#/$defs/pdfAbstand" },
+                "nachLinie": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "tabelle": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["spaltenAbstand", "zeile", "kopfLinie", "nachKopf", "zeilenLinie", "nachZeile"],
+              "properties": {
+                "spaltenAbstand": { "$ref": "#/$defs/pdfAbstand" },
+                "zeile": { "$ref": "#/$defs/pdfAbstand" },
+                "kopfLinie": { "$ref": "#/$defs/pdfAbstand" },
+                "nachKopf": { "$ref": "#/$defs/pdfAbstand" },
+                "zeilenLinie": { "$ref": "#/$defs/pdfAbstand" },
+                "nachZeile": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "antwort": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rand", "fuss", "titelZeile", "nachLinie", "zeileUnten", "zeilenLuft", "nachStand", "vorFelder", "nachAngabe", "vorAbschnitt", "nachAbschnitt", "nachSatz", "nachZeile", "vorAnhang"],
+              "properties": {
+                "rand": { "$ref": "#/$defs/pdfAbstand" },
+                "fuss": { "$ref": "#/$defs/pdfAbstand" },
+                "titelZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "nachLinie": { "$ref": "#/$defs/pdfAbstand" },
+                "zeileUnten": { "$ref": "#/$defs/pdfAbstand" },
+                "zeilenLuft": { "$ref": "#/$defs/pdfAbstand" },
+                "nachStand": { "$ref": "#/$defs/pdfAbstand" },
+                "vorFelder": { "$ref": "#/$defs/pdfAbstand" },
+                "nachAngabe": { "$ref": "#/$defs/pdfAbstand" },
+                "vorAbschnitt": { "$ref": "#/$defs/pdfAbstand" },
+                "nachAbschnitt": { "$ref": "#/$defs/pdfAbstand" },
+                "nachSatz": { "$ref": "#/$defs/pdfAbstand" },
+                "nachZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "vorAnhang": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "kopf": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["titel", "zeichen", "nachZeichen", "marke", "markeKlein", "nachMarkeKlein", "titelZeile", "unterZeile", "rechts", "rechtsOben", "rechtsZeile", "hoeheMindest", "vorLinie", "nachLinie"],
+              "properties": {
+                "titel": { "$ref": "#/$defs/pdfAbstand" },
+                "zeichen": { "$ref": "#/$defs/pdfAbstand" },
+                "nachZeichen": { "$ref": "#/$defs/pdfAbstand" },
+                "marke": { "$ref": "#/$defs/pdfAbstand" },
+                "markeKlein": { "$ref": "#/$defs/pdfAbstand" },
+                "nachMarkeKlein": { "$ref": "#/$defs/pdfAbstand" },
+                "titelZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "unterZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "rechts": { "$ref": "#/$defs/pdfAbstand" },
+                "rechtsOben": { "$ref": "#/$defs/pdfAbstand" },
+                "rechtsZeile": { "$ref": "#/$defs/pdfAbstand" },
+                "hoeheMindest": { "$ref": "#/$defs/pdfAbstand" },
+                "vorLinie": { "$ref": "#/$defs/pdfAbstand" },
+                "nachLinie": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "marke": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["logoHoch", "vorschub", "nachLogo"],
+              "properties": {
+                "logoHoch": { "$ref": "#/$defs/pdfAbstand" },
+                "vorschub": { "$ref": "#/$defs/pdfAbstand" },
+                "nachLogo": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "markeFuss": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["logoTiefer", "nachMarke"],
+              "properties": {
+                "logoTiefer": { "$ref": "#/$defs/pdfAbstand" },
+                "nachMarke": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "fuss": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["unten", "zeile", "luft", "linieHoch", "seitenSpalte", "breiteMindest"],
+              "properties": {
+                "unten": { "$ref": "#/$defs/pdfAbstand" },
+                "zeile": { "$ref": "#/$defs/pdfAbstand" },
+                "luft": { "$ref": "#/$defs/pdfAbstand" },
+                "linieHoch": { "$ref": "#/$defs/pdfAbstand" },
+                "seitenSpalte": { "$ref": "#/$defs/pdfAbstand" },
+                "breiteMindest": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "qrBlock": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["vor", "qr", "nach"],
+              "properties": {
+                "vor": { "$ref": "#/$defs/pdfAbstand" },
+                "qr": { "$ref": "#/$defs/pdfAbstand" },
+                "nach": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "kaestchen": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["seite", "strich", "strichMindest", "ecke", "hakenLinks", "hakenUnten"],
+              "properties": {
+                "seite": { "$ref": "#/$defs/pdfAnteil" },
+                "strich": { "$ref": "#/$defs/pdfAnteil" },
+                "strichMindest": { "$ref": "#/$defs/pdfAbstand" },
+                "ecke": { "$ref": "#/$defs/pdfAnteil" },
+                "hakenLinks": { "$ref": "#/$defs/pdfAnteil" },
+                "hakenUnten": { "$ref": "#/$defs/pdfAnteil" }
+              }
+            },
+            "planblatt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["zeileJeGrad", "grundlinie", "einzug"],
+              "properties": {
+                "zeileJeGrad": { "$ref": "#/$defs/pdfZeileJeGrad" },
+                "grundlinie": { "$ref": "#/$defs/pdfAnteil" },
+                "einzug": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            },
+            "leseblatt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rand", "breite", "unten", "zeile", "grundlinie", "nachTitel", "nachKopf", "nachAbschnitt", "nachText", "nachBeschriftung", "nachWert", "nachAngabe", "nachBlock", "gradTitel", "gradKopf", "gradAbschnitt", "gradText", "gradBeschriftung", "gradWert", "grauText", "grauNeben", "grauKopf"],
+              "properties": {
+                "rand": { "$ref": "#/$defs/pdfAbstand" },
+                "breite": { "$ref": "#/$defs/pdfAbstand" },
+                "unten": { "$ref": "#/$defs/pdfAbstand" },
+                "zeile": { "$ref": "#/$defs/pdfAnteil" },
+                "grundlinie": { "$ref": "#/$defs/pdfAnteil" },
+                "nachTitel": { "$ref": "#/$defs/pdfAbstand" },
+                "nachKopf": { "$ref": "#/$defs/pdfAbstand" },
+                "nachAbschnitt": { "$ref": "#/$defs/pdfAbstand" },
+                "nachText": { "$ref": "#/$defs/pdfAbstand" },
+                "nachBeschriftung": { "$ref": "#/$defs/pdfAbstand" },
+                "nachWert": { "$ref": "#/$defs/pdfAbstand" },
+                "nachAngabe": { "$ref": "#/$defs/pdfAbstand" },
+                "nachBlock": { "$ref": "#/$defs/pdfAbstand" },
+                "gradTitel": { "$ref": "#/$defs/pdfMass" },
+                "gradKopf": { "$ref": "#/$defs/pdfMass" },
+                "gradAbschnitt": { "$ref": "#/$defs/pdfMass" },
+                "gradText": { "$ref": "#/$defs/pdfMass" },
+                "gradBeschriftung": { "$ref": "#/$defs/pdfMass" },
+                "gradWert": { "$ref": "#/$defs/pdfMass" },
+                "grauText": { "$ref": "#/$defs/pdfGrau" },
+                "grauNeben": { "$ref": "#/$defs/pdfGrau" },
+                "grauKopf": { "$ref": "#/$defs/pdfGrau" }
+              }
+            },
+            "studioblatt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["abschnittBedarf", "code", "codeLuecke", "codeFuss", "codeText", "nachCodes"],
+              "properties": {
+                "abschnittBedarf": { "$ref": "#/$defs/pdfAbstand" },
+                "code": { "$ref": "#/$defs/pdfAbstand" },
+                "codeLuecke": { "$ref": "#/$defs/pdfAbstand" },
+                "codeFuss": { "$ref": "#/$defs/pdfAbstand" },
+                "codeText": { "$ref": "#/$defs/pdfAbstand" },
+                "nachCodes": { "$ref": "#/$defs/pdfAbstand" }
+              }
+            }
+          }
+        },
+        "tabelle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "spalten"
+          ],
+          "properties": {
+            "spalten": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              }
+            }
+          }
+        },
+        "blatt": {
+          "type": "object",
+          "description": "Format und Einheit, mit denen ein Blatt angelegt wird; die Maße des Blatts gelten in dieser Einheit.",
+          "additionalProperties": false,
+          "required": ["seite", "widerruf", "notfallkarte", "leseblatt"],
+          "properties": {
+            "seite": { "allOf": [{ "$ref": "#/$defs/pdfBlatt" }, { "properties": { "einheit": { "const": "pt" } } }] },
+            "widerruf": { "allOf": [{ "$ref": "#/$defs/pdfBlatt" }, { "properties": { "einheit": { "const": "mm" } } }] },
+            "notfallkarte": { "allOf": [{ "$ref": "#/$defs/pdfBlatt" }, { "properties": { "einheit": { "const": "mm" } } }] },
+            "leseblatt": { "allOf": [{ "$ref": "#/$defs/pdfBlatt" }, { "properties": { "einheit": { "const": "mm" } } }] }
+          }
+        },
+        "satzzeichen": {
+          "type": "object",
+          "description": "Zeichen, die die Gestaltung setzt, je genau eines. Jede PDF-Schrift muss sie tragen, sonst baut das Produkt nicht.",
+          "additionalProperties": false,
+          "required": ["listenpunkt", "trenner"],
+          "properties": {
+            "listenpunkt": { "$ref": "#/$defs/pdfSatzzeichen" },
+            "trenner": { "$ref": "#/$defs/pdfSatzzeichen" }
+          }
+        },
+        "schreibung": {
+          "type": "object",
+          "description": "Wie der Name der Marke als Wort im Kopf steht: in Großbuchstaben oder so, wie die Marke ihn schreibt. Ohne Angabe wie die Marke ihn schreibt.",
+          "additionalProperties": false,
+          "required": ["wortmarke"],
+          "properties": {
+            "wortmarke": { "enum": ["gross", "wie-angegeben"] }
+          }
+        },
+        "schrift": {
+          "type": "object",
+          "description": "rueckfall: die Familie aus `schriften`, die gilt, wenn die eigene Schrift des Erscheinungsbilds ein Zeichen nicht trägt. Ohne Angabe gilt die Familie mit den meisten Zeichen. breitenzeichen: Zeichen dieser Schrift in der Folge der Wahl; beim Umbruch steht das mit der nächstliegenden Breite für ein Zeichen aus einer Ergänzungsschrift. kaestchenBreite: das Zeichen, dessen Breite ein Ankreuzkästchen einnimmt.",
+          "additionalProperties": false,
+          "required": [
+            "rueckfall",
+            "breitenzeichen",
+            "kaestchenBreite"
+          ],
+          "properties": {
+            "rueckfall": {
+              "type": "string",
+              "minLength": 1
+            },
+            "breitenzeichen": {
+              "type": "string",
+              "pattern": "^\\S{1,200}$"
+            },
+            "kaestchenBreite": {
+              "type": "string",
+              "pattern": "^\\S$"
+            }
+          }
+        }
+      }
+    },
+    "farbwerte": {
+      "description": "Feste Farben, gegen die der Kern rechnet (Quelle tools/erscheinung/farbwerte.json).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "textHell",
+        "textDunkel",
+        "erledigt",
+        "flaecheKarte",
+        "flaecheSeite",
+        "flaecheInhalt",
+        "leisteEigen",
+        "codeHell",
+        "codeDunkel"
+      ],
+      "properties": {
+        "textHell": {
+          "$ref": "#/$defs/farbwert"
+        },
+        "textDunkel": {
+          "$ref": "#/$defs/farbwert"
+        },
+        "erledigt": {
+          "$ref": "#/$defs/farbwert"
+        },
+        "flaecheKarte": {
+          "$ref": "#/$defs/farbwert"
+        },
+        "flaecheSeite": {
+          "$ref": "#/$defs/farbwert"
+        },
+        "flaecheInhalt": {
+          "$ref": "#/$defs/farbwert"
+        },
+        "leisteEigen": {
+          "$ref": "#/$defs/farbwert"
+        },
+        "codeHell": {
+          "$ref": "#/$defs/farbwert"
+        },
+        "codeDunkel": {
+          "$ref": "#/$defs/farbwert"
+        }
+      }
+    },
+    "zeichen": {
+      "description": "Programmzeichen fremder Standards als PNG (Quelle tools/erscheinung/zeichen.json): der xShare Yellow Button je Funktion.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "download",
+        "upload",
+        "share"
+      ],
+      "properties": {
+        "alt": {
+          "description": "Name des Zeichens für Vorleseprogramme; ohne ihn zeigt die Anwendung kein Zeichen.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "download": {
+          "$ref": "#/$defs/zeichenBild"
+        },
+        "upload": {
+          "$ref": "#/$defs/zeichenBild"
+        },
+        "share": {
+          "$ref": "#/$defs/zeichenBild"
+        }
       }
     },
     "schriften": {
@@ -190,18 +908,278 @@
           }
         ]
       }
+    },
+    "symbols": {
+      "description": "Symbols drawn by the scripts (sources tools/erscheinung/symbols.json and studio-symbols.json): frame, deviating frames, `mirrored` names the symbol that takes over in right-to-left documents, and per name the empty SVG basic shapes; `pictures` are drawings of several shapes with their places in drawing order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame",
+        "shapes"
+      ],
+      "properties": {
+        "frame": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/symbolFrame"
+            },
+            {
+              "required": [
+                "grid",
+                "stroke",
+                "cap",
+                "join",
+                "size"
+              ]
+            }
+          ]
+        },
+        "frames": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][A-Za-z0-9]{0,40}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/symbolFrame"
+          }
+        },
+        "mirrored": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][A-Za-z0-9]{0,40}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]{0,40}$"
+          }
+        },
+        "pictures": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][A-Za-z0-9]{0,40}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "width",
+              "height",
+              "shapes",
+              "places"
+            ],
+            "properties": {
+              "width": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 4000
+              },
+              "height": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 4000
+              },
+              "shapes": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "pattern": "^[a-z][A-Za-z0-9]{0,40}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 4000,
+                  "pattern": "^(?:<(?:path|circle|ellipse|rect|line|polyline|polygon)(?: (?:(?:d|points|x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height|stroke-width)=\"[-A-Za-z0-9 .,]*\"|(?:fill|stroke)=\"(?:none|var\\(--[a-z0-9-]+\\))\"))+/>)+$"
+                }
+              },
+              "places": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 60,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "shape",
+                    "transform"
+                  ],
+                  "properties": {
+                    "shape": {
+                      "type": "string",
+                      "pattern": "^[a-z][A-Za-z0-9]{0,40}$"
+                    },
+                    "transform": {
+                      "type": "string",
+                      "pattern": "^translate\\(-?[0-9.]+,-?[0-9.]+\\)$"
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "shapes": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z][A-Za-z0-9]{0,40}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000,
+            "pattern": "^(?:<(?:path|circle|ellipse|rect|line|polyline|polygon)(?: (?:d|points|x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height)=\"[-A-Za-z0-9 .,]*\")+/>)+$"
+          }
+        }
+      }
+    },
+    "glyphs": {
+      "description": "Characters used as symbols (sources tools/erscheinung/glyphs.json and studio-glyphs.json); `mirrored` names the character that takes over in right-to-left documents.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][A-Za-z0-9]{0,40}$"
+      },
+      "properties": {
+        "mirrored": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]{0,40}$"
+          }
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4
+      }
+    },
+    "measures": {
+      "description": "Distances in px that the scripts need for placing elements (sources tools/erscheinung/measures.json and studio-measures.json), and the window widths in px at which the style sheet changes (`narrowTo`, `wideFrom`, `threeColumnsFrom`).",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][A-Za-z0-9]{0,40}$"
+      },
+      "properties": {
+        "narrowTo": {
+          "$ref": "#/$defs/windowWidth"
+        },
+        "wideFrom": {
+          "$ref": "#/$defs/windowWidth"
+        },
+        "threeColumnsFrom": {
+          "$ref": "#/$defs/windowWidth"
+        }
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 200
+      }
     }
   },
   "$defs": {
+    "windowWidth": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 4000
+    },
+    "pdfBlatt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "einheit"],
+      "properties": {
+        "format": { "enum": ["a3", "a4", "a5", "a6", "letter", "legal", "government-letter"] },
+        "einheit": { "enum": ["mm", "pt"] }
+      }
+    },
+    "pdfSatzzeichen": { "description": "Dots, strokes, a small filled square; nothing that reads as a mark or an answer. The list of the core (PDF_SIGNS).", "enum": ["•", "·", "-", "–", "—", "▪"] },
+    "pdfFarbe": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      }
+    },
+    "pdfStufe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pt",
+        "art",
+        "farbe"
+      ],
+      "properties": {
+        "pt": {
+          "$ref": "#/$defs/pdfMass"
+        },
+        "art": {
+          "enum": [
+            "normal",
+            "bold"
+          ]
+        },
+        "farbe": {
+          "enum": [
+            "blatt",
+            "text",
+            "tinte",
+            "tinte2",
+            "tinte3",
+            "grau",
+            "linieZart",
+            "kasten",
+            "wortmarke",
+            "akzent",
+            "antwortTitel",
+            "notfall",
+            "notfallZart",
+            "notfallBandText",
+            "code"
+          ]
+        }
+      }
+    },
+    "pdfAbstand": { "type": "number", "minimum": 0, "maximum": 300 },
+    "pdfZeileJeGrad": { "type": "number", "minimum": 0.5, "maximum": 3 },
+    "pdfGrau": { "type": "integer", "minimum": 0, "maximum": 255 },
+    "pdfAnteil": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+    "pdfMass": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 72
+    },
+    "farbwert": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}$"
+    },
+    "zeichenBild": {
+      "type": "string",
+      "maxLength": 40000,
+      "pattern": "^data:image/png;base64,[A-Za-z0-9+/]+=*$"
+    },
     "layoutFach": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["baustein"],
+        "required": [
+          "baustein"
+        ],
         "additionalProperties": false,
         "properties": {
-          "baustein": { "type": "string", "pattern": "^[a-z]{1,40}$" },
-          "form": { "type": "string", "pattern": "^[a-z]{1,40}$" }
+          "baustein": {
+            "type": "string",
+            "pattern": "^[a-z]{1,40}$"
+          },
+          "form": {
+            "type": "string",
+            "pattern": "^[a-z]{1,40}$"
+          }
         }
       }
     },
@@ -212,6 +1190,41 @@
         "pattern": "url\\(|expression\\(|image-set\\(|attr\\(|/\\*|@|!|\\\\|[;{}<>]"
       },
       "description": "Ein Wert nach der Grammatik des Kerns (erscheinungsbildPruefen): Hex, Längen, Zahlen, var(--bekannt), color-mix, rgba, Schatten, Schriftstapel. Verboten: url( expression( image-set( attr( Kommentar @ ! Rückstrich ; { } < >."
+    },
+    "symbolFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grid": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 512
+        },
+        "stroke": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 32
+        },
+        "cap": {
+          "enum": [
+            "butt",
+            "round",
+            "square"
+          ]
+        },
+        "join": {
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 512
+        }
+      }
     }
   }
 }

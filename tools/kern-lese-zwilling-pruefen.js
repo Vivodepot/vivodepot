@@ -19,7 +19,7 @@
                        Form bleibt im Werkzeug, die Liste ist bewusst leer,
                        nicht vergessen.
      2. NULLSTELLIG  — liest global `data` (nach `setData()`), kein Argument
-                       (z. B. _bankvollmachtRecords/-Lesen, _kiHatDaten/-Lesen).
+                       (z. B. _kiHatDaten/-Lesen).
      3. EINFACHER-STRING — ein String/primitiver Wert rein, ein Wert raus,
                        keine Fixture nötig (z. B. _datumDeutsch, escapeHTML —
                        Vorbild tools/escape-drift-pruefen.js).
@@ -99,24 +99,16 @@ const STRING_KORPUS_ALLGEMEIN = [
 /* PAARE: Form 1 (konstante), 2 (nullstellig), 3 (einfacher-string). Jedes
    Objekt trägt `lese` (Name in vivodepot-lesen.html) und optional `kern`
    (Name in vivodepot.html, falls abweichend vom `Lesen`-Namen). */
-/* INSTRUMENT_ZEILE_OPTIONEN_LESEN gehört NICHT hierher, trotz "Wortgleicher Spiegel des Kerns"
-   im Kopfkommentar an Ort und Stelle: der Kern hat keinen benannten Zwilling dazu — geprüft,
-   nicht angenommen (grep über den ganzen Kern findet nur INSTRUMENT_ZEILE_PRAEFIX, keine
-   ...OPTIONEN-Konstante). Der Lese-App-Kommentar selbst sagt warum: "Optionen hier statt am
-   Gate" — der Kern hat ein Wizard-Gate, das denselben Wert INLINE trägt, nicht als eigene,
-   nachschlagbare Konstante. Eine Positivliste-Suche nach dem Namen geht hier ins Leere, nicht
-   weil die Konvention bricht (Fall c oben), sondern weil es keinen Vergleichspartner gibt.
-   Aufgenommen als eigener Fund unter "was nicht generisch geht", nicht als Werkzeug-Eintrag. */
 const KONSTANTEN = [];
 
 const NULLSTELLIG = [
-  { lese: '_bankvollmachtRecordsLesen', kern: '_bankvollmachtRecords' },
   { lese: '_kiHatDatenLesen', kern: '_kiHatDaten' },
   { lese: '_markeDomain', kern: '_markeDomain' },
   { lese: 'textsatzRegeln', kern: 'textsatzRegeln' },
 ];
 
 const EINFACHER_STRING = [
+  { lese: '_rowReferenceRows', kern: '_rowReferenceRows', korpus: ['bank-power-of-attorney', 'erfunden', ''] },
   { lese: '_datumDeutsch', kern: '_datumDeutsch', korpus: DATUM_KORPUS },
   { lese: 'feldSensibelUeberschreibung', kern: 'feldSensibelUeberschreibung',
     // zwei Argumente (sektorId, feldId) — Korpus als Paare, kein Fixture-Depot nötig,

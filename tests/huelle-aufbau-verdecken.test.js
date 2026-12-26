@@ -22,8 +22,9 @@ const F = require('../tools/format-pruefen.js');
 const WURZEL = path.join(__dirname, '..');
 const b = (s) => Buffer.from(s, 'base64').length;
 
+let GEBAUT = null;
 function kernMit(ersetzen) {
-  let roh = fs.readFileSync(HTML_PATH, 'utf8');
+  let roh = GEBAUT || (GEBAUT = ladeKern().html);   // das Produkt mit seinen Modulen: ohne die Liste verbreiteter Passwörter gilt keines als stark
   for (const [alt, neu] of ersetzen) { assert.equal(roh.split(alt).length, 2, 'Stelle genau einmal: ' + alt.slice(0, 60)); roh = roh.replace(alt, neu); }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'huelle-verdecken-'));
   const kopie = path.join(dir, 'vivodepot.html');
@@ -85,10 +86,27 @@ function funktion(src, name) {
   }
   return '';
 }
+/* Die Fehlertexte stehen seit 23.12.2026 als Kennung im Kern. Hier werden sie auf den Wortlaut von v1038 zurückgesetzt: stimmt der
+   Abdruck dann, hat sich am Lesepfad außer diesen Texten nichts geändert. */
+const TEXTE_V1038 = [
+  ["'laden-umschlagstabelle-fehlt'", "'Laden: die Umschlagstabelle fehlt oder ist leer.'"],
+  ["'laden-kein-fach-passt'", "'Laden: kein Fach dieser Datei öffnet sich mit diesem Passwort.'"],
+  ["'laden-adresse-ohne-umschlag'", "'Laden: zu einer Adresse dieses Fachs fehlt der Schlüsselumschlag.'"],
+  ["'laden-adresse-ohne-einheit'", "'Laden: zu einer Adresse dieses Fachs fehlt die Einheit.'"],
+  ["'laden-fach-ohne-verzeichnis'", "'Laden: dieses Fach trägt kein Verzeichnis.'"],
+  ["'laden-einheit-ohne-umschlag'", "'Laden: zu einer Einheit fehlt der Schlüsselumschlag.'"],
+  ["'laden-umschlag-ohne-einheit'", "'Laden: zu einem Umschlag fehlt die Einheit.'"],
+  ["'laden-tabelle-ungleich:' + adrU.length + ':' + adrE.length",
+    "'Laden: die Umschlagstabelle passt nicht zu den Einheiten ('\n        + adrU.length + ' Umschläge, ' + adrE.length + ' Einheiten).'"],
+];
+const mitTextenV1038 = (s) => TEXTE_V1038.reduce((t, [neu, alt]) => {
+  assert.equal(t.split(neu).length, 2, 'Kennung genau einmal im Lesepfad: ' + neu);
+  return t.replace(neu, () => alt);
+}, s);
 const lesepfad = (src) => crypto.createHash('sha256')
-  .update(['_zerfallLesen', '_zerfallEintragLesen', '_fachTuerSchluessel'].map((n) => funktion(src, n)).join('\n')).digest('hex');
+  .update(mitTextenV1038(['_zerfallLesen', '_zerfallEintragLesen', '_fachTuerSchluessel'].map((n) => funktion(src, n)).join('\n'))).digest('hex');
 
-test('[Hülle·ältere Leser] der Lesepfad in Kern und Lese-App ist zeichengleich mit v1038; er öffnet die Datei mit Attrappen', async () => {
+test('[Hülle·ältere Leser] der Lesepfad in Kern und Lese-App ist bis auf die Fehlerkennungen zeichengleich mit v1038; er öffnet die Datei mit Attrappen', async () => {
   for (const datei of ['vivodepot.html', 'vivodepot-lesen.html']) {
     assert.equal(lesepfad(fs.readFileSync(path.join(WURZEL, datei), 'utf8')), LESEPFAD_V1038, datei + ': Lesepfad wie in v1038');
   }

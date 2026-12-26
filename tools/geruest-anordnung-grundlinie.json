@@ -4,7 +4,7 @@
   "renderSidebar"
  ],
  "kopf": {
-  "anzahl": 50,
+  "anzahl": 45,
   "folge": [
    "header.topbar",
    "button#tb-menue.a11y-btn",
@@ -15,8 +15,6 @@
    "svg.logo-svg",
    "use",
    "span.logo-wort",
-   "span.lw-vivo",
-   "span.lw-depot",
    "div.depot-pille-wrap",
    "button#tb-depot-pille.depot-pille",
    "span.dp-punkt",
@@ -52,10 +50,7 @@
    "span.ico",
    "span.dev-leiste",
    "span#tb-dev-label",
-   "select#tb-modus-select",
-   "option",
-   "option",
-   "option"
+   "select#tb-modus-select"
   ]
  },
  "tabLeiste": {

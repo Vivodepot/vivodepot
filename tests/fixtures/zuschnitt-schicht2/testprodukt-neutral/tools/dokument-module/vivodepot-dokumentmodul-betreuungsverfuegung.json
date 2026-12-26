@@ -8,47 +8,56 @@
   "dokumentModule": {
     "betreuungsverfuegung": {
       "motor": "bv",
+      "texte": {
+        "platzhalterPerson": "Testtext 1",
+        "eingang": [
+          "Testtext 2",
+          "{eigene}",
+          "",
+          "Testtext 3"
+        ]
+      },
       "abschnitte": [
         {
           "eingangsformel": true
         },
         {
-          "titel": "Testtext 1",
+          "titel": "Testtext 4",
           "bloecke": [
             {
               "typ": "refMehrfachVoll",
               "feldId": "proposedPerson",
-              "satz": "Testtext 2"
+              "satz": "Testtext 5"
             }
           ]
         },
         {
-          "titel": "Testtext 3",
+          "titel": "Testtext 6",
           "bloecke": [
             {
               "typ": "refMehrfachVoll",
               "feldId": "alternatePerson",
-              "satz": "Testtext 4"
+              "satz": "Testtext 7"
             }
           ]
         },
         {
-          "titel": "Testtext 5",
+          "titel": "Testtext 8",
           "bloecke": [
             {
               "typ": "refMehrfachVoll",
               "feldId": "whoShouldNotBeAppointed",
-              "satz": "Testtext 6"
+              "satz": "Testtext 9"
             }
           ]
         },
         {
-          "titel": "Testtext 7",
+          "titel": "Testtext 10",
           "bloecke": [
             {
               "typ": "freitextSatz",
               "feldId": "whatTheCareArrangementShould",
-              "satz": "Testtext 8"
+              "satz": "Testtext 11"
             },
             {
               "typ": "freitext",

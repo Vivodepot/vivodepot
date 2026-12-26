@@ -75,7 +75,7 @@ const WEGE = [
   ['ganzes Depot als PDF', (V) => fenster(V, () => V.flowVollDepotPdf({}))],
   ['ganzes Depot, Übersicht ohne Bereich', (V) => fenster(V, () => V.flowExportUebersicht({ sektorId: null, titel: 'Probe', aufFortfahren: () => {} }))],
   ['eigene Zusammenstellung', (V) => fenster(V, () => V.flowZusammenstellungHerausgeben(['health.allergiesMedicationFoodOther', 'education.occupationRole'], 'Probe'))],
-  ['Übergabe an eine Wallet', (V) => fenster(V, () => V.flowEudiwUebergabe('identity'))],
+  ['Übergabe an eine Wallet', (V) => fenster(V, () => V.flowHandover('identity'))],
   ['Ansicht Zusammenstellen', (V, document) => { V.oeffneZusammenstellen(); return [String(document.getElementById('content').innerHTML)]; }],
 ];
 

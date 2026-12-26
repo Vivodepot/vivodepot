@@ -176,3 +176,12 @@ test('[Anfrage-Assistent · Passwort] Studio sagt, dass es das Passwort nicht sp
   assert.match(HTML, /sonst können Sie die Antworten nicht öffnen\. Vivodepot speichert es nicht und zeigt es nur jetzt\./);
   assert.match(HTML, /otherwise you cannot open the replies\. Vivodepot does not store it and shows it only now\./);
 });
+
+test('[Anfrage-Assistent · Frist] eine neue Anfrage gilt 30 Tage; die Zahl kommt aus dem Register des Studios, nicht aus dem Code', () => {
+  const { V } = ladeGenerator(FX);
+  const tag = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+  const vorher = tag(30);
+  V.anfrageAssistentNeu();
+  assert.ok([vorher, tag(30)].includes(V.ANF_AS.gueltigBis), 'gültig bis ' + V.ANF_AS.gueltigBis);
+  assert.doesNotMatch(HTML, /gueltigBis: _aaInTagen\(\d/);
+});

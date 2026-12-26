@@ -49,13 +49,13 @@ test('subDepotAkzentToken: Whitelist + Read-time-Fallback auf ton', () => {
 test('subDepotAkzentToken: Bestandsdepots mit hafer/schilf/flieder werden nur in der Anzeige abgebildet', () => {
   const { V } = ladeKern();
   // Ein Bestandsdepot trägt seinen alten Namen in der Datei weiter; angezeigt wird der nächste Ton der neuen Palette.
-  assert.deepEqual({ ...V.SUBDEPOT_ANZEIGE_ABBILDUNG }, { hafer: 'pfirsich', schilf: 'nebel', flieder: 'malve' });
+  assert.deepEqual({ ...V.SUBDEPOT_AKZENTE_FRUEHER }, { hafer: 'pfirsich', schilf: 'nebel', flieder: 'malve' });
   assert.equal(V.subDepotAkzentToken('hafer'), 'pfirsich');
   assert.equal(V.subDepotAkzentToken('schilf'), 'nebel');
   assert.equal(V.subDepotAkzentToken('flieder'), 'malve');
   // Rot-Beweis: die Abbildung greift nur für genau diese drei alten Namen, nicht für jeden Fremdwert.
   assert.equal(V.subDepotAkzentToken('schiefer'), 'ton', 'ein anderer alter Name fällt auf den Fallback, nicht in die Abbildung');
-  for (const ziel of Object.values(V.SUBDEPOT_ANZEIGE_ABBILDUNG)) {
+  for (const ziel of Object.values(V.SUBDEPOT_AKZENTE_FRUEHER)) {
     assert.ok(V.SUBDEPOT_PALETTE.includes(ziel), ziel + ': Abbildungsziel ist ein Palettenton');
   }
 });
@@ -252,4 +252,21 @@ test('[White-Label·Rot-Beweis] ein Wert, der wie eine Farbe aussieht, es aber n
   await V.subDepotVertrauenOeffnen(e.depotUUID, PW);
   V.subKontextBetreten(e.depotUUID);
   assert.equal(document.documentElement.style.getPropertyValue('--person'), 'var(--ton)');
+});
+
+// Since 2026-12-24 the tones and the keys of their names stand in the module `depot-tones`, their colours in the appearance.
+test('[Tones] every tone has a name in the texts and a colour in the appearance; without the module the core names none', () => {
+  const { V } = ladeKern();
+  const module = require('../tools/inhalt-module/depot-tones-inhalt-modul.json');
+  assert.deepEqual([...V.SUBDEPOT_PALETTE], module.eintraege.map((t) => t.id));
+  const names = module.eintraege.map((t) => V.subDepotFarbName(t.id));
+  assert.equal(new Set(names).size, names.length);
+  module.eintraege.forEach((t, i) => assert.equal(names[i], V.STRINGS[t.satz]));
+  assert.ok(names.every((n) => typeof n === 'string' && n !== ''));
+  assert.deepEqual([...ladeKern({ blank: true }).V.SUBDEPOT_PALETTE], []);
+  // Red proof: no tone, one tone twice, a tone without a name.
+  const { _modulAngabenPruefen } = require('../tools/lib/produkt-text-erzeugen.js');
+  const kernel = "inhaltAusModul('depot-tones', 'liste')", first = module.eintraege[0];
+  assert.doesNotThrow(() => _modulAngabenPruefen(kernel, [module], 'probe'));
+  for (const eintraege of [[], [first, first], [{ id: 'ton' }]]) assert.throws(() => _modulAngabenPruefen(kernel, [{ ...module, eintraege }], 'probe'), /depot-tones.*not built/);
 });

@@ -45,6 +45,8 @@ function standardsLesen(pfad) {
   return liste;
 }
 const TEXTE = JSON.parse(fs.readFileSync(TEXTE_PFAD, 'utf8')).seiten;
+const BEREICHE_AUFGELOEST = Object.freeze(JSON.parse(fs.readFileSync(TEXTE_PFAD, 'utf8')).bereicheAufgeloest || {});
+const AMTLICHE_NAMEN = Object.freeze(JSON.parse(fs.readFileSync(TEXTE_PFAD, 'utf8')).amtlicheNamen || {});
 /* Darstellung der Seiten als Einstellung im Modul (tools/feldregister-texte.json, Abschnitt darstellung). */
 const DARSTELLUNG = JSON.parse(fs.readFileSync(TEXTE_PFAD, 'utf8')).darstellung || {};
 const BEREICH_KACHELN = ['felderzahl', 'zuordnung'];
@@ -61,6 +63,16 @@ function t(k, sprache, w) {
 function cssZeichenkette(text) {
   return '"' + String(text).replace(/[\\"]/g, (c) => '\\' + c).replace(/[^\x20-\x7e]/g, (c) => '\\' + c.codePointAt(0).toString(16) + ' ') + '"';
 }
+/* Name des Standards an einer Entsprechung: Kürzel und Vokabular, jedes nur einmal. Beginnt das Kürzel mit einem Wort des
+   Vokabulars („FHIR“ in „FHIR R4“, „EHDS-LM“ bei „EHDS Logical Information Models“), steht das Vokabular allein. */
+function standardName(s, e) {
+  if (!e.vokabular) return s.kurz;
+  const woerter = (x) => String(x).toLowerCase().split(/[\s-]+/);
+  return woerter(e.vokabular).includes(woerter(s.kurz)[0]) ? e.vokabular : s.kurz + ' ' + e.vokabular;
+}
+/* Erlaubte Umbruchstellen in einer schon maskierten Kennung, hinter Doppelpunkt, Raute, Schrägstrich und Punkt. <wbr> trägt kein
+   Zeichen: Kopieren und Vorlesen bleiben unverändert. */
+function umbruchstellen(html) { return html.replace(/[:#/.](?=.)/g, '$&<wbr>'); }
 /* Spalten der Entsprechungen; dieselbe Folge trägt den Tabellenkopf und, schmal, die Beschriftung je Block. */
 const SPALTEN_ENTSPRECHUNG = ['spStandard', 'spZiel', 'spGrad', 'spFassung', 'spErfasst', 'spBestaetigt', 'spZustand'];
 function datumDe(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return m ? m[3] + '.' + m[2] + '.' + m[1] : iso; }
@@ -107,7 +119,10 @@ function cssText(formateZeilen) {
   z.push('header.reg { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 0.75rem; margin-bottom: 1.5rem; }');
   z.push('header.reg a { text-decoration: none; }');
   /* Sprachschalter in der Kopfleiste: Element segment der Formatvorlagen. */
-  z.push('header.reg .sprachen { display: inline-flex; margin-left: auto; }');
+  z.push('header.reg .vorschlag { margin-left: auto; }');
+  z.push('header.reg .sprachen { display: inline-flex; margin-left: .75rem; }');
+  // Schmal stehen Link und Sprachschalter untereinander am linken Rand.
+  z.push('@media (max-width: 40rem) { header.reg .vorschlag, header.reg .sprachen { margin-left: 0; } }');
   z.push('header.reg .sprachen a { text-decoration: none; }');
   z.push('h1 { margin: 0.2rem 0 0.5rem; overflow-wrap: anywhere; }');
   z.push('h2 { margin: 2.2rem 0 0.8rem; }');
@@ -144,10 +159,12 @@ function cssText(formateZeilen) {
   z.push('.datei { padding: 1rem; display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1rem; align-items: start; }');
   z.push('.datei .vd-knopf--haupt { display: inline-block; text-decoration: none; grid-row: 1 / span 3; grid-column: 2; align-self: center; }');
   z.push('.datei code { word-break: break-all; }');
-  /* Entsprechungen am Rechner: Codes brechen nicht, Zielfeld und Erfasst bekommen den Platz, die Standard-Spalte ist schmaler. */
-  z.push('.entspr code { white-space: nowrap; overflow-wrap: normal; }');
-  z.push('.entspr th:nth-child(1) { width: 14%; } .entspr th:nth-child(2) { width: 16%; } .entspr th:nth-child(3) { width: 8%; }'
-    + ' .entspr th:nth-child(4) { width: 14%; } .entspr th:nth-child(5) { width: 22%; } .entspr th:nth-child(6) { width: 10%; } .entspr th:nth-child(7) { width: 16%; }');
+  /* Entsprechungen am Rechner: feste Spalten, die Tabelle passt ganz in die Karte. Die Kennung des Zielfelds bricht an ihren
+     Trennzeichen um (umbruchstellen), nur ein überlanges Wort auch dazwischen. */
+  z.push('.entspr { table-layout: fixed; } .entspr th, .entspr td { padding-left: 0.4rem; padding-right: 0.4rem; } .entspr th { white-space: nowrap; }');
+  z.push('.entspr td { overflow-wrap: anywhere; hyphens: auto; } .entspr code { hyphens: none; }');
+  z.push('.entspr th:nth-child(1) { width: 17%; } .entspr th:nth-child(2) { width: 24.5%; } .entspr th:nth-child(3) { width: 8%; }'
+    + ' .entspr th:nth-child(4) { width: 12%; } .entspr th:nth-child(5) { width: 14%; } .entspr th:nth-child(6) { width: 9%; } .entspr th:nth-child(7) { width: 15.5%; }');
   z.push('.qr { margin: 0; }');
   z.push('.kopf { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: start; }');
   z.push('.qr svg { width: 8rem; height: 8rem; display: block; }');
@@ -157,14 +174,14 @@ function cssText(formateZeilen) {
     + ' table.bereich td { display: block; border: 0; padding: 0; } table.bereich td.z { display: inline-block; margin: 0.35rem 0.9rem 0 0; font-size: var(--fs-role-gruppe); }'
     + ' td.z .k { display: inline; color: var(--ink2); font-size: var(--fs-role-hilfe); margin-right: 0.25rem; } }');
   z.push('@media (max-width: 40rem) { main { padding: 1rem 0.5rem 2rem; } .blatt { padding: 1.25rem 1rem; } .kopf { grid-template-columns: 1fr; } .datei { grid-template-columns: 1fr; } .datei .vd-knopf--haupt { grid-row: auto; grid-column: 1; justify-self: start; } }');
-  /* Schmal: je Entsprechung ein Block untereinander, die Spaltennamen davor; kein Querrollen. */
+  /* Schmaler als die volle Karte (64rem wie main): je Entsprechung ein Block untereinander, die Spaltennamen davor; kein Querrollen. */
   const schmal = ['.entspr thead { display: none; }', '.entspr tr { display: block; border-bottom: 1px solid var(--line); padding: 0.5rem 0; }',
-    '.entspr td { display: block; position: relative; border: 0; padding: 0.2rem 0 0.2rem 7.5rem; min-height: 1.6rem; }',
-    '.entspr td::before { position: absolute; left: 0; top: 0.25rem; width: 7rem; color: var(--ink2); font-size: var(--fs-role-hilfe); }',
-    '.entspr code { word-break: break-word; white-space: normal; }', '.entspr td:empty { display: none; }'];
+    '.entspr td { display: block; position: relative; border: 0; padding: 0.2rem 0 0.2rem 8rem; min-height: 1.6rem; }',
+    '.entspr td::before { position: absolute; left: 0; top: 0.25rem; width: 7rem; color: var(--ink2); font-size: var(--fs-role-hilfe); white-space: nowrap; }',
+    '.entspr td:empty { display: none; }'];
   /* Die Spaltennamen je Sprache der Seite (html lang), aus dem Modul. */
   for (const s of SPRACHEN) SPALTEN_ENTSPRECHUNG.forEach((k, i) => schmal.push('html[lang="' + s.code + '"] .entspr td:nth-child(' + (i + 1) + ')::before { content: ' + cssZeichenkette(t(k, s.code)) + '; }'));
-  z.push('@media (max-width: 40rem) { ' + schmal.join(' ') + ' }');
+  z.push('@media (max-width: 64rem) { ' + schmal.join(' ') + ' }');
   return z.join('\n') + '\n';
 }
 
@@ -210,9 +227,22 @@ function sprachSchalter(sp, rel) {
       ? '<button type="button" class="vd-segment-knopf" aria-pressed="true" lang="' + h(s.code) + '">' + h(s.name) + '</button>'
       : '<a class="vd-segment-knopf" href="/' + h(s.pfad + rel) + '" hreflang="' + h(s.code) + '" lang="' + h(s.code) + '">' + h(s.name) + '</a>')).join('') + '</nav>';
 }
+/* Vorschlagen oder diskutieren: auf jeder Seite der Weg zum Formular „Map this field“; der Weg per E-Mail steht auf der Startseite daneben. */
+const VORSCHLAG_URL = 'https://github.com/vivodepot/vivodepot/issues/new?template=map-field.yml';
+/* Bezeichnung eines Felds als HTML. Ein amtlicher deutscher Name darin (tools/feldregister-texte.json, amtlicheNamen) steht in den
+   anderen Sprachen als deutsch ausgezeichnet, mit Erklärung dahinter. */
+function labelHtml(label, sp) {
+  let aus = h(inSprache(label, sp));
+  if (sp === SPRACHEN[0].code) return aus;
+  for (const [name, erklaerung] of Object.entries(AMTLICHE_NAMEN)) {
+    if (erklaerung[sp]) aus = aus.replace(h(name), '<span lang="' + h(SPRACHEN[0].code) + '">' + h(name) + '</span> (' + h(erklaerung[sp]) + ')');
+  }
+  return aus;
+}
 function kopfleiste(sp, rel, pfad) {
   return '<header class="reg"><a class="vd-h3" href="' + wurzel(sp) + '">' + h(t('titel', sp)) + '</a>'
-    + (pfad ? '<span class="vd-stand">' + pfad + '</span>' : '') + sprachSchalter(sp, rel) + '</header>';
+    + (pfad ? '<span class="vd-stand">' + pfad + '</span>' : '')
+    + '<a class="vorschlag" href="' + VORSCHLAG_URL + '">' + h(t('vorschlagLink', sp)) + '</a>' + sprachSchalter(sp, rel) + '</header>';
 }
 function seitenFuss(z, sp) {
   z.push('<footer class="vd-hinweis"><p>' + h(t('lizenz', sp)) + ' · <a href="' + adressen.LIZENZ.url + '">CC0 1.0</a></p>');
@@ -292,6 +322,9 @@ function startSeite({ felder, gruppen, fassung, datumEn, standards, veroeffentli
   z.push(kopfleiste(sp, '', '<a href="#abholen">' + T('abholen') + '</a>'));
   z.push('<h1 class="vd-h1">' + T('titel') + '</h1>');
   z.push('<p class="lead">' + T('lead') + '</p>');
+  z.push('<p class="lead beitragen">' + T('beitragen')
+    .replace('{formular}', '<a href="' + VORSCHLAG_URL + '">' + T('beitragenFormular') + '</a>')
+    .replace('register@vivodepot.de', '<a href="mailto:register@vivodepot.de">register@vivodepot.de</a>') + '</p>');
   z.push('<div class="suche" role="search"><label class="vd-beschriftung" for="suche">' + T('sucheLabel') + '</label>'
     + '<input id="suche" class="vd-feld" type="search" autocomplete="off" placeholder="' + T('sucheBeispiel') + '">'
     + '<p class="vd-hinweis">' + T('sucheHinweis') + '</p>'
@@ -329,6 +362,11 @@ function startSeite({ felder, gruppen, fassung, datumEn, standards, veroeffentli
 
   z.push('<h2 class="vd-h2">' + T('ueber') + '</h2>');
   for (const k of ['kennungAbsatz', 'undurchsichtig', 'statusErklaerung']) z.push('<p class="' + k.toLowerCase() + '">' + T(k) + '</p>');
+  z.push('<h3 class="vd-h3" id="pruefung">' + T('pruefungTitel') + '</h3>');
+  z.push('<p>' + T('pruefungAblauf') + '</p>');
+  z.push('<p>' + T('pruefungBestaetigung') + '</p>');
+  z.push('<ul class="pruefung">' + ['bestaetigt', 'erfasst', 'zuPruefen', 'strittig'].map((k) => '<li>' + ZUSTAND[k].zeichen + ' <b>' + T(ZUSTAND[k].text) + '</b>: '
+    + T('pruefung' + k[0].toUpperCase() + k.slice(1)) + '</li>').join('') + '</ul>');
   z.push('<h3 class="vd-h3">' + T('vorschlagTitel') + '</h3>');
   const mail = (x) => h(x).replace('register@vivodepot.de', '<a href="mailto:register@vivodepot.de">register@vivodepot.de</a>');
   z.push('<p>' + mail(t('vorschlag', sp)) + '</p>');
@@ -376,7 +414,7 @@ function bereichSeite(g, { standards, veroeffentlicht, bereichNamen, sprache }) 
   z.push('<tbody>');
   for (const f of g.felder) {
     const status = f.status !== 'permanent' ? ' <span class="vd-stand status-' + h(f.status) + '">' + h(f.status) + '</span>' : '';
-    z.push('<tr><td class="bez"><a href="' + W + adressen.ORDNER + '/' + h(f.kennung) + '/">' + h(inSprache(f.label, sp)) + '</a>' + status
+    z.push('<tr><td class="bez"><a href="' + W + adressen.ORDNER + '/' + h(f.kennung) + '/">' + labelHtml(f.label, sp) + '</a>' + status
       + '<small class="vd-stand"><code>' + h(f.kennung) + '</code></small></td>'
       + sichtbar.map((s) => { const p = platz(f, s); return '<td class="z" title="' + T(ZUSTAND[p].text) + '"><span class="k">' + h(s.kurz) + '</span>' + ZUSTAND[p].zeichen + '</td>'; }).join('')
       + '</tr>');
@@ -398,8 +436,8 @@ function eintragSeite(f, { standards, veroeffentlicht, bereichNamen, sprache }) 
   const bl = bereichName(bereichNamen, { id: f.bereich, label: f.bereich }, sp);
   /* Verweis auf eine andere Kennung: in der ersten Sprache ihre Adresse (die Kennungs-URI), sonst ihre Seite in der Sprache. */
   const seite = (k) => (sp === SPRACHEN[0].code ? adressen.adresse(k) : W + adressen.ORDNER + '/' + k + '/');
-  z.push(kopfleiste(sp, rel, '<a href="' + W + BEREICH_ORDNER + '/' + h(f.bereich) + '/">' + h(bl) + '</a> › ' + h(label)));
-  z.push('<h1 class="vd-h1">' + h(label) + '</h1>');
+  z.push(kopfleiste(sp, rel, '<a href="' + W + BEREICH_ORDNER + '/' + h(f.bereich) + '/">' + h(bl) + '</a> › ' + labelHtml(f.label, sp)));
+  z.push('<h1 class="vd-h1">' + labelHtml(f.label, sp) + '</h1>');
   const status = '<span class="status-' + h(f.status) + '">' + h(f.status) + '</span>'
     + (f.nachfolger ? ' → <a href="' + h(seite(f.nachfolger)) + '"><code>' + h(f.nachfolger) + '</code></a>' : '');
   z.push('<p class="vd-stand">' + T('kennung') + ' <code>' + h(f.kennung) + '</code><br>'
@@ -431,8 +469,8 @@ function eintragSeite(f, { standards, veroeffentlicht, bereichNamen, sprache }) 
       const p = adressen.pruefstand(e);
       const k = zustandVon(e);
       const grad = GRAD[e.grad] ? T(GRAD[e.grad]) : h(e.grad);
-      z.push('<tr><td>' + h(s.kurz) + (e.vokabular ? ' ' + h(e.vokabular) : '') + '</td>'
-        + '<td><a href="' + h(e.ziel) + '"><code>' + h(sssom.curie(e.ziel)) + '</code></a>'
+      z.push('<tr><td>' + h(standardName(s, e)) + '</td>'
+        + '<td><a href="' + h(e.ziel) + '"><code>' + umbruchstellen(h(sssom.curie(e.ziel))) + '</code></a>'
         + (e.ansicht ? '<br><a href="' + h(e.ansicht) + '">' + T('ansichtHerausgeber') + '</a>' : '') + '</td>'
         + '<td title="' + h(adressen.SKOS_BEZUG[e.grad] || '') + '">' + grad + '</td>'
         + '<td>' + h(e.fassung || '–') + (e.fest === false ? '<br>' + T('fassungNichtFest') : '') + '</td>'
@@ -551,7 +589,7 @@ function eintragPdfBauen(f, { standards, veroeffentlicht, bereichLabel, bereichE
     if (!eigene.length) { zeile(s.name.de + ': ' + zweiText(ZUSTAND[platz(f, s)].text), { b: voll, abstand: 3 }); continue; }
     for (const e of eigene) {
       const p = adressen.pruefstand(e);
-      zeile(s.kurz + (e.vokabular ? ' ' + e.vokabular : ''), { fett: true, b: voll });
+      zeile(standardName(s, e), { fett: true, b: voll });
       zeile(zweiText('spZiel') + ': ' + sssom.curie(e.ziel) + '  (' + e.ziel + ')', { b: voll });
       zeile(zweiText('spGrad') + ': ' + (GRAD[e.grad] ? zweiText(GRAD[e.grad]).replace(/(^|· )[=≈] /g, '$1') : e.grad) + ' (' + (adressen.SKOS_BEZUG[e.grad] || '') + ')', { b: voll });
       zeile(zweiText('spFassung') + ': ' + (e.fassung || '–'), { b: voll });
@@ -596,18 +634,21 @@ function sprachHtaccess(csp, pfad) {
     '  </If>',
     '</IfModule>', ''].join('\n');
 }
-/* Setzt die CSP der Startseite in die Wurzel-.htaccess: genau der Block für '/' und '/index.html', sonst nichts. */
-function htaccessMitCsp(basis, csp) {
-  const re = /(<If "%\{REQUEST_URI\} == '\/' \|\| %\{REQUEST_URI\} == '\/index\.html'">[\s\S]*?Header always set Content-Security-Policy ")[^"]*(")/;
-  if (!re.test(basis)) throw new Error('feldregister-seiten: Block der Startseite in der .htaccess-Grundlage nicht gefunden');
-  return basis.replace(re, (m, a, b) => a + csp + b);
+/* Die .htaccess der Wurzel: die Server-Regeln aus tools/feldregister-htaccess.txt, darin die CSP der eben gebauten Startseite. Regel und
+   Seite kommen aus demselben Bau; eine CSP aus einem anderen Stand sperrte die Suche. */
+const HTACCESS_GRUNDLAGE = path.join(__dirname, '..', 'feldregister-htaccess.txt');
+const CSP_PLATZ = '{{CSP_STARTSEITE}}';
+function wurzelHtaccess(csp, grundlage = fs.readFileSync(HTACCESS_GRUNDLAGE, 'utf8')) {
+  if (grundlage.split(CSP_PLATZ).length !== 2) throw new Error('feldregister-seiten: Platzhalter ' + CSP_PLATZ + ' steht nicht genau einmal in der .htaccess-Grundlage');
+  return grundlage.replace(CSP_PLATZ, () => csp);
 }
 
 module.exports = {
-  inlineBloecke, hashToken, wurzelCsp, htaccessMitCsp, DARSTELLUNG,
+  standardName, umbruchstellen,
+  inlineBloecke, hashToken, wurzelCsp, wurzelHtaccess, DARSTELLUNG,
   EINTRAG_PDF, EINTRAG_SSSOM, eintragPdf,
   CSS_DATEI, BEREICH_ORDNER, FASSUNG_ORDNER, STANDARDS_PFAD, ZUSTAND,
   standardsLesen, fassungenLesen, fassungEintrag, FASSUNGEN_PFAD, sichtbareStandards, zustandVon, platz, cssText, schutzLesen, suchIndex,
   startSeite, bereichSeite, eintragSeite, abholSeite, abholAdresse,
-  SPRACHEN, wurzel, sprachSchalter, bereichName, SPRACH_HTACCESS, sprachHtaccess, text: t,
+  SPRACHEN, wurzel, sprachSchalter, bereichName, SPRACH_HTACCESS, sprachHtaccess, VORSCHLAG_URL, BEREICHE_AUFGELOEST, labelHtml, text: t,
 };

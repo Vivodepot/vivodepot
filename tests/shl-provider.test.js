@@ -7,7 +7,7 @@
    nach SMART-Health-Links-Spec gebaut (U-Flag: Direkt-GET, kein Manifest-
    Server). Klartext = das VERBATIM importierte Bündel (aus `inhalt` decodiert,
    KEIN Neubau). Erzeugung rein lokal (WebCrypto). Vor dem Upload-Schritt steht ein
-   Riegel (shlDateiHochladen): hochgeladen wird über die Ablage-Seite share.vivodepot.de, nie aus dem Kern.
+   Riegel (linkUploadBlocked): hochgeladen wird über die Ablage-Seite share.vivodepot.de, nie aus dem Kern.
 
    Eingabe: ein selbst erzeugtes, profiliertes Bündel (`eigenprobe-eu-lab.json`, seit 12.09.2026 —
    Produktentscheidung: kein Fremdmaterial in tests/fixtures/, vorher Bundle-
@@ -50,7 +50,7 @@ async function frischMitLabDoc() {
 
 test('[U2-ADR-047] JWE round-trip: dir/A256GCM entschlüsselt VERBATIM zum importierten Original', async () => {
   const { V, id, text } = await frischMitLabDoc();
-  const teile = await V.shlProviderPayload(id);
+  const teile = await V.documentLinkParts(id);
   const parts = String(teile.jwe).split('.');
   assert.equal(parts.length, 5, 'JWE compact = 5 Teile');
   assert.equal(parts[1], '', 'encrypted_key leer (alg:dir)');
@@ -65,7 +65,7 @@ test('[U2-ADR-047] JWE round-trip: dir/A256GCM entschlüsselt VERBATIM zum impor
 
 test('[U2-ADR-047] Payload-Felder: key 43 Zeichen base64url, U-Flag, label ≤80, exp in der Zukunft', async () => {
   const { V, id } = await frischMitLabDoc();
-  const teile = await V.shlProviderPayload(id, { label: 'Blutbild Mai' });
+  const teile = await V.documentLinkParts(id, { label: 'Blutbild Mai' });
   assert.equal(teile.key.length, 43, 'key = 43 Zeichen (32 Bytes base64url ohne Padding)');
   assert.match(teile.key, /^[A-Za-z0-9_-]{43}$/, 'base64url ohne Padding');
   assert.equal(teile.flag, 'U', 'U-Flag: Direkt-GET, kein Manifest-Server');
@@ -75,15 +75,15 @@ test('[U2-ADR-047] Payload-Felder: key 43 Zeichen base64url, U-Flag, label ≤80
 
 test('[U2-ADR-047] frischer Schlüssel je Aufruf (kein Wiederverwenden von Schlüssel/IV)', async () => {
   const { V, id } = await frischMitLabDoc();
-  const a = await V.shlProviderPayload(id);
-  const b = await V.shlProviderPayload(id);
+  const a = await V.documentLinkParts(id);
+  const b = await V.documentLinkParts(id);
   assert.notEqual(a.key, b.key, 'zwei Aufrufe → verschiedene Schlüssel');
   assert.notEqual(a.jwe, b.jwe, 'zwei Aufrufe → verschiedene Chiffren');
 });
 
 test('[U2-ADR-047] shlUriBauen: shlink:/-URI decodiert zu {url,key,flag:U,label,exp}', async () => {
   const { V, id } = await frischMitLabDoc();
-  const teile = await V.shlProviderPayload(id);
+  const teile = await V.documentLinkParts(id);
   const url = 'https://shl.example.org/f/' + 'a'.repeat(40);
   const uri = V.shlUriBauen(teile, url);
   assert.ok(uri.startsWith(V.SHL_URI_PRAEFIX), 'shlink:/-Präfix');
@@ -93,20 +93,20 @@ test('[U2-ADR-047] shlUriBauen: shlink:/-URI decodiert zu {url,key,flag:U,label,
   assert.equal(payload.flag, 'U');
   assert.equal(payload.label, teile.label);
   assert.equal(payload.exp, teile.exp);
-  assert.throws(() => V.shlUriBauen(teile, 'https://x/' + 'y'.repeat(200)), /zu lang/, 'url-Grenze 128 (Spec)');
+  assert.throws(() => V.shlUriBauen(teile, 'https://x/' + 'y'.repeat(200)), /SHL:url-zu-lang/, 'url-Grenze 128 (Spec)');
 });
 
 test('[U2-ADR-047] Upload nie aus dem Kern — der Riegel wirft, der volle Weg endet dort', async () => {
   const { V, id } = await frischMitLabDoc();
-  await assert.rejects(() => V.shlDateiHochladen('a.b.c.d.e'), /nicht aus dem Kern/);
-  await assert.rejects(() => V.shlProviderErzeugen(id), /nicht aus dem Kern/);   // Offline-Teil lief, Upload nur über die Ablage-Seite
+  await assert.rejects(() => V.linkUploadBlocked('a.b.c.d.e'), { code: 'link-upload-nur-ablage-seite' });
+  await assert.rejects(() => V.documentLinkWithUpload(id), { code: 'link-upload-nur-ablage-seite' });   // Offline-Teil lief, Upload nur über die Ablage-Seite
 });
 
 test('[U2-ADR-047] nur autoritative Einträge teilbar; nicht-autoritativ wirft', async () => {
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
   const normId = V.mappeEintragHinzufuegen({ beschriftung: 'Foto', inhalt: 'data:image/png;base64,QUJD', mime: 'image/png' });
-  await assert.rejects(() => V.shlProviderPayload(normId), /nur autoritative/);
+  await assert.rejects(() => V.documentLinkParts(normId), { code: 'link-nicht-autoritativ' });
 });
 
 test('[U2-ADR-048] SHL-Round-Trip auch für eu-hdr (Entlassbrief) — byte-verbatim, profil-agnostisch', async () => {
@@ -115,7 +115,7 @@ test('[U2-ADR-048] SHL-Round-Trip auch für eu-hdr (Entlassbrief) — byte-verba
   const hdr = fs.readFileSync(path.join(__dirname, 'fixtures', 'eigenprobe-eu-hdr.json'), 'utf8');
   const id = V.importAutoritativDokument(hdr);
   assert.ok(id, 'HDR wird als autoritativer Eintrag erkannt');
-  const teile = await V.shlProviderPayload(id);
+  const teile = await V.documentLinkParts(id);
   const { klar } = jweDirDecrypt(teile.jwe, teile.key);
   assert.equal(klar, hdr, 'JWE-Klartext ist byte-genau das HDR-Original (SHL ist profil-agnostisch)');
 });
@@ -126,7 +126,7 @@ test('[U2-ADR-049] SHL-Round-Trip auch für IPS (Patientenkurzakte) — byte-ver
   const ips = fs.readFileSync(path.join(__dirname, 'fixtures', 'eigenprobe-ips.json'), 'utf8');
   const id = V.importAutoritativDokument(ips);
   assert.ok(id, 'IPS wird als autoritativer Eintrag erkannt');
-  const teile = await V.shlProviderPayload(id);
+  const teile = await V.documentLinkParts(id);
   const { klar } = jweDirDecrypt(teile.jwe, teile.key);
   assert.equal(klar, ips, 'JWE-Klartext ist byte-genau das IPS-Original');
 });
@@ -150,7 +150,7 @@ const TEST_URL = 'https://shl.example.org/f/' + 'a'.repeat(40);
 
 test('[U2-ADR-047] Weg "direkt": U-Flag steht im Payload', async () => {
   const { V, id } = await frischMitLabDoc();
-  const teile = await V.shlProviderPayload(id, { weg: 'direkt' });
+  const teile = await V.documentLinkParts(id, { weg: 'direkt' });
   assert.equal(teile.weg, 'direkt');
   assert.equal(teile.flag, 'U');
   const p = payloadVon(V, V.shlUriBauen(teile, TEST_URL));
@@ -159,7 +159,7 @@ test('[U2-ADR-047] Weg "direkt": U-Flag steht im Payload', async () => {
 
 test('[U2-ADR-047] Weg "manifest": KEIN flag-Feld im Payload — nicht flag:""', async () => {
   const { V, id } = await frischMitLabDoc();
-  const teile = await V.shlProviderPayload(id, { weg: 'manifest' });
+  const teile = await V.documentLinkParts(id, { weg: 'manifest' });
   assert.equal(teile.weg, 'manifest');
   assert.equal(teile.flag, '');
   const p = payloadVon(V, V.shlUriBauen(teile, TEST_URL));
@@ -174,7 +174,7 @@ test('[U2-ADR-047] REGRESSION: der leere Flag-Wert darf nicht still zu U werden'
      weil '' falsy ist. Der Fehler wäre stumm — der Link sähe gültig aus und schickte
      den Empfänger auf den Direkt-Weg, den die Gegenstelle nicht kann. */
   const { V, id } = await frischMitLabDoc();
-  const teile = await V.shlProviderPayload(id, { weg: 'manifest' });
+  const teile = await V.documentLinkParts(id, { weg: 'manifest' });
   const p = payloadVon(V, V.shlUriBauen(teile, TEST_URL));
   assert.notEqual(p.flag, 'U', 'Manifest-Weg darf NIE als U-Flag herauskommen');
   assert.notEqual(p.flag, '', 'und auch nicht als leeres flag-Feld');
@@ -182,14 +182,14 @@ test('[U2-ADR-047] REGRESSION: der leere Flag-Wert darf nicht still zu U werden'
 
 test('[U2-ADR-047] unbekannter Weg fällt auf die Voreinstellung zurück, wirft nicht', async () => {
   const { V, id } = await frischMitLabDoc();
-  const teile = await V.shlProviderPayload(id, { weg: 'gibtesnicht' });
+  const teile = await V.documentLinkParts(id, { weg: 'gibtesnicht' });
   assert.equal(teile.weg, V.SHL_FREIGABEWEG_STANDARD, 'Rückfall auf die Voreinstellung');
   assert.equal(teile.flag, 'U');
 });
 
 test('[U2-ADR-047] Aufrufer OHNE weg (Stand vor der Wahl) verhält sich unverändert', async () => {
   const { V, id } = await frischMitLabDoc();
-  const teile = await V.shlProviderPayload(id);
+  const teile = await V.documentLinkParts(id);
   assert.equal(teile.flag, 'U', 'Voreinstellung bleibt der Direkt-Weg');
   // Ein Altobjekt ganz ohne `weg` — der Zweig `teile.flag || 'U'` muss weiter greifen.
   const alt = { key: teile.key, label: teile.label, exp: teile.exp };

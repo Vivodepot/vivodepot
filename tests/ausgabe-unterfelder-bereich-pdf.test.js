@@ -6,7 +6,7 @@
    geschütztes Listenfeld frei (Operationen), fielen seine Unterfelder trotzdem weg; das PDF trug die Zeile ohne jede Angabe, und
    nichts sagte es ihr. Den Bereichs-QR gibt es nicht mehr (ersatzlos entfernt, Kopf von QR_TEIL_MAX im Kern).
 
-   Gehalten wird am Modell des Bereichs-PDF (`bereichVollModell`, dasselbe Modell, das `zeichneVollDepotPdf` zeichnet):
+   Gehalten wird am Modell des Bereichs-PDF (`bereichVollModell`, dasselbe Modell, das `drawFlowSheet` zeichnet):
      - Die Feldfreigabe trägt die Unterfelder: Eingriff und Jahr stehen im Eintrag.
      - Die engere Rücknahme am Unterfeld hält das eine Unterfeld zurück; die Übersicht vor dem Senden nennt es.
      - Ein nicht von sich aus geschütztes Listenfeld (Konten): ein `false` am Feld gibt die IBAN nicht frei.

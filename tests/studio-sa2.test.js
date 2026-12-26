@@ -86,7 +86,7 @@ test('[S-A2 · Z.18] „Fertigstellen“ ohne Namen ist nicht stumm: es öffnet 
   assert.equal(V.STATE.anbieter, null);
   assert.equal(sandbox.naechsterFertigSchritt(), 'stammdaten');
   const fehler = JSON.parse(JSON.stringify(V.validiereStammdaten(sandbox.leseStammdatenForm())));
-  assert.ok(fehler.some((f) => V.STAMMDATEN_FEHLER_FELD[f] === 'sd-name'), 'der fehlende Name wird gemeldet');
+  assert.ok(fehler.some((f) => sandbox.stammdatenFehlerFeld(f) === 'sd-name'), 'der fehlende Name wird gemeldet');
   const gesetzt = {};
   const name = document.getElementById('sd-name'); name.setAttribute = (k, v) => { gesetzt[k] = v; };
   const box = document.getElementById('sd-fehler'); box.hidden = true;

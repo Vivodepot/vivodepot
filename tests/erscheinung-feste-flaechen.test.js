@@ -138,10 +138,10 @@ test('[Feste Flächen·Rot-Beweis] auch ein vorhandener, aber heller Nacht-Wert 
 /* ── Regel 2: feste Farbwerte als Hintergrund ───────────────────────────────────────────────────────────────────── */
 const FESTE_HINTERGRUENDE = [
   ['vivodepot.html', '#fff', 'Die Fehlerseite vor jeder Gestaltung (Sperre: Seite lädt nicht): sie läuft, bevor Stil und Token da sind.'],
-  ['vivodepot-lesen.html', '#3d5878', 'Wie oben: Vollmacht-Ton der Lese-App, feste Fläche mit fester heller Schrift.'],
-  ['vivodepot-lesen.html', '#a82a1c', 'Wie oben: Notfall-Kopfzeile der Lese-App, feste Fläche mit fester heller Schrift.'],
-  ['vivodepot-lesen.html', '#3d5878', 'Wie oben (Vorführleiste, Vollmacht).'],
-  ['vivodepot-lesen.html', '#3d5878', 'Wie oben (Vorführspalte, Vollmacht).'],
+  ['lese-app.css', '#3d5878', 'Wie oben: Vollmacht-Ton der Lese-App, feste Fläche mit fester heller Schrift.'],
+  ['lese-app.css', '#a82a1c', 'Wie oben: Notfall-Kopfzeile der Lese-App, feste Fläche mit fester heller Schrift.'],
+  ['lese-app.css', '#3d5878', 'Wie oben (Vorführleiste, Vollmacht).'],
+  ['lese-app.css', '#3d5878', 'Wie oben (Vorführspalte, Vollmacht).'],
 ];
 function festeHintergruende(datei, text) {
   const t = text.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -152,10 +152,12 @@ function festeHintergruende(datei, text) {
   }
   return aus;
 }
-const DATEIEN = ['tools/erscheinung/stil/grundlage.css', 'vivodepot.html', 'vivodepot-lesen.html'];
+const DATEIEN = ['tools/erscheinung/stil/grundlage.css', 'vivodepot.html', 'vivodepot-lesen.html', 'tools/erscheinung/stil/lese-app.css'];
 
 test('[Feste Flächen] jeder feste Farbwert als Hintergrund außerhalb von :root steht mit Grund auf der Liste', () => {
-  const ist = DATEIEN.flatMap((d) => festeHintergruende(path.basename(d), lies(d)));
+  // Der Kern mit eingesetztem Grundstil: sein Stil steht im Modul und zählt weiter zum Kern.
+  const { mitGrundstil } = require('../tools/lib/grundstil.js');
+  const ist = DATEIEN.flatMap((d) => festeHintergruende(path.basename(d), d === 'vivodepot.html' ? mitGrundstil(lies(d)) : lies(d)));
   const soll = FESTE_HINTERGRUENDE.map(([d, w]) => [d, w]);
   assert.deepEqual(ist, soll, 'ein fester Hintergrund ist dazugekommen oder weggefallen — mit Grund auf die Liste, oder als Token');
   for (const [, , grund] of FESTE_HINTERGRUENDE) assert.ok(grund.length > 15, 'ein Eintrag ohne Grund');

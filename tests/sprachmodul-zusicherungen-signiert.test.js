@@ -146,3 +146,30 @@ test('[Sprachmodul·Rückfall] der Hinweis „Sprachfassung unvollständig" komm
   V.textsatzNeuAnwenden();
   assert.equal(V.sprachfassungLueckenAnzahl(), 0, 'auf Deutsch gibt es keine Lücke, also keinen Hinweis');
 });
+
+/* The mark of a checked translation is a text of the language module itself. Every statement carries it once; the mark carries none,
+   otherwise it would be read through its own marking again and again. The module translates every statement, signed with the test chain. */
+const MARK = 'strings:modulPruefstufeGeprueftZusatz.text';
+test('[Sprachmodul·Zusicherung·Ein Vermerk] jeder Zusicherungssatz trägt genau einen Vermerk, der Vermerk selbst keinen', async () => {
+  const { V: V0 } = ladeKern();
+  const kennungen = V0.ZUSICHERUNGS_SCHLUESSEL_KERN.map((k) => 'strings:' + k + '.text').filter((k) => typeof V0.TEXTSATZ_EN_QUELLE.texte[k] === 'string');
+  assert.ok(kennungen.includes(MARK), 'Vorbedingung: der Vermerk ist selbst ein Zusicherungssatz');
+  const texte = Object.fromEntries(kennungen.map((k) => [k, 'HU ' + V0.TEXTSATZ_EN_QUELLE.texte[k]]));
+  texte[MARK] = 'ellenőrizve ({rolle})';
+  for (const stelle of ['intern', 'pruefer']) {
+    const { V, d } = await depotMit(stelle, modul({ texte }));
+    await neuLaden(V, d);
+    assert.equal(V.STRINGS.modulPruefstufeGeprueftZusatz, 'ellenőrizve ({rolle})', stelle + ': der Vermerk trägt keinen Vermerk');
+    const vermerk = ' [ellenőrizve (' + stelle + ')';
+    let geprueft = 0;
+    for (const k of kennungen) {
+      if (k === MARK) continue;
+      const t = V.STRINGS[k.slice('strings:'.length, -'.text'.length)];
+      assert.ok(t.startsWith('HU '), stelle + ' ' + k + ': die Übersetzung gilt: ' + t.slice(0, 120));
+      assert.equal(t.split(vermerk).length - 1, 1, stelle + ' ' + k + ': genau ein Vermerk, Länge ' + t.length);
+      assert.equal(t.split('ellenőrizve').length - 1, 1, stelle + ' ' + k + ': der Vermerk steht nicht im Vermerk');
+      geprueft++;
+    }
+    assert.equal(geprueft, kennungen.length - 1);
+  }
+});

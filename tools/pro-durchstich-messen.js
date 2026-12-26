@@ -179,7 +179,7 @@ const notiere = (was, wo, folge) => grenzen.push({ was, wo, folge });
   B.sektorFeldSetzen('education', idVon('berufshaftpflicht'), '2027-03-31', { eingabeArt: 'eingabe' });
 
   // 2.2 · Die reduzierten Sichten — Notfall, Angehörige, Lese-App.
-  const notfall = B.notfallblattHTML ? B.notfallblattHTML() : '';
+  const notfall = B.handSheetHTML ? B.handSheetHTML('password') : '';
   const angModell = B.angehoerigenCacheModell();
   const angText = JSON.stringify(angModell);
   ergebnis.zug2.p2_notfall = feldIds.some(f => String(notfall).includes(f)) || String(notfall).includes(ABSCHNITT);
@@ -204,7 +204,7 @@ const notiere = (was, wo, folge) => grenzen.push({ was, wo, folge });
 
   // 2.3 · Trägt der Export sie? Je Format einzeln, nicht pauschal.
   ergebnis.zug2.p3_export = [];
-  for (const f of (B.EXPORT_FORMATE || [])) {
+  for (const f of (B.formatListe('export') || [])) {
     let traegt = null, grund = null;
     try {
       const inhalt = await B.formatExportInhalt(f, { sensibel: true });
@@ -216,16 +216,16 @@ const notiere = (was, wo, folge) => grenzen.push({ was, wo, folge });
   }
 
   /* Der QR-Weg gehört zu Punkt 3 („PDF, maschinenlesbar, QR"). Er hängt an
-     denselben Feldern wie die Notfall-Sicht — `NOTFALL_KERN_FELDER` ist eine
+     denselben Feldern wie die Notfall-Sicht — `CARD_FIELDS` ist eine
      feste Liste von `{sektor, feld}`-Paaren im Kern (B6 der Pro-Übergabe).
      Gemessen statt geschlossen. */
   let qrText = '';
   try {
-    const meta = B.notfallKartenMeta ? B.notfallKartenMeta() : null;
-    qrText = JSON.stringify(meta || '') + String(B.notfallblattHTML ? B.notfallblattHTML() : '');
+    const meta = B.cardMeta ? B.cardMeta() : null;
+    qrText = JSON.stringify(meta || '') + String(B.handSheetHTML ? B.handSheetHTML('password') : '');
   } catch (e) { qrText = ''; }
   ergebnis.zug2.p3_qr = feldIds.some(f => qrText.includes(f)) || qrText.includes('12345');
-  ergebnis.zug2.notfallFelderFestVerdrahtet = (B.NOTFALL_KERN_FELDER || []).length;
+  ergebnis.zug2.notfallFelderFestVerdrahtet = (B.CARD_FIELDS || []).length;
 
   // 2.4 · Tragen die Gültigkeiten? Ein Datum des Moduls müsste einen Prüftermin erzeugen.
   const termine = B.prueftermineFelder ? B.prueftermineFelder() : [];
@@ -274,7 +274,7 @@ const notiere = (was, wo, folge) => grenzen.push({ was, wo, folge });
       + 'Kern-Feld desselben Bereichs: ' + ja(e.kernFeldDrin) + (e.grund ? '   ' + e.grund : ''));
   }
   console.log('  3 · QR/Notfall-Karte:             ' + ja(ergebnis.zug2.p3_qr)
-    + '  (NOTFALL_KERN_FELDER: ' + ergebnis.zug2.notfallFelderFestVerdrahtet + ' fest verdrahtete Paare)');
+    + '  (CARD_FIELDS: ' + ergebnis.zug2.notfallFelderFestVerdrahtet + ' fest verdrahtete Paare)');
   console.log('  4 · Prüftermin erzeugt:          ' + ja(ergebnis.zug2.p4_prueftermine)
     + '  (Termine gesamt: ' + ergebnis.zug2.p4_termineGesamt + ')');
   console.log('  5 · überlebt Speichern+Laden:    ' + ja(ergebnis.zug2.p5_ueberlebt)

@@ -18,7 +18,7 @@ const TRAEGER = [
   ['vivodepot.html', ['REZEPT_FINGERABDRUECKE_KERN', 'ABWERK_FRUEHERE_FASSUNGEN_KERN']],
   ['vivodepot-lesen.html', ['REZEPT_FINGERABDRUECKE_LESEN', 'ABWERK_FRUEHERE_FASSUNGEN_LESEN']],
 ];
-const lesen = (d) => fs.readFileSync(path.join(REPO, d), 'utf8');
+const lesen = (d) => require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, d));
 function eintraege(text, name) {
   const i = text.indexOf('const ' + name + ' = new Set([');
   assert.ok(i >= 0, 'Vorbedingung: ' + name + ' steht in der Datei');

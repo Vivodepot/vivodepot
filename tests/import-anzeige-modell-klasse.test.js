@@ -96,7 +96,7 @@ const ARTEN_LAUT_VERTRAG = Object.freeze([
   'depot-datei', 'interner-stand', 'datei-oeffnen-mit', 'wiederherstellungs-code',
   'sub-depot-einhaengen', 'sub-depot-selbst', 'voll-depot-json', 'bereichs-format',
   'autoritatives-dokument', 'b16-migration', 'vorlage', 'modul',
-  'vor-depot-konfiguration', 'anfrage', 'vereinbarung-antwort', 'kdl', 'mappe-datei',
+  'vor-depot-konfiguration', 'anfrage', 'vereinbarung-antwort', 'terms', 'mappe-datei',
 ]);
 
 /* ══ Annahmen, an EINER Stelle ═══════════════════════════════════════════
@@ -377,11 +377,11 @@ const FAELLE = [
     ergebnis: (V) => mitDateiLeser(() => wurfMitKennung(() => V.mappeDateiAufnehmen(new Blob([new Uint8Array(64)], { type: 'application/pdf' }), 16), 'code')),
     erwartet: { angenommen: false, verworfen: [], abgewiesen: 'datei-zu-gross', zuNeu: false } },
 
-  /* ── kdl · ECHT (kdlEinlesen) ─────────────────────────────────────── */
-  { art: 'kdl', form: 'echt', name: 'abgewiesen: CodeSystem ohne Fassung',
+  /* ── terms · ECHT (loadTerms) ─────────────────────────────────────── */
+  { art: 'terms', form: 'echt', name: 'abgewiesen: CodeSystem ohne Fassung',
     ergebnis: (V) => { V.setData(V.leeresDepot());
-      return V.kdlEinlesen('zz-probe-kdl.json', new TextEncoder().encode(JSON.stringify({ resourceType: 'CodeSystem', url: V.KDL_SYSTEM }))); },
-    erwartet: { angenommen: false, verworfen: [], abgewiesen: 'kdl-ohne-version', zuNeu: false } },
+      return V.loadTerms('kdl', 'zz-probe-kdl.json', new TextEncoder().encode(JSON.stringify({ resourceType: 'CodeSystem', url: V.termSource('kdl').system }))); },
+    erwartet: { angenommen: false, verworfen: [], abgewiesen: 'no-version', zuNeu: false } },
 
   /* ── vereinbarung-antwort · ECHT (vereinbarungAntwortAnwenden) ────────── */
   { art: 'vereinbarung-antwort', form: 'echt', name: 'abgewiesen: keine Antwort im Umschlag',
@@ -424,9 +424,9 @@ const FAELLE = [
   allgZuNeu('vor-depot-konfiguration', 'gueltig'),
   allgVerworfen('vereinbarung-antwort', 'gueltig', 'ZZ-Probe-Teil O', 'zz-probe-grund'),
   allgZuNeu('vereinbarung-antwort', 'gueltig'),
-  /* kdl und mappe-datei stehen in KEIN_ZU_NEU: statt „zu neu“ eine gewöhnliche Abweisung. */
-  allgVerworfen('kdl', 'ok', 'ZZ-Probe-Begriff', 'zz-probe-grund'),
-  allgAbgewiesen('kdl', 'ok', 'kdl-ohne-version'),
+  /* terms und mappe-datei stehen in KEIN_ZU_NEU: statt „zu neu“ eine gewöhnliche Abweisung. */
+  allgVerworfen('terms', 'ok', 'ZZ-Probe-Begriff', 'zz-probe-grund'),
+  allgAbgewiesen('terms', 'ok', 'no-version'),
   allgVerworfen('mappe-datei', 'ok', 'zz-probe.pdf', 'zz-probe-grund'),
   allgAbgewiesen('mappe-datei', 'ok', 'zz-probe-abweisung'),
 ];
@@ -456,7 +456,7 @@ const NUR_ALLGEMEINE_FORM = Object.freeze([
 
 /* Arten ohne Zeile „zu neu“, je mit dem Grund aus dem Kern. */
 const KEIN_ZU_NEU = Object.freeze({
-  'kdl': 'kdlPruefen vergleicht die Fassung mit KDL_FASSUNGEN (sonst kdl-fassung-unbekannt): eine neuere Fassung ist nicht „zu neu“, sondern nicht zugelassen, bis ihre zwei Codes gemessen sind',
+  'terms': 'checkTerms vergleicht die Fassung mit den zugelassenen Fassungen des Moduls (sonst version-not-accepted): eine neuere Fassung ist nicht „zu neu“, sondern nicht zugelassen, bis ihre zwei Codes gemessen sind',
   'mappe-datei': 'mappeDateiAufnehmen nimmt Bild oder PDF als Ganzes auf und liest keine Fassung; geprüft wird nur die Größe',
 });
 
@@ -718,7 +718,7 @@ test('[Import-Anzeige·A7] die Kennungen der echten Zeilen von interner-stand f�
 test('[Import-Anzeige·A7·Rot-Beweis] eine auf den Passwort-Satz umgelenkte Kennung fällt auf; ein Wurf ohne Kennung ergibt kein Ergebnis', async (t) => {
   const quelle = fs.readFileSync(KERN_PFAD, 'utf8');
   const umlenken = "if (code === 'krypto-fassung') return vorDepotText('dateiFassungUnbekannt');";
-  const kennung = "beschädigt (kein gültiger Umschlag).'), { code: 'datei-defekt' })";
+  const kennung = "Object.assign(new Error('datei-defekt'), { code: 'datei-defekt' })";
   assert.ok(quelle.includes(umlenken) && quelle.includes(kennung), 'die Stellen stehen im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'import-anzeige-a7-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -726,7 +726,7 @@ test('[Import-Anzeige·A7·Rot-Beweis] eine auf den Passwort-Satz umgelenkte Ken
   fs.writeFileSync(umgelenkt, quelle.replace(umlenken, "if (code === 'krypto-fassung') return vorDepotText('entsperrPasswortFalsch');"));
   assert.deepEqual(kennungenMitPasswortSatz(ladeKern({ htmlPfad: umgelenkt, backen: true }).V, a7Kennungen()), ['krypto-fassung']);
   const ohne = path.join(dir, 'ohne-kennung.html');
-  fs.writeFileSync(ohne, quelle.replace(kennung, "beschädigt (kein gültiger Umschlag).'), { zzProbe: 'datei-defekt' })"));
+  fs.writeFileSync(ohne, quelle.replace(kennung, "Object.assign(new Error('datei-defekt'), { zzProbe: 'datei-defekt' })"));
   assert.equal(await internerStandOeffnen('{ zz-probe kein Umschlag', { htmlPfad: ohne, backen: true }), null);
   assert.deepEqual(await internerStandOeffnen('{ zz-probe kein Umschlag'), { ok: false, grund: 'datei-defekt', verworfene: [] }, 'Gegenprobe am echten Kern');
   assert.equal(await wurfMitKennung(() => { throw new Error('whc:passt-nicht'); }, 'whc'), null, 'ein Wurf nur mit Freitext');
@@ -776,8 +776,8 @@ test('[Import-Anzeige·2·Klasse] jede Art aus IMPORT_ANZEIGE_ARTEN hat eine Zei
 test('[Import-Anzeige·2·Klasse·Rot-Beweis] eine Art ohne Zeile und eine achtzehnte Art werden genau benannt', () => {
   assert.deepEqual(klassenLuecken(ARTEN_LAUT_VERTRAG, FAELLE), { ohneZeile: [], nichtInListe: [] },
     'gegen die vereinbarten Arten ist die Tabelle vollständig');
-  const ohneKdl = FAELLE.filter((z) => z.art !== 'kdl');
-  assert.deepEqual(klassenLuecken(ARTEN_LAUT_VERTRAG, ohneKdl), { ohneZeile: ['kdl'], nichtInListe: [] },
+  const ohneTerms = FAELLE.filter((z) => z.art !== 'terms');
+  assert.deepEqual(klassenLuecken(ARTEN_LAUT_VERTRAG, ohneTerms), { ohneZeile: ['terms'], nichtInListe: [] },
     'nimmt man einer Art alle Zeilen weg, meldet die Prüfung genau diese Art');
   const achtzehn = ARTEN_LAUT_VERTRAG.concat(['zz-probe-achtzehnte-art']);
   assert.deepEqual(klassenLuecken(achtzehn, FAELLE), { ohneZeile: ['zz-probe-achtzehnte-art'], nichtInListe: [] },
@@ -806,7 +806,7 @@ test('[Import-Anzeige·3] je Art gibt es eine Zeile „zu neu“ mit eigenem Gru
 
 test('[Import-Anzeige·3·Rot-Beweis] eine Art ohne Zeile „zu neu“ wird benannt; eine Ausnahme ohne Grund ebenso', () => {
   assert.deepEqual(zuNeuLuecken(ARTEN_LAUT_VERTRAG, FAELLE, KEIN_ZU_NEU), { ohneZuNeu: [], ausnahmeOhneGrund: [], ausnahmeUeberholt: [] });
-  assert.deepEqual(zuNeuLuecken(ARTEN_LAUT_VERTRAG, FAELLE, {}).ohneZuNeu.slice().sort(), ['kdl', 'mappe-datei'],
+  assert.deepEqual(zuNeuLuecken(ARTEN_LAUT_VERTRAG, FAELLE, {}).ohneZuNeu.slice().sort(), ['mappe-datei', 'terms'],
     'ohne die Ausnahmen fehlen genau die zwei Arten, die dort stehen');
   const ohneAnfrageZuNeu = FAELLE.filter((z) => !(z.art === 'anfrage' && typeof z.erwartet === 'object' && z.erwartet.zuNeu));
   assert.deepEqual(zuNeuLuecken(ARTEN_LAUT_VERTRAG, ohneAnfrageZuNeu, KEIN_ZU_NEU).ohneZuNeu, ['anfrage']);

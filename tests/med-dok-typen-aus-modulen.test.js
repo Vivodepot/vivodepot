@@ -4,9 +4,10 @@
    keine neue Zeile. Geprüft:
      (1) ein Dokument mit dem Profil eines Modul-Typs wird als dieser Typ erkannt und verbatim abgelegt, mit Paket, Bereich und
          Beschriftung aus dem Modul;
-     (2) die eingebauten Typen (lab, lab-myhealth, hdr, ips) werden mit und ohne Modul gleich gelesen: gleicher Typ, gleiche Ablage,
-         gleiches PDF-Modell;
-     (3) ein Modul ersetzt keinen eingebauten Typ und kein eingebautes Paket; eine ungültige Zeile verwirft nur sich selbst.
+     (2) die Typen des ersten Moduls (lab, lab-myhealth, hdr, ips; seit dem 23.12.2026 aus tools/originale-gesundheit-dokumenttyp-modul.json)
+         werden mit und ohne ein zweites Modul gleich gelesen: gleicher Typ, gleiche Ablage, gleiches PDF-Modell;
+     (3) ein späteres Modul ersetzt keinen Typ und kein Paket eines früheren; eine ungültige Zeile verwirft nur sich selbst;
+     (4) ohne das Format-Modul wird nicht abgelegt: der Bau verweigert (tests/kern-raus-format-modul-probe.test.js), zur Laufzeit kommt eine Meldung.
    Rot-Beweis: ohne das Modul ist dasselbe Dokument kein anerkanntes autoritatives Dokument. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -15,8 +16,9 @@ const os = require('node:os');
 const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const REGION_LEER = 'const AB_WERK_PRUEFMODUL_QUELLEN = Object.freeze([]);';
+// Das gebaute Produkt, nur die Liste der Prüfmodule ausgetauscht: welches Format ein Dokument liest, nennt ein eigenes Modul des Rezepts (24.12.2026).
+const GEBAUT = require('./load-kern.js').ladeKern().html;
+const REGION = /^(const AB_WERK_PRUEFMODUL_QUELLEN = .*)$/m;
 const PW = 'Dokumenttyp-Probe-2026!';
 
 const PROBE_PROFIL = 'http://example.org/fhir/probe/StructureDefinition/Bundle-probe-dokument';
@@ -48,9 +50,12 @@ const EINGEBAUT = {
   ips: buendel('http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips', 'Patientenkurzakte'),
 };
 
-function kern(t, module) {
-  assert.equal(KERN.split(REGION_LEER).length, 2, 'Vorbedingung: die Region der Prüfmodule steht im Gerüst leer');
-  const text = module ? KERN.replace(REGION_LEER, 'const AB_WERK_PRUEFMODUL_QUELLEN = Object.freeze(' + JSON.stringify(module) + ');') : KERN;
+const ORIGINALE = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'originale-gesundheit-dokumenttyp-modul.json'), 'utf8'));
+function kern(t, weitere) {
+  const module = [ORIGINALE].concat(weitere || []);
+  const teile = GEBAUT.split(REGION);
+  assert.equal(teile.length, 3, 'Vorbedingung: die Region der Prüfmodule steht einmal im gebauten Produkt');
+  const text = teile[0] + 'const AB_WERK_PRUEFMODUL_QUELLEN = Object.freeze(' + JSON.stringify(module).replace(/</g, '\\u003c') + ');' + teile[2];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'med-dok-typen-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const pfad = path.join(dir, 'vivodepot.html');
@@ -69,9 +74,9 @@ async function ablage(V, text) {
 }
 // Ohne eingelesenAm: diese Zeile ist ein Text des Sprachmoduls, das Gerüst hier trägt keins; verglichen wird, was der Typ bestimmt.
 function pdfModell(V, text, ig) {
-  const def = V.MED_DOK_TYPEN.find((d) => d.ig === ig) || null;
+  const def = V.MED_DOK_TYPEN.find((d) => d.package === ig) || null;
   assert.ok(def, 'Vorbedingung: eingebauter Typ zu ' + ig);
-  return JSON.stringify(V.fhirDokumentPdfModell(JSON.parse(text), { titel: def.label, kurzform: def.pdf.kurzform }));
+  return JSON.stringify(V.documentPdfModel(text, { titel: def.label, kurzform: def.pdf.kurzform }));
 }
 
 test('[Dok-Typen·Modul] ein Dokument mit dem Profil eines Modul-Typs wird als dieser Typ erkannt und verbatim abgelegt', async (t) => {
@@ -104,8 +109,8 @@ test('[Dok-Typen·Eingebaut] lab, lab-myhealth, hdr und ips werden mit und ohne 
     assert.ok(aOhne, typ + ': ohne Modul abgelegt');
     assert.deepEqual(aMit, aOhne, typ + ': gleiche Ablage');
     const def = ohne.MED_DOK_TYPEN.find((d) => d.typ === typ);
-    assert.equal(aOhne.gepruefteIG, def.ig, typ + ': der eingebaute Typ, nicht ein Modul');
-    assert.equal(pdfModell(mit, text, def.ig), pdfModell(ohne, text, def.ig), typ + ': gleiches PDF-Modell');
+    assert.equal(aOhne.gepruefteIG, def.package, typ + ': der eingebaute Typ, nicht ein Modul');
+    assert.equal(pdfModell(mit, text, def.package), pdfModell(ohne, text, def.package), typ + ': gleiches PDF-Modell');
   }
 });
 
@@ -120,4 +125,24 @@ test('[Dok-Typen·Reserviert] ein Modul ersetzt keinen eingebauten Typ und kein 
   for (const p of ['probe/StructureDefinition/Bundle-anders', 'probe-ohne-pdf']) {
     assert.equal(V.importAutoritativDokument(buendel('http://example.org/' + p, 'x')), null, p + ' ist kein Typ');
   }
+});
+
+test('[Dok-Typen·Ohne Format] fehlt das Format-Modul zur Laufzeit doch, sagt der Import es der Person, und nichts liegt halb in der Mappe', async () => {
+  const lauf = async (aendern) => {
+    const V = require('./kernel-with-settings.js').kernelWithSettings(aendern);
+    await V.depotAnlegen(PW);
+    const meldungen = [];
+    V.ui.toast = (text, art) => meldungen.push([String(text), art]);
+    const ids = Object.values(EINGEBAUT).map((text) => V.flowImportAutoritativ(null, text));
+    return { ids, meldungen, mappe: V.getData().mappe.length };
+  };
+  const ohne = await lauf((zeilen) => { delete zeilen['called-formats'].document; });
+  assert.deepEqual(ohne.ids, [null, null, null, null]);
+  assert.equal(ohne.mappe, 0);
+  assert.equal(ohne.meldungen.length, 4, 'je Dokument eine Meldung');
+  for (const [text, art] of ohne.meldungen) { assert.equal(art, 'fehler'); assert.ok(text.trim().length > 10, text); }
+  // Gegenprobe: mit der Zeile liegen alle vier in der Mappe, und keine Meldung ist ein Fehler.
+  const mit = await lauf(() => {});
+  assert.equal(mit.mappe, 4);
+  assert.deepEqual(mit.meldungen.filter(([, art]) => art === 'fehler'), []);
 });

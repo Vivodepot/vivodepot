@@ -1,0 +1,35 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "situationsfelder-frueher",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_SITUATIONSFELDER_FRUEHER",
+  "eintraege": {
+    "versicherungen": {
+      "situationId": "volljaehrig",
+      "feldId": "vj_versicherungen",
+      "sektorId": "finance",
+      "liste": "privateInsurancePolicies",
+      "unterfeld": "note"
+    },
+    "personenstand": {
+      "situationId": "erbfall",
+      "sektorId": "identity",
+      "felder": [
+        [
+          "erb_stammbuch",
+          [
+            "familyRegisterBookStorage"
+          ]
+        ],
+        [
+          "erb_personenstand",
+          [
+            "birthCertificateStorage",
+            "marriageCertificateStorage"
+          ]
+        ]
+      ]
+    }
+  }
+}

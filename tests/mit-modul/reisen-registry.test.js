@@ -408,7 +408,7 @@ test('[Reisen·Probe 6·bekannte Grenze, dokumentiert] zwei IDENTISCHE Ansagen h
 /* ── 5 · Datei-Export-Check (Notfallkarte/PDF) — Wortlaut aus der Datei, kein DOM ────
    Reine Funktionen zuerst (pdfTjTexteAuslesen, maskiereFluechtigeWerte, dateiExportPruefen,
    harteFundeAusDateiExport), dann EINE gekoppelte Probe gegen den echten #n-karte-Pfad
-   (flowNotfallkartePdf), mit Negativkontrolle — Auftrag §7.5 gilt für diesen Baustein
+   (flowCardPdf), mit Negativkontrolle — Auftrag §7.5 gilt für diesen Baustein
    genauso wie für den DOM-Fall. */
 
 test('[Reisen·PDF-Text] pdfTjTexteAuslesen liest Tj-Textoperatoren in Dokument-Reihenfolge', () => {
@@ -587,7 +587,7 @@ function reiseNotfallkartePdfProbe() {
         id: 'S7', titel: 'Notfall-Sicht öffnen', veraendernd: false,
         aktion: async (seite) => {
           await seitenleisteOeffnenMobil(seite);   // Menü-Knopf im Kopf oder, seit der Kopfleiste nach dem Dummy, der Tab „Bereiche“
-          await seite.click('[data-notfall="1"]', { timeout: 5000 });
+          await seite.click('[data-quick="1"]', { timeout: 5000 });
           await seite.waitForSelector('#n-karte', { state: 'visible', timeout: 10000 });
         },
       },
@@ -604,7 +604,7 @@ function reiseNotfallkartePdfProbe() {
             if (await frage.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false)) await seite.click('#m-ok', { timeout: 5000 });
           },
           bekannteFluechtigeWerte: async (seite) => {
-            const meta = await seite.evaluate(() => window.__vdOeffentlich.notfallKartenMeta());
+            const meta = await seite.evaluate(() => window.__vdOeffentlich.cardMeta());
             return [meta.datum];
           },
         },
@@ -638,7 +638,7 @@ async function notfallkartePdfSchritt(htmlUrl) {
   }
 }
 
-test('[Reisen·Probe 5] geänderter Kartentext in flowNotfallkartePdf ändert den erfassten Datei-Export-Wortlaut',
+test('[Reisen·Probe 5] geänderter Kartentext in flowCardPdf ändert den erfassten Datei-Export-Wortlaut',
   { timeout: 60000 }, async () => {
     const schritt = await notfallkartePdfSchritt('file://' + HTML_PFAD);
     assert.equal(schritt.dateiExport.dateiname, 'Vivodepot_Notfallkarte.pdf');

@@ -53,7 +53,7 @@ const c = (s) => '`' + s + '`';
 
 /* Rein: Kern- und Lese-App-Text → Zeilen [Angabe, Wert, Code-Stelle, Auflage], deutsch (SECURITY.md) oder englisch
    (SECURITY_en.md, seit 08.11.2026). Beide Sprachen lesen dieselben Anker; nur die Beschreibung ist je Sprache geschrieben. */
-function zeilen(kern, lesen, sprache = 'de') {
+function zeilen(kern, lesen, sprache = 'de', answerKey = fs.readFileSync(path.join(REPO, 'crypto', 'answer-key.js'), 'utf8')) {
   const iter = zahl(kern, /^const PBKDF2_ITERATIONS = (\d+);/m, 'PBKDF2_ITERATIONS');
   const iterLesen = zahl(lesen, /^const PBKDF2_ITERATIONS = (\d+);/m, 'PBKDF2_ITERATIONS (Lese-App)');
   gleich([iter, iterLesen], 'PBKDF2_ITERATIONS Kern/Lese-App');
@@ -70,11 +70,11 @@ function zeilen(kern, lesen, sprache = 'de') {
   const infoDepot = eins(kern, /^const HKDF_INFO_DEPOT_V2_PREFIX = '([^']+)';/m, 'HKDF_INFO_DEPOT_V2_PREFIX')[1];
   const infoAdresse = eins(kern, /^const HKDF_INFO_ADRESSE_V4_PREFIX = '([^']+)';/m, 'HKDF_INFO_ADRESSE_V4_PREFIX')[1];
   const infoHalter = eins(kern, /^const HKDF_INFO_HALTER_SIGNATUR_V4_PREFIX = '([^']+)';/m, 'HKDF_INFO_HALTER_SIGNATUR_V4_PREFIX')[1];
-  const infoAntwort = eins(kern, /^const ANTWORT_SCHLUESSEL_INFO_PRAEFIX = '([^']+)';/m, 'ANTWORT_SCHLUESSEL_INFO_PRAEFIX')[1];
+  const infoAntwort = eins(answerKey, /^  const INFO_PREFIX = '([^']+)';/m, 'crypto/answer-key.js INFO_PREFIX')[1];
   const infoVerzeichnis = eins(kern, /^const HKDF_INFO_AUSSENABLAGE_VERZEICHNIS_V1 = '([^']+)';/m, 'HKDF_INFO_AUSSENABLAGE_VERZEICHNIS_V1')[1];
   // Nachtrag U2-ADR-457 (02.11.2026): der SD-JWT-Export nimmt einen Schlüssel je Ausgabe aus Zufall.
-  const jeAusgabeBytes = zahl(rumpf(kern, 'sdjwtSchluesselJeAusgabe'), /crypto\.getRandomValues\(new Uint8Array\((\d+)\)\)/, 'sdjwtSchluesselJeAusgabe Zufall');
-  eins(rumpf(kern, 'eudiwSdJwtVcSerialisieren'), /opt\.signatur\(\) : sdjwtSchluesselJeAusgabe\(\)\)/, 'eudiwSdJwtVcSerialisieren je Ausgabe');
+  const jeAusgabeBytes = zahl(answerKey, /webCrypto\.getRandomValues\(new Uint8Array\((\d+)\)\)/, 'crypto/answer-key.js outputKey Zufall');
+  eins(kern, /keyForOutput: \(\) => ANSWER_KEY_FUNCTIONS\.outputKey\(\)/, 'crypto/sd-jwt.js je Ausgabe');
   eins(rumpf(kern, 'antwortSignieren'), /const zusatz = aud\.startsWith\('unsigniert:'\) \? abdruckBytes : undefined;/, 'antwortSignieren Abdruck je Anfrage');
   const depotKey = rumpf(kern, 'deriveDepotKeyV2');
   eins(depotKey, /info: enc\.encode\(HKDF_INFO_DEPOT_V2_PREFIX \+ depotUUID\)/, 'deriveDepotKeyV2 Info');
@@ -136,11 +136,11 @@ function zeilen(kern, lesen, sprache = 'de') {
       ['Field addresses', 'HMAC-' + hkdfHash + ' over the field name, truncated to ' + adresseBytes + ' bytes; key via HKDF, info ' + c(infoAdresse) + ' + depot UUID',
         c('deriveAdressKeyV4') + ', ' + c('ZERFALL_ADRESSE_BYTES'), 'U2-ADR-149'],
       ['Signing key per SD-JWT VC output', 'Ed25519 seed of ' + jeAusgabeBytes + ' random bytes per file output, stored nowhere, overwritten after the import',
-        c('sdjwtSchluesselJeAusgabe') + ', ' + c('_ed25519SchluesselAusSeed'), 'U2-ADR-457 (Nachtrag 02.11.2026) · condition: external review'],
+        c('outputKey') + ', ' + c('keyFromSeed'), 'U2-ADR-457 (Nachtrag 02.11.2026) · condition: external review'],
       ['Holder signing key (old)', 'Ed25519 seed via HKDF, info ' + c(infoHalter) + ' + depot UUID; without an output path since the supplement of 2026-11-02, to be removed with the next freeze of the crypto envelope',
         c('deriveHalterSignaturV4'), 'U2-ADR-457'],
       ['Signing key per recipient (response)', 'Ed25519 seed via HKDF-SHA-256 from the depot\'s response seed (32 bytes, content of the depot, not from the password), empty salt, info ' + c(infoAntwort) + ' ‖ 0x00 ‖ domain ‖ 0x00 ‖ length (2 bytes) ‖ identifier of the recipient, for an unverified identifier (`unsigniert:`) additionally ‖ SHA-256 of the request; signs every response while ' + c('ANTWORT_SIGNIEREN') + ' is on and the browser supports Ed25519 (otherwise ' + c('unsigniert: \'browser\'') + ')',
-        c('antwortSchluesselJeStelle') + ', ' + c('antwortSchluesselInfo'), 'U2-ADR-501 · condition: external review'],
+        c('antwortSchluesselJeStelle') + ', ' + c('derivationInfo'), 'U2-ADR-501 · condition: external review'],
       ['Compartment door (recipient circles)', 'PBKDF2 over the recipient\'s password with its own salt, then HKDF with the same info string as the depot key (' + c(infoDepot) + ')',
         c('_fachTuerSchluessel'), 'U2-ADR-156'],
       ['Compartment access', 'the compartment key wraps only the released units; the others carry decoys of equal length',
@@ -176,11 +176,11 @@ function zeilen(kern, lesen, sprache = 'de') {
     ['Feld-Adressen', 'HMAC-' + hkdfHash + ' über den Feldnamen, auf ' + adresseBytes + ' Byte gekürzt; Schlüssel per HKDF, Info ' + c(infoAdresse) + ' + Depot-UUID',
       c('deriveAdressKeyV4') + ', ' + c('ZERFALL_ADRESSE_BYTES'), 'U2-ADR-149'],
     ['Signaturschlüssel je SD-JWT-VC-Ausgabe', 'Ed25519-Seed aus ' + jeAusgabeBytes + ' Zufallsbyte je Datei-Ausgabe, nirgends gespeichert, nach dem Import überschrieben',
-      c('sdjwtSchluesselJeAusgabe') + ', ' + c('_ed25519SchluesselAusSeed'), 'U2-ADR-457 (Nachtrag 02.11.2026) · Auflage: externer Review'],
+      c('outputKey') + ', ' + c('keyFromSeed'), 'U2-ADR-457 (Nachtrag 02.11.2026) · Auflage: externer Review'],
     ['Signaturschlüssel der Halterin (alt)', 'Ed25519-Seed per HKDF, Info ' + c(infoHalter) + ' + Depot-UUID; ohne Ausgabeweg seit dem Nachtrag 02.11.2026, Rückbau mit der nächsten Festschreibung der Krypto-Hülle',
       c('deriveHalterSignaturV4'), 'U2-ADR-457'],
     ['Signaturschlüssel je Stelle (Antwort)', 'Ed25519-Seed per HKDF-SHA-256 aus dem Antwort-Seed des Depots (32 Byte, Inhalt des Depots, nicht aus dem Passwort), Salt leer, Info ' + c(infoAntwort) + ' ‖ 0x00 ‖ Domäne ‖ 0x00 ‖ Länge (2 Byte) ‖ Kennung der Stelle, bei einer ungeprüften Kennung (`unsigniert:`) zusätzlich ‖ SHA-256 der Anfrage; signiert jede Antwort, solange ' + c('ANTWORT_SIGNIEREN') + ' an ist und der Browser Ed25519 kann (sonst ' + c('unsigniert: \'browser\'') + ')',
-      c('antwortSchluesselJeStelle') + ', ' + c('antwortSchluesselInfo'), 'U2-ADR-501 · Auflage: externer Review'],
+      c('antwortSchluesselJeStelle') + ', ' + c('derivationInfo'), 'U2-ADR-501 · Auflage: externer Review'],
     ['Fach-Tür (Empfängerkreise)', 'PBKDF2 über das Passwort der Empfängerin mit eigenem Salt, danach HKDF mit demselben Info-String wie der Depot-Schlüssel (' + c(infoDepot) + ')',
       c('_fachTuerSchluessel'), 'U2-ADR-156'],
     ['Fach-Zugang', 'der Fach-Schlüssel wickelt nur die freigegebenen Einheiten; für die übrigen stehen Attrappen gleicher Länge',

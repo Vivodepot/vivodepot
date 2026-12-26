@@ -5,7 +5,7 @@
      • [Rub·a] die Gruppe „Medikation“ trägt medicationOngoing, „Im Notfall“ nennt es nur noch als Verweis; kein Feld steht in zwei Gruppen;
      • [Rub·b] die Karte „Im Notfall“ zeigt die Kurzzeile mit dem Wert als Klartext und dem Sprung auf die Rubrik „Medikation“; die
        Karte „Medikation“ trägt das Feld; die Liste des Bereichs führt die Rubrik;
-     • [Rub·c] Notfall-QR (notfallKernModell), Notfallblatt und IPS sind byte-gleich zum Stand mit Medikation in „Im Notfall“;
+     • [Rub·c] Notfall-QR (cardModel), Notfallblatt und IPS sind byte-gleich zum Stand mit Medikation in „Im Notfall“;
      • [Rub·d] Verdrahtung: der Sprung nimmt denselben Weg wie ein Klick in der Liste;
      • [Rubrik·Template] die Karten kommen aus dem Template; der Kern nennt den Abschnitt nicht; ungültige Karten fallen;
      • [Rub·Rot-Beweis] der Vergleich aus [Rub·c] sieht eine Änderung an einer Notfall-Ausgabe (Medikation aus dem IPS genommen). */
@@ -21,7 +21,7 @@ const OHNE_TEMPLATES = istOeffentlich() && 'läuft nur im privaten Repo: liest t
 
 const KERN_PFAD = path.join(__dirname, '..', 'vivodepot.html');
 const KERN = fs.readFileSync(KERN_PFAD, 'utf8');
-const ZUSATZ = { zusatzBindungen: ['SEKTION_STATUSKARTEN_CLUSTER', 'feldgruppenKarteHTML', 'notfallblattHTML'] };
+const ZUSATZ = { zusatzBindungen: ['SEKTION_STATUSKARTEN_CLUSTER', 'feldgruppenKarteHTML', 'handSheetHTML'] };
 const JETZT = '2026-10-01T12:00:00Z';
 
 /* Die Rubriken stehen seit 02.12.2026 im Bereichs-Template (`karten` am Abschnitt), nicht mehr in der Tabelle des Kerns. */
@@ -88,8 +88,8 @@ test('[Rub·leer] ohne Medikation steht in „Im Notfall“ keine Kurzzeile und 
 async function notfallAusgaben(optionen, umbau) {
   const k = await mitDepot(optionen, umbau);
   const roh = JSON.stringify({
-    kern: k.V.notfallKernModell(),
-    blatt: k.V.__zusatz.notfallblattHTML(),
+    kern: k.V.cardModel(),
+    blatt: k.V.__zusatz.handSheetHTML('password'),
     ips: k.V.fhirIpsBundle(JETZT, { sensibel: true }),
   });
   return roh.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, 'UUID')
@@ -120,14 +120,14 @@ test('[Rub·d] der Sprung nimmt den Weg der Liste', () => {
 
 test('[Rub·Rot-Beweis] der Vergleich sieht eine Änderung an einer Notfall-Ausgabe', async () => {
   // Die Medikation fehlt im IPS: genau die Art Änderung, die [Rub·c] ausschließen soll, muss der Vergleich sehen.
-  // Das Feld nennt FHIR_IPS_MAPPING (fMedikation), nicht ein Literal an dieser Stelle.
-  const stelle = '_codeEintraege(g[fMedikation], ipsBereich, fMedikation).map(';
+  // Seit 23.12.2026 gibt der Kern dem Schreiber die Einträge je Feld (_releasedSummaryFields).
+  const stelle = 'entries: _codeEintraege(value, area, field).map(';
   assert.equal(KERN.split(stelle).length, 2, 'die Stelle steht genau einmal im Kern');
   const jetzt = await notfallAusgaben();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-rubrik-med-'));
   try {
     const kopie = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(kopie, KERN.replace(stelle, '_codeEintraege([]).map('));
+    fs.writeFileSync(kopie, KERN.replace(stelle, 'entries: _codeEintraege([]).map('));
     const ohne = await notfallAusgaben({ htmlPfad: kopie, backen: true }, alteGruppierung);
     assert.notEqual(jetzt, ohne);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

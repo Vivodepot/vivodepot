@@ -1,0 +1,96 @@
+{
+ "modulTyp": "sourceFiles",
+ "files": [
+  {
+   "path": "checks/fhir-structure-check.js",
+   "sha256": "c0d2b1e859cde59e9919420ea04303ae8de33120ac69bfb7fac9aa97c409bb5f"
+  },
+  {
+   "path": "checks/name-id.js",
+   "sha256": "07fc074cd62e84e1ecaa43322bb3ba6d8edd7ccc606265cb6f6384fce0281544"
+  },
+  {
+   "path": "checks/unit-check.js",
+   "sha256": "c8c9ecd0218e37e1a4fd02ee1959897cd4b55aab38e59f092ab73ebccd0bee85"
+  },
+  {
+   "path": "crypto/answer-key.js",
+   "sha256": "fc91740f0241e527591d30cff21e8df35bb9ab76a2e5eb223246ba35fd4be709"
+  },
+  {
+   "path": "crypto/credential-time.js",
+   "sha256": "b9855593d46992a22623d36e78b8f4ce53301863f1a62f0d3dcce8623f4b3620"
+  },
+  {
+   "path": "crypto/health-link-open.js",
+   "sha256": "625dfa274af69db90d76eb9a7dd65259c5fe9e54b0caf92cc838d7ea9f79b273"
+  },
+  {
+   "path": "crypto/health-link.js",
+   "sha256": "da71a68f48fef3309997d23afd032eaef7e42f8102b34cbb70efce56759bb9f3"
+  },
+  {
+   "path": "crypto/issuer-form-v1.js",
+   "sha256": "e95188c52cd439d34d1ab6db2e468606a3fec380163ecc4da325eda9e8fa9402"
+  },
+  {
+   "path": "crypto/openid4vp.js",
+   "sha256": "9c6457a08bc70d20e1e3cf4ade1f9a284d31dbfda7f7b94e398c534cdb5eb77b"
+  },
+  {
+   "path": "crypto/sd-jwt.js",
+   "sha256": "e4ad19424db7ba96fc47dac03efd18749b1d32b4eebb4931cc029594072f9b24"
+  },
+  {
+   "path": "migrations/earlier-app.js",
+   "sha256": "c9cf1c3e6f7fc99b074c0e852d76b127dd4dc7e28fef6ce4655462f634e8dd8c"
+  },
+  {
+   "path": "migrations/reader-legacy.js",
+   "sha256": "61c6d5cbb3a629c26ac02507e9a3469daea08c139b92245fd1919ce9d5d87966"
+  },
+  {
+   "path": "outputs/contact-card.js",
+   "sha256": "7f45ef6a8a4e20374f3b53d9a214b22020ae3ea87fd5f80347c13a1b4a9ccb17"
+  },
+  {
+   "path": "outputs/credential-claims.js",
+   "sha256": "07fce96e7b92ccc9c23daaf8beab903a9ea672654dc46fcd12eeba05e341ac6d"
+  },
+  {
+   "path": "outputs/fhir-code-system.js",
+   "sha256": "0d9d06ebc93e47c8a2399925616b4a2351446882f820796d1291afe58ebf6412"
+  },
+  {
+   "path": "outputs/fhir-questionnaire.js",
+   "sha256": "6119521290c39757fa32e829ade1386632ae10daa5d4a06d51a0503700d348dc"
+  },
+  {
+   "path": "outputs/text-for-number.js",
+   "sha256": "8031c204aa70cf32f1bb7968ab32dec267a5d7b71400ce0e7d7b8a7211e12e8c"
+  },
+  {
+   "path": "outputs/xliff.js",
+   "sha256": "8fd29d94d63b701151cc135984ec226990d9e4b8f140bbf6b325cd7397b59624"
+  },
+  {
+   "path": "transfers/health-link-receive.js",
+   "sha256": "9480e951939ddb6e0c289408688bd8d89cf7b03a4c662a438b2332e80d5c34b7"
+  },
+  {
+   "path": "transfers/link-address.js",
+   "sha256": "350621dee42d9cff5a10651cc3481f6f22aa28c4aa141235d68f89d1179ed010"
+  },
+  {
+   "path": "transfers/sealed-file.js",
+   "sha256": "dcef3263a89dacf17c78949111bd6739897387c3786ec838520c1fdad3aa881f"
+  }
+ ],
+ "blocks": [
+  {
+   "path": "tools/lib/herausgeber-form.js",
+   "mark": "HERAUSGEBER_FORM",
+   "sha256": "c00bfa3150b3555373422f4f4240f0294a43cdecc1c9b144c4265fe404703a07"
+  }
+ ]
+}

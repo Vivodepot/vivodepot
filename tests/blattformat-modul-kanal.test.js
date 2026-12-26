@@ -8,7 +8,7 @@
    schon vorher laufend aus `doc.internal.pageSize` — der Kanal muss nur den
    EINEN Erzeugungs-Parameter tragen.
 
-   ABGRENZUNG: die Notfallkarte (`flowNotfallkartePdf`, festes `format:'a6'`)
+   ABGRENZUNG: die Notfallkarte (`flowCardPdf`, festes `format:'a6'`)
    ist eine KARTE, kein BLATT — sie hängt an diesem Kanal nicht und wird hier
    nicht geprüft (eigener Gegenstand, s. Kopfkommentar am Register).
 
@@ -16,7 +16,7 @@
    Format, und ausgerechnet die Widerrufs-Empfangsbestätigung — das Dokument,
    bei dem ein Layoutbruch am teuersten ist — hält QR-Code UND Textspalte
    innerhalb des Blatts. Vor dieser Achse waren dort drei Werte hartkodiert
-   auf A4s ~210mm Breite (s. Korrektur in `zeichneWiderrufPdf`).
+   auf A4s ~210mm Breite (s. die Maße in `_sheetNotice`).
    ════════════════════════════════════════════════════════════════════════════ */
 const { einlassenSigniert } = require('./helfer/modul-signiert-einlassen');
 const { test } = require('node:test');
@@ -107,6 +107,16 @@ test('[blattformat·Einlass] ueber modulEinlassen() angenommen, blattformat() li
   assert.equal(V.blattformat(), 'letter');
 });
 
+test('[blattformat·Maße] ein Blatt mit eigenen Maßen kommt allein aus dem Modul und wird in der Einheit der Ausgabe gezeichnet', async () => {
+  const { V } = ladeKern({ zusatzBindungen: ['_pdfPage'] });
+  await V.depotAnlegen(PW);
+  assert.equal((await blattformatEinlassen(V, V.getData(), [176, 250])).angenommen, true);
+  assert.deepEqual([...V.blattformat()], [176, 250]);
+  const page = V.__zusatz._pdfPage;
+  assert.deepEqual(JSON.parse(JSON.stringify(page('seite', 'mm', V.blattformat()))), { unit: 'mm', format: [176, 250] });
+  assert.deepEqual([...page('seite', 'pt', V.blattformat()).format].map((v) => Math.round(v * 100) / 100), [498.9, 708.66]);
+});
+
 test('[blattformat·Gegenprobe] ohne jedes Modul bleibt es bei a4 — kein erfundener Wert', async () => {
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
@@ -128,10 +138,12 @@ test('[blattformat·Fassung] eine hoehere moduleVersion derselben Herkunft erset
 
 /* ── 3. Notfallkarte bleibt unberuehrt — 'Karte' ist kein 'Blatt' ───────────── */
 
-test('[blattformat·Abgrenzung] die Notfallkarte-Konstante a6 steht unveraendert im Quelltext', () => {
+test('[blattformat·Abgrenzung] die Notfallkarte nimmt ihr eigenes Format aus dem Erscheinungsbild, nie das des Blattformat-Moduls', () => {
   const fs = require('fs');
   const html = fs.readFileSync(require.resolve('../vivodepot.html'), 'utf8');
-  assert.match(html, /format: 'a6'/, 'flowNotfallkartePdf haengt bewusst NICHT an blattformat() — eine Karte ist ueberall eine Karte');
+  assert.match(html, /new window\.jspdf\.jsPDF\(_pdfPage\(_CARD_SHEET\.page, 'mm', null, _CARD_SHEET\.format\)\)/, 'flowCardPdf haengt bewusst NICHT an blattformat() — eine Karte ist ueberall eine Karte');
+  const blatt = JSON.parse(fs.readFileSync(require.resolve('../tools/erscheinung/pdf.json'), 'utf8')).blatt;
+  assert.deepEqual(blatt, { seite: { format: 'a4', einheit: 'pt' }, widerruf: { format: 'a4', einheit: 'mm' }, notfallkarte: { format: 'a6', einheit: 'mm' }, leseblatt: { format: 'a4', einheit: 'mm' } });
 });
 
 /* ── 4. Rot-Beweis: die Widerrufs-PDF haelt QR und Textspalte im Blatt ──────── */
@@ -144,7 +156,7 @@ test('[blattformat·Rot-Beweis] schmales Format gesetzt — QR und Textspalte bl
   splitBreiten = [];
   const SCHMAL = 100;   // deutlich unter A4 (210), aber gross genug fuer die 40mm-QR-Box
   const doc = fakeDoc(SCHMAL, 150);
-  V.zeichneWiderrufPdf(doc, e, nutzlast, 'data:image/png;base64,FAKE');
+  V.drawFlowSheet(doc, 'withdrawal', V.withdrawalSheetModel(e, nutzlast, 'data:image/png;base64,FAKE'), {});
   const img = doc._bilder[0];
   assert.ok(img, 'QR wurde gezeichnet');
   assert.ok(img.x + img.w <= SCHMAL,
@@ -160,7 +172,7 @@ test('[blattformat·Gegenprobe] bei A4 (210mm) bleiben QR-Position und Textbreit
   const nutzlast = V.uebergabeWiderrufNutzlast(e);
   splitBreiten = [];
   const doc = fakeDoc(210, 297);
-  V.zeichneWiderrufPdf(doc, e, nutzlast, 'data:image/png;base64,FAKE');
+  V.drawFlowSheet(doc, 'withdrawal', V.withdrawalSheetModel(e, nutzlast, 'data:image/png;base64,FAKE'), {});
   const img = doc._bilder[0];
   // Zielbild S6 (31.10.2026): Rand 18 mm, QR 36 mm rechts bündig; daneben Beschriftung und Wert in zwei Spalten.
   assert.equal(img.x, 156, 'bei A4 steht der QR rechts bündig am Rand (210 - 18 - 36)');

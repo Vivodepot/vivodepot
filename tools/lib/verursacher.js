@@ -57,6 +57,15 @@ function zuordnen(fehler, git) {
   return { sicher: true, wagen: voll, kurz: voll.slice(0, 9), quelle, zweig, eigentuemer: eigentuemerAusZweig(zweig) || 'Zugkopf', grund: null };
 }
 
+/* BUCHHALTUNG (22.12.2026): ein Zähler oder ein Erzeugnis, das niemand nachgezogen hat, ist kein Fehler der Änderung. Ein solches Rot nimmt
+   nie etwas heraus; der Lauf bleibt rot, nachgezogen wird durch neues Erzeugen. Die Liste führt nur, was allein den Gleichstand misst:
+   { datei, test } für eine Probe (Anfang ihres Namens), { datei } für ein Prüfwerkzeug. Alles andere geht den gewohnten Weg.
+   Die Liste übergibt der Aufrufer (`buchhaltung`). Probe: tests/verursacher.test.js */
+function istBuchhaltung(fehler, liste) {
+  const f = fehler || {};
+  return liste.some((e) => e.datei === f.datei && (e.test === undefined || String(f.test || '').startsWith(e.test)));
+}
+
 /** Nimmt den Wagen heraus. Gibt { raus, grund, sicherung }. Nie mehr als ein destruktiver Schritt, jeder Exit geprüft. */
 function herausnehmen(z, { git, gitStatus, jetzt = new Date() }) {
   if (!z.sicher) return { raus: false, grund: z.grund };
@@ -85,11 +94,12 @@ function meldung(z, fehler, raus, zug) {
 }
 
 /** Zuordnen, herausnehmen (wenn `raus`), melden, ablegen. Wirft nie. */
-function verursacherBehandeln(fehler, { git, gitStatus, ort = null, raus = true, jetzt = new Date() }) {
+function verursacherBehandeln(fehler, { git, gitStatus, ort = null, raus = true, jetzt = new Date(), buchhaltung = [] }) {
   try {
     const zug = String(git(['rev-parse', '--abbrev-ref', 'HEAD']) || '').trim();
     const z = zuordnen(fehler, git);
-    const h = raus ? herausnehmen(z, { git, gitStatus, jetzt }) : { raus: false, grund: 'Herausnehmen ausgeschaltet' };
+    const h = istBuchhaltung(fehler, buchhaltung) ? { raus: false, grund: 'Zähler oder Erzeugnis nicht nachgezogen, kein Fehler der Änderung — neu erzeugen und landen' }
+      : raus ? herausnehmen(z, { git, gitStatus, jetzt }) : { raus: false, grund: 'Herausnehmen ausgeschaltet' };
     const zeile = meldung(z, fehler, h, zug);
     if (ort) {
       try { fs.appendFileSync(path.join(ort, VERURSACHER_DATEI), JSON.stringify({ zeit: jetzt.toISOString(), zug, ...z, raus: h.raus, sicherung: h.sicherung || null, grund: h.grund || z.grund, zeile }) + '\n'); } catch (_) { /* Messung */ }
@@ -98,4 +108,4 @@ function verursacherBehandeln(fehler, { git, gitStatus, ort = null, raus = true,
   } catch (e) { return { zuordnung: null, heraus: { raus: false }, zeile: 'VERURSACHER nicht bestimmt: ' + e.message }; }
 }
 
-module.exports = { zuordnen, herausnehmen, meldung, verursacherBehandeln, quelleAusNachricht, eigentuemerAusZweig, VERURSACHER_DATEI };
+module.exports = { istBuchhaltung, zuordnen, herausnehmen, meldung, verursacherBehandeln, quelleAusNachricht, eigentuemerAusZweig, VERURSACHER_DATEI };

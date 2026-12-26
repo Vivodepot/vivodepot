@@ -38,7 +38,7 @@ function ladeKernAus(pfad) {
   const vorher = process.env.KERN_HTML_PATH;
   if (pfad) process.env.KERN_HTML_PATH = pfad; else delete process.env.KERN_HTML_PATH;
   delete require.cache[lader];
-  try { return require(lader).ladeKern().V; } finally {
+  try { return require(lader).ladeKern(pfad ? { blank: true, mitInhaltsModulen: true } : {}).V; } finally {
     if (vorher === undefined) delete process.env.KERN_HTML_PATH; else process.env.KERN_HTML_PATH = vorher;
     delete require.cache[lader];
   }

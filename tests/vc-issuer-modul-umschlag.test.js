@@ -84,6 +84,7 @@ test('[Modul-Umschlag-Durchstich] institutionsArt-Modul, vom Generator signiert,
   document.getElementById('anbieterTyp').value = 'institution/pflege';
   document.getElementById('pubKeyText').value = JSON.stringify(anbieter.pubJwk);
 
+  I.onOfficeRegisterNew();
   await I.onAusstellen();
   assert.doesNotMatch(document.getElementById('issueStatus').textContent, /fehlgeschlagen|ungueltig|ungültig/);
 
@@ -131,6 +132,7 @@ test('[Modul-Umschlag-Gegenprobe] Modul-Signatur passt nicht zum eingetragenen A
   // FALSCHER Public-Key eingetragen -- gehoert nicht zum Schluessel, der das Modul signiert hat.
   document.getElementById('pubKeyText').value = JSON.stringify(einAnderer.pubJwk);
 
+  I.onOfficeRegisterNew();
   await I.onAusstellen();
 
   assert.match(document.getElementById('issueStatus').textContent, /[Ss]ignatur/);

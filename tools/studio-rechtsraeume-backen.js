@@ -4,27 +4,28 @@
    studio-rechtsraeume-backen.js — das Studio kennt die Rechtsräume aus ihren Modulen, nicht aus eigenen Listen
    ───────────────────────────────────────────────────────────────────────────────────────────────────────────
    U2-ADR-495 (09.10.2026). Bisher standen die Rechtsformen als feste deutsche Liste
-   im Studio (RECHTSFORMEN, RECHTSFORM_EN) und das Land war „Deutschland“ vorbelegt. Dieser Erzeuger bäckt aus jedem
-   Rechtsraum-Modul unter tools/ (rechtsraum-*-modul.json) Kürzel, Namen und Rechtsformen in eine Region der Studio-Datei.
+   im Studio (RECHTSFORMEN, RECHTSFORM_EN) und das Land war „Deutschland“ vorbelegt. Dieser Erzeuger schreibt aus jedem
+   Rechtsraum-Modul unter tools/ (rechtsraum-*-modul.json) Kürzel, Namen und Rechtsformen in die Registerdatei des Studios
+   (tools/studio-register-modul.json, `rechtsraeume`), dazu die Arten von Dokumenten, die ein Rechtsraum-Modul regeln kann
+   (`rechtsraumTypen`, die Dokumenttypen des Produkts). Der Fertigungsschritt setzt beides ein (tools/lib/studio-register.js).
    Ein neuer Rechtsraum ist eine neue Moduldatei; das Studio ändert sich dafür nicht von Hand.
-   Nichts wird erfunden: was ein Modul nicht trägt, steht nicht in der Region. Ein Modul ohne `rechtsformen` ergibt einen
+   Nichts wird erfunden: was ein Modul nicht trägt, steht nicht im Register. Ein Modul ohne `rechtsformen` ergibt einen
    Rechtsraum, bei dem die Rechtsform als freier Text eingegeben wird.
    Die Texte (03.12.2026): Name und Rechtsform-Namen kommen aus den Rechtsraum-Textsatz-Modulen (modulTyp `rechtsraumTextsatz`,
    Schlüssel `rechtsraum:<CODE>.name` und `rechtsraum:<CODE>/rechtsform/<kennung>.label`), je Sprache unter der Sprache des Moduls.
    Der Erzeuger kennt keine Sprache mit Namen: eine neue Sprache ist ein neues Textsatz-Modul.
 
-     node tools/studio-rechtsraeume-backen.js                  Region neu schreiben
-     node tools/studio-rechtsraeume-backen.js --check          Exit 1, wenn die Region nicht den Modulen entspricht
-     node tools/studio-rechtsraeume-backen.js --module <ordner> --studio <pfad>   andere Quelle/Datei (Proben)
+     node tools/studio-rechtsraeume-backen.js                  Registerteil neu schreiben
+     node tools/studio-rechtsraeume-backen.js --check          Exit 1, wenn der Registerteil nicht den Modulen entspricht
+     node tools/studio-rechtsraeume-backen.js --module <ordner> --register <pfad>   andere Quelle/Datei (Proben)
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
-const STUDIO = path.join(REPO, 'vivodepot-studio.html');
+const SR = require('./lib/studio-register.js');
 const MODUL_ORDNER = path.join(REPO, 'tools');
-const BEGIN = '/* STUDIO-RECHTSRAEUME:BEGIN — erzeugt von tools/studio-rechtsraeume-backen.js aus den Rechtsraum-Modulen, nicht von Hand ändern */';
-const ENDE = '/* STUDIO-RECHTSRAEUME:END */';
+const INHALT_ORDNER = path.join(MODUL_ORDNER, 'inhalt-module');
 
 function _alleModule(ordner) {
   return fs.readdirSync(ordner).filter((n) => /^rechtsraum-[a-z0-9-]+-modul\.json$/.test(n)).sort()
@@ -62,32 +63,31 @@ function eintrag(m, textsatz) {
   }
   return raus;
 }
-function regionErzeugen(module, textsatz) {
-  const liste = module.map((m) => eintrag(m, textsatz));
-  return BEGIN + '\nconst STUDIO_RECHTSRAEUME = Object.freeze(' + JSON.stringify(liste) + ');\n' + ENDE;
+/* Die Dokumenttypen des Produkts, zu denen ein Rechtsraum-Modul Inhalt beitragen darf: dieselbe Regel und dieselben zwei Inhalts-Module wie
+   im Kern (_RECHTSRAUM_TYPEN). Fehlt eines oder nennt es keinen Typ, bricht der Bau ab. */
+function dokumentTypen(ordner = INHALT_ORDNER) {
+  const lesen = (kennung) => JSON.parse(fs.readFileSync(path.join(ordner, kennung + '-inhalt-modul.json'), 'utf8')).eintraege;
+  const instrumente = lesen('vorsorge-dokumente').map((d) => d && d.instrumentTyp).filter((t) => typeof t === 'string' && t);
+  const notvertretung = (lesen('vorsorge-ablauf').notvertretung || {}).typ;
+  if (!instrumente.length || !notvertretung) throw new Error('Rechtsräume: vorsorge-dokumente oder vorsorge-ablauf nennt keinen Dokumenttyp');
+  return [...new Set(instrumente.concat(notvertretung))];
 }
-function regionLesen(text) {
-  const a = text.indexOf(BEGIN), e = text.indexOf(ENDE);
-  if (a < 0 || e < a || text.indexOf(BEGIN, a + 1) >= 0) return null;
-  return text.slice(a, e + ENDE.length);
+/* Die Arten, die das Modul eines Rechtsraums regeln kann: die Dokumenttypen des Produkts. Das Modul mit den meisten Arten gibt die
+   Reihenfolge der Auswahl, die übrigen Typen folgen. Eine Kennung mit `tpl_` gehört einem einzelnen Modul und steht nicht zur Auswahl. */
+function rechtsraumTypen(module, bekannt = dokumentTypen()) {
+  const je = module.map((m) => Object.keys(m.typen || {}).filter((t) => bekannt.includes(t)));
+  return [...new Set(je.sort((x, y) => y.length - x.length).flat().concat(bekannt))];
 }
-function studioMitRegion(text, region) {
-  const alt = regionLesen(text);
-  if (!alt) throw new Error('Region STUDIO-RECHTSRAEUME fehlt oder steht mehrfach');
-  return text.replace(alt, () => region);
+function registerTeile(module, textsatz) {
+  return { rechtsraeume: module.map((m) => eintrag(m, textsatz)), rechtsraumTypen: rechtsraumTypen(module) };
 }
-module.exports = { moduleLesen, textsatzLesen, eintrag, regionErzeugen, regionLesen, studioMitRegion, BEGIN, ENDE, STUDIO, MODUL_ORDNER };
+module.exports = { dokumentTypen, moduleLesen, textsatzLesen, eintrag, rechtsraumTypen, registerTeile, MODUL_ORDNER };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);
   const wert = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? path.resolve(argv[i + 1]) : d; };
-  const studio = wert('--studio', STUDIO), ordner = wert('--module', MODUL_ORDNER);
-  const text = fs.readFileSync(studio, 'utf8');
-  const soll = regionErzeugen(moduleLesen(ordner), textsatzLesen(ordner));
-  if (argv.includes('--check')) {
-    if (regionLesen(text) !== soll) { console.error('[studio-rechtsraeume] ROT: die Region entspricht nicht den Rechtsraum-Modulen (neu backen: node tools/studio-rechtsraeume-backen.js)'); process.exit(1); }
-    console.log('[studio-rechtsraeume] grün'); process.exit(0);
-  }
-  fs.writeFileSync(studio, studioMitRegion(text, soll));
-  console.log('[studio-rechtsraeume] Region geschrieben');
+  const pfad = wert('--register', SR.PFAD), ordner = wert('--module', MODUL_ORDNER), check = argv.includes('--check');
+  const { drift } = SR.teileSetzen(registerTeile(moduleLesen(ordner), textsatzLesen(ordner)), { pfad, check });
+  if (check && drift.length) { console.error('[studio-rechtsraeume] ROT: ' + drift.join(', ') + ' in ' + path.basename(pfad) + ' entspricht nicht den Rechtsraum-Modulen (neu schreiben: node tools/studio-rechtsraeume-backen.js)'); process.exit(1); }
+  console.log(check ? '[studio-rechtsraeume] grün' : '[studio-rechtsraeume] Registerteil geschrieben');
 }

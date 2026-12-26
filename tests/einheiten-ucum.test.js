@@ -103,7 +103,7 @@ test('[Einheiten·Einlass·Ab Werk] ein Modul der Art einheiten@1 über den Einl
   const V = kernMitModulen(t, [MODUL]);
   // Erfundene Tabelle, die „xyz“ als Einheit nennt und „kg“ nicht kennt.
   const fremd = { modulTyp: 'pruefmodul', kennung: 'ucum-einheiten', art: 'einheiten@1', system: SYSTEM, fassung: 1,
-    tabelle: '<root><base-unit Code="xyz" CODE="XYZ" dim="L"><name>x</name></base-unit></root>' };
+    tableForm: U.TABLE_FORM, tabelle: '<root><base-unit Code="xyz" CODE="XYZ" dim="L"><name>x</name></base-unit></root>' };
   const d = { _vorfuehrung: false };
   const r = V.modulEinlassen(JSON.stringify(fremd), d);
   assert.equal(r.angenommen, false, 'kein Einlassweg nimmt ein Prüfmodul an');
@@ -116,4 +116,61 @@ test('[Einheiten·Rezept] jedes Produkt schaltet das Prüfmodul ein', () => {
   const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
   assert.ok(PRODUKTE.length >= 1);
   for (const p of PRODUKTE) assert.ok(modulDateienFuer(p).some((f) => f.endsWith(path.join('tools', 'ucum-einheiten-pruefmodul.json'))), p.slug);
+});
+
+test('[Einheiten·Quelldatei] die Prüfung steht in einer Quelldatei; ohne sie ist keine Einheit gültig', (t) => {
+  const PLATZ = '/* SOURCE-FILE:BEGIN checks/unit-check.js';
+  assert.equal(KERN.split(PLATZ).length, 2, 'genau ein Platz im Kern');
+  assert.doesNotMatch(KERN, /base-unit|isMetric/, 'der Kern liest keine Einheitentabelle');
+  const S = require('../tools/lib/source-files.js');
+  const datei = fs.readFileSync(path.join(REPO, 'checks', 'unit-check.js'), 'utf8');
+  const pruefung = S.functionsOf('checks/unit-check.js', datei);
+  assert.equal(pruefung.valid('kg', MODUL), true);
+  assert.equal(pruefung.valid('kg', { tabelle: '' }), false, 'ohne Tabelle ist nichts gültig');
+  assert.equal(pruefung.usable(null), false);
+  // Rot-Beweis: ohne den Platz bleibt die Konstante leer; derselbe Kern mit Platz sagt „gueltig“.
+  const lade = (text) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'einheiten-ohne-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const pfad = path.join(dir, 'vivodepot.html');
+    fs.writeFileSync(pfad, text.replace(REGION, (_, a, e) => a + 'const AB_WERK_PRUEFMODUL_QUELLEN = ' + JSON.stringify([MODUL]) + ';\n' + e));
+    delete require.cache[require.resolve('./load-kern.js')];
+    return require('./load-kern.js').ladeKern({ htmlPfad: pfad }).V;
+  };
+  assert.equal(lade(KERN.replace(PLATZ, '/* checks/unit-check.js')).einheitPruefen('kg', SYSTEM).aussage, 'nicht-geprueft');
+  assert.equal(lade(KERN).einheitPruefen('kg', SYSTEM).aussage, 'gueltig', 'Gegenprobe');
+});
+
+test('[Einheiten·Form] wie die Tabelle ihre Elemente nennt, sagt das Modul; eine erfundene Tabelle wirkt ohne Änderung an der Prüfung', () => {
+  const datei = fs.readFileSync(path.join(REPO, 'checks', 'unit-check.js'), 'utf8');
+  assert.doesNotMatch(datei, /base-unit|isMetric|isSpecial|isArbitrary|LTMACQF/, 'die Prüfung nennt kein Element der Tabelle');
+  const pruefung = require('../tools/lib/source-files.js').functionsOf('checks/unit-check.js', datei);
+  const form = {
+    elements: { prefix: 'vor', base: 'grund', unit: 'einheit', size: 'mass' },
+    attributes: { code: 'k', dimension: 'd', metric: 'm', special: 's', arbitrary: 'w', amount: 'z', amountUnit: 'in' },
+    dimensions: 'ABCDEFG', yes: 'ja',
+  };
+  const tabelle = '<alles><vor k="q"><mass z="10"/></vor><grund k="zork" d="A"><n>x</n></grund><einheit k="blip" m="nein"><mass in="zork" z="3"/></einheit></alles>';
+  const erfunden = (tableForm) => ({ tabelle, ...(tableForm ? { tableForm } : {}) });
+  for (const e of ['zork', 'qzork', 'blip/zork2']) assert.equal(pruefung.valid(e, erfunden(form)), true, e);
+  for (const e of ['qblip', 'kg']) assert.equal(pruefung.valid(e, erfunden(form)), false, e);
+  // Ohne die Angabe, mit einer Lücke oder mit einem Muster statt eines Namens gibt es keine Tabelle, also auch nichts Gültiges.
+  assert.equal(pruefung.usable(erfunden(null)), false);
+  assert.equal(pruefung.usable(erfunden({ ...form, elements: { ...form.elements, base: undefined } })), false);
+  assert.equal(pruefung.usable(erfunden({ ...form, elements: { ...form.elements, base: '.*' } })), false);
+  assert.equal(pruefung.usable(erfunden(U.TABLE_FORM)), false, 'mit fremden Namen liest sie nichts');
+});
+
+test('[Einheiten·Zeichen] welche Zeichen bei ihrer Zahl bleiben, sagt das Modul', () => {
+  const rahmen = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'inhalt-module', 'sprach-rahmen-inhalt-modul.json'), 'utf8')).eintraege;
+  assert.deepEqual(rahmen.einheitenkurzzeichen, ['mg', 'µg', 'mcg', 'g', 'kg', 'ml', 'l', 'mmol', 'cm', 'mm', 'm', 'h', 'x', '%']);
+  const a = KERN.indexOf('const _UNIT_SIGNS ='), e = KERN.indexOf('function pdfWertEinheitGeschuetzt');
+  assert.ok(a > 0 && e > a, 'Vorbedingung: die Stelle steht im Kern');
+  const regel = (angaben) => new Function('_SPRACH_RAHMEN', '_TEXTSATZ_MODUL_REGISTRY', KERN.slice(a, e) + '\nreturn _wertEinheitenRe();')(angaben, {});
+  const trifft = (angaben, text) => regel(angaben).test(text);
+  assert.equal(trifft(rahmen, 'Ramipril 5 mg'), true);
+  assert.equal(trifft(rahmen, 'Ramipril 5 zork'), false);
+  assert.equal(trifft({ einheitenkurzzeichen: ['zork'] }, 'Ramipril 5 zork'), true, 'ein erfundenes Zeichen wirkt ohne Änderung am Kern');
+  assert.equal(trifft({ einheitenkurzzeichen: ['zork'] }, 'Ramipril 5 mg'), false, 'der Kern nennt kein Zeichen selbst');
+  assert.equal(trifft({}, 'Ramipril 5 mg'), false, 'ohne Angabe bleibt der Text, wie er ist');
 });

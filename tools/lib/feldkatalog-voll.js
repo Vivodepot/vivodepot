@@ -5,6 +5,7 @@
    Open Core (18.12.2026): bereiche/feldkatalog.json trägt nur die Kernfelder und die Felder der Vorlagen ohne Pro-Rezept.
    Die Felder der Pro-Vorlagen stehen in einem Modul (modulTyp studioFeldkatalog, Pfad MODUL_REL unten), das drinnen bleibt;
    die Auslieferung setzt es ins Studio (tools/lib/studio-fertigen.js).
+   Welche Vorlage ein öffentliches Feld trägt, steht ebenfalls nur dort (`herkunft`); öffentlich nennt kein Eintrag sein `template`.
    Werkzeuge und Proben, die alle Kennungen brauchen (Feldregister, Zuordnungen, Bezüge), lesen über diese Datei, nie über
    den Pfad. Öffentlich fehlt das Modul: dann ist der volle Katalog der öffentliche.
 
@@ -41,11 +42,18 @@ function nachVorgaengerEinsetzen(liste, modul, nach, kennung) {
   return aus;
 }
 
+/* Die Vorlage eines öffentlichen Feldes steht nur im Modul (`herkunft`, 22.12.2026). Eingesetzt wird sie als `template` hinter `label`, wie die
+   Felder im Modul sie tragen; null heißt: aus dem Kern. Ein älterer Stand (Modul ohne `herkunft`) trägt sie noch selbst. */
+function _mitHerkunft(felder, herkunft) {
+  if (!herkunft) return felder;
+  return felder.map((f) => { const { kennung, bereich, label, ...rest } = f; return { kennung, bereich, label, template: herkunft[kennung] || null, ...rest }; });
+}
+
 /** Der volle Katalog in der Form von bereiche/feldkatalog.json ({ …kopf, anzahl, felder }), in der Reihenfolge des Kerns. */
 function feldkatalogVoll(wurzel = REPO) {
   const oeffentlich = _json(path.join(wurzel, KATALOG_REL));
   const m = modulLesen(wurzel);
-  const felder = m ? nachVorgaengerEinsetzen(oeffentlich.felder || [], m.felder, m.nach || [], (f) => f.kennung) : (oeffentlich.felder || []);
+  const felder = m ? nachVorgaengerEinsetzen(_mitHerkunft(oeffentlich.felder || [], m.herkunft), m.felder, m.nach || [], (f) => f.kennung) : (oeffentlich.felder || []);
   return Object.assign({}, oeffentlich, { anzahl: felder.length, felder });
 }
 

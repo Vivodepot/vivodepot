@@ -1,0 +1,70 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "sheet-document",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "blocks": [
+      {
+        "block": "header",
+        "title": "titel",
+        "person": "person",
+        "right": [
+          "draftOf"
+        ]
+      },
+      {
+        "block": "box",
+        "part": "hinweis"
+      },
+      {
+        "block": "paragraph",
+        "part": "herkunftText",
+        "stage": "note"
+      },
+      {
+        "block": "each",
+        "part": "abschnitte",
+        "stage": "section",
+        "skipEmpty": true,
+        "blocks": [
+          {
+            "block": "paragraph",
+            "part": "zeilen",
+            "stage": "value"
+          }
+        ]
+      },
+      {
+        "block": "signatures",
+        "part": "signatures"
+      },
+      {
+        "block": "each",
+        "part": "zusatz",
+        "stage": "appendix",
+        "skipEmpty": true,
+        "blocks": [
+          {
+            "block": "paragraph",
+            "part": "zeilen",
+            "stage": "value"
+          },
+          {
+            "block": "signatures",
+            "part": "signatures"
+          }
+        ]
+      },
+      {
+        "block": "footer",
+        "parts": [
+          "documentSource",
+          "liability",
+          "madeWith",
+          "pageNumber"
+        ]
+      }
+    ]
+  }
+}

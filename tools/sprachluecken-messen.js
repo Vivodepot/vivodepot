@@ -173,6 +173,18 @@ function vorkommen(quelltext, name) {
    tests/dokument-platzhalter-sprache.test.js — hier ist er kein Träger. */
 const FUELL_PLATZHALTER = /\.(fuellByWert|refByWert)\.[^.]+\.platzhalter$/;
 
+/* Ein Inhalts-Modul im Steckplatz AB_WERK_INHALT_QUELLEN hat im Kern einen Namen (`const NAME = inhaltAusModul('<inhalt>', …)`). Ob sein Text
+   gelesen wird, entscheidet dieser Name, wie vor dem Umzug ins Modul: der Steckplatz selbst wird immer gelesen. Ohne genau einen solchen
+   Namen gilt der Steckplatz, der Text zählt also (23.12.2026). */
+function leserName(wurzeln, pfad, quelltext) {
+  const m = /^AB_WERK_INHALT_QUELLEN\.(\d+)\./.exec(pfad);
+  const inhalt = m && typeof quelltext === 'string' && ((wurzeln.AB_WERK_INHALT_QUELLEN || [])[Number(m[1])] || {}).inhalt;
+  if (!inhalt) return null;
+  const stellen = quelltext.split("inhaltAusModul('" + inhalt + "'").length - 1;
+  const namen = [...quelltext.matchAll(/^const ([\w$]+) = inhaltAusModul\('([^']+)'/gm)].filter((x) => x[2] === inhalt).map((x) => x[1]);
+  return stellen === 1 && namen.length === 1 ? namen[0] : null;
+}
+
 function teilC(wurzeln, deWerte, arten, quelltext) {
   const { traegerErheben } = require('./textsatz-traeger-erheben.js');
   const roh = traegerErheben(wurzeln, { satzWerte: deWerte, arten });
@@ -185,7 +197,7 @@ function teilC(wurzeln, deWerte, arten, quelltext) {
   };
   const alle = erg.ungedeckt.map((t) => {
     const wurzel = t.pfad.split('.')[0];
-    return { pfad: t.pfad, wurzel, eigenschaft: t.art, art: artAusPfad(t.pfad, t.art), text: t.text, gelesen: istGelesen(wurzel) };
+    return { pfad: t.pfad, wurzel, eigenschaft: t.art, art: artAusPfad(t.pfad, t.art), text: t.text, gelesen: istGelesen(leserName(wurzeln, t.pfad, quelltext) || wurzel) };
   });
   const liste = alle.filter((t) => t.gelesen);
   const jeArt = {}, jeWurzel = {};
@@ -225,6 +237,13 @@ function teilCAmKern(wurzel, deSchluessel) {
   /* Die Textmodule des Produkts (14.12.2026): die Texte eines Rechtsraums oder Format-Moduls je Sprache reisen als eigene Module
      (AB_WERK_RECHTSRAUM_TEXTSATZ) und ergänzen das Sprachfach. Ein Träger, den eines davon unter seiner Kennung trägt, ist gedeckt. */
   for (const m of (V.AB_WERK_RECHTSRAUM_TEXTSATZ || [])) if (m && m.texte) for (const w of satzWerte(m.texte, V._markePlatzhalterAufloesen)) werte.add(w);
+  /* Die englischen Sätze des IPS (Begleittext-Modul des Produkts) tragen ihre eigenen Kennungen: ein Abschnittstitel, den das Format-Modul
+     nennt und den dieses Modul auf Englisch führt, ist gedeckt (23.12.2026). */
+  const { modulDateienFuer } = require(path.join(wurzel, 'tools', 'lib', 'vier-produkte.js'));
+  for (const f of modulDateienFuer(PRODUKTE.find((p) => p.slug === 'privat-en'))) {
+    const m = leseJson(f);
+    if (m.modulTyp === 'ips-begleittext' && m.sprachen && m.sprachen.en) for (const w of satzWerte(m.sprachen.en.texte || {}, V._markePlatzhalterAufloesen)) werte.add(w);
+  }
   const arten = [].concat(V.TEXTSATZ_ARTEN || [], ['frage', 'hilfetext', 'einleitung', 'toast'], deSchluessel);
   const quelltext = fs.readFileSync(path.join(wurzel, 'vivodepot.html'), 'utf8');
   const c = teilC(V, werte, arten, quelltext);
@@ -256,7 +275,7 @@ function dokTitelOhneKennung(V, de, amtlich) {
    die Feldauswahl (`feldInputHTML`, case 'auswahl') liest `optionen[].label` aus SEKTOREN, darum läuft der Bestand ganz ab.
    Ein Eintrag mit Daten der Person (Namen, Dateien) entsteht hier nicht, weil das Depot dafür leer ist. */
 const AUSWAHL_BAUER = ['beziehung', 'vertretungsGrundlage', 'rhythmus', 'institutionsArt', 'instrument', 'platzhalter',
-  'jaNein', 'bankvollmacht', 'bedingung', 'mappeBereich', 'feld', 'sterbefallGeschlecht', 'erklaerung', 'formatAngabe', 'chipVerweis'];
+  'jaNein', 'bankvollmacht', 'bedingung', 'mappeBereich', 'feld', 'sterbefallGeschlecht', 'erklaerung', 'formatAngabe', 'chipVerweis', 'fassungEintrag'];
 
 const ENTITAET = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 function optionenAusHtml(h) {
@@ -306,13 +325,13 @@ function sammeln(V) {
   nimm('platzhalter', optionenAusHtml(V._auswahlPlatzhalterHTML(true) + V._auswahlEntfernenHTML(false)).map((o, i) => ({ wert: 'platz' + i, text: o.text })));
   nimm('jaNein', V._jaNeinOptionen().map((o) => ({ wert: o.wert, text: o.label })));
   // Die Wahl des Registereintrags in der Antwort auf eine Sterbefall-Anfrage (Depot ohne Eintrag → Wahl der vier Werte).
-  const sterbefall = V.sterbefallGeschlechtModell({ felder: [{ kennung: 'identity.gender' }], antwort: { format: 'xpersonenstand-sterbefall' } });
-  if (sterbefall) nimm('sterbefallGeschlecht', optionenAusHtml(V.sterbefallGeschlechtKopfHTML(sterbefall)));
+  const sterbefall = V.answerQuestionModel({ felder: [{ kennung: 'identity.gender' }], antwort: { format: 'xpersonenstand-sterbefall' } });
+  if (sterbefall) nimm('sterbefallGeschlecht', optionenAusHtml(V.answerQuestionHTML(sterbefall)));
   const d = V.getData();
   d.sektoren = d.sektoren || {};
   const vorher = d.sektoren.advanceCare;
   d.sektoren.advanceCare = Object.assign({}, vorher || {}, { provisionInstruments: [{ id: 'teil-d-bv', instrument: 'enduring-power-of-attorney', typeOfPowerOfAttorney: 'bank' }] });
-  try { nimm('bankvollmacht', V.bankvollmachtVorschlag().map((o) => ({ wert: o.id, text: o.name }))); }
+  try { nimm('bankvollmacht', V.rowReferenceOptions('bank-power-of-attorney').map((o) => ({ wert: o.id, text: o.name }))); }
   finally { if (vorher === undefined) delete d.sektoren.advanceCare; else d.sektoren.advanceCare = vorher; }
   nimm('bedingung', ((V.bedingungskatalog() || {}).eintraege || []).map((e) => ({ wert: e.kennung, text: e.kennung })));
   nimm('mappeBereich', optionenAusHtml(V._mappeBereichAuswahlHTML(0)));   // Bereich je Zeile im Dialog „Dokumente ablegen“ (Mappe M1)
@@ -325,6 +344,12 @@ function sammeln(V) {
     const verweis = [];
     V._chipVerweisAuswahlFuellen({ appendChild: (o) => verweis.push({ wert: o.value, text: o.textContent }) });
     nimm('chipVerweis', verweis);
+  }
+  // Die Wahl der Fassung eines Eintrags ohne Vorbelegung beim Zusammenführen (22.12.2026), mit den Seitennamen beider Aufrufe.
+  if (typeof V._eintragFrageHTML === 'function') {
+    const zeile = { key: 'teil-d', offen: true, alt: null, neu: null, ort: { register: 'menschen' } }, T = V.STRINGS;
+    nimm('fassungEintrag', optionenAusHtml(V._eintragFrageHTML(zeile, T.fassungenVorherLabel, T.fassungenDateiLabel, '')));
+    nimm('fassungEintrag:geraet', optionenAusHtml(V._eintragFrageHTML(zeile, T.fassungenDateiLabel, T.fassungenGeraetLabel, '')));
   }
   // Die Auswahl einer Unterangabe am Chip (Stand, Sicherheit; _chipFelderVerdrahten), Optionen aus dem Template (Schema 109).
   if (typeof V.chipAngabenDef === 'function') {

@@ -1,0 +1,16 @@
+{
+ "modulTyp": "seitenAngaben",
+ "moduleVersion": 1,
+ "zweck": "Angaben aus Standards, die die Skripte der Dienstseiten (Pod, Austausch, Abholen) tragen; tools/lib/seiten-fertigen.js setzt sie vor der Auslieferung ein. Adressen von Codesystemen stehen in der Tabelle format-angaben, nicht hier.",
+ "beteiligungAusfuehrend": "performer",
+ "assertionTyp": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+ "signaturVorrang": [
+  "ES384",
+  "ES256"
+ ],
+ "podVokabulare": {
+  "lws": "https://www.w3.org/ns/lws#",
+  "lwsKontext": "https://www.w3.org/ns/lws/v1",
+  "dpv": "https://w3id.org/dpv#"
+ }
+}

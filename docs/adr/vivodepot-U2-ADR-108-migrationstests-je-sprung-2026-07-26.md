@@ -137,6 +137,54 @@ herkunft: invariante
 pruefung: tests/schema-governance-guard.test.js#u2-108-jeder-sprung-der-kette-hat-einen-eintrag
 ```
 
+## Nachtrag 24.12.2026: Der Kern behält die Schritte, die Namen stehen im Modul
+
+Die Stufen 25 bis 75 nannten frühere Bereiche und Felder im Kern. Sie stehen jetzt im Modul `altbestand-stufen` unter `stufen`, je Stufe
+eine Liste von Schritten mit ihren Angaben.
+
+- **Der Kern** behält die Reihenfolge der Stufen, ihre Bedingungen und die allgemeinen Schritte (`_UPGRADE_STEPS`): einen Verweis zur Liste machen,
+  Felder zu Zeilen, einen Text einer Auswahl zuordnen, ein Feld umziehen. Ein Schritt heißt nach dem, was er tut. Das Modul trägt keinen Code.
+- **Die Angaben sind Geschichte.** Sie nennen die Namen, die die Dateien damals trugen, und werden nie an heutige angeglichen. Sie kommen nur aus
+  den Modulen ab Werk, nie aus einem Depot.
+- **Fehlt eine Stufe oder eine Angabe,** hält die Umstellung vor der ersten Stufe mit `altbestand-fehlt` an, das ältere Depot bleibt
+  unverändert und nur lesbar. Ein Depot der heutigen Stufe öffnet wie bisher.
+- **Der Bau** vergleicht den Inhalt der Tabellen mit einer festen Prüfsumme (`ALTBESTAND_PRUEFSUMMEN`) und bricht bei einer fehlenden, verdrehten oder doppelten Zeile ab.
+  Eine neue Schemastufe ist ein Grund, sie zu erneuern, nie ein Wunsch, eine alte Zeile zu ändern.
+- **Die Lese-App** liest dieselbe Tabelle. In `lese-altbestand` steht nur noch, was es in der App nicht gibt: feste Zeilen-Kennungen, welche Unterfelder
+  Verweise sind, frühere Ja-Felder der Vorsorge.
+- **Die Sperre des Kerns** zählt frühere Bereiche und Felder in der Umstellung auch als einzelnes Wort, frühere Bereiche überall, wo sie aus `sektoren`
+  gelesen werden. Grenze: Ein früheres Unterfeld aus einem einzelnen Wort erkennt sie nicht.
+
+```konformitaet
+aussage:  Fehlt ein Schritt oder eine Angabe oder ist sie falsch geformt, wird ein älteres Depot nicht umgestellt und bleibt unverändert.
+zustand:  geprüft
+herkunft: U2-ADR-108, Nachtrag 24.12.2026
+pruefung: tests/upgrade-steps-from-module.test.js#[Upgrade steps·Guard] a missing step, a missing or a wrong statement stops the chain before the first stage
+```
+
+```konformitaet
+aussage:  Erfundene Namen wirken in jedem Schritt ohne Änderung am Kern.
+zustand:  geprüft
+herkunft: U2-ADR-108, Nachtrag 24.12.2026
+pruefung: tests/upgrade-steps-from-module.test.js#[Upgrade steps·Module] invented names work in every step without a change of the core
+```
+
+## Nachtrag 25.12.2026: Kein Schritt ersetzt eine Angabe oder lässt sie unsichtbar stehen
+
+- **Neben dem Feld steht höchstens ein früherer Text.** Steht dort schon ein anderer, bleibt er, und der neue kommt mit seiner Bezeichnung in die
+  Notiz der Person.
+- **Einzelfelder neben einer Liste, die es schon gibt,** beide Namen in einer Zeile, bloße Texte als Listenzeilen und Angaben in unerwarteter Form
+  bleiben nicht an Stellen, die niemand sieht: Sie werden zugeordnet oder stehen in der Notiz.
+- **Die Probe leitet ihre Fälle aus der Tabelle der Schritte ab.** Jede Stelle, die ein Schritt nennt, trägt eine eigene Angabe, auch bei belegtem Ziel
+  und in jeder unerwarteten Form. Eine neue Schrittart ohne ihre Stellen in der Probe macht sie rot.
+
+```konformitaet
+aussage:  Kein Schritt der Umstellung verliert eine Angabe, auch bei belegtem Ziel und unerwarteter Form.
+zustand:  geprüft
+herkunft: U2-ADR-108, Nachtrag 25.12.2026
+pruefung: tests/upgrade-every-step-keeps-every-entry.test.js#[Every step] a filled target, a different content and an unexpected form: every entry stands at a place that the person sees
+```
+
 ---
 
 *Vivodepot GmbH · Berlin · 26.07.2026*

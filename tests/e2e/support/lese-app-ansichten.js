@@ -12,7 +12,7 @@ const ANSICHTEN = Object.freeze({
   renderPasswort: 'ablauf',
   renderVollExport: 'ablauf',
   renderSituationOnly: 'renderSituationOnly(document.querySelector("[data-situation]") ? document.querySelector("[data-situation]").dataset.situation : "")',
-  renderNotfall: 'renderNotfall()',
+  renderQuickView: 'renderQuickView()',
   renderQrPdf: 'renderQrPdf({ titel: "Selbstauskunft für den Notfall mit einem sehr langen Titel", stand: "2026-11-03", bereiche: [] })',
   renderQrBereich: 'renderQrBereich({ bereichLabel: "Vermögen und Einkommen", felder: [], stand: "2026-11-03" })',
   renderEinfuegen: 'renderEinfuegen()',

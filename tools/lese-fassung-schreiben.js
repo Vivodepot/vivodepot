@@ -42,7 +42,7 @@ function fassungAusKern(kern) {
   const nummer = /^v(\d+)$/.exec(stand);
   if (!nummer) throw new Error('[lese-fassung] SCHALEN_STAND hat nicht die Form vNNNN: ' + stand);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) throw new Error('[lese-fassung] BUILD_DATUM hat nicht die Form JJJJ-MM-TT: ' + datum);
-  return { name: version + '.' + nummer[1], datum };
+  return { name: version + '.' + nummer[1], datum, stand };
 }
 
 /* Die Grenze einer Depot-Datei, wie der Kern sie rechnet: MAPPE_GESAMT_HARTE_GRENZE_BYTES mal dem Faktor in SICHERUNG_DATEI_MAX_BYTES. */
@@ -57,7 +57,8 @@ function grenzenBlockErzeugen(bytes) {
 }
 
 function blockErzeugen(f) {
-  return BEGIN + '\nconst LESE_FASSUNG = Object.freeze({ name: ' + JSON.stringify(f.name) + ', datum: ' + JSON.stringify(f.datum) + ' });\n' + END;
+  return BEGIN + '\nconst LESE_FASSUNG = Object.freeze({ name: ' + JSON.stringify(f.name) + ', datum: ' + JSON.stringify(f.datum) + ' });\n'
+    + 'const SCHALEN_STAND = ' + JSON.stringify(f.stand) + ';\n' + END;   // read by the PDF part that the reader takes from the main file: /Creator of every PDF (U2-ADR-476, 3)
 }
 
 function blockFinden(text, begin = BEGIN, end = END) {

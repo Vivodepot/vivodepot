@@ -44,3 +44,69 @@ Drei zusammenhängende Delta aus dem Chooser-/Türen-Aufräumen, in einem Durchg
 - **Positiv:** Bereich-Chooser zielgruppen-sauber; Notfall gebündelt + Bürger-erreichbar bei gewahrter Sanitäter-Trennung; „Ganzes Depot" ehrlich.
 - **Offen (Produktentscheidung):** ob die Sidebar-Position „Notfall" (Top-Cluster nach „Für einen Anlass") bleibt.
 - **Neutral:** Node-Suite 1174/1174 (+8), E2E 16/16, Krypto-Harness 24/0, Block-Pin `8d31c678…` + JWS-Pin `d0541ea7…` unverändert. Kein Push (eine Produktentscheidung).
+
+## Nachtrag 23.12.2026 — Modus, Texte und Gruppen der Notfall-Sicht kommen aus dem Modul `quick-view`
+
+**Anlass.** Entscheidung vom 19.12.2026: Der Kern trägt keine Inhalte. Für die Person ändert sich nichts.
+
+1. **Was umzieht.** Das Inhalts-Modul `quick-view` nennt den Modus und seine Farbe, die Texte, die Gruppen und ihre Reihenfolge, den Ort, an dem
+   „Angaben ändern“ beginnt, und die Rolle der Listen für die Betriebs-Seite. Kern und Lese-App lesen dasselbe Modul.
+2. **Regeln, die im Kern bleiben.** Die Sicht ist nur zum Lesen. Aus jeder anderen Ansicht heraus wird sie auf einem Weg verlassen
+   (`leaveQuickViewIfOpen`, vorher an jeder Stelle einzeln). Er wechselt nur den Modus und öffnet nie ein Depot. Kein Modul kann den Anker oder die Vollmacht ersetzen.
+3. **Fehlt eine Angabe,** wird nicht gebaut. Fehlt das Modul zur Laufzeit, öffnet und schließt die Sicht weiter, zeigt jede Angabe der Karte und sagt, dass
+   sie unvollständig ist. Eine Angabe, die keine Gruppe aufnimmt, steht am Ende, statt zu fehlen.
+4. **Stilklassen.** Die Klassen und Merkmale der Sicht heißen `quick-…`, `data-quick…` und `modus-quick`, in Kern, Lese-App, Grundstil und Schutz-Stil
+   zugleich; die Regeln selbst sind gleich. Das Muster der geschützten Selektoren (`geschuetztMuster`) nennt den neuen und den alten Namen: Ein
+   Erscheinungsbild kann die Notfall-Sicht weiter weder umgestalten noch verbergen.
+
+## Nachtrag 24.12.2026 — Der Kern findet vier Import-Formate an ihrer Rolle, nicht an ihrer Kennung
+
+**Anlass.** Entscheidung vom 19.12.2026: Der Kern trägt keine Inhalte. Für die Person ändert sich nichts.
+
+1. **Rolle.** Ein Format-Modul nennt in seinem Import die `role`: `whole-depot` (das ganze Depot), `earlier-app` (die Datei der früheren App),
+   `template-certificate` (das Zertifikat einer Vorlage, U2-ADR-404) oder `agreement-condition` (die Bedingung einer Vereinbarung, die mit einem Auszug reist). Der Knopf „alte App“, sein Text, die Art der Meldung und der Einlass der
+   Vorlagen-Zertifikate folgen der Rolle. Das Merkmal einer Datei mit mehreren Profilen nennt das Modul ebenfalls (`bundle`).
+2. **Fehlt die Rolle oder nennen sie zwei Module,** gibt es diesen Weg nicht, und der Kern rät nicht. Ein Rezept, dessen Modul die Arbeit einer Rolle
+   tut, ohne sie zu nennen, wird nicht gebaut. Ein Format aus einem Depot hat keine Rolle.
+   Ohne das Format der Bedingung geht ein Auszug mit Vereinbarung nicht hinaus, statt ohne seine Bedingung.
+
+```yaml
+konformitaet:
+  - aussage: >-
+      Modus, Texte und Gruppen der Notfall-Sicht stehen im Modul quick-view; fehlt eine Angabe, bricht der Bau ab.
+    zustand: erfuellt
+    herkunft: U2-ADR-059, Nachtrag 23.12.2026 Nr. 1, 3
+    pruefung:
+      - tests/quick-view-module.test.js "[quick-view] core and reader name no mode, no group and no text of the view"
+      - tests/quick-view-module.test.js "[quick-view·Build] every gap, a second module and a mode of the core stop the build"
+  - aussage: >-
+      Die Notfall-Sicht ist nur zum Lesen, und jede andere Ansicht verlässt sie auf demselben Weg, der nie ein Depot öffnet.
+    zustand: erfuellt
+    herkunft: U2-ADR-059, Nachtrag 23.12.2026 Nr. 2
+    pruefung:
+      - tests/quick-view-module.test.js "[quick-view·Way out] read only; every other view leaves it by the one way, and leaving opens no depot"
+      - tests/quick-view-module.test.js "[quick-view·Way out] a locked application stays locked: leaving brings back no data"
+  - aussage: >-
+      Keine Angabe der Karte geht in der Notfall-Sicht verloren, auch wenn das Modul fehlt oder sie keiner Gruppe zuordnet.
+    zustand: erfuellt
+    herkunft: U2-ADR-059, Nachtrag 23.12.2026 Nr. 3
+    pruefung:
+      - tests/quick-view-module.test.js "[quick-view·Strict] without the module it opens, shows every row, says that it is incomplete and closes"
+      - tests/quick-view-module.test.js "[quick-view·Second module] an invented module changes groups and order without a change of the core, and no row gets lost"
+  - aussage: >-
+      Ein Erscheinungsbild kann keine Regel an die Notfall-Sicht setzen, weder unter dem neuen noch unter dem alten Klassennamen.
+    zustand: erfuellt
+    herkunft: U2-ADR-059, Nachtrag 23.12.2026 Nr. 4
+    pruefung:
+      - tests/grundstil.test.js "[Grundstil·Rot-Beweis] ein Erscheinungsbild kann den Schutz-Stil weder tragen noch seine Selektoren setzen"
+  - aussage: >-
+      Der Kern findet die Übernahme aus der früheren App, das ganze Depot, das Vorlagen-Zertifikat und die Bedingung einer Vereinbarung an der Rolle, die das Format-Modul nennt; ohne Rolle
+      oder mit zwei gleichen gibt es den Weg nicht, und ein solches Rezept wird nicht gebaut.
+    zustand: erfuellt
+    herkunft: U2-ADR-059, Nachtrag 24.12.2026 Nr. 1, 2
+    pruefung:
+      - tests/format-roles.test.js "[Roles·Invented module] another name and another mark work the same without a change in the kernel"
+      - tests/format-roles.test.js "[Roles·Red] without the role or with the same role twice there is no way in and no guess"
+      - tests/format-roles.test.js "[Roles·Build] a product does not build when a role is missing or named twice"
+      - tests/format-roles.test.js "[Roles·Agreement] the condition carries the name of the module; under another name it works the same, without the module nothing goes out silently"
+```

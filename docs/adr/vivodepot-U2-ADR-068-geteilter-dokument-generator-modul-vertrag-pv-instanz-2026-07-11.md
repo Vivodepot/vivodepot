@@ -99,3 +99,8 @@ zwei Änderungen, wenn verschiedene Instrument-Typen getrennt sichtbar sein soll
 ## Nachtrag 04.10.2026
 
 Die Ankündigung, die PV-Ausgabe warte auf eine anwaltliche Freigabe, gilt nicht mehr. Stand: Die PV wird im v1.0 ohne anwaltliche Freigabe ausgeliefert, s. U2-ADR-066 Nachtrag 4 (22.07.2026).
+
+## Nachtrag 23.12.2026
+
+Die Instanzen des Generators stehen in einem Register (`DOCUMENT_ENGINES`), ihre Beschreibung im Inhalts-Modul `vorsorge-ablauf`. Einzelheiten:
+U2-ADR-345, Nachtrag 23.12.2026.

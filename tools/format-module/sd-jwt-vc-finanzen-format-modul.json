@@ -17,10 +17,13 @@
       "dateiname",
       "sensibelOpt",
       "eudiw",
+      "presentation",
       "toast",
-      "baue"
+      "baue",
+      "feldTabelle"
     ],
     "id": "sd-jwt-vc-finanzen",
+    "release": "none",
     "kategorie": "sektor",
     "sektor": "finance",
     "mime": "application/dc+sd-jwt",
@@ -30,9 +33,34 @@
     "dateiname": "dateinameFinanzen",
     "sensibelOpt": true,
     "eudiw": true,
+    "presentation": "urn:vivodepot:finanzen",
     "baue": {
-      "wandler": "sd-jwt-vc-finanzen.baue@1"
+      "wandler": "angaben-schreiben.baue@1",
+      "mit": {
+        "huelle": {
+          "vct": "urn:vivodepot:finanzen",
+          "iss": "urn:vivodepot:selbstauskunft",
+          "iat": {
+            "aus": "zeitpunkt",
+            "sekunden": true
+          },
+          "_hinweis": {
+            "aus": "angabe",
+            "format": "vc-finanzen",
+            "angabe": "hinweis"
+          },
+          "_sd_felder": {
+            "aus": "offenlegbar",
+            "von": "claims"
+          },
+          "claims": {
+            "aus": "zuordnung",
+            "zuordnung": "vc-finanzen"
+          }
+        }
+      }
     },
+    "feldTabelle": "vc-finanzen",
     "texte": {
       "toast": "exportFinanzenFertig"
     },
@@ -56,10 +84,34 @@
     "sektor": "finance",
     "akzeptiert": ".json,application/json,.sd-jwt,application/dc+sd-jwt",
     "erkennen": {
-      "wandler": "sd-jwt-vc-finanzen.erkennen@1"
+      "wandler": "json-form.erkennen@1",
+      "mit": {
+        "leser": "claims",
+        "alle": [
+          {
+            "feld": "vct",
+            "gleich": [
+              "urn:vivodepot:finanzen"
+            ]
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "sd-jwt-vc-finanzen.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "claims",
+        "wurzel": [
+          "claims",
+          "."
+        ],
+        "felder": [
+          {
+            "zuordnung": "vc-finanzen",
+            "aus": "."
+          }
+        ]
+      }
     },
     "texteGetter": {
       "label": "importFinanzenLabel"

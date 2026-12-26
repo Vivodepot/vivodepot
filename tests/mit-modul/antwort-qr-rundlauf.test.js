@@ -5,6 +5,7 @@
    Datei-JWE, und die Antwort öffnet sich zum selben Datensatz. Hier unter tests/mit-modul/, weil jsQR ein externes Modul ist.
    [Antwort·QR·Krypto-unverändert] hält den ANTWORT-JWE-BLOCK per Abdruck auf dem Stand vor diesem Bau fest. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,7 +17,7 @@ const { gifZuRgba } = require('../helfer/gif-rgba.js');
 const { datensatzAusJwe } = require('../helfer/antwort-datensatz.js');
 
 const WURZEL = path.join(__dirname, '..', '..');
-const KERN = fs.readFileSync(path.join(WURZEL, 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(WURZEL, 'vivodepot.html'));
 const PW_DEPOT = 'Antwort-QR-Probe-2026!';
 const EINMAL = 'Einmal-QR-7fQ2-kP9x-Lm4Z';
 

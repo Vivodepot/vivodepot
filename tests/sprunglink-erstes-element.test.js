@@ -71,7 +71,10 @@ function leseMaengel(html) {
 }
 
 test('[Sprunglink·Kern] das erste fokussierbare Element in #app ist ein Sprunglink auf <main id="content" tabindex="-1">', () => {
-  assert.deepEqual(kernMaengel(lies('vivodepot.html')), []);
+  // Der Text kommt beim Bau aus dem Sprachmodul, der Name darin aus der Marke; geprüft wird der gefüllte Kern.
+  const { DE_MODUL_PFAD, MARKE_VIVODEPOT_PFAD } = require('../tools/lib/vier-produkte.js');
+  const module = [DE_MODUL_PFAD, MARKE_VIVODEPOT_PFAD].map((p) => JSON.parse(fs.readFileSync(p, 'utf8')));
+  assert.deepEqual(kernMaengel(require('../tools/lib/produkt-text-erzeugen.js')._vorStartTexteAufText(lies('vivodepot.html'), module, 'vivodepot.html')), []);
 });
 
 test('[Sprunglink·Kern] der Text steht auf Deutsch und Englisch', () => {
@@ -102,7 +105,8 @@ test('[Sprunglink·Klasse] jede HTML-Anwendung hat einen Sprunglink als erstes E
   const offen = [];
   for (const d of anwendungen()) {
     if (GEPRUEFT_ANDERS.has(d) || AUSNAHMEN[d]) continue;
-    const html = lies(d);
+    // Das Studio trägt im Markup nur die Kennung, der Lader setzt den Text beim Start; geprüft wird die Lesefassung mit dem Text des Moduls.
+    const html = d === 'vivodepot-studio.html' ? require('./studio-lesefassung.js').studioLesefassung() : lies(d);
     const f = sprunglinkMaengel(html, html.search(/<body\b/));
     if (f.length) offen.push(d + ': ' + f.join('; '));
   }

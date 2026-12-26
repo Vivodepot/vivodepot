@@ -245,7 +245,7 @@ function _dokumenteEinlesen(V, dokumente, ordner) {
     const bytes = fs.readFileSync(path.join(ordner, dok.datei));
     if (dok.autoritativ) {
       const id = V.importAutoritativDokument(bytes.toString('utf8'), new Uint8Array(bytes));
-      if (!id) throw new Error('documents: ' + dok.datei + ' ist kein vom Kern anerkanntes autoritatives Dokument (MED_DOK_TYPEN).');
+      if (!id) throw new Error('documents: ' + dok.datei + ' ist kein vom Kern anerkanntes autoritatives Dokument (Module der Art dokumenttyp@1).');
     } else {
       if (!dok.mime || !dok.beschriftung) throw new Error('documents: ' + dok.datei + ' braucht mime und beschriftung.');
       const inhalt = 'data:' + dok.mime + ';base64,' + bytes.toString('base64');
@@ -369,8 +369,8 @@ function vorfuehrungNutzlastErzeugen({ sprache = 'de', szenen, daten, V, dokumen
   for (const k of ['streifen', 'tippen', 'leerlaufHinweis', 'weiterAnsehen', 'gesperrt', 'schliessen', 'notizLabel', 'mehr', 'weniger']) {
     if (typeof texte[k] !== 'string' || !texte[k].trim()) throw new Error('showcase-szenen.json: Text ' + k + ' (' + sprache + ') fehlt.');
   }
-  const ansichten = V.VORFUEHRUNG_ANSICHTEN;
-  if (!Array.isArray(ansichten)) throw new Error('Der Kern kennt VORFUEHRUNG_ANSICHTEN nicht — ohne AB_WERK_SHOWCASE-Abschnitt keine Vorführung.');
+  const ansichten = V.vorfuehrungAnsichten && V.vorfuehrungAnsichten();
+  if (!Array.isArray(ansichten)) throw new Error('Der Kern kennt vorfuehrungAnsichten nicht — ohne AB_WERK_SHOWCASE-Abschnitt keine Vorführung.');
   const stationen = (szenen.stationen || []).map((st, i) => {
     if (!ansichten.includes(st.ansicht)) throw new Error('Station ' + (i + 1) + ': Ansicht „' + st.ansicht + '" kennt der Kern nicht.');
     if (st.ansicht === 'bereich' && !V.SEKTOR_BY_ID[st.ziel]) throw new Error('Station ' + (i + 1) + ': Bereich „' + st.ziel + '" gibt es nicht.');
@@ -465,7 +465,7 @@ function main(argv) {
   const { text } = vorfuehrungDateiErzeugen({ sprache, produktText, daten, szenen: szenenDaten, dokumentOrdner });
   fs.mkdirSync(ziel, { recursive: true });
   fs.writeFileSync(path.join(ziel, 'vivodepot.html'), text, 'utf8');
-  for (const f of ['sw.js', 'manifest.webmanifest']) fs.copyFileSync(path.join(REPO, f), path.join(ziel, f));
+  for (const f of ['sw.js', 'manifest.webmanifest']) require('./lib/app-angaben.js').gefertigtKopieren(path.join(REPO, f), path.join(ziel, f));
   console.log('Vorführung (' + sprache + ') geschrieben: ' + ziel);
 }
 

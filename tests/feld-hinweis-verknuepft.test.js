@@ -98,9 +98,6 @@ test('[Feld-Hinweis·Rot-Beweis] der Kern vor dem Helfer (a8243ba7e) hat unverkn
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'feld-hinweis-'));
   try {
     const alt = path.join(tmp, 'vivodepot.html');
-    // Der alte Kern kennt die Region AB_WERK_KI_KORPUS (U2-ADR-507 Nachtrag, 29.10.2026) nicht, das heutige Rezept backt sie aber.
-    // Eine leere Region vor AB_WERK_DOKUMENTE_DE macht ihn backbar; der alte Kern liest die Konstante nie, am Befund ändert sie nichts.
-    const KI_REGION = '/* AB_WERK_KI_KORPUS:BEGIN */\nconst AB_WERK_KI_KORPUS = null;\n/* AB_WERK_KI_KORPUS:END */\n';
     const altText = vorher('vivodepot.html');
     assert.ok(altText.includes('/* AB_WERK_DOKUMENTE_DE:BEGIN */'), 'Vorbedingung: der alte Kern trägt die Region AB_WERK_DOKUMENTE_DE');
     // Seit dem Assistenten-Urteil W03 (07.11.2026) trägt das Rezept keinen `optionenAus`-Verweis mehr; der alte Kern wirft dann in
@@ -108,15 +105,17 @@ test('[Feld-Hinweis·Rot-Beweis] der Kern vor dem Helfer (a8243ba7e) hat unverkn
     // Assistenten einen Verweis trägt. Am Befund (Hinweise ohne Verknüpfung) ändert das nichts.
     const ALT_WACHE = 'function _wizardOptionenAusMaterialisieren(wizardsAngewandt) {';
     const NEU_WACHE = ALT_WACHE + "\n  wizardsAngewandt = wizardsAngewandt && JSON.stringify(AB_WERK_WIZARD_QUELLEN).includes('\"optionenAus\"');";
-    let altKern = altText.includes('/* AB_WERK_KI_KORPUS:BEGIN */') ? altText : altText.replace('/* AB_WERK_DOKUMENTE_DE:BEGIN */', KI_REGION + '/* AB_WERK_DOKUMENTE_DE:BEGIN */');
-    // Ebenso die Region der Prüfmodule (02.12.2026): das heutige Rezept backt das FHIR-Prüfmodul; der alte Kern liest die
-    // Konstante nie, am Befund ändert die leere Region nichts.
-    const PRUEF_REGION = '/* AB_WERK_PRUEFMODUL_QUELLEN:BEGIN */\nconst AB_WERK_PRUEFMODUL_QUELLEN = Object.freeze([]);\n/* AB_WERK_PRUEFMODUL_QUELLEN:END */\n';
-    if (!altKern.includes('/* AB_WERK_PRUEFMODUL_QUELLEN:BEGIN */')) altKern = altKern.replace('/* AB_WERK_DOKUMENTE_DE:BEGIN */', PRUEF_REGION + '/* AB_WERK_DOKUMENTE_DE:BEGIN */');
-    // Ebenso die Region der Rechtsraum-Texte (04.12.2026): das heutige Rezept backt die Texte je Rechtsraum und Sprache; der alte
-    // Kern liest die Konstante nie, am Befund ändert die leere Region nichts.
-    const RR_TEXT_REGION = '/* AB_WERK_RECHTSRAUM_TEXTSATZ:BEGIN */\nconst AB_WERK_RECHTSRAUM_TEXTSATZ = Object.freeze([]);\n/* AB_WERK_RECHTSRAUM_TEXTSATZ:END */\n';
-    if (!altKern.includes('/* AB_WERK_RECHTSRAUM_TEXTSATZ:BEGIN */')) altKern = altKern.replace('/* AB_WERK_DOKUMENTE_DE:BEGIN */', RR_TEXT_REGION + '/* AB_WERK_DOKUMENTE_DE:BEGIN */');
+    // Das heutige Rezept backt Ab-Werk-Regionen, die der alte Kern nicht kennt. Jede, die ihm fehlt, bekommt er leer aus dem heutigen Kern vor
+    // AB_WERK_DOKUMENTE_DE. Am Befund ändern sie nichts. Trägt er die Tabelle noch selbst, ohne Region,
+    // steht die Region an deren Stelle, und die alte Tabelle behält nur einen anderen Namen.
+    let altKern = altText;
+    for (const [region, name, inhalt] of fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8').matchAll(/\/\* (AB_WERK_[A-Z_]+):BEGIN \*\/\n([\s\S]*?)\/\* \1:END \*\/\n/g)) {
+      if (altKern.includes('/* ' + name + ':BEGIN */')) continue;
+      assert.match(inhalt, /^const \w+ = (null|\[\]|Object\.freeze\(\[\]\));\n$/, name + ': im heutigen Kern leer');
+      const eigene = new RegExp('^const ' + name + '\\b', 'm');
+      altKern = eigene.test(altKern) ? altKern.replace(eigene, () => region + 'const _ALT_' + name)
+        : altKern.replace('/* AB_WERK_DOKUMENTE_DE:BEGIN */', () => region + '/* AB_WERK_DOKUMENTE_DE:BEGIN */');
+    }
     assert.ok(altKern.includes(ALT_WACHE), 'Vorbedingung: der alte Kern trägt _wizardOptionenAusMaterialisieren');
     altKern = altKern.replace(ALT_WACHE, NEU_WACHE);
     // Das heutige Erscheinungsbild-Modul setzt die Feldkante (--feld-kante, Bildblatt 25.11.2026), die der alte Kern noch nicht kennt.
@@ -137,6 +136,10 @@ test('[Feld-Hinweis·Rot-Beweis] der Kern vor dem Helfer (a8243ba7e) hat unverkn
       altKern = altKern.replace('"--feld-rahmen-dialog",', '"--feld-rahmen-dialog",' + L.map((t) => '"' + t + '",').join(''))
         .replace("'--feld-rahmen-dialog': 'rahmen',", "'--feld-rahmen-dialog': 'rahmen', " + L.map((t) => "'" + t + "': 'farbe',").join(' '));
     }
+    // Ebenso die drei Abschnitte, die das Erscheinungsbild-Modul seit dem 23.12.2026 trägt (PDF-Farben, Farbwerte, Zeichen, symbols, glyphs, measures).
+    const ALT_SCHLUESSEL = '"schluessel": ["modulTyp","id","basis","hochkontrast","dunkel","layout","stil","schriften"],';
+    assert.ok(altKern.includes(ALT_SCHLUESSEL), 'Vorbedingung: der alte Kern trägt die Schlüssel des Erscheinungsbild-Moduls');
+    altKern = altKern.replace(ALT_SCHLUESSEL, ALT_SCHLUESSEL.replace('"schriften"]', '"schriften","pdf","farbwerte","zeichen","symbols","glyphs","measures"]'));
     fs.writeFileSync(alt, altKern);
     const { fehler, gezaehlt } = pruefe(ladeV({ htmlPfad: alt, backen: true }), 'alt');
     assert.ok(gezaehlt > 100, 'der alte Kern rendert keine Felder mit Hinweis — der Rot-Beweis prüft nichts');
@@ -146,10 +149,9 @@ test('[Feld-Hinweis·Rot-Beweis] der Kern vor dem Helfer (a8243ba7e) hat unverkn
 
 /* Klassenschutz. Hinweise ohne eigenes Eingabefeld (Erklärtexte, Statusansagen) sind keine Feldhinweise im Sinne des Befunds. */
 const AUSNAHMEN = [
-  { wortlaut: "'<p class=\"feld-hint\">' + escapeHTML(herkunft) + '</p>'", grund: 'Herkunftsangabe der Krisenvorsorge-Liste, kein Eingabefeld' },
-  { wortlaut: "'<p class=\"feld-hint\">' + escapeHTML(STRINGS.krisenvorsorgeBedarfQuelle) + '</p>'", grund: 'Quellenangabe, kein Eingabefeld' },
+  { wortlaut: "'<p class=\"feld-hint\">' + escapeHTML(say(ueberschrieben ? 'entered' : 'derived')) + '</p>'", grund: 'Herkunftsangabe der Krisenvorsorge-Liste, kein Eingabefeld' },
+  { wortlaut: "'<p class=\"feld-hint\">' + escapeHTML(say('source')) + '</p>'", grund: 'Quellenangabe, kein Eingabefeld' },
   { wortlaut: "'<p class=\"feld-hint\">' + escapeHTML(STRINGS.k9VorlageHerkunftText", grund: 'Herkunft einer Vorlage, kein Eingabefeld' },
-  { wortlaut: "'<p class=\"feld-hint\" id=\"zus-suche-hint\">'", grund: 'schon verknüpft: das Suchfeld trägt aria-describedby="zus-suche-hint"' },
   { wortlaut: "'<p class=\"feld-hint feld-pruefintervall-hinweis\">'", grund: 'Statusansage zum Prüfrhythmus einer Modul-Definition, kein Hinweis zur Eingabe' },
   { wortlaut: "'<p class=\"feld-hint\" data-name-getrennt-hinweis=\"1\">'", grund: 'Hinweis über dem ganzen Personenformular, kein einzelnes Feld' },
 ];

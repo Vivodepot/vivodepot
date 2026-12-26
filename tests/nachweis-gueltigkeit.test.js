@@ -42,19 +42,19 @@ test('[Nachweis-Gültigkeit] die Felder aller drei Datenmodelle werden gelesen; 
 
 test('[Nachweis-Gültigkeit] die echten Fixtures: EDC nennt „gültig ab“, ob3-complete den Status, ohne Netz', () => {
   const { V } = ladeKern({ backen: true });
-  const edc = V.BILDUNG_DOK_TYPEN.find((d) => d.typ === 'edc');
-  const ob3 = V.BILDUNG_DOK_TYPEN.find((d) => d.typ === 'ob3');
+  const edc = V.HELD_ORIGINALS.find((d) => d.typ === 'edc');
+  const ob3 = V.HELD_ORIGINALS.find((d) => d.typ === 'ob3');
   for (const f of ['edci-europass-certofpart-signed.jsonld', 'edci-europass-mc-signed.jsonld', 'edci-europass-certofpart-unsigned.jsonld']) {
-    const g = V.nachweisGueltigkeit(edc.credential(textVon(f)), JETZT);
+    const g = V.nachweisGueltigkeit(edc.content(textVon(f)), JETZT);
     assert.ok(g && g.ab && !g.bis && !g.abgelaufen && !g.status, f);
   }
-  const g = V.nachweisGueltigkeit(ob3.credential(textVon('ob3-complete.json')), JETZT);
+  const g = V.nachweisGueltigkeit(ob3.content(textVon('ob3-complete.json')), JETZT);
   assert.equal(g.bis, '2030-01-01T00:00:00Z');
   assert.deepEqual(g.statusTypen, ['1EdTechRevocationList']);
   const saetze = V.nachweisGueltigkeitSaetze(g).map((x) => x.text);
   assert.ok(saetze.includes(V.STRINGS.nachweisStatusUngeprueft));
   for (const f of ['ob3-simple.jwt', 'ob3-simple-jwt.png', 'ob3-simple-json.svg']) {
-    assert.ok(V.nachweisGueltigkeit(ob3.credential(textVon(f)), JETZT).ab, f + ': validFrom auch aus JWT, PNG und SVG');
+    assert.ok(V.nachweisGueltigkeit(ob3.content(textVon(f)), JETZT).ab, f + ': validFrom auch aus JWT, PNG und SVG');
   }
 });
 
@@ -67,13 +67,13 @@ test('[Nachweis-Gültigkeit·Ansicht] ein abgelaufener Badge zeigt es im Dialog 
   assert.ok(alt && gut, 'Vorbedingung: beide liegen als Original vor');
   k.V.flowMappeVorschau(alt);
   const m = k.document.getElementById('modal-inhalt').innerHTML;
-  assert.ok(m.includes(k.V.STRINGS.nachweisAbgelaufen), 'Dialog: abgelaufen');
+  assert.ok(m.includes(k.V.STRINGS.nachweisAbgelaufen.replace('{datum}', '')), 'Dialog: abgelaufen');
   assert.ok(m.includes(k.V.STRINGS.nachweisStatusUngeprueft), 'Dialog: Status nicht geprüft');
   const liste = k.V.mappeListeHTML(k.V.getData().mappe || []);
   assert.equal((liste.match(/data-nachweis-abgelaufen/g) || []).length, 1, 'Liste: genau der abgelaufene trägt die Marke');
   k.V.flowMappeVorschau(gut);
   const m2 = k.document.getElementById('modal-inhalt').innerHTML;
-  assert.ok(m2.includes(k.V.STRINGS.nachweisGueltigBis) && !m2.includes(k.V.STRINGS.nachweisAbgelaufen), 'gültig: „gültig bis“, nicht abgelaufen');
+  assert.ok(m2.includes(k.V.STRINGS.nachweisGueltigBis.replace('{datum}', '')) && !m2.includes(k.V.STRINGS.nachweisAbgelaufen.replace('{datum}', '')), 'gültig: „gültig bis“, nicht abgelaufen');
 });
 
 test('[Nachweis-Gültigkeit·Ablage und Weitergabe] beim Ablegen und beim Herunterladen stehen „abgelaufen“ und der Status-Satz da', async () => {
@@ -81,13 +81,13 @@ test('[Nachweis-Gültigkeit·Ablage und Weitergabe] beim Ablegen und beim Herunt
   await mitDepot(k);
   const t = toasts(k.V);
   k.V.flowImportAutoritativ('openbadges-3-extern', ABGELAUFEN, null);
-  assert.ok(t.some((x) => x.art === 'warn' && x.text.startsWith(k.V.STRINGS.nachweisAbgelaufen)), 'Ablage: abgelaufen');
+  assert.ok(t.some((x) => x.art === 'warn' && x.text.startsWith(k.V.STRINGS.nachweisAbgelaufen.replace('{datum}', ''))), 'Ablage: abgelaufen');
   assert.ok(t.some((x) => x.text === k.V.STRINGS.nachweisStatusUngeprueft), 'Ablage: Status');
   const id = (k.V.getData().mappe || []).find((e) => e.autoritativ).id;
   t.length = 0;
   await k.V.flowMappeOriginalHerunterladen(id);
   await warteAufDateien(k, 1);
-  assert.ok(t.some((x) => x.art === 'warn' && x.text.startsWith(k.V.STRINGS.nachweisAbgelaufen)), 'Weitergabe: abgelaufen');
+  assert.ok(t.some((x) => x.art === 'warn' && x.text.startsWith(k.V.STRINGS.nachweisAbgelaufen.replace('{datum}', ''))), 'Weitergabe: abgelaufen');
   assert.ok(t.some((x) => x.text === k.V.STRINGS.nachweisStatusUngeprueft), 'Weitergabe: Status');
   assert.equal(Buffer.compare(await k.bytes(0), Buffer.from(ABGELAUFEN)), 0, 'das Original geht unverändert hinaus — ein Hinweis, keine Sperre');
 });
@@ -97,24 +97,24 @@ test('[Nachweis-Gültigkeit·Ablage und Weitergabe] beim Ablegen und beim Herunt
 // Jeder Typ gehaltener Nachweise hat einen Leser; jeder Importweg, der Nachweise hält, legt einen solchen Typ ab.
 function waechter(V) {
   const m = [];
-  for (const d of V.BILDUNG_DOK_TYPEN) if (typeof d.credential !== 'function') m.push('Typ ' + d.typ + ' ohne Leser credential(text)');
-  const gedeckt = new Set(V.BILDUNG_DOK_TYPEN.map((d) => d.uebernahmeFormat));
+  for (const d of V.HELD_ORIGINALS) if (typeof d.content !== 'function') m.push('Typ ' + d.typ + ' ohne Leser content(text)');
+  const gedeckt = new Set(V.HELD_ORIGINALS.map((d) => d.uebernahmeFormat));
   const medizin = new Set(['fhir-lab']);   // hält Befunde (FHIR), keine Credentials — eigener Typ, eigene Anzeige
-  for (const f of V.IMPORT_FORMATE) if (f.autoritativDoc && !medizin.has(f.id) && !gedeckt.has(f.id)) m.push('Importweg ' + f.id + ' hält Nachweise, aber kein Typ mit Leser legt sie ab');
+  for (const f of V.formatListe('import')) if (f.autoritativDoc && !medizin.has(f.id) && !gedeckt.has(f.id)) m.push('Importweg ' + f.id + ' hält Nachweise, aber kein Typ mit Leser legt sie ab');
   return m;
 }
 
 test('[Nachweis-Gültigkeit·Wächter] jeder Typ gehaltener Nachweise hat einen Leser, jeder haltende Importweg einen Typ', () => {
   const { V } = ladeKern({ backen: true });
-  assert.ok(V.BILDUNG_DOK_TYPEN.length >= 2, 'Vorbedingung: Typen gefunden');
+  assert.ok(V.HELD_ORIGINALS.length >= 2, 'Vorbedingung: Typen gefunden');
   assert.deepEqual(waechter(V), []);
 });
 
 test('[Nachweis-Gültigkeit·Wächter·Rot-Beweis] ein Typ ohne Leser und ein haltender Importweg ohne Typ sind rot', () => {
   const { V } = ladeKern({ backen: true });
-  const ohneLeser = { BILDUNG_DOK_TYPEN: [...V.BILDUNG_DOK_TYPEN, { typ: 'sdjwt', uebernahmeFormat: 'x' }], IMPORT_FORMATE: V.IMPORT_FORMATE };
-  assert.deepEqual(waechter(ohneLeser), ['Typ sdjwt ohne Leser credential(text)']);
-  const neuerWeg = { BILDUNG_DOK_TYPEN: V.BILDUNG_DOK_TYPEN, IMPORT_FORMATE: [...V.IMPORT_FORMATE, { id: 'sd-jwt-vc-extern', autoritativDoc: true }] };
+  const ohneLeser = { HELD_ORIGINALS: [...V.HELD_ORIGINALS, { typ: 'sdjwt', uebernahmeFormat: 'x' }], formatListe: V.formatListe };
+  assert.deepEqual(waechter(ohneLeser), ['Typ sdjwt ohne Leser content(text)']);
+  const neuerWeg = { HELD_ORIGINALS: V.HELD_ORIGINALS, formatListe: () => [...V.formatListe('import'), { id: 'sd-jwt-vc-extern', autoritativDoc: true }] };
   assert.deepEqual(waechter(neuerWeg), ['Importweg sd-jwt-vc-extern hält Nachweise, aber kein Typ mit Leser legt sie ab']);
 });
 

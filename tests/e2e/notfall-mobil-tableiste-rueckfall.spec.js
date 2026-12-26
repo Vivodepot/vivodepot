@@ -2,7 +2,7 @@
 /* Die untere Tableiste schaltet das Erscheinungsbild nicht ab (05.11.2026)
    ───────────────────────────────────────────────────────────────────────────────────────────────
    Befund NOTFALL-MOBIL-TABLEISTE-RUECKFALL: bei 390 px fiel die ganze Anwendung auf ungestaltetes HTML zurück, sobald die Mitte der
-   geschützten Notfall-Ansicht (.notfall-rahmen, data-schutz) hinter der festen unteren Tableiste (#bottom-tabs) lag. Die Laufzeitprobe
+   geschützten Notfall-Ansicht (.quick-frame, data-schutz) hinter der festen unteren Tableiste (#bottom-tabs) lag. Die Laufzeitprobe
    des Erscheinungsbilds prüft den Mittelpunkt mit elementFromPoint; die Tableiste gehört zum Rahmen der App, stand aber nicht in
    ueberdeckenErlaubt. Ob es traf, hing allein von der Höhe der Ansicht ab, also von der Menge der eingetragenen Angaben.
 
@@ -23,8 +23,8 @@ async function notfallOeffnen(browser, url) {
   await h.oeffneApp(page, { url });
   await h.depotAnlegenSchnell(page, { pw: 'e2e-passwort-123' });
   for (let k = 0; k < 3; k++) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(150); }
-  await page.evaluate(() => document.querySelector('.sidebar [data-notfall]').click());
-  await expect(page.locator('.notfall-rahmen')).toBeVisible();
+  await page.evaluate(() => document.querySelector('.sidebar [data-quick]').click());
+  await expect(page.locator('.quick-frame')).toBeVisible();
   await expect(page.locator('#bottom-tabs')).toBeVisible();
   return { kontext, page };
 }
@@ -34,7 +34,7 @@ async function notfallMitteUnten(browser) {
   expect(leiste, 'Voraussetzung: die Tableiste hat Leistenform').toBeLessThanOrEqual(Math.min(96, 844 / 8));
   // Höhe so wählen, dass die Mitte der Ansicht 30 px über dem unteren Rand liegt — dort steht die Tableiste.
   await page.evaluate(() => {
-    const el = document.querySelector('.notfall-rahmen');
+    const el = document.querySelector('.quick-frame');
     const r = el.getBoundingClientRect();
     const ziel = 2 * (innerHeight - 30 - r.top);
     const fueller = document.createElement('div');
@@ -42,7 +42,7 @@ async function notfallMitteUnten(browser) {
     el.appendChild(fueller);
   });
   const oben = await page.evaluate(() => {
-    const r = document.querySelector('.notfall-rahmen').getBoundingClientRect();
+    const r = document.querySelector('.quick-frame').getBoundingClientRect();
     const o = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return o && o.closest('#bottom-tabs') ? 'bottom-tabs' : (o && o.className);
   });
@@ -85,7 +85,7 @@ test('Gegenprobe: das Modul zieht die Tableiste auf 100vh — dann gilt die Übe
     _ebModulBlatt.insertRule('.bottom-tabs { height: 100vh; }', _ebModulBlatt.cssRules.length);
     document.body.appendChild(document.createElement('div'));   // stößt die Laufzeitprobe an wie jede Änderung am Baum
     const b = document.getElementById('bottom-tabs').getBoundingClientRect();
-    const n = document.querySelector('.notfall-rahmen').getBoundingClientRect();
+    const n = document.querySelector('.quick-frame').getBoundingClientRect();
     const o = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2);
     return { hoehe: b.height, oben: !!(o && o.closest('#bottom-tabs')) };
   });

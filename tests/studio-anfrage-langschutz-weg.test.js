@@ -11,8 +11,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
 const { webcrypto } = require('node:crypto');
 const { ladeGenerator } = require('./load-generator.js');
+const { mitRegister } = require('./helfer/studio-register-probe.js');
 
 function studio(optionen) {
   const g = ladeGenerator(optionen);
@@ -93,10 +96,8 @@ test('[Studio·Langschutz·Assistent] mit Zertifikat und sensiblem Feld steht de
 
 test('[Studio·Langschutz·Modul] ein Feld, das ein Modul mitbringt, löst den Chip über seine Kennzeichnung aus, ohne Bereichsliste', () => {
   // (a) ein Bereich, den das Studio nicht kennt, über den FELDKATALOG mit der Marke 1 (so schreibt ihn der Erzeuger)
-  const html = ladeGenerator().html;
-  const zeile = '  ["kuenftigesmodul.diagnose","kuenftigesmodul","Diagnose",{"en":"Diagnosis"},1],\n';
-  const a = html.indexOf('const FELDKATALOG = Object.freeze([\n') + 'const FELDKATALOG = Object.freeze([\n'.length;
-  const s = studio({ html: html.slice(0, a) + zeile + html.slice(a) });
+  const zeile = ['kuenftigesmodul.diagnose', 'kuenftigesmodul', 'Diagnose', { en: 'Diagnosis' }, 1];
+  const s = studio({ html: mitRegister(fs.readFileSync(path.join(__dirname, '..', 'vivodepot-studio.html'), 'utf8'), (r) => { r.feldkatalog.unshift(zeile); }) });
   assert.equal(s.x('FELDKATALOG.find((f) => f.kennung === "kuenftigesmodul.diagnose").sensibel'), true);
   assert.equal(fachebene(s, ['kuenftigesmodul.diagnose'], 'schluesselpaar'), true);
   // (b) ein eigenes Feld der Vorlage mit `sensibel: true` (aus einem geladenen Template, normalisierung reicht es durch)
@@ -115,8 +116,6 @@ test('[Studio·Langschutz·Modul] ein Feld, das ein Modul mitbringt, löst den C
 });
 
 test('[Studio·Langschutz·Empfohlen] neben dem Chip steht nur das Kennzeichen „empfohlen“ (Siegel-Muster), kein Erklärsatz; beide Texte kommen aus dem Textsatz-Modul', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
   const s = studio();
   const modul = (sprache) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', `textsatz-${sprache}-studio-modul.json`), 'utf8')).texte;
   for (const id of ['anf', 'aa']) {

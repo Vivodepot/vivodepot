@@ -83,7 +83,7 @@ test('[U2-ADR-269·Rot] _instrumentTypLabel fragt die Rolle, nennt \'typ\' nicht
   const { V, src } = ladeKern();
   const rumpf = src.slice(src.indexOf('function _instrumentTypLabel'),
     src.indexOf('function _instrumentGateFeldId'));
-  assert.ok(rumpf.includes("bereichListenUnterfeldHatRolle('advanceCare', f.id, 'instrumentTypUnterfeld')"),
+  assert.ok(rumpf.includes("bereichListenUnterfeldHatRolle(_VORSORGE_ORTE.bereich, f.id, 'instrumentTypUnterfeld')"),
     'sie fragt die Rolle');
   assert.ok(!/f\.id === 'typ'/.test(rumpf), 'und nennt \'typ\' NICHT mehr literal im Vergleich');
 });

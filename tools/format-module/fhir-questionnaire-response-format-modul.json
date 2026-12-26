@@ -1,0 +1,35 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "fhir-questionnaire-response",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 1,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "nurImport",
+      "fachpfad",
+      "label",
+      "quelle",
+      "akzeptiert",
+      "erkennen",
+      "einlesen"
+    ],
+    "id": "fhir-questionnaire-response",
+    "kategorie": "depot",
+    "nurImport": true,
+    "fachpfad": true,
+    "akzeptiert": ".json,application/json,application/fhir+json",
+    "erkennen": {
+      "wandler": "fhir-questionnaire-response.erkennen@1"
+    },
+    "einlesen": {
+      "wandler": "question-answers.import@1"
+    },
+    "texteGetter": {
+      "label": "importFragenLabel",
+      "quelle": "importFragenLabel"
+    }
+  }
+}

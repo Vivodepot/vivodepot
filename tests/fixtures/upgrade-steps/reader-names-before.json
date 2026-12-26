@@ -1,0 +1,246 @@
+{
+ "slotListen": [
+  {
+   "sektor": "finanzen",
+   "liste": "konten",
+   "refFelder": [
+    "bank"
+   ],
+   "zeilen": [
+    {
+     "bank": "konto_haupt_bank",
+     "iban": "konto_haupt_iban"
+    }
+   ]
+  },
+  {
+   "sektor": "finanzen",
+   "liste": "kreditkarten",
+   "zeilen": [
+    {
+     "karte": "kreditkarte1"
+    },
+    {
+     "karte": "kreditkarte2"
+    }
+   ]
+  },
+  {
+   "sektor": "gesundheit",
+   "liste": "fachaerzte",
+   "refFelder": [
+    "arzt"
+   ],
+   "zeilen": [
+    {
+     "arzt": "facharzt_1"
+    },
+    {
+     "arzt": "facharzt_2"
+    },
+    {
+     "arzt": "facharzt_3"
+    }
+   ]
+  },
+  {
+   "sektor": "identitaet",
+   "liste": "haustiere",
+   "refFelder": [
+    "betreuung",
+    "tierarzt"
+   ],
+   "zeilen": [
+    {
+     "name": "tier_name",
+     "betreuung": "tier_betreuung",
+     "tierarzt": "tier_tierarzt",
+     "futter": "tier_futter",
+     "sonstiges": "tier_sonstiges"
+    }
+   ]
+  },
+  {
+   "sektor": "mobilitaet",
+   "liste": "fahrzeuge",
+   "zeilen": [
+    {
+     "bezeichnung": "auto1",
+     "fahrzeugausweis_ort": "auto1_ausweis"
+    },
+    {
+     "bezeichnung": "auto2",
+     "leasing_ort": "auto2_leasing"
+    }
+   ]
+  },
+  {
+   "sektor": "persoenliches",
+   "liste": "persoenliche_briefe",
+   "zeilen": [
+    {
+     "text": "brief_1"
+    },
+    {
+     "text": "brief_2"
+    },
+    {
+     "text": "brief_3"
+    }
+   ]
+  },
+  {
+   "sektor": "wohnen",
+   "liste": "weitere_wohnungen",
+   "refFelder": [
+    "vermieter"
+   ],
+   "zeilen": [
+    {
+     "strasse": "zw_strasse",
+     "plz_ort": "zw_plz_ort",
+     "typ": "zw_typ",
+     "vermieter": "zw_vermieter",
+     "vermieter_tel": "zw_vermieter_tel",
+     "miete": "zw_miete",
+     "kaution": "zw_kaution",
+     "mietvertrag_ort": "zw_mietvertrag_ort",
+     "wohnsituation_bem": "zw_wohnsituation_bem"
+    }
+   ]
+  }
+ ],
+ "kiZeile": {
+  "von": "verwaltung",
+  "praefix": "ki_",
+  "nach": "vorsorge",
+  "liste": "vorsorge_instrumente",
+  "typ": "ki-verfuegung",
+  "id": "ki-fold"
+ },
+ "instrumente": [
+  {
+   "typ": "will",
+   "gate": "testament_vorhanden",
+   "felder": {
+    "datum": "testament_datum",
+    "ort": "testament_ort",
+    "erbfolge_hinweis": "erbfolge_hinweis",
+    "vermaechtnisse": "vermaechtnisse"
+   }
+  },
+  {
+   "typ": "living-will",
+   "gate": "patientenverf_vorhanden",
+   "felder": {
+    "ort": "patientenverf_ort",
+    "patientenverf_arzt": "patientenverf_arzt",
+    "organspende": "organspende",
+    "organspende_einschraenkung": "organspende_einschraenkung"
+   }
+  },
+  {
+   "typ": "custodianship-declaration",
+   "gate": "betreuungsverfuegung",
+   "felder": {
+    "ort": "betreuung_ort",
+    "betreuung_person": "betreuung_person",
+    "betreuung_ersatz": "betreuung_ersatz",
+    "betreuung_wuensche": "betreuung_wuensche",
+    "betreuung_ausschluss": "betreuung_ausschluss"
+   }
+  },
+  {
+   "typ": "guardian-nomination",
+   "gate": "sorgerechtsverfuegung",
+   "felder": {
+    "ort": "sorgerechtsverfuegung_ort",
+    "sorgerechtsverfuegung_person": "sorgerechtsverfuegung_person",
+    "sorgerechtsverfuegung_ersatz": "sorgerechtsverfuegung_ersatz",
+    "sorgerechtsverfuegung_wuensche": "sorgerechtsverfuegung_wuensche"
+   }
+  }
+ ],
+ "provision": {
+  "area": "vorsorge",
+  "list": "vorsorge_instrumente",
+  "typeField": "typ",
+  "type": "enduring-power-of-attorney",
+  "formerList": "vollmachten",
+  "person": "bevollmaechtigter",
+  "heirs": "erben",
+  "registerNumber": "zvr_nummer",
+  "gate": "vollmacht_vorhanden",
+  "flatRows": [
+   {
+    "kinds": "vollmachtsGrundlage",
+    "kindAs": "art",
+    "fields": {
+     "bevollmaechtigter": "vollmacht_person",
+     "form": "vollmachtsTyp",
+     "ort": "vollmacht_ort"
+    }
+   },
+   {
+    "fixed": {
+     "art": "gesundheit"
+    },
+    "fields": {
+     "bevollmaechtigter": "gesundheitsvollmacht_person",
+     "ort": "gesundheitsvollmacht_ort"
+    }
+   }
+  ]
+ },
+ "dependants": {
+  "area": "meine-menschen",
+  "list": "kinder",
+  "renamed": {
+   "kind": "person",
+   "kind_beziehung": "art"
+  },
+  "text": "schutzbefohlene",
+  "textAs": "anmerkung",
+  "textRowId": "lese-stufe42-schutzbefohlene"
+ },
+ "replacedField": {
+  "area": "sozialversicherung",
+  "from": "pflegedienst_kontakt",
+  "to": "pflegedienst"
+ },
+ "movedFields": {
+  "from": "verwaltung",
+  "to": "krisenvorsorge",
+  "fields": [
+   "ks_wasser_liter",
+   "ks_wasser_ort",
+   "ks_wasser_haltbar",
+   "ks_lebensmittel_was",
+   "ks_lebensmittel_ort",
+   "ks_lebensmittel_haltbar",
+   "ks_taschenlampe",
+   "ks_kerzen",
+   "ks_batterien",
+   "ks_radio",
+   "ks_powerbank",
+   "ks_heizung_notfall",
+   "ks_erstehilfe_ort",
+   "ks_erstehilfe_datum",
+   "ks_medikamente_vorrat",
+   "ks_rucksack_vorhanden",
+   "ks_rucksack_ort",
+   "ks_rucksack_liste",
+   "ks_sammelplatz",
+   "ks_fluchtweg",
+   "ks_ausweichort_2",
+   "ks_nachbar",
+   "ks_besondere_situation",
+   "ks_feuerwehr_notiz"
+  ]
+ },
+ "presentRows": {
+  "list": "provisionInstruments",
+  "type": "instrument"
+ },
+ "yes": "ja"
+}

@@ -108,7 +108,7 @@ test('[Assistent · Fachbegriffe] keine Fachbegriffe am Start und in den Beispie
   assert.deepEqual(fachbegriffe(HTML), []);
 });
 test('[Assistent · Fachbegriffe · Rot-Beweis] „Register“ in einem Laufzeittext des Starts wird gefunden', () => {
-  const kopie = HTML.replace("L('Land eintragen: ', 'Enter country: ')", "L('Land aus dem Register eintragen: ', 'Enter country from the register: ')");
+  const kopie = HTML.replace("L('Land eintragen', 'Enter country')", "L('Land aus dem Register eintragen', 'Enter country from the register')");
   assert.notEqual(kopie, HTML);
   assert.deepEqual(fachbegriffe(kopie), ['Register']);
 });

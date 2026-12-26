@@ -39,8 +39,8 @@ schreiben können, und die Import-Seite trägt Formate, die es ausdrücklich nur
 | Export-Format | kommt zurück | Art des Rückwegs |
 |---|---|---|
 | `fhir-ips` | ja | Teilmenge |
-| `kbv-pka` | ja | eigener Leser (`kbvPkaLesen`), erkennt das KBV-Profil |
-| `isik` | ja | eigener Leser (`isikLesen`), erkennt das ISiK-Profil |
+| `kbv-pka` | ja | eigener Leser (`formats/kbv-pka.js`), erkennt das KBV-Profil |
+| `isik` | ja | eigener Leser (`formats/isik.js`), erkennt das ISiK-Profil |
 | `sd-jwt-vc-identitaet` | ja | Teilmenge |
 | `sd-jwt-vc-finanzen` | ja | Teilmenge |
 | `sd-jwt-vc-sozialversicherung` | ja | Teilmenge |
@@ -59,14 +59,15 @@ Vivodepot an anderer Stelle vermeidet (U2-ADR-118).
 
 **„Teilmenge" ist eine Zusage, keine Einschränkung.** Eine Kontaktkarte trägt Kontaktangaben, kein
 Identitäts-Dossier; ein IPS-Bundle trägt die medizinische Zusammenfassung, keine Vertragsdaten.
-Für jedes dieser Formate ist im Prüflauf festgelegt, **welche Felder unverändert
+Für jedes dieser Formate außer `isik`, `kbv-pka` und `vcard-menschen` ist im Prüflauf festgelegt, **welche Felder unverändert
 zurückkommen müssen** — nicht „irgendetwas kommt an".
 
 **Nachgewiesen, nicht behauptet:** ein Round-Trip-Test (im internen Prüfbestand) schreibt aus einem
-Referenzdepot, liest zurück und vergleicht Feld für Feld. Der Lauf trägt zwei Positivkontrollen
+Referenzdepot, liest zurück und vergleicht Feld für Feld, bei `vcard-menschen` den Namen je Kontakt. Der Lauf trägt zwei Positivkontrollen
 (ein verfälschtes und ein fehlendes Feld müssen auffallen) und eine Negativkontrolle (der
 unveränderte Rundgang darf nichts melden) — ohne die wäre „alles gleich" von „nichts gemessen"
-nicht zu unterscheiden.
+nicht zu unterscheiden. Für `isik` und `kbv-pka` prüft ein eigener Test den Rückweg, mit eigenen
+Beispieldepots und ausgewählten Angaben.
 
 ### Sieben Formate liest Vivodepot, ohne sie zu schreiben
 
@@ -83,7 +84,7 @@ Text — gelesen wird er stattdessen ausschließlich über den geprüften Pfad (
 `felderAusClaims`, erst nach bestandener Signaturprüfung); das ist unten unter „Lücken" benannt.
 `fhir-lab` liest ein medizinisches FHIR-Dokument ein (Laborbefund nach HL7 Europe Laboratory Report oder
 MyHealth@EU, Entlassbrief nach HL7 Europe Hospital Discharge Report, Patientenkurzakte nach International
-Patient Summary mit Profil `Bundle-uv-ips`; die Arten stehen in `MED_DOK_TYPEN`) und legt es unverändert als
+Patient Summary mit Profil `Bundle-uv-ips`; die Arten stehen in `tools/originale-gesundheit-dokumenttyp-modul.json`) und legt es unverändert als
 autoritatives Original in der Mappe ab (`_einlesenAutoritativ` → `flowImportAutoritativ`); `parse` liefert
 bewusst `null`, weil der Weg keinen Feld-Plan erzeugt. So steht es auch in der Faktenbasis. Aus einer
 abgelegten Patientenkurzakte kann die Mappe danach Werte übernehmen; eine IPS ohne Profil liest `fhir-ips`
@@ -196,9 +197,9 @@ Signiert sind außerdem die Antworten auf Anfragen, mit einem Schlüssel je Stel
 (`ANTWORT_SIGNIEREN`, U2-ADR-501; siehe SECURITY.md). Die Antwort als JWE (U2-ADR-449) ist verschlüsselt und gegen Veränderung
 geschützt, belegt aber keine Herkunft. Der separate Aussteller `vivodepot-vc-issuer.html` signiert; er ist nicht die App.
 Zum Nachsehen:
-- `grep -n "kompakt: true" vivodepot.html` zeigt die drei Exporte mit `application/dc+sd-jwt`.
-- `grep -n "sdjwtSchluesselJeAusgabe" vivodepot.html` zeigt den Schlüssel je Ausgabe und seinen Aufruf im Export.
-- `grep -n "alg: 'none'" vivodepot.html` zeigt nur den Rückfall mit dem eigenen `typ` `EUDIW_SELBSTAUSKUNFT_TYP`.
+- `grep -n "compact: true" formats/sd-jwt.js` zeigt die Form der drei Exporte mit `application/dc+sd-jwt`.
+- `grep -nE "outputKey|keyForOutput" crypto/answer-key.js crypto/sd-jwt.js` zeigt den Schlüssel je Ausgabe und seinen Aufruf im Export.
+- `grep -n "alg: 'none'" crypto/sd-jwt.js` zeigt nur den Rückfall mit dem eigenen `typ` `SELF_STATED_TYPE`.
 - `node tools/sdjwt-selbstsignatur-messen.js` prüft gegen die Normvektoren, mit `--jose <pfad>` gegen eine unabhängige
   Bibliothek.
 

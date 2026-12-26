@@ -105,14 +105,14 @@ function fussQuellenTexte(V) {
   const aus = {};
   aus.pdfFussText = [V.pdfFussText({ anlass: 'Probe', generierer: '', datum: '18.10.2026' })];
   let s = stellvertreter('mm');
-  V.zeichneNotfallkarte(s.doc, V.notfallKernModell(), V.notfallKartenMeta(), null); aus.zeichneNotfallkarte = s.texte;
+  V.drawCardSheet(s.doc, V.cardModel(), V.cardMeta(), null); aus.drawCardSheet = s.texte;
   s = stellvertreter('pt');
-  V.zeichneDokumentPdf(s.doc, 'vorsorgevollmacht'); aus.zeichneDokumentPdf = s.texte;
+  V.drawDocumentSheet(s.doc, 'vorsorgevollmacht'); aus.drawDocumentSheet = s.texte;
   const e = V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Müller', zweck: 'Behandlung', umfang: 'Kopie Patientenverfügung' });
   s = stellvertreter('mm');
-  V.zeichneWiderrufPdf(s.doc, e, V.uebergabeWiderrufNutzlast(e), null); aus.zeichneWiderrufPdf = s.texte;
+  V.drawFlowSheet(s.doc, 'withdrawal', V.withdrawalSheetModel(e, V.uebergabeWiderrufNutzlast(e), null), {}); aus.withdrawal = s.texte;
   s = stellvertreter('pt');
-  V.zeichneVollDepotPdf(s.doc, V.vollDepotModell({}), V.vollDepotPdfMeta()); aus.zeichneVollDepotPdf = s.texte.filter((t) => t.includes(V.BUILD_VERSION));
+  V.drawFlowSheet(s.doc, 'depot', V.vollDepotModell({}), V.vollDepotPdfMeta()); aus.drawFlowSheet = s.texte.filter((t) => t.includes(V.BUILD_VERSION));
   return aus;
 }
 function ausgabeVerstoesse(aus) {
@@ -129,7 +129,7 @@ function leserVerstoesse(text) {
     return f ? f[1] : '(oben)';
   });
   for (const f of funde) if (f !== 'renderSidebar' && f !== 'herkunftsortHTML') v.push(f + ' liest den Schalter');
-  for (const n of ['_ausgabeErstelltMit', '_herkunftsortAusgabe', 'pdfFussText', 'zeichneNotfallkarte', 'zeichneDokumentPdf', 'zeichneWiderrufPdf', 'zeichneVollDepotPdf']) {
+  for (const n of ['_ausgabeErstelltMit', '_herkunftsortAusgabe', 'pdfFussText', 'drawCardSheet', '_sheetSurfaces', 'drawDocumentSheet', '_sheetDocument', '_sheetNotice', 'drawFlowSheet']) {
     if (/poweredByAus|_herkunftHinweisAppAus/.test(rumpf(text, n))) v.push(n + ' kennt den Schalter');
   }
   return [...new Set(v)].sort();
@@ -159,8 +159,8 @@ test('[Schalter·ii·Rot-Beweis] ein Schalter, der auch den PDF-Satz entfernte, 
     fs.writeFileSync(datei, falsch);
     const { V } = await appFuss({ htmlPfad: datei, backen: true }, (W) => signiertesBuendel(W, MODUL).then((b) => [b]));
     assert.equal(V._markeName(), MODUL.name, 'Positivkontrolle: das signierte Modul gilt auch im veränderten Kern');
-    assert.deepEqual(ausgabeVerstoesse(fussQuellenTexte(V)).sort(), ['pdfFussText trägt den Satz nicht', 'zeichneDokumentPdf trägt den Satz nicht',
-      'zeichneNotfallkarte trägt den Satz nicht', 'zeichneVollDepotPdf trägt den Satz nicht', 'zeichneWiderrufPdf trägt den Satz nicht']);
+    assert.deepEqual(ausgabeVerstoesse(fussQuellenTexte(V)).sort(), ['drawCardSheet trägt den Satz nicht', 'drawDocumentSheet trägt den Satz nicht',
+      'drawFlowSheet trägt den Satz nicht', 'pdfFussText trägt den Satz nicht', 'withdrawal trägt den Satz nicht']);
   } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
 });
 

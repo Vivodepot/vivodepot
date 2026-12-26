@@ -232,11 +232,11 @@ test('[gilt bis·FHIR] eine unbekannte oder nicht wählbare Grundlage wird beim 
 });
 
 test('[gilt bis·FHIR·Rot-Beweis] ohne die Rolle im Bau fehlt die Vertretung in der RelatedPerson', async () => {
-  const original = fs.readFileSync(KERN, 'utf8');
-  const anker = '    if (rolle && rolle.code) rp.relationship.push(';
-  assert.equal(original.split(anker).length - 1, 1, 'Vorbedingung: der Rollen-Bau steht genau einmal im Kern');
+  const original = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(KERN);   // the writer is formats/fhir-ips.js
+  const anker = '.concat(role && role.code ? [roleCoding(role.code)] : [])';
+  assert.equal(original.split(anker).length - 1, 1, 'Vorbedingung: der Rollen-Bau steht genau einmal im Schreiber');
   const tmp = path.join(os.tmpdir(), 'fach-gilt-bis-fhir-probe-' + process.pid + '.html');
-  fs.writeFileSync(tmp, original.replace(anker, '    if (false) rp.relationship.push('));
+  fs.writeFileSync(tmp, original.replace(anker, ''));
   const zuvor = process.env.KERN_HTML_PATH;
   process.env.KERN_HTML_PATH = tmp;
   try {

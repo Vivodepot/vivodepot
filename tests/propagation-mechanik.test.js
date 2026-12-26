@@ -99,22 +99,22 @@ test('5) A1 (U2-ADR-021): personenVorschlag liefert IMMER alle Personen (kein Ro
   assert.equal(alle.map(p => p.name).sort().join(','), 'Anonym,Dr. Sommer,Dr. Winter,Notar Müller');
 
   // Mit (jetzt ignoriertem) Rollen-Argument: weiterhin alle vier — der frühere Silo-Filter ist weg.
-  const mitArg = V.personenVorschlag(V.PERSON_ROLLEN.ARZT);
+  const mitArg = V.personenVorschlag('arzt');
   assert.equal(mitArg.length, 4, 'Rollen-Argument wird ignoriert — weiterhin alle vier');
 });
 
 test('6) Institution analog: Hinzufügen, Anzeige mit Override, Vorschlag nach Art', async () => {
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
-  const id = V.institutionHinzufuegen({ name: 'AOK Bayern', art: V.INSTITUTION_ART.KRANKENKASSE, tel: '089-111' });
-  V.institutionHinzufuegen({ name: 'BKK Mobil', art: V.INSTITUTION_ART.KRANKENKASSE });
-  V.institutionHinzufuegen({ name: 'Sparkasse', art: V.INSTITUTION_ART.BANK });
+  const id = V.institutionHinzufuegen({ name: 'AOK Bayern', art: 'krankenkasse', tel: '089-111' });
+  V.institutionHinzufuegen({ name: 'BKK Mobil', art: 'krankenkasse' });
+  V.institutionHinzufuegen({ name: 'Sparkasse', art: 'bank' });
 
   // Lookup + Override
   assert.equal(V.institutionName({ ref: id, override: '' }), 'AOK Bayern');
   assert.equal(V.institutionName({ ref: id, override: 'Manuell' }), 'Manuell');
   // Vorschlag gefiltert
-  const kassen = V.institutionenVorschlag(V.INSTITUTION_ART.KRANKENKASSE);
+  const kassen = V.institutionenVorschlag('krankenkasse');
   assert.equal(kassen.length, 2, 'zwei Krankenkassen');
   // entitaetAnzeige-Dispatcher
   assert.equal(V.entitaetAnzeige({ ref: id, override: '' }, 'institution'), 'AOK Bayern');

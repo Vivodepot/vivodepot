@@ -4,7 +4,8 @@
    Der Bau setzt die Liste aus dem Rezept in die Region AB_WERK_ZUTATENLISTE (tools/lib/produkt-text-erzeugen.js, zutatenlisteFormFehler);
    beim Anlegen geht sie unverändert ins Depot (vivodepot.html, zutatenlisteGeprueft). Diese Datei hält:
    - die Formprüfung beim Bau mit festen Mustern, auch gegen einen Ausbruch aus dem Kern-Skript (Bedingung a);
-   - dieselbe Prüfung beim Lesen im Kern, an denselben Fällen (Bedingung b);
+   - dieselbe Prüfung beim Lesen im Kern, an denselben Fällen (Bedingung b); nur die Art prüft der Kern allein auf ihre Form, die Liste der
+     bekannten Arten steht im Bau (22.12.2026, Gegenlesung Krypto);
    - den Rundlauf nach 9.11: Produkt bauen, Depot anlegen, verschlüsseln, öffnen, jede Zutat gegen die Prüfsumme ihrer Datei halten;
    - dass die Liste nach der Anlage unverändert bleibt, ein Kern ohne Rezept null schreibt und ein Import keine fremde übernimmt (d);
    - das Sub-Depot, das auf eigenem Weg entsteht und dieselbe Liste bekommt (e).
@@ -42,7 +43,14 @@ const FAELLE = (() => {
     f('Stand in anderer Form', (l) => { l.geruest.stand = 'v1082'; }),
     f('Prüfsumme in Großbuchstaben', (l) => { l.geruest.pruefsumme = 'A'.repeat(64); }),
     f('Prüfsumme zu kurz', (l) => { l.zutaten[0].pruefsumme = 'b'.repeat(63); }),
-    f('unbekannte Art', (l) => { l.zutaten[0].art = 'erfunden'; }),
+    f('Ausbruch aus dem Skript in der Art', (l) => { l.zutaten[0].art = '</script>'; }),
+    f('Schrägstrich in der Art', (l) => { l.zutaten[0].art = '/script'; }),
+    f('Leerzeichen in der Art', (l) => { l.zutaten[0].art = 'text satz'; }),
+    f('Zeilenende nach der Art', (l) => { l.zutaten[0].art = 'textsatz\n'; }),
+    f('leere Art', (l) => { l.zutaten[0].art = ''; }),
+    f('Art mit 65 Zeichen', (l) => { l.zutaten[0].art = 'a'.repeat(65); }),
+    f('Art als Zahl', (l) => { l.zutaten[0].art = 7; }),
+    f('Art als Liste', (l) => { l.zutaten[0].art = ['textsatz']; }),
     f('Leerzeichen im Pfad', (l) => { l.zutaten[0].pfad = 'module/v1082/text satz.json'; }),
     f('Zeilenumbruch im Pfad', (l) => { l.zutaten[0].pfad = 'module/v1082/a b.json'; }),
     f('Zutaten keine Liste', (l) => { l.zutaten = {}; }),
@@ -100,15 +108,43 @@ test('[Zutatenliste·Bau] ein Kern ohne die Region (ein Stand vor ihr) bleibt un
   assert.equal(P._zutatenlisteAufText('ohne Region', GUT, [{ basisname: 'textsatz-de.json', roh: { modulTyp: 'textsatz' } }], 'probe'), 'ohne Region');
 });
 
-test('[Zutatenliste·Bau und Kern] beide prüfen dieselbe Form: dieselben Arten, dieselben Entscheidungen', () => {
+test('[Zutatenliste·Bau und Kern] beide prüfen dieselbe Form und entscheiden gleich', () => {
   const V = kernLaden();
-  assert.deepEqual([...V.ZUTATEN_ARTEN].sort(), [...P.ZUTATEN_ARTEN].sort(), 'die Arten im Kern folgen den Ab-Werk-Regionen des Baus');
   for (const [name, liste] of FAELLE) {
     const bau = liste !== null && P.zutatenlisteFormFehler(liste).length === 0;
     const kern = V.zutatenlisteGeprueft(liste) !== null;
     assert.equal(kern, bau, name + ': Kern ' + kern + ', Bau ' + bau);
   }
   assert.deepEqual(V.zutatenlisteGeprueft(GUT), kopie(GUT));
+});
+
+// Eine unbekannte Art in richtiger Form: ein neues Modul braucht keine Änderung am Kern.
+const mitArt = (art) => { const l = kopie(GUT); l.zutaten[0].art = art; return l; };
+const NEUE_ARTEN = ['erfunden', 'neue-Art-2', 'a'.repeat(64)];
+const annahmeFehler = (geprueft) => NEUE_ARTEN.filter((art) => { const r = geprueft(mitArt(art)); return !r || r.zutaten[0].art !== art; });
+
+test('[Zutatenliste·Bau und Kern] eine unbekannte Art weist der Bau ab, der Kern nimmt sie an; alle Arten des Baus haben die Form des Kerns', () => {
+  const V = kernLaden();
+  const region = '/* AB_WERK_ZUTATENLISTE:BEGIN */\nconst AB_WERK_ZUTATENLISTE = null;\n/* AB_WERK_ZUTATENLISTE:END */';
+  for (const art of NEUE_ARTEN) {
+    assert.deepEqual(P.zutatenlisteFormFehler(mitArt(art)), ['zutaten[0].art kein bekannter modulTyp'], art);
+    assert.throws(() => P._zutatenlisteAufText(region, mitArt(art), [{ basisname: 'textsatz-de.json', roh: { modulTyp: art } }], 'probe'), /Zutatenliste/);
+  }
+  assert.deepEqual(annahmeFehler(V.zutatenlisteGeprueft), []);
+  for (const art of P.ZUTATEN_ARTEN) assert.ok(V.zutatenlisteGeprueft(mitArt(art)), art);
+});
+
+test('[Zutatenliste·Kern·Rot-Beweis] eine feste Artenliste im Kern und eine Prüfung ohne Muster fallen auf', () => {
+  const quelle = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  assert.ok(!quelle.includes('ZUTATEN_ARTEN'), 'der Kern trägt keine Artenliste');
+  const a = quelle.indexOf('function zutatenlisteGeprueft('), b = quelle.indexOf('\n}\n', a);
+  const code = quelle.slice(a, b + 2);
+  const muster = 'text(z.art, /^[A-Za-z][A-Za-z0-9-]{0,63}$/)';
+  assert.equal(code.split(muster).length, 2, 'Vorbedingung: die Prüfung der Art steht genau einmal da');
+  const gebaut = (ersatz) => new Function(code.replace(muster, () => ersatz) + '\nreturn zutatenlisteGeprueft;')();
+  assert.deepEqual(annahmeFehler(gebaut(muster)), []);
+  assert.deepEqual(annahmeFehler(gebaut("['textsatz'].includes(z.art)")), NEUE_ARTEN, 'eine feste Liste weist neue Arten ab');
+  assert.ok(gebaut("typeof z.art === 'string'")(mitArt('</script>')), 'ohne Muster ginge der Ausbruch durch; die Fälle oben werden dann rot');
 });
 
 // Was von der Liste im Klartext der gespeicherten Datei stünde: der Name des Felds, die Gerüst-Prüfsumme, jede Zutat-Prüfsumme.
@@ -128,8 +164,8 @@ test('[Zutatenliste·Rundlauf] 9.11: Produkt bauen, Depot anlegen, verschlüssel
   await V.depotLaden(gespeichert, PW);
   const liste = V.getData().zutatenliste;
   assert.ok(V.zutatenlisteGeprueft(liste), 'die Liste im geöffneten Depot hat die richtige Form');
-  const kernText = wurzelKopfzeileZuruecksetzen(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
-  assert.equal(liste.geruest.pruefsumme, sha(Buffer.from(kernText, 'utf8')), 'Gerüst: die Prüfsumme des ungebackenen Kerns');
+  const kernText = wurzelKopfzeileZuruecksetzen(require('../tools/lib/bibliotheken-einsetzen.js').ausgeliefertLesen(path.join(REPO, 'vivodepot.html')));
+  assert.equal(liste.geruest.pruefsumme, sha(Buffer.from(kernText, 'utf8')), 'Gerüst: die Prüfsumme des ungebackenen Kerns, wie er ausgeliefert wird');
   assert.equal(liste.geruest.stand, 'kern/v' + /SCHALEN_STAND = 'v(\d+)'/.exec(kernText)[1] + '.html');
   assert.equal(liste.zutaten.length, dateien.length, 'je Modul eine Zutat');
   for (const datei of dateien) {

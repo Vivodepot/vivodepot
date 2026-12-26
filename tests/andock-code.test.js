@@ -112,11 +112,11 @@ test('Keine Code-Tabelle im Kern (kein SNOMED/LOINC/ICD-System hardkodiert)', ()
   //    innerhalb des Kern-Verschlusses (Script 2); geschnitten wird darum bis zu ihrer END-Marke, nicht bis Dateiende.
   snapshot = snapshot.replace(/CODE-LISTEN \(Paket 3\)[\s\S]*?CODE-LISTEN:END \*\//, '');   // alle @vd-codeliste-Seed-Blöcke
   // 4) LIZENZ-WORTLAUT (27.09.2026): die Pflicht-Quellenangaben der Lizenzgeber nennen ihr System beim Namen — kein Code,
-  //    sondern Text, den wir führen müssen, byte-gleich gegen code-listen/wortlaut/ gehalten (tests/lizenz-wortlaut-im-kern.test.js).
+  //    sondern Text, den wir führen müssen, byte-gleich gegen code-listen/wortlaut/ gehalten (tests/lizenz-wortlaut-im-kern.test.js); in der Quelldatei leer.
   snapshot = snapshot.replace(/LIZENZ-WORTLAUT:BEGIN[\s\S]*?LIZENZ-WORTLAUT:END \*\//, '');
   // 5) IPS-BEGLEITTEXT (U2-ADR-458): das eingebackene Modul der festen IPS-Sätze nennt in seiner Herkunft die Quelle eines Satzes
   //    (eHDSI-Anzeigename, LOINC-Antwortcode) — Text über die Quelle, kein Code im Kern. Die Region ist der designierte Ort.
-  snapshot = snapshot.replace(/AB_WERK_IPS_BEGLEITTEXT:BEGIN[\s\S]*?AB_WERK_IPS_BEGLEITTEXT:END \*\//, '');
+  snapshot = snapshot.replace(/AB_WERK_BEGLEITTEXT:BEGIN[\s\S]*?AB_WERK_BEGLEITTEXT:END \*\//, '');
   // 6) TEXTSATZ-KENNUNGEN (01.11.2026, U2-ADR-480): der eingebettete Textsatz führt je Listeneintrag die Kennung
   //    `codeliste:<Liste>/<Code>.anzeige` — wie der Marker in 1) benennt sie nur die andockende Liste; der Name dahinter ist
   //    Text des Textsatzes, kein Code-System im Kern. Herausgeschnitten wird nur die Kennung selbst.
@@ -133,6 +133,12 @@ test('Keine Code-Tabelle im Kern (kein SNOMED/LOINC/ICD-System hardkodiert)', ()
   //    in diese Region (im Gerüst leer). Ein Modul trägt die Codes seiner Messgrößen (etwa LOINC mit der System-URI) — das ist der Ort
   //    der Inhalte, nicht der Kern. Dass der Kern selbst keinen Code der Messwerte trägt, hält tests/messwerte-kern-ohne-codes.test.js.
   snapshot = snapshot.replace(/AB_WERK_FORMATMODUL_QUELLEN:BEGIN[\s\S]*?AB_WERK_FORMATMODUL_QUELLEN:END \*\//, '');
+  // 10) AB_WERK_INHALT_QUELLEN (23.12.2026): die Inhalts-Module, die der Produktbau einsetzt, darunter Code-Listen, Terminologie-Begriffe
+  //    und die Standards-Seite. Ausgenommen ist genau diese Region; in der Quelldatei ist sie leer, das hält die Prüfung darunter.
+  snapshot = snapshot.replace(/AB_WERK_INHALT_QUELLEN:BEGIN[\s\S]*?AB_WERK_INHALT_QUELLEN:END \*\//, '');
+  const quelle = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const platz = (/\/\* AB_WERK_INHALT_QUELLEN:BEGIN \*\/([\s\S]*?)\/\* AB_WERK_INHALT_QUELLEN:END \*\//.exec(quelle) || [])[1];
+  assert.ok(platz !== undefined && /^\s*const AB_WERK_INHALT_QUELLEN = Object\.freeze\(\[\s*\]\);\s*$/.test(platz), 'die Region AB_WERK_INHALT_QUELLEN ist in der Quelldatei leer');
   // SNOMED und ICD-10 sind klinische Code-Systeme → im (übrigen) Kern weiterhin verboten (kein rc1-Ballast).
   assert.ok(!/SNOMED/i.test(snapshot), 'kein SNOMED-Code-System im Kern');
   assert.ok(!/LOINC/i.test(snapshot), 'kein LOINC außerhalb des klar abgegrenzten IPS-Exports/Code-Listen-Andocks');

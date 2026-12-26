@@ -25,7 +25,7 @@ function funktion(kern, name) {
 
 function luecken(kern) {
   const fehlt = [];
-  const f = funktion(kern, '_vorfuehrungGespraechsblattFreigabe');
+  const f = funktion(kern, '_demoQuestionSheetRelease');
   if (!f) fehlt.push('Funktion fehlt');
   else if (!/input\.export-haken\[data-sektor=/.test(f)) fehlt.push('Freigabe hakt kein input.export-haken an');
   const alt = kern.match(/querySelector(?:All)?\([^)]*(?:\.export-zz-btn|#exp-zurueckhalten-weg)/g) || [];

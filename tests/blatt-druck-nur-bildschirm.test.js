@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/grundstil.js').mitGrundstil(fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8'));   // der Text der Stilelemente kommt aus dem Grundstil-Modul
 const SIT = () => ({
   id: 'tsitd', titel: 'Test-Blatt', icon: 'star', modus: 'eigen', einfuehrung: 'Eine Probe.',
   bloecke: [

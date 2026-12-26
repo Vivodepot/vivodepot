@@ -8,6 +8,8 @@
    mit echtem WebCrypto und einem DOM-Stub. Die HTML wird NUR GELESEN; der
    Export-Hook wird an die im Speicher zusammengefügte Quelle gehängt, nie an
    die Datei. boot() läuft nicht (Stub-document.addEventListener ist no-op).
+   Geladen wird der gefertigte Aussteller: Texte, Gestaltung und Marke kommen aus den Modulen des Rezepts
+   (tools/lib/issuer-fertigen.js). Liegt im Baum kein Rezept, gilt das öffentliche tools/lib/issuer-rezept-oeffentlich.json.
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -20,9 +22,23 @@ const ISSUER_PATH = process.env.ISSUER_HTML_PATH
   ? path.resolve(process.env.ISSUER_HTML_PATH)
   : path.join(REPO, 'vivodepot-vc-issuer.html');
 
+const FERTIGEN = require('../tools/lib/issuer-fertigen.js');
+const REZEPT = FERTIGEN.rezeptFinden() || path.join(__dirname, '..', 'tools', 'lib', 'issuer-rezept-oeffentlich.json');
+const _fertig = new Map();
+/* Der gefertigte Aussteller als Text. opts.nackt: die Quelldatei selbst; opts.module: andere Module als die des Rezepts. */
+function issuerHtml(opts) {
+  const o = opts || {};
+  if (o.nackt) return fs.readFileSync(ISSUER_PATH, 'utf8');
+  if (o.module) return FERTIGEN.issuerGefertigtLesen(ISSUER_PATH, { module: o.module });
+  if (!_fertig.has(ISSUER_PATH)) _fertig.set(ISSUER_PATH, FERTIGEN.issuerGefertigtLesen(ISSUER_PATH, { rezept: REZEPT }));
+  return _fertig.get(ISSUER_PATH);
+}
+/* Für die Browser-Proben: Adresse der gefertigten Datei (file://). */
+function issuerUrl(quelle) { return FERTIGEN.issuerGefertigtUrl(quelle || ISSUER_PATH, { rezept: REZEPT }); }
+
 // Erwarteter VdCrypto-Block-Hash (== Kern == PORT-VERBATIM.js). Umbau „Englisch vor v1"
 // (14.09.2026): zwei Kennung-Beispiele im Kopf-Kommentar mitgezogen, s. load-kern.js.
-const BLOCK_HASH_ERWARTET = '4cd539cd564738e3f7d165235708bde0ea1253328fd5317e144a80b9a1d4fd98';
+const BLOCK_HASH_ERWARTET = 'e0d980652592cb2347c4f2b2e94db05d1e1b9c475cec2dfab7fa35001becd835';
 
 function extrahiereScripts(html) {
   const OPEN = '<script>', CLOSE = '</script>';
@@ -97,12 +113,14 @@ function makeDocument() {
 const EXPORT_HOOK = `
 ;globalThis.__ISSUER__ = {
   // Glied 10 (18.08.2026): der Textsatz erreicht auch dieses Werkzeug
-  TEXTSATZ_SPRACHE_EINGEBAUT, TEXTSATZ_TEXTE_EINGEBAUT, TEXTSATZ_MARKUP_ORTE,
+  TEXTSATZ_SPRACHE_EINGEBAUT, TEXTSATZ_TEXTE_EINGEBAUT,
   textsatzModulPruefen, textsatzModulAnwenden, textsatzSpracheAktiv, textLesen,
   textsatzAufMarkupAnwenden,
+  T: typeof T === 'function' ? T : undefined, beischriftLesen: typeof beischriftLesen === 'function' ? beischriftLesen : undefined,
   // Gemeinsamer JWS-Block
   JWS_TYP, JWS_ALG_PRIMAER, JWS_ALG_FALLBACK,
   _signJWS, _verifyJWS, _jwsImportSignKey, _jwsImportVerifyKey,
+  signaturGrundText: (typeof signaturGrundText !== 'undefined' ? signaturGrundText : undefined),
   _jwsAlgFuerKey, _jwsWebCryptoParams,
   _jwsB64uFromBytes, _jwsB64uToBytes, _jwsB64uFromString, _jwsB64uToString,
   // Test-Sentinel
@@ -125,7 +143,7 @@ const EXPORT_HOOK = `
   _zweckSlug, _zweckAusFeldOderAbbruch, onSchluesselErzeugen, onBestandsschluesselSchuetzen,
   _importGeprueftenPrivateJwk, _uebernehmeGeladenenSchluessel, gibSchluesselFrei,
   liesAusstellerZertifikatJws, onAusstellen, _letztesKundenBundleLesen,
-  onKeyDatei, onKeyEntsperren,
+  importPrivateKeyAusText, onKeyDatei, onKeyEntsperren,
   baueProviderVC, stelleProviderCredentialAus,
   submissionZuAnbieterDaten, validiereSubmission, vcDateiname,
   baueAuslieferungsBundle, _letztesBundleLesen,
@@ -142,14 +160,16 @@ const EXPORT_HOOK = `
   stapelPruefen, stapelAusstellen, stapelBuendel, vcDateiForm,
   SITZUNG_AUDIT, auditEintrag, auditLogJSON, renderAudit,
   // „Prüfung vor Verteilung einhängen" (25.08.2026)
-  _pruefeGroessenDisziplin, _pruefeReservierteKennungen, _pruefeNamensraumKollision,
+  _pruefeGroessenDisziplin, _pruefeReservierteKennungen, _isReservedOfficeId, NAME_ID, _pruefeNamensraumKollision,
   _pruefeTemplateSignaturen, _pruefeEinreichungSignatur, einreichungNutzlast, _kanonisch, einreichungStammdatenVermerk, EINREICHUNG_OHNE_STAMMDATENSIGNATUR_BIS, _tplSlugVc, _namensraumIndex,
+  // The register of offices (24.12.2026)
+  assignOfficeId, officeRegisterNew, officeRegisterValid, onOfficeRegisterFile, onOfficeRegisterNew,
   SUBMISSION_MAX_BYTES, SUBMISSION_MAX_UNTERFELDER, SUBMISSION_MAX_TEMPLATES, SUBMISSION_MAX_FELDER_PRO_TEMPLATE,
 };
 `;
 
 function ladeIssuer(opts) {
-  const html = fs.readFileSync(ISSUER_PATH, 'utf8');
+  const html = issuerHtml(opts);
   const { script1, script2 } = extrahiereScripts(html);
 
   const documentStub = makeDocument();
@@ -181,6 +201,6 @@ function ladeIssuer(opts) {
 }
 
 module.exports = {
-  ladeIssuer, extrahiereScripts, kryptoBlock, sha256,
+  ladeIssuer, issuerHtml, issuerUrl, REZEPT, extrahiereScripts, kryptoBlock, sha256,
   ISSUER_PATH, BLOCK_HASH_ERWARTET, webcrypto,
 };

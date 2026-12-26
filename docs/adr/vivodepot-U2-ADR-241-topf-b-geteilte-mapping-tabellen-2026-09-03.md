@@ -93,11 +93,25 @@ ergänzen). Die Reihenfolge ist nicht austauschbar: Mechanik ohne Fachfrage brin
 (fehlende Daten bei `fhir-ips`) oder behauptet zu viel (erfundene Klassifikation bei der
 Identität).
 
+## Nachtrag 22.12.2026: Die Menge wird abgeleitet
+
+Die festen Feldlisten sind aus dem Kern entfallen. `_formatTraegtFeldNicht` rechnet je Format: Ein Feld des Bereichs hat kein
+Ziel, wenn die Mapping-Tabelle des Formats es nicht abbildet und der Baustein es nicht neben der Tabelle mitträgt. Listen zählen
+nicht. Beides steht am Eintrag des Formats: `feldTabelle` und `danebenGetragen`.
+Das ist die Regel, die `tests/export-topf-b-gleich-w10.test.js` seit dem 08.11.2026 nachrechnet; am Ergebnis je Format ändert
+sich nichts. Ein neues Feld im Template steht von selbst als „nicht enthalten“ in der Übersicht, ohne Eintrag im Kern.
+
+Der Einwand oben gegen ungeprüfte Einträge gilt der Aussage „kann nicht abbilden“. Sie trifft auf das Format zu, wie Vivodepot es
+schreibt: Das Feld steht nicht in der Datei, und die Übersicht führt es nicht mehr als enthalten. Ob ein Standard ein Element für
+das Feld kennt, bleibt je Feld zu prüfen und steht mit Begründung in `tools/w10-export-mapping-luecken-grundlinie.json`. Ohne
+Eintrag dort wird ein neues Feld rot. `fim-json` und `xoev-verwaltung` nennen dieselbe Tabelle und können weiterhin nicht
+auseinanderlaufen. `sd-jwt-vc-identitaet` hatte seine Liste seit dem 08.11.2026.
+
 ## Konformität
 
 ```konformitaet
 aussage:  fim-json und xoev-verwaltung tragen dieselbe Topf-B-Feldmenge über eine
-          gemeinsame Set-Referenz — sie können nicht mehr auseinanderdriften.
+          gemeinsame Mapping-Tabelle — sie können nicht mehr auseinanderdriften.
 zustand:  geprüft
 herkunft: invariante
 pruefung: tests/export-topf-b-fim-json-nachtrag.test.js#[Verlustwege·Zug2] fim-json und xoev-verwaltung tragen dieselbe Topf-B-Menge (eine Mapping-Tabelle, eine Lücke)

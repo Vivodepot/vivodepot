@@ -1,6 +1,6 @@
 'use strict';
-/* Pod-Brücke — Access Request und Access Grant nach dem LWS-Entwurf (Linked Web Storage Protocol 1.0, W3C Working Draft
-   15.10.2026, Abschnitt 11; https://www.w3.org/TR/2026/WD-lws10-core-20261015/).
+/* Pod-Brücke — Access Request und Access Grant nach dem LWS-Entwurf (Abschnitt 11).
+   Standard: Linked Web Storage Protocol 1.0, W3C Working Draft 15.10.2026 (https://www.w3.org/TR/2026/WD-lws10-core-20261015/)
 
    Der Entwurf in Kürze: Ein Request oder Grant hat `type`, `storage` (URI), optional `inbox` und `access` (mindestens eine
    `AccessPolicy` nach dem ODRL-Profil `https://www.w3.org/ns/lws#AccessProfile` mit `action`, `assignee`, optional `target` und
@@ -13,18 +13,25 @@
    `https://w3id.org/dpv/legal/eu/gdpr#A6-1-c`). Die Brücke nimmt kein Recht an und prüft keine Rechtsgrundlage.
 
    NIE IM GRANT: kein Schlüssel, kein Passwort, kein Code. Der Grant ist ein Protokolleintrag und geht an die Stelle; der
-   Schlüssel erreicht sie auf einem anderen Weg (Einmalpasswort außerhalb des Pods). */
+   Schlüssel erreicht sie auf einem anderen Weg (Einmalpasswort außerhalb des Pods).
+   Ein Feld, dessen Name darauf endet, hält pruefen() zurück. Die Feldnamen aus den Standards (JWK, OAuth nach RFC 6749, SMART Health Links) stehen hier; wie es in einer
+   Sprache heißt, steht unter `geheimwoerter` in jedem Sprachmodul (pod/sprachen/), und es gelten die Wörter aller Sprachen. Fehlen sie, gilt
+   jeder Feldname als verboten: dann geht kein Grant hinaus. */
 
 (function (wurzel, fabrik) {
-  if (typeof module === 'object' && module.exports) module.exports = fabrik();
-  else wurzel.vdPodLws = fabrik();
-})(typeof self !== 'undefined' ? self : this, function () {
-  var LWS_KONTEXT = 'https://www.w3.org/ns/lws/v1';
-  var PROFIL = 'https://www.w3.org/ns/lws#AccessProfile';
-  var VD_KONTEXT = { vd: 'https://register.vivodepot.de/ns#', dpv: 'https://w3id.org/dpv#',
+  if (typeof module === 'object' && module.exports) module.exports = fabrik(require('./konfiguration.js'));
+  else wurzel.vdPodLws = fabrik(wurzel.VD_POD_KONFIG);
+})(typeof self !== 'undefined' ? self : this, function (KONFIG) {
+  var VOKABULAR = KONFIG.vokabular;
+  var LWS_KONTEXT = VOKABULAR.lwsKontext;
+  var PROFIL = VOKABULAR.lws + 'AccessProfile';
+  var VD_KONTEXT = { vd: VOKABULAR.namensraum, dpv: VOKABULAR.dpv,
     'vd:felder': { '@type': '@id', '@container': '@set' }, 'dpv:hasLegalBasis': { '@type': '@id' } };
-  var FELD = 'https://register.vivodepot.de/feld/';
-  var VERBOTEN = /(^|[^a-z])(key|schluessel|schlüssel|passwor[dt]|passcode|secret|geheim|code|k)$/i;
+  var FELD = VOKABULAR.feld;   // die feste Adresse des Feldregisters, dieselbe wie dort (konfiguration.js)
+  var GEHEIMWOERTER = KONFIG.geheimwoerter;
+  var WOERTER_DA = Array.isArray(GEHEIMWOERTER) && GEHEIMWOERTER.length > 0 && GEHEIMWOERTER.every(function (w) { return typeof w === 'string' && /^\p{L}+$/u.test(w); });
+  var FELDNAMEN = ['key', 'password', 'passcode', 'secret', 'code', 'k'];   // fest, gleich welche Sprachen dabei sind
+  var VERBOTEN = WOERTER_DA ? new RegExp('(^|[^a-z])(' + FELDNAMEN.concat(GEHEIMWOERTER).join('|') + ')$', 'i') : /^/;
   var ACTIONS = ['read', 'modify', 'create', 'delete'];
 
   function iri(s) {
@@ -117,6 +124,12 @@
     return null;
   }
 
-  return { requestAusAnfrage: requestAusAnfrage, grantBauen: grantBauen, pruefen: pruefen, grantDienst: grantDienst,
-    LWS_KONTEXT: LWS_KONTEXT, PROFIL: PROFIL, MEDIENTYP: 'application/lws+json' };
+  /* Die Adresse der Storage Description aus dem Link-Kopf des Speichers, sonst null. */
+  function beschreibungAdresse(linkKopf, wurzel) {
+    var m = String(linkKopf || '').match(/<([^>]+)>\s*;\s*rel="?[^"]*storageDescription"?/);
+    return m ? new URL(m[1], wurzel).href : null;
+  }
+
+  return { requestAusAnfrage: requestAusAnfrage, grantBauen: grantBauen, pruefen: pruefen, grantDienst: grantDienst, beschreibungAdresse: beschreibungAdresse,
+    LWS_KONTEXT: LWS_KONTEXT, PROFIL: PROFIL, MEDIENTYP: 'application/lws+json', MEDIENTYP_JSONLD: 'application/ld+json' };
 });

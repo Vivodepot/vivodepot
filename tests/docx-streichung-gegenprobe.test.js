@@ -118,7 +118,7 @@ async function dieDreiWege(V, istAlterKern) {
     typeof V.vollExportJSON({ sensibel: true }) === 'string'
       ? V.vollExportJSON({ sensibel: true })
       : JSON.stringify(V.vollExportJSON({ sensibel: true })))).sort();
-  const qr = (V.notfallKernModell ? V.notfallKernModell() : [])
+  const qr = (V.cardModel ? V.cardModel() : [])
     .map((z) => String(z.label || '') + '=' + String(z.wert || '')).sort();
   /* Der Kern-Stand selbst reist mit: nur so ist belegt, dass hier zwei VERSCHIEDENE Kerne
      verglichen werden. Ohne ihn wäre „die drei Wege sind gleich" auch dann grün, wenn die

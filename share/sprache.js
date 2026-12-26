@@ -17,10 +17,10 @@
   }
 
   function spracheWaehlen(vz) {
-    var wunsch = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])
-      .map(function (s) { return String(s).toLowerCase().split('-')[0]; });
-    for (var i = 0; i < wunsch.length; i++) if (vz.sprachen.indexOf(wunsch[i]) >= 0) return wunsch[i];
-    return vz.standard;
+    var wunsch = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    // For each wish the whole code first (pt-BR as a language of its own), then the language without a region.
+    var find = function (code) { return vz.sprachen.find(function (s) { return s.toLowerCase() === code; }); };
+    return wunsch.map(function (s) { var w = String(s).toLowerCase(); return find(w) || find(w.split('-')[0]); }).find(Boolean) || vz.standard;
   }
 
   function einsetzen(text, werte) {
@@ -73,6 +73,7 @@
 
         api.anwenden = function () {
           document.documentElement.lang = api.sprache;
+          document.documentElement.dir = je[api.sprache].schreibrichtung;
           document.title = api.t('titel-' + seite);
           document.querySelectorAll('[data-t]').forEach(function (el) {
             var text = api.t(el.getAttribute('data-t'));

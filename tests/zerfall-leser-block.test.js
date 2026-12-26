@@ -177,8 +177,10 @@ test('[Zerfall-Block·abgelaufen] die Lese-App zeigt für ein abgelaufenes Fach 
   const text = fs.readFileSync(LESEN, 'utf8');
   const { ladeLesen } = require('./load-lesen.js');
   const S = ladeLesen().V.STRINGS || null;
-  const de = /fachAbgelaufen: 'Ihr Zugang zu diesen Angaben galt bis \{datum\}/.test(text);
-  const en = /fachAbgelaufen: "Your access to this information was valid until \{datum\}/.test(text);
+  // Die Sätze der Lese-App stehen in ihren zwei Sprachmodulen.
+  const satz = (sprache) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'lese-textsatz-' + sprache + '-modul.json'), 'utf8')).texte.fachAbgelaufen;
+  const de = /^Ihr Zugang zu diesen Angaben galt bis \{datum\}/.test(satz('de'));
+  const en = /^Your access to this information was valid until \{datum\}/.test(satz('en'));
   assert.ok(de && en, 'der Satz steht nicht in beiden Sprachen der Lese-App');
   assert.match(text, /istAbgelaufen \? STRINGS\.fachAbgelaufen\.replace\('\{datum\}'/, 'das Passwort-Formular wählt den Satz nicht');
   assert.match(text, /if \(e1 && e1\.code === 'fach-abgelaufen'\) throw e1;/, 'nach einem abgelaufenen Fach folgt ein zweiter Versuch (NFD)');

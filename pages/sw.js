@@ -66,7 +66,7 @@ self.addEventListener('install', (e) => {
     const cache = await caches.open(CACHE);
     await Promise.all(SCHALE.map((url) => cache.add(url).catch(() => undefined)));
     const startseite = (await cache.match('./')) || (await cache.match('./vivodepot.html'));
-    if (!startseite) throw new Error('Schale ohne Startseite: Install abgelehnt, die bisherige Schale bleibt.');
+    if (!startseite) throw new Error('schale-ohne-startseite');
   })());
   // KEIN automatisches skipWaiting — der Schalen-Wechsel ist ein bewusster Schnitt
   // (kein Datenbruch; IndexedDB bleibt ohnehin unberührt). Aktivierung über activate.

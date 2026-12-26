@@ -111,17 +111,21 @@ der Schema- und Bestandslage. `sektorId:null` (Gesamt-PDF, volles JSON) bleibt O
 **Folge für die Proben:** Die Probe „kein `input[type=checkbox]` im Herausgabe-Weg“ entfällt mit dem Bau und wird durch eine Probe
 auf die sechs Punkte und den Anlass Arzttermin ersetzt.
 
+**Nachtrag 23.12.2026 — Wortlaut.** Entscheidung der Produktverantwortlichen: Die Dialoge sprechen von Auswählen, Exportieren, Importieren
+und Senden. Der Wortlaut aus Nr. 1, 2 und 5 ist ersetzt: „Wählen Sie aus, was für <Stelle> exportiert wird.“, Häkchen heißt „ausgewählt“,
+und die Zusammenfassung lautet „Ausgewählt: N · Nicht ausgewählt: M“. Häkchen, Gruppen, Zähler und Vorauswahl bleiben.
+
 ```yaml
 konformitaet:
   - aussage: >-
-      Die Herausgabe zeigt je Angabe ein Häkchen (Häkchen heißt „geht mit“), aufklappbare Gruppen mit Gruppen-Häkchen im
-      Zwischenzustand und Zähler „x von y“, den Satz „Markierte Angaben werden an <Stelle> gesendet.“ über der Liste und vor dem
-      Senden die Zusammenfassung „N Angaben gehen mit, M nicht.“
+      Die Herausgabe zeigt je Angabe ein Häkchen (Häkchen heißt „ausgewählt“), aufklappbare Gruppen mit Gruppen-Häkchen im
+      Zwischenzustand und Zähler „x von y“, den Satz „Wählen Sie aus, was für <Stelle> exportiert wird.“ über der Liste
+      und vor dem Exportieren die Zusammenfassung „Ausgewählt: N · Nicht ausgewählt: M“
     zustand: erfuellt
     bedingung: erfüllt am 28.11.2026 (vorher Probe auf die sechs Punkte im Stapel, dann Prüfung eintragen und erfüllt)
     pruefung:
       - tests/herausgabe-haekchen-gruppen.test.js "[Häkchen·P1–P6] jeder Punkt der Entscheidung ist gebaut"
-    herkunft: U2-ADR-024 Nachtrag 17.11.2026 Nr. 1 bis 3, 5 und 6
+    herkunft: U2-ADR-024 Nachtrag 17.11.2026 Nr. 1 bis 3, 5 und 6, Wortlaut Nachtrag 23.12.2026
   - aussage: >-
       Vorausgewählt ist nur, was der Anlass oder die Anfrage verlangt; sensible Angaben sind nie vorausgewählt, außer beim Anlass
       Arzttermin die für eine Anamnese notwendigen Angaben.

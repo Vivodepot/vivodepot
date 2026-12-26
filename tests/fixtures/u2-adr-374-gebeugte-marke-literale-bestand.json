@@ -1,5 +1,5 @@
 {
-  "erhobenGegen": "Auftrag White Label bis ins PDF, Zweig white-label-reichweite, Kanon 6f693e0d (10.09.2026)",
+  "erhobenGegen": "Auftrag White Label bis ins PDF, Zweig white-label-reichweite, Kanon 6f693e0d (10.09.2026) | Nachtrag 22.12.2026: zwei Kommentarstellen in vivodepot.html entfallen mit der Konstante der eigenen Marke (jetzt Marken-Modul).",
   "erhobenAm": "2026-09-16",
   "hinweis": "Diese Datei ist der Massstab von U2-ADR-374 (Bestands-Waechter statt Muster-Waechter, Nachtrag zu U2-ADR-371). Jeder Eintrag ist EINE heute bekannte, geprueft harmlose Fundstelle eines gebeugten 'Vivodepot'-Literals. IDENTITAET eines Eintrags ist datei+treffer (die getroffene Zeichenkette, z. B. 'Vivodepots') — NICHT der Kontext. Kontext ist reine Beschreibung fuer Menschen, keine Aenderung daran macht die Probe rot (Korrektur 08.09.2026, Fund: der erste Entwurf nahm den Kontext als Identitaet und waere bei jedem SCHALEN_STAND-Bump faelschlich rot geworden, weil der Kommentar-Anhang VOR der Fundstelle in derselben Zeile waechst). Aendert die TREFFER-MENGE (Zuwachs oder Verlust je datei+treffer) sich, wird die Probe rot: ein Zuwachs ist meistens ein neuer, ebenso harmloser Kommentar, kann aber ein echter Rueckfall sein (wie die zwei Saetze, die ADR-371 behoben hat) - PRUEFEN, nicht automatisch uebernehmen. Ein Verlust ist meistens ein Fix - BESTAETIGEN, dann diese Datei nachziehen (tools/gebeugte-marke-literale-erheben.js --json).",
   "eintraege": [
@@ -22,7 +22,7 @@
       "treffer": "Vivodepots",
       "zeilennummer": 4298,
       "kontext": "// Vivodepots EIGENEN Bezugsort zeigen, unabhängig davon, welchen Bezugs-",
-      "grund": "Code-Kommentar (Auftrag White Label bis ins PDF, Erlaeuterung zu VIVODEPOT_HERKUNFT_LINK), keine Buergerin-facing Textsatz-Kennung."
+      "grund": "Code-Kommentar (Auftrag White Label bis ins PDF, Erlaeuterung zu HERKUNFT_LINK), keine Buergerin-facing Textsatz-Kennung."
     },
     {
       "datei": "vivodepot.html",
@@ -72,20 +72,6 @@
       "zeilennummer": 11894,
       "kontext": "g-Herkunft prüfen, nicht nur auf Anwesenheit — sonst rahmte Vivodepots",
       "grund": "Code-Kommentar (U2-ADR-236-Erläuterung), keine Bürgerin-facing Textsatz-Kennung."
-    },
-    {
-      "datei": "vivodepot.html",
-      "treffer": "Vivodepots",
-      "zeilennummer": 4213,
-      "kontext": "K_SPRACHE_PRODUKT — `AB_WERK_BRANDING_PRODUKT` (gewinnt vor Vivodepots eigenem",
-      "grund": "Code-Kommentar (SCHALEN_STAND-Historie zu v651, Auftrag „Zwei ungebaute Achsen\") — keine Bürgerin-facing Textsatz-Kennung."
-    },
-    {
-      "datei": "vivodepot.html",
-      "treffer": "Vivodepots",
-      "zeilennummer": 12716,
-      "kontext": "K_SPRACHE_PRODUKT (s. dort): `AB_WERK_BRANDING` oben bleibt Vivodepots EIGENE Marke,",
-      "grund": "Code-Kommentar (Kopf-Kommentar zu AB_WERK_BRANDING_PRODUKT, Auftrag „Zwei ungebaute Achsen\") — keine Bürgerin-facing Textsatz-Kennung."
     },
     {
       "datei": "vivodepot.html",

@@ -1,0 +1,20 @@
+html.vd-startet body { visibility: hidden; }
+/* Regeln des Studios, die sein Erscheinungsbild-Modul nicht tragen darf (ERSCHEINUNGSBILD_REGELN: geschützte Selektoren, Zeichen in content).
+   Maße aus dem Modul (--st-…). Der Bau setzt sie in das Stilelement studio-stil ein. */
+.vorpruefung.vorpruefung-nicht-moeglich, .meldung.warn, #pr-warnungen { background: var(--warn-bg); border-color: var(--warn-rand); color: var(--gold); }
+#pr-warnungen ul { margin: var(--st-pr-warnungen-ul-margin); padding-left: var(--abstand-4-5); }
+html { scroll-behavior: smooth; }
+.skip-link { position: absolute; left: var(--st-skip-link-left); top: 0; background: var(--karte); color: var(--text); padding: var(--abstand-2) var(--abstand-3); z-index: var(--st-skip-link-ebene); border-radius: var(--st-skip-link-border-radius); }
+.skip-link:focus { left: 0; }
+.start-wahl > .kacheln > .kachel::after { content: "›"; grid-column: 3; grid-row: 1 / span 2; font-size: var(--fs-role-gruppe); font-weight: var(--st-start-wahl-kacheln-kachel-af-font-weight); color: var(--akzent-dunkel); }
+.es.fertig .fs-nr::after { content: "✓"; font-size: var(--fs-role-hilfe); }
+.vk-name-eingabe:focus { border-color: var(--akzent); background: var(--karte); }
+.vk:focus-within .vk-aktionen { display: flex; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.sk-zeichen li + li::before { content: "→"; margin: var(--st-sk-zeichen-li-li-before-margin); color: var(--ink2); font-weight: var(--st-sk-zeichen-li-li-before-font-weight); }
+.herkunft-satz { display: flex; gap: var(--abstand-2-5); align-items: flex-start; margin: var(--st-herkunft-satz-margin); font-size: var(--fs-role-hilfe); line-height: var(--st-herkunft-satz-line-height); color: var(--ink); max-width: var(--st-herkunft-satz-max-width); }
+.herkunft-i { flex: none; width: var(--st-herkunft-i-width); height: var(--st-herkunft-i-height); border-radius: var(--radius-kreis); background: var(--salbei-light); color: var(--salbei-dunkel); display: grid; place-items: center; font-weight: var(--st-herkunft-i-font-weight); font-size: var(--fs-role-hilfe); }
+.as-titel:focus { outline: none; }
+.muss::after { content: " *"; color: var(--fehler); }
+.aa-herkunft { font-size: var(--fs-role-hilfe); color: var(--ink2); margin: var(--st-aa-herkunft-margin); }
+@media (pointer: coarse) { a.skip-link { display: inline-flex; align-items: center; min-height: var(--treffer); } }

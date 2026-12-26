@@ -40,7 +40,7 @@ test('[S5·DER FALL, DER NICHT EXISTIERT] eine fehlende Einheit wird BENANNT abg
   const m = await gemessen();
   assert.equal(m.halbeDatei.eineEinheitFehlt.geoeffnet, false,
     'kein halb geöffnetes Depot — die Datei geht gar nicht auf');
-  assert.match(m.halbeDatei.eineEinheitFehlt.meldung, /fehlt die Einheit/,
+  assert.match(m.halbeDatei.eineEinheitFehlt.meldung, /ohne-einheit/,
     'und die Meldung sagt, WAS fehlt — nicht nur, dass etwas nicht ging');
 });
 

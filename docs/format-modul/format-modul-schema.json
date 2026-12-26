@@ -769,7 +769,7 @@
             ]
           },
           "anhang": {
-            "description": "U2-ADR-465 Nachtrag: Rolle eines Anhangs aus der Kern-Liste FORMAT_ANHANG_ROLLEN.",
+            "description": "U2-ADR-465 Nachtrag: Rolle eines Anhangs aus der Liste anhangRollen (tools/ab-werk-listen-modul.json).",
             "enum": [
               "bescheid",
               "vollmacht-nachweis",

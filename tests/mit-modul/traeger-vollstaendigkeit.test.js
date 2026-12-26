@@ -150,7 +150,7 @@ describe('[Träger·exporte] ein Template darf sich keinen Ausgabeweg erfinden',
     /* Ohne diese Probe wäre Nummer 1 auch dann grün, wenn `exporte` schlicht immer leer
        bliebe. Dann misst der Lauf, dass alles verboten ist, und nicht, wo die Grenze liegt. */
     const { V } = ladeKern();
-    const bekannt = V.EXPORT_FORMATE[0].id;
+    const bekannt = V.formatListe('export')[0].id;
     const g = V.bereichsModulPruefen(templateMit([{ format: bekannt, label: 'Erlaubt' }]));
     assert.equal(g.gueltig, true);
     assert.deepEqual((g.bereiche[0].exporte || []).map((e) => e.format), [bekannt],

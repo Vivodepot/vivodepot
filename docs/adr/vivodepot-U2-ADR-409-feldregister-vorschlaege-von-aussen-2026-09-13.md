@@ -690,3 +690,23 @@ Sprachen werden veröffentlicht, nicht nur Deutsch. Der Sprachschalter hält das
   weitere Zeile dort und eine weitere Textspalte; der Erzeuger ändert sich dafür nicht.
 
 Probe: die Proben mit der Marke [Sprachschalter].
+
+---
+
+## Nachtrag 24.12.2026 — Kennungen aus Namen in jeder Schrift
+
+**Befund.** Die Kennung eines Vorlagenfelds entsteht aus dem Namen, und übrig blieben nur a bis z und Ziffern. Ein Name in griechischer, arabischer oder
+indischer Schrift ergab die leere Kennung und damit für jedes Feld dieselbe. Das zweite Feld ging verloren, oder zwei Vorlagen teilten sich ein Feld.
+
+**Festgelegt.**
+1. Ein Name, der lateinisch lesbar ist, behält seine Kurzform. Bleibt von einem Buchstaben, Zeichen oder einer Ziffer nichts übrig, steht dort die
+   Unicode-Nummer zwischen Trennern (`Ωa` → `u3c9_a`). Der Name wird vorher in NFC gebracht. Gebaut wird das an einer Stelle: `checks/name-id.js`.
+2. Es wird nicht gekürzt. Eine Kennung trägt höchstens 2000 Zeichen; eine längere wird mit einem Satz abgewiesen. Die Kennung einer Stelle trägt höchstens 200
+   Zeichen; ist der Name länger, endet sie mit einem Abdruck des ganzen Namens.
+3. Bestand wird nie neu gerechnet. Ein Feld, dessen Name schon im Depot steht, behält seine Kennung, in jeder Reihenfolge der Vorlagen.
+4. Bekommen zwei Felder dieselbe Kennung, behält das erste sie; das weitere bekommt die ausführliche Form, danach eine Nummer. `sourceFieldId` an der
+   Definition nennt die Kennung aus der Vorlage. Das ersetzt U2-ADR-037, Entscheidung 2 (`id-kollision`).
+5. Hat eine frühere Fassung zwei Felder zusammengelegt, geht der Inhalt auf keine Anfrage hinaus, byte-gleich mit unbekannt, bis die Person den Namen wählt.
+6. Das Studio legt eine Kennung erst fest, wenn etwas hinausgeht, nicht beim Tippen.
+
+Proben: die Proben mit der Marke [Feldkennung].

@@ -219,15 +219,15 @@ function bindungsMaengel(src) {
   const verdrahten = fn('function _nachtragVerdrahten(');
   const wizard = fn('function _wizardAktuellerWert() {');
   if (!anfrage || !/_nachtragEditorHTML\(f\.fuellKennung \|\| f\.kennung, 'anfrage-fuellen'/.test(anfrage)) maengel.push('renderAnfrage zeigt nicht den Editor des Feldtyps');
-  if (!anfrage || !/_nachtragVerdrahten\(c, 'anfrage-fuellen', \(k, wert\) => \{\s*const r = anfrageFeldNachtragen\(k, wert\)/.test(anfrage)) maengel.push('renderAnfrage schreibt nicht über anfrageFeldNachtragen mit dem Wert des Editors');
+  if (!anfrage || !/_nachtragVerdrahten\(c, 'anfrage-fuellen', \(k, wert\) => \{\s*const r = anfrageFeldNachtragen\(k, wert, true\)/.test(anfrage)) maengel.push('renderAnfrage schreibt nicht über anfrageFeldNachtragen mit dem Wert des Editors');
   if (!zus || !/_nachtragEditorHTML\(t\.kennung, 'zus-fuellen'/.test(zus)) maengel.push('renderZusammenstellen zeigt nicht den Editor des Feldtyps');
-  if (!zus || !/_nachtragVerdrahten\(c, 'zus-fuellen', \(k, wert\) => \{\s*const r = zusammenstellungFeldFuellen\(k, wert\)/.test(zus)) maengel.push('renderZusammenstellen schreibt nicht über zusammenstellungFeldFuellen mit dem Wert des Editors');
+  if (!zus || !/_nachtragVerdrahten\(c, 'zus-fuellen', \(k, wert\) => \{\s*const r = zusammenstellungFeldFuellen\(k, wert, true\)/.test(zus)) maengel.push('renderZusammenstellen schreibt nicht über zusammenstellungFeldFuellen mit dem Wert des Editors');
   if (/type="text" class="feld-input zus-fuellen"/.test(src)) maengel.push('ein Nachtrage-Textfeld für alle Typen steht noch im Kern');
   if (!editor || !/feldInputHTML\(def, undefined, undefined, sel\.sektorId\)/.test(editor)) maengel.push('_nachtragEditorHTML nutzt nicht feldInputHTML');
   if (!verdrahten || !/_feldWertAusEditor\(box, def\)/.test(verdrahten)) maengel.push('_nachtragVerdrahten liest nicht mit _feldWertAusEditor');
   if (!verdrahten || !/flowListenEintragHinzufuegen\(sel\.sektorId, def, \{\}, \(eintrag\) => schreiben\(k, eintrag\)\)/.test(verdrahten)) maengel.push('_nachtragVerdrahten trägt Listen nicht über den Listen-Editor nach');
   if (!wizard || !/return _feldWertAusEditor\(c, /.test(wizard)) maengel.push('der Assistent liest nicht mit demselben _feldWertAusEditor');
-  if (!/function anfrageFeldNachtragen\(kennung, wert\) \{ return zusammenstellungFeldFuellen\(kennung, wert\); \}/.test(src)) maengel.push('anfrageFeldNachtragen ist nicht derselbe Weg');
+  if (!/function anfrageFeldNachtragen\(kennung, wert, fromEditor\) \{ return zusammenstellungFeldFuellen\(kennung, wert, fromEditor\); \}/.test(src)) maengel.push('anfrageFeldNachtragen ist nicht derselbe Weg');
   return maengel;
 }
 
@@ -244,7 +244,7 @@ const ALTER_WEG = [
 ].join('\n');
 function kernMitAltemWeg() {
   const src = fs.readFileSync(HTML_PATH, 'utf8');
-  const kopf = 'function zusammenstellungFeldFuellen(kennung, wert) {';
+  const kopf = 'function zusammenstellungFeldFuellen(kennung, wert, fromEditor) {';
   const a = src.indexOf(kopf);
   assert.ok(a >= 0, 'Vorbedingung: der Weg steht im Kern');
   const e = src.indexOf('\n}\n', a) + 2;
@@ -263,7 +263,7 @@ test('[Nachtragen·Bindung·Rot-Beweis] der alte Quelltext der Ansichten (ein Te
   const alt = src
     .replace("_nachtragEditorHTML(f.fuellKennung || f.kennung, 'anfrage-fuellen', f.label)",
       "'<input type=\"text\" class=\"feld-input zus-fuellen\" data-anfrage-fuellen=\"' + escapeHTML(f.kennung) + '\">'")
-    .replace("const r = zusammenstellungFeldFuellen(k, wert)", 'const r = zusammenstellungFeldFuellen(k, inp.value)');
+    .replace("const r = zusammenstellungFeldFuellen(k, wert, true)", 'const r = zusammenstellungFeldFuellen(k, inp.value)');
   assert.notEqual(alt, src, 'Vorbedingung: die Anker stehen im Kern');
   const m = bindungsMaengel(alt);
   assert.ok(m.includes('renderAnfrage zeigt nicht den Editor des Feldtyps'), m.join(' | '));

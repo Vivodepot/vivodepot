@@ -55,7 +55,7 @@ async function wegGehen(seite) {
       // Auswahl fuer eine Vorleserin eine Reihe namenloser Schalter.
       return k.every((e) => (e.getAttribute('aria-label') || '').trim().length > 0);
     },
-    'Kästchen je Feld, jedes mit zugänglichem Namen („Mitgeben: …")');
+    'Kästchen je Feld, jedes mit zugänglichem Namen („Auswählen: …")');
 
   return protokoll;
 }

@@ -88,3 +88,21 @@ test('[Verursacher] Quelle und Eigentümer aus Nachricht und Zweig', () => {
   assert.equal(V.eigentuemerAusZweig('refs/heads/folge-rezept-l4-2026-10-27'), 'folge');
   assert.equal(V.eigentuemerAusZweig('zug-folge37-l4'), null, 'ein Zugzweig ist kein Eigentümer');
 });
+
+/* BUCHHALTUNG (22.12.2026): ein Zähler oder ein Erzeugnis nimmt nie eine Änderung heraus. Die Liste ist eingesetzt; die echte prüft die Probe des Release-Tors. */
+test('[Verursacher·Buchhaltung] ein gelistetes Rot lässt den Wagen im Zug und meldet ihn; Rot-Beweis: eine andere Probe derselben Datei nimmt ihn heraus', () => {
+  const r = repo();
+  try {
+    const vorher = r.g('rev-parse', 'HEAD');
+    const wagen = { kurz: r.g('log', '-1', '--format=%h', 'HEAD', '--', 'a.js') };
+    const buchhaltung = [{ datei: 'zaehler.js', test: '[Zähler]' }, { datei: 'werkzeug.js' }];
+    const fahren = (datei, name) => V.verursacherBehandeln({ datei, test: name, meldung: 'M', wagen }, { git: r.git, gitStatus: r.gs, buchhaltung });
+    for (const x of [fahren('zaehler.js', '[Zähler] stimmt'), fahren('werkzeug.js', 'node werkzeug.js --check')]) {
+      assert.equal(x.heraus.raus, false);
+      assert.match(x.zeile, /^VERURSACHER an .*nicht herausgenommen: Zähler oder Erzeugnis nicht nachgezogen/);
+      assert.equal(r.g('rev-parse', 'HEAD'), vorher, 'der Zug ist unverändert');
+    }
+    const andere = fahren('zaehler.js', '[Anderes] x');
+    assert.equal(andere.heraus.raus, true, andere.heraus.grund);
+  } finally { r.weg(); }
+});

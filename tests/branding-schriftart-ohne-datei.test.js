@@ -15,6 +15,7 @@
    Wächter gegen die Klasse: tools/serifen-pruefen.js, Modulweg (eine nicht öffentliche Probe).
    ════════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitLeseStil } = require('../tools/lib/lese-fertigen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,7 +58,7 @@ test('[Schriftart] angenommen wird, was eine Datei hat: Inter (woff2 im Erschein
 
 test('[Schriftart] die Ab-Werk-Marke behält ihre Schrift', () => {
   const V = abWerk();
-  const g = V.brandingModulPruefen(V.AB_WERK_BRANDING);
+  const g = V.brandingModulPruefen(V.AB_WERK_BRANDING_PRODUKT);
   assert.equal(g.gueltig, true);
   assert.equal(g.branding.schriftart, 'Inter');
   assert.deepEqual(g.verworfene, []);
@@ -104,7 +105,7 @@ test('[Schriftart·Rot-Beweis] eine gespeicherte Schriftart ohne Datei wird nich
 });
 
 test('[Schriftart] die Lese-App wendet keine Marken-Schrift an, ihr Stapel endet auf sans-serif', () => {
-  const lesen = fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
+  const lesen = mitLeseStil(fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8'));
   assert.ok(!/--vd-branding-schriftart|\.schriftart\b/.test(lesen), 'kein Leseweg für schriftart');
   const stapel = (lesen.match(/font-family\s*:\s*([^;]+);/g) || []).map((z) => z.replace(/^font-family\s*:\s*/, '').replace(/;$/, ''));
   assert.ok(stapel.length > 0);

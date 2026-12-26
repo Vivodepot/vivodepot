@@ -4,7 +4,7 @@
 eine Handänderung geht beim nächsten Lauf verloren. Der Architektur-/Migrationsabschnitt unten
 kommt unverändert aus einem Rahmentext, der mit dem Erzeuger gepflegt wird.
 
-Erzeugt aus der veröffentlichten Fassung v1110.
+Erzeugt aus der veröffentlichten Fassung v1117.
 
 ---
 
@@ -84,11 +84,11 @@ Vorlage darin wie in der App.
 
 ## Zahlen
 
-- E2E: 1270 (gezählt, nicht ausgeführt) · Wächter-Register: 165
-- Schema-Version: 114 · SCHALEN_STAND: v1110 · Build-Version: v1.0
-- ADR-Register: 386 Einträge
+- E2E: 1286 (gezählt, nicht ausgeführt) · Wächter-Register: 168
+- Schema-Version: 114 · SCHALEN_STAND: v1117 · Build-Version: v1.0
+- ADR-Register: 388 Einträge
 
-Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-22, Fassung v1110. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
+Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-26, Fassung v1117. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
 
 ---
 
@@ -137,8 +137,9 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-22, Fassung v1110. Diese Zahlen v
 
 ## Unterordner von `docs/`
 
-- `docs/adr/` — 417 Datei(en), siehe [`docs/adr/README.md`](docs/adr/README.md)
+- `docs/adr/` — 419 Datei(en), siehe [`docs/adr/README.md`](docs/adr/README.md)
 - `docs/angehoerigen-vorlage-modul/` — 1 Datei(en)
+- `docs/app-angaben-modul/` — 1 Datei(en)
 - `docs/bedingungskatalog-modul/` — 1 Datei(en)
 - `docs/bereich-modul/` — 1 Datei(en)
 - `docs/blattformat-modul/` — 1 Datei(en)
@@ -151,11 +152,15 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-22, Fassung v1110. Diese Zahlen v
 - `docs/feld-umzug-modul/` — 1 Datei(en)
 - `docs/feldregister/` — 1 Datei(en)
 - `docs/format/` — 43 Datei(en), auch in Unterordnern
+- `docs/format-eintrag-modul/` — 1 Datei(en)
 - `docs/format-modul/` — 1 Datei(en)
+- `docs/format-zuordnung-modul/` — 1 Datei(en)
 - `docs/fragenliste-modul/` — 2 Datei(en), siehe [`docs/fragenliste-modul/README.md`](docs/fragenliste-modul/README.md)
 - `docs/gegenstelle-modul/` — 1 Datei(en)
 - `docs/grundschutz/` — 1 Datei(en)
+- `docs/grundstil-modul/` — 1 Datei(en)
 - `docs/hilfe-themen-modul/` — 1 Datei(en)
+- `docs/inhalt-modul/` — 1 Datei(en)
 - `docs/institutions-art-modul/` — 1 Datei(en)
 - `docs/lese-app/` — 1 Datei(en), siehe [`docs/lese-app/README.md`](docs/lese-app/README.md)
 - `docs/logik-modul/` — 1 Datei(en)
@@ -164,7 +169,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-22, Fassung v1110. Diese Zahlen v
 - `docs/pruefmodul/` — 1 Datei(en)
 - `docs/pruefregeln/` — 6 Datei(en)
 - `docs/rechtsraum-modul/` — 2 Datei(en)
-- `docs/release-notes/` — 34 Datei(en)
+- `docs/release-notes/` — 40 Datei(en)
 - `docs/screenshots/` — 3 Datei(en)
 - `docs/security/` — 5 Datei(en)
 - `docs/situation-modul/` — 1 Datei(en)

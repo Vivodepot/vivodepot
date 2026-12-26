@@ -53,7 +53,7 @@ function maengel(html) {
 }
 
 test('[Tableiste·einmalig] im Kern steht id="bottom-tabs" genau einmal und nur in #app', () => {
-  assert.deepEqual(maengel(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8')), []);
+  assert.deepEqual(maengel(require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'))), []);
 });
 
 test('[Tableiste·einmalig·Gegenprobe] das gute Fixture ist grün, eine Nennung im Kommentar zählt nicht', () => {

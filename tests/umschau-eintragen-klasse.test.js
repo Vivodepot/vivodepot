@@ -19,7 +19,7 @@ test('[Umschau] der Feldwert ist in der Umschau eine Schaltfläche, der Delegat 
 });
 
 test('[Einstieg] „Depot anlegen“ steht auf der Startseite und liest seinen Text über vorDepotText; „Erst umsehen“ bleibt der Umschau-Eingang', () => {
-  assert.match(KERN, /id="w-anlegen">' \+ svgIcon\(ICONS\.shield, 16\) \+ ' ' \+ escapeHTML\(vorDepotText\('welcomeDepotAnlegen'\)\)/);
+  assert.match(KERN, /id="w-anlegen">' \+ svgIcon\(ICONS\.shield, 'iconText'\) \+ ' ' \+ escapeHTML\(vorDepotText\('welcomeDepotAnlegen'\)\)/);
   assert.match(KERN, /id="w-anfangen">' \+ escapeHTML\(vorDepotText\('welcomeHierAnfangen'\)\)/);
   assert.match(KERN, /verdrahteEintritt\('w-anlegen', \(\) => \{ flowVorschauBetreten\(\); flowDepotAnlegen\(\); \}\)/);
   // Rot-Beweis: ohne den vorDepotText-Aufruf griffe die Probe nicht — der Eintrag in der tote-strings-Liste deckte dann einen toten Schlüssel.

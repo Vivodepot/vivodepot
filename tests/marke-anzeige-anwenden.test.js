@@ -114,6 +114,38 @@ test('[Marke·Reset] _markeAnzeigeAnwenden(null,...) nach einer Fremdmarke räum
   assert.equal(root._wortEl.innerHTML, '<span class="lw-vivo">VIVO</span><span class="lw-depot">DEPOT</span>');
 });
 
+/* ══ Die Wortmarke kommt aus dem Markenteil der App-Angaben ═══════════════ */
+
+const KERN_TEXT = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const WORTMARKE_LITERAL = />\s*(?:VIVO|DEPOT)\s*</;
+
+test('[Wortmarke] der Kern trägt kein Stück der Wortmarke, das Produkt beide, in der Kopfzeile und auf den großen Flächen', () => {
+  assert.doesNotMatch(KERN_TEXT, WORTMARKE_LITERAL);
+  assert.match(KERN_TEXT, /\nconst WORTMARKE = null;\n/);
+  const { V } = ladeKern();
+  assert.equal(V._wortmarkeHTML(''), '<span class="lw-vivo">VIVO</span><span class="lw-depot">DEPOT</span>');
+  assert.equal(V._wortmarkeHTML('-d'), '<span class="lw-vivo-d">VIVO</span><span class="lw-depot-d">DEPOT</span>');
+  assert.equal((KERN_TEXT.match(/'<span class="welcome-wort">' \+ _wortmarkeHTML\('-d'\) \+ '<\/span>/g) || []).length, 3, 'Willkommen, Entsperren, Schluss-Sicht');
+  // Rot-Beweis: ein Stück, das in den Kern zurückkehrt, fällt auf.
+  assert.match(KERN_TEXT.replace('data-ab-werk-wortmarke></span>', 'data-ab-werk-wortmarke><span class="lw-vivo">VIVO</span></span>'), WORTMARKE_LITERAL);
+});
+
+test('[Wortmarke·Escape] ein Markenname und ein Wortmarken-Stück mit Markup erscheinen als Text', () => {
+  const { V } = ladeKern();
+  const quelle = KERN_TEXT.match(/function _wortmarkeHTML\(endung\) \{[\s\S]*?\n\}/)[0];
+  const markup = '<img src=x onerror="y()">&';
+  const alsText = '&lt;img src=x onerror=&quot;y()&quot;&gt;&amp;';
+  const zeige = (text, wortmarke, name) => new Function('WORTMARKE', '_markeName', 'escapeHTML', 'escapeAttr', text + '\nreturn _wortmarkeHTML("-d");')(wortmarke, () => name, V.escapeHTML, V.escapeAttr);
+  const verstoesse = (text) => [zeige(text, null, markup) === alsText, zeige(text, [markup, 'B'], 'A') === '<span class="lw-vivo-d">' + alsText + '</span><span class="lw-depot-d">B</span>',
+    zeige(text, ['A', markup], 'A') === '<span class="lw-vivo-d">A</span><span class="lw-depot-d">' + alsText + '</span>'].filter((gut) => !gut).length;
+  assert.equal(verstoesse(quelle), 0);
+  // Rot-Beweis: ohne die Maskierung des Namens fällt eine Lage, ohne die der Stücke fallen beide.
+  const ohneName = quelle.replace('escapeHTML(_markeName())', '_markeName()');
+  const ohneStueck = quelle.replace('escapeHTML(stueck)', 'stueck');
+  assert.equal(verstoesse(ohneName), 1);
+  assert.equal(verstoesse(ohneStueck), 2);
+});
+
 /* ══ Rot-Beweis — der Melder greift wirklich, ist nicht immer grün ════════ */
 
 test('[Marke·Rot-Beweis] ein Text OHNE {marke}-Platzhalter trägt die Fremdmarke NICHT — der Riegel prüft wirklich', () => {

@@ -10,8 +10,26 @@ Import von Anbieter-Templates und beim Empfang signierter Daten.
 
 Es läuft vollständig **offline**: keine Netzwerk-Zugriffe zur Laufzeit, keine externen
 Skripte, kein `localStorage`/`sessionStorage`/`IndexedDB`/Cookie. Die Krypto-Schicht ist
-**byte-identisch** zur Bürger-App (VdCrypto-Block, Hash `4cd539cd…`) und teilt mit ihr den
+**byte-identisch** zur Bürger-App (VdCrypto-Block, Hash `e0d98065…`) und teilt mit ihr den
 gemeinsamen JWS-Block (`_signJWS`/`_verifyJWS`, RFC 7515 Compact).
+
+---
+
+## 0. Datei fertigen
+
+`vivodepot-vc-issuer.html` im Repo trägt keine Texte, keine Gestaltung und keine Marke. Sie kommen aus Modulen, die ein Rezept
+(`modulTyp: issuerAbWerk`) nennt: Textsätze (`tools/issuer-textsatz-de-modul.json`, `tools/issuer-textsatz-en-modul.json`),
+Erscheinungsbild (`tools/erscheinung/erscheinungsbild-issuer-modul.json`), Schriften, Marke und Nachweis-Kontext. Bedient wird die gefertigte Datei:
+
+```
+node tools/lib/issuer-fertigen.js --ziel <ordner>/vivodepot-vc-issuer.html --rezept tools/lib/issuer-rezept-oeffentlich.json
+```
+
+Ohne `--rezept` sucht der Schritt ein Rezept `tools/issuer-<name>.json`. Eine weitere Sprache ist ein weiteres Textsatz-Modul und
+seine Zeile in `textsaetze`; die erste Sprache der Liste ist die ab Werk. Eine andere Marke ist ein anderes Marken-Modul. Die Datei
+im Repo ändert sich dafür nicht. Das Schema der Einreichung setzt der Schritt aus `docs/template-generator/submission-schema.json` ein.
+Ungefertigt zeigt sie Kennungen und stellt nichts aus. Die Anhänge der
+Releases tragen die gefertigte Datei.
 
 ---
 
@@ -19,7 +37,7 @@ gemeinsamen JWS-Block (`_signJWS`/`_verifyJWS`, RFC 7515 Compact).
 
 1. Nutzen Sie ein **sauberes, dafür dediziertes Gerät** (Cold-Storage-Prinzip), das den
    produktiven Trust-Authority-Private-Key trägt — kein Alltagsrechner.
-2. Öffnen Sie `vivodepot-vc-issuer.html` **lokal** im Browser (Doppelklick / `file://`).
+2. Öffnen Sie die gefertigte `vivodepot-vc-issuer.html` **lokal** im Browser (Doppelklick / `file://`).
    Es wird **kein** Server benötigt; nichts wird nachgeladen.
 3. Erkennen Sie sofort am **goldenen Banner „Trust-Authority-Modus"**, dass Sie im
    richtigen Werkzeug sind (die Bürger-App ist grün/Forest — nie verwechseln).

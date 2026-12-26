@@ -50,8 +50,7 @@ async function paketBauen(V) {
     publicKeyJwk: paar.publicJwk,
     kennungVorschlaege: [{
       kennung: 'health.careLevelTarget',
-      labelDe: 'Pflegegrad-Zielwert',
-      labelEn: 'Target care level',
+      label: { de: 'Pflegegrad-Zielwert', en: 'Target care level' },
       begruendung: 'Im Aufnahmebogen wird neben dem aktuellen Pflegegrad auch der beantragte Zielwert erfasst.',
     }],
   });

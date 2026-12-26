@@ -151,8 +151,7 @@ test('[Lese-App · Schlüsseldatei] unlesbare Datei: eigene Meldung, nichts geö
 test('[Lese-App · Schlüsseldatei] die Texte stehen deutsch und englisch, die Dateiwahl nimmt .vdkey an', () => {
   const { V } = ladeLesen();
   for (const k of ['antwortKeyPw', 'antwortKeyFalsch', 'antwortKeyKlartext']) assert.ok(V.STRINGS[k], k);
-  const en = HTML.slice(HTML.indexOf('antwortKeyPw: "'));
-  assert.match(en, /^antwortKeyPw: "Key file password"/);
+  assert.equal(V.LESE_TEXTE_EN.antwortKeyPw, 'Key file password');
   assert.match(HTML, /id="antwort-key" accept="\.vdkey,/);
 });
 
@@ -220,15 +219,15 @@ test('[Lese-App · Senke] renderAntwortOeffnen setzt nur feste, maskierte Texte 
   const { V, document } = ladeLesen();
   V.renderAntwortOeffnen({ verfahren: 'schluesselpaar', vorgang: '<img src=x onerror=1>' });
   assert.ok(!document.getElementById('app').innerHTML.includes('<img'), 'der Vorgang steht nicht im Markup');
-  assert.equal(document.getElementById('antwort-vorgang').textContent, '<img src=x onerror=1>');
+  assert.equal(document.getElementById('antwort-vorgang').textContent, V.STRINGS.antwortVorgang.replace('{vorgang}', '<img src=x onerror=1>'));
   const pw = HTML.match(/<input type="password" id="antwort-key-pw"[^>]*>/);
   assert.ok(pw && /autocomplete="off"/.test(pw[0]), 'das Passwortfeld trägt autocomplete="off"');
 });
 
 test('[Lese-App · Senke · Rot-Beweis] ein Vorgang im Markup oder ein unmaskierter Text wird gemeldet', () => {
-  const a = "' <span id=\"antwort-vorgang\"></span></p>' +";
+  const a = "id=\"antwort-kopf\"><span id=\"antwort-vorgang\"></span></p>' +";
   assert.equal(HTML.split(a).length, 2, 'Vorbedingung: die Stelle steht genau einmal');
-  const m1 = HTML.replace(a, "' ' + escapeHTML(String(umschlag.vorgang)) + '</p>' +");
+  const m1 = HTML.replace(a, "id=\"antwort-kopf\">' + escapeHTML(String(umschlag.vorgang)) + '</p>' +");
   const f1 = senkenVerstoesse(m1);
   assert.ok(f1.length > 0, 'Nicht-leer-Wache');
   assert.ok(f1.some((x) => x.includes('umschlag.vorgang')), f1.join('\n'));

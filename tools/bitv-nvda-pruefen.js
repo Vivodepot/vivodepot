@@ -93,7 +93,7 @@ async function lauf({ ziel, gegenprobe, stand, ohneNvda }) {
   const reise = require('../tests/e2e-cross/support/helpers.js');
   fs.mkdirSync(ziel, { recursive: true });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nvda-'));
-  const leseUrl = gegenprobe ? pathToFileURL(gegenprobeKopie(path.join(REPO, 'vivodepot-lesen.html'), path.join(tmp, 'vivodepot-lesen.html'))).href : undefined;
+  const leseUrl = gegenprobe ? pathToFileURL(gegenprobeKopie(require('./lib/lese-fertigen.js').leseGefertigtPfad(), path.join(tmp, 'vivodepot-lesen.html'))).href : undefined;
   const beginn = Date.now();
   const mitschrift = { stand: stand || '', zeit: new Date().toISOString(), leser: leser.name || 'NVDA', gegenprobe: !!gegenprobe, seiten: [] };
   await leser.start();

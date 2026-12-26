@@ -62,10 +62,10 @@ test('[Zug 4b] dataUrlZuBlob: unlesbare Form liefert null, wirft NICHT', () => {
   assert.equal(V.dataUrlZuBlob(undefined), null);
 });
 
-// Mappe M1 (14.11.2026): die Grenze je Ablage entfällt; die 5 MB gelten nur noch für den Link-Weg (SHL_MAPPE_MAX_BYTES).
+// Mappe M1 (14.11.2026): die Grenze je Ablage entfällt; die 5 MB gelten nur noch für den Link-Weg (LINK_MAX_BYTES).
 test('[Zug 4a] die Ablage prüft gegen den freien Platz, der Link-Weg trägt seine eigene Grenze', () => {
   const { V } = ladeKern();
   assert.equal(V.MAPPE_MAX_BYTES, undefined, 'keine Grenze je Ablage mehr');
-  assert.equal(V.SHL_MAPPE_MAX_BYTES, 5 * 1024 * 1024);
+  assert.equal(V.LINK_MAX_BYTES, 5 * 1024 * 1024);
   assert.ok(typeof V.mappeFreierPlatzBytes === 'function');
 });

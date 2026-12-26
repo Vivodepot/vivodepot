@@ -79,5 +79,5 @@ test('[E2E-Artefakt·Träge·statisch] der Code der Leiste greift nur auf die ei
     const region = KERN.slice(i, KERN.indexOf(ende, i));
     for (const m of region.matchAll(/(?:getElementById|querySelector(?:All)?)\(\s*'([^']+)'\s*\)/g)) ziele.add(m[1]);
   }
-  assert.deepEqual([...ziele].sort(), ['.dev-leiste', 'tb-modus-select']);
+  assert.deepEqual([...ziele].sort(), ['.dev-leiste', 'tb-dev-label', 'tb-modus-select']);
 });

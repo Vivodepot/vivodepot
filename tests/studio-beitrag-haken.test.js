@@ -152,10 +152,10 @@ test('[Haken·Quelle] die Stufe steht in der Maske; der Wortlaut der Haken steht
     const key = art === 'eupl' ? 'studio:beitragHakenEupl.text' : 'studio:beitragHakenNutzungsrecht.text';
     assert.equal(texte[s][key].replace('{lizenz}', 'EUPL-1.2'), FREIGEGEBEN[art][s], art + ' ' + s);
   }
-  const ohneTextsatz = HTML.replace(/\/\* STUDIO-TEXTSATZ:BEGIN[\s\S]*?STUDIO-TEXTSATZ:END \*\//, '');
-  assert.notEqual(ohneTextsatz, HTML, 'Vorbedingung: die Region STUDIO-TEXTSATZ wurde gefunden');
-  assert.equal(ohneTextsatz.indexOf('Nutzungsrecht für alle bekannten Nutzungsarten'), -1);
-  assert.equal(ohneTextsatz.indexOf('right of use in this translation'), -1);
+  // Seit 19.12.2026 steht keine Region STUDIO-TEXTSATZ mehr im Studio: der Wortlaut steht nur in den Modulen.
+  assert.equal(HTML.indexOf('STUDIO-TEXTSATZ:BEGIN'), -1, 'keine Region STUDIO-TEXTSATZ im Studio');
+  assert.equal(HTML.indexOf('Nutzungsrecht für alle bekannten Nutzungsarten'), -1);
+  assert.equal(HTML.indexOf('right of use in this translation'), -1);
 });
 
 /* ── (6) ORCID-Kennung bei der Nennung ─────────────────────────────────────────────────────── */
@@ -166,15 +166,25 @@ test('[Haken·ORCID] eine gültige ORCID-Kennung kommt mit Nennung in die Hülle
   assert.deepEqual(j(mit.nennung), { zugestimmt: true, datum: '2026-12-07', name: 'Ana', orcid: '0000-0002-1825-0097' });
   const ohne = V.beitragHuelle({ art: 'sprache', datum: '2026-12-07', lizenzen, nennung: { zugestimmt: false, name: 'Ana', orcid: '0000-0002-1825-0097' }, inhalt: {} });
   assert.deepEqual(j(ohne.nennung), { zugestimmt: false });
-  assert.ok(V.beitragOrcidGueltig('0000-0001-5109-3700'));
-  assert.ok(V.beitragOrcidGueltig('0000-0002-1694-233X'), 'Prüfziffer X');
+  assert.ok(V.checkedIdValid('orcid', '0000-0001-5109-3700'));
+  assert.ok(V.checkedIdValid('orcid', '0000-0002-1694-233X'), 'Prüfziffer X');
 });
 test('[Haken·ORCID·Rot-Beweis] falsche Prüfziffer, falsche Form und Adresse sind keine ORCID-Kennung und kommen nicht in die Hülle', async () => {
   const V = gen();
-  for (const o of ['0000-0002-1825-0098', '0000000218250097', '0000-0002-1825-009', 'ana@example.org', '']) assert.equal(V.beitragOrcidGueltig(o), false, o);
+  for (const o of ['0000-0002-1825-0098', '0000000218250097', '0000-0002-1825-009', 'ana@example.org', '']) assert.equal(V.checkedIdValid('orcid', o), false, o);
   const lizenzen = await V.beitragLizenzAngaben(['eupl'], { eupl: true }, '2026-12-07');
   const h = V.beitragHuelle({ art: 'sprache', datum: '2026-12-07', lizenzen, nennung: { zugestimmt: true, name: 'Ana', orcid: '0000-0002-1825-0098' }, inhalt: {} });
   assert.ok(!('orcid' in h.nennung));
+});
+/* Which identifiers a contributor may state comes from the register (23.12.2026): the source names none. Red: without the register no field, no line, no
+   identifier in the envelope; with another kind that kind appears everywhere. */
+test('[Haken·Kennungen·Modul] the kinds of identifiers come only from the register', () => {
+  assert.doesNotMatch(HTML, /orcid/i, 'the source of the studio names no kind');
+  const V = gen(), own = '0000-0002-1825-0097';
+  assert.equal(V.checkedIdValid('toString', own), false, 'an inherited name is no kind');
+  assert.equal(V.checkedIdValid('isni', own), false, 'a kind that the register does not know');
+  const h = V.beitragHuelle({ art: 'sprache', datum: '2026-12-07', lizenzen: [{}], nennung: { zugestimmt: true, name: 'Ana', orcid: own, isni: own }, inhalt: {} });
+  assert.deepEqual(Object.keys(h.nennung), ['zugestimmt', 'datum', 'name', 'orcid']);
 });
 test('[Haken·Nennungszeile] Name ohne ORCID, Name mit ORCID; der Filter entfernt nur die leere ORCID-Stelle', () => {
   const V = gen();

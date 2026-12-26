@@ -27,6 +27,10 @@ function frischeLesenInstanz() {
   return x.V || x;
 }
 
+/* Die Lese-App zieht nichts mehr um (U2-ADR-517 Nr. 5, Nachtrag 23.12.2026). Verglichen wird alles andere: derselbe Umzug wie im Kern,
+   hier von der Probe gerufen, muss danach dasselbe Ergebnis liefern. */
+function oeffnenUndUmziehen(L, d) { L._foldVollmachtenLesen(d); L._feldUmzuegeAnwenden(d); return d; }
+
 // Kern und Lese-App laufen in ZWEI getrennten vm-Realms (load-kern.js/load-lesen.js) — ihre
 // Objekte tragen darum verschiedene Object.prototype-Instanzen. assert.deepEqual meldet das
 // als „same structure but are not reference-equal", obwohl der INHALT identisch ist. Über
@@ -58,7 +62,7 @@ test('[MIG2] NEBENABLAGEN_BEREICH_FELD: Lese-App liefert dieselbe migrierte Abla
     const bauen = () => { const d = { schemaVersion: 80 }; d[ablage] = {};
       for (const [b, def] of Object.entries(je)) d[ablage][b] = { [def.feldAlt]: 'wert-' + b }; return d; };
     const kern = bauen(); V.depotNormalisieren(kern);
-    const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+    const lesen = oeffnenUndUmziehen(L, bauen());
     gleich(lesen[ablage], kern[ablage], ablage + ': Lese-App weicht vom Kern ab — ' + JSON.stringify(lesen[ablage]));
   }
 });
@@ -71,7 +75,7 @@ test('[MIG2] NEBENABLAGEN_BEREICH: Lese-App = Kern, in JEDEM Bereich', () => {
     const bauen = () => { const d = { schemaVersion: 80 }; d[ablage] = {};
       for (const b of Object.keys(je)) d[ablage][b] = 'wert-' + b; return d; };
     const kern = bauen(); V.depotNormalisieren(kern);
-    const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+    const lesen = oeffnenUndUmziehen(L, bauen());
     gleich(lesen[ablage], kern[ablage], ablage + ': Lese-App weicht vom Kern ab');
   }
 });
@@ -84,7 +88,7 @@ test('[MIG2] dokumente[]: Lese-App = Kern, sektorId/felder[]/leitfeld, in JEDEM 
     id: 'dok-' + i, typ: 'test', name: 'T', sektorId: b, gueltigAb: '2020-01-01',
     felder: [{ sektorId: b, feldId: def.feldAlt }], leitfeld: { sektorId: b, feldId: def.feldAlt } })) });
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
   gleich(lesen.dokumente, kern.dokumente, 'dokumente[]: Lese-App weicht vom Kern ab');
 });
 
@@ -94,7 +98,7 @@ test('[MIG2] feldDefinitionen[]: Lese-App = Kern (einfache Umbenennung, keine Re
   const je = jeBereichEinFeld(V);
   const bauen = () => ({ schemaVersion: 80, feldDefinitionen: Object.keys(je).map((b, i) => ({ sektorId: b, feldId: 'f' + i, typ: 'text', label: 'X' })) });
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
   gleich(lesen.feldDefinitionen, kern.feldDefinitionen, 'feldDefinitionen: Lese-App weicht vom Kern ab');
 });
 
@@ -110,7 +114,7 @@ test('[MIG2·Fund, behoben in MIG3] feldDefinitionenVerwaist[]: Lese-App = Kern'
   const je = jeBereichEinFeld(V);
   const bauen = () => ({ schemaVersion: 80, feldDefinitionenVerwaist: Object.keys(je).map((b, i) => ({ sektorId: b, feldId: 'f' + i, typ: 'text', label: 'X' })) });
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
   gleich(lesen.feldDefinitionenVerwaist, kern.feldDefinitionenVerwaist, 'feldDefinitionenVerwaist: Lese-App weicht vom Kern ab');
   gleich(lesen.feldDefinitionen, kern.feldDefinitionen, 'feldDefinitionen: Lese-App weicht vom Kern ab');
 });
@@ -127,7 +131,7 @@ test('[MIG2·Fund, behoben in MIG3] bereicheVerwaist: Lese-App = Kern', () => {
   const bauen = () => { const d = { schemaVersion: 80, bereicheVerwaist: {} };
     for (const [b, def] of Object.entries(je)) d.bereicheVerwaist[b] = { [def.feldAlt]: 'wert-' + b }; return d; };
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
   gleich(lesen.bereicheVerwaist, kern.bereicheVerwaist, 'bereicheVerwaist: Lese-App weicht vom Kern ab');
   gleich(lesen.sektoren, kern.sektoren, 'gerettete sektoren: Lese-App weicht vom Kern ab');
 });
@@ -144,7 +148,7 @@ test('[MIG2] bereichssatz[]/empfaengerkreise[].ausnahmen/mappe[].bereich/importi
     importierteVorlagen: Object.keys(je).map((b, i) => ({ id: 'v' + i, sektorId: b })),
   });
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
   gleich(lesen.bereichssatz, kern.bereichssatz, 'bereichssatz: Lese-App weicht vom Kern ab');
   gleich(lesen.empfaengerkreise, kern.empfaengerkreise, 'empfaengerkreise: Lese-App weicht vom Kern ab');
   // Nur das Kennungs-Feld verglichen, nicht der ganze Eintrag: `mappe[].autoritativ` ist ein
@@ -171,7 +175,7 @@ test('[MIG2] zusammenstellungen[].kennungen/anfragen[].felder[].kennung: Lese-Ap
     anfragen: [{ id: 'a1', felder: Object.entries(je).map(([b, d]) => ({ kennung: b + '.' + d.feldAlt })) }],
   });
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
   gleich(lesen.zusammenstellungen, kern.zusammenstellungen, 'zusammenstellungen: Lese-App weicht vom Kern ab');
   gleich(lesen.anfragen, kern.anfragen, 'anfragen: Lese-App weicht vom Kern ab');
 });
@@ -183,7 +187,7 @@ test('[MIG2·Fund, behoben] formatModule[].sektor: Lese-App = Kern', () => {
   const L = frischeLesenInstanz();
   const bauen = () => ({ schemaVersion: 80, formatModule: [{ id: 'fm-1', sektor: 'vorsorge', leser: 'json@1' }] });
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
   assert.equal(lesen.formatModule[0].sektor, 'advanceCare');
   gleich(lesen.formatModule, kern.formatModule, 'formatModule: Lese-App weicht vom Kern ab');
 });
@@ -194,7 +198,7 @@ test('[MIG2·Fund, behoben] ereignisAchseModule[].eintraege[]: Lese-App = Kern',
   const bauen = () => ({ schemaVersion: 80, ereignisAchseModule: [{ moduleVersion: 1, herkunft: 'citizen',
     eintraege: [{ sektorId: 'vorsorge', feldId: 'vorsorge_instrumente', ereignisse: ['familienstand'] }] }] });
   const kern = bauen(); V.depotNormalisieren(kern);
-  const lesen = bauen(); L._foldVollmachtenLesen(lesen);
+  const lesen = oeffnenUndUmziehen(L, bauen());
   const eintrag = lesen.ereignisAchseModule[0].eintraege[0];
   assert.equal(eintrag.sektorId, 'advanceCare');
   assert.equal(eintrag.feldId, 'provisionInstruments');
@@ -211,7 +215,7 @@ test('[MIG2·Fund·Rot-Beweis] ohne die Reparatur bleibt die alte Kennung in der
   assert.equal(quelle.split(marker).length, 2, 'die Reparaturzeile steht genau einmal — sonst trifft die Mutation nichts');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mig2-lesen-'));
   const mutant = path.join(tmp, 'vivodepot-lesen.html');
-  fs.writeFileSync(mutant, quelle.replace(marker, ''));
+  fs.writeFileSync(mutant, require('./load-lesen.js')._feldUmzuegeEinsetzen(quelle.replace(marker, ''), 'privat-de'));
   try {
     const vorher = process.env.LESEN_HTML_PATH;
     process.env.LESEN_HTML_PATH = mutant;

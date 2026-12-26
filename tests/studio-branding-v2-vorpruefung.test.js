@@ -40,11 +40,14 @@ test('[Studio·Branding v2] dieselben Regeln wie die Bürger-App: Fassung 1 mit 
   assert.equal(ohne.marke.name, PARTNER);
 });
 
-test('[Studio·Branding v2·Rot-Beweis] ohne die Behandlung des Profils wirft der Bereich und das Studio fällt auf „bei Vivodepot“ zurück', () => {
+/* Since 25.12.2026 (STUDIO-BRANDING-REFERENCEERROR) the region answers a profile as the kernel does without an appearance: rejected. Without the handling the
+   Studio would reject a module whose profile only Vivodepot can check. */
+test('[Studio·Branding v2·Rot-Beweis] ohne die Behandlung des Profils wiese das Studio ein Modul ab, dessen Profil erst Vivodepot prüft', () => {
   const zeile = '  const ohneErscheinung = _einlassOhneErscheinung(typ, modul);';
   assert.equal(STUDIO.split(zeile).length, 2, 'Vorbedingung: die Zeile steht genau einmal in einlassUrteil');
   const { V } = ladeGenerator({ html: STUDIO.replace(zeile, '  const ohneErscheinung = null;') });
   const u = json(V.einlassUrteil('branding', json(V2)));
-  assert.equal(u.urteil, 'bei-vivodepot');
+  assert.equal(u.urteil, 'abgewiesen');
+  assert.deepEqual(u.zeilen.map((z) => z.grund), ['erscheinung-ohne-haus']);
   assert.equal(u.marke, undefined, 'kein Partnername');
 });

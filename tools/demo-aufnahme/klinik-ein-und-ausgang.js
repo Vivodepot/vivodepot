@@ -109,7 +109,7 @@ async function haupt() {
   await app.waitForFunction((n) => document.querySelectorAll('.mappe-eintrag').length > n, vorher, { timeout: 15000 });
   k.notiz('abgeholt: Dokument ' + geholt.dokument + ', Einträge ' + vorher + ' → ' + (await eintraege()));
 
-  // 5  App zeigt es. Der Empfangsdialog bleibt nach dem Ablegen offen (flowShlEmpfangen schließt ihn nicht); die Person schließt ihn.
+  // 5  App zeigt es. Der Empfangsdialog bleibt nach dem Ablegen offen (flowLinkReceive schließt ihn nicht); die Person schließt ihn.
   await app.waitForTimeout(1500);
   for (let i = 0; i < 8 && await app.locator('#modal-rueck.an').isVisible().catch(() => false); i++) {
     let geklickt = '';

@@ -103,14 +103,10 @@ das Werkzeug nimmt `--datei` und kann die übrigen drei jederzeit messen.
 aussage:   Jeder Text des Bedienflusses — Meldung, Warnung, Fehler, Bestätigung,
            Hinweis — läuft über die STRINGS-Schicht. Feld-Beschriftungen und Titel
            aus Felddefinitionen fallen ausdrücklich nicht darunter.
-zustand:   offen
-frist:     2026-12-31
-bedingung: Zusicherung 7 der Prüfarchitektur ist gebaut (Bauauftrag Block 3).
-           Die Messung liegt vor — `tools/eigenschaften-z7-erheben.js` zählt null
-           Bedienfluss-Texte ausserhalb der Schicht —, die Zusicherung selbst noch
-           nicht. Bis dahin ist dieser Satz beschlossen und nicht bewacht.
-           Frist am 28.10.2026 neu gesetzt, vorher 2026-10-31; Eigentümer Strang Prüfregeln; Abnahme Test bindet tools/eigenschaften-z7-erheben.js.
-           Frist am 28.11.2026 neu gesetzt, vorher 2026-11-27; Grund: Launch-Modus 22.11.: kein neues Prüfwerkzeug bzw. Posten nicht auf der Launch-Liste; Befund 28.11.2026 Eigentümer Prüfregeln.
+zustand:   geprüft
+pruefung:  tests/eigenschaften-z7-literale.test.js#[EP7·Bestand] keine Meldung und kein zugänglicher Name in Kern, Lese-App und ihren Quelldateien steht außerhalb von STRINGS
+bedingung: erfüllt am 25.12.2026: Der Test bindet die Erhebung `tools/eigenschaften-z7-erheben.js` am echten Bestand. Die Zusicherung
+           EP7 in `tools/eigenschaften.js` gilt daneben weiter. Die Frist war zuletzt der 31.12.2026.
 ```
 
 **Nachtrag 04.08.2026 — die Bedingung ist inhaltlich erfüllt, `zustand` bleibt trotzdem bewusst auf
@@ -124,6 +120,8 @@ Eigenschaftsprüfung im `tools/eigenschaften.js`-Härtungsrahmen, ohne einen sol
 Bindung zu erfinden wäre selbst der Fehler, den diese Statuskorrektur beheben soll, ein neuer Test
 wäre Bau, kein Text. Bleibt als offene Frage: `zustand: offen` mit erfüllter, aber
 unmechanisierter Bedingung, oder ein eigener kleiner Folgeauftrag für die fehlende Testbindung.
+
+**Nachtrag 25.12.2026.** Die Testbindung ist gebaut (`tests/eigenschaften-z7-literale.test.js`), die Klausel steht auf `geprüft`.
 
 ---
 

@@ -15,9 +15,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const G = require('../share/austausch/gegenstelle.js');
-const S = require('../share/austausch/smart-backend.js');
-const B = require('../share/austausch/bruecke.js');
+// Die Brücke, wie sie ausgeliefert wird: Marke, Texte und Herkünfte setzt der Fertigungsschritt ein.
+const FERTIG = require('../tools/lib/seiten-fertigen.js').fertigerOrdner() + '/austausch/';
+const G = require(FERTIG + 'gegenstelle.js');
+const S = require(FERTIG + 'smart-backend.js');
+const B = require(FERTIG + 'bruecke.js');
 
 const MODUL = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'austausch', 'gegenstelle-probe.json'), 'utf8'));
 const BRIEF = fs.readFileSync(path.join(__dirname, '..', 'tools', 'vorfuehrung', 'patientin', 'entlassbrief.json'), 'utf8');
@@ -46,6 +48,23 @@ function gegenstelle(o) {
   abruf.anfragen = anfragen;
   return abruf;
 }
+
+test('[Austausch·Senden] die Brücke nennt keinen Pfad, Medientyp und Ressourcentyp der Standards; beide Bausteine nennen ihren Standard', () => {
+  const lesen = (n) => fs.readFileSync(path.join(__dirname, '..', 'share', 'austausch', n), 'utf8');
+  const ohneKommentar = lesen('bruecke.js').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const wort of ['smart-configuration', "'DocumentReference'", 'Bearer', 'fhir+json', 'content-type', 'private-key-jwt', '.location']) assert.ok(!ohneKommentar.includes(wort), wort);
+  for (const n of ['gegenstelle.js', 'smart-backend.js']) assert.match(lesen(n), /\n {3}Standard: \S/, n);
+});
+
+test('[Austausch·Senden] die Köpfe der Sendung sind unverändert', async () => {
+  const abruf = gegenstelle();
+  await B.senden({ gegenstelle: MODUL, art: '18842-5', text: BRIEF, abruf });
+  const [erste, , , letzte] = abruf.anfragen;
+  assert.deepEqual(erste.kopf, { accept: 'application/json' });
+  assert.deepEqual(Object.keys(letzte.kopf), ['authorization', 'accept', 'content-type']);
+  assert.match(letzte.kopf.authorization, /^Bearer \S+$/);
+  assert.deepEqual([letzte.kopf.accept, letzte.kopf['content-type']], ['application/fhir+json', 'application/fhir+json']);
+});
 
 test('[Austausch·Senden] ein Entlassbrief geht als DocumentReference hinaus → 201, das Dokument byte-gleich im Anhang', async () => {
   const abruf = gegenstelle();
@@ -83,6 +102,30 @@ test('[Austausch·Netz] (1) jeder Abruf mit redirect error, credentials omit, ca
   assert.equal(gesehen[0].referrerPolicy, 'no-referrer');
   await assert.rejects(B.netzAbruf(holen)('DELETE', BASIS + 'x'), /methode/);
   assert.equal(gesehen.length, 1, 'Rot-Beweis: DELETE geht nicht hinaus');
+  await assert.rejects(B.netzAbruf(async () => { throw new TypeError('Failed to fetch'); })('GET', BASIS + 'x'), { message: 'netz' }, 'die Meldung des Browsers wird zur Kennung');
+});
+
+test('[Austausch·Netz] bricht das Netz beim Senden des Dokuments ab, ist offen, ob es ankam; bricht es vorher ab, ging nichts hinaus', async () => {
+  for (const [pfad, kennung, zahl] of [['/.well-known/smart-configuration', 'netz', 1], ['/register-client', 'netz', 2], ['/token', 'netz', 3], ['/DocumentReference', 'gesendet-unklar', 4]]) {
+    const stelle = gegenstelle();
+    let versuche = 0;
+    const netz = B.netzAbruf(async (url, init) => {
+      versuche++;
+      if (new URL(url).pathname === pfad) throw new TypeError('Failed to fetch');
+      const r = await stelle(init.method, url, init.headers, init.body);
+      return { status: r.status, headers: new Map(Object.entries(r.kopf)), text: async () => r.koerper };
+    });
+    await assert.rejects(B.senden({ gegenstelle: MODUL, art: '18842-5', text: BRIEF, abruf: netz }), { message: kennung }, pfad);
+    assert.equal(versuche, zahl, pfad + ': kein zweiter Versuch');
+  }
+  // Die Stelle hat angenommen, nur ihre Antwort bricht beim Lesen ab.
+  const stelle = gegenstelle();
+  const halb = B.netzAbruf(async (url, init) => {
+    const r = await stelle(init.method, url, init.headers, init.body);
+    return { status: r.status, headers: new Map(), text: async () => { if (url.endsWith('/DocumentReference')) throw new TypeError('network error'); return r.koerper; } };
+  });
+  await assert.rejects(B.senden({ gegenstelle: MODUL, art: '18842-5', text: BRIEF, abruf: halb }), { message: 'gesendet-unklar' });
+  assert.equal(stelle.anfragen.length, 4);
 });
 
 test('[Austausch·Herkunft] (2) ein token_endpoint auf fremder Herkunft oder über http: Abbruch vor der Registrierung', async () => {

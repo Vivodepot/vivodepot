@@ -96,9 +96,12 @@ function ladeMit(pfad) {
   const zuvor = process.env.KERN_HTML_PATH;
   if (pfad) process.env.KERN_HTML_PATH = pfad; else delete process.env.KERN_HTML_PATH;
   delete require.cache[require.resolve('./load-kern.js')];
-  const { V } = require('./load-kern.js').ladeKern();
-  if (zuvor === undefined) delete process.env.KERN_HTML_PATH; else process.env.KERN_HTML_PATH = zuvor;
-  return V;
+  // The path is set back even when the kernel does not load; otherwise every later test would measure the old kernel.
+  try {
+    return require('./load-kern.js').ladeKern().V;
+  } finally {
+    if (zuvor === undefined) delete process.env.KERN_HTML_PATH; else process.env.KERN_HTML_PATH = zuvor;
+  }
 }
 async function bestandsAusgabe(V, k = KENNUNGEN_HEUTE) {
   await depotMitDaten(V, k);
@@ -318,14 +321,21 @@ test('[U2-ADR-257·D] json@1 stellt KEINE dieser Namensbedingungen — die Regel
 
 // ══ Gruppe E — die benannten Lücken ══════════════════════════════════════════════════════
 
+/* Die bewusst nicht gebauten Schreiber mit Grund. Bis 22.12.2026 stand die Liste als Konstante im Kern; dort las sie niemand außer dieser
+   Probe, und ein Satz über ein Format gehört nicht ins Gerüst. Wird ein Schreiber gebaut, entfällt seine Zeile hier. */
+const SCHREIBER_LUECKEN = Object.freeze({
+  'vcard-erste@1': 'VERSION und das Pflichtfeld FN wären eine Wahl; Ziele ausserhalb der sieben Namen dieses Lesers hätten keine Eigenschaft.',
+  // 17.12.2026, M6: geschrieben wird über ein Format-Modul mit register bereich (Datei, PDF, QR), dessen Vorlage Ressourcentyp, Profil und Verweise trägt.
+  'fhir-ressourcen@1': 'schreibweg:register-bereich/bereichAusgabe/_ausgabeBereichExportKanal/_ausgabeChip',
+});
 test('[U2-ADR-257·E] jede Leseform hat entweder einen Schreiber oder eine BENANNTE Lücke — keine schweigt', () => {
   const V = frisch();
   for (const n of Object.keys(V.FORMAT_LESER)) {
     const hatSchreiber = Object.prototype.hasOwnProperty.call(V.FORMAT_SCHREIBER, n);
-    const hatLuecke = Object.prototype.hasOwnProperty.call(V._FORMAT_SCHREIBER_LUECKEN, n);
+    const hatLuecke = Object.prototype.hasOwnProperty.call(SCHREIBER_LUECKEN, n);
     assert.ok(hatSchreiber !== hatLuecke,
       n + ': genau eines von beidem — ein Schreiber ODER eine begründete Lücke, nie beides und nie keines');
-    if (hatLuecke) assert.ok(V._FORMAT_SCHREIBER_LUECKEN[n].length > 40,
+    if (hatLuecke) assert.ok(SCHREIBER_LUECKEN[n].length > 40,
       n + ': die Lücke braucht einen Grund, nicht nur einen Eintrag');
   }
 });
@@ -336,7 +346,7 @@ test('[U2-ADR-257·E] jede Leseform hat entweder einen Schreiber oder eine BENAN
 // 17.12.2026: fhir-ressourcen@1 (M6) kam als benannte Lücke dazu — Trennung von Leser und Schreiber: geschrieben wird über register bereich (79438769b).
 test('[U2-ADR-257·E] vcard-erste@1 ist die offene — ein Modul, das sie zum Schreiben nennt, wird abgewiesen', () => {
   const V = frisch();
-  assert.deepEqual(Object.keys(V._FORMAT_SCHREIBER_LUECKEN).sort(), ['fhir-ressourcen@1', 'vcard-erste@1']);
+  assert.deepEqual(Object.keys(SCHREIBER_LUECKEN).sort(), ['fhir-ressourcen@1', 'vcard-erste@1']);
   const g = V.formatModulPruefen(Object.assign({}, BESTANDSMODUL, { schreiber: 'vcard-erste@1' }));
   assert.equal(g.gueltig, false, 'vcard-erste@1 darf nicht als Schreiber durchgehen, solange die Konvention offen ist');
   assert.equal(g.grund, 'schreiber');

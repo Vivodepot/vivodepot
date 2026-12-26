@@ -1,0 +1,11 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "plan-blatt",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "zeilen": [
+    "a4",
+    "a5",
+    "letter"
+  ]
+}

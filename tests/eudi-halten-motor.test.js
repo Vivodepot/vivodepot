@@ -159,10 +159,10 @@ test('[EUDI·Halten·B1·Rot-Beweis] eine falsche Ablage-Beschreibung verwirft d
   assert.equal(mit(Object.assign({}, MODUL.ablage, { mime: 'text/html; x' })).grund, 'ablage-mime');
   assert.equal(mit(Object.assign({}, MODUL.ablage, { endung: 'json' })).grund, 'ablage-endung');
   assert.equal(mit(Object.assign({}, MODUL.ablage, { titel: '__proto__' })).grund, 'ablage-titel');
-  assert.equal(mit(Object.assign({}, MODUL.ablage, { ig: '<b>x</b>' })).grund, 'ablage-ig');
+  assert.equal(mit(Object.assign({}, MODUL.ablage, { ig: '<b>x</b>' })).grund, 'ablage-kennung');
   // Eine eingebaute Kennung des Kerns gibt sich kein Modul: Labor-Paket und ein Bildungstyp werden abgewiesen.
-  assert.equal(mit(Object.assign({}, MODUL.ablage, { ig: V.FHIR_LAB_DOC_IG })).grund, 'ablage-ig');
-  assert.equal(mit(Object.assign({}, MODUL.ablage, { ig: V.BILDUNG_DOK_TYPEN[0].ig })).grund, 'ablage-ig');
+  assert.equal(mit(Object.assign({}, MODUL.ablage, { ig: V.FHIR_LAB_DOC_IG })).grund, 'ablage-kennung');
+  assert.equal(mit(Object.assign({}, MODUL.ablage, { ig: V.HELD_ORIGINALS[0].package })).grund, 'ablage-kennung');
   assert.equal(mit(Object.assign({}, MODUL.ablage, { fremd: 1 })).grund, 'ablage');
   assert.equal(mit(Object.assign({}, MODUL.ablage), 'export').grund, 'ablage-ohne-import');
 });

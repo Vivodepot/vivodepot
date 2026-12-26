@@ -124,5 +124,5 @@ test('[Modulweg·Rot-Beweis] ohne Modul im Produkt beantwortet der Kern jede Fra
   for (const k of Object.keys(A_TEXTE)) assert.equal(Object.prototype.hasOwnProperty.call(leer._sprachBasis(), k), false, k);
   assert.equal(leer._textsatzKennungBekannt('strings:probeText.text'), false);
   assert.deepEqual(leer._stringsAusSatz(), []);
-  assert.equal(leer._sprachBasisSprache(), 'de', 'die Sprache des nackten Gerüsts ist die eingebaute Kennung, nicht ein Text');
+  assert.equal(leer._sprachBasisSprache(), '', 'das nackte Gerüst nennt keine Sprache; sie kommt aus dem Inhalts-Modul sprach-rahmen');
 });

@@ -47,7 +47,7 @@ async function leer(opts) {
 // ist, die KBV-PKA-Bündel. Derselbe Datensatz ist die Datei eines Bereichs oder Anlasses ohne PDF: derselbe Leser, dieselbe Probe.
 function pdfDateien(A, mitPka) {
   const ds = A.__zusatz._datensatzAusEintraegen(EINTRAG, { id: 'bereich:advanceCare', titel: 'Vorsorge' }, { sensibel: true });
-  const pka = (mitPka && typeof A.kbvPkaVollmacht === 'function') ? (A.kbvPkaVollmacht(JETZT, { sensibel: true }).bundles || []) : [];
+  const pka = (mitPka && typeof A.formatDocuments === 'function') ? (A.formatDocuments('kbv-pka', JETZT, { sensibel: true }).bundles || []) : [];
   return [JSON.stringify(ds)].concat(pka.map((b) => JSON.stringify(b)));
 }
 function einlesen(V, texte) {

@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { messeHtml, zusammenfuehren } = require('../tools/funktionsverzeichnis-erheben.js');
+const { markupEinsetzen, registerLesen } = require('../tools/lib/studio-register.js');   // die Listen im Markup setzt der Bau ein
 
 const WURZEL = path.join(__dirname, '..');
 const lies = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'umbau-verzeichnis-studio.json'), 'utf8'));
@@ -37,7 +38,7 @@ function ohnePlatz(verz) {
 }
 
 test('[Umbau-Studio] das Verzeichnis deckt das feste HTML des Studios: kein Element ohne Eintrag, kein Eintrag ohne Element oder Befund', () => {
-  const messung = messeHtml(fs.readFileSync(path.join(WURZEL, 'vivodepot-studio.html'), 'utf8'), 'studio');
+  const messung = messeHtml(markupEinsetzen(fs.readFileSync(path.join(WURZEL, 'vivodepot-studio.html'), 'utf8'), registerLesen()), 'studio');
   assert.equal(messung.hinweis, undefined, 'Elemente ohne id und ohne data-Attribut');
   assert.deepEqual(abweichung(lies(), messung), { neu: [], entfallen: [] });
 });

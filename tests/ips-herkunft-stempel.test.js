@@ -15,7 +15,7 @@ const { ladeKern } = require('./load-kern.js');
 
 /* Die festen Sätze kommen aus dem Begleittext des IPS (dieselbe Quelle und dieselben Kennungen wie im Kern), nicht als Literal: im
    öffentlichen Zuschnitt stehen dort erfundene Sätze. Platzhalter {name} und {rolle} setzt die Probe wie der Kern ein. */
-const SPRACHEN = ladeKern({ zusatzBindungen: ['AB_WERK_IPS_BEGLEITTEXT'] }).V.__zusatz.AB_WERK_IPS_BEGLEITTEXT.sprachen;
+const SPRACHEN = ladeKern({ zusatzBindungen: ['AB_WERK_BEGLEITTEXT'] }).V.__zusatz.AB_WERK_BEGLEITTEXT.sprachen;
 const T = SPRACHEN.de.texte;
 const einsetzen = (t, ersetze) => ersetze.reduce((x, [k, v]) => x.replace('{' + k + '}', () => v), t);
 const rolleIn = (sp, rolleKennung) => SPRACHEN[sp].texte[rolleKennung] || SPRACHEN[sp].texte.vorsorgeVertreterin;
@@ -61,7 +61,7 @@ test('[Stempel·Sub] im Sub-Depot nennt das Bündel die Bevollmächtigte mit der
   const wer = ziel(b, ms.informationSource);
   assert.equal(wer && wer.resourceType, 'RelatedPerson', 'eingetragen hat die Bevollmächtigte: ' + JSON.stringify(ms.informationSource));
   assert.ok(wer.relationship.some((r) => r.coding.some((c) => c.code === 'DPOWATT')), 'die Art der Vollmacht steht als Rolle');
-  const z = zeilen(V.ipsPdfModell(b));
+  const z = zeilen(V.documentLinesModel(b));
   assert.ok(z.includes(T.sektionMedikation + ' | Ramipril · 5 mg · morgens · ' + VON('Anna Anker', DPOWATT)), z.join(' || '));
   assert.ok(z.includes(T.sektionDiagnosen + ' | Asthma · ' + VON('Anna Anker', DPOWATT)), z.join(' || '));
   assert.ok(!z.some((x) => x.includes(VON('Maria Mustermann'))), 'die vertretene Person ist nicht die Eintragende: ' + z.join(' || '));
@@ -73,7 +73,7 @@ test('[Stempel·Sub·ohne Namen] ohne Einwilligung zum Namen: „Eingetragen in 
   const wer = ziel(b, res(b, 'MedicationStatement')[0].informationSource);
   assert.equal(wer.resourceType, 'RelatedPerson');
   assert.equal(wer.name, undefined, 'kein Name ohne Einwilligung');
-  const z = zeilen(V.ipsPdfModell(b));
+  const z = zeilen(V.documentLinesModel(b));
   assert.ok(z.includes(T.sektionMedikation + ' | Ramipril · 5 mg · morgens · ' + IN_VERTRETUNG(DPOWATT)), z.join(' || '));
   assert.ok(!z.some((x) => /Anna Anker/.test(x)), 'kein Name im PDF: ' + z.join(' || '));
 });
@@ -90,7 +90,7 @@ test('[Stempel·gemischt] ein Feld, das die Person selbst eingetragen hat, bleib
   const b = V.fhirIpsBundle(null, { sensibel: true, sprache: 'de', anker: MIT_NAME });
   assert.equal(ziel(b, res(b, 'Condition')[0].asserter).resourceType, 'Patient', 'selbst eingetragen: der Patient');
   assert.equal(ziel(b, res(b, 'MedicationStatement')[0].informationSource).resourceType, 'RelatedPerson', 'unter Vollmacht: die Bevollmächtigte');
-  const z = zeilen(V.ipsPdfModell(b));
+  const z = zeilen(V.documentLinesModel(b));
   assert.ok(z.includes(T.sektionDiagnosen + ' | Asthma · ' + VON('Maria Mustermann')), z.join(' || '));
   assert.ok(z.includes(T.sektionMedikation + ' | Ramipril · 5 mg · morgens · ' + VON('Anna Anker', DPOWATT)), z.join(' || '));
 });
@@ -101,14 +101,14 @@ test('[Stempel·Altbestand] ein Feld ohne Stempel trägt keine Herkunft, das PDF
   delete d.urheberschaft.health.chronicConditionsDiagnoses;
   const b = V.fhirIpsBundle(null, { sensibel: true, sprache: 'de', anker: MIT_NAME });
   assert.equal(res(b, 'Condition')[0].asserter, undefined, 'ohne Stempel keine Herkunft im Bündel');
-  const z = zeilen(V.ipsPdfModell(b));
+  const z = zeilen(V.documentLinesModel(b));
   assert.ok(z.includes(T.sektionDiagnosen + ' | Asthma · ' + T.eingetragenOhneAngabe), z.join(' || '));
 });
 
 test('[Stempel·Klasse] in jeder Exportsprache trägt jeder Eintrag des Sub-Depots die Herkunft aus dem Stempel', async () => {
   const V = await subDepot();
   for (const sp of V.ipsExportSprachen()) {
-    const m = V.ipsPdfModell(V.fhirIpsBundle(null, { sensibel: true, sprache: sp, anker: MIT_NAME }));
+    const m = V.documentLinesModel(V.fhirIpsBundle(null, { sensibel: true, sprache: sp, anker: MIT_NAME }));
     const z = m.bereiche.filter((x) => x.titel).flatMap((x) => x.sektionen[0].zeilen.map((y) => y.wert));
     assert.ok(z.length >= 2, sp + ': die Messung sieht die Einträge');
     for (const w of z) assert.ok(w.endsWith(' · ' + VON_IN(sp, 'Anna Anker', DPOWATT)), sp + ': ' + w);
@@ -120,7 +120,7 @@ test('[Stempel·Klasse] in jeder Exportsprache trägt jeder Eintrag des Sub-Depo
 test('[Stempel·Tabelle] je Abschnitt eine Tabelle Eintrag | Angaben | Herkunft, in jeder Exportsprache', async () => {
   const V = await subDepot();
   for (const sp of V.ipsExportSprachen()) {
-    const m = V.ipsPdfModell(V.fhirIpsBundle(null, { sensibel: true, sprache: sp, anker: MIT_NAME }));
+    const m = V.documentLinesModel(V.fhirIpsBundle(null, { sensibel: true, sprache: sp, anker: MIT_NAME }));
     const sek = m.bereiche.filter((x) => x.titel).map((x) => x.sektionen[0]);
     assert.ok(sek.length >= 2, sp + ': die Messung sieht die Abschnitte');
     for (const s of sek) {
@@ -132,7 +132,7 @@ test('[Stempel·Tabelle] je Abschnitt eine Tabelle Eintrag | Angaben | Herkunft,
       }
     }
   }
-  const de = V.ipsPdfModell(V.fhirIpsBundle(null, { sensibel: true, sprache: 'de', anker: MIT_NAME }));
+  const de = V.documentLinesModel(V.fhirIpsBundle(null, { sensibel: true, sprache: 'de', anker: MIT_NAME }));
   const med = de.bereiche.find((x) => x.titel === T.sektionMedikation).sektionen[0];
   assert.deepEqual(med.kopf, [T.spalteEintrag, T.spalteAngaben, T.spalteHerkunft]);
   assert.deepEqual(med.zeilen[0].spalten, ['Ramipril', '5 mg · morgens', VON('Anna Anker', DPOWATT)]);
@@ -145,11 +145,11 @@ test('[Stempel·Rot-Beweis] mit der Exportierenden statt dem Stempel fällt der 
   const os = require('node:os');
   const path = require('node:path');
   const KERN = path.join(__dirname, '..', 'vivodepot.html');
-  const original = fs.readFileSync(KERN, 'utf8');
-  const anker = '    const wer = _herkunftVon(fullUrl);';
-  assert.equal(original.split(anker).length - 1, 1, 'Vorbedingung: die Herkunft je Eintrag steht genau einmal im Kern');
+  const original = require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(KERN);   // mit dem Schreiber formats/fhir-ips.js
+  const anker = 'const maker = origins.has(fullUrl) ? makerOf(latest(fullUrl)) : exporter;';
+  assert.equal(original.split(anker).length - 1, 1, 'Vorbedingung: die Herkunft je Eintrag steht genau einmal im Schreiber');
   const tmp = path.join(os.tmpdir(), 'ips-herkunft-stempel-rot-' + process.pid + '.html');
-  fs.writeFileSync(tmp, original.replace(anker, '    const wer = provWho;'));
+  fs.writeFileSync(tmp, original.replace(anker, 'const maker = exporter;'));
   try {
     const { V } = ladeKern({ htmlPfad: tmp, backen: true });
     await V.depotAnlegen(PW);

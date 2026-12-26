@@ -1,0 +1,31 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "question-sheet",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "targets": [
+      "finance.accounts",
+      "health.medicationOngoing"
+    ],
+    "fieldsByRecipient": {
+      "apotheke": [
+        "health.medicationOngoing"
+      ]
+    },
+    "way": "gespraechsblatt",
+    "fileName": "dateinameGespraechsblatt",
+    "texts": {
+      "title": "gespraechsblattTitel",
+      "asOf": "gespraechsblattStand",
+      "withheld": "gespraechsblattZurueck",
+      "detailsGroup": "gespraechsblattAngabenGruppe",
+      "questionsGroup": "gespraechsblattFragenGruppe",
+      "answerSpace": "gespraechsblattAntwortPlatz",
+      "empty": "gespraechsblattLeer",
+      "hint": "gespraechsblattHinweis",
+      "print": "gespraechsblattDrucken",
+      "scope": "fragenFeldFrage"
+    }
+  }
+}

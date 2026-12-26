@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { freshOfficeRegister } = require('./helfer/office-register.js');
 const { ladeIssuer, webcrypto } = require('./load-issuer.js');
 const { lauf: kundenzertifikatAusstellen } = require('../tools/kundenzertifikat-ausstellen.js');
 
@@ -102,6 +103,7 @@ test('[Zwischenstufe im Zertifikator] onAusstellen mit Ausstellerzertifikat → 
     document.getElementById('pubKeyText').value = JSON.stringify(kunde.pubJwk);
     document.getElementById('ausstellerZertifikatText').value = JSON.stringify({ certJws: ausstellerZertifikatJws });
 
+    V.onOfficeRegisterNew();
     await V.onAusstellen();
 
     const bundle = V._letztesKundenBundleLesen();
@@ -123,7 +125,7 @@ test('[Zwischenstufe im Zertifikator] onAusstellen mit Ausstellerzertifikat → 
     const ok = await kundenzertifikatAusstellen({
       anbieterId: 'institution/test-kunde', anbieterName: 'Test-Kunde GmbH', anbieterTyp: 'institution/test',
       subjektPublicJwkPfad: subjektPfad, ausgabeSchluesselVdkeyPfad: vdkeyPfad, passphrase: 'wegwerf-passphrase',
-      ausstellerZertifikatPfad: ausstellerPfad, ausgabeDateiArg: ausgabeDateiPfad,
+      ausstellerZertifikatPfad: ausstellerPfad, ...freshOfficeRegister(), ausgabeDateiArg: ausgabeDateiPfad,
       issuanceDate: bundle.issuanceDate, gueltigkeitMonate: (new Date(bundle.expirationDate).getUTCFullYear() - new Date(bundle.issuanceDate).getUTCFullYear()) * 12
         + (new Date(bundle.expirationDate).getUTCMonth() - new Date(bundle.issuanceDate).getUTCMonth()),
       anbieterAngaben: KUNDE_ANBIETER_ANGABEN_FIXTURE, anbieterPruefung: KUNDE_ANBIETERPRUEFUNG_FIXTURE,
@@ -192,7 +194,7 @@ test('[Zwischenstufe im Zertifikator·Schaltjahr] issuanceDate am Monatsende + L
     const ok = await kundenzertifikatAusstellen({
       anbieterId: 'institution/test-kunde', anbieterName: 'Test-Kunde GmbH', anbieterTyp: 'institution/test',
       subjektPublicJwkPfad: subjektPfad, ausgabeSchluesselVdkeyPfad: vdkeyPfad, passphrase: 'wegwerf-passphrase',
-      ausstellerZertifikatPfad: ausstellerPfad, ausgabeDateiArg: ausgabeDateiPfad,
+      ausstellerZertifikatPfad: ausstellerPfad, ...freshOfficeRegister(), ausgabeDateiArg: ausgabeDateiPfad,
       issuanceDate, gueltigkeitMonate: 18,
       anbieterAngaben: KUNDE_ANBIETER_ANGABEN_FIXTURE, anbieterPruefung: KUNDE_ANBIETERPRUEFUNG_FIXTURE,
     });
@@ -221,6 +223,7 @@ test('[Zwischenstufe im Zertifikator·Gegenprobe] ein Ausstellerzertifikat eines
   document.getElementById('pubKeyText').value = JSON.stringify(kunde.pubJwk);
   document.getElementById('ausstellerZertifikatText').value = JSON.stringify({ certJws: falschesAusstellerZertifikatJws });
 
+  V.onOfficeRegisterNew();
   await V.onAusstellen();
 
   assert.match(document.getElementById('issueStatus').textContent, /gehört nicht zum geladenen Schlüssel/);
@@ -240,6 +243,7 @@ test('[Zwischenstufe im Zertifikator] leeres Ausstellerzertifikat-Feld → unver
   document.getElementById('pubKeyText').value = JSON.stringify(behoerde.pubJwk);
   document.getElementById('ausstellerZertifikatText').value = '';
 
+  V.onOfficeRegisterNew();
   await V.onAusstellen();
 
   assert.equal(V._letztesKundenBundleLesen(), null, 'ohne Ausstellerzertifikat entsteht kein Kundenzertifikat-Bündel — der direkte Weg bleibt unverändert');

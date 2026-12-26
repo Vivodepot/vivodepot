@@ -4,5 +4,8 @@
   "adressen": {
     "shlAblage": "https://share.vivodepot.de/",
     "shlZuruecknehmen": "https://share.vivodepot.de/zuruecknehmen.html"
+  },
+  "adressenNachRolle": {
+    "takeBack": "https://share.vivodepot.de/zuruecknehmen.html"
   }
 }

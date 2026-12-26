@@ -45,7 +45,7 @@ const FIX = path.join(__dirname, 'fixtures', 'oid4vp');
 const VEKTOREN = path.join(__dirname, 'konformitaet', 'vectors');
 const JETZT = '2026-10-14T12:00:00Z';
 const NAMEN = ['_derLesen', '_derGanz', '_derStrukturPruefen', '_x509Lesen', '_ecdsaDerZuRs', '_x509EcdsaPruefen', '_x509KettePruefen',
-  '_x509ClientIdBinden', '_x509KurvePruefen', '_x509StellePruefen'];
+  'PLACE_REQUEST_FUNCTIONS', '_x509KurvePruefen', '_x509StellePruefen'];
 // WebKit erkennt der Kern an einer Fähigkeit (_webkitEngine: CSS.supports('font', '-apple-system-body')), nicht am Namen.
 const CSS_WEBKIT = { supports: (p, v) => p === 'font' && v === '-apple-system-body' };
 const CSS_ANDERE = { supports: () => false };
@@ -573,7 +573,7 @@ test('[X509·Kette·Rot-Beweis] ohne Anker-Abgleich trägt die fremde Kette, ohn
 test('[X509·client_id·x509_san_dns] der genannte Name muss zeichengleich einem dNSName gleichen, ohne Platzhalter', async () => {
   const k = Z.kette({ blattErweiterungen: [Z.erw.basis(false), Z.erw.ku('digitalSignature'), Z.erw.san('a.test.invalid', 'verifier.test.invalid', '*.test.invalid')] });
   const blatt = K()._x509Lesen(k.blatt);
-  const B = async (id) => ({ ...(await K()._x509ClientIdBinden(id, blatt)) });
+  const B = async (id) => ({ ...(await K().PLACE_REQUEST_FUNCTIONS['openid4vp.bind-client-id'](id, blatt)) });
   assert.deepEqual(await B('x509_san_dns:verifier.test.invalid'), { gueltig: true, kennung: 'verifier.test.invalid' }, 'Gegenprobe: einer von mehreren SAN-Namen');
   assert.deepEqual(await B('x509_san_dns:b.test.invalid'), nein('san-passt-nicht'), 'nur über den Platzhalter *.test.invalid');
   assert.deepEqual(await B('x509_san_dns:Verifier.test.invalid'), nein('san-passt-nicht'), 'andere Schreibung');
@@ -585,13 +585,13 @@ test('[X509·client_id·x509_san_dns] der genannte Name muss zeichengleich einem
   // nie eine IP-Adresse: ein iPAddress-Eintrag im SAN ist kein dNSName
   const ip = K()._x509Lesen(Z.kette({ blattErweiterungen: [Z.erw.basis(false), Z.erw.ku('digitalSignature'),
     Z.erw.roh('2.5.29.17', false, Z.folge(Z.tlv(0x82, Buffer.from('verifier.test.invalid')), Z.tlv(0x87, [192, 0, 2, 1])))] }).blatt);
-  assert.deepEqual({ ...(await K()._x509ClientIdBinden('x509_san_dns:192.0.2.1', ip)) }, nein('san-passt-nicht'), 'IP im SAN trägt nicht');
+  assert.deepEqual({ ...(await K().PLACE_REQUEST_FUNCTIONS['openid4vp.bind-client-id']('x509_san_dns:192.0.2.1', ip)) }, nein('san-passt-nicht'), 'IP im SAN trägt nicht');
 });
 
 test('[X509·client_id·x509_hash] SHA-256 des Blatts und genau ein organizationIdentifier; fehlt er, kennung-fehlt', async () => {
   const blattMit = (...attr) => K()._x509Lesen(Z.kette({ blattInhaber: Z.name(Z.cn('verifier.test.invalid'), ...attr) }).blatt);
   const hash = (b) => crypto.createHash('sha256').update(b.roh).digest('base64url');
-  const B = async (id, b) => ({ ...(await K()._x509ClientIdBinden(id, b)) });
+  const B = async (id, b) => ({ ...(await K().PLACE_REQUEST_FUNCTIONS['openid4vp.bind-client-id'](id, b)) });
   const gut = blattMit(Z.orgKennung('VATDE-000000000'));
   assert.deepEqual(await B('x509_hash:' + hash(gut), gut), { gueltig: true, kennung: 'VATDE-000000000' }, 'Gegenprobe');
   const pr = blattMit(Z.orgKennung('LEIXG-0000000000000000', 'printable'));
@@ -623,6 +623,47 @@ test('[X509·Kurven·WebKit] unter WebKit (an der Fähigkeit erkannt) sind P-384
   assert.equal(await K()._x509KurvePruefen('secp256k1'), 'kurve-nicht-unterstuetzt');
 });
 
+/* ── Die Tabellen des Lesers aus dem Format-Modul ───────────────────────── */
+
+/* Festgelegt, was gilt: eine Lockerung im Modul (eine EKU mehr, eine nicht prüfbare Erweiterung weniger) macht diese Probe rot. */
+test('[X509·Tabellen] das Format-Modul trägt genau die festgelegten Verfahren, Kurven, Zwecke und nicht prüfbaren Erweiterungen', () => {
+  const x = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'format-module', 'zuordnung-format-angaben-modul.json'), 'utf8')).zeilen.x509;
+  assert.deepEqual(Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'kurvenProbe')), {
+    signaturen: { '1.2.840.10045.4.3.2': { name: 'ecdsa-with-SHA256', hash: 'SHA-256' }, '1.2.840.10045.4.3.3': { name: 'ecdsa-with-SHA384', hash: 'SHA-384' },
+      '1.2.840.10045.4.3.4': { name: 'ecdsa-with-SHA512', hash: 'SHA-512' }, '1.3.101.112': { name: 'Ed25519', hash: null } },
+    kurven: { '1.2.840.10045.3.1.7': 'P-256', '1.3.132.0.34': 'P-384', '1.3.132.0.35': 'P-521' },
+    nichtPruefbar: { '2.5.29.30': 'x509-namensbeschraenkung', '2.5.29.36': 'x509-richtlinie', '2.5.29.33': 'x509-richtlinie', '2.5.29.54': 'x509-richtlinie' },
+    ekuErlaubt: ['1.3.6.1.5.5.7.3.1', '1.3.6.1.5.5.7.3.2', '1.0.18013.5.1.6', '2.5.29.37.0'],
+    etsiRichtlinien: ['0.4.0.194118.1.1', '0.4.0.194118.1.2', '0.4.0.194118.1.3', '0.4.0.194118.1.4'],
+  });
+  assert.deepEqual(Object.keys(x.kurvenProbe), ['P-384', 'P-521']);
+  assert.deepEqual(JSON.parse(JSON.stringify(ladeKern({ zusatzBindungen: ['_X509_TABELLEN'] }).V.__zusatz._X509_TABELLEN)), x, 'der Leser im Produkt trägt sie unverändert');
+});
+
+test('[X509·Tabellen·fail-closed] fehlt eine Tabelle oder ist sie leer, sind alle leer und jedes Zertifikat wird abgewiesen', async () => {
+  const { V } = ladeKern({ zusatzBindungen: ['_x509TabellenLesen', '_X509_TABELLEN'] });
+  const { _x509TabellenLesen: lesen, _X509_TABELLEN: voll } = V.__zusatz;
+  const leer = (t) => Object.values(t).every((x) => Object.keys(x).length === 0);
+  assert.equal(leer(lesen({ ...voll })), false, 'Positivkontrolle: vollständig bleibt vollständig');
+  for (const n of Object.keys(voll)) {
+    const ohne = { ...voll }; delete ohne[n];
+    assert.ok(leer(lesen(ohne)), 'ohne ' + n);
+    assert.ok(leer(lesen({ ...voll, [n]: Array.isArray(voll[n]) ? [] : {} })), n + ' leer');
+  }
+  assert.ok(leer(lesen({})), 'ohne Modul');
+  const quelle = fs.readFileSync(KERN_PFAD, 'utf8'), stelle = "_x509TabellenLesen(formatAngaben('x509'))";
+  assert.equal(quelle.split(stelle).length - 1, 1, 'Vorbedingung: der Leser liest die Tabellen an einer Stelle');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'x509-ohne-tabellen-'));
+  try {
+    const datei = path.join(dir, 'kern.html');
+    fs.writeFileSync(datei, quelle.replace(stelle, "_x509TabellenLesen(Object.assign({}, formatAngaben('x509'), { nichtPruefbar: null }))"));
+    const O = ladeKern({ htmlPfad: datei, backen: true, zusatzBindungen: NAMEN }).V.__zusatz;
+    const k = Z.kette({ blattErweiterungen: [Z.erw.basis(false), Z.erw.ku('digitalSignature'), Z.erw.san('verifier.test.invalid')] });
+    assert.equal((await K()._x509KettePruefen(k.x5c, k.anker, JETZT)).gueltig, true, 'Positivkontrolle: mit Tabellen gilt die Kette');
+    assert.equal((await O._x509KettePruefen(k.x5c, k.anker, JETZT)).gueltig, false);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 /* ── Spanne, Schnitt, Krypto-Stelle, nie im Produkt ─────────────────────── */
 
 const [LESER_ANFANG, LESER_ENDE] = ['/* X509-LESER:BEGIN */', '/* X509-LESER:END */'];
@@ -647,7 +688,7 @@ test('[X509·Spanne·verify] genau eine WebCrypto-verify-Stelle in der Spanne, i
 test('[X509·Spanne·Schnitt] die Spanne übersteht den Schnitt der Entwicklerleiste — jeder Bezeichner bleibt im Produkt', () => {
   const text = fs.readFileSync(KERN_PFAD, 'utf8');
   const namen = leserNamen(leserSpanne(text).inhalt);
-  for (const n of ['_derLesen', '_x509Lesen', '_ecdsaDerZuRs', '_x509EcdsaPruefen', '_x509KettePruefen', '_x509ClientIdBinden', '_DER_HOECHSTENS_BYTES', '_X509_EKU_ERLAUBT']) {
+  for (const n of ['_derLesen', '_x509Lesen', '_ecdsaDerZuRs', '_x509EcdsaPruefen', '_x509KettePruefen', '_DER_HOECHSTENS_BYTES', '_X509_EKU_ERLAUBT']) {
     assert.ok(namen.includes(n), 'Positivkontrolle: ' + n + ' steht in der Spanne');
   }
   const geschnitten = _entwicklerleisteSchneiden(text, 'vivodepot.html');

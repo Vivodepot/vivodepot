@@ -8,6 +8,7 @@
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { pdfText } = require('./helfer/pdf-text.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
@@ -67,7 +68,8 @@ test('[PDF] zwei Anhänge: Datenfassung zuerst, bedingung.json als Supplement, N
   assert.deepEqual(datenfassungAusPdfLesenAlsJson(Buffer.from(text, 'latin1')), { felder: [{ kennung: 'x', wert: 'y' }] },
     'der bestehende Leser findet weiterhin die Datenfassung zuerst');
   const namen = text.match(/\/Names \[ (.*) \]/)[1];
-  assert.ok(namen.indexOf('(Vivodepot_Auszug.json)') < namen.indexOf('(bedingung.json)'), 'Namensbaum bytegeordnet');
+  const stellen = ['Vivodepot_Auszug.json', 'bedingung.json'].map((n) => namen.indexOf(pdfText(n)));
+  assert.ok(stellen[0] >= 0 && stellen[0] < stellen[1], 'Namensbaum bytegeordnet');
   assert.ok(text.includes('"pruefsumme": "' + e.vereinbarung.angebot.ausweich.pruefsumme + '"') || text.includes(e.vereinbarung.angebot.ausweich.pruefsumme));
 });
 

@@ -1,0 +1,477 @@
+
+  /* Das Gerüst trägt keinen Gestaltungswert (U2-ADR-473 Nachtrag v894, Lesart B, 02.10.2026). Hier stehen nur:
+     · keine Schrift: die Schriften kommen seit v896 als Dateien im Modul (`schriften[]`, FontFace beim Anwenden);
+     · die Verdrahtung der reservierten Tokens (:root) — Mechanik;
+     · die Mechanik der Anzeige: jede display-Deklaration des Stylesheets (nur Schlüsselwörter; was zu sehen ist und was nicht,
+       muss auch ohne Modul stimmen — sonst bliebe etwa #app im nackten Gerüst und im Rückfall verborgen) und die !important-
+       Regeln, die nur hier stehen. Erzeugt aus tools/erscheinung/stil/grundlage.css; tests/erscheinungsbild-pruefung.test.js
+       hält beide gleich.
+     Das Stylesheet selbst ist der Modulabschnitt `stil`; das Schutz-CSS steht im style-Element „schutz-stil" danach.
+     Ohne Modul gilt der Browser-Standard plus diese Mechanik plus Schutz. */
+  :root {
+    /* Nur Verdrahtung, keine Werte (U2-ADR-473 Nachtrag, v894): die Ab-Werk-Werte des Erscheinungsbilds kommen
+       aus der Region AB_WERK_ERSCHEINUNGSBILD_PRODUKT (Quelle tools/erscheinung/heute.css). Ohne sie zeigt das
+       Gerüst den nackten Zustand. Diese zwölf sind reserviert: Laufzeit-Überschreibung (--akzent, --vm-chrome*)
+       bzw. eigener Schreibweg (--fs-role-*, U2-ADR-351) — sie verweisen nur auf andere Tokens. */
+    --akzent: var(--modus-anker);
+    --akzent-papier: var(--salbei-mid);
+    --vm-chrome: var(--salbei-dunkel);
+    --vm-chrome-text: var(--auf-akzent);
+    --vm-chrome-mid: color-mix(in srgb, var(--salbei-dunkel) 82%, white);
+    --vm-chrome-tief: color-mix(in srgb, var(--salbei-dunkel) 80%, black);
+    --vm-akzent-stark: var(--salbei-dunkel);
+    --fs-role-label: var(--fs-sm);
+    --fs-role-wert: var(--fs-base);
+    --fs-role-gruppe: var(--fs-sm);
+    --fs-role-abschnitt: var(--fs-sm);
+    --fs-role-titel: var(--fs-base);
+  }
+  .feld-zeile[hidden] { display: none !important; }
+  @media print {
+    .hilfe-toolbar, .no-print { display: none !important; }
+    .pv-dok-toolbar { display: none !important; }
+  }
+  html.vorfuehrung #tb-pw-hinweis { display: none !important; }
+  #overlay { display: flex; }
+  #overlay.weg { display: none; }
+  .vor-depot-sprache { display: inline-flex; }
+  .datei-waehler { display: flex; }
+  .webapp-hinweis { display: flex; }
+  .webapp-install { display: flex; }
+  .welcome-aktionen { display: flex; }
+  .welcome-primaer, .welcome-sekundaer { display: flex; }
+  .crypto-datei-name { display: flex; }
+  #overlay-inhalt label { display: block; }
+  .suche-vorschlaege[hidden] { display: none; }
+  .suche-vorschlaege li[data-idx] { display: flex; }
+  .suche-quelle-i { display: inline-flex; }
+  .suche-vorschlaege .suche-alle-pfeil { display: inline-flex; }
+  .suchtreffer-eintrag { display: flex; }
+  @media (min-width: 768px) {
+    .tb-suche-platz .suche-feld.suche-offen .suche-kurz { display: none; }
+  }
+  .topbar .tb-lupe { display: none; }
+  .topbar.tb-suche-lupe .tb-lupe { display: inline-flex; }
+  html.suche-lupe-auf .topbar .tb-suche-platz { display: block; }
+  html.suche-lupe-auf .tb-suche-platz .suche-feld.suche-offen .suche-kurz { display: none; }
+  .anlass-grid { display: grid; }
+  .anlass { display: flex; }
+  .lage-grid { display: flex; }
+  .lage-eintrag-text { display: flex; }
+  .btn, .vd-knopf--haupt { display: inline-flex; }
+  .sd-bildzeile { display: flex; }
+  .sd-knopfreihe { display: flex; }
+  label[for="link-share-url"] { display: block; }
+  #app { display: none; }
+  #app.an { display: grid; }
+  .topbar { display: flex; }
+  .topbar .marke { display: inline-flex; }
+  .logo-mark { display: inline-flex; }
+  .logo-mark svg { display: block; }
+  .welcome-brand { display: flex; }
+  .depot-pille { display: inline-flex; }
+  .depot-pille-wrap { display: inline-flex; }
+  .depot-menue { display: flex; }
+  .depot-menue[hidden] { display: none; }
+  .depot-menue-eintrag { display: flex; }
+  .depot-liste-eintrag { display: flex; }
+  .suche-kurz { display: none; }
+  .tb-suche-platz .suche-kurz { display: inline-block; }
+  @media (pointer: coarse) {
+    .tb-suche-platz .suche-kurz { display: none; }
+  }
+  .tb-aktionen { display: flex; }
+  .nur-schmal { display: none; }
+  @media (max-width: 767px) {
+    .tb-aktionen { display: none; }
+    .tb-suche-platz { display: none; }
+    .nur-schmal { display: flex; }
+  }
+  .topbar.tb-eng-2 .logo-wort { display: none; }
+  .kopf-unterzeile, .topbar .tb-darstellung { display: none; }
+  @media (max-width: 767px) {
+    .topbar .tb-menue, .topbar #tb-einstellungen, .topbar #tb-schliessen, .topbar .logo-wort, .topbar .spacer { display: none; }
+    .topbar .tb-darstellung { display: inline-flex; }
+    .topbar.darstellung-auf .a11y-leiste { display: flex; }
+    .kopf-unterzeile { display: flex; }
+    .kopf-unterzeile[hidden] { display: none; }
+  }
+  .topbar.tb-eng-0 .tb-suche-platz { display: none; }
+  .topbar.tb-eng-1 .tb-aktionen { display: none; }
+  #app:has(.topbar.tb-eng-1) .nur-schmal { display: flex; }
+  .topbar.tb-eng-1 .tb-save-knopf .tb-save-knopf-text { display: none; }
+  .modus-badge { display: inline-flex; }
+  .sidebar .nav-gruppe > summary { display: flex; }
+  .sidebar .nav-gruppe > summary::-webkit-details-marker { display: none; }
+  .bereich-karte { display: flex; }
+  .bereich-karte .bereich-karte-icon { display: inline-flex; }
+  .bereich-karte .bereich-karte-icon svg { display: block; }
+  .karten-raster { display: grid; }
+  .feldgruppen-karte, .situation-block, .anfragen-ort { display: block; }
+  .feldgruppen-karte > summary, .situation-block > summary, .anfragen-ort > summary { display: grid; }
+  .feldgruppen-karte > summary::-webkit-details-marker, .situation-block > summary::-webkit-details-marker, .anfragen-ort > summary::-webkit-details-marker { display: none; }
+  .feldgruppen-karte-zeile { display: flex; }
+  .feldgruppen-karte[open] > summary > .feldgruppen-karte-zeile { display: none; }
+  .nav-item { display: flex; }
+  .uebersicht-kopf { display: flex; }
+  .uebersicht-zeile { display: flex; }
+  .uebersicht-leise { display: block; }
+  .uebersicht-zeile-text .uebersicht-leise { display: inline; }
+  .uebersicht-zeile-text div.uebersicht-leise { display: block; }
+  .uebersicht-av, .uebersicht-quelle { display: inline-flex; }
+  .uebersicht-marke { display: inline-flex; }
+  .uebersicht-anlaesse { display: grid; }
+  .uebersicht-kachel { display: flex; }
+  .uebersicht-unten { display: grid; }
+  .uebersicht-akut-kopf { display: flex; }
+  .nav-item-text { display: flex; }
+  .farbwahl-reihe { display: flex; }
+  .farb-kreis { display: inline-flex; }
+  .stale-band { display: flex; }
+  .stale-band[hidden] { display: none; }
+  .ueber-abschnitt a { display: inline-flex; }
+  .banner-stapel { display: flex; }
+  .basis-ablauf-banner { display: flex; }
+  .basis-ablauf-banner[hidden] { display: none; }
+  .sw-update-banner { display: flex; }
+  .sw-update-banner[hidden] { display: none; }
+  .wiedereinstieg-banner { display: flex; }
+  .wiedereinstieg-banner[hidden] { display: none; }
+  .sub-kontextzeile { display: flex; }
+  .sub-kontextzeile[hidden] { display: none; }
+  .sub-kontext-kreis { display: inline-flex; }
+  .depot-menue-eintrag small { display: block; }
+  .vollmacht-banner { display: flex; }
+  .vorschau-banner { display: flex; }
+  .vorschau-banner-text { display: inline-flex; }
+  .mappe-liste { display: flex; }
+  .dok-liste-chips { display: flex; }
+  .dok-liste-symbol { display: inline-flex; }
+  .dok-liste-pfeil { display: inline-flex; }
+  .dok-liste-meta { display: flex; }
+  .dok-liste-ort-ico { display: inline-flex; }
+  .dok-liste-karte-kopf { display: flex; }
+  .dok-liste-reihe { display: flex; }
+  .dok-liste-kachel { display: flex; }
+  .dok-liste-kachel-bild { display: flex; }
+  .mappe-eintrag { display: flex; }
+  .mappe-vorschau-bild { display: block; }
+  .uebergabe-tabelle .uebergabe-spalte-name { display: none; }
+  @media (max-width: 767px) {
+    .uebergabe-tabelle, .uebergabe-tabelle tbody, .uebergabe-tabelle tr, .uebergabe-tabelle td { display: block; }
+    .uebergabe-tabelle td.uebergabe-leer { display: none; }
+    .uebergabe-tabelle .uebergabe-spalte-name { display: block; }
+  }
+  .mappe-detail-felder { display: grid; }
+  .mappe-vorschau { display: block; }
+  .mappe-bereich-wahl { display: flex; }
+  .mappe-sensibel-zeile { display: flex; }
+  .mappe-mehrere-liste { display: flex; }
+  .mappe-mehrere-zeile, .mappe-mehrere-abgewiesen { display: flex; }
+  .mappe-mehrere-zeile[hidden] { display: none; }
+  .mappe-mehrere-symbol { display: inline-flex; }
+  .mappe-mehrere-angaben { display: flex; }
+  .mappe-mehrere-wahl { display: flex; }
+  .modal .mappe-mehrere-wahl .mappe-sensibel-zeile { display: flex; }
+  .mappe-ref { display: inline-flex; }
+  .bereich-kopf { display: flex; }
+  .eintragebereich { display: grid; }
+  .bereich-liste-zeile { display: flex; }
+  .bereich-detail > .sektion:not([data-rubrik-offen]) { display: none; }
+  .bereich-detail .feldgruppen-karte:not([data-rubrik-offen]) { display: none; }
+  .bereich-detail > .sektion:has(.feldgruppen-karte[data-rubrik-offen]) > .sektion-titel { display: none; }
+  @media (min-width: 768px) {
+    .eintragebereich > .bereich-liste { display: none; }
+    .content-narrow:has(> .eintragebereich) > .toc { display: none; }
+  }
+  .nav-rubrik { display: flex; }
+  @media (max-width: 767px) {
+    .nav-rubriken { display: none; }
+  }
+  .bereich-detail-zurueck { display: none; }
+  @media (max-width: 767px) {
+    .eintragebereich:not([data-detail-offen]) > .bereich-detail { display: none; }
+    .eintragebereich[data-detail-offen] > .bereich-liste { display: none; }
+    .bereich-detail-zurueck { display: inline-flex; }
+  }
+  .bereich-detail-kopf { display: flex; }
+  .anlass-raster { display: grid; }
+  .aufgabe { display: flex; }
+  .aufgabe .haken { display: inline-flex; }
+  .anlass-herausgeben dl { display: grid; }
+  .herausgabe-an-zeile { display: flex; }
+  .herausgabe-an-av { display: inline-flex; }
+  .anlass-fertig-hinweis { display: flex; }
+  .anlass-fertig-haken { display: inline-flex; }
+  .anlass-fertig-datei { display: flex; }
+  .anlass-fertig-knoepfe { display: flex; }
+  .regal-karten { display: flex; }
+  .regal-karte { display: flex; }
+  .regal-karte-titel { display: flex; }
+  .regal-karte-meta { display: flex; }
+  .toc-liste { display: flex; }
+  .toc-liste a { display: inline-flex; }
+  .mehr-block > summary::-webkit-details-marker { display: none; }
+  .feld-hint-mehr > summary { display: inline-flex; }
+  .feld-hint-mehr > summary::-webkit-details-marker { display: none; }
+  .feld-hint-mehr > summary::before { display: inline-block; }
+  .ausdruecklich-keine-zeile { display: flex; }
+  .gueltigkeit-zeile.ist-offen { display: flex; }
+  .gueltigkeit-feld { display: inline-flex; }
+  .feld-wert--gueltigkeit-verschmolzen { display: flex; }
+  .bereich-aktionen { display: flex; }
+  .deckblatt { display: flex; }
+  .deckblatt-bild { display: block; }
+  .deckblatt-platzhalter { display: flex; }
+  .feld-liste-editor { display: flex; }
+  .liste-eintrag-zusammenfassung { display: flex; }
+  .liste-eintrag-feld { display: flex; }
+  .liste-eintraege li, .menschen-register .liste-eintrag { display: flex; }
+  .menschen-register .liste-eintrag-aktionen { display: flex; }
+  .liste-inline { display: flex; }
+  .weitere-angaben-kopf { display: flex; }
+  .weitere-angaben-kopf::before { display: inline-block; }
+  .feld-ref-picker { display: flex; }
+  .inline-neu { display: flex; }
+  .inline-neu label { display: flex; }
+  .inline-neu[hidden] { display: none; }
+  .inline-neu[data-anhang-ablage] .mappe-sensibel-zeile { display: flex; }
+  .feld-zeile { display: grid; }
+  .feld-autosave-ok { display: inline-block; }
+  .d37-namensbanner { display: flex; }
+  .modal-fehler[hidden] { display: none; }
+  .btn-laeuft::before { display: inline-block; }
+  .sd-kopf { display: flex; }
+  .sd-schloss { display: inline-flex; }
+  .feld-zeile.klick-durch .klick-hinweis { display: block; }
+  .sensibel-schloss { display: inline-flex; }
+  .sensibel-schloss svg { display: block; }
+  .export-uebersicht-zeile { display: flex; }
+  .export-ausschluss-liste { display: flex; }
+  .export-ausschluss-zeile { display: flex; }
+  .export-nicht-box b { display: block; }
+  .export-rueckhalte-liste { display: flex; }
+  .export-zz { display: flex; }
+  .export-zz-zustand { display: block; }
+  .export-gruppe-kopf { display: flex; }
+  .export-wahl { display: flex; }
+  .export-chip-fehlt { display: inline-block; }
+  .export-vorauswahl-chip { display: inline-block; }
+  .herausgeben-chooser { display: flex; }
+  .qr-teile { display: flex; }
+  #modal-rueck { display: none; }
+  #modal-rueck.an { display: flex; }
+  .modal { display: flex; }
+  .modal h3 { display: flex; }
+  .modal-kopf { display: flex; }
+  .modal-x[hidden], .modal-verwerfen[hidden] { display: none; }
+  .modal-aktionen[hidden], .modal-aktionen .btn[hidden] { display: none; }
+  .modal-logo { display: inline-flex; }
+  .modal-logo svg { display: block; }
+  .modal label { display: block; }
+  .pw-staerke { display: flex; }
+  .pw-staerke[hidden] { display: none; }
+  .pw-vorschlag-anzeige[hidden], .pw-eigen-hinweis[hidden] { display: none; }
+  .modal-schritt { display: block; }
+  .pw-eigen-weg[hidden] { display: none; }
+  .vd-felder { display: grid; }
+  .liste-eintraege, .vd-liste { display: grid; }
+  .pw-vorschlag-aktionen { display: flex; }
+  .modal-zweit-text { display: flex; }
+  .pw-staerke .pw-staerke-balken { display: inline-flex; }
+  .pw-staerke .pw-staerke-balken i { display: inline-block; }
+  .modal-aktionen { display: flex; }
+  .del-wahl { display: flex; }
+  .wegkarte-zeile { display: flex; }
+  .wegkarte-tx { display: flex; }
+  .feld-mit-info { display: flex; }
+  .tb-save-blatt-aktionen { display: flex; }
+  .einst-abschnitt > summary { display: grid; }
+  .einst-abschnitt > summary::-webkit-details-marker { display: none; }
+  .einst-zeile { display: flex; }
+  .whc-druck-zeile { display: flex; }
+  .kreis-knoepfe { display: flex; }
+  .kreis-baustein-zeile { display: flex; }
+  .einst-knopfreihe { display: inline-flex; }
+  .einst-knopfreihe.gleich-breit { display: flex; }
+  .einst-schalter { display: inline-block; }
+  .einst-schalter-spur { display: inline-block; }
+  #toast-host { display: flex; }
+  .toast.toast-tipp { display: flex; }
+  .tb-pw-hinweis { display: inline-flex; }
+  .tb-pw-hinweis .ico { display: inline-flex; }
+  .tb-pw-hinweis .tb-pw-cta-kurz { display: none; }
+  .tb-pw-hinweis[hidden] { display: none; }
+  @media (max-width: 720px) {
+    .tb-pw-hinweis .tb-pw-text { display: none; }
+  }
+  .tb-save-knopf { display: inline-flex; }
+  .a11y-leiste { display: inline-flex; }
+  .a11y-btn { display: inline-flex; }
+  .a11y-btn svg { display: block; }
+  .diktier-hinweis { display: flex; }
+  .wizard-fortschritt { display: flex; }
+  .wizard-aktionen { display: flex; }
+  .wizard-aktionen-rechts { display: inline-flex; }
+  .wizard-start { display: flex; }
+  .zusatz-aktionen .wizard-gruppe > summary, .bereich-assistenten .wizard-gruppe > summary { display: flex; }
+  .zusatz-aktionen .wizard-gruppe > summary::-webkit-details-marker, .bereich-assistenten .wizard-gruppe > summary::-webkit-details-marker { display: none; }
+  .qr-box { display: flex; }
+  .feld-code-picker { display: block; }
+  .chip-feld { display: block; }
+  .chip-liste { display: flex; }
+  .chip-liste:empty { display: none; }
+  .chip { display: inline-flex; }
+  .chip:is(:has(.chip-angaben-feld), :has(.chip-angaben)) { display: flex; }
+  .chip-angaben-feld { display: flex; }
+  .chip-angaben-feld > label { display: flex; }
+  .chip-eingabe-zeile { display: flex; }
+  .format-inhalt > summary { display: flex; }
+  .format-inhalt > summary::-webkit-details-marker { display: none; }
+  .format-inhalt-pfeil { display: inline-block; }
+  .format-inhalt-liste > li { display: flex; }
+  .chip-uebernehmen[hidden] { display: none; }
+  .medikation-liste .chip.med-eintrag { display: grid; }
+  .med-zeile { display: grid; }
+  .med-neue-zeile { display: grid; }
+  .med-neue-zeile[hidden], .medikation-liste [data-med-hinzufuegen][hidden] { display: none; }
+  .med-feld-rahmen { display: flex; }
+  .feld-mehrfach { display: flex; }
+  .feld-mehrfach-pill { display: inline-flex; }
+  .feld-refm { display: flex; }
+  .refm-zeile { display: grid; }
+  .refm-knoepfe { display: flex; }
+  .refm-uebernehmen[hidden] { display: none; }
+  .refm-vorschlaege[hidden] { display: none; }
+  .refm-vorschlaege li { display: flex; }
+  .feld-refm-check { display: flex; }
+  .refm-check-zeile { display: flex; }
+  .liste-eintrag-form .refm-zeile { display: flex; }
+  @media (max-width: 560px) {
+    .refm-zeile { display: flex; }
+  }
+  .pv-dok-toolbar { display: flex; }
+  .pv-dok-knoepfe { display: flex; }
+  .hilfe-toolbar { display: flex; }
+  .hilfe-themen-liste { display: flex; }
+  .tb-menue { display: none; }
+  .menue-backdrop { display: none; }
+  .bottom-tabs { display: none; }
+  @media (max-width: 760px) {
+    .bottom-tabs { display: flex; }
+    .bt-tab { display: flex; }
+    .tb-menue { display: inline-flex; }
+    .topbar .a11y-leiste { display: none; }
+    .topbar.tb-eng-1 .tb-pw-hinweis .tb-pw-cta { display: none; }
+    .topbar.tb-eng-1 .tb-pw-hinweis .ico { display: none; }
+    .topbar.tb-eng-1 .tb-pw-hinweis .tb-pw-cta-kurz { display: inline; }
+    .topbar.tb-eng-1 .tb-save-knopf .tb-save-knopf-text { display: none; }
+    .topbar.tb-eng-3 #tb-depot-name { display: none; }
+    .topbar.tb-eng-2 .tb-menue-wort { display: none; }
+    .menue-backdrop { display: block; }
+  }
+  @media (max-width: 460px) {
+    .topbar .logo-wort { display: none; }
+  }
+  .doku-panel > summary { display: flex; }
+  .doku-wortlaut > summary { display: flex; }
+  .doku-label { display: block; }
+  .doku-vorschlag-zeile { display: flex; }
+  .doku-mehr > summary { display: flex; }
+  .doku-mehr > summary::-webkit-details-marker { display: none; }
+  .dok-hinzu-wege { display: grid; }
+  .dok-hinzu-weg { display: flex; }
+  .dok-hinzu-ortfeld .doku-label { display: inline-flex; }
+  .dok-hinzu-chips { display: flex; }
+  .dok-hinzu-datei { display: flex; }
+  .dok-hinzu-imdepot { display: inline-flex; }
+  .doku-eintrag > summary { display: flex; }
+  .doku-eintrag > summary::-webkit-details-marker { display: none; }
+  .doku-eintrag-kopf-haupt { display: flex; }
+  .doku-eintrag-datum:empty { display: none; }
+  .doku-eintrag-unterzeile { display: block; }
+  .doku-eintrag-aktionen { display: flex; }
+  .doku-felder > summary { display: flex; }
+  .doku-feld-check { display: flex; }
+  .doku-erkannt-aktionen { display: flex; }
+  .ampel-liste { display: flex; }
+  .ampel-zeile { display: flex; }
+  .ampel-text { display: flex; }
+  .ampel-aktionen { display: flex; }
+  .einst-version-hinweis { display: flex; }
+  #vorfuehrung-schleife { display: flex; }
+  .vorfuehrung-notiz { display: block; }
+  .vorfuehrung-notiz:not(.offen) .vorfuehrung-notiz-text { display: -webkit-box; }
+  .vorfuehrung-leiste { display: flex; }
+  .anfrage-wozu { display: block; }
+  .anfrage-zeile { display: flex; }
+  .anfrage-zeile-text { display: block; }
+  .anfrage-angabe { display: block; }
+  .anfrage-wert { display: block; }
+  .anfrage-brotkrume { display: block; }
+  html.vorfuehrung-hand #vorfuehrung-schleife { display: block; }
+  .vorfuehrung-spalte .vorfuehrung-schritt { display: flex; }
+  .vorfuehrung-schritte li { display: flex; }
+  .vorfuehrung-schritt-nr { display: inline-flex; }
+  #vorfuehrung-wechsel { display: flex; }
+  @media (max-width: 1099px) {
+    .vorfuehrung-spalte:not(.offen) .vorfuehrung-situation-titel, .vorfuehrung-spalte:not(.offen) .vorfuehrung-situation, .vorfuehrung-spalte:not(.offen) .vorfuehrung-schritte li:not(.aktiv) { display: none; }
+    .vorfuehrung-spalte.erster:not(.offen) .vorfuehrung-situation { display: -webkit-box; }
+  }
+  @media (min-width: 1100px) {
+    html.vorfuehrung-hand #vorfuehrung-schleife .vorfuehrung-spalte { display: flex; }
+    .vorfuehrung-ueberblick { display: none; }
+  }
+  .sub-konzept-grafik { display: block; }
+  .feld-umschau-eintragen { display: flex; }
+  .feld-umschau-wahl { display: flex; }
+  .feld-umschau-option { display: inline-flex; }
+  .anlegen-name-felder { display: grid; }
+  .datum-dreifeld { display: flex; }
+  .datum-teil { display: flex; }
+  .geruest { display: block; }
+  .geruest-gruppe { display: block; }
+  .geruest-gruppe-kopf { display: grid; }
+  .geruest-gruppe-kopf::-webkit-details-marker { display: none; }
+  .geruest-zwischentitel { display: flex; }
+  .geruest-info { display: inline-flex; }
+  .geruest-info-text[hidden] { display: none; }
+  .geruest-weitere > summary { display: flex; }
+  .geruest-weitere > summary::-webkit-details-marker { display: none; }
+  .geruest-chip { display: inline-flex; }
+  .geruest-eintrag > summary { display: flex; }
+  .geruest-eintrag > summary::-webkit-details-marker { display: none; }
+  .geruest-eintrag-zeile { display: flex; }
+  .geruest-eintrag-aktionen { display: flex; }
+  .geruest-dokumente { display: grid; }
+  .geruest-fristen { display: flex; }
+  .geruest-frist-zeile { display: flex; }
+  .modal .datum-teil { display: flex; }
+  #modal-rueck .modal:has(#whc-angebot) .modal-x { display: none; }
+  @media (min-width: 768px) {
+    #modal-rueck .modal.modal-mit-abbrechen:has([data-zwei-schritte]) .modal-x { display: none; }
+  }
+  #modal-rueck .modal:has([data-zwei-schritte]) .modal-schritt { display: inline-flex; }
+  .anlegen-woerter-titel[hidden], .anlegen-pw-eigen[hidden] { display: none; }
+  .pw-woerter-raster { display: grid; }
+  .pw-woerter-raster li { display: flex; }
+  .pw-woerter-raster li::before { display: inline-block; }
+  .anlegen-warum-mehr[hidden] { display: none; }
+  .modal-nebenweg { display: flex; }
+  .modal-nebenweg .btn-text[hidden] { display: none; }
+  .whc-code.whc-code-kacheln { display: flex; }
+  #modal-rueck .modal:has(#whc-angebot) #whc-kontrolle-hinweis:has(~ #whc-fehler:not([hidden])) { display: none; }
+  @media (max-width: 767px) {
+    #modal-rueck .modal:has([data-zwei-schritte]) .modal-aktionen #m-abbr { display: none; }
+  }
+  .erledigen-whc { display: flex; }
+  .entsperren-kopf { display: flex; }
+  #overlay .entsperren-kopf .vor-depot-sprache svg { display: none; }
+  .entsperren-wege { display: flex; }
+  /* Die Entwicklerleiste (?dev=1): Mechanik im Gerüst, in ihren Marker-Spannen — produktTextErzeugen schneidet sie aus jedem Produkt. */
+  /* ENTWICKLERLEISTE:BEGIN */
+  /* Entwickler-Affordance (Demo-Modus-Umschalter) — im Normalbetrieb versteckt, nur bei ?dev=1 sichtbar. */
+  .dev-leiste { display: none; gap: var(--space-2); align-items: center; font-size: var(--fs-role-hilfe); }
+  .dev-leiste.dev-leiste-an { display: inline-flex; }
+  .dev-leiste select { font-family: inherit; font-size: var(--fs-role-hilfe); border-radius: var(--radius-sm); border: 1px solid var(--chrome-feld-rand); background: var(--chrome-feld-flaeche); color: var(--auf-akzent); padding: 2px 4px; }
+  /* ENTWICKLERLEISTE:END */

@@ -1,0 +1,21 @@
+{
+  "modulTyp": "erscheinungsbild-teiler",
+  "id": "teiler",
+  "basis": {
+    "--grund": "#ffffff",
+    "--schrift": "#1b2318",
+    "--gedaempft": "#4a5545",
+    "--linie": "#c9d2c2",
+    "--flaeche": "#f3f6f1",
+    "--salbei": "#4d6b45",
+    "--salbei-dunkel": "#35502f",
+    "--warn-rand": "#a32020",
+    "--warn-flaeche": "#fdeceb",
+    "--fokus": "#1f4fd8"
+  },
+  "hochkontrast": {},
+  "dunkel": {},
+  "stil": {
+    "teiler-oberflaeche": "#vd-gesicherte-kopie { max-width:36rem; margin:12vh auto; padding:0 1.5rem; line-height:1.6; }\n* { box-sizing: border-box; }\nbody {\n  margin: 0; padding: 1.5rem;\n  background: var(--grund); color: var(--schrift);\n  font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;\n  font-size: 16px; line-height: 1.55;\n}\nmain { max-width: 54rem; margin: 0 auto; }\nh1 { font-size: 1.5rem; margin: 0 0 .25rem; }\n.produkt-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; }\n.produkt-kopf-link { color: var(--salbei-dunkel); font-size: .95rem; text-underline-offset: 2px; }\nh2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }\n.karte { border: 1px solid var(--linie); border-radius: .5rem; padding: 1rem 1.15rem; margin: 1rem 0; background: var(--flaeche); }\n.warnung { border: 2px solid var(--warn-rand); background: var(--warn-flaeche); border-radius: .5rem; padding: 1rem 1.15rem; margin: 1rem 0; }\n.warnung strong { color: var(--warn-rand); }\n:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }\nlabel { display: block; font-weight: 600; margin: .75rem 0 .25rem; }\ninput[type=\"number\"], input[type=\"file\"], input[type=\"text\"], textarea {\n  font: inherit; padding: .5rem .6rem; border: 1px solid var(--linie);\n  border-radius: .35rem; background: var(--grund); color: var(--schrift); width: 100%; max-width: 34rem;\n}\ninput[type=\"number\"] { max-width: 8rem; }\ntextarea { min-height: 9rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .95rem; }\nbutton {\n  font: inherit; font-weight: 600; min-height: 44px; padding: .55rem 1.1rem;\n  border: 1px solid var(--salbei-dunkel); border-radius: .35rem;\n  background: var(--salbei); color: #fff; cursor: pointer; margin: .75rem .5rem .25rem 0;\n}\nbutton:hover { background: var(--salbei-dunkel); }\nbutton[disabled] { opacity: .5; cursor: not-allowed; }\ncode, .zeichen { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }\n.hinweis-klein { font-size: .92rem; color: var(--gedaempft); margin: .3rem 0 0; max-width: 34rem; }\n.lage { margin: .6rem 0; }\n.lage[data-art=\"fehler\"] { color: var(--warn-rand); font-weight: 600; }\ndl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: .5rem 0; }\ndt { font-weight: 600; }\ndd { margin: 0; overflow-wrap: anywhere; }\n.anteilsblatt {\n  border: 1px solid var(--linie); border-radius: .5rem;\n  padding: 1rem 1.15rem; margin: 1rem 0; background: var(--grund);\n}\n.anteilsblatt h3 { margin: 0 0 .25rem; font-size: 1.05rem; }\n.anteilswerte { border: 1px solid var(--linie); border-radius: .35rem; padding: .6rem .7rem; background: var(--flaeche); overflow-wrap: anywhere; }\n.unterschrift { margin-top: 1.25rem; }\n.unterschrift .linie { border-bottom: 1px solid var(--schrift); height: 2.2rem; margin-bottom: .2rem; }\n.unterschrift .beschriftung { font-size: .85rem; color: var(--gedaempft); }\n.schere { border: 0; border-top: 1px dashed var(--gedaempft); margin: 1.5rem 0; }\n@media print {\n  body { padding: 0; }\n  .nicht-drucken { display: none !important; }\n  .anteilsblatt { border: 0; padding: 0; margin: 0; break-after: page; page-break-after: always; }\n  .anteilsblatt:last-child { break-after: auto; page-break-after: auto; }\n  .schere { display: none; }\n}\n.hinweis-druck { margin: 6px 0 0; }\n"
+  }
+}

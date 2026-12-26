@@ -18,6 +18,7 @@
       "baue"
     ],
     "id": "fhir-ips",
+    "release": "none",
     "kategorie": "sektor",
     "sektor": "health",
     "mime": "application/fhir+json",
@@ -52,10 +53,38 @@
     "akzeptiert": ".json,application/fhir+json,application/json",
     "erkennerRang": 1,
     "erkennen": {
-      "wandler": "fhir-ips.erkennen@1"
+      "wandler": "text-muster.erkennen@1",
+      "mit": {
+        "eines": [
+          {
+            "muster": "\"resourceType\"\\s*:\\s*\"Bundle\"|application\\/fhir\\+json",
+            "flags": ""
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "fhir-ips.parse@1"
+      "wandler": "fhir-ips.parse@1",
+      "mit": {
+        "format": "fhir-ips",
+        "mapping": {
+          "getter": "mapping@1",
+          "mit": {
+            "mapping": "fhir-ips"
+          }
+        },
+        "companion": {
+          "getter": "companion@1",
+          "mit": {}
+        },
+        "genderTerms": {
+          "getter": "terms@1",
+          "mit": {
+            "terms": "kbvPka",
+            "name": "geschlechtAmtlich"
+          }
+        }
+      }
     },
     "texteGetter": {
       "label": "importFhirLabel"

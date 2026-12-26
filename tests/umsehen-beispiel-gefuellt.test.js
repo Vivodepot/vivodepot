@@ -168,7 +168,7 @@ test('[Umsehen·Sprache] privat und Pro zeigen ihr Beispiel in ihrer Sprache: di
    Beispiel setzte dort eine Zeichenkette; die Ausgabe liest an solchen Feldern nur Chips, die Beispiel-Notfallkarte blieb ohne diese
    Rubriken. Die Prüfung: je Beispielzeile eines Felds mit Codeliste, ob die Notfallkarte das Feld mit dem Beispieltext zeigt. */
 function fehltAufKarte(V) {
-  const karte = V.notfallKernModell();
+  const karte = V.cardModel();
   return V.beispielAngaben().filter(([s, id]) => (V.bereichFelder(s).find((f) => f.id === id) || {}).codeListe)
     .filter(([s, id, wert, eintrag]) => {
       const text = eintrag ? eintrag.text : wert;

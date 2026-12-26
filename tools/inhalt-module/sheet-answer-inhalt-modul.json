@@ -1,0 +1,69 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "sheet-answer",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "eintraege": {
+    "blocks": [
+      {
+        "block": "header",
+        "title": "titel"
+      },
+      {
+        "block": "paragraph",
+        "part": "stand",
+        "stage": "muted"
+      },
+      {
+        "block": "entries",
+        "part": "kopf",
+        "stacked": true,
+        "spaceAfter": true
+      },
+      {
+        "block": "entries",
+        "part": "felder",
+        "stacked": true
+      },
+      {
+        "block": "each",
+        "part": "abschnitte",
+        "stage": "section",
+        "blocks": [
+          {
+            "block": "paragraph",
+            "part": "saetze",
+            "stage": "sentence"
+          },
+          {
+            "block": "list",
+            "part": "zeilen"
+          }
+        ]
+      },
+      {
+        "block": "paragraph",
+        "part": "anhang",
+        "stage": "small"
+      },
+      {
+        "block": "code",
+        "part": "qr"
+      },
+      {
+        "block": "footer",
+        "parts": [
+          "occasion",
+          "author",
+          "liability",
+          "date",
+          "moduleOrigin",
+          "moduleState",
+          "madeWith",
+          "withheld",
+          "pageNumber"
+        ]
+      }
+    ]
+  }
+}

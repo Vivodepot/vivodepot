@@ -59,7 +59,7 @@ test('[Treffer·Handbuch] die gemessenen Knöpfe tragen im Kern die Klassen, an 
     [/class="btn-text" id="id-pw-vorschlag-knopf"/, 'Passwort-Vorschlag im Anlegen-Dialog'],
     [/class="btn-text" data-uebersicht-alle-anlaesse="1"/, '„Alle Anlässe“ in der Übersicht'],
     [/class="[^"]*\bbtn-sek\b[^"]*" id="einst-modul-einlassen"/, 'Modul einlassen in den Einstellungen'],
-    [/class="[^"]*\bbtn-sek\b[^"]*" id="einst-iso4217-laden"/, 'Währungsliste laden in den Einstellungen'],
+    [/class="[^"]*\bbtn-sek\b[^"]*" id="einst-official-list-load"/, 'Währungsliste laden in den Einstellungen'],
     [/class="weitere-angaben-kopf" id="' \+ escapeAttr\(kopfId\)/, 'Kopf des Aufklappers „Weitere Angaben“'],
   ];
   for (const [re, was] of muss) assert.match(kern, re, was + ': die Klasse fehlt, die Regel greift nicht');

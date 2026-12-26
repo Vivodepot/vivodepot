@@ -6,7 +6,6 @@
     "tests/a383-heimaufnahme-entkopplung.test.js",
     "tests/ab-werk-logikmodul-auszuege-unabhaengig-vom-buendel.test.js",
     "tests/adr-referenzen-waechter.test.js",
-    "tests/altdatei-kennungen-als-wert.test.js",
     "tests/bereich-registry-weg-export-beschriftung.test.js",
     "tests/bereiche-kanonisch-ordnen-keine-doppelung.test.js",
     "tests/compliance.test.js",
@@ -17,7 +16,6 @@
     "tests/kennungs-umbau-review-k1-k6.test.js",
     "tests/klasse-b-node-kern.test.js",
     "tests/marke-anzeige-anwenden.test.js",
-    "tests/migration-stufen.test.js",
     "tests/mit-modul/a-zug2-oeffnen-ohne-passwort-scheitert.test.js",
     "tests/mit-modul/stufe2-wohnen-am-traeger.test.js",
     "tests/mit-modul/zug0-boot-und-vereinigung.test.js",
@@ -31,7 +29,6 @@
     "tests/schnitt-migration.test.js",
     "tests/sektoren-leer-ueberlebt.test.js",
     "tests/stresstest-05-06-halbe-datei-mononym.test.js",
-    "tests/subdepot-partner-palette.test.js",
     "tests/sw-aktivierung-bedingtes-skipwaiting.test.js",
     "tests/textsatz-rueckfall-eigene-sprache.test.js",
     "tests/u2-adr-257-format-schreiber.test.js",
@@ -40,7 +37,6 @@
     "tests/vorfuehrung-showcase.test.js",
     "tests/wahrhaftigkeit-fristen.test.js",
     "tests/wizard-optionen-aus-materialisieren-u2-adr-341.test.js",
-    "tests/xshare-absenz-ohne-sensibel-waechter.test.js",
     "tests/zug2-schliessen-drei-wege.test.js",
     "tests/zug4-datei-sichtbar.test.js"
   ]

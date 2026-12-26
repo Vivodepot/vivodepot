@@ -17,7 +17,7 @@ test('[F5] uebergabeProtokollEintragen: umfang ist Pflicht, wird gespeichert', a
   await V.depotAnlegen('pw');
   V.akteurSelbstErklaeren('Tester');
   assert.throws(() => V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Meier', zweck: 'Behandlung' }),
-    /Umfang/, 'Umfang fehlt — muss geworfen werden');
+    { code: 'uebergabe-pflichtangabe-fehlt' }, 'Umfang fehlt — muss geworfen werden');
   const eintrag = V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Meier', zweck: 'Behandlung', umfang: 'Kopie der Patientenverfügung' });
   assert.equal(eintrag.umfang, 'Kopie der Patientenverfügung');
   assert.equal(V.getData().uebergabeProtokoll[0].umfang, 'Kopie der Patientenverfügung');

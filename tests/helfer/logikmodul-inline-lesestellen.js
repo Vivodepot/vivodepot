@@ -34,8 +34,8 @@ const ERLAUBTE_ZEILEN = new Set([
   'if (Array.isArray(ziel.logikModule) && Array.isArray(AB_WERK_LOGIK_MODUL_QUELLEN) && AB_WERK_LOGIK_MODUL_QUELLEN.some((m) => m && m.id === zugangId)) {',
   "ziel.logikModule = ziel.logikModule.filter((m) => !(m && m.id === zugangId && m.herkunft === 'vivodepot'));",
   /* Schema 87 (21.09.2026): dieselbe Räumung für den Erbschein-Auszug, aus demselben Grund und mit derselben Schranke. */
-  'if (Array.isArray(ziel.logikModule) && Array.isArray(AB_WERK_LOGIK_MODUL_QUELLEN) && AB_WERK_LOGIK_MODUL_QUELLEN.some((m) => m && m.id === erbscheinId)) {',
-  "ziel.logikModule = ziel.logikModule.filter((m) => !(m && m.id === erbscheinId && m.herkunft === 'vivodepot'));",
+  'if (Array.isArray(ziel.logikModule) && Array.isArray(AB_WERK_LOGIK_MODUL_QUELLEN) && AB_WERK_LOGIK_MODUL_QUELLEN.some((m) => m && m.id === altId)) {',
+  "ziel.logikModule = ziel.logikModule.filter((m) => !(m && m.id === altId && m.herkunft === 'vivodepot'));",
   /* E4 (04.10.2026, Wort der Gegenlesung je Stelle): alte Ab-Werk-Kopien beim Öffnen ersetzen (_alteAbWerkKopienErsetzen). Die drei
      Stellen LESEN die Datei-Liste und vergleichen Fingerabdrücke gegen die Region früher ausgelieferter Fassungen; sie führen nichts
      aus und setzen nichts ein. Über _logikModuleAlle ginge es nicht, weil die Saat des Produkts nie in der Datei steht. */

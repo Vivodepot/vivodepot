@@ -1,5 +1,7 @@
 'use strict';
 /* Pod-Brücke — Tür für Chiffrat (U2-ADR-512, Punkt 3).
+   Standard: JSON Web Encryption, RFC 7516 (Kopf und fünf Teile der kompakten Form; der Medientyp nach RFC 7515)
+   Standard: SMART Health Links (Kopf der Form `shl`)
 
    Die Brücke legt nur ab, was der Kern selbst schon verschlüsselt hat. Diese Datei entscheidet das, bevor irgendetwas
    ins Netz geht, und zwar nur an der Form, ohne Schlüssel: die Brücke kennt weder Passwort noch Schlüssel und soll sie nie
@@ -21,6 +23,7 @@
   if (typeof module === 'object' && module.exports) module.exports = fabrik();
   else wurzel.vdPodChiffrat = fabrik();
 })(typeof self !== 'undefined' ? self : this, function () {
+  var MEDIENTYP_JWE = 'application/jose';
   var B64URL = /^[A-Za-z0-9_-]+$/;
   var DATEI_MAGIC = 'VIVODEPOT';
   /* Wie AUSSENABLAGE_HUELLE_FELDER im Kern (U2-ADR-520 Nr. 3): bei einem Dritten nur, was zum Öffnen nötig ist. Ohne den
@@ -123,5 +126,5 @@
     return { fehler: 'verfahren-unbekannt' };
   }
 
-  return { pruefen: pruefen, passtZurArt: passtZurArt, GRENZE: GRENZE, HUELLE: HUELLE, KOPF: KOPF, VERZEICHNIS_TYP: VERZEICHNIS_TYP };
+  return { pruefen: pruefen, passtZurArt: passtZurArt, GRENZE: GRENZE, HUELLE: HUELLE, KOPF: KOPF, VERZEICHNIS_TYP: VERZEICHNIS_TYP, MEDIENTYP_JWE: MEDIENTYP_JWE };
 });

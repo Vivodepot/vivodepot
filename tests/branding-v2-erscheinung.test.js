@@ -17,9 +17,9 @@ const vm = require('node:vm');
 const { ladeKern } = require('./load-kern.js');
 
 const WURZEL = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(WURZEL, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(WURZEL, 'vivodepot.html'));
 const ZUSATZ = ['ERSCHEINUNGSBILD', 'ERSCHEINUNGSBILD_REGELN', 'ERSCHEINUNG_PROFIL_GESPERRT', '_BRANDING_ERSCHEINUNG_FELDER',
-  'brandingErscheinungPruefen', '_brandingErscheinungAnwenden', 'AB_WERK_BRANDING', '_ERSCHEINUNG_MODUL_SCHLUESSEL'];
+  'brandingErscheinungPruefen', '_brandingErscheinungAnwenden', 'AB_WERK_BRANDING_PRODUKT', '_ERSCHEINUNG_MODUL_SCHLUESSEL'];
 function kern(opts) {
   const { V } = ladeKern(Object.assign({ zusatzBindungen: ZUSATZ }, opts || {}));
   return Object.assign({}, V, V.__zusatz);
@@ -160,9 +160,9 @@ test('[U2-ADR-473·W2·Rot-Beweis] die Mindestschrift gilt auch für ein SIGNIER
 
 test('[U2-ADR-473·W2] ab Werk trägt die Marke kein Profil; der Anwendeort legt dann nichts an', () => {
   const V = kern();
-  assert.equal(V.AB_WERK_BRANDING.erscheinung, undefined);
+  assert.equal(V.AB_WERK_BRANDING_PRODUKT.erscheinung, undefined);
   const doc = { adoptedStyleSheets: [] };
-  assert.equal(V._brandingErscheinungAnwenden(V.AB_WERK_BRANDING, doc), null);
+  assert.equal(V._brandingErscheinungAnwenden(V.AB_WERK_BRANDING_PRODUKT, doc), null);
   assert.equal(V._brandingErscheinungAnwenden(null, doc), null);
   assert.deepEqual(doc.adoptedStyleSheets, []);
 });

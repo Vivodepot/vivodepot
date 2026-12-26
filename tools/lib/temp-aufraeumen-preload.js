@@ -30,6 +30,14 @@ const os = require('node:os');
 const path = require('node:path');
 const { syncBuiltinESMExports } = require('node:module');
 
+/* OHNE MAGLEV (23.12.2026): Ein Testlauf blieb nach seinem letzten grünen Test stehen, bis die Zeitgrenze ihn beendete. --test-force-exit
+   endet mit process.exit; darin wartet der Hauptfaden auf die Arbeitsfäden von V8, und ein Arbeitsfaden des Maglev-Übersetzers wartet auf
+   eine Speicherbereinigung, die nur der Hauptfaden fährt (nodejs/node#67596, behoben in nodejs/node#66171). Für Sparkplug steht derselbe
+   Schutz an jedem Start des Runners (--no-sparkplug). Hier statt dort, weil jeder Testprozess und jeder Runner diese Datei schon lädt; der
+   Schalter gilt für alles, was ab jetzt übersetzt wird. Er kann weg, sobald die Node-Fassung des Repos die Behebung trägt.
+   Probe: tests/temp-aufraeumen.test.js [Testende·Maglev]. */
+require('node:v8').setFlagsFromString('--no-maglev');
+
 const angelegt = new Set();
 const merken = (p) => { if (typeof p === 'string') angelegt.add(p); return p; };
 // Direkt in os.tmpdir() (nicht tiefer): nur was dieser Aufruf NEU anlegt.
@@ -90,7 +98,8 @@ if (wach && !fs.mkdtempSync.__vdTempAufraeumen) {
   const raeumen = () => {
     for (const p of angelegt) { try { fs.rmSync(p, { recursive: true, force: true }); } catch (_) { /* weg oder gesperrt */ } }
   };
-  process.on('exit', raeumen);
+  // Danach arbeitet nur noch Node: der Runner beendet einen Prozess, der ab hier stehen bleibt (test-exit-watch.js, 24.12.2026).
+  process.on('exit', () => { raeumen(); if (!istRunner) require('./test-exit-watch.js').markExit(); });
   /* SIGNALE (02.11.2026, Befund TEMP-LECK-TESTS): bei SIGTERM, SIGINT oder SIGHUP feuert Node kein 'exit'. Ein Lauf, den
      eine Zeitgrenze oder ein Abbruch beendete, ließ so alles liegen (gemessen: rund 16.000 produkt-html-Reste). Jetzt räumt
      der Preload auch dann. Danach gilt das Signal wie vorher: der Hörer hängt mit `once` und löst es nur neu aus, wenn kein

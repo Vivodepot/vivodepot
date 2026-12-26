@@ -8,6 +8,7 @@
    und Einstellungen genau diesen Namen; (4) die Sprachmodule und die Lese-App tragen keinen Fassungsnamen im Text;
    (5) der Name steht nur in einem Export, den niemand liest — ein Depot aus v1.0-rc und eines aus v1.0 öffnen beide. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -53,7 +54,7 @@ function funde(text) {
     .map(({ nr, z }) => nr + ': ' + z.trim().slice(0, 120));
 }
 
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = mitBibliothekenLesen(path.join(REPO, 'vivodepot.html'));
 
 test('[Versionsname] BUILD_VERSION ist die einzige Stelle im Kern-Code, die einen Fassungsnamen trägt', () => {
   assert.deepEqual(funde(KERN), []);
@@ -68,7 +69,10 @@ test('[Versionsname·Stichtag·Rot-Beweis] die Ausnahme gilt nur für das Litera
 
 test('[Versionsname] der statische <title> ist genau „Vivodepot · “ + BUILD_VERSION', () => {
   const bv = /const BUILD_VERSION = '([^']+)';/.exec(KERN)[1];
-  assert.equal(/<title>([^<]*)<\/title>/.exec(KERN)[1], 'Vivodepot · ' + bv);
+  // In der Quelle ist der Platz leer, der Bau setzt den Satz des Sprachmoduls ein.
+  assert.equal(/<title[^>]*>([^<]*)<\/title>/.exec(KERN)[1], '', 'die Quelle trägt keinen eigenen Titel');
+  const gebaut = require('./produkt-test-backen.js').testProduktText(KERN);
+  assert.equal(/<title[^>]*>([^<]*)<\/title>/.exec(gebaut)[1], 'Vivodepot · ' + bv);
 });
 
 test('[Versionsname·Rot-Beweis] ein fest verdrahteter Titel und ein „v“ davor werden gefunden, ein Kommentar nicht', () => {
@@ -120,7 +124,8 @@ test('[Versionsname·Verträglichkeit] ein Klartext-Export mit „v1.0-rc“ und
   assert.deepEqual(a, n, 'der Fassungsname ändert am gelesenen Depot nichts');
   // Kein Leser: außer dem Schreiben in vollExportJSON kommt `_version` im Kern nicht vor. Ausgenommen ist das FHIR-Element
   // `coding._version` (Erweiterung am primitiven Coding.version, data-absent-reason, seit Schema 90) — ein anderes Ding
-  // mit gleichem Namen, das den Fassungsnamen des Depots nicht liest.
+  // mit gleichem Namen, das den Fassungsnamen des Depots nicht liest. Seit 23.12.2026 schreibt es formats/fhir-ips.js, dort in genau der
+  // Form `_version: fhir.absent()`; jede andere Nennung zählt weiter.
   // Gemessen wird der eigene Code: gelistete Fremdbibliotheken (tools/lib/fremdbibliotheken.js) sind ausgeschnitten (17.11.2026).
-  assert.equal((require('../tools/lib/html-senken.js').ohneFremdbloecke(KERN).match(/(?<!coding\.)_version\b/g) || []).length, 1);
+  assert.equal((require('../tools/lib/html-senken.js').ohneFremdbloecke(KERN).match(/(?<!coding\.)_version\b(?!: fhir\.absent\(\))/g) || []).length, 1);
 });

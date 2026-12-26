@@ -157,10 +157,12 @@ for (const sprache of ['de', 'en']) {
           const vw = document.documentElement.clientWidth;
           const logo = document.querySelector('header.app .logo-mark');
           const l = logo ? logo.getBoundingClientRect() : null;
+          const bild = document.querySelector('header.app .logo-mark img#marke-bildmarke');   // die Bildmarke kommt aus dem Modul der Marke
           const marke = document.getElementById('marke-start').getBoundingClientRect();
           const nav = Array.from(document.querySelectorAll('header.app .app-links > *')).map((x) => x.getBoundingClientRect());
           return {
-            logo: !!(l && l.width > 20 && document.querySelector('header.app .logo-mark use[href="#vd-logo"]')),
+            logo: !!(l && l.width > 20 && bild && bild.complete && bild.naturalWidth > 0 && bild.getBoundingClientRect().width > 20
+              && bild.getAttribute('src').startsWith('data:image/svg+xml;base64,')),
             aussen: nav.filter((r) => r.right > vw + 1 || r.left < -1).length,
             ueberLogo: nav.filter((r) => r.left < marke.right - 1 && r.top < marke.bottom - 1 && r.bottom > marke.top + 1).length,
             seitlich: document.documentElement.scrollWidth - vw,

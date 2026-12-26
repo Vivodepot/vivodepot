@@ -43,6 +43,9 @@
    ════════════════════════════════════════════════════════════════════════════ */
 const path = require('node:path');
 
+const { mechanicSource } = require('./lib/format-code.js');
+const { formatModuleLesen } = require('./lib/format-module-lesen.js');
+
 const REPO = path.join(__dirname, '..');
 
 /** Rückwärtsreferenzen (`\1`) und Zustands-Flags (`g`, `y`) machen ein Muster unschreibbar. */
@@ -92,12 +95,24 @@ function aufrufe(fn) {
   return Array.from(raus);
 }
 
+/* The writer behind an export. The function in `baue` is often only a shell: the content is then written by a file in formats/, by the description in the
+   format module (`huelle`), or by the kernel function that the shell calls. The shell itself is never measured as the writer; what cannot be resolved
+   is „(inline)“ with 0 lines. `description` is the `baue` of the format module. */
+function writerOf(V, build, description) {
+  const file = mechanicSource(V, build, REPO);   // Formate aus formats/ (U2-ADR-146, Nachtrag 23.12.2026)
+  if (file) return { name: file.file + ' ' + file.name, source: file.source };
+  const described = description && description.mit && description.mit.huelle;
+  if (described) return { name: description.wandler + ' (Format-Modul)', source: JSON.stringify(described, null, 1), table: /"aus": "(?:zuordnung|bezuege)"/.test(JSON.stringify(described, null, 1)) };
+  const called = aufrufe(build).find((n) => typeof V[n] === 'function');
+  return called ? { name: called, source: V[called].toString() } : { name: '(inline)', source: '' };
+}
+
 function messen() {
   const { ladeKern } = require(path.join(REPO, 'tests', 'load-kern.js'));
   const { V } = ladeKern();
 
   const importe = [];
-  for (const f of (V.IMPORT_FORMATE || [])) {
+  for (const f of (V.formatListe('import') || [])) {
     const parseQ = typeof f.parse === 'function' ? f.parse.toString().replace(/\s+/g, ' ') : '';
     const ruft = aufrufe(f.parse);
     // Der LESER ist die Funktion, die den Text in Struktur bringt; die ZUORDNUNG die,
@@ -122,17 +137,15 @@ function messen() {
      an eine benannte Funktion delegiert (`(opt) => vollExportJSON(opt)`). Wer nur `baue`
      misst, bekommt für alle elf Formate „1 Zeile, keine Tabelle" — eine Zahl, die nichts
      über den Erzeuger sagt. Gemessen wird darum die Funktion, an die delegiert wird. */
-  const exporte = (V.EXPORT_FORMATE || []).map((f) => {
-    const bau = f.baue || f.bauen || f.erzeuge;
-    const erste = typeof bau === 'function' ? bau.toString().replace(/\s+/g, ' ') : '';
-    const del = erste.match(/=>\s*([A-Za-z_$][\w$]*)\s*\(/);
-    const echt = del && typeof V[del[1]] === 'function' ? V[del[1]] : bau;
-    const q = typeof echt === 'function' ? echt.toString() : '';
+  const formatModule = formatModuleLesen('');
+  const exporte = (V.formatListe('export') || []).map((f) => {
+    const eigen = formatModule.find((m) => m.format === f.id && m.export);
+    const { name, source: q, table } = writerOf(V, f.baue || f.bauen || f.erzeuge, eigen && eigen.export.baue);
     return {
       id: f.id,
-      erzeuger: del ? del[1] : '(inline)',
+      erzeuger: name,
       nurExport: !!f.nurExport,
-      ueberTabelle: /baueAusMapping/.test(q),
+      ueberTabelle: table || /baueAusMapping/.test(q),
       zeilen: q ? q.split('\n').length : 0,
     };
   });
@@ -221,9 +234,9 @@ function main() {
     + (ohneErkenner.length ? ' — ' + ohneErkenner.map((r) => r.id).join(', ') : ''));
 
   console.log('\n\nEXPORT — Ablauf oder Zuordnung?\n');
-  console.log('Format'.padEnd(30) + 'Erzeuger'.padEnd(28) + 'über Tabelle'.padEnd(14) + 'Zeilen');
+  console.log('Format'.padEnd(30) + 'Erzeuger'.padEnd(42) + 'über Tabelle'.padEnd(14) + 'Zeilen');
   for (const e of erg.exporte) {
-    console.log(e.id.padEnd(30) + e.erzeuger.padEnd(28) + String(e.ueberTabelle).padEnd(14) + String(e.zeilen));
+    console.log(e.id.padEnd(30) + e.erzeuger.padEnd(42) + String(e.ueberTabelle).padEnd(14) + String(e.zeilen));
   }
   const tab = erg.exporte.filter((e) => e.ueberTabelle);
   console.log(`\nÜBER EINE TABELLE: ${tab.length} von ${erg.exporte.length}`
@@ -234,4 +247,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { messen, erkennerKlasse, regexSchreibbar, ausdrueckbarkeit, GRENZE };
+module.exports = { messen, writerOf, erkennerKlasse, regexSchreibbar, ausdrueckbarkeit, GRENZE };

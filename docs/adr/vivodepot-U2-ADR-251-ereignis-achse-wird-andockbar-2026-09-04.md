@@ -133,6 +133,30 @@ Betreuung und Geburt. Der Kern nennt dafür keinen Feldnamen.
 
 Probe: `tests/ereignis-achse-zug1.test.js` „[Ereignis·Template-Erklärung]“ und „[Ereignis·Template-Wirkung]“.
 
+## 8 · Nachtrag 22.12.2026 — die Tabelle der Achse kommt aus einem Modul
+
+Entscheidung vom 19.12.2026: Der Kern trägt keine Inhalte. Die Zuordnung Feld → Ereignisse (`EREIGNIS_ACHSE_FELDER`) steht seither im
+Inhalts-Modul `tools/inhalt-module/ereignis-achse-inhalt-modul.json`, die Dokumenttypen mit Vollmacht-Hinweis in
+`tools/inhalt-module/event-notices-inhalt-modul.json` (seit 23.12.2026 mit dem Hinweistext je Ereignis). Der Produktbau setzt beide in den Steckplatz `AB_WERK_INHALT_QUELLEN`; das Gerüst ist leer,
+einen Rückfall gibt es nicht. Damit ist die frühere Festlegung, die Ereignis-Achse sei kein Modul, für den Inhalt abgelöst. Die Mechanik
+bleibt im Kern: die vier Ereignis-Arten, ihre Auslöser, das Markieren und der Einlass angedockter Einträge.
+
+- Die reservierten Tripel (`EREIGNIS_ACHSE_TRIPEL_EINGEBAUT`) sind aus der Achse abgeleitet, keine zweite Liste.
+- Betreuungsbeginn und Geburt markieren in jeder Liste, die die Achse dafür nennt. Der Kern nimmt keinen Bereich mehr an.
+- Eine neue Ereignis-Art bleibt eine Kern-Änderung, weil ihr Auslöser Mechanik ist.
+
+Probe: `tests/kern-raus-inhalt-modul-probe.test.js`.
+
+## 9 · Nachtrag 24.12.2026 — auch die Namen der Ereignisse an den Auslösern kommen aus dem Modul
+
+Die Auslöser fragen nach der Rolle, nicht nach einem Namen: Das Inhalts-Modul `bereich-ablauf` nennt, wie die Achse einen Wechsel des
+Familienstands (`events.civilStatus`), einen Todesfall (`events.death`) und eine Geburt (`geburt.ereignis`) nennt und welche Ereignisse für
+ein angedocktes Personen-Feld ohne eigene Angabe gelten (`events.attachedField`). Die Lebenslage zu einem Familienstand steht in
+`lifeSituationByCivilStatus`. Das Verhalten ist unverändert, gespeicherte Ereignisse behalten ihren Namen. Fehlt eine Angabe, wird nichts
+markiert; der Produktbau hält an.
+
+Probe: `tests/occasion-and-help-roles-from-module.test.js`.
+
 ---
 
 *Vivodepot GmbH · Berlin · 04.09.2026*

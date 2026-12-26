@@ -17,6 +17,8 @@ const path = require('node:path');
 
 const wurzel = path.join(__dirname, '..');
 const lies = (p) => fs.readFileSync(path.join(wurzel, p), 'utf8');
+// Der Kernstil steht im Grundstil-Modul; gelesen wird der Kern mit eingesetztem Text.
+const kernstil = () => require('../tools/lib/grundstil.js').mitGrundstil(lies('vivodepot.html'));
 
 /* Alle Regelkörper, deren Selektorliste einen Eintrag genau gleich `eintrag` trägt. */
 function koerper(css, eintrag) {
@@ -82,15 +84,15 @@ test('[AN-8..11·Rot-Beweis] ohne die vier Regeln meldet die Prüfung jede Stell
 
 function notfallFunde(kern) {
   const stil = (kern.match(/<style[^>]*>[\s\S]*?<\/style>/g) || []).join('\n');
-  return hat(stil, '.notfall-karte-liste dt', /overflow-wrap:\s*anywhere/) && hat(stil, '.notfall-karte-liste dt', /hyphens:\s*auto/)
+  return hat(stil, '.quick-card-list dt', /overflow-wrap:\s*anywhere/) && hat(stil, '.quick-card-list dt', /hyphens:\s*auto/)
     ? [] : ['Notfallkarte: Beschriftung bricht nicht um'];
 }
 
 test('[AN-11] Notfallkarte: die Beschriftung bricht im Kernstil um und läuft nicht in den Wert', () => {
-  assert.deepEqual(notfallFunde(lies('vivodepot.html')), []);
+  assert.deepEqual(notfallFunde(kernstil()), []);
 });
 
 test('[AN-11·Rot-Beweis] ohne Umbruch meldet die Prüfung die Notfallkarte', () => {
-  const alt = lies('vivodepot.html').replace(' overflow-wrap: anywhere; hyphens: auto; }   /* bricht in der schmalen Spalte um', ' }   /* bricht in der schmalen Spalte um');
+  const alt = kernstil().replace(' overflow-wrap: anywhere; hyphens: auto; }   /* bricht in der schmalen Spalte um', ' }   /* bricht in der schmalen Spalte um');
   assert.deepEqual(notfallFunde(alt), ['Notfallkarte: Beschriftung bricht nicht um']);
 });

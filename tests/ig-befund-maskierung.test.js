@@ -1,15 +1,15 @@
 'use strict';
 /* ══════════════════════════════════════════════════════════════════════════
    ig-befund-maskierung  ·  Nachtrag U2-ADR-045 (03.11.2026)
-   _igBefundHTML setzt den Befund der Strukturprüfung aus HTML-Bausteinen zusammen. Jeder Wert steht maskiert
+   _documentCheckHTML setzt den Befund der Strukturprüfung aus HTML-Bausteinen zusammen. Jeder Wert steht maskiert
    unmittelbar am Tag; fertige Bausteine werden nur angehängt, darum braucht die Funktion keinen Eintrag in der Grundlinie
    des Textknoten-Wächters (tools/textknoten-verkettung-grundlinie.json). Diese Probe hält am Verhalten fest, dass jeder
    Wert, der hineinfließt, durch escapeHTML geht, bevor er zwischen zwei Tags steht.
 
-   Weg: eine Kopie des Kerns (KERN_HTML_PATH, wie in tests/load-kern.js vorgesehen), in der _igBefundHTML das
+   Weg: eine Kopie des Kerns (KERN_HTML_PATH, wie in tests/load-kern.js vorgesehen), in der _documentCheckHTML das
    Prüfergebnis als vorgegebenen Wert nimmt. So erreicht jede Nutzlast jedes Feld — auch IG, Fassung und Pfad,
    die sonst aus dem Regelauszug kommen. Dazu ein Fall mit echtem Dokument: ein Verweis aus dem Dokument landet unter
-   „Nicht geprüft“. Rot-Beweis: dieselbe Kopie ohne escapeHTML in _igBefundHTML lässt ein ausführbares Element durch.
+   „Nicht geprüft“. Rot-Beweis: dieselbe Kopie ohne escapeHTML in _documentCheckHTML lässt ein ausführbares Element durch.
    ══════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -41,15 +41,17 @@ function funktionsKoerper(kern, name) {
   return [a, e + 2];
 }
 
-// Kopie des Kerns: _igBefundHTML nimmt das vorgegebene Ergebnis als Wert; ohneMaske streicht escapeHTML darin.
+// Kopie des Kerns: _documentCheckHTML nimmt das vorgegebene Ergebnis als Wert; ohneMaske streicht escapeHTML darin.
+// Ein Dokument, das die Prüfung kennt; die Kopie setzt ihr Ergebnis ein.
+const GEPRUEFT = fs.readFileSync(path.join(__dirname, '..', 'tools', 'vorfuehrung', 'patientin', 'laborbefund-hba1c.json'), 'utf8');
 function kernKopie({ vorgegeben, ohneMaske }) {
   let kern = fs.readFileSync(KERN, 'utf8');
-  const [a, e] = funktionsKoerper(kern, '_igBefundHTML');
+  const [a, e] = funktionsKoerper(kern, '_documentCheckHTML');
   let koerper = kern.slice(a, e);
   if (vorgegeben) {
-    const alt = 'const b = _igStrukturBefund(text);';
-    assert.ok(koerper.includes(alt), 'Vorbedingung: _igBefundHTML holt den Befund so');
-    koerper = koerper.replace(alt, 'const b = ' + JSON.stringify(vorgegeben).replace(/</g, '\\u003c') + ';');   // kein </script> im Kern
+    const alt = 'const b = c.result;';
+    assert.ok(koerper.includes(alt), 'Vorbedingung: _documentCheckHTML holt den Befund so');
+    koerper = koerper.replace(alt, 'for (const f of ' + JSON.stringify(vorgegeben.fehler).replace(/</g, '\\u003c') + ') c.rules[f.regel] = f.regel; const b = ' + JSON.stringify(vorgegeben).replace(/</g, '\\u003c') + ';');   // kein </script> im Kern
   }
   if (ohneMaske) koerper = koerper.split('escapeHTML(').join('(');
   kern = kern.slice(0, a) + koerper + kern.slice(e);
@@ -74,8 +76,8 @@ test('[IG-Befund·Maskierung] keine Nutzlast in IG, Fassung, Pfad, Regel, Hinwei
   for (const last of NUTZLASTEN) {
     const k = kernKopie({ vorgegeben: befundMit(last) });
     try {
-      const h = befundHTML(k.datei, '{}');
-      assert.match(h, /data-ig-befund="abweichung"/, 'Vorbedingung: der Befund wird gezeigt');
+      const h = befundHTML(k.datei, GEPRUEFT);
+      assert.match(h, /data-check-result="abweichung"/, 'Vorbedingung: der Befund wird gezeigt');
       assert.deepEqual(verstoesse(h), [], last);
       assert.ok(h.includes('&lt;'), 'die Nutzlast steht maskiert als Text da');
     } finally { k.weg(); }
@@ -96,10 +98,10 @@ test('[IG-Befund·Maskierung·Dokument] ein Verweis aus dem Dokument steht maski
   } finally { k.weg(); }
 });
 
-test('[IG-Befund·Maskierung·Rot-Beweis] ohne escapeHTML in _igBefundHTML wird dieselbe Nutzlast zum Element', () => {
+test('[IG-Befund·Maskierung·Rot-Beweis] ohne escapeHTML in _documentCheckHTML wird dieselbe Nutzlast zum Element', () => {
   const k = kernKopie({ vorgegeben: befundMit(NUTZLASTEN[0]), ohneMaske: true });
   try {
-    const h = befundHTML(k.datei, '{}');
+    const h = befundHTML(k.datei, GEPRUEFT);
     assert.ok(verstoesse(h).some((v) => v.startsWith('Element <img')), 'ohne Maske müsste <img> durchgehen');
   } finally { k.weg(); }
 });

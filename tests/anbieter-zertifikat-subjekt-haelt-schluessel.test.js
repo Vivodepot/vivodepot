@@ -19,16 +19,17 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+// Seit 23.12.2026 stehen die Zertifikate im Inhalts-Modul des Baus, nicht mehr im Kern.
+const MODUL = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'inhalt-module', 'official-template-certificates-inhalt-modul.json'), 'utf8'));
 
-function eingebauteZertifikate(src) {
-  const m = src.match(/const STANDARD_VORLAGEN_CERTS = Object\.freeze\(\{([^}]*)\}\)/);
-  assert.ok(m, 'STANDARD_VORLAGEN_CERTS nicht gefunden — die Probe prüft sonst eine leere Menge');
+function eingebauteZertifikate(modul) {
+  const eintraege = Object.entries(modul.eintraege || {});
+  assert.ok(eintraege.length, 'das Modul trägt keine Zertifikate — die Probe prüft sonst eine leere Menge');
   const liste = [];
-  for (const t of m[1].matchAll(/(\w+):\s*'([^']+)'/g)) {
-    const nutzlast = JSON.parse(Buffer.from(t[2].split('.')[1], 'base64url').toString('utf8'));
+  for (const [name, jws] of eintraege) {
+    const nutzlast = JSON.parse(Buffer.from(jws.split('.')[1], 'base64url').toString('utf8'));
     const s = nutzlast.credentialSubject || (nutzlast.vc && nutzlast.vc.credentialSubject) || {};
-    liste.push({ schluessel: t[1], anbieterId: s.anbieterId, anbieterName: s.anbieterName, jwk: s.publicKeyJwk });
+    liste.push({ schluessel: name, anbieterId: s.anbieterId, anbieterName: s.anbieterName, jwk: s.publicKeyJwk });
   }
   return liste;
 }
@@ -45,7 +46,7 @@ function doppelteSchluessel(liste) {
 }
 
 test('[Anbieter-Zertifikat] die eingebauten Zertifikate sind lesbar und tragen je einen Schlüssel', () => {
-  const liste = eingebauteZertifikate(KERN);
+  const liste = eingebauteZertifikate(MODUL);
   assert.ok(liste.length >= 1);
   for (const z of liste) assert.ok(z.anbieterId && z.anbieterName && z.jwk, JSON.stringify(z.schluessel));
 });
@@ -53,7 +54,7 @@ test('[Anbieter-Zertifikat] die eingebauten Zertifikate sind lesbar und tragen j
 test('[Anbieter-Zertifikat·Klasse] kein Schlüssel steht in zwei eingebauten Zertifikaten verschiedener Stellen',
   { todo: 'Befund BEHOERDEN-ZERTIFIKAT-FREMDER-SCHLUESSEL (HOCH): BMJ und BZgA tragen den von Vivodepot verwahrten Schlüssel; Neuausstellung mit der Schlüsselzeremonie' },
   () => {
-    assert.deepEqual(doppelteSchluessel(eingebauteZertifikate(KERN)), []);
+    assert.deepEqual(doppelteSchluessel(eingebauteZertifikate(MODUL)), []);
   });
 
 test('[Anbieter-Zertifikat·Rot-Beweis] die Klassenregel erkennt zwei Stellen mit demselben Schlüssel', () => {

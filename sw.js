@@ -30,7 +30,7 @@
 // v804 (26.09.2026): Demos mit Handsteuerung — die Vorführung schaltet auf Wunsch Schritt für Schritt, auch über die Lese-App.
 // v805 (26.09.2026): Listen-Unterfelder folgen beim Herausgeben der Entscheidung der Person — abgewählt bleibt zurück, freigegeben geht mit.
 // v894 (03.10.2026): das Gerüst trägt keinen Gestaltungswert — Stylesheet und Werte kommen als Erscheinungsbild-Modul.
-const CACHE = 'vivodepot-shell-v1110';
+const CACHE = 'vivodepot-shell-v1117';
 
 // Die App-Schale. Einzeln & tolerant gecacht (fehlende Einträge brechen den
 // Install NICHT — z. B. wenn die Manifest-Entscheidung „inline" lautet und es
@@ -69,7 +69,7 @@ self.addEventListener('install', (e) => {
     const cache = await caches.open(CACHE);
     await Promise.all(SCHALE.map((url) => cache.add(url).catch(() => undefined)));
     const startseite = (await cache.match('./')) || (await cache.match('./vivodepot.html'));
-    if (!startseite) throw new Error('Schale ohne Startseite: Install abgelehnt, die bisherige Schale bleibt.');
+    if (!startseite) throw new Error('schale-ohne-startseite');
   })());
   // KEIN automatisches skipWaiting — der Schalen-Wechsel ist ein bewusster Schnitt
   // (kein Datenbruch; IndexedDB bleibt ohnehin unberührt). Aktivierung über activate.

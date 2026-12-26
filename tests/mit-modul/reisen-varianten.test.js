@@ -74,9 +74,9 @@ test('[Reisen-Varianten·Probe 3] die Variante erreicht die Notfallblatt-Druckan
       const { protokoll } = await reiseAusfuehren(seite, NOTFALLBLATT_ANGENOMMEN, { htmlUrl: 'file://' + HTML_PFAD });
       const letzter = protokoll.schritte.find((s) => s.id === 'S4-notfallblatt-angenommen');
       assert.ok(letzter, 'ABBRUCH: der Annahme-Schritt fehlt im Protokoll.');
-      const vorhanden = await seite.evaluate(() => !!document.getElementById('notfallblatt-overlay'));
+      const vorhanden = await seite.evaluate(() => !!document.getElementById('sheet-overlay'));
       assert.equal(vorhanden, true,
-        'ROT ERWARTET, wenn falsch: nach „Drucken" muss #notfallblatt-overlay im DOM stehen — das ist genau der ' +
+        'ROT ERWARTET, wenn falsch: nach „Drucken" muss #sheet-overlay im DOM stehen — das ist genau der ' +
         'Zustand, den beide echten Reisen nie erreichen (sie wählen „Später").');
       await seite.close();
     } finally {
@@ -104,7 +104,7 @@ test('[Reisen-Varianten·Probe 3·Negativkontrolle] dieselben S0-S3-Schritte OHN
       });
       const nurBisAnlegen = { ...NOTFALLBLATT_ANGENOMMEN, schritte: NOTFALLBLATT_ANGENOMMEN.schritte.filter((s) => s.id !== 'S4-notfallblatt-angenommen') };
       await reiseAusfuehren(seite, nurBisAnlegen, { htmlUrl: 'file://' + HTML_PFAD });
-      const vorhanden = await seite.evaluate(() => !!document.getElementById('notfallblatt-overlay'));
+      const vorhanden = await seite.evaluate(() => !!document.getElementById('sheet-overlay'));
       assert.equal(vorhanden, false, 'GRÜN ERWARTET: ohne den Annahme-Klick öffnet sich die Druckansicht nicht von selbst.');
       await seite.close();
     } finally {

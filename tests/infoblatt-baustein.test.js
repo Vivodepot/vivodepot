@@ -17,7 +17,7 @@ const { ladeKern } = require('./load-kern.js');
 
 const REPO = path.join(__dirname, '..');
 const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const ZUSATZ = { zusatzBindungen: ['infoBeschriftungHTML', 'infoblattVerdrahten', 'infoblaetterVerdrahten', 'INFO_HINWEIS_UNTERFELDER'] };
+const ZUSATZ = { zusatzBindungen: ['infoBeschriftungHTML', 'infoblattVerdrahten', 'infoblaetterVerdrahten', '_BEREICH_ABLAUF'] };
 
 function knoten(attrs) {
   const a = Object.assign({}, attrs), h = {};
@@ -77,7 +77,7 @@ test('[Infoblatt] ⓘ öffnet und schließt, „Verstanden“ und Escape schlie�
 
 test('[Infoblatt·Nutzung] die Erklärung der elterlichen Sorge steht hinter dem ⓘ, nicht als Absatz; die Eingabe nennt den Text weiter über aria-describedby', () => {
   const { V } = ladeKern(ZUSATZ);
-  assert.deepEqual([...V.__zusatz.INFO_HINWEIS_UNTERFELDER], ['legalRepresentationParental'], 'genau eine Stelle');
+  assert.deepEqual(V.__zusatz._BEREICH_ABLAUF.hintBehindInfo.map((h) => h.liste + '/' + h.unterfeld), ['childrenAndDependants/legalRepresentationParental'], 'genau eine Stelle, genannt vom Modul');
   const feld = V.SEKTOR_BY_ID['people'].sektionen.flatMap((s) => s.felder || []).find((f) => f.id === 'childrenAndDependants');
   const hinweis = V.STRINGS['people.childrenAndDependants/legalRepresentationParental.hint'] || feld.unterFelder.find((u) => u.id === 'legalRepresentationParental').hint;
   assert.ok(hinweis && /Vollmacht/.test(hinweis), 'Vorbedingung: der Hinweis ist gefunden');

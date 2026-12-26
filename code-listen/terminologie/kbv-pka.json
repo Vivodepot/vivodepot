@@ -1,5 +1,5 @@
 {
-  "_zweck": "Codes und Profile der KBV-PKA-Ausgabe der Vorsorgevollmacht (U2-ADR-471): ein DPE-Bundle nach MIO Patientenkurzakte 1.0.0 je bevollmächtigter Person. Alle Werte sind vom Profil fixiert (fixedCode, fixedString, fixedCanonical) und hier unverändert übernommen — kein Produkttext. Gelesen über IPS_BEGRIFFE.kbvPka.",
+  "_zweck": "Codes und Profile der KBV-PKA-Ausgabe der Vorsorgevollmacht (U2-ADR-471): ein DPE-Bundle nach MIO Patientenkurzakte 1.0.0 je bevollmächtigter Person. Alle Werte sind vom Profil fixiert (fixedCode, fixedString, fixedCanonical) und hier unverändert übernommen — kein Produkttext. Gelesen über TERMINOLOGY.kbvPka.",
   "kbvPka": {
     "_herkunft": "Profile, CodeSystems und Festwerte: kbv.mio.patientenkurzakte#1.0.0 (KBV), maschinenlesbar unter Apache-2.0 im MIOParser der KBV (github.com/kassenaerztliche-bundesvereinigung/MIOParser, Commit 0f39da3c86212d63885bf221dfb772f691a794e3, src/Definitions/KBV/PKA/1.0.0). SNOMED-Konzepte 408403008, 371538006, 186065003 aktiv im GPS-Release 20260101 mit dem Begriff, den das Profil fixiert (tools/snomed-freigabe.json). LOINC 59284-0 und 57016-8 mit der vom Profil fixierten Anzeige. KVNR-System aus de.basisprofil.r4#0.9.13 (identifier-kvid-10). Gemessen am validator_cli offline am 02.10.2026 (tools/kbv-pka-validieren.js).",
     "fassung": "1.0.0",

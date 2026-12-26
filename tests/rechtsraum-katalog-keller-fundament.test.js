@@ -114,7 +114,7 @@ test('[Keller-Fundament·Regression] Ehegattennotvertretung — sechs Monate wie
   const heute = new Date('2026-07-26T12:00:00Z');
   const zeile = { basisOfRepresentation: 'ehegattennotvertretung', validSince: '2026-01-26' };
   // 2026-01-26 + 6 Monate = 2026-07-26 → am Stichtag selbst noch nicht abgelaufen (0 Tage Rest).
-  assert.match(V.notvertretungAblaufText(zeile, heute), /läuft ab|abgelaufen/,
+  assert.match(V.representationExpiryText(zeile, heute), /läuft ab|abgelaufen/,
     'die Sechsmonatsfrist muss weiterhin wirken — der Wert kommt jetzt über den geschützten Zugriff');
 });
 

@@ -63,7 +63,12 @@ function aufloesen(text, texte, tiefe) {
 }
 
 // SPEICHERMODELL_SAETZE aus dem Quelltext: { stelle: { intern, internRisiko?, datei } } oder null.
-function tabelleLesen(quelle) {
+// `topic`: the help topic about saving, named by the content module `bereich-ablauf` (helpTopics.storage).
+function storageTopic(repo) {
+  const file = path.join(repo || REPO, 'tools', 'inhalt-module', 'bereich-ablauf-inhalt-modul.json');
+  return fs.existsSync(file) ? (((JSON.parse(fs.readFileSync(file, 'utf8')).eintraege || {}).helpTopics || {}).storage || '') : '';
+}
+function tabelleLesen(quelle, topic) {
   const a = quelle.indexOf('const SPEICHERMODELL_SAETZE = Object.freeze({');
   if (a < 0) return null;
   const e = quelle.indexOf('\n});', a);
@@ -78,6 +83,11 @@ function tabelleLesen(quelle) {
   }
   // Ein Schlüssel für beide Modi: `stelle: _speicherSatzBeide('schlüssel')`.
   for (const b of block.matchAll(/^\s*([A-Za-z]+):\s*_speicherSatzBeide\('([^']+)'\)/gm)) tabelle[b[1]] = { intern: b[2], datei: b[2] };
+  // The same for a text of the help topic: `stelle: _speicherSatzHilfe('teil')`.
+  for (const b of block.matchAll(/^\s*([A-Za-z]+):\s*_speicherSatzHilfe\('([^']+)'\)/gm)) {
+    const key = 'hilfe:' + (topic === undefined ? storageTopic() : topic) + '.' + b[2];
+    tabelle[b[1]] = { intern: key, datei: key };
+  }
   return tabelle;
 }
 

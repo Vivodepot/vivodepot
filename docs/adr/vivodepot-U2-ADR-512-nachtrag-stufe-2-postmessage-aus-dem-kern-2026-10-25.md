@@ -52,6 +52,14 @@ Mit Stufe 1 speichert die Person eine Datei aus dem Kern und wählt sie in der B
    (`Cross-Origin-Opener-Policy: same-origin`). Gemessen am 25.10.2026: Der Kern unter privat-de sendet keine solche Kopfzeile.
    Ohne Host öffnet der Knopf eine Seite, die nicht antwortet; die Person sieht nach Ablauf der Frist einen Hinweis.
 
+## Nachtrag (22.12.2026) — die Seiten entstehen aus Struktur und Modulen
+
+Unter `pod/`, `share/austausch/` und `abholen/` liegen nur noch Struktur und Verhalten. `tools/lib/seiten-fertigen.js` setzt Texte, Marke,
+Gestaltung und Icon vor der Auslieferung ein (`node tools/lib/seiten-fertigen.js --ziel <ordner> --ordner pod`); fehlt etwas, bricht der
+Schritt ab. Zu Punkt 6: Die bekannten Herkünfte stehen in `share/betrieb.json` (`herkuenfte`), eine Liste für beide Brücken. In
+`pod/konfiguration.js` stehen sie erst in der gefertigten Fassung. Zugelassen sind nur reine `https`-Herkünfte. Prüfung und Verhalten
+der Brücken sind unverändert; eine ungefertigte Seite nimmt keine Nachricht an. Probe: `tests/dienstseiten-aus-modulen.test.js`.
+
 ## Grenzen und Restrisiken
 
 - **Herkunft `null`:** Die Antwort an `*` erreicht, was zum Zeitpunkt der Antwort im öffnenden Fenster steht. Das ist der Kern

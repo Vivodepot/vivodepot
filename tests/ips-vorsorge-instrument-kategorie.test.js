@@ -39,10 +39,11 @@ const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
 const TERMINOLOGIE = JSON.parse(fs.readFileSync(path.join(REPO, 'code-listen', 'terminologie', 'ips-nfd.json'), 'utf8')).advanceDirectives.instrumentKategorie;
 const WIDERSPRUCH = 'spousal-emergency-representation';
 
+// Seit 19.12.2026 (Kern raus, Klasse 5) steht IPS_VORSORGE_ABBILDUNG im Format-Modul `ips-vorsorge` (tools/format-module/), nicht im Kern.
 function abgebildet() {
-  const m = KERN.match(/const IPS_VORSORGE_ABBILDUNG = Object\.freeze\(\{([\s\S]*?)\}\);/);
-  assert.ok(m, 'IPS_VORSORGE_ABBILDUNG im Kern');
-  return [...m[1].matchAll(/'([a-z-]+)':/g)].map((x) => x[1]);
+  const modul = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'format-module', 'zuordnung-ips-vorsorge-modul.json'), 'utf8'));
+  assert.ok(modul.zeilen && typeof modul.zeilen === 'object', 'IPS_VORSORGE_ABBILDUNG im Format-Modul ips-vorsorge');
+  return Object.keys(modul.zeilen);
 }
 function ohneCode(arten, tabelle) {
   return arten.filter((a) => typeof tabelle[a] !== 'string' || !/^\d{1,7}-\d$/.test(tabelle[a]));

@@ -413,7 +413,7 @@
       }
     },
     "kennungsformen": {
-      "description": "Nachtrag 02.12.2026: die Form einer amtlichen Kennung dieses Rechtsraums (Kennung `^[a-z][a-z0-9-]{0,63}$`). Ein Format-Modul erkennt daran die passenden Zeilen einer Liste (`zeilen.kennungsform`), ohne einen Freitext zu vergleichen. `muster` gilt nach dem Entfernen der Zeichen aus `entfernen`; `pruefziffer` beschreibt das Prüfziffer-Verfahren (Nachtrag 18.12.2026): `gewichtet` (Stellen vor der Prüfziffer von links mit `gewichte` zyklisch multipliziert, je Produkt der Wert oder die Quersumme, Summe modulo `modulus`, Prüfziffer = Rest oder `modulus` minus Rest), `iso7064-hybrid` (ISO/IEC 7064 MOD (M+1),M mit M = `modulus`) oder `iso7064-rein` (ISO/IEC 7064 reines System: der ganze Wert zur Basis `radix` modulo `modulus` ergibt 1); `buchstaben` bildet A–Z ab (`zweistellig` A = 01, `ab-10` A = 10). Der Kern rechnet nur mit diesen Bausteinen. `melden` nennt die Felder (`<bereich>.<feld>` oder `<bereich>.<liste>.<unterfeld>`), an denen eine falsche Prüfziffer beim Eintragen gemeldet wird (prüfen, sagen, nicht sperren), mit der Art (`art`) und wahlweise einer eigenen Form für die Meldung (`muster`, nach dem Entfernen von Leerraum und in Großbuchstaben); `melden` verlangt `pruefziffer`.",
+      "description": "Nachtrag 02.12.2026: die Form einer amtlichen Kennung dieses Rechtsraums (Kennung `^[a-z][a-z0-9-]{0,63}$`). Ein Format-Modul erkennt daran die passenden Zeilen einer Liste (`zeilen.kennungsform`), ohne einen Freitext zu vergleichen. `muster` gilt nach dem Entfernen der Zeichen aus `entfernen`; `pruefziffer` beschreibt das Prüfziffer-Verfahren (Nachtrag 18.12.2026): `gewichtet` (Stellen vor der Prüfziffer von links mit `gewichte` zyklisch multipliziert, je Produkt der Wert oder die Quersumme, Summe modulo `modulus`, Prüfziffer = Rest oder `modulus` minus Rest), `iso7064-hybrid` (ISO/IEC 7064 MOD (M+1),M mit M = `modulus`) oder `iso7064-rein` (ISO/IEC 7064 reines System: der ganze Wert zur Basis `radix` modulo `modulus` ergibt 1; mit `umstellen` wandern vorher die ersten n Zeichen ans Ende) oder `iso13616` (die IBAN nach ISO 13616: Länge je Ländercode und Prüfsumme mod 97, ohne Parameter); `buchstaben` bildet A–Z ab (`zweistellig` A = 01, `ab-10` A = 10). Der Kern rechnet nur mit diesen Bausteinen. `melden` nennt die Felder (`<bereich>.<feld>` oder `<bereich>.<liste>.<unterfeld>`), an denen eine falsche Prüfziffer beim Eintragen gemeldet wird (prüfen, sagen, nicht sperren), mit der Art (`art`) und wahlweise einer eigenen Form für die Meldung (`muster`, nach dem Entfernen von Leerraum und in Großbuchstaben); `melden` verlangt `pruefziffer`.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9-]{0,63}$"
@@ -528,6 +528,23 @@
                       "zweistellig",
                       "ab-10"
                     ]
+                  },
+                  "umstellen": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "verfahren"
+                ],
+                "properties": {
+                  "verfahren": {
+                    "const": "iso13616"
                   }
                 }
               }
@@ -671,7 +688,7 @@
       }
     },
     "regeln": {
-      "description": "Regeln dieses Rechtsraums (Template, nicht Gerüst), U2-ADR-480 und U2-ADR-484. `waehrung`: der Code nach ISO 4217 der Beträge in diesem Rechtsraum (DE: EUR), gelesen allein von `textsatzWaehrung()` und nur aus einem Ab-Werk-Modul. `datumsformat`, `dezimaltrenner`, `tausendertrenner`: wie Rechtstexte dieses Rechtsraums Daten und Zahlen setzen, unabhängig von der Sprache der Oberfläche; ohne Regel gilt das neutrale Format (ISO 8601, Punkt, kein Tausendertrenner). Ein anderer Schlüssel oder ein anderer Wert weist das ganze Modul ab.",
+      "description": "Regeln dieses Rechtsraums (Template, nicht Gerüst), U2-ADR-480 und U2-ADR-484. `waehrung`: der Code nach ISO 4217 der Beträge in diesem Rechtsraum (DE: EUR), gelesen allein von `textsatzWaehrung()` und nur aus einem Ab-Werk-Modul. `datumsformat`, `dezimaltrenner`, `tausendertrenner`: wie Rechtstexte dieses Rechtsraums Daten und Zahlen setzen, unabhängig von der Sprache der Oberfläche; ohne Regel gilt das neutrale Format (ISO 8601, Punkt, kein Tausendertrenner). Ein anderer Schlüssel oder ein anderer Wert weist das ganze Modul ab. Seit 19.12.2026 (Kern raus: Rechtsraum): `anschrift` mit `plzOrt` und/oder `strasseNr`, je ein regulärer Ausdruck mit genau zwei Gruppen (Postleitzahl und Ort; Straße und Hausnummer), aus dem der Kern nur Vorschläge macht (U2-ADR-467); `stellenHeute` nennt je Kurzform einer Stelle aus einer Vorlage ihre heutige Kurzform (Signatursatz).",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -679,9 +696,32 @@
           "type": "string",
           "pattern": "^[A-Z]{3}$"
         },
-        "datumsformat": { "enum": ["TT.MM.JJJJ", "JJJJ-MM-TT", "MM/TT/JJJJ", "TT/MM/JJJJ"] },
-        "dezimaltrenner": { "enum": [",", "."] },
-        "tausendertrenner": { "enum": [".", ",", " ", "", "'"] }
+        "datumsformat": { "description": "Datumsmuster nach Unicode CLDR (UTS 35): je einmal d oder dd, M oder MM, y oder yyyy, dazwischen Trennzeichen; Buchstaben als Text in einfachen Anführungszeichen. Dahinter oder davor wahlweise die Uhrzeit: H oder HH mit mm, oder h oder hh mit mm und a. TT und JJJJ sind die frühere Schreibweise.", "type": "string", "maxLength": 60, "pattern": "^(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')*(?:(?:(?:dd?|TT)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+MM?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:yyyy|y|JJJJ)|(?:dd?|TT)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:yyyy|y|JJJJ)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+MM?|MM?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:dd?|TT)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:yyyy|y|JJJJ)|MM?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:yyyy|y|JJJJ)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:dd?|TT)|(?:yyyy|y|JJJJ)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:dd?|TT)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+MM?|(?:yyyy|y|JJJJ)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+MM?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:dd?|TT))(?:(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:HH?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+mm|hh?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+mm(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')*a|a(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')*hh?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+mm))?|(?:HH?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+mm|hh?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+mm(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')*a|a(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')*hh?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+mm)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:(?:dd?|TT)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+MM?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:yyyy|y|JJJJ)|(?:dd?|TT)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:yyyy|y|JJJJ)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+MM?|MM?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:dd?|TT)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:yyyy|y|JJJJ)|MM?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:yyyy|y|JJJJ)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:dd?|TT)|(?:yyyy|y|JJJJ)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:dd?|TT)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+MM?|(?:yyyy|y|JJJJ)(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+MM?(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')+(?:dd?|TT)))(?:[^'A-Za-z0-9<>&\"]|'[^'0-9<>&\"]*')*$" },
+        "dezimaltrenner": { "description": "One punctuation mark between whole and decimal part.", "type": "string", "pattern": "^(?![\"#%&*/:;?@\\\\!])\\p{Po}$" },
+        "tausendertrenner": { "description": "One punctuation mark or space between groups of three digits; empty: no groups.", "type": "string", "pattern": "^(?:(?![\"#%&*/:;?@\\\\!])[\\p{Po}\\p{Pf}\\p{Zs}])?$" },
+        "volljaehrigAb": { "description": "Alter in Jahren, mit dem eine Person volljährig ist. Gelesen nur aus einem Ab-Werk-Modul.", "type": "integer", "minimum": 1, "maximum": 30 },
+        "arbeitsfreieWochentage": { "description": "Wochentage, die bei einer Frist in Werktagen nicht zählen, nach ISO 8601 (1 Montag bis 7 Sonntag). Gelesen nur aus einem Ab-Werk-Modul; ohne die Angabe entsteht kein Fristdatum in Werktagen.", "type": "array", "maxItems": 6, "uniqueItems": true, "items": { "type": "integer", "minimum": 1, "maximum": 7 } },
+        "kindAblage": {
+          "description": "Wie viele Jahre nach der Volljährigkeit die Datei des Kindes im Pod bleibt, und worauf die Frist beruht. Ohne die Angabe entsteht keine neue Ablage; vorhandene bleiben unverändert.",
+          "type": "object", "additionalProperties": false, "required": ["fristJahre", "quelle"],
+          "properties": { "fristJahre": { "type": "integer", "minimum": 0, "maximum": 99 }, "quelle": { "type": "string", "pattern": "\\S" } }
+        },
+        "anschrift": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "plzOrt": { "description": "Regulärer Ausdruck mit zwei Gruppen, Postleitzahl und Ort. Benannte Gruppen (postcode, town) geben zugleich die Reihenfolge vor, in der die App beide in eine Zeile schreibt.", "type": "string", "minLength": 1, "maxLength": 200 },
+            "strasseNr": { "description": "Regulärer Ausdruck mit zwei Gruppen, Straße und Hausnummer. Benannte Gruppen (street, number) geben zugleich die Reihenfolge vor, in der die App beide in eine Zeile schreibt.", "type": "string", "minLength": 1, "maxLength": 200 },
+            "strasseNrTrennzeichen": { "description": "Freiwillig: was zwischen Straße und Hausnummer steht, zum Beispiel ein Komma mit Leerzeichen. Ohne Angabe ein Leerzeichen.", "type": "string", "minLength": 1, "maxLength": 3, "pattern": "^[^\\p{L}\\p{N}\\p{C}]+$" }
+          }
+        },
+        "stellenHeute": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "pattern": "^[^()\\s,]{2,8}$" },
+          "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "\\S" }
+        }
       }
     },
     "sprache": {

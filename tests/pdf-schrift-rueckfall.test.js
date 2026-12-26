@@ -16,7 +16,7 @@ const { erscheinungsbildSchriftenVorBacken } = require('../tools/lib/produkt-tex
 const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
 const AB_WERK = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
 const INTER = AB_WERK.schriften.find((s) => s.pdf && s.stil === 'normal');
 const FX = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', 'pdf-schrift', n)).toString('base64');

@@ -1,0 +1,10 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "rechtsraum-alias",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "RECHTSRAUM_ALIAS",
+  "eintraege": {
+    "UK": "GB"
+  }
+}

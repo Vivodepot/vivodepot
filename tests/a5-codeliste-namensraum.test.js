@@ -118,3 +118,36 @@ test('[Posten 4] derselbe Griff wie bei den Feldern — nicht ein zweiter', () =
   assert.match(listen, /_tplSlug\(anbieterId\)/, 'die Listen-Kennung benutzt dieselbe Slug-Bildung');
   assert.match(listen, /__/, 'und dieselbe Trennform wie `_tplFeldId`');
 });
+
+// 23.12.2026: die Umschrift kommt aus dem Modul `sprach-rahmen`. Die erwarteten Kennungen sind an den Fassungen v1101 und v1110 gemessen
+// (Marken quelle-v1.0.1101 und quelle-v1.0.1110, dort noch fest im Kern): vorhandene Dateien tragen sie, sie dürfen sich nicht ändern.
+const KENNUNGEN_BESTAND = [
+  ['Größe', 'groesse', 'groesse'], ['Straße und Hausnummer', 'strasse_und_hausnummer', 'strasse-und-hausnummer'],
+  ['ÄRZTLICHE ÜBERWEISUNG', 'aerztliche_ueberweisung', 'aerztliche-ueberweisung'], ['Müller & Söhne', 'mueller_soehne', 'mueller-soehne'],
+  ['Café Noël', 'caf_no_l', 'caf-no-l'], ['ẞ-Prüfung', 'ss_pruefung', 'ss-pruefung'], ['Ελλάδα', '', 'abschnitt'],
+  ['u\u0308ber', 'u_ber', 'u-ber'], ['  Öl  ', 'oel', 'oel'], ['', '', 'abschnitt'],
+];
+test('[Umschrift·Bestand] Feld-, Listen- und Abschnitts-Kennungen gleichen denen aus v1101 und v1110', () => {
+  const { V } = ladeKern();
+  V.setData(V.leeresDepot());
+  for (const [name, feld, abschnitt] of KENNUNGEN_BESTAND) {
+    assert.equal(V._tplSlug(name), feld, name);
+    assert.equal(V._templateAbschnittSlug(name), abschnitt, name);
+    assert.equal(V._tplCodeListeId(name), 'tpl_' + (feld || 'codeliste'), name);
+  }
+});
+test('[Umschrift·Rot-Beweis] fehlt die Angabe im Modul, bricht der Bau ab', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const wurzel = path.join(__dirname, '..');
+  const { PRODUKTE, modulDateienFuer } = require(path.join(wurzel, 'tools', 'lib', 'vier-produkte.js'));
+  const P = require(path.join(wurzel, 'tools', 'lib', 'produkt-text-erzeugen.js'));
+  const kern = fs.readFileSync(path.join(wurzel, 'vivodepot.html'), 'utf8');
+  const module = (aendern) => modulDateienFuer(PRODUKTE.find((p) => p.slug === 'privat-de')).map((pfad) => {
+    const roh = JSON.parse(fs.readFileSync(pfad, 'utf8'));
+    if (roh.inhalt === 'sprach-rahmen') aendern(roh.eintraege);
+    return P._unsigniertesModulKlassifizieren(roh, path.basename(pfad));
+  });
+  assert.doesNotThrow(() => P._inhaltModulePruefen(kern, module(() => {}), 'vivodepot.html'));
+  assert.throws(() => P._inhaltModulePruefen(kern, module((e) => { delete e.umschrift; }), 'vivodepot.html'), /sprach-rahmen fehlt die Angabe umschrift/);
+  assert.throws(() => P._inhaltModulePruefen(kern, module((e) => { e.umschrift = {}; }), 'vivodepot.html'), /sprach-rahmen fehlt die Angabe umschrift/);
+});

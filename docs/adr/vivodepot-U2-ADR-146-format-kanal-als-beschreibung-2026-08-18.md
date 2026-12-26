@@ -254,6 +254,20 @@ Beta-Fassung (nur Import). Er wird wie der Bestandsschutz-Leser für alte Depots
 Bündel-Form und der Profile wird ein Format-Modul, nach dem Umzug der Kennungs-Zuordnung (KENNUNG-MAPPING); bis dahin gilt der
 Abschnitt „Die Grenzen“ für ihn weiter.
 
+## Nachtrag 22.12.2026: Der Altbestands-Leser zieht in zwei Schritten um (zu Nachtrag 03.12.2026, Nr. 7)
+
+Nr. 7 legt für `vivodepot-beta` fest: Die Zuordnungstabellen ziehen als SSSOM-Zeilen an den Zuordnungen-Platz, nach dem Umzug der
+Kennungs-Zuordnung (KENNUNG-MAPPING). Dieses Ziel gilt weiter. Neu ist nur ein Übergang davor: Die Tabellen verlassen den Kern jetzt schon
+und liegen als Inhalts-Module (`b16-felder`, `b16-schritte`, `b16-instrumente`). Der Kern behält den Ablauf und liest die Module.
+
+- **Ablösung.** Die SSSOM-Form von `b16-felder` und `b16-schritte` folgt mit dem Umzug der Kennungs-Zuordnung. Danach entfallen diese
+  beiden Inhalts-Module. Sie sind kein zweiter dauerhafter Ort für Zuordnungen.
+- **`b16-instrumente`** liest auch die Umstellung älterer Depots; es bleibt, solange diese Stufe es braucht.
+- **Fehlt eines der drei Module,** wird nichts still übergangen: Die Übernahme einer alten Datei hält mit `altbestand-fehlt` an, ebenso die
+  Umstellung eines älteren Depots (U2-ADR-161, Nachtrag). Probe: `tests/kern-raus-altbestand-modul-probe.test.js`.
+
+Die Erkennung der Bündel-Form und der Profile bleibt bis zum Format-Modul im Kern, wie in Nr. 7.
+
 ## Nachtrag 19.12.2026: Die zwei offenen Klauseln hängen am fertigen Bau, ohne Datum
 
 Entscheid der Projektleitung 19.12.2026: Die beiden offenen Klauseln tragen kein Datum mehr. Sie sind an den fertigen Bau
@@ -262,12 +276,13 @@ gebunden, wie ihre `bedingung` ihn nennt, und bleiben offen. Bisherige Frist bei
 ```yaml
 konformitaet:
   - aussage: >-
-      CAMT.053 wird über ein Ab-Werk-Format-Modul gelesen; ohne Modul wird CAMT nicht angeboten; parseCamt053 gibt es nicht mehr.
-    zustand: offen
-    herkunft: U2-ADR-146, Nachtrag 03.12.2026
-    bedingung: >-
-      Ab-Werk-Platz für Format-Module und CAMT.053 als erstes Modul gebaut; Probe mit Rot-Beweis (ein Kern mit eigenem
-      CAMT-Leser bewegt sich nicht mit dem Modul).
+      CAMT.053, XMeld, ELSTER, XPersonenstand, FIM und die Bildungsangaben werden nach den Angaben ihres Format-Moduls gelesen und
+      geschrieben; ohne Modul wird keines angeboten, und der Kern trägt keinen eigenen Leser oder Schreiber dafür.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 03.12.2026 und Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-angaben-motor.test.js "[Format-Angaben·Kern] CAMT, XMeld, ELSTER, XPersonenstand, FIM und Bildungsangaben"
+      - tests/format-angaben-motor.test.js "[Format-Angaben·Rot-Beweis·Modul] der Leser folgt dem Modul"
   - aussage: >-
       Ein Modul mit `praefixe` (ab Werk oder mit verifizierter Signatur) schreibt die genannten Präfixe; ohne verifizierte Signatur
       bekommt es keinen Kanal; ein Präfix für einen Vivodepot-Namensraum oder ein schon vergebenes Präfix wird abgewiesen und gemeldet.
@@ -276,3 +291,374 @@ konformitaet:
     bedingung: >-
       `praefixe` im Schreiber gebaut (Schritt XPersonenstand schreiben); Probe mit Rot-Beweis je Abweisungsgrund der Formregel.
 ```
+
+## Nachtrag 22.12.2026: Alle Formate und Zuordnungstabellen stehen in Format-Modulen
+
+Der Kern trägt keine Liste von Formaten und keine Zuordnungstabelle mehr (Entscheidung 19.12.2026, alles raus aus dem Kern). Das gilt
+auch für die eigenen Formate des Depots (Sicherung, Wiederherstellung, Antworten auf eigene Blätter). Frühere Ausnahmen, nach denen
+eigene Formate oder einzelne Tabellen im Kern bleiben, sind damit abgelöst, auch der Satz in Nr. 7 des Nachtrags vom 03.12.2026
+zu `provider-credential` und `edci-europass-extern`: Ihr Eintrag steht im Modul, die Prüfung der Signatur bleibt im Kern.
+
+- **Modularten.** `formatEintrag` beschreibt ein Format mit seinem Export- und/oder Import-Teil, `formatZuordnung` eine Zuordnungstabelle
+  mit Kennung. Die Dateien stehen in `tools/format-module/`; jedes Rezept trägt sie, der Produktbau setzt sie in die Regionen
+  `AB_WERK_FORMAT_EINTRAEGE` und `AB_WERK_FORMAT_ZUORDNUNGEN`. In der Kern-Quelle sind beide leer.
+- **Lesen im Kern.** `formatListe('export' | 'import')` und `formatZuordnung('<kennung>')`. Ohne Modul gibt es kein Format und keine Zuordnung;
+  einen eingebauten Rückfall gibt es nicht.
+- **Weiter Beschreibung, niemals Code (Nr. 2).** Ein Modul nennt die Mechanik mit Namen aus `FORMAT_MECHANIK` oder einen Baustein aus
+  `FORMAT_BAUSTEINE` mit Angaben (`mit`: Erkennungsmuster, Bedingungen, Spalten, Zielbereich). Ein unbekannter Name, eine fehlende
+  Pflichtangabe oder eine doppelte Kennung verwirft den Eintrag mit Grund (`FORMAT_MODUL_VERWORFEN`).
+- **Reservierung (U2-ADR-145 Nr. 5).** Reserviert ist jede Kennung, auch jede frühere, die ein Format-Modul ab Werk trägt, auch ein verworfenes.
+  Ein Format-Modul aus dem Depot kann sie nicht belegen.
+- **Kein Produkt ohne Format-Module.** Trägt der Kern die Regionen, bricht `produktTextErzeugen` ab, wenn das Rezept kein Format-Modul
+  oder eine Zuordnungstabelle nicht nennt, die der Kern liest. `tools/produkt-konfektionieren.js` ergänzt, was eine Auswahl nicht nennt.
+  Das Gerüst der Modul-Apps (`geruestMitErscheinungsbild`) trägt dieselben Format-Module.
+- **Ausgaben.** Die Ausgaben ändern sich nicht; die Golden-Master-Proben der Ausgabewege gelten unverändert.
+- **Im Kern bleiben** die Funktionen, die ein Format lesen und bauen, und bis zu ihrem eigenen Umzug die Tabellen der Beta-Migration.
+
+```yaml
+konformitaet:
+  - aussage: >-
+      Ein neues Export-Format, ein neues Import-Format und eine neue Zuordnung entstehen allein durch ein Modul; der Kern trägt keine
+      Format-Tabelle, und ohne Module bietet er kein Format an.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 22.12.2026
+    pruefung:
+      - tests/kern-raus-format-modul-probe.test.js "[Kern raus K5] der Kern trägt keine Format-Tabelle mehr"
+      - tests/kern-raus-format-modul-probe.test.js "[Kern raus K5] das nackte Gerüst bietet kein Format an, auch kein eigenes"
+      - tests/kern-raus-format-modul-probe.test.js "[Kern raus K5] ein zusätzliches Format-Modul wirkt, ohne Kern-Änderung"
+      - tests/kern-raus-format-modul-probe.test.js "[Kern raus K5] ein neues Import-Format entsteht allein durch ein Modul"
+      - tests/kern-raus-format-modul-probe.test.js "[Kern raus K5] eine neue Zuordnung entsteht allein durch ein Modul"
+  - aussage: >-
+      Ein Format-Modul aus dem Depot kann keine Kennung belegen, die ein Format-Modul ab Werk trägt.
+    zustand: erfuellt
+    herkunft: U2-ADR-145 Nr. 5; U2-ADR-146, Nachtrag 22.12.2026
+    pruefung:
+      - tests/kern-raus-format-modul-probe.test.js "[Kern raus K5·Reservierung] ein Format-Modul aus dem Depot"
+      - tests/kern-raus-format-modul-probe.test.js "[Kern raus K5·Reservierung] auch die Kennung eines verworfenen Moduls ab Werk bleibt reserviert"
+  - aussage: >-
+      Trägt der Kern die Regionen der Format-Module, baut kein Produkt ohne sie; eine Auswahl ohne sie bekommt sie dazu, und das Gerüst
+      der Modul-Apps trägt dieselben Formate wie privat-de.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 22.12.2026
+    pruefung:
+      - tests/kern-raus-format-modul-probe.test.js "[Kern raus K5·Bau] ohne Format-Module baut kein Produkt"
+      - tests/kern-raus-format-modul-probe.test.js "[Kern raus K5·Bau] eine Auswahl, die keine Format-Module nennt"
+      - tests/kern-raus-format-modul-probe.test.js "[Kern raus K5·Bau] das Gerüst der Modul-Apps trägt dieselben Formate"
+```
+
+## Nachtrag 23.12.2026 — der Code eines Formats steht in einer eigenen Datei, nicht im Kern
+
+Löst im Nachtrag vom 22.12.2026 den Punkt „Im Kern bleiben die Funktionen, die ein Format lesen und bauen“ ab. Nr. 2 dieser ADR (ein Modul ist
+Beschreibung, niemals Code) gilt unverändert.
+
+- **Reihenfolge.** Zuerst wird geprüft, ob das Format als Angabe in seinem Format-Modul ausdrückbar ist. Geht das nicht, steht der Code in einer
+  Quelldatei `formats/<format>.js`. Ein Modul, das die App lädt, bringt nie ausführbaren Code mit.
+- **Einsetzen beim Bau.** `tools/lib/format-code.js` setzt die Dateien in die Region `FORMAT-CODE` des Haupt-Skripts ein. Zur Laufzeit wird
+  nichts nachgeladen; Hülle des Skripts und CSP bleiben, wie sie sind.
+- **Schnittstelle.** Eine Datei ist genau eine Funktion `format_<name>(kernel)`. Sie bekommt das eingefrorene Objekt `FORMAT_KERNEL` und liefert
+  Tabellen: Mechanik und Bausteine, die ein Format-Modul nennt, Leser, Schreiber und Aufrufe des Kerns selbst. Angaben der Person bekommt sie nur
+  über `FORMAT_INPUTS`, dort schon gefiltert (sensibel, zurückgehalten). Depot, Speichern, Versand, Schlüssel und Oberfläche erreicht sie nicht.
+- **Bereiche.** Eine Datei nennt keinen Bereich. Der Bereich steht im Format-Modul (`sektor`); der Kern gibt dessen freigegebene Angaben hinein
+  (`input: 'area'`, Tabelle `FORMAT_AREAS`). Ohne bekannten Bereich wird nichts geschrieben.
+- **Felder.** Eine Datei nennt kein Feld der Person. Welches Feld eine Eigenschaft aufnimmt, sagt die Zuordnungstabelle des Formats
+  (`kernel.fields`), bei den Einträgen einer Liste die Angabe `fields` im Format-Modul. Der Kern bietet keine Funktion für eine einzelne Angabe; ein
+  Datum prüft er nach den Regeln des Feldes, das es aufnimmt (`kernel.calendarDate`).
+- **Angaben einer Person zum Schreiben.** Der Kern gibt eine Liste `{ target, part, value, label }` hinein, je Zeile der Zuordnungstabelle eine
+  freigegebene Angabe. Die Tabelle steht im Format-Modul (eigene Angaben: Zuordnung `vcard`; Kontakte: `format-angaben`, `contacts` des Formats).
+  Freigabe, „Privat“ und die Leseregel der Anschrift (U2-ADR-467) wirken davor. Eine Angabe ohne Zeile geht nicht hinaus.
+- **Obergrenze für Kontakte.** Von einer Person aus `data.menschen` geht nur hinaus, was das Personenregister mit `inContacts` markiert (Name,
+  Namensteile, Beziehung, Telefon, E-Mail, Anschrift). Nennt ein Modul mehr, bleibt es leer; sensible Felder und die Anmerkung gehen nie mit.
+- **Personenlisten.** Braucht ein Format eine Liste von Personen aus dem Depot, nennt das Format-Modul sie (`lists`: Bereich, Feld, verlangte
+  Angaben). Der Kern stellt sie nach seinen Freigaberegeln zusammen und übergibt sie unter dem Schlüssel des Moduls. Der Bau nimmt nur die Listen
+  an, die in diesem Format schon hinausgehen (`FORMAT_PERSON_LISTS` in tools/lib/produkt-text-erzeugen.js), und bricht bei einer fehlenden ab.
+- **Prüfung beim Bau.** Der Bau liest jede Datei Wort für Wort und bricht ab, wenn sie einen fremden Namen nutzt. Er bricht auch ab, wenn die
+  Prüfsumme in `formats/formats.json` nicht stimmt, eine Datei fehlt, zwei Dateien denselben Namen belegen oder ein Format-Modul des Rezepts eine
+  Funktion nennt, die weder Kern noch Datei liefert. Die Prüfung schützt vor Versehen, nicht vor einem böswilligen Verfasser; dafür stehen
+  Durchsicht und Prüfsumme im Repository.
+- **Lesen ist ein Vorschlag.** Der Kern verwirft aus dem Ergebnis eines Lesers `geprueft`, `verifiziert`, `abWerk`, `herkunft`, `pruefstufe` und
+  `sensibel`. Wirft ein Leser, gilt die Datei als nicht lesbar.
+- **Umfang der Produkte.** Die vier Produkte tragen alle Formate. Ein einzelnes Format weglassen kann nur ein Rezept, mitsamt dem Format-Modul,
+  das es nennt; die frühere Regel, dass kein Produkt ohne Format-Module baut, bleibt.
+- **Aufruf über den Namen.** Außerhalb der Formate ruft der Kern keine Funktion eines Formats direkt, auch nicht für die Patientenkurzakte, den
+  Health Link und SD-JWT. Er ruft sie über ihren Namen in der Tabelle `FORMAT_CALLS`. Fehlt die Funktion, bricht der Aufruf ab; eine fehlende
+  Prüfung gilt nie als bestanden. Drei Ausgaben, die ein Produkt weglassen darf, liefern dann nichts: die Notfall-Datei, die Ansicht eines
+  FHIR-Dokuments und die Erkennung einer FHIR-Signatur. Eine Format-Datei kann einen Namen des Kerns nicht belegen.
+  Wo die Zeile eines Formats bestimmt, wer liest oder schreibt, nennt das Modul das Format und der Kern die Aufgabe (`<Format>.<Aufgabe>`); ein Modul
+  erreicht damit keine Funktion, nach der der Kern nicht fragt.
+- **Stand.** Umgezogen sind iCalendar, vCard und Open Badges 3.0. Die übrigen Formate folgen je Format.
+- **Dokument aus einer Vorlage.** Nennt die Zeile eines Formats in `format-angaben` einen Block `documents` (Vorlage, Begriffe, Tabellen,
+  verlangte Angaben), baut der Kern das Dokument mit dem vorhandenen Vorlagen-Motor. Was hinausgehen darf, entscheidet allein der Kern: Freigabe
+  der sensiblen Angaben, keine als privat markierte Person, Form und Prüfziffer der Versichertennummer. Fehlt der Block oder eine Pflichtangabe
+  darin, entsteht kein Dokument. So schreiben die KBV-Patientenkurzakte und die Antwort auf einen Fragebogen; das EU-Labordokument der Person
+  schreibt `formats/eu-lab.js`, die Hülle mit Verwahrungsnachweis `formats/fhir-ips.js`, die Erklärung bei Dritten `formats/fhir-consent.js`.
+  Welches Format eine dieser beiden Ausgaben schreibt, nennt das Modul (`custody-cover`, `third-party-declaration`); ohne die Zeile entsteht keine.
+- **Versichertennummer beim Lesen.** Ein Leser nennt Kandidaten (`personIdentifiers`), der Kern nimmt den ersten in der Form des Rechtsraums.
+- **FHIR lesen.** `formats/fhir-reader.js` liest die Patientenkurzakte und die Ressourcen eines beliebigen Bündels. Welche Ressource welches Feld
+  füllt und was nicht übernommen wird, steht im Modul: Zuordnung `fhir-ips`, Begleittext-Modul, Block `reading` in `format-angaben`. Der Kern
+  behält zwei Entscheidungen: Eine Zeile, die im Depot schon steht, kommt kein zweites Mal (`onlyNew`), und was zu einem abgelegten Original
+  gehört, steht dort und nicht unter Verworfenes. Zwischen Kern und Datei gibt es dafür vier reine Auskünfte ohne Angaben der Person: `fieldOf`,
+  `codeSystem`, `calendarDate`, `detailText`.
+- **Patientenkurzakte schreiben.** `formats/fhir-ips.js` baut das Bündel, die Kurzakte der Notfallkarte, die Hülle um ein verwahrtes Original und die
+  Zeilen für das PDF. Der Kern entscheidet allein über die Freigabe und gibt je Weg einen eingefrorenen Eingang hinein: `summary`, `cardSummary`,
+  `summarySections` und `custody`. Darin stehen je Feld der freigegebene Inhalt oder die Auskunft, dass etwas zurückgehalten wird, dazu die Herkunft der
+  Einträge ohne Kennung der eintragenden Person. Zu einer als privat markierten Person kommt weder Name noch Angabe hinein, eine Vollmacht nur über den Filter
+  `behandlung`, ein Kontaktfeld nur, wenn es im Personenregister nicht als sensibel gilt. Codes, Profile, Sätze und Zuordnungen kommen aus den Modulen.
+- **Der Weg hinaus.** Eine Kurzakte geht über `flowSummaryExport` mit der Prüfung von Name und Geburtsdatum (U2-ADR-107); welches Format diesen Weg nimmt,
+  sagt `exportDialog` im Format-Modul, und der Bau verlangt die Angabe. An derselben Angabe
+  liest der Kern, ob ein Anlass oder ein Bereich zu einer Kurzakte führt. Die Texte der Fenster nennt das Format-Modul (`format-angaben`, `texte`); fehlt einer, geht nichts hinaus.
+
+```yaml
+konformitaet:
+  - aussage: >-
+      Der Code eines umgezogenen Formats steht in formats/ und nicht im Kern; der Bau setzt ihn ein und bricht ab, wenn die Datei fehlt, eine andere
+      Prüfsumme hat oder einen Namen zweimal belegt.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Format code] the kernel source has no code of the moved formats"
+      - tests/format-code.test.js "[Format code·Build] a missing file, a wrong checksum and a name defined twice stop the build"
+  - aussage: >-
+      Eine Format-Datei erreicht weder Depot noch Schlüssel, Netz oder Seite: der Bau weist jeden fremden Namen ab.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Format code·Check] a file that uses the depot, crypto, the page or eval is refused"
+  - aussage: >-
+      Eine Format-Datei nennt keinen Bereich; ohne einen bekannten Bereich aus dem Format-Modul wird nichts geschrieben.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Format code·Area] a format file names no area"
+  - aussage: >-
+      Eine Format-Datei nennt kein Feld der Person; das Format-Modul sagt, welches Feld eine Eigenschaft aufnimmt.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Format code·Fields] a format file names no field of the person"
+  - aussage: >-
+      Die Angaben einer Person kommen als Liste nach der Zuordnungstabelle des Moduls; eine Angabe ohne Zeile geht nicht hinaus.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Format code·Details] what the kernel hands over is a list"
+  - aussage: >-
+      Ein Format-Modul bekommt nur die Personenlisten, die für sein Format erlaubt sind; jede andere hält den Bau an.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Format code·Lists] a module names the list of persons it needs"
+  - aussage: >-
+      Der Leser für FHIR nennt kein Feld und keinen Bereich des Depots; was er nicht zuordnet, steht mit Grund in der Vorschau oder am Original.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/fhir-reader.test.js "[FHIR reader·Names] the file names no field and no area of the mapping"
+      - tests/fhir-reader.test.js "[FHIR reader·Original] what has no place is kept with a known original, otherwise it is named as not read"
+  - aussage: >-
+      Eine zurückgehaltene Angabe erreicht keine Format-Datei, und ein Leser kann nichts als geprüft ausgeben.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Format code·Filter] a sensitive or withheld detail never reaches a format file"
+      - tests/format-code.test.js "[Format code·Reader] a reader cannot mark anything as checked, and a reader that throws reads nothing"
+  - aussage: >-
+      Außerhalb der Formate ruft der Kern eine Funktion eines Formats nur über ihren Namen; fehlt sie, bricht der Aufruf ab, und eine Format-Datei
+      kann eine Prüfung des Kerns nicht ersetzen.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Format code·Calls] outside the formats the kernel reaches a format function only by its name"
+      - tests/format-code.test.js "[Format code·Calls] a missing function stops the call, and a missing check never looks like a passed one"
+      - tests/format-code.test.js "[Format code·Calls] a format file cannot take the place of a function of the kernel"
+  - aussage: >-
+      Ein Dokument aus einer Vorlage entsteht nur mit vollständigen Angaben des Format-Moduls; fehlt Vorlage, Begriffe oder die Liste der
+      verlangten Angaben, geht nichts hinaus, auch nicht mit allen Freigaben.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/kbv-pka-vollmacht.test.js "[PKA·Modul·Rot-Beweis] without template, required details or terms nothing goes out, also with everything released"
+  - aussage: >-
+      Der Schreiber der Patientenkurzakte bekommt nur, was dieser Weg freigibt: kein sensibles Feld ohne Freigabe, bei einem Anlass nur dessen Felder, zu einer
+      als privat markierten Person nichts, und keine Kennung der eintragenden Person.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Format code·Summary] the writer of the patient summary gets only what this way out releases"
+  - aussage: >-
+      Ein Format, das eine Kurzakte schreibt, geht nur über den Weg mit der Prüfung von Name und Geburtsdatum hinaus; fehlt ein Text dieses Wegs im
+      Modul, geht nichts hinaus.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Summary export·Texts] without a text of its way out no summary goes out"
+  - aussage: >-
+      Ein geladenes Format-Modul bringt keinen Code mit, und ein Produkt, dessen Rezept ein Format weglässt, baut, öffnet vorhandene Depots und
+      bietet das Format nicht an.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-code.test.js "[Format code·Module] a module brings no code and cannot name a function that no file provides"
+      - tests/format-code.test.js "[Format code·Recipe] a product without iCalendar builds, opens a depot and does not offer the format"
+  - aussage: >-
+      Dokument, Datei zu einer Person und Antwortdatei folgen der Zeile des Moduls; ein zweites Format braucht keine Änderung am Kern, und ohne
+      Zeile wird nichts geschrieben.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/format-lines-invented.test.js "[Format lines·Scan] an invented scanned document reads into its own field, with its own names; without a line there is no button"
+      - tests/format-lines-invented.test.js "[Format lines·Person] invented formats for one file about a person go the same way; without a line the file is refused"
+      - tests/format-lines-invented.test.js "[Format lines·Person] the fields that tell two persons apart come from the module; without them nobody counts as the same person"
+      - tests/format-lines-invented.test.js "[Format lines·Answer] an invented answer writes its file, asks its question and names its sections; without a line there is no file"
+      - tests/format-lines-invented.test.js "[Format lines·Build] an incomplete line stops the build"
+```
+
+## Nachtrag 23.12.2026: Fachlicher Code außerhalb der Formate steht in Quelldateien
+
+Der vorige Nachtrag regelt den Code der Formate. Für anderen fachlichen Code, etwa das Umstellen älterer Dateien in der Lese-App, gilt derselbe Weg
+mit einem eigenen Platz.
+
+- **Platz.** Die Anwendung trägt einen Platz `SOURCE-FILE` mit dem Pfad der Datei und einer Konstante, die im Quelltext `null` ist.
+  `tools/lib/source-files.js` setzt die Datei beim Bau ein. Der Weg ist für Kern, Lese-App und Studio derselbe.
+- **Datei.** Sie enthält genau eine Funktion `source_<name>()` und liefert eingefrorene Funktionen. Was sie braucht, bekommt sie als Argument. Die
+  Wort-Prüfung der Formate gilt auch hier: Depot, Schlüssel, Netz, Seite und `eval` sind nicht erreichbar.
+- **Abbruch.** Der Bau bricht ab, wenn eine Datei fehlt, nicht in `tools/source-files.json` steht, eine andere Prüfsumme hat oder ihr Platz
+  beschädigt ist.
+- **Ohne die Datei** geht die Anwendung den strengeren Weg. Die Lese-App stellt eine ältere Datei dann nicht um. Sie nennt den Grund, zeigt jede
+  Angabe, deren heutigen Namen sie kennt, mit ihrer Kennung und hält die übrigen und die sensiblen zurück.
+- **Angaben.** Bereiche, Listen und Felder stehen im Modul `altbestand-stufen`, das auch der Kern liest, der Rest im Modul `lese-altbestand` (U2-ADR-108,
+  Nachtrag 24.12.2026). Fehlt dort eine Angabe, wird nichts umgestellt.
+- **Stand.** Umgezogen sind `migrations/reader-legacy.js`, `checks/fhir-structure-check.js` und `checks/unit-check.js`, im Kern außerdem `crypto/sd-jwt.js`, `crypto/answer-key.js`, `crypto/health-link.js`, `crypto/health-link-open.js` und
+  `transfers/link-address.js` (auch im Studio und auf der Abholseite). Die Abholseite liest auch die Hülle einer empfangenen Datei über
+  `crypto/health-link-open.js` und verbindet daraus nur `content`; die Namen der Nachrichten an die Anwendung und den Typ des gespeicherten Dokuments
+  nimmt sie aus der Zeile `link-share` des Moduls format-angaben, der Fertigungsschritt bricht ohne sie ab. Was sie beim Abholen fragt und was die
+  Antworten bedeuten, steht in `transfers/health-link-receive.js`; Form, Typ und Endung der verschlüsselten Datei nennt `transfers/sealed-file.js`,
+  auch für die Seite zum Ablegen. Abrufen und Entschlüsseln bleiben in der Seite. `crypto/credential-time.js` prüft in Kern, Lese-App, Studio und Aussteller,
+  von wann bis wann ein signierter Nachweis gilt; ohne die Datei gilt keine Signatur (Probe `tests/credential-time.test.js`). Die vollständige Liste ist `tools/source-files.json`.
+- **Ausgaben des Studios.** Fragebogen, Kontaktkarte der Stelle, Angaben zur Identität und Wertelisten baut je eine Datei unter `outputs/`; sie nennt auch Dateityp
+  und Endung. Das Studio stellt nur zusammen, was hineingeht. Ohne die Datei entsteht keine Ausgabe in diesem Standard (Probe
+  `tests/studio-ausgabewege-standard-pdf.test.js`). Welche Kennungen ein Beitrag tragen darf und welche Ausgabe geprüft wird, steht im Register des Studios.
+- **Dateitypen einer Antwort.** Die Lese-App bietet eine Datei aus einer Antwort nur mit einem Typ aus `format-angaben` an (`answer.fileTypes`). Der Bau lässt nur JSON,
+  XML und CSV zu.
+- **Einheiten.** Der Kern liest keine Einheitentabelle und nennt kein Einheitenzeichen. Die Prüfung steht in `checks/unit-check.js`, die Tabelle im
+  Prüfmodul der Art `einheiten@1`. Wie die Tabelle ihre Elemente und Merkmale nennt, sagt dasselbe Modul unter `tableForm`; die Prüfung nennt
+  keinen dieser Namen. Fehlt eine der Angaben, ist eine Einheit nicht geprüft, nie gültig. Die Zeichen, die im Umbruch bei ihrer Zahl
+  bleiben, nennt das Inhalts-Modul `sprach-rahmen` unter `einheitenkurzzeichen`.
+
+```yaml
+konformitaet:
+  - aussage: >-
+      Der Code zum Umstellen älterer Dateien steht nicht in der Lese-App; der Bau setzt ihn ein und bricht ab, wenn die Datei fehlt, geändert ist
+      oder einen fremden Namen nutzt.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/source-files.test.js "[Source files] the reader source has no code for earlier versions, and the build puts the file in"
+      - tests/source-files.test.js "[Source files·Check] a file that reaches for the depot, crypto, the page, the network or eval stops the build"
+      - tests/source-files.test.js "[Source files·Build] a missing, changed or unlisted file and a damaged place stop the build"
+  - aussage: >-
+      Ohne die Datei nennt die Lese-App den Grund und zeigt von einer älteren Datei nur Angaben, deren heutigen Namen sie kennt; sensible und
+      unbekannte Angaben hält sie zurück.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/source-files.test.js "[Source files·Reader] without the file the reader names the reason and shows the entries it knows by their present name"
+      - tests/source-files.test.js "[Source files·Reader] without the file a sensitive field stays held back under its earlier name"
+  - aussage: >-
+      Die Namen von Bereichen, Listen und Feldern kommen aus dem Modul; ein anderes Modul wirkt ohne Änderung am Code, ein unvollständiges stellt nichts um.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/source-files.test.js "[Source files·Reader legacy] every name comes from the module: another module works without a change of code, an incomplete one converts nothing"
+  - aussage: >-
+      Der Code zum Prüfen einer Einheit steht nicht im Kern; ohne die Datei oder ohne Prüfmodul heißt eine Einheit nicht geprüft, nie gültig.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/einheiten-ucum.test.js "[Einheiten·Quelldatei] die Prüfung steht in einer Quelldatei; ohne sie ist keine Einheit gültig"
+  - aussage: >-
+      Die Zeichen, die im Umbruch bei ihrer Zahl bleiben, kommen aus dem Inhalts-Modul; ein anderes Modul wirkt ohne Änderung am Kern.
+    zustand: erfuellt
+    herkunft: U2-ADR-146, Nachtrag 23.12.2026
+    pruefung:
+      - tests/einheiten-ucum.test.js "[Einheiten·Form] wie die Tabelle ihre Elemente nennt, sagt das Modul; eine erfundene Tabelle wirkt ohne Änderung an der Prüfung"
+      - tests/einheiten-ucum.test.js "[Einheiten·Zeichen] welche Zeichen bei ihrer Zahl bleiben, sagt das Modul"
+```
+
+## Nachtrag 23.12.2026: Lesen und Schreiben nach Angaben des Moduls
+
+Der Motor aus dem Nachtrag vom 03.12.2026, Nr. 2 ist gebaut. Der Satz „Im Kern bleiben die Funktionen, die ein Format lesen und bauen“
+(Nachtrag 22.12.2026) gilt für die hier genannten Formate nicht mehr.
+
+- **Lesen** (`angaben-lesen.parse@1`). Das Modul nennt je Feld, wo der Wert steht: Alternativpfade, eine Auswahl nach Bedingung (`wo`), Werte beim
+  Lesen (`werte`, `werteAus`), zusammengesetzte Texte (`verbinden`), Listeneinträge und ein `pruefverfahren` aus der festen Tabelle des Kerns
+  oder die Beschreibung einer Prüfziffer (`{ verfahren: … }`, dieselbe Form wie im Rechtsraum-Modul); so nennt das Modul die Prüfung der IBAN.
+- **Schreiben** (`angaben-schreiben.baue@1`). Das Modul nennt die Schlüssel der Datei und ihre Folge; die Angaben der Person kommen nur aus den festen
+  Quellen des Kerns, mit den Filtern des Aufrufs. Ein Modul kann keinen Filter abschalten.
+- **Umgestellt** sind CAMT.053, XMeld, ELSTER, XPersonenstand (Geburt und Sterbefall lesen, Sterbefall schreiben), FIM, die Bildungsangaben, der Auszug für
+  den Erbschein und der Medikationsplan. Codes, Elementnamen und Beschriftungen stehen im Modul.
+- **Kaputte Beschreibung.** Nennt eine Beschreibung etwas Unbekanntes, fällt der Eintrag beim Laden, statt eine Datei halb zu lesen.
+- **`praefixe`** (Nr. 4) ist nicht gebaut: Keine heutige Ausgabe schreibt ein Präfix. Die Klausel bleibt offen.
+- **Format-Module aus dem Depot** (`format-modul`) nutzen diese Bausteine nicht; für sie gelten ihre bisherigen Angaben.
+
+Die Oberfläche zu drei Formaten folgt derselben Tabelle (`format-angaben`). Sie erkennt die Zeile an ihrem Merkmal, nicht an einem Namen:
+
+- **`scan`**: ein Dokument über Code, Bild oder Datei importieren, mit mehreren Seiten und Vorschau (Medikationsplan, U2-ADR-524).
+- **`personImport`**: eine Datei zu einer Person. Namens- und Datumsfelder, die Formate für die eigene und die andere Person und die Texte stehen im Modul.
+  Zuordnen, Hinweis und Auswahl macht der Kern. Fehlt die Zeile, wird die Datei abgewiesen.
+- **`answer`**: die Datei zu einer Antwort. Die Nachfrage bei einer fehlenden Pflichtangabe, ihre Codes und die Abschnitte der Seite stehen im Modul. Der
+  Kern prüft sensible Angaben an einer einzigen Stelle, bevor er die Datei schreibt.
+- **Auszug als XML:** Knopf und Aufbau folgen der Zeile des Moduls.
+- **`showcase`**: was die Vorführung (U2-ADR-413) von einem Format zeigt: die Stationen mit Datei, Titel und gezeigten Einträgen, die Ausgabe als Link und die
+  Dateiarten, die das Fenster als Text zeigt. Die Datei entsteht wie beim Export im Produkt, ohne Pauschal-Freigabe; das bleibt im Kern.
+
+Eine unvollständige Zeile bricht den Bau ab.
+
+### Dazu: die drei eigenen Nachweise (SD-JWT VC) stehen in ihren Modulen
+
+Identität, Finanzen und Sozialversicherung schreiben und lesen über dieselben Bausteine; eigene Funktionen im Kern gibt es dafür nicht mehr. Die Dateien
+bleiben gleich, bis zur Folge der Schlüssel.
+
+- **Neue Quellen des Schreibers:** die Anschrift als ein Objekt (nach U2-ADR-467), die einzeln offenlegbaren Angaben, der Vermerk „in Vertretung
+  eingetragen“ (U2-ADR-030), dazu für die Anzeige, was zurückgehalten und was nicht übernommen wurde. Das Modul nennt die Schlüssel. Der Schreiber
+  gibt immer eine Selbstauskunft aus: Eine Angabe aus einem geprüften Nachweis bleibt draußen, und kein Modul und kein Aufrufer schaltet das ab.
+- **Lesen:** `leser: "claims"` nimmt JSON oder die kompakte Form. Eine fremd signierte Form wird mit Grund abgewiesen. Straße, Postleitzahl und Ort nur aus
+  Leerzeichen kommen nicht mehr als leere Angabe an.
+- **Ländercodes:** Welche Angabe Ländercodes trägt, steht in der Zuordnung (`country-codes`). Die Werte neben ISO 3166-1 stehen in den Format-Angaben:
+  `QS` ohne Staatsangehörigkeit, `QU` unbekannt (EUDI PID-Rulebook v1.7 §2.2, Tabelle Z. 105).
+- **Leser und Schreiber `sd-jwt@1`** stehen in `formats/sd-jwt.js`, mit den Namen, die ein Modul nicht belegen darf.
+- **Angebot für eine Anfrage (U2-ADR-502 Nr. 2):** Ein Ausgabe-Modul wird angeboten, wenn es unter `presentation` seinen Typ nennt. Der Kern prüft, dass
+  die Datei diesen Typ trägt. Der Identitätsnachweis nennt keinen und wird nicht angeboten (Nr. 3).
+
+### Nachtrag 24.12.2026: Altimport, eigene Nachweise und OpenID4VP
+
+- **Merkmale fremder Dateien im Import früherer Fassungen** stehen als `foreign` im Format-Modul `vivodepot-beta`; der Kern nennt keine. Fehlen sie, bricht der Bau ab.
+- **Die amtliche Währungsliste** liest `formats/currency-list.js`; Fassung und Fundstelle stehen als `official` im Modul `code-listen` (U2-ADR-480).
+- **Der Datensatz zu einem Widerruf** (DPV) entsteht in `formats/dpv-consent.js`, das auch frühere Datensätze liest. Der Datensatz ist zeichengleich.
+- **OpenID4VP** steht in `crypto/openid4vp.js`: Prüfung der Anfrage, Präsentation, Antwort-JWE und die Bindung der `client_id` (U2-ADR-502, Nachtrag 24.12.2026).
+- **CSV und der Strom-Leser für XML** stehen in `formats/csv.js` und `formats/xml-stream.js`. Eine Formatdatei kann dafür Strom-Leser bringen (`streams`). Nennt ein
+  Modul des Rezepts einen Leser oder Schreiber, den keine Datei liefert, bricht der Bau ab. JSON und XML als Baum bleiben als Träger der Zuordnungen im Kern.
+- **Datenformat und Endung einer Ausgabe** stehen in den Format-Angaben (`module-form`, `outputKinds` und `outputEndings`). Eine Seite, ein Bild mit Skript und ein
+  Skript weist der Kern weiter selbst ab, was ein Modul auch nennt.
+- **Papierformate, Bausteine eines Datumsmusters und der frei vergebene Bereich der Ländercodes** stehen in den Format-Angaben (`pdf.sheetNames`,
+  `module-form.dateParts`, `country-codes.userAssigned`). Fehlt der Bereich der Ländercodes, geht kein Code hinaus; der Bau bricht ohne diese Angaben ab.
+- **Per Link geteilt** wird nur ein Original, dessen Art das Modul der Originale nennt. Eine zweite Prüfung allein für Bildungsnachweise gibt es im Kern nicht mehr;
+  sie werden mit derselben Meldung abgewiesen (U2-ADR-443).
+- **Was eine Formatdatei nicht mehr selbst weiß:** Die Pflichtsätze der Kurzakte (`fhir-ips.sentences`, `ips-vorsorge.sentences`, je Rolle `sentence`), der Name
+  der Begriffszeile für die Weglaufgefährdung (`fhir-ips.wanderingTerms`) und der Text einer anderen Beziehung (`fhir.andereBeziehungText`) stehen in den
+  Format-Angaben. Das Wort im `PRODID` eines Kalenders kommt aus dem Sprachmodul des Produkts (`icalendar.texte.calendar`). Fehlt eine Angabe, bricht der Bau ab.
+  Ein Titel in mehreren Sprachen folgt der Sprache der Anwendung, dann der des Produkts.
+- **Postleitzahl und Ort in einer Zeile:** Die Reihenfolge nennt der Rechtsraum. Eine Regel `anschrift.plzOrt` mit den benannten Gruppen `postcode` und `town` gibt
+  sie vor, sonst gilt die Reihenfolge der Anschriftsteile im Modul der Bereiche. Die Reihenfolge der Namen bleibt am Feld der Person (U2-ADR-256).
+- **Kennungen, die ein Fragebogen selbst bildet**, heißen in neuen Dateien `group-`, `step-`, `entry-` und `.hint`. Frühere Dateien mit deutschen Kennungen werden
+  gelesen wie zuvor: Zugeordnet wird allein nach der Kennung einer eigenen Frage (`question-sheet.own.questionPrefix`).
+- **Ein nur gehaltener Nachweis** (`bildungsnachweis.arten`) steht nie zugleich im Modul der Originale, sonst bricht der Bau ab.
+- **Jede Formatdatei nennt ihren Standard** mit Fassung in einer Kopfzeile `Standard:`, eine ohne fremden Standard `Eigenes Format:`.
+- **Dienste:** Einige Dateien der Dienstseiten sind selbst der Baustein für ihren Standard (die Liste steht in `tools/service-files.json`; für den Pod
+  etwa `pod/solid-speicher.js` mit den Zugriffsregeln und `pod/lws-form.js` mit der Form eines Grants). Jede nennt Standard und Fassung in einer Kopfzeile `Standard:` und steht mit Prüfsumme in
+  `tools/service-files.json`; weicht eine ab, bricht der Bau der Seiten ab. Die übrigen Skripte der Seiten nehmen den Medientyp von dort.
+- **Feldnamen, die ein Grant nie trägt** (U2-ADR-512, `pod/lws.js`): Die Namen aus den Standards stehen in der Datei, die Wörter einer Sprache unter `geheimwoerter`
+  im Sprachmodul. Es gelten die Wörter aller Sprachen. Fehlen sie, bricht der Bau ab, und die Brücke hält jeden Grant zurück.
+- **Der Import einer Datei der Vorgänger-App** (b16) steht in `migrations/earlier-app.js`: Erkennung, Zuordnung, Sammel-Notiz und der eine Schlüssel, der nie
+  übernommen wird, das Passwort für Angehörige; darüber entscheidet kein Modul. Bilddaten und Marker der alten App nennt das Modul `b16-schritte`. Der Satz vom 22.12.2026, die Erkennung bleibe bis zum Format-Modul im Kern, ist damit erledigt. Im
+  Kern bleiben die Fragen an den Katalog (gibt es das Ziel, ist es sensibel) und die Stufe 51→52 eines eigenen Depots, die dieselbe Regel für die Zeilen
+  aufruft. Fehlt die Datei, bricht der Bau ab. Zwei Proben halten Erkennung und Vollständigkeit des Imports.

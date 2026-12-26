@@ -11,15 +11,16 @@ const path = require('node:path');
 const vm = require('node:vm');
 const P = require('../tools/lib/produkt-text-erzeugen.js');
 const B = require('../tools/studio-erscheinung-backen.js');
-const { cssZuModul, modulText, stilBauen, schriftenBauen, SCHRIFTEN_HEUTE } = require('../tools/erscheinungsbild-modul.js');
+const { ORDNER: STUDIO_INHALTE } = require('./helfer/studio-fixture-module.js');
+const { cssZuModul, modulText, stilBauen, schriftenBauen, SCHRIFTEN_HEUTE, abschnitteBauen } = require('../tools/erscheinungsbild-modul.js');
 
 const REPO = path.join(__dirname, '..');
 const ERS = path.join(REPO, 'tools', 'erscheinung');
 const MODUL_DATEI = path.join(ERS, 'erscheinungsbild-studio-modul.json');
 const QUELLE = path.join(ERS, 'studio.css');
 const STIL_REIHENFOLGE = path.join(ERS, 'stil-reihenfolge-studio.json');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
-const STUDIO = fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot.html'));
+const STUDIO = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(REPO, 'vivodepot-studio.html'));
 const lesen = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 // ── eingefroren (Stand der Werte am 19.12.2026) ───────────────────────────────────────────────
@@ -80,7 +81,7 @@ const STIL_ZEILEN = Object.freeze([
   "body { background-attachment: fixed; background: var(--cream); }",
   "header.app { background: var(--vd-branding-topbar-primaer, var(--sg-weiss-66)); box-shadow: 0 18px 50px var(--sg-salbei-10); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }",
   ".kachel, .palette, .eigenschaften, .karte-innen, .bsp-karte, .weg-liste li, .fs, .blatt-meta, .bk-blatt, .as-telefon { background: var(--white); border-radius: var(--radius-md); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }",
-  "dialog.dlg { border-radius: var(--radius-fenster); background: var(--white); box-shadow: var(--schatten-dialog); -webkit-backdrop-filter: none; backdrop-filter: none; }",
+  "dialog.dlg { border-radius: var(--radius-8); background: var(--white); box-shadow: var(--schatten-dialog); -webkit-backdrop-filter: none; backdrop-filter: none; }",
   ".vorschau.hat-felder, .as-rechts { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; }",
   "@media (prefers-reduced-transparency: reduce), (forced-colors: active) {",
   "  header.app { background: var(--sg-chrome-flaeche-hell); -webkit-backdrop-filter: none; backdrop-filter: none; }",
@@ -110,7 +111,7 @@ test('[Erscheinungsbild Studio] das Modul besteht erscheinungsbildPruefen des Ke
   assert.equal(JSON.stringify([k.gueltig, k.verworfene, k.verstoesse]), JSON.stringify([true, [], []]));
   assert.equal(P._erscheinungsbildPruefen(m, Object.assign({}, P.erscheinungsbildRegelnLesen(KERN), { modulTyp: 'erscheinungsbild-studio' })).gueltig, true);
   const stil = stilBauen({ reihenfolge: STIL_REIHENFOLGE, ordner: path.join(ERS, 'stil') });
-  const gebaut = cssZuModul(fs.readFileSync(QUELLE, 'utf8'), 'studio', { stil, schriften: schriftenBauen(SCHRIFTEN_HEUTE), modulTyp: 'erscheinungsbild-studio' });
+  const gebaut = cssZuModul(fs.readFileSync(QUELLE, 'utf8'), 'studio', { stil, schriften: schriftenBauen(SCHRIFTEN_HEUTE), modulTyp: 'erscheinungsbild-studio', abschnitte: abschnitteBauen('erscheinungsbild-studio') });
   assert.equal(fs.readFileSync(MODUL_DATEI, 'utf8'), modulText(gebaut), 'neu bauen: node tools/erscheinungsbild-modul.js --quelle tools/erscheinung/studio.css --ziel tools/erscheinung/erscheinungsbild-studio-modul.json --id studio --stil-reihenfolge tools/erscheinung/stil-reihenfolge-studio.json --schriften tools/erscheinung/schriften.json --modul-typ erscheinungsbild-studio');
   assert.ok(!m.layout, 'ein layout fiele unter die Layout-Brücke');
 });
@@ -149,4 +150,25 @@ test('[Erscheinungsbild Studio · Rot-Beweis] ein geänderter Wert fällt auf, e
   assert.notEqual(m.basis['--salbei-dunkel'], '#4F6540');
   const verdorben = { ...m, basis: { ...m.basis, '--ink': '#ffffff' } };
   assert.equal(kernPruefen(verdorben).gueltig, false, 'weiß auf weiß verletzt die Kontrastregel');
+});
+
+/* Die Maße des PDFs (23.12.2026): fehlt dem Modul des Studios eine Angabe unter `pdf.masse`, nach der das Studio fragt, wird es nicht gebaut. */
+test('[Erscheinungsbild·Studio·PDF-Maße] der Bau bricht ab und nennt die fehlende Angabe', () => {
+  const F = require('../tools/lib/studio-fertigen.js');
+  // Die Gestaltung des Produkts mit erfundenen Inhalten und leerem Feldkatalog: trägt in jedem Zuschnitt, gefragt sind hier nur die Maße.
+  const modulLesen = () => ({ ...F.moduleLesen(STUDIO_INHALTE, path.join(REPO, 'tools')), feldkatalog: { modulTyp: 'studioFeldkatalog', zeilen: [] } });
+  const bauen = (aend) => () => {
+    const module = modulLesen();
+    module.oberflaeche = module.oberflaeche.map((m) => { if (m.modulTyp !== 'erscheinungsbild-studio') return m; const k = JSON.parse(JSON.stringify(m)); if (aend) aend(k); return k; });
+    return F.studioFertigen(STUDIO, { pflicht: true, module });
+  };
+  assert.doesNotThrow(bauen(), 'Gegenprobe: vollständig baut es');
+  assert.ok(P._pdfMasseGefragt(STUDIO).length >= 19, 'Positivkontrolle');
+  assert.throws(bauen((m) => { delete m.pdf.masse.leseblatt.rand; }), /nicht gebaut: pdf\.masse\.leseblatt\.rand$/);
+  assert.throws(bauen((m) => { delete m.pdf.masse.studioblatt; }), /pdf\.masse\.studioblatt\.code\b/);
+  assert.throws(bauen((m) => { delete m.pdf; }), /pdf\.masse\.leseblatt\.rand/);
+  // Rot-Beweis: ein Studio, das nach einem neuen Maß fragt, baut mit dem heutigen Modul nicht.
+  const neu = STUDIO.replace("M.luft('nachTitel')", "M.luft('neuesMass')");
+  assert.notEqual(neu, STUDIO);
+  assert.throws(() => F.studioFertigen(neu, { pflicht: true, module: modulLesen() }), /nicht gebaut: pdf\.masse\.leseblatt\.neuesMass$/);
 });

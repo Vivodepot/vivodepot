@@ -1,0 +1,21 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "bereichsnamen-frueher",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_BEREICH_ALT_LABEL",
+  "eintraege": {
+    "Identität": "identity",
+    "Menschen": "people",
+    "Mobilität": "mobility",
+    "Finanzen": "finance",
+    "Gesundheit": "health",
+    "Bildung": "education",
+    "Sozialversicherung": "socialInsurance",
+    "Vorsorge": "advanceCare",
+    "Verwaltung": "administration",
+    "Persönliches": "personal",
+    "Wohnen": "housing",
+    "Krisenvorsorge": "emergencyPreparedness"
+  }
+}

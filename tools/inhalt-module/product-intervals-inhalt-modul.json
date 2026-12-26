@@ -1,0 +1,19 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "product-intervals",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "PRODUCT_INTERVALS",
+  "eintraege": {
+    "backupReminderDays": 14,
+    "versionNoticeDays": 183,
+    "versionNoticeFileDays": 30,
+    "officialTemplateExpiryWarningDays": 90,
+    "upcomingAppointmentsDays": 30,
+    "overdueBufferMonths": 2,
+    "linkValidDays": 7,
+    "recipientCodeValidHours": 24,
+    "versionStatementMostDays": 90,
+    "registrationMostDays": 366
+  }
+}

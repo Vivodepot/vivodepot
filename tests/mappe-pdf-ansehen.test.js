@@ -4,6 +4,7 @@
    Skript aus dem PDF. Die Bibliothek ist im Kern nur window.vdPdfjs; hier steht ein Stub an ihrer Stelle, der die Aufrufe
    mitschreibt. Die Richtlinie und die Fassung der eingebetteten Bibliothek prüft tests/pdf-anzeige-richtlinie.test.js. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 
@@ -114,7 +115,7 @@ test('[PDF ansehen·Rot-Beweis] ein Kern, der der Bibliothek eine Adresse mitgib
   const fs = require('node:fs');
   const os = require('node:os');
   const path = require('node:path');
-  const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const quelle = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
   const alt = 'pdfjs.getDocument(Object.assign({ data }, PDF_ANSICHT_OPTIONEN))';
   assert.ok(quelle.includes(alt), 'Vorbedingung: der Aufruf steht so im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pdf-ansehen-rot-'));

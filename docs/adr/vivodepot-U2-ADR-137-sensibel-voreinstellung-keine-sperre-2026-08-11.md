@@ -99,6 +99,23 @@ DSGVO-Gruppe trägt) bleibt vollständig gültig — dieser ADR ändert nur, das
 
 **Opt-in bleibt unangetastet** — nichts ist vorausgewählt, Ankreuzen heißt mitgeben.
 
+## Nachtrag 24.12.2026: Eine Freigabe gilt für den Inhalt, den die Person gesehen hat
+
+Die Notiz der Person nimmt Angaben auf, die beim Import oder beim Öffnen einer älteren Datei kein eigenes Feld finden. Sind solche Angaben
+dabei, ist die Notiz danach sensibel, auch wenn die Person sie vorher freigegeben hatte. Die Freigabe galt dem früheren Inhalt.
+
+- **Nur mit neuem Inhalt.** Die Markierung entsteht in dem Schritt, der die Angabe anhängt. Wird nichts angehängt, bleibt die Freigabe.
+- **Neu freigeben geht immer.** Gibt die Person die Notiz danach wieder frei, bleibt sie frei, auch nach dem nächsten Öffnen.
+- **Beim Öffnen einer älteren Datei** gilt dieselbe Regel wie beim Import: Leere Teile einer vorhandenen Zeile werden gefüllt. Was abweicht oder
+  keiner Zeile eindeutig gehört, steht mit seiner Bezeichnung in der Notiz.
+
+```konformitaet
+aussage:  Eine freigegebene Notiz ist nach dem Import einer sensiblen Angabe wieder sensibel, bis die Person sie neu freigibt.
+zustand:  geprüft
+herkunft: U2-ADR-137, Nachtrag 24.12.2026
+pruefung: tests/sensibel-freigabe-zug2.test.js#[Sensibel-Freigabe·Notiz] eine freigegebene Notiz ist nach der Übernahme einer sensiblen Angabe wieder sensibel, bis die Person sie neu freigibt
+```
+
 ## Verifikation
 
 Regel 18, beide Richtungen real geprüft (Auftragsvorgabe: „eine Probe, die rot wird, wenn ein

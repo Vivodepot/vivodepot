@@ -36,9 +36,10 @@ function erwartungen(V) {
       ['mappe-fehler', null, S.mappeFehler],
       ['depot-zu-gross', null, S.depotGesamtZuGross],   // Posteingang (U2-ADR-529): das Depot als Ganzes ist zu groß
     ],
-    'kdl': [
-      ['kdl-ohne-version', null, S.kdlFehler_kdl_ohne_version || S.kdlFehler_kdl_kein_codesystem],
-      ['zz-probe-unbekannt', null, S.kdlFehler_kdl_kein_codesystem],
+    // Begriffe, die die Person lädt: den Satz je Grund nennt die Zeile der Quelle im Format-Modul (23.12.2026).
+    'terms': [
+      ['no-version', V.termSource('kdl'), S.kdlFehler_kdl_ohne_version],
+      ['zz-probe-unbekannt', V.termSource('kdl'), S.importUngueltig],
     ],
     /* Gruppe 2 · die Import-Wege. Ein ungültiger Plan reicht sich selbst als Kontext weiter (Ablehnungssatz, widerrufen). */
     ...Object.fromEntries(['voll-depot-json', 'b16-migration', 'bereichs-format'].map((art) => [art, [
@@ -56,7 +57,7 @@ function erwartungen(V) {
     'vereinbarung-antwort': [['abgewiesen', null, S.vereinbarungAntwortAbgewiesen]],
   };
 }
-const ANGESCHLOSSEN = Object.freeze(['depot-datei', 'interner-stand', 'wiederherstellungs-code', 'mappe-datei', 'kdl',
+const ANGESCHLOSSEN = Object.freeze(['depot-datei', 'interner-stand', 'wiederherstellungs-code', 'mappe-datei', 'terms',
   'autoritatives-dokument', 'vereinbarung-antwort', 'voll-depot-json', 'b16-migration', 'bereichs-format']);
 /* Die drei Import-Wege bilden das Modell über importPlanAbweisungText, das die Art aus dem Format liest. */
 const UEBER_FORMAT = Object.freeze({ json: 'voll-depot-json', 'vivodepot-beta': 'b16-migration', 'zz-probe-format': 'bereichs-format' });

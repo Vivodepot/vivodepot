@@ -3,12 +3,15 @@
    Läuft in der Suite; tests/konformitaet/offline-garantie.mjs nutzt denselben Helfer im Browserlauf. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const LK = require('./load-kern.js');
 const { pdfSchriftTuerenPruefen, BLOCK_ANFANG } = require('./helfer/pdf-schrift-tueren.js');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
+const { kernelWithPlanted } = require('./helfer/source-functions.js');
+
+// Mit eingesetzten Quelldateien: im Repo sind deren Plätze im Kern leer (U2-ADR-146), roh gelesen bliebe ihr Code ungeprüft.
+const HTML = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
 /* Die Diskriminante der Klausel (U2-ADR-097 Nachtrag W4): liefert die Funde, leer heißt „Türen zu“. Als eigene Funktion, damit der
    Prüfstand der Bindungen sie instrumentieren kann (PROBEN unten). */
 function tuerenFunde(h) { return pdfSchriftTuerenPruefen(h, LK.extrahiereScripts); }
@@ -24,6 +27,13 @@ test('[Negativprobe] Rot-Beweis: addFont außerhalb des Blocks (im eigenen Code)
   const t = HTML.replace('function _pdfOhneSchriftWarnen() {', 'function _pdfOhneSchriftWarnen() { doc.addFont("x.ttf", "X", "normal");');
   assert.notEqual(t, HTML);
   assert.ok(pruefen(t).some((m) => /eigener Code nennt addFont/.test(m)), pruefen(t).join('\n'));
+});
+
+test('Rot-Beweis: addFont oder loadFile in einer Quelldatei (formats/, crypto/) ist rot', () => {
+  for (const datei of ['formats/vcard.js', 'crypto/answer-key.js']) for (const tuer of ['addFont', 'loadFile']) {
+    const t = kernelWithPlanted(datei, 'const planted = (doc) => doc.' + tuer + "('x.ttf');");
+    assert.deepEqual(pruefen(t), ['eigener Code nennt ' + tuer + ' (1×)'], datei);
+  }
 });
 
 test('Rot-Beweis: loadFile im Registrier-Block ist rot', () => {

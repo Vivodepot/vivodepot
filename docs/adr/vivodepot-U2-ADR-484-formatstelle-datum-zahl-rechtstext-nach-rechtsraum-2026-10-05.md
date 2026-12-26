@@ -48,6 +48,16 @@ Oberfläche eine andere Sprache spricht als das Recht, nach dem das Dokument ent
 - Ein ELSTER-Import schreibt seine Sammelnotiz mit festen deutschen Beschriftungen in die Daten. Das ist ein Import, keine
   Anzeige, und ein eigener Posten.
 
+## Nachtrag 24.12.2026: Uhrzeit, Eingabefelder, Monat und Jahr
+
+`datumsformat` bleibt die eine Regel. Dasselbe CLDR-Muster darf die Uhrzeit nennen, vor oder nach dem Datum: `H` oder `HH` mit `mm`, oder `h` oder `hh`
+mit `mm` und `a`. Folge, Trennzeichen, 12 oder 24 Stunden und die Fuge zwischen Datum und Uhrzeit kommen daraus. Ein Muster ohne Uhrzeit bekommt die
+neutrale nach ISO 8601 (`HH:mm`, nach einem Komma); die heutigen Module nennen keine, ihre Anzeigen bleiben zeichengleich.
+
+- Die Wörter zur Tageshälfte sind Text (`uhrzeitVormittag`, `uhrzeitNachmittag`). Fehlt eines, steht die Uhrzeit mit 24 Stunden.
+- Die drei Eingabefelder eines Datums stehen in der Folge des Musters. Gespeichert wird weiter ISO.
+- Monat und Jahr in Worten folgen dem Muster (`julio de 2027`, `2027年7月`). `yyyy-MM-dd` ist eine Zahlenform und sagt darüber nichts: der Monat steht vorn.
+
 ## Folgen
 
 - Wer ein Datum oder eine Zahl für Menschen baut, ruft die Formatstelle; der Wächter wird sonst rot. Wer ein Maschinenformat
@@ -78,6 +88,13 @@ konformitaet:
       trägt die Anzeige im Format des Produkts.
     zustand: erfuellt
     herkunft: U2-ADR-484 (05.10.2026)
+    pruefung:
+      - tests/sprachregeln-angewendet.test.js
+  - aussage: >-
+      Uhrzeit, Fuge zu einem Datum, Folge der drei Eingabefelder und „Monat Jahr“ kommen aus `datumsformat`; ein Modul mit Monat vorn und
+      12 Stunden gilt ohne Eingriff in den Kern, gespeichert bleibt ISO.
+    zustand: erfuellt
+    herkunft: U2-ADR-484, Nachtrag (24.12.2026)
     pruefung:
       - tests/sprachregeln-angewendet.test.js
 ```

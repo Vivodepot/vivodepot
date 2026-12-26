@@ -20,7 +20,7 @@
 
    ROT-BEWEIS (gemessen VOR dem Fix, über KERN_HTML_PATH gegen eine unveränderte
    Kopie von vivodepot.html aus HEAD): der erste Test unten schlug dort fehl mit
-   „kein details-Block für Verwaltung & Vorgeschichte gefunden" — renderNotfall()
+   „kein details-Block für Verwaltung & Vorgeschichte gefunden" — renderQuickView()
    rendert am Vorher-Stand ALLE Felder flach, ohne <details class="notfall-
    verwaltung">. Die beiden anderen Tests waren an diesem Stand bereits grün
    (kein zufälliges Rot).
@@ -34,9 +34,9 @@ const { ladeKern } = require('./load-kern.js');
    zur Behandlung; nichts ist eingeklappt. Rot-Beweis: am Kern vor dem Umbau (KERN_HTML_PATH auf den alten Stand) schlagen die
    beiden ersten Proben an (dort gibt es keine Gruppe „gesundheit“, und der details-Block steht noch da). */
 const DETAILS_RE = /<details\b/;
-const gruppe = (html, g) => (html.match(new RegExp('<section class="notfall-gruppe" data-notfall-gruppe="' + g + '"[\\s\\S]*?</section>')) || [''])[0];
+const gruppe = (html, g) => (html.match(new RegExp('<section class="quick-group" data-quick-group="' + g + '"[\\s\\S]*?</section>')) || [''])[0];
 
-describe('[renderNotfall] Krankenkasse & Hausarzt offen in der Gruppe Gesundheit, nichts eingeklappt', () => {
+describe('[renderQuickView] Krankenkasse & Hausarzt offen in der Gruppe Gesundheit, nichts eingeklappt', () => {
   test('Krankenkasse+Nummer und Hausarzt stehen offen in der Gruppe Gesundheit, kein details-Block', async () => {
     const k = ladeKern();
     await k.V.depotAnlegen('pw');
@@ -44,7 +44,7 @@ describe('[renderNotfall] Krankenkasse & Hausarzt offen in der Gruppe Gesundheit
     k.V.sektorFeldSetzen('health', 'healthInsurance', { override: 'Gesetzlich' });
     k.V.sektorFeldSetzen('health', 'insuranceNumber', 'A123456789');
     k.V.sektorFeldSetzen('health', 'generalPractitioner', { override: 'Dr. Beispiel' });
-    k.V.renderNotfall();
+    k.V.renderQuickView();
     const html = k.document.getElementById('content').innerHTML;
     assert.ok(!DETAILS_RE.test(html), 'kein eingeklappter Block');
     const g = gruppe(html, 'akut');
@@ -61,16 +61,16 @@ describe('[renderNotfall] Krankenkasse & Hausarzt offen in der Gruppe Gesundheit
     k.V.sektorFeldSetzen('health', 'bloodType', 'A+');
     k.V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', [{ text: 'Penicillin' }]);
     k.V.sektorFeldSetzen('health', 'generalPractitioner', { override: 'Dr. Beispiel' });
-    k.V.renderNotfall();
+    k.V.renderQuickView();
     const g = gruppe(k.document.getElementById('content').innerHTML, 'akut');
     assert.match(g, /A\+/, 'Blutgruppe in der Gruppe Gesundheit');
     assert.ok(g.indexOf('Penicillin') >= 0 && g.indexOf('Penicillin') < g.indexOf('Dr. Beispiel'), 'Allergien vor dem Hausarzt');
     assert.ok(g.indexOf('A+') < g.indexOf('Dr. Beispiel'), 'Blutgruppe vor dem Hausarzt');
   });
 
-  test('NOTFALL_KERN_FELDER bleibt unverändert (nur die Darstellung splittet, nicht die Datentabelle)', async () => {
+  test('CARD_FIELDS bleibt unverändert (nur die Darstellung splittet, nicht die Datentabelle)', async () => {
     const k = ladeKern();
-    const felder = k.V.NOTFALL_KERN_FELDER.map((e) => e.sektor + '.' + e.feld);
+    const felder = k.V.CARD_FIELDS.map((e) => e.sektor + '.' + e.feld);
     assert.ok(felder.includes('health.healthInsurance'));
     assert.ok(felder.includes('health.insuranceNumber'));
     assert.ok(felder.includes('health.generalPractitioner'));

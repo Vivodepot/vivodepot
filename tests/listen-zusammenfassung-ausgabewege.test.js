@@ -9,7 +9,7 @@
       Listenfeld als Ganzes auf die Karte, fällt diese Probe, und die Passform der Karte (tests/e2e/k3-notfallkarte-a6-passt.spec.js)
       ist neu zu prüfen.
    ROT-BEWEISE: Teil 1 mit einem Zeichenweg, der nur die erste Zeile eines Werts zeichnet; Teil 2 mit `white-space: nowrap` an der
-   Zeile; Teil 3 mit einem Listenfeld in NOTFALL_KERN_FELDER. Alle drei per Hand geführt beim Bau (02.10.2026). */
+   Zeile; Teil 3 mit einem Listenfeld in CARD_FIELDS. Alle drei per Hand geführt beim Bau (02.10.2026). */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -82,7 +82,7 @@ test('[Listen·Ausgabe] Gesamt-PDF mit dem längsten Listenwert: jede Listenzeil
 
   const modell = V.vollDepotModell({ sensibel: true });
   const doc = docMitUmbruch(70);
-  V.zeichneVollDepotPdf(doc, modell, V.vollDepotPdfMeta());
+  V.drawFlowSheet(doc, 'depot', modell, V.vollDepotPdfMeta());
   const alles = doc._gezeichnet().map((g) => g.text).join('');
   // Seit GL B2 (4)+(5) zeichnet das PDF eine Liste als Block je Eintrag, eine Zeile je Unterfeld: geprüft wird jeder Teil.
   const werte = [];
@@ -102,7 +102,9 @@ test('[Listen·Ausgabe] Gesamt-PDF mit dem längsten Listenwert: jede Listenzeil
 
 test('[Listen·Ausgabe] die Listenzeile bricht auf dem Schirm um, in Kern und Lese-App', () => {
   for (const datei of ['vivodepot.html', 'vivodepot-lesen.html']) {
-    const css = fs.readFileSync(path.join(REPO, datei), 'utf8').match(/<style[^>]*>[\s\S]*?<\/style>/g).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    const roh = fs.readFileSync(path.join(REPO, datei), 'utf8');
+    const mitStil = datei === 'vivodepot-lesen.html' ? require('../tools/lib/lese-fertigen.js').mitLeseStil(roh) : require('../tools/lib/grundstil.js').mitGrundstil(roh);
+    const css = mitStil.match(/<style[^>]*>[\s\S]*?<\/style>/g).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
     const regeln = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => /liste-eintraege\s+li|liste-eintrag-zusammenfassung/.test(sel));
     assert.ok(regeln.length > 0, datei + ': keine Regel für die Listenzeile gefunden — Messweg kaputt?');
     for (const [, sel, rumpf] of regeln) {
@@ -114,6 +116,6 @@ test('[Listen·Ausgabe] die Listenzeile bricht auf dem Schirm um, in Kern und Le
 
 test('[Listen·Ausgabe] die A6-Notfallkarte zieht keine ganze Listenzusammenfassung', () => {
   const V = produktKern();
-  const ganzeListen = V.NOTFALL_KERN_FELDER.filter((e) => { const f = V.feldDefFuer(e.sektor, e.feld); return f && f.typ === 'liste'; });
+  const ganzeListen = V.CARD_FIELDS.filter((e) => { const f = V.feldDefFuer(e.sektor, e.feld); return f && f.typ === 'liste'; });
   assert.deepEqual(ganzeListen.map((e) => e.sektor + '.' + e.feld), [], 'Listenfeld als Ganzes auf der A6-Karte — Passform neu prüfen');
 });

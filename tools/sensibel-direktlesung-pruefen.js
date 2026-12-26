@@ -4,7 +4,7 @@
    direkt und sieht die Überschreibung der Inhaberin nicht" (Anlass: drei Stellen im Situationsblatt lasen
    `f.sensibel`, während die Nachbarzeile für Quell-Felder `feldIstSensibel` nutzte; eine dauerhafte
    Zurückhaltung wäre dort ohne Wirkung geblieben).
-   Regel: jede Codezeile in vivodepot.html, die `<x>.sensibel` liest (nicht schreibt), steht mit Grund in
+   Regel: jede Codezeile in vivodepot.html und in jeder Quelldatei, die der Bau einsetzt, die `<x>.sensibel` liest (nicht schreibt), steht mit Grund in
    tools/sensibel-direktlesung-grundlinie.json. Neue Lesestelle ohne Eintrag: rot; Eintrag ohne Fund: rot
    (die Liste kann nur sinken); „OFFEN"-Gründe zählen sichtbar mit und dürfen nur weniger werden.
    Aufruf: node tools/sensibel-direktlesung-pruefen.js [--grundlinie-schreiben] */
@@ -52,6 +52,14 @@ function direkteLesungen(quelltext) {
   return funde;
 }
 
+/* Kern und jede Quelldatei, die der Bau einsetzt (crypto/, formats/ …). Eine Stelle dort trägt ihre Datei und Funktion im Text: ein Eintrag für den
+   Kern deckt sie nicht. */
+function alleLesungen(kern, quelltexte) {
+  const { functionAtLine } = require('./lib/source-files.js');
+  return direkteLesungen(kern).concat(Object.entries(quelltexte).flatMap(([datei, text]) => direkteLesungen(text)
+    .map((f) => ({ zeile: f.zeile, text: datei + ' · ' + functionAtLine(text, f.zeile) + ' · ' + f.text }))));
+}
+
 function pruefe(funde, grundlinie) {
   const erlaubt = (grundlinie && grundlinie.erlaubt) || {};
   const probleme = [];
@@ -78,7 +86,7 @@ function grundlinieAufnehmen(funde) {
 }
 
 function main() {
-  const funde = direkteLesungen(fs.readFileSync(KERN, 'utf8'));
+  const funde = alleLesungen(fs.readFileSync(KERN, 'utf8'), require('./lib/source-files.js').textsOf(REPO));
   if (process.argv.includes('--grundlinie-schreiben')) {
     fs.writeFileSync(GRUNDLINIE, JSON.stringify(grundlinieAufnehmen(funde), null, 2) + '\n');
     console.log('[sensibel-direktlesung] Grundlinie geschrieben (' + funde.length + ' Stellen)');
@@ -89,4 +97,4 @@ function main() {
   console.log('[sensibel-direktlesung] sauber — ' + funde.length + ' Lesestellen, offen ' + r.offen + '.');
 }
 if (require.main === module) main();
-module.exports = { direkteLesungen, pruefe, grundlinieAufnehmen, GRUNDLINIE, KERN };
+module.exports = { direkteLesungen, alleLesungen, pruefe, grundlinieAufnehmen, GRUNDLINIE, KERN };

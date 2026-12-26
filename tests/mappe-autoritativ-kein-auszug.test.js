@@ -59,7 +59,7 @@ test('[Mappe·autoritativ] der weite Baustein („erbe“) trägt den Brief trot
 
 test('[Mappe·autoritativ·Rot-Beweis] ohne die Voreinstellung im Import trägt der Brief wieder sensibel:false', async () => {
   const original = fs.readFileSync(KERN, 'utf8');
-  const anker = '    sensibel: true,\n    autoritativ: true,\n    aussteller: _medDokAussteller(bundle),';
+  const anker = '    sensibel: true,\n    autoritativ: true,\n    aussteller: issuer,';
   assert.equal(original.split(anker).length - 1, 1, 'Vorbedingung: die Voreinstellung steht genau einmal im Kern');
   const tmp = path.join(os.tmpdir(), 'mappe-sensibel-probe-' + process.pid + '.html');
   fs.writeFileSync(tmp, original.replace(anker, anker.replace('    sensibel: true,\n', '')));
@@ -99,8 +99,9 @@ const LESER_GEMESSEN = Object.freeze({
   // den neuen Mappe-Eintrag und den Dokument-Datensatz; einen Mappe-Eintrag liest es nicht, einen Ausgabeweg filtert es nicht.
   // 13.12.2026 (Wagen IPS 111, Einzelwort der Abstimmung): liest `.sensibel` an autoritativen, IG-geprüften Einträgen und lässt ein
   // sensibles Original ohne Opt-in aus der IPS weg; strenger als der Altbestand (sensibel:false geht wie bisher).
-  _ipsErgebnisseAusOriginalen: 'nimmt ein sensibles Original nur mit Opt-in in die IPS, engt ein, gibt nichts zusätzlich heraus',
+  _releasedOriginals: 'nimmt ein sensibles Original nur mit Opt-in in die IPS, engt ein, gibt nichts zusätzlich heraus',
   dokumentHinzufuegenSpeichern: 'schreibt das Flag aus der Eingabe der Person an den neuen Eintrag, liest selbst keinen Mappe-Eintrag (scheitert der Datensatz, übergibt es an dokumenteVerwaisteAufnehmen, oben gemessen), gibt nichts heraus',
+  _pdfMarkierungNachtragen: 'trägt die Markierung des Originals an der PDF daneben und ihrem Dokument-Datensatz nach (Altbestand), schreibt nur true, gibt nichts heraus',
 });
 function kommentareLeeren(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))

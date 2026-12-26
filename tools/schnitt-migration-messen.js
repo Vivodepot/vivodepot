@@ -47,6 +47,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const KERN = path.join(__dirname, '..', 'vivodepot.html');
+/* Gemessen wird der Kern samt den Inhalts-Modulen, die er liest: seit 22.12.2026 stehen die früheren Feldkennungen im Modul
+   (tools/inhalt-module/), nicht mehr im Kern. Ein Anker gilt als vorhanden, wo der Kern ihn zur Laufzeit hat. */
+function quelleLesen(kernDatei = KERN) {
+  return [kernDatei, ...require('./lib/vier-produkte.js').INHALT_MODUL_PFADE].map((p) => fs.readFileSync(p, 'utf8')).join('\n');
+}
 
 /* ART EINER ÄNDERUNG — der Unterschied, an dem die ganze Frage hängt.
      additiv    ein Schlüssel kommt DAZU; Bestandswerte bleiben, wie sie sind.
@@ -279,14 +284,14 @@ function messen(quelle, glieder = GLIEDER) {
   };
 }
 
-module.exports = { GLIEDER, ADDITIV, UMFORMEND, messen, kantenBauen, zyklenSuchen, reihenfolge, ankerPruefen };
+module.exports = { GLIEDER, ADDITIV, UMFORMEND, messen, quelleLesen, kantenBauen, zyklenSuchen, reihenfolge, ankerPruefen };
 
 /* ── CLI ──────────────────────────────────────────────────────────────────── */
 if (require.main === module) {
   const argv = process.argv.slice(2);
   const arg = (n) => { const i = argv.indexOf('--' + n); return i >= 0 && argv[i + 1] ? argv[i + 1] : null; };
   const datei = arg('kern') ? path.resolve(arg('kern')) : KERN;
-  const r = messen(fs.readFileSync(datei, 'utf8'));
+  const r = messen(quelleLesen(datei));
 
   if (argv.includes('--json')) { console.log(JSON.stringify({ datei, ...r }, null, 2)); process.exit(0); }
 

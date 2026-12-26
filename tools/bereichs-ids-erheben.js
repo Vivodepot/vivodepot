@@ -25,6 +25,8 @@
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
+const { vorlageAufloesen } = require('./lib/vorlage-aufloesen.js');
+const { BEREICHE_NATIV_KATALOG_PFAD } = require('./lib/vier-produkte.js');
 
 const WURZEL = path.resolve(__dirname, '..');
 const P = (...t) => path.join(WURZEL, ...t);
@@ -108,12 +110,22 @@ function _gesaeteBereichsIds(quelle) {
   return ids;
 }
 
+/* Die Kennungen des Bereichs-Katalogs: der Kern bildet seine Liste daraus und trägt selbst keine. Aus der gefüllten Region eines
+   Produkts, sonst (Quelldatei) aus der Moduldatei, die der Bau in jedes Produkt setzt; öffentlich tritt deren erfundenes Gegenstück ein. */
+function _katalogIds(quelle) {
+  const m = /\/\* BEREICHE_NATIV_KATALOG:BEGIN \*\/\nconst BEREICHE_NATIV_KATALOG = (\{[\s\S]*?\});\n\/\* BEREICHE_NATIV_KATALOG:END \*\//.exec(quelle);
+  const modul = m ? JSON.parse(m[1])
+    : JSON.parse(fs.readFileSync(vorlageAufloesen(path.join(__dirname, '..'), BEREICHE_NATIV_KATALOG_PFAD), 'utf8'));
+  return Object.keys(modul.bereiche);
+}
+
 /* Die kanonische Folge, wie sie `bereicheAlle()` zur Laufzeit herstellt. */
 function _eingebauteIdsAusQuelle(quelle) {
   const a = quelle.indexOf('const BEREICH_IDS_EINGEBAUT');
   if (a === -1) return [];
   const ende = quelle.indexOf(';', a);
   const block = quelle.slice(a, ende === -1 ? a + 2000 : ende);
+  if (block.includes('Object.keys(')) return _katalogIds(quelle);
   const ids = [];
   // Umbau „Englisch vor v1" (14.09.2026): Zeichenklasse erweitert — die kanonische Reihenfolge
   // trägt jetzt camelCase-IDs (`socialInsurance`, `advanceCare`, `emergencyPreparedness`), die
@@ -125,6 +137,9 @@ function _eingebauteIdsAusQuelle(quelle) {
   while ((m = re.exec(block)) !== null) ids.push(m[1]);
   return ids;
 }
+
+/* Die Bereiche der Lese-App in der Reihenfolge ihres Moduls. */
+function _leseBereichsIds() { return require('./build-sektoren-lesen.js').bereicheAusModul().map((b) => b.id); }
 
 function bereichsIdsAusBlock(quelle) {
   /* ⚠ SEIT U2-ADR-320 STEHT DER BESTAND IM BUENDEL, NICHT IM QUELLTEXT-BLOCK (06.09.2026).
@@ -152,8 +167,7 @@ function bereichsIdsAusBlock(quelle) {
      Ohne sie stuende der gesaete Bereich am Ende und W-16 meldete eine Reihenfolge-Abweichung,
      wo keine ist.
 
-     FUER DIE LESE-APP GILT DAS NICHT: sie traegt ihren Bestand weiter nativ im Block; dort
-     ist keine Saat, also auch keine zweite Quelle. */
+     FUER DIE LESE-APP GILT DAS NICHT: ihr Bestand steht in einem eigenen Modul (unten), nicht in einer Saat. */
   const buendel = _buendelAusQuelle(quelle);
   if (buendel) {
     const ausBuendel = Object.keys(buendel.bereiche || {});
@@ -171,6 +185,8 @@ function bereichsIdsAusBlock(quelle) {
   }
   const [a, b] = sektorenBlockGrenzen(quelle);
   const block = quelle.slice(a, b);
+  // Die Lese-App nimmt ihre Bereiche seit 23.12.2026 aus dem Inhalts-Modul `lese-bereiche`, das der Bau einsetzt; gelesen wird das Modul.
+  if (/^const SEKTOREN = inhaltAusModul\('lese-bereiche', 'liste'\);/.test(block)) return _leseBereichsIds();
   const ids = [];
   // Ein Sektor beginnt mit `{ id: '…', label…` bzw. `{\n    id: '…'`. Sektionen
   // tragen ebenfalls `id:` — sie stehen aber tiefer eingerückt. Wir nehmen darum
@@ -272,8 +288,8 @@ function bereichslistenOrte(kernIds) {
     const labels = [...roh.matchAll(/'([^']+)'/g)].map(m => m[1]);
     orte.push({ datei: 'vivodepot-studio.html', anker: 'const BEREICHE', zeile: zeileVon(gen, 'const BEREICHE = '), art: 'Label-Liste (deutsch)', eintraege: labels.length, werte: labels });
   }
-  // bereich-Enum im Einreich-Schema, an allen drei Orten
-  for (const [name, datei] of [['Schema-Datei', SCHEMA_DATEI], ['VC-Issuer', ISSUER], ['Generator', GENERATOR]]) {
+  // bereich-Enum im Einreich-Schema: nur in der Schemadatei, Studio und Aussteller bekommen sie beim Fertigen
+  for (const [name, datei] of [['Schema-Datei', SCHEMA_DATEI]]) {
     if (!fs.existsSync(datei)) continue;
     const q = lies(datei);
     let idx = -1;
@@ -368,4 +384,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { bereichsIdsAusBlock, sektorenBlockGrenzen, bereichslistenOrte, zaehleIdLiterale, nachArt, artDerZeile, KERN, LESE, GENERATOR, ISSUER, SCHEMA_DATEI };
+module.exports = { bereichsIdsAusBlock, eingebauteIdsAusQuelle: _eingebauteIdsAusQuelle, sektorenBlockGrenzen, bereichslistenOrte, zaehleIdLiterale, nachArt, artDerZeile, KERN, LESE, GENERATOR, ISSUER, SCHEMA_DATEI };

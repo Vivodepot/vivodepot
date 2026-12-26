@@ -1,0 +1,2602 @@
+{
+  "modulTyp": "formatZuordnung",
+  "zuordnung": "format-angaben",
+  "moduleVersion": 2,
+  "herkunft": "aus-kern-gezogen",
+  "name": "FORMAT_ANGABEN",
+  "zeilen": {
+    "value-list": {
+      "separator": ", ",
+      "groupSeparator": "; ",
+      "labelSeparator": ": "
+    },
+    "json": {
+      "hinweis": "Offener, UNVERSCHLÜSSELTER Klartext-Export des gesamten Depots. Sicher aufbewahren."
+    },
+    "fhir-ips": {
+      "fileMark": "IPS",
+      "sektor": "health",
+      "exportDialog": true,
+      "texte": {"personTitle": "fhirIdentitaetTitel", "personText": "fhirIdentitaetText", "nameTitle": "fhirNameTitel", "nameText": "fhirNameText", "bornTitle": "fhirGeburtsdatumTitel", "bornText": "fhirGeburtsdatumText", "complete": "fhirGeburtsdatumCta", "languageTitle": "ipsSprachwahlTitel", "languageText": "ipsSprachwahlText", "languageNext": "ipsSprachwahlWeiter", "languageNotReviewed": "ipsSprachwahlUngeprueft"},
+      "declarations": "ips-vorsorge",
+      "sentences": [
+        "patient", "komposition", "sektionAllergien", "sektionMedikation", "sektionDiagnosen", "sektionEingriffe", "sektionGeraete",
+        "leerAllergien", "leerMedikamente", "leerDiagnosen", "leerEingriffe", "leerGeraete", "keineAllergien", "keineMedikamente",
+        "keineDiagnosen", "keineEingriffe", "keineGeraete", "zusammengestelltSelbst", "zusammengestelltVollmachtName", "zusammengestelltVollmacht",
+        "vertretungOhneName", "zusammengestelltGesetzlichName", "zusammengestelltGesetzlich", "vertretungOhneNameGesetzlich",
+        "zusammengestelltNeutralName", "zusammengestelltNeutral", "vertretungOhneNameNeutral", "sektionWarnungen", "sektionSchwangerschaft",
+        "schwangerschaftJa", "weglaufgefaehrdung", "uebersetzungUngeprueft", "sektionImpfungen", "sektionErgebnisse", "sektionOriginale",
+        "ergebnisseAusOriginal", "vorsorgeVertreterin", "titel", "quelle", "eingetragenVon", "eingetragenVonVertretung", "eingetragenInVertretung",
+        "eingetragenOhneAngabe", "spalteEintrag", "spalteAngaben", "spalteHerkunft", "aufzaehlungWeiter", "beschriftungAngabe", "aufzaehlungGruppen",
+        "titelMitKurzform", "satzSchluss"
+      ],
+      "wanderingTerms": "kbvWeglauf",
+      "reading": {
+        "person": [
+          {
+            "target": "Patient.name.family",
+            "as": "text"
+          },
+          {
+            "target": "Patient.name.given",
+            "as": "first"
+          },
+          {
+            "target": "Patient.birthDate",
+            "as": "date"
+          },
+          {
+            "target": "Patient.gender",
+            "as": "gender"
+          },
+          {
+            "target": "Patient.address.line",
+            "as": "lines"
+          },
+          {
+            "target": "Patient.address.postalCode",
+            "as": "text"
+          },
+          {
+            "target": "Patient.address.city",
+            "as": "text"
+          }
+        ],
+        "entries": [
+          "AllergyIntolerance.code",
+          "MedicationStatement.medicationCodeableConcept",
+          "Condition.code"
+        ],
+        "gender": {
+          "male": "m",
+          "female": "w",
+          "other": "d",
+          "unknown": "k"
+        },
+        "medication": {
+          "dosage": "dosis",
+          "instruction": "instruction",
+          "reason": "reason",
+          "note": "note",
+          "start": "startDate",
+          "end": "endDate",
+          "form": "doseForm",
+          "parts": "ingredients",
+          "part": "substance",
+          "ownPlan": "urn:vivodepot:medikationsplan",
+          "strength": "strength",
+          "name": "name",
+          "partStrength": "strength"
+        }
+      },
+      "titel": "International Patient Summary",
+      "documentCode": "kurzakte",
+      "leergrundNichtGefragt": "Not Asked",
+      "abschnitte": [
+        {
+          "feldId": "allergiesMedicationFoodOther",
+          "loinc": "48765-2",
+          "titel": "Allergies and Intolerances",
+          "ueberschrift": "sektionAllergien",
+          "leer": "leerAllergien",
+          "art": "chips"
+        },
+        {
+          "feldId": "medicationOngoing",
+          "loinc": "10160-0",
+          "titel": "Medication List",
+          "ueberschrift": "sektionMedikation",
+          "leer": "leerMedikamente",
+          "art": "chips"
+        },
+        {
+          "feldId": "chronicConditionsDiagnoses",
+          "loinc": "11450-4",
+          "titel": "Problem List",
+          "ueberschrift": "sektionDiagnosen",
+          "leer": "leerDiagnosen",
+          "art": "chips"
+        },
+        {
+          "feldId": "operationsProcedures",
+          "loinc": "47519-4",
+          "titel": "History of Procedures",
+          "ueberschrift": "sektionEingriffe",
+          "leer": "leerEingriffe",
+          "art": "eingriffe"
+        },
+        {
+          "feldId": "implantsProsthesesPacemakers",
+          "loinc": "46264-8",
+          "titel": "Medical Devices",
+          "ueberschrift": "sektionGeraete",
+          "leer": "leerGeraete",
+          "art": "freitext"
+        }
+      ],
+      "ausdruecklichKeine": {
+        "allergie": {
+          "code": "716186003",
+          "display": "No known allergy (situation)"
+        },
+        "medikation": {
+          "code": "787481004",
+          "display": "No known medications (situation)"
+        },
+        "diagnose": {
+          "code": "160245001",
+          "display": "No current problems or disability (situation)"
+        },
+        "eingriff": {
+          "code": "787480003",
+          "display": "No known procedures (situation)"
+        },
+        "geraet": {
+          "code": "787483001",
+          "display": "No known device use (situation)"
+        }
+      },
+      "sprache": "en",
+      "medikationsfeld": "medicationOngoing",
+      "alwaysIncluded": [
+        "Patient.name.given",
+        "Patient.name.family",
+        "Patient.birthDate"
+      ],
+      "offerTexts": {
+        "provisionInstruments": "mitnahme_kurzakte_provisionInstruments"
+      },
+      "details": {
+        "what": "procedure",
+        "when": "year"
+      },
+      "codeList": "loinc",
+      "codes": {
+        "pregnancyStatus": "82810-3",
+        "pregnant": "LA15173-0",
+        "dueDate": "11778-8"
+      },
+      "sections": {
+        "alerts": "104605-1",
+        "pregnancy": "10162-6",
+        "advanceDirectives": "42348-3",
+        "planOfCare": "18776-5",
+        "payers": "48768-6",
+        "reasonForVisit": "46239-0"
+      },
+      "occasion": {
+        "doctor": "generalPractitioner",
+        "treatment": "ongoingTreatmentNext",
+        "payer": "healthInsurance",
+        "number": "insuranceNumber"
+      },
+      "representation": {
+        "vollmacht": {
+          "noName": "vertretungOhneName",
+          "named": "zusammengestelltVollmachtName",
+          "unnamed": "zusammengestelltVollmacht"
+        },
+        "gesetzlich": {
+          "noName": "vertretungOhneNameGesetzlich",
+          "named": "zusammengestelltGesetzlichName",
+          "unnamed": "zusammengestelltGesetzlich"
+        },
+        "ohne": {
+          "noName": "vertretungOhneNameNeutral",
+          "named": "zusammengestelltNeutralName",
+          "unnamed": "zusammengestelltNeutral"
+        }
+      }
+    },
+    "ips-vorsorge": {
+      "sektor": "advanceCare",
+      "sentences": [
+        "sektionVorsorge", "vorsorgeVollmacht", "vorsorgePatientenverfuegung", "vorsorgeBetreuungsverfuegung", "vorsorgeWiderspruch",
+        "vorsorgeFormPrivat", "vorsorgeFormBeglaubigt", "vorsorgeFormBeurkundet", "vorsorgeStand", "vorsorgeErklaert", "vorsorgeGiltBis",
+        "vorsorgeVertretung", "vorsorgeGleichwertig", "vorsorgeNacheinander", "vorsorgeAblageort", "vorsorgeBefugnisse", "vorsorgeNichtErteilt",
+        "vorsorgeEhegatte", "umfangAllgemein", "umfangEingriffe", "umfangUnterlagen", "umfangUnterbringung", "umfangMassnahmen", "umfangZwang",
+        "umfangKrankenhaus"
+      ],
+      "liste": "provisionInstruments",
+      "partner": {
+        "sektor": "people",
+        "feld": "spouseOrCivilPartner",
+        "verhaeltnis": {
+          "verh": "SPS",
+          "elp": "DOMPART"
+        }
+      },
+      "ausgenommen": [
+        "will",
+        "contract-of-inheritance",
+        "guardian-nomination",
+        "ki-verfuegung",
+        "custodian-appointment"
+      ],
+      "umfang": [
+        {
+          "feld": "healthCareGeneralDecision",
+          "satz": "umfangAllgemein"
+        },
+        {
+          "feld": "healthCareMedicalProcedures",
+          "satz": "umfangEingriffe"
+        },
+        {
+          "feld": "healthCareMedicalRecords",
+          "satz": "umfangUnterlagen"
+        },
+        {
+          "feld": "healthCarePlacementDepriving",
+          "satz": "umfangUnterbringung"
+        },
+        {
+          "feld": "healthCareMeasuresDepriving",
+          "satz": "umfangMassnahmen"
+        },
+        {
+          "feld": "healthCareCompulsoryMedical",
+          "satz": "umfangZwang"
+        },
+        {
+          "feld": "healthCareAdmissionToHospital",
+          "satz": "umfangKrankenhaus"
+        }
+      ],
+      "objection": {
+        "field": "spousalRepresentationObjection",
+        "since": "spousalRepresentationObjectionSince"
+      },
+      "fields": {
+        "kind": "instrument",
+        "form": "form",
+        "jurisdiction": "rechtsraum",
+        "changed": "dateOfLastChange",
+        "until": "timeLimitedUntilIfAgreed",
+        "type": "typeOfPowerOfAttorney",
+        "persons": "authorizedPersons",
+        "together": "howDoThePeopleRepresentYou",
+        "place": "storageLocation"
+      },
+      "forms": {
+        "privat": "vorsorgeFormPrivat",
+        "beglaubigt": "vorsorgeFormBeglaubigt",
+        "beurkundet": "vorsorgeFormBeurkundet"
+      },
+      "together": {
+        "gleichwertig": "vorsorgeGleichwertig",
+        "nacheinander": "vorsorgeNacheinander"
+      },
+      "contacts": [
+        {
+          "feld": "familyName",
+          "ziel": "RelatedPerson.name.family"
+        },
+        {
+          "feld": "givenName",
+          "ziel": "RelatedPerson.name.given"
+        },
+        {
+          "feld": "tel",
+          "ziel": "RelatedPerson.telecom.phone"
+        },
+        {
+          "feld": "email",
+          "ziel": "RelatedPerson.telecom.email"
+        },
+        {
+          "feld": "beziehung",
+          "ziel": "RelatedPerson.relationship.text"
+        }
+      ]
+    },
+    "isik": {
+      "sektor": "health",
+      "dateiname": "dateinameISiKDokumente",
+      "texte": {
+        "title": "isikExportLabel",
+        "terms-not-loaded": "isikGrund_kdl_nicht_geladen",
+        "release-pending": "isikGrund_kdl_freigabe_ausstehend",
+        "release-missing": "isikGrund_kdl_freigabe_ausstehend",
+        "licence-missing": "isikGrund_erlaubnis_ihed",
+        "sensibel-nicht-freigegeben": "isikGrund_sensibel_nicht_freigegeben",
+        "number-missing": "isikGrund_kvnr_fehlt",
+        "urschrift-fehlt": "isikGrund_urschrift_fehlt",
+        "urschrift-unbestaetigt": "isikGrund_urschrift_unbestaetigt",
+        "urschrift-ist-entwurf": "isikGrund_urschrift_ist_entwurf",
+        "originalTitle": "isikUrschriftFrageTitel",
+        "originalQuestion": "isikUrschriftFrageText",
+        "originalYes": "isikUrschriftJa",
+        "originalNo": "isikUrschriftNein"
+      },
+      "bundle": {
+        "terms": "isik",
+        "settings": "fhir",
+        "summary": "fhir-ips",
+        "person": { "insuranceNumber": { "identifier": true, "reason": "number-missing" } },
+        "termSource": "kdl",
+        "licences": [
+          {
+            "name": "ihed",
+            "terms": [
+              "xdsTyp",
+              "xdsKlasse",
+              "einrichtung",
+              "fachrichtung"
+            ]
+          }
+        ],
+        "items": [
+          {
+            "content": "original",
+            "term": "kdlVollmacht",
+            "title": "isikTitelVollmacht",
+            "description": "isikBeschreibungVollmacht",
+            "language": "de"
+          },
+          {
+            "content": "summary",
+            "mime": "application/fhir+json",
+            "term": "kdlPatienteneigen",
+            "title": "isikTitelIps",
+            "description": "isikBeschreibungIps"
+          }
+        ],
+        "vorlage": {
+          "resourceType": "Bundle",
+          "type": "collection",
+          "timestamp": "{{created}}",
+          "entry": [
+            {
+              "@je": "documents",
+              "@als": "d",
+              "fullUrl": "urn:uuid:{{d.id}}",
+              "resource": {
+                "resourceType": "DocumentReference",
+                "meta": {
+                  "profile": [
+                    "{{terms.profil}}"
+                  ]
+                },
+                "masterIdentifier": {
+                  "system": "{{fhir.systeme.uri}}",
+                  "value": "{{d.oid}}"
+                },
+                "status": "current",
+                "docStatus": "final",
+                "type": {
+                  "coding": [
+                    "{{d.term}}",
+                    "{{terms.xdsTyp}}"
+                  ]
+                },
+                "category": [
+                  {
+                    "coding": [
+                      "{{terms.xdsKlasse}}"
+                    ]
+                  }
+                ],
+                "subject": {
+                  "identifier": {
+                    "system": "{{terms.kvnrSystem}}",
+                    "value": "{{insuranceNumber}}"
+                  }
+                },
+                "date": "{{created}}",
+                "author": [
+                  {
+                    "type": "Patient",
+                    "identifier": {
+                      "system": "{{terms.kvnrSystem}}",
+                      "value": "{{insuranceNumber}}"
+                    },
+                    "display": "{{holder}}"
+                  }
+                ],
+                "description": "{{d.description}}",
+                "securityLabel": [
+                  {
+                    "coding": [
+                      "{{terms.vertraulichkeit}}"
+                    ]
+                  }
+                ],
+                "content": [
+                  {
+                    "attachment": {
+                      "contentType": "{{d.mime}}",
+                      "language": "{{d.language}}",
+                      "title": "{{d.title}}",
+                      "creation": "{{d.created}}",
+                      "data": "{{d.data}}"
+                    },
+                    "format": "{{terms.format}}"
+                  }
+                ],
+                "context": {
+                  "facilityType": {
+                    "coding": [
+                      "{{terms.einrichtung}}"
+                    ]
+                  },
+                  "practiceSetting": {
+                    "coding": [
+                      "{{terms.fachrichtung}}"
+                    ]
+                  }
+                },
+                "text": "{{d.text}}"
+              }
+            },
+            {
+              "fullUrl": "urn:uuid:{{ids.provenance}}",
+              "resource": {
+                "resourceType": "Provenance",
+                "target": [
+                  {
+                    "@je": "documents",
+                    "@als": "d",
+                    "reference": "urn:uuid:{{d.id}}"
+                  }
+                ],
+                "recorded": "{{created}}",
+                "activity": {
+                  "coding": [
+                    "{{fhir.codes.angelegt}}"
+                  ]
+                },
+                "agent": [
+                  {
+                    "type": {
+                      "coding": [
+                        "{{fhir.codes.urheber}}"
+                      ]
+                    },
+                    "who": {
+                      "type": "Patient",
+                      "identifier": {
+                        "system": "{{terms.kvnrSystem}}",
+                        "value": "{{insuranceNumber}}"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "kbv-pka": {
+      "dateiname": "dateinameKBVPKAVorsorgevollmacht",
+      "texte": {
+        "title": "kbvPkaExportLabel",
+        "sensibel-nicht-freigegeben": "kbvPkaGrund_sensibel_nicht_freigegeben",
+        "number-missing": "kbvPkaGrund_kvnr_fehlt",
+        "name-missing": "kbvPkaGrund_name_fehlt",
+        "sex-missing": "kbvPkaGrund_geschlecht_fehlt",
+        "entry-missing": "kbvPkaGrund_vollmacht_fehlt",
+        "entry-date-missing": "kbvPkaGrund_vollmacht_datum_fehlt",
+        "address-missing": "kbvPkaGrund_ablageort_anschrift_fehlt",
+        "recipients-missing": "kbvPkaGrund_bevollmaechtigte_fehlen",
+        "recipients-private": "kbvPkaGrund_bevollmaechtigte_privat"
+      },
+      "documents": {
+        "terms": "kbvPka",
+        "settings": "fhir",
+        "person": {
+          "number": { "identifier": true, "reason": "number-missing" },
+          "familyName": { "fields": ["last", "second"], "reason": "name-missing" },
+          "givenName": { "fields": ["first"] },
+          "displayName": { "name": true },
+          "gender": { "fields": ["sex"], "options": true, "unlisted": "k", "reason": "sex-missing" },
+          "officialGender": { "fields": ["sex"], "task": "gender-extension" },
+          "born": { "fields": ["born"], "date": true }
+        },
+        "fields": {
+          "date": "dateOfLastChange",
+          "recipients": "authorizedPersons",
+          "words": "storageLocation"
+        },
+        "place": {
+          "pieces": [
+            { "ending": "-streetName", "field": "storageStreet" },
+            { "ending": "-houseNumber", "field": "storageHouseNumber" }
+          ],
+          "parts": [
+            { "part": "postalCode", "field": "storagePostalCode" },
+            { "part": "city", "field": "storageCity" }
+          ]
+        },
+        "required": {
+          "person": [
+            "gender",
+            "familyName"
+          ],
+          "instrumentFields": [
+            "storageStreet",
+            "storageHouseNumber",
+            "storagePostalCode",
+            "storageCity"
+          ]
+        },
+        "ids": [
+          "patient",
+          "declaration",
+          "representation",
+          "composition",
+          "provenance",
+          "bundle"
+        ],
+        "vorlage": {
+          "resourceType": "Bundle",
+          "id": "{{ids.bundle}}",
+          "meta": {
+            "profile": [
+              "{{terms.profilBundle}}"
+            ]
+          },
+          "identifier": {
+            "type": {
+              "coding": [
+                "{{terms.bundleTyp}}"
+              ]
+            },
+            "system": "{{fhir.systeme.uri}}",
+            "value": "urn:uuid:{{ids.bundle}}"
+          },
+          "type": "document",
+          "timestamp": "{{created}}",
+          "entry": [
+            {
+              "fullUrl": "urn:uuid:{{ids.composition}}",
+              "resource": {
+                "resourceType": "Composition",
+                "id": "{{ids.composition}}",
+                "meta": {
+                  "versionId": "1",
+                  "profile": [
+                    "{{terms.profilComposition}}"
+                  ]
+                },
+                "status": "final",
+                "type": {
+                  "coding": [
+                    "{{terms.dokumentTyp}}"
+                  ]
+                },
+                "subject": {
+                  "reference": "urn:uuid:{{ids.patient}}"
+                },
+                "date": "{{created}}",
+                "author": [
+                  {
+                    "extension": [
+                      {
+                        "url": "{{fhir.systeme.angabeFehlt}}",
+                        "valueCode": "unknown"
+                      }
+                    ]
+                  }
+                ],
+                "title": "{{terms.titel}}",
+                "section": [
+                  {
+                    "title": "{{terms.abschnittTitel}}",
+                    "code": {
+                      "coding": [
+                        "{{terms.abschnitt}}"
+                      ]
+                    },
+                    "entry": [
+                      {
+                        "reference": "urn:uuid:{{ids.declaration}}"
+                      },
+                      {
+                        "reference": "urn:uuid:{{ids.representation}}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "fullUrl": "urn:uuid:{{ids.declaration}}",
+              "resource": {
+                "resourceType": "Consent",
+                "id": "{{ids.declaration}}",
+                "meta": {
+                  "profile": [
+                    "{{terms.profilErklaerung}}"
+                  ]
+                },
+                "status": "active",
+                "scope": {
+                  "coding": [
+                    "{{terms.scopeErklaerung}}"
+                  ]
+                },
+                "category": [
+                  {
+                    "coding": [
+                      "{{terms.kategorie}}"
+                    ]
+                  }
+                ],
+                "patient": {
+                  "reference": "urn:uuid:{{ids.patient}}"
+                },
+                "dateTime": "{{mandate.date}}",
+                "sourceReference": {
+                  "@wenn": "mandate.words",
+                  "@sonst": "placeAsText",
+                  "display": "{{mandate.words}}"
+                },
+                "policyRule": {
+                  "coding": [
+                    {
+                      "system": "{{terms.artVollmacht.system}}",
+                      "version": "{{terms.artVollmacht.version}}",
+                      "code": "{{terms.artVollmacht.code}}",
+                      "display": "{{terms.artVollmacht.display}}",
+                      "_display": {
+                        "extension": [
+                          {
+                            "url": "{{terms.extDeutsch}}",
+                            "extension": [
+                              {
+                                "url": "content",
+                                "valueString": "{{terms.artVollmacht.deutsch}}"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "fullUrl": "urn:uuid:{{ids.representation}}",
+              "resource": {
+                "resourceType": "Consent",
+                "id": "{{ids.representation}}",
+                "meta": {
+                  "profile": [
+                    "{{terms.profilVertretung}}"
+                  ]
+                },
+                "status": "active",
+                "scope": {
+                  "coding": [
+                    "{{terms.scopeVertretung}}"
+                  ]
+                },
+                "category": [
+                  {
+                    "coding": [
+                      "{{terms.kategorie}}"
+                    ]
+                  }
+                ],
+                "patient": {
+                  "reference": "urn:uuid:{{ids.patient}}"
+                },
+                "dateTime": "{{mandate.date}}",
+                "sourceReference": {
+                  "display": "{{mandate.place.storageStreet}} {{mandate.place.storageHouseNumber}}, {{mandate.place.storagePostalCode}} {{mandate.place.storageCity}}",
+                  "_display": {
+                    "extension": [
+                      {
+                        "url": "{{terms.extAblageort}}",
+                        "valueAddress": {
+                          "line": [
+                            "{{mandate.place.storageStreet}} {{mandate.place.storageHouseNumber}}"
+                          ],
+                          "_line": [
+                            {
+                              "extension": [
+                                {
+                                  "url": "{{fhir.systeme.strasse}}",
+                                  "valueString": "{{mandate.place.storageStreet}}"
+                                },
+                                {
+                                  "url": "{{fhir.systeme.hausnummer}}",
+                                  "valueString": "{{mandate.place.storageHouseNumber}}"
+                                }
+                              ]
+                            }
+                          ],
+                          "city": "{{mandate.place.storageCity}}",
+                          "postalCode": "{{mandate.place.storagePostalCode}}"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "policyRule": {
+                  "coding": [
+                    {
+                      "system": "{{terms.regelVertretung.system}}",
+                      "version": "{{terms.regelVertretung.version}}",
+                      "code": "{{terms.regelVertretung.code}}",
+                      "display": "{{terms.regelVertretung.display}}",
+                      "_display": {
+                        "extension": [
+                          {
+                            "url": "{{terms.extDeutsch}}",
+                            "extension": [
+                              {
+                                "url": "content",
+                                "valueString": "{{terms.regelVertretung.deutsch}}"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "provision": {
+                  "actor": [
+                    {
+                      "role": {
+                        "coding": [
+                          "{{terms.rolle}}"
+                        ]
+                      },
+                      "reference": {
+                        "display": "{{mandate.agent}}"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "fullUrl": "urn:uuid:{{ids.patient}}",
+              "resource": {
+                "resourceType": "Patient",
+                "id": "{{ids.patient}}",
+                "meta": {
+                  "profile": [
+                    "{{terms.profilPatient}}"
+                  ]
+                },
+                "identifier": [
+                  {
+                    "use": "official",
+                    "type": {
+                      "coding": [
+                        {
+                          "system": "{{terms.kvnr.typSystem}}",
+                          "code": "{{terms.kvnr.typCode}}",
+                          "display": "{{terms.kvnr.typDisplay}}"
+                        }
+                      ]
+                    },
+                    "system": "{{terms.kvnr.system}}",
+                    "value": "{{person.number}}"
+                  }
+                ],
+                "name": [
+                  {
+                    "use": "official",
+                    "text": "{{person.displayName}}",
+                    "family": "{{person.familyName}}",
+                    "_family": {
+                      "extension": [
+                        {
+                          "url": "{{fhir.systeme.eigenerFamilienname}}",
+                          "valueString": "{{person.familyName}}"
+                        }
+                      ]
+                    },
+                    "given": [
+                      "{{person.givenName}}"
+                    ],
+                    "_given": [
+                      {
+                        "@wenn": "person.givenName",
+                        "@teil": "leaveOut",
+                        "@sonst": "unknownDetail"
+                      }
+                    ]
+                  }
+                ],
+                "gender": "{{person.gender|tabelle:gender}}",
+                "_gender": "{{person.officialGender}}",
+                "birthDate": "{{person.born}}",
+                "_birthDate": {
+                  "@wenn": "person.born",
+                  "@teil": "leaveOut",
+                  "@sonst": "unknownDetail"
+                }
+              }
+            },
+            {
+              "fullUrl": "urn:uuid:{{ids.provenance}}",
+              "resource": {
+                "resourceType": "Provenance",
+                "id": "{{ids.provenance}}",
+                "target": [
+                  {
+                    "reference": "urn:uuid:{{ids.composition}}"
+                  },
+                  {
+                    "reference": "urn:uuid:{{ids.declaration}}"
+                  },
+                  {
+                    "reference": "urn:uuid:{{ids.representation}}"
+                  },
+                  {
+                    "reference": "urn:uuid:{{ids.patient}}"
+                  }
+                ],
+                "recorded": "{{created}}",
+                "activity": {
+                  "coding": [
+                    "{{fhir.codes.angelegt}}"
+                  ]
+                },
+                "agent": [
+                  {
+                    "type": {
+                      "coding": [
+                        "{{fhir.codes.urheber}}"
+                      ]
+                    },
+                    "who": {
+                      "reference": "urn:uuid:{{ids.patient}}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "teile": {
+          "placeAsText": {
+            "display": "{{mandate.place.storageStreet}} {{mandate.place.storageHouseNumber}}, {{mandate.place.storagePostalCode}} {{mandate.place.storageCity}}"
+          },
+          "unknownDetail": {
+            "extension": [
+              {
+                "url": "{{fhir.systeme.angabeFehlt}}",
+                "valueCode": "unknown"
+              }
+            ]
+          },
+          "leaveOut": {
+            "@wenn": "person.leaveOut"
+          }
+        },
+        "tabellen": {
+          "gender": {
+            "m": "male",
+            "w": "female",
+            "d": "other",
+            "x": "other",
+            "k": "unknown"
+          }
+        }
+      }
+    },
+    "kennung-person": {
+      "sektor": "health",
+      "feld": "insuranceNumber"
+    },
+    "module-form": {
+      "originalKind": "ig",
+      "outputKinds": ["application/json", "application/xml", "text/xml", "text/csv", "text/plain", "+json", "+xml"],
+      "outputEndings": ["json", "xml", "csv", "txt"],
+      "dateParts": { "JJJJ": "year", "MM": "month", "TT": "day", "hh": "hour", "mm": "minute", "ss": "second" }
+    },
+    "output-person": { "nameFunction": "fhir.patient-name", "languageFunction": "fhir-ips.language" },
+    "sd-jwt": {
+      "checkRejections": { "signiert-pruefung-fehlt": "importSignierterNachweisPruefungFehlt", "offenlegung-verschachtelt": "importSdJwtVerschachtelt" }
+    },
+    "vc-identitaet": {
+      "sektor": "identity",
+      "hinweis": "Selbst zusammengestellter Identitäts-Datensatz im Verifiable-Credential-Format (noch nicht signiert; das Signieren übernimmt ein separates Aussteller-Modul)."
+    },
+    "vc-finanzen": {
+      "sektor": "finance",
+      "hinweis": "Selbst zusammengestellter Finanz-Datensatz im Verifiable-Credential-Format (noch nicht signiert). Pro Angabe selektiv offenbarbar (Selective Disclosure). Sensible Angaben nur mit Zustimmung enthalten."
+    },
+    "vc-sozialversicherung": {
+      "sektor": "socialInsurance",
+      "hinweis": "Selbst zusammengestellter Sozialversicherungs-Datensatz im Verifiable-Credential-Format. Pro Angabe selektiv offenbarbar (Selective Disclosure). Pflegegrad ist eine sozialrechtliche Angabe (SGB XI), kein klinischer Befund.",
+      "hinweisVertretung": "Einzelne Angaben wurden durch eine vertretende Person eingetragen — nicht selbst erklärt."
+    },
+    "xoev-verwaltung": {
+      "sektor": "administration"
+    },
+    "fim-json": {
+      "standard": "FIM (Föderales Informationsmanagement)",
+      "freigabestatusListe": "urn:xoev-de:fim:codeliste:xdatenfelder.freigabestatus"
+    },
+    "xmeld-identitaet": {
+      "sektor": "identity",
+      "familienstand": {
+        "LD": "ledig",
+        "VH": "verheiratet",
+        "VW": "verwitwet",
+        "GS": "geschieden",
+        "LP": "eingetragene Lebenspartnerschaft"
+      }
+    },
+    "csv": {
+      "texte": { "separator": "csvSeparator" }
+    },
+    "fhir-dosage": {
+      "texte": {
+        "asNeeded": "dosisBedarf",
+        "frequency": "dosisHaeufigkeit",
+        "frequencyIn": "dosisHaeufigkeitMehrere",
+        "atMost": "dosisHoechstens",
+        "duration": "dosisDauer",
+        "timeOne": "dosisZeitEinzahl",
+        "timeAfterIn": "dosisZeitMehrzahl",
+        "timeDuration": "dosisZeitDauerMehrzahl",
+        "when": "dosisWann"
+      }
+    },
+    "icalendar": {
+      "texte": { "dueDate": "icsSummaryVorlage", "calendar": "dateinameTermine" }
+    },
+    "vcard": {
+      "rejections": { "several-cards": "importVcardMehrereKarten" },
+      "sektor": "identity",
+      "texte": {
+        "emergency": "notfallKontakteVcardTitel"
+      },
+      "lists": {
+        "emergency": {
+          "sektor": "health",
+          "feld": "emergencyContacts",
+          "needs": [
+            "tel"
+          ]
+        }
+      },
+      "contacts": [
+        {
+          "feld": "name",
+          "ziel": "FN"
+        },
+        {
+          "feld": "familyName",
+          "ziel": "N",
+          "teil": "family-names"
+        },
+        {
+          "feld": "givenName",
+          "ziel": "N",
+          "teil": "given-names"
+        },
+        {
+          "feld": "tel",
+          "ziel": "TEL"
+        },
+        {
+          "feld": "email",
+          "ziel": "EMAIL"
+        },
+        {
+          "feld": "adresse",
+          "ziel": "ADR",
+          "teil": "street-address",
+          "label": "adresse"
+        },
+        {
+          "feld": "street",
+          "ziel": "ADR",
+          "teil": "street-address",
+          "label": "adresse"
+        },
+        {
+          "feld": "houseNumber",
+          "ziel": "ADR",
+          "teil": "street-address",
+          "label": "adresse"
+        },
+        {
+          "feld": "postalCode",
+          "ziel": "ADR",
+          "teil": "postal-code",
+          "label": "adresse"
+        },
+        {
+          "feld": "city",
+          "ziel": "ADR",
+          "teil": "locality",
+          "label": "adresse"
+        },
+        {
+          "feld": "beziehung",
+          "ziel": "NOTE"
+        }
+      ]
+    },
+    "edci-bildung": {
+      "sektor": "education",
+      "hinweis": "Bildungsangaben (selbst erklärt)."
+    },
+    "bildungsnachweis": {
+      "sektor": "education",
+      "feld": "qualifications",
+      "arten": [
+        {
+          "typ": "edc",
+          "package": "http://data.europa.eu/snb/model/context/edc-ap",
+          "original": "european-credential.original",
+          "uebernahmeFormat": "edci-europass-extern",
+          "texte": {
+            "label": "importEdcBeschriftung",
+            "fertig": "importEdcFertig",
+            "hinweis": "mappeEdcHinweis",
+            "pruefstelle": "mappePruefStelleEdc",
+            "uebernahmeHinweis": "mappeUebernehmenHinweisBildung"
+          }
+        },
+        {
+          "typ": "ob3",
+          "package": "https://purl.imsglobal.org/spec/ob/v3p0/",
+          "original": "open-badge.original",
+          "uebernahmeFormat": "openbadges-3-extern",
+          "texte": {
+            "label": "importOb3Beschriftung",
+            "fertig": "importOb3Fertig",
+            "hinweis": "mappeOb3Hinweis",
+            "pruefstelle": "mappePruefStelleOb3",
+            "uebernahmeHinweis": "mappeUebernehmenHinweisBildung"
+          }
+        }
+      ]
+    },
+    "anhang": {
+      "gruende": {
+        "anhang-unbestaetigt": "formatAnhangGrundUnbestaetigt",
+        "anhang-datei-fehlt": "formatAnhangGrundDateiFehlt",
+        "anhang-ist-entwurf": "formatAnhangGrundEntwurf",
+        "anhang-keine-urschrift": "formatAnhangGrundKeineVollmacht",
+        "anhang-art-passt-nicht": "formatAnhangGrundArt",
+        "anhang-inhalt-ungueltig": "formatAnhangGrundInhalt",
+        "vertreter-privat": "formatAnhangGrundVertreterPrivat",
+        "vertreter-mehrere": "formatAnhangGrundVertreterMehrere",
+        "vertreter-fehlt": "formatAnhangGrundVertreterFehlt"
+      },
+      "texte": {
+        "bescheid": "formatAnhangRolleBescheid",
+        "vollmacht-nachweis": "formatAnhangRolleVollmacht",
+        "lichtbild": "formatAnhangRolleLichtbild",
+        "betreuungsurkunde": "formatAnhangRolleBetreuungsurkunde",
+        "aufenthaltstitel-nachweis": "formatAnhangRolleAufenthaltstitel",
+        "mietnachweis": "formatAnhangRolleMietnachweis",
+        "nachweis-kinderbetreuung": "formatAnhangRolleNachweisKinderbetreuung",
+        "nachweis": "formatAnhangRolleNachweis"
+      }
+    },
+    "auszug-xml": {
+      "format": "erbschein-xml",
+      "dokument": "erbschein-vorbereitung",
+      "wurzel": "erbscheinVorbereitung",
+      "namensraum": "urn:vivodepot:erbschein-vorbereitung:v1",
+      "hinweis": "Eigene, lokale Struktur — lose an Feldnamen aus a2j-xjustiz-generation angelehnt, keine amtliche XJustiz-Konformität. Nicht an service.justiz.de übermittelt.",
+      "quellen": {
+        "staatsangehoerigkeit": {
+          "typ": "feld",
+          "sektor": "identity",
+          "feld": "nationality",
+          "rechtsraumListe": true
+        },
+        "lebensmittelpunkt": {
+          "typ": "anschrift",
+          "sektor": "identity"
+        },
+        "testament_form": {
+          "typ": "listenfeld",
+          "sektor": "advanceCare",
+          "feld": "provisionInstruments",
+          "diskriminante": {
+            "feld": "instrument",
+            "wert": "will"
+          },
+          "unterfeld": "form",
+          "pruefen": "testament_form_pruefen"
+        },
+        "familienstand": {
+          "typ": "feld",
+          "sektor": "identity",
+          "feld": "maritalStatus"
+        },
+        "kinder_namen": {
+          "typ": "personenNamen",
+          "sektor": "people",
+          "feld": "childrenAndDependants",
+          "unterfeld": "person"
+        },
+        "testament_bedachte_namen": {
+          "typ": "listenfeldPersonenNamen",
+          "sektor": "advanceCare",
+          "feld": "provisionInstruments",
+          "diskriminante": {
+            "feld": "instrument",
+            "wert": "will"
+          },
+          "unterfeld": "personsNamedInTheWill"
+        },
+        "erbvertrag_form": {
+          "typ": "listenfeld",
+          "sektor": "advanceCare",
+          "feld": "provisionInstruments",
+          "diskriminante": {
+            "feld": "instrument",
+            "wert": "contract-of-inheritance"
+          },
+          "unterfeld": "form"
+        },
+        "erbvertrag_bedachte_namen": {
+          "typ": "listenfeldPersonenNamen",
+          "sektor": "advanceCare",
+          "feld": "provisionInstruments",
+          "diskriminante": {
+            "feld": "instrument",
+            "wert": "contract-of-inheritance"
+          },
+          "unterfeld": "personsNamedInTheWill"
+        },
+        "erben_namen": {
+          "typ": "personenNamen",
+          "sektor": "advanceCare",
+          "feld": "heirsBriefOverview"
+        },
+        "geburtsurkunde_ort": {
+          "typ": "feld",
+          "sektor": "identity",
+          "feld": "birthCertificateStorage"
+        },
+        "eheurkunde_ort": {
+          "typ": "feld",
+          "sektor": "identity",
+          "feld": "marriageCertificateStorage"
+        },
+        "stammbuch_ort": {
+          "typ": "feld",
+          "sektor": "identity",
+          "feld": "familyRegisterBookStorage"
+        }
+      },
+      "gruppen": [
+        {
+          "element": "wegweiser",
+          "elemente": [
+            {
+              "element": "staatsangehoerigkeit",
+              "quelle": "staatsangehoerigkeit"
+            },
+            {
+              "element": "lebensmittelpunkt",
+              "quelle": "lebensmittelpunkt"
+            },
+            {
+              "element": "testamentForm",
+              "quelle": "testament_form",
+              "pruefen": "testament_form_pruefen"
+            },
+            {
+              "element": "grundeigentum"
+            },
+            {
+              "element": "unternehmen"
+            },
+            {
+              "element": "bankVerlangt"
+            }
+          ]
+        },
+        {
+          "element": "antrag",
+          "elemente": [
+            {
+              "element": "familienstand",
+              "quelle": "familienstand"
+            },
+            {
+              "element": "kinder",
+              "quelle": "kinder_namen",
+              "eintrag": "person"
+            },
+            {
+              "element": "testamentBedachte",
+              "quelle": "testament_bedachte_namen",
+              "eintrag": "person"
+            },
+            {
+              "element": "erben",
+              "quelle": "erben_namen",
+              "eintrag": "person"
+            }
+          ]
+        },
+        {
+          "element": "urkunden",
+          "elemente": [
+            {
+              "element": "geburtsurkundeAblageort",
+              "quelle": "geburtsurkunde_ort"
+            },
+            {
+              "element": "eheurkundeAblageort",
+              "quelle": "eheurkunde_ort"
+            },
+            {
+              "element": "stammbuchAblageort",
+              "quelle": "stammbuch_ort"
+            }
+          ]
+        }
+      ],
+      "erfasst": {
+        "attribut": "erfasst",
+        "ja": "ja",
+        "nein": "nein",
+        "pruefen": "pruefen"
+      }
+    },
+    "fhir": {
+      "sektor": "identity",
+      "profile": {
+        "patient": "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips",
+        "practitioner": "http://hl7.org/fhir/uv/ips/StructureDefinition/Practitioner-uv-ips",
+        "allergyIntolerance": "http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips",
+        "medication": "http://hl7.org/fhir/uv/ips/StructureDefinition/Medication-uv-ips",
+        "medicationStatement": "http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips",
+        "condition": "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips",
+        "procedure": "http://hl7.org/fhir/uv/ips/StructureDefinition/Procedure-uv-ips",
+        "deviceEps": "http://hl7.eu/fhir/eps/StructureDefinition/device-eu-eps",
+        "deviceUseStatementEps": "http://hl7.eu/fhir/eps/StructureDefinition/deviceUseStatement-eu-eps",
+        "observationPregnancyStatus": "http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-status-uv-ips",
+        "observationPregnancyEdd": "http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-edd-uv-ips",
+        "flagAlert": "http://hl7.org/fhir/uv/ips/StructureDefinition/Flag-alert-uv-ips",
+        "composition": "http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips",
+        "compositionEps": "http://hl7.eu/fhir/eps/StructureDefinition/composition-eu-eps",
+        "bundle": "http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips",
+        "bundleEps": "http://hl7.eu/fhir/eps/StructureDefinition/bundle-eu-eps"
+      },
+      "systeme": {
+        "loinc": "http://loinc.org",
+        "snomed": "http://snomed.info/sct",
+        "uri": "urn:ietf:rfc:3986",
+        "uuidAlsOid": "urn:oid:2.25.",
+        "angabeFehlt": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+        "eigenerFamilienname": "http://hl7.org/fhir/StructureDefinition/humanname-own-name",
+        "strasse": "http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-streetName",
+        "hausnummer": "http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-houseNumber"
+      },
+      "elements": {
+        "born": "birthDate",
+        "postcode": "postalCode",
+        "practitioner": "generalPractitioner",
+        "against": "targetDisease",
+        "lot": "lotNumber"
+      },
+      "codes": {
+        "urheber": {
+          "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+          "code": "author"
+        },
+        "eintragend": {
+          "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+          "code": "enterer"
+        },
+        "verwahrend": {
+          "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+          "code": "custodian"
+        },
+        "angelegt": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-DataOperation",
+          "code": "CREATE"
+        },
+        "weitergegeben": {
+          "system": "http://terminology.hl7.org/CodeSystem/iso-21089-lifecycle",
+          "code": "transmit"
+        },
+        "zurueckgehalten": {
+          "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+          "code": "withheld"
+        },
+        "nichtGefragt": {
+          "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+          "code": "notasked"
+        },
+        "allergieAktiv": {
+          "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+          "code": "active"
+        },
+        "allergieBestaetigt": {
+          "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+          "code": "confirmed"
+        },
+        "diagnoseAktiv": {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "active"
+        },
+        "notfallkontakt": {
+          "system": "http://terminology.hl7.org/CodeSystem/v2-0131",
+          "code": "C"
+        },
+        "kurzakte": {
+          "system": "http://loinc.org",
+          "code": "60591-5"
+        },
+        "schwanger": {
+          "system": "http://snomed.info/sct",
+          "code": "77386006"
+        },
+        "geburtstermin": {
+          "system": "http://snomed.info/sct",
+          "code": "161714006"
+        }
+      },
+      "umgeformt": "transforms",
+      "andereBeziehung": "OTH",
+      "andereBeziehungText": "other relationship",
+      "geschlechtAmtlich": {
+        "d": {
+          "code": "D",
+          "display": "divers"
+        },
+        "x": {
+          "code": "X",
+          "display": "unbestimmt"
+        }
+      },
+      "geschlechtAmtlichBegriffe": "kbvPka",
+      "geschlecht": {
+        "m": {
+          "code": "male"
+        },
+        "maennlich": {
+          "code": "male"
+        },
+        "w": {
+          "code": "female"
+        },
+        "weiblich": {
+          "code": "female"
+        },
+        "d": {
+          "code": "other",
+          "official": "d"
+        },
+        "divers": {
+          "code": "other",
+          "official": "d"
+        },
+        "x": {
+          "code": "other",
+          "official": "x"
+        }
+      },
+      "geschlechtUnbekannt": {
+        "code": "unknown"
+      }
+    },
+    "vertretung": {
+      "rollen": {
+        "vorsorge": {
+          "code": "DPOWATT",
+          "art": "vollmacht",
+          "sentence": "rolleDPOWATT"
+        },
+        "gesundheit": {
+          "code": "HPOWATT",
+          "art": "vollmacht",
+          "sentence": "rolleHPOWATT"
+        },
+        "general": {
+          "code": "POWATT",
+          "art": "vollmacht",
+          "sentence": "rollePOWATT"
+        },
+        "bank": {
+          "code": "SPOWATT",
+          "art": "vollmacht",
+          "sentence": "rolleSPOWATT"
+        },
+        "gesetzliche_betreuung": {
+          "code": "GUARD",
+          "art": "gesetzlich",
+          "sentence": "rolleGUARD"
+        },
+        "elterliche_sorge": {
+          "code": "RESPRSN",
+          "art": "gesetzlich",
+          "sentence": "rolleRESPRSN"
+        },
+        "vormundschaft": {
+          "code": "GUARD",
+          "art": "gesetzlich",
+          "sentence": "rolleGUARD"
+        },
+        "ehegattennotvertretung": {
+          "code": null,
+          "art": "gesetzlich"
+        }
+      }
+    },
+    "beziehungen": {
+      "rollensystem": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+      "ohneAngabeSystem": "http://terminology.hl7.org/CodeSystem/v3-NullFlavor",
+      "codes": {
+        "SPS": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "spouse"
+        },
+        "DOMPART": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "domestic partner"
+        },
+        "CHILD": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "child"
+        },
+        "STPCHLD": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "step child"
+        },
+        "CHLDADOPT": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "adopted child"
+        },
+        "PRN": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "parent"
+        },
+        "STPPRN": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "step parent"
+        },
+        "SIB": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "sibling"
+        },
+        "GRPRN": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "grandparent"
+        },
+        "GRNDCHILD": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "grandchild"
+        },
+        "NIENEPH": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "niece/nephew"
+        },
+        "AUNT": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "aunt"
+        },
+        "UNCLE": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "uncle"
+        },
+        "INLAW": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "inlaw"
+        },
+        "FRND": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "displayEn": "unrelated friend"
+        },
+        "OTH": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-NullFlavor",
+          "displayEn": "other"
+        }
+      },
+      "texte": {
+        "SPS": "beziehungSPS",
+        "DOMPART": "beziehungDOMPART",
+        "CHILD": "beziehungCHILD",
+        "STPCHLD": "beziehungSTPCHLD",
+        "CHLDADOPT": "beziehungCHLDADOPT",
+        "PRN": "beziehungPRN",
+        "STPPRN": "beziehungSTPPRN",
+        "SIB": "beziehungSIB",
+        "GRPRN": "beziehungGRPRN",
+        "GRNDCHILD": "beziehungGRNDCHILD",
+        "NIENEPH": "beziehungNIENEPH",
+        "AUNT": "beziehungAUNT",
+        "UNCLE": "beziehungUNCLE",
+        "INLAW": "beziehungINLAW",
+        "FRND": "beziehungFRND",
+        "OTH": "beziehungOTH"
+      }
+    },
+    "x509": {
+      "signaturen": {
+        "1.2.840.10045.4.3.2": {
+          "name": "ecdsa-with-SHA256",
+          "hash": "SHA-256"
+        },
+        "1.2.840.10045.4.3.3": {
+          "name": "ecdsa-with-SHA384",
+          "hash": "SHA-384"
+        },
+        "1.2.840.10045.4.3.4": {
+          "name": "ecdsa-with-SHA512",
+          "hash": "SHA-512"
+        },
+        "1.3.101.112": {
+          "name": "Ed25519",
+          "hash": null
+        }
+      },
+      "kurven": {
+        "1.2.840.10045.3.1.7": "P-256",
+        "1.3.132.0.34": "P-384",
+        "1.3.132.0.35": "P-521"
+      },
+      "nichtPruefbar": {
+        "2.5.29.30": "x509-namensbeschraenkung",
+        "2.5.29.36": "x509-richtlinie",
+        "2.5.29.33": "x509-richtlinie",
+        "2.5.29.54": "x509-richtlinie"
+      },
+      "ekuErlaubt": [
+        "1.3.6.1.5.5.7.3.1",
+        "1.3.6.1.5.5.7.3.2",
+        "1.0.18013.5.1.6",
+        "2.5.29.37.0"
+      ],
+      "etsiRichtlinien": [
+        "0.4.0.194118.1.1",
+        "0.4.0.194118.1.2",
+        "0.4.0.194118.1.3",
+        "0.4.0.194118.1.4"
+      ],
+      "kurvenProbe": {
+        "P-384": "3076301006072a8648ce3d020106052b8104002203620004aa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab73617de4a96262c6f5d9e98bf9292dc29f8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f",
+        "P-521": "30819b301006072a8648ce3d020106052b81040023038186000400c6858e06b70404e9cd9e3ecb662395b4429c648139053fb521f828af606b4d3dbaa14b5e77efe75928fe1dc127a2ffa8de3348b3c1856a429bf97e7e31c2e5bd66011839296a789a3bc0045c8a5fb42c7d1bd998f54449579b446817afbd17273e662c97ee72995ef42640c550b9013fad0761353c7086a272c24088be94769fd16650"
+      }
+    },
+    "kdl": {
+      "system": "http://dvmd.de/fhir/CodeSystem/kdl",
+      "quelle": "https://packages.fhir.org/dvmd.kdl.r4",
+      "reader": "fhir-code-system",
+      "codes": {
+        "kdlVollmacht": "AM160103",
+        "kdlPatienteneigen": "AM160199"
+      },
+      "fassungen": [
+        "2025",
+        "2026.0.0"
+      ],
+      "names": [
+        "kdlVollmacht",
+        "kdlPatienteneigen"
+      ],
+      "depotKey": "kdlEingelesen",
+      "licence": "GPL-3.0-or-later",
+      "licenceNotice": "GPL-3.0-or-later, https://www.gnu.org/licenses/gpl-3.0.html",
+      "warranty": "GPL-3.0-or-later §§ 15, 16",
+      "texte": {
+        "button": "kdlLadenKnopf",
+        "title": "kdlLadenTitel",
+        "text": "kdlLadenText",
+        "licence": "kdlLadenLizenz",
+        "choose": "kdlLadenDateiWaehlen",
+        "loaded": "kdlGeladen",
+        "too-large": "kdlFehler_kdl_zu_gross",
+        "not-json": "kdlFehler_kdl_kein_json",
+        "no-code-system": "kdlFehler_kdl_kein_codesystem",
+        "other-address": "kdlFehler_kdl_falsche_url",
+        "no-version": "kdlFehler_kdl_ohne_version",
+        "version-not-accepted": "kdlFehler_kdl_fassung_unbekannt",
+        "no-terms": "kdlFehler_kdl_ohne_begriffe",
+        "too-deep": "kdlFehler_kdl_zu_tief",
+        "code-missing": "kdlFehler_kdl_code_fehlt",
+        "text-missing": "kdlFehler_kdl_text_leer",
+        "package-unreadable": "kdlFehler_kdl_paket_unlesbar",
+        "package-without-file": "kdlFehler_kdl_paket_ohne_datei",
+        "no-depot": "kdlFehler_kdl_kein_depot",
+        "own-depot-only": "kdlFehler_kdl_nur_eigenes_depot"
+      }
+    },
+    "widerruf": {
+      "format": "dpv-consent",
+      "mime": "application/ld+json",
+      "ending": ".jsonld",
+      "leitfaden": "https://w3id.org/dpv/guides/consent-27560",
+      "kontext": {
+        "dpv": "https://w3id.org/dpv#",
+        "dct": "http://purl.org/dc/terms/"
+      }
+    },
+    "called-formats": {
+      "document": "document",
+      "keyedLink": "health-link",
+      "signedClaims": "sd-jwt"
+    },
+    "remote-station": {
+      "signIn": [
+        "smart-backend"
+      ],
+      "transport": [
+        "mhd-iti-105"
+      ],
+      "scopes": [
+        "system/DocumentReference.c",
+        "system/DocumentReference.write"
+      ]
+    },
+    "country-codes": {
+      "userAssigned": "^(AA|Q[M-Z]|X[A-Z]|ZZ)$",
+      "special": [
+        "QS",
+        "QU"
+      ]
+    },
+    "depotdatei": {
+      "fachKennung": "Fach ",
+      "kreisOhneKennung": "KREIS"
+    },
+    "pdf": {
+      "sheetNames": ["a4", "a5", "a3", "letter", "legal", "government-letter"],
+      "anhangBeziehung": "Data",
+      "quelleOhneAngabe": "PDF",
+      "immerAktiv": {
+        "JavaScript": "skript",
+        "JS": "skript",
+        "Launch": "programm",
+        "AcroForm": "felder",
+        "SubmitForm": "formular",
+        "ImportData": "formular",
+        "RichMedia": "aktion"
+      },
+      "boxes": {
+        "empty": "☐",
+        "check": "☑",
+        "cross": "☒"
+      }
+    },
+    "kennungsarten": {
+      "systemForm": "^(https?://|urn:oid:)\\S{1,200}$"
+    },
+    "answer": {
+      "fieldTexts": {
+        "advanceCare.provisionInstruments[enduring-power-of-attorney].authorizedPersons": "antwortBeschriftungBevollmaechtigt",
+        "advanceCare.provisionInstruments[enduring-power-of-attorney].healthCareGeneralDecision": "antwortBeschriftungGesundheitsfragen",
+        "advanceCare.provisionInstruments[enduring-power-of-attorney].storageLocation": "antwortBeschriftungVollmachtOrt",
+        "advanceCare.provisionInstruments[custodianship-declaration].proposedPerson": "antwortBeschriftungBetreuungsperson",
+        "advanceCare.provisionInstruments[custodianship-declaration].storageLocation": "antwortBeschriftungBetreuungOrt",
+        "advanceCare.spousalRepresentationObjection": "antwortBeschriftungNotvertretung",
+        "health.generalPractitioner": "antwortBeschriftungHausarzt"
+      },
+      "valueTexts": {
+        "advanceCare.spousalRepresentationObjection": { "ja": "antwortWertAbgelehnt", "nein": "antwortWertNichtAbgelehnt" }
+      },
+      "format": "fhir-r4-questionnaireresponse",
+      "fassung": "4.0.1",
+      "mime": "application/fhir+json",
+      "dateiname": "dateinameAntwort",
+      "suffix": "-questionnaireresponse.json",
+      "fileTypes": {
+        "application/json": "json",
+        "application/fhir+json": "json",
+        "application/xml": "xml",
+        "text/csv": "csv"
+      },
+      "vorlage": {
+        "resourceType": "QuestionnaireResponse",
+        "identifier": {
+          "@wenn": "request.id",
+          "@teil": "identifier"
+        },
+        "status": "completed",
+        "authored": "{{created}}",
+        "source": {
+          "@wenn": "sender",
+          "display": "{{sender}}"
+        },
+        "item": [
+          {
+            "@je": "items",
+            "@als": "item",
+            "linkId": "{{item.id}}",
+            "definition": "urn:vivodepot:feld:{{item.area}}:{{item.field}}",
+            "text": "{{item.label}}",
+            "answer": [
+              {
+                "@je": "item.values",
+                "@als": "value",
+                "valueBoolean": "{{value.boolean}}",
+                "valueInteger": "{{value.integer}}",
+                "valueDecimal": "{{value.decimal}}",
+                "valueDate": "{{value.date}}",
+                "valueDateTime": "{{value.dateTime}}",
+                "valueCoding": {
+                  "@wenn": "value.code",
+                  "system": "{{value.code.system}}",
+                  "code": "{{value.code.code}}",
+                  "display": "{{value.code.display}}"
+                },
+                "valueString": "{{value.text}}"
+              }
+            ]
+          }
+        ]
+      },
+      "teile": {
+        "identifier": {
+          "@wenn": "request.issuer",
+          "@sonst": "identifierWithoutIssuer",
+          "system": "urn:vivodepot:anfrage:{{request.issuer}}",
+          "value": "{{request.id}}"
+        },
+        "identifierWithoutIssuer": {
+          "system": "urn:vivodepot:anfrage",
+          "value": "{{request.id}}"
+        }
+      }
+    },
+    "custody-cover": {
+      "format": "fhir",
+      "mime": "application/fhir+json"
+    },
+    "third-party-declaration": {
+      "format": "fhir-consent",
+      "base": "fhir",
+      "terms": "registerErklaerung"
+    },
+    "eu-lab": {
+      "personDocument": "eu-lab.person-document",
+      "base": "fhir",
+      "package": "hl7.fhir.eu.laboratory",
+      "channel": "eu-labordokument-der-person",
+      "mime": "application/fhir+json",
+      "dateiname": "dateinameEULabordokument",
+      "texte": {
+        "button": "mappeEuLabPersonKnopf",
+        "title": "euLabAnhangTitel",
+        "note": "euLabAnhangText"
+      },
+      "attachment": {
+        "system": "http://loinc.org",
+        "code": "77599-9"
+      }
+    },
+    "question-sheet": {
+      "fassung": "4.0.1",
+      "mime": "application/fhir+json",
+      "own": {
+        "typeKey": "resourceType",
+        "types": [
+          "Questionnaire",
+          "QuestionnaireResponse"
+        ],
+        "groups": [
+          "zurueckgehalten",
+          "angaben",
+          "fragen"
+        ],
+        "questions": "fragen",
+        "questionPrefix": "frage-"
+      },
+      "sheet": {
+        "resourceType": "Questionnaire",
+        "status": "active",
+        "title": "{{title}}",
+        "date": "{{asOf}}",
+        "subjectType": [
+          "Patient"
+        ],
+        "url": "{{id}}",
+        "item": [
+          {
+            "@wenn": "withheld",
+            "linkId": "zurueckgehalten",
+            "text": "{{withheld}}",
+            "type": "display"
+          },
+          {
+            "@wenn": "details",
+            "linkId": "angaben",
+            "text": "{{detailsTitle}}",
+            "type": "group",
+            "item": [
+              {
+                "@je": "details",
+                "@als": "detail",
+                "linkId": "angabe-{{detail.nr}}",
+                "text": "{{detail.label}}",
+                "type": "string",
+                "readOnly": true,
+                "initial": [
+                  {
+                    "valueString": "{{detail.text}}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "@wenn": "questions",
+            "linkId": "fragen",
+            "text": "{{questionsTitle}}",
+            "type": "group",
+            "item": [
+              {
+                "@je": "questions",
+                "@als": "question",
+                "linkId": "frage-{{question.key}}",
+                "text": "{{question.question}}",
+                "type": "text",
+                "code": [
+                  {
+                    "@wenn": "question.id",
+                    "system": "urn:vivodepot:frage",
+                    "code": "{{question.id}}"
+                  }
+                ],
+                "item": [
+                  {
+                    "@wenn": "question.about",
+                    "linkId": "frage-{{question.key}}-worum",
+                    "text": "{{question.about}}",
+                    "type": "display"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "filled": {
+        "resourceType": "QuestionnaireResponse",
+        "status": "in-progress",
+        "questionnaire": "{{id}}",
+        "authored": "{{asOf}}",
+        "item": [
+          {
+            "@wenn": "withheld",
+            "linkId": "zurueckgehalten",
+            "text": "{{withheld}}"
+          },
+          {
+            "@wenn": "details",
+            "linkId": "angaben",
+            "text": "{{detailsTitle}}",
+            "item": [
+              {
+                "@je": "details",
+                "@als": "detail",
+                "linkId": "angabe-{{detail.nr}}",
+                "text": "{{detail.label}}",
+                "answer": [
+                  {
+                    "valueString": "{{detail.text}}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "@wenn": "questions",
+            "linkId": "fragen",
+            "text": "{{questionsTitle}}",
+            "item": [
+              {
+                "@je": "questions",
+                "@als": "question",
+                "linkId": "frage-{{question.key}}",
+                "text": "{{question.question}}",
+                "item": [
+                  {
+                    "@wenn": "question.about",
+                    "linkId": "frage-{{question.key}}-worum",
+                    "text": "{{question.about}}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "personenstand": {
+      "geschlecht": {
+        "m": "m",
+        "w": "w",
+        "d": "d",
+        "x": "x"
+      }
+    },
+    "xpersonenstand-geburt": {
+      "personImport": {
+        "own": "xpersonenstand-geburt",
+        "other": "xpersonenstand-geburt-kind",
+        "nameFields": {
+          "given": "givenName",
+          "family": [
+            "familyName",
+            "birthName"
+          ],
+          "birth": "birthDate"
+        },
+        "document": {
+          "mime": "application/xml",
+          "ending": ".xml"
+        },
+        "texts": {
+          "same": "importXpsNameGleich",
+          "other": "importXpsAnderePerson",
+          "otherDepot": "importXpsAnderePersonDepot",
+          "open": "importXpsNameOffen",
+          "asDocument": "importXpsAlsUnterlage",
+          "asMine": "importXpsAlsMeine",
+          "inDepot": "importXpsImDepot",
+          "inDepotNext": "importXpsImDepotDanach",
+          "documentName": "importXpsUnterlageName"
+        }
+      }
+    },
+    "xpersonenstand-sterbefall": {
+      "zuordnung": "xps-sterbefall",
+      "pflicht": [
+        "familienname",
+        "geschlecht"
+      ],
+      "verbinden": {
+        "strasseZeile": {
+          "teile": [
+            "strasse",
+            "hausnummer"
+          ],
+          "trenner": " "
+        },
+        "wohnsitz": {
+          "teile": [
+            "strasse",
+            "hausnummer",
+            "plz",
+            "ort"
+          ],
+          "trenner": " "
+        }
+      },
+      "vorlage": {
+        "sterbefallAngaben": {
+          "@attr": {
+            "xmlns": "urn:vivodepot:antwort:xpersonenstand-sterbefall:v1",
+            "nachricht": "084021",
+            "fassung": "26.11",
+            "stichtagKinderzahl": "{{extra.kinder.date}}"
+          },
+          "verstorbener": {
+            "@attr": {
+              "xmlns": "http://xpsw.domap.de/xpsw2611"
+            },
+            "vorname": "{{w.vorname}}",
+            "familienname": "{{w.familienname}}",
+            "geburtsname": "{{w.geburtsname}}",
+            "geburtstag": "{{w.geburtstag}}",
+            "geburtsort": {
+              "@wenn": "w.geburtsort",
+              "ort": "{{w.geburtsort}}"
+            },
+            "geschlecht": {
+              "@attr": {
+                "listVersionID": "1"
+              },
+              "code": {
+                "@attr": {
+                  "xmlns": ""
+                },
+                "#text": "{{w.geschlecht}}"
+              }
+            },
+            "letzterWohnsitz": {
+              "@wenn": "w.wohnsitz",
+              "strasse": "{{w.strasseZeile}}",
+              "plz": "{{w.plz}}",
+              "ort": "{{w.ort}}"
+            },
+            "staatsangehoerigkeit": {
+              "@wenn": "w.staatsangehoerigkeit",
+              "nichtGelisteterWert": "{{w.staatsangehoerigkeit}}"
+            },
+            "familienstand": {
+              "@wenn": "w.familienstand",
+              "nichtGelisteterWert": "{{w.familienstand}}"
+            }
+          },
+          "anzahlKinderVolljaehrig": {
+            "@wenn": "extra.kinder",
+            "@attr": {
+              "xmlns": "http://xpsw.domap.de/xpsw2611"
+            },
+            "#text": "{{extra.kinder.adults}}"
+          },
+          "anzahlKinderMinderjaehrig": {
+            "@wenn": "extra.kinder",
+            "@attr": {
+              "xmlns": "http://xpsw.domap.de/xpsw2611"
+            },
+            "#text": "{{extra.kinder.minors}}"
+          }
+        }
+      },
+      "answer": {
+        "mime": "application/xml",
+        "ending": "xml",
+        "fileBase": "Sterbefall_Angaben_XPersonenstand",
+        "fileName": "dateinameSterbefallAngabenXPersonenstand",
+        "question": {
+          "field": "gender",
+          "target": "geschlecht",
+          "codes": {
+            "format": "personenstand",
+            "name": "geschlecht"
+          },
+          "texts": {
+            "note": "sterbefallGeschlechtFreigabe",
+            "choice": "sterbefallGeschlechtWahl",
+            "label": "sterbefallGeschlechtWahlLabel",
+            "keep": "sterbefallGeschlechtUebernehmen"
+          }
+        },
+        "counts": {
+          "kinder": "ageGroups"
+        },
+        "sections": [
+          {
+            "title": "sterbefallUnterlagenTitel",
+            "sentences": [
+              {
+                "text": "sterbefallUnterlagenSatz"
+              }
+            ],
+            "rows": [
+              {
+                "text": "sterbefallUrkundeEhe",
+                "when": {
+                  "field": "maritalStatus",
+                  "in": [
+                    "verh",
+                    "elp",
+                    "getrennt",
+                    "geschieden",
+                    "verwitwet"
+                  ]
+                },
+                "note": {
+                  "text": "sterbefallAblageort",
+                  "value": {
+                    "name": "ort",
+                    "field": "marriageCertificateStorage"
+                  }
+                }
+              },
+              {
+                "text": "sterbefallNachweisAufloesung",
+                "when": {
+                  "field": "maritalStatus",
+                  "in": [
+                    "geschieden",
+                    "verwitwet"
+                  ]
+                }
+              },
+              {
+                "text": "sterbefallUrkundeEheFalls",
+                "when": {
+                  "field": "maritalStatus",
+                  "notIn": [
+                    "ledig",
+                    "verh",
+                    "elp",
+                    "getrennt",
+                    "geschieden",
+                    "verwitwet"
+                  ]
+                },
+                "note": {
+                  "text": "sterbefallAblageort",
+                  "value": {
+                    "name": "ort",
+                    "field": "marriageCertificateStorage"
+                  }
+                }
+              },
+              {
+                "text": "sterbefallGeburtsurkunde",
+                "note": {
+                  "text": "sterbefallAblageort",
+                  "value": {
+                    "name": "ort",
+                    "field": "birthCertificateStorage"
+                  }
+                }
+              },
+              {
+                "text": "sterbefallWohnsitz"
+              },
+              {
+                "text": "sterbefallAerztlich"
+              }
+            ]
+          },
+          {
+            "title": "sterbefallWunschTitel",
+            "when": {
+              "field": "typeOfFuneral"
+            },
+            "sentences": [
+              {
+                "text": "sterbefallWunschSatz",
+                "value": {
+                  "name": "wunsch",
+                  "field": "typeOfFuneral"
+                }
+              }
+            ]
+          },
+          {
+            "title": "sterbefallBestatterTitel",
+            "sentences": [
+              {
+                "text": "sterbefallBestatterSatz"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "medikationsplan": {
+      "kurzname": "BMP",
+      "feld": "medicationOngoing",
+      "scan": "medication-plan@1",
+      "texts": {
+        "button": "bmpKnopf",
+        "file": "bmpDatei",
+        "apply": "bmpUebernehmen",
+        "applied": "bmpUebernommen",
+        "failed": "bmpFehler",
+        "pagesMissing": "bmpSeitenFehlen",
+        "noImageReader": "bmpBildleserFehlt",
+        "person": "bmpPlanFuer",
+        "entries": "bmpEintraege",
+        "notImported": "bmpNichtImportiert"
+      },
+      "words": {
+        "unit": "bmpEinheiten",
+        "unitUnknown": "bmpEinheitUnbekannt",
+        "section": "bmpAbschnitte",
+        "unknown": "bmpAngabeUnbekannt",
+        "pregnant": "bmpSchwanger",
+        "nursing": "bmpStillend"
+      },
+      "textSeparator": " · ",
+      "text": [
+        "dosis",
+        "instruction",
+        "reason",
+        "note"
+      ],
+      "distinguish": [
+        {
+          "field": "strength"
+        },
+        {
+          "field": "doseForm"
+        },
+        {
+          "field": "unit"
+        },
+        {
+          "field": "pzn",
+          "prefix": "PZN"
+        }
+      ],
+      "plan": {
+        "element": "MP",
+        "version": "v",
+        "instanz": "U",
+        "seite": "a",
+        "seiten": "z"
+      },
+      "patient": {
+        "element": "P",
+        "vorname": "g",
+        "nachname": "f"
+      },
+      "aussteller": {
+        "element": "A",
+        "name": "n"
+      },
+      "abschnitt": {
+        "element": "S",
+        "titel": "t",
+        "code": "c"
+      },
+      "freitext": {
+        "element": "X",
+        "text": "t"
+      },
+      "angabenPerson": {
+        "element": "O",
+        "angaben": [
+          {
+            "attribut": "ai",
+            "trenner": ","
+          },
+          {
+            "attribut": "w",
+            "einheit": "kg"
+          },
+          {
+            "attribut": "h",
+            "einheit": "cm"
+          },
+          {
+            "attribut": "c",
+            "einheit": "mg/dl"
+          },
+          {
+            "attribut": "p",
+            "ja": "pregnant"
+          },
+          {
+            "attribut": "b",
+            "ja": "nursing"
+          },
+          {
+            "attribut": "x"
+          }
+        ]
+      },
+      "eintraege": {
+        "M": {
+          "felder": {
+            "name": [
+              "a"
+            ],
+            "instruction": [
+              "i"
+            ],
+            "reason": [
+              "r"
+            ],
+            "note": [
+              "x"
+            ],
+            "doseForm": [
+              "f",
+              "fd"
+            ],
+            "unit": [
+              "du",
+              "dud"
+            ]
+          },
+          "nummer": {
+            "feld": "pzn",
+            "attribut": "p",
+            "muster": "^[0-9]{1,8}$",
+            "stellen": 8
+          },
+          "dosis": {
+            "feld": "dosis",
+            "text": "t",
+            "zeiten": [
+              "m",
+              "d",
+              "v",
+              "h"
+            ],
+            "wochentag": "wo",
+            "einheit": "du",
+            "einheitText": "dud",
+            "formText": "fd"
+          },
+          "wirkstoff": {
+            "element": "W",
+            "name": "w",
+            "staerke": "s",
+            "liste": "ingredients",
+            "namePart": "substance",
+            "strengthPart": "strength",
+            "neben": "strength"
+          }
+        },
+        "R": {
+          "felder": {
+            "name": [
+              "t"
+            ],
+            "note": [
+              "x"
+            ]
+          },
+          "dosis": {
+            "feld": "dosis"
+          }
+        }
+      },
+      "partSeparator": " + ",
+      "nummerName": "PZN",
+      "bekannt": {
+        "MP": {
+          "attribute": [
+            "v",
+            "U",
+            "l",
+            "a",
+            "z",
+            "p"
+          ],
+          "elemente": [
+            "P",
+            "A",
+            "O",
+            "S"
+          ]
+        },
+        "P": {
+          "attribute": [
+            "g",
+            "f",
+            "t",
+            "v",
+            "z",
+            "egk",
+            "b",
+            "s"
+          ]
+        },
+        "A": {
+          "attribute": [
+            "n",
+            "lanr",
+            "idf",
+            "kik",
+            "s",
+            "z",
+            "c",
+            "p",
+            "e",
+            "t"
+          ]
+        },
+        "O": {
+          "attribute": [
+            "ai",
+            "w",
+            "h",
+            "p",
+            "c",
+            "b",
+            "x"
+          ]
+        },
+        "S": {
+          "attribute": [
+            "t",
+            "c"
+          ],
+          "elemente": [
+            "M",
+            "R",
+            "X"
+          ]
+        },
+        "M": {
+          "attribute": [
+            "p",
+            "a",
+            "f",
+            "fd",
+            "m",
+            "d",
+            "v",
+            "h",
+            "t",
+            "wo",
+            "du",
+            "dud",
+            "i",
+            "r",
+            "x"
+          ],
+          "elemente": [
+            "W"
+          ]
+        },
+        "W": {
+          "attribute": [
+            "w",
+            "s"
+          ]
+        },
+        "R": {
+          "attribute": [
+            "t",
+            "x"
+          ]
+        },
+        "X": {
+          "attribute": [
+            "t"
+          ]
+        }
+      }
+    },
+    "document-view": {
+      "mimes": [
+        "application/fhir+json"
+      ],
+      "texte": {
+        "measurements": "fhirMesswerteTitel",
+        "analyte": "fhirSpalteAnalyt",
+        "value": "fhirSpalteWert",
+        "date": "fhirSpalteDatum",
+        "range": "fhirSpalteRef",
+        "interpretation": "fhirSpalteInterp",
+        "about": "fhirKopfFuer",
+        "issuedBy": "fhirKopfVon",
+        "truncated": "fhirStrukturGekappt",
+        "originalText": "fhirNarrativAufklappen"
+      }
+    },
+    "link-share": {
+      "way": "shl",
+      "filePrefix": "shl-",
+      "placeholder": "shlink:/…",
+      "window": "vd-shl-abholen",
+      "documentType": "application/fhir+json",
+      "messages": {
+        "ready": "vd-shl-bereit",
+        "fetch": "vd-shl-holen",
+        "fetched": "vd-shl-geholt"
+      },
+      "texts": {
+        "zuGrossAlsDatei": "shlZuGrossAlsDatei",
+        "nurOriginaleTeilbar": "shlNurOriginaleTeilbar",
+        "nurGesundheit": "shlNurGesundheit",
+        "inhaltNichtLesbar": "shlInhaltNichtLesbar",
+        "label": "shlLabel",
+        "empfangTitel": "shlEmpfangTitel",
+        "knopf": "shlKnopf",
+        "empfangVorschau": "shlEmpfangVorschau",
+        "empfangFeld": "shlEmpfangFeld",
+        "empfangPruefen": "shlEmpfangPruefen",
+        "empfangHost": "shlEmpfangHost",
+        "empfangBezeichnung": "shlEmpfangBezeichnung",
+        "empfangAblauf": "shlEmpfangAblauf",
+        "empfangVerbrauch": "shlEmpfangVerbrauch",
+        "empfangDatei": "shlEmpfangDatei",
+        "empfangHolen": "shlEmpfangHolen",
+        "empfangGeoeffnet": "shlEmpfangGeoeffnet",
+        "nurAutoritativ": "shlNurAutoritativ",
+        "titel": "shlTitel",
+        "gueltigBis": "shlGueltigBis",
+        "schritt1": "shlSchritt1",
+        "dateiKnopf": "shlDateiKnopf",
+        "schritt2": "shlSchritt2",
+        "ablageEinwilligungHinweis": "shlAblageEinwilligungHinweis",
+        "ablageOeffnenKnopf": "shlAblageOeffnenKnopf",
+        "urlLabel": "shlUrlLabel",
+        "bauenKnopf": "shlBauenKnopf",
+        "urlFehler": "shlUrlFehler",
+        "zusageEinmalig": "shlZusageEinmalig",
+        "zusageNichtEinmalig": "shlZusageNichtEinmalig",
+        "vermerkMitPdf": "shlVermerkMitPdf",
+        "vermerkLink": "shlVermerkLink",
+        "wegLegende": "shlWegLegende",
+        "wegDirekt": "shlWegDirekt",
+        "wegManifest": "shlWegManifest",
+        "wegFolgeDirekt": "shlWegFolgeDirekt",
+        "wegWeitere": "shlWegWeitere",
+        "wegFolgeManifest": "shlWegFolgeManifest",
+        "ergebnisLabel": "shlErgebnisLabel",
+        "hostBestaetigen": "shlHostBestaetigen",
+        "hostFremd": "shlHostFremd",
+        "hostKnopf": "shlHostKnopf"
+      },
+      "errors": {
+        "leer": "shlEmpfangFehler_leer",
+        "praefix": "shlEmpfangFehler_praefix",
+        "unlesbar": "shlEmpfangFehler_unlesbar",
+        "unvollstaendig": "shlEmpfangFehler_unvollstaendig",
+        "adresse": "shlEmpfangFehler_adresse",
+        "schluessel": "shlEmpfangFehler_schluessel",
+        "flag": "shlEmpfangFehler_flag",
+        "passcode": "shlEmpfangFehler_passcode",
+        "abgelaufen": "shlEmpfangFehler_abgelaufen",
+        "groesse": "shlEmpfangFehler_groesse",
+        "format": "shlEmpfangFehler_format",
+        "entschluesseln": "shlEmpfangFehler_entschluesseln",
+        "frist": "shlEmpfangFehler_frist",
+        "fenster": "shlEmpfangFehler_fenster"
+      }
+    },
+    "credential-handover": {
+      "visible": false,
+      "marker": "eudiw",
+      "way": "eudiw",
+      "fileWord": "EUDIW",
+      "endings": {
+        "signed": "sd-jwt",
+        "unsigned": "jwt"
+      },
+      "noteClass": "eudiw-warnung",
+      "texts": {
+        "entwurfHinweis": "eudiwEntwurfHinweis",
+        "nichtSigniert": "eudiwNichtSigniert",
+        "titel": "eudiwTitel",
+        "leer": "eudiwLeer",
+        "fehler": "eudiwFehler",
+        "qrHinweis": "eudiwQrHinweis",
+        "qrFehlt": "eudiwQrFehlt",
+        "warnung": "eudiwWarnung",
+        "hinweisSelbst": "eudiwHinweisSelbst",
+        "dateiKnopf": "eudiwDateiKnopf",
+        "wrapperKnopf": "eudiwWrapperKnopf",
+        "dateiFertig": "eudiwDateiFertig",
+        "wrapperFertig": "eudiwWrapperFertig",
+        "knopf": "eudiwKnopf"
+      }
+    },
+    "showcase": {
+      "views": {
+        "fhir-ips": {
+          "format": "fhir-ips",
+          "name": "HL7 FHIR IPS",
+          "excerpt": [
+            "RelatedPerson",
+            "Consent",
+            "AllergyIntolerance",
+            "MedicationStatement",
+            "Condition",
+            "Provenance"
+          ]
+        }
+      },
+      "links": {
+        "ausgabe:link-senden-ips": "fhir-ips"
+      },
+      "readable": [
+        "json",
+        "text",
+        "xml",
+        "calendar",
+        "vcard"
+      ]
+    }
+  }
+}

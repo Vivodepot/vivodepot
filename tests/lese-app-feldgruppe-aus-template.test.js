@@ -86,11 +86,9 @@ test('[Lese-App·Karten] Medikation steht als eigene Karte direkt nach „Im Not
   assert.doesNotMatch(html, /Ramipril-Probe|Penicillin-Probe/, 'ein sensibler Wert wurde gezeigt');
 });
 
-test('[Lese-App·Karten] kein Kartenname als Literal im Code: Kennungen und Titel stehen nur in den erzeugten Regionen', () => {
-  const ohneRegionen = HTML
-    .replace(/\/\* SEKTOREN:BEGIN[\s\S]*?\/\* SEKTOREN:END \*\//, '')
-    .replace(/\/\* TEXTSATZ_EINGEBAUT_LESEN:BEGIN[\s\S]*?\/\* TEXTSATZ_EINGEBAUT_LESEN:END \*\//, '');
-  for (const s of MIT_KARTEN) for (const k of s.karten) assert.ok(!ohneRegionen.includes(k.id), 'Kartenkennung im Code: ' + k.id);
+test('[Lese-App·Karten] kein Kartenname als Literal im Code: Kennungen und Titel kommen aus dem Modul', () => {
+  assert.ok(MIT_KARTEN.length > 0, 'Vorbedingung: es gibt Karten');
+  for (const s of MIT_KARTEN) for (const k of s.karten) assert.ok(!HTML.includes(k.id), 'Kartenkennung im Code: ' + k.id);
 });
 
 test('[Lese-App·Karten·Rot-Beweis] eine Lese-App, die karten nicht liest, zeigt keinen Kartentitel', () => {

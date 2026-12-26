@@ -1,0 +1,33 @@
+{
+  "sprache": "en",
+  "schreibrichtung": "ltr",
+  "gebietsschema": "en-GB",
+  "bruecke": {
+    "fenstertitel": "Send to a recipient",
+    "titel": "Send to a recipient",
+    "hinweis-seite": "This page is not part of the {name} application. It sends a document that you selected in {name} to an organisation that accepts health data in the FHIR standard. The organisation receives the document in readable form. This page does not know your password or your keys; your depot does not leave the device.",
+    "zeile-auftrag-was": "Document:",
+    "zeile-auftrag-an": "To:",
+    "zeile-auftrag-adresse": "Address:",
+    "zeile-auftrag-wer": "Requested by",
+    "knopf-auftrag-ja": "Send",
+    "knopf-auftrag-nein": "Do not send",
+    "groesse-kb": "{zahl} KB",
+    "groesse-mb": "{zahl} MB",
+    "dokument": "{anzeige} ({groesse})",
+    "wer": "{name}",
+    "wer-unbekannt": "an application of unknown origin (for example {name} from a USB stick). If you did not just choose “Send to a recipient” yourself, do not send anything.",
+    "abgelaufen": "The request has expired. Please start again in {name}.",
+    "laeuft": "Sending …",
+    "angenommen": "Accepted (HTTP {status})",
+    "angenommen-ort": "Accepted (HTTP {status}): {ort}",
+    "abgelehnt": "Not accepted (HTTP {status})",
+    "abgebrochen": "Not sent.",
+    "fehler-art": "Not sent. The organisation does not accept this type of document.",
+    "fehler-erreichbar": "Not sent. The organisation cannot be reached. Please try again later.",
+    "fehler-anmeldung": "Not sent. Signing in to the organisation failed.",
+    "fehler-adresse": "Not sent. The stored address of the organisation is not valid.",
+    "fehler-unklar": "It is not certain whether the document arrived. Please check with the organisation before sending it again.",
+    "fehler-allgemein": "Not sent."
+  }
+}

@@ -1,6 +1,6 @@
 'use strict';
 /* Minimal-Auszug aus einem FHIR-Lab-Bundle für die Empfänger-Ansicht der Demo-Aufnahme
-   (Clip 2c). KEIN Ersatz für vivodepot.html:_fhirDokumentAnsichtHTML — dort läuft ein
+   (Clip 2c). KEIN Ersatz für vivodepot.html:documentViewHTML — dort läuft ein
    allowlist-basierter Narrative-Sanitizer, hier reicht für den Testharness textContent
    (sicher, aber ohne Absatz-/Fett-Formatierung). Nur zur Anzeige in einem Wegwerf-Kontext,
    nicht Teil des Produkts. */

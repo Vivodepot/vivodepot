@@ -98,13 +98,23 @@ test('[Zug1·b·GEGENPROBE] kein Katalog-Aufruf liest mehr einen festen Rechtsra
   const m = mess();
   // 6 → 8 (02.10.2026, v857, U2-ADR-466): zwei neue Aufrufe für die Rechtsgrundlage im IPS-Abschnitt Advance Directives, beide variabel.
   // 8 → 6 (R1, U2-ADR-504 § 3): die drei Literal-Stellen ziehen in `_rechtsraumKatalogDerZusammenstellung`, deren Rumpf einmal mitzählt.
-  assert.equal(m.b.katalogAufrufe, 6, 'die Zahl der Roh-Treffer (5 Aufrufe + 1 Definitionszeile) hat sich verändert — Messmodell neu prüfen: ' + m.b.katalogAufrufe);
+  // 6 → 5 (24.12.2026): die zwei Aufrufe für die Rechtsgrundlage der Vorsorge-Erklärungen stehen als einer in `_releasedDeclarations` (`law`); der Rechtsraum
+  // kommt je Aufruf herein, der des Instruments oder ohne Stempel der Vorschlagswert.
+  assert.equal(m.b.katalogAufrufe, 5, 'die Zahl der Roh-Treffer (4 Aufrufe + 1 Definitionszeile) hat sich verändert — Messmodell neu prüfen: ' + m.b.katalogAufrufe);
   assert.equal(m.b.davonMitDeLiteral, 0,
     'R1: kein Katalog-Aufruf darf den Rechtsraum fest als \'DE\' tragen: ' + m.b.davonMitDeLiteral + ' von ' + m.b.katalogAufrufe);
   const text = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const zusammenstellung = (text.match(/_rechtsraumKatalogDerZusammenstellung\('[^']+'/g) || []).length;
-  assert.equal(zusammenstellung, 3,
-    'die drei Gerüst-Tabellen-Stellen (living-will, ki-verfuegung, will) lesen über den Rechtsraum der Zusammenstellung: ' + zusammenstellung);
+  assert.deepEqual([...text.matchAll(/\blaw\(([a-zA-Z_]+), ([^;{}]*?)\),/g)].map((z) => [z[1], z[2]]), [
+    ['kind', 'row[F.jurisdiction] == null ? _rechtsraumVorschlagswert() : row[F.jurisdiction]'],
+    ['_VORSORGE_NOTVERTRETUNG', '_rechtsraumVorschlagswert()'],
+  ], 'beide Rechtsgrundlagen lesen den Rechtsraum des Instruments oder den Vorschlagswert, keine einen festen');
+  // Seit 22.12.2026 nennen die drei Stellen ihren Katalogpfad im Inhalts-Modul (`{ katalog: [pfad] }`); der Kern löst ihn an einer Stelle auf.
+  assert.equal((text.match(/_rechtsraumKatalogDerZusammenstellung\(typ, \.\.\.w\.katalog\)/g) || []).length, 1, 'eine Stelle löst den Pfad auf');
+  const eintraege = (n) => JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'tools', 'inhalt-module', n + '-inhalt-modul.json'), 'utf8')).eintraege;
+  const mitKatalog = eintraege('vorsorge-dokumente').filter((e) => e.form && e.form.paragraf && e.form.paragraf.katalog).map((e) => e.instrumentTyp)
+    .concat(Object.entries(eintraege('vorsorge-regeln').auswahlform).filter(([, w]) => w && w.katalog).map(([typ]) => typ));
+  assert.deepEqual(mitKatalog.sort(), ['ki-verfuegung', 'living-will', 'will'],
+    'die drei Stellen (living-will, ki-verfuegung, will) lesen über den Rechtsraum der Zusammenstellung');
   assert.equal((text.match(/_rechtsraumKatalogDerZusammenstellung\([^)]*'DE'/g) || []).length, 0,
     'die Hilfsfunktion bekommt keinen Rechtsraum hineingereicht');
 });
@@ -121,9 +131,10 @@ test('[Zug1·c·DAS MESSMODELL] ausserhalb der zwei Türen stehen genau zwei Ste
   /* Die Zahl allein hätte „geht nicht" gesagt. Je Funktion gezählt: `feldGueltigkeitSetzen` und
      `feldGueltigkeitLesen` sind die Türen selbst; draussen stehen `feldAlsGeprueft` (das den
      Haken an DENSELBEN Eintrag hängt und die Werte ohnehin durch die Tür liest) und
-     `_zug3TrennenAuswahl57` — eine alte Migrationsstufe, die naturgemäss roh schreibt. */
+     `_wertAlsText40` — die alten Migrationsstufen nach diesem Helfer, die naturgemäss roh schreiben (bis 24.12.2026 stand
+     dazwischen ein eigener Helfer der Stufe 57; der ist jetzt ein Schritt der Umstellung, U2-ADR-108). */
   const m = mess();
-  assert.deepEqual(m.c.ausserhalb.slice().sort(), ['_zug3TrennenAuswahl57', 'feldAlsGeprueft'],
+  assert.deepEqual(m.c.ausserhalb.slice().sort(), ['_wertAlsText40', 'feldAlsGeprueft'],
     'die Stellen ausserhalb der Türen haben sich verändert: ' + m.c.ausserhalb.join(', ')
     + ' — jede neue davon müsste einen Gruppen-Schlüssel selbst kennen und wäre ein zweiter Lesepfad');
   assert.ok(m.c.durchDieTuer >= 10, 'die Tür wird kaum benutzt — dann ist sie keine');

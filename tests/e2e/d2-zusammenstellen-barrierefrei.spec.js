@@ -92,7 +92,7 @@ test('[D2·2] die AUFGENOMMENE Auswahl ist für eine Screenreader-Nutzerin ables
 
   const nachher = await page.locator('#zus-live').textContent();
   expect(nachher, 'die Aufnahme wird im sr-only Live-Bereich angesagt').not.toBe('');
-  expect(nachher, 'die Ansage nennt das aufgenommene Feld').toMatch(/aufgenommen/);
+  expect(nachher, 'die Ansage nennt das aufgenommene Feld').toMatch(/hinzugefügt/);
 
   /* Derselbe Knopf ist jetzt "Aufgenommen" (disabled) — die AKTUALISIERTE Liste
      zeigt einen NEUEN ersten Treffer-Knopf; dessen Zustand wird separat geprüft. */

@@ -14,7 +14,7 @@ const vm = require('node:vm');
 const P = require('../tools/lib/produkt-text-erzeugen.js');
 const { cssZuModul } = require('../tools/erscheinungsbild-modul.js');
 
-const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot.html'));
 
 function kernPruefen(kernText = KERN) {
   const anfang = '<script id="erscheinungsbild">';

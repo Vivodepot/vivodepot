@@ -84,7 +84,7 @@ function regelnGegenKern(regeln, kernText) {
     unverfolgbar.push(...w.unverfolgbar);
   }
   const koerper = (name) => (M.funktionsKoerper(kernText, name) || { text: '' }).text;
-  /* Vorlage: jeder Satz, den validateTemplate zurückgibt (das erste Zeichenketten-Literal je return). */
+  /* Vorlage: jede Kennung, die validateTemplate zurückgibt (das erste Zeichenketten-Literal je return). */
   for (const m of koerper('validateTemplate').matchAll(/return (?:[A-Za-z_]+ \+ )?'([^']+)'/g)) braucht('vorlage', m[1]);
   /* Anfrage: die Kurzform nein('…'). */
   for (const m of koerper('anfragePruefen').matchAll(/\bnein\('([^']+)'\)/g)) braucht('anfrage', m[1]);

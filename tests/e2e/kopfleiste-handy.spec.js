@@ -123,7 +123,7 @@ test('Kopfleiste 375 Rot-Beweis: mit Menü, Einstellungen und Schließen im Kopf
   expect(k.nameVoll && k.ueberlauf <= 1, 'Rot-Beweis: der alte Kopf trägt den vollen Namen nicht').toBe(false);
 });
 
-const NEU_SCHLIESSWEG = "if (menueOffen() && !(window.matchMedia && window.matchMedia('(max-width:767px)').matches)) schliesseMenue();";
+const NEU_SCHLIESSWEG = "if (menueOffen() && !uiWidthUpTo('narrowTo')) schliesseMenue();";
 const ALT_SCHLIESSWEG = "{ const knopf = document.getElementById('tb-menue'); if (menueOffen() && (!knopf || !knopf.getClientRects().length)) schliesseMenue(); }";
 
 async function leisteNachHoehenwechsel(page, url) {

@@ -25,7 +25,7 @@ const P = require('../tools/krypto-block-propagation-pruefen.js');
 
 const REPO = path.join(__dirname, '..');
 const TRAEGER = ['vivodepot.html', 'vivodepot-lesen.html', 'vivodepot-studio.html'];
-const TEXT = Object.fromEntries(TRAEGER.map((d) => [d, fs.readFileSync(path.join(REPO, d), 'utf8')]));
+const TEXT = Object.fromEntries(TRAEGER.map((d) => [d, require('../tools/lib/bibliotheken-einsetzen.js').mitBibliothekenLesen(path.join(REPO, d))]));
 const V2 = 'vivodepot-trust-authority-v2-22082026';
 const ED = 'probe-anker-v3-ed25519';
 const PQ = 'probe-anker-v3-ml-dsa-65';
@@ -181,12 +181,12 @@ for (const [name, laden] of TRAEGER_V) {
     assert.equal(falsch.gueltig, false);
     assert.equal(falsch.gruende.length, 2, JSON.stringify(falsch.gruende));
     assert.equal(falsch.gruende[0], 'doppel-mldsa-ungueltig');
-    assert.match(falsch.gruende[1], /^JWS: abgelaufen \(2026-12-04/);
-    assert.match(falsch.grund, /^doppel-mldsa-ungueltig,JWS: abgelaufen \(2026-12-04/);
+    assert.match(falsch.gruende[1], /^jws-abgelaufen:2026-12-04/);
+    assert.match(falsch.grund, /^doppel-mldsa-ungueltig,jws-abgelaufen:2026-12-04/);
     assert.equal(falsch.klassischAbgelaufen, true);
     assert.equal(falsch.abgelaufen, false, 'die Wege für echte, abgelaufene Zertifikate sehen kein „abgelaufen“');
     const spaet = await pruef(v(), doppel({ vc: vc({ validFrom: '2099-01-01T00:00:00Z' }), pqKippen: true }).text);
-    assert.match(spaet.grund, /^doppel-mldsa-ungueltig,JWS: noch nicht gültig/);
+    assert.match(spaet.grund, /^doppel-mldsa-ungueltig,jws-noch-nicht-gueltig:/);
     assert.equal(spaet.klassischVorGueltigkeit, true); assert.equal(spaet.vorGueltigkeit, false);
     const nurPq = await pruef(v(), doppel({ pqKippen: true }).text);
     assert.equal(nurPq.grund, 'doppel-mldsa-ungueltig', 'gilt die klassische Hälfte, bleibt der Grund wie bisher');

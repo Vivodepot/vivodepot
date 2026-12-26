@@ -38,7 +38,7 @@ function funde(html) {
 
 test('[Icon-Fläche·Klasse] jede Icon-Klasse mit Maßen trägt ein display, das die Maße wirken lässt — Kern und Lese-App', () => {
   for (const datei of ['vivodepot.html', 'vivodepot-lesen.html']) {
-    const html = fs.readFileSync(path.join(REPO, datei), 'utf8');
+    const html = require('../tools/lib/grundstil.js').mitGrundstil(fs.readFileSync(path.join(REPO, datei), 'utf8'));
     assert.ok(iconKlassen(html).size > 0 || datei === 'vivodepot-lesen.html', datei + ': Kontrolle — Icon-Klassen werden gefunden');
     assert.deepEqual(funde(html), [], datei);
   }

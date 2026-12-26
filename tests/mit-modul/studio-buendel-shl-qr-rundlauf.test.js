@@ -3,6 +3,7 @@
    Abholseite ist länger als ein Kurzlink (gut 300 Zeichen); das Studio zeichnet ihn trotzdem, und jsQR (devDependency, nur Tests)
    muss genau diesen Link zurücklesen, samt Schlüssel im Teil hinter dem Gatter. Muster: der QR-Rundlauf der Studio-Anfrage. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -10,7 +11,7 @@ const { ladeGenerator, GEN_PATH } = require('../load-generator.js');
 const { gifZuRgba } = require('../helfer/gif-rgba.js');
 
 function mitQr(geladen) {
-  const html = fs.readFileSync(GEN_PATH, 'utf8');
+  const html = mitBibliothekenLesen(GEN_PATH);
   const a = html.indexOf('<script id="qrcode_VivodepotInline">');
   vm.runInContext(html.slice(html.indexOf('>', a) + 1, html.indexOf('</script>', a)), geladen.sandbox);
   return geladen;

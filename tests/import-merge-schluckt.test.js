@@ -96,7 +96,7 @@ test('[Import·Gleiches Kind] ein abweichender Geburtsort aus einer Geburtsurkun
   assert.ok(sektorId, 'es gibt eine Liste der Kinder');
   const feldId = V.bereichRolle(sektorId, 'schutzbefohleneListe');
   const kind = (ort, gleich) => leererPlan({ listen: [{ sektorId, feldId,
-    eintraege: [Object.assign({ _person: { name: 'Mia Probe', birthDate: '2015-04-02', birthPlace: ort } }, gleich ? { _gleichesKind: true } : {})] }] });
+    eintraege: [Object.assign({ _person: { name: 'Mia Probe', birthDate: '2015-04-02', birthPlace: ort } }, gleich ? { _gleichesKind: ['birthDate', 'yearOfBirthIfTheExactDayIs'] } : {})] }] });
   V.importAnwenden(kind('Kiel', false), {});
   const vorher = V.getData().menschen.filter((m) => m.name === 'Mia Probe');
   assert.equal(vorher.length, 1, 'das Kind steht einmal im Register');

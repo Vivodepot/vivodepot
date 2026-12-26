@@ -47,10 +47,10 @@ const abw = (b) => b.fehler.map((f) => f.pfad + ' ' + f.regel).sort();
 test('[Prüfmodul·Studio-Ausgaben] die echten Ausgaben des Studios folgen der Kerndefinition', () => {
   const { sandbox } = ladeGenerator();
   const lauf = (s) => JSON.parse(JSON.stringify(vm.runInContext(s, sandbox)));
-  const q = lauf("vorlageQuestionnaire({ anbieter: { anbieterName: 'Beispiel' }, felder: [{ kennung: 'a', label: 'A', typ: 'text', pflicht: true }] }, null, false)");
+  const q = lauf("templateSheet({ anbieter: { anbieterName: 'Beispiel' }, felder: [{ kennung: 'a', label: 'A', typ: 'text', pflicht: true }] }, null, false)");
   const cs = lauf("modulCodeSystem({ modulTyp: 'institutionsArt', moduleVersion: 1, sprache: 'de', arten: { bank: 'Bank' } })");
-  const qr = lauf("antwortQuestionnaireResponse({ felder: [{ kennung: 'a' }] }, { vollstaendig: true, vorgang: 'v1', felder: [{ label: 'A', wert: 'x' }], fehlend: [] })");
-  const bundle = lauf('_questionnaireDatei([' + JSON.stringify(q) + ',' + JSON.stringify(q) + '])');
+  const qr = lauf("answerSheet({ felder: [{ kennung: 'a' }] }, { vollstaendig: true, vorgang: 'v1', felder: [{ label: 'A', wert: 'x' }], fehlend: [] })");
+  const bundle = lauf('SHEET_STANDARD.file([' + JSON.stringify(q) + ',' + JSON.stringify(q) + '])');
   for (const r of [q, cs, qr, bundle]) {
     const b = pruefe(r);
     assert.equal(b.aussage, true, r.resourceType);

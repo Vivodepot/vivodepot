@@ -11,13 +11,14 @@
      M-4 Fehler mit Ausweg und Ansage                     N-1 44 px  N-3 „Neu öffnen“  N-4 Fokusring
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitLeseStil } = require('../tools/lib/lese-fertigen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ladeLesen } = require('./load-lesen.js');
 
 const REPO = path.join(__dirname, '..');
-const Q = fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
+const Q = mitLeseStil(fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8'));
 const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
 
 /* Der Körper einer Funktion der Lese-App, bis zur nächsten Funktion auf oberster Ebene. */
@@ -76,7 +77,7 @@ test('[Lese-Benutzbarkeit·H-3] nur ein Fehlschlag der Entschlüsselung heißt �
   assert.notEqual(kaputt.name, 'OperationError');
   assert.equal(V._pwFehlerText(kaputt, 1), V.STRINGS.dateiBeschaedigt);
   // Strukturfehler des Zerfall-Lesers und fehlende Felder
-  const s = new Error('Laden: zu einem Umschlag fehlt die Einheit.'); s.__vdStruktur = true;
+  const s = new Error('laden-umschlag-ohne-einheit'); s.__vdStruktur = true;
   assert.equal(V._pwFehlerText(s, 1), V.STRINGS.dateiBeschaedigt);
   assert.equal(V._pwFehlerText(new TypeError("Cannot read properties of undefined (reading 'salt')"), 1), V.STRINGS.dateiBeschaedigt);
   // eine Datei mit veränderten Einheiten (kein Base64): Strukturfehler vor jeder Ableitung, nicht „Passwort passt nicht“.
@@ -86,7 +87,7 @@ test('[Lese-Benutzbarkeit·H-3] nur ein Fehlschlag der Entschlüsselung heißt �
   assert.ok(form && form.__vdStruktur, 'veränderte Einheit ist ein Strukturfehler');
   assert.equal(V._pwFehlerText(form, 1), V.STRINGS.dateiBeschaedigt);
   assert.doesNotThrow(() => V._umschlagFormPruefen({ einheiten: { a: { iv: 'NacREZzonwPYhV9i', ct: 'caQS+JqyN64xAWtN82f9o4f3/w==' } } }));
-  assert.match(fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8'), /_versionsGate\(umschlag\);[^\n]*\n  _umschlagFormPruefen\(umschlag\);/, 'leseDepotUmschlag prüft die Form vor der Ableitung');
+  assert.match(mitLeseStil(fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8')), /_versionsGate\(umschlag\);[^\n]*\n  _umschlagFormPruefen\(umschlag\);/, 'leseDepotUmschlag prüft die Form vor der Ableitung');
   // beide Passwort-Schirme gehen über dieselbe Wahl; die Entschlüsselung ist unverändert
   assert.match(koerper('renderPasswort'), /_pwFehlerText\(err, versuche\)/);
   assert.match(koerper('renderEmpfaengerQrPasswort'), /_pwFehlerText\(err, versuche\)/);
@@ -111,7 +112,8 @@ test('[Lese-Benutzbarkeit·M-2] die Fassung steht am Herkunftsort und folgt dem 
   const W = require('../tools/lese-fassung-schreiben.js');
   const soll = W.fassungAusKern(KERN);
   const { V } = ladeLesen();
-  assert.deepEqual({ name: V.LESE_FASSUNG.name, datum: V.LESE_FASSUNG.datum }, soll,
+  const stand = /^const SCHALEN_STAND = "(v\d+)";$/m.exec(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8'));
+  assert.deepEqual({ name: V.LESE_FASSUNG.name, datum: V.LESE_FASSUNG.datum, stand: stand && stand[1] }, soll,
     'Region LESE-FASSUNG weicht vom Kern ab — node tools/lese-fassung-schreiben.js');
   assert.match(soll.name, /^v\d+\.\d+\.\d+$/);
   assert.match(V.leseFassungHTML(), new RegExp('Fassung ' + soll.name.replace(/\./g, '\\.') + ' vom '));
@@ -119,6 +121,23 @@ test('[Lese-Benutzbarkeit·M-2] die Fassung steht am Herkunftsort und folgt dem 
   // Rot-Beweis: ein anderer SCHALEN_STAND ergibt eine andere Fassung
   const anders = W.fassungAusKern(KERN.replace(/^const SCHALEN_STAND = 'v(\d+)'/m, (m, n) => "const SCHALEN_STAND = 'v" + (Number(n) + 1) + "'"));
   assert.notEqual(anders.name, soll.name);
+});
+
+test('[Lese-Benutzbarkeit·M-2·Rot-Beweis] the next version of the main file: the check is red until the tool has written it into the reader', () => {
+  const W = require('../tools/lese-fassung-schreiben.js');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'lese-fassung-'));
+  try {
+    const next = KERN.replace(/^const SCHALEN_STAND = 'v(\d+)'/m, (m, d) => "const SCHALEN_STAND = 'v" + (Number(d) + 1) + "'");
+    fs.writeFileSync(path.join(dir, 'vivodepot.html'), next);
+    fs.copyFileSync(path.join(REPO, 'vivodepot-lesen.html'), path.join(dir, 'vivodepot-lesen.html'));
+    const run = (...more) => require('node:child_process').spawnSync(process.execPath, [path.join(REPO, 'tools/lese-fassung-schreiben.js'), '--depot', dir, ...more], { encoding: 'utf8' });
+    assert.equal(run('--check').status, 1, 'reader and main file carry different versions and the check stays green');
+    assert.equal(run().status, 0);
+    assert.equal(run('--check').status, 0);
+    const region = W.blockFinden(fs.readFileSync(path.join(dir, 'vivodepot-lesen.html'), 'utf8')).text;
+    const want = W.fassungAusKern(next);
+    assert.ok(region.includes('const SCHALEN_STAND = "' + want.stand + '";') && region.includes('name: "' + want.name + '"'), region);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('[Lese-Benutzbarkeit·M-3] der Passwortschirm sagt der Inhaberin, welches Passwort gilt und wo der Wiederherstellungs-Code hilft', () => {

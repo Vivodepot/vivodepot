@@ -1,0 +1,41 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "vivodepot-datensatz",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "import": {
+    "reihe": 0,
+    "schluessel": [
+      "id",
+      "kategorie",
+      "fachpfad",
+      "nurImport",
+      "label",
+      "akzeptiert",
+      "erkennen",
+      "parse",
+      "einlesenWenn",
+      "einlesen"
+    ],
+    "id": "vivodepot-datensatz",
+    "kategorie": "depot",
+    "fachpfad": true,
+    "nurImport": true,
+    "akzeptiert": ".json,application/json",
+    "erkennen": {
+      "wandler": "vivodepot-datensatz.erkennen@1"
+    },
+    "parse": {
+      "wandler": "vivodepot-datensatz.parse@1"
+    },
+    "einlesenWenn": {
+      "wandler": "vivodepot-datensatz.einlesenWenn@1"
+    },
+    "einlesen": {
+      "wandler": "vivodepot-datensatz.einlesen@1"
+    },
+    "texteGetter": {
+      "label": "importDatensatzLabel"
+    }
+  }
+}

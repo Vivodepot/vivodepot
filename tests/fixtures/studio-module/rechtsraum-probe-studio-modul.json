@@ -13,6 +13,10 @@
    "studio:dokTestament.text"
   ]
  ],
+ "rechtsraumAuswahl": [
+  "living-will",
+  "will"
+ ],
  "blattOhneEintrag": [],
  "anfrageGrundlagen": [
   "studio:ihreEinwilligung.text",

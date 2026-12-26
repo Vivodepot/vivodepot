@@ -169,10 +169,8 @@ test('[Listen-Unterfeld·Wache·Situationsblatt] jedes Listen-Unterfeld, auf das
 test('[Listen-Unterfeld·Wache·Vollexport] Gültigkeit und „ausdrücklich keine" werden nie unter einem Listen-Selektor geschrieben', () => {
   const V = kern();
   const kern_ = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  assert.ok(V.AUSDRUECKLICH_KEINE_FELDER && Object.keys(V.AUSDRUECKLICH_KEINE_FELDER).length, 'AUSDRUECKLICH_KEINE_FELDER ist erreichbar — sonst prüfte die Schleife nichts');
-  for (const [sektor, liste] of Object.entries(V.AUSDRUECKLICH_KEINE_FELDER)) {
-    for (const f of liste) assert.ok(String(f).indexOf('liste:') !== 0, 'ausdrücklich keine an einem Listen-Unterfeld: ' + sektor + ' ' + f);
-  }
+  assert.ok(V.KEINE_ANGABE_FELDER && Object.keys(V.KEINE_ANGABE_FELDER).length, 'KEINE_ANGABE_FELDER ist erreichbar — sonst prüfte die Schleife nichts');
+  for (const k of Object.keys(V.KEINE_ANGABE_FELDER)) assert.match(k, /^[A-Za-z]+\.[A-Za-z0-9]+$/, 'ausdrücklich keine an einem Listen-Unterfeld: ' + k);
   const aufrufe = kern_.match(/feldGueltigkeitZeileHTML\([^)]*\)/g) || [];
   assert.ok(aufrufe.length >= 2, 'Aufrufe gefunden');
   for (const a of aufrufe) {

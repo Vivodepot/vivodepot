@@ -54,7 +54,7 @@ test('[Grundlage·Wählen] eine frühere Angabe steht sichtbar als erste Zeile u
 });
 
 test('[Rot] ohne die Prüfung der Wählbarkeit wird der Altwert angenommen', async () => {
-  const a = '!def.grundlageWaehlbar || sitz.inhalt.vertretungsGrundlage === key';
+  const a = '!def.asGround || sitz.inhalt.vertretungsGrundlage === key';
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
   assert.equal(kern.split(a).length, 2, 'die Stelle steht im Kern');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-grundlage-w-'));

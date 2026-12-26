@@ -16,28 +16,196 @@
       "einlesen",
       "akzeptiert",
       "erkennen",
-      "parse"
+      "parse",
+      "abgleich"
     ],
     "id": "xpersonenstand-geburt",
     "kategorie": "sektor",
     "sektor": {
-      "getter": "xpersonenstand-geburt.sektor@1"
+      "getter": "bereich-mit-rolle@1",
+      "mit": {
+        "rolle": "ankerNameFelder"
+      }
     },
     "nurImport": true,
     "xpsAbgleich": true,
     "einlesen": {
-      "wandler": "xpersonenstand-geburt.einlesen@1"
+      "wandler": "person-details.import@1"
     },
     "akzeptiert": ".xml,application/xml,text/xml",
     "erkennen": {
-      "wandler": "xpersonenstand-geburt.erkennen@1"
+      "wandler": "text-muster.erkennen@1",
+      "mit": {
+        "eines": [
+          {
+            "muster": "xmlns(:[\\w.-]+)?=\"http:\\/\\/xpsw\\.domap\\.de\\/xpsw\\d+\"",
+            "flags": ""
+          }
+        ]
+      }
     },
     "parse": {
-      "wandler": "xpersonenstand-geburt.parse@1"
+      "wandler": "angaben-lesen.parse@1",
+      "mit": {
+        "leser": "xml",
+        "sektor": {
+          "getter": "bereich-mit-rolle@1",
+          "mit": {
+            "rolle": "ankerNameFelder"
+          }
+        },
+        "vorher": {
+          "muster": {
+            "muster": "<(?:[\\w.-]+:)?datenabruf2StA\\.AntwortGeburt(?:Synchron\\.018011|Asynchron\\.018012)[\\s>\\/]",
+            "flags": ""
+          },
+          "ablehnung": "importXpsKeineGeburtsantwort",
+          "grund": "kein-xpersonenstand-geburtsantwort"
+        },
+        "knoten": {
+          "register": "//registernummer",
+          "geburt": "//geburt",
+          "tag": "$geburt//geburtstag",
+          "kind": "//kind",
+          "namen": "$kind//kindNamen"
+        },
+        "quelle": {
+          "trenner": " · ",
+          "verbinden": [
+            "$register//standesamtsname",
+            {
+              "trenner": " ",
+              "verbinden": [
+                "$register/registerart/code",
+                {
+                  "trenner": "/",
+                  "verbinden": [
+                    "$register//erstbeurkundungsjahr",
+                    "$register//eintragsnummer"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "felder": [
+          {
+            "feld": "givenName",
+            "wert": {
+              "stelle": "$namen//vornamen",
+              "wert": [
+                {
+                  "alle": "//name"
+                },
+                "."
+              ]
+            }
+          },
+          {
+            "feld": "birthName",
+            "wert": [
+              {
+                "stelle": "$namen//geburtsname",
+                "wert": [
+                  {
+                    "alle": "//name"
+                  },
+                  "."
+                ]
+              },
+              {
+                "stelle": "$namen//familienname",
+                "wert": [
+                  {
+                    "alle": "//name"
+                  },
+                  "."
+                ]
+              }
+            ]
+          },
+          {
+            "feld": "birthDate",
+            "wert": {
+              "wert": "$tag//jahrMonatTag",
+              "pruefverfahren": "birth-date"
+            }
+          },
+          {
+            "feld": "yearOfBirthIfTheExactDayIs",
+            "wert": {
+              "wert": [
+                "$tag//jahr",
+                "$tag//jahrMonat"
+              ],
+              "muster": {
+                "muster": "^(\\d{4})",
+                "flags": ""
+              },
+              "gruppe": 1,
+              "wennLeer": {
+                "wert": "$tag//jahrMonatTag",
+                "pruefverfahren": "birth-date"
+              }
+            }
+          },
+          {
+            "feld": "birthPlace",
+            "wert": "$geburt//geburtsort"
+          },
+          {
+            "feld": "gender",
+            "wert": {
+              "wert": "$kind//kindGeschlecht/code",
+              "werteAus": {
+                "format": "personenstand",
+                "angabe": "geschlecht"
+              },
+              "schreibung": "klein"
+            }
+          }
+        ],
+        "angaben": {
+          "given": {
+            "stelle": "$namen//vornamen",
+            "wert": [
+              {
+                "alle": "//name"
+              },
+              "."
+            ]
+          },
+          "family": [
+            {
+              "stelle": "$namen//geburtsname",
+              "wert": [
+                {
+                  "alle": "//name"
+                },
+                "."
+              ]
+            },
+            {
+              "stelle": "$namen//familienname",
+              "wert": [
+                {
+                  "alle": "//name"
+                },
+                "."
+              ]
+            }
+          ],
+          "birth": {
+            "wert": "$tag//jahrMonatTag",
+            "pruefverfahren": "birth-date"
+          }
+        }
+      }
     },
     "texteGetter": {
       "label": "importXpsGeburtLabel",
       "quelle": "importXpsGeburtQuelle"
-    }
+    },
+    "abgleich": "eigene"
   }
 }

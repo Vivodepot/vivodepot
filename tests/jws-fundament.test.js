@@ -113,7 +113,7 @@ test('[Klasse-A] T-A-02 Tampering: manipulierter Payload → Verify schlägt feh
 
   const res = await V._verifyJWS(manipuliert, verifyKey, { jetzt: '2026-06-01T00:00:00Z' });
   assert.equal(res.gueltig, false, 'manipulierter Payload darf NICHT gültig sein');
-  assert.match(res.grund, /Signatur ungültig/);
+  assert.match(res.grund, /jws-signatur-ungueltig/);
 });
 
 test('[Klasse-A] T-A-03 Ablauf: abgelaufenes VC → Verify lehnt ab', async () => {
@@ -126,7 +126,7 @@ test('[Klasse-A] T-A-03 Ablauf: abgelaufenes VC → Verify lehnt ab', async () =
   const res = await V._verifyJWS(jws, verifyKey, { jetzt: '2026-05-31T00:00:00Z' });
   assert.equal(res.gueltig, false, 'abgelaufenes VC darf NICHT gültig sein');
   assert.equal(res.abgelaufen, true);
-  assert.match(res.grund, /abgelaufen/);
+  assert.match(res.grund, /jws-abgelaufen:/);
 });
 
 test('[Klasse-A] T-A-03b Vorgültigkeit: VC vor validFrom/nbf → Verify lehnt ab', async () => {
@@ -139,7 +139,7 @@ test('[Klasse-A] T-A-03b Vorgültigkeit: VC vor validFrom/nbf → Verify lehnt a
   const resF = await V._verifyJWS(await V._signJWS(vcFuture, signKey), verifyKey, { jetzt: '2026-05-31T00:00:00Z' });
   assert.equal(resF.gueltig, false, 'VC vor Gültigkeitsbeginn darf NICHT gültig sein');
   assert.equal(resF.vorGueltigkeit, true);
-  assert.match(resF.grund, /noch nicht gültig/);
+  assert.match(resF.grund, /jws-noch-nicht-gueltig:/);
 
   // nbf (JWT, Sekunden) in der Zukunft → noch nicht gültig.
   const vcNbf = baueProviderVC(); vcNbf.nbf = Math.floor(new Date('2027-01-01T00:00:00Z').getTime() / 1000);
@@ -169,7 +169,7 @@ test('[Klasse-A] alg-/Schlüssel-Mismatch: falscher Schlüssel → Verify lehnt 
   const ecPub = await V._jwsImportVerifyKey(await webcrypto.subtle.exportKey('jwk', ec.publicKey));
   const res2 = await V._verifyJWS(jws, ecPub, { jetzt: '2026-06-01T00:00:00Z' });
   assert.equal(res2.gueltig, false, 'alg-Mismatch muss abgelehnt werden');
-  assert.match(res2.grund, /alg-Mismatch/);
+  assert.match(res2.grund, /jws-alg-ungleich:/);
 });
 
 test('[Klasse-A] T-A-04 Anker-Naht: Laufzeit prüft gegen Produktiv-Anker, Tests injizieren den Sentinel', async () => {

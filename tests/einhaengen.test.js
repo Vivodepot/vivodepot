@@ -173,7 +173,7 @@ test('Einhängen ohne Sitzungs-Akteur wirft — keine namenlose Aufnahme, kein E
   const datei = await blackboxEchterExport();
   const { V } = ladeKern();
   await V.depotAnlegen(PW_D);   // KEIN akteurSelbstErklaeren
-  assert.throws(() => V.subDepotEinhaengen(datei, {}), /Sitzungs-Akteur|U2-ADR-005/);
+  assert.throws(() => V.subDepotEinhaengen(datei, {}), { code: 'kein-akteur' });
   assert.equal(V.getData().verwalteteDepots.length, 0, 'kein Eintrag bei fehlgeschlagenem Einhängen');
 });
 
@@ -182,7 +182,7 @@ test('Kollision: dieselbe depotUUID wird nicht stillschweigend überschrieben', 
   const { V } = await empfaenger();
   V.subDepotEinhaengen(datei, { bezeichnung: 'erste Aufnahme', inhaberin: 'B' });
   assert.throws(() => V.subDepotEinhaengen(datei, { bezeichnung: 'zweite Aufnahme', inhaberin: 'B' }),
-    /bereits in Verwaltung|depotUUID/i, 'zweites Einhängen derselben UUID abgelehnt');
+    { code: 'bereits-verwaltet' }, 'zweites Einhängen derselben UUID abgelehnt');
   assert.equal(V.getData().verwalteteDepots.length, 1, 'nur ein Eintrag');
   assert.equal(V.getData().verwalteteDepots[0].bezeichnung, 'erste Aufnahme', 'erster Eintrag unverändert');
 });

@@ -11,6 +11,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const crypto = require('node:crypto');
 const os = require('node:os');
 const path = require('node:path');
 const S = require('../tools/sbom-pflegen.js');
@@ -37,8 +38,9 @@ test('[SBOM·Fremdstellen] Wortlisten, IHE-Value-Sets, HL7-Terminologie und IHE 
 });
 
 test('[SBOM·Fremdstellen] jedes HL7-System im Kern ist belegt (CC0) oder steht als offen', () => {
-  const genutzt = [...S.hl7SystemeImKern(KERN).keys()];
-  assert.ok(genutzt.length >= 12, 'Positivkontrolle: der Kern nennt die HL7-Systeme');
+  // Die festen Codes der FHIR-Ausgaben stehen seit 23.12.2026 in Format- und Inhaltsmodulen; gelesen wird alles, wie im Werkzeug.
+  const genutzt = [...S.hl7SystemeImKern(KERN + '\n' + S.fhirCodesAusModulen(REPO)).keys()];
+  assert.ok(genutzt.length >= 12, 'Positivkontrolle: Kern und Format-Modul nennen die HL7-Systeme');
   for (const id of genutzt) assert.ok(S.HL7_THO_CC0.includes(id) || S.HL7_THO_OFFEN.includes(id), id);
 });
 
@@ -59,12 +61,16 @@ test('[SBOM·Fremdstellen·Rot-Beweis] ein neues HL7-System ohne Lizenzbeleg bri
   assert.doesNotThrow(() => S.erzeugeSBOM(KERN, bisherig, REPO), 'Gegenprobe: der echte Kern erzeugt');
 });
 
-test('[SBOM·Fremdstellen·Rot-Beweis] ohne Terminologie-Block oder mit leerer Wortliste bricht die Erzeugung ab', () => {
-  const ohneBlock = KERN.replace('/* @vd-terminologie isik ', '/* entfernt ');
-  assert.throws(() => S.erzeugeSBOM(ohneBlock, SBOM, REPO), /@vd-terminologie isik/);
+test('[SBOM·Fremdstellen·Rot-Beweis] ohne die Begriffe des Format-Moduls ISiK oder mit leerer Wortliste bricht die Erzeugung ab', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-sbom-fremd-'));
   try {
     fs.mkdirSync(path.join(tmp, 'tools'));
+    fs.mkdirSync(path.join(tmp, 'tools', 'format-module'));
+    const isik = JSON.parse(lies('tools/format-module/isik-format-modul.json'));
+    delete isik.begriffe.isik;
+    fs.writeFileSync(path.join(tmp, 'tools', 'format-module', 'isik-format-modul.json'), JSON.stringify(isik));
+    assert.throws(() => S.isikBegriffeAusModul(tmp), /die Begriffe fehlen/);
+    assert.match(S.isikBegriffeAusModul(REPO), /"code":"PATD"/);
     const modul = JSON.parse(lies('tools/textsatz-de-modul.json'));
     modul.texte['strings:passwortWortliste.text'] = ' ';
     fs.writeFileSync(path.join(tmp, 'tools', 'textsatz-de-modul.json'), JSON.stringify(modul));
@@ -88,6 +94,7 @@ const TPL_EINTRAG = Object.freeze({
   'code-liste-iso4217': /^ {2}• ISO 4217 \(systemId=iso4217\)/m, 'code-liste-loinc': /^ {2}• LOINC \(systemId=loinc\)/m,
   'code-liste-snomed-allergen': /^ {2}• SNOMED CT — Global Patient Set/m, 'terminologie-kbv-nfd-runaway-risk': /^ {2}• KBV MIO Patientenkurzakte/m,
   'terminologie-ihe-xds-value-sets': /^ {2}• IHE Deutschland — Value Sets for XDS/m, 'terminologie-ihe-formatcode': /^ {2}• IHE formatcode/m,
+  'unicode-confusables': /^\d+\) Unicode confusables/m,
   'terminologie-hl7-tho': /^ {2}• HL7 Terminology \(THO\)/m, 'fhir-ig-regelauszug': /^ {2}• FHIR-Regelauszug/m, 'fhir-pruefmodul-studio-ausgaben': /^ {2}• Prüfmodul Studio-Ausgaben/m, 'ucum-essence': /^ {2}• UCUM \(Unified Code for Units of Measure\)/m,
   'code-liste-esco': /^ {4}esco — /m, 'code-liste-xoev-rollencode': /^ {4}xoev-rollencode — /m,
   'code-liste-destatis-staatsangehoerigkeit': /^ {2}• Staatsangehörigkeit \(systemId=destatis-staatsangehoerigkeit\)/m,
@@ -135,4 +142,52 @@ test('[SBOM·Fremdstellen·beide Richtungen·Rot-Beweis] fehlt eine Seite, melde
   assert.deepEqual(sbomTplLuecken({ ...SBOM, components: SBOM.components.concat([{ name: 'neu-ohne-eintrag' }]) }, tpl), ['SBOM-Komponente ohne Zuordnung: neu-ohne-eintrag']);
   // Ohne die Region im Kern bricht die Erzeugung ab, statt das Farbprofil still wegzulassen.
   assert.throws(() => S.erzeugeSBOM(KERN.replace('const _PDF_ICC_SRGB2014_B64 = ', 'const _X = '), SBOM, REPO), /PDF-ICC-B64/);
+});
+
+/* ── Unicode data in the issuer ─────────────────────────────────────────────────────────────────────────────────────
+   The issuer carries letters from confusables.txt (UTS #39). The Unicode License v3 asks for its copyright and permission notice with every copy or in
+   the documentation of the copy. The probe holds it in NOTICE.md, THIRD_PARTY_LICENSES and the SBOM; the license text is compared by its checksum with
+   https://www.unicode.org/license.txt (read 25.12.2026). */
+const UNICODE_LICENSE_SHA256 = 'e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96';
+const UNICODE_COPYRIGHT = 'Copyright \u00a9 1991-2026 Unicode, Inc.';
+const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
+/* The section of THIRD_PARTY_LICENSES, and in it the license from its first line to the end, without the indent. */
+function unicodeSection(licenses) {
+  const from = licenses.search(/^\d+\) Unicode confusables/m);
+  return from < 0 ? '' : licenses.slice(from).split(/\n-{70,}\n/)[0];
+}
+function unicodeLicenseText(section) {
+  const from = section.indexOf('   UNICODE LICENSE V3');
+  return from < 0 ? '' : section.slice(from).replace(/^ {3}/gm, '').trimEnd() + '\n';
+}
+function unicodeGaps({ letters, notice, licenses, sbom, module }) {
+  const list = [], section = unicodeSection(licenses);
+  if (!notice.includes(UNICODE_COPYRIGHT) || !notice.includes('Unicode-3.0')) list.push('NOTICE.md');
+  if (!section.includes('SPDX-License-Identifier: Unicode-3.0')) list.push('THIRD_PARTY_LICENSES: entry');
+  if (sha256(unicodeLicenseText(section)) !== UNICODE_LICENSE_SHA256) list.push('THIRD_PARTY_LICENSES: license text');
+  const part = sbom.components.find((c) => c.name === 'unicode-confusables');
+  if (!part || part.licenses[0].license.id !== 'Unicode-3.0') list.push('SBOM: component');
+  else if (part.hashes[0].content !== sha256(JSON.stringify(letters))) list.push('SBOM: checksum');
+  if (!String(module.license).includes(UNICODE_COPYRIGHT)) list.push('module: license');
+  for (const sign of Object.values(module.ownLetters || {}).join('')) {
+    if (!section.includes('U+' + sign.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'))) list.push('own sign not named: ' + sign);
+  }
+  return list;
+}
+const unicodeNow = () => ({ letters: S.unicodeConfusables(), notice: lies('NOTICE.md'), licenses: lies('THIRD_PARTY_LICENSES'), sbom: JSON.parse(lies('vivodepot.sbom.cdx.json')), module: JSON.parse(lies('tools/letter-lookalikes-modul.json')) });
+
+test('[Unicode license] NOTICE.md, THIRD_PARTY_LICENSES, the SBOM and the module carry the copyright and the license', () => {
+  assert.deepEqual(unicodeGaps(unicodeNow()), []);
+});
+
+test('[Unicode license\u00b7Rot-Beweis] a missing or changed notice is found in each place', () => {
+  const e = unicodeNow(), without = (text, part) => text.split(part).join('');
+  assert.deepEqual(unicodeGaps({ ...e, notice: without(e.notice, UNICODE_COPYRIGHT) }), ['NOTICE.md']);
+  assert.deepEqual(unicodeGaps({ ...e, licenses: e.licenses.replace('Permission is hereby granted, free of charge, to any person obtaining a\n   copy of data files', 'Permission is granted to any person obtaining a\n   copy of data files') }), ['THIRD_PARTY_LICENSES: license text']);
+  assert.deepEqual(unicodeGaps({ ...e, licenses: without(e.licenses, unicodeSection(e.licenses)) }).slice(0, 2), ['THIRD_PARTY_LICENSES: entry', 'THIRD_PARTY_LICENSES: license text']);
+  assert.deepEqual(unicodeGaps({ ...e, sbom: { components: e.sbom.components.filter((c) => c.name !== 'unicode-confusables') } }), ['SBOM: component']);
+  assert.deepEqual(unicodeGaps({ ...e, letters: { ...e.letters, v: 'x' } }), ['SBOM: checksum']);
+  assert.deepEqual(unicodeGaps({ ...e, module: { ...e.module, license: '' } }), ['module: license']);
+  assert.deepEqual(unicodeGaps({ ...e, module: { ...e.module, ownLetters: { a: '\u0251' } } }), ['own sign not named: \u0251']);
 });

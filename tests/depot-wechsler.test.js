@@ -23,7 +23,7 @@ function funde(kern) {
   const a = kern.indexOf('function _depotWechslerAufbauen(');
   const rumpf = a < 0 ? '' : kern.slice(a, kern.indexOf('\nfunction depotMenueVerdrahten(', a));
   if (!/STRINGS\.depotMenueTitel/.test(rumpf)) aus.push('D05: keine Überschrift „Depot wechseln“');
-  if (!/verwalteteDepots/.test(rumpf) || !/SUB_ROLLE_TEXT/.test(rumpf) || !/flowSubKontextBetreten\(d\.depotUUID\)/.test(rumpf)) aus.push('D06: verwaltete Depots fehlen oder ohne Rolle/Wechsel');
+  if (!/verwalteteDepots/.test(rumpf) || !/_roleText\(_beziehungZuLesen\(d\)\)/.test(rumpf) || !/flowSubKontextBetreten\(d\.depotUUID\)/.test(rumpf)) aus.push('D06: verwaltete Depots fehlen oder ohne Rolle/Wechsel');
   if (!/STRINGS\.depotMenueAnlegen/.test(rumpf) || !/flowSubDepotAnlegen\(\)/.test(rumpf)) aus.push('D07: kein „Sub-Depot anlegen“');
   if (!/const eintraege = \(zurueck \? \[zurueck\] : \[\]\)\.concat\(wechsler, /.test(kern)) aus.push('Tastatur: die neuen Einträge stehen nicht in der Pfeiltasten-Reihe');
   return aus;

@@ -13,7 +13,7 @@
      T-A-04 Sentinel    — istTestSentinelKey erkennt den Sentinel (rote Markierung).
      T-A-05 Submission  — beispiel-submission.json importieren → Anbieter-Daten
                           korrekt übernommen, VC ausstellbar & verifizierbar.
-     T-A-06 Integrität  — VdCrypto-Block-Hash des Issuers == Kern (4cd539cd…);
+     T-A-06 Integrität  — VdCrypto-Block-Hash des Issuers == Kern (e0d98065…);
                           JWS-Block byte-identisch zum Kern.
 
    Der zum eingebetteten Test-Sentinel-PUBLIC-Key gehörende PRIVATE-Key liegt
@@ -98,7 +98,7 @@ test('[Klasse-A] T-A-02 Tampering: manipulierter Payload → Verify schlägt feh
 
   const res = await V._verifyJWS(manipuliert, verifyKey, { jetzt: '2026-06-01T00:00:00Z' });
   assert.equal(res.gueltig, false, 'manipulierter Payload darf NICHT gültig sein');
-  assert.match(res.grund, /Signatur ungültig/);
+  assert.match(res.grund, /jws-signatur-ungueltig/);
 });
 
 test('[Klasse-A] T-A-03 Ablauf: abgelaufenes VC → Verify lehnt ab', async () => {
@@ -112,7 +112,7 @@ test('[Klasse-A] T-A-03 Ablauf: abgelaufenes VC → Verify lehnt ab', async () =
   const res = await V._verifyJWS(jws, verifyKey, { jetzt: '2026-05-31T00:00:00Z' });
   assert.equal(res.gueltig, false, 'abgelaufenes VC darf NICHT gültig sein');
   assert.equal(res.abgelaufen, true);
-  assert.match(res.grund, /abgelaufen/);
+  assert.match(res.grund, /jws-abgelaufen:/);
 });
 
 test('[Klasse-A] T-A-03b Vorgültigkeit: VC vor validFrom/nbf → Verify lehnt ab', async () => {
@@ -125,7 +125,7 @@ test('[Klasse-A] T-A-03b Vorgültigkeit: VC vor validFrom/nbf → Verify lehnt a
   const resF = await V._verifyJWS(await V.stelleProviderCredentialAus(vcFuture, signKey), verifyKey, { jetzt: '2026-05-31T00:00:00Z' });
   assert.equal(resF.gueltig, false, 'VC vor Gültigkeitsbeginn darf NICHT gültig sein');
   assert.equal(resF.vorGueltigkeit, true);
-  assert.match(resF.grund, /noch nicht gültig/);
+  assert.match(resF.grund, /jws-noch-nicht-gueltig:/);
 
   // nbf (JWT, Sekunden) in der Zukunft → noch nicht gültig.
   const vcNbf = V.baueProviderVC(anbieterFixture()); vcNbf.nbf = Math.floor(new Date('2027-01-01T00:00:00Z').getTime() / 1000);
@@ -354,7 +354,7 @@ test('[Stapel] ohne Bestätigung wird nicht ausgestellt — F-7 wird nicht erset
   const zeilen = V.stapelPruefen([stapelPaket(1), stapelPaket(2)]);
   zeilen[0].bestaetigt = true;            // nur der erste
   const key = await webcrypto.subtle.importKey('jwk', SENTINEL_PRIVATE_JWK, { name: 'Ed25519' }, false, ['sign']);
-  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { anbieterPruefung: { abgeschaltet: true } });
+  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { verzeichnis: V.officeRegisterNew(), anbieterPruefung: { abgeschaltet: true } });
   assert.equal(lauf.ausgestellt, 1);
   assert.equal(lauf.uebersprungen, 1);
   assert.equal(lauf.zeilen[1].ausgestellt, false);
@@ -369,7 +369,7 @@ test('[Stapel] ein ungültiger Eintrag hält den Durchlauf NICHT an — er wird 
   const zeilen = V.stapelPruefen([stapelPaket(1), { kaputt: true }, stapelPaket(3)]);
   for (const z of zeilen) if (z.gueltig) z.bestaetigt = true;
   const key = await webcrypto.subtle.importKey('jwk', SENTINEL_PRIVATE_JWK, { name: 'Ed25519' }, false, ['sign']);
-  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { anbieterPruefung: { abgeschaltet: true } });
+  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { verzeichnis: V.officeRegisterNew(), anbieterPruefung: { abgeschaltet: true } });
   assert.equal(lauf.gesamt, 3);
   assert.equal(lauf.ausgestellt, 2, 'die gültigen Einträge NACH dem Fehler müssen ausgestellt sein');
   assert.equal(lauf.uebersprungen, 1);
@@ -384,7 +384,7 @@ test('[Stapel] jedes ausgestellte Zertifikat verifiziert wirklich gegen den Anke
   const zeilen = V.stapelPruefen([stapelPaket(1), stapelPaket(2), stapelPaket(3)]);
   for (const z of zeilen) z.bestaetigt = true;
   const key = await webcrypto.subtle.importKey('jwk', SENTINEL_PRIVATE_JWK, { name: 'Ed25519' }, false, ['sign']);
-  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), {
+  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { verzeichnis: V.officeRegisterNew(),
     anbieterPruefung: { abgeschaltet: true },
     issuanceDate: '2026-05-31T12:00:00Z', expirationDate: '2027-11-30T12:00:00Z',
   });
@@ -407,7 +407,7 @@ test('[Stapel] der Sentinel-Stolperdraht steht an JEDER Zeile, nicht nur an der 
   const zeilen = V.stapelPruefen([stapelPaket(1), stapelPaket(2), stapelPaket(3)]);
   for (const z of zeilen) z.bestaetigt = true;
   const key = await webcrypto.subtle.importKey('jwk', SENTINEL_PRIVATE_JWK, { name: 'Ed25519' }, false, ['sign']);
-  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { istTestSentinel: true, anbieterPruefung: { abgeschaltet: true } });
+  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { verzeichnis: V.officeRegisterNew(), istTestSentinel: true, anbieterPruefung: { abgeschaltet: true } });
   assert.equal(lauf.ausgestellt, 3);
   for (const z of lauf.zeilen) {
     assert.equal(z.istTestSentinel, true, 'Zeile ' + z.nr + ' trägt die Sentinel-Markierung nicht');
@@ -415,7 +415,7 @@ test('[Stapel] der Sentinel-Stolperdraht steht an JEDER Zeile, nicht nur an der 
   // Rot-Beleg-Gegenprobe: ohne Sentinel-Schlüssel trägt keine Zeile die Markierung.
   const zeilen2 = V.stapelPruefen([stapelPaket(9)]);
   zeilen2[0].bestaetigt = true;
-  const ohne = await V.stapelAusstellen(zeilen2, (vc) => V.stelleProviderCredentialAus(vc, key), { anbieterPruefung: { abgeschaltet: true } });
+  const ohne = await V.stapelAusstellen(zeilen2, (vc) => V.stelleProviderCredentialAus(vc, key), { verzeichnis: V.officeRegisterNew(), anbieterPruefung: { abgeschaltet: true } });
   assert.equal(ohne.zeilen[0].istTestSentinel, false);
 });
 
@@ -425,7 +425,7 @@ test('[Stapel] das Audit-Log bekommt einen Eintrag je Ausstellung — und keinen
   for (const z of zeilen) if (z.gueltig) z.bestaetigt = true;
   const key = await webcrypto.subtle.importKey('jwk', SENTINEL_PRIVATE_JWK, { name: 'Ed25519' }, false, ['sign']);
   const gestempelt = [];
-  await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), {
+  await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { verzeichnis: V.officeRegisterNew(),
     anbieterPruefung: { abgeschaltet: true },
     stempelFn: (e) => gestempelt.push(e), alg: 'EdDSA',
   });
@@ -440,7 +440,7 @@ test('[Stapel] das Bündel trägt nur die ausgestellten — kein Platz ohne Inha
   const zeilen = V.stapelPruefen([stapelPaket(1), { kaputt: true }, stapelPaket(3)]);
   for (const z of zeilen) if (z.gueltig) z.bestaetigt = true;
   const key = await webcrypto.subtle.importKey('jwk', SENTINEL_PRIVATE_JWK, { name: 'Ed25519' }, false, ['sign']);
-  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { anbieterPruefung: { abgeschaltet: true } });
+  const lauf = await V.stapelAusstellen(zeilen, (vc) => V.stelleProviderCredentialAus(vc, key), { verzeichnis: V.officeRegisterNew(), anbieterPruefung: { abgeschaltet: true } });
   const buendel = V.stapelBuendel(lauf);
   assert.equal(buendel.anzahl, 2);
   assert.equal(buendel.zertifikate.length, 2);
@@ -461,7 +461,7 @@ test('[Stapel] ein Signaturfehler trifft nur seine Zeile, nicht den Durchlauf', 
     n++;
     if (n === 2) throw new Error('Wegwerf-Fehler zur Probe');
     return V.stelleProviderCredentialAus(vc, key);
-  }, { anbieterPruefung: { abgeschaltet: true } });
+  }, { verzeichnis: V.officeRegisterNew(), anbieterPruefung: { abgeschaltet: true } });
   assert.equal(lauf.ausgestellt, 2);
   assert.equal(lauf.zeilen[1].ausgestellt, false);
   assert.match(lauf.zeilen[1].grund, /Signatur fehlgeschlagen: Wegwerf-Fehler zur Probe/);
@@ -497,7 +497,7 @@ test('[Stapel·Anbieterprüfung] ohne Prüfung und ohne Abschaltung wird nichts 
   let signiert = 0;
   const key = await webcrypto.subtle.importKey('jwk', SENTINEL_PRIVATE_JWK, { name: 'Ed25519' }, false, ['sign']);
   for (const block of [undefined, null, { methode: 'zuruf' }, { abgeschaltet: 'ja' }]) {
-    const lauf = await V.stapelAusstellen(zeilen, (vc) => { signiert++; return V.stelleProviderCredentialAus(vc, key); }, { anbieterPruefung: block });
+    const lauf = await V.stapelAusstellen(zeilen, (vc) => { signiert++; return V.stelleProviderCredentialAus(vc, key); }, { verzeichnis: V.officeRegisterNew(), anbieterPruefung: block });
     assert.equal(lauf.ausgestellt, 0, JSON.stringify(block));
     assert.equal(lauf.uebersprungen, 2);
     assert.match(lauf.zeilen[0].grund, /Anbieterprüfung/);
@@ -513,7 +513,7 @@ test('[Stapel·Anbieterprüfung] mit Prüfung steht sie im Zertifikat, mit Absch
   for (const block of [pruefung, { abgeschaltet: true }]) {
     const zeilen = V.stapelPruefen([stapelPaket(1)]);
     zeilen[0].bestaetigt = true;
-    const lauf = await V.stapelAusstellen(zeilen, (vc) => { gesehen.push(vc.credentialSubject); return V.stelleProviderCredentialAus(vc, key); }, { anbieterPruefung: block });
+    const lauf = await V.stapelAusstellen(zeilen, (vc) => { gesehen.push(vc.credentialSubject); return V.stelleProviderCredentialAus(vc, key); }, { verzeichnis: V.officeRegisterNew(), anbieterPruefung: block });
     assert.equal(lauf.ausgestellt, 1);
   }
   assert.deepEqual(JSON.parse(JSON.stringify(gesehen[0].anbieterPruefung)), pruefung);   // Objekt aus dem Aussteller-Kontext

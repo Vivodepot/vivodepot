@@ -55,7 +55,7 @@ function dummyLuecken(html, S) {
     ['D30 Anlässe', 'class="uebersicht-kachel" data-anlass='],
     ['D31 Alle Anlässe', 'data-uebersicht-alle-anlaesse="1"'],
     ['D32 Zuletzt geändert', 'data-uebersicht-zuletzt="1"'],
-    ['D33 Notfall', 'data-uebersicht-notfall-ansehen="1"'],
+    ['D33 Notfall', 'data-overview-quick-open="1"'],
   ];
   return marken.filter(([, m]) => !html.includes(m)).map(([n]) => n);
 }
@@ -107,7 +107,7 @@ test('[U-3·Herkunft] eingelesen von der Stelle, eine eigene Angabe ohne Herkunf
   const z = V.uebersichtZuletztGeaendert(3);
   assert.equal(z[0].feldId, 'email', 'die jüngste zuerst');
   const html = V._uebersichtHTML();
-  assert.ok(html.includes(S.urheberEingelesen + ' ' + S.urheberVon + ' Praxis Beispiel'), 'eingelesen von der Stelle');
+  assert.ok(html.includes(S.urheberEingelesenVon.replace('{stelle}', 'Praxis Beispiel')), 'eingelesen von der Stelle');
   u.identity.firstName = [{ zeitpunkt: '2098-01-01T10:00:00Z', eigenschaft: 'selbst', eingabeArt: 'manuell' }];
   const zeilen = [...V._uebersichtHTML().matchAll(/<span class="uebersicht-rechts">([^<]*)<\/span>/g)].map((m) => m[1]);
   assert.ok(zeilen.length >= 2, 'zwei Zeilen');
@@ -155,7 +155,7 @@ test('[U-3·Wege] jeder Knopf der Übersicht ruft einen vorhandenen Weg', () => 
   assert.ok(i >= 0);
   const rumpf = src.slice(i, src.indexOf('\n}\n', i));
   for (const ruf of ["oeffneAnfrage(b.getAttribute('data-anfrage-oeffnen'))", "waehleAnlass(b.getAttribute('data-anlass'))", 'oeffneErledigen()',
-    'oeffneSektorFeld(sektorId, feldId)', 'geheZuNotfall()', "oeffneSektor(b.getAttribute('data-sektor'))"]) {
+    'oeffneSektorFeld(sektorId, feldId)', 'openQuickView()', "oeffneSektor(b.getAttribute('data-sektor'))"]) {
     assert.ok(rumpf.includes(ruf), ruf);
   }
 });
@@ -165,7 +165,9 @@ test('[U-3·Lupe] das Suchfeld trägt die Lupe als Zeichen ohne Text (D87)', () 
   const i = src.indexOf("const sucheHtml = '<div class=\"suche-feld\">' +");
   assert.ok(i >= 0, 'Vorbedingung: das Suchfeld steht im Kern');
   const feld = src.slice(i, src.indexOf("'<input type=\"text\" id=\"suche-eingabe\"", i));
-  assert.match(feld, /<svg class="suche-lupe"[^>]*aria-hidden="true"/, 'Lupe vor dem Eingabefeld, für Vorlesehilfen verborgen');
+  assert.match(feld, /svgSymbol\('searchField', 'suche-lupe', 'iconText'\)/, 'Lupe vor dem Eingabefeld');
+  const i2 = src.indexOf('function svgSymbol('), symbol = src.slice(i2, src.indexOf('\n}\n', i2));
+  assert.match(symbol, /aria-hidden="true" focusable="false"/, 'das Zeichen ist für Vorlesehilfen verborgen');
 });
 
 /* Start nach dem Öffnen (A01): jeder Weg, der ein vorhandenes Depot öffnet, ruft nach dem Eintritt den Start auf der Übersicht;

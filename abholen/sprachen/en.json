@@ -1,7 +1,8 @@
 {
   "sprache": "en",
+  "schreibrichtung": "ltr",
   "titel": "Retrieve health data",
-  "einleitung": "Retrieves your health data from a healthcare provider and saves it as a file. Open the file in Vivodepot under Import.",
+  "einleitung": "Retrieves your health data from a healthcare provider and saves it as a file. Open the file in {name} under Import.",
   "einrichtung": "Provider",
   "andereAdresse": "Other provider (FHIR address)",
   "zurAuswahl": "Back to the list of providers",
@@ -9,9 +10,12 @@
   "anmelden": "Sign in and retrieve",
   "laeuft": "Retrieving data …",
   "abgeholt": "Retrieved: {anzahl} entries",
+  "aufzaehlungWeiter": "{a}, {b}",
   "nichtAngeboten": "Not offered: {liste}",
   "dateiSpeichern": "Save file",
   "dokumentSpeichern": "Save document: {titel}",
+  "dateiname": "retrieved-{einrichtung}-{tag}",
+  "dateinameDokument": "retrieved-{einrichtung}-{tag}-document-{nr}",
   "abmelden": "Sign out",
   "abgemeldet": "Signed out.",
   "fehler": {

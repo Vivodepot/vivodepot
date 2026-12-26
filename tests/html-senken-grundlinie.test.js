@@ -38,6 +38,12 @@ test('[HTML-Senken·Rot-Beweis] eine neue Senke mit einem Wert wird gefunden, fe
   assert.equal(G.abgleichen(s, { eintraege: [...gl.eintraege, { datei: 'probe.js', abdruck: 'x', anzahl: 1, grund: G.OFFEN }] }).ohneGrund.length, 1);
 });
 
+test('[HTML-Senken·Quelldatei·Rot-Beweis] eine Senke in einer Quelldatei ist neu, unter ihrer Datei und Funktion', () => {
+  const { textsWithPlanted } = require('./helfer/source-functions.js');
+  const ist = senken(REPO, textsWithPlanted('outputs/contact-card.js', 'function added(el, d) { el.innerHTML = d.name; }'));
+  assert.deepEqual(G.abgleichen(ist, G.lesen(REPO)).neu.map((s) => s.datei + ' ' + s.funktion), ['outputs/contact-card.js added']);
+});
+
 /* Senken ohne Probe (13.10.2026, Befund FREMDTEXT-KLASSE-NUR-EIN-REGISTER): der Grund einer Senke ist Prosa. Wo eine Probe
    die Senke mit fremdem Text fährt, steht sie im Feld `probe` des Eintrags. Die Zahl der Einträge ohne Probe steht als
    `ohneProbeDeckel` in tools/html-senken-grundlinie.json und darf nur sinken: genau gleich, nicht kleiner-gleich, damit

@@ -3,7 +3,7 @@
    Gesamt-PDF als ein Fließtext „…; …“. Jetzt steht je Eintrag ein Block, je Teil eine Zeile „Beschriftung: Wert“; eine
    Beschriftung, die auf „?“ endet, bekommt keinen Doppelpunkt; die Unterbeschriftung wiederholt den Namen der Gruppe nicht
    („BundID — E-Mail-Adresse“ steht unter „BundID“ als „E-Mail-Adresse“). Die eingebettete Datenfassung bleibt wortgleich:
-   `eintraege` ist nicht aufzählbar. Gemessen am Text, den zeichneVollDepotPdf an einen schlanken jsPDF-Stub schreibt. */
+   `eintraege` ist nicht aufzählbar. Gemessen am Text, den drawFlowSheet an einen schlanken jsPDF-Stub schreibt. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
@@ -35,7 +35,7 @@ async function depotMitListen() {
 
 function gezeichnet(V) {
   const doc = fakeDoc();
-  V.zeichneVollDepotPdf(doc, V.vollDepotModell({ sensibel: true }), V.vollDepotPdfMeta());
+  V.drawFlowSheet(doc, 'depot', V.vollDepotModell({ sensibel: true }), V.vollDepotPdfMeta());
   return doc._texte();
 }
 

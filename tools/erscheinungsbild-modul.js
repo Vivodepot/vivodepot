@@ -24,6 +24,11 @@
      node tools/erscheinungsbild-modul.js                    → baut tools/erscheinung/erscheinungsbild-heute-modul.json
      node tools/erscheinungsbild-modul.js --check            → Exit 1, wenn das Modul nicht dem Bau aus der Quelle entspricht
      node tools/erscheinungsbild-modul.js --quelle <css> --ziel <json> --id <id> [--schriften <json>]   → anderes Profil
+       --zustand-anzeige <display>   Angabe `zustandAnzeige` eines Aussteller-Moduls (gelesen von tools/lib/issuer-fertigen.js)
+
+   WERT `ab-werk`. Ein Token mit diesem Wert nimmt ihn aus der einen Definition statt aus einer zweiten Kopie: aus dem
+   Ab-Werk-Erscheinungsbild (ERSCHEINUNGSBILD_AB_WERK_PFAD), sonst aus den Grundwerten der Gestaltungsdefinition
+   (tools/erscheinung/definition.json). Verweise sind aufgelöst; die Ebenen `dunkel` und `hochkontrast` füllt der Bau selbst.
    ═══════════════════════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -75,6 +80,43 @@ function stilBauen({ reihenfolge = STIL_REIHENFOLGE, ordner = STIL_ORDNER } = {}
   return stil;
 }
 
+/* Die Abschnitte `pdf` (Farben, Stufen, Schriftgrade und Strichstärken der PDF) `farbwerte` (feste Farben, gegen die der Kern
+   rechnet) und `zeichen` (Programmzeichen fremder Standards) stehen in einer JSON-Quelle je Abschnitt und gelten für jedes Erscheinungsbild der Haupt-App; `_beschreibung` bleibt in
+   der Quelle. Das Modul des Studios trägt davon allein, was sein PDF braucht: Maße (STUDIO_MASSE), Blatt und Listenpunkt, aus derselben Quelle; ein Modul der Lese-App keinen. */
+const ABSCHNITT_QUELLEN = Object.freeze({
+  pdf: path.join(REPO, 'tools', 'erscheinung', 'pdf.json'),
+  farbwerte: path.join(REPO, 'tools', 'erscheinung', 'farbwerte.json'),
+  zeichen: path.join(REPO, 'tools', 'erscheinung', 'zeichen.json'),
+  symbols: path.join(REPO, 'tools', 'erscheinung', 'symbols.json'),
+  glyphs: path.join(REPO, 'tools', 'erscheinung', 'glyphs.json'),
+  measures: path.join(REPO, 'tools', 'erscheinung', 'measures.json'),
+});
+// The studio brings its own symbols, characters and distances (23.12.2026).
+const STUDIO_SECTION_SOURCES = Object.freeze(Object.fromEntries(['symbols', 'glyphs', 'measures'].map((name) => [name, path.join(REPO, 'tools', 'erscheinung', 'studio-' + name + '.json')])));
+const STUDIO_TYP = 'erscheinungsbild-studio';
+const STUDIO_MASSE = Object.freeze(['leseblatt', 'studioblatt']);
+function abschnitteBauen(modulTyp) {
+  if (modulTyp === STUDIO_TYP) {
+    const { masse, blatt, satzzeichen } = abschnitteBauen().pdf;
+    return { ..._abschnitteAus(STUDIO_SECTION_SOURCES), pdf: { masse: Object.fromEntries(STUDIO_MASSE.map((g) => [g, masse[g]])), blatt: { leseblatt: blatt.leseblatt }, satzzeichen: { listenpunkt: satzzeichen.listenpunkt } } };
+  }
+  if (modulTyp && modulTyp !== 'erscheinungsbild') return undefined;
+  return _abschnitteAus(ABSCHNITT_QUELLEN);
+}
+/* The window widths of the style sheets, for the scripts: one source, tools/erscheinung/definition.json (grundwerte.umbrueche). */
+function breakpointMeasures() {
+  const u = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'definition.json'), 'utf8')).grundwerte.umbrueche;
+  return { narrowTo: u.schmal_bis_px, wideFrom: u.breit_ab_px, threeColumnsFrom: u.dreispaltig_ab_px };
+}
+function _abschnitteAus(quellen) {
+  const abschnitte = {};
+  for (const [name, quelle] of Object.entries(quellen)) {
+    const { _beschreibung, ...inhalt } = JSON.parse(fs.readFileSync(quelle, 'utf8'));
+    abschnitte[name] = name === 'measures' ? { ...inhalt, ...breakpointMeasures() } : inhalt;
+  }
+  return abschnitte;
+}
+
 const EBENE_JE_SELEKTOR = Object.freeze({ ':root': 'basis', 'html.high-contrast': 'hochkontrast', 'html.dark-mode': 'dunkel' });
 
 function _ohneKommentare(text) {
@@ -96,9 +138,37 @@ function _deklarationen(innen, wo) {
   return tokens;
 }
 
-function cssZuModul(cssText, id, { stil, schriften, modulTyp } = {}) {
+/* Die Grundwerte der Definition aus ihrem ersten :root-Block (Abstände, Radien, Maße, Schatten). */
+function _grundwerte() {
+  const g = require('./gestaltung-definition.js');
+  return _deklarationen(/:root\s*\{((?:[^{}"]|"[^"]*")*)\}/.exec(_ohneKommentare(g.blockBauen(g.definitionLaden())))[1].replace(/--zeichen-[a-z-]+: url\("[^"]*"\);/g, ''), 'Gestaltungsdefinition');
+}
+/* Der Wert eines Tokens in einer Sicht, Verweise aufgelöst. */
+function _aufgeloest(name, sicht, weg = []) {
+  if (typeof sicht[name] !== 'string') throw new Error('ab-werk: ' + name + ' steht weder im Ab-Werk-Erscheinungsbild noch in der Gestaltungsdefinition');
+  if (weg.includes(name)) throw new Error('ab-werk: Verweis im Kreis: ' + weg.concat(name).join(' → '));
+  return sicht[name].replace(/var\((--[a-z0-9-]+)\)/g, (g, n) => _aufgeloest(n, sicht, weg.concat(name)));
+}
+/* Setzt jedes Token mit dem Wert `ab-werk` in alle drei Ebenen; `dunkel` und `hochkontrast` nennen nur, was von `basis` abweicht. */
+function abWerkEinsetzen(modul, { abWerk, grund } = {}) {
+  const namen = Object.keys(modul.basis).filter((t) => modul.basis[t] === 'ab-werk');
+  if (!namen.length) return modul;
+  const quelle = abWerk || JSON.parse(fs.readFileSync(require('./lib/vier-produkte.js').ERSCHEINUNGSBILD_AB_WERK_PFAD, 'utf8'));
+  const basis = Object.assign({}, grund || _grundwerte(), quelle.basis);
+  for (const t of namen) modul.basis[t] = _aufgeloest(t, basis);
+  for (const ebene of ['hochkontrast', 'dunkel']) {
+    const sicht = Object.assign({}, basis, quelle[ebene]);
+    for (const t of namen) {
+      const wert = _aufgeloest(t, sicht);
+      if (wert !== modul.basis[t] && !Object.prototype.hasOwnProperty.call(modul[ebene], t)) modul[ebene][t] = wert;
+    }
+  }
+  return modul;
+}
+
+function cssZuModul(cssText, id, { stil, schriften, modulTyp, abschnitte, zustandAnzeige } = {}) {
   const css = _ohneKommentare(cssText);
-  const modul = { modulTyp: modulTyp || 'erscheinungsbild', id, basis: {}, hochkontrast: {}, dunkel: {} };
+  const modul = Object.assign({ modulTyp: modulTyp || 'erscheinungsbild', id }, zustandAnzeige ? { zustandAnzeige } : {}, { basis: {}, hochkontrast: {}, dunkel: {} });
   const gesehen = new Set();
   const re = /([^{}]+)\{([^{}]*)\}/g;
   let m;
@@ -114,8 +184,10 @@ function cssZuModul(cssText, id, { stil, schriften, modulTyp } = {}) {
   }
   if (rest.trim()) throw new Error('Text außerhalb der Blöcke: „' + rest.trim().slice(0, 60) + '"');
   if (!Object.keys(modul.basis).length) throw new Error('Kein :root-Block — ein Erscheinungsbild ohne Basis ist keines');
+  abWerkEinsetzen(modul);
   if (stil) modul.stil = stil;
   if (schriften) modul.schriften = schriften;
+  if (abschnitte) Object.assign(modul, abschnitte);
   return modul;
 }
 
@@ -136,7 +208,9 @@ function main(argv) {
     : (quelle === QUELLE_HEUTE ? stilBauen() : undefined);
   const schriften = _arg(argv, '--schriften') ? schriftenBauen(path.resolve(_arg(argv, '--schriften')))
     : (quelle === QUELLE_HEUTE ? schriftenBauen() : undefined);
-  const soll = modulText(cssZuModul(fs.readFileSync(quelle, 'utf8'), id, { stil, schriften, modulTyp: _arg(argv, '--modul-typ') || undefined }));
+  const modulTyp = _arg(argv, '--modul-typ') || undefined;
+  const abschnitte = abschnitteBauen(modulTyp);
+  const soll = modulText(cssZuModul(fs.readFileSync(quelle, 'utf8'), id, { stil, schriften, modulTyp, abschnitte, zustandAnzeige: _arg(argv, '--zustand-anzeige') || undefined }));
   if (argv.includes('--check')) {
     const ist = fs.existsSync(ziel) ? fs.readFileSync(ziel, 'utf8') : null;
     if (ist !== soll) {
@@ -156,6 +230,6 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { cssZuModul, modulText, stilBauen, schriftenBauen, SCHRIFTEN_HEUTE, QUELLE_HEUTE, ZIEL_HEUTE, STIL_REIHENFOLGE, EBENE_JE_SELEKTOR, PROFIL_SALBEI_GLAS, PROFIL_DUMMY };
+module.exports = { cssZuModul, abWerkEinsetzen, modulText, stilBauen, schriftenBauen, abschnitteBauen, breakpointMeasures, ABSCHNITT_QUELLEN, STUDIO_SECTION_SOURCES, SCHRIFTEN_HEUTE, QUELLE_HEUTE, ZIEL_HEUTE, STIL_REIHENFOLGE, EBENE_JE_SELEKTOR, PROFIL_SALBEI_GLAS, PROFIL_DUMMY };
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));

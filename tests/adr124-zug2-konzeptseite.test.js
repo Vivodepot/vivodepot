@@ -83,7 +83,7 @@ test('[Zug2] die Grafik zeigt jedes Depot-Symbol mit DENSELBEN Maßen — kein k
    verbliebene, gedämpfte Kopie — sonst widerspricht das Bild Station 3s Text
    ("Die Kopie, die bei Ihnen bleibt, ist ... weiter lesbar") und Allein sieht
    identisch zu Anlegen aus. Geprüft an den Zonen-Grenzen (die drei vertikalen
-   Trennlinien bei x=190/380/570 aus subKonzeptGrafikSVG selbst), nicht an
+   Trennlinien der Grafik selbst), nicht an
    geratenen Pixelwerten — bricht nicht, wenn das Layout innerhalb der Zonen
    verschoben wird. */
 test('[Zug2·Nachbesserung] Station Allein (letzte Zone) trägt MEHR als ein Depot-Symbol', () => {
@@ -92,7 +92,7 @@ test('[Zug2·Nachbesserung] Station Allein (letzte Zone) trägt MEHR als ein Dep
   const letzteTrennlinie = Math.max(...[...svg.matchAll(/<line x1="(\d+)"/g)].map((m) => Number(m[1])));
   assert.ok(letzteTrennlinie > 0, 'Positivkontrolle: es gibt Trennlinien zwischen den Zonen');
   const symbolCx = [...svg.matchAll(/<g transform="translate\((\d+),\d+\)">\s*<rect x="0" y="0" width="48"/g)]
-    .map((m) => Number(m[1]) + 24);   // _depotSymbolSVG zeichnet ab cx-24
+    .map((m) => Number(m[1]) + 24);   // das Modul nennt die linke Kante, die Mitte liegt 24 weiter
   const inLetzterZone = symbolCx.filter((cx) => cx > letzteTrennlinie);
   assert.ok(inLetzterZone.length > 1,
     'Station Allein zeigt nur ' + inLetzterZone.length + ' Symbol(e) — die verbliebene Kopie fehlt im Bild');

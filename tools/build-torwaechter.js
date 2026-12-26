@@ -27,7 +27,7 @@
    WAS MITGEHT und warum genau das:
      · die sechs `_TEMPLATE_*`-Konstanten — Grenzwerte und Typmengen,
      · `validateTemplate` selbst,
-     · die geführten Terminologie-URIs als DATEN (im Kern eine Funktion über
+     · die geführten Terminologie-URIs als DATEN in der Registerdatei (im Kern eine Funktion über
        `CODE_LISTEN`; die ganze Code-Listen-Tabelle mitzunehmen wäre eine dritte
        Kopie einer Sache, die der Erzeuger schon führt),
      · `_TEMPLATE_RENDER_TYPEN` — nicht für das Tor, sondern für die zweite
@@ -85,8 +85,9 @@ function torwaechterAusKern(kernQuelle) {
      es selbst). Der Erzeuger reicht danach durch, statt eine zweite Liste zu führen — eine
      Eigenschaft, die der Kern lernt, reist ohne Handarbeit im Erzeuger mit. */
   const schluessel = block(kernQuelle,
-    "const _TEMPLATE_ENTITAET_BEKANNT = Object.freeze(['person', 'institution', 'mappe', 'bank-power-of-attorney']);",
-    "  'zusammenfassungFelder', 'mitGeburt', 'unterdrueckeInZusammenfassungWennGesetzt', 'sichtbarWenn',\n]));\n// Uebersetzt EIN Generator-Template-Feld");
+    "const _TEMPLATE_ENTITAET_BEKANNT = Object.freeze(['person', 'institution', 'mappe'].concat(_ROW_REFERENCE_KINDS));",
+    "  'zusammenfassungFelder', 'mitGeburt', 'unterdrueckeInZusammenfassungWennGesetzt', 'sichtbarWenn',\n"
+      + "  'feldKennung',   // 24.12.2026: as at the field above, for columns whose names give no identifiers of their own\n]));\n// Uebersetzt EIN Generator-Template-Feld");
   /* `validateTemplate` ruft `_istSprachvariantenObjekt` — ohne diese Zeilen warf die Region bei
      einem Feldnamen mit Sprachvarianten einen ReferenceError statt zu prüfen. */
   const sprachform = block(kernQuelle, 'const _MODUL_SPRACHE_FORM = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;', 'const _MODUL_SPRACHE_FORM = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;')
@@ -122,7 +123,25 @@ function situationIds() {
   return V.SITUATIONEN.map((s) => s.id);
 }
 
-function generatorRegion(teile, uris, situationen, aliasUris) {
+// Kinds of references to a row of a list, from the loaded kernel (module row-references).
+function rowReferenceKinds() {
+  const { ladeKern } = require('../tests/load-kern.js');
+  return Object.keys(ladeKern().V.ROW_REFERENCES);
+}
+
+// The names of assistants that no module may take, from the loaded kernel (module reserved-names and the modules ab Werk).
+function reservedAssistants() {
+  const { ladeKern } = require('../tests/load-kern.js');
+  return [...ladeKern().V.WIZARD_IDS_EINGEBAUT];
+}
+
+/* Die Daten des Tors (Verweise auf Zeilen, Codesysteme, frühere Adressen, Situationen) stehen in der Registerdatei des Studios, nicht in der Region: der Bau
+   setzt sie mit STUDIO_REGISTER ein (tools/lib/studio-register.js, 23.12.2026). Die Region trägt nur den Prüfer. */
+function registerTeile() {
+  return { torwaechterRowReferences: rowReferenceKinds(), torwaechterCodesysteme: terminologieUris(), torwaechterAliasUris: aliasUrisAusKern(), torwaechterSituationen: situationIds(), reservedAssistants: reservedAssistants() };
+}
+
+function generatorRegion(teile) {
   return [
     BEGIN,
     '/* WÖRTLICH aus vivodepot.html erzeugt — nicht von Hand bearbeiten. Der Kern ist der',
@@ -130,11 +149,12 @@ function generatorRegion(teile, uris, situationen, aliasUris) {
     '   prüft und nicht gegen das eigene Vokabular (A5). Gekapselt, damit keine Kennung des',
     '   Erzeugers überschrieben wird: erreichbar allein über `KERN_TORWAECHTER`. */',
     'const KERN_TORWAECHTER = (function () {',
-    '  const _GEFUEHRTE_URIS = new Set(' + JSON.stringify(uris) + ');',
+    '  const _GEFUEHRTE_URIS = new Set(STUDIO_REGISTER.torwaechterCodesysteme || []);',
     '  function _GEFUEHRTE_TERMINOLOGIE_URIS() { return _GEFUEHRTE_URIS; }',
-    '  const _aliasUris = new Map(' + JSON.stringify(aliasUris || []) + ');',
+    '  const _aliasUris = new Map(STUDIO_REGISTER.torwaechterAliasUris || []);',
     '  function kanonischesCodeSystem(uri) { return (typeof uri === \'string\' && _aliasUris.get(uri.trim())) || uri; }',
-    '  const _SITUATION_IDS = Object.freeze(' + JSON.stringify(situationen || []) + ');',
+    '  const _ROW_REFERENCE_KINDS = Object.freeze(STUDIO_REGISTER.torwaechterRowReferences || []);',
+    '  const _SITUATION_IDS = Object.freeze(STUDIO_REGISTER.torwaechterSituationen || []);',
     teile.sprachform.split('\n').map((z) => '  ' + z).join('\n'),
     teile.schluessel.split('\n').map((z) => '  ' + z).join('\n'),
     teile.konstanten.split('\n').map((z) => '  ' + z).join('\n'),
@@ -161,11 +181,19 @@ function main() {
   const iG = process.argv.indexOf('--generator');
   const nurGenerator = iG >= 0 && process.argv[iG + 1] ? path.resolve(process.argv[iG + 1]) : null;
   const teile = torwaechterAusKern(fs.readFileSync(KERN, 'utf8'));
-  const region = generatorRegion(teile, terminologieUris(), situationIds(), aliasUrisAusKern());
+  const region = generatorRegion(teile);
+  const SR = require('./lib/studio-register.js');
+  const { drift } = SR.teileSetzen(registerTeile(), { check: check || !!nurGenerator });
 
   const ziel = nurGenerator || GENERATOR;
   const q = fs.readFileSync(ziel, 'utf8');
   const neu = regionErsetzen(q, region, path.basename(ziel));
+  if (drift.length && (check || nurGenerator)) {
+    console.error('build-torwaechter: DRIFT — ' + SR.DATEI + ' (' + drift.join(', ') + ')');
+    console.error('  Abhilfe: node tools/build-torwaechter.js');
+    process.exit(1);
+  }
+  if (drift.length) console.log('build-torwaechter: ' + SR.DATEI + ' geschrieben (' + drift.join(', ') + ').');
   if (neu === q) {
     console.log('build-torwaechter: kein Drift in ' + path.basename(ziel) + ' — der Torwächter ist derselbe.');
     return;
@@ -180,4 +208,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { torwaechterAusKern, generatorRegion, regionErsetzen, terminologieUris, situationIds, BEGIN, ENDE, GENERATOR, KERN };
+module.exports = { torwaechterAusKern, generatorRegion, regionErsetzen, registerTeile, terminologieUris, situationIds, BEGIN, ENDE, GENERATOR, KERN };

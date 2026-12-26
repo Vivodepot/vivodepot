@@ -14,6 +14,10 @@
    "ungeprüft": `brandingModulPruefen` läuft — dieselbe Funktion wie für ein
    fremdes Modul, kein Geruest-Zwilling nötig (anders als bei Sprache/'de':
    `brandingModulPruefen` kennt keine reservierte `herkunft`).
+
+   SEIT 22.12.2026 steht die Marke nicht mehr im Kern (Entscheidung 19.12.2026):
+   sie kommt aus dem Marken-Modul des Rezepts, Region AB_WERK_BRANDING_PRODUKT.
+   Ohne Modul gibt es keine Marke und keinen Rückfall (tests/kern-raus-marke.test.js).
    ════════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -21,29 +25,25 @@ const { ladeKern } = require('./load-kern.js');
 
 /* ── Der Kern-Wert selbst ─────────────────────────────────────────────────── */
 
-test('[ADR-384] AB_WERK_BRANDING ist ein echter, eingefrorener Branding-Datensatz', () => {
+test('[ADR-384] das Produkt trägt die eigene Marke als Branding-Datensatz in der Bau-Region', () => {
   const { V } = ladeKern();
-  assert.ok(V.AB_WERK_BRANDING, 'AB_WERK_BRANDING fehlt im Kern-Export');
-  assert.equal(V.AB_WERK_BRANDING.modulTyp, 'branding');
-  assert.equal(V.AB_WERK_BRANDING.herkunft, 'vivodepot');
-  assert.equal(V.AB_WERK_BRANDING.name, 'Vivodepot');
-  assert.ok(Object.isFrozen(V.AB_WERK_BRANDING), 'AB_WERK_BRANDING muss eingefroren sein — dieselbe Bauart wie AB_WERK_TEXTSATZ_DE');
+  assert.ok(V.AB_WERK_BRANDING_PRODUKT, 'AB_WERK_BRANDING_PRODUKT fehlt im Kern-Export');
+  assert.equal(V.AB_WERK_BRANDING_PRODUKT.modulTyp, 'branding');
+  assert.equal(V.AB_WERK_BRANDING_PRODUKT.herkunft, 'vivodepot');
+  assert.equal(V.AB_WERK_BRANDING_PRODUKT.name, 'Vivodepot');
 });
 
 /* ── Positivkontrolle: die Saat besteht die ECHTE Prüfung ────────────────────
    „Ohne Signatur heißt nicht ungeprüft" — der Beweis, dass brandingModulPruefen
    auf die Ab-Werk-Saat tatsächlich angewandt wird, nicht nur behauptet. */
-test('[ADR-384·Positivkontrolle] AB_WERK_BRANDING besteht brandingModulPruefen ohne einen einzigen Verwurf', () => {
+test('[ADR-384·Positivkontrolle] AB_WERK_BRANDING_PRODUKT besteht brandingModulPruefen ohne einen einzigen Verwurf', () => {
   const { V } = ladeKern();
-  const geprueft = V.brandingModulPruefen(V.AB_WERK_BRANDING);
-  assert.equal(geprueft.gueltig, true, 'AB_WERK_BRANDING müsste die echte Prüfung bestehen');
+  const geprueft = V.brandingModulPruefen(V.AB_WERK_BRANDING_PRODUKT);
+  assert.equal(geprueft.gueltig, true, 'AB_WERK_BRANDING_PRODUKT müsste die echte Prüfung bestehen');
   assert.deepEqual(geprueft.verworfene, [], 'kein Feld darf verworfen werden — sonst weicht Anzeige von Daten ab');
   assert.equal(geprueft.branding.name, 'Vivodepot');
   assert.equal(geprueft.branding.domain, 'vivodepot.de');
   assert.equal(geprueft.branding.farbePrimaer, '#4F6539');
-  // Keine Sekundärfarbe in der Saat (19.12.2026, Gold nur im Logo): sie kommt aus dem Marken-Modul des Rezepts.
-  assert.equal(geprueft.branding.farbeSekundaer, null);
-  assert.equal(Object.prototype.hasOwnProperty.call(V.AB_WERK_BRANDING, 'farbeSekundaer'), false);
   assert.equal(geprueft.branding.schriftart, 'Inter');
 });
 
@@ -57,7 +57,7 @@ test('[ADR-384·Positivkontrolle] _AB_WERK_BRANDING (das Ergebnis der Boot-Prüf
    Der Kern der dritten Auflage: kein Sonderpfad, der Garbage durchließe. */
 test('[ADR-384·Rot-Beweis] _abWerkBrandingErmitteln lehnt ein strukturell kaputtes Branding ab — liefert null, keine Teilwerte', () => {
   const { V } = ladeKern();
-  const kaputt = Object.assign({}, V.AB_WERK_BRANDING, { farbePrimaer: 'kein-hex-wert' });
+  const kaputt = Object.assign({}, V.AB_WERK_BRANDING_PRODUKT, { farbePrimaer: 'kein-hex-wert' });
   // Erste Hälfte: brandingModulPruefen selbst verwirft nur das kaputte Feld (bestehende, geprüfte
   // Nachsicht) — das Modul AN SICH bleibt gültig, weil name/domain/… weiterhin gesetzt sind.
   const geprueft = V.brandingModulPruefen(kaputt);
@@ -83,9 +83,8 @@ test('[ADR-384·Rot-Beweis] _abWerkBrandingErmitteln lehnt ein Nicht-Objekt ab, 
   assert.equal(V._abWerkBrandingErmitteln('kein-objekt'), null);
 });
 
-/* ── Der hartcodierte Literal-Rückfall existiert nur noch als LETZTES Sicherheitsnetz ──
-   Er darf nicht mehr die einzige Quelle sein — geprüft, indem AB_WERK_BRANDING selbst
-   der Weg ist, den _markeName ohne offenes Depot tatsächlich nimmt. */
+/* ── Kein hartcodierter Rückfall ──
+   _markeName ohne offenes Depot nimmt allein den Weg über die geprüfte Saat. */
 test('[ADR-384] _markeName() ohne offenes Depot liest über die geprüfte Ab-Werk-Saat, nicht nur ein Literal', () => {
   const { V } = ladeKern();
   assert.equal(V._markeName(), V._AB_WERK_BRANDING.name);
@@ -96,18 +95,14 @@ test('[ADR-384] _markeName() ohne offenes Depot liest über die geprüfte Ab-Wer
    Auflage 1: `nurGeprueft:true` fürs Branding-Register bleibt unangetastet — die
    Saat hat keinen Aufrufer im signierten Einlassweg. Ratsche wie bei U2-ADR-285
    (Sprache 'de'): tests/u2-adr-285-textsatz-geruest-modul.test.js hält dasselbe
-   Muster für Sprache fest — hier dieselbe Prüfung für AB_WERK_BRANDING. */
-test('[ADR-384] AB_WERK_BRANDING hat keinen Aufrufer im Kern außer der eigenen Ab-Werk-Stelle', () => {
+   Muster für Sprache fest — hier dieselbe Prüfung für AB_WERK_BRANDING_PRODUKT. */
+test('[ADR-384] der signierte Einlassweg liest die Marke ab Werk nicht', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const treffer = quelle.split('AB_WERK_BRANDING').length - 1;
-  // Erwartete Stellen: die Konstante selbst (Definition + Kopf-Kommentar-Erwähnung),
-  // `_abWerkBrandingErmitteln(AB_WERK_BRANDING)` und `_AB_WERK_BRANDING` (Ergebnis-Variable,
-  // dreimal gelesen: _markeName, _markeDomain, _markeAnzeigeAnwenden). Kein Treffer darf in
-  // modulEinlassen/EINLASS_REGISTER liegen.
-  assert.ok(treffer >= 5, 'AB_WERK_BRANDING scheint gar nicht mehr verdrahtet zu sein — Erhebung eingebrochen?');
-  const einlassBereich = quelle.slice(quelle.indexOf('function modulEinlassen'), quelle.indexOf('function modulEinlassen') + 6000);
-  assert.equal(einlassBereich.indexOf('AB_WERK_BRANDING'), -1,
-    'AB_WERK_BRANDING taucht im modulEinlassen-Bereich auf — der signierte Weg darf sie nie sehen');
+  assert.match(quelle, /const _AB_WERK_BRANDING = _abWerkBrandingErmitteln\(AB_WERK_BRANDING_PRODUKT\);/, 'die eine Ab-Werk-Stelle');
+  const a = quelle.indexOf('function modulEinlassen');
+  assert.ok(a > 0, 'Vorbedingung: modulEinlassen gefunden');
+  assert.equal(quelle.slice(a, a + 6000).indexOf('AB_WERK_BRANDING'), -1,
+    'die Marke ab Werk taucht im modulEinlassen-Bereich auf — der signierte Weg darf sie nie sehen');
 });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="und">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,9 +20,9 @@
 
 <div class="vd-karte">
   <label for="datei-eingabe" data-t="datei-label"></label>
-  <input type="file" id="datei-eingabe" accept=".jwe,application/jose">
+  <input type="file" id="datei-eingabe">
   <!-- SHARE-ART9 (07.11.2026, Art. 9 Abs. 2 lit. a): eigenes Häkchen, NICHT vorbelegt; ohne Häkchen
-       bleibt der Knopf aus, und hochladen.php weist ab. Satz wörtlich wie im Kern (flowShlVorbereiten); die Probe dazu läuft im Bau der Website. -->
+       bleibt der Knopf aus, und hochladen.php weist ab. Satz wörtlich wie im Kern (flowDocumentLink); die Probe dazu läuft im Bau der Website. -->
   <p class="einwilligung"><input type="checkbox" class="vd-ankreuz" id="einwilligung-art9"> <label for="einwilligung-art9" data-t="einwilligung"></label></p>
   <button class="vd-knopf--haupt" id="hochladen-knopf" data-t="hochladen-knopf" disabled></button>
   <!-- Fremde-Durchgang 28.11.2026: der graue Knopf sagt nicht, was fehlt. Die Zeile steht, solange der Knopf aus ist. -->
@@ -49,7 +49,7 @@
 </div>
 
 
-<p class="vd-hinweis"><a data-adresse="impressum" data-t="impressum"></a> · <a data-adresse="datenschutz" data-t="datenschutz"></a></p>
+<p class="vd-hinweis" data-fertigen="rechtslinks"></p>
 
 <script src="sprache.js"></script>
 <script src="upload.js"></script>

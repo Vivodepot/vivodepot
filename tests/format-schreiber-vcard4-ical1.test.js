@@ -7,7 +7,7 @@
      je Objekt eine neue Zeile — hinter denselben Toren wie ein Einzelfeld (sichtbar, sensibel, nurKennungen, Wahrheits-Filter).
    · vcard@4: die Einzelfelder ergeben eine Karte, jede Listenzeile eine weitere; FN ist Pflicht, eine Karte ohne FN wird benannt.
    · ical@1: je Datum ein ganztägiges VEVENT; Einzelfeld nur mit `teil: 'datum'`, Listenzeile mit `dtstart` auf ein Datumsfeld.
-   · Beide bauen ihre Datei an derselben Stelle wie die eingebauten Exporte (`_vcard4KarteSchreiben`, `_icsDatei`).
+   · Beide bauen ihre Datei an derselben Stelle wie die eingebauten Exporte (`card4` in formats/vcard.js, `calendar` in formats/icalendar.js).
    · Beim Andocken abgewiesen: Eigenschaften, die keine sind, Listen ohne FN oder ohne Datum, Umschlag, unbekanntes Unterfeld,
      `__proto__` als Name, eine Liste in csv@1.
    ROT-BEWEIS: je Tor eine Zeile, die ohne das Tor in der Datei stünde (Gegenprobe ohne die Bedingung zeigt sie); die Abweisungen.
@@ -205,16 +205,25 @@ test('[Abweisung·Rot-Beweis] was die Schreibarten und die Listenzuordnung nicht
 });
 
 test('[eine Stelle] die eingebauten Exporte bauen Karte und Kalender an derselben Stelle wie die Schreibarten', () => {
+  const read = (name) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'formats', name + '.js'), 'utf8');
   const { V } = ladeKern();
-  assert.equal(V._vcard4KarteSchreiben({ fn: 'A', tel: '1', email: 'a@b', n: { family: 'F', given: 'G' }, note: 'N' }, 'ADR;TYPE=home:;;S;O;;;'),
-    'BEGIN:VCARD\r\nVERSION:4.0\r\nFN:A\r\nTEL;TYPE=voice:1\r\nEMAIL:a@b\r\nN:F;G;;;\r\nADR;TYPE=home:;;S;O;;;\r\nNOTE:N\r\nEND:VCARD');
-  assert.equal(V._vcard4KarteSchreiben({ tel: '1' }, ''), null, 'ohne FN keine Karte');
-  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  const koerper = (n) => { const i = src.indexOf('function ' + n + '('); return src.slice(i, src.indexOf('\n}\n', i)); };
-  assert.match(koerper('_vcard4Karte'), /_vcard4KarteSchreiben\(/);
-  assert.match(koerper('icsKalender'), /_icsDatei\(/);
-  assert.match(koerper('_vcard4AusWert'), /_vcard4KarteSchreiben\(/);
-  assert.match(koerper('_ical1AusWert'), /_icsDatei\(/);
+  const write = (value) => V.FORMAT_SCHREIBER['vcard@4'].schreib(value, { unabgebildet: [] });
+  assert.equal(write({ fn: 'A', tel: '1', email: 'a@b', n: { family: 'F', given: 'G' }, note: 'N' }),
+    'BEGIN:VCARD\r\nVERSION:4.0\r\nFN:A\r\nTEL;TYPE=voice:1\r\nEMAIL:a@b\r\nN:F;G;;;\r\nNOTE:N\r\nEND:VCARD\r\n');
+  assert.equal(write({ tel: '1' }), '', 'ohne FN keine Karte');
+  // vCard: every 4.0 card of a person or a module comes from the one function `card4`; the own identity has its own order of lines.
+  const vcard = read('vcard');
+  for (const name of ['writePeople', 'writeEmergencyFile', 'write']) {
+    const i = vcard.indexOf('  function ' + name + '(');
+    assert.match(vcard.slice(i, vcard.indexOf('\n  }\n', i)), /card4\(/, name);
+  }
+  // iCalendar: both writers of formats/icalendar.js use the one function `calendar`.
+  const ics = read('icalendar');
+  assert.equal(ics.split("'BEGIN:VCALENDAR'").length, 2, 'the calendar is built in one place');
+  for (const name of ['writeDueDates', 'write']) {
+    const i = ics.indexOf('  function ' + name + '(');
+    assert.match(ics.slice(i, ics.indexOf('\n  }\n', i)), /return calendar\(/, name);
+  }
 });
 
 /* K2: ein Bereich mit einem Formatmodul gibt nach der Auswahl auf allen drei Wegen aus — die Datei, das PDF des Bereichs (mit der Datei

@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { vorlageAufloesen, ersatzPfad } = require('../tools/lib/vorlage-aufloesen.js');
+const { vorlageAufloesen, sammelAufloesen, SAMMEL_BEREICHE, ersatzPfad } = require('../tools/lib/vorlage-aufloesen.js');
 const { WURZEL_KOPFZEILE, KOPF_BYTES, wurzelKopfzeileSetzen, wurzelKopfzeileOeffentlich, wurzelIstOeffentlich } = require('../tools/lib/wurzel-kopfzeile.js');
 
 const KERN_KOPF = ['<!DOCTYPE html>', '<!--', WURZEL_KOPFZEILE.quellzeile, '-->', "<script>const BUILD_VERSION = 'v1.0'; const SCHALEN_STAND = 'v1';</script>", ''].join('\n');
@@ -94,4 +94,45 @@ test('[Vorlage] im öffentlichen Baum greift das Gegenstück, und ohne Gegenstü
     fs.writeFileSync(abs(d), '{"echt":true}\n');
     assert.equal(vorlageAufloesen(d, abs(d)), abs(d), 'ist die Vorlage da, gilt sie');
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('[Vorlage·Sammeldatei] eine Liste von Bereichsvorlagen: im Kanon die Originale oder ein Fehler, öffentlich die eine Sammeldatei', () => {
+  for (const oeffentlich of [false, true]) {
+    const d = baum({ oeffentlich });
+    try {
+      const ordner = path.join(d, 'tools', 'vorlagen-beispiel');
+      const liste = ['a.json', 'b.json'].map((n) => path.join(ordner, n));
+      const sammel = ersatzPfad(d, path.join(ordner, SAMMEL_BEREICHE));
+      if (oeffentlich) assert.throws(() => sammelAufloesen(d, liste), /kein erfundenes Gegenstück/);
+      fs.mkdirSync(path.dirname(sammel), { recursive: true });
+      fs.writeFileSync(sammel, '{}\n');
+      if (oeffentlich) assert.deepEqual(sammelAufloesen(d, liste), [sammel]);
+      else assert.throws(() => sammelAufloesen(d, liste), /Vorlage fehlt im Kanon: .*a\.json/);
+      fs.mkdirSync(ordner, { recursive: true });
+      for (const p of liste) fs.writeFileSync(p, '{}\n');
+      assert.deepEqual(sammelAufloesen(d, liste), liste, 'liegen die Originale da, gelten sie');
+    } finally { fs.rmSync(d, { recursive: true, force: true }); }
+  }
+});
+
+/* Der Produktbau kann einzelne Pfade umlenken (Wegwerf-Kopie des Sprachmoduls, der Ab-Werk-Dateien, der Standardvorlagen). Die
+   Sammeldatei muss dabei weiter greifen: im öffentlichen Baum suchte modulDateienFuer sonst wieder die Einzeldateien. Läuft in
+   beiden Fassungen, öffentlich ist es der eigentliche Beleg. */
+test('[Vorlage·Sammeldatei·Umlenkung] jede Umlenkung ändert nur ihre eigenen Pfade, die Bereiche bleiben dieselben', () => {
+  const { PRODUKTE, modulDateienFuer } = require('../tools/lib/vier-produkte.js');
+  const wegwerf = fs.mkdtempSync(path.join(os.tmpdir(), 'umlenkung-gibt-es-nicht-'));   // leer: keine der umgelenkten Dateien liegt da
+  try {
+    for (const slug of ['privat-de', 'privat-en']) {
+      const p = PRODUKTE.find((x) => x.slug === slug);
+      const ohne = modulDateienFuer(p);
+      for (const opts of [{ textsatzDeModulPfad: path.join(wegwerf, 'textsatz.json') }, { abWerkFixtureVerzeichnis: wegwerf }, { standardVorlagenVerzeichnis: wegwerf }]) {
+        const mit = modulDateienFuer(p, opts);
+        const name = slug + ' ' + Object.keys(opts)[0];
+        assert.equal(mit.length, ohne.length, name + ': gleich viele Moduldateien');
+        const anders = mit.filter((pfad, i) => pfad !== ohne[i]);
+        assert.deepEqual(anders.filter((pfad) => !pfad.startsWith(wegwerf)), [], name + ': nur umgelenkte Pfade ändern sich');
+        if (slug === 'privat-de') assert.ok(anders.length > 0, name + ': die Umlenkung greift');
+      }
+    }
+  } finally { fs.rmSync(wegwerf, { recursive: true, force: true }); }
 });

@@ -2,12 +2,12 @@
 /* ════════════════════════════════════════════════════════════════════════════
    N2 Zug 3 („Drei Verdrahtungen", 08.08.2026) — Browser-Abnahme
    ────────────────────────────────────────────────────────────────────────────
-   `zeichneNotfallkarte` zeichnet über die inline jsPDF-Bibliothek — im
+   `drawCardSheet` zeichnet über die inline jsPDF-Bibliothek — im
    Node-Test-Harness nicht verfügbar (U2-ADR-091 §6), darum hier. Eine lange
    Notfallkontakt-/Medikamentenliste lief vorher unbegrenzt über den Kartenrand,
    der Fuß stand fest auf `SH - RAND` und überschrieb, was dorthin gewachsen
    war — jetzt bricht die Karte auf eine zweite Seite um, wie
-   `zeichneSituationPdf` es bereits tut.
+   `drawFlowSheet` es bereits tut.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
 const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
@@ -30,12 +30,12 @@ test('Notfallkarte: eine lange Datenmenge bricht auf eine zweite Seite um, statt
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a6' });
     let geworfen = null;
     try {
-      window.__vdOeffentlich.zeichneNotfallkarte(doc, langeZeilen, { name: 'Test Person', datum: '09.08.2026' }, null);
+      window.__vdOeffentlich.drawCardSheet(doc, langeZeilen, { name: 'Test Person', datum: '09.08.2026' }, null);
     } catch (e) { geworfen = String(e && e.message); }
     return { seiten: doc.internal.getNumberOfPages(), geworfen };
   });
 
-  expect(ergebnis.geworfen, 'zeichneNotfallkarte darf bei viel Inhalt nicht werfen').toBeNull();
+  expect(ergebnis.geworfen, 'drawCardSheet darf bei viel Inhalt nicht werfen').toBeNull();
   expect(ergebnis.seiten, 'eine lange Datenmenge muss auf mehr als eine Karten-Seite umbrechen').toBeGreaterThan(1);
 });
 
@@ -46,7 +46,7 @@ test('Notfallkarte: wenig Inhalt bleibt weiterhin auf einer Seite (Positivmaßst
 
   const seiten = await page.evaluate(() => {
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a6' });
-    window.__vdOeffentlich.zeichneNotfallkarte(doc, [{ label: 'Blutgruppe', wert: 'A positiv' }], { name: 'Test Person', datum: '09.08.2026' }, null);
+    window.__vdOeffentlich.drawCardSheet(doc, [{ label: 'Blutgruppe', wert: 'A positiv' }], { name: 'Test Person', datum: '09.08.2026' }, null);
     return doc.internal.getNumberOfPages();
   });
   expect(seiten).toBe(1);

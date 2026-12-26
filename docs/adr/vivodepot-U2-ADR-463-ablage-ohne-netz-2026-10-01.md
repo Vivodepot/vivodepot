@@ -120,6 +120,20 @@ Am Bild von Schritt 1 „Passwort festlegen“ entschieden. Das Angebot heißt �
 
 Probe: `tests/anlegen-passwort-festlegen.test.js` ([Festlegen·Texte], [Festlegen·Kein Tipp·Texte]).
 
+## Nachtrag 22.12.2026 — Ziffer 2: jeder oberste Schlüssel, nicht nur Bereiche, Menschen und Institutionen
+
+„Nichts verschwindet ohne Rückfrage“ galt nur für Bereiche, Menschen und Institutionen. Ein Dokument, eine Weitergabe oder ein
+Widerspruch, der nur in der Datei stand, fehlte nach „Beide zusammenführen“ ohne Frage und ohne Meldung. Jetzt läuft jeder
+oberste Schlüssel beider Fassungen durch den Vergleich. Ausgelassen ist nur, was der Kern in `_ZUSAMMENFUEHREN_AUSGELASSEN` nennt.
+
+- Einträge, die nur in einer Fassung stehen, werden wie bisher gefragt, vorbelegt mit „behalten“. Eine Datei und ihr Dokument
+  sind dabei eine Frage.
+- Ohne Rückfrage aus beiden Fassungen gelten: Widersprüche, Rücknahmen („nicht weitergeben“, „Privat“, „sensibel“), Lösch-Codes
+  der Weitergaben, der Verlauf der Vertretung, Messwerte, Module und Feld-Definitionen. Eine Freigabe wird nie übernommen.
+  Ein auf dem Gerät herausgenommenes Modul kehrt nicht zurück.
+- Weichen Notfallkarte oder Angehörigen-Blatt ab, fragt der Dialog je Schalter, ohne Vorbelegung.
+- Die Rücknahmen gelten zuerst. Scheitert danach eine Übernahme, steht der Stand von vorher wieder da, und die App meldet es.
+
 ## Was nicht entschieden ist
 
 - Register mit eigener Kette: Solange Menschen und Institutionen keine tragen, fragt das Zusammenführen dort jeden
@@ -203,6 +217,13 @@ aussage:  Beide Manifeste melden die Sicherungsdatei mit der Dateiart an, mit de
 zustand:  geprüft
 herkunft: invariante
 pruefung: tests/datei-start-manifest.test.js#[Datei-Start] beide Manifeste melden die Sicherungsdatei an, mit der Dateiart, mit der der Kern sie schreibt
+```
+
+```konformitaet
+aussage:  Beim Zusammenführen zweier Fassungen ist jeder oberste Schlüssel des Depots verglichen oder mit Grund ausgelassen.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/fassungen-jeder-schluessel-zusammenfuehren.test.js#[Schlüssel·Abdeckung] jeder Schlüssel aus leeresDepot() ist verglichen oder mit Grund ausgelassen
 ```
 
 ---

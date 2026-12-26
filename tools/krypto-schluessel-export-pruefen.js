@@ -77,17 +77,20 @@ function deklarationen(code) {
   while ((m = re.exec(code)) !== null) {
     const name = m[1] || m[2] || m[3];
     if (['if', 'for', 'while', 'switch', 'catch', 'function', 'return'].includes(name)) continue;
-    liste.push({ pos: m.index, name });
+    // Ein Pfeil ohne Rumpf in einer Zeile (const no = (grund) => …;) endet mit ihr: ein Aufruf dahinter gehört zur Funktion darum.
+    const zeile = code.slice(m.index, (code.indexOf('\n', re.lastIndex) + 1 || code.length + 1) - 1);
+    liste.push({ pos: m.index, name, bis: m[2] && /^[^\n]*?=>\s*[^\s{][^\n]*;\s*$/.test(zeile) ? m.index + zeile.length : Infinity });
   }
   return liste;
 }
 function funktionAn(liste, index) {
-  let lo = 0, hi = liste.length - 1, treffer = '(ohne Funktion)';
+  let lo = 0, hi = liste.length - 1, t = -1;
   while (lo <= hi) {
     const mitte = (lo + hi) >> 1;
-    if (liste[mitte].pos < index) { treffer = liste[mitte].name; lo = mitte + 1; } else hi = mitte - 1;
+    if (liste[mitte].pos < index) { t = mitte; lo = mitte + 1; } else hi = mitte - 1;
   }
-  return treffer;
+  while (t >= 0 && liste[t].bis < index) t -= 1;
+  return t < 0 ? '(ohne Funktion)' : liste[t].name;
 }
 function funktionVor(code, index) { return funktionAn(deklarationen(code), index); }
 function usagesAus(text) {
@@ -133,7 +136,8 @@ function aufrufe(text) {
   // (c, dritter Weg) Ein privates JWK wird als Text herausgegeben: `JSON.stringify(…)` über einen Ausdruck, der ein JWK
   // oder einen privaten Schlüssel benennt (`jwk`, `….jwk`, `priv…`, `geheim…`) — nicht einen öffentlichen (`pub…`,
   // `public…`, `oeffentlich…`). Das ist der Klartext-Ausgang, gleich ob die Zeichenkette danach in eine Datei geht.
-  const reS = /JSON\.stringify\(\s*([\w$.]+)\s*[,)]/g;
+  // `Json`: so heißt JSON in den Quelldateien (crypto/, formats/ …).
+  const reS = /\b(?:JSON|Json)\.stringify\(\s*([\w$.]+)\s*[,)]/g;
   while ((m = reS.exec(code)) !== null) {
     const ausdruck = m[1];
     if (!/(?:^|\.)jwk$|priv|geheim|secret/i.test(ausdruck)) continue;
@@ -167,8 +171,11 @@ function pruefen(repo, optionen) {
     if (!seiten.includes(d)) fehler.push(`(a) ${d}: steht in der Auslieferungsliste, liegt aber nicht als Wurzel-Seite vor.`);
   }
   const karte = [];
-  for (const datei of seiten) {
-    const text = fs.readFileSync(path.join(repo, datei), 'utf8');
+  // Dazu jede Quelldatei und jedes Format, das der Bau einsetzt, jede für sich: die rohen Seiten tragen ihren Code nicht.
+  const quelltexte = (optionen && optionen.quelltexte)
+    || Object.fromEntries(require('./lib/source-files.js').allSourceFiles(repo).map((f) => [f.path, f.text]));
+  const texte = [...seiten.map((d) => [d, fs.readFileSync(path.join(repo, d), 'utf8')]), ...Object.entries(quelltexte)];
+  for (const [datei, text] of texte) {
     for (const a of aufrufe(text)) {
       karte.push(Object.assign({ datei }, a));
       if (a.art === 'generateKey' || a.art === 'importKey') {
@@ -194,7 +201,7 @@ function pruefen(repo, optionen) {
     if (!e.grund || String(e.grund).trim().length < 20) fehler.push(`(c) Positivliste ${e.datei} · ${e.funktion} · ${e.regel}: ohne Grund.`);
     if (!benutzt.has(i)) fehler.push(`(c) Positivliste ${e.datei} · ${e.funktion} · ${e.regel}: Eintrag ohne Gegenstand — streichen.`);
   });
-  return { seiten, karte, fehler };
+  return { seiten, quelldateien: Object.keys(quelltexte), karte, fehler };
 }
 
 module.exports = { pruefen, aufrufe, ohneKommentare, funktionVor, GEHEIME_USAGES, POSITIVLISTE };
@@ -204,7 +211,7 @@ if (require.main === module) {
   const i = argv.indexOf('--repo');
   const repo = i >= 0 ? path.resolve(argv[i + 1]) : path.join(__dirname, '..');
   const r = pruefen(repo);
-  console.log(`Seiten: ${r.seiten.length} · Aufrufe: ${r.karte.length}`);
+  console.log(`Seiten: ${r.seiten.length} · Quelldateien: ${r.quelldateien.length} · Aufrufe: ${r.karte.length}`);
   if (argv.includes('--karte')) {
     for (const k of r.karte) console.log(`  ${k.datei} · ${k.funktion} · ${k.art}` + (k.art === 'exportKey' ? ` (${k.schluessel})` : ` extractable=${k.extractable} [${(k.usages || ['?']).join(',')}]`));
   }

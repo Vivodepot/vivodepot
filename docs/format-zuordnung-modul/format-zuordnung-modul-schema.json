@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vivodepot.de/schemas/format-zuordnung-modul-schema.json",
+  "title": "Vivodepot Format-Zuordnung",
+  "description": "Die Zuordnungstabelle eines Formats: welche Angabe des Depots in welches Feld des Standards geht und zurück. Der Kern liest sie über ihre Kennung (U2-ADR-146, Nachtrag 22.12.2026).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "modulTyp",
+    "zuordnung",
+    "moduleVersion",
+    "zeilen"
+  ],
+  "properties": {
+    "modulTyp": {
+      "const": "formatZuordnung"
+    },
+    "moduleVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "herkunft": {
+      "type": "string"
+    },
+    "zuordnung": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "zeilen": {
+      "description": "Eine Liste von Zeilen oder eine Tabelle nach Schlüsseln.",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/zeile"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "mechanik": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wandler"
+      ],
+      "description": "Name einer Funktion der Kern-Mechanik, dazu die Angaben, die sie braucht. Code steht nie im Modul; ein unbekannter Name verwirft das Format.",
+      "properties": {
+        "wandler": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+@[0-9]+$"
+        },
+        "mit": {
+          "type": "object"
+        }
+      }
+    },
+    "zeile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "feld": {
+          "type": "string"
+        },
+        "sektor": {
+          "type": "string"
+        },
+        "ziel": {
+          "type": "string"
+        },
+        "teil": {
+          "type": "string"
+        },
+        "register": {
+          "type": "array",
+          "description": "Einordnung im Register der Standards: Datensatz, Ziel und Grad der Entsprechung.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "datensatz": {
+                "type": "string"
+              },
+              "fassung": {
+                "type": "string"
+              },
+              "ziel": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "grad": {
+                "enum": [
+                  "exakt",
+                  "eng",
+                  "weit",
+                  "naeherung"
+                ]
+              },
+              "codeliste": {
+                "type": "string"
+              },
+              "codes": {
+                "type": "object"
+              },
+              "ohneCode": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "sd": {
+          "type": "boolean"
+        },
+        "sensibel": {
+          "type": "boolean"
+        },
+        "ausRohwert": {
+          "type": "boolean"
+        },
+        "mitOptionen": {
+          "type": "boolean"
+        },
+        "alsListe": {
+          "type": "boolean"
+        },
+        "transform": {
+          "$ref": "#/$defs/mechanik"
+        },
+        "rueck": {
+          "$ref": "#/$defs/mechanik"
+        }
+      }
+    }
+  }
+}

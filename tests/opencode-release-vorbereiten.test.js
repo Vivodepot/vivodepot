@@ -74,6 +74,31 @@ test('[openCoDE-Release·Rot-Beweis] eine fehlende Anlage, ein fehlender Abschni
   });
 });
 
+test('[openCoDE-Release·gefertigt] jede Seite neben dem Kern liegt mit ihren Icons bei; ohne das Modul hält das Werkzeug an', () => {
+  const repo = path.join(__dirname, '..');
+  const seiten = ['vivodepot-lesen.html', 'vivodepot-schluessel-teilen.html', 'vivodepot-vc-issuer.html'];
+  for (const n of seiten) {
+    assert.ok(R.GEFERTIGT.includes(n), n);
+    assert.ok(!fs.readFileSync(path.join(repo, n), 'utf8').includes('rel="apple-touch-icon"'), n + ': die Quelldatei ist leer');
+    assert.ok(R.anhangInhalt(repo, n).toString('utf8').includes('rel="apple-touch-icon"'), n + ': der Anhang trägt die Icons');
+  }
+  // Der Kern bleibt das Gerüst ohne Module; seine Fremdbibliotheken trägt er in der Anlage selbst (U2-ADR-536), und die Prüfsumme daneben gilt ihr.
+  const kern = R.anhangInhalt(repo, 'vivodepot.html').toString('utf8');
+  assert.equal(kern, require('../tools/lib/bibliotheken-einsetzen.js').ausgeliefertLesen(path.join(repo, 'vivodepot.html')), 'der Kern samt Listen und Bibliotheken');
+  assert.ok(!kern.includes('/* VD-BIBLIOTHEK '), 'kein offener Platz');
+  if (R.ANHAENGE.includes('vivodepot.html.sha256')) assert.equal(R.anhangInhalt(repo, 'vivodepot.html.sha256').toString('utf8').split(' ')[0], crypto.createHash('sha256').update(kern).digest('hex'));
+  mitKopie((q) => {
+    fs.mkdirSync(path.join(q, 'tools'));
+    for (const d of ['vivodepot-lesen.html', 'tools/ab-werk-listen-modul.json', 'tools/vorlagen-hinweis.json', 'tools/herkunftsort-angaben.json']) fs.copyFileSync(path.join(repo, d), path.join(q, d));
+    fs.cpSync(path.join(repo, 'bibliotheken'), path.join(q, 'bibliotheken'), { recursive: true });
+    for (const d of ['tools/source-files.json', ...JSON.parse(fs.readFileSync(path.join(repo, 'tools', 'source-files.json'), 'utf8')).files.map((f) => f.path)]) { const z = path.join(q, d); fs.mkdirSync(path.dirname(z), { recursive: true }); fs.copyFileSync(path.join(repo, d), z); }
+  }, (q) => {
+    const r = R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1' });
+    assert.equal(r.dateien.length, 0);
+    assert.match(r.fehler.join(' '), /app-angaben: tools\/.+ ist im Stand nicht lesbar/);
+  });
+});
+
 test('[openCoDE-Release] die Anhänge sind Dateien, die der öffentliche Zuschnitt trägt', () => {
   for (const d of R.ANHAENGE) assert.ok(fs.existsSync(path.join(__dirname, '..', d)), d);
 });
@@ -215,4 +240,94 @@ test('[Release·Pro-Text] Anhänge ohne Pro-Text; Rot-Beweise: gepflanzte Sätze
     assert.match(R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1', proModule: { pro: [], oeffentlich: [] } }).fehler.join('\n'), /Pro-Texte nicht gemessen/);
     assert.throws(() => R.releaseVorbereiten({ quelle: q, fassung: 'v1.0.1', proPruefung: 'aus' }), /pflicht.*am-tag/);
   } finally { fs.rmSync(q, { recursive: true, force: true }); }
+});
+
+/* ── Der Aussteller wird gefertigt angehängt (22.12.2026) ─────────────────────────────────────── */
+const ISSUER = 'vivodepot-vc-issuer.html';
+const REPO_W = path.join(__dirname, '..');
+const F = require('../tools/lib/issuer-fertigen.js');
+/* Ein Stand wie der öffentliche: der Aussteller dieses Baums, Schema, Module und öffentliches Rezept; ohne das Rezept im Modulordner. */
+function standMitAussteller(fn) {
+  const quelle = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-release-issuer-'));
+  try {
+    fs.cpSync(R.FIXTURE, quelle, { recursive: true });
+    const rezept = path.join('tools', 'lib', 'issuer-rezept-oeffentlich.json');
+    const r = JSON.parse(fs.readFileSync(path.join(REPO_W, rezept), 'utf8'));
+    const module = r.textsaetze.concat([r.erscheinungsbild, r.marke, r.schriften, r.sprachRahmen, r.commonPasswords, r.letterLookalikes]).map((d) => path.join('tools', d));
+    const schema = path.join('docs', 'template-generator', 'submission-schema.json');
+    const icons = require('../tools/lib/app-angaben.js').APP_ANGABEN_DATEIEN.map((d) => path.join('tools', d));
+    for (const d of ['tools/source-files.json', ...JSON.parse(fs.readFileSync(path.join(REPO_W, 'tools', 'source-files.json'), 'utf8')).files.map((f) => f.path)]) { const z = path.join(quelle, d); fs.mkdirSync(path.dirname(z), { recursive: true }); fs.copyFileSync(path.join(REPO_W, d), z); }
+    for (const d of [ISSUER, rezept, schema, ...module, ...icons]) { fs.mkdirSync(path.dirname(path.join(quelle, d)), { recursive: true }); fs.copyFileSync(path.join(REPO_W, d), path.join(quelle, d)); }
+    return fn(quelle, { rezept: path.join(quelle, rezept), schema: path.join(quelle, schema), module: module.map((d) => path.join(quelle, d)), icons: icons.map((d) => path.join(quelle, d)) });
+  } finally { fs.rmSync(quelle, { recursive: true, force: true }); }
+}
+test('[openCoDE-Release·Aussteller] der Anhang ist die gefertigte Datei; SHA256SUMS nennt ihre Prüfsumme; GitHub nimmt dieselbe', () => standMitAussteller((quelle) => mitZiel((ziel) => {
+  const r = RV({ quelle, fassung: 'v1.0.1', ziel });
+  assert.deepEqual(r.fehler, []);
+  const anhang = fs.readFileSync(path.join(ziel, ISSUER), 'utf8');
+  assert.equal(F.regionLeer(anhang), false);
+  assert.deepEqual(F.fertigMaengel(anhang), []);
+  assert.match(anhang, /<title[^>]*>Vivodepot · VC-Issuer<\/title>/);
+  const summe = require('node:crypto').createHash('sha256').update(anhang).digest('hex');
+  assert.ok(fs.readFileSync(path.join(ziel, 'SHA256SUMS'), 'utf8').includes(summe + '  ' + ISSUER));
+  assert.equal(anhang, require('./load-issuer.js').issuerHtml(), 'Byte für Byte die Datei, die auch die Proben laden');
+})));
+
+test('[openCoDE-Release·Aussteller·Rot-Beweis] ohne Rezept, ohne Modul, ohne Schema oder mit leerem Modul hält es an und schreibt nichts', () => {
+  const haeltAn = (aendern, muster) => standMitAussteller((quelle, orte) => mitZiel((ziel) => {
+    aendern(orte);
+    const vorher = fs.existsSync(ziel) ? fs.readdirSync(ziel) : [];
+    const r = RV({ quelle, fassung: 'v1.0.1', ziel });
+    assert.equal(r.fehler.length, 1); assert.match(r.fehler[0], muster);
+    assert.deepEqual(fs.existsSync(ziel) ? fs.readdirSync(ziel) : [], vorher);
+  }));
+  const setzen = (datei, fn) => { const j = JSON.parse(fs.readFileSync(datei, 'utf8')); fn(j); fs.writeFileSync(datei, JSON.stringify(j)); };
+  haeltAn((o) => fs.rmSync(o.rezept), /leer oder unvollständig: kein Textsatz, keine Marke, keine Liste verbreiteter Passwörter, keine Liste ähnlicher Buchstaben, kein Nachweis-Kontext, keine Kennung der ausstellenden Institution, keine Laufzeit der Zertifikate, keine Methoden der Anbieterprüfung, kein Erscheinungsbild/);
+  haeltAn((o) => fs.rmSync(o.module[0]), /die Datei fehlt/);
+  haeltAn((o) => fs.rmSync(o.schema), /submission-schema\.json fehlt/);   // das Schema kommt aus dem Stand, nie aus diesem Baum
+  haeltAn((o) => fs.rmSync(o.icons[0]), /leer oder unvollständig: keine Icons/);
+  haeltAn((o) => setzen(o.module[0], (j) => { j.texte = {}; }), /Kennungen ohne Text/);
+  haeltAn((o) => setzen(o.rezept, (j) => { delete j.nachweisKontext; }), /kein Nachweis-Kontext/);
+});
+
+/* ── „Schlüssel teilen“ wird gefertigt angehängt (22.12.2026) ─────────────────────────────────── */
+const TEILER = 'vivodepot-schluessel-teilen.html';
+const REPO_T = path.join(__dirname, '..');
+const F_TEILER = require('../tools/lib/teiler-fertigen.js');
+/* Ein Stand wie der öffentliche: die Seite dieses Baums, die Module, das öffentliche Rezept; ohne das Rezept im Modulordner. */
+function standMitTeiler(fn) {
+  const quelle = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-release-teiler-'));
+  try {
+    fs.cpSync(R.FIXTURE, quelle, { recursive: true });
+    const r = JSON.parse(fs.readFileSync(path.join(REPO_T, F_TEILER.REZEPT_OEFFENTLICH), 'utf8'));
+    const module = r.textsaetze.concat([r.erscheinungsbild, r.marke, r.commonPasswords]).map((d) => path.join('tools', d));
+    const icons = require('../tools/lib/app-angaben.js').APP_ANGABEN_DATEIEN.map((d) => path.join('tools', d));
+    for (const d of [TEILER, F_TEILER.REZEPT_OEFFENTLICH, ...module, ...icons]) { fs.mkdirSync(path.dirname(path.join(quelle, d)), { recursive: true }); fs.copyFileSync(path.join(REPO_T, d), path.join(quelle, d)); }
+    return fn(quelle, { rezept: path.join(quelle, F_TEILER.REZEPT_OEFFENTLICH), module: module.map((d) => path.join(quelle, d)), icons: icons.map((d) => path.join(quelle, d)) });
+  } finally { fs.rmSync(quelle, { recursive: true, force: true }); }
+}
+test('[openCoDE-Release·Schlüssel teilen] der Anhang ist die gefertigte Datei; SHA256SUMS nennt ihre Prüfsumme', () => standMitTeiler((quelle) => mitZiel((ziel) => {
+  const r = RV({ quelle, fassung: 'v1.0.1', ziel });
+  assert.deepEqual(r.fehler, []);
+  const anhang = fs.readFileSync(path.join(ziel, TEILER), 'utf8');
+  assert.deepEqual(F_TEILER.fertigMaengel(anhang), []);
+  assert.match(anhang, /<title[^>]*>Vivodepot · Schlüssel teilen<\/title>/);
+  const summe = require('node:crypto').createHash('sha256').update(anhang).digest('hex');
+  assert.ok(fs.readFileSync(path.join(ziel, 'SHA256SUMS'), 'utf8').includes(summe + '  ' + TEILER));
+  assert.equal(anhang, F_TEILER.gefertigtLesen(null, { rezept: path.join(REPO_T, F_TEILER.REZEPT_OEFFENTLICH) }), 'Byte für Byte der Fertigungsschritt dieses Baums');
+})));
+test('[openCoDE-Release·Schlüssel teilen·Rot-Beweis] ohne Rezept, ohne Modul oder mit leerem Modul hält es an und schreibt nichts', () => {
+  const haeltAn = (aendern, muster) => standMitTeiler((quelle, orte) => mitZiel((ziel) => {
+    aendern(orte);
+    const vorher = fs.existsSync(ziel) ? fs.readdirSync(ziel) : [];
+    const r = RV({ quelle, fassung: 'v1.0.1', ziel });
+    assert.equal(r.fehler.length, 1); assert.match(r.fehler[0], muster);
+    assert.deepEqual(fs.existsSync(ziel) ? fs.readdirSync(ziel) : [], vorher);
+  }));
+  const setzen = (datei, fn) => { const j = JSON.parse(fs.readFileSync(datei, 'utf8')); fn(j); fs.writeFileSync(datei, JSON.stringify(j)); };
+  haeltAn((o) => fs.rmSync(o.rezept), /leer oder unvollständig: kein Textsatz, keine Marke/);
+  haeltAn((o) => fs.rmSync(o.module[0]), /die Datei fehlt/);
+  haeltAn((o) => setzen(o.module[0], (j) => { j.texte = {}; }), /Kennungen ohne Text/);
+  haeltAn((o) => fs.rmSync(o.icons[0]), /leer oder unvollständig: keine Icons/);
+  haeltAn((o) => setzen(o.rezept, (j) => { delete j.schluesselInhaber; }), /die Angabe schluesselInhaber fehlt/);
 });

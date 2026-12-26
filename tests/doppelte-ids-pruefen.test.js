@@ -20,6 +20,9 @@ const W = require('../tools/doppelte-ids-pruefen.js');
 
 const REPO = path.join(__dirname, '..');
 const STUDIO = fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8');
+/* Einige Listen im Markup setzt erst der Bau ein (Anschrift, Sprachen einer Beschriftung …); ihre IDs zählen mit. */
+const R = require('../tools/lib/studio-register.js');
+const GEFUELLT = R.markupEinsetzen(STUDIO, R.registerLesen());
 const GRUND = JSON.parse(fs.readFileSync(W.GRUNDLINIE, 'utf8'));
 
 test('[Doppelte IDs] jede ausgelieferte Seite besteht die Grundlinie, das Studio hat 0 doppelte IDs im Markup', () => {
@@ -28,6 +31,8 @@ test('[Doppelte IDs] jede ausgelieferte Seite besteht die Grundlinie, das Studio
     assert.deepEqual(m.doppeltMarkup, [], s + ': doppelte IDs im Markup');
     assert.deepEqual(W.gegenGrundlinie(s, m, GRUND), [], s);
   }
+  assert.notEqual(GEFUELLT, STUDIO, 'Vorbedingung: der Bau setzt Listen ein');
+  assert.deepEqual(W.messen(GEFUELLT).doppeltMarkup, [], 'Studio mit den eingesetzten Listen');
   assert.equal(GRUND.seiten['vivodepot-studio.html'].markup, 0);
   for (const s of W.SEITEN) assert.equal(GRUND.seiten[s].markup, 0, s + ': die Grundlinie für Markup-Doppelungen ist 0');
 });
@@ -67,8 +72,8 @@ test('[Doppelte IDs · Rot-Beweis] eine gepflanzte Doppelung im Markup wird gefu
 });
 
 test('[Doppelte IDs · Rot-Beweis] die Studio-Seite mit gepflanzter Doppelung gegen die Grundlinie ist rot', () => {
-  const kopie = STUDIO.replace('</body>', '<i id="as-strasse"></i></body>');
-  assert.notEqual(kopie, STUDIO);
+  const kopie = GEFUELLT.replace('</body>', '<i id="as-strasse"></i></body>');   // eine ID aus einer eingesetzten Liste
+  assert.notEqual(kopie, GEFUELLT);
   const m = W.messen(kopie);
   const f = W.gegenGrundlinie('vivodepot-studio.html', m, GRUND);
   assert.equal(f.length, 1);

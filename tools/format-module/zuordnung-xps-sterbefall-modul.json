@@ -22,7 +22,7 @@
       "ziel": "geburtstag",
       "ausRohwert": true,
       "transform": {
-        "wandler": "xps-sterbefall.3.transform@1"
+        "wandler": "isodatum.transform@1"
       }
     },
     {
@@ -34,7 +34,11 @@
       "ziel": "geschlecht",
       "ausRohwert": true,
       "transform": {
-        "wandler": "xps-sterbefall.5.transform@1"
+        "wandler": "werte.transform@1",
+        "mit": {
+          "format": "personenstand",
+          "angabe": "geschlecht"
+        }
       }
     },
     {

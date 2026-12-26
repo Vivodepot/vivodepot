@@ -92,7 +92,7 @@ test('[KI-Fuß·PDF] das erzeugte PDF der KI-Verfügung trägt im Fuß den Formh
   d.sektoren.advanceCare = { provisionInstruments: [{ id: 'ki-1', instrument: 'ki-verfuegung' }] };
   V.setData(d);
   const doc = stubPdf();
-  V.zeichneDokumentPdf(doc, 'ki-verfuegung', 'ki-1');
+  V.drawDocumentSheet(doc, 'ki-verfuegung', 'ki-1');
   const t = doc._joined().replace(/\s+/g, ' ');
   assert.doesNotMatch(t, /Anlage zu einem Testament/, 'der frühere Satz steht nicht im PDF');
   const reg = V.VORSORGE_MODUL_BY_ID['ki-verfuegung'];

@@ -1,0 +1,22 @@
+[
+  {
+    "modulTyp": "inhalt",
+    "inhalt": "statuskarten",
+    "moduleVersion": 1,
+    "herkunft": "probe",
+    "eintraege": {
+      "pets": [
+        { "id": "fg-probe-haustiere", "name": "Probe: Haustiere", "felder": ["pets"] }
+      ]
+    }
+  },
+  {
+    "modulTyp": "inhalt",
+    "inhalt": "ereignis-achse",
+    "moduleVersion": 1,
+    "herkunft": "probe",
+    "eintraege": [
+      { "sektorId": "pets", "feldId": "pets", "unterFeldId": "probeBetreuung", "ereignisse": ["tod"] }
+    ]
+  }
+]

@@ -48,18 +48,18 @@ function antwortLage(V) {
 
 /* Je Erzeuger (Schlüssel wie ERZEUGER in tests/pdf-einbetten-frage.test.js): wie er mit der Antwort `zweck` aufgerufen wird. */
 const WEGE = Object.freeze({
-  flowNotfallkartePdf: (V, zweck) => V.flowNotfallkartePdf({ trotzdem: true, zweck }),
+  flowCardPdf: (V, zweck) => V.flowCardPdf({ trotzdem: true, zweck }),
   uebergabeWiderrufPdfErzeugen: (V, zweck) => V.uebergabeWiderrufPdfErzeugen(
     V.uebergabeProtokollEintragen({ empfaenger: EMPFAENGER, zweck: 'Behandlung', umfang: 'Kopie Patientenverfügung' }), undefined, undefined, { zweck }),
-  gespraechsblattPdfAusgeben: (V, zweck) => {
+  questionSheetPdf: (V, zweck) => {
     const apo = V.institutionHinzufuegen({ name: 'Rundweg-Apotheke', art: 'apotheke' });
-    const m = V.gespraechsblattModell({ ref: apo }, null, { sensibel: true });
-    return V.gespraechsblattPdfAusgeben(m, 'Rundweg_Gespraechsblatt', V.gespraechsblattQuestionnaire(m), { zweck });
+    const m = V.questionSheetModel({ ref: apo }, null, { sensibel: true });
+    return V.questionSheetPdf(m, 'Rundweg_Gespraechsblatt', V.questionSheetDocument(m), { zweck });
   },
   _dokumentPdfMitPruefung: (V, zweck) => V.flowDokumentDateiSichern('patientenverfuegung', undefined, zweck),
   flowSituationPdf: (V, zweck) => V.flowSituationPdf('arzt', { zweck }),
   anlassPdfAusgeben: (V, zweck) => V.flowAnlassExport('geburt', { zweck }),
-  ipsPdfBlob: (V, zweck) => V.ipsPdfAusgeben(   // Erzeuger ipsPdfBlob (18.12.2026), ausgegeben über ipsPdfAusgeben
+  documentPdfBlob: (V, zweck) => V.documentPdfOutput(   // Erzeuger documentPdfBlob (18.12.2026), ausgegeben über documentPdfOutput
     V.fhirIpsBundle(null, { sensibel: true, sprache: 'de' }), 'Rundweg_IPS', { zweck }),
   flowVollDepotPdf: (V, zweck) => V.flowVollDepotPdf({ zweck, sensibel: true }),
   flowBereichPdf: (V, zweck) => V.flowBereichPdf('identity', { zweck }),
@@ -270,7 +270,7 @@ async function blattMitAntwort(name, zweck) {
   assert.ok(i >= 0, name + ': das Blatt gibt ein PDF aus');
   return { V: q.V, pdf: new Uint8Array(await q.bytes(i)) };
 }
-for (const name of ['flowSituationPdf', 'gespraechsblattPdfAusgeben']) {
+for (const name of ['flowSituationPdf', 'questionSheetPdf']) {
   test('[PDF·Rundweg·QR·' + name + '] der QR trägt eine eingebettete Datei byte-genau; über sie eingelesen, kommt ein Quellwert an', async () => {
     const { V: Vq, pdf } = await blattMitAntwort(name, 'aufbewahren');
     const gezeichnet = qrModuleAusPdf(pdf);
@@ -304,5 +304,5 @@ for (const name of ['flowSituationPdf', 'gespraechsblattPdfAusgeben']) {
 }
 
 test('[PDF·Rundweg·Rot-Beweis] dasselbe PDF mit „Nein“ (ohne Einbettung) bringt nichts zurück', async () => {
-  assert.equal(await rundweg('ipsPdfBlob', 'hochladen'), 'der Einleseweg erkennt keine eingebettete Datei');
+  assert.equal(await rundweg('documentPdfBlob', 'hochladen'), 'der Einleseweg erkennt keine eingebettete Datei');
 });

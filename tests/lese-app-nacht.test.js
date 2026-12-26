@@ -5,6 +5,7 @@
    (LESEN-NACHT), die Formatvorlagen (.vd-*) folgen über VD-FORMATE.
    Rot vor dem Bau: LESEN-NACHT fehlte, _nachtNachSystem gab es nicht. */
 const { test } = require('node:test');
+const { mitLeseStil } = require('../tools/lib/lese-fertigen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,7 +14,7 @@ const NACHT = require('../tools/lesen-formate-backen.js');
 const { ERSCHEINUNGSBILD_AB_WERK_PFAD } = require('../tools/lib/vier-produkte.js');
 const { ladeLesen } = require('./load-lesen.js');
 
-const LESEN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot-lesen.html'), 'utf8');
+const LESEN = mitLeseStil(require('../tools/lib/ab-werk-listen.js').gefuelltLesen(path.join(__dirname, '..', 'vivodepot-lesen.html')));
 const AB_WERK = JSON.parse(fs.readFileSync(ERSCHEINUNGSBILD_AB_WERK_PFAD, 'utf8'));
 
 const rgb = (hex) => { const h = hex.replace('#', ''); const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
@@ -49,7 +50,7 @@ test('[Lese·Nacht] Schrift in Akzent- und Notfallfarbe läuft über die Nacht-T
   const stil = LESEN.slice(LESEN.indexOf('<style'), LESEN.indexOf('/* GESTALTUNG-DEFINITION:BEGIN'));
   assert.doesNotMatch(stil, /[^-]color: var\(--akzent\)/, 'Schrift in --akzent bleibt nachts dunkel auf dunkel');
   assert.doesNotMatch(stil, /\.weg-karte:hover \{[^}]*background: #fff/);
-  assert.match(stil, /\.notfall-rahmen \.bereich-kopf h2 \{ color: var\(--notfall-tinte\); \}/);
+  assert.match(stil, /\.quick-frame \.bereich-kopf h2 \{ color: var\(--notfall-tinte\); \}/);
 });
 
 function bootMitSystem(dunkel) {
@@ -115,13 +116,14 @@ test('[Lese·Tag·Rot-Beweis] der frühere Handwert fiele auf', () => {
 });
 
 test('[Lese·Tag] die JS-Konstante _LESEN_ERSCHEINUNG_AB_WERK ist gebacken und gleich LESEN-TAG; der Wächter liest die gebackene Region', () => {
-  assert.equal(NACHT.abWerkKonstanteLesen(LESEN), NACHT.abWerkKonstanteErzeugen());
+  const modul = JSON.parse(fs.readFileSync(NACHT.LESEN_MODUL, 'utf8'));
+  assert.deepEqual(modul.werte, NACHT.werteErzeugen(), 'node tools/lesen-formate-backen.js');
   const { V } = ladeLesen();
   const w = tagWerte(NACHT.regionLesen(LESEN));
   for (const t of ['--akzent', '--tinte', '--tinte-weich', '--leer', '--linie', '--flaeche', '--flaeche-warm']) assert.equal(V._LESEN_ERSCHEINUNG_AB_WERK[t], w[t], t);
   const { PROBEN } = require('./lese-app-branding-v2-erscheinung.test.js');
   const waechter = PROBEN.find((p) => /Zuordnung und Ab-Werk-Werte/.test(p.fuer)).diskriminante;
-  const K = { ERSCHEINUNGSBILD_REGELN: { token: Object.keys(V._LESEN_ERSCHEINUNG_ZUORDNUNG) } };
+  const K = { ERSCHEINUNGSBILD_REGELN: { token: Object.keys(V._lesenGestaltungWert('zuordnung', {})) } };
   assert.deepEqual(waechter(V, K), []);
   const verbogen = LESEN.replace(/(LESEN-TAG[^\n]*\n:root \{[^}]*--tinte: )#[0-9a-fA-F]{6}/, '$1#123456');
   assert.notEqual(verbogen, LESEN);

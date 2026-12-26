@@ -38,7 +38,7 @@ function felderOhneVorsatz(V) {
     try { html = V.feldInputHTML(f, '', undefined, sid); } catch (_) { continue; }
     for (const m of html.matchAll(/placeholder="([^"]*)"/g)) {
       if (m[1] === V.escapeHTML(V.STRINGS.refFreitextPlatzhalter)) continue;   // „oder Freitext“ am Verweis ist eine Anweisung, kein Beispiel
-      if (!m[1].startsWith(V.escapeHTML(V.STRINGS.beispielVorsatz || '\u0000'))) aus.push(sid + '.' + f.id + ': ' + m[1]);
+      if (!m[1].startsWith(V.escapeHTML(String(V.STRINGS.beispielVorsatz || '\u0000').split('{beispiel}')[0]))) aus.push(sid + '.' + f.id + ': ' + m[1]);
     }
   }
   return { zahl: felder.length, aus };
@@ -54,7 +54,7 @@ function cssFunde(css) {
 
 test('[Platzhalter·Vorsatz] jedes Feld mit Beispiel zeigt „z. B. …“ als Platzhalter', () => {
   const { V } = ladeKern();
-  assert.equal(V.STRINGS.beispielVorsatz, VORSATZ.de);
+  assert.equal(V.STRINGS.beispielVorsatz, VORSATZ.de + '{beispiel}');
   const { zahl, aus } = felderOhneVorsatz(V);
   assert.ok(zahl >= 100, 'Vorbedingung: die Felder mit Beispiel sind gefunden (' + zahl + ')');
   assert.deepEqual(aus, []);
@@ -63,7 +63,7 @@ test('[Platzhalter·Vorsatz] jedes Feld mit Beispiel zeigt „z. B. …“ als P
 test('[Platzhalter·Vorsatz] der Vorsatz steht in beiden Sprachen, auch vor den festen Beispiel-Platzhaltern', () => {
   for (const sprache of ['de', 'en']) {
     const j = text(sprache);
-    assert.equal(eintrag(j, 'beispielVorsatz'), VORSATZ[sprache], sprache + ': beispielVorsatz');
+    assert.equal(eintrag(j, 'beispielVorsatz'), VORSATZ[sprache] + '{beispiel}', sprache + ': beispielVorsatz');
     for (const k of BEISPIEL_SCHLUESSEL) {
       const t = eintrag(j, k);
       assert.ok(typeof t === 'string' && t.startsWith(VORSATZ[sprache]), sprache + ' ' + k + ': ' + t);

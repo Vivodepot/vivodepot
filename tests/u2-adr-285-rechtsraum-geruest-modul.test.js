@@ -94,7 +94,7 @@ test('[U2-ADR-285·Rotmachbarkeit] ein DE-Modul, signiert von einem FREMDEN Key,
 
   const r = await V._rechtsraumGeruestModulLaden('vivodepot-test', modulJws, OPTS, certs);
   assert.equal(r.geladen, false);
-  assert.match(r.grund, /Signatur ungültig/);
+  assert.match(r.grund, /jws-signatur-ungueltig/);
   assert.deepEqual(V.getRechtsraumGeruestRegistry(), {}, 'die Registry bleibt leer — nichts wurde eingebettet');
 });
 
@@ -127,7 +127,7 @@ test('[U2-ADR-285·Rotmachbarkeit] ein manipuliertes DE-Modul (rechtsraum nachtr
 
   const r = await V._rechtsraumGeruestModulLaden('vivodepot-test', manipuliert, OPTS, certs);
   assert.equal(r.geladen, false);
-  assert.match(r.grund, /Signatur ungültig/);
+  assert.match(r.grund, /jws-signatur-ungueltig/);
 });
 
 /* ── 3 · Der allgemeine Einlassweg bleibt unverändert ─────────────────────────── */

@@ -20,8 +20,8 @@ const PW = 'Fassung-Probe-2026!';
 const MODUL = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'ig-regelauszug.json'), 'utf8'));
 const IPS_IM_MODUL = MODUL.dokumente.find((d) => d.ig === 'hl7.fhir.uv.ips').paket;
 const ANDERE_FASSUNG = 'hl7.fhir.uv.ips#' + (IPS_IM_MODUL.endsWith('#9.9.9') ? '9.9.8' : '9.9.9');
-const VERGLEICH_NEU = 'function _medDokTypZuIg(ig) { return _medDokTypenAlle().find((d) => _igSelbesPaket(d.ig, ig)) || null; }';
-const VERGLEICH_ALT = 'function _medDokTypZuIg(ig) { return _medDokTypenAlle().find((d) => d.ig === ig) || null; }';
+const VERGLEICH_NEU = 'function originalTypeOf(kind) { return originalTypes().find((d) => _samePackage(d.package, kind)) || null; }';
+const VERGLEICH_ALT = 'function originalTypeOf(kind) { return originalTypes().find((d) => d.package === kind) || null; }';
 
 function frischerLader() {
   delete require.cache[require.resolve('./load-kern.js')];
@@ -68,7 +68,7 @@ test('[Mappe·Fassung] ein IPS-Original aus einer anderen Paketfassung bleibt IP
   assert.equal(e.gepruefteIG, alt.kennung, 'die Kennung am Eintrag wird nicht umgeschrieben');
   assert.equal(e.sensibel, true, 'das Gesundheitsdokument ist sensibel');
   assert.equal(V.ybGesundheitStandard(e), true, 'das Gesundheitszeichen bleibt');
-  assert.ok(V.mappeMedDokumentPdfTemplate(e), 'die PDF-Vorlage des Typs bleibt');
+  assert.ok(V.originalPdfTemplate(e), 'die PDF-Vorlage des Typs bleibt');
 });
 
 test('[Mappe·Fassung·Rot-Beweis] mit dem Vergleich der ganzen Kennung verliert dasselbe Original Typ und Kennzeichen', async (t) => {
@@ -76,7 +76,7 @@ test('[Mappe·Fassung·Rot-Beweis] mit dem Vergleich der ganzen Kennung verliert
   const { V, e } = await oeffnen(t, alt, 'alt');
   assert.equal(e.sensibel, false, 'ohne den Paketvergleich hebt die Migration das Original nicht');
   assert.equal(V.ybGesundheitStandard(e), false, 'ohne den Paketvergleich fällt das Gesundheitszeichen');
-  assert.equal(V.mappeMedDokumentPdfTemplate(e), null, 'ohne den Paketvergleich fällt die PDF-Vorlage');
+  assert.equal(V.originalPdfTemplate(e), null, 'ohne den Paketvergleich fällt die PDF-Vorlage');
 });
 
 test('[Mappe·Fassung·Paket] verschiedene Pakete bleiben verschieden, leere Kennungen treffen nichts', () => {
@@ -87,13 +87,13 @@ test('[Mappe·Fassung·Paket] verschiedene Pakete bleiben verschieden, leere Ken
   assert.equal(V.ybGesundheitStandard({ gepruefteIG: '#2.0.1' }), false, 'ohne Paketnamen kein Treffer');
 });
 
-test('[Mappe·Fassung·Typen] alle vier Gesundheitstypen tragen einen Paketnamen ohne Fassung und erkennen jede Fassung ihres Pakets', () => {
+test('[Mappe·Fassung·Typen] alle Gesundheitstypen tragen einen Paketnamen ohne Fassung und erkennen jede Fassung ihres Pakets', () => {
   const { V } = frischerLader()();
-  const typen = V.MED_DOK_TYPEN.map((d) => d.typ).sort();
-  assert.deepEqual(typen, ['hdr', 'ips', 'lab', 'lab-myhealth']);
+  const typen = V.MED_DOK_TYPEN.map((d) => d.typ);
+  assert.deepEqual(typen.slice(0, 4), ['lab', 'lab-myhealth', 'hdr', 'ips'], 'die vier Typen der Gesundheit stehen vor denen anderer Module');
   for (const d of V.MED_DOK_TYPEN) {
-    assert.ok(typeof d.ig === 'string' && d.ig !== '' && !d.ig.includes('#'), d.typ + ': Paketname ohne Fassung');
-    for (const kennung of [d.ig, d.ig + '#1.0.0', d.ig + '#9.9.9-ballot']) {
+    assert.ok(typeof d.package === 'string' && d.package !== '' && !d.package.includes('#'), d.typ + ': Paketname ohne Fassung');
+    for (const kennung of [d.package, d.package + '#1.0.0', d.package + '#9.9.9-ballot']) {
       assert.equal(V.ybGesundheitStandard({ gepruefteIG: kennung }), true, d.typ + ' erkennt ' + kennung);
     }
   }

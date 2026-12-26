@@ -11,6 +11,7 @@
    das Kamerabild wirklich liest. Kamera, Bildstrom, Dialog und Lesen der Anwendung sind echt; ersetzt ist nur der Decoder.
    ═════════════════════════════════════════════════════════════════ */
 const { test, expect, chromium } = require('@playwright/test');
+const { mitBibliothekenLesen } = require('../../tools/lib/bibliotheken-einsetzen.js');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -23,7 +24,7 @@ const { ladeGenerator, GEN_PATH } = require('../load-generator.js');
 /* Eine Anfrage, wie das Studio sie baut: signiert, kompakt, als Link mit #anfrage=. */
 async function anfrageAusDemStudio() {
   const g = ladeGenerator();
-  const html = fs.readFileSync(GEN_PATH, 'utf8');
+  const html = mitBibliothekenLesen(GEN_PATH);
   const a = html.indexOf('<script id="qrcode_VivodepotInline">');
   if (a < 0) throw new Error('QR-Skript im Studio nicht gefunden');
   const anfang = html.indexOf('>', a) + 1;

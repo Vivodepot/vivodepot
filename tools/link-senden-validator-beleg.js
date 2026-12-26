@@ -65,8 +65,9 @@ const SHL_PIN = Object.freeze({
 
 const JWE_KOPF = Object.freeze({ alg: 'dir', enc: 'A256GCM', cty: 'application/fhir+json' });
 // Die Kern-Stellen, deren Quelltext der Beleg festhält: ändert sich eine, ist der Beleg veraltet (--pruefen).
-const KERN_WEG = Object.freeze(['_jweCompactDir', '_shlTeile', '_auszugInhaltstyp', '_bytesAlsBase64', 'auszugLinkTeile',
-  'shlFreigabeweg', 'shlUriBauen']);
+const KERN_WEG = Object.freeze(['_jweCompactDir']);
+// Seit 23.12.2026 (U2-ADR-146, Nachtrag) baut eine Quelldatei den Link; sie zählt ganz, mit der Liste der Inhaltstypen und den Wegen.
+const QUELLDATEIEN_WEG = Object.freeze(['crypto/health-link.js', 'transfers/link-address.js']);
 
 /* ── Cache außerhalb des Repos ─────────────────────────────────────────── */
 function cacheWurzel(arg) {
@@ -392,14 +393,12 @@ function quellAusschnitt(kern, name) {
 function kernAngaben(kern) {
   const h = crypto.createHash('sha256');
   for (const n of KERN_WEG) h.update(quellAusschnitt(kern, n) + '\n');
-  const typen = /const AUSZUG_INHALTSTYPEN = [\s\S]*?\]\);/.exec(kern);
-  if (!typen) throw new Error('Kern-Stelle fehlt: AUSZUG_INHALTSTYPEN');
-  h.update(typen[0]);
+  for (const d of QUELLDATEIEN_WEG) h.update(fs.readFileSync(path.join(__dirname, '..', d), 'utf8') + '\n');
   return {
     datei: 'vivodepot.html',
     sha256: crypto.createHash('sha256').update(kern).digest('hex'),
     wegSha256: h.digest('hex'),
-    wegStellen: [...KERN_WEG, 'AUSZUG_INHALTSTYPEN'],
+    wegStellen: [...KERN_WEG, ...QUELLDATEIEN_WEG],
   };
 }
 

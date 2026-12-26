@@ -41,18 +41,18 @@ const ohneLeer = (s) => String(s).replace(/\s+/g, '');
 
 test('[Frageverweis · sensibel] (a) ohne Freigabe nennt das Blatt für die Bank die IBAN nicht, auch nicht in der Zeile der Frage', async () => {
   const { V, bank } = await depotMitKontoFrage();
-  const m = V.gespraechsblattModell({ ref: bank });
-  assert.equal(m.fragen.length, 1);
-  assert.match(m.fragen[0].worum, /Girokonto/, 'die Zeile nennt den Eintrag');
-  assert.ok(!ohneLeer(m.fragen[0].worum).includes(ohneLeer(IBAN)), 'die Zeile der Frage trägt keine IBAN: ' + m.fragen[0].worum);
-  const html = V.gespraechsblattHTML(m);
+  const m = V.questionSheetModel({ ref: bank });
+  assert.equal(m.questions.length, 1);
+  assert.match(m.questions[0].about, /Girokonto/, 'die Zeile nennt den Eintrag');
+  assert.ok(!ohneLeer(m.questions[0].about).includes(ohneLeer(IBAN)), 'die Zeile der Frage trägt keine IBAN: ' + m.questions[0].about);
+  const html = V.questionSheetHTML(m);
   assert.ok(!ohneLeer(html).includes(ohneLeer(IBAN)), 'das Blatt trägt keine IBAN');
 });
 
 test('[Frageverweis · sensibel] (b) mit Freigabe für dieses Blatt steht die IBAN auch in der Zeile', async () => {
   const { V, bank } = await depotMitKontoFrage();
-  const m = V.gespraechsblattModell({ ref: bank }, null, { sensibel: true });
-  assert.ok(ohneLeer(m.fragen[0].worum).includes(ohneLeer(IBAN)), m.fragen[0].worum);
+  const m = V.questionSheetModel({ ref: bank }, null, { sensibel: true });
+  assert.ok(ohneLeer(m.questions[0].about).includes(ohneLeer(IBAN)), m.questions[0].about);
 });
 
 // Anzeigen, die nur die Person selbst auf ihrem Schirm sieht; dort darf der Eintrag ganz stehen. Schlüssel: die Funktion, die

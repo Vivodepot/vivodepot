@@ -1,0 +1,172 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "vorsorge-ablauf",
+  "moduleVersion": 3,
+  "herkunft": "aus-kern-gezogen",
+  "name": "_VORSORGE_ABLAUF",
+  "eintraege": {
+    "orte": {
+      "bereich": "advanceCare",
+      "liste": "provisionInstruments",
+      "person": "identity",
+      "menschen": "people",
+      "artFeld": "typeOfPowerOfAttorney",
+      "standFeld": "dateOfLastChange"
+    },
+    "motoren": {
+      "pv": {
+        "modul": "patientenverfuegung",
+        "typ": "living-will",
+        "schrittsatz": "pvBmj",
+        "source": "area",
+        "opening": "sentence",
+        "sentence": {
+          "dokument": "pvBmj",
+          "teil": "eingangsformel"
+        },
+        "sentinel": "(",
+        "otherRole": "andere",
+        "hidesSteps": true,
+        "stepReferences": true,
+        "formerFields": "vorsorge.pv_",
+        "decisionsSection": "living-will-decisions",
+        "button": {
+          "satz": "pvDokumentKnopf",
+          "place": "section"
+        }
+      },
+      "ki": {
+        "modul": "ki-verfuegung",
+        "typ": "ki-verfuegung",
+        "schrittsatz": "kiKorpus",
+        "source": "row",
+        "opening": "sentence",
+        "sentence": {
+          "satz": "kiEingangsformel"
+        },
+        "particulars": {
+          "placeholder": {
+            "satz": "kiEingangsformelPlatzhalter"
+          },
+          "born": {
+            "satz": "kiGeborenAmPraefix"
+          },
+          "bornYear": {
+            "satz": "kiGeborenPraefix"
+          },
+          "livingAt": {
+            "satz": "kiWohnhaftInPraefix"
+          }
+        },
+        "condition": "ki-hat-daten",
+        "button": {
+          "satz": "kiDokumentKnopf"
+        }
+      },
+      "vm": {
+        "modul": "vorsorgevollmacht",
+        "typ": "enduring-power-of-attorney",
+        "schrittsatz": "vollmachtBmj",
+        "vorsorgeArt": "vorsorge",
+        "source": "rowById",
+        "opening": "lines",
+        "sentinel": "(",
+        "fieldTexts": "vollmacht",
+        "personsField": "authorizedPersons",
+        "togetherField": "howDoThePeopleRepresentYou",
+        "represents": "behandlung",
+        "button": {
+          "satz": "vmDokumentKnopf",
+          "place": "row"
+        }
+      },
+      "bv": {
+        "modul": "betreuungsverfuegung",
+        "typ": "custodianship-declaration",
+        "source": "row",
+        "opening": "lines",
+        "fields": [
+          {
+            "field": "proposedPerson",
+            "asList": true
+          },
+          {
+            "field": "alternatePerson",
+            "asList": true
+          },
+          {
+            "field": "whoShouldNotBeAppointed",
+            "asList": true
+          },
+          {
+            "field": "whatTheCareArrangementShould2"
+          },
+          {
+            "field": "whatTheCareArrangementShould"
+          }
+        ],
+        "button": {
+          "satz": "bvDokumentKnopf",
+          "place": "section"
+        }
+      }
+    },
+    "standardRows": {
+      "bank-power-of-attorney": {
+        "instrument": "enduring-power-of-attorney",
+        "kind": "bank"
+      }
+    },
+    "organspende": {
+      "assistent": "pvwiz",
+      "frage": "organDonationDecision",
+      "unterfeld": "organDonation",
+      "antworten": {
+        "zustimmung": "ja",
+        "ablehnung": "nein"
+      }
+    },
+    "erbfolge": {
+      "letzterWille": "will",
+      "erbvertrag": "contract-of-inheritance",
+      "heirs": "heirsBriefOverview",
+      "persons": "personsNamedInTheWill"
+    },
+    "notvertretung": {
+      "typ": "spousal-emergency-representation"
+    },
+    "assistenten": {
+      "pvwiz": {
+        "typ": "living-will",
+        "sektorId": "advanceCare"
+      },
+      "kiwiz": {
+        "typ": "ki-verfuegung",
+        "sektorId": "advanceCare"
+      }
+    },
+    "eigeneSchritte": [
+      {
+        "frage": "contentOfTheAdvanceDirective",
+        "verweis": "authorizedPersons"
+      },
+      {
+        "frage": "contentOfTheAdvanceDirective2",
+        "verweis": "proposedPerson"
+      }
+    ],
+    "ereignisBeiNeuemInstrument": {
+      "custodian-appointment": "betreuung"
+    },
+    "documentPerson": {
+      "full": [
+        "name",
+        "birthPlace",
+        "tel",
+        "email"
+      ],
+      "date": "birthDate",
+      "year": "yearOfBirthIfTheExactDayIs"
+    }
+  }
+}

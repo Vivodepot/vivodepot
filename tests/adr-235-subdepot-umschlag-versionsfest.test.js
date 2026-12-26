@@ -93,25 +93,25 @@ describe('U2-ADR-235 — Sub-Depot-Umschlag ist versionsfest', () => {
 
     // V3: ct fehlt.
     const v3KaputtesCt = { kryptoVersion: v3.kryptoVersion, depotUUID: v3.depotUUID, pbkdf2: v3.pbkdf2, depotSalt: v3.depotSalt, iv: v3.iv };
-    assert.throws(() => V.pruefeBlackboxUmschlag(v3KaputtesCt), /Umschlag|Feld/);
+    assert.throws(() => V.pruefeBlackboxUmschlag(v3KaputtesCt), /^Error: umschlag-form:felder-v3$/);
 
     // V3: iv zu kurz.
     const v3KurzesIv = Object.assign({}, v3, { iv: 'AAAA' });
-    assert.throws(() => V.pruefeBlackboxUmschlag(v3KurzesIv), /iv/);
+    assert.throws(() => V.pruefeBlackboxUmschlag(v3KurzesIv), /umschlag-form:iv-laenge/);
 
     // V4: umschlagTabelle fehlt.
     const v4OhneTabelle = { kryptoVersion: v4.kryptoVersion, depotUUID: v4.depotUUID, pbkdf2: v4.pbkdf2, depotSalt: v4.depotSalt, einheiten: v4.einheiten };
-    assert.throws(() => V.pruefeBlackboxUmschlag(v4OhneTabelle), /Umschlag|Feld|umschlagTabelle/);
+    assert.throws(() => V.pruefeBlackboxUmschlag(v4OhneTabelle), /umschlag-form:felder-v4/);
 
     // V4: einheiten ist leer.
     const v4LeereEinheiten = Object.assign({}, v4, { einheiten: {} });
-    assert.throws(() => V.pruefeBlackboxUmschlag(v4LeereEinheiten), /einheiten/);
+    assert.throws(() => V.pruefeBlackboxUmschlag(v4LeereEinheiten), /umschlag-form:einheiten-leer/);
 
     // V4: eine Einheit hat ein zu kurzes iv.
     const v4KaputteEinheit = JSON.parse(JSON.stringify(v4));
     const ersteAdr = Object.keys(v4KaputteEinheit.einheiten)[0];
     v4KaputteEinheit.einheiten[ersteAdr].iv = 'AAAA';
-    assert.throws(() => V.pruefeBlackboxUmschlag(v4KaputteEinheit), /iv/);
+    assert.throws(() => V.pruefeBlackboxUmschlag(v4KaputteEinheit), /umschlag-form:einheit-iv/);
   });
 
   test('pruefeBlackboxUmschlag prueft bei V4 die Adress-Konsistenz zwischen einheiten und umschlagTabelle[0].umschlaege', async () => {
@@ -123,17 +123,17 @@ describe('U2-ADR-235 — Sub-Depot-Umschlag ist versionsfest', () => {
     const ersteAdresse = Object.keys(verstuemmelt.einheiten)[0];
     delete verstuemmelt.einheiten[ersteAdresse];   // eine Einheit fehlt jetzt gegenueber der Umschlagtabelle
 
-    assert.throws(() => V.pruefeBlackboxUmschlag(verstuemmelt), /Adresse|stimmen/);
+    assert.throws(() => V.pruefeBlackboxUmschlag(verstuemmelt), /umschlag-form:adressen-ungleich/);
   });
 
-  test('eine unbekannte kryptoVersion faellt weiterhin durch, mit einer Meldung, die die Version nennt', async () => {
+  test('eine unbekannte kryptoVersion faellt weiterhin durch, mit der Kennung krypto-fassung', async () => {
     const { V: G } = ladeKern();
     await G.depotAnlegen('Fremdversion-Passwort-2026!');
     const v3 = await G.depotSerialisierenV3();
     const fremd = Object.assign({}, v3, { kryptoVersion: 999 });
 
     const { V } = ladeKern();
-    assert.throws(() => V.pruefeBlackboxUmschlag(fremd), /kryptoVersion/);
+    assert.throws(() => V.pruefeBlackboxUmschlag(fremd), (e) => e.code === 'krypto-fassung' && e.message === 'krypto-fassung');
   });
 });
 

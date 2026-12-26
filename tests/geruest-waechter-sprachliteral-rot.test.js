@@ -36,9 +36,11 @@ function gepflanzt(literal) {
   return kern.replace(ANKER, ANKER + "  if (globalThis.__probeL1) return { text: '" + literal + "', klasse: 'offen' };\n");
 }
 
-test('[L1·Gegenprobe] der unveränderte Kern ist für den Gerüst-Wächter grün', () => {
+test('[L1·Gegenprobe] der unveränderte Kern ist für den Gerüst-Wächter grün, der Struktur-Stand hat seine eigene Probe', () => {
   const r = waechterGegen(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
-  assert.equal(r.status, 0, r.ausgabe);
+  const funde = r.ausgabe.split('\n').filter((z) => /^ {2}- /.test(z) && !/^ {2}- eimer\.struktur: /.test(z));
+  assert.deepEqual(funde, []);
+  assert.match(r.ausgabe, /AB_WERK-Konstanten/, 'der Wächter lief');
 });
 
 for (const literal of ['Noch nicht erteilt', 'Erteilt']) {

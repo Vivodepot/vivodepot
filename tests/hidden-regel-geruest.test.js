@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const WURZEL = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(WURZEL, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/grundstil.js').mitGrundstil(fs.readFileSync(path.join(WURZEL, 'vivodepot.html'), 'utf8'));   // der Text der Stilelemente kommt aus dem Grundstil-Modul
 const REGEL = /\[hidden\]:not\(\[hidden="until-found"\]\)\s*\{\s*display:\s*none\s*!important;?\s*\}/;
 
 function schutzStil(html) {

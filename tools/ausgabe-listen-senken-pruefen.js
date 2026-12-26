@@ -35,7 +35,7 @@ const VERZEICHNIS_BAUER = Object.freeze(['zusammenstellungDatensatz', 'anfrageAn
   'anlassDatensatz', 'anlassAusgaben', 'anlassQrTeile', 'situationModell', 'bereichVollModell', 'docxBereichModell', 'vollDepotModell',
   'vollExportJSON', 'empfaengerZuschnittModell', '_datensatzAusEintraegen', '_rohFuerAusgabe',
   // RUECKNAHME-ANGEHOERIGE-UND-NOTFALLKARTE (20.10.2026): seither fährt die Laufzeit-Probe auch Notfallkarte und Angehörigen-Cache.
-  'notfallKernModell', 'angehoerigenCacheModell']);
+  'cardModel', 'angehoerigenCacheModell']);
 // Senken ohne Ausgabe-Muster: Schreibwege in ein Fach der eigenen Depot-Datei, das eine andere Person mit ihrem Passwort
 // öffnet (U2-ADR-156). Sie erzeugen keinen Blob, geben aber Daten an Dritte. Je Senke die Laufzeit-Probe, die das Fach öffnet
 // und auf zurückgehaltene Unterfelder prüft; die Senke muss einen abgedeckten Bauer rufen und darf selbst keine Listenwerte lesen.

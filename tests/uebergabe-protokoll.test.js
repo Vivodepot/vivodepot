@@ -39,8 +39,8 @@ test('Zug 2 — uebergabeProtokollEintragen legt einen Eintrag mit allen vier Fe
 test('[Negativprobe] uebergabeProtokollEintragen wirft ohne Empfänger oder ohne Zweck — kein Halb-Eintrag', async () => {
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
-  assert.throws(() => V.uebergabeProtokollEintragen({ empfaenger: '', zweck: 'Behandlung', umfang: 'Kopie' }), /Pflicht/);
-  assert.throws(() => V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Müller', zweck: '  ', umfang: 'Kopie' }), /Pflicht/);
+  assert.throws(() => V.uebergabeProtokollEintragen({ empfaenger: '', zweck: 'Behandlung', umfang: 'Kopie' }), { code: 'uebergabe-pflichtangabe-fehlt' });
+  assert.throws(() => V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Müller', zweck: '  ', umfang: 'Kopie' }), { code: 'uebergabe-pflichtangabe-fehlt' });
   assert.equal(V.getData().uebergabeProtokoll.length, 0, 'kein Eintrag bei fehlenden Pflichtfeldern');
 });
 
@@ -249,7 +249,7 @@ test('uebergabeWiderrufNutzlast — maschinenlesbare Nutzlast trägt die Kennung
 });
 
 // Fake jsPDF-Dokument: zeichnet nichts wirklich, zeichnet nur AUF, was aufgerufen wurde —
-// genug, um zeichneWiderrufPdf ohne die echte (nur inline im Browser vorhandene) Lib zu prüfen.
+// genug, um das Blatt des Widerrufs ohne die echte (nur inline im Browser vorhandene) Lib zu prüfen.
 // A477 (22.08.2026): internal.pageSize/addPage/setPage ergänzt (Bauart wie in gesamt-pdf.test.js)
 // — die Höhe in mm (echtes A4-Format des Widerruf-PDFs, s. `unit: 'mm'` in uebergabeWiderrufPdfErzeugen).
 function fakeDoc(opt) {
@@ -288,7 +288,7 @@ test('Abnahme 6 — das PDF ist lesbar (Empfänger/Zweck/Kennung im Text) und tr
   const e = V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Müller', zweck: 'Behandlung', umfang: 'Kopie Patientenverfügung' });
   const nutzlast = V.uebergabeWiderrufNutzlast(e);
   const doc = fakeDoc();
-  V.zeichneWiderrufPdf(doc, e, nutzlast, 'data:image/png;base64,FAKE');
+  V.drawFlowSheet(doc, 'withdrawal', V.withdrawalSheetModel(e, nutzlast, 'data:image/png;base64,FAKE'), {});
   const text = doc._texte.join(' | ');
   assert.ok(text.includes('Dr. Müller'), 'Empfänger im lesbaren Text');
   assert.ok(text.includes('Behandlung'), 'Zweck im lesbaren Text');
@@ -305,7 +305,7 @@ test('[A477·Rot-Beweis] ein sehr langer Zweck löst einen Seitenumbruch aus —
   const e = V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Müller', zweck: langerZweck, umfang: 'Kopie Patientenverfügung' });
   const nutzlast = V.uebergabeWiderrufNutzlast(e);
   const doc = fakeDoc({ zeichenJeZeile: 50 });   // simuliert echten Zeilenumbruch nach Breite
-  V.zeichneWiderrufPdf(doc, e, nutzlast, null);
+  V.drawFlowSheet(doc, 'withdrawal', V.withdrawalSheetModel(e, nutzlast, null), {});
   assert.ok(doc.internal.getNumberOfPages() > 1, 'ein Blatt reicht bei diesem Zweck nicht mehr — addPage() muss gelaufen sein');
   assert.ok(doc._texte.join(' ').includes(e.kennung), 'die Kennung bleibt Teil des gezeichneten Texts, egal wie lang der Zweck ist');
 });
@@ -316,7 +316,7 @@ test('[A477·Gegenprobe] ein kurzer Zweck bleibt bei einer Seite (kein unnötige
   const e = V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Müller', zweck: 'Behandlung', umfang: 'Kopie Patientenverfügung' });
   const nutzlast = V.uebergabeWiderrufNutzlast(e);
   const doc = fakeDoc({ zeichenJeZeile: 50 });
-  V.zeichneWiderrufPdf(doc, e, nutzlast, null);
+  V.drawFlowSheet(doc, 'withdrawal', V.withdrawalSheetModel(e, nutzlast, null), {});
   assert.equal(doc.internal.getNumberOfPages(), 1, 'ein kurzer Zweck braucht kein zweites Blatt');
   assert.ok(doc._texte.join(' ').includes(e.kennung));
 });
@@ -327,7 +327,7 @@ test('ohne QR-Lib (window.qrcode fehlt): PDF entsteht trotzdem, nur ohne Bild �
   const e = V.uebergabeProtokollEintragen({ empfaenger: 'Dr. Müller', zweck: 'Behandlung', umfang: 'Kopie Patientenverfügung' });
   const nutzlast = V.uebergabeWiderrufNutzlast(e);
   const doc = fakeDoc();
-  V.zeichneWiderrufPdf(doc, e, nutzlast, null);
+  V.drawFlowSheet(doc, 'withdrawal', V.withdrawalSheetModel(e, nutzlast, null), {});
   assert.equal(doc._bilder.length, 0, 'kein Bild ohne QR-Daten');
   assert.ok(doc._texte.join(' ').includes(e.kennung), 'Text bleibt vollständig, auch ohne QR');
 });

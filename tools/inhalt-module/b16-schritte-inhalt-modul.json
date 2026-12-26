@@ -1,0 +1,495 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "b16-schritte",
+  "moduleVersion": 1,
+  "herkunft": "aus-kern-gezogen",
+  "name": "B16_SCHRITTE",
+  "eintraege": [
+    {
+      "art": "instrumente",
+      "sektorId": "advanceCare",
+      "feldId": "provisionInstruments"
+    },
+    {
+      "art": "zeilen",
+      "von": "kontakte",
+      "sektorId": "people",
+      "feldId": "menschen",
+      "unterfelder": [
+        "name",
+        "rolle",
+        "tel",
+        "email",
+        "adresse",
+        "aufgabe",
+        "geburtsdatum",
+        "geburtsjahr",
+        "geburtsort",
+        "fachrichtung",
+        "notariatsnummer",
+        "anmerkung"
+      ],
+      "namensteile": {
+        "vorname": "first",
+        "nachname": "last"
+      },
+      "ziele": {
+        "geburtsdatum": "birthDate",
+        "geburtsjahr": "yearOfBirthIfTheExactDayIs",
+        "geburtsort": "birthPlace"
+      },
+      "bezeichnung": "Kontakt"
+    },
+    {
+      "art": "zeilen",
+      "von": "infokontakte",
+      "sektorId": "people",
+      "feldId": "menschen",
+      "unterfelder": [
+        "name",
+        "rolle",
+        "tel",
+        "email",
+        "adresse",
+        "aufgabe",
+        "geburtsdatum",
+        "geburtsjahr",
+        "geburtsort",
+        "fachrichtung",
+        "notariatsnummer",
+        "anmerkung"
+      ],
+      "namensteile": {
+        "vorname": "first",
+        "nachname": "last"
+      },
+      "ziele": {
+        "geburtsdatum": "birthDate",
+        "geburtsjahr": "yearOfBirthIfTheExactDayIs",
+        "geburtsort": "birthPlace"
+      },
+      "bezeichnung": "Kontakt"
+    },
+    {
+      "art": "kinder",
+      "von": "kinder_liste",
+      "sektorId": "people",
+      "feldId": "childrenAndDependants",
+      "bezeichnung": "Kind",
+      "namensteile": {
+        "vorname": "first",
+        "nachname": "last"
+      },
+      "person": {
+        "geburtsdatum": "birthDate",
+        "geburtsort": "birthPlace"
+      },
+      "zeile": {
+        "sorgerecht_kind": "legalRepresentationParental",
+        "betreuungsmodell": "custodyArrangement",
+        "geburtsurkunde_ort": "birthCertificateStorage"
+      }
+    },
+    {
+      "art": "kinder",
+      "von": "kinder_erwachsen_liste",
+      "sektorId": "people",
+      "feldId": "childrenAndDependants",
+      "bezeichnung": "Erwachsenes Kind",
+      "namensteile": {
+        "vorname": "first",
+        "nachname": "last"
+      },
+      "person": {
+        "wohnort": "adresse",
+        "telefon": "tel",
+        "anmerkung": "anmerkung",
+        "geburtsjahr": "yearOfBirthIfTheExactDayIs"
+      }
+    },
+    {
+      "art": "zeilen",
+      "von": "unterhalt_liste",
+      "sektorId": "people",
+      "feldId": "maintenanceObligationsAnd",
+      "unterfelder": [
+        "person",
+        "art",
+        "betrag",
+        "richtung",
+        "anmerkung"
+      ],
+      "verweise": [
+        "person"
+      ],
+      "ziele": {
+        "art": "type",
+        "betrag": "amount",
+        "richtung": "direction",
+        "anmerkung": "note"
+      },
+      "bezeichnung": "Unterhalt"
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "health",
+      "feldId": "specialistDoctors",
+      "zeilen": [
+        [
+          {
+            "von": "facharzt_1",
+            "nach": "specialistDoctor",
+            "verweis": true
+          },
+          {
+            "nach": "specialty",
+            "fest": ""
+          }
+        ],
+        [
+          {
+            "von": "facharzt_2",
+            "nach": "specialistDoctor",
+            "verweis": true
+          },
+          {
+            "nach": "specialty",
+            "fest": ""
+          }
+        ],
+        [
+          {
+            "von": "facharzt_3",
+            "nach": "specialistDoctor",
+            "verweis": true
+          },
+          {
+            "nach": "specialty",
+            "fest": ""
+          }
+        ]
+      ]
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "mobility",
+      "feldId": "vehicles",
+      "zeilen": [
+        [
+          {
+            "von": "auto1",
+            "nach": "registrationPlate"
+          },
+          {
+            "von": "auto1_ausweis",
+            "nach": "vehicleRegistrationDocument"
+          }
+        ],
+        [
+          {
+            "von": "auto2",
+            "nach": "registrationPlate"
+          },
+          {
+            "von": "auto2_leasing",
+            "nach": "leaseAgreementStorageLocation"
+          }
+        ]
+      ]
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "identity",
+      "feldId": "pets",
+      "zeilen": [
+        [
+          {
+            "von": "tier_name",
+            "nach": "petNameSpecies"
+          },
+          {
+            "von": "tier_betreuung",
+            "nach": "emergencyCarePersonContact"
+          },
+          {
+            "von": "tier_tierarzt",
+            "nach": "vetNameContact"
+          },
+          {
+            "von": "tier_futter",
+            "nach": "medication"
+          },
+          {
+            "von": "tier_sonstiges",
+            "nach": "otherNotes"
+          }
+        ]
+      ]
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "personal",
+      "feldId": "whoDependsOnMe",
+      "zeilen": [
+        [
+          {
+            "von": "abhaengige_personen",
+            "nach": "whoDependsOnYou"
+          }
+        ]
+      ]
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "health",
+      "feldId": "operationsProcedures",
+      "zeilen": [
+        [
+          {
+            "von": "voroperationen",
+            "nach": "procedure"
+          }
+        ]
+      ]
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "health",
+      "feldId": "familyMedicalHistory",
+      "zeilen": [
+        [
+          {
+            "von": "familienanamnese",
+            "nach": "condition"
+          }
+        ]
+      ]
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "administration",
+      "feldId": "homeKeyWhoHoldsOne",
+      "zeilen": [
+        [
+          {
+            "von": "wohnungsschluessel_ort",
+            "nach": "note"
+          }
+        ]
+      ]
+    },
+    {
+      "art": "telefon-email",
+      "von": "vermieter_tel",
+      "sektorId": "housing",
+      "teile": {
+        "tel": {
+          "feldId": "landlordPhone",
+          "alt": "vermieter_tel"
+        },
+        "email": {
+          "feldId": "landlordEmail",
+          "alt": "vermieter_email"
+        }
+      }
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "finance",
+      "feldId": "accounts",
+      "zeilen": [
+        [
+          {
+            "von": "konto_bank",
+            "nach": "institution"
+          },
+          {
+            "von": "konto_iban",
+            "nach": "iban"
+          },
+          {
+            "von": "konto_bic",
+            "nach": "note",
+            "vor": "BIC: "
+          }
+        ]
+      ]
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "identity",
+      "feldId": "idDocuments",
+      "zeilen": [
+        [
+          {
+            "nach": "system",
+            "fest": ""
+          },
+          {
+            "von": "ausweis_nr",
+            "nach": "documentNumber"
+          }
+        ]
+      ],
+      "alleinErkannt": false
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "mobility",
+      "feldId": "elefandRegistrations",
+      "zeilen": [
+        [
+          {
+            "nach": "system",
+            "fest": ""
+          },
+          {
+            "von": "elefand_nr",
+            "nach": "registrationNo"
+          },
+          {
+            "von": "elefand_laender",
+            "nach": "countries"
+          }
+        ]
+      ],
+      "alleinErkannt": false
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "finance",
+      "feldId": "taxIdsTaxNumbers",
+      "zeilen": [
+        [
+          {
+            "nach": "system",
+            "fest": ""
+          },
+          {
+            "von": "steuerid",
+            "nach": "taxNumber"
+          },
+          {
+            "von": "steuer_id",
+            "nach": "taxNumber"
+          }
+        ]
+      ],
+      "alleinErkannt": false
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "health",
+      "feldId": "healthInsuranceCards",
+      "zeilen": [
+        [
+          {
+            "nach": "system",
+            "fest": ""
+          },
+          {
+            "von": "krankenkassenkarte_ort",
+            "nach": "storageLocation"
+          }
+        ]
+      ],
+      "alleinErkannt": false
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "socialInsurance",
+      "feldId": "pensionInsuranceNumbers",
+      "zeilen": [
+        [
+          {
+            "nach": "system",
+            "fest": ""
+          },
+          {
+            "von": "rentenversicherungsnummer",
+            "nach": "pensionInsuranceNumber"
+          },
+          {
+            "von": "rv_nummer",
+            "nach": "pensionInsuranceNumber"
+          }
+        ]
+      ],
+      "alleinErkannt": false
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "socialInsurance",
+      "feldId": "longTermCareFundNumbers",
+      "zeilen": [
+        [
+          {
+            "nach": "system",
+            "fest": ""
+          },
+          {
+            "von": "pflegekasse_nr",
+            "nach": "longTermCareFundNumber"
+          }
+        ]
+      ],
+      "alleinErkannt": false
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "socialInsurance",
+      "feldId": "severeDisabilityCards",
+      "zeilen": [
+        [
+          {
+            "nach": "system",
+            "fest": ""
+          },
+          {
+            "von": "schwerbehindertenausweis_ort",
+            "nach": "storageLocation"
+          },
+          {
+            "von": "schwerbehindertenausweis_gueltig",
+            "nach": "validUntil"
+          }
+        ]
+      ],
+      "alleinErkannt": false
+    },
+    {
+      "art": "sammeln",
+      "sektorId": "administration",
+      "feldId": "bundid",
+      "zeilen": [
+        [
+          {
+            "nach": "system",
+            "fest": ""
+          },
+          {
+            "von": "bundid_email",
+            "nach": "bundidEmailAddress"
+          },
+          {
+            "von": "bundid_ort",
+            "nach": "bundidDocumentsStorageLocation"
+          }
+        ]
+      ],
+      "alleinErkannt": false
+    },
+    {
+      "art": "notiz",
+      "von": "notizen_start",
+      "sektorId": "identity",
+      "feldId": "furtherDetails",
+      "ohne": [
+        "profilfoto",
+        "uploaded_files",
+        "tpl_loaded",
+        "__fokus__"
+      ]
+    }
+  ]
+}

@@ -67,7 +67,7 @@
    stehen darum in der Tabelle, keine anderen.
 
    Aufruf:
-     node tools/build-textsatz-eingebaut-lesen.js            → schreibt die Region
+     node tools/build-textsatz-eingebaut-lesen.js            → schreibt tools/lese-kennungen-modul.json
      node tools/build-textsatz-eingebaut-lesen.js --check    → schreibt nichts, meldet Drift (Exit 1)
    ════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
@@ -75,9 +75,7 @@ const path = require('node:path');
 
 const REPO = path.join(__dirname, '..');
 const KERN = path.join(REPO, 'vivodepot.html');
-const LESEN = path.join(REPO, 'vivodepot-lesen.html');
-const BEGIN = '/* TEXTSATZ_EINGEBAUT_LESEN:BEGIN — generierter Bereich (tools/build-textsatz-eingebaut-lesen.js); Quelle: vivodepot.html SEKTOREN (ladeKern) */';
-const ENDE = '/* TEXTSATZ_EINGEBAUT_LESEN:END */';
+const MODUL = path.join(REPO, 'tools', 'lese-kennungen-modul.json');
 
 /* Die drei Kennung-Formen, die die Lese-App tatsächlich rendert — wörtlich dieselbe Form wie
    im Kern (AB_WERK_TEXTSATZ_DE.texte), nur die LABEL-Zeilen daraus. `kennungAusSelektor` ist derselbe
@@ -144,10 +142,10 @@ function kennungenAusKern() {
     }
     if (typeof s.einfuehrungstext === 'string' && s.einfuehrungstext.trim()) raus[s.id + '.einfuehrungstext'] = s.einfuehrungstext;
   }
-  /* Die Angaben eines Medikaments (Feldregister, 04.12.2026): Eigenschaften des Chips, keine Unterfelder. Die Lese-App zeigt sie mit
-     ihrer Beschriftung unter der Kennung des Kerns (MEDIKATION_REGISTER_KENNUNG/<name>.label), derselben Quelle wie am Bildschirm des Kerns. */
-  for (const [id, name] of Object.entries(V.MEDIKATION_REGISTER_ANGABEN || {})) {
-    raus[V.MEDIKATION_REGISTER_KENNUNG + '/' + name + '.label'] = V.medikationAngabeText(id);
+  /* Die Angaben eines Eintrags (Feldregister, 04.12.2026): Eigenschaften des Chips, keine Unterfelder. Die Lese-App zeigt sie mit
+     ihrer Beschriftung unter der Kennung des Kerns (`<register>/<name>.label`, Inhalts-Modul entry-kinds), derselben Quelle wie am Bildschirm des Kerns. */
+  for (const art of Object.values(V.ENTRY_KINDS || {})) for (const [id, name] of Object.entries(art.details)) {
+    raus[art.register + '/' + name + '.label'] = V.entryDetailText(id);
   }
   /* Das Personenregister (01.12.2026): die Lese-App zeigt es als Feld `menschen` des Bereichs people, beschriftet unter dem Kern-Stamm
      `menschenRegister` (MENSCHEN_REGISTER_FELD, _textsatzFeldFuellen). Ohne diese Kennungen verwürfe sie die Übersetzungen der
@@ -187,47 +185,35 @@ function kennungenAusKern() {
   return raus;
 }
 
-function region(kennungen) {
-  return [
-    BEGIN,
-    '/* Wörtlicher Auszug aus AB_WERK_TEXTSATZ_DE.texte im Kern — nur die Kennung-Formen, die die',
-    '   Lese-App rendert: Sektor-Label (<id>.label), Sektions-Label (<sektorId>#<sektionId>.label),',
-    '   Feld-Label (<sektorId>.<feldId>.label), Optionen (<sektorId>.<feldId>[/<unterfeld>]/<wert>.label),',
-    '   Unterfeld-Label (<sektorId>.<feldId>/<unterfeld>.label), Einführungstext (<id>.einfuehrungstext),',
-    '   Codelisten-Name (codeliste:<systemId>/<Code>.anzeige), Kartentitel (feldgruppe.<id>.label).',
-    '   Der SCHLÜSSELRAUM ist der Zweck dieser Tabelle —',
-    "   `_textsatzKennungBekannt()` fragt nur `hasOwnProperty`, die Werte sind das deutsche",
-    '   Original als Beleg, nicht als eigener Konsument. */',
-    'const TEXTSATZ_EINGEBAUT_LESEN = Object.freeze(' + JSON.stringify(kennungen, null, 2) + ');',
-    ENDE,
-  ].join('\n');
-}
-
-function regionErsetzen(quelle, neu, datei) {
-  const a = quelle.indexOf(BEGIN), b = quelle.indexOf(ENDE);
-  if (a < 0 || b < 0) throw new Error('TEXTSATZ_EINGEBAUT_LESEN-Marker fehlen in ' + datei);
-  return quelle.slice(0, a) + neu + quelle.slice(b + ENDE.length);
+/* Das Inhalts-Modul der Lese-App (modulTyp `inhalt`, Kennung `lese-kennungen`): die Kennungen, die die Lese-App rendert — Bereich
+   (<id>.label), Abschnitt (<id>#<abschnitt>.label), Feld (<id>.<feld>.label), Option (<id>.<feld>[/<unterfeld>]/<wert>.label),
+   Unterfeld (<id>.<feld>/<unterfeld>.label), Einführungstext (<id>.einfuehrungstext), Codelisten-Name
+   (codeliste:<systemId>/<Code>.anzeige), Kartentitel (feldgruppe.<id>.label). Der Schlüsselraum ist der Zweck; der Wert ist die
+   deutsche Beschriftung des Kerns als Beleg. */
+function modulText(kennungen) {
+  return JSON.stringify({ modulTyp: 'inhalt', inhalt: 'lese-kennungen', moduleVersion: 1, name: 'Kennungen der Lese-App',
+    zweck: 'Der Kennungsraum der Beschriftungen, die die Lese-App kennt. Erzeugt aus dem Kern: node tools/build-textsatz-eingebaut-lesen.js', eintraege: kennungen }, null, 2) + '\n';
 }
 
 function main() {
   const check = process.argv.includes('--check');
+  const m = process.argv.indexOf('--modul');
+  const ziel = m >= 0 && process.argv[m + 1] ? path.resolve(process.argv[m + 1]) : MODUL;   // eine andere Datei, für die Probe
   const kennungen = kennungenAusKern();
   console.log('build-textsatz-eingebaut-lesen: ' + Object.keys(kennungen).length + ' Kennungen aus dem Kern gelesen.');
-  const neuRegion = region(kennungen);
-  const q = fs.readFileSync(LESEN, 'utf8');
-  const neu = regionErsetzen(q, neuRegion, path.basename(LESEN));
-  if (neu === q) {
+  const neu = modulText(kennungen);
+  if (fs.existsSync(ziel) && fs.readFileSync(ziel, 'utf8') === neu) {
     console.log('build-textsatz-eingebaut-lesen: kein Drift — die Lese-App kennt dieselben Kennungen wie der Kern.');
     return;
   }
   if (check) {
-    console.error('build-textsatz-eingebaut-lesen: DRIFT — vivodepot-lesen.html (TEXTSATZ_EINGEBAUT_LESEN-Region)');
+    console.error('build-textsatz-eingebaut-lesen: DRIFT — tools/lese-kennungen-modul.json');
     console.error('  Abhilfe: node tools/build-textsatz-eingebaut-lesen.js');
     process.exit(1);
   }
-  fs.writeFileSync(LESEN, neu);
-  console.log('build-textsatz-eingebaut-lesen: Region geschrieben.');
+  fs.writeFileSync(ziel, neu);
+  console.log('build-textsatz-eingebaut-lesen: Modul geschrieben.');
 }
 
 if (require.main === module) main();
-module.exports = { kennungenAusKern, region, regionErsetzen, BEGIN, ENDE, KERN, LESEN };
+module.exports = { kennungenAusKern, modulText, KERN, MODUL };

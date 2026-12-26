@@ -68,8 +68,8 @@
           ]
         },
         {
-          "id": "Testtext 6",
-          "titel": "Testtext 7",
+          "id": "aus-vorsorge",
+          "titel": "Testtext 6",
           "eintraege": [
             {
               "quelle": "advanceCare",
@@ -103,7 +103,7 @@
         },
         {
           "id": "verstaendigung",
-          "titel": "Testtext 8",
+          "titel": "Testtext 7",
           "eintraege": [
             {
               "quelle": "advanceCare",
@@ -124,8 +124,8 @@
           ]
         },
         {
-          "id": "Testtext 9",
-          "titel": "Testtext 10",
+          "id": "Testtext 8",
+          "titel": "Testtext 9",
           "eintraege": [
             {
               "quelle": "emergencyPreparedness",
@@ -139,7 +139,7 @@
         },
         {
           "id": "people",
-          "titel": "Testtext 11",
+          "titel": "Testtext 10",
           "eintraege": [
             {
               "quelle": "people",
@@ -148,8 +148,8 @@
           ]
         },
         {
-          "id": "Testtext 12",
-          "titel": "Testtext 13",
+          "id": "Testtext 11",
+          "titel": "Testtext 12",
           "eintraege": [
             {
               "quelle": "personal",
@@ -165,19 +165,19 @@
       "dokumenttypenVorschlag": true
     },
     "pflegeheimakut": {
-      "titel": "Testtext 14",
+      "titel": "Testtext 13",
       "icon": "shield",
-      "einfuehrung": "Testtext 15",
+      "einfuehrung": "Testtext 14",
       "baustein": {
         "id": "pflege",
         "weit": false,
-        "label": "Testtext 16",
-        "hint": "Testtext 17"
+        "label": "Testtext 15",
+        "hint": "Testtext 16"
       },
       "bloecke": [
         {
           "id": "zur-person",
-          "titel": "Testtext 18",
+          "titel": "Testtext 17",
           "eintraege": [
             {
               "quelle": "identity",
@@ -195,7 +195,7 @@
         },
         {
           "id": "krankenversicherung",
-          "titel": "Testtext 19",
+          "titel": "Testtext 18",
           "eintraege": [
             {
               "quelle": "health",
@@ -231,7 +231,7 @@
         },
         {
           "id": "pflege-und-versicherung",
-          "titel": "Testtext 20",
+          "titel": "Testtext 19",
           "eintraege": [
             {
               "quelle": "socialInsurance",
@@ -264,8 +264,8 @@
           ]
         },
         {
-          "id": "Testtext 6",
-          "titel": "Testtext 7",
+          "id": "aus-vorsorge",
+          "titel": "Testtext 6",
           "eintraege": [
             {
               "quelle": "advanceCare",
@@ -303,7 +303,7 @@
         },
         {
           "id": "people",
-          "titel": "Testtext 11",
+          "titel": "Testtext 10",
           "eintraege": [
             {
               "quelle": "people",
@@ -316,8 +316,8 @@
           ]
         },
         {
-          "id": "Testtext 12",
-          "titel": "Testtext 13",
+          "id": "Testtext 11",
+          "titel": "Testtext 12",
           "eintraege": [
             {
               "quelle": "personal",
@@ -333,19 +333,19 @@
       "dokumenttypenVorschlag": true
     },
     "beerdigung": {
-      "titel": "Testtext 21",
+      "titel": "Testtext 20",
       "icon": "fileText",
-      "einfuehrung": "Testtext 22",
+      "einfuehrung": "Testtext 21",
       "baustein": {
         "id": "bestattung",
         "weit": false,
-        "label": "Testtext 23",
-        "hint": "Testtext 24"
+        "label": "Testtext 22",
+        "hint": "Testtext 23"
       },
       "bloecke": [
         {
           "id": "bestattung",
-          "titel": "Testtext 25",
+          "titel": "Testtext 24",
           "eintraege": [
             {
               "quelle": "personal",
@@ -371,7 +371,7 @@
         },
         {
           "id": "people",
-          "titel": "Testtext 11",
+          "titel": "Testtext 10",
           "eintraege": [
             {
               "quelle": "people",
@@ -380,8 +380,8 @@
           ]
         },
         {
-          "id": "Testtext 12",
-          "titel": "Testtext 13",
+          "id": "Testtext 11",
+          "titel": "Testtext 12",
           "eintraege": [
             {
               "quelle": "personal",
@@ -392,19 +392,19 @@
       ]
     },
     "behoerden_nachlass": {
-      "titel": "Testtext 26",
+      "titel": "Testtext 25",
       "icon": "scale",
-      "einfuehrung": "Testtext 27",
+      "einfuehrung": "Testtext 26",
       "baustein": {
         "id": "erbe",
         "weit": true,
-        "label": "Testtext 28",
-        "hint": "Testtext 29"
+        "label": "Testtext 27",
+        "hint": "Testtext 28"
       },
       "bloecke": [
         {
-          "id": "Testtext 6",
-          "titel": "Testtext 7",
+          "id": "aus-vorsorge",
+          "titel": "Testtext 6",
           "eintraege": [
             {
               "quelle": "advanceCare",
@@ -442,7 +442,7 @@
         },
         {
           "id": "die-ersten-schritte",
-          "titel": "Testtext 30",
+          "titel": "Testtext 29",
           "eintraege": [
             {
               "quelle": "sit:erbfall",
@@ -464,7 +464,7 @@
         },
         {
           "id": "wo-die-originale-liegen",
-          "titel": "Testtext 31",
+          "titel": "Testtext 30",
           "eintraege": [
             {
               "quelle": "sit:erbfall",
@@ -486,7 +486,7 @@
         },
         {
           "id": "versicherungen",
-          "titel": "Testtext 32",
+          "titel": "Testtext 31",
           "eintraege": [
             {
               "quelle": "sit:erbfall",
@@ -507,8 +507,8 @@
           ]
         },
         {
-          "id": "Testtext 33",
-          "titel": "Testtext 34",
+          "id": "Testtext 32",
+          "titel": "Testtext 33",
           "eintraege": [
             {
               "quelle": "sit:erbfall",
@@ -533,8 +533,8 @@
           ]
         },
         {
-          "id": "Testtext 35",
-          "titel": "Testtext 36",
+          "id": "Testtext 34",
+          "titel": "Testtext 35",
           "eintraege": [
             {
               "quelle": "sit:erbfall",
@@ -556,7 +556,7 @@
         },
         {
           "id": "kontakte-fuers-erbe",
-          "titel": "Testtext 37",
+          "titel": "Testtext 36",
           "eintraege": [
             {
               "quelle": "sit:erbfall",
@@ -574,7 +574,7 @@
         },
         {
           "id": "people",
-          "titel": "Testtext 11",
+          "titel": "Testtext 10",
           "eintraege": [
             {
               "quelle": "people",
@@ -591,13 +591,13 @@
       "dokumenttypenVorschlag": true
     },
     "meine_menschen": {
-      "titel": "Testtext 11",
+      "titel": "Testtext 10",
       "icon": "users",
-      "einfuehrung": "Testtext 38",
+      "einfuehrung": "Testtext 37",
       "bloecke": [
         {
           "id": "menschen",
-          "titel": "Testtext 39",
+          "titel": "Testtext 38",
           "eintraege": [
             {
               "quelle": "people",

@@ -173,6 +173,26 @@ SHL-ABLAGE-URL-BLOCK bleiben gleich, ebenso `connect-src 'none'`. Fremde Ablagen
 U2-ADR-183 wirklich fährt, kann der Kern nicht nachsehen. Ein Partnerprodukt mit eigener `MARKEN_ADRESSEN.shlAblage` bekommt `ja`
 nur für die zwei Formen dieser Ablage; ob sein Host verbraucht, ist dort nachzuweisen.
 
+## Nachtrag (23.12.2026) — Schlüssel und Verschlüsselung stehen in `crypto/health-link.js`, die Angaben im Modul
+
+Der Kern trägt weder das Format des Links noch dessen Texte und Namen. Die Regeln, wer was teilen darf, bleiben im Kern.
+
+- **`crypto/health-link.js`** (Quelldatei nach U2-ADR-146, mit Prüfsumme): Schlüssel, JWE, Aufbau des Links, die zweite Datei, der Link aus der Rückgabe
+  einer Ablage. **`crypto/health-link-open.js`**: Lesen des Links und Entschlüsseln; das Studio sendet nur und trägt diese Datei nicht. Nur in diesen
+  beiden liegt der Schlüssel im Klartext. Die Bytes sind dieselben wie bisher.
+- **Ablauf:** Wie lange ein Link ohne eigene Angabe gilt, nennt das Modul `product-intervals` (`linkValidDays`, weiter 7 Tage), im Kern und im Studio.
+  Ein Rezept kann die Zeit kürzen, nicht verlängern. Ohne die Angabe entsteht kein Link.
+- **`transfers/link-address.js`**: die Adressprüfung (früher SHL-ABLAGE-URL-BLOCK), „einmal abrufbar“ und das Lesen des Rückgabe-Texts. Kern, Studio
+  und Abholseite tragen dieselbe Datei.
+- **Modul** `format-angaben`, Zeile `link-share`: Fenstername, Namen der Nachrichten an die Abholseite, Fehlertexte, Dialogtexte, Dateiname.
+- **Im Kern** bleiben: nur Originale, nur Gesundheit, die Größengrenze, die Prüfung von Fenster und Herkunft jeder Nachricht, die Frist, und
+  `linkUploadBlocked`: der Kern lädt nie selbst hoch.
+- **Fehlt eine Angabe**, sendet und empfängt der Kern nichts. Ein anderes Modul wirkt ohne Änderung am Kern.
+
+Frühere Namen in diesem Dokument und in U2-ADR-183: `_shlTeile` ist `health-link.parts`, `shlUriBauen` ist `health-link.build`, `shlLinkLesen` ist
+`health-link.read`, `shlAblageUrlPruefen` ist `check` und `shlEinmaligZusage` ist `oneTime` in `transfers/link-address.js`, `shlHolen` ist `linkPickup`,
+`shlEmpfangen` ist `linkReceive`, `flowShlVorbereiten` ist `flowDocumentLink`, `flowShlEmpfangen` ist `flowLinkReceive`.
+
 ## Konformität
 
 ```konformitaet
@@ -198,11 +218,11 @@ quelle:    invariante
 *Bindungen nachgetragen 10.10.2026 (Nachtrag 09.10.2026, Befund SHL-ABLAGE-URL-UNGEPRUEFT).*
 
 ```konformitaet
-aussage:   Der Block für die Ablage-Adresse steht in Kern und Abholseite zeichengleich, und beide entscheiden
-           bei jeder Adresse gleich.
+aussage:   Kern, Studio und Abholseite prüfen die Ablage-Adresse mit derselben Quelldatei
+           (transfers/link-address.js), und alle entscheiden bei jeder Adresse gleich.
 zustand:   geprüft
-herkunft:  U2-ADR-047-Nachtrag (09.10.2026), Befund SHL-ABLAGE-URL-UNGEPRUEFT
-pruefung:  tests/shl-ablage-url-pruefen.test.js#[SHL-Adresse·Spiegel] der Block steht im Kern und in der Abholseite zeichengleich, und beide entscheiden gleich
+herkunft:  U2-ADR-047-Nachtrag (09.10.2026), Befund SHL-ABLAGE-URL-UNGEPRUEFT; eine Quelldatei seit 23.12.2026 (U2-ADR-146)
+pruefung:  tests/shl-ablage-url-pruefen.test.js#[SHL-Adresse·Quelle] Kern, Studio und Abholseite tragen dieselbe Datei transfers/link-address.js, und alle entscheiden gleich
 ```
 
 ```konformitaet
@@ -254,4 +274,13 @@ herkunft:  U2-ADR-047-Nachtrag (02.11.2026, „Einmal abrufbar“ nur über die 
 pruefung:  tests/shl-einmaligkeit-zusage.test.js#[Einmalig·Erkennung] „ja“ nur für holen.php?t=<48 hex> und manifest.php?m=<64 hex> der voreingestellten Ablage, jede andere Form „nein“
 pruefung:  tests/shl-einmaligkeit-zusage.test.js#[Einmalig·Oberfläche] das Ergebnis sagt sichtbar „Einmal abrufbar“ oder „Nicht einmalig“, mit dem Datum; Pod und fremde Ablage „nicht einmalig“
 pruefung:  tests/shl-einmaligkeit-zusage.test.js#[Einmalig·Klasse·Wächter] jede Einmaligkeits-Formel in Kern und Textsätzen steht mit ihrer Bedingung in ZUSAGEN_EINMALIG, jeder Eintrag hat eine Fundstelle
+```
+
+```konformitaet
+aussage:   Namen, Nachrichten und Texte des Links kommen aus dem Modul; ohne sie sendet und empfängt der Kern nichts,
+           und die Regeln im Kern gelten weiter.
+zustand:   geprüft
+herkunft:  U2-ADR-047-Nachtrag (23.12.2026)
+pruefung:  tests/link-share-from-module.test.js#[Link·Module·Red proof] without the row nothing is posted, also not for a message without a type
+quelle:    invariante
 ```

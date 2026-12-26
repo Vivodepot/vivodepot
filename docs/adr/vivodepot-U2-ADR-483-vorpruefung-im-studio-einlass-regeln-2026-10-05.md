@@ -31,7 +31,7 @@ Wer nur wissen wollte, ob sein Entwurf trägt, musste erst Rechtsform und Anschr
    0,1 bis 1,0 MB Kern-Code ins Studio, mehr als das Studio selbst. Rechtsraum, Institutionsart und Erscheinungsbild brauchen
    zusammen 13 KB.
 5. **Fehlrichtung.** Wirft die Prüfung, fehlt sie oder liefert sie etwas Unerwartetes, heißt das Urteil „bei Vivodepot“, nie
-   „bestanden“.
+   „bestanden“. (Für eine abgebrochene Prüfung geändert, s. Nachtrag 25.12.2026.)
 
 ## Abgrenzung
 
@@ -67,13 +67,20 @@ konformitaet:
       - tests/einlass-regeln-studio-bereich.test.js "[Einlass-Regeln·Studio] der Bereich im Studio ist genau der heute aus dem Kern erzeugte"
       - tests/einlass-regeln-studio-bereich.test.js "[Einlass-Regeln·Studio·Rot-Beweis] ein abweichendes Zeichen im Bereich fällt auf"
   - aussage: >-
-      Das Studio urteilt bestanden, gemeldet oder abgewiesen wie die Bürger-App; für jede andere Art und bei einer werfenden
-      Prüfung heißt das Urteil „bei Vivodepot“, nie „bestanden“.
+      Das Studio urteilt bestanden, gemeldet oder abgewiesen wie die Bürger-App; für jede andere Art heißt das
+      Urteil „bei Vivodepot“, nie „bestanden“.
     zustand: erfuellt
     herkunft: U2-ADR-483 (05.10.2026)
     pruefung:
       - tests/einlass-regeln-studio-bereich.test.js "[Vorprüfung·Studio] institutionsArt: bestanden, gemeldet, abgewiesen — wie die Bürger-App"
-      - tests/einlass-regeln-studio-bereich.test.js "[Vorprüfung·Studio] jede andere Art: „bei Vivodepot“, nie „bestanden“ — auch wenn die Prüfung wirft"
+      - tests/einlass-regeln-studio-bereich.test.js "[Vorprüfung·Studio] jede andere Art: „bei Vivodepot“, nie „bestanden“"
+  - aussage: >-
+      Bricht die Prüfung im Studio ab oder liefert sie kein Urteil, heißt der Zustand „nicht möglich“ mit eigenem Satz, nie
+      „bestanden“ und nie „bei Vivodepot“.
+    zustand: erfuellt
+    herkunft: U2-ADR-483, Nachtrag 25.12.2026
+    pruefung:
+      - tests/einlass-regeln-studio-bereich.test.js "[Vorprüfung·Studio] a check that breaks off is no verdict and not „bei Vivodepot“: it has its own state and its own sentence"
   - aussage: >-
       Eine Vorlage wird ohne Angaben zur Einrichtung und ohne Schlüssel vorab geprüft; die volle Prüfung beim Absenden verlangt beides.
     zustand: erfuellt
@@ -88,6 +95,18 @@ Die Abgrenzung oben nimmt die automatische Signatur nach einem Urteil ohne Auff�
 seit dem 10.10.2026 in U2-ADR-498 entschieden (die Signierstelle holt ab, die Annahmestelle hält keinen Schlüssel), noch nicht
 gebaut. Alles andere hier gilt unverändert: Das Urteil des Studios bleibt eine Vorhersage, und der Weg „selbst verteilen,
 unsigniert“ ist weiter nicht Teil dieser Entscheidung.
+
+## Nachtrag 25.12.2026 — eine abgebrochene Prüfung ist kein Urteil
+
+Bis dahin fiel eine Prüfung, die wirft, auf „bei Vivodepot“ zurück (Entscheidung Nr. 5). Das Studio sagte damit, es prüfe diese
+Art nicht, obwohl es sie prüft und ein Fehler vorlag. So blieb unbemerkt, dass die Prüfung an Teilen eines Erscheinungsbilds und
+eines Rechtsraums abbrach. Jetzt gilt: Wirft die Prüfung oder liefert sie etwas Unerwartetes, heißt der Zustand „nicht möglich“.
+Dazu gehört ein eigener Satz in den Sprachen des Studios. „Bei Vivodepot“ steht nur noch, wo das Studio für die Art keine Prüfung
+hat (Nr. 4), und beim Profil eines Erscheinungsbilds, das Vivodepot prüft. „Bestanden“ steht in keinem dieser Fälle.
+
+Der erzeugte Bereich bleibt wörtlich aus dem Kern (Nr. 3). Wo dem Studio die Sache selbst fehlt, trägt das Erzeuger-Werkzeug eine
+eigene Antwort ein, wie der Kern sie ohne diese Sache gibt: kein eingebauter Rechtsraum, kein Kalender, kein Erscheinungsbild
+eines Produkts.
 
 ---
 

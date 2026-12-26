@@ -61,7 +61,7 @@ test('[D43-E1] v≠3 → kontrollierter Fehler (kein Bestand-Fallback)', async (
     id: 'alt', gespeichert_am: '2026-01-01T00:00:00.000Z',
     cipherBlob: JSON.stringify({ kryptoVersion: 2, depotUUID: 'alt', pbkdf2: { salt: 'AA' }, depotSalt: 'BB', iv: 'CC', ct: 'DD' }),
   });
-  await assert.rejects(() => k.V.depotAusIdbLaden(PW), /nur kryptoVersion 3/, 'v2 wird abgelehnt');
+  await assert.rejects(() => k.V.depotAusIdbLaden(PW), /krypto-fassung/, 'v2 wird abgelehnt');
 });
 
 test('[D43-E1] Zeitmarke gespeichert_am liegt NEBEN dem Chiffrat, NIE im Umschlag (Auflage 1)', async () => {

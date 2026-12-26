@@ -10,6 +10,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ausgabewegePruefen, ausgabewegeSammeln, grundsatzPruefen, wiedervorlagenAbgelaufen, dokumentPruefen } = require('../tools/ausgabewege-pruefen.js');
+const { formatModuleLesen } = require('../tools/lib/format-module-lesen.js');
+const { eingebauteIdsAusQuelle } = require('../tools/bereichs-ids-erheben.js');
 const { AUSGABEWEGE_EINORDNUNG } = require('../tools/lib/ausgabewege-einordnung.js');
 
 const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
@@ -21,8 +23,8 @@ test('[Ausgabewege] jeder Ausgabeweg im Kern hat eine Zeile, jede Zeile einen Au
 });
 
 test('[Ausgabewege] Notfallkarte und Notfallblatt sind ausdrücklich nie gesperrt, die Depot-Datei ebenso', () => {
-  assert.equal(AUSGABEWEGE_EINORDNUNG.flowNotfallkartePdf.klasse, 'notfall');
-  assert.equal(AUSGABEWEGE_EINORDNUNG.notfallblattOeffnen.klasse, 'notfall');
+  assert.equal(AUSGABEWEGE_EINORDNUNG.flowCardPdf.klasse, 'notfall');
+  assert.equal(AUSGABEWEGE_EINORDNUNG.openHandSheet.klasse, 'notfall');
   assert.equal(AUSGABEWEGE_EINORDNUNG._depotBlobSpeichern.klasse, 'eigene-sicherung');
 });
 
@@ -73,7 +75,7 @@ test('[Sperre] jede Weitergabe trägt die Sperre (oder ihr Aufrufer, `sperreIn`)
 });
 
 test('[Sperre·Rot-Beweis] eine Weitergabe ohne Sperre würde bemerkt', () => {
-  const k = funktionsKoerper('flowErbscheinXmlSichern');
+  const k = funktionsKoerper('flowExtractXml');
   assert.ok(traegtSperre(k));
   assert.equal(traegtSperre(k.replace(/vereinbarungFreigabeHolen\(/g, 'irgendwas(')), false);
 });
@@ -82,7 +84,7 @@ test('[Sperre·Rot-Beweis C-2] eine Sperre, die nur noch im Kommentar steht, zä
   const k = funktionsKoerper('flowBereichPdf');
   assert.ok(traegtSperre(k), 'Vorbedingung: das Bereichs-PDF trägt die Sperre');
   // Die Sperre steht danach nur noch im Zeilenkommentar; der Kommentar schluckt den Rest der Zeile.
-  const umgebaut = k.replace("mitVereinbarung('bereich-pdf:' + sektorId, (vb) => {", "((f) => f())((vb) => {   // war: mitVereinbarung('bereich-pdf:' + sektorId, …)");
+  const umgebaut = k.replace("mitVereinbarung('bereich-pdf:' + sektorId, (vb) => mitAuswahl(", "((f) => f())((vb) => mitAuswahl(   // war: mitVereinbarung('bereich-pdf:' + sektorId, …)");
   assert.notEqual(umgebaut, k, 'die Ersetzung muss greifen');
   assert.equal(traegtSperre(umgebaut), false, 'Zeilenkommentar');
   assert.equal(traegtSperre('function f() { /* mitVereinbarung( */ dateiAusgeben(x); }'), false, 'Blockkommentar');
@@ -93,7 +95,7 @@ test('[Sperre·Rot-Beweis C-2] eine Sperre, die nur noch im Kommentar steht, zä
 const LISTE_PFAD = path.join(__dirname, '..', 'tools', 'ausgabe-grundsatz-grundlinie.json');
 const liste = () => JSON.parse(fs.readFileSync(LISTE_PFAD, 'utf8'));
 const mitWeg = (name, zeile) => Object.assign({}, AUSGABEWEGE_EINORDNUNG, { [name]: Object.assign({}, AUSGABEWEGE_EINORDNUNG[name], zeile) });
-const WEG = 'flowGesundheitFhirExport';
+const WEG = 'flowSummaryExport';
 
 test('[Grundsatz·Bestand] der Kern steht genau auf dem Bestand der Liste', () => {
   assert.deepEqual(grundsatzPruefen(KERN), []);
@@ -107,8 +109,8 @@ test('[Grundsatz·Rot-Beweis] eine Weitergabe ohne Standard oder ohne PDF wird r
 });
 
 test('[Grundsatz·Rot-Beweis] Standard oder PDF außerhalb der Weitergabe wird rot', () => {
-  const t = Object.assign({}, AUSGABEWEGE_EINORDNUNG, { flowNotfallQR: Object.assign({}, AUSGABEWEGE_EINORDNUNG.flowNotfallQR, { pdf: 'selbst' }) });
-  assert.deepEqual(grundsatzPruefen(KERN, t), ['flowNotfallQR: Standard oder PDF außerhalb der Weitergabe']);
+  const t = Object.assign({}, AUSGABEWEGE_EINORDNUNG, { flowCardQr: Object.assign({}, AUSGABEWEGE_EINORDNUNG.flowCardQr, { pdf: 'selbst' }) });
+  assert.deepEqual(grundsatzPruefen(KERN, t), ['flowCardQr: Standard oder PDF außerhalb der Weitergabe']);
 });
 
 test('[Grundsatz·Register] eine erfundene Kennung und eine Zeile, die nicht trägt, werden rot', () => {
@@ -129,9 +131,17 @@ test('[Grundsatz·PDF] ein Weg oder Einstieg ohne PDF-Aufruf wird rot, ein Komme
 
 test('[Grundsatz·Liste] eine Lücke außerhalb der Liste wird rot, ein neues Format und ein neuer Bereich ebenso', () => {
   assert.deepEqual(grundsatzPruefen(KERN, mitWeg(WEG, { pdf: { fehlt: 'x' } })), ['weg:' + WEG + ': Lücke (pdf) steht nicht in der Bestandsliste']);
-  const format = KERN.replace('const EXPORT_FORMATE = Object.freeze([', "const EXPORT_FORMATE = Object.freeze([\n  { id: 'neu-eigen', kategorie: 'sektor', sektor: 'health' },");
+  // Die Formate stehen in Format-Modulen; ein neues Format ist ein weiteres Modul in der Region (die übrigen kommen aus tools/format-module/).
+  const vorher = 'const AB_WERK_FORMAT_EINTRAEGE = Object.freeze([]);';
+  assert.ok(KERN.includes(vorher), 'Vorbedingung: die Stelle zum Verändern existiert');
+  const module = formatModuleLesen(KERN).concat([{ modulTyp: 'formatEintrag', format: 'neu-eigen', moduleVersion: 1, export: { reihe: 0, id: 'neu-eigen', kategorie: 'sektor', sektor: 'health' } }]);
+  const format = KERN.replace(vorher, () => 'const AB_WERK_FORMAT_EINTRAEGE = ' + JSON.stringify(module) + ';');
   assert.deepEqual(grundsatzPruefen(format), ['format:neu-eigen: Lücke (standard) steht nicht in der Bestandsliste']);
-  const bereich = KERN.replace('const BEREICH_IDS_EINGEBAUT = Object.freeze([', "const BEREICH_IDS_EINGEBAUT = Object.freeze([\n  'neuerBereich',");
+  // Die Bereiche stehen im Bereichs-Katalog; ein neuer Bereich ist ein weiterer Eintrag in der Region.
+  const leer = '\nconst BEREICHE_NATIV_KATALOG = null;\n';
+  assert.ok(KERN.includes(leer), 'Vorbedingung: die Stelle zum Verändern existiert');
+  const katalog = { modulTyp: 'bereicheNativ', bereiche: Object.fromEntries(['neuerBereich'].concat(eingebauteIdsAusQuelle(KERN)).map((id) => [id, {}])) };
+  const bereich = KERN.replace(leer, () => '\nconst BEREICHE_NATIV_KATALOG = ' + JSON.stringify(katalog) + ';\n');
   assert.deepEqual(grundsatzPruefen(bereich), ['bereich:neuerBereich: Lücke (standard) steht nicht in der Bestandsliste']);
 });
 
@@ -140,8 +150,8 @@ test('[Grundsatz·Liste·sinkend] ein Eintrag, dessen Lücke geschlossen ist, wi
   g.luecken['weg:gibtsNichtMehr'] = { kennung: 'L1', fehlt: ['standard'], grund: 'x' };
   assert.deepEqual(grundsatzPruefen(KERN, undefined, undefined, g), ['weg:gibtsNichtMehr: Lücke ist geschlossen, der Eintrag muss aus der Bestandsliste']);
   const h = liste();
-  h.luecken['weg:flowErbscheinXmlSichern'].fehlt = ['standard', 'pdf'];
-  assert.match(grundsatzPruefen(KERN, undefined, undefined, h).join(), /weg:flowErbscheinXmlSichern: Bestandsliste sagt standard, pdf, gemessen standard/);
+  h.luecken['weg:flowExtractXml'].fehlt = ['standard', 'pdf'];
+  assert.match(grundsatzPruefen(KERN, undefined, undefined, h).join(), /weg:flowExtractXml: Bestandsliste sagt standard, pdf, gemessen standard/);
 });
 
 test('[Grundsatz·Weg] der Grundsatz zählt im Gesamturteil des Wächters', () => {

@@ -14,6 +14,7 @@
    · dieselbe Regel über jede Erzeugnis-Datei des Baums: der Block fehlt, oder er reicht nur getPublicKey hinaus. verify
      und sign der Bibliothek sind damit nirgends erreichbar (NBL-03-003: der Fix 8c08ff6 fehlt in fa14496). */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -78,7 +79,7 @@ test('[Halter·noble·Pfad] der Kern ruft aus der Bibliothek nur getPublicKey; e
   // NBL-03-005: toAffine bekommt auf dem Pfad ein invZ aus der Batch-Inversion der Bibliothek selbst (fa14496 Z. 154, 486–505),
   // nie eines von uns. Statisch: außerhalb des Bibliotheksblocks liest der Kern von der Bibliothek nur getPublicKey, und der
   // Block reicht nur getPublicKey nach außen.
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const kern = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
   const { block } = eingebettet(kern);
   const aussen = kern.replace(block, '');
   assert.match(block, /Object\.defineProperty\(globalThis, 'vdNobleEd25519', \{ value: Object\.freeze\(\{ getPublicKey \}\), writable: false, configurable: false \}\);\n$/);
@@ -169,7 +170,8 @@ test('[Halter·noble·Erzeugnisse] in jeder Erzeugnis-Datei fehlt der Bibliothek
     'Vorbedingung: die Suche findet die Erzeugnisse (' + dateien.length + ')');
   const mitBlock = [];
   for (const rel of dateien) {
-    const text = fs.readFileSync(path.join(WURZEL, rel), 'utf8');
+    // Gemessen wird die Seite, wie sie hinausgeht: die Bibliotheken setzt der Bau ein, eine Seite ohne Platz bleibt, wie sie ist.
+    const text = rel.endsWith('.html') ? mitBibliothekenLesen(path.join(WURZEL, rel)) : fs.readFileSync(path.join(WURZEL, rel), 'utf8');
     if (BLOCK_TAG.test(text)) mitBlock.push(rel);
     assert.deepEqual(nobleVerstoesse(text), [], rel);
   }
@@ -178,8 +180,8 @@ test('[Halter·noble·Erzeugnisse] in jeder Erzeugnis-Datei fehlt der Bibliothek
 });
 
 test('[Halter·noble·Erzeugnisse·Rot-Beweis] ein gepflanzter Block, der verify hinausreicht, und ein gepflanzter Zugriff fallen', () => {
-  const kern = fs.readFileSync(path.join(WURZEL, 'vivodepot.html'), 'utf8');
-  const lesen = fs.readFileSync(path.join(WURZEL, 'vivodepot-lesen.html'), 'utf8');
+  const kern = mitBibliothekenLesen(path.join(WURZEL, 'vivodepot.html'));
+  const lesen = mitBibliothekenLesen(path.join(WURZEL, 'vivodepot-lesen.html'));
   const { block } = eingebettet(kern);
   const tag = '<script type="module" id="noble_ed25519_VivodepotInline">\n';
   assert.deepEqual(nobleVerstoesse(lesen), [], 'Vorbedingung: die Lese-App ist heute ohne Block und ohne Verstoß');
@@ -250,11 +252,11 @@ test('[Halter·x] x ist der Rohschlüssel in base64url: RFC 8037 A.1, gleich dem
 
 // Befund KRYPTO-AUFRUFER-BLIND (02.11.2026): bis dahin zählte diese Probe nur die Übergabe als Wert und sah den direkten Aufruf
 // nicht. Die Stellen mit Funktion bindet tests/krypto-aufrufer-noble-seed.test.js.
-test('[Halter·Aufrufer] eine Übergabe und ein direkter Aufruf reichen die Bibliothek in die Ableitung', () => {
-  const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+test('[Halter·Aufrufer] zwei Übergaben und kein direkter Aufruf reichen die Bibliothek in die Ableitung', () => {
+  const kern = mitBibliothekenLesen(path.join(__dirname, '..', 'vivodepot.html'));
   const ohneKommentar = kern.split('\n').filter((z) => !/^\s*(\/\/|\*)/.test(z)).join('\n');
-  assert.equal((ohneKommentar.match(/_ed25519OeffentlichAusSeed\b(?!\()/g) || []).length, 1, 'eine Übergabe');
-  assert.equal((ohneKommentar.match(/(?<!function\s+)\b_ed25519OeffentlichAusSeed\(/g) || []).length, 1, 'ein direkter Aufruf');
+  assert.equal((ohneKommentar.match(/_ed25519OeffentlichAusSeed\b(?!\()/g) || []).length, 2, 'zwei Übergaben: an crypto/answer-key.js und in _halterSignaturHolen');
+  assert.equal((ohneKommentar.match(/(?<!function\s+)\b_ed25519OeffentlichAusSeed\(/g) || []).length, 0, 'kein direkter Aufruf; den einen in crypto/answer-key.js bindet krypto-aufrufer-noble-seed');
   assert.equal((ohneKommentar.match(/\bglobalThis\.vdNobleEd25519\b/g) || []).length, 1, 'gelesen an einer Stelle');
   assert.equal((ohneKommentar.match(/'vdNobleEd25519'/g) || []).length, 1, 'gesetzt an einer Stelle, im Block');
   assert.ok(!/importKey\('pkcs8', pk8, \{ name: 'Ed25519' \}, true/.test(kern), 'kein extrahierbarer Import des Seeds');

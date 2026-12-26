@@ -483,3 +483,17 @@ zustand:  geprüft
 herkunft: entscheidung
 pruefung: tests/erstellt-mit-und-powered-by.test.js#[Erstellt mit·Wortlaut] DE und EN ohne „Software“, mit {urheberin}
 ```
+
+## Nachtrag 22.12.2026 — „eingebaute Marke“ ohne Konstante im Kern
+
+Die „reine, nie überschreibbare Herstellerin-Konstante“ `AB_WERK_BRANDING` gibt es nicht mehr (U2-ADR-384, Nachtrag 22.12.2026).
+Ob die angezeigte Marke die der Urheberin ist (`_markeIstEingebaut`, die zweifarbige Wortmarke, das führende Markenwort im
+Haftungsfuß), vergleicht der Kern jetzt mit `HERKUNFTSORT_ANGABEN.urheberin.marke`. In den ausgelieferten Produkten ist das Ergebnis
+dasselbe wie vorher.
+
+## Nachtrag 23.12.2026: die Urheberin steht in einem eigenen Modul
+
+Der Name der Urheberin am Herkunftsort kommt aus dem Modul `tools/herkunftsort-angaben.json`, das der Bau in jedes Produkt, die Lese-App und die
+Modul-Apps einsetzt (Entscheidung der Geschäftsführung vom 23.12.2026; U2-ADR-431, Nachtrag 23.12.2026). In der Quelldatei ist
+`HERKUNFTSORT_ANGABEN` leer. Ohne das Modul oder mit einem anderen entsteht kein Produkt; ein Branding, ein Sprachmodul oder ein angedocktes Modul
+ersetzt den Namen nicht. Ort, Wortlaut und Anker des Herkunftsorts bleiben, ebenso der Vergleich aus dem Nachtrag vom 22.12.2026.

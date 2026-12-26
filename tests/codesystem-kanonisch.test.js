@@ -114,7 +114,7 @@ async function depotMitAltwerten() {
 
 async function alleAusgaben(V) {
   const texte = {};
-  for (const f of V.EXPORT_FORMATE) {
+  for (const f of V.formatListe('export')) {
     const r = await f.baue({ sensibel: true });
     texte[f.id] = typeof r === 'string' ? r : JSON.stringify(r);
   }
@@ -174,9 +174,17 @@ test('[Code-System·Einlass] FHIR-Import, Vorlagen-Prüfung und Codesystem-Prüf
   assert.equal(V.kanonischesCodeSystem('http://example.org/unbekannt'), 'http://example.org/unbekannt', 'Unbekanntes bleibt');
 });
 
+// Zuordnungspaare [frühere URI, geltende URI] des Torwächters stehen als Daten im Studio-Register; ausgenommen ist nur ein solches Paar
+// in genau dieser Liste, und nur wenn die zweite URI selbst keine frühere ist.
+function ohneAliasPaare(datei, text) {
+  if (datei !== 'tools/studio-register-modul.json') return text;
+  return text.replace(/"torwaechterAliasUris": \[[^{}]*?\n \]/, (liste) => liste.replace(/\["([^"]+)","([^"]+)"\]/g,
+    (paar, alt, neu) => (FRUEHER.includes(alt) && !FRUEHER.includes(neu) ? '[]' : paar)));
+}
 function aliasFundstellen(dateien) {
   const f = [];
-  for (const [datei, text] of dateien) {
+  for (const [datei, roh] of dateien) {
+    const text = ohneAliasPaare(datei, roh);
     text.split('\n').forEach((z, i) => {
       if (FRUEHER.some((a) => z.includes(a)) && !/aliasUris/.test(z)) f.push(datei + ':' + (i + 1));
     });
@@ -191,6 +199,10 @@ test('[Code-System·Ratsche] eine frühere URI steht im Produktcode nur als alia
   assert.ok(dateien.some(([d]) => d === 'vivodepot.html'), 'Vorbedingung: der Kern ist im Suchraum');
   assert.deepEqual(aliasFundstellen(dateien), []);
   assert.equal(aliasFundstellen([['x.js', "const s = '" + FRUEHER[0] + "';"]]).length, 1, 'Rot-Beweis: eine gepflanzte Zeile fällt');
+  const register = 'tools/studio-register-modul.json';
+  const gepflanzt = (zeile) => aliasFundstellen([[register, '{\n "torwaechterCodesysteme": [\n  "' + zeile + '"\n ],\n "torwaechterAliasUris": [\n  ["' + FRUEHER[0] + '","urn:x"]\n ]\n}']]);
+  assert.equal(gepflanzt(FRUEHER[0]).length, 1, 'Rot-Beweis: außerhalb der Zuordnungsliste fällt die frühere URI auch im Register');
+  assert.deepEqual(gepflanzt('urn:y'), [], 'das Zuordnungspaar selbst ist kein Fund');
 });
 
 test('[Code-System·Jeder Eintrag] jeder Eintrag der Listen mit Versionspflicht geht mit kanonischer URI und Fassung hinaus — auch neu hinzugekommene', () => {

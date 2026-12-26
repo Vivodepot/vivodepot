@@ -2,23 +2,23 @@
 /* ════════════════════════════════════════════════════════════════════════════
    oid4vp-anfrage-pruefen.test.js — die Anfrage einer Stelle im Produkt prüfen (U2-ADR-501 Abschnitt D, Wagen H1, 17.10.2026)
    ────────────────────────────────────────────────────────────────────────────
-   Gegenstand ist `oid4vpAnfragePruefen(requestObjectJws, opts)` in der Spanne OID4VP-ANFRAGE von vivodepot.html, im Produktteil
-   (nicht in der Entwicklerleiste). Sie ist das Tor vor jeder Übergabe an eine Stelle: ohne `gueltig: true` entsteht keine
+   Gegenstand ist `openid4vp.check-request` aus crypto/openid4vp.js, die der Bau in vivodepot.html einsetzt, im Produktteil
+   (nicht in der Entwicklerleiste; vor dem 24.12.2026 im Kern selbst). Sie ist das Tor vor jeder Übergabe an eine Stelle: ohne `gueltig: true` entsteht keine
    Antwort (Bedingung 2 der Produktentscheidung vom 14.10.2026).
 
    ROTE PROBE ZUERST: diese Datei stand vor der Funktion im Kern.
 
    WAS GILT, je mit eigenem Fall:
-   · je Grund aus OID4VP_ANFRAGE_GRUENDE mindestens ein Fall, und die Liste der gesehenen Gründe ist genau die Liste des Kerns;
+   · je Grund aus `openid4vp.request-reasons` mindestens ein Fall, und die Liste der gesehenen Gründe ist genau die Liste des Kerns;
    · eine gültige Anfrage (x509_san_dns und x509_hash) wird angenommen, mit Stelle, client_id, nonce, response_uri und DCQL;
    · was OpenID4VP 1.0 zuläßt, wird angenommen (DCQL-Form nach §6, verifier_info und unbekannte Parameter nach §5.1, Port);
      Fundstellen gelesen 17.10.2026 (OpenID4VP 1.0 final, HAIP 1.0 final, RFC 9101);
    · die eingefrorene openssl-Anfrage aus tests/fixtures/oid4vp/ trägt Kette, Signatur und Bindung und fällt erst an
      `response_mode` `direct_post` (verlangt ist `direct_post.jwt`, Bedingung 3) — so prüft eine fremd erzeugte Kette den Weg mit;
    · Rot-Beweis: ein Kern ohne die client_id-Bindung nimmt eine Anfrage an, deren client_id nicht zum Blatt passt;
-   · der Spike bleibt draußen: die Spanne ruft den Spike-Prüfer nicht und nennt keinen Spike-Bezeichner (Auflage der
+   · der Spike bleibt draußen: die Datei ruft den Spike-Prüfer nicht und nennt keinen Spike-Bezeichner (Auflage der
      Gegenlesung zum Spike), mit Rot-Beweis;
-   · kein Netz in der Spanne, und der Kern bleibt `connect-src 'none'`.
+   · kein Netz in der Datei, und der Kern bleibt `connect-src 'none'`.
 
    GÜLTIGE ANFRAGEN entstehen zur Laufzeit: tests/lib/x509-test-zertifikate.js stellt Wurzel, Zwischen-CA und Blatt aus, der
    Blattschlüssel lebt nur im Speicher und signiert das Anfrage-Objekt mit node:crypto (ES256, r‖s). Kein Schlüssel liegt im Repo.
@@ -27,9 +27,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
+const O = require('./helfer/openid4vp.js');
 const { _entwicklerleisteSchneiden } = require('../tools/lib/produkt-text-erzeugen.js');
 const Z = require('./lib/x509-test-zertifikate.js');
 
@@ -39,11 +39,9 @@ const KERN = fs.readFileSync(KERN_PFAD, 'utf8');
 const FIX = path.join(__dirname, 'fixtures', 'oid4vp');
 const JETZT = '2026-10-14T12:00:00Z';
 const LISTE_BIS = '2026-12-31T00:00:00Z';
-const NAMEN = ['oid4vpAnfragePruefen', 'OID4VP_ANFRAGE_GRUENDE'];
-const SPANNE = ['/* OID4VP-ANFRAGE:BEGIN */', '/* OID4VP-ANFRAGE:END */'];
 
 let _K = null;
-const K = () => (_K = _K || ladeKern({ zusatzBindungen: NAMEN }).V.__zusatz);
+const K = () => (_K = _K || O.functionsOf(ladeKern({ zusatzBindungen: O.BINDINGS }).V.__zusatz));
 
 const b64u = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
 const sekunden = (iso) => Math.floor(new Date(iso).getTime() / 1000);
@@ -74,7 +72,7 @@ function anfrage(s, nutzlast, kopf) {
   return eingabe + '.' + sig.toString('base64url');
 }
 const opts = (s, extra) => Object.assign({ anker: s.anker, ankerGueltigBis: LISTE_BIS, jetzt: JETZT }, extra || {});
-const pruefen = async (jws, o, kern) => ({ ...(await (kern || K()).oid4vpAnfragePruefen(jws, o)) });
+const pruefen = async (jws, o, kern) => ({ ...(await (kern || K()).checkRequest(jws, o)) });
 const hashVon = (derBytes) => crypto.createHash('sha256').update(derBytes).digest('base64url');
 
 /* ── Die gültige Anfrage ────────────────────────────────────────────────── */
@@ -205,9 +203,9 @@ function faelle() {
 }
 
 test('[OID4VP·Anfrage·Gründe] je Grund mindestens ein Fall; jede Abweisung trägt genau einen Grund aus der Liste', async () => {
-  const GRUENDE = [...K().OID4VP_ANFRAGE_GRUENDE];
+  const GRUENDE = [...K().requestReasons];
   assert.ok(GRUENDE.length >= 10, 'Vorbedingung: die Liste steht im Kern');
-  assert.ok(Object.isFrozen(K().OID4VP_ANFRAGE_GRUENDE));
+  assert.ok(Object.isFrozen(K().requestReasons));
   const gesehen = new Set();
   for (const [name, grund, bau] of faelle()) {
     const [jws, o] = bau();
@@ -223,53 +221,83 @@ test('[OID4VP·Anfrage·Gründe] je Grund mindestens ein Fall; jede Abweisung tr
 
 /* ── Rot-Beweis ─────────────────────────────────────────────────────────── */
 
-const BINDUNG = '  const bindung = await _x509ClientIdBinden(clientId, blatt);';
+const BINDUNG = '  const binding = await bindClientId(clientId, leaf);';
 test('[OID4VP·Anfrage·Rot-Beweis] ohne die client_id-Bindung nähme der Kern eine fremde client_id an', async () => {
-  assert.equal(KERN.split(BINDUNG).length, 2, 'Vorbedingung: die Bindung steht genau einmal');
   const s = stelle();
   const falsch = anfrage(s, { client_id: 'x509_san_dns:andere.test.invalid', response_uri: 'https://andere.test.invalid/antwort' });
   assert.equal((await pruefen(falsch, opts(s))).grund, 'client-id-passt-nicht', 'der Kern selbst weist ab');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-oid4vp-anfrage-rot-'));
+  const k = O.weakenedKernel(BINDUNG, "  const binding = { gueltig: true, kennung: clientId.slice(clientId.indexOf(':') + 1) };", 'die Bindung');
   try {
-    const p = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(p, KERN.replace(BINDUNG, "  const bindung = { gueltig: true, kennung: clientId.slice(clientId.indexOf(':') + 1) };"));
-    const R = ladeKern({ htmlPfad: p, backen: true, zusatzBindungen: NAMEN }).V.__zusatz;
+    const R = O.functionsOf(ladeKern({ htmlPfad: k.p, zusatzBindungen: O.BINDINGS }).V.__zusatz);
     assert.equal((await pruefen(falsch, opts(s), R)).gueltig, true, 'die geschwächte Fassung nimmt die fremde client_id an — die Probe oben würde rot');
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { k.away(); }
+});
+
+test('[OID4VP·Anfrage·ohne Datei] ohne crypto/openid4vp.js gibt es keine Funktion, also nimmt der Kern keine Anfrage an', () => {
+  const { insertSourceFiles } = require('../tools/lib/source-files.js');
+  const read = (name) => (name === O.FILE ? null : fs.existsSync(path.join(REPO, name)) ? fs.readFileSync(path.join(REPO, name), 'utf8') : null);
+  assert.throws(() => insertSourceFiles(KERN, read), /crypto\/openid4vp\.js is missing, nothing is built/, 'der Bau bricht ab');
+  assert.match(KERN, /\nconst PLACE_REQUEST = null;\n/, 'in der Quelle steht nur der Platz');
+  assert.match(KERN, /\nfunction _connected\(file, host\) \{ return file \? file\.connect\(Object\.freeze\(host\)\) : Object\.freeze\(\{\}\); \}\n/, 'ohne Datei eine leere Tabelle');
 });
 
 /* ── Der Spike bleibt draußen, kein Netz ─────────────────────────────────── */
 
-function spanne(text) {
-  const a = text.indexOf(SPANNE[0]), e = text.indexOf(SPANNE[1]);
-  assert.ok(a > 0 && e > a, 'Vorbedingung: die Spanne OID4VP-ANFRAGE steht im Kern');
-  assert.equal(text.indexOf(SPANNE[0], a + 1), -1, 'die Spanne steht genau einmal');
-  return text.slice(a, e + SPANNE[1].length);
-}
 // Der Spike-Prüfer und jeder Spike-Bezeichner (_oid4vp…, _OID4VP_…), auch in Kommentaren.
 const spikeSpuren = (inhalt) => [...new Set([...inhalt.matchAll(/\b_oid4vp\w*/gi)].map((m) => m[0]))];
 const NETZ = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b|\bimport\s*\(/;
 
-test('[OID4VP·Anfrage·Spike draußen] die Spanne ruft den Spike-Prüfer nicht und nennt keinen Spike-Bezeichner; sie übersteht den Schnitt', () => {
-  const inhalt = spanne(KERN);
-  assert.match(inhalt, /async function oid4vpAnfragePruefen\(/, 'Positivkontrolle: die Funktion steht in der Spanne');
-  assert.deepEqual(spikeSpuren(inhalt), []);
-  const geschnitten = _entwicklerleisteSchneiden(KERN, 'vivodepot.html');
-  assert.ok(geschnitten.includes(inhalt), 'die Spanne ist Produkt: der Schnitt der Entwicklerleiste läßt sie unverändert');
+test('[OID4VP·Anfrage·Spike draußen] die Datei ruft den Spike-Prüfer nicht und nennt keinen Spike-Bezeichner; sie übersteht den Schnitt', () => {
+  assert.match(O.TEXT, /async function checkRequest\(/, 'Positivkontrolle: die Funktion steht in der Datei');
+  assert.deepEqual(spikeSpuren(O.TEXT), []);
+  const geschnitten = _entwicklerleisteSchneiden(ladeKern().html, 'vivodepot.html');
+  assert.equal(geschnitten.split(O.TEXT.trimEnd()).length, 2, 'die Datei ist Produkt: der Schnitt der Entwicklerleiste läßt sie unverändert');
   assert.ok(!/\b_oid4vpJwsPruefen\b/.test(geschnitten), 'im Produkt steht der Spike-Prüfer nicht, also ruft ihn dort niemand');
 });
 
-test('[OID4VP·Anfrage·Spike draußen·Rot-Beweis] ein Aufruf des Spike-Prüfers in der Spanne wird gefunden', () => {
-  const eingespielt = KERN.replace(SPANNE[1], 'async function nebenweg(j, s) { return _oid4vpJwsPruefen(j, s); }\n' + SPANNE[1]);
-  assert.notEqual(eingespielt, KERN, 'Testvoraussetzung');
-  assert.deepEqual(spikeSpuren(spanne(eingespielt)), ['_oid4vpJwsPruefen']);
+test('[OID4VP·Anfrage·Spike draußen·Rot-Beweis] ein Aufruf des Spike-Prüfers in der Datei wird gefunden', () => {
+  assert.deepEqual(spikeSpuren(O.TEXT + 'async function nebenweg(j, s) { return _oid4vpJwsPruefen(j, s); }\n'), ['_oid4vpJwsPruefen']);
 });
 
-test('[OID4VP·Anfrage·kein Netz] die Spanne holt nichts, und der Kern bleibt connect-src \'none\'', () => {
-  const zeilen = spanne(KERN).split('\n').filter((z) => !/^\s*(\/\/|\*|\/\*)/.test(z));
-  assert.deepEqual(zeilen.filter((z) => NETZ.test(z)), []);
+test('[OID4VP·Anfrage·kein Netz] die Datei holt nichts, und der Kern bleibt connect-src \'none\'', () => {
+  assert.deepEqual(O.CODE.split('\n').filter((z) => NETZ.test(z)), []);
   assert.ok(NETZ.test("const r = await fetch(responseUri);"), 'Rot-Beweis: ein Abruf wird erkannt');
   const csp = /<meta[^>]+http-equiv="Content-Security-Policy"[^>]+content="([^"]+)"/i.exec(KERN);
   assert.ok(csp, 'Vorbedingung: die CSP steht im Kern');
   assert.match(csp[1], /connect-src 'none'/);
+});
+
+test('[OID4VP·Anfrage·Angebot] was angeboten wird, steht beim Start fest und kommt nicht später aus der Tabelle der Formate', () => {
+  const m = /const PLACE_REQUEST_FUNCTIONS = _connected\(PLACE_REQUEST, \{[\s\S]*?\n\}\);/.exec(KERN);
+  assert.ok(m && /\boffered: _PRESENTATION_OFFER\b/.test(m[0]) && !/formatListe/.test(m[0]), 'die Datei bekommt nur das eingefrorene Angebot');
+  assert.ok(Object.isFrozen(K().offer));
+});
+
+/* Die drei Typen einer Unterschrift stehen fest in der Datei (Name und Wert), nie in einem ladbaren Modul: eine geschlossene Liste. */
+const TYPES = { REQUEST_TYPE: 'oauth-authz-req+jwt', REGISTRATION_TYPE: 'rc-wrp+jwt', KEY_BINDING_TYPE: 'kb+jwt' };
+const typesIn = (code) => Object.fromEntries([...code.matchAll(/\b(?:const|let|var) (\w+_TYPE) = ([^;]*);/g)].map((m) => [m[1], m[2].replace(/^'(.*)'$/, '$1')]));
+const typesElsewhere = (code) => [...code.matchAll(/'[^']*\+jwt'/g)].length;
+test('[OID4VP·Typen] die Typen der Anfrage, der Registrierung und der Bindung sind drei feste Konstanten der Datei, und kein Modul nennt einen', () => {
+  assert.deepEqual(typesIn(O.CODE), TYPES);
+  assert.equal(typesElsewhere(O.CODE), 3, 'kein vierter Typ neben den dreien');
+  const modules = [['tools', 'format-module'], ['tools', 'inhalt-module']].flatMap((ort) => { const o = path.join(__dirname, '..', ...ort); return fs.existsSync(o) ? fs.readdirSync(o).filter((n) => n.endsWith('.json')).map((n) => path.join(o, n)) : []; });
+  assert.ok(modules.length > 0, 'Vorbedingung: Module da');
+  const naming = (texts) => texts.filter((t) => Object.values(TYPES).some((v) => t.includes('"' + v + '"'))).length;
+  assert.equal(naming(modules.map((p) => fs.readFileSync(p, 'utf8'))), 0);
+  // Rot-Beweise: ein anderer Wert, ein Wert aus einem Modul und ein Typ in einem Modul werden gefunden.
+  for (const [name, value] of Object.entries(TYPES)) {
+    assert.notDeepEqual(typesIn(O.CODE.replace("const " + name + " = '" + value + "'", 'const ' + name + " = 'JWT'")), TYPES, name);
+    assert.notDeepEqual(typesIn(O.CODE.replace("const " + name + " = '" + value + "'", 'const ' + name + " = host.settings.type")), TYPES, name);
+    assert.equal(naming(['{"typ":"' + value + '"}']), 1, name);
+  }
+});
+test('[OID4VP·Typen·Rot-Beweis] ein Kern mit einem anderen Typ nähme die fremde Anfrage an und wiese die echte ab', async () => {
+  const s = stelle(), fremd = anfrage(s, {}, { typ: 'JWT' });
+  assert.equal((await pruefen(fremd, opts(s))).grund, 'anfrage-nicht-unterstuetzt', 'der Kern selbst weist ab');
+  const k = O.weakenedKernel("const REQUEST_TYPE = 'oauth-authz-req+jwt';", "const REQUEST_TYPE = 'JWT';", 'der Typ der Anfrage');
+  try {
+    const R = O.functionsOf(ladeKern({ htmlPfad: k.p, zusatzBindungen: O.BINDINGS }).V.__zusatz);
+    assert.equal((await pruefen(fremd, opts(s), R)).gueltig, true);
+    assert.equal((await pruefen(anfrage(s), opts(s), R)).grund, 'anfrage-nicht-unterstuetzt');
+  } finally { k.away(); }
 });

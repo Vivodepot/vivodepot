@@ -9,16 +9,18 @@
        Kern-Code nicht ausführen läßt (Auflage D: ein Verstoß baut kein Produkt).
    Dieser Test hält beide Umsetzungen an EINEM Satz von Fällen gleich und trägt die Rot-Beweise. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { ladeKern } = require('./load-kern.js');
 const P = require('../tools/lib/produkt-text-erzeugen.js');
-const { cssZuModul, modulText, stilBauen, QUELLE_HEUTE, ZIEL_HEUTE, schriftenBauen } = require('../tools/erscheinungsbild-modul.js');
+const { mitGrundstil } = require('../tools/lib/grundstil.js');
+const { cssZuModul, modulText, stilBauen, QUELLE_HEUTE, ZIEL_HEUTE, schriftenBauen, abschnitteBauen } = require('../tools/erscheinungsbild-modul.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').listenFuellen(mitBibliothekenLesen(path.join(REPO, 'vivodepot.html')));
 const HEUTE = JSON.parse(fs.readFileSync(ZIEL_HEUTE, 'utf8'));
 
 /* Das Kopf-Skript des Kerns, ohne DOM ausgeführt — genau der Code, der im Browser vor dem ersten Bild läuft. */
@@ -33,7 +35,13 @@ function kopfSkript(kernText = KERN) {
 const K = kopfSkript();
 const R = P.erscheinungsbildRegelnLesen(KERN);
 
-const OPT = (module) => ({ modulauswahl: [], vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];', unsignierteModule: module, serviceWorkerVorhanden: true });
+// Die App-Angaben (Name, Farben, Icons) gehören wie in jedem Rezept dazu; geprüft wird hier nur das Erscheinungsbild.
+const APP_ANGABEN = require('../tools/lib/app-angaben.js').angabenModule().map((roh) => ({ roh, basisname: roh.id + '.json' }));
+// Ohne die Format-Module, die Inhalts-Module, das Umzugsmodul, den Bereichs-Katalog, die Arten der Originale und den Grundstil ab Werk baut kein Produkt (22.12.2026); sie gehören darum zu jeder Zusammenstellung hier.
+const AB_WERK = [require('../tools/lib/vier-produkte.js')].flatMap((v) => [...v.FORMAT_EINTRAG_PFADE, ...v.INHALT_MODUL_PFADE, ...[v.FELD_UMZUEGE_PFAD, v.BEREICHE_NATIV_KATALOG_PFAD].map((p) => require('../tools/lib/vorlage-aufloesen.js').vorlageAufloesen(REPO, p)), v.GRUNDSTIL_PFAD,
+  v.ORIGINALE_GESUNDHEIT_PFAD])
+  .map((p) => ({ roh: JSON.parse(fs.readFileSync(p, 'utf8')), basisname: path.basename(p) }));
+const OPT = (module) => ({ modulauswahl: [], vorDepotKonfigurationInhaltFn: () => 'window.__vorDepotKonfiguration = [];', unsignierteModule: [...module, ...AB_WERK, ...APP_ANGABEN], serviceWorkerVorhanden: true });
 const ALS_ZUTAT = (roh) => ({ roh, basisname: 'erscheinungsbild-probe.json' });
 const mit = (fn) => { const m = JSON.parse(JSON.stringify(HEUTE)); fn(m); return m; };
 const LAYOUTS = require('./helfer/layout-beschreibungen.js');
@@ -46,10 +54,10 @@ const kurz = (u) => ({
 });
 
 test('[Erscheinungsbild] das Modul ist der Bau aus der Quelle (tools/erscheinungsbild-modul.js --check)', () => {
-  assert.equal(fs.readFileSync(ZIEL_HEUTE, 'utf8'), modulText(cssZuModul(fs.readFileSync(QUELLE_HEUTE, 'utf8'), 'heute', { stil: stilBauen(), schriften: schriftenBauen() })));
+  assert.equal(fs.readFileSync(ZIEL_HEUTE, 'utf8'), modulText(cssZuModul(fs.readFileSync(QUELLE_HEUTE, 'utf8'), 'heute', { stil: stilBauen(), schriften: schriftenBauen(), abschnitte: abschnitteBauen() })));
 });
 
-test('[Erscheinungsbild] die Anzeige-Mechanik im Gerüst ist genau die display-Mechanik der stil-Quellen', () => {
+test('[Erscheinungsbild] die Anzeige-Mechanik im Grundstil ist genau die display-Mechanik der stil-Quellen', () => {
   const { anzeigeMechanik } = require('../tools/lib/css-zerlegen.js');
   const ordner = path.join(REPO, 'tools', 'erscheinung');
   // Die Mechanik-Pflicht gilt für die Teile, die das Gerüst selbst ausmachen (grundlage, navigation) — nicht für Profil-Teile:
@@ -57,9 +65,8 @@ test('[Erscheinungsbild] die Anzeige-Mechanik im Gerüst ist genau die display-M
   const MECHANIK_TEILE = ['grundlage', 'navigation'];
   const soll = JSON.parse(fs.readFileSync(path.join(ordner, 'stil-reihenfolge.json'), 'utf8')).filter((teil) => MECHANIK_TEILE.includes(teil))
     .flatMap((teil) => anzeigeMechanik(fs.readFileSync(path.join(ordner, 'stil', teil + '.css'), 'utf8')));
-  const a = KERN.indexOf('\n<style id="design-system">\n');
-  const geruest = KERN.slice(a, KERN.indexOf('\n</style>', a + 10));
-  assert.ok(geruest.includes(soll.join('\n')), 'die display-Mechanik im Gerüst weicht von den stil-Quellen ab — neu erzeugen');
+  const geruest = fs.readFileSync(path.join(ordner, 'grundstil', 'design-system.css'), 'utf8');
+  assert.ok(geruest.includes(soll.join('\n')), 'die display-Mechanik im Grundstil weicht von den stil-Quellen ab — neu erzeugen');
   assert.ok(soll.some((z) => /#app\.an \{ display:/.test(z)), 'Testvoraussetzung: die Einblende-Regel der App gehört dazu');
 });
 
@@ -199,15 +206,17 @@ test('[Erscheinungsbild] mit „heute" gebacken: die Region trägt das Modul, un
 
 /* Die vier Fälle (mit dem Gateway-Eigentümer abgestimmt) und die Rückwärtsverträglichkeit (Gegenlesung-Bedingung 1): derselbe produktTextErzeugen
    baut einen Kern von VOR v894 weiter vollständig. */
-const kernOhneRegion = () => require('./helfer/kern-mit-erscheinungsbild.js').kernOhneErscheinungsbildRegion(KERN);
+// Ein solcher Kern schrieb das Zeichen der sensiblen Zeile selbst; heute nennt es das Erscheinungsbild, und ohne es wird nicht gebaut.
+const zeichenImKern = (kern) => { const a = "uiGlyph('sensitive')"; assert.ok(kern.includes(a), 'Testvoraussetzung: die Stelle des Zeichens'); return kern.replaceAll(a, "'\\u2298'"); };
+const kernOhneRegion = () => zeichenImKern(require('./helfer/kern-mit-erscheinungsbild.js').kernOhneErscheinungsbildRegion(KERN));
 
 test('[Erscheinungsbild·Rezept] Kern mit Region ohne Modul wirft — kein still nacktes Produkt', () => {
   assert.throws(() => P.produktTextErzeugen(KERN, OPT([])), /das Produkt wäre nackt/);
 });
 
 test('[Erscheinungsbild·Rezept] Kern ohne Region: ohne Modul wie bisher, mit Modul wirft', () => {
-  const alt = kernOhneRegion();
-  assert.ok(!alt.includes('/* AB_WERK_ERSCHEINUNGSBILD_PRODUKT:BEGIN */') && alt.length < KERN.length, 'Testvoraussetzung');
+  const alt = kernOhneRegion();   // mit eingesetztem Grundstil, darum daran gemessen
+  assert.ok(!alt.includes('/* AB_WERK_ERSCHEINUNGSBILD_PRODUKT:BEGIN */') && alt.length < mitGrundstil(KERN).length, 'Testvoraussetzung');
   assert.doesNotThrow(() => P.produktTextErzeugen(alt, OPT([])));
   assert.throws(() => P.produktTextErzeugen(alt, OPT([ALS_ZUTAT(HEUTE)])), /Rezept und Kern passen nicht zusammen/);
 });
@@ -217,7 +226,7 @@ test('[Erscheinungsbild·Rezept] Kern ohne Region: ohne Modul wie bisher, mit Mo
    öffentlichen Zuschnitt; geprüft wird dieselbe Bauform, in jeder Umgebung. */
 test('[Erscheinungsbild·Rückwärts] ein Kern in der Bauform vor v894 baut mit dem neuen Werkzeug vollständig wie zuvor', () => {
   const H = require('./helfer/kern-mit-erscheinungsbild.js');
-  const alt = H.kernOhneErscheinungsbildRegion(H.kernMitHeute(KERN));
+  const alt = zeichenImKern(H.kernOhneErscheinungsbildRegion(H.kernMitHeute(KERN)));
   assert.ok(!alt.includes('<script id="erscheinungsbild">'), 'Vorbedingung: das Kopf-Skript samt Region ist heraus');
   const { text } = P.produktTextErzeugen(alt, OPT([]));
   assert.ok(text.includes('--salbei-dunkel: #4F6539;'), 'der alte Kern trägt seine Werte selbst und bleibt vollständig');

@@ -287,7 +287,8 @@ let bibliothekenCache = null;
 function kernBibliotheken(kernPfad = KERN_PFAD) {
   if (bibliothekenCache && bibliothekenCache.pfad === kernPfad) return bibliothekenCache;
   const { fremdbibliothek } = require('./fremdbibliotheken.js');
-  const html = fs.readFileSync(kernPfad, 'utf8');
+  // Im Kern steht je Bibliothek nur ein Platz mit Prüfsumme; gelesen wird der Kern, wie er gebaut wird.
+  const html = require('./bibliotheken-einsetzen.js').mitBibliothekenLesen(kernPfad);
   const bloecke = {};
   for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
     const f = fremdbibliothek(m[1], m[2]);

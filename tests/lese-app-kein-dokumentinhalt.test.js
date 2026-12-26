@@ -35,7 +35,7 @@ async function oeffnen(html, wo, vertrauen) {
 }
 
 test('[Lese-App·kein Inhalt] die Lese-App trägt keinen eingebauten Dokumenttext', () => {
-  const html = fs.readFileSync(LESEN, 'utf8');
+  const html = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(LESEN);
   const treffer = html.match(/^\s*"dok:[^"]+"\s*:\s*"/gm) || [];
   assert.equal(treffer.length, 0, 'eingebaute dok-Texte: ' + treffer.slice(0, 3).join(' | '));
 });
@@ -50,7 +50,7 @@ test('[Lese-App·Dokumenttexte aus der Datei] ein Logikmodul der geöffneten Dat
 });
 
 test('[Lese-App·Dokumenttexte aus der Datei·Rot-Beweis] ohne die Abfrage nach den Modulen der Datei bleibt der Text unbekannt', async () => {
-  const html = fs.readFileSync(LESEN, 'utf8');
+  const html = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(LESEN);
   assert.equal(html.split(ABFRAGE).length - 1, 1, 'Abfrage genau einmal in _textsatzKennungBekannt');
   const r = await oeffnen(html.replace(ABFRAGE, ''), 'mitschrift', true);
   assert.equal(r.angenommen, false, 'Rot-Beweis: der Text wird verworfen');
@@ -67,7 +67,7 @@ test('[Schutz·Ab-Werk-Dokument] den Wortlaut eines Moduls der Mitschrift setzt 
   assert.equal((await oeffnen(null, 'mitschrift', true)).angenommen, true, 'ein Ab-Werk-Sprachmodul setzt ihn');
 });
 test('[Schutz·Ab-Werk-Dokument·Rot-Beweis] ohne die Regel setzt das unbelegte Modul den Ab-Werk-Text', async () => {
-  const html = fs.readFileSync(LESEN, 'utf8');
+  const html = require('../tools/lib/ab-werk-listen.js').gefuelltLesen(LESEN);
   assert.equal(html.split(REGEL).length - 1, 1, 'Regel genau einmal in _istSchutzKennung');
   const r = await oeffnen(html.replace(REGEL, 'SCHUTZ_SCHLUESSEL_LESEN.has(kennung)'), 'mitschrift');
   assert.equal(r.angenommen, true, 'Rot-Beweis: ohne Regel angenommen ' + JSON.stringify(r.verworfen));

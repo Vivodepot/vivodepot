@@ -116,8 +116,8 @@ test('[Med·Setzen] nur erklärte Werte; der Grund ist eine Zeile ohne Steuerzei
 test('[Med·Bindung] die Stand-Werte des Moduls liegen in FHIR R4 medication-statement-status', async () => {
   // Codes des ValueSet http://hl7.org/fhir/ValueSet/medication-statement-status|4.0.1 (an MedicationStatement.status required gebunden,
   // im Profil MedicationStatement-uv-ips 2.0.0 nicht enger gefasst, gemessen 08.12.2026). Das Modul liest der Kern über seinen eigenen Weg.
-  const k = await frisch({ zusatzBindungen: ['AB_WERK_IPS_BEGLEITTEXT'] });
-  const werte = k.V.__zusatz.AB_WERK_IPS_BEGLEITTEXT.zuordnung.felder.medicationOngoing.status.werte;
+  const k = await frisch({ zusatzBindungen: ['AB_WERK_BEGLEITTEXT'] });
+  const werte = k.V.__zusatz.AB_WERK_BEGLEITTEXT.zuordnung.felder.medicationOngoing.status.werte;
   const R4 = ['active', 'completed', 'entered-in-error', 'intended', 'stopped', 'on-hold', 'unknown', 'not-taken'];
   assert.ok(Object.keys(werte).length > 0);
   for (const code of Object.values(werte)) assert.ok(R4.includes(code), code);

@@ -10,6 +10,7 @@
    falschem Längenfeld · fremde Lizenz · TTF als Bildschirm-Schrift.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -17,7 +18,7 @@ const { erscheinungsbildSchriftenVorBacken } = require('../tools/lib/produkt-tex
 const { schriftenPrueferAusKern } = require('../tools/lib/schriften-pruefen.js');
 
 const REPO = path.join(__dirname, '..');
-const KERN = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+const KERN = require('../tools/lib/ab-werk-listen.js').listenFuellen(mitBibliothekenLesen(path.join(REPO, 'vivodepot.html')));
 const AB_WERK = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), 'utf8'));
 const FX = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', 'pdf-schrift', n)).toString('base64');
 const mit = (schriften) => [{ roh: Object.assign({}, AB_WERK, { schriften }) }];

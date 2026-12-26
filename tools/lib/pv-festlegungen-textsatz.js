@@ -42,12 +42,12 @@ function pvFestlegungenAbweichungen(texte, pvIds) {
 }
 
 /* Ein laufender Bereich ohne die Sektionen, die der Kern selbst ableitet (jedes Feld trägt das nicht aufzählbare Merkmal
-   `pvBmjAbgeleitet`). Für Vergleiche „deklarierte Moduldatei gegen laufenden Bereich": die Datei trägt die abgeleitete Sektion
+   `derivedFromDocument`). Für Vergleiche „deklarierte Moduldatei gegen laufenden Bereich": die Datei trägt die abgeleitete Sektion
    nie, der Kern fügt sie beim Start hinzu. Erkannt am Merkmal, nicht am Namen — eine von Hand eingefügte Sektion bleibt stehen. */
 function ohneAbgeleiteteSektionen(sektor) {
   if (!sektor || !Array.isArray(sektor.sektionen)) return sektor;
   const abgeleitet = (sek) => Array.isArray(sek && sek.felder) && sek.felder.length > 0
-    && sek.felder.every((f) => { const d = Object.getOwnPropertyDescriptor(f, 'pvBmjAbgeleitet'); return !!d && d.value === true; });
+    && sek.felder.every((f) => { const d = Object.getOwnPropertyDescriptor(f, 'derivedFromDocument'); return !!d && d.value === true; });
   if (!sektor.sektionen.some(abgeleitet)) return sektor;
   // Flache Kopie mit ausgewerteten Gettern (Beschriftungen): Bereiche aus Modulen tragen eingefrorene, nicht umdefinierbare Eigenschaften.
   return Object.assign({}, sektor, { sektionen: sektor.sektionen.filter((sek) => !abgeleitet(sek)) });

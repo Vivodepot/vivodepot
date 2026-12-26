@@ -113,7 +113,7 @@ test('[Z04] das Ausweichfeld erscheint nur mit Wert', () => {
   assert.equal(V.feldSichtbar(def, { formerNetMonthlyIncome: '2310,00' }), true, 'mit Wert sichtbar');
 });
 
-/* Lese-App: Sie öffnet dieselbe alte Datei und zieht beim Lesen auf demselben Weg um (U2-ADR-517, Punkt 5). */
+/* Lese-App: Sie öffnet dieselbe alte Datei und zeigt jeden Wert an seinem Ort, ohne ihn umzuziehen (U2-ADR-517, Punkt 5, Nachtrag 23.12.2026). */
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -127,18 +127,27 @@ function zielePruefen(d, wo) {
   }
 }
 
-test('[Z04·Lese-App] die alte Datei: jeder der elf Werte steht beim Lesen an seinem Zielort', () => {
+function amOrtPruefen(V, d) {
+  V.setData(d);
+  const bereich = V.bereicheAlleLesen().find((b) => b.id === 'assets');
+  const felder = bereich ? bereich.sektionen.flatMap((s) => s.felder.map((f) => f.id)) : [];
+  for (const quelle of Object.keys(WERTE)) {
+    assert.deepEqual(d.sektoren.assets[quelle], WERTE[quelle], quelle + ' steht, wo die Datei ihn hat');
+    assert.ok(felder.includes(quelle), quelle + ' hat eine Zeile');
+  }
+}
+test('[Z04·Lese-App] die alte Datei ohne Mitschrift: jeder der elf Werte steht an seinem Ort und hat eine Zeile', () => {
   const { V } = ladeLesen();
   const d = V._foldVollmachtenLesen(altDepot());
-  zielePruefen(d, 'Lese-App');
+  amOrtPruefen(V, d);
   assert.ok(!(d.bereicheVerwaist && d.bereicheVerwaist.assets), 'nichts landet unsichtbar in bereicheVerwaist');
 });
 
-test('[Z04·Lese-App] zwei verschiedene Einkommen: das Ziel bleibt, der alte Wert steht an der Ausweichstelle', () => {
+test('[Z04·Lese-App] zwei verschiedene Einkommen: beide bleiben an ihrem Ort', () => {
   const { V } = ladeLesen();
   const d = V._foldVollmachtenLesen(altDepot({ education: { netMonthlyIncome: '2400,00' } }));
   assert.equal(d.sektoren.education.netMonthlyIncome, '2400,00');
-  assert.equal(d.sektoren.finance.formerNetMonthlyIncome, '2310,00');
+  amOrtPruefen(V, d);
   assert.ok(!(d.bereicheVerwaist && d.bereicheVerwaist.assets), 'nichts landet unsichtbar in bereicheVerwaist');
 });
 
@@ -180,7 +189,7 @@ function ohneAssetsGebacken(src, datei) {
   return _regionNutzlastSetzen(src, region, [Object.assign({}, m, { umzuege: m.umzuege.filter((u) => !u.von.startsWith('assets.')) })], datei);
 }
 
-test('[Z04·Rot-Beweis] ohne die assets-Umzüge stehen die Werte nach dem Normalisieren nicht am Zielort (Kern und Lese-App)', async () => {
+test('[Z04·Rot-Beweis] ohne die assets-Umzüge stehen die Werte im Kern nicht am Zielort und in der Lese-App ohne Zeile', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-z04-rot-'));
   try {
     const kopie = path.join(dir, 'vivodepot.html');
@@ -192,7 +201,7 @@ test('[Z04·Rot-Beweis] ohne die assets-Umzüge stehen die Werte nach dem Normal
     V.depotNormalisieren(d);
     assert.throws(() => zielePruefen(d, 'Kern-Kopie'), 'die Kern-Kopie verliert die Werte am Zielort');
     const l = ladeLesen({ html: ohneAssetsGebacken(fs.readFileSync(LESEN, 'utf8'), 'vivodepot-lesen.html') });
-    assert.throws(() => zielePruefen(l.V._foldVollmachtenLesen(altDepot()), 'Lese-Kopie'), 'die Lese-Kopie verliert die Werte am Zielort');
+    assert.throws(() => amOrtPruefen(l.V, l.V._foldVollmachtenLesen(altDepot())), 'die Lese-Kopie hat keine Zeile für die Werte');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -50,9 +50,10 @@ if (!eintrag) {
   process.exit(1);
 }
 
-const inhalt = execFileSync('git', ['show', commit + ':vivodepot.html'], {
-  cwd: REPO, encoding: 'utf8', maxBuffer: 1024 * 1024 * 64,
-});
+const { ausgeliefertAusCommit } = require('./lib/bibliotheken-einsetzen.js');
+const zeigen = (args) => execFileSync('git', args, { cwd: REPO, maxBuffer: 1024 * 1024 * 64 });
+// Mit den Listen und Fremdbibliotheken desselben Commits (U2-ADR-536); ein älterer Kern trägt sie schon.
+const inhalt = ausgeliefertAusCommit(zeigen, commit);
 const commitDatum = execFileSync('git', ['show', '-s', '--format=%cI', commit], {
   cwd: REPO, encoding: 'utf8',
 }).trim();

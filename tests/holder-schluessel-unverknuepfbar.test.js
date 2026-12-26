@@ -13,6 +13,7 @@
    Klassenwächter: jede Stelle, die einen Ed25519-Privatschlüssel importiert, steht mit ihrer Bindung in BINDUNG; eine Bindung „je Depot“
    hat keinen Aufrufer außerhalb ihrer Kette. Rot-Beweise: P1 und P5 gegen eine Kernkopie mit dem alten Weg. */
 const { test } = require('node:test');
+const { mitBibliothekenLesen } = require('../tools/lib/bibliotheken-einsetzen.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -22,13 +23,12 @@ const nodeCrypto = require('node:crypto');
 const { ladeKern, webcrypto } = require('./load-kern.js');
 
 const KERN_PFAD = path.join(__dirname, '..', 'vivodepot.html');
-const KERN = fs.readFileSync(KERN_PFAD, 'utf8');
+const KERN = mitBibliothekenLesen(KERN_PFAD);
 const PW = 'holder-schluessel-probe-lang-genug-2026';
 const OEFFENTLICH_AUS_SEED = (seed) => require('./helfer/noble-ed25519.js').harnessBibliothek().getPublicKey(seed);
 const s = webcrypto.subtle;
 const b64uJson = (t) => JSON.parse(Buffer.from(t, 'base64url').toString('utf8'));
-const NAMEN = ['sdjwtSchluesselJeAusgabe', '_ed25519SchluesselAusSeed', '_halterSignaturHolen', 'antwortSignieren', 'antwortSchluesselJeStelle',
-  'antwortSchluesselInfo'];
+const NAMEN = ['ANSWER_KEY_FUNCTIONS', '_halterSignaturHolen', 'antwortSignieren', 'antwortSchluesselJeStelle'];
 
 async function depot(V) {
   await V.depotAnlegen(PW);
@@ -91,7 +91,7 @@ test('[Holder·je Ausgabe P3] der Zufall wird überschrieben; privat nicht extra
   const { V } = ladeKern({ zusatzBindungen: NAMEN });
   await depot(V);
   const zufall = new Uint8Array(32).fill(7);
-  const k = await V.__zusatz.sdjwtSchluesselJeAusgabe(() => zufall);
+  const k = await V.__zusatz.ANSWER_KEY_FUNCTIONS.outputKey(() => zufall);
   assert.equal(k.schluessel.extractable, false);
   assert.ok(zufall.every((b) => b === 0), 'der Zufall ist nach dem Signieren überschrieben');
   // Unabhängig nachgerechnet: derselbe Seed ergibt mit node:crypto denselben öffentlichen Schlüssel.
@@ -102,15 +102,23 @@ test('[Holder·je Ausgabe P3] der Zufall wird überschrieben; privat nicht extra
 });
 
 test('[Holder·je Ausgabe P4] kein Ausgabeweg ruft den Schlüssel je Depot; der SD-JWT-Weg nimmt den Schlüssel je Ausgabe', () => {
-  const ohneKommentar = KERN.split('/** @license')[0].replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1');
+  const ohneKommentar = require('../tools/lib/format-code.js').resolveFormatCalls(KERN).split('/** @license')[0].replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1');
   assert.deepEqual(wegZumDepotSchluessel(ohneKommentar), [], 'kein Weg zum Schlüssel je Depot');
-  assert.match(ohneKommentar, /opt\.signatur\(\) : sdjwtSchluesselJeAusgabe\(\)\)/, 'der SD-JWT-Weg nimmt den Schlüssel je Ausgabe');
-  // Beide Ausgabewege (Registry-Export und EUDI-Wallet-Dialog) gehen ohne eigenen Schlüssel durch eudiwSdJwtVcSerialisieren.
-  const ohneSignatur = ohneKommentar.match(/eudiwSdJwtVcSerialisieren\((?:roh|vc)\)/g) || [];
+  assert.match(ohneKommentar, /keyForOutput: \(\) => ANSWER_KEY_FUNCTIONS\.outputKey\(\)/, 'crypto/sd-jwt.js bekommt den Schlüssel je Ausgabe');
+  assert.match(require('./helfer/source-functions.js').functionText('crypto/sd-jwt.js', 'serialize'), /opt\.signatur\(\) : keyForOutput\(\)\)/, 'der SD-JWT-Weg nimmt den Schlüssel je Ausgabe');
+  // Beide Ausgabewege (Registry-Export und EUDI-Wallet-Dialog) gehen ohne eigenen Schlüssel durch crypto/sd-jwt.js.
+  // Der Kern ruft das Format über seine Rolle; dass sie auf crypto/sd-jwt.js zeigt, sagt das Format-Modul (unten).
+  const ohneSignatur = ohneKommentar.match(/_calledFormat\('signedClaims', 'serialize'\)\((?:roh|vc)\)/g) || [];
   assert.equal(ohneSignatur.length, 2, 'Registry-Export und EUDI-Dialog');
-  const mitSignatur = ohneKommentar.match(/eudiwSdJwtVcSerialisieren\([^)]*\{ signatur: [^}]*\}\)/g) || [];
-  assert.equal(mitSignatur.length, 1, 'nur die Präsentation reicht einen eigenen Schlüssel (je Stelle)');
-  assert.match(mitSignatur[0], /signatur: \(\) => Promise\.resolve\(halter\)/);
+  const zeile = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'format-module', 'zuordnung-format-angaben-modul.json'), 'utf8')).zeilen['called-formats'];
+  assert.equal(zeile.signedClaims, 'sd-jwt', 'die Rolle zeigt auf crypto/sd-jwt.js');
+  // Einen eigenen Schlüssel (je Stelle) reicht allein die Präsentation in crypto/openid4vp.js; der Kern gibt ihr den Weg, setzt selbst keinen Schlüssel.
+  const wege = ohneKommentar.match(/_calledFormat\('signedClaims', 'serialize'\)\([^)]*\)/g) || [];
+  assert.deepEqual(wege.filter((w) => !ohneSignatur.includes(w)), ["_calledFormat('signedClaims', 'serialize')(record, options)"]);
+  const mitSignatur = ohneKommentar.match(/\w+\([^\n]*\{ signatur: [^}]*\}\)/g) || [];
+  assert.equal((ohneKommentar.match(/\{ signatur:/g) || []).length, 1, 'nur die Präsentation reicht einen eigenen Schlüssel (je Stelle)');
+  assert.equal(mitSignatur.length, 1);
+  assert.match(mitSignatur[0], /serializeClaims\([^\n]*\{ signatur: async \(\) => holder \}\)$/);
 });
 
 /* ══ B · unsignierte Anfrage: ein Schlüssel je Anfrage ══ */
@@ -124,13 +132,13 @@ test('[Holder·je Anfrage P5] dieselbe anbieterId, verschiedene Anfragen → ver
   const b = jwsKopf(await sig(anfrage({ zweck: 'Spende', von: 'Andere Stelle' })));
   assert.equal(a1.jwk.x, a2.jwk.x, 'dieselbe Anfrage, derselbe Schlüssel');
   assert.notEqual(a1.jwk.x, b.jwk.x, 'zwei Stellen mit derselben behaupteten Kennung bekommen zwei Schlüssel');
-  assert.throws(() => V.__zusatz.antwortSchluesselInfo('antwort', 'unsigniert:0006:gleich'), /zusatz/, 'unsigniert nur mit Abdruck');
-  assert.throws(() => V.__zusatz.antwortSchluesselInfo('antwort', 'signiert:anbieter:0006:gleich', new Uint8Array(32)), /zusatz/, 'signiert ohne Abdruck');
+  assert.throws(() => V.__zusatz.ANSWER_KEY_FUNCTIONS.derivationInfo('antwort', 'unsigniert:0006:gleich'), /zusatz/, 'unsigniert nur mit Abdruck');
+  assert.throws(() => V.__zusatz.ANSWER_KEY_FUNCTIONS.derivationInfo('antwort', 'signiert:anbieter:0006:gleich', new Uint8Array(32)), /zusatz/, 'signiert ohne Abdruck');
 });
 
 test('[Holder·je Stelle P6] signiert: bleibt byte-gleich (Testvektor U2-ADR-501 Punkt 28)', async () => {
   const { V } = ladeKern({ zusatzBindungen: NAMEN });
-  const info = Buffer.from(V.__zusatz.antwortSchluesselInfo('antwort', 'signiert:anbieter:0014:heim/sonnenhof')).toString('hex');
+  const info = Buffer.from(V.__zusatz.ANSWER_KEY_FUNCTIONS.derivationInfo('antwort', 'signiert:anbieter:0014:heim/sonnenhof')).toString('hex');
   assert.equal(info, '7669766f6465706f742f616e74776f72742d7363686c75657373656c2f763100616e74776f72740000257369676e696572743a616e6269657465723a303031343a6865696d2f736f6e6e656e686f66');
   const seed = Buffer.from(Array.from({ length: 32 }, (_, i) => i));
   const k = await V.__zusatz.antwortSchluesselJeStelle('signiert:anbieter:0014:heim/sonnenhof', { antwortSeed: { form: 1, wert: seed.toString('base64url') } });
@@ -149,13 +157,14 @@ test('[Holder·Bestand P7] eine alte Ausgabe mit dem Schlüssel je Depot prüft 
 
 /* ══ Klassenwächter: jede Quelle eines Ed25519-Privatschlüssels mit ihrer Bindung ══ */
 
+/* Schlüssel der Listen: `Datei#Funktion`. Derselbe Name in einer anderen Datei ist eine neue Stelle. */
 const BINDUNG = Object.freeze({
-  deriveHalterSignaturV4: 'je Depot (U2-ADR-457 Nr. 2) — nur noch für alte Ausgaben in Proben; kein Ausgabeweg ruft ihn (P4)',
-  _ed25519SchluesselAusSeed: 'kein eigener Schlüssel: macht aus 32 Seed-Bytes den Schlüssel; die Bindung trägt der Aufrufer',
+  'vivodepot.html#deriveHalterSignaturV4': 'je Depot (U2-ADR-457 Nr. 2) — nur noch für alte Ausgaben in Proben; kein Ausgabeweg ruft ihn (P4)',
+  'crypto/answer-key.js#keyFromSeed': 'kein eigener Schlüssel: macht aus 32 Seed-Bytes den Schlüssel; die Bindung trägt der Aufrufer',
 });
 const AUFRUFER_SEED = Object.freeze({
-  antwortSchluesselJeStelle: 'je geprüfter Stelle (signiert:) bzw. je Anfrage (unsigniert: mit Abdruck), U2-ADR-501 Nr. 9',
-  sdjwtSchluesselJeAusgabe: 'je Ausgabe aus Zufall, U2-ADR-457 Nachtrag 02.11.2026',
+  'crypto/answer-key.js#placeKey': 'je geprüfter Stelle (signiert:) bzw. je Anfrage (unsigniert: mit Abdruck), U2-ADR-501 Nr. 9',
+  'crypto/answer-key.js#outputKey': 'je Ausgabe aus Zufall, U2-ADR-457 Nachtrag 02.11.2026',
 });
 function funktionenMit(muster, quelle) {
   const ohne = quelle.split('/** @license')[0];
@@ -187,33 +196,63 @@ function andereOberflaeche(quelle) {
   if (zahl(/(?<!function )\bderiveHalterSignaturV4\(/g) > 1) fehler.push('deriveHalterSignaturV4 außerhalb der Hülle');
   return fehler;
 }
-function waechter(quelle) {
+/* `texte`: der rohe Kern und jede Quelldatei, die der Bau einsetzt, je für sich, damit eine Stelle der Funktion ihrer eigenen Datei gehört. */
+const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+const ROH = fs.readFileSync(KERN_PFAD, 'utf8');
+const texteMit = (quelltexte, kern = ROH) => Object.assign({ 'vivodepot.html': kern }, quelltexte || sourceTexts());
+function waechter(texte) {
   const fehler = [];
-  const quellen = funktionenMit(/importKey\(\s*'pkcs8'[\s\S]{0,120}?Ed25519/, quelle);
+  const stellen = (muster) => Object.entries(texte).flatMap(([datei, text]) => funktionenMit(muster, text).map((n) => datei + '#' + n));
+  const quellen = stellen(/importKey\(\s*'pkcs8'[\s\S]{0,120}?Ed25519/);
   for (const n of quellen) if (!BINDUNG[n]) fehler.push('neue Quelle eines Ed25519-Privatschlüssels ohne Bindung: ' + n);
   for (const n of Object.keys(BINDUNG)) if (!quellen.includes(n)) fehler.push('verschwunden: ' + n);
-  const aufrufer = funktionenMit(/_ed25519SchluesselAusSeed\(/, quelle).filter((n) => n !== '_ed25519SchluesselAusSeed');
+  const aufrufer = stellen(/(?<!function )\bkeyFromSeed\(/);
   for (const n of aufrufer) if (!AUFRUFER_SEED[n]) fehler.push('neuer Aufrufer ohne Bindung: ' + n);
   for (const n of Object.keys(AUFRUFER_SEED)) if (!aufrufer.includes(n)) fehler.push('verschwunden: ' + n);
-  const ohneKommentar = quelle.split('/** @license')[0].replace(/\/\*[\s\S]*?\*\//g, '');
+  // Je erlaubter Stelle genau ein Aufruf: eine Pfeilfunktion trägt hier keinen eigenen Namen und zählte sonst zur Funktion davor.
+  const aufrufe = Object.values(texte).reduce((n, t) => n + (t.split('/** @license')[0].replace(/\/\*[\s\S]*?\*\//g, '').match(/(?<!function )\bkeyFromSeed\b/g) || []).length, 0);
+  const erlaubt = Object.keys(AUFRUFER_SEED).length;
+  if (aufrufe !== erlaubt) fehler.push('keyFromSeed steht ' + aufrufe + '-mal außerhalb seiner Definition, erlaubt ' + erlaubt);
+  const ohneKommentar = Object.values(texte).map((q) => q.split('/** @license')[0].replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
   fehler.push(...wegZumDepotSchluessel(ohneKommentar));
   return fehler;
 }
 
 test('[Holder·Klasse] jede Quelle eines Ed25519-Privatschlüssels steht mit Bindung da; „je Depot“ hat keinen Ausgabeweg', () => {
-  assert.deepEqual(waechter(KERN), []);
+  assert.deepEqual(waechter(texteMit()), []);
 });
 
 test('[Holder·Klasse·Rot-Beweis] eine neue Quelle, ein neuer Aufrufer und ein Weg zurück zum Schlüssel je Depot fallen auf', () => {
-  const neu = KERN.replace('async function sdjwtSchluesselJeAusgabe(', 'async function _fremd() { await crypto.subtle.importKey(\'pkcs8\', x, { name: \'Ed25519\' }, false, [\'sign\']); }\nasync function sdjwtSchluesselJeAusgabe(');
-  assert.ok(waechter(neu).some((f) => /ohne Bindung: _fremd/.test(f)));
-  const aufr = KERN.replace('async function sdjwtSchluesselJeAusgabe(', 'async function _fremd2() { return _ed25519SchluesselAusSeed(s, p, f); }\nasync function sdjwtSchluesselJeAusgabe(');
-  assert.ok(waechter(aufr).some((f) => /Aufrufer ohne Bindung: _fremd2/.test(f)));
-  const zurueck = KERN.replace('opt.signatur() : sdjwtSchluesselJeAusgabe())', 'opt.signatur() : _halterSignaturHolen())');
-  assert.notEqual(zurueck, KERN);
-  assert.ok(waechter(zurueck).some((f) => /je Depot/.test(f)));
-  const direkt = KERN.replace('opt.signatur() : sdjwtSchluesselJeAusgabe())', 'opt.signatur() : VdCrypto.halterSignatur(aktuelleDepotSalt, aktuelleDepotUUID, _ed25519OeffentlichAusSeed))');
-  assert.ok(waechter(direkt).some((f) => /weiteren Aufrufer/.test(f)), 'auch ein direkter Aufruf der Hülle fällt auf');
+  // Gepflanzt in der Schreibweise der Quelldateien. Auch der erlaubte Name fällt, wenn er in einer anderen Datei steht.
+  const IMPORT = "(webCrypto, x) { await webCrypto.subtle.importKey('pkcs8', x, { name: 'Ed25519' }, false, ['sign']); }";
+  for (const name of ['added', 'deriveHalterSignaturV4', 'keyFromSeed']) {
+    assert.ok(waechter(texteMit(textsWithPlanted('crypto/sd-jwt.js', 'async function ' + name + IMPORT))).includes(
+      'neue Quelle eines Ed25519-Privatschlüssels ohne Bindung: crypto/sd-jwt.js#' + name), name);
+  }
+  for (const [datei, name] of [['crypto/answer-key.js', 'added'], ['crypto/sd-jwt.js', 'placeKey'], ['crypto/sd-jwt.js', 'outputKey']]) {
+    const mit = textsWithPlanted(datei, 'async function ' + name + '(keyFromSeed, s) { return keyFromSeed(s); }');
+    assert.ok(waechter(texteMit(mit)).includes('neuer Aufrufer ohne Bindung: ' + datei + '#' + name), datei + '#' + name);
+  }
+  // Eine Pfeilfunktion hinter outputKey trägt dessen Namen; die Zahl der Aufrufe nennt sie. Ebenso ein zweiter Name für die Funktion.
+  for (const code of ['const again = (s) => keyFromSeed(s);', 'const again = keyFromSeed;']) {
+    const q = sourceTexts();
+    const zeilen = q['crypto/answer-key.js'].split('\n');
+    const start = zeilen.findIndex((z) => /function outputKey\(/.test(z));
+    const ende = zeilen.findIndex((z, i) => i > start && z === '    }');
+    assert.ok(start > 0 && ende > start, 'Vorbedingung: outputKey steht in crypto/answer-key.js');
+    zeilen.splice(ende + 1, 0, '    ' + code);
+    q['crypto/answer-key.js'] = zeilen.join('\n');
+    assert.deepEqual(waechter(texteMit(q)), ['keyFromSeed steht 3-mal außerhalb seiner Definition, erlaubt 2'], code);
+  }
+  const imKern = ROH.replace('</script>', 'async function _fremd() { await crypto.subtle.importKey(\'pkcs8\', x, { name: \'Ed25519\' }, false, [\'sign\']); }\n</script>');
+  assert.ok(waechter(texteMit(null, imKern)).some((f) => f.endsWith('ohne Bindung: vivodepot.html#_fremd')));
+  const weg = 'keyForOutput: () => ANSWER_KEY_FUNCTIONS.outputKey()';
+  assert.equal(ROH.split(weg).length, 2, 'Vorbedingung: der Weg steht genau einmal im Kern');
+  assert.ok(waechter(texteMit(null, ROH.replace(weg, 'keyForOutput: () => _halterSignaturHolen()'))).some((f) => /je Depot/.test(f)));
+  const direkt = ROH.replace(weg, 'keyForOutput: () => VdCrypto.halterSignatur(aktuelleDepotSalt, aktuelleDepotUUID, _ed25519OeffentlichAusSeed)');
+  assert.ok(waechter(texteMit(null, direkt)).some((f) => /weiteren Aufrufer/.test(f)), 'auch ein direkter Aufruf der Hülle fällt auf');
+  const inQuelldatei = waechter(texteMit(textsWithPlanted('crypto/sd-jwt.js', 'const added = (host) => host.halterSignatur(1);')));
+  assert.ok(inQuelldatei.some((f) => /VdCrypto\.halterSignatur hat einen weiteren Aufrufer/.test(f)), 'auch in einer Quelldatei');
 });
 
 test('[Holder·Klasse·andere Oberflächen] keine andere Oberfläche ruft eine Ableitung des Schlüssels je Depot', () => {
@@ -223,7 +262,7 @@ test('[Holder·Klasse·andere Oberflächen] keine andere Oberfläche ruft eine A
 });
 
 test('[Holder·Klasse·andere Oberflächen·Rot-Beweis] ein Aufruf der Hülle in einer anderen Oberfläche fällt auf', () => {
-  const lesen = fs.readFileSync(path.join(REPO, 'vivodepot-lesen.html'), 'utf8');
+  const lesen = mitBibliothekenLesen(path.join(REPO, 'vivodepot-lesen.html'));
   assert.deepEqual(andereOberflaeche(lesen), [], 'Vorbedingung: die Lese-App ist heute sauber');
   const gepflanzt = lesen.replace('</script>', 'async function _fremd3() { return VdCrypto.halterSignatur(s, u, o); }\n</script>');
   assert.notEqual(gepflanzt, lesen);
@@ -235,7 +274,7 @@ test('[Holder·Klasse·andere Oberflächen·Rot-Beweis] ein Aufruf der Hülle in
 /* ══ Rot-Beweise gegen den alten Weg ══ */
 
 test('[Holder·Rot-Beweis P1] mit dem Schlüssel je Depot trügen zwei Ausgaben denselben Schlüssel', async () => {
-  const k = kernKopie([['opt.signatur() : sdjwtSchluesselJeAusgabe())', 'opt.signatur() : _halterSignaturHolen())']]);
+  const k = kernKopie([['keyForOutput: () => ANSWER_KEY_FUNCTIONS.outputKey()', 'keyForOutput: () => _halterSignaturHolen()']]);
   try {
     const { V } = ladeKern({ htmlPfad: k.p, backen: true });
     await depot(V);

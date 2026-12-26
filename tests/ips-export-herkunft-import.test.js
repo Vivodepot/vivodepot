@@ -81,7 +81,7 @@ test('[Herkunft·Person] ein selbst eingetragenes Feld bleibt Angabe der Person 
 
 test('[Herkunft·BMP] die Übernahme eines Medikationsplans stempelt die Herkunft mit dem Aussteller', async () => {
   const k = await frisch();
-  k.V.bmpPlanUebernehmen(k.V.bmpXmlLesen(PLAN).plan);
+  k.V.scanApply('medikationsplan', k.V.scanRead('medikationsplan', PLAN).plan);
   const kette = k.V.liesUrheberschaft('health', 'medicationOngoing');
   const letzter = kette[kette.length - 1];
   assert.equal(letzter.eingabeArt, 'import');

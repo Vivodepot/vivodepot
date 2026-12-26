@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="und">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
      abholen/sprachen/<sprache>.json. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https:; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Vivodepot</title>
+<title data-fertigen="name"></title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="abholen.css">
 </head>
@@ -32,6 +32,7 @@
   <button id="abmelden" type="button"></button>
 </div>
 <p id="fehler" class="fehler" role="alert" hidden></p>
+<script src="konfiguration.js"></script>
 <script src="smart-patient.js"></script>
 <script src="abholen-daten.js"></script>
 <script src="abholen.js"></script>

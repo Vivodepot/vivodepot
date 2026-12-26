@@ -1,0 +1,39 @@
+{
+  "modulTyp": "formatEintrag",
+  "format": "probe-karten",
+  "moduleVersion": 1,
+  "herkunft": "probe",
+  "import": {
+    "reihe": 100,
+    "id": "probe-karten",
+    "kategorie": "sektor",
+    "sektor": "people",
+    "nurImport": true,
+    "akzeptiert": ".vcf",
+    "erkennen": {
+      "wandler": "text-muster.erkennen@1",
+      "mit": {
+        "eines": [
+          {
+            "muster": "^X-PROBE-KARTEN:",
+            "flags": "m"
+          }
+        ]
+      }
+    },
+    "parse": {
+      "wandler": "vcard-karten.parse@1",
+      "mit": {
+        "sektor": "people",
+        "ziel": "contactPersons",
+        "fields": {
+          "name": "name",
+          "phone": "tel"
+        }
+      }
+    },
+    "texteGetter": {
+      "label": "exportVcardLabel"
+    }
+  }
+}

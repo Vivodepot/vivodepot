@@ -1,0 +1,81 @@
+{
+  "modulTyp": "formatCode",
+  "files": [
+    {
+      "format": "csv",
+      "sha256": "dc40e3efd136dd97c3c4c18ec231183c21bb551cca59b84ce4ae2aae50ae6c5c"
+    },
+    {
+      "format": "currency-list",
+      "sha256": "dd5aaf91ca934beee2a001f5457aa4d79435dbb79887a6df130f0e9461d77b2a"
+    },
+    {
+      "format": "dpv-consent",
+      "sha256": "ea395c79bf25c4c701f1dad4a0e2e1ab34bfa9baeeefb7f386a65fb55d841a4d"
+    },
+    {
+      "format": "edci-europass",
+      "sha256": "242b70bcf3f12fb7df39eac4a5205b3072cb176a63d33fe18cd153b21c3dc2b4"
+    },
+    {
+      "format": "eu-lab",
+      "sha256": "cbc20884c7b6dffe8cf477b70094643c116802f02dc05a9b4162f2f97b35a9cc"
+    },
+    {
+      "format": "fhir-code-system",
+      "sha256": "d463edf5ebbe09b02156acc2b35043889e4912ea74203e5b7ba7c58c4acc9f09"
+    },
+    {
+      "format": "fhir-consent",
+      "sha256": "5046cbbb7a6ae08d9e87a95f07f46c82af6659c46e8509f1db157be9d405a61d"
+    },
+    {
+      "format": "fhir-document",
+      "sha256": "7815bad97e7abcf054268adcadbcea8cbe7d39237db9b3dff10d3b3e5365225e"
+    },
+    {
+      "format": "fhir-ips",
+      "sha256": "7e17ba99ed4e3ffcad3c374c1a15dfcda8af6179557285d7275f7af3a24ec36c"
+    },
+    {
+      "format": "fhir-questionnaire-response",
+      "sha256": "f1a4193daac303c674cc6a1ad37f6c45c988252c515a2ada77910a4e9fcce3ec"
+    },
+    {
+      "format": "fhir-reader",
+      "sha256": "2595734b606f7d1ed6c5e6d591eb90a70f3d240aa8dc5d48de737c796f53f472"
+    },
+    {
+      "format": "icalendar",
+      "sha256": "364cfb95ade0c978a3481c52420ed702a936f68d119261205a3a790f9ec096dd"
+    },
+    {
+      "format": "isik",
+      "sha256": "c484da8e0a65f071171b3e0fc07e5d79de40a33705e5f85dadfc9dc9327424b0"
+    },
+    {
+      "format": "kbv-pka",
+      "sha256": "3daa7e9430cd5bc1a24574cf9444048289a8b3d0be8ef30863f5faf0785ff631"
+    },
+    {
+      "format": "medication-plan",
+      "sha256": "80b94dc882351cc98521e30fdb17005654e30560282c9afde17ae166eb2ba576"
+    },
+    {
+      "format": "open-badges-3",
+      "sha256": "43f752b87ab731d2cd0ce01979587de19841ef401124a24515e0c2f4ad6f252d"
+    },
+    {
+      "format": "sd-jwt",
+      "sha256": "476d4b747fefe22474725f277ad23a49492857cee46bb4a8c402a9f521655853"
+    },
+    {
+      "format": "vcard",
+      "sha256": "56b9cc01b4f63b1cfb753d2064abb8a93b3541bc5965c72ae81c25ad36de4f4f"
+    },
+    {
+      "format": "xml-stream",
+      "sha256": "312059d0cdd50b2f58fc2465bce6a558a4dea8e8d82cc19fbbc70fedce95f1b2"
+    }
+  ]
+}

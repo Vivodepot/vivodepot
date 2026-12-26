@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="und">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,21 +10,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https:; img-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/png" href="../favicon.png?v=59fe5f51">
 <meta name="referrer" content="no-referrer">
-<title>Vivodepot — An eine Stelle senden</title>
+<title data-fertigen="titel"></title>
 <link rel="stylesheet" href="bruecke.css">
 </head>
 <body>
-<h1>An eine Stelle senden</h1>
-<p class="hinweis">Diese Seite ist nicht Teil der Vivodepot-Anwendung. Sie sendet ein Dokument, das Sie in Vivodepot gewählt haben, an
-  eine Stelle, die Gesundheitsdaten nach FHIR annimmt. Die Stelle erhält das Dokument lesbar. Ihr Passwort und Ihre Schlüssel kennt diese
-  Seite nicht; Ihr Depot verlässt das Gerät nicht.</p>
+<h1 data-t="titel"></h1>
+<p class="hinweis" data-t="hinweis-seite"></p>
 <div id="auftrag" class="kasten" hidden>
-  <p>Dokument: <output id="auftrag-was"></output></p>
-  <p>An: <output id="auftrag-an"></output></p>
-  <p>Adresse: <output id="auftrag-adresse"></output></p>
-  <p class="hinweis">Auftrag von <output id="auftrag-wer"></output></p>
-  <button id="auftrag-ja" type="button">Senden</button>
-  <button id="auftrag-nein" type="button">Nicht senden</button>
+  <p><span data-t="zeile-auftrag-was"></span> <output id="auftrag-was"></output></p>
+  <p><span data-t="zeile-auftrag-an"></span> <output id="auftrag-an"></output></p>
+  <p><span data-t="zeile-auftrag-adresse"></span> <output id="auftrag-adresse"></output></p>
+  <p class="hinweis"><span data-t="zeile-auftrag-wer"></span> <output id="auftrag-wer"></output></p>
+  <button id="auftrag-ja" type="button" data-t="knopf-auftrag-ja"></button>
+  <button id="auftrag-nein" type="button" data-t="knopf-auftrag-nein"></button>
 </div>
 <p id="status" role="status"></p>
 <p id="fehler" class="fehler" role="alert"></p>

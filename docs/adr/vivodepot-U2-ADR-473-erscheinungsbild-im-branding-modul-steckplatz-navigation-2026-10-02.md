@@ -256,7 +256,7 @@ konformitaet:
     zustand: erfuellt
     herkunft: U2-ADR-473 Nachtrag v894 Lesart B (02.10.2026)
     pruefung:
-      - tests/erscheinungsbild-pruefung.test.js "[Erscheinungsbild] die Anzeige-Mechanik im Gerüst ist genau die display-Mechanik der stil-Quellen"
+      - tests/erscheinungsbild-pruefung.test.js "[Erscheinungsbild] die Anzeige-Mechanik im Grundstil ist genau die display-Mechanik der stil-Quellen"
       - tests/erscheinungsbild-pruefung.test.js "[Erscheinungsbild·Rot-Beweis] kein erfundener Text über content in stil — Kern und Bauweg weisen ab"
       - tests/erscheinungsbild-pruefung.test.js "[Erscheinungsbild·Rot-Beweis] kein Selektor auf eine geschützte Anzeige in stil — Kern und Bauweg weisen ab"
       - tests/e2e/erscheinungsbild-schutz.spec.js "[Schutz·Rot-Beweis] `* { display: none }` → Rückfall; die Sicherungsanzeige ist sichtbar, sobald sie eingeblendet wird"
@@ -330,3 +330,45 @@ U2-ADR-496 Nr. 6). Für Nr. 7 und die Aussage dazu im Konformitätsblock ändert
 ## Nachtrag 01.11.2026 — Wortlaut der PDF-Fußquelle
 
 Entscheidung der Geschäftsführung vom 31.10.2026: Die PDF-Fußquelle trägt „Erstellt mit Vivodepot“ (EN „Created with Vivodepot“) statt „Erstellt mit der Software Vivodepot“. Wirkung und Schalter „powered by aus“ bleiben, wie im Nachtrag W2 beschrieben; Näheres in U2-ADR-400, Nachtrag 01.11.2026.
+
+## Nachtrag 23.12.2026: die Lese-App trägt keine Gestaltung mehr
+
+`vivodepot-lesen.html` trägt nur noch die Mechanik (was verborgen startet, bleibt verborgen) und den leeren Platz
+`AB_WERK_ERSCHEINUNGSBILD_LESE_APP`. Stil, Farben und die Zuordnung der Token-Namen stehen im Modul `tools/lese-erscheinungsbild-modul.json`
+(`modulTyp: erscheinungsbild-lese-app`), gebaut von `tools/lesen-formate-backen.js` aus `tools/erscheinung/stil/lese-app.css` und dem
+Ab-Werk-Erscheinungsbild. Der Bau setzt es ein, `boot` schreibt den Stil in den Block `design-system`. Der Stil ist wortgleich
+umgezogen. Ohne Modul zeigt die Lese-App eine Datei weiter an, ohne Gestaltung; ein Farbprofil aus der Datei wendet sie dann nicht an,
+weil ihr das Kontrastmaß fehlt. Im Quelltext bleibt der Stil des Hinweises der vom Browser gespeicherten Kopie, der ohne Skript stehen muss.
+
+```konformitaet
+aussage:  Die Lese-App trägt ihr Aussehen nicht im Quelltext; ein anderes Aussehen entsteht allein durch ein anderes Modul.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/lese-app-gestaltung-nur-aus-modul.test.js#[Lese·Gestaltung·Modul] (c) ein anderes Modul allein ergibt ein anderes Aussehen
+```
+
+## Nachtrag 23.12.2026 — Verdrahtung, Anzeige-Mechanik und Schutz-CSS kommen aus dem Grundstil-Modul
+
+Entscheidung der Geschäftsführung vom 19.12.2026: „Alles raus aus dem Kern“. Damit ändert sich Nr. 2 des Nachtrags v894, Lesart B: Die Stilelemente
+`design-system` und `schutz-stil` stehen im Gerüst weiter an ihrer Stelle, aber leer. Ihr Text liegt in `tools/erscheinung/grundstil/` und reist
+als Modul des Typs `grundstil`, gemeinsam für alle Rezepte. Der Produktbau setzt ihn ein (`_grundstilAufText`); das Produkt trägt denselben Text
+an derselben Stelle.
+- Nr. 3 („Schutz gewinnt“) gilt unverändert: letztes Blatt, `!important`, Laufzeitprobe, geschützte Selektoren. Ein Modul des Typs
+  `erscheinungsbild` kann den Schutz-Stil weder tragen noch setzen.
+- Ein Rezept ohne Grundstil, mit zweien oder mit einem Schutz-Stil, dem eine Pflichtregel fehlt, baut kein Produkt (`GRUNDSTIL_PFLICHT`).
+- Fehlt der Schutz-Stil im Dokument (nacktes Gerüst), wendet das Kopf-Skript kein Erscheinungsbild an.
+- Probe: `tests/grundstil.test.js`.
+
+## Nachtrag 23.12.2026 — Die Schutzregeln stehen im Listen-Modul, der Bau setzt sie ein
+
+Dieselbe Entscheidung („Alles raus aus dem Kern“). Der Nachtrag v894 (Nr. 2) und der Nachtrag W3a (Nr. 1) führten das Vokabular im Quelltext.
+Der Block `ERSCHEINUNGSBILD_REGELN`, die Form jedes Tokens, die Liste der für fremde Profile gesperrten Token und zwei Listen von
+Textkennungen stehen jetzt in `tools/ab-werk-listen-modul.json`; `tools/lib/ab-werk-listen.js` setzt sie beim Bau ein (Weg und Abbruch wie
+im Nachtrag vom 23.12.2026 zu U2-ADR-398). Der Inhalt ist unverändert.
+- Die Regeln kommen nie aus dem Modul, das sie prüfen, und nie aus einem Rezept oder einem Depot.
+- Ohne Regeln nimmt die Anwendung kein Erscheinungsbild und kein Farbprofil an, und kein Satz darf Auszeichnung tragen.
+- Kern und Studio lesen dieselbe Liste, ebenso Kern und Lese-App bei den gesperrten Token.
+- Auch die Kontrastgrenzen für Markenfarben, Sub-Depot-Töne und die Wortmarke im PDF kommen aus diesen Regeln: `kontrastMindest` (Schrift),
+  `kontrastMindestFlaeche` (Linie und große Schrift) und `partnerPalette` (U2-ADR-236). Die Zahlen sind unverändert; die Lese-App
+  bekommt `kontrastMindest` über ihr eigenes Modul aus derselben Quelle. Fehlt eine Grenze, gilt keine Farbe als ausreichend.
+- Probe: `tests/ab-werk-listen-modul.test.js`.

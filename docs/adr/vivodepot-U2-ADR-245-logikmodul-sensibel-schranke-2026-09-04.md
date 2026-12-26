@@ -184,9 +184,23 @@ aussage:  datenSchemaLesen/_datenPrimitivLesen lesen ausschließlich die in date
           Deklarierte hinaus.
 zustand:  geprüft
 herkunft: invariante
-pruefung: tests/vorlagen-sprache-interpreter.test.js#[Daten] das volle Erbschein-Schema, gegen dasselbe Depot wie der bestehende Bestandstest, liefert dieselben Werte wie _erbscheinSektorDaten()
+pruefung: tests/vorlagen-sprache-interpreter.test.js#[Daten] das volle Erbschein-Schema, gegen dasselbe Depot wie der bestehende Bestandstest, liefert dieselben Werte wie der XML-Weg des Auszugs
 ```
 
 ---
 
 *Vivodepot GmbH · Berlin · 04.09.2026*
+
+## Nachtrag 23.12.2026: Die Restlücke ist geschlossen
+
+Offen blieb oben: Ein Feld, das die Person nach dem Einlass selbst zurückhält (`data.sensibelFelder`), las der Auszug trotzdem. Jetzt lesen alle Wege eines Auszugs aus einem
+Logikmodul dieselbe Quelle ohne diese Angaben (`_withoutTakenBack`): das Blatt, das PDF mit seinem eingebetteten Datensatz und die XML-Ausgabe (`extractData`, U2-ADR-248).
+Das gilt für jeden Auszug, nicht nur für den Erbschein-Auszug. Was die Person selbst zurückgenommen hat, am Feld oder an einem Unterfeld einer Zeile, fehlt dort, als wäre
+es nie eingetragen worden. Entscheidung 1 und 2 gelten weiter: Was die Vorlage als sensibel vorgibt und das Modul mit `sensibelErlaubt` lesen darf, geht ohne eigene Rücknahme
+hinaus.
+
+**Ausgenommen, vorerst:** Dokumente, die die Person selbst fertigstellt und unterschreibt. Fehlt dort still eine Angabe, kann das Dokument unwirksam sein. Sie tragen
+`dokAusgabe.signedByPerson: true` und lesen wie bisher alles Eingetragene. Das Kennzeichen zählt nur bei einem Modul des Produkts selbst; ein fremdes Modul kann sich damit nicht
+ausnehmen. Ob eine Rücknahme auch für diese Dokumente gelten soll, ist nicht entschieden.
+
+Die Proben „[Erbschein-XML·Zurückgehalten]“, „[Erbschein-Blatt·Zurückgehalten]“ und „[Dokument·Zurückgehalten]“ vergleichen jede zurückgenommene Angabe mit einer nie eingetragenen.
