@@ -26,7 +26,7 @@
   <!-- KEIN frame-ancestors (14.12.2026): gilt nur als HTTP-Kopf, s. denselben Vermerk im Kern
        (vivodepot.html, an derselben CSP-Zeile) und tests/d43-etappe6-csp.test.js. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-LAu7nZn2HONrT2wbrCy10gsxp5rPvQW0ATfKdDCwNp0=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-vBizcVolO6jmSaEkPIknuvLeloxxhAxqS98It/Fjt/0=' 'sha256-Iy1TvNkP+dPTzLaFww666aTFysbXnAPDriAmWxZnCdU=' 'sha256-TOwiIVH1uh17QMBfAmxwYzYtgtXxc2gRssksCbYF3/s=' 'sha256-mfuDE3hRKsuJn0U2qwfdwBfegsbJZGBQqUFd+N1wQgs=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-qcz+P1l432ezdhoVOR4/AAFJ2wuO4/ipeC1KBUihLA0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types default">
+        content="default-src 'none'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-LAu7nZn2HONrT2wbrCy10gsxp5rPvQW0ATfKdDCwNp0=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-vBizcVolO6jmSaEkPIknuvLeloxxhAxqS98It/Fjt/0=' 'sha256-Iy1TvNkP+dPTzLaFww666aTFysbXnAPDriAmWxZnCdU=' 'sha256-Rk7hTFkVibtO37iexbjWXBGftotXvyqjcYQVJZ2iTKU=' 'sha256-mfuDE3hRKsuJn0U2qwfdwBfegsbJZGBQqUFd+N1wQgs=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-qcz+P1l432ezdhoVOR4/AAFJ2wuO4/ipeC1KBUihLA0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -1851,6 +1851,9 @@ const BEREICHE_AUFGELOEST = Object.freeze([...new Set(_FELD_UMZUG_MODULE.flatMap
 const FELD_UMZUEGE = Object.freeze(_FELD_UMZUG_MODULE.flatMap((m) => (Array.isArray(m.umzuege) ? m.umzuege : []))
   .filter((u) => u && typeof u.von === 'string' && typeof u.nach === 'string' && u.von.indexOf('.') > 0 && u.nach.indexOf('.') > 0)
   .map((u) => Object.freeze(Object.assign({}, u))));
+function _isHolder(x) { return !!x && typeof x === 'object'; }
+function _placeParts(address) { return address.split('.'); }
+function _placeOf(area, field) { return area + '.' + field; }
 function _feldUmzugKennung(k, von, nach) {
   if (typeof k !== 'string' || k.indexOf(von) !== 0) return k;
   const rest = k.slice(von.length);
@@ -1862,7 +1865,7 @@ function _feldUmzugKennung(k, von, nach) {
 function _umzugQuelleDef(bereich, feld, defVon, geschuetzt) {
   const u = FELD_UMZUEGE.find((x) => x.von === bereich + '.' + feld);
   if (!u) return undefined;
-  const ziele = [u.nach, u.ausweich].filter((z) => typeof z === 'string').map((z) => z.split('.'));
+  const ziele = [u.nach, u.ausweich].filter((z) => typeof z === 'string').map((z) => _placeParts(z));
   const defs = ziele.map(([b, f]) => defVon(b, f));
   const schutz = !defs[0] || ziele.some(([b, f], i) => geschuetzt(defs[i], b, f));
   return Object.assign({}, defs[0], { id: feld }, schutz ? { sensibel: true } : {});
@@ -1881,7 +1884,7 @@ function _feldUmzuegeAnwenden(obj, umzuege) {
   if (!obj || typeof obj !== 'object') return obj;
   const liste = Array.isArray(umzuege) ? umzuege : FELD_UMZUEGE;
   for (const u of liste) {
-    const [vb, vf] = u.von.split('.'); let [nb, nf] = u.nach.split('.');
+    const [vb, vf] = _placeParts(u.von); let [nb, nf] = _placeParts(u.nach);
     const sek = obj.sektoren && typeof obj.sektoren === 'object' ? obj.sektoren : null;
     const quelle = sek && sek[vb] && typeof sek[vb] === 'object' && Object.prototype.hasOwnProperty.call(sek[vb], vf) ? sek[vb][vf] : undefined;
     const leer = (w) => w === undefined || w === null || (Array.isArray(w) && !w.length) || w === '';
@@ -1891,7 +1894,7 @@ function _feldUmzuegeAnwenden(obj, umzuege) {
     const gleich = quelle !== undefined && !leer(zielWert) && JSON.stringify(quelle) === JSON.stringify(zielWert);
     if (quelle !== undefined && !leer(zielWert) && !gleich) {
       if (typeof u.ausweich !== 'string') continue;             // ohne Ausweichstelle: nichts anfassen
-      const [ab, af] = u.ausweich.split('.');
+      const [ab, af] = _placeParts(u.ausweich);
       const ausweichWert = wertAn(ab, af);
       if (!leer(ausweichWert) && JSON.stringify(ausweichWert) !== JSON.stringify(quelle)) continue;   // auch die Ausweichstelle belegt: nichts anfassen
       nb = ab; nf = af;                                         // der Wert zieht samt Nebenablagen an die Ausweichstelle
@@ -1986,26 +1989,26 @@ function _aufgeloesterZielbereich(vb, umzuege) {
   const n = {};
   let best = null;
   for (const u of umzuege) {
-    if (u.von.split('.')[0] !== vb) continue;
-    const b = u.nach.split('.')[0];
+    if (_placeParts(u.von)[0] !== vb) continue;
+    const b = _placeParts(u.nach)[0];
     n[b] = (n[b] || 0) + 1;
     if (!best || n[b] > n[best]) best = b;
   }
   return best;
 }
 function _bereicheAufloesen(obj, umzuege) {
-  if (!obj || typeof obj !== 'object') return obj;
+  if (!_isHolder(obj)) return obj;
   for (const vb of BEREICHE_AUFGELOEST) {
     const zb = _aufgeloesterZielbereich(vb, umzuege);
     if (!zb) continue;
     const sekNach = obj.sektoren && typeof obj.sektoren === 'object' ? obj.sektoren : null;
     const verweis = (v) => {
-      if (!v || typeof v !== 'object' || typeof v.sektorId !== 'string' || typeof v.feldId !== 'string') return v;
+      if (!_isHolder(v) || typeof v.sektorId !== 'string' || typeof v.feldId !== 'string') return v;
       // Konflikt ohne Ausweichstelle: der Wert blieb im aufgelösten Bereich stehen, also bleibt auch der Verweis auf ihn.
       if (v.sektorId === vb && sekNach && sekNach[vb] && typeof sekNach[vb] === 'object' && Object.prototype.hasOwnProperty.call(sekNach[vb], v.feldId)) return v;
-      const k = umzuege.reduce((x, u) => _feldUmzugKennung(x, u.von, u.nach), v.sektorId + '.' + v.feldId);
+      const k = umzuege.reduce((x, u) => _feldUmzugKennung(x, u.von, u.nach), _placeOf(v.sektorId, v.feldId));
       const i = k.indexOf('.');
-      return k === v.sektorId + '.' + v.feldId ? v : Object.assign({}, v, { sektorId: k.slice(0, i), feldId: k.slice(i + 1) });
+      return k === _placeOf(v.sektorId, v.feldId) ? v : Object.assign({}, v, { sektorId: k.slice(0, i), feldId: k.slice(i + 1) });
     };
     const gezogen = [];
     const neu = {};
@@ -2013,7 +2016,7 @@ function _bereicheAufloesen(obj, umzuege) {
     if (sek && sek[vb] && typeof sek[vb] === 'object' && !Object.keys(sek[vb]).length) { neu.sektoren = Object.assign({}, sek); delete neu.sektoren[vb]; }   // die leere Hülle bleibt nicht stehen
     if (Array.isArray(obj.dokumente)) {
       neu.dokumente = obj.dokumente.map((doc) => {
-        if (!doc || typeof doc !== 'object') return doc;
+        if (!_isHolder(doc)) return doc;
         const d = Object.assign({}, doc);
         if (Array.isArray(doc.felder)) d.felder = doc.felder.map(verweis);
         if (doc.leitfeld) d.leitfeld = verweis(doc.leitfeld);
@@ -2040,10 +2043,10 @@ function _bereicheAufloesen(obj, umzuege) {
       if (!neu.bereichssatz.includes(zb)) neu.bereichssatz.push(zb);
       // Jeder Bereich, in dem danach ein umgezogener Wert steht, gehört in die Auswahl; sonst wäre der Wert unsichtbar.
       for (const u of umzuege) {
-        if (u.von.split('.')[0] !== vb) continue;
+        if (_placeParts(u.von)[0] !== vb) continue;
         for (const ziel of [u.nach, u.ausweich]) {
           if (typeof ziel !== 'string') continue;
-          const [b, f] = ziel.split('.');
+          const [b, f] = _placeParts(ziel);
           if (sekNach && sekNach[b] && typeof sekNach[b] === 'object' && Object.prototype.hasOwnProperty.call(sekNach[b], f) && !neu.bereichssatz.includes(b)) neu.bereichssatz.push(b);
         }
       }
@@ -2074,6 +2077,37 @@ function _bereicheAufloesen(obj, umzuege) {
   return obj;
 }
 /* <<< FELD-UMZUG-BLOCK END <<< */
+/* Entries that an earlier stage kept in the file at a place that nobody sees (stage 65: a validity that is no date; 88: a second birth entry of a
+   person; 89: a former field of a situation; since 94: the source of a move whose target was filled). Only what differs from the entry that stands there today:
+   an empty target was emptied by the person. Pure; the core writes them once (stage 115), the reader says that something is there.
+   `personKeys`: pairs of former and present key; `records`: { situationId, sektorId, felder } of the module. Result: [{ area, field, value }]: the field of today it belongs to, with `person` for a person, `former` for the key in the situation,
+   `source` for the address before a move. */
+function heldBackEntries(depot, personKeys, records) {
+  const object = (x) => (_isHolder(x) && !Array.isArray(x) ? x : {});
+  const empty = (x) => x == null || (_isHolder(x) ? !Object.keys(x).length : String(x).trim() === '');
+  const form = (x) => (_isHolder(x) ? JSON.stringify(x) : String(x).trim());
+  const differs = (value, there) => !empty(value) && !empty(there) && form(value) !== form(there);
+  const areas = object(depot.sektoren), out = [];
+  for (const [area, fields] of Object.entries(object(depot.feldGueltigkeitGerettet))) for (const [field, value] of Object.entries(object(fields))) {
+    const today = object(object(object(depot.feldGueltigkeit)[area])[field]).bis;
+    if (!empty(value) && form(value) !== form(today === undefined ? '' : today)) out.push({ area, field, value });
+  }
+  const persons = (Array.isArray(depot.menschen) ? depot.menschen : []).filter(_isHolder);
+  const former = object(depot._migrationSicherung88).menschen;
+  for (const kept of persons.concat(Array.isArray(former) ? former : [])) for (const [key, present] of personKeys) {
+    const person = persons.find((p) => kept && p.id === kept.id);
+    if (person && differs(kept[key], person[present])) out.push({ field: present, person, value: kept[key] });
+  }
+  const situation = object(object(depot.situationen)[records.situationId]), target = object(areas[records.sektorId]);
+  for (const [key, fields] of records.felder) for (const field of fields) {
+    if (differs(situation[key], target[field])) out.push({ area: records.sektorId, field, former: key, value: situation[key] });
+  }
+  for (const move of FELD_UMZUEGE) {
+    const [[fromArea, fromField], [area, field]] = [move.von, move.nach].map((place) => _placeParts(place)), value = object(areas[fromArea])[fromField];
+    if (differs(value, object(areas[area])[field])) out.push({ area, field, source: move.von, value });
+  }
+  return out;
+}
 function _feldSchluesselUmschreiben(bereichAlt, feldAlt, nach) {
   if (typeof feldAlt !== 'string') return feldAlt;
   if (feldAlt.startsWith('liste:')) {
@@ -2745,7 +2779,8 @@ async function _depotModuleAbWerkPruefenLesen(d, opts) {
       // Laufend macht nur das Manifest des eigenen Platzes. Ein Manifest aus der Datei belegt eine FRÜHER ausgelieferte Fassung: Für sie gilt die
       // Rücknahme-Liste, sonst brächte ein altes Manifest zurückgezogene Schutztexte wieder (Befund MANIFEST-HEBT-RUECKNAHME-AUF, 20.12.2026).
       else if (_fingerabdruckHexGueltig(fp) && manifeste.eigen.has(fp) && fachPasst(m)) _ABWERK_BELEGT_LESEN.add(m);
-      else if (_fingerabdruckBekannt(ABWERK_FRUEHERE_FASSUNGEN_LESEN, fp) || (_fingerabdruckHexGueltig(fp) && manifeste.module.has(fp) && fachPasst(m))) {
+      // Das Fach muss auf beiden Wegen passen: Auch ein ausgeliefertes Modul gilt in einem fremden Fach nicht als ab Werk.
+      else if (fachPasst(m) && (_fingerabdruckBekannt(ABWERK_FRUEHERE_FASSUNGEN_LESEN, fp) || (_fingerabdruckHexGueltig(fp) && manifeste.module.has(fp)))) {
         _ABWERK_FRUEHER_LESEN.add(m);
         _ABWERK_FRUEHER_SCHUTZ_LESEN.set(m, _fingerabdruckZurueckgezogen(ABWERK_SCHUTZ_ZURUECKGEZOGEN_LESEN, fp));
       }
@@ -5674,7 +5709,6 @@ function _situationstextInListe(ziel, u) {
    a form the field does not know. The app puts it into the note of the person, as sensitive. The reader changes nothing and says at the note that
    something is there, with the same line as for every entry that is held back. */
 const _ENTRIES_WITHOUT_PLACE = new WeakSet();
-const _isHolder = (x) => !!x && typeof x === 'object';
 function _hasContent(x) { return Array.isArray(x) ? x.some(_hasContent) : _isHolder(x) ? Object.values(x).some(_hasContent) : x != null && x !== false && String(x).trim() !== ''; }
 const _ROW_KEYS_WITHOUT_FIELD = new Set(['id']);
 function _formIsShown(def, value) {
@@ -5748,6 +5782,9 @@ function _upgradeOpenedDepot(obj) {
   }
   if (obj && Array.isArray(obj.logikModule)) obj.logikModule.forEach((m, i) => { if (_logikNichtAngewandt[i] && m && typeof m === 'object') _DEPOT_NICHT_ANGEWANDT_LESEN.add(m); });
   if (obj && typeof obj.schemaVersion === 'number' && obj.schemaVersion < 90 && !_everyFormIsShown(obj)) _ENTRIES_WITHOUT_PLACE.add(obj);
+  // Stage 115 of the app writes these into the note; the reader says that something is there.
+  if (obj && obj.schemaVersion < 115
+    && heldBackEntries(obj, PERSONEN_SCHLUESSEL_ALT_ZU_NEU_88, _SITUATIONSFELDER_FRUEHER.personenstand).length) _ENTRIES_WITHOUT_PLACE.add(obj);
   return obj;
 }
 let data = null;                 // entschlüsseltes Depot (read-only)
@@ -8770,8 +8807,8 @@ const HERKUNFTSORT_ADRESSEN = null;
 const HERKUNFT_LINK = HERKUNFTSORT_ADRESSEN ? HERKUNFTSORT_ADRESSEN.impressum : '';
 const DATENSCHUTZ_LINK = HERKUNFTSORT_ADRESSEN ? Object.freeze(HERKUNFTSORT_ADRESSEN.datenschutz) : null;
 /* LESE-FASSUNG:BEGIN — generierter Bereich (tools/lese-fassung-schreiben.js); Quelle: vivodepot.html BUILD_VERSION, SCHALEN_STAND, BUILD_DATUM */
-const LESE_FASSUNG = Object.freeze({ name: "v1.0.1117", datum: "2026-12-26" });
-const SCHALEN_STAND = "v1117";
+const LESE_FASSUNG = Object.freeze({ name: "v1.0.1118", datum: "2026-12-27" });
+const SCHALEN_STAND = "v1118";
 /* LESE-FASSUNG:END */
 function herkunftsortHTML() {
   const datenschutz = DATENSCHUTZ_LINK && (DATENSCHUTZ_LINK[textsatzSpracheAktiv()] || DATENSCHUTZ_LINK[_textsatzSpracheEingebaut()]);
@@ -9950,6 +9987,79 @@ function datumKurzAnzeige(iso) {
   const raus = datumAnzeigen(iso);
   return raus == null ? '' : raus;
 }
+function verborgenWennWertBelegt(roh) { return !(roh === undefined || roh === null || roh === ''); }
+function _feldKarte(geschwister) {
+  const speicher = _feldKarte.speicher || (_feldKarte.speicher = new WeakMap());
+  let k = speicher.get(geschwister);
+  if (!k || k.n !== geschwister.length) {
+    const m = new Map();
+    for (const f of geschwister) if (f && typeof f.id === 'string' && !m.has(f.id)) m.set(f.id, f);
+    k = { n: geschwister.length, m };
+    speicher.set(geschwister, k);
+  }
+  return k.m;
+}
+function _wirksamerWert(torId, daten, geschwister, karte, besucht) {
+  const roh = daten ? daten[torId] : undefined;
+  if (!karte) return roh;
+  const t = karte.get(torId);
+  if (!t || besucht.has(torId)) return roh;
+  return _feldSichtbarIntern(t, daten, geschwister, besucht) ? roh : undefined;
+}
+function feldSichtbar(feld, sektorDaten, geschwister) {
+  return _feldSichtbarIntern(feld, sektorDaten, geschwister, null);
+}
+function _feldSichtbarIntern(feld, sektorDaten, geschwister, besuchtVorher) {
+  if (!feld) return true;
+  if (feldNurMitWertUndLeer(feld, sektorDaten ? sektorDaten[feld.id] : undefined)) return false;
+  const karte = Array.isArray(geschwister) && geschwister.length ? _feldKarte(geschwister) : null;
+  const besucht = new Set(besuchtVorher || []);
+  if (typeof feld.id === 'string') besucht.add(feld.id);
+  const wertVon = (id) => _wirksamerWert(id, sektorDaten, geschwister, karte, besucht);
+  /* U2-ADR-109 — NEGATIVES Gate, nach der Form von U2-ADR-102: `verborgenWenn` versteckt ein Feld
+     NUR, wenn die Diskriminante einen der genannten Werte trägt. Fehlt sie, bleibt alles sichtbar.
+     Warum nicht `sichtbarWenn` (das positive Gate, das es hier schon gibt): eine Zeile OHNE `art`
+     — die es nach der Migration des Alt-Freitextes ausdrücklich gibt — würde damit ALLE
+     art-abhängigen Felder verstecken. Die Bürgerin sähe eine fast leere Zeile und keinen Weg
+     hinein. Genau dieser Fall war am 26.07. der Grund, U2-ADR-102 negativ zu bauen.
+     Beide Formen dürfen nebeneinander stehen; ist keine gesetzt, ist das Feld sichtbar. */
+  /* „Verborgen solange Feld X leer“ (Abnahme v998, Fund 7 der Gestaltungsleitung): trägt `wert` den leeren Wert (''), trifft das Tor
+     auch dann, wenn die Diskriminante fehlt oder leer ist — so zeigt der Eintrag der Kinder und Schutzbefohlenen erst die Art und
+     danach die übrigen Angaben. Was die Zeile schon trägt, bleibt sichtbar (der Alt-Freitext ohne Art, U2-ADR-109): nichts, was
+     eingetragen ist, verschwindet hinter dem Tor. */
+  if (feld.verborgenWenn) {
+    const v = feld.verborgenWenn;
+    if (v && typeof v === 'object') {
+      const istV = wertVon(v.feld);   // wirksamer Wert: ein verborgenes Torfeld zählt als leer (SICHTBARKEIT-KASKADE)
+      const liste = Array.isArray(v.wert);
+      const trifft = (liste ? v.wert.includes(istV) : istV === v.wert)
+        || (!verborgenWennWertBelegt(istV) && (liste ? v.wert.includes('') : v.wert === ''));   // fehlend und leer treffen den Wert ''
+      // Die Ausnahme „nur wegen leer“ fragt den ROHEN Wert: ein Torfeld, das nur leer zählt, weil es selbst verborgen ist, öffnet nichts.
+      const nurWegenLeer = !verborgenWennWertBelegt(sektorDaten ? sektorDaten[v.feld] : undefined);
+      if (trifft && !(nurWegenLeer && feldEingetragen(feld, sektorDaten ? sektorDaten[feld.id] : undefined))) return false;
+    }
+  }
+  if (!feld.sichtbarWenn) return true;
+  const b = feld.sichtbarWenn;
+  if (!b || typeof b !== 'object') return true;
+  const ist = wertVon(b.feld);
+  if (typeof b.minAnzahl === 'number') return Array.isArray(ist) && ist.length >= b.minAnzahl;
+  return Array.isArray(b.wert) ? b.wert.includes(ist) : ist === b.wert;
+}
+function _listeNachTor(fdef, roh) {
+  if (!fdef || fdef.typ !== 'liste' || !Array.isArray(roh)) return roh;
+  const unterfelder = new Map((fdef.unterFelder || []).map((u) => [u.id, u]));
+  return roh.map((zeile) => {
+    if (!zeile || typeof zeile !== 'object') return zeile;
+    const aus = {};
+    for (const [k, v] of Object.entries(zeile)) {
+      const uf = unterfelder.get(k);
+      if (uf && !feldSichtbar(uf, zeile, fdef.unterFelder)) continue;
+      aus[k] = (uf && uf.typ === 'liste') ? _listeNachTor(uf, v) : v;
+    }
+    return aus;
+  });
+}
 /* LOGIK-ZEILEN-HELFER:END */
 function _pvRefmNamenLesen(arr) { return (Array.isArray(arr) ? arr : []).map((e) => personName(e)).filter(Boolean); }
 function _feldDefLesen(sektorId, feldId) {
@@ -9972,19 +10082,32 @@ function _unterfeldZurueckgehaltenLesen(sektorId, listeId, zeile, ufId) {
   if (_feldZurueckgehaltenLesen(sektorId, listeId)) return true;   // eine als Ganzes geschützte Liste gibt keine Spalte heraus, wie im Bereich
   return unterfeldIstSensibel(sektorId, listeId, zeile, _unterfeldDefOderQuelleLesen(sektorId, listeId, ufId) || { id: ufId, sensibel: true });
 }
+// Der Kern fragt hier auch die Felder, die nur mit Wert erscheinen; die Lese-App kennt davon das Kennzeichen der Definition.
+function feldNurMitWertUndLeer(feld, wert) {
+  return !!feld && feld.nurMitWert === true && !feldEingetragen(feld, wert);
+}
+/* Was das Formular verbirgt, nennt auch kein Dokument beim Empfänger (U2-ADR-102 §1), wie `_wertNachTor` im Kern: ein verborgenes Feld hat
+   keinen Wert, einer Zeile fehlen ihre verborgenen Unterfelder. Probe: tests/dokument-verborgene-angabe.test.js. */
+function _feldWertNachTorLesen(sektorId, feldId) {
+  const daten = _sektorDatenFuerLesen(sektorId), roh = daten[feldId], def = _feldDefOderQuelleLesen(sektorId, feldId);
+  if (!def || roh === undefined) return roh;
+  const s = SEKTOR_BY_ID[sektorId];
+  return feldSichtbar(def, daten, (s ? s.sektionen : []).flatMap((x) => x.felder || [])) ? _listeNachTor(def, roh) : undefined;
+}
 /* `zurueck()` meldet eine zurückgehaltene Angabe, damit das Dokument „Hinterlegt“ schreibt statt „nicht erfasst“. Der Wert selbst
    geht nie hinaus, und die Bedingungen der Blöcke sehen weiter nur, was gezeigt wird. */
 function _datenPrimitivLesenLesen(def, zurueck) {
   const melden = (wert) => { if (typeof zurueck === 'function' && !_leerImDokumentLesen(wert)) zurueck(); };
+  const eintraege = () => { const w = _feldWertNachTorLesen(def.sektor, def.feld); return Array.isArray(w) ? w : []; };
   switch (def.typ) {
     case 'feld': {
-      const wert = _sektorDatenFuerLesen(def.sektor)[def.feld];
+      const wert = _feldWertNachTorLesen(def.sektor, def.feld);
       if (_feldZurueckgehaltenLesen(def.sektor, def.feld)) { melden(wert); return undefined; }
       return wert;
     }
     case 'verbinden': {
       const teile = (def.teile || []).map((t) => {
-        const wert = _sektorDatenFuerLesen(t.sektor)[t.feld];
+        const wert = _feldWertNachTorLesen(t.sektor, t.feld);
         if (_feldZurueckgehaltenLesen(t.sektor, t.feld)) { melden(wert); return null; }
         return wert || null;
       });
@@ -9992,7 +10115,7 @@ function _datenPrimitivLesenLesen(def, zurueck) {
       return zusammen || undefined;
     }
     case 'listenfeld': {
-      const liste = Array.isArray(_sektorDatenFuerLesen(def.sektor)[def.feld]) ? _sektorDatenFuerLesen(def.sektor)[def.feld] : [];
+      const liste = eintraege();
       const treffer = liste.find((r) => r && r[def.diskriminante.feld] === def.diskriminante.wert);
       if (!treffer) return undefined;
       const uf = _unterfeldDefOderQuelleLesen(def.sektor, def.feld, def.unterfeld);
@@ -10000,13 +10123,13 @@ function _datenPrimitivLesenLesen(def, zurueck) {
       return _wertInUnterfeldVorgesehen(uf, treffer, treffer[def.unterfeld]) ? treffer[def.unterfeld] : _NICHT_VORGESEHEN;
     }
     case 'personenNamen': {
-      if (_feldZurueckgehaltenLesen(def.sektor, def.feld)) { melden(_sektorDatenFuerLesen(def.sektor)[def.feld]); return []; }
-      const liste = Array.isArray(_sektorDatenFuerLesen(def.sektor)[def.feld]) ? _sektorDatenFuerLesen(def.sektor)[def.feld] : [];
+      if (_feldZurueckgehaltenLesen(def.sektor, def.feld)) { melden(_feldWertNachTorLesen(def.sektor, def.feld)); return []; }
+      const liste = eintraege();
       if (def.unterfeld) return liste.map((e) => e && e[def.unterfeld] && personName(e[def.unterfeld])).filter(Boolean);
       return _pvRefmNamenLesen(liste);
     }
     case 'listenfeldPersonenNamen': {
-      const liste = Array.isArray(_sektorDatenFuerLesen(def.sektor)[def.feld]) ? _sektorDatenFuerLesen(def.sektor)[def.feld] : [];
+      const liste = eintraege();
       const treffer = liste.find((r) => r && r[def.diskriminante.feld] === def.diskriminante.wert);
       if (!treffer) return [];
       if (_unterfeldZurueckgehaltenLesen(def.sektor, def.feld, treffer, def.unterfeld)) { melden(treffer[def.unterfeld]); return []; }
@@ -10027,7 +10150,7 @@ function _datenPrimitivLesenLesen(def, zurueck) {
        `listenfeld`, darum dieselbe Prüfstelle, nicht die Namens-Ausnahme"). Hier steht
        dieselbe Entscheidung, nicht eine neue. */
     case 'listenfeldAlle': {
-      const liste = Array.isArray(_sektorDatenFuerLesen(def.sektor)[def.feld]) ? _sektorDatenFuerLesen(def.sektor)[def.feld] : [];
+      const liste = eintraege();
       const uf = _unterfeldDefOderQuelleLesen(def.sektor, def.feld, def.unterfeld);
       return liste
         .filter((r) => {
@@ -10043,7 +10166,7 @@ function _datenPrimitivLesenLesen(def, zurueck) {
        übrigen Angaben, oder (getrennt gelesen) rückten die Werte der nächsten Zeile nach. */
     case 'listenfeldAlleVerbunden': {
       if (!_unterfelderGueltig(def.unterfelder)) return undefined;
-      const liste = Array.isArray(_sektorDatenFuerLesen(def.sektor)[def.feld]) ? _sektorDatenFuerLesen(def.sektor)[def.feld] : [];
+      const liste = eintraege();
       // Geschützte Angaben entfallen vor dem Verbinden; die Zelle sagt „Hinterlegt“, wenn die Zeile sonst etwas zeigt.
       return liste.map((r) => {
         const zu = def.unterfelder.map((u) => _unterfeldZurueckgehaltenLesen(def.sektor, def.feld, r, u) && !_leerImDokumentLesen(r && r[u]));

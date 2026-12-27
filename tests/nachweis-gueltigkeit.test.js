@@ -125,3 +125,13 @@ test('[Nachweis-Gültigkeit] kein Netzabruf: die Funktion ruft weder fetch noch 
   assert.ok(a > 0 && b > a, 'Vorbedingung: der Block ist gefunden');
   assert.doesNotMatch(kern.slice(a, b), /\bfetch\s*\(|XMLHttpRequest|navigator\.sendBeacon/);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Nachweis-Gültigkeit·Quelldateien] auch der ausgelagerte Zeitraum und jede andere Quelldatei ruft kein Netz, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /\bfetch\s*\(|XMLHttpRequest|sendBeacon|\bWebSocket\b|\bEventSource\b/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('crypto/credential-time.js', "await fetch('https://status.example/liste');") });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('crypto/credential-time.js:'));
+});

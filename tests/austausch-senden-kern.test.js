@@ -416,6 +416,180 @@ test('[Austausch·Kern·Vermerk] bei Annahme steht die Stelle unter „Herausgeg
   assert.equal((d.uebergabeProtokoll || []).length, 1, 'eine abgelehnte Sendung ist keine Herausgabe');
 });
 
+/* Ein Lauf des Sendens bis zur Antwort der Brücke; `antwort` null: die Frist läuft nach der Übergabe des Auftrags ab. */
+async function sendeLauf(V, antwort, vb) {
+  const gesehen = [];
+  V.ui.toast = (t, art) => gesehen.push({ t: String(t), art });
+  const a = aufbau();
+  const p = V.austauschSendenMitHinweis(MODUL, ENTLASSBRIEF, '18842-5', 'Entlassbrief', vb || null, a.o);
+  a.senden(a.w, HERKUNFT, { typ: 'vd-austausch-bereit', fassung: 1 });
+  if (antwort === null) a.uhren.find((u) => u.ms === 10 * 60 * 1000).f();
+  else a.senden(a.w, HERKUNFT, { typ: 'vd-austausch-gesendet', fassung: 1, id: a.gesendet[0].nachricht.id, status: antwort, ort: null });
+  await p;
+  return gesehen[gesehen.length - 1];
+}
+const mitName = (satz) => String(satz).replace('{stelle}', MODUL.name);
+
+test('[Austausch·Kern·Unklar] Status 0, 502 und 504 zeigen „nicht bestätigt“, nie „nicht angenommen“; eine Ablehnung bleibt eine', async () => {
+  const { V } = ladeKern();
+  await mitStelle(V);
+  const satz = V.STRINGS.austauschNichtBestaetigt;
+  assert.ok(satz && satz.includes('{stelle}'), 'der Satz kommt aus dem Textmodul und nennt die Stelle');
+  for (const status of [0, 502, 504]) {
+    assert.deepEqual(await sendeLauf(V, status), { t: mitName(satz), art: 'fehler' }, 'Status ' + status);
+  }
+  for (const status of [400, 403, 500]) {
+    assert.equal((await sendeLauf(V, status)).t, mitName(V.STRINGS.austauschNichtAngenommen), 'Status ' + status);
+  }
+});
+
+test('[Austausch·Kern·Unklar·Frist] läuft die Frist nach der Übergabe des Auftrags ab, steht derselbe Satz; davor „kam nicht zustande“', async () => {
+  const { V } = ladeKern();
+  const d = await mitStelle(V);
+  assert.equal((await sendeLauf(V, null)).t, mitName(V.STRINGS.austauschNichtBestaetigt));
+  assert.equal((d.uebergabeProtokoll || []).length, 0, 'ohne Antwort der Brücke kein Vermerk');
+  const gesehen = [];
+  V.ui.toast = (t) => gesehen.push(String(t));
+  const a = aufbau();
+  a.w.close = () => {};
+  const p = V.austauschSendenMitHinweis(MODUL, ENTLASSBRIEF, '18842-5', 'Entlassbrief', null, a.o);
+  a.uhren.find((u) => u.ms === 30 * 1000).f();
+  await p;
+  assert.equal(gesehen[gesehen.length - 1], V.STRINGS.austauschKeineAntwort, 'vor „bereit“ ging nichts hinaus');
+});
+
+test('[Austausch·Kern·Unklar·Vermerk] 502 und 504 tragen genau einen Eintrag „nicht bestätigt“, mit und ohne Vereinbarung; 0 und 403 keinen', async () => {
+  const { V } = ladeKern();
+  const d = await mitStelle(V);
+  for (const status of [0, 403]) {
+    await sendeLauf(V, status);
+    assert.equal((d.uebergabeProtokoll || []).length, 0, 'Status ' + status + ' legt keinen Eintrag an');
+  }
+  const wort = V.STRINGS.uebergabeNichtBestaetigtBadge;
+  assert.ok(wort, 'das Wort kommt aus dem Textmodul');
+  for (const status of [502, 504]) {
+    d.uebergabeProtokoll = [];
+    await sendeLauf(V, status);
+    assert.equal(d.uebergabeProtokoll.length, 1, 'Status ' + status);
+    const e = d.uebergabeProtokoll[0];
+    assert.equal(e.empfaenger, MODUL.name);
+    assert.equal(e.bestaetigung, 'offen');
+    assert.ok(V.uebergabeProtokollZeileHTML(e).includes(wort), 'die Liste nennt es');
+    assert.ok(V.uebergabeEintragBlattHTML(e).includes(wort), 'das Blatt hinter „Ansehen“ nennt es');
+  }
+  // Mit Vereinbarung steht der Eintrag schon vor dem Senden: er wird gekennzeichnet, kein zweiter entsteht.
+  d.uebergabeProtokoll = [];
+  const mitVb = V.uebergabeProtokollEintragen({ empfaenger: 'Praxis Probe', zweck: 'Behandlung', umfang: 'Entlassbrief' });
+  await sendeLauf(V, 403, { kennung: mitVb.kennung });
+  assert.equal(mitVb.bestaetigung, 'abgelehnt', 'eine Ablehnung steht als solche da, nicht als „nicht bestätigt“');
+  await sendeLauf(V, 504, { kennung: mitVb.kennung });
+  assert.equal(d.uebergabeProtokoll.length, 1);
+  assert.equal(d.uebergabeProtokoll[0].bestaetigung, 'offen');
+  // Ein Eintrag ohne das Feld und einer mit unbekanntem Inhalt zeigen das Wort nicht.
+  for (const b of [undefined, 'fremd', true]) {
+    const e = Object.assign({}, d.uebergabeProtokoll[0], { bestaetigung: b });
+    assert.ok(!V.uebergabeProtokollZeileHTML(e).includes(wort), 'bestaetigung ' + b);
+  }
+  // Bei Annahme bleibt der Eintrag ohne Kennzeichen.
+  d.uebergabeProtokoll = [];
+  await sendeLauf(V, 201);
+  assert.equal(d.uebergabeProtokoll.length, 1);
+  assert.equal('bestaetigung' in d.uebergabeProtokoll[0], false);
+});
+
+/* Mit Vereinbarung steht der Eintrag schon vor dem Senden (g15 Nr. 56, 23.12.2026): Ohne Zeichen sah er nach einer Ablehnung aus wie nach
+   einer Annahme. Das Zeichen sagt, wie es ausging; ging auf einem anderen Weg derselben Vereinbarung etwas hinaus, steht keins. */
+const standZeichen = (V, e) => [V.STRINGS.uebergabeNichtAngenommenBadge, V.STRINGS.uebergabeNichtGesendetBadge, V.STRINGS.uebergabeNichtBestaetigtBadge]
+  .filter((wort) => V.uebergabeProtokollZeileHTML(e).includes(wort) && V.uebergabeEintragBlattHTML(e).includes(wort));
+function eintragMitVereinbarung(V, d) {
+  d.uebergabeProtokoll = [];
+  const e = V.uebergabeProtokollEintragen({ empfaenger: 'Praxis Probe', zweck: 'Behandlung', umfang: 'Entlassbrief' });
+  return { e, vb: { kennung: e.kennung } };
+}
+for (const [status, zeichen] of [[400, 'uebergabeNichtAngenommenBadge'], [403, 'uebergabeNichtAngenommenBadge'], [500, 'uebergabeNichtAngenommenBadge'],
+  [0, 'uebergabeNichtBestaetigtBadge'], [504, 'uebergabeNichtBestaetigtBadge'], [null, 'uebergabeNichtBestaetigtBadge'], [201, null]]) {
+  test('[Austausch·Kern·Vereinbarung·Ausgang] ' + (status === null ? 'Frist nach der Übergabe' : 'Status ' + status) + ': Liste und Blatt tragen ' + (zeichen || 'kein Zeichen'), async () => {
+    const { V } = ladeKern();
+    const { e, vb } = eintragMitVereinbarung(V, await mitStelle(V));
+    await sendeLauf(V, status, vb);
+    assert.deepEqual(standZeichen(V, e), zeichen ? [V.STRINGS[zeichen]] : []);
+    assert.equal(V.getData().uebergabeProtokoll.length, 1, 'der Eintrag bleibt, kein zweiter entsteht');
+  });
+}
+
+test('[Austausch·Kern·Vereinbarung·Ausgang] kam das Senden nicht zustande, steht „Dokument nicht gesendet“', async () => {
+  const { V } = ladeKern();
+  const d = await mitStelle(V);
+  V.ui.toast = () => {};
+  const frueh = eintragMitVereinbarung(V, d);   // die Frist läuft ab, bevor die Brücke bereit ist
+  const a = aufbau();
+  const p = V.austauschSendenMitHinweis(MODUL, ENTLASSBRIEF, '18842-5', 'Entlassbrief', frueh.vb, a.o);
+  a.uhren.find((u) => u.ms === 10 * 60 * 1000).f();
+  await p;
+  assert.deepEqual(standZeichen(V, frueh.e), [V.STRINGS.uebergabeNichtGesendetBadge]);
+  const zu = eintragMitVereinbarung(V, d);      // der Browser öffnet kein Fenster
+  await V.austauschSendenMitHinweis(MODUL, ENTLASSBRIEF, '18842-5', 'Entlassbrief', zu.vb, Object.assign({}, aufbau().o, { oeffnen: () => null }));
+  assert.deepEqual(standZeichen(V, zu.e), [V.STRINGS.uebergabeNichtGesendetBadge]);
+});
+
+test('[Austausch·Kern·Vereinbarung·Ausgang] aus der Mappe: das Zeichen steht mit der Freigabe, vor der Auswahl der Stelle', () => {
+  const { V } = ladeKern();
+  const mappe = String(V.flowMappeSenden);
+  assert.ok(mappe.indexOf("vereinbarungFreigabeHolen('austausch')") >= 0 && mappe.indexOf('vereinbarungFreigabeHolen') < mappe.indexOf('_gegenstelleWaehlen'));
+  // Dass die Freigabe das Zeichen setzt: tests/vereinbarung-angebot-antwort.test.js [Ausgang·Eintrag].
+});
+
+// Zwei Versuche mit demselben Eintrag, wie im Dialog der Patientenkurzakte. 'zu' heißt: Der Browser öffnet kein Fenster.
+for (const [eins, zwei, zeichen] of [[504, 'zu', 'uebergabeNichtBestaetigtBadge'], [403, 'zu', 'uebergabeNichtAngenommenBadge'],
+  [504, 403, 'uebergabeNichtBestaetigtBadge'], [403, 504, 'uebergabeNichtBestaetigtBadge'], ['zu', 403, 'uebergabeNichtAngenommenBadge'], [504, 201, null]]) {
+  test('[Austausch·Kern·Vereinbarung·Zweiter Versuch] erst ' + eins + ', dann ' + zwei + ': ' + (zeichen || 'kein Zeichen'), async () => {
+    const { V } = ladeKern();
+    const { e, vb } = eintragMitVereinbarung(V, await mitStelle(V));
+    for (const versuch of [eins, zwei]) {
+      if (versuch !== 'zu') { await sendeLauf(V, versuch, vb); continue; }
+      V.ui.toast = () => {};
+      await V.austauschSendenMitHinweis(MODUL, ENTLASSBRIEF, '18842-5', 'Entlassbrief', vb, Object.assign({}, aufbau().o, { oeffnen: () => null }));
+    }
+    assert.deepEqual(standZeichen(V, e), zeichen ? [V.STRINGS[zeichen]] : []);
+  });
+}
+
+for (const status of [201, 403]) {
+  test('[Austausch·Kern·Vereinbarung·Übergabe] ab der Übergabe steht „nicht bestätigt“; kommt die Antwort ' + status + ' bei gesperrtem Depot, bleibt es dabei', async () => {
+    const { V } = ladeKern();
+    const d = await mitStelle(V);
+    const { e, vb } = eintragMitVereinbarung(V, d);
+    e.bestaetigung = 'nicht-gesendet';   // so steht der Eintrag aus der Mappe vor der Auswahl der Stelle
+    V.ui.toast = () => {};
+    const a = aufbau();
+    const p = V.austauschSendenMitHinweis(MODUL, ENTLASSBRIEF, '18842-5', 'Entlassbrief', vb, a.o);
+    assert.deepEqual(standZeichen(V, e), [V.STRINGS.uebergabeNichtGesendetBadge], 'vor der Übergabe');
+    a.senden(a.w, HERKUNFT, { typ: 'vd-austausch-bereit', fassung: 1 });
+    assert.deepEqual(standZeichen(V, e), [V.STRINGS.uebergabeNichtBestaetigtBadge], 'nach der Übergabe');
+    V.setData(null);
+    a.senden(a.w, HERKUNFT, { typ: 'vd-austausch-gesendet', fassung: 1, id: a.gesendet[0].nachricht.id, status, ort: null });
+    await p;
+    V.setData(d);
+    assert.deepEqual(standZeichen(V, e), [V.STRINGS.uebergabeNichtBestaetigtBadge], 'nach der Antwort');
+  });
+}
+
+test('[Austausch·Kern·Vereinbarung·Ausgang] ging auf einem anderen Weg derselben Vereinbarung etwas hinaus, steht kein Zeichen, in beiden Reihenfolgen', async () => {
+  const { V } = ladeKern();
+  const d = await mitStelle(V);
+  const eins = eintragMitVereinbarung(V, d);
+  await sendeLauf(V, 403, eins.vb);
+  assert.deepEqual(standZeichen(V, eins.e), [V.STRINGS.uebergabeNichtAngenommenBadge]);
+  V._nachWeitergabeNachfragen('fhir-ips', 'abgebrochen', eins.vb, {});
+  assert.equal(standZeichen(V, eins.e).length, 1, 'ein Abbruch ist keine Weitergabe');
+  V._nachWeitergabeNachfragen('fhir-ips', 'download', eins.vb, {});
+  assert.deepEqual(standZeichen(V, eins.e), [], 'erst abgelehnt, dann als Datei hinaus');
+  const zwei = eintragMitVereinbarung(V, d);
+  V._nachWeitergabeNachfragen('fhir-ips', 'download', zwei.vb, {});
+  await sendeLauf(V, 403, zwei.vb);
+  assert.deepEqual(standZeichen(V, zwei.e), [], 'erst als Datei hinaus, dann abgelehnt');
+});
+
 test('[Austausch·Kern·Einstiege] Mappe und Patientenkurzakte: erst die Vereinbarung, der Weg nur mit Gegenstelle', () => {
   const { V } = ladeKern();
   const q = (f) => String(V[f]);

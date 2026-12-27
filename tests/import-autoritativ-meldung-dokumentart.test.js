@@ -20,6 +20,8 @@ async function meldungBeimAblegen(datei) {
   V.ui.toast = (text, art) => meldungen.push({ text: String(text), art });
   const id = V.flowImportAutoritativ(null, fs.readFileSync(path.join(PATIENTIN, datei), 'utf8'));
   assert.ok(id, datei + ' liegt in der Mappe');
+  await V._internAutoSpeichernAbschluss();   // die Meldung kommt erst nach dem stillen Sichern
+  await new Promise((r) => setTimeout(r, 0));
   return { V, ok: meldungen.filter((m) => m.art === 'ok').map((m) => m.text) };
 }
 

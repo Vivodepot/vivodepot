@@ -66,7 +66,7 @@ function befuellen(V) {
   V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', [{ text: 'Penicillin' }, { text: 'Nüsse' }]);
   V.sektorFeldSetzen('health', 'medicationOngoing', [{ text: ARZNEI }]);
   V.sektorFeldSetzen('health', 'chronicConditionsDiagnoses', [{ text: 'Diabetes mellitus Typ 2' }]);
-  V.sektorFeldSetzen('health', 'implantsProsthesesPacemakers', 'Herzschrittmacher seit 2019');
+  V.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { device: 'Herzschrittmacher', since: '2019' });
   V.sektorFeldSetzen('health', 'bodyWeightKg', '72');
   V.sektorFeldSetzen('health', 'healthInsurance', { override: 'Techniker Krankenkasse' });
   V.sektorFeldSetzen('health', 'insuranceNumber', 'A123456789');
@@ -227,7 +227,7 @@ test('[Notfall·Übersicht·Lese-App] kurze Beschriftungen, dieselbe Reihenfolge
     allergiesMedicationFoodOther: [{ text: 'Penicillin' }],
     medicationOngoing: [{ text: ARZNEI }],
     chronicConditionsDiagnoses: [{ text: 'Diabetes' }],
-    implantsProsthesesPacemakers: 'Herzschrittmacher',
+    implantsProsthesesPacemakers: [{ id: 'g1', device: 'Herzschrittmacher' }],
     healthInsurance: { override: 'TK' }, generalPractitioner: { override: 'Dr. Lindner' }, insuranceNumber: 'A1',
     bodyWeightKg: '72' } }, personen: [], institutionen: [] });
   const modell = V.cardModel();
@@ -239,7 +239,7 @@ test('[Notfall·Übersicht·Lese-App] kurze Beschriftungen, dieselbe Reihenfolge
   V.renderQuickView();
   const html = document.getElementById('app').innerHTML;
   const labels = [...html.matchAll(/<div class="feld-label(?: [^"]*)?">([^<]*)<\/div>/g)].map((m) => m[1]);
-  const pos = ['Allergien', 'Medikamente', 'Erkrankungen', 'Implantate', 'Hausarzt', 'Krankenkasse', 'Versichertennummer', 'Gewicht in kg'].map((l) => labels.indexOf(l));
+  const pos = ['Allergie/Unverträglichkeit', 'Medikamente', 'Erkrankungen und Probleme', 'Implantate und Geräte', 'Hausarzt', 'Krankenkasse', 'Versichertennummer', 'Gewicht in kg'].map((l) => labels.indexOf(l));
   assert.ok(pos.every((p) => p >= 0), 'kurze Beschriftungen in der Lese-App: ' + JSON.stringify(labels));
   assert.deepEqual(pos.slice().sort((a, b) => a - b), pos, 'Reihenfolge wie auf der Karte');
   assert.ok(html.includes('Ramipril 5' + NB + 'mg'), 'Zahl und Einheit zusammen');
@@ -255,6 +255,8 @@ test('[Notfall·Übersicht·Rot-Beweis] die Ordnung stellt Verwaltung hinter Kri
 test('[Notfall·Übersicht·Rot-Beweis] eine Beschriftung mit Klammer oder zu lang für die Spalte schlägt an', () => {
   assert.equal(klammerFrei('Allergien (Medikamente, Nahrung, Sonstiges)'), false);
   assert.equal(klammerFrei('Allergien'), true);
+  // Die Beschriftung des Eingabefelds ist zu lang für die Karte; darum trägt die Ausgabe die kürzere Fassung (25.12.2026).
+  assert.ok('Allergien und Unverträglichkeiten'.length * 7.5 * 0.19 > LABEL_MM);
   assert.ok('Implantate / Prothesen / Schrittmacher'.length * 7.5 * 0.19 > LABEL_MM, 'die alte Beschriftung wäre umgebrochen');
 });
 

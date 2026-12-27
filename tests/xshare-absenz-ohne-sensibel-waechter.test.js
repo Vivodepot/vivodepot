@@ -57,7 +57,7 @@ function sektionVon(bundle, loinc) {
 }
 function echterEintrag(V, feldId) {
   if (feldId === 'operationsProcedures') V.listenEintragHinzufuegen('health', feldId, { procedure: 'Blinddarm', year: '2008' });
-  else if (feldId === 'implantsProsthesesPacemakers') V.sektorFeldSetzen('health', feldId, 'Hüft-TEP rechts');
+  else if (feldId === 'implantsProsthesesPacemakers') V.listenEintragHinzufuegen('health', feldId, { device: 'Hüft-TEP rechts' });
   else V.sektorFeldSetzen('health', feldId, [{ text: 'Echteintrag' }]);
 }
 

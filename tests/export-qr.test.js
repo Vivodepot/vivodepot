@@ -115,7 +115,7 @@ test('u2-077a-vcard-kein-note-kein-gesundheit: ANTI-LECK — QR-vCard trägt Kon
   // Gegenprobe: die gedruckte Karte (Kartenmodell) trägt die Gesundheitsdaten SEHR WOHL weiter.
   const kartenLabels = V.cardModel().map(z => z.label).join('|');
   assert.ok(/Blutgruppe/.test(kartenLabels), 'Karte behält Blutgruppe');
-  assert.ok(/Chronische Erkrankungen \/ Diagnosen/.test(kartenLabels), 'Karte behält Diagnosen');
+  assert.ok(kartenLabels.split('|').includes(V.feldDefFuer('health', 'chronicConditionsDiagnoses').label), 'Karte behält Diagnosen');
 });
 
 test('5) QR-vCard: EIN Block, FN mit Patientenname, je Kontakt-mit-Nummer TEL + X-ABLabel', async () => {

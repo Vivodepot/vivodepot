@@ -259,11 +259,12 @@ export const VALIDATOREN = [
       await bau('volles-depot', 'gueltig', 'alle Sektionen befüllt', (V) => {
         person(V);
         V.sektorFeldSetzen('identity', 'gender', 'w');
-        V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', [{ text: 'Penicillin' }, { text: 'Haselnuss' }]);
+        V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', [{ text: 'Penicillin', type: 'allergy' }, { text: 'Laktose', type: 'intolerance' }, { text: 'Haselnuss' }]);
         V.sektorFeldSetzen('health', 'medicationOngoing', [{ text: 'Ramipril 5 mg' }]);
         V.sektorFeldSetzen('health', 'chronicConditionsDiagnoses', [{ text: 'Diabetes mellitus Typ 2' }]);
         V.listenEintragHinzufuegen('health', 'operationsProcedures', { procedure: 'Blinddarm-Entfernung', year: '2008' });
-        V.sektorFeldSetzen('health', 'implantsProsthesesPacemakers', 'Hüft-TEP rechts (Stryker), seit 2019');
+        V.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { device: 'Hüft-TEP rechts', since: '2019', typeDesignation: 'Stryker' });
+        V.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { device: 'Insulinpumpe', since: 'ca. 2021' });
       });
       // U2-ADR-452: delegierter Export — die RelatedPerson trägt neben der Verwandtschaft die Vertretungsrolle
       // (v3-RoleCode DPOWATT) und das Ende des Fachs als period.end. Beide Codes müssen im ValueSet von
@@ -281,7 +282,7 @@ export const VALIDATOREN = [
         (V) => { person(V); V.listenEintragHinzufuegen('health', 'operationsProcedures', { procedure: 'Hüft-TEP rechts' }); });
       await bau('implantate-gefuellt', 'gueltig',
         'U2-ADR-105: Medizinprodukte-Sektion trägt einen Eintrag statt der Falschaussage',
-        (V) => { person(V); V.sektorFeldSetzen('health', 'implantsProsthesesPacemakers', 'Hüft-TEP rechts (Stryker), seit 2019'); });
+        (V) => { person(V); V.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { device: 'Hüft-TEP rechts (Stryker), seit 2019' }); });
       // „Ausdrücklich keine" (12.08.2026): alle fünf IPS-Pflichtsektionen tragen
       // „ausdrücklich keine" statt notasked — je EIN Eintrag mit einem no-known-*-Code aus
       // hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips. Muss gültig sein, genau wie ein

@@ -116,3 +116,10 @@ führt in den Widerruf dieses Eintrags (Punkt 5 oben gilt unverändert: die Kopi
 besteht, zeigt keinen Knopf und bleibt sonst unberührt. Schreibt eine ältere Fassung den Eintrag ohne das Feld zurück,
 bleibt er lesbar, und der Widerruf-Weg steht. Probe: `tests/freigabe-zuruecknehmen.test.js` (P5, P7).
 
+## Nachtrag 23.12.2026 — Kein Widerruf, wenn nichts hinausging
+
+Ein Eintrag mit Vereinbarung entsteht vor der Ausgabe (U2-ADR-512, Nachtrag „An eine Stelle senden“, Nr. 9 und 10). Trägt er „Nicht exportiert“
+oder „Dokument nicht gesendet“, gibt es keine Kopie bei der Stelle. „Widerruf an Empfänger“ steht dort nicht, denn das Blatt würde eine Weitergabe
+bestätigen, die es nicht gab; auch der Hinweis vor dem Löschen nennt den Widerruf dann nicht. In jedem anderen Fall bleibt der Rücknahme-Weg am
+Eintrag: bei „nicht bestätigt“ und „Dokument nicht angenommen“, weil die Stelle den Inhalt haben kann, und bei Nachträgen. Geht später etwas
+hinaus, fällt das Zeichen, und der Weg ist da. Probe: `tests/vereinbarung-angebot-antwort.test.js` ([Ausgang·Widerruf]).

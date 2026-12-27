@@ -111,6 +111,78 @@ test('[FHIR reader·Entry] one medication for the PDF is the same line as after 
   assert.equal(entry(null, 'fhir-ips'), null);
 });
 
+/* "No known ..." (finding FHIR-IMPORT-KEINE-BEKANNT-ALS-EINTRAG): the codes are those of IPS 2.0 (SNOMED CT) and of IPS 1.1.0. */
+const NONE_FIELDS = ['allergiesMedicationFoodOther', 'medicationOngoing', 'chronicConditionsDiagnoses', 'operationsProcedures', 'implantsProsthesesPacemakers'];
+const OLD_CODES = 'http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips';
+const NO_ALLERGY = { resourceType: 'AllergyIntolerance', code: { coding: [{ system: 'http://snomed.info/sct', code: '716186003', display: 'No known allergy (situation)' }] } };
+const oldCode = (resourceType, element, code) => ({ resourceType, [element]: { coding: [{ system: OLD_CODES, code, display: code }] } });
+async function open() {
+  const { V } = ladeKern();
+  await V.depotAnlegen('probe-passwort-1');
+  V.akteurSelbstErklaeren('Erika');
+  return V;
+}
+const rowsOf = (plan) => plain(plan.zeilen.concat(plan.listen)).map((z) => [z.feldId, z.none === true, z.status]);
+const stated = (V) => NONE_FIELDS.filter((field) => V.ausdruecklichKeineGesetzt('health', field));
+const refused = (plan) => plain(plan.verworfeneFelder).map((v) => v.name);
+function notStated(V) { return NONE_FIELDS.filter((field) => !stated(V).includes(field)); }
+test('[FHIR reader·None] what our own output says of all five fields comes back as the same statement, and no entry arises', async () => {
+  const from = await open();
+  for (const field of NONE_FIELDS) from.ausdruecklichKeineSetzen('health', field, true);
+  const file = JSON.stringify(from.fhirIpsBundle(undefined, { sensibel: true }));
+  const V = await open(), plan = V.importPlan('fhir-ips', file), before = plain(V.getData().sektoren.health || {});
+  assert.deepEqual(rowsOf(plan).filter((z) => NONE_FIELDS.includes(z[0])).sort(), NONE_FIELDS.map((field) => [field, true, 'neu']).sort());
+  assert.ok(plan.zeilen.filter((z) => z.none).every((z) => z.neuText && z.label), 'the preview has words for each of them');
+  assert.ok(!plain(V.importFormatFuerId('fhir-ips').parse(file)).verworfene.some((v) => /Device/.test(v.name)), 'the device and its use count as read');
+  assert.deepEqual(stated(V), [], 'before the person takes it over nothing is set');
+  V.importAnwenden(plan, {});
+  assert.deepEqual(notStated(V), []);
+  for (const field of NONE_FIELDS) assert.deepEqual(plain(V.getData().sektoren.health || {})[field], before[field], field);
+  assert.ok(rowsOf(V.importPlan('fhir-ips', file)).filter((z) => z[1]).every((z) => z[2] === 'gleich'), 'a second time it is already there');
+});
+test('[FHIR reader·None] the codes of IPS 1.1.0 say the same, and "no information" is neither an entry nor "none"', async () => {
+  const V = await open();
+  const known = [oldCode('AllergyIntolerance', 'code', 'no-known-allergies'), { ...oldCode('MedicationStatement', 'medicationCodeableConcept', 'no-known-medications'), status: 'unknown' },
+    oldCode('Condition', 'code', 'no-known-problems'), oldCode('Procedure', 'code', 'no-known-procedures'), oldCode('Device', 'type', 'no-known-devices')];
+  assert.deepEqual(rowsOf(V.importPlan('fhir-ips', bundle(known))), NONE_FIELDS.map((field) => [field, true, 'neu']));
+  const info = [oldCode('AllergyIntolerance', 'code', 'no-allergy-info'), oldCode('MedicationStatement', 'medicationCodeableConcept', 'no-medication-info'),
+    oldCode('Condition', 'code', 'no-problem-info'), oldCode('Procedure', 'code', 'no-procedure-info'), oldCode('Immunization', 'vaccineCode', 'no-immunization-info')];
+  const plan = V.importPlan('fhir-ips', bundle(info));
+  assert.deepEqual([rowsOf(plan), refused(plan).length], [[], 5], 'each of them is named');
+  // A part of the statement ("no known food allergy") is not the whole: it stays the text of the source.
+  const part = V.importPlan('fhir-ips', bundle([oldCode('AllergyIntolerance', 'code', 'no-known-food-allergies')]));
+  assert.deepEqual(rowsOf(part), [['allergiesMedicationFoodOther', false, 'neu']]);
+});
+test('[FHIR reader·None] an entry counts more than the statement: in the file, in the depot, and made since the preview', async () => {
+  const PEANUT = { resourceType: 'AllergyIntolerance', code: { text: 'Beispiel-Allergie' } }, UNREADABLE = { resourceType: 'AllergyIntolerance', code: {} };
+  const V = await open();
+  const both = V.importPlan('fhir-ips', bundle([NO_ALLERGY, PEANUT]));
+  assert.deepEqual([rowsOf(both), plain(both.zeilen[0].neuWert).map((e) => e.text), refused(both).length], [[['allergiesMedicationFoodOther', false, 'neu']], ['Beispiel-Allergie'], 1]);
+  assert.deepEqual(rowsOf(V.importPlan('fhir-ips', bundle([NO_ALLERGY, UNREADABLE]))), [], 'an allergy without a readable name is one too');
+  const refuted = { ...NO_ALLERGY,
+    verificationStatus: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-verification', code: 'refuted' }] } };
+  const revoked = V.importPlan('fhir-ips', bundle([refuted]));
+  assert.deepEqual([rowsOf(revoked), refused(revoked)], [[], ['No known allergy (situation)']], 'a refuted statement says nothing');
+  const early = V.importPlan('fhir-ips', bundle([NO_ALLERGY]));
+  V.sektorFeldSetzen('health', 'allergiesMedicationFoodOther', [{ text: 'Eigene Angabe' }]);
+  V.importAnwenden(early, { alleKonflikte: true });
+  const late = V.importPlan('fhir-ips', bundle([NO_ALLERGY]));
+  V.importAnwenden(late, { alleKonflikte: true });
+  assert.deepEqual([stated(V), rowsOf(late), refused(late).length], [[], [], 1]);
+  assert.deepEqual(plain(V.getData().sektoren.health.allergiesMedicationFoodOther).map((e) => e.text), ['Eigene Angabe']);
+});
+test('[FHIR reader·None] the device that wrote the document is no contradiction, a device in use is one', async () => {
+  const V = await open(), none = { ...oldCode('Device', 'type', 'no-known-devices'), id: 'a' };
+  const use = (id) => ({ resourceType: 'DeviceUseStatement', status: 'active', device: { reference: 'Device/' + id } });
+  const software = { resourceType: 'Device', id: 'b', type: { text: 'Beispiel-Software' } };
+  const field = 'implantsProsthesesPacemakers';
+  assert.deepEqual(rowsOf(V.importPlan('fhir-ips', bundle([none, use('a'), software]))), [[field, true, 'neu']]);
+  assert.deepEqual(rowsOf(V.importPlan('fhir-ips', bundle([none, use('a'), software, use('b')]))).filter((z) => z[1]), [], 'the device in use counts, not the statement');
+});
+test('[FHIR reader·None·Red proof] without the step the statement becomes an allergy', () => mutated('for (const row of list(context.reading.none)) {', 'for (const row of []) {', (V) => {
+  assert.deepEqual(read(V, bundle([NO_ALLERGY])).felder[0].wert.map((e) => e.text), ['No known allergy (situation)']);
+}));
+
 /* A build of the product privat-de with one format module changed. */
 function build(name, change) {
   const { konfektionieren } = require('../tools/produkt-konfektionieren.js');
@@ -147,3 +219,7 @@ test('[FHIR reader·Build] a recipe whose modules lack what the reader asks for 
   assert.throws(() => build(settings, (m) => { delete m.zeilen['fhir-ips'].reading.person[0].as; }), /fhir-ips: reading\.person Patient\.[\w.]+ as undefined/);
   assert.throws(() => build('zuordnung-fhir-ips-modul.json', (m) => { m.zeilen = m.zeilen.filter((r) => r.ziel !== 'Condition.code'); }), /fhir-ips: mapping Condition\.code/);
 });
+
+module.exports = { PROBEN: [
+  { fuer: '[FHIR reader·None] what our own output says of all five fields comes back as the same statement, and no entry arises', diskriminante: notStated },
+] };

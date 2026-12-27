@@ -72,19 +72,21 @@ test('[Kreis·Privat] Bevollmächtigte: die private Person steht nur mit ihrer R
   assert.equal(V.getData().sektoren.advanceCare.provisionInstruments[0].authorizedPersons[0].override, 'Paula eigener Text', 'das Depot selbst bleibt unverändert');
 });
 
-test('[Kreis·Privat·Fach] die Personenliste öffnet ein enges Fach nur, wenn kein privater Kontakt darin steht', async () => {
+test('[Kreis·Privat·Fach] ein enges Fach öffnet die volle Personenliste nur ohne privaten Kontakt, sonst eine eigene ohne ihn', async () => {
   const material = { kennung: 'f-1', fachKeyRoh: 'AA==', fachSchluessel: { iv: 'AA==', ct: 'AA==' }, kdfSalt: 'AA==' };
   const namen = (V, id) => {
     V.getData().empfaengerkreise = [Object.assign(kreis(id), material)];
     return V.__zusatz._empfaengerFaecherFuerSchreibweg(V.getData())[0].namen;
   };
+  const eigene = (V, id) => { namen(V, id); return JSON.stringify(V.__zusatz._empfaengerFaecherFuerSchreibweg(V.getData())[0].ownLists); };
   assert.ok(namen(await depot(null, true), 'bereich:people').includes('menschen'), 'Kontrolle: ohne private Kontakte öffnet das Fach die Liste');
   const v = await depot(VOLLMACHT);
-  assert.ok(namen(v, 'bereich:advanceCare').some((n) => n.includes('provisionInstruments')), 'die Vollmacht selbst bleibt im Fach');
+  const vollmacht = eigene(v, 'bereich:advanceCare');
+  assert.ok(vollmacht.includes('provisionInstruments') && vollmacht.includes('"Privat"') && !nennt(vollmacht) && !vollmacht.includes(PRIVAT.id), 'die Vollmacht bleibt im Fach, die private Person nur mit ihrer Rolle');
   v.getData().sektoren.advanceCare.provisionInstruments[0].authorizedPersons[0].override = 'Paula eigener Text';
-  assert.ok(!namen(v, 'bereich:advanceCare').some((n) => n.includes('provisionInstruments')), 'ein eigener Text am Verweis geht nicht mit');
+  assert.ok(!namen(v, 'bereich:advanceCare').some((n) => n.includes('provisionInstruments')) && !eigene(v, 'bereich:advanceCare').includes('Paula eigener Text'), 'ein eigener Text am Verweis geht nicht mit');
   const V = await depot();
-  assert.ok(!namen(V, 'bereich:people').includes('menschen'));
+  assert.ok(!namen(V, 'bereich:people').includes('menschen') && eigene(V, 'bereich:people').includes(OFFEN.name) && !nennt(eigene(V, 'bereich:people')));
   assert.ok(namen(V, weite(V)[0]).includes('menschen'), 'das weite Fach öffnet sie ganz');
 });
 
@@ -107,7 +109,7 @@ test('[Kreis·Privat·Doppelrolle] Notfallkontakt und bevollmächtigt: der Konta
 test('[Kreis·Privat·Verweis] eine nachgezogene Bankvollmacht bringt keine private Person mit', async () => {
   // Eine nachgezogene Zeile trägt nur, was der Katalog bei ihrer Art führt (KREIS-NACHGEZOGENE-VOLLMACHT-UNGEFILTERT, 23.12.2026).
   const zeilen = [
-    { id: 'v-bank', instrument: 'bank-power-of-attorney', proposedPerson2: { ref: PRIVAT.id }, personsNamedInTheWill: [{ ref: PRIVAT.id }] },
+    { id: 'v-bank', instrument: 'enduring-power-of-attorney', typeOfPowerOfAttorney: 'bank', proposedPerson2: { ref: PRIVAT.id }, personsNamedInTheWill: [{ ref: PRIVAT.id }] },
     { id: 'v-vorsorge', instrument: 'enduring-power-of-attorney', authorizedPersons: [{ ref: OFFEN.id }, { ref: PRIVAT.id }] },
     { id: 'v-vormund', instrument: 'guardian-nomination', proposedPerson2: { ref: PRIVAT.id } },
   ];

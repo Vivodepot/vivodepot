@@ -304,6 +304,9 @@ function format_fhir_ips(kernel) {
     if (m[3]) return day;
     return m[2] ? day + '-' + String(new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate()).padStart(2, '0') : day + '-12-31';
   };
+  /* The parts that are there in one line, and a text with a further one behind it in brackets. */
+  const inOneLine = (parts) => parts.filter(Boolean).join(' · ');
+  const withAside = (text, aside) => (aside ? text + ' (' + aside + ')' : text);
   const textIn = (record, key) => { const v = kernel.ownValue(record || {}, key); return typeof v === 'string' ? v.trim() : ''; };
   /* Without a choice of the person the default of the module counts; `vorgabeNachDatum` goes first when the date of the entry lies before today. */
   function defaultOf(rule, details, today) {
@@ -406,7 +409,7 @@ function format_fhir_ips(kernel) {
         ...medication,
         ...(dose || instruction ? { dosage: [{ ...(dose ? { text: dose } : {}), ...(instruction ? { patientInstruction: instruction } : {}) }] } : {}),
         ...(reason ? { reasonCode: [{ text: reason }] } : {}), ...(note ? { note: [{ text: note }] } : {}),
-        text: b.say.narrative([full, dose, instruction, reason, note].concat(notesOf(field, e.details, b.say.wording)).filter(Boolean).join(' · ')),
+        text: b.say.narrative(inOneLine([full, dose, instruction, reason, note].concat(notesOf(field, e.details, b.say.wording)))),
       };
     });
   }
@@ -419,19 +422,30 @@ function format_fhir_ips(kernel) {
       if (!what) return null;
       return b.place({
         resourceType: 'Procedure', meta: { profile: [b.fhir.profile('procedure')] }, status: 'completed', code: { text: what }, subject: { reference: patient },
-        text: b.say.narrative(when ? what + ' (' + when + ')' : what),
+        text: b.say.narrative(withAside(what, when)),
         ...(/^\d{4}$/.test(when) ? { performedDateTime: when } : (when ? { performedString: when } : { _performedDateTime: b.fhir.absent() })) }, held.origin);
     }).filter(Boolean);
   }
-  function deviceUse(b, patient, type, narrative, origin) {
-    const device = b.place({ resourceType: 'Device', meta: { profile: [b.fhir.profile('deviceEps')] }, type, patient: { reference: patient }, text: b.say.narrative(narrative) });
-    return b.place({ resourceType: 'DeviceUseStatement', meta: { profile: [b.fhir.profile('deviceUseStatementEps')] }, status: 'active', subject: { reference: patient },
-      device: { reference: device }, _timingDateTime: b.fhir.absent(), text: b.say.narrative(narrative) }, origin);
+  function deviceUse(b, patient, type, narrative, origin, more) {
+    const { name, start, wording } = more || {}, unknown = b.fhir.absent();
+    if (wording) unknown.extension.push({ url: b.settings.deviceDetails.wordingExtension, valueString: wording });
+    const device = b.place({ resourceType: 'Device', meta: { profile: [b.fhir.profile('deviceEps')] }, ...(name ? { deviceName: [name] } : {}), type, patient: { reference: patient },
+      text: b.say.narrative(narrative) });
+    const use = { resourceType: 'DeviceUseStatement', meta: { profile: [b.fhir.profile('deviceUseStatementEps')] }, status: 'active', subject: { reference: patient },
+      ...(start ? {} : { _timingDateTime: unknown }), device: { reference: device }, text: b.say.narrative(narrative) };
+    if (start) setAt(use, b.settings.deviceDetails.begin, start);
+    return b.place(use, origin);
   }
-  /* One entry from the whole free text; splitting it would be guessed. */
+  /* One device per row of the person. The beginning is typed freely: only a calendar date becomes the period, another text stands
+     word for word at the unknown time (extension originalText), so that it comes back with an import. */
   function devices(b, patient) {
-    const held = b.read(b.fieldAt('Device.type')), text = typeof held.value === 'string' ? held.value.trim() : '';
-    return text ? [deviceUse(b, patient, { text }, text, held.origin)] : [];
+    const held = b.read(b.fieldAt('Device.type')), names = b.settings.deviceDetails;
+    return list(held.value).map((row) => {
+      const what = textIn(row, names.what), when = textIn(row, names.when), type = textIn(row, names.type);
+      if (!what) return null;
+      return deviceUse(b, patient, { text: what }, inOneLine([withAside(what, when), type]), held.origin,
+        { start: kernel.calendarDate(when) ? when : '', wording: kernel.calendarDate(when) ? '' : when, name: type ? { name: type, type: names.nameKind } : null });
+    }).filter(Boolean);
   }
 
   /* ── Further resources after the table of the module (zuordnung.ressourcen): vaccinations, vital signs, way of life, family history. */
@@ -848,8 +862,8 @@ function format_fhir_ips(kernel) {
     const b = builder(input), { say } = b;
     return sectionKinds(b).map((kind) => {
       const held = b.read(kind.feldId), title = say.sentence(kind.ueberschrift);
-      const filled = kind.art === 'eingriffe' ? list(held.value).some((row) => textIn(row, b.settings.details.what))
-        : (kind.art === 'freitext' ? typeof held.value === 'string' && !!held.value.trim() : list(held.entries).length > 0);
+      const name = kernel.ownValue(b.settings.rowNames || {}, kind.art);
+      const filled = name ? list(held.value).some((row) => textIn(row, name)) : list(held.entries).length > 0;
       if (filled || held.none === true) return { field: kind.feldId, title, code: null, sentence: null };
       return { field: kind.feldId, title, code: b.fhir.code(held.withheld ? 'zurueckgehalten' : 'nichtGefragt').code, sentence: held.withheld ? null : say.sentence(kind.leer) };
     });

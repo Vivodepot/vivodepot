@@ -185,6 +185,32 @@ herkunft: U2-ADR-108, Nachtrag 25.12.2026
 pruefung: tests/upgrade-every-step-keeps-every-entry.test.js#[Every step] a filled target, a different content and an unexpected form: every entry stands at a place that the person sees
 ```
 
+## Nachtrag 25.12.2026: Was frühere Stufen unsichtbar aufhoben, steht einmal in der Notiz (Stufe 115)
+
+Vier Stellen bewahrten eine Angabe, die niemand sah: eine Gültigkeit, die kein Datum ist (Stufe 65), eine zweite Geburtsangabe einer Person (88), ein
+früheres Feld einer Situation (89) und die Quelle eines Umzugs mit belegtem Ziel (seit 94).
+
+- **Einmal.** Stufe 115 schreibt jede Angabe mit ihrer Bezeichnung in die Notiz der Person, wenn sie von der heutigen Angabe abweicht. Der frühere Ort
+  bleibt, wie er ist. Was die Person danach in der Notiz löscht, kommt nicht wieder.
+- **Nichts wird dadurch neu freigegeben.** Die Notiz ist danach sensibel (U2-ADR-137). Ein Kreis, der den Ursprung nicht bekommt, bekommt auch die Notiz
+  nicht. Bei einer Angabe zu einer Person bekommt kein Kreis die Notiz, bis die Person sie wieder freigibt.
+- **Die Lese-App** nennt bei einer Datei vor Stufe 115, dass etwas zurückgehalten ist, nicht was.
+- **Grenze:** Hat die Person das heutige Feld bewusst geändert, erscheint die frühere Angabe trotzdem einmal in der Notiz.
+
+```konformitaet
+aussage:  Eine unsichtbar aufgehobene Angabe steht nach dem Öffnen einmal in der Notiz und bleibt an ihrem früheren Ort.
+zustand:  geprüft
+herkunft: U2-ADR-108, Nachtrag 25.12.2026
+pruefung: tests/upgrade-held-back-entries.test.js#[Held back] each entry stands once in the note, with its name, and stays at its former place
+```
+
+```konformitaet
+aussage:  Was vorher zurückgehalten war, geht durch die Stufe 115 in keinen Export und zu keinem Kreis.
+zustand:  geprüft
+herkunft: U2-ADR-108, Nachtrag 25.12.2026
+pruefung: tests/upgrade-held-back-entries.test.js#[Held back·Release] neither an export nor a circle gives out what was held back before
+```
+
 ---
 
 *Vivodepot GmbH · Berlin · 26.07.2026*

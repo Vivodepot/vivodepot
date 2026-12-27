@@ -56,9 +56,9 @@ function basisDepot(extra) {
 function depotMitDreiZeilen(sensiblerTyp) {
   const d = basisDepot({
     sektoren: { [SEKTOR]: { [LISTE]: [
-      { id: 'z1', instrument: 'offen',   [UNTERFELD]: 'ZEILE-EINS' },
-      { id: 'z2', instrument: 'geheim',  [UNTERFELD]: 'ZEILE-ZWEI' },
-      { id: 'z3', instrument: 'offen',   [UNTERFELD]: 'ZEILE-DREI' },
+      { id: 'z1', instrument: 'will', form: 'beurkundet', [UNTERFELD]: 'ZEILE-EINS' },
+      { id: 'z2', instrument: 'enduring-power-of-attorney', form: 'beurkundet', [UNTERFELD]: 'ZEILE-ZWEI' },
+      { id: 'z3', instrument: 'will', form: 'beurkundet', [UNTERFELD]: 'ZEILE-DREI' },
     ] } },
   });
   if (sensiblerTyp) {
@@ -84,7 +84,7 @@ test('[U2-ADR-325·Ausbeute] ohne Zurückhaltung liefert listenfeldAlle JEDE Zei
 
 test('[U2-ADR-325·Rot-Beweis·Sicherheit] die sensible Zeile fällt weg — und NUR sie', () => {
   const { V } = ladeLesen();
-  const raus = alleZeilen(V, depotMitDreiZeilen('geheim'));
+  const raus = alleZeilen(V, depotMitDreiZeilen('enduring-power-of-attorney'));
 
   // 1 · zu wenig zurückgehalten wäre eine Offenlegung
   assert.ok(!raus.includes('ZEILE-ZWEI'),
@@ -113,8 +113,8 @@ test('[U2-ADR-325] ein schema-sensibles Unterfeld bleibt in JEDER Zeile zurückg
   // `storageLocation` trägt `sensibel` schon im Schema — dann gilt es zeilenunabhängig.
   const d = basisDepot({
     sektoren: { [SEKTOR]: { [LISTE]: [
-      { id: 'z1', instrument: 'offen', storageLocation: 'ORT-EINS' },
-      { id: 'z2', instrument: 'geheim', storageLocation: 'ORT-ZWEI' },
+      { id: 'z1', instrument: 'will', storageLocation: 'ORT-EINS' },
+      { id: 'z2', instrument: 'enduring-power-of-attorney', storageLocation: 'ORT-ZWEI' },
     ] } },
   });
   V.setData(d);

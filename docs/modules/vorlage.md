@@ -17,6 +17,9 @@ sheet needs `titel`). All text is plain text.
 
 **Rules the app enforces:**
 - It is taken in only signed (see README, “Take in”).
+- An entry that points to the list of provision documents can name the kinds of document the sheet needs (`arten`, for example
+  `["living-will", "enduring-power-of-attorney"]`). Documents of other kinds are then left out on the sheet and in everything
+  handed to the recipient. Without `arten` the sheet carries all of them.
 - A template may replace a sheet that came with the product, and may use a building block that also
   releases fields marked as sensitive (`baustein.weit`), only if the app has re-checked its signature
   when opening the depot. Otherwise its sheets are marked as unchecked, it cannot replace a product

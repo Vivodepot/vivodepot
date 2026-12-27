@@ -104,3 +104,13 @@ test('(2) Rot-Beweis: ein Leser an der Prüfstelle vorbei fällt auf (Kern und S
   const studio = STUDIO.replace('function markeAnzeigen(doc) {', 'function markeAnzeigen(doc) {\n  const roh = STUDIO_MARKE.modul && STUDIO_MARKE.modul.logoSvg;');
   assert.equal(fremdeLeser(studio, STUDIO_ERLAUBT).length, 1);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Studio-Marke·Quelldateien] keine Quelldatei liest logoSvg, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /logoSvg/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('outputs/contact-card.js', 'const roh = modul.logoSvg;') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('outputs/contact-card.js:'));
+});

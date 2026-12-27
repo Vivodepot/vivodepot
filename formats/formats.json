@@ -35,7 +35,7 @@
     },
     {
       "format": "fhir-ips",
-      "sha256": "7e17ba99ed4e3ffcad3c374c1a15dfcda8af6179557285d7275f7af3a24ec36c"
+      "sha256": "e02d629ce0abacc337c1dc5dced2dd1d8368b9fe878b10155bc2633a46e7a50f"
     },
     {
       "format": "fhir-questionnaire-response",
@@ -43,7 +43,7 @@
     },
     {
       "format": "fhir-reader",
-      "sha256": "2595734b606f7d1ed6c5e6d591eb90a70f3d240aa8dc5d48de737c796f53f472"
+      "sha256": "62346193476cfedfaf60881c2a510ae8bbca8456ee01f7a51695a4747c7da206"
     },
     {
       "format": "icalendar",

@@ -1,16 +1,16 @@
 'use strict';   // deckel-vorlauf: zählt — Verbot über den ganzen Kern-Text (09.12.2026; die Wagenstufe wählt sie bei jeder Kern-Änderung)
-/* medikation-seite.test.js — Medikation als Liste mit Medikament, Stärke und Wann (D38/D39, Desktop-Dummy „Medikation“)
+/* medikation-seite.test.js — Medikation als Liste mit Medikament, Stärke, Wann und Grund der Einnahme (D38/D39, Desktop-Dummy „Medikation“)
    ─────────────────────────────────────────────────────────────────
-   Die laufenden Medikamente stehen je Eintrag als Zeile mit drei Feldern, direkt änderbar; „Weiteres Medikament hinzufügen“ öffnet
-   darunter eine Zeile mit denselben drei Feldern und Speichern/Abbrechen. Gespeichert wird weiter als Chip: Medikament → text und name,
-   Wann → dosis, Stärke → strength.
+   Die laufenden Medikamente stehen je Eintrag als Zeile mit vier Feldern, direkt änderbar; „Weiteres Medikament hinzufügen“ öffnet
+   darunter eine Zeile mit denselben vier Feldern und Speichern/Abbrechen. Gespeichert wird weiter als Chip: Medikament → text und name,
+   Wann → dosis, Stärke → strength, Grund der Einnahme → reason (25.12.2026, vorher nur aus einem eingelesenen Plan).
    Belegt:
      • [Med·a] leer steht die neue Zeile offen da, ohne Knopf; ab einem Eintrag je Eintrag eine Zeile, die neue Zeile verborgen, der Knopf da;
      • [Med·b] ein getippter Chip von früher: sein Text unter Medikament, Stärke und Wann leer — nichts aus dem Text geraten;
      • [Med·c] ein eingelesener Eintrag: Name, Wann und darunter die übrigen Angaben; nichts verschwindet aus der Sicht;
      • [Med·d] die neue Zeile ergibt einen Chip mit text, name, strength, dosis; ein Treffer der Liste trägt den Code; leer kein Chip;
      • [Med·e] eine geänderte Zeile ändert nur ihr Feld; ein neuer Name nimmt den Code weg; ein geleerter Name behält den Eintrag;
-     • [Med·f] PDF: je Medikament ein Block mit Medikament, Stärke, Wann, Hinweis; die Zeile für QR und Notfallkarte trägt die Stärke;
+     • [Med·f] PDF: je Medikament ein Block mit Medikament, Stärke, Wann, Hinweis, Grund der Einnahme; die Zeile für QR und Notfallkarte trägt die Stärke;
      • [Med·g] Verdrahtung: Speichern legt erst an, die neue Zeile meldet vorher nichts, Abbrechen verwirft;
      • [Med·Senke] die Zeile, die das Speichern per innerHTML setzt, maskiert jeden Wert (html-senken-grundlinie);
      • [Med·Rot-Beweis] ohne die Weiche im Renderer steht wieder die Chip-Wolke da und [Med·a] fällt. */
@@ -32,7 +32,7 @@ function listeFunde(html, anzahl) {
   if (!/data-entry-list="0"/.test(html)) aus.push('keine Medikamentenliste');
   const zeilen = (html.match(/class="chip med-eintrag"/g) || []).length;
   if (zeilen !== anzahl) aus.push('Zeilen ' + zeilen + ' statt ' + anzahl);
-  for (const f of ['name', 'strength', 'dosis']) if (!new RegExp('data-med-neu="' + f + '"').test(html)) aus.push('neue Zeile ohne ' + f);
+  for (const f of ['name', 'strength', 'dosis', 'reason']) if (!new RegExp('data-med-neu="' + f + '"').test(html)) aus.push('neue Zeile ohne ' + f);
   if (!/data-med-neu-speichern/.test(html) || !/data-med-neu-abbrechen/.test(html)) aus.push('neue Zeile ohne Speichern/Abbrechen');
   const offen = /<div class="med-neue-zeile" data-med-neu-zeile="1">/.test(html);
   if (anzahl === 0 && !offen) aus.push('leer: neue Zeile nicht offen');
@@ -71,7 +71,8 @@ test('[Med·c] ein eingelesener Eintrag zeigt alle seine Angaben', async () => {
   const html = k.V.feldInputHTML(feldVon(k.V), [chip], null, 'health');
   assert.match(html, /data-med-feld="name" value="Beispielol 5 mg"/);
   assert.match(html, /data-med-feld="dosis" value="1-0-1-0"/);
-  assert.match(html, /<div class="med-weitere">nüchtern · Blutdruck<\/div>/);
+  assert.match(html, /data-med-feld="reason" value="Blutdruck"/);
+  assert.match(html, /<div class="med-weitere">nüchtern<\/div>/, 'der Grund steht im Feld, nicht noch einmal darunter');
 });
 
 test('[Med·d] die neue Zeile ergibt einen Chip', () => {
@@ -96,7 +97,7 @@ test('[Med·e] eine geänderte Zeile ändert nur ihr Feld', () => {
   assert.deepEqual(klar(Z.entryChanged(alt, 'dosis', '')), { text: 'Beispielol', name: 'Beispielol', code: { system: 's', code: 'c' }, pzn: '01234567' });
   assert.deepEqual(klar(Z.entryChanged(alt, 'name', 'Andersol')), { text: 'Andersol', name: 'Andersol', pzn: '01234567', dosis: '1-0-0' }, 'neuer Name ohne alten Code');
   assert.deepEqual(klar(Z.entryChanged(alt, 'name', '  ')), alt, 'ein geleerter Name behält den Eintrag');
-  assert.deepEqual(klar(Z.entryChanged(alt, 'pzn', '999')), alt, 'nur die drei Felder der Zeile');
+  assert.deepEqual(klar(Z.entryChanged(alt, 'pzn', '999')), alt, 'nur die Felder der Zeile');
 });
 
 test('[Med·f] PDF je Medikament ein Block, die Zeile für QR und Notfallkarte mit Stärke', async () => {
@@ -104,11 +105,11 @@ test('[Med·f] PDF je Medikament ein Block, die Zeile für QR und Notfallkarte m
   await k.V.depotAnlegen('pw');
   const feld = feldVon(k.V);
   const zeile = k.V.__zusatz._pdfListenEintraegeAnhaengen({ label: 'x', wert: 'y' }, feld, [
-    { text: 'Ramipril', name: 'Ramipril', strength: '5 mg', dosis: 'morgens', instruction: 'zum Essen' },
+    { text: 'Ramipril', name: 'Ramipril', strength: '5 mg', dosis: 'morgens', instruction: 'zum Essen', reason: 'Bluthochdruck' },
     { text: 'Fremdol', dosis: '1-0-0' },
   ]);
   assert.deepEqual(klar(zeile.eintraege), [
-    [{ label: 'Medikament', text: 'Ramipril' }, { label: 'Stärke', text: '5 mg' }, { label: 'Wann', text: 'morgens' }, { label: 'Hinweis', text: 'zum Essen' }],
+    [{ label: 'Medikament', text: 'Ramipril' }, { label: 'Stärke', text: '5 mg' }, { label: 'Wann', text: 'morgens' }, { label: 'Hinweis', text: 'zum Essen' }, { label: 'Grund der Einnahme', text: 'Bluthochdruck' }],
     [{ label: 'Medikament', text: 'Fremdol' }],
   ]);
   assert.equal(Object.keys(zeile).includes('eintraege'), false, 'nicht aufzählbar wie bei den Listen');

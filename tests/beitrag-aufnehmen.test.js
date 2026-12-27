@@ -282,6 +282,15 @@ test('[Beitrag·Vorlagen·Rot-Beweis] eine Zeile der anderen Art und die Nennung
   for (const art of ['eupl', 'nutzungsrecht']) assert.equal(W.prErklaerungPruefen(beitrag({ inhalt: INHALT[art] }), nennung.replace('[ ]', '[x]')).length, 1);
 });
 
+/* Die Oberflächentexte aller Anwendungen gehören zum Programm (LICENSING.md; Dateiköpfe von Studio, Aussteller, Teiler, Lese-App). */
+test('[Beitrag·Oberfläche] Studio, Aussteller, Teiler und Lese-App brauchen die EUPL, nicht das Nutzungsrecht', () => {
+  for (const inhalt of [{ texte: { 'studio:a.text': 'x' } }, { texte: { 'issuer:a.text': 'x' } }, { texte: { 'teiler:a.text': 'x' } }, { modulTyp: 'textsatz-lese-app', texte: { kameraTitel: 'x' } }]) {
+    assert.deepEqual(W.hakenArten(beitrag({ inhalt: Object.assign({ sprache: 'ka' }, inhalt) })), ['eupl'], JSON.stringify(inhalt));
+  }
+  // Der Rot-Beweis: Vorlagentext bleibt Vorlagentext, auch ohne Präfix.
+  assert.deepEqual(W.hakenArten(beitrag({ inhalt: { sprache: 'ka', texte: { kameraTitel: 'x' } } })), ['nutzungsrecht']);
+});
+
 /* Pull Request ohne Beitragsdatei: die Hülle entsteht aus dem geänderten Modul und der ausgefüllten Vorlage (echte PR-Vorlage). */
 function prVorlageAusgefuellt({ haken = [], nennung = false, name = '', orcid = '' }) {
   let md = fs.readFileSync(path.join(REPO, '.github', 'PULL_REQUEST_TEMPLATE.md'), 'utf8');

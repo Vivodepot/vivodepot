@@ -280,7 +280,7 @@ test('[Störfall·3] beschädigtes Byte im Inhalt: das Passwort und der Code wei
   const k = kiste();
   const { V, code } = await depotMitCodeUndDatei(k);
   const u = ausText(k.datei);
-  const name = Object.keys(u.einheiten)[0];
+  const name = Object.keys(u.einheiten).pop();
   const einheit = u.einheiten[name];
   const feld = typeof einheit === 'string' ? null : Object.keys(einheit).find((f) => typeof einheit[f] === 'string' && einheit[f].length > 40);
   const kippe = (s) => { const b = Buffer.from(s, 'base64'); b[b.length - 5] ^= 1; return b.toString('base64'); };

@@ -92,7 +92,7 @@ test('[U2-124·Zug2·2] eine manipulierte entpackte Datei wird abgewiesen (GCM-A
   const entpackt = V.umschlagEntpacken(blackboxDatei);
   // U2-ADR-002 (23.09.2026, S1): V4 — gekippt wird das Chiffrat EINER Einheit (dieselbe Auth-Tag-Probe wie vorher am ct).
   const manipuliert = JSON.parse(JSON.stringify(entpackt));
-  const adr = Object.keys(manipuliert.einheiten)[0];
+  const adr = Object.keys(manipuliert.einheiten).pop();
   const ct0 = manipuliert.einheiten[adr].ct;
   manipuliert.einheiten[adr].ct = ct0.slice(0, -4) + (ct0.slice(-4) === 'AAAA' ? 'BBBB' : 'AAAA');
   await assert.rejects(() => V.depotLaden(manipuliert, PW), 'ein gekipptes Chiffrat muss am Auth-Tag scheitern');

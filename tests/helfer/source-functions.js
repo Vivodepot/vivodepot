@@ -34,6 +34,27 @@ function textsWithPlanted(file, code) {
   if (!Object.keys(texts).includes(file)) throw new Error(file + ' is in no list');
   return Object.assign(texts, { [file]: plantedText(file, code) });
 }
+/* Every line of these files that `pattern` finds, as 'path:line text', without comments. The functions of a source file are indented, so a probe that looks
+   for functions at the start of a line does not see them; it asks here for what must not stand in them. `allowed` names lines with a reason, by path and
+   a part of the line. */
+function sourceFindings(pattern, { texts = sourceTexts(), allowed = [] } = {}) {
+  const found = [];
+  for (const [file, text] of Object.entries(texts)) {
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"\\\w])\/\/[^\n]*/g, '$1');
+    code.split('\n').forEach((line, i) => {
+      if (line.search(pattern) >= 0 && !allowed.some((one) => one.file === file && line.includes(one.part))) found.push(file + ':' + (i + 1) + ' ' + line.trim().slice(0, 160));
+    });
+  }
+  return found;
+}
+/* What the kernel hands to these files: they reach nothing else. The text of every `_connected(NAME, { … });` and of FORMAT_KERNEL, by name. */
+function handedOver(kernel = sourceText('vivodepot.html')) {
+  const parts = {};
+  for (const m of kernel.matchAll(/^const \w+ = _connected\((\w+), (\{(?:.*\}\);$|[\s\S]*?\n\}\);$))/gm)) parts[m[1]] = m[2];
+  const table = /^const FORMAT_KERNEL = Object\.freeze\((\{[\s\S]*?\n\})\);$/m.exec(kernel);
+  if (!table || (kernel.match(/= _connected\(/g) || []).length !== Object.keys(parts).length) throw new Error('what the kernel hands over is not read completely');
+  return Object.assign(parts, { FORMAT_KERNEL: table[1] });
+}
 const LISTS = ['formats/formats.json', 'tools/source-files.json'];
 function kernelWithPlanted(file, code) {
   const { createHash } = require('node:crypto');
@@ -46,4 +67,4 @@ function kernelWithPlanted(file, code) {
     : LISTS.includes(name) ? sourceText(name).replace(sum(before), sum(after)) : sourceText(name));
   return kernMitBibliotheken(sourceText('vivodepot.html'), { holen: Object.assign((name) => read('bibliotheken/' + name + '.js'), { datei: read }) });
 }
-module.exports = { functionText, sourceText, sourceTexts, textsWithPlanted, kernelWithPlanted };
+module.exports = { functionText, sourceText, sourceTexts, sourceFindings, handedOver, textsWithPlanted, kernelWithPlanted };

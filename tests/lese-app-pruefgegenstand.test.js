@@ -124,3 +124,13 @@ test('[A318·Zug2·Gegenprobe] der Produktiv-Anker steht in der Lese-App — sta
   // Keine Online-Auflösung: der Anker wird nicht geholt, er liegt da.
   assert.equal(/fetch\s*\(/.test(q), false, 'die Lese-App holt nichts aus dem Netz — auch keinen Anker');
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[A318·Zug2·Quelldateien] keine Quelldatei der Lese-App holt etwas aus dem Netz, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /\bfetch\s*\(|XMLHttpRequest|sendBeacon|\bWebSocket\b|\bEventSource\b/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('migrations/reader-legacy.js', "await fetch('https://anker.example/jwk');") });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('migrations/reader-legacy.js:'));
+});

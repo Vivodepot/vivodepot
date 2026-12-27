@@ -110,6 +110,37 @@ herkunft: invariante
 pruefung: tests/fhir-export-gate-identitaet.test.js#u2-107-bei-zwei-luecken-nur-ein-hinweis
 ```
 
+## Nachtrag 25.12.2026: Format-Module und Teilfreigabe
+
+Eine Ausgabe kann auch aus einem Format-Modul kommen. Diese Ausgaben gingen am Gate vorbei: Ohne freigegebenen Namen
+entstand ein IPS-Dokument, das der HL7-Validator ablehnt (`ips-pat-1`), und niemand erfuhr den Grund.
+
+- Ein Format-Modul sagt mit `ausgabe.needsIdentity: true`, dass seine Ausgabe Name und Geburtsdatum verlangt. Der Kern nennt kein Format.
+- Es bleibt bei einem Gate (`_identityLacking`). Kurzakte und Format-Modul fragen dieselbe Funktion; sie nennt, was nicht eingetragen ist,
+  und bietet an, es zu ergänzen.
+- Eingetragen, aber nicht freigegeben: Es entsteht keine Datei, und ein Satz nennt die fehlende Freigabe. Gemessen wird an der Person, wie die
+  Ausgabe sie bekommt. Damit zählen die Markierung als sensibel und die Auswahl einer Teilfreigabe gleich.
+- Geprüft wird auch beim Bau der Ausgabe. Kein Weg, der dorthin führt, gibt ohne beide Angaben eine Datei aus.
+- Ein freigegebener Teil des Namens genügt dem Standard (`ips-pat-1`: given, family oder text).
+- Die Texte nennt die Zeile `output-person` der Format-Angaben. Ohne sie wird kein Produkt gebaut.
+
+```konformitaet
+aussage:  Ein Format-Modul mit `needsIdentity` gibt ohne eingetragenen und freigegebenen
+          Namen und ohne eingetragenes und freigegebenes Geburtsdatum keine Datei aus,
+          auch nicht bei einer Teilfreigabe; die Person erfährt, was fehlt.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/format-module-needs-identity.test.js#[Identity·Partial·Rot-Beweis] without the line at the build the file of a partial release leaves
+```
+
+```konformitaet
+aussage:  Kurzakte und Format-Modul fragen dieselbe Funktion; daneben steht keine
+          zweite Prüfung auf Name und Geburtsdatum.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/format-module-needs-identity.test.js#[Identity·One gate] the summary and the format module ask the same function, and no second question stands beside it
+```
+
 ---
 
 *Vivodepot GmbH · Berlin · 26.07.2026*

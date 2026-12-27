@@ -43,7 +43,9 @@ Hauptanwendung `vivodepot.html`, die Leseansicht `vivodepot-lesen.html`, das Stu
 die Werkzeuge und alle weiteren Code-Dateien des öffentlichen Repositories ein. Zum Programm gehört
 der Textsatz der Oberfläche: in `tools/textsatz-de-modul.json` und `tools/textsatz-en-modul.json` die Schlüssel
 `strings:*` und `hilfe:*`. Die übrigen Schlüssel dort sind Vorlagentext und stehen ab Fassung v1.0.1075 unter dem
-Hinweis für Vorlagen. Welcher Teil einer Anwendungsdatei welcher Lizenz folgt, sagt ihr Dateikopf.
+Hinweis für Vorlagen. Zum Programm gehören auch die Oberflächentexte des Studios (`studio:*`), des Nachweis-Ausstellers
+(`issuer:*`), des Schlüssel-Teilens (`teiler:*`) und der Lese-Anwendung. Welcher Teil einer Anwendungsdatei welcher
+Lizenz folgt, sagt ihr Dateikopf.
 
 Was das bedeutet:
 
@@ -142,6 +144,9 @@ tooling, the test suite and the documentation, that is the program.
 The program includes the interface text: the keys `strings:*` and
 `hilfe:*` in `tools/textsatz-de-modul.json` and
 `tools/textsatz-en-modul.json`. The other keys there are template text.
+The interface texts of the Studio (`studio:*`), the credential issuer
+(`issuer:*`), key sharing (`teiler:*`) and the reader application also
+belong to the program.
 
 Templates: from version v1.0.1075 our templates and their texts, to the extent
 that we wrote their wording, are covered by a separate short notice

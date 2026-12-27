@@ -124,3 +124,13 @@ test('[Vorlesen·lokal·Wächter·Rot-Beweis] ein direkter speechSynthesis.speak
   const w = funktionsKoerper(KERN, 'waehleVorleseStimme');
   assert.deepEqual(stimmenUrteil(KERN.replace(w, w.replace(/localService\s*===\s*true/g, 'true'))), ['waehleVorleseStimme wählt ohne localService']);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Vorlesen·lokal·Wächter·Quelldateien] keine Quelldatei spricht, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /\.speak\s*\(|speechSynthesis|SpeechSynthesisUtterance|vorleseMacheUtterance/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('outputs/text-for-number.js', 'host.speechSynthesis.speak(x);') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('outputs/text-for-number.js:'));
+});

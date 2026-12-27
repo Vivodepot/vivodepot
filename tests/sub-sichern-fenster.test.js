@@ -119,7 +119,7 @@ test('[SUB-SICHERN-FENSTER·Klasse] data hängt nur beim Verlassen auf den Anker
 });
 
 test('[SUB-SICHERN-FENSTER·Klasse·Rot-Beweis] das frühere Umhängen im Sichern-Weg fällt auf', () => {
-  const stelle = '    let _idbMarke;\n    try { _idbMarke = await depotInIdbSichern(anker); }';
+  const stelle = '    let _idbMarke;\n    try { _idbMarke = await depotInIdbSichern(anker, optionen); }';
   assert.ok(KERN.includes(stelle), 'Anker der Pflanzung gefunden');
   const alt = KERN.replace(stelle, '    const _subUUID = aktiverSubKontext; const _subData = data; data = _ankerData;\n'
     + '    try { await depotInIdbSichern(); } finally { if (aktiverSubKontext === _subUUID) data = _subData; }\n' + stelle);
@@ -145,7 +145,8 @@ const OHNE_ANGABE_ERLAUBT = Object.freeze({
   _depotAusPasswortFinalisieren: 'Anlegen eines neuen Depots, kein Sub-Kontext',
   podSicherungAblegen: 'verweigert im Sub-Kontext',
 });
-const SCHREIBWEG = /(?<![\w.])(depotSerialisieren|depotInIdbSichern|depotHerunterladen)\(\s*(\)|\{\s*istAnlegen)/;
+// `_internMitschreiben` schreibt über depotInIdbSichern; `null` an der Stelle der Quelle heißt ebenfalls: das sichtbare Depot.
+const SCHREIBWEG = /(?<![\w.])(depotSerialisieren|depotInIdbSichern|depotHerunterladen|_internMitschreiben)\(\s*(\)|null\b|\{\s*istAnlegen)/;
 
 function aufruferOhneAngabe(text) {
   // Blockkommentare zeilentreu ausblenden: ein Satz über depotSerialisieren() ist kein Aufruf.
@@ -178,4 +179,18 @@ test('[SUB-SICHERN-FENSTER·Aufrufer·Rot-Beweis] ein neuer Weg, der im Sub-Kont
   assert.notEqual(neu, KERN);
   const unbekannt = aufruferOhneAngabe(neu).filter((x) => !Object.prototype.hasOwnProperty.call(OHNE_ANGABE_ERLAUBT, x.fn));
   assert.deepEqual(unbekannt.map((x) => x.fn), ['neuerSichernWeg']);
+  for (const aufruf of ['_internMitschreiben(null)', 'depotInIdbSichern(null, { ueberschreiben: true })']) {
+    const gepflanzt = KERN.replace('async function podSicherungAblegen(', 'async function neuerSichernWeg() {\n  await ' + aufruf + ';\n}\nasync function podSicherungAblegen(');
+    assert.deepEqual(aufruferOhneAngabe(gepflanzt).filter((x) => !Object.prototype.hasOwnProperty.call(OHNE_ANGABE_ERLAUBT, x.fn)).map((x) => x.fn), ['neuerSichernWeg'], aufruf);
+  }
+});
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[SUB-SICHERN-FENSTER·Klasse·Quelldateien] keine Quelldatei hängt data um, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /(?<![\w.])data\s*=(?!=)|_ankerData/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('crypto/answer-key.js', 'data = _ankerData;') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('crypto/answer-key.js:'));
 });

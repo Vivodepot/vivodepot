@@ -1998,6 +1998,10 @@ function _modulAngabenPruefen(text, module, datei, wholeRecipe = []) {
       const name = ((angaben && angaben.zeilen['output-person']) || {})[k];
       if (!named(name) || !text.includes("'" + name + "':")) missing.push('output-person.' + k);
     }
+    // The gate for the name and the date of birth (U2-ADR-107) says with these texts what is missing; an empty window would say nothing.
+    if (text.includes('_outputPersonWay().texte')) for (const k of ['personTitle', 'personText', 'nameTitle', 'nameText', 'bornTitle', 'bornText', 'complete']) {
+      if (!named((((angaben && angaben.zeilen['output-person']) || {}).texte || {})[k])) missing.push('output-person.texte.' + k);
+    }
     // The form of a format module is public and signed: with any other key the modules that people already have would be refused.
     if (text.includes("formatAngaben('module-form')") && ((angaben && angaben.zeilen['module-form']) || {}).originalKind !== MODULE_ORIGINAL_KEY) missing.push('module-form.originalKind');
     // What the output of a module may be: data formats, never a page, a picture with a script or a script. Without the list no output module is taken in.

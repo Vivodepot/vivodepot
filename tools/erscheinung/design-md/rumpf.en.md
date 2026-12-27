@@ -119,7 +119,7 @@ carrying values of its own.
 - **Reader app.** Uses the VD-FORMATE block and has its own night values. It only shows and never changes, so it has no fields, but
   the same titles, cards, labels and messages.
 - **Website.** The website uses the same typeface, the same colours and the same type scale. The website explains; the application
-  acts.
+  acts. Where the website differs: consecutive sections alternate between white (--white) and the neutral surface (--flaeche-neutral), without lines or gradients; dark bands stay and the footer stays green. Diagrams and tables may show the areas in their colours (--s-gesundheit to --s-vorsorge), with ink text on them at 4.5:1 or more. From 768 px width larger steps apply: page title 28 px, section 20 px, group 17 px, body text 16 px with line height 1.55, main button 44 px high; drawings keep the application steps. Nothing is centred; from 1280 px the content starts 90 px from the edge, below that 24 px.
 - **Output as PDF.** Text in near black, Inter as an embedded font, the wordmark of the brand in force at the top only if it is
   readable on white, otherwise dark. Every output carries the line “Created with Vivodepot”. The emergency card is exactly one card
   in A6, not a sheet.

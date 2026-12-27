@@ -6,6 +6,7 @@
    [Messwerte·FHIR·Vitalwerte] Codes der Vitalwerte tragen Kategorie und Profil vital-signs, andere keine Kategorie; Blutdruck mit zwei Komponenten
    [Messwerte·PDF]      je Code ein Abschnitt mit der Überschrift aus dem Modul, alle Werte, eine Zeile zur Herkunft; leer: kein PDF
    [Messwerte·Drei Wege] das Format steht in der Registry mit eigenem PDF; damit öffnet die Oberfläche Datei, PDF und Link mit QR-Code
+   [Messwerte·Form]     das zweite Fenster des Bereichs zählt und nennt, was die Datei trägt; leer: die Form steht nicht zur Wahl
    Rot-Beweis: ein Kern, der die Komponenten weglässt, fiele in [Messwerte·FHIR·Vitalwerte]. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -143,4 +144,39 @@ test('[Messwerte·Beschriftung] das Ausgabe-Modul ab Werk trägt seine Beschrift
   const en = ladeKern({ produkt: 'privat-en' }).V;
   assert.equal(beschriftung(en, AUSGABE), EN, 'Englisch aus dem Textsatz');
   assert.equal(beschriftung(en, Object.assign({}, AUSGABE, { label: 'Eigene Fassung' })), 'Eigene Fassung', 'ein eigener Text des Depots bleibt');
+});
+
+/* The second window of an area (flowHerausgabeUebergabe): a form that reads its own register names what its file carries, not the details that are
+   ticked for the area; with nothing in the register the form is not offered. */
+function handOverWindow(V) {
+  const windows = [], real = V.ui.modal;
+  V.ui.modal = (o) => { windows.push(o); return () => {}; };
+  try { V.flowHerausgeben('health'); windows[0].onPrimaer(() => {}); } finally { V.ui.modal = real; }
+  return String(windows[1].koerperHTML);
+}
+const oneDetail = (V) => { V.betreteApp(); V.sektorFeldSetzen('health', 'bloodType', 'A+'); V.sensibelFeldSetzen('health', 'bloodType', false); };
+function assertCountsWhatTheFileCarries(V) {
+  const choice = { gewaehlt: new Set(['health/bloodType']) }, carried = V.herausgabeFormTraegt('health', 'fhir-messwerte', choice);
+  const headings = V._messwertePdfModell('health').bereiche[0].sektionen.map((s) => s.titel);
+  assert.deepEqual([...carried].sort(), [...headings].sort(), 'the form names the measurements of its file and nothing else');
+  assert.equal(new Set(V.messwerteAusgabe({}).entry.map((e) => e.resource).filter((r) => r.resourceType === 'Observation').map((r) => r.code.coding[0].code)).size, carried.length, 'as many as the file has codes');
+  const shown = handOverWindow(V).split('data-h-traegt="fhir-messwerte"')[1].match(/class="einst-abschnitt-status">(\d+)\D+(\d+)/);
+  assert.deepEqual([Number(shown[1]), Number(shown[2])], [headings.length, headings.length], 'the count is the count of the file');
+}
+
+test('[Messwerte·Form] the form counts and names what its file carries, not the details ticked for the area', async () => {
+  const { V } = ladeKern();
+  await depotMitWerten(V);
+  oneDetail(V);
+  assertCountsWhatTheFileCarries(V);
+});
+
+test('[Messwerte·Form·Leer] without measurements the form is not offered; the other forms stay', async () => {
+  const { V } = ladeKern();
+  await V.depotAnlegen('Messwerte-Leer-2026!');
+  oneDetail(V);
+  const offered = () => V._herausgabeFormen('health').map((f) => f.id);
+  assert.ok(!offered().includes('fhir-messwerte'), 'nothing in the register, no form: ' + offered().join(', '));
+  assert.ok(!handOverWindow(V).includes('data-h-form="fhir-messwerte"'), 'and no button in the window');
+  assert.ok(offered().includes('pdf') && offered().length > 1, 'the other forms stay: ' + offered().join(', '));
 });

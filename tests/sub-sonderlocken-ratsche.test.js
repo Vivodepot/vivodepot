@@ -190,7 +190,7 @@ function s6Urteil(kern, anker, sub) {
   }
   if (anzahl(anker, '_passwortWechselKern(pwNeu, aktuelleDepotUUID, true)') !== 1) raus.push('anker: leitet über die Sitzung ab');
   if (anzahl(sub, '_passwortWechselKern(neuPasswort, umschlag.depotUUID, false)') !== 1) raus.push('sub: leitet ohne Sitzung ab');
-  if (!/whcHuelleWickeln\(/.test(anker) || !/_passwortSessionZurueckdrehen\(/.test(anker) || !/depotInIdbSichern\(/.test(anker)) raus.push('anker: Hülle, Zurückdrehen und IDB bleiben beim Aufrufer');
+  if (!/whcHuelleWickeln\(/.test(anker) || !/_passwortSessionZurueckdrehen\(/.test(anker) || !/_internMitschreiben\(/.test(anker)) raus.push('anker: Hülle, Zurückdrehen und IDB bleiben beim Aufrufer');
   if (!/_subFremdfelderGeprueft\(/.test(sub)) raus.push('sub: Fremdfelder nur geprüft');
   return raus;
 }
@@ -225,4 +225,21 @@ test('[SUB-SONDERLOCKEN·S6] der Sub-Wechsel: frische Salze 16/32, dieselbe depo
   assert.equal((await K.subDepotEntsiegeln(neu, nfc)).inhalt.sektoren.identity.givenName, 'Sub-S6', 'öffnet mit der NFC-Form');
   await assert.rejects(() => K.subDepotEntsiegeln(neu, 'sub-alt-pw-5678'), 'das alte Passwort öffnet nicht mehr');
   await assert.rejects(() => K.subDepotEigenerPasswortWechsel(alt, 'sub-alt-pw-5678', undefined), TypeError, 'kein Text: kein Wechsel, kein Rückfall');
+});
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[SUB-SONDERLOCKEN·Mechanik·Klasse·Quelldateien] keine Quelldatei ruft encryptDepot, und keine bekommt es, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted, handedOver, sourceText } = require('./helfer/source-functions.js');
+  const muster = /encryptDepot|\bVdCrypto\b/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('crypto/sd-jwt.js', 'await host.VdCrypto.encryptDepot(x, k, a);') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('crypto/sd-jwt.js:'));
+  // Eine Quelldatei erreicht nur, was der Kern ihr übergibt: Dort steht der Name auch nicht, unter welchem Schlüssel auch immer.
+  const uebergeben = (kern) => Object.entries(handedOver(kern)).filter(([, text]) => muster.test(text)).map(([name]) => name);
+  const kern = sourceText('vivodepot.html');
+  assert.deepEqual(uebergeben(kern), []);
+  const mit = kern.replace('_connected(LINK_ADDRESS, { ', '_connected(LINK_ADDRESS, { huelle: VdCrypto.encryptDepot, ');
+  assert.notEqual(mit, kern, 'Vorbedingung: die Übergabe steht im Kern');
+  assert.deepEqual(uebergeben(mit), ['LINK_ADDRESS']);
 });

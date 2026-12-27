@@ -78,3 +78,13 @@ test('[Schale·Rot-Beweis] ein Ladeweg mit nicht auflösbarer Quelle ist rot, ni
   const kern = "const t = document.createElement('script');\n t.src = irgendwoher();";
   assert.deepEqual(fehlendInSchale(kern, SW).map((s) => s.roh), ['irgendwoher()']);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Schale·Klasse·Quelldateien] keine Quelldatei lädt ein Skript nach, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /createElement\s*\(|importScripts|\bimport\s*\(/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('checks/name-id.js', "const s = host.document.createElement('script');") });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('checks/name-id.js:'));
+});

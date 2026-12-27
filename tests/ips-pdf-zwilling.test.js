@@ -45,7 +45,7 @@ async function depot(k) {
   V.sektorFeldSetzen('health', 'medicationOngoing', [FREMD, EIGEN]);
   V.sektorFeldSetzen('health', 'chronicConditionsDiagnoses', [{ text: 'Asthma' }]);
   V.listenEintragHinzufuegen('health', 'operationsProcedures', { procedure: 'Blinddarm', year: '1990' });
-  V.sektorFeldSetzen('health', 'implantsProsthesesPacemakers', 'Hüft-TEP rechts');
+  V.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { device: 'Hüft-TEP rechts' });
   V.sektorFeldSetzen('health', 'wanderingRisk', 'ja');
   return V;
 }

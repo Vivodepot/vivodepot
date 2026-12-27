@@ -138,3 +138,13 @@ test('[PDF·Einbetten-Frage·Vorgang·Rot-Beweis] ein Speichern mit eigener Frag
   assert.notEqual(umgebaut, anlass);
   assert.equal((umgebaut.match(/anlassPdfAusgeben\(a\.datensatz, dateiBasis, Object\.assign\(\{ (?:nurBlob: true, )?zweck: pdfVorgang, _auswahl: opt && opt\._auswahl \}/g) || []).length, 1);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[PDF·Einbetten-Frage·Quelldateien] keine Quelldatei erzeugt ein PDF oder gibt eines an der Frage vorbei aus, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /_pdfArchivfassungInstallieren|pdfBlobGeprueft|_pdfZweckErfragen|jsPDF|\.output\s*\(/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('outputs/text-for-number.js', 'const b = host.pdfBlobGeprueft(doc);') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('outputs/text-for-number.js:'));
+});

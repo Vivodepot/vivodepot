@@ -90,7 +90,7 @@ test('[Safari-Lücke·iOS-Tab] „Depot anlegen“ bietet zuerst das Anlegen in 
 });
 
 test('[Safari-Lücke·Hülle] im Anlege-Fluss genau eine Aufrufstelle der Wiederherstellungs-Hülle, höchstens einmal je Anlegen', () => {
-  const fluss = /function flowDepotAnlegen\(nach, grund\) \{[\s\S]*?\n\}\n/.exec(KERN)[0];
+  const fluss = /function flowDepotAnlegen\(nach, grund, zurueck\) \{[\s\S]*?\n\}\n/.exec(KERN)[0];
   // Seit S2 (31.10.2026) ist die Aufrufstelle Schritt 2 des Anlegens (anlegenCodeSchritt), nicht mehr das vorgeschaltete Angebot.
   assert.equal((fluss.match(/\b(anlegenCodeSchritt|wiederherstellungAnbieten)\(/g) || []).length, 1, 'eine Aufrufstelle (U2-ADR-430, kein-master-key G13)');
   assert.match(fluss, /const fortsetzen = \(\) => \{ if \(fortgesetzt\) return; fortgesetzt = true; const p = pw; pw = null; anlegenCodeSchritt\(p, nachCode\); \};/, 'höchstens einmal, und die Fortsetzung hält das Passwort danach nicht mehr');
@@ -101,6 +101,6 @@ test('[Safari-Lücke·Hülle·Rot-Beweis] ein zweiter Aufrufpfad im WebKit-Zweig
   const alt = KERN.replace('\n      fortsetzen();\n',
     '\n      if (webkitTabMitFrist()) { _dateiNachAnlegenAnbieten(() => anlegenCodeSchritt(pw)); return; } fortsetzen();\n');
   assert.notEqual(alt, KERN, 'die Mutation greift');
-  const fluss = /function flowDepotAnlegen\(nach, grund\) \{[\s\S]*?\n\}\n/.exec(alt)[0];
+  const fluss = /function flowDepotAnlegen\(nach, grund, zurueck\) \{[\s\S]*?\n\}\n/.exec(alt)[0];
   assert.equal((fluss.match(/\b(anlegenCodeSchritt|wiederherstellungAnbieten)\(/g) || []).length, 2);
 });

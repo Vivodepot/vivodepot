@@ -104,11 +104,11 @@ async function baueDepot(V) {
      Ort gibt. Der Text sagt selbst, dass es keiner ist — das ist der Behelf,
      und er ist der Befund. */
   setze('health', {
-    implantsProsthesesPacemakers: 'KEIN IMPLANTAT: Unterschenkelprothese links (Modularprothese, Liner '
-      + 'Silikon, Schaft Karbon). ABNEHMBAR. Versorgung durch Ortopéd Technika Kft.; '
-      + 'Liner-Wechsel alle 6 Monate, Schaft-Neuanfertigung zuletzt 03/2025.',
     bloodType: 'AB+',
   });
+  V.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { id: 'impl-1', device: 'KEIN IMPLANTAT: Unterschenkelprothese links (Modularprothese, Liner '
+    + 'Silikon, Schaft Karbon). ABNEHMBAR. Versorgung durch Ortopéd Technika Kft.; '
+    + 'Liner-Wechsel alle 6 Monate, Schaft-Neuanfertigung zuletzt 03/2025.' });
 
   V.listenEintragHinzufuegen('finance', 'taxIdsTaxNumbers', { system: '', taxNumber: ADOAZONOSITO });
 
@@ -144,9 +144,9 @@ function pruefungen(assert) {
            besetzt, und er ist der falsche. Die Angabe geht nicht verloren — sie
            wird unwahr, und das ist schlimmer. */
         const g = V.getData().sektoren.health;
-        assert.match(String(g.implantsProsthesesPacemakers), /^KEIN IMPLANTAT/,
+        assert.match(String(g.implantsProsthesesPacemakers[0].device), /^KEIN IMPLANTAT/,
           'die Prothese steht im Implantate-Feld, und der Text muss es selbst dementieren');
-        assert.match(String(g.implantsProsthesesPacemakers), /ABNEHMBAR/,
+        assert.match(String(g.implantsProsthesesPacemakers[0].device), /ABNEHMBAR/,
           'die Angabe, die im Notfall zählt, steht als Freitext in einem Feld, das sie nicht meint');
 
         /* Und die Gegenprobe: es gibt wirklich keinen anderen Ort. */

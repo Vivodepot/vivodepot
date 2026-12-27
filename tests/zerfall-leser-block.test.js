@@ -147,7 +147,7 @@ test('[Zerfall-Block·Klasse·Rot-Beweis] eine Lese-App, deren Leser nur Platz 0
 
 test('[Zerfall-Block·Paar] ein entferntes Paar (Einheit und Umschlag) wirft auch in der Lese-App', async () => {
   const u = kopie(await datei());
-  const adresse = Object.keys(u.umschlagTabelle[0].umschlaege)[0];
+  const adresse = Object.keys(u.umschlagTabelle[0].umschlaege).pop();   // die letzte: vorn stehen die eigenen Listen der Fächer, die das Verzeichnis der Inhaberin nicht führt
   delete u.umschlagTabelle[0].umschlaege[adresse];
   delete u.einheiten[adresse];
   assert.equal(Object.keys(u.umschlagTabelle[0].umschlaege).length, Object.keys(u.einheiten).length,
@@ -162,7 +162,7 @@ test('[Zerfall-Block·Paar·Rot-Beweis] mit dem alten Vergleich nimmt die Lese-A
   const anker = "  const verzeichnis = (geheimKlar && Array.isArray(geheimKlar.adressen)) ? geheimKlar.adressen : null;";
   assert.equal(original.split(anker).length - 1, 1, 'Vorbedingung: das Verzeichnis wird genau einmal gelesen');
   const u = kopie(await datei());
-  const adresse = Object.keys(u.umschlagTabelle[0].umschlaege)[0];
+  const adresse = Object.keys(u.umschlagTabelle[0].umschlaege).pop();   // die letzte: vorn stehen die eigenen Listen der Fächer, die das Verzeichnis der Inhaberin nicht führt
   delete u.umschlagTabelle[0].umschlaege[adresse];
   delete u.einheiten[adresse];
   // Seit K-02 (14.12.2026) fängt auch der Abdruck `inhaltHash` ein fehlendes Paar; der Rot-Beweis nimmt darum beide Prüfungen heraus.

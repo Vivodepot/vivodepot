@@ -94,15 +94,14 @@ test('[Name·zurückgehalten] Empfänger-PDF: der zurückgehaltene Nachname steh
   assert.ok(!JSON.stringify(teile.modell).includes('Probeheim'), JSON.stringify(teile.modell));
 });
 
-test('[Name·zurückgehalten] Kreis-Ausschnitt: das Register trägt die Inhaberin gefiltert; fürs Fach bleibt es vergleichbar', async () => {
+test('[Name·zurückgehalten] Kreis-Ausschnitt: das Register trägt die Inhaberin gefiltert', async () => {
   const V = await depot();
   V.sensibelFeldSetzen('identity', 'familyName', true);
   V.personHinzufuegen({ name: 'Nora Nachbarin' });
   const weit = V.empfaengerBausteineAlle().find((b) => b.weit);
   const kreis = { name: 'Familie', bausteine: [weit.id], ausnahmen: [] };
-  const namen = (opt) => V.empfaengerZuschnittModell(kreis, undefined, opt).menschen.map((m) => m.name);
+  const namen = () => V.empfaengerZuschnittModell(kreis).menschen.map((m) => m.name);
   assert.ok(namen().includes('Erika') && !namen().includes('Erika Probeheim') && namen().includes('Nora Nachbarin'), namen().join());
-  assert.ok(namen({ fuerFach: true }).includes('Erika Probeheim'));
 });
 
 /* Sub-Depot: die handelnde Person kommt aus dem Anker in ein fremdes Depot. */
@@ -170,7 +169,7 @@ test('[Name·zurückgehalten] Auswahl ohne den Namen als Kandidaten: der Fuß bl
   assert.equal(fuss, 'Erika Probeheim');
 });
 
-test('[Name·zurückgehalten] Fach: trägt das ganze Register, auch wenn ein Namensteil zurückgehalten ist', async () => {
+test('[Name·zurückgehalten] Fach: trägt jede Person des Registers, die Inhaberin ohne den zurückgehaltenen Namensteil', async () => {
   const V = await depot();
   V.sensibelFeldSetzen('identity', 'familyName', true);
   V.personHinzufuegen({ name: 'Nora Nachbarin' });
@@ -179,7 +178,9 @@ test('[Name·zurückgehalten] Fach: trägt das ganze Register, auch wenn ein Nam
   V.getData().empfaengerkreise = [{ id: 'k1', name: 'Familie', kennung: 'k1', bausteine: [weit.id], ausnahmen: [],
     fachKeyRoh: 'x', fachSchluessel: 'x', kdfSalt: 'x' }];
   const [fach] = V._empfaengerFaecherFuerSchreibweg();
-  assert.ok(fach.namen.includes('menschen'), fach.namen.join());
+  assert.ok(!fach.namen.includes('menschen'), 'die volle Einheit nennte den zurückgehaltenen Namensteil');
+  const namen = fach.ownLists.find((e) => e.name === 'menschen').wert.map((m) => m.name);
+  assert.ok(namen.includes('Erika') && namen.includes('Nora Nachbarin') && !namen.some((n) => n.includes('Probeheim')), namen.join());
 });
 
 test('[Name·zurückgehalten] Listenzeile und Verweis-Zeile mit der Person selbst: Ausgaben ohne den Nachnamen, mit Freigabe mit ihm', async () => {

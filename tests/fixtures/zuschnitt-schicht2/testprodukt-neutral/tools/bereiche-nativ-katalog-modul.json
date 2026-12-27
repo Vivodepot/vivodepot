@@ -1787,6 +1787,18 @@
               "codeListe": "snomedAllergen",
               "chipAngaben": [
                 {
+                  "id": "type",
+                  "typ": "auswahl",
+                  "optionen": [
+                    {
+                      "wert": "allergy"
+                    },
+                    {
+                      "wert": "intolerance"
+                    }
+                  ]
+                },
+                {
                   "id": "status",
                   "typ": "auswahl",
                   "optionen": [
@@ -1935,7 +1947,25 @@
             {
               "id": "implantsProsthesesPacemakers",
               "sensibel": true,
-              "typ": "text"
+              "typ": "liste",
+              "ausText": "device",
+              "unterFelder": [
+                {
+                  "id": "device",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "since",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "typeDesignation",
+                  "sensibel": true,
+                  "typ": "text"
+                }
+              ]
             },
             {
               "id": "pregnancy",

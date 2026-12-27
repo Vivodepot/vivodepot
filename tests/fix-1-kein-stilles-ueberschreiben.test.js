@@ -33,10 +33,11 @@ const hosted = () => ladeKern({ indexedDB: createIdbMock(), location: HOSTED });
 
 /* ── 1 · DAS MODELL (sync, ohne Browser) ──────────────────────────────── */
 
-test('[Nr1·Modell] erstes Speichern und leeres Ziel sind KEIN Konflikt', () => {
+test('[Nr1·Modell] ein leeres Ziel ist KEIN Konflikt; ein Stand am Ziel, den das Fenster nicht kennt, ist einer', () => {
   const { V } = hosted();
-  assert.equal(V.speicherKonfliktModell(null, { gespeichert_am: 'x' }).konflikt, false,
-    'wer noch nie geschrieben hat, kann nichts von sich überschreiben');
+  assert.equal(V.speicherKonfliktModell(null, null).konflikt, false, 'erstes Speichern: am Ziel liegt nichts');
+  // Bis 22.12.2026 hieß dieser Fall „erstes Speichern“; eine geöffnete ältere Datei überschrieb so den neueren Gerätestand.
+  assert.equal(V.speicherKonfliktModell(null, { gespeichert_am: 'x' }).konflikt, true, 'unbekannt ist nicht „nichts“');
   assert.equal(V.speicherKonfliktModell('2026-07-28T00:00:00.000Z', null).konflikt, false,
     'am Ziel liegt nichts — nichts zu verlieren');
 });

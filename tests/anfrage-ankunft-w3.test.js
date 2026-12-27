@@ -56,7 +56,7 @@ test('[W3 · Ankunft] der erste Bildschirm nennt Stelle, Zweck und die Angaben m
   // Seit 30.11.2026 (Sammelname mit laufender Nummer): fehlen mehrere Beschriftungen, nummeriert anzeigeNamenListe den Sammelnamen.
   assert.match(f, /const angaben = anzeigeNamenListe\(schritte\.schritte\.map\(\(x\) => x\.label\), STRINGS\.anzeigeSammelFeld\)/, 'Namen der Angaben, keine Zahl');
   assert.doesNotMatch(f, /anfrage-einstieg-zahl/, 'keine nackte Zahl mehr');
-  assert.match(f, /flowDepotAnlegen\(\(\) => weiter\(true\), 'anfrage'\)/);
+  assert.match(f, /flowDepotAnlegen\(\(\) => weiter\(true\), 'anfrage', /);
 });
 
 /* ── (2) Die Dialoge nach dem Anlegen ───────────────────────────────────── */

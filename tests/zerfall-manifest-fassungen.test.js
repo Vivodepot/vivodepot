@@ -49,7 +49,7 @@ test('[K02·Manifest] Einheiten einer älteren Fassung unter dem Geheimteil der 
 test('[K02·Manifest] eine einzelne ausgetauschte Einheit samt Umschlag öffnet nicht', async () => {
   const { A, B } = await zweiFassungen();
   const M = kopie(B);
-  const a = Object.keys(B.einheiten)[0];
+  const a = Object.keys(B.einheiten).pop();   // die letzte: vorn stehen die eigenen Listen der Fächer, die das Verzeichnis der Inhaberin nicht führt
   M.einheiten[a] = kopie(A.einheiten[a]);
   M.umschlagTabelle[0].umschlaege[a] = kopie(A.umschlagTabelle[0].umschlaege[a]);
   await assert.rejects(() => ladeKern().V.depotLaden(M, PW));

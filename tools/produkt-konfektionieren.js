@@ -92,6 +92,8 @@
    `--slug` muss einer der vier `PRODUKTE`-Slugs sein (privat-de/privat-en/pro-de/pro-en) —
    ein unbekannter Slug (Format gültig, aber kein PRODUKTE-Eintrag) wird benannt abgelehnt,
    es wird nichts geschrieben.
+     node tools/produkt-konfektionieren.js --rezept <file> --ziel <folder>
+   A product of your own from a recipe file (tools/lib/recipe-file.js, DEVELOPING.md): the recipe says which modules go in.
    ════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -506,6 +508,15 @@ function main() {
   const subdepotPalettePfad = argWert('--subdepotPalette');
   const subdepotPalette = subdepotPalettePfad ? JSON.parse(fs.readFileSync(path.resolve(subdepotPalettePfad), 'utf8')) : undefined;
 
+  const rezeptPfad = argWert('--rezept');
+  if (argv.includes('--rezept')) {
+    if (!rezeptPfad || slug || bundlePfad) {
+      process.stderr.write('produkt-konfektionieren: --rezept <file> stands alone, without --slug and --bundle; nothing is written.\n');
+      process.exit(1);
+    }
+    return ausRezeptdatei(rezeptPfad, ziel, subdepotPalette);
+  }
+
   const { funde, modulauswahl, produkt } = vorbedingungenPruefen({ slug, bundlePfad });
   if (funde.length) {
     process.stderr.write('produkt-konfektionieren: VORBEDINGUNG NICHT ERFÜLLT — es wird NICHTS geschrieben.\n\n');
@@ -521,6 +532,27 @@ function main() {
     ziel, slug, modulauswahl, unsignierteModulDateien, subdepotPalette,
     vorDepotKonfigurationInhaltFn: ISSUER.vorDepotKonfigurationDateiInhalt,
   });
+  ergebnisMelden(slug, r);
+}
+
+// A product of your own (tools/lib/recipe-file.js): the recipe is a file outside the list of products, the build is the same one.
+function ausRezeptdatei(rezeptPfad, ziel, subdepotPalette) {
+  const { PRODUKTE: products, modulDateienFuer: filesOf } = require('./lib/vier-produkte.js');
+  let recipe;
+  try {
+    recipe = require('./lib/recipe-file.js').readRecipeFile(rezeptPfad, { products, filesOf, validName: slugGueltig });
+    require('./lib/produkt-verweise-pruefen.js').produktVerweiseSichern(recipe.slug, recipe.moduleFiles.map((f) => ({
+      roh: JSON.parse(fs.readFileSync(f, 'utf8')), basisname: path.basename(f) })), { grundprodukt: recipe.base });
+  } catch (e) {
+    process.stderr.write('produkt-konfektionieren: ' + e.message + '\nNothing is written.\n');
+    process.exit(1);
+  }
+  const { ladeIssuer } = require(path.join(REPO, 'tests', 'load-issuer.js'));
+  ergebnisMelden(recipe.slug, konfektionieren({ ziel, slug: recipe.slug, modulauswahl: [], unsignierteModulDateien: recipe.moduleFiles, subdepotPalette,
+    vorDepotKonfigurationInhaltFn: ladeIssuer().V.vorDepotKonfigurationDateiInhalt }));
+}
+
+function ergebnisMelden(slug, r) {
   process.stdout.write('produkt-konfektionieren: ' + slug + '\n');
   process.stdout.write('  Ordner:  ' + r.ordner + '\n');
   process.stdout.write('  Dateien: ' + r.dateien.join(', ') + '\n');

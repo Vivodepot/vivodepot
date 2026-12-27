@@ -89,9 +89,9 @@ test('[C·DIE VOLLE ORDNUNG] vier Mängel, die alle gleich aussehen und vier ver
      gepflegte Angabe. */
   const { V } = await depotFuer(P14);
   const g = V.getData().sektoren.health;
-  assert.ok(String(g.implantsProsthesesPacemakers).length > 50,
+  assert.ok(String(g.implantsProsthesesPacemakers[0].device).length > 50,
     'das Feld ist GEFÜLLT — es fehlt nichts, und genau darum fällt es nicht auf');
-  assert.match(String(g.implantsProsthesesPacemakers), /^KEIN IMPLANTAT/,
+  assert.match(String(g.implantsProsthesesPacemakers[0].device), /^KEIN IMPLANTAT/,
     'nur der Text der Bürgerin selbst sagt, dass die Beschriftung nicht stimmt');
 });
 

@@ -120,7 +120,11 @@ test('[PDF-Fall·Rot-Beweis·Zeilen] ohne die Markierung „dieselbe Zeile“ ve
   const markiert = '(instrumente ? Object.assign(z, { _gleicheZeile: true }) : z)';
   assert.equal(KERN.split(markiert).length, 2, 'die Stelle gibt es genau einmal');
   const datei = path.join(wegwerfVerzeichnis('pdf-fall-'), 'vivodepot.html');
-  fs.writeFileSync(datei, KERN.replace(markiert, 'z'));
+  // Seit dem Abgleich nach der Kennung (_importListMatch, tests/import-eigene-datei-zweimal.test.js) hält auch er den Zwilling ab:
+  // für den Beweis fällt er mit weg, damit die Markierung allein geprüft ist.
+  const abgleich = "present.findIndex((r) => r && r.id === e.id)";
+  assert.equal(KERN.split(abgleich).length, 2, 'den Abgleich gibt es genau einmal');
+  fs.writeFileSync(datei, KERN.replace(markiert, 'z').replace(abgleich, '-1'));
   const opts = { htmlPfad: datei, backen: true };
   const A = await quelle(opts);
   const texte = pdfDateien(A, true);

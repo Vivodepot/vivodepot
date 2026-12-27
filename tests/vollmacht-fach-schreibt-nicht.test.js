@@ -158,3 +158,20 @@ test('[S7·Klasse·Rot-Beweis] ein gepflanzter Schreiber, der nur das Versionsto
     'function _gepflanzterSchreiber() {\n  _schreibenErlaubtPruefen();\n  data.x = 1;\n}\nfunction _bearbeitenErlaubtPruefen() {');
   assert.deepEqual(nurVersionstorFremd(gepflanzt), ['_gepflanzterSchreiber']);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[S7·Klasse·Quelldateien] keine Quelldatei ruft ein Tor oder schreibt ins Depot, und keine bekommt eine Funktion dafür, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted, handedOver, sourceText } = require('./helfer/source-functions.js');
+  const muster = /_schreibenErlaubtPruefen|_bearbeitenErlaubtPruefen|sektorFeldSetzen|urheberschaftAnhaengen|person(?:Hinzufuegen|Aktualisieren|Loeschen)/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('migrations/earlier-app.js', "host.sektorFeldSetzen('finance', 'x', 'y');") });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('migrations/earlier-app.js:'));
+  // Eine Quelldatei erreicht nur, was der Kern ihr übergibt: Dort steht der Name auch nicht, unter welchem Schlüssel auch immer.
+  const uebergeben = (kern) => Object.entries(handedOver(kern)).filter(([, text]) => muster.test(text)).map(([name]) => name);
+  const kern = sourceText('vivodepot.html');
+  assert.deepEqual(uebergeben(kern), []);
+  const mit = kern.replace('_connected(LINK_ADDRESS, { ', '_connected(LINK_ADDRESS, { setzen: sektorFeldSetzen, ');
+  assert.notEqual(mit, kern, 'Vorbedingung: die Übergabe steht im Kern');
+  assert.deepEqual(uebergeben(mit), ['LINK_ADDRESS']);
+});

@@ -56,7 +56,9 @@ async function messen(V, ladeKern) {
   V.sektorFeldSetzen('health', 'bloodType', '0+');
   V.personHinzufuegen({ name: 'Mensch A', beziehung: 'X' });
   const umschlag = await V.depotSerialisieren();
-  const kennungen = Object.keys(umschlag.einheiten || {});
+  /* Vom Ende her: vorn stehen die eigenen Listen der Fächer (U2-ADR-156). Fehlt eine davon, merkt die Inhaberin es nicht,
+     weil ihr Verzeichnis sie nicht führt; gemessen werden die Einheiten, die sie öffnet. */
+  const kennungen = Object.keys(umschlag.einheiten || {}).reverse();
 
   const oeffnen = async (um) => {
     const { V: W } = ladeKern();

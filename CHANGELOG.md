@@ -19,6 +19,66 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1118] – 2026-12-27
+
+### Geändert
+- Die Einzelheiten zu einem Eintrag, zum Beispiel zu einem Medikament, lassen sich jetzt auch in der Liste der Einträge ausfüllen.
+- Beim Öffnen einer Datei fragt die Anwendung nur noch nach einem Stand auf dem Gerät, wenn er zum selben Depot gehört. Hat dieser Stand ein anderes Passwort als die Datei, fragt sie danach.
+- Eine Datei, die mit v1118 gespeichert wurde, öffnen ältere Fassungen nur zum Lesen.
+- Angaben, die frühere Fassungen in der Datei gespeichert, aber nicht angezeigt haben, stehen jetzt einmal bei der Person unter „Weitere Angaben“. Dieses Feld ist danach als sensibel markiert.
+- Weitergaben mit einer Vereinbarung nennen unter „Weitergaben“, wenn nichts gesendet oder exportiert wurde oder der Empfang offen ist: „nicht bestätigt“, „Dokument nicht angenommen“, „Dokument nicht gesendet“ oder „Nicht exportiert“.
+- Für Entwicklerinnen und Entwickler: Ein Format-Modul kann Name und Geburtsdatum verlangen (`needsIdentity`). Fehlen sie oder sind sie nicht freigegeben, entsteht keine Datei, und die Anwendung nennt den Grund.
+- Für Entwicklerinnen und Entwickler: Ein eigenes Produkt lässt sich mit einer Rezeptdatei bauen, die außerhalb des Repositorys liegen kann. DEVELOPING.md beschreibt den Weg.
+
+### Behoben
+- Import: Wird dieselbe eigene Datei zweimal importiert, entstehen keine doppelten Einträge mehr.
+- Import aus FHIR: Eine Angabe wie „keine Allergien bekannt“ wird nicht mehr als Allergie eingetragen. Die Vorschau bietet sie als „Ausdrücklich keine Allergien“ an, wenn dazu kein Eintrag vorhanden ist.
+- Fristen an Feldern, das Ende der Notvertretung und Nachweise mit einem Datum ohne Uhrzeit gelten jetzt bis zum Ende des letzten Tages. Bisher konnten sie an diesem Tag schon als abgelaufen erscheinen.
+- Öffnet eine Person Ihr Depot mit einem eigenen Passwort, sieht sie jetzt auch Notfallkontakt, Hausarztpraxis und Vollmachten ihres Bereichs, sobald Sie die Depot-Datei mit v1118 gespeichert haben. Bisher konnten sie dort fehlen. Geschützte Angaben fehlen dort weiterhin.
+- Ist die Frist für die Datei eines Kindes im Pod abgelaufen, nennt die Anwendung das Datum und bietet einen anderen Ort an.
+
+### Sicherheit
+- VD-SEC-076 (hoch): Behoben in v1118.
+  Fehler: Fragte eine Anfrage nach einer noch leeren Liste, zum Beispiel nach Ausweisen, oder ergänzten Sie eine solche Liste unter „Selbst zusammenstellen“, wurden die Eingaben für den ersten Eintrag angezeigt, aber ohne Meldung nicht gespeichert. Betroffen sind die Fassungen ab v943 vor v1118.
+  Behebung: Dort steht jetzt der Knopf „Hinzufügen“. Er öffnet ein Fenster, in dem Sie den Eintrag speichern.
+  Abhilfe: Auf v1118 aktualisieren und Angaben, die Sie dort in eine leere Liste eingegeben haben, im Depot prüfen.
+- VD-SEC-077 (hoch): Behoben in v1118.
+  Fehler: Zeigte das Formular eine Angabe nach einer geänderten Antwort nicht mehr, konnte ein daraus erstelltes Dokument sie weiter nennen, auch Namen. Betroffen sind Fassungen vor v1118.
+  Behebung: Ein Dokument nennt keine Angabe mehr, die das Formular verbirgt. Das gilt auch in der Lese-App.
+  Abhilfe: Auf v1118 aktualisieren und betroffene Dokumente neu erstellen. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-078 (hoch): Behoben in v1118.
+  Fehler: Dateien und QR-Codes für Empfängerkreise mit „Im Notfall (Krankenhaus)“ oder „Bei Pflege (Heimaufnahme)“ enthielten auch Einträge zu Testament und Erbvertrag, zum Beispiel den Ablageort. Auch mit einem eigenen Passwort für eine andere Person konnten diese Einträge lesbar sein. Die Auswahl nannte das nicht. Betroffen sind Fassungen vor v1118.
+  Behebung: Diese Einträge sind dort nicht mehr enthalten.
+  Abhilfe: Auf v1118 aktualisieren und die Dateien und QR-Codes für diese Empfängerkreise neu erstellen. Die Depot-Datei einmal speichern, wenn darin ein eigenes Passwort für eine andere Person eingerichtet ist. Bereits weitergegebene Dateien und QR-Codes ändern sich dadurch nicht.
+- VD-SEC-079 (hoch): Behoben in v1118.
+  Fehler: War eine gespeicherte Bedingung für Weitergaben nicht lesbar, etwa beschädigt, galt sie als nicht festgelegt, und Angaben wurden ohne sie weitergegeben. Betroffen sind die Fassungen ab v718 vor v1118.
+  Behebung: Die Anwendung hält jede Weitergabe an, bis Sie die Bedingung neu wählen oder aufheben.
+  Abhilfe: Auf v1118 aktualisieren und in den Einstellungen unter „Bedingung für Weitergaben“ prüfen, ob Ihre Bedingung noch gesetzt ist.
+- VD-SEC-080 (hoch): Behoben in v1118.
+  Fehler: War dasselbe Depot in zwei Fenstern offen, konnte ein Fenster beim Speichern Änderungen aus dem anderen ohne Rückfrage überschreiben. Öffneten Sie eine ältere Datei mit dem Wiederherstellungs-Code, konnte sie einen neueren Stand auf dem Gerät ohne Rückfrage ersetzen. Eine Erfolgsmeldung konnte erscheinen, obwohl nicht gespeichert wurde. Betroffen sind Fassungen vor v1118.
+  Behebung: Die Anwendung prüft vor jedem Speichern, ob auf dem Gerät ein anderer Stand liegt. Sie überschreibt ihn nur, wenn Sie das ausdrücklich wählen. Eine Erfolgsmeldung erscheint erst, wenn geschrieben wurde.
+  Abhilfe: Auf v1118 aktualisieren. Wenn Sie ein Depot in zwei Fenstern bearbeitet oder eine ältere Datei mit dem Wiederherstellungs-Code geöffnet haben, die Angaben im Depot prüfen.
+- VD-SEC-081 (hoch): Behoben in v1118.
+  Fehler: Kannte die Vorlage den gespeicherten Inhalt eines Auswahlfelds nicht, war das Feld leer, und das nächste Speichern löschte den Inhalt. Betroffen sind Fassungen vor v1118.
+  Behebung: Der Inhalt bleibt ausgewählt, bis Sie etwas anderes wählen.
+  Abhilfe: Auf v1118 aktualisieren und leere Auswahlfelder mit einer früheren Sicherung vergleichen.
+- VD-SEC-082 (hoch): Behoben in v1118.
+  Fehler: Hatte ein Zusatzfeld in einer importierten Datei eine andere Form als im Depot, konnte der Import den Inhalt ohne Rückfrage ersetzen. Lautete eine Angabe in Datei und Depot gleich und unterschied sich trotzdem, zum Beispiel im Code, wurde die Angabe der Datei nicht übernommen und nicht genannt. Betroffen sind Fassungen vor v1118.
+  Behebung: Die Vorschau fragt nach oder nennt das Feld als nicht übernommen. Ohne Ihre Wahl bleibt der Inhalt im Depot.
+  Abhilfe: Auf v1118 aktualisieren, Zusatzfelder nach einem Import mit einer früheren Sicherung vergleichen und die Datei bei Bedarf noch einmal importieren.
+- VD-SEC-083 (hoch): Behoben in v1118.
+  Fehler: An drei Stellen gingen Eingaben ohne Meldung verloren. Beim Beantworten einer Anfrage, wenn Sie direkt in das nächste Feld tippten. Bei Fragen zu einem Eintrag, wenn der Text oder der Empfänger fehlte oder Sie zwischendurch eine neue Institution anlegten (ab v1047). Beim Abgeben eines Sub-Depots stand statt eines geänderten Empfängers der vorgeschlagene Name im Eintrag. Betroffen sind Fassungen vor v1118.
+  Behebung: Die Eingaben bleiben stehen, und beim Abgeben wird der eingegebene Empfänger gespeichert.
+  Abhilfe: Auf v1118 aktualisieren, Angaben aus Anfragen und Fragen zu Einträgen im Depot prüfen, bei abgegebenen Sub-Depots auch den Empfänger.
+- VD-SEC-085 (hoch): Behoben in v1118.
+  Fehler: Das Prüfwerkzeug für heruntergeladene Produktdateien (`tools/pruefsatz-pruefen.js` im öffentlichen Repository) konnte eine veränderte Datei ab Fassung v1117 als gültig melden. Betroffen ist das Werkzeug ab v1101 vor v1118. Die Anwendung selbst und die Prüfsummen in SECURITY.md sind nicht betroffen.
+  Behebung: Das Werkzeug prüft jetzt auch das Release-Manifest in der Datei.
+  Abhilfe: Das Werkzeug aus v1118 verwenden und Dateien ab Fassung v1117, die Sie nur mit einem älteren Werkzeug geprüft haben, noch einmal prüfen.
+- VD-SEC-086 (hoch): Behoben in v1118.
+  Fehler: Dateien der Exporte „Angaben für Behörden“ und „Angaben zu Verwaltung und Behörden“ konnten angeben, dass es eine weitere Wohnung gibt, obwohl alle Angaben dazu als sensibel zurückgehalten wurden. Die Angaben selbst standen nicht darin. Betroffen sind die Fassungen ab v1077 vor v1118, beim Export „Angaben zu Verwaltung und Behörden“ ab v1094.
+  Behebung: Werden alle Angaben zurückgehalten, nennt die Datei auch die weitere Wohnung nicht mehr.
+  Abhilfe: Auf v1118 aktualisieren. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+
 ## [v1.0.1117] – 2026-12-26
 
 ### Geändert

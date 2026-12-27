@@ -191,27 +191,27 @@ const FAELLE = [
     bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); u.umschlagTabelle[0].kdf.iterationen = 100000; return mitKopf(u); } },
   { datei: 'u11-iv-laenge.vivodepot', beschreibung: 'Ungültig: der IV einer Einheit hat 16 statt 12 Byte.',
     passwort: PW, erwartet: { urteil: 'ungueltig', codes: ['VDF-IV-LAENGE'] },
-    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); const a = Object.keys(u.einheiten)[0]; u.einheiten[a].iv = Buffer.alloc(16, 1).toString('base64'); return mitKopf(u); } },
+    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); const a = Object.keys(u.einheiten).pop(); u.einheiten[a].iv = Buffer.alloc(16, 1).toString('base64'); return mitKopf(u); } },
   { datei: 'u12-einheit-ohne-umschlag.vivodepot', beschreibung: 'Ungültig: zu einer Einheit fehlt im Anker-Eintrag der Umschlag.',
     passwort: PW, erwartet: { urteil: 'ungueltig', codes: ['VDF-PAARE'] },
-    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); delete u.umschlagTabelle[0].umschlaege[Object.keys(u.einheiten)[0]]; return mitKopf(u); } },
+    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); delete u.umschlagTabelle[0].umschlaege[Object.keys(u.einheiten).pop()]; return mitKopf(u); } },
   { datei: 'u13-umschlag-ohne-einheit.vivodepot', beschreibung: 'Ungültig: zu einem Umschlag fehlt die Einheit.',
     passwort: PW, erwartet: { urteil: 'ungueltig', codes: ['VDF-PAARE'] },
-    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); delete u.einheiten[Object.keys(u.einheiten)[0]]; return mitKopf(u); } },
+    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); delete u.einheiten[Object.keys(u.einheiten).pop()]; return mitKopf(u); } },
   { datei: 'u14-whc-form.vivodepot', beschreibung: 'Ungültig: das Feld „wiederherstellung“ trägt eine unbekannte Form.',
     passwort: PW, erwartet: { urteil: 'ungueltig', codes: ['VDF-WHC-FORM'] }, strenger: 'Der Kern übergeht eine Hülle fremder Form und öffnet die Datei mit dem Passwort (_whcFeldGueltig); nach dem Format ist das Feld falsch.',
     bauen: async (V) => { await grunddepot(V); await V.whcHuelleWickeln(PW, V.whcCodeErzeugen().slice(0, V.WHC_STELLEN)); const u = await V.depotSerialisieren(); u.wiederherstellung.form = 2; return mitKopf(u); } },
   { datei: 'u15-paar-entfernt.vivodepot', beschreibung: 'Ungültig: eine Einheit samt allen Umschlägen entfernt. Nur das Verzeichnis im Geheimteil fängt das.',
     passwort: PW, erwartet: { urteil: 'ungueltig', codes: ['VDF-VERZEICHNIS'] },
-    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); const a = Object.keys(u.einheiten)[0]; delete u.einheiten[a]; for (const e of u.umschlagTabelle) delete e.umschlaege[a]; return mitKopf(u); } },
+    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); const a = Object.keys(u.einheiten).pop(); delete u.einheiten[a]; for (const e of u.umschlagTabelle) delete e.umschlaege[a]; return mitKopf(u); } },
   { datei: 'u16-einheiten-vertauscht.vivodepot', beschreibung: 'Ungültig: zwei Einheiten samt Umschlägen gegeneinander vertauscht; die AAD bindet jede an ihre Adresse.',
     passwort: PW, erwartet: { urteil: 'ungueltig', codes: ['VDF-EINHEIT'] },
-    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); const [a, b] = Object.keys(u.einheiten);
+    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); const [a, b] = Object.keys(u.einheiten).reverse();
       [u.einheiten[a], u.einheiten[b]] = [u.einheiten[b], u.einheiten[a]];
       const um = u.umschlagTabelle[0].umschlaege; [um[a], um[b]] = [um[b], um[a]]; return mitKopf(u); } },
   { datei: 'u17-chiffrat-gekippt.vivodepot', beschreibung: 'Ungültig: ein Byte im Chiffrat einer Einheit gekippt.',
     passwort: PW, erwartet: { urteil: 'ungueltig', codes: ['VDF-EINHEIT'] },
-    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); const a = Object.keys(u.einheiten)[0];
+    bauen: async (V) => { await grunddepot(V); const u = await V.depotSerialisieren(); const a = Object.keys(u.einheiten).pop();
       const ct = Buffer.from(u.einheiten[a].ct, 'base64'); ct[5] ^= 0x01; u.einheiten[a].ct = ct.toString('base64'); return mitKopf(u); } },
   { datei: 'u18-geheimteil.vivodepot', beschreibung: 'Ungültig: der Geheimteil des Ankers entschlüsselt zu einem Text statt einem Objekt.',
     passwort: PW, erwartet: { urteil: 'ungueltig', codes: ['VDF-GEHEIMTEIL'] }, strenger: 'Der Kern fällt bei einem Geheimteil ohne Verzeichnis auf den Vergleich für Dateien vor dem 21.08.2026 zurück und öffnet.',

@@ -174,7 +174,7 @@ const FAELLE = [
             const iv = new Uint8Array(f.laenge);
             crypto.getRandomValues(iv);
             const kaputt = JSON.parse(JSON.stringify(v4));
-            const adr = Object.keys(kaputt.umschlagTabelle[0].umschlaege)[0];
+            const adr = Object.keys(kaputt.umschlagTabelle[0].umschlaege).pop();
             if (ziel === 'einheit') kaputt.einheiten[adr].iv = b64(iv);
             else kaputt.umschlagTabelle[0].umschlaege[adr].iv = b64(iv);
             let ergebnisTyp = 'KEIN WURF — Depot geladen', wurf = null;

@@ -10,7 +10,7 @@
    findet und geht.
    ════════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
-const { inLeisteKlicken, oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
+const { inLeisteKlicken, oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, rubrikOeffnen } = require('./helpers');
 
 test('der Weg nach draußen: Herausgeben-Tür → Anlass → Übersicht — wenige Zeilen, nicht das ganze Depot', async ({ page }) => {
   await oeffneApp(page);
@@ -20,8 +20,12 @@ test('der Weg nach draußen: Herausgeben-Tür → Anlass → Übersicht — weni
   await oeffneSektor(page, 'health');
   await page.fill('[data-edit="insuranceNumber"]', 'A123456780');
   await page.keyboard.press('Tab');
-  await page.fill('[data-edit="implantsProsthesesPacemakers"]', 'Hüft-TEP rechts');
-  await page.keyboard.press('Tab');
+  // Seit Schema 116 eine Liste: der erste Eintrag entsteht in der Zeile des Bereichs, beim Verlassen.
+  const geraete = '[data-feld-liste="implantsProsthesesPacemakers"]';
+  await rubrikOeffnen(page, geraete);
+  await page.fill('#content ' + geraete + ' [data-liste-inline] [data-eintrag-edit="device"]', 'Hüft-TEP rechts');
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await expect(page.locator('#content ' + geraete + ' .liste-eintraege li')).toHaveCount(1);
   await page.waitForTimeout(150);
 
   // Die Tür „Herausgeben" — ohne neuen Menüpunkt, sie gab es schon.

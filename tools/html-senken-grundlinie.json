@@ -1054,13 +1054,14 @@
   {
    "datei": "vivodepot.html",
    "funktion": "_wireEntryList",
-   "zeile": 80800,
-   "abdruck": "fb2c04d10e5122c5",
+   "zeile": 83092,
+   "abdruck": "385e0b7ce8afabc1",
    "anzahl": 1,
-   "code": "zeile.innerHTML = _entryInnerHTML(kind, chip)",
-   "grund": "Neue Zeile der Medikationsliste nach dem Speichern: jeder Wert der Zeile geht über escapeAttr (value, Platzhalter, aria-label), die übrigen Angaben über escapeHTML, der Knopftext über escapeAttr(STRINGS.chipWeg). Geschwister von _chipFelderVerdrahten (Entscheid 02.12.2026). Neu geprüft am 23.12.2026, als die Liste für jede Art von Eintrag gilt: Felder und Beschriftungen nennt die Art, Feldname, Klassen, Beschriftung und Beispiel gehen über escapeAttr oder escapeHTML, das Attribut ist ein fester Text im Kern.",
+   "code": "zeile.innerHTML = _entryInnerHTML(kind, chip, defs)",
+   "grund": "Neue Zeile der Medikationsliste nach dem Speichern: jeder Wert der Zeile geht über escapeAttr (value, Platzhalter, aria-label), die übrigen Angaben über escapeHTML, der Knopftext über escapeAttr(STRINGS.chipWeg). Geschwister von _chipFelderVerdrahten (Entscheid 02.12.2026). Neu geprüft am 23.12.2026, als die Liste für jede Art von Eintrag gilt: Felder und Beschriftungen nennt die Art, Feldname, Klassen, Beschriftung und Beispiel gehen über escapeAttr oder escapeHTML, das Attribut ist ein fester Text im Kern. Neu geprüft am 25.12.2026, als die Zeile den Knopf „Angaben“ bekam und nach dem Dialog neu gezeichnet wird: chipAngabenKnopfHTML setzt nur Texte aus STRINGS, über escapeAttr und escapeHTML; die Angaben selbst stehen in _entryRestHTML über escapeHTML.",
    "probe": [
-    "tests/medikation-seite.test.js"
+    "tests/medikation-seite.test.js",
+    "tests/entry-list-details.test.js"
    ]
   },
   {

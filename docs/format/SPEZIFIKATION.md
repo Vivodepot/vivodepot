@@ -37,7 +37,7 @@ Alle Zahlen und Kennungen dieses Formats an einer Stelle. Die Krypto-Parameter s
 | `einheitStufeBytes` | 1024 | Auffüllstufe einer Feld-Einheit |
 | `geheimPolsterZeichen` | 512 | Auffüllstufe eines Geheimteils |
 | `fachKennungPraefix` | Fach␠ | Kennung der Tabelleneinträge: „Fach 1“, „Fach 2“, … (␠ = Leerzeichen) |
-| `schemaVersionAktuell` | 114 | höchste beschriebene Schemastufe des Inhalts |
+| `schemaVersionAktuell` | 116 | höchste beschriebene Schemastufe des Inhalts |
 | `whcForm` | 1 | Form des Feldes `wiederherstellung` |
 | `whcSalzBytes` | 32 | Salz im Feld `wiederherstellung` |
 | `whcHuelleBytes` | 48 | Länge der Hülle im Feld `wiederherstellung` |
@@ -106,7 +106,7 @@ Eine Datei mit beiden Formen oder keiner ist ungültig, ebenso eine Form, die ni
 - `kdf.iterationen` MUSS `PBKDF2_ITERATIONS` sein. Die Anwendung liest das Feld nicht und leitet immer mit diesem Wert ab (U2-ADR-230). Eine Datei mit anderem Wert ist nicht in diesem Format geschrieben.
 - `umschlaege` trägt für **jede** Adresse aus `einheiten` einen Eintrag. Für Adressen, die dieser Eintrag nicht öffnen darf, steht dort eine Attrappe: Zufallsbytes in derselben **Byte-Länge** wie ein echter Umschlag (`iv` 12 Byte, `ct` so lang wie ein echtes `ct`). Sonst verriete die Zahl oder die Länge der Umschläge, welche und wie viele Einheiten ein Fach öffnet. Alle Umschläge einer Datei MÜSSEN darum gleich lang sein; ein Leser prüft das ohne Passwort (`VDF-ATTRAPPE`).
 - `geheim` entschlüsselt zu `{ name, ortHinweis, stand, adressen, giltBis?, vertretung?, ortGebunden?, fremdHash?, whcHash?, inhaltHash?, polster }`:
-  - `adressen` ist das **Verzeichnis** der Adressen, die dieser Eintrag öffnet. Weil es verschlüsselt ist, kann niemand eine Einheit samt Umschlag entfernen, ohne dass es auffällt.
+  - `adressen` ist das **Verzeichnis** der Adressen, die dieser Eintrag öffnet. Weil es verschlüsselt ist, kann niemand eine Einheit samt Umschlag entfernen, ohne dass es beim Öffnen dieses Eintrags auffällt.
   - `giltBis` (Datum `JJJJ-MM-TT`, nur an einem Fach): danach öffnet das Fach nicht mehr (U2-ADR-452).
   - `ortGebunden`, `fremdHash` und `whcHash`: die Klartext-Bindung (Abschnitt 8.3).
   - `inhaltHash` (seit 14.12.2026): Base64 von SHA-256 über die Liste `[Adresse, Einheit, Umschlag]` aller Adressen des Verzeichnisses, nach Adresse sortiert, als kanonisches JSON wie bei `fremdHash` (Einheit aus `einheiten`, Umschlag aus den `umschlaege` dieses Eintrags). Weicht er ab, stammen Einheiten oder Umschläge aus einer anderen Fassung, und der Eintrag öffnet nicht. Ein Geheimteil ohne `inhaltHash` stammt von vorher und wird darin nicht geprüft.
@@ -161,6 +161,11 @@ fachKey    = AES-GCM-Entschlüsseln(fachSchluessel, tuerKey, AAD des Eintrags)  
 ```
 
 `fachKey` öffnet `geheim` und die Umschläge dieses Eintrags. `kdf.tuerSalt` fehlt bei Fächern, die vor dem 21.08.2026 eingerichtet wurden, auch in später geschriebenen Dateien.
+
+**Eigene Listen der Fächer (seit 23.12.2026).** Trägt ein Fach eine Liste gekürzt (`menschen`, `institutionen`, `advanceCare.provisionInstruments`), steht sie in einer eigenen Einheit. Ihre Adresse entsteht nach 4.3 aus `fach:<platz>:<name>`. `<platz>` zählt beim Schreiben ab 1 die Fächer der Kreise, danach die übrigen Einträge; die Kennung taugt dafür nicht, zwei Kreise können dieselbe tragen. Jede dieser Einheiten ist mindestens so lang wie die volle Liste. Entschlüsselt trägt sie `name` und `wert` wie jede Einheit.
+- Je Tabelleneintrag ab 2 und je Liste steht genau eine solche Einheit in der Datei, auch für Attrappen. Die Einheiten einer Liste sind gleich lang. Öffnet kein Fach eine davon, trägt sie die volle Liste.
+- Das Verzeichnis eines Fachs nennt für einen Namen entweder die volle oder die eigene Einheit, nie beide.
+- Eintrag 1 trägt für sie einen echten Umschlag, sein Verzeichnis nennt sie nicht. Ein Leser DARF sie NICHT in den Inhalt der Inhaberin aufnehmen. Sie stehen in der Datei vor den übrigen Einheiten.
 
 ### 4.6 · AAD
 
@@ -224,7 +229,7 @@ Der entschlüsselte Inhalt ist ein JSON-Objekt:
 1. Salze: `pbkdf2.salt` (16 Byte) und `depotSalt` (32 Byte), kryptographisch zufällig. Sie bleiben, bis das Passwort wechselt.
 2. Schlüssel ableiten (4.1 bis 4.3).
 3. **Form 3:** den ganzen Inhalt verschlüsseln. **Form 4:**
-   - Den Inhalt zerlegen, jede Einheit auffüllen (3.1) und mit eigenem Inhaltsschlüssel verschlüsseln.
+   - Den Inhalt zerlegen, die eigenen Listen der Fächer bilden (4.5), jede Einheit auffüllen (3.1) und mit eigenem Inhaltsschlüssel verschlüsseln.
    - Den Inhaltsschlüssel für jeden Eintrag wickeln, der die Einheit öffnet. Für alle anderen Einträge eine Attrappe derselben Byte-Länge einsetzen.
    - Je Eintrag den Geheimteil mit Verzeichnis und Polster schreiben.
 4. Klartextfelder setzen und ihre Bindung in jeden Geheimteil schreiben (8.3).

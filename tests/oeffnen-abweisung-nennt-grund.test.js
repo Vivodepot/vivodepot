@@ -82,3 +82,13 @@ test('[Öffnen·Abweisung·Klasse·Gegenprobe] ein falsches Passwort heißt weit
   assert.ok(wurf, 'mit falschem Passwort geht die Datei nicht auf');
   assert.equal(V.oeffnenAbweisungText(wurf), V.STRINGS.entsperrPasswortFalsch);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Öffnen·Abweisung·Klasse·Quelldateien] keine Quelldatei setzt die Meldung zum falschen Passwort, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /entsperrPasswortFalsch/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('migrations/earlier-app.js', "host.zeigeFehler('entsperrPasswortFalsch');") });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('migrations/earlier-app.js:'));
+});

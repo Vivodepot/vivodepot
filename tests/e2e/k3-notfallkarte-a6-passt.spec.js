@@ -54,6 +54,28 @@ test('[K3·A6] alle neuen Felder maximal gefüllt: die Notfallkarte bleibt eine 
   expect(r.seiten, 'die Karte passt auf eine A6-Seite (' + r.zeilen + ' Zeilen)').toBe(1);
 });
 
+/* Zwei Geräte dazu (Schema 116, 26.12.2026): Die volle Karte geht auf eine zweite Seite. Gekürzt wird dafür nichts, was in der Not zählt:
+   Beide Geräte stehen ganz da, die Freitexte behalten ihre 160 Zeichen, und jede Angabe ist wirklich gezeichnet. */
+test('[K3·A6·Geräte] zwei Geräte dazu: jede Angabe steht ganz auf der Karte, auf höchstens zwei Seiten', async ({ page }) => {
+  await vollBefuellt(page);
+  const r = await page.evaluate(() => {
+    const O = window.__vdOeffentlich;
+    O.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { device: 'Herzschrittmacher', since: '2019', typeDesignation: 'Beispielmodell Langform, Beispielfirma Medizintechnik' });
+    O.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { device: 'Künstliches Hüftgelenk rechts', since: 'ca. 2021', typeDesignation: 'Beispielprothese, Beispielfirma' });
+    const zeilen = O.cardModel(), doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a6' }), gezeichnet = [], text = doc.text;
+    doc.text = function (t, ...rest) { gezeichnet.push(...[].concat(t)); return text.call(this, t, ...rest); };
+    O.drawCardSheet(doc, zeilen, O.cardMeta(), null);
+    const ohneLeer = (s) => String(s).replace(/[\s\u00a0]+/g, ''), blatt = ohneLeer(gezeichnet.join(''));
+    return { seiten: doc.internal.getNumberOfPages(), geraete: String((zeilen.find((z) => z.feld === 'implantsProsthesesPacemakers') || {}).wert),
+      gekuerzt: zeilen.filter((z) => /vollständig in der Datei/.test(String(z.wert))).length,
+      fehlt: zeilen.filter((z) => String(z.wert).split(/[;·]/).some((teil) => !blatt.includes(ohneLeer(teil)))).map((z) => z.feld) };
+  });
+  for (const teil of ['Herzschrittmacher', '2019', 'Beispielmodell Langform, Beispielfirma Medizintechnik', 'Künstliches Hüftgelenk rechts', 'ca. 2021', 'Beispielprothese, Beispielfirma']) expect(r.geraete).toContain(teil);
+  expect(r.gekuerzt, 'nur die beiden Freitexte sind gekürzt').toBe(2);
+  expect(r.fehlt, 'jede Angabe des Modells ist gezeichnet').toEqual([]);
+  expect(r.seiten).toBeLessThanOrEqual(2);
+});
+
 test('[K3·A6·Rot-Beweis] dieselbe Messung erkennt den Umbruch, wenn der Inhalt die Seite sprengt', async ({ page }) => {
   await vollBefuellt(page);
   const seiten = await page.evaluate((lang) => {

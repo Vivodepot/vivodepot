@@ -146,3 +146,13 @@ test('[OID4VP·Schnitt·Rot-Beweis] eine Funktion hinter das Ende der Spanne ver
   const verschoben = text.slice(0, fn) + ende + '\n' + text.slice(fn, e) + text.slice(e + ende.length);
   assert.ok(spurenNachSchnitt(verschoben, namen).includes('_oid4vpJwsPruefen'));
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[OID4VP·Schnitt·Quelldateien] keine Quelldatei trägt einen Bezeichner des Spikes, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /\b_oid4vp\w*/i;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('crypto/openid4vp.js', 'const x = _oid4vpJwsPruefen;') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('crypto/openid4vp.js:'));
+});

@@ -169,7 +169,7 @@
  ],
  "eimer": {
   "struktur": {
-   "bytes": 280822
+   "bytes": 282635
   },
   "satz": {
    "bytes": 2524
@@ -6203,6 +6203,39 @@
    "auf": 280822,
    "daneben": {},
    "grund": "Liste der Ausgabestellen für das Release-Manifest: Bezeichner und Kennung im Kern, kein Text",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 280822,
+   "auf": 281603,
+   "daneben": {},
+   "grund": "Prüfpunkt des Speicherns meldet nur Geschriebenes, Konfliktprüfung in der Schreib-Transaktion, Stand-Marke nach jedem Öffnen, eigener Satz nach unbestätigtem Download",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 281603,
+   "auf": 282009,
+   "daneben": {},
+   "grund": "Startfrage beim Öffnen einer Datei: Passwort- oder Codefrage für den Gerätestand, Bestätigung vor dem Ersetzen, Zusammenführen bis zur Antwort",
+   "laengste": {
+    "einzel": 0,
+    "lauf": 64
+   }
+  },
+  {
+   "ziel": "struktur",
+   "von": 282009,
+   "auf": 282635,
+   "daneben": {},
+   "grund": "Zug v1118: Speichern meldet nur, was angekommen ist, Startkonflikt, Geräte-Liste, Tor für Name und Geburtsdatum aus dem Modul, Messwerte im Patientenkurzdossier",
    "laengste": {
     "einzel": 0,
     "lauf": 64

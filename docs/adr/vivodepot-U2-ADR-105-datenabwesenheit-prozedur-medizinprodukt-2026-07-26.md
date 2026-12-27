@@ -179,6 +179,25 @@ herkunft: invariante
 pruefung: tests/fhir-ips-impfungen.test.js#[IPS·Impfungen] die Impfung steht als EIN Immunization in der Sektion 11369-6, nach den Regeln des Profils
 ```
 
+## Nachtrag 25.12.2026 — „No known …“ beim Import
+
+Die Angabe „Ausdrücklich keine …“ geht seit dem 12.08.2026 mit einem SNOMED-CT-Code hinaus. Beim Import wurde aus demselben Code ein
+Eintrag, etwa eine Allergie „No known allergy“. Jetzt liest der Import sie als dieselbe Angabe, für alle fünf Felder. Die Codes stehen
+im Format-Modul (`reading.none`): die von IPS 2.0 und die von IPS 1.1.0 (`absent-unknown-uv-ips`).
+
+- Die Vorschau zeigt die Angabe; gesetzt wird sie erst mit der Übernahme.
+- Ein Eintrag geht vor. Steht in der Datei oder im Depot etwas zum Feld, oder ist die Angabe widerlegt, wird sie genannt und nicht übernommen.
+- „No information about …“ ist weder ein Eintrag noch „keine“ und wird genannt.
+- Eine Teilaussage wie „no known food allergy“ bleibt der Text der Quelle.
+
+```konformitaet
+aussage:  Ein Code „nichts vorhanden“ an einer FHIR-Ressource wird beim Import zur Angabe „Ausdrücklich keine …“ und nie zu einem
+          Eintrag; ein vorhandener Eintrag geht vor.
+zustand:  geprüft
+herkunft: invariante
+pruefung: tests/fhir-reader.test.js#[FHIR reader·None] what our own output says of all five fields comes back as the same statement, and no entry arises
+```
+
 ---
 
 *Vivodepot GmbH · Berlin · 26.07.2026 (Stück 2: 09.08.2026)*

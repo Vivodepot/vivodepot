@@ -408,3 +408,13 @@ test('[Sicherbarkeit·Kern vor dem Wagen·Rot-Beweis] ohne Versionstor schriebe 
   if (schemaAlt < SCHEMA_HEUTE) await assert.rejects(altKernRundweg(['ohneVersionstor']), 'Schemasprung ohne Versionstor: die Probe ist rot');
   await assert.rejects(altKernRundweg(['gleichesSchema', 'seedVerlieren']), /Seed hat den alten Kern/, 'gleiches Schema, Seed verloren: die Probe ist rot');
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Antwort-Seed·Quelldateien] keine Quelldatei nennt den Seed oder sein Feld, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /antwortSeed|ANTWORT_SEED_FELD/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('crypto/answer-key.js', 'const x = host.data.antwortSeed;') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('crypto/answer-key.js:'));
+});

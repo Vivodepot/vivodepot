@@ -171,3 +171,16 @@ test('[Empfangs-Schlüssel] der Rückweg trägt: der öffentliche Teil steht in 
   const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: eph.publicKey }, priv, 256));
   assert.equal(Buffer.from(a).toString('hex'), Buffer.from(b).toString('hex'));
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+const ERLAUBT_IN_QUELLDATEIEN = [
+  { file: 'crypto/openid4vp.js', part: "exportKey('jwk', ephemeral.publicKey)" },   // der öffentliche Teil eines Einmalschlüssels
+];
+test('[Empfangs-Schlüssel·Quelldateien] keine Quelldatei holt einen privaten Schlüssel heraus, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /exportKey/;
+  assert.deepEqual(sourceFindings(muster, { allowed: ERLAUBT_IN_QUELLDATEIEN }), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('crypto/openid4vp.js', "const k = await host.webCrypto.subtle.exportKey('jwk', ephemeral.privateKey);"), allowed: ERLAUBT_IN_QUELLDATEIEN });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('crypto/openid4vp.js:'));
+});

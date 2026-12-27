@@ -1658,6 +1658,8 @@ var _calls = (typeof FORMAT_CALLS !== 'undefined' ? FORMAT_CALLS : {});
   depotMenueOffen, depotMenueOeffnen, depotMenueSchliessen, depotMenueToggle,
   // Persistenz Stück 5 (U2-ADR-031-Nachtrag, 08.08.2026) — vierter Zustand „fehlgeschlagen"
   markiereSpeichernFehlgeschlagen, speichernOderFehlschlagMarkieren,
+  speichernErgebnis: (typeof speichernErgebnis !== 'undefined' ? speichernErgebnis : undefined),
+  stillGesichertMelden: (typeof stillGesichertMelden !== 'undefined' ? stillGesichertMelden : undefined),
   // Gesamtumbau (Nachtrag 08.08.2026) — Zug 1 (Ausweg-Schwelle), Zug 2 (Funktionsprobe), Zug 3 (Fehlermeldung)
   SPEICHER_FEHLSCHLAG_SCHWELLE_WIEDERHOLT,
   _speicherFehlschlagAnzahlInFolge: () => _speicherFehlschlagAnzahlInFolge,
@@ -1694,6 +1696,7 @@ var _calls = (typeof FORMAT_CALLS !== 'undefined' ? FORMAT_CALLS : {});
   stickWegGilt: (typeof stickWegGilt !== 'undefined' ? stickWegGilt : undefined),
   browserKopieRaeumenModell: (typeof browserKopieRaeumenModell !== 'undefined' ? browserKopieRaeumenModell : undefined),
   browserKopieRaeumen: (typeof browserKopieRaeumen !== 'undefined' ? browserKopieRaeumen : undefined),
+  _setzeDateiBindung: (h) => { _dateiHandle = h; _dateiName = h && h.name; },   // wie _ablageortGemerktUebernehmen: der gemerkte Ort wird das Ziel
   _stickRaeumenFehlgeschlagenMelden: (typeof _stickRaeumenFehlgeschlagenMelden !== 'undefined' ? _stickRaeumenFehlgeschlagenMelden : undefined),
   depotInternSichern, depotPersistieren,
   persistAnfragen, exportErinnerungModell, exportErinnerungVielleichtZeigen,

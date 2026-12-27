@@ -200,3 +200,13 @@ test('[Barriere·M5·Klasse] kein Handler im Kern führt schon beim Drücken der
 test('[Barriere·M5·Rot-Beweis] eine Auswahl beim Drücken wird gefunden', () => {
   assert.equal(drueckenBefund('li.onmousedown = (e) => { try { e.preventDefault(); } catch (_) {} waehleZeile(li); };').length, 1);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Chip-Eingabe·Klasse·Quelldateien] keine Quelldatei hängt eine Bedienung an die Seite, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /\.on[a-z]+\s*=(?!=)|addEventListener/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('outputs/text-for-number.js', 'host.knopf.onmousedown = () => {};') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('outputs/text-for-number.js:'));
+});

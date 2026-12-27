@@ -265,6 +265,167 @@ test('[Fragen·Blatt·Rot-Beweis] das Blatt für die Bank trägt keine Medikatio
   assert.deepEqual(leer.details, [], 'ein leerer Ausschnitt trägt keine Angabe');
 });
 
+/* FRAGE-TEXT-GEHT-VERLOREN (23.12.2026): Was in „Neue Frage“ oder in einer angefangenen Antwort steht, bleibt, bis die Person es
+   übernimmt oder ausdrücklich verwirft. Der DOM-Stub hält keine Elemente; darum liest diese Probe das HTML des jeweils geöffneten
+   Fensters in einen kleinen Baum und bedient ihn wie eine Person: tippen, Knopf, Hauptknopf, Schließen. Jedes Öffnen baut den
+   Baum neu, wie ui.modal es im Browser tut. */
+const OHNE_ENDE = new Set(['input', 'br', 'img', 'hr']);
+class Knoten {
+  constructor(name, attribute) { this.name = name; this.attribute = attribute; this.kinder = []; this.eltern = null; this.meldungen = []; this._wert = attribute.value || ''; this.open = false; }
+  alle() { return this.kinder.flatMap((k) => [k, ...k.alle()]); }
+  passt(sel) {
+    return sel.split(',').some((s) => {
+      const m = /^(\w+)?(?:\.([\w-]+))?(?:\[([\w-]+)(?:="([^"]*)")?\])?$/.exec(s.trim());
+      return !!m && (!m[1] || m[1] === this.name) && (!m[2] || String(this.attribute.class || '').split(' ').includes(m[2]))
+        && (!m[3] || (m[3] in this.attribute && (m[4] === undefined || this.attribute[m[3]] === m[4])));
+    });
+  }
+  querySelectorAll(sel) { return this.alle().filter((k) => k.passt(sel)); }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  getAttribute(a) { return a in this.attribute ? this.attribute[a] : null; }
+  setAttribute(a, w) { this.attribute[a] = String(w); }
+  removeAttribute(a) { delete this.attribute[a]; }
+  hasAttribute(a) { return a in this.attribute; }
+  closest(sel) { for (let k = this; k; k = k.eltern) if (k.passt(sel)) return k; return null; }
+  insertAdjacentElement(ort, el) { this.meldungen.push(el); }
+  addEventListener() {}
+  focus() { this.fokus = true; }
+  // Eine Auswahl trägt nur, was sie anbietet, und steht ohne Wahl auf ihrem ersten Eintrag.
+  get value() { if (this.name !== 'select') return this._wert; const o = this.querySelectorAll('option').map((x) => x.getAttribute('value')); return o.includes(this._wert) ? this._wert : (this._gesetzt ? '' : (o[0] || '')); }
+  set value(w) { this._wert = String(w); this._gesetzt = true; }
+}
+function baum(html) {
+  const wurzel = new Knoten('wurzel', {});
+  let da = wurzel;
+  for (const m of String(html).matchAll(/<(\/)?(\w+)((?:"[^"]*"|[^>"])*)>/g)) {
+    if (m[1]) { if (da.eltern) da = da.eltern; continue; }
+    const attribute = {};
+    for (const a of m[3].matchAll(/([\w-]+)(?:="([^"]*)")?/g)) attribute[a[1]] = a[2] === undefined ? '' : a[2];
+    const k = new Knoten(m[2], attribute);
+    k.eltern = da; da.kinder.push(k);
+    if (!OHNE_ENDE.has(m[2]) && !/\/\s*$/.test(m[3])) da = k;
+  }
+  return wurzel;
+}
+// Das offene Fenster: `f.opt` sind seine Angaben, `f.box` sein Baum, `f.zu` steht nach dem Schließen auf true.
+function fensterBedienen(k) {
+  const f = { opt: null, box: null, zu: true, geaendert: false };
+  const box = k.document.getElementById('modal-inhalt');
+  box.querySelector = (sel) => (f.box ? f.box.querySelector(sel) : null);
+  box.querySelectorAll = (sel) => (f.box ? f.box.querySelectorAll(sel) : []);
+  k.V.ui.modal = (opt) => {
+    f.opt = opt; f.box = baum(opt.koerperHTML); f.zu = false; f.geaendert = false;
+    box.oninput = () => { f.geaendert = true; };
+    return () => {};
+  };
+  f.schliessen = () => { f.zu = true; f.box = null; };
+  f.hauptknopf = () => f.opt.onPrimaer(f.schliessen);
+  // Wie in ui.modal: erst onAbbrechen, dann zu. Danach läuft, was aufgeschoben wurde.
+  f.abbrechen = async () => { if (f.opt.onAbbrechen) f.opt.onAbbrechen(); f.schliessen(); await new Promise((r) => setTimeout(r, 5)); };
+  f.feld = (sel) => { const el = f.box && f.box.querySelector(sel); assert.ok(el, 'im Fenster steht ' + sel); return el; };
+  return f;
+}
+const TEXT = 'Darf ich das Mittel mit Milch nehmen?';
+
+test('[Fragen·Textverlust] ohne Empfänger bleibt der Text stehen, das fehlende Feld ist benannt', async () => {
+  const k = await frischesDepot();
+  const { V } = k;
+  V.getData().menschen.length = 0;   // auch die Person selbst steht nicht zur Wahl
+  const f = fensterBedienen(k);
+  V.flowFragenDialog('health', 'medicationOngoing');
+  f.feld('[data-frage-neu-text]').value = TEXT;
+  f.hauptknopf();
+  assert.equal(f.zu, false, 'das Fenster bleibt offen');
+  assert.equal(f.feld('[data-frage-neu-text]').value, TEXT, 'der Text steht noch da');
+  const an = f.feld('[data-frage-neu-an]');
+  assert.equal(an.getAttribute('aria-invalid'), 'true', '„An“ ist als fehlend markiert');
+  assert.equal(an.meldungen[0].textContent, V.STRINGS.feldFehlerPflicht, 'mit einem sichtbaren Satz');
+  assert.equal(an.fokus, true);
+  assert.deepEqual(V.getData().fragen, [], 'gespeichert ist nichts Halbes');
+  // Gegenprobe: fehlt der Text, ist der Text benannt und nicht „An“.
+  f.feld('[data-frage-neu-text]').value = '';
+  f.hauptknopf();
+  assert.equal(f.feld('[data-frage-neu-text]').getAttribute('aria-invalid'), 'true');
+});
+
+test('[Fragen·Textverlust] nach „Neue Stelle“ steht der Text noch da, angelegt wie abgebrochen', async () => {
+  const k = await depotMitKontoUndStellen();
+  const { V, apotheke } = k;
+  const offen = V.frageAnlegen({ ziel: { bereich: 'health', feld: 'medicationOngoing' }, frage: 'Wie lange?', an: { ref: apotheke }, gestellt: '2026-11-06' });
+  const zweite = V.frageAnlegen({ ziel: { bereich: 'health', feld: 'medicationOngoing' }, frage: 'Wie oft?', an: { ref: apotheke }, gestellt: '2026-11-06' });
+  const f = fensterBedienen(k);
+  V.flowFragenDialog('health', 'medicationOngoing');
+  assert.equal(f.geaendert, false, 'ein frisch geöffnetes Fenster gilt nicht als geändert');
+  f.feld('[data-frage-neu-text]').value = TEXT;
+  f.feld('[data-frage-neu-an]').value = apotheke;
+  f.feld('.frage-antwort-form').open = true;
+  f.feld('[data-frage-antwort]').value = 'Angefangene Antwort';
+  // Getippt und wieder zugeklappt: auch das ist eine angefangene Antwort.
+  const formZu = () => f.feld('[data-frage-id="' + zweite + '"]').querySelector('.frage-antwort-form');
+  formZu().querySelector('[data-frage-antwort]').value = 'Zugeklappte Antwort';
+
+  // Abgebrochen: das Fenster steht wieder da, wie es war.
+  f.feld('[data-frage-neue-stelle]').onclick();
+  assert.equal(f.opt.titel, V.STRINGS.refNeueInstitutionTitel, 'Vorbedingung: das Fenster für die neue Stelle ist offen');
+  await f.abbrechen();
+  assert.equal(f.zu, false, 'der Fragen-Dialog ist wieder offen');
+  assert.equal(f.feld('[data-frage-neu-text]').value, TEXT);
+  assert.equal(f.feld('[data-frage-neu-an]').value, apotheke, 'die Wahl davor gilt weiter');
+  assert.equal(f.geaendert, true, 'Schließen fragt nach, bevor der Text verworfen wird');
+
+  // Angelegt: Text und angefangene Antwort stehen da, die neue Stelle ist gewählt.
+  f.feld('[data-frage-neue-stelle]').onclick();
+  f.feld('[data-edit="name"]').value = 'Praxis am Probeplatz';
+  f.hauptknopf();
+  const praxis = V.getData().institutionen.find((i) => i.name === 'Praxis am Probeplatz');
+  assert.ok(praxis, 'die Stelle ist angelegt');
+  assert.equal(f.feld('[data-frage-neu-text]').value, TEXT);
+  assert.equal(f.feld('[data-frage-neu-an]').value, praxis.id);
+  assert.equal(f.feld('[data-frage-antwort]').value, 'Angefangene Antwort');
+  assert.equal(f.feld('.frage-antwort-form').open, true);
+  assert.equal(formZu().querySelector('[data-frage-antwort]').value, 'Zugeklappte Antwort');
+  assert.equal(formZu().open, false, 'zugeklappt bleibt zugeklappt');
+
+  // Übernommen: die Frage steht im Register, das Feld ist leer, die angefangene Antwort bleibt.
+  f.hauptknopf();
+  const neu = V.getData().fragen.find((x) => x.id !== offen && x.id !== zweite);
+  assert.equal(neu.frage, TEXT);
+  assert.deepEqual({ ...neu.an }, { ref: praxis.id });
+  assert.equal(f.feld('[data-frage-neu-text]').value, '');
+  assert.equal(f.box.querySelectorAll('[data-frage-antwort]').filter((el) => el.value === 'Angefangene Antwort').length, 1);
+});
+
+test('[Fragen·Textverlust·Rot-Beweis] mit dem alten Hauptknopf und ohne Zurückschreiben ist der Text weg', async () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  let quelle = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const tauschen = (neu, alt) => { assert.equal(quelle.split(neu).length, 2, 'die Stelle steht genau einmal im Kern: ' + neu.trim().slice(0, 60)); quelle = quelle.replace(neu, () => alt); };
+  tauschen("    onPrimaer: () => {\n      const box = _questionBox();", "    onPrimaer: (schliessen) => {\n      const box = _questionBox();");
+  tauschen('      if (fehlt) { feldFehlerSetzen(fehlt, STRINGS.feldFehlerPflicht); if (fehlt.focus) fehlt.focus(); return; }\n', '      if (fehlt) { schliessen(); return; }\n');
+  tauschen('  _questionDraftWrite(entwurf);\n}', '}');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fragen-textverlust-'));
+  const datei = path.join(dir, 'vivodepot.html');
+  fs.writeFileSync(datei, quelle);
+  try {
+    const k = ladeKern({ htmlPfad: datei, backen: true });
+    const { V } = k;
+    await V.depotAnlegen(PW);
+    V.akteurSelbstErklaeren('Testerin');
+    V.getData().menschen.length = 0;
+    const f = fensterBedienen(k);
+    V.flowFragenDialog('health', 'medicationOngoing');
+    f.feld('[data-frage-neu-text]').value = TEXT;
+    f.hauptknopf();
+    assert.equal(f.zu, true, 'das Fenster schließt, der Text ist weg');
+    assert.deepEqual(V.getData().fragen, [], 'und nirgends gespeichert');
+    V.flowFragenDialog('health', 'medicationOngoing');
+    f.feld('[data-frage-neu-text]').value = TEXT;
+    f.feld('[data-frage-neue-stelle]').onclick();
+    f.feld('[data-edit="name"]').value = 'Praxis am Probeplatz';
+    f.hauptknopf();
+    assert.equal(f.feld('[data-frage-neu-text]').value, '', 'nach „Neue Stelle“ ist das Feld leer');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('[Fragen·Oberfläche] der Druck des Blatts ist eine Weitergabe mit Nachfrage', () => {
   const { AUSGABEWEGE_EINORDNUNG: EINORDNUNG } = require('../tools/lib/ausgabewege-einordnung.js');
   const e = (EINORDNUNG || {}).openQuestionSheet;

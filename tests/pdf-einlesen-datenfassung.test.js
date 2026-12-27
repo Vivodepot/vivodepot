@@ -150,6 +150,9 @@ test('[PDF-Einlesen·IPS] Automatisch erkennen: ein profiliertes IPS im Anhang g
   assert.deepEqual(eintragKern(neuB[0]), eintragKern(neuA[0]), 'das Original ist dasselbe wie aus der Datei');
   assert.equal(neuB[1].mime, 'application/pdf');
   assert.equal(neuB[1].dateiname, 'kurzakte.pdf');
+  for (const k of [a, b]) await k.V._internAutoSpeichernAbschluss();   // die Rückmeldung kommt erst nach dem stillen Sichern
+  await new Promise((r) => setTimeout(r, 0));
+  assert.ok(a.toasts.some((t) => t.art === 'ok'), 'Vorbedingung: die Datei meldet das Ablegen');
   assert.deepEqual(b.toasts.filter((t) => t.art === 'ok').map((t) => t.text).slice(0, 1), a.toasts.filter((t) => t.art === 'ok').map((t) => t.text).slice(0, 1), 'dieselbe Rückmeldung wie bei der Datei');
 });
 

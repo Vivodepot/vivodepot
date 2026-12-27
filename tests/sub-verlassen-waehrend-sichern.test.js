@@ -87,10 +87,20 @@ test('[Klasse·Rücktausch] kein Sichern-Weg tauscht data auf den Anker, also gi
 });
 
 test('[Klasse·Rücktausch·Rot-Beweis] ein wieder eingebauter Tausch mit ungesichertem Rücktausch wird gefunden', () => {
-  const stelle = '    let _idbMarke;\n    try { _idbMarke = await depotInIdbSichern(anker); }';
+  const stelle = '    let _idbMarke;\n    try { _idbMarke = await depotInIdbSichern(anker, optionen); }';
   assert.ok(KERN.includes(stelle), 'Anker der Pflanzung gefunden');
   const kaputt = KERN.replace(stelle, '    const _subData = data; data = _ankerData;\n    try { await depotInIdbSichern(); } finally { data = _subData; }\n' + stelle);
   const b = befund(kaputt);
   assert.equal(b.tausch, 1);
   assert.equal(b.ungesichert, 1, 'der ungesicherte Rücktausch wird als solcher erkannt');
+});
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Klasse·Rücktausch·Quelldateien] keine Quelldatei tauscht data oder kennt den Sub-Kontext, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /_subData|aktiverSubKontext/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('crypto/answer-key.js', 'const _subData = data;') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('crypto/answer-key.js:'));
 });

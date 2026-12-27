@@ -75,7 +75,7 @@ test('[Fach·Oberste-Einheit·Klasse] jede nicht leere oberste Angabe im Fach st
   assert.deepEqual(mehr, [], 'das Fach trägt oberste Angaben, die der Zuschnitt so nicht trägt');
 });
 
-test('[Fach·Oberste-Einheit·Rot-Beweis] ohne den Vergleich jeder Einheit trägt das Fach das Personen-Register', async () => {
+test('[Fach·Oberste-Einheit·Rot-Beweis] ohne den Vergleich jeder Einheit trägt das Fach die Situationen', async () => {
   const html = fs.readFileSync(KERN, 'utf8');
   assert.equal(html.split(VERGLEICH_ZEILE).length, 2, 'der Vergleich steht nicht mehr an seinem Ort — die Probe muss nachgezogen werden');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fach-einheiten-'));
@@ -83,7 +83,8 @@ test('[Fach·Oberste-Einheit·Rot-Beweis] ohne den Vergleich jeder Einheit träg
     const ohne = path.join(dir, 'vivodepot.html');
     fs.writeFileSync(ohne, html.replace(VERGLEICH_ZEILE, ''));
     const { fach } = await fachOeffnen({ htmlPfad: ohne, backen: true });
-    assert.match(w(fach), /MARKER-EINHEIT-MENSCH/, 'ohne den Vergleich öffnet das Fach das Personen-Register — die Probe sieht den Befund');
+    // Das Personen-Register steht seit dem 23.12.2026 in einer eigenen, gekürzten Einheit (tests/fach-eigene-listen.test.js).
+    assert.match(w(fach), /MARKER-EINHEIT-SITUATION/, 'ohne den Vergleich öffnet das Fach die Situationen — die Probe sieht den Befund');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

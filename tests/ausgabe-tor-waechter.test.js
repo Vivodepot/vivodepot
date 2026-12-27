@@ -41,6 +41,9 @@ const AUSGABEWEGE = [
   { funktion: 'empfaengerZuschnittModell', grund: 'Datei für einen Kreis, QR, Namen fürs Fach; auch der weite Baustein (U2-ADR-156 §3, Nachtrag 03.11.2026)',
     ueber: '_wertNachTor' },
   { funktion: 'angehoerigenCacheModell', grund: 'Sicht der Angehörigen', ueber: '_wertNachTor' },
+  { funktion: '_datenPrimitivLesen', grund: 'Angaben eines Dokumentmoduls, der Formate mit `quellen` und der Antwort auf ein Template '
+    + '(Befund DOKUMENT-VERBORGENE-ANGABE, 25.12.2026)', ueber: '_wertNachTor' },
+  { funktion: '_dokumentListenZeilen', grund: 'Zeilen einer Liste im Datensatz, der im PDF eines Dokuments liegt', ueber: '_wertNachTor' },
 ];
 /* (d) Wer `_liesSektorWertText` ruft, gibt Werte nach draußen; der Leser fragt das Tor selbst (Register oben). Jeder Aufrufer
    steht hier, damit ein neuer Weg auffällt und bewusst eingetragen wird (Durchsicht vom 03.11.2026: drei Nebenwege lasen

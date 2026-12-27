@@ -2761,7 +2761,10 @@
   .medikation-liste .chip.med-eintrag { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
     gap: var(--space-1) var(--space-2); padding: var(--space-2); border-radius: var(--radius-feld); background: none; font-size: inherit; }
   /* Das Entfernen-Kreuz steht oben rechts in der Zeile, nicht mittig neben einem Feld (Entscheid 03.12.2026); die Trefferfläche kommt aus .chip-weg. */
-  .medikation-liste .chip.med-eintrag > .chip-weg { align-self: start; }
+  .medikation-liste .chip.med-eintrag > .chip-weg { align-self: start; position: static; }
+  /* The button for the details of an entry stands below its fields and is as wide as its text; the cross keeps its own column. */
+  .medikation-liste .chip.med-eintrag > .chip-angaben { justify-self: start; }
+  .medikation-liste .chip.med-eintrag > :is(.chip-angaben, .chip-angaben-feld) { grid-column: 1; }
   .med-zeile { display: grid; }   /* das Raster selbst kommt aus .vd-felder */
   .med-zeile input { min-width: 0; }
   .med-weitere { grid-column: 1 / -1; font-size: var(--fs-role-hilfe); color: var(--ink3); }

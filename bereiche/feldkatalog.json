@@ -1,7 +1,7 @@
 {
   "hinweis": "ERZEUGT von einem nicht öffentlichen Werkzeug aus vivodepot.html SEKTOREN und den nicht öffentlichen Bereichs-Vorlagen. Nicht von Hand bearbeiten — Kern und Template-Dateien sind die Quelle. Der Template-Generator liest von hier, damit eine Anfrage nur Kennungen nennen kann, die es gibt.",
   "schluesselraum": "kennung",
-  "anzahl": 606,
+  "anzahl": 609,
   "felder": [
     {
       "kennung": "health.medicationOngoing/dose",
@@ -20,7 +20,7 @@
     {
       "kennung": "health.medicationOngoing/reason",
       "bereich": "health",
-      "label": "Grund",
+      "label": "Grund der Einnahme",
       "textSchluessel": "health.medicationOngoing/reason.label",
       "sensibel": true
     },
@@ -1843,13 +1843,13 @@
     {
       "kennung": "health.allergiesMedicationFoodOther",
       "bereich": "health",
-      "label": "Allergien (Medikamente, Nahrung, Sonstiges)",
+      "label": "Allergien und Unverträglichkeiten",
       "sensibel": true
     },
     {
       "kennung": "health.chronicConditionsDiagnoses",
       "bereich": "health",
-      "label": "Chronische Erkrankungen / Diagnosen",
+      "label": "Erkrankungen, Diagnosen und andere gesundheitliche Probleme",
       "sensibel": true
     },
     {
@@ -1873,7 +1873,25 @@
     {
       "kennung": "health.implantsProsthesesPacemakers",
       "bereich": "health",
-      "label": "Implantate / Prothesen / Schrittmacher",
+      "label": "Implantate, Prothesen und Geräte am Körper",
+      "sensibel": true
+    },
+    {
+      "kennung": "health.implantsProsthesesPacemakers/device",
+      "bereich": "health",
+      "label": "Implantat oder Gerät",
+      "sensibel": true
+    },
+    {
+      "kennung": "health.implantsProsthesesPacemakers/since",
+      "bereich": "health",
+      "label": "Seit",
+      "sensibel": true
+    },
+    {
+      "kennung": "health.implantsProsthesesPacemakers/typeDesignation",
+      "bereich": "health",
+      "label": "Typ und Hersteller",
       "sensibel": true
     },
     {

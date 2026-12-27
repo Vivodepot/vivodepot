@@ -105,6 +105,24 @@ and 2); to reach someone's app it needs the signature.
 ## Licence
 
 The schemas, examples and builders in this repository are under the EUPL-1.2
-([`../../LICENSING.md`](../../LICENSING.md)). A module written from scratch is yours. A module derived
-from a file in this repository (for example a translation of the English language module) is a
-derivative work under the EUPL-1.2.
+([`../../LICENSING.md`](../../LICENSING.md)). A module written from scratch is yours; one that starts
+from an example here is an adaptation of that example.
+
+If you translate or adapt a file from this repository, the licence depends on the text you start from:
+
+- **Interface texts:** in `tools/textsatz-en-modul.json` and `tools/textsatz-de-modul.json`, the keys `strings:*`
+  and `hilfe:*` are under the EUPL-1.2, and so are the interface texts of the Studio (`studio:*`), the issuer
+  (`issuer:*`), the key-sharing app (`teiler:*`) and the reader app. If you distribute a translation or adaptation of
+  them, it must be under the EUPL-1.2 or a compatible licence. Quoted wording of others, such as the EUPL articles in
+  the Studio, is not covered; use the official language version instead of translating it.
+- **Template texts:** all other keys in the two files named above, and Vivodepot's own templates, area and module definitions
+  with their texts, are under the notice `LicenseRef-Vivodepot-Vorlagen` from version v1.0.1075, insofar as the
+  wording is Vivodepot's. This also applies to a translation or adaptation. Anyone may use, fill in and print them for
+  their own records, share them once filled in, and pass them on to others for those others' own records; templates that
+  were available only with Vivodepot Pro when received may only be passed on once filled in. Any other use, such as
+  including them in your own product or service, requires the consent of Vivodepot GmbH
+  ([lizenz@vivodepot.de](mailto:lizenz@vivodepot.de)). Official wording carries its own notice.
+- **Contributions:** how to submit a translation is described in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
+
+The full wording is in [`../../LICENSING.md`](../../LICENSING.md); anything published or shipped under the
+EUPL-1.2 before version v1.0.1075 stays under the EUPL-1.2.

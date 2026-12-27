@@ -116,3 +116,20 @@ test('[Versionstor·Engstelle·Rot-Beweis] ein zweiter Aufrufer von depotSeriali
   const gepflanzt = KERN + '\nasync function heimlichSichern() { return depotSerialisierenV4(); }\n';
   assert.deepEqual(aufrufer(gepflanzt, /\bdepotSerialisierenV4\(/, 'depotSerialisierenV4'), ['depotSerialisieren', 'heimlichSichern']);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Versionstor·Engstelle·Quelldateien] keine Quelldatei schreibt einen Umschlag oder Bytes, und keine bekommt eine Funktion dafür, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted, handedOver, sourceText } = require('./helfer/source-functions.js');
+  const muster = /_zerfallSchreiben|_depotV4Schreiben|encryptDepot|depotSerialisieren|depotInIdbSichern|depotInDateiSichern|depotHerunterladen|_depotBlobSpeichern|createWritable/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('crypto/sd-jwt.js', 'await host.depotSerialisieren();') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('crypto/sd-jwt.js:'));
+  // Eine Quelldatei erreicht nur, was der Kern ihr übergibt: Dort steht der Name auch nicht, unter welchem Schlüssel auch immer.
+  const uebergeben = (kern) => Object.entries(handedOver(kern)).filter(([, text]) => muster.test(text)).map(([name]) => name);
+  const kern = sourceText('vivodepot.html');
+  assert.deepEqual(uebergeben(kern), []);
+  const mit = kern.replace('_connected(LINK_ADDRESS, { ', '_connected(LINK_ADDRESS, { merken: () => depotSerialisieren(), ');
+  assert.notEqual(mit, kern, 'Vorbedingung: die Übergabe steht im Kern');
+  assert.deepEqual(uebergeben(mit), ['LINK_ADDRESS']);
+});

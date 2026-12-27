@@ -73,6 +73,24 @@
  },
  {
   "sektor": "health",
+  "feld": "implantsProsthesesPacemakers",
+  "unterfeld": "device",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
+  "feld": "implantsProsthesesPacemakers",
+  "unterfeld": "since",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
+  "feld": "implantsProsthesesPacemakers",
+  "unterfeld": "typeDesignation",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
   "feld": "pregnancy",
   "unterfeld": null,
   "gruppe": "A"

@@ -339,6 +339,52 @@ test('[Nachtragen·Verweis·Zusammenstellen] der Hausarzt lässt sich beim Zusam
   assert.equal(V.zusammenstellenTreffer('').find((t) => t.kennung === HAUSARZT).gefuellt, true);
 });
 
+/* ══ Eine leere Liste: nur Eingaben, die auch geschrieben werden ═════════════ */
+
+/* DISKRIMINANTE: jede Liste des Katalogs steht in beiden Ansichten mit dem Knopf da, der das Eintrag-Fenster öffnet. Die Eingaben des ersten
+   Eintrags und der Knopf für Vorschläge sind nur in der Bereichsansicht verdrahtet; hier ginge das Eingegebene ohne Meldung verloren. */
+async function leereListeMaengel(opts) {
+  const { V, document } = await depot(opts);
+  const listen = registerFelder(V).filter((r) => r.klasse === 'liste').map((r) => r.kennung);
+  if (!listen.length) return ['Vorbedingung: der Katalog führt keine Liste'];
+  const maengel = [];
+  const pruefen = (ansicht, attr) => {
+    const zeilen = document.getElementById('content').innerHTML.split('data-' + attr + '="').slice(1);
+    const gesehen = new Set();
+    for (const z of zeilen) {
+      const k = z.slice(0, z.indexOf('"'));
+      if (!listen.includes(k)) continue;
+      gesehen.add(k);
+      const stelle = ansicht + ' · ' + k + ': ';
+      if (!z.includes('data-eintrag-hinzufuegen="')) maengel.push(stelle + 'kein Knopf für einen Eintrag');
+      if (/data-liste-inline=|data-liste-vorschlaege-uebernehmen=/.test(z)) maengel.push(stelle + 'Eingaben ohne Schreibweg');
+    }
+    if (zeilen.some((z) => z.startsWith('advanceCare.provisionInstruments"') && !z.includes('data-rr-hinweis'))) maengel.push(ansicht + ': der Satz, nach welchem Recht sich ein Instrument richtet, fehlt');
+    return gesehen;
+  };
+  V.oeffneAnfrage(anfrageAnnehmen(V, listen).eintrag.id);
+  const da = pruefen('Anfrage', 'anfrage-fuellen');
+  if (da.size < 5) maengel.push('Vorbedingung: die Anfrage zeigt nur ' + da.size + ' Listen');
+  V.renderZusammenstellen();
+  if (pruefen('Zusammenstellen', 'zus-fuellen').size < 5) maengel.push('Vorbedingung: das Zusammenstellen zeigt zu wenige Listen');
+  return maengel;
+}
+test('[Nachtragen·Leere Liste] jede Liste steht mit dem Knopf für einen Eintrag da, ohne Eingaben, die niemand schreibt', async () => {
+  assert.deepEqual(await leereListeMaengel(), []);
+});
+test('[Nachtragen·Leere Liste·Rot-Beweis] mit dem Bereich am Editor stehen wieder Eingaben ohne Schreibweg da', async () => {
+  const src = fs.readFileSync(HTML_PATH, 'utf8');
+  const anker = 'sel.sektorId, def) + feldInputHTML(def) : ';
+  assert.equal(src.split(anker).length - 1, 1, 'Vorbedingung: der Zweig steht genau einmal im Kern');
+  const pfad = path.join(os.tmpdir(), 'vd-nachtragen-liste-' + process.pid + '-' + Math.random().toString(36).slice(2) + '.html');
+  fs.writeFileSync(pfad, src.replace(anker, 'sel.sektorId, def) + feldInputHTML(def, undefined, undefined, sel.sektorId) : '), 'utf8');
+  try {
+    const m = (await leereListeMaengel({ htmlPfad: pfad, backen: true })).join(' | ');
+    assert.match(m, /Anfrage · identity\.idDocuments: Eingaben ohne Schreibweg/);
+    assert.match(m, /Zusammenstellen · identity\.idDocuments: Eingaben ohne Schreibweg/);
+  } finally { fs.rmSync(pfad, { force: true }); }
+});
+
 /* ══ Listen-Unterfeld aus einer Anfrage: DIE Zeile des Typs ════════════════ */
 
 test('[Nachtragen·Listen-Unterfeld] der Ablageort der Vorsorgevollmacht landet in DER Zeile des Typs, nicht daneben', async () => {
@@ -474,6 +520,7 @@ test('[Nachtragen·Rot-Beweis] mit dem alten Weg schlagen Codeliste, Verweis, Li
 module.exports = {
   PROBEN: [
     { fuer: '[Nachtragen·Bindung] beide Ansichten zeigen den Editor des Feldtyps und schreiben über den gemeinsamen Weg', diskriminante: bindungsMaengel },
+    { fuer: '[Nachtragen·Leere Liste] jede Liste steht mit dem Knopf für einen Eintrag da, ohne Eingaben, die niemand schreibt', diskriminante: leereListeMaengel },
     { fuer: '[Nachtragen·Klasse·Zusammenstellen] jedes Katalogfeld lässt sich beim Zusammenstellen nachtragen, mit dem Wert des Editors', diskriminante: maengelKlasseZusammenstellen },
     { fuer: '[Nachtragen·Klasse·Anfrage] jedes Katalogfeld lässt sich im Antwortweg einer Anfrage nachtragen, mit dem Wert des Editors', diskriminante: maengelKlasseAnfrage },
   ],

@@ -994,3 +994,75 @@ test('[Kind-Pod·Geburtstag·Kern·Rot-Beweis] ohne die Umstellung im Kern blieb
   const { a } = await schreibenMit(k2.V, e2, (b, x) => b.senden(abgelegt(x, '"E1"', ALT_ADRESSE)));
   assert.equal(a.ablauf, undefined, 'Rot-Beweis: ohne Umstellung kein Ablauf im Auftrag, der Pod behielte den Geburtstag');
 });
+
+/* ── Frist vorbei (Befund KIND-DATEI-FRIST-VORBEI-OHNE-MELDUNG, 23.12.2026) ─────────────────────────────────────────────────
+   Der Ablauf ist der Jahreswechsel nach dem Jahr, in dem das Kind 24 wird. Liegt er zurück, nahm die Brücke den Auftrag still nicht
+   an, und die Anwendung wartete zehn Minuten ohne Meldung. Jetzt nennen beide die Frist, und der Dialog bietet einen anderen Ort an. */
+const fristSatz = (V) => V.STRINGS.kindDateiPodAblaufVorbei.replaceAll('{name}', 'Lea').replaceAll('{datum}', V.datumAnzeigen('2023-12-31'));
+async function mitAblage(birthDate, zielExtra) {
+  const { V, e, ziel } = await eingerichtet();
+  V.ankerDaten().menschen.find((m) => m.id === 'kind-lea').birthDate = birthDate;
+  Object.assign(ziel, zielExtra);
+  return { V, e, ziel };
+}
+function dialog(V, e) {
+  let opt = null;
+  V.ui.modal = (o) => { opt = o; return () => {}; };
+  V.flowKindDateiEinrichten(e.depotUUID);
+  return opt;
+}
+
+test('[Kind-Pod·Frist vorbei·Kern] Einrichten und Schreiben nennen die Frist, kein Fenster öffnet sich, das Ziel bleibt', async () => {
+  const { V, e } = await elternMitKind();
+  V.ankerDaten().menschen.find((m) => m.id === 'kind-lea').birthDate = '1999-03-04';
+  assert.ok(fristSatz(V).includes('2023'), 'Vorbedingung: der Satz nennt den letzten Tag');
+  await assert.rejects(() => V.KIND_DATEI_ORTE.pod.einrichten(e.depotUUID, { webid: KIND }), (x) => x.message === fristSatz(V));
+  const liegt = { adresse: ADRESSE, etag: '"E1"' };
+  for (const [was, extra] of [['erstes Ablegen', { ablauf: Date.UTC(2024, 0, 1) }], ['Ersetzen', Object.assign({ ablauf: Date.UTC(2024, 0, 1) }, liegt)],
+    ['Nachtrag ohne Ablauf', Object.assign({ ablauf: null }, liegt)], ['Nachtrag vom Geburtstag', Object.assign({ ablauf: Date.UTC(2023, 2, 4) }, liegt)]]) {
+    const m = await mitAblage('1999-03-04', extra);
+    const vorher = JSON.stringify(m.ziel);
+    const b = bruecke();
+    let offen = 0;
+    const o = Object.assign({}, b.o, { oeffnen: () => { offen++; return b.o.oeffnen(); } });
+    const r = await Promise.race([m.V.KIND_DATEI_ORTE.pod.schreiben(m.e.depotUUID, m.V.depotDateiAusUmschlag(m.e.umschlag), m.ziel, null, o), warten(200)]);
+    assert.equal(r, 'ablauf-vorbei', was);
+    assert.equal(offen, 0, was + ': kein Fenster');
+    assert.equal(JSON.stringify(m.ziel), vorher, was + ': das Ziel bleibt, wie es war');
+  }
+});
+
+test('[Kind-Pod·Frist vorbei·Kern] Gegenprobe: ein Ablauf zum nächsten Jahreswechsel geht hinaus wie bisher', async () => {
+  const naechster = Date.UTC(new Date().getUTCFullYear() + 1, 0, 1);
+  const { V, e } = await mitAblage((new Date(naechster).getUTCFullYear() - 25) + '-03-04', { ablauf: naechster });
+  const { r, a } = await schreibenMit(V, e, (b, x) => b.senden(abgelegt(x, '"E1"')));
+  assert.equal(r, 'geschrieben');
+  assert.equal(a.ablauf, naechster);
+});
+
+test('[Kind-Pod·Frist vorbei·Dialog] der Dialog nennt die Frist und bietet einen anderen Ort an, vor und nach der ersten Ablage', async () => {
+  const neu = await elternMitKind();
+  neu.V.ankerDaten().menschen.find((m) => m.id === 'kind-lea').birthDate = '1999-03-04';
+  const liegt = await mitAblage('1999-03-04', { ablauf: Date.UTC(2024, 0, 1), adresse: ADRESSE, etag: '"E1"' });
+  liegt.e.kindDatei.geschrieben_am = '2023-05-01T00:00:00Z';
+  for (const [was, m] of [['noch keine Datei', neu], ['Datei liegt im Pod', liegt]]) {
+    const opt = dialog(m.V, m.e);
+    assert.ok(opt.koerperHTML.includes(m.V.escapeHTML(fristSatz(m.V))), was + ': der Satz steht im Dialog');
+    assert.equal(opt.primaerLabel, m.V.STRINGS.btnKindDateiEinrichten, was + ': ein anderer Ort ist wählbar, nicht nur „aktualisieren“');
+    assert.equal(opt.zweitAktion, undefined, was + ': der Pod steht nicht zur Wahl');
+    assert.doesNotMatch(opt.koerperHTML, /kind-datei-webid|kind-pod-person/, was);
+  }
+  // Endet die Frist, während der Dialog offen steht, meldet der Klick auf „aktualisieren“ denselben Satz.
+  const knapp = await mitAblage('2015-03-04', { adresse: ADRESSE, etag: '"E1"' });
+  const offen = dialog(knapp.V, knapp.e);
+  knapp.ziel.ablauf = Date.UTC(2024, 0, 1);
+  const toasts = [];
+  knapp.V.ui.toast = (t, art) => toasts.push([art, t]);
+  await offen.onPrimaer(() => {});
+  assert.deepEqual(toasts, [['fehler', fristSatz(knapp.V)]]);
+  // Gegenprobe: solange die Frist läuft, bleibt der Dialog, wie er war.
+  const laeuft = await mitAblage('2015-03-04', { adresse: ADRESSE, etag: '"E1"' });
+  const opt = dialog(laeuft.V, laeuft.e);
+  assert.equal(opt.primaerLabel, laeuft.V.STRINGS.btnKindDateiAktualisieren);
+  assert.doesNotMatch(opt.koerperHTML, /2023|data-kind-pod-frist/);
+});

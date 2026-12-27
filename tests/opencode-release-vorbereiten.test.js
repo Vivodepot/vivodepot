@@ -147,24 +147,69 @@ test('[Release·Notes·gleich] openCoDE und GitHub tragen denselben Text, mit un
   }
 });
 
-/* RELEASE-KOPF (06.12.2026): Name, drei wichtigste Änderungen und „Privat öffnen“ entstehen aus den Notes, nicht von Hand. */
-test('[Release·Kopf] je Sprache: Stichworte und Öffnen-Link nach der Fassungszeile; der Name nennt, was neu ist; GitHub und openCoDE gleich', () =>
+/* RELEASE-KOPF (06.12.2026): Name, das Wichtigste und „Privat öffnen“ entstehen aus den Notes, nicht von Hand. */
+test('[Release·Kopf] je Sprache: das Wichtigste und der Öffnen-Link nach der Fassungszeile; der Name nennt, was neu ist; GitHub und openCoDE gleich', () =>
   mitKopie(mitNotes(NOTES), (q) => mitZiel((ziel) => {
     assert.deepEqual(RV({ quelle: q, fassung: 'v1.0.1', ziel }).fehler, []);
     const { rel, gh } = lesen(ziel);
-    assert.match(rel.description, /\*\*Fassung 1 \(1\. Oktober 2026\)\*\*\n\nDas Wichtigste: Etwas auf Deutsch\n\n\[Vivodepot Privat öffnen\]\(https:\/\/privat-de\.vivodepot\.org\/\?von=github\)/);
-    assert.match(rel.description, /\*\*Version 1 \(1 October 2026\)\*\*\n\nHighlights: Something in English\n\n\[Open Vivodepot Private\]\(https:\/\/privat-en\.vivodepot\.org\/\?von=github\)/);
+    assert.match(rel.description, /\*\*Fassung 1 \(1\. Oktober 2026\)\*\*\n\nDas Wichtigste: Etwas auf Deutsch\.\n\n\[Vivodepot Privat öffnen\]\(https:\/\/privat-de\.vivodepot\.org\/\?von=github\)/);
+    assert.match(rel.description, /\*\*Version 1 \(1 October 2026\)\*\*\n\nHighlights: Something in English\.\n\n\[Open Vivodepot Private\]\(https:\/\/privat-en\.vivodepot\.org\/\?von=github\)/);
     assert.equal(rel.name, 'Vivodepot v1.0.1 · Something in English');
     assert.equal(gh, rel.description + '\n');
     assert.match(R.githubReleaseBefehle('v1.0.1', { titel: rel.name })[2], /--title "Vivodepot v1\.0\.1 · Something in English" --notes-file/);
   })));
 
-test('[Release·Kopf·Rot-Beweis] höchstens drei Stichworte, in der Reihenfolge der Notes; ohne Notes bleibt der Name „Vivodepot <Fassung>“', () => {
-  const abschnitt = '## English\n\n**Version 2**\n\n### New\n- One: a\n- Two: b\n### Fixed\n- Three. And more.\n- Four: d\n';
-  assert.deepEqual(R.stichworte(abschnitt), ['One', 'Two', 'Three']);
-  assert.equal(R.releaseTitel('v1.0.2', '## Deutsch\n\nx\n\n' + abschnitt), 'Vivodepot v1.0.2 · One, Two, Three');
+/* Der Anfang der Notes v1.0.1117, wörtlich. ROT-BEWEIS: Mit dem Schnitt nach 60 Zeichen hieß das Release „… · **New structure of the
+   application:** Languages, content, ju, When you open an older file, details that now belong in a di, …“. */
+const NOTES_1117 = '## Deutsch\n\n**Fassung 1117 (26. Dezember 2026)**\n\n### Geändert\n'
+  + '- **Neuer Aufbau der Anwendung:** Sprachen, Inhalte, Rechtsräume, Gestaltung und Ausgabeformate liegen jetzt in eigenen Modulen. Das Programm selbst enthält davon keine festen Texte mehr.\n'
+  + '- Beim Öffnen einer älteren Datei werden Angaben, die inzwischen ein anderes Feld haben, diesem Feld zugeordnet. Weicht eine Angabe ab, steht sie bei der Person.\n\n'
+  + '## English\n\n**Version 1117 (26 December 2026)**\n\n### Changed\n'
+  + '- **New structure of the application:** Languages, content, jurisdictions, design and output formats are now in modules of their own. The program itself no longer contains any fixed texts for them.\n'
+  + '- When you open an older file, details that now belong in a different field are assigned to that field. If a detail differs, it is placed with the person.\n';
+
+test('[Release·Kopf·v1117] Name: der fett gesetzte Titel; Zeile am Anfang: Titel und erster ganzer Satz, ohne Sternchen', () => {
+  assert.equal(R.releaseTitel('v1.0.1117', NOTES_1117), 'Vivodepot v1.0.1117 · New structure of the application');
+  const zeilen = R.notesMitKopf(NOTES_1117).match(/^(?:Das Wichtigste|Highlights): .*$/gm);
+  assert.deepEqual(zeilen, [
+    'Das Wichtigste: Neuer Aufbau der Anwendung. Sprachen, Inhalte, Rechtsräume, Gestaltung und Ausgabeformate liegen jetzt in eigenen Modulen.',
+    'Highlights: New structure of the application. Languages, content, jurisdictions, design and output formats are now in modules of their own.',
+  ]);
+});
+
+test('[Release·Kopf·ganze Sätze] ohne fetten Titel der erste ganze Satz des ersten Eintrags; mehrere Titel höchstens drei; nie gekürzt', () => {
+  const en = (liste) => '## Deutsch\n\nx\n\n## English\n\n**Version 2**\n\n### New\n' + liste.map((z) => '- ' + z + '\n').join('');
+  const zeile = (z) => R.wichtigstes('- ' + z + '\n').map((e) => e.satz);
+  const LANG = 'When you open an older file, details that now belong in a different field are assigned to that field';
+  assert.equal(R.releaseTitel('v1.0.2', en([LANG + '. More.', 'Two.'])), 'Vivodepot v1.0.2 · ' + LANG);
+  assert.equal(R.releaseTitel('v1.0.2', en(['Plain.', '**One:** a.', '**Two:** b.', '**Three:** c.', '**Four:** d.'])), 'Vivodepot v1.0.2 · One, Two, Three');
+  assert.deepEqual(zeile('Ein Datum wie der 30. Februar wird abgelehnt, z. B. Das Datum in Nr. A der Liste. Danach mehr.'),
+    ['Ein Datum wie der 30. Februar wird abgelehnt, z. B. Das Datum in Nr. A der Liste.'], 'eine Abkürzung oder ein Tag beendet den Satz nicht');
+  assert.deepEqual(zeile('Die Seite nennt „Fertig.“ Danach mehr.'), ['Die Seite nennt „Fertig.“']);
+  assert.deepEqual(zeile('Siehe [Anleitung](https://example.org/a) und `x`. Mehr.'), ['Siehe Anleitung und x.']);
+  // Was nicht ganz passt, entfällt ganz.
+  const w = 'w'.repeat(R.NAME_LAENGE);
+  assert.equal(R.releaseTitel('v1.0.2', en([w + '. More.'])), 'Vivodepot v1.0.2');
+  assert.equal(R.releaseTitel('v1.0.2', en(['**One:** a.', '**' + w + ':** b.'])), 'Vivodepot v1.0.2 · One');
   assert.equal(R.releaseTitel('v1.0.2', null), 'Vivodepot v1.0.2');
   assert.equal(R.releaseTitel('v1.0.2', '## Deutsch\n\nnur Text ohne Liste\n\n## English\n\nplain\n'), 'Vivodepot v1.0.2');
+});
+
+test('[Release·Kopf·Bestand] jede vorhandene Notes-Datei: kein Sternchen, die Zeile endet mit einem Satzzeichen, ihr Text steht ganz in den Notes', () => {
+  const ordner = path.join(__dirname, '..', R.NOTES_ORDNER);
+  const dateien = fs.existsSync(ordner) ? fs.readdirSync(ordner).filter((n) => /^v1\.0\.\d+\.md$/.test(n)) : [];
+  const blank = (t) => t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|[`"]/g, '');
+  for (const n of dateien) {
+    const text = fs.readFileSync(path.join(ordner, n), 'utf8');
+    for (const teil of text.split(/^(?=## (?:Deutsch|English)\s*$)/m)) {
+      for (const { wort, satz } of R.wichtigstes(teil)) {
+        assert.match(satz, /[.!?][“”’)]?$/, n + ': ' + satz);
+        assert.doesNotMatch(satz, /\*/, n + ': ' + satz);
+        const rest = satz.startsWith(wort + '. ') ? satz.slice(wort.length + 2) : satz;
+        assert.ok(blank(teil).includes(wort) && blank(teil).includes(rest), n + ': nicht wörtlich in den Notes: ' + satz);
+      }
+    }
+  }
 });
 
 test('[Release·Notes·Rückfall] ohne Notes-Datei bleibt die Beschreibung, wie sie war: CHANGELOG-Abschnitt, Satz, Hinweise', () =>

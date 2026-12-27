@@ -14,7 +14,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-7qBGb+KWrX1TgKBHXl/mvMZE/Eo3tZK4hAmrMNeZk9Y=' 'sha256-7YNlY7ihwc1U2jKFtp/Kk0skSF92GhPzy7Chf8b1HAg=' 'sha256-vBizcVolO6jmSaEkPIknuvLeloxxhAxqS98It/Fjt/0=' 'sha256-Iy1TvNkP+dPTzLaFww666aTFysbXnAPDriAmWxZnCdU=' 'sha256-MMtJCNGJNZyVltCbNEJeGSzPc6NkH1BzrlJOhZo9c0w=' 'sha256-mfuDE3hRKsuJn0U2qwfdwBfegsbJZGBQqUFd+N1wQgs=' 'sha256-ZaavY0PhtGZxmuIn+lJhgI1ZRxMW7XnyMx6Gc+OpfYI=' 'sha256-qcz+P1l432ezdhoVOR4/AAFJ2wuO4/ipeC1KBUihLA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-7qBGb+KWrX1TgKBHXl/mvMZE/Eo3tZK4hAmrMNeZk9Y=' 'sha256-7YNlY7ihwc1U2jKFtp/Kk0skSF92GhPzy7Chf8b1HAg=' 'sha256-vBizcVolO6jmSaEkPIknuvLeloxxhAxqS98It/Fjt/0=' 'sha256-Iy1TvNkP+dPTzLaFww666aTFysbXnAPDriAmWxZnCdU=' 'sha256-SejB61wmZbnzfvoYKVBAl9TXNzGoNsq4aeSCVRTHOYI=' 'sha256-mfuDE3hRKsuJn0U2qwfdwBfegsbJZGBQqUFd+N1wQgs=' 'sha256-ZaavY0PhtGZxmuIn+lJhgI1ZRxMW7XnyMx6Gc+OpfYI=' 'sha256-qcz+P1l432ezdhoVOR4/AAFJ2wuO4/ipeC1KBUihLA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -4244,7 +4244,9 @@ const KERN_FORMATPRUEFER = (function () {
       || Object.keys(e).some((x) => x !== 'name' && x !== 'kennung') || typeof e.name !== 'string' || !/^[A-Za-z][A-Za-z0-9]{0,40}$/.test(e.name)
       || _VORLAGE_SCHLUESSEL_VERBOTEN.indexOf(e.name) >= 0 || typeof e.kennung !== 'string' || !_KENNUNGSART_NAME.test(e.kennung))
       || new Set(freigabe.map((e) => e.name)).size !== freigabe.length) return nein('ausgabe-form');
-    if (a.freigabePflicht != null && (typeof a.freigabePflicht !== 'boolean' || (a.freigabePflicht && !freigabe.length))) return nein('ausgabe-form');
+    // `needsIdentity` (U2-ADR-107): no file without the name and the date of birth; only an output of an area carries the person and can hold to it.
+    const flag = (v, possible) => v == null || (typeof v === 'boolean' && (!v || possible));
+    if (!flag(a.freigabePflicht, freigabe.length > 0) || !flag(a.needsIdentity, a.bereich != null)) return nein('ausgabe-form');
     const zaehler = { n: 0, tabellen };
     if (!_vorlageFormPruefen(a.vorlage, teile, zaehler)) return nein('ausgabe-vorlage');
     for (const n of Object.keys(teile)) if (!_vorlageFormPruefen(teile[n], teile, zaehler)) return nein('ausgabe-vorlage');
@@ -4260,7 +4262,7 @@ const KERN_FORMATPRUEFER = (function () {
     if (!plan) return nein('ausgabe-plan');
     return { gueltig: true, grund: null, verworfene, kanal: Object.assign({ art: 'ausgabe', format: modul.format, richtung: 'export', label: _formatModulText(modul, '', modul.label),
       mime: modul.mime, endung: modul.endung, register: a.register, bereich: a.bereich, vorlage: a.vorlage, teile, tabellen, kennungen, jeCode,
-      freigabe: freigabe.map((e) => ({ name: e.name, kennung: e.kennung })), freigabePflicht: a.freigabePflicht === true }, plan) };
+      freigabe: freigabe.map((e) => ({ name: e.name, kennung: e.kennung })), freigabePflicht: a.freigabePflicht === true, needsIdentity: a.needsIdentity === true }, plan) };
   }
   const _PLAN_NAME = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
   const _PLAN_TEXTKENNUNG = /^[A-Za-z][A-Za-z0-9_-]{0,40}:[A-Za-z0-9:._@-]{1,160}$/;
@@ -5597,7 +5599,7 @@ const GENERATOR_WERKZEUG = 'vivodepot-template-generator';
 /* Die Fassung des Studios ist die Fassung von Register und Release: STUDIO_FASSUNG trägt denselben Wert wie SCHALEN_STAND in
    vivodepot.html und wird im Zugkopf-Commit mit ihm gesetzt. Die Fußzeile und das Einreichungspaket tragen „v1.0.<n>“, damit eine Stelle
    im Support sagen kann, welche Fassung sie benutzt (Entscheidung 21.11.2026). Probe: tests/studio-issuer-fassungsnummer.test.js. */
-const STUDIO_FASSUNG = 'v1117';
+const STUDIO_FASSUNG = 'v1118';
 const GENERATOR_VERSION = 'v1.0' + '.' + STUDIO_FASSUNG.slice(1);
 
 /* Die Vivodepot-Bereiche. Der alte Kommentar an dieser Stelle lautete „NICHT

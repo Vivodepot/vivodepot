@@ -427,10 +427,13 @@ konformitaet:
   - aussage: >-
       ANTWORT_SIGNIEREN steht in der ersten Fassung, die das Lesen signierter Antworten ausliefert, aus; ab der Fassung des
       Umlegens läuft jeder Weg zu antwortJwe* über das Signieren.
-    zustand: offen
-    frist: 2027-01-31
-    bedingung: die Probe zum Schalter ANTWORT_SIGNIEREN gegen das Fassungsregister (geplant)
-    herkunft: U2-ADR-501 (15.10.2026)
+    zustand: erfuellt
+    herkunft: U2-ADR-501 (15.10.2026), Punkt 13
+    pruefung:
+      - tests/kern-antwort-signieren-fassung.test.js "[Antwort-Signatur·Fassung] der Schalter ist nur an, wenn die erste Fassung mit dem Lesen ausgeliefert ist"
+      - tests/kern-antwort-signieren-fassung.test.js "[Antwort-Signatur·Fassung·Rot-Beweis] Schalter an ohne ausgelieferte Lese-Fassung wird gefunden; Schalter aus ist immer erlaubt"
+      - tests/kern-antwort-signieren.test.js "[Antwort-Signatur·Weg] jeder Weg zu antwortJwe* läuft über den einen Einstieg, und der signiert hinter dem Schalter"
+      - tests/kern-antwort-signieren.test.js "[Antwort-Signatur·Weg·Rot-Beweis] ein zweiter Weg ohne Signieren und ein Einstieg ohne Signieren werden gefunden"
   - aussage: >-
       Der Ankersatz „Zugang“ ist von ANKER_SATZ getrennt; nach nextUpdate sendet die direkte Übergabe nicht, und die Datei-Antwort
       behandelt eine nur über „Zugang“ geprüfte Anfrage als Anfrage ohne Zertifikat.

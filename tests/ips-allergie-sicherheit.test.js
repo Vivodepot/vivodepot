@@ -93,10 +93,10 @@ test('[Sicherheit·Rot-Beweis] jede Prüfung meldet ein verfälschtes Ergebnis',
   assert.deepEqual(vermutetAbweichungen('Erdnuss · vermutet, Pollen · vermutet, Latex', ERWARTET), ['Erdnuss']);
 });
 
-/* Die Prüfung für [Sicherheit·Beschriftung]: in der Verdrahtung der Chip-Felder jede Textstelle der Unterangaben (Zeile, Gruppe, Pille), die
+/* Die Prüfung für [Sicherheit·Beschriftung]: im Dialog der Unterangaben (_wireChipDetails, Chip und Eintragsliste) jede Textstelle (Zeile, Gruppe, Pille), die
    eine Beschriftung (a.label, o.label) zeigt, ohne anzeigeName. Gibt die Fundstellen zurück. */
 function beschriftungOhneSammelname(quelle) {
-  const start = quelle.indexOf('function _chipFelderVerdrahten(');
+  const start = quelle.indexOf('function _wireChipDetails(');
   const ende = quelle.indexOf('\nfunction ', start + 1);
   const rumpf = quelle.slice(start, ende);
   return rumpf.split('\n').filter((z) => /\b[ao]\.label\b/.test(z) && /(textContent|aria-label)/.test(z) && !/anzeigeName\([ao]\.label,/.test(z)).map((z) => z.trim());

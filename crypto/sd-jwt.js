@@ -156,11 +156,10 @@ function source_sd_jwt() {
       return { gebunden: true, grund: null };
     }
 
-    /* One disclosure: base64url of [salt, name, value], the salt has 128 random bits. */
+    /* One disclosure: base64url of [salt, name, value], the salt has 128 random bits. Without a random source nothing is written: with a known salt,
+       a withheld value could be guessed from its digest. */
     function disclosure(name, wert) {
-      const saltBytes = (typeof webCrypto !== 'undefined' && webCrypto.getRandomValues)
-        ? webCrypto.getRandomValues(new Uint8Array(16)) : new Uint8Array(16);
-      const salt = base64urlFromBytes(saltBytes);
+      const salt = base64urlFromBytes(webCrypto.getRandomValues(new Uint8Array(16)));
       return base64urlFromText(Json.stringify([salt, String(name), wert]));
     }
 

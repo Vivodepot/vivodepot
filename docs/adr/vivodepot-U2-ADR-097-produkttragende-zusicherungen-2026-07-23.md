@@ -550,3 +550,26 @@ Die App-Fußzeile entfällt (Entscheidung vom 07.10.2026). Der Quellcode-Link zi
 - Wo der Konformitätsblock „in der Fußzeile“ sagt, gilt mit dem Bau der Seite „auf der Seite ‚Über und Hinweise‘“.
 - Eine zweite Ausnahme entsteht nicht. `tests/allowlist-verbote.test.js#b16-063-065-keine-externen-uris-ausserhalb-der-allowlist`
   prüft unverändert.
+
+## Nachtrag — §13: Erfolg nur, was am Ziel angekommen ist (22.12.2026)
+
+`speichernOderFehlschlagMarkieren()` wertete nur `'fehlgeschlagen'` als Misserfolg. Ein abgebrochener Speicherdialog, ein Konflikt mit
+einem zweiten Fenster und eine fehlende Sitzung galten als Erfolg; ein entfernter Wiederherstellungs-Code wurde so als entfernt gemeldet,
+während die Datei sich weiter mit ihm öffnete.
+
+- Erfolg ist im internen Modus nur `'intern'`, sonst nur `'datei'` oder `'geteilt'`. Ein Download ist unbestätigt;
+  die Meldung sagt dann nie, die Änderung stehe in der Datei.
+- Bei einem Konflikt wartet der Prüfpunkt die Wahl der Person ab; die Meldung folgt dem Schreiben.
+- Das Ergebnis nennt beide Orte. Wählt die Person im internen Modus „Erst als Datei sichern“, trägt die Datei den Stand und das Gerät
+  nicht (`'nur-datei'`). Eine Änderung am Zugang bleibt dann bestehen, wie sie in der Datei steht, und der Kopf zeigt den Konflikt weiter.
+- Kommt nirgends etwas an, sagt es der Prüfpunkt. Eine Änderung am Zugang (Code, Fach) wird im Arbeitsspeicher zurückgenommen.
+- Die Konfliktprüfung sitzt in `depotInIdbSichern()`, am Schreiben selbst. Passwortwechsel und Datei-Sicherung überschreiben den Stand
+  eines anderen Fensters nicht mehr; überschrieben wird nur nach ausdrücklicher Wahl (U2-ADR-237). Prüfen und Schreiben sind eine
+  Transaktion, ein Lesefehler heißt nicht „nichts da“.
+- Jeder Öffnungsweg (Passwort, Code, Datei, Gerät) bestimmt an einer Stelle, ob das Geöffnete dem Stand auf dem Gerät gleicht. Ist das
+  unbekannt und liegt dort etwas, ist es ein Konflikt, nie ein erstes Speichern.
+- Es ist höchstens eine Konfliktfrage offen; weitere Aufrufer warten auf dieselbe Antwort. Das automatische Schreiben fragt nicht.
+- Der Passwortwechsel nennt, wenn das Gerät noch das alte Passwort behält. Trägt die Datei einen fremden Stand, fragt er und geht nach
+  der Antwort weiter.
+
+**Beleg:** `tests/speichermeldung-nur-nach-schreiben.test.js`, `tests/speicherkonflikt-oeffnungswege.test.js`.

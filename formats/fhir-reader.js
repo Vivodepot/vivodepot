@@ -13,9 +13,12 @@ function format_fhir_reader(kernel) {
   'use strict';
   const RESOURCES_MAX = 1000, REFERENCE_DEPTH = 12;
   const list = (value) => (Array.isArray(value) ? value : []);
+  /* A text of the file, or '' where the file has something else at this place. */
+  const asText = (value) => (typeof value === 'string' ? value : '');
   const isObject = (value) => !!value && typeof value === 'object';
   const entriesOf = (bundle) => list((bundle || {}).entry);
   const resourcesOf = (bundle, kind) => entriesOf(bundle).map((e) => e && e.resource).filter((r) => r && r.resourceType === kind);
+  const localAddress = (r) => [String(r.resourceType), String(r.id)].join('/');
   const own = (map, key) => (isObject(map) ? kernel.ownValue(map, key) : undefined);
 
   /* The readable text of a CodeableConcept: its text, else the first display. */
@@ -178,18 +181,16 @@ function format_fhir_reader(kernel) {
   function dosageOfText(text) { const given = kernel.parseJson(text) || {}; return dosageText(given.resource, (given.resource || {})[given.element], true); }
 
   /* ── One medication ── */
-  /* The Medication that a statement refers to: contained (#id), the full address, or Medication/<id> in the bundle. */
-  function medicationOf(bundle, r) {
-    const reference = r && r.medicationReference;
-    const ref = reference && typeof reference.reference === 'string' ? reference.reference : '';
-    const isMedication = (x) => x && x.resourceType === 'Medication';
-    if (ref.charAt(0) === '#') return list(r.contained).find((x) => isMedication(x) && x.id === ref.slice(1)) || null;
+  /* The resource of this kind that a reference of `r` names: contained, by its full address, or as Kind/id. */
+  function referenced(bundle, r, reference, kind) {
+    const fits = (x) => x && x.resourceType === kind;
+    const ref = asText(reference);
     if (!ref) return null;
-    const found = entriesOf(bundle).find((e) => e && e.fullUrl === ref && isMedication(e.resource));
-    if (found) return found.resource;
-    const local = /^Medication\/([^/]+)$/.exec(ref);
-    return local ? resourcesOf(bundle, 'Medication').find((x) => x.id === local[1]) || null : null;
+    if (ref.charAt(0) === '#') return list(r.contained).find((x) => fits(x) && x.id === ref.slice(1)) || null;
+    const found = entriesOf(bundle).find((e) => e && e.fullUrl === ref && fits(e.resource));
+    return found ? found.resource : resourcesOf(bundle, kind).find((x) => localAddress(x) === ref) || null;
   }
+  const medicationOf = (bundle, r) => referenced(bundle, r, ((r && r.medicationReference) || {}).reference, 'Medication');
   function referencedConcept(bundle, r) {
     const reference = r && r.medicationReference;
     if (!isObject(reference)) return null;
@@ -334,7 +335,7 @@ function format_fhir_reader(kernel) {
       if (table.ressource !== r.resourceType) continue;
       const parts = table.unterfelder || {};
       const wanted = Object.values(parts).filter((part) => part && part.pflicht).concat(list(table.einesVon).map((name) => own(parts, name)).filter(Boolean));
-      for (const part of wanted) { const value = partValue(r, part); if (value) return value; }
+      for (const part of wanted) { const value = partOf(r, linkOf(bundle, r, table), part); if (value) return value; }
     }
     return String(r.resourceType || '');
   }
@@ -350,6 +351,7 @@ function format_fhir_reader(kernel) {
     return value;
   }
   function partValue(r, part) {
+    const all = [];
     for (const path of [].concat(part.element || [])) {
       const value = at(r, path);
       let text = '';
@@ -358,10 +360,18 @@ function format_fhir_reader(kernel) {
       else if (typeof value === 'string') text = value.trim();
       else if (typeof value === 'number' && Number.isFinite(value)) text = String(value);
       else if (isObject(value)) text = conceptText(value).trim();
-      if (text) return text;
+      if (text && part.verbinden === undefined) return text;
+      if (text && !all.includes(text)) all.push(text);
     }
-    return '';
+    if (!all.length && part.wortlaut) {
+      const own = list(at(r, part.wortlaut.element)).find((x) => x && x.url === part.wortlaut.url);
+      return asText((own || {}).valueString).trim();
+    }
+    return all.join(part.verbinden);
   }
+  /* What a row reads from: `verweis` names a second resource, and the parts with `amVerweis` stand there. */
+  const linkOf = (bundle, r, table) => (table.verweis ? referenced(bundle, r, at(r, table.verweis.element), table.verweis.ressource) : null);
+  const partOf = (r, linked, part) => partValue(part.amVerweis ? linked : r, part);
   const carries = (concept, system, code) => list((concept || {}).coding).some((c) => c && c.code === code && (!system || c.system === system));
   /* A quantity in the unit of the field, only with a number and a unit of the conversion table. */
   function quantityValue(quantity, table) {
@@ -374,27 +384,34 @@ function format_fhir_reader(kernel) {
     const values = table.werte || {};
     return Object.keys(values).find((k) => carries(concept, table.werteSystem, values[k])) || '';
   }
-  function rowOf(r, table) {
+  function rowOf(r, table, linked) {
     const row = {}, parts = table.unterfelder || {};
-    for (const [name, part] of Object.entries(parts)) { const value = partValue(r, part || {}); if (value) row[name] = value; }
+    for (const [name, part] of Object.entries(parts)) { const value = partOf(r, linked, part || {}); if (value) row[name] = value; }
     if (!Object.keys(row).length || Object.entries(parts).some(([name, part]) => part && part.pflicht && !row[name])) return null;
     const oneOf = list(table.einesVon);
     return !oneOf.length || oneOf.some((name) => /\S/.test(row[name] || '')) ? row : null;
   }
   /* `taken` holds the resources that got a place, also a row that the depot already has. */
-  function readTables(context, bundle) {
+  function readTables(context, bundle, handled) {
     const fields = [], lists = [], taken = new Set();
     for (const table of context.tables) {
       const place = kernel.fieldOf(table.feld, null);
       if (!place.kept) continue;
-      const fitting = resourcesOf(bundle, table.ressource).filter((r) => (!table.code || carries(r.code, table.system, table.code)) && !excludedReason(context, r));
+      const fitting = resourcesOf(bundle, table.ressource).filter((r) => !handled.has(r) && (!table.code || carries(r.code, table.system, table.code)) && !excludedReason(context, r));
       if (table.art === 'liste') {
         const rows = [];
         for (const r of fitting) {
-          const row = rowOf(r, table);
+          /* `nurStatus`: a device that is no longer used, or not yet, is none that the person has; it is named as not read. */
+          if (Array.isArray(table.nurStatus) && !table.nurStatus.includes(r.status)) continue;
+          const linked = linkOf(bundle, r, table), row = rowOf(r, table, linked);
           if (!row) continue;
-          /* `einzeln`: more than one entry at this path, and the row holds only the first; the resource is then named as not read. */
-          if (![].concat(table.einzeln || []).some((path) => list(at(r, path)).length > 1)) taken.add(r);
+          const whole = (x, paths) => !list(paths).some((path) => at(x, path) !== undefined);
+          const linkedWhole = !linked || whole(linked, table.verweis.unvollstaendigMit);
+          if (linked && linkedWhole) taken.add(linked);
+          /* `einzeln`: more than one entry at this path, and the row holds only the first; `unvollstaendigMit`: an element that has no place
+             in the row. The resource is then named as not read; for a contained one, the resource that holds it. */
+          if (![].concat(table.einzeln || []).some((path) => list(at(r, path)).length > 1)
+            && whole(r, table.unvollstaendigMit) && (linkedWhole || !list(r.contained).includes(linked))) taken.add(r);
           rows.push(row);
         }
         if (rows.length) lists.push({ sektorId: place.area, feldId: table.feld, eintraege: rows, onlyNew: true });
@@ -409,6 +426,35 @@ function format_fhir_reader(kernel) {
       for (const x of withValue) taken.add(x.r);
     }
     return { fields, lists, taken };
+  }
+
+  /* ── "No known ..." (setting `reading.none`) ── */
+  /* A resource with one of these codes says that there is nothing: it is no allergy, no medication and no row. It becomes the statement of the person
+     that there is none (`stated`). If the file contradicts it, by another resource of the same kind or by a status of the resource itself (`unless`), the
+     statement is named and not taken over. `usedBy`: the resource that says whose device it is; another device alone, such as the software that
+     wrote the document, is no contradiction. `handled` holds the resources that no other step reads. */
+  function noneStated(context, bundle, notTaken) {
+    const stated = [], handled = new Set();
+    for (const row of list(context.reading.none)) {
+      const place = kernel.fieldOf(row.field, null);
+      if (!place.kept) continue;
+      const every = resourcesOf(bundle, row.resource);
+      const found = every.filter((r) => list(row.codes).some((c) => carries(at(r, row.element), c.system, c.code)) && !excludedReason(context, r));
+      if (!found.length) continue;
+      let others = every.length > found.length;
+      found.forEach((r) => handled.add(r));
+      if (row.usedBy) {
+        const addresses = new Set(entriesOf(bundle).filter((e) => e && found.includes(e.resource)).flatMap((e) => [e.fullUrl, localAddress(e.resource)]));
+        const uses = resourcesOf(bundle, row.usedBy.resource), own = uses.filter((r) => addresses.has(at(r, row.usedBy.element)));
+        own.forEach((r) => handled.add(r));
+        others = uses.length > own.length;
+      }
+      const revoked = found.some((r) => list(row.unless).some((u) => list(u.codes).some((code) => carries(r[u.element], '', code))));
+      const name = conceptText(at(found[0], row.element));
+      if (others || revoked) notTaken.push({ name: name || place.label, grund: row.refused, ausDatei: true });
+      else stated.push({ sektorId: place.area, feldId: row.field, name });
+    }
+    return { stated, handled };
   }
 
   /* ── The patient summary ── */
@@ -455,7 +501,7 @@ function format_fhir_reader(kernel) {
     return out;
   }
   /* Allergies, medication, diagnoses: every resource becomes one entry of its field. */
-  function entryFields(context, bundle, notTaken) {
+  function entryFields(context, bundle, notTaken, handled) {
     const out = [];
     for (const target of context.entries) {
       const place = kernel.fieldOf(target.field, target.area);
@@ -463,7 +509,7 @@ function format_fhir_reader(kernel) {
       const counted = { unreadable: 0, tooMany: 0 }, table = own(context.details, target.field);
       const entries = [];
       for (const r of resourcesOf(bundle, target.kind)) {
-        if (excludedReason(context, r)) continue;
+        if (handled.has(r) || excludedReason(context, r)) continue;
         const entry = entryOf(bundle, r, target.key, place, context.reading, counted);
         if (entry) entries.push(Object.assign(entry, detailsOf(table, place.details, r, (bundle || {}).timestamp, entry)));
       }
@@ -505,7 +551,7 @@ function format_fhir_reader(kernel) {
     const composition = resourcesOf(bundle, 'Composition')[0];
     const author = composition && list(composition.author)[0], ref = author && author.reference;
     if (!ref) return '';
-    const entry = entriesOf(bundle).find((x) => x && (x.fullUrl === ref || (x.resource && ref === [String(x.resource.resourceType), String(x.resource.id)].join('/'))));
+    const entry = entriesOf(bundle).find((x) => x && (x.fullUrl === ref || (x.resource && ref === localAddress(x.resource))));
     const writer = entry && entry.resource;
     return writer && typeof writer.name === 'string' ? writer.name.slice(0, 200) : '';
   }
@@ -531,9 +577,11 @@ function format_fhir_reader(kernel) {
       const reason = excludedReason(context, r);
       if (reason) notTaken.push({ name: excludedName(context, bundle, r), grund: reason, ausDatei: true });
     }
-    const entries = entryFields(context, bundle, notTaken), further = readTables(context, bundle);
+    const none = noneStated(context, bundle, notTaken);
+    const entries = entryFields(context, bundle, notTaken, none.handled), further = readTables(context, bundle, none.handled);
+    none.handled.forEach((r) => further.taken.add(r));
     const fields = person.concat(entries, further.fields);
-    return { angenommen: fields.length > 0 || further.lists.length > 0, felder: fields, listen: further.lists,
+    return { angenommen: fields.length > 0 || further.lists.length > 0 || none.stated.length > 0, felder: fields, listen: further.lists, expresslyNone: none.stated,
       verworfene: notRead(context, bundle, further.taken), amOriginal: [], verworfeneFelder: notTaken, quelle: sourceOf(bundle) };
   }
 

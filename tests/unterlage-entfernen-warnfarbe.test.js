@@ -91,7 +91,7 @@ test('[Unterlage·Warnfarbe] „Wiederherstellungs-Code entfernen“ (Klasse Spe
   const i = KERN.indexOf('function _whcEntfernenFragen() {');
   const rumpf = KERN.slice(i, KERN.indexOf('\n}\n', i));
   assert.ok(/rueckfrageUnumkehrbar\(\{/.test(rumpf) && /bestaetigenLabel: STRINGS\.whcEntfernenKnopf,/.test(rumpf) && !/primaerLabel/.test(rumpf), 'ROT am Kanon: eigener Dialog mit Entfernen als Hauptknopf');
-  const folge = ['whcHuelleEntfernen()', 'schliessen()', 'markiereUngespeichert(1)', 'speichernOderFehlschlagMarkieren()', 'zugangGeaendertDateiFuehren()'].map((t) => rumpf.indexOf(t));
+  const folge = ['whcHuelleEntfernen()', 'schliessen()', 'zugangsAenderungSpeichern(', 'zugangGeaendertDateiFuehren()'].map((t) => rumpf.indexOf(t));
   assert.ok(folge.every((x, k) => x > 0 && (k === 0 || x > folge[k - 1])), 'Reihenfolge des Ablaufs verändert: ' + folge.join(','));
 });
 

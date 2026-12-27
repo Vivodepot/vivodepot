@@ -74,7 +74,7 @@ test('[N2·Zug2] die anderen vier Gesundheitsfelder (medikamente/krankheiten/vor
   V.sektorFeldSetzen('health', 'medicationOngoing', [{ text: 'Ibuprofen' }]);
   V.sektorFeldSetzen('health', 'chronicConditionsDiagnoses', [{ text: 'Asthma' }]);
   V.listenEintragHinzufuegen('health', 'operationsProcedures', { procedure: 'Blinddarm', year: '2010' });
-  V.sektorFeldSetzen('health', 'implantsProsthesesPacemakers', 'Hüft-TEP');
+  V.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { device: 'Hüft-TEP' });
   for (const f of ['medicationOngoing', 'chronicConditionsDiagnoses', 'operationsProcedures', 'implantsProsthesesPacemakers']) V.sensibelFeldSetzen('health', f, true);
   const comp = V.fhirIpsBundle(new Date(), { sensibel: false }).entry[0].resource;
   for (const code of ['10160-0', '11450-4', '47519-4', '46264-8']) {

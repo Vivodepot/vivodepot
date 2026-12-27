@@ -196,7 +196,8 @@ function codePruefsumme(text) {
 // 2026-12-24: plural, wordmark spelling, time and date order from the modules (before: 60815ee0…). The gateway copy follows with copy and pin.
 // 2026-12-24: the earlier kind kiKorpus stays as delivered when a file is read twice (before: f9042b8c…). The gateway copy follows with copy and pin.
 // 2026-12-24: the table lese-altbestand names the place, wording and signs of the note (before: 55f39141…). The gateway copy follows with copy and pin.
-const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = '6b2d36e5bc38d7ba2a3e0ccc719a1fb9162dd3910980da8ffc8a795092bda12e';
+// 2026-12-26: the texts of the gate for the name and the date of birth are asked of the module (before: 6b2d36e5…). The gateway copy follows with copy and pin.
+const PRODUKT_TEXT_ERZEUGEN_PRUEFSUMME = 'f1a361528be5364d6f8bcaa5fecdb005c4891e9e142cffc2591f8171df88b8a0';
 
 const PRODUKT_TEXT_ERZEUGEN_PFAD = path.join(__dirname, 'produkt-text-erzeugen.js');
 

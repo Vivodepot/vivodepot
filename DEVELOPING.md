@@ -41,6 +41,28 @@ node tools/vier-produkte-erzeugen.js
 The products are written to `produkte/` (ignored by git). `--ziel <folder>` writes them
 elsewhere. Which modules go into which product is defined in `tools/lib/vier-produkte.js`.
 
+## Build a product of your own
+
+Write a recipe file. It can lie anywhere; nothing in this repository has to be changed:
+
+```json
+{
+  "name": "my-product",
+  "base": "privat-en",
+  "without": ["textsatz-en-modul.json"],
+  "modules": ["my-language.json"]
+}
+```
+
+```
+node tools/produkt-konfektionieren.js --rezept <folder>/my-recipe.json --ziel <folder>
+```
+
+`name` is the folder the product is written to. `base` starts from the modules of a product in the table
+above, `without` leaves out some of them by file name, `modules` adds your own, with paths relative to the recipe
+file. A file name in `without` that the base does not have ends the build and lists the ones it has. How to
+write a module: [`docs/modules/`](docs/modules/README.md).
+
 ## Open the application locally
 
 Open `produkte/privat-en/vivodepot.html` in a current browser, e.g. by double-clicking it. It runs

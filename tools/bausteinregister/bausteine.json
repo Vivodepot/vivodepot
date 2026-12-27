@@ -1,7 +1,7 @@
 {
   "hinweis": "ERZEUGT von tools/bausteinregister-bauen.js aus vivodepot.html (EINLASS_REGISTER) und tools/bausteinregister/beschriftungen.json. Nicht von Hand bearbeiten.",
   "fassung": {
-    "kern": "v1117"
+    "kern": "v1118"
   },
   "lizenz": {
     "spdx": "CC0-1.0",
@@ -222,8 +222,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/angehoerigen-vorlage-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/angehoerigen-vorlage-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/angehoerigen-vorlage-modul/2.json"
       }
     },
     {

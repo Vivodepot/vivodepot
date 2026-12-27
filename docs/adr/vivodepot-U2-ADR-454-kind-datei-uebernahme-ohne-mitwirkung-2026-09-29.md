@@ -56,6 +56,13 @@ um, und Chromium verlangt nach einem Neuladen ohnehin eine neue Berechtigung aus
 Der dort offene Übergang „ohne die Eltern“ ist mit dieser ADR gebaut, als Kind-Datei. Der Übergang „das Sub-Depot wird in derselben
 Sitzung zum Anker“ bleibt ungebaut; er ist mit der Kind-Datei nicht mehr nötig, weil das Kind die Datei selbst öffnet.
 
+## Nachtrag 23.12.2026: Die Frist im Pod ist vorbei
+
+Im Pod gilt die Kind-Datei bis zum Ende des Jahres, in dem das Kind 24 wird. Danach nimmt die Brücke keinen Auftrag mehr an. Die
+Anwendung prüft die Frist vorher, öffnet kein Fenster und nennt den letzten Tag. Der Dialog bietet dann einen anderen Ort an, auch
+für eine schon eingerichtete Kind-Datei. Die Frist selbst ändert sich nicht; eine Ablage im Pod wird dabei weder verlängert noch
+gelöscht. Die Brücke zeigt für einen solchen Auftrag, auch aus einer älteren Fassung der Anwendung, dass nichts abgelegt wurde.
+
 ```yaml
 konformitaet:
   - aussage: >-
@@ -102,4 +109,14 @@ konformitaet:
     pruefung:
       - tests/kind-datei-uebernahme.test.js
         "[Kind-Datei·Klasse] jede Kennung, die „ohne mitwirken“ verspricht, hat eine Probe des Alleinwegs"
+  - aussage: >-
+      Ist die Frist der Kind-Datei im Pod vorbei, nennt die Anwendung den letzten Tag, öffnet keine Brücke und bietet einen anderen
+      Ort an.
+    zustand: erfuellt
+    herkunft: Nachtrag vom 23.12.2026
+    pruefung:
+      - tests/kind-datei-pod-ort.test.js
+        "[Kind-Pod·Frist vorbei·Kern] Einrichten und Schreiben nennen die Frist, kein Fenster öffnet sich, das Ziel bleibt"
+      - tests/kind-datei-pod-ort.test.js
+        "[Kind-Pod·Frist vorbei·Dialog] der Dialog nennt die Frist und bietet einen anderen Ort an, vor und nach der ersten Ablage"
 ```

@@ -358,6 +358,28 @@ pruefung: tests/ausgabe-tor-waechter.test.js#[AUSGABE-TOR] (a) jeder Ausgabeweg 
 pruefung: tests/ausgabe-tor-waechter.test.js#[AUSGABE-TOR] (c) Listen-Unterfeld-Selektor: eine Zeile mit verborgenem Unterfeld liefert keinen Wert (direkt und über die Kaskade)
 ```
 
+## Nachtrag 25.12.2026: die Angaben eines Dokumentmoduls
+
+Ein Dokumentmodul (Erbschein-Vorbereitung, Pro-Auszüge und Schreiben) liest seine
+Angaben über ein Datenschema. Dieser Weg fragte das Tor nicht: Wer eine Antwort
+änderte, sah die abhängige Angabe im Formular nicht mehr, im Dokument stand sie
+weiter. §1 nennt erzeugte Dokumente ausdrücklich. Seitdem liest der Kern jede
+Angabe eines Datenschemas über `_wertNachTor`, auch die Unterfelder je Zeile und
+den Datensatz im PDF. Die Lese-App fragt dieselbe Regel; ihre Funktionen dafür
+erzeugt `tools/build-logik-typen.js` wörtlich aus dem Kern. Gespeichert bleibt
+die Angabe (§4), das Dokument zeigt dort seine Lücke.
+
+```konformitaet
+aussage:  Eine Angabe, die das Formular in ihrem Bereich oder in ihrer Zeile
+          verbirgt, steht in keinem Dokument, das seine Angaben über ein
+          Datenschema liest, weder in der App noch in der Lese-App, auch nicht im
+          Datensatz des PDF.
+zustand:  geprüft
+herkunft: Nachtrag 25.12.2026, Befund DOKUMENT-VERBORGENE-ANGABE
+pruefung: tests/dokument-verborgene-angabe.test.js#[Verborgene Angabe·Einbettung] der Datensatz im PDF trägt die verborgene Angabe auch nicht als Zeile
+pruefung: tests/ausgabe-tor-waechter.test.js#[AUSGABE-TOR] (a) jeder Ausgabeweg im Register ruft feldSichtbar mit Geltungsbereich, das halbe Tor steht nur auf der Positivliste
+```
+
 ---
 
 *Vivodepot GmbH · Berlin · 26.07.2026*

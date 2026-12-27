@@ -81,7 +81,14 @@
                   "required": ["quelle", "feld"],
                   "properties": {
                     "quelle": { "description": "Bereichs-Kennung.", "type": "string" },
-                    "feld": { "description": "Feld-Kennung im Bereich.", "type": "string" }
+                    "feld": { "description": "Feld-Kennung im Bereich.", "type": "string" },
+                    "arten": {
+                      "description": "Freiwillig, an der Liste der Vorsorgedokumente: die Dokumentarten, die das Blatt trägt. Ohne Angabe trägt es jede Zeile. Zeilen anderer Art stehen weder auf dem Blatt noch in Datei, QR-Code oder Fach des Empfängerkreises.",
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 40,
+                      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,39}$" }
+                    }
                   }
                 }
               }

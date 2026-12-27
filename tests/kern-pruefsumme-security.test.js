@@ -59,6 +59,21 @@ test('[Kern-Zeile] der zweite Prüfweg (mit bibliotheken/) gibt genau den ausgel
   assert.strictEqual(sha(raus), sha(Buffer.from(wieAusgeliefert(text), 'utf8')));
 });
 
+/* Seit bibliotheken/ neben dem Kern liegt, setzt der Bau mehr ein als Zeile 5. Der Absatz darf dann nicht sagen, nur sie weiche ab. */
+function absatzNenntEinsatz(absatz, setztEin) {
+  if (!setztEin) return null;
+  if (/unterscheidet sich davon nur in Zeile 5/.test(absatz)) return 'der Absatz nennt nur Zeile 5';
+  return /die erst der Bau einsetzt/.test(absatz) ? null : 'der Absatz nennt die eingesetzten Teile nicht';
+}
+test('[Kern-Zeile] setzt der Bau Teile in den Kern ein, sagt SECURITY.md das (mit Rot-Beweis)', () => {
+  const text = W.wurzelKopfzeileZuruecksetzen(fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8'));
+  const setztEin = wieAusgeliefert(text) !== text;
+  assert.strictEqual(absatzNenntEinsatz(F.KERN_ABSATZ.join('\n'), setztEin), null);
+  assert.ok(fs.readFileSync(path.join(REPO, 'SECURITY.md'), 'utf8').includes(F.KERN_ABSATZ.join('\n')), 'der ganze Absatz steht im erzeugten Block');
+  assert.strictEqual(absatzNenntEinsatz('Die Datei unterscheidet sich davon nur in Zeile 5.', true), 'der Absatz nennt nur Zeile 5');
+  assert.strictEqual(absatzNenntEinsatz('Zeile 5 weicht ab.', true), 'der Absatz nennt die eingesetzten Teile nicht');
+});
+
 test('[Kern-Zeile·Wächter] ab v937 braucht jede Fassung mit Produkten eine Kern-Zeile (Rot-Beweis)', () => {
   assert.deepStrictEqual(F.kernPflichtPruefen({ zeilen: [zeile(), zeile({ produkt: F.KERN_ZEILE })] }), []);
   assert.deepStrictEqual(F.kernPflichtPruefen({ zeilen: [zeile({ fassung: 'v933' })] }), [], 'vor v937 keine Pflicht');

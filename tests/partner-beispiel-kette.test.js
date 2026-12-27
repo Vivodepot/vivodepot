@@ -253,3 +253,20 @@ test('[Partner-Kette · Wächter · Rot-Beweis] jede geänderte Anker-Konstante 
   const ohne = kern.replace('const ANKER_SATZ = ', 'const ANKER_SATZ_WEG = ');
   assert.deepEqual(blockGleich(ohne, kern).abweichend, ['ANKER_SATZ'], 'eine fehlende Konstante fällt nicht auf');
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Partner-Kette·Quelldateien] keine Quelldatei setzt einen Anker aus Daten, und der Kern übergibt keiner einen, mit Rot-Beweis', () => {
+  const { sourceTexts, textsWithPlanted, handedOver, sourceText } = require('./helfer/source-functions.js');
+  const { ankerStellen } = require('../tools/anker-aus-daten-pruefen.js');
+  const alle = (texte) => Object.entries(texte).flatMap(([datei, text]) => ankerStellen(text).map((f) => datei + ':' + f.zeile));
+  assert.deepEqual(alle(sourceTexts()), []);
+  const gepflanzt = alle(textsWithPlanted('crypto/openid4vp.js', 'opt.ankerJwk = daten.anker;'));
+  assert.equal(gepflanzt.length, 1);
+  assert.ok(gepflanzt[0].startsWith('crypto/openid4vp.js:'));
+  const uebergeben = (kern) => Object.entries(handedOver(kern)).filter(([, text]) => /\banker(?:Jwk|Satz|Widerrufen|Jetzt)\b|\bANKER_/.test(text)).map(([name]) => name);
+  const kern = sourceText('vivodepot.html');
+  assert.deepEqual(uebergeben(kern), []);
+  const mit = kern.replace('_connected(LINK_ADDRESS, { ', '_connected(LINK_ADDRESS, { ankerSatz: data.anker, ');
+  assert.notEqual(mit, kern, 'Vorbedingung: die Übergabe steht im Kern');
+  assert.deepEqual(uebergeben(mit), ['LINK_ADDRESS']);
+});

@@ -39,7 +39,7 @@
   },
   {
    "path": "crypto/sd-jwt.js",
-   "sha256": "e4ad19424db7ba96fc47dac03efd18749b1d32b4eebb4931cc029594072f9b24"
+   "sha256": "c63f3c920cbf03f02f59a54017fc2ee13d33dcd3e8b46fe9721104998103ab2f"
   },
   {
    "path": "migrations/earlier-app.js",

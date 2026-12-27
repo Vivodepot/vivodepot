@@ -176,8 +176,8 @@ function startLuecken(src) {
   const wege = [
     ['Datei öffnen', 'markiereAlsDateiGesichert();\n    betreteApp();\n    _startNachOeffnen();'],
     ['interner Stand', "_ablageortGemerktUebernehmen(); } catch (_) {}   // U2-ADR-031 Nachtrag: gemerkter Ort wird das Ziel\n      _startNachOeffnen();"],
-    ['Konflikt: Gerät', "// interner Stand wird Wahrheit; Datei unberührt\n      schliessen(); if (typeof betreteApp === 'function') { betreteApp(); _startNachOeffnen(); }"],
-    ['Konflikt: Datei', "// data ist bereits die Datei → interner Stand\n        schliessen(); if (typeof betreteApp === 'function') { betreteApp(); _startNachOeffnen(); }"],
+    ['Konflikt: Gerät', "// interner Stand wird Wahrheit; Datei unberührt\n        zu(); if (typeof betreteApp === 'function') { betreteApp(); _startNachOeffnen(); }"],
+    ['Konflikt: Datei', "// data ist bereits die Datei → interner Stand\n          zu(); if (typeof betreteApp === 'function') { betreteApp(); _startNachOeffnen(); }"],
   ];
   return wege.filter(([, m]) => !src.includes(m)).map(([n]) => n);
 }

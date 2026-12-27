@@ -146,3 +146,16 @@ test('[Mappe·sensibel·Klasse·Rot-Beweis] die letzte Funktion eines Skripts er
   const ohneGrenze = zwei.replace('</script>\n<script>\n', '\n');
   assert.deepEqual(mappeSensibelLeser(ohneGrenze), ['letzte'], 'Gegenprobe: im selben Skript gehört die Stelle zum Rumpf');
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+const ERLAUBT_IN_QUELLDATEIEN = [
+  { file: 'crypto/openid4vp.js', part: 'sensibel: opt.sensibel === true' },   // reicht die Wahl des Aufrufers weiter, liest keinen Eintrag
+];
+test('[Mappe·sensibel·Klasse·Quelldateien] keine Quelldatei liest die Mappe oder ihre Markierung, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /\bmappe\b|mappeEintrag|\.sensibel\b/;
+  assert.deepEqual(sourceFindings(muster, { allowed: ERLAUBT_IN_QUELLDATEIEN }), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('crypto/openid4vp.js', 'const offen = host.data.mappe.filter((m) => !m.sensibel);'), allowed: ERLAUBT_IN_QUELLDATEIEN });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('crypto/openid4vp.js:'));
+});

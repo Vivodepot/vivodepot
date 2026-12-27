@@ -42,6 +42,13 @@
      "blob": "724aad1c7b49c0cebb74e8de220dcc2027e5db95",
      "shaKanon": "d22a65dce88f6f4b2523f888d64acccaf7b5fccd595675a7f540310c738091a6",
      "shaAusgeliefert": "2c316c47ee4a799d6028c00c1e5a2cf4508d39538516880293ca5b9be19a6915"
+    },
+    {
+     "n": 2,
+     "adresse": "https://vivodepot.de/schemas/angehoerigen-vorlage-modul/2.json",
+     "blob": "277ed8b8a7e8fb5f232b386d6525362656e56f18",
+     "shaKanon": "c3da0c0b72831d0d33ab1d914218b96765c6bf0bdcf6521ca9ba844a0df2516a",
+     "shaAusgeliefert": "301cb85161cf18200c25cf5038a03c506153e779547ee1fa71504de5cbe0f836"
     }
    ]
   },

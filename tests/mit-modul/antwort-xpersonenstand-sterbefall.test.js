@@ -335,3 +335,13 @@ test('[Sterbefall·Wahl] die drei Selbstauskunft-Erzeuger filtern weiter, auch w
     assert.equal(f.ziel in V[f.erzeuger](opt).claims, false, f.erzeuger + ': verifiziert-stämmig bleibt draußen, trotz durchgereichter Wahl');
   }
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Sterbefall·Wahl·Wächter·Quelldateien] ohneWahrheitsFilter steht in keiner Quelldatei, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('../helfer/source-functions.js');
+  const muster = /ohneWahrheitsFilter/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('formats/csv.js', 'const o = { ohneWahrheitsFilter: true };') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('formats/csv.js:'));
+});

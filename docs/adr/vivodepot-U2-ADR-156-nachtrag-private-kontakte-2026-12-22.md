@@ -30,10 +30,14 @@ Weg zum Nachsehen: `grep -n "function _privateKontakteZurueckhalten" vivodepot.h
 
 ## Folge im Fach
 
-Ein Fach öffnet ganze Einheiten. Steht ein privater Kontakt in der Personenliste, öffnet ein enges Fach die Liste nicht, wie bei jeder
-Einheit, die der Zuschnitt enger trägt. Ist eine private Person zugleich Notfallkontakt und bevollmächtigt, öffnet das Fach die
-Personenliste, aber nicht die Liste der Vollmachten: Sonst nennte es die Rolle mit dem Namen. Ist sie nur bevollmächtigt, bleibt im Fach der Verweis mit seiner
-Kennung, ohne Name. Die eigene Datei für den Empfänger trägt die übrigen Kontakte weiter.
+Ein Fach öffnet ganze Einheiten. Drei Listen trägt der Zuschnitt meist gekürzt: Personen, Institutionen und Vorsorgedokumente. Seit dem
+23.12.2026 stehen sie in eigenen Einheiten (`COMPARTMENT_LISTS`), mit denselben Zeilen und Angaben wie in der Datei für den Kreis. Ein
+privater Kontakt fehlt dort, die übrigen stehen darin. Ist eine private Person bevollmächtigt, nennt das Fach nur „Privat“, ohne Kennung.
+Jede andere Einheit, die der Zuschnitt enger trägt, öffnet das Fach weiter nicht.
+
+Je Eintrag der Tabelle hinter Platz 0 und je Liste steht immer genau eine solche Einheit, auch für Attrappen und abgelaufene Fächer, alle
+gleich lang. Die Datei verrät damit nicht, wie viele Kreise ein Fach haben. Im Verzeichnis der Inhaberin stehen diese Einheiten nicht: Sie
+liest und speichert die volle Liste.
 
 ```yaml
 konformitaet:
@@ -47,7 +51,8 @@ konformitaet:
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat] der weite Baustein nimmt alle Menschen mit, auch private"
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat] selbst Eingetragenes bleibt: der Notfallkontakt geht mit, auch wenn er in der Liste privat ist"
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat] Bevollmächtigte: die private Person steht nur mit ihrer Rolle da, Zahl und Reihenfolge bleiben"
-      - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat·Fach] die Personenliste öffnet ein enges Fach nur, wenn kein privater Kontakt darin steht"
+      - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat·Fach] ein enges Fach öffnet die volle Personenliste nur ohne privaten Kontakt, sonst eine eigene ohne ihn"
+      - tests/fach-eigene-listen.test.js "[Fach·Eigene Listen·Klasse] jeder enge Baustein: das Fach trägt genau die drei Listen der Datei für den Kreis"
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat·Doppelrolle] Notfallkontakt und bevollmächtigt: der Kontakt geht mit, die Vollmacht nennt ihn nirgends"
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat·Verweis] eine nachgezogene Bankvollmacht bringt keine private Person mit"
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat·Anzeige] der Kasten „Nicht mitgeschickt“ nennt der Inhaberin die zurückgehaltenen Kontakte, der weite Kreis nicht"

@@ -157,3 +157,13 @@ test('[Prüfhinweis·Wächter·Rot-Beweis] eine Zwischenablage-Nutzung außerhal
   const sofort = "\nfunction _linkCopyAndQr(out, uri) {\n  navigator.clipboard.writeText(uri);\n  knopf.onclick = () => {};\n}\n";
   assert.deepEqual(zwischenablageStellen(sofort).ohneKlick, ['_linkCopyAndQr'], 'automatisch statt auf Klick bleibt rot');
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Prüfhinweis·Wächter·Quelldateien] keine Quelldatei schreibt in die Zwischenablage, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /\bclipboard\b|execCommand/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('transfers/link-address.js', "host.navigator.clipboard.writeText('x');") });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('transfers/link-address.js:'));
+});

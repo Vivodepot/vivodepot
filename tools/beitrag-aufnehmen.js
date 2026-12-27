@@ -16,7 +16,7 @@
    Was abgewiesen wird (Ausgang 1, nichts geschrieben): ein Feld `kontakt` an beliebiger Stelle; eine E-Mail-Adresse in
    irgendeinem Wert; ein anderes Format; eine fehlende Pflichtlizenz (zuordnung: CC0-1.0, sprache: siehe unten) oder eine
    Lizenz ohne zugestimmt: true; eine unbekannte SPDX-Kennung. Pflicht ist je Sprachbeitrag die Lizenz seiner Kennungen
-   (strings:* und hilfe:* → EUPL-1.2, Vorlagen-Wortlaut → LicenseRef-Vivodepot-Vorlagen), bei einem Pull Request zusätzlich die
+   (Oberfläche → EUPL-1.2, Vorlagen-Wortlaut → LicenseRef-Vivodepot-Vorlagen), bei einem Pull Request zusätzlich die
    angehakte Zeile in der Erklärung.
 
    Der Name wird nie als Copyright-Zeile geführt (EUPL Art. 5), nur in der Mitwirkenden-Quelle. Release-Notizen berührt das
@@ -43,9 +43,10 @@ const { ohneGitUmgebung } = require('./lib/ohne-git-umgebung.js');
 
 const FORMAT = 'vivodepot-beitrag@1';
 /* Welche Erklärung ein Sprachbeitrag braucht, folgt aus seinen Kennungen (LICENSING.md; Wortlaut-Blatt Lizenz Teile 4 und 5):
-   Oberfläche und Hilfe (strings:*, hilfe:*) → EUPL-1.2; jeder andere Text ist Vorlagen-Wortlaut → Nutzungsrecht
+   Oberfläche und Hilfe (strings:*, hilfe:*, die Texte von Studio, Aussteller und Teiler, das Modul der Lese-App) → EUPL-1.2; jeder andere Text ist Vorlagen-Wortlaut → Nutzungsrecht
    (LicenseRef-Vivodepot-Vorlagen). Dieselbe Regel wie beitragHakenArten im Studio. Zuordnungen: CC0-1.0. */
-const OBERFLAECHE = /^(?:strings|hilfe):/;
+const OBERFLAECHE = /^(?:strings|hilfe|studio|issuer|teiler):/;
+const OBERFLAECHE_MODUL = 'textsatz-lese-app';   // die Lese-App führt ihre Texte ohne Präfix, erkannt am Modultyp
 const HAKEN = Object.freeze({
   eupl: Object.freeze({ spdx: 'EUPL-1.2', pr: /EUPL-1\.2/ }),
   nutzungsrecht: Object.freeze({ spdx: 'LicenseRef-Vivodepot-Vorlagen', pr: /Nutzungsrecht|right of use/i }),
@@ -57,8 +58,9 @@ function hakenArten(b) {
   if (!b || b.beitragArt !== 'sprache') return [];
   const ks = Object.keys((b.inhalt && b.inhalt.texte) || {});   // Textsatz-Modul: { modulTyp, sprache, moduleVersion, texte }
   const arten = [];
-  if (ks.some((k) => OBERFLAECHE.test(k))) arten.push('eupl');
-  if (ks.some((k) => !OBERFLAECHE.test(k))) arten.push('nutzungsrecht');
+  const oberflaeche = (k) => b.inhalt.modulTyp === OBERFLAECHE_MODUL || OBERFLAECHE.test(k);
+  if (ks.some(oberflaeche)) arten.push('eupl');
+  if (ks.some((k) => !oberflaeche(k))) arten.push('nutzungsrecht');
   return arten;
 }
 /* Die Haken, die eine Erklärung im Pull Request oder Issue tragen muss: je Sprachbeitrag nach seinen Kennungen, je Zuordnung CC0. */

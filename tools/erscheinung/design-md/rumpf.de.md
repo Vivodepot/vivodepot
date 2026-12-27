@@ -121,7 +121,7 @@ Vorlage, statt eigene Werte zu tragen.
 - **Lese-App.** Bezieht den Block VD-FORMATE und kennt eigene Nachtwerte. Sie zeigt nur und ändert nichts, darum
   hat sie keine Felder, aber dieselben Titel, Karten, Marken und Meldungen.
 - **Website.** Für die Website gelten dieselbe Schrift, dieselben Farben und dieselbe Größenleiter. Die Website erklärt; die
-  Anwendung handelt.
+  Anwendung handelt. Abweichungen der Website: Aufeinanderfolgende Abschnitte wechseln zwischen Weiß (--white) und neutraler Fläche (--flaeche-neutral), ohne Linien und ohne Verlauf; dunkle Bänder bleiben, die Fußzeile bleibt grün. Schaubilder und Tabellen dürfen die Bereiche in ihren Farben zeigen (--s-gesundheit bis --s-vorsorge), Schrift darauf in Tinte mit mindestens 4,5:1. Ab 768 px Breite gelten größere Stufen: Seitentitel 28 px, Abschnitt 20 px, Gruppe 17 px, Fließtext 16 px mit Zeilenhöhe 1,55, Hauptknopf 44 px hoch; Zeichnungen behalten die Stufen der Anwendung. Nichts steht mittig; ab 1280 px beginnt der Inhalt 90 px vom Rand, darunter 24 px.
 - **Ausgaben als PDF.** Text in fast Schwarz, Inter als eingebettete Schrift, der Wortzug der geltenden Marke oben nur, wenn er auf
   Weiß lesbar ist; sonst dunkel. Jede Ausgabe trägt den Satz „Erstellt mit Vivodepot“. Die Notfallkarte ist genau eine Karte im
   Format A6, kein Blatt.

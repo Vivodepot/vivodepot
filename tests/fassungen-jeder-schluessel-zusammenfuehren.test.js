@@ -658,7 +658,7 @@ test('[Modul·Vorrang] eine neuere, nicht gewählte Fassung verdrängt kein wirk
 
 test('[Modul·Weg der App] vor jedem Vergleich zweier Fassungen werden die Belege der anderen nachgeprüft', () => {
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-  assert.match(kern, /await _checkStoredProofs\(datei\);[^\n]*\n\s*const vergleich = fassungenVergleichen\(datei, data\);/);
+  assert.match(kern, /await _checkStoredProofs\(datei\);[^\n]*\n\s*let vergleich; try \{ vergleich = fassungenVergleichen\(datei, data\); \}/);
   assert.match(kern, /await _checkStoredProofs\(_fassungVorher\);[^\n]*\n?[^\n]*_fassungenNachOeffnenPruefen\(_fassungVorher, _uuidVorher\)/);
   assert.equal((kern.match(/(?:function|=) fassungenVergleichen\(/g) || []).length, 3, 'die Funktion und zwei Aufrufe; ein neuer Aufruf prüft ebenso nach');
 });

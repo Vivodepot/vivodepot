@@ -20,12 +20,14 @@
       "row": [
         { "field": "name", "label": "medikationSpalteName", "example": "medikationNeuPlatzhalter" },
         { "field": "strength", "label": "medikationSpalteStaerke", "example": "medikationStaerkePlatzhalter" },
-        { "field": "dosis", "label": "medikationSpalteWann", "example": "medikationBeispielWann" }
+        { "field": "dosis", "label": "medikationSpalteWann", "example": "medikationBeispielWann" },
+        { "field": "reason", "label": "medicationColumnReason", "example": "medicationReasonExample" }
       ],
       "document": [
         { "field": "strength", "label": "medikationSpalteStaerke" },
         { "field": "dosis", "label": "medikationSpalteWann", "onlyNamed": true },
-        { "field": "instruction", "label": "medikationSpalteHinweis" }
+        { "field": "instruction", "label": "medikationSpalteHinweis" },
+        { "field": "reason", "label": "medicationColumnReason" }
       ],
       "texts": { "changed": "medikationSpalteGeaendert", "saved": "medikationGespeichert" }
     }

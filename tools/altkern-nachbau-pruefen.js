@@ -10,7 +10,8 @@
    Der Weg: die zuletzt ausgelieferte Fassung des Produkts aus dem Register (tools/lib/altkern-referenz.js), deren Baum per
    `git archive <kanonCommit>` in ein Temp-Verzeichnis, dort tools/lib/produkt-text-erzeugen.js durch die HEUTIGE Fassung
    ersetzt, dann konfektionieren wie `tools/vier-produkte-erzeugen.js --wie-ausgeliefert` (ohne Angleichung byte-gleich zum
-   Shop-Bau, gehalten von der Bauwege-Probe) — und die Prüfsumme gegen die Registerzeile.
+   Shop-Bau, gehalten von der Bauwege-Probe) — und die Prüfsumme gegen die Registerzeile. Ab v1117 trägt die ausgelieferte Datei ein
+   signiertes Release-Manifest, das nach dem Bau eingesetzt wird: verglichen wird dann mit `sha256OhneManifest` der Zeile.
 
    Aufruf:
      node tools/altkern-nachbau-pruefen.js                 # Exit 0 = byte-gleich, 1 = abweichend
@@ -68,7 +69,8 @@ function pruefen({ produkt = 'privat-de', ohneTausch = false, manipuliere = fals
     const kind = spawnSync(process.execPath, ['-e', KIND, baum, produkt, manipuliere ? '1' : '0', ablage], { cwd: baum, encoding: 'utf8', maxBuffer: 1 << 26 });
     if (kind.status !== 0) throw new Error('Nachbau im alten Baum scheitert: ' + (kind.stderr || '').trim().split('\n').filter((z) => !/^\s+at /.test(z)).slice(0, 4).join(' | '));
     const { sha256 } = JSON.parse(kind.stdout.trim().split('\n').pop());
-    return { ...ref, erwartet: zeile.sha256, gebaut: sha256, gleich: sha256 === zeile.sha256, werkzeug: ohneTausch ? 'alt' : 'heute', manipuliert: manipuliere };
+    const erwartet = zeile.sha256OhneManifest || zeile.sha256;
+    return { ...ref, erwartet, gebaut: sha256, gleich: sha256 === erwartet, werkzeug: ohneTausch ? 'alt' : 'heute', manipuliert: manipuliere };
   } finally {
     fs.rmSync(baum, { recursive: true, force: true });
   }

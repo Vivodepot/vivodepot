@@ -1,6 +1,6 @@
 # Faktenbasis — maschinell erzeugt, nicht von Hand gepflegt
 
-**Erzeugt am:** 2026-12-26 · **Fassung:** v1117 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
+**Erzeugt am:** 2026-12-27 · **Fassung:** v1118 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
 
 Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-kern.js`) oder direkt aus dem Quelltext — nicht aus einem Kommentar, nicht aus dem Gedächtnis. Bei Abweichung schlägt `tests/faktenbasis-aktualitaet.test.js` an (`node tools/faktenbasis-erzeugen.js --check`).
 
@@ -64,7 +64,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 
 ## Sektoren, Felder, Unterfelder
 
-**13 Sektoren, 357 Felder, 229 Unterfelder gesamt.**
+**13 Sektoren, 357 Felder, 232 Unterfelder gesamt.**
 
 | Sektor | Label | Felder | Unterfelder |
 |---|---|---|---|
@@ -72,7 +72,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | `people` | Meine Menschen | 8 | 24 |
 | `mobility` | Mobilität & Reise | 13 | 7 |
 | `finance` | Finanzen & Zahlungen | 28 | 18 |
-| `health` | Gesundheit | 33 | 25 |
+| `health` | Gesundheit | 33 | 28 |
 | `education` | Bildung & Beruf | 31 | 0 |
 | `socialInsurance` | Sozialversicherung | 23 | 10 |
 | `advanceCare` | Vorsorge & Recht | 64 | 86 |
@@ -98,13 +98,13 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 ## Prüfebene
 
 - Suite (Node-Tests, `node --test`): nicht neu gemessen (letzte Messung 2026-11-19, 1489be63b Basis Kanon)
-- E2E (Playwright): 1008 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 278 aus Schleifen über CPU-Drosselungen = **1286 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
+- E2E (Playwright): 1030 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 282 aus Schleifen über CPU-Drosselungen = **1312 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
 - Wächter-Register (intern): 168
-- Schema-Version: 114 · SCHALEN_STAND: v1117 · Build-Version: v1.0
+- Schema-Version: 116 · SCHALEN_STAND: v1118 · Build-Version: v1.0
 
 ---
 
-## ADR-Register (388)
+## ADR-Register (389)
 
 | Nummer | Titel |
 |---|---|
@@ -228,6 +228,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | U2-ADR-155 | Ein Leser trägt seine Version — und XML und CSV folgen der Konvention, die JSON schon hat |
 | U2-ADR-156 | Empfängerkreise — ein Empfänger, ein Passwort, ein Zuschnitt |
 | U2-ADR-156 | ein Bereichsbaustein trägt die Dokumente seines Bereichs |
+| U2-ADR-156 | Dokumentarten je Blatt: das Blatt nennt, welche Vorsorgedokumente es trägt |
 | U2-ADR-156 | Die Empfängerdatei eines Empfängerkreises als JWE, mit PDF daneben |
 | U2-ADR-156 | Die Tür eines Fachs: was ihre Trennung vom Anker-Schlüssel trägt |
 | U2-ADR-156 | Klartext-Bindung: Ort-Hinweis und weitergetragene Felder im Geheimteil gebunden |
@@ -512,11 +513,11 @@ Handkuratierte Namensliste (`DESIGN_KLASSEN` in `tools/faktenbasis-erzeugen.js`)
 | `.btn-notfall` | 2 | 0 |
 | `.btn-mini` | 14 | 52 |
 | `.karte` | 9 | 114 |
-| `.modal` | 80 | 236 |
-| `.toast` | 10 | 409 |
+| `.modal` | 80 | 240 |
+| `.toast` | 10 | 389 |
 | `.banner-stapel` | 5 | 4 |
 | `.topbar` | 68 | 12 |
 | `.sidebar` | 20 | 10 |
 | `.leer` | 3 | 533 |
 | `.pause-erlaubnis` | 2 | 2 |
-| `.hinweis-box` | 6 | 44 |
+| `.hinweis-box` | 6 | 45 |

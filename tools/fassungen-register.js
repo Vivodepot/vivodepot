@@ -79,6 +79,7 @@ function zeilePruefen(z) {
   if (!/^[a-z0-9-]+$/.test(z.produkt || '')) fehler.push('produkt fehlt oder ist kein Slug');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(z.datum || '')) fehler.push('datum „' + z.datum + '" ist nicht JJJJ-MM-TT');
   if (!/^[0-9a-f]{64}$/.test(z.sha256 || '')) fehler.push('sha256 ist kein 64-stelliger Hex-Wert');
+  if (z.sha256OhneManifest !== undefined && !/^[0-9a-f]{64}$/.test(z.sha256OhneManifest)) fehler.push('sha256OhneManifest ist kein 64-stelliger Hex-Wert');
   if (!z.herkunft) fehler.push('herkunft fehlt');
   if (fehler.length) throw new Error('fassungen-register: Zeile ungültig — ' + fehler.join('; '));
 }
@@ -87,6 +88,8 @@ const gleicherSchluessel = (a, b) => a.fassung === b.fassung && a.produkt === b.
 
 /* Hängt Zeilen an. Dasselbe (Fassung, Produkt) mit derselben Prüfsumme: bleibt, wie es ist (ein wiederholter
    Lauf ist kein Fehler). Mit ANDERER Prüfsumme: wirft, bevor irgendetwas geschrieben ist — nie ersetzt.
+   `sha256OhneManifest` (26.12.2026): dieselbe Datei mit leerem Platz für das Release-Manifest, wie im Rezept. Das Manifest wird erst
+   nach dem Bau eingesetzt; nur mit dieser Prüfsumme lässt sich ein Nachbau vergleichen (tools/altkern-nachbau-pruefen.js).
    Liefert { neu, vorhanden }. */
 function zeilenAnhaengen(repo, zeilen) {
   const register = registerLesen(repo);
@@ -100,7 +103,8 @@ function zeilenAnhaengen(repo, zeilen) {
         + alt.sha256.slice(0, 12) + '… — neu wäre ' + z.sha256.slice(0, 12) + '…. Nichts geschrieben: eine ausgelieferte Fassung ändert ihre Prüfsumme nicht.');
     }
     if (alt || neu.some((n) => gleicherSchluessel(n, z))) { vorhanden.push(z); continue; }
-    neu.push({ fassung: z.fassung, produkt: z.produkt, datum: z.datum, kanonCommit: z.kanonCommit || null, sha256: z.sha256, herkunft: z.herkunft });
+    neu.push({ fassung: z.fassung, produkt: z.produkt, datum: z.datum, kanonCommit: z.kanonCommit || null, sha256: z.sha256,
+      ...(z.sha256OhneManifest ? { sha256OhneManifest: z.sha256OhneManifest } : {}), herkunft: z.herkunft });
   }
   if (neu.length) {
     register.zeilen.push(...neu);
@@ -120,11 +124,12 @@ const KERN_ZEILE = 'kern';
 const KERN_PFLICHT_AB = 937;
 const KERN_ABSATZ = [
   'Die Zeile „kern“ (ab v937, für v933 nachgetragen) ist kein Produkt, sondern die gemeinsame Programmdatei `vivodepot.html` der',
-  'Fassung, wie sie ausgeliefert wurde; aus ihr und den Modulen der Fassung ist jedes Produkt gebaut. Die `vivodepot.html` im',
-  'Wurzelverzeichnis des öffentlichen Repositorys unterscheidet sich davon nur in Zeile 5, der ersten Zeile des Kopfkommentars,',
-  'die dort Fassung, Rolle und Prüfweg nennt. Nachrechnen (macOS/Linux) am öffentlichen Tag der Fassung:',
+  'Fassung, wie sie ausgeliefert wurde; aus ihr und den Modulen der Fassung ist jedes Produkt gebaut. In der `vivodepot.html` im',
+  'Wurzelverzeichnis des öffentlichen Repositorys weicht Zeile 5 ab, die erste Zeile des Kopfkommentars: Sie nennt dort Fassung,',
+  'Rolle und Prüfweg. Nachrechnen (macOS/Linux) am öffentlichen Tag der Fassung:',
   '`sed \'5s/.*/  Vivodepot — Bürger-App (Clean-Slate-Kern)/\' vivodepot.html | shasum -a 256`.',
-  'Liegt am Tag der Ordner `bibliotheken/`, stehen die Fremdbibliotheken dort; der Kern nennt an ihrer Stelle ihre Prüfsummen. Dann:',
+  'Liegt am Tag der Ordner `bibliotheken/`, fehlen in dieser Datei außerdem die Teile, die erst der Bau einsetzt: Fremdbibliotheken,',
+  'weitere Quelldateien, Listen, Lizenzangaben und Bildmarke. Sie liegen unter demselben Git-Tag im Repository, ein Werkzeug setzt sie ein. Dann:',
   '`sed \'5s/.*/  Vivodepot — Bürger-App (Clean-Slate-Kern)/\' vivodepot.html | node tools/lib/bibliotheken-einsetzen.js | shasum -a 256`.',
 ];
 // Reihenfolge der Produkte: die aus tools/lib/vier-produkte.js — die Zusammensetzung steht an ihren Orten

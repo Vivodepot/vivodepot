@@ -212,3 +212,33 @@ trägt. Der Schutzgrund (kein Umschalten mitten in ungesicherter Arbeit) bleibt 
 erhalten; nur die Bedingung, unter der er greift, wurde von „niemand hat die App offen" auf
 „nichts ist ungesichert" präzisiert. Etappe 8 im engeren Sinn (Schale-only, nie Daten) ist von
 U2-ADR-190 nicht berührt und gilt unverändert. Details: `docs/adr/vivodepot-U2-ADR-190-bedingtes-skipwaiting-2026-09-01.md`.
+
+## Nachtrag (22.12.2026) — Etappe 5: verglichen wird das Depot in der Datei
+
+Beim Öffnen einer Datei verglich Etappe 5 sie mit dem zuletzt gespeicherten Depot auf dem Gerät. Liegen dort zwei, war das oft das andere:
+Die Frage nannte dessen Zeit, kam auch bei gleichem Stand, und „Stand auf dem Gerät“ öffnete bei gleichem Passwort das andere Depot.
+
+Neben einer geöffneten Datei zählt jetzt nur der Stand mit derselben Depot-Kennung (`internerStandMeta(uuid)`, `depotAusIdbLaden(pw, uuid)`).
+Liegt keiner auf dem Gerät, wird nicht gefragt. Am Sperrschirm öffnet das Passwort weiter jedes Depot, zu dem es passt.
+
+**Beleg:** `tests/startkonflikt-eigenes-depot.test.js`.
+
+## Nachtrag (22.12.2026) — Etappe 5: der Stand auf dem Gerät hat ein anderes Passwort als die Datei
+
+Alte Kopien bleiben mit dem alten Passwort lesbar (U2-ADR-095, A.3). Wer nach einem Passwortwechsel eine öffnet, bekam bei der Startfrage nur
+einen Weg: „Stand auf dem Gerät“ scheiterte, „Beide zusammenführen“ nannte ein anderes Depot, und „Aus der Datei“ ersetzte ohne Rückfrage den
+neueren Stand samt Passwort.
+
+Passt das Passwort der Datei nicht zum Stand auf dem Gerät, fragen „Stand auf dem Gerät“ und „Beide zusammenführen“ jetzt nach dessen Passwort.
+Bis eines passt, wird nichts geladen und nichts geschrieben; auf dem Gerät gilt danach weiter das dortige Passwort. „Aus der Datei“ sagt vorher,
+dass Stand und Passwort ersetzt werden, und wartet auf die Bestätigung. Erkannt wird das am Salz der Schlüsselableitung, wie beim Prüfen einer
+Sicherung.
+
+Trägt der Stand auf dem Gerät einen Wiederherstellungs-Code, führt die Passwortfrage auch zum Öffnen mit dem Code (U2-ADR-430). Die Person legt
+dabei ein neues Passwort fest; danach geht der gewählte Weg weiter, auch das Zusammenführen.
+
+Bleibt beim Zusammenführen etwas zu entscheiden, folgt der nächste Schritt (Sichern, Angebot einer neuen Datei) erst, wenn die Antwort da ist und das
+Ergebnis auf dem Gerät steht. Verdeckt ein anderer Dialog die Fragen, kommen sie danach wieder. Ein mit dem Code gesetztes Passwort wird vor den
+Fragen gespeichert. Endet die Sitzung vor der Antwort (Hintergrund-Sperre, U2-ADR-103), wird nichts zusammengeführt, und eine Meldung sagt es.
+
+**Beleg:** `tests/startkonflikt-anderes-passwort.test.js`.

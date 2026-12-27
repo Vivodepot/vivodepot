@@ -1964,13 +1964,29 @@
             },
             {
               "id": "allergiesMedicationFoodOther",
-              "label": "Allergien (Medikamente, Nahrung, Sonstiges)",
-              "ausgabeLabel": "Allergien",
+              "label": "Allergien und Unverträglichkeiten",
+              "ausgabeLabel": "Allergie/Unverträglichkeit",
               "typ": "text",
               "beispiel": "Penicillin",
+              "hint": "Medikamente, Nahrung, Sonstiges",
               "sensibel": true,
               "codeListe": "snomedAllergen",
               "chipAngaben": [
+                {
+                  "id": "type",
+                  "typ": "auswahl",
+                  "label": "Art",
+                  "optionen": [
+                    {
+                      "wert": "allergy",
+                      "label": "Allergie"
+                    },
+                    {
+                      "wert": "intolerance",
+                      "label": "Unverträglichkeit"
+                    }
+                  ]
+                },
                 {
                   "id": "status",
                   "typ": "auswahl",
@@ -2013,8 +2029,8 @@
             },
             {
               "id": "chronicConditionsDiagnoses",
-              "label": "Chronische Erkrankungen / Diagnosen",
-              "ausgabeLabel": "Erkrankungen",
+              "label": "Erkrankungen, Diagnosen und andere gesundheitliche Probleme",
+              "ausgabeLabel": "Erkrankungen und Probleme",
               "typ": "text",
               "beispiel": "Diabetes mellitus Typ 2",
               "sensibel": true,
@@ -2164,12 +2180,33 @@
             },
             {
               "id": "implantsProsthesesPacemakers",
-              "label": "Implantate / Prothesen / Schrittmacher",
-              "ausgabeLabel": "Implantate",
-              "typ": "text",
-              "beispiel": "künstliches Hüftgelenk rechts (Stryker), seit 2019",
+              "label": "Implantate, Prothesen und Geräte am Körper",
+              "ausgabeLabel": "Implantate und Geräte",
+              "typ": "liste",
               "hint": "Wichtig für die Narkose und für die Frage, ob eine Untersuchung im MRT (Kernspin) möglich ist.",
-              "sensibel": true
+              "sensibel": true,
+              "unterFelder": [
+                {
+                  "id": "device",
+                  "label": "Implantat oder Gerät",
+                  "typ": "text",
+                  "beispiel": "Herzschrittmacher",
+                  "sensibel": true
+                },
+                {
+                  "id": "since",
+                  "label": "Seit",
+                  "typ": "text",
+                  "beispiel": "2019",
+                  "sensibel": true
+                },
+                {
+                  "id": "typeDesignation",
+                  "label": "Typ und Hersteller",
+                  "typ": "text",
+                  "sensibel": true
+                }
+              ]
             },
             {
               "id": "pregnancy",

@@ -162,3 +162,13 @@ test('[Kind-Datei·Klasse·Rot-Beweis] ein Schreibweg ohne Lesen der Platte und 
   const neuer = KERN + '\nasync function fremdSchreiben(h) { const w = await h.createWritable(); }\n';
   assert.match(verstoesse(neuer).join('\n'), /fremdSchreiben: schreibt per createWritable, ohne Grund/);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Kind-Datei·Klasse·Quelldateien] keine Quelldatei schreibt eine Datei, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /createWritable|showSaveFilePicker/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('migrations/earlier-app.js', 'const w = await host.handle.createWritable();') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('migrations/earlier-app.js:'));
+});

@@ -107,7 +107,7 @@ test('[Annahme] Form: Stelle, Zeitpunkt, Prüfsumme sind Pflicht; geprueft ist n
   assert.equal(V.uebergabeAnnahmeNormalisieren({ stelle: 'X', zeitpunkt: 'kein Datum', pruefsumme: ps }), null);
 });
 
-test('[Stufe 82] ein Alt-Depot behält seine Einträge unverändert; eine kaputte Vereinbarung wird entfernt, eine gültige bleibt', async () => {
+test('[Stufe 82] ein Alt-Depot behält seine Einträge unverändert; eine nicht lesbare Vereinbarung bleibt stehen und gilt nicht, eine gültige bleibt', async () => {
   const { V } = ladeKern();
   const a = await angebot(V);
   const eintragOhne = { kennung: 'k1', empfaenger: 'A', zweck: 'B', umfang: 'C', zeitpunkt: '2026-01-01T00:00:00Z', herkunft: 'manuell' };
@@ -116,6 +116,7 @@ test('[Stufe 82] ein Alt-Depot behält seine Einträge unverändert; eine kaputt
   const d = V.depotNormalisieren({ schemaVersion: 81, menschen: [], sektoren: {}, uebergabeProtokoll: [eintragOhne, eintragKaputt, eintragGut] });
   assert.equal(d.schemaVersion >= 82, true);
   assert.deepEqual(JSON.parse(JSON.stringify(d.uebergabeProtokoll[0])), eintragOhne, 'Bestandseintrag verändert');
-  assert.equal('vereinbarung' in d.uebergabeProtokoll[1], false);
+  assert.deepEqual(JSON.parse(JSON.stringify(d.uebergabeProtokoll[1])), JSON.parse(JSON.stringify(eintragKaputt)), 'nichts entfernt');
+  assert.equal(V.uebergabeVereinbarungNormalisieren(d.uebergabeProtokoll[1].vereinbarung), null, 'und sie gilt nicht');
   assert.equal(d.uebergabeProtokoll[2].vereinbarung.status, 'ohne-vereinbarung');
 });

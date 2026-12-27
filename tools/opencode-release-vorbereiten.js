@@ -175,34 +175,49 @@ function notesMitPruefsummen(text) {
 }
 
 /* RELEASE-KOPF (06.12.2026): jedes Release sagt in seinem Namen, was neu ist, und nennt am Anfang jeder
-   Sprache die drei wichtigsten Änderungen und den Link zum Öffnen. Beides entsteht aus den geprüften Notes, nicht von Hand: „die drei
-   wichtigsten“ sind die ersten drei Zeilen der Notes in ihrer Reihenfolge (Neu, dann Geändert, dann Behoben), als Stichwort bis zum
-   ersten „: “ (sonst der erste Satz, höchstens 60 Zeichen). Der Name nimmt dieselben Stichworte aus dem englischen Abschnitt. */
+   Sprache das Wichtigste und den Link zum Öffnen. Beides entsteht aus den geprüften Notes, nicht von Hand (Form seit 26.12.2026):
+   Das Wichtigste sind die Einträge mit fett gesetztem Titel, höchstens drei, je als „Titel. Erster Satz.“; trägt keiner einen, ist es
+   der erste ganze Satz des ersten Eintrags. Der Name nimmt aus dem englischen Abschnitt die Titel bzw. diesen Satz. Ohne Auszeichnung
+   und nie gekürzt: Bis v1117 endete ein Stichwort nach 60 Zeichen, mitten im Wort. Was nicht ganz in NAME_LAENGE passt, entfällt. */
 const OEFFNEN = Object.freeze({
   de: { wort: 'Vivodepot Privat öffnen', stich: 'Das Wichtigste', url: 'https://privat-de.vivodepot.org/?von=github' },
   en: { wort: 'Open Vivodepot Private', stich: 'Highlights', url: 'https://privat-en.vivodepot.org/?von=github' },
 });
-const stichworte = (abschnitt, n = 3) => (String(abschnitt).match(/^- (.+)$/gm) || []).slice(0, n).map((z) => {
-  const t = z.slice(2).trim();
-  const lead = t.includes(': ') ? t.split(': ')[0] : t.split(/(?<=[.!?])\s/)[0].replace(/[.!?]+$/, '');
-  return lead.replace(/[`"]/g, '').slice(0, 60).trim();
-}).filter(Boolean);
+const NAME_LAENGE = 200;
+/* Satzende: Satzzeichen nach einem Wort, dahinter ein Großbuchstabe. Kein Ende: „30. Februar“, „z. B. Das“, „Nr. A“. */
+const SATZENDE = /(?<=[^\s\d.]{2}[.!?][“”’)]?)(?<!(?:^|[\s(])(?:Nr|Abs|Art|bzw|ca|usw|etc|No|vs)\.)\s+(?=[„“(]?\p{Lu})/u;
+const ohneAuszeichnung = (t) => t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|[`"]/g, '').trim();
+const ersterSatz = (t) => ohneAuszeichnung(t.split(SATZENDE)[0]);
+/* [{ wort, satz }] · wort: Titel bzw. Satz ohne Schlusszeichen, für den Namen; satz: die Angabe für die Zeile am Anfang. */
+function wichtigstes(abschnitt, n = 3) {
+  const alle = (String(abschnitt).match(/^- (.+)$/gm) || []).map((z) => z.slice(2).trim());
+  const fette = alle.map((t) => /^\*\*(.+?)\*\*:?\s*(.*)$/.exec(t)).filter(Boolean).slice(0, n).map((m) => {
+    const wort = ohneAuszeichnung(m[1]).replace(/[.:]+$/, '');
+    return { wort, satz: (wort + '. ' + ersterSatz(m[2])).trim() };
+  });
+  return fette.length ? fette : alle.slice(0, 1).map((t) => ({ wort: ersterSatz(t).replace(/[.:]+$/, ''), satz: ersterSatz(t) }));
+}
 function notesMitKopf(text) {
   return String(text).split(/(?=^## (?:Deutsch|English)\s*$)/m).map((abschnitt) => {
     const sprache = /^## Deutsch\s*$/m.test(abschnitt.split('\n')[0]) ? 'de' : /^## English\s*$/m.test(abschnitt.split('\n')[0]) ? 'en' : null;
     if (!sprache) return abschnitt;
-    const o = OEFFNEN[sprache], st = stichworte(abschnitt);
+    const o = OEFFNEN[sprache], st = wichtigstes(abschnitt).map((e) => e.satz);
     const kopf = (st.length ? o.stich + ': ' + st.join(' · ') + '\n\n' : '') + '[' + o.wort + '](' + o.url + ')';
     return /^\*\*[^\n]*\*\*[ \t]*$/m.test(abschnitt)
       ? abschnitt.replace(/^(\*\*[^\n]*\*\*)[ \t]*$/m, '$1\n\n' + kopf)
       : abschnitt.replace(/^(## [^\n]*)$/m, '$1\n\n' + kopf);
   }).join('');
 }
-/* Rein: der Name des Releases. Ohne Notes oder ohne Stichworte bleibt er „Vivodepot <Fassung>“. */
+/* Rein: der Name des Releases. Ohne Notes oder ohne Eintrag bleibt er „Vivodepot <Fassung>“. */
 function releaseTitel(fassung, notes) {
   const en = String(notes || '').split(/^## English\s*$/m)[1];
-  const st = en ? stichworte(en) : [];
-  return 'Vivodepot ' + fassung + (st.length ? ' · ' + st.join(', ') : '');
+  let name = 'Vivodepot ' + fassung, trenner = ' · ';
+  for (const { wort } of en ? wichtigstes(en) : []) {
+    if ((name + trenner + wort).length > NAME_LAENGE) break;
+    name += trenner + wort;
+    trenner = ', ';
+  }
+  return name;
 }
 
 /* GITHUB-RELEASE (08.11.2026, Befund GITHUB-RELEASE-FEHLT): nach v952 entstand zu keinem Fassungs-Tag mehr ein Release auf GitHub;
@@ -323,4 +338,4 @@ function main(argv) {
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
 module.exports = { HOST, ANHAENGE, GITHUB_REPO, GITHUB_ANHAENGE, githubReleaseBefehle, PROJEKT_ID, PFLICHTHINWEISE, mitPflichthinweisen, GEFERTIGT, anhangInhalt, issuerAnhang, changelogAbschnitt, paketUrl, releaseVorbereiten, signierBefehle, main, FIXTURE,
-  NOTES_ORDNER, SPRACHEN, PRUEFSUMMEN_SATZ, notesPruefen, notesMitPruefsummen, notesMitKopf, releaseTitel, stichworte, OEFFNEN };
+  NOTES_ORDNER, SPRACHEN, PRUEFSUMMEN_SATZ, notesPruefen, notesMitPruefsummen, notesMitKopf, releaseTitel, wichtigstes, NAME_LAENGE, OEFFNEN };

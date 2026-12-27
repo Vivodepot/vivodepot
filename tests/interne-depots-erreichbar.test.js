@@ -41,8 +41,10 @@ test('[Interne Depots erreichbar·Rot-Beweis] liste[0], eine Schleife ohne Recor
   assert.notEqual(nurErster, q);
   const a = q.replace('for (const record of liste) {', 'const record = liste[0]; for (const _ of [1]) {');
   assert.ok(befunde(a).some((x) => /liste\[0\]|alle Records/.test(x)), 'liste[0] wird gemeldet: ' + JSON.stringify(befunde(a)));
-  const b = q.replace('await VdStore.loeschen(aktuelleDepotUUID);', 'await VdStore.loeschen(aktuelleDepotUUID); await VdStore.loeschen("x");');
+  const b = q.replace('VdStore.loeschen(aktuelleDepotUUID, darf)', 'VdStore.loeschen(aktuelleDepotUUID, darf).then(() => VdStore.loeschen("x"))');
+  assert.notEqual(b, q);
   assert.ok(befunde(b).some((x) => /loeschen/.test(x)), 'ein zweiter Löschweg wird gemeldet');
-  const c = q.replace('await VdStore.setzen(record);', 'await VdStore.setzen(record); await VdStore.setzen({ id: "y" }); await VdStore.setzen({ id: "z" });');
+  const c = q.replace('(await VdStore.setzen(record, darf))', '(await VdStore.setzen(record, darf), await VdStore.setzen({ id: "y" }), await VdStore.setzen({ id: "z" }))');
+  assert.notEqual(c, q);
   assert.ok(befunde(c).some((x) => /setzen/.test(x)), 'ein weiterer Schreibweg wird gemeldet');
 });

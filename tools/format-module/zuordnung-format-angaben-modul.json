@@ -67,6 +67,139 @@
           "MedicationStatement.medicationCodeableConcept",
           "Condition.code"
         ],
+        "none": [
+          {
+            "resource": "AllergyIntolerance",
+            "element": "code",
+            "field": "allergiesMedicationFoodOther",
+            "refused": "widerspruch",
+            "codes": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "716186003"
+              },
+              {
+                "system": "http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips",
+                "code": "no-known-allergies"
+              }
+            ],
+            "unless": [
+              {
+                "element": "verificationStatus",
+                "codes": [
+                  "refuted",
+                  "unconfirmed"
+                ]
+              },
+              {
+                "element": "clinicalStatus",
+                "codes": [
+                  "inactive",
+                  "resolved"
+                ]
+              }
+            ]
+          },
+          {
+            "resource": "MedicationStatement",
+            "element": "medicationCodeableConcept",
+            "field": "medicationOngoing",
+            "refused": "widerspruch",
+            "codes": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "787481004"
+              },
+              {
+                "system": "http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips",
+                "code": "no-known-medications"
+              }
+            ]
+          },
+          {
+            "resource": "Condition",
+            "element": "code",
+            "field": "chronicConditionsDiagnoses",
+            "refused": "widerspruch",
+            "codes": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "160245001"
+              },
+              {
+                "system": "http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips",
+                "code": "no-known-problems"
+              }
+            ],
+            "unless": [
+              {
+                "element": "verificationStatus",
+                "codes": [
+                  "refuted",
+                  "unconfirmed",
+                  "provisional",
+                  "differential"
+                ]
+              },
+              {
+                "element": "clinicalStatus",
+                "codes": [
+                  "inactive",
+                  "remission",
+                  "resolved"
+                ]
+              }
+            ]
+          },
+          {
+            "resource": "Procedure",
+            "element": "code",
+            "field": "operationsProcedures",
+            "refused": "widerspruch",
+            "codes": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "787480003"
+              },
+              {
+                "system": "http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips",
+                "code": "no-known-procedures"
+              }
+            ]
+          },
+          {
+            "resource": "Device",
+            "element": "type",
+            "field": "implantsProsthesesPacemakers",
+            "refused": "widerspruch",
+            "codes": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "787483001"
+              },
+              {
+                "system": "http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips",
+                "code": "no-known-devices"
+              }
+            ],
+            "usedBy": {
+              "resource": "DeviceUseStatement",
+              "element": "device.reference"
+            }
+          },
+          {
+            "resource": "Immunization",
+            "element": "vaccineCode",
+            "field": "vaccinations",
+            "refused": "widerspruch",
+            "codes": [
+              {
+                "system": "http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips",
+                "code": "no-known-immunizations"
+              }
+            ]
+          }
+        ],
         "gender": {
           "male": "m",
           "female": "w",
@@ -131,7 +264,7 @@
           "titel": "Medical Devices",
           "ueberschrift": "sektionGeraete",
           "leer": "leerGeraete",
-          "art": "freitext"
+          "art": "geraete"
         }
       ],
       "ausdruecklichKeine": {
@@ -169,6 +302,18 @@
       "details": {
         "what": "procedure",
         "when": "year"
+      },
+      "rowNames": {
+        "eingriffe": "procedure",
+        "geraete": "device"
+      },
+      "deviceDetails": {
+        "what": "device",
+        "when": "since",
+        "type": "typeDesignation",
+        "begin": "timingPeriod.start",
+        "nameKind": "patient-reported-name",
+        "wordingExtension": "http://hl7.org/fhir/StructureDefinition/originalText"
       },
       "codeList": "loinc",
       "codes": {
@@ -914,7 +1059,9 @@
       "outputEndings": ["json", "xml", "csv", "txt"],
       "dateParts": { "JJJJ": "year", "MM": "month", "TT": "day", "hh": "hour", "mm": "minute", "ss": "second" }
     },
-    "output-person": { "nameFunction": "fhir.patient-name", "languageFunction": "fhir-ips.language" },
+    "output-person": { "nameFunction": "fhir.patient-name", "languageFunction": "fhir-ips.language",
+      "texte": { "personTitle": "fhirIdentitaetTitel", "personText": "exportIdentityText", "nameTitle": "fhirNameTitel", "nameText": "exportIdentityNameText",
+        "bornTitle": "fhirGeburtsdatumTitel", "bornText": "exportIdentityBornText", "complete": "fhirGeburtsdatumCta" } },
     "sd-jwt": {
       "checkRejections": { "signiert-pruefung-fehlt": "importSignierterNachweisPruefungFehlt", "offenlegung-verschachtelt": "importSdJwtVerschachtelt" }
     },

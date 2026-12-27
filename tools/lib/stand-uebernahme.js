@@ -25,6 +25,14 @@
            verbraucht-setzen    nur „verbrauchtIn: null“ wird „v1.0.<n>“ von F; kein Eintrag dazu oder weg, kein anderes Feld
            hash-folgt           (Umbau E1, 08.12.2026) nur fest gelistete Paare Testdatei → Stand-Datei (`hashFolgt`): genau eine
                                 Zeile anders, darin genau ein sha256-Literal X → Y, X = sha256(Stand-Datei an P), Y = an S
+           mindestfassung-folgt (26.12.2026) nur das fest gelistete Paar Mindestfassung → Versionsliste (`mindestfassungFolgt`, mit
+                                dem Erzeuger): an P und an S steht genau die Zahl, die er aus der Versionsliste desselben Stands ableitet;
+                                sie steigt, liegt unter F, steht schon an P als Fassung in der Versionsliste, und sonst ist die Datei
+                                zeichengleich. Bei d darf der Zuschnitt an ihr nicht abweichen (sie bleibt drinnen)
+           korpus-json          (26.12.2026) Sammlung je Auslieferung: { definitionen: { schlüssel → { id, definition } }, depots: […], … }.
+                                Alles Alte bleibt gleich; neue Depots nur am Ende und nur für F; eine neue Definition steht unter dem
+                                Abdruck ihres Inhalts (Erzeuger in `korpusFolgt`), ein neues Depot benutzt sie, kein altes nennt sie.
+                                Bei d wie die Mindestfassung: sie bleibt drinnen
      F, zweite Art (Nachtrag öffentlicher Stand, Umbau E1): statt einer neuen Registerzeile genau eine neue Zeile in
          `oeffentlichRegister`. F steht dort als „v1.0.<n>“, steht an P schon im Register (frühere Auslieferung) und noch nicht im
          öffentlichen Register, ihre `quelle` ist Vorfahr von S. Beide Register in einem Commit: kein Stand-Commit. Tag, Tag-Objekt
@@ -187,6 +195,46 @@ const REGELN = {
     if (literale(alt).filter((h) => h === X).length !== 1 || literale(alt).filter((h) => h === Y).length) return 'das alte Literal ist nicht genau einmal sha256 der Stand-Datei an P';
     return alt.replace(X, Y) === neu ? null : 'die Zeile ändert mehr als das Literal ' + X.slice(0, 8) + ' → ' + Y.slice(0, 8);
   },
+  'mindestfassung-folgt': (a, n, F, ctx) => {
+    const paar = ctx && ctx.block && ctx.block.mindestfassungFolgt && ctx.block.mindestfassungFolgt[ctx.d];
+    if (!paar || !paar.erzeuger || !inListe(paar.versionsliste, ctx.block.pfade)) return 'kein gelistetes Paar Mindestfassung → Versionsliste';
+    if (inListe(paar.erzeuger, ctx.block.pfade)) return 'der Erzeuger ist selbst ein Stand-Pfad';   // sonst rechnete der Stand-Commit sich selbst gültig
+    const M = require(path.join(__dirname, '..', '..', paar.erzeuger));
+    const alt = M.lesen(a); const neu = M.lesen(n);
+    const listeAlt = JSON.parse(ctx.text(ctx.von, paar.versionsliste));
+    const sollAlt = M.berechnen(listeAlt).fassung; const sollNeu = M.berechnen(JSON.parse(ctx.text(ctx.kopf, paar.versionsliste))).fassung;
+    if (alt !== sollAlt) return 'am Vorgänger steht ' + alt + ', abgeleitet ist ' + sollAlt;
+    if (neu !== sollNeu) return 'es steht ' + neu + ', abgeleitet ist ' + sollNeu;
+    if (neu <= alt) return 'die Zahl steigt nicht (' + alt + ' → ' + neu + ')';
+    if (neu >= Number(nummer(F))) return 'die Zahl ' + neu + ' liegt nicht unter ' + F;
+    // Der Erzeuger liest die Zahl aus dem Hinweistext. Nennt der eine nie ausgelieferte Fassung, wiese das Gateway Ausgeliefertes ab.
+    if (!listeAlt.fassungen.some((f) => f && f.fassung === 'v' + neu)) return 'v' + neu + ' steht am Vorgänger nicht als Fassung in der Versionsliste';
+    return M.ersetzen(a, neu) === n ? null : 'die Datei ändert mehr als die Zahl ' + alt + ' → ' + neu;
+  },
+};
+
+/* Sammlung je Auslieferung. Den Abdruck einer Definition rechnet der gelistete Erzeuger (`korpusFolgt`), nicht dieser Code. */
+const zeichenketten = (x) => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(zeichenketten) : []);
+REGELN['korpus-json'] = (a, n, F, ctx) => {
+  const paar = ctx && ctx.block && ctx.block.korpusFolgt && ctx.block.korpusFolgt[ctx.d];
+  if (!paar || !paar.erzeuger) return 'kein gelistetes Paar Sammlung → Erzeuger';
+  if (inListe(paar.erzeuger, ctx.block.pfade)) return 'der Erzeuger ist selbst ein Stand-Pfad';
+  const { schluessel } = require(path.join(__dirname, '..', '..', paar.erzeuger));
+  const A = JSON.parse(a); const N = JSON.parse(n);
+  if (!gleich(Object.keys(A).sort(), Object.keys(N).sort())) return 'Schlüssel geändert';
+  for (const k of Object.keys(A)) if (k !== 'definitionen' && k !== 'depots' && !gleich(A[k], N[k])) return k + ' geändert';
+  for (const k of Object.keys(A.definitionen)) if (!Object.hasOwn(N.definitionen, k) || !gleich(A.definitionen[k], N.definitionen[k])) return 'die alte Definition ' + k + ' fehlt oder ist geändert';
+  if (!Array.isArray(N.depots) || !gleich(N.depots.slice(0, A.depots.length), A.depots)) return 'ein altes Depot fehlt oder ist geändert';
+  const neueDepots = N.depots.slice(A.depots.length);
+  if (!neueDepots.length || !neueDepots.every((d) => d && d.stand === F && nurF(d, F))) return 'die neuen Depots nennen nicht nur ' + F;
+  const imNeuen = new Set(zeichenketten(neueDepots)); const imAlten = new Set(zeichenketten(A.depots));
+  for (const [k, e] of Object.entries(N.definitionen)) {
+    if (Object.hasOwn(A.definitionen, k)) continue;
+    if (!e || !gleich(Object.keys(e).sort(), ['definition', 'id']) || schluessel(e.id, e.definition) !== k) return 'die neue Definition ' + k + ' steht nicht unter dem Abdruck ihres Inhalts';
+    if (!imNeuen.has(k)) return 'die neue Definition ' + k + ' benutzt kein neues Depot';
+    if (imAlten.has(k)) return 'ein altes Depot nennt die neue Definition ' + k;
+  }
+  return null;
 };
 
 /* F aus dem Register: nur Zeilen am Ende dazu, alle mit derselben Fassung. → { F } oder { grund }. */
@@ -265,7 +313,7 @@ function standPlan({ g, von, kopf, dateien, block, ausfuehren, dateisatz }) {
     if (/^[0-9a-f]{40}$/.test(q)) { try { g(['merge-base', '--is-ancestor', q, kopf]); vorfahr = true; } catch (_) { vorfahr = false; } }
     if (!vorfahr) return { ok: false, grund: 'F: quelle ' + q.slice(0, 9) + ' der neuen Zeile ist kein Vorfahr von ' + kopf.slice(0, 9) };
   }
-  const ctx = { block, von, kopf, sha256: sha256Von(g) };
+  const ctx = { block, von, kopf, text, sha256: sha256Von(g) };
   for (const d of dateien) {
     const a = text(von, d); const n = text(kopf, d);
     if (n === null) return { ok: false, grund: 'b: ' + d + ' gelöscht' };
@@ -338,6 +386,8 @@ function probelaufVomVorgaenger({ g, stand, block, dateisatz, belegFuer, gilt, z
       const d = zP && zP.dateien && zS && zS.dateien ? zuschnittListenNurErlaubt(zP.dateien, zS.dateien, erlaubtFuer(block))
         : zuschnittNurErlaubt(g, baumP, baumS, erlaubtFuer(block));
       if (!d.ok) return { grund: d.grund };
+      const drinnen = d.namen.filter((n) => [block.mindestfassungFolgt, block.korpusFolgt].some((l) => Object.hasOwn(l || {}, n)));
+      if (drinnen.length) return { grund: 'd: der Zuschnitt weicht in einer Datei ab, die drinnen bleibt: ' + drinnen.join(', ') };
       const geprueft = Array.isArray(pb.zuschnittProben) ? pb.zuschnittProben : [];
       const offen = d.namen.filter((n) => Object.keys(block.hashFolgt || {}).includes(n) && !geprueft.includes(n));
       if (offen.length) return { grund: 'd: geänderte Probe im Zuschnitt, nicht auf dem öffentlichen Zuschnitt gefahren: ' + offen.join(', ') };

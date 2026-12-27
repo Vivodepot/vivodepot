@@ -107,3 +107,13 @@ test('[Reserviert·Klasse·Rot-Beweis] rohe Vergleiche werden gefunden, normalis
   ].join('\n'));
   assert.deepEqual(f.map((x) => Number(x.split(':')[0])), [1, 2, 3]);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Reserviert·Klasse·Quelldateien] keine Quelldatei vergleicht einen Modul-Code roh mit einem reservierten Wert, mit Rot-Beweis', () => {
+  const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+  const alle = (texte) => Object.entries(texte).flatMap(([datei, text]) => befunde(text).map((b) => datei + ':' + b));
+  assert.deepEqual(alle(sourceTexts()), []);
+  const gepflanzt = alle(textsWithPlanted('formats/fhir-ips.js', "if (modul.rechtsraum === 'DE') return 1;"));
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('formats/fhir-ips.js:'));
+});

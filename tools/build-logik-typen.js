@@ -106,15 +106,19 @@ const ZENDE = '/* LOGIK-ZEILEN-HELFER:END */';
 /* Die Funktionen, wörtlich aus dem Kern, in dieser Folge. Was sie selbst rufen, hat die Lese-App
    unter demselben Namen (`datumKurz`, `datumAnzeigen`, `_listenUnterfeldDef`,
    `_codeListeLabelLesen`, `_wertInZeileVorgesehen` mit der Kern-Signatur). */
-const ZEILEN_HELFER = Object.freeze(['_zeileVerbinden', '_zeilenFormatieren', 'datumKurzAnzeige']);
+const ZEILEN_HELFER = Object.freeze(['_zeileVerbinden', '_zeilenFormatieren', 'datumKurzAnzeige',
+  // Die Sichtbarkeit einer Angabe (U2-ADR-102 §1); `feldEingetragen` und `feldNurMitWertUndLeer` hat die Lese-App selbst.
+  'verborgenWennWertBelegt', '_feldKarte', '_wirksamerWert', 'feldSichtbar', '_feldSichtbarIntern', '_listeNachTor']);
 
-/* Eine Funktion samt Körper: von `function NAME(` am Zeilenanfang bis zur ersten `}` am Zeilenanfang. */
+/* Eine Funktion samt Körper: von `function NAME(` am Zeilenanfang bis zur ersten `}` am Zeilenanfang, oder die eine Zeile, in der sie endet. */
 function kernFunktion(quelle, name) {
   const kopf = '\nfunction ' + name + '(';
   const a = quelle.indexOf(kopf);
   if (a < 0 || quelle.indexOf(kopf, a + 1) >= 0) {
     throw new Error('`function ' + name + '(` steht im Kern nicht genau einmal — der Anker trägt nicht mehr.');
   }
+  const zeile = quelle.slice(a + 1, quelle.indexOf('\n', a + 1));
+  if (/\{ .* \}$/.test(zeile)) return zeile;
   const b = quelle.indexOf('\n}\n', a);
   if (b < 0) throw new Error('Ende von `' + name + '` im Kern nicht gefunden.');
   return quelle.slice(a + 1, b + 2);

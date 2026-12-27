@@ -8,11 +8,11 @@
       "grund": "Unterzeile der Kern-Seitenleiste"
     },
     "hinweis-beispiel": {
-      "anzahl": 696,
+      "anzahl": 698,
       "grund": "Hinweis und Beispiel gehören zur Eingabemaske; die Lese-App zeigt sie nie"
     },
     "unterfeld-beschriftung": {
-      "anzahl": 119,
+      "anzahl": 122,
       "grund": "Beschriftung eines sensiblen Listen-Unterfelds (selbst oder über sein Trägerfeld); die Lese-App zeigt den Wert nie, also auch nicht seine Beschriftung. Alle übrigen Unterfelder tragen ihre Beschriftung seit 05.10.2026"
     },
     "feldgruppen": {
@@ -24,7 +24,7 @@
       "grund": "Feld oder Sektion, die die Lese-App nicht führt"
     },
     "eingabe-zweitknopf": {
-      "anzahl": 130,
+      "anzahl": 131,
       "grund": "Zweitknopf „Weitere … hinzufügen“ unter einer Liste der Eingabemaske; die Lese-App hat keine Eingabe"
     },
     "label-durch-ausgabelabel": {
@@ -80,7 +80,7 @@
       "grund": "Anzeigenamen der Allergie-Codes (U2-ADR-480): sensibles Feld, die Lese-App zeigt den Wert nie; der Kern braucht sie für seine eigene Anzeige (02.11.2026)"
     },
     "chip-auswahl-beschriftung": {
-      "anzahl": 5,
+      "anzahl": 6,
       "grund": "Beschriftung nur im Eingabefeld; Kern und Lese-App zeigen den gewählten Wert"
     },
     "eingabe-vorschlag": {

@@ -230,3 +230,26 @@ test('[Klassenprobe·Art K·Rot-Beweis] liest einlassUrteil mehr vom geprüften 
   assert.notEqual(alt, STUDIO, 'Vorbedingung: die Stelle steht im Studio');
   assert.ok(einlassLeser(alt).gelesen.includes('typen'));
 });
+
+/* Die Quelldateien, die der Bau ins Studio einsetzt: Der Text des Studios oben zeigt sie nicht. Schlüssel: Datei und Anfang des Prädikats. */
+const FILTER_QUELLDATEIEN = {
+  'checks/name-id.js | Boolean': 'zerlegt eine Kennung in Zeichen, leere Stücke',
+  'checks/name-id.js | (sign) => SIGN.test(sign)': 'Zeichen einer Kennung; die Angabe selbst bleibt',
+  'checks/fhir-structure-check.js | (m) => m && m !== rules && m.profile': 'wählt die Regeln der Prüfung',
+  "checks/fhir-structure-check.js | (r) => String(r.i).split('.')[0] === typ": 'wählt die Regeln der Prüfung',
+  "checks/fhir-structure-check.js | (s) => { const kk = path === 'resource'": 'wählt die Regeln der Prüfung',
+  'checks/fhir-structure-check.js | Boolean': 'wählt die Regeln der Prüfung',
+  "checks/fhir-structure-check.js | (c) => c && typeof c.code === 'string'": 'Codes ohne Text gehen nicht in den Vergleich; die Ausgabe ändert die Prüfung nicht',
+};
+test('[Klassenprobe·Quelldateien] jede .filter-Stelle in den eingesetzten Quelldateien steht mit Grund in der Liste, mit Rot-Beweis', () => {
+  const { sourceTexts, textsWithPlanted } = require('./helfer/source-functions.js');
+  const eingesetzt = [...STUDIO.matchAll(/SOURCE-FILE:BEGIN (\S+)/g)].map((m) => m[1]);
+  assert.ok(eingesetzt.includes('checks/name-id.js') && eingesetzt.includes('checks/fhir-structure-check.js'), 'Vorbedingung: die Plätze des Studios sind gelesen');
+  const stellen = (texte) => eingesetzt.flatMap((datei) => filterStellen(texte[datei]).map((s) => datei + ' | ' + s.praedikat));
+  const schluessel = (s) => Object.keys(FILTER_QUELLDATEIEN).find((k) => s.startsWith(k));
+  const ist = stellen(sourceTexts());
+  assert.deepEqual(ist.filter((s) => !schluessel(s)), [], 'neue .filter-Stelle: verwirft sie Inhalt, braucht sie eine Meldung in der Prüfstelle; dann hier eintragen');
+  assert.deepEqual(Object.keys(FILTER_QUELLDATEIEN).filter((k) => !ist.some((s) => schluessel(s) === k)), [], 'Eintrag ohne Stelle im Code');
+  const gepflanzt = stellen(textsWithPlanted('outputs/fhir-questionnaire.js', 'fields = fields.filter((f) => f.label);')).filter((s) => !schluessel(s));
+  assert.deepEqual(gepflanzt, ['outputs/fhir-questionnaire.js | (f) => f.label']);
+});

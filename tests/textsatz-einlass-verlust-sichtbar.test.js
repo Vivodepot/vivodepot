@@ -42,6 +42,7 @@ test('[Textsatz-Einlass·Positivkontrolle] ein Modul, dessen Kennungen alle beka
   assert.equal(r.angenommen, true, r.grund || '');
   assert.deepEqual(r.verworfene, []);
   V._moduleEinlassWirken(r);
+  await V._internAutoSpeichernAbschluss();   // die Meldung kommt erst nach dem stillen Sichern
   assert.equal(toasts.length, 1);
   assert.equal(toasts[0].art, 'ok', 'Erfolg bleibt Erfolg');
   // Seit 07.10.2026 ohne Modul-Typ und -Kennung (keine technischen Markierungen in der Benutzersicht).
@@ -135,6 +136,7 @@ test('[Textsatz-Einlass·Zusicherung] ein Modul aus lauter Zusicherungssätzen w
   const r = (await einlassenSigniert(V, JSON.stringify(modul({ [ZUSICHERUNG]: 'Ces données viennent de {marke}.' }))));
   assert.equal(r.angenommen, true, r.grund || '');
   V._moduleEinlassWirken(r);
+  await V._internAutoSpeichernAbschluss();
   assert.equal(toasts[0].art, 'ok');
 });
 

@@ -71,7 +71,7 @@ test('[Enter·Klasse] jedes Passwortfeld steht in einem ui.modal-Körper oder in
 test('[Enter·Klasse·Rot-Beweis] Startschirm und Code-Öffnen ohne _enterLoestAus fallen auf', () => {
   const ohne = KERN
     .replace("  _enterLoestAus(document.getElementById('co-pw'), () => cryptoOverlayOeffnen());   // Enter im Passwortfeld öffnet\n", '')
-    .replace("  _enterLoestAus(document.getElementById('whc-pw-neu2'), () => codeOverlayOeffnen(internModus));   // Enter im letzten Feld öffnet\n", '');
+    .replace("  _enterLoestAus(document.getElementById('whc-pw-neu2'), () => codeOverlayOeffnen(internModus, vomGeraet));   // Enter im letzten Feld öffnet\n", '');
   assert.equal(KERN.length - ohne.length > 150, true, 'beide Zeilen stehen im Kern');
   assert.deepEqual(passwortFelder(ohne).filter((f) => !f.gedeckt).map((f) => f.name).sort(), ['renderCodeOeffnen', 'renderCodeOeffnen', 'renderCryptoOverlay']);
 });

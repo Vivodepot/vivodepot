@@ -9,6 +9,7 @@
      D6  the issuer gives no certificate with an identifier that another office carries, on any way: single, stack, tools, service
      D7  the earlier keys come from the register, never from what an office submits
      D8  a template whose proof cannot be checked stays with the office that brought it: nothing of it is replaced, and what was entered under it goes to no request
+     D9  a list of the other office for a field that holds a text here is not offered as a choice and replaces nothing; the same office is still asked
    The way with two templates over the studio is in tests/vorlagen-rueckweg.test.js ([Vorlagen-Rückweg·Gleichnamig]). */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -37,9 +38,10 @@ async function depot(opts) {
   V.akteurSelbstErklaeren('B');
   return V;
 }
-async function stelle(V, { id = ID, fruehere } = {}) {
+async function stelle(V, { id = ID, fruehere, felder } = {}) {
   const p = await paar();
   const cs = { anbieterId: id, anbieterName: 'Stadtverwaltung Neustadt', anbieterTyp: 'institution/stadt', publicKeyJwk: p.pub };
+  if (felder) cs.felder = felder;
   if (fruehere) cs.earlierKeys = await Promise.all(fruehere.map((s) => V._jwkThumbprint(s.pub)));
   const cert = { '@context': ['https://www.w3.org/ns/credentials/v2'], type: ['VerifiableCredential', 'VivodepotProviderCredential'], issuer: 'did:web:vivodepot.de',
     issuanceDate: '2026-05-31T12:00:00Z', expirationDate: '2099-11-30T12:00:00Z', credentialSubject: cs };
@@ -106,6 +108,58 @@ test('[Anbieterkennung·D2] the second office gets a field and an entry of its o
   const { V: V2 } = ladeKern();
   await V2.depotLaden(JSON.parse(JSON.stringify(await V.depotSerialisieren())), 'provider-id-duplicate-2026!', PRUEF);
   for (const [s, wert] of [[eins, 'Praxis Eins'], [zwei, 'Praxis Zwei']]) assert.deepEqual((await antwort(V2, s, FORMEN)).felder.map((f) => f.wert), [wert, wert]);
+});
+
+/* D9: the first office has a text, the certificate of the second one brings a list under the same identifier. */
+const ALS_LISTE = Object.freeze({ version: 2, felder: [{ feldname: 'Hausarzt', bereich: 'health', feldtyp: 'liste', unterFelder: [{ feldname: 'name', feldtyp: 'text' }] }] });
+const MIT_ZEILE = Object.freeze({ felder: [{ sektor: 'health', feld: 'tpl_hausarzt', wert: [{ id: 'z', name: 'Praxis Zwei' }] }] });
+async function planen(V, s, vorlage) {
+  const templateJws = await V._signJWS(Object.assign({ vorlageId: 'aufnahme' }, vorlage), s.sign, {});
+  const plan = await V.importPlanGeprueft('provider-credential', s.certJws, Object.assign({ templateJws }, PRUEF));
+  assert.equal(plan.ungueltig, false, 'precondition: the template passes the check');
+  return plan;
+}
+const gefragt = (plan) => plan.zeilen.filter((z) => z.feldId === 'tpl_hausarzt').map((z) => z.status);
+test('[Anbieterkennung·D9] the list of the other office replaces no text, even with everything chosen; it gets a field of its own', async () => {
+  for (const ohneBeleg of [false, true]) {
+    const V = await depot(), eins = await stelle(V), zwei = await stelle(V, MIT_ZEILE);
+    await einlesen(V, eins);
+    V.sektorFeldSetzen('health', 'tpl_hausarzt', 'Praxis Eins');
+    if (ohneBeleg) {   // an entry without a proof, as a depot from a file may bring it: nobody can say whose it is
+      const d = V.getData();
+      d.importierteVorlagen = d.importierteVorlagen.map((v) => { const n = Object.assign({}, v); delete n.beleg; return n; });
+      V.setData(d);
+    }
+    const plan = await planen(V, zwei, ALS_LISTE);
+    assert.deepEqual(gefragt(plan), [], 'the preview offers no choice');
+    assert.deepEqual(plan.verworfeneFelder.map((v) => v.name), ['Hausarzt'], 'the field is named');
+    V.importAnwenden(plan, { alleKonflikte: true });
+    const erstes = defs(V).find((d) => d.feldId === 'tpl_hausarzt'), zweites = defs(V).find((d) => d.feldId !== 'tpl_hausarzt');
+    assert.deepEqual([V.getData().sektoren.health.tpl_hausarzt, erstes.typ, defs(V).length], ['Praxis Eins', 'text', 2]);
+    assert.equal(zweites.typ, 'liste');
+    assert.ok(!JSON.stringify(await antwort(V, zwei, FORMEN)).includes('Praxis Eins'), 'the second office gets nothing of the first');
+    if (!ohneBeleg) assert.deepEqual((await antwort(V, eins, FORMEN)).felder.map((f) => f.wert), ['Praxis Eins', 'Praxis Eins']);
+  }
+});
+test('[Anbieterkennung·D9] the office becomes known between the preview and the import: nothing is written either', async () => {
+  const V = await depot(), eins = await stelle(V), zwei = await stelle(V, MIT_ZEILE);
+  const plan = await planen(V, zwei, ALS_LISTE);
+  await einlesen(V, eins);
+  V.sektorFeldSetzen('health', 'tpl_hausarzt', 'Praxis Eins');
+  plan.zeilen = [{ sektorId: 'health', feldId: 'tpl_hausarzt', label: 'Hausarzt', neuWert: [{ id: 'z', name: 'Praxis Zwei' }], status: 'konflikt', formOfFile: true }];
+  plan.listen = [];
+  V.importAnwenden(plan, { alleKonflikte: true });
+  assert.deepEqual([V.getData().sektoren.health.tpl_hausarzt, defs(V).find((d) => d.feldId === 'tpl_hausarzt').typ], ['Praxis Eins', 'text']);
+});
+test('[Anbieterkennung·D9] the same office with a new key that names the earlier one is still asked, and its list is taken when chosen', async () => {
+  const V = await depot(), eins = await stelle(V);
+  await einlesen(V, eins);
+  V.sektorFeldSetzen('health', 'tpl_hausarzt', 'Praxis Eins');
+  const neu = await stelle(V, Object.assign({ fruehere: [eins] }, MIT_ZEILE));
+  const plan = await planen(V, neu, ALS_LISTE);
+  assert.deepEqual(gefragt(plan), ['konflikt']);
+  V.importAnwenden(plan, { alleKonflikte: true });
+  assert.deepEqual([defs(V).length, defs(V)[0].typ, V.getData().sektoren.health.tpl_hausarzt.map((z) => z.name)], [1, 'liste', ['Praxis Zwei']]);
 });
 
 const ersterName = (l) => { const e = l.eintraege[0]; return e.anzeigeName; };

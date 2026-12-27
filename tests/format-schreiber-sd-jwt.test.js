@@ -18,6 +18,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const nodeCrypto = require('node:crypto');
 const { ladeKern } = require('./load-kern.js');
+const { sourceText } = require('./helfer/source-functions.js');
 
 const KONTEN = [
   { id: 'k1', accountType: 'Girokonto', iban: 'DE02120300000000202051', note: 'Gehalt' },
@@ -112,4 +113,30 @@ test('[sd-jwt@1·Andocken] abgewiesen: ohne vct, Umschlag, Anhang, vorbehaltener
   assert.equal(grund(Object.assign({}, MODUL, { schreiber: 'json@1' })), 'vct-ohne-sd-jwt');
   assert.equal(grund(Object.assign({}, MODUL, { vct: 'kein uri' })), 'vct');
   assert.equal(V.formatModulPruefen(MODUL).gueltig, true, 'Gegenprobe: das Modul selbst trägt');
+});
+
+// Das Salz einer Offenlegung (25.12.2026): Bis v1116 schrieb die Quelldatei ohne Zufallsquelle ein Salz aus sechzehn Nullbytes. Im Produkt war das
+// nicht erreichbar. Mit bekanntem Salz ließe sich ein zurückgehaltener Wert aus seinem Digest erraten.
+const RUECKFALL = '(webCrypto.getRandomValues ? webCrypto.getRandomValues(new Uint8Array(16)) : new Uint8Array(16))';
+function schreiber(webCrypto, text = sourceText('crypto/sd-jwt.js')) {
+  const text64 = (s) => Buffer.from(s, 'utf8').toString('base64url');
+  return new Function(text + '\nreturn source_sd_jwt();')().connect({ webCrypto, Utf8Encoder: TextEncoder, Json: JSON, base64urlFromBytes: b64u,
+    base64urlFromText: text64, keyForOutput: () => null })['sd-jwt.serialize'];
+}
+const salze = (aus) => aus.disclosures.map((d) => JSON.parse(Buffer.from(d, 'base64url').toString('utf8'))[0]);
+const OHNE_ZUFALL = { subtle: nodeCrypto.webcrypto.subtle };
+const ANGABEN = { claims: { a: 'gleich', b: 'gleich' } };
+
+test('[sd-jwt@1·Salz] je Offenlegung ein eigenes Salz aus 16 Bytes; ohne Zufallsquelle entsteht keine Datei', async () => {
+  const s = salze(await schreiber(nodeCrypto.webcrypto)(ANGABEN));
+  assert.deepEqual(s.map((x) => Buffer.from(x, 'base64url').length), [16, 16]);
+  assert.notEqual(s[0], s[1]);
+  await assert.rejects(schreiber(OHNE_ZUFALL)(ANGABEN), /getRandomValues/);
+});
+
+test('[sd-jwt@1·Salz·Rot-Beweis] mit dem früheren Rückfall entstünde ohne Zufallsquelle ein Salz aus Nullbytes', async () => {
+  const text = sourceText('crypto/sd-jwt.js'), stelle = 'webCrypto.getRandomValues(new Uint8Array(16))';
+  assert.equal(text.split(stelle).length, 2, 'Vorbedingung: das Salz entsteht an einer Stelle');
+  const s = salze(await schreiber(OHNE_ZUFALL, text.replace(stelle, () => RUECKFALL))(ANGABEN));
+  assert.deepEqual(s, Array(2).fill(b64u(Buffer.alloc(16))));
 });

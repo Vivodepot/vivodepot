@@ -304,3 +304,13 @@ test('[Gegenprobe P5] ein Löschweg, der den Code stehen ließe, fiele auf', asy
   V.uebergabeProtokollLoeschen(k);
   assert.ok(JSON.stringify(V.getData()).includes(L), 'die Prüfung oben erkennt einen stehengebliebenen Code');
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[P5·Quelldateien] keine Quelldatei kennt den Lösch-Endpunkt, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /loeschen\.php/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('transfers/link-address.js', "const ziel = 'https://share.example/loeschen.php';") });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('transfers/link-address.js:'));
+});

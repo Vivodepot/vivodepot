@@ -62,7 +62,7 @@ const STUFEN = [
     })),
     vorher:  (d) => typeof d.sektoren.gesundheit.impfungen === 'object',
     nachher: (d) => impfText(d) === 'Tetanus 2022'
-                 && d.sektoren.health.implantsProsthesesPacemakers === 'Hüft-TEP',
+                 && ((x) => (Array.isArray(x) ? (x[0] || {}).device : x))(d.sektoren.health.implantsProsthesesPacemakers) === 'Hüft-TEP',
     /* BENANNTER, GEZAEHLTER VERLUST — die einzige Stufe der Kette, die etwas fallen laesst.
        Der ANZEIGENAME ueberlebt (das ist der Buergerwert); `system`/`code` fallen weg, weil
        genau das die Aufgabe dieser Stufe ist: die Stub-Code-Slots von impfungen/implantate
@@ -1262,6 +1262,19 @@ const STUFEN = [
     vorher:  (d) => d.sektoren.administration.cryptoWalletsOverview === 'Bitcoin (Hardware-Wallet)',
     nachher: (d) => d.schemaVersion >= 114 && d.sektoren.finance && d.sektoren.finance.cryptoWalletsOverview === 'Bitcoin (Hardware-Wallet)'
                  && !('cryptoWalletsOverview' in d.sektoren.administration) && d.sektoren.administration.hardwareWallet === 'Ledger, im Safe' },
+  { nach: 115, was: 'Entries that earlier stages kept in the file without showing them stand once in the note of the person (25.12.2026); their former place stays '
+                 + 'as it is. In detail: tests/upgrade-held-back-entries.test.js.',
+    baue: () => ({ ...basis(114, sek('identity', { familyRegisterBookStorage: 'Safe' })), situationen: { erbfall: { erb_stammbuch: 'Desk' } } }),
+    vorher:  (d) => !('furtherDetails' in d.sektoren.identity),
+    nachher: (d) => d.schemaVersion >= 115 && /: Desk$/.test(d.sektoren.identity.furtherDetails) && d.sensibelFelder.identity.furtherDetails === true
+                 && d.situationen.erbfall.erb_stammbuch === 'Desk' && d.sektoren.identity.familyRegisterBookStorage === 'Safe' },
+  { nach: 116, was: 'A text field can become a list and an entry can carry a further detail, both by the template (25.12.2026); the stage changes no value, an older '
+                 + 'core opens the file read-only.',
+    baue: () => basis(115, sek('health', { allergiesMedicationFoodOther: [{ id: 'a1', text: 'Beispielpollen' }], vaccinations: [{ id: 'z1', vaccine: 'Beispielstoff' }] })),
+    vorher:  (d) => d.schemaVersion === 115,
+    nachher: (d) => d.schemaVersion >= 116
+                 && JSON.stringify(d.sektoren.health.allergiesMedicationFoodOther) === JSON.stringify([{ id: 'a1', text: 'Beispielpollen' }])
+                 && JSON.stringify(d.sektoren.health.vaccinations) === JSON.stringify([{ id: 'z1', vaccine: 'Beispielstoff' }]) },
 ];
 
 module.exports = { STUFEN, basis };

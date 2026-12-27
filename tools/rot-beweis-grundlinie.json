@@ -198,7 +198,6 @@
   "situationen-maschine.test.js",
   "situationsblatt-todesfall-uebernahme.test.js",
   "slot-cluster-listen.test.js",
-  "sonderfall-verbote.test.js",
   "speicherformat.test.js",
   "standard-dokumente.test.js",
   "strings-zentral.test.js",

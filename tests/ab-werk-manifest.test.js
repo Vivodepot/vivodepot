@@ -147,6 +147,38 @@ for (const [name, fall] of Object.entries(FAELLE)) {
   });
 }
 
+/* Das Fach gilt auch für die Liste der früher ausgelieferten Fassungen (26.12.2026): Ein ausgeliefertes Modul, das in einem fremden Fach
+   liegt, ist dort nicht ab Werk; es wartet wie jedes mitgereiste Modul auf die Wahl der Person. Rot-Beweis: ohne die Bedingung gilt es. */
+test('[AbWerk·Liste·Fach] ein Modul der früheren Fassungen gilt nur in seinem Fach, in Kern und Lese-App', async () => {
+  const fp = (await ladeKern().V._modulRezeptFingerabdruck(Object.assign({}, MODUL))).replace(/^sha256:/, '');
+  const mitListe = (html, konstante) => {
+    const kopf = 'const ' + konstante + ' = new Set([\n';
+    assert.equal(html.split(kopf).length, 2, 'Vorbedingung: die Region steht genau einmal (' + konstante + ')');
+    return html.replace(kopf, kopf + '  "sha256:' + fp + '",\n');
+  };
+  const ohneFach = (html) => mutiert(html, [['else if (fachPasst(m) && (_fingerabdruckBekannt(', 'else if ((_fingerabdruckBekannt(']]);
+  const kern = mitListe(KERN_HTML, 'ABWERK_FRUEHERE_FASSUNGEN_KERN');
+  const lesen = mitListe(LESEN_HTML, 'ABWERK_FRUEHERE_FASSUNGEN_LESEN');
+  const urteile = async (kernHtml, lesenHtml, depot) => {
+    const htmlPfad = path.join(_wegwerf(), 'vivodepot.html');
+    fs.writeFileSync(htmlPfad, kernHtml);
+    const K = ladeKern({ htmlPfad }).V, L = ladeLesen({ html: lesenHtml }).V;
+    const mk = Object.assign({}, MODUL), ml = Object.assign({}, MODUL);
+    await K._depotModuleAbWerkPruefen(depot(mk), true, OPTS);
+    await L._depotModuleAbWerkPruefenLesen(depot(ml), OPTS);
+    return [K._abWerkHerkunft(mk), L._abWerkHerkunftLesen(ml)];
+  };
+  const imFach = (m) => ({ textsatzModule: [m] }), inMitschrift = (m) => ({ abWerkMitschrift: { sprache: m } });
+  assert.deepEqual(await urteile(KERN_HTML, LESEN_HTML, imFach), [false, false], 'ohne Eintrag in der Liste nicht ab Werk');
+  assert.deepEqual(await urteile(kern, lesen, imFach), [true, true], 'im eigenen Fach ab Werk');
+  assert.deepEqual(await urteile(kern, lesen, inMitschrift), [true, true], 'in der Mitschrift ab Werk');
+  for (const slot of ['rechtsraumModule', 'brandingModule', 'logikModule']) {
+    const fremd = (m) => ({ [slot]: [m] });
+    assert.deepEqual(await urteile(kern, lesen, fremd), [false, false], slot + ': im fremden Fach nicht');
+    assert.deepEqual(await urteile(ohneFach(kern), ohneFach(lesen), fremd), [true, true], slot + ': ohne die Bedingung gälte es');
+  }
+});
+
 test('[AbWerk·Manifest] M6 Altdatei ohne Manifest: ein Modul auf der eingefrorenen Liste bleibt ab Werk', async () => {
   /* Kein Modul von heute: Dessen Abdruck fehlt in der eingefrorenen Liste, sobald sich ein Text ändert. Der Abdruck des erfundenen Moduls
      steht darum in einer Probe-Kopie der Region; ohne ihn (Rot-Beweis) ist dasselbe Modul nicht ab Werk. */
@@ -267,7 +299,7 @@ test('[AbWerk·Manifest·Mitschrift ohne Einlass-Fach] die Paare sind genau die,
 /* ROT-BEWEISE: je Bedingung eine Kopie ohne sie, in Kern und Lese-App; der Fall, den sie hält, kippt. */
 const MUTATIONEN = [
   { name: 'ohne den Zweig', fall: 'M1 Modul im gültigen Manifest der Mitschrift, nicht auf der Liste', erwartetMutiert: null,
-    beide: [['(_fingerabdruckHexGueltig(fp) && manifeste.module.has(fp) && fachPasst(m))', 'false']] },
+    beide: [['(_fingerabdruckHexGueltig(fp) && manifeste.module.has(fp))', 'false']] },
   { name: 'Mitschrift wie der eigene Platz (H1)', fall: 'M1 Modul im gültigen Manifest der Mitschrift, nicht auf der Liste', erwartetMutiert: 'laufend',
     beide: [['_fingerabdruckHexGueltig(fp) && manifeste.eigen.has(fp) && fachPasst(m)', '_fingerabdruckHexGueltig(fp) && manifeste.module.has(fp) && fachPasst(m)']] },
   { name: 'ohne Nutzlast-version', fall: 'M2 Nutzlast in einer unbekannten version', erwartetMutiert: 'frueher',

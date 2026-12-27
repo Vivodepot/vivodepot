@@ -297,15 +297,26 @@ Der Fingerabdruck ist der SHA-256 der Datei, wie sie ausgeliefert wurde. Prüfen
 Fassung = die Zahl nach dem letzten Punkt der Versionsanzeige in der Fußzeile der Anwendung (z. B. v1.0.**818**).
 
 Die Zeile „kern“ (ab v937, für v933 nachgetragen) ist kein Produkt, sondern die gemeinsame Programmdatei `vivodepot.html` der
-Fassung, wie sie ausgeliefert wurde; aus ihr und den Modulen der Fassung ist jedes Produkt gebaut. Die `vivodepot.html` im
-Wurzelverzeichnis des öffentlichen Repositorys unterscheidet sich davon nur in Zeile 5, der ersten Zeile des Kopfkommentars,
-die dort Fassung, Rolle und Prüfweg nennt. Nachrechnen (macOS/Linux) am öffentlichen Tag der Fassung:
+Fassung, wie sie ausgeliefert wurde; aus ihr und den Modulen der Fassung ist jedes Produkt gebaut. In der `vivodepot.html` im
+Wurzelverzeichnis des öffentlichen Repositorys weicht Zeile 5 ab, die erste Zeile des Kopfkommentars: Sie nennt dort Fassung,
+Rolle und Prüfweg. Nachrechnen (macOS/Linux) am öffentlichen Tag der Fassung:
 `sed '5s/.*/  Vivodepot — Bürger-App (Clean-Slate-Kern)/' vivodepot.html | shasum -a 256`.
-Liegt am Tag der Ordner `bibliotheken/`, stehen die Fremdbibliotheken dort; der Kern nennt an ihrer Stelle ihre Prüfsummen. Dann:
+Liegt am Tag der Ordner `bibliotheken/`, fehlen in dieser Datei außerdem die Teile, die erst der Bau einsetzt: Fremdbibliotheken,
+weitere Quelldateien, Listen, Lizenzangaben und Bildmarke. Sie liegen unter demselben Git-Tag im Repository, ein Werkzeug setzt sie ein. Dann:
 `sed '5s/.*/  Vivodepot — Bürger-App (Clean-Slate-Kern)/' vivodepot.html | node tools/lib/bibliotheken-einsetzen.js | shasum -a 256`.
 
 | Fassung | Datum | Produkt | SHA-256 |
 |---|---|---|---|
+| v1118 | 2026-12-27 | kern | `70154ee8e084306962f08b1e8a70263a664fc855b8b61bda9fc818cecfcf72b6` |
+| v1118 | 2026-12-27 | privat-de | `f52c640836e6b61713a68d06cacc6a8522401fc1d0e7bb5c8d5a94384c862f22` |
+| v1118 | 2026-12-27 | privat-en | `4bcbf4c6fefe1bbbb7340c5a584c15a7ae66b43b6b6672ba6f0c5629e97e3963` |
+| v1118 | 2026-12-27 | pro-de | `a729af4aa2a32e9d8ce0b3037cf57e4c3bfee1ab9097248b3c9a366ed7274f2b` |
+| v1118 | 2026-12-27 | pro-en | `b8a0cb8b38d48bd689fb93b4333ce0b30a24dd2bae8722df8add760f7545f838` |
+| v1118 | 2026-12-27 | pro-de-kanzlei | `9e3e17fa31329db50968bb0c8fe5ba6c856bcd7ddc18e50304b54c25d37da01c` |
+| v1118 | 2026-12-27 | pro-en-kanzlei | `1e355af96896b779800cf709f094b1516d22f13bd68bd9fb89f8bedd9950238c` |
+| v1118 | 2026-12-27 | pro-de-steuerberatung | `f674d6d8bb5060c349468a0092190b4520c8122b29e6bbcbd645932542fe7237` |
+| v1118 | 2026-12-27 | pro-en-steuerberatung | `2bc7974a8ed9ee0a87b128a70dd65f31e868df4755bea3de7ffa9815255a9130` |
+| v1118 | 2026-12-27 | service-worker | `ddeb7981e2d352a2cbce38e04649e0a2876eea1d8264bd5fc3e11f87bbe2c9c6` |
 | v1117 | 2026-12-26 | kern | `eafd6ed1468330d8a72ec68c0b484f7986eb21df872c097f46d77dff401a95ea` |
 | v1117 | 2026-12-26 | privat-de | `19a1237e941e1162d0adf1778b94fb3a11e3ec508d13b44b0b9c196a36095927` |
 | v1117 | 2026-12-26 | privat-en | `cf219a624a2d9381dda7eba16e384cfcc53e8217edeaa8077271e60a029cdad9` |

@@ -52,11 +52,11 @@ const GEBUEHR = Object.freeze({
   abgerufen: '2026-10-18',
 });
 /* Das Formular LPA120 (Gebühr ermäßigen oder erlassen), auf das Abschnitt 14 verweist: nur Adresse und Fassung, kein
-   Zitat daraus. Neue Fassung vom 20.04.2026 (Weg: gov.uk Content-API der Publikationsseite, details.attachments). */
+   Zitat daraus. Fassung 08.26, Datei vom 02.10.2026, auf gov.uk seit 03.11.2026 (Weg: gov.uk Content-API der Publikationsseite, details.attachments). */
 const LPA120 = Object.freeze({
-  adresse: 'https://assets.publishing.service.gov.uk/media/69e6434584ac36aaf2cc9307/20260420-lpa120-get-help-with-paying-lpa-fees.pdf',
-  fassung: '2026-04-20',
-  abgerufen: '2026-10-18',
+  adresse: 'https://assets.publishing.service.gov.uk/media/6ae876155b14ba0182a271f9/20261002-LPA120-LPA-and-EPA-fees.pdf',
+  fassung: '2026-10-02',
+  abgerufen: '2026-12-25',
 });
 /* Wann eine LPA besteht und wirkt — geltendes Recht, wörtlich aus legislation.gov.uk (Mental Capacity Act 2005, Stand
    des Datensatzes am Abruftag). Text im Modul, kein Kernfeld: ein strukturiertes Feld `wirksamkeit` kommt mit einem

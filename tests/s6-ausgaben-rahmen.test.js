@@ -26,10 +26,10 @@ test('[S6·Notfallkarte] leere Pflichtangaben stehen als Leerzeile da, eingetrag
   const leer = V._cardRequiredRows(V.cardModel());
   assert.ok(leer.length >= 5, 'mindestens Allergien, Medikamente, Erkrankungen, Implantate, Hausarzt');
   assert.ok(leer.every((z) => z.leer === true && z.label), JSON.stringify(leer));
-  V.sektorFeldSetzen('health', 'implantsProsthesesPacemakers', 'Hüft-TEP');
+  V.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { device: 'Hüft-TEP' });
   const mit = V._cardRequiredRows(V.cardModel());
   const implantat = mit.find((z) => z.feld === 'implantsProsthesesPacemakers');
-  assert.ok(implantat && !implantat.leer && implantat.wert === 'Hüft-TEP', JSON.stringify(implantat));
+  assert.ok(implantat && !implantat.leer && String(implantat.wert).includes('Hüft-TEP'), JSON.stringify(implantat));
 });
 
 test('[S6·Notfallkarte] die Karte schreibt jeden Notfallkontakt mit seiner Nummer als eigene Zeichenfolge', async () => {

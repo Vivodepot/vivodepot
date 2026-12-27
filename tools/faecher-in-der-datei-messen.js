@@ -56,7 +56,7 @@ async function vollesDepot() {
 
 async function heutigePruefungMessen(V, umschlag) {
   const adressen = Object.keys(umschlag.umschlagTabelle[0].umschlaege);
-  const ziel = adressen[0];
+  const ziel = adressen[adressen.length - 1];   // die letzte: vorn stehen die eigenen Listen der Fächer, die das Verzeichnis der Inhaberin nicht führt
   const felderVorher = zaehleFelder(await ladenOhneMutation(umschlag));
 
   const probe = async (name, mut) => {

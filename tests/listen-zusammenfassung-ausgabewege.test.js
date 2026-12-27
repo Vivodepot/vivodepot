@@ -5,8 +5,8 @@
       gefüllt ist. Jeder Teil eines Listeneintrags (eine Zeile je Unterfeld) steht vollständig im gezeichneten Text, und keine Zeile liegt unter dem Blattrand.
    2. Die Listenzeile auf dem Schirm bricht um: keine Regel für die Zeile (Kern und Lese-App) setzt nowrap, Ellipse oder
       overflow:hidden.
-   3. Die A6-Notfallkarte zieht keine Listenzusammenfassung: Listen-Unterfelder kommen dort einzeln über den Selektor. Kommt ein
-      Listenfeld als Ganzes auf die Karte, fällt diese Probe, und die Passform der Karte (tests/e2e/k3-notfallkarte-a6-passt.spec.js)
+   3. Die A6-Notfallkarte zieht nur die benannten Listen als Ganzes; sonst kommen Listen-Unterfelder dort einzeln über den Selektor. Kommt ein
+      weiteres Listenfeld als Ganzes auf die Karte, fällt diese Probe, und die Passform der Karte (tests/e2e/k3-notfallkarte-a6-passt.spec.js)
       ist neu zu prüfen.
    ROT-BEWEISE: Teil 1 mit einem Zeichenweg, der nur die erste Zeile eines Werts zeichnet; Teil 2 mit `white-space: nowrap` an der
    Zeile; Teil 3 mit einem Listenfeld in CARD_FIELDS. Alle drei per Hand geführt beim Bau (02.10.2026). */
@@ -114,8 +114,10 @@ test('[Listen·Ausgabe] die Listenzeile bricht auf dem Schirm um, in Kern und Le
   }
 });
 
-test('[Listen·Ausgabe] die A6-Notfallkarte zieht keine ganze Listenzusammenfassung', () => {
+// Mit Grund: der Text der Implantate stand schon ungekürzt auf der Karte; seit Schema 116 sind es Zeilen. Die Passform misst k3-notfallkarte-a6-passt mit zwei Geräten.
+const GANZE_LISTEN_AUF_DER_KARTE = ['health.implantsProsthesesPacemakers'];
+test('[Listen·Ausgabe] die A6-Notfallkarte zieht nur die benannten Listen als Ganzes', () => {
   const V = produktKern();
   const ganzeListen = V.CARD_FIELDS.filter((e) => { const f = V.feldDefFuer(e.sektor, e.feld); return f && f.typ === 'liste'; });
-  assert.deepEqual(ganzeListen.map((e) => e.sektor + '.' + e.feld), [], 'Listenfeld als Ganzes auf der A6-Karte — Passform neu prüfen');
+  assert.deepEqual(ganzeListen.map((e) => e.sektor + '.' + e.feld), GANZE_LISTEN_AUF_DER_KARTE, 'Listenfeld als Ganzes auf der A6-Karte — Passform neu prüfen');
 });

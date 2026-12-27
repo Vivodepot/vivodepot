@@ -52,6 +52,24 @@ und eine Adresse einer Stelle gehört nicht in den Kern.
    (`mitVereinbarung` bzw. `vereinbarungFreigabeHolen('austausch')`). Nimmt die Stelle an (201), steht sie unter
    „Herausgegeben“, außer die Vereinbarung hat den Eintrag schon angelegt.
 
+8. **Nicht bestätigt (Nachtrag 23.12.2026).** Bricht das Senden des Dokuments ab, kann es trotzdem angekommen sein. Die Brücke meldet
+   dann Status 504 statt 0; die fünf Felder der Antwort bleiben, ältere Fassungen der Anwendung nehmen 504 an. Status 0 heißt: Es ging
+   nichts hinaus (abgebrochen, abgelaufen, Fehler davor); ältere Fassungen der Brücke melden ihn auch beim Abbruch des Sendens. Die
+   Anwendung zeigt bei 0, 502, 504 und beim Ablauf der Frist nach der Übergabe des Auftrags „nicht bestätigt“ und verweist auf das
+   Fenster der Brücke. Bei 502 und 504 steht die Weitergabe unter „Herausgegeben“ mit dem Zeichen „nicht bestätigt“
+   (`bestaetigung: 'offen'` am Eintrag, optional, keine Schemastufe); mit Vereinbarung wird deren Eintrag gekennzeichnet.
+9. **Ausgang am Eintrag der Vereinbarung (Nachtrag 23.12.2026).** Mit Vereinbarung steht der Eintrag schon vor dem Senden. Er bleibt
+   stehen und trägt den Ausgang: „nicht bestätigt“ (Status 0, 502, 504, Frist nach der Übergabe), „Dokument nicht angenommen“ (jeder andere
+   Status außer 201), „Dokument nicht gesendet“ (keine Übergabe an die Brücke). Entfernt wird er nicht: Er weist die Vereinbarung nach, und
+   die Stelle kann den Inhalt vor der Ablehnung empfangen haben. Ging auf einem anderen Weg derselben Vereinbarung etwas hinaus,
+   steht kein Zeichen. Ab der Übergabe an die Brücke gilt „nicht bestätigt“, bis die Antwort den Ausgang setzt. Ein weiterer Versuch
+   mit derselben Vereinbarung hebt das Zeichen nur an: „nicht bestätigt“ vor „Dokument nicht angenommen“ vor „Dokument nicht gesendet“.
+10. **Ausgang auf allen Wegen mit Vereinbarung (Nachtrag 23.12.2026).** Der Eintrag entsteht mit der Vereinbarung, also vor jeder Ausgabe.
+   Er trägt ab der Freigabe „Nicht exportiert“ (`bestaetigung: 'nicht-exportiert'`), an einer Stelle gesetzt (`vereinbarungFreigabeHolen`).
+   Auf den Wegen, die senden, an eine Stelle und als Freigabe-Link, heißt es „Dokument nicht gesendet“. Das Zeichen fällt, sobald eine
+   Datei hinausging, ein Link entstand oder ein Code auf dem Bildschirm steht, nicht erst nach dem Schließen des Fensters. Scheitert von
+   zwei Ausgaben eine, zählt die gelungene. Ein Link aus der Ausgabewahl holt eine eigene Vereinbarung und hat einen eigenen Eintrag.
+
 ## Standard und Ausgabe
 
 - Entlassbrief: HL7 Europe Hospital Discharge Report 1.0.0 (`https://hl7.eu/fhir/hdr/package-list.json`). Der Kern deklariert
@@ -107,6 +125,34 @@ konformitaet:
     pruefung:
       - tests/austausch-senden-kern.test.js "[Austausch·Kern·Einstiege] Mappe und Patientenkurzakte: erst die Vereinbarung, der Weg nur mit Gegenstelle"
       - tests/austausch-senden-kern.test.js "[Austausch·Kern·Vermerk] bei Annahme steht die Stelle unter „Herausgegeben“; bei Ablehnung nicht"
+  - aussage: >-
+      Ist offen, ob das Dokument ankam, sagt die Anwendung „nicht bestätigt“ und nie „nicht angenommen“; ein Vermerk entsteht nur bei
+      502 und 504, genau einer, mit und ohne Vereinbarung.
+    zustand: erfuellt
+    herkunft: U2-ADR-512-Nachtrag „An eine Stelle senden“, Nr. 8 (23.12.2026)
+    pruefung:
+      - tests/austausch-senden-kern.test.js "[Austausch·Kern·Unklar] Status 0, 502 und 504 zeigen „nicht bestätigt“, nie „nicht angenommen“; eine Ablehnung bleibt eine"
+      - tests/austausch-senden-kern.test.js "[Austausch·Kern·Unklar·Frist] läuft die Frist nach der Übergabe des Auftrags ab, steht derselbe Satz; davor „kam nicht zustande“"
+      - tests/austausch-senden-kern.test.js "[Austausch·Kern·Unklar·Vermerk] 502 und 504 tragen genau einen Eintrag „nicht bestätigt“, mit und ohne Vereinbarung; 0 und 403 keinen"
+  - aussage: >-
+      Mit Vereinbarung sagt der Eintrag unter „Herausgegeben“, wie das Senden ausging; nach einer Ablehnung sieht er nicht aus wie nach
+      einer Annahme.
+    zustand: erfuellt
+    herkunft: U2-ADR-512-Nachtrag „An eine Stelle senden“, Nr. 9 (23.12.2026)
+    pruefung:
+      - tests/austausch-senden-kern.test.js "[Austausch·Kern·Vereinbarung·Ausgang] kam das Senden nicht zustande, steht „Dokument nicht gesendet“"
+      - tests/austausch-senden-kern.test.js "[Austausch·Kern·Vereinbarung·Ausgang] ging auf einem anderen Weg derselben Vereinbarung etwas hinaus, steht kein Zeichen, in beiden Reihenfolgen"
+      - tests/austausch-senden-kern.test.js "[Austausch·Kern·Vereinbarung·Zweiter Versuch]"
+      - tests/austausch-senden-kern.test.js "[Austausch·Kern·Vereinbarung·Übergabe]"
+  - aussage: >-
+      Auf jedem Weg mit Vereinbarung sagt der Eintrag unter „Herausgegeben“, wenn nach der Freigabe nichts hinausging.
+    zustand: erfuellt
+    herkunft: U2-ADR-512-Nachtrag „An eine Stelle senden“, Nr. 10 (23.12.2026)
+    pruefung:
+      - tests/vereinbarung-angebot-antwort.test.js "[Ausgang·Eintrag]"
+      - tests/vereinbarung-angebot-antwort.test.js "[Ausgang·Dateiweg]"
+      - tests/vereinbarung-angebot-antwort.test.js "[Ausgang·Auszug]"
+      - tests/vereinbarung-angebot-antwort.test.js "[Ausgang·Klasse] jeder Weg mit Vereinbarung meldet, wenn etwas hinausging"
   - aussage: >-
       Die Brücke hält die sechs Bedingungen der Gegenlesung: Netzabruf ohne Weiterleitung, Anmeldedaten und Referrer; Anmeldung
       nur auf der Herkunft der Basis; neue Prüfung von Modul und Auftrag; kein Einbetten; neutrale Registrierung mit frischem jti;

@@ -42,14 +42,14 @@ body:
     id: right-of-use
     attributes:
       label: Right of use
-      description: For the wording of templates in your translation (every key except strings:* and hilfe:*). Without this checkbox we cannot take the translation in.
+      description: For the wording of templates in your translation (every key except strings:*, hilfe:*, studio:*, issuer:*, teiler:* and the texts of the reader app). Without this checkbox we cannot take the translation in.
       options:
         - label: "By submitting, I grant Vivodepot GmbH a non-exclusive, perpetual, irrevocable, transferable right of use in this translation or adaptation for all known types of use, without territorial limitation, including the right to sublicense. I confirm that I am entitled to do so."
   - type: checkboxes
     id: eupl
     attributes:
       label: EUPL
-      description: For the interface and help texts in your translation (strings:* and hilfe:*). Without this checkbox we cannot take the translation in.
+      description: For the interface and help texts in your translation (strings:*, hilfe:*, studio:*, issuer:*, teiler:* and the texts of the reader app). Without this checkbox we cannot take the translation in.
       options:
         - label: "By submitting, I release this translation of the interface texts under the [EUPL-1.2](https://eupl.eu/1.2/en/). I confirm that I am entitled to do so."
   - type: checkboxes

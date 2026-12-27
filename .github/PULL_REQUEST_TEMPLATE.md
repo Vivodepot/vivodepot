@@ -10,12 +10,12 @@
 
 ## Übersetzung oder Bearbeitung / Translation or adaptation
 
-<!-- Nur bei einer Übersetzung oder Bearbeitung des Wortlauts von Vorlagen (jede Kennung außer strings:* und hilfe:*). Ohne diesen Haken können wir den Beitrag nicht aufnehmen. / Only for a translation or adaptation of template wording (every key except strings:* and hilfe:*). Without this checkbox we cannot take in the contribution. -->
+<!-- Nur bei einer Übersetzung oder Bearbeitung des Wortlauts von Vorlagen (jede Kennung außer strings:*, hilfe:*, studio:*, issuer:*, teiler:* und die Texte der Lese-App). Ohne diesen Haken können wir den Beitrag nicht aufnehmen. / Only for a translation or adaptation of template wording (every key except strings:*, hilfe:*, studio:*, issuer:*, teiler:* and the texts of the reader app). Without this checkbox we cannot take in the contribution. -->
 
 - [ ] Mit dem Einreichen räume ich der Vivodepot GmbH an dieser Übersetzung oder Bearbeitung ein einfaches, unbefristetes, unwiderrufliches, räumlich unbeschränktes und übertragbares Nutzungsrecht für alle bekannten Nutzungsarten ein, auch zum Weiterlizenzieren. Ich versichere, dass ich dazu berechtigt bin.
   By submitting, I grant Vivodepot GmbH a non-exclusive, perpetual, irrevocable, transferable right of use in this translation or adaptation for all known types of use, without territorial limitation, including the right to sublicense. I confirm that I am entitled to do so.
 
-<!-- Für die Oberflächen- und Hilfetexte in der Übersetzung (strings:* und hilfe:*). Ohne diesen Haken können wir den Beitrag nicht aufnehmen. / For the interface and help texts in your translation (strings:* and hilfe:*). Without this checkbox we cannot take in the contribution. -->
+<!-- Für die Oberflächen- und Hilfetexte in der Übersetzung (strings:*, hilfe:*, studio:*, issuer:*, teiler:* und die Texte der Lese-App). Ohne diesen Haken können wir den Beitrag nicht aufnehmen. / For the interface and help texts in your translation (strings:*, hilfe:*, studio:*, issuer:*, teiler:* and the texts of the reader app). Without this checkbox we cannot take in the contribution. -->
 
 - [ ] Mit dem Einreichen stelle ich diese Übersetzung der Oberflächentexte unter die [EUPL-1.2](https://eupl.eu/1.2/de/). Ich versichere, dass ich dazu berechtigt bin.
   By submitting, I release this translation of the interface texts under the [EUPL-1.2](https://eupl.eu/1.2/en/). I confirm that I am entitled to do so.

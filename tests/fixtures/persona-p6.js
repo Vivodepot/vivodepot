@@ -115,9 +115,9 @@ async function baueDepot(V) {
                   { text: 'Calcium/Vitamin D' }],
     allergiesMedicationFoodOther: [{ text: 'Pflaster (Acrylatkleber)' }],
     chronicConditionsDiagnoses: [{ text: 'Herzinsuffizienz NYHA II' }, { text: 'Osteoporose' }],
-    implantsProsthesesPacemakers: 'Hüft-TEP links (2019)',
     emergencyContacts: refMehrfach(p.nichte),
   });
+  V.listenEintragHinzufuegen('health', 'implantsProsthesesPacemakers', { id: 'impl-1', device: 'Hüft-TEP links', since: '2019' });
 
   /* ── Sozialversicherung: die volle Pflege-Kette ─────────────────────────────
      Sie ist der Grund für Rang 2. P3 setzt hier zwei Felder; P6 führt die Kette

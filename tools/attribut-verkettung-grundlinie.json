@@ -30,7 +30,6 @@
     "data-doku-partei|idA": 1,
     "data-dokument-id|idA": 1,
     "data-gueltig-vorschlag|bezug": 1,
-    "data-k|esc(z.sektorId": 1,
     "data-lage|esc(b.id)": 1,
     "data-refm-bestaetigt|(gesetzt ? '1' : '')": 1,
     "title|bezeichnung": 1

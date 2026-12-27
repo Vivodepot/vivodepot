@@ -197,6 +197,9 @@ const ZUWACHS = Object.freeze([
   // Schema 113 (14.12.2026) — Impfpass: Erkrankung, Charge, Hersteller und wer geimpft hat als weitere Unterfelder der Impfliste.
   ...['targetDisease', 'lotNumber', 'manufacturer', 'performer'].map((unterfeld) =>
     ({ bereich: 'health', sektion: 'notfall-aerzte', feld: 'vaccinations', unterfeld, art: 'feld', adr: 'U2-ADR-104' })),
+  // Schema 116 (25.12.2026) — Implantate und Geräte als Liste, derselbe Umzug: die drei Unterfelder der Liste.
+  ...['device', 'since', 'typeDesignation'].map((unterfeld) =>
+    ({ bereich: 'health', sektion: 'notfall-aerzte', feld: 'implantsProsthesesPacemakers', unterfeld, art: 'feld', adr: 'U2-ADR-104' })),
 ]);
 
 // Sicht 1 — der eingefrorene BEREICHSBESTAND: benannte Feld-Stellen, nie Array-Positionen.

@@ -69,7 +69,7 @@ function zustandsSatzFunde(text) {
 /* Rein: Funde an einer Erfolgsmeldung, die einen technischen Vorgang als Vollzug meldet. */
 const VORGANG = /entschlüssel|verschlüssel|decrypt|encrypt/i;
 function erfolgsMeldungsKennungen(kern) {
-  const re = /ui\.toast\(STRINGS\.([A-Za-z0-9_]+), 'ok'/g;
+  const re = /(?:ui\.toast|stillGesichertMelden)\(STRINGS\.([A-Za-z0-9_]+), 'ok'/g;
   const aus = new Set(); let m;
   while ((m = re.exec(kern))) aus.add(m[1]);
   return [...aus];

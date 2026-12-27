@@ -252,7 +252,7 @@ test('[Kern-Texte·Umschlag] Öffnen und Einhängen: jeder Wurf trägt nur eine 
     assert.equal(V.anzeigeSatz ? V.anzeigeSatz(e, 'ALLGEMEIN') : 'ALLGEMEIN', 'ALLGEMEIN');
   }
   // Ein fehlender Schlüsselumschlag bleibt ein Strukturfehler, nie „Passwort falsch“.
-  const e = await wurf(() => V.depotLaden(kopie((u) => { delete u.einheiten[Object.keys(u.einheiten)[0]]; }), PW));
+  const e = await wurf(() => V.depotLaden(kopie((u) => { delete u.einheiten[Object.keys(u.einheiten).pop()]; }), PW));
   assert.equal(e && e.__vdStruktur, true); assert.match(e.message, /^laden-/);
 });
 

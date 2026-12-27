@@ -85,7 +85,15 @@
             },
             {
               "quelle": "advanceCare",
-              "feld": "provisionInstruments"
+              "feld": "provisionInstruments",
+              "arten": [
+                "enduring-power-of-attorney",
+                "living-will",
+                "custodianship-declaration",
+                "guardian-nomination",
+                "ki-verfuegung",
+                "custodian-appointment"
+              ]
             },
             {
               "quelle": "advanceCare",
@@ -273,7 +281,15 @@
             },
             {
               "quelle": "advanceCare",
-              "feld": "provisionInstruments"
+              "feld": "provisionInstruments",
+              "arten": [
+                "enduring-power-of-attorney",
+                "living-will",
+                "custodianship-declaration",
+                "guardian-nomination",
+                "ki-verfuegung",
+                "custodian-appointment"
+              ]
             },
             {
               "quelle": "advanceCare",

@@ -45,6 +45,7 @@ Start from a complete module and translate its texts:
 [`tools/textsatz-en-modul.json`](../../tools/textsatz-en-modul.json) is the English module with
 every identifier the app uses. It is built by the English module generator from data
 files; the ones that carry the texts of Vivodepot's own templates are not part of the public repository. An identifier the app does not know is dropped and named (`unbekannt`).
+Which of these texts are under which licence: [README, “Licence”](README.md#licence).
 
 ## Rules the app enforces
 

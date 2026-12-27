@@ -14,7 +14,8 @@
         `anbieterTyp` ist die Ausgabestelle, `rolle` ist `rezept` (Übergang: ohne `rolle` bis
         OHNE_ROLLE_BIS und nur für die Schlüssel in UEBERGANG_AUSGABESTELLEN).
      2. Ausgabestelle → Prüfsatz: Signatur mit dem Schlüssel aus dem Zertifikat (ES256 oder EdDSA),
-        `typ` ist PRUEFSATZ_TYP, `produktPruefsumme` ist der SHA-256 der vorgelegten Datei.
+        `typ` ist PRUEFSATZ_TYP, `produktPruefsumme` ist der SHA-256 der vorgelegten Datei, bei einer Datei mit
+        Manifest-Platz der mit leerem Platz; das Manifest darin wird gegen denselben Schlüssel geprüft.
    Den Anker prüft, wer ihn kennt: sein RFC-7638-Thumbprint steht in SECURITY.md, Abschnitt 1.
 
    ZEIT. Der Prüfsatz sagt etwas über eine Datei, die sich nicht mehr ändert; er läuft nicht ab.
@@ -124,6 +125,24 @@ function pruefsatzNutzlast(rezeptBytes, { jetzt, ausstellerZertifikatJws }) {
   };
 }
 
+/* Im Platz des Release-Manifests steht nichts oder das Manifest genau dieser Fassung, signiert von der Stelle des Prüfsatzes (beide
+   entstehen im selben Lauf, unter einem Zertifikat).
+   Gibt den Grund der Abweisung oder null; ein Platz in falscher Form wirft. */
+function _platzGrund(datei, { zertifikatJws, publicKeyJwk, fassung }) {
+  const RM = require('./release-manifest-werkzeug.js');
+  const text = datei.toString('utf8');
+  if (!text.includes(RM.PLATZ_OEFFNER)) return null;   // Fassungen ohne Platz
+  if (!Buffer.from(text, 'utf8').equals(datei)) return 'die Datei ist kein gültiges UTF-8';
+  const platz = RM.platzLesen(text);
+  if (platz === null) return null;
+  if (platz.zertifikatJws !== zertifikatJws) return 'das Manifest im Platz nennt nicht das Zertifikat des Prüfsatzes';
+  const m = jwsPruefen(platz.manifestJws, publicKeyJwk, { erlaubteAlgs: ['ES256'] });
+  if (!m.gueltig) return 'das Manifest im Platz trägt nicht: ' + m.grund;
+  const { nutzlast } = RM.manifestJwsLesen(platz.manifestJws);
+  if ('v1.0.' + String(nutzlast.fassung).slice(1) !== fassung) return 'das Manifest im Platz nennt eine andere Fassung (' + nutzlast.fassung + ')';
+  return null;
+}
+
 /* Prüft einen Prüfsatz gegen den Anker und, wenn gegeben, gegen die Bytes einer Datei. Wirft nie.
    Ergebnis: { gueltig: true, nutzlast, stelle } oder { gueltig: false, grund }. */
 function pruefsatzPruefen({ jwsText, dateiBytes = null, ankerJwk, jetzt = new Date(), uebergangAusgabestellen = UEBERGANG_AUSGABESTELLEN }) {
@@ -162,10 +181,15 @@ function pruefsatzPruefen({ jwsText, dateiBytes = null, ankerJwk, jetzt = new Da
   if (cs.rolle !== REZEPT_ROLLE && !imUebergang) return { gueltig: false, grund: 'das Zertifikat trägt rolle „' + cs.rolle + '“, nicht „' + REZEPT_ROLLE + '“' };
 
   // Release-Manifest (19.12.2026, tools/lib/release-manifest.js): eine Produktdatei trägt das Manifest im Platz, der Prüfsatz nennt
-  // die Prüfsumme mit LEEREM Platz. Ein Platz in falscher Form ist keine Datei dieser Fassung.
+  // die Prüfsumme mit LEEREM Platz. Ein Platz in falscher Form ist keine Datei dieser Fassung, und sein Inhalt wird für sich geprüft.
   if (dateiBytes !== null) {
     let ohnePlatz;
-    try { ohnePlatz = require('./release-manifest-werkzeug.js').platzLeerenFallsDa(Buffer.from(dateiBytes)); } catch (e) {
+    try {
+      const datei = Buffer.from(dateiBytes);
+      ohnePlatz = require('./release-manifest-werkzeug.js').platzLeerenFallsDa(datei);
+      const grund = _platzGrund(datei, { zertifikatJws: roh.ausstellerZertifikatJws, publicKeyJwk: cs.publicKeyJwk, fassung: n.fassung });
+      if (grund) return { gueltig: false, grund };
+    } catch (e) {
       return { gueltig: false, grund: 'der Manifest-Platz der Datei ist nicht lesbar (' + (e && e.message) + ')' };
     }
     if (sha256Hex(ohnePlatz) !== n.produktPruefsumme) {

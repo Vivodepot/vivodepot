@@ -162,3 +162,13 @@ test('[Signierwege] die Bündel-Bauer signieren mit dem Tresor-Schlüssel, und d
   assert.equal(pruef.gueltig, true);
   assert.equal(T.vorhanden(), false);
 });
+
+/* Die Quelldateien (crypto/, formats/, checks/, transfers/, outputs/, migrations/): Sie kommen erst beim Bau in die Anwendung, der Kern oben zeigt sie nicht. */
+test('[Signierwege·Quelldateien] keine Quelldatei liest eine Datei als Schlüssel oder holt einen Signierschlüssel, mit Rot-Beweis', () => {
+  const { sourceFindings, textsWithPlanted } = require('./helfer/source-functions.js');
+  const muster = /pr-privkey|\.files\s*\[|\.text\(\)|FileReader|ImportSignKey/;
+  assert.deepEqual(sourceFindings(muster), []);
+  const gepflanzt = sourceFindings(muster, { texts: textsWithPlanted('crypto/health-link.js', 'const k = await host.eingabe.files[0].text();') });
+  assert.equal(gepflanzt.length, 1, gepflanzt.join('\n'));
+  assert.ok(gepflanzt[0].startsWith('crypto/health-link.js:'));
+});

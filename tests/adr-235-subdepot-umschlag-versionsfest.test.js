@@ -109,7 +109,7 @@ describe('U2-ADR-235 — Sub-Depot-Umschlag ist versionsfest', () => {
 
     // V4: eine Einheit hat ein zu kurzes iv.
     const v4KaputteEinheit = JSON.parse(JSON.stringify(v4));
-    const ersteAdr = Object.keys(v4KaputteEinheit.einheiten)[0];
+    const ersteAdr = Object.keys(v4KaputteEinheit.einheiten).pop();
     v4KaputteEinheit.einheiten[ersteAdr].iv = 'AAAA';
     assert.throws(() => V.pruefeBlackboxUmschlag(v4KaputteEinheit), /umschlag-form:einheit-iv/);
   });
@@ -120,7 +120,7 @@ describe('U2-ADR-235 — Sub-Depot-Umschlag ist versionsfest', () => {
     const { V } = ladeKern();
     const sauber = V.umschlagAusDatei(await G.depotSerialisierenV4());   // sechs Felder, wie im echten Betrieb
     const verstuemmelt = JSON.parse(JSON.stringify(sauber));
-    const ersteAdresse = Object.keys(verstuemmelt.einheiten)[0];
+    const ersteAdresse = Object.keys(verstuemmelt.einheiten).pop();
     delete verstuemmelt.einheiten[ersteAdresse];   // eine Einheit fehlt jetzt gegenueber der Umschlagtabelle
 
     assert.throws(() => V.pruefeBlackboxUmschlag(verstuemmelt), /umschlag-form:adressen-ungleich/);

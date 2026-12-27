@@ -36,9 +36,9 @@ test('[Klasse-A] Krypto-Runde: manipulierte ct wirft (GCM)', async () => {
   /* Seit dem Schnitt auf Generation 4 (A345) trägt der Umschlag kein einzelnes `ct`
      mehr, sondern viele Einheiten. Die Zusicherung ist unverändert — ein gekipptes Bit
      im Chiffrat muss scheitern —, sie zielt nur auf die Stelle, an der das Chiffrat
-     heute liegt. Getroffen wird die ERSTE Einheit; welche es ist, ist gleichgültig:
-     jede trägt ihren eigenen Auth-Tag. */
-  const adresse = Object.keys(manip.einheiten)[0];
+     heute liegt. Getroffen wird die LETZTE Einheit: Vorn stehen die eigenen Listen der
+     Fächer, die die Inhaberin nicht liest (tests/fach-eigene-listen.test.js). */
+  const adresse = Object.keys(manip.einheiten).pop();
   assert.ok(adresse, 'Anker: der Umschlag trägt Einheiten — sonst prüft die Mutation nichts');
   const ct = Buffer.from(manip.einheiten[adresse].ct, 'base64');
   ct[0] ^= 0x01;
